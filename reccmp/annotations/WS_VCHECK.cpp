@@ -12,7 +12,7 @@
 // FUNCTION: WS_VCHECK 0x10001090 SYMBOL
 // ?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z
 // FUNCTION: WS_VCHECK 0x100010a0 SYMBOL
-// ?f4@Entity@@UAEKKK@Z
+// ?CreateState@Entity@@UAEKKK@Z
 // FUNCTION: WS_VCHECK 0x100010b0 SYMBOL
 // ?Init@Entity@@UAEKPAX@Z
 // FUNCTION: WS_VCHECK 0x100010c0 SYMBOL
@@ -48,5 +48,6 @@ void * g_widget;
 class WS_VCHECK {};
 // VTABLE: WS_VCHECK 0x100070bc
 class Entity {};
+
 
 

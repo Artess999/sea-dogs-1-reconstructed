@@ -47,8 +47,8 @@ vtables 100. `DrawList` is exact; residues are `Init` 95.39 and
 `ProcessMessage` 87.12; see `notes/ws_vcheck.md`.
 
 The reference toolchain is VS6 SP3 (`C2` 12.00.8447) with the RTM
-`VC98\LIB` and `/ML`; both built targets report `COMPILER-MATCH`, an empty
-`ref-only` and an empty `ours-only`. The other 102 DLLs and
+`VC98\LIB` and `/ML`; both built targets report `COMPILER-MATCH` with an empty `ref-only`, an empty
+`ours-only` and identical object counts. The other 102 DLLs and
 `ENGINE.exe` have no sources yet.
 
 ## Work queue

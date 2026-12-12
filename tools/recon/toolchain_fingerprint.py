@@ -142,6 +142,10 @@ def verdict(ref_pairs: list[tuple[int, int]], ours_pairs: list[tuple[int, int]])
     ref_only = ids(ref_pairs) - ids(ours_pairs)
     if ref_only:
         return "LIB-DIFF"
+    # Only a shortfall counts: an object we link and the reference does not is
+    # not evidence of a wrong toolchain, exactly like an extra library key.
+    if any(a > b for _, a, b in count_diff_pairs(ref_pairs, ours_pairs)):
+        return "COUNT-DIFF"
     return "COMPILER-MATCH"
 
 
@@ -178,6 +182,33 @@ def split_ids(
     return sorted(ref_ids - our_ids), sorted(our_ids - ref_ids)
 
 
+def count_diff_pairs(
+    ref_pairs: list[tuple[int, int]], ours_pairs: list[tuple[int, int]]
+) -> list[tuple[int, int, int]]:
+    """``(compid, ref_count, ours_count)`` for keys linked a different number of
+    times.
+
+    The key set alone hides a real difference: a module that defines its own
+    `DllMain` replaces the CRT's C object with its own, so every key is still
+    present while one C object and one unmarked object are missing.
+    """
+    ref_counts = {compid: count for compid, count in ref_pairs}
+    our_counts = {compid: count for compid, count in ours_pairs}
+    out = []
+    for compid in sorted(set(ref_counts) | set(our_counts)):
+        a = ref_counts.get(compid, 0)
+        b = our_counts.get(compid, 0)
+        if a != b:
+            out.append((compid, a, b))
+    return out
+
+
+def count_diffs(
+    ref_pairs: list[tuple[int, int]], ours_pairs: list[tuple[int, int]]
+) -> list[str]:
+    return [f"{compid:#07x} {a}/{b}" for compid, a, b in count_diff_pairs(ref_pairs, ours_pairs)]
+
+
 def check(target: str, ours: Path) -> str:
     ref = read_rich(ref_path(target).read_bytes())
     mine = read_rich(ours.read_bytes()) if ours.exists() else []
@@ -186,6 +217,8 @@ def check(target: str, ours: Path) -> str:
     ref_only, ours_only = split_ids(ref, mine)
     print("ref-only: " + (", ".join(hex(x) for x in ref_only) or "-"))
     print("ours-only: " + (", ".join(hex(x) for x in ours_only) or "-"))
+    diffs = count_diffs(ref, mine)
+    print("count diffs (ref/ours): " + (", ".join(diffs) or "-"))
     result = verdict(ref, mine)
     print(f"verdict: {result}")
     return result
@@ -199,7 +232,7 @@ def all_targets() -> int:
         mine = ours_path(target)
         if not mine.exists():
             rows.append(
-                (target, "no-build", compiler_summary(ref_pairs), str(len(ref_pairs)), "", "", "")
+                (target, "no-build", compiler_summary(ref_pairs), str(len(ref_pairs)), "", "", "", "")
             )
             continue
         our_pairs = read_rich(mine.read_bytes())
@@ -213,6 +246,7 @@ def all_targets() -> int:
                 str(len(our_pairs)),
                 ", ".join(hex(x) for x in ref_only) or "-",
                 ", ".join(hex(x) for x in ours_only) or "-",
+                ", ".join(count_diffs(ref_pairs, our_pairs)) or "-",
             )
         )
     engine = REF / "ENGINE.exe"
@@ -231,11 +265,12 @@ def all_targets() -> int:
                     str(len(our_pairs)),
                     ", ".join(hex(x) for x in ref_only) or "-",
                     ", ".join(hex(x) for x in ours_only) or "-",
+                    ", ".join(count_diffs(ref_pairs, our_pairs)) or "-",
                 )
             )
         else:
             rows.append(
-                ("ENGINE", "no-build", compiler_summary(ref_pairs), str(len(ref_pairs)), "", "", "")
+                ("ENGINE", "no-build", compiler_summary(ref_pairs), str(len(ref_pairs)), "", "", "", "")
             )
 
     out = ROOT / "reports" / "toolchain.md"
@@ -250,18 +285,20 @@ def all_targets() -> int:
         "Verdicts: `COMPILER-MATCH` (dominant compiler products 0x0a/0x0b, or 0x30/0x31 for",
         "the Processor Pack, identical), `LIB-DIFF` (some library/build-step ids differ),",
         "`MISMATCH` (a dominant compiler id is missing).",
-        "`ref compiler` is the dominant compiler object per compiler product in the",
-        "reference (`0x0a`/`0x0b` = VS98 C/C++, `0x30`/`0x31` = Processor Pack). `entries`",
-        "is the number of distinct comp.id keys; `ref-only`/`ours-only` list the keys that",
-        "are not shared. `no-build` means the analysis build does not exist yet, so only the",
-        "reference side is measured.",
+        "`ref compiler` is every compiler build per compiler product in the reference",
+        "(`0x0a`/`0x0b` = VS98 C/C++, `0x30`/`0x31` = Processor Pack). `entries` is the",
+        "number of distinct comp.id keys; `ref-only`/`ours-only` list the keys that are not",
+        "shared, `count diffs` the keys linked a different number of times (the CRT object a",
+        "custom `DllMain` replaces shows up here, not above). `COUNT-DIFF` means the same",
+        "keys with different object counts. `no-build` means the analysis build does not",
+        "exist yet, so only the reference side is measured.",
         "",
-        "| target | verdict | ref compiler | ref entries | ours entries | ref-only | ours-only |",
-        "|---|---|---|---:|---:|---|---|",
+        "| target | verdict | ref compiler | ref entries | ours entries | ref-only | ours-only | count diffs (ref/ours) |",
+        "|---|---|---|---:|---:|---|---|---|",
     ]
-    for target, result, comp, ref_n, our_n, ref_only, ours_only in rows:
+    for target, result, comp, ref_n, our_n, ref_only, ours_only, counts in rows:
         lines.append(
-            f"| `{target}` | {result} | {comp} | {ref_n} | {our_n} | {ref_only} | {ours_only} |"
+            f"| `{target}` | {result} | {comp} | {ref_n} | {our_n} | {ref_only} | {ours_only} | {counts} |"
         )
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"wrote {out}")

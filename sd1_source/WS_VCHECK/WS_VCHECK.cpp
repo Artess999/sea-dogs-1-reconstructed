@@ -17,14 +17,6 @@ typedef dword (__cdecl * API_EVENT)(void * api, dword cmd, dword target,
 // table, then the entry.
 #define API_EVENT_OF(iface) (((API_EVENT *)*(void **)(iface))[0xB8 / 4])
 
-void RECT_F::Floor()
-{
-    left = (float)floor(left);
-    right = (float)floor(right);
-    top = (float)floor(top);
-    bottom = (float)floor(bottom);
-}
-
 dword WS_VCHECK::Init(void * api)
 {
     m_api = (VAPI *)api;
@@ -377,9 +369,4 @@ __declspec(dllexport) Entity * CreateEntity(char * name)
     item->m_lastWidth = 0;
 
     return item;
-}
-
-BOOL APIENTRY DllMain(HANDLE, DWORD, LPVOID)
-{
-    return TRUE;
 }

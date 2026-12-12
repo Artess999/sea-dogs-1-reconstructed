@@ -2,8 +2,9 @@
 
 Status: **IN PROGRESS** (2026-12-13). 13 module functions, all implemented,
 Accuracy **98.65%**, Progress **98.65%**; `datacmp` 0 issues (1 variable,
-matched); both vtables 100. `DrawList` is exact. Residues: `Init` 0.9539 and
-`ProcessMessage` 0.8712.
+matched); both vtables 100; `.text` `0x5582`, equal to the reference; Rich set
+**identical including counts** (`COMPILER-MATCH`). `DrawList` is exact.
+Residues: `Init` 0.9539 and `ProcessMessage` 0.8712.
 
 ## Numbers
 
@@ -11,8 +12,8 @@ matched); both vtables 100. `DrawList` is exact. Residues: `Init` 0.9539 and
 |---|---|
 | `reccmp --nolib` | Accuracy **98.65%**, Progress **98.65%**, Implemented 13/13 |
 | `datacmp --all` | 0 issues, 1 variable (`g_widget`, matched) |
-| analysis vs accepted `.text` | `0x5572` both |
-| toolchain | VS6 RTM 12.00.8168; ref Rich products `0x0a`/`0x0b` build 8168, one `0x0b` build 8447 object |
+| analysis vs accepted `.text` | `0x5582` both, and `0x5582` in the reference |
+| toolchain | VS6 SP3 (`C2` 12.00.8447, `C1`/`C1XX` 12.00.8472) + RTM `VC98\LIB`, `/ML`; Rich identical including counts (39 / 1 / 45 / 3 / **2** / 9 / 3) |
 
 ## Inventory
 
@@ -40,6 +41,19 @@ rest is static CRT.
 | 0x10001af0 | layout of row `index` (215 B) | `?Layout@WS_VCHECK@@QAEXJ@Z` | 100 |
 
 ## Contract facts proved by WS_VCHECK
+
+- **Two translation units.** The reference links two module objects (`0x0b/8447`
+  x2), and `RECT_F::Floor` is the first function in `.text` on its own, so the
+  shared rectangle helper is built from `RECT_F.cpp` and the widget from
+  `WS_VCHECK.cpp`. One file still gives the same code but only one Rich object.
+- **No custom `DllMain`.** The CRT's default `DllMain` object supplies
+  `DisableThreadLibraryCalls` (the reference imports it) and two Rich entries
+  (one unmarked, one C). Our own `DllMain` replaced it and lost both, even
+  after it imported the same function. See `AGENTS.md`.
+- Removing the custom `DllMain` moved the ICF survivor for the `ret 8` stub:
+  `?f4@Entity@@UAEKKK@Z` disappeared and `?CreateState@Entity@@UAEKKK@Z`
+  serves the slot, so the catalogue marker at `0x100010a0` names it. The
+  folded name follows the current PDB, as `AGENTS.md` warns.
 
 - Object size **0x15D8**; `CreateEntity` zeroes `+0x154`, `+0x15D4`, `+0x158`,
   `+0x15CC` and nothing else (no `memset`).
