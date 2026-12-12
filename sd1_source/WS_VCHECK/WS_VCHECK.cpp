@@ -204,16 +204,17 @@ dword WS_VCHECK::f5(dword msg, dword wparam, dword lparam)
 // 0x388, 0x38B); only 0x38B falls through to the shared tail and the Layout call.
 dword WS_VCHECK::ProcessMessage(MESSAGE * message)
 {
+    MESSAGE_HEAD head;
     char text[0x104];
     dword list[64];
 
     if (!message)
         return (dword)-1;
 
-    MESSAGE_HEAD msg = message->head;
+    head = message->head;
     dword * arg = &message->reserved;
 
-    switch (msg.type)
+    switch (head.type)
     {
     case 0x38E:
     {
@@ -238,11 +239,12 @@ dword WS_VCHECK::ProcessMessage(MESSAGE * message)
 
     case 0x38F:
     {
-        long count = (long)arg[0];
+        long count = (long)*arg++;
+        ++arg;
 
         for (long i = 0; i < count; ++i)
         {
-            if (arg[2 + i])
+            if (*arg++)
                 m_checked[i] = 1;
             else
                 m_checked[i] = 0;
@@ -256,16 +258,17 @@ dword WS_VCHECK::ProcessMessage(MESSAGE * message)
         return 0;
 
     case 0x385:
-        m_flags = arg[0];
+        m_flags = *arg;
         (API_EVENT_OF(m_api))(m_api, 0x385, (dword)m_bg, m_id, "l", m_flags);
         return 0;
 
     case 0x387:
     {
-        m_clip = *(RECT_F *)&arg[1];
+        long size[2];
+        ++arg;
+        m_clip = *(RECT_F *)arg;
         (API_EVENT_OF(m_api))(m_api, 0x387, (dword)m_bg, m_id, "s", 0x10, &m_clip);
 
-        long size[2];
         m_api->v29(size);
 
         m_area = m_clip;
@@ -279,13 +282,13 @@ dword WS_VCHECK::ProcessMessage(MESSAGE * message)
 
     case 0x388:
     {
-        long len = (long)arg[0];
+        long len = (long)*arg++;
 
         if (len >= 0x104)
             len = 0x103;
 
         memset(text, 0, sizeof(text));
-        memcpy(text, &arg[1], len);
+        memcpy(text, arg, len);
 
         (API_EVENT_OF(m_api))(m_api, 0x388, (dword)m_bg, m_id, "s",
                               strlen(text) + 1, text);
@@ -297,13 +300,13 @@ dword WS_VCHECK::ProcessMessage(MESSAGE * message)
         if (m_count >= 0x40)
             return 0;
 
-        long len = (long)arg[0];
+        long len = (long)*arg++;
 
         if (len >= 0x40)
             len = 0x3F;
 
         memset(&m_data[m_count], 0, 0x40);
-        memcpy(&m_data[m_count], &arg[1], len);
+        memcpy(&m_data[m_count], arg, len);
 
         long fontHeight = *(long *)((char *)g_widget + 0x1314);
 

@@ -1,15 +1,15 @@
 # WS_VCHECK — first round record
 
 Status: **IN PROGRESS** (2026-12-13). 13 module functions, all implemented,
-Accuracy **97.74%**, Progress **97.74%**; `datacmp` 0 issues (1 variable, matched);
-both vtables 100. `DrawList` is exact. Residues: `Init` 0.9539 and
-`ProcessMessage` 0.7528.
+Accuracy **98.65%**, Progress **98.65%**; `datacmp` 0 issues (1 variable,
+matched); both vtables 100. `DrawList` is exact. Residues: `Init` 0.9539 and
+`ProcessMessage` 0.8712.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.74%**, Progress **97.74%**, Implemented 13/13 |
+| `reccmp --nolib` | Accuracy **98.65%**, Progress **98.65%**, Implemented 13/13 |
 | `datacmp --all` | 0 issues, 1 variable (`g_widget`, matched) |
 | analysis vs accepted `.text` | `0x5572` both |
 | toolchain | VS6 RTM 12.00.8168; ref Rich products `0x0a`/`0x0b` build 8168, one `0x0b` build 8447 object |
@@ -35,7 +35,7 @@ rest is static CRT.
 | 0x100010f0 | `WS_VCHECK::Init` (560 B) | `?Init@WS_VCHECK@@UAEKPAX@Z` | 95.39 |
 | 0x10001320 | draw list (410 B) | `?DrawList@WS_VCHECK@@QAEXXZ` | 100 |
 | 0x100014c0 | slot 4: `DrawList(); return 0` | `?f4@WS_VCHECK@@UAEKKK@Z` | 100 |
-| 0x100014d0 | `ProcessMessage` (1338 B) | `?ProcessMessage@WS_VCHECK@@UAEKPAUMESSAGE@@@Z` | 75.28 |
+| 0x100014d0 | `ProcessMessage` (1338 B) | `?ProcessMessage@WS_VCHECK@@UAEKPAUMESSAGE@@@Z` | 87.12 |
 | 0x10001a40 | slot 5: `WM_*` hit test (166 B) | `?f5@WS_VCHECK@@UAEKKKK@Z` | 100 |
 | 0x10001af0 | layout of row `index` (215 B) | `?Layout@WS_VCHECK@@QAEXJ@Z` | 100 |
 
@@ -89,12 +89,20 @@ rest is static CRT.
    four instructions added: `long size[2]` for `api 0x74` (0.8859 -> 0.9439;
    `long width` gives a 4-byte local and no `sub esp,8`) and `m_current = 0;`
    before `Layout(0)` (0.9439 -> 0.9539).
-2. **`WS_VCHECK::ProcessMessage` 0.7528.** All seven handlers implemented; the
+2. **`WS_VCHECK::ProcessMessage` 0.8712.** All seven handlers implemented; the
    switch is on `msg.type`, the case bodies are written in the reference's
    emission order (`0x38E, 0x38F, 0x38A, 0x385, 0x387, 0x388, 0x38B`), and only
-   `0x38B` reaches `Layout(m_current)`. Residue: the reference keeps the payload
-   pointer in `esi` (`add esi,0x10`) and copies the header through it, ours
-   reloads the argument from `[esp+4]` before the frame and works through `edx`.
+   `0x38B` reaches `Layout(m_current)`. The payload must be a **walking pointer**
+   (`*arg++` in `0x387`/`0x388`/`0x38B`/`0x38F`, `arg[i]` in `0x385`/`0x38A`):
+   with indexed access alone VC6 folds the payload to `[message+0x10+i*4]` and
+   the prologue loses the reference's `mov ecx,esi; add esi,0x10` (0.7528 ->
+   0.8712). Residues: the local frame is shifted by 4 bytes (the reference keeps
+   the compiler's `0x38B` FP temporary at `esp+0x10` and puts the header copy at
+   `esp+0x14`; ours puts the copy at `esp+0x10` and the temporary at `esp+0x20`),
+   and three scheduling nits (`m_flags` store, the `len >= 0x40` clamp against
+   the `memset`, the `g_widget` load). Rejected: `long count`/`long n` hoisted,
+   `MESSAGE_HEAD` declared first, `m_flags` assigned inside the call (all
+   unchanged or worse); hoisting `long size[2]` overshoots by 8.
 
 ## Contract facts added by the DrawList round
 
