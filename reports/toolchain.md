@@ -93,7 +93,7 @@ Verdicts: `COMPILER-MATCH` (compiler product ids 14/19 identical),
 | `TOOLS_SHIPEDITOR` | no-build |  |  |
 | `TOOLS_TACTIC` | no-build |  |  |
 | `Tornado` | no-build |  |  |
-| `TOUCH` | no-build |  |  |
+| `TOUCH` | LIB-DIFF | 7 | 7 |
 | `TOWN` | no-build |  |  |
 | `twn_fontoms` | no-build |  |  |
 | `VideoCamera` | no-build |  |  |
