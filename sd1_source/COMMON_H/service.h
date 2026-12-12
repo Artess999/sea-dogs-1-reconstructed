@@ -13,13 +13,13 @@ public:
     virtual void v03();
     virtual void v04();
     virtual void v05();
-    virtual void v06();
+    virtual dword v06(char * name);
     virtual void v07();
     virtual void v08();
     virtual void v09();
     virtual void v10();
     virtual void v11();
-    virtual void v12();
+    virtual dword v12(dword texture, void * face);
     virtual void v13();
     virtual void v14();
     virtual void v15();
@@ -34,8 +34,8 @@ public:
     virtual void v24();
     virtual void v25();
     virtual void v26();
-    virtual void v27();
-    virtual void v28();
+    virtual dword v27(dword a, dword b);
+    virtual dword v28(dword a, dword * out);
     virtual void v29();
     virtual void v30();
     virtual void v31();

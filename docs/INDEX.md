@@ -5,17 +5,19 @@
 > `ref/` (104 DLLs + `ENGINE.exe`) function by function, measured by
 > `reccmp --nolib` at `Accuracy 100.00%` / `Progress 100.00%`.
 
-## Current state (2026-12-12)
+## Current state (2026-12-13)
 
-Target count: 104 DLLs + `ENGINE.exe` = **105**. `TOUCH` is the pilot:
-9/9 module functions implemented, Accuracy/Progress **99.27%**, `datacmp` 0.
+Target count: 104 DLLs + `ENGINE.exe` = **105**. `TOUCH` is the pilot: 9/9
+module functions implemented, Accuracy/Progress **99.27%**, `datacmp` 0.
+`WS_VCHECK` is the second target: 12/13 implemented, Accuracy **85.30%**,
+Progress **78.74%**, `datacmp` 0.
 
 | measure | value |
 |---|---|
 | targets | 105 |
 | closed | 0 |
-| in progress | 1 (`TOUCH`, 99.27) |
-| open | 104 |
+| in progress | 2 (`TOUCH` 99.27, `WS_VCHECK` 85.30) |
+| open | 103 |
 | pilot | `TOUCH` |
 
 The ledger is one command:
@@ -32,6 +34,8 @@ python tools\recon\project_totals.py
 | [`INDEX.md`](INDEX.md) | this map |
 | [`TOOLS.md`](TOOLS.md) | what each tool decides and when |
 | [`unmarked-debt.md`](unmarked-debt.md) | markers without a recompiled counterpart |
+| [`../notes/touch.md`](../notes/touch.md) | pilot record: contract facts, residues |
+| [`../notes/ws_vcheck.md`](../notes/ws_vcheck.md) | second target: field map, vapi slots, residues |
 | [`superpowers/specs/2026-12-12-sd1-reconstruction-design.md`](superpowers/specs/2026-12-12-sd1-reconstruction-design.md) | design |
 | [`superpowers/plans/2026-12-12-sd1-foundation-and-touch-pilot.md`](superpowers/plans/2026-12-12-sd1-foundation-and-touch-pilot.md) | foundation + pilot plan |
 

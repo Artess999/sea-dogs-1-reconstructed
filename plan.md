@@ -34,14 +34,21 @@ diagnostics (`binequiv`, `order`, `funcover`).
 | Why was a form chosen? | the commit; round logs live in git history |
 | Design and plan | `docs/superpowers/specs/`, `docs/superpowers/plans/` |
 
-## Current state (2026-12-12)
+## Current state (2026-12-13)
 
 `TOUCH` is the pilot: catalogued, builds, **9/9 module functions implemented**,
 `reccmp --nolib` Accuracy/Progress **99.27%**, `datacmp` 0 issues, both vtables
-100. The only residue is `TOUCH::ProcessMessage` (0.9343); see
-`notes/touch.md`. The reference toolchain is VS6 RTM 12.00.8168 with the RTM
-`VC98\LIB` and `/ML`; the Rich header now matches the compiler products.
-The other 103 DLLs and `ENGINE.exe` have no sources yet.
+100. The only residue is `TOUCH::ProcessMessage` (0.9343); see `notes/touch.md`.
+
+`WS_VCHECK` is the second target (the `WS_*` family entry point): dump and
+inventory done (139 bodies, 13 module, 0 unknown), 12/13 implemented,
+`reccmp --nolib` Accuracy **85.30%**, Progress **78.74%**, `datacmp` 0, both
+vtables 100. Residues: `ProcessMessage` (stub, round 2), `Init` 88.59,
+`DrawList` 34.54, `Floor` not yet emitted; see `notes/ws_vcheck.md`.
+
+The reference toolchain is VS6 RTM 12.00.8168 with the RTM `VC98\LIB` and
+`/ML`; the Rich header matches the compiler products. The other 102 DLLs and
+`ENGINE.exe` have no sources yet.
 
 ## Work queue
 
@@ -108,6 +115,15 @@ unmatched marker is debt.
 | row | score | residue |
 |---|---:|---|
 | `TOUCH::ProcessMessage` | 0.9343 | reference shrinks the `push edi` into the non-null path; our VC6 saves edi in the prologue. The frame, the two dead stores and the eager field loads match via the natural `MESSAGE_HEAD msg = message->head;` copy. Toolchain witness tried: SP4/SP5 do not ship `c2.dll`; the RTM 12.00.8168 triplet scores the same, so it is not a service-pack difference. |
+
+**WS_VCHECK** (12/13 implemented, 85.30):
+
+| row | score | residue |
+|---|---:|---|
+| `WS_VCHECK::ProcessMessage` | 0.0048 | stub this round; switches on `command - 0x385` (cases `0x385`, `0x387`, `0x388`, `0x38A`, `0x38B`, `0x38E`, `0x38F`), only caller of `RECT_F::Floor`. |
+| `WS_VCHECK::DrawList` | 0.3454 | by-value `RECT_F` argument for vapi `0x5C`: the reference builds it through `ecx` with four reloads and keeps the row pointer in a register; ours copies through `edx`. |
+| `WS_VCHECK::Init` | 0.8859 | the reference keeps the zero constant in `ebx` and interleaves the three texture loads with the six per-face zero stores; ours keeps zero in `edi` and stores first. |
+| `RECT_F::Floor` | — | not emitted until `ProcessMessage` calls it (debt). |
 
 ## Appendix: metric definitions
 

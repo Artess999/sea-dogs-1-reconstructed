@@ -7,7 +7,9 @@
 
 ## Current debt
 
-None yet.
+| target | address | body | why not emitted |
+|---|---|---|---|
+| `WS_VCHECK` | `0x10001000` | `RECT_F::Floor` — floors the four floats of a rect | only `ProcessMessage` calls it; the stub does not, so the linker drops the body. It returns once the `0x387` case is implemented. |
 
 ## How a row enters this list
 
