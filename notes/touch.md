@@ -74,9 +74,15 @@ the shared `Entity` base bodies in the two adjacent tables at `0x10006098`
    the load order exactly. The only remaining difference is the **`push edi`**:
    the reference shrinks the save into the non-null path (after
    `test eax,eax; jne`); our VC6 build saves edi in the prologue and pops it on
-   the null path. The body from `mov ecx,eax` onward matches. Witness to try
-   next: a VC6 `c2.dll` without the Processor Pack (the ref has no product-49
-   entry; ours does).
+   the null path. The body from `mov ecx,eax` onward matches.
+
+   Toolchain witness tried (2026-12-13): VS6 **SP4 and SP5 do not ship a
+   `c2.dll`** (their CABs update only `c1`/`c1xx`); the RTM `c2` 12.00.8168 is
+   incompatible with the SP5 front end (`C1900 P1 19991026 / P2 19970710`).
+   The full RTM triplet `c1/c1xx/c2` 12.00.8168 builds TOUCH and scores the
+   same 0.9343, so the hoisted `push edi` is not a service-pack difference.
+   The ref has no product-49 Rich entry; product 49 is a Processor-Pack library
+   object, not the codegen cause.
 
 ## Vtable: fixed
 
