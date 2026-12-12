@@ -11,7 +11,17 @@ class Entity
 {
 public:
     Entity() {}
-    virtual ~Entity() {}
+    ~Entity() {}
+    // Slot 0 is a regular virtual method in the v1 frame: the derived and base
+    // tables share it. It runs the destructor (the inlined vptr reset) and
+    // optionally frees the object.
+    virtual dword Delete(dword free)
+    {
+        this->~Entity();
+        if (free & 1)
+            operator delete(this);
+        return (dword)this;
+    }
     virtual dword Init(void * api) { (void)api; return 1; }
     virtual dword Execute(dword delta) { (void)delta; return 0; }
     virtual dword Realize(dword delta) { (void)delta; return 0; }

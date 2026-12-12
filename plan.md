@@ -37,9 +37,9 @@ diagnostics (`binequiv`, `order`, `funcover`).
 ## Current state (2026-12-12)
 
 `TOUCH` is the pilot: catalogued, builds, **9/9 module functions implemented**,
-`reccmp --nolib` Accuracy/Progress **96.83%**, `datacmp` 0 issues. The two
-residues are `TOUCH::ProcessMessage` (0.7143) and `TOUCH::vftable` (0.8889);
-see `notes/touch.md`. The other 103 DLLs and `ENGINE.exe` have no sources yet.
+`reccmp --nolib` Accuracy/Progress **96.83%**, `datacmp` 0 issues, both vtables
+100. The only residue is `TOUCH::ProcessMessage` (0.7143); see
+`notes/touch.md`. The other 103 DLLs and `ENGINE.exe` have no sources yet.
 
 ## Work queue
 
@@ -98,7 +98,6 @@ unmatched marker is debt.
 | row | score | residue |
 |---|---:|---|
 | `TOUCH::ProcessMessage` | 0.7143 | reference spills message `id`/`source` to two dead stack dwords and loads `id`, `type`, `source`, `command` eagerly; our form keeps only type/command. `volatile` gives the stores but not the frame/order. |
-| `TOUCH::vftable` | 0.8889 | slot 0 points at the base `Entity` scalar deleting dtor in the reference; our derived `??_GTOUCH` calls `??1TOUCH`. `/Ob2` does not inline it. |
 
 ## Appendix: metric definitions
 

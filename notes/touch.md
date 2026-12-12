@@ -1,7 +1,8 @@
 # TOUCH — pilot record
 
 Status: **IN PROGRESS** (2026-12-12). The module is catalogued and builds; 9/9
-module functions are implemented, 7 exact, one effective and two residues.
+module functions are implemented, 8 exact, one effective (Realize), and both
+vtables match; `TOUCH::ProcessMessage` is the only row below 100.
 
 ## Numbers
 
@@ -22,12 +23,12 @@ the shared `Entity` base bodies in the two adjacent tables at `0x10006098`
 | ref address | body | our symbol | row |
 |---|---|---|---|
 | 0x10001000 | `CreateEntity` | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
-| 0x10001020 | `ret 8`, returns 0 | `?f4@Entity@@UAEKKK@Z` | 100 |
+| 0x10001020 | `ret 8`, returns 0 (shared by `f4`/`CreateState`) | `?CreateState@Entity@@UAEKKK@Z` | 100 |
 | 0x10001030 | `ret 0C`, returns 0 | `?f5@Entity@@UAEKKKK@Z` | 100 |
 | 0x10001040 | `TOUCH::Init(api)` | `?Init@TOUCH@@UAEKPAX@Z` | 100 |
-| 0x100010d0 | scalar deleting dtor | `??_GEntity@@UAEPAXI@Z` | 100 |
+| 0x100010d0 | slot 0, `Entity::Delete` | `?Delete@Entity@@UAEKK@Z` | 100 |
 | 0x100010f0 | `Entity::Init` | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001100 | `ret 4`, returns 0 | `?Execute@Entity@@UAEKK@Z` | 100 |
+| 0x10001100 | `ret 4`, returns 0 (shared by `Execute`/`Realize`/`ProcessMessage`/`LoadState`) | `?LoadState@Entity@@UAEKK@Z` | 100 |
 | 0x10001110 | `TOUCH::ProcessMessage` | `?ProcessMessage@TOUCH@@UAEKPAUMESSAGE@@@Z` | 71.43 |
 | 0x100011f0 | `TOUCH::Realize` | `?Realize@TOUCH@@UAEKK@Z` | 100 effective |
 
@@ -40,9 +41,17 @@ the shared `Entity` base bodies in the two adjacent tables at `0x10006098`
   adds `/Zi`; the accepted build does not.
 - Object: vptr at 0, size **0x490**; `api` at +0x488, service at +0x48C,
   list count at +0x484, item array at +0x84, field at +4.
-- `Entity` has **9 virtual slots** with these argument widths:
-  `ret 4` (dtor), `ret 4` (Init), `ret 4` (Execute), `ret 4` (Realize),
-  `ret 8`, `ret 0C`, `ret 4`, `ret 4`, `ret 8`.
+- `Entity` has **9 virtual slots**; slot 0 is a regular virtual
+  **`Delete(dword free)`**, not a virtual destructor:
+  `Delete`, `Init`, `Execute`, `Realize`, `ret 8`, `ret 0C`, `ret 4`,
+  `ret 4`, `ret 8`. The destructor is non-virtual; `Delete` calls it (the
+  inlined vptr reset) and frees the object. Both the TOUCH and Entity vtables
+  point slot 0 at the same body, which is why the reference has one shared
+  function at `0x100010d0`.
+- The empty base bodies fold under ICF: the ref `0x10001100` (`ret 4`) is
+  `Entity::LoadState` in our PDB and serves Execute/Realize/ProcessMessage/
+  LoadState; the ref `0x10001020` (`ret 8`) is `Entity::CreateState` and serves
+  f4/CreateState. The catalogue uses the folded names.
 - `TOUCH` overrides only Init, Realize and ProcessMessage; the other slots are
   the base bodies (shared addresses in the reference).
 - Engine `api` slots used: **0x94, 0xA0, 0xC8, 0xEC, 0x100**. The result of
@@ -62,14 +71,22 @@ the shared `Entity` base bodies in the two adjacent tables at `0x10006098`
    the two locals reproduces the stores but changes the frame and reload order
    (0.6870). No witness yet for the source form that makes MSVC keep two dead
    stores.
-2. **`TOUCH::vftable` 0.8889.** Slot 0 in the reference points at the **base**
-   `Entity` scalar deleting destructor (`0x100010d0`, shared with the Entity
-   table). Our TOUCH table points at the derived `??_GTOUCH`, which calls the
-   out-of-line `??1TOUCH` before deleting. Explicit or implicit destructors
-   produce the same split; `/Ob2` does not inline it. The Entity table is 100%.
 
-   Tested and rejected: modelling slot 0 as a regular virtual
-   `Entity::Delete(bool)` with a non-virtual destructor and `delete this`. The
-   compiler does not emit the reference's vptr store (its body is 69.23%) and
-   ICF renames the folded empty slots, dropping the vtables to 55.56/33.33.
-   The virtual-destructor model is the closer one.
+## Vtable: fixed
+
+Slot 0 was resolved by modelling it as a regular virtual
+`Entity::Delete(dword free)` with a **non-virtual** destructor:
+
+```cpp
+virtual dword Delete(dword free) {
+    this->~Entity();
+    if (free & 1) operator delete(this);
+    return (dword)this;
+}
+```
+
+Calling the destructor before the branch makes VC6 emit the reference body
+(`mov [esi], vptr; test al,1; je; push; call ??3`), and the derived table
+inherits it, so both tables point at `0x100010d0`. Both `vftable` rows are now
+100.00%. The earlier `delete this` variant was rejected: it puts the dtor and
+the vptr store inside the branch, adds a null check, and scores 69.23%.
