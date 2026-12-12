@@ -37,8 +37,8 @@ diagnostics (`binequiv`, `order`, `funcover`).
 ## Current state (2026-12-12)
 
 `TOUCH` is the pilot: catalogued, builds, **9/9 module functions implemented**,
-`reccmp --nolib` Accuracy/Progress **96.83%**, `datacmp` 0 issues, both vtables
-100. The only residue is `TOUCH::ProcessMessage` (0.7143); see
+`reccmp --nolib` Accuracy/Progress **99.27%**, `datacmp` 0 issues, both vtables
+100. The only residue is `TOUCH::ProcessMessage` (0.9343); see
 `notes/touch.md`. The other 103 DLLs and `ENGINE.exe` have no sources yet.
 
 ## Work queue
@@ -97,7 +97,7 @@ unmatched marker is debt.
 
 | row | score | residue |
 |---|---:|---|
-| `TOUCH::ProcessMessage` | 0.7143 | reference spills message `id`/`source` to two dead stack dwords and loads `id`, `type`, `source`, `command` eagerly; our form keeps only type/command. `volatile` gives the stores but not the frame/order. |
+| `TOUCH::ProcessMessage` | 0.9343 | reference shrinks the `push edi` into the non-null path; our VC6 saves edi in the prologue. The frame, the two dead stores and the eager field loads match. Witness: a non-Processor-Pack `c2.dll` (ref has no product-49 Rich entry). |
 
 ## Appendix: metric definitions
 

@@ -1,14 +1,14 @@
 # TOUCH — pilot record
 
 Status: **IN PROGRESS** (2026-12-12). The module is catalogued and builds; 9/9
-module functions are implemented, 8 exact, one effective (Realize), and both
-vtables match; `TOUCH::ProcessMessage` is the only row below 100.
+module functions are implemented, 8 exact, one effective (Realize), both
+vtables match; `TOUCH::ProcessMessage` is 93.43 and is the only row below 100.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.83%**, Progress **96.83%**, Implemented 9/9 |
+| `reccmp --nolib` | Accuracy **99.27%**, Progress **99.27%**, Implemented 9/9 |
 | `datacmp --all` | 0 issues |
 | analysis vs accepted `.text` | 0x5a5a both |
 | toolchain fingerprint | `LIB-DIFF`: compiler ids 14/19 match; CRT/SDK ids differ |
@@ -29,7 +29,7 @@ the shared `Entity` base bodies in the two adjacent tables at `0x10006098`
 | 0x100010d0 | slot 0, `Entity::Delete` | `?Delete@Entity@@UAEKK@Z` | 100 |
 | 0x100010f0 | `Entity::Init` | `?Init@Entity@@UAEKPAX@Z` | 100 |
 | 0x10001100 | `ret 4`, returns 0 (shared by `Execute`/`Realize`/`ProcessMessage`/`LoadState`) | `?LoadState@Entity@@UAEKK@Z` | 100 |
-| 0x10001110 | `TOUCH::ProcessMessage` | `?ProcessMessage@TOUCH@@UAEKPAUMESSAGE@@@Z` | 71.43 |
+| 0x10001110 | `TOUCH::ProcessMessage` | `?ProcessMessage@TOUCH@@UAEKPAUMESSAGE@@@Z` | 93.43 |
 | 0x100011f0 | `TOUCH::Realize` | `?Realize@TOUCH@@UAEKK@Z` | 100 effective |
 
 ## Contract facts proved by TOUCH
@@ -63,14 +63,15 @@ the shared `Entity` base bodies in the two adjacent tables at `0x10006098`
 
 ## Residues
 
-1. **`TOUCH::ProcessMessage` 0.7143.** The reference spills the message `id`
-   and `source` to two stack dwords before the type test (`sub esp,0x10`,
-   stores at `[esp+8]`/`[esp+0x10]`) and loads `id`, `type`, `source`,
-   `command` in that order; the values are never read later. Our source keeps
-   only type/command, so the frame and the eager loads differ. `volatile` on
-   the two locals reproduces the stores but changes the frame and reload order
-   (0.6870). No witness yet for the source form that makes MSVC keep two dead
-   stores.
+1. **`TOUCH::ProcessMessage` 0.9343.** The reference has a `0x10` frame with
+   two dead stores (`id` at `[esp+8]`, `source` at `[esp+0x10]`), then loads
+   `id`, `type`, `source`, `command` before the type test. A 4-dword
+   `MESSAGE_HEAD` copy reproduces the frame, the stores and the load order
+   exactly. The only remaining difference is the **`push edi`**: the reference
+   shrinks the save into the non-null path (after `test eax,eax; jne`); our
+   VC6 build saves edi in the prologue and pops it on the null path. The body
+   from `mov ecx,eax` onward matches. Witness to try next: a VC6 `c2.dll`
+   without the Processor Pack (the ref has no product-49 entry; ours does).
 
 ## Vtable: fixed
 

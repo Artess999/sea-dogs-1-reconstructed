@@ -46,45 +46,54 @@ dword TOUCH::Realize(dword delta)
 dword TOUCH::ProcessMessage(MESSAGE * message)
 {
     if (!message)
+    {
         return 0;
-
-    MESSAGE * msg = message;
-    dword id = msg->id;
-    dword type = msg->type;
-    dword source = msg->source;
-    dword command = msg->command;
-    (void)id;
-    (void)source;
-
-    if (type != 0x15)
-        return 1;
-
-    switch (command)
-    {
-    case 1:
-    {
-        dword scene_id = m_api->v40(message->argument);
-        m_items[m_count] = (void *)scene_id;
-        ++m_count;
-        break;
     }
-    case 2:
+    else
     {
-        dword scene_id = m_api->v40(message->argument);
-        for (long i = 0; i < m_count; ++i)
+        struct MESSAGE_HEAD
         {
-            if ((dword)m_items[i] == scene_id)
-            {
-                --m_count;
-                m_items[i] = m_items[m_count];
-                return 1;
-            }
+            dword id;
+            dword type;
+            dword source;
+            dword command;
+        };
+        MESSAGE_HEAD msg = *(MESSAGE_HEAD *)message;
+
+        dword type = msg.type;
+        dword command = msg.command;
+
+        if (type != 0x15)
+            return 1;
+
+        switch (command)
+        {
+        case 1:
+        {
+            dword scene_id = m_api->v40(message->argument);
+            m_items[m_count] = scene_id;
+            ++m_count;
+            break;
         }
-        break;
+        case 2:
+        {
+            dword scene_id = m_api->v40(message->argument);
+            for (long i = 0; i < m_count; ++i)
+            {
+                if (m_items[i] == scene_id)
+                {
+                    --m_count;
+                    m_items[i] = m_items[m_count];
+                    return 1;
+                }
+            }
+            break;
+        }
+        }
+        return 1;
     }
-    }
-    return 1;
 }
+
 
 __declspec(dllexport) Entity * CreateEntity(char * name)
 {

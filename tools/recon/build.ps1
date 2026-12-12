@@ -42,8 +42,12 @@ $ldflags = ((@('/nologo', '/machine:I386', '/incremental:no', '/FIXED:NO', '/OPT
 function Run-Cmd([string]$body, [string]$label) {
     Write-Host "== $Target $label"
     $cmd = "call `"$root\sd1_source\TOOLCHAIN\setenv.cmd`" >nul && cd /d `"$root`" && $body"
+    $previous = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
     cmd /c $cmd 2>&1 | Tee-Object -FilePath $log -Append
-    if ($LASTEXITCODE -ne 0) { throw "$label failed with exit code $LASTEXITCODE (see $log)" }
+    $code = $LASTEXITCODE
+    $ErrorActionPreference = $previous
+    if ($code -ne 0) { throw "$label failed with exit code $code (see $log)" }
 }
 
 function Compile([string]$objDir, [string]$pdbName, [bool]$debug) {

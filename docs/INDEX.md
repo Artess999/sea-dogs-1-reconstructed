@@ -8,13 +8,13 @@
 ## Current state (2026-12-12)
 
 Target count: 104 DLLs + `ENGINE.exe` = **105**. `TOUCH` is the pilot:
-9/9 module functions implemented, Accuracy/Progress **96.83%**, `datacmp` 0.
+9/9 module functions implemented, Accuracy/Progress **99.27%**, `datacmp` 0.
 
 | measure | value |
 |---|---|
 | targets | 105 |
 | closed | 0 |
-| in progress | 1 (`TOUCH`, 96.83) |
+| in progress | 1 (`TOUCH`, 99.27) |
 | open | 104 |
 | pilot | `TOUCH` |
 
