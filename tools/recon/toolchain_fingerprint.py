@@ -122,11 +122,21 @@ def show(label: str, pairs: list[tuple[int, int]]) -> None:
         print(f"  {compid:#010x}  product {compid >> 16:>3}  build {compid & 0xFFFF:>5}  x{count}")
 
 
+def split_ids(
+    ref_pairs: list[tuple[int, int]], ours_pairs: list[tuple[int, int]]
+) -> tuple[list[int], list[int]]:
+    ref_ids, our_ids = ids(ref_pairs), ids(ours_pairs)
+    return sorted(ref_ids - our_ids), sorted(our_ids - ref_ids)
+
+
 def check(target: str, ours: Path) -> str:
     ref = read_rich(ref_path(target).read_bytes())
     mine = read_rich(ours.read_bytes()) if ours.exists() else []
     show(f"ref {target}", ref)
     show(f"ours {ours}", mine)
+    ref_only, ours_only = split_ids(ref, mine)
+    print("ref-only: " + (", ".join(hex(x) for x in ref_only) or "-"))
+    print("ours-only: " + (", ".join(hex(x) for x in ours_only) or "-"))
     result = verdict(ref, mine)
     print(f"verdict: {result}")
     return result
@@ -138,49 +148,61 @@ def all_targets() -> int:
         target = path.stem
         mine = ours_path(target)
         if not mine.exists():
-            rows.append((target, "no-build", "", ""))
+            rows.append((target, "no-build", "", "", "", ""))
             continue
         ref_pairs = read_rich(path.read_bytes())
         our_pairs = read_rich(mine.read_bytes())
+        ref_only, ours_only = split_ids(ref_pairs, our_pairs)
         rows.append(
             (
                 target,
                 verdict(ref_pairs, our_pairs),
                 str(len(ref_pairs)),
                 str(len(our_pairs)),
+                ", ".join(hex(x) for x in ref_only) or "-",
+                ", ".join(hex(x) for x in ours_only) or "-",
             )
         )
     engine = REF / "ENGINE.exe"
     if engine.exists():
         mine = ours_path("ENGINE")
         if mine.exists():
+            ref_pairs = read_rich(engine.read_bytes())
+            our_pairs = read_rich(mine.read_bytes())
+            ref_only, ours_only = split_ids(ref_pairs, our_pairs)
             rows.append(
                 (
                     "ENGINE",
-                    verdict(read_rich(engine.read_bytes()), read_rich(mine.read_bytes())),
-                    str(len(read_rich(engine.read_bytes()))),
-                    str(len(read_rich(mine.read_bytes()))),
+                    verdict(ref_pairs, our_pairs),
+                    str(len(ref_pairs)),
+                    str(len(our_pairs)),
+                    ", ".join(hex(x) for x in ref_only) or "-",
+                    ", ".join(hex(x) for x in ours_only) or "-",
                 )
             )
         else:
-            rows.append(("ENGINE", "no-build", "", ""))
+            rows.append(("ENGINE", "no-build", "", "", "", ""))
 
     out = ROOT / "reports" / "toolchain.md"
     out.parent.mkdir(parents=True, exist_ok=True)
     lines = [
         "# Toolchain fingerprint (Rich header)",
         "",
-        "Local toolchain: cl 12.00.8804, link 6.00.8447, c2 13.00.9044 (VC6 SP5 + Processor Pack).",
+        "Local toolchain: c1/c1xx/c2 12.00.8168 (VS6 RTM), RTM VC98\\LIB, link 6.00.8447, /ML.",
         "",
-        "Verdicts: `COMPILER-MATCH` (compiler product ids 14/19 identical),",
-        "`LIB-DIFF` (only library/build-step ids differ), `MISMATCH` (a compiler id is missing).",
-        "`no-build` means the analysis build for that target does not exist yet.",
+        "Verdicts: `COMPILER-MATCH` (dominant compiler products 0x0a/0x0b, or 0x30/0x31 for",
+        "the Processor Pack, identical), `LIB-DIFF` (some library/build-step ids differ),",
+        "`MISMATCH` (a dominant compiler id is missing).",
+        "`entries` is the number of distinct comp.id keys; `ref-only`/`ours-only` list the",
+        "keys that are not shared. `no-build` means the analysis build does not exist yet.",
         "",
-        "| target | verdict | ref entries | ours entries |",
-        "|---|---|---:|---:|",
+        "| target | verdict | ref entries | ours entries | ref-only | ours-only |",
+        "|---|---|---:|---:|---|---|",
     ]
-    for target, result, ref_n, our_n in rows:
-        lines.append(f"| `{target}` | {result} | {ref_n} | {our_n} |")
+    for target, result, ref_n, our_n, ref_only, ours_only in rows:
+        lines.append(
+            f"| `{target}` | {result} | {ref_n} | {our_n} | {ref_only} | {ours_only} |"
+        )
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"wrote {out}")
     return 0
