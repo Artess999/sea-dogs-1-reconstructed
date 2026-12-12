@@ -96,3 +96,4 @@ BOOL APIENTRY DllMain(HANDLE, DWORD, LPVOID)
 {
     return TRUE;
 }
+// Hook smoke test: the pre-commit report refresh must cover TOUCH.
