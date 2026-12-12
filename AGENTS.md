@@ -108,6 +108,10 @@ python tools\reccmp\build_debug_vc6.py --target <T> # recompile analysis, check 
 - Empty base bodies fold under `/OPT:ICF`. A reference address can render as
   `Entity::LoadState` (ret 4) or `Entity::CreateState` (ret 8) while serving
   several slots; the catalogue must use the folded name our PDB actually has.
+- **Do not define a custom `DllMain`.** The reference links the CRT's default
+  `DllMain` C object, which imports `DisableThreadLibraryCalls`. A custom
+  `DllMain` replaces that object and loses one C Rich entry even when it makes
+  the same import. `TOUCH` needed exactly this removal to match.
 - The analysis build is instruction-identical but `.rdata` shifts by the debug
   directory; data markers keep the original addresses and `datacmp` pairs by
   name.

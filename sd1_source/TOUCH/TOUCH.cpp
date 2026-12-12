@@ -93,11 +93,4 @@ __declspec(dllexport) Entity * CreateEntity(char * name)
     (void)name;
     return new TOUCH;
 }
-
-BOOL APIENTRY DllMain(HANDLE instance, DWORD reason, LPVOID)
-{
-    if (reason == DLL_PROCESS_ATTACH)
-        DisableThreadLibraryCalls((HMODULE)instance);
-    return TRUE;
-}
 // Hook smoke test: the pre-commit report refresh must cover TOUCH.
