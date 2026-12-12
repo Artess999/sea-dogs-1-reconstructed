@@ -1,0 +1,34 @@
+# Reference binaries and local artifacts
+/ref/
+
+# VC6 toolchain and build outputs
+/sd1_source/TOOLCHAIN/
+/sd1_source/BUILD/
+/sd1_source/**/Release/
+/sd1_source/**/Debug/
+sd1_source/**/*.obj
+sd1_source/**/*.pdb
+sd1_source/**/*.ilk
+sd1_source/**/*.map
+sd1_source/**/*.exp
+sd1_source/**/*.idb
+sd1_source/**/*.ncb
+sd1_source/**/*.opt
+sd1_source/**/*.plg
+sd1_source/**/*.aps
+sd1_source/**/*.pch
+sd1_source/**/MODULES/*.dll
+
+# reccmp venv, generated reports and local target paths
+/.venv-reccmp/
+/reports/reccmp/
+/reports/inventory/
+/reccmp-user.yml
+/reccmp-build.yml
+
+# scratch
+__pycache__/
+.pytest_cache/
+.superpowers/
+.vscode/
+notes/*.tmp
