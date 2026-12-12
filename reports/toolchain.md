@@ -5,113 +5,116 @@ Local toolchain: c1/c1xx/c2 12.00.8168 (VS6 RTM), RTM VC98\LIB, link 6.00.8447, 
 Verdicts: `COMPILER-MATCH` (dominant compiler products 0x0a/0x0b, or 0x30/0x31 for
 the Processor Pack, identical), `LIB-DIFF` (some library/build-step ids differ),
 `MISMATCH` (a dominant compiler id is missing).
-`entries` is the number of distinct comp.id keys; `ref-only`/`ours-only` list the
-keys that are not shared. `no-build` means the analysis build does not exist yet.
+`ref compiler` is the dominant compiler object per compiler product in the
+reference (`0x0a`/`0x0b` = VS98 C/C++, `0x30`/`0x31` = Processor Pack). `entries`
+is the number of distinct comp.id keys; `ref-only`/`ours-only` list the keys that
+are not shared. `no-build` means the analysis build does not exist yet, so only the
+reference side is measured.
 
-| target | verdict | ref entries | ours entries | ref-only | ours-only |
-|---|---|---:|---:|---|---|
-| `ABORDAGE_LOADER` | no-build |  |  |  |  |
-| `ACTION_EDITOR` | no-build |  |  |  |  |
-| `ADDRESS_MAKER` | no-build |  |  |  |  |
-| `AlphaBlender` | no-build |  |  |  |  |
-| `animal` | no-build |  |  |  |  |
-| `BALLISTIC` | no-build |  |  |  |  |
-| `Binokular` | no-build |  |  |  |  |
-| `Blood` | no-build |  |  |  |  |
-| `Boarding` | no-build |  |  |  |  |
-| `cam_twn` | no-build |  |  |  |  |
-| `CAMERA_FOLLOW` | no-build |  |  |  |  |
-| `CANCLOUDS` | no-build |  |  |  |  |
-| `CANNON` | no-build |  |  |  |  |
-| `CHARACTER_EDITOR` | no-build |  |  |  |  |
-| `Cinema` | no-build |  |  |  |  |
-| `CinemaSun` | no-build |  |  |  |  |
-| `coordinator` | no-build |  |  |  |  |
-| `CORE` | no-build |  |  |  |  |
-| `DAMAGE` | no-build |  |  |  |  |
-| `DemoLogic` | no-build |  |  |  |  |
-| `DIALOG_EDITOR` | no-build |  |  |  |  |
-| `DIALOG_TERMINAL` | no-build |  |  |  |  |
-| `drunkard` | no-build |  |  |  |  |
-| `exp_piece` | no-build |  |  |  |  |
-| `EXPLOSION` | no-build |  |  |  |  |
-| `EXPLOSION_X` | no-build |  |  |  |  |
-| `Fakel` | no-build |  |  |  |  |
-| `Fakel2` | no-build |  |  |  |  |
-| `Fakels_Group` | no-build |  |  |  |  |
-| `FALL` | no-build |  |  |  |  |
-| `FANTOMS` | no-build |  |  |  |  |
-| `FIRE` | no-build |  |  |  |  |
-| `FIRE1` | no-build |  |  |  |  |
-| `Fire2` | no-build |  |  |  |  |
-| `Fire_Candle2` | no-build |  |  |  |  |
-| `FirePlace2` | no-build |  |  |  |  |
-| `Fish` | no-build |  |  |  |  |
-| `FLAG` | no-build |  |  |  |  |
-| `Fly` | no-build |  |  |  |  |
-| `FORT` | no-build |  |  |  |  |
-| `FORT_CANNON` | no-build |  |  |  |  |
-| `FOUNTAIN` | no-build |  |  |  |  |
-| `INTRODUCTION` | no-build |  |  |  |  |
-| `INTRODUCTION_NEW` | no-build |  |  |  |  |
-| `ISLAND` | no-build |  |  |  |  |
-| `ITEM` | no-build |  |  |  |  |
-| `l_flare` | no-build |  |  |  |  |
-| `land_sector` | no-build |  |  |  |  |
-| `Lightning` | no-build |  |  |  |  |
-| `Linker` | no-build |  |  |  |  |
-| `Make_Light` | no-build |  |  |  |  |
-| `MAN` | no-build |  |  |  |  |
-| `MAP` | no-build |  |  |  |  |
-| `Marker` | no-build |  |  |  |  |
-| `MENU` | no-build |  |  |  |  |
-| `MESSAGE_TERMINAL` | no-build |  |  |  |  |
-| `MODEL` | no-build |  |  |  |  |
-| `MODULE_LOADER` | no-build |  |  |  |  |
-| `NAVIGATOR` | no-build |  |  |  |  |
-| `nsea` | no-build |  |  |  |  |
-| `PLANE` | no-build |  |  |  |  |
-| `PLAYER` | no-build |  |  |  |  |
-| `QUEST_EDITOR` | no-build |  |  |  |  |
-| `Rain` | no-build |  |  |  |  |
-| `RANSACK` | no-build |  |  |  |  |
-| `SAIL` | no-build |  |  |  |  |
-| `sea` | no-build |  |  |  |  |
-| `sea_sector` | no-build |  |  |  |  |
-| `SHADER` | no-build |  |  |  |  |
-| `Shadow` | no-build |  |  |  |  |
-| `shelf` | no-build |  |  |  |  |
-| `SHIP` | no-build |  |  |  |  |
-| `SKIP_TIME` | no-build |  |  |  |  |
-| `sky` | no-build |  |  |  |  |
-| `Smoke` | no-build |  |  |  |  |
-| `SPYGLASS` | no-build |  |  |  |  |
-| `SQUAD_CONTROL` | no-build |  |  |  |  |
-| `STATUS` | no-build |  |  |  |  |
-| `SUN` | no-build |  |  |  |  |
-| `tacticlogic` | no-build |  |  |  |  |
-| `TARGET` | no-build |  |  |  |  |
-| `TOOLS_LAUNCHER` | no-build |  |  |  |  |
-| `TOOLS_SHIPEDITOR` | no-build |  |  |  |  |
-| `TOOLS_TACTIC` | no-build |  |  |  |  |
-| `Tornado` | no-build |  |  |  |  |
-| `TOUCH` | LIB-DIFF | 7 | 6 | 0xb20ff | - |
-| `TOWN` | no-build |  |  |  |  |
-| `twn_fontoms` | no-build |  |  |  |  |
-| `VideoCamera` | no-build |  |  |  |  |
-| `WaterTrail` | no-build |  |  |  |  |
-| `WS_BACKGROUND` | no-build |  |  |  |  |
-| `WS_BUTTON` | no-build |  |  |  |  |
-| `WS_EDITSTRING` | no-build |  |  |  |  |
-| `WS_HMENU` | no-build |  |  |  |  |
-| `WS_LIST` | no-build |  |  |  |  |
-| `WS_PROGRESS` | no-build |  |  |  |  |
-| `WS_SLIDER` | no-build |  |  |  |  |
-| `WS_SPIN` | no-build |  |  |  |  |
-| `WS_VCHECK` | no-build |  |  |  |  |
-| `WS_VMENU` | no-build |  |  |  |  |
-| `WS_VRADIO` | no-build |  |  |  |  |
-| `WSPOPUP` | no-build |  |  |  |  |
-| `XWINDOWS` | no-build |  |  |  |  |
-| `zombi` | no-build |  |  |  |  |
-| `ENGINE` | no-build |  |  |  |  |
+| target | verdict | ref compiler | ref entries | ours entries | ref-only | ours-only |
+|---|---|---|---:|---:|---|---|
+| `ABORDAGE_LOADER` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |
+| `ACTION_EDITOR` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |
+| `ADDRESS_MAKER` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |
+| `AlphaBlender` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `animal` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `BALLISTIC` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |
+| `Binokular` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `Blood` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |
+| `Boarding` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |
+| `cam_twn` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `CAMERA_FOLLOW` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |
+| `CANCLOUDS` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `CANNON` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |
+| `CHARACTER_EDITOR` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |
+| `Cinema` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `CinemaSun` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |
+| `coordinator` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `CORE` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |
+| `DAMAGE` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `DemoLogic` | no-build | 0x0a/8168, 0x0b/8168+8447 | 9 |  |  |  |
+| `DIALOG_EDITOR` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |
+| `DIALOG_TERMINAL` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |
+| `drunkard` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |
+| `exp_piece` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `EXPLOSION` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `EXPLOSION_X` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `Fakel` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `Fakel2` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `Fakels_Group` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `FALL` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `FANTOMS` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |
+| `FIRE` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `FIRE1` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `Fire2` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `Fire_Candle2` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `FirePlace2` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `Fish` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `FLAG` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `Fly` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `FORT` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |
+| `FORT_CANNON` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |
+| `FOUNTAIN` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `INTRODUCTION` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |
+| `INTRODUCTION_NEW` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |
+| `ISLAND` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |
+| `ITEM` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `l_flare` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `land_sector` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |
+| `Lightning` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `Linker` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `Make_Light` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `MAN` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |
+| `MAP` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |
+| `Marker` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `MENU` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |
+| `MESSAGE_TERMINAL` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `MODEL` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `MODULE_LOADER` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `NAVIGATOR` | no-build | 0x0a/8168, 0x0b/8168 | 7 |  |  |  |
+| `nsea` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `PLANE` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |
+| `PLAYER` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `QUEST_EDITOR` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |
+| `Rain` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `RANSACK` | no-build | 0x0a/8168, 0x0b/8168 | 7 |  |  |  |
+| `SAIL` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |
+| `sea` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `sea_sector` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |
+| `SHADER` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `Shadow` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `shelf` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `SHIP` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |
+| `SKIP_TIME` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |
+| `sky` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `Smoke` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `SPYGLASS` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `SQUAD_CONTROL` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |
+| `STATUS` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |
+| `SUN` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `tacticlogic` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |
+| `TARGET` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |
+| `TOOLS_LAUNCHER` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `TOOLS_SHIPEDITOR` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |
+| `TOOLS_TACTIC` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |
+| `Tornado` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `TOUCH` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 7 | 6 | 0xb20ff | - |
+| `TOWN` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |
+| `twn_fontoms` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |
+| `VideoCamera` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `WaterTrail` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `WS_BACKGROUND` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `WS_BUTTON` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `WS_EDITSTRING` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `WS_HMENU` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `WS_LIST` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `WS_PROGRESS` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `WS_SLIDER` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `WS_SPIN` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `WS_VCHECK` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 7 | 6 | 0xb20ff | - |
+| `WS_VMENU` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `WS_VRADIO` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `WSPOPUP` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |
+| `XWINDOWS` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
+| `zombi` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |
+| `ENGINE` | no-build | 0x0a/8168, 0x0b/8168 | 10 |  |  |  |

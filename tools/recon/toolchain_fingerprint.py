@@ -44,9 +44,24 @@ LINK_PRODUCT = 4
 
 
 def read_rich(data: bytes) -> list[tuple[int, int]]:
-    """Return ``(compid, count)`` pairs from a PE Rich header, or ``[]``."""
-    rich = data.rfind(b"Rich")
-    if rich < 0:
+    """Return ``(compid, count)`` pairs from a PE Rich header, or ``[]``.
+
+    ``Rich`` is a four-byte string that also occurs in ordinary data (three
+    reference modules carry it twice more in their payload), so every
+    occurrence is tried and only a header whose keyed ``DanS`` marker is found
+    is accepted.
+    """
+    at = data.find(b"Rich")
+    while at >= 0:
+        pairs = _rich_at(data, at)
+        if pairs:
+            return pairs
+        at = data.find(b"Rich", at + 1)
+    return []
+
+
+def _rich_at(data: bytes, rich: int) -> list[tuple[int, int]]:
+    if rich + 8 > len(data):
         return []
     key = struct.unpack_from("<I", data, rich + 4)[0]
     start = None
@@ -84,12 +99,46 @@ def compiler_ids(pairs: list[tuple[int, int]]) -> set[int]:
     return {compid for compid, _ in dominant.values()}
 
 
+def compiler_builds(pairs: list[tuple[int, int]]) -> dict[int, set[int]]:
+    """Every compiler comp.id per compiler product.
+
+    A product can legitimately carry two builds in one image: the module's own
+    objects (the compiler that ran) and ``VC98\\LIB`` objects that were built
+    earlier (e.g. product ``0x0b`` build 8447 in 30 reference modules). Both
+    must be visible to the verdict, which is why it does not pick a winner.
+    """
+    out: dict[int, set[int]] = {}
+    for compid, _ in pairs:
+        product = compid >> 16
+        if product in COMPILER_PRODUCTS:
+            out.setdefault(product, set()).add(compid)
+    return out
+
+
+def compiler_summary(pairs: list[tuple[int, int]]) -> str:
+    """Compiler products with every build seen, e.g. ``0x0b/8168+8447``."""
+    builds = compiler_builds(pairs)
+    if not builds:
+        return "-"
+    parts = []
+    for product in sorted(builds):
+        versions = "+".join(
+            str(compid & 0xFFFF) for compid in sorted(builds[product])
+        )
+        parts.append(f"0x{product:02x}/{versions}")
+    return ", ".join(parts)
+
+
 def verdict(ref_pairs: list[tuple[int, int]], ours_pairs: list[tuple[int, int]]) -> str:
     if not ref_pairs or not ours_pairs:
         return "NO-RICH"
-    missing = compiler_ids(ref_pairs) - compiler_ids(ours_pairs)
-    if missing:
-        return "MISMATCH"
+    ref_c = compiler_builds(ref_pairs)
+    our_c = compiler_builds(ours_pairs)
+    # A product matches when at least one of its builds is shared: the reference
+    # may link a library object from an older build alongside its own code.
+    for product, ref_ids in ref_c.items():
+        if not (ref_ids & our_c.get(product, set())):
+            return "MISMATCH"
     ref_only = ids(ref_pairs) - ids(ours_pairs)
     if ref_only:
         return "LIB-DIFF"
@@ -146,17 +195,20 @@ def all_targets() -> int:
     rows = []
     for path in sorted((REF / "MODULES").glob("*.dll")):
         target = path.stem
+        ref_pairs = read_rich(path.read_bytes())
         mine = ours_path(target)
         if not mine.exists():
-            rows.append((target, "no-build", "", "", "", ""))
+            rows.append(
+                (target, "no-build", compiler_summary(ref_pairs), str(len(ref_pairs)), "", "", "")
+            )
             continue
-        ref_pairs = read_rich(path.read_bytes())
         our_pairs = read_rich(mine.read_bytes())
         ref_only, ours_only = split_ids(ref_pairs, our_pairs)
         rows.append(
             (
                 target,
                 verdict(ref_pairs, our_pairs),
+                compiler_summary(ref_pairs),
                 str(len(ref_pairs)),
                 str(len(our_pairs)),
                 ", ".join(hex(x) for x in ref_only) or "-",
@@ -165,15 +217,16 @@ def all_targets() -> int:
         )
     engine = REF / "ENGINE.exe"
     if engine.exists():
+        ref_pairs = read_rich(engine.read_bytes())
         mine = ours_path("ENGINE")
         if mine.exists():
-            ref_pairs = read_rich(engine.read_bytes())
             our_pairs = read_rich(mine.read_bytes())
             ref_only, ours_only = split_ids(ref_pairs, our_pairs)
             rows.append(
                 (
                     "ENGINE",
                     verdict(ref_pairs, our_pairs),
+                    compiler_summary(ref_pairs),
                     str(len(ref_pairs)),
                     str(len(our_pairs)),
                     ", ".join(hex(x) for x in ref_only) or "-",
@@ -181,7 +234,9 @@ def all_targets() -> int:
                 )
             )
         else:
-            rows.append(("ENGINE", "no-build", "", "", "", ""))
+            rows.append(
+                ("ENGINE", "no-build", compiler_summary(ref_pairs), str(len(ref_pairs)), "", "", "")
+            )
 
     out = ROOT / "reports" / "toolchain.md"
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -193,15 +248,18 @@ def all_targets() -> int:
         "Verdicts: `COMPILER-MATCH` (dominant compiler products 0x0a/0x0b, or 0x30/0x31 for",
         "the Processor Pack, identical), `LIB-DIFF` (some library/build-step ids differ),",
         "`MISMATCH` (a dominant compiler id is missing).",
-        "`entries` is the number of distinct comp.id keys; `ref-only`/`ours-only` list the",
-        "keys that are not shared. `no-build` means the analysis build does not exist yet.",
+        "`ref compiler` is the dominant compiler object per compiler product in the",
+        "reference (`0x0a`/`0x0b` = VS98 C/C++, `0x30`/`0x31` = Processor Pack). `entries`",
+        "is the number of distinct comp.id keys; `ref-only`/`ours-only` list the keys that",
+        "are not shared. `no-build` means the analysis build does not exist yet, so only the",
+        "reference side is measured.",
         "",
-        "| target | verdict | ref entries | ours entries | ref-only | ours-only |",
-        "|---|---|---:|---:|---|---|",
+        "| target | verdict | ref compiler | ref entries | ours entries | ref-only | ours-only |",
+        "|---|---|---|---:|---:|---|---|",
     ]
-    for target, result, ref_n, our_n, ref_only, ours_only in rows:
+    for target, result, comp, ref_n, our_n, ref_only, ours_only in rows:
         lines.append(
-            f"| `{target}` | {result} | {ref_n} | {our_n} | {ref_only} | {ours_only} |"
+            f"| `{target}` | {result} | {comp} | {ref_n} | {our_n} | {ref_only} | {ours_only} |"
         )
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"wrote {out}")
