@@ -1,17 +1,16 @@
 # WS_VCHECK — first round record
 
-Status: **IN PROGRESS** (2026-12-13). 13 module functions, 12 implemented,
-Accuracy **85.30%**, Progress **78.74%**; `datacmp` 0 issues; both vtables 100;
-`Implemented` 12/13 — `RECT_F::Floor` is not emitted until `ProcessMessage`
-calls it (debt, see `docs/unmarked-debt.md`).
+Status: **IN PROGRESS** (2026-12-13). 13 module functions, all implemented,
+Accuracy **95.27%**, Progress **95.27%**; `datacmp` 0 issues; both vtables 100.
+Residues: `DrawList` 0.7470, `ProcessMessage` 0.7528, `Init` 0.8859.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **85.30%**, Progress **78.74%**, Implemented 12/13 |
+| `reccmp --nolib` | Accuracy **95.27%**, Progress **95.27%**, Implemented 13/13 |
 | `datacmp --all` | 0 issues, 0 variables |
-| analysis vs accepted `.text` | `0x4622` both |
+| analysis vs accepted `.text` | `0x5542` both |
 | toolchain | VS6 RTM 12.00.8168; ref Rich products `0x0a`/`0x0b` build 8168, one `0x0b` build 8447 object |
 
 ## Inventory
@@ -25,7 +24,7 @@ rest is static CRT.
 
 | ref address | body | our symbol | row |
 |---|---|---|---|
-| 0x10001000 | floor of a `RECT_F` (4 floats) | `?Floor@RECT_F@@QAEXXZ` | not emitted |
+| 0x10001000 | floor of a `RECT_F` (4 floats) | `?Floor@RECT_F@@QAEXXZ` | 100 |
 | 0x10001050 | `CreateEntity` (`new 0x15D8`) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10001090 | `ret 4`, returns 0 (folded) | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x100010a0 | `ret 8`, returns 0 (folded) | `?f4@Entity@@UAEKKK@Z` | 100 |
@@ -33,9 +32,9 @@ rest is static CRT.
 | 0x100010c0 | `ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | 100 |
 | 0x100010d0 | `Delete` (vptr → 0x100070bc) | `?Delete@Entity@@UAEKK@Z` | 100 |
 | 0x100010f0 | `WS_VCHECK::Init` (560 B) | `?Init@WS_VCHECK@@UAEKPAX@Z` | 88.59 |
-| 0x10001320 | draw list (410 B) | `?DrawList@WS_VCHECK@@QAEXXZ` | 34.54 |
+| 0x10001320 | draw list (410 B) | `?DrawList@WS_VCHECK@@QAEXXZ` | 74.70 |
 | 0x100014c0 | slot 4: `DrawList(); return 0` | `?f4@WS_VCHECK@@UAEKKK@Z` | 100 |
-| 0x100014d0 | `ProcessMessage` (1338 B) | `?ProcessMessage@WS_VCHECK@@UAEKPAUMESSAGE@@@Z` | 0.48 |
+| 0x100014d0 | `ProcessMessage` (1338 B) | `?ProcessMessage@WS_VCHECK@@UAEKPAUMESSAGE@@@Z` | 75.28 |
 | 0x10001a40 | slot 5: `WM_*` hit test (166 B) | `?f5@WS_VCHECK@@UAEKKKK@Z` | 100 |
 | 0x10001af0 | layout of row `index` (215 B) | `?Layout@WS_VCHECK@@QAEXJ@Z` | 100 |
 
@@ -73,19 +72,31 @@ rest is static CRT.
 
 ## Residues
 
-1. **`WS_VCHECK::DrawList` 34.54.** Structure matches; the by-value `RECT_F`
-   copy for `vapi 0x5C` differs. The reference builds the argument through
-   `ecx` (`lea eax,[esi+0x159C]`, `mov ecx,eax`, four `[eax]`/`[ecx+4]` reloads)
-   and keeps both the rect and the row pointer in registers; ours copies through
-   `edx` and drops the reloads. Also ours hoists `m_pos[i].left + 10.0f` before
-   the `m_checked[i]` test's stores; the reference stores all four fields first.
-2. **`WS_VCHECK::Init` 88.59.** The reference keeps the zero constant in `ebx`
+1. **`WS_VCHECK::DrawList` 0.7470.** The loop now matches after the rect is a
+   struct copy (`RECT_F rect = *(RECT_F *)&m_pos[i];`, 0.3454 -> 0.7470): the
+   reference copies four dwords into the stack local and interleaves `fld`/`fadd
+   10` with the copies, ours defers the `fadd` past the last copy. The
+   `vapi 0x5C` argument copy is also shorter here: the reference writes all four
+   dwords twice (once to the stack local at `[esp+2C]`, once to the outgoing
+   argument area), ours writes them once.
+2. **`WS_VCHECK::ProcessMessage` 0.7528.** All seven real handlers are
+   implemented. Two source facts moved the row: (a) the switch is on
+   `msg.type`, not `msg.command`; (b) VC6 emits the case bodies in the order
+   written, and the reference's order is `0x38E, 0x38F, 0x38A, 0x385, 0x387,
+   0x388, 0x38B` (0.1862 -> 0.7528 when the source follows it). The default
+   target is the shared `return 0` tail, so only case `0x38B` reaches
+   `Layout(m_current)`. Residue: the reference keeps the payload pointer in
+   `esi` (`add esi,0x10`) and copies the header through it; ours reloads the
+   argument from `[esp+4]` before the frame and uses `edx`.
+3. **`WS_VCHECK::Init` 0.8859.** The reference keeps the zero constant in `ebx`
    and interleaves the three `v06` texture loads with the six per-face zero
    stores; ours keeps zero in `edi` and runs all stores before the loads. The
    emitted `rep stosd` of `0x30` dwords at `+0x8C` shows `memset(m_face, 0,
    sizeof(m_face))` is source, not an initializer.
-3. **`WS_VCHECK::ProcessMessage` 0.48.** Stub (`if (!message) return -1;
-   return 0;`) for this round. The reference switches on `command - 0x385`
-   (eleven cases, seven real: `0x385`, `0x387`, `0x388`, `0x38A`, `0x38B`,
-   `0x38E`, `0x38F`), and it is the only caller of `RECT_F::Floor`.
-4. **`RECT_F::Floor` is unmatched** (debt) until `ProcessMessage` calls it.
+
+## What a new witness would have to show
+
+- The exact source shape of a by-value `RECT_F` argument that VC6 copies twice
+  (the dead `[esp+2C..38]` stores), without adding a live temporary.
+- `_floor` needs a `LIBRARY` marker (`0x10001c20`): without it the four call
+  targets stayed absolute and the row scored 81.82.

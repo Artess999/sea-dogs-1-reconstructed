@@ -16,7 +16,7 @@ Progress **78.74%**, `datacmp` 0.
 |---|---|
 | targets | 105 |
 | closed | 0 |
-| in progress | 2 (`TOUCH` 99.27, `WS_VCHECK` 85.30) |
+| in progress | 2 (`TOUCH` 99.27, `WS_VCHECK` 95.27) |
 | open | 103 |
 | pilot | `TOUCH` |
 

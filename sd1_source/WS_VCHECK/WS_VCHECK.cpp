@@ -13,6 +13,10 @@ static void * g_widget = 0;
 typedef dword (__cdecl * API_EVENT)(void * api, dword cmd, dword target,
                                     dword id, char * fmt, ...);
 
+// The slot as the reference reaches it: one indirection to the interface's
+// table, then the entry.
+#define API_EVENT_OF(iface) (((API_EVENT *)*(void **)(iface))[0xB8 / 4])
+
 void RECT_F::Floor()
 {
     left = (float)floor(left);
@@ -123,14 +127,9 @@ void WS_VCHECK::DrawList()
 
     for (long i = 0; i < m_count; ++i)
     {
-        RECT_F rect;
-
         m_api->v17(m_font, &m_data[i]);
 
-        rect.left = m_pos[i].left;
-        rect.right = m_pos[i].right;
-        rect.bottom = m_pos[i].bottom;
-        rect.top = m_pos[i].top;
+        RECT_F rect = *(RECT_F *)&m_pos[i];
         rect.left = rect.left + 10.0f;
 
         if (m_checked[i])
@@ -198,11 +197,162 @@ dword WS_VCHECK::f5(dword msg, dword wparam, dword lparam)
     return 0;
 }
 
-// Round 2: the command handlers (0x385..0x38F).
+// The eleven command handlers (0x385..0x38F) the widget answers. The bodies are
+// written in the reference's emission order (0x38E, 0x38F, 0x38A, 0x385, 0x387,
+// 0x388, 0x38B); only 0x38B falls through to the shared tail and the Layout call.
 dword WS_VCHECK::ProcessMessage(MESSAGE * message)
 {
+    char text[0x104];
+    dword list[64];
+
     if (!message)
         return (dword)-1;
+
+    MESSAGE_HEAD msg = message->head;
+    dword * arg = &message->reserved;
+
+    switch (msg.type)
+    {
+    case 0x38E:
+    {
+        if (!m_handle)
+            return 0;
+
+        long n = 0;
+
+        for (long i = 0; i < m_count; ++i)
+        {
+            if (m_checked[i])
+            {
+                list[n] = i;
+                ++n;
+            }
+        }
+
+        (API_EVENT_OF(m_handle))(m_handle, 0x38F, m_target, m_id, "lsl", n,
+                                 n * 4, list, m_api);
+        return 0;
+    }
+
+    case 0x38F:
+    {
+        long count = (long)arg[0];
+
+        for (long i = 0; i < count; ++i)
+        {
+            if (arg[2 + i])
+                m_checked[i] = 1;
+            else
+                m_checked[i] = 0;
+        }
+        return 0;
+    }
+
+    case 0x38A:
+        m_target = arg[0];
+        m_handle = (void *)arg[1];
+        return 0;
+
+    case 0x385:
+        m_flags = arg[0];
+        (API_EVENT_OF(m_api))(m_api, 0x385, (dword)m_bg, m_id, "l", m_flags);
+        return 0;
+
+    case 0x387:
+    {
+        m_clip = *(RECT_F *)&arg[1];
+        (API_EVENT_OF(m_api))(m_api, 0x387, (dword)m_bg, m_id, "s", 0x10, &m_clip);
+
+        long size[2];
+        m_api->v29(size);
+
+        m_area = m_clip;
+        m_area.left = m_area.left * (float)size[0];
+        m_area.right = m_area.right * (float)size[0];
+        m_area.top = m_area.top * (float)size[1];
+        m_area.bottom = m_area.bottom * (float)size[1];
+        m_area.Floor();
+        return 0;
+    }
+
+    case 0x388:
+    {
+        long len = (long)arg[0];
+
+        if (len >= 0x104)
+            len = 0x103;
+
+        memset(text, 0, sizeof(text));
+        memcpy(text, &arg[1], len);
+
+        (API_EVENT_OF(m_api))(m_api, 0x388, (dword)m_bg, m_id, "s",
+                              strlen(text) + 1, text);
+        return 0;
+    }
+
+    case 0x38B:
+    {
+        if (m_count >= 0x40)
+            return 0;
+
+        long len = (long)arg[0];
+
+        if (len >= 0x40)
+            len = 0x3F;
+
+        memset(&m_data[m_count], 0, 0x40);
+        memcpy(&m_data[m_count], &arg[1], len);
+
+        long fontHeight = *(long *)((char *)g_widget + 0x1314);
+
+        m_pos[m_count].left = m_area.left + m_rowHeight;
+        m_pos[m_count].right = m_area.right - m_rowHeight;
+        m_pos[m_count].top = (float)((fontHeight + 4) * m_count) + m_area.top + 4.0f;
+        m_pos[m_count].bottom = (float)fontHeight + m_pos[m_count].top + 4.0f;
+
+        if (m_flags & 4)
+        {
+            m_pos[m_count].top = (float)(fontHeight + fontHeight) + m_pos[m_count].top;
+            m_pos[m_count].bottom = (float)(fontHeight + fontHeight) + m_pos[m_count].bottom;
+        }
+
+        ++m_count;
+
+        if (m_flags & 0x80)
+        {
+            m_area.bottom = (float)((fontHeight + 4) * m_count) + m_area.top + 4.0f;
+
+            if (m_flags & 4)
+                m_area.bottom = (float)(fontHeight + fontHeight) + m_area.bottom;
+
+            (API_EVENT_OF(m_api))(m_api, 0x386, (dword)m_bg, m_id, "s", 0x10,
+                                  &m_area);
+        }
+
+        if (m_flags & 0x100)
+        {
+            long width = (long)m_api->v17(m_font, &m_data[m_count - 1]);
+
+            if ((float)width > m_lastWidth)
+            {
+                m_lastWidth = (float)width;
+                m_area.right = m_area.left + (float)width + 20.0f;
+
+                (API_EVENT_OF(m_api))(m_api, 0x386, (dword)m_bg, m_id, "s",
+                                      0x10, &m_area);
+
+                for (long i = 0; i < m_count; ++i)
+                {
+                    m_pos[i].left = m_area.left + m_rowHeight;
+                    m_pos[i].right = m_area.right - m_rowHeight;
+                }
+            }
+        }
+
+        Layout(m_current);
+        break;
+    }
+    }
 
     return 0;
 }
