@@ -54,6 +54,10 @@ the shared `Entity` base bodies in the two adjacent tables at `0x10006098`
   f4/CreateState. The catalogue uses the folded names.
 - `TOUCH` overrides only Init, Realize and ProcessMessage; the other slots are
   the base bodies (shared addresses in the reference).
+- The v1 message is a `MESSAGE_HEAD` (id/type/source/command) followed by the
+  reserved dword and the per-message `argument` at +0x14 (`COMMON_H/message.h`).
+  The local `MESSAGE_HEAD msg = message->head;` copy is what produces the
+  reference frame and eager field loads.
 - Engine `api` slots used: **0x94, 0xA0, 0xC8, 0xEC, 0x100**. The result of
   0xEC is the object whose slot 0x94 is called in Realize.
 - `Realize`: `(float)dword_delta * 0.001f` must use the **unsigned** conversion
@@ -65,13 +69,14 @@ the shared `Entity` base bodies in the two adjacent tables at `0x10006098`
 
 1. **`TOUCH::ProcessMessage` 0.9343.** The reference has a `0x10` frame with
    two dead stores (`id` at `[esp+8]`, `source` at `[esp+0x10]`), then loads
-   `id`, `type`, `source`, `command` before the type test. A 4-dword
-   `MESSAGE_HEAD` copy reproduces the frame, the stores and the load order
-   exactly. The only remaining difference is the **`push edi`**: the reference
-   shrinks the save into the non-null path (after `test eax,eax; jne`); our
-   VC6 build saves edi in the prologue and pops it on the null path. The body
-   from `mov ecx,eax` onward matches. Witness to try next: a VC6 `c2.dll`
-   without the Processor Pack (the ref has no product-49 entry; ours does).
+   `id`, `type`, `source`, `command` before the type test. The natural
+   `MESSAGE_HEAD msg = message->head;` copy reproduces the frame, the stores and
+   the load order exactly. The only remaining difference is the **`push edi`**:
+   the reference shrinks the save into the non-null path (after
+   `test eax,eax; jne`); our VC6 build saves edi in the prologue and pops it on
+   the null path. The body from `mov ecx,eax` onward matches. Witness to try
+   next: a VC6 `c2.dll` without the Processor Pack (the ref has no product-49
+   entry; ours does).
 
 ## Vtable: fixed
 

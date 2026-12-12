@@ -51,14 +51,7 @@ dword TOUCH::ProcessMessage(MESSAGE * message)
     }
     else
     {
-        struct MESSAGE_HEAD
-        {
-            dword id;
-            dword type;
-            dword source;
-            dword command;
-        };
-        MESSAGE_HEAD msg = *(MESSAGE_HEAD *)message;
+        MESSAGE_HEAD msg = message->head;
 
         dword type = msg.type;
         dword command = msg.command;

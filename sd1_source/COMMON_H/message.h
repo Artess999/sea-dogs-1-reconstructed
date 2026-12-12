@@ -3,16 +3,21 @@
 
 #include "d_types.h"
 
-// The v1 message block delivered to Entity::ProcessMessage. Only the fields the
-// module code touches are named; the rest is reserved.
-struct MESSAGE
+// The v1 message header: the four fields every entity processes. The full
+// message continues with the reserved dword and the per-message argument.
+struct MESSAGE_HEAD
 {
     dword id;        // +0x00
     dword type;      // +0x04
     dword source;    // +0x08
     dword command;   // +0x0C
-    dword reserved;  // +0x10
-    dword argument;  // +0x14
+};
+
+struct MESSAGE
+{
+    MESSAGE_HEAD head;   // +0x00
+    dword reserved;      // +0x10
+    dword argument;      // +0x14
 };
 
 #endif

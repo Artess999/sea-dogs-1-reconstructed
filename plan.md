@@ -97,7 +97,7 @@ unmatched marker is debt.
 
 | row | score | residue |
 |---|---:|---|
-| `TOUCH::ProcessMessage` | 0.9343 | reference shrinks the `push edi` into the non-null path; our VC6 saves edi in the prologue. The frame, the two dead stores and the eager field loads match. Witness: a non-Processor-Pack `c2.dll` (ref has no product-49 Rich entry). |
+| `TOUCH::ProcessMessage` | 0.9343 | reference shrinks the `push edi` into the non-null path; our VC6 saves edi in the prologue. The frame, the two dead stores and the eager field loads match via the natural `MESSAGE_HEAD msg = message->head;` copy. Witness: a non-Processor-Pack `c2.dll` (ref has no product-49 Rich entry). |
 
 ## Appendix: metric definitions
 
