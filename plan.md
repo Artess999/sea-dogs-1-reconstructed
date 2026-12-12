@@ -118,11 +118,11 @@ unmatched marker is debt.
 
 ## Residues
 
-**TOUCH** (pilot; 9/9 implemented, 96.83):
+**TOUCH** (pilot; 9/9 implemented, 99.27):
 
 | row | score | residue |
 |---|---:|---|
-| `TOUCH::ProcessMessage` | 0.9343 | reference shrinks the `push edi` into the non-null path; our VC6 saves edi in the prologue. The frame, the two dead stores and the eager field loads match via the natural `MESSAGE_HEAD msg = message->head;` copy. Toolchain witness tried: SP4/SP5 do not ship `c2.dll`; the RTM 12.00.8168 triplet scores the same, so it is not a service-pack difference. |
+| `TOUCH::ProcessMessage` | 0.9343 | reference shrinks the `push edi` into the non-null path; our VC6 saves edi in the prologue. The frame, the two dead stores and the eager field loads match via the natural `MESSAGE_HEAD msg = message->head;` copy. Toolchain: SP3 back end 8447 + RTM libs + `/ML` gives `COMPILER-MATCH`; `DllMain`'s `DisableThreadLibraryCalls` restores the unmarked object. One C CRT object still differs (ref 39 vs ours 38). |
 
 **WS_VCHECK** (13/13 implemented, 98.65):
 

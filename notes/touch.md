@@ -10,8 +10,8 @@ vtables match; `TOUCH::ProcessMessage` is 93.43 and is the only row below 100.
 |---|---|
 | `reccmp --nolib` | Accuracy **99.27%**, Progress **99.27%**, Implemented 9/9 |
 | `datacmp --all` | 0 issues |
-| analysis vs accepted `.text` | 0x4302 both |
-| toolchain | VS6 SP3 (`C2` 12.00.8447, `C1`/`C1XX` 12.00.8472) + RTM `VC98\LIB`, `/ML`; Rich set identical to the reference (`COMPILER-MATCH`, no ref-only/ours-only) |
+| analysis vs accepted `.text` | 0x4312 both |
+| toolchain | VS6 SP3 (`C2` 12.00.8447, `C1`/`C1XX` 12.00.8472) + RTM `VC98\LIB`, `/ML`; Rich keys identical (`COMPILER-MATCH`, no ref-only/ours-only). Ref 38 unmarked / 39 C objects; ours 38 / 38 — one C object remains |
 
 ## Inventory
 
@@ -58,6 +58,9 @@ the shared `Entity` base bodies in the two adjacent tables at `0x10006098`
   reserved dword and the per-message `argument` at +0x14 (`COMMON_H/message.h`).
   The local `MESSAGE_HEAD msg = message->head;` copy is what produces the
   reference frame and eager field loads.
+- `DllMain` calls `DisableThreadLibraryCalls` on `DLL_PROCESS_ATTACH`; the
+  reference imports it (36 KERNEL32 imports), and this restores the missing
+  unmarked Rich object.
 - Engine `api` slots used: **0x94, 0xA0, 0xC8, 0xEC, 0x100**. The result of
   0xEC is the object whose slot 0x94 is called in Realize.
 - `Realize`: `(float)dword_delta * 0.001f` must use the **unsigned** conversion
@@ -80,9 +83,12 @@ the shared `Entity` base bodies in the two adjacent tables at `0x10006098`
    round. Build **8168** entries are the **CRT objects** (no service pack
    rebuilt `VC98\LIB`); the module's own object carries **`0x0b/8447`**, the
    VS6 **SP3** back end. Building with SP3 (`C2` 12.00.8447, `C1`/`C1XX`
-   12.00.8472, the rest RTM) makes the whole Rich set identical
-   (`COMPILER-MATCH`) and leaves the score unchanged, so the hoisted
-   `push edi` is source shape, not a compiler difference.
+   12.00.8472, the rest RTM) makes the Rich **keys** identical
+   (`COMPILER-MATCH`); `DllMain`'s `DisableThreadLibraryCalls` (a reference
+   import) restores the missing unmarked object. One C object still remains
+   (ref 39 vs ours 38) — a CRT object-set difference, not codegen. The score
+   is unchanged, so the hoisted `push edi` is source shape, not a compiler
+   difference.
 
 ## Vtable: fixed
 
