@@ -1,0 +1,217 @@
+#!/usr/bin/env python3
+"""Per-module toolchain fingerprint from the PE Rich header.
+
+The reference modules were built with some Visual C++ 6 build.  The Rich header
+records every tool and library object that went into the image (tool build and
+product id in one dword).  Comparing the reference set with our build answers
+three questions before any source work starts:
+
+* are the **compiler** ids the same (the instruction sequences will match)?
+* do only the **library** ids differ (CRT/SDK builds; `LIBRARY` rows are
+  excluded by `--nolib`, so this is usually harmless)?
+* is the wrong compiler installed (`MISMATCH`; install the matching VC6 build
+  from archive.org before editing sources)?
+
+Usage:
+
+    python tools/recon/toolchain_fingerprint.py --target TOUCH
+    python tools/recon/toolchain_fingerprint.py --target CORE --ours path/to/x.dll
+    python tools/recon/toolchain_fingerprint.py --all
+    python tools/recon/toolchain_fingerprint.py --self-test
+"""
+
+from __future__ import annotations
+
+import argparse
+import struct
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+REF = ROOT / "ref"
+BUILD = ROOT / "sd1_source" / "BUILD"
+
+#: Rich product ids that come from the compiler proper.  A missing one means
+#: the installed VC6 build is not the one that produced the reference.
+#: Products 14 and 19 are the front end/backend pair seen in both the reference
+#: and the potc 1.03 build.  Product 12 (build 7291) appears in the reference
+#: and in the potc build but not in a direct cl/link probe; it is a build-step
+#: object, not codegen, so it is reported as a library difference.
+COMPILER_PRODUCTS = {14, 19}
+#: link.exe is not codegen but belongs to the same toolchain.
+LINK_PRODUCT = 4
+
+
+def read_rich(data: bytes) -> list[tuple[int, int]]:
+    """Return ``(compid, count)`` pairs from a PE Rich header, or ``[]``."""
+    rich = data.rfind(b"Rich")
+    if rich < 0:
+        return []
+    key = struct.unpack_from("<I", data, rich + 4)[0]
+    start = None
+    at = rich - 4
+    while at >= 0:
+        if struct.unpack_from("<I", data, at)[0] ^ key == 0x536E6144:  # DanS
+            start = at
+            break
+        at -= 4
+    if start is None:
+        return []
+    pairs: list[tuple[int, int]] = []
+    at = start + 16
+    while at + 8 <= rich:
+        compid = struct.unpack_from("<I", data, at)[0] ^ key
+        count = struct.unpack_from("<I", data, at + 4)[0] ^ key
+        pairs.append((compid, count))
+        at += 8
+    return pairs
+
+
+def ids(pairs: list[tuple[int, int]]) -> set[int]:
+    return {compid for compid, _ in pairs}
+
+
+def compiler_ids(pairs: list[tuple[int, int]]) -> set[int]:
+    return {c for c in ids(pairs) if c >> 16 in COMPILER_PRODUCTS}
+
+
+def verdict(ref_pairs: list[tuple[int, int]], ours_pairs: list[tuple[int, int]]) -> str:
+    if not ref_pairs or not ours_pairs:
+        return "NO-RICH"
+    missing = compiler_ids(ref_pairs) - compiler_ids(ours_pairs)
+    if missing:
+        return "MISMATCH"
+    ref_only = ids(ref_pairs) - ids(ours_pairs)
+    if ref_only:
+        return "LIB-DIFF"
+    return "COMPILER-MATCH"
+
+
+def ref_path(target: str) -> Path:
+    if target.upper() == "ENGINE":
+        return REF / "ENGINE.exe"
+    direct = REF / "MODULES" / f"{target}.dll"
+    if direct.exists():
+        return direct
+    for path in (REF / "MODULES").glob("*.dll"):
+        if path.stem.lower() == target.lower():
+            return path
+    raise SystemExit(f"reference target not found: {target}")
+
+
+def ours_path(target: str) -> Path:
+    for ext in (".dll", ".exe"):
+        path = BUILD / target / "analysis" / f"{target}{ext}"
+        if path.exists():
+            return path
+    return BUILD / target / "analysis" / f"{target}.dll"
+
+
+def show(label: str, pairs: list[tuple[int, int]]) -> None:
+    print(f"{label}: {len(pairs)} entries")
+    for compid, count in sorted(pairs):
+        print(f"  {compid:#010x}  product {compid >> 16:>3}  build {compid & 0xFFFF:>5}  x{count}")
+
+
+def check(target: str, ours: Path) -> str:
+    ref = read_rich(ref_path(target).read_bytes())
+    mine = read_rich(ours.read_bytes()) if ours.exists() else []
+    show(f"ref {target}", ref)
+    show(f"ours {ours}", mine)
+    result = verdict(ref, mine)
+    print(f"verdict: {result}")
+    return result
+
+
+def all_targets() -> int:
+    rows = []
+    for path in sorted((REF / "MODULES").glob("*.dll")):
+        target = path.stem
+        mine = ours_path(target)
+        if not mine.exists():
+            rows.append((target, "no-build", "", ""))
+            continue
+        ref_pairs = read_rich(path.read_bytes())
+        our_pairs = read_rich(mine.read_bytes())
+        rows.append(
+            (
+                target,
+                verdict(ref_pairs, our_pairs),
+                str(len(ref_pairs)),
+                str(len(our_pairs)),
+            )
+        )
+    engine = REF / "ENGINE.exe"
+    if engine.exists():
+        mine = ours_path("ENGINE")
+        if mine.exists():
+            rows.append(
+                (
+                    "ENGINE",
+                    verdict(read_rich(engine.read_bytes()), read_rich(mine.read_bytes())),
+                    str(len(read_rich(engine.read_bytes()))),
+                    str(len(read_rich(mine.read_bytes()))),
+                )
+            )
+        else:
+            rows.append(("ENGINE", "no-build", "", ""))
+
+    out = ROOT / "reports" / "toolchain.md"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    lines = [
+        "# Toolchain fingerprint (Rich header)",
+        "",
+        "Local toolchain: cl 12.00.8804, link 6.00.8447, c2 13.00.9044 (VC6 SP5 + Processor Pack).",
+        "",
+        "Verdicts: `COMPILER-MATCH` (compiler product ids 14/19 identical),",
+        "`LIB-DIFF` (only library/build-step ids differ), `MISMATCH` (a compiler id is missing).",
+        "`no-build` means the analysis build for that target does not exist yet.",
+        "",
+        "| target | verdict | ref entries | ours entries |",
+        "|---|---|---:|---:|",
+    ]
+    for target, result, ref_n, our_n in rows:
+        lines.append(f"| `{target}` | {result} | {ref_n} | {our_n} |")
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"wrote {out}")
+    return 0
+
+
+def self_test() -> int:
+    key = 0x12345678
+    body = struct.pack("<II", 0x536E6144 ^ key, 0 ^ key) + struct.pack(
+        "<II", 0 ^ key, 0 ^ key
+    )
+    pairs = [(0x000C1C7B, 1), (0x000A1FE8, 72), (0x000E1C83, 18), (0x00041FFF, 1)]
+    body += b"".join(struct.pack("<II", c ^ key, n ^ key) for c, n in pairs)
+    data = b"\x00" * 64 + body + b"Rich" + struct.pack("<I", key)
+    got = read_rich(data)
+    assert got == pairs, (got, pairs)
+    assert compiler_ids(got) == {0x000E1C83}
+    assert verdict(got, got) == "COMPILER-MATCH"
+    assert verdict(got, [(0x000B1FE8, 1)]) == "MISMATCH"
+    assert verdict(got, got + [(0x000C1C7C, 1)]) == "COMPILER-MATCH"
+    print("self-test ok")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--target", help="reference target name")
+    parser.add_argument("--ours", type=Path, help="our analysis binary (default: BUILD/<T>/analysis)")
+    parser.add_argument("--all", action="store_true", help="write reports/toolchain.md")
+    parser.add_argument("--self-test", action="store_true")
+    args = parser.parse_args(argv)
+
+    if args.self_test:
+        return self_test()
+    if args.all:
+        return all_targets()
+    if not args.target:
+        parser.error("--target or --all or --self-test is required")
+    ours = args.ours or ours_path(args.target)
+    return 0 if check(args.target, ours) != "MISMATCH" else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
