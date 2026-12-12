@@ -11,11 +11,19 @@ Acceptance is **reccmp closure** per target (`Accuracy 100.00%`, `Progress 100.0
 ## Setup (local, git-ignored)
 
 - `ref/` and `sd1_source/TOOLCHAIN/` are not committed. The reference was built
-  with **VS6 RTM 12.00.8168** (`c1`/`c1xx`/`c2` from the VS6 Enterprise CD) and
-  the RTM `VC98\LIB`, with `/ML`. Rich evidence: products `0x0a`/`0x0b` build
-  8168, no Processor Pack product `0x31`; `TOUCH` matches with this set. The
-  PotC SP5/PP copy is the wrong baseline for SD1; the per-module fingerprint
-  decides.
+  with the **VS6 SP3 command line** and the RTM `VC98\LIB`, with `/ML`:
+  `C2.DLL` 12.00.**8447** (the back end that writes `@comp.id`), `C1`/`C1XX`
+  12.00.8472, `CL.EXE` 12.00.8168 (SP3 ships no CL), `LINK` 6.00.8447. The Rich
+  entries at build **8168** are the **CRT objects** (no service pack rebuilt
+  `VC98\LIB`); the **module objects carry `0x0b/8447`**, one per translation
+  unit. Proven by `toolchain_fingerprint --target TOUCH`/`WS_VCHECK`:
+  `COMPILER-MATCH`, `ref-only` empty.
+  Setup: `sd1_source/TOOLCHAIN/VC98/BIN` holds the SP3 `c1`/`c1xx`/`c2`
+  (`zach2good/vc6-sp3-toolchain` in `VC98/../vc6-sp3`), `VC98/BIN_RTM` the RTM
+  triplet. `set SD1_TC=rtm` before `build.ps1` selects RTM. Three targets need
+  RTM, because their module objects are `0x0b/8168`: **ENGINE, NAVIGATOR,
+  RANSACK**. The PotC SP5/PP copy is the wrong baseline for SD1; the per-module
+  fingerprint decides.
 - reccmp is the **patched local checkout `D:\reccmp`**. Create the venv with
   `powershell -ExecutionPolicy Bypass -File tools\reccmp\setup.ps1`; do not
   reinstall an unpatched reccmp.
@@ -104,10 +112,13 @@ python tools\reccmp\build_debug_vc6.py --target <T> # recompile analysis, check 
   directory; data markers keep the original addresses and `datacmp` pairs by
   name.
 - Rich IDs: products `0x0a`/`0x0b` are the C/C++ compiler, `0x0e` is MASM 6.13,
-  `0x13` is LNK 5.12 library objects, `0x04` link.exe, `0x01` unmarked. The
-  reference is `0x0a`/`0x0b` build **8168** (VS6 RTM); the PotC SP5/PP build
-  8047/9044 was the wrong baseline. `LIB-DIFF` now reflects the one SP3 library
-  object (`0xb20ff`) and linked-object counts, not codegen.
+  `0x13` is LNK 5.12 library objects, `0x04` link.exe, `0x01` unmarked. Build
+  **8168** entries come from the **CRT objects** (RTM `VC98\LIB`, which no
+  service pack rebuilt); build **8447** from the **module objects** (SP3 back
+  end). A module with `0x0b/8447` objects of its own links the SP3 toolchain;
+  `0x0b/8168` module objects mean RTM (`ENGINE`, `NAVIGATOR`, `RANSACK`). The
+  PotC SP5/PP build 8047/9044 is the wrong baseline. `COMPILER-MATCH` now means
+  the whole Rich set is identical, `LIB-DIFF` a leftover library object.
 - `tools/recon/tests`: 694 pass, 13 skip, two `test_regress` cases need stored
   row baselines and fail until those exist. The suite is not the acceptance
   gate; reccmp is.

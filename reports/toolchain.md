@@ -98,7 +98,7 @@ reference side is measured.
 | `TOOLS_SHIPEDITOR` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |
 | `TOOLS_TACTIC` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |
 | `Tornado` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
-| `TOUCH` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 7 | 6 | 0xb20ff | - |
+| `TOUCH` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - |
 | `TOWN` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |
 | `twn_fontoms` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |
 | `VideoCamera` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
@@ -111,7 +111,7 @@ reference side is measured.
 | `WS_PROGRESS` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
 | `WS_SLIDER` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
 | `WS_SPIN` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
-| `WS_VCHECK` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 7 | 6 | 0xb20ff | - |
+| `WS_VCHECK` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - |
 | `WS_VMENU` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
 | `WS_VRADIO` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |
 | `WSPOPUP` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |

@@ -46,8 +46,9 @@ inventory done (139 bodies, 13 module, 0 unknown), all 13 implemented,
 vtables 100. `DrawList` is exact; residues are `Init` 95.39 and
 `ProcessMessage` 87.12; see `notes/ws_vcheck.md`.
 
-The reference toolchain is VS6 RTM 12.00.8168 with the RTM `VC98\LIB` and
-`/ML`; the Rich header matches the compiler products. The other 102 DLLs and
+The reference toolchain is VS6 SP3 (`C2` 12.00.8447) with the RTM
+`VC98\LIB` and `/ML`; both built targets report `COMPILER-MATCH`, an empty
+`ref-only` and an empty `ours-only`. The other 102 DLLs and
 `ENGINE.exe` have no sources yet.
 
 ## Work queue
@@ -69,10 +70,13 @@ unmatched marker is debt.
 4. **No cp1251 constraint.** Verified: the reference code/rdata contains no
    Cyrillic. Sources are ASCII/UTF-8.
 5. **Toolchain is per module.** Check the compiler/library fingerprint at the
-   start of every module; install the matching VC6 build from archive.org if
-   the local one differs. The current default is **VS6 RTM 12.00.8168**
-   (`c1`/`c1xx`/`c2`) with the RTM `VC98\LIB` and **`/ML`**: this is what the
-   `TOUCH` reference uses (Rich products 0x0a/0x0b build 8168, no PP 0x31).
+   start of every module. The default is the **VS6 SP3 command line** with the
+   RTM `VC98\LIB` and **`/ML`**: `C2.DLL` 12.00.8447 (the back end that writes
+   `@comp.id`), `C1`/`C1XX` 12.00.8472, `CL` 12.00.8168, `LINK` 6.00.8447.
+   The Rich entries at build 8168 are the **CRT objects**; the **module
+   objects** carry `0x0b/8447`, one per translation unit. `ENGINE`,
+   `NAVIGATOR` and `RANSACK` are the exceptions (module objects `0x0b/8168`,
+   RTM back end).
 6. **Measure before editing.** `build.ps1` + `build_debug_vc6.py` + reccmp is
    the only source of numbers. Quote a report value only from the run that
    wrote it. The analysis compile must use `/Zi`: without it the PDB has only
@@ -101,12 +105,16 @@ unmatched marker is debt.
 6. **The DMC pre-commit report hook is ported**, including `index.html`
    (2026-12-12).
 7. **Pilot is `TOUCH.dll`** (2026-12-12).
-8. **SD1 uses VS6 RTM 12.00.8168 + RTM `VC98\LIB` + `/ML`** (2026-12-13). The
-   verified Rich table identifies products 0x0a/0x0b as the C/C++ compiler:
-   the reference is build 8168, the PotC SP5/PP copy was 8047/9044. Switching
-   to the RTM compiler and RTM libs with `/ML` makes `TOUCH`'s Rich nearly
-   identical (one SP3 library object remains). The SP5/PP toolchain is not the
-   SD1 baseline.
+8. **SD1 uses VS6 SP3 (back end 12.00.8447) + RTM `VC98\LIB` + `/ML`**
+   (2026-12-13). The Rich table was read the wrong way round: build 8168 is the
+   **CRT** (no service pack rebuilt `VC98\LIB`), while the **module objects**
+   carry `0x0b/8447`, and their count equals the number of translation units
+   (`TOUCH` 1, `ITEM`/`MODEL` 2, `MENU` 23). Building `TOUCH` and `WS_VCHECK`
+   with the SP3 `c2` (`zach2good/vc6-sp3-toolchain`) makes the whole Rich set
+   identical: `COMPILER-MATCH`, `ref-only` empty, and the reccmp scores
+   unchanged — so the `TOUCH::ProcessMessage` residue is source shape, not the
+   compiler. `ENGINE`, `NAVIGATOR`, `RANSACK` keep the RTM back end; the SP5/PP
+   toolchain is not an SD1 baseline.
 
 ## Residues
 

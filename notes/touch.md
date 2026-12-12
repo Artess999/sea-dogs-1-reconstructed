@@ -11,7 +11,7 @@ vtables match; `TOUCH::ProcessMessage` is 93.43 and is the only row below 100.
 | `reccmp --nolib` | Accuracy **99.27%**, Progress **99.27%**, Implemented 9/9 |
 | `datacmp --all` | 0 issues |
 | analysis vs accepted `.text` | 0x4302 both |
-| toolchain | VS6 RTM 12.00.8168 + RTM `VC98\LIB`, `/ML`; compiler products 0x0a/0x0b build 8168 match; one SP3 library object (`0xb20ff`) differs |
+| toolchain | VS6 SP3 (`C2` 12.00.8447, `C1`/`C1XX` 12.00.8472) + RTM `VC98\LIB`, `/ML`; Rich set identical to the reference (`COMPILER-MATCH`, no ref-only/ours-only) |
 
 ## Inventory
 
@@ -76,13 +76,13 @@ the shared `Entity` base bodies in the two adjacent tables at `0x10006098`
    `test eax,eax; jne`); our VC6 build saves edi in the prologue and pops it on
    the null path. The body from `mov ecx,eax` onward matches.
 
-   Toolchain witness tried (2026-12-13): VS6 **SP4 and SP5 do not ship a
-   `c2.dll`** (their CABs update only `c1`/`c1xx`); the comp.id table shows
-   products 0x0a/0x0b are the C/C++ compiler, 0x0e is MASM 6.13 and 0x13 is
-   LNK 5.12 library objects. The reference is build **8168** (VS6 RTM), so the
-   toolchain now uses the RTM `c1/c1xx/c2` and RTM `VC98\LIB` with `/ML`. That
-   makes the Rich nearly identical (one SP3 C++ object `0xb20ff` remains), but
-   the hoisted `push edi` stays at 0.9343.
+   Toolchain witness (2026-12-13): the Rich table was read the wrong way
+   round. Build **8168** entries are the **CRT objects** (no service pack
+   rebuilt `VC98\LIB`); the module's own object carries **`0x0b/8447`**, the
+   VS6 **SP3** back end. Building with SP3 (`C2` 12.00.8447, `C1`/`C1XX`
+   12.00.8472, the rest RTM) makes the whole Rich set identical
+   (`COMPILER-MATCH`) and leaves the score unchanged, so the hoisted
+   `push edi` is source shape, not a compiler difference.
 
 ## Vtable: fixed
 
