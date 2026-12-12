@@ -31,13 +31,14 @@ ROOT = Path(__file__).resolve().parents[2]
 REF = ROOT / "ref"
 BUILD = ROOT / "sd1_source" / "BUILD"
 
-#: Rich product ids that come from the compiler proper.  A missing one means
-#: the installed VC6 build is not the one that produced the reference.
-#: Products 14 and 19 are the front end/backend pair seen in both the reference
-#: and the potc 1.03 build.  Product 12 (build 7291) appears in the reference
-#: and in the potc build but not in a direct cl/link probe; it is a build-step
-#: object, not codegen, so it is reported as a library difference.
-COMPILER_PRODUCTS = {14, 19}
+#: Rich product ids from the verified comp.id table (richprint):
+#:   0x0a/0x0b = VS98 (6.0) C/C++ compiler objects
+#:   0x30/0x31 = VS6 SP5 Processor Pack C/C++ compiler objects
+#:   0x0e = MASM 6.13, 0x13 = LNK 5.12 library objects, 0x04 = link.exe,
+#:   0x01 = unmarked objects.
+#: A product can appear with two builds when the reference links an older
+#: library object; compare the dominant build per product.
+COMPILER_PRODUCTS = {10, 11, 48, 49}
 #: link.exe is not codegen but belongs to the same toolchain.
 LINK_PRODUCT = 4
 
@@ -72,7 +73,15 @@ def ids(pairs: list[tuple[int, int]]) -> set[int]:
 
 
 def compiler_ids(pairs: list[tuple[int, int]]) -> set[int]:
-    return {c for c in ids(pairs) if c >> 16 in COMPILER_PRODUCTS}
+    """Dominant compiler comp.id per compiler product (C and C++)."""
+    dominant: dict[int, tuple[int, int]] = {}
+    for compid, count in pairs:
+        product = compid >> 16
+        if product not in COMPILER_PRODUCTS:
+            continue
+        if product not in dominant or count > dominant[product][1]:
+            dominant[product] = (compid, count)
+    return {compid for compid, _ in dominant.values()}
 
 
 def verdict(ref_pairs: list[tuple[int, int]], ours_pairs: list[tuple[int, int]]) -> str:
@@ -187,7 +196,7 @@ def self_test() -> int:
     data = b"\x00" * 64 + body + b"Rich" + struct.pack("<I", key)
     got = read_rich(data)
     assert got == pairs, (got, pairs)
-    assert compiler_ids(got) == {0x000E1C83}
+    assert compiler_ids(got) == {0x000A1FE8}
     assert verdict(got, got) == "COMPILER-MATCH"
     assert verdict(got, [(0x000B1FE8, 1)]) == "MISMATCH"
     assert verdict(got, got + [(0x000C1C7C, 1)]) == "COMPILER-MATCH"

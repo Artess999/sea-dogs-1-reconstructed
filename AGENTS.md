@@ -10,9 +10,12 @@ Acceptance is **reccmp closure** per target (`Accuracy 100.00%`, `Progress 100.0
 
 ## Setup (local, git-ignored)
 
-- `ref/` and `sd1_source/TOOLCHAIN/` are not committed. The VC6 toolchain is a
-  copy of `D:\sea-dogs-sources\potc_103_reconstruction\TOOLCHAIN`
-  (cl 12.00.8804, link 6.00.8447, c2 13.00.9044).
+- `ref/` and `sd1_source/TOOLCHAIN/` are not committed. The reference was built
+  with **VS6 RTM 12.00.8168** (`c1`/`c1xx`/`c2` from the VS6 Enterprise CD) and
+  the RTM `VC98\LIB`, with `/ML`. Rich evidence: products `0x0a`/`0x0b` build
+  8168, no Processor Pack product `0x31`; `TOUCH` matches with this set. The
+  PotC SP5/PP copy is the wrong baseline for SD1; the per-module fingerprint
+  decides.
 - reccmp is the **patched local checkout `D:\reccmp`**. Create the venv with
   `powershell -ExecutionPolicy Bypass -File tools\reccmp\setup.ps1`; do not
   reinstall an unpatched reccmp.
@@ -38,8 +41,8 @@ python tools\reccmp\build_debug_vc6.py --target <T> # recompile analysis, check 
 ```
 
 - `build.ps1` compiles every `.cpp` in `sd1_source/<T>/` with the includes
-  `sd1_source/COMMON_H` and `sd1_source`. Target flags/libs live in
-  `tools/recon/targets.json` (105 rows).
+  `sd1_source/COMMON_H` and `sd1_source`, and the default CRT mode `/ML`.
+  Target flags/libs live in `tools/recon/targets.json` (105 rows).
 - **The analysis compile must use `/Zi`** (the script does). Without it the VC6
   PDB carries only publics, reccmp falls back to decorated names
   (`?ProcessMessage@TOUCH@@...`) and the report is unreadable. Do not "fix" that
@@ -100,9 +103,11 @@ python tools\reccmp\build_debug_vc6.py --target <T> # recompile analysis, check 
 - The analysis build is instruction-identical but `.rdata` shifts by the debug
   directory; data markers keep the original addresses and `datacmp` pairs by
   name.
-- Rich IDs: compiler products 14/19 match the reference. `LIB-DIFF` on CRT/SDK
-  library IDs is expected; product 49 (`0x312354`) is our Processor Pack and
-  absent from the reference.
+- Rich IDs: products `0x0a`/`0x0b` are the C/C++ compiler, `0x0e` is MASM 6.13,
+  `0x13` is LNK 5.12 library objects, `0x04` link.exe, `0x01` unmarked. The
+  reference is `0x0a`/`0x0b` build **8168** (VS6 RTM); the PotC SP5/PP build
+  8047/9044 was the wrong baseline. `LIB-DIFF` now reflects the one SP3 library
+  object (`0xb20ff`) and linked-object counts, not codegen.
 - `tools/recon/tests`: 694 pass, 13 skip, two `test_regress` cases need stored
   row baselines and fail until those exist. The suite is not the acceptance
   gate; reccmp is.

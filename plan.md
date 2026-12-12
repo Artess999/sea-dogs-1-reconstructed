@@ -39,7 +39,9 @@ diagnostics (`binequiv`, `order`, `funcover`).
 `TOUCH` is the pilot: catalogued, builds, **9/9 module functions implemented**,
 `reccmp --nolib` Accuracy/Progress **99.27%**, `datacmp` 0 issues, both vtables
 100. The only residue is `TOUCH::ProcessMessage` (0.9343); see
-`notes/touch.md`. The other 103 DLLs and `ENGINE.exe` have no sources yet.
+`notes/touch.md`. The reference toolchain is VS6 RTM 12.00.8168 with the RTM
+`VC98\LIB` and `/ML`; the Rich header now matches the compiler products.
+The other 103 DLLs and `ENGINE.exe` have no sources yet.
 
 ## Work queue
 
@@ -61,7 +63,9 @@ unmatched marker is debt.
    Cyrillic. Sources are ASCII/UTF-8.
 5. **Toolchain is per module.** Check the compiler/library fingerprint at the
    start of every module; install the matching VC6 build from archive.org if
-   the local one differs.
+   the local one differs. The current default is **VS6 RTM 12.00.8168**
+   (`c1`/`c1xx`/`c2`) with the RTM `VC98\LIB` and **`/ML`**: this is what the
+   `TOUCH` reference uses (Rich products 0x0a/0x0b build 8168, no PP 0x31).
 6. **Measure before editing.** `build.ps1` + `build_debug_vc6.py` + reccmp is
    the only source of numbers. Quote a report value only from the run that
    wrote it. The analysis compile must use `/Zi`: without it the PDB has only
@@ -90,6 +94,12 @@ unmatched marker is debt.
 6. **The DMC pre-commit report hook is ported**, including `index.html`
    (2026-12-12).
 7. **Pilot is `TOUCH.dll`** (2026-12-12).
+8. **SD1 uses VS6 RTM 12.00.8168 + RTM `VC98\LIB` + `/ML`** (2026-12-13). The
+   verified Rich table identifies products 0x0a/0x0b as the C/C++ compiler:
+   the reference is build 8168, the PotC SP5/PP copy was 8047/9044. Switching
+   to the RTM compiler and RTM libs with `/ML` makes `TOUCH`'s Rich nearly
+   identical (one SP3 library object remains). The SP5/PP toolchain is not the
+   SD1 baseline.
 
 ## Residues
 
