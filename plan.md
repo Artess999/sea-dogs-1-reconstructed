@@ -64,7 +64,8 @@ unmatched marker is debt.
    the local one differs.
 6. **Measure before editing.** `build.ps1` + `build_debug_vc6.py` + reccmp is
    the only source of numbers. Quote a report value only from the run that
-   wrote it.
+   wrote it. The analysis compile must use `/Zi`: without it the PDB has only
+   publics and the report shows decorated names instead of `TOUCH::Init`.
 7. **No byte patches.** Only source, `.dsp`/`.dsw` and build config.
 8. **Data is annotated when the diff needs it**: `GLOBAL`, `STRING`, `VTABLE`.
    Target: `datacmp` 0 issues.

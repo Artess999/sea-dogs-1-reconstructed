@@ -46,9 +46,10 @@ function Run-Cmd([string]$body, [string]$label) {
     if ($LASTEXITCODE -ne 0) { throw "$label failed with exit code $LASTEXITCODE (see $log)" }
 }
 
-function Compile([string]$objDir, [string]$pdbName) {
+function Compile([string]$objDir, [string]$pdbName, [bool]$debug) {
     $files = ($sources -join ' ')
-    Run-Cmd "cd /d `"$src`" && cl $cflags $defines /Fo`"$objDir\\`" /Fd`"$pdbName`" $files" "compile ($objDir)"
+    $extra = if ($debug) { '/Zi' } else { '' }
+    Run-Cmd "cd /d `"$src`" && cl $cflags $extra $defines /Fo`"$objDir\\`" /Fd`"$pdbName`" $files" "compile ($objDir)"
 }
 
 function Link-Output([string]$objDir, [string]$out, [string]$pdb, [bool]$debug) {
@@ -59,11 +60,11 @@ function Link-Output([string]$objDir, [string]$out, [string]$pdb, [bool]$debug) 
 }
 
 if ($Phase -in @('both', 'accepted')) {
-    Compile $objAcc (Join-Path $build 'accepted\vc60.pdb')
+    Compile $objAcc (Join-Path $build 'accepted\vc60.pdb') $false
     Link-Output $objAcc $accOut $accPdb $false
 }
 if ($Phase -in @('both', 'analysis')) {
-    Compile $objAna (Join-Path $build 'analysis\vc60.pdb')
+    Compile $objAna (Join-Path $build 'analysis\vc60.pdb') $true
     Link-Output $objAna $anaOut $anaPdb $true
 }
 Write-Host "built $Target"

@@ -33,6 +33,11 @@ the shared `Entity` base bodies in the two adjacent tables at `0x10006098`
 
 ## Contract facts proved by TOUCH
 
+- **Analysis builds must compile with `/Zi`.** Without it the VC6 PDB carries only
+  publics, reccmp falls back to decorated names and the report is unreadable
+  (`?ProcessMessage@TOUCH@@...`); with `/Zi` the PDB has `S_GPROC32` friendly
+  names and the report shows `TOUCH::ProcessMessage`. `build.ps1 -Phase analysis`
+  adds `/Zi`; the accepted build does not.
 - Object: vptr at 0, size **0x490**; `api` at +0x488, service at +0x48C,
   list count at +0x484, item array at +0x84, field at +4.
 - `Entity` has **9 virtual slots** with these argument widths:
