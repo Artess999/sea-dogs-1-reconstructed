@@ -1,0 +1,108 @@
+# AGENTS.md — Sea Dogs 1 reconstruction
+
+Function-by-function reconstruction of the shipped Sea Dogs 1 binaries as VC6 C++.
+Acceptance is **reccmp closure** per target (`Accuracy 100.00%`, `Progress 100.00%`,
+`Implemented == function_count` with `--nolib`), not byte identity. 105 targets:
+104 DLLs in `ref/MODULES/` plus `ref/ENGINE.exe`.
+
+`plan.md` is the plan of record (goal, rules, decisions, queue, residues).
+`docs/INDEX.md` is the map. Current numbers/residues live there, not here.
+
+## Setup (local, git-ignored)
+
+- `ref/` and `sd1_source/TOOLCHAIN/` are not committed. The VC6 toolchain is a
+  copy of `D:\sea-dogs-sources\potc_103_reconstruction\TOOLCHAIN`
+  (cl 12.00.8804, link 6.00.8447, c2 13.00.9044).
+- reccmp is the **patched local checkout `D:\reccmp`**. Create the venv with
+  `powershell -ExecutionPolicy Bypass -File tools\reccmp\setup.ps1`; do not
+  reinstall an unpatched reccmp.
+- On a fresh clone: `git config core.hooksPath .githooks`. The hook runs the
+  annotation lint and regenerates the reccmp reports + `reports/reccmp/index.html`
+  for staged target files.
+- `reccmp-project.yml` is committed. `reccmp-build.yml` and `reccmp-user.yml`
+  are local machine paths and must not be committed.
+
+## Build and measure
+
+Run from the repository root. `<T>` is the exact DLL stem (`TOUCH`, `sea`,
+`SHIP`, `animals`) or `ENGINE` for the EXE.
+
+```powershell
+.\tools\recon\build.ps1 -Target <T>                 # accepted + analysis
+.\tools\recon\build.ps1 -Target <T> -Phase analysis # analysis only
+python tools\reccmp\build_debug_vc6.py --target <T> # recompile analysis, check .text parity
+.\.venv-reccmp\Scripts\reccmp-reccmp.exe --target <T> --nolib `
+    --json reports\reccmp\<T>.json --html reports\reccmp\<T>.html
+.\.venv-reccmp\Scripts\reccmp-datacmp.exe --target <T> --all --verbose
+.\.venv-reccmp\Scripts\python.exe tools\reccmp\update_html.py <T>
+```
+
+- `build.ps1` compiles every `.cpp` in `sd1_source/<T>/` with the includes
+  `sd1_source/COMMON_H` and `sd1_source`. Target flags/libs live in
+  `tools/recon/targets.json` (105 rows).
+- **The analysis compile must use `/Zi`** (the script does). Without it the VC6
+  PDB carries only publics, reccmp falls back to decorated names
+  (`?ProcessMessage@TOUCH@@...`) and the report is unreadable. Do not "fix" that
+  by renaming markers.
+- `reccmp` does not create `reports/reccmp/`; `update_html.py` and the hook do.
+  Run `update_html.py` with the venv Python — system Python has no `reccmp`.
+- The pre-commit hook measures the **existing analysis build**. Rebuild `<T>`
+  (and run `build_debug_vc6.py`) before committing source or catalogue changes,
+  or the hook writes a report for stale code.
+- VC6 builds are serialized and slow. Do not run parallel builds in one tree.
+
+## Per-module loop
+
+1. **Fingerprint the toolchain** before writing source:
+   `python tools\recon\toolchain_fingerprint.py --target <T>` (add
+   `--ours <dll>` for an existing build). `COMPILER-MATCH` or `LIB-DIFF` is fine;
+   `MISMATCH` means the installed compiler is wrong.
+2. **Dump once, read offline**: `python tools\rea-dump\dump.py --provider both --only <T> --force`
+   writes `ref/rea/<provider>/<T>/`. Use the dump; open REA only for a specific
+   hard function.
+3. **Inventory**: `python tools\recon\ref_inventory.py --target <T>`; classify
+   every `unknown` body. After the catalogue exists,
+   `--check-catalogue reccmp/annotations/<T>.cpp` must report no missing module body.
+4. **Catalogue** `reccmp/annotations/<T>.cpp`: UTF-8, not compiled, `FUNCTION`
+   for module code, `LIBRARY` for CRT/third-party, `VTABLE` for tables, and
+   `SYMBOL` + the decorated name for functions. Name the original side with
+   **our PDB's name** (see folded-name gotcha below).
+5. **Iterate**: build → reccmp → one difference at a time. A row with no
+   recompiled counterpart is debt (`docs/unmarked-debt.md`), never a hidden row.
+6. **Commit** `recon(<T>): Accuracy A -> B, Progress A -> B` (or `+N matched`),
+   then update `plan.md`/`docs/INDEX.md`. The hook refreshes the reports.
+
+## Hard rules
+
+- `ref/` is the only oracle. Sibling trees (PotC 1.03 at
+  `D:\sea-dogs-sources\potc_103_reconstruction`, K3/CoAS) are read-only hints;
+  a form is accepted only when `ref` reproduces it.
+- No byte patches. Source, project and build config only.
+- Do not add `__FILE__`/`__LINE__` literals to our code: the reference has none.
+  Log/string literals must match the reference bytes.
+- **No cp1251 constraint.** Verified: no Cyrillic in reference code/`.rdata`;
+  sources are ASCII/UTF-8. Do not reintroduce the DMC encoding guard.
+- Reports are generated, never hand-edited. `reports/reccmp/` and
+  `reports/inventory/` are git-ignored.
+- Never run `python tools\recon\bootstrap_targets.py --force` casually: it
+  rewrites `reccmp-project.yml` and both local YAMLs.
+
+## Gotchas
+
+- The v1 module frame is not PotC's. Modules export
+  `?CreateEntity@@YAPAVEntity@@PAD@Z`; `ENGINE.exe` calls it, then
+  `pE->Init(api)`. `Entity` has **9 virtual slots** and slot 0 is a regular
+  virtual `Entity::Delete(dword)` with a **non-virtual destructor**; both the
+  derived and base vtables share it (see `sd1_source/COMMON_H/entity.h`).
+- Empty base bodies fold under `/OPT:ICF`. A reference address can render as
+  `Entity::LoadState` (ret 4) or `Entity::CreateState` (ret 8) while serving
+  several slots; the catalogue must use the folded name our PDB actually has.
+- The analysis build is instruction-identical but `.rdata` shifts by the debug
+  directory; data markers keep the original addresses and `datacmp` pairs by
+  name.
+- Rich IDs: compiler products 14/19 match the reference. `LIB-DIFF` on CRT/SDK
+  library IDs is expected; product 49 (`0x312354`) is our Processor Pack and
+  absent from the reference.
+- `tools/recon/tests`: 694 pass, 13 skip, two `test_regress` cases need stored
+  row baselines and fail until those exist. The suite is not the acceptance
+  gate; reccmp is.
