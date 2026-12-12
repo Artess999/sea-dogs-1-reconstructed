@@ -30,7 +30,7 @@ public:
     virtual void v18();
     virtual void v19();
     virtual void v20();
-    virtual dword v21(dword font, void * pos, void * rect, dword flag);
+    virtual dword v21(dword font, void * rect, void * data, dword flag);
     virtual void v22();
     virtual dword v23(RECT_F rect, dword flag);
     virtual void v24();

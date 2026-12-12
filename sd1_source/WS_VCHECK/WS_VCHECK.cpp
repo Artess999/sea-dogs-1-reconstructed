@@ -46,9 +46,9 @@ dword WS_VCHECK::Init(void * api)
     if (!g_widget)
         return 0;
 
-    long width;
-    m_api->v29(&width);
-    m_rowHeight = width * 0.0027;
+    long size[2];
+    m_api->v29(size);
+    m_rowHeight = size[0] * 0.0027;
 
     m_api->v62(1, m_id, 2);
 
@@ -88,6 +88,7 @@ dword WS_VCHECK::Init(void * api)
     m_texture = m_service->v06("sle\\medium_fon.tf");
     m_texture = m_service->v06("sline.tf");
 
+    m_current = 0;
     Layout(0);
 
     memset(m_checked, 0, sizeof(m_checked));
@@ -120,7 +121,8 @@ void WS_VCHECK::Layout(long index)
 
 void WS_VCHECK::DrawList()
 {
-    m_api->v23(m_area, 0);
+    RECT_F rect = m_area;
+    m_api->v23(rect, 0);
 
     if (!g_widget)
         return;
@@ -129,7 +131,7 @@ void WS_VCHECK::DrawList()
     {
         m_api->v17(m_font, &m_data[i]);
 
-        RECT_F rect = *(RECT_F *)&m_pos[i];
+        rect = *(RECT_F *)&m_pos[i];
         rect.left = rect.left + 10.0f;
 
         if (m_checked[i])
@@ -140,17 +142,17 @@ void WS_VCHECK::DrawList()
             dword state = m_service->v28(0x17, &old);
             m_service->v27(0x17, 8);
 
-            m_service->v12(m_texture, &m_face[0]);
-            m_service->v12(m_texture, &m_face[3]);
+            m_service->v12(&m_face[0], m_texture);
+            m_service->v12(&m_face[3], m_texture);
 
             if (!state)
                 m_service->v27(0x17, old);
 
-            m_api->v21(m_font, &m_data[i], &rect, 0);
+            m_api->v21(m_font, &rect, &m_data[i], 0);
         }
         else
         {
-            m_api->v21(m_fontDim, &m_data[i], &rect, 0);
+            m_api->v21(m_fontDim, &rect, &m_data[i], 0);
         }
     }
 }

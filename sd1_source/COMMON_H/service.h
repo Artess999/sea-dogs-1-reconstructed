@@ -19,7 +19,7 @@ public:
     virtual void v09();
     virtual void v10();
     virtual void v11();
-    virtual dword v12(dword texture, void * face);
+    virtual dword v12(void * face, dword texture);
     virtual void v13();
     virtual void v14();
     virtual void v15();

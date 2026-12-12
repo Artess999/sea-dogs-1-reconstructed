@@ -42,9 +42,9 @@ diagnostics (`binequiv`, `order`, `funcover`).
 
 `WS_VCHECK` is the second target (the `WS_*` family entry point): dump and
 inventory done (139 bodies, 13 module, 0 unknown), all 13 implemented,
-`reccmp --nolib` Accuracy **95.27%**, Progress **95.27%**, `datacmp` 0, both
-vtables 100. Residues: `Init` 88.59, `ProcessMessage` 75.28, `DrawList` 74.70;
-see `notes/ws_vcheck.md`.
+`reccmp --nolib` Accuracy **97.74%**, Progress **97.74%**, `datacmp` 0, both
+vtables 100. `DrawList` is exact; residues are `Init` 95.39 and
+`ProcessMessage` 75.28; see `notes/ws_vcheck.md`.
 
 The reference toolchain is VS6 RTM 12.00.8168 with the RTM `VC98\LIB` and
 `/ML`; the Rich header matches the compiler products. The other 102 DLLs and
@@ -116,13 +116,12 @@ unmatched marker is debt.
 |---|---:|---|
 | `TOUCH::ProcessMessage` | 0.9343 | reference shrinks the `push edi` into the non-null path; our VC6 saves edi in the prologue. The frame, the two dead stores and the eager field loads match via the natural `MESSAGE_HEAD msg = message->head;` copy. Toolchain witness tried: SP4/SP5 do not ship `c2.dll`; the RTM 12.00.8168 triplet scores the same, so it is not a service-pack difference. |
 
-**WS_VCHECK** (13/13 implemented, 95.27):
+**WS_VCHECK** (13/13 implemented, 97.74):
 
 | row | score | residue |
 |---|---:|---|
-| `WS_VCHECK::Init` | 0.8859 | the reference keeps the zero constant in `ebx` and interleaves the three texture loads with the six per-face zero stores; ours keeps zero in `edi` and stores first. |
-| `WS_VCHECK::ProcessMessage` | 0.7528 | switch is on `msg.type`; the case bodies must be written in the reference emission order (`0x38E, 0x38F, 0x38A, 0x385, 0x387, 0x388, 0x38B`). Residue: the reference keeps the payload pointer in `esi`, ours reloads it from `[esp+4]`. |
-| `WS_VCHECK::DrawList` | 0.7470 | the row rect is a struct copy from `m_pos[i]`; the reference interleaves `fld`/`fadd 10` with the four dword copies and duplicates the vapi `0x5C` argument through a dead stack local. |
+| `WS_VCHECK::Init` | 0.9539 | three scheduler hoists: the reference moves each call setup (vtable load, argument push) above the preceding stores; ours leaves it after them. The shapes tried, with their scores, are in `notes/ws_vcheck.md`. |
+| `WS_VCHECK::ProcessMessage` | 0.7528 | the switch is on `msg.type`; the case bodies must be written in the reference emission order (`0x38E, 0x38F, 0x38A, 0x385, 0x387, 0x388, 0x38B`). Residue: the reference keeps the payload pointer in `esi`, ours reloads it from `[esp+4]`. |
 
 ## Appendix: metric definitions
 
