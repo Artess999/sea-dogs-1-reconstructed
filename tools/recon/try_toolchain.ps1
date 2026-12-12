@@ -21,8 +21,8 @@ try {
         $v = (Get-Item (Join-Path $bin $f)).VersionInfo.FileVersion
         Write-Host "$f $v"
     }
-    python tools\recon\toolchain_fingerprint.py --target $Target --ours (Join-Path $root "sd1_source\BUILD\$Target\analysis\$Target.dll")
     powershell -ExecutionPolicy Bypass -File (Join-Path $root 'tools\recon\build.ps1') -Target $Target -Phase analysis
+    python tools\recon\toolchain_fingerprint.py --target $Target --ours (Join-Path $root "sd1_source\BUILD\$Target\analysis\$Target.dll")
     & (Join-Path $root '.venv-reccmp\Scripts\reccmp-reccmp.exe') --target $Target --nolib
 } finally {
     foreach ($f in $files) {

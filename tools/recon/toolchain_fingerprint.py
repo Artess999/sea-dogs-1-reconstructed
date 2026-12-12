@@ -243,7 +243,9 @@ def all_targets() -> int:
     lines = [
         "# Toolchain fingerprint (Rich header)",
         "",
-        "Local toolchain: c1/c1xx/c2 12.00.8168 (VS6 RTM), RTM VC98\\LIB, link 6.00.8447, /ML.",
+        "Local toolchain: VS6 SP3 command line (c2 12.00.8447, c1/c1xx 12.00.8472)",
+        "+ RTM VC98\\LIB, link 6.00.8447, /ML. `SD1_TC=rtm` selects the RTM",
+        "triplet for ENGINE/NAVIGATOR/RANSACK.",
         "",
         "Verdicts: `COMPILER-MATCH` (dominant compiler products 0x0a/0x0b, or 0x30/0x31 for",
         "the Processor Pack, identical), `LIB-DIFF` (some library/build-step ids differ),",
