@@ -42,7 +42,7 @@ except ImportError:  # the tool normally runs with .venv-reccmp
     demangle_msvc = None
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE_ROOT = ROOT / "k3_source"
+SOURCE_ROOT = ROOT / "sd1_source"
 VARIANTS_DIR = ROOT / "tools" / "recon" / "header_variants"
 VARIANTS_JSON = VARIANTS_DIR / "variants.json"
 DEFAULT_REPORTS = ROOT / "reports" / "reccmp"

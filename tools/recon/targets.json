@@ -1,0 +1,1577 @@
+{
+  "ABORDAGE_LOADER": {
+    "kind": "dll",
+    "filename": "ABORDAGE_LOADER.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "ABORDAGE_LOADER_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "ACTION_EDITOR": {
+    "kind": "dll",
+    "filename": "ACTION_EDITOR.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "ACTION_EDITOR_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "ADDRESS_MAKER": {
+    "kind": "dll",
+    "filename": "ADDRESS_MAKER.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "ADDRESS_MAKER_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "AlphaBlender": {
+    "kind": "dll",
+    "filename": "AlphaBlender.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "ALPHABLENDER_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "animal": {
+    "kind": "dll",
+    "filename": "animal.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "ANIMAL_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "BALLISTIC": {
+    "kind": "dll",
+    "filename": "BALLISTIC.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "BALLISTIC_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "Binokular": {
+    "kind": "dll",
+    "filename": "Binokular.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "BINOKULAR_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "Blood": {
+    "kind": "dll",
+    "filename": "Blood.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "BLOOD_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "Boarding": {
+    "kind": "dll",
+    "filename": "Boarding.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "BOARDING_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "cam_twn": {
+    "kind": "dll",
+    "filename": "cam_twn.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "CAM_TWN_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "CAMERA_FOLLOW": {
+    "kind": "dll",
+    "filename": "CAMERA_FOLLOW.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "CAMERA_FOLLOW_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "CANCLOUDS": {
+    "kind": "dll",
+    "filename": "CANCLOUDS.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "CANCLOUDS_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "CANNON": {
+    "kind": "dll",
+    "filename": "CANNON.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "CANNON_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "CHARACTER_EDITOR": {
+    "kind": "dll",
+    "filename": "CHARACTER_EDITOR.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "CHARACTER_EDITOR_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "Cinema": {
+    "kind": "dll",
+    "filename": "Cinema.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "CINEMA_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "CinemaSun": {
+    "kind": "dll",
+    "filename": "CinemaSun.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "CINEMASUN_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "coordinator": {
+    "kind": "dll",
+    "filename": "coordinator.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "COORDINATOR_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "CORE": {
+    "kind": "dll",
+    "filename": "CORE.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "CORE_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "DAMAGE": {
+    "kind": "dll",
+    "filename": "DAMAGE.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "DAMAGE_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "DemoLogic": {
+    "kind": "dll",
+    "filename": "DemoLogic.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "DEMOLOGIC_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "DIALOG_EDITOR": {
+    "kind": "dll",
+    "filename": "DIALOG_EDITOR.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "DIALOG_EDITOR_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "DIALOG_TERMINAL": {
+    "kind": "dll",
+    "filename": "DIALOG_TERMINAL.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "DIALOG_TERMINAL_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "drunkard": {
+    "kind": "dll",
+    "filename": "drunkard.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "DRUNKARD_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "exp_piece": {
+    "kind": "dll",
+    "filename": "exp_piece.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "EXP_PIECE_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "EXPLOSION": {
+    "kind": "dll",
+    "filename": "EXPLOSION.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "EXPLOSION_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "EXPLOSION_X": {
+    "kind": "dll",
+    "filename": "EXPLOSION_X.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "EXPLOSION_X_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "Fakel": {
+    "kind": "dll",
+    "filename": "Fakel.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "FAKEL_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "Fakel2": {
+    "kind": "dll",
+    "filename": "Fakel2.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "FAKEL2_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "Fakels_Group": {
+    "kind": "dll",
+    "filename": "Fakels_Group.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "FAKELS_GROUP_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "FALL": {
+    "kind": "dll",
+    "filename": "FALL.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "FALL_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "FANTOMS": {
+    "kind": "dll",
+    "filename": "FANTOMS.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "FANTOMS_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "FIRE": {
+    "kind": "dll",
+    "filename": "FIRE.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "FIRE_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "FIRE1": {
+    "kind": "dll",
+    "filename": "FIRE1.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "FIRE1_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "Fire2": {
+    "kind": "dll",
+    "filename": "Fire2.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "FIRE2_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "Fire_Candle2": {
+    "kind": "dll",
+    "filename": "Fire_Candle2.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "FIRE_CANDLE2_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "FirePlace2": {
+    "kind": "dll",
+    "filename": "FirePlace2.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "FIREPLACE2_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "Fish": {
+    "kind": "dll",
+    "filename": "Fish.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "FISH_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "FLAG": {
+    "kind": "dll",
+    "filename": "FLAG.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "FLAG_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "Fly": {
+    "kind": "dll",
+    "filename": "Fly.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "FLY_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "FORT": {
+    "kind": "dll",
+    "filename": "FORT.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "FORT_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "FORT_CANNON": {
+    "kind": "dll",
+    "filename": "FORT_CANNON.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "FORT_CANNON_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "FOUNTAIN": {
+    "kind": "dll",
+    "filename": "FOUNTAIN.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "FOUNTAIN_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "INTRODUCTION": {
+    "kind": "dll",
+    "filename": "INTRODUCTION.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "INTRODUCTION_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "INTRODUCTION_NEW": {
+    "kind": "dll",
+    "filename": "INTRODUCTION_NEW.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "INTRODUCTION_NEW_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "ISLAND": {
+    "kind": "dll",
+    "filename": "ISLAND.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "ISLAND_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "ITEM": {
+    "kind": "dll",
+    "filename": "ITEM.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "ITEM_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "l_flare": {
+    "kind": "dll",
+    "filename": "l_flare.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "L_FLARE_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "land_sector": {
+    "kind": "dll",
+    "filename": "land_sector.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "LAND_SECTOR_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "Lightning": {
+    "kind": "dll",
+    "filename": "Lightning.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "LIGHTNING_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "Linker": {
+    "kind": "dll",
+    "filename": "Linker.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "LINKER_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "Make_Light": {
+    "kind": "dll",
+    "filename": "Make_Light.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "MAKE_LIGHT_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "MAN": {
+    "kind": "dll",
+    "filename": "MAN.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "MAN_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "MAP": {
+    "kind": "dll",
+    "filename": "MAP.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "MAP_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "Marker": {
+    "kind": "dll",
+    "filename": "Marker.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "MARKER_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "MENU": {
+    "kind": "dll",
+    "filename": "MENU.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "MENU_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "MESSAGE_TERMINAL": {
+    "kind": "dll",
+    "filename": "MESSAGE_TERMINAL.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "MESSAGE_TERMINAL_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "MODEL": {
+    "kind": "dll",
+    "filename": "MODEL.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "MODEL_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "MODULE_LOADER": {
+    "kind": "dll",
+    "filename": "MODULE_LOADER.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "MODULE_LOADER_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "NAVIGATOR": {
+    "kind": "dll",
+    "filename": "NAVIGATOR.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "NAVIGATOR_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "nsea": {
+    "kind": "dll",
+    "filename": "nsea.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "NSEA_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "PLANE": {
+    "kind": "dll",
+    "filename": "PLANE.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "PLANE_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "PLAYER": {
+    "kind": "dll",
+    "filename": "PLAYER.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "PLAYER_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "QUEST_EDITOR": {
+    "kind": "dll",
+    "filename": "QUEST_EDITOR.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "QUEST_EDITOR_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "Rain": {
+    "kind": "dll",
+    "filename": "Rain.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "RAIN_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "RANSACK": {
+    "kind": "dll",
+    "filename": "RANSACK.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "RANSACK_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "SAIL": {
+    "kind": "dll",
+    "filename": "SAIL.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "SAIL_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "sea": {
+    "kind": "dll",
+    "filename": "sea.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "SEA_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "sea_sector": {
+    "kind": "dll",
+    "filename": "sea_sector.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "SEA_SECTOR_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "SHADER": {
+    "kind": "dll",
+    "filename": "SHADER.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "SHADER_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "Shadow": {
+    "kind": "dll",
+    "filename": "Shadow.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "SHADOW_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "shelf": {
+    "kind": "dll",
+    "filename": "shelf.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "SHELF_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "SHIP": {
+    "kind": "dll",
+    "filename": "SHIP.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "SHIP_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "SKIP_TIME": {
+    "kind": "dll",
+    "filename": "SKIP_TIME.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "SKIP_TIME_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "sky": {
+    "kind": "dll",
+    "filename": "sky.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "SKY_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "Smoke": {
+    "kind": "dll",
+    "filename": "Smoke.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "SMOKE_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "SPYGLASS": {
+    "kind": "dll",
+    "filename": "SPYGLASS.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "SPYGLASS_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "SQUAD_CONTROL": {
+    "kind": "dll",
+    "filename": "SQUAD_CONTROL.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "SQUAD_CONTROL_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "STATUS": {
+    "kind": "dll",
+    "filename": "STATUS.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "STATUS_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "SUN": {
+    "kind": "dll",
+    "filename": "SUN.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "SUN_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "tacticlogic": {
+    "kind": "dll",
+    "filename": "tacticlogic.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "TACTICLOGIC_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "TARGET": {
+    "kind": "dll",
+    "filename": "TARGET.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "TARGET_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "TOOLS_LAUNCHER": {
+    "kind": "dll",
+    "filename": "TOOLS_LAUNCHER.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "TOOLS_LAUNCHER_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "TOOLS_SHIPEDITOR": {
+    "kind": "dll",
+    "filename": "TOOLS_SHIPEDITOR.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "TOOLS_SHIPEDITOR_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "TOOLS_TACTIC": {
+    "kind": "dll",
+    "filename": "TOOLS_TACTIC.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "TOOLS_TACTIC_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "Tornado": {
+    "kind": "dll",
+    "filename": "Tornado.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "TORNADO_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "TOUCH": {
+    "kind": "dll",
+    "filename": "TOUCH.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "TOUCH_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "TOWN": {
+    "kind": "dll",
+    "filename": "TOWN.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "TOWN_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "twn_fontoms": {
+    "kind": "dll",
+    "filename": "twn_fontoms.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "TWN_FONTOMS_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "VideoCamera": {
+    "kind": "dll",
+    "filename": "VideoCamera.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "VIDEOCAMERA_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "WaterTrail": {
+    "kind": "dll",
+    "filename": "WaterTrail.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "WATERTRAIL_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "WS_BACKGROUND": {
+    "kind": "dll",
+    "filename": "WS_BACKGROUND.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "WS_BACKGROUND_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "WS_BUTTON": {
+    "kind": "dll",
+    "filename": "WS_BUTTON.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "WS_BUTTON_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "WS_EDITSTRING": {
+    "kind": "dll",
+    "filename": "WS_EDITSTRING.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "WS_EDITSTRING_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "WS_HMENU": {
+    "kind": "dll",
+    "filename": "WS_HMENU.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "WS_HMENU_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "WS_LIST": {
+    "kind": "dll",
+    "filename": "WS_LIST.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "WS_LIST_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "WS_PROGRESS": {
+    "kind": "dll",
+    "filename": "WS_PROGRESS.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "WS_PROGRESS_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "WS_SLIDER": {
+    "kind": "dll",
+    "filename": "WS_SLIDER.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "WS_SLIDER_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "WS_SPIN": {
+    "kind": "dll",
+    "filename": "WS_SPIN.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "WS_SPIN_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "WS_VCHECK": {
+    "kind": "dll",
+    "filename": "WS_VCHECK.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "WS_VCHECK_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "WS_VMENU": {
+    "kind": "dll",
+    "filename": "WS_VMENU.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "WS_VMENU_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "WS_VRADIO": {
+    "kind": "dll",
+    "filename": "WS_VRADIO.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "WS_VRADIO_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "WSPOPUP": {
+    "kind": "dll",
+    "filename": "WSPOPUP.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "WSPOPUP_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "XWINDOWS": {
+    "kind": "dll",
+    "filename": "XWINDOWS.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "XWINDOWS_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "zombi": {
+    "kind": "dll",
+    "filename": "zombi.dll",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS",
+      "_USRDLL",
+      "ZOMBI_EXPORTS"
+    ],
+    "libs": [],
+    "cflags": [],
+    "ldflags": []
+  },
+  "ENGINE": {
+    "kind": "exe",
+    "filename": "ENGINE.exe",
+    "defines": [
+      "WIN32",
+      "NDEBUG",
+      "_WINDOWS",
+      "_MBCS"
+    ],
+    "libs": [
+      "comctl32.lib"
+    ],
+    "cflags": [],
+    "ldflags": []
+  }
+}

@@ -54,7 +54,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_OURS = Path(r"D:\work\k3\drive_v2")
 IDA_SCRIPT = Path(__file__).resolve().parent / "analysers" / "ida_dump.py"
 GHIDRA_HOME = Path(
-    os.environ.get("GHIDRA_HOME", r"C:\Users\Artem\ghidra_12.1.4_PUBLIC")
+    os.environ.get("GHIDRA_HOME", r"C:\Users\Artem\ghidra_12.2_PUBLIC")
 )
 
 _TAIL_BYTES = 2000

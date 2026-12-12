@@ -7,13 +7,15 @@
 
 ## Current state (2026-12-12)
 
-Nothing catalogued yet. Target count: 104 DLLs + `ENGINE.exe` = **105**.
+Target count: 104 DLLs + `ENGINE.exe` = **105**. `TOUCH` is the pilot:
+9/9 module functions implemented, Accuracy/Progress **96.83%**, `datacmp` 0.
 
 | measure | value |
 |---|---|
 | targets | 105 |
 | closed | 0 |
-| open | 105 |
+| in progress | 1 (`TOUCH`, 96.83) |
+| open | 104 |
 | pilot | `TOUCH` |
 
 The ledger is one command:

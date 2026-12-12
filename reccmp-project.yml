@@ -1,0 +1,632 @@
+# reccmp project file - committed. Generated once by bootstrap_targets.py.
+targets:
+  ABORDAGE_LOADER:
+    filename: ABORDAGE_LOADER.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: ca5ccb323fd7428b0c759033ea187b60b02cdf412c7244b9487598cd1bd8b006
+  ACTION_EDITOR:
+    filename: ACTION_EDITOR.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: e42f856da299a30bf9e217bbe453458878bee19d8be92f45920c264640d48b2c
+  ADDRESS_MAKER:
+    filename: ADDRESS_MAKER.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: a1e95e548e59088583cb33bd03689a52534949d8ca9a31f460e00f9b6b3d4749
+  AlphaBlender:
+    filename: AlphaBlender.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: c518d6a8276961506421f50b61476ea46ce50a591dbad447db263155d130d780
+  animal:
+    filename: animal.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: f47c0f8dadc3b8fbba84a3324c78bc0f724f266064d03daaf10f4a5348db66f2
+  BALLISTIC:
+    filename: BALLISTIC.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 4497ab855958bb60617757084010c26fb995130a43e899fb228798fbb3f75a5b
+  Binokular:
+    filename: Binokular.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 0e2d7e75b0fd55d1ef285bc1b0bb82a48e2f45ea6c071666d4c1fc59995d0cf4
+  Blood:
+    filename: Blood.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 24c508d5119a6d502c1c6949baefe67fd123c7c95a59063aed6c71a878b269fe
+  Boarding:
+    filename: Boarding.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 5c5c27c6b68d11c23850cfa07174a786e1bf25ce4ae25ef77162eeff63d37c58
+  cam_twn:
+    filename: cam_twn.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 735935135021a73d87a625a969b52a892d111e52ef8664a10f225e7272d8577c
+  CAMERA_FOLLOW:
+    filename: CAMERA_FOLLOW.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: e62f65751d36edcc11c4a4e4f9b04c38d230c21a893df0b07601582c1f497d22
+  CANCLOUDS:
+    filename: CANCLOUDS.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 643502583708edcdc935f8f958f9a1ed3891fb916db89425c972c4393c04db5e
+  CANNON:
+    filename: CANNON.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 874630973293362b4b73a4fcd0a9ddfb58b766c81734753f150b60bb01ff28fb
+  CHARACTER_EDITOR:
+    filename: CHARACTER_EDITOR.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: ef32ce698efcfa16315124af178c43c7657e7b433049a84b3cbbf5a38b4c978d
+  Cinema:
+    filename: Cinema.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: d2bfb3bbbd8d6cb42aedc240ddca9ca0f3fd9aa020d311e180e654080535e7bc
+  CinemaSun:
+    filename: CinemaSun.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 63c8b946f0fef1f44084acdb5d8d0b58e4ee3f7f57354f94b7c56cf584a6f031
+  coordinator:
+    filename: coordinator.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 9b52826f1b92f47018f159d00ee5a183bd3ab85d503ca90e4cc7f1da50660360
+  CORE:
+    filename: CORE.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 7c34e8c9cff96356d66dd60c89d67c7ce0957c90cda28b08bed0d63e047c0d7a
+  DAMAGE:
+    filename: DAMAGE.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: c6c49c574be156890f69fc587cec9b1c728ce7fbb42c819078953ef967533d9e
+  DemoLogic:
+    filename: DemoLogic.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 2e6ad1eea1fc1a8c82f2687c80b38ce99961df7cdb945f8f1178d51d2534987a
+  DIALOG_EDITOR:
+    filename: DIALOG_EDITOR.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 112c6ce2bceec1e55b705b619e76fb3ded06997121b21a81349f9fd31beceb16
+  DIALOG_TERMINAL:
+    filename: DIALOG_TERMINAL.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: d699ee9a2324affcb0ba7d2e2b8cfa446dda4e8ec302fc6341d0db27832bcc80
+  drunkard:
+    filename: drunkard.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 677d4d9d1046ee042b6a3039c66428aeb45cf9c195fc2f7417d4cd707557045c
+  exp_piece:
+    filename: exp_piece.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 98cb7f5894ef0737fb7cad236621e0e07d77b2cf78103b22bec394d05d61023b
+  EXPLOSION:
+    filename: EXPLOSION.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 99544ddf1e33364c7ec7f948985abcbf4d08ac980a4a43cd44dc714416cc95b1
+  EXPLOSION_X:
+    filename: EXPLOSION_X.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: cf6fb7ed7aba3e733ee6d412ced35cad56078fb2d2cd192b77464a1f0982de0f
+  Fakel:
+    filename: Fakel.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: e7889b00895f72e2bb69bddd534c3a9a753c94195ebf9814e12f36819ae95358
+  Fakel2:
+    filename: Fakel2.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 8c1a373d894abd8fdbbafd83e4108276c5ebf4f0c927b0f4692a10d9fefe5e75
+  Fakels_Group:
+    filename: Fakels_Group.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 6664dae97a854c27b33c371695f3c48a5142cebe5726348f830d2df542b32731
+  FALL:
+    filename: FALL.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 48b51f678eb91a70786ddf94e396e00d63f3464883a01cc40c187176d8c4b955
+  FANTOMS:
+    filename: FANTOMS.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 5feea282f0b2a0ade049aff132451c2d54015a29426c7b63c08058cc6b9a206a
+  FIRE:
+    filename: FIRE.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 1769c61eb94196b0df2188468b5b1e1d267f758b66ec6779bd488b41939173db
+  FIRE1:
+    filename: FIRE1.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 31a0e123236c2bef73c19c4d443ff4267b857c78dad03bd2e5bdce7e21972472
+  Fire2:
+    filename: Fire2.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: ac09dfb409abc2a953503081be2da1bddebc7d051c190a0e9ba864f77019f3e8
+  Fire_Candle2:
+    filename: Fire_Candle2.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 4a1fcea6ebbbe1f73f91816421979df44906be0c344d67e28f72378b2674feba
+  FirePlace2:
+    filename: FirePlace2.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 3844b701c983dd50143ce933c93f090ece85f851a5e035ee5fdd275dd63162c1
+  Fish:
+    filename: Fish.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: e8c9afc96449688b59b23319f46eacdc94e215cfcde26404214fecc3ccf82a32
+  FLAG:
+    filename: FLAG.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: e8aa6f4842fa95d69978f5546bb3ef14f7c026059a016aba44a5c15e4542b034
+  Fly:
+    filename: Fly.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: c7412a3637cada1baa2c9416477df9ed78e80a64593d289eb3c3457dce29f0d3
+  FORT:
+    filename: FORT.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: bb4c2eb265ee6daa6d789da87ccffb9b1d361e37e4a006939e5a051e70a8abf7
+  FORT_CANNON:
+    filename: FORT_CANNON.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 9626fb6019190030116c76f82c23175aa5848c2bf361e5bb02b8c69d6447590b
+  FOUNTAIN:
+    filename: FOUNTAIN.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: fe1dc7b02cdbe9443b1db2661be5f879fbfed06c69dee29d64b005a86e9655de
+  INTRODUCTION:
+    filename: INTRODUCTION.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 1f797dd40bf94fca6adebf494cea94b5794cf67923a41f73c8fecd5887af63c8
+  INTRODUCTION_NEW:
+    filename: INTRODUCTION_NEW.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 792f7a03c65ba98c4129a513eaa5dfcd31d8f63546470f7816ab33a613753de7
+  ISLAND:
+    filename: ISLAND.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: e315725385f4e8c3a2c3245122399545114ae29ec24378aaba2d45ad7ea015fb
+  ITEM:
+    filename: ITEM.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 0f95d2fbf113a5aaa1e56a9ef81dea528dfe180007871320eefc9f6ed6fc05b0
+  l_flare:
+    filename: l_flare.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 20bbcf9d865b11755b7d74ffc01491fb125e72abdbd99cb7e3aa2a6a31615006
+  land_sector:
+    filename: land_sector.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 66beadf5d510d17dec5e065574f2748e12333a7979b1c43204199ea20f4207a6
+  Lightning:
+    filename: Lightning.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 07fb811eae307b5864f8c8eba7927851ef63517e0f2e2dda80def3565c60c4bc
+  Linker:
+    filename: Linker.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 491bf5ec23c35c50c5c4d6601744d7e9f008c0b875a3eb86199e253b8b823d22
+  Make_Light:
+    filename: Make_Light.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 631f754e847a2eb9f3735b86b4452b4d75469eeda5917bcfba0fd9e7e976c0f8
+  MAN:
+    filename: MAN.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 2443d5bc8064953349ff47be0458bbe03c28e017f57334a230eb02ed7fe83e54
+  MAP:
+    filename: MAP.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 4196a9e5f5c6af3fedc4331d60dac31e549e7176a05a203ab62bcf8c18480fa5
+  Marker:
+    filename: Marker.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: a0bead514ded0bae2b9904c9c642b9d316af2893e4e12288dcbc3d003e8a7329
+  MENU:
+    filename: MENU.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 44af70820441f43ca927a6a3681bfc9eaeff1112715ec08482769b52e2729227
+  MESSAGE_TERMINAL:
+    filename: MESSAGE_TERMINAL.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: fedd182abd54590eeff4eacf33ddfc1268f381200442593ee8d98a3ccc5e2a77
+  MODEL:
+    filename: MODEL.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 7c755494e941d962e0ee40233a1a406bfd8bdf2850536442c8fa05a640862fa5
+  MODULE_LOADER:
+    filename: MODULE_LOADER.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 5e462986db8f15f8f1d4e5bda3bd075c6bb595571f43027f919eaa23960fbf7b
+  NAVIGATOR:
+    filename: NAVIGATOR.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 835c37aea7f752c8b37babd2c3c58c7fc3c95b6c2de755e96d956c1f316e3595
+  nsea:
+    filename: nsea.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 65e6398844ab6ad24f976d1a5cdec745635eba016509dfb4822bf151a583cb43
+  PLANE:
+    filename: PLANE.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: e486e9ca5ea29766e95486936fc5d98cf6c8f47e87c3b7b9f6755737872244fa
+  PLAYER:
+    filename: PLAYER.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 2e2b16f561e515023cc9c1dff1d580fa4c14b0598d8a6c561fe8535fe861659b
+  QUEST_EDITOR:
+    filename: QUEST_EDITOR.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 36d41f18a7d1371bf963a5b6280629560f2ff00bfefe6a2bccbfd546924d5462
+  Rain:
+    filename: Rain.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 50883d4aed531ceab2a5a4384d0d0a3abc373ef70547c48aedffe91b6fa83c24
+  RANSACK:
+    filename: RANSACK.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: c76dfdc4660a1b0100524d09aa2c00bbe0fe158a1ecd2870494d86a3d9ad264b
+  SAIL:
+    filename: SAIL.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 287993ee8e5ba5d21b897eb9efb770909bbe994c2222d97d10fe83153354bf5d
+  sea:
+    filename: sea.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: b39c74f8c67287903bc8e0882ba5b0d37915c83ce9e4478767addc2d40fd4674
+  sea_sector:
+    filename: sea_sector.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 58e425b8cae5a6336fcc780a54ff375de9a2346c2f966d800c975f6ef7d2955c
+  SHADER:
+    filename: SHADER.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: ebb6df87007535706804b3315c2c51fd419fbb5c1d1381e8f0fc29b59bfdddcb
+  Shadow:
+    filename: Shadow.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 01a4d70d9702f3eb601dec99be5d297188df741abf39de9a788d3b697c2b3120
+  shelf:
+    filename: shelf.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 7d18ed12f2e6c4a61aa46052410b59e80b333cea90e713e15212834474be378a
+  SHIP:
+    filename: SHIP.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: ed1a188d75ac8b6c04595493024e1f2a8cd2c10f01d08b5d273d20fc46b4707d
+  SKIP_TIME:
+    filename: SKIP_TIME.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: b3e5b7423c60b9fcc30662a69b1d3362883b373f5b1aeda5aaf042d6d7abfcc6
+  sky:
+    filename: sky.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 5cae7c643e3e41488fcb96948634d22055116ca6c0de6afb21ba679126c8fac9
+  Smoke:
+    filename: Smoke.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 4a1572b26980a850392657517200b1b13672e5f1b54a92c4cbbdc44ab23386bb
+  SPYGLASS:
+    filename: SPYGLASS.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 266dfa85246f703f07e43ced7f13eef9d70e239302f3d90ed6b96b0b6955704a
+  SQUAD_CONTROL:
+    filename: SQUAD_CONTROL.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: aea5b1fb5741039e78c101dda15a90bb4f9358ad3ad46d320d393f7f23b95b56
+  STATUS:
+    filename: STATUS.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: baceed104fdea85aff51e639c62d53e5680e465482f1a2f73a7e958ccfca3fca
+  SUN:
+    filename: SUN.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: ad61f5c00f234c53d22bcb4f35ae878bbe79822af6e0f4d5e205a21c8daf8655
+  tacticlogic:
+    filename: tacticlogic.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: c7dbf7a35d99a53acb2411ec516fee9c62cddbc4f8552f2919687c9057b641e7
+  TARGET:
+    filename: TARGET.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 118504d207980ce77a1f38d9e525d24b19a1161b6c0317fe439d2c338c88d533
+  TOOLS_LAUNCHER:
+    filename: TOOLS_LAUNCHER.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 5ddfa018844489dd6a3f6e6181b2a2c4d87696f61dc524a1bcf375d28991af8b
+  TOOLS_SHIPEDITOR:
+    filename: TOOLS_SHIPEDITOR.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 7d5bae0d6436aca2b79fd592e383967f7d10bafd096e3552accad70a4d8e24b6
+  TOOLS_TACTIC:
+    filename: TOOLS_TACTIC.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: d2dfc396a9998c38f8115ece210449eb74b20eacf0e290fab20f0df9e362870d
+  Tornado:
+    filename: Tornado.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 11bfbdaacaf0d1f58729ca39ff20c4bb0c5a6f69b07e6d59e2b8fb9d7e8675f1
+  TOUCH:
+    filename: TOUCH.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 8a9e11e915caad47ab4109e3247d0438e8aa3a3e51cb319dbb03b9b1cbd1a9fe
+  TOWN:
+    filename: TOWN.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 65ade55dc2f25ff44401af8295ce1099cb760f85c31301f07af53b88c5990595
+  twn_fontoms:
+    filename: twn_fontoms.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 601310f69db3d72a7656e43ee387f4718defc9bbbe7b8ffc83a07e9cf17a017e
+  VideoCamera:
+    filename: VideoCamera.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 8a8787de056ca61ec59bc5d8336b7c3c68a82e88b27d7fb835ef72d751203877
+  WaterTrail:
+    filename: WaterTrail.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 2f69fd00197e4141f318bddb748d9bc228b6fbbaeeddeac75e3ddca35a63ab82
+  WS_BACKGROUND:
+    filename: WS_BACKGROUND.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: c0f1ff8845b875cecf4423c2b1b7896a3e39a9bb378b8a32aa3149ece4ede10d
+  WS_BUTTON:
+    filename: WS_BUTTON.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: eae761f48063d4c3158342a3dd79728262aba4d18ab629882180895236e7a170
+  WS_EDITSTRING:
+    filename: WS_EDITSTRING.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 9bd0d2ff9730876cac078bc6d1fc8b1e37091b98108ca888da7b642e7d0bea3b
+  WS_HMENU:
+    filename: WS_HMENU.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: b7498c9f46821e52decaee35833d9aa1e1069810c8376074bfc40e5112964bf5
+  WS_LIST:
+    filename: WS_LIST.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 96628aa06b9cfe168c2d69be93699a46ac6bf22de8462fe90d553288c35dbe78
+  WS_PROGRESS:
+    filename: WS_PROGRESS.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 37a96ab56c319262a27e37656cf63dde1cd80b7a1f59524b21e50edd2f26f162
+  WS_SLIDER:
+    filename: WS_SLIDER.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 3a3f805187464fed01a3fa989992d9de29d08f71e6b63c32627c858473cce16f
+  WS_SPIN:
+    filename: WS_SPIN.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 04da7a72fa5cd819159cd86980f401060dee97ae1455a63fae200155c1f903b6
+  WS_VCHECK:
+    filename: WS_VCHECK.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 4879d53b009e04ad25515f146fd072206ed77580296fc928531492261b4c2bbe
+  WS_VMENU:
+    filename: WS_VMENU.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: d6b2dee04ec5f9d7145b353eb4e1bbc13503b485002baa34d33b5d2baad17c9e
+  WS_VRADIO:
+    filename: WS_VRADIO.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 2ab2e05633e61462136c2f09fa44d0590fa0f6700c46a2cef01ebebc1657ca53
+  WSPOPUP:
+    filename: WSPOPUP.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: d4f2337920df4b973c0fcf35d566978db76773d54f0bc0a6a1333ac1ffd590d3
+  XWINDOWS:
+    filename: XWINDOWS.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 63885ee3687b0d420c239c8d7a5c8ad03f0fe59bcdcf8d1b045b9eecde87dabe
+  zombi:
+    filename: zombi.dll
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 3f5bc7cb316c871fb9fc09c08c8afd3f4577b26d64b1f7ba3d8ff94c427a00b9
+  ENGINE:
+    filename: ENGINE.exe
+    source-root: reccmp/annotations
+    encoding: utf-8
+    hash:
+      sha256: 1db4ed139e83d72c3c384ff2e610dd6fe80ef33b371b85918a19b4349cc9db53
