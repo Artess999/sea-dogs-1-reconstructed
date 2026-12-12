@@ -62,3 +62,9 @@ the shared `Entity` base bodies in the two adjacent tables at `0x10006098`
    table). Our TOUCH table points at the derived `??_GTOUCH`, which calls the
    out-of-line `??1TOUCH` before deleting. Explicit or implicit destructors
    produce the same split; `/Ob2` does not inline it. The Entity table is 100%.
+
+   Tested and rejected: modelling slot 0 as a regular virtual
+   `Entity::Delete(bool)` with a non-virtual destructor and `delete this`. The
+   compiler does not emit the reference's vptr store (its body is 69.23%) and
+   ICF renames the folded empty slots, dropping the vtables to 55.56/33.33.
+   The virtual-destructor model is the closer one.
