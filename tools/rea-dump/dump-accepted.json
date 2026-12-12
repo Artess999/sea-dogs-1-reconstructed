@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "modules": {
+    "ENGINE": {
+      "allow_unexplained": [
+        "0x42a43f",
+        "0x42ebc1"
+      ],
+      "reason": "jump tables of absolute code addresses; the bytes are table data, not functions"
+    },
+    "net": {
+      "allow_unexplained": [
+        "0x10048626",
+        "0x10050a7d"
+      ],
+      "reason": "jump tables; IDA decoded the preceding instruction tail but left the table undecoded"
+    },
+    "rigging": {
+      "allow_unexplained": [
+        "0x1000434f",
+        "0x1000c659"
+      ],
+      "reason": "jump tables; IDA left the table bytes undecoded"
+    },
+    "sea_ai": {
+      "allow_unexplained": [
+        "0x100031e5"
+      ],
+      "reason": "jump table; IDA left the table bytes undecoded"
+    },
+    "SOUNDSERVICE": {
+      "allow_unexplained": [
+        "0x10002238"
+      ],
+      "reason": "inline data/alignment between the tiny thunk at 0x10002235 and the function at 0x10002250"
+    },
+    "XINTERFACE": {
+      "allow_unexplained": [
+        "0x1002196d"
+      ],
+      "reason": "3-byte NOP followed by a jump table of code addresses; table data, not a function"
+    }
+  }
+}

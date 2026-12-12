@@ -1,0 +1,11 @@
+{
+  "ignore": {
+    "coff_timestamp": true,
+    "checksum": true,
+    "debug_timestamp": true,
+    "debug_guid_age": true,
+    "export_timestamp": true,
+    "import_hints": true
+  },
+  "notes": "PDB-путь не маскируется: сравнивается как байты в .rdata и отдельно как строка (pdb_match). export_timestamp — TimeDateStamp в IMAGE_EXPORT_DIRECTORY. import_hints — поле Hint в IMAGE_IMPORT_BY_NAME: зависит от ревизии системной библиотеки импорта, а не от исходников. PE-заголовок и Rich header в score не входят и сравниваются отдельно (header_diff/rich в compare.py)."
+}

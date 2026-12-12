@@ -1,0 +1,935 @@
+{
+ "generated_from": "ref",
+ "modules": {
+  "Animals": {
+   "binary": "animals.dll",
+   "size": 90112,
+   "pdb": [],
+   "sources": [
+    ".\\Animals.cpp",
+    ".\\TButterflies.cpp",
+    ".\\TFishSchools.cpp",
+    ".\\TIVBufferManager.cpp",
+    ".\\TSeagulls.cpp",
+    "d:\\work\\k3\\drive_v2\\common_h\\entity.h"
+   ],
+   "source_prefix": "d:\\work\\k3\\drive_v2\\common_h"
+  },
+  "Animation": {
+   "binary": "Animation.dll",
+   "size": 163840,
+   "pdb": [],
+   "sources": [
+    "$tId:\\work\\k3\\drive_v2\\animation\\AnimationImp.h",
+    ".\\ActionInfo.cpp",
+    ".\\ActionPlayerImp.cpp",
+    ".\\AnimationImp.cpp",
+    ".\\AnimationInfo.cpp",
+    ".\\AnimationServiceImp.cpp",
+    ".\\AnimationTimerImp.cpp",
+    ".\\Bone.cpp",
+    ".\\UserData.cpp",
+    "d:\\work\\k3\\drive_v2\\animation\\AnimationInfo.h"
+   ],
+   "source_prefix": "d:\\work\\k3\\drive_v2\\animation"
+  },
+  "Artifact": {
+   "binary": "artifact.dll",
+   "size": 69632,
+   "pdb": [],
+   "sources": [
+    ".\\Artifact.cpp",
+    ".\\bsps.cpp",
+    "d:\\work\\k3\\drive_v2\\common_h\\entity.h"
+   ],
+   "source_prefix": "d:\\work\\k3\\drive_v2\\common_h"
+  },
+  "BackgroundShipTask": {
+   "binary": "BackgroundShipTask.dll",
+   "size": 49152,
+   "pdb": [
+    "d:\\Work\\K3\\Drive_v2\\BackgroundShipTask\\Release\\BackgroundShipTask.pdb"
+   ],
+   "sources": [
+    ".\\BackgroundShipTask.cpp",
+    "d:\\Work\\K3\\Drive_v2\\BackgroundShipTask\\Release\\BackgroundShipTask.pdb",
+    "d:\\work\\k3\\drive_v2\\common_h\\entity.h"
+   ],
+   "source_prefix": "d:\\Work\\K3\\Drive_v2\\BackgroundShipTask\\Release"
+  },
+  "BallSplash": {
+   "binary": "BallSplash.dll",
+   "size": 61440,
+   "pdb": [],
+   "sources": [
+    ".\\BallSplash.cpp",
+    ".\\TSplash.cpp",
+    "d:\\work\\k3\\drive_v2\\common_h\\entity.h"
+   ],
+   "source_prefix": "d:\\work\\k3\\drive_v2\\common_h"
+  },
+  "BATTLE_INTERFACE": {
+   "binary": "battle_interface.dll",
+   "size": 307200,
+   "pdb": [],
+   "sources": [
+    ".\\ActivePerkShower.cpp",
+    ".\\LogAndAction.cpp",
+    ".\\Utils.cpp",
+    ".\\WorldMapInterface\\interface.cpp",
+    ".\\battle_command.cpp",
+    ".\\battle_sign.cpp",
+    ".\\fadetoblack\\FadeToBlack.cpp",
+    ".\\image\\image.cpp",
+    ".\\image\\imgrender.cpp",
+    ".\\image\\material.cpp",
+    ".\\image\\string.cpp",
+    ".\\interfacemanager\\InterfaceManager.cpp",
+    ".\\interfacemanager\\MousePointer.cpp",
+    ".\\interfacemanager\\interfacegroup\\BaseGroup.cpp",
+    ".\\interfacemanager\\interfacenode\\BaseNode.cpp",
+    ".\\interfacemanager\\interfacenode\\BuffLineNode.cpp",
+    ".\\interfacemanager\\interfacenode\\ButtonNode.cpp",
+    ".\\interfacemanager\\interfacenode\\ImageLineNode.cpp",
+    ".\\interfacemanager\\interfacenode\\MiniMapNode.cpp",
+    ".\\interfacemanager\\interfacenode\\SelectorNode.cpp",
+    ".\\interfacemanager\\interfacenode\\SwitcherNode.cpp",
+    ".\\interfacemanager\\interfacenode\\TextBoxNode.cpp",
+    ".\\land\\IBoardingStatus.cpp",
+    ".\\land\\battle_land.cpp",
+    ".\\land\\battle_mansign.cpp",
+    ".\\sea\\ShipInfoImages.cpp",
+    ".\\sea\\ShipPointer.cpp",
+    ".\\sea\\battle_navigator.cpp",
+    ".\\sea\\battle_shipcommand.cpp",
+    ".\\sea\\ibattle.cpp",
+    ".\\sea\\island_descr.cpp",
+    ".\\sea\\ships_list.cpp",
+    ".\\timer\\Timer.cpp",
+    "A.\\sea\\battle_shipsign.cpp",
+    "F.\\spyglass\\spyglass.cpp",
+    "Od:\\work\\k3\\drive_v2\\battle_interface\\image\\..\\..\\common_h\\templates\\string.h",
+    "d:\\work\\k3\\drive_v2\\battle_interface\\LogAndAction.h",
+    "d:\\work\\k3\\drive_v2\\battle_interface\\battle_command.h",
+    "d:\\work\\k3\\drive_v2\\battle_interface\\image\\..\\..\\common_h\\templates\\array.h",
+    "d:\\work\\k3\\drive_v2\\battle_interface\\image\\defines.h",
+    "d:\\work\\k3\\drive_v2\\battle_interface\\interfacemanager\\..\\..\\common_h\\templates\\array.h",
+    "d:\\work\\k3\\drive_v2\\battle_interface\\interfacemanager\\..\\..\\common_h\\templates\\string.h",
+    "d:\\work\\k3\\drive_v2\\battle_interface\\interfacemanager\\interfacenode\\ImageLineNode.h",
+    "d:\\work\\k3\\drive_v2\\common_h\\attributes.h",
+    "d:\\work\\k3\\drive_v2\\common_h\\entity.h"
+   ],
+   "source_prefix": "d:\\work\\k3\\drive_v2\\battle_interface"
+  },
+  "blade": {
+   "binary": "blade.dll",
+   "size": 73728,
+   "pdb": [],
+   "sources": [
+    ".\\blade.cpp",
+    "d:\\work\\k3\\drive_v2\\common_h\\entity.h"
+   ],
+   "source_prefix": "d:\\work\\k3\\drive_v2\\common_h"
+  },
+  "Blot": {
+   "binary": "Blot.dll",
+   "size": 73728,
+   "pdb": [],
+   "sources": [
+    ".\\Blots.cpp",
+    "d:\\work\\k3\\drive_v2\\common_h\\attributes.h",
+    "d:\\work\\k3\\drive_v2\\common_h\\entity.h",
+    "v1[v].c == v2[v].c"
+   ],
+   "source_prefix": "d:\\work\\k3\\drive_v2\\common_h"
+  },
+  "CameraDialog": {
+   "binary": "CameraDialog.dll",
+   "size": 61440,
+   "pdb": [],
+   "sources": [
+    ".\\CameraDialog.cpp",
+    "d:\\work\\k3\\drive_v2\\common_h\\entity.h"
+   ],
+   "source_prefix": "d:\\work\\k3\\drive_v2\\common_h"
+  },
+  "COLLIDE": {
+   "binary": "COLLIDE.dll",
+   "size": 53248,
+   "pdb": [],
+   "sources": [
+    ".\\coll.cpp",
+    ".\\local_collide.cpp"
+   ],
+   "source_prefix": null
+  },
+  "DIALOG": {
+   "binary": "DIALOG.dll",
+   "size": 86016,
+   "pdb": [],
+   "sources": [
+    ".\\dialog.cpp",
+    "d:\\work\\k3\\drive_v2\\common_h\\attributes.h",
+    "d:\\work\\k3\\drive_v2\\common_h\\entity.h",
+    "d:\\work\\k3\\drive_v2\\dialog\\..\\common_h\\templates\\string.h",
+    "d:\\work\\k3\\drive_v2\\dialog\\DIALOG.h"
+   ],
+   "source_prefix": "d:\\work\\k3\\drive_v2\\common_h"
+  },
+  "DX8RENDER": {
+   "binary": "DX8RENDER.dll",
+   "size": 450560,
+   "pdb": [],
+   "sources": [
+    ".\\Font.cpp",
+    ".\\Screenshot.cpp",
+    ".\\Technique.cpp",
+    ".\\sdevice.cpp",
+    ".h ?",
+    "<d:\\work\\k3\\drive_v2\\common_h\\templates\\string.h",
+    "d:\\work\\k3\\drive_v2\\common_h\\attributes.h",
+    "d:\\work\\k3\\drive_v2\\common_h\\templates\\stack.h",
+    "d:\\work\\k3\\drive_v2\\dx8render\\..\\common_h\\templates\\htable.h"
+   ],
+   "source_prefix": "d:\\work\\k3\\drive_v2\\common_h"
+  },
+  "GAMEUTILS": {
+   "binary": "GAMEUTILS.dll",
+   "size": 86016,
+   "pdb": [],
+   "sources": [
+    ".\\GameUtils.cpp",
+    ".\\IslandED.cpp",
+    "Ld:\\work\\k3\\drive_v2\\gameutils\\..\\common_h\\templates\\array.h",
+    "d:\\work\\k3\\drive_v2\\common_h\\entity.h",
+    "d:\\work\\k3\\drive_v2\\gameutils\\..\\Sea_AI\\AIFlowGraph.h",
+    "d:\\work\\k3\\drive_v2\\gameutils\\..\\common_h\\templates\\string.h"
+   ],
+   "source_prefix": "d:\\work\\k3\\drive_v2\\common_h"
+  },
+  "GEOMETRY": {
+   "binary": "GEOMETRY.dll",
+   "size": 73728,
+   "pdb": [],
+   "sources": [
+    ".\\geom_static.cpp",
+    ".\\geometry.cpp"
+   ],
+   "source_prefix": null
+  },
+  "ISLAND": {
+   "binary": "ISLAND.dll",
+   "size": 126976,
+   "pdb": [],
+   "sources": [
+    ".\\Foam.cpp",
+    ".\\ISLAND.cpp",
+    ".\\MapZipper.cpp",
+    "8d:\\work\\k3\\drive_v2\\sea_ai\\..\\common_h\\templates\\string.h",
+    "d:\\work\\k3\\drive_v2\\common_h\\entity.h",
+    "d:\\work\\k3\\drive_v2\\island\\..\\sea_ai\\AIFlowGraph.h",
+    "d:\\work\\k3\\drive_v2\\sea_ai\\..\\common_h\\templates\\array.h",
+    "e>d:\\work\\k3\\drive_v2\\island\\Foam.h"
+   ],
+   "source_prefix": "d:\\work\\k3\\drive_v2\\common_h"
+  },
+  "Lighter": {
+   "binary": "Lighter.dll",
+   "size": 151552,
+   "pdb": [],
+   "sources": [
+    ".\\LGeometry.cpp",
+    ".\\Lighter.cpp",
+    ".\\LighterMain.cpp",
+    ".\\Lights.cpp",
+    ".\\OctTree.cpp",
+    ".h ?",
+    "C.\\Window.cpp",
+    "d:\\work\\k3\\drive_v2\\common_h\\entity.h",
+    "d:\\work\\k3\\drive_v2\\lighter\\Lights.h",
+    "j.h|"
+   ],
+   "source_prefix": "d:\\work\\k3\\drive_v2\\common_h"
+  },
+  "Location": {
+   "binary": "LOCATION.DLL",
+   "size": 423936,
+   "pdb": [
+    "d:\\Work\\K3\\Drive_v2\\Location\\Release\\Location.pdb"
+   ],
+   "sources": [
+    ".\\AICharacter.cpp",
+    ".\\Blood.cpp",
+    ".\\CameraFollow.cpp",
+    ".\\Character.cpp",
+    ".\\CharacterAnimationKipper.cpp",
+    ".\\CharactersGroups.cpp",
+    ".\\Fader.cpp",
+    ".\\Grass.cpp",
+    ".\\Lights.cpp",
+    ".\\LocLife.cpp",
+    ".\\Location.cpp",
+    ".\\LocationCamera.cpp",
+    ".\\LocationMain.cpp",
+    ".\\LocationScriptLib.cpp",
+    ".\\LocatorArray.cpp",
+    ".\\ModelArray.cpp",
+    ".\\PathTracks.cpp",
+    ".\\Player.cpp",
+    ".\\PtcData.cpp",
+    ".\\Supervisor.cpp",
+    ".\\WideScreen.cpp",
+    ".h ?",
+    "<.\\CharacterSelector.cpp",
+    "Cd:\\work\\k3\\drive_v2\\common_h\\templates\\array.h",
+    "I9.\\LocationEffects.cpp",
+    "d:\\Work\\K3\\Drive_v2\\Location\\Release\\Location.pdb",
+    "d:\\work\\k3\\drive_v2\\common_h\\attributes.h",
+    "d:\\work\\k3\\drive_v2\\common_h\\entity.h",
+    "d:\\work\\k3\\drive_v2\\common_h\\templates\\string.h",
+    "d:\\work\\k3\\drive_v2\\common_h\\templates\\tcommon.h",
+    "d:\\work\\k3\\drive_v2\\location\\..\\common_h\\templates\\array.h",
+    "d:\\work\\k3\\drive_v2\\location\\..\\common_h\\templates\\string.h",
+    "d:\\work\\k3\\drive_v2\\location\\LocatorArray.h",
+    "fc.c"
+   ],
+   "source_prefix": "d:\\Work\\K3\\Drive_v2\\Location\\Release"
+  },
+  "LOCATOR": {
+   "binary": "locator.dll",
+   "size": 73728,
+   "pdb": [],
+   "sources": [
+    ".\\blast.cpp",
+    ".\\locator.cpp",
+    "d:\\work\\k3\\drive_v2\\common_h\\attributes.h",
+    "d:\\work\\k3\\drive_v2\\common_h\\entity.h"
+   ],
+   "source_prefix": "d:\\work\\k3\\drive_v2\\common_h"
+  },
+  "MAST": {
+   "binary": "MAST.dll",
+   "size": 81920,
+   "pdb": [],
+   "sources": [
+    ".\\mast.cpp",
+    "d:\\work\\k3\\drive_v2\\common_h\\entity.h"
+   ],
+   "source_prefix": "d:\\work\\k3\\drive_v2\\common_h"
+  },
+  "MODEL": {
+   "binary": "MODEL.dll",
+   "size": 77824,
+   "pdb": [],
+   "sources": [
+    ".\\model.cpp",
+    ".\\node.cpp",
+    "d:\\work\\k3\\drive_v2\\common_h\\entity.h"
+   ],
+   "source_prefix": "d:\\work\\k3\\drive_v2\\common_h"
+  },
+  "NET": {
+   "binary": "net.dll",
+   "size": 675840,
+   "pdb": [
+    "e:\\Drive_v2\\Net\\Release\\net.pdb"
+   ],
+   "sources": [
+    "\">.\\entities\\cannons\\Cannon.cpp",
+    ".\\CRC16.cpp",
+    ".\\Client.cpp",
+    ".\\LocalClient.cpp",
+    ".\\Server.cpp",
+    ".\\entities\\balls\\NetBalls.cpp",
+    ".\\entities\\camera\\DeckCamera.cpp",
+    ".\\entities\\fort\\Fort.cpp",
+    ".\\entities\\island\\Foam.cpp",
+    ".\\entities\\island\\ISLAND.cpp",
+    ".\\entities\\island\\MapZipper.cpp",
+    ".\\entities\\island\\ZapSuperGenerator.cpp",
+    ".\\entities\\rigging\\Flag.cpp",
+    ".\\entities\\rigging\\Rope.cpp",
+    ".\\entities\\rigging\\Vant.cpp",
+    ".\\entities\\rigging\\mast.cpp",
+    ".\\entities\\rigging\\sail.cpp",
+    ".\\entities\\ship\\CannonController.cpp",
+    ".\\entities\\ship\\ShipLights.cpp",
+    ".\\entities\\ship\\Track.cpp",
+    ".\\entities\\ship\\ship.cpp",
+    ".\\entities\\ship\\ship_utils.cpp",
+    ".\\entities\\weather\\Lightning.cpp",
+    ".\\entities\\weather\\SunGlow.cpp",
+    ".\\entities\\weather\\Weather.cpp",
+    ".\\net.cpp",
+    ".\\netfile\\NetFileRecv.cpp",
+    ".\\netfile\\NetFileSend.cpp",
+    "333?ff&?.\\entities\\camera\\ShipCamera.cpp",
+    ";.\\entities\\weather\\Sky.cpp",
+    "<e:\\drive_v2\\net\\Script\\NetMessage.inl",
+    "?.\\entities\\rigging\\SAILONE.cpp",
+    "?.\\entities\\sea\\sea.cpp",
+    "?.\\entities\\weather\\Rain.cpp",
+    "@@.\\entities\\chat\\Say.cpp",
+    "Oe:\\drive_v2\\common_h\\templates\\tcommon.h",
+    "\\Drive_v2\\Ship\\Darkening.cpp",
+    "e:\\Drive_v2\\Net\\Release\\net.pdb",
+    "e:\\drive_v2\\common_h\\attributes.h",
+    "e:\\drive_v2\\common_h\\entity.h",
+    "e:\\drive_v2\\common_h\\templates\\array.h",
+    "e:\\drive_v2\\common_h\\templates\\string.h",
+    "e:\\drive_v2\\net\\..\\common_h\\Net.h",
+    "e:\\drive_v2\\net\\NetMessage.h",
+    "e:\\drive_v2\\net\\Script\\NetFile.inl",
+    "e:\\drive_v2\\net\\entities\\balls\\NetBalls.h",
+    "e:\\drive_v2\\net\\entities\\camera\\common_camera.h",
+    "e:\\drive_v2\\net\\entities\\island\\..\\..\\..\\sea_ai\\AIFlowGraph.h",
+    "e:\\drive_v2\\net\\entities\\ship\\CannonController.h",
+    "e:\\drive_v2\\net\\entities\\ship\\FirePlace.h",
+    "e:\\drive_v2\\net\\entities\\weather\\sunglow.h",
+    "e>e:\\drive_v2\\net\\entities\\island\\Foam.h",
+    "zD.\\entities\\touch\\touch.cpp"
+   ],
+   "source_prefix": "e:\\Drive_v2\\Net\\Release"
+  },
+  "PARTICLES": {
+   "binary": "PARTICLES.dll",
+   "size": 147456,
+   "pdb": [],
+   "sources": [
+    ".\\DataCache\\DataCache.cpp",
+    ".\\GeomCache\\GeomCache.cpp",
+    ".\\K2Wrapper\\particles.cpp",
+    ".\\Service\\particleservice.cpp",
+    ".\\System\\DataDesc\\data_desc.cpp",
+    ".\\System\\DataSource\\DataBool.cpp",
+    ".\\System\\DataSource\\DataFloat.cpp",
+    ".\\System\\DataSource\\DataPosition.cpp",
+    ".\\System\\DataSource\\DataSource.cpp",
+    ".\\System\\DataSource\\DataString.cpp",
+    ".\\System\\DataSource\\DataUV.cpp",
+    ".\\System\\DataSource\\FieldList.cpp",
+    ".\\System\\Emitters\\base.cpp",
+    ".\\System\\ParticleProcessor\\bb_processor.cpp",
+    ".\\System\\ParticleSystem\\particlesystem.cpp",
+    "8.\\System\\ParticleProcessor\\mdl_processor.cpp",
+    ";.\\System\\DataSource\\DataColor.cpp",
+    "?.\\Manager\\particlemanager.cpp",
+    "B.\\System\\DataSource\\DataGraph.cpp",
+    "d:\\work\\k3\\drive_v2\\common_h\\entity.h",
+    "d:\\work\\k3\\drive_v2\\common_h\\templates\\array.h",
+    "d:\\work\\k3\\drive_v2\\common_h\\templates\\string.h",
+    "d:\\work\\k3\\drive_v2\\particles\\system\\datasource\\..\\..\\icommon\\memfile.h",
+    "d:\\work\\k3\\drive_v2\\particles\\system\\datasource\\datasource.h",
+    "d:\\work\\k3\\drive_v2\\particles\\system\\particleprocessor\\nameparser.h"
+   ],
+   "source_prefix": "d:\\work\\k3\\drive_v2\\common_h"
+  },
+  "PCS_CONTROLS": {
+   "binary": "PCS_CONTROLS.dll",
+   "size": 65536,
+   "pdb": [],
+   "sources": [
+    ".\\ControlTree.cpp",
+    ".\\pcs_controls.cpp",
+    "d:\\work\\k3\\drive_v2\\pcs_controls\\..\\common_h\\templates\\array.h",
+    "d:\\work\\k3\\drive_v2\\pcs_controls\\..\\common_h\\templates\\string.h"
+   ],
+   "source_prefix": "d:\\work\\k3\\drive_v2\\pcs_controls\\..\\common_h\\templates"
+  },
+  "PEOPLES_ON_SHIP": {
+   "binary": "PEOPLES_ON_SHIP.dll",
+   "size": 94208,
+   "pdb": [],
+   "sources": [
+    ".\\PEOPLES_ON_SHIP.cpp",
+    "d:\\work\\k3\\drive_v2\\common_h\\entity.h"
+   ],
+   "source_prefix": "d:\\work\\k3\\drive_v2\\common_h"
+  },
+  "RIGGING": {
+   "binary": "rigging.dll",
+   "size": 192512,
+   "pdb": [],
+   "sources": [
+    ".\\Flag.cpp",
+    ".\\Rope.cpp",
+    ".\\Vant.cpp",
+    ".\\rigging_main.cpp",
+    ".\\sail.cpp",
+    ">.\\SAILONE.cpp",
+    "d:\\work\\k3\\drive_v2\\common_h\\attributes.h",
+    "d:\\work\\k3\\drive_v2\\common_h\\entity.h"
+   ],
+   "source_prefix": "d:\\work\\k3\\drive_v2\\common_h"
+  },
+  "Sailors": {
+   "binary": "Sailors.dll",
+   "size": 118784,
+   "pdb": [
+    "d:\\Work\\K3\\Drive_v2\\Sailors\\Release\\Sailors.pdb"
+   ],
+   "sources": [
+    ".\\Sailors.cpp",
+    ".\\SailorsMain.cpp",
+    "d:\\Work\\K3\\Drive_v2\\Sailors\\Release\\Sailors.pdb",
+    "d:\\work\\k3\\drive_v2\\common_h\\entity.h",
+    "d:\\work\\k3\\drive_v2\\sailors\\..\\common_h\\templates\\array.h",
+    "d:\\work\\k3\\drive_v2\\sailors\\..\\common_h\\templates\\string.h",
+    "d:\\work\\k3\\drive_v2\\sailors\\SailorsWayPoints.h",
+    "d:\\work\\k3\\drive_v2\\sailors\\sailors.h"
+   ],
+   "source_prefix": "d:\\Work\\K3\\Drive_v2\\Sailors\\Release"
+  },
+  "SCRIPT_LIBRIARY": {
+   "binary": "SCRIPT_LIBRIARY.dll",
+   "size": 49152,
+   "pdb": [],
+   "sources": [
+    ".\\script_libriary_test.cpp"
+   ],
+   "source_prefix": null
+  },
+  "SEA": {
+   "binary": "sea.dll",
+   "size": 200704,
+   "pdb": [],
+   "sources": [
+    ".\\SEA.cpp",
+    "8d:\\work\\k3\\drive_v2\\common_h\\templates\\array.h",
+    "d:\\work\\k3\\drive_v2\\common_h\\entity.h"
+   ],
+   "source_prefix": "d:\\work\\k3\\drive_v2\\common_h"
+  },
+  "SEA_AI": {
+   "binary": "sea_ai.dll",
+   "size": 188416,
+   "pdb": [],
+   "sources": [
+    ".\\AIBalls.cpp",
+    ".\\AICannon.cpp",
+    ".\\AIFort.cpp",
+    ".\\AIGroup.cpp",
+    ".\\AIHelper.cpp",
+    ".\\AISeaGoods.cpp",
+    ".\\AIShip.cpp",
+    ".\\AIShipCameraController.cpp",
+    ".\\AIShipCannonController.cpp",
+    ".\\LocatorShow.cpp",
+    ".\\SEA_AI.cpp",
+    ".h\\X",
+    ":d:\\work\\k3\\drive_v2\\sea_ai\\AIShipCannonController.h",
+    "=.\\AIShipTouchController.cpp",
+    "L=.\\AIShipMoveController.cpp",
+    "d:\\work\\k3\\drive_v2\\common_h\\attributes.h",
+    "d:\\work\\k3\\drive_v2\\common_h\\entity.h",
+    "d:\\work\\k3\\drive_v2\\common_h\\templates\\tcommon.h",
+    "d:\\work\\k3\\drive_v2\\sea_ai\\..\\common_h\\SD2_H\\SaveLoad.h",
+    "d:\\work\\k3\\drive_v2\\sea_ai\\..\\common_h\\character.h",
+    "d:\\work\\k3\\drive_v2\\sea_ai\\..\\common_h\\templates\\array.h",
+    "d:\\work\\k3\\drive_v2\\sea_ai\\..\\common_h\\templates\\string.h",
+    "d:\\work\\k3\\drive_v2\\sea_ai\\AIBalls.h",
+    "d:\\work\\k3\\drive_v2\\sea_ai\\AIFort.h",
+    "d:\\work\\k3\\drive_v2\\sea_ai\\AIGroup.h",
+    "d:\\work\\k3\\drive_v2\\sea_ai\\AISeaGoods.h",
+    "d:\\work\\k3\\drive_v2\\sea_ai\\AIShip.h"
+   ],
+   "source_prefix": "d:\\work\\k3\\drive_v2\\common_h"
+  },
+  "SEA_CAMERAS": {
+   "binary": "SEA_CAMERAS.dll",
+   "size": 90112,
+   "pdb": [],
+   "sources": [
+    ".\\FreeCamera.cpp",
+    ".\\SEA_CAMERAS.cpp",
+    ".\\ShipCamera.cpp",
+    "?.\\DeckCamera.cpp",
+    "d:\\work\\k3\\drive_v2\\common_h\\entity.h",
+    "d:\\work\\k3\\drive_v2\\common_h\\templates\\string.h",
+    "d:\\work\\k3\\drive_v2\\sea_cameras\\..\\common_h\\sd2_h\\SaveLoad.h",
+    "d:\\work\\k3\\drive_v2\\sea_cameras\\Common_Camera.h",
+    "j.h(",
+    "u.h\\"
+   ],
+   "source_prefix": "d:\\work\\k3\\drive_v2\\common_h"
+  },
+  "SEA_OPERATOR": {
+   "binary": "SEA_OPERATOR.dll",
+   "size": 212992,
+   "pdb": [
+    "d:\\Work\\K3\\Drive_v2\\Sea_operator\\Debug\\SEA_OPERATOR.pdb"
+   ],
+   "sources": [
+    ".h ?",
+    "_file.c",
+    "_flsbuf.c",
+    "_freebuf.c",
+    "_getbuf.c",
+    "a_cmp.c",
+    "a_env.c",
+    "a_loc.c",
+    "a_map.c",
+    "a_str.c",
+    "convrtcp.c",
+    "d:\\Work\\K3\\Drive_v2\\Sea_operator\\Debug\\SEA_OPERATOR.pdb",
+    "d:\\work\\k3\\drive_v2\\common_h\\entity.h",
+    "d:\\work\\k3\\drive_v2\\sea_operator\\sea_operator.cpp",
+    "dbgheap.c",
+    "dbgrpt.c",
+    "dllcrt0.c",
+    "f:\\vs70builds\\3077\\vc\\crtbld\\crt\\src\\sprintf.c",
+    "f:\\vs70builds\\3077\\vc\\crtbld\\crt\\src\\vsprintf.c",
+    "fclose.c",
+    "i386\\chkesp.c",
+    "initctyp.c",
+    "inithelp.c",
+    "initmon.c",
+    "initnum.c",
+    "inittime.c",
+    "ioinit.c",
+    "isctype.c",
+    "mbctype.c",
+    "mlock.c",
+    "onexit.c",
+    "osfinfo.c",
+    "output.c",
+    "setenv.c",
+    "setlocal.c",
+    "sprintf.c",
+    "stdargv.c",
+    "stdenvp.c",
+    "strftime.c",
+    "tidtable.c",
+    "tzset.c",
+    "u.h:",
+    "u.h]",
+    "w_loc.c",
+    "winsig.c",
+    "wtombenv.c"
+   ],
+   "source_prefix": "d:\\Work\\K3\\Drive_v2\\Sea_operator\\Debug"
+  },
+  "SeaCreatures": {
+   "binary": "SeaCreatures.dll",
+   "size": 69632,
+   "pdb": [],
+   "sources": [
+    ".\\SeaCreaturesMain.cpp",
+    ".\\Sharks.cpp",
+    "d:\\work\\k3\\drive_v2\\common_h\\entity.h"
+   ],
+   "source_prefix": "d:\\work\\k3\\drive_v2\\common_h"
+  },
+  "Seafoam": {
+   "binary": "seafoam.dll",
+   "size": 90112,
+   "pdb": [],
+   "sources": [
+    ".\\Seafoam.cpp",
+    ".\\seafoam_ps.cpp",
+    "@@.\\TCarcass.cpp",
+    "d:\\work\\k3\\drive_v2\\common_h\\entity.h",
+    "d:\\work\\k3\\drive_v2\\seafoam\\..\\common_h\\net.h",
+    "u.h$"
+   ],
+   "source_prefix": "d:\\work\\k3\\drive_v2\\common_h"
+  },
+  "shadow": {
+   "binary": "shadow.dll",
+   "size": 90112,
+   "pdb": [],
+   "sources": [
+    ".\\shadow.cpp",
+    ".h ?",
+    "d:\\work\\k3\\drive_v2\\common_h\\entity.h"
+   ],
+   "source_prefix": "d:\\work\\k3\\drive_v2\\common_h"
+  },
+  "SHIP": {
+   "binary": "ship.dll",
+   "size": 135168,
+   "pdb": [],
+   "sources": [
+    ".\\Darkening.cpp",
+    ".\\ShipLights.cpp",
+    ".\\Track.cpp",
+    ".\\ship.cpp",
+    ".\\ship_utils.cpp",
+    "?d:\\work\\k3\\drive_v2\\ship\\..\\common_h\\templates\\string.h",
+    "d:\\work\\k3\\drive_v2\\common_h\\attributes.h",
+    "d:\\work\\k3\\drive_v2\\common_h\\entity.h",
+    "d:\\work\\k3\\drive_v2\\ship\\..\\common_h\\character.h",
+    "d:\\work\\k3\\drive_v2\\ship\\..\\common_h\\sd2_h\\SaveLoad.h",
+    "d:\\work\\k3\\drive_v2\\ship\\..\\common_h\\templates\\array.h",
+    "d:\\work\\k3\\drive_v2\\ship\\FirePlace.h"
+   ],
+   "source_prefix": "d:\\work\\k3\\drive_v2\\common_h"
+  },
+  "SINK_EFFECT": {
+   "binary": "sink_effect.dll",
+   "size": 73728,
+   "pdb": [],
+   "sources": [
+    ".\\SinkEffect.cpp",
+    ".\\TIVBufferManager.cpp",
+    ".\\TSink.cpp",
+    "d:\\work\\k3\\drive_v2\\common_h\\entity.h"
+   ],
+   "source_prefix": "d:\\work\\k3\\drive_v2\\common_h"
+  },
+  "SOUND": {
+   "binary": "SOUND.dll",
+   "size": 57344,
+   "pdb": [],
+   "sources": [
+    ".\\SOUND.cpp",
+    "d:\\work\\k3\\drive_v2\\common_h\\entity.h"
+   ],
+   "source_prefix": "d:\\work\\k3\\drive_v2\\common_h"
+  },
+  "SoundService": {
+   "binary": "SOUNDSERVICE.DLL",
+   "size": 92672,
+   "pdb": [],
+   "sources": [
+    ".\\SoundService.cpp",
+    "d:\\work\\k3\\drive_v2\\common_h\\entity.h",
+    "d:\\work\\k3\\drive_v2\\common_h\\templates\\string.h",
+    "d:\\work\\k3\\drive_v2\\soundservice\\SoundService.h"
+   ],
+   "source_prefix": "d:\\work\\k3\\drive_v2\\common_h"
+  },
+  "Teleport": {
+   "binary": "Teleport.dll",
+   "size": 61440,
+   "pdb": [],
+   "sources": [
+    ".\\teleport.cpp",
+    "d:\\work\\k3\\drive_v2\\common_h\\attributes.h",
+    "d:\\work\\k3\\drive_v2\\common_h\\entity.h"
+   ],
+   "source_prefix": "d:\\work\\k3\\drive_v2\\common_h"
+  },
+  "Tornado": {
+   "binary": "Tornado.dll",
+   "size": 98304,
+   "pdb": [],
+   "sources": [
+    ".\\Tornado.cpp",
+    ".h ?",
+    "=.\\Pillar.cpp",
+    "@.\\Debris.cpp",
+    "d:\\work\\k3\\drive_v2\\common_h\\entity.h"
+   ],
+   "source_prefix": "d:\\work\\k3\\drive_v2\\common_h"
+  },
+  "TOUCH": {
+   "binary": "touch.dll",
+   "size": 65536,
+   "pdb": [],
+   "sources": [
+    ".\\touch.cpp",
+    "d:\\work\\k3\\drive_v2\\common_h\\entity.h",
+    "d:\\work\\k3\\drive_v2\\touch\\..\\common_h\\character.h",
+    "u.h\\"
+   ],
+   "source_prefix": "d:\\work\\k3\\drive_v2\\common_h"
+  },
+  "WaterRings": {
+   "binary": "WaterRings.dll",
+   "size": 57344,
+   "pdb": [],
+   "sources": [
+    ".\\TIVBufferManager.cpp",
+    ".\\WaterRings.cpp",
+    "d:\\work\\k3\\drive_v2\\common_h\\entity.h"
+   ],
+   "source_prefix": "d:\\work\\k3\\drive_v2\\common_h"
+  },
+  "WEATHER": {
+   "binary": "WEATHER.dll",
+   "size": 208896,
+   "pdb": [],
+   "sources": [
+    ".\\Astronomy.cpp",
+    ".\\Lightning.cpp",
+    ".\\Rain.cpp",
+    ".\\Stars.cpp",
+    ".\\SunGlow.cpp",
+    ".\\WaterFlare.cpp",
+    ".\\Weather.cpp",
+    "?.\\Planets.cpp",
+    "d:\\work\\k3\\drive_v2\\common_h\\entity.h",
+    "d:\\work\\k3\\drive_v2\\weather\\..\\common_h\\templates\\array.h",
+    "d:\\work\\k3\\drive_v2\\weather\\..\\common_h\\templates\\string.h",
+    "d:\\work\\k3\\drive_v2\\weather\\sunglow.h",
+    "u.h|",
+    "zD.\\SKY.cpp"
+   ],
+   "source_prefix": "d:\\work\\k3\\drive_v2\\common_h"
+  },
+  "WorldMap": {
+   "binary": "WorldMap.dll",
+   "size": 270336,
+   "pdb": [
+    "d:\\Work\\K3\\Drive_v2\\Worldmap\\Release\\WorldMap.pdb"
+   ],
+   "sources": [
+    ".\\PtcData.cpp",
+    ".\\WdmCounter.cpp",
+    ".\\WdmIslands.cpp",
+    ".\\WdmRenderObject.cpp",
+    ".\\WoldMapMain.cpp",
+    ".\\WorldMap.cpp",
+    ".h ?",
+    "B.\\WdmEventWindow.cpp",
+    "B.\\WdmWarringShip.cpp",
+    "D.\\WdmObjects.cpp",
+    "I9.\\WdmSea.cpp",
+    "d:\\Work\\K3\\Drive_v2\\Worldmap\\Release\\WorldMap.pdb",
+    "d:\\work\\k3\\drive_v2\\common_h\\attributes.h",
+    "d:\\work\\k3\\drive_v2\\common_h\\entity.h",
+    "d:\\work\\k3\\drive_v2\\common_h\\templates\\tcommon.h",
+    "d:\\work\\k3\\drive_v2\\worldmap\\..\\common_h\\templates\\string.h",
+    "i:.\\WdmStorm.cpp",
+    "~Lt.h"
+   ],
+   "source_prefix": "d:\\Work\\K3\\Drive_v2\\Worldmap\\Release"
+  },
+  "XINTERFACE": {
+   "binary": "XINTERFACE.dll",
+   "size": 543744,
+   "pdb": [
+    "d:\\Work\\K3\\Drive_v2\\Xinterface\\Release\\XINTERFACE.pdb"
+   ],
+   "sources": [
+    ".\\HelpChooser\\HelpChooser.cpp",
+    ".\\Nodes\\xi_VImgScroll.cpp",
+    ".\\Nodes\\xi_border.cpp",
+    ".\\Nodes\\xi_bounder.cpp",
+    ".\\Nodes\\xi_button.cpp",
+    ".\\Nodes\\xi_changer.cpp",
+    ".\\Nodes\\xi_checkbuttons.cpp",
+    ".\\Nodes\\xi_conthelp.cpp",
+    ".\\Nodes\\xi_editbox.cpp",
+    ".\\Nodes\\xi_formttext.cpp",
+    ".\\Nodes\\xi_fourimg.cpp",
+    ".\\Nodes\\xi_image.cpp",
+    ".\\Nodes\\xi_imgcollection.cpp",
+    ".\\Nodes\\xi_keychanger.cpp",
+    ".\\Nodes\\xi_linecollection.cpp",
+    ".\\Nodes\\xi_lrchanger.cpp",
+    ".\\Nodes\\xi_pceditbox.cpp",
+    ".\\Nodes\\xi_picture.cpp",
+    ".\\Nodes\\xi_questtexts.cpp",
+    ".\\Nodes\\xi_questtitles.cpp",
+    ".\\Nodes\\xi_scrollbar.cpp",
+    ".\\Nodes\\xi_scrolledpic.cpp",
+    ".\\Nodes\\xi_scroller.cpp",
+    ".\\Nodes\\xi_scrollimage.cpp",
+    ".\\Nodes\\xi_scrolltext.cpp",
+    ".\\Nodes\\xi_slideLine.cpp",
+    ".\\Nodes\\xi_slidepicture.cpp",
+    ".\\Nodes\\xi_statusline.cpp",
+    ".\\Nodes\\xi_strcollection.cpp",
+    ".\\Nodes\\xi_table.cpp",
+    ".\\Nodes\\xi_textbutton.cpp",
+    ".\\Nodes\\xi_title.cpp",
+    ".\\Nodes\\xi_tooltips.cpp",
+    ".\\Nodes\\xi_util.cpp",
+    ".\\Nodes\\xi_window.cpp",
+    ".\\QuestFileReader\\QuestFileReader.cpp",
+    ".\\Scrshoter\\scrshoter.cpp",
+    ".\\Stringservice\\obj_strservice.cpp",
+    ".\\Stringservice\\strservice.cpp",
+    ".\\aviplayer\\aviplayer.cpp",
+    ".\\editor\\defines.cpp",
+    ".\\editor\\editor.cpp",
+    ".\\editor\\list.cpp",
+    ".\\inode.cpp",
+    ".\\xinterface.cpp",
+    ".\\xiutil.cpp",
+    ".\\xservice.cpp",
+    "I9.\\BackScene\\backscene.cpp",
+    "L?.\\editor\\font.cpp",
+    "d:\\Work\\K3\\Drive_v2\\Xinterface\\Release\\XINTERFACE.pdb",
+    "d:\\work\\k3\\drive_v2\\common_h\\attributes.h",
+    "d:\\work\\k3\\drive_v2\\common_h\\entity.h",
+    "d:\\work\\k3\\drive_v2\\common_h\\templates\\tcommon.h",
+    "d:\\work\\k3\\drive_v2\\xinterface\\backscene\\..\\..\\common_h\\templates\\string.h",
+    "d:\\work\\k3\\drive_v2\\xinterface\\nodes\\..\\..\\common_h\\templates\\string.h",
+    "d:\\work\\k3\\drive_v2\\xinterface\\nodes\\xi_checkbuttons.h",
+    "d:\\work\\k3\\drive_v2\\xinterface\\questfilereader\\..\\..\\common_h\\templates\\array.h",
+    "d:\\work\\k3\\drive_v2\\xinterface\\questfilereader\\..\\..\\common_h\\templates\\string.h",
+    "d:\\work\\k3\\drive_v2\\xinterface\\questfilereader\\QuestFileReader.h",
+    "d:\\work\\k3\\drive_v2\\xinterface\\xinterface.h"
+   ],
+   "source_prefix": "d:\\Work\\K3\\Drive_v2\\Xinterface\\Release"
+  },
+  "ENGINE": {
+   "binary": "ENGINE.exe",
+   "size": 1114112,
+   "pdb": [
+    "d:\\Work\\K3\\Drive_v2\\Engine\\Release\\ENGINE.pdb"
+   ],
+   "sources": [
+    "%s\\*.c",
+    "* Generated automatically by the maketree.c program",
+    ".\\Sources\\Core.cpp",
+    ".\\Sources\\classes_table.cpp",
+    ".\\Sources\\compiler.cpp",
+    ".\\Sources\\control_stack.cpp",
+    ".\\Sources\\data.cpp",
+    ".\\Sources\\entity_state_R.cpp",
+    ".\\Sources\\file_service.cpp",
+    ".\\Sources\\gdi_display.cpp",
+    ".\\Sources\\hashhold.cpp",
+    ".\\Sources\\ifs.cpp",
+    ".\\Sources\\internal_functions.cpp",
+    ".\\Sources\\layer.cpp",
+    ".\\Sources\\layer_service.cpp",
+    ".\\Sources\\loopstack.cpp",
+    ".\\Sources\\mem_utils.cpp",
+    ".\\Sources\\memory_service.cpp",
+    ".\\Sources\\modules_table.cpp",
+    ".\\Sources\\program.cpp",
+    ".\\Sources\\s_classtab.cpp",
+    ".\\Sources\\s_compress.cpp",
+    ".\\Sources\\s_dbg_breaktable.cpp",
+    ".\\Sources\\s_dbg_sourceview.cpp",
+    ".\\Sources\\s_debug.cpp",
+    ".\\Sources\\s_deftab.cpp",
+    ".\\Sources\\s_eventtab.cpp",
+    ".\\Sources\\s_functab.cpp",
+    ".\\Sources\\s_stack.cpp",
+    ".\\Sources\\s_tstack.cpp",
+    ".\\Sources\\s_vartab.cpp",
+    ".\\Sources\\services_list.cpp",
+    ".\\Sources\\stack.cpp",
+    ".\\Sources\\strings_list.cpp",
+    ".\\Sources\\token.cpp",
+    ".h ?",
+    "/* inffixed.h -- table for decoding fixed codes",
+    "d:\\Work\\K3\\Drive_v2\\Engine\\Release\\ENGINE.pdb",
+    "d:\\work\\k3\\drive_v2\\common_h\\attributes.h",
+    "d:\\work\\k3\\drive_v2\\common_h\\templates\\array.h",
+    "d:\\work\\k3\\drive_v2\\common_h\\templates\\htable.h",
+    "d:\\work\\k3\\drive_v2\\common_h\\templates\\stack.h",
+    "d:\\work\\k3\\drive_v2\\common_h\\templates\\string.h",
+    "d:\\work\\k3\\drive_v2\\common_h\\templates\\tcommon.h",
+    "d:\\work\\k3\\drive_v2\\engine\\sources\\compiler.h",
+    "d:\\work\\k3\\drive_v2\\engine\\sources\\dstring_codec.h",
+    "d:\\work\\k3\\drive_v2\\engine\\sources\\fsdata_list.h",
+    "d:\\work\\k3\\drive_v2\\engine\\sources\\message_script.h",
+    "d:\\work\\k3\\drive_v2\\engine\\sources\\s_eventmsg.h",
+    "d:\\work\\k3\\drive_v2\\engine\\sources\\s_postevents.h",
+    "d:\\work\\k3\\drive_v2\\engine\\sources\\string_codec.h",
+    "d:\\work\\k3\\drive_v2\\engine\\sources\\tclass_list.h",
+    "d:\\work\\k3\\drive_v2\\engine\\sources\\vbuffer.h",
+    "j.h`",
+    "subject to change. Applications should only use zlib.h."
+   ],
+   "source_prefix": "d:\\Work\\K3\\Drive_v2\\Engine\\Release"
+  }
+ }
+}
