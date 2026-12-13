@@ -1,0 +1,406 @@
+#include <windows.h>
+#include <string.h>
+#include "WS_HMENU.h"
+
+// The row height the module caches from the screen width in Init.
+static float g_rowHeight = 0;
+
+// vapi slot 0xB8: the cdecl command/event entry, api as its first stack
+// argument. Same shape the other WS modules use.
+typedef dword (__cdecl * API_EVENT)(void * api, dword cmd, dword target,
+                                    dword id, char * fmt, ...);
+
+#define API_EVENT_OF(iface) (((API_EVENT *)*(void **)(iface))[0xB8 / 4])
+
+__declspec(dllexport) Entity * CreateEntity(char * name)
+{
+    (void)name;
+
+    WS_HMENU * item = new WS_HMENU;
+
+    if (!item)
+        return 0;
+
+    item->m_texture = -1;
+    item->m_target = -1;
+
+    return item;
+}
+
+// The six-vertex box for one row. The reference zeroes the whole array and
+// then fills every vertex: same u/v/colour values for all six, and the
+// rectangle's corners in the order the two triangles need them.
+void WS_QUAD::Setup(RECT_F rect)
+{
+    memset(this, 0, sizeof(*this));
+
+    for (int i = 0; i < 6; ++i)
+    {
+        face[i].color = 0x0FFFFFF;
+        face[i].back = 0xFF000000;
+        face[i].v = 0.5f;
+        face[i].u = 0.99999f;
+    }
+
+    face[0].x = rect.left;
+    face[0].y = rect.top;
+    face[0].a = 0;
+    face[0].b = 0;
+
+    face[1].x = rect.left;
+    face[1].y = rect.bottom;
+    face[1].a = 0;
+    face[1].b = 1;
+
+    face[2].x = rect.right;
+    face[2].y = rect.top;
+    face[2].a = 1;
+    face[2].b = 0;
+
+    face[3].x = rect.right;
+    face[3].y = rect.top;
+    face[3].a = 1;
+    face[3].b = 0;
+
+    face[4].x = rect.left;
+    face[4].y = rect.bottom;
+    face[4].a = 0;
+    face[4].b = 1;
+
+    face[5].x = rect.right;
+    face[5].y = rect.bottom;
+    face[5].a = 1;
+    face[5].b = 1;
+}
+
+dword WS_HMENU::Init(void * api)
+{
+    m_api = (VAPI *)api;
+
+    if (!api)
+        return 0;
+
+    m_service = (SERVICE *)m_api->v59(m_api->v50(2));
+
+    if (!m_service)
+        return 0;
+
+    m_visible = 1;
+
+    memset(m_rows, 0, sizeof(m_rows));
+
+    m_count = 0;
+
+    m_api->v29(m_size);
+
+    m_21F4 = 1;
+
+    g_rowHeight = (float)m_size[0] * 0.00125f;
+
+    m_21D0 = 0;
+    m_ready = 0;
+    m_texture = -1;
+    m_handle = 0;
+    m_current = -1;
+
+    m_widget = (void *)m_api->v13(0);
+
+    if (!m_widget)
+        return 0;
+
+    m_height = (float)*(long *)((char *)m_widget + 0x1314);
+
+    m_bg = (long)m_api->v35("ws_background", 0x40, 0);
+
+    m_flags = 0;
+
+    (API_EVENT_OF(m_api))(m_api, 0x385, (dword)m_bg, (dword)-1, "l", 0);
+
+    m_texture = m_service->v06("sline.tf");
+
+    m_api->v62(1, m_id, 0);
+
+    return 1;
+}
+
+// Realize only refreshes the cursor position the engine keeps.
+dword WS_HMENU::Realize(dword delta)
+{
+    (void)delta;
+
+    POINT point;
+    GetCursorPos(&point);
+
+    return 0;
+}
+
+// Draw the bar: the background quad for the whole rectangle, then every row,
+// the selected one with its own highlight box.
+dword WS_HMENU::f4(dword a, dword b)
+{
+    (void)a;
+    (void)b;
+
+    if (!m_ready)
+        return 0;
+
+    RECT_F rect = m_rect;
+    rect.top = m_top;
+
+    m_api->v23(rect, 0);
+
+    for (long i = 0; i < m_count; ++i)
+    {
+        rect.left = m_rows[i].x;
+
+        if (m_current == i)
+        {
+            RECT_F box;
+
+            box.left = m_rows[i].x - 4.0f;
+            box.right = box.left + m_rows[i].width + 4.0f;
+            box.top = rect.top - 1.0f;
+            box.bottom = box.top + m_height + 1.0f;
+
+            dword old;
+            dword state = m_service->v28(0x17, &old);
+            m_service->v27(0x17, 8);
+
+            WS_QUAD quad;
+            quad.Setup(box);
+
+            m_service->v12(&quad.face[0], m_texture);
+            m_service->v12(&quad.face[3], m_texture);
+
+            if (!state)
+                m_service->v27(0x17, old);
+        }
+
+        dword style = 1;
+
+        if (m_current == i)
+            style = 0;
+
+        m_api->v21(style, &rect, m_rows[i].text, 0);
+    }
+
+    return 0;
+}
+
+// Recompute the row origins from the rectangle the engine sent with 0x387 and
+// publish the normalised clip rectangle back with a 0x387 command.
+void WS_HMENU::Layout()
+{
+    if ((m_flags & 0x80) && m_widget)
+        m_rect.bottom = (float)(*(long *)((char *)m_widget + 0x1314) * 2) + m_rect.top;
+
+    m_top = m_rect.top;
+
+    if (m_flags & 2)
+        m_top += (double)m_size[1] * 0.0027 + 4.0;
+
+    if ((m_flags & 4) && m_widget)
+        m_top = (float)(*(long *)((char *)m_widget + 0x1314) * 2) + m_top;
+
+    float x = m_rect.left + ((m_flags & 2) ? (double)m_size[0] * 0.0027 + 4.0 : 0.0);
+
+    for (long i = 0; i < m_count; ++i)
+    {
+        m_rows[i].x = x;
+        m_rows[i].width = (float)(long)m_api->v17(0, m_rows[i].text);
+        x = m_rows[i].width + x + 8.0f;
+    }
+
+    if (m_flags & 0x100)
+        m_rect.right = x;
+
+    m_clip.left = m_rect.left / (float)m_size[0];
+    m_clip.top = m_rect.top / (float)m_size[1];
+    m_clip.right = m_rect.right / (float)m_size[0];
+    m_clip.bottom = m_rect.bottom / (float)m_size[1];
+
+    (API_EVENT_OF(m_api))(m_api, 0x387, (dword)m_bg, m_id, "s", 0x10, &m_clip);
+}
+
+// The six handlers (0x385, 0x387, 0x388, 0x38A, 0x38B) the bar answers.
+dword WS_HMENU::ProcessMessage(MESSAGE * message)
+{
+    if (!message)
+        return (dword)-1;
+
+    MESSAGE_HEAD msg = message->head;
+    dword * arg = &message->reserved;
+    char text[0x104];
+
+    switch (msg.type)
+    {
+    case 0x38A:
+        m_target = arg[0];
+        m_handle = (void *)arg[1];
+        return 0;
+
+    case 0x38B:
+    {
+        if (m_count + 1 >= 0x20)
+            break;
+
+        long len = *arg++;
+
+        strncpy(m_rows[m_count].text, (char *)arg, len);
+        m_rows[m_count].text[len] = 0;
+
+        ++m_count;
+
+        Layout();
+        return 0;
+    }
+
+    case 0x385:
+        m_flags = *arg;
+        (API_EVENT_OF(m_api))(m_api, 0x385, (dword)m_bg, m_id, "l", m_flags);
+        Layout();
+        return 0;
+
+    case 0x387:
+    {
+        m_rect = *(RECT_F *)&arg[1];
+
+        m_rect.left = m_rect.left * (float)m_size[0];
+        m_rect.right = m_rect.right * (float)m_size[0];
+        m_rect.top = m_rect.top * (float)m_size[1];
+        m_rect.bottom = m_rect.bottom * (float)m_size[1];
+
+        Layout();
+        m_rect.Floor();
+        m_ready = 1;
+        return 0;
+    }
+
+    case 0x388:
+    {
+        long len = *arg++;
+
+        if (len >= 0x104)
+            len = 0x103;
+
+        memset(text, 0, sizeof(text));
+        memcpy(text, arg, len);
+
+        (API_EVENT_OF(m_api))(m_api, 0x388, (dword)m_bg, m_id, "s",
+                              strlen(text) + 1, text);
+
+        m_flags |= 4;
+        Layout();
+        return 0;
+    }
+    }
+
+    return 0;
+}
+
+// The pointer drives the selection: a movement tracks the row under the
+// cursor, a press inside it arms the bar and a release inside the selected
+// row tells the owner (0x38D).
+dword WS_HMENU::f5(dword msg, dword wparam, dword lparam)
+{
+    (void)wparam;
+    (void)lparam;
+
+    POINT point;
+    GetCursorPos(&point);
+
+    if (!m_ready)
+        return 0;
+
+    switch (msg)
+    {
+    case 0x200:
+    {
+        long index;
+
+        for (index = 0; index < m_count; ++index)
+        {
+            if ((float)point.x < m_rows[index].x)
+                continue;
+            if ((float)point.x > m_rows[index].x + m_rows[index].width)
+                continue;
+            if ((float)point.y < m_top)
+                continue;
+            if ((float)point.y > m_top + m_height)
+                continue;
+            break;
+        }
+
+        if (index >= m_count)
+            index = -1;
+
+        m_inside = 0;
+
+        if (m_pressed && m_current == index && index >= 0)
+            m_inside = 1;
+        else
+            m_current = index;
+
+        break;
+    }
+
+    case 0x201:
+    {
+        long index;
+
+        for (index = 0; index < m_count; ++index)
+        {
+            if ((float)point.x < m_rows[index].x)
+                continue;
+            if ((float)point.x > m_rows[index].x + m_rows[index].width)
+                continue;
+            if ((float)point.y < m_top)
+                continue;
+            if ((float)point.y > m_top + m_height)
+                continue;
+            break;
+        }
+
+        if (index >= m_count)
+            index = -1;
+
+        if (index == m_current)
+        {
+            m_inside = 1;
+            m_pressed = 1;
+        }
+
+        break;
+    }
+
+    case 0x202:
+    {
+        long index;
+
+        for (index = 0; index < m_count; ++index)
+        {
+            if ((float)point.x < m_rows[index].x)
+                continue;
+            if ((float)point.x > m_rows[index].x + m_rows[index].width)
+                continue;
+            if ((float)point.y < m_top)
+                continue;
+            if ((float)point.y > m_top + m_height)
+                continue;
+
+            if (index >= 0 && index == m_current && m_handle)
+                (API_EVENT_OF(m_handle))(m_handle, 0x38D, m_target, m_id, "l",
+                                         index);
+            break;
+        }
+
+        m_inside = 0;
+        m_pressed = 0;
+
+        break;
+    }
+    }
+
+    return 0;
+}
+
