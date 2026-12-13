@@ -11,7 +11,7 @@ next round.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.55%**, Progress **91.45%**, Implemented 15/16 |
+| `reccmp --nolib` | Accuracy **97.70%**, Progress **91.45%**, Implemented 16/16 |
 | toolchain | reference has **two** module objects (0x0b/8447) and **5** LNK 5.12 entries (0x13/8034) against 3 in the other WS modules; fingerprint SP3 |
 
 ## Inventory
@@ -383,3 +383,28 @@ unresolved slot-0 row because its `??_GEntity` public is no longer emitted under
    fewer unmarked CRT object and six fewer `0xa1fe8` objects than the reference,
    which is the same signal `WS_BACKGROUND` showed before its bodies were
    complete; re-check at the end.
+
+## Slot 0 closed: in-class destructor + no `/GX`
+
+The 73-byte body was reachable after all. The blocking factor was `/GX`: with the
+exception state in place VC6 keeps a destructor call, without it the body is
+spliced into the deleting destructor. The working source is the destructor body
+**in the class** (`virtual ~WS_BUTTON() { if (m_bg > 0) ... }`) with the build on
+`/GX-`, which produces one 73-byte `WS_BUTTON::\`scalar deleting destructor'`
+and no separate `~WS_BUTTON`.
+
+Measured after the change:
+
+| item | value |
+|---|---|
+| `WS_BUTTON::\`scalar deleting destructor'` (0x100011a0) | **100.00** |
+| `WS_BUTTON::\`vftable'` / `Entity::\`vftable'` | 100.00 / 100.00 |
+| Implemented | **16 / 16** (was 15) |
+| Accuracy | **97.70** |
+| `.text` | `0x4b32`, the same bytes-length as the reference |
+
+The catalogue marker on that address is `??_EWS_BUTTON@@UAEPAXI@Z`: our PDB
+carries both folded names on the one body and reccmp aligns the table slot by
+name, so the `??_E` spelling lines up the row **and** the table now that the body
+is the right size. Every earlier `??_G` / `??_E` observation in this file was
+taken while the body was still a 30-byte wrapper.
