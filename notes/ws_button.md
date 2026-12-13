@@ -249,6 +249,29 @@ height and again inside the flag-4 branch - where the reference loads
 ```
 Three diff lines are left in the row.
 
+## The derived table's slot 0: two bodies instead of one
+
+The reference's slot 0 is **one** 73-byte body: derived vptr, the `vapi 0xB4`
+unregister, base vptr, the optional free. Our build has **two**: `??_G` at
+.text+0x70 is a 30-byte wrapper (`Cb: 1E`) that calls `??1WS_BUTTON` at +0x90
+(`Cb: 64`), which holds the body. VC6 does not inline the destructor into the
+scalar deleting destructor when the destructor has a body of its own, so
+`reccmp --verbose 0x100011a0` reports "Failed to find a match": the reference
+address maps to a name that our PDB also carries, but the body there is not the
+one the reference compares.
+
+Tried: defining the destructor inline in the class (same two bodies, same
+numbers), and naming the reference address `??_E` instead of `??_G` (both names
+sit on .text+0x70 after ICF): with `??_E` the **derived table becomes 1.0000**
+but the body row stays unmatched, and the module drops to 94.58 because the
+vtable's gain is smaller than the row it hides. `??_G` keeps 97.55.
+
+So this is genuinely open: the source shape that makes VC6 emit a single 73-byte
+deleting destructor is not the inline destructor. The plausible candidate left is
+a class whose destructor is trivial *and* whose unregister lives in a virtual
+method the compiler can merge into `??_G` - not reachable while `entity.h` models
+slot 0 as a virtual destructor.
+
 ## The derived table's slot 0: one address, two names
 
 WS_BUTTON\s own deleting destructor is the only body in the module that VC6
