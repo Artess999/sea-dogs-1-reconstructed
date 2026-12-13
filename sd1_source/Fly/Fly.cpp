@@ -173,23 +173,22 @@ dword FLY::Realize(dword delta)
     if (m_dist2 >= 12.0f)
         m_158 = 0;
 
-    if (m_dist2 < 1.0f)
-    {
-        if (m_count < 0)
-        {
-            v.x = m_pos[0];
-            v.y = m_pos[2];
-            v.z = m_pos[2];
-
-            m_count = m_particles_api->v01("fly", (float *)&v, 1);
-        }
-    }
-    else
+    if (m_dist2 >= 1.0f)
     {
         if (m_count > 0)
             m_particles_api->v03((dword)m_count, 0);
 
         m_count = -1;
+    }
+    else if (m_count < 0)
+    {
+        FLY_VEC3 centre;
+
+        centre.x = m_pos[0];
+        centre.y = m_pos[2];
+        centre.z = m_pos[2];
+
+        m_count = m_particles_api->v01("fly", (float *)&centre, 1);
     }
 
     if (m_count == 0)
@@ -204,9 +203,9 @@ dword FLY::Realize(dword delta)
         float b = t * m_particles[i].c1;
         float c = t * m_particles[i].c2;
 
-        m_particles[i].x = (float)((sin(a * 0.4 * 0.001) + sin(c * 0.001)) * 0.1) + m_pos[0];
-        m_particles[i].y = (float)((sin(b * 0.5 * 0.001) + cos(a * 0.001)) * 0.1) + m_pos[1];
-        m_particles[i].z = (float)((sin(c * 0.6 * 0.001) + sin(b * 0.001)) * 0.1) + m_pos[2];
+        m_particles[i].x = (float)((sin(a * 0.4f * 0.001) + sin(c * 0.001)) * 0.1) + m_pos[0];
+        m_particles[i].y = (float)((sin(b * 0.5f * 0.001) + cos(a * 0.001)) * 0.1) + m_pos[1];
+        m_particles[i].z = (float)((sin(c * 0.6f * 0.001) + sin(b * 0.001)) * 0.1) + m_pos[2];
     }
     return 1;
 }

@@ -1,33 +1,33 @@
 # Fly - first round record
 
 Status: **IN PROGRESS** (2026-12-13). 17 module functions, all implemented,
-`reccmp --nolib` reads Accuracy **96.48%**, Progress **96.48%**, Implemented
+`reccmp --nolib` reads Accuracy **97.08%**, Progress **97.08%**, Implemented
 **17/17**. `datacmp` 0 variables / 0 issues, `verexp` empty, three vtables 100,
 Rich set identical including counts (`COMPILER-MATCH`). PE structural audit:
 `gap-unexplained` 0, no strong structure-only start, no `code`/`unclassified`
 span in `0x10001000..0x100016a0`.
 
 Two rows are compiler tie-breaks: `FLY::ProcessMessage` 0.8675 and
-`FLY::Realize` 0.5333. `FLY::f4` and the whole base layer are exact;
+`FLY::Realize` 0.6364. `FLY::f4` and the whole base layer are exact;
 `FLY::Init` is an effective-only 100.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.48%**, Progress **96.48%**, Implemented 17/17 |
-| rows below 100 | `FLY::ProcessMessage` 0.8675, `FLY::Realize` 0.5333 |
+| `reccmp --nolib` | Accuracy **97.08%**, Progress **97.08%**, Implemented 17/17 |
+| rows below 100 | `FLY::ProcessMessage` 0.8675, `FLY::Realize` 0.6364 |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
-| `.text` / `.rdata` / `.data` / `.reloc` | `0x46b2` / `0x8c9` / `0xd20` / `0x588` against the reference `0x4702` / `0x8b9` / `0xd20` / `0x592` |
+| `.text` / `.rdata` / `.data` / `.reloc` | `0x46e2` / `0x8b9` / `0xd20` / `0x58e` against the reference `0x4702` / `0x8b9` / `0xd20` / `0x592` |
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich identical including counts, `COMPILER-MATCH`, no ref-only/ours-only |
 | structure audit | `gap-unexplained` 0, 0 strong structure-only starts, module range all `padding`/instruction |
 
-The section sizes differ by `0x50` (`.text`), because the two residue bodies are
-shorter than the reference: `Realize` compiles to ~0x1b0 instead of 0x1d1 and
-`ProcessMessage` to ~0x140. `.rdata` carries one extra 8-byte constant (the
-phase factor is emitted separately).
+The `.text` size is `0x20` short: `Realize` compiles to `0x1c0` instead of
+`0x1d1` because the reference spills the phase time and two products to three
+stack slots where ours spills two. `.rdata`, `.data` and the Rich table match
+exactly, so the constant set is the reference set.
 
 ## Inventory
 
@@ -104,12 +104,22 @@ Vtables: **0x10006098** `FLY_BASE` (11 slots), **0x100060c4** `Entity` (9),
    reference advances the message pointer once and reuses `[eax]`, ours folds
    the member offset into the first load) and the scheduling of the particle
    loop setup (`lea edi,[esi+170h]; mov ebx,0x20` is hoisted in ours).
-2. **`FLY::Realize` 0.5333.** The body is functionally identical, but the FPU
-   schedule of the 32-particle loop differs: the reference recomputes
-   `sin/cos` pairs into fixed stack slots (var_14/var_10) in a different order
-   and reuses the address register differently. Every instruction of the
-   reference has a counterpart; the loop's arithmetic, the two thresholds, the
-   spawn/free logic and the constants match.
+2. **`FLY::Realize` 0.6364 (was 0.5333).** The structure now matches: the far
+   branch (`m_dist2 >= 1.0f`: free `v03(count, 0)`, count = -1) is the
+   fall-through and the near branch (`else if (m_count < 0)`: spawn) sits at the
+   end behind the `jne`, which is what `if (m_dist2 >= 1.0f) {...} else if (...)`
+   produces - writing the test the other way round (`if (d < 1.0f) {...} else`)
+   inverts the two blocks and costs ~0.075. The loop constants must keep their
+   own types: `a * 0.4f * 0.001` (float, then double) leaves the two
+   `fmul`s and the `.rdata` constant set the reference has; plain `0.4 * 0.001`
+   is folded to `0.0004` and the row drops. What is left is the FPU schedule of
+   the 32-particle loop: the reference spills the phase time to the argument
+   slot (`fst`/`fld`) and the two products to `[esp+4]`/`[esp+8]`, keeps
+   `t*c2` in the FPU across the z and x terms and orders the three results
+   y, z, x before storing x, y, z; ours keeps `t` duplicated in the FPU, spills
+   two products and computes x, y, z in order. Every reference instruction has a
+   counterpart, the arithmetic and the constants match, and `.rdata` is
+   identical.
 
 ## Gotchas
 
