@@ -177,9 +177,38 @@ at +0x18/+0x1C.
    (`push ebx` at the top, `push esi`/`push edi` only on the continue path), so
    its jump table sits 2 bytes lower than ours and every table entry differs by
    +2 - that also explains the "+start + 0x98 vs +0x96" pattern.
-5. **`DrawFrame` 0.8583**, **`Faces` 0.9130** — the
+5. **`DrawFrame` 0.8583**, **`Faces` 0.9130** - the
    remaining differences are statement scheduling in the text block and the head
    copy, of the same class as the other three modules.
+
+## Audit round (2026-12-13): residues are shape, not missing work
+
+Compared the instruction multiset of every row (normalised `reccmp --dump`
+output) and the member-store sets:
+
+| row | ref / ours instructions | unmatched | verdict |
+|---|---|---|---|
+| `DrawFrame` | 127 / 127 | 0 / 0 | pure ordering |
+| `QuadBand` | 274 / 249 | all 22 `[esi+off]` member stores present, same offsets and counts | scheduling/register |
+| `QuadInit` | 135 / 95 | 52 / 12 (the per-case rect rebuild, `0x3966`) | shape, reachable but not matched |
+| `Init` | 150 / 149 | 11 / 10 (ebx/edi register roles, one `lea`-built local) | register/order |
+| `ProcessMessage` | 227 / 228 | 6 / 7 (head-copy base register) | register/order |
+| `Faces` | 24 / 22 | 3 / 1 (reference keeps `h` in an `[esp+8]` temp and reloads it for the second store) | scheduling |
+
+`QuadBand` also carries one **extra** `_floor` call (7 vs 6) and more FP
+traffic (`fild` 11/8, `fld` 13/8, `fsub` 10/4): the reference hoists
+`floor(right-left)` and `floor(bottom-top)` out of the band switch, ours repeats
+them in cases 2/3 and 0/1.
+
+Shapes tried this round and **rejected by the score** (all reverted):
+- `QuadInit`, rect initialiser inside every case, with and without the
+  pre-switch initialiser: 0.3154 / 0.3154 (the compiler emits immediates where
+  the reference stores the two `0.25` values from `ebx`/`edi`).
+- `QuadInit`, `RECT_F rect = base;` template copy per band: 0.3125.
+- `QuadBand`, `w`/`h` floor results hoisted before the band switch: 0.3158.
+The reference's per-case rect stores are tail-merged copies of one initialiser
+with the `quarter` constant living in a stack slot and two registers; that shape
+was not reached from C++ this round.
 
 ## Missed-method audit (2026-12-13)
 
