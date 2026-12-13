@@ -7,8 +7,8 @@
 
 ## Current state (2026-12-13)
 
-Target count: 104 DLLs + `ENGINE.exe` = **105**. Nine targets are in progress:
-`TOUCH` (pilot) 9/9 at 99.27%, `MODEL` 15/15 at 99.50%, `Linker` 16/16 at 99.44%, `WS_VCHECK` 13/13 at 98.75%, `WS_VRADIO` 13/13
+Target count: 104 DLLs + `ENGINE.exe` = **105**. Ten targets are in progress:
+`TOUCH` (pilot) 9/9 at 99.27%, `MODEL` 15/15 at 99.50%, `Linker` 16/16 at 99.44%, `FIRE` 13/16 at 92.47% (first pass started: frame and `Init` exact, three bodies pending), `WS_VCHECK` 13/13 at 98.75%, `WS_VRADIO` 13/13
 at 98.48%, `WS_VMENU` 13/13 at 98.39%, `WS_BACKGROUND` 19/19 at 90.75%, `WS_BUTTON` 16/16 at 97.70%, `WS_PROGRESS` 16/16 at 97.63%. Every built target has `datacmp` 0 and both vtables at 100%; all nine pass the PE structural missed-method audit (`gap-unexplained` 0, no strong structure-only start; two documented jump-table spans, in `WS_VMENU` and `WS_BACKGROUND`). Per-row
 detail and residues live in `notes/`. The table below is the ledger.
 
@@ -16,8 +16,8 @@ detail and residues live in `notes/`. The table below is the ledger.
 |---|---|
 | targets | 105 |
 | closed | 0 |
-| in progress | 9 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `WS_VCHECK` 98.75, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.70, `WS_PROGRESS` 97.63) |
-| open | 96 |
+| in progress | 10 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 92.47 (WIP), `WS_VCHECK` 98.75, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.70, `WS_PROGRESS` 97.63) |
+| open | 95 |
 | pilot | `TOUCH` |
 
 The ledger is one command:
@@ -43,6 +43,7 @@ python tools\recon\project_totals.py
 | [`../notes/ws_progress.md`](../notes/ws_progress.md) | seventh target: progress bar, 0x1F4 object, child edit control |
 | [`../notes/model.md`](../notes/model.md) | eighth target: model instance, 0x160 object, two class tables, empty second TU |
 | [`../notes/linker.md`](../notes/linker.md) | ninth target: node linker, 0x178 object, matrix transform through service slot 0x54 |
+| [`../notes/fire.md`](../notes/fire.md) | tenth target (WIP): particle fire, 0x880 object, 50 emitters at +0x170, no-arg export |
 | [`superpowers/specs/2026-12-12-sd1-reconstruction-design.md`](superpowers/specs/2026-12-12-sd1-reconstruction-design.md) | design |
 | [`superpowers/plans/2026-12-12-sd1-foundation-and-touch-pilot.md`](superpowers/plans/2026-12-12-sd1-foundation-and-touch-pilot.md) | foundation + pilot plan |
 

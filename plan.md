@@ -74,7 +74,7 @@ data needed by the diff, then everything else. An unmatched marker is debt.
 
 | # | target | own code B | .text B | .data B | units | state |
 |---:|---|---:|---:|---:|---:|---|
-| 1 | `FIRE` | 2321 | 20480 | 4096 | 2 | open |
+| 1 | `FIRE` | 2144 | 20480 | 4096 | 2 | partial |
 | 2 | `WS_HMENU` | 3232 | 24576 | 4096 | 2 | open |
 | 3 | `WS_EDITSTRING` | 4432 | 24576 | 4096 | 2 | open |
 | 4 | `MESSAGE_TERMINAL` | 5984 | 32768 | 10172 | 3 | open |
@@ -137,27 +137,27 @@ data needed by the diff, then everything else. An unmatched marker is debt.
 | 61 | `WSPOPUP` | 17040 | 36864 | 150552 | 7 | open |
 | 62 | `SUN` | 17808 | 36864 | 9376 | 1 | open |
 | 63 | `CHARACTER_EDITOR` | 18512 | 32768 | 8408 | 5 | open |
-| 64 | `DAMAGE` | 19632 | 28672 | 4096 | 2 | open |
-| 65 | `ACTION_EDITOR` | 19952 | 32768 | 8192 | 5 | open |
-| 66 | `XWINDOWS` | 20080 | 32768 | 4096 | 4 | open |
-| 67 | `MAN` | 20080 | 45056 | 9624 | 5 | open |
-| 68 | `Cinema` | 20400 | 45056 | 9676 | 1 | open |
-| 69 | `FLAG` | 20560 | 36864 | 4192 | 2 | open |
-| 70 | `zombi` | 21072 | 45056 | 9656 | 4 | open |
-| 71 | `sea` | 22368 | 36864 | 8544 | 3 | open |
-| 72 | `WaterTrail` | 22416 | 36864 | 316000 | 5 | open |
-| 73 | `QUEST_EDITOR` | 22592 | 36864 | 8312 | 5 | open |
-| 74 | `INTRODUCTION_NEW` | 22592 | 49152 | 151896 | 14 | open |
-| 75 | `TOOLS_TACTIC` | 22672 | 49152 | 12760 | 5 | open |
-| 76 | `INTRODUCTION` | 23200 | 49152 | 151896 | 14 | open |
-| 77 | `TOOLS_SHIPEDITOR` | 23472 | 57344 | 234488 | 6 | open |
-| 78 | `VideoCamera` | 23744 | 36864 | 9056 | 4 | open |
-| 79 | `TARGET` | 24704 | 49152 | 222936 | 8 | open |
-| 80 | `FANTOMS` | 25136 | 45056 | 10680 | 5 | open |
-| 81 | `CAMERA_FOLLOW` | 25440 | 45056 | 9464 | 4 | open |
-| 82 | `SQUAD_CONTROL` | 26544 | 53248 | 11480 | 11 | open |
-| 83 | `land_sector` | 26656 | 53248 | 10552 | 5 | open |
-| 84 | `nsea` | 27552 | 36864 | 4096 | 3 | open |
+| 64 | `nsea` | 19483 | 36864 | 4096 | 3 | open |
+| 65 | `DAMAGE` | 19632 | 28672 | 4096 | 2 | open |
+| 66 | `ACTION_EDITOR` | 19952 | 32768 | 8192 | 5 | open |
+| 67 | `XWINDOWS` | 20080 | 32768 | 4096 | 4 | open |
+| 68 | `MAN` | 20080 | 45056 | 9624 | 5 | open |
+| 69 | `Cinema` | 20400 | 45056 | 9676 | 1 | open |
+| 70 | `FLAG` | 20560 | 36864 | 4192 | 2 | open |
+| 71 | `zombi` | 21072 | 45056 | 9656 | 4 | open |
+| 72 | `sea` | 22368 | 36864 | 8544 | 3 | open |
+| 73 | `WaterTrail` | 22416 | 36864 | 316000 | 5 | open |
+| 74 | `QUEST_EDITOR` | 22592 | 36864 | 8312 | 5 | open |
+| 75 | `INTRODUCTION_NEW` | 22592 | 49152 | 151896 | 14 | open |
+| 76 | `TOOLS_TACTIC` | 22672 | 49152 | 12760 | 5 | open |
+| 77 | `INTRODUCTION` | 23200 | 49152 | 151896 | 14 | open |
+| 78 | `TOOLS_SHIPEDITOR` | 23472 | 57344 | 234488 | 6 | open |
+| 79 | `VideoCamera` | 23744 | 36864 | 9056 | 4 | open |
+| 80 | `TARGET` | 24704 | 49152 | 222936 | 8 | open |
+| 81 | `FANTOMS` | 25136 | 45056 | 10680 | 5 | open |
+| 82 | `CAMERA_FOLLOW` | 25440 | 45056 | 9464 | 4 | open |
+| 83 | `SQUAD_CONTROL` | 26544 | 53248 | 11480 | 11 | open |
+| 84 | `land_sector` | 26656 | 53248 | 10552 | 5 | open |
 | 85 | `Boarding` | 34304 | 57344 | 10424 | 11 | open |
 | 86 | `SAIL` | 37696 | 61440 | 25912 | 8 | open |
 | 87 | `CANNON` | 37904 | 65536 | 10968 | 7 | open |
@@ -257,7 +257,8 @@ Per-row evidence lives in `notes/<target>.md`; the live numbers come from
 | `WS_VCHECK` | `Init` 0.9539, `ProcessMessage` 0.8834 |
 | `WS_PROGRESS` | `ProcessMessage` 0.7447, `Init` 0.8989, `SetText` 0.9773; CRTs, data and vtables clean |
 | `MODEL` | `ProcessMessage` 0.9255 (id reload/schedule in the forward branch); everything else exact, 15/15 at 99.50 |
-| `Linker` | `Init` 0.9600 (store position), `ProcessMessage` 0.8667 (payload offset not hoisted), `Realize` 0.8806 (FPU term order); `.text` equals the reference, 16/16 at 99.44 |
+| `Linker` | `Init` 0.9600 (store position), `ProcessMessage` 0.9111 (payload offset not hoisted), `Realize` 0.8806 (FPU term order); `.text` equals the reference, 16/16 at 99.44 |
+| `FIRE` | **in progress**: `ProcessMessage`, `f4` and `Realize` are decoded but not implemented (debt, not residue); frame and `Init` exact |
 
 ## Appendix: metric definitions
 
