@@ -169,10 +169,14 @@ dword FIRE::f4(dword a, dword b)
 dword FIRE::Realize(dword delta)
 {
     float step = (float)delta * 0.001f;
-    FIRE_VEC3 pos = m_pos;
+    float pos[3];
     dword out[3] = { 0, 0, 0 };
 
-    m_service->v36(&pos, out);
+    pos[0] = m_pos.x;
+    pos[1] = m_pos.y;
+    pos[2] = m_pos.z;
+
+    m_service->v36(pos, out);
 
     m_timer -= (long)delta;
     if (m_timer > 0)
@@ -218,16 +222,16 @@ dword FIRE::Realize(dword delta)
     {
         FIRE_PARTICLE * p = &m_particles[i];
 
-        if (p->ratio >= 1.0f)
+        if (p->ratio >= 1.0)
             continue;
 
         p->pos.x += p->vel.x * step;
         p->pos.y += p->vel.y * step;
         p->pos.z += p->vel.z * step;
         p->counter += delta;
-        p->ratio = (float)p->counter / (float)p->limit;
+        p->ratio = (float)p->counter / p->limit;
 
-        if (p->ratio < 1.0f)
+        if (p->ratio < 1.0)
             ++alive;
     }
 
