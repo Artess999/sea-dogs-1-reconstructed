@@ -6,9 +6,6 @@
 #include <string.h>
 #include "MESSAGE_TERMINAL.h"
 
-// The face gradient constant: 0.4 / (bottom - left), plus 1.0 for the other end.
-static const float MT_GRADIENT = 0.4000000059604645f;
-
 static void * g_log = 0;
 static MT_KEYTABLE * g_keytable = 0;
 
@@ -64,6 +61,8 @@ dword MESSAGE_TERMINAL::Init(void * api)
 
         m_50 = (dword)MT_EVENT_OF(m_88)(m_88, 0xBC5, 5, m_id, 0);
         m_7A0 = m_50;
+        m_7A8 = 0;
+        m_7A4 = 0;
 
         long size[2];
         ((MT_API *)m_api)->v29(size);
@@ -73,21 +72,33 @@ dword MESSAGE_TERMINAL::Init(void * api)
         RECT rc = {0, 0, 0x100, 0x32};
         OffsetRect(&rc, 5, 5);
 
-        RECT rcB = {0, 1, 0x100, 0x34};
-        RECT rcC = {0, 1, 0x100, 0x40};
-
         m_rect = rc;
 
-        m_panel0.SetupTextured((long)texture, rc, (SERVICE *)m_serviceA, rcB, rcC);
+        {
+            RECT uvA = {0, 1, 0x100, 0x40};
+            RECT uvB = {0, 1, 0x100, 0x34};
+
+            m_panel0.SetupTextured((long)texture, rc, (SERVICE *)m_serviceA, uvA,
+                                   uvB);
+        }
 
         texture = ((MT_API *)m_serviceA)->v06("icons\\message_terminal_ext.tf");
 
-        RECT rc1 = {0, 0, 0x80, 0x32};
-        OffsetRect(&rc1, 0xFD, 5);
+        rc.left = 0;
+        rc.top = 0;
+        rc.right = 0x80;
+        rc.bottom = 0x32;
+        OffsetRect(&rc, 0xFD, 5);
 
-        m_rect2 = rc1;
+        m_rect2 = rc;
 
-        m_panel1.SetupTextured((long)texture, rc1, (SERVICE *)m_serviceA, rcB, rcC);
+        {
+            RECT uvA = {0, 1, 0x80, 0x40};
+            RECT uvB = {0, 1, 0x80, 0x34};
+
+            m_panel1.SetupTextured((long)texture, rc, (SERVICE *)m_serviceA, uvA,
+                                   uvB);
+        }
 
         m_94 = (long)((MT_API *)api)->v87(2, 0x0A, "arial");
 
@@ -98,16 +109,31 @@ dword MESSAGE_TERMINAL::Init(void * api)
 
         ((MT_API *)api)->v62(1, m_id, 0);
 
-        RECT rc2 = {0, 0, 0x40, 0x32};
-        OffsetRect(&rc2, 5, 5);
+        rc.left = 0;
+        rc.top = 0;
+        rc.right = 0x40;
+        rc.bottom = 0x32;
+        OffsetRect(&rc, 5, 5);
 
         texture = ((MT_API *)m_serviceA)->v06("icons\\time_a.tf");
 
-        m_panel2.SetupTextured((long)texture, rc2, (SERVICE *)m_serviceA, rcB, rcC);
+        {
+            RECT uvA = {0, 0, 0x40, 0x40};
+            RECT uvB = {0, 0, 0x40, 0x33};
+
+            m_panel2.SetupTextured((long)texture, rc, (SERVICE *)m_serviceA, uvA,
+                                   uvB);
+        }
 
         texture = ((MT_API *)m_serviceA)->v06("icons\\uskorenie_frame1.tf");
 
-        m_panel3.SetupTextured((long)texture, rc2, (SERVICE *)m_serviceA, rcB, rcC);
+        {
+            RECT uvA = {0, 0, 0x40, 0x40};
+            RECT uvB = {0, 0, 0x40, 0x34};
+
+            m_panel3.SetupTextured((long)texture, rc, (SERVICE *)m_serviceA, uvA,
+                                   uvB);
+        }
 
         return 1;
     }
