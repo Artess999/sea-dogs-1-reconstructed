@@ -249,6 +249,48 @@ height and again inside the flag-4 branch - where the reference loads
 ```
 Three diff lines are left in the row.
 
+## Probe: VC6 never inlines a non-empty destructor into `??_G`
+
+`sd1_source/PROBE/dtor3.cpp` (built with the module toolchain, `/O2 /GX`, same
+link flags) has two derived classes over an empty virtual destructor: `A` with
+the destructor body in the class, `B` with it out of line. Both bodies call one
+function. The PDB sizes:
+
+| body | in-class dtor (`A`) | out-of-line dtor (`B`) |
+|---|---|---|
+| `~X` | 27 B | 27 B |
+| `??_GX` | **30 B** | **30 B** |
+
+So `??_G` is a *wrapper* that calls `??1X` in both cases; VC6 does not splice the
+destructor into it. `Base` (empty destructor) is the only case with the body
+inline (32 B), which is why `Entity::`scalar deleting destructor'` matches the
+reference's 32-byte body exactly.
+
+This contradicts the reference's `WS_BUTTON` slot 0: 0x100011a0 is **73 bytes
+with the unregister inlined** (derived vptr, `vapi 0xB4`, base vptr, free). With
+the virtual-destructor model our build cannot produce it - that is the 30 B + 100
+B pair. Two candidate explanations are left:
+
+1. the reference class has **no virtual destructor**: slot 0 is a regular virtual
+   `Delete(dword)` whose body calls `this->~WS_BUTTON()` explicitly, and VC6
+   *does* inline that direct destructor call (the probe shows only the
+   compiler-generated wrapper is refused, not an explicit call); its `Entity`
+   would then be the same shape, and the 32-byte base body matches either model;
+2. the reference was compiled with a different inline-expansion setting, which
+   the rest of the module contradicts.
+
+Explanation 1 was our original `entity.h` model (`virtual dword Delete(dword)`,
+non-virtual destructor), under which `WS_BUTTON::Delete` scored 0.8936 - exactly
+one missing instruction pair, the derived vptr store, because that body called
+`this->~Entity()` and not a derived `~WS_BUTTON()`. Adding a non-virtual
+`~WS_BUTTON()` (body = the unregister) and calling it from `Delete` is the shape
+that was never tried under the old model: it should inline both destructors and
+land on the reference's 73 bytes.
+
+Settling it needs `entity.h` back on `Delete` for this module (or for all of
+them, with the measurements from the virtual-destructor round as the baseline).
+That is an architecture decision, so it waits for the user.
+
 ## The derived table's slot 0: two bodies instead of one
 
 The reference's slot 0 is **one** 73-byte body: derived vptr, the `vapi 0xB4`
