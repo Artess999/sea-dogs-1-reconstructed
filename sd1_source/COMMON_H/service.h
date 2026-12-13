@@ -16,7 +16,7 @@ public:
     virtual dword v06(char * name);
     virtual void v07();
     virtual void v08();
-    virtual void v09();
+    virtual void v09(float alpha);
     virtual dword v10(dword texture, void * face, dword flag);
     virtual dword v11(float x, float y, float z, float w, dword handle, float scale,
                        dword a, dword b, dword c);

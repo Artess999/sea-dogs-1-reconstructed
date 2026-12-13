@@ -7,7 +7,7 @@
 
 ## Current state (2026-12-13)
 
-Target count: 104 DLLs + `ENGINE.exe` = **105**. Twenty-two targets are in progress:
+Target count: 104 DLLs + `ENGINE.exe` = **105**. Twenty-three targets are in progress:
 `TOUCH` (pilot) 9/9 at 99.27%, `MODEL` 15/15 at 99.50%, `Linker` 16/16 at 99.44%, `FIRE` 16/16 at 96.80%, `WS_VCHECK` 13/13 at 98.75%, `WS_VRADIO` 13/13
 at 98.48%, `WS_VMENU` 13/13 at 98.39%, `WS_BACKGROUND` 19/19 at 90.75%, `WS_BUTTON` 16/16 at 97.70%, `WS_PROGRESS` 16/16 at 97.63%, `WS_HMENU` 15/15 at 98.00%, `WS_EDITSTRING` 18/18 at 96.22%, `MESSAGE_TERMINAL` 20/20 at 96.33%. The eleven finished first passes have `datacmp` 0, both vtables at 100% and a clean PE structural missed-method audit (`gap-unexplained` 0, no strong structure-only start; four documented jump-table spans, in `WS_VMENU`, `WS_BACKGROUND`, `WS_HMENU` and `WS_EDITSTRING`). `FIRE` has its first pass complete as well (16/16, `datacmp` 0, `verexp` empty, three vtables at 100%, audit clean); its open rows are residues. Per-row
 detail and residues live in `notes/`. `MODULE_LOADER` is **closed**: 11/11,
@@ -65,6 +65,11 @@ reference keeps and nothing references), the Rich set is identical, and the two
 open rows are the out-of-line helpers `BuildMenu` 0.8696 and `Load` 0.7108
 (zero-iota register choice and instruction order only)
 (`notes/tools_launcher.md`).
+`SHADER` had its first pass: 18/18 at 96.25, `datacmp` 3 variables / 0 issues,
+`verexp` empty, all three vtables 100, audit clean (no span in the module's own
+range that is not padding); `.rdata` and `.data` are equal to the reference and
+`.text` is `0x4782` against `0x4792`, with `Init` 0.8327, `f4` 0.7869 and
+`ProcessMessage` 0.7879 as the open rows (`notes/shader.md`).
 
 `PLAYER` is the one shipped module with **no export directory and no module
 body**: its two module objects were COMDATs that the original `/OPT:REF` link
@@ -80,8 +85,8 @@ The table below is the ledger.
 |---|---|
 | targets | 105 |
 | closed | 5 (`PLAYER`, empty target; `MODULE_LOADER`, 100.00 / 100.00; `Fakel`, 100.00 / 100.00; `Shadow`, 100.00 / 100.00; `animal`, 100.00 / 100.00) |
-| in progress | 22 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 98.75, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.70, `WS_PROGRESS` 97.63, `WS_HMENU` 98.00, `WS_EDITSTRING` 96.22, `MESSAGE_TERMINAL` 96.33, `Binokular` 97.57, `Marker` 98.19, `Fly` 97.55, `Fire2` 99.34, `EXPLOSION` 91.31, `Fire_Candle2` 98.56, `Fakel2` 98.05, `TOOLS_LAUNCHER` 96.77) |
-| open | 79 |
+| in progress | 23 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 98.75, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.70, `WS_PROGRESS` 97.63, `WS_HMENU` 98.00, `WS_EDITSTRING` 96.22, `MESSAGE_TERMINAL` 96.33, `Binokular` 97.57, `Marker` 98.19, `Fly` 97.55, `Fire2` 99.34, `EXPLOSION` 91.31, `Fire_Candle2` 98.56, `Fakel2` 98.05, `TOOLS_LAUNCHER` 96.77, `SHADER` 96.25) |
+| open | 78 |
 | pilot | `TOUCH` |
 
 The ledger is one command:
@@ -124,6 +129,7 @@ python tools\recon\project_totals.py
 | [`../notes/animal.md`](../notes/animal.md) | twenty-third target: sea animal, 0x1C0 object, `FIRE2_BASE` prefix, two services, `"seal"` spawn, by-value vector constructor, ICF stub names |
 | [`../notes/fakel2.md`](../notes/fakel2.md) | twenty-fourth target: barrel flash, 0x194 object, own destructor, "fkl" frame search, matrix/view transform kept in x87 by `const` locals |
 | [`../notes/tools_launcher.md`](../notes/tools_launcher.md) | twenty-fifth target: tools menu, 0xBC object, `ws_vmenu` child, nine rows, `core` descriptor rename |
+| [`../notes/shader.md`](../notes/shader.md) | twenty-sixth target: screen veil, 0x198 object, two TUs, five faces, grey-level fade, shared `ret 4` base body |
 | [`superpowers/specs/2026-12-12-sd1-reconstruction-design.md`](superpowers/specs/2026-12-12-sd1-reconstruction-design.md) | design |
 | [`superpowers/plans/2026-12-12-sd1-foundation-and-touch-pilot.md`](superpowers/plans/2026-12-12-sd1-foundation-and-touch-pilot.md) | foundation + pilot plan |
 

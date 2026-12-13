@@ -1,0 +1,173 @@
+# SHADER — screen veil record
+
+Status: **IN PROGRESS** (2026-12-13). First pass done: 18/18 rows implemented
+and matched, `datacmp` 0 issues, `verexp` empty, all three vtables 100, PE
+audit clean. Three rows are open and all three are instruction-selection
+tie-breaks in the derived class's methods; no statement is missing.
+
+## Numbers
+
+| run | value |
+|---|---|
+| `reccmp --nolib` | Accuracy **96.25%**, Progress **96.25%**, Implemented 18/18 |
+| `datacmp --all` | 3 variables, 0 issues (`g_face`, `g_interface`, `g_texture`) |
+| `verexp` | empty |
+| `vtable` | 3 tables, 100% |
+| `.text` | ref `0x4792`, ours `0x4782` (10 bytes short) |
+| `.rdata` | `0x89f` on both sides |
+| `.data` | `0xec0` on both sides |
+| `.reloc` | ref `0x5c2`, ours `0x5bc` |
+| toolchain | VS6 **SP3** (`0x0b/8447` module objects, **two** of them) + RTM `VC98\LIB`, `/ML`; Rich identical including counts, `COMPILER-MATCH` |
+
+## Inventory
+
+`ref_inventory`: 126 bodies, **17 module**, 109 library, 0 unknown; export
+`0x10001150`. The module's own code is the prefix `0x10001000..0x10001725`;
+`0x10001730` is `??3` (operator delete).
+
+| ref address | body | our symbol | row |
+|---|---|---|---|
+| 0x10001000 | `SHADER_BASE::SHADER_BASE` (69 B) | `??0SHADER_BASE@@QAE@XZ` | 100 |
+| 0x10001050 | shared Entity scalar deleting destructor | `??_GSHADER_BASE@@UAEPAXI@Z` | 100 |
+| 0x10001070 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
+| 0x10001080 | folded `ret 8` group | `?f4@Entity@@UAEKKK@Z` (survivor) | 100 |
+| 0x10001090 | folded `ret 4` group | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` (survivor) | 100 |
+| 0x100010a0 | `ret 0C` | `?f5@Entity@@UAEKKKK@Z` | 100 |
+| 0x100010b0 | `m_0C = 0x10; return 1` | `?Init@SHADER_BASE@@UAEKPAX@Z` | 100 |
+| 0x100010c0 | six float stores at +0x140 | `?Set6@SHADER_BASE@@UAEKMMMMMM@Z` | 100 |
+| 0x10001110 | `m_value[index] = value` | `?SetValue@SHADER_BASE@@UAEKKM@Z` | 100 |
+| 0x10001130 | `ret 4`, returns 0 — **both** the Realize and the ProcessMessage slot | `?Realize@SHADER_BASE@@UAEKK@Z` | 100 |
+| 0x10001140 | `mov eax,1; ret 8` | `?f4@SHADER_BASE@@UAEKKK@Z` | 100 |
+| 0x10001150 | `CreateEntity` (0x198 bytes) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
+| 0x10001180 | `SHADER` scalar deleting destructor | `??_ESHADER@@UAEPAXI@Z` | 100 |
+| 0x100011c0 | `Init(api)` (604 B) | `?Init@SHADER@@UAEKPAX@Z` | 83.27 |
+| 0x10001420 | `Realize(delta)`, returns 1 | `?Realize@SHADER@@UAEKK@Z` | 100 |
+| 0x10001430 | `f4(delta, unused)` (420 B) | `?f4@SHADER@@UAEKKK@Z` | 78.69 |
+| 0x100015e0 | `ProcessMessage` (325 B) | `?ProcessMessage@SHADER@@UAEKPAUMESSAGE@@@Z` | 78.79 |
+
+`SHADER_BASE` declares no destructor, so Entity's `??_G` serves all three
+tables (the derived class's own destructor is a body of its own because it
+calls the material object).
+
+## Tables and the two translation units
+
+Three 9/11-slot tables, contiguous at `0x10006098`, `0x100060c4`,
+`0x100060e8`:
+
+- `0x10006098` **SHADER_BASE**, 11 slots: Entity's 9 plus `SetValue` and
+  `Set6`. It overrides Init (0x100010b0), Realize and ProcessMessage (both
+  0x10001130) and f4 (0x10001140, returns 1).
+- `0x100060c4` **Entity**, 9 slots.
+- `0x100060e8` **SHADER**, 11 slots: its own destructor, Init, Realize
+  (returns 1), f4, ProcessMessage; `SetValue`/`Set6` inherited.
+
+`CreateEntity` is `new SHADER`; VC6 inlines the derived constructor into it and
+calls the base constructor (it lives in the other translation unit), which is
+why the reference's `CreateEntity` is `operator new(0x198)` + `call
+SHADER_BASE::SHADER_BASE` + the derived vptr store.
+
+The linker order is `BASE.cpp` then `SHADER.cpp`; that reproduces the
+reference layout (`SHADER_BASE` at 0x10001000, `CreateEntity` at 0x10001150,
+the derived bodies after it). The derived `Realize`/`f4` are non-COMDAT
+out-of-line definitions, so they do not fold into the Entity stubs, while
+`Realize` and `ProcessMessage` of the base *do* share one body (both slots
+point at 0x10001130).
+
+Object: `SHADER_BASE` is 0x158 bytes, `SHADER` 0x198.
+
+```
++0x004  m_04, this entity's id ("shader" tag search skips it)
++0x00C  m_0C (1 from Init, 0x10 from the base Init)
++0x010  m_10  = -1         (base ctor)
++0x018  m_18  = 1          (base ctor)
++0x084  m_quad[16], zeroed by the base ctor
++0x104  m_104[3], zeroed
++0x140  m_value[6], the SetValue/Set6 array
++0x158  m_target, m_flag, m_end, m_current, m_ratio, m_base, m_scale,
++0x174  m_alpha, m_base2, m_scale2      (the fade state)
++0x18C  m_api
++0x190  m_render   (context 2)
++0x194  m_material (context 3)
+```
+
+## Interface slots this module proves
+
+| offset | slot | use |
+|---|---|---|
+| 0x18 | v06 | renderer: load a texture by name — `"toolbar\\white-zapolnenie.tf"` |
+| 0x24 | v09 | material: `v09(float)` — the alpha |
+| 0x30 | v12 | renderer: `v12(face, texture)` — draws the quad |
+| 0x50 | v50 | `v50(2)` / `v50(3)` — the context kind |
+| 0x59 | v59 | `v59(kind)` — the context object |
+| 0x6C | v27 | renderer: `v27(state, value)` — 15/27/19/20 while fading, 27 afterwards |
+| 0x74 | v29 | screen size |
+| 0x7C | v31 | current interface descriptor (0xE4) |
+| 0xA8 | v42 | **one argument** here: `Find("shader")` |
+| 0xAC | v43 | the next "shader" object, returns 0 at the end |
+| 0xB4 | v45 | event `(12, 0, id, 0)` — posted for every other shader and when the fade is done |
+
+`0xA8` is called with one stack argument in this module and with three in
+`MODULE_LOADER`, so the shared `VAPI` prototype cannot serve both: `SHADER.cpp`
+casts the live interface to a matching 43-slot declaration (`VAPI_NAME_FIND`)
+and calls `Find` through it. `vapi.h` gained `v31`/`v32`/`v43`/`v52`/`v65`/
+`v77` signatures from `TOOLS_LAUNCHER` and `service.h` gained the `v09(float)`
+alpha; nothing else calls those slots, and `MODULE_LOADER` still reads 100.00.
+
+## Behaviour
+
+- `SHADER_BASE::SHADER_BASE`: zeroes `m_quad` (0x40 B), `m_104` (12 B) and
+  `m_value` (0x18 B), sets `m_18 = 1` and `m_10 = -1`.
+- `Init`: remembers the api, takes the renderer (context 2) and the material
+  (context 3) through `v50`/`v59`, bails if there is no renderer, asks the api
+  for the screen size, then builds the five faces of the full-screen veil:
+  colour `0xFFFFFF`, back `0xFF000000`, `u = 0`, `v = 0.5`, corners
+  `(0,0) (w,0) (w,h) (0,h)`; `g_face[4]` is a copy of the first face. The fade
+  state is reset to 1.0, the fill texture is loaded, the current interface
+  descriptor is copied to `g_interface`, and every other object tagged
+  `"shader"` gets event 12.
+- `ProcessMessage`: type `0x4046` seeks the fade to `argument[0]`; type `0x0D`
+  starts one — `[0x10]` is the target (sign = direction), `[0x14]` the
+  "apply alpha" flag, `[0x18]` the frame count. A positive target starts from
+  0 with a positive scale, a negative one from 1 with a negative scale.
+- `f4`: while `m_current < m_end`, sets render states 15/27/19/20, maps the
+  current value through `base + current*scale/end` into a grey level
+  (`level | level<<8 | level<<16`) and writes it into every face's colour,
+  advances by the delta, pushes the alpha (`base2 + current*scale2/end`,
+  clamped to 0..1) to the material, draws `g_face` and `g_face[2]` with the
+  texture and clears state 27. Once the fade has run out it sets the alpha to
+  1, posts event 12 and stops drawing.
+- `Realize` returns 1 without doing anything; `SHADER_BASE`'s stubs return 0
+  (f4 returns 1).
+
+## Residues
+
+1. **`Init` 83.27.** The 30 global stores and the five-face copy match
+   instruction for instruction; the reference materialises `0xFFFFFF` into
+   `ecx` and `0xFF000000` into `eax` at the top of the block (the backs are
+   assigned before the per-face fields), ours picks `eax` for the colour and
+   loads the back constant later, which shifts the register names of the whole
+   block. Grouping the four `back` assignments right after the four `colour`
+   assignments is what got the row from 65 to 83; the rest is the allocator's
+   choice.
+2. **`f4` 78.69.** `float span = (float)m_end`, `float ratio` and a separate
+   `m_ratio = ratio` after the conversion are needed: with them the reference's
+   `fild end` / `fild cur` / `fmul scale` / `fdiv st(1)` shape appears (the
+   divisor has to survive for the alpha expression), otherwise VC6 fuses it
+   into `fidiv`. What remains is `fst [m_ratio]` against the reference's
+   `fld st(0)` + `fstp`, and the colour-loop base register (`ecx` against
+   `eax`), i.e. one instruction fewer on our side — part of the 0x10 `.text`
+   difference.
+3. **`ProcessMessage` 78.79.** The type-`0x4046` test comes first in our
+   source, so the first `cmp` is `0x4046`; the reference tests `0x0D` first and
+   jumps over the `0x4046` body. The reference also keeps `&message->reserved`
+   in `eax` and increments it (`add eax,4`) between the target and the flag
+   reads, where ours folds the offsets. Both are branch-order/pointer-form
+   tie-breaks; the head copy, the fade setup and the clamps all match.
+
+## Missed-method audit
+
+`blindspots --module SHADER`: 126 procedures, `gap-unexplained: 1` (**0 with
+non-padding bytes**), 0 strong structure-only starts, 1 outside-IDA start
+(`0x10005028`, inside `__setmbcp`, CRT). `structure_audit` finds no `code`,
+`unclassified` or `data` span in the module's own range
+`0x10001000..0x10001725`: every span there is padding.

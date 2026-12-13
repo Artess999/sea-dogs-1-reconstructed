@@ -52,7 +52,7 @@ public:
     virtual dword v40(dword argument);
     virtual void v41();
     virtual dword v42(char * name, char * a);
-    virtual void v43();
+    virtual dword v43();
     virtual void v44();
     virtual void v45();
     virtual void v46();
