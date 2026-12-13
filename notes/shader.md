@@ -2,14 +2,14 @@
 
 Status: **IN PROGRESS** (2026-12-13). First pass done: 17/17 module bodies
 implemented and matched, `datacmp` 0 issues, `verexp` empty, all three vtables
-100, PE audit clean. Three rows are open and all three are instruction-selection
-tie-breaks in the derived class's methods; no statement is missing.
+100, PE audit clean. Two rows are open (`f4` 99.18 and `ProcessMessage` 78.79);
+both are instruction-selection tie-breaks, and no statement is missing.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.51%**, Progress **96.51%**, Implemented 17/17 |
+| `reccmp --nolib` | Accuracy **98.70%**, Progress **98.70%**, Implemented 17/17 |
 | `datacmp --all` | 3 variables, 0 issues (`g_face`, `g_interface`, `g_texture`) |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
@@ -40,9 +40,9 @@ tie-breaks in the derived class's methods; no statement is missing.
 | 0x10001140 | `mov eax,1; ret 8` | `?f4@SHADER_BASE@@UAEKKK@Z` | 100 |
 | 0x10001150 | `CreateEntity` (0x198 bytes) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10001180 | `SHADER` scalar deleting destructor | `??_ESHADER@@UAEPAXI@Z` | 100 |
-| 0x100011c0 | `Init(api)` (604 B) | `?Init@SHADER@@UAEKPAX@Z` | 83.27 |
+| 0x100011c0 | `Init(api)` (604 B) | `?Init@SHADER@@UAEKPAX@Z` | 100 effective |
 | 0x10001420 | `Realize(delta)`, returns 1 | `?Realize@SHADER@@UAEKK@Z` | 100 |
-| 0x10001430 | `f4(delta, unused)` (420 B) | `?f4@SHADER@@UAEKKK@Z` | 78.69 |
+| 0x10001430 | `f4(delta, unused)` (420 B) | `?f4@SHADER@@UAEKKK@Z` | 99.18 |
 | 0x100015e0 | `ProcessMessage` (325 B) | `?ProcessMessage@SHADER@@UAEKPAUMESSAGE@@@Z` | 78.79 |
 
 `SHADER_BASE` declares no destructor, so Entity's `??_G` serves all three
@@ -102,16 +102,18 @@ Object: `SHADER_BASE` is 0x158 bytes, `SHADER` 0x198.
 | 0x6C | v27 | renderer: `v27(state, value)` — 15/27/19/20 while fading, 27 afterwards |
 | 0x74 | v29 | screen size |
 | 0x7C | v31 | current interface descriptor (0xE4) |
-| 0xA8 | v42 | **one argument** here: `Find("shader")` |
+| 0xA8 | v42 | `v42("shader", 0)` — the first tagged object |
 | 0xAC | v43 | the next "shader" object, returns 0 at the end |
 | 0xB4 | v45 | event `(12, 0, id, 0)` — posted for every other shader and when the fade is done |
 
-`0xA8` is called with one stack argument in this module and with three in
-`MODULE_LOADER`, so the shared `VAPI` prototype cannot serve both: `SHADER.cpp`
-casts the live interface to a matching 43-slot declaration (`VAPI_NAME_FIND`)
-and calls `Find` through it. `vapi.h` gained `v31`/`v32`/`v43`/`v52`/`v65`/
-`v77` signatures from `TOOLS_LAUNCHER` and `service.h` gained the `v09(float)`
-alpha; nothing else calls those slots, and `MODULE_LOADER` still reads 100.00.
+Two slot numbers are easy to get wrong here and cost real rows: the event is
+**0xB4** (45), not the `0xB8` `TOOLS_LAUNCHER` uses, and `v42` is the ordinary
+two-argument `v42(name, 0)` — an earlier reading of the `push 0` at
+`0x100013c3` as unrelated code produced a one-argument call through a cast,
+which cost 2 points on `Init` and the whole event loop. `vapi.h` gained
+`v31`/`v32`/`v43`/`v52`/`v65`/`v77` from `TOOLS_LAUNCHER` and `service.h`
+gained the `v09(float)` alpha; nothing else calls those slots and
+`MODULE_LOADER` still reads 100.00.
 
 ## Behaviour
 
@@ -141,28 +143,29 @@ alpha; nothing else calls those slots, and `MODULE_LOADER` still reads 100.00.
 
 ## Residues
 
-1. **`Init` 83.27.** The 30 global stores and the five-face copy match
-   instruction for instruction; the reference materialises `0xFFFFFF` into
-   `ecx` and `0xFF000000` into `eax` at the top of the block (the backs are
-   assigned before the per-face fields), ours picks `eax` for the colour and
-   loads the back constant later, which shifts the register names of the whole
-   block. Grouping the four `back` assignments right after the four `colour`
-   assignments is what got the row from 65 to 83; the rest is the allocator's
-   choice.
-2. **`f4` 78.69.** `float span = (float)m_end`, `float ratio` and a separate
-   `m_ratio = ratio` after the conversion are needed: with them the reference's
-   `fild end` / `fild cur` / `fmul scale` / `fdiv st(1)` shape appears (the
-   divisor has to survive for the alpha expression), otherwise VC6 fuses it
-   into `fidiv`. What remains is `fst [m_ratio]` against the reference's
-   `fld st(0)` + `fstp`, and the colour-loop base register (`ecx` against
-   `eax`), i.e. one instruction fewer on our side — part of the 0x10 `.text`
-   difference.
-3. **`ProcessMessage` 78.79.** The type-`0x4046` test comes first in our
+1. **`f4` 99.18.** The formula shape matters more than it looks: `float span =
+   (float)m_end` before the expression, `float ratio = ... / span + m_base` and
+   a separate `m_ratio = ratio` are what produce the reference's `fild end` /
+   `fild cur` / `fmul scale` / `fdiv st(1)` (the divisor has to survive for the
+   alpha expression, which then reuses `fdivrp st(1)`); with a plain
+   `(float)m_end` in both expressions VC6 fuses the conversion into `fidiv`.
+   The level is `dword level = (long)(ratio * 255.0f); dword color = (level <<
+   8) | level; color = (color << 8) | level;` — writing it as one
+   `level | (level << 8) | (level << 16)` gives the same value in the other
+   register and cost 20 points. The one remaining difference is the loop
+   bound: the instruction is the same `cmp eax, <end of the fifth face>`, but
+   our `.data` puts the two literals in the opposite order, so `g_face` sits 8
+   bytes later and reccmp renders the bound as `g_interface[16]` instead of
+   `g_interface[8]`. Same address, different symbol; nothing to fix in code.
+2. **`ProcessMessage` 78.79.** The type-`0x4046` test comes first in our
    source, so the first `cmp` is `0x4046`; the reference tests `0x0D` first and
    jumps over the `0x4046` body. The reference also keeps `&message->reserved`
    in `eax` and increments it (`add eax,4`) between the target and the flag
-   reads, where ours folds the offsets. Both are branch-order/pointer-form
-   tie-breaks; the head copy, the fade setup and the clamps all match.
+   reads, where ours folds the offsets. A `switch` reproduces the branch order
+   but re-allocates the head copy (65), and `*arg++` reproduces the pointer walk
+   but does the same (64); the early-return form is the closest of the three.
+   The head copy, the fade setup and the clamps match instruction for
+   instruction.
 
 ## Catalogue: the CRT startup markers must sit on the body start
 
@@ -177,7 +180,9 @@ as `<OFFSETn>`, so the row could never reach 100. The addresses are the ones
 `DllEntryPoint`/`__DllMainCRTStartup@12` `0x1000187b`, `_DllMain@12`
 `0x10002659`); with them the body is a LIBRARY entity again, `--nolib` drops
 it, and the report reads **17/17 at 96.51** — the same shape as
-`MODULE_LOADER`, which never listed the row.
+`MODULE_LOADER`, which never listed the row. (After the `f4`/`ProcessMessage`
+work the same report reads 17/17 at 98.70; the marker fix is worth 0.26 points
+on its own because the spurious row was dragging the mean down.)
 
 ## Missed-method audit
 

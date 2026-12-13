@@ -2,65 +2,12 @@
 #include <string.h>
 #include "SHADER.h"
 
-// vapi slot 0xB8 takes the interface pointer as its first stack argument and a
+// vapi slot 0xB4 takes the interface pointer as its first stack argument and a
 // printf-style format; it is reached through the interface's own table.
 typedef dword (__cdecl * API_EVENT)(void * api, dword cmd, dword target,
                                     dword id, char * fmt, ...);
 
-#define API_EVENT_OF(iface) (((API_EVENT *)*(void ***)(iface))[0xB8 / 4])
-
-// Slot 0xA8 is reached as a one-argument thiscall here (this module's copy of
-// the interface has no second parameter, unlike MODULE_LOADER's), so the call
-// is made through a declaration that matches it: 42 slots, then the finder.
-// The class is only used through a cast of the live interface object, so none
-// of its slots are ever emitted.
-class VAPI_NAME_FIND
-{
-public:
-    virtual void v00();
-    virtual void v01();
-    virtual void v02();
-    virtual void v03();
-    virtual void v04();
-    virtual void v05();
-    virtual void v06();
-    virtual void v07();
-    virtual void v08();
-    virtual void v09();
-    virtual void v10();
-    virtual void v11();
-    virtual void v12();
-    virtual void v13();
-    virtual void v14();
-    virtual void v15();
-    virtual void v16();
-    virtual void v17();
-    virtual void v18();
-    virtual void v19();
-    virtual void v20();
-    virtual void v21();
-    virtual void v22();
-    virtual void v23();
-    virtual void v24();
-    virtual void v25();
-    virtual void v26();
-    virtual void v27();
-    virtual void v28();
-    virtual void v29();
-    virtual void v30();
-    virtual void v31();
-    virtual void v32();
-    virtual void v33();
-    virtual void v34();
-    virtual void v35();
-    virtual void v36();
-    virtual void v37();
-    virtual void v38();
-    virtual void v39();
-    virtual void v40();
-    virtual void v41();
-    virtual dword Find(char * name);    // slot 42, 0xA8
-};
+#define API_EVENT_OF(iface) (((API_EVENT *)*(void ***)(iface))[0xB4 / 4])
 
 // The five faces of the full-screen veil, then the copied interface descriptor
 // and the fill texture. g_face[4] is a copy of the first face, made in Init.
@@ -87,13 +34,12 @@ dword SHADER::Init(void * api)
     m_api->v29(size);
 
     g_face[0].color = 0xFFFFFF;
-    g_face[1].color = 0xFFFFFF;
-    g_face[2].color = 0xFFFFFF;
-    g_face[3].color = 0xFFFFFF;
-
     g_face[0].back = 0xFF000000;
+    g_face[1].color = 0xFFFFFF;
     g_face[1].back = 0xFF000000;
+    g_face[2].color = 0xFFFFFF;
     g_face[2].back = 0xFF000000;
+    g_face[3].color = 0xFFFFFF;
     g_face[3].back = 0xFF000000;
 
     g_face[1].x = (float)size[0];
@@ -104,26 +50,26 @@ dword SHADER::Init(void * api)
     g_face[0].x = 0.0f;
     g_face[0].y = 0.0f;
     g_face[0].u = 0.0f;
-    g_face[0].v = 0.5f;
     g_face[0].a = 0.0f;
     g_face[0].b = 0.0f;
+    g_face[0].v = 0.5f;
 
     g_face[1].y = 0.0f;
     g_face[1].u = 0.0f;
-    g_face[1].v = 0.5f;
     g_face[1].a = 0.0f;
     g_face[1].b = 0.0f;
+    g_face[1].v = 0.5f;
 
     g_face[2].u = 0.0f;
-    g_face[2].v = 0.5f;
     g_face[2].a = 0.0f;
     g_face[2].b = 0.0f;
+    g_face[2].v = 0.5f;
 
     g_face[3].x = 0.0f;
     g_face[3].u = 0.0f;
-    g_face[3].v = 0.5f;
     g_face[3].a = 0.0f;
     g_face[3].b = 0.0f;
+    g_face[3].v = 0.5f;
 
     g_face[4] = g_face[0];
 
@@ -136,7 +82,7 @@ dword SHADER::Init(void * api)
 
     memcpy(g_interface, m_api->v31(), sizeof(g_interface));
 
-    for (long shader = (long)((VAPI_NAME_FIND *)m_api)->Find("shader");
+    for (long shader = (long)m_api->v42("shader", 0);
          shader > 0;
          shader = (long)m_api->v43())
     {
@@ -176,14 +122,16 @@ dword SHADER::f4(dword a, dword b)
         dword level = (dword)(long)(ratio * 255.0f);
 
         m_ratio = ratio;
-        level = level | (level << 8) | (level << 16);
 
-        dword * color = &g_face[0].color;
+        dword color = (level << 8) | level;
+        color = (color << 8) | level;
 
-        while ((long)color < (long)&g_face[5].color)
+        dword * out = &g_face[0].color;
+
+        while ((long)out < (long)&g_face[5].color)
         {
-            *color = level;
-            color += 8;
+            *out = color;
+            out += 8;
         }
 
         long next = current + (long)a;
