@@ -51,38 +51,33 @@ dword MT_PANEL::Setup(long handle, RECT rc, SERVICE * owner)
         m_face[i].u = 0.99999f;
     }
 
-    float left = (float)m_rectA.left;
-    float right = (float)m_rectA.right;
-    float top = (float)m_rectA.top;
-    float span = (float)(m_rectA.bottom - m_rectA.left);
+    m_face[0].x = (float)m_rectA.left;
+    m_face[0].y = (float)m_rectA.top;
+    m_face[1].x = (float)m_rectA.left;
+    m_face[1].y = (float)m_rectA.bottom;
+    m_face[2].x = (float)m_rectA.right;
+    m_face[2].y = (float)m_rectA.top;
+    m_face[3].x = (float)m_rectA.right;
+    m_face[3].y = (float)m_rectA.top;
+    m_face[4].x = (float)m_rectA.left;
+    m_face[4].y = (float)m_rectA.bottom;
+    m_face[5].x = (float)m_rectA.right;
+    m_face[5].y = (float)m_rectA.bottom;
 
-    m_face[0].x = left;
-    m_face[0].y = right;
-    m_face[1].x = left;
-    m_face[1].y = top;
-    m_face[4].y = top;
-    m_face[2].x = span;
-    m_face[2].y = right;
-    m_face[5].x = span;
-    m_face[3].x = span;
-    m_face[5].y = top;
-    m_face[3].y = right;
-    m_face[4].x = left;
-
-    float k = MT_GRADIENT / (float)(m_rectA.bottom - m_rectA.left);
+    float k = MT_GRADIENT / (float)(m_rectA.right - m_rectA.left);
 
     m_face[0].a = k;
     m_face[0].b = k;
     m_face[1].a = k;
     m_face[1].b = k + 1.0f;
     m_face[2].a = k + 1.0f;
-    m_face[4].b = k + 1.0f;
     m_face[2].b = k;
-    m_face[5].b = k + 1.0f;
-    m_face[5].a = k + 1.0f;
     m_face[3].a = k + 1.0f;
     m_face[3].b = k;
     m_face[4].a = k;
+    m_face[4].b = k + 1.0f;
+    m_face[5].a = k + 1.0f;
+    m_face[5].b = k + 1.0f;
 
     return 1;
 }
@@ -98,7 +93,7 @@ dword MT_PANEL::SetupTextured(long texture, RECT rcA, SERVICE * owner,
     m_rectB = rcB;
     m_rectC = rcC;
 
-    float k = MT_GRADIENT / (float)(m_rectA.bottom - m_rectA.left);
+    float k = MT_GRADIENT / (float)(m_rectA.right - m_rectA.left);
     float u1 = (float)m_rectC.left / (float)m_rectB.right;
     float u2 = (float)m_rectC.right / (float)m_rectB.right;
     float v1 = (float)m_rectC.top / (float)m_rectB.bottom;
@@ -125,17 +120,17 @@ void MT_PANEL::SetRect(RECT * rc)
     m_rectA = *rc;
 
     m_face[0].x = (float)m_rectA.left;
-    m_face[0].y = (float)m_rectA.right;
+    m_face[0].y = (float)m_rectA.top;
     m_face[1].x = (float)m_rectA.left;
-    m_face[1].y = (float)m_rectA.top;
-    m_face[2].x = (float)m_rectA.bottom;
+    m_face[1].y = (float)m_rectA.bottom;
+    m_face[2].x = (float)m_rectA.right;
     m_face[2].y = (float)m_rectA.top;
-    m_face[3].x = (float)m_rectA.bottom;
+    m_face[3].x = (float)m_rectA.right;
     m_face[3].y = (float)m_rectA.top;
     m_face[4].x = (float)m_rectA.left;
-    m_face[4].y = (float)m_rectA.top;
-    m_face[5].x = (float)m_rectA.bottom;
-    m_face[5].y = (float)m_rectA.top;
+    m_face[4].y = (float)m_rectA.bottom;
+    m_face[5].x = (float)m_rectA.right;
+    m_face[5].y = (float)m_rectA.bottom;
 
     Draw();
 }
