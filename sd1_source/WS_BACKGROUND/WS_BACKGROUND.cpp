@@ -489,21 +489,21 @@ void WS_BACKGROUND::QuadBand()
             r.right = (float)floor(m_area.right - m_area.left);
             r.bottom = (float)m_width * m_k;
             r.top = 0;
-            r.Offset(0.25f, 0);
+            r.Offset(m_area.left, m_area.top);
             break;
         case 3:
             r.left = 0;
             r.right = (float)floor(m_area.right - m_area.left);
             r.bottom = (float)m_width * m_k;
             r.top = 0;
-            r.Offset((float)floor(m_area.bottom - (float)m_width * m_k), 0.75f);
+            r.Offset(m_area.left, (float)floor(m_area.bottom - (float)m_width * m_k));
             break;
         case 0:
             r.left = 0;
             r.right = (float)m_width * m_k;
             r.bottom = (float)floor(m_area.bottom - m_area.top);
             r.top = 0;
-            r.Offset(0, 0.25f);
+            r.Offset(m_area.left, m_area.top);
             break;
         case 1:
             r.left = 0;
@@ -524,7 +524,7 @@ void WS_BACKGROUND::QuadBand()
             r.right = (float)m_width * m_k;
             r.bottom = (float)m_width * m_k;
             r.top = 0;
-            r.Offset((float)floor(m_area.bottom - (float)m_width * m_k), m_area.left);
+            r.Offset(m_area.left, (float)floor(m_area.bottom - (float)m_width * m_k));
             break;
         case 5:
             r.left = 0;
@@ -538,7 +538,8 @@ void WS_BACKGROUND::QuadBand()
             r.right = (float)m_width * m_k;
             r.bottom = (float)m_width * m_k;
             r.top = 0;
-            r.Offset((float)floor(m_area.right - (float)m_width * m_k), 0.75f);
+            r.Offset((float)floor(m_area.right - (float)m_width * m_k),
+                     (float)floor(m_area.bottom - (float)m_width * m_k));
             break;
         }
 
