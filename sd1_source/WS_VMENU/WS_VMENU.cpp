@@ -149,48 +149,87 @@ dword WS_VMENU::f4(dword a, dword b)
     return 0;
 }
 
-// Slot 5: a button-up inside a row selects it and tells the owner.
+// Slot 5: the pointer drives the selection. A button up inside a row selects it
+// and tells the owner (0x38D for the left button, 0x38F for the right); a move
+// only tracks the row under the pointer, clearing the selection outside.
 dword WS_VMENU::f5(dword msg, dword wparam, dword lparam)
 {
     (void)wparam;
 
-    if (msg != 0x202)
-        return 0;
-
-    int x = (int)(lparam & 0xFFFF);
-    int y = (int)(lparam >> 16);
-
-    for (long i = 0; i < m_count; ++i)
+    switch (msg)
     {
-        if ((float)x <= m_pos[i].left)
-            continue;
-        if ((float)x >= m_pos[i].right)
-            continue;
-        if ((float)y <= m_pos[i].top)
-            continue;
-        if ((float)y > m_pos[i].bottom)
-            continue;
+    case 0x202:
+    case 0x205:
+    {
+        m_current = -1;
 
-        if (i >= 0)
+        long x = (long)(lparam & 0xFFFF);
+        long y = (long)(lparam >> 16);
+
+        for (long i = 0; i < m_count; ++i)
         {
+            if ((float)x <= m_pos[i].left)
+                continue;
+            if ((float)x >= m_pos[i].right)
+                continue;
+            if ((float)y <= m_pos[i].top)
+                continue;
+            if ((float)y > m_pos[i].bottom)
+                continue;
+
             m_current = i;
+            break;
+        }
+
+        if (m_current >= 0)
             Layout(m_current);
 
-            if (m_handle)
-                (API_EVENT_OF(m_handle))(m_handle, 0x38D, m_target, m_id, "ll",
-                                         m_current, m_api);
+        if (m_handle && m_current >= 0)
+            (API_EVENT_OF(m_handle))(m_handle, (msg == 0x202) ? 0x38D : 0x38F,
+                                     m_target, m_id, "ll", m_current, m_api);
+
+        break;
+    }
+
+    case 0x200:
+    {
+        m_current = -1;
+
+        long x = (long)(lparam & 0xFFFF);
+        long y = (long)(lparam >> 16);
+
+        for (long i = 0; i < m_count; ++i)
+        {
+            if ((float)x <= m_pos[i].left)
+                continue;
+            if ((float)x >= m_pos[i].right)
+                continue;
+            if ((float)y <= m_pos[i].top)
+                continue;
+            if ((float)y > m_pos[i].bottom)
+                continue;
+
+            m_current = i;
+            break;
         }
-        return 0;
+
+        if (m_current >= 0)
+            Layout(m_current);
+
+        break;
+    }
     }
 
     return 0;
 }
 
-// The seven handlers (0x385..0x38E) the widget answers, in the reference's
-// emission order: 0x38D, 0x38E, 0x38A, 0x385, 0x387, 0x388, 0x38B.
+// The six handlers (0x385, 0x387, 0x388, 0x38A, 0x38B, 0x392) the widget
+// answers, in the reference's emission order: 0x38A, 0x385, 0x387, 0x388,
+// 0x392, 0x38B.
 dword WS_VMENU::ProcessMessage(MESSAGE * message)
 {
     char text[0x104];
+    long fontHeight;
 
     if (!message)
         return (dword)-1;
@@ -200,17 +239,6 @@ dword WS_VMENU::ProcessMessage(MESSAGE * message)
 
     switch (msg.type)
     {
-    case 0x38D:
-        m_current = *arg;
-        Layout(m_current);
-        return 0;
-
-    case 0x38E:
-        if (m_handle)
-            (API_EVENT_OF(m_handle))(m_handle, 0x38D, m_target, m_id, "ll",
-                                     m_current, m_api);
-        return (dword)m_current;
-
     case 0x38A:
         m_target = arg[0];
         m_handle = (void *)arg[1];
@@ -240,18 +268,22 @@ dword WS_VMENU::ProcessMessage(MESSAGE * message)
 
     case 0x388:
     {
-        long len = (long)arg[0];
+        long len = (long)*arg++;
 
         if (len >= 0x104)
             len = 0x103;
 
         memset(text, 0, sizeof(text));
-        memcpy(text, &arg[1], len);
+        memcpy(text, arg, len);
 
         (API_EVENT_OF(m_api))(m_api, 0x388, (dword)m_bg, m_id, "s",
                               strlen(text) + 1, text);
         return 0;
     }
+
+    case 0x392:
+        m_count = 0;
+        return 0;
 
     case 0x38B:
     {
@@ -270,7 +302,7 @@ dword WS_VMENU::ProcessMessage(MESSAGE * message)
         m_pos[m_count].left = m_area.left + m_rowHeight;
         m_pos[m_count].right = m_area.right - m_rowHeight;
 
-        long fontHeight = *(long *)((char *)g_widget + 0x1314);
+        fontHeight = *(long *)((char *)g_widget + 0x1314);
 
         m_pos[m_count].top = (float)((fontHeight + 4) * m_count) + m_area.top + 4.0f;
         m_pos[m_count].bottom = (float)fontHeight + m_pos[m_count].top + 4.0f;
@@ -301,7 +333,7 @@ dword WS_VMENU::ProcessMessage(MESSAGE * message)
             if ((float)width > m_lastWidth)
             {
                 m_lastWidth = (float)width;
-                m_area.right = m_area.left + (float)width + 20.0f;
+                m_area.right = (float)width + m_area.left + 20.0f;
 
                 (API_EVENT_OF(m_api))(m_api, 0x386, (dword)m_bg, m_id, "s",
                                       0x10, &m_area);
