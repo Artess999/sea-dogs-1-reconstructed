@@ -1,7 +1,7 @@
 # FIRE - first round record
 
 Status: **IN PROGRESS** (2026-12-13). 16 module functions, all implemented,
-Accuracy **96.77%**, Progress **96.77%**, Implemented 16/16. `datacmp` 0 issues;
+Accuracy **96.80%**, Progress **96.80%**, Implemented 16/16. `datacmp` 0 issues;
 `verexp` empty; all three vtables 100; Rich set identical including counts
 (`COMPILER-MATCH`). `.rdata`/`.data`/`.reloc` match the reference; `.text` is
 `0x4882` against `0x48e2` (96 bytes, body ordering and the three residues
@@ -11,7 +11,7 @@ below). Structure audit: `gap-unexplained` 0, 0 strong structure-only starts.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.77%**, Progress **96.77%**, Implemented 16/16 |
+| `reccmp --nolib` | Accuracy **96.80%**, Progress **96.80%**, Implemented 16/16 |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
@@ -21,7 +21,7 @@ below). Structure audit: `gap-unexplained` 0, 0 strong structure-only starts.
 
 Rows at 100: the constructor, both class tables, every Entity stub,
 `FIRE_BASE::Init/Set6/SetValue/f4`, the base `Realize` stub, the factory and
-`FIRE::Init`. Residues: `f4` 0.8757, `ProcessMessage` 0.8320, `Realize` 0.7758.
+`FIRE::Init`. Residues: `f4` 0.8757, `ProcessMessage` 0.8320, `Realize` 0.7803.
 
 The reference calls `_rand` and `__ftol` directly; both are now LIBRARY rows
 (0x100018f3 / 0x100018cc), without which every call site showed as
@@ -51,7 +51,7 @@ body.
 | 0x10001180 | `Init` (146 B) | `?Init@FIRE@@UAEKPAX@Z` | 100 |
 | 0x10001220 | `f4` (294 B) | `?f4@FIRE@@UAEKKK@Z` | 87.57 |
 | 0x10001350 | `ProcessMessage` (427 B) | `?ProcessMessage@FIRE@@UAEKPAUMESSAGE@@@Z` | 83.20 |
-| 0x10001500 | `Realize` (850 B) | `?Realize@FIRE@@UAEKK@Z` | 77.58 |
+| 0x10001500 | `Realize` (850 B) | `?Realize@FIRE@@UAEKK@Z` | 78.03 |
 
 Vtables: **0x10006098** `FIRE_BASE` (11 slots), **0x100060c4** `Entity`
 (9 slots), **0x100060e8** `FIRE` (11 slots), all 100.
@@ -113,7 +113,8 @@ Vtables: **0x10006098** `FIRE_BASE` (11 slots), **0x100060c4** `Entity`
   (that reproduces the reference's `mov edx,ecx` copy before the compare).
   What is left is the FPU evaluation order and the store interleave for
   `m_pos.y/z` (branch distances differ, the bodies are identical).
-- `Realize` 0.7758: the position copy is field by field (`pos.x = m_pos.x;`)
+- `Realize` 0.7803: the position goes through three float locals and a struct
+  fill (the same shape that fixed `f4`); the position copy is field by field
   instead of a struct assignment, which put the values on the same stack slots
   the reference uses, but the reference also goes through a temp (`fld`/`fstp`
   into +0x20, then dword moves into the call struct at +0x38) and its frame is

@@ -175,14 +175,17 @@ dword FIRE::f4(dword a, dword b)
 dword FIRE::Realize(dword delta)
 {
     float step = (float)delta * 0.001f;
-    float pos[3];
+    float px = m_pos.x;
+    float py = m_pos.y;
+    float pz = m_pos.z;
     dword out[3] = { 0, 0, 0 };
+    FIRE_VEC3 pos;
 
-    pos[0] = m_pos.x;
-    pos[1] = m_pos.y;
-    pos[2] = m_pos.z;
+    pos.x = px;
+    pos.y = py;
+    pos.z = pz;
 
-    m_service->v36(pos, out);
+    m_service->v36(&pos, out);
 
     m_timer -= (long)delta;
     if (m_timer > 0)
