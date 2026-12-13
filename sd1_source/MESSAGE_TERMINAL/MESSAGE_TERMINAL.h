@@ -146,7 +146,7 @@ struct MT_PANEL
     RECT    m_rectC;       // +0x0E8
 
     MT_PANEL();
-    ~MT_PANEL();
+    ~MT_PANEL() {}
 
     dword Setup(long handle, RECT rc, SERVICE * owner);
     dword SetupTextured(long texture, RECT rcA, SERVICE * owner, RECT rcB,

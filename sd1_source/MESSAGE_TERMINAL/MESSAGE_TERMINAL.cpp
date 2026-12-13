@@ -23,14 +23,7 @@ MT_PANEL::MT_PANEL()
 {
     m_owner = 0;
     m_handle = 0;
-    m_rectA.left = 0;
-    m_rectA.top = 0;
-    m_rectA.right = 0;
-    m_rectA.bottom = 0;
-}
-
-MT_PANEL::~MT_PANEL()
-{
+    memset(&m_rectA, 0, sizeof(m_rectA));
 }
 
 // The engine's key table: one row matches when its first dword is the key and
