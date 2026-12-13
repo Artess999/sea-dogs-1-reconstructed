@@ -60,14 +60,14 @@ dword MT_PANEL::Setup(long handle, RECT rc, SERVICE * owner)
     m_face[0].y = right;
     m_face[1].x = left;
     m_face[1].y = top;
+    m_face[4].y = top;
     m_face[2].x = span;
     m_face[2].y = right;
+    m_face[5].x = span;
     m_face[3].x = span;
+    m_face[5].y = top;
     m_face[3].y = right;
     m_face[4].x = left;
-    m_face[4].y = top;
-    m_face[5].x = span;
-    m_face[5].y = top;
 
     float k = MT_GRADIENT / (float)(m_rectA.bottom - m_rectA.left);
 
@@ -76,13 +76,13 @@ dword MT_PANEL::Setup(long handle, RECT rc, SERVICE * owner)
     m_face[1].a = k;
     m_face[1].b = k + 1.0f;
     m_face[2].a = k + 1.0f;
+    m_face[4].b = k + 1.0f;
     m_face[2].b = k;
+    m_face[5].b = k + 1.0f;
+    m_face[5].a = k + 1.0f;
     m_face[3].a = k + 1.0f;
     m_face[3].b = k;
     m_face[4].a = k;
-    m_face[4].b = k + 1.0f;
-    m_face[5].a = k + 1.0f;
-    m_face[5].b = k + 1.0f;
 
     return 1;
 }
