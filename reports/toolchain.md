@@ -98,7 +98,7 @@ exist yet, so only the reference side is measured.
 | `SUN` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `tacticlogic` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `TARGET` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
-| `TOOLS_LAUNCHER` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
+| `TOOLS_LAUNCHER` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `TOOLS_SHIPEDITOR` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `TOOLS_TACTIC` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `Tornado` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |

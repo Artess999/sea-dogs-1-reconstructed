@@ -1,0 +1,158 @@
+# TOOLS_LAUNCHER — tools menu record
+
+Status: **IN PROGRESS** (2026-12-13). First pass done: 13/13 module bodies
+implemented and matched, `.text` and the Rich set identical to the reference,
+`datacmp` 0 issues, `verexp` empty, both vtables 100, PE audit clean. Two rows
+are open, both in the two out-of-line helpers: `BuildMenu` 86.96 and `Load`
+71.08 (register choice and instruction order only, no missing statement).
+
+## Numbers
+
+| run | value |
+|---|---|
+| `reccmp --nolib` | Accuracy **96.77%**, Progress **96.77%**, Implemented 13/13 |
+| `datacmp --all` | 1 variable, 0 issues (`g_items`, pointer array matches element by element) |
+| `verexp` | empty |
+| `vtable` | 2 tables, 100% |
+| `.text` | `0x4772` on both sides |
+| `.rdata` | `0x897` on both sides |
+| `.data` | ref `0xec0`, ours `0xe80` (see residues) |
+| `.reloc` | ref `0x59c`, ours `0x594` |
+| toolchain | VS6 **SP3** (`0x0b/8447` module object) + RTM `VC98\LIB`, `/ML`; Rich identical including counts, `COMPILER-MATCH`, no ref-only/ours-only |
+
+## Inventory
+
+`python tools/recon/ref_inventory.py --target TOOLS_LAUNCHER`: 122 bodies,
+**13 module**, 109 library, 0 unknown; export `0x10001000`. The module's own
+code is the prefix `0x10001000..0x10001700`; `0x10001700` is `??2`
+(`operator new`), the first CRT body.
+
+| ref address | body | our symbol | row |
+|---|---|---|---|
+| 0x10001000 | `CreateEntity` | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
+| 0x10001020 | folded `ret 4`, returns 0 (Execute/Realize/ProcessMessage/LoadState) | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` (ICF survivor) | 100 |
+| 0x10001030 | folded `ret 8`, returns 0 (f4/CreateState) | `?CreateState@Entity@@UAEKKK@Z` (survivor) | 100 |
+| 0x10001040 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
+| 0x10001050 | `ret 0C`, returns 0 | `?f5@Entity@@UAEKKKK@Z` | 100 |
+| 0x10001060 | scalar deleting destructor (`mov [esi],off; test al,1; call ??3`) | `??_GEntity@@UAEPAXI@Z` | 100 |
+| 0x10001080 | `Init(api)` | `?Init@TOOLS_LAUNCHER@@UAEKPAX@Z` | 100 effective |
+| 0x10001150 | `Realize(delta)` | `?Realize@TOOLS_LAUNCHER@@UAEKK@Z` | 100 |
+| 0x10001240 | `ret 0C` | `?f5@TOOLS_LAUNCHER@@UAEKKKK@Z` | 100 |
+| 0x10001250 | `ProcessMessage` | `?ProcessMessage@TOOLS_LAUNCHER@@UAEKPAUMESSAGE@@@Z` | 100 |
+| 0x10001380 | `ret 8` | `?f4@TOOLS_LAUNCHER@@UAEKKK@Z` | 100 |
+| 0x10001390 | `BuildMenu()` (0x263 bytes) | `?BuildMenu@TOOLS_LAUNCHER@@QAEKXZ` | 86.96 |
+| 0x10001600 | `Load(name)` (0x100 bytes) | `?Load@TOOLS_LAUNCHER@@QAEPAXPAD@Z` | 71.08 |
+
+The derived `f4`/`f5` at 0x10001380/0x10001240 have the same bytes as the
+Entity stubs, but they are *out-of-line* definitions (regular sections), so
+ICF does not fold them; the base bodies stay COMDAT and fold among themselves.
+
+## Object and tables
+
+Two 9-slot tables, `0x100060a0` (TOOLS_LAUNCHER) and `0x100060c4` (Entity).
+The class declares no destructor, so both slot 0s point at Entity's
+`??_G` (`0x10001060`), which writes the *Entity* table `0x100060c4` — the same
+shared-`??_G` pattern `TOUCH` records.
+
+```
++0x004 .. +0x00B  unused
++0x00C            dword, set to 1 by Init
++0x084            api
++0x088 / +0x08C   screen[0]: engine context index, view object
++0x090 / +0x094   screen[1] (both index fields set to -2 by Init, never used)
++0x098            dword, set to -1 by Init and never read
++0x09C            selected row (signed; 0xFF = rebuild, -1 = idle)
++0x0A0            ws_vmenu control handle
++0x0A4 .. +0x0BB  m_handle[6] (rows use 0,1,2,3,4)
+size 0xBC
+```
+
+## vapi slots this module proves
+
+| offset | slot | use |
+|---|---|---|
+| 0x40 | v16 | `v16("fonts\\_font12h.tf", "fonts\\_font12.tff")`, then `.tf` — two font pairs |
+| 0x74 | v29 | `v29(long * size)` — screen size out |
+| 0x78 | v30 | `v30(2)` in Init, `v30(4)` on the view |
+| 0x7C | v31 | returns the current interface descriptor (0xE4 bytes) |
+| 0x80 | v32 | `v32(desc, flag)` — Init pushes a fresh one with 0 |
+| 0x8C | v35 | `v35(name, 0x200, 0)` — creates the child control, returns the handle |
+| 0xB8 | v46 | printf-style event, reached through the table (`API_EVENT_OF`) |
+| 0xCC | v51 | `v51(0)` — acquire a view context, returns its index (or -1) |
+| 0xD0 | v52 | `v52(index)` — release the previous context |
+| 0xF0 | v60 | `v60(index)` — the view object (a second interface) |
+| 0x104 | v65 | `v65(handle)` — hands the new control to the view |
+| 0x110 | v68 | `v68(view box)` — the same 0x64-byte descriptor MODULE_LOADER uses |
+| 0x134 | v77 | `v77(4, size)` / `v77(1, size)` — both with the halved screen size |
+
+The `Init`/`ProcessMessage` descriptor (0xE4 bytes) has the module name at
++0x2C, a mode at +0x6C and a flag at +0xA0: `Init` fills a fresh one with
+mode `0x10`, flag `1` and pushes it with 0; the "Game" row takes the current
+descriptor (slot 0x7C), copies all 0xE4 bytes, writes `"core"` over the name
+and pushes it back with flag 1.
+
+Events 0x385/0x387/0x388/0x38A/0x38B go through the **view** object in
+`BuildMenu` (its vtable and address), while the "Exit" event `0x0B` in
+`ProcessMessage` goes through `m_api`. The 0x38A payload is `(3, m_api)`, so
+the menu reports selections back to the engine interface.
+
+## Behaviour
+
+- `Init`: remembers the api, `v30(2)`, marks the object live, sets the two
+  context indices to the -2 sentinel, pushes the interface descriptor, loads
+  the two 12pt font pairs, clears the selection and builds the menu.
+- `BuildMenu`: releases the old view context, acquires a new one, asks it for
+  the screen size and a view with a full-screen box (mode 1, rect
+  `0,0,size.x,size.y`), then creates `ws_vmenu` with flags `0x87`, a clip rect
+  of `left 0.4, right 0.6, top 0.35, bottom 0.65` of the screen, the title
+  "Tools Launcher", target `3`, and the nine rows. The pointer is parked at
+  `(0.6·width, 0.35·height)` — the box's top right corner — and the halved
+  screen size is pushed to slots 4 and 1.
+- `Realize`: one row per frame; `Load` clears the selection, so each pick runs
+  once. Row 0xFF runs `BuildMenu` again.
+- `ProcessMessage`: message type `0x38D` carries the picked row in `reserved`
+  (0..6 select, 7 = "Game" → rename the descriptor to `core`, 8 = "Exit" →
+  event 0x0B with `(2, 0, 0)`); type `0x391` marks the menu for a rebuild.
+
+Row → module map (jump table at `0x10001218`): 0 `character_editor`,
+1 `dialog_editor`, 2 `quest_editor`, 3 none, 4 `tools_shipeditor`,
+5 `action_editor`, 6 `tools_tactic`.
+
+## Residues
+
+1. **`BuildMenu` 86.96.** The reference frame is 0x8C with three extra locals
+   the source has to keep alive: a 16-byte rect that `BuildMenu` zeroes before
+   `v29` and fills with the clip values after `v68`, plus a second 16-byte
+   rect whose bottom/top are zeroed and never read, and the box's left/top
+   zeroed through a memset. Writing `box.left = 0; box.top = 0;` as plain
+   assignments makes VC6 hoist the zero iota into the prologue (`push edi;
+   xor edi,edi`, `cmp eax,edi`, `push edi`), which moves every stack offset in
+   the body; the memset form restores the reference offsets. What remains is
+   the iota materialisation: the reference spreads the zero over `ecx` (rect)
+   and `eax` (dead rect) and copies it into `edi`/`ebp` for the box, ours uses
+   `eax` for both rects and `ecx` for the box, and the 0x38A store lands one
+   instruction earlier. No statement is missing.
+2. **`Load` 71.08.** Same shape: the reference zeroes the dead 16-byte rect
+   into `eax` and reuses that register for the box's left/top, ours emits the
+   two dead stores as immediates (the local is `volatile`, the only way VC6
+   keeps a dead store; without it the whole local disappears and the frame is
+   0x10 short). The prologue, both early exits, the view setup and the tail
+   match instruction for instruction; the divergence starts at `0x1000166b`.
+3. **`.data` 0xEC0 vs 0xE80.** The reference keeps two string literals that no
+   code references — `"character_editor"` at `0x100071cc` and
+   `"tools_shipeditor"` at `0x100071e0` (the first copies of both sit earlier,
+   at `0x1000711c`/`0x10007150`, and are the ones `Realize` pushes). They are
+   leftovers of a discarded function in the original translation unit; 36
+   bytes plus alignment account for the 0x40 delta. `.reloc` is 8 bytes short
+   for the same reason.
+
+## Missed-method audit
+
+`blindspots --module TOOLS_LAUNCHER`: 122 procedures, `gap-unexplained: 0`,
+0 strong structure-only starts, 4 outside-IDA starts — `0x10001218` (the
+`Realize` jump table, 7 dwords), `0x10001364` (the `ProcessMessage` jump
+table, 3 dwords), `0x10001370` (its 9-byte index table) and `0x10005008`
+(inside `__setmbcp`, CRT). `structure_audit` classes the module's own range
+`0x10001000..0x10001700` as padding/data except one 1-byte `unclassified`
+span at `0x1000136b`, which is the tail of the `ProcessMessage` jump table
+(`0x10001364 + 7`) — a switch table, not a body.

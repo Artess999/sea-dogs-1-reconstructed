@@ -40,8 +40,8 @@ public:
     virtual dword v28(dword a, dword * out);
     virtual dword v29(void * out);
     virtual void v30(dword a);
-    virtual void v31();
-    virtual void v32();
+    virtual void *v31();
+    virtual void v32(void * desc, dword flag);
     virtual void v33();
     virtual void v34();
     virtual dword v35(char * name, dword a, dword b);
@@ -61,7 +61,7 @@ public:
     virtual void v49();
     virtual void *v50(dword kind);
     virtual void *v51(dword kind);
-    virtual void v52();
+    virtual void v52(dword a);
     virtual void v53();
     virtual void v54();
     virtual void v55();
@@ -74,7 +74,7 @@ public:
     virtual dword v62(dword a, dword b, dword c);
     virtual void v63();
     virtual dword v64(dword a, void *b, dword c, dword d, dword e);
-    virtual void v65();
+    virtual void v65(dword a);
     virtual void v66();
     virtual void v67();
     virtual void v68(void * view);
@@ -86,7 +86,7 @@ public:
     virtual void v74();
     virtual dword v75(dword a);
     virtual void v76();
-    virtual void v77();
+    virtual void v77(dword a, void *b);
     virtual void v78(void * rect);
     virtual void v79();
     virtual void v80();
