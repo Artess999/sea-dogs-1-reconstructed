@@ -5,8 +5,10 @@ Acceptance is **reccmp closure** per target (`Accuracy 100.00%`, `Progress 100.0
 `Implemented == function_count` with `--nolib`), not byte identity. 105 targets:
 104 DLLs in `ref/MODULES/` plus `ref/ENGINE.exe`.
 
-`plan.md` is the plan of record (goal, rules, decisions, queue, residues).
-`docs/INDEX.md` is the map. Current numbers/residues live there, not here.
+**Read `plan.md` before doing anything in this repository** — it is the plan of
+record (goal, rules, decisions, queue, residues) and it changes between
+sessions. `docs/INDEX.md` is the map. Current numbers/residues live there, not
+here.
 
 ## Setup (local, git-ignored)
 
