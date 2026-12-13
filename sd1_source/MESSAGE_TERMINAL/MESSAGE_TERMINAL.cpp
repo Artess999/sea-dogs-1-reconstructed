@@ -402,8 +402,9 @@ dword MESSAGE_TERMINAL::f5(dword msg, dword wparam, dword lparam)
 
     try
     {
-        if (msg == 0x100)
+        switch (msg)
         {
+        case 0x100:
             if (wparam == 0x1B)
                 return 0;
 
@@ -412,11 +413,14 @@ dword MESSAGE_TERMINAL::f5(dword msg, dword wparam, dword lparam)
 
             if (g_keytable->Find(0, wparam) == 0x15)
                 m_7A4 = 1;
-        }
-        else if (msg == 0x101)
-        {
+
+            break;
+
+        case 0x101:
             if (g_keytable->Find(0, wparam) == 0x15)
                 m_7A4 = 0;
+
+            break;
         }
     }
     catch (int e)
