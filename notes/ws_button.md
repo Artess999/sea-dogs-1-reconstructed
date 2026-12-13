@@ -249,6 +249,23 @@ height and again inside the flag-4 branch - where the reference loads
 ```
 Three diff lines are left in the row.
 
+## The derived table's slot 0: one address, two names
+
+WS_BUTTON\s own deleting destructor is the only body in the module that VC6
+folds ??_G and ??_E onto (0x10001070 in our build, 0x100011a0 in the
+reference). The catalogue marker for that reference address has to pick a name,
+and the two rows react differently:
+
+| marker name | body row (0x100011a0) | WS_BUTTON::\ftable\' | module |
+|---|---|---|---|
+| ??_GWS_BUTTON@@UAEPAXI@Z | 100.00 | 88.89 | **97.55** |
+| ??_EWS_BUTTON@@UAEPAXI@Z | lost | 100.00 | 94.58 |
+
+So reccmp aligns the derived table's slot 0 by *name*: with ??_G the 73-byte
+body compares perfectly but the table slot cannot be named, with ??_E the
+table is perfect and the body row disappears. ??_G is worth more, so the
+catalogue keeps it and the table stays at 0.8889 - 0.11 of one row.
+
 ## Next
 
 1. Tighten the five remaining rows: `f4` 70.31 (uniform 4-byte frame shift),
