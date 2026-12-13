@@ -68,7 +68,7 @@ open rows are the out-of-line helpers `BuildMenu` 0.8696 and `Load` 0.7108
 `SHADER` had its first pass: 17/17 at 98.70, `datacmp` 3 variables / 0 issues,
 `verexp` empty, all three vtables 100, audit clean (no span in the module's own
 range that is not padding); `.rdata` and `.data` are equal to the reference and
-`.text` is `0x4782` against `0x4792`, with `Init` exact (effective-only),
+`.text` is `0x4782` against `0x4792`, with `Init` aligned (raw 0.9380),
 `f4` 0.9918 and `ProcessMessage` 0.7879 as the open rows (`notes/shader.md`).
 
 `PLAYER` is the one shipped module with **no export directory and no module

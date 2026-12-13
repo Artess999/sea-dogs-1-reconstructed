@@ -143,7 +143,13 @@ gained the `v09(float)` alpha; nothing else calls those slots and
 
 ## Residues
 
-1. **`f4` 99.18.** The formula shape matters more than it looks: `float span =
+1. **`Init` aligned (raw 93.80, effective 100).** The 30 global stores and the
+   five-face copy match instruction for instruction except two placements: our
+   four `back` stores stay grouped after the copy where the reference spreads
+   them to the end of each face block, and `m_0C = 1` lands before the `v29`
+   call setup instead of between the vtable load and the call. Both are
+   scheduler choices; reccmp marks the row aligned.
+2. **`f4` 99.18.** The formula shape matters more than it looks: `float span =
    (float)m_end` before the expression, `float ratio = ... / span + m_base` and
    a separate `m_ratio = ratio` are what produce the reference's `fild end` /
    `fild cur` / `fmul scale` / `fdiv st(1)` (the divisor has to survive for the
@@ -157,7 +163,7 @@ gained the `v09(float)` alpha; nothing else calls those slots and
    our `.data` puts the two literals in the opposite order, so `g_face` sits 8
    bytes later and reccmp renders the bound as `g_interface[16]` instead of
    `g_interface[8]`. Same address, different symbol; nothing to fix in code.
-2. **`ProcessMessage` 78.79.** The type-`0x4046` test comes first in our
+3. **`ProcessMessage` 78.79.** The type-`0x4046` test comes first in our
    source, so the first `cmp` is `0x4046`; the reference tests `0x0D` first and
    jumps over the `0x4046` body. The reference also keeps `&message->reserved`
    in `eax` and increments it (`add eax,4`) between the target and the flag
