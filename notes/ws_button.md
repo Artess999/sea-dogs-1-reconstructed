@@ -345,6 +345,33 @@ body compares perfectly but the table slot cannot be named, with ??_E the
 table is perfect and the body row disappears. ??_G is worth more, so the
 catalogue keeps it and the table stays at 0.8889 - 0.11 of one row.
 
+## The build had `/GX`; the reference does not
+
+`build.ps1` passed `/GX`, so every module linked the C++ exception runtime -
+`?terminate@@YAXXZ`, `?_CallSETranslator`, `?_CallCatchBlock2`,
+`?__CxxUnhandledExceptionFilter`, `__CallSettingFrame@12`, the `?_Validate*`
+helpers and friends - about **1 KB** the reference does not contain. That is the
+`0xF00` by which our `.text` exceeded it (`0x5a32` against `0x4b32`).
+
+Built with `/GX-` instead, `WS_BUTTON`'s `.text` is **0x4b42** against the
+reference's `0x4b32` (16 bytes), the EH objects are gone and the module keeps its
+0.9755. The same rebuild was done for the other five:
+
+| target | before | after | vtables |
+|---|---|---|---|
+| `TOUCH` | 99.27 | 99.27 | 100 |
+| `WS_VCHECK` | 98.75 | 98.75 | 100 |
+| `WS_VRADIO` | 98.48 | 98.48 | 100 |
+| `WS_VMENU` | 98.39 | 98.39 | 100 |
+| `WS_BUTTON` | 97.55 | 97.55 | one slot (see above) |
+| `WS_BACKGROUND` | 90.75 | 90.23 | slot 0 of both tables |
+
+The markers had to be re-pointed again afterwards: `/GX-` changes the object
+order, so ICF kept different names on the folded `ret 4` / `ret 8` stubs
+(`Execute`/`ProcessMessage`, `f4`/`CreateState`). `WS_BACKGROUND` still shows one
+unresolved slot-0 row because its `??_GEntity` public is no longer emitted under
+`/GX-`; that is a catalogue item, not code.
+
 ## Next
 
 1. Tighten the five remaining rows: `f4` 70.31 (uniform 4-byte frame shift),

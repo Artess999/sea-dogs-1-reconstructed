@@ -84,7 +84,14 @@ unmatched marker is debt.
 6. **The DMC pre-commit report hook is ported**, including `index.html`
    (2026-12-12).
 7. **Pilot is `TOUCH.dll`** (2026-12-12).
-8. **Slot 0 of the v1 frame is a virtual destructor** (2026-12-13): `entity.h` declares `virtual ~Entity()`, so VC6 puts the scalar deleting destructor in slot 0 (one entry, `??_E` folds). Five modules unchanged, `WS_BUTTON` +1.56.
+8. **No `/GX`** (2026-12-13): the reference modules carry no C++ exception runtime,
+   so `build.ps1` compiles with `/GX-`. With `/GX` every module linked ~1 KB of
+   `?terminate`/`?_CallSETranslator`/`?__CxxUnhandledExceptionFilter` that the
+   reference does not have; `WS_BUTTON`'s `.text` went `0x5a32` -> `0x4b42`
+   against the reference's `0x4b32`. Note that changing the compiler flags
+   reshuffles the ICF survivors on the folded `ret 4`/`ret 8` stubs, so the
+   catalogues have to be re-pointed after any such change.
+9. **Slot 0 of the v1 frame is a virtual destructor** (2026-12-13): `entity.h` declares `virtual ~Entity()`, so VC6 puts the scalar deleting destructor in slot 0 (one entry, `??_E` folds). Five modules unchanged, `WS_BUTTON` +1.56.
 9. **SD1 uses VS6 SP3 (back end 12.00.8447) + RTM `VC98\LIB` + `/ML`**
    (2026-12-13). Build 8168 in the Rich table is the **CRT**; the **module
    objects** carry `0x0b/8447`, one per translation unit (`TOUCH` 1,

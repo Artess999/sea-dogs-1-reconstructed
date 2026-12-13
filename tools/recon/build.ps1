@@ -32,7 +32,7 @@ foreach ($d in @($objAcc, $objAna, (Split-Path $accOut -Parent), (Split-Path $an
 Set-Content -Path $log -Value "target $Target ($($t.kind)) phase=$Phase" -Encoding ascii
 
 $defines = (($t.defines | ForEach-Object { "/D $_" }) -join ' ')
-$cflags = ((@('/ML', '/W3', '/O2', '/GX', '/FD', '/nologo', '/c', "/I`"$root\sd1_source\COMMON_H`"", "/I`"$root\sd1_source`"") + @($t.cflags)) | Where-Object { $_ }) -join ' '
+$cflags = ((@('/ML', '/W3', '/O2', '/GX-', '/FD', '/nologo', '/c', "/I`"$root\sd1_source\COMMON_H`"", "/I`"$root\sd1_source`"") + @($t.cflags)) | Where-Object { $_ }) -join ' '
 $libs = ((@('kernel32.lib', 'user32.lib', 'gdi32.lib', 'winspool.lib', 'comdlg32.lib',
         'advapi32.lib', 'shell32.lib', 'ole32.lib', 'oleaut32.lib', 'uuid.lib',
         'odbc32.lib', 'odbccp32.lib') + @($t.libs)) | Where-Object { $_ }) -join ' '
