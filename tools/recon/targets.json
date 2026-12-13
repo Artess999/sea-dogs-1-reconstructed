@@ -839,7 +839,9 @@
     "cflags": [
       "/GX"
     ],
-    "ldflags": []
+    "ldflags": [
+      "/MAP"
+    ]
   },
   "MODEL": {
     "kind": "dll",

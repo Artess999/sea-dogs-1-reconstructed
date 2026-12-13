@@ -122,7 +122,7 @@ except ImportError as exc:  # pragma: no cover - dependency is present in this r
 ROOT = Path(__file__).resolve().parents[2]
 REF_ROOT = ROOT / "ref" / "rea" / "ida"
 REF_DMC_ROOT = ROOT / "ref" / "rea-dmc" / "ida"
-BUILD_ROOT = ROOT / "k3_source" / "BUILD" / "reccmp"
+BUILD_ROOT = ROOT / "sd1_source" / "BUILD"
 ANNOTATION_ROOT = ROOT / "reccmp" / "annotations"
 DEFAULT_CSV = ROOT / "reports" / "reccmp" / "vtables-full.csv"
 DEFAULT_MD = ROOT / "reports" / "reccmp" / "vtables-full.md"
@@ -806,24 +806,32 @@ def compare_slots(ref: list[dict], ours: list[dict]) -> list[dict]:
 
 
 def module_files(module: str) -> tuple[Path | None, Path | None, Path | None]:
-    directory = BUILD_ROOT / module
-    if not directory.is_dir():
+    if not directory_is_module(module):
         return None, None, None
+    directory = BUILD_ROOT / module
     images = [
         path
-        for path in directory.iterdir()
+        for path in directory.rglob("*.dll")
         if path.is_file()
-        and path.suffix.lower() in (".dll", ".exe")
+        and "_icf" not in path.stem.lower()
         and path.parent.name != "ref"
     ]
+    images.sort(key=lambda p: (p.parent.name != "analysis", p.name))
     image = next((path for path in images if path.stem.lower() == module.lower()), None)
     if image is None:
         image = images[0] if images else None
-    maps = [path for path in directory.glob("*.map") if "_icf" not in path.stem.lower()]
+    maps = sorted(directory.rglob("*.map"), key=lambda p: (p.parent.name != "analysis", p.name))
+    maps = [path for path in maps if "_icf" not in path.stem.lower()]
     map_path = maps[0] if maps else None
-    pdbs = [path for path in directory.glob("*.pdb") if "_icf" not in path.stem.lower()]
+    pdbs = sorted(directory.rglob("*.pdb"), key=lambda p: (p.parent.name != "analysis", p.name))
+    pdbs = [path for path in pdbs if "_icf" not in path.stem.lower()]
     pdb = pdbs[0] if pdbs else None
     return image, map_path, pdb
+
+
+def directory_is_module(module: str) -> bool:
+    return (BUILD_ROOT / module).is_dir()
+
 
 
 def analyse_module(module: str, dump_root: Path = REF_ROOT) -> dict:
