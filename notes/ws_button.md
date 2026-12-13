@@ -287,9 +287,23 @@ one missing instruction pair, the derived vptr store, because that body called
 that was never tried under the old model: it should inline both destructors and
 land on the reference's 73 bytes.
 
-Settling it needs `entity.h` back on `Delete` for this module (or for all of
-them, with the measurements from the virtual-destructor round as the baseline).
-That is an architecture decision, so it waits for the user.
+Hypothesis 1 was then tested in the module, under the `Delete` frame:
+
+| shape | `WS_BUTTON::Delete` | `~WS_BUTTON` | result |
+|---|---|---|---|
+| `Delete` calls an **out-of-line** non-virtual `~WS_BUTTON()` | 30 B | 100 B | not inlined |
+| `Delete` calls an **in-class** (inline) non-virtual `~WS_BUTTON()` | 30 B | 100 B | not inlined |
+
+So VC6 refuses to inline a non-empty destructor into an explicit call as well,
+not just into `??_G`. Both shapes were reverted; the module is back on the
+virtual-destructor frame at 0.9755.
+
+What is left as an explanation is that the reference's 73-byte body contains **no
+destructor call at all** - the unregister and both vptr resets are one function.
+The only C++ shape that produces that is a destructor whose body the compiler
+decided to inline, and every probe says this compiler does not do that. Before
+spending more on it, the question belongs to the frame design, not to the
+module.
 
 ## The derived table's slot 0: two bodies instead of one
 
