@@ -101,6 +101,41 @@ the metric the CRT rows do not reach 100% (relocation normalisation inside a
 differently ordered image), so `FUNCTION` classification is not a way to close
 this target honestly.
 
+## Byte-identical `.text`: attempted, not reachable
+
+Decision of 2026-12-13: try to make our `.text` byte-identical to `0x40ec`
+before settling the acceptance wording. Result: **not reachable from the
+evidence**, for a structural reason.
+
+The layout is the order the linker pulls `LIBC` members, and that order is set
+by the original object's reference sequence. Three measurements on this
+toolchain:
+
+1. **One function, calls in source order.** The pull order does not follow the
+   source: a single `f()` whose calls are `atof, _ecvt, strncpy, tolower,
+   _stricmp, isalpha` (relocations in that order) pulls `stricmp, tolower,
+   strncpy, fpinit, ftol, dllcrt0, ...`. The order is a compiler-emission
+   artefact of the object.
+2. **One function per reference.** With `touch_float()`, `cast_float()`,
+   `alloc_it()`, `release_it()`, `cmp_it()` defined in that order, the pulls
+   follow the **source function order**: `fpinit, ftol, malloc, free, tolower,
+   stricmp`. So the layout is controllable - but only by a reference sequence
+   the reference image does not record.
+3. `/ORDER:@list` with the reference's body order reaches `.text 0x40e5` but
+   LINK 6.00 reports `LNK4065` for the five assembler bodies
+   (`__NLG_Notify`, `__except_handler3`, `__seh_longjmp_unwind@4`,
+   `__alloca_probe`, `__strcmpi`) and the layout still shifts; the option can
+   order COMDAT functions only.
+
+The reference order (`fpinit, ftol, malloc, dllcrt0, free, fp8, testfdiv, cvt,
+handler, heapinit, sbheap, crt0dat, ioinit, stdenvp, stdargv, a_env, dllmain,
+crt0msg, ieee87, isctype, tolower, ...`) is therefore the fingerprint of a
+reference sequence that was **discarded with the module's own code**. Recovering
+it would be a search over unobservable source, and a match would not be
+evidence - it would be a coincidence of one guessed sequence. The 16-byte
+deficit is order and padding only; the bodies themselves are the same `LIBC`
+members.
+
 ## Open question
 
 A target whose module code was discarded at build time has no `--nolib` rows.
