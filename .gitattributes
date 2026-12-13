@@ -1,0 +1,4 @@
+# Patches are applied verbatim with `git apply`; line-ending conversion would
+# make the stored reccmp snapshot stop matching the checkout.
+*.patch -text
+*.diff  -text
