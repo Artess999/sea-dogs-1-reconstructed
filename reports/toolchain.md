@@ -21,7 +21,7 @@ exist yet, so only the reference side is measured.
 | `ACTION_EDITOR` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `ADDRESS_MAKER` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `AlphaBlender` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
-| `animal` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
+| `animal` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `BALLISTIC` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `Binokular` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `Blood` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |

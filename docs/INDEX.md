@@ -7,7 +7,7 @@
 
 ## Current state (2026-12-13)
 
-Target count: 104 DLLs + `ENGINE.exe` = **105**. Nineteen targets are in progress:
+Target count: 104 DLLs + `ENGINE.exe` = **105**. Twenty targets are in progress:
 `TOUCH` (pilot) 9/9 at 99.27%, `MODEL` 15/15 at 99.50%, `Linker` 16/16 at 99.44%, `FIRE` 16/16 at 96.80%, `WS_VCHECK` 13/13 at 98.75%, `WS_VRADIO` 13/13
 at 98.48%, `WS_VMENU` 13/13 at 98.39%, `WS_BACKGROUND` 19/19 at 90.75%, `WS_BUTTON` 16/16 at 97.70%, `WS_PROGRESS` 16/16 at 97.63%, `WS_HMENU` 15/15 at 98.00%, `WS_EDITSTRING` 18/18 at 96.22%, `MESSAGE_TERMINAL` 20/20 at 96.33%. The eleven finished first passes have `datacmp` 0, both vtables at 100% and a clean PE structural missed-method audit (`gap-unexplained` 0, no strong structure-only start; four documented jump-table spans, in `WS_VMENU`, `WS_BACKGROUND`, `WS_HMENU` and `WS_EDITSTRING`). `FIRE` has its first pass complete as well (16/16, `datacmp` 0, `verexp` empty, three vtables at 100%, audit clean); its open rows are residues. Per-row
 detail and residues live in `notes/`. `MODULE_LOADER` is **closed**: 11/11,
@@ -48,6 +48,11 @@ rows being scheduling/slot tie-breaks (`notes/explosion.md`).
 three vtables 100, audit clean (one padding-only gap); `.rdata`/`.data`/`.reloc`
 equal the reference and `.text` is `0x4702` against `0x4712`, with `Init` 0.8913
 and `ProcessMessage` 0.8492 as the only open rows (`notes/fire_candle2.md`).
+`animal` had its first pass: 15/15 at 99.90, `datacmp` 0, `verexp` empty, three
+vtables 100, audit clean; `.text` `0x4672`, `.rdata` `0x8bf` and `.data` `0xd20`
+equal the reference, `.reloc` `0x584` against `0x588`, and the two open rows are
+scheduler tie-breaks (`Init` 0.9915 effective, `Realize` 0.9855)
+(`notes/animal.md`).
 
 `PLAYER` is the one shipped module with **no export directory and no module
 body**: its two module objects were COMDATs that the original `/OPT:REF` link
@@ -63,8 +68,8 @@ The table below is the ledger.
 |---|---|
 | targets | 105 |
 | closed | 4 (`PLAYER`, empty target; `MODULE_LOADER`, 100.00 / 100.00; `Fakel`, 100.00 / 100.00; `Shadow`, 100.00 / 100.00) |
-| in progress | 19 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 98.75, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.70, `WS_PROGRESS` 97.63, `WS_HMENU` 98.00, `WS_EDITSTRING` 96.22, `MESSAGE_TERMINAL` 96.33, `Binokular` 97.57, `Marker` 98.19, `Fly` 97.55, `Fire2` 99.34, `EXPLOSION` 91.31, `Fire_Candle2` 98.56) |
-| open | 82 |
+| in progress | 20 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 98.75, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.70, `WS_PROGRESS` 97.63, `WS_HMENU` 98.00, `WS_EDITSTRING` 96.22, `MESSAGE_TERMINAL` 96.33, `Binokular` 97.57, `Marker` 98.19, `Fly` 97.55, `Fire2` 99.34, `EXPLOSION` 91.31, `Fire_Candle2` 98.56, `animal` 99.90) |
+| open | 81 |
 | pilot | `TOUCH` |
 
 The ledger is one command:
@@ -104,6 +109,7 @@ python tools\recon\project_totals.py
 | [`../notes/fire2.md`](../notes/fire2.md) | twentieth target: candle flame, 0x184 object, 16-frame texture cycle, `memcmp` "up" frame lookup, `bool` pick polarities |
 | [`../notes/explosion.md`](../notes/explosion.md) | twenty-first target: 20-particle burst, 0x384 object, spherical launch, two services, unsigned counter/limit, cached texture global |
 | [`../notes/fire_candle2.md`](../notes/fire_candle2.md) | twenty-second target: 64 "LS" candles, 0x670 object, state byte records, own destructor, `v38`/`v39`/`v40` service slots |
+| [`../notes/animal.md`](../notes/animal.md) | twenty-third target: sea animal, 0x1C0 object, `FIRE2_BASE` prefix, two services, `"seal"` spawn, by-value vector constructor, ICF stub names |
 | [`superpowers/specs/2026-12-12-sd1-reconstruction-design.md`](superpowers/specs/2026-12-12-sd1-reconstruction-design.md) | design |
 | [`superpowers/plans/2026-12-12-sd1-foundation-and-touch-pilot.md`](superpowers/plans/2026-12-12-sd1-foundation-and-touch-pilot.md) | foundation + pilot plan |
 

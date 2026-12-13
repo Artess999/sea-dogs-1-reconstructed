@@ -1,0 +1,148 @@
+# animal - first round record
+
+Status: **IN PROGRESS** (2026-12-13). 15 module functions, all implemented,
+`reccmp --nolib` reads Accuracy **99.90%**, Progress **99.90%**, Implemented
+**15/15**. `datacmp` 0 variables / 0 issues, `verexp` empty, three vtables 100,
+Rich set identical including counts (`COMPILER-MATCH`). `.text` `0x4672`,
+`.rdata` `0x8bf` and `.data` `0xd20` equal the reference (`.text` size, not
+bytes); `.reloc` is `0x584` against `0x588`. PE structural audit:
+`gap-unexplained` 0, 0 strong structure-only starts, and no `code` /
+`unclassified` span inside the module range `0x10001000 .. 0x10001610` (every
+span in the range is `padding`; the 32 unexplained spans all start at
+`0x100035c7` or later, in the CRT region).
+
+The two open rows are compiler scheduling tie-breaks: `ANIMAL::Init` 0.9915
+(effective) and `ANIMAL::Realize` 0.9855.
+
+## Numbers
+
+| run | value |
+|---|---|
+| `reccmp --nolib` | Accuracy **99.90%**, Progress **99.90%**, Implemented 15/15 |
+| rows below 100 | `ANIMAL::Init` 0.9915 (effective - one store slot), `ANIMAL::Realize` 0.9855 |
+| `datacmp --all` | 0 variables, 0 issues |
+| `verexp` | empty |
+| `vtable` | 3 tables, 100% |
+| `.text` / `.rdata` / `.data` | `0x4672` / `0x8bf` / `0xd20` - identical to the reference |
+| `.reloc` | ours `0x584`, reference `0x588` |
+| toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich identical including counts, `COMPILER-MATCH` |
+| `build_debug_vc6.py` | `.text 0x4672 bytes on both sides` |
+| structure audit | `gap-unexplained` 0, 0 strong structure-only starts, module range all `padding`/instruction |
+
+## Inventory
+
+`python tools/recon/ref_inventory.py --target animal`: 124 bodies, **15 module**,
+109 library, **0 unknown**; export `0x10001150`. IDA 124 / Ghidra 103,
+crosscheck ok (22 IDA-only bodies). `--check-catalogue` reports no missing
+module body.
+
+| ref address | body | our symbol | row |
+|---|---|---|---|
+| 0x10001000 | `ANIMAL_BASE` constructor (69 B) | `??0ANIMAL_BASE@@QAE@XZ` | 100 |
+| 0x10001050 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
+| 0x10001060 | `xor eax,eax; ret 8` | `?f4@Entity@@UAEKKK@Z` (ICF survivor) | 100 |
+| 0x10001070 | `xor eax,eax; ret 4` | `?Realize@Entity@@UAEKK@Z` (ICF survivor) | 100 |
+| 0x10001080 | `xor eax,eax; ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | 100 |
+| 0x10001090 | deleting destructor (all three tables) | `??_GANIMAL@@UAEPAXI@Z` / `??_GEntity` | 100 |
+| 0x100010b0 | `m_flags = 0x10`, return 1 | `?Init@ANIMAL_BASE@@UAEKPAX@Z` | 100 |
+| 0x100010c0 | six dwords into `+0x140` | `?Set6@ANIMAL_BASE@@UAEKKKKKKK@Z` | 100 |
+| 0x10001110 | `m_pos[index] = value` | `?SetValue@ANIMAL_BASE@@UAEKKM@Z` | 100 |
+| 0x10001130 | `xor eax,eax; ret 4` | `?Realize@ANIMAL_BASE@@UAEKK@Z` | 100 |
+| 0x10001140 | `mov eax,1; ret 8` | `?f4@ANIMAL_BASE@@UAEKKK@Z` | 100 |
+| 0x10001150 | `CreateEntity`, `new 0x1C0`, `char *` argument | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
+| 0x10001180 | `Init` (470 B) | `?Init@ANIMAL@@UAEKPAX@Z` | 99.15 |
+| 0x10001360 | `Realize` (581 B) | `?Realize@ANIMAL@@UAEKK@Z` | 98.55 |
+| 0x100015b0 | `ProcessMessage` (95 B) | `?ProcessMessage@ANIMAL@@UAEKPAUMESSAGE@@@Z` | 100 |
+
+Vtables: **0x10006098** `ANIMAL_BASE` (11 slots), **0x100060c4** `Entity`
+(9 slots), **0x100060e8** `ANIMAL` (11 slots), all 100.
+
+The three tables share one deleting-destructor body: no class declares a
+destructor, so `entity.h`'s inline virtual destructor supplies the only `??_G`
+body and ICF folds all three copies (they differ only in the vtable relocation,
+which VC6's ICF ignores).
+
+## Contract facts
+
+- **The export takes `char *`** (`?CreateEntity@@YAPAVEntity@@PAD@Z`), the TOUCH
+  shape, but the body ignores the argument.
+- **Object 0x1C0.** The base class is byte-for-byte the `FIRE2_BASE` prefix
+  (0x158): `+0x0C` flags, `+0x10` the `albatros.cff` handle, `+0x84`..`+0x0C3`
+  and `+0x104`..`+0x10F` cleared by the constructor, the v19 output at
+  `+0x110`/`+0x11C`, `+0x128` cleared dwords, `+0x134` the texture scale, the
+  position triple at `+0x140` and the orientation triple at `+0x14C` (the second
+  vector's y is the swim heading, `+0x150`).
+- **`ANIMAL_BASE` is `FIRE2_BASE`.** Its six bodies and the 0x158 layout are
+  identical to Fire2's base (see `notes/fire2.md`); only the class name differs.
+- **`ANIMAL` (`+0x158`..`+0x1BF`)** adds the texture frame count `+0x158`, the
+  100 ms clock `+0x15C`, the drift timer/interval `+0x160`/`+0x164`, the fixed
+  `+0x168 = 2` / `+0x16C = 1000` / `+0x180 = 100.0f`, the 1-based frame
+  `+0x178`, the height target `+0x184`, heading drift `+0x188`, home x/z
+  `+0x18C`/`+0x190`, the three cleared dwords `+0x194`..`+0x19C`, the forward
+  speed `+0x1AC`, the turn rate `+0x1B0` and the api/service pair
+  `+0x1B4`/`+0x1B8`/`+0x1BC`.
+- **`Init`** stores the api, sets `m_flags = 0x12`, takes two services
+  (`v59(v50(2))` into `+0x1B8`, `v59(v50(3))` into `+0x1BC`; the second guard
+  re-tests `m_service1`, a copy-paste duplicate the reference keeps), loads
+  `albatros.cff` through `VAPI::v06(1, name)`, and on a valid handle takes
+  `SERVICE::v19(handle, m_11C, m_110)` into `+0x134` and clears `m_128`.
+  Then the fixed block, then four `rand()` draws: forward speed
+  `rand*0.00025*(1/32767)+0.00015`, turn rate `rand*(0.002/32767)-0.001`,
+  `y = (rand%30)*0.1+2.0`, and the turn rate is overwritten by
+  `rand*0.0002*(1/32767)` after the home x/z are cleared.
+- **`Realize`** steps the 100 ms clock; each tick increments the frame
+  unconditionally and wraps it to 1 when `m_handle >= 0 && frame >= m_158`.
+  A 1-in-4096 `rand() & 0xFFF == 0xFFF` spawns the `"seal"` decal through
+  `m_service2->v01("seal", &vec, 0)` from `+0xB4` (a **copy** of the vector is
+  passed; see Residues). The drift timer re-randomises the interval
+  `rand()*10000/32767+10000`, the heading drift
+  `rand*(0.02/32767)-0.01` and the height target `rand*(1.5/32767)+0.5`.
+  `step = (float)delta * m_1AC`; the x/z are advanced along the heading with
+  `sin`/`cos`, the height moves `0.001` per call toward the target, x/z are
+  clamped to home `+-10.0`, and the heading advances by
+  `(float)delta * m_1B0 + m_188`.
+- **`ProcessMessage`** returns -1 on a null message; for `head.type == 0x0E` it
+  stores message `+0x10` into the home x and current x, and `+0x14` into the
+  home z and current z (`m_pos.x = m_18C = value`, so home is written first).
+- **The by-value vector is built through a three-float constructor.** The
+  reference builds `pos(m_B4[0], m_B4[1], m_B4[2])` with x87 loads/stores, then
+  copies it to a second local before the call. Member-wise float assignment
+  makes VC6 forward the three dwords into the argument temp and reuse the
+  incoming argument slot, which costs the 0x18 frame and 60 points on the row.
+- **Constant pool order is first-use-reverse**: 0.00025, 1/32767, 0.00015,
+  0.002/32767, 0.001, 0.1, 2.0, 0.0002 in `Init`, then 10.0, 0.5, 1.5/32767,
+  0.01, 0.02/32767 in `Realize`. The two-multiply `rand` products need a local
+  (`float rnd = (float)rand() * 0.00025f; m_1AC = rnd * (1.0f/32767.0f) + ...`);
+  writing the three factors in one expression lets VC6 fold the two constants
+  into 7.63e-09.
+
+## Residues
+
+1. **`ANIMAL::Init` 0.9915 (effective).** Every instruction has a counterpart;
+   the only difference is the `m_flags = 0x12` store. The reference places it
+   between `push 2` and the `v50` call (inside the argument setup), ours emits
+   it before the vtable load.
+2. **`ANIMAL::Realize` 0.9855.** Two x87 multiply forms: the reference writes
+   `fld st(1); fmulp st(1),st` for the sin product and `fxch st(1); fmulp
+   st(1),st` for the cos product, where ours uses the single-instruction
+   `fmul st(1)`. The stack state and result are identical; the source form
+   (local `step`, inline `(float)delta * m_1AC`, both operand orders) does not
+   move it, so it is the allocator's choice.
+
+## Gotchas
+
+- **The four Entity stubs are ICF survivors and keep the wrong-looking
+  addresses.** In our analysis build `.text` lands f5 at 0x10001050, Init at
+  0x10001060, the folded ret-4 body at 0x10001070 and the folded ret-8 body at
+  0x10001080 - the reference has Init 0x50, f4 0x60, Execute 0x70, f5 0x80.
+  The catalogue must name each *reference* address after the body our PDB keeps
+  (`?Init@Entity` at 0x50, `?f4@Entity` at 0x60, `?Realize@Entity` at 0x70,
+  `?f5@Entity` at 0x80): reccmp pairs by name, so the vtable check compares the
+  same pair on both sides. Naming 0x10001070 `?Execute@Entity` leaves
+  `db.get(ORIG, 0x10001070)` unmatched and the Entity table drops to 11%.
+- **The deleting destructor is named `ANIMAL::??_G` in our PDB** although the
+  body stores the Entity table: ICF keeps the last-compiled name on the folded
+  body. Both names resolve to the same address, so the dtor row matches.
+- **`m_158` is read but never written by the module.** It is the texture frame
+  count the engine (or a base service) fills; the catalogue documents it by
+  offset only.
