@@ -170,9 +170,9 @@ dword FIRE::Realize(dword delta)
 {
     float step = (float)delta * 0.001f;
     FIRE_VEC3 pos = m_pos;
-    dword out = 0;
+    dword out[3] = { 0, 0, 0 };
 
-    m_service->v36(&pos, &out);
+    m_service->v36(&pos, out);
 
     m_timer -= (long)delta;
     if (m_timer > 0)
@@ -184,37 +184,32 @@ dword FIRE::Realize(dword delta)
 
         for (long i = 0; i < count; ++i)
         {
-            long slot = -1;
+            long slot;
 
-            for (long j = 0; j < 50; ++j)
+            for (slot = 0; slot < 50; ++slot)
             {
-                if (m_particles[j].ratio < 1.0f)
-                    continue;
-
-                slot = j;
-                break;
+                if (m_particles[slot].ratio >= 1.0f)
+                    break;
             }
 
-            if (slot < 0)
-                break;
-
-            FIRE_PARTICLE * p = &m_particles[slot];
-
-            p->pos.x = (float)(rand() - 0x3FFF) * 1e-06f + m_B4[0];
-            p->pos.y = (float)(rand() - 0x3FFF) * 1e-06f + m_B4[1];
-            p->pos.z = (float)(rand() - 0x3FFF) * 1e-06f + m_B4[2];
+            if (slot < 50)
+            {
+            m_particles[slot].pos.x = (float)(rand() - 0x3FFF) * 9.155552902484487e-07f + m_B4[0];
+            m_particles[slot].pos.y = (float)(rand() - 0x3FFF) * 9.155552902484487e-07f + m_B4[1];
+            m_particles[slot].pos.z = (float)(rand() - 0x3FFF) * 9.155552902484487e-07f + m_B4[2];
 
             float scale = 0.1f / (float)sqrt(m_dir.x * m_dir.x + m_dir.y * m_dir.y +
                                              m_dir.z * m_dir.z);
 
-            p->vel.x = scale * m_dir.x + (float)(rand() - 0x3FFF) * 1e-06f;
-            p->vel.y = scale * m_dir.y + (float)(rand() - 0x3FFF) * 1e-06f;
-            p->vel.z = scale * m_dir.z + (float)(rand() - 0x3FFF) * 1e-06f;
+            m_particles[slot].vel.x = scale * m_dir.x + (float)(rand() - 0x3FFF) * 9.155552902484487e-07f;
+            m_particles[slot].vel.y = scale * m_dir.y + (float)(rand() - 0x3FFF) * 9.155552902484487e-07f;
+            m_particles[slot].vel.z = scale * m_dir.z + (float)(rand() - 0x3FFF) * 9.155552902484487e-07f;
 
-            p->limit = (dword)(0x9C4 - (long)((float)((rand() - 0x3FFF) * 700) *
-                                              -3.0517582e-05f));
-            p->counter = 0;
-            p->ratio = 0.0f;
+            m_particles[slot].limit = (dword)(0x9C4 - (long)((float)((rand() - 0x3FFF) * 700) *
+                                                             -3.0517582e-05f));
+            m_particles[slot].counter = 0;
+            m_particles[slot].ratio = 0.0f;
+            }
         }
     }
 

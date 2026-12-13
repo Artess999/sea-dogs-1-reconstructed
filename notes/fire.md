@@ -1,7 +1,7 @@
 # FIRE - first round record
 
 Status: **IN PROGRESS** (2026-12-13). 16 module functions, all implemented,
-Accuracy **93.88%**, Progress **93.88%**, Implemented 16/16. `datacmp` 0 issues;
+Accuracy **95.01%**, Progress **95.01%**, Implemented 16/16. `datacmp` 0 issues;
 `verexp` empty; all three vtables 100; Rich set identical including counts
 (`COMPILER-MATCH`). `.rdata`/`.data`/`.reloc` match the reference; `.text` is
 `0x4882` against `0x48e2` (96 bytes, body ordering and the three residues
@@ -11,7 +11,7 @@ below). Structure audit: `gap-unexplained` 0, 0 strong structure-only starts.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **93.88%**, Progress **93.88%**, Implemented 16/16 |
+| `reccmp --nolib` | Accuracy **95.01%**, Progress **95.01%**, Implemented 16/16 |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
@@ -21,7 +21,7 @@ below). Structure audit: `gap-unexplained` 0, 0 strong structure-only starts.
 
 Rows at 100: the constructor, both class tables, every Entity stub,
 `FIRE_BASE::Init/Set6/SetValue/f4`, the base `Realize` stub, the factory and
-`FIRE::Init`. Residues: `f4` 0.6776, `ProcessMessage` 0.7952, `Realize` 0.5483.
+`FIRE::Init`. Residues: `f4` 0.6776, `ProcessMessage` 0.7952, `Realize` 0.7293.
 
 The reference calls `_rand` and `__ftol` directly; both are now LIBRARY rows
 (0x100018f3 / 0x100018cc), without which every call site showed as
@@ -51,7 +51,7 @@ body.
 | 0x10001180 | `Init` (146 B) | `?Init@FIRE@@UAEKPAX@Z` | 100 |
 | 0x10001220 | `f4` (294 B) | `?f4@FIRE@@UAEKKK@Z` | 67.76 |
 | 0x10001350 | `ProcessMessage` (427 B) | `?ProcessMessage@FIRE@@UAEKPAUMESSAGE@@@Z` | 79.52 |
-| 0x10001500 | `Realize` (850 B) | `?Realize@FIRE@@UAEKK@Z` | 54.83 |
+| 0x10001500 | `Realize` (850 B) | `?Realize@FIRE@@UAEKK@Z` | 72.93 |
 
 Vtables: **0x10006098** `FIRE_BASE` (11 slots), **0x100060c4** `Entity`
 (9 slots), **0x100060e8** `FIRE` (11 slots), all 100.
@@ -108,7 +108,9 @@ Vtables: **0x10006098** `FIRE_BASE` (11 slots), **0x100060c4** `Entity`
   logic and the constants are the same.
 - `ProcessMessage` 0.7952: the rotation's FPU evaluation order (the reference
   keeps six sin/cos values on the stack) and the node-id reload.
-- `Realize` 0.5483: the spawn/update loops are right in structure; the `rand`
-  scaling (`0.000153f`, `1e-06f`, `700 * -3.0517582e-05f`) and the
-  int-to-float ratio conversion (`fild qword` / `fidiv dword`) still need
-  rounds.
+- `Realize` 0.7293: two shapes fixed the spawn - the position jitter is
+  `9.155552902484487e-07f` (2^-20 scaled, not `1e-06f`) and the free-slot
+  search is a `for` with `if (slot < 50) { ... }` around the body. What is left
+  is the prologue (the reference copies `m_pos` per component through
+  `fld`/`fstp`, ours through `lea` + `mov`), the `fild qword`/`fidiv` ratio and
+  register picks.
