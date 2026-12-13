@@ -37,6 +37,8 @@ struct MT_PANEL
     ~MT_PANEL();
 
     dword Setup(long handle, RECT rc, SERVICE * owner);
+    dword SetupTextured(long texture, RECT rcA, SERVICE * owner, RECT rcB,
+                        RECT rcC);
     void SetRect(RECT * rc);
     void Draw();
 };

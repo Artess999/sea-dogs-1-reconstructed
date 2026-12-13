@@ -112,7 +112,7 @@ until `Init` constructs the panels, so they have no row yet. `f5`
 Gradient constants in `.rdata`: `0x100090f4` = 0.4, `0x100090f0` = 1.0; the
 faces use `k = 0.4 / (bottom - left)`, with `k`/`k+1` alternating per face.
 
-Current measured state: **14/21 rows, Accuracy 70.49%, Progress 46.99%**
+Current measured state after the panel-layer commit: 14/21 rows at 70.49% (the numbers move with ICF alias flips while the big handlers are still stubs). SetupTextured is now implemented too but unlinked.
 (`reports/reccmp/MESSAGE_TERMINAL.json`). Remaining bodies: `SetupTextured`
 (`0x100011b0`, 334 B), `Init` (`0x100014c0`, 1225 B), `ProcessMessage`
 (`0x10001a90`, 452 B), `f4` (`0x10001c70`, 959 B), plus the f5 catch block and
