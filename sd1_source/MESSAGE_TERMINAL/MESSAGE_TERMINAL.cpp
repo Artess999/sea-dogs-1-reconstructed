@@ -12,6 +12,13 @@ static const float MT_GRADIENT = 0.4000000059604645f;
 static void * g_log = 0;
 static MT_KEYTABLE * g_keytable = 0;
 
+// The vapi event entry (slot 0xB8) is cdecl with the interface as its first
+// stack argument, the same shape the other WS modules use.
+typedef dword (__cdecl * MT_EVENT)(void * api, dword cmd, dword a, dword b,
+                                   dword c);
+
+#define MT_EVENT_OF(iface) (((MT_EVENT *)*(void **)(iface))[0xB8 / 4])
+
 MT_PANEL::MT_PANEL()
 {
     m_owner = 0;
@@ -80,7 +87,6 @@ dword MT_PANEL::Setup(long handle, RECT rc, SERVICE * owner)
 
     float left = (float)m_rectA.left;
     float right = (float)m_rectA.right;
-    float bottom = (float)m_rectA.bottom;
     float top = (float)m_rectA.top;
     float span = (float)(m_rectA.bottom - m_rectA.left);
 
@@ -112,13 +118,11 @@ dword MT_PANEL::Setup(long handle, RECT rc, SERVICE * owner)
     m_face[5].a = k + 1.0f;
     m_face[5].b = k + 1.0f;
 
-    (void)bottom;
-
     return 1;
 }
 
-// Place the panel on a rectangle with two texture sub-rectangles (the source
-// rect and the target rect) and recompute the gradient ends.
+// Place the panel on a rectangle with two texture sub-rectangles and recompute
+// the gradient ends.
 dword MT_PANEL::SetupTextured(long texture, RECT rcA, SERVICE * owner,
                               RECT rcB, RECT rcC)
 {
@@ -153,6 +157,7 @@ dword MT_PANEL::SetupTextured(long texture, RECT rcA, SERVICE * owner,
 void MT_PANEL::SetRect(RECT * rc)
 {
     m_rectA = *rc;
+
     m_face[0].x = (float)m_rectA.left;
     m_face[0].y = (float)m_rectA.right;
     m_face[1].x = (float)m_rectA.left;
@@ -184,8 +189,96 @@ MESSAGE_TERMINAL::~MESSAGE_TERMINAL()
 
 dword MESSAGE_TERMINAL::Init(void * api)
 {
-    (void)api;
-    return 0;
+    MT_API * a = (MT_API *)api;
+
+    m_api = (VAPI *)api;
+
+    if (!api)
+        return 0;
+
+    try
+    {
+        g_log = (void *)a->v12();
+
+        m_88 = a->v60(0xFFFFFFFF);
+
+        if (!m_88)
+            return 0;
+
+        g_keytable = (MT_KEYTABLE *)MT_EVENT_OF(m_88)(m_88, 0xBD4, 3, 0, 0);
+
+        m_serviceA = a->v59(a->v50(), 2);
+
+        if (!m_serviceA)
+            return 0;
+
+        m_serviceB = a->v59(a->v50(), 3);
+
+        if (!m_serviceB)
+            return 0;
+
+        m_flags |= 1;
+
+        m_50 = (dword)MT_EVENT_OF(m_88)(m_88, 0xBC5, 5, m_id, 0);
+        m_7A0 = m_50;
+
+        long size[2];
+        a->v29(size);
+
+        dword texture = ((MT_API *)m_serviceA)->v06("icons\\message_terminal.tf");
+
+        RECT rc = {0, 0, 0x100, 0x32};
+        OffsetRect(&rc, 5, 5);
+
+        RECT rcB = {0, 1, 0x100, 0x34};
+        RECT rcC = {0, 1, 0x100, 0x40};
+
+        m_rect = rc;
+
+        m_panel0.SetupTextured((long)texture, rc, (SERVICE *)m_serviceA, rcB, rcC);
+
+        texture = ((MT_API *)m_serviceA)->v06("icons\\message_terminal_ext.tf");
+
+        RECT rc1 = {0, 0, 0x80, 0x32};
+        OffsetRect(&rc1, 0xFD, 5);
+
+        m_rect2 = rc1;
+
+        m_panel1.SetupTextured((long)texture, rc1, (SERVICE *)m_serviceA, rcB, rcC);
+
+        m_94 = (long)((MT_API *)api)->v87(2, 0x0A, "arial");
+
+        memset(m_lines, 0, 0x300);
+
+        m_79C = 1;
+        m_798 = 0;
+
+        ((MT_API *)api)->v62(1, m_id, 0);
+
+        RECT rc2 = {0, 0, 0x40, 0x32};
+        OffsetRect(&rc2, 5, 5);
+
+        texture = ((MT_API *)m_serviceA)->v06("icons\\time_a.tf");
+
+        m_panel2.SetupTextured((long)texture, rc2, (SERVICE *)m_serviceA, rcB, rcC);
+
+        texture = ((MT_API *)m_serviceA)->v06("icons\\uskorenie_frame1.tf");
+
+        m_panel3.SetupTextured((long)texture, rc2, (SERVICE *)m_serviceA, rcB, rcC);
+
+        return 1;
+    }
+    catch (int e)
+    {
+        ((MT_LOG *)g_log)->v01((void *)&e);
+        ((MT_LOG *)g_log)->v01((void *)">MESSAGE_TERMINAL::Init(void * _API)");
+        throw;
+    }
+    catch (...)
+    {
+        ((MT_LOG *)g_log)->v01((void *)">MESSAGE_TERMINAL::Init(void * _API)");
+        throw;
+    }
 }
 
 dword MESSAGE_TERMINAL::f4(dword delta, dword code)
@@ -218,16 +311,73 @@ dword MESSAGE_TERMINAL::f5(dword msg, dword wparam, dword lparam)
                 m_7A4 = 0;
         }
     }
+    catch (int e)
+    {
+        ((MT_LOG *)g_log)->v01((void *)&e);
+        ((MT_LOG *)g_log)->v01((void *)"MESSAGE_TERMINAL::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)");
+        throw;
+    }
     catch (...)
     {
+        ((MT_LOG *)g_log)->v01((void *)"MESSAGE_TERMINAL::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)");
         throw;
     }
 
     return 0;
 }
 
+// Add one line to the terminal and measure the block height.
 dword MESSAGE_TERMINAL::ProcessMessage(MESSAGE * message)
 {
-    (void)message;
+    if (!message)
+        return 0;
+
+    MESSAGE_HEAD head = message->head;
+
+    if (head.type != 0x0E)
+        return 0;
+
+    char * text = (char *)message + 0x14;
+
+    try
+    {
+        if (m_798 < 3)
+        {
+            strcpy(&m_lines[m_798 << 8], text);
+            ++m_798;
+        }
+        else
+        {
+            for (long i = 0; i < 2; ++i)
+                strcpy(&m_lines[i << 8], &m_lines[(i + 1) << 8]);
+
+            strcpy(&m_lines[2 << 8], text);
+        }
+
+        m_7A8 = 0;
+
+        for (long i = 0; i < m_798; ++i)
+        {
+            ((MT_API *)m_api)->v17(m_94, &m_lines[i << 8]);
+            ((MT_API *)m_api)->v88(m_94);
+
+            long h = (long)((MT_API *)m_api)->v93(&m_lines[i << 8]) + 2;
+
+            if (h > m_7A8)
+                m_7A8 = h;
+        }
+    }
+    catch (int e)
+    {
+        ((MT_LOG *)g_log)->v01((void *)&e);
+        ((MT_LOG *)g_log)->v01((void *)"MESSAGE_TERMINAL::ProcessMessage(LPBYTE pMData)");
+        throw;
+    }
+    catch (...)
+    {
+        ((MT_LOG *)g_log)->v01((void *)"MESSAGE_TERMINAL::ProcessMessage(LPBYTE pMData)");
+        throw;
+    }
+
     return 0;
 }
