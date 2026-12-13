@@ -28,13 +28,13 @@ public:
     virtual void v17();
     virtual void v18();
     virtual double v19(dword handle, float * a, float * b);
-    virtual void v20();
+    virtual long v20(dword handle);
     virtual void * v21(float * a, float * b, dword c, dword d);
     virtual void v22();
     virtual void v23();
     virtual void v24();
     virtual void v25();
-    virtual void v26();
+    virtual void v26(dword id);
     virtual dword v27(dword a, dword b);
     virtual dword v28(dword a, dword * out);
     virtual void * v29();

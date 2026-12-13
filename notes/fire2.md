@@ -1,0 +1,126 @@
+# Fire2 - first round record
+
+Status: **IN PROGRESS** (2026-12-13). 16 module functions, all implemented,
+Accuracy **99.34%**, Progress **99.34%**, Implemented 16/16. `datacmp` 0 issues;
+`verexp` empty; all three vtables 100; Rich set identical including counts
+(`COMPILER-MATCH`). `.text` `0x45f2` on both sides, `.rdata` `0x8cb` and `.data`
+`0xd40` equal the reference; `.reloc` `0x570` against `0x572` (552 entries on
+both sides, three sit at a different RVA, all in the CRT region). Structure
+audit: `gap-unexplained` 0, 0 strong structure-only starts, and no `code` /
+`unclassified` span inside the module range `0x10001000 .. 0x10001589`.
+
+## Numbers
+
+| run | value |
+|---|---|
+| `reccmp --nolib` | Accuracy **99.34%**, Progress **99.34%**, Implemented 16/16 |
+| `datacmp --all` | 0 variables, 0 issues |
+| `verexp` | empty |
+| `vtable` | 3 tables, 100% |
+| `.text` | ours `0x45f2`, reference `0x45f2` |
+| `.rdata` / `.data` | identical (`0x8cb` / `0xd40`) |
+| `.reloc` | ours `0x570`, reference `0x572` |
+| toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich identical including counts (39 / 1 / 40 / 3 / 2 / 9 / 5) |
+| `build_debug_vc6.py` | `.text 0x45f2 bytes on both sides` |
+
+Rows at 100: the constructor, every Entity stub, `FIRE2_BASE::Init/Set6/
+SetValue/f4`, the base `Realize`/`ProcessMessage` pair (one body), the factory,
+`FIRE2::Init`, `FIRE2::f4`, `FIRE2::Realize` and the three tables. Residue:
+`ProcessMessage` 0.8947 (instruction order only).
+
+## Inventory
+
+`python tools/recon/ref_inventory.py --target Fire2`: 125 bodies, **16 module**,
+109 library, **0 unknown**; export `0x10001130`. IDA 125 / Ghidra 102,
+crosscheck ok (24 IDA-only). `--check-catalogue` reports no missing module body.
+
+| ref address | body | our symbol | row |
+|---|---|---|---|
+| 0x10001000 | `FIRE2_BASE` constructor (69 B) | `??0FIRE2_BASE@@QAE@XZ` | 100 |
+| 0x10001050 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
+| 0x10001060 | `xor eax,eax; ret 8` | `?CreateState@Entity@@UAEKKK@Z` | 100 |
+| 0x10001070 | `xor eax,eax; ret 4` | `?Execute@Entity@@UAEKK@Z` | 100 |
+| 0x10001080 | `ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | 100 |
+| 0x10001090 | `m_flags = 0x10` | `?Init@FIRE2_BASE@@UAEKPAX@Z` | 100 |
+| 0x100010a0 | `ret 4`, returns 0 | `?Realize@FIRE2_BASE@@UAEKK@Z` | 100 |
+| 0x100010b0 | six dwords into `+0x140` | `?Set6@FIRE2_BASE@@UAEKKKKKKK@Z` | 100 |
+| 0x10001100 | `m_pos[index] = value` | `?SetValue@FIRE2_BASE@@UAEKKM@Z` | 100 |
+| 0x10001120 | `mov eax,1; ret 8` | `?f4@FIRE2_BASE@@UAEKKK@Z` | 100 |
+| 0x10001130 | `CreateEntity`, `new 0x184`, **no argument** | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
+| 0x10001160 | deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
+| 0x10001180 | `Init` (380 B) | `?Init@FIRE2@@UAEKPAX@Z` | 100 |
+| 0x10001300 | `f4` (257 B) | `?f4@FIRE2@@UAEKKK@Z` | 100 |
+| 0x10001410 | `ProcessMessage` (237 B) | `?ProcessMessage@FIRE2@@UAEKPAUMESSAGE@@@Z` | 89.47 |
+| 0x10001500 | `Realize` (137 B) | `?Realize@FIRE2@@UAEKK@Z` | 100 |
+
+Vtables: **0x100060a0** `FIRE2_BASE` (11 slots), **0x100060cc** `Entity`
+(9 slots), **0x100060f0** `FIRE2` (11 slots), all 100.
+
+The three tables share one deleted-destructor body at `0x10001160`, the same
+shape FIRE has: the derived classes declare no destructor, so `entity.h`'s
+inline virtual destructor supplies the only `??_G` body and every table's slot 0
+points at it.
+
+## Contract facts
+
+- **The export takes no argument** (`?CreateEntity@@YAPAVEntity@@XZ`), the FIRE
+  shape rather than the `PAD` form the other modules use.
+- **Object 0x184.** `+0x140`/`+0x14C` the two float[3] the base setters write
+  (`m_pos`, `m_dir`), `+0x0C` `m_flags`, `+0x10` the `svecha%d.cff` texture
+  handle (the base constructor's `-1` is overwritten here, so `Init` has no
+  handle check, unlike FIRE), `+0x158` a byte texture selector, `+0x15C`/
+  `+0x160` the `fire3.tf`/`fire4.tf` handles, `+0x168` the "ready" flag,
+  `+0x16C` the frame (0..15, the draw's last argument), `+0x170` the generation
+  (0..15), `+0x174` the millisecond accumulator, `+0x178` a float height,
+  `+0x17C` the api, `+0x180` the service.
+- **`Init`** stores the api, asks `v50(2)`/`v59` for the service, sets
+  `m_flags = 0x13`, picks one of two candle textures with
+  `(float)rand() * (1.0f/32767.0f) > 0.5f`, and on success loads
+  `svecha0.cff`/`svecha1.cff` through `VAPI::v06(1, name)`. With a valid handle
+  it takes the frame-scale float from `SERVICE::v19(handle, m_11C, m_110)` into
+  `+0x134` and zeroes `m_128[3]`. A `-1` from either `fire3.tf` or `fire4.tf`
+  (both through `SERVICE::v06`) fails the call. Finally `+0x178 = 0.07f` and the
+  four counters/flag are cleared.
+- **`f4`** builds `(m_pos.x, m_pos.y + m_178, m_pos.z)` **as a struct local**
+  (that is what puts `px` at the frame's lowest slot and `pz` at the highest;
+  three separate float locals come out reversed and cost 5 points), calls
+  `SERVICE::v26(m_id)`, returns -1 until the message pass has set `+0x168`,
+  then five `v27` device states (`0x0F,0`, `0x1B,1`, `0x13,0x0A`, `0x14,2`,
+  `0x0E,0`), one `v11(x, y, z, 0.05f, m_texture[m_158], 1.0f, 4, 4, m_16C)`
+  and the two restoring states (`0x0E,1`, `0x1B,0`).
+- **`ProcessMessage`** returns -1 on a null message; for `head.type == 0x0E` it
+  copies three floats from `+0x10` into `m_pos`, sets `m_dir = (0,1,0)`, asks
+  `SERVICE::v20(m_handle)` for the frame count and walks the frames with
+  `SERVICE::v21(&a, &b, m_handle, i)` until a frame named `"up"` is found, then
+  stores `frame->value + 0.025f` into `+0x178`. Every path in the branch ends
+  with `+0x168 = 1`.
+- **`Realize`** returns -1 until `+0x168`, adds the delta to `+0x174`, and every
+  100 ms steps the frame at `+0x16C` (16 frames), then the generation at
+  `+0x170` (16 generations, which sets `m_158 = 1` and returns 0 - the engine
+  drops the entity). Clearing the generation clears `m_158` again.
+- **The `"up"` compare is `memcmp(name, "up", 3)`.** `strcmp` with the same
+  argument produces the VC6 *intrinsic* byte loop (`mov dl,[eax] ... sbb`),
+  while the reference has the compact `mov edi, "up"; lea esi, [eax+0x24];
+  mov ecx, 3; xor edx, edx; repe cmpsb`, which is `memcmp`'s constant-size
+  expansion. A probe TU with `/FA` settled it.
+- **The texture pick must be `if (float > 0.5f) x = 0; else x = 1;`.** The
+  plain `bool x = expr;` form materialises *true* as the default (`mov
+  byte [slot], 1; jne; mov byte [slot], 0`) at 97.30; the if/else with the
+  **zero branch first** gives the reference's `mov byte [slot], bl; je; mov
+  byte [slot], 1`. Both forms keep the frame at `0x108` and share the slot with
+  the `_rand` temporary; the `if (x) = 1; else = 0` order does not.
+- **`memset(m_128, 0, 0x0C)`**, not three `= 0.0f` stores: the `/Oi` inline
+  expansion is the reference's `lea ecx,[esi+0x128]; xor eax,eax;` plus three
+  dword stores.
+
+## Residues
+
+- `ProcessMessage` 0.8947: every instruction has a counterpart and the register
+  roles match (`ebx` = this, `ebp` = frame index). What is left is placement
+  only: the reference materialises `values = &message->reserved` in the prologue
+  (`add eax,0x10` before the head copy) and reads `[eax]`/`[eax+4]`, ours folds
+  `+0x10` into the first load and adds afterwards; three scheduler slots follow
+  from that (`push edi` and the `v20` vtable load, and `mov ecx,3` in front of
+  the `memcmp` body). Declaring the pointer before the head copy reproduces the
+  reference's `add` but hands the message parameter to `ecx`, and the row drops
+  to 0.5828 - the allocator chooses, not the source.
