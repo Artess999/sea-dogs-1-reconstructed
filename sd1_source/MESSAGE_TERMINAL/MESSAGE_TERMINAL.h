@@ -183,6 +183,7 @@ public:
     virtual ~MESSAGE_TERMINAL();
 
     virtual dword Init(void * api);
+    virtual dword Realize(dword delta);
     virtual dword f4(dword delta, dword code);
     virtual dword f5(dword msg, dword wparam, dword lparam);
     virtual dword ProcessMessage(MESSAGE * message);

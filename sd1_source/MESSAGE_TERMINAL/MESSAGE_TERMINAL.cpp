@@ -126,6 +126,12 @@ dword MESSAGE_TERMINAL::Init(void * api)
 
 // Realize: switch the panel textures on, draw the visible panels, and pump the
 // three text lines through the frame.
+dword MESSAGE_TERMINAL::Realize(dword delta)
+{
+    (void)delta;
+    return 0;
+}
+
 dword MESSAGE_TERMINAL::f4(dword delta, dword code)
 {
     (void)delta;
