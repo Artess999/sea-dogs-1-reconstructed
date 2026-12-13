@@ -202,8 +202,8 @@ dword MESSAGE_TERMINAL::f4(dword delta, dword code)
             m_panel0.SetRect(&rc);
 
             float left = (float)rc.left;
-            float top = (float)rc.top;
             float right = (float)rc.right;
+            float top = (float)rc.top;
             float bottom = (float)rc.bottom;
 
             if (m_7A8 >= 0xFA)
@@ -214,6 +214,7 @@ dword MESSAGE_TERMINAL::f4(dword delta, dword code)
                     OffsetRect(&rc2, 0x42, 0);
 
                 m_panel1.SetRect(&rc2);
+                right = (float)rc2.right;
 
                 if (m_7A8 >= 0x172)
                 {
@@ -224,13 +225,17 @@ dword MESSAGE_TERMINAL::f4(dword delta, dword code)
                         OffsetRect(&rc3, 0x42, 0);
 
                     m_panel1.SetRect(&rc3);
+                    right = (float)rc3.right;
                 }
             }
 
+            top = top + 3.0f;
+
             RECT clip;
-            clip.left = (long)(left + 10.0f);
-            clip.top = (long)(top + 3.0f);
+            long x = (long)(left + 10.0f);
+            clip.left = x;
             clip.right = (long)right;
+            clip.top = (long)top;
             clip.bottom = (long)bottom;
 
             ((MT_API *)m_api)->v22(&clip);
@@ -239,7 +244,7 @@ dword MESSAGE_TERMINAL::f4(dword delta, dword code)
 
             for (long j = 0; j < 3; ++j)
             {
-                ((MT_API *)m_api)->v94((dword)clip.left, (long)top,
+                ((MT_API *)m_api)->v94((dword)x, (long)top,
                        &m_lines[j << 8]);
 
                 top = (float)(long)((MT_API *)m_api)->v92() + top;
