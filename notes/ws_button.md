@@ -11,7 +11,7 @@ next round.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.66%**, Progress **90.61%**, Implemented 15/16 |
+| `reccmp --nolib` | Accuracy **96.70%**, Progress **90.61%**, Implemented 15/16 |
 | toolchain | reference has **two** module objects (0x0b/8447) and **5** LNK 5.12 entries (0x13/8034) against 3 in the other WS modules; fingerprint SP3 |
 
 ## Inventory
@@ -33,7 +33,7 @@ next round.
 | 0x10001330 | `Realize` (191 B) | `?Realize@WS_BUTTON@@UAEKK@Z` | 98.39 |
 | 0x100013f0 | slot 4, draw pass (503 B) | `?f4@WS_BUTTON@@UAEKKK@Z` | 92.52 |
 | 0x100015f0 | `SetText` (291 B) | `?SetText@WS_BUTTON@@QAEXXZ` | 84.56 |
-| 0x10001720 | `ProcessMessage` (503 B) | `?ProcessMessage@WS_BUTTON@@UAEKPAUMESSAGE@@@Z` | 85.08 |
+| 0x10001720 | `ProcessMessage` (503 B) | `?ProcessMessage@WS_BUTTON@@UAEKPAUMESSAGE@@@Z` | 85.71 |
 | 0x10001940 | slot 5, mouse (383 B) | `?f5@WS_BUTTON@@UAEKKKK@Z` | 89.29 |
 
 Vtable at **0x100060a0** (Entity's at 0x100060c4): slot 0 = the deleting
@@ -221,6 +221,17 @@ Three shapes that did **not** move the frame, for the record: hoisting
 `long fontH = *(long *)(g_widget + 0x1314)` (0.5455), a function-scope
 `long width;` (no change), and a block-local `long h2` for the doubled height
 (no change).
+
+## CRT calls need their own LIBRARY markers
+
+`ProcessMessage`'s 0x38B case sat at 0.8508 partly because the reference
+`call _strncpy` was unannotated and compared as a raw offset. The module calls
+six CRT functions and each needs a marker at its own reference address (from
+`reports/inventory/WS_BUTTON.json`): `_strncpy` 0x10001b50, `_memset`
+0x100035c0, `_memcpy` 0x10003620, `_strlen` 0x10003960, plus `??2` 0x10001b30 and
+`??3` 0x10001b3e. With them the row is 0.8571. The rest of its diff is the
+prologue again: our build saves `esi`/`edi` before the NULL check, the reference
+after it.
 
 ## Next
 
