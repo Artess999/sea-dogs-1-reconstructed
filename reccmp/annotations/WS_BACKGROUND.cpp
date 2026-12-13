@@ -60,7 +60,7 @@ int __winver;
 int __winmajor;
 // GLOBAL: WS_BACKGROUND 0x100089cc
 int __winminor;
-// GLOBAL: WS_BACKGROUND 0x10008edc
+// GLOBAL: WS_BACKGROUND 0x10008e7c
 void * __pRawDllMain;
 
 // VTABLE: WS_BACKGROUND 0x10007098

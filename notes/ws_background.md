@@ -1,7 +1,7 @@
 # WS_BACKGROUND — first round record
 
 Status: **IN PROGRESS** (2026-12-13). 19 rows (18 module functions + the CRT
-startup), all implemented, Accuracy **90.25%**, Progress **90.25%**; `datacmp`
+startup), all implemented, Accuracy **90.39%**, Progress **90.39%**; `datacmp`
 0 issues (5 globals, raw compare); both vtables 100; `.text` `0x56b2` on both
 sides; Rich set identical including counts (`COMPILER-MATCH`, two module objects
 like `WS_VMENU`).
@@ -10,7 +10,7 @@ like `WS_VMENU`).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **90.25%**, Progress **90.25%**, Implemented 19/19 |
+| `reccmp --nolib` | Accuracy **90.39%**, Progress **90.39%**, Implemented 19/19 |
 | `datacmp --all` | 0 issues, 5 variables |
 | analysis vs accepted `.text` | `0x5b22` both |
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`; Rich identical including counts (39 / 1 / 45 / 3 / **2** / 9 / 3) |
@@ -37,11 +37,33 @@ like `WS_VMENU`).
 | 0x10001bf0 | band layout (1120 B) | `?QuadBand@WS_BACKGROUND@@QAEXXZ` | 28.85 |
 | 0x10002070 | quad pass (387 B) | `?DrawQuads@WS_BACKGROUND@@QAEXXZ` | 100 |
 | 0x10002200 | `ret 0Ch` (slot 5) | `?f5@WS_BACKGROUND@@UAEKKKK@Z` | 100 |
+| 0x10002400 | `__DllMainCRTStartup@12` | (CRT, auto-matched) | 100 |
 
 `0x10001944` (28 B) is **not** a function: it is the 22-byte switch index table
 of `ProcessMessage` (`0 1 2 3 4 5 11 6 11 …`), followed by the jump table at
 0x10001914. Same IDA trap as `WS_VMENU`'s slot 5, but here the inventory only
 reports it as one `unknown` body.
+
+## `__DllMainCRTStartup@12` and the `__pRawDllMain` marker
+
+The startup body was at 97.26% with the only difference being
+`mov eax, [<OFFSET>]` against `mov eax, [__pRawDllMain]`: the GLOBAL marker had
+been copied from `WS_VCHECK`/`WS_VRADIO`, where this module-level pointer really
+is at **0x10008edc**. In `WS_BACKGROUND` the reference reads **0x10008e7c**, and
+in `WS_VMENU` **0x10008e5c** — each module's `.data` block sits at its own
+offset, so the address has to be read from the reference per module:
+
+| module | `__pRawDllMain` | `cmp [x], 0` operand |
+|---|---|---|
+| `WS_BACKGROUND` | 0x10008e7c | 0x1000893c |
+| `WS_VMENU` | 0x10008e5c | 0x10008910 |
+| `WS_VCHECK` / `WS_VRADIO` | 0x10008edc | 0x10008990 |
+
+With the address right the row is 1.0000 in all four modules (`reccmp --verbose`
+prints `OK!` for the startup in `WS_VMENU`, `WS_VCHECK` and `WS_VRADIO`, where a
+marked LIBRARY row that is perfect is no longer listed). The `--nolib` total only
+moves in `WS_BACKGROUND`, because its startup is auto-matched (no marker) and
+therefore counts: 90.25 -> 90.39.
 
 ## Object (0xA18)
 

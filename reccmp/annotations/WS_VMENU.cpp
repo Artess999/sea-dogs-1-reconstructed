@@ -43,8 +43,6 @@
 // LIBRARY: WS_VMENU 0x10001ccd SYMBOL
 // ??3@YAXPAX@Z
 
-// LIBRARY: WS_VMENU 0x10001d80 SYMBOL
-// __DllMainCRTStartup@12
 // LIBRARY: WS_VMENU 0x10001d90 SYMBOL
 // __DllMainCRTStartup@12
 
@@ -59,7 +57,7 @@ int __winver;
 int __winmajor;
 // GLOBAL: WS_VMENU 0x100089cc
 int __winminor;
-// GLOBAL: WS_VMENU 0x10008edc
+// GLOBAL: WS_VMENU 0x10008e5c
 void * __pRawDllMain;
 
 // VTABLE: WS_VMENU 0x10007098
