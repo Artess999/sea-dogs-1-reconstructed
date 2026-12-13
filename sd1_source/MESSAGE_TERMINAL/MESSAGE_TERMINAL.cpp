@@ -203,6 +203,7 @@ dword MESSAGE_TERMINAL::f4(dword delta, dword code)
 
             float left = (float)rc.left;
             float top = (float)rc.top;
+            float right = (float)rc.right;
             float bottom = (float)rc.bottom;
 
             if (m_7A8 >= 0xFA)
@@ -229,8 +230,8 @@ dword MESSAGE_TERMINAL::f4(dword delta, dword code)
             RECT clip;
             clip.left = (long)(left + 10.0f);
             clip.top = (long)(top + 3.0f);
-            clip.right = (long)bottom;
-            clip.bottom = (long)(bottom + 3.0f);
+            clip.right = (long)right;
+            clip.bottom = (long)bottom;
 
             ((MT_API *)m_api)->v22(&clip);
             ((MT_API *)m_api)->v88(m_94);
@@ -238,7 +239,7 @@ dword MESSAGE_TERMINAL::f4(dword delta, dword code)
 
             for (long j = 0; j < 3; ++j)
             {
-                ((MT_API *)m_api)->v94((dword)(long)(top + 3.0f), (long)clip.left,
+                ((MT_API *)m_api)->v94((dword)clip.left, (long)top,
                        &m_lines[j << 8]);
 
                 top = (float)(long)((MT_API *)m_api)->v92() + top;
