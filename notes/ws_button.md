@@ -11,7 +11,7 @@ next round.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **65.21%**, Progress **35.21%**, Implemented 9/16 |
+| `reccmp --nolib` | Accuracy **90.17%**, Progress **73.26%**, Implemented 13/16 |
 | toolchain | reference has **two** module objects (0x0b/8447) and **5** LNK 5.12 entries (0x13/8034) against 3 in the other WS modules; fingerprint SP3 |
 
 ## Inventory
@@ -20,25 +20,28 @@ next round.
 
 | ref address | body | our symbol | row |
 |---|---|---|---|
-| 0x10001000 | `RECT_F::IsInside(long, long)` (62 B) | `?IsInside@RECT_F@@QAEKJJ@Z` | not emitted yet |
-| 0x10001040 | `CreateEntity` (`new 0x10F4`) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 91.67 |
-| 0x10001070 | `Update` (207 B) | marker only | not ported |
+| 0x10001000 | `RECT_F::IsInside(long, long)` (62 B) | `?IsInside@RECT_F@@QAEKJJ@Z` | 60.38 |
+| 0x10001040 | `CreateEntity` (`new 0x10F4`) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
+| 0x10001070 | `WS_BOX::Set(RECT_F)` (207 B) | `?Set@WS_BOX@@QAEXURECT_F@@@Z` | 100 |
 | 0x10001140 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | unlisted (perfect LIBRARY-style row) |
-| 0x10001150 | `ret 4` | `?LoadState@Entity@@UAEKK@Z` | 100 |
+| 0x10001150 | `ret 4` (folded, kept as `Execute`) | `?Execute@Entity@@UAEKK@Z` | 100 |
 | 0x10001160 | `ret 8` | `?CreateState@Entity@@UAEKKK@Z` | 100 |
 | 0x10001170 | `ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | — |
 | 0x10001180 | deleting `Delete` of `Entity` | `?Delete@Entity@@UAEKK@Z` | — |
-| 0x100011a0 | `Delete` (73 B) | `?Delete@WS_BUTTON@@UAEKK@Z` | 85.11 |
-| 0x100011f0 | `Init` (318 B) | `?Init@WS_BUTTON@@UAEKPAX@Z` | 93.62 |
-| 0x10001330 | `Layout` (191 B) | marker only | not ported |
-| 0x100013f0 | slot 4 (503 B) | `?f4@WS_BUTTON@@UAEKKK@Z` | 0.00 |
-| 0x100015f0 | `SetText` (291 B) | marker only | not ported |
-| 0x10001720 | `ProcessMessage` (503 B) | `?ProcessMessage@WS_BUTTON@@UAEKPAUMESSAGE@@@Z` | 1.26 |
-| 0x10001940 | `Draw` (383 B) | `?Draw@WS_BUTTON@@QAEXXZ` | 0.00 |
+| 0x100011a0 | `Delete` (73 B) | `?Delete@WS_BUTTON@@UAEKK@Z` | 89.36 |
+| 0x100011f0 | `Init` (318 B) | `?Init@WS_BUTTON@@UAEKPAX@Z` | 100 |
+| 0x10001330 | `Realize` (191 B) | `?Realize@WS_BUTTON@@UAEKK@Z` | 98.39 |
+| 0x100013f0 | slot 4, draw pass (503 B) | `?f4@WS_BUTTON@@UAEKKK@Z` | 70.31 |
+| 0x100015f0 | `SetText` (291 B) | `?SetText@WS_BUTTON@@QAEXXZ` | 84.56 |
+| 0x10001720 | `ProcessMessage` (503 B) | `?ProcessMessage@WS_BUTTON@@UAEKPAUMESSAGE@@@Z` | 85.08 |
+| 0x10001940 | slot 5, mouse (383 B) | `?f5@WS_BUTTON@@UAEKKKK@Z` | 84.07 |
 
 Vtable at **0x100060a0** (Entity's at 0x100060c4): slot 0 = the deleting
-destructor (0x100011a0), 1 = `Init`, 2/7 = `ret 4`, 3 = `Layout`, 4 = `f4`,
-5 = `Draw`, 6 = `ProcessMessage`, 8 = `ret 8`.
+destructor (0x100011a0), 1 = `Init`, 2/7 = the folded `ret 4` body, 3 =
+**`Realize`**, 4 = `f4`, 5 = **`f5`**, 6 = `ProcessMessage`, 8 = `ret 8`. The two
+non-Entity bodies are overrides, not invented members: naming them `Layout`/`Draw`
+left slots 3 and 5 at the base bodies and the table at 77.78%; with
+`Realize`/`f5` it is 100.
 
 ## Object (0x10F4)
 
@@ -98,12 +101,41 @@ scores 77.78%. Rename them to `Realize(dword delta)` and `f5(dword, dword, dword
 and both the rows and the table line up. `Update` (0x10001070) and `SetText`
 (0x100015f0) stay plain members.
 
+## Semantics recovered
+
+- **`WS_BOX::Set(RECT_F)`** (0x10001070, `ret 10h`) is a free-standing 0xC0-byte
+  box the draw pass builds on the stack: six faces with `color 0xFFFFFF`,
+  `back 0xFF000000`, `u 0.99999`, `v 0.5`; then `x/y` from the rectangle
+  (0 left/top, 1 left/bottom, 2 right/top, 3 right/top, 4 left/bottom,
+  5 right/bottom) and `a/b` = the corner being painted (0/0, 0/1, 1/0, 1/0, 0/1,
+  1/1).
+- **`SetText()`** (0x100015f0, no arguments) recomputes `m_rect.bottom`
+  (flags 0x80/2/4: font height, `m_10CC * 0.0054 + 8`, `fontHeight*2 + 4`), then
+  with flag 0x100 `m_rect.right = m_rect.left + (m_10C8 * 0.0054 + 4 or 0) +
+  (v17(0, text) + 12)`, and finally divides both into `m_textRect` by `m_10C8`
+  and `m_10CC` before handing it out as the 0x387 `"s"` payload.
+- **`f4`** (0x100013f0) is the visible pass: `v23(rect, 0)`, the 0x2/0x4 top
+  adjustments (`m_10CC * 0.0027 + 4`, `fontHeight*2`), then for state 1/2 a
+  border box inset by 3 and 1 pixels drawn as two `v12` calls of three faces, and
+  the centred text through `v17`/`v21` (font 0 when `m_108C == 1`, else 1).
+- **`f5`** (0x10001940) is a six-case mouse state machine on `msg - 0x200`:
+  0x200 hover (`m_108C = inside [+1 when a repeat is armed]`), 0x201/0x204 press
+  (`m_10A0 = -300`, `m_10BC = 10` on the right button, state 2), 0x202/0x205
+  release (0x38D event with the repeat counter, state 0/1), 0x203 is the default.
+- **`ProcessMessage`** answers 0x385 (flags + event), 0x387 (rect, scaled by
+  `m_10C8`/`m_10CC`, then `SetText`, `m_10C4 = 1`), 0x388 (text + event, sets
+  flag 4), 0x38A (`m_10E8`/`m_10F0`, the owner), 0x38B (`strncpy` into
+  `m_data`); 0x386 and 0x389 are the default. The tail of every other case is
+  `SetText()`.
+
 ## Next
 
-1. `Update` (0x10001070), `Layout` (0x10001330), `SetText` (0x100015f0),
-   `f4` (0x100013f0), `ProcessMessage` (0x10001720) and `Draw` (0x10001940) —
-   the six bodies still empty, 2.3 KB in total.
-2. The unemitted markers resolve by themselves once something calls those
-   bodies, as with `WS_BACKGROUND::Faces`.
-3. `CreateEntity` 0.9167: the reference writes the vptr and the two `-1` fields
-   with `or ecx,-1` held across all three stores; ours reloads the constant.
+1. Tighten the five remaining rows: `f4` 70.31, `IsInside` 60.38, `f5` 84.07,
+   `SetText` 84.56, `Delete` 89.36, `ProcessMessage` 85.08.
+2. The three base-stub rows need `entity.h` to emit `Entity::Init`,
+   `Entity::f5` and `Entity::Delete` in this module (or the catalogue to accept
+   their absence as debt).
+3. Toolchain: `COUNT-DIFF` `0x10000 40/39`, `0xa1fe8 45/39` — our link pulls one
+   fewer unmarked CRT object and six fewer `0xa1fe8` objects than the reference,
+   which is the same signal `WS_BACKGROUND` showed before its bodies were
+   complete; re-check at the end.
