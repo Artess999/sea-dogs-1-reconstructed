@@ -138,10 +138,17 @@ dword FIRE::f4(dword a, dword b)
     (void)a;
     (void)b;
 
-    FIRE_VEC3 pos = m_pos;
-    dword out = 0;
+    float px = m_pos.x;
+    float py = m_pos.y;
+    float pz = m_pos.z;
+    dword out[3] = { 0, 0, 0 };
+    FIRE_VEC3 pos;
 
-    m_service->v36(&pos, &out);
+    pos.x = px;
+    pos.y = py;
+    pos.z = pz;
+
+    m_service->v36(&pos, out);
 
     m_service->v27(0x1B, 1);
     m_service->v27(0x13, 0x0A);
