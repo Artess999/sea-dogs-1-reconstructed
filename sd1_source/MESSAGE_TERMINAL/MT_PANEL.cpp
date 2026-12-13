@@ -6,8 +6,6 @@
 #include <string.h>
 #include "MESSAGE_TERMINAL.h"
 
-static const float MT_GRADIENT = 0.4000000059604645f;
-
 MT_PANEL::MT_PANEL()
 {
     m_owner = 0;
@@ -64,7 +62,7 @@ dword MT_PANEL::Setup(long handle, RECT rc, SERVICE * owner)
     m_face[5].x = (float)m_rectA.right;
     m_face[5].y = (float)m_rectA.bottom;
 
-    float k = MT_GRADIENT / (float)(m_rectA.right - m_rectA.left);
+    float k = 0.4f / (float)(m_rectA.right - m_rectA.left);
 
     m_face[0].a = k;
     m_face[0].b = k;
@@ -93,7 +91,7 @@ dword MT_PANEL::SetupTextured(long texture, RECT rcA, SERVICE * owner,
     m_rectB = rcB;
     m_rectC = rcC;
 
-    float k = MT_GRADIENT / (float)(m_rectA.right - m_rectA.left);
+    float k = 0.4f / (float)(m_rectA.right - m_rectA.left);
     float u1 = (float)m_rectC.left / (float)m_rectB.right;
     float u2 = (float)m_rectC.right / (float)m_rectB.right;
     float v1 = (float)m_rectC.top / (float)m_rectB.bottom;
