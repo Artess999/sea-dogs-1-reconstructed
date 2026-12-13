@@ -109,7 +109,7 @@ exist yet, so only the reference side is measured.
 | `WaterTrail` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `WS_BACKGROUND` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `WS_BUTTON` | COUNT-DIFF | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | 0x10000 40/39, 0xa1fe8 45/39 |
-| `WS_EDITSTRING` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
+| `WS_EDITSTRING` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `WS_HMENU` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `WS_LIST` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `WS_PROGRESS` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |

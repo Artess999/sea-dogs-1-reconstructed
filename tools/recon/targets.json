@@ -1390,7 +1390,9 @@
       "_USRDLL",
       "WS_EDITSTRING_EXPORTS"
     ],
-    "libs": [],
+    "libs": [
+      "winmm.lib"
+    ],
     "cflags": [],
     "ldflags": []
   },

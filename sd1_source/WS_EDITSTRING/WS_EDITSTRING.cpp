@@ -1,0 +1,523 @@
+#include <windows.h>
+#include <string.h>
+#include "WS_EDITSTRING.h"
+
+// The engine widget the caption font is measured from; Init caches it and the
+// screen-scaled row height next to it.
+static void * g_widget = 0;
+static float g_rowHeight = 0;
+
+// vapi slot 0xB8: the cdecl command/event entry, api as its first stack
+// argument. Same shape the other WS modules use.
+typedef dword (__cdecl * API_EVENT)(void * api, dword cmd, dword target,
+                                    dword id, char * fmt, ...);
+
+#define API_EVENT_OF(iface) (((API_EVENT *)*(void **)(iface))[0xB8 / 4])
+
+__declspec(dllexport) Entity * CreateEntity(char * name)
+{
+    (void)name;
+
+    WS_EDITSTRING * item = new WS_EDITSTRING;
+
+    if (!item)
+        return 0;
+
+    item->m_10DC = -1;
+    item->m_target = -1;
+
+    return item;
+}
+
+dword WS_EDITSTRING::Init(void * api)
+{
+    m_api = (VAPI *)api;
+
+    if (!api)
+        return 0;
+
+    m_service = (SERVICE *)m_api->v59(m_api->v50(2));
+
+    if (!m_service)
+        return 0;
+
+    m_api->v29(m_size);
+
+    m_visible = 1;
+    m_10F0 = 1;
+    m_10CC = 0;
+    m_ready = 0;
+    m_10C8 = 1;
+    m_10DC = -1;
+    m_handle = 0;
+    m_font = 1;
+
+    g_rowHeight = (float)m_size[0] * 0.00125f;
+
+    m_cursor = 0;
+    m_scroll = 0;
+    m_allSelected = 0;
+    m_inside = 0;
+    m_active = 0;
+    m_inputMode = 0;
+
+    memset(m_text, 0, sizeof(m_text));
+
+    m_limit = 0x1000;
+
+    g_widget = (void *)m_api->v13(0);
+
+    m_bg = (long)m_api->v35("ws_background", m_28 - 1, 0);
+
+    m_scale = 0.0027f;
+
+    m_flags = 0;
+
+    (API_EVENT_OF(m_api))(m_api, 0x385, (dword)m_bg, (dword)-1, "l", 0);
+
+    m_api->v62(1, m_id, 2);
+
+    return 1;
+}
+
+// Realize only refreshes the cursor position the engine keeps.
+dword WS_EDITSTRING::Realize(dword delta)
+{
+    (void)delta;
+
+    POINT point;
+    GetCursorPos(&point);
+
+    return 0;
+}
+
+// Draw: the frame rectangle, then the visible caption, then the caret line.
+dword WS_EDITSTRING::f4(dword a, dword b)
+{
+    (void)a;
+    (void)b;
+
+    if (!m_ready)
+        return 0;
+
+    if (!m_10C8)
+        return 0;
+
+    if (m_flags & 0x100)
+        Layout();
+
+    RECT_F rect = m_rect;
+
+    rect.left = rect.left + (float)m_size[0] * m_scale + 4.0f;
+
+    if (m_flags & 2)
+        rect.top = rect.top + (float)m_size[1] * m_scale + 4.0f;
+
+    if ((m_flags & 4) && g_widget)
+        rect.top = (float)(*(long *)((char *)g_widget + 0x1314) * 2) + rect.top;
+
+    rect.right = rect.right - 4.0f;
+
+    rect.Floor();
+    m_api->v23(rect, 0);
+
+    if (!m_active && (m_flags & 0x2000))
+        rect.left = rect.left + ((rect.right - rect.left) -
+                                 (float)(long)m_api->v17(0, m_text)) * 0.5f;
+
+    rect.Floor();
+    m_api->v21(m_font, &rect, m_text + m_scroll, 0);
+
+    rect.top = rect.top + 2.0f;
+    m_api->v23(rect, 0);
+
+    if (m_active)
+    {
+        m_caretOn = (timeGetTime() % 500) > 250;
+
+        if (m_caretOn && m_active && m_inside)
+        {
+            char text[0x200];
+
+            strncpy(text, m_text + m_scroll, m_cursor - m_scroll);
+            text[m_cursor - m_scroll] = 0;
+
+            rect.left = (float)(long)m_api->v17(m_font, text) + rect.left;
+            rect.Floor();
+
+            m_api->v21(m_font, &rect, "|", 0);
+        }
+    }
+
+    return 0;
+}
+
+// Recompute the frame height and the normalized clip rectangle, then publish
+// it with a 0x387 command.
+void WS_EDITSTRING::Layout()
+{
+    if (m_flags & 0x80)
+    {
+        if (g_widget)
+            m_rect.bottom = (float)*(long *)((char *)g_widget + 0x1314) + m_rect.top;
+
+        if (m_flags & 2)
+            m_rect.bottom = (float)m_size[1] * m_scale * 2.0f + m_rect.bottom + 8.0f;
+
+        if (m_flags & 4)
+            m_rect.bottom = (float)(*(long *)((char *)g_widget + 0x1314) * 2 + 4) +
+                            m_rect.bottom;
+    }
+
+    if (m_flags & 0x100)
+    {
+        m_rect.right = ((m_flags & 2)
+                        ? (float)m_size[0] * m_scale * 2.0f + 4.0f
+                        : 0.0f) + m_rect.left;
+
+        m_rect.right = (float)((long)m_api->v17(0, m_text) + 0x12) + m_rect.right;
+    }
+
+    m_clip.bottom = m_rect.bottom / (float)m_size[1];
+    m_clip.right = m_rect.right / (float)m_size[0];
+
+    (API_EVENT_OF(m_api))(m_api, 0x387, (dword)m_bg, m_id, "s", 0x10, &m_clip);
+}
+
+dword WS_EDITSTRING::ProcessMessage(MESSAGE * message)
+{
+    char text[0x104];
+
+    if (!message)
+        return (dword)-1;
+
+    MESSAGE_HEAD msg = message->head;
+    dword * arg = &message->reserved;
+
+    switch ((long)msg.type)
+    {
+    case 0x0D:
+        m_limit = (long)*arg;
+
+        if (m_limit < 0)
+            m_limit = 0x1000;
+
+        return 0;
+
+    case 0x385:
+        m_flags = *arg;
+        (API_EVENT_OF(m_api))(m_api, 0x385, (dword)m_bg, m_id, "l", m_flags);
+        m_active = (m_flags >> 11) & 1;
+        Layout();
+        return 0;
+
+    case 0x387:
+        m_clip = *(RECT_F *)&arg[1];
+        m_rect = *(RECT_F *)&arg[1];
+
+        m_rect.left = m_rect.left * (float)m_size[0];
+        m_rect.right = m_rect.right * (float)m_size[0];
+        m_rect.top = m_rect.top * (float)m_size[1];
+        m_rect.bottom = m_rect.bottom * (float)m_size[1];
+
+        Layout();
+        m_rect.Floor();
+        m_ready = 1;
+        return 0;
+
+    case 0x388:
+    {
+        long len = *arg++;
+
+        if (len >= 0x104)
+            len = 0x103;
+
+        memset(text, 0, sizeof(text));
+        memcpy(text, arg, len);
+
+        (API_EVENT_OF(m_api))(m_api, 0x388, (dword)m_bg, m_id, "s",
+                              strlen(text) + 1, text);
+
+        m_flags |= 4;
+        Layout();
+        return 0;
+    }
+
+    case 0x389:
+        (API_EVENT_OF(m_api))(m_api, 0x389, (dword)m_bg, m_id, "s", arg[0],
+                              (char *)&arg[1]);
+        return 0;
+
+    case 0x38A:
+        m_target = arg[0];
+        m_handle = (void *)arg[1];
+        return 0;
+
+    case 0x38B:
+    {
+        long len = (long)*arg++;
+
+        strncpy(m_text, (char *)arg, len);
+        m_text[len] = 0;
+
+        m_cursor = 0;
+        m_scroll = 0;
+        m_allSelected = 0;
+        m_caretOn = 1;
+        return 0;
+    }
+
+    case 0x38C:
+        m_font = *arg;
+        return 0;
+
+    case 0x390:
+        return (dword)m_text;
+
+    case 0x398:
+        m_10C8 = (long)*arg;
+        (API_EVENT_OF(m_api))(m_api, 0x398, (dword)m_bg, m_id, "l", m_10C8);
+        return 0;
+
+    case 0x399:
+        m_scale = *(float *)&arg[0];
+        (API_EVENT_OF(m_api))(m_api, 0x399, (dword)m_bg, m_id, "f",
+                              (double)m_scale);
+        Layout();
+        return 0;
+
+    case 0x39A:
+        (API_EVENT_OF(m_api))(m_api, 0x39A, (dword)m_bg, m_id, "s", arg[0],
+                              (char *)&arg[1]);
+        return 0;
+    }
+
+    return 0;
+}
+
+// Slide the visible window right until the caret fits inside the frame.
+void WS_EDITSTRING::AdjustScroll()
+{
+    char text[0x200];
+
+    float maxWidth = m_rect.right - m_rect.left - ((float)m_size[0] * m_scale + 8.0f);
+
+    while (m_cursor != m_scroll)
+    {
+        if (m_cursor < m_scroll)
+        {
+            m_scroll = m_cursor;
+            return;
+        }
+
+        strncpy(text, m_text + m_scroll, m_cursor - m_scroll);
+        text[m_cursor - m_scroll] = 0;
+
+        if ((float)(long)m_api->v17(m_font, text) < maxWidth)
+            return;
+
+        ++m_scroll;
+    }
+}
+
+// Accept a typed character (digits only in the numeric input mode) and insert
+// it at the caret.
+void WS_EDITSTRING::InsertChar(dword ch)
+{
+    long accepted = 0;
+
+    if (m_inputMode == 2)
+    {
+        if (ch < '0' || ch > '9')
+            return;
+    }
+    else
+    {
+        if (ch > 0x1F && ch < 0x7F)
+            accepted = 1;
+
+        if (ch >= 0xC0 && ch <= 0xFF)
+            accepted = 1;
+
+        if (!accepted)
+            return;
+    }
+
+    if (m_allSelected)
+    {
+        m_text[0] = 0;
+        m_allSelected = 0;
+        m_cursor = 0;
+    }
+
+    long len = (long)strlen(m_text);
+
+    if (len >= m_limit - 1)
+        return;
+
+    if (m_cursor != len)
+    {
+        if (m_cursor < 0xFFF)
+        {
+            for (long i = 0xFFF; i > m_cursor; --i)
+                m_text[i] = m_text[i - 1];
+        }
+
+        m_text[m_cursor] = (char)ch;
+    }
+    else
+    {
+        m_text[m_cursor] = (char)ch;
+        m_text[m_cursor + 1] = 0;
+    }
+
+    ++m_cursor;
+
+    AdjustScroll();
+}
+
+// Keyboard handling for the control: backspace, delete, the arrows, home/end
+// and the "return the text" event.
+void WS_EDITSTRING::KeyPress(dword key)
+{
+    switch (key)
+    {
+    case 0x2E:
+    {
+        if (m_allSelected)
+        {
+            m_text[0] = 0;
+            m_allSelected = 0;
+        }
+
+        long len = (long)strlen(m_text);
+
+        if (len <= 0)
+            return;
+
+        if (m_cursor >= len)
+            return;
+
+        memcpy(m_text + m_cursor, m_text + m_cursor + 1, 0xFFE - m_cursor);
+        break;
+    }
+    case 0x25:
+        m_allSelected = 0;
+
+        if (m_cursor > 0)
+        {
+            --m_cursor;
+            AdjustScroll();
+        }
+
+        break;
+
+    case 0x27:
+        m_allSelected = 0;
+
+        if (m_cursor < (long)strlen(m_text))
+        {
+            ++m_cursor;
+            AdjustScroll();
+        }
+
+        break;
+
+    case 0x26:
+    case 0x28:
+        m_allSelected = 0;
+        break;
+
+    case 0x0D:
+        if (m_handle)
+            (API_EVENT_OF(m_handle))(m_handle, 0x393, m_target, m_id, "s",
+                                     strlen(m_text) + 1, m_text);
+        break;
+
+    case 0x24:
+        m_allSelected = 0;
+        m_cursor = 0;
+        m_scroll = 0;
+        AdjustScroll();
+        break;
+
+    case 0x23:
+        m_allSelected = 0;
+        m_cursor = (long)strlen(m_text);
+        AdjustScroll();
+        break;
+
+    case 0x08:
+    {
+        if (m_allSelected)
+        {
+            m_text[0] = 0;
+            m_allSelected = 0;
+            m_cursor = 0;
+        }
+
+        long len = (long)strlen(m_text);
+
+        if (len < 0)
+            return;
+
+        if (m_cursor <= 0)
+            return;
+
+        if (m_cursor != len)
+        {
+            memcpy(m_text + m_cursor - 1, m_text + m_cursor, 0xFFF - m_cursor);
+        }
+        else
+        {
+            m_text[len - 1] = 0;
+        }
+
+        --m_cursor;
+
+        AdjustScroll();
+        break;
+    }
+
+    }
+}
+
+// Slot 5: the mouse press arms the control, then the keyboard events feed it.
+dword WS_EDITSTRING::f5(dword msg, dword wparam, dword lparam)
+{
+    (void)lparam;
+
+    POINT point;
+    GetCursorPos(&point);
+
+    if (!m_ready)
+        return 0;
+
+    if (!m_10C8)
+        return 0;
+
+    switch (msg)
+    {
+    case 0x100:
+        if (m_active && m_inside)
+        {
+            KeyPress(wparam);
+            m_caretOn = 1;
+        }
+        break;
+
+    case 0x102:
+        if (m_active && m_inside)
+        {
+            InsertChar(wparam);
+            m_caretOn = 1;
+        }
+        break;
+
+    case 0x201:
+        m_inside = m_rect.IsInside(point.x, point.y);
+        break;
+    }
+
+    return 0;
+}
