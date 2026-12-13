@@ -65,7 +65,7 @@ reference keeps and nothing references), the Rich set is identical, and the two
 open rows are the out-of-line helpers `BuildMenu` 0.8696 and `Load` 0.7108
 (zero-iota register choice and instruction order only)
 (`notes/tools_launcher.md`).
-`SHADER` had its first pass: 18/18 at 96.25, `datacmp` 3 variables / 0 issues,
+`SHADER` had its first pass: 17/17 at 96.51, `datacmp` 3 variables / 0 issues,
 `verexp` empty, all three vtables 100, audit clean (no span in the module's own
 range that is not padding); `.rdata` and `.data` are equal to the reference and
 `.text` is `0x4782` against `0x4792`, with `Init` 0.8327, `f4` 0.7869 and
@@ -85,7 +85,7 @@ The table below is the ledger.
 |---|---|
 | targets | 105 |
 | closed | 5 (`PLAYER`, empty target; `MODULE_LOADER`, 100.00 / 100.00; `Fakel`, 100.00 / 100.00; `Shadow`, 100.00 / 100.00; `animal`, 100.00 / 100.00) |
-| in progress | 23 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 98.75, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.70, `WS_PROGRESS` 97.63, `WS_HMENU` 98.00, `WS_EDITSTRING` 96.22, `MESSAGE_TERMINAL` 96.33, `Binokular` 97.57, `Marker` 98.19, `Fly` 97.55, `Fire2` 99.34, `EXPLOSION` 91.31, `Fire_Candle2` 98.56, `Fakel2` 98.05, `TOOLS_LAUNCHER` 96.77, `SHADER` 96.25) |
+| in progress | 23 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 98.75, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.70, `WS_PROGRESS` 97.63, `WS_HMENU` 98.00, `WS_EDITSTRING` 96.22, `MESSAGE_TERMINAL` 96.33, `Binokular` 97.57, `Marker` 98.19, `Fly` 97.55, `Fire2` 99.34, `EXPLOSION` 91.31, `Fire_Candle2` 98.56, `Fakel2` 98.05, `TOOLS_LAUNCHER` 96.77, `SHADER` 96.51) |
 | open | 78 |
 | pilot | `TOUCH` |
 

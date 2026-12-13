@@ -1,15 +1,15 @@
 # SHADER — screen veil record
 
-Status: **IN PROGRESS** (2026-12-13). First pass done: 18/18 rows implemented
-and matched, `datacmp` 0 issues, `verexp` empty, all three vtables 100, PE
-audit clean. Three rows are open and all three are instruction-selection
+Status: **IN PROGRESS** (2026-12-13). First pass done: 17/17 module bodies
+implemented and matched, `datacmp` 0 issues, `verexp` empty, all three vtables
+100, PE audit clean. Three rows are open and all three are instruction-selection
 tie-breaks in the derived class's methods; no statement is missing.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.25%**, Progress **96.25%**, Implemented 18/18 |
+| `reccmp --nolib` | Accuracy **96.51%**, Progress **96.51%**, Implemented 17/17 |
 | `datacmp --all` | 3 variables, 0 issues (`g_face`, `g_interface`, `g_texture`) |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
@@ -163,6 +163,21 @@ alpha; nothing else calls those slots, and `MODULE_LOADER` still reads 100.00.
    in `eax` and increments it (`add eax,4`) between the target and the flag
    reads, where ours folds the offsets. Both are branch-order/pointer-form
    tie-breaks; the head copy, the fade setup and the clamps all match.
+
+## Catalogue: the CRT startup markers must sit on the body start
+
+The first run read `18/18` at 96.25 with a `__DllMainCRTStartup@12` row at
+91.78. That row was not a code difference: the catalogue had
+`__CRT_INIT@12` at `0x100017df` (inside the 184-byte body that starts at
+`0x100017c3`) and `__DllMainCRTStartup@12` at `0x10001c2f` (not a body start at
+all). With no marker on `0x1000187b`, the reference's `DllEntryPoint` body was
+paired with our `__DllMainCRTStartup@12` and every call operand in it rendered
+as `<OFFSETn>`, so the row could never reach 100. The addresses are the ones
+`reports/inventory/SHADER.json` reports (`__CRT_INIT@12` `0x100017c3`,
+`DllEntryPoint`/`__DllMainCRTStartup@12` `0x1000187b`, `_DllMain@12`
+`0x10002659`); with them the body is a LIBRARY entity again, `--nolib` drops
+it, and the report reads **17/17 at 96.51** — the same shape as
+`MODULE_LOADER`, which never listed the row.
 
 ## Missed-method audit
 
