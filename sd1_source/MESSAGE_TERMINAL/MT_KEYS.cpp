@@ -6,7 +6,7 @@
 
 dword MT_KEYTABLE::Find(dword a, dword b)
 {
-    for (dword i = 0; i < 0x60; ++i)
+    for (long i = 0; i < 0x60; ++i)
     {
         if (m_entries[i].m_0 != a)
             continue;
