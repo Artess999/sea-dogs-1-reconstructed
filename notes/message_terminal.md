@@ -116,7 +116,12 @@ when a member of the constructed object is unwindable. A user-defined empty
 none), so the next attempt is a non-trivial `MT_PANEL` destructor (or the
 reference's real ctor body) rather than a declared ctor.
 
-Still to implement: `0x10001000`, `0x10001060`, `0x100011b0`, `0x10001300`,
-`0x10001390`, `Init`, `f4` (`0x10001c70`), `f5` (`0x10001990`),
-`ProcessMessage` (`0x10001a90`).
+Still to implement: `0x10001060`, `0x100011b0`, `0x10001300`, `Init`, `f4`
+(`0x10001c70`), `f5` (`0x10001990`), `ProcessMessage` (`0x10001a90`).
+
+Gotcha: `MT_KEYTABLE::Find` (`0x10001000`) and `MT_PANEL::Draw` (`0x10001390`)
+are implemented but the linker's `/OPT:REF` drops them until their callers
+(`f5`, `Init`) exist, so they do not appear in the PDB yet — do not read that
+as missing source.
+
 

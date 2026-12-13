@@ -11,7 +11,7 @@
 // owner pointer, the six-vertex face array, the handle and three rectangles.
 struct MT_PANEL
 {
-    void * m_owner;        // +0x000
+    SERVICE * m_owner;     // +0x000
     float  m_x;            // +0x004
     float  m_y;            // +0x008
     byte   m_faces[0xB8];  // +0x00C .. +0x0C3  (six faces of 0x20)
@@ -21,6 +21,28 @@ struct MT_PANEL
     RECT   m_rectC;        // +0x0E8
 
     MT_PANEL();
+
+    void Draw();
+};
+
+// The key table the engine hands over with the 0xB8 command 0xBD4: 0x60
+// entries of 0x14 bytes, found by one key and one of two codes.
+struct MT_KEYENTRY
+{
+    dword m_0;       // +0x00
+    dword m_4;       // +0x04
+    dword m_8;       // +0x08
+    dword m_C;       // +0x0C
+    dword m_10;      // +0x10
+};
+
+class MT_KEYTABLE
+{
+public:
+    dword Find(dword a, dword b);
+
+    char m_pad[0x104];
+    MT_KEYENTRY m_entries[0x60];
 };
 
 // The message terminal: four panels at +0x98, the api at +0x84, and the state
