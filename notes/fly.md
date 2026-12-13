@@ -1,22 +1,22 @@
 # Fly - first round record
 
 Status: **IN PROGRESS** (2026-12-13). 17 module functions, all implemented,
-`reccmp --nolib` reads Accuracy **97.08%**, Progress **97.08%**, Implemented
+`reccmp --nolib` reads Accuracy **97.28%**, Progress **97.28%**, Implemented
 **17/17**. `datacmp` 0 variables / 0 issues, `verexp` empty, three vtables 100,
 Rich set identical including counts (`COMPILER-MATCH`). PE structural audit:
 `gap-unexplained` 0, no strong structure-only start, no `code`/`unclassified`
 span in `0x10001000..0x100016a0`.
 
 Two rows are compiler tie-breaks: `FLY::ProcessMessage` 0.8675 and
-`FLY::Realize` 0.6364. `FLY::f4` and the whole base layer are exact;
+`FLY::Realize` 0.6694. `FLY::f4` and the whole base layer are exact;
 `FLY::Init` is an effective-only 100.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.08%**, Progress **97.08%**, Implemented 17/17 |
-| rows below 100 | `FLY::ProcessMessage` 0.8675, `FLY::Realize` 0.6364 |
+| `reccmp --nolib` | Accuracy **97.28%**, Progress **97.28%**, Implemented 17/17 |
+| rows below 100 | `FLY::ProcessMessage` 0.8675, `FLY::Realize` 0.6694 |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
@@ -24,10 +24,11 @@ Two rows are compiler tie-breaks: `FLY::ProcessMessage` 0.8675 and
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich identical including counts, `COMPILER-MATCH`, no ref-only/ours-only |
 | structure audit | `gap-unexplained` 0, 0 strong structure-only starts, module range all `padding`/instruction |
 
-The `.text` size is `0x20` short: `Realize` compiles to `0x1c0` instead of
+The `.text` size is `0x20` short: `Realize` compiles to `0x1b1` instead of
 `0x1d1` because the reference spills the phase time and two products to three
-stack slots where ours spills two. `.rdata`, `.data` and the Rich table match
-exactly, so the constant set is the reference set.
+stack slots (frame `0x14`) where ours keeps the phase in the FPU and spills
+nothing (frame `0xc`). `.rdata`, `.data` and the Rich table match exactly, so
+the constant set is the reference set.
 
 ## Inventory
 
@@ -104,22 +105,31 @@ Vtables: **0x10006098** `FLY_BASE` (11 slots), **0x100060c4** `Entity` (9),
    reference advances the message pointer once and reuses `[eax]`, ours folds
    the member offset into the first load) and the scheduling of the particle
    loop setup (`lea edi,[esi+170h]; mov ebx,0x20` is hoisted in ours).
-2. **`FLY::Realize` 0.6364 (was 0.5333).** The structure now matches: the far
-   branch (`m_dist2 >= 1.0f`: free `v03(count, 0)`, count = -1) is the
-   fall-through and the near branch (`else if (m_count < 0)`: spawn) sits at the
-   end behind the `jne`, which is what `if (m_dist2 >= 1.0f) {...} else if (...)`
-   produces - writing the test the other way round (`if (d < 1.0f) {...} else`)
-   inverts the two blocks and costs ~0.075. The loop constants must keep their
-   own types: `a * 0.4f * 0.001` (float, then double) leaves the two
-   `fmul`s and the `.rdata` constant set the reference has; plain `0.4 * 0.001`
-   is folded to `0.0004` and the row drops. What is left is the FPU schedule of
-   the 32-particle loop: the reference spills the phase time to the argument
-   slot (`fst`/`fld`) and the two products to `[esp+4]`/`[esp+8]`, keeps
-   `t*c2` in the FPU across the z and x terms and orders the three results
-   y, z, x before storing x, y, z; ours keeps `t` duplicated in the FPU, spills
-   two products and computes x, y, z in order. Every reference instruction has a
-   counterpart, the arithmetic and the constants match, and `.rdata` is
-   identical.
+2. **`FLY::Realize` 0.6694 (was 0.5333).** Three source-shape errors were found
+   and fixed; only the FPU schedule of the 32-particle loop is left.
+   - **The coefficient mapping was rotated.** The three phase coefficients sit
+     at +0x178 (k0), +0x17C (k1), +0x180 (k2), and the reference uses
+     `x = sin(t*k1*0.4*0.001) + sin(t*k0*0.001)`,
+     `y = sin(t*k2*0.5*0.001) + cos(t*k1*0.001)`,
+     `z = sin(t*k0*0.6*0.001) + sin(t*k2*0.001)` - a cyclic permutation, not
+     `x` from k0, `y` from k1, `z` from k2. Writing the obvious mapping is
+     wrong even though it scores higher on instruction alignment.
+   - **The branch order was reversed.** `if (m_dist2 >= 1.0f) { free; count =
+     -1; } else if (m_count < 0) { spawn; }` makes the far branch the
+     fall-through and the near branch the `jne` target, as the reference has it;
+     `if (d < 1.0f) {...} else {...}` inverts the two blocks (about -0.075).
+   - **The loop constants must keep their types.** `t*c*0.4f*0.001` (float
+     then double) leaves the two `fmul`s and the `.rdata` set the reference has;
+     `0.4 * 0.001` with plain doubles is folded into one `0.0004` constant.
+   The products must also stay inline in the three assignments (with the CSE
+   reuse the reference shows: `t*k2` is computed in the y term and reloaded for
+   z, `t*k1` in the cos term and reloaded for x, `t*k0` computed in the z term
+   and reused for x) - named `a`/`b`/`c` temporaries force a different spill
+   pattern and score lower. What remains is the reference's spill of the phase
+   time (`fst`/`fld`) and the compute order y, z, x with the stores x, y, z;
+   ours keeps the phase duplicated in the FPU and stores in the assignment
+   order. Every reference instruction has a counterpart, the arithmetic and the
+   constants match and `.rdata` is identical.
 
 ## Gotchas
 

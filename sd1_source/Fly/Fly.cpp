@@ -199,13 +199,13 @@ dword FLY::Realize(dword delta)
     for (dword i = 0; i < 32; ++i)
     {
         float t = (float)m_time;
-        float a = t * m_particles[i].c0;
-        float b = t * m_particles[i].c1;
-        float c = t * m_particles[i].c2;
 
-        m_particles[i].x = (float)((sin(a * 0.4f * 0.001) + sin(c * 0.001)) * 0.1) + m_pos[0];
-        m_particles[i].y = (float)((sin(b * 0.5f * 0.001) + cos(a * 0.001)) * 0.1) + m_pos[1];
-        m_particles[i].z = (float)((sin(c * 0.6f * 0.001) + sin(b * 0.001)) * 0.1) + m_pos[2];
+        m_particles[i].y = (float)((sin(t * m_particles[i].c2 * 0.5f * 0.001) +
+                                    cos(t * m_particles[i].c1 * 0.001)) * 0.1) + m_pos[1];
+        m_particles[i].z = (float)((sin(t * m_particles[i].c0 * 0.6f * 0.001) +
+                                    sin(t * m_particles[i].c2 * 0.001)) * 0.1) + m_pos[2];
+        m_particles[i].x = (float)((sin(t * m_particles[i].c1 * 0.4f * 0.001) +
+                                    sin(t * m_particles[i].c0 * 0.001)) * 0.1) + m_pos[0];
     }
     return 1;
 }
