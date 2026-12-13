@@ -84,17 +84,30 @@ table), which is what the source switch produces for three sparse labels.
 ## Residues
 
 1. **`ProcessMessage` 0.8555** — a 4-byte frame shift and the register
-   allocation cascading from it. The reference reserves one dword more than we
-   do: its head copy sits at `esp+0x10` with an int→float scratch slot below it
-   at `esp+0x0C`, ours has the head at `esp+0x0C` and reuses head[0] for the
-   scratch. Both use the same 0x114 bytes of locals in a 0x118 frame — the
-   reference anchors the locals at the top, we anchor at the bottom. Hoisting
-   `fontHeight` or adding a `long scaled` to function scope is merged by the
-   allocator and does not move the frame (the same residue as `WS_VCHECK` /
-   `WS_VRADIO`). Knock-on: `mov edx,4; add esi,edx` for `arg++` (that `4` then
-   becomes the `m_flags & 4` mask in `dl` instead of an immediate), `g_widget`
-   loaded after the `m_pos.right` store instead of after the `memcpy`, and
-   `m_count` in `edi` instead of `edx`.
+   allocation cascading from it. Measured from the analysis PDB
+   (`reccmp-cvdump -s`), our locals are `msg` at `-0x118` and `text` at
+   `-0x104`, i.e. the head copy at `esp+0x0C` (frame bottom) and a 4-byte
+   rounding hole at `esp+0x1C`, between the head and `text`. The reference has
+   `text` at the same `esp+0x20`, the head at `esp+0x10`, and its int→float
+   scratch dword at `esp+0x0C` — the slot below the head. In other words the
+   reference's frame is `locals (0x114) + temp (4) = 0x118` with the temp area
+   at the bottom, while ours is `round_up(0x114, 8) = 0x118` with the scratch
+   reusing head[0] (dead after the dispatch) and the slack left between head
+   and text. `WS_VCHECK` shows the same shape (`head` at `-0x218` = `esp+0x10`
+   here, reference `esp+0x14`, `text`/`list` at identical offsets).
+
+   Not movable from the source: `dword * arg` never takes a slot (it lives in
+   `esi`) - the PDB lists only `message`, `msg`, `text`, and the block locals
+   `size` / `fontHeight` / `width`, which all share `msg`'s offset. Tried and
+   merged or broken: `fontHeight` hoisted to function scope, a function-scope
+   `long scaled`, `long len` declared at function scope, `arg` declared first,
+   `arg` assigned before the head copy (that one moves `message` to `edx` and
+   drops the row to 0.6788), the head declared without an initializer, and the
+   argument dwords reached through a macro instead of a named pointer (0.6620).
+   Knock-on: `mov edx,4; add esi,edx` for `arg++` (that `4` then becomes the
+   `m_flags & 4` mask in `dl` instead of an immediate), `g_widget` loaded after
+   the `m_pos.right` store instead of after the `memcpy`, and `m_count` in
+   `edi` instead of `edx`.
 2. **`Init` 0.9350** — two scheduling clusters, no code difference: the
    argument setup for `v13(0)` (`push ebx`) and for `v06("sline.tf")`
    (`mov eax,[ecx]; push "sline.tf"`) is emitted after the independent stores
