@@ -107,7 +107,7 @@ exist yet, so only the reference side is measured.
 | `twn_fontoms` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `VideoCamera` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `WaterTrail` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
-| `WS_BACKGROUND` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
+| `WS_BACKGROUND` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `WS_BUTTON` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `WS_EDITSTRING` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `WS_HMENU` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
@@ -116,8 +116,8 @@ exist yet, so only the reference side is measured.
 | `WS_SLIDER` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `WS_SPIN` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `WS_VCHECK` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
-| `WS_VMENU` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
-| `WS_VRADIO` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
+| `WS_VMENU` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
+| `WS_VRADIO` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `WSPOPUP` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `XWINDOWS` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `zombi` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |

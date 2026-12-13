@@ -83,6 +83,38 @@ def generate(root: str, target: str, build: dict[str, str], reports: Path) -> bo
     return ok
 
 
+def refresh_toolchain(root: str) -> None:
+    """Regenerate reports/toolchain.md from the reference and the analysis builds.
+
+    The report is tracked, so it is re-staged when its content changes. The hook
+    reaches this only for commits that touch a module, which is when a build and
+    therefore the fingerprint can have moved. Without the reference tree (fresh
+    clone, `ref/` is not committed) the report cannot be measured; say so and
+    leave it alone instead of writing an empty table.
+    """
+    if not (Path(root) / "ref" / "MODULES").is_dir():
+        print(
+            "pre-commit report: ref/MODULES missing; reports/toolchain.md not refreshed",
+            file=sys.stderr,
+        )
+        return
+
+    script = Path(root) / "tools" / "recon" / "toolchain_fingerprint.py"
+    report = Path(root) / "reports" / "toolchain.md"
+    before = report.read_bytes() if report.exists() else b""
+    proc = subprocess.run([sys.executable, str(script), "--all"], cwd=root)
+    if proc.returncode != 0:
+        print("pre-commit report: toolchain fingerprint failed", file=sys.stderr)
+        return
+    after = report.read_bytes() if report.exists() else b""
+    if after == before:
+        return
+    subprocess.run(
+        ["git", "add", str(report.relative_to(root))], cwd=root, check=True
+    )
+    print(f"pre-commit report: refreshed {report.relative_to(root)}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("targets", nargs="*", help="target names; default: staged modules")
@@ -116,6 +148,7 @@ def main() -> int:
             ok = False
     update_html.write_index(reports, target_names)
     print(f"pre-commit report: wrote {reports / 'index.html'}")
+    refresh_toolchain(root)
     return 0 if ok else 1
 
 
