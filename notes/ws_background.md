@@ -1,7 +1,7 @@
 # WS_BACKGROUND — first round record
 
 Status: **IN PROGRESS** (2026-12-13). 19 rows (18 module functions + the CRT
-startup), all implemented, Accuracy **90.39%**, Progress **90.39%**; `datacmp`
+startup), all implemented, Accuracy **90.58%**, Progress **90.58%**; `datacmp`
 0 issues (5 globals, raw compare); both vtables 100; `.text` `0x56b2` on both
 sides; Rich set identical including counts (`COMPILER-MATCH`, two module objects
 like `WS_VMENU`).
@@ -10,7 +10,7 @@ like `WS_VMENU`).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **90.39%**, Progress **90.39%**, Implemented 19/19 |
+| `reccmp --nolib` | Accuracy **90.58%**, Progress **90.58%**, Implemented 19/19 |
 | `datacmp --all` | 0 issues, 5 variables |
 | analysis vs accepted `.text` | `0x5b22` both |
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`; Rich identical including counts (39 / 1 / 45 / 3 / **2** / 9 / 3) |
@@ -34,7 +34,7 @@ like `WS_VMENU`).
 | 0x100016f0 | `ProcessMessage` (547 B) | `?ProcessMessage@WS_BACKGROUND@@UAEKPAUMESSAGE@@@Z` | 92.17 |
 | 0x10001960 | face expansion (125 B) | `?Faces@WS_BACKGROUND@@QAEXKK@Z` | 91.30 |
 | 0x100019e0 | quad init (483 B) | `?QuadInit@WS_BACKGROUND@@QAEXXZ` | 39.66 |
-| 0x10001bf0 | band layout (1120 B) | `?QuadBand@WS_BACKGROUND@@QAEXXZ` | 28.85 |
+| 0x10001bf0 | band layout (1120 B) | `?QuadBand@WS_BACKGROUND@@QAEXXZ` | 32.38 |
 | 0x10002070 | quad pass (387 B) | `?DrawQuads@WS_BACKGROUND@@QAEXXZ` | 100 |
 | 0x10002200 | `ret 0Ch` (slot 5) | `?f5@WS_BACKGROUND@@UAEKKKK@Z` | 100 |
 | 0x10002400 | `__DllMainCRTStartup@12` | (CRT, auto-matched) | 100 |
@@ -63,7 +63,7 @@ With the address right the row is 1.0000 in all four modules (`reccmp --verbose`
 prints `OK!` for the startup in `WS_VMENU`, `WS_VCHECK` and `WS_VRADIO`, where a
 marked LIBRARY row that is perfect is no longer listed). The `--nolib` total only
 moves in `WS_BACKGROUND`, because its startup is auto-matched (no marker) and
-therefore counts: 90.25 -> 90.39.
+therefore counts: 90.25 -> 90.39 (and 90.58 after the band pass).
 
 ## Object (0xA18)
 
@@ -116,9 +116,31 @@ at +0x18/+0x1C.
 - **`f4` dispatches on three flag bits**: 1 -> border pass, 4 -> panel pass,
   2 -> quad pass, all only when `m_enabled`.
 
+
+   The band values are now exact. With `M = (float)m_width * m_k`,
+   `fw = floor(right-left)` and `fh = floor(bottom-top)` the eight bands are the
+   four edge combinations of `{left, right-M} x {top, bottom-M}`:
+
+   | band | rect `{left, right, bottom, top}` | `Offset` |
+   |---|---|---|
+   | 0 | `{0, M, fh, 0}` | `(left, top)` |
+   | 1 | `{0, M, fh, 0}` | `(floor(right-M), top)` |
+   | 2 | `{0, fw, M, 0}` | `(left, top)` |
+   | 3 | `{0, fw, M, 0}` | `(left, floor(bottom-M))` |
+   | 4 | `{0, M, M, 0}` | `(left, top)` |
+   | 5 | `{0, M, M, 0}` | `(floor(right-M), top)` |
+   | 6 | `{0, M, M, 0}` | `(floor(right-M), floor(bottom-M))` |
+   | 7 | `{0, M, M, 0}` | `(left, floor(bottom-M))` |
+
+   The case order in the source is 2, 3, 0, 1, 4, 7, 5, 6 - the same order as
+   `QuadInit`'s switch. What remains in `QuadBand` is the instruction schedule:
+   the reference interleaves the three boxes' stores with the `fild`/`fadd` and
+   keeps a 0x48 frame for the `floor()` doubles, ours emits the stores statement
+   by statement in a 0x18 frame.
+
 ## Residues
 
-1. **`QuadBand` 0.2885** — the face pass is ported and understood, the band loop
+1. **`QuadBand` 0.3238** — the face pass and the band values are ported (schedule left, the band loop
    is still a guess. Recovered from the reference's FP stack:
    `H = (float)(m_widget ? *(long *)(m_widget + 0x1314) * 2 : 0)` (one `fild`,
    kept in st through the second box), `W = (float)m_width * m_k` (one `fild` +
@@ -135,8 +157,10 @@ at +0x18/+0x1C.
    `color/back/v/u`, then 8 bands with a switch on the offset and six corner
    pairs) but the rect/switch scheduling still differs; reference wastes no
    space between the band switch and the shared `Offset` call. Tried and
-   **rejected**: initialising the four rectangle fields inside every case
-   (which is where the reference's stores sit) scores *worse*, 0.3125, because
+   **rejected twice**: initialising the four rectangle fields inside every case
+   (which is where the reference's stores sit) scores *worse*, 0.3125, with the
+   `RECT_F` declared inside the loop and also with it declared outside (the
+   initialiser-before-switch form keeps 0.3966), because
    the initialiser then stops being loop-invariant for the scheduler. The
    per-case stores in the reference are tail-merged copies of one initialiser,
    not eight source assignments.
