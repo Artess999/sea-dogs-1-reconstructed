@@ -34,8 +34,6 @@ MESSAGE_TERMINAL::~MESSAGE_TERMINAL()
 
 dword MESSAGE_TERMINAL::Init(void * api)
 {
-    MT_API * a = (MT_API *)api;
-
     m_api = (VAPI *)api;
 
     if (!api)
@@ -43,21 +41,21 @@ dword MESSAGE_TERMINAL::Init(void * api)
 
     try
     {
-        g_log = (void *)a->v12();
+        g_log = (void *)((MT_API *)m_api)->v12();
 
-        m_88 = a->v60(0xFFFFFFFF);
+        m_88 = ((MT_API *)m_api)->v60(0xFFFFFFFF);
 
         if (!m_88)
             return 0;
 
         g_keytable = (MT_KEYTABLE *)MT_EVENT_OF(m_88)(m_88, 0xBD4, 3, 0, 0);
 
-        m_serviceA = a->v59(a->v50(), 2);
+        m_serviceA = ((MT_API *)m_api)->v59(((MT_API *)m_api)->v50(), 2);
 
         if (!m_serviceA)
             return 0;
 
-        m_serviceB = a->v59(a->v50(), 3);
+        m_serviceB = ((MT_API *)m_api)->v59(((MT_API *)m_api)->v50(), 3);
 
         if (!m_serviceB)
             return 0;
@@ -68,7 +66,7 @@ dword MESSAGE_TERMINAL::Init(void * api)
         m_7A0 = m_50;
 
         long size[2];
-        a->v29(size);
+        ((MT_API *)m_api)->v29(size);
 
         dword texture = ((MT_API *)m_serviceA)->v06("icons\\message_terminal.tf");
 
@@ -133,15 +131,13 @@ dword MESSAGE_TERMINAL::f4(dword delta, dword code)
     (void)delta;
     (void)code;
 
-    MT_API * a = (MT_API *)m_api;
-
     try
     {
         if (m_7A4)
             return 0;
 
         float fade;
-        a->v33(-1.0f, &fade);
+        ((MT_API *)m_api)->v33(-1.0f, &fade);
 
         if (!m_79C)
         {
@@ -230,16 +226,16 @@ dword MESSAGE_TERMINAL::f4(dword delta, dword code)
             clip.right = (long)bottom;
             clip.bottom = (long)(bottom + 3.0f);
 
-            a->v22(&clip);
-            a->v88(m_94);
-            a->v90(0xFF, 0xFF, 0xC8);
+            ((MT_API *)m_api)->v22(&clip);
+            ((MT_API *)m_api)->v88(m_94);
+            ((MT_API *)m_api)->v90(0xFF, 0xFF, 0xC8);
 
             for (long j = 0; j < 3; ++j)
             {
-                a->v94((dword)(long)(top + 3.0f), (long)clip.left,
+                ((MT_API *)m_api)->v94((dword)(long)(top + 3.0f), (long)clip.left,
                        &m_lines[j << 8]);
 
-                top = (float)(long)a->v92() + top;
+                top = (float)(long)((MT_API *)m_api)->v92() + top;
             }
         }
 
