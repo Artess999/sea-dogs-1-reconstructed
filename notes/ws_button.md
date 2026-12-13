@@ -11,7 +11,7 @@ next round.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.70%**, Progress **90.61%**, Implemented 15/16 |
+| `reccmp --nolib` | Accuracy **97.55%**, Progress **91.45%**, Implemented 15/16 |
 | toolchain | reference has **two** module objects (0x0b/8447) and **5** LNK 5.12 entries (0x13/8034) against 3 in the other WS modules; fingerprint SP3 |
 
 ## Inventory
@@ -32,7 +32,7 @@ next round.
 | 0x100011f0 | `Init` (318 B) | `?Init@WS_BUTTON@@UAEKPAX@Z` | 100 |
 | 0x10001330 | `Realize` (191 B) | `?Realize@WS_BUTTON@@UAEKK@Z` | 98.39 |
 | 0x100013f0 | slot 4, draw pass (503 B) | `?f4@WS_BUTTON@@UAEKKK@Z` | 92.52 |
-| 0x100015f0 | `SetText` (291 B) | `?SetText@WS_BUTTON@@QAEXXZ` | 84.56 |
+| 0x100015f0 | `SetText` (291 B) | `?SetText@WS_BUTTON@@QAEXXZ` | 97.30 |
 | 0x10001720 | `ProcessMessage` (503 B) | `?ProcessMessage@WS_BUTTON@@UAEKPAUMESSAGE@@@Z` | 85.71 |
 | 0x10001940 | slot 5, mouse (383 B) | `?f5@WS_BUTTON@@UAEKKKK@Z` | 89.29 |
 
@@ -232,6 +232,22 @@ six CRT functions and each needs a marker at its own reference address (from
 `??3` 0x10001b3e. With them the row is 0.8571. The rest of its diff is the
 prologue again: our build saves `esi`/`edi` before the NULL check, the reference
 after it.
+
+## `SetText` 0.8456 -> 0.9730: one hoist
+
+The row's diff was the widget pointer being read twice - once for the flag-0x80
+height and again inside the flag-4 branch - where the reference loads
+`g_widget` into `ecx` once at the top of the block and reuses it:
+
+```c
+    if (flags & 0x80)
+    {
+        void * widget = g_widget;
+
+        if (widget) ...
+        if (flags & 4) { long h = *(long *)((char *)widget + 0x1314) * 2 + 4; ... }
+```
+Three diff lines are left in the row.
 
 ## Next
 

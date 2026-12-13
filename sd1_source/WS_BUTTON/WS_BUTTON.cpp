@@ -136,15 +136,17 @@ void WS_BUTTON::SetText()
 
     if (flags & 0x80)
     {
-        if (g_widget)
-            m_rect.bottom = (float)(*(long *)((char *)g_widget + 0x1314)) + m_rect.top;
+        void * widget = g_widget;
+
+        if (widget)
+            m_rect.bottom = (float)(*(long *)((char *)widget + 0x1314)) + m_rect.top;
 
         if (flags & 2)
             m_rect.bottom = (float)((double)m_10CC * 0.0054 + (double)m_rect.bottom + 8.0);
 
         if (flags & 4)
         {
-            long h = *(long *)((char *)g_widget + 0x1314) * 2 + 4;
+            long h = *(long *)((char *)widget + 0x1314) * 2 + 4;
             m_rect.bottom = (float)h + m_rect.bottom;
         }
     }

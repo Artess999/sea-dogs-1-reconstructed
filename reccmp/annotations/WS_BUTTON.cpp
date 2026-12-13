@@ -49,6 +49,12 @@
 // LIBRARY: WS_BUTTON 0x10002ae4 SYMBOL
 // _DllMain@12
 
+// LIBRARY: WS_BUTTON 0x10003330 SYMBOL
+// _strcpy
+
+// LIBRARY: WS_BUTTON 0x10003340 SYMBOL
+// _strcat
+
 // GLOBAL: WS_BUTTON 0x10007e5c
 void * __pRawDllMain;
 
