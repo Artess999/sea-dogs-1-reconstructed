@@ -9,14 +9,14 @@
 
 Target count: 104 DLLs + `ENGINE.exe` = **105**. Thirteen targets are in progress:
 `TOUCH` (pilot) 9/9 at 99.27%, `MODEL` 15/15 at 99.50%, `Linker` 16/16 at 99.44%, `FIRE` 16/16 at 96.80%, `WS_VCHECK` 13/13 at 98.75%, `WS_VRADIO` 13/13
-at 98.48%, `WS_VMENU` 13/13 at 98.39%, `WS_BACKGROUND` 19/19 at 90.75%, `WS_BUTTON` 16/16 at 97.70%, `WS_PROGRESS` 16/16 at 97.63%, `WS_HMENU` 15/15 at 98.00%, `WS_EDITSTRING` 18/18 at 96.22%, `MESSAGE_TERMINAL` 20/20 at 96.30%. The eleven finished first passes have `datacmp` 0, both vtables at 100% and a clean PE structural missed-method audit (`gap-unexplained` 0, no strong structure-only start; four documented jump-table spans, in `WS_VMENU`, `WS_BACKGROUND`, `WS_HMENU` and `WS_EDITSTRING`). `FIRE` has its first pass complete as well (16/16, `datacmp` 0, `verexp` empty, three vtables at 100%, audit clean); its open rows are residues. Per-row
+at 98.48%, `WS_VMENU` 13/13 at 98.39%, `WS_BACKGROUND` 19/19 at 90.75%, `WS_BUTTON` 16/16 at 97.70%, `WS_PROGRESS` 16/16 at 97.63%, `WS_HMENU` 15/15 at 98.00%, `WS_EDITSTRING` 18/18 at 96.22%, `MESSAGE_TERMINAL` 20/20 at 96.33%. The eleven finished first passes have `datacmp` 0, both vtables at 100% and a clean PE structural missed-method audit (`gap-unexplained` 0, no strong structure-only start; four documented jump-table spans, in `WS_VMENU`, `WS_BACKGROUND`, `WS_HMENU` and `WS_EDITSTRING`). `FIRE` has its first pass complete as well (16/16, `datacmp` 0, `verexp` empty, three vtables at 100%, audit clean); its open rows are residues. Per-row
 detail and residues live in `notes/`. The table below is the ledger.
 
 | measure | value |
 |---|---|
 | targets | 105 |
 | closed | 0 |
-| in progress | 13 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 98.75, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.70, `WS_PROGRESS` 97.63, `WS_HMENU` 98.00, `WS_EDITSTRING` 96.22, `MESSAGE_TERMINAL` 96.30) |
+| in progress | 13 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 98.75, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.70, `WS_PROGRESS` 97.63, `WS_HMENU` 98.00, `WS_EDITSTRING` 96.22, `MESSAGE_TERMINAL` 96.33) |
 | open | 92 |
 | pilot | `TOUCH` |
 

@@ -300,17 +300,22 @@ operand as `[MT_GRADIENT (DATA)]` where the reference has
   that one value on the x87 stack across the two branches (`fstp st(0)` pops
   it when a branch overwrites it). 0.7038 -> 0.8175.
 - `Find`'s loop counter is signed (`jl`, not `jb`): `for (long i = 0; ...)`.
+- Slot `0x15C` takes the **font name first**: the reference pushes `2`, then
+  `0x0A`, then `"arial"`, so the argument at the lowest address (and therefore
+  the first parameter) is the string: `v87("arial", 0x0A, 2)`. The header had
+  been declared `(dword, dword, char *)` to fit our call, which made the module
+  pass `2` as the name pointer. `Init` 0.5249 -> 0.5308.
 
 ## Residues after those fixes (2026-12-13)
 
-Accuracy = Progress = **96.30%**, `Implemented 20/20`, `datacmp` 0 (2 vars),
+Accuracy = Progress = **96.33%**, `Implemented 20/20`, `datacmp` 0 (2 vars),
 `verexp` empty, both vtables 100, `vtables_full.py` 0 hidden / 0 mismatched,
 `blindspots` 0 strong in the module range, `structure_audit` spans outside
 `0x10001000-0x10002120` only.
 
 | row | similarity | residue |
 |---|---|---|
-| `Init` 0x100014c0 | 0.5249 | RECT-by-value argument construction: the reference materialises the uv fields in a 0x1C-byte scratch block and moves each stack argument with `mov edi, esp`; ours spills two extra fields and caches the `OffsetRect` IAT slot in `ebx`. Frame 0x44 vs 0x48. Every statement and constant now matches. |
+| `Init` 0x100014c0 | 0.5308 | RECT-by-value argument construction: the reference materialises the uv fields in a 0x1C-byte scratch block and moves each stack argument with `mov edi, esp`; ours spills two extra fields and caches the `OffsetRect` IAT slot in `ebx`. Frame 0x44 vs 0x48. Every statement and constant now matches. |
 | `f4` 0x10001c70 | 0.8175 | local-array slot assignment (`flags` lands at -0x30 vs -0x20, and `clip`/`j`/the `__ftol` temp follow it); the bodies and the x87 stack discipline are identical. |
 | `ProcessMessage` 0x10001a90 | 0.9365 | frame `sub esp,0x1c` vs 0x20; the `MESSAGE_HEAD` copy sits 4 bytes higher. |
 | `f5` 0x10001990 | 0.9815 | `sub esp,8` vs 0xc - one dead 4-byte frame slot. |
