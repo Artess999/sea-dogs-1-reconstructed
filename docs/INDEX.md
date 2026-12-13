@@ -7,10 +7,10 @@
 
 ## Current state (2026-12-13)
 
-Target count: 104 DLLs + `ENGINE.exe` = **105**. `TOUCH` is the pilot: 9/9
-module functions implemented, Accuracy/Progress **99.27%**, `datacmp` 0.
-`WS_VCHECK` is the second target: 12/13 implemented, Accuracy **85.30%**,
-Progress **78.74%**, `datacmp` 0.
+Target count: 104 DLLs + `ENGINE.exe` = **105**. Three targets are in progress:
+`TOUCH` (pilot) 9/9 at 99.27%, `WS_VCHECK` 13/13 at 98.65%, `WS_VRADIO` 13/13
+at 97.87%. Every built target has `datacmp` 0 and both vtables at 100%; per-row
+detail and residues live in `notes/`. The table below is the ledger.
 
 | measure | value |
 |---|---|
