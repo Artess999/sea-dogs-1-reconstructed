@@ -7,6 +7,11 @@
 #include "vapi.h"
 #include "service.h"
 
+// The vapi command table: slot 0xB4 is called cdecl with the api as its first
+// argument, the shape the WS modules use too.
+typedef dword (__cdecl * API_CMD)(void * api, dword cmd, dword a, dword b, dword c);
+#define API_CMD_OF(iface) (((API_CMD *)*(void **)(iface))[0xB4 / 4])
+
 // FIRE.dll: a particle fire. Object 0x880: the shared 0x158 base prefix, a
 // 50-entry emitter array at +0x170 (stride 0x24), the api at +0x878 and the
 // service at +0x87C. The factory takes no argument (the export is
@@ -18,16 +23,15 @@ struct FIRE_VEC3
     float z;
 };
 
-// One emitter: position +0x00, two parameters +0x0C/+0x10, life +0x14.
+// One emitter (0x24 bytes): position, the life limit/counter, the ratio the
+// draw and update passes test (below 1.0 means alive) and the velocity.
 struct FIRE_PARTICLE
 {
     FIRE_VEC3 pos;     // +0x00 .. +0x0B
-    dword kind;        // +0x0C (init 1)
-    dword mode;        // +0x10 (init 2)
-    float life;        // +0x14 (init 2.0f)
-    float pad18;       // +0x18
-    float pad1C;       // +0x1C
-    float pad20;       // +0x20
+    dword limit;       // +0x0C (init 1)
+    dword counter;     // +0x10 (init 2, zeroed on spawn)
+    float ratio;       // +0x14 (init 2.0f, zeroed on spawn)
+    FIRE_VEC3 vel;     // +0x18 .. +0x23
 };
 
 // The engine node a fire is attached to: the angles at +0x104 and the
@@ -62,7 +66,9 @@ public:
     char  pad1[0x10];      // +0x024 .. +0x033
     long  m_34;            // +0x034
     char  pad2[0x4C];      // +0x038 .. +0x083
-    char  m_84[0x40];      // +0x084 .. +0x0C3
+    char  m_84[0x30];      // +0x084 .. +0x0B3
+    float m_B4[3];         // +0x0B4 .. +0x0BF (the emitter origin)
+    char  m_C0[4];         // +0x0C0 .. +0x0C3
     char  pad3[0x40];      // +0x0C4 .. +0x103
     dword m_104[3];        // +0x104 .. +0x10F
     float m_110[3];        // +0x110 .. +0x11B

@@ -1,5 +1,6 @@
 #include <windows.h>
 #include <math.h>
+#include <stdlib.h>
 #include "FIRE.h"
 
 FIRE_BASE::FIRE_BASE()
@@ -80,9 +81,9 @@ dword FIRE::Init(void * api)
 
     for (dword i = 0; i < 50; ++i)
     {
-        m_particles[i].kind = 1;
-        m_particles[i].mode = 2;
-        m_particles[i].life = 2.0f;
+        m_particles[i].limit = 1;
+        m_particles[i].counter = 2;
+        m_particles[i].ratio = 2.0f;
     }
     return 1;
 }
@@ -152,9 +153,9 @@ dword FIRE::f4(dword a, dword b)
     {
         FIRE_PARTICLE * p = &m_particles[i];
 
-        if (p->life < 1.0f)
+        if (p->ratio < 1.0f)
         {
-            int n = (int)(p->life * 12.0f);
+            int n = (int)(p->ratio * 12.0f);
 
             m_service->v11(p->pos.x, p->pos.y, p->pos.z, 0.07f, m_handle, 1.0f, 4, 4, n);
         }
@@ -167,6 +168,76 @@ dword FIRE::f4(dword a, dword b)
 
 dword FIRE::Realize(dword delta)
 {
-    (void)delta;
-    return 0;
+    float step = (float)delta * 0.001f;
+    FIRE_VEC3 pos = m_pos;
+    dword out = 0;
+
+    m_service->v36(&pos, &out);
+
+    m_timer -= (long)delta;
+    if (m_timer > 0)
+    {
+        float acc = (float)(rand() - 0x3FFF) * 0.000153f + step * 8.0f + m_16C;
+        long count = (long)acc;
+
+        m_16C = acc - (float)count;
+
+        for (long i = 0; i < count; ++i)
+        {
+            long slot = -1;
+
+            for (long j = 0; j < 50; ++j)
+            {
+                if (m_particles[j].ratio < 1.0f)
+                    continue;
+
+                slot = j;
+                break;
+            }
+
+            if (slot < 0)
+                break;
+
+            FIRE_PARTICLE * p = &m_particles[slot];
+
+            p->pos.x = (float)(rand() - 0x3FFF) * 1e-06f + m_B4[0];
+            p->pos.y = (float)(rand() - 0x3FFF) * 1e-06f + m_B4[1];
+            p->pos.z = (float)(rand() - 0x3FFF) * 1e-06f + m_B4[2];
+
+            float scale = 0.1f / (float)sqrt(m_dir.x * m_dir.x + m_dir.y * m_dir.y +
+                                             m_dir.z * m_dir.z);
+
+            p->vel.x = scale * m_dir.x + (float)(rand() - 0x3FFF) * 1e-06f;
+            p->vel.y = scale * m_dir.y + (float)(rand() - 0x3FFF) * 1e-06f;
+            p->vel.z = scale * m_dir.z + (float)(rand() - 0x3FFF) * 1e-06f;
+
+            p->limit = (dword)(0x9C4 - (long)((float)((rand() - 0x3FFF) * 700) *
+                                              -3.0517582e-05f));
+            p->counter = 0;
+            p->ratio = 0.0f;
+        }
+    }
+
+    long alive = 0;
+    for (long i = 49; i >= 0; --i)
+    {
+        FIRE_PARTICLE * p = &m_particles[i];
+
+        if (p->ratio >= 1.0f)
+            continue;
+
+        p->pos.x += p->vel.x * step;
+        p->pos.y += p->vel.y * step;
+        p->pos.z += p->vel.z * step;
+        p->counter += delta;
+        p->ratio = (float)p->counter / (float)p->limit;
+
+        if (p->ratio < 1.0f)
+            ++alive;
+    }
+
+    if (alive == 0 && m_timer < 0)
+        (API_CMD_OF(m_api))(m_api, 0x0C, 0, (word)m_id, 0);
+
+    return 1;
 }
