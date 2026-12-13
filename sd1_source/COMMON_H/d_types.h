@@ -17,6 +17,7 @@ struct RECT_F
 
     void Floor();
     void Offset(float dx, float dy);
+    dword IsInside(long x, long y);
 };
 
 #ifndef null

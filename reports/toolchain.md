@@ -108,7 +108,7 @@ exist yet, so only the reference side is measured.
 | `VideoCamera` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `WaterTrail` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `WS_BACKGROUND` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
-| `WS_BUTTON` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
+| `WS_BUTTON` | COUNT-DIFF | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | 0x10000 40/38, 0xa1fe8 45/39, 0x131f62 5/3 |
 | `WS_EDITSTRING` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `WS_HMENU` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `WS_LIST` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
