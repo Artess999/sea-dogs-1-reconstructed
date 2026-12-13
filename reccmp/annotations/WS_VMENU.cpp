@@ -1,0 +1,72 @@
+// reccmp catalogue for WS_VMENU.
+// Nameref markers only: not compiled and in no project, so line data is untouched.
+// Addresses are the reference image's. The module function set comes from
+// tools/recon/ref_inventory.py: the export, the derived overrides, the shared
+// Entity base bodies in the 0x10007098/0x100070BC tables and the three static
+// helpers (Floor, DrawList, Layout) that only the module calls.
+
+// FUNCTION: WS_VMENU 0x10001000 SYMBOL
+// ?Floor@RECT_F@@QAEXXZ
+// FUNCTION: WS_VMENU 0x10001050 SYMBOL
+// ?CreateEntity@@YAPAVEntity@@PAD@Z
+// FUNCTION: WS_VMENU 0x10001080 SYMBOL
+// ?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z
+// FUNCTION: WS_VMENU 0x10001090 SYMBOL
+// ?CreateState@Entity@@UAEKKK@Z
+// FUNCTION: WS_VMENU 0x100010a0 SYMBOL
+// ?Delete@Entity@@UAEKK@Z
+// FUNCTION: WS_VMENU 0x100010c0 SYMBOL
+// ?Init@Entity@@UAEKPAX@Z
+// FUNCTION: WS_VMENU 0x100010d0 SYMBOL
+// ?f5@Entity@@UAEKKKK@Z
+// FUNCTION: WS_VMENU 0x100010e0 SYMBOL
+// ?Init@WS_VMENU@@UAEKPAX@Z
+// FUNCTION: WS_VMENU 0x100012a0 SYMBOL
+// ?DrawList@WS_VMENU@@QAEXXZ
+// FUNCTION: WS_VMENU 0x10001440 SYMBOL
+// ?f4@WS_VMENU@@UAEKKK@Z
+// FUNCTION: WS_VMENU 0x10001450 SYMBOL
+// ?ProcessMessage@WS_VMENU@@UAEKPAUMESSAGE@@@Z
+// FUNCTION: WS_VMENU 0x10001910 SYMBOL
+// ?f5@WS_VMENU@@UAEKKKK@Z
+// FUNCTION: WS_VMENU 0x10001ac0 SYMBOL
+// ?Layout@WS_VMENU@@QAEXJ@Z
+
+// LIBRARY: WS_VMENU 0x10001cd8 SYMBOL
+// __CRT_INIT@12
+// LIBRARY: WS_VMENU 0x1000340f SYMBOL
+// _DllMain@12
+// LIBRARY: WS_VMENU 0x10001bf0 SYMBOL
+// _floor
+// LIBRARY: WS_VMENU 0x10001cbf SYMBOL
+// ??2@YAPAXI@Z
+// LIBRARY: WS_VMENU 0x10001ccd SYMBOL
+// ??3@YAXPAX@Z
+
+// LIBRARY: WS_VMENU 0x10001d80 SYMBOL
+// __DllMainCRTStartup@12
+// LIBRARY: WS_VMENU 0x10001d90 SYMBOL
+// __DllMainCRTStartup@12
+
+// GLOBAL: WS_VMENU 0x10008980
+void * g_widget;
+
+// GLOBAL: WS_VMENU 0x100089c0
+int __osver;
+// GLOBAL: WS_VMENU 0x100089c4
+int __winver;
+// GLOBAL: WS_VMENU 0x100089c8
+int __winmajor;
+// GLOBAL: WS_VMENU 0x100089cc
+int __winminor;
+// GLOBAL: WS_VMENU 0x10008edc
+void * __pRawDllMain;
+
+// VTABLE: WS_VMENU 0x10007098
+class WS_VMENU {};
+// VTABLE: WS_VMENU 0x100070bc
+class Entity {};
+
+
+
+

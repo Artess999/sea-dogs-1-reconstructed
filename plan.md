@@ -99,6 +99,7 @@ Per-row evidence lives in `notes/<target>.md`; the live numbers come from
 |---|---|
 | `TOUCH` | `ProcessMessage` 0.9343 |
 | `WS_VRADIO` | `ProcessMessage` 0.8473, `Init` 0.9527 |
+| `WS_VMENU` | `f5` 0.3256 and `ProcessMessage` 0.6285 (still the radio bodies), `Init` 0.9268, `DrawList` 0.9921 |
 | `WS_VCHECK` | `Init` 0.9539, `ProcessMessage` 0.8834 |
 
 ## Appendix: metric definitions

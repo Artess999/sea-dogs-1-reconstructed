@@ -7,17 +7,17 @@
 
 ## Current state (2026-12-13)
 
-Target count: 104 DLLs + `ENGINE.exe` = **105**. Three targets are in progress:
+Target count: 104 DLLs + `ENGINE.exe` = **105**. Four targets are in progress:
 `TOUCH` (pilot) 9/9 at 99.27%, `WS_VCHECK` 13/13 at 98.75%, `WS_VRADIO` 13/13
-at 98.46%. Every built target has `datacmp` 0 and both vtables at 100%; per-row
+at 98.46%, `WS_VMENU` 13/13 at 91.33%. Every built target has `datacmp` 0 and both vtables at 100%; per-row
 detail and residues live in `notes/`. The table below is the ledger.
 
 | measure | value |
 |---|---|
 | targets | 105 |
 | closed | 0 |
-| in progress | 3 (`TOUCH` 99.27, `WS_VCHECK` 98.75, `WS_VRADIO` 98.46) |
-| open | 102 |
+| in progress | 4 (`TOUCH` 99.27, `WS_VCHECK` 98.75, `WS_VRADIO` 98.46, `WS_VMENU` 91.33) |
+| open | 101 |
 | pilot | `TOUCH` |
 
 The ledger is one command:
@@ -37,6 +37,7 @@ python tools\recon\project_totals.py
 | [`../notes/touch.md`](../notes/touch.md) | pilot record: contract facts, residues |
 | [`../notes/ws_vcheck.md`](../notes/ws_vcheck.md) | second target: field map, vapi slots, residues |
 | [`../notes/ws_vradio.md`](../notes/ws_vradio.md) | third target: radio variant, residues |
+| [`../notes/ws_vmenu.md`](../notes/ws_vmenu.md) | fourth target: menu variant, IDA jump-table trap |
 | [`superpowers/specs/2026-12-12-sd1-reconstruction-design.md`](superpowers/specs/2026-12-12-sd1-reconstruction-design.md) | design |
 | [`superpowers/plans/2026-12-12-sd1-foundation-and-touch-pilot.md`](superpowers/plans/2026-12-12-sd1-foundation-and-touch-pilot.md) | foundation + pilot plan |
 
