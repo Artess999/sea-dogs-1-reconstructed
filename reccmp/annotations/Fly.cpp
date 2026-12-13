@@ -1,0 +1,65 @@
+// reccmp catalogue for Fly.
+// Nameref markers only: not compiled and in no project, so line data is untouched.
+// Addresses are the reference image's. The module function set comes from
+// tools/recon/ref_inventory.py: the export, the FLY_BASE/FLY class functions in
+// the 0x10006098 and 0x100060e8 tables, and the shared Entity base bodies in
+// the 0x100060c4 table. The export takes no argument
+// (?CreateEntity@@YAPAVEntity@@XZ).
+
+// FUNCTION: Fly 0x10001000 SYMBOL
+// ??0FLY_BASE@@QAE@XZ
+// FUNCTION: Fly 0x10001050 SYMBOL
+// ??_GFLY_BASE@@UAEPAXI@Z
+// FUNCTION: Fly 0x10001070 SYMBOL
+// ?Init@Entity@@UAEKPAX@Z
+// FUNCTION: Fly 0x10001080 SYMBOL
+// ?CreateState@Entity@@UAEKKK@Z
+// FUNCTION: Fly 0x10001090 SYMBOL
+// ?Execute@Entity@@UAEKK@Z
+// FUNCTION: Fly 0x100010a0 SYMBOL
+// ?f5@Entity@@UAEKKKK@Z
+// FUNCTION: Fly 0x100010b0 SYMBOL
+// ?Init@FLY_BASE@@UAEKPAX@Z
+// FUNCTION: Fly 0x100010c0 SYMBOL
+// ?Realize@FLY_BASE@@UAEKK@Z
+// FUNCTION: Fly 0x100010d0 SYMBOL
+// ?Set6@FLY_BASE@@UAEKKKKKKK@Z
+// FUNCTION: Fly 0x10001120 SYMBOL
+// ?SetValue@FLY_BASE@@UAEKKM@Z
+// FUNCTION: Fly 0x10001140 SYMBOL
+// ?f4@FLY_BASE@@UAEKKK@Z
+// FUNCTION: Fly 0x10001150 SYMBOL
+// ?CreateEntity@@YAPAVEntity@@XZ
+// FUNCTION: Fly 0x10001180 SYMBOL
+// ??_EFLY@@UAEPAXI@Z
+// Coverage note: the IDA before-gap 0x10001179..0x100011c0 is the 7 bytes of
+// 0x90 alignment padding after CreateEntity (0x10001150..0x10001179), followed
+// by this deleting destructor; the gap's own byte evidence is padding.
+// FUNCTION: Fly 0x100011c0 SYMBOL
+// ?Init@FLY@@UAEKPAX@Z
+// FUNCTION: Fly 0x100012a0 SYMBOL
+// ?f4@FLY@@UAEKKK@Z
+// FUNCTION: Fly 0x10001380 SYMBOL
+// ?ProcessMessage@FLY@@UAEKPAUMESSAGE@@@Z
+// FUNCTION: Fly 0x100014c0 SYMBOL
+// ?Realize@FLY@@UAEKK@Z
+
+// LIBRARY: Fly 0x100016a0 SYMBOL
+// ??3@YAXPAX@Z
+// LIBRARY: Fly 0x100016fb SYMBOL
+// ??2@YAPAXI@Z
+// LIBRARY: Fly 0x10001709 SYMBOL
+// _rand
+// LIBRARY: Fly 0x10001727 SYMBOL
+// __CRT_INIT@12
+// LIBRARY: Fly 0x100017df SYMBOL
+// __DllMainCRTStartup@12
+// LIBRARY: Fly 0x100025bd SYMBOL
+// _DllMain@12
+
+// VTABLE: Fly 0x10006098
+// class FLY_BASE {};
+// VTABLE: Fly 0x100060c4
+// class Entity {};
+// VTABLE: Fly 0x100060e8
+// class FLY {};

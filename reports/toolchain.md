@@ -55,7 +55,7 @@ exist yet, so only the reference side is measured.
 | `FirePlace2` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `Fish` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `FLAG` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
-| `Fly` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
+| `Fly` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `FORT` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `FORT_CANNON` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `FOUNTAIN` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |

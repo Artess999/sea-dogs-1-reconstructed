@@ -7,7 +7,7 @@
 
 ## Current state (2026-12-13)
 
-Target count: 104 DLLs + `ENGINE.exe` = **105**. Fifteen targets are in progress:
+Target count: 104 DLLs + `ENGINE.exe` = **105**. Sixteen targets are in progress:
 `TOUCH` (pilot) 9/9 at 99.27%, `MODEL` 15/15 at 99.50%, `Linker` 16/16 at 99.44%, `FIRE` 16/16 at 96.80%, `WS_VCHECK` 13/13 at 98.75%, `WS_VRADIO` 13/13
 at 98.48%, `WS_VMENU` 13/13 at 98.39%, `WS_BACKGROUND` 19/19 at 90.75%, `WS_BUTTON` 16/16 at 97.70%, `WS_PROGRESS` 16/16 at 97.63%, `WS_HMENU` 15/15 at 98.00%, `WS_EDITSTRING` 18/18 at 96.22%, `MESSAGE_TERMINAL` 20/20 at 96.33%. The eleven finished first passes have `datacmp` 0, both vtables at 100% and a clean PE structural missed-method audit (`gap-unexplained` 0, no strong structure-only start; four documented jump-table spans, in `WS_VMENU`, `WS_BACKGROUND`, `WS_HMENU` and `WS_EDITSTRING`). `FIRE` has its first pass complete as well (16/16, `datacmp` 0, `verexp` empty, three vtables at 100%, audit clean); its open rows are residues. Per-row
 detail and residues live in `notes/`. `MODULE_LOADER` is **closed**: 11/11,
@@ -31,6 +31,10 @@ four section sizes plus the Rich counts equal the reference; three rows are
 compiler tie-breaks (`CreateEntity` 0.7170 block layout, `ProcessMessage` 0.6932
 register roles, element `Realize` 0.9259 store schedule), `UpdatePosition` is
 effective-only (`notes/marker.md`).
+`Fly` had its first pass: 17/17 at 96.48, `datacmp` 0, `verexp` empty, three
+vtables 100, audit clean; `f4` and the whole base layer are exact, `Init` is
+effective-only, and two rows are compiler tie-breaks (`ProcessMessage` 0.8675,
+`Realize` 0.5333) (`notes/fly.md`).
 
 `PLAYER` is the one shipped module with **no export directory and no module
 body**: its two module objects were COMDATs that the original `/OPT:REF` link
@@ -46,8 +50,8 @@ The table below is the ledger.
 |---|---|
 | targets | 105 |
 | closed | 4 (`PLAYER`, empty target; `MODULE_LOADER`, 100.00 / 100.00; `Fakel`, 100.00 / 100.00; `Shadow`, 100.00 / 100.00) |
-| in progress | 15 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 98.75, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.70, `WS_PROGRESS` 97.63, `WS_HMENU` 98.00, `WS_EDITSTRING` 96.22, `MESSAGE_TERMINAL` 96.33, `Binokular` 97.57, `Marker` 96.68) |
-| open | 86 |
+| in progress | 16 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 98.75, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.70, `WS_PROGRESS` 97.63, `WS_HMENU` 98.00, `WS_EDITSTRING` 96.22, `MESSAGE_TERMINAL` 96.33, `Binokular` 97.57, `Marker` 96.68, `Fly` 96.48) |
+| open | 85 |
 | pilot | `TOUCH` |
 
 The ledger is one command:
@@ -83,6 +87,7 @@ python tools\recon\project_totals.py
 | [`../notes/fakel.md`](../notes/fakel.md) | sixteenth target (closed): flame billboard, 0x178 object, 4x4 frame clock, 0.07f quad offset, exact section sizes |
 | [`../notes/shadow.md`](../notes/shadow.md) | seventeenth target (closed): ground shadow, 0x9C object, palette ramp shade, 4 corners / 2 draws, inlined constructor |
 | [`../notes/marker.md`](../notes/marker.md) | eighteenth target: sixteen pointer markers, 0x50C object / 0x48 elements, circle rise + fade, one-slot element vtable |
+| [`../notes/fly.md`](../notes/fly.md) | nineteenth target: 32-particle swarm, 0x47C object, 0x18-element strides, two services, phase-oscillation update |
 | [`superpowers/specs/2026-12-12-sd1-reconstruction-design.md`](superpowers/specs/2026-12-12-sd1-reconstruction-design.md) | design |
 | [`superpowers/plans/2026-12-12-sd1-foundation-and-touch-pilot.md`](superpowers/plans/2026-12-12-sd1-foundation-and-touch-pilot.md) | foundation + pilot plan |
 

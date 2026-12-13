@@ -8,9 +8,9 @@ class SERVICE
 {
 public:
     virtual ~SERVICE();
-    virtual void v01();
+    virtual dword v01(char * name, float * pos, dword a);
     virtual void v02();
-    virtual void v03();
+    virtual void v03(dword a, dword b);
     virtual void v04();
     virtual void v05();
     virtual dword v06(char * name);
