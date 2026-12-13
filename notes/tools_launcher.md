@@ -145,6 +145,17 @@ Row → module map (jump table at `0x10001218`): 0 `character_editor`,
    leftovers of a discarded function in the original translation unit; 36
    bytes plus alignment account for the 0x40 delta. `.reloc` is 8 bytes short
    for the same reason.
+4. **Literal order inside `.data`.** Every function's literals land in `.data`
+   in the reverse of their source order in our build, forward in the
+   reference (`MODULE_LOADER` shows the same reversal, which is invisible there
+   because reccmp resolves a string operand by its text). The one place it
+   shows is the row loop: `p < g_items + 9` compiles to `cmp ebp, <g_items+36>`
+   in both, but the reference's `g_items` happens to be followed by the
+   `"Character editor"` literal (`0x10007054`), so reccmp renders the operand
+   as that string; ours is followed by `"Exit"` and renders as `"Exit"`. The
+   instruction and the address it computes are the same; only the symbol the
+   disassembler attaches to the constant differs. `datacmp` confirms the array
+   itself matches element by element.
 
 ## Missed-method audit
 
