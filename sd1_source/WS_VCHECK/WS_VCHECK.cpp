@@ -335,7 +335,7 @@ dword WS_VCHECK::ProcessMessage(MESSAGE * message)
             if ((float)width > m_lastWidth)
             {
                 m_lastWidth = (float)width;
-                m_area.right = m_area.left + (float)width + 20.0f;
+                m_area.right = (float)width + m_area.left + 20.0f;
 
                 (API_EVENT_OF(m_api))(m_api, 0x386, (dword)m_bg, m_id, "s",
                                       0x10, &m_area);
