@@ -13,12 +13,6 @@ typedef dword (__cdecl * API_EVENT)(void * api, dword cmd, dword target,
 
 #define API_EVENT_OF(iface) (((API_EVENT *)*(void **)(iface))[0xB8 / 4])
 
-// vapi slot 0xB4 has the same shape: the interface pointer first, then four
-// dwords. Delete uses it to unregister the background (0x0C).
-typedef dword (__cdecl * API_CMD)(void * api, dword cmd, dword a, dword b, dword c);
-
-#define API_CMD_OF(iface) (((API_CMD *)*(void **)(iface))[0xB4 / 4])
-
 __declspec(dllexport) Entity * CreateEntity(char * name)
 {
     (void)name;
@@ -35,12 +29,6 @@ __declspec(dllexport) Entity * CreateEntity(char * name)
 }
 
 // Slot 0 (the deleting destructor) runs this body.
-WS_BUTTON::~WS_BUTTON()
-{
-    if ((long)m_bg > 0)
-        (API_CMD_OF(m_api))(m_api, 0x0C, 0, m_bg, 0);
-}
-
 // The six faces of a box, from the rectangle the draw pass computed.
 void WS_BOX::Set(RECT_F r)
 {

@@ -7,6 +7,9 @@
 #include "vapi.h"
 #include "service.h"
 
+typedef dword (__cdecl * API_CMD)(void * api, dword cmd, dword a, dword b, dword c);
+#define API_CMD_OF(iface) (((API_CMD *)*(void **)(iface))[0xB4 / 4])
+
 // One face of a six-face box, same field order as the other WS modules.
 struct WS_FACE
 {
@@ -35,9 +38,14 @@ struct WS_BOX
 class WS_BUTTON : public Entity
 {
 public:
-    // The reference's slot 0 for this module is the deleting destructor with the
-    // background unregister in it: derived vptr, unregister, base vptr.
-    virtual ~WS_BUTTON();
+    // The reference's slot 0 is one 73-byte body: derived vptr, the vapi 0xB4
+    // unregister, base vptr, then the optional free. The body lives in the class
+    // so VC6 can splice it into ??_G instead of calling out.
+    virtual ~WS_BUTTON()
+    {
+        if ((long)m_bg > 0)
+            (API_CMD_OF(m_api))(m_api, 0x0C, 0, m_bg, 0);
+    }
 
     virtual dword Init(void * api);
     virtual dword Realize(dword delta);
