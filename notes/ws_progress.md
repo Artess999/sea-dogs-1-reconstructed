@@ -1,19 +1,19 @@
 # WS_PROGRESS — first round record
 
 Status: **IN PROGRESS** (2026-12-13). 16 module functions, all implemented,
-Accuracy **97.42%**, Progress **97.42%**, Implemented 16/16. `datacmp` 3
+Accuracy **97.63%**, Progress **97.63%**, Implemented 16/16. `datacmp` 3
 variables (all MATCH), 0 issues; `verexp` empty; both vtables 100; `.text`
-`0x52e2` on both sides; Rich set identical including counts (`COMPILER-MATCH`).
-Nine rows are exact. Residues: `Init` 0.8652, `SetText` 0.9773,
-`ProcessMessage` 0.7447.
+`0x5302` on both sides (the reference's `.text` is `0x5302`); Rich set identical
+including counts (`COMPILER-MATCH`). Nine rows are exact. Residues: `Init`
+0.8989, `SetText` 0.9773, `ProcessMessage` 0.7447.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.42%**, Progress **97.42%**, Implemented 16/16 |
+| `reccmp --nolib` | Accuracy **97.63%**, Progress **97.63%**, Implemented 16/16 |
 | `datacmp --all` | 0 issues, 3 variables (`g_widget`, `g_height`, `__pRawDllMain`, all MATCH) |
-| analysis vs accepted `.text` | `0x52e2` both, and `0x52e2` in the reference |
+| analysis vs accepted `.text` | `0x5302` both, equal to the reference's `.text` (`0x52e2` in the first round) |
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich identical including counts (39 / 1 / 45 / 3 / **2** / 9 / 3) |
 
 ## Inventory
@@ -33,7 +33,7 @@ crosscheck ok.
 | 0x10001190 | `ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | 100 |
 | 0x100011a0 | base deleting destructor (32 B) | `??_GEntity@@UAEPAXI@Z` | 100 |
 | 0x100011c0 | derived deleting destructor (73 B) | `??_GWS_PROGRESS@@UAEPAXI@Z` | 100 |
-| 0x10001210 | `Init` (316 B) | `?Init@WS_PROGRESS@@UAEKPAX@Z` | 86.52 |
+| 0x10001210 | `Init` (316 B) | `?Init@WS_PROGRESS@@UAEKPAX@Z` | 89.89 |
 | 0x10001350 | `ret 4`, returns 0 | `?Realize@WS_PROGRESS@@UAEKK@Z` | 100 |
 | 0x10001360 | visible pass (613 B) | `?Draw@WS_PROGRESS@@QAEXXZ` | 100 |
 | 0x100015d0 | slot 4: `if (m_ready) Draw(); return 0` | `?f4@WS_PROGRESS@@UAEKKK@Z` | 100 |
@@ -103,18 +103,34 @@ into the shared `Entity` ret-4 body), 4 (`f4`), 5 (`f5`) and 6
 
 ## Residues
 
-1. **`Init` 0.8652.** The row is a scheduling cluster, not missing work:
-   - `mov ebp,1` is emitted before `lea edi,[esi+0x1AC]`; the reference has it
-     after.
-   - the six zero/`-1` stores (`+0x1D8`, `+0x1A0`, `+0x1A4`, `+0x1B4`,
-     `+0x1F0`) are emitted as one block before the `memset` set-up; the
-     reference interleaves them after `mov ecx,0x40 / xor eax,eax / lea edi`
-     and after the `fmul`, and keeps `fstp g_height` just before `rep stosd`.
-   - `m_8C = -1` and `m_child`/`m_flags` stores land two instructions later
-     than the reference's.
-   Tried and reverted: `memset` before the stores (0.6742), `g_height` before
-   the stores (0.8539), `arg`-style reordering. The `.text` and the row count
-   are unaffected.
+1. **`Init` 0.8989.** The row is a scheduling cluster, not missing work. The
+   winning source order is `m_1D8 = 1;` → `g_height = ...;` → the four
+   zero/`-1` stores → `memset` → the texture call; with that, the reference's
+   `mov ecx,0x40 / xor eax,eax / fmul / lea edi` set-up and the store block
+   line up. What is left:
+   - `mov ebp,1` is emitted before `lea edi,[esi+0x1AC]` and the `m_visible`
+     store before `mov eax,[ecx]`; the reference has `lea edi` first and the
+     store after `push edi`.
+   - the v06 setup (`push "toolbar…"`) and `fstp g_height` are emitted before
+     the store block; the reference has them after it.
+   - the `m_8C` store, and the `m_child`/`m_flags` stores, land one slot early:
+     the reference puts `m_8C` after the third `v35` push and the other two
+     after the `0x385` pushes.
+   - `m_direction`/`m_value` are emitted together after `m_color`; the
+     reference sinks them into the `v62` set-up.
+
+   Orders measured: stores → `g_height` → `memset` (0.8652), `m_1D8` →
+   `g_height` → stores → `memset` (**0.8989**, kept), `g_height` → `memset` →
+   stores (0.8229), `memset` → `g_height` → stores (0.6742), stores →
+   `memset` → `g_height` (0.6742), `memset` first (0.6667), `m_visible` after
+   `v29` (0.8229), `m_8C` before the `v35` call (0.8876).
+
+   The `m_8C` result is the one semantic wrinkle: a store cannot be emitted
+   before an opaque call it follows in source, so the reference's `+0x8C = -1`
+   before `call v35` means its source assigns `m_8C` first. That form scores
+   0.8876 because the scheduler then places the store a slot earlier than the
+   reference; the kept form assigns it after the call and wins one
+   instruction-pair elsewhere. Recorded rather than hidden.
 2. **`SetText` 0.9773.** One instruction: the reference loads the `vapi`
    vtable (`mov edx,[eax]`) before the `push esi` of the payload setup; ours
    loads it after the `m_child` load. Everything else, including the three
@@ -151,7 +167,8 @@ into the shared `Entity` ret-4 body), 4 (`f4`), 5 (`f5`) and 6
 ## Next
 
 1. `ProcessMessage` 0.7447 is the largest deficit; a source shape that makes
-   VC6 hold `arg` in `esi` is the only lever seen so far.
-2. `Init` 0.8652 needs the store block emitted after the `memset` set-up
-   without moving it after `rep stosd`.
+   VC6 hold `arg` in `esi` is the only lever seen so far (probe `pm.cpp`).
+2. `Init` 0.8989: the remaining slots are the `v06`/`fstp` against the store
+   block, `mov ebp,1`, the `m_8C`/`m_child`/`m_flags` store slots and
+   `m_direction`/`m_value` sinking into the `v62` set-up.
 3. `SetText` 0.9773 is one vtable-load position.

@@ -111,7 +111,7 @@ Per-row evidence lives in `notes/<target>.md`; the live numbers come from
 | `WS_BACKGROUND` | `QuadBand` 0.3238 (schedule only), `QuadInit` 0.3966, `Init` 0.7960, `DrawFrame` 0.8583, `ProcessMessage` 0.9542; CRTs clean |
 | `WS_BUTTON` | 96.66 / 90.61: `SetText` 0.8456, `ProcessMessage` 0.8571, `f5` 0.8929, `f4` 0.9252, `Realize` 0.9839; derived table one slot |
 | `WS_VCHECK` | `Init` 0.9539, `ProcessMessage` 0.8834 |
-| `WS_PROGRESS` | `ProcessMessage` 0.7447, `Init` 0.8652, `SetText` 0.9773; CRTs, data and vtables clean |
+| `WS_PROGRESS` | `ProcessMessage` 0.7447, `Init` 0.8989, `SetText` 0.9773; CRTs, data and vtables clean |
 
 ## Appendix: metric definitions
 

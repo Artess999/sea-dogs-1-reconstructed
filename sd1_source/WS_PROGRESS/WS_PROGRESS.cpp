@@ -95,12 +95,13 @@ dword WS_PROGRESS::Init(void * api)
     m_api->v29(&m_width);
 
     m_1D8 = 1;
+
+    g_height = (float)m_width * 0.00125f;
+
     m_1A0 = 0;
     m_ready = 0;
     m_texture = (dword)-1;
     m_user = 0;
-
-    g_height = (float)m_width * 0.00125f;
 
     memset(m_text, 0, sizeof(m_text));
 

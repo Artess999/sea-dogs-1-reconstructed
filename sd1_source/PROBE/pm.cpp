@@ -121,6 +121,7 @@ PM_VARIANT(V9)
 PM_VARIANT(V10)
 PM_VARIANT(V11)
 PM_VARIANT(V12)
+PM_VARIANT(V13)
 
 // V11: payload pointer used after a call (cross-call liveness test).
 dword V11::ProcessMessage(MESSAGE * message)
@@ -244,6 +245,14 @@ dword V10::ProcessMessage(MESSAGE * message)
             msg.type = message->head.type;
             msg.source = message->head.source;
             msg.command = message->head.command;, (void)0;, (long)msg.type);
+}
+
+// V13: head copy through a pointer local (keeps that pointer live at the lea).
+dword V13::ProcessMessage(MESSAGE * message)
+{
+    PM_BODY(MESSAGE_HEAD * p = &message->head;
+            MESSAGE_HEAD msg = *p;
+            dword * arg = &message->reserved;, (void)0;, (long)msg.type);
 }
 
 // V1: head copy first, payload from message->reserved (the module's shape).
