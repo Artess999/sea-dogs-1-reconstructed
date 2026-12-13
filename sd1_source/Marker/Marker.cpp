@@ -7,6 +7,11 @@ __declspec(dllexport) Entity * CreateEntity(char * name)
     return new MARKER;
 }
 
+MARKER::MARKER()
+{
+}
+
+
 MARKER::~MARKER()
 {
 }

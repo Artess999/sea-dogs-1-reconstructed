@@ -15,6 +15,7 @@
 class MARKER : public Entity
 {
 public:
+    MARKER();
     virtual ~MARKER();
 
     virtual dword Init(void * api);

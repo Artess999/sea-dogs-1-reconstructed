@@ -25,11 +25,12 @@ sizes and the Rich counts equal the reference (`notes/fakel.md`).
 `datacmp` 1 variable / 0 issues, `verexp` empty, both vtables 100, audit clean,
 `.text`/`.rdata` and the Rich counts equal the reference; `.data`/`.reloc` carry
 one fewer copy of the `"coordinator"` literal (`notes/shadow.md`).
-`Marker` had its first pass: 20/20 at 96.68, `datacmp` 1 variable / 0 issues,
+`Marker` had its first pass: 21/21 at 98.19, `datacmp` 1 variable / 0 issues,
 `verexp` empty, three vtables 100, audit clean (`gap-unexplained` 0), and all
-four section sizes plus the Rich counts equal the reference; three rows are
-compiler tie-breaks (`CreateEntity` 0.7170 block layout, `ProcessMessage` 0.6932
-register roles, element `Realize` 0.9259 store schedule), `UpdatePosition` is
+four section sizes plus the Rich counts equal the reference. The count is 21
+because IDA merged `CreateEntity` and `??0MARKER` into one body (a tail `jmp`);
+catalogued separately, both are exact. Two rows remain compiler tie-breaks
+(`ProcessMessage` 0.6932, element `Realize` 0.9259), `UpdatePosition` is
 effective-only (`notes/marker.md`).
 `Fly` had its first pass: 17/17 at 96.48, `datacmp` 0, `verexp` empty, three
 vtables 100, audit clean; `f4` and the whole base layer are exact, `Init` is
@@ -50,7 +51,7 @@ The table below is the ledger.
 |---|---|
 | targets | 105 |
 | closed | 4 (`PLAYER`, empty target; `MODULE_LOADER`, 100.00 / 100.00; `Fakel`, 100.00 / 100.00; `Shadow`, 100.00 / 100.00) |
-| in progress | 16 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 98.75, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.70, `WS_PROGRESS` 97.63, `WS_HMENU` 98.00, `WS_EDITSTRING` 96.22, `MESSAGE_TERMINAL` 96.33, `Binokular` 97.57, `Marker` 96.68, `Fly` 96.48) |
+| in progress | 16 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 98.75, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.70, `WS_PROGRESS` 97.63, `WS_HMENU` 98.00, `WS_EDITSTRING` 96.22, `MESSAGE_TERMINAL` 96.33, `Binokular` 97.57, `Marker` 98.19, `Fly` 96.48) |
 | open | 85 |
 | pilot | `TOUCH` |
 

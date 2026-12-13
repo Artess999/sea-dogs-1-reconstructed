@@ -1,23 +1,28 @@
 # Marker - first round record
 
-Status: **IN PROGRESS** (2026-12-13). 20 module functions, all implemented,
-`reccmp --nolib` reads Accuracy **96.68%**, Progress **96.68%**, Implemented
-**20/20**. `datacmp` 1 variable / 0 issues (`g_texture` = -1), `verexp` empty,
+Status: **IN PROGRESS** (2026-12-13). 21 module functions, all implemented,
+`reccmp --nolib` reads Accuracy **98.19%**, Progress **98.19%**, Implemented
+**21/21**. `datacmp` 1 variable / 0 issues (`g_texture` = -1), `verexp` empty,
 three vtables 100, Rich set identical including counts (`COMPILER-MATCH`), and
 all four section sizes equal to the reference. PE structural audit:
 `gap-unexplained` 0, no strong structure-only start, no `code`/`unclassified`
 span in `0x10001000..0x100015a0`.
 
-Remaining rows are compiler tie-breaks only: `CreateEntity` 0.7170,
-`MARKER::ProcessMessage` 0.6932 and `MARKER_ELEMENT::Realize` 0.9259 (see
-Residues). `MARKER_ELEMENT::UpdatePosition` is an effective-only 100.
+Remaining rows are compiler tie-breaks only: `MARKER::ProcessMessage` 0.6932
+and `MARKER_ELEMENT::Realize` 0.9259 (see Residues).
+`MARKER_ELEMENT::UpdatePosition` is an effective-only 100.
+
+The count is 21, not the inventory's 19 module bodies: IDA merges
+`CreateEntity` and `??0MARKER` into one 79-byte body at 0x10001000 because the
+tail `jmp ??0MARKER` looks like an intra-function jump. They are two functions
+of 32 and 48 bytes; see Gotchas.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.68%**, Progress **96.68%**, Implemented 20/20 (raw sum 19.2671, effective 19.3361) |
-| rows below 100 | `CreateEntity` 0.7170, `ProcessMessage` 0.6932, `MARKER_ELEMENT::Realize` 0.9259 (raw 4 / effective 3) |
+| `reccmp --nolib` | Accuracy **98.19%**, Progress **98.19%**, Implemented 21/21 |
+| rows below 100 | `MARKER::ProcessMessage` 0.6932, `MARKER_ELEMENT::Realize` 0.9259 (`UpdatePosition` effective-only) |
 | `datacmp --all` | 1 variable, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
@@ -31,11 +36,14 @@ Residues). `MARKER_ELEMENT::UpdatePosition` is an effective-only 100.
 1 unknown** (the unknown is the element's deleting destructor at 0x10001390, a
 module body), 109 library, export `0x10001000`
 (`?CreateEntity@@YAPAVEntity@@PAD@Z`). Two translation units: the MARKER class in
-`Marker.cpp`, the element class in `Marker_Element.cpp`.
+`Marker.cpp`, the element class in `Marker_Element.cpp`. The catalogue marks
+**21** functions in the 0x10001000..0x10001593 range (the inventory's 19 module
+bodies plus the 0x10001020 constructor and the 0x10001390 element destructor).
 
 | ref address | body | our symbol | row |
 |---|---|---|---|
-| 0x10001000 | `CreateEntity`: `new 0x50C` with the MARKER constructor inlined (Entity vptr, 16 element constructors, MARKER vptr) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 71.70 |
+| 0x10001000 | `CreateEntity`: `new 0x50C`, null check, tail `jmp ??0MARKER` (32 B) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
+| 0x10001020 | `MARKER::MARKER`: Entity vptr, 16 element constructors, MARKER vptr (48 B) | `??0MARKER@@QAE@XZ` | 100 |
 | 0x10001050 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
 | 0x10001060 | `ret 0Ch`, returns 0 | `?f5@Entity@@UAEKKKK@Z` | 100 |
 | 0x10001070 | `ret 4`, returns 0 (folded 4-way) | `?Execute@Entity@@UAEKK@Z` (survivor) | 100 |
@@ -105,35 +113,12 @@ element class has no other virtual.
 
 ## Residues
 
-1. **`CreateEntity` 0.7170.** The same 27 instructions, one block-layout
-   difference: the reference keeps `this` in `eax`/`ecx` and jumps into the
-   inlined constructor block after the allocation check (`mov ecx,eax; jmp
-   body`, ctor body starts `push ebx; mov ebx,ecx` and ends with its own
-   `retn`), ours copies the pointer to `ebx` before the check and runs the body
-   inline (`push ebx` hoisted above the `operator new` call). The reference
-   shape is the **back-end inliner's inline copy** of a real constructor: the
-   standalone body was then unreferenced and dropped by `/OPT:REF`, which is why
-   the module has no separate `??0MARKER`.
-   Source variants tried, all measured: `return new MARKER;`, a typed
-   `MARKER *`/`Entity *` local, `if (!p) return 0;` with a second return, an
-   in-class empty constructor, no declared constructor at all (implicit), an
-   out-of-line empty constructor (a `jmp ??0MARKER` tail call plus an extra
-   body, 0.4444), the same with `inline` (back to the front-end layout), the
-   constructor defined before the caller, and `/Ob2` on the target (0.7170, but
-   `.text` drops to `0x4602`, so the rest of the module no longer matches). A
-   probe TU with the same class shape (virtual base, 16-element array of a
-   class with an out-of-line constructor) reproduced our layout for every
-   front-end variant and a tail call for the out-of-line one; VC6's `/O2` as
-   `build.ps1` passes it behaves like `/Ob1` for this constructor, so the
-   back-end copy is not reachable from the source with the toolchain's flags.
-   The body itself (Entity vptr, sixteen element constructors, MARKER vptr) and
-   every instruction match.
-2. **`MARKER::ProcessMessage` 0.6932.** The scans and branches line up, but the
+1. **`MARKER::ProcessMessage` 0.6932.** The scans and branches line up, but the
    register roles do not: the reference keeps `this` in `edi` and uses `ebx` as
    the kill-loop counter, ours keeps `this` in `ebx` and counts in `edi`; the
    loop bound is `jl` in both (the counter is `int`). Instruction order and
    count match apart from those registers.
-3. **`MARKER_ELEMENT::Realize` 0.9259.** Two schedule positions: the reference
+2. **`MARKER_ELEMENT::Realize` 0.9259.** Two schedule positions: the reference
    stores the colour at `[esi+0x40]` before it computes `&m_vertex`
    (`add esi,0x28; push esi`), ours computes the address for `v44` first and
    stores through the new base (`mov [esi+0x18],eax`). Same instructions, same
@@ -141,6 +126,19 @@ element class has no other virtual.
 
 ## Gotchas
 
+- **A tail `jmp` can hide a function from the inventory.** The reference has
+  **two** functions where `ref_inventory` reports one 79-byte body:
+  `CreateEntity` (0x10001000, 32 bytes: `operator new`, null check, `mov
+  ecx,eax; jmp 0x10001020`) and `??0MARKER` (0x10001020, 48 bytes: its own
+  prologue `push ebx; mov ebx,ecx`, the 16 element constructors, `mov eax,ebx;
+  retn`). IDA followed the tail jump and merged the two into one procedure, so
+  the body looked like an inline-copied constructor and the source was written
+  with an inline constructor - which put the row at 0.7170. The reference is
+  just `return new MARKER;` with an **out-of-line** constructor: VC6 emits the
+  null check and a tail `jmp ??0MARKER`, exactly as a probe TU reproduced. The
+  fix was to declare `MARKER();`, define it out of line, define it *after*
+  `CreateEntity` (the reference order) and catalogue 0x10001020 separately;
+  both rows then read 100 and the module count is 21.
 - **Float comparison idioms decide rows.** `>=` compiles to `test ah,1` while
   `>` compiles to `test ah,41h` (calibrated with a `/FA` probe through the same
   `CL`); the reference's clamps are `>` in all three places
