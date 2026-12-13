@@ -1,6 +1,7 @@
 #ifndef _EXPLOSION_H_
 #define _EXPLOSION_H_
 
+#include <math.h>
 #include "d_types.h"
 #include "entity.h"
 #include "message.h"
@@ -22,6 +23,16 @@ struct EXPLOSION_VEC3
     float y;
     float z;
 };
+
+// The draw pass measures each particle's velocity twice: once for the speed
+// the position integrates and once for the normalization. VC6 inlines this
+// helper at both call sites and does not merge the two `fsqrt`s, which is what
+// the reference does - one `sqrt()` expression written twice is folded into a
+// single one.
+inline float EXPLOSION_LENGTH(const EXPLOSION_VEC3 & v)
+{
+    return (float)sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+}
 
 // One particle (0x24 bytes): the life limit/counter, the ratio the draw and
 // update passes test, the current position and the launch velocity.

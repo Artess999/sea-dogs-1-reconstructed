@@ -114,8 +114,7 @@ dword EXPLOSION::f4(dword a, dword b)
             float weight;
             long frame;
             float t;
-            float len1;
-            float len2;
+            float len;
             float speed;
             float scale;
 
@@ -128,16 +127,13 @@ dword EXPLOSION::f4(dword a, dword b)
 
             t = (float)p->counter * 0.001f;
 
-            len1 = (float)sqrt(p->vel.x * p->vel.x + p->vel.y * p->vel.y +
-                               p->vel.z * p->vel.z);
-            speed = len1 * t - t * t * 0.0005f;
+            speed = EXPLOSION_LENGTH(p->vel) * t - t * t * 0.0005f;
 
-            len2 = (float)sqrt(p->vel.x * p->vel.x + p->vel.y * p->vel.y +
-                               p->vel.z * p->vel.z);
+            len = EXPLOSION_LENGTH(p->vel);
 
-            pos.x = p->vel.x / len2 * speed;
-            pos.y = p->vel.y / len2 * speed;
-            pos.z = p->vel.z / len2 * speed;
+            pos.x = p->vel.x / len * speed;
+            pos.y = p->vel.y / len * speed;
+            pos.z = p->vel.z / len * speed;
             p->pos = pos;
 
             scale = (1.0f - p->ratio) * 0.15f;

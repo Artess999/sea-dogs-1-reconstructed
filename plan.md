@@ -279,7 +279,7 @@ Per-row evidence lives in `notes/<target>.md`; the live numbers come from
 | `PLAYER` | structural, not a compiler residue: 0 module bodies (108 CRT), `reccmp --nolib` 0/0; **closed by decision 10** with the closure reproduced to `.text` `0x40dc` vs `0x40ec` (order/padding) - `notes/player.md` |
 | `Binokular` | 97.57 / 97.57, 9/9: `Init` 0.8000 (store/push scheduling), `f4` 0.9814 (one FPU slot assignment); `.text`/`.rdata`/`.data`/`.reloc` all equal the reference and the Rich counts match |
 | `Fire2` | 99.34 / 99.34, 16/16: `ProcessMessage` 0.8947 (instruction order only - `values = &message->reserved` materialised in the prologue by the reference, folded into the first load by ours); `.text` `0x45f2` on both sides, `.rdata`/`.data` equal, Rich counts match (`notes/fire2.md`) |
-| `EXPLOSION` | 91.18 / 91.18, 10/10: `Init` 0.7536, `f4` 0.6144 (the reference keeps two `fsqrt` length computations, VC6 merges ours), `ProcessMessage` 0.7500; `.rdata`/`.data`/`.reloc` equal, `.text` `0x46d2` against `0x46e2` (`notes/explosion.md`) |
+| `EXPLOSION` | 91.31 / 91.31, 10/10: `Init` 0.7536, `f4` 0.6275 (two inlined length helpers reproduce both `fsqrt`; the `t` spill and the pointer anchor are left), `ProcessMessage` 0.7500; `.rdata`/`.data`/`.reloc` equal, `.text` `0x46d2` against `0x46e2` (`notes/explosion.md`) |
 
 ## Appendix: metric definitions
 

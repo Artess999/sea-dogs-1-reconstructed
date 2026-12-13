@@ -1,7 +1,7 @@
 # EXPLOSION - first round record
 
 Status: **IN PROGRESS** (2026-12-13). 10 module functions, all implemented,
-Accuracy **91.18%**, Progress **91.18%**, Implemented 10/10. `datacmp` 2 variables
+Accuracy **91.31%**, Progress **91.31%**, Implemented 10/10. `datacmp` 2 variables
 / 0 issues; `verexp` empty; both vtables 100; Rich set identical including counts
 (`COMPILER-MATCH`). `.rdata` `0x87f`, `.data` `0xd20` and `.reloc` `0x57c` equal
 the reference; `.text` `0x46d2` against `0x46e2` (16 bytes, the three open rows
@@ -12,7 +12,7 @@ below). Structure audit: `gap-unexplained` 0, 0 strong structure-only starts, no
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **91.18%**, Progress **91.18%**, Implemented 10/10 |
+| `reccmp --nolib` | Accuracy **91.31%**, Progress **91.31%**, Implemented 10/10 |
 | `datacmp --all` | 2 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
@@ -22,7 +22,7 @@ below). Structure audit: `gap-unexplained` 0, 0 strong structure-only starts, no
 
 Rows at 100: the factory, every Entity stub including the deleting destructor,
 `Realize` (effective; only the `ebx`/`ebp` roles of the zero/counter swap) and
-both tables. Residues: `Init` 0.7536, `f4` 0.6144, `ProcessMessage` 0.7500.
+both tables. Residues: `Init` 0.7536, `f4` 0.6275, `ProcessMessage` 0.7500.
 
 ## Inventory
 
@@ -40,7 +40,7 @@ first body, the TOUCH shape). IDA 120 / Ghidra 103, crosscheck ok (18 IDA-only).
 | 0x10001050 | `xor eax,eax; ret 8` | `?CreateState@Entity@@UAEKKK@Z` | 100 |
 | 0x10001060 | deleting destructor | catalogued `??_EEXPLOSION@@UAEPAXI@Z` | 100 |
 | 0x10001080 | `Init` (620 B) | `?Init@EXPLOSION@@UAEKPAX@Z` | 0.7536 |
-| 0x100012f0 | `f4` (472 B) | `?f4@EXPLOSION@@UAEKKK@Z` | 0.6144 |
+| 0x100012f0 | `f4` (472 B) | `?f4@EXPLOSION@@UAEKKK@Z` | 0.6275 |
 | 0x100014d0 | `ProcessMessage` (197 B) | `?ProcessMessage@EXPLOSION@@UAEKPAUMESSAGE@@@Z` | 0.7500 |
 | 0x100015a0 | `Realize` (168 B) | `?Realize@EXPLOSION@@UAEKK@Z` | 100* |
 
@@ -87,9 +87,11 @@ match ... with symbol").
   **second** `|vel|` for the normalization, `pos = vel/len * speed` (again
   through a struct local), `scale = (1-ratio)*0.15f`, then
   `v11(pos.x+m_84, pos.y+m_88, pos.z+m_8C, scale, m_handle, weight, 4, 4, frame)`.
-  The two `|vel|` are separate computations in the reference (two `fsqrt`), and
-  VC6 merges them when the two calls are written identically - that is the bulk
-  of this row's residue.
+  The two lengths come from an **inlined helper taking the vector by `const`
+  reference** (`EXPLOSION_LENGTH`): VC6 inlines it twice and does *not* merge the
+  two `fsqrt`s, which is the reference's shape. One `sqrt(...)` expression
+  written twice is merged into a single `fsqrt` (probe TU confirmed), and passing
+  the vector by value instead copies it to the stack first.
 - **`ProcessMessage`** returns 0 on a null message; for `head.type == 0x0E` it
   copies the payload struct at `+0x14` into the origin, copies the payload
   struct at `+0x24` into a local, adds 10% of it per axis, then calls
@@ -113,11 +115,13 @@ match ... with symbol").
   uses 8 (it keeps `a1`/`a2` and copies `c3` into its own slot instead of
   reusing `a2`'s). The instruction multiset is the same; the stores and the
   `fild`of the rand results sit in a different schedule.
-- `f4` 0.6144: 448 bytes against 472. The second `|vel|` is CSE'd away (the
-  reference keeps both `fsqrt` expressions) and `speed` is spilled instead of
-  staying in `ST(0)`, which moves the whole draw block; the particle pointer is
-  anchored on `pos.x` rather than `vel.z`. Writing the two lengths into
-  different variables (`len1`/`len2`) did not defeat the CSE.
+- `f4` 0.6275: 448 bytes against 472. The two `fsqrt` blocks now match the
+  reference instruction for instruction (the inlined length helper); what is
+  left is that our allocator spills `t` to the frame instead of holding it in
+  `ST(1)` across the first `sqrt`, anchors the particle pointer on `pos.y`
+  rather than `vel.z`, and emits the three `pos` stores in the divisions' order
+  instead of the reference's fill-then-copy. Writing the two lengths into two
+  plain variables did not defeat the CSE; the helper did.
 - `ProcessMessage` 0.7500: 208 bytes against 197. The payload pointers are
   materialized differently (`lea esi,[edx+0x14]` + `add edx,0x24` against the
   reference's `lea edx,[eax+0x14]; mov esi,edx; add edx,0x10`), and the null

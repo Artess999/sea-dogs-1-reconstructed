@@ -40,7 +40,7 @@ effective-only, and two rows are compiler tie-breaks (`ProcessMessage` 0.8675,
 vtables 100, audit clean; `.text` is `0x45f2` on both sides and `.rdata`/`.data`
 equal the reference, and the one remaining row is a compiler tie-break
 (`ProcessMessage` 0.8947, instruction order only) (`notes/fire2.md`).
-`EXPLOSION` had its first pass: 10/10 at 91.18, `datacmp` 2 variables / 0
+`EXPLOSION` had its first pass: 10/10 at 91.31, `datacmp` 2 variables / 0
 issues, `verexp` empty, both vtables 100, audit clean; `.rdata`/`.data`/`.reloc`
 equal the reference and `.text` is `0x46d2` against `0x46e2`, the three open
 rows being scheduling/slot tie-breaks (`notes/explosion.md`).
@@ -59,7 +59,7 @@ The table below is the ledger.
 |---|---|
 | targets | 105 |
 | closed | 4 (`PLAYER`, empty target; `MODULE_LOADER`, 100.00 / 100.00; `Fakel`, 100.00 / 100.00; `Shadow`, 100.00 / 100.00) |
-| in progress | 18 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 98.75, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.70, `WS_PROGRESS` 97.63, `WS_HMENU` 98.00, `WS_EDITSTRING` 96.22, `MESSAGE_TERMINAL` 96.33, `Binokular` 97.57, `Marker` 98.19, `Fly` 97.55, `Fire2` 99.34, `EXPLOSION` 91.18) |
+| in progress | 18 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 98.75, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.70, `WS_PROGRESS` 97.63, `WS_HMENU` 98.00, `WS_EDITSTRING` 96.22, `MESSAGE_TERMINAL` 96.33, `Binokular` 97.57, `Marker` 98.19, `Fly` 97.55, `Fire2` 99.34, `EXPLOSION` 91.31) |
 | open | 83 |
 | pilot | `TOUCH` |
 
