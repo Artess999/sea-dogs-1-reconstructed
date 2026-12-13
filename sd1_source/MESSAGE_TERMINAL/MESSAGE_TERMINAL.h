@@ -101,7 +101,7 @@ public:
     virtual void v84();
     virtual void v85();
     virtual void v86();
-    virtual dword v87(dword a, dword b, char * name);
+    virtual dword v87(char * name, dword height, dword weight);
     virtual dword v88(dword a);
     virtual dword v89(dword a);
     virtual void v90(dword a, dword b, dword c);

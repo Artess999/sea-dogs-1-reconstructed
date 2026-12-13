@@ -100,7 +100,7 @@ dword MESSAGE_TERMINAL::Init(void * api)
                                    uvB);
         }
 
-        m_94 = (long)((MT_API *)api)->v87(2, 0x0A, "arial");
+        m_94 = (long)((MT_API *)api)->v87("arial", 0x0A, 2);
 
         memset(m_lines, 0, 0x300);
 
