@@ -1,16 +1,16 @@
 # WS_VRADIO — first round record
 
 Status: **IN PROGRESS** (2026-12-13). 13 module functions, all implemented,
-Accuracy **98.33%**, Progress **98.33%**; `datacmp` 0 issues (1 variable,
+Accuracy **98.46%**, Progress **98.46%**; `datacmp` 0 issues (1 variable,
 matched); both vtables 100; `.text` `0x5542`, equal to the reference; Rich set
 identical including counts (`COMPILER-MATCH`). `DrawList`, `f5` and `Layout` are
-exact. Residues: `Init` 0.9527 and `ProcessMessage` 0.8308.
+exact. Residues: `Init` 0.9527 and `ProcessMessage` 0.8473.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.33%**, Progress **98.33%**, Implemented 13/13 |
+| `reccmp --nolib` | Accuracy **98.46%**, Progress **98.46%**, Implemented 13/13 |
 | `datacmp --all` | 0 issues, 1 variable (`g_widget`, matched) |
 | analysis vs accepted `.text` | `0x5542` both, and `0x5542` in the reference |
 | toolchain | VS6 SP3 (`C2` 12.00.8447, `C1`/`C1XX` 12.00.8472) + RTM `VC98\LIB`, `/ML`; Rich identical including counts (39 / 1 / 45 / 3 / **2** / 9 / 3) |
@@ -34,7 +34,7 @@ ProcessMessage, slot 5, Layout), so the port is a diff of the two modules.
 | 0x100010f0 | `Init` (545 B) | `?Init@WS_VRADIO@@UAEKPAX@Z` | 95.27 |
 | 0x10001320 | draw list (401 B) | `?DrawList@WS_VRADIO@@QAEXXZ` | 100 |
 | 0x100014c0 | slot 4 | `?f4@WS_VRADIO@@UAEKKK@Z` | 100 |
-| 0x100014d0 | `ProcessMessage` (1228 B) | `?ProcessMessage@WS_VRADIO@@UAEKPAUMESSAGE@@@Z` | 83.08 |
+| 0x100014d0 | `ProcessMessage` (1228 B) | `?ProcessMessage@WS_VRADIO@@UAEKPAUMESSAGE@@@Z` | 84.73 |
 | 0x100019d0 | slot 5, click select (224 B) | `?f5@WS_VRADIO@@UAEKKKK@Z` | 100 |
 | 0x10001ab0 | layout of row `index` (215 B) | `?Layout@WS_VRADIO@@QAEXJ@Z` | 100 |
 
@@ -61,7 +61,7 @@ ProcessMessage, slot 5, Layout), so the port is a diff of the two modules.
 
 ## Residues
 
-1. **`WS_VRADIO::ProcessMessage` 0.8308.** Same class as `WS_VCHECK`'s: the
+1. **`WS_VRADIO::ProcessMessage` 0.8473.** Same class as `WS_VCHECK`'s: the
    local frame sits 4 bytes low (header copy at `esp+0x0C`/`0x18`/`0x1C` where
    the reference has `0x10`/`0x1C`/`0x20`, and `size[2]` at `0x0C` against
    `0x10`), and `0x38B` shows the scheduler differences already documented for

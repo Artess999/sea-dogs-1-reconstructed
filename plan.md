@@ -98,8 +98,8 @@ Per-row evidence lives in `notes/<target>.md`; the live numbers come from
 | target | open rows |
 |---|---|
 | `TOUCH` | `ProcessMessage` 0.9343 |
-| `WS_VRADIO` | `ProcessMessage` 0.8308, `Init` 0.9527 |
-| `WS_VCHECK` | `Init` 0.9539, `ProcessMessage` 0.8712 |
+| `WS_VRADIO` | `ProcessMessage` 0.8473, `Init` 0.9527 |
+| `WS_VCHECK` | `Init` 0.9539, `ProcessMessage` 0.8834 |
 
 ## Appendix: metric definitions
 

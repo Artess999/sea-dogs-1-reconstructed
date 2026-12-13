@@ -1,7 +1,7 @@
 # WS_VCHECK — first round record
 
 Status: **IN PROGRESS** (2026-12-13). 13 module functions, all implemented,
-Accuracy **98.65%**, Progress **98.65%**; `datacmp` 0 issues (1 variable,
+Accuracy **98.75%**, Progress **98.75%**; `datacmp` 0 issues (1 variable,
 matched); both vtables 100; `.text` `0x5582`, equal to the reference; Rich set
 **identical including counts** (`COMPILER-MATCH`). `DrawList` is exact.
 Residues: `Init` 0.9539 and `ProcessMessage` 0.8712.
@@ -10,7 +10,7 @@ Residues: `Init` 0.9539 and `ProcessMessage` 0.8712.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.65%**, Progress **98.65%**, Implemented 13/13 |
+| `reccmp --nolib` | Accuracy **98.75%**, Progress **98.75%**, Implemented 13/13 |
 | `datacmp --all` | 0 issues, 1 variable (`g_widget`, matched) |
 | analysis vs accepted `.text` | `0x5582` both, and `0x5582` in the reference |
 | toolchain | VS6 SP3 (`C2` 12.00.8447, `C1`/`C1XX` 12.00.8472) + RTM `VC98\LIB`, `/ML`; Rich identical including counts (39 / 1 / 45 / 3 / **2** / 9 / 3) |
@@ -36,7 +36,7 @@ rest is static CRT.
 | 0x100010f0 | `WS_VCHECK::Init` (560 B) | `?Init@WS_VCHECK@@UAEKPAX@Z` | 95.39 |
 | 0x10001320 | draw list (410 B) | `?DrawList@WS_VCHECK@@QAEXXZ` | 100 |
 | 0x100014c0 | slot 4: `DrawList(); return 0` | `?f4@WS_VCHECK@@UAEKKK@Z` | 100 |
-| 0x100014d0 | `ProcessMessage` (1338 B) | `?ProcessMessage@WS_VCHECK@@UAEKPAUMESSAGE@@@Z` | 87.12 |
+| 0x100014d0 | `ProcessMessage` (1338 B) | `?ProcessMessage@WS_VCHECK@@UAEKPAUMESSAGE@@@Z` | 88.34 |
 | 0x10001a40 | slot 5: `WM_*` hit test (166 B) | `?f5@WS_VCHECK@@UAEKKKK@Z` | 100 |
 | 0x10001af0 | layout of row `index` (215 B) | `?Layout@WS_VCHECK@@QAEXJ@Z` | 100 |
 
@@ -103,7 +103,11 @@ rest is static CRT.
    four instructions added: `long size[2]` for `api 0x74` (0.8859 -> 0.9439;
    `long width` gives a 4-byte local and no `sub esp,8`) and `m_current = 0;`
    before `Layout(0)` (0.9439 -> 0.9539).
-2. **`WS_VCHECK::ProcessMessage` 0.8712.** All seven handlers implemented; the
+2. **`WS_VCHECK::ProcessMessage` 0.8834.** Two statement-order facts of `0x38B`
+   were still wrong: the `len >= 0x40` clamp runs **after** the `memset` (not
+   between the payload read and the fill), and `fontHeight` is read **after**
+   the two `m_pos` stores, not before them. Each moved the row (0.8712 ->
+   0.8785 -> 0.8834). All seven handlers implemented; the
    switch is on `msg.type`, the case bodies are written in the reference's
    emission order (`0x38E, 0x38F, 0x38A, 0x385, 0x387, 0x388, 0x38B`), and only
    `0x38B` reaches `Layout(m_current)`. The payload must be a **walking pointer**

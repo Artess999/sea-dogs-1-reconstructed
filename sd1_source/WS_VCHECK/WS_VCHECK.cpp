@@ -294,16 +294,18 @@ dword WS_VCHECK::ProcessMessage(MESSAGE * message)
 
         long len = (long)*arg++;
 
+        memset(&m_data[m_count], 0, 0x40);
+
         if (len >= 0x40)
             len = 0x3F;
 
-        memset(&m_data[m_count], 0, 0x40);
         memcpy(&m_data[m_count], arg, len);
-
-        long fontHeight = *(long *)((char *)g_widget + 0x1314);
 
         m_pos[m_count].left = m_area.left + m_rowHeight;
         m_pos[m_count].right = m_area.right - m_rowHeight;
+
+        long fontHeight = *(long *)((char *)g_widget + 0x1314);
+
         m_pos[m_count].top = (float)((fontHeight + 4) * m_count) + m_area.top + 4.0f;
         m_pos[m_count].bottom = (float)fontHeight + m_pos[m_count].top + 4.0f;
 
