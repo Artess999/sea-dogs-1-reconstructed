@@ -232,6 +232,12 @@ data needed by the diff, then everything else. An unmatched marker is debt.
    against the reference's `0x4b32`. Note that changing the compiler flags
    reshuffles the ICF survivors on the folded `ret 4`/`ret 8` stubs, so the
    catalogues have to be re-pointed after any such change.
+   **Exception (2026-12-13): `MESSAGE_TERMINAL`.** Its reference does link the
+   C++ EH/RTTI runtime (`___CxxFrameHandler`, `?__CxxThrowException@8`,
+   `?_CallSETranslator`, type_info, SEH prologues on every handler), so that
+   target's row in `targets.json` passes `/GX` and the other 104 keep `/GX-`.
+   Verified with a probe TU: `/GX` links exactly those bodies. Details in
+   `notes/message_terminal.md`.
 9. **Slot 0 of the v1 frame is a virtual destructor** (2026-12-13): `entity.h` declares `virtual ~Entity()`, so VC6 puts the scalar deleting destructor in slot 0 (one entry, `??_E` folds). Five modules unchanged, `WS_BUTTON` +1.56.
 9. **SD1 uses VS6 SP3 (back end 12.00.8447) + RTM `VC98\LIB` + `/ML`**
    (2026-12-13). Build 8168 in the Rich table is the **CRT**; the **module

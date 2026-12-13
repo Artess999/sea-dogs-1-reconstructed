@@ -836,7 +836,9 @@
       "MESSAGE_TERMINAL_EXPORTS"
     ],
     "libs": [],
-    "cflags": [],
+    "cflags": [
+      "/GX"
+    ],
     "ldflags": []
   },
   "MODEL": {
