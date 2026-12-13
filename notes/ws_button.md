@@ -11,7 +11,7 @@ next round.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **93.61%**, Progress **73.26%**, Implemented 13/16 |
+| `reccmp --nolib` | Accuracy **95.17%**, Progress **89.23%**, Implemented 15/16 |
 | toolchain | reference has **two** module objects (0x0b/8447) and **5** LNK 5.12 entries (0x13/8034) against 3 in the other WS modules; fingerprint SP3 |
 
 ## Inventory
@@ -28,7 +28,7 @@ next round.
 | 0x10001160 | `ret 8` | `?CreateState@Entity@@UAEKKK@Z` | 100 |
 | 0x10001170 | `ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | — |
 | 0x10001180 | deleting `Delete` of `Entity` | `?Delete@Entity@@UAEKK@Z` | — |
-| 0x100011a0 | `Delete` (73 B) | `?Delete@WS_BUTTON@@UAEKK@Z` | 89.36 |
+| 0x100011a0 | deleting destructor (73 B) | `??_GWS_BUTTON@@UAEPAXI@Z` | 100 |
 | 0x100011f0 | `Init` (318 B) | `?Init@WS_BUTTON@@UAEKPAX@Z` | 100 |
 | 0x10001330 | `Realize` (191 B) | `?Realize@WS_BUTTON@@UAEKK@Z` | 98.39 |
 | 0x100013f0 | slot 4, draw pass (503 B) | `?f4@WS_BUTTON@@UAEKKK@Z` | 70.31 |
@@ -145,7 +145,43 @@ and both the rows and the table line up. `Update` (0x10001070) and `SetText`
   row from 0.7031 to 0.5455 because the reference loads the widget only on the
   flag-4 path.
 
-## `Delete` and the two vptr stores (tried, reverted)
+## `entity.h` now models slot 0 as a virtual destructor
+
+The v1 frame's slot 0 is a **scalar deleting destructor**, and VC6 gives it
+exactly **one** vtable slot when the destructor is virtual (the vector form
+`??_E` folds into `??_G`). Verified with the probe in `sd1_source/PROBE/dtor.cpp`
+(a class with `virtual ~Base()` and one method has a two-entry table: the
+deleting destructor and the method).
+
+`entity.h` therefore declares `virtual ~Entity() {}` instead of
+`virtual dword Delete(dword)`. Effects, measured on all six built modules:
+
+| target | before | after | note |
+|---|---|---|---|
+| `TOUCH` | 99.27 | 99.27 | unchanged |
+| `WS_VCHECK` | 98.75 | 98.75 | unchanged |
+| `WS_VRADIO` | 98.48 | 98.48 | unchanged |
+| `WS_VMENU` | 98.39 | 98.39 | unchanged |
+| `WS_BACKGROUND` | 90.75 | 90.75 | unchanged |
+| `WS_BUTTON` | 93.61 | **95.17** | the three folded base rows now resolve |
+
+`WS_BUTTON` is the only class with a destructor body (the background
+unregister), so it gets its own `??_GWS_BUTTON` and both vptr stores for free -
+`WS_BUTTON::Delete` disappears as a separate row and the deleting destructor is
+1.0000.
+
+The cost is one slot in the *derived* tables of the five modules without a
+destructor: the reference shares the base `??_GEntity` entry in them, our build
+emits a derived copy. `reccmp-vtable` reports it as one mismatched slot per
+module, yet the `--nolib` totals are unchanged there (the row still scores the
+same), and `reccmp` keeps the derived table at 88.89% for `WS_BUTTON` only.
+
+The folded `ret 4` / `ret 8` stubs also changed survivor names (`Execute` vs
+`ProcessMessage`, `CreateState` vs `f4`), because ICF keeps one public per body
+and the object order moved; the six catalogues were re-pointed at the names our
+own PDBs now carry.
+
+## `Delete` and the two vptr stores (superseded)
 
 The reference's slot 0 is a scalar deleting destructor: it resets the vptr to the
 **derived** table (`0x100060a0`), unregisters the background, resets the vptr to

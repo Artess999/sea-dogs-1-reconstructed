@@ -35,7 +35,10 @@ struct WS_BOX
 class WS_BUTTON : public Entity
 {
 public:
-    virtual dword Delete(dword free);
+    // The reference's slot 0 for this module is the deleting destructor with the
+    // background unregister in it: derived vptr, unregister, base vptr.
+    virtual ~WS_BUTTON();
+
     virtual dword Init(void * api);
     virtual dword Realize(dword delta);
     virtual dword f4(dword a, dword b);

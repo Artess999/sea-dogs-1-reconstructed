@@ -84,7 +84,8 @@ unmatched marker is debt.
 6. **The DMC pre-commit report hook is ported**, including `index.html`
    (2026-12-12).
 7. **Pilot is `TOUCH.dll`** (2026-12-12).
-8. **SD1 uses VS6 SP3 (back end 12.00.8447) + RTM `VC98\LIB` + `/ML`**
+8. **Slot 0 of the v1 frame is a virtual destructor** (2026-12-13): `entity.h` declares `virtual ~Entity()`, so VC6 puts the scalar deleting destructor in slot 0 (one entry, `??_E` folds). Five modules unchanged, `WS_BUTTON` +1.56.
+9. **SD1 uses VS6 SP3 (back end 12.00.8447) + RTM `VC98\LIB` + `/ML`**
    (2026-12-13). Build 8168 in the Rich table is the **CRT**; the **module
    objects** carry `0x0b/8447`, one per translation unit (`TOUCH` 1,
    `ITEM`/`MODEL` 2, `MENU` 23). `ENGINE`, `NAVIGATOR` and `RANSACK` are the
@@ -101,7 +102,7 @@ Per-row evidence lives in `notes/<target>.md`; the live numbers come from
 | `WS_VRADIO` | `ProcessMessage` 0.8501, `Init` 0.9527 |
 | `WS_VMENU` | `ProcessMessage` 0.8555 (frame 4 low), `Init` 0.9350 |
 | `WS_BACKGROUND` | `QuadBand` 0.3238 (schedule only), `QuadInit` 0.3966, `Init` 0.7960, `DrawFrame` 0.8583, `ProcessMessage` 0.9542; CRTs clean |
-| `WS_BUTTON` | 93.61 / 73.26: `f4` 0.7031 (frame 4 low), `SetText` 0.8456, `ProcessMessage` 0.8508, `f5` 0.8929, `Delete` 0.8936; base stubs unemitted |
+| `WS_BUTTON` | 95.17 / 89.23: `f4` 0.7031 (frame 4 low), `SetText` 0.8456, `ProcessMessage` 0.8508, `f5` 0.8929, `Realize` 0.9839 |
 | `WS_VCHECK` | `Init` 0.9539, `ProcessMessage` 0.8834 |
 
 ## Appendix: metric definitions

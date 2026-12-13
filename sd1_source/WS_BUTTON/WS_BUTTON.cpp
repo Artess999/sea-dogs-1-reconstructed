@@ -34,16 +34,11 @@ __declspec(dllexport) Entity * CreateEntity(char * name)
     return item;
 }
 
-// Slot 0: unregister the background from the owner, then the deleting part.
-dword WS_BUTTON::Delete(dword free)
+// Slot 0 (the deleting destructor) runs this body.
+WS_BUTTON::~WS_BUTTON()
 {
     if ((long)m_bg > 0)
         (API_CMD_OF(m_api))(m_api, 0x0C, 0, m_bg, 0);
-
-    if (free & 1)
-        operator delete(this);
-
-    return (dword)this;
 }
 
 // The six faces of a box, from the rectangle the draw pass computed.

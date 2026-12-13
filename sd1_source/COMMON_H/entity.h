@@ -5,23 +5,16 @@
 #include "message.h"
 
 // The v1 entity base: nine virtual slots, in this order (offsets 0x00..0x20).
-// Slot 0 is the virtual destructor. The reference bodies show the return
-// widths: dword returns, and the argument counts of the ret 4/8/0C stubs.
+// Slot 0 is the scalar deleting destructor: a virtual destructor puts exactly one
+// entry there in VC6 (the vector deleting destructor folds into it), which is the
+// reference's `mov [esi], <table>; test al, 1; call ??3; ret 4` body. The
+// reference bodies show the return widths: dword returns, and the argument counts
+// of the ret 4/8/0C stubs.
 class Entity
 {
 public:
     Entity() {}
-    ~Entity() {}
-    // Slot 0 is a regular virtual method in the v1 frame: the derived and base
-    // tables share it. It runs the destructor (the inlined vptr reset) and
-    // optionally frees the object.
-    virtual dword Delete(dword free)
-    {
-        this->~Entity();
-        if (free & 1)
-            operator delete(this);
-        return (dword)this;
-    }
+    virtual ~Entity() {}
     virtual dword Init(void * api) { (void)api; return 1; }
     virtual dword Execute(dword delta) { (void)delta; return 0; }
     virtual dword Realize(dword delta) { (void)delta; return 0; }
