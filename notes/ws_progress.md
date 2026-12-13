@@ -125,10 +125,28 @@ into the shared `Entity` ret-4 body), 4 (`f4`), 5 (`f5`) and 6
    `ecx`/`edx`, while ours uses **edx** for the payload and `eax` for the
    message. Consequences: our `esi`/`edi` saves sit before the NULL check
    instead of after it, case `0x0D` needs `push ebp` for the `strcpy`
-   destination, and `0x387`'s rect copies are emitted in the other order.
-   Tried: `dword * arg` first (0.7222), `MESSAGE_HEAD msg` first, function-scope
-   vs case-scope caption buffer, `char[0x104]` buffer (frame 0x114), signed vs
-   unsigned switch (the signed form is the right one: `jg`).
+   destination, `0x388` has to move the payload pointer into `esi` for the
+   inline `memcpy`, and `0x387`'s rect copies are emitted in the other order.
+
+   The reference's scheduling follows from the choice: its `lea esi` sits
+   *before* the last `edx` use (the head copy's command load), so `edx` is
+   still live and the payload takes `esi`; ours frees `edx` first and reuses
+   it. Both are self-consistent fixed points of the same allocator.
+
+   Probed with `sd1_source/PROBE/pm.cpp` (built by `pm.ps1`, same flags; the
+   payload `lea` register is read out of the COMDAT `.text`):
+   - head copy first / payload first / `message + 1` / `long *` / `char *` /
+     declared-then-assigned / `MESSAGE *` alias / explicit field assignments /
+     separate signed `type` / `0x388` first in source: the payload lands in
+     `edx` (or in a different base register for `message + 1` and the explicit
+     field assignments), never in `esi`.
+   - `/GX`, `/Ot`, `/Os`, `/O1`, `/Oy`, `/G6`, `/GB`, `/Ob1`, `/Ob2`: none
+     produce `lea esi,[ecx+0x10]` either.
+   So the shape is not reachable from the C++ declarations tried; a new
+   witness would have to show a *body* shape that keeps the message copy's
+   register live across the payload `lea` and still emits the reference's
+   instruction order.
+
 
 ## Next
 
