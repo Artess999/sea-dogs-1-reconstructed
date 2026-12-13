@@ -206,3 +206,27 @@ Event(m_88, 0xBD4, 3, 0, 0)` (cdecl slot 0xB8); `m_serviceA = v59(v50(), 2)`,
 `OffsetRect` on the screen size. Two catches: typed (logs the exception object
 then the name) and `...` (name only), both rethrow.
 
+
+## TU split is what produces the EH frames (2026-12-13)
+
+The module has three translation units, and that structure is load-bearing for
+codegen: with `Find` in the same object as the slot-5 handler, VC6 proved the
+call could not throw and **removed the try/catch entirely** (no SEH prologue,
+no funclets, `f5` 0.3478). Splitting the key table into `MT_KEYS.cpp` made the
+call external and the frame appeared (`f5` 0.5370), and rewriting the body as
+`switch (msg)` finished it (`f5` 0.9815).
+
+The same applies to the constructor unwind frame: with the panel members
+compiled in the same object as `CreateEntity`, `new MESSAGE_TERMINAL` inlined
+the constructors without any unwind state (`CreateEntity` 0.5424). Moving the
+panel methods to `MT_PANEL.cpp` (three TUs: `MESSAGE_TERMINAL.cpp`,
+`MT_KEYS.cpp`, `MT_PANEL.cpp`) made them external calls and produced the
+reference's state machine (`CreateEntity` 0.9722).
+
+Current measured state: Accuracy **86.03%**, Progress 69.65; the remaining
+rows are `Init` 0.4544, `f4` 0.5163, `SetupTextured` 0.5363, `Setup` 0.5856,
+`ProcessMessage` 0.9365, `SetRect` 0.8642, `Entity::scalar deleting
+destructor` 0.9167, `__DllMainCRTStartup` 0.9178, `Find` 0.9444. They are
+register-allocation/FPU-scheduling differences in the reconstructed bodies
+(the reference keeps `this` in `edi` in `f4`/`Init`, ours picks `ebx`), plus
+the two catch blocks' typed shape.
