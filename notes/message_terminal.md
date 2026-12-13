@@ -230,3 +230,33 @@ destructor` 0.9167, `__DllMainCRTStartup` 0.9178, `Find` 0.9444. They are
 register-allocation/FPU-scheduling differences in the reconstructed bodies
 (the reference keeps `this` in `edi` in `f4`/`Init`, ours picks `ebx`), plus
 the two catch blocks' typed shape.
+
+## ICF alias names: how the vtable rows were closed (2026-12-13)
+
+Both tables now read 100% and the module is 20/20 (Accuracy = Progress =
+90.30). Two things were needed, both visible in the K3 `sea_ai` sources
+(`D:\\sea-dogs-sources\\eddy_files\\Sources\\k3_source\\Sea_ai`):
+
+1. **The module overrides the inherited stub.** The reference's derived table
+   slot 3 (`Realize`) points at a *module* body (`0x10001c60`), not at the
+   base class's inline stub. Declaring `virtual dword Realize(dword);` and
+   defining it in `MESSAGE_TERMINAL.cpp` produces that module-level
+   `xor eax,eax; ret 4` body; the catalogue names it
+   `?Realize@MESSAGE_TERMINAL@@UAEKK@Z`.
+2. **Name each reference slot target with the name reccmp actually resolves**
+   (`D:\\sea-dogs-3-dmc-reconstructed\\docs\\vtables-audit.md`, "slot targets
+   annotated by exact slot order"). With `/OPT:ICF` the base stubs fold into
+   one body and only one name survives:
+
+   | reference address | slot meaning | name reccmp resolves |
+   |---|---|---|
+   | 0x10002050 | Execute / ProcessMessage / LoadState | `?LoadState@Entity@@UAEKK@Z` |
+   | 0x10002070 | f4 / CreateState (ret 8) | `?CreateState@Entity@@UAEKKK@Z` |
+   | 0x100020b0 | derived scalar deleting destructor | `??_EMESSAGE_TERMINAL@@UAEPAXI@Z` |
+
+   The catalogue must use those folded names, not the conceptual slot names.
+
+`tools/recon/vtables_full.py` was adapted to the SD1 build tree
+(`BUILD_ROOT = sd1_source/BUILD`, analysis subdir) and `MESSAGE_TERMINAL` now
+links with `/MAP`; the audit reports `tables 6, markers 2, hidden 0,
+mismatch_tables 0, mismatched_slots 0, length_suspect 0`.
