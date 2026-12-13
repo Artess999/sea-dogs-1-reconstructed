@@ -248,8 +248,8 @@ dword WS_BACKGROUND::ProcessMessage(MESSAGE * message)
     if (!message)
         return (dword)-1;
 
-    MESSAGE_HEAD msg = message->head;
     dword * arg = &message->reserved;
+    MESSAGE_HEAD msg = message->head;
 
     switch (msg.type)
     {
@@ -309,12 +309,12 @@ dword WS_BACKGROUND::ProcessMessage(MESSAGE * message)
     }
 
     case 0x389:
-        if (*arg > 0)
+        if ((long)*arg > 0)
             m_texture0 = m_service->v06((char *)&arg[1]);
         return 0;
 
     case 0x39A:
-        if (*arg > 0)
+        if ((long)*arg > 0)
             m_border = m_service->v06((char *)&arg[1]);
         return 0;
 

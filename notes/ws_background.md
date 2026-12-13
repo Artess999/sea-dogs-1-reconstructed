@@ -1,7 +1,7 @@
 # WS_BACKGROUND — first round record
 
 Status: **IN PROGRESS** (2026-12-13). 19 rows (18 module functions + the CRT
-startup), all implemented, Accuracy **90.58%**, Progress **90.58%**; `datacmp`
+startup), all implemented, Accuracy **90.75%**, Progress **90.75%**; `datacmp`
 0 issues (5 globals, raw compare); both vtables 100; `.text` `0x56b2` on both
 sides; Rich set identical including counts (`COMPILER-MATCH`, two module objects
 like `WS_VMENU`).
@@ -10,7 +10,7 @@ like `WS_VMENU`).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **90.58%**, Progress **90.58%**, Implemented 19/19 |
+| `reccmp --nolib` | Accuracy **90.75%**, Progress **90.75%**, Implemented 19/19 |
 | `datacmp --all` | 0 issues, 5 variables |
 | analysis vs accepted `.text` | `0x5b22` both |
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`; Rich identical including counts (39 / 1 / 45 / 3 / **2** / 9 / 3) |
@@ -31,7 +31,7 @@ like `WS_VMENU`).
 | 0x100013f0 | border pass (233 B) | `?DrawBorders@WS_BACKGROUND@@QAEXXZ` | 100 |
 | 0x100014e0 | panel + text pass (436 B) | `?DrawFrame@WS_BACKGROUND@@QAEXXZ` | 85.83 |
 | 0x100016a0 | slot 4, flag dispatch (65 B) | `?f4@WS_BACKGROUND@@UAEKKK@Z` | 100 |
-| 0x100016f0 | `ProcessMessage` (547 B) | `?ProcessMessage@WS_BACKGROUND@@UAEKPAUMESSAGE@@@Z` | 92.17 |
+| 0x100016f0 | `ProcessMessage` (547 B) | `?ProcessMessage@WS_BACKGROUND@@UAEKPAUMESSAGE@@@Z` | 95.42 |
 | 0x10001960 | face expansion (125 B) | `?Faces@WS_BACKGROUND@@QAEXKK@Z` | 91.30 |
 | 0x100019e0 | quad init (483 B) | `?QuadInit@WS_BACKGROUND@@QAEXXZ` | 39.66 |
 | 0x10001bf0 | band layout (1120 B) | `?QuadBand@WS_BACKGROUND@@QAEXXZ` | 32.38 |
@@ -167,6 +167,16 @@ at +0x18/+0x1C.
 3. **`Init` 0.7960** — register allocation (`ebx` as the zero constant and `edi`
    as -1 in the reference, the reverse here) and the placement of the texture
    `v06` calls relative to the face stores.
-4. **`DrawFrame` 0.8583**, **`ProcessMessage` 0.9217**, **`Faces` 0.9130** — the
+4. **`ProcessMessage` 0.9542** — two facts recovered from the diff: the argument
+   pointer must be built **before** the head copy (`dword * arg =
+   &message->reserved;` then `MESSAGE_HEAD msg = message->head;`), which alone was
+   0.9217 -> 0.9455; and the two texture/border string messages compare the length
+   **signed** (`if ((long)*arg > 0)`, `jle` in the reference) while a plain
+   `*arg > 0` on a `dword` gives `jbe`, 0.9455 -> 0.9542. What is left is the
+   prologue: the reference sinks the `esi`/`edi` saves past the NULL check
+   (`push ebx` at the top, `push esi`/`push edi` only on the continue path), so
+   its jump table sits 2 bytes lower than ours and every table entry differs by
+   +2 - that also explains the "+start + 0x98 vs +0x96" pattern.
+5. **`DrawFrame` 0.8583**, **`Faces` 0.9130** — the
    remaining differences are statement scheduling in the text block and the head
    copy, of the same class as the other three modules.
