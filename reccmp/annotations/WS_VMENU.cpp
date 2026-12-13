@@ -83,6 +83,10 @@ class WS_VMENU {};
 // VTABLE: WS_VMENU 0x100070bc
 class Entity {};
 
+// Not functions: the slot-5 switch data the dump leaves as a coverage gap.
+// 0x100018e1..0x10001900 is the gap (3 filler bytes, then the jump table at
+// 0x100018e4, 7 dwords), and the 14-byte index table sits at 0x10001900.
+
 
 
 

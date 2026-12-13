@@ -113,3 +113,21 @@ table), which is what the source switch produces for three sparse labels.
    (`mov eax,[ecx]; push "sline.tf"`) is emitted after the independent stores
    here, before them in the reference. Same class as `WS_VCHECK` 0.9539 /
    `WS_VRADIO` 0.9527.
+
+## Missed-method audit (2026-12-13)
+
+`python tools\recon\blindspots.py --module WS_VMENU`: `gap-unexplained: 0`,
+`0 strong` in the outside-IDA count. The one coverage gap IDA leaves in the
+module (`0x100018e1..0x10001900`) is documented by address in
+`reccmp/annotations/WS_VMENU.cpp`, which is how the audit resolves it.
+
+`python tools\recon\structure_audit.py --module WS_VMENU` in the module range
+`0x10001050..0x10001ba0`: one padding span (`0x100018e1`, 3 B) and one
+`unclassified` span (`0x100018ff`, 1 B). `0x100018ff` is the tail byte of the
+slot-5 jump table: the table starts at `0x100018e4` and its 7 dwords end at
+`0x10001900`; the last entry is `0x100018d3` (`d3 18 00 10` at
+`0x100018fc..0x100018ff`). `structure_only_strong` in range: none. The
+`exact` starts in range are the table's case labels (`0x100014ae`,
+`0x100014cd`, `0x1000150b`, `0x100015cb`, `0x10001644`, `0x1000165c`,
+`0x100018d3`) and mid-function branch targets inside `ProcessMessage` /
+`Init` / slot 5. Not a missed method.

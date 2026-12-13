@@ -85,3 +85,7 @@ void * __pRawDllMain;
 class WS_BACKGROUND {};
 // VTABLE: WS_BACKGROUND 0x100070bc
 class Entity {};
+
+// Not functions: the ProcessMessage switch data the dump leaves as a coverage
+// gap. 0x10001913..0x10001944 is the 1-byte filler, the jump table at
+// 0x10001914 (12 dwords) and the 22-byte index table at 0x10001944.

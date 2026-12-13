@@ -9,7 +9,7 @@
 
 Target count: 104 DLLs + `ENGINE.exe` = **105**. Seven targets are in progress:
 `TOUCH` (pilot) 9/9 at 99.27%, `WS_VCHECK` 13/13 at 98.75%, `WS_VRADIO` 13/13
-at 98.48%, `WS_VMENU` 13/13 at 98.39%, `WS_BACKGROUND` 19/19 at 90.23%, `WS_BUTTON` 16/16 at 97.70%, `WS_PROGRESS` 16/16 at 97.63%. Every built target has `datacmp` 0 and both vtables at 100%; per-row
+at 98.48%, `WS_VMENU` 13/13 at 98.39%, `WS_BACKGROUND` 19/19 at 90.23%, `WS_BUTTON` 16/16 at 97.70%, `WS_PROGRESS` 16/16 at 97.63%. Every built target has `datacmp` 0 and both vtables at 100%; all seven pass the PE structural missed-method audit (`gap-unexplained` 0, no strong structure-only start; two documented jump-table spans, in `WS_VMENU` and `WS_BACKGROUND`). Per-row
 detail and residues live in `notes/`. The table below is the ledger.
 
 | measure | value |
