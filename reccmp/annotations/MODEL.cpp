@@ -1,0 +1,53 @@
+// reccmp catalogue for MODEL.
+// Nameref markers only: not compiled and in no project, so line data is untouched.
+// Addresses are the reference image's. The module function set comes from
+// tools/recon/ref_inventory.py: the export, the MODEL_BASE/MODEL class
+// functions in the 0x10006098 and 0x100060e8 tables, and the shared Entity
+// base bodies in the 0x100060c4 table.
+
+// FUNCTION: MODEL 0x10001000 SYMBOL
+// ??0MODEL_BASE@@QAE@XZ
+// FUNCTION: MODEL 0x10001050 SYMBOL
+// ?Init@Entity@@UAEKPAX@Z
+// FUNCTION: MODEL 0x10001060 SYMBOL
+// ?f4@Entity@@UAEKKK@Z
+// FUNCTION: MODEL 0x10001070 SYMBOL
+// ?Realize@Entity@@UAEKK@Z
+// FUNCTION: MODEL 0x10001080 SYMBOL
+// ?f5@Entity@@UAEKKKK@Z
+// FUNCTION: MODEL 0x10001090 SYMBOL
+// ?Init@MODEL_BASE@@UAEKPAX@Z
+// FUNCTION: MODEL 0x100010a0 SYMBOL
+// ?Set6@MODEL_BASE@@UAEKKKKKKK@Z
+// FUNCTION: MODEL 0x100010f0 SYMBOL
+// ?SetValue@MODEL_BASE@@UAEKKM@Z
+// FUNCTION: MODEL 0x10001110 SYMBOL
+// ?ProcessMessage@MODEL_BASE@@UAEKPAUMESSAGE@@@Z
+// FUNCTION: MODEL 0x10001120 SYMBOL
+// ?f4@MODEL_BASE@@UAEKKK@Z
+// FUNCTION: MODEL 0x10001130 SYMBOL
+// ?CreateEntity@@YAPAVEntity@@PAD@Z
+// FUNCTION: MODEL 0x10001160 SYMBOL
+// ??_GMODEL_BASE@@UAEPAXI@Z
+// FUNCTION: MODEL 0x10001180 SYMBOL
+// ?Init@MODEL@@UAEKPAX@Z
+// FUNCTION: MODEL 0x100011d0 SYMBOL
+// ?ProcessMessage@MODEL@@UAEKPAUMESSAGE@@@Z
+// FUNCTION: MODEL 0x10001330 SYMBOL
+// ?CreateState@MODEL@@UAEKKK@Z
+
+// LIBRARY: MODEL 0x10001340 SYMBOL
+// ??3@YAXPAX@Z
+// LIBRARY: MODEL 0x1000139b SYMBOL
+// ??2@YAPAXI@Z
+// LIBRARY: MODEL 0x100013a9 SYMBOL
+// __CRT_INIT@12
+// LIBRARY: MODEL 0x10001461 SYMBOL
+// _DllEntryPoint@12
+
+// VTABLE: MODEL 0x10006098
+// class MODEL_BASE {};
+// VTABLE: MODEL 0x100060c4
+// class Entity {};
+// VTABLE: MODEL 0x100060e8
+// class MODEL {};

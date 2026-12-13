@@ -73,7 +73,7 @@ exist yet, so only the reference side is measured.
 | `Marker` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `MENU` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `MESSAGE_TERMINAL` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
-| `MODEL` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
+| `MODEL` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `MODULE_LOADER` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `NAVIGATOR` | no-build | 0x0a/8168, 0x0b/8168 | 7 |  |  |  |  |
 | `nsea` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
