@@ -112,7 +112,24 @@ until `Init` constructs the panels, so they have no row yet. `f5`
 Gradient constants in `.rdata`: `0x100090f4` = 0.4, `0x100090f0` = 1.0; the
 faces use `k = 0.4 / (bottom - left)`, with `k`/`k+1` alternating per face.
 
-Current measured state after the panel-layer commit: 14/21 rows at 70.49% (the numbers move with ICF alias flips while the big handlers are still stubs). SetupTextured is now implemented too but unlinked.
+Status: **IN PROGRESS** (2026-12-13). All 21 catalogue rows are implemented and
+matched - `Implemented 21/21`, Accuracy **77.35%**, Progress **77.35%**;
+`datacmp` 0 issues (2 variables); `verexp` empty; `blindspots`
+`gap-unexplained: 4` (0 with non-padding bytes), `0 strong` outside IDA
+(1 weak at `0x100077e6`); `structure_audit` `structure_only_strong` empty.
+
+Residues: `MT_PANEL::MT_PANEL` 0.3158, `Init` 0.4478, `f5` 0.3478,
+`Setup` 0.5699, `SetupTextured` 0.5363, `CreateEntity` 0.5424, `f4` 0.5163,
+`ProcessMessage` 0.9206, `SetRect` 0.8581, `~MESSAGE_TERMINAL` 0.8571,
+`Entity::scalar deleting destructor` 0.9167, `__DllMainCRTStartup` 0.9178,
+`Find` 0.9444, `Draw` 1.0000, Entity stubs/vtables 1.0000. The derived vtable
+is 0.7778 because two slots still resolve to folded stub names.
+
+The big residues come from the reconstructed bodies: `Init`, `f4` and `f5`
+were transcribed from the asm without the reference's exact FPU/vapi
+scheduling, and the two catch blocks need the reference's typed-catch shape
+(`__C1H` exception object plus the `__FUNCTION__` string). `CreateEntity` still
+lacks the ctor-unwind frame, and `MT_PANEL::MT_PANEL` is one `mov` short.
 (`reports/reccmp/MESSAGE_TERMINAL.json`). Remaining bodies: `SetupTextured`
 (`0x100011b0`, 334 B), `Init` (`0x100014c0`, 1225 B), `ProcessMessage`
 (`0x10001a90`, 452 B), `f4` (`0x10001c70`, 959 B), plus the f5 catch block and

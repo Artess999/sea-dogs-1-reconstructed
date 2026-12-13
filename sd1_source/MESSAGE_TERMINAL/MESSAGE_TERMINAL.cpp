@@ -281,11 +281,142 @@ dword MESSAGE_TERMINAL::Init(void * api)
     }
 }
 
+// Realize: switch the panel textures on, draw the visible panels, and pump the
+// three text lines through the frame.
 dword MESSAGE_TERMINAL::f4(dword delta, dword code)
 {
     (void)delta;
     (void)code;
-    return 0;
+
+    MT_API * a = (MT_API *)m_api;
+
+    try
+    {
+        if (m_7A4)
+            return 0;
+
+        float fade;
+        a->v33(-1.0f, &fade);
+
+        if (!m_79C)
+        {
+            if (fade != 0.0)
+                return 0;
+        }
+
+        long ids[4] = {0x17, 0x1B, 0x12, 0x11};
+        long flags[4] = {8, 0, 1, 1};
+        long old[4];
+        long state[4];
+
+        for (int i = 0; i < 4; ++i)
+        {
+            state[i] = (long)((MT_API *)m_serviceA)->v28(ids[i], &old[i]);
+            ((MT_API *)m_serviceA)->v27(ids[i], flags[i]);
+        }
+
+        ((MT_API *)m_serviceA)->v27(0x17, 8);
+
+        long shift = 0;
+
+        if (fade > 1.0f)
+        {
+            m_panel3.Draw();
+            shift = 1;
+        }
+
+        if (fade == 0.0f)
+        {
+            m_panel2.Draw();
+            shift = 1;
+        }
+
+        if (m_79C)
+        {
+            if (m_7A0)
+            {
+                dword st = *(dword *)((char *)m_7A0 + 0x94);
+
+                if ((st & 2) && (st & 0x40))
+                    shift = 1;
+
+                if (st & 4)
+                    shift = 1;
+
+                if ((st & 0x10) && (st & 0x40))
+                    shift = 1;
+            }
+
+            RECT rc = m_rect;
+
+            if (shift)
+                OffsetRect(&rc, 0x42, 0);
+
+            m_panel0.SetRect(&rc);
+
+            float left = (float)rc.left;
+            float top = (float)rc.top;
+            float bottom = (float)rc.bottom;
+
+            if (m_7A8 >= 0xFA)
+            {
+                RECT rc2 = m_rect2;
+
+                if (shift)
+                    OffsetRect(&rc2, 0x42, 0);
+
+                m_panel1.SetRect(&rc2);
+
+                if (m_7A8 >= 0x172)
+                {
+                    RECT rc3 = m_rect2;
+                    OffsetRect(&rc3, 0x78, 0);
+
+                    if (shift)
+                        OffsetRect(&rc3, 0x42, 0);
+
+                    m_panel1.SetRect(&rc3);
+                }
+            }
+
+            RECT clip;
+            clip.left = (long)(left + 10.0f);
+            clip.top = (long)(top + 3.0f);
+            clip.right = (long)bottom;
+            clip.bottom = (long)(bottom + 3.0f);
+
+            a->v22(&clip);
+            a->v88(m_94);
+            a->v90(0xFF, 0xFF, 0xC8);
+
+            for (long j = 0; j < 3; ++j)
+            {
+                a->v94((dword)(long)(top + 3.0f), (long)clip.left,
+                       &m_lines[j << 8]);
+
+                top = (float)(long)a->v92() + top;
+            }
+        }
+
+        for (long k = 0; k < 4; ++k)
+        {
+            if (!state[k])
+                ((MT_API *)m_serviceA)->v27(ids[k], old[k]);
+        }
+
+        return 0;
+    }
+    catch (int e)
+    {
+        ((MT_LOG *)g_log)->v01((void *)&e);
+        ((MT_LOG *)g_log)->v01((void *)"MESSAGE_TERMINAL::Realize(DWORD DeltaTime,long viewport_code)");
+        throw;
+    }
+    catch (...)
+    {
+        ((MT_LOG *)g_log)->v01((void *)"MESSAGE_TERMINAL::Realize(DWORD DeltaTime,long viewport_code)");
+        throw;
+    }
 }
 
 dword MESSAGE_TERMINAL::f5(dword msg, dword wparam, dword lparam)

@@ -264,6 +264,7 @@ Per-row evidence lives in `notes/<target>.md`; the live numbers come from
 | `FIRE` | `f4` 0.8757 (copy direction, device-state interleave), `ProcessMessage` 0.8320 (FPU rotation order, store interleave), `Realize` 0.7803 (temp copy, loop pointer base); everything else exact, 16/16 at 96.80 |
 | `WS_HMENU` | `Init` 0.8980, `ProcessMessage` 0.9030, `f4` 0.9444, `f5` 0.9630, `Layout` 0.9911 |
 | `WS_EDITSTRING` | `Init` 0.8542, `f4` 0.8459, `Layout` 0.8591, `ProcessMessage` 0.8862, `InsertChar` 0.8750 |
+| `MESSAGE_TERMINAL` | `MT_PANEL::MT_PANEL` 0.3158, `Init` 0.4478, `f5` 0.3478, `Setup` 0.5699, `SetupTextured` 0.5363, `CreateEntity` 0.5424, `f4` 0.5163, `ProcessMessage` 0.9206, `SetRect` 0.8581; derived vtable 0.7778 |
 
 ## Appendix: metric definitions
 
