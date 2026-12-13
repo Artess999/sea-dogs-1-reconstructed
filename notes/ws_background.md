@@ -1,0 +1,113 @@
+# WS_BACKGROUND — first round record
+
+Status: **IN PROGRESS** (2026-12-13). 19 rows (18 module functions + the CRT
+startup), all implemented, Accuracy **88.80%**, Progress **88.80%**; `datacmp`
+0 issues (5 globals, raw compare); both vtables 100; `.text` `0x56b2` on both
+sides; Rich set identical including counts (`COMPILER-MATCH`, two module objects
+like `WS_VMENU`).
+
+## Numbers
+
+| run | value |
+|---|---|
+| `reccmp --nolib` | Accuracy **88.80%**, Progress **88.80%**, Implemented 19/19 |
+| `datacmp --all` | 0 issues, 5 variables |
+| analysis vs accepted `.text` | `0x56b2` both |
+| toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`; Rich identical including counts (39 / 1 / 45 / 3 / **2** / 9 / 3) |
+
+## Rows
+
+| ref address | body | our symbol | row |
+|---|---|---|---|
+| 0x10001000 | `RECT_F::Offset(dx, dy)` (41 B) | `?Offset@RECT_F@@QAEXMM@Z` | 100 |
+| 0x10001030 | `RECT_F::Floor` (65 B) | `?Floor@RECT_F@@QAEXXZ` | 100 |
+| 0x10001080 | `CreateEntity` (`new 0xA18`) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
+| 0x10001100 | `ret 4` (folded) | `?LoadState@Entity@@UAEKK@Z` | 100 |
+| 0x10001110 | `ret 8` (folded) | `?CreateState@Entity@@UAEKKK@Z` | 100 |
+| 0x10001120 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
+| 0x10001130 | `ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | 100 |
+| 0x10001140 | deleting `Delete` | `?Delete@Entity@@UAEKK@Z` | 100 |
+| 0x10001160 | `Init` (656 B) | `?Init@WS_BACKGROUND@@UAEKPAX@Z` | 79.60 |
+| 0x100013f0 | border pass (233 B) | `?DrawBorders@WS_BACKGROUND@@QAEXXZ` | 100 |
+| 0x100014e0 | panel + text pass (436 B) | `?DrawFrame@WS_BACKGROUND@@QAEXXZ` | 85.83 |
+| 0x100016a0 | slot 4, flag dispatch (65 B) | `?f4@WS_BACKGROUND@@UAEKKK@Z` | 100 |
+| 0x100016f0 | `ProcessMessage` (547 B) | `?ProcessMessage@WS_BACKGROUND@@UAEKPAUMESSAGE@@@Z` | 92.17 |
+| 0x10001960 | face expansion (125 B) | `?Faces@WS_BACKGROUND@@QAEXKK@Z` | 91.30 |
+| 0x100019e0 | quad init (483 B) | `?QuadInit@WS_BACKGROUND@@QAEXXZ` | 39.66 |
+| 0x10001bf0 | band layout (1120 B) | `?QuadBand@WS_BACKGROUND@@QAEXXZ` | 1.43 |
+| 0x10002070 | quad pass (387 B) | `?DrawQuads@WS_BACKGROUND@@QAEXXZ` | 100 |
+| 0x10002200 | `ret 0Ch` (slot 5) | `?f5@WS_BACKGROUND@@UAEKKKK@Z` | 100 |
+
+`0x10001944` (28 B) is **not** a function: it is the 22-byte switch index table
+of `ProcessMessage` (`0 1 2 3 4 5 11 6 11 …`), followed by the jump table at
+0x10001914. Same IDA trap as `WS_VMENU`'s slot 5, but here the inventory only
+reports it as one `unknown` body.
+
+## Object (0xA18)
+
+| offset | field |
+|---|---|
+| +0x004 | `m_id` |
+| +0x00C | `m_visible` (1 in `Init`) |
+| +0x01C | `m_level` (message 0x38A; -1 in `Init`) |
+| +0x084 | `m_api` |
+| +0x088 | `m_service` (`v59(v50(2))`) |
+| +0x08C | `long m_width`, +0x090 `long m_height` (`v29`) |
+| +0x094/+0x098/+0x09C | textures `sle\tan105.tf`, `cloud843.tf`, `gold429.tf` |
+| +0x0A0 | `RECT_F m_area` |
+| +0x0B0/+0x170/+0x230 | three `WS_FACE[6]` boxes (0xC0 each) |
+| +0x2F0 | `m_font` (`fonts\_font12h.tf` + `fonts\_font12.tff`) |
+| +0x2F4 | `char m_text[0x104]` |
+| +0x3F8 | `m_border` (`sle\border.tf`) |
+| +0x3FC | `WS_QUAD m_quad[48]` (0x600) |
+| +0x9FC | `float m_k` (0.0027) |
+| +0xA00 | `m_textOn` |
+| +0xA04 | `m_flags` |
+| +0xA08 | `m_altTexture` |
+| +0xA0C | `m_current` (-1 in `CreateEntity`) |
+| +0xA10 | `m_enabled` (1 in `CreateEntity`) |
+| +0xA14 | `m_widget` (`v13(0)`) |
+
+`WS_FACE` is `{x, y, u, v, color, back, a, b}`: the colour loop writes u at
++0x08 and v at +0x0C, `QuadBand` writes x/y at +0x00/+0x04, `Faces` writes a/b at
++0x18/+0x1C. `WS_QUAD` has the same first six fields and two more corner floats
+at +0x18/+0x1C.
+
+## What the module adds over the V-family
+
+- **Two zero passes.** `CreateEntity` zeroes `m_area` (4 dwords), `m_face`,
+  `m_face2` and `m_text`; `Init` zeroes `m_area`, `m_face` *and* `m_face2`
+  again. Dropping the second pair cost 19 points of `Init` (0.6027 -> 0.7960).
+- **One loop fills all three boxes**: per iteration `face[i]`, `face2[i]`,
+  `face3[i]` each get `{color, back, v, u}` in that emission order.
+- **The texture choice in `DrawFrame` is an if/else**, not a ternary into a
+  local: the reference branches once and issues both `v12` calls per side, and a
+  `dword tex` local grows the frame from 0x18 to 0x1C and costs 14 points
+  (0.7154 -> 0.8583).
+- **`ProcessMessage` answers ten types** in the range 0x385..0x39A: 0x385
+  (flags), 0x386 (area + band layout), 0x387 (area scaled by the screen + band
+  layout), 0x388 (text, sets `m_textOn`), 0x389 (texture path from the argument
+  string), 0x38A (`m_level`), 0x38C (`m_font` = `arg[1]`), 0x397
+  (`m_altTexture` = `*arg != 0`), 0x398 (`m_enabled`), 0x399 (`m_k`), 0x39A
+  (border path). Emission order is 0x398, 0x397, 0x385, 0x386, 0x399, 0x387,
+  0x388, 0x389, 0x39A, 0x38A, 0x38C.
+- **`f4` dispatches on three flag bits**: 1 -> border pass, 4 -> panel pass,
+  2 -> quad pass, all only when `m_enabled`.
+
+## Residues
+
+1. **`QuadBand` 0.0143** — only the `Faces(0, 0)` prologue is ported. The body
+   is the 1120-byte band layout: it fills the six faces of all three boxes from
+   `m_area`, then, per band 0..7, computes a `RECT_F` from `floor()`ed width and
+   height, offsets it, calls `RECT_F::Offset`, and writes the six quads' x/y plus
+   one trailing float. It is the next target (26% of the module).
+2. **`QuadInit` 0.3966** — the structure is right (zero 0x600, 48 quads with
+   `color/back/v/u`, then 8 bands with a switch on the offset and six corner
+   pairs) but the rect/switch scheduling still differs; reference wastes no
+   space between the band switch and the shared `Offset` call.
+3. **`Init` 0.7960** — register allocation (`ebx` as the zero constant and `edi`
+   as -1 in the reference, the reverse here) and the placement of the texture
+   `v06` calls relative to the face stores.
+4. **`DrawFrame` 0.8583**, **`ProcessMessage` 0.9217**, **`Faces` 0.9130** — the
+   remaining differences are statement scheduling in the text block and the head
+   copy, of the same class as the other three modules.

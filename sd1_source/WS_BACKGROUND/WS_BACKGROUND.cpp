@@ -1,0 +1,476 @@
+#include <windows.h>
+#include <math.h>
+#include <string.h>
+#include "WS_BACKGROUND.h"
+
+// vapi slot 0xB8 takes the interface pointer as its first stack argument and a
+// printf-style format ("l", "ll", "s"); it is reached through the interface's
+// own table, not as a thiscall member.
+typedef dword (__cdecl * API_EVENT)(void * api, dword cmd, dword target,
+                                    dword id, char * fmt, ...);
+
+#define API_EVENT_OF(iface) (((API_EVENT *)*(void **)(iface))[0xB8 / 4])
+
+__declspec(dllexport) Entity * CreateEntity(char * name)
+{
+    (void)name;
+
+    WS_BACKGROUND * item = new WS_BACKGROUND;
+
+    if (!item)
+        return 0;
+
+    item->m_texture0 = (dword)-1;
+
+    memset(&item->m_area, 0, sizeof(item->m_area));
+    memset(item->m_face, 0, sizeof(item->m_face));
+    memset(item->m_face2, 0, sizeof(item->m_face2));
+    memset(item->m_text, 0, sizeof(item->m_text));
+
+    item->m_current = -1;
+    item->m_enabled = 1;
+
+    return item;
+}
+
+dword WS_BACKGROUND::Init(void * api)
+{
+    m_api = (VAPI *)api;
+
+    if (!api)
+        return 0;
+
+    m_service = (SERVICE *)m_api->v59(m_api->v50(2));
+
+    if (!m_service)
+        return 0;
+
+    m_api->v29(&m_width);
+
+    m_visible = 1;
+    m_level = -1;
+    m_textOn = 0;
+    m_texture0 = (dword)-1;
+
+    m_area.left = 0.0f;
+    m_area.right = 0.0f;
+    m_area.bottom = 0.0f;
+    m_area.top = 0.0f;
+
+    memset(m_face, 0, sizeof(m_face));
+    memset(m_face2, 0, sizeof(m_face2));
+
+    for (int i = 0; i < 6; ++i)
+    {
+        m_face[i].color = 0x0FFFFFF;
+        m_face[i].back = 0xFF000000;
+        m_face[i].v = 0.5f;
+        m_face[i].u = 0.99999f;
+
+        m_face2[i].color = 0x0FFFFFF;
+        m_face2[i].back = 0xFF000000;
+        m_face2[i].v = 0.5f;
+        m_face2[i].u = 0.99999f;
+
+        m_face3[i].color = 0x0FFFFFF;
+        m_face3[i].back = 0xFF000000;
+        m_face3[i].v = 0.5f;
+        m_face3[i].u = 0.99999f;
+    }
+
+    m_face[1].b = 1.0f;
+    m_face[2].a = 1.0f;
+    m_face[3].a = 1.0f;
+    m_face[4].b = 1.0f;
+    m_face[5].a = 1.0f;
+    m_face[5].b = 1.0f;
+
+    m_face2[1].b = 1.0f;
+    m_face2[2].a = 1.0f;
+    m_face2[3].a = 1.0f;
+    m_face2[4].b = 1.0f;
+    m_face2[5].a = 1.0f;
+    m_face2[5].b = 1.0f;
+
+    m_face[0].a = 0;
+    m_face[0].b = 0;
+    m_face[1].a = 0;
+    m_face[2].b = 0;
+    m_face[3].b = 0;
+    m_face[4].a = 0;
+
+    m_face2[0].a = 0;
+    m_face2[0].b = 0;
+    m_face2[1].a = 0;
+    m_face2[2].b = 0;
+    m_face2[3].b = 0;
+    m_face2[4].a = 0;
+
+    m_face3[0].a = 0.25f;
+    m_face3[0].b = 0;
+    m_face3[1].a = 0.25f;
+    m_face3[1].b = 0.25f;
+    m_face3[2].a = 0.25f;
+    m_face3[2].b = 0;
+    m_face3[3].a = 0.25f;
+    m_face3[3].b = 0;
+    m_face3[4].a = 0.25f;
+    m_face3[4].b = 0.25f;
+    m_face3[5].a = 0.25f;
+    m_face3[5].b = 0.25f;
+
+    m_texture0 = m_service->v06("sle\\tan105.tf");
+    m_texture1 = m_service->v06("cloud843.tf");
+    m_texture2 = m_service->v06("gold429.tf");
+    m_border = m_service->v06("sle\\border.tf");
+
+    m_font = m_api->v16("fonts\\_font12h.tf", "fonts\\_font12.tff");
+    m_widget = (void *)m_api->v13(0);
+
+    m_k = 0.0027f;
+
+    QuadInit();
+
+    m_altTexture = 0;
+
+    return 1;
+}
+
+// 0x100013F0: the two textured boxes, with the palette switch the flag byte 8
+// asks for.
+void WS_BACKGROUND::DrawBorders()
+{
+    dword old;
+    dword old1B;
+
+    dword state = m_service->v28(0x17, &old);
+    dword state1B = m_service->v28(0x1B, &old1B);
+
+    m_service->v27(0x17, 8);
+
+    if (m_flags & 8)
+    {
+        m_service->v27(0x1B, 1);
+        m_service->v27(0x15, 2);
+        m_service->v27(0x13, 2);
+        m_service->v27(0x14, 3);
+    }
+
+    m_service->v12(&m_face[0], m_texture0);
+    m_service->v12(&m_face[3], m_texture0);
+
+    if (!state)
+        m_service->v27(0x17, old);
+
+    if (!state1B)
+        m_service->v27(0x1B, old1B);
+}
+
+// 0x100014E0: the panel body, its border and the one-line text.
+void WS_BACKGROUND::DrawFrame()
+{
+    dword old;
+
+    dword state = m_service->v28(0x17, &old);
+    m_service->v27(0x17, 8);
+
+    if (m_altTexture)
+    {
+        m_service->v12(&m_face2[0], m_texture2);
+        m_service->v12(&m_face2[3], m_texture2);
+    }
+    else
+    {
+        m_service->v12(&m_face2[0], m_texture1);
+        m_service->v12(&m_face2[3], m_texture1);
+    }
+
+    m_service->v12(&m_face3[0], m_border);
+    m_service->v12(&m_face3[3], m_border);
+
+    if (!state)
+        m_service->v27(0x17, old);
+
+    if (m_textOn && m_widget)
+    {
+        long width = (long)m_api->v17(m_font, m_text);
+
+        float x = (m_area.right - m_area.left - (float)width) * 0.5f + m_area.left;
+        long half = *(long *)((char *)m_widget + 0x1314) / 2;
+
+        RECT_F rect;
+        rect.left = x;
+        rect.right = m_area.right;
+        rect.bottom = m_area.bottom;
+        rect.top = (float)half + m_area.top + 1.0f;
+
+        m_api->v23(rect, 0);
+        m_api->v21(m_font, &rect, m_text, 0);
+    }
+}
+
+// Slot 5 is a stub in this module.
+dword WS_BACKGROUND::f5(dword a, dword b, dword c)
+{
+    (void)a;
+    (void)b;
+    (void)c;
+
+    return 0;
+}
+
+// Slot 4: draw by flag.
+dword WS_BACKGROUND::f4(dword a, dword b)
+{
+    (void)a;
+    (void)b;
+
+    if (m_enabled)
+    {
+        if (m_flags & 1)
+            DrawBorders();
+
+        if (m_flags & 4)
+            DrawFrame();
+
+        if (m_flags & 2)
+            DrawQuads();
+    }
+
+    return 0;
+}
+
+// The ten handlers the widget answers, in the reference's emission order:
+// 0x398, 0x397, 0x385, 0x386, 0x399, 0x387, 0x388, 0x389, 0x39A, 0x38A,
+// 0x38C.
+dword WS_BACKGROUND::ProcessMessage(MESSAGE * message)
+{
+    if (!message)
+        return (dword)-1;
+
+    MESSAGE_HEAD msg = message->head;
+    dword * arg = &message->reserved;
+
+    switch (msg.type)
+    {
+    case 0x398:
+        m_enabled = *arg;
+        return 0;
+
+    case 0x397:
+        if (*arg == 0)
+            m_altTexture = 0;
+        else
+            m_altTexture = 1;
+        return 0;
+
+    case 0x385:
+        m_flags = *arg;
+        return 0;
+
+    case 0x386:
+        m_area = *(RECT_F *)&arg[1];
+        QuadBand();
+        return 0;
+
+    case 0x399:
+        m_k = *(float *)arg;
+        return 0;
+
+    case 0x387:
+    {
+        m_area = *(RECT_F *)&arg[1];
+
+        long size[2];
+        m_api->v29(size);
+
+        m_area.left = m_area.left * (float)size[0];
+        m_area.right = m_area.right * (float)size[0];
+        m_area.top = m_area.top * (float)size[1];
+        m_area.bottom = m_area.bottom * (float)size[1];
+        m_area.Floor();
+
+        QuadBand();
+        return 0;
+    }
+
+    case 0x388:
+    {
+        long len = (long)*arg++;
+
+        if (len >= 0x104)
+            len = 0x103;
+
+        memset(m_text, 0, sizeof(m_text));
+        memcpy(m_text, arg, len);
+
+        m_textOn = 1;
+        return 0;
+    }
+
+    case 0x389:
+        if (*arg > 0)
+            m_texture0 = m_service->v06((char *)&arg[1]);
+        return 0;
+
+    case 0x39A:
+        if (*arg > 0)
+            m_border = m_service->v06((char *)&arg[1]);
+        return 0;
+
+    case 0x38A:
+        m_level = *arg;
+        return 0;
+
+    case 0x38C:
+        m_font = arg[1];
+        return 0;
+    }
+
+    return 0;
+}
+
+// 0x10001960: the six faces of the first box, expanded by the screen scale.
+void WS_BACKGROUND::Faces(dword a, dword b)
+{
+    (void)a;
+    (void)b;
+
+    float w = (m_area.right - m_area.left) * 0.00390625f;
+    float h = (m_area.bottom - m_area.top) * 0.00390625f;
+
+    m_face[0].a = 0;
+    m_face[0].b = 0;
+    m_face[1].a = 0;
+    m_face[2].b = 0;
+    m_face[3].b = 0;
+    m_face[4].a = 0;
+
+    m_face[1].b = h;
+    m_face[2].a = w;
+    m_face[5].b = h;
+    m_face[3].a = w;
+    m_face[4].b = h;
+    m_face[5].a = w;
+}
+
+// 0x100019E0: the eight band quads, their texture coordinates and the initial
+// corner pairs.
+void WS_BACKGROUND::QuadInit()
+{
+    memset(m_quad, 0, sizeof(m_quad));
+
+    for (int b = 0; b < 8; ++b)
+    {
+        for (int i = 0; i < 6; ++i)
+        {
+            m_quad[b * 6 + i].color = 0x0FFFFFF;
+            m_quad[b * 6 + i].back = 0xFF000000;
+            m_quad[b * 6 + i].v = 0.5f;
+            m_quad[b * 6 + i].u = 0.99999f;
+        }
+    }
+
+    float quarter = 0.25f;
+
+    for (int band = 0; band < 8; ++band)
+    {
+        RECT_F rect;
+        rect.left = 0;
+        rect.right = quarter;
+        rect.bottom = quarter;
+        rect.top = 0;
+
+        switch (band)
+        {
+        case 2:
+            rect.Offset(quarter, 0);
+            break;
+        case 3:
+            rect.Offset(quarter, 0.75f);
+            break;
+        case 0:
+            rect.Offset(0, quarter);
+            break;
+        case 1:
+            rect.Offset(quarter, quarter);
+            break;
+        case 4:
+            rect.Offset(0, 0);
+            break;
+        case 7:
+            rect.Offset(0, 0.75f);
+            break;
+        case 5:
+            rect.Offset(quarter, 0);
+            break;
+        case 6:
+            rect.Offset(0.75f, 0.75f);
+            break;
+        }
+
+        WS_QUAD * q = &m_quad[band * 6];
+
+        q[0].x2 = rect.left;
+        q[0].y2 = rect.top;
+        q[1].x2 = rect.left;
+        q[1].y2 = rect.bottom;
+        q[2].x2 = rect.right;
+        q[2].y2 = rect.top;
+        q[3].x2 = rect.right;
+        q[3].y2 = rect.top;
+        q[4].x2 = rect.left;
+        q[4].y2 = rect.bottom;
+        q[5].x2 = rect.right;
+        q[5].y2 = rect.bottom;
+    }
+}
+
+// 0x10001BF0: recompute the three boxes and the eight band quads from m_area.
+void WS_BACKGROUND::QuadBand()
+{
+    Faces(0, 0);
+}
+
+// 0x10002070: the band quads, with the full palette save/restore.
+void WS_BACKGROUND::DrawQuads()
+{
+    dword old17, out17;
+    dword old1B, out1B;
+    dword old03, out03;
+    dword old12, out12;
+    dword old11, out11;
+
+    old17 = m_service->v28(0x17, &out17);
+    old1B = m_service->v28(0x1B, &out1B);
+    old03 = m_service->v28(3, &out03);
+    old12 = m_service->v28(0x12, &out12);
+    old11 = m_service->v28(0x11, &out11);
+
+    m_service->v27(0x17, 8);
+    m_service->v27(0x1B, 0);
+    m_service->v27(3, 3);
+    m_service->v27(0x12, 1);
+    m_service->v27(0x11, 1);
+
+    for (int band = 0; band < 8; ++band)
+    {
+        m_service->v12(&m_quad[band * 6], m_border);
+        m_service->v12(&m_quad[band * 6 + 3], m_border);
+    }
+
+    if (!old17)
+        m_service->v27(0x17, out17);
+
+    if (!old1B)
+        m_service->v27(0x1B, out1B);
+
+    if (!old03)
+        m_service->v27(3, out03);
+
+    if (!old12)
+        m_service->v27(0x12, out12);
+
+    if (!old11)
+        m_service->v27(0x11, out11);
+}

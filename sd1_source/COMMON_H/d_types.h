@@ -16,6 +16,7 @@ struct RECT_F
     float top;      // +0x0C
 
     void Floor();
+    void Offset(float dx, float dy);
 };
 
 #ifndef null
