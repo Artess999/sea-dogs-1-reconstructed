@@ -1,13 +1,11 @@
 # PLAYER - first round record
 
-Status: **STRUCTURAL / OPEN QUESTION** (2026-12-13). `PLAYER.dll` is the one
-shipped module with **no export directory and no module code**: the reference
-`.text` is 100% static VC6 CRT (`LIBC`, `/ML`). `ref_inventory` reports **108
-bodies, 0 module, 108 library, 0 unknown**. `reccmp --nolib` therefore has no
-row to compare and reads `Implemented 0.00% (0 / 0)`, `Accuracy 0.00%`,
-`Progress 0.00%` - the plan's acceptance sentence cannot be expressed for a
-zero-module target. How a target like this is closed is a standing decision for
-the user; the evidence is below.
+Status: **CLOSED** (2026-12-13, decision 10 - empty targets are closed
+structurally). `PLAYER.dll` is the one shipped module with **no export directory
+and no module code**: the reference `.text` is 100% static VC6 CRT (`LIBC`,
+`/ML`). `ref_inventory` reports **108 bodies, 0 module, 108 library, 0
+unknown**, so `reccmp --nolib` reads `0 / 0`; the target is closed on the
+structural criterion instead (evidence below).
 
 ## Why the module has no code
 
@@ -136,12 +134,17 @@ evidence - it would be a coincidence of one guessed sequence. The 16-byte
 deficit is order and padding only; the bodies themselves are the same `LIBC`
 members.
 
-## Open question
+## How it is closed
 
-A target whose module code was discarded at build time has no `--nolib` rows.
-Options, for the user: (a) an explicit "empty target" exception in `plan.md`,
-closed by `ref_inventory` (0 module bodies), `datacmp` 0, `verexp` empty,
-`vtable` 100 and a clean structural audit, with the `0/0` reccmp row recorded
-as such; (b) keep `PLAYER` in the queue as unclosable under the current
-acceptance sentence. The closure source is already in place, so whichever
-wording is chosen the binary is as close as the evidence allows.
+Decision 10 (2026-12-13): a target with no module body is closed when
+`ref_inventory` reports **0 module and 0 unknown** bodies, `datacmp` is 0,
+`verexp` is empty, `vtable` is 100%, and the structural audit shows no missed
+module body. For `PLAYER`: 108 bodies / 0 module / 0 unknown, `datacmp` 0
+variables 0 issues, `verexp` empty on both sides (no export directory), `vtable`
+0 tables 100%, `blindspots` `gap-unexplained` 0 with 0 blind and 1 outside-IDA
+start (0 strong), and the structural spans are jump/state tables inside CRT asm
+- nothing unaccounted for as module code. The `0 / 0` canonical reccmp report is
+recorded as such.
+
+The closure source stays in place, so the binary is as close to the reference as
+the evidence allows; the byte-identity limit is documented above.

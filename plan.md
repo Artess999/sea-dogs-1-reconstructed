@@ -20,6 +20,10 @@ function by function, measured by reccmp. A target is closed when:
 - `reports/reccmp/<T>.json` and `.html` are current, and
   `reports/reccmp/index.html` lists the target.
 
+A target with **no module body at all** (`PLAYER`) cannot satisfy the first
+bullet: `--nolib` removes the whole reference `.text` and the report reads
+`0 / 0`. It is closed by decision 10 instead, on structural evidence.
+
 Byte identity, function order and `.rdata` layout are not goals. They remain
 diagnostics (`binequiv`, `order`, `funcover`).
 
@@ -243,6 +247,15 @@ data needed by the diff, then everything else. An unmatched marker is debt.
    objects** carry `0x0b/8447`, one per translation unit (`TOUCH` 1,
    `ITEM`/`MODEL` 2, `MENU` 23). `ENGINE`, `NAVIGATOR` and `RANSACK` are the
    RTM-back-end exceptions. SP5/PP is not an SD1 baseline.
+10. **An empty target is closed structurally** (2026-12-13, user directive).
+   `PLAYER.dll` ships with no export directory and no module body: its own
+   objects were COMDATs that the original `/OPT:REF` link dropped, so the whole
+   reference `.text` is static CRT and `reccmp --nolib` has nothing to compare
+   (`0 / 0`). Such a target is closed when `ref_inventory` reports **0 module, 0
+   unknown** bodies, `datacmp` is 0, `verexp` is empty, `vtable` is 100%, and
+   `blindspots`/`structure_audit` show no missed module body; its canonical
+   report is recorded as `0 / 0`, not as an unfinished row. `PLAYER` is closed
+   this way. Evidence and the byte-identity negative result: `notes/player.md`.
 
 ## Residues
 
@@ -264,7 +277,7 @@ Per-row evidence lives in `notes/<target>.md`; the live numbers come from
 | `WS_HMENU` | `Init` 0.8980, `ProcessMessage` 0.9030, `f4` 0.9444, `f5` 0.9630, `Layout` 0.9911 |
 | `WS_EDITSTRING` | `Init` 0.8542, `f4` 0.8459, `Layout` 0.8591, `ProcessMessage` 0.8862, `InsertChar` 0.8750 |
 | `MESSAGE_TERMINAL` | 96.33 / 96.33, 20/20: `Init` 0.5308 (RECT-by-value argument build: allocator spills/scratches), `f4` 0.8175 (stack slots of the local arrays), `ProcessMessage` 0.9365 (frame 4 low), `f5` 0.9815 (frame 4 low); everything else exact |
-| `PLAYER` | structural, not a compiler residue: 0 module bodies (108 CRT), `reccmp --nolib` 0/0; closure reproduced to `.text` `0x40dc` vs `0x40ec` (order/padding). Acceptance framing is an open decision - `notes/player.md` |
+| `PLAYER` | structural, not a compiler residue: 0 module bodies (108 CRT), `reccmp --nolib` 0/0; **closed by decision 10** with the closure reproduced to `.text` `0x40dc` vs `0x40ec` (order/padding) - `notes/player.md` |
 
 ## Appendix: metric definitions
 

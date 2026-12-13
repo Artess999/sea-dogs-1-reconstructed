@@ -17,17 +17,17 @@ body**: its two module objects were COMDATs that the original `/OPT:REF` link
 dropped, leaving a `.text` that is 100% static VC6 CRT. `ref_inventory` reports
 108 bodies, **0 module**, 108 library, so `reccmp --nolib` reads `0 / 0` by
 construction; the CRT closure the discarded code pulled in is reproduced in
-`sd1_source/PLAYER`. How a zero-module target is closed is an open decision
-(see [`../notes/player.md`](../notes/player.md)).
+`sd1_source/PLAYER`. It is **closed** under decision 10 (empty targets are
+closed structurally); evidence in [`../notes/player.md`](../notes/player.md).
 
 The table below is the ledger.
 
 | measure | value |
 |---|---|
 | targets | 105 |
-| closed | 0 |
+| closed | 1 (`PLAYER`, empty target) |
 | in progress | 13 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 98.75, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.70, `WS_PROGRESS` 97.63, `WS_HMENU` 98.00, `WS_EDITSTRING` 96.22, `MESSAGE_TERMINAL` 96.33) |
-| open | 92 |
+| open | 91 |
 | pilot | `TOUCH` |
 
 The ledger is one command:
