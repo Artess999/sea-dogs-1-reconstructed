@@ -43,7 +43,7 @@ exist yet, so only the reference side is measured.
 | `exp_piece` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `EXPLOSION` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `EXPLOSION_X` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
-| `Fakel` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
+| `Fakel` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `Fakel2` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `Fakels_Group` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `FALL` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |

@@ -1,0 +1,115 @@
+# Fakel - first round record
+
+Status: **CLOSED** (2026-12-13). 16 module functions, all implemented,
+`reccmp --nolib` reads Accuracy **100.00%**, Progress **100.00%**, Implemented
+**16/16**. `datacmp` 0 variables / 0 issues, `verexp` empty, three vtables 100,
+Rich set identical including counts (`COMPILER-MATCH`), and all four section
+sizes equal to the reference. PE structural audit: `gap-unexplained` 0, no
+strong structure-only start, and no `code`/`unclassified` span in
+`0x10001000..0x10001440` (the only code-class span in the module is the CRT
+`__seh_longjmp_unwind@4` jump table at `0x100051b1`).
+
+Two rows are effective-only matches: `Init` and `ProcessMessage` read 100.00% with
+reccmp's `*` (raw 0.9677 and 0.9839). Both differ only in store position - the
+same instructions, the same values, a store moved one slot in the schedule. That
+is the whole residue; no statement, handler or body is missing.
+
+## Numbers
+
+| run | value |
+|---|---|
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 16/16 (raw sum 15.9568) |
+| rows raw below 100 / effective below 100 | 2 / 0 (`Init`, `ProcessMessage`) |
+| `datacmp --all` | 0 variables, 0 issues |
+| `verexp` | empty |
+| `vtable` | 3 tables, 100% |
+| `.text` / `.rdata` / `.data` / `.reloc` | `0x44a2` / `0x88b` / `0xd20` / `0x560` - **all four identical to the reference** |
+| toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich identical including counts, `COMPILER-MATCH`, no ref-only/ours-only |
+| structure audit | `gap-unexplained` 0, 0 strong structure-only starts, module range all `padding`/instruction |
+
+## Inventory
+
+`python tools/recon/ref_inventory.py --target Fakel`: 125 bodies, **16 module**,
+109 library, **0 unknown**; export `0x10001150` (`?CreateEntity@@YAPAVEntity@@XZ`,
+the no-argument factory). The empty second translation unit keeps the Rich count
+at two `0x0b/8447` module objects (`Fakel_TU2.cpp`, same as MODEL/Linker/FIRE).
+
+| ref address | body | our symbol | row |
+|---|---|---|---|
+| 0x10001000 | `FAKEL_BASE` constructor (69 B): vptr, `0x40` at +0x84, `0x0C` at +0x104, `0x18` at +0x140, `+0x18 = 1`, `+0x10 = -1` | `??0FAKEL_BASE@@QAE@XZ` | 100 |
+| 0x10001050 | `ret 8`, returns 0 (folded with `Entity::f4`) | `?CreateState@Entity@@UAEKKK@Z` (survivor) | 100 |
+| 0x10001060 | scalar deleting destructor (32 B), stores the **Entity** table | `??_GEntity@@UAEPAXI@Z` | 100 |
+| 0x10001080 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
+| 0x10001090 | `ret 4`, returns 0 (folded 4-way) | `?Execute@Entity@@UAEKK@Z` (survivor) | 100 |
+| 0x100010a0 | `ret 0Ch`, returns 0 | `?f5@Entity@@UAEKKKK@Z` | 100 |
+| 0x100010b0 | `FAKEL_BASE::Init`: `m_flags = 0x10`, return 1 | `?Init@FAKEL_BASE@@UAEKPAX@Z` | 100 |
+| 0x100010c0 | `Set6` (68 B) | `?Set6@FAKEL_BASE@@UAEKKKKKKK@Z` | 100 |
+| 0x10001110 | `SetValue(dword, float)` | `?SetValue@FAKEL_BASE@@UAEKKM@Z` | 100 |
+| 0x10001130 | `ret 4`, returns 0 (folded pair: base `Realize`/`ProcessMessage`) | `?Realize@FAKEL_BASE@@UAEKK@Z` (survivor) | 100 |
+| 0x10001140 | `mov eax,1; ret 8` | `?f4@FAKEL_BASE@@UAEKKK@Z` | 100 |
+| 0x10001150 | `CreateEntity`: `new 0x178` | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
+| 0x10001180 | `FAKEL::Init` (200 B) | `?Init@FAKEL@@UAEKPAX@Z` | 100 effective (0.9677 raw) |
+| 0x10001250 | `FAKEL::f4` (233 B), the draw | `?f4@FAKEL@@UAEKKK@Z` | 100 |
+| 0x10001340 | `FAKEL::ProcessMessage` (146 B) | `?ProcessMessage@FAKEL@@UAEKPAUMESSAGE@@@Z` | 100 effective (0.9839 raw) |
+| 0x100013e0 | `FAKEL::Realize` (83 B), the frame clock | `?Realize@FAKEL@@UAEKK@Z` | 100 |
+
+Vtables: **0x10006098** `FAKEL_BASE` (11 slots), **0x100060c4** `Entity` (9
+slots), **0x100060e8** `FAKEL` (11 slots). The base adds `SetValue`/`Set6` to the
+nine `Entity` slots; the derived class overrides `Init`, `Realize`, `f4` and
+`ProcessMessage` only. Slots 2/7 stay the shared `Entity` bodies and slot 8 the
+folded `ret 8`, as in LINKER/FIRE.
+
+## Contract facts
+
+- **Object 0x178.** The shared 0x158 base prefix (id +0x04, flags +0x0C, handle
+  +0x10 = -1, +0x18 = 1, `0x40` bytes at +0x84, three dwords at +0x104,
+  position +0x140, direction +0x14C) and eight own fields: byte +0x158, texture
+  index +0x15C, active flag +0x160, frame index +0x164, frame clock +0x168,
+  vertical offset +0x16C (0.07f), api +0x170, service +0x174.
+- **`Init`** stores the api, returns 0 when it is null, builds the service with
+  `api->v59(api->v50(2))`, returns 0 when that is null, sets `m_flags = 0x11`,
+  loads `service->v06("fire1.tf")` into +0x15C (0 when the load fails, -1
+  checked), then zeroes the four own dwords and sets
+  `m_164 = 16 * rand() / 0x7FFF` clamped to 15. The reference has **no** null
+  check on the api before the first dereference beyond the one above.
+- **`f4`** returns -1 while +0x160 is clear, otherwise draws one textured quad
+  through `SERVICE::v11(x, y + 0.07f, z, 0.2f, texture, 1.0f, 4, 4, frame)`
+  between five state calls (`0x0F,0`, `0x1B,1`, `0x13,0x0A`, `0x14,2`, `0x0E,0`)
+  and two closing ones (`0x0E,1`, `0x1B,0`). The three coordinates live in a
+  `FAKEL_VEC3` local: with three separate scalars the allocator puts x and z in
+  the opposite stack slots and the row stops at 0.9452. The `FAKEL_VEC3`
+  spelling reproduces the reference frame exactly.
+- **`ProcessMessage`** returns -1 on a null message, and for `head.type == 0x0E`
+  copies three floats from message +0x10 into the position, sets the direction
+  to (0, 1, 0), restores +0x16C to 0.07f and sets +0x160 = 1. It ignores the
+  source/command dwords (copied to the stack with the whole head, as in
+  LINKER/FIRE).
+- **`Realize`** returns -1 while +0x160 is clear, adds `delta` to the clock,
+  and when the clock reaches `0x64` resets it and advances the frame:
+  `m_164++; m_168 = 0; if (m_164 >= 0x10) m_164 = 0;`. The statement order
+  matters: writing `m_168 = 0` first gives the counter a different register
+  (0.3265 vs 0.9167), and `> 0x0F` emits `cmp eax,0xf/jle` instead of the
+  reference `cmp eax,0x10/jl`.
+
+## Residues
+
+1. **`Init` 0.9677 raw, effective 1.0.** One instruction: the reference stores
+   `m_flags = 0x11` after `mov ecx, eax` and before the texture `call`, ours one
+   slot earlier (before the vtable load). Same store, same value; reccmp scores
+   it effective because nothing observes the order.
+2. **`ProcessMessage` 0.9839 raw, effective 1.0.** The reference interleaves the
+   two vector stores `pos.x, dir.x, pos.y, pos.z, dir.y, dir.z`; ours emits
+   `pos.x, pos.y, pos.z, dir.x, dir.y, dir.z` - the same six stores, the
+   scheduler taking the two clusters in the other order.
+
+Neither is a missing statement: every reference instruction has a counterpart.
+
+## Gotcha: the IDA name of the destructor
+
+IDA names `0x10001060` `??_Gfacet@locale@std@@UAEPAXI@Z` (FLIRT pattern match on
+the generic `??_G` shape). It is the module's own scalar deleting destructor: it
+stores the **Entity** table at `0x100060c4`, the same body LINKER and FIRE carry.
+Our PDB keeps `??_GEntity@@UAEPAXI@Z` (folded with `??_EEntity`), and the
+catalogue uses that name. The `vtables.json` table at `0x10006098` is likewise a
+merge of the three consecutive tables (`0x10006098`, `0x100060c4`, `0x100060e8`);
+the real slot counts are 11 / 9 / 11.
