@@ -28,7 +28,7 @@ public:
     virtual void v18();
     virtual double v19(dword handle, float * a, float * b);
     virtual void v20();
-    virtual void v21();
+    virtual void * v21(float * a, float * b, dword c, dword d);
     virtual void v22();
     virtual void v23();
     virtual void v24();
