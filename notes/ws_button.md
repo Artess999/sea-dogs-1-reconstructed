@@ -11,7 +11,7 @@ next round.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **95.17%**, Progress **89.23%**, Implemented 15/16 |
+| `reccmp --nolib` | Accuracy **96.66%**, Progress **90.61%**, Implemented 15/16 |
 | toolchain | reference has **two** module objects (0x0b/8447) and **5** LNK 5.12 entries (0x13/8034) against 3 in the other WS modules; fingerprint SP3 |
 
 ## Inventory
@@ -31,7 +31,7 @@ next round.
 | 0x100011a0 | deleting destructor (73 B) | `??_GWS_BUTTON@@UAEPAXI@Z` | 100 |
 | 0x100011f0 | `Init` (318 B) | `?Init@WS_BUTTON@@UAEKPAX@Z` | 100 |
 | 0x10001330 | `Realize` (191 B) | `?Realize@WS_BUTTON@@UAEKK@Z` | 98.39 |
-| 0x100013f0 | slot 4, draw pass (503 B) | `?f4@WS_BUTTON@@UAEKKK@Z` | 70.31 |
+| 0x100013f0 | slot 4, draw pass (503 B) | `?f4@WS_BUTTON@@UAEKKK@Z` | 92.52 |
 | 0x100015f0 | `SetText` (291 B) | `?SetText@WS_BUTTON@@QAEXXZ` | 84.56 |
 | 0x10001720 | `ProcessMessage` (503 B) | `?ProcessMessage@WS_BUTTON@@UAEKPAUMESSAGE@@@Z` | 85.08 |
 | 0x10001940 | slot 5, mouse (383 B) | `?f5@WS_BUTTON@@UAEKKKK@Z` | 89.29 |
@@ -199,6 +199,28 @@ missing store costs 10.6 points of this row and nothing elsewhere.
 
 Doing it properly needs `entity.h` to model slot 0 as a virtual destructor for
 every module at once, which is a cross-module change, not a `WS_BUTTON` one.
+
+## `f4`'s missing frame dword (closed)
+
+The row sat at 0.7031 with a uniform 4-byte frame shift: ours was `sub esp,0xE4`
+against the reference's `0xE8`, so every `esp+...` operand differed. The PDB
+(`reccmp-cvdump -s`) showed our locals as `r` at -0xE0, `box` at -0xD0, `faces`
+at -0xC0, and `width` sharing -0xE4 with `old` - one dword short.
+
+The fix is a **declaration scope**, not a new statement: `dword old;` moved from
+the `if (m_108C == 1 || m_108C == 2)` block to the top of `f4`. Now `old` has its
+own slot and the frame is exactly 0xE8: 0.7031 -> 0.8464.
+
+Then the font argument of `v21` had to be a **branch**, not a ternary:
+`dword font = 1; if (m_108C == 1) font = 0;` compiles to `mov eax,1; cmp; jnz;
+xor eax,eax`, where `(m_108C == 1) ? 0 : 1` gives `xor eax,eax; cmp; setne al`.
+0.8464 -> 0.9252. What is left in `f4` is one scheduling cluster: the box
+rectangle is copied into the `v12` call arguments in a different order.
+
+Three shapes that did **not** move the frame, for the record: hoisting
+`long fontH = *(long *)(g_widget + 0x1314)` (0.5455), a function-scope
+`long width;` (no change), and a block-local `long h2` for the doubled height
+(no change).
 
 ## Next
 

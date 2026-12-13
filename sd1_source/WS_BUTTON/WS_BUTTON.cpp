@@ -209,6 +209,8 @@ dword WS_BUTTON::f4(dword a, dword b)
     if (!m_10C4)
         return 0;
 
+    dword old;
+
     RECT_F r = m_rect;
     m_api->v23(r, 0);
 
@@ -227,7 +229,6 @@ dword WS_BUTTON::f4(dword a, dword b)
         box.bottom = (float)*(long *)((char *)g_widget + 0x1314) + (r.top - 1.0f) + 1.0f;
         box.top = r.top - 1.0f;
 
-        dword old;
         dword state = m_service->v28(0x17, &old);
         m_service->v27(0x17, 8);
 
@@ -245,7 +246,12 @@ dword WS_BUTTON::f4(dword a, dword b)
 
     r.left = (r.right - r.left - (float)width) * 0.5f + r.left;
 
-    m_api->v21((m_108C == 1) ? 0 : 1, &r, m_data, 0);
+    dword font = 1;
+
+    if (m_108C == 1)
+        font = 0;
+
+    m_api->v21(font, &r, m_data, 0);
 
     return 0;
 }
