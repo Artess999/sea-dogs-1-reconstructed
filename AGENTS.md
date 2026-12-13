@@ -78,7 +78,10 @@ python tools\reccmp\build_debug_vc6.py --target <T> # recompile analysis, check 
    `--check-catalogue reccmp/annotations/<T>.cpp` must report no missing module body.
 4. **Catalogue** `reccmp/annotations/<T>.cpp`: UTF-8, not compiled, `FUNCTION`
    for module code, `LIBRARY` for CRT/third-party, `VTABLE` for tables, and
-   `SYMBOL` + the decorated name for functions. Name the original side with
+   `SYMBOL` + the decorated name for functions. Take every address from
+   `reports/inventory/<T>.json` and the module's own `.rdata`/startup - a
+   catalogue copied from a sibling module carries the wrong CRT and global
+   addresses and costs the `__DllMainCRTStartup@12` row ~8 points. Name the original side with
    **our PDB's name** (see folded-name gotcha below).
 5. **Iterate**: build → reccmp → one difference at a time. A row with no
    recompiled counterpart is debt (`docs/unmarked-debt.md`), never a hidden row.

@@ -1,7 +1,7 @@
 # WS_BUTTON — first round record
 
 Status: **IN PROGRESS** (2026-12-13). 15 module bodies, 16 rows with the CRT
-startup; Accuracy **62.60%**, Progress **35.21%**, Implemented 9/16 — the five
+startup; Accuracy **65.21%**, Progress **35.21%**, Implemented 9/16 — the five
 bodies that are not ported yet are the ones whose markers do not resolve, because
 VC6 drops a member function nothing calls (same effect as `WS_BACKGROUND::Faces`
 before `QuadBand` called it). `datacmp` and the vtable need a re-check after the
@@ -11,7 +11,7 @@ next round.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **62.60%**, Progress **35.21%**, Implemented 9/16 |
+| `reccmp --nolib` | Accuracy **65.21%**, Progress **35.21%**, Implemented 9/16 |
 | toolchain | reference has **two** module objects (0x0b/8447) and **5** LNK 5.12 entries (0x13/8034) against 3 in the other WS modules; fingerprint SP3 |
 
 ## Inventory
@@ -23,7 +23,7 @@ next round.
 | 0x10001000 | `RECT_F::IsInside(long, long)` (62 B) | `?IsInside@RECT_F@@QAEKJJ@Z` | not emitted yet |
 | 0x10001040 | `CreateEntity` (`new 0x10F4`) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 91.67 |
 | 0x10001070 | `Update` (207 B) | marker only | not ported |
-| 0x10001140 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
+| 0x10001140 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | unlisted (perfect LIBRARY-style row) |
 | 0x10001150 | `ret 4` | `?LoadState@Entity@@UAEKK@Z` | 100 |
 | 0x10001160 | `ret 8` | `?CreateState@Entity@@UAEKKK@Z` | 100 |
 | 0x10001170 | `ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | — |
@@ -68,6 +68,35 @@ the derived table first, unregisters the background through **vapi 0xB4**
 (`(bg, 0x0C, 0, bgHandle, 0)`), then resets the vptr to the base table and frees
 when bit 0 is set. Our `entity.h` model has no virtual destructor, so the two
 vptr stores are missing from our body (that is most of the 0.8511).
+
+## Addresses must be read per module, never copied
+
+The first draft of the catalogue carried the CRT addresses of a *different*
+module, which cost the startup row 8 points and hid the real `??2`/`??3`. The
+addresses that belong to `WS_BUTTON` (all from `reports/inventory/WS_BUTTON.json`
+and the reference's `_DllMainCRTStartup`):
+
+| symbol | address |
+|---|---|
+| `??2@YAPAXI@Z` | 0x10001b30 |
+| `??3@YAXPAX@Z` | 0x10001b3e |
+| `__CRT_INIT@12` | 0x10001c4e |
+| `_DllMain@12` | 0x10002ae4 |
+| `__pRawDllMain` | 0x10007e5c |
+| `g_widget` / `g_height` | 0x10007900 / 0x10007908 |
+
+With `__pRawDllMain` and the two CRT calls marked, `__DllMainCRTStartup@12`
+(0x10001d06) is **1.0000** and the module moved 62.60 -> 65.21.
+
+## Vtable: the two non-Entity bodies are overrides
+
+The vtable check says the reference's slot 3 is **0x10001330** and slot 5 is
+**0x10001940**, i.e. `WS_BUTTON` overrides `Entity::Realize` and `Entity::f5`
+(not two invented members). The header currently declares them as plain
+`Layout()` / `Draw()`, so our slots 3 and 5 stay at the base bodies and the table
+scores 77.78%. Rename them to `Realize(dword delta)` and `f5(dword, dword, dword)`
+and both the rows and the table line up. `Update` (0x10001070) and `SetText`
+(0x100015f0) stay plain members.
 
 ## Next
 
