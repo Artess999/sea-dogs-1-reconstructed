@@ -257,7 +257,7 @@ Per-row evidence lives in `notes/<target>.md`; the live numbers come from
 | `WS_VCHECK` | `Init` 0.9539, `ProcessMessage` 0.8834 |
 | `WS_PROGRESS` | `ProcessMessage` 0.7447, `Init` 0.8989, `SetText` 0.9773; CRTs, data and vtables clean |
 | `MODEL` | `ProcessMessage` 0.6080 (register allocation: the reference keeps `message`/payload in `ebx`/`edi`); everything else exact |
-| `Linker` | `Init` 0.9600 (store position), `ProcessMessage` 0.8667 (payload offset not hoisted), `Realize` 0.8806 (FPU term order); `.text` equals the reference |
+| `Linker` | `Init` 0.9600 (store position), `ProcessMessage` 0.8667 (payload offset not hoisted), `Realize` 0.8806 (FPU term order); `.text` equals the reference, 16/16 at 99.17 |
 
 ## Appendix: metric definitions
 

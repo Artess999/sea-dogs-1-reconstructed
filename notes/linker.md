@@ -1,18 +1,17 @@
 # Linker - first round record
 
 Status: **IN PROGRESS** (2026-12-13). 16 module functions, all implemented,
-Accuracy **99.05%**, Progress **99.05%**, Implemented 16/16. `datacmp` 0 issues;
+Accuracy **99.17%**, Progress **99.17%**, Implemented 16/16. `datacmp` 0 issues;
 `verexp` empty; all three vtables 100; `.text` **0x4472 = the reference**,
 `.rdata`/`.data`/`.reloc` identical; Rich set identical including counts
-(`COMPILER-MATCH`). Twelve module rows are exact. Residues: `Init` 0.9600,
-`ProcessMessage` 0.8667, `Realize` 0.8806 (one library row, the CRT startup,
-0.9726).
+(`COMPILER-MATCH`). Thirteen module rows are exact. Residues: `Init` 0.9600,
+`ProcessMessage` 0.8667, `Realize` 0.8806.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.05%**, Progress **99.05%**, Implemented 16/16 |
+| `reccmp --nolib` | Accuracy **99.17%**, Progress **99.17%**, Implemented 16/16 |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
@@ -96,10 +95,11 @@ stores only its own vptr.
 - `Realize` 0.8806: only the FPU term order inside the three products differs
   (the reference loads the `y` term first in all three axes); the instruction
   set and the result are the same.
-- `__DllMainCRTStartup@12` 0.9726 is the CRT startup pairing reccmp adds: the
-  calls to `__CRT_INIT@12` and `_DllMain@12` and the two globals are named by
-  the catalogue now, the rest is the data-symbol naming reccmp cannot resolve on
-  both sides. It is a library row, not module code.
+- `__DllMainCRTStartup@12` is a **library** row: the reference's PE entry
+  (0x10001551) is marked `LIBRARY` in the catalogue, the same way TOUCH marks
+  0x100013f1. Without that marker reccmp reports the entry point as a function
+  row and drags the accuracy for code nobody reconstructs (it was 99.05 before
+  the marker, 99.17 after).
 
 ## ICF naming
 
