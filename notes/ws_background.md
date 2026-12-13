@@ -104,7 +104,12 @@ at +0x18/+0x1C.
 2. **`QuadInit` 0.3966** — the structure is right (zero 0x600, 48 quads with
    `color/back/v/u`, then 8 bands with a switch on the offset and six corner
    pairs) but the rect/switch scheduling still differs; reference wastes no
-   space between the band switch and the shared `Offset` call.
+   space between the band switch and the shared `Offset` call. Tried and
+   **rejected**: initialising the four rectangle fields inside every case
+   (which is where the reference's stores sit) scores *worse*, 0.3125, because
+   the initialiser then stops being loop-invariant for the scheduler. The
+   per-case stores in the reference are tail-merged copies of one initialiser,
+   not eight source assignments.
 3. **`Init` 0.7960** — register allocation (`ebx` as the zero constant and `edi`
    as -1 in the reference, the reverse here) and the placement of the texture
    `v06` calls relative to the face stores.
