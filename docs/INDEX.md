@@ -16,8 +16,8 @@ Progress **78.74%**, `datacmp` 0.
 |---|---|
 | targets | 105 |
 | closed | 0 |
-| in progress | 2 (`TOUCH` 99.27, `WS_VCHECK` 98.65) |
-| open | 103 |
+| in progress | 3 (`TOUCH` 99.27, `WS_VCHECK` 98.65, `WS_VRADIO` 97.87) |
+| open | 102 |
 | pilot | `TOUCH` |
 
 The ledger is one command:
@@ -36,6 +36,7 @@ python tools\recon\project_totals.py
 | [`unmarked-debt.md`](unmarked-debt.md) | markers without a recompiled counterpart |
 | [`../notes/touch.md`](../notes/touch.md) | pilot record: contract facts, residues |
 | [`../notes/ws_vcheck.md`](../notes/ws_vcheck.md) | second target: field map, vapi slots, residues |
+| [`../notes/ws_vradio.md`](../notes/ws_vradio.md) | third target: radio variant, residues |
 | [`superpowers/specs/2026-12-12-sd1-reconstruction-design.md`](superpowers/specs/2026-12-12-sd1-reconstruction-design.md) | design |
 | [`superpowers/plans/2026-12-12-sd1-foundation-and-touch-pilot.md`](superpowers/plans/2026-12-12-sd1-foundation-and-touch-pilot.md) | foundation + pilot plan |
 

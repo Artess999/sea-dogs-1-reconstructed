@@ -47,6 +47,12 @@ inventory done (139 bodies, 13 module, 0 unknown), all 13 implemented,
 vtables 100. `DrawList` is exact; residues are `Init` 95.39 and
 `ProcessMessage` 87.12; see `notes/ws_vcheck.md`.
 
+`WS_VRADIO` is the third target, the twin of `WS_VCHECK` (no per-row state
+array, selection in `m_current`): ported in one round to Accuracy **97.87%**,
+Progress **97.87%**, `datacmp` 0, both vtables 100, `.text` equal to the
+reference. `DrawList`, `f5` and `Layout` are exact; residues are `Init` 95.27
+and `ProcessMessage` 83.08; see `notes/ws_vradio.md`.
+
 The reference toolchain is VS6 SP3 (`C2` 12.00.8447) with the RTM
 `VC98\LIB` and `/ML`; both built targets report `COMPILER-MATCH` with an empty `ref-only`, an empty
 `ours-only` and identical object counts. The other 102 DLLs and
@@ -124,6 +130,13 @@ unmatched marker is debt.
 | row | score | residue |
 |---|---:|---|
 | `TOUCH::ProcessMessage` | 0.9343 | reference shrinks the `push edi` into the non-null path; our VC6 saves edi in the prologue. The frame, the two dead stores and the eager field loads match via the natural `MESSAGE_HEAD msg = message->head;` copy. Toolchain: SP3 back end 8447 + RTM libs + `/ML`; no custom `DllMain` (the CRT default supplies `DisableThreadLibraryCalls`), so the Rich set and counts are identical. `.text` is `0x4322` too: the last 16 bytes were link-order alignment padding, not a CRT build difference (definition order fixes it; see `notes/touch.md`). |
+
+**WS_VRADIO** (13/13 implemented, 97.87):
+
+| row | score | residue |
+|---|---:|---|
+| `WS_VRADIO::ProcessMessage` | 0.8308 | same frame-4-bytes-low and scheduler class as `WS_VCHECK`; `0x38B` differs in the clamp order and the `g_widget` load. |
+| `WS_VRADIO::Init` | 0.9527 | the three call-setup hoists documented for `WS_VCHECK::Init`. |
 
 **WS_VCHECK** (13/13 implemented, 98.65):
 
