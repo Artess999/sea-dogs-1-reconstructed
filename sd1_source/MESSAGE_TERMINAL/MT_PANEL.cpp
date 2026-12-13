@@ -105,6 +105,7 @@ dword MT_PANEL::SetupTextured(long texture, RECT rcA, SERVICE * owner,
     m_face[2].b = k + v1;
     m_face[3].a = k + u2;
     m_face[3].b = k + v1;
+    m_face[4].a = k + u1;
     m_face[4].b = k + v2;
     m_face[5].a = k + u2;
     m_face[5].b = k + v2;
