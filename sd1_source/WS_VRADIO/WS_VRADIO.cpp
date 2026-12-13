@@ -245,13 +245,13 @@ dword WS_VRADIO::ProcessMessage(MESSAGE * message)
 
     case 0x388:
     {
-        long len = (long)arg[0];
+        long len = (long)*arg++;
 
         if (len >= 0x104)
             len = 0x103;
 
         memset(text, 0, sizeof(text));
-        memcpy(text, &arg[1], len);
+        memcpy(text, arg, len);
 
         (API_EVENT_OF(m_api))(m_api, 0x388, (dword)m_bg, m_id, "s",
                               strlen(text) + 1, text);
@@ -306,7 +306,7 @@ dword WS_VRADIO::ProcessMessage(MESSAGE * message)
             if ((float)width > m_lastWidth)
             {
                 m_lastWidth = (float)width;
-                m_area.right = m_area.left + (float)width + 20.0f;
+                m_area.right = (float)width + m_area.left + 20.0f;
 
                 (API_EVENT_OF(m_api))(m_api, 0x386, (dword)m_bg, m_id, "s",
                                       0x10, &m_area);
