@@ -26,22 +26,6 @@ MT_PANEL::MT_PANEL()
     memset(&m_rectA, 0, sizeof(m_rectA));
 }
 
-// The engine's key table: one row matches when its first dword is the key and
-// one of its two codes is the requested one.
-dword MT_KEYTABLE::Find(dword a, dword b)
-{
-    for (dword i = 0; i < 0x60; ++i)
-    {
-        if (m_entries[i].m_0 != a)
-            continue;
-
-        if (m_entries[i].m_C == b || m_entries[i].m_10 == b)
-            return i;
-    }
-
-    return (dword)-1;
-}
-
 // Draw the panel's two triangles through the owner's service slot 0x30.
 void MT_PANEL::Draw()
 {
