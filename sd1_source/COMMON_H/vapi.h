@@ -21,7 +21,7 @@ public:
     virtual void v09();
     virtual void v10();
     virtual void v11();
-    virtual void v12();
+    virtual dword v12();
     virtual dword v13(dword a);
     virtual void v14();
     virtual void v15();
@@ -69,11 +69,36 @@ public:
     virtual void v57();
     virtual void v58();
     virtual void *v59(void *source);
-    virtual void v60();
+    virtual dword v60(dword a);
     virtual void v61();
     virtual dword v62(dword a, dword b, dword c);
     virtual void v63();
     virtual dword v64(dword a, void *b, dword c, dword d, dword e);
+    virtual void v65();
+    virtual void v66();
+    virtual void v67();
+    virtual void v68();
+    virtual void v69();
+    virtual void v70();
+    virtual void v71();
+    virtual void v72();
+    virtual void v73();
+    virtual void v74();
+    virtual void v75();
+    virtual void v76();
+    virtual void v77();
+    virtual void v78();
+    virtual void v79();
+    virtual void v80();
+    virtual void v81();
+    virtual void v82();
+    virtual void v83();
+    virtual void v84();
+    virtual void v85();
+    virtual void v86();
+    virtual void v87();
+    virtual void v88();
+    virtual dword v89(dword a);
 };
 
 #endif

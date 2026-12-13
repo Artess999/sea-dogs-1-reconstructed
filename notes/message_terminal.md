@@ -92,10 +92,31 @@ Textures loaded in Init: `icons\message_terminal.tf`,
 `icons\message_terminal_ext.tf`, `icons\time_a.tf`,
 `icons\uskorenie_frame1.tf`; font `arial`.
 
-## Next
+## Frame in place (second increment)
 
-Implement the frame and the small bodies (`0x10001000`, `0x10001030`,
-`0x10001300`, `0x10001390`, `0x10001460`, `0x100013c0`, the five stubs,
-`0x100020b0`, `0x10002030`), then `Init` (`0x100014c0`), the two 334-byte
-helpers, and the three SEH handlers. The catch blocks need the same
-`__FUNCTION__` strings and the `vapi v04` log calls to reproduce the funclets.
+`sd1_source/MESSAGE_TERMINAL/` now has the class and the four small bodies:
+
+| ref address | body | our build |
+|---|---|---|
+| 0x10001030 | `MT_PANEL::MT_PANEL` (38 B) | 37 B, byte-identical stores, one `mov` shorter |
+| 0x100013c0 | `CreateEntity` (146 B) | 84 B — the reference passes `new` through the ctor unwind frame (state byte + `SEH_*`), ours inlines the implicit ctor without it |
+| 0x10001460 | `~MESSAGE_TERMINAL` (90 B) | 90 B |
+| 0x100020b0 | scalar deleting destructor (30 B) | compiler-generated, calls the dtor |
+
+The class is `MESSAGE_TERMINAL` with `MT_PANEL` members at +0x98/+0x190/+0x288/
++0x380 (four separate members — an array makes VC6 emit a construction loop
+instead of the reference's four unrolled `lea ecx`/`call` pairs). `vapi.h`
+gained slots 65..89 (`v89(dword)` for the destructor's `0x164` release) and
+`v12`/`v60` return/argument types for `Init`; no other target calls them.
+
+Open frame question: the reference's `CreateEntity` keeps the ctor EH frame
+(`mov [esp+var_10],esi`, state byte 1..4 per panel, `SEH_*`), which VC6 emits
+when a member of the constructed object is unwindable. A user-defined empty
+`MESSAGE_TERMINAL()` instead emits a separate ctor body (the reference has
+none), so the next attempt is a non-trivial `MT_PANEL` destructor (or the
+reference's real ctor body) rather than a declared ctor.
+
+Still to implement: `0x10001000`, `0x10001060`, `0x100011b0`, `0x10001300`,
+`0x10001390`, `Init`, `f4` (`0x10001c70`), `f5` (`0x10001990`),
+`ProcessMessage` (`0x10001a90`).
+

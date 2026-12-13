@@ -1,0 +1,64 @@
+#ifndef _MESSAGE_TERMINAL_H_
+#define _MESSAGE_TERMINAL_H_
+
+#include "d_types.h"
+#include "entity.h"
+#include "message.h"
+#include "vapi.h"
+#include "service.h"
+
+// One of the four framed panels the terminal is built from. 0xF8 bytes: the
+// owner pointer, the six-vertex face array, the handle and three rectangles.
+struct MT_PANEL
+{
+    void * m_owner;        // +0x000
+    float  m_x;            // +0x004
+    float  m_y;            // +0x008
+    byte   m_faces[0xB8];  // +0x00C .. +0x0C3  (six faces of 0x20)
+    long   m_handle;       // +0x0C4
+    RECT   m_rectA;        // +0x0C8
+    RECT   m_rectB;        // +0x0D8
+    RECT   m_rectC;        // +0x0E8
+
+    MT_PANEL();
+};
+
+// The message terminal: four panels at +0x98, the api at +0x84, and the state
+// dwords at the tail. Object 0x7AC.
+class MESSAGE_TERMINAL : public Entity
+{
+public:
+    virtual ~MESSAGE_TERMINAL();
+
+    virtual dword Init(void * api);
+    virtual dword f4(dword delta, dword code);
+    virtual dword f5(dword msg, dword wparam, dword lparam);
+    virtual dword ProcessMessage(MESSAGE * message);
+
+    dword m_04;              // +0x004
+    dword m_08;              // +0x008
+    dword m_flags;           // +0x00C
+    char  m_pad10[0x40];     // +0x010 .. +0x04F
+    dword m_50;              // +0x050
+    char  m_pad54[0x30];     // +0x054 .. +0x083
+    VAPI * m_api;            // +0x084
+    void * m_88;             // +0x088
+    void * m_serviceA;       // +0x08C
+    void * m_serviceB;       // +0x090
+    long  m_94;              // +0x094
+    MT_PANEL m_panel0;       // +0x098 .. +0x18F
+    MT_PANEL m_panel1;       // +0x190 .. +0x287
+    MT_PANEL m_panel2;       // +0x288 .. +0x37F
+    MT_PANEL m_panel3;       // +0x380 .. +0x477
+    RECT  m_rect;            // +0x478
+    char  m_pad488[0x10];    // +0x488 .. +0x497
+    char  m_498[0x100];      // +0x498 .. +0x597
+    char  m_598[0x200];      // +0x598 .. +0x797
+    dword m_798;             // +0x798
+    dword m_79C;             // +0x79C
+    dword m_7A0;             // +0x7A0
+    dword m_7A4;             // +0x7A4
+    dword m_7A8;             // +0x7A8
+};
+
+#endif
