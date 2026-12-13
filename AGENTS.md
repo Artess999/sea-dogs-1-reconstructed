@@ -85,16 +85,52 @@ python tools\reccmp\build_debug_vc6.py --target <T> # recompile analysis, check 
    catalogue copied from a sibling module carries the wrong CRT and global
    addresses and costs the `__DllMainCRTStartup@12` row ~8 points. Name the original side with
    **our PDB's name** (see folded-name gotcha below).
-5. **Iterate**: build → reccmp → one difference at a time. A row with no
-   recompiled counterpart is debt (`docs/unmarked-debt.md`), never a hidden row.
-6. **Commit** `recon(<T>): Accuracy A -> B, Progress A -> B` (or `+N matched`),
+5. **Iterate to functional identity, not to byte identity.** build → reccmp →
+   one difference at a time. The first pass over a module is finished only when
+   every module body is implemented and matched (`Implemented ==
+   function_count`, every reference body in the catalogue has a recompiled
+   counterpart) and the remaining difference is a compiler tie-break only:
+   instruction order or register choice. Check the `reccmp --verbose` diff for
+   that: a reference instruction with no counterpart anywhere in our body, a
+   missing handler or a missing body is unfinished work, not a residue. Byte
+   identity is not the bar — VC6's scheduler and register allocator are not
+   always reachable from the source without a long search.
+6. **Audit for missed methods before calling the module done.** reccmp only
+   compares what the catalogue names, and IDA, Ghidra and reccmp all miss
+   functions, so the check is the PE structural witness:
+   `python tools\recon\blindspots.py --module <T>` for the verdict
+   (`gap-unexplained: 0`, `0 strong` in the outside-IDA count) and
+   `python tools\recon\structure_audit.py --module <T>` for the span list
+   (JSON: `span_classes`, `structure_only_*`). Both use system Python — the
+   reccmp venv has no pefile/capstone. The sweep derives function starts from
+   the file alone (entry, exports, relocations, `.rdata`/`.data` pointers,
+   code immediates/displacements, recursive capstone flow). Pass:
+   - in the module's own code range (first module `FUNCTION` marker to the
+     first `LIBRARY` marker above it, or the first `library` body in
+     `reports/inventory/<T>.json`) no span of class `code` or `unclassified`
+     and no `strong` structure-only start;
+   - every span in that range is `padding` or `data`.
+   A candidate is either a method to implement or is written into
+   `notes/<target>.md` with the evidence that it is not game code.
+7. **Commit** `recon(<T>): Accuracy A -> B, Progress A -> B` (or `+N matched`),
    then update `plan.md`/`docs/INDEX.md`. The hook refreshes the reports.
+   A module may be committed at functional identity; the target still counts
+   as IN PROGRESS in `plan.md` until reccmp closure (100.00 / 100.00).
 
 ## Hard rules
 
 - `ref/` is the only oracle. Sibling trees (PotC 1.03 at
   `D:\sea-dogs-sources\potc_103_reconstruction`, K3/CoAS) are read-only hints;
   a form is accepted only when `ref` reproduces it.
+- **Done means logically identical and audited.** A module's first pass runs
+  until functional identity: every reference body implemented and matched
+  (`Implemented == function_count`), `datacmp` 0, `verexp` empty, both vtables
+  100, and the missed-method audit clean. Accuracy 100.00% is not the bar for
+  that first pass — VC6 tie-breaks (scheduling, register allocation) can cost
+  points without changing behaviour, and those rows are residues recorded in
+  `notes/<target>.md`. A row missing a statement, a handler or a body is not a
+  residue: it is unfinished work. The target stays IN PROGRESS until reccmp
+  closure.
 - No byte patches. Source, project and build config only.
 - Do not add `__FILE__`/`__LINE__` literals to our code: the reference has none.
   Log/string literals must match the reference bytes.
