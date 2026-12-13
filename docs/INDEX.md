@@ -7,16 +7,16 @@
 
 ## Current state (2026-12-13)
 
-Target count: 104 DLLs + `ENGINE.exe` = **105**. Six targets are in progress:
+Target count: 104 DLLs + `ENGINE.exe` = **105**. Seven targets are in progress:
 `TOUCH` (pilot) 9/9 at 99.27%, `WS_VCHECK` 13/13 at 98.75%, `WS_VRADIO` 13/13
-at 98.48%, `WS_VMENU` 13/13 at 98.39%, `WS_BACKGROUND` 19/19 at 90.23%, `WS_BUTTON` 16/16 at 97.70%. Every built target has `datacmp` 0 and both vtables at 100%; per-row
+at 98.48%, `WS_VMENU` 13/13 at 98.39%, `WS_BACKGROUND` 19/19 at 90.23%, `WS_BUTTON` 16/16 at 97.70%, `WS_PROGRESS` 16/16 at 97.42%. Every built target has `datacmp` 0 and both vtables at 100%; per-row
 detail and residues live in `notes/`. The table below is the ledger.
 
 | measure | value |
 |---|---|
 | targets | 105 |
 | closed | 0 |
-| in progress | 6 (`TOUCH` 99.27, `WS_VCHECK` 98.75, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.23, `WS_BUTTON` 97.70) |
+| in progress | 7 (`TOUCH` 99.27, `WS_VCHECK` 98.75, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.23, `WS_BUTTON` 97.70, `WS_PROGRESS` 97.42) |
 | open | 99 |
 | pilot | `TOUCH` |
 
@@ -40,6 +40,7 @@ python tools\recon\project_totals.py
 | [`../notes/ws_vmenu.md`](../notes/ws_vmenu.md) | fourth target: menu variant, IDA jump-table trap |
 | [`../notes/ws_background.md`](../notes/ws_background.md) | fifth target: background/panel, 0xA18 object, 48-quad bands |
 | [`../notes/ws_button.md`](../notes/ws_button.md) | sixth target: button, 0x10F4 object, first round |
+| [`../notes/ws_progress.md`](../notes/ws_progress.md) | seventh target: progress bar, 0x1F4 object, child edit control |
 | [`superpowers/specs/2026-12-12-sd1-reconstruction-design.md`](superpowers/specs/2026-12-12-sd1-reconstruction-design.md) | design |
 | [`superpowers/plans/2026-12-12-sd1-foundation-and-touch-pilot.md`](superpowers/plans/2026-12-12-sd1-foundation-and-touch-pilot.md) | foundation + pilot plan |
 
