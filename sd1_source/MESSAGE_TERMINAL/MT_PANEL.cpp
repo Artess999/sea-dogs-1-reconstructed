@@ -88,10 +88,10 @@ dword MT_PANEL::SetupTextured(long texture, RECT rcA, SERVICE * owner,
     if (!Setup(texture, rcA, owner))
         return 0;
 
+    float k = 0.4f / (float)(m_rectA.right - m_rectA.left);
+
     m_rectB = rcB;
     m_rectC = rcC;
-
-    float k = 0.4f / (float)(m_rectA.right - m_rectA.left);
     float u1 = (float)m_rectC.left / (float)m_rectB.right;
     float u2 = (float)m_rectC.right / (float)m_rectB.right;
     float v1 = (float)m_rectC.top / (float)m_rectB.bottom;
