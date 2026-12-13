@@ -1,7 +1,7 @@
 # WS_VRADIO — first round record
 
 Status: **IN PROGRESS** (2026-12-13). 13 module functions, all implemented,
-Accuracy **97.87%**, Progress **97.87%**; `datacmp` 0 issues (1 variable,
+Accuracy **98.33%**, Progress **98.33%**; `datacmp` 0 issues (1 variable,
 matched); both vtables 100; `.text` `0x5542`, equal to the reference; Rich set
 identical including counts (`COMPILER-MATCH`). `DrawList`, `f5` and `Layout` are
 exact. Residues: `Init` 0.9527 and `ProcessMessage` 0.8308.
@@ -10,7 +10,7 @@ exact. Residues: `Init` 0.9527 and `ProcessMessage` 0.8308.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.87%**, Progress **97.87%**, Implemented 14/14 |
+| `reccmp --nolib` | Accuracy **98.33%**, Progress **98.33%**, Implemented 13/13 |
 | `datacmp --all` | 0 issues, 1 variable (`g_widget`, matched) |
 | analysis vs accepted `.text` | `0x5542` both, and `0x5542` in the reference |
 | toolchain | VS6 SP3 (`C2` 12.00.8447, `C1`/`C1XX` 12.00.8472) + RTM `VC98\LIB`, `/ML`; Rich identical including counts (39 / 1 / 45 / 3 / **2** / 9 / 3) |
@@ -71,3 +71,15 @@ ProcessMessage, slot 5, Layout), so the port is a diff of the two modules.
    scope (no change). The same residue is unsolved in `WS_VCHECK`.
 2. **`WS_VRADIO::Init` 0.9527.** The three call-setup hoists documented for
    `WS_VCHECK::Init`; the rest of the body matches.
+
+## CRT rows
+
+`__DllMainCRTStartup@12` (0x10001d80) is a `LIBRARY` row: the reference resolves
+it through the markers for `_DllMain@12` and the `__osver`/`__winver`/
+`__winmajor`/`__winminor`/`__pRawDllMain` globals, and it scores 100. Without
+its marker the row was counted as implemented and dragged `--nolib` down to
+97.87 with 14 rows. `__CRT_INIT@12` (0x10001cc8) still sits at 0.7333: its
+remaining differences are the CRT callees (`__ioinit`, `__setargv`,
+`__setenvp`, `__cinit`, `__cexit`, `__ioterm`, `___crtGetEnvironmentStringsA`)
+and two .data globals, none of them catalogued yet. `--nolib` excludes both
+rows.

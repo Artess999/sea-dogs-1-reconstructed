@@ -23,6 +23,10 @@
 // FUNCTION: TOUCH 0x100011f0 SYMBOL
 // ?Realize@TOUCH@@UAEKK@Z
 
+// LIBRARY: TOUCH 0x10001339 SYMBOL
+// __CRT_INIT@12
+// LIBRARY: TOUCH 0x100021cf SYMBOL
+// _DllMain@12
 // LIBRARY: TOUCH 0x100012d0 SYMBOL
 // ??2@YAPAXI@Z
 // LIBRARY: TOUCH 0x100012de SYMBOL
@@ -30,7 +34,20 @@
 // LIBRARY: TOUCH 0x100013f1 SYMBOL
 // __DllMainCRTStartup@12
 
+// GLOBAL: TOUCH 0x100077ec
+int __osver;
+// GLOBAL: TOUCH 0x100077f0
+int __winver;
+// GLOBAL: TOUCH 0x100077f4
+int __winmajor;
+// GLOBAL: TOUCH 0x100077f8
+int __winminor;
+// GLOBAL: TOUCH 0x10007cfc
+void * __pRawDllMain;
+
 // VTABLE: TOUCH 0x10006098
 class TOUCH {};
 // VTABLE: TOUCH 0x100060bc
 class Entity {};
+
+

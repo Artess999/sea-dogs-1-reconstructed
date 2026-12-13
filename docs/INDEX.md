@@ -9,14 +9,14 @@
 
 Target count: 104 DLLs + `ENGINE.exe` = **105**. Three targets are in progress:
 `TOUCH` (pilot) 9/9 at 99.27%, `WS_VCHECK` 13/13 at 98.65%, `WS_VRADIO` 13/13
-at 97.87%. Every built target has `datacmp` 0 and both vtables at 100%; per-row
+at 98.33%. Every built target has `datacmp` 0 and both vtables at 100%; per-row
 detail and residues live in `notes/`. The table below is the ledger.
 
 | measure | value |
 |---|---|
 | targets | 105 |
 | closed | 0 |
-| in progress | 3 (`TOUCH` 99.27, `WS_VCHECK` 98.65, `WS_VRADIO` 97.87) |
+| in progress | 3 (`TOUCH` 99.27, `WS_VCHECK` 98.65, `WS_VRADIO` 98.33) |
 | open | 102 |
 | pilot | `TOUCH` |
 
