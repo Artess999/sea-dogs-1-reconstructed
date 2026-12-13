@@ -100,7 +100,7 @@ Per-row evidence lives in `notes/<target>.md`; the live numbers come from
 | `TOUCH` | `ProcessMessage` 0.9343 |
 | `WS_VRADIO` | `ProcessMessage` 0.8501, `Init` 0.9527 |
 | `WS_VMENU` | `ProcessMessage` 0.8555 (frame 4 low), `Init` 0.9350 |
-| `WS_BACKGROUND` | `QuadBand` 0.0143 (band layout not ported), `QuadInit` 0.3966, `Init` 0.7960, `DrawFrame` 0.8583 |
+| `WS_BACKGROUND` | `QuadBand` 0.2885 (band loop still guessed), `QuadInit` 0.3966, `Init` 0.7960, `DrawFrame` 0.8583 |
 | `WS_VCHECK` | `Init` 0.9539, `ProcessMessage` 0.8834 |
 
 ## Appendix: metric definitions

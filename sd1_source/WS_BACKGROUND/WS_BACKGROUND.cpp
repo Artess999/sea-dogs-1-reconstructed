@@ -427,9 +427,136 @@ void WS_BACKGROUND::QuadInit()
 }
 
 // 0x10001BF0: recompute the three boxes and the eight band quads from m_area.
+// The reference keeps the scaled width (screen width * m_k) and twice the widget
+// font height in the FP stack, so the expressions are written out where they are
+// used instead of in named locals.
 void WS_BACKGROUND::QuadBand()
 {
+    long h2 = 0;
+
     Faces(0, 0);
+
+    if (m_widget)
+        h2 = *(long *)((char *)m_widget + 0x1314) * 2;
+
+    m_face[0].x = m_area.left;
+    m_face[0].y = m_area.top;
+    m_face[1].x = m_area.left;
+    m_face[1].y = m_area.bottom;
+    m_face[2].x = m_area.right;
+    m_face[2].y = m_area.top;
+    m_face[3].x = m_area.right;
+    m_face[3].y = m_area.top;
+    m_face[4].x = m_area.left;
+    m_face[4].y = m_area.bottom;
+    m_face[5].x = m_area.right;
+    m_face[5].y = m_area.bottom;
+
+    m_face2[0].x = m_area.left;
+    m_face2[0].y = m_area.top;
+    m_face2[1].x = m_area.left;
+    m_face2[1].y = (float)h2 + m_area.top;
+    m_face2[2].x = m_area.right;
+    m_face2[2].y = m_area.top;
+    m_face2[3].x = m_area.right;
+    m_face2[3].y = m_area.top;
+    m_face2[4].x = m_area.left;
+    m_face2[4].y = (float)h2 + m_area.top;
+    m_face2[5].x = m_area.right;
+    m_face2[5].y = (float)h2 + m_area.top;
+
+    m_face3[0].x = (float)m_width * m_k * 0.5f + m_area.left;
+    m_face3[0].y = ((float)h2 + m_area.top) - (float)m_width * m_k;
+    m_face3[1].x = (float)m_width * m_k * 0.5f + m_area.left;
+    m_face3[1].y = (float)h2 + m_area.top;
+    m_face3[2].x = m_area.right - (float)m_width * m_k * 0.5f;
+    m_face3[2].y = ((float)h2 + m_area.top) - (float)m_width * m_k;
+    m_face3[3].x = m_area.right - (float)m_width * m_k * 0.5f;
+    m_face3[3].y = ((float)h2 + m_area.top) - (float)m_width * m_k;
+    m_face3[4].x = (float)m_width * m_k * 0.5f + m_area.left;
+    m_face3[4].y = (float)h2 + m_area.top;
+    m_face3[5].x = m_area.right - (float)m_width * m_k * 0.5f;
+    m_face3[5].y = (float)h2 + m_area.top;
+
+    for (long band = 0; band < 8; ++band)
+    {
+        RECT_F r;
+
+        switch (band)
+        {
+        case 2:
+            r.left = 0;
+            r.right = (float)floor(m_area.right - m_area.left);
+            r.bottom = (float)m_width * m_k;
+            r.top = 0;
+            r.Offset(0.25f, 0);
+            break;
+        case 3:
+            r.left = 0;
+            r.right = (float)floor(m_area.right - m_area.left);
+            r.bottom = (float)m_width * m_k;
+            r.top = 0;
+            r.Offset((float)floor(m_area.bottom - (float)m_width * m_k), 0.75f);
+            break;
+        case 0:
+            r.left = 0;
+            r.right = (float)m_width * m_k;
+            r.bottom = (float)floor(m_area.bottom - m_area.top);
+            r.top = 0;
+            r.Offset(0, 0.25f);
+            break;
+        case 1:
+            r.left = 0;
+            r.right = (float)m_width * m_k;
+            r.bottom = (float)floor(m_area.bottom - m_area.top);
+            r.top = 0;
+            r.Offset((float)floor(m_area.right - (float)m_width * m_k), m_area.top);
+            break;
+        case 4:
+            r.left = 0;
+            r.right = (float)m_width * m_k;
+            r.bottom = (float)m_width * m_k;
+            r.top = 0;
+            r.Offset(m_area.left, m_area.top);
+            break;
+        case 7:
+            r.left = 0;
+            r.right = (float)m_width * m_k;
+            r.bottom = (float)m_width * m_k;
+            r.top = 0;
+            r.Offset((float)floor(m_area.bottom - (float)m_width * m_k), m_area.left);
+            break;
+        case 5:
+            r.left = 0;
+            r.right = (float)m_width * m_k;
+            r.bottom = (float)m_width * m_k;
+            r.top = 0;
+            r.Offset((float)floor(m_area.right - (float)m_width * m_k), m_area.top);
+            break;
+        case 6:
+            r.left = 0;
+            r.right = (float)m_width * m_k;
+            r.bottom = (float)m_width * m_k;
+            r.top = 0;
+            r.Offset((float)floor(m_area.right - (float)m_width * m_k), 0.75f);
+            break;
+        }
+
+        WS_QUAD * q = &m_quad[band * 6];
+
+        q[0].x = r.left;
+        q[0].y = r.top;
+        q[1].x = r.left;
+        q[1].y = r.bottom;
+        q[2].x = r.right;
+        q[2].y = r.top;
+        q[3].x = r.right;
+        q[3].y = r.top;
+        q[4].x = r.left;
+        q[4].y = r.bottom;
+        q[5].x = r.right;
+        q[5].y = r.bottom;
+    }
 }
 
 // 0x10002070: the band quads, with the full palette save/restore.

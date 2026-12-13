@@ -1,7 +1,7 @@
 # WS_BACKGROUND — first round record
 
 Status: **IN PROGRESS** (2026-12-13). 19 rows (18 module functions + the CRT
-startup), all implemented, Accuracy **88.80%**, Progress **88.80%**; `datacmp`
+startup), all implemented, Accuracy **90.25%**, Progress **90.25%**; `datacmp`
 0 issues (5 globals, raw compare); both vtables 100; `.text` `0x56b2` on both
 sides; Rich set identical including counts (`COMPILER-MATCH`, two module objects
 like `WS_VMENU`).
@@ -10,9 +10,9 @@ like `WS_VMENU`).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **88.80%**, Progress **88.80%**, Implemented 19/19 |
+| `reccmp --nolib` | Accuracy **90.25%**, Progress **90.25%**, Implemented 19/19 |
 | `datacmp --all` | 0 issues, 5 variables |
-| analysis vs accepted `.text` | `0x56b2` both |
+| analysis vs accepted `.text` | `0x5b22` both |
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`; Rich identical including counts (39 / 1 / 45 / 3 / **2** / 9 / 3) |
 
 ## Rows
@@ -34,7 +34,7 @@ like `WS_VMENU`).
 | 0x100016f0 | `ProcessMessage` (547 B) | `?ProcessMessage@WS_BACKGROUND@@UAEKPAUMESSAGE@@@Z` | 92.17 |
 | 0x10001960 | face expansion (125 B) | `?Faces@WS_BACKGROUND@@QAEXKK@Z` | 91.30 |
 | 0x100019e0 | quad init (483 B) | `?QuadInit@WS_BACKGROUND@@QAEXXZ` | 39.66 |
-| 0x10001bf0 | band layout (1120 B) | `?QuadBand@WS_BACKGROUND@@QAEXXZ` | 1.43 |
+| 0x10001bf0 | band layout (1120 B) | `?QuadBand@WS_BACKGROUND@@QAEXXZ` | 28.85 |
 | 0x10002070 | quad pass (387 B) | `?DrawQuads@WS_BACKGROUND@@QAEXXZ` | 100 |
 | 0x10002200 | `ret 0Ch` (slot 5) | `?f5@WS_BACKGROUND@@UAEKKKK@Z` | 100 |
 
@@ -96,11 +96,19 @@ at +0x18/+0x1C.
 
 ## Residues
 
-1. **`QuadBand` 0.0143** — only the `Faces(0, 0)` prologue is ported. The body
-   is the 1120-byte band layout: it fills the six faces of all three boxes from
-   `m_area`, then, per band 0..7, computes a `RECT_F` from `floor()`ed width and
-   height, offsets it, calls `RECT_F::Offset`, and writes the six quads' x/y plus
-   one trailing float. It is the next target (26% of the module).
+1. **`QuadBand` 0.2885** — the face pass is ported and understood, the band loop
+   is still a guess. Recovered from the reference's FP stack:
+   `H = (float)(m_widget ? *(long *)(m_widget + 0x1314) * 2 : 0)` (one `fild`,
+   kept in st through the second box), `W = (float)m_width * m_k` (one `fild` +
+   `fmul`, kept in st through the third box). The three boxes are
+   box1 = the area corners, box2 = the area with `y = H + top` on faces 1/4/5,
+   box3 = inset by `W/2` with `y` alternating `(H + top) - W` and `H + top`
+   (faces 2/3 share the low edge, 1/4 the high one). The loop per band builds a
+   `RECT_F` out of `0`, `(float)m_width * m_k`, `floor(right-left)` and
+   `floor(bottom-top)`, offsets it by a mix of constants (0, 0.25, 0.75) and
+   area coordinates, then writes the six quads' corner pairs; the reference
+   stores one of them from the FP stack, so the same value is written twice.
+   The remaining gap is the exact per-case values and the scheduling.
 2. **`QuadInit` 0.3966** — the structure is right (zero 0x600, 48 quads with
    `color/back/v/u`, then 8 bands with a switch on the offset and six corner
    pairs) but the rect/switch scheduling still differs; reference wastes no
