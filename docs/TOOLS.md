@@ -18,6 +18,7 @@
 | `tools/recon/regress.py` | row-ledger gate with stored baselines; no row may go down. |
 | `tools/reccmp/update_html.py` | regenerate report HTML+JSON and `reports/reccmp/index.html`. |
 | `tools/reccmp/precommit_reports.py` | pre-commit refresh of touched targets and the index. |
+| `tools/reccmp/snapshot_local_patch.ps1` | write `patches/reccmp-local-full.patch` from `D:\reccmp`; `-Check` re-applies it to upstream `HEAD` and compares hashes. |
 
 ## 2. Reference evidence
 

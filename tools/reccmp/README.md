@@ -315,8 +315,8 @@ table: regenerate it rather than quoting an old number.
 
 ## Local reccmp patch
 
-`D:\reccmp` is used editable and carries thirteen uncommitted changes on
-`master`: 1-4, 5a and 6-13. (Number 5 is reserved for the multi-rule
+`D:\reccmp` is used editable and carries fifteen uncommitted changes on
+`master` (34 files): 1-4, 5a and 6-15. (Number 5 is reserved for the multi-rule
 operand-render proposal labelled 5a-5e.) The patches make the comparison judge
 the code the reference actually executes; none of them invents a match. The
 canonical `reports/reccmp/` pairs stay **strict**: `--normalize` and
@@ -365,12 +365,13 @@ canonical `reports/reccmp/` pairs stay **strict**: `--normalize` and
    range-map `0x400000`. The fallback uses `FirstThunk` when `OriginalFirstThunk`
    is zero or the image base. It is parse-only: it does not retype, pair or score
    a row. Without it the `ENGINE` measurement cannot start at all.
-7. `reccmp/assets/state.js` (initial filter state, `hidePerfect`): the generated
-   HTML opens with **"Hide 100% match" enabled** instead of disabled. This is a
-   viewer default only - it touches neither the compared data nor any score, and
-   the checkbox still toggles at runtime. The flag is baked into the page at
-   generation time; `tools/reccmp/hide_perfect.py` converts existing reports
-   (`--all`, `--off`, or single files).
+7. `reccmp/assets/state.js` (initial filter and sort state): the generated HTML
+   opens with **"Hide 100% match" enabled**, sorted by `matching`, largest
+   first; upstream starts unfiltered at `address` ascending. Both are viewer
+   defaults only - they touch neither the compared data nor any score, and the
+   checkbox and the column headers still toggle at runtime. The flag is baked
+   into the page at generation time; `tools/reccmp/hide_perfect.py` converts
+   existing reports (`--all`, `--off`, or single files).
 8. `reccmp/compare/variables.py` (`compare_variable`): a primitive type can
    expand to more unpacked values than it has members - `T_REAL80` is one 10-byte
    member with `fmt` `"10B"`, so `struct.unpack` returns ten values and the
@@ -438,9 +439,43 @@ canonical `reports/reccmp/` pairs stay **strict**: `--normalize` and
     `sub esp, <magnitude>`; a positive add, a sub, another register and a
     different frame size are untouched, so a real frame difference still
     differs.
+14. `reccmp/assets/components/listingTable.js`, `assets/template.html`,
+    `assets/types.ts` (+ `webui/e2e/clipboard.spec.js`, `markRow.spec.js`,
+    `columnHeader.spec.js` and the `source` test row in
+    `webui/generate_testdata.py`): two viewer columns for working a report.
+    * **mark** - a checkbox per row, kept per report in `localStorage` under
+      `reccmp-marked:<file>`, so a work list survives a reload; a marked row
+      draws a gold bar on its left edge. Unavailable or stale storage degrades
+      to an empty set, never to a broken table.
+    * **copy** - `Name` copies the function name; `Copy` copies
+      `<address>\t<name>`, then the diff display as `---`/`+++` sections (the
+      same lines, with the `\t` source reference folded to one space), then our
+      C++ when the report carries `source` (`report/internal.py`,
+      `report/version1.py`). The clipboard goes through
+      `navigator.clipboard.writeText` with a `document.execCommand('copy')`
+      fallback, because a report opened from disk is not a secure context.
+    Neither column sorts (`data-no-sort`); the sort triangle moved to the
+    `matching` column, and the expanded diff row's `colspan` follows the table
+    from 4/5 to 6/7.
+15. `reccmp/assets/components/accuracyPercent.js`, `assets/main.js`,
+    `assets/template.html`, `utils.py`: the report header prints
+    `Accuracy: <x>% Progress: <y>%`. `accuracy-percent` mirrors
+    `progress-percent` over the `global_reccmp_progress.accuracy` counter that
+    the packed `globals.js` already computes (mean over the implemented
+    functions, where `progress` divides by `function_count`); it changes no
+    comparison and no saved score. The element is registered in the asset pack
+    list in `utils.py`, so it appears only in pages generated after the patch:
+    regenerate a stale HTML report to see it.
 
 Reinstalling reccmp from unpatched master lowers the affected rows again and
 re-disables the viewer default; keep the patches with the checkout.
+
+`tools/reccmp/patches/reccmp-local-full.patch` is the snapshot of the checkout's
+uncommitted changes - the 34 files above, tracked modifications **and** the
+untracked new modules, tests and assets. `tools\reccmp\snapshot_local_patch.ps1`
+rewrites it, and `-Check` re-applies the snapshot to upstream `HEAD` in a
+throwaway worktree and compares every file's hash. Rewrite it in the same commit
+as any patch edit or upstream sync.
 
 **A report older than the installed comparator patch understates the module.**
 The saved report is a measurement from one reccmp build, not a live view: after

@@ -1,3 +1,20 @@
+diff --git a/reccmp/assets/components/accuracyPercent.js b/reccmp/assets/components/accuracyPercent.js
+new file mode 100644
+index 00000000..a17f948c
+--- /dev/null
++++ b/reccmp/assets/components/accuracyPercent.js
+@@ -0,0 +1,11 @@
++import { global_reccmp_progress } from '../globals';
++
++// reccmp-pack-begin
++class AccuracyPercent extends window.HTMLElement {
++  connectedCallback() {
++    this.textContent = global_reccmp_progress.accuracy.toFixed(2);
++  }
++}
++
++// reccmp-pack-end
++export default AccuracyPercent;
 diff --git a/reccmp/assets/components/listingTable.js b/reccmp/assets/components/listingTable.js
 index 9239273f..144f927f 100644
 --- a/reccmp/assets/components/listingTable.js
@@ -267,6 +284,26 @@ index 9239273f..144f927f 100644
  // reccmp-pack-end
 -export { getMatchPercentText, ListingTable };
 +export { getClipboardText, getMatchPercentText, ListingTable };
+diff --git a/reccmp/assets/main.js b/reccmp/assets/main.js
+index f5bfadf9..934e8311 100644
+--- a/reccmp/assets/main.js
++++ b/reccmp/assets/main.js
+@@ -7,6 +7,7 @@ import NextPageButton from './components/nextPageButton';
+ import PageNumberOf from './components/pageNumberOf';
+ import PageSelect from './components/pageSelect';
+ import PrevPageButton from './components/prevPageButton';
++import AccuracyPercent from './components/accuracyPercent';
+ import ProgressPercent from './components/progressPercent';
+ import ReportFilename from './components/reportFilename';
+ import ResultCount from './components/resultCount';
+@@ -22,6 +23,7 @@ window.onload = () => {
+ 
+   window.customElements.define('reccmp-provider', ReccmpProvider);
+   window.customElements.define('report-filename', ReportFilename);
++  window.customElements.define('accuracy-percent', AccuracyPercent);
+   window.customElements.define('progress-percent', ProgressPercent);
+   window.customElements.define('click-to-copy', ClickToCopy); // used by listing-table
+   window.customElements.define('listing-table', ListingTable);
 diff --git a/reccmp/assets/state.js b/reccmp/assets/state.js
 index 114dc2d9..403fb637 100644
 --- a/reccmp/assets/state.js
@@ -293,7 +330,7 @@ index 114dc2d9..403fb637 100644
  
        // Column hiding
 diff --git a/reccmp/assets/template.html b/reccmp/assets/template.html
-index 791cee24..b005037a 100644
+index 791cee24..cf4aa805 100644
 --- a/reccmp/assets/template.html
 +++ b/reccmp/assets/template.html
 @@ -74,22 +74,30 @@
@@ -373,6 +410,15 @@ index 791cee24..b005037a 100644
        header {
          align-items: center;
          display: flex;
+@@ -283,7 +321,7 @@
+       <reccmp-provider>
+         <header>
+           <h2><report-filename></report-filename></h2>
+-          <p class="progress"><b title="yes">Progress: </b><progress-percent></progress-percent>%</p>
++          <p class="progress"><b title="yes">Accuracy: </b><accuracy-percent></accuracy-percent>% <b title="yes">Progress: </b><progress-percent></progress-percent>%</p>
+         </header>
+         <search-bar></search-bar>
+         <div class="filters">
 diff --git a/reccmp/assets/types.ts b/reccmp/assets/types.ts
 index 21865527..740c2b48 100644
 --- a/reccmp/assets/types.ts
@@ -387,10 +433,10 @@ index 21865527..740c2b48 100644
    key?: Record<ColumnNames, string | number | boolean>;
  }
 diff --git a/reccmp/compare/analyze.py b/reccmp/compare/analyze.py
-index 62368644..532a83c4 100644
+index 24e6255b..e66aec3b 100644
 --- a/reccmp/compare/analyze.py
 +++ b/reccmp/compare/analyze.py
-@@ -77,18 +77,26 @@ def create_analysis_strings(
+@@ -82,18 +82,26 @@ def create_analysis_strings(
      an existing entity. It's possible that some variables or pointers
      will be mistakenly identified as short strings."""
      with db.batch() as batch:
@@ -423,7 +469,7 @@ index 62368644..532a83c4 100644
                  batch.set(
                      img_id,
                      addr,
-@@ -96,7 +104,13 @@ def create_analysis_strings(
+@@ -101,7 +109,13 @@ def create_analysis_strings(
                      name=entity_name_from_string(string),
                      size=len(string) + 1,  # including null-terminator
                  )
@@ -438,7 +484,7 @@ index 62368644..532a83c4 100644
  
  
  def create_analysis_floats(
-@@ -104,9 +118,43 @@ def create_analysis_floats(
+@@ -109,9 +123,43 @@ def create_analysis_floats(
  ):
      """Add floating point constants in each binary to the database.
      We are not matching anything right now because these values are not
@@ -1306,7 +1352,7 @@ index 15f9e2b2..39c56713 100644
  
          if entity is None:
 diff --git a/reccmp/compare/core.py b/reccmp/compare/core.py
-index 89f1a9f3..f7ea7bf9 100644
+index 1edf3f56..fbeaf530 100644
 --- a/reccmp/compare/core.py
 +++ b/reccmp/compare/core.py
 @@ -100,6 +100,8 @@ def __init__(
@@ -1389,7 +1435,7 @@ index 89f1a9f3..f7ea7bf9 100644
          origfile = detect_image(filepath=target.original_path)
          recompfile = detect_image(filepath=target.recompiled_path)
  
-@@ -310,6 +333,8 @@ def from_target(cls, target: RecCmpTarget) -> Self:
+@@ -312,6 +335,8 @@ def from_target(cls, target: RecCmpTarget) -> Self:
              data_sources=data_sources,
              code_files=code_files,
              project_aliases=project_aliases,
@@ -1398,7 +1444,7 @@ index 89f1a9f3..f7ea7bf9 100644
          )
          compare.run()
          return compare
-@@ -395,7 +420,12 @@ def match_text(m: ReccmpEntity | None, raw_addr: int | None = None) -> str:
+@@ -397,7 +422,12 @@ def match_text(m: ReccmpEntity | None, raw_addr: int | None = None) -> str:
                  else None
              )
  
@@ -1412,7 +1458,7 @@ index 89f1a9f3..f7ea7bf9 100644
                  orig is not None
                  and recomp is not None
                  and orig.recomp_addr == recomp.recomp_addr
-@@ -404,8 +434,15 @@ def match_text(m: ReccmpEntity | None, raw_addr: int | None = None) -> str:
+@@ -406,8 +436,15 @@ def match_text(m: ReccmpEntity | None, raw_addr: int | None = None) -> str:
  
              n_entries += 1
              index = f"vtable0x{i*4:02x}"
@@ -1430,7 +1476,7 @@ index 89f1a9f3..f7ea7bf9 100644
  
          ratio = ratio / float(n_entries) if n_entries > 0 else 0.0
  
-@@ -448,6 +485,17 @@ def _compare_entity(self, ent: ReccmpEntity) -> ReccmpReportEntity | None:
+@@ -450,6 +487,17 @@ def _compare_entity(self, ent: ReccmpEntity) -> ReccmpReportEntity | None:
          # Consumers should add a placeholder name
          name = ent.best_name() or ""
  
@@ -1448,7 +1494,7 @@ index 89f1a9f3..f7ea7bf9 100644
          return ReccmpReportEntity(
              orig_addr=ent.orig_addr,
              name=name,
-@@ -458,6 +506,13 @@ def _compare_entity(self, ent: ReccmpEntity) -> ReccmpReportEntity | None:
+@@ -460,6 +508,13 @@ def _compare_entity(self, ent: ReccmpEntity) -> ReccmpReportEntity | None:
              is_stub=ent.get("stub", False) if ent.matched else False,
              is_library=ent.get("library", False),
              rdiff=result.diff,
@@ -1463,17 +1509,16 @@ index 89f1a9f3..f7ea7bf9 100644
  
      ## Public API
 diff --git a/reccmp/compare/functions.py b/reccmp/compare/functions.py
-index 091d5f93..6e5179fe 100644
+index 3a2ef05a..76a37b3d 100644
 --- a/reccmp/compare/functions.py
 +++ b/reccmp/compare/functions.py
-@@ -1,19 +1,27 @@
+@@ -1,18 +1,26 @@
 +from bisect import bisect_right
  from dataclasses import dataclass
  from functools import cache, partial
 +import re
  import struct
- from itertools import pairwise
- from typing import Callable, Iterator
+ from typing import Callable
  from reccmp.compare.lines import LinesDb
  from reccmp.compare.pinned_sequences import SequenceMatcherWithPins
  from reccmp.compare.asm.fixes import assert_fixup, find_effective_match
@@ -1496,7 +1541,7 @@ index 091d5f93..6e5179fe 100644
  from reccmp.compare.event import ReccmpEvent, ReccmpReportProtocol
  from reccmp.compare.type_layout import get_name_for_offset
  from reccmp.cvdump.types import TypesDb
-@@ -22,7 +30,77 @@
+@@ -21,7 +29,77 @@
      InvalidVirtualReadError,
  )
  from reccmp.formats import Image, PEImage
@@ -1575,7 +1620,7 @@ index 091d5f93..6e5179fe 100644
  
  
  def has_asserts(image: Image) -> bool:
-@@ -80,6 +158,39 @@ def lookup(addr: int) -> int | None:
+@@ -79,6 +157,39 @@ def lookup(addr: int) -> int | None:
      return lookup
  
  
@@ -1615,7 +1660,7 @@ index 091d5f93..6e5179fe 100644
  @dataclass
  class FunctionComparator:
      # pylint: disable=too-many-instance-attributes
-@@ -90,8 +201,14 @@ class FunctionComparator:
+@@ -89,8 +200,14 @@ class FunctionComparator:
      report: ReccmpReportProtocol
      types: TypesDb
      is_32bit: bool = True
@@ -1630,7 +1675,7 @@ index 091d5f93..6e5179fe 100644
          self.orig_sanitize = ParseAsm(
              addr_test=create_valid_addr_lookup(self.db, ImageId.ORIG, self.orig_bin),
              name_lookup=create_name_lookup(
-@@ -99,8 +216,10 @@ def __post_init__(self):
+@@ -98,8 +215,10 @@ def __post_init__(self):
                  ImageId.ORIG,
                  create_bin_lookup(self.orig_bin),
                  partial(get_name_for_offset, self.types),
@@ -1641,7 +1686,7 @@ index 091d5f93..6e5179fe 100644
          )
          self.recomp_sanitize = ParseAsm(
              addr_test=create_valid_addr_lookup(
-@@ -111,8 +230,10 @@ def __post_init__(self):
+@@ -110,8 +229,10 @@ def __post_init__(self):
                  ImageId.RECOMP,
                  create_bin_lookup(self.recomp_bin),
                  partial(get_name_for_offset, self.types),
@@ -1652,7 +1697,7 @@ index 091d5f93..6e5179fe 100644
          )
  
      def _source_ref_of_recomp_addr(self, recomp_addr: int | None) -> str | None:
-@@ -123,33 +244,567 @@ def _source_ref_of_recomp_addr(self, recomp_addr: int | None) -> str | None:
+@@ -122,33 +243,567 @@ def _source_ref_of_recomp_addr(self, recomp_addr: int | None) -> str | None:
              return None
          return f"{path_line_pair[0].name}:{path_line_pair[1]}"
  
@@ -1879,11 +1924,11 @@ index 091d5f93..6e5179fe 100644
 +        window = self._full_extent_window(match, fallback_recomp_size)
 +        if window is None:
 +            return None
-+
+ 
 +        orig_addr = window.ref_start
 +        ref_typed = window.ref_code
 +        our_typed = window.our_code
- 
++
 +        opcodes, ref_mismatches, ref_text, our_text = self._lcs_ref_mismatches(
 +            ref_typed, our_typed
 +        )
@@ -2060,16 +2105,13 @@ index 091d5f93..6e5179fe 100644
 +            recomp_size = orig_size
 +        if not orig_size or orig_size != recomp_size:
 +            return False
- 
--        assert orig_size is not None and recomp_size is not None
++
 +        try:
 +            orig_bytes = self.orig_bin.read(orig_target, orig_size)
 +            recomp_bytes = self.recomp_bin.read(recomp_target, recomp_size)
 +        except (InvalidVirtualAddressError, InvalidVirtualReadError):
 +            return False
- 
--        orig_raw = self.orig_bin.read(match.orig_addr, orig_size)
--        recomp_raw = self.recomp_bin.read(match.recomp_addr, recomp_size)
++
 +        return orig_bytes == recomp_bytes
 +
 +    def _normalize_alias_operands(
@@ -2084,12 +2126,15 @@ index 091d5f93..6e5179fe 100644
 +        default) returns the inputs unchanged.
 +        """
 +        findings: list[NormalizationFinding] = []
-+
+ 
+-        assert orig_size is not None and recomp_size is not None
 +        orig_calls = self.orig_sanitize.call_targets
 +        recomp_calls = self.recomp_sanitize.call_targets
 +        if not orig_calls or not recomp_calls:
 +            return orig, recomp, findings
-+
+ 
+-        orig_raw = self.orig_bin.read(match.orig_addr, orig_size)
+-        recomp_raw = self.recomp_bin.read(match.recomp_addr, recomp_size)
 +        recomp_by_offset = {
 +            addr - match.recomp_addr: (addr, target, name)
 +            for addr, (target, name) in recomp_calls.items()
@@ -2242,7 +2287,7 @@ index 091d5f93..6e5179fe 100644
  
          # It's unlikely that a function other than an adjuster thunk would
          # start with a SUB instruction, so alert to a possible wrong
-@@ -166,8 +821,8 @@ def compare_function(self, match: ReccmpMatch) -> EntityCompareResult:
+@@ -165,8 +820,8 @@ def compare_function(self, match: ReccmpMatch) -> EntityCompareResult:
          except IndexError:
              pass
  
@@ -2253,7 +2298,7 @@ index 091d5f93..6e5179fe 100644
  
          # Check for assert calls only if we expect to find them
          if has_asserts(self.orig_bin):
-@@ -176,15 +831,27 @@ def compare_function(self, match: ReccmpMatch) -> EntityCompareResult:
+@@ -175,15 +830,27 @@ def compare_function(self, match: ReccmpMatch) -> EntityCompareResult:
          if has_asserts(self.recomp_bin):
              assert_fixup(recomp_combined)
  
@@ -2263,13 +2308,13 @@ index 091d5f93..6e5179fe 100644
 +
          line_annotations = self._collect_line_annotations(recomp_combined)
  
-         split_points = self._compute_split_points(
+         line_pins = self._compute_line_pins(
              orig_combined, recomp_combined, line_annotations
          )
  
 -        return self._compare_function_assembly(
 +        result = self._compare_function_assembly(
-             orig_combined, recomp_combined, split_points
+             orig_combined, recomp_combined, line_pins
          )
 +        result.normalizations = normalizations
 +
@@ -2282,7 +2327,7 @@ index 091d5f93..6e5179fe 100644
  
      @staticmethod
      def _print_recomp_instruction(
-@@ -250,6 +917,8 @@ def _compare_function_assembly(
+@@ -254,6 +921,8 @@ def _compare_function_assembly(
              ),
              is_effective_match=is_effective,
              match_ratio=diff.ratio(),
@@ -2291,7 +2336,7 @@ index 091d5f93..6e5179fe 100644
          )
  
      def _collect_line_annotations(self, recomp: AsmExcerpt) -> list[ReccmpMatch]:
-@@ -260,9 +929,13 @@ def _collect_line_annotations(self, recomp: AsmExcerpt) -> list[ReccmpMatch]:
+@@ -264,9 +933,13 @@ def _collect_line_annotations(self, recomp: AsmExcerpt) -> list[ReccmpMatch]:
          if len(recomp) == 0:
              return []
  
@@ -2452,7 +2497,7 @@ index 201e0a68..2cf51d1a 100644
  
  def match_strings(db: EntityDb, report: ReccmpReportProtocol = reccmp_report_nop):
 diff --git a/reccmp/compare/variables.py b/reccmp/compare/variables.py
-index 3e7425b0..3f90745f 100755
+index 2c76a6ab..e589eaaf 100755
 --- a/reccmp/compare/variables.py
 +++ b/reccmp/compare/variables.py
 @@ -1,12 +1,12 @@
@@ -2468,9 +2513,9 @@ index 3e7425b0..3f90745f 100755
 -from reccmp.formats.exceptions import InvalidVirtualReadError
 +from reccmp.formats.exceptions import InvalidVirtualReadError, InvalidVirtualAddressError
  from reccmp.compare.db import EntityDb, ReccmpMatch
- from reccmp.cvdump.cvinfo import CvdumpTypeKey, CvdumpTypeMap, CVInfoTypeEnum
- from reccmp.cvdump.types import (
-@@ -14,7 +14,7 @@
+ from reccmp.cvdump.cvinfo import (
+     CvdumpTypeKey,
+@@ -19,7 +19,7 @@
      CvdumpKeyError,
      FieldListItem,
  )
@@ -2479,7 +2524,7 @@ index 3e7425b0..3f90745f 100755
  from .type_layout import (
      get_format_string,
      get_name_for_offset,
-@@ -224,6 +224,38 @@ def pointer_display(db: EntityDb, types: TypesDb, img: ImageId, addr: int) -> st
+@@ -229,6 +229,38 @@ def pointer_display(db: EntityDb, types: TypesDb, img: ImageId, addr: int) -> st
      return f"Unknown pointer 0x{addr:x}"
  
  
@@ -2518,7 +2563,7 @@ index 3e7425b0..3f90745f 100755
  class VariableLayout(NamedTuple):
      size: int
      members: list[FieldListItem]
-@@ -278,6 +310,86 @@ class VariableComparator:
+@@ -283,6 +315,86 @@ class VariableComparator:
      types: TypesDb
      orig_bin: Image
      recomp_bin: Image
@@ -2605,7 +2650,7 @@ index 3e7425b0..3f90745f 100755
  
      def is_pointer_match(self, orig_addr: int, recomp_addr: int) -> bool:
          """Check whether these pointers point at the same thing"""
-@@ -286,7 +398,10 @@ def is_pointer_match(self, orig_addr: int, recomp_addr: int) -> bool:
+@@ -291,7 +403,10 @@ def is_pointer_match(self, orig_addr: int, recomp_addr: int) -> bool:
          if orig_addr == 0 and recomp_addr == 0:
              return True
  
@@ -2617,7 +2662,7 @@ index 3e7425b0..3f90745f 100755
  
      def is_pointer_match_to_offset(self, orig_addr: int, recomp_addr: int) -> bool:
          """Check whether these pointers point at the same offset of the same matched entity."""
-@@ -338,6 +453,31 @@ def compare_variable(self, var: ReccmpMatch) -> ComparisonItem:
+@@ -343,6 +458,31 @@ def compare_variable(self, var: ReccmpMatch) -> ComparisonItem:
              except StructError as e:
                  return create_comparison_item(var, error=f"Failed to unpack data: {e}")
  
@@ -2916,6 +2961,18 @@ index eda80b76..78bd12c2 100755
  
      ### Compare one or none.
  
+diff --git a/reccmp/utils.py b/reccmp/utils.py
+index 72adb73c..6154f925 100644
+--- a/reccmp/utils.py
++++ b/reccmp/utils.py
+@@ -109,6 +109,7 @@ def write_html_report(
+         "events.js",
+         "state.js",
+         "provider.js",
++        "components/accuracyPercent.js",
+         "components/clickToCopy.js",
+         "components/diffDisplay.js",
+         "components/hidePerfect.js",
 diff --git a/tests/test_compare_analyze.py b/tests/test_compare_analyze.py
 index 393b428e..31c0a089 100644
 --- a/tests/test_compare_analyze.py
@@ -3247,7 +3304,7 @@ index 00000000..e88a707f
 +    result = _matched_pair(db, [0x40, 0, 0x40], [0x50, 0x50, 0x50])
 +    assert result.match_ratio < 1.0
 diff --git a/tests/test_function_comparator.py b/tests/test_function_comparator.py
-index d71eaa1c..e9462bb5 100644
+index efc67141..6c50764b 100644
 --- a/tests/test_function_comparator.py
 +++ b/tests/test_function_comparator.py
 @@ -1,6 +1,7 @@
@@ -3369,12 +3426,10 @@ index d71eaa1c..e9462bb5 100644
      assert diffreport.diff.recomp_inst == [("0x0", "nop ")]
  
  
-@@ -744,3 +786,356 @@ def test_addr_test_displacement_in_image_range(db: EntityDb):
-     assert addr_test(0x2800, OperandType.DISPLACEMENT) is True
-     assert addr_test(0x2800, OperandType.IMMEDIATE) is False
-     assert addr_test(0x3000, OperandType.DISPLACEMENT) is False
-+
-+
+@@ -775,3 +817,354 @@ def test_line_after_pinned_line(
+         ("0x400", "mov dword ptr [ebp + 8], 1 \t(test.cpp:4, pinned)"),
+         ("0x407", "mov dword ptr [ebp + 0xc], 2 \t(test.cpp:5)"),
+     ]
 +ALIAS_CALLER_ORIG = 0x1000
 +ALIAS_CALLER_RECOMP = 0x2000
 +ALIAS_TARGET_ORIG = 0x1100
@@ -4399,8 +4454,78 @@ index 47023858..028f91c0 100644
  def test_consistent_numbering():
      """In previous versions of reccmp, offset number would vary
      depending on annotation coverage. The reason is that JMP destinations
+diff --git a/tests/test_stack_adjust.py b/tests/test_stack_adjust.py
+new file mode 100644
+index 00000000..f4543b50
+--- /dev/null
++++ b/tests/test_stack_adjust.py
+@@ -0,0 +1,64 @@
++"""Tests for the /O2 stack-adjust encoding normalization (local patch 13).
++
++The reference compiler allocated frame space with ``add esp, -N`` while VC7.1
++emits ``sub esp, N`` for the same frame operation.  ``ParseAsm._render_instruction``
++renders both as the same text, but only for an exact negation on ``esp``.
++"""
++
++import pytest
++
++from reccmp.compare.asm.parse import ParseAsm
++
++# (mnemonic, op_str) pairs that must render the same text.
++EQUIVALENT = (
++    ("add", "esp, -8", "sub", "esp, 8"),
++    ("add", "esp, 0xfffffca4", "sub", "esp, 0x35c"),
++    ("add", "esp, 0xfffffff0", "sub", "esp, 0x10"),
++)
++
++
++def render(mnemonic: str, op_str: str, size: int = 6) -> str:
++    return ParseAsm(is_32bit=True)._render_instruction((0x1000, size, mnemonic, op_str))
++
++
++@pytest.mark.parametrize("add_mn, add_ops, sub_mn, sub_ops", EQUIVALENT)
++def test_add_negative_esp_is_sub(add_mn, add_ops, sub_mn, sub_ops):
++    """``add esp, -N`` and ``sub esp, N`` are the same operation."""
++    assert render(add_mn, add_ops) == render(sub_mn, sub_ops)
++
++
++def test_add_negative_esp_renders_sub():
++    """The add side is rewritten, the sub side is untouched."""
++    assert render("add", "esp, -8", size=3) == "sub esp, 8"
++    assert render("sub", "esp, 8", size=3) == "sub esp, 8"
++    assert render("add", "esp, 0xfffffca4") == "sub esp, 0x35c"
++    assert render("sub", "esp, 0x35c") == "sub esp, 0x35c"
++
++
++@pytest.mark.parametrize(
++    "op_str",
++    (
++        "esp, 8",
++        "esp, 0x10",
++        "esp, +0x10",
++        "esp, +8",
++    ),
++)
++def test_positive_add_esp_untouched(op_str):
++    """A positive ``add esp, N`` deallocates and must stay an add."""
++    assert render("add", op_str, size=3) == f"add {op_str}"
++
++
++def test_sub_esp_untouched():
++    assert render("sub", "esp, 8", size=3) == "sub esp, 8"
++    assert render("sub", "esp, 0x35c") == "sub esp, 0x35c"
++
++
++def test_mismatched_frame_stays_different():
++    """Only an exact negation is equal; a different frame size must differ."""
++    assert render("add", "esp, -8", size=3) != render("sub", "esp, 0x10", size=3)
++    assert render("add", "esp, 0xfffffca4") != render("sub", "esp, 0x38")
++
++
++def test_other_register_untouched():
++    assert render("add", "ecx, -8", size=3) == "add ecx, -8"
 diff --git a/tests/test_variable_comparator.py b/tests/test_variable_comparator.py
-index 1eb18afa..2dca9e2c 100644
+index 051a065b..b5ac800a 100644
 --- a/tests/test_variable_comparator.py
 +++ b/tests/test_variable_comparator.py
 @@ -91,6 +91,44 @@ def test_compare_float_negative_zero(db: EntityDb, types: TypesDb):
@@ -4465,10 +4590,10 @@ index 1eb18afa..2dca9e2c 100644
      comparator = VariableComparator(db, types, orig, recomp)
  
      c = comparator.compare_variable(get_match(db, 0))
-@@ -131,6 +175,140 @@ def test_compare_pointer_diff(db: EntityDb, types: TypesDb):
-     assert "Hello" in recomp_value
- 
- 
+@@ -148,6 +192,138 @@ def test_compare_far_pointer_by_value(db: EntityDb, types: TypesDb):
+     assert c is not None
+     assert c.result == CompareResult.DIFF
+     assert c.compared[0].values == ("4", "8")
 +def test_bytes_equal_modulo_relocation():
 +    from reccmp.compare.variables import _bytes_equal_modulo_relocation
 +
@@ -4601,11 +4726,9 @@ index 1eb18afa..2dca9e2c 100644
 +        RawImage.from_memory(bytes(recomp_bytes)),
 +    )
 +    assert not comparator.is_pointer_match(0x20, 0x20)
-+
-+
+ 
+ 
  def test_compare_null_pointer(db: EntityDb, types: TypesDb):
-     """Pointer variables set to zero in both binaries are matches."""
-     create_matched_variable(db, 0, data_type=CVInfoTypeEnum.T_32PVOID)
 diff --git a/webui/e2e/clipboard.spec.js b/webui/e2e/clipboard.spec.js
 index 34c20852..dd3beb1e 100644
 --- a/webui/e2e/clipboard.spec.js
