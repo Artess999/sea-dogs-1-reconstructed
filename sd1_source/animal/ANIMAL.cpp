@@ -147,9 +147,9 @@ dword ANIMAL::Realize(dword delta)
     }
 
     float step = (float)delta * m_1AC;
-    float x = step * (float)sin(m_angle.y) + m_pos.x;
+    float x = sin(m_angle.y) * step + m_pos.x;
     m_pos.x = x;
-    float z = step * (float)cos(m_angle.y) + m_pos.z;
+    float z = cos(m_angle.y) * step + m_pos.z;
     m_pos.z = z;
 
     if (m_pos.y < m_184)

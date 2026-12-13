@@ -280,7 +280,6 @@ Per-row evidence lives in `notes/<target>.md`; the live numbers come from
 | `Fire2` | 99.34 / 99.34, 16/16: `ProcessMessage` 0.8947 (instruction order only - `values = &message->reserved` materialised in the prologue by the reference, folded into the first load by ours); `.text` `0x45f2` on both sides, `.rdata`/`.data` equal, Rich counts match (`notes/fire2.md`) |
 | `EXPLOSION` | 91.31 / 91.31, 10/10: `Init` 0.7536, `f4` 0.6275 (two inlined length helpers reproduce both `fsqrt`; the `t` spill and the pointer anchor are left), `ProcessMessage` 0.7500; `.rdata`/`.data`/`.reloc` equal, `.text` `0x46d2` against `0x46e2` (`notes/explosion.md`) |
 | `Fire_Candle2` | 98.56 / 98.56, 18/18: `Init` 0.8913, `ProcessMessage` 0.8492, both scheduler/register tie-breaks; `.rdata`/`.data`/`.reloc` equal, `.text` `0x4702` against `0x4712`; indexing the member arrays directly (no kept pointer) is what made `Realize`/`f4` exact (`notes/fire_candle2.md`) |
-| `animal` | 99.90 / 99.90, 15/15: `Init` 0.9915 (effective - the `m_flags` store sits one instruction early), `Realize` 0.9855 (two x87 multiply forms: `fld st(1); fmulp` / `fxch st(1); fmulp` against `fmul st(1)`); `.text`/`.rdata`/`.data` equal, `.reloc` `0x584` against `0x588` (`notes/animal.md`) |
 
 ## Appendix: metric definitions
 

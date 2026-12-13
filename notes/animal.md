@@ -1,25 +1,24 @@
 # animal - first round record
 
-Status: **IN PROGRESS** (2026-12-13). 15 module functions, all implemented,
-`reccmp --nolib` reads Accuracy **99.90%**, Progress **99.90%**, Implemented
-**15/15**. `datacmp` 0 variables / 0 issues, `verexp` empty, three vtables 100,
-Rich set identical including counts (`COMPILER-MATCH`). `.text` `0x4672`,
-`.rdata` `0x8bf` and `.data` `0xd20` equal the reference (`.text` size, not
-bytes); `.reloc` is `0x584` against `0x588`. PE structural audit:
-`gap-unexplained` 0, 0 strong structure-only starts, and no `code` /
-`unclassified` span inside the module range `0x10001000 .. 0x10001610` (every
-span in the range is `padding`; the 32 unexplained spans all start at
-`0x100035c7` or later, in the CRT region).
+Status: **CLOSED** (2026-12-13). 15 module functions, all implemented,
+`reccmp --nolib` reads Accuracy **100.00%**, Progress **100.00%**, Implemented
+**15/15** (raw sum 14.9915; `Init` is effective-only at 0.9915). `datacmp` 0
+variables / 0 issues, `verexp` empty, three vtables 100, Rich set identical
+including counts (`COMPILER-MATCH`). `.text` `0x4672`, `.rdata` `0x8bf` and
+`.data` `0xd20` equal the reference (`.text` size, not bytes); `.reloc` is
+`0x584` against `0x588`. PE structural audit: `gap-unexplained` 0, 0 strong
+structure-only starts, and no `code` / `unclassified` span inside the module
+range `0x10001000 .. 0x10001610` (every span in the range is `padding`; the 32
+unexplained spans all start at `0x100035c7` or later, in the CRT region).
 
-The two open rows are compiler scheduling tie-breaks: `ANIMAL::Init` 0.9915
-(effective) and `ANIMAL::Realize` 0.9855.
+The one open raw row is a single store slot (`ANIMAL::Init` 0.9915, effective).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.90%**, Progress **99.90%**, Implemented 15/15 |
-| rows below 100 | `ANIMAL::Init` 0.9915 (effective - one store slot), `ANIMAL::Realize` 0.9855 |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 15/15 (raw sum 14.9915) |
+| rows below 100 | `ANIMAL::Init` 0.9915 (effective - one store slot) |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
@@ -50,8 +49,8 @@ module body.
 | 0x10001130 | `xor eax,eax; ret 4` | `?Realize@ANIMAL_BASE@@UAEKK@Z` | 100 |
 | 0x10001140 | `mov eax,1; ret 8` | `?f4@ANIMAL_BASE@@UAEKKK@Z` | 100 |
 | 0x10001150 | `CreateEntity`, `new 0x1C0`, `char *` argument | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
-| 0x10001180 | `Init` (470 B) | `?Init@ANIMAL@@UAEKPAX@Z` | 99.15 |
-| 0x10001360 | `Realize` (581 B) | `?Realize@ANIMAL@@UAEKK@Z` | 98.55 |
+| 0x10001180 | `Init` (470 B) | `?Init@ANIMAL@@UAEKPAX@Z` | 99.15 effective |
+| 0x10001360 | `Realize` (581 B) | `?Realize@ANIMAL@@UAEKK@Z` | 100 |
 | 0x100015b0 | `ProcessMessage` (95 B) | `?ProcessMessage@ANIMAL@@UAEKPAUMESSAGE@@@Z` | 100 |
 
 Vtables: **0x10006098** `ANIMAL_BASE` (11 slots), **0x100060c4** `Entity`
@@ -109,6 +108,12 @@ which VC6's ICF ignores).
   copies it to a second local before the call. Member-wise float assignment
   makes VC6 forward the three dwords into the argument temp and reuse the
   incoming argument slot, which costs the 0x18 frame and 60 points on the row.
+- **The sin/cos product is `double`, not `float`.** The reference writes
+  `float x = sin(m_angle.y) * step + m_pos.x;` with no cast: `sin` returns
+  `double`, so the multiply is a double product and VC6 emits
+  `fld st(1); fmulp st(1),st` (`fxch st(1); fmulp` for the cos). Casting the
+  result to `float` makes it a float multiply (`fmul st(1)`) and costs 1.45
+  points. The stored x/z are still floats (the `fst`/`fstp` are dword).
 - **Constant pool order is first-use-reverse**: 0.00025, 1/32767, 0.00015,
   0.002/32767, 0.001, 0.1, 2.0, 0.0002 in `Init`, then 10.0, 0.5, 1.5/32767,
   0.01, 0.02/32767 in `Realize`. The two-multiply `rand` products need a local
@@ -121,13 +126,8 @@ which VC6's ICF ignores).
 1. **`ANIMAL::Init` 0.9915 (effective).** Every instruction has a counterpart;
    the only difference is the `m_flags = 0x12` store. The reference places it
    between `push 2` and the `v50` call (inside the argument setup), ours emits
-   it before the vtable load.
-2. **`ANIMAL::Realize` 0.9855.** Two x87 multiply forms: the reference writes
-   `fld st(1); fmulp st(1),st` for the sin product and `fxch st(1); fmulp
-   st(1),st` for the cos product, where ours uses the single-instruction
-   `fmul st(1)`. The stack state and result are identical; the source form
-   (local `step`, inline `(float)delta * m_1AC`, both operand orders) does not
-   move it, so it is the allocator's choice.
+   it before the vtable load. Neither statement order nor a split service
+   expression moved it; the scheduler decides.
 
 ## Gotchas
 
