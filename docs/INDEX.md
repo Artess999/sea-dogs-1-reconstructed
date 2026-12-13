@@ -20,6 +20,11 @@ section sizes plus the Rich counts equal the reference (`notes/binokular.md`).
 (raw sum 15.9568; `Init` and `ProcessMessage` differ only in store position),
 `datacmp` 0, `verexp` empty, three vtables 100, audit clean, all four section
 sizes and the Rich counts equal the reference (`notes/fakel.md`).
+`Shadow` is **closed** as well: 10/10, 100.00 / 100.00 effective (raw sum
+9.6340; `ProcessMessage` and `f4` differ only in schedule and register roles),
+`datacmp` 1 variable / 0 issues, `verexp` empty, both vtables 100, audit clean,
+`.text`/`.rdata` and the Rich counts equal the reference; `.data`/`.reloc` carry
+one fewer copy of the `"coordinator"` literal (`notes/shadow.md`).
 
 `PLAYER` is the one shipped module with **no export directory and no module
 body**: its two module objects were COMDATs that the original `/OPT:REF` link
@@ -34,9 +39,9 @@ The table below is the ledger.
 | measure | value |
 |---|---|
 | targets | 105 |
-| closed | 3 (`PLAYER`, empty target; `MODULE_LOADER`, 100.00 / 100.00; `Fakel`, 100.00 / 100.00) |
+| closed | 4 (`PLAYER`, empty target; `MODULE_LOADER`, 100.00 / 100.00; `Fakel`, 100.00 / 100.00; `Shadow`, 100.00 / 100.00) |
 | in progress | 14 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 98.75, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.70, `WS_PROGRESS` 97.63, `WS_HMENU` 98.00, `WS_EDITSTRING` 96.22, `MESSAGE_TERMINAL` 96.33, `Binokular` 97.57) |
-| open | 88 |
+| open | 87 |
 | pilot | `TOUCH` |
 
 The ledger is one command:
@@ -70,6 +75,7 @@ python tools\recon\project_totals.py
 | [`../notes/module_loader.md`](../notes/module_loader.md) | fourteenth target (closed): world loader, 0x90 object, v51/v60 world pair, discarded float-parser CRT closure, folded-body link order |
 | [`../notes/binokular.md`](../notes/binokular.md) | fifteenth target: binocular overlay, 0x134 object, 4 quads + camera-rect build, `__stdcall` SetQuad, exact section sizes |
 | [`../notes/fakel.md`](../notes/fakel.md) | sixteenth target (closed): flame billboard, 0x178 object, 4x4 frame clock, 0.07f quad offset, exact section sizes |
+| [`../notes/shadow.md`](../notes/shadow.md) | seventeenth target (closed): ground shadow, 0x9C object, palette ramp shade, 4 corners / 2 draws, inlined constructor |
 | [`superpowers/specs/2026-12-12-sd1-reconstruction-design.md`](superpowers/specs/2026-12-12-sd1-reconstruction-design.md) | design |
 | [`superpowers/plans/2026-12-12-sd1-foundation-and-touch-pilot.md`](superpowers/plans/2026-12-12-sd1-foundation-and-touch-pilot.md) | foundation + pilot plan |
 

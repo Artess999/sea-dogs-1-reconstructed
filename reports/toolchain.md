@@ -86,7 +86,7 @@ exist yet, so only the reference side is measured.
 | `sea` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `sea_sector` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `SHADER` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
-| `Shadow` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
+| `Shadow` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `shelf` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `SHIP` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `SKIP_TIME` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |

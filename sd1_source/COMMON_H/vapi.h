@@ -51,7 +51,7 @@ public:
     virtual void v39();
     virtual dword v40(dword argument);
     virtual void v41();
-    virtual dword v42(char * name, dword a);
+    virtual dword v42(char * name, char * a);
     virtual void v43();
     virtual void v44();
     virtual void v45();
@@ -82,7 +82,7 @@ public:
     virtual void v70();
     virtual void v71();
     virtual void v72();
-    virtual void v73();
+    virtual dword v73(dword a);
     virtual void v74();
     virtual dword v75(dword a);
     virtual void v76();
