@@ -260,3 +260,61 @@ Both tables now read 100% and the module is 20/20 (Accuracy = Progress =
 (`BUILD_ROOT = sd1_source/BUILD`, analysis subdir) and `MESSAGE_TERMINAL` now
 links with `/MAP`; the audit reports `tables 6, markers 2, hidden 0,
 mismatch_tables 0, mismatched_slots 0, length_suspect 0`.
+
+## RECT is Win32 left/top/right/bottom (2026-12-13)
+
+The panel layer had been decoded against `d_types.h`'s `RECT_F`
+(`left, right, bottom, top`), so every field read of a Win32 `RECT` was off by
+one slot. The reference proves the Win32 order and the axis each field feeds:
+
+- `Setup` (0x10001060): `k = 0.4 / ([m_rectA+0xD0] - [m_rectA+0xC8])` is
+  `right - left` (the width), and the six vertices are `(left,top)`,
+  `(left,bottom)`, `(right,top)`, `(right,top)`, `(left,bottom)`,
+  `(right,bottom)` - a plain quad, the same shape `WS_VMENU::Layout` builds.
+- `SetRect` writes `x` from `left`/`right` and `y` from `top`/`bottom`.
+- `f4` clip is `{(long)(left+10), (long)(top+3), (long)right, (long)bottom}`.
+
+Effects: `Setup` 0.5856 -> 1.0000, `SetRect` 0.8642 -> 1.0000. `Setup` also
+needs the `0.4` as a **literal**: a named `static const float` renders the
+operand as `[MT_GRADIENT (DATA)]` where the reference has
+`fdivr dword ptr [0.4000000059604645 (FLOAT)]`.
+
+## Panel and text geometry that only the asm shows (2026-12-13)
+
+- `SetupTextured` writes **all twelve** `a`/`b` face fields; `m_face[4].a`
+  (`+0x9C = k + u1`) had been dropped. With it, 0.7889 -> **1.0000**.
+- `Init` passes a *pair* of uv rects to every `SetupTextured`, as the 4th
+  (m_rectB) and 5th (m_rectC) argument, and they differ per panel:
+  `{0,1,w,0x40}` / `{0,1,w,0x34}` for panels 0-1 (`w` = 0x100, 0x80),
+  `{0,0,0x40,0x40}` / `{0,0,0x40,0x33}` for panel 2 and
+  `{0,0,0x40,0x40}` / `{0,0,0x40,0x34}` for panel 3. The first uv rect is the
+  *higher* stack block (last parameter); passing the pair swapped flips the
+  texture mapping.
+- `Init` also zeroes `m_7A8` and `m_7A4` right after `m_7A0 = m_50`
+  (`[esi+7A8]=0; [esi+7A4]=0`), and builds the small panel rect before the
+  `time_a.tf` lookup, not after.
+- `f4`'s text origin is `top + 3.0`, stored back into `top` before the loop and
+  before `clip.top = (long)top`; the loop then advances that same variable by
+  `v92()`. The clip's `right` comes from the *panel1* rect in use
+  (`rc2.right`, or `rc3.right` past 0x172), not from `m_rect.right`; VC6 keeps
+  that one value on the x87 stack across the two branches (`fstp st(0)` pops
+  it when a branch overwrites it). 0.7038 -> 0.8175.
+- `Find`'s loop counter is signed (`jl`, not `jb`): `for (long i = 0; ...)`.
+
+## Residues after those fixes (2026-12-13)
+
+Accuracy = Progress = **96.30%**, `Implemented 20/20`, `datacmp` 0 (2 vars),
+`verexp` empty, both vtables 100, `vtables_full.py` 0 hidden / 0 mismatched,
+`blindspots` 0 strong in the module range, `structure_audit` spans outside
+`0x10001000-0x10002120` only.
+
+| row | similarity | residue |
+|---|---|---|
+| `Init` 0x100014c0 | 0.5249 | RECT-by-value argument construction: the reference materialises the uv fields in a 0x1C-byte scratch block and moves each stack argument with `mov edi, esp`; ours spills two extra fields and caches the `OffsetRect` IAT slot in `ebx`. Frame 0x44 vs 0x48. Every statement and constant now matches. |
+| `f4` 0x10001c70 | 0.8175 | local-array slot assignment (`flags` lands at -0x30 vs -0x20, and `clip`/`j`/the `__ftol` temp follow it); the bodies and the x87 stack discipline are identical. |
+| `ProcessMessage` 0x10001a90 | 0.9365 | frame `sub esp,0x1c` vs 0x20; the `MESSAGE_HEAD` copy sits 4 bytes higher. |
+| `f5` 0x10001990 | 0.9815 | `sub esp,8` vs 0xc - one dead 4-byte frame slot. |
+
+Everything else is 1.0000: `Find`, `MT_PANEL::MT_PANEL`, `Setup`,
+`SetupTextured`, `SetRect`, `Draw`, `CreateEntity`, `~MESSAGE_TERMINAL`,
+`Realize`, the folded `Entity` bodies and both tables.

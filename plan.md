@@ -263,7 +263,7 @@ Per-row evidence lives in `notes/<target>.md`; the live numbers come from
 | `FIRE` | `f4` 0.8757 (copy direction, device-state interleave), `ProcessMessage` 0.8320 (FPU rotation order, store interleave), `Realize` 0.7803 (temp copy, loop pointer base); everything else exact, 16/16 at 96.80 |
 | `WS_HMENU` | `Init` 0.8980, `ProcessMessage` 0.9030, `f4` 0.9444, `f5` 0.9630, `Layout` 0.9911 |
 | `WS_EDITSTRING` | `Init` 0.8542, `f4` 0.8459, `Layout` 0.8591, `ProcessMessage` 0.8862, `InsertChar` 0.8750 |
-| `MESSAGE_TERMINAL` | `Init` 0.4993, `f4` 0.7038, `SetupTextured` 0.5363, `Setup` 0.5856, `ProcessMessage` 0.9365, `SetRect` 0.8642, Entity/CRT rows 0.92-0.94; vtables fluctuate on ICF aliases |
+| `MESSAGE_TERMINAL` | 96.30 / 96.30, 20/20: `Init` 0.5249 (RECT-by-value argument build: allocator spills/scratches), `f4` 0.8175 (stack slots of the local arrays), `ProcessMessage` 0.9365 (frame 4 low), `f5` 0.9815 (frame 4 low); everything else exact |
 
 ## Appendix: metric definitions
 
