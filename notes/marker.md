@@ -108,13 +108,26 @@ element class has no other virtual.
 1. **`CreateEntity` 0.7170.** The same 27 instructions, one block-layout
    difference: the reference keeps `this` in `eax`/`ecx` and jumps into the
    inlined constructor block after the allocation check (`mov ecx,eax; jmp
-   body`, ctor body starts `push ebx; mov ebx,ecx`), ours copies the pointer to
-   `ebx` before the check and runs the body inline (`push ebx` hoisted above the
-   `operator new` call). Source variants tried: `return new MARKER;`, a typed
+   body`, ctor body starts `push ebx; mov ebx,ecx` and ends with its own
+   `retn`), ours copies the pointer to `ebx` before the check and runs the body
+   inline (`push ebx` hoisted above the `operator new` call). The reference
+   shape is the **back-end inliner's inline copy** of a real constructor: the
+   standalone body was then unreferenced and dropped by `/OPT:REF`, which is why
+   the module has no separate `??0MARKER`.
+   Source variants tried, all measured: `return new MARKER;`, a typed
    `MARKER *`/`Entity *` local, `if (!p) return 0;` with a second return, an
-   out-of-line empty constructor (becomes a call, 0.44) and no declared
-   constructor at all. All land on the same inline layout. The body itself
-   (Entity vptr, sixteen element constructors, MARKER vptr) matches.
+   in-class empty constructor, no declared constructor at all (implicit), an
+   out-of-line empty constructor (a `jmp ??0MARKER` tail call plus an extra
+   body, 0.4444), the same with `inline` (back to the front-end layout), the
+   constructor defined before the caller, and `/Ob2` on the target (0.7170, but
+   `.text` drops to `0x4602`, so the rest of the module no longer matches). A
+   probe TU with the same class shape (virtual base, 16-element array of a
+   class with an out-of-line constructor) reproduced our layout for every
+   front-end variant and a tail call for the out-of-line one; VC6's `/O2` as
+   `build.ps1` passes it behaves like `/Ob1` for this constructor, so the
+   back-end copy is not reachable from the source with the toolchain's flags.
+   The body itself (Entity vptr, sixteen element constructors, MARKER vptr) and
+   every instruction match.
 2. **`MARKER::ProcessMessage` 0.6932.** The scans and branches line up, but the
    register roles do not: the reference keeps `this` in `edi` and uses `ebx` as
    the kill-loop counter, ours keeps `this` in `ebx` and counts in `edi`; the
