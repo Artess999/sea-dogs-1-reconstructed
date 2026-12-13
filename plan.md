@@ -36,15 +36,152 @@ diagnostics (`binequiv`, `order`, `funcover`).
 
 ## Work queue
 
-The user names the module; the queue is the list of open targets in
-`reports/reccmp/`. Priority inside a module: the largest effective deficits
-first, then markers and data needed by the diff, then everything else. An
-unmatched marker is debt.
+**First pass: no manual routing, one checkpoint per module.** Until every target
+has had its first pass, the next module is the first row of this table -
+top-down, nobody picks inside a pass. The end of a pass is not a pick either:
+it is a checkpoint - the work stops, the numbers are reported, and the user
+says what happens next (rule 12). After the table is empty the initial coverage
+is done and rule 1 takes over: the user names the module.
+
+The table lists the modules that have **not had their first pass**.
+`reports/reccmp/` only shows what has already been built, so the order comes
+from the reference: **increasing module-code volume**, the smallest UI control
+first and `ENGINE.exe` last, so every round starts on the cheapest remaining
+target. It is generated, never hand-sorted:
+
+```powershell
+python tools\recon\ref_weight.py --md --open
+```
+
+A module's own translation units are linked first and the VC6 CRT members after
+them, so its own code is the prefix of `.text` up to the first CRT body. The
+estimate is exact for five of the seven catalogued modules, +14 bytes for `TOUCH`
+and +32 for `WS_BUTTON` (`--check` prints the comparison). At roughly 150-250
+bytes per module function the order is also the order of function count. `units`
+is the module object count from the Rich header (`*` = the RTM back end,
+`0x0b/8168` minus three C++ CRT objects). `.data` is listed because a few modules
+carry large static tables or embedded assets (`MAP` 375 KB, `WaterTrail` 309 KB,
+`TOOLS_SHIPEDITOR` 229 KB, `TARGET` 218 KB): that is `datacmp`/`GLOBAL` work
+without code.
+
+`state` is `open` before the first pass and `partial` while one is under way
+(a report exists and `Implemented < function_count`). A module that has had its
+first pass is not in this table: its residue and closure live in
+`reports/reccmp/index.html` and `notes/<target>.md`.
+
+Priority inside a module: the largest effective deficits first, then markers and
+data needed by the diff, then everything else. An unmatched marker is debt.
+
+| # | target | own code B | .text B | .data B | units | state |
+|---:|---|---:|---:|---:|---:|---|
+| 1 | `MODEL` | 937 | 20480 | 4096 | 2 | open |
+| 2 | `Linker` | 1177 | 20480 | 4096 | 2 | open |
+| 3 | `FIRE` | 2321 | 20480 | 4096 | 2 | open |
+| 4 | `WS_HMENU` | 3232 | 24576 | 4096 | 2 | open |
+| 5 | `WS_EDITSTRING` | 4432 | 24576 | 4096 | 2 | open |
+| 6 | `MESSAGE_TERMINAL` | 5984 | 32768 | 10172 | 3 | open |
+| 7 | `Blood` | 6384 | 20480 | 4096 | 2 | open |
+| 8 | `ADDRESS_MAKER` | 7760 | 20480 | 4096 | 3 | open |
+| 9 | `PLAYER` | 8128 | 20480 | 4096 | 2 | open |
+| 10 | `WS_SPIN` | 8352 | 20480 | 4096 | 2 | open |
+| 11 | `FOUNTAIN` | 8800 | 24576 | 6008 | 3 | open |
+| 12 | `MODULE_LOADER` | 8928 | 20480 | 4096 | 1 | open |
+| 13 | `Binokular` | 8944 | 20480 | 4096 | 1 | open |
+| 14 | `Fakel` | 9216 | 20480 | 4096 | 2 | open |
+| 15 | `ITEM` | 9312 | 20480 | 4096 | 2 | open |
+| 16 | `Fish` | 9392 | 20480 | 4096 | 3 | open |
+| 17 | `Shadow` | 9408 | 20480 | 4096 | 1 | open |
+| 18 | `Make_Light` | 9456 | 20480 | 4096 | 2 | open |
+| 19 | `Fire2` | 9552 | 20480 | 4096 | 2 | open |
+| 20 | `Marker` | 9600 | 20480 | 4096 | 2 | open |
+| 21 | `animal` | 9680 | 20480 | 4096 | 2 | open |
+| 22 | `EXPLOSION` | 9808 | 20480 | 4096 | 1 | open |
+| 23 | `Fly` | 9824 | 20480 | 4096 | 2 | open |
+| 24 | `Fire_Candle2` | 9840 | 20480 | 4096 | 2 | open |
+| 25 | `Fakel2` | 9888 | 20480 | 4096 | 2 | open |
+| 26 | `TOOLS_LAUNCHER` | 9952 | 20480 | 4096 | 1 | open |
+| 27 | `SHADER` | 9968 | 20480 | 4096 | 2 | open |
+| 28 | `CinemaSun` | 10064 | 24576 | 4096 | 1 | open |
+| 29 | `EXPLOSION_X` | 10144 | 24576 | 4096 | 7 | open |
+| 30 | `CANCLOUDS` | 10208 | 20480 | 4096 | 1 | open |
+| 31 | `Fakels_Group` | 10240 | 20480 | 4096 | 2 | open |
+| 32 | `BALLISTIC` | 10368 | 24576 | 4096 | 5 | open |
+| 33 | `ABORDAGE_LOADER` | 10384 | 36864 | 151256 | 14 | open |
+| 34 | `FIRE1` | 10512 | 20480 | 4096 | 2 | open |
+| 35 | `FirePlace2` | 10560 | 20480 | 4096 | 2 | open |
+| 36 | `DIALOG_EDITOR` | 10576 | 20480 | 7704 | 2 | open |
+| 37 | `SPYGLASS` | 10736 | 20480 | 4096 | 2 | open |
+| 38 | `exp_piece` | 10976 | 20480 | 4096 | 2 | open |
+| 39 | `l_flare` | 11280 | 20480 | 4096 | 2 | open |
+| 40 | `WS_SLIDER` | 11808 | 24576 | 4096 | 2 | open |
+| 41 | `cam_twn` | 11920 | 32768 | 8800 | 3 | open |
+| 42 | `twn_fontoms` | 12144 | 32768 | 9112 | 3 | open |
+| 43 | `AlphaBlender` | 12336 | 28672 | 4096 | 4 | open |
+| 44 | `DemoLogic` | 12432 | 32768 | 9208 | 3 | open |
+| 45 | `Lightning` | 12864 | 24576 | 4096 | 2 | open |
+| 46 | `coordinator` | 13024 | 28672 | 4224 | 1 | open |
+| 47 | `ISLAND` | 13024 | 32768 | 9240 | 5 | open |
+| 48 | `Rain` | 13024 | 24576 | 272192 | 2 | open |
+| 49 | `shelf` | 13088 | 24576 | 4096 | 1 | open |
+| 50 | `sky` | 13552 | 28672 | 4160 | 1 | open |
+| 51 | `drunkard` | 13744 | 32768 | 9240 | 4 | open |
+| 52 | `sea_sector` | 14096 | 28672 | 9080 | 3 | open |
+| 53 | `tacticlogic` | 14368 | 36864 | 21560 | 5 | open |
+| 54 | `Tornado` | 14720 | 32768 | 4224 | 4 | open |
+| 55 | `WS_LIST` | 14848 | 28672 | 4096 | 2 | open |
+| 56 | `PLANE` | 15136 | 36864 | 9400 | 4 | open |
+| 57 | `FORT_CANNON` | 15728 | 36864 | 9528 | 5 | open |
+| 58 | `FORT` | 16000 | 28672 | 4096 | 3 | open |
+| 59 | `FALL` | 16032 | 32768 | 4192 | 2 | open |
+| 60 | `SKIP_TIME` | 16400 | 36864 | 10680 | 4 | open |
+| 61 | `DIALOG_TERMINAL` | 16896 | 45056 | 10328 | 5 | open |
+| 62 | `Smoke` | 17040 | 28672 | 4096 | 4 | open |
+| 63 | `WSPOPUP` | 17040 | 36864 | 150552 | 7 | open |
+| 64 | `SUN` | 17808 | 36864 | 9376 | 1 | open |
+| 65 | `CHARACTER_EDITOR` | 18512 | 32768 | 8408 | 5 | open |
+| 66 | `DAMAGE` | 19632 | 28672 | 4096 | 2 | open |
+| 67 | `ACTION_EDITOR` | 19952 | 32768 | 8192 | 5 | open |
+| 68 | `XWINDOWS` | 20080 | 32768 | 4096 | 4 | open |
+| 69 | `MAN` | 20080 | 45056 | 9624 | 5 | open |
+| 70 | `Cinema` | 20400 | 45056 | 9676 | 1 | open |
+| 71 | `FLAG` | 20560 | 36864 | 4192 | 2 | open |
+| 72 | `zombi` | 21072 | 45056 | 9656 | 4 | open |
+| 73 | `sea` | 22368 | 36864 | 8544 | 3 | open |
+| 74 | `WaterTrail` | 22416 | 36864 | 316000 | 5 | open |
+| 75 | `QUEST_EDITOR` | 22592 | 36864 | 8312 | 5 | open |
+| 76 | `INTRODUCTION_NEW` | 22592 | 49152 | 151896 | 14 | open |
+| 77 | `TOOLS_TACTIC` | 22672 | 49152 | 12760 | 5 | open |
+| 78 | `INTRODUCTION` | 23200 | 49152 | 151896 | 14 | open |
+| 79 | `TOOLS_SHIPEDITOR` | 23472 | 57344 | 234488 | 6 | open |
+| 80 | `VideoCamera` | 23744 | 36864 | 9056 | 4 | open |
+| 81 | `TARGET` | 24704 | 49152 | 222936 | 8 | open |
+| 82 | `FANTOMS` | 25136 | 45056 | 10680 | 5 | open |
+| 83 | `CAMERA_FOLLOW` | 25440 | 45056 | 9464 | 4 | open |
+| 84 | `SQUAD_CONTROL` | 26544 | 53248 | 11480 | 11 | open |
+| 85 | `land_sector` | 26656 | 53248 | 10552 | 5 | open |
+| 86 | `nsea` | 27552 | 36864 | 4096 | 3 | open |
+| 87 | `Boarding` | 34304 | 57344 | 10424 | 11 | open |
+| 88 | `SAIL` | 37696 | 61440 | 25912 | 8 | open |
+| 89 | `CANNON` | 37904 | 65536 | 10968 | 7 | open |
+| 90 | `NAVIGATOR` | 52816 | 77824 | 16536 | 13* | open |
+| 91 | `RANSACK` | 58048 | 90112 | 163288 | 18* | open |
+| 92 | `CORE` | 66864 | 90112 | 98200 | 9 | open |
+| 93 | `TOWN` | 70288 | 102400 | 164536 | 19 | open |
+| 94 | `MAP` | 70608 | 106496 | 374664 | 17 | open |
+| 95 | `SHIP` | 70624 | 106496 | 12152 | 9 | open |
+| 96 | `MENU` | 72720 | 102400 | 165144 | 23 | open |
+| 97 | `STATUS` | 77888 | 114688 | 167096 | 20 | open |
+| 98 | `ENGINE` | 172256 | 196608 | 5711956 | 41* | open |
 
 ## Rules
 
-1. **The user names the module.** No fixed roles, no orchestrator/executor
-   split; one writer per module.
+1. **The user names the module - after initial coverage.** No fixed roles, no
+   orchestrator/executor split; one writer per module. While the work-queue
+   table below is not empty, the order is fixed: it is worked top-down, and the
+   end of each module is a checkpoint (rule 12), not a pick. A `partial` module
+   stays at its place, so it remains the next module until its first pass is
+   done. Once the table is empty the user names the module and the priority
+   order inside it applies.
 2. **`ref/` is the only oracle.** PotC 1.03, K3, CoAS and Drive V3 sources are
    hints; a form from them is accepted only when `ref` reproduces.
 3. **No invented file/line witnesses.** The reference has no `__FILE__` or
@@ -69,6 +206,15 @@ unmatched marker is debt.
     regenerates the JSON+HTML for touched targets and refreshes `index.html`.
 11. **Commit conventions:** `recon(<Target>): Accuracy A -> B, Progress A -> B`
     (or `+N matched`), `tools(...)`, `docs: ...`, `build(...)`.
+12. **An implemented module leaves the queue, and the pass pauses.** As soon as
+    a target has had its first pass (every module body implemented and matched,
+    `Implemented == function_count`, `datacmp` 0, `verexp` empty, both vtables
+    100), delete its row from the queue table (`--open` in the generator
+    already omits it) and **stop**: report the measured numbers and the open
+    rows, then ask the user how to continue - the next queue row, the residue
+    of this module, or something else. The queue lists modules without a first
+    pass, not open residue: closure is tracked by `reports/reccmp/index.html`,
+    the per-row evidence by `notes/<target>.md`.
 
 ## Decisions
 

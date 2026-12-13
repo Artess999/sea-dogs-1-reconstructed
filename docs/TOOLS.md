@@ -28,6 +28,7 @@
 | `tools/rea-dump/show.py` | print one reference function from the dump. |
 | `tools/recon/ref_inventory.py` | merged inventory, CRT/module split, call-target scan, catalogue coverage check. |
 | `tools/recon/toolchain_fingerprint.py` | per-module compiler/library fingerprints (Rich header). |
+| `tools/recon/ref_weight.py` | module-code volume per target (the `.text` prefix before the first CRT body), Rich-header unit count, and the ordered queue for `plan.md`. |
 | `tools/recon/blindspots.py`, `marker_audit.py` | coverage audits adapted from DMC. |
 | `tools/recon/crt_check.py` | which static CRT defines a `LIBRARY` symbol. |
 
