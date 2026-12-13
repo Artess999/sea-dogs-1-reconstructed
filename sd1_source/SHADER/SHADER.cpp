@@ -11,8 +11,12 @@ typedef dword (__cdecl * API_EVENT)(void * api, dword cmd, dword target,
 
 // The five faces of the full-screen veil, then the copied interface descriptor
 // and the fill texture. g_face[4] is a copy of the first face, made in Init.
+// The reference's .data has an unreferenced 8-byte global between the face
+// array and the descriptor; VC6 drops a static that nothing references, so it
+// cannot be reproduced here and our g_texture takes that slot instead. The
+// descriptor still lands on the reference's address.
 static SHADER_FACE g_face[5];       // 0x100077d0
-static dword g_gap[2];              // 0x10007870
+static dword g_gap[2];              // 0x10007870 (dropped: unreferenced)
 static char g_interface[0xE4];      // 0x10007878
 static dword g_texture;             // 0x1000795c
 

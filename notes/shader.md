@@ -15,7 +15,7 @@ both are instruction-selection tie-breaks, and no statement is missing.
 | `vtable` | 3 tables, 100% |
 | `.text` | ref `0x4792`, ours `0x4782` (10 bytes short) |
 | `.rdata` | `0x89f` on both sides |
-| `.data` | `0xec0` on both sides |
+| `.data` | `0xec0` on both sides (the internal order of `g_face`/`g_interface`/`g_texture` differs by 8 bytes, see residues) |
 | `.reloc` | ref `0x5c2`, ours `0x5bc` |
 | toolchain | VS6 **SP3** (`0x0b/8447` module objects, **two** of them) + RTM `VC98\LIB`, `/ML`; Rich identical including counts, `COMPILER-MATCH` |
 
@@ -160,9 +160,18 @@ gained the `v09(float)` alpha; nothing else calls those slots and
    `level | (level << 8) | (level << 16)` gives the same value in the other
    register and cost 20 points. The one remaining difference is the loop
    bound: the instruction is the same `cmp eax, <end of the fifth face>`, but
-   our `.data` puts the two literals in the opposite order, so `g_face` sits 8
-   bytes later and reccmp renders the bound as `g_interface[16]` instead of
-   `g_interface[8]`. Same address, different symbol; nothing to fix in code.
+   our `.bss`/`.data` puts `g_texture` (4 bytes) before the face array where the
+   reference has it after the descriptor, so `g_face` sits 8 bytes later and
+   reccmp renders the bound as `g_interface[16]` instead of `g_interface[8]`.
+   The reference addresses are `g_face` `0x100077d0`, an unreferenced 8-byte
+   global at `0x10007870` (nothing in the image references it), `g_interface`
+   `0x10007878` and `g_texture` `0x1000795c`; ours are `g_texture` `0x100077d0`,
+   `g_face` `0x100077d8`, `g_interface` `0x10007878`. VC6 orders these statics
+   by size, not declaration order (moving `g_texture` to the top of the file
+   changes nothing), and it drops the unreferenced 8-byte global altogether, so
+   the reference's exact layout cannot be reproduced from source without
+   inventing a live variable. Same address, different symbol; `.data` is
+   `0xec0` on both sides.
 3. **`ProcessMessage` 78.79.** The type-`0x4046` test comes first in our
    source, so the first `cmp` is `0x4046`; the reference tests `0x0D` first and
    jumps over the `0x4046` body. The reference also keeps `&message->reserved`
