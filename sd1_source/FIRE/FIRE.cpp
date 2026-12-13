@@ -1,4 +1,5 @@
 #include <windows.h>
+#include <math.h>
 #include "FIRE.h"
 
 FIRE_BASE::FIRE_BASE()
@@ -86,13 +87,50 @@ dword FIRE::Init(void * api)
     return 1;
 }
 
-// The three large bodies are the next step; their reference sizes are
-// ProcessMessage 427 B (0x10001350), f4 294 B (0x10001220) and Realize 850 B
-// (0x10001500). The decoded shape lives in notes/fire.md.
 dword FIRE::ProcessMessage(MESSAGE * message)
 {
-    (void)message;
-    return 0;
+    if (!message)
+        return 0;
+
+    MESSAGE_HEAD head = message->head;
+    dword * values = (dword *)&message->reserved;
+
+    if (head.type == 0x0E)
+    {
+        dword id = *values++;
+
+        m_20 = id;
+        if (id == (dword)-1)
+            m_timer = -1;
+
+        m_pos.x = *(float *)values++;
+        m_pos.y = *(float *)values++;
+        m_pos.z = *(float *)values;
+
+        FIRE_NODE * node = (FIRE_NODE *)((VAPI *)m_api)->v40(id);
+        if (node)
+        {
+            float cy = (float)cos(node->ay);
+            float sy = (float)sin(node->ay);
+            float cx = (float)cos(node->ax);
+            float sx = (float)sin(node->ax);
+            float cz = (float)cos(node->az);
+            float sz = (float)sin(node->az);
+
+            float dx = m_pos.x - node->x;
+            float dy = m_pos.y - node->y;
+            float dz = m_pos.z - node->z;
+
+            m_pos.x = (sz * sx * cy - cz * sy) * dz + (sz * sx * sy + cz * cy) * dx + sz * cx * dy;
+            m_pos.y = (cz * sx * cy + sz * sy) * dz + (cz * sx * sy - sz * cy) * dx + cz * cx * dy;
+            m_pos.z = cx * cy * dz + cx * sy * dx + (-sx) * dy;
+        }
+    }
+
+    m_dir.x = 0.0f;
+    m_dir.y = 1.0f;
+    m_dir.z = 0.0f;
+    return 1;
 }
 
 dword FIRE::f4(dword a, dword b)

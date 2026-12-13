@@ -1,10 +1,9 @@
 # FIRE - first round in progress
 
-Status: **IN PROGRESS** (2026-12-13). 16 module functions, the frame and `Init`
-are exact; the three large bodies are decoded but **not implemented yet**:
-`ProcessMessage` (427 B, 0x10001350), `f4` (294 B, 0x10001220) and `Realize`
-(850 B, 0x10001500). Accuracy **91.82%**, Progress **75.62%**, Implemented
-14/17 (the three bodies are stubs).
+Status: **IN PROGRESS** (2026-12-13). 16 module functions; the frame, `Init`
+and `ProcessMessage` (427 B, 0x10001350, 0.7952) are in; `f4` (294 B,
+0x10001220) and `Realize` (850 B, 0x10001500) are still stubs. Accuracy
+**91.55%**, Progress **80.10%**, Implemented 15/16.
 
 ## Numbers (current)
 

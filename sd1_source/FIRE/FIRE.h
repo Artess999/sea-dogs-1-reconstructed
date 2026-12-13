@@ -30,6 +30,16 @@ struct FIRE_PARTICLE
     float pad20;       // +0x20
 };
 
+// The engine node a fire is attached to: the angles at +0x104 and the
+// translation at +0xB4 that ProcessMessage rotates the position through.
+struct FIRE_NODE
+{
+    char  pad0[0xB4];      // +0x000
+    float x, y, z;         // +0x0B4
+    char  pad1[0x104 - 0xC0];
+    float ax, ay, az;      // +0x104
+};
+
 class FIRE_BASE : public Entity
 {
 public:
