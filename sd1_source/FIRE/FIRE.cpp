@@ -137,7 +137,32 @@ dword FIRE::f4(dword a, dword b)
 {
     (void)a;
     (void)b;
-    return 0;
+
+    FIRE_VEC3 pos = m_pos;
+    dword out = 0;
+
+    m_service->v36(&pos, &out);
+
+    m_service->v27(0x1B, 1);
+    m_service->v27(0x13, 0x0A);
+    m_service->v27(0x14, 2);
+    m_service->v27(0x0E, 0);
+
+    for (long i = 49; i >= 0; --i)
+    {
+        FIRE_PARTICLE * p = &m_particles[i];
+
+        if (p->life < 1.0f)
+        {
+            int n = (int)(p->life * 12.0f);
+
+            m_service->v11(p->pos.x, p->pos.y, p->pos.z, 0.07f, m_handle, 1.0f, 4, 4, n);
+        }
+    }
+
+    m_service->v27(0x0E, 1);
+    m_service->v27(0x1B, 0);
+    return 1;
 }
 
 dword FIRE::Realize(dword delta)

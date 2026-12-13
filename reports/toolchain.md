@@ -48,7 +48,7 @@ exist yet, so only the reference side is measured.
 | `Fakels_Group` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `FALL` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `FANTOMS` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
-| `FIRE` | COUNT-DIFF | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | 0xa1fe8 40/39, 0xe1c83 10/9 |
+| `FIRE` | COUNT-DIFF | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | 0xa1fe8 40/39 |
 | `FIRE1` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `Fire2` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `Fire_Candle2` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
