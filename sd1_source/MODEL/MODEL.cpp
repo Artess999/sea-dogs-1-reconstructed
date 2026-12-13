@@ -79,7 +79,7 @@ dword MODEL::ProcessMessage(MESSAGE * message)
     if (!message)
         return 0;
 
-    MODEL_PAYLOAD * payload = (MODEL_PAYLOAD *)&message->reserved;
+    dword * values = (dword *)&message->reserved;
     MESSAGE_HEAD head = message->head;
 
     switch (head.type)
@@ -93,7 +93,7 @@ dword MODEL::ProcessMessage(MESSAGE * message)
             m_flags &= ~2;
         }
 
-        if ((m_handle = ((VAPI *)m_158)->v06(1, &payload->pos.y)) >= 0)
+        if ((m_handle = ((VAPI *)m_158)->v06(1, &values[1])) >= 0)
         {
             m_flags |= 2;
             m_134 = (float)((SERVICE *)m_15C)->v19(m_handle, m_11C, m_110);
@@ -104,23 +104,31 @@ dword MODEL::ProcessMessage(MESSAGE * message)
     }
     case 0x1B:
     {
-        m_pos = payload->pos;
-        m_dir = payload->dir;
+        m_pos.x = *(float *)&values[1];
+        m_pos.y = *(float *)&values[2];
+        m_pos.z = *(float *)&values[3];
+
+        values += 1;
+        values += 4;
+
+        m_dir.x = *(float *)&values[0];
+        m_dir.y = *(float *)&values[1];
+        m_dir.z = *(float *)&values[2];
         return 0;
     }
     default:
     {
-        if (m_34 >= 0)
-        {
-            Entity * target = (Entity *)((VAPI *)m_158)->v40(m_34);
-            if (target)
-            {
-                dword id = m_id;
-                message->head.source = id;
-                message->head.command = id;
-                target->ProcessMessage(message);
-            }
-        }
+        if (m_34 < 0)
+            return 0;
+
+        Entity * target = (Entity *)((VAPI *)m_158)->v40(m_34);
+        if (!target)
+            return 0;
+
+        dword id = m_id;
+        message->head.source = id;
+        message->head.command = id;
+        target->ProcessMessage(message);
         return 0;
     }
     }

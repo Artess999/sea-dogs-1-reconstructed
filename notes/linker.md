@@ -1,17 +1,17 @@
 # Linker - first round record
 
 Status: **IN PROGRESS** (2026-12-13). 16 module functions, all implemented,
-Accuracy **99.17%**, Progress **99.17%**, Implemented 16/16. `datacmp` 0 issues;
+Accuracy **99.44%**, Progress **99.44%**, Implemented 16/16. `datacmp` 0 issues;
 `verexp` empty; all three vtables 100; `.text` **0x4472 = the reference**,
 `.rdata`/`.data`/`.reloc` identical; Rich set identical including counts
 (`COMPILER-MATCH`). Thirteen module rows are exact. Residues: `Init` 0.9600,
-`ProcessMessage` 0.8667, `Realize` 0.8806.
+`ProcessMessage` 0.9111, `Realize` 0.8806.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.17%**, Progress **99.17%**, Implemented 16/16 |
+| `reccmp --nolib` | Accuracy **99.44%**, Progress **99.44%**, Implemented 16/16 |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
@@ -41,7 +41,7 @@ crosscheck ok (22 IDA-only).
 | 0x10001130 | `CreateEntity` (`new 0x178`) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10001160 | deleting destructor (32 B) | `??_GLINKER@@UAEPAXI@Z` | 100 |
 | 0x10001180 | `Init` (101 B) | `?Init@LINKER@@UAEKPAX@Z` | 96.00 |
-| 0x100011f0 | `ProcessMessage` (150 B) | `?ProcessMessage@LINKER@@UAEKPAUMESSAGE@@@Z` | 86.67 |
+| 0x100011f0 | `ProcessMessage` (150 B) | `?ProcessMessage@LINKER@@UAEKPAUMESSAGE@@@Z` | 91.11 |
 | 0x10001290 | `Update` (183 B) | `?Update@LINKER@@QAEXXZ` | 100 |
 | 0x10001350 | `Realize` (221 B) | `?Realize@LINKER@@UAEKK@Z` | 88.06 |
 
@@ -87,11 +87,11 @@ stores only its own vptr.
 
 - `Init` 0.9600: the reference stores `m_170 = api` after `push 2`, ours before
   it - a one-instruction schedule tie-break, everything else identical.
-- `ProcessMessage` 0.8667: the message fields are copied with a dword cursor
-  (`*values++`), which reproduces the reference's `add eax,4` chain, but VC6
-  still materialises the payload offset as `[eax+0x10]` plus one extra `add`
-  instead of hoisting `message + 0x10` before the branch. Logic and call order
-  are identical.
+- `ProcessMessage` 0.9111: the natural shape (see `notes/model.md`) is in
+  place - the cursor is hoisted (`add eax,0x10` before the head copy), the
+  fields are read with `*values++`. What is left is the scheduler putting the
+  second load before the `add` in the reference (`load [eax+4]` then `add
+  eax,4`) and after it in ours. Same instructions, same order of effects.
 - `Realize` 0.8806: only the FPU term order inside the three products differs
   (the reference loads the `y` term first in all three axes); the instruction
   set and the result are the same.

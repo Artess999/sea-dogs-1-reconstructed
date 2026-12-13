@@ -79,12 +79,10 @@ dword LINKER::Init(void * api)
 dword LINKER::ProcessMessage(MESSAGE * message)
 {
     MESSAGE_HEAD head = message->head;
-    LINKER_MESSAGE * payload = (LINKER_MESSAGE *)&message->reserved;
+    dword * values = (dword *)&message->reserved;
 
     if (head.type == 0x0E)
     {
-        dword * values = (dword *)&payload->reserved;
-
         m_158 = *values++;
         m_160 = *values++;
         m_164.x = *(float *)values++;

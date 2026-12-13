@@ -256,8 +256,8 @@ Per-row evidence lives in `notes/<target>.md`; the live numbers come from
 | `WS_BUTTON` | 96.66 / 90.61: `SetText` 0.8456, `ProcessMessage` 0.8571, `f5` 0.8929, `f4` 0.9252, `Realize` 0.9839; derived table one slot |
 | `WS_VCHECK` | `Init` 0.9539, `ProcessMessage` 0.8834 |
 | `WS_PROGRESS` | `ProcessMessage` 0.7447, `Init` 0.8989, `SetText` 0.9773; CRTs, data and vtables clean |
-| `MODEL` | `ProcessMessage` 0.6080 (register allocation: the reference keeps `message`/payload in `ebx`/`edi`); everything else exact |
-| `Linker` | `Init` 0.9600 (store position), `ProcessMessage` 0.8667 (payload offset not hoisted), `Realize` 0.8806 (FPU term order); `.text` equals the reference, 16/16 at 99.17 |
+| `MODEL` | `ProcessMessage` 0.9255 (id reload/schedule in the forward branch); everything else exact, 15/15 at 99.50 |
+| `Linker` | `Init` 0.9600 (store position), `ProcessMessage` 0.8667 (payload offset not hoisted), `Realize` 0.8806 (FPU term order); `.text` equals the reference, 16/16 at 99.44 |
 
 ## Appendix: metric definitions
 

@@ -1,15 +1,15 @@
 # MODEL - first round record
 
 Status: **IN PROGRESS** (2026-12-13). 15 module functions, all implemented,
-Accuracy **97.39%**, Progress **97.39%**, Implemented 15/15. `datacmp` 0 issues;
+Accuracy **99.50%**, Progress **99.50%**, Implemented 15/15. `datacmp` 0 issues;
 `verexp` empty; all three vtables 100; Rich set identical including counts
-(`COMPILER-MATCH`). Fourteen rows are exact. Residue: `ProcessMessage` 0.6080.
+(`COMPILER-MATCH`). Fourteen rows are exact. Residue: `ProcessMessage` 0.9255.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.39%**, Progress **97.39%**, Implemented 15/15 |
+| `reccmp --nolib` | Accuracy **99.50%**, Progress **99.50%**, Implemented 15/15 |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
@@ -39,7 +39,7 @@ crosscheck ok (22 IDA-only).
 | 0x10001130 | `CreateEntity` (`new 0x160`) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10001160 | deleting destructor (32 B) | `??_GMODEL_BASE@@UAEPAXI@Z` | 100 |
 | 0x10001180 | `Init` (79 B) | `?Init@MODEL@@UAEKPAX@Z` | 100 |
-| 0x100011d0 | `ProcessMessage` (347 B) | `?ProcessMessage@MODEL@@UAEKPAUMESSAGE@@@Z` | 60.80 |
+| 0x100011d0 | `ProcessMessage` (347 B) | `?ProcessMessage@MODEL@@UAEKPAUMESSAGE@@@Z` | 92.55 |
 | 0x10001330 | `m_158 = state; return 0` | `?CreateState@MODEL@@UAEKKK@Z` | 100 |
 
 Vtables: **0x10006098** `MODEL_BASE` (11 slots), **0x100060c4** `Entity`
@@ -81,13 +81,46 @@ Vtables: **0x10006098** `MODEL_BASE` (11 slots), **0x100060c4** `Entity`
 
 ## Residue
 
-- `ProcessMessage` 0.6080. The logic matches instruction for instruction; the
-  difference is register allocation: the reference keeps `message` in `ebx` and
-  the payload pointer (`message + 0x10`) in `edi`, while VC6 rematerializes that
-  `lea` from `edi = message` in our build, which also turns the `0x1B` copy into
-  a `lea` pair instead of the reference's direct `[edi+4]` / `[edi+0x14]`
-  loads. Const-qualifying the parameter changes the mangled name, so it is not a
-  way out; a new witness would have to make VC6 keep the payload pointer.
+- `ProcessMessage` 0.9255. The body is the reference's; what is left is the
+  schedule inside the forward branch (`mov edx,[eax]` before `push ebx`, the
+  order of the `head.source`/`head.command` stores) and one reload of `m_id`.
+
+## The ProcessMessage shape (found on Linker, confirmed here)
+
+The reference bodies are not written with a struct pointer. The shape that
+reproduces them is a **dword cursor declared before the head copy and mutating**:
+
+```c
+MESSAGE_HEAD head = message->head;
+dword * values = (dword *)&message->reserved;   // message + 0x10
+
+switch (head.type) {
+case 0x1B:                       // 0x1A hands the caller &values[1]
+    m_pos.x = *(float *)&values[1];
+    ...
+    values += 1;                 // skip to the second block
+    values += 4;
+    m_dir.x = *(float *)&values[0];
+    ...
+}
+```
+
+Two facts make or break the match, and both were measured:
+
+- **Cursor, not cast.** `dword *values` that is incremented (`*values++`,
+  `values += n`) forces VC6 to keep `message + 0x10` in a register; a struct
+  pointer plus a struct copy (`*(VEC3 *)x = y`) makes the compiler rematerialize
+  the offset and copy through `lea`/displacements instead. The cursor moved
+  this row from 0.6080 to 0.85+ on its own.
+- **Guard clauses, not nesting.** `if (m_34 < 0) return 0;` then the body, then
+  `if (!target) return 0;`, reproduces the reference's `jge`-over-the-return
+  block layout. `if (m_34 >= 0) { ... }` inverts the test and moved the row
+  0.8525 -> 0.9255.
+
+With the cursor in place the register allocation falls out identical: the
+reference keeps `message` in `ebx` and the payload in `edi`, and so does the
+build now.
+
 
 ## ICF naming
 
