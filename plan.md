@@ -257,7 +257,7 @@ Per-row evidence lives in `notes/<target>.md`; the live numbers come from
 | `WS_PROGRESS` | `ProcessMessage` 0.7447, `Init` 0.8989, `SetText` 0.9773; CRTs, data and vtables clean |
 | `MODEL` | `ProcessMessage` 0.9255 (id reload/schedule in the forward branch); everything else exact, 15/15 at 99.50 |
 | `Linker` | `Init` 0.9600 (store position), `ProcessMessage` 0.9111 (payload offset not hoisted), `Realize` 0.8806 (FPU term order); `.text` equals the reference, 16/16 at 99.44 |
-| `FIRE` | `f4` 0.6776 (draw-call schedule), `ProcessMessage` 0.7952 (FPU rotation order), `Realize` 0.7758 (temp copy, loop pointer base); everything else exact, 16/16 at 95.30 |
+| `FIRE` | `f4` 0.6776 (draw-call schedule), `ProcessMessage` 0.8320 (FPU rotation order, store interleave), `Realize` 0.7758 (temp copy, loop pointer base); everything else exact, 16/16 at 95.53 |
 
 ## Appendix: metric definitions
 

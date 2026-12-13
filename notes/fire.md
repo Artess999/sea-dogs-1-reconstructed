@@ -1,7 +1,7 @@
 # FIRE - first round record
 
 Status: **IN PROGRESS** (2026-12-13). 16 module functions, all implemented,
-Accuracy **95.30%**, Progress **95.30%**, Implemented 16/16. `datacmp` 0 issues;
+Accuracy **95.53%**, Progress **95.53%**, Implemented 16/16. `datacmp` 0 issues;
 `verexp` empty; all three vtables 100; Rich set identical including counts
 (`COMPILER-MATCH`). `.rdata`/`.data`/`.reloc` match the reference; `.text` is
 `0x4882` against `0x48e2` (96 bytes, body ordering and the three residues
@@ -11,7 +11,7 @@ below). Structure audit: `gap-unexplained` 0, 0 strong structure-only starts.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **95.30%**, Progress **95.30%**, Implemented 16/16 |
+| `reccmp --nolib` | Accuracy **95.53%**, Progress **95.53%**, Implemented 16/16 |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
@@ -21,7 +21,7 @@ below). Structure audit: `gap-unexplained` 0, 0 strong structure-only starts.
 
 Rows at 100: the constructor, both class tables, every Entity stub,
 `FIRE_BASE::Init/Set6/SetValue/f4`, the base `Realize` stub, the factory and
-`FIRE::Init`. Residues: `f4` 0.6776, `ProcessMessage` 0.7952, `Realize` 0.7758.
+`FIRE::Init`. Residues: `f4` 0.6776, `ProcessMessage` 0.8320, `Realize` 0.7758.
 
 The reference calls `_rand` and `__ftol` directly; both are now LIBRARY rows
 (0x100018f3 / 0x100018cc), without which every call site showed as
@@ -50,7 +50,7 @@ body.
 | 0x10001150 | `CreateEntity`, `new 0x880`, **no argument** | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
 | 0x10001180 | `Init` (146 B) | `?Init@FIRE@@UAEKPAX@Z` | 100 |
 | 0x10001220 | `f4` (294 B) | `?f4@FIRE@@UAEKKK@Z` | 67.76 |
-| 0x10001350 | `ProcessMessage` (427 B) | `?ProcessMessage@FIRE@@UAEKPAUMESSAGE@@@Z` | 79.52 |
+| 0x10001350 | `ProcessMessage` (427 B) | `?ProcessMessage@FIRE@@UAEKPAUMESSAGE@@@Z` | 83.20 |
 | 0x10001500 | `Realize` (850 B) | `?Realize@FIRE@@UAEKK@Z` | 77.58 |
 
 Vtables: **0x10006098** `FIRE_BASE` (11 slots), **0x100060c4** `Entity`
@@ -106,8 +106,11 @@ Vtables: **0x10006098** `FIRE_BASE` (11 slots), **0x100060c4** `Entity`
 - `f4` 0.6776: the draw call's argument schedule and the record walk still
   differ (the reference keeps the device-state calls' register reuse); the
   logic and the constants are the same.
-- `ProcessMessage` 0.7952: the rotation's FPU evaluation order (the reference
-  keeps six sin/cos values on the stack) and the node-id reload.
+- `ProcessMessage` 0.8320: the cursor is declared inside the branch
+  (`mov ecx,[eax+0x10]; add eax,0x10`) and the id is read through `m_20`
+  (that reproduces the reference's `mov edx,ecx` copy before the compare).
+  What is left is the FPU evaluation order and the store interleave for
+  `m_pos.y/z` (branch distances differ, the bodies are identical).
 - `Realize` 0.7758: the position copy is field by field (`pos.x = m_pos.x;`)
   instead of a struct assignment, which put the values on the same stack slots
   the reference uses, but the reference also goes through a temp (`fld`/`fstp`

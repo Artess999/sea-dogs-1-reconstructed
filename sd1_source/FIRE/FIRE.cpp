@@ -94,21 +94,20 @@ dword FIRE::ProcessMessage(MESSAGE * message)
         return 0;
 
     MESSAGE_HEAD head = message->head;
-    dword * values = (dword *)&message->reserved;
 
     if (head.type == 0x0E)
     {
-        dword id = *values++;
+        dword * values = (dword *)&message->reserved;
 
-        m_20 = id;
-        if (id == (dword)-1)
+        m_20 = *values++;
+        if (m_20 == (dword)-1)
             m_timer = -1;
 
         m_pos.x = *(float *)values++;
         m_pos.y = *(float *)values++;
         m_pos.z = *(float *)values;
 
-        FIRE_NODE * node = (FIRE_NODE *)((VAPI *)m_api)->v40(id);
+        FIRE_NODE * node = (FIRE_NODE *)((VAPI *)m_api)->v40(m_20);
         if (node)
         {
             float cy = (float)cos(node->ay);
