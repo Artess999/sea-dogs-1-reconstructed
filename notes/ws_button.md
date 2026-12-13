@@ -11,7 +11,7 @@ next round.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **90.17%**, Progress **73.26%**, Implemented 13/16 |
+| `reccmp --nolib` | Accuracy **93.61%**, Progress **73.26%**, Implemented 13/16 |
 | toolchain | reference has **two** module objects (0x0b/8447) and **5** LNK 5.12 entries (0x13/8034) against 3 in the other WS modules; fingerprint SP3 |
 
 ## Inventory
@@ -20,7 +20,7 @@ next round.
 
 | ref address | body | our symbol | row |
 |---|---|---|---|
-| 0x10001000 | `RECT_F::IsInside(long, long)` (62 B) | `?IsInside@RECT_F@@QAEKJJ@Z` | 60.38 |
+| 0x10001000 | `RECT_F::IsInside(long, long)` (62 B) | `?IsInside@RECT_F@@QAEKJJ@Z` | 100 |
 | 0x10001040 | `CreateEntity` (`new 0x10F4`) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10001070 | `WS_BOX::Set(RECT_F)` (207 B) | `?Set@WS_BOX@@QAEXURECT_F@@@Z` | 100 |
 | 0x10001140 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | unlisted (perfect LIBRARY-style row) |
@@ -34,7 +34,7 @@ next round.
 | 0x100013f0 | slot 4, draw pass (503 B) | `?f4@WS_BUTTON@@UAEKKK@Z` | 70.31 |
 | 0x100015f0 | `SetText` (291 B) | `?SetText@WS_BUTTON@@QAEXXZ` | 84.56 |
 | 0x10001720 | `ProcessMessage` (503 B) | `?ProcessMessage@WS_BUTTON@@UAEKPAUMESSAGE@@@Z` | 85.08 |
-| 0x10001940 | slot 5, mouse (383 B) | `?f5@WS_BUTTON@@UAEKKKK@Z` | 84.07 |
+| 0x10001940 | slot 5, mouse (383 B) | `?f5@WS_BUTTON@@UAEKKKK@Z` | 89.29 |
 
 Vtable at **0x100060a0** (Entity's at 0x100060c4): slot 0 = the deleting
 destructor (0x100011a0), 1 = `Init`, 2/7 = the folded `ret 4` body, 3 =
@@ -128,10 +128,27 @@ and both the rows and the table line up. `Update` (0x10001070) and `SetText`
   `m_data`); 0x386 and 0x389 are the default. The tail of every other case is
   `SetText()`.
 
+## Two shapes that mattered
+
+- **`IsInside` is one short-circuit condition**, not four early returns:
+  `if (x < left || x > right || y < top || y > bottom) return 0;` gives the
+  reference's single `return 0` block, entered through an `fstp st` only from the
+  first test (the one that still has `x` in `st(0)` after `fcom`). Four separate
+  `if (...) return 0;` score 0.6038; the single condition is 1.0000.
+- **`f5`'s press case is two statements**, not a ternary: `m_10BC = 1;` then
+  `if (msg == 0x204) m_10BC = 10;`. The ternary makes VC6 compute the value
+  arithmetically (`sub/neg/sbb/and 0xfffffff7/add 0xa`) and the row sat at
+  0.8407; the branch form is 0.8929.
+- Tried and **reverted** in `f4`: hoisting `long fontH = *(long *)(g_widget +
+  0x1314)` to the top of the function. It was meant to fill the one dword by
+  which our frame (0xE4) is smaller than the reference's (0xE8), but it drops the
+  row from 0.7031 to 0.5455 because the reference loads the widget only on the
+  flag-4 path.
+
 ## Next
 
-1. Tighten the five remaining rows: `f4` 70.31, `IsInside` 60.38, `f5` 84.07,
-   `SetText` 84.56, `Delete` 89.36, `ProcessMessage` 85.08.
+1. Tighten the five remaining rows: `f4` 70.31 (uniform 4-byte frame shift),
+   `f5` 89.29, `SetText` 84.56, `Delete` 89.36, `ProcessMessage` 85.08.
 2. The three base-stub rows need `entity.h` to emit `Entity::Init`,
    `Entity::f5` and `Entity::Delete` in this module (or the catalogue to accept
    their absence as debt).

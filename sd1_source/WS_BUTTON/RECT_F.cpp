@@ -2,21 +2,12 @@
 // body in .text is the rectangle hit test at 0x10001000.
 #include "d_types.h"
 
-// Inclusive bounds on both axes: x < left, x > right, y < top and y > bottom all
-// reject; the reference leaves the first comparison's st(0) with `fstp st` on the
-// reject path, so the four tests are separate statements.
+// Inclusive bounds on both axes, written as one short-circuit condition: the
+// reference jumps every failed test to a single `return 0`, and only the first
+// (which still has x in st(0) after `fcom`) enters through an `fstp st`.
 dword RECT_F::IsInside(long x, long y)
 {
-    if (x < left)
-        return 0;
-
-    if (x > right)
-        return 0;
-
-    if (y < top)
-        return 0;
-
-    if (y > bottom)
+    if (x < left || x > right || y < top || y > bottom)
         return 0;
 
     return 1;

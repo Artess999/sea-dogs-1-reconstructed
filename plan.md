@@ -101,7 +101,7 @@ Per-row evidence lives in `notes/<target>.md`; the live numbers come from
 | `WS_VRADIO` | `ProcessMessage` 0.8501, `Init` 0.9527 |
 | `WS_VMENU` | `ProcessMessage` 0.8555 (frame 4 low), `Init` 0.9350 |
 | `WS_BACKGROUND` | `QuadBand` 0.3238 (schedule only), `QuadInit` 0.3966, `Init` 0.7960, `DrawFrame` 0.8583, `ProcessMessage` 0.9542; CRTs clean |
-| `WS_BUTTON` | 90.17 / 73.26: `f4` 0.7031, `IsInside` 0.6038, `f5` 0.8407, `SetText` 0.8456, `Delete` 0.8936; base stubs unemitted |
+| `WS_BUTTON` | 93.61 / 73.26: `f4` 0.7031 (frame 4 low), `SetText` 0.8456, `ProcessMessage` 0.8508, `f5` 0.8929, `Delete` 0.8936; base stubs unemitted |
 | `WS_VCHECK` | `Init` 0.9539, `ProcessMessage` 0.8834 |
 
 ## Appendix: metric definitions

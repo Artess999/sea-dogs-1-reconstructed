@@ -298,7 +298,11 @@ dword WS_BUTTON::f5(dword msg, dword a, dword b)
         m_10A0 = -300;
         m_10A4 = 0;
         m_108C = 2;
-        m_10BC = (msg == 0x204) ? 10 : 1;
+        m_10BC = 1;
+
+        if (msg == 0x204)
+            m_10BC = 10;
+
         return 0;
     }
 
