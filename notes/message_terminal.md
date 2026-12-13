@@ -146,3 +146,46 @@ they are absent from the PDB until their callers exist — do not read that as
 missing source.
 
 
+
+## Reconstruction notes for the four remaining bodies (next run)
+
+These are the decoded shapes; the reference asm is in
+`ref/rea/ida/MESSAGE_TERMINAL/asm/`.
+
+### `ProcessMessage(LPBYTE)` 0x10001a90 (452 B)
+
+Head copy, `if (head.type != 0x0E) return 0`. Text pointer = `(char *)msg + 0x14`.
+If `m_798 < 3`: `strcpy(&m_498[m_798 << 8], text); ++m_798;` else shift lines 0
+and 1 up (`strcpy(&m_498[i<<8], &m_498[(i+1)<<8])` for i=0,1) and
+`strcpy(&m_498[2<<8], text)`. Then `m_7A8 = 0;` and for each of `m_798` lines:
+`api v17(m_94, line)` (slot 0x44), `api v88(m_94)` (0x160), `h = api v93(line)`
+(0x174) `+ 2`, `m_7A8 = max(m_7A8, h)`. Catch logs
+`MESSAGE_TERMINAL::ProcessMessage(LPBYTE ...` and rethrows (typed + `...`).
+
+### `Realize(DWORD,long)` 0x10001c70 (959 B)
+
+`if (m_7A4) return 0;` then `api slot 0x84(-1.0f, &f)`; when `m_79C == 0` and
+`f != dbl_10009228`, return 0. Four texture ids {0x17,0x1B,0x12,0x11} are
+switched on with `v28(id,&old)`/`v27(id,flag)` for flags {8,0,1,1}, then
+`v27(0x17,8)`. If `f > 1.0` draw panel3, if `f == flt_10009224` draw panel2.
+When `m_79C` is set, the clip state of `m_7A0+0x94` decides an `OffsetRect(&rc,
+0x42, 0)` shift, `panel0.SetRect(&m_rect)`, then panel1 at `m_488` with the
+`0xFA`/`0x172` height thresholds and a second `0x78` shift. The text loop uses
+`v17`, `v88`, `v93` per line (slot 0x178 for the draw, 0x170 for the line
+height), then the texture states are restored (slot 0x6C) and the clip is
+published with `v58` (0x58) / `v88` (0x160) / slot 0x168. Catch logs
+`MESSAGE_TERMINAL::Realize(DWORD DeltaTime,long viewport_code)`.
+
+### `Init(void *)` 0x100014c0 (1225 B)
+
+`g_log = api v12()` (slot 0x30); `m_88 = api v60(-1)` (0xF0); `g_keytable =
+Event(m_88, 0xBD4, 3, 0, 0)` (cdecl slot 0xB8); `m_serviceA = v59(v50(), 2)`,
+`m_serviceB = v59(v50(), 3)` (0xC8/0xEC, two-argument form); `m_flags |= 1`;
+`m_50 = m_7A0 = Event(m_88, 0xBC5, 5, m_id, 0)`; `v29(&size)`; then four
+`SetupTextured` calls with `v06` textures "icons\message_terminal.tf",
+"icons\message_terminal_ext.tf", "icons\time_a.tf",
+"icons\uskorenie_frame1.tf"; `m_94 = api slot 0x15C(3, 0xA, "arial")`;
+`memset(m_498, 0, 0x300)`; `m_79C = 1; m_798 = 0`; `v62(1, m_id, 0)`. Rects via
+`OffsetRect` on the screen size. Two catches: typed (logs the exception object
+then the name) and `...` (name only), both rethrow.
+
