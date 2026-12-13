@@ -9,7 +9,7 @@ class SERVICE
 public:
     virtual ~SERVICE();
     virtual dword v01(char * name, float * pos, dword a);
-    virtual void v02();
+    virtual dword v02(dword handle, dword part, float * pos);
     virtual void v03(dword a, dword b);
     virtual void v04();
     virtual void v05();
