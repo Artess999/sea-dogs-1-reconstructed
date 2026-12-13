@@ -92,9 +92,41 @@ Textures loaded in Init: `icons\message_terminal.tf`,
 `icons\message_terminal_ext.tf`, `icons\time_a.tf`,
 `icons\uskorenie_frame1.tf`; font `arial`.
 
-## Frame in place (second increment)
+## Panel layer
 
-`sd1_source/MESSAGE_TERMINAL/` now has the class and the four small bodies:
+The panel layout is resolved: `MT_PANEL` is `{ SERVICE *m_owner; MT_FACE
+m_face[6]; long m_handle; RECT m_rectA, m_rectB, m_rectC; }` = 0xF8, with
+`MT_FACE` exactly the `WS_FACE` shape (`x,y,u,v,color,back,a,b`). The six faces
+are two triangles at +0x04 and +0x64 — the two `service v12` calls in `Draw`
+pass `&m_face[0]` and `&m_face[3]`, and the geometry writes at +0x1C/+0x20
+(face0 a/b), +0x24/+0x28 (face1 x/y), … fit that structure with no overlap.
+
+Implemented in this increment: `MT_KEYTABLE::Find` (94.44% — links now that f5
+calls it), `MT_PANEL::Setup` (`0x10001060`), `MT_PANEL::SetRect` (`0x10001300`)
+and `MT_PANEL::Draw` (`0x10001390`) — the last three are dropped by `/OPT:REF`
+until `Init` constructs the panels, so they have no row yet. `f5`
+(`ProcessMessage(DWORD,DWORD,DWORD)`) is implemented with the key-table logic
+(34.78%; the residue is the try/catch EH shape and the catch block's
+`g_log->v01` calls, which still need the reference's log interface).
+
+Gradient constants in `.rdata`: `0x100090f4` = 0.4, `0x100090f0` = 1.0; the
+faces use `k = 0.4 / (bottom - left)`, with `k`/`k+1` alternating per face.
+
+Current measured state: **14/21 rows, Accuracy 70.49%, Progress 46.99%**
+(`reports/reccmp/MESSAGE_TERMINAL.json`). Remaining bodies: `SetupTextured`
+(`0x100011b0`, 334 B), `Init` (`0x100014c0`, 1225 B), `ProcessMessage`
+(`0x10001a90`, 452 B), `f4` (`0x10001c70`, 959 B), plus the f5 catch block and
+the `CreateEntity` ctor-unwind frame.
+
+`vapi.h` gained slots 65..89 (`v89(dword)` for the destructor's `0x164`
+release) and `v12`/`v60` return/argument types for `Init`; no other target
+calls them.
+
+## Frame and CreateEntity
+
+The class is `MESSAGE_TERMINAL` with four separate `MT_PANEL` members at
++0x98/+0x190/+0x288/+0x380 (an array makes VC6 emit a construction loop instead
+of the reference's four unrolled `lea ecx`/`call` pairs).
 
 | ref address | body | our build |
 |---|---|---|
@@ -103,25 +135,14 @@ Textures loaded in Init: `icons\message_terminal.tf`,
 | 0x10001460 | `~MESSAGE_TERMINAL` (90 B) | 90 B |
 | 0x100020b0 | scalar deleting destructor (30 B) | compiler-generated, calls the dtor |
 
-The class is `MESSAGE_TERMINAL` with `MT_PANEL` members at +0x98/+0x190/+0x288/
-+0x380 (four separate members — an array makes VC6 emit a construction loop
-instead of the reference's four unrolled `lea ecx`/`call` pairs). `vapi.h`
-gained slots 65..89 (`v89(dword)` for the destructor's `0x164` release) and
-`v12`/`v60` return/argument types for `Init`; no other target calls them.
-
 Open frame question: the reference's `CreateEntity` keeps the ctor EH frame
 (`mov [esp+var_10],esi`, state byte 1..4 per panel, `SEH_*`), which VC6 emits
 when a member of the constructed object is unwindable. A user-defined empty
 `MESSAGE_TERMINAL()` instead emits a separate ctor body (the reference has
-none), so the next attempt is a non-trivial `MT_PANEL` destructor (or the
-reference's real ctor body) rather than a declared ctor.
+none); a non-trivial `MT_PANEL` destructor was tried and did not trigger it.
 
-Still to implement: `0x10001060`, `0x100011b0`, `0x10001300`, `Init`, `f4`
-(`0x10001c70`), `f5` (`0x10001990`), `ProcessMessage` (`0x10001a90`).
-
-Gotcha: `MT_KEYTABLE::Find` (`0x10001000`) and `MT_PANEL::Draw` (`0x10001390`)
-are implemented but the linker's `/OPT:REF` drops them until their callers
-(`f5`, `Init`) exist, so they do not appear in the PDB yet — do not read that
-as missing source.
+Gotcha: helper bodies that no linked body calls are dropped by `/OPT:REF`, so
+they are absent from the PDB until their callers exist — do not read that as
+missing source.
 
 

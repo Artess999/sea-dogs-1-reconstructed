@@ -7,21 +7,37 @@
 #include "vapi.h"
 #include "service.h"
 
+// One vertex of the six-vertex quads the panels draw from: position, texture
+// coordinate, colours and the two gradient factors (same shape as the other
+// WS modules' WS_FACE).
+struct MT_FACE
+{
+    float x;         // +0x00
+    float y;         // +0x04
+    float u;         // +0x08
+    float v;         // +0x0C
+    dword color;     // +0x10
+    dword back;      // +0x14
+    float a;         // +0x18
+    float b;         // +0x1C
+};
+
 // One of the four framed panels the terminal is built from. 0xF8 bytes: the
-// owner pointer, the six-vertex face array, the handle and three rectangles.
+// owner service, six faces (two triangles), the handle and three rectangles.
 struct MT_PANEL
 {
     SERVICE * m_owner;     // +0x000
-    float  m_x;            // +0x004
-    float  m_y;            // +0x008
-    byte   m_faces[0xB8];  // +0x00C .. +0x0C3  (six faces of 0x20)
-    long   m_handle;       // +0x0C4
-    RECT   m_rectA;        // +0x0C8
-    RECT   m_rectB;        // +0x0D8
-    RECT   m_rectC;        // +0x0E8
+    MT_FACE m_face[6];     // +0x004 .. +0x0C3
+    long    m_handle;      // +0x0C4
+    RECT    m_rectA;       // +0x0C8
+    RECT    m_rectB;       // +0x0D8
+    RECT    m_rectC;       // +0x0E8
 
     MT_PANEL();
+    ~MT_PANEL();
 
+    dword Setup(long handle, RECT rc, SERVICE * owner);
+    void SetRect(RECT * rc);
     void Draw();
 };
 

@@ -6,6 +6,12 @@
 #include <string.h>
 #include "MESSAGE_TERMINAL.h"
 
+// The face gradient constant: 0.4 / (bottom - left), plus 1.0 for the other end.
+static const float MT_GRADIENT = 0.4000000059604645f;
+
+static void * g_log = 0;
+static MT_KEYTABLE * g_keytable = 0;
+
 MT_PANEL::MT_PANEL()
 {
     m_owner = 0;
@@ -16,14 +22,8 @@ MT_PANEL::MT_PANEL()
     m_rectA.bottom = 0;
 }
 
-// Draw the panel's two rectangles through the owner's service slot 0x30.
-void MT_PANEL::Draw()
+MT_PANEL::~MT_PANEL()
 {
-    if (!m_owner)
-        return;
-
-    m_owner->v12((char *)this + 4, (dword)m_handle);
-    m_owner->v12((char *)this + 0x64, (dword)m_handle);
 }
 
 // The engine's key table: one row matches when its first dword is the key and
@@ -40,6 +40,102 @@ dword MT_KEYTABLE::Find(dword a, dword b)
     }
 
     return (dword)-1;
+}
+
+// Draw the panel's two triangles through the owner's service slot 0x30.
+void MT_PANEL::Draw()
+{
+    if (!m_owner)
+        return;
+
+    m_owner->v12(&m_face[0], (dword)m_handle);
+    m_owner->v12(&m_face[3], (dword)m_handle);
+}
+
+// Place the panel on a rectangle and fill in its vertices. Returns 0 when the
+// owner or the handle is missing.
+dword MT_PANEL::Setup(long handle, RECT rc, SERVICE * owner)
+{
+    m_owner = owner;
+
+    if (!owner)
+        return 0;
+
+    m_handle = handle;
+
+    if (handle < 0)
+        return 0;
+
+    m_rectA = rc;
+
+    memset(&m_face[0], 0, sizeof(m_face));
+
+    for (int i = 0; i < 6; ++i)
+    {
+        m_face[i].color = 0x0FFFFFF;
+        m_face[i].back = 0xFF000000;
+        m_face[i].v = 0.5f;
+        m_face[i].u = 0.99999f;
+    }
+
+    float left = (float)m_rectA.left;
+    float right = (float)m_rectA.right;
+    float bottom = (float)m_rectA.bottom;
+    float top = (float)m_rectA.top;
+    float span = (float)(m_rectA.bottom - m_rectA.left);
+
+    m_face[0].x = left;
+    m_face[0].y = right;
+    m_face[1].x = left;
+    m_face[1].y = top;
+    m_face[2].x = span;
+    m_face[2].y = right;
+    m_face[3].x = span;
+    m_face[3].y = right;
+    m_face[4].x = left;
+    m_face[4].y = top;
+    m_face[5].x = span;
+    m_face[5].y = top;
+
+    float k = MT_GRADIENT / (float)(m_rectA.bottom - m_rectA.left);
+
+    m_face[0].a = k;
+    m_face[0].b = k;
+    m_face[1].a = k;
+    m_face[1].b = k + 1.0f;
+    m_face[2].a = k + 1.0f;
+    m_face[2].b = k;
+    m_face[3].a = k + 1.0f;
+    m_face[3].b = k;
+    m_face[4].a = k;
+    m_face[4].b = k + 1.0f;
+    m_face[5].a = k + 1.0f;
+    m_face[5].b = k + 1.0f;
+
+    (void)bottom;
+
+    return 1;
+}
+
+// Move the panel to a rectangle and redraw it.
+void MT_PANEL::SetRect(RECT * rc)
+{
+    m_rectA = *rc;
+
+    m_face[0].x = (float)m_rectA.left;
+    m_face[0].y = (float)m_rectA.right;
+    m_face[1].x = (float)m_rectA.left;
+    m_face[1].y = (float)m_rectA.top;
+    m_face[2].x = (float)m_rectA.bottom;
+    m_face[2].y = (float)m_rectA.top;
+    m_face[3].x = (float)m_rectA.bottom;
+    m_face[3].y = (float)m_rectA.top;
+    m_face[4].x = (float)m_rectA.left;
+    m_face[4].y = (float)m_rectA.top;
+    m_face[5].x = (float)m_rectA.bottom;
+    m_face[5].y = (float)m_rectA.top;
+
+    Draw();
 }
 
 __declspec(dllexport) Entity * CreateEntity(char * name)
@@ -70,9 +166,32 @@ dword MESSAGE_TERMINAL::f4(dword delta, dword code)
 
 dword MESSAGE_TERMINAL::f5(dword msg, dword wparam, dword lparam)
 {
-    (void)msg;
-    (void)wparam;
     (void)lparam;
+
+    try
+    {
+        if (msg == 0x100)
+        {
+            if (wparam == 0x1B)
+                return 0;
+
+            if (wparam == 0xBD)
+                m_79C = (m_79C == 0) ? 1 : 0;
+
+            if (g_keytable->Find(0, wparam) == 0x15)
+                m_7A4 = 1;
+        }
+        else if (msg == 0x101)
+        {
+            if (g_keytable->Find(0, wparam) == 0x15)
+                m_7A4 = 0;
+        }
+    }
+    catch (...)
+    {
+        throw;
+    }
+
     return 0;
 }
 
