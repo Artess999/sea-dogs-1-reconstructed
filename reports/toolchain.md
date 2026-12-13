@@ -51,7 +51,7 @@ exist yet, so only the reference side is measured.
 | `FIRE` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `FIRE1` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `Fire2` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
-| `Fire_Candle2` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
+| `Fire_Candle2` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `FirePlace2` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `Fish` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `FLAG` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |

@@ -46,9 +46,9 @@ public:
     virtual void v35();
     virtual dword v36(void * vec, dword * out);
     virtual dword v37(dword id);
-    virtual void v38();
-    virtual void v39();
-    virtual void v40();
+    virtual long v38();
+    virtual void v39(dword handle);
+    virtual void *v40(dword handle);
     virtual void v41();
     virtual void v42();
     virtual void v43();
