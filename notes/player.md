@@ -1,0 +1,112 @@
+# PLAYER - first round record
+
+Status: **STRUCTURAL / OPEN QUESTION** (2026-12-13). `PLAYER.dll` is the one
+shipped module with **no export directory and no module code**: the reference
+`.text` is 100% static VC6 CRT (`LIBC`, `/ML`). `ref_inventory` reports **108
+bodies, 0 module, 108 library, 0 unknown**. `reccmp --nolib` therefore has no
+row to compare and reads `Implemented 0.00% (0 / 0)`, `Accuracy 0.00%`,
+`Progress 0.00%` - the plan's acceptance sentence cannot be expressed for a
+zero-module target. How a target like this is closed is a standing decision for
+the user; the evidence is below.
+
+## Why the module has no code
+
+The reference links two module objects (`0x0b/8447` x2 in the Rich table), but
+they leave no body behind. VC6's C++ compiler puts every function in a COMDAT
+(".text, selection 1 (pick no duplicates)") even without `/Gy`, and the
+original link ran `/OPT:REF`: the module's functions were referenced by nothing
+(no `.def`, no export, no `DllMain`), so the linker dropped all of them, while
+**the undefined symbols they carried still pulled their CRT members**. Proof on
+this toolchain, with an empty DLL:
+
+- a probe TU `int f(){...}` shows `?f@@YAHXZ` in a `selection 1` COMDAT
+  (`dumpbin /symbols`) and the linked DLL has no `f`;
+- the same probe built **without** `/Gy` still drops `f` (so this is COMDAT +
+  `/OPT:REF`, not function-level linking);
+- each CRT function the dropped `f` calls still appears in the image, so the
+  reference `.text` is the closure of the module's discarded undefined symbols.
+
+Consequences: the module's own functions, their names, their sizes and their
+meaning are unobservable. Only the CRT closure is evidence, and the *order* of
+the closure is the resolution order of the original undefined symbols.
+
+## What the reference contains
+
+| item | value |
+|---|---|
+| exports | none (no export directory at all) |
+| entry | `0x100011a3` `__DllMainCRTStartup@12` (CRT `dllcrt0.obj`) |
+| `.text` | `0x40ec` (16620 B), 108 bodies, every one a `LIBC.LIB` member |
+| `.rdata` / `.data` / `.reloc` | `0x7ae` / `0xdd8` / `0x590` |
+| Rich | `1/0` x39, `10/8168` x39, `11/8168` x2, `11/8447` x2, `12/7291` x1, `14/7299` x11, `19/8034` x5 |
+| toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML` (`0x0b/8447` module objects) |
+
+The CRT member set, mapped through `LIBC.LIB`'s COFF symbol tables, is the
+float cluster (`fpinit`, `ftol`, `cvt`, `fp8`, `testfdiv`, `cfout`, `x10fout`,
+`_fptostr`, `intrncvt`, `mantold`, `strgtold`, `tenpow`, `ieee87`), the heap
+(`malloc`, `free`, `sbheap`, `heapinit`, `handler`), the string/ctype helpers
+(`strcat`, `strlen`, `strncpy`, `memset`, `memcpy` x2, `isctype`, `tolower`,
+`stricmp`, `a_cmp`, `a_str`, `a_map`, `a_env`, `mbctype`), the startup
+(`dllcrt0`, `dllmain`, `crt0dat`, `crt0msg`, `crtmbox`, `ioinit`, `stdenvp`,
+`stdargv`) and SEH (`exsup`, `exsup3`, `chkstk`). That is the closure of code
+that used floating point (a float touch pulls `fpinit`, a float-to-int
+conversion pulls `ftol`), `malloc`/`free`, string copy/compare/lower-case and
+float text conversion (`_ecvt`/`atof` pull `cvt`/`fptostr`/`strgtold`).
+
+## What our build is
+
+`sd1_source/PLAYER/PLAYER.cpp` reproduces that closure: one global function
+whose body uses exactly those CRT entry points; it is itself a discarded COMDAT
+and leaves **no code in the image** (verified: `.text` of the accepted build
+starts at the CRT, like the reference's). `PLAYER_TU2.cpp` is the empty second
+object (Rich `0x0b/8447` x2, the same convention as MODEL/Linker/FIRE).
+
+| item | ours | reference |
+|---|---|---|
+| `.text` | `0x40dc` (16604 B) | `0x40ec` (16620 B) |
+| `.rdata` | `0x79a` | `0x7ae` |
+| `.data` | `0xe80` | `0xdd8` |
+| `.reloc` | `0x556` | `0x590` |
+| file size | `36864` | `36864` |
+| entry | `0x1000138f` | `0x100011a3` |
+| module bodies | 0 | 0 |
+| paired reference bodies | 100 of 108 by symbol name | - |
+
+The 16-byte `.text` deficit and the different entry are **order/padding**, not
+content: the closure set is the same member set (100 of the 108 reference
+bodies pair by name; the 8 that do not are asm label fragments IDA split out of
+`__ld12cvt`/`__setmbcp`, the second `memcpy` copy, and `DllEntryPoint`, which is
+`__DllMainCRTStartup@12`). Reproducing the exact resolution order would make
+`.text` byte-identical; that is a search over unobservable source, not
+reconstruction, and byte identity is not a goal.
+
+`toolchain_fingerprint --ours`: `LIB-DIFF`, ref-only `0x0c/7291` x1 (one old
+`tcmap` string object), module objects identical at `0x0b/8447` x2.
+
+## Measurements
+
+| run | value |
+|---|---|
+| `ref_inventory --target PLAYER` | 108 bodies, **0 module**, 108 library, 0 unknown; export `0x0` |
+| `reccmp --nolib` (catalogue: 108 `LIBRARY`) | Accuracy **0.00%**, Progress **0.00%**, Implemented 0/0 |
+| `reccmp --nolib` (same rows marked `FUNCTION`, one-off) | Accuracy **93.84%**, Progress **74.55%**, Implemented 85/107 |
+| `datacmp --all` | 0 variables, 0 issues |
+| `verexp` | empty (neither side has exports) |
+| `vtable` | 0 tables, 100% |
+| `blindspots --module PLAYER` | 108 annotated, 0 blind, `gap-unexplained` 0, 1 outside-IDA start 0 strong |
+| `structure_audit --module PLAYER` | no module range (0 module bodies); the 4350 unexplained bytes / 36 spans are jump/state tables inside CRT asm (`__ld12cvt`, `___strgtold12`, `__setmbcp`), not module code |
+
+The `FUNCTION` row set is recorded only to bound the answer: even forced into
+the metric the CRT rows do not reach 100% (relocation normalisation inside a
+differently ordered image), so `FUNCTION` classification is not a way to close
+this target honestly.
+
+## Open question
+
+A target whose module code was discarded at build time has no `--nolib` rows.
+Options, for the user: (a) an explicit "empty target" exception in `plan.md`,
+closed by `ref_inventory` (0 module bodies), `datacmp` 0, `verexp` empty,
+`vtable` 100 and a clean structural audit, with the `0/0` reccmp row recorded
+as such; (b) keep `PLAYER` in the queue as unclosable under the current
+acceptance sentence. The closure source is already in place, so whichever
+wording is chosen the binary is as close as the evidence allows.

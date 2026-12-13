@@ -931,7 +931,9 @@
     ],
     "libs": [],
     "cflags": [],
-    "ldflags": []
+    "ldflags": [
+      "/MAP"
+    ]
   },
   "QUEST_EDITOR": {
     "kind": "dll",

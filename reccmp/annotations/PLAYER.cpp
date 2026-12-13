@@ -1,0 +1,227 @@
+// reccmp catalogue for PLAYER.
+// Nameref markers only: not compiled and in no project, so line data is untouched.
+// Addresses are the reference image's.
+//
+// PLAYER.dll has no export directory and no module body: the module's own
+// objects were COMDATs that /OPT:REF dropped at original link time, so the
+// whole reference .text is static VC6 CRT (LIBC, /ML). ref_inventory reports
+// 108 bodies, 0 module, 108 library. Every body below is a LIBC member, named
+// with our PDB's symbol where the build emits the same body. The CRT closure
+// our source reproduces is in notes/player.md.
+
+// LIBRARY: PLAYER 0x10001000 SYMBOL
+// __fpmath
+// LIBRARY: PLAYER 0x10001017 SYMBOL
+// nullsub_1
+// LIBRARY: PLAYER 0x10001018 SYMBOL
+// __cfltcvt_init
+// LIBRARY: PLAYER 0x10001050 SYMBOL
+// __ftol
+// LIBRARY: PLAYER 0x10001077 SYMBOL
+// _malloc
+// LIBRARY: PLAYER 0x10001089 SYMBOL
+// __nh_malloc
+// LIBRARY: PLAYER 0x100010b5 SYMBOL
+// __heap_alloc
+// LIBRARY: PLAYER 0x100010eb SYMBOL
+// __CRT_INIT@12
+// LIBRARY: PLAYER 0x100011a3 SYMBOL
+// __DllMainCRTStartup@12
+// LIBRARY: PLAYER 0x10001240 SYMBOL
+// __amsg_exit
+// LIBRARY: PLAYER 0x10001273 SYMBOL
+// _free
+// LIBRARY: PLAYER 0x100012a2 SYMBOL
+// __setdefaultprecision
+// LIBRARY: PLAYER 0x100012b4 SYMBOL
+// __ms_p5_test_fdiv
+// LIBRARY: PLAYER 0x100012f2 SYMBOL
+// __ms_p5_mp_test_fdiv
+// LIBRARY: PLAYER 0x1000131b SYMBOL
+// __forcdecpt
+// LIBRARY: PLAYER 0x10001375 SYMBOL
+// __cropzeros
+// LIBRARY: PLAYER 0x100013c3 SYMBOL
+// __positive
+// LIBRARY: PLAYER 0x100013db SYMBOL
+// __fassign
+// LIBRARY: PLAYER 0x10001419 SYMBOL
+// __cftoe
+// LIBRARY: PLAYER 0x1000151d SYMBOL
+// __cftof
+// LIBRARY: PLAYER 0x100015fb SYMBOL
+// __cftog
+// LIBRARY: PLAYER 0x10001696 SYMBOL
+// __cftoe_g
+// LIBRARY: PLAYER 0x100016bd SYMBOL
+// __cftof_g
+// LIBRARY: PLAYER 0x100016e0 SYMBOL
+// __cfltcvt
+// LIBRARY: PLAYER 0x10001731 SYMBOL
+// __shift
+// LIBRARY: PLAYER 0x10001756 SYMBOL
+// __callnewh
+// LIBRARY: PLAYER 0x10001771 SYMBOL
+// __heap_init
+// LIBRARY: PLAYER 0x100017ad SYMBOL
+// __heap_term
+// LIBRARY: PLAYER 0x10001822 SYMBOL
+// ___sbh_heap_init
+// LIBRARY: PLAYER 0x10001860 SYMBOL
+// ___sbh_find_block
+// LIBRARY: PLAYER 0x1000188b SYMBOL
+// ___sbh_free_block
+// LIBRARY: PLAYER 0x10001bb6 SYMBOL
+// ___sbh_alloc_block
+// LIBRARY: PLAYER 0x10001ebf SYMBOL
+// ___sbh_alloc_new_region
+// LIBRARY: PLAYER 0x10001f70 SYMBOL
+// ___sbh_alloc_new_group
+// LIBRARY: PLAYER 0x1000206b SYMBOL
+// __cinit
+// LIBRARY: PLAYER 0x10002098 SYMBOL
+// __exit
+// LIBRARY: PLAYER 0x100020a9 SYMBOL
+// __cexit
+// LIBRARY: PLAYER 0x100020b8 SYMBOL
+// _doexit
+// LIBRARY: PLAYER 0x10002151 SYMBOL
+// __initterm
+// LIBRARY: PLAYER 0x1000216b SYMBOL
+// __ioinit
+// LIBRARY: PLAYER 0x10002316 SYMBOL
+// __ioterm
+// LIBRARY: PLAYER 0x10002339 SYMBOL
+// __setenvp
+// LIBRARY: PLAYER 0x100023f2 SYMBOL
+// __setargv
+// LIBRARY: PLAYER 0x1000248b SYMBOL
+// _parse_cmdline
+// LIBRARY: PLAYER 0x1000263f SYMBOL
+// ___crtGetEnvironmentStringsA
+// LIBRARY: PLAYER 0x10002771 SYMBOL
+// _DllMain@12
+// LIBRARY: PLAYER 0x10002791 SYMBOL
+// __FF_MSGBANNER
+// LIBRARY: PLAYER 0x100027ca SYMBOL
+// __NMSG_WRITE
+// LIBRARY: PLAYER 0x1000291d SYMBOL
+// __control87
+// LIBRARY: PLAYER 0x10002952 SYMBOL
+// __controlfp
+// LIBRARY: PLAYER 0x10002968 SYMBOL
+// __abstract_cw
+// LIBRARY: PLAYER 0x100029fa SYMBOL
+// __hw_cw
+// LIBRARY: PLAYER 0x10002a83 SYMBOL
+// __isctype
+// LIBRARY: PLAYER 0x10002af8 SYMBOL
+// _tolower
+// LIBRARY: PLAYER 0x10002bc3 SYMBOL
+// __ZeroTail
+// LIBRARY: PLAYER 0x10002c0c SYMBOL
+// __IncMan
+// LIBRARY: PLAYER 0x10002c62 SYMBOL
+// __RoundMan
+// LIBRARY: PLAYER 0x10002cee SYMBOL
+// __CopyMan
+// LIBRARY: PLAYER 0x10002d09 SYMBOL
+// __FillZeroMan
+// LIBRARY: PLAYER 0x10002d15 SYMBOL
+// __IsZeroMan
+// LIBRARY: PLAYER 0x10002d30 SYMBOL
+// __ShrMan
+// LIBRARY: PLAYER 0x10002dbd SYMBOL
+// __ld12cvt
+// LIBRARY: PLAYER 0x10002f29 SYMBOL
+// sub_10002F29
+// LIBRARY: PLAYER 0x10002f3f SYMBOL
+// sub_10002F3F
+// LIBRARY: PLAYER 0x10002f55 SYMBOL
+// sub_10002F55
+// LIBRARY: PLAYER 0x10002f82 SYMBOL
+// sub_10002F82
+// LIBRARY: PLAYER 0x10002fb0 SYMBOL
+// _strcpy
+// LIBRARY: PLAYER 0x10002fc0 SYMBOL
+// _strcat
+// LIBRARY: PLAYER 0x100030a0 SYMBOL
+// __fptostr
+// LIBRARY: PLAYER 0x10003117 SYMBOL
+// __fltout
+// LIBRARY: PLAYER 0x1000317b SYMBOL
+// ___dtold
+// LIBRARY: PLAYER 0x10003240 SYMBOL
+// _memset
+// LIBRARY: PLAYER 0x100032a0 SYMBOL
+// _memcpy
+// LIBRARY: PLAYER 0x100035e0 SYMBOL
+// _strlen
+// LIBRARY: PLAYER 0x1000365b SYMBOL
+// __fptrap
+// LIBRARY: PLAYER 0x10003662 SYMBOL
+// sub_10003662
+// LIBRARY: PLAYER 0x10003664 SYMBOL
+// __setmbcp
+// LIBRARY: PLAYER 0x100037fd SYMBOL
+// _getSystemCP
+// LIBRARY: PLAYER 0x10003847 SYMBOL
+// _CPtoLCID
+// LIBRARY: PLAYER 0x1000387a SYMBOL
+// _setSBCS
+// LIBRARY: PLAYER 0x100038a3 SYMBOL
+// _setSBUpLow
+// LIBRARY: PLAYER 0x10003a28 SYMBOL
+// ___initmbctable
+// LIBRARY: PLAYER 0x10003a50 SYMBOL
+// _memcpy_0
+// LIBRARY: PLAYER 0x10003d85 SYMBOL
+// ___crtMessageBoxA
+// LIBRARY: PLAYER 0x10003e10 SYMBOL
+// _strncpy
+// LIBRARY: PLAYER 0x10003f0e SYMBOL
+// ___crtGetStringTypeA
+// LIBRARY: PLAYER 0x10004057 SYMBOL
+// ___crtLCMapStringA
+// LIBRARY: PLAYER 0x1000427b SYMBOL
+// _strncnt
+// LIBRARY: PLAYER 0x100042a6 SYMBOL
+// ___addl
+// LIBRARY: PLAYER 0x100042c7 SYMBOL
+// ___add_12
+// LIBRARY: PLAYER 0x10004325 SYMBOL
+// ___shl_12
+// LIBRARY: PLAYER 0x10004353 SYMBOL
+// ___shr_12
+// LIBRARY: PLAYER 0x10004380 SYMBOL
+// ___mtold12
+// LIBRARY: PLAYER 0x10004447 SYMBOL
+// ___strgtold12
+// LIBRARY: PLAYER 0x10004918 SYMBOL
+// _$I10_OUTPUT
+// LIBRARY: PLAYER 0x10004bac SYMBOL
+// __global_unwind2
+// LIBRARY: PLAYER 0x10004bcc SYMBOL
+// __unwind_handler
+// LIBRARY: PLAYER 0x10004bee SYMBOL
+// __local_unwind2
+// LIBRARY: PLAYER 0x10004c56 SYMBOL
+// __abnormal_termination
+// LIBRARY: PLAYER 0x10004c79 SYMBOL
+// __NLG_Notify1
+// LIBRARY: PLAYER 0x10004c82 SYMBOL
+// __NLG_Notify
+// LIBRARY: PLAYER 0x10004ca4 SYMBOL
+// __except_handler3
+// LIBRARY: PLAYER 0x10004d61 SYMBOL
+// __seh_longjmp_unwind@4
+// LIBRARY: PLAYER 0x10004d80 SYMBOL
+// __alloca_probe
+// LIBRARY: PLAYER 0x10004daf SYMBOL
+// ___ld12mul
+// LIBRARY: PLAYER 0x10004fcf SYMBOL
+// ___multtenpow12
+// LIBRARY: PLAYER 0x10005050 SYMBOL
+// _RtlUnwind@16
+// LIBRARY: PLAYER 0x10005060 SYMBOL
+// __strcmpi

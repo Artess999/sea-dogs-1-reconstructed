@@ -264,6 +264,7 @@ Per-row evidence lives in `notes/<target>.md`; the live numbers come from
 | `WS_HMENU` | `Init` 0.8980, `ProcessMessage` 0.9030, `f4` 0.9444, `f5` 0.9630, `Layout` 0.9911 |
 | `WS_EDITSTRING` | `Init` 0.8542, `f4` 0.8459, `Layout` 0.8591, `ProcessMessage` 0.8862, `InsertChar` 0.8750 |
 | `MESSAGE_TERMINAL` | 96.33 / 96.33, 20/20: `Init` 0.5308 (RECT-by-value argument build: allocator spills/scratches), `f4` 0.8175 (stack slots of the local arrays), `ProcessMessage` 0.9365 (frame 4 low), `f5` 0.9815 (frame 4 low); everything else exact |
+| `PLAYER` | structural, not a compiler residue: 0 module bodies (108 CRT), `reccmp --nolib` 0/0; closure reproduced to `.text` `0x40dc` vs `0x40ec` (order/padding). Acceptance framing is an open decision - `notes/player.md` |
 
 ## Appendix: metric definitions
 

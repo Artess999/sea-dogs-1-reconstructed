@@ -10,7 +10,17 @@
 Target count: 104 DLLs + `ENGINE.exe` = **105**. Thirteen targets are in progress:
 `TOUCH` (pilot) 9/9 at 99.27%, `MODEL` 15/15 at 99.50%, `Linker` 16/16 at 99.44%, `FIRE` 16/16 at 96.80%, `WS_VCHECK` 13/13 at 98.75%, `WS_VRADIO` 13/13
 at 98.48%, `WS_VMENU` 13/13 at 98.39%, `WS_BACKGROUND` 19/19 at 90.75%, `WS_BUTTON` 16/16 at 97.70%, `WS_PROGRESS` 16/16 at 97.63%, `WS_HMENU` 15/15 at 98.00%, `WS_EDITSTRING` 18/18 at 96.22%, `MESSAGE_TERMINAL` 20/20 at 96.33%. The eleven finished first passes have `datacmp` 0, both vtables at 100% and a clean PE structural missed-method audit (`gap-unexplained` 0, no strong structure-only start; four documented jump-table spans, in `WS_VMENU`, `WS_BACKGROUND`, `WS_HMENU` and `WS_EDITSTRING`). `FIRE` has its first pass complete as well (16/16, `datacmp` 0, `verexp` empty, three vtables at 100%, audit clean); its open rows are residues. Per-row
-detail and residues live in `notes/`. The table below is the ledger.
+detail and residues live in `notes/`.
+
+`PLAYER` is the one shipped module with **no export directory and no module
+body**: its two module objects were COMDATs that the original `/OPT:REF` link
+dropped, leaving a `.text` that is 100% static VC6 CRT. `ref_inventory` reports
+108 bodies, **0 module**, 108 library, so `reccmp --nolib` reads `0 / 0` by
+construction; the CRT closure the discarded code pulled in is reproduced in
+`sd1_source/PLAYER`. How a zero-module target is closed is an open decision
+(see [`../notes/player.md`](../notes/player.md)).
+
+The table below is the ledger.
 
 | measure | value |
 |---|---|
@@ -47,6 +57,7 @@ python tools\recon\project_totals.py
 | [`../notes/ws_hmenu.md`](../notes/ws_hmenu.md) | eleventh target: horizontal menu bar, 0x2204 object, 32 rows of 0x108, six-vertex box builder |
 | [`../notes/ws_editstring.md`](../notes/ws_editstring.md) | twelfth target: single-line edit box, 0x1100 object, 0x1000 text buffer, two switch tables |
 | [`../notes/message_terminal.md`](../notes/message_terminal.md) | thirteenth target: message terminal, 0x7AC object, 4 panels, C++ EH/RTTI (`/GX`) |
+| [`../notes/player.md`](../notes/player.md) | `PLAYER`: empty module (no export, no module body, all-CRT `.text`), CRT closure, open acceptance question |
 | [`superpowers/specs/2026-12-12-sd1-reconstruction-design.md`](superpowers/specs/2026-12-12-sd1-reconstruction-design.md) | design |
 | [`superpowers/plans/2026-12-12-sd1-foundation-and-touch-pilot.md`](superpowers/plans/2026-12-12-sd1-foundation-and-touch-pilot.md) | foundation + pilot plan |
 

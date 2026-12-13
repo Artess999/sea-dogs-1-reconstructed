@@ -126,8 +126,10 @@ def build(target: str) -> dict:
     if not binary.exists():
         binary = REF / "ENGINE.exe"
     export = export_address(binary) if binary.exists() else 0
-    export_rec = records.get(export)
-    if export_rec is None:
+    # A shipped module can have no export directory at all (PLAYER.dll): its
+    # own objects were COMDATs that /OPT:REF dropped, so there is nothing to
+    # walk from. Treat the module set as empty instead of failing.
+    if export and records.get(export) is None:
         raise SystemExit(f"export {export:#x} not in the dump inventory")
 
     # The module's own vtables are those referenced as data by the export (the
@@ -145,8 +147,8 @@ def build(target: str) -> dict:
             int(entry["address"], 16) for entry in table.get("entries", [])
         ]
 
-    module: set[int] = {export}
-    queue = [export]
+    module: set[int] = {export} if export else set()
+    queue = [export] if export else []
     while queue:
         addr = queue.pop()
         for table in data.get(addr, []):
