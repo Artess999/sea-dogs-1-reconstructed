@@ -1,0 +1,104 @@
+#include <windows.h>
+#include <math.h>
+#include "Marker_Element.h"
+
+// The texture index the module keeps for its lifetime (0xFFFFFFFF until the
+// first successful load), shared by all sixteen markers.
+static long g_texture = -1;
+
+MARKER_ELEMENT::MARKER_ELEMENT()
+{
+    m_dead = 1;
+    m_angle = 0.0f;
+    m_life = 0.0f;
+    m_vertex.m_00 = 0;
+    m_vertex.m_1C = 0;
+    m_vertex.m_14 = 0;
+    m_vertex.u = 0.4f;
+}
+
+MARKER_ELEMENT::~MARKER_ELEMENT()
+{
+}
+
+void MARKER_ELEMENT::Spawn(dword id)
+{
+    if (g_texture == -1)
+        g_texture = m_service->v06("pointer.tf");
+
+    m_target = id;
+    m_offset = GetOffset();
+    m_speed = 3.3333333f;
+    m_dead = 0;
+}
+
+void MARKER_ELEMENT::Kill()
+{
+    if (!m_dead)
+        m_speed = -2.0f;
+}
+
+void MARKER_ELEMENT::Realize(float delta)
+{
+    if (m_dead)
+        return;
+
+    m_life += delta * m_speed;
+    if (m_life > 1.0f)
+    {
+        m_life = 1.0f;
+        m_speed = 0.0f;
+    }
+    if (m_life < 0.0f)
+    {
+        m_target = -1;
+        m_life = 0.0f;
+        m_speed = 0.0f;
+        m_dead = 1;
+    }
+
+    m_angle += delta * 10.053096771f;
+    UpdatePosition();
+
+    m_vertex.y = (float)sin(m_angle) * 0.1f + m_baseY;
+
+    dword color = ((dword)(m_life * 255.0f) << 24) | 0xFFFFFF;
+
+    m_vertex.color = color;
+    m_service->v44(0, (dword)g_texture, 1, 1, 1, &m_vertex);
+}
+
+void MARKER_ELEMENT::UpdatePosition()
+{
+    if (m_speed > 0.0f || m_life == 1.0f)
+    {
+        MARKER_NODE * node = (MARKER_NODE *)((VAPI *)m_api)->v40(m_target);
+
+        if (!node)
+        {
+            Kill();
+            return;
+        }
+
+        m_baseY = node->y + m_offset;
+        m_vertex.x = node->x;
+        m_vertex.z = node->z;
+    }
+}
+
+float MARKER_ELEMENT::GetOffset()
+{
+    MARKER_NODE * node = (MARKER_NODE *)((VAPI *)m_api)->v40(m_target);
+
+    if (!node)
+        return 1.0f;
+
+    float value = node->m_134;
+
+    if (value < 0.5f)
+        value = 0.5f;
+    value *= 2.2f;
+    if (value > 3.0f)
+        value = 3.0f;
+    return value;
+}

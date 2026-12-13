@@ -46,6 +46,13 @@ public:
     virtual void v35();
     virtual dword v36(void * vec, dword * out);
     virtual dword v37(dword id);
+    virtual void v38();
+    virtual void v39();
+    virtual void v40();
+    virtual void v41();
+    virtual void v42();
+    virtual void v43();
+    virtual void v44(dword a, dword texture, dword b, dword c, dword d, void * s);
 };
 
 #endif

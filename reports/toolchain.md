@@ -70,7 +70,7 @@ exist yet, so only the reference side is measured.
 | `Make_Light` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `MAN` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `MAP` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
-| `Marker` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
+| `Marker` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `MENU` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `MESSAGE_TERMINAL` | COUNT-DIFF | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | 0x10000 76/45, 0xa1fe8 95/41, 0xe1c83 22/12 |
 | `MODEL` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
