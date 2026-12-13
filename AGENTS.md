@@ -29,7 +29,9 @@ Acceptance is **reccmp closure** per target (`Accuracy 100.00%`, `Progress 100.0
   reinstall an unpatched reccmp.
 - On a fresh clone: `git config core.hooksPath .githooks`. The hook runs the
   annotation lint and regenerates the reccmp reports + `reports/reccmp/index.html`
-  for staged target files.
+  for staged target files, then refreshes `reports/toolchain.md`
+  (`toolchain_fingerprint.py --all`) and re-stages it when it changed; without
+  `ref/` it leaves the report alone.
 - `reccmp-project.yml` is committed. `reccmp-build.yml` and `reccmp-user.yml`
   are local machine paths and must not be committed.
 
