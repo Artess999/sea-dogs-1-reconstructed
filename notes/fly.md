@@ -1,22 +1,22 @@
 # Fly - first round record
 
 Status: **IN PROGRESS** (2026-12-13). 17 module functions, all implemented,
-`reccmp --nolib` reads Accuracy **97.28%**, Progress **97.28%**, Implemented
+`reccmp --nolib` reads Accuracy **97.55%**, Progress **97.55%**, Implemented
 **17/17**. `datacmp` 0 variables / 0 issues, `verexp` empty, three vtables 100,
 Rich set identical including counts (`COMPILER-MATCH`). PE structural audit:
 `gap-unexplained` 0, no strong structure-only start, no `code`/`unclassified`
 span in `0x10001000..0x100016a0`.
 
 Two rows are compiler tie-breaks: `FLY::ProcessMessage` 0.8675 and
-`FLY::Realize` 0.6694. `FLY::f4` and the whole base layer are exact;
+`FLY::Realize` 0.7160. `FLY::f4` and the whole base layer are exact;
 `FLY::Init` is an effective-only 100.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.28%**, Progress **97.28%**, Implemented 17/17 |
-| rows below 100 | `FLY::ProcessMessage` 0.8675, `FLY::Realize` 0.6694 |
+| `reccmp --nolib` | Accuracy **97.55%**, Progress **97.55%**, Implemented 17/17 |
+| rows below 100 | `FLY::ProcessMessage` 0.8675, `FLY::Realize` 0.7160 |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
@@ -105,31 +105,31 @@ Vtables: **0x10006098** `FLY_BASE` (11 slots), **0x100060c4** `Entity` (9),
    reference advances the message pointer once and reuses `[eax]`, ours folds
    the member offset into the first load) and the scheduling of the particle
    loop setup (`lea edi,[esi+170h]; mov ebx,0x20` is hoisted in ours).
-2. **`FLY::Realize` 0.6694 (was 0.5333).** Three source-shape errors were found
-   and fixed; only the FPU schedule of the 32-particle loop is left.
+2. **`FLY::Realize` 0.7160 (was 0.5333).** Four source-shape errors were found
+   and fixed; only the FPU spill schedule of the 32-particle loop is left.
    - **The coefficient mapping was rotated.** The three phase coefficients sit
      at +0x178 (k0), +0x17C (k1), +0x180 (k2), and the reference uses
      `x = sin(t*k1*0.4*0.001) + sin(t*k0*0.001)`,
      `y = sin(t*k2*0.5*0.001) + cos(t*k1*0.001)`,
      `z = sin(t*k0*0.6*0.001) + sin(t*k2*0.001)` - a cyclic permutation, not
-     `x` from k0, `y` from k1, `z` from k2. Writing the obvious mapping is
-     wrong even though it scores higher on instruction alignment.
+     `x` from k0, `y` from k1, `z` from k2. Writing the obvious mapping is a
+     different animation even though it scores higher on alignment.
    - **The branch order was reversed.** `if (m_dist2 >= 1.0f) { free; count =
      -1; } else if (m_count < 0) { spawn; }` makes the far branch the
-     fall-through and the near branch the `jne` target, as the reference has it;
-     `if (d < 1.0f) {...} else {...}` inverts the two blocks (about -0.075).
-   - **The loop constants must keep their types.** `t*c*0.4f*0.001` (float
-     then double) leaves the two `fmul`s and the `.rdata` set the reference has;
+     fall-through and the near branch the `jne` target, as the reference has it.
+   - **The loop constants must keep their types.** `t*c*0.4f*0.001` (float then
+     double) leaves the two `fmul`s and the `.rdata` set the reference has;
      `0.4 * 0.001` with plain doubles is folded into one `0.0004` constant.
-   The products must also stay inline in the three assignments (with the CSE
-   reuse the reference shows: `t*k2` is computed in the y term and reloaded for
-   z, `t*k1` in the cos term and reloaded for x, `t*k0` computed in the z term
-   and reused for x) - named `a`/`b`/`c` temporaries force a different spill
-   pattern and score lower. What remains is the reference's spill of the phase
-   time (`fst`/`fld`) and the compute order y, z, x with the stores x, y, z;
-   ours keeps the phase duplicated in the FPU and stores in the assignment
-   order. Every reference instruction has a counterpart, the arithmetic and the
-   constants match and `.rdata` is identical.
+   - **The order of the temporaries matters.** The reference computes
+     `c = t*k2` and `b = t*k1`, evaluates **y**, then computes
+     `a = t*k0` and evaluates z and x; the three assignments are written y, z,
+     x. Declaring all three up front, or writing x first, changes the FPU
+     pressure and moves the row down (0.607-0.635 against 0.716). The spills
+     are the reference's: ours puts `c` in the reused argument slot and `b` in
+     `[esp+4]`, the reference puts `t` in the argument slot and the two
+     products in `[esp+4]`/`[esp+8]`, which is why its frame is `0x14` and ours
+     `0x10`. Every reference instruction has a counterpart, the arithmetic and
+     the constants match and `.rdata` is identical.
 
 ## Gotchas
 
