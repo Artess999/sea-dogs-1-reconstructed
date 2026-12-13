@@ -1,6 +1,12 @@
 #include <windows.h>
 #include "TOUCH.h"
 
+__declspec(dllexport) Entity * CreateEntity(char * name)
+{
+    (void)name;
+    return new TOUCH;
+}
+
 dword TOUCH::Init(void * api)
 {
     m_api = (VAPI *)api;
@@ -88,9 +94,4 @@ dword TOUCH::ProcessMessage(MESSAGE * message)
 }
 
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
-{
-    (void)name;
-    return new TOUCH;
-}
 // Hook smoke test: the pre-commit report refresh must cover TOUCH.

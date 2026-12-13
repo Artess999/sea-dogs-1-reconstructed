@@ -1,8 +1,9 @@
 # TOUCH — pilot record
 
-Status: **IN PROGRESS** (2026-12-12). The module is catalogued and builds; 9/9
-module functions are implemented, 8 exact, one effective (Realize), both
-vtables match; `TOUCH::ProcessMessage` is 93.43 and is the only row below 100.
+Status: **IN PROGRESS** (2026-12-13). The module is catalogued and builds; 9/9
+module functions are implemented, 8 exact, one aligned (Realize), both vtables
+match, and `.text` plus the Rich set are identical to the reference;
+`TOUCH::ProcessMessage` is 93.43 and is the only row below 100.
 
 ## Numbers
 
@@ -10,7 +11,7 @@ vtables match; `TOUCH::ProcessMessage` is 93.43 and is the only row below 100.
 |---|---|
 | `reccmp --nolib` | Accuracy **99.27%**, Progress **99.27%**, Implemented 9/9 |
 | `datacmp --all` | 0 issues |
-| analysis vs accepted `.text` | 0x4312 both |
+| analysis vs accepted `.text` | 0x4322 both, and equal to the reference |
 | toolchain | VS6 SP3 (`C2` 12.00.8447, `C1`/`C1XX` 12.00.8472) + RTM `VC98\LIB`, `/ML`; **Rich identical including counts** (38 / 1 / 39 / 3 / 1 / 9 / 3), `COMPILER-MATCH`, no ref-only/ours-only |
 
 ## Inventory
@@ -23,7 +24,7 @@ the shared `Entity` base bodies in the two adjacent tables at `0x10006098`
 | ref address | body | our symbol | row |
 |---|---|---|---|
 | 0x10001000 | `CreateEntity` | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
-| 0x10001020 | `ret 8`, returns 0 (shared by `f4`/`CreateState`) | `?CreateState@Entity@@UAEKKK@Z` | 100 |
+| 0x10001020 | `ret 8`, returns 0 (shared by `f4`/`CreateState`) | `?f4@Entity@@UAEKKK@Z` (ICF survivor) | 100 |
 | 0x10001030 | `ret 0C`, returns 0 | `?f5@Entity@@UAEKKKK@Z` | 100 |
 | 0x10001040 | `TOUCH::Init(api)` | `?Init@TOUCH@@UAEKPAX@Z` | 100 |
 | 0x100010d0 | slot 0, `Entity::Delete` | `?Delete@Entity@@UAEKK@Z` | 100 |
@@ -50,8 +51,10 @@ the shared `Entity` base bodies in the two adjacent tables at `0x10006098`
   function at `0x100010d0`.
 - The empty base bodies fold under ICF: the ref `0x10001100` (`ret 4`) is
   `Entity::LoadState` in our PDB and serves Execute/Realize/ProcessMessage/
-  LoadState; the ref `0x10001020` (`ret 8`) is `Entity::CreateState` and serves
-  f4/CreateState. The catalogue uses the folded names.
+  LoadState; the ref `0x10001020` (`ret 8`) is the shared f4/CreateState body.
+  After the definition-order fix the surviving public there is
+  `?f4@Entity@@UAEKKK@Z`, so the catalogue names it `f4` (the report still
+  renders the folded `CreateState` GPROC name).
 - `TOUCH` overrides only Init, Realize and ProcessMessage; the other slots are
   the base bodies (shared addresses in the reference).
 - The v1 message is a `MESSAGE_HEAD` (id/type/source/command) followed by the
@@ -68,6 +71,33 @@ the shared `Entity` base bodies in the two adjacent tables at `0x10006098`
   (`fild qword`); a signed cast gives `fild dword` and lowers the row.
   The six-dword copy is load/store pairs; **volatile** destination/source
   pointers reproduce the reference order (plain statements pipeline the loads).
+
+## The 0x10 `.text` gap: resolved (2026-12-13)
+
+Once the Rich set matched, our `.text` was still 16 bytes short (`0x4312` vs
+`0x4322`). A function-by-function comparison of the IDA inventories shows every
+module and CRT body has the same size; the 16 bytes were `0xCC` alignment
+padding in two places:
+
+- 12 bytes before `_strcpy` (ref `0x10003271..0x10003280`, ours 3 bytes);
+- 4 bytes before the second `_memcpy` (ref `0x10003d14..0x10003d20`, ours 8).
+
+The padding differed because the linker pulled the CRT heap group (`__callnewh`
+and the `___sbh_*` allocator) at a different point. In the reference that group
+sits between `__NMSG_WRITE` and `__control87`; in our build it sat after
+`__fptrap`. Library members are pulled in the order the module object resolves
+its externals, so the **definition order in the translation unit** decides it:
+the reference has `CreateEntity` at `0x10001000`, i.e. first. Moving our
+`CreateEntity` to the top of `TOUCH.cpp` restored the reference pull order and
+made `.text` exactly `0x4322`.
+
+That move also changed which name VC6's ICF kept on the folded two-argument
+`Entity` stub: the surviving public became `?f4@Entity@@UAEKKK@Z` instead of
+`CreateState`, so the catalogue row for ref `0x10001020` had to use the name
+our PDB actually has (the `AGENTS.md` folded-name rule). With that annotation
+both vtables are 100% and `.text` is `0x4322`. Do not reorder the shared
+`entity.h` to force the old name: swapping the identical slots changes the slot
+`WS_VCHECK::f4` binds to and costs that target its vtable rows.
 
 ## Residues
 
@@ -90,7 +120,8 @@ the shared `Entity` base bodies in the two adjacent tables at `0x10006098`
    itself. Removing it links the CRT default and makes the **whole Rich set,
    including counts**, identical (38 / 1 / 39 / 3 / 1 / 9 / 3). The score is
    unchanged, so the hoisted `push edi` is source shape, not a compiler
-   difference.
+   difference. The last `.text` bytes were not a CRT build difference either:
+   they were linker alignment padding, fixed by definition order (above).
 
 ## Vtable: fixed
 

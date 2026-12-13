@@ -108,6 +108,18 @@ python tools\reccmp\build_debug_vc6.py --target <T> # recompile analysis, check 
 - Empty base bodies fold under `/OPT:ICF`. A reference address can render as
   `Entity::LoadState` (ret 4) or `Entity::CreateState` (ret 8) while serving
   several slots; the catalogue must use the folded name our PDB actually has.
+  ICF keeps **one** public name on a folded body, and the `.obj` order decides
+  which; after `TOUCH` put `CreateEntity` first the ret-8 stub kept `f4`, not
+  `CreateState`. The catalogue must use that name (see `TOUCH`), not the one a
+  previous build happened to keep. Do not reorder `entity.h` to force a name:
+  derived overrides bind by name, so swapping the identical f4/CreateState
+  slots moves `WS_VCHECK::f4` to another vtable slot.
+- **The module `.cpp` definition order sets `.text` size.** The linker pulls
+  CRT library members in the order the object resolves its externals, and the
+  order decides inter-body `0xCC` alignment padding. Put the exported factory
+  where the reference has it (`CreateEntity` first in `TOUCH`) to reproduce the
+  reference `.text`; the `.text` size is not part of acceptance, but it is a
+  cheap confirmation that the pull order matches.
 - **Do not define a custom `DllMain`.** The reference links the CRT's default
   `DllMain` C object, which imports `DisableThreadLibraryCalls`. A custom
   `DllMain` replaces that object and loses one C Rich entry even when it makes

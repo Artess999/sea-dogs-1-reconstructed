@@ -38,7 +38,8 @@ diagnostics (`binequiv`, `order`, `funcover`).
 
 `TOUCH` is the pilot: catalogued, builds, **9/9 module functions implemented**,
 `reccmp --nolib` Accuracy/Progress **99.27%**, `datacmp` 0 issues, both vtables
-100. The only residue is `TOUCH::ProcessMessage` (0.9343); see `notes/touch.md`.
+100, `.text` `0x4322` and the Rich set identical to the reference. The only
+residue is `TOUCH::ProcessMessage` (0.9343); see `notes/touch.md`.
 
 `WS_VCHECK` is the second target (the `WS_*` family entry point): dump and
 inventory done (139 bodies, 13 module, 0 unknown), all 13 implemented,
@@ -122,7 +123,7 @@ unmatched marker is debt.
 
 | row | score | residue |
 |---|---:|---|
-| `TOUCH::ProcessMessage` | 0.9343 | reference shrinks the `push edi` into the non-null path; our VC6 saves edi in the prologue. The frame, the two dead stores and the eager field loads match via the natural `MESSAGE_HEAD msg = message->head;` copy. Toolchain: SP3 back end 8447 + RTM libs + `/ML`; no custom `DllMain` (the CRT default supplies `DisableThreadLibraryCalls`), so the Rich set and counts are identical. |
+| `TOUCH::ProcessMessage` | 0.9343 | reference shrinks the `push edi` into the non-null path; our VC6 saves edi in the prologue. The frame, the two dead stores and the eager field loads match via the natural `MESSAGE_HEAD msg = message->head;` copy. Toolchain: SP3 back end 8447 + RTM libs + `/ML`; no custom `DllMain` (the CRT default supplies `DisableThreadLibraryCalls`), so the Rich set and counts are identical. `.text` is `0x4322` too: the last 16 bytes were link-order alignment padding, not a CRT build difference (definition order fixes it; see `notes/touch.md`). |
 
 **WS_VCHECK** (13/13 implemented, 98.65):
 
