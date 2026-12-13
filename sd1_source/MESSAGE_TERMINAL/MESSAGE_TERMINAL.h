@@ -205,11 +205,11 @@ public:
     RECT  m_rect;            // +0x478
     RECT  m_rect2;           // +0x488
     char  m_lines[0x300];    // +0x498 .. +0x797  (three 0x100 lines)
-    dword m_798;             // +0x798
-    dword m_79C;             // +0x79C
-    dword m_7A0;             // +0x7A0
-    dword m_7A4;             // +0x7A4
-    dword m_7A8;             // +0x7A8
+    long  m_798;             // +0x798
+    long  m_79C;             // +0x79C
+    long  m_7A0;             // +0x7A0
+    long  m_7A4;             // +0x7A4
+    long  m_7A8;             // +0x7A8
 };
 
 #endif
