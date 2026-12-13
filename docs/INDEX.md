@@ -10,7 +10,10 @@
 Target count: 104 DLLs + `ENGINE.exe` = **105**. Thirteen targets are in progress:
 `TOUCH` (pilot) 9/9 at 99.27%, `MODEL` 15/15 at 99.50%, `Linker` 16/16 at 99.44%, `FIRE` 16/16 at 96.80%, `WS_VCHECK` 13/13 at 98.75%, `WS_VRADIO` 13/13
 at 98.48%, `WS_VMENU` 13/13 at 98.39%, `WS_BACKGROUND` 19/19 at 90.75%, `WS_BUTTON` 16/16 at 97.70%, `WS_PROGRESS` 16/16 at 97.63%, `WS_HMENU` 15/15 at 98.00%, `WS_EDITSTRING` 18/18 at 96.22%, `MESSAGE_TERMINAL` 20/20 at 96.33%. The eleven finished first passes have `datacmp` 0, both vtables at 100% and a clean PE structural missed-method audit (`gap-unexplained` 0, no strong structure-only start; four documented jump-table spans, in `WS_VMENU`, `WS_BACKGROUND`, `WS_HMENU` and `WS_EDITSTRING`). `FIRE` has its first pass complete as well (16/16, `datacmp` 0, `verexp` empty, three vtables at 100%, audit clean); its open rows are residues. Per-row
-detail and residues live in `notes/`.
+detail and residues live in `notes/`. `MODULE_LOADER` is **closed**: 11/11,
+`reccmp --nolib` 100.00 / 100.00 effective, `datacmp` 0, `verexp` empty, both
+vtables 100, audit clean; its folded-body link order is the one documented
+difference (`notes/module_loader.md`).
 
 `PLAYER` is the one shipped module with **no export directory and no module
 body**: its two module objects were COMDATs that the original `/OPT:REF` link
@@ -25,9 +28,9 @@ The table below is the ledger.
 | measure | value |
 |---|---|
 | targets | 105 |
-| closed | 1 (`PLAYER`, empty target) |
+| closed | 2 (`PLAYER`, empty target; `MODULE_LOADER`, 100.00 / 100.00) |
 | in progress | 13 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 98.75, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.70, `WS_PROGRESS` 97.63, `WS_HMENU` 98.00, `WS_EDITSTRING` 96.22, `MESSAGE_TERMINAL` 96.33) |
-| open | 91 |
+| open | 90 |
 | pilot | `TOUCH` |
 
 The ledger is one command:
@@ -58,6 +61,7 @@ python tools\recon\project_totals.py
 | [`../notes/ws_editstring.md`](../notes/ws_editstring.md) | twelfth target: single-line edit box, 0x1100 object, 0x1000 text buffer, two switch tables |
 | [`../notes/message_terminal.md`](../notes/message_terminal.md) | thirteenth target: message terminal, 0x7AC object, 4 panels, C++ EH/RTTI (`/GX`) |
 | [`../notes/player.md`](../notes/player.md) | `PLAYER`: empty module (no export, no module body, all-CRT `.text`), CRT closure, open acceptance question |
+| [`../notes/module_loader.md`](../notes/module_loader.md) | fourteenth target (closed): world loader, 0x90 object, v51/v60 world pair, discarded float-parser CRT closure, folded-body link order |
 | [`superpowers/specs/2026-12-12-sd1-reconstruction-design.md`](superpowers/specs/2026-12-12-sd1-reconstruction-design.md) | design |
 | [`superpowers/plans/2026-12-12-sd1-foundation-and-touch-pilot.md`](superpowers/plans/2026-12-12-sd1-foundation-and-touch-pilot.md) | foundation + pilot plan |
 

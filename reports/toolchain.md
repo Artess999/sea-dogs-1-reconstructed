@@ -74,7 +74,7 @@ exist yet, so only the reference side is measured.
 | `MENU` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `MESSAGE_TERMINAL` | COUNT-DIFF | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | 0x10000 76/45, 0xa1fe8 95/41, 0xe1c83 22/12 |
 | `MODEL` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
-| `MODULE_LOADER` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
+| `MODULE_LOADER` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | 0xa1fe8 39/43 |
 | `NAVIGATOR` | no-build | 0x0a/8168, 0x0b/8168 | 7 |  |  |  |  |
 | `nsea` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `PLANE` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
