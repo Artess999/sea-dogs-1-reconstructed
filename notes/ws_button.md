@@ -145,6 +145,25 @@ and both the rows and the table line up. `Update` (0x10001070) and `SetText`
   row from 0.7031 to 0.5455 because the reference loads the widget only on the
   flag-4 path.
 
+## `Delete` and the two vptr stores (tried, reverted)
+
+The reference's slot 0 is a scalar deleting destructor: it resets the vptr to the
+**derived** table (`0x100060a0`), unregisters the background, resets the vptr to
+the **base** table (`0x100060c4`) and only then frees. Our `entity.h` frame
+models slot 0 as `Delete(dword)` with a non-virtual destructor, so a plain
+`Delete` body produces only the base reset — hence 0.8936.
+
+Giving `WS_BUTTON` a destructor and calling it from `Delete` does produce both
+stores, and it also brings the previously unemitted `Entity::Delete`
+(0x10001180) row in at 1.0000 — but both vtables fall to 66.67% and 33.33%,
+because the extra `Entity` bodies change how the folded `ret 4`/`ret 8` stubs
+resolve in the table. Net: 93.61 -> 91.26 (out-of-line destructor) or 91.26
+(inline destructor in the header, spliced into `Delete`). Reverted; the one
+missing store costs 10.6 points of this row and nothing elsewhere.
+
+Doing it properly needs `entity.h` to model slot 0 as a virtual destructor for
+every module at once, which is a cross-module change, not a `WS_BUTTON` one.
+
 ## Next
 
 1. Tighten the five remaining rows: `f4` 70.31 (uniform 4-byte frame shift),
