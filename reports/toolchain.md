@@ -23,7 +23,7 @@ exist yet, so only the reference side is measured.
 | `AlphaBlender` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `animal` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `BALLISTIC` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
-| `Binokular` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
+| `Binokular` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `Blood` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `Boarding` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `cam_twn` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
