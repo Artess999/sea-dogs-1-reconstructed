@@ -10,11 +10,6 @@ typedef dword (__cdecl * API_EVENT)(void * api, dword cmd, dword target,
 
 #define API_EVENT_OF(iface) (((API_EVENT *)*(void **)(iface))[0xB8 / 4])
 
-// The four one-letter event format strings ("f"), one per call site. They are
-// separate 4-byte blocks in the reference .data; a four-row array keeps the
-// compiler from folding identical literals into a single address.
-static char g_fmt[4][4] = { "f", "f", "f", "f" };
-
 dword SPYGLASS::Init(void * api)
 {
     m_api = (VAPI *)api;
@@ -190,7 +185,7 @@ dword SPYGLASS::f5(dword msg, dword wparam, dword lparam)
             desc.mode = 8;
             desc.scale = m_zoom;
             m_api->v71(m_view, &desc);
-            (API_EVENT_OF(m_api))(m_api, 0x14, m_camera, m_04, g_fmt[3],
+            (API_EVENT_OF(m_api))(m_api, 0x14, m_camera, m_04, "f",
                                   m_zoom * 0.002f);
         }
         break;
@@ -205,7 +200,7 @@ dword SPYGLASS::f5(dword msg, dword wparam, dword lparam)
             desc.mode = 8;
             desc.scale = m_zoom;
             m_api->v71(m_view, &desc);
-            (API_EVENT_OF(m_api))(m_api, 0x14, m_camera, m_04, g_fmt[2],
+            (API_EVENT_OF(m_api))(m_api, 0x14, m_camera, m_04, "f",
                                   m_zoom * 0.002f);
         }
         break;
@@ -216,9 +211,9 @@ dword SPYGLASS::f5(dword msg, dword wparam, dword lparam)
         if (m_active)
         {
             m_service->v37(m_04);
-            m_zoom = m_max;
             m_skip = 1;
-            (API_EVENT_OF(m_api))(m_api, 0x14, m_camera, m_04, g_fmt[0],
+            m_zoom = m_max;
+            (API_EVENT_OF(m_api))(m_api, 0x14, m_camera, m_04, "f",
                                   m_zoom * 0.002f);
             desc.mode = 0x28;
             desc.scale = m_zoom;
@@ -227,7 +222,7 @@ dword SPYGLASS::f5(dword msg, dword wparam, dword lparam)
         }
         else
         {
-            (API_EVENT_OF(m_api))(m_api, 0x14, m_camera, m_04, g_fmt[1], 0.002f);
+            (API_EVENT_OF(m_api))(m_api, 0x14, m_camera, m_04, "f", 0.002f);
             desc.mode = 0x20;
             desc.flag5C = 0;
             m_api->v71(m_view, &desc);
