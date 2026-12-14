@@ -5,11 +5,11 @@
 > `ref/` (104 DLLs + `ENGINE.exe`) function by function, measured by
 > `reccmp --nolib` at `Accuracy 100.00%` / `Progress 100.00%`.
 
-## Current state (2026-12-14)
+## Current state (2026-12-15)
 
-Target count: 104 DLLs + `ENGINE.exe` = **105**. Thirty-two targets are in progress:
+Target count: 104 DLLs + `ENGINE.exe` = **105**. Thirty-three targets are in progress:
 `TOUCH` (pilot) 9/9 at 99.27%, `MODEL` 15/15 at 99.50%, `Linker` 16/16 at 99.44%, `FIRE` 16/16 at 96.80%, `WS_VCHECK` 13/13 at 99.64%, `WS_VRADIO` 13/13
-at 98.48%, `WS_VMENU` 13/13 at 98.39%, `WS_BACKGROUND` 19/19 at 90.75%, `WS_BUTTON` 16/16 at 97.99%, `WS_PROGRESS` 16/16 at 98.40%, `WS_HMENU` 15/15 at 98.94%, `WS_EDITSTRING` 18/18 at 97.58%, `MESSAGE_TERMINAL` 20/20 at 96.33%, `SPYGLASS` 18/18 at 98.61%, `exp_piece` 15/15 at 96.86%. The finished first passes have `datacmp` 0, both vtables at 100% and a clean PE structural missed-method audit (`gap-unexplained` 0, no strong structure-only start; four documented jump-table spans, in `WS_VMENU`, `WS_BACKGROUND`, `WS_HMENU` and `WS_EDITSTRING`). `FIRE` has its first pass complete as well (16/16, `datacmp` 0, `verexp` empty, three vtables at 100%, audit clean); its open rows are residues. Per-row
+at 98.48%, `WS_VMENU` 13/13 at 98.39%, `WS_BACKGROUND` 19/19 at 90.75%, `WS_BUTTON` 16/16 at 97.99%, `WS_PROGRESS` 16/16 at 98.40%, `WS_HMENU` 15/15 at 98.94%, `WS_EDITSTRING` 18/18 at 97.58%, `MESSAGE_TERMINAL` 20/20 at 96.33%, `SPYGLASS` 18/18 at 98.61%, `exp_piece` 15/15 at 96.86%, `sky` 11/11 at 84.05%. The finished first passes have `datacmp` 0, both vtables at 100% and a clean PE structural missed-method audit (`gap-unexplained` 0, no strong structure-only start; four documented jump-table spans, in `WS_VMENU`, `WS_BACKGROUND`, `WS_HMENU` and `WS_EDITSTRING`). `FIRE` has its first pass complete as well (16/16, `datacmp` 0, `verexp` empty, three vtables at 100%, audit clean); its open rows are residues. Per-row
 detail and residues live in `notes/`. `MODULE_LOADER` is **closed**: 11/11,
 `reccmp --nolib` 100.00 / 100.00 effective, `datacmp` 0, `verexp` empty, both
 vtables 100, audit clean; its folded-body link order is the one documented
@@ -184,6 +184,15 @@ and `.reloc` is `0x566` against `0x56c`. All 15 bodies are exact; target flags
 and reproduce the 0x12C frame (a `char name[MAX_PATH]` local, not 256 bytes)
 (`notes/make_light.md`).
 
+`sky` had its first pass: 11/11 at 84.05, `datacmp` 0 variables / 0 issues,
+`verexp` empty, both vtables 100, Rich `COMPILER-MATCH`, audit clean in the
+module range (`gap-unexplained` 1 CRT padding, 0 strong structure-only starts);
+accepted `.rdata` (`0x9a9`) and `.data` (`0x1040`) sizes match, `.text` is
+`0x6b82` against `0x6b62` and `.reloc` `0x72a` against `0x72c`. Seven bodies
+and both 9-slot vtables are exact; the four open rows are compiler tie-breaks
+(`SKY::SKY` 38.10, `f4` 40.00 with frame `0xE4` against `0xE0`, `Realize`
+78.05, `ProcessMessage` 68.45) (`notes/sky.md`).
+
 `PLAYER` is the one shipped module with **no export directory and no module
 body**: its two module objects were COMDATs that the original `/OPT:REF` link
 dropped, leaving a `.text` that is 100% static VC6 CRT. `ref_inventory` reports
@@ -198,8 +207,8 @@ The table below is the ledger.
 |---|---|
 | targets | 105 |
 | closed | 7 (`PLAYER`, empty target; `MODULE_LOADER`, 100.00 / 100.00; `Fakel`, 100.00 / 100.00; `Shadow`, 100.00 / 100.00; `animal`, 100.00 / 100.00; `ITEM`, 100.00 / 100.00; `Make_Light`, 100.00 / 100.00) |
-| in progress | 32 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 99.64, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.99, `WS_PROGRESS` 98.40, `WS_HMENU` 98.94, `WS_EDITSTRING` 97.58, `MESSAGE_TERMINAL` 96.33, `Binokular` 99.14, `Marker` 98.19, `Fly` 97.74, `Fire2` 99.34, `EXPLOSION` 92.79, `Fire_Candle2` 99.11, `Fakel2` 98.05, `TOOLS_LAUNCHER` 97.04, `SHADER` 98.70, `CANCLOUDS` 95.87, `Fakels_Group` 97.57, `FIRE1` 97.25, `FirePlace2` 95.03, `DIALOG_EDITOR` 99.02, `coordinator` 99.31, `sea_sector` 99.63, `Blood` 97.11, `SPYGLASS` 98.61, `exp_piece` 96.86) |
-| open | 66 |
+| in progress | 33 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 99.64, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.99, `WS_PROGRESS` 98.40, `WS_HMENU` 98.94, `WS_EDITSTRING` 97.58, `MESSAGE_TERMINAL` 96.33, `Binokular` 99.14, `Marker` 98.19, `Fly` 97.74, `Fire2` 99.34, `EXPLOSION` 92.79, `Fire_Candle2` 99.11, `Fakel2` 98.05, `TOOLS_LAUNCHER` 97.04, `SHADER` 98.70, `CANCLOUDS` 95.87, `Fakels_Group` 97.57, `FIRE1` 97.25, `FirePlace2` 95.03, `DIALOG_EDITOR` 99.02, `coordinator` 99.31, `sea_sector` 99.63, `Blood` 97.11, `SPYGLASS` 98.61, `exp_piece` 96.86, `sky` 84.05) |
+| open | 65 |
 | pilot | `TOUCH` |
 
 The ledger is one command:
@@ -255,6 +264,7 @@ python tools\recon\project_totals.py
 | [`../notes/item.md`](../notes/item.md) | thirty-sixth target: inventory / event-driven item model entity, 0x170 object, 19-entry model-name table, `"fall"` handle, API event 0x0E spawn, message type 0x15 query |
 | [`../notes/exp_piece.md`](../notes/exp_piece.md) | thirty-seventh target: flying explosion piece, 0x19C object, five `particleN.clf` models, collision trace/reflection, `fire`/`fountain` events |
 | [`../notes/make_light.md`](../notes/make_light.md) | thirty-eighth target (closed): light spawner, 0x380 object, 64 `fakel`/`fly` entries, `"lm"` frame match, `SERVICE` v38/v39/v40 light handle, `"fff"` events |
+| [`../notes/sky.md`](../notes/sky.md) | thirty-ninth target: procedural sky dome, 0xD8 object, six-ring quad grid, `v10` triangle draw, message 0x0E light/exponent/colour setup |
 | [`superpowers/specs/2026-12-12-sd1-reconstruction-design.md`](superpowers/specs/2026-12-12-sd1-reconstruction-design.md) | design |
 | [`superpowers/plans/2026-12-12-sd1-foundation-and-touch-pilot.md`](superpowers/plans/2026-12-12-sd1-foundation-and-touch-pilot.md) | foundation + pilot plan |
 
