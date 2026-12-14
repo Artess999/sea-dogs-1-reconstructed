@@ -5,7 +5,7 @@
 > `ref/` (104 DLLs + `ENGINE.exe`) function by function, measured by
 > `reccmp --nolib` at `Accuracy 100.00%` / `Progress 100.00%`.
 
-## Current state (2026-12-13)
+## Current state (2026-12-14)
 
 Target count: 104 DLLs + `ENGINE.exe` = **105**. Twenty-three targets are in progress:
 `TOUCH` (pilot) 9/9 at 99.27%, `MODEL` 15/15 at 99.50%, `Linker` 16/16 at 99.44%, `FIRE` 16/16 at 96.80%, `WS_VCHECK` 13/13 at 98.75%, `WS_VRADIO` 13/13
@@ -70,6 +70,12 @@ open rows are the out-of-line helpers `BuildMenu` 0.8696 and `Load` 0.7108
 range that is not padding); `.rdata` and `.data` are equal to the reference and
 `.text` is `0x4782` against `0x4792`, with `Init` aligned (raw 0.9380),
 `f4` 0.9918 and `ProcessMessage` 0.7879 as the open rows (`notes/shader.md`).
+`CANCLOUDS` had its first pass: 10/10 at 95.86, `datacmp` 3 variables / 0
+issues, `verexp` empty, both vtables 100, audit clean (`gap-unexplained` 0,
+0 strong structure-only starts); `.rdata` (accepted) and `.reloc` equal the
+reference, `.text` is `0x4862` against `0x4872` and `.data` `0xd20` against
+`0xd40`. Eight rows are exact; the two open rows are compiler tie-breaks
+(`ProcessMessage` 84.72, `Realize` 73.93) (`notes/canclouds.md`).
 
 `PLAYER` is the one shipped module with **no export directory and no module
 body**: its two module objects were COMDATs that the original `/OPT:REF` link
@@ -85,8 +91,8 @@ The table below is the ledger.
 |---|---|
 | targets | 105 |
 | closed | 5 (`PLAYER`, empty target; `MODULE_LOADER`, 100.00 / 100.00; `Fakel`, 100.00 / 100.00; `Shadow`, 100.00 / 100.00; `animal`, 100.00 / 100.00) |
-| in progress | 23 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 98.75, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.70, `WS_PROGRESS` 97.63, `WS_HMENU` 98.00, `WS_EDITSTRING` 96.22, `MESSAGE_TERMINAL` 96.33, `Binokular` 97.57, `Marker` 98.19, `Fly` 97.55, `Fire2` 99.34, `EXPLOSION` 91.31, `Fire_Candle2` 98.56, `Fakel2` 98.05, `TOOLS_LAUNCHER` 96.77, `SHADER` 98.70) |
-| open | 78 |
+| in progress | 23 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 98.75, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.70, `WS_PROGRESS` 97.63, `WS_HMENU` 98.00, `WS_EDITSTRING` 96.22, `MESSAGE_TERMINAL` 96.33, `Binokular` 97.57, `Marker` 98.19, `Fly` 97.55, `Fire2` 99.34, `EXPLOSION` 91.31, `Fire_Candle2` 98.56, `Fakel2` 98.05, `TOOLS_LAUNCHER` 96.77, `SHADER` 98.70, `CANCLOUDS` 95.86) |
+| open | 77 |
 | pilot | `TOUCH` |
 
 The ledger is one command:
@@ -130,6 +136,7 @@ python tools\recon\project_totals.py
 | [`../notes/fakel2.md`](../notes/fakel2.md) | twenty-fourth target: barrel flash, 0x194 object, own destructor, "fkl" frame search, matrix/view transform kept in x87 by `const` locals |
 | [`../notes/tools_launcher.md`](../notes/tools_launcher.md) | twenty-fifth target: tools menu, 0xBC object, `ws_vmenu` child, nine rows, `core` descriptor rename |
 | [`../notes/shader.md`](../notes/shader.md) | twenty-sixth target: screen veil, 0x198 object, two TUs, five faces, grey-level fade, shared `ret 4` base body |
+| [`../notes/canclouds.md`](../notes/canclouds.md) | twenty-seventh target: 20-particle smoke cloud, 0x47C object, `smoke.tf`, coordinator node slot 0x2C, 5-argument release event |
 | [`superpowers/specs/2026-12-12-sd1-reconstruction-design.md`](superpowers/specs/2026-12-12-sd1-reconstruction-design.md) | design |
 | [`superpowers/plans/2026-12-12-sd1-foundation-and-touch-pilot.md`](superpowers/plans/2026-12-12-sd1-foundation-and-touch-pilot.md) | foundation + pilot plan |
 

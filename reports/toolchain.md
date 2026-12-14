@@ -28,7 +28,7 @@ exist yet, so only the reference side is measured.
 | `Boarding` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `cam_twn` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `CAMERA_FOLLOW` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
-| `CANCLOUDS` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
+| `CANCLOUDS` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `CANNON` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `CHARACTER_EDITOR` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `Cinema` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
