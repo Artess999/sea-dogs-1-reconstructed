@@ -1,17 +1,17 @@
 # WS_HMENU — first round record
 
-Status: **IN PROGRESS** (2026-12-13). 15 module functions, all implemented,
-Accuracy **98.00%**, Progress **98.00%**; `datacmp` 0 issues (1 variable,
+Status: **IN PROGRESS** (2026-12-14). 15 module functions, all implemented,
+Accuracy **98.94%**, Progress **98.94%**; `datacmp` 0 issues (1 variable,
 matched); both vtables 100; `verexp` empty; Rich set identical including
-counts (`COMPILER-MATCH`). Ten functions and the tables are exact. Residues:
-`Init` 0.8980, `ProcessMessage` 0.9030, `f4` 0.9444, `f5` 0.9630,
-`Layout` 0.9911.
+counts (`COMPILER-MATCH`). The target row carries `/Ow`, which closed `Init`
+(89.80 -> 100) and `Layout` (99.11 -> 100). Residues: `ProcessMessage` 0.9333,
+`f4` 0.9444, `f5` 0.9630.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.00%**, Progress **98.00%**, Implemented 15/15 |
+| `reccmp --nolib` | Accuracy **98.94%**, Progress **98.94%**, Implemented 15/15 |
 | `datacmp --all` | 0 issues, 1 variable (`g_rowHeight`, matched) |
 | `verexp` | empty |
 | `vtable` | 2 tables, both 100 |
@@ -36,11 +36,11 @@ handlers, the row layout and the process handler:
 | 0x100011c0 | `xor eax,eax; ret 4` (ICF) | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x100011d0 | `xor eax,eax; ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | 100 |
 | 0x100011e0 | base deleting destructor (32 B) | `??_GEntity@@UAEPAXI@Z` | 100 |
-| 0x10001200 | `Init` (334 B) | `?Init@WS_HMENU@@UAEKPAX@Z` | 89.80 |
+| 0x10001200 | `Init` (334 B) | `?Init@WS_HMENU@@UAEKPAX@Z` | 100 |
 | 0x10001350 | `Realize` (22 B) | `?Realize@WS_HMENU@@UAEKK@Z` | 100 |
 | 0x10001370 | draw, slot 4 (428 B) | `?f4@WS_HMENU@@UAEKKK@Z` | 94.44 |
-| 0x10001520 | row layout (419 B) | `?Layout@WS_HMENU@@QAEXXZ` | 99.11 |
-| 0x100016d0 | `ProcessMessage` (527 B) | `?ProcessMessage@WS_HMENU@@UAEKPAUMESSAGE@@@Z` | 90.30 |
+| 0x10001520 | row layout (419 B) | `?Layout@WS_HMENU@@QAEXXZ` | 100 |
+| 0x100016d0 | `ProcessMessage` (527 B) | `?ProcessMessage@WS_HMENU@@UAEKPAUMESSAGE@@@Z` | 93.33 |
 | 0x10001900 | slot 5, mouse (601 B) | `?f5@WS_HMENU@@UAEKKKK@Z` | 96.30 |
 
 The derived vtable at `0x100070a0` is nine entries; `0x100070c4` (exactly
@@ -106,33 +106,23 @@ carrying only `Floor`.
 
 ## Residues
 
-1. **`Init` 0.8980.** Three scheduling clusters, no code difference: the
-   `m_count = 0` store and the vtable load for the `v29` call are moved ahead of
-   the `lea/push` of `&m_size` (reference keeps them inside the call setup);
-   `fstp g_rowHeight` sits before the `0x21d0..0x94` stores instead of after
-   them; the `fild [widget+0x1314]` for `m_height` is hoisted above the
-   `m_api` reload, and `m_bg`/`m_flags` stores are before the `push`es of the
-   `0x385` event instead of between them. Moving the `g_rowHeight` assignment
-   below the store block measured 0.8615 — worse, so the current order stands.
-2. **`ProcessMessage` 0.9030.** Our prologue pushes `esi`/`edi` at entry, the
+1. **`ProcessMessage` 0.9333.** Our prologue pushes `esi`/`edi` at entry, the
    reference defers both until after the null check (`mov edx,eax; push esi;
    push edi`), so its early return needs no pops and the rest of the function
    sits four bytes higher. No statement differs after that; the switch table
    entries are identical modulo the shift. Declaring the text buffer at
    function scope, after the head copy, or inside the `0x388` case all measure
    the same 0.9030.
-3. **`f4` 0.9444.** Only the `WS_QUAD::Setup` argument copy: the reference
+2. **`f4` 0.9444.** Only the `WS_QUAD::Setup` argument copy: the reference
    reads the four `box` dwords one at a time through `edx` after `sub esp,0x10`;
    ours hoists the first two loads above the `sub` and interleaves `ecx`/`edx`.
    No other instruction differs.
-4. **`f5` 0.9630.** The move and down cases end `or ecx,-1` (index == count)
+3. **`f5` 0.9630.** The move and down cases end `or ecx,-1` (index == count)
    without the compare; ours emits `cmp ecx,edi; jl +3` before it because VC6
    does not fold `if (index >= m_count)` after the loop. The up case folds the
    same normalization away in the reference by short-circuiting to the tail;
    writing its event inside the loop broke the direct jump and measured 0.7937,
    so the current in-loop form stands.
-5. **`Layout` 0.9911.** One register choice: `mov ecx,[widget+0x1314]` against
-   ours `mov eax,...` in the `flags & 4` branch.
 
 ## Missed-method audit (2026-12-13)
 

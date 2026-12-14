@@ -1,17 +1,18 @@
 # WS_BUTTON — first round record
 
-Status: **IN PROGRESS** (2026-12-13). 15 module bodies, 16 rows with the CRT
-startup; Accuracy **65.21%**, Progress **35.21%**, Implemented 9/16 — the five
-bodies that are not ported yet are the ones whose markers do not resolve, because
-VC6 drops a member function nothing calls (same effect as `WS_BACKGROUND::Faces`
-before `QuadBand` called it). `datacmp` and the vtable need a re-check after the
-next round.
+Status: **IN PROGRESS** (2026-12-14). 16 rows with the CRT startup; Accuracy
+**97.99%**, Progress **97.99%**, Implemented 16/16; `datacmp` 3 variables / 0
+issues, `verexp` empty, both vtables 100. The target row carries `/Ow`; it
+raised Accuracy 97.70 -> 97.99 (`SetText` 97.30 -> 98.65 effective 100,
+`ProcessMessage` 85.71 -> 87.62). Remaining rows are compiler tie-breaks:
+`Init` 96.81 effective 100, `Realize` 98.39, `f4` 92.52, `ProcessMessage`
+87.62, `f5` 89.29, `SetText` 98.65 effective 100.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.70%**, Progress **91.45%**, Implemented 16/16 |
+| `reccmp --nolib` | Accuracy **97.99%**, Progress **97.99%**, Implemented 16/16 |
 | toolchain | reference has **two** module objects (0x0b/8447) and **5** LNK 5.12 entries (0x13/8034) against 3 in the other WS modules; fingerprint SP3 |
 
 ## Inventory
@@ -29,11 +30,11 @@ next round.
 | 0x10001170 | `ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | — |
 | 0x10001180 | deleting `Delete` of `Entity` | `?Delete@Entity@@UAEKK@Z` | — |
 | 0x100011a0 | deleting destructor (73 B) | `??_GWS_BUTTON@@UAEPAXI@Z` | 100 |
-| 0x100011f0 | `Init` (318 B) | `?Init@WS_BUTTON@@UAEKPAX@Z` | 100 |
+| 0x100011f0 | `Init` (318 B) | `?Init@WS_BUTTON@@UAEKPAX@Z` | 96.81 effective 100 |
 | 0x10001330 | `Realize` (191 B) | `?Realize@WS_BUTTON@@UAEKK@Z` | 98.39 |
 | 0x100013f0 | slot 4, draw pass (503 B) | `?f4@WS_BUTTON@@UAEKKK@Z` | 92.52 |
-| 0x100015f0 | `SetText` (291 B) | `?SetText@WS_BUTTON@@QAEXXZ` | 97.30 |
-| 0x10001720 | `ProcessMessage` (503 B) | `?ProcessMessage@WS_BUTTON@@UAEKPAUMESSAGE@@@Z` | 85.71 |
+| 0x100015f0 | `SetText` (291 B) | `?SetText@WS_BUTTON@@QAEXXZ` | 98.65 effective 100 |
+| 0x10001720 | `ProcessMessage` (503 B) | `?ProcessMessage@WS_BUTTON@@UAEKPAUMESSAGE@@@Z` | 87.62 |
 | 0x10001940 | slot 5, mouse (383 B) | `?f5@WS_BUTTON@@UAEKKKK@Z` | 89.29 |
 
 Vtable at **0x100060a0** (Entity's at 0x100060c4): slot 0 = the deleting
@@ -400,7 +401,7 @@ Measured after the change:
 | `WS_BUTTON::\`scalar deleting destructor'` (0x100011a0) | **100.00** |
 | `WS_BUTTON::\`vftable'` / `Entity::\`vftable'` | 100.00 / 100.00 |
 | Implemented | **16 / 16** (was 15) |
-| Accuracy | **97.70** |
+| Accuracy | **97.99** |
 | `.text` | `0x4b32`, the same bytes-length as the reference |
 
 The catalogue marker on that address is `??_EWS_BUTTON@@UAEPAXI@Z`: our PDB

@@ -1,22 +1,22 @@
 # Fly - first round record
 
 Status: **IN PROGRESS** (2026-12-13). 17 module functions, all implemented,
-`reccmp --nolib` reads Accuracy **97.55%**, Progress **97.55%**, Implemented
+`reccmp --nolib` reads Accuracy **97.74%**, Progress **97.74%**, Implemented
 **17/17**. `datacmp` 0 variables / 0 issues, `verexp` empty, three vtables 100,
 Rich set identical including counts (`COMPILER-MATCH`). PE structural audit:
 `gap-unexplained` 0, no strong structure-only start, no `code`/`unclassified`
 span in `0x10001000..0x100016a0`.
 
-Two rows are compiler tie-breaks: `FLY::ProcessMessage` 0.8675 and
-`FLY::Realize` 0.7160. `FLY::f4` and the whole base layer are exact;
-`FLY::Init` is an effective-only 100.
+Two rows are compiler tie-breaks: `FLY::ProcessMessage` 0.8916 and
+`FLY::Realize` 0.7243. `FLY::f4`, `FLY::Init` and the whole base layer are
+exact. The target row carries `/Ow`, which raised Accuracy 97.55 -> 97.74.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.55%**, Progress **97.55%**, Implemented 17/17 |
-| rows below 100 | `FLY::ProcessMessage` 0.8675, `FLY::Realize` 0.7160 |
+| `reccmp --nolib` | Accuracy **97.74%**, Progress **97.74%**, Implemented 17/17 |
+| rows below 100 | `FLY::ProcessMessage` 0.8916, `FLY::Realize` 0.7243 |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
@@ -100,12 +100,12 @@ Vtables: **0x10006098** `FLY_BASE` (11 slots), **0x100060c4** `Entity` (9),
 
 ## Residues
 
-1. **`FLY::ProcessMessage` 0.8675.** The head copy, the position store and the
+1. **`FLY::ProcessMessage` 0.8916.** The head copy, the position store and the
    particle init match; the differences are the pinned `values` pointer (the
    reference advances the message pointer once and reuses `[eax]`, ours folds
    the member offset into the first load) and the scheduling of the particle
    loop setup (`lea edi,[esi+170h]; mov ebx,0x20` is hoisted in ours).
-2. **`FLY::Realize` 0.7160 (was 0.5333).** Four source-shape errors were found
+2. **`FLY::Realize` 0.7243 (was 0.5333).** Four source-shape errors were found
    and fixed; only the FPU spill schedule of the 32-particle loop is left.
    - **The coefficient mapping was rotated.** The three phase coefficients sit
      at +0x178 (k0), +0x17C (k1), +0x180 (k2), and the reference uses

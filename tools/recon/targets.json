@@ -101,7 +101,9 @@
       "BINOKULAR_EXPORTS"
     ],
     "libs": [],
-    "cflags": [],
+    "cflags": [
+      "/Ow"
+    ],
     "ldflags": []
   },
   "Blood": {
@@ -253,7 +255,9 @@
       "COORDINATOR_EXPORTS"
     ],
     "libs": [],
-    "cflags": [],
+    "cflags": [
+      "/Ow"
+    ],
     "ldflags": []
   },
   "CORE": {
@@ -373,7 +377,9 @@
       "EXPLOSION_EXPORTS"
     ],
     "libs": [],
-    "cflags": [],
+    "cflags": [
+      "/Ow"
+    ],
     "ldflags": []
   },
   "EXPLOSION_X": {
@@ -433,7 +439,9 @@
       "FAKELS_GROUP_EXPORTS"
     ],
     "libs": [],
-    "cflags": [],
+    "cflags": [
+      "/Ow"
+    ],
     "ldflags": []
   },
   "FALL": {
@@ -523,7 +531,9 @@
       "FIRE_CANDLE2_EXPORTS"
     ],
     "libs": [],
-    "cflags": [],
+    "cflags": [
+      "/Ow"
+    ],
     "ldflags": []
   },
   "FirePlace2": {
@@ -583,7 +593,9 @@
       "FLY_EXPORTS"
     ],
     "libs": [],
-    "cflags": [],
+    "cflags": [
+      "/Ow"
+    ],
     "ldflags": []
   },
   "FORT": {
@@ -1024,7 +1036,9 @@
       "SEA_SECTOR_EXPORTS"
     ],
     "libs": [],
-    "cflags": [],
+    "cflags": [
+      "/Ow"
+    ],
     "ldflags": []
   },
   "SHADER": {
@@ -1234,7 +1248,9 @@
       "TOOLS_LAUNCHER_EXPORTS"
     ],
     "libs": [],
-    "cflags": [],
+    "cflags": [
+      "/Ow"
+    ],
     "ldflags": []
   },
   "TOOLS_SHIPEDITOR": {
@@ -1384,7 +1400,9 @@
       "WS_BUTTON_EXPORTS"
     ],
     "libs": [],
-    "cflags": [],
+    "cflags": [
+      "/Ow"
+    ],
     "ldflags": []
   },
   "WS_EDITSTRING": {
@@ -1401,7 +1419,9 @@
     "libs": [
       "winmm.lib"
     ],
-    "cflags": [],
+    "cflags": [
+      "/Ow"
+    ],
     "ldflags": []
   },
   "WS_HMENU": {
@@ -1416,7 +1436,9 @@
       "WS_HMENU_EXPORTS"
     ],
     "libs": [],
-    "cflags": [],
+    "cflags": [
+      "/Ow"
+    ],
     "ldflags": []
   },
   "WS_LIST": {
@@ -1446,7 +1468,9 @@
       "WS_PROGRESS_EXPORTS"
     ],
     "libs": [],
-    "cflags": [],
+    "cflags": [
+      "/Ow"
+    ],
     "ldflags": []
   },
   "WS_SLIDER": {
@@ -1491,7 +1515,9 @@
       "WS_VCHECK_EXPORTS"
     ],
     "libs": [],
-    "cflags": [],
+    "cflags": [
+      "/Ow"
+    ],
     "ldflags": []
   },
   "WS_VMENU": {

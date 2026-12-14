@@ -8,14 +8,15 @@
 ## Current state (2026-12-14)
 
 Target count: 104 DLLs + `ENGINE.exe` = **105**. Thirty targets are in progress:
-`TOUCH` (pilot) 9/9 at 99.27%, `MODEL` 15/15 at 99.50%, `Linker` 16/16 at 99.44%, `FIRE` 16/16 at 96.80%, `WS_VCHECK` 13/13 at 98.75%, `WS_VRADIO` 13/13
-at 98.48%, `WS_VMENU` 13/13 at 98.39%, `WS_BACKGROUND` 19/19 at 90.75%, `WS_BUTTON` 16/16 at 97.70%, `WS_PROGRESS` 16/16 at 97.63%, `WS_HMENU` 15/15 at 98.00%, `WS_EDITSTRING` 18/18 at 96.22%, `MESSAGE_TERMINAL` 20/20 at 96.33%. The eleven finished first passes have `datacmp` 0, both vtables at 100% and a clean PE structural missed-method audit (`gap-unexplained` 0, no strong structure-only start; four documented jump-table spans, in `WS_VMENU`, `WS_BACKGROUND`, `WS_HMENU` and `WS_EDITSTRING`). `FIRE` has its first pass complete as well (16/16, `datacmp` 0, `verexp` empty, three vtables at 100%, audit clean); its open rows are residues. Per-row
+`TOUCH` (pilot) 9/9 at 99.27%, `MODEL` 15/15 at 99.50%, `Linker` 16/16 at 99.44%, `FIRE` 16/16 at 96.80%, `WS_VCHECK` 13/13 at 99.64%, `WS_VRADIO` 13/13
+at 98.48%, `WS_VMENU` 13/13 at 98.39%, `WS_BACKGROUND` 19/19 at 90.75%, `WS_BUTTON` 16/16 at 97.99%, `WS_PROGRESS` 16/16 at 98.40%, `WS_HMENU` 15/15 at 98.94%, `WS_EDITSTRING` 18/18 at 97.58%, `MESSAGE_TERMINAL` 20/20 at 96.33%. The eleven finished first passes have `datacmp` 0, both vtables at 100% and a clean PE structural missed-method audit (`gap-unexplained` 0, no strong structure-only start; four documented jump-table spans, in `WS_VMENU`, `WS_BACKGROUND`, `WS_HMENU` and `WS_EDITSTRING`). `FIRE` has its first pass complete as well (16/16, `datacmp` 0, `verexp` empty, three vtables at 100%, audit clean); its open rows are residues. Per-row
 detail and residues live in `notes/`. `MODULE_LOADER` is **closed**: 11/11,
 `reccmp --nolib` 100.00 / 100.00 effective, `datacmp` 0, `verexp` empty, both
 vtables 100, audit clean; its folded-body link order is the one documented
 difference (`notes/module_loader.md`). `Binokular` had its first pass: 9/9 at
-97.57, `datacmp` 0, `verexp` empty, both vtables 100, audit clean, and all four
-section sizes plus the Rich counts equal the reference (`notes/binokular.md`).
+99.14, `datacmp` 0, `verexp` empty, both vtables 100, audit clean, and all four
+section sizes plus the Rich counts equal the reference. The target flag `/Ow`
+raised Accuracy 97.57 -> 99.14 (`notes/binokular.md`).
 `Fakel` is **closed**: 16/16, `reccmp --nolib` 100.00 / 100.00 effective
 (raw sum 15.9568; `Init` and `ProcessMessage` differ only in store position),
 `datacmp` 0, `verexp` empty, three vtables 100, audit clean, all four section
@@ -32,22 +33,23 @@ because IDA merged `CreateEntity` and `??0MARKER` into one body (a tail `jmp`);
 catalogued separately, both are exact. Two rows remain compiler tie-breaks
 (`ProcessMessage` 0.6932, element `Realize` 0.9259), `UpdatePosition` is
 effective-only (`notes/marker.md`).
-`Fly` had its first pass: 17/17 at 97.55, `datacmp` 0, `verexp` empty, three
-vtables 100, audit clean; `f4` and the whole base layer are exact, `Init` is
-effective-only, and two rows are compiler tie-breaks (`ProcessMessage` 0.8675,
-`Realize` 0.7160) (`notes/fly.md`).
+`Fly` had its first pass: 17/17 at 97.74, `datacmp` 0, `verexp` empty, three
+vtables 100, audit clean; `f4`, `Init` and the whole base layer are exact, and
+two rows are compiler tie-breaks (`ProcessMessage` 0.8916, `Realize` 0.7243);
+the target flag `/Ow` raised Accuracy 97.55 -> 97.74 (`notes/fly.md`).
 `Fire2` had its first pass: 16/16 at 99.34, `datacmp` 0, `verexp` empty, three
 vtables 100, audit clean; `.text` is `0x45f2` on both sides and `.rdata`/`.data`
 equal the reference, and the one remaining row is a compiler tie-break
 (`ProcessMessage` 0.8947, instruction order only) (`notes/fire2.md`).
-`EXPLOSION` had its first pass: 10/10 at 91.31, `datacmp` 2 variables / 0
+`EXPLOSION` had its first pass: 10/10 at 92.79, `datacmp` 2 variables / 0
 issues, `verexp` empty, both vtables 100, audit clean; `.rdata`/`.data`/`.reloc`
-equal the reference and `.text` is `0x46d2` against `0x46e2`, the three open
-rows being scheduling/slot tie-breaks (`notes/explosion.md`).
-`Fire_Candle2` had its first pass: 18/18 at 98.56, `datacmp` 0, `verexp` empty,
+and `.text` (`0x46e2`) equal the reference, with the three open rows being
+scheduling/slot tie-breaks; `/Ow` raised `f4` to 0.7750 (`notes/explosion.md`).
+`Fire_Candle2` had its first pass: 18/18 at 99.11, `datacmp` 0, `verexp` empty,
 three vtables 100, audit clean (one padding-only gap); `.rdata`/`.data`/`.reloc`
-equal the reference and `.text` is `0x4702` against `0x4712`, with `Init` 0.8913
-and `ProcessMessage` 0.8492 as the only open rows (`notes/fire_candle2.md`).
+equal the reference and `.text` is `0x4702` against `0x4712`, with `Init` 0.9783
+and `ProcessMessage` 0.8615 as the only open rows; `/Ow` raised Accuracy
+98.56 -> 99.11 (`notes/fire_candle2.md`).
 `animal` is **closed**: 15/15, `reccmp --nolib` 100.00 / 100.00 effective
 (raw sum 14.9915; `Init` differs only in one store slot), `datacmp` 0,
 `verexp` empty, three vtables 100, audit clean; `.text` `0x4672`, `.rdata`
@@ -58,13 +60,13 @@ vtables 100, audit clean (one padding-only gap); `.rdata` and `.data` equal the
 reference, `.text` is `0x4762` against `0x4742`, and the open rows are `Init`
 0.9851 (effective), `f4` 0.9934 and `ProcessMessage` 0.6691 (the memcmp result
 materialisation plus scheduling) (`notes/fakel2.md`).
-`TOOLS_LAUNCHER` had its first pass: 13/13 at 96.77, `datacmp` 1 variable / 0
+`TOOLS_LAUNCHER` had its first pass: 13/13 at 97.04, `datacmp` 1 variable / 0
 issues, `verexp` empty, both vtables 100, audit clean; `.text` is `0x4772` on
 both sides and `.rdata` is equal, `.data` is `0x40` short (two literals the
 reference keeps and nothing references), the Rich set is identical, and the two
-open rows are the out-of-line helpers `BuildMenu` 0.8696 and `Load` 0.7108
-(zero-iota register choice and instruction order only)
-(`notes/tools_launcher.md`).
+open rows are the out-of-line helpers `BuildMenu` 0.8804 and `Load` 0.7349
+(zero-iota register choice and instruction order only); `/Ow` raised Accuracy
+96.77 -> 97.04 (`notes/tools_launcher.md`).
 `SHADER` had its first pass: 17/17 at 98.70, `datacmp` 3 variables / 0 issues,
 `verexp` empty, all three vtables 100, audit clean (no span in the module's own
 range that is not padding); `.rdata` and `.data` are equal to the reference and
@@ -76,13 +78,13 @@ issues, `verexp` empty, both vtables 100, audit clean (`gap-unexplained` 0,
 reference, `.text` is `0x4862` against `0x4872` and `.data` `0xd20` against
 `0xd40`. Eight rows are exact; the two open rows are compiler tie-breaks
 (`ProcessMessage` 84.72, `Realize` 73.93) (`notes/canclouds.md`).
-`Fakels_Group` had its first pass: 18/18 at 96.10, `datacmp` 0 variables /
+`Fakels_Group` had its first pass: 18/18 at 97.57, `datacmp` 0 variables /
 0 issues, `verexp` empty, all three vtables 100, audit clean (module range has
 no unexplained span; the one gap-unexplained is padding only, 0 strong
 structure-only starts); `.rdata` (accepted), `.data` and `.reloc` equal the
-reference and `.text` is `0x4872` against `0x48a2`. Fifteen rows are exact; the
-three open rows are compiler tie-breaks (`Init` 87.88, `ProcessMessage` 49.57,
-`Realize` 92.31) (`notes/fakels_group.md`).
+reference and `.text` is `0x4892` against `0x48a2`. Fifteen rows are exact; the
+three open rows are compiler tie-breaks (`Init` 96.97, `ProcessMessage` 66.24,
+`Realize` 93.12); `/Ow` raised Accuracy 96.10 -> 97.57 (`notes/fakels_group.md`).
 `FIRE1` had its first pass: 17/17 at 97.25, `datacmp` 0 variables / 0 issues,
 `verexp` empty, all three vtables 100, audit clean (`gap-unexplained` 1 with 0
 non-padding bytes, 0 strong structure-only starts); `.rdata` and `.data` equal
@@ -103,24 +105,25 @@ issues, `verexp` empty, both vtables 100, audit clean (`gap-unexplained` 0,
 `0x906` against `0x996` and `.data` `0xef8` against `0x1e18`. Ten bodies are
 exact; `Init` 88.70, `ProcessMessage` 98.54 and `BuildMenu` 98.02
 (effective 100) are compiler tie-breaks (`notes/dialog_editor.md`).
-`coordinator` had its first pass: 24/24 at 99.07, `datacmp` 10 variables / 0
+`coordinator` had its first pass: 24/24 at 99.31, `datacmp` 10 variables / 0
 issues, `verexp` empty, both vtables 100, audit clean (`gap-unexplained` 1 with
 0 non-padding bytes, 0 strong structure-only starts); `.rdata` (`0xa74`) and
 `.data` (`0x1080`) equal the reference and the Rich set is identical
 (`COMPILER-MATCH`), `.text` is `0x6942` against `0x6952` and `.reloc` `0x72a`
-against `0x72e`. Eighteen bodies are exact; the two effective open rows
-`Realize` 90.27 and `f5` 87.45, plus four effective-only rows (`Init` 94.74,
-the destructor 96.55, `SetValue` 97.44, `SetVec3` 96.55), are compiler
-scheduling/layout tie-breaks (`notes/coordinator.md`).
-`sea_sector` had its first pass: 14/14 at 99.46, `datacmp` 0 variables / 0
+against `0x72e`. The target flag `/Ow` closed the destructor, `SetValue` and
+`SetVec3` (all now 100), raised `Realize` 90.27 -> 99.12 (effective 100) and
+`Init` 94.74 -> 96.10; the remaining effective rows `Init` 96.10 and `f5` 87.45
+are compiler scheduling/layout tie-breaks (`notes/coordinator.md`).
+`sea_sector` had its first pass: 14/14 at 99.63, `datacmp` 0 variables / 0
 issues, `verexp` empty, both vtables 100, audit clean (`gap-unexplained` 1 with
 0 non-padding bytes, 0 strong structure-only starts; all spans in the module
 range are padding/data); `.text` is `0x6702` against `0x67dc`, `.data` `0x2220`
 against `0x2378` (dead month/date literals plus pooled copies) and the Rich set
 is `LIB-DIFF` from the dead TU's CRT closure (the three module objects match).
-Twelve bodies are exact; `Init` 92.46 is the one open effective row, and
-`~SEA_SECTOR` (raw 98.18) and `ProcessMessage` (raw 99.69) are effective 100,
-all compiler scheduling/zero-register tie-breaks (`notes/sea_sector.md`).
+Twelve bodies are exact; the target flag `/Ow` raised `Init` 92.46 -> 94.84,
+the one open effective row, while `~SEA_SECTOR` (raw 98.18) and
+`ProcessMessage` (raw 99.69) are effective 100; all compiler
+scheduling/zero-register tie-breaks (`notes/sea_sector.md`).
 `Blood` had its first pass: 19/19 at 97.11 (the inventory's 18 module bodies
 plus `0x10001020 BLOOD::BLOOD`, which IDA merged into `CreateEntity` via the
 tail `jmp`), `datacmp` 1 variable / 0 issues, `verexp` empty, all three vtables
@@ -146,7 +149,7 @@ The table below is the ledger.
 |---|---|
 | targets | 105 |
 | closed | 5 (`PLAYER`, empty target; `MODULE_LOADER`, 100.00 / 100.00; `Fakel`, 100.00 / 100.00; `Shadow`, 100.00 / 100.00; `animal`, 100.00 / 100.00) |
-| in progress | 30 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 98.75, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.70, `WS_PROGRESS` 97.63, `WS_HMENU` 98.00, `WS_EDITSTRING` 96.22, `MESSAGE_TERMINAL` 96.33, `Binokular` 97.57, `Marker` 98.19, `Fly` 97.55, `Fire2` 99.34, `EXPLOSION` 91.31, `Fire_Candle2` 98.56, `Fakel2` 98.05, `TOOLS_LAUNCHER` 96.77, `SHADER` 98.70, `CANCLOUDS` 95.87, `Fakels_Group` 96.10, `FIRE1` 97.25, `FirePlace2` 95.03, `DIALOG_EDITOR` 99.02, `coordinator` 99.07, `sea_sector` 99.46, `Blood` 97.11) |
+| in progress | 30 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 99.64, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.99, `WS_PROGRESS` 98.40, `WS_HMENU` 98.94, `WS_EDITSTRING` 97.58, `MESSAGE_TERMINAL` 96.33, `Binokular` 99.14, `Marker` 98.19, `Fly` 97.74, `Fire2` 99.34, `EXPLOSION` 92.79, `Fire_Candle2` 99.11, `Fakel2` 98.05, `TOOLS_LAUNCHER` 97.04, `SHADER` 98.70, `CANCLOUDS` 95.87, `Fakels_Group` 97.57, `FIRE1` 97.25, `FirePlace2` 95.03, `DIALOG_EDITOR` 99.02, `coordinator` 99.31, `sea_sector` 99.63, `Blood` 97.11) |
 | open | 70 |
 | pilot | `TOUCH` |
 

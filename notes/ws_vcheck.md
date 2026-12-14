@@ -1,16 +1,17 @@
 # WS_VCHECK — first round record
 
-Status: **IN PROGRESS** (2026-12-13). 13 module functions, all implemented,
-Accuracy **98.75%**, Progress **98.75%**; `datacmp` 0 issues (1 variable,
+Status: **IN PROGRESS** (2026-12-14). 13 module functions, all implemented,
+Accuracy **99.64%**, Progress **99.64%**; `datacmp` 0 issues (1 variable,
 matched); both vtables 100; `.text` `0x5582`, equal to the reference; Rich set
-**identical including counts** (`COMPILER-MATCH`). `DrawList` is exact.
-Residues: `Init` 0.9539 and `ProcessMessage` 0.8712.
+**identical including counts** (`COMPILER-MATCH`). The target row carries
+`/Ow`, which closed `Init` (95.39 -> 100); the sole residue is `ProcessMessage`
+0.9533.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.75%**, Progress **98.75%**, Implemented 13/13 |
+| `reccmp --nolib` | Accuracy **99.64%**, Progress **99.64%**, Implemented 13/13 |
 | `datacmp --all` | 0 issues, 1 variable (`g_widget`, matched) |
 | analysis vs accepted `.text` | `0x5582` both, and `0x5582` in the reference |
 | toolchain | VS6 SP3 (`C2` 12.00.8447, `C1`/`C1XX` 12.00.8472) + RTM `VC98\LIB`, `/ML`; Rich identical including counts (39 / 1 / 45 / 3 / **2** / 9 / 3) |
@@ -33,10 +34,10 @@ rest is static CRT.
 | 0x100010b0 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
 | 0x100010c0 | `ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | 100 |
 | 0x100010d0 | `Delete` (vptr → 0x100070bc) | `?Delete@Entity@@UAEKK@Z` | 100 |
-| 0x100010f0 | `WS_VCHECK::Init` (560 B) | `?Init@WS_VCHECK@@UAEKPAX@Z` | 95.39 |
+| 0x100010f0 | `WS_VCHECK::Init` (560 B) | `?Init@WS_VCHECK@@UAEKPAX@Z` | 100 |
 | 0x10001320 | draw list (410 B) | `?DrawList@WS_VCHECK@@QAEXXZ` | 100 |
 | 0x100014c0 | slot 4: `DrawList(); return 0` | `?f4@WS_VCHECK@@UAEKKK@Z` | 100 |
-| 0x100014d0 | `ProcessMessage` (1338 B) | `?ProcessMessage@WS_VCHECK@@UAEKPAUMESSAGE@@@Z` | 88.34 |
+| 0x100014d0 | `ProcessMessage` (1338 B) | `?ProcessMessage@WS_VCHECK@@UAEKPAUMESSAGE@@@Z` | 95.33 |
 | 0x10001a40 | slot 5: `WM_*` hit test (166 B) | `?f5@WS_VCHECK@@UAEKKKK@Z` | 100 |
 | 0x10001af0 | layout of row `index` (215 B) | `?Layout@WS_VCHECK@@QAEXJ@Z` | 100 |
 
@@ -87,23 +88,7 @@ rest is static CRT.
 
 ## Residues
 
-1. **`WS_VCHECK::Init` 0.9539.** Three scheduler differences, each "the
-   reference hoists the next call's setup above the preceding stores, ours
-   leaves it after them":
-   - `push ebx` for `api 0x34` sits before `m_visible`/`m_font`/`m_count`;
-   - the vtable load for `api 0xF8` sits before `push 1`;
-   - the vtable load and `push "cloud843.tf"` for the first `v06` sit before the
-     six zero stores, and each `m_texture = ...` store lands after the *next*
-     call's setup.
-
-   Source shapes tried and rejected by the score: call before the stores
-   (0.9373), stores reordered (0.9241), zero stores before the one stores
-   (0.9241), the block as a separate member (0.6378, not inlined), a local
-   `SERVICE *` (0.9079), `/G6` (0.8618), `/GX-` (unchanged). The remaining
-   four instructions added: `long size[2]` for `api 0x74` (0.8859 -> 0.9439;
-   `long width` gives a 4-byte local and no `sub esp,8`) and `m_current = 0;`
-   before `Layout(0)` (0.9439 -> 0.9539).
-2. **`WS_VCHECK::ProcessMessage` 0.8834.** Two statement-order facts of `0x38B`
+1. **`WS_VCHECK::ProcessMessage` 0.9533.** Two statement-order facts of `0x38B`
    were still wrong: the `len >= 0x40` clamp runs **after** the `memset` (not
    between the payload read and the fill), and `fontHeight` is read **after**
    the two `m_pos` stores, not before them. Each moved the row (0.8712 ->

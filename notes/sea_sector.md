@@ -4,14 +4,15 @@ Status: **IN PROGRESS** (2026-12-14). First pass done: 14/14 module bodies
 implemented and matched, `datacmp` 0 variables / 0 issues, `verexp` empty, both
 vtables 100, PE audit clean in the module range. Two rows are effective-only
 (`SEA_SECTOR::~SEA_SECTOR` raw 98.18, `ProcessMessage` raw 99.69) and one row is
-an open compiler tie-break (`Init` 92.46); no statement, call or handler is
-missing.
+an open compiler tie-break (`Init` 94.84); no statement, call or handler is
+missing. The target row carries `/Ow`, which raised `Init` 92.46 -> 94.84 and
+Accuracy 99.46 -> 99.63.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.46%**, Progress **99.46%**, Implemented 14/14 |
+| `reccmp --nolib` | Accuracy **99.63%**, Progress **99.63%**, Implemented 14/14 |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
@@ -44,7 +45,7 @@ scalar deleting destructor, IDA misnames it `??_Gfacet@locale@std`),
 | 0x10001060 | `CreateEntity` — `new SEA_SECTOR` (0xC4) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10001080 | `SEA_SECTOR::~SEA_SECTOR` (0xD1) | `??1SEA_SECTOR@@UAE@XZ` | 98.18 effective 100 |
 | 0x10001160 | SEA_SECTOR scalar deleting destructor (0x1E) | `??_GSEA_SECTOR@@UAEPAXI@Z` | 100 |
-| 0x10001180 | `Init(api)` (0x386) | `?Init@SEA_SECTOR@@UAEKPAX@Z` | 92.46 |
+| 0x10001180 | `Init(api)` (0x386) | `?Init@SEA_SECTOR@@UAEKPAX@Z` | 94.84 |
 | 0x10001510 | `Execute(delta)` (0x1C) | `?Execute@SEA_SECTOR@@UAEKK@Z` | 100 |
 | 0x10001530 | `Realize(delta)` (0x63) | `?Realize@SEA_SECTOR@@UAEKK@Z` | 100 |
 | 0x100015a0 | `f5(msg, wparam, lparam)` — `mov eax,1; ret 0C` | `?f5@SEA_SECTOR@@UAEKKKK@Z` | 100 |
@@ -188,7 +189,7 @@ screen size.
 
 ## Residues
 
-1. **`Init` 92.46.** Every call, value and store is present; the row is a
+1. **`Init` 94.84.** Every call, value and store is present; the row is a
    compiler scheduling/instruction-selection tie-break. The reference
    materialises the 12-byte zeroed pre-view local and the left/top zeros with
    a fresh `xor edx,edx` / `mov ecx,edx` pair (and uses `ebx` for one zero),

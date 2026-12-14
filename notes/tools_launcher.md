@@ -3,14 +3,15 @@
 Status: **IN PROGRESS** (2026-12-13). First pass done: 13/13 module bodies
 implemented and matched, `.text` and the Rich set identical to the reference,
 `datacmp` 0 issues, `verexp` empty, both vtables 100, PE audit clean. Two rows
-are open, both in the two out-of-line helpers: `BuildMenu` 86.96 and `Load`
-71.08 (register choice and instruction order only, no missing statement).
+are open, both in the two out-of-line helpers: `BuildMenu` 88.04 and `Load`
+73.49 (register choice and instruction order only, no missing statement). The
+target row carries `/Ow`; it raised Accuracy 96.77 -> 97.04.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.77%**, Progress **96.77%**, Implemented 13/13 |
+| `reccmp --nolib` | Accuracy **97.04%**, Progress **97.04%**, Implemented 13/13 |
 | `datacmp --all` | 1 variable, 0 issues (`g_items`, pointer array matches element by element) |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
@@ -40,8 +41,8 @@ code is the prefix `0x10001000..0x10001700`; `0x10001700` is `??2`
 | 0x10001240 | `ret 0C` | `?f5@TOOLS_LAUNCHER@@UAEKKKK@Z` | 100 |
 | 0x10001250 | `ProcessMessage` | `?ProcessMessage@TOOLS_LAUNCHER@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x10001380 | `ret 8` | `?f4@TOOLS_LAUNCHER@@UAEKKK@Z` | 100 |
-| 0x10001390 | `BuildMenu()` (0x263 bytes) | `?BuildMenu@TOOLS_LAUNCHER@@QAEKXZ` | 86.96 |
-| 0x10001600 | `Load(name)` (0x100 bytes) | `?Load@TOOLS_LAUNCHER@@QAEPAXPAD@Z` | 71.08 |
+| 0x10001390 | `BuildMenu()` (0x263 bytes) | `?BuildMenu@TOOLS_LAUNCHER@@QAEKXZ` | 88.04 |
+| 0x10001600 | `Load(name)` (0x100 bytes) | `?Load@TOOLS_LAUNCHER@@QAEPAXPAD@Z` | 73.49 |
 
 The derived `f4`/`f5` at 0x10001380/0x10001240 have the same bytes as the
 Entity stubs, but they are *out-of-line* definitions (regular sections), so
@@ -120,7 +121,7 @@ Row → module map (jump table at `0x10001218`): 0 `character_editor`,
 
 ## Residues
 
-1. **`BuildMenu` 86.96.** The reference frame is 0x8C with three extra locals
+1. **`BuildMenu` 88.04.** The reference frame is 0x8C with three extra locals
    the source has to keep alive: a 16-byte rect that `BuildMenu` zeroes before
    `v29` and fills with the clip values after `v68`, plus a second 16-byte
    rect whose bottom/top are zeroed and never read, and the box's left/top
@@ -132,7 +133,7 @@ Row → module map (jump table at `0x10001218`): 0 `character_editor`,
    and `eax` (dead rect) and copies it into `edi`/`ebp` for the box, ours uses
    `eax` for both rects and `ecx` for the box, and the 0x38A store lands one
    instruction earlier. No statement is missing.
-2. **`Load` 71.08.** Same shape: the reference zeroes the dead 16-byte rect
+2. **`Load` 73.49.** Same shape: the reference zeroes the dead 16-byte rect
    into `eax` and reuses that register for the box's left/top, ours emits the
    two dead stores as immediates (the local is `volatile`, the only way VC6
    keeps a dead store; without it the whole local disappears and the frame is

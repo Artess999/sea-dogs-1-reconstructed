@@ -2,17 +2,18 @@
 
 Status: **IN PROGRESS** (2026-12-14). First pass done: 24/24 module bodies
 implemented and matched, `datacmp` 0 issues (10 variables), `verexp` empty, both
-vtables 100, PE audit clean in the module range. Two effective rows are open:
-`Realize` 90.27 and `f5` 87.45; four more rows are raw-only below 100 and already
-effective 100 (`COORDINATOR::\`scalar deleting destructor'` 96.55, `Init`
-94.74, `SetValue` 97.44, `SetVec3` 96.55). All differences are compiler
-scheduling/layout tie-breaks; no statement, call or handler is missing.
+vtables 100, PE audit clean in the module range. The target row carries `/Ow`;
+it closed the scalar deleting destructor, `SetValue` and `SetVec3` (all now raw
+100), raised `Realize` 90.27 -> 99.12 (effective 100) and `Init` 94.74 -> 96.10,
+and raised Accuracy/Progress 99.07 -> 99.31. Two effective rows remain open:
+`Init` 96.10 and `f5` 87.45; all differences are compiler scheduling/layout
+tie-breaks, with no statement, call or handler missing.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.07%**, Progress **99.07%**, Implemented 24/24 |
+| `reccmp --nolib` | Accuracy **99.31%**, Progress **99.31%**, Implemented 24/24 |
 | `datacmp --all` | 10 variables, 0 issues (9 cheat string arrays + `g_cheats`) |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
@@ -41,22 +42,22 @@ disassembly. The module's own code is `0x10001000..0x10001962`; `0x10001970` is
 | 0x10001040 | folded `ret 4`, returns 0 (Execute/Realize/ProcessMessage/LoadState) | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x10001050 | `ret 0C`, returns 0 | `?f5@Entity@@UAEKKKK@Z` | 100 |
 | 0x10001060 | Entity scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
-| 0x10001080 | COORDINATOR scalar deleting destructor (cleanup + delete) | `??_GCOORDINATOR@@UAEPAXI@Z` | 96.55 effective 100 |
+| 0x10001080 | COORDINATOR scalar deleting destructor (cleanup + delete) | `??_GCOORDINATOR@@UAEPAXI@Z` | 100 |
 | 0x100010e0 | `COORDINATOR::COORDINATOR` (0x338 object) | `??0COORDINATOR@@QAE@XZ` | 100 |
-| 0x10001180 | `Init(api)` | `?Init@COORDINATOR@@UAEKPAX@Z` | 94.74 effective 100 |
+| 0x10001180 | `Init(api)` | `?Init@COORDINATOR@@UAEKPAX@Z` | 96.10 |
 | 0x10001200 | `Execute(delta)` — returns 1 | `?Execute@COORDINATOR@@UAEKK@Z` | 100 |
-| 0x10001210 | `Realize(delta)` — palette/texture + node update (425 B) | `?Realize@COORDINATOR@@UAEKK@Z` | 90.27 |
+| 0x10001210 | `Realize(delta)` — palette/texture + node update (425 B) | `?Realize@COORDINATOR@@UAEKK@Z` | 99.12 effective 100 |
 | 0x100013c0 | `ProcessMessage` — type 0xBD2 weather event (97 B) | `?ProcessMessage@COORDINATOR@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x10001430 | `f5(msg, wparam, lparam)` — keyboard cheat parser (385 B) | `?f5@COORDINATOR@@UAEKKKK@Z` | 87.45 |
 | 0x100015c0 | `f4` — return 0 | `?f4@COORDINATOR@@UAEKKK@Z` | 100 |
 | 0x100015d0 | `GetValue(type, index, out)` | `?GetValue@COORDINATOR@@UAEKKHPAK@Z` | 100 |
-| 0x10001640 | `SetValue(type, index, in)` | `?SetValue@COORDINATOR@@UAEKKHPAK@Z` | 97.44 effective 100 |
+| 0x10001640 | `SetValue(type, index, in)` | `?SetValue@COORDINATOR@@UAEKKHPAK@Z` | 100 |
 | 0x100016b0 | `GetFloat(index)` | `?GetFloat@COORDINATOR@@UAEMH@Z` | 100 |
 | 0x100016d0 | `SetFloat(index, value)` | `?SetFloat@COORDINATOR@@UAEKHM@Z` | 100 |
 | 0x10001710 | `GetInt(index)` | `?GetInt@COORDINATOR@@UAEKH@Z` | 100 |
 | 0x10001730 | `SetInt(index, value)` | `?SetInt@COORDINATOR@@UAEKHK@Z` | 100 |
 | 0x10001770 | `GetVec3(index, out)` | `?GetVec3@COORDINATOR@@UAEKHPAUCOORDINATOR_VEC3@@@Z` | 100 |
-| 0x100017b0 | `SetVec3(index, in)` | `?SetVec3@COORDINATOR@@UAEKHPBUCOORDINATOR_VEC3@@@Z` | 96.55 effective 100 |
+| 0x100017b0 | `SetVec3(index, in)` | `?SetVec3@COORDINATOR@@UAEKHPBUCOORDINATOR_VEC3@@@Z` | 100 |
 | 0x10001810 | `GetData()` — returns `&m_ints` | `?GetData@COORDINATOR@@UAEPAKXZ` | 100 |
 | 0x10001820 | `UpdateWeather()` — rain/l_flare/tornado/lightning (323 B) | `?UpdateWeather@COORDINATOR@@QAEXXZ` | 100 |
 
@@ -205,7 +206,7 @@ node `+0x30`), `m_vecs[0]` (`+0x190` colour), `m_vecs[1]` (`+0x19C` position),
 
 ## Residues
 
-1. **`Realize` 90.27.** Same statements, calls and values; only expression
+1. **`Realize` 99.12 (effective 100).** Same statements, calls and values; only expression
    scheduling and stack-slot assignment differ. The reference evaluates and
    schedules the `pow` argument (fld 2.71828, fld `m_floats[3]`, fchs, fmul
    0.00390625) before the state-field stores and keeps the `255.0` double at
@@ -222,12 +223,9 @@ node `+0x30`), `m_vecs[0]` (`+0x190` colour), `m_vecs[1]` (`+0x19C` position),
    branch fall through the merged suffix and makes the search-fail path jump
    back. The post-loop null test is consequently `cmp eax,ebp; jne success`
    against `cmp eax,ebp; je fail`. No stored value or path outcome differs.
-3. **Effective-only raw rows.** `COORDINATOR::\`scalar deleting destructor'`
-   96.55 (reference moves the vptr store before the `m_service` load / flag test
-   sequence slightly differently), `Init` 94.74 (the two flag stores sit on the
-   other side of the `v38` vtable loads), `SetValue` 97.44 (one store placement
-   in the case-2 copy chain) and `SetVec3` 96.55 (one load/store scheduling slot
-   in the copy). All are marked effective 100 by reccmp.
+3. **`Init` 96.10.** The two flag stores sit on the other side of the `v38`
+   vtable loads; the row improved from 94.74 under `/Ow` and remains a
+   scheduling-only residue.
 4. **Folded base-stub names.** The catalogue uses `?CreateState@Entity@@UAEKKK@Z`
    for the ret-8 folded pair (f4/CreateState) at `0x10001030` and
    `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` for the ret-4 folded group at

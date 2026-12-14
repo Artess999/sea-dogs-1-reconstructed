@@ -1,17 +1,18 @@
 # WS_PROGRESS — first round record
 
-Status: **IN PROGRESS** (2026-12-13). 16 module functions, all implemented,
-Accuracy **97.63%**, Progress **97.63%**, Implemented 16/16. `datacmp` 3
+Status: **IN PROGRESS** (2026-12-14). 16 module functions, all implemented,
+Accuracy **98.40%**, Progress **98.40%**, Implemented 16/16. `datacmp` 3
 variables (all MATCH), 0 issues; `verexp` empty; both vtables 100; `.text`
 `0x5302` on both sides (the reference's `.text` is `0x5302`); Rich set identical
-including counts (`COMPILER-MATCH`). Nine rows are exact. Residues: `Init`
-0.8989, `SetText` 0.9773, `ProcessMessage` 0.7447.
+including counts (`COMPILER-MATCH`). The target row carries `/Ow`, which closed
+`SetText` (97.73 -> 100); `Init` is 0.9888 effective 100, leaving
+`ProcessMessage` 0.7447 as the one open effective row.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.63%**, Progress **97.63%**, Implemented 16/16 |
+| `reccmp --nolib` | Accuracy **98.40%**, Progress **98.40%**, Implemented 16/16 |
 | `datacmp --all` | 0 issues, 3 variables (`g_widget`, `g_height`, `__pRawDllMain`, all MATCH) |
 | analysis vs accepted `.text` | `0x5302` both, equal to the reference's `.text` (`0x52e2` in the first round) |
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich identical including counts (39 / 1 / 45 / 3 / **2** / 9 / 3) |
@@ -33,11 +34,11 @@ crosscheck ok.
 | 0x10001190 | `ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | 100 |
 | 0x100011a0 | base deleting destructor (32 B) | `??_GEntity@@UAEPAXI@Z` | 100 |
 | 0x100011c0 | derived deleting destructor (73 B) | `??_GWS_PROGRESS@@UAEPAXI@Z` | 100 |
-| 0x10001210 | `Init` (316 B) | `?Init@WS_PROGRESS@@UAEKPAX@Z` | 89.89 |
+| 0x10001210 | `Init` (316 B) | `?Init@WS_PROGRESS@@UAEKPAX@Z` | 98.88 effective 100 |
 | 0x10001350 | `ret 4`, returns 0 | `?Realize@WS_PROGRESS@@UAEKK@Z` | 100 |
 | 0x10001360 | visible pass (613 B) | `?Draw@WS_PROGRESS@@QAEXXZ` | 100 |
 | 0x100015d0 | slot 4: `if (m_ready) Draw(); return 0` | `?f4@WS_PROGRESS@@UAEKKK@Z` | 100 |
-| 0x100015f0 | `SetText` (169 B) | `?SetText@WS_PROGRESS@@QAEXXZ` | 97.73 |
+| 0x100015f0 | `SetText` (169 B) | `?SetText@WS_PROGRESS@@QAEXXZ` | 100 |
 | 0x100016a0 | `ProcessMessage` (661 B) | `?ProcessMessage@WS_PROGRESS@@UAEKPAUMESSAGE@@@Z` | 74.47 |
 | 0x10001940 | slot 5: `ret 0Ch`, returns 0 | `?f5@WS_PROGRESS@@UAEKKKK@Z` | 100 |
 
@@ -103,7 +104,7 @@ into the shared `Entity` ret-4 body), 4 (`f4`), 5 (`f5`) and 6
 
 ## Residues
 
-1. **`Init` 0.8989.** The row is a scheduling cluster, not missing work. The
+1. **`Init` 0.9888 (effective 100).** The row is a scheduling cluster, not missing work. The
    winning source order is `m_1D8 = 1;` → `g_height = ...;` → the four
    zero/`-1` stores → `memset` → the texture call; with that, the reference's
    `mov ecx,0x40 / xor eax,eax / fmul / lea edi` set-up and the store block
@@ -131,11 +132,7 @@ into the shared `Entity` ret-4 body), 4 (`f4`), 5 (`f5`) and 6
    0.8876 because the scheduler then places the store a slot earlier than the
    reference; the kept form assigns it after the call and wins one
    instruction-pair elsewhere. Recorded rather than hidden.
-2. **`SetText` 0.9773.** One instruction: the reference loads the `vapi`
-   vtable (`mov edx,[eax]`) before the `push esi` of the payload setup; ours
-   loads it after the `m_child` load. Everything else, including the three
-   float branches, matches.
-3. **`ProcessMessage` 0.7447.** The dispatch, the head copy and every case body
+2. **`ProcessMessage` 0.7447.** The dispatch, the head copy and every case body
    are right, but the register allocation differs: the reference keeps the
    payload pointer in **esi** (`lea esi,[ecx+0x10]`) and the message in
    `ecx`/`edx`, while ours uses **edx** for the payload and `eax` for the
@@ -168,7 +165,6 @@ into the shared `Entity` ret-4 body), 4 (`f4`), 5 (`f5`) and 6
 
 1. `ProcessMessage` 0.7447 is the largest deficit; a source shape that makes
    VC6 hold `arg` in `esi` is the only lever seen so far (probe `pm.cpp`).
-2. `Init` 0.8989: the remaining slots are the `v06`/`fstp` against the store
-   block, `mov ebp,1`, the `m_8C`/`m_child`/`m_flags` store slots and
-   `m_direction`/`m_value` sinking into the `v62` set-up.
-3. `SetText` 0.9773 is one vtable-load position.
+2. `Init` 0.9888 effective 100: the remaining slots are the `v06`/`fstp`
+   against the store block, `mov ebp,1`, the `m_8C`/`m_child`/`m_flags` store
+   slots and `m_direction`/`m_value` sinking into the `v62` set-up.
