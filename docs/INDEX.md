@@ -173,6 +173,17 @@ residuals. `.text` is `0x4b92` against `0x4b82` (`.reloc` `0x5bc` against
 repeated string literals separate; folded Entity stub link order is permuted
 (`notes/exp_piece.md`).
 
+`Make_Light` is **closed**: 15/15, `reccmp --nolib` 100.00 / 100.00,
+`datacmp` 1 variable / 0 issues, `verexp` empty, all three vtables 100, Rich
+`COMPILER-MATCH`, audit clean (`gap-unexplained` 0 with 0 non-padding bytes,
+0 strong structure-only starts); `.text` (`0x4592`) and `.rdata` (`0x890`,
+accepted) sizes match the reference, all `.data` bytes match up to the
+shorter size (`0xd20` against `0xd40`; the reference has a 0x20 zero tail)
+and `.reloc` is `0x566` against `0x56c`. All 15 bodies are exact; target flags
+`/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow` keep the two `"fff"` literals separate
+and reproduce the 0x12C frame (a `char name[MAX_PATH]` local, not 256 bytes)
+(`notes/make_light.md`).
+
 `PLAYER` is the one shipped module with **no export directory and no module
 body**: its two module objects were COMDATs that the original `/OPT:REF` link
 dropped, leaving a `.text` that is 100% static VC6 CRT. `ref_inventory` reports
@@ -186,9 +197,9 @@ The table below is the ledger.
 | measure | value |
 |---|---|
 | targets | 105 |
-| closed | 6 (`PLAYER`, empty target; `MODULE_LOADER`, 100.00 / 100.00; `Fakel`, 100.00 / 100.00; `Shadow`, 100.00 / 100.00; `animal`, 100.00 / 100.00; `ITEM`, 100.00 / 100.00) |
+| closed | 7 (`PLAYER`, empty target; `MODULE_LOADER`, 100.00 / 100.00; `Fakel`, 100.00 / 100.00; `Shadow`, 100.00 / 100.00; `animal`, 100.00 / 100.00; `ITEM`, 100.00 / 100.00; `Make_Light`, 100.00 / 100.00) |
 | in progress | 32 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 99.64, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.99, `WS_PROGRESS` 98.40, `WS_HMENU` 98.94, `WS_EDITSTRING` 97.58, `MESSAGE_TERMINAL` 96.33, `Binokular` 99.14, `Marker` 98.19, `Fly` 97.74, `Fire2` 99.34, `EXPLOSION` 92.79, `Fire_Candle2` 99.11, `Fakel2` 98.05, `TOOLS_LAUNCHER` 97.04, `SHADER` 98.70, `CANCLOUDS` 95.87, `Fakels_Group` 97.57, `FIRE1` 97.25, `FirePlace2` 95.03, `DIALOG_EDITOR` 99.02, `coordinator` 99.31, `sea_sector` 99.63, `Blood` 97.11, `SPYGLASS` 98.61, `exp_piece` 96.86) |
-| open | 67 |
+| open | 66 |
 | pilot | `TOUCH` |
 
 The ledger is one command:
@@ -243,6 +254,7 @@ python tools\recon\project_totals.py
 | [`../notes/spyglass.md`](../notes/spyglass.md) | thirty-fifth target: spyglass ocean overlay, 0xE40 object, SHADER-like 11-slot base, 32-segment fan, A/D/G zoom keys, view descriptor |
 | [`../notes/item.md`](../notes/item.md) | thirty-sixth target: inventory / event-driven item model entity, 0x170 object, 19-entry model-name table, `"fall"` handle, API event 0x0E spawn, message type 0x15 query |
 | [`../notes/exp_piece.md`](../notes/exp_piece.md) | thirty-seventh target: flying explosion piece, 0x19C object, five `particleN.clf` models, collision trace/reflection, `fire`/`fountain` events |
+| [`../notes/make_light.md`](../notes/make_light.md) | thirty-eighth target (closed): light spawner, 0x380 object, 64 `fakel`/`fly` entries, `"lm"` frame match, `SERVICE` v38/v39/v40 light handle, `"fff"` events |
 | [`superpowers/specs/2026-12-12-sd1-reconstruction-design.md`](superpowers/specs/2026-12-12-sd1-reconstruction-design.md) | design |
 | [`superpowers/plans/2026-12-12-sd1-foundation-and-touch-pilot.md`](superpowers/plans/2026-12-12-sd1-foundation-and-touch-pilot.md) | foundation + pilot plan |
 

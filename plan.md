@@ -76,91 +76,91 @@ first pass is not in this table: its residue and closure live in
 Priority inside a module: the largest effective deficits first, then markers and
 data needed by the diff, then everything else. An unmatched marker is debt.
 
-Regenerated 2026-12-14 with 38 catalogues in place. The CRT-body signature set
+Regenerated 2026-12-14 with 39 catalogues in place. The CRT-body signature set
 grows with every catalogue, so an uncatalogued target's module-code estimate
 shrinks toward its true prefix: the previous table (learned from `TOUCH` and the
 `WS_*` controls only) overestimated that prefix - `Blood` read 6384 B and led the
 queue, then 2696 B before its first pass. `Fire2`, `EXPLOSION`, `Fire_Candle2`,
 `animal`, `Fakel2`, `TOOLS_LAUNCHER`, `SHADER`, `CANCLOUDS`, `Fakels_Group`,
 `FIRE1`, `FirePlace2`, `DIALOG_EDITOR`, `coordinator`, `sea_sector`, `Blood`,
-`SPYGLASS`, `ITEM` and `exp_piece` left the queue after their first passes
-(`notes/fire2.md`, `notes/explosion.md`, `notes/fire_candle2.md`,
+`SPYGLASS`, `ITEM`, `exp_piece` and `Make_Light` left the queue after their
+first passes (`notes/fire2.md`, `notes/explosion.md`, `notes/fire_candle2.md`,
 `notes/animal.md`, `notes/fakel2.md`, `notes/tools_launcher.md`,
 `notes/shader.md`, `notes/canclouds.md`, `notes/fakels_group.md`,
 `notes/fire1.md`, `notes/fireplace2.md`, `notes/dialog_editor.md`,
 `notes/coordinator.md`, `notes/sea_sector.md`, `notes/blood.md`,
-`notes/spyglass.md`, `notes/item.md`, `notes/exp_piece.md`), so `Make_Light`
-now leads it. The generator is the order, not a stored copy of it.
+`notes/spyglass.md`, `notes/item.md`, `notes/exp_piece.md`,
+`notes/make_light.md`), so `sky` now leads it. The generator is the order, not
+a stored copy of it.
 
 | # | target | own code B | .text B | .data B | units | state |
 |---:|---|---:|---:|---:|---:|---|
-| 1 | `Make_Light` | 2990 | 20480 | 4096 | 2 | open |
-| 2 | `sky` | 3064 | 28672 | 4160 | 1 | open |
-| 3 | `FOUNTAIN` | 3088 | 24576 | 6008 | 3 | open |
-| 4 | `l_flare` | 3260 | 20480 | 4096 | 2 | open |
-| 5 | `ADDRESS_MAKER` | 3440 | 20480 | 4096 | 3 | open |
-| 6 | `Fish` | 3492 | 20480 | 4096 | 3 | open |
-| 7 | `WS_SLIDER` | 3688 | 24576 | 4096 | 2 | open |
-| 8 | `WS_SPIN` | 3967 | 20480 | 4096 | 2 | open |
-| 9 | `Tornado` | 4228 | 32768 | 4224 | 4 | open |
-| 10 | `DemoLogic` | 4408 | 32768 | 9208 | 3 | open |
-| 11 | `BALLISTIC` | 4792 | 24576 | 4096 | 5 | open |
-| 12 | `Lightning` | 4836 | 24576 | 4096 | 2 | open |
-| 13 | `EXPLOSION_X` | 4952 | 24576 | 4096 | 7 | open |
-| 14 | `shelf` | 5028 | 24576 | 4096 | 1 | open |
-| 15 | `FORT` | 5120 | 28672 | 4096 | 3 | open |
-| 16 | `Smoke` | 5356 | 28672 | 4096 | 4 | open |
-| 17 | `Rain` | 5466 | 24576 | 272192 | 2 | open |
-| 18 | `FALL` | 5641 | 32768 | 4192 | 2 | open |
-| 19 | `WS_LIST` | 6728 | 28672 | 4096 | 2 | open |
-| 20 | `drunkard` | 6936 | 32768 | 9240 | 4 | open |
-| 21 | `CinemaSun` | 7164 | 24576 | 4096 | 1 | open |
-| 22 | `cam_twn` | 7360 | 32768 | 8800 | 3 | open |
-| 23 | `WSPOPUP` | 7744 | 36864 | 150552 | 7 | open |
-| 24 | `twn_fontoms` | 7836 | 32768 | 9112 | 3 | open |
-| 25 | `tacticlogic` | 8668 | 36864 | 21560 | 5 | open |
-| 26 | `ISLAND` | 8784 | 32768 | 9240 | 5 | open |
-| 27 | `DAMAGE` | 8808 | 28672 | 4096 | 2 | open |
-| 28 | `AlphaBlender` | 9006 | 28672 | 4096 | 4 | open |
-| 29 | `sea` | 9672 | 36864 | 8544 | 3 | open |
-| 30 | `FORT_CANNON` | 9740 | 36864 | 9528 | 5 | open |
-| 31 | `ABORDAGE_LOADER` | 9820 | 36864 | 151256 | 14 | open |
-| 32 | `FLAG` | 10060 | 36864 | 4192 | 2 | open |
-| 33 | `SUN` | 10152 | 36864 | 9376 | 1 | open |
-| 34 | `PLANE` | 10732 | 36864 | 9400 | 4 | open |
-| 35 | `WaterTrail` | 11916 | 36864 | 316000 | 5 | open |
-| 36 | `XWINDOWS` | 11960 | 32768 | 4096 | 4 | open |
-| 37 | `VideoCamera` | 12324 | 36864 | 9056 | 4 | open |
-| 38 | `CHARACTER_EDITOR` | 12672 | 32768 | 8408 | 5 | open |
-| 39 | `SKIP_TIME` | 13164 | 36864 | 10680 | 4 | open |
-| 40 | `MAN` | 15394 | 45056 | 9624 | 5 | open |
-| 41 | `ACTION_EDITOR` | 15632 | 32768 | 8192 | 5 | open |
-| 42 | `DIALOG_TERMINAL` | 16368 | 45056 | 10328 | 5 | open |
-| 43 | `zombi` | 16476 | 45056 | 9656 | 4 | open |
-| 44 | `Cinema` | 16808 | 45056 | 9676 | 1 | open |
-| 45 | `TOOLS_SHIPEDITOR` | 16908 | 57344 | 234488 | 6 | open |
-| 46 | `FANTOMS` | 17008 | 45056 | 10680 | 5 | open |
-| 47 | `TARGET` | 17168 | 49152 | 222936 | 8 | open |
-| 48 | `QUEST_EDITOR` | 17244 | 36864 | 8312 | 5 | open |
-| 49 | `TOOLS_TACTIC` | 17548 | 49152 | 12760 | 5 | open |
-| 50 | `land_sector` | 18160 | 53248 | 10552 | 5 | open |
-| 51 | `nsea` | 19500 | 36864 | 4096 | 3 | open |
-| 52 | `CAMERA_FOLLOW` | 19680 | 45056 | 9464 | 4 | open |
-| 53 | `INTRODUCTION_NEW` | 22448 | 49152 | 151896 | 14 | open |
-| 54 | `INTRODUCTION` | 23060 | 49152 | 151896 | 14 | open |
-| 55 | `SQUAD_CONTROL` | 24484 | 53248 | 11480 | 11 | open |
-| 56 | `Boarding` | 27520 | 57344 | 10424 | 11 | open |
-| 57 | `SAIL` | 28428 | 61440 | 25912 | 8 | open |
-| 58 | `CANNON` | 31100 | 65536 | 10968 | 7 | open |
-| 59 | `NAVIGATOR` | 47474 | 77824 | 16536 | 13* | open |
-| 60 | `CORE` | 56844 | 90112 | 98200 | 9 | open |
-| 61 | `RANSACK` | 57804 | 90112 | 163288 | 18* | open |
-| 62 | `SHIP` | 63368 | 106496 | 12152 | 9 | open |
-| 63 | `MAP` | 68332 | 106496 | 374664 | 17 | open |
-| 64 | `TOWN` | 70124 | 102400 | 164536 | 19 | open |
-| 65 | `MENU` | 72512 | 102400 | 165144 | 23 | open |
-| 66 | `STATUS` | 76604 | 114688 | 167096 | 20 | open |
-| 67 | `ENGINE` | 154500 | 196608 | 5711956 | 41* | open |
+| 1 | `sky` | 3064 | 28672 | 4160 | 1 | open |
+| 2 | `FOUNTAIN` | 3088 | 24576 | 6008 | 3 | open |
+| 3 | `l_flare` | 3260 | 20480 | 4096 | 2 | open |
+| 4 | `ADDRESS_MAKER` | 3440 | 20480 | 4096 | 3 | open |
+| 5 | `Fish` | 3492 | 20480 | 4096 | 3 | open |
+| 6 | `WS_SLIDER` | 3688 | 24576 | 4096 | 2 | open |
+| 7 | `WS_SPIN` | 3967 | 20480 | 4096 | 2 | open |
+| 8 | `Tornado` | 4228 | 32768 | 4224 | 4 | open |
+| 9 | `DemoLogic` | 4408 | 32768 | 9208 | 3 | open |
+| 10 | `BALLISTIC` | 4792 | 24576 | 4096 | 5 | open |
+| 11 | `Lightning` | 4836 | 24576 | 4096 | 2 | open |
+| 12 | `EXPLOSION_X` | 4952 | 24576 | 4096 | 7 | open |
+| 13 | `shelf` | 5028 | 24576 | 4096 | 1 | open |
+| 14 | `FORT` | 5120 | 28672 | 4096 | 3 | open |
+| 15 | `Smoke` | 5356 | 28672 | 4096 | 4 | open |
+| 16 | `Rain` | 5466 | 24576 | 272192 | 2 | open |
+| 17 | `FALL` | 5641 | 32768 | 4192 | 2 | open |
+| 18 | `WS_LIST` | 6728 | 28672 | 4096 | 2 | open |
+| 19 | `drunkard` | 6936 | 32768 | 9240 | 4 | open |
+| 20 | `CinemaSun` | 7164 | 24576 | 4096 | 1 | open |
+| 21 | `cam_twn` | 7360 | 32768 | 8800 | 3 | open |
+| 22 | `WSPOPUP` | 7744 | 36864 | 150552 | 7 | open |
+| 23 | `twn_fontoms` | 7836 | 32768 | 9112 | 3 | open |
+| 24 | `tacticlogic` | 8668 | 36864 | 21560 | 5 | open |
+| 25 | `ISLAND` | 8784 | 32768 | 9240 | 5 | open |
+| 26 | `DAMAGE` | 8808 | 28672 | 4096 | 2 | open |
+| 27 | `AlphaBlender` | 9006 | 28672 | 4096 | 4 | open |
+| 28 | `sea` | 9672 | 36864 | 8544 | 3 | open |
+| 29 | `FORT_CANNON` | 9740 | 36864 | 9528 | 5 | open |
+| 30 | `ABORDAGE_LOADER` | 9820 | 36864 | 151256 | 14 | open |
+| 31 | `FLAG` | 10060 | 36864 | 4192 | 2 | open |
+| 32 | `SUN` | 10152 | 36864 | 9376 | 1 | open |
+| 33 | `PLANE` | 10732 | 36864 | 9400 | 4 | open |
+| 34 | `WaterTrail` | 11916 | 36864 | 316000 | 5 | open |
+| 35 | `XWINDOWS` | 11960 | 32768 | 4096 | 4 | open |
+| 36 | `VideoCamera` | 12324 | 36864 | 9056 | 4 | open |
+| 37 | `CHARACTER_EDITOR` | 12672 | 32768 | 8408 | 5 | open |
+| 38 | `SKIP_TIME` | 13164 | 36864 | 10680 | 4 | open |
+| 39 | `MAN` | 15394 | 45056 | 9624 | 5 | open |
+| 40 | `ACTION_EDITOR` | 15632 | 32768 | 8192 | 5 | open |
+| 41 | `DIALOG_TERMINAL` | 16368 | 45056 | 10328 | 5 | open |
+| 42 | `zombi` | 16476 | 45056 | 9656 | 4 | open |
+| 43 | `Cinema` | 16808 | 45056 | 9676 | 1 | open |
+| 44 | `TOOLS_SHIPEDITOR` | 16908 | 57344 | 234488 | 6 | open |
+| 45 | `FANTOMS` | 17008 | 45056 | 10680 | 5 | open |
+| 46 | `TARGET` | 17168 | 49152 | 222936 | 8 | open |
+| 47 | `QUEST_EDITOR` | 17244 | 36864 | 8312 | 5 | open |
+| 48 | `TOOLS_TACTIC` | 17548 | 49152 | 12760 | 5 | open |
+| 49 | `land_sector` | 18160 | 53248 | 10552 | 5 | open |
+| 50 | `nsea` | 19500 | 36864 | 4096 | 3 | open |
+| 51 | `CAMERA_FOLLOW` | 19680 | 45056 | 9464 | 4 | open |
+| 52 | `INTRODUCTION_NEW` | 22448 | 49152 | 151896 | 14 | open |
+| 53 | `INTRODUCTION` | 23060 | 49152 | 151896 | 14 | open |
+| 54 | `SQUAD_CONTROL` | 24484 | 53248 | 11480 | 11 | open |
+| 55 | `Boarding` | 27520 | 57344 | 10424 | 11 | open |
+| 56 | `SAIL` | 28428 | 61440 | 25912 | 8 | open |
+| 57 | `CANNON` | 31100 | 65536 | 10968 | 7 | open |
+| 58 | `NAVIGATOR` | 47474 | 77824 | 16536 | 13* | open |
+| 59 | `CORE` | 56844 | 90112 | 98200 | 9 | open |
+| 60 | `RANSACK` | 57804 | 90112 | 163288 | 18* | open |
+| 61 | `SHIP` | 63368 | 106496 | 12152 | 9 | open |
+| 62 | `MAP` | 68332 | 106496 | 374664 | 17 | open |
+| 63 | `TOWN` | 70124 | 102400 | 164536 | 19 | open |
+| 64 | `MENU` | 72512 | 102400 | 165144 | 23 | open |
+| 65 | `STATUS` | 76604 | 114688 | 167096 | 20 | open |
+| 66 | `ENGINE` | 154500 | 196608 | 5711956 | 41* | open |
 
 ## Rules
 
