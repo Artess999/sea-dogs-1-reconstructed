@@ -1,0 +1,248 @@
+# sea_sector — world session / sea sector entity
+
+Status: **IN PROGRESS** (2026-12-14). First pass done: 14/14 module bodies
+implemented and matched, `datacmp` 0 variables / 0 issues, `verexp` empty, both
+vtables 100, PE audit clean in the module range. Two rows are effective-only
+(`SEA_SECTOR::~SEA_SECTOR` raw 98.18, `ProcessMessage` raw 99.69) and one row is
+an open compiler tie-break (`Init` 92.46); no statement, call or handler is
+missing.
+
+## Numbers
+
+| run | value |
+|---|---|
+| `reccmp --nolib` | Accuracy **99.46%**, Progress **99.46%**, Implemented 14/14 |
+| `datacmp --all` | 0 variables, 0 issues |
+| `verexp` | empty |
+| `vtable` | 2 tables, 100% |
+| `.text` | ref `0x67dc`, ours `0x6702` (0xda short) |
+| `.rdata` | ref `0x993`, analysis `0x9a3` (debug directory), accepted `0x983` |
+| `.data` | ref `0x2378`, ours `0x2220` (0x158 short) |
+| `.reloc` | ref `0x790`, ours `0x722` |
+| toolchain | VS6 **SP3** (`0x0b/8447` module objects, **three** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`; `LIB-DIFF` (see Residues) |
+
+## Inventory
+
+`ref_inventory`: 167 bodies, **1 module**, 157 library, 9 unknown; export
+`0x10001060` (`?CreateEntity@@YAPAVEntity@@PAD@Z`). IDA/ghidra do not recognize
+most of the body because the class has no own constructor and the Entity
+folded stubs are bare `ret 4`/`ret 8`/`ret 0C` bodies. The module's own code is
+the prefix `0x10001000..0x100019c6`; `0x100019d0` is `??3` (`operator delete`).
+Four module bodies were classified `library` by the inventory's name
+heuristic and are marked `FUNCTION` in the catalogue: `0x10001040` (Entity
+scalar deleting destructor, IDA misnames it `??_Gfacet@locale@std`),
+`0x100015a0` (`f5`), `0x100015b0` (`ProcessMessage`) and `0x100019c0` (`f4`);
+`0x100015a0` was also misnamed `_DllMain@12_0` by IDA.
+
+| ref address | body | catalogue symbol | row |
+|---|---|---|---|
+| 0x10001000 | folded ret 8 / return 0 (slots 4, 8) | `?f4@Entity@@UAEKKK@Z` | 100 |
+| 0x10001010 | `mov eax,1; ret 4` (slot 1) | `?Init@Entity@@UAEKPAX@Z` | 100 |
+| 0x10001020 | folded ret 4 / return 0 (slots 2,3,6,7) | `?Realize@Entity@@UAEKK@Z` (row displays `Entity::ProcessMessage`) | 100 |
+| 0x10001030 | `xor eax,eax; ret 0C` (slot 5) | `?f5@Entity@@UAEKKKK@Z` | 100 |
+| 0x10001040 | Entity scalar deleting destructor (0x20) | `??_GEntity@@UAEPAXI@Z` | 100 |
+| 0x10001060 | `CreateEntity` — `new SEA_SECTOR` (0xC4) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
+| 0x10001080 | `SEA_SECTOR::~SEA_SECTOR` (0xD1) | `??1SEA_SECTOR@@UAE@XZ` | 98.18 effective 100 |
+| 0x10001160 | SEA_SECTOR scalar deleting destructor (0x1E) | `??_GSEA_SECTOR@@UAEPAXI@Z` | 100 |
+| 0x10001180 | `Init(api)` (0x386) | `?Init@SEA_SECTOR@@UAEKPAX@Z` | 92.46 |
+| 0x10001510 | `Execute(delta)` (0x1C) | `?Execute@SEA_SECTOR@@UAEKK@Z` | 100 |
+| 0x10001530 | `Realize(delta)` (0x63) | `?Realize@SEA_SECTOR@@UAEKK@Z` | 100 |
+| 0x100015a0 | `f5(msg, wparam, lparam)` — `mov eax,1; ret 0C` | `?f5@SEA_SECTOR@@UAEKKKK@Z` | 100 |
+| 0x100015b0 | `ProcessMessage` (0x406) | `?ProcessMessage@SEA_SECTOR@@UAEKPAUMESSAGE@@@Z` | 99.69 effective 100 |
+| 0x100019c0 | `f4(a, b)` — `mov eax,1; ret 8` | `?f4@SEA_SECTOR@@UAEKKK@Z` | 100 |
+
+The link has three module objects (`0x0b/8447` x3). Only the main TU
+(`SEA_SECTOR.cpp`) has live code; `SEA_SECTOR_TU2.cpp` and `SEA_SECTOR_TU3.cpp`
+are empty objects that keep the module-object count at three.
+
+Vtables: reference `Entity` at `0x100080B8` (9 slots) and `SEA_SECTOR` at
+`0x100080DC` (9 slots). Our link puts `SEA_SECTOR` first at `0x100080DC` and
+`Entity` second at `0x10008100`; the VTABLE markers map by class name, both rows
+are 100. Derived slots: 0 destructor, 1 `Init`, 2 `Execute`, 3 `Realize`,
+4 `f4` (`ret 8`, returns 1), 5 `f5` (`ret 0C`, returns 1), 6 `ProcessMessage`,
+7 `LoadState` (folded ret-4 return-0 base body), 8 `CreateState` (folded ret-8
+return-0 base body). `Execute` (`0x10001510`) is the odd small body: it stores
+its argument in `m_api` (`+0x84`), fails on zero, and otherwise sets `m_0C = 1`
+and returns 1.
+
+## Object layout (0xC4)
+
+```
++0x000  vptr
++0x004  m_04             entity id used by events
++0x008  m_08
++0x00C  m_0C             set to 1 by Init and Execute
++0x010  m_pad10[0x40]    +0x010 .. +0x04F
++0x050  m_50             copied into child +0x50 (navigator, sun, ship)
++0x054  m_pad54[0x30]    +0x054 .. +0x083
++0x084  VAPI * m_api
++0x088  void * m_extra   api->v60(-1)
++0x08C  m_pad8C[4]
++0x090  SERVICE * m_service2  api->v59(api->v50(2)), renderer
++0x094  SERVICE * m_service3  api->v59(api->v50(3))
++0x098  m_pad98[4]
++0x09C  dword m_9C       "sea" release pending
++0x0A0  dword m_A0       timer active
++0x0A4  m_padA4[4]
++0x0A8  long  m_A8       timer accumulator (signed compare)
++0x0AC  dword m_AC       "shelf" handle
++0x0B0  dword m_B0       v68 view descriptor result
++0x0B4  dword m_B4       "navigator" handle
++0x0B8  dword m_B8       "camera_follow" handle
++0x0BC  dword m_BC       unused
++0x0C0  dword m_C0       "plane" handle
+```
+
+The view descriptor passed to `v68` (slot `0x110`) is 0x64 bytes: mode at
+`+0x00` (0x0D), handle at `+0x08` (camera_follow), `-1` at `+0x0C`, `1.2f` at
+`+0x10`, and the integer rect at `+0x30..+0x3F` (`left=top=0`, `right=size[0]`,
+`bottom=size[1]`). The reference frame is `0x7C`: `size[3]` at `+0x0C` (only
+two dwords written by `v29`), 12 zeroed bytes at `+0x18..+0x23` (a separate
+pre-view local), and the view at `+0x24..+0x87`. The source models the 24-byte
+local as `long data[6]`, writes `data[3..5] = 0`, and reads `data[0..1]` as the
+screen size.
+
+## Interface slots this module proves
+
+| offset | slot | use |
+|---|---|---|
+| VAPI 0x04 | v01 | `v01(name, 0)` — ballistic / canclouds / explosion cleanup on Init |
+| VAPI 0x0C | v03 | `v03(name, 0)` — same three names in the destructor |
+| VAPI 0x74 | v29 | screen size out (`long size[2]` into `data`) |
+| VAPI 0x8C | v35 | create child entity `(name, flags, 0)` |
+| VAPI 0x94 | v37 | release entity handle |
+| VAPI 0xA0 | v40 | resolve handle to entity pointer |
+| VAPI 0xA8 | v42 | lookup entity handle by `(name, 0)` |
+| VAPI 0xB8 | event | `cdecl(iface, cmd, target, id, fmt, ...)` |
+| VAPI 0xC8 | v50 | context kind (`1`, `2` renderer, `3` second service) |
+| VAPI 0xD8 | v54 | `v54(v50(1))` at the end of Init |
+| VAPI 0xEC | v59 | context object → `SERVICE *` |
+| VAPI 0xF0 | v60 | `v60(-1)` event interface |
+| VAPI 0xF8 | v62 | `v62(1, m_04, 0)` in Init |
+| VAPI 0x110 | v68 | fill the 0x64-byte view descriptor; returns `m_B0` |
+| SERVICE 0x04 | v01 | `v01("sea", 0, 1)` in Realize |
+| SERVICE 0x3C | v15 | `v15(0.05f)` in Init and message 0x17 |
+| CRT | `fopen`/`fprintf`/`fclose` | append `"sea_id < 0\n"` to `errors.err` |
+
+## Behaviour
+
+- **CreateEntity** (`0x10001060`): `operator new(0xC4)`, null check, store
+  `SEA_SECTOR` vtable only (the constructor is inlined and empty).
+- **Destructor** (`0x10001080`): sets the SEA_SECTOR vtable; releases
+  `alphablender`, `explosion_x`, `fountain`, `fish` by looking each up with
+  `v42(name, 0)` and releasing the handle with `v37`; calls
+  `v03(name, 0)` for `ballistic`, `canclouds`, `explosion`; compiler restores
+  the Entity vtable. The scalar deleting destructor (`0x10001160`) runs the
+  body and calls `operator delete` when bit 0 of the flag is set.
+- **Init** (`0x10001180`): stores `m_api`, returns 0 on null; takes
+  `m_extra = v60(-1)`, returns 0 on null; `m_service2 = v59(v50(2))`, returns
+  0 on null, calls `m_service2->v15(0.05f)`; `m_service3 = v59(v50(3))`,
+  returns 0 on null; `v62(1, m_04, 0)`; `m_0C = 1`; `v29(size)`; creates
+  `alphablender` (0x2D); if `v42("explosion_x", 0) == -1` creates
+  `explosion_x` (0x2D); stores `m_B8 = v35("camera_follow", 0x200, 0)`;
+  zero-fills the 12-byte pre-view local; fills the view descriptor and stores
+  `m_B0 = v68(&view)`; creates `sea` (0x20) and if the signed result is <= 0
+  appends `"sea_id < 0\n"` to `errors.err`; `m_AC = v35("shelf", 2, 0)`;
+  `v35("touch", 5, 0)`; `m_C0 = v35("plane", 5, 0)`;
+  `v40(v35("coordinator", 0, 0))`; `v35("sky", 4, 0)`;
+  `v40(v35("sun", 5, 0))`; `m_B4 = v35("navigator", 0x100, 0)`;
+  resolves it with `v40` and if non-null writes `m_50` to child `+0x50`;
+  creates `squad_control` (0x1FE), `fountain` (0x32), `fish` (3);
+  calls `v01(name, 0)` for `ballistic`, `canclouds`, `explosion`; sets
+  `m_9C = 1`, `m_A0 = 1`, `m_A8 = 0`; calls `v54(v50(1))`; returns 1.
+- **Execute** (`0x10001510`): stores the dword argument into `m_api`, returns
+  0 if it is null, otherwise sets `m_0C = 1` and returns 1.
+- **Realize** (`0x10001530`): if `m_9C` is set, calls
+  `m_service3->v01("sea", 0, 1)` and clears `m_9C`; adds the delta to the
+  signed `m_A8`; if `m_A0` is set and `m_A8 >= 5000` clears `m_A0`; returns 1.
+- **f5** (`0x100015a0`): returns 1 (ignores all three arguments).
+- **ProcessMessage** (`0x100015b0`): null → 0; copies the four-dword
+  `MESSAGE_HEAD` and switches on the signed message type:
+  - `0x17` (23): `m_service2->v15(0.05f)`; if `message->reserved == 1`, sends
+    event `0x17` with format `"l"` and argument 1 to `m_B8` and to `m_B4` (id
+    `m_04`); sets `m_9C = 1`; resolves `sun` with `v40(v42("sun", 0))` and if
+    found writes `m_50` to child `+0x50`; returns 0.
+  - `0x13` (19): returns the address of the `"ship"` string literal.
+  - `0x204` (516): sends event `0x204` to `m_B4`, format `"s"`, length
+    `message->reserved`, data `&message->argument` (`message + 0x14`); returns 0.
+  - `0x7D1` (2001): `v9 = message->reserved`; returns `(dword)-1` when `v9` is
+    null or `strlen(v9 + 0x4F8) == 0`; creates `ship` with flag 4 and resolves
+    it with `v40`; if found writes `v9` to entity `+0x50`, the ship handle to
+    `v9 + 0x1BC`, copies `"Cannonballs"` to `v9 + 0x534` when that string is
+    empty, and when `*(dword *)(v9 + 0x1C4) == 1` sends event `0x7EA` to
+    `m_B4` (`"l"`, ship), to `m_B8` (`"ll"`, 0, ship) and to `m_C0` (`"l"`,
+    ship); returns the ship handle.
+  - `0x7D4` (2004): copies 12 bytes from `message + 0x14`, sends event `0x7D4`
+    to `m_B4` (`"s"`, 12, copy), then event `0x7D4` to `m_C0` with no format;
+    returns 0.
+  - `0x7D8` (2008): copies 0x550 bytes from `message + 0x14`, sends event
+    `0x7D8` to `m_B4` (`"s"`, 0x550, copy), then event `0x7D4` to `m_C0` with
+    no format; returns 0.
+  - `0x7D9` (2009): sends event `0x7D9` to `m_B4` (`"s"`, length
+    `message->reserved`, data `&message->argument`); returns 0.
+  - `0xBB8` (3000): sends event `0x0E` to `m_B4` (`"s"`, length
+    `message->reserved`, data `&message->argument`), then event `0x13` to
+    `m_B4` (`"l"`, `m_B0`); returns 0.
+  - Anything else returns 0 (including the folded Entity ret-4 base slots).
+- **f4** (`0x100019c0`): returns 1 (separate `ret 8` body).
+
+## Residues
+
+1. **`Init` 92.46.** Every call, value and store is present; the row is a
+   compiler scheduling/instruction-selection tie-break. The reference
+   materialises the 12-byte zeroed pre-view local and the left/top zeros with
+   a fresh `xor edx,edx` / `mov ecx,edx` pair (and uses `ebx` for one zero),
+   while ours reuses the persistent `ebx` zero for all of them (two fewer
+   instructions in that block). Store placement of `m_0C` (reference keeps it
+   between the `push` and the `v29` vtable load), of the view fields
+   (`pad`/left/top/right/bottom/constants), and of `m_C0`, `m_B4`, `m_A8`
+   differs by a slot or two; all values and call order are identical.
+2. **`SEA_SECTOR::~SEA_SECTOR` 98.18 raw / 100 effective.** The derived vptr
+   store is scheduled one instruction earlier than the reference
+   (`push "alphablender"` comes before the store vs after it). All releases
+   and the Entity vptr restore match.
+3. **`ProcessMessage` 99.69 raw / 100 effective.** One instruction placement:
+   the `m_9C = 1` store sits one slot earlier than the reference; the
+   `v54(v50(1))`-style nested call `v40(v42("sun", 0))` and all switch
+   dispatch/event calls match. The raw score is 0.9969 over 322 instructions.
+4. **String pooling and literal layout.** The reference keeps separate copies
+   of each literal occurrence (duplicates: `alphablender`, `explosion_x`,
+   `fountain`, `fish`, `ballistic`, `canclouds`, `explosion`, `sea`, `sun`
+   and the short format strings) whereas the single main TU's string pool
+   deduplicates them; `.data` is `0x2220` against `0x2378` (0x158 short). The
+   reference also carries dead data at `0x10009030..0x100090df` from an
+   unreferenced date helper: a 12-pointer table of month names (`January` ..
+   `December`) and the format `"%s %d, %d, %d.%d"`; no module code references
+   it, and it is not reproduced.
+5. **Dead CRT closure / Rich header.** The reference's third module object
+   pulls extra library objects this reconstruction does not need: Rich is
+   `LIB-DIFF` with ref-only `0x0c/7291` x1 and counts `0x0e/7299` 13 vs 11,
+   `0x13/8034` 5 vs 3, `0x0a/8168` 47 vs 46; `.text` is `0x6702` against
+   `0x67dc` and `.reloc` `0x722` against `0x790`. All 14 module bodies are
+   present, and from `Init` (`0x10001180`) onward the code addresses line up
+   with the reference. The two empty TUs keep the module-object Rich count at
+   three.
+6. **Folded base-stub names.** The catalogue uses our PDB's ICF survivor
+   names: `?f4@Entity@@UAEKKK@Z` for the folded ret-8 return-0 body at
+   `0x10001000`, `?Init@Entity@@UAEKPAX@Z` for the ret-4 `mov eax,1` body,
+   `?Realize@Entity@@UAEKK@Z` for the folded ret-4 return-0 body at
+   `0x10001020` (reccmp displays the row as `Entity::ProcessMessage`),
+   `?f5@Entity@@UAEKKKK@Z` for the `ret 0C` body and
+   `??_GEntity@@UAEPAXI@Z` for the Entity scalar deleting destructor. If link
+   order changes, re-check the survivor names before trusting the rows.
+7. **Vtable link order.** Reference places `Entity` at `0x100080B8` and
+   `SEA_SECTOR` at `0x100080DC`; our link has `SEA_SECTOR` first at
+   `0x100080DC` and `Entity` at `0x10008100`. Both VTABLE rows are 100 by
+   class name.
+
+## Missed-method audit
+
+`blindspots --module sea_sector`: 167 reference procedures, annotated 23 at
+start, 0 interior-only, documented-unannotated 0, blind 144,
+`gap-unexplained: 1` (**0 with non-padding bytes**), ghidra 144 same_start,
+23 IDA-only, 0 Ghidra-only; `structure_audit`: 693 starts, 162 IDA starts
+reached, 160 confirmed, 2 outside-IDA starts (**0 strong**), 2564 unexplained
+bytes / 35 spans. Every span in the module range `0x10001000..0x100019cf` is
+padding or data and no span has class `code`/`unclassified`; the unexplained
+spans all lie in the CRT range at `0x10001a2c` and above. All 14 module bodies
+carry `FUNCTION` markers on their real starts.

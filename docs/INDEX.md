@@ -7,7 +7,7 @@
 
 ## Current state (2026-12-14)
 
-Target count: 104 DLLs + `ENGINE.exe` = **105**. Twenty-eight targets are in progress:
+Target count: 104 DLLs + `ENGINE.exe` = **105**. Twenty-nine targets are in progress:
 `TOUCH` (pilot) 9/9 at 99.27%, `MODEL` 15/15 at 99.50%, `Linker` 16/16 at 99.44%, `FIRE` 16/16 at 96.80%, `WS_VCHECK` 13/13 at 98.75%, `WS_VRADIO` 13/13
 at 98.48%, `WS_VMENU` 13/13 at 98.39%, `WS_BACKGROUND` 19/19 at 90.75%, `WS_BUTTON` 16/16 at 97.70%, `WS_PROGRESS` 16/16 at 97.63%, `WS_HMENU` 15/15 at 98.00%, `WS_EDITSTRING` 18/18 at 96.22%, `MESSAGE_TERMINAL` 20/20 at 96.33%. The eleven finished first passes have `datacmp` 0, both vtables at 100% and a clean PE structural missed-method audit (`gap-unexplained` 0, no strong structure-only start; four documented jump-table spans, in `WS_VMENU`, `WS_BACKGROUND`, `WS_HMENU` and `WS_EDITSTRING`). `FIRE` has its first pass complete as well (16/16, `datacmp` 0, `verexp` empty, three vtables at 100%, audit clean); its open rows are residues. Per-row
 detail and residues live in `notes/`. `MODULE_LOADER` is **closed**: 11/11,
@@ -112,6 +112,15 @@ against `0x72e`. Eighteen bodies are exact; the two effective open rows
 `Realize` 90.27 and `f5` 87.45, plus four effective-only rows (`Init` 94.74,
 the destructor 96.55, `SetValue` 97.44, `SetVec3` 96.55), are compiler
 scheduling/layout tie-breaks (`notes/coordinator.md`).
+`sea_sector` had its first pass: 14/14 at 99.46, `datacmp` 0 variables / 0
+issues, `verexp` empty, both vtables 100, audit clean (`gap-unexplained` 1 with
+0 non-padding bytes, 0 strong structure-only starts; all spans in the module
+range are padding/data); `.text` is `0x6702` against `0x67dc`, `.data` `0x2220`
+against `0x2378` (dead month/date literals plus pooled copies) and the Rich set
+is `LIB-DIFF` from the dead TU's CRT closure (the three module objects match).
+Twelve bodies are exact; `Init` 92.46 is the one open effective row, and
+`~SEA_SECTOR` (raw 98.18) and `ProcessMessage` (raw 99.69) are effective 100,
+all compiler scheduling/zero-register tie-breaks (`notes/sea_sector.md`).
 
 `PLAYER` is the one shipped module with **no export directory and no module
 body**: its two module objects were COMDATs that the original `/OPT:REF` link
@@ -127,8 +136,8 @@ The table below is the ledger.
 |---|---|
 | targets | 105 |
 | closed | 5 (`PLAYER`, empty target; `MODULE_LOADER`, 100.00 / 100.00; `Fakel`, 100.00 / 100.00; `Shadow`, 100.00 / 100.00; `animal`, 100.00 / 100.00) |
-| in progress | 28 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 98.75, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.70, `WS_PROGRESS` 97.63, `WS_HMENU` 98.00, `WS_EDITSTRING` 96.22, `MESSAGE_TERMINAL` 96.33, `Binokular` 97.57, `Marker` 98.19, `Fly` 97.55, `Fire2` 99.34, `EXPLOSION` 91.31, `Fire_Candle2` 98.56, `Fakel2` 98.05, `TOOLS_LAUNCHER` 96.77, `SHADER` 98.70, `CANCLOUDS` 95.87, `Fakels_Group` 96.10, `FIRE1` 97.25, `FirePlace2` 95.03, `DIALOG_EDITOR` 99.02, `coordinator` 99.07) |
-| open | 72 |
+| in progress | 29 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 98.75, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.70, `WS_PROGRESS` 97.63, `WS_HMENU` 98.00, `WS_EDITSTRING` 96.22, `MESSAGE_TERMINAL` 96.33, `Binokular` 97.57, `Marker` 98.19, `Fly` 97.55, `Fire2` 99.34, `EXPLOSION` 91.31, `Fire_Candle2` 98.56, `Fakel2` 98.05, `TOOLS_LAUNCHER` 96.77, `SHADER` 98.70, `CANCLOUDS` 95.87, `Fakels_Group` 96.10, `FIRE1` 97.25, `FirePlace2` 95.03, `DIALOG_EDITOR` 99.02, `coordinator` 99.07, `sea_sector` 99.46) |
+| open | 71 |
 | pilot | `TOUCH` |
 
 The ledger is one command:
@@ -178,6 +187,7 @@ python tools\recon\project_totals.py
 | [`../notes/fireplace2.md`](../notes/fireplace2.md) | thirtieth target: rotated two-triangle flame with fade/scale, 0x1A4 object, `fire2.tf`, angle at `m_dir.y`, 2 TUs (second empty) |
 | [`../notes/dialog_editor.md`](../notes/dialog_editor.md) | thirty-first target: dialog list editor, 0x640 object, ws_hmenu/ws_list controls, five normalized rects, two TUs |
 | [`../notes/coordinator.md`](../notes/coordinator.md) | thirty-second target: weather/parameter coordinator, 0x338 object, palette texture, 9 encoded cheat strings, 18-slot vtable |
+| [`../notes/sea_sector.md`](../notes/sea_sector.md) | thirty-third target: world session entity, 0xC4 object, 0x64 view descriptor, child entity chain, sea/ship event routing |
 | [`superpowers/specs/2026-12-12-sd1-reconstruction-design.md`](superpowers/specs/2026-12-12-sd1-reconstruction-design.md) | design |
 | [`superpowers/plans/2026-12-12-sd1-foundation-and-touch-pilot.md`](superpowers/plans/2026-12-12-sd1-foundation-and-touch-pilot.md) | foundation + pilot plan |
 

@@ -10,9 +10,9 @@ class VAPI
 {
 public:
     virtual ~VAPI();
-    virtual void v01();
+    virtual void v01(char * name, dword a);
     virtual void v02();
-    virtual void v03();
+    virtual void v03(char * name, dword a);
     virtual void v04();
     virtual void v05();
     virtual dword v06(dword flag, void * value);
@@ -63,7 +63,7 @@ public:
     virtual void *v51(dword kind);
     virtual void v52(dword a);
     virtual void v53();
-    virtual void v54();
+    virtual void v54(dword a);
     virtual void v55();
     virtual void v56();
     virtual void v57();
@@ -77,7 +77,7 @@ public:
     virtual void v65(dword a);
     virtual void v66();
     virtual void v67();
-    virtual void v68(void * view);
+    virtual dword v68(void * view);
     virtual void v69();
     virtual void v70();
     virtual void v71();

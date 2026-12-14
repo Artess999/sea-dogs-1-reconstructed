@@ -23,7 +23,7 @@ public:
     virtual dword v12(void * face, dword texture);
     virtual void v13();
     virtual void v14();
-    virtual void v15();
+    virtual void v15(float value);
     virtual void v16();
     virtual void v17();
     virtual void v18();
