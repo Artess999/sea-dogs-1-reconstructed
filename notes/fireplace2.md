@@ -3,7 +3,7 @@
 Status: **IN PROGRESS** (2026-12-14). First pass done: 18/18 module bodies
 implemented and matched, `datacmp` 0 issues (0 variables), `verexp` empty, all
 three vtables 100, PE audit clean. Four raw rows are open (`Init` 98.61
-effective-only, `f4` 70.35, `ProcessMessage` 43.19, `Realize` 79.41); the
+effective-only, `f4` 70.35, `ProcessMessage` 43.19, `Realize` 97.06); the
 effective open rows are `f4`, `ProcessMessage` and `Realize`. All are compiler
 codegen tie-breaks (FPU scheduling, register roles and stack-slot
 materialization), and no statement is missing.
@@ -12,7 +12,7 @@ materialization), and no statement is missing.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **94.05%**, Progress **94.05%**, Implemented 18/18 |
+| `reccmp --nolib` | Accuracy **95.03%**, Progress **95.03%**, Implemented 18/18 |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
@@ -48,7 +48,7 @@ code is the prefix `0x10001000..0x1000197d`; `0x10001980` is `??3`
 | 0x10001200 | derived `Init(api)` (232 B) | `?Init@FIREPLACE2@@UAEKPAX@Z` | 98.61 effective 100 (`m_flags` store slot) |
 | 0x100012f0 | derived `f4(a,b)` — animation + rotated triangles (793 B) | `?f4@FIREPLACE2@@UAEKKK@Z` | 70.35 |
 | 0x10001610 | derived `ProcessMessage` (620 B) | `?ProcessMessage@FIREPLACE2@@UAEKPAUMESSAGE@@@Z` | 43.19 |
-| 0x10001880 | derived `Realize(delta)` (253 B) | `?Realize@FIREPLACE2@@UAEKK@Z` | 79.41 |
+| 0x10001880 | derived `Realize(delta)` (253 B) | `?Realize@FIREPLACE2@@UAEKK@Z` | 97.06 |
 
 The second translation unit (`FIREPLACE2_TU2.cpp`) is an empty object, the same
 pattern as `FIRE`, `FIRE1` and `Fakels_Group`; it reproduces the two
@@ -180,11 +180,12 @@ position at `+0x0C`, colour at `+0x24`, and the two floats at `+0x30`/`+0x34`.
    schedules the two node-handle/state blocks slightly differently. All field
    writes, the two zero-radius checks, the state renderer calls and the node
    fields are present with the same values.
-4. **`Realize` 79.41.** The double conversions and arithmetic match; only
-   register allocation (ecx/edx for `frames` and the node pointer), x87
-   operand order (`fld`/`fmul` through memory vs a temporary register) and
-   store schedule differ. The `_rand` call, toggle, node-0.75 interpolation
-   and frame-count decrement are all present.
+4. **`Realize` 97.06.** Declaring `long frames = m_174;` before the branch
+   and computing/updating `dx` before `dz` restored the reference's register
+   roles (ecx = frames, edx = node pointer), stack spill of frames and
+   instruction order. One pair remains: the reference duplicates the x87
+   ratio (`fld st(0); fmul [m_178]`), ours pushes the field first (`fld
+   [m_178]; fmul st(1)`); the values, control flow and all stores match.
 
 ## Missed-method audit
 

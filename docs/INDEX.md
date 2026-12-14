@@ -90,13 +90,13 @@ the reference, `.text` is `0x49a2` against `0x49b2` and `.reloc` `0x588` against
 `0x58c`. Fourteen bodies are exact; `Init` is effective-only (raw 0.9853), and
 the two open rows are compiler tie-breaks (`f4` 93.43, `ProcessMessage` 59.78)
 (`notes/fire1.md`).
-`FirePlace2` had its first pass: 18/18 at 94.05, `datacmp` 0 variables / 0
+`FirePlace2` had its first pass: 18/18 at 95.03, `datacmp` 0 variables / 0
 issues, `verexp` empty, all three vtables 100, audit clean (`gap-unexplained` 1
 with 0 non-padding bytes, 0 strong structure-only starts); `.rdata` (accepted),
 `.data` and `.reloc` equal the reference and `.text` is `0x49b2` against
 `0x49e2`. Fourteen bodies are exact; `Init` is effective-only (raw 0.9861), and
 the three effective open rows are compiler tie-breaks (`f4` 70.35,
-`ProcessMessage` 43.19, `Realize` 79.41) (`notes/fireplace2.md`).
+`ProcessMessage` 43.19, `Realize` 97.06) (`notes/fireplace2.md`).
 
 `PLAYER` is the one shipped module with **no export directory and no module
 body**: its two module objects were COMDATs that the original `/OPT:REF` link
@@ -112,7 +112,7 @@ The table below is the ledger.
 |---|---|
 | targets | 105 |
 | closed | 5 (`PLAYER`, empty target; `MODULE_LOADER`, 100.00 / 100.00; `Fakel`, 100.00 / 100.00; `Shadow`, 100.00 / 100.00; `animal`, 100.00 / 100.00) |
-| in progress | 26 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 98.75, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.70, `WS_PROGRESS` 97.63, `WS_HMENU` 98.00, `WS_EDITSTRING` 96.22, `MESSAGE_TERMINAL` 96.33, `Binokular` 97.57, `Marker` 98.19, `Fly` 97.55, `Fire2` 99.34, `EXPLOSION` 91.31, `Fire_Candle2` 98.56, `Fakel2` 98.05, `TOOLS_LAUNCHER` 96.77, `SHADER` 98.70, `CANCLOUDS` 95.87, `Fakels_Group` 96.10, `FIRE1` 97.25, `FirePlace2` 94.05) |
+| in progress | 26 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 98.75, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.70, `WS_PROGRESS` 97.63, `WS_HMENU` 98.00, `WS_EDITSTRING` 96.22, `MESSAGE_TERMINAL` 96.33, `Binokular` 97.57, `Marker` 98.19, `Fly` 97.55, `Fire2` 99.34, `EXPLOSION` 91.31, `Fire_Candle2` 98.56, `Fakel2` 98.05, `TOOLS_LAUNCHER` 96.77, `SHADER` 98.70, `CANCLOUDS` 95.87, `Fakels_Group` 96.10, `FIRE1` 97.25, `FirePlace2` 95.03) |
 | open | 74 |
 | pilot | `TOUCH` |
 

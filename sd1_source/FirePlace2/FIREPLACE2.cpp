@@ -205,6 +205,8 @@ dword FIREPLACE2::ProcessMessage(MESSAGE * message)
 
     MESSAGE_HEAD head = message->head;
     dword * values = (dword *)&message->reserved;
+    FIREPLACE2_VEC3 colour;
+    float px, py, pz;
 
     if (head.type == 0x0D)
     {
@@ -228,15 +230,17 @@ dword FIREPLACE2::ProcessMessage(MESSAGE * message)
         if (m_190 == 0.0f)
             return 0;
 
-        float px = m_18C * 0.5f + m_pos.x + 0.06f;
-        float py = m_190 * 0.5f + m_pos.y + 0.09f;
-        float pz = m_pos.z - 0.15f;
+        px = m_18C * 0.5f + m_pos.x + 0.06f;
+        py = m_190 * 0.5f + m_pos.y + 0.09f;
+        pz = m_pos.z - 0.15f;
 
         FIREPLACE2_STATE * state = (FIREPLACE2_STATE *)m_renderer->v29();
         state->m_00 = 0;
         state->m_08 = 0;
         state->m_0C = 0.33f;
-        FIREPLACE2_VEC3 colour = { 1.0f, 1.0f, 1.0f };
+        colour.x = 1.0f;
+        colour.y = 1.0f;
+        colour.z = 1.0f;
         state->colour = colour;
         m_renderer->v30();
 
@@ -280,15 +284,15 @@ dword FIREPLACE2::Realize(dword delta)
     rand();
     m_181 = 0;
 
-    if (m_174 > 0)
+    long frames = m_174;
+    if (frames > 0)
     {
-        long frames = m_174;
         double ddelta = (double)delta;
         double dframes = (double)frames;
-        float dx = (float)(ddelta / dframes * m_178);
-        float dz = (float)(ddelta / dframes * m_17C);
-
+        double ratio = ddelta / dframes;
+        float dx = (float)(ratio * m_178);
         m_178 -= dx;
+        float dz = (float)(ratio * m_17C);
         m_17C -= dz;
         m_18C += dx;
         m_190 += dz;
