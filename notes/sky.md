@@ -3,7 +3,7 @@
 Status: **IN PROGRESS** (2026-12-15). First pass done: 11/11 module bodies
 implemented and matched, `datacmp` 0 variables / 0 issues, `verexp` empty,
 both vtables 100%, PE audit clean in the module range. Four raw rows are
-below 100 (`SKY::SKY` 0.9167 effective 100 aligned, `SKY::f4` 52.57,
+below 100 (`SKY::SKY` 0.9167 effective 100 aligned, `SKY::f4` 55.08,
 `SKY::Realize` 78.05, `SKY::ProcessMessage` 82.98; three effective rows);
 all are compiler codegen/layout tie-breaks, and every statement, call and
 field update is present. The target flag `/Ow` raised Accuracy 84.05 -> 85.16
@@ -12,13 +12,14 @@ in `ProcessMessage` raised it to 85.37 (`ProcessMessage` 80.65 -> 82.98);
 inlining `f4`'s shade expression and matching the `0xE0` frame raised `f4`
 40.00 -> 52.57 (86.52); grouping the light vector into `SKY_VEC3 m_light` and
 ordering the constructor raised `SKY::SKY` 38.10 -> 91.67 raw / 100
-effective and Accuracy to 92.15.
+effective (92.15); a REA functional comparison found the missing P3 colour
+write in `f4`, restoring it raised `f4` to 55.08 and Accuracy to 92.37.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **92.15%**, Progress **92.15%**, Implemented 11/11 (raw sum 10.052621, effective sum 10.135955; 5 aligned functions) |
+| `reccmp --nolib` | Accuracy **92.37%**, Progress **92.37%**, Implemented 11/11 (raw sum 10.077695, effective sum 10.161029; 5 aligned functions) |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
@@ -48,7 +49,7 @@ The real module prefix is `0x10001000..0x10001b6f`, then `??2` at
 | 0x10001160 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
 | 0x10001170 | folded `ret 4`, returns 0 group | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` (survivor) | 100 |
 | 0x10001180 | folded `ret 8`, returns 0 group | `?CreateState@Entity@@UAEKKK@Z` (survivor) | 100 |
-| 0x10001190 | `SKY::f4` (2099 B) - dome grid draw | `?f4@SKY@@UAEKKK@Z` | 52.57 |
+| 0x10001190 | `SKY::f4` (2099 B) - dome grid draw | `?f4@SKY@@UAEKKK@Z` | 55.08 |
 | 0x100019d0 | `SKY::Realize` (75 B) - phase accumulator | `?Realize@SKY@@UAEKK@Z` | 78.05 |
 | 0x10001a20 | `SKY::ProcessMessage` (328 B) - type `0x0E` setup | `?ProcessMessage@SKY@@UAEKPAUMESSAGE@@@Z` | 82.98 |
 
@@ -177,16 +178,22 @@ changes any value.
    (38.10 -> 91.67 raw). The only remaining ordering differences are the
    `m_84` store position relative to `m_10` and the two dead light-zero
    stores relative to `m_88/m_BC/m_B8`; every value is identical.
-2. **`SKY::f4` 52.57.** All statements are present; call counts match exactly
+2. **`SKY::f4` 55.08.** All statements are present; call counts match exactly
    (30 calls: 4 `__CIpow`, 16 `__ftol`, 3 `_rand`, 2 `v10`, `v27` x3, `v28`,
    `v75`). Inlining the sqrt/dot/atan shade expression and dropping the
    explicit shade temporaries made the frame `0xE0` (matching the reference)
-   and raised the row 40.00 -> 52.57. The remaining differences are the
-   compiler's assignment of the middle stack slots to the same live variables
-   (a permutation of the `0x14..0x3C`/`0xBC..0xD4` slots), plus x87
-   scheduling/spill pairing in the outer ring setup and the four vertex
-   blocks. All four `fpatan`/`fabs` computations, the `fimul`/`fiadd` P3
-   form and the packed shade formula are present.
+   and raised the row 40.00 -> 52.57. A REA Ghidra comparison of the reference
+   and accepted `sky.dll` at `file-offset:0x1190` showed that the fourth
+   vertex (P3) must reload `face[0].color = m_B4` after the first `v10`; that
+   missing store was restored (52.57 -> 55.08; assembly 493 vs 500
+   instructions). Remaining differences are the compiler's assignment of the
+   middle stack slots to the same live variables (a permutation of the
+   `0x14..0x3C`/`0xBC..0xD4` slots), x87 scheduling/spill pairing, and the
+   benign placement of the `cols > 0` test around the outer ring-setup
+   arithmetic (`cols` is local and starts at 8, +2 per row). All four
+   `fpatan`/`fabs` computations, the `fimul`/`fiadd` P3 form and the packed
+   shade formula are present; REA pseudocode matches statement-for-statement
+   modulo stack-slot naming.
 3. **`SKY::Realize` 78.05.** Same double expression and `__ftol` remainder;
    only the first five instructions differ in order (`fld m_A0; fild delta;
    fmulp` vs `fild delta; fmul m_A0`, and the two zero/high stack stores are

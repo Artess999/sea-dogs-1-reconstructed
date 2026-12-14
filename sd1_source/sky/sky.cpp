@@ -54,7 +54,7 @@ SKY::SKY()
 // is applied to x/z.
 #define SKY_FACE_Y(vface) (*((volatile float *)&((vface).y)))
 
-#define SKY_SET_SHADE(vface, ring, with_color)                             \
+#define SKY_SET_SHADE(vface, ring)                                         \
     do {                                                                     \
         double p = pow((1.0f / (float)sqrt((vface).x * (vface).x +           \
                              SKY_FACE_Y(vface) * SKY_FACE_Y(vface) +         \
@@ -64,8 +64,7 @@ SKY::SKY()
                           (vface).z * m_light.z) + 1.0f) * 0.5f, m_A4);      \
         (vface).x += camPos.x;                                               \
         (vface).z += camPos.z;                                               \
-        if (with_color)                                                      \
-            (vface).color = (dword)m_B4;                                     \
+        (vface).color = (dword)m_B4;                                         \
         (vface).shade = ((dword)(int)(fabs(atan((ring) /                     \
                               SKY_FACE_Y(vface)) *                          \
                               0.6366385484641095) *                          \
@@ -151,7 +150,7 @@ dword SKY::f4(dword a, dword b)
                 face[0].z = c0 + az;
                 face[0].tw = face[0].x * m_9C + m_84;
                 face[0].th = face[0].z * m_9C + m_84;
-                SKY_SET_SHADE(face[0], r0, 1);
+                SKY_SET_SHADE(face[0], r0);
 
                 float b0 = a0 + 120.0f;
                 float bx = b0 * ca;
@@ -161,14 +160,14 @@ dword SKY::f4(dword a, dword b)
                 face[1].z = c0 + bz;
                 face[1].tw = face[1].x * m_9C + m_84;
                 face[1].th = face[1].z * m_9C + m_84;
-                SKY_SET_SHADE(face[1], r0, 1);
+                SKY_SET_SHADE(face[1], r0);
 
                 face[2].y = y1;
                 face[2].x = ax - s1;
                 face[2].z = c1 + az;
                 face[2].tw = face[2].x * m_9C + m_84;
                 face[2].th = face[2].z * m_9C + m_84;
-                SKY_SET_SHADE(face[2], r1, 1);
+                SKY_SET_SHADE(face[2], r1);
 
                 m_service->v10((dword)m_handle, &face[0], 0);
 
@@ -177,7 +176,7 @@ dword SKY::f4(dword a, dword b)
                 face[0].z = c1 + bz;
                 face[0].tw = face[0].x * m_9C + m_84;
                 face[0].th = face[0].z * m_9C + m_84;
-                SKY_SET_SHADE(face[0], r1, 0);
+                SKY_SET_SHADE(face[0], r1);
 
                 m_service->v10((dword)m_handle, &face[0], 0);
 
