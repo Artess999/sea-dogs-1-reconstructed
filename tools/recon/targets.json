@@ -116,7 +116,9 @@
       "BLOOD_EXPORTS"
     ],
     "libs": [],
-    "cflags": [],
+    "cflags": [
+      "/Ow"
+    ],
     "ldflags": []
   },
   "Boarding": {

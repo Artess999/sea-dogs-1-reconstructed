@@ -2,15 +2,15 @@
 
 Status: **IN PROGRESS** (2026-12-14). First pass done: **19/19** module bodies
 implemented and matched, `datacmp` 1 variable / 0 issues, `verexp` empty, all
-three vtables 100, PE audit clean in the module range. Fourteen function rows
-are exact; the five open rows are compiler scheduling / register / x87-operand
+three vtables 100, PE audit clean in the module range. Sixteen function rows
+are exact; the three open rows are compiler scheduling / x87-operand
 tie-breaks, with no statement, call or handler missing.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **93.35%**, Progress **93.35%**, Implemented 19/19 |
+| `reccmp --nolib` | Accuracy **97.11%**, Progress **97.11%**, Implemented 19/19 |
 | `datacmp --all` | 1 variable, 0 issues (`s_texture = -1`) |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
@@ -18,7 +18,7 @@ tie-breaks, with no statement, call or handler missing.
 | `.rdata` | ref `0x87e`, accepted `0x87e` (equal) |
 | `.data` | ref `0xd38`, ours `0xd58` (0x20 long) |
 | `.reloc` | ref `0x57a`, ours `0x57a` (equal) |
-| toolchain | VS6 **SP3** (`0x0b/8447` module objects, **two** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`; `LIB-DIFF` (ref-only MASM object `0x0c/7291`, see Residues) |
+| toolchain | VS6 **SP3** (`0x0b/8447` module objects, **two** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`, target flag `/Ow`; `LIB-DIFF` (ref-only MASM object `0x0c/7291`, see Residues) |
 | analysis parity | `build_debug_vc6.py --skip-build`: `.text` `0x4df0` on both accepted and analysis |
 
 ## Inventory
@@ -46,14 +46,14 @@ inventory's 18 module bodies. Two translation units: `BLOOD.cpp` links first
 | 0x10001040 | `xor eax,eax; ret 0Ch` (slot 5) | `?f5@Entity@@UAEKKKK@Z` | 100 |
 | 0x10001050 | folded `xor eax,eax; ret 8` (slots 4/8) | `?f4@Entity@@UAEKKK@Z` | 100 |
 | 0x10001060 | BLOOD scalar deleting destructor | `??_EBLOOD@@UAEPAXI@Z` | 100 |
-| 0x10001080 | `BLOOD::~BLOOD` (101 B) | `??1BLOOD@@UAE@XZ` | 31.88 |
+| 0x10001080 | `BLOOD::~BLOOD` (101 B) | `??1BLOOD@@UAE@XZ` | 100 |
 | 0x100010f0 | `mov eax,1; ret 4` (slot 1) | `?Init@Entity@@UAEKPAX@Z` | 100 |
 | 0x10001100 | folded `xor eax,eax; ret 4` (slots 2/6/7) | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x10001110 | Entity scalar deleting destructor (IDA misnames facet) | `??_GEntity@@UAEPAXI@Z` | 100 |
 | 0x10001130 | `BLOOD::Init` (74 B) | `?Init@BLOOD@@UAEKPAX@Z` | 100 |
 | 0x10001180 | `BLOOD::Realize` — `xor eax,eax; ret 4` | `?Realize@BLOOD@@UAEKK@Z` | 100 |
 | 0x10001190 | `BLOOD::f4` (69 B), per-item update/draw loop | `?f4@BLOOD@@UAEKKK@Z` | 100 |
-| 0x100011e0 | `BLOOD::ProcessMessage` (186 B), spawn/free-slot search | `?ProcessMessage@BLOOD@@UAEKPAUMESSAGE@@@Z` | 96.67 |
+| 0x100011e0 | `BLOOD::ProcessMessage` (186 B), spawn/free-slot search | `?ProcessMessage@BLOOD@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x100012a0 | `BLOOD::Spawn` (796 B), finds `"sab2"` frames and builds matrix | `?Spawn@BLOOD@@AAEKKK@Z` | 88.10 |
 | 0x100015c0 | `BLOOD_ITEM::BLOOD_ITEM` (13 B) | `??0BLOOD_ITEM@@QAE@XZ` | 100 |
 | 0x100015d0 | BLOOD_ITEM scalar deleting destructor (30 B) | `??_GBLOOD_ITEM@@UAEPAXI@Z` | 100 |
@@ -161,20 +161,24 @@ The module's only initialized global is `static long s_texture = -1` at
 0x10007038 (`GLOBAL` marker; `datacmp` MATCH). `"sab2"` sits at 0x10007030 and
 `"blood.tf"` at 0x1000703c in `.data`.
 
+## Compiler flag: `/Ow` closes `~BLOOD` and `ProcessMessage`
+
+The reference module was compiled with **`/Ow`** (assume no aliasing across
+function calls), like the earlier flag-driven destructor fix in `WS_BUTTON`
+(`/GX-`). Without it, VC6 cannot keep `m_items` in `eax` across the virtual
+`delete` call inside the destructor loop: it reloads `m_items` at the top of
+each iteration, which loses `eax` to the count compare and leaves `this` in
+`esi` / `i` in `edi`. With `/Ow`, the compiler keeps `m_items` in `eax` across
+the null branch and reloads it only after the call, naturally giving
+`this = edi`, `i = esi`, and the reference's exact 101-byte body. The same
+flag also closes the `ProcessMessage` `m_count++` schedule (the command load
+moves ahead of the store). `targets.json` carries `"/Ow"` in Blood's `cflags`;
+the rest of the module's rows are unchanged. `~BLOOD` went 31.88 -> 100 and
+`ProcessMessage` 96.67 -> 100, raising Accuracy/Progress 93.35 -> **97.11**.
+
 ## Residues
 
-1. **`BLOOD::~BLOOD` 31.88.** All operations are present (vtable stores, null
-   branch, item loop, virtual `delete`, slot zeroing, `operator delete`, Entity
-   vtable restore). The reference holds `this` in `edi` and the counter in
-   `esi`; our allocator swaps them (`esi`/`edi`) and reloads `m_items` at the
-   top of each loop iteration instead of keeping/reusing `eax` across the null
-   branch. Register/extra-reload tie-break only.
-2. **`BLOOD::ProcessMessage` 96.67.** Only the placement of the
-   `m_count++` store: our `lea ecx,[eax+1]; mov [m_count],ecx` is scheduled
-   just before the load of `message->head.command`, while the reference loads
-   the command into `edx` before the increment and pushes it first. Same
-   instructions and control flow.
-3. **`BLOOD::Spawn` 88.10.** The matrix product is written as sequential
+1. **`BLOOD::Spawn` 88.10.** The matrix product is written as sequential
    `term = left; term = term * right; acc = acc + term;` accumulation, which
    reproduces the reference's 12 element-term order, operand load order and
    `faddp`/`fstp` shape. Frame scan, `_strcmpi`, zero writes, `r[15] = 1`,
@@ -185,18 +189,18 @@ The module's only initialized global is `static long s_texture = -1` at
    bytes (absolute addresses are identical); our local slots for `id`, `count`,
    `scale` and `unused` are also permuted by 4 bytes and the early
    `result` null/id checks have a different branch layout.
-4. **`BLOOD_ITEM::Spawn` 73.85.** All constants, four `rand()` calls, record
+2. **`BLOOD_ITEM::Spawn` 73.85.** All constants, four `rand()` calls, record
    stores, velocity formulas, loop count and final `m_04 = 0` are present. The
    local stack-slot order differs (reference `rand` temp, spilled `this`,
    `px`, `py`, `pz` from low to high; ours `px`, `py`, `pz`, temp, spill), and
    the compiler commutes two of the `py`/`pz` products (`mat9*scale2` and
    `mat10*scale2`). Instruction-selection/frame-layout tie-break only.
-5. **`BLOOD_ITEM::Update` 83.08.** All velocity, fall, flag, shade clamp,
+3. **`BLOOD_ITEM::Update` 83.08.** All velocity, fall, flag, shade clamp,
    colour and service calls are present. The reference allocates a 0x0C frame
    and spills `dy`/`dz` to stack slots; our compiler keeps the 0x08 frame and
    leaves the products in x87, changing the FPU schedule/stack operands. The
    update arithmetic and draw call order match.
-6. **Sections / Rich header.** `.text` is `0x4df0` against `0x4e1c` (0x2c
+4. **Sections / Rich header.** `.text` is `0x4df0` against `0x4e1c` (0x2c
    short; the CRT closure differs), `.data` `0xd58` against `0xd38` (0x20
    longer: our CRT `.data` prefix has an extra 0x20 zero bytes before the
    reference's `0x10007048` start), while `.rdata` (`0x87e`) and `.reloc`
