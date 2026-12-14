@@ -7,6 +7,13 @@
 #include "vapi.h"
 #include "service.h"
 
+struct ITEM_VEC3
+{
+    float x;
+    float y;
+    float z;
+};
+
 // The engine object VAPI::v40 resolves a handle to: a dword target at +0x04,
 // the two 3-float blocks at +0x110/+0x11C and the 3-dword position block at
 // +0x140 that ProcessMessage writes.
@@ -15,17 +22,10 @@ struct ITEM_NODE
     char  pad0[0x04];    // +0x00 .. +0x03
     dword m_04;          // +0x04
     char  pad1[0x108];   // +0x08 .. +0x10F
-    dword m_110[3];      // +0x110 .. +0x11B
-    dword m_11C[3];      // +0x11C .. +0x127
+    ITEM_VEC3 m_110;     // +0x110 .. +0x11B
+    ITEM_VEC3 m_11C;     // +0x11C .. +0x127
     char  pad2[0x18];    // +0x128 .. +0x13F
     dword m_140[3];      // +0x140 .. +0x14B
-};
-
-struct ITEM_VEC3
-{
-    float x;
-    float y;
-    float z;
 };
 
 // vapi slot 0xB4/0xB8 take the interface pointer as their first stack argument
@@ -64,8 +64,8 @@ public:
     char  m_C0[4];         // +0x0C0 .. +0x0C3
     char  pad3[0x40];      // +0x0C4 .. +0x103
     dword m_104[3];        // +0x104 .. +0x10F
-    float m_110[3];        // +0x110 .. +0x11B
-    float m_11C[3];        // +0x11C .. +0x127
+    ITEM_VEC3 m_110;       // +0x110 .. +0x11B
+    ITEM_VEC3 m_11C;       // +0x11C .. +0x127
     float m_128[3];        // +0x128 .. +0x133
     float m_134;           // +0x134
     dword m_138;           // +0x138

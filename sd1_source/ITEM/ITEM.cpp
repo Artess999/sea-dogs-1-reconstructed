@@ -36,7 +36,9 @@ dword ITEM::ProcessMessage(MESSAGE * message)
         "inv_linen.cff", "inv_box.cff", "inv_linen.cff", "inv_box.cff"
     };
 
-    if (message->head.type == 0x0E)
+    switch (message->head.type)
+    {
+    case 0x0E:
     {
         m_158 = *values++;
         m_15C = *values++;
@@ -62,21 +64,22 @@ dword ITEM::ProcessMessage(MESSAGE * message)
         m_api->v81(m_id, node->m_04);
         m_flags |= 0x802;
 
-        m_134 = (float)m_service->v19(m_handle, m_11C, m_110);
+        m_134 = (float)m_service->v19(m_handle, (float *)&m_11C,
+                                      (float *)&m_110);
 
-        node->m_11C[0] = *(dword *)&m_11C[0];
-        node->m_11C[1] = *(dword *)&m_11C[1];
-        node->m_11C[2] = *(dword *)&m_11C[2];
-        node->m_110[0] = *(dword *)&m_110[0];
-        node->m_110[1] = *(dword *)&m_110[1];
-        node->m_110[2] = *(dword *)&m_110[2];
+        node->m_11C = m_11C;
+        node->m_110 = m_110;
     }
-    else if (message->head.type == 0x15)
+    break;
+
+    case 0x15:
     {
         dword * out0 = (dword *)values[0];
         dword * out1 = (dword *)values[1];
         *out0 = m_158;
         *out1 = m_15C;
+    }
+    break;
     }
     return 1;
 }

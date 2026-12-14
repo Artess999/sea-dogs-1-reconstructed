@@ -1,28 +1,26 @@
 # ITEM - inventory / event-driven item model entity
 
-Status: **IN PROGRESS** (2026-12-14). First pass done: **16/16** module bodies
-implemented and matched, `datacmp` 0 variables / 0 issues, `verexp` empty, all
-three vtables 100, Rich set identical (`COMPILER-MATCH`), PE audit clean in the
-module range. Fifteen rows are exact; the single open row is `ProcessMessage`
-72.62, a compiler scheduling/layout tie-break with every statement, call and
-branch present. The target flags add `/Ow`, which closed the scalar deleting
-destructor (raw 91.30 -> 100) and raised `ProcessMessage` 65.48 -> 72.62
-(Accuracy 97.84 -> 98.29).
+Status: **CLOSED** (2026-12-14). `reccmp --nolib` is **100.00% / 100.00%**,
+Implemented **16/16**, `datacmp` 0 variables / 0 issues, `verexp` empty, all
+three vtables 100, Rich identical (`COMPILER-MATCH`), PE audit clean in the
+module range. Every module body is exact. The only differences left are
+link-order/section-layout diagnostics outside acceptance (folded Entity stub
+order and `.reloc` size; see below).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.29%**, Progress **98.29%**, Implemented 16/16 (raw sum 15.726190, effective sum 15.726190) |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 16/16 (raw sum 16.000000, effective sum 16.000000) |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
-| `.text` | ref `0x4502`, ours `0x4512` (16 bytes long) |
+| `.text` | `0x4502` on both sides |
 | `.rdata` | ref `0x88d`, accepted `0x88d` equal size; analysis `0x8ad` (debug directory) |
-| `.data` | ref `0xde0`, ours `0xde0`; module string blocks equal in order and bytes |
+| `.data` | `0xde0` on both sides; module string blocks equal in order and bytes |
 | `.reloc` | ref `0x580`, ours `0x57a` |
 | toolchain | VS6 **SP3** (`0x0b/8447` module objects, **two** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`; target flags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow`; Rich identical including counts, `COMPILER-MATCH` |
-| analysis parity | `.text` `0x4512` on both accepted and analysis builds |
+| analysis parity | `.text` `0x4502` on both accepted and analysis builds |
 
 ## Inventory
 
@@ -47,7 +45,7 @@ prefix `0x10001000..0x100014bb`; `0x100014c0` is `??3` (operator delete).
 | 0x10001180 | `Init(api)` (88 B) | `?Init@ITEM@@UAEKPAX@Z` | 100 |
 | 0x100011e0 | ITEM scalar deleting destructor (inline dtor) | `??_EITEM@@UAEPAXI@Z` | 100 |
 | 0x10001230 | `Realize(delta)` (52 B) | `?Realize@ITEM@@UAEKK@Z` | 100 |
-| 0x10001270 | `ProcessMessage` (587 B) | `?ProcessMessage@ITEM@@UAEKPAUMESSAGE@@@Z` | 72.62 |
+| 0x10001270 | `ProcessMessage` (587 B) | `?ProcessMessage@ITEM@@UAEKPAUMESSAGE@@@Z` | 100 |
 
 Three tables, contiguous in the reference at `0x10006098`, `0x100060c4` and
 `0x100060e8`: **ITEM_BASE** (11 slots: Entity's 9 plus `SetValue`/`Set6`),
@@ -56,14 +54,7 @@ ProcessMessage with the inherited Entity/base slots). All three tables are 100%.
 
 The module links two translation units (`0x0b/8447` x2): `BASE.cpp` first (base
 class and export) and `ITEM.cpp` second (derived class), so the export sits
-between the base methods and the derived bodies. The folded Entity stub link
-order differs from the reference: our stubs are `f5` at `0x10001050`, `Init`
-at `0x10001060`, the `ret 8` body at `0x10001070`, the `ret 4` body at
-`0x10001080` and the scalar deleting destructor at `0x10001090` (the reference
-has destructor, `Init`, `ret 8`, `ret 4`, `f5` in that order); our ITEM
-destructor precedes `Init` (`0x10001180` / `0x100011d0`) while the reference
-has `Init` first (`0x10001180` / `0x100011e0`). Reccmp matches by symbol and all
-three vtables are 100.
+between the base methods and the derived bodies.
 
 ## Object layout (0x170)
 
@@ -75,7 +66,7 @@ The 0x158 base prefix is the same shape as the FIRE1/FIRE2/MODEL family:
 +0x014  m_14 / +0x018 m_18 (ctor 1) / +0x020 m_20 / +0x034 m_34
 +0x084  m_84[0x40], zeroed by the ctor
 +0x104  m_104[3], zeroed by the ctor
-+0x110  float m_110[3] / +0x11C float m_11C[3] / +0x128 m_128[3]
++0x110  ITEM_VEC3 m_110 / +0x11C ITEM_VEC3 m_11C / +0x128 m_128[3]
 +0x134  float m_134       v19 return value
 +0x140  m_pos[3] / +0x14C m_dir[3], the Set6/SetValue block zeroed by the ctor
 ```
@@ -92,8 +83,8 @@ The 0x158 base prefix is the same shape as the FIRE1/FIRE2/MODEL family:
 ```
 
 `ITEM_NODE` is the engine node resolved from `m_164` by `VAPI::v40`: target
-dword at `+0x04`, the two 3-dword blocks at `+0x110`/`+0x11C` and the 3-dword
-position block at `+0x140`.
+dword at `+0x04`, the two `ITEM_VEC3` blocks at `+0x110`/`+0x11C` and the
+3-dword position block at `+0x140`.
 
 ## Interface slots
 
@@ -107,7 +98,7 @@ position block at `+0x140`.
 | API 0xEC | v59 | context object -> `SERVICE *` |
 | API 0x18 | v06 | `v06(1, name)` - load `inv_*.cff` handle |
 | API 0x144 | v81 | `v81(m_id, node->m_04)`; `vapi.h` gained `v81(dword, dword)` |
-| SERVICE 0x4C | v19 | `v19(m_handle, m_11C, m_110)` returns float scale into `m_134` |
+| SERVICE 0x4C | v19 | `v19(m_handle, &m_11C, &m_110)` returns float scale into `m_134` |
 
 ## Behaviour
 
@@ -126,17 +117,20 @@ position block at `+0x140`.
   `"inv_box.cff"`, 9 `"inv_bochka.cff"`, 10 `"inv_linen.cff"`, 11
   `"inv_bochka.cff"`, 12 `"inv_box.cff"`, 13 `"inv_linen.cff"`, 14
   `"inv_box.cff"`, 15 `"inv_linen.cff"`, 16 `"inv_box.cff"`, 17
-  `"inv_linen.cff"`, 18 `"inv_box.cff"`). For type `0x0E` it reads
-  `m_158`/`m_15C` from payload dwords 0/1, spawns `"fall"` through
-  `v35`/`v40` (storing the handle in `m_164`), writes payload dwords 2..4 to
-  node `+0x140..+0x148`, emits API event `0xB8` cmd `0x0E` target `node->m_04`
-  id 0 fmt `"lfffffff"` with `2, p5, p6, p7, p8, p9, p10, 0.5`, loads
+  `"inv_linen.cff"`, 18 `"inv_box.cff"`). A `switch` on `message->head.type`
+  lowers to the reference's block layout (type `0x15` block placed first,
+  jumped over by the `0x0E` test). For type `0x0E` it reads `m_158`/`m_15C`
+  from payload dwords 0/1, spawns `"fall"` through `v35`/`v40` (storing the
+  handle in `m_164`), writes payload dwords 2..4 to node `+0x140..+0x148`,
+  emits API event `0xB8` cmd `0x0E` target `node->m_04` id 0 fmt `"lfffffff"`
+  with `2, p5, p6, p7, p8, p9, p10, 0.5`, loads
   `m_handle = m_api->v06(1, names[m_158])` and returns 1 on `-1`; then calls
   `m_api->v81(m_id, node->m_04)`, sets `m_flags |= 0x802`, stores
-  `m_134 = (float)m_service->v19(m_handle, m_11C, m_110)`, and copies
-  `m_11C`/`m_110` into node `+0x11C`/`+0x110`. For type `0x15` payload dwords
-  0/1 are two destination pointers that receive `m_158` and `m_15C`. All
-  non-null paths return 1.
+  `m_134 = (float)m_service->v19(m_handle, &m_11C, &m_110)` and assigns the
+  `ITEM_VEC3` blocks `m_11C`/`m_110` to the node (the struct assignment is what
+  reproduces the reference's 3-dword copies and the 8-byte spill slot). For
+  type `0x15` payload dwords 0/1 are two destination pointers that receive
+  `m_158` and `m_15C`. All non-null paths return 1.
 - **Base methods**: constructor zeroes `+0x84` (0x40), `+0x104` (0x0C) and
   `+0x140` (0x18), sets `m_18 = 1` and `m_handle = -1`; `Init` sets
   `m_flags = 0x10`; `Set6`/`SetValue` write the six-float block at `+0x140`;
@@ -154,23 +148,17 @@ position block at `+0x140`.
   `0.5` event constant; accepted `.rdata` size equals `0x88d`. No `GLOBAL` or
   `STRING` marker is needed (`datacmp` 0).
 
-## Residues
+## Differences outside acceptance
 
-1. **`ProcessMessage` 72.62.** All statements, calls, branches and payload
-   reads are present and behave identically. The difference is codegen
-   scheduling/registers plus frame layout: the reference reserves an 8-byte
-   spill slot for `&m_11C` across the `v19` call (`sub esp, 0x54` vs our
-   `0x4c`), keeps `values` in `esi` with paired loads/increments in a
-   different order, places the type-`0x15` block before the type-`0x0E` block
-   with its own epilogue, and interleaves the node copy and `fstp` of the
-   `v19` result differently. No instruction-category (call, branch or store) is
-   missing.
-2. **Folded Entity stub link order / text layout.** The shared zero bodies and
-   scalar deleting destructor are permuted relative to the reference (see
-   Inventory); the derived `Init`/destructor emission order is also reversed.
-   Symbol matching and all three vtables are 100; `.text` is `0x4512` against
-   `0x4502` (the `ProcessMessage` codegen above) and `.reloc` `0x57a` against
-   `0x580`.
+- **Folded Entity stub link order / `.reloc`.** Our folded stubs are placed
+  `f5` at `0x10001050`, `Init` at `0x10001060`, the `ret 8` body at
+  `0x10001070`, the `ret 4` body at `0x10001080` and the scalar deleting
+  destructor at `0x10001090`; the reference order is destructor, `Init`,
+  `ret 8`, `ret 4`, `f5`. Our derived scalar deleting destructor precedes
+  `Init` (`0x10001180`/`0x100011d0`) against the reference's `Init`/destructor
+  order (`0x10001180`/`0x100011e0`). Reccmp matches by symbol, all rows are
+  100 and `.text` size is equal (`0x4502`); `.reloc` is `0x57a` against
+  `0x580`. This is a link-order difference, not a behavioural one.
 
 ## Missed-method audit
 
