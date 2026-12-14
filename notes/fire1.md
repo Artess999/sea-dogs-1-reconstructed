@@ -1,0 +1,185 @@
+# FIRE1 — two-triangle flame record
+
+Status: **IN PROGRESS** (2026-12-14). First pass done: 17/17 module bodies
+implemented and matched, `datacmp` 0 issues (0 variables), `verexp` empty, all
+three vtables 100, PE audit clean. Three raw rows are open (`Init` 98.53
+effective-only, `f4` 93.43, `ProcessMessage` 59.78); the effective open rows are
+`f4` and `ProcessMessage`. All differences are compiler codegen tie-breaks
+(store scheduling, stack-slot coloring and register choices), and no statement
+is missing.
+
+## Numbers
+
+| run | value |
+|---|---|
+| `reccmp --nolib` | Accuracy **97.25%**, Progress **97.25%**, Implemented 17/17 |
+| `datacmp --all` | 0 variables, 0 issues |
+| `verexp` | empty |
+| `vtable` | 3 tables, 100% |
+| `.text` | ref `0x49b2`, ours `0x49a2` (16 bytes short) |
+| `.rdata` | accepted `0x8ab` on both sides; analysis `0x8cb` (debug directory) |
+| `.data` | `0xd20` on both sides |
+| `.reloc` | ref `0x58c`, ours `0x588` |
+| toolchain | VS6 **SP3** (`0x0b/8447` module objects, **two** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich identical including counts, `COMPILER-MATCH` |
+
+## Inventory
+
+`ref_inventory`: 126 bodies, **17 module**, 109 library, 0 unknown; export
+`0x10001150` (`?CreateEntity@@YAPAVEntity@@XZ`, no argument). The module's own
+code is the prefix `0x10001000..0x10001946`; `0x10001950` is `??3`
+(operator delete).
+
+| ref address | body | catalogue symbol | row |
+|---|---|---|---|
+| 0x10001000 | `FIRE1_BASE` ctor (69 B) | `??0FIRE1_BASE@@QAE@XZ` | 100 |
+| 0x10001050 | shared scalar deleting destructor | `??_GFIRE1_BASE@@UAEPAXI@Z` (PDB survivor `Entity::\`scalar deleting destructor'`) | 100 |
+| 0x10001070 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
+| 0x10001080 | folded `ret 8` return-0 group | `?f4@Entity@@UAEKKK@Z` | 100 |
+| 0x10001090 | folded `ret 4` return-0 group | `?Realize@Entity@@UAEKK@Z` | 100 |
+| 0x100010a0 | `ret 0C`, returns 0 | `?f5@Entity@@UAEKKKK@Z` | 100 |
+| 0x100010b0 | base `Init` — `m_0C = 0x10; return 1` | `?Init@FIRE1_BASE@@UAEKPAX@Z` | 100 |
+| 0x100010c0 | base `Realize`/`ProcessMessage` folded | `?Realize@FIRE1_BASE@@UAEKK@Z` | 100 |
+| 0x100010d0 | base `Set6` — 6 dwords at +0x140 | `?Set6@FIRE1_BASE@@UAEKKKKKKK@Z` | 100 |
+| 0x10001120 | base `SetValue` — `m_pos[index] = value` | `?SetValue@FIRE1_BASE@@UAEKKM@Z` | 100 |
+| 0x10001140 | base `f4` — `mov eax,1; ret 8` | `?f4@FIRE1_BASE@@UAEKKK@Z` | 100 |
+| 0x10001150 | `CreateEntity` — `new FIRE1` (0x1A0) | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
+| 0x10001180 | derived scalar deleting destructor | `??_EFIRE1@@UAEPAXI@Z` | 100 |
+| 0x100011f0 | derived `Init(api)` (211 B) | `?Init@FIRE1@@UAEKPAX@Z` | 98.53 effective 100 (`m_flags` store slot) |
+| 0x100012d0 | derived `f4(a,b)` — animation + two triangles (794 B) | `?f4@FIRE1@@UAEKKK@Z` | 93.43 |
+| 0x100015f0 | derived `ProcessMessage` (717 B) | `?ProcessMessage@FIRE1@@UAEKPAUMESSAGE@@@Z` | 59.78 |
+| 0x100018c0 | derived `Realize(delta)` (134 B) | `?Realize@FIRE1@@UAEKK@Z` | 100 |
+
+The second translation unit (`FIRE1_TU2.cpp`) is an empty object, the same
+pattern as `FIRE`, `Fakel2` and `Fakels_Group`; it reproduces the two
+`0x0b/8447` Rich entries without adding code or data.
+
+## Object layout (0x1A0)
+
+Base prefix (0x158 bytes, identical to the FIRE/FAKEL family):
+
+```
++0x004  m_04    +0x008 m_08    +0x00C m_flags (0x10 base Init, 0x19 derived)
++0x010  m_handle (ctor -1)     +0x014 m_14   +0x018 m_18 (ctor 1)
++0x084  m_84[0x40 bytes], zeroed by the ctor
++0x104  m_104[3], zeroed by the ctor
++0x140  m_pos[3] + m_dir[3] (six floats, Set6/SetValue and zeroed by ctor)
+```
+
+Derived fields:
+
+```
++0x158  pad (4 bytes, untouched)
++0x15C  long m_15C            "fire2.tf" texture handle
++0x160  long m_160            texture frame 0..15
++0x164  long m_164            first mesh-node handle
++0x168  long m_168            second mesh-node handle
++0x16C  long m_16C            "fire_tn" sound handle
++0x170  long m_170            50 ms animation clock
++0x174  dword m_174           delta accumulator for the node flash
++0x178  byte m_178            ready flag (set by ProcessMessage)
++0x17C  float m_17C           horizontal texture offset, steps 0.25
++0x180  float m_180           vertical texture offset, steps 0.25
++0x184  float m_184           height from message payload
++0x188  float m_188           x offset = cos(angle) * radius
++0x18C  float m_18C           z offset = sin(angle) * radius
++0x190  FIRE1_NODE * m_190    second node pointer (animated in Realize)
++0x194  VAPI * m_api
++0x198  SERVICE * m_renderer  context 2 (via v50/v59)
++0x19C  SERVICE * m_service2  context 3 (via v50/v59)
+```
+
+The vertex `FIRE1_FACE` (0x20 bytes) is the same shape the other billboard
+modules use: `x,y,z, u, color, back, tw, th`. Three of them form the triangle
+passed to `SERVICE::v10`.
+
+## Interface slots this module proves
+
+| offset | slot | use |
+|---|---|---|
+| VAPI 0xC8 | v50 | context kind (`2` = renderer, `3` = sound/event service) |
+| VAPI 0xEC | v59 | context object |
+| SERVICE 0x18 | v06 | renderer: load a texture by name — `"fire2.tf"`; must be `> 0` |
+| SERVICE 0x28 | v10 | renderer: `v10(texture, &face[0], 0)` — draws a 3-vertex face |
+| SERVICE 0x6C | v27 | renderer: render-state pair |
+| SERVICE 0x74 | v29 | renderer: acquire a mutable state record |
+| SERVICE 0x78 | v30 | renderer: commit the state record |
+| SERVICE 0x98 | v38 | renderer: allocate a mesh-node handle |
+| SERVICE 0x9C | v39 | renderer: release a mesh-node handle |
+| SERVICE 0xA0 | v40 | renderer: resolve a mesh-node handle to the node pointer |
+| SERVICE2 0x04 | v01 | service2: `v01("fire_tn", &pos, 1)` — start a sound/effect |
+| SERVICE2 0x0C | v03 | service2: `v03(handle, 0)` — release it in the destructor |
+
+The mesh node layout is the same `FIRE1_NODE` / `FAKEL2_NODE` shape: kind at
+`+0x08`, position at `+0x0C..+0x14`, colour at `+0x24..+0x2C` (`1.0, 0.46,
+0.2`), then two floats at `+0x30` and `+0x34`.
+
+## Behaviour
+
+- `Init`: stores `m_api`, takes `m_renderer = v59(v50(2))` and
+  `m_service2 = v59(v50(3))` (null checks all three), sets `m_flags = 0x19`,
+  loads `"fire2.tf"` through `m_renderer->v06` (returns 0 unless `> 0`), then
+  clears `m_160`, `m_174`, `m_170`, `m_180`, `m_17C`, `m_184` and the ready
+  byte `m_178`.
+- Destructor (inline in the class, so only the scalar deleting destructor is
+  emitted): if `m_16C >= 0`, calls `m_service2->v03(m_16C, 0)`; if `m_164 >= 0`
+  or `m_168 >= 0`, releases the two handles through `m_renderer->v39`.
+- `f4`: returns 0 until `m_178`; advances the 50 ms clock `m_170`, wraps the
+  16-frame selector `m_160`, and advances `m_17C`/`m_180` by 0.25 in the unit
+  square (wrapping `m_180`); sets render states `0F/0, 1B/1, 13/0A, 14/2, 0E/0`;
+  builds two triangles from `(x, y, z) = m_pos` with height `m_184` and offset
+  `(m_188, m_18C)`:
+  - triangle 1: `(x, y+h, z)`, `(x, y, z)`, `(x+ox, y, z+oz)`;
+  - triangle 2: `(x, y+h, z)`, `(x+ox, y, z+oz)`, `(x+ox, y+h, z+oz)`;
+  all vertices use `u = 0.5f`, `color = 0xFFFFFF`, `back = 0xFF000000`, and
+  `(tw, th)` are `(m_17C, m_180)` or plus 0.25 as appropriate;
+  each triangle calls `m_renderer->v10(m_15C, &face[0], 0)`; finally restores
+  `0E/1, 1B/0` and returns 1.
+- `ProcessMessage`: null returns -1. Copies the 16-byte head; for type `0x0E`
+  reads dwords from `&message->reserved` (`+0x10`): position x/y/z into `m_pos`,
+  `radius` (`+0x1C`), `m_184` height (`+0x20`), `angle` (`+0x24`). Zero radius
+  or zero height returns 0. Otherwise `m_188 = cos(angle) * radius`,
+  `m_18C = sin(angle) * radius`, and the base node position is
+  `(m_pos.x + 0.5*radius + 0.06, m_pos.y + 0.5*height + 0.09, m_pos.z - 0.15)`.
+  The renderer state record is written as `+0 = 0`, `+8 = 0`, `+0xC = 0.33f`,
+  `+0x10/+0x14/+0x18 = 1.0f`, then committed through `v30`. First handle:
+  `v38`/`v40`, kind 1, base position, colour `(1.0, 0.46, 0.2)`, `+0x30 = 3.0f`,
+  `+0x34 = 1.0f`. Second handle: `v38`, `pos.z += 0.7f`, `v40`, save the node in
+  `m_190`, kind 2, same colour, `+0x30 = 0.8f`, `+0x34 = 1.0f`. Every path
+  (including non-`0x0E` types) then sets `m_dir = (0, 1, 0)`, starts the sound
+  with `m_service2->v01("fire_tn", &pos, 1)`, sets `m_178 = 1` and returns 1.
+- `Realize`: returns -1 until `m_178`; accumulates `m_174 += delta`; when it
+  reaches `(dword)rand() * 100 / 32767 + 100`, resets it and writes
+  `m_190->m_30 = (float)rand() * 0.0000076296274f + 0.75f`; returns 1.
+
+## Residues
+
+1. **`Init` 98.53 effective 100.** The single mismatch is the `m_flags = 0x19`
+   store placed two instructions later than the reference (the reference stores
+   it between the `push "fire2.tf"` and the virtual call); every instruction is
+   present and the effective row is full.
+2. **`f4` 93.43.** Same statements, same frame (`0x74`) and the same triangle
+   layout. The difference is instruction ordering only: the reference
+   interleaves the constant stores of the second triangle and the `v10` call
+   setup differently (for example `push ebx` vs the `0x3F000000` store order).
+   The first triangle and all FPU arithmetic match; no missing vertices or
+   call.
+3. **`ProcessMessage` 59.78.** Every statement matches; the row is dominated by
+   VC6 stack-slot coloring and instruction scheduling. The reference materialises
+   the payload pointer (`add eax, 0x10`) before the head copy and keeps the
+   position expressions in a separate three-float temporary that is later
+   reused for the node colour; our build folds the payload offset into the
+   first load, coalesces the `pos`/colour temporaries, and schedules the payload
+   loads and the two `v38`/`v40` node blocks slightly differently. The node
+   colour uses integer copies in both builds, the geometry/colour constants are
+   identical, and the state/node/service calls match slot for slot. There is no
+   missing branch, statement or call.
+
+## Missed-method audit
+
+`blindspots --module FIRE1`: 126 procedures, annotated 22 at start, 0
+interior-only, `gap-unexplained: 1` (**0 with non-padding bytes**), 0 strong
+structure-only starts, 1 outside-IDA start (CRT, not game code).
+`structure_audit`: no unexplained span lies in the module range
+`0x10001000..0x10001946`; all unexplained spans and the one outside-IDA start
+are CRT code above `0x10003907`. All 17 module bodies carry markers on their
+real starts.
