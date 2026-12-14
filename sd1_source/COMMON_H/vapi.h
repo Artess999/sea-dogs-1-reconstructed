@@ -90,7 +90,7 @@ public:
     virtual void v78(void * rect);
     virtual void v79();
     virtual void v80();
-    virtual void v81();
+    virtual void v81(dword a, dword b);
     virtual void v82();
     virtual void v83();
     virtual void v84();

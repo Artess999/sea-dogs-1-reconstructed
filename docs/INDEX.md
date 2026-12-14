@@ -7,9 +7,9 @@
 
 ## Current state (2026-12-14)
 
-Target count: 104 DLLs + `ENGINE.exe` = **105**. Thirty-one targets are in progress:
+Target count: 104 DLLs + `ENGINE.exe` = **105**. Thirty-two targets are in progress:
 `TOUCH` (pilot) 9/9 at 99.27%, `MODEL` 15/15 at 99.50%, `Linker` 16/16 at 99.44%, `FIRE` 16/16 at 96.80%, `WS_VCHECK` 13/13 at 99.64%, `WS_VRADIO` 13/13
-at 98.48%, `WS_VMENU` 13/13 at 98.39%, `WS_BACKGROUND` 19/19 at 90.75%, `WS_BUTTON` 16/16 at 97.99%, `WS_PROGRESS` 16/16 at 98.40%, `WS_HMENU` 15/15 at 98.94%, `WS_EDITSTRING` 18/18 at 97.58%, `MESSAGE_TERMINAL` 20/20 at 96.33%, `SPYGLASS` 18/18 at 98.61%. The finished first passes have `datacmp` 0, both vtables at 100% and a clean PE structural missed-method audit (`gap-unexplained` 0, no strong structure-only start; four documented jump-table spans, in `WS_VMENU`, `WS_BACKGROUND`, `WS_HMENU` and `WS_EDITSTRING`). `FIRE` has its first pass complete as well (16/16, `datacmp` 0, `verexp` empty, three vtables at 100%, audit clean); its open rows are residues. Per-row
+at 98.48%, `WS_VMENU` 13/13 at 98.39%, `WS_BACKGROUND` 19/19 at 90.75%, `WS_BUTTON` 16/16 at 97.99%, `WS_PROGRESS` 16/16 at 98.40%, `WS_HMENU` 15/15 at 98.94%, `WS_EDITSTRING` 18/18 at 97.58%, `MESSAGE_TERMINAL` 20/20 at 96.33%, `SPYGLASS` 18/18 at 98.61%, `ITEM` 16/16 at 98.29%. The finished first passes have `datacmp` 0, both vtables at 100% and a clean PE structural missed-method audit (`gap-unexplained` 0, no strong structure-only start; four documented jump-table spans, in `WS_VMENU`, `WS_BACKGROUND`, `WS_HMENU` and `WS_EDITSTRING`). `FIRE` has its first pass complete as well (16/16, `datacmp` 0, `verexp` empty, three vtables at 100%, audit clean); its open rows are residues. Per-row
 detail and residues live in `notes/`. `MODULE_LOADER` is **closed**: 11/11,
 `reccmp --nolib` 100.00 / 100.00 effective, `datacmp` 0, `verexp` empty, both
 vtables 100, audit clean; its folded-body link order is the one documented
@@ -146,6 +146,15 @@ and `f5` (raw 0.9935) are effective 100. Target flags
 `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy` replace `/O2`'s `/Gf` string pooling so the
 four `"f"` literals and f5 branches stay separate; folded Entity stub link
 order is permuted (`notes/spyglass.md`).
+`ITEM` had its first pass: 16/16 at 98.29, `datacmp` 0 variables / 0 issues,
+`verexp` empty, all three vtables 100, audit clean (`gap-unexplained` 1 with 0
+non-padding bytes, 0 strong structure-only starts); `.text` is `0x4512`
+against `0x4502`, `.rdata` (`0x88d`) and `.data` (`0xde0`) sizes match the
+reference with the module string blocks equal, `.reloc` `0x57a` against
+`0x580`, and Rich `COMPILER-MATCH`. Fifteen bodies are exact; the one open row
+is `ProcessMessage` 72.62 (compiler scheduling/frame layout). Target flags
+`/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow` keep the repeated model-name literals
+separate and close the scalar deleting destructor (`notes/item.md`).
 
 `PLAYER` is the one shipped module with **no export directory and no module
 body**: its two module objects were COMDATs that the original `/OPT:REF` link
@@ -161,8 +170,8 @@ The table below is the ledger.
 |---|---|
 | targets | 105 |
 | closed | 5 (`PLAYER`, empty target; `MODULE_LOADER`, 100.00 / 100.00; `Fakel`, 100.00 / 100.00; `Shadow`, 100.00 / 100.00; `animal`, 100.00 / 100.00) |
-| in progress | 31 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 99.64, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.99, `WS_PROGRESS` 98.40, `WS_HMENU` 98.94, `WS_EDITSTRING` 97.58, `MESSAGE_TERMINAL` 96.33, `Binokular` 99.14, `Marker` 98.19, `Fly` 97.74, `Fire2` 99.34, `EXPLOSION` 92.79, `Fire_Candle2` 99.11, `Fakel2` 98.05, `TOOLS_LAUNCHER` 97.04, `SHADER` 98.70, `CANCLOUDS` 95.87, `Fakels_Group` 97.57, `FIRE1` 97.25, `FirePlace2` 95.03, `DIALOG_EDITOR` 99.02, `coordinator` 99.31, `sea_sector` 99.63, `Blood` 97.11, `SPYGLASS` 98.61) |
-| open | 69 |
+| in progress | 32 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 99.64, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.99, `WS_PROGRESS` 98.40, `WS_HMENU` 98.94, `WS_EDITSTRING` 97.58, `MESSAGE_TERMINAL` 96.33, `Binokular` 99.14, `Marker` 98.19, `Fly` 97.74, `Fire2` 99.34, `EXPLOSION` 92.79, `Fire_Candle2` 99.11, `Fakel2` 98.05, `TOOLS_LAUNCHER` 97.04, `SHADER` 98.70, `CANCLOUDS` 95.87, `Fakels_Group` 97.57, `FIRE1` 97.25, `FirePlace2` 95.03, `DIALOG_EDITOR` 99.02, `coordinator` 99.31, `sea_sector` 99.63, `Blood` 97.11, `SPYGLASS` 98.61, `ITEM` 98.29) |
+| open | 68 |
 | pilot | `TOUCH` |
 
 The ledger is one command:
@@ -215,6 +224,7 @@ python tools\recon\project_totals.py
 | [`../notes/sea_sector.md`](../notes/sea_sector.md) | thirty-third target: world session entity, 0xC4 object, 0x64 view descriptor, child entity chain, sea/ship event routing |
 | [`../notes/blood.md`](../notes/blood.md) | thirty-fourth target: blood splat entity, 0x94 object, two TUs, 0x588 dynamic items, `"sab2"` frame matrix product, `"blood.tf"`, 32-vertex fall/blend draw |
 | [`../notes/spyglass.md`](../notes/spyglass.md) | thirty-fifth target: spyglass ocean overlay, 0xE40 object, SHADER-like 11-slot base, 32-segment fan, A/D/G zoom keys, view descriptor |
+| [`../notes/item.md`](../notes/item.md) | thirty-sixth target: inventory / event-driven item model entity, 0x170 object, 19-entry model-name table, `"fall"` handle, API event 0x0E spawn, message type 0x15 query |
 | [`superpowers/specs/2026-12-12-sd1-reconstruction-design.md`](superpowers/specs/2026-12-12-sd1-reconstruction-design.md) | design |
 | [`superpowers/plans/2026-12-12-sd1-foundation-and-touch-pilot.md`](superpowers/plans/2026-12-12-sd1-foundation-and-touch-pilot.md) | foundation + pilot plan |
 

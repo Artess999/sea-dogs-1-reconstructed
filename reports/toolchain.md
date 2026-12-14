@@ -62,7 +62,7 @@ exist yet, so only the reference side is measured.
 | `INTRODUCTION` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `INTRODUCTION_NEW` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `ISLAND` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
-| `ITEM` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
+| `ITEM` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `l_flare` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `land_sector` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `Lightning` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
