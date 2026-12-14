@@ -99,17 +99,17 @@ dword SKY::f4(dword a, dword b)
     SKY_VIEW * view = (SKY_VIEW *)((VAPI *)m_api)->v75(0);
     if (view)
     {
-        camPos = view->pos;
+        camPos.x = view->pos.x;
+        camPos.y = view->pos.y;
         viewbuf[1] = view->dir.x;
+        camPos.z = view->pos.z;
         viewbuf[2] = view->dir.y;
         viewbuf[3] = view->dir.z;
     }
 
     float angle = -viewbuf[2];
-    float sa;
-    float ca;
-    ca = (float)cos(angle);
-    sa = (float)sin(angle);
+    float ca = (float)cos(angle);
+    float sa = (float)sin(angle);
 
     int row = 0;
     int cols = 8;
@@ -119,25 +119,26 @@ dword SKY::f4(dword a, dword b)
     do
     {
         int j = 0;
-        float half = (float)cols * 60.0f;
-        total += step;
-
-        float r0 = (float)row * 0.2f;
-        r0 = r0 * r0 * 1100.0f - 200.0f;
-        float r1raw = (float)(row + 1) * 0.2f;
-        r1raw = r1raw * r1raw * 1100.0f - 200.0f;
-        float dr = r1raw - r0;
-
-        float s0 = r0 * sa;
-        float y0 = 125.0f - r0 * 0.1f;
-        float c0 = r0 * ca;
-        float r1 = r0 + dr;
-        float s1 = r1 * sa;
-        float y1 = 125.0f - r1 * 0.1f;
-        float c1 = r1 * ca;
 
         if (cols > 0)
         {
+            float half = (float)cols * 60.0f;
+            total += step;
+
+            float r0 = (float)row * 0.2f;
+            r0 = r0 * r0 * 1100.0f - 200.0f;
+            float r1raw = (float)(row + 1) * 0.2f;
+            r1raw = r1raw * r1raw * 1100.0f - 200.0f;
+            float dr = r1raw - r0;
+
+            float s0 = r0 * sa;
+            float y0 = 125.0f - r0 * 0.1f;
+            float c0 = r0 * ca;
+            float r1 = r0 + dr;
+            float s1 = r1 * sa;
+            float y1 = 125.0f - r1 * 0.1f;
+            float c1 = r1 * ca;
+
             do
             {
                 float a0 = (float)j * 120.0f - half;
@@ -184,9 +185,9 @@ dword SKY::f4(dword a, dword b)
             } while (j < cols);
         }
 
+        step += 4;
         row++;
         cols += 2;
-        step += 4;
     } while (step < 0x28);
 
     m_service->v27(0x0E, 1);
