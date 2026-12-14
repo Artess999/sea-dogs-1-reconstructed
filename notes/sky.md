@@ -3,27 +3,29 @@
 Status: **IN PROGRESS** (2026-12-15). First pass done: 11/11 module bodies
 implemented and matched, `datacmp` 0 variables / 0 issues, `verexp` empty,
 both vtables 100%, PE audit clean in the module range. Four rows are open
-(`SKY::SKY` 38.10, `SKY::f4` 40.00, `SKY::Realize` 78.05,
+(`SKY::SKY` 38.10, `SKY::f4` 52.57, `SKY::Realize` 78.05,
 `SKY::ProcessMessage` 82.98); all four are compiler codegen/layout
 tie-breaks, and every statement, call and field update is present. The
 target flag `/Ow` raised Accuracy 84.05 -> 85.16 (`ProcessMessage` 68.45 ->
 80.65); forcing the `m_C8` field store/read order in `ProcessMessage` raised
-it further to 85.37 (`ProcessMessage` 80.65 -> 82.98).
+it to 85.37 (`ProcessMessage` 80.65 -> 82.98); inlining `f4`'s shade
+expression and matching the `0xE0` frame raised `f4` 40.00 -> 52.57 and
+Accuracy 85.37 -> 86.52.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **85.37%**, Progress **85.37%**, Implemented 11/11 (raw sum 9.391227, effective sum 9.391227) |
+| `reccmp --nolib` | Accuracy **86.52%**, Progress **86.52%**, Implemented 11/11 (raw sum 9.516907, effective sum 9.516907) |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
-| `.text` | ref `0x6b62`, accepted/analysis `0x6b82` (32 bytes larger; `.text` parity between accepted and analysis confirmed) |
+| `.text` | ref `0x6b62`, accepted/analysis `0x6b52` (16 bytes smaller; `.text` parity between accepted and analysis confirmed) |
 | `.rdata` | ref `0x9a9`, accepted `0x9a9` (analysis `0x9c9`, debug directory) |
 | `.data` | ref `0x1040`, ours `0x1040` |
 | `.reloc` | ref `0x72c`, ours `0x72a` |
 | toolchain | VS6 **SP3** (`0x0b/8447` module object, **one** TU) + RTM `VC98\LIB`, `/ML`, `/GX-`; default `/O2` + `/Ow` target flags; Rich identical including counts, `COMPILER-MATCH` |
-| analysis parity | `.text` `0x6b82` on both accepted and analysis builds |
+| analysis parity | `.text` `0x6b52` on both accepted and analysis builds |
 | structure audit | no span in the module range `0x10001000..0x10001b6f`; `gap-unexplained` 1 (0 non-padding bytes), 0 strong structure-only starts, 1 outside-IDA start (0 strong); the 4 `code` spans and 17 `unclassified` spans all lie in the CRT range above the module |
 
 ## Inventory
@@ -44,7 +46,7 @@ The real module prefix is `0x10001000..0x10001b6f`, then `??2` at
 | 0x10001160 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
 | 0x10001170 | folded `ret 4`, returns 0 group | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` (survivor) | 100 |
 | 0x10001180 | folded `ret 8`, returns 0 group | `?CreateState@Entity@@UAEKKK@Z` (survivor) | 100 |
-| 0x10001190 | `SKY::f4` (2099 B) - dome grid draw | `?f4@SKY@@UAEKKK@Z` | 40.00 |
+| 0x10001190 | `SKY::f4` (2099 B) - dome grid draw | `?f4@SKY@@UAEKKK@Z` | 52.57 |
 | 0x100019d0 | `SKY::Realize` (75 B) - phase accumulator | `?Realize@SKY@@UAEKK@Z` | 78.05 |
 | 0x10001a20 | `SKY::ProcessMessage` (328 B) - type `0x0E` setup | `?ProcessMessage@SKY@@UAEKPAUMESSAGE@@@Z` | 82.98 |
 
@@ -173,13 +175,16 @@ changes any value.
    `+0xC0`) and loads `1.0f` through `esi`; ours is a 0x9B straight-register
    constructor that writes the same offsets directly. No field or initial
    value is missing.
-2. **`SKY::f4` 40.00.** All statements are present; call counts match exactly
+2. **`SKY::f4` 52.57.** All statements are present; call counts match exactly
    (30 calls: 4 `__CIpow`, 16 `__ftol`, 3 `_rand`, 2 `v10`, `v27` x3, `v28`,
-   `v75`). Frame is `0xE4` against the reference `0xE0` (one extra 4-byte
-   slot), so local offsets shift, and the compiler chose different x87
-   evaluation order (`fdiv` vs `fdivr` for the atan ratio, `fst`/spill
-   pairing for the sqrt) and register roles. The four `fpatan`/`fabs`/`fimul`
-   computations and the packed shade formula are present.
+   `v75`). Inlining the sqrt/dot/atan shade expression and dropping the
+   explicit shade temporaries made the frame `0xE0` (matching the reference)
+   and raised the row 40.00 -> 52.57. The remaining differences are the
+   compiler's assignment of the middle stack slots to the same live variables
+   (a permutation of the `0x14..0x3C`/`0xBC..0xD4` slots), plus x87
+   scheduling/spill pairing in the outer ring setup and the four vertex
+   blocks. All four `fpatan`/`fabs` computations, the `fimul`/`fiadd` P3
+   form and the packed shade formula are present.
 3. **`SKY::Realize` 78.05.** Same double expression and `__ftol` remainder;
    only the first five instructions differ in order (`fld m_A0; fild delta;
    fmulp` vs `fild delta; fmul m_A0`, and the two zero/high stack stores are
@@ -194,7 +199,7 @@ changes any value.
    read emits `fld [C8]; fmul st(1); fstp [C8]; fstp st(0)` instead of the
    reference's `fmul [C8]; fstp [C8]`).
 
-Diagnostics outside acceptance: `.text` is 32 bytes larger (`0x6b82` vs
+Diagnostics outside acceptance: `.text` is 16 bytes smaller (`0x6b52` vs
 `0x6b62`), `.reloc` 2 bytes smaller (`0x72a` vs `0x72c`); `.rdata` and
 `.data` sizes match. Rich is `COMPILER-MATCH` (7 entries, counts equal).
 

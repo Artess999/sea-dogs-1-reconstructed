@@ -58,23 +58,22 @@ SKY::SKY()
 
 #define SKY_SET_SHADE(vface, ring, with_color)                             \
     do {                                                                     \
-        tmpLen = (float)sqrt((vface).x * (vface).x +                         \
+        double p = pow((1.0f / (float)sqrt((vface).x * (vface).x +           \
                              SKY_FACE_Y(vface) * SKY_FACE_Y(vface) +         \
-                             (vface).z * (vface).z);                         \
-        tmpDot = (vface).x * m_C0 + SKY_FACE_Y(vface) * m_C4 +               \
-                 (vface).z * m_C8;                                           \
-        tmpP = pow((1.0f / tmpLen * tmpDot + 1.0f) * 0.5f, m_A4);            \
+                             (vface).z * (vface).z) *                        \
+                         ((vface).x * m_C0 + SKY_FACE_Y(vface) * m_C4 +      \
+                          (vface).z * m_C8) + 1.0f) * 0.5f, m_A4);           \
         (vface).x += camPos.x;                                               \
         (vface).z += camPos.z;                                               \
         if (with_color)                                                      \
             (vface).color = (dword)m_B4;                                     \
-        tmpElev = (int)(fabs(atan((ring) / SKY_FACE_Y(vface)) *              \
+        (vface).shade = ((dword)(int)(fabs(atan((ring) /                     \
+                              SKY_FACE_Y(vface)) *                          \
                               0.6366385484641095) *                          \
-                         (float)(m_A8 - m_B0) + (float)m_B0);                \
-        (vface).shade = ((dword)tmpElev << 24) |                             \
-                    ((dword)(long)(tmpP * (float)m_CC) << 16) |              \
-                    ((dword)(long)(tmpP * (float)m_D0) << 8) |               \
-                    (dword)(long)(tmpP * (float)m_D4);                       \
+                         (float)(m_A8 - m_B0) + (float)m_B0) << 24) |        \
+                    ((dword)(long)(p * (float)m_CC) << 16) |                 \
+                    ((dword)(long)(p * (float)m_D0) << 8) |                  \
+                    (dword)(long)(p * (float)m_D4);                          \
     } while (0)
 
 dword SKY::f4(dword a, dword b)
@@ -109,17 +108,15 @@ dword SKY::f4(dword a, dword b)
     }
 
     float angle = -viewbuf[2];
-    float ca = (float)cos(angle);
-    float sa = (float)sin(angle);
+    float sa;
+    float ca;
+    ca = (float)cos(angle);
+    sa = (float)sin(angle);
 
     int row = 0;
     int cols = 8;
     int step = 0x10;
     int total = 0;
-    float tmpLen;
-    float tmpDot;
-    double tmpP;
-    int tmpElev;
 
     do
     {
@@ -129,12 +126,14 @@ dword SKY::f4(dword a, dword b)
 
         float r0 = (float)row * 0.2f;
         r0 = r0 * r0 * 1100.0f - 200.0f;
-        float r1 = (float)(row + 1) * 0.2f;
-        r1 = r1 * r1 * 1100.0f - 200.0f;
+        float r1raw = (float)(row + 1) * 0.2f;
+        r1raw = r1raw * r1raw * 1100.0f - 200.0f;
+        float dr = r1raw - r0;
 
         float s0 = r0 * sa;
-        float c0 = r0 * ca;
         float y0 = 125.0f - r0 * 0.1f;
+        float c0 = r0 * ca;
+        float r1 = r0 + dr;
         float s1 = r1 * sa;
         float y1 = 125.0f - r1 * 0.1f;
         float c1 = r1 * ca;
@@ -146,9 +145,6 @@ dword SKY::f4(dword a, dword b)
                 float a0 = (float)j * 120.0f - half;
                 float ax = a0 * ca;
                 float az = a0 * sa;
-                a0 = a0 + 120.0f;
-                float bz = a0 * sa;
-                a0 = a0 * ca;
                 SKY_FACE face[3];
 
                 face[0].y = y0;
@@ -158,8 +154,11 @@ dword SKY::f4(dword a, dword b)
                 face[0].th = face[0].z * m_9C + m_84;
                 SKY_SET_SHADE(face[0], r0, 1);
 
+                float b0 = a0 + 120.0f;
+                float bx = b0 * ca;
+                float bz = b0 * sa;
                 face[1].y = y0;
-                face[1].x = a0 - s0;
+                face[1].x = bx - s0;
                 face[1].z = c0 + bz;
                 face[1].tw = face[1].x * m_9C + m_84;
                 face[1].th = face[1].z * m_9C + m_84;
@@ -175,7 +174,7 @@ dword SKY::f4(dword a, dword b)
                 m_service->v10((dword)m_handle, &face[0], 0);
 
                 face[0].y = y1;
-                face[0].x = a0 - s1;
+                face[0].x = bx - s1;
                 face[0].z = c1 + bz;
                 face[0].tw = face[0].x * m_9C + m_84;
                 face[0].th = face[0].z * m_9C + m_84;
