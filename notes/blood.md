@@ -1,0 +1,239 @@
+# Blood — blood splat entity
+
+Status: **IN PROGRESS** (2026-12-14). First pass done: **19/19** module bodies
+implemented and matched, `datacmp` 1 variable / 0 issues, `verexp` empty, all
+three vtables 100, PE audit clean in the module range. Fourteen function rows
+are exact; the five open rows are compiler scheduling / register / x87-operand
+tie-breaks, with no statement, call or handler missing.
+
+## Numbers
+
+| run | value |
+|---|---|
+| `reccmp --nolib` | Accuracy **92.34%**, Progress **92.34%**, Implemented 19/19 |
+| `datacmp --all` | 1 variable, 0 issues (`s_texture = -1`) |
+| `verexp` | empty |
+| `vtable` | 3 tables, 100% |
+| `.text` | ref `0x4e1c`, ours `0x4df0` (0x2c short) |
+| `.rdata` | ref `0x87e`, accepted `0x87e` (equal) |
+| `.data` | ref `0xd38`, ours `0xd58` (0x20 long) |
+| `.reloc` | ref `0x57a`, ours `0x57a` (equal) |
+| toolchain | VS6 **SP3** (`0x0b/8447` module objects, **two** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`; `LIB-DIFF` (ref-only MASM object `0x0c/7291`, see Residues) |
+| analysis parity | `build_debug_vc6.py --skip-build`: `.text` `0x4df0` on both accepted and analysis |
+
+## Inventory
+
+`ref_inventory`: 131 bodies, **18 module**, 113 library, **0 unknown**; export
+`0x10001000` (`?CreateEntity@@YAPAVEntity@@PAD@Z`). IDA follows the tail `jmp`
+from `CreateEntity` into the inlined constructor, so the inventory reports
+`0x10001000` as one 55-byte body; the reference is two functions, like the
+MARKER constructor gotcha:
+
+- `0x10001000` `CreateEntity` (32 bytes): `new 0x94`, null check, tail
+  `jmp 0x10001020`;
+- `0x10001020` `BLOOD::BLOOD` (23 bytes): `Entity` vptr, BLOOD vptr,
+  `m_items = 0`, `m_count = 0`.
+
+The catalogue marks both (`0x10001020` separately), hence 19 rows against the
+inventory's 18 module bodies. Two translation units: `BLOOD.cpp` links first
+(function order and `.data` layout) and `BLOOD_ITEM.cpp` second, giving the two
+`0x0b/8447` module objects.
+
+| ref address | body | catalogue symbol | row |
+|---|---|---|---|
+| 0x10001000 | `CreateEntity`: `new BLOOD`, tail `jmp` ctor | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
+| 0x10001020 | `BLOOD::BLOOD` (inlined into CreateEntity in IDA) | `??0BLOOD@@QAE@XZ` | 100 |
+| 0x10001040 | `xor eax,eax; ret 0Ch` (slot 5) | `?f5@Entity@@UAEKKKK@Z` | 100 |
+| 0x10001050 | folded `xor eax,eax; ret 8` (slots 4/8) | `?f4@Entity@@UAEKKK@Z` | 100 |
+| 0x10001060 | BLOOD scalar deleting destructor | `??_EBLOOD@@UAEPAXI@Z` | 100 |
+| 0x10001080 | `BLOOD::~BLOOD` (101 B) | `??1BLOOD@@UAE@XZ` | 31.88 |
+| 0x100010f0 | `mov eax,1; ret 4` (slot 1) | `?Init@Entity@@UAEKPAX@Z` | 100 |
+| 0x10001100 | folded `xor eax,eax; ret 4` (slots 2/6/7) | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` | 100 |
+| 0x10001110 | Entity scalar deleting destructor (IDA misnames facet) | `??_GEntity@@UAEPAXI@Z` | 100 |
+| 0x10001130 | `BLOOD::Init` (74 B) | `?Init@BLOOD@@UAEKPAX@Z` | 100 |
+| 0x10001180 | `BLOOD::Realize` — `xor eax,eax; ret 4` | `?Realize@BLOOD@@UAEKK@Z` | 100 |
+| 0x10001190 | `BLOOD::f4` (69 B), per-item update/draw loop | `?f4@BLOOD@@UAEKKK@Z` | 100 |
+| 0x100011e0 | `BLOOD::ProcessMessage` (186 B), spawn/free-slot search | `?ProcessMessage@BLOOD@@UAEKPAUMESSAGE@@@Z` | 96.67 |
+| 0x100012a0 | `BLOOD::Spawn` (796 B), finds `"sab2"` frames and builds matrix | `?Spawn@BLOOD@@AAEKKK@Z` | 69.05 |
+| 0x100015c0 | `BLOOD_ITEM::BLOOD_ITEM` (13 B) | `??0BLOOD_ITEM@@QAE@XZ` | 100 |
+| 0x100015d0 | BLOOD_ITEM scalar deleting destructor (30 B) | `??_GBLOOD_ITEM@@UAEPAXI@Z` | 100 |
+| 0x100015f0 | `BLOOD_ITEM::~BLOOD_ITEM` (7 B, vptr only) | `??1BLOOD_ITEM@@UAE@XZ` | 100 |
+| 0x10001600 | `BLOOD_ITEM::Spawn` (338 B), fills 32 vertices/velocities | `?Spawn@BLOOD_ITEM@@QAEXPAM0PAUBLOOD_FRAME@@@Z` | 73.85 |
+| 0x10001760 | `BLOOD_ITEM::Update` (378 B), fall/blend/draw | `?Update@BLOOD_ITEM@@QAEDPAVSERVICE@@K@Z` | 83.08 |
+
+Vtables: **0x10006098** `BLOOD` (9 slots), **0x100060bc** `Entity` (9 slots),
+**0x100060e0** `BLOOD_ITEM` (1 slot, scalar deleting destructor). All three
+tables 100. The catalogue uses the PDB's folded-body survivors: the ret-8 zero
+body is `Entity::f4`, the ret-4 zero body is `Entity::ProcessMessage`, and the
+BLOOD scalar deleting destructor resolves as `??_EBLOOD` (not `??_GBLOOD`;
+reccmp logs a failed match for the latter).
+
+## Object layouts
+
+**`BLOOD` — 0x94 bytes.**
+```
++0x000  vptr (BLOOD vtable)
++0x004  m_04             unused
++0x008  m_08             unused
++0x00C  m_flags          set to 1 by Init
++0x010  m_pad10[0x74]    +0x010 .. +0x083
++0x084  VAPI * m_api
++0x088  SERVICE * m_service      v59(v50(2))
++0x08C  BLOOD_ITEM ** m_items    realloc-grown pointer list
++0x090  dword m_count
+```
+
+**`BLOOD_ITEM` — 0x588 bytes.**
+```
++0x000  vptr (BLOOD_ITEM one-slot vtable)
++0x004  byte m_04        1 = free/unspawned, 0 = live
++0x005  BLOOD_VERTEX m_vertex[32]   stride 0x20 (packed, alignment 1)
++0x408  float m_vel[32][3]          stride 0x0C
+```
+The vertex record is 0x20 bytes: `m_00` (0), `x,y,z`, `u` (0.005f), `m_14`
+(0), `color` (initial 0xFFFFFF), `m_1C` (0). Putting `#pragma pack(1)` on the
+vertex type is what places the array at +5; normal 4-byte alignment would place
+it at +8. Velocities then realign to +0x408, ending exactly at 0x588.
+
+Engine frame/target layouts:
+- `BLOOD_FRAME` (SERVICE::v21 result): name at +0x24, 15-float affine matrix at
+  +0x54 (`matrix[0..14]`, row stride 4; last-row w implicit 1).
+- `BLOOD_NODE` (VAPI::v40 target): texture/frame id at +0x10, 15-float affine
+  matrix at +0x84.
+- `BLOOD_ITEM::Spawn` takes the combined matrix (`r`), the frame scale pointer
+  (first v21 output) and the frame pointer (unused by the body).
+
+## Behaviour
+
+- **CreateEntity** (`0x10001000`): `new BLOOD` (`operator new(0x94)`); the
+  out-of-line constructor at 0x10001020 stores the BLOOD vtable and clears
+  `m_items`/`m_count`. `CreateEntity` tail-jumps to it.
+- **`BLOOD::~BLOOD`** (`0x10001080`): stores the BLOOD vtable, then if
+  `m_items` is set walks `0..m_count-1`, calls the virtual scalar deleting
+  destructor (`delete m_items[i]`) and clears each slot, calls
+  `operator delete(m_items)`, and restores the Entity vtable (also on the null
+  branch).
+- **`BLOOD::Init`** (`0x10001130`): stores the api, rejects null, obtains
+  `m_service = v59(v50(2))`, rejects null, sets `m_flags = 1`, returns 1.
+- **`BLOOD::f4`** (`0x10001190`): for each item calls
+  `item->Update(m_service, delta)` using its first argument as delta; always
+  returns 0.
+- **`BLOOD::ProcessMessage`** (`0x100011e0`): no null check; returns 1 unless
+  `head.type == 0x1000`. Scans the pointer list for the first item whose
+  `m_04` is nonzero (free slot); if found repopulates that slot. Otherwise
+  `realloc`s the list by one pointer, allocates `new BLOOD_ITEM` (0x588),
+  stores it at `m_items[m_count]`, calls
+  `Spawn(m_count++, message->head.command)`, and returns 1.
+- **`BLOOD::Spawn`** (`0x100012a0`): resolves `node = v40(target)`; reads
+  `id = node->m_texture`; if id >= 0 queries `count = m_service->v20(id)` and
+  loops frames `i = 0..count-1`. For each frame returned by
+  `m_service->v21(&scale, &unused, id, i)` whose name at +0x24 compares
+  case-insensitively with `"sab2"`, builds a 4x4 row-major affine matrix
+  `r = frame->matrix * node->matrix` using the 15 stored floats (last column
+  is not stored; `r[3]=r[7]=r[11]=0`, `r[15]=1`), then calls
+  `m_items[index]->Spawn(r, scale, frame)`. Returns the frame count (or the
+  last result when an early check fails).
+- **`BLOOD_ITEM::BLOOD_ITEM`**: stores its one-slot vtable and sets `m_04 = 1`.
+- **`BLOOD_ITEM::~BLOOD_ITEM`**: stores the BLOOD_ITEM vtable, returns; scalar
+  deleting destructor deletes when bit 0 is set.
+- **`BLOOD_ITEM::Spawn`** (`0x10001600`): computes the initial point from the
+  combined matrix and scale vector,
+  `p = mat[0..2]*scale components + mat[12..14]` (terms in the reference's
+  order). For 32 vertices it writes `m_00=0`, `pos=(p)`, `u=0.005f`, `m_14=0`,
+  `color=0xFFFFFF`, `m_1C=0`; then four `rand()` calls give
+  `rnd = rand()*(1.5f/32767.0f)+0.5f`,
+  `vel.x = (rand()*(1.4f/32767.0f)+0.3f)*rnd*mat[8]`,
+  `vel.y = (rand()*(0.6f/32767.0f)+0.7f)*mat[9]*rnd`,
+  `vel.z = (rand()*(1.4f/32767.0f)+0.3f)*mat[10]*rnd`. Ends with `m_04 = 0`.
+- **`BLOOD_ITEM::Update`** (`0x10001760`): returns early if `m_04` is set.
+  Otherwise lazily loads `"blood.tf"` through `service->v06` into the static
+  `s_texture` (starts -1), computes `gravity = delta * 0.009800001f` and
+  `step = delta * 0.001f`, and for 32 vertices subtracts gravity from
+  `vel.y`, adds `step * vel` to each position, updates
+  `m_04 &= (y < 0.0f)`, computes `shade = (long)(y * (255/0.7))`, clamps to
+  0..255, writes `color = (shade<<16)|(shade<<8)|shade`. Then issues
+  `service->v27` states `(0x0E,0)`, `(0x0F,0)`, `(0x1B,1)`, `(0x13,2)`,
+  `(0x14,2)`, draws with
+  `service->v44(0, s_texture, 1, 1, 32, &m_vertex[0])`, restores
+  `(0x1B,0)`, and returns the result of `v27(0x0E,1)`.
+
+The module's only initialized global is `static long s_texture = -1` at
+0x10007038 (`GLOBAL` marker; `datacmp` MATCH). `"sab2"` sits at 0x10007030 and
+`"blood.tf"` at 0x1000703c in `.data`.
+
+## Residues
+
+1. **`BLOOD::~BLOOD` 31.88.** All operations are present (vtable stores, null
+   branch, item loop, virtual `delete`, slot zeroing, `operator delete`, Entity
+   vtable restore). The reference holds `this` in `edi` and the counter in
+   `esi`; our allocator swaps them (`esi`/`edi`) and reloads `m_items` at the
+   top of each loop iteration instead of keeping/reusing `eax` across the null
+   branch. Register/extra-reload tie-break only.
+2. **`BLOOD::ProcessMessage` 96.67.** Only the placement of the
+   `m_count++` store: our `lea ecx,[eax+1]; mov [m_count],ecx` is scheduled
+   just before the load of `message->head.command`, while the reference loads
+   the command into `edx` before the increment and pushes it first. Same
+   instructions and control flow.
+3. **`BLOOD::Spawn` 69.05.** The matrix product uses sequential accumulation
+   (`acc = ...; acc = acc + ...`) so the four terms are added in the reference
+   order; all 12 elements, both literal zero writes, `r[15] = 1`, frame scan,
+   `_strcmpi`, matrix build and `Spawn` call are present. The mismatch is
+   x87 operand order for commutative products (the compiler chooses `fld
+   node` vs `fld frame`, e.g. `t12` first instead of `f3`) and the 4-byte
+   placement of the `scale`/`unused`/count locals in the frame. No missing
+   operation.
+4. **`BLOOD_ITEM::Spawn` 73.85.** All constants, four `rand()` calls, record
+   stores, velocity formulas, loop count and final `m_04 = 0` are present. The
+   local stack-slot order differs (reference `rand` temp, spilled `this`,
+   `px`, `py`, `pz` from low to high; ours `px`, `py`, `pz`, temp, spill), and
+   the compiler commutes two of the `py`/`pz` products (`mat9*scale2` and
+   `mat10*scale2`). Instruction-selection/frame-layout tie-break only.
+5. **`BLOOD_ITEM::Update` 83.08.** All velocity, fall, flag, shade clamp,
+   colour and service calls are present. The reference allocates a 0x0C frame
+   and spills `dy`/`dz` to stack slots; our compiler keeps the 0x08 frame and
+   leaves the products in x87, changing the FPU schedule/stack operands. The
+   update arithmetic and draw call order match.
+6. **Sections / Rich header.** `.text` is `0x4df0` against `0x4e1c` (0x2c
+   short; the CRT closure differs), `.data` `0xd58` against `0xd38` (0x20
+   longer: our CRT `.data` prefix has an extra 0x20 zero bytes before the
+   reference's `0x10007048` start), while `.rdata` (`0x87e`) and `.reloc`
+   (`0x57a`) match exactly. Rich is `LIB-DIFF`: module objects match
+   (`0x0b/8447` x2), and the reference carries one MASM object
+   (`0x0c/7291`) that our link does not pull. Dead CRT closure only; all 19
+   module rows are present.
+
+## Inventory gotchas
+
+- **Two functions under one IDA body.** The tail `jmp` at 0x10001013 made IDA
+  report `0x10001000` as one 55-byte body. The reference is `CreateEntity`
+  (0x10001000, 32 bytes) plus `BLOOD::BLOOD` (0x10001020, 23 bytes); the
+  catalogue marks both. With an inline header constructor our `CreateEntity`
+  was 51.85 and no constructor row existed; moving the constructor out of line
+  fixed both to 100 and gave 19/19.
+- **Folded base names changed after the constructor split.** The PDB now keeps
+  `Entity::f4` for the ret-8 zero stub at 0x10001050 and
+  `Entity::ProcessMessage` for the ret-4 zero stubs at 0x10001100; the
+  catalogue was re-pointed to those survivors.
+- **BLOOD scalar deleting destructor symbol is `??_EBLOOD`.** Marking
+  `??_GBLOOD` logs a failed match and loses the row/vtable slot; the vector
+  name resolves at the folded deleting-destructor address.
+- **Packed vertex array.** The reference writes the first vertex at item+5;
+  `#pragma pack(1)` on the 0x20-byte vertex type reproduces that offset while
+  the trailing float array still aligns to +0x408 and gives the 0x588 object
+  size.
+- **`s_texture` address.** Its `GLOBAL` marker at 0x10007038 is required:
+  `datacmp` reports MATCH (`-1`), and the string literals sit at 0x10007030
+  (`"sab2"`) and 0x1000703c (`"blood.tf"`), matching the reference `.data`
+  order because `BLOOD.obj` links before `BLOOD_ITEM.obj`.
+
+## Missed-method audit
+
+`blindspots --module Blood`: 131 reference procedures, 29 annotated at start,
+0 interior-only, 0 documented-unannotated, 102 blind, `gap-unexplained: 2`
+(**0 with non-padding bytes**), Ghidra 115 same_start, 16 IDA-only, 0
+Ghidra-only. `structure_audit --module Blood`: 495 starts, 127 IDA starts
+reached, 127 confirmed, 1 outside-IDA start (**0 strong**, weak only at
+0x10005618 outside the module), 33 unexplained spans / 751 bytes, all in the
+CRT range starting at 0x1000294c. Every span inside the module range
+`0x10001000..0x100018df` is padding or data; all 19 module functions carry
+`FUNCTION` markers on their real starts.

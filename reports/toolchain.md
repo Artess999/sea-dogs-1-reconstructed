@@ -24,7 +24,7 @@ exist yet, so only the reference side is measured.
 | `animal` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `BALLISTIC` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `Binokular` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
-| `Blood` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
+| `Blood` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0xc1c7b 1/0 |
 | `Boarding` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `cam_twn` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `CAMERA_FOLLOW` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
