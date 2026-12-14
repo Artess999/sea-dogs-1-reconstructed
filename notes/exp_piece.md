@@ -3,8 +3,8 @@
 Status: **IN PROGRESS** (2026-12-14). First pass done: **15/15** module bodies
 implemented and matched, `datacmp` 0 variables / 0 issues, `verexp` empty, all
 three vtables 100, Rich set identical (`COMPILER-MATCH`), PE audit clean in the
-module range. Twelve rows are exact; the three open rows (`Init` 90.61,
-`ProcessMessage` 93.18, `Realize` 48.28) are compiler generation residuals with
+module range. Twelve rows are exact; the three open rows (`Init` 95.79,
+`ProcessMessage` 96.21, `Realize` 48.59) are compiler generation residuals with
 no missing statement, call or handler. The reference's `Realize` has the same
 key instruction counts as ours (8 calls, 40 pushes, 19 `fadd`, 29 `fmul`,
 `fild`/`fsqrt`/`fdiv`), but more explicit local spills and a 0x10 larger frame.
@@ -13,7 +13,7 @@ key instruction counts as ours (8 calls, 40 pushes, 19 `fadd`, 29 `fmul`,
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **95.47%**, Progress **95.47%**, Implemented 15/15 (raw sum 14.320726, effective sum 14.320726) |
+| `reccmp --nolib` | Accuracy **96.04%**, Progress **96.04%**, Implemented 15/15 (raw sum 14.405943, effective sum 14.405943) |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
@@ -46,9 +46,9 @@ class and export) and `exp_piece.cpp` second (derived class).
 | 0x10001130 | `xor eax,eax; ret 4` (folded base Realize/ProcessMessage) | `?ProcessMessage@EXP_PIECE_BASE@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x10001140 | `mov eax,1; ret 8` | `?f4@EXP_PIECE_BASE@@UAEKKK@Z` | 100 |
 | 0x10001150 | `CreateEntity`: `new EXP_PIECE` (0x19C), base ctor, derived vptr | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
-| 0x10001180 | derived `Init(api)` (688 B) | `?Init@EXP_PIECE@@UAEKPAX@Z` | 90.61 |
-| 0x10001430 | derived `ProcessMessage` (464 B) | `?ProcessMessage@EXP_PIECE@@UAEKPAUMESSAGE@@@Z` | 93.18 |
-| 0x10001600 | derived `Realize(delta)` (1273 B) | `?Realize@EXP_PIECE@@UAEKK@Z` | 48.28 |
+| 0x10001180 | derived `Init(api)` (688 B) | `?Init@EXP_PIECE@@UAEKPAX@Z` | 95.79 |
+| 0x10001430 | derived `ProcessMessage` (464 B) | `?ProcessMessage@EXP_PIECE@@UAEKPAUMESSAGE@@@Z` | 96.21 |
+| 0x10001600 | derived `Realize(delta)` (1273 B) | `?Realize@EXP_PIECE@@UAEKK@Z` | 48.59 |
 
 Three tables, contiguous at `0x10006098`, `0x100060c4`, `0x100060e8`:
 **EXP_PIECE_BASE** (11 slots: Entity's 9 plus `SetValue`/`Set6`), **Entity**
@@ -160,23 +160,23 @@ string pooling so repeated literals stay separate and match the reference
 constant pool order differs: the reference keeps two separate copies of
 `0.000030518509f` (Init `0x10006114` and ProcessMessage `0x10006118`), while
 our identical literal is shared/pooled and the remaining float constants are
-emitted in a different order. No global needs a `GLOBAL` marker (`datacmp` 0).
+emitted in a different order. The reference `_rand` (`0x10001b69`) and `__ftol` (`0x10001b88`) bodies carry `LIBRARY` markers with our PDB names so the call targets compare by symbol; without them the calls rendered as `<OFFSET21>` against our `_rand`/`__ftol` and the score was 95.47. No global needs a `GLOBAL` marker (`datacmp` 0).
 
 ## Residues
 
-1. **`Init` 90.61.** All statements, calls, strings and register/stack values
+1. **`Init` 95.79.** All statements, calls, strings and register/stack values
    match. The reference interleaves the four field stores (`m_flags = 0x12`,
    `m_vx/m_vy/m_vz = 0`) inside the aggregate initialization of the 5x256 name
    array; ours emits them after the array. The `v06` vtable load (`mov edi,
    [edx]` before `_rand`) is scheduled after `_rand` on our side and the index
    base is formed in `edx` instead of `ecx`. Instruction ordering only.
-2. **`ProcessMessage` 93.18.** All statements, trig calls, random calls,
+2. **`ProcessMessage` 96.21.** All statements, trig calls, random calls,
    events, node stores and return paths are present. The message-head copy and
    the type test branch layout differ (our head fields land in slightly
    different stack slots, and the node field stores reorder `node->m_140` with
    the `m_id` load); the `rand()&1` path and both event calls match. The
    constant at `.rdata` `0x10006118` is shared with `Init` on our side.
-3. **`Realize` 48.28.** Same arithmetic/control structure and instruction
+3. **`Realize` 48.59.** Same arithmetic/control structure and instruction
    counts for all real work (8 calls, 40 pushes, 19 `fadd`, 29 `fmul`, 1
    `fild`, 1 `fsqrt`, 1 `fdiv`, 9 `sub`, 3 `cmp`), but the reference has more
    explicit local spills/reloads (`fld` 51 vs 35, `fstp` 44 vs 28, `mov` 64 vs

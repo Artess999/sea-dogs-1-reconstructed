@@ -42,6 +42,10 @@
 // __fpmath
 // LIBRARY: exp_piece 0x10001b5b SYMBOL
 // ??2@YAPAXI@Z
+// LIBRARY: exp_piece 0x10001b69 SYMBOL
+// _rand
+// LIBRARY: exp_piece 0x10001b88 SYMBOL
+// __ftol
 // LIBRARY: exp_piece 0x10001baf SYMBOL
 // __CRT_INIT@12
 // LIBRARY: exp_piece 0x10001c67 SYMBOL
