@@ -102,6 +102,36 @@ dword EXP_PIECE::ProcessMessage(MESSAGE * message)
     return 1;
 }
 
+struct EXP_VEC
+{
+    float x;
+    float y;
+    float z;
+
+    EXP_VEC() {}
+    EXP_VEC(float _x, float _y, float _z)
+    {
+        x = _x;
+        y = _y;
+        z = _z;
+    }
+};
+
+static inline EXP_VEC operator + (const EXP_VEC & a, const EXP_VEC & b)
+{
+    return EXP_VEC(a.x + b.x, a.y + b.y, a.z + b.z);
+}
+
+static inline EXP_VEC operator - (const EXP_VEC & a, const EXP_VEC & b)
+{
+    return EXP_VEC(a.x - b.x, a.y - b.y, a.z - b.z);
+}
+
+static inline EXP_VEC operator * (const EXP_VEC & a, float f)
+{
+    return EXP_VEC(a.x * f, a.y * f, a.z * f);
+}
+
 dword EXP_PIECE::Realize(dword delta)
 {
     float dt = (float)delta * 0.001f;
@@ -109,13 +139,13 @@ dword EXP_PIECE::Realize(dword delta)
     long timer = m_timer - (long)delta;
     m_timer = timer;
 
-    float vy = m_vy - dt * 0.5f;
-    m_vy = vy;
+    EXP_VEC vel;
+    vel.x = m_vx;
+    vel.y = m_vy - dt * 0.5f;
+    m_vy = vel.y;
+    vel.z = m_vz;
 
-    float vx = m_vx;
-    float vz = m_vz;
-
-    float speed = (float)sqrt(vz * vz + vy * vy + vx * vx);
+    float speed = (float)sqrt(vel.z * vel.z + vel.y * vel.y + vel.x * vel.x);
     float half = speed * 0.5f;
 
     if (half < 0.02f && timer > -1000000)
@@ -123,91 +153,60 @@ dword EXP_PIECE::Realize(dword delta)
 
     float v8 = half * dt;
 
-    float old[3];
-    old[0] = m_value[0];
-    old[1] = m_value[1];
-    old[2] = m_value[2];
+    EXP_VEC oldPos;
+    oldPos.x = m_value[0];
+    oldPos.y = m_value[1];
+    oldPos.z = m_value[2];
 
-    m_value[3] = v8 + m_value[3];
-    m_value[4] = v8 + v8 + m_value[4];
-    m_value[5] = v8 * 4.0f + m_value[5];
+    m_value[3] += v8;
+    m_value[4] += v8 + v8;
+    m_value[5] += v8 * 4.0f;
 
-    float vydt = vy * dt;
-    float vzdt = vz * dt;
-
-    float out[6];
-    float pos[3];
-
-    out[0] = vx * dt + old[0];
-    pos[0] = out[0];
-    out[1] = vydt + old[1];
-    pos[1] = out[1];
-    out[2] = vzdt + old[2];
-    pos[2] = out[2];
+    EXP_VEC pos = oldPos + vel * dt;
 
     dword info[2];
     info[0] = m_34;
     info[1] = 0xFFFFFFFF;
 
     float probe;
-    float frac = m_service->v32(old, pos, &probe, &probe, &probe, out,
-                                0x18, info);
+    float out[6];
+    float frac = m_service->v32((float *)&oldPos, (float *)&pos, &probe,
+                                &probe, &probe, out, 0x18, info);
     float f = frac;
 
     if (frac <= 1.0f)
     {
-        float dy = pos[1] - old[1];
-        float dz = pos[2] - old[2];
-        float v53 = dy * f;
-        float v54 = dz * f;
-        float hitx = (pos[0] - old[0]) * f + old[0];
-        pos[0] = hitx;
-        float hity = v53 + old[1];
-        pos[1] = hity;
-        float hitz = v54 + old[2];
-        float speedCopy = speed;
-        pos[2] = hitz;
+        pos = oldPos + (pos - oldPos) * f;
 
         float factor = 0.6f / speed;
-        if (speedCopy < 0.6f)
+        if (speed < 0.6f)
             factor = 0.8f;
 
-        if (speedCopy > 1.0f)
+        if (speed > 1.0f)
         {
-            float pz = (hitz - old[2]) * f + old[2];
-            float py = (hity - old[1]) * f + old[1];
-            float px = (hitx - old[0]) * f + old[0];
-
             dword handle = (EXP_EVENT_OF(m_api, 0xBC))(m_api, 0x0E, 0, 0,
                                                        "lfff", (long)out[3],
-                                                       (double)px,
-                                                       (double)py,
-                                                       (double)pz);
+                                                       (double)(oldPos.x + (pos.x - oldPos.x) * f),
+                                                       (double)(oldPos.y + (pos.y - oldPos.y) * f),
+                                                       (double)(oldPos.z + (pos.z - oldPos.z) * f));
             m_api->v34("fire", 40, handle);
         }
 
-        float v16 = vx * factor;
-        float v44 = vy * factor;
-        float v45 = vz * factor;
+        EXP_VEC & normal = *(EXP_VEC *)out;
 
-        float dot = out[2] * v45 + out[1] * v44 + out[0] * v16;
-        float v41 = (out[1] + out[1]) * dot;
-        float v42 = (out[2] + out[2]) * dot;
+        vel = vel * factor;
 
-        float v17 = v44 - v41;
-        float v48 = v45 - v42;
-        float v18 = v16 - (out[0] + out[0]) * dot;
+        float dot = normal.x * vel.x + normal.y * vel.y + normal.z * vel.z;
+        vel = vel - normal * 2.0f * dot;
 
-        m_vx = v18;
-        m_vy = v17;
-        m_vz = v48;
+        m_vx = vel.x;
+        m_vy = vel.y;
+        m_vz = vel.z;
 
-        pos[0] = v18 * 0.01f + pos[0];
-        pos[1] = v17 * 0.01f + pos[1];
-        pos[2] = v48 * 0.01f + pos[2];
+        pos = pos + vel * 0.01f;
     }
 
-    if (pos[1] < 0.0f || m_timer < -1004000)
+    if (pos.y < 0.0f || m_timer < -1004000)
     {
         (EXP_EVENT_OF(m_api, 0xB4))(m_api, 0x0C, 0, (word)m_id, 0);
         dword handle = (EXP_EVENT_OF(m_api, 0xBC))(m_api, 0x0E, 0, 0, "ff",
@@ -216,7 +215,7 @@ dword EXP_PIECE::Realize(dword delta)
         m_api->v34("fountain", 40, handle);
     }
 
-    if (pos[1] < 0.0f || m_timer < 0)
+    if (pos.y < 0.0f || m_timer < 0)
     {
         if (m_fire != -1)
         {
@@ -228,8 +227,8 @@ dword EXP_PIECE::Realize(dword delta)
         }
     }
 
-    m_value[0] = pos[0];
-    m_value[1] = pos[1];
-    m_value[2] = pos[2];
+    m_value[0] = pos.x;
+    m_value[1] = pos.y;
+    m_value[2] = pos.z;
     return 1;
 }

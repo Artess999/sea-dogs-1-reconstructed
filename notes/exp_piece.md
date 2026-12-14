@@ -4,25 +4,27 @@ Status: **IN PROGRESS** (2026-12-14). First pass done: **15/15** module bodies
 implemented and matched, `datacmp` 0 variables / 0 issues, `verexp` empty, all
 three vtables 100, Rich set identical (`COMPILER-MATCH`), PE audit clean in the
 module range. Twelve rows are exact; the three open rows (`Init` 95.79,
-`ProcessMessage` 96.21, `Realize` 48.59) are compiler generation residuals with
-no missing statement, call or handler. The reference's `Realize` has the same
-key instruction counts as ours (8 calls, 40 pushes, 19 `fadd`, 29 `fmul`,
-`fild`/`fsqrt`/`fdiv`), but more explicit local spills and a 0x10 larger frame.
+`ProcessMessage` 96.21, `Realize` 60.83) are compiler generation residuals with
+no missing statement, call or handler. `Realize` is written through inline
+`EXP_VEC` struct operators (the reference's vector temp-copy shape): it now
+matches the reference's 337-instruction count and most blocks instruction for
+instruction, with the remainder stack-slot/layout and compare/scheduling
+tie-breaks.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.04%**, Progress **96.04%**, Implemented 15/15 (raw sum 14.405943, effective sum 14.405943) |
+| `reccmp --nolib` | Accuracy **96.86%**, Progress **96.86%**, Implemented 15/15 (raw sum 14.528359, effective sum 14.528359) |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
-| `.text` | ref `0x4b82`, ours `0x4b02` (0x80 short) |
+| `.text` | ref `0x4b82`, ours `0x4b92` (0x10 long) |
 | `.rdata` | ref `0x8b2`, ours `0x8b2` (same size, constant order/duplicate differs, see Residues) |
 | `.data` | `0xda0` on both sides; module string blocks equal in order and bytes |
 | `.reloc` | ref `0x5c0`, ours `0x5bc` |
 | toolchain | VS6 **SP3** (`0x0b/8447` module objects, **two** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`; target flags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow`; Rich identical including counts, `COMPILER-MATCH` |
-| analysis parity | `.text` `0x4b02` on both accepted and analysis builds |
+| analysis parity | `.text` `0x4b92` on both accepted and analysis builds |
 
 ## Inventory
 
@@ -48,7 +50,7 @@ class and export) and `exp_piece.cpp` second (derived class).
 | 0x10001150 | `CreateEntity`: `new EXP_PIECE` (0x19C), base ctor, derived vptr | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10001180 | derived `Init(api)` (688 B) | `?Init@EXP_PIECE@@UAEKPAX@Z` | 95.79 |
 | 0x10001430 | derived `ProcessMessage` (464 B) | `?ProcessMessage@EXP_PIECE@@UAEKPAUMESSAGE@@@Z` | 96.21 |
-| 0x10001600 | derived `Realize(delta)` (1273 B) | `?Realize@EXP_PIECE@@UAEKK@Z` | 48.59 |
+| 0x10001600 | derived `Realize(delta)` (1273 B) | `?Realize@EXP_PIECE@@UAEKK@Z` | 60.83 |
 
 Three tables, contiguous at `0x10006098`, `0x100060c4`, `0x100060e8`:
 **EXP_PIECE_BASE** (11 slots: Entity's 9 plus `SetValue`/`Set6`), **Entity**
@@ -176,22 +178,24 @@ emitted in a different order. The reference `_rand` (`0x10001b69`) and `__ftol` 
    different stack slots, and the node field stores reorder `node->m_140` with
    the `m_id` load); the `rand()&1` path and both event calls match. The
    constant at `.rdata` `0x10006118` is shared with `Init` on our side.
-3. **`Realize` 48.59.** Same arithmetic/control structure and instruction
-   counts for all real work (8 calls, 40 pushes, 19 `fadd`, 29 `fmul`, 1
-   `fild`, 1 `fsqrt`, 1 `fdiv`, 9 `sub`, 3 `cmp`), but the reference has more
-   explicit local spills/reloads (`fld` 51 vs 35, `fstp` 44 vs 28, `mov` 64 vs
-   55) and a larger frame (`0x6c` vs `0x5c`). The reference's 8-byte `probe`
-   slot reuses the unsigned-delta conversion temp and is passed three times;
-   some x87 compare forms (`fcom`/`fcomp`) and branch shapes differ. The
-   collision/reflection formulas and all three event calls match. No reference
-   instruction lacks a semantic counterpart; this is a source-layout/spill
-   tie-break.
+3. **`Realize` 60.83.** Rewriting the body with `EXP_VEC` struct locals and
+   inline `+`/`-`/`*` operators reproduces the reference's vector temp-copy
+   shape and its 337-instruction count (8 calls, 40 pushes, 19 `fadd`, 29
+   `fmul`, 1 `fild`, 1 `fsqrt`, 1 `fdiv`, 9 `sub`, 3 `cmp`); the collision
+   vector block matches instruction for instruction once stack offsets are
+   normalised. Remaining differences: our frame is `0x7c` against `0x6c`
+   because VC6 keeps three 12-byte expression-temp structs where the reference
+   reuses two plus the `out[4..5]` tail, and keeps `factor` in its own 4-byte
+   slot while the reference reuses the speed slot for factor/dot; the x87
+   reflection multiplication order, the `0.6/speed` `fdiv` operand form, the
+   two `fcom`/`fcomp` probes and the velocity prologue store schedule differ by
+   a few positions. No reference instruction lacks a semantic counterpart.
 4. **Folded stubs / section sizes.** Our folded Entity stubs link in the order
    `f5` (`0x10001050`), ret-4 zero (`0x10001060`), ret-8 zero (`0x10001070`),
    scalar deleting destructor (`0x10001080`), `Init` (`0x100010a0`) against
    the reference's `Init` (`0x50`), ret-8 zero (`0x60`), ret-4 zero (`0x70`),
    `f5` (`0x80`), destructor (`0x90`). Reccmp matches by catalogue symbol and
-   all rows/vtables are 100; `.text` is `0x4b02` against `0x4b82`, `.reloc`
+   all rows/vtables are 100; `.text` is `0x4b92` against `0x4b82`, `.reloc`
    `0x5bc` against `0x5c0`. `.rdata` constant pool order/duplicate also differs
    as described above; `.data` bytes/order match.
 
