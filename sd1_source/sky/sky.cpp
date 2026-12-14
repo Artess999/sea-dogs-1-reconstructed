@@ -236,7 +236,7 @@ dword SKY::ProcessMessage(MESSAGE * message)
 
         m_C0 = *(float *)values++;
         m_C4 = *(float *)values++;
-        m_C8 = *(float *)values++;
+        *((volatile float *)&m_C8) = *(float *)values++;
         m_A4 = *(float *)values++;
 
         float len = (float)sqrt(m_C0 * m_C0 + m_C4 * m_C4 + m_C8 * m_C8);
@@ -244,7 +244,8 @@ dword SKY::ProcessMessage(MESSAGE * message)
 
         m_C0 *= inv;
         m_C4 *= inv;
-        m_C8 *= inv;
+        *((volatile float *)&m_C8) =
+            inv * *((volatile float *)&m_C8);
     }
     return 1;
 }
