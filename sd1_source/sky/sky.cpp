@@ -26,29 +26,27 @@ dword SKY::Init(void * api)
 
 SKY::SKY()
 {
+    m_84 = 0.0f;
     m_8C = 0.5f;
     m_98 = 0.5f;
     m_handle = -1;
-    m_84 = 0.0f;
-    m_88 = 0.0f;
     m_9C = 0.002f;
     m_A0 = 0.0f;
     m_A4 = 1.0f;
 
     SKY_VEC3 light = { 0.0f, 0.0f, 1.0f };
-    m_C0 = light.x;
-    m_C4 = light.y;
-    m_C8 = light.z;
+    m_light = light;
 
-    m_A8 = 0xFF;
-    m_AC = 0;
-    m_B0 = 0xFF;
-    m_B4 = 0xFFFFFF;
-    m_B8 = 0;
+    m_88 = 0.0f;
     m_BC = 0;
+    m_B8 = 0;
+    m_B0 = 0xFF;
+    m_AC = 0;
     m_CC = 0;
     m_D0 = 0;
     m_D4 = 0;
+    m_A8 = 0xFF;
+    m_B4 = 0xFFFFFF;
 }
 
 // Fill the shade/rendering part of one sky face vertex. The position and
@@ -61,8 +59,9 @@ SKY::SKY()
         double p = pow((1.0f / (float)sqrt((vface).x * (vface).x +           \
                              SKY_FACE_Y(vface) * SKY_FACE_Y(vface) +         \
                              (vface).z * (vface).z) *                        \
-                         ((vface).x * m_C0 + SKY_FACE_Y(vface) * m_C4 +      \
-                          (vface).z * m_C8) + 1.0f) * 0.5f, m_A4);           \
+                         ((vface).x * m_light.x +                            \
+                          SKY_FACE_Y(vface) * m_light.y +                    \
+                          (vface).z * m_light.z) + 1.0f) * 0.5f, m_A4);      \
         (vface).x += camPos.x;                                               \
         (vface).z += camPos.z;                                               \
         if (with_color)                                                      \
@@ -233,18 +232,20 @@ dword SKY::ProcessMessage(MESSAGE * message)
         m_BC = ((long)m_B4 >> 24) & 1;
         m_B4 &= 0xFFFFFF;
 
-        m_C0 = *(float *)values++;
-        m_C4 = *(float *)values++;
-        *((volatile float *)&m_C8) = *(float *)values++;
+        m_light.x = *(float *)values++;
+        m_light.y = *(float *)values++;
+        *((volatile float *)&m_light.z) = *(float *)values++;
         m_A4 = *(float *)values++;
 
-        float len = (float)sqrt(m_C0 * m_C0 + m_C4 * m_C4 + m_C8 * m_C8);
+        float len = (float)sqrt(m_light.x * m_light.x +
+                                m_light.y * m_light.y +
+                                m_light.z * m_light.z);
         float inv = 1.0f / len;
 
-        m_C0 *= inv;
-        m_C4 *= inv;
-        *((volatile float *)&m_C8) =
-            inv * *((volatile float *)&m_C8);
+        m_light.x *= inv;
+        m_light.y *= inv;
+        *((volatile float *)&m_light.z) =
+            inv * *((volatile float *)&m_light.z);
     }
     return 1;
 }

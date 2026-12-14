@@ -2,30 +2,32 @@
 
 Status: **IN PROGRESS** (2026-12-15). First pass done: 11/11 module bodies
 implemented and matched, `datacmp` 0 variables / 0 issues, `verexp` empty,
-both vtables 100%, PE audit clean in the module range. Four rows are open
-(`SKY::SKY` 38.10, `SKY::f4` 52.57, `SKY::Realize` 78.05,
-`SKY::ProcessMessage` 82.98); all four are compiler codegen/layout
-tie-breaks, and every statement, call and field update is present. The
-target flag `/Ow` raised Accuracy 84.05 -> 85.16 (`ProcessMessage` 68.45 ->
-80.65); forcing the `m_C8` field store/read order in `ProcessMessage` raised
-it to 85.37 (`ProcessMessage` 80.65 -> 82.98); inlining `f4`'s shade
-expression and matching the `0xE0` frame raised `f4` 40.00 -> 52.57 and
-Accuracy 85.37 -> 86.52.
+both vtables 100%, PE audit clean in the module range. Four raw rows are
+below 100 (`SKY::SKY` 0.9167 effective 100 aligned, `SKY::f4` 52.57,
+`SKY::Realize` 78.05, `SKY::ProcessMessage` 82.98; three effective rows);
+all are compiler codegen/layout tie-breaks, and every statement, call and
+field update is present. The target flag `/Ow` raised Accuracy 84.05 -> 85.16
+(`ProcessMessage` 68.45 -> 80.65); forcing the `m_C8` field store/read order
+in `ProcessMessage` raised it to 85.37 (`ProcessMessage` 80.65 -> 82.98);
+inlining `f4`'s shade expression and matching the `0xE0` frame raised `f4`
+40.00 -> 52.57 (86.52); grouping the light vector into `SKY_VEC3 m_light` and
+ordering the constructor raised `SKY::SKY` 38.10 -> 91.67 raw / 100
+effective and Accuracy to 92.15.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **86.52%**, Progress **86.52%**, Implemented 11/11 (raw sum 9.516907, effective sum 9.516907) |
+| `reccmp --nolib` | Accuracy **92.15%**, Progress **92.15%**, Implemented 11/11 (raw sum 10.052621, effective sum 10.135955; 5 aligned functions) |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
-| `.text` | ref `0x6b62`, accepted/analysis `0x6b52` (16 bytes smaller; `.text` parity between accepted and analysis confirmed) |
+| `.text` | ref `0x6b62`, accepted/analysis `0x6b72` (16 bytes larger; `.text` parity between accepted and analysis confirmed) |
 | `.rdata` | ref `0x9a9`, accepted `0x9a9` (analysis `0x9c9`, debug directory) |
 | `.data` | ref `0x1040`, ours `0x1040` |
 | `.reloc` | ref `0x72c`, ours `0x72a` |
 | toolchain | VS6 **SP3** (`0x0b/8447` module object, **one** TU) + RTM `VC98\LIB`, `/ML`, `/GX-`; default `/O2` + `/Ow` target flags; Rich identical including counts, `COMPILER-MATCH` |
-| analysis parity | `.text` `0x6b52` on both accepted and analysis builds |
+| analysis parity | `.text` `0x6b72` on both accepted and analysis builds |
 | structure audit | no span in the module range `0x10001000..0x10001b6f`; `gap-unexplained` 1 (0 non-padding bytes), 0 strong structure-only starts, 1 outside-IDA start (0 strong); the 4 `code` spans and 17 `unclassified` spans all lie in the CRT range above the module |
 
 ## Inventory
@@ -40,7 +42,7 @@ The real module prefix is `0x10001000..0x10001b6f`, then `??2` at
 |---|---|---|---|
 | 0x10001000 | `CreateEntity` (27 B): `new 0xD8`, tail-jumps to the ctor | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
 | 0x10001020 | `SKY::Init` (74 B) | `?Init@SKY@@UAEKPAX@Z` | 100 |
-| 0x10001070 | `SKY::SKY` (180 B) | `??0SKY@@QAE@XZ` | 38.10 |
+| 0x10001070 | `SKY::SKY` (180 B) | `??0SKY@@QAE@XZ` | 91.67 raw (100 eff aligned) |
 | 0x10001130 | `ret 0C`, returns 0 | `?f5@Entity@@UAEKKKK@Z` | 100 |
 | 0x10001140 | shared scalar deleting destructor (writes Entity table, `??3`) | `??_GSKY@@UAEPAXI@Z` | 100 |
 | 0x10001160 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
@@ -88,9 +90,7 @@ slot 2 of SKY); the two real 9-slot tables are annotated at `0x100080a8` and
 +0x0B4  dword m_B4 colour (ctor 0xFFFFFF)
 +0x0B8  long m_B8  timer (ctor 0)
 +0x0BC  long m_BC  randomize enable (ctor 0)
-+0x0C0  float m_C0  light x (ctor 0)
-+0x0C4  float m_C4  light y (ctor 0)
-+0x0C8  float m_C8  light z (ctor 1.0)
++0x0C0  SKY_VEC3 m_light  light x/y/z (ctor {0,0,1})
 +0x0CC  long m_CC  channel R scale (ctor 0)
 +0x0D0  long m_D0  channel G scale (ctor 0)
 +0x0D4  long m_D4  channel B scale (ctor 0)
@@ -132,7 +132,8 @@ types.
 ## Behaviour
 
 - **Construct**: sets the ctor fields from the table above, `m_handle = -1`,
-  the light vector to `(0,0,1)`, vptr to the SKY table.
+  assigns a local `SKY_VEC3 light = {0,0,1}` to `m_light` (reproducing the
+  reference 0x0C stack frame and `lea` to `+0xC0`), vptr to the SKY table.
 - **Init**: stores `api`, takes the context-2 service through `v50(2)`/`v59`,
   sets `m_flags = 1`, returns 1; returns 0 on null api/service.
 - **Realize(delta)**: `t = (double)delta * m_A0 + m_84; whole = (long)t;
@@ -169,12 +170,13 @@ changes any value.
 
 ## Residues
 
-1. **`SKY::SKY` 38.10.** Every field store value and the vtable are identical
-   to the reference. The reference uses a 0x0C stack frame to materialise a
-   light-vector temp (`var_4 = 1.0f`, dead zero stores for x/y, `lea` to
-   `+0xC0`) and loads `1.0f` through `esi`; ours is a 0x9B straight-register
-   constructor that writes the same offsets directly. No field or initial
-   value is missing.
+1. **`SKY::SKY` raw 0.9167 (33/36 instructions), effective 100 aligned.**
+   Grouping `+0xC0..+0xC8` into `SKY_VEC3 m_light` and assigning the local
+   `{0,0,1}` vector reproduced the reference 0x0C stack frame, `lea` to
+   `+0xC0`, the `edx`/`ecx` constant registers and 33 of 36 instruction slots
+   (38.10 -> 91.67 raw). The only remaining ordering differences are the
+   `m_84` store position relative to `m_10` and the two dead light-zero
+   stores relative to `m_88/m_BC/m_B8`; every value is identical.
 2. **`SKY::f4` 52.57.** All statements are present; call counts match exactly
    (30 calls: 4 `__CIpow`, 16 `__ftol`, 3 `_rand`, 2 `v10`, `v27` x3, `v28`,
    `v75`). Inlining the sqrt/dot/atan shade expression and dropping the
@@ -199,7 +201,7 @@ changes any value.
    read emits `fld [C8]; fmul st(1); fstp [C8]; fstp st(0)` instead of the
    reference's `fmul [C8]; fstp [C8]`).
 
-Diagnostics outside acceptance: `.text` is 16 bytes smaller (`0x6b52` vs
+Diagnostics outside acceptance: `.text` is 16 bytes larger (`0x6b72` vs
 `0x6b62`), `.reloc` 2 bytes smaller (`0x72a` vs `0x72c`); `.rdata` and
 `.data` sizes match. Rich is `COMPILER-MATCH` (7 entries, counts equal).
 

@@ -70,9 +70,7 @@ public:
     dword m_B4;             // +0x0B4 colour
     long  m_B8;             // +0x0B8 timer
     long  m_BC;             // +0x0BC randomize enable
-    float m_C0;             // +0x0C0 light x
-    float m_C4;             // +0x0C4 light y
-    float m_C8;             // +0x0C8 light z
+    SKY_VEC3 m_light;       // +0x0C0 light x/y/z
     long  m_CC;             // +0x0CC red scale
     long  m_D0;             // +0x0D0 green scale
     long  m_D4;             // +0x0D4 blue scale
