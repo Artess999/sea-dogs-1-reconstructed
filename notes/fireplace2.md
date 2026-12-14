@@ -1,0 +1,197 @@
+# FirePlace2 — rotated two-triangle flame record
+
+Status: **IN PROGRESS** (2026-12-14). First pass done: 18/18 module bodies
+implemented and matched, `datacmp` 0 issues (0 variables), `verexp` empty, all
+three vtables 100, PE audit clean. Four raw rows are open (`Init` 98.61
+effective-only, `f4` 70.35, `ProcessMessage` 43.19, `Realize` 79.41); the
+effective open rows are `f4`, `ProcessMessage` and `Realize`. All are compiler
+codegen tie-breaks (FPU scheduling, register roles and stack-slot
+materialization), and no statement is missing.
+
+## Numbers
+
+| run | value |
+|---|---|
+| `reccmp --nolib` | Accuracy **94.05%**, Progress **94.05%**, Implemented 18/18 |
+| `datacmp --all` | 0 variables, 0 issues |
+| `verexp` | empty |
+| `vtable` | 3 tables, 100% |
+| `.text` | ref `0x49e2`, ours `0x49b2` (48 bytes short) |
+| `.rdata` | accepted `0x8b0` on both sides; analysis `0x8d0` (debug directory) |
+| `.data` | `0xd20` on both sides |
+| `.reloc` | `0x58c` on both sides |
+| toolchain | VS6 **SP3** (`0x0b/8447` module objects, **two** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich identical including counts, `COMPILER-MATCH` |
+
+## Inventory
+
+`ref_inventory`: 127 bodies, **18 module**, 109 library, 0 unknown; export
+`0x10001150` (`?CreateEntity@@YAPAVEntity@@XZ`, no argument). The module's own
+code is the prefix `0x10001000..0x1000197d`; `0x10001980` is `??3`
+(operator delete).
+
+| ref address | body | catalogue symbol | row |
+|---|---|---|---|
+| 0x10001000 | `FIREPLACE2_BASE` ctor (69 B) | `??0FIREPLACE2_BASE@@QAE@XZ` | 100 |
+| 0x10001050 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
+| 0x10001060 | folded `ret 8` return-0 group | `?f4@Entity@@UAEKKK@Z` | 100 |
+| 0x10001070 | folded `ret 4` return-0 group | `?Realize@Entity@@UAEKK@Z` | 100 |
+| 0x10001080 | `ret 0C`, returns 0 | `?f5@Entity@@UAEKKKK@Z` | 100 |
+| 0x10001090 | shared scalar deleting destructor | `??_GFIREPLACE2_BASE@@UAEPAXI@Z` (PDB survivor `Entity::\`scalar deleting destructor'`) | 100 |
+| 0x100010b0 | base `Init` — `m_0C = 0x10; return 1` | `?Init@FIREPLACE2_BASE@@UAEKPAX@Z` | 100 |
+| 0x100010c0 | base `Realize`/`ProcessMessage` folded | `?ProcessMessage@FIREPLACE2_BASE@@UAEKPAUMESSAGE@@@Z` | 100 |
+| 0x100010d0 | base `Set6` — 6 dwords at +0x140 | `?Set6@FIREPLACE2_BASE@@UAEKKKKKKK@Z` | 100 |
+| 0x10001120 | base `SetValue` — `m_pos[index] = value` | `?SetValue@FIREPLACE2_BASE@@UAEKKM@Z` | 100 |
+| 0x10001140 | base `f4` — `mov eax,1; ret 8` | `?f4@FIREPLACE2_BASE@@UAEKKK@Z` | 100 |
+| 0x10001150 | `CreateEntity` — `new FIREPLACE2` (0x1A4) | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
+| 0x10001180 | derived scalar deleting destructor | `??_EFIREPLACE2@@UAEPAXI@Z` | 100 |
+| 0x100011a0 | derived `~FIREPLACE2` (91 B, out-of-line) | `??1FIREPLACE2@@UAE@XZ` | 100 |
+| 0x10001200 | derived `Init(api)` (232 B) | `?Init@FIREPLACE2@@UAEKPAX@Z` | 98.61 effective 100 (`m_flags` store slot) |
+| 0x100012f0 | derived `f4(a,b)` — animation + rotated triangles (793 B) | `?f4@FIREPLACE2@@UAEKKK@Z` | 70.35 |
+| 0x10001610 | derived `ProcessMessage` (620 B) | `?ProcessMessage@FIREPLACE2@@UAEKPAUMESSAGE@@@Z` | 43.19 |
+| 0x10001880 | derived `Realize(delta)` (253 B) | `?Realize@FIREPLACE2@@UAEKK@Z` | 79.41 |
+
+The second translation unit (`FIREPLACE2_TU2.cpp`) is an empty object, the same
+pattern as `FIRE`, `FIRE1` and `Fakels_Group`; it reproduces the two
+`0x0b/8447` Rich entries without adding code or data.
+
+## Object layout (0x1A4)
+
+Base prefix (0x158 bytes, identical to the FIRE/FIRE1 family):
+
+```
++0x004  m_04    +0x008 m_08    +0x00C m_flags (0x10 base Init, 0x19 derived)
++0x010  m_handle (ctor -1)     +0x014 m_14   +0x018 m_18 (ctor 1)
++0x084  m_84[0x40 bytes], zeroed by the ctor
++0x104  m_104[3], zeroed by the ctor
++0x140  m_pos[3] + m_dir[3] (six floats, Set6/SetValue and zeroed by ctor)
+```
+
+`m_dir.y` at +0x150 is the rotation angle: message type 0x0E writes it from the
+fourth payload dword and `f4` takes its `cos`/`sin`.
+
+Derived fields:
+
+```
++0x158  pad (4 bytes, untouched)
++0x15C  long m_15C            "fire2.tf" texture handle
++0x160  long m_160            texture frame 0..15
++0x164  long m_164            first handle, init -1 (never allocated here)
++0x168  long m_168            v38 node handle allocated by ProcessMessage
++0x16C  long m_16C            service2 handle; Init does NOT initialise it,
+                              destructor releases it with v03 if >= 0
++0x170  long m_170            50 ms animation clock
++0x174  long m_174            fade frame count from message type 0x0D
++0x178  float m_178           remaining x offset (payload0 - m_18C)
++0x17C  float m_17C           remaining z offset (payload1 - m_190)
++0x180  byte m_180            ready flag (set by ProcessMessage)
++0x181  byte m_181            Realize toggle (first call returns 0)
++0x184  float m_184           horizontal texture offset, steps 0.25
++0x188  float m_188           vertical texture offset, steps 0.25
++0x18C  float m_18C           radius
++0x190  float m_190           height
++0x194  FIREPLACE2_NODE * m_194  node pointer (from v40, animated in Realize)
++0x198  VAPI * m_api
++0x19C  SERVICE * m_renderer  context 2 (via v50/v59)
++0x1A0  SERVICE * m_service2  context 3 (via v50/v59)
+```
+
+`FIREPLACE2_NODE` is the same node shape as FIRE1/FAKEL2: kind at `+0x08`,
+position at `+0x0C`, colour at `+0x24`, and the two floats at `+0x30`/`+0x34`.
+
+## Interface slots this module proves
+
+| offset | slot | use |
+|---|---|---|
+| VAPI 0xC8 | v50 | context kind (`2` = renderer, `3` = second service) |
+| VAPI 0xEC | v59 | context object |
+| SERVICE 0x18 | v06 | renderer: load `"fire2.tf"`; must be `> 0` |
+| SERVICE 0x28 | v10 | renderer: `v10(texture, &face[0], 0)` — draws a 3-vertex face |
+| SERVICE 0x6C | v27 | renderer: render-state pair |
+| SERVICE 0x74 | v29 | renderer: acquire the mutable state record |
+| SERVICE 0x78 | v30 | renderer: commit the state record |
+| SERVICE 0x98 | v38 | renderer: allocate a mesh-node handle |
+| SERVICE 0x9C | v39 | renderer: release a mesh-node handle |
+| SERVICE 0xA0 | v40 | renderer: resolve a mesh-node handle |
+| SERVICE2 0x0C | v03 | service2: `v03(handle, 0)` in the destructor |
+
+## Behaviour
+
+- `Init`: stores `m_api`, takes renderer (context 2) and service2 (context 3),
+  bails on a null api/service, sets `m_flags = 0x19`, loads `"fire2.tf"`
+  through renderer `v06` (must be `> 0`), clears `m_160`, `m_170`, `m_188`,
+  `m_184`, `m_18C`, `m_181`, `m_180`, `m_174`, and sets `m_168 = m_164 = -1`.
+  `m_16C` is left untouched.
+- `~FIREPLACE2` (out-of-line): if `m_16C >= 0`, calls `m_service2->v03(m_16C, 0)`;
+  releases `m_164` and `m_168` through `m_renderer->v39` when non-negative.
+  The scalar deleting destructor calls it and deletes when the low flag bit is
+  set.
+- `f4`: returns 0 until `m_180`; advances the 50 ms clock and 16-frame selector
+  (`m_160`), steps `m_184`/`m_188` by 0.25 in the unit square (wrapping
+  `m_188`); computes `ca = cos(m_dir.y)`, `sa = sin(m_dir.y)`; sets render
+  states `0F/0, 1B/1, 13/0A, 14/2, 0E/0`; builds two triangles of 3 vertices
+  from `(x,y,z)=m_pos`, radius `r=m_18C`, height `h=m_190`:
+  - triangle 1: `(d*ca+x, h+y, z-d*sa)`, `(d*ca+x, y, z-d*sa)`,
+    `(e*ca+x, y, z-e*sa)` with `d = r * -0.5f`, `e = r * 0.5f`; all `u=0.5f`,
+    `color=0xFFFFFF`, `back=0xFF000000`; texture coords `(m_184, m_188)`,
+    `(m_184, m_188+0.25)`, `(m_184+0.25, m_188+0.25)`;
+  - draws `v10(m_15C, &face[0], 0)`;
+  - triangle 2 reuses face0 and updates face1 to `(e*ca+x, y, z-e*sa)` with
+    `(m_184+0.25, m_188+0.25)` and face2 to `(e*ca+x, h+y, z-e*sa)` with
+    `(m_184+0.25, m_188)`; draws the same call; restores `0E/1, 1B/0`.
+- `ProcessMessage`: null returns -1; copies the 16-byte head; `values` starts
+  at `&message->reserved` (`+0x10`). Type `0x0D`: `m_178 = payload0 - m_18C`,
+  `m_17C = payload1 - m_190`, `m_174 = payload2`. Type `0x0E`: `m_pos` x/y/z
+  from payload 0/1/2, angle `m_dir.y` from 3, radius `m_18C` from 4, height
+  `m_190` from 5; zero radius or height returns 0; base node position
+  `px = radius*0.5 + m_pos.x + 0.06`, `py = height*0.5 + m_pos.y + 0.09`,
+  `pz = m_pos.z - 0.15`; renderer `v29` state `+0 = 0`, `+8 = 0`, `+0xC = 0.33f`,
+  colour `(1.0, 1.0, 1.0)` at `+0x10..+0x18`, committed via `v30`; one `v38`
+  handle is stored in `m_168`; if non-negative, `pz2 = pz + 0.7`, the `v40`
+  node is stored in `m_194` with kind 2, position `(px, py, pz2)`,
+  colour `(1.0, 0.46, 0.2)`, `m_30 = 0.0f`, `m_34 = 3.0f`. Every non-error path
+  sets `m_180 = 1` and returns 1.
+- `Realize`: returns -1 until `m_180`; first call (`m_181 == 0`) sets `m_181 = 1`
+  and returns 0; otherwise calls `rand()` (result discarded), clears `m_181`,
+  and if `m_174 > 0` with `frames = m_174`: `dx = (double)delta / (double)frames
+  * m_178`, `dz = (double)delta / (double)frames * m_17C`, subtracts them from
+  `m_178`/`m_17C`, adds them to `m_18C`/`m_190`; when `m_194->m_30 < 0.75f`
+  moves it toward 0.75 by `(0.75f - m_30) * (double)delta / (double)frames`;
+  then `m_174 = frames - delta`. Returns 1.
+
+## Residues
+
+1. **`Init` 98.61 effective 100.** The single mismatch is the `m_flags = 0x19`
+   store, placed before the `"fire2.tf"` push instead of between the push and
+   the virtual `v06` call. Every instruction is present.
+2. **`f4` 70.35.** Same statements, vertices and calls. The reference keeps the
+   half-radius on the x87 stack across the first triangle (`fmul`/`fld`
+   interleave) and reuses the second `+r/2` across face1/face2 of the second
+   triangle; our build reloads/reorders those FPU values and schedules the
+   constant stores to the face array differently (the reference reuses two
+   `m_184+0.25`/`m_188+0.25` temporaries and only updates the changed fields
+   of triangle 2). No missing vertex, field or draw call.
+3. **`ProcessMessage` 43.19.** Every statement matches; the row is dominated by
+   stack-slot materialization and branch layout. The reference keeps the base
+   position locals (`px/py/pz`) and a three-float colour local in stack slots
+   (frame `0x28`) and loads them into the state/node, and lays out the type
+   test as `sub ecx,0x0D / dec ecx` with the `0x0E` body as the fall-through;
+   our build folds the constant colour stores into direct state/node stores
+   (smaller frame `0x18`), evaluates the two type comparisons separately and
+   schedules the two node-handle/state blocks slightly differently. All field
+   writes, the two zero-radius checks, the state renderer calls and the node
+   fields are present with the same values.
+4. **`Realize` 79.41.** The double conversions and arithmetic match; only
+   register allocation (ecx/edx for `frames` and the node pointer), x87
+   operand order (`fld`/`fmul` through memory vs a temporary register) and
+   store schedule differ. The `_rand` call, toggle, node-0.75 interpolation
+   and frame-count decrement are all present.
+
+## Missed-method audit
+
+`blindspots --module FirePlace2`: 127 procedures, annotated 23 at start, 0
+interior-only, `gap-unexplained: 1` (**0 with non-padding bytes**), 0 strong
+structure-only starts, 1 outside-IDA start (CRT, not game code).
+`structure_audit`: no unexplained span lies in the module range
+`0x10001000..0x1000197d`; all unexplained spans and the one outside-IDA start
+are CRT code above `0x10003937`. All 18 module bodies carry markers on their
+real starts.
