@@ -43,7 +43,7 @@ public:
     virtual void *v31();
     virtual void v32(void * desc, dword flag);
     virtual void v33();
-    virtual void v34();
+    virtual dword v34(char * name, dword a, dword b);
     virtual dword v35(char * name, dword a, dword b);
     virtual void v36();
     virtual dword v37(dword id);

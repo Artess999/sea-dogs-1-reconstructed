@@ -40,7 +40,8 @@ public:
     virtual void * v29();
     virtual void v30();
     virtual void v31();
-    virtual void v32();
+    virtual float v32(float * a, float * b, void * c, void * d, void * e,
+                      float * f, dword g, void * h);
     virtual void v33();
     virtual void v34();
     virtual void v35();

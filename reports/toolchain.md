@@ -40,7 +40,7 @@ exist yet, so only the reference side is measured.
 | `DIALOG_EDITOR` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 48/42, 0xa1fe8 46/39, 0xc1c7b 1/0 |
 | `DIALOG_TERMINAL` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `drunkard` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
-| `exp_piece` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
+| `exp_piece` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `EXPLOSION` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `EXPLOSION_X` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `Fakel` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
