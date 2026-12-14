@@ -114,7 +114,7 @@ dword SKY::f4(dword a, dword b)
     int row = 0;
     int cols = 8;
     int step = 0x10;
-    int total = 0;
+    volatile int total = 0;
 
     do
     {
