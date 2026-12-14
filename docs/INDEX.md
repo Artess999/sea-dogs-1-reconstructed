@@ -70,12 +70,19 @@ open rows are the out-of-line helpers `BuildMenu` 0.8696 and `Load` 0.7108
 range that is not padding); `.rdata` and `.data` are equal to the reference and
 `.text` is `0x4782` against `0x4792`, with `Init` aligned (raw 0.9380),
 `f4` 0.9918 and `ProcessMessage` 0.7879 as the open rows (`notes/shader.md`).
-`CANCLOUDS` had its first pass: 10/10 at 95.86, `datacmp` 3 variables / 0
+`CANCLOUDS` had its first pass: 10/10 at 95.87, `datacmp` 3 variables / 0
 issues, `verexp` empty, both vtables 100, audit clean (`gap-unexplained` 0,
 0 strong structure-only starts); `.rdata` (accepted) and `.reloc` equal the
 reference, `.text` is `0x4862` against `0x4872` and `.data` `0xd20` against
 `0xd40`. Eight rows are exact; the two open rows are compiler tie-breaks
 (`ProcessMessage` 84.72, `Realize` 73.93) (`notes/canclouds.md`).
+`Fakels_Group` had its first pass: 18/18 at 96.10, `datacmp` 0 variables /
+0 issues, `verexp` empty, all three vtables 100, audit clean (module range has
+no unexplained span; the one gap-unexplained is padding only, 0 strong
+structure-only starts); `.rdata` (accepted), `.data` and `.reloc` equal the
+reference and `.text` is `0x4872` against `0x48a2`. Fifteen rows are exact; the
+three open rows are compiler tie-breaks (`Init` 87.88, `ProcessMessage` 49.57,
+`Realize` 92.31) (`notes/fakels_group.md`).
 
 `PLAYER` is the one shipped module with **no export directory and no module
 body**: its two module objects were COMDATs that the original `/OPT:REF` link
@@ -91,8 +98,8 @@ The table below is the ledger.
 |---|---|
 | targets | 105 |
 | closed | 5 (`PLAYER`, empty target; `MODULE_LOADER`, 100.00 / 100.00; `Fakel`, 100.00 / 100.00; `Shadow`, 100.00 / 100.00; `animal`, 100.00 / 100.00) |
-| in progress | 23 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 98.75, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.70, `WS_PROGRESS` 97.63, `WS_HMENU` 98.00, `WS_EDITSTRING` 96.22, `MESSAGE_TERMINAL` 96.33, `Binokular` 97.57, `Marker` 98.19, `Fly` 97.55, `Fire2` 99.34, `EXPLOSION` 91.31, `Fire_Candle2` 98.56, `Fakel2` 98.05, `TOOLS_LAUNCHER` 96.77, `SHADER` 98.70, `CANCLOUDS` 95.86) |
-| open | 77 |
+| in progress | 24 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 98.75, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.70, `WS_PROGRESS` 97.63, `WS_HMENU` 98.00, `WS_EDITSTRING` 96.22, `MESSAGE_TERMINAL` 96.33, `Binokular` 97.57, `Marker` 98.19, `Fly` 97.55, `Fire2` 99.34, `EXPLOSION` 91.31, `Fire_Candle2` 98.56, `Fakel2` 98.05, `TOOLS_LAUNCHER` 96.77, `SHADER` 98.70, `CANCLOUDS` 95.87, `Fakels_Group` 96.10) |
+| open | 76 |
 | pilot | `TOUCH` |
 
 The ledger is one command:
@@ -137,6 +144,7 @@ python tools\recon\project_totals.py
 | [`../notes/tools_launcher.md`](../notes/tools_launcher.md) | twenty-fifth target: tools menu, 0xBC object, `ws_vmenu` child, nine rows, `core` descriptor rename |
 | [`../notes/shader.md`](../notes/shader.md) | twenty-sixth target: screen veil, 0x198 object, two TUs, five faces, grey-level fade, shared `ret 4` base body |
 | [`../notes/canclouds.md`](../notes/canclouds.md) | twenty-seventh target: 20-particle smoke cloud, 0x47C object, `smoke.tf`, coordinator node slot 0x2C, 5-argument release event |
+| [`../notes/fakels_group.md`](../notes/fakels_group.md) | twenty-eighth target: animated 64-billboard group, 0x600 object, frame-matrix transform, per-point mesh nodes, 2 TUs (second empty) |
 | [`superpowers/specs/2026-12-12-sd1-reconstruction-design.md`](superpowers/specs/2026-12-12-sd1-reconstruction-design.md) | design |
 | [`superpowers/plans/2026-12-12-sd1-foundation-and-touch-pilot.md`](superpowers/plans/2026-12-12-sd1-foundation-and-touch-pilot.md) | foundation + pilot plan |
 

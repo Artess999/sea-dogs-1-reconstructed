@@ -1,0 +1,183 @@
+# Fakels_Group — animated billboard group record
+
+Status: **IN PROGRESS** (2026-12-14). First pass done: 18/18 module bodies
+implemented and matched, `datacmp` 0 issues (no module data globals), `verexp`
+empty, all three vtables 100, PE audit clean. Three rows are open (`Init`
+87.88, `ProcessMessage` 49.57, `Realize` 92.31); all are compiler codegen
+tie-breaks (stack-slot coloring, register roles and instruction order), and no
+statement is missing.
+
+## Numbers
+
+| run | value |
+|---|---|
+| `reccmp --nolib` | Accuracy **96.10%**, Progress **96.10%**, Implemented 18/18 |
+| `datacmp --all` | 0 variables, 0 issues |
+| `verexp` | empty |
+| `vtable` | 3 tables, 100% |
+| `.text` | ref `0x48a2`, ours `0x4872` (48 bytes short) |
+| `.rdata` | accepted `0x892` on both sides; analysis `0x8b2` (debug directory) |
+| `.data` | `0xd20` on both sides |
+| `.reloc` | `0x560` on both sides |
+| toolchain | VS6 **SP3** (`0x0b/8447` module objects, **two** TUs) + RTM `VC98\LIB`, `/ML`; Rich identical including counts, `COMPILER-MATCH` |
+
+## Inventory
+
+`ref_inventory`: 127 bodies, **18 module**, 109 library, 0 unknown; export
+`0x10001150` (`?CreateEntity@@YAPAVEntity@@XZ`, no argument). The module's own
+code is the prefix `0x10001000..0x1000181b`; `0x10001820` is `??3`
+(operator delete).
+
+| ref address | body | our symbol | row |
+|---|---|---|---|
+| 0x10001000 | `FAKELS_GROUP_BASE` ctor (69 B) | `??0FAKELS_GROUP_BASE@@QAE@XZ` | 100 |
+| 0x10001050 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
+| 0x10001060 | folded `ret 4` return-0 group | `?Execute@Entity@@UAEKK@Z` (survivor) | 100 |
+| 0x10001070 | folded `ret 8` return-0 group | `?f4@Entity@@UAEKKK@Z` (survivor) | 100 |
+| 0x10001080 | `ret 0C` return 0 | `?f5@Entity@@UAEKKKK@Z` | 100 |
+| 0x10001090 | shared Entity scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
+| 0x100010b0 | base `Init` — `m_0C = 0x10; return 1` | `?Init@FAKELS_GROUP_BASE@@UAEKPAX@Z` | 100 |
+| 0x100010c0 | base `Realize`/`ProcessMessage` folded | `?Realize@FAKELS_GROUP_BASE@@UAEKK@Z` (survivor) | 100 |
+| 0x100010d0 | base `Set6` — 6 dwords at +0x140 | `?Set6@FAKELS_GROUP_BASE@@UAEKKKKKKK@Z` | 100 |
+| 0x10001120 | base `SetValue` — `m_pos[index] = value` | `?SetValue@FAKELS_GROUP_BASE@@UAEKKM@Z` | 100 |
+| 0x10001140 | base `f4` — `mov eax,1; ret 8` | `?f4@FAKELS_GROUP_BASE@@UAEKKK@Z` | 100 |
+| 0x10001150 | `CreateEntity` — `new FAKELS_GROUP` (0x600) | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
+| 0x10001180 | derived scalar deleting destructor | `??_GFAKELS_GROUP@@UAEPAXI@Z` | 100 |
+| 0x100011a0 | `Init(api)` (143 B) | `?Init@FAKELS_GROUP@@UAEKPAX@Z` | 87.88 |
+| 0x10001230 | `~FAKELS_GROUP` (59 B) | `??1FAKELS_GROUP@@UAE@XZ` | 100 |
+| 0x10001270 | `ProcessMessage` — parse/populate (802 B) | `?ProcessMessage@FAKELS_GROUP@@UAEKPAUMESSAGE@@@Z` | 49.57 |
+| 0x100015a0 | `Realize(delta)` — clock + transform (393 B) | `?Realize@FAKELS_GROUP@@UAEKK@Z` | 92.31 |
+| 0x10001730 | `f4(a,b)` — draw pass (235 B) | `?f4@FAKELS_GROUP@@UAEKKK@Z` | 100 |
+
+The second translation unit (`Fakels_Group_TU2.cpp`) is an empty object, the
+same pattern as `Fakel`/`Fakel2`; it reproduces the two `0x0b/8447` Rich
+entries without adding code or data.
+
+## Object layout (0x600)
+
+Base prefix (0x158 bytes, identical to the FIRE/FAKEL family):
+
+```
++0x004  m_04    +0x008 m_08    +0x00C m_flags (0x10 base Init, 0x13 derived)
++0x010  m_handle (ctor -1)     +0x014 m_14   +0x018 m_18 (ctor 1)
++0x084  m_84[0x40 bytes], zeroed by the ctor
++0x104  m_104[3], zeroed by the ctor
++0x140  m_pos[3] + m_dir[3] (six floats, Set6/SetValue and zeroed by ctor)
+```
+
+Derived fields:
+
+```
++0x158  m_api (VAPI*)
++0x15C  m_renderer (SERVICE*, context 2)
++0x160  m_points[64]      (stride 0x0C: x,y,z)       -> +0x45F
++0x460  m_handles[64]     (long, init -1)            -> +0x55F
++0x560  m_model           (long, init -1; animation handle from the message)
++0x564  m_564             (dword animated flag, set by the 0x0E message)
++0x568  m_state[64]       (word frame index per point) -> +0x5E7
++0x5E8  m_5E8             (alive flag, set when count > 0)
++0x5EC  m_5EC             (long point count, up to 64)
++0x5F0  m_5F0             (long texture handle from SERVICE::v06)
++0x5F4  m_5F4             (long frame 0..15)
++0x5F8  m_5F8             (long 100 ms clock)
++0x5FC  m_5FC             (float vertical offset, 0.2 default)
+```
+
+## Interface slots this module proves
+
+| offset | slot | use |
+|---|---|---|
+| 0x18 | v06 | renderer: load a texture by name (payload text buffer) |
+| 0x2C | v11 | renderer: 9-argument billboard draw |
+| 0x50 | v20 | renderer: frame count for the animation handle |
+| 0x54 | v21 | renderer: frame record `(out1, out2, model, index)`; out1 is a `float*` transform source pointer, frame matrix at +0x54 |
+| 0x6C | v27 | renderer: render-state pair |
+| 0x98 | v38 | renderer: allocate a node handle |
+| 0x9C | v39 | renderer: release a node handle (destructor) |
+| 0xA0 | v40 | renderer: resolve a node handle to the node pointer |
+| 0xC8 | v50 | context kind (`2` = renderer, via api) |
+| 0xEC | v59 | context object (via api) |
+
+## Message payload (type 0x0E)
+
+```
++0x14  char tag[3]              frame name prefix compared with strncmp(...,3)
++0x17  dword len                 (unaligned) text length for SERVICE::v06
++0x1B  char name[len]           zero-padded into a 64-byte stack buffer
++0x1B+len  dword A
++0x1F+len  dword B
++0x23+len  dword C
++0x27+len  dword D
++0x2B+len  dword E
++0x2F+len  dword model          -> m_model
++0x33+len  float vertical offset -> m_5FC
+```
+
+Node payload written for each accepted frame:
+`node+0x0C..0x14 = points[count]`; `node+0x34 = A`, `node+0x30 = B`,
+`node+0x24 = C`, `node+0x28 = D`, `node+0x2C = E`.
+
+## Behaviour
+
+- `Init`: resets the counters (`m_5E8 = m_5EC = 0`), `m_model = -1`, the
+  vertical offset `0.2f`, clock/frame flags; stores `m_api` and takes
+  `m_renderer = v59(v50(2))` without null checks; sets `m_flags = 0x13`;
+  fills `m_handles` with -1 (`memset(..., -1, 0x100)`) and clears the 64
+  state words (`memset(..., 0, 0x80)`).
+- `~FAKELS_GROUP`: walks all 64 handle slots and releases every non-negative
+  handle through `m_renderer->v39`; the deleting destructor calls it and then
+  `operator delete` when the low flag bit is set.
+- `ProcessMessage`: null returns -1; copies the 16-byte head; type `0x0E`
+  parses the payload above, loads the texture through `v06(name)` (negative
+  result returns 0), then walks `v20(model)` frames through `v21`. Frames
+  whose `name` matches the 3-byte tag are appended while `m_5EC < 64`:
+  a frame with `m_00 == 0` contributes its static position at `+0x14..+0x1C`
+  with half the vertical offset added to `y`; a nonzero frame is transformed
+  by the frame's 3x4 matrix at `+0x54` using the `v21` output pointer, adds
+  half the vertical offset to `y`, records its frame index in `m_state` and
+  sets `m_564 = 1`. Each point gets a mesh node (`v38` then `v40`), whose
+  position and five payload dwords are written. When any point was accepted
+  `m_5E8 = 1`. Returns 1.
+- `Realize`: returns 0 when the alive flag is clear; advances the 100 ms
+  clock and frame index 0..15 mod 16; when `m_564` and `m_5EC > 0`, walks
+  the points, and for every nonzero state word fetches the frame through
+  `v21`, transforms the `v21` output vector through the frame matrix
+  (`(m[4]*s1 + m[8]*s2 + m[0]*s0 + m[12])`, y adds `m_5FC * 0.5`), stores
+  the new point and copies it into the mesh node position (`v40`). Returns 1.
+- `f4`: returns 0 without the alive flag; otherwise sets render states
+  `0F/0, 1B/1, 13/0A, 14/2, 0E/0`, draws every point with
+  `v11(x, y, z, m_5FC, m_5F0, 1.0f, 4, 4, m_5F4)`, then restores `0E/1,
+  1B/0` and returns 1.
+
+## Residues
+
+1. **`Init` 87.88.** Four scheduler/register placements differ: the reference
+   hoists `xor eax,eax; push 2; mov edi,[ecx]` ahead of the field stores and
+   `lea edi,[esi+0x460]` ahead of `mov ecx,0x40`; our sequence keeps them
+   later. Every instruction and store is present.
+2. **`ProcessMessage` 49.57.** Every statement matches; the row is dominated
+   by VC6 stack-slot coloring: our frame is `0x7C` against the reference
+   `0x8C` because our build keeps one payload value (`valA`) in `ebp` instead
+   of a stack slot and overlays the head-copy slots with the animated point
+   temporaries, while the reference lays the head at `[esp+0x14..0x23]`,
+   all five payload values at separate slots and name at `[esp+0x5C]`. This
+   shifts most stack displacements; within the same operations the payload
+   load order, the static-branch float copies (x87 vs integer `mov`) and the
+   matrix term scheduling are also tie-breaks. The matrix accumulation itself
+   matches instruction by instruction.
+3. **`Realize` 92.31.** Same statements; the remaining differences are
+   `mov ecx` vs `mov edx` for the frame increment, a reload of `m_5EC` before
+   the `cmp` (reference compares the memory operand directly), the operand
+   order of one multiply (`scale*m` vs `m*scale`) and the store position of
+   `point.x` relative to the z accumulation. All values and control flow
+   match.
+
+## Missed-method audit
+
+`blindspots --module Fakels_Group`: 127 procedures, annotated 27 at start,
+0 interior-only, `gap-unexplained: 1` (**0 with non-padding bytes**; the one
+gap is padding only, same as SHADER), 0 strong structure-only starts, 1
+outside-IDA start (`0x100055b1`, CRT, not game code). `structure_audit`: no
+unexplained span lies in the module range `0x10001000..0x1000181f`; all
+unexplained spans and the one outside-IDA start are CRT code above
+`0x100037d7`. All 18 module bodies carry markers on their real starts.
