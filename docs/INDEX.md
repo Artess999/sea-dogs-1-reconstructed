@@ -7,7 +7,7 @@
 
 ## Current state (2026-12-14)
 
-Target count: 104 DLLs + `ENGINE.exe` = **105**. Twenty-six targets are in progress:
+Target count: 104 DLLs + `ENGINE.exe` = **105**. Twenty-seven targets are in progress:
 `TOUCH` (pilot) 9/9 at 99.27%, `MODEL` 15/15 at 99.50%, `Linker` 16/16 at 99.44%, `FIRE` 16/16 at 96.80%, `WS_VCHECK` 13/13 at 98.75%, `WS_VRADIO` 13/13
 at 98.48%, `WS_VMENU` 13/13 at 98.39%, `WS_BACKGROUND` 19/19 at 90.75%, `WS_BUTTON` 16/16 at 97.70%, `WS_PROGRESS` 16/16 at 97.63%, `WS_HMENU` 15/15 at 98.00%, `WS_EDITSTRING` 18/18 at 96.22%, `MESSAGE_TERMINAL` 20/20 at 96.33%. The eleven finished first passes have `datacmp` 0, both vtables at 100% and a clean PE structural missed-method audit (`gap-unexplained` 0, no strong structure-only start; four documented jump-table spans, in `WS_VMENU`, `WS_BACKGROUND`, `WS_HMENU` and `WS_EDITSTRING`). `FIRE` has its first pass complete as well (16/16, `datacmp` 0, `verexp` empty, three vtables at 100%, audit clean); its open rows are residues. Per-row
 detail and residues live in `notes/`. `MODULE_LOADER` is **closed**: 11/11,
@@ -97,6 +97,12 @@ with 0 non-padding bytes, 0 strong structure-only starts); `.rdata` (accepted),
 `0x49e2`. Fourteen bodies are exact; `Init` is effective-only (raw 0.9861), and
 the three effective open rows are compiler tie-breaks (`f4` 70.35,
 `ProcessMessage` 43.19, `Realize` 97.06) (`notes/fireplace2.md`).
+`DIALOG_EDITOR` had its first pass: 13/13 at 99.02, `datacmp` 3 variables / 0
+issues, `verexp` empty, both vtables 100, audit clean (`gap-unexplained` 0,
+0 strong structure-only starts); `.text` is `0x49a2` against `0x49b6`, `.rdata`
+`0x906` against `0x996` and `.data` `0xef8` against `0x1e18`. Ten bodies are
+exact; `Init` 88.70, `ProcessMessage` 98.54 and `BuildMenu` 98.02
+(effective 100) are compiler tie-breaks (`notes/dialog_editor.md`).
 
 `PLAYER` is the one shipped module with **no export directory and no module
 body**: its two module objects were COMDATs that the original `/OPT:REF` link
@@ -112,8 +118,8 @@ The table below is the ledger.
 |---|---|
 | targets | 105 |
 | closed | 5 (`PLAYER`, empty target; `MODULE_LOADER`, 100.00 / 100.00; `Fakel`, 100.00 / 100.00; `Shadow`, 100.00 / 100.00; `animal`, 100.00 / 100.00) |
-| in progress | 26 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 98.75, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.70, `WS_PROGRESS` 97.63, `WS_HMENU` 98.00, `WS_EDITSTRING` 96.22, `MESSAGE_TERMINAL` 96.33, `Binokular` 97.57, `Marker` 98.19, `Fly` 97.55, `Fire2` 99.34, `EXPLOSION` 91.31, `Fire_Candle2` 98.56, `Fakel2` 98.05, `TOOLS_LAUNCHER` 96.77, `SHADER` 98.70, `CANCLOUDS` 95.87, `Fakels_Group` 96.10, `FIRE1` 97.25, `FirePlace2` 95.03) |
-| open | 74 |
+| in progress | 27 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 98.75, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.70, `WS_PROGRESS` 97.63, `WS_HMENU` 98.00, `WS_EDITSTRING` 96.22, `MESSAGE_TERMINAL` 96.33, `Binokular` 97.57, `Marker` 98.19, `Fly` 97.55, `Fire2` 99.34, `EXPLOSION` 91.31, `Fire_Candle2` 98.56, `Fakel2` 98.05, `TOOLS_LAUNCHER` 96.77, `SHADER` 98.70, `CANCLOUDS` 95.87, `Fakels_Group` 96.10, `FIRE1` 97.25, `FirePlace2` 95.03, `DIALOG_EDITOR` 99.02) |
+| open | 73 |
 | pilot | `TOUCH` |
 
 The ledger is one command:
@@ -161,6 +167,7 @@ python tools\recon\project_totals.py
 | [`../notes/fakels_group.md`](../notes/fakels_group.md) | twenty-eighth target: animated 64-billboard group, 0x600 object, frame-matrix transform, per-point mesh nodes, 2 TUs (second empty) |
 | [`../notes/fire1.md`](../notes/fire1.md) | twenty-ninth target: two-triangle flame, 0x1A0 object, `fire2.tf` texture + `fire_tn` sound, two mesh nodes, 2 TUs (second empty) |
 | [`../notes/fireplace2.md`](../notes/fireplace2.md) | thirtieth target: rotated two-triangle flame with fade/scale, 0x1A4 object, `fire2.tf`, angle at `m_dir.y`, 2 TUs (second empty) |
+| [`../notes/dialog_editor.md`](../notes/dialog_editor.md) | thirty-first target: dialog list editor, 0x640 object, ws_hmenu/ws_list controls, five normalized rects, two TUs |
 | [`superpowers/specs/2026-12-12-sd1-reconstruction-design.md`](superpowers/specs/2026-12-12-sd1-reconstruction-design.md) | design |
 | [`superpowers/plans/2026-12-12-sd1-foundation-and-touch-pilot.md`](superpowers/plans/2026-12-12-sd1-foundation-and-touch-pilot.md) | foundation + pilot plan |
 
