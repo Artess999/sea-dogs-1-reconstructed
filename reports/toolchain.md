@@ -33,7 +33,7 @@ exist yet, so only the reference side is measured.
 | `CHARACTER_EDITOR` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `Cinema` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `CinemaSun` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
-| `coordinator` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
+| `coordinator` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `CORE` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `DAMAGE` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `DemoLogic` | no-build | 0x0a/8168, 0x0b/8168+8447 | 9 |  |  |  |  |
