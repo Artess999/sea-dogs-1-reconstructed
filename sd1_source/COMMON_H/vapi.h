@@ -78,10 +78,10 @@ public:
     virtual void v66();
     virtual void v67();
     virtual dword v68(void * view);
-    virtual void v69();
+    virtual void v69(dword a);
     virtual void v70();
-    virtual void v71();
-    virtual void v72();
+    virtual void v71(dword a, void * desc);
+    virtual void v72(dword a, dword b);
     virtual dword v73(dword a);
     virtual void v74();
     virtual dword v75(dword a);

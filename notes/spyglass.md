@@ -1,0 +1,214 @@
+# SPYGLASS - spyglass ocean overlay entity
+
+Status: **IN PROGRESS** (2026-12-14). First pass done: **18/18** module bodies
+implemented and matched, `datacmp` 0 variable / 0 issues, `verexp` empty, all
+three vtables 100, Rich set identical (`COMPILER-MATCH`), PE audit clean in the
+module range. Twelve rows are exact; `~SPYGLASS` is effective 100; the four
+effective open rows are compiler generation tie-breaks (`Init` 92.34, `f5`
+96.75, `f4` 97.56, `BuildOcean` 85.14), with no statement, call or handler
+missing.
+
+## Numbers
+
+| run | value |
+|---|---|
+| `reccmp --nolib` | Accuracy **98.43%**, Progress **98.43%**, Implemented 18/18 (raw sum 17.643824, effective sum 17.717898) |
+| `datacmp --all` | 0 variables, 0 issues |
+| `verexp` | empty |
+| `vtable` | 3 tables, 100% |
+| `.text` | `0x4a92` on both sides |
+| `.rdata` | `0x8e1` on both sides |
+| `.data` | `0xd40` on both sides (the internal order of the three module data blocks differs, see Residues) |
+| `.reloc` | ref `0x584`, ours `0x580` |
+| toolchain | VS6 **SP3** (`0x0b/8447` module objects, **two** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich identical including counts, `COMPILER-MATCH` |
+| analysis parity | `.text` `0x4a92` on both accepted and analysis builds |
+
+## Inventory
+
+`ref_inventory`: 126 bodies, **18 module**, 108 library, **0 unknown**; export
+`0x10001150` (`?CreateEntity@@YAPAVEntity@@PAD@Z`). The module's own code is the
+prefix `0x10001000..0x10001a4b`; `0x10001a50` is `??3` (operator delete).
+
+| ref address | body | catalogue symbol / our symbol | row |
+|---|---|---|---|
+| 0x10001000 | `SPYGLASS_BASE::SPYGLASS_BASE` (69 B) | `??0SPYGLASS_BASE@@QAE@XZ` | 100 |
+| 0x10001050 | shared Entity scalar deleting destructor | `??_GSPYGLASS_BASE@@UAEPAXI@Z` (PDB public survivor) | 100 |
+| 0x10001070 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
+| 0x10001080 | folded `ret 8` zero body | `?CreateState@Entity@@UAEKKK@Z` (PDB survivor) | 100 |
+| 0x10001090 | folded `ret 4` zero body | `?Realize@Entity@@UAEKK@Z` (PDB survivor) | 100 |
+| 0x100010a0 | `ret 0Ch`, returns 0 | `?f5@Entity@@UAEKKKK@Z` | 100 |
+| 0x100010b0 | base `Init`: `m_0C = 0x10; return 1` | `?Init@SPYGLASS_BASE@@UAEKPAX@Z` | 100 |
+| 0x100010c0 | six stores to `+0x140` | `?Set6@SPYGLASS_BASE@@UAEKMMMMMM@Z` | 100 |
+| 0x10001110 | `m_value[index] = value` | `?SetValue@SPYGLASS_BASE@@UAEKKM@Z` | 100 |
+| 0x10001130 | `ret 4`, returns 0 (base Realize/ProcessMessage share one body) | `?ProcessMessage@SPYGLASS_BASE@@UAEKPAUMESSAGE@@@Z` | 100 |
+| 0x10001140 | `mov eax,1; ret 8` | `?f4@SPYGLASS_BASE@@UAEKKK@Z` | 100 |
+| 0x10001150 | `CreateEntity`: `new 0xE40`, base ctor, derived vptr | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
+| 0x10001180 | SPYGLASS scalar deleting destructor (inline dtor) | `??_ESPYGLASS@@UAEPAXI@Z` | 0.9259 (effective 100) |
+| 0x100011e0 | `Init` (839 B) | `?Init@SPYGLASS@@UAEKPAX@Z` | 92.34 |
+| 0x10001530 | `f4` - draw pass (368 B) | `?f4@SPYGLASS@@UAEKKK@Z` | 97.56 |
+| 0x100016a0 | `ProcessMessage` (60 B) | `?ProcessMessage@SPYGLASS@@UAEKPAUMESSAGE@@@Z` | 100 |
+| 0x100016e0 | `f5` - key handler (629 B) | `?f5@SPYGLASS@@UAEKKKK@Z` | 96.75 |
+| 0x10001960 | `BuildOcean` - 32-segment fan (236 B) | `?BuildOcean@SPYGLASS@@QAEXMMM@Z` | 85.14 |
+
+Three tables, contiguous at `0x100060a0`, `0x100060cc`, `0x100060f0`:
+**SPYGLASS_BASE** (11 slots: Entity's 9 plus `SetValue`/`Set6`), **Entity**
+(9 slots) and **SPYGLASS** (11 slots: derived destructor/Init/f4/f5/
+ProcessMessage, base Realize/Execute/LoadState/CreateState and the two
+inherited setters). All three tables are 100%.
+
+The module links two translation units, `BASE.cpp` first (base class and
+export) and `SPYGLASS.cpp` second (derived class and `BuildOcean`), giving the
+two `0x0b/8447` module objects. The base declares no destructor, so the shared
+Entity scalar deleting destructor serves both the base and Entity tables; the
+derived destructor body is inline and appears only as the scalar deleting
+destructor at `0x10001180`.
+
+## Object layout (0xE40)
+
+`SPYGLASS_BASE` (0x158 bytes) is the same shape as the SHADER/FIRE1 bases:
+
+```
++0x004  m_04, m_08, m_0C (1 from Init, 0x10 from base Init), m_10 (-1),
+        m_14, m_18 (1), m_1C, m_20 (camera handle copy)
++0x084  m_quad[16] (0x40), zeroed by the base ctor
++0x104  m_104[3] (0x0C), zeroed
++0x140  m_value[6] (0x18), the SetValue/Set6 array
+```
+
+`SPYGLASS` fields after the base:
+
+```
++0x158  VAPI *m_api
++0x15C  SERVICE *m_service             context 2 (v59(v50(2)))
++0x160  long m_view                    descriptor handle (v68 result)
++0x164  dword m_camera                 v42("camera_follow", 0)
++0x168  dword m_texture                v06("opocean2.tf")
++0x16C  dword m_active                 G key toggle
++0x170  dword m_skip                   one-frame skip after activation
++0x174  float m_zoom                   0.2 initially, step +/-0.005
++0x178  float m_min                    0.01
++0x17C  float m_max                    0.2
++0x180  SPYGLASS_FACE m_face[6]        two screen triangles (0xC0)
++0x240  SPYGLASS_FACE m_ocean[32][3]   32 fan triangles (0xC00)
+```
+
+`SPYGLASS_FACE` (0x20): `x`, `y`, `u`, `v`, `color`, `back`, `tw`, `th`.
+`SPYGLASS_DESC` is the 0x64-byte view/event descriptor passed to `v68` and
+`v71`: mode at `+0x00`, handle at `+0x08`, flag at `+0x0C`, scale at `+0x10`,
+integer rect at `+0x30..+0x3F`, byte flag at `+0x5C`. `SPYGLASS_CAMERA` is the
+`v75(0)` object with the integer centre/size at `+0x4C`, `+0x50`, `+0x54`.
+
+## Interface slots
+
+| offset | slot | use |
+|---|---|---|
+| API 0x74 | v29 | screen size out (`long size[2]`) |
+| API 0xA8 | v42 | `v42("camera_follow", 0)` |
+| API 0xB8 | event | cdecl `(api, cmd, target, id, fmt, ...)`; cmd 0x14, fmt `"f"` |
+| API 0xC8 | v50 | context kind 2 (renderer) |
+| API 0xEC | v59 | context object -> `SERVICE *` |
+| API 0xF8 | v62 | `v62(1, m_04, 2)` in Init, `v62(0, m_04, 0)` in destructor |
+| API 0x110 | v68 | create view from 0x64-byte descriptor; returns handle |
+| API 0x114 | v69 | release view handle (destructor, when `m_view >= 0`) |
+| API 0x11C | v71 | `v71(m_view, &desc)` update event |
+| API 0x120 | v72 | `v72(m_view, 0)` activate view |
+| API 0x124 | v73 | query current view for argument b |
+| API 0x12C | v75 | `v75(0)` camera object / `v75(view)` in f4 |
+| SERVICE 0x18 | v06 | renderer: load `"opocean2.tf"` |
+| SERVICE 0x30 | v12 | renderer: draw triangle `(face, texture)` |
+| SERVICE 0x6C | v27 | renderer: render-state pair |
+| SERVICE 0x94 | v37 | renderer: release/stop id `m_04` |
+
+`vapi.h` gained the real signatures of `v69(dword)`, `v71(dword, void *)` and
+`v72(dword, dword)`; no other target calls those slots.
+
+## Behaviour
+
+- **CreateEntity** (`0x10001150`): `operator new(0xE40)`; calls
+  `SPYGLASS_BASE::SPYGLASS_BASE` then stores the SPYGLASS vtable.
+- **`SPYGLASS::~SPYGLASS`** (inline, scalar deleting destructor `0x10001180`):
+  `m_api->v62(0, m_04, 0)`; if `m_view >= 0`, `m_api->v69(m_view)`; restores
+  the Entity vtable and deletes when bit 0 of the flag is set.
+- **`Init`** (`0x100011e0`): stores `m_api`, rejects null; gets
+  `m_service = v59(v50(2))`, rejects null; `m_0C = 1`, `m_value[2] = 0.005f`;
+  `m_camera = v42("camera_follow", 0)` (also stored at base `+0x20`);
+  `m_view = -1`, `m_active = 0`, `v62(1, m_04, 2)`. The view rectangle is a
+  square of side `30 * focal / 100` (camera object from `v75(0)`, centred on
+  its `+0x4C/+0x50` with the half-side subtracted; otherwise from the screen
+  size returned by `v29`, centred the same way). Fills six screen faces: `u =
+  0.99999`, `color = back = tw = th = 0`, and the two-triangle corners
+  `(L,T) (L,B) (R,T) / (R,T) (L,B) (R,B)`. Builds the 32-segment fan with
+  `BuildOcean(centre, radius = min(w,h)*0.5)`. Loads `"opocean2.tf"`, fills the
+  0x64-byte view descriptor (mode 0x2D, camera handle, flag -1, scale 0.2,
+  rect, byte 0), stores `m_view = v68(&view)`, calls `v72(m_view, 0)`, returns 1.
+- **`BuildOcean`** (`0x10001960`): for `i = 0..31` fills three faces per segment:
+  centre `(cx, cy)` and the two circle points at angles `i*pi/16` and
+  `(i+1)*pi/16`, radius `r`; every face has `u = 0, v = 0.5f, color =
+  0xFFFFFF, back = 0xFF000000, tw = 1.0f, th = 0`.
+- **`f4`** (`0x10001530`): returns 0 when inactive; consumes one frame when
+  `m_skip` is set; queries `v73(b)` and if it equals `m_view`, calls
+  `v75(view)`, sets flag bit 0x10 and `m_service->v37(m_04)`; otherwise clears
+  bit 0x10, sets states `1B/1, 13/1, 14/2, 0E/1, 17/8`, draws the two screen
+  triangles with texture arguments 1 and 2, restores `17/7`, `1B/1, 13/2,
+  14/2`, draws the 32 ocean triangles with `m_texture`, and clears `1B/0`.
+- **`ProcessMessage`** (`0x100016a0`): returns 0 for a null message; copies the
+  head and when `head.type == 0x0E` stores `head.command` in `m_view`; returns 1.
+- **`f5`** (`0x100016e0`): on `msg == 0x100` switches on `wparam`:
+  `'A'` (zoom in, `+0.005f`, clamp to `m_max`), `'D'` (zoom out, `-0.005`
+  double, clamp to `m_min`), both only while `m_active`, sending the 0x64-byte
+  descriptor mode 8, scale `m_zoom` to `v71` and event cmd 0x14 with
+  `m_zoom * 0.002f`; `'G'` toggles `m_active`: activating releases `v37(m_04)`,
+  sets `m_zoom = m_max`, `m_skip = 1`, event `m_max * 0.002f`, descriptor mode
+  0x28/scale/byte 1; deactivating sends event constant 0.002f and descriptor
+  mode 0x20/byte 0. Always returns 1.
+
+## Data
+
+- `.rdata` constants: `0.5f`, `0.005f`, double `0.005`, `0.002f`,
+  `0.1963495463f` (pi/16). Accepted `.rdata` size equals the reference
+  (`0x8e1`).
+- Module `.data` (total section size equals the reference `0xd40`):
+  `"camera_follow"`, `"opocean2.tf"` and the four separate 4-byte `"f"` event
+  format strings. Under `/O2` the compiler pools identical string literals and
+  tail-merges the A/D f5 branches; a four-row static array
+  `static char g_fmt[4][4] = { "f", "f", "f", "f" };` keeps four distinct
+  addresses (bytes `66 00 00 00` x4) and prevents the merge. No module global
+  needs a `GLOBAL`/`STRING` marker.
+- **Order residue**: the reference lays the three module data blocks out as
+  `camera_follow` (0x10007030), `opocean2.tf` (0x10007040), the four `"f"`
+  blocks (0x1000704c..0x1000705b). Our accepted image places `g_fmt`
+  (0x10007030), `opocean2.tf` (0x10007040), `camera_follow` (0x1000704c). The
+  section size and bytes are the same multiset and `datacmp` has no issues;
+  this is a static-data ordering tie-break.
+
+## Residues
+
+1. **`~SPYGLASS` raw 0.9259 (effective 100).** One scheduling difference: the
+   derived vptr store and `mov eax,[ecx]`/`push 0` order inside the inline
+   destructor; every instruction and call is present.
+2. **`Init` 92.34.** All statements, the 0x84-byte frame, local offsets and
+   calls match. Differences are register-role tie-breaks: the reference uses
+   `edi` for -1 and `ebx` for the screen width in the `v29` branch, ours swaps
+   them; the `camera_follow` argument-push/vtable-load ordering and the view
+   descriptor store schedule differ by a few positions.
+3. **`BuildOcean` 85.14.** Same induction anchor (`record + 0x14`), same
+   constants and trig sequence, same 32-record fan. Differences are scheduler
+   placement of the `back = 0xFF000000` stores and the angle `fstp`/`fcos`
+   relative to the vertex constant stores, and the reuse of `ebp` for `cx`/`cy`
+   at the end of the record.
+4. **`f5` 96.75.** Logic, descriptor calls, zoom math and event arguments
+   match. Four operand labels differ because our `g_fmt` array is a DATA
+   symbol rather than a string literal, and the `m_skip = 1` store sits one
+   instruction later relative to the event call; see the `.data` order residue.
+5. **`f4` 97.56.** Flags update and service vtable load/store order in the
+   equal branch, and `m_0C &= ~0x10` load order; all render states, draws and
+   loop calls match instruction for instruction.
+
+## Missed-method audit
+
+`blindspots --module SPYGLASS`: 126 procedures, annotated 24 at start, 0
+interior-only, `gap-unexplained: 1` (0 with non-padding bytes), 0 strong
+structure-only starts, 1 outside-IDA start (CRT). `structure_audit`: every span
+in the module range `0x10001000..0x10001a4b` is padding/data; the reported
+unexplained spans and the single code span start above `0x10001a50` (CRT
+range). All 18 module bodies carry markers on their real starts.

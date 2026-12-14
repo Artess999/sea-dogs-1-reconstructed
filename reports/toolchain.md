@@ -92,7 +92,7 @@ exist yet, so only the reference side is measured.
 | `SKIP_TIME` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `sky` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `Smoke` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
-| `SPYGLASS` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
+| `SPYGLASS` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `SQUAD_CONTROL` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `STATUS` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `SUN` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
