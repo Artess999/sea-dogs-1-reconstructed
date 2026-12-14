@@ -1158,7 +1158,7 @@
       "SKY_EXPORTS"
     ],
     "libs": [],
-    "cflags": [],
+    "cflags": ["/Ow"],
     "ldflags": []
   },
   "Smoke": {

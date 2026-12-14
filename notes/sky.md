@@ -4,14 +4,16 @@ Status: **IN PROGRESS** (2026-12-15). First pass done: 11/11 module bodies
 implemented and matched, `datacmp` 0 variables / 0 issues, `verexp` empty,
 both vtables 100%, PE audit clean in the module range. Four rows are open
 (`SKY::SKY` 38.10, `SKY::f4` 40.00, `SKY::Realize` 78.05,
-`SKY::ProcessMessage` 68.45); all four are compiler codegen/layout
-tie-breaks, and every statement, call and field update is present.
+`SKY::ProcessMessage` 80.65); all four are compiler codegen/layout
+tie-breaks, and every statement, call and field update is present. The
+target flag `/Ow` raised Accuracy 84.05 -> 85.16 (`ProcessMessage` 68.45 ->
+80.65).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **84.05%**, Progress **84.05%**, Implemented 11/11 (raw sum 9.245932, effective sum 9.245932) |
+| `reccmp --nolib` | Accuracy **85.16%**, Progress **85.16%**, Implemented 11/11 (raw sum 9.367892, effective sum 9.367892) |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
@@ -19,7 +21,7 @@ tie-breaks, and every statement, call and field update is present.
 | `.rdata` | ref `0x9a9`, accepted `0x9a9` (analysis `0x9c9`, debug directory) |
 | `.data` | ref `0x1040`, ours `0x1040` |
 | `.reloc` | ref `0x72c`, ours `0x72a` |
-| toolchain | VS6 **SP3** (`0x0b/8447` module object, **one** TU) + RTM `VC98\LIB`, `/ML`, `/GX-`; default `/O2` target flags; Rich identical including counts, `COMPILER-MATCH` |
+| toolchain | VS6 **SP3** (`0x0b/8447` module object, **one** TU) + RTM `VC98\LIB`, `/ML`, `/GX-`; default `/O2` + `/Ow` target flags; Rich identical including counts, `COMPILER-MATCH` |
 | analysis parity | `.text` `0x6b82` on both accepted and analysis builds |
 | structure audit | no span in the module range `0x10001000..0x10001b6f`; `gap-unexplained` 1 (0 non-padding bytes), 0 strong structure-only starts, 1 outside-IDA start (0 strong); the 4 `code` spans and 17 `unclassified` spans all lie in the CRT range above the module |
 
@@ -43,7 +45,7 @@ The real module prefix is `0x10001000..0x10001b6f`, then `??2` at
 | 0x10001180 | folded `ret 8`, returns 0 group | `?CreateState@Entity@@UAEKKK@Z` (survivor) | 100 |
 | 0x10001190 | `SKY::f4` (2099 B) - dome grid draw | `?f4@SKY@@UAEKKK@Z` | 40.00 |
 | 0x100019d0 | `SKY::Realize` (75 B) - phase accumulator | `?Realize@SKY@@UAEKK@Z` | 78.05 |
-| 0x10001a20 | `SKY::ProcessMessage` (328 B) - type `0x0E` setup | `?ProcessMessage@SKY@@UAEKPAUMESSAGE@@@Z` | 68.45 |
+| 0x10001a20 | `SKY::ProcessMessage` (328 B) - type `0x0E` setup | `?ProcessMessage@SKY@@UAEKPAUMESSAGE@@@Z` | 80.65 |
 
 The folded `ret 8` survivor is `?CreateState@Entity@@UAEKKK@Z` for this
 translation-unit order (the ctor emits the vtables; `?f4@Entity` is the same
@@ -153,7 +155,8 @@ No module globals (`datacmp` 0 variables). The module `.rdata` holds the
 double `0.6366385484641095` at `0x100080A0`, the two 9-slot vtables, and the
 nine float literals `0.5, 1.0, 120, 125, 0.1, 200, 1100, 0.2, 60` at
 `0x100080F0..0x10008113`; accepted `.rdata` (`0x9a9`) and `.data` (`0x1040`)
-match the reference sizes. Default `/O2` target flags are used. The
+match the reference sizes. Target flags are `/O2` plus `/Ow` (`/Ow` raised
+`ProcessMessage` 68.45 -> 80.65 and Accuracy 84.05 -> 85.16). The
 `SKY_FACE_Y` volatile read in our source is a codegen-control device to stop
 VC6 from hoisting the elevation `atan`/`fabs` out of the inner loop and
 sharing it between the two vertices of a ring; it does not change the value.
@@ -177,13 +180,12 @@ sharing it between the two vertices of a ring; it does not change the value.
    only the first five instructions differ in order (`fld m_A0; fild delta;
    fmulp` vs `fild delta; fmul m_A0`, and the two zero/high stack stores are
    swapped). Every value and the return are identical.
-4. **`SKY::ProcessMessage` 68.45.** Same fields, same extraction values and
-   the same normalisation (`fsqrt`, reciprocal, three multiplications). The
-   differences are scheduling/register roles: our pointer increments use
-   `[esi-4]` for the second dword where the reference reads `[esi+4]`,
-   our `v3` extraction uses shifts where the reference spills the dword for
-   the byte2 load, and the reference keeps the first `m_B4` store before the
-   mask while ours stores only the masked value.
+4. **`SKY::ProcessMessage` 80.65.** Same fields, same extraction values and
+   the same normalisation (`fsqrt`, reciprocal, three multiplications). `/Ow`
+   closed most of the register/pointer scheduling gap (68.45 -> 80.65); the
+   remaining differences are the byte-extraction and `C8` load/store grouping
+   (`v3` shifts vs a spilled dword for byte2, and a single masked `m_B4` store
+   vs the reference's full-then-masked pair).
 
 Diagnostics outside acceptance: `.text` is 32 bytes larger (`0x6b82` vs
 `0x6b62`), `.reloc` 2 bytes smaller (`0x72a` vs `0x72c`); `.rdata` and
