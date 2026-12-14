@@ -10,7 +10,7 @@ tie-breaks, with no statement, call or handler missing.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **92.34%**, Progress **92.34%**, Implemented 19/19 |
+| `reccmp --nolib` | Accuracy **93.35%**, Progress **93.35%**, Implemented 19/19 |
 | `datacmp --all` | 1 variable, 0 issues (`s_texture = -1`) |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
@@ -54,7 +54,7 @@ inventory's 18 module bodies. Two translation units: `BLOOD.cpp` links first
 | 0x10001180 | `BLOOD::Realize` — `xor eax,eax; ret 4` | `?Realize@BLOOD@@UAEKK@Z` | 100 |
 | 0x10001190 | `BLOOD::f4` (69 B), per-item update/draw loop | `?f4@BLOOD@@UAEKKK@Z` | 100 |
 | 0x100011e0 | `BLOOD::ProcessMessage` (186 B), spawn/free-slot search | `?ProcessMessage@BLOOD@@UAEKPAUMESSAGE@@@Z` | 96.67 |
-| 0x100012a0 | `BLOOD::Spawn` (796 B), finds `"sab2"` frames and builds matrix | `?Spawn@BLOOD@@AAEKKK@Z` | 69.05 |
+| 0x100012a0 | `BLOOD::Spawn` (796 B), finds `"sab2"` frames and builds matrix | `?Spawn@BLOOD@@AAEKKK@Z` | 88.10 |
 | 0x100015c0 | `BLOOD_ITEM::BLOOD_ITEM` (13 B) | `??0BLOOD_ITEM@@QAE@XZ` | 100 |
 | 0x100015d0 | BLOOD_ITEM scalar deleting destructor (30 B) | `??_GBLOOD_ITEM@@UAEPAXI@Z` | 100 |
 | 0x100015f0 | `BLOOD_ITEM::~BLOOD_ITEM` (7 B, vptr only) | `??1BLOOD_ITEM@@UAE@XZ` | 100 |
@@ -174,14 +174,17 @@ The module's only initialized global is `static long s_texture = -1` at
    just before the load of `message->head.command`, while the reference loads
    the command into `edx` before the increment and pushes it first. Same
    instructions and control flow.
-3. **`BLOOD::Spawn` 69.05.** The matrix product uses sequential accumulation
-   (`acc = ...; acc = acc + ...`) so the four terms are added in the reference
-   order; all 12 elements, both literal zero writes, `r[15] = 1`, frame scan,
-   `_strcmpi`, matrix build and `Spawn` call are present. The mismatch is
-   x87 operand order for commutative products (the compiler chooses `fld
-   node` vs `fld frame`, e.g. `t12` first instead of `f3`) and the 4-byte
-   placement of the `scale`/`unused`/count locals in the frame. No missing
-   operation.
+3. **`BLOOD::Spawn` 88.10.** The matrix product is written as sequential
+   `term = left; term = term * right; acc = acc + term;` accumulation, which
+   reproduces the reference's 12 element-term order, operand load order and
+   `faddp`/`fstp` shape. Frame scan, `_strcmpi`, zero writes, `r[15] = 1`,
+   matrix build and `Spawn` call are all present. What remains is compiler
+   scheduling: the reference hoists the two argument pushes (`push esi; push
+   edx`), the call-target pointer load and two zero stores into the middle of
+   the row 8 computation, so subsequent stack-relative operands differ by 8
+   bytes (absolute addresses are identical); our local slots for `id`, `count`,
+   `scale` and `unused` are also permuted by 4 bytes and the early
+   `result` null/id checks have a different branch layout.
 4. **`BLOOD_ITEM::Spawn` 73.85.** All constants, four `rand()` calls, record
    stores, velocity formulas, loop count and final `m_04 = 0` are present. The
    local stack-slot order differs (reference `rand` temp, spilled `this`,

@@ -121,7 +121,7 @@ is `LIB-DIFF` from the dead TU's CRT closure (the three module objects match).
 Twelve bodies are exact; `Init` 92.46 is the one open effective row, and
 `~SEA_SECTOR` (raw 98.18) and `ProcessMessage` (raw 99.69) are effective 100,
 all compiler scheduling/zero-register tie-breaks (`notes/sea_sector.md`).
-`Blood` had its first pass: 19/19 at 92.34 (the inventory's 18 module bodies
+`Blood` had its first pass: 19/19 at 93.35 (the inventory's 18 module bodies
 plus `0x10001020 BLOOD::BLOOD`, which IDA merged into `CreateEntity` via the
 tail `jmp`), `datacmp` 1 variable / 0 issues, `verexp` empty, all three vtables
 100, audit clean (`gap-unexplained` 2 with 0 non-padding bytes, 0 strong
@@ -145,7 +145,7 @@ The table below is the ledger.
 |---|---|
 | targets | 105 |
 | closed | 5 (`PLAYER`, empty target; `MODULE_LOADER`, 100.00 / 100.00; `Fakel`, 100.00 / 100.00; `Shadow`, 100.00 / 100.00; `animal`, 100.00 / 100.00) |
-| in progress | 30 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 98.75, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.70, `WS_PROGRESS` 97.63, `WS_HMENU` 98.00, `WS_EDITSTRING` 96.22, `MESSAGE_TERMINAL` 96.33, `Binokular` 97.57, `Marker` 98.19, `Fly` 97.55, `Fire2` 99.34, `EXPLOSION` 91.31, `Fire_Candle2` 98.56, `Fakel2` 98.05, `TOOLS_LAUNCHER` 96.77, `SHADER` 98.70, `CANCLOUDS` 95.87, `Fakels_Group` 96.10, `FIRE1` 97.25, `FirePlace2` 95.03, `DIALOG_EDITOR` 99.02, `coordinator` 99.07, `sea_sector` 99.46, `Blood` 92.34) |
+| in progress | 30 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 98.75, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.70, `WS_PROGRESS` 97.63, `WS_HMENU` 98.00, `WS_EDITSTRING` 96.22, `MESSAGE_TERMINAL` 96.33, `Binokular` 97.57, `Marker` 98.19, `Fly` 97.55, `Fire2` 99.34, `EXPLOSION` 91.31, `Fire_Candle2` 98.56, `Fakel2` 98.05, `TOOLS_LAUNCHER` 96.77, `SHADER` 98.70, `CANCLOUDS` 95.87, `Fakels_Group` 96.10, `FIRE1` 97.25, `FirePlace2` 95.03, `DIALOG_EDITOR` 99.02, `coordinator` 99.07, `sea_sector` 99.46, `Blood` 93.35) |
 | open | 70 |
 | pilot | `TOUCH` |
 
