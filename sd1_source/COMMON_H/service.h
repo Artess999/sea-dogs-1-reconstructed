@@ -21,7 +21,7 @@ public:
     virtual dword v11(float x, float y, float z, float w, dword handle, float scale,
                        dword a, dword b, dword c);
     virtual dword v12(void * face, dword texture);
-    virtual void v13();
+    virtual void v13(void * data);
     virtual void v14();
     virtual void v15(float value);
     virtual void v16();
@@ -44,7 +44,7 @@ public:
                       float * f, dword g, void * h);
     virtual void v33();
     virtual void v34();
-    virtual void v35();
+    virtual void v35(void * data);
     virtual dword v36(void * vec, dword * out);
     virtual dword v37(dword id);
     virtual long v38();

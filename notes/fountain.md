@@ -1,0 +1,243 @@
+# FOUNTAIN - sea fountain particle emitter
+
+Status: **IN PROGRESS** (2026-12-15). First pass done: 23/23 module bodies
+implemented and matched, `datacmp` 3 variables / 0 issues, `verexp` empty,
+both vtables 100%, PE audit clean in the module range. Four rows are below 100
+(`FOUNTAIN_PARTICLE::Setup` 61.97, `FOUNTAIN_MESH::FOUNTAIN_MESH` 66.46,
+`FOUNTAIN_MESH::Render` 96.24, `FOUNTAIN::ProcessMessage` 82.76); all four
+differences are compiler register-role / address-materialisation / scheduling
+tie-breaks, with every reference statement, call and field update present.
+
+## Numbers
+
+| run | value |
+|---|---|
+| `reccmp --nolib` | Accuracy **95.98%**, Progress **95.98%**, Implemented 23/23 (raw sum 22.074345, effective sum 22.074345, 4 below-100 rows) |
+| `datacmp --all` | 3 variables, 0 issues (`g_tex1`, `g_tex2`, `g_mesh` all MATCH) |
+| `verexp` | empty |
+| `vtable` | 2 tables, 100% |
+| `.text` | ref `0x5142`, accepted/analysis `0x5132` (16 bytes short; `.text` parity between accepted and analysis confirmed) |
+| `.rdata` | ref `0x8ce`, accepted/analysis `0x8ce` (same size; bytes differ only in relocated pointers/vtable slots) |
+| `.data` | ref `0x1778`, `0x1778` (same size; module globals match, differences are linker pointers/vtables) |
+| `.reloc` | ref `0x612`, ours `0x60c` |
+| toolchain | VS6 **SP3** (`0x0b/8447` module objects, **three** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`; target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; Rich identical including counts, `COMPILER-MATCH` |
+| analysis parity | `.text` `0x5132` on both accepted and analysis builds |
+| structure audit | no unexplained code/data span in the module range `0x10001000..0x10001bb3`; all unexplained spans start at `0x100032bc` or above (CRT range). `blindspots`: `gap-unexplained` 1 (0 non-padding bytes), 0 strong structure-only starts, 1 outside-IDA start (0 strong) |
+
+## Inventory
+
+`ref_inventory` reports 140 bodies, 19 module, 118 library, 3 unknown; the
+unknowns are the mesh constructor `0x100011e0`, the static initializer
+`0x100016a0` and the atexit destructor thunk `0x100016c0`. It also classes the
+empty mesh destructor `0x10001440` as library `nullsub_1`; it is a
+module-generated function and is catalogued as `FUNCTION`. The twenty-three real
+module bodies are:
+
+| ref address | body | catalogue symbol | row |
+|---|---|---|---|
+| 0x10001000 | `FOUNTAIN_PARTICLE::Setup` (233 B) - coordinator colours, position, type, lifetime | `?Setup@FOUNTAIN_PARTICLE@@QAEXMMHPAVFOUNTAIN_COORD@@@Z` | 61.97 |
+| 0x100010f0 | `FOUNTAIN_PARTICLE::Update` (206 B) - age, sea-distance fade, packed colour | `?Update@FOUNTAIN_PARTICLE@@QAEXMMM@Z` | 100 |
+| 0x100011c0 | `FOUNTAIN_PARTICLE::AgeClamped` (25 B) - clamp to 0.999 | `?AgeClamped@FOUNTAIN_PARTICLE@@QAEMXZ` | 100 |
+| 0x100011e0 | `FOUNTAIN_MESH::FOUNTAIN_MESH` (608 B) - rotate quads, fan indices, 25-vertex template | `??0FOUNTAIN_MESH@@QAE@XZ` | 66.46 |
+| 0x10001440 | `FOUNTAIN_MESH::~FOUNTAIN_MESH` (1 B, empty `ret`) | `??1FOUNTAIN_MESH@@QAE@XZ` | 100 |
+| 0x10001450 | `FOUNTAIN_MESH::LoadTextures` (117 B) - resolve 3+3 texture groups via `v06` | `?LoadTextures@FOUNTAIN_MESH@@QAEXPAVSERVICE@@@Z` | 100 |
+| 0x100014d0 | `FOUNTAIN_MESH::RandType` (16 B) - `rand() % 3` | `?RandType@FOUNTAIN_MESH@@QAEHXZ` | 100 |
+| 0x100014e0 | `FOUNTAIN_MESH::Render` (420 B) - atlas frame, water height, vertex transform, texture slots | `?Render@FOUNTAIN_MESH@@QAEXPAUFOUNTAIN_PARTICLE@@PAVFOUNTAIN_SEA@@@Z` | 96.24 |
+| 0x10001690 | `FOUNTAIN_MESH::Submit` (15 B) - `renderer->v13(this)` | `?Submit@FOUNTAIN_MESH@@QAEXPAVSERVICE@@@Z` | 100 |
+| 0x100016a0 | computed `$CRT_CPP_Initializer(1)` (22 B) - call ctor, register atexit thunk | `$E4` (name-matched, no SYMBOL) | 100 |
+| 0x100016c0 | computed `$CRT_CPP_Initializer(2)` (10 B) - `mov ecx,g_mesh; jmp dtor` | `$E2` (name-matched, no SYMBOL) | 100 |
+| 0x100016d0 | `CreateEntity` (102 B) - `new FOUNTAIN`, allocate 64*0x2C particle pool | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
+| 0x10001740 | folded `ret 0C`, returns 0 | `?f5@Entity@@UAEKKKK@Z` | 100 |
+| 0x10001750 | folded `ret 4`, returns 0 group | `?LoadState@Entity@@UAEKK@Z` (ICF survivor here) | 100 |
+| 0x10001760 | folded `ret 8`, returns 0 pair | `?CreateState@Entity@@UAEKKK@Z` | 100 |
+| 0x10001770 | `FOUNTAIN` scalar deleting destructor (57 B) - delete particle array | `??_EFOUNTAIN@@UAEPAXI@Z` (PDB survivor; `??_G` also at same address) | 100 |
+| 0x100017b0 | Entity base `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEKPAX@Z` | 100 |
+| 0x100017c0 | Entity scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
+| 0x100017e0 | `FOUNTAIN::Init` (272 B) - contexts 2/3, sea & coordinator, identity matrix, textures | `?Init@FOUNTAIN@@UAEKPAX@Z` | 100 |
+| 0x100018f0 | `FOUNTAIN::ProcessMessage` (91 B) - type 0x0E sends `"fountain"` event and spawns | `?ProcessMessage@FOUNTAIN@@UAEKPAUMESSAGE@@@Z` | 82.76 |
+| 0x10001950 | `FOUNTAIN::Spawn` (201 B) - find/reuse or grow pool by 16, setup particle | `?Spawn@FOUNTAIN@@QAEXMM@Z` | 100 |
+| 0x10001a20 | `FOUNTAIN::Realize` (5 B) - returns 0 | `?Realize@FOUNTAIN@@UAEKK@Z` | 100 |
+| 0x10001a30 | `FOUNTAIN::f4` (387 B) - render states, view, update/render/submit active particles | `?f4@FOUNTAIN@@UAEKKK@Z` | 100 |
+
+The folded `ret 4` survivor in this link order is
+`?LoadState@Entity@@UAEKK@Z` (not `ProcessMessage`). The folded `ret 8`
+survivor is `?CreateState@Entity@@UAEKKK@Z`. The static initializer/thunk are
+compiler-generated local `$E4`/`$E2` symbols; the catalogue omits `SYMBOL` so
+reccmp matches them by PDB friendly name.
+
+Vtables (both 9 slots, 100%):
+
+- **FOUNTAIN** at `0x100070f8`: destructor, `FOUNTAIN::Init`,
+  `Entity::ProcessMessage` stub, `FOUNTAIN::Realize`, `FOUNTAIN::f4`,
+  `Entity::f5`, `FOUNTAIN::ProcessMessage`, folded `ret 4`, folded `ret 8`.
+- **Entity** at `0x1000711c`: destructor, `Entity::Init`, folded `ret 4` x2,
+  folded `ret 8`, `Entity::f5`, folded `ret 4` x2, folded `ret 8`.
+
+## Object layouts
+
+`FOUNTAIN` (0xE0 bytes):
+
+```
++0x000  vptr
++0x004  m_04, +0x008 m_08, +0x00C m_0C (Init sets 1)
++0x010  pad to +0x084
++0x084  VAPI *m_api
++0x088  SERVICE *m_service3   (v59(v50(3)), context 3)
++0x08C  SERVICE *m_renderer   (v59(v50(2)), context 2)
++0x090  FOUNTAIN_COORD *m_coord (v40(v42("coordinator",0)))
++0x094  FOUNTAIN_SEA *m_sea     (v40(v42("sea",0)))
++0x098  FOUNTAIN_PARTICLE *m_particles (new pool, 64 * 44 bytes)
++0x09C  int m_count (ctor 64)
++0x0A0  float m_matrix[16] (identity 4x4)
+```
+
+`FOUNTAIN_PARTICLE` (44 bytes): `+00 active` (byte, padded), `+04 x`, `+08 y`,
+`+0C packed colour`, `+10 type (0..2)`, `+14 age (0..1)`, `+18 field18`
+(coordinator `GetFloat(3)`), `+1C field1C` (`GetInt(0)/255`), `+20 r,+24 g,+28 b`
+(coordinator `GetVec3(2)` scaled by `GetFloat(2)` then `*255`).
+
+`FOUNTAIN_MESH` (0x8EC bytes):
+
+```
++0x000  dword 0
++0x004  pointer to work vertices (+0x504)
++0x008  pointer to triangles (+0x01C)
++0x00C  int 25 vertex count
++0x010  int 16 triangle count
++0x014  dword 0
++0x018  dword 0
++0x01C  FOUNTAIN_TRI m_tri[16]        (16 B each: i0,i1,i2,texture)
++0x11C  FOUNTAIN_VERTEX m_template[25] (40 B each)
++0x504  FOUNTAIN_VERTEX m_work[25]     (per-particle copy submitted to renderer)
+```
+
+`FOUNTAIN_VERTEX` (40 bytes): `+00 x, +04 y, +08 z`, `+0C/+10/+14 pad`,
+`+18 u, +1C v`, `+20 color` (particle colour), `+24 color2` (init 0xFF000000).
+The triangle array tags triangles 0..7 with `g_tex1[type].handles[sheet]`
+(the 8 splash triangles over vertices 0..15) and triangles 8..15 with
+`g_tex2[type].handles[sheet]` (the 8 fan triangles over vertices 16..24 plus
+centre 24).
+
+Texture records (`FOUNTAIN_TEXGROUP`, 40 bytes): `+00 char count`, `+04 int
+frames` (16), `+08 char *names[4]`, `+18 dword handles[4]`. `g_tex1[3]` at
+`0x10008030` holds `"vsplesk.tf"`, `"vsplesk_1.tf"`, `"vsplesk_2.tf"`;
+`g_tex2[3]` at `0x100080a8` holds three separate `"fountan.tf"` literals.
+`g_mesh` lives at `0x10008910`.
+
+## Interface slots
+
+- **VAPI**: `0xC8 v50(kind)` (2 renderer, 3 event service), `0xEC v59(context)`,
+  `0x124 v73(index)` and `0x12C v75(index)` (view descriptor: camera position
+  at `+0x18`, look at `+0x24`), `0xA8 v42(name,0)` and `0xA0 v40(id)` (resolve
+  `"sea"` and `"coordinator"`).
+- **SERVICE**: `0x04 v01("fountain", &vec, 0)` (event), `0x18 v06(name)`
+  (texture handle), `0x34 v13(&g_mesh)` (submit mesh), `0x6C v27(state,value)`
+  render states, `0x8C v35(matrix)`.
+- **FOUNTAIN_COORD** (`coordinator` vtable): `+0x2C GetFloat(index)`,
+  `+0x34 GetInt(index)`, `+0x3C GetVec3(index, out)`.
+- **FOUNTAIN_SEA** (`sea` vtable): `+0x2C GetHeight(x,y)`.
+
+## Behaviour
+
+- **Constructor / CreateEntity**: `new FOUNTAIN` inlines the constructor into
+  `CreateEntity`: sets the FOUNTAIN vtable, `m_particles = 0`, `m_count = 64`,
+  allocates 0xB00 bytes (`64 * 44`), zeroes it. The rest of the entity fields
+  are set in `Init`.
+- **Init**: stores `m_api`, resolves contexts 2 and 3 (returns 0 if either is
+  null), resolves `"sea"` (required) and `"coordinator"` (not null-checked),
+  sets `m_0C = 1`, zeroes the 16-float matrix, sets diagonal entries
+  `[15],[10],[5],[0]` to 1.0, calls `g_mesh.LoadTextures(m_renderer)`, returns
+  1.
+- **Destructor**: if `m_particles`, `operator delete(m_particles)`, sets the
+  Entity vtable, scalar-delete epilogue.
+- **ProcessMessage**: no null check; on `head.type == 0x0E` builds the local
+  vector `{reserved, 0, argument}`, sends `m_service3->v01("fountain", &vec,
+  0)`, calls `Spawn(vec.x, vec.z)`, returns 0.
+- **Spawn**: scans the pool for the first inactive record; if none (or
+  `m_count <= 0`), grows `m_count += 16`, `realloc`s, zeroes 16 new records,
+  then calls `Setup(x, y, g_mesh.RandType(), m_coord)` on the chosen record.
+- **Particle Setup**: with coordinator: `field18 = GetFloat(3)`,
+  `field1C = (float)GetInt(0) * 0.0039215689f`, `GetVec3(2,&r)` then each
+  colour component is multiplied by `GetFloat(2)` and separately by `255.0f`;
+  without coordinator: colour = (255,255,255), `field18 = field1C = 0`.
+  Stores type, x, y, age=0, active=1.
+- **Particle Update**: if active, `t = delta + age` stored as age; distance
+  from camera `(x-camX, y-camZ)` times `0.2f * (field18 + 0.01f)`, clamped to
+  `field1C`; `fade = clamp(0.3f - v, 0, 1)`; packed colour
+  `((int)(fade*r)<<16)|((int)(fade*g)<<8)|(int)(fade*b)`; when `t >= 1`
+  age=1, active=0.
+- **Particle AgeClamped**: returns min(age, 0.999f).
+- **Mesh ctor**: `srand(GetTickCount() ^ (unsigned)this)`; four iterations at
+  angle 0, pi/4, pi/2, 3pi/4 build 16 vertices (4 per rotation, x/z =
+  cos/sin(angle)*0.5*0.075, y 0 or 0.105, UVs 0/0.25/0.005), 8 vertices at
+  16..23 (scaled 1.2, y 0.005, 4x4-atlas UVs using *1.05) and the 8 vertices
+  16..23 mirrored as 20..23, plus centre vertex 24 (0,0.01,0; UV 0.125);
+  triangle table gets 8 splash triangles and 8 fan triangles, every vertex
+  `color2=0xFF000000`; header counts 25/16 and pointers to the work/triangle
+  arrays.
+- **LoadTextures**: for each of 3 groups, resolves `count` names through
+  `renderer->v06` into `handles` for `g_tex1` then `g_tex2`.
+- **Render**: `t = AgeClamped()*frames`; `sheet=(int)(t*0.0625)`;
+  `frame=(int)(t - 16*sheet)`; `uoff=(frame%4)*0.25f`,
+  `voff=(frame/4)*0.25f`; `h = sea->GetHeight(p->x,p->y)`; copies template to
+  work; vertices 0..15 add `p->x`, `h`, `p->y`, uoff/voff, colour; vertices
+  16..24 add `p->x`, set `y = sea->GetHeight(p->x,p->y) + 0.008f`, add
+  `p->y`, uoff/voff, colour; fills 8 triangle texture slots from `g_tex1` and
+  8 from `g_tex2` using `type`/`sheet`.
+- **f4**: renders states `16/1, 2D/4, 07/1, 0E/0, 0F/0, 1B/1, 13/2, 14/2`,
+  passes the identity matrix via `v35`, resolves the view via
+  `v75(v73(viewIndex))`, computes `dt = (float)(unsigned)delta * 0.001f`, loops
+  particles updating active ones, rendering and submitting each, then restores
+  states `1B/0, 0E/1, 2D/1, 16/3` and returns 0.
+
+## Residues
+
+1. **`FOUNTAIN_PARTICLE::Setup` 61.97.** Exact instruction sequence, stack
+   frame (`0x0C`), field offsets and constants; the only difference is the
+   register roles: reference keeps `this` in `ebx` and the colour pointer in
+   `esi` (both callee-saved, `esi` pushed inside the coordinator branch), ours
+   keeps `this` in `esi` and the colour pointer in `ebx`. The coordinator
+   colour path uses a `FOUNTAIN_VEC3 *` alias so VC6 does not fold the
+   `*scale` and `*255` rounds; the else path assigns a local `FOUNTAIN_VEC3
+   white = {255,255,255}` aggregate to reproduce the reference stack-temp
+   copy.
+2. **`FOUNTAIN_MESH::FOUNTAIN_MESH` 66.46.** Same loop bodies, arithmetic,
+   stores and pointer anchors (`0x134`, `0x3a0`, `0x20`) and same 8-byte frame;
+   residues are register-role permutations (`this` in `esi` vs `edi`, zero in
+   `ebx` vs `ebp`, `0.005f` in `ebp` vs `ebx`), a different tail ordering for
+   the header stores, and the fan-loop counter register (`edi` vs `esi`).
+   The rotated vertices use `volatile float *` views to stop VC6 forwarding
+   the stored x/z values across the negated vertices (the reference reloads
+   them from memory) and to keep the frame at 8 bytes.
+3. **`FOUNTAIN_MESH::Render` 96.24.** Same instructions, offsets and calls;
+   the first loop's colour store is scheduled before the pointer increment
+   (`eax+0x20` vs `eax-0x0C` after the reference's increment), and the second
+   loop stores y/z before its `add esi,0x28` where the reference increments
+   first and stores at negative displacements. `GetHeight` is still called
+   once per vertex (9 calls) and all vertex/texture updates are identical.
+4. **`FOUNTAIN::ProcessMessage` 82.76.** Same field reads, local vector,
+   `v01` call, `Spawn` call, return 0. The reference materialises the payload
+   pointer as `mov ecx,eax; add eax,0x10; cmp [ecx+4],0xE; mov ecx,[eax];
+   mov edx,[eax+4]`; our compiler folds the pointer and emits
+   `cmp [eax+4],0xE; mov ecx,[eax+0x10]; mov edx,[eax+0x14]` (two fewer
+   addressing instructions). Attempts to force the materialised pointer via
+   local head/values/char*/integer casts did not change the fold.
+
+Diagnostics outside acceptance: `.text` is 16 bytes larger in the reference
+(`0x5142` vs `0x5132`), `.rdata` and `.data` have the reference sizes and the
+module globals/string blocks match (the remaining bytes differ only in
+relocated pointers/vtable slots), `.reloc` is `0x60c` vs `0x612`, and the Rich
+set is `COMPILER-MATCH` (3 module objects, 8447).
+
+## Missed-method audit
+
+`blindspots --module FOUNTAIN`: 140 reference procedures, 38 annotated at
+start (0 interior-only), `gap-unexplained: 1 (0 with non-padding bytes)`,
+0 strong structure-only starts, 1 outside-IDA start (0 strong), Ghidra 114 /
+129 same-start. All 102 blind procedures are CRT library bodies (`0x10001bc0`
+and above); the only unexplained span in the module range is padding.
+
+`structure_audit --module FOUNTAIN`: every unexplained span starts at
+`0x100032bc` or above (CRT range); there are no `code`/`unclassified` spans
+and no strong structure-only starts in `0x10001000..0x10001bb3`. All 23
+module bodies and both vtables carry markers on their real starts.

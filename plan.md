@@ -76,90 +76,89 @@ first pass is not in this table: its residue and closure live in
 Priority inside a module: the largest effective deficits first, then markers and
 data needed by the diff, then everything else. An unmatched marker is debt.
 
-Regenerated 2026-12-15 with 40 catalogues in place. The CRT-body signature set
+Regenerated 2026-12-15 with 41 catalogues in place. The CRT-body signature set
 grows with every catalogue, so an uncatalogued target's module-code estimate
 shrinks toward its true prefix: the previous table (learned from `TOUCH` and the
 `WS_*` controls only) overestimated that prefix - `Blood` read 6384 B and led the
 queue, then 2696 B before its first pass. `Fire2`, `EXPLOSION`, `Fire_Candle2`,
 `animal`, `Fakel2`, `TOOLS_LAUNCHER`, `SHADER`, `CANCLOUDS`, `Fakels_Group`,
 `FIRE1`, `FirePlace2`, `DIALOG_EDITOR`, `coordinator`, `sea_sector`, `Blood`,
-`SPYGLASS`, `ITEM`, `exp_piece`, `Make_Light` and `sky` left the queue after
-their first passes (`notes/fire2.md`, `notes/explosion.md`,
+`SPYGLASS`, `ITEM`, `exp_piece`, `Make_Light`, `sky` and `FOUNTAIN` left the
+queue after their first passes (`notes/fire2.md`, `notes/explosion.md`,
 `notes/fire_candle2.md`, `notes/animal.md`, `notes/fakel2.md`,
 `notes/tools_launcher.md`, `notes/shader.md`, `notes/canclouds.md`,
 `notes/fakels_group.md`, `notes/fire1.md`, `notes/fireplace2.md`,
 `notes/dialog_editor.md`, `notes/coordinator.md`, `notes/sea_sector.md`,
 `notes/blood.md`, `notes/spyglass.md`, `notes/item.md`, `notes/exp_piece.md`,
-`notes/make_light.md`, `notes/sky.md`), so `FOUNTAIN` now leads it. The
-generator is the order, not a stored copy of it.
+`notes/make_light.md`, `notes/sky.md`, `notes/fountain.md`), so `l_flare` now
+leads it. The generator is the order, not a stored copy of it.
 
 | # | target | own code B | .text B | .data B | units | state |
 |---:|---|---:|---:|---:|---:|---|
-| 1 | `FOUNTAIN` | 3088 | 24576 | 6008 | 3 | open |
-| 2 | `l_flare` | 3260 | 20480 | 4096 | 2 | open |
-| 3 | `ADDRESS_MAKER` | 3440 | 20480 | 4096 | 3 | open |
-| 4 | `Fish` | 3492 | 20480 | 4096 | 3 | open |
-| 5 | `WS_SLIDER` | 3688 | 24576 | 4096 | 2 | open |
-| 6 | `WS_SPIN` | 3967 | 20480 | 4096 | 2 | open |
-| 7 | `Tornado` | 4228 | 32768 | 4224 | 4 | open |
-| 8 | `DemoLogic` | 4408 | 32768 | 9208 | 3 | open |
-| 9 | `BALLISTIC` | 4792 | 24576 | 4096 | 5 | open |
-| 10 | `Lightning` | 4836 | 24576 | 4096 | 2 | open |
-| 11 | `EXPLOSION_X` | 4952 | 24576 | 4096 | 7 | open |
-| 12 | `shelf` | 5028 | 24576 | 4096 | 1 | open |
-| 13 | `FORT` | 5120 | 28672 | 4096 | 3 | open |
-| 14 | `Smoke` | 5356 | 28672 | 4096 | 4 | open |
-| 15 | `Rain` | 5466 | 24576 | 272192 | 2 | open |
-| 16 | `FALL` | 5641 | 32768 | 4192 | 2 | open |
-| 17 | `WS_LIST` | 6728 | 28672 | 4096 | 2 | open |
-| 18 | `drunkard` | 6936 | 32768 | 9240 | 4 | open |
-| 19 | `CinemaSun` | 7164 | 24576 | 4096 | 1 | open |
-| 20 | `cam_twn` | 7360 | 32768 | 8800 | 3 | open |
-| 21 | `WSPOPUP` | 7744 | 36864 | 150552 | 7 | open |
-| 22 | `twn_fontoms` | 7836 | 32768 | 9112 | 3 | open |
-| 23 | `tacticlogic` | 8668 | 36864 | 21560 | 5 | open |
-| 24 | `ISLAND` | 8784 | 32768 | 9240 | 5 | open |
-| 25 | `DAMAGE` | 8808 | 28672 | 4096 | 2 | open |
-| 26 | `AlphaBlender` | 9006 | 28672 | 4096 | 4 | open |
-| 27 | `sea` | 9672 | 36864 | 8544 | 3 | open |
-| 28 | `FORT_CANNON` | 9740 | 36864 | 9528 | 5 | open |
-| 29 | `ABORDAGE_LOADER` | 9820 | 36864 | 151256 | 14 | open |
-| 30 | `FLAG` | 10060 | 36864 | 4192 | 2 | open |
-| 31 | `SUN` | 10152 | 36864 | 9376 | 1 | open |
-| 32 | `PLANE` | 10732 | 36864 | 9400 | 4 | open |
-| 33 | `WaterTrail` | 11916 | 36864 | 316000 | 5 | open |
-| 34 | `XWINDOWS` | 11960 | 32768 | 4096 | 4 | open |
-| 35 | `VideoCamera` | 12324 | 36864 | 9056 | 4 | open |
-| 36 | `CHARACTER_EDITOR` | 12672 | 32768 | 8408 | 5 | open |
-| 37 | `SKIP_TIME` | 13164 | 36864 | 10680 | 4 | open |
-| 38 | `MAN` | 15394 | 45056 | 9624 | 5 | open |
-| 39 | `ACTION_EDITOR` | 15632 | 32768 | 8192 | 5 | open |
-| 40 | `DIALOG_TERMINAL` | 16368 | 45056 | 10328 | 5 | open |
-| 41 | `zombi` | 16476 | 45056 | 9656 | 4 | open |
-| 42 | `Cinema` | 16808 | 45056 | 9676 | 1 | open |
-| 43 | `TOOLS_SHIPEDITOR` | 16908 | 57344 | 234488 | 6 | open |
-| 44 | `FANTOMS` | 17008 | 45056 | 10680 | 5 | open |
-| 45 | `TARGET` | 17168 | 49152 | 222936 | 8 | open |
-| 46 | `QUEST_EDITOR` | 17244 | 36864 | 8312 | 5 | open |
-| 47 | `TOOLS_TACTIC` | 17548 | 49152 | 12760 | 5 | open |
-| 48 | `land_sector` | 18160 | 53248 | 10552 | 5 | open |
-| 49 | `nsea` | 19500 | 36864 | 4096 | 3 | open |
-| 50 | `CAMERA_FOLLOW` | 19680 | 45056 | 9464 | 4 | open |
-| 51 | `INTRODUCTION_NEW` | 22448 | 49152 | 151896 | 14 | open |
-| 52 | `INTRODUCTION` | 23060 | 49152 | 151896 | 14 | open |
-| 53 | `SQUAD_CONTROL` | 24484 | 53248 | 11480 | 11 | open |
-| 54 | `Boarding` | 27520 | 57344 | 10424 | 11 | open |
-| 55 | `SAIL` | 28428 | 61440 | 25912 | 8 | open |
-| 56 | `CANNON` | 31100 | 65536 | 10968 | 7 | open |
-| 57 | `NAVIGATOR` | 47474 | 77824 | 16536 | 13* | open |
-| 58 | `CORE` | 56844 | 90112 | 98200 | 9 | open |
-| 59 | `RANSACK` | 57804 | 90112 | 163288 | 18* | open |
-| 60 | `SHIP` | 63368 | 106496 | 12152 | 9 | open |
-| 61 | `MAP` | 68332 | 106496 | 374664 | 17 | open |
-| 62 | `TOWN` | 70124 | 102400 | 164536 | 19 | open |
-| 63 | `MENU` | 72512 | 102400 | 165144 | 23 | open |
-| 64 | `STATUS` | 76604 | 114688 | 167096 | 20 | open |
-| 65 | `ENGINE` | 154500 | 196608 | 5711956 | 41* | open |
+| 1 | `l_flare` | 3260 | 20480 | 4096 | 2 | open |
+| 2 | `ADDRESS_MAKER` | 3440 | 20480 | 4096 | 3 | open |
+| 3 | `Fish` | 3492 | 20480 | 4096 | 3 | open |
+| 4 | `WS_SLIDER` | 3688 | 24576 | 4096 | 2 | open |
+| 5 | `WS_SPIN` | 3967 | 20480 | 4096 | 2 | open |
+| 6 | `Tornado` | 4228 | 32768 | 4224 | 4 | open |
+| 7 | `DemoLogic` | 4408 | 32768 | 9208 | 3 | open |
+| 8 | `BALLISTIC` | 4792 | 24576 | 4096 | 5 | open |
+| 9 | `Lightning` | 4836 | 24576 | 4096 | 2 | open |
+| 10 | `EXPLOSION_X` | 4952 | 24576 | 4096 | 7 | open |
+| 11 | `shelf` | 5028 | 24576 | 4096 | 1 | open |
+| 12 | `FORT` | 5120 | 28672 | 4096 | 3 | open |
+| 13 | `Smoke` | 5356 | 28672 | 4096 | 4 | open |
+| 14 | `Rain` | 5466 | 24576 | 272192 | 2 | open |
+| 15 | `FALL` | 5641 | 32768 | 4192 | 2 | open |
+| 16 | `WS_LIST` | 6728 | 28672 | 4096 | 2 | open |
+| 17 | `drunkard` | 6936 | 32768 | 9240 | 4 | open |
+| 18 | `CinemaSun` | 7164 | 24576 | 4096 | 1 | open |
+| 19 | `cam_twn` | 7360 | 32768 | 8800 | 3 | open |
+| 20 | `WSPOPUP` | 7744 | 36864 | 150552 | 7 | open |
+| 21 | `twn_fontoms` | 7836 | 32768 | 9112 | 3 | open |
+| 22 | `tacticlogic` | 8668 | 36864 | 21560 | 5 | open |
+| 23 | `ISLAND` | 8784 | 32768 | 9240 | 5 | open |
+| 24 | `DAMAGE` | 8808 | 28672 | 4096 | 2 | open |
+| 25 | `AlphaBlender` | 9006 | 28672 | 4096 | 4 | open |
+| 26 | `sea` | 9672 | 36864 | 8544 | 3 | open |
+| 27 | `FORT_CANNON` | 9740 | 36864 | 9528 | 5 | open |
+| 28 | `ABORDAGE_LOADER` | 9820 | 36864 | 151256 | 14 | open |
+| 29 | `FLAG` | 10060 | 36864 | 4192 | 2 | open |
+| 30 | `SUN` | 10152 | 36864 | 9376 | 1 | open |
+| 31 | `PLANE` | 10732 | 36864 | 9400 | 4 | open |
+| 32 | `WaterTrail` | 11916 | 36864 | 316000 | 5 | open |
+| 33 | `XWINDOWS` | 11960 | 32768 | 4096 | 4 | open |
+| 34 | `VideoCamera` | 12324 | 36864 | 9056 | 4 | open |
+| 35 | `CHARACTER_EDITOR` | 12672 | 32768 | 8408 | 5 | open |
+| 36 | `SKIP_TIME` | 13164 | 36864 | 10680 | 4 | open |
+| 37 | `MAN` | 15394 | 45056 | 9624 | 5 | open |
+| 38 | `ACTION_EDITOR` | 15632 | 32768 | 8192 | 5 | open |
+| 39 | `DIALOG_TERMINAL` | 16368 | 45056 | 10328 | 5 | open |
+| 40 | `zombi` | 16476 | 45056 | 9656 | 4 | open |
+| 41 | `Cinema` | 16808 | 45056 | 9676 | 1 | open |
+| 42 | `TOOLS_SHIPEDITOR` | 16908 | 57344 | 234488 | 6 | open |
+| 43 | `FANTOMS` | 17008 | 45056 | 10680 | 5 | open |
+| 44 | `TARGET` | 17168 | 49152 | 222936 | 8 | open |
+| 45 | `QUEST_EDITOR` | 17244 | 36864 | 8312 | 5 | open |
+| 46 | `TOOLS_TACTIC` | 17548 | 49152 | 12760 | 5 | open |
+| 47 | `land_sector` | 18160 | 53248 | 10552 | 5 | open |
+| 48 | `nsea` | 19500 | 36864 | 4096 | 3 | open |
+| 49 | `CAMERA_FOLLOW` | 19680 | 45056 | 9464 | 4 | open |
+| 50 | `INTRODUCTION_NEW` | 22448 | 49152 | 151896 | 14 | open |
+| 51 | `INTRODUCTION` | 23060 | 49152 | 151896 | 14 | open |
+| 52 | `SQUAD_CONTROL` | 24484 | 53248 | 11480 | 11 | open |
+| 53 | `Boarding` | 27520 | 57344 | 10424 | 11 | open |
+| 54 | `SAIL` | 28428 | 61440 | 25912 | 8 | open |
+| 55 | `CANNON` | 31100 | 65536 | 10968 | 7 | open |
+| 56 | `NAVIGATOR` | 47474 | 77824 | 16536 | 13* | open |
+| 57 | `CORE` | 56844 | 90112 | 98200 | 9 | open |
+| 58 | `RANSACK` | 57804 | 90112 | 163288 | 18* | open |
+| 59 | `SHIP` | 63368 | 106496 | 12152 | 9 | open |
+| 60 | `MAP` | 68332 | 106496 | 374664 | 17 | open |
+| 61 | `TOWN` | 70124 | 102400 | 164536 | 19 | open |
+| 62 | `MENU` | 72512 | 102400 | 165144 | 23 | open |
+| 63 | `STATUS` | 76604 | 114688 | 167096 | 20 | open |
+| 64 | `ENGINE` | 154500 | 196608 | 5711956 | 41* | open |
 
 ## Rules
 
@@ -284,6 +283,7 @@ Per-row evidence lives in `notes/<target>.md`; the live numbers come from
 | `SPYGLASS` | 98.61 / 98.61, 18/18: `~SPYGLASS` raw 0.9259 effective 100, `f5` raw 0.9935 effective 100 (one `m_skip` store slot; target flags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy` avoid `/O2`'s `/Gf` string pooling and keep four `"f"` string literals/branches separate); `Init` 92.34 (register-role tie-break: `edi`/`ebx`, camera push/vtable schedule, view store order), `f4` 97.56 (flag/vtable load-store order), `BuildOcean` 85.14 (back-store/angle scheduler placement and `ebp` reuse; same anchor, constants and trig); 13 bodies + 3 vtables exact; 0 globals, 2 TUs, Rich `COMPILER-MATCH`, audit clean (`gap-unexplained` 1, 0 non-padding); `.text`/`.rdata`/`.data` equal (`0x4a92`/`0x8e1`/`0xd40`) with `.data` blocks in reference order and bytes, `.reloc` `0x580` against `0x584`; folded Entity stub link order permuted (`notes/spyglass.md`) |
 | `exp_piece` | 96.86 / 96.86, 15/15: `Init` 0.9579 (field stores vs aggregate-init scheduling, vtable-load order), `ProcessMessage` 0.9621 (head-copy/branch layout and node store order; all trig/rand/event calls match), `Realize` 0.6083 (inline `EXP_VEC` struct/operator form, 337 instructions vs 337; frame `0x7c` vs `0x6c` from three temp vectors vs two + `out[4..5]` reuse and a separate factor slot, plus x87 operand/compare scheduling tie-breaks); 12 bodies + 3 vtables exact, 0 data globals, 2 TUs, Rich `COMPILER-MATCH`, audit clean (`gap-unexplained` 0, 0 strong); `.data` equal, `.rdata` equal size but constant order/duplicate differs, `.text` `0x4b92` against `0x4b82`, `.reloc` `0x5bc` against `0x5c0`, folded Entity stub link order permuted (`notes/exp_piece.md`) |
 | `sky` | 94.43 / 94.43, 11/11 (5 aligned): `SKY::SKY` 0.9167 raw / 100 effective (grouping the light vector into `SKY_VEC3 m_light` reproduced the 0x0C frame, `lea +0xC0`, registers and 33/36 slots; 3-store scheduling residue), `f4` 0.7774 (frame `0xE0` matching reference; only a permutation of the five middle slots and x87 scheduling remain; all 30 calls incl. 4 `__CIpow`, 16 `__ftol`, 3 `_rand` and both `v10` draws match; inlining the shade expression raised 40.00 -> 52.57, REA verification restored the missing P3 colour write -> 55.08, moving the ring setup under `cols > 0` plus view-copy order raised it to 76.54, and making the loop accumulator `total` volatile raised it to 77.74), `Realize` 0.7805 (fild/fmul scheduling and stack-store order), `ProcessMessage` 0.8298 (byte-extraction scheduling and final C8 multiply; `/Ow` raised 68.45 -> 80.65, volatile C8 pairing raised 80.65 -> 82.98); other 7 bodies + both vtables exact, 0 data globals, one TU, Rich `COMPILER-MATCH`, audit clean in module range (`gap-unexplained` 1 CRT padding, 0 strong); `.rdata`/`.data` sizes equal, `.text` `0x6b62` against `0x6b72`, `.reloc` `0x72c` against `0x72a` (`notes/sky.md`) |
+| `FOUNTAIN` | 95.98 / 95.98, 23/23: `Setup` 0.6197 (register-role swap: this in `esi` vs `ebx`, colour pointer in `ebx` vs `esi`; exact instruction sequence, frame, offsets and constants; `FOUNTAIN_VEC3 *` alias prevents scale/255 fusion, local white aggregate reproduces else stack temp), `FOUNTAIN_MESH::FOUNTAIN_MESH` 0.6646 (same loops, values, anchors `0x134`/`0x3a0`/`0x20` and 8-byte frame; register-role permutation `this`/zero/0.005, header store tail order and fan-loop counter), `Render` 0.9624 (only first-loop colour-store and second-loop pointer-increment/store scheduling; all calls/offsets identical), `ProcessMessage` 0.8276 (reference materialises payload pointer `mov ecx,eax; add eax,0x10`, ours uses base displacements `[eax+0x10]`/`[eax+0x14]`; same fields/calls); other 19 bodies + both vtables exact, 3 globals (`g_tex1`, `g_tex2`, `g_mesh`) datacmp 0, 3 TUs, Rich `COMPILER-MATCH`, audit clean in module range (`gap-unexplained` 1 padding, 0 strong); `.text` `0x5132` against `0x5142`, `.rdata` `0x8ce`/`.data` `0x1778` equal sizes (pointer relocs differ), `.reloc` `0x60c` against `0x612`; target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow` (`notes/fountain.md`) |
 
 ## Appendix: metric definitions
 
