@@ -92,7 +92,7 @@ public:
     virtual void v80();
     virtual void v81(dword a, dword b);
     virtual void v82();
-    virtual void v83();
+    virtual void v83(dword a);
     virtual void v84();
     virtual void v85();
     virtual void v86();

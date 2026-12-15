@@ -302,7 +302,7 @@
       "DEMOLOGIC_EXPORTS"
     ],
     "libs": [],
-    "cflags": [],
+    "cflags": ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob1", "/Gs", "/Gy"],
     "ldflags": []
   },
   "DIALOG_EDITOR": {
