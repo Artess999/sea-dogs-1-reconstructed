@@ -53,12 +53,12 @@ SKY::SKY()
 // shade are computed in the unshifted dome space, then the camera translation
 // is applied to x/z.
 #define SKY_SET_SHADE(vface, ring) {                                        \
-    double p = pow((1.0f / (float)sqrt((vface).x * (vface).x +              \
+    double p = pow((1.0f / (float)sqrt((vface).z * (vface).z +              \
                          (vface).y * (vface).y +                            \
-                         (vface).z * (vface).z) *                           \
+                         (vface).x * (vface).x) *                           \
                      ((vface).x * m_light.x +                               \
-                      (vface).y * m_light.y +                               \
-                      (vface).z * m_light.z) + 1.0f) * 0.5f, m_A4);         \
+                      (vface).z * m_light.z +                               \
+                      (vface).y * m_light.y) + 1.0f) * 0.5f, m_A4);         \
     (vface).x += camPos.x;                                                  \
     (vface).z += camPos.z;                                                  \
     (vface).color = (dword)m_B4;                                            \
@@ -130,16 +130,14 @@ dword SKY::f4(dword a, dword b)
 
             float r0 = (float)row * 0.2f;
             r0 = r0 * r0 * 1100.0f - 200.0f;
+
+            float s0 = r0 * sa;
+            float c0 = r0 * ca;
             float r1raw = (float)(row + 1) * 0.2f;
             r1raw = r1raw * r1raw * 1100.0f - 200.0f;
             float dr = r1raw - r0;
-
-            float s0 = r0 * sa;
-            float y0 = 125.0f - r0 * 0.1f;
-            float c0 = r0 * ca;
             float r1 = r0 + dr;
             float s1 = r1 * sa;
-            float y1 = 125.0f - r1 * 0.1f;
             float c1 = r1 * ca;
 
             do
@@ -149,7 +147,7 @@ dword SKY::f4(dword a, dword b)
                 float az = a0 * sa;
                 SKY_FACE face[3];
 
-                face[0].y = y0;
+                face[0].y = 125.0f - r0 * 0.1f;
                 face[0].x = ax - s0;
                 face[0].z = c0 + az;
                 face[0].tw = face[0].x * m_9C + m_84;
@@ -159,14 +157,14 @@ dword SKY::f4(dword a, dword b)
                 float b0 = a0 + 120.0f;
                 float bx = b0 * ca;
                 float bz = b0 * sa;
-                face[1].y = y0;
+                face[1].y = 125.0f - r0 * 0.1f;
                 face[1].x = bx - s0;
                 face[1].z = c0 + bz;
                 face[1].tw = face[1].x * m_9C + m_84;
                 face[1].th = face[1].z * m_9C + m_84;
                 SKY_SET_SHADE(face[1], r0);
 
-                face[2].y = y1;
+                face[2].y = 125.0f - r1 * 0.1f;
                 face[2].x = ax - s1;
                 face[2].z = c1 + az;
                 face[2].tw = face[2].x * m_9C + m_84;
@@ -175,7 +173,7 @@ dword SKY::f4(dword a, dword b)
 
                 m_service->v10((dword)m_handle, &face[0], 0);
 
-                face[0].y = y1;
+                face[0].y = 125.0f - r1 * 0.1f;
                 face[0].x = bx - s1;
                 face[0].z = c1 + bz;
                 face[0].tw = face[0].x * m_9C + m_84;
@@ -214,38 +212,38 @@ dword SKY::ProcessMessage(MESSAGE * message)
         return 0;
 
     MESSAGE_HEAD head = message->head;
-    SKY_MESSAGE_PAYLOAD * payload =
-        (SKY_MESSAGE_PAYLOAD *)&message->reserved;
 
     if (head.type == 0x0E)
     {
+        SKY_MESSAGE_PAYLOAD * payload =
+            (SKY_MESSAGE_PAYLOAD *)&message->reserved;
         m_9C = payload->m_9C;
         m_A0 = payload->m_A0;
 
-        dword v2 = payload->v2;
         dword v3 = payload->v3;
         m_AC = v3;
+        dword v2 = payload->v2;
         m_B0 = v2 >> 24;
         m_CC = (v3 >> 16) & 0xFF;
-        m_D4 = v3 & 0xFF;
         m_D0 = (v3 >> 8) & 0xFF;
+        m_D4 = v3 & 0xFF;
 
         dword v4 = payload->v4;
         m_A8 = v4 >> 24;
 
-        m_B4 = payload->m_B4;
+        dword color = payload->m_B4;
+        m_B4 = color;
         m_BC = ((long)m_B4 >> 24) & 1;
-        m_B4 &= 0xFFFFFF;
+        m_B4 = color & 0xFFFFFF;
 
         m_light.x = payload->light.x;
         m_light.y = payload->light.y;
         m_light.z = payload->light.z;
         m_A4 = payload->m_A4;
 
-        float len = (float)sqrt(m_light.x * m_light.x +
-                                m_light.y * m_light.y +
-                                m_light.z * m_light.z);
-        float inv = 1.0f / len;
+        float inv = 1.0f / (float)sqrt(m_light.x * m_light.x +
+                                       m_light.y * m_light.y +
+                                       m_light.z * m_light.z);
 
         m_light.x *= inv;
         m_light.y *= inv;
