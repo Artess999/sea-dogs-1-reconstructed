@@ -1,0 +1,166 @@
+#include <windows.h>
+#include <stdlib.h>
+#include <math.h>
+#include "TORNADO.h"
+
+// Tornado.dll: derived entity, export and subsystem orchestration.
+
+static long g_tornadoTex = -1;
+static long g_smokeTex = -1;
+
+__declspec(dllexport) Entity * CreateEntity()
+{
+    return new TORNADO;
+}
+
+TORNADO::TORNADO()
+{
+}
+
+TORNADO::~TORNADO()
+{
+}
+
+dword TORNADO::Init(void * api)
+{
+    srand(GetTickCount() ^ (unsigned int)this);
+
+    m_api = (VAPI *)api;
+    if (!api)
+        return 0;
+
+    m_renderer = (SERVICE *)m_api->v59(m_api->v50(2));
+    if (!m_renderer)
+        return 0;
+
+    m_service3 = (SERVICE *)m_api->v59(m_api->v50(3));
+    if (!m_service3)
+        return 0;
+
+    m_coord = (TORNADO_COORD *)m_api->v40(
+        m_api->v42("coordinator", "coordinator"));
+    if (!m_coord)
+        return 0;
+
+    if (g_tornadoTex == -1)
+        g_tornadoTex = (long)m_renderer->v06("tornado.tf");
+
+    if (g_smokeTex == -1)
+        g_smokeTex = (long)m_renderer->v06("smoke.tf");
+
+    m_smoke = new TORNADO_SMOKE(g_tornadoTex);
+    ResetWind();
+
+    m_accumMs = 0;
+
+    float pos[3];
+    m_coord->GetVec3(3, pos);
+    m_value[0] = pos[0];
+    m_value[1] = pos[1];
+    m_value[2] = pos[2];
+    m_0C = 0x11;
+
+    return 1;
+}
+
+void TORNADO::ResetWind()
+{
+    float angle = (float)rand() * 0.00019175345f;
+    float speed = (float)rand() * 0.000018311106f + 0.4f;
+
+    m_windX = (float)sin(angle) * speed;
+    m_windZ = (float)cos(angle) * speed;
+    m_windTimer = (float)(rand() & 0xFF) + 100.0f;
+}
+
+dword TORNADO::ProcessMessage(MESSAGE * message)
+{
+    if (message->head.type == 0x0E)
+    {
+        float pos[3];
+        m_coord->GetVec3(4, pos);
+        TORNADO_SMOKE * smoke = m_smoke;
+        smoke->m_8394 = pos[0];
+        smoke->m_8398 = pos[1];
+        smoke->m_83A4 = pos[2];
+    }
+    return 0;
+}
+
+dword TORNADO::Realize(dword delta)
+{
+    float dt = (float)delta * 0.001f;
+
+    m_windTimer -= dt;
+    if (m_windTimer < 0.0f)
+        ResetWind();
+
+    m_value[0] += dt * m_windX;
+    m_value[2] += dt * m_windZ;
+
+    m_smoke->Update(dt);
+
+    float px = m_smoke->m_83A8 + m_value[0];
+    float pz = m_smoke->m_83AC + m_value[2];
+    m_particles.Update(dt, px, pz);
+
+    m_accumMs += delta;
+    if (m_accumMs > 500)
+    {
+        m_accumMs -= 500;
+        for (dword id = m_api->v42("ship", 0); (long)id > 0;
+             id = m_api->v43())
+        {
+            TORNADO_SHIP * ship = (TORNADO_SHIP *)m_api->v40(id);
+            if (!ship)
+                continue;
+
+            float sz = m_smoke->m_83AC;
+            float dz = ship->z - sz - m_value[2];
+            float sx = m_smoke->m_83A8;
+            float dx = ship->x - sx - m_value[0];
+            float d2 = dz * dz + dx * dx;
+            float radius = (ship->f124 + ship->f11C) * 0.5f;
+
+            if (d2 < (radius + 40.0f) * (radius + 40.0f))
+            {
+                float factor = 1.0f;
+                if (d2 > (radius + 1.0f) * (radius + 1.0f))
+                    factor = 1.0f - ((float)sqrt(d2) - 1.0f - radius)
+                                    * 0.025641026f;
+                double p = pow(factor, 2.0);
+                (API_EVENT_OF(m_api))(m_api, 0x100, id, 0, "f", p);
+            }
+        }
+    }
+
+    float tx = m_value[0];
+    float ty = m_value[1];
+    float tz = m_value[2];
+    float pos[3] = { tx, ty, tz };
+    m_coord->GetVec3B(3, pos);
+    m_coord->GetVec3B(4, pos);
+
+    return 0;
+}
+
+dword TORNADO::f4(dword a, dword b)
+{
+    (void)a;
+    (void)b;
+
+    m_renderer->v35(m_quad);
+    m_renderer->v27(0x16, 1);
+    m_renderer->v27(0x0E, 0);
+    m_renderer->v27(0x1B, 1);
+    m_renderer->v27(0x13, 2);
+    m_renderer->v27(0x14, 2);
+    m_renderer->v13(&m_smoke->m_mesh);
+    m_renderer->v44(0, (dword)g_smokeTex, 4, 4, m_particles.m_count,
+                    m_particles.m_vertices);
+    m_renderer->v27(0x1B, 0);
+    m_renderer->v27(0x16, 3);
+    m_renderer->v27(0x0E, 1);
+
+    return 0;
+}
