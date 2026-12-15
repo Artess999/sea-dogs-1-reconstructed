@@ -7,10 +7,6 @@ static float g_rowHeight = 0;
 
 // vapi slot 0xB8: the cdecl command/event entry, api as its first stack
 // argument. Same shape the other WS modules use.
-typedef dword (__cdecl * API_EVENT)(void * api, dword cmd, dword target,
-                                    dword id, char * fmt, ...);
-
-#define API_EVENT_OF(iface) (((API_EVENT *)*(void **)(iface))[0xB8 / 4])
 
 __declspec(dllexport) Entity * CreateEntity(char * name)
 {
@@ -114,7 +110,7 @@ dword WS_HMENU::Init(void * api)
 
     m_flags = 0;
 
-    (API_EVENT_OF(m_api))(m_api, 0x385, (dword)m_bg, (dword)-1, "l", 0);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x385, (dword)m_bg, (dword)-1, "l", 0);
 
     m_texture = m_service->v06("sline.tf");
 
@@ -220,7 +216,7 @@ void WS_HMENU::Layout()
     m_clip.right = m_rect.right / (float)m_size[0];
     m_clip.bottom = m_rect.bottom / (float)m_size[1];
 
-    (API_EVENT_OF(m_api))(m_api, 0x387, (dword)m_bg, m_id, "s", 0x10, &m_clip);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x387, (dword)m_bg, m_id, "s", 0x10, &m_clip);
 }
 
 // The six handlers (0x385, 0x387, 0x388, 0x38A, 0x38B) the bar answers.
@@ -230,14 +226,14 @@ dword WS_HMENU::ProcessMessage(MESSAGE * message)
         return (dword)-1;
 
     MESSAGE_HEAD msg = message->head;
-    dword * arg = &message->reserved;
+    MESSAGE_PAYLOAD * payload = (MESSAGE_PAYLOAD *)&message->reserved;
     char text[0x104];
 
     switch (msg.type)
     {
     case 0x38A:
-        m_target = arg[0];
-        m_handle = (void *)arg[1];
+        m_target = payload->word.word0;
+        m_handle = (void *)payload->word.word1;
         return 0;
 
     case 0x38B:
@@ -245,9 +241,9 @@ dword WS_HMENU::ProcessMessage(MESSAGE * message)
         if (m_count + 1 >= 0x20)
             break;
 
-        long len = *arg++;
+        long len = payload->string.length;
 
-        strncpy(m_rows[m_count].text, (char *)arg, len);
+        strncpy(m_rows[m_count].text, payload->string.text, len);
         m_rows[m_count].text[len] = 0;
 
         ++m_count;
@@ -257,14 +253,14 @@ dword WS_HMENU::ProcessMessage(MESSAGE * message)
     }
 
     case 0x385:
-        m_flags = *arg;
-        (API_EVENT_OF(m_api))(m_api, 0x385, (dword)m_bg, m_id, "l", m_flags);
+        m_flags = payload->word.word0;
+        (VAPI_EVENT_OF(m_api))(m_api, 0x385, (dword)m_bg, m_id, "l", m_flags);
         Layout();
         return 0;
 
     case 0x387:
     {
-        m_rect = *(RECT_F *)&arg[1];
+        m_rect = payload->rect.rect;
 
         m_rect.left = m_rect.left * (float)m_size[0];
         m_rect.right = m_rect.right * (float)m_size[0];
@@ -279,15 +275,15 @@ dword WS_HMENU::ProcessMessage(MESSAGE * message)
 
     case 0x388:
     {
-        long len = *arg++;
+        long len = payload->string.length;
 
         if (len >= 0x104)
             len = 0x103;
 
         memset(text, 0, sizeof(text));
-        memcpy(text, arg, len);
+        memcpy(text, payload->string.text, len);
 
-        (API_EVENT_OF(m_api))(m_api, 0x388, (dword)m_bg, m_id, "s",
+        (VAPI_EVENT_OF(m_api))(m_api, 0x388, (dword)m_bg, m_id, "s",
                               strlen(text) + 1, text);
 
         m_flags |= 4;
@@ -390,7 +386,7 @@ dword WS_HMENU::f5(dword msg, dword wparam, dword lparam)
                 continue;
 
             if (index >= 0 && index == m_current && m_handle)
-                (API_EVENT_OF(m_handle))(m_handle, 0x38D, m_target, m_id, "l",
+                (VAPI_EVENT_OF(m_handle))(m_handle, 0x38D, m_target, m_id, "l",
                                          index);
             break;
         }

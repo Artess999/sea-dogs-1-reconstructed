@@ -13,9 +13,12 @@
 // (overrides Init, Realize and ProcessMessage, object 0x178).
 struct LINKER_VEC3
 {
-    float x;
-    float y;
-    float z;
+    union
+    {
+        struct { float x; float y; float z; };
+        float f[3];
+        dword bits[3];
+    };
 };
 
 // The matrix the service returns from slot 0x54: a 3x3 at +0x54 (row stride

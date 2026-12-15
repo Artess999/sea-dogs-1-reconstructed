@@ -7,6 +7,25 @@
 #include "vapi.h"
 #include "service.h"
 
+// Type 0x0D payload (message +0x10): drift origin and frame count.
+struct FIREPLACE2_MESSAGE_0D
+{
+    float m_178;            // +0x00 (= message +0x10)
+    float m_17C;            // +0x04 (= message +0x14)
+    long  m_174;            // +0x08 (= message +0x18)
+};
+
+// Type 0x0E payload (message +0x10): position, angle and screen extent.
+struct FIREPLACE2_MESSAGE_0E
+{
+    float x;                // +0x00 (= message +0x10)
+    float y;                // +0x04 (= message +0x14)
+    float z;                // +0x08 (= message +0x18)
+    float dirY;             // +0x0C (= message +0x1C)
+    float m_18C;            // +0x10 (= message +0x20)
+    float m_190;            // +0x14 (= message +0x24)
+};
+
 // FirePlace2.dll: the rotated two-triangle "fire2.tf" flame with one mesh node
 // and a fade/scale transition driven by message type 0x0D. Object 0x1A4 - the
 // shared 0x158 base prefix, then the texture/frame/handles clock, the fade
@@ -14,9 +33,12 @@
 // api/renderer/service2 triple at +0x198..+0x1A3.
 struct FIREPLACE2_VEC3
 {
-    float x;
-    float y;
-    float z;
+    union
+    {
+        struct { float x; float y; float z; };
+        float f[3];
+        dword bits[3];
+    };
 };
 
 // One vertex of the three-vertex face SERVICE::v10 draws (0x20 bytes).

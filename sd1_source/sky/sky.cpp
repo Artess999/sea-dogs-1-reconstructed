@@ -92,8 +92,13 @@ dword SKY::f4(dword a, dword b)
     }
 
     m_service->v27(0x0E, 0);
-    float viewbuf[4];
-    m_service->v28(0x17, (dword *)viewbuf);
+    union SKY_VIEWBUF
+    {
+        float f[4];
+        dword d[4];
+    };
+    SKY_VIEWBUF viewbuf;
+    m_service->v28(0x17, viewbuf.d);
 
     SKY_VEC3 camPos;
     SKY_VIEW * view = (SKY_VIEW *)((VAPI *)m_api)->v75(0);
@@ -101,13 +106,13 @@ dword SKY::f4(dword a, dword b)
     {
         camPos.x = view->pos.x;
         camPos.y = view->pos.y;
-        viewbuf[1] = view->dir.x;
+        viewbuf.f[1] = view->dir.x;
         camPos.z = view->pos.z;
-        viewbuf[2] = view->dir.y;
-        viewbuf[3] = view->dir.z;
+        viewbuf.f[2] = view->dir.y;
+        viewbuf.f[3] = view->dir.z;
     }
 
-    float angle = -viewbuf[2];
+    float angle = -viewbuf.f[2];
     float ca = (float)cos(angle);
     float sa = (float)sin(angle);
 
@@ -189,7 +194,7 @@ dword SKY::f4(dword a, dword b)
     } while (step < 0x28);
 
     m_service->v27(0x0E, 1);
-    m_service->v27(0x17, ((dword *)viewbuf)[0]);
+    m_service->v27(0x17, viewbuf.d[0]);
     return 1;
 }
 

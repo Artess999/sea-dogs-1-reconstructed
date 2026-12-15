@@ -12,9 +12,6 @@
 // is 0x47C bytes: the wind offsets at +0x84/+0x88, the spawn direction at
 // +0x98..+0xA3, the lifetime budget at +0xA8, twenty 0x30-byte particles at
 // +0xB0, then the api, renderer service and coordinator node at +0x470.
-typedef dword (__cdecl * API_CMD)(void * api, dword cmd, dword a, dword b,
-                                  void * data);
-#define API_CMD_OF(iface) (((API_CMD *)*(void **)(iface))[0xB4 / 4])
 
 // The coordinator node: only slot 0x2C is called (twice, with 0 and 1).
 struct CANCLOUDS_NODE

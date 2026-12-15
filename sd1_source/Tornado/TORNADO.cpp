@@ -129,7 +129,7 @@ dword TORNADO::Realize(dword delta)
                     factor = 1.0f - ((float)sqrt(d2) - 1.0f - radius)
                                     * 0.025641026f;
                 double p = pow(factor, 2.0);
-                (API_EVENT_OF(m_api))(m_api, 0x100, id, 0, "f", p);
+                (VAPI_EVENT_OF(m_api))(m_api, 0x100, id, 0, "f", p);
             }
         }
     }

@@ -7,6 +7,13 @@
 #include "vapi.h"
 #include "service.h"
 
+// Type 0x0D payload (message +0x10): reserved dword then the texture name.
+struct SHELF_MESSAGE_0D
+{
+    dword reserved;         // +0x00 (= message +0x10)
+    char  name[1];          // +0x04 (= message +0x14)
+};
+
 // shelf.dll: procedural sea-shelf terrain mesh entity. The 0xD0-byte object
 // owns a 256x256 height texture, a 17x17 vertex grid plus four boundary
 // skirts (357 vertices, 640 triangles) and the mesh descriptor submitted to
@@ -45,9 +52,16 @@ struct SHELF_ISLAND
 // touched by this module.
 struct SHELF_VERTEX
 {
-    float x;             // +0x00
-    float y;             // +0x04
-    float z;             // +0x08
+    union
+    {
+        struct
+        {
+            float x;     // +0x00
+            float y;     // +0x04
+            float z;     // +0x08
+        };
+        SHELF_VEC3 pos;  // +0x00 .. +0x0B
+    };
     float pad[3];        // +0x0C .. +0x17
     float u;             // +0x18
     float v;             // +0x1C

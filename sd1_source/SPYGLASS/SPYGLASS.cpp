@@ -5,10 +5,6 @@
 
 // vapi slot 0xB8 takes the interface pointer as its first stack argument and a
 // printf-style format ("f"); it is reached through the interface's own table.
-typedef dword (__cdecl * API_EVENT)(void * api, dword cmd, dword target,
-                                    dword id, char * fmt, ...);
-
-#define API_EVENT_OF(iface) (((API_EVENT *)*(void **)(iface))[0xB8 / 4])
 
 dword SPYGLASS::Init(void * api)
 {
@@ -185,7 +181,7 @@ dword SPYGLASS::f5(dword msg, dword wparam, dword lparam)
             desc.mode = 8;
             desc.scale = m_zoom;
             m_api->v71(m_view, &desc);
-            (API_EVENT_OF(m_api))(m_api, 0x14, m_camera, m_04, "f",
+            (VAPI_EVENT_OF(m_api))(m_api, 0x14, m_camera, m_04, "f",
                                   m_zoom * 0.002f);
         }
         break;
@@ -200,7 +196,7 @@ dword SPYGLASS::f5(dword msg, dword wparam, dword lparam)
             desc.mode = 8;
             desc.scale = m_zoom;
             m_api->v71(m_view, &desc);
-            (API_EVENT_OF(m_api))(m_api, 0x14, m_camera, m_04, "f",
+            (VAPI_EVENT_OF(m_api))(m_api, 0x14, m_camera, m_04, "f",
                                   m_zoom * 0.002f);
         }
         break;
@@ -213,7 +209,7 @@ dword SPYGLASS::f5(dword msg, dword wparam, dword lparam)
             m_service->v37(m_04);
             m_skip = 1;
             m_zoom = m_max;
-            (API_EVENT_OF(m_api))(m_api, 0x14, m_camera, m_04, "f",
+            (VAPI_EVENT_OF(m_api))(m_api, 0x14, m_camera, m_04, "f",
                                   m_zoom * 0.002f);
             desc.mode = 0x28;
             desc.scale = m_zoom;
@@ -222,7 +218,7 @@ dword SPYGLASS::f5(dword msg, dword wparam, dword lparam)
         }
         else
         {
-            (API_EVENT_OF(m_api))(m_api, 0x14, m_camera, m_04, "f", 0.002f);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x14, m_camera, m_04, "f", 0.002f);
             desc.mode = 0x20;
             desc.flag5C = 0;
             m_api->v71(m_view, &desc);

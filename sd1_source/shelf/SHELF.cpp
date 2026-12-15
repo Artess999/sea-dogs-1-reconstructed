@@ -100,7 +100,7 @@ static inline SHELF_VEC3 operator * (const SHELF_VEC3 & a, float f)
 static inline void MakeEdgeVertex(SHELF_VERTEX *dst, SHELF_VERTEX *src,
                                   SHELF_VEC3 cam, SHELF * self)
 {
-    SHELF_VEC3 pos = *(SHELF_VEC3 *)src;
+    SHELF_VEC3 pos = src->pos;
     dst->color = 0;
     dst->color2 = 0xFF000000;
     float dx = pos.x - cam.x;
@@ -118,7 +118,7 @@ static inline void MakeEdgeVertex(SHELF_VERTEX *dst, SHELF_VERTEX *src,
     off.y = pos.y;
     off.z = cam.z;
     SHELF_VEC3 out = norm * 1000.0f + off;
-    *(SHELF_VEC3 *)dst = out;
+    dst->pos = out;
 
     dst->u = self->m_9C * dst->x;
     dst->v = dst->z * self->m_9C;
@@ -219,7 +219,7 @@ dword SHELF::f4(dword a, dword b)
             pos.x = fx;
             pos.y = (float)(-(h * 0.005 + 0.2));
             pos.z = fz;
-            *(SHELF_VEC3 *)v = pos;
+            v->pos = pos;
             v->u = v->x * m_9C;
             v->v = v->z * m_9C;
 
@@ -399,7 +399,11 @@ dword SHELF::ProcessMessage(MESSAGE * message)
 
     MESSAGE_HEAD head = message->head;
     if (head.type == 0x0D)
-        m_texture = (long)m_service->v06((char *)&message->argument);
+    {
+        SHELF_MESSAGE_0D * payload =
+            (SHELF_MESSAGE_0D *)&message->reserved;
+        m_texture = (long)m_service->v06(payload->name);
+    }
 
     return 0;
 }

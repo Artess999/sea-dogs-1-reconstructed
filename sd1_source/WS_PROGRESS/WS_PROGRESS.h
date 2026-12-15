@@ -7,8 +7,6 @@
 #include "vapi.h"
 #include "service.h"
 
-typedef dword (__cdecl * API_CMD)(void * api, dword cmd, dword a, dword b, dword c);
-#define API_CMD_OF(iface) (((API_CMD *)*(void **)(iface))[0xB4 / 4])
 
 // One face of a six-face box, same field order as the other WS modules.
 struct WS_FACE
@@ -40,7 +38,7 @@ public:
     virtual ~WS_PROGRESS()
     {
         if ((long)m_child > 0)
-            (API_CMD_OF(m_api))(m_api, 0x0C, 0, m_child, 0);
+            (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, m_child, 0);
     }
 
     virtual dword Init(void * api);

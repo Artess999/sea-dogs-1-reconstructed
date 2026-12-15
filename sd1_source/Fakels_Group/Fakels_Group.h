@@ -49,6 +49,29 @@ struct FGROUP_NODE
     dword m_34;          // +0x34
 };
 
+#pragma pack(push, 1)
+// Type 0x0E payload starting at message +0x14: a 3-byte tag, an unaligned
+// length and the variable-length model name that ends the record header.
+struct FGROUP_MESSAGE_0E
+{
+    char  tag[3];           // +0x00 (= message +0x14)
+    dword len;              // +0x03 (= message +0x17)
+    char  name[1];          // +0x07 (= message +0x1B), variable length
+};
+
+// The seven fixed fields following the name in a type 0x0E message.
+struct FGROUP_MESSAGE_TAIL
+{
+    dword valA;             // +0x00
+    dword valB;             // +0x04
+    dword valC;             // +0x08
+    dword valD;             // +0x0C
+    dword valE;             // +0x10
+    dword model;            // +0x14
+    float m_5FC;            // +0x18
+};
+#pragma pack(pop)
+
 class FAKELS_GROUP_BASE : public Entity
 {
 public:
@@ -71,8 +94,16 @@ public:
     char  pad1[0x40];      // +0x0C4 .. +0x103
     dword m_104[3];        // +0x104 .. +0x10F
     char  pad2[0x30];      // +0x110 .. +0x13F
-    float m_pos[3];        // +0x140 .. +0x14B
-    float m_dir[3];        // +0x14C .. +0x157
+    union
+    {
+        struct
+        {
+            float m_pos[3];        // +0x140 .. +0x14B
+            float m_dir[3];        // +0x14C .. +0x157
+        };
+        float m_value[6];
+        dword m_bits[6];
+    };
 };
 
 class FAKELS_GROUP : public FAKELS_GROUP_BASE

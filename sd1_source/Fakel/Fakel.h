@@ -7,6 +7,14 @@
 #include "vapi.h"
 #include "service.h"
 
+// Type 0x0E payload (message +0x10): the spawn position.
+struct FAKEL_MESSAGE_0E
+{
+    float x;                // +0x00 (= message +0x10)
+    float y;                // +0x04 (= message +0x14)
+    float z;                // +0x08 (= message +0x18)
+};
+
 // FAKEL.dll: a flame billboard. Like FIRE, two classes: the default base (the
 // nine Entity slots plus the two value setters, object prefix 0x158) and the
 // instance the factory returns (overrides Init, Realize, f4 and ProcessMessage,
@@ -14,9 +22,12 @@
 // frame index stepping through a 4x4 texture grid.
 struct FAKEL_VEC3
 {
-    float x;
-    float y;
-    float z;
+    union
+    {
+        struct { float x; float y; float z; };
+        float f[3];
+        dword bits[3];
+    };
 };
 
 class FAKEL_BASE : public Entity

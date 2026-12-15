@@ -77,13 +77,13 @@ dword BALLISTIC::ProcessMessage(MESSAGE * message)
 
     if (head.type == 0x0E)
     {
-        dword * values = (dword *)&message->reserved;
-        m_34 = *values++;
-        memcpy(m_value, values, 5 * sizeof(float));
-        values += 5;
+        BALLISTIC_MESSAGE_0E * payload =
+            (BALLISTIC_MESSAGE_0E *)&message->reserved;
+        m_34 = payload->m_34;
+        memcpy(m_value, payload->value, 5 * sizeof(float));
 
-        float power = *(float *)values++;
-        m_198 = *(float *)values;
+        float power = payload->power;
+        m_198 = payload->m_198;
         m_180 = 0.0f;
 
         long coordHandle = m_api->v42((char *)"coordinator",
@@ -272,7 +272,7 @@ dword BALLISTIC::Realize(dword delta)
     info[0] = m_34;
     info[1] = 0xFFFFFFFF;
 
-    float frac = m_service->v32((float *)&oldPos, (float *)&pos,
+    float frac = m_service->v32(oldPos.f, pos.f,
                                 &hitId, &hitFlag, &hitParam, out, 0x1B, info);
     if (frac <= 1.0f)
     {
@@ -299,7 +299,7 @@ dword BALLISTIC::Realize(dword delta)
         out[1] = normalY;
         out[2] = normalZ;
 
-        dword result = (BALLISTIC_EVENT_OF(m_api, 0xB8))(
+        dword result = (VAPI_EVENT_OF(m_api))(
             m_api, 25, hitId, m_id, (char *)"l_fff_l_ff_fff_l_lf",
             hitFlag, (double)colX, (double)colY, (double)colZ,
             hitParam, 0.0, 0.0,
@@ -308,7 +308,7 @@ dword BALLISTIC::Realize(dword delta)
         if (!result)
         {
             m_handle = -1;
-            (BALLISTIC_EVENT_OF(m_api, 0xB4))(m_api, 0x0C, 0, (word)m_id, 0);
+            (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, (word)m_id, 0);
             return 1;
         }
     }
@@ -316,11 +316,11 @@ dword BALLISTIC::Realize(dword delta)
     if (pos.y <= 0.001f)
     {
         m_18 = 0;
-        (BALLISTIC_EVENT_OF(m_api, 0xB8))(m_api, 0x0E,
+        (VAPI_EVENT_OF(m_api))(m_api, 0x0E,
             m_api->v42((char *)"fountain", 0), 0, (char *)"ff",
             (double)pos.x, (double)pos.z);
         m_handle = -1;
-        (BALLISTIC_EVENT_OF(m_api, 0xB4))(m_api, 0x0C, 0, (word)m_id, 0);
+        (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, (word)m_id, 0);
         return 1;
     }
 

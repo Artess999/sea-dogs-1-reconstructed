@@ -7,15 +7,29 @@
 #include "vapi.h"
 #include "service.h"
 
+// Type 0x0E payload (message +0x10): position, radius, height and angle.
+struct FIRE1_MESSAGE_0E
+{
+    float x;                // +0x00 (= message +0x10)
+    float y;                // +0x04 (= message +0x14)
+    float z;                // +0x08 (= message +0x18)
+    float radius;           // +0x0C (= message +0x1C)
+    float height;           // +0x10 (= message +0x20)
+    float angle;            // +0x14 (= message +0x24)
+};
+
 // FIRE1.dll: the two-triangle "fire2.tf" flame with two attached nodes and a
 // "fire_tn" sound. Object 0x1A0 - the shared 0x158 base prefix, then the
 // texture/frame/handles clock, the two node handles, the sound handle, the
 // animation offsets and the api/renderer/service2 triple at +0x194..+0x19F.
 struct FIRE1_VEC3
 {
-    float x;
-    float y;
-    float z;
+    union
+    {
+        struct { float x; float y; float z; };
+        float f[3];
+        dword bits[3];
+    };
 };
 
 // One vertex of the three-vertex face SERVICE::v10 draws: the same 0x20-byte

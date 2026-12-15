@@ -9,16 +9,8 @@
 #include "vapi.h"
 
 // vapi slot 0xB8: printf-style cdecl event, api as first stack argument.
-typedef dword (__cdecl * API_EVENT)(void * api, dword cmd, dword target,
-                                    dword id, char * fmt, ...);
-
-#define API_EVENT_OF(iface) (((API_EVENT *)*(void **)(iface))[0xB8 / 4])
 
 // vapi slot 0xB4: the five-argument cdecl command entry.
-typedef dword (__cdecl * API_CMD)(void * api, dword cmd, dword a, dword b,
-                                  dword c);
-
-#define API_CMD_OF(iface) (((API_CMD *)*(void **)(iface))[0xB4 / 4])
 
 // The 72-byte address blob sent with event 8000: a 64-byte place name and two
 // dwords (the selected list row and a spare field cleared by Init).
@@ -39,7 +31,7 @@ public:
     virtual ~ADDRESS_MAKER()
     {
         if ((long)m_A0 >= 0)
-            (API_EVENT_OF(m_api))(m_api, 0x0C, (dword)m_AC, (dword)m_A0, "l",
+            (VAPI_EVENT_OF(m_api))(m_api, 0x0C, (dword)m_AC, (dword)m_A0, "l",
                                   m_A0);
 
         m_api->v63((dword)-1);

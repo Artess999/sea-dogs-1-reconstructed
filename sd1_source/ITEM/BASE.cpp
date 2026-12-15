@@ -35,7 +35,7 @@ dword ITEM_BASE::Set6(float v0, float v1, float v2, float v3, float v4,
 
 dword ITEM_BASE::SetValue(dword index, float value)
 {
-    ((float *)&m_pos)[index] = value;
+    m_pos.f[index] = value;
     return 1;
 }
 

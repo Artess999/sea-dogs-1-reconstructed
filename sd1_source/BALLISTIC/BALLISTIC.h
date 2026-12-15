@@ -7,21 +7,28 @@
 #include "vapi.h"
 #include "service.h"
 
+// Type 0x0E payload (message +0x10): node id, five floats, power, lifetime.
+struct BALLISTIC_MESSAGE_0E
+{
+    dword m_34;             // +0x00 (= message +0x10)
+    float value[5];         // +0x04 .. +0x17
+    float power;            // +0x18 (= message +0x28)
+    float m_198;            // +0x1C (= message +0x2C)
+};
+
 // BALLISTIC.dll: cannonball projectile entity. The object is 0x2B8 bytes:
 // the standard 0x158 base, the projectile fields, an embedded 0x58 trail
 // object and a 0xC0 four-record cloud block.
 
-typedef dword (__cdecl * BALLISTIC_EVENT)(void * api, dword cmd, dword target,
-                                          dword id, char * fmt, ...);
-
-#define BALLISTIC_EVENT_OF(iface, slot) \
-    (((BALLISTIC_EVENT *)*(void ***)(iface))[(slot) / 4])
 
 struct BALLISTIC_VEC3
 {
-    float x;
-    float y;
-    float z;
+    union
+    {
+        struct { float x; float y; float z; };
+        float f[3];
+        dword bits[3];
+    };
 };
 
 class BALLISTIC_COORD

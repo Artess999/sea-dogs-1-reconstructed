@@ -11,10 +11,6 @@ static MT_KEYTABLE * g_keytable = 0;
 
 // The vapi event entry (slot 0xB8) is cdecl with the interface as its first
 // stack argument, the same shape the other WS modules use.
-typedef dword (__cdecl * MT_EVENT)(void * api, dword cmd, dword a, dword b,
-                                   dword c);
-
-#define MT_EVENT_OF(iface) (((MT_EVENT *)*(void **)(iface))[0xB8 / 4])
 
 __declspec(dllexport) Entity * CreateEntity(char * name)
 {
@@ -45,7 +41,7 @@ dword MESSAGE_TERMINAL::Init(void * api)
         if (!m_88)
             return 0;
 
-        g_keytable = (MT_KEYTABLE *)MT_EVENT_OF(m_88)(m_88, 0xBD4, 3, 0, 0);
+        g_keytable = (MT_KEYTABLE *)VAPI_EVENT_OF(m_88)(m_88, 0xBD4, 3, 0, 0);
 
         m_serviceA = ((MT_API *)m_api)->v59(((MT_API *)m_api)->v50(), 2);
 
@@ -59,7 +55,7 @@ dword MESSAGE_TERMINAL::Init(void * api)
 
         m_flags |= 1;
 
-        m_50 = (dword)MT_EVENT_OF(m_88)(m_88, 0xBC5, 5, m_id, 0);
+        m_50 = (dword)VAPI_EVENT_OF(m_88)(m_88, 0xBC5, 5, m_id, 0);
         m_7A0 = m_50;
         m_7A8 = 0;
         m_7A4 = 0;
@@ -353,7 +349,9 @@ dword MESSAGE_TERMINAL::ProcessMessage(MESSAGE * message)
     if (head.type != 0x0E)
         return 0;
 
-    char * text = (char *)&message->argument;
+    MESSAGE_PAYLOAD_STRING * payload =
+        (MESSAGE_PAYLOAD_STRING *)&message->reserved;
+    char * text = payload->text;
 
     try
     {

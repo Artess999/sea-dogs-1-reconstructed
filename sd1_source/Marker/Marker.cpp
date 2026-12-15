@@ -43,7 +43,7 @@ dword MARKER::ProcessMessage(MESSAGE * message)
     if (message->head.type == 0x0E)
     {
         dword id = message->reserved;
-        char flag = *(char *)&message->argument;
+        char flag = (char)message->argument;
 
         if (flag)
         {

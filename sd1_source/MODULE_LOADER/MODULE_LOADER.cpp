@@ -7,10 +7,6 @@
 // vapi slot 0xB8 takes the interface pointer as its first stack argument and a
 // printf-style format ("ffl", "ll", "s", ...); it is reached through the
 // interface's own table, not as a thiscall member.
-typedef dword (__cdecl * API_EVENT)(void * api, dword cmd, dword target,
-                                    dword id, char * fmt, ...);
-
-#define API_EVENT_OF(iface) (((API_EVENT *)*(void **)(iface))[0xB8 / 4])
 
 // Set by Init, consumed by the first Realize: the world may only be populated
 // after the engine has finished creating the module. Lives at 0x10007800.
@@ -114,7 +110,7 @@ dword MODULE_LOADER::Realize(dword delta)
         if (entity)
             entity->Realize(1);
 
-        (API_EVENT_OF(m_world))(m_world, 0x0E, sun, 0, "ffl", 0, 0x40160000, 0, 0, -1);
+        (VAPI_EVENT_OF(m_world))(m_world, 0x0E, sun, 0, "ffl", 0, 0x40160000, 0, 0, -1);
 
         LOADER_VIEW * camera = (LOADER_VIEW *)m_world->v75(0);
 

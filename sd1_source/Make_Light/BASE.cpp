@@ -24,20 +24,18 @@ dword MAKE_LIGHT_BASE::Init(void * api)
 
 dword MAKE_LIGHT_BASE::Set6(dword a, dword b, dword c, dword d, dword e, dword f)
 {
-    float * values = (float *)&m_pos;
-
-    *(dword *)&values[0] = a;
-    *(dword *)&values[1] = b;
-    *(dword *)&values[2] = c;
-    *(dword *)&values[3] = d;
-    *(dword *)&values[4] = e;
-    *(dword *)&values[5] = f;
+    m_pos.bits[0] = a;
+    m_pos.bits[1] = b;
+    m_pos.bits[2] = c;
+    m_dir.bits[0] = d;
+    m_dir.bits[1] = e;
+    m_dir.bits[2] = f;
     return 1;
 }
 
 dword MAKE_LIGHT_BASE::SetValue(dword index, float value)
 {
-    ((float *)&m_pos)[index] = value;
+    m_pos.f[index] = value;
     return 1;
 }
 

@@ -8,13 +8,8 @@
 #include "vapi.h"
 #include "service.h"
 
-typedef dword (__cdecl * API_CMD)(void * api, dword cmd, dword a, dword b, dword c);
-#define API_CMD_OF(iface) (((API_CMD *)*(void **)(iface))[0xB4 / 4])
 
 // The vapi event entry (slot 0xB8): cdecl, api as its first stack argument.
-typedef dword (__cdecl * API_EVENT)(void * api, dword cmd, dword target,
-                                    dword id, char * fmt, ...);
-#define API_EVENT_OF(iface) (((API_EVENT *)*(void **)(iface))[0xB8 / 4])
 
 // The v1 spin widget: a value with min/max, two arrow buttons and a lazily
 // created edit-string child. Object is 0x104 bytes.
@@ -26,11 +21,11 @@ public:
     virtual ~WS_SPIN()
     {
         if ((long)m_FC2 > 0)
-            (API_CMD_OF(m_api))(m_api, 0x0C, 0, m_FC2, 0);
+            (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, m_FC2, 0);
         if ((long)m_btnLeft > 0)
-            (API_CMD_OF(m_api))(m_api, 0x0C, 0, m_btnLeft, 0);
+            (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, m_btnLeft, 0);
         if ((long)m_btnRight > 0)
-            (API_CMD_OF(m_api))(m_api, 0x0C, 0, m_btnRight, 0);
+            (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, m_btnRight, 0);
     }
 
     virtual dword Init(void * api);

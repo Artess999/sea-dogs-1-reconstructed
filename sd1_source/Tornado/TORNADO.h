@@ -12,10 +12,6 @@
 
 // vapi slot 0xB8: a printf-style cdecl event; the api pointer is passed as
 // the first stack argument (same shape as ADDRESS_MAKER / SHADER).
-typedef dword (__cdecl * API_EVENT)(void * api, dword cmd, dword target,
-                                    dword id, char * fmt, ...);
-
-#define API_EVENT_OF(iface) (((API_EVENT *)*(void ***)(iface))[0xB8 / 4])
 
 // Coordinator interface reached through v40(v42("coordinator", ...)): slot 15
 // (offset 0x3C) writes three floats for the requested index.

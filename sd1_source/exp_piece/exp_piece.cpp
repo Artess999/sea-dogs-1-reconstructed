@@ -57,13 +57,13 @@ dword EXP_PIECE::ProcessMessage(MESSAGE * message)
 
     if (head.type == 0x0E)
     {
-        dword * values = (dword *)&message->reserved;
-        m_34 = *values++;
-        memcpy(m_value, values, 6 * sizeof(float));
-        values += 6;
+        EXP_PIECE_MESSAGE_0E * payload =
+            (EXP_PIECE_MESSAGE_0E *)&message->reserved;
+        m_34 = payload->m_34;
+        memcpy(m_value, payload->value, 6 * sizeof(float));
 
-        float scale = *(float *)values++;
-        float spread = *(float *)values;
+        float scale = payload->scale;
+        float spread = payload->spread;
 
         float c1 = (float)cos(m_value[4]);
         float s1 = (float)sin(m_value[4]);
@@ -77,7 +77,7 @@ dword EXP_PIECE::ProcessMessage(MESSAGE * message)
         if (rand() & 1)
         {
             m_fire = m_api->v35("fire", 40, 0);
-            (EXP_EVENT_OF(m_api, 0xB8))(m_api, 0x0E, m_fire, 0, "lfff", m_id,
+            (VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_fire, 0, "lfff", m_id,
                                         (double)m_value[0], (double)m_value[0],
                                         (double)m_value[0]);
 
@@ -104,9 +104,12 @@ dword EXP_PIECE::ProcessMessage(MESSAGE * message)
 
 struct EXP_VEC
 {
-    float x;
-    float y;
-    float z;
+    union
+    {
+        struct { float x; float y; float z; };
+        float f[3];
+        dword bits[3];
+    };
 
     EXP_VEC() {}
     EXP_VEC(float _x, float _y, float _z)
@@ -170,7 +173,7 @@ dword EXP_PIECE::Realize(dword delta)
 
     float probe;
     float out[6];
-    float frac = m_service->v32((float *)&oldPos, (float *)&pos, &probe,
+    float frac = m_service->v32(oldPos.f, pos.f, &probe,
                                 &probe, &probe, out, 0x18, info);
     float f = frac;
 
@@ -184,7 +187,7 @@ dword EXP_PIECE::Realize(dword delta)
 
         if (speed > 1.0f)
         {
-            dword handle = (EXP_EVENT_OF(m_api, 0xBC))(m_api, 0x0E, 0, 0,
+            dword handle = (VAPI_EVENT_RET_OF(m_api))(m_api, 0x0E, 0, 0,
                                                        "lfff", (long)out[3],
                                                        (double)(oldPos.x + (pos.x - oldPos.x) * f),
                                                        (double)(oldPos.y + (pos.y - oldPos.y) * f),
@@ -192,7 +195,10 @@ dword EXP_PIECE::Realize(dword delta)
             m_api->v34("fire", 40, handle);
         }
 
-        EXP_VEC & normal = *(EXP_VEC *)out;
+        EXP_VEC normal;
+        normal.x = out[0];
+        normal.y = out[1];
+        normal.z = out[2];
 
         vel = vel * factor;
 
@@ -208,8 +214,8 @@ dword EXP_PIECE::Realize(dword delta)
 
     if (pos.y < 0.0f || m_timer < -1004000)
     {
-        (EXP_EVENT_OF(m_api, 0xB4))(m_api, 0x0C, 0, (word)m_id, 0);
-        dword handle = (EXP_EVENT_OF(m_api, 0xBC))(m_api, 0x0E, 0, 0, "ff",
+        (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, (word)m_id, 0);
+        dword handle = (VAPI_EVENT_RET_OF(m_api))(m_api, 0x0E, 0, 0, "ff",
                                                    (double)m_value[0],
                                                    (double)m_value[2]);
         m_api->v34("fountain", 40, handle);
@@ -219,7 +225,7 @@ dword EXP_PIECE::Realize(dword delta)
     {
         if (m_fire != -1)
         {
-            (EXP_EVENT_OF(m_api, 0xB8))(m_api, 0x0E, m_fire, 0, "lfff", -1,
+            (VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_fire, 0, "lfff", -1,
                                         (double)m_value[0],
                                         (double)m_value[1],
                                         (double)m_value[2]);

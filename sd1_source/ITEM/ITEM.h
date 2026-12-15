@@ -7,11 +7,31 @@
 #include "vapi.h"
 #include "service.h"
 
+// Type 0x0E payload (message +0x10): two ids, three node offsets and the six
+// floats of the 0xB8 "lfffffff" event.
+struct ITEM_MESSAGE_0E
+{
+    dword m_158;            // +0x00 (= message +0x10)
+    dword m_15C;            // +0x04 (= message +0x14)
+    dword m_140[3];         // +0x08 .. +0x13 (= message +0x18..0x20)
+    float values[6];        // +0x14 .. +0x2B (= message +0x24..0x38)
+};
+
+// Type 0x15 payload (message +0x10): two destination pointers.
+struct ITEM_MESSAGE_15
+{
+    dword * out0;           // +0x00 (= message +0x10)
+    dword * out1;           // +0x04 (= message +0x14)
+};
+
 struct ITEM_VEC3
 {
-    float x;
-    float y;
-    float z;
+    union
+    {
+        struct { float x; float y; float z; };
+        float f[3];
+        dword bits[3];
+    };
 };
 
 // The engine object VAPI::v40 resolves a handle to: a dword target at +0x04,
@@ -30,11 +50,6 @@ struct ITEM_NODE
 
 // vapi slot 0xB4/0xB8 take the interface pointer as their first stack argument
 // and a printf-style format; they are reached through the interface's table.
-typedef dword (__cdecl * ITEM_EVENT)(void * api, dword cmd, dword target,
-                                     dword id, char * fmt, ...);
-
-#define ITEM_EVENT_B4(iface) (((ITEM_EVENT *)*(void ***)(iface))[0xB4 / 4])
-#define ITEM_EVENT_B8(iface) (((ITEM_EVENT *)*(void ***)(iface))[0xB8 / 4])
 
 class ITEM_BASE : public Entity
 {
@@ -82,7 +97,7 @@ public:
     virtual dword ProcessMessage(MESSAGE * message);
     virtual ~ITEM()
     {
-        (ITEM_EVENT_B4(m_api))(m_api, 0x0C, 0, m_164, 0);
+        (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, m_164, 0);
     }
 
     dword    m_158;        // +0x158 item selector

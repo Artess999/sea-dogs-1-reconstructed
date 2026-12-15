@@ -164,7 +164,7 @@ dword DEMOLOGIC::f5(dword a, dword b, dword c)
 
         if (ev)
         {
-            (API_EVENT_OF(ev))(ev, 0xBB9, 5, 0, "ss",
+            (VAPI_EVENT_OF(ev))(ev, 0xBB9, 5, 0, "ss",
                                strlen("menu") + 1, "menu",
                                strlen(" ") + 1, " ");
         }
@@ -252,7 +252,7 @@ dword DEMOLOGIC::Load(const char * name)
             f.read((char *)&sunValue, 4);
 
             long sun = m_api->v42("sun", 0);
-            (API_EVENT_OF(m_api))(m_api, 0x0E, sun, 0, "ffl",
+            (VAPI_EVENT_OF(m_api))(m_api, 0x0E, sun, 0, "ffl",
                                   (double)sunValue, 0, 0, -1);
         }
         else
@@ -322,7 +322,7 @@ dword DEMOLOGIC::Load(const char * name)
                         ship->ship = logic;
 
                         double value = (rec.flag & 1) ? 0.1f : 0.0f;
-                        (API_EVENT_OF(m_api))(m_api, 0x0E, shipId, 0, "f",
+                        (VAPI_EVENT_OF(m_api))(m_api, 0x0E, shipId, 0, "f",
                                               value);
                         m_shipCount++;
                     }
@@ -334,7 +334,7 @@ dword DEMOLOGIC::Load(const char * name)
                 if (islandId >= 0)
                 {
                     m_islandIds[m_islandCount] = islandId;
-                    (API_EVENT_OF(m_api))(m_api, 0x0E, islandId, 0, "s",
+                    (VAPI_EVENT_OF(m_api))(m_api, 0x0E, islandId, 0, "s",
                                           strlen(rec.name), rec.name);
 
                     DEMO_ISLAND_DATA * island =
@@ -384,7 +384,7 @@ dword DEMOLOGIC::Load(const char * name)
             }
             else if (rec.type == 2)
             {
-                (API_EVENT_OF(m_api))(m_api, 0x0E, m_camera, 0, "ffffff",
+                (VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_camera, 0, "ffffff",
                                       (double)rec.f[0], (double)rec.f[1],
                                       (double)rec.f[2], (double)rec.f[3],
                                       (double)rec.f[4], (double)rec.f[5]);
@@ -492,7 +492,7 @@ dword DEMOLOGIC::Realize(dword delta)
         void * ev = m_api->v60((void *)-1);
         if (ev)
         {
-            (API_EVENT_OF(ev))(ev, 0xBB9, 5, 0, "ss",
+            (VAPI_EVENT_OF(ev))(ev, 0xBB9, 5, 0, "ss",
                                strlen("menu") + 1, "menu",
                                strlen(" ") + 1, " ");
         }

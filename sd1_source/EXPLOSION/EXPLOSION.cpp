@@ -170,7 +170,7 @@ dword EXPLOSION::ProcessMessage(MESSAGE * message)
         m_origin.y += d.y * 0.1f;
         m_origin.z += d.z * 0.1f;
 
-        m_service2->v01("eboom", (float *)&m_origin, 0);
+        m_service2->v01("eboom", m_origin.f, 0);
     }
     return 1;
 }
@@ -197,7 +197,7 @@ dword EXPLOSION::Realize(dword delta)
     }
 
     if (alive == 0 && m_A0 < 0)
-        (API_CMD_OF(m_api))(m_api, 0x0C, 0, (word)m_id, 0);
+        (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, (word)m_id, 0);
 
     return 1;
 }

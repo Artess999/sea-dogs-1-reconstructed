@@ -32,20 +32,18 @@ dword FAKELS_GROUP_BASE::ProcessMessage(MESSAGE * message)
 
 dword FAKELS_GROUP_BASE::Set6(dword a, dword b, dword c, dword d, dword e, dword f)
 {
-    float * values = (float *)&m_pos;
-
-    *(dword *)&values[0] = a;
-    *(dword *)&values[1] = b;
-    *(dword *)&values[2] = c;
-    *(dword *)&values[3] = d;
-    *(dword *)&values[4] = e;
-    *(dword *)&values[5] = f;
+    m_bits[0] = a;
+    m_bits[1] = b;
+    m_bits[2] = c;
+    m_bits[3] = d;
+    m_bits[4] = e;
+    m_bits[5] = f;
     return 1;
 }
 
 dword FAKELS_GROUP_BASE::SetValue(dword index, float value)
 {
-    ((float *)&m_pos)[index] = value;
+    m_value[index] = value;
     return 1;
 }
 
@@ -114,29 +112,23 @@ dword FAKELS_GROUP::ProcessMessage(MESSAGE * message)
     {
         memset(name, 0, 64);
 
-        char * p = (char *)&message->argument;
-        memcpy(tag, p, 3);
+        FGROUP_MESSAGE_0E * payload =
+            (FGROUP_MESSAGE_0E *)&message->argument;
+        memcpy(tag, payload->tag, 3);
         tag[3] = 0;
 
-        p += 3;
-        dword len = *(dword *)p;
-        p += 4;
-        memcpy(name, p, len);
-        p += len;
+        dword len = payload->len;
+        memcpy(name, payload->name, len);
 
-        valA = *(dword *)p;
-        p += 4;
-        valB = *(dword *)p;
-        p += 4;
-        valC = *(dword *)p;
-        p += 4;
-        valD = *(dword *)p;
-        p += 4;
-        valE = *(dword *)p;
-        p += 4;
-        m_model = *(dword *)p;
-        p += 4;
-        m_5FC = *(float *)p;
+        FGROUP_MESSAGE_TAIL * tail =
+            (FGROUP_MESSAGE_TAIL *)&payload->name[len];
+        valA = tail->valA;
+        valB = tail->valB;
+        valC = tail->valC;
+        valD = tail->valD;
+        valE = tail->valE;
+        m_model = tail->model;
+        m_5FC = tail->m_5FC;
 
         m_5F0 = m_renderer->v06(name);
         if (m_5F0 < 0)
@@ -146,7 +138,7 @@ dword FAKELS_GROUP::ProcessMessage(MESSAGE * message)
         FGROUP_FRAME * frame;
         for (long i = 0; i < frames; ++i)
         {
-            frame = (FGROUP_FRAME *)m_renderer->v21((float *)&out1, (float *)&out2, m_model, i);
+            frame = (FGROUP_FRAME *)m_renderer->v21(&out1, &out2, m_model, i);
             if (strncmp(frame->name, tag, 3) != 0)
                 continue;
 
@@ -229,7 +221,7 @@ dword FAKELS_GROUP::Realize(dword delta)
             if (m_state[i])
             {
                 FGROUP_FRAME * frame = (FGROUP_FRAME *)m_renderer->v21(
-                    (float *)&out1, (float *)&out2, m_model, m_state[i]);
+                    &out1, &out2, m_model, m_state[i]);
                 float * matrix = frame->matrix;
                 float * scale = out1;
                 FGROUP_POINT pt;

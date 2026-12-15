@@ -10,9 +10,6 @@ static float g_height = 0.0f;
 
 // vapi slot 0xB8 takes the interface pointer as its first stack argument and a
 // printf-style format ("l", "ll", "s"); reached through the interface's table.
-typedef dword (__cdecl * API_EVENT)(void * api, dword cmd, dword target,
-                                    dword id, char * fmt, ...);
-#define API_EVENT_OF(iface) (((API_EVENT *)*(void **)(iface))[0xB8 / 4])
 
 __declspec(dllexport) Entity * CreateEntity(char * name)
 {
@@ -67,7 +64,7 @@ dword WS_SLIDER::Init(void * api)
     m_child = m_api->v35("ws_background", 0x40, 0);
     m_flags = 0;
 
-    (API_EVENT_OF(m_api))(m_api, 0x385, m_child, (dword)-1, "l", 2);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_child, (dword)-1, "l", 2);
 
     m_api->v62(1, m_id, 2);
 
@@ -230,7 +227,7 @@ dword WS_SLIDER::SetValue(long value)
     void * target = m_108;
 
     if (target)
-        return (API_EVENT_OF(target))(target, 0x38D, m_FC, m_id, "ll", v, target);
+        return (VAPI_EVENT_OF(target))(target, 0x38D, m_FC, m_id, "ll", v, target);
 }
 
 void WS_SLIDER::TrackPoint(POINT * point)
@@ -292,7 +289,7 @@ void WS_SLIDER::SetText()
 
     m_fillRect.bottom = m_rect.bottom / (float)m_height;
 
-    (API_EVENT_OF(m_api))(m_api, 0x387, m_child, m_id, "s", 16, &m_fillRect);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_child, m_id, "s", 16, &m_fillRect);
 }
 
 dword WS_SLIDER::ProcessMessage(MESSAGE * message)
@@ -303,31 +300,31 @@ dword WS_SLIDER::ProcessMessage(MESSAGE * message)
         return (dword)-1;
 
     MESSAGE_HEAD msg = message->head;
-    dword * arg = &message->reserved;
+    MESSAGE_PAYLOAD * payload = (MESSAGE_PAYLOAD *)&message->reserved;
 
     switch ((long)msg.type)
     {
     case 0x0D:
     {
-        long value = (long)*arg++;
+        long value = (long)payload->range.value;
         if ((dword)(msg.id - 16) > 4)
         {
-            m_min = (long)arg[0];
-            m_max = (long)arg[1];
+            m_min = (long)payload->range.min;
+            m_max = (long)payload->range.max;
         }
         SetValue(value);
         return 0;
     }
 
     case 0x385:
-        m_flags = *arg;
-        (API_EVENT_OF(m_api))(m_api, 0x385, m_child, m_id, "l", m_flags);
+        m_flags = payload->word.word0;
+        (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_child, m_id, "l", m_flags);
         SetText();
         return 0;
 
     case 0x387:
-        m_fillRect = *(RECT_F *)&arg[1];
-        m_rect = *(RECT_F *)&arg[1];
+        m_fillRect = payload->rect.rect;
+        m_rect = payload->rect.rect;
 
         m_rect.left = m_rect.left * (float)m_width + m_width * 0.00875;
         m_rect.right = m_rect.right * (float)m_width - m_width * 0.00875;
@@ -341,16 +338,16 @@ dword WS_SLIDER::ProcessMessage(MESSAGE * message)
 
     case 0x388:
     {
-        long len = (long)*arg++;
+        long len = (long)payload->string.length;
 
         if (len >= 0x104)
             len = 0x103;
 
         memset(text, 0, 0x104);
-        memcpy(text, arg, len);
+        memcpy(text, payload->string.text, len);
 
 
-        (API_EVENT_OF(m_api))(m_api, 0x388, m_child, m_id, "s",
+        (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_child, m_id, "s",
                               strlen(text) + 1, text);
 
         m_flags |= 4;
@@ -358,8 +355,8 @@ dword WS_SLIDER::ProcessMessage(MESSAGE * message)
     }
 
     case 0x38A:
-        m_FC = arg[0];
-        m_108 = (void *)arg[1];
+        m_FC = payload->word.word0;
+        m_108 = (void *)payload->word.word1;
         return 0;
 
     case 0x38E:

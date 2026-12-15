@@ -33,20 +33,18 @@ dword FIRE_BASE::ProcessMessage(MESSAGE * message)
 
 dword FIRE_BASE::Set6(dword a, dword b, dword c, dword d, dword e, dword f)
 {
-    float * values = (float *)&m_pos;
-
-    *(dword *)&values[0] = a;
-    *(dword *)&values[1] = b;
-    *(dword *)&values[2] = c;
-    *(dword *)&values[3] = d;
-    *(dword *)&values[4] = e;
-    *(dword *)&values[5] = f;
+    m_pos.bits[0] = a;
+    m_pos.bits[1] = b;
+    m_pos.bits[2] = c;
+    m_dir.bits[0] = d;
+    m_dir.bits[1] = e;
+    m_dir.bits[2] = f;
     return 1;
 }
 
 dword FIRE_BASE::SetValue(dword index, float value)
 {
-    ((float *)&m_pos)[index] = value;
+    m_pos.f[index] = value;
     return 1;
 }
 
@@ -97,15 +95,15 @@ dword FIRE::ProcessMessage(MESSAGE * message)
 
     if (head.type == 0x0E)
     {
-        dword * values = (dword *)&message->reserved;
+        FIRE_MESSAGE_0E * payload = (FIRE_MESSAGE_0E *)&message->reserved;
 
-        m_20 = *values++;
+        m_20 = payload->m_20;
         if (m_20 == (dword)-1)
             m_timer = -1;
 
-        m_pos.x = *(float *)values++;
-        m_pos.y = *(float *)values++;
-        m_pos.z = *(float *)values;
+        m_pos.x = payload->x;
+        m_pos.y = payload->y;
+        m_pos.z = payload->z;
 
         FIRE_NODE * node = (FIRE_NODE *)((VAPI *)m_api)->v40(m_20);
         if (node)
@@ -245,7 +243,7 @@ dword FIRE::Realize(dword delta)
     }
 
     if (alive == 0 && m_timer < 0)
-        (API_CMD_OF(m_api))(m_api, 0x0C, 0, (word)m_id, 0);
+        (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, (word)m_id, 0);
 
     return 1;
 }

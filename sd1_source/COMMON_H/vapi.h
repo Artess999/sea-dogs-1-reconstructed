@@ -3,6 +3,35 @@
 
 #include "d_types.h"
 
+// The engine interface's raw dispatch table. Unlike the thiscall methods of
+// VAPI below, the entries at +0xB4/+0xB8/+0xBC are __cdecl functions that
+// receive the interface pointer as their first stack argument.
+typedef dword (__cdecl * VAPI_DISPATCH_CMD)(void * api, dword cmd, dword a,
+                                            dword b, dword c);
+typedef dword (__cdecl * VAPI_DISPATCH_EVENT)(void * api, dword cmd,
+                                              dword target, dword id,
+                                              char * fmt, ...);
+
+struct VAPI_DISPATCH_TABLE
+{
+    void * unk_00[0xB4 / 4];          // +0x000 .. +0x0B3
+    VAPI_DISPATCH_CMD cmd;            // +0x0B4
+    VAPI_DISPATCH_EVENT event;        // +0x0B8
+    VAPI_DISPATCH_EVENT eventRet;     // +0x0BC
+};
+
+struct VAPI_DISPATCH_OBJECT
+{
+    VAPI_DISPATCH_TABLE * table;      // +0x000
+};
+
+#define VAPI_CMD_OF(iface) \
+    (((VAPI_DISPATCH_OBJECT *)(iface))->table->cmd)
+#define VAPI_EVENT_OF(iface) \
+    (((VAPI_DISPATCH_OBJECT *)(iface))->table->event)
+#define VAPI_EVENT_RET_OF(iface) \
+    (((VAPI_DISPATCH_OBJECT *)(iface))->table->eventRet)
+
 // The v1 engine interface object. The slot order is the reference order;
 // only the slots the module calls need a real signature. Slots 1..64:
 //   0 = virtual destructor, so slot N is at vtable offset N*4.

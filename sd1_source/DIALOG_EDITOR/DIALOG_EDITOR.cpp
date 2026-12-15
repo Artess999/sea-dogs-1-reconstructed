@@ -4,10 +4,6 @@
 
 // vapi slot 0xB8 takes the interface pointer as its first stack argument and a
 // printf-style format; it is reached through the interface's own table.
-typedef dword (__cdecl * API_EVENT)(void * api, dword cmd, dword target,
-                                    dword id, char * fmt, ...);
-
-#define API_EVENT_OF(iface) (((API_EVENT *)*(void **)(iface))[0xB8 / 4])
 
 static WIDGET_OBJECT * g_widget = 0;
 static char * g_exit = " Exit ";
@@ -120,7 +116,7 @@ dword DIALOG_EDITOR::f5(dword msg, dword wparam, dword lparam)
     (void)lparam;
 
     if (msg == 0x100 && wparam == 0x1B)
-        (API_EVENT_OF(m_extra))(m_extra, 0x391, 3, m_04, 0);
+        (VAPI_EVENT_OF(m_extra))(m_extra, 0x391, 3, m_04, 0);
 
     return 0;
 }
@@ -150,7 +146,7 @@ dword DIALOG_EDITOR::ProcessMessage(MESSAGE * message)
 
             wsprintfA(path, "resource\\ini\\dialogs\\%s", m_file);
 
-            (API_EVENT_OF(m_api))(m_api, 8, m_terminal, m_04, "s",
+            (VAPI_EVENT_OF(m_api))(m_api, 8, m_terminal, m_04, "s",
                                   strlen(path) + 1, path);
 
             BuildMenu();
@@ -158,7 +154,7 @@ dword DIALOG_EDITOR::ProcessMessage(MESSAGE * message)
         }
 
         if (head.command == (dword)m_hmenu && reserved == 1)
-            (API_EVENT_OF(m_extra))(m_extra, 0x391, 3, m_04, 0);
+            (VAPI_EVENT_OF(m_extra))(m_extra, 0x391, 3, m_04, 0);
         return 0;
     }
 
@@ -190,15 +186,15 @@ int DIALOG_EDITOR::BuildMenu()
 
     m_hmenu = m_api->v35("ws_hmenu", 0x41, 0);
 
-    (API_EVENT_OF(m_api))(m_api, 0x385, m_hmenu, (dword)-1, "l", 0x83);
-    (API_EVENT_OF(m_api))(m_api, 0x387, m_hmenu, (dword)-1, "s", 0x10, rect);
-    (API_EVENT_OF(m_api))(m_api, 0x38A, m_hmenu, (dword)-1, "ll", m_04, m_api);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_hmenu, (dword)-1, "l", 0x83);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_hmenu, (dword)-1, "s", 0x10, rect);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_hmenu, (dword)-1, "ll", m_04, m_api);
 
     wsprintfA(g_status, " [ %s ] ", m_file);
 
-    (API_EVENT_OF(m_api))(m_api, 0x38B, m_hmenu, (dword)-1, "s",
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_hmenu, (dword)-1, "s",
                           strlen(g_status) + 1, g_status);
-    (API_EVENT_OF(m_api))(m_api, 0x38B, m_hmenu, (dword)-1, "s",
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_hmenu, (dword)-1, "s",
                           strlen(g_exit) + 1, g_exit);
 
     return 1;
@@ -217,14 +213,14 @@ long DIALOG_EDITOR::BuildList(long old, RECT_F rect, char * group, char * filter
 
     long list = m_api->v35("ws_list", 0x80, 0);
 
-    (API_EVENT_OF(m_api))(m_api, 0x385, list, m_04, "l", 7);
-    (API_EVENT_OF(m_api))(m_api, 0x387, list, m_04, "s", 0x10, &local);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x385, list, m_04, "l", 7);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x387, list, m_04, "s", 0x10, &local);
 
     wsprintfA(path, "%s\\%s", group, filter);
 
-    (API_EVENT_OF(m_api))(m_api, 0x388, list, m_04, "s", strlen(path) + 1,
+    (VAPI_EVENT_OF(m_api))(m_api, 0x388, list, m_04, "s", strlen(path) + 1,
                           path);
-    (API_EVENT_OF(m_api))(m_api, 0x38A, list, m_04, "ll", m_04, m_api);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, list, m_04, "ll", m_04, m_api);
 
     long trim = strlen(filter) - 1;
     wsprintfA(FileName, "RESOURCE\\ini\\%s\\%s", group, filter);
@@ -235,7 +231,7 @@ long DIALOG_EDITOR::BuildList(long old, RECT_F rect, char * group, char * filter
         strcpy(FileName, findData.cFileName);
         FileName[strlen(FileName) - trim] = 0;
 
-        (API_EVENT_OF(m_api))(m_api, 0x38B, list, m_04, "s",
+        (VAPI_EVENT_OF(m_api))(m_api, 0x38B, list, m_04, "s",
                               strlen(FileName) + 1, FileName);
 
         while (FindNextFileA(hFind, &findData))
@@ -243,7 +239,7 @@ long DIALOG_EDITOR::BuildList(long old, RECT_F rect, char * group, char * filter
             strcpy(FileName, findData.cFileName);
             FileName[strlen(FileName) - trim] = 0;
 
-            (API_EVENT_OF(m_api))(m_api, 0x38B, list, m_04, "s",
+            (VAPI_EVENT_OF(m_api))(m_api, 0x38B, list, m_04, "s",
                                   strlen(FileName) + 1, FileName);
         }
 

@@ -86,18 +86,17 @@ dword CANCLOUDS::ProcessMessage(MESSAGE * message)
     if (!message)
         return 0;
 
-    dword * values;
+    CANCLOUDS_MSG * payload = (CANCLOUDS_MSG *)message;
     MESSAGE_HEAD head = message->head;
 
     if (head.type == 0x0E)
     {
-        values = (dword *)&message->reserved;
-        m_8C = *(float *)values++;
-        m_90 = *(float *)values++;
-        m_94 = *(float *)values++;
+        m_8C = payload->x;
+        m_90 = payload->y;
+        m_94 = payload->z;
 
-        float angle = *((float *)values + 1);
-        float radius = *(float *)values;
+        float angle = payload->angle;
+        float radius = payload->radius;
 
         m_98 = (float)sin(angle) * (float)cos(radius);
         m_9C = -(float)sin(radius);
@@ -213,6 +212,6 @@ dword CANCLOUDS::Realize(dword delta)
     }
 
     if (alive == 0 && m_A8 < 0)
-        (API_CMD_OF(m_api))(m_api, 0x0C, 0, (word)m_04, &g_eventData);
+        (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, (word)m_04, (dword)&g_eventData);
     return 0;
 }

@@ -22,9 +22,12 @@ struct FAKEL2_VEC3
         z = az;
     }
 
-    float x;
-    float y;
-    float z;
+    union
+    {
+        struct { float x; float y; float z; };
+        float f[3];
+        dword bits[3];
+    };
 };
 
 // The frame record SERVICE::v21 fills: the position at +0x14, the frame name
@@ -130,7 +133,7 @@ public:
     FAKEL2_NODE *   m_node;    // +0x178
     FAKEL2_TARGET * m_target;  // +0x17C
     float * m_matrix;      // +0x180 frame matrix SERVICE::v21 returns
-    void *  m_scale;       // +0x184 first v21 output
+    float * m_scale;       // +0x184 first v21 output
     VAPI *    m_api;       // +0x188
     SERVICE * m_service1;  // +0x18C
     SERVICE * m_service2;  // +0x190

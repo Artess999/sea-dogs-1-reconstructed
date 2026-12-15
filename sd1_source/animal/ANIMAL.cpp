@@ -21,20 +21,18 @@ dword ANIMAL_BASE::Init(void * api)
 
 dword ANIMAL_BASE::Set6(dword a, dword b, dword c, dword d, dword e, dword f)
 {
-    float * values = (float *)&m_pos;
-
-    *(dword *)&values[0] = a;
-    *(dword *)&values[1] = b;
-    *(dword *)&values[2] = c;
-    *(dword *)&values[3] = d;
-    *(dword *)&values[4] = e;
-    *(dword *)&values[5] = f;
+    m_pos.bits[0] = a;
+    m_pos.bits[1] = b;
+    m_pos.bits[2] = c;
+    m_angle.bits[0] = d;
+    m_angle.bits[1] = e;
+    m_angle.bits[2] = f;
     return 1;
 }
 
 dword ANIMAL_BASE::SetValue(dword index, float value)
 {
-    ((float *)&m_pos)[index] = value;
+    m_pos.f[index] = value;
     return 1;
 }
 
@@ -134,7 +132,7 @@ dword ANIMAL::Realize(dword delta)
         ANIMAL_VEC3 pos(m_B4[0], m_B4[1], m_B4[2]);
         ANIMAL_VEC3 at = pos;
 
-        m_service2->v01("seal", (float *)&at, 0);
+        m_service2->v01("seal", at.f, 0);
     }
 
     m_160 += delta;
@@ -175,8 +173,10 @@ dword ANIMAL::ProcessMessage(MESSAGE * message)
 
     if (head.type == 0x0E)
     {
-        m_pos.x = m_18C = *(float *)&message->reserved;
-        m_pos.z = m_190 = *(float *)&message->argument;
+        ANIMAL_MESSAGE_0E * payload =
+            (ANIMAL_MESSAGE_0E *)&message->reserved;
+        m_pos.x = m_18C = payload->x;
+        m_pos.z = m_190 = payload->z;
     }
     return 1;
 }

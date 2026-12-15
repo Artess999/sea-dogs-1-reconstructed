@@ -32,20 +32,18 @@ dword FAKEL_BASE::ProcessMessage(MESSAGE * message)
 
 dword FAKEL_BASE::Set6(dword a, dword b, dword c, dword d, dword e, dword f)
 {
-    float * values = (float *)&m_pos;
-
-    *(dword *)&values[0] = a;
-    *(dword *)&values[1] = b;
-    *(dword *)&values[2] = c;
-    *(dword *)&values[3] = d;
-    *(dword *)&values[4] = e;
-    *(dword *)&values[5] = f;
+    m_pos.bits[0] = a;
+    m_pos.bits[1] = b;
+    m_pos.bits[2] = c;
+    m_dir.bits[0] = d;
+    m_dir.bits[1] = e;
+    m_dir.bits[2] = f;
     return 1;
 }
 
 dword FAKEL_BASE::SetValue(dword index, float value)
 {
-    ((float *)&m_pos)[index] = value;
+    m_pos.f[index] = value;
     return 1;
 }
 
@@ -122,14 +120,14 @@ dword FAKEL::ProcessMessage(MESSAGE * message)
         return -1;
 
     MESSAGE_HEAD head = message->head;
-    dword * values = (dword *)&message->reserved;
+    FAKEL_MESSAGE_0E * payload = (FAKEL_MESSAGE_0E *)&message->reserved;
 
     if (head.type == 0x0E)
     {
-        m_pos.x = *(float *)values++;
+        m_pos.x = payload->x;
         m_dir.x = 0.0f;
-        m_pos.y = *(float *)values++;
-        m_pos.z = *(float *)values;
+        m_pos.y = payload->y;
+        m_pos.z = payload->z;
         m_dir.y = 1.0f;
         m_dir.z = 0.0f;
         m_16C = 0.07f;

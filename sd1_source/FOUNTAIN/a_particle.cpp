@@ -10,10 +10,10 @@ void FOUNTAIN_PARTICLE::Setup(float px, float py, int ptype,
     {
         field18 = coord->GetFloat(3);
         field1C = (float)coord->GetInt(0) * 0.0039215689f;
-        coord->GetVec3(2, (FOUNTAIN_VEC3 *)&r);
+        coord->GetVec3(2, &colour);
 
         float scale = coord->GetFloat(2);
-        FOUNTAIN_VEC3 * color = (FOUNTAIN_VEC3 *)&r;
+        FOUNTAIN_VEC3 * color = &colour;
         color->x = scale * color->x;
         color->y = scale * color->y;
         color->z = scale * color->z;
@@ -24,7 +24,7 @@ void FOUNTAIN_PARTICLE::Setup(float px, float py, int ptype,
     else
     {
         FOUNTAIN_VEC3 white = { 255.0f, 255.0f, 255.0f };
-        *(FOUNTAIN_VEC3 *)&r = white;
+        colour = white;
         field18 = 0.0f;
         field1C = 0.0f;
     }

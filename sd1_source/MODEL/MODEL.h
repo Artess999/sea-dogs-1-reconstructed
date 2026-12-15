@@ -13,9 +13,12 @@
 // CreateState. Object size is 0x160.
 struct MODEL_VEC3
 {
-    float x;
-    float y;
-    float z;
+    union
+    {
+        struct { float x; float y; float z; };
+        float f[3];
+        dword bits[3];
+    };
 };
 
 // The payload the model messages carry: the reserved dword at +0x10, then

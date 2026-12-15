@@ -7,6 +7,14 @@
 #include "vapi.h"
 #include "service.h"
 
+// Type 0x0E payload (message +0x10): the fly position.
+struct FLY_MESSAGE_0E
+{
+    float x;                // +0x00 (= message +0x10)
+    float y;                // +0x04 (= message +0x14)
+    float z;                // +0x08 (= message +0x18)
+};
+
 // FLY.dll: a swarm of 32 particles circling a target node. Same two-class frame
 // as FAKEL: the default base (the nine Entity slots plus the two value setters,
 // object prefix 0x158) and the instance the factory returns (overrides Init,
@@ -24,7 +32,12 @@ struct FLY_PARTICLE
 // centre the distance test uses.
 struct FLY_VEC3
 {
-    float x, y, z;
+    union
+    {
+        struct { float x, y, z; };
+        float f[3];
+        dword bits[3];
+    };
 };
 
 struct FLY_NODE
@@ -62,8 +75,16 @@ public:
     float m_134;           // +0x134
     dword m_138;           // +0x138
     dword m_13C;           // +0x13C
-    float m_pos[3];        // +0x140 .. +0x14B
-    float m_dir[3];        // +0x14C .. +0x157
+    union
+    {
+        struct
+        {
+            float m_pos[3];        // +0x140 .. +0x14B
+            float m_dir[3];        // +0x14C .. +0x157
+        };
+        float m_value[6];
+        dword m_bits[6];
+    };
 };
 
 class FLY : public FLY_BASE

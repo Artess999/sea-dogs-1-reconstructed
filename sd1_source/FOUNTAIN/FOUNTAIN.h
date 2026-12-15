@@ -8,6 +8,13 @@
 #include "vapi.h"
 #include "service.h"
 
+// Type 0x0E payload (message +0x10): the two fountain spawn coordinates.
+struct FOUNTAIN_MESSAGE_0E
+{
+    float x;                // +0x00 (= message +0x10)
+    float z;                // +0x04 (= message +0x14)
+};
+
 // FOUNTAIN.dll: a sea fountain particle emitter. One entity (0xE0 bytes)
 // spawns 44-byte particle records on message type 0x0E and draws them as
 // two textured meshes (8 splash triangles + 8 fan triangles) through a
@@ -15,9 +22,12 @@
 
 struct FOUNTAIN_VEC3
 {
-    float x;
-    float y;
-    float z;
+    union
+    {
+        struct { float x; float y; float z; };
+        float f[3];
+        dword bits[3];
+    };
 };
 
 // The coordinator entity interface, as reached through VAPI v42/v40:
@@ -74,9 +84,16 @@ struct FOUNTAIN_PARTICLE
     float age;          // +0x14 0..1
     float field18;      // +0x18 coordinator float 3 (speed/scale)
     float field1C;      // +0x1C coordinator int 0 / 255 (fade cap)
-    float r;            // +0x20
-    float g;            // +0x24
-    float b;            // +0x28
+    union
+    {
+        struct
+        {
+            float r;    // +0x20
+            float g;    // +0x24
+            float b;    // +0x28
+        };
+        FOUNTAIN_VEC3 colour; // +0x20 .. +0x2B
+    };
 
     void Setup(float px, float py, int ptype, FOUNTAIN_COORD * coord);
     void Update(float delta, float camX, float camZ);

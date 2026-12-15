@@ -8,10 +8,6 @@
 #include "vapi.h"
 #include "service.h"
 
-typedef dword (__cdecl * API_EVENT)(void * api, dword cmd, dword target,
-                                    dword id, char * fmt, ...);
-
-#define API_EVENT_OF(iface) (((API_EVENT *)*(void ***)(iface))[0xB8 / 4])
 
 // The 0x64-byte view descriptor passed to v68 in Init.
 struct DEMOLOGIC_VIEW

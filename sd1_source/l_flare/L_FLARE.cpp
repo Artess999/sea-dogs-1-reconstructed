@@ -120,7 +120,7 @@ dword L_FLARE::f4(dword a, dword b)
 
     if (m_sun.y < 0.0f || zdir < 0.0f || proj.x < 0.0f ||
         proj.x > widthf || proj.y < 0.0f || height < proj.y ||
-        m_renderer->v32((float *)&start, (float *)&end, &probe, &probe,
+        m_renderer->v32(start.f, end.f, &probe, &probe,
                         &probe, out, 3, 0) <= 1.0f)
     {
         m_fade = m_fade - m_step * 3.0f;
@@ -281,17 +281,16 @@ dword L_FLARE::ProcessMessage(MESSAGE * message)
     if (!message)
         return (dword)-1;
 
-    dword * values = (dword *)&message->reserved;
+    LFLARE_MESSAGE_0E * payload =
+        (LFLARE_MESSAGE_0E *)&message->reserved;
     MESSAGE_HEAD head = message->head;
 
     if (head.type == 0x0E)
     {
-        values++;
-        m_sun.x = *(float *)&values[0];
-        values++;
+        m_sun.x = payload->x;
         m_sunValid = 1;
-        m_sun.y = *(float *)&values[0];
-        m_sun.z = *(float *)&values[1];
+        m_sun.y = payload->y;
+        m_sun.z = payload->z;
     }
     return 1;
 }

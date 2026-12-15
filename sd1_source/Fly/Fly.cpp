@@ -33,20 +33,18 @@ dword FLY_BASE::ProcessMessage(MESSAGE * message)
 
 dword FLY_BASE::Set6(dword a, dword b, dword c, dword d, dword e, dword f)
 {
-    float * values = (float *)m_pos;
-
-    *(dword *)&values[0] = a;
-    *(dword *)&values[1] = b;
-    *(dword *)&values[2] = c;
-    *(dword *)&values[3] = d;
-    *(dword *)&values[4] = e;
-    *(dword *)&values[5] = f;
+    m_bits[0] = a;
+    m_bits[1] = b;
+    m_bits[2] = c;
+    m_bits[3] = d;
+    m_bits[4] = e;
+    m_bits[5] = f;
     return 1;
 }
 
 dword FLY_BASE::SetValue(dword index, float value)
 {
-    m_pos[index] = value;
+    m_value[index] = value;
     return 1;
 }
 
@@ -123,12 +121,12 @@ dword FLY::ProcessMessage(MESSAGE * message)
 
     if (head.type == 0x0E)
     {
-        dword * values = (dword *)&message->reserved;
+        FLY_MESSAGE_0E * payload = (FLY_MESSAGE_0E *)&message->reserved;
 
-        m_pos[0] = *(float *)values++;
+        m_pos[0] = payload->x;
         m_dir[0] = 0.0f;
-        m_pos[1] = *(float *)values++;
-        m_pos[2] = *(float *)values;
+        m_pos[1] = payload->y;
+        m_pos[2] = payload->z;
         m_dir[1] = 1.0f;
         m_dir[2] = 0.0f;
 
@@ -188,7 +186,7 @@ dword FLY::Realize(dword delta)
         centre.y = m_pos[2];
         centre.z = m_pos[2];
 
-        m_count = m_particles_api->v01("fly", (float *)&centre, 1);
+        m_count = m_particles_api->v01("fly", centre.f, 1);
     }
 
     if (m_count == 0)

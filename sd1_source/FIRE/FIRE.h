@@ -7,10 +7,17 @@
 #include "vapi.h"
 #include "service.h"
 
+// Type 0x0E payload (message +0x10): node id and spawn position.
+struct FIRE_MESSAGE_0E
+{
+    dword m_20;             // +0x00 (= message +0x10)
+    float x;                // +0x04 (= message +0x14)
+    float y;                // +0x08 (= message +0x18)
+    float z;                // +0x0C (= message +0x1C)
+};
+
 // The vapi command table: slot 0xB4 is called cdecl with the api as its first
 // argument, the shape the WS modules use too.
-typedef dword (__cdecl * API_CMD)(void * api, dword cmd, dword a, dword b, dword c);
-#define API_CMD_OF(iface) (((API_CMD *)*(void **)(iface))[0xB4 / 4])
 
 // FIRE.dll: a particle fire. Object 0x880: the shared 0x158 base prefix, a
 // 50-entry emitter array at +0x170 (stride 0x24), the api at +0x878 and the
@@ -18,9 +25,12 @@ typedef dword (__cdecl * API_CMD)(void * api, dword cmd, dword a, dword b, dword
 // ?CreateEntity@@YAPAVEntity@@XZ, not the PAD form the other modules use).
 struct FIRE_VEC3
 {
-    float x;
-    float y;
-    float z;
+    union
+    {
+        struct { float x; float y; float z; };
+        float f[3];
+        dword bits[3];
+    };
 };
 
 // One emitter (0x24 bytes): position, the life limit/counter, the ratio the

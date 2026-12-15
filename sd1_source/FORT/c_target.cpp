@@ -140,7 +140,7 @@ char FORT::UpdateTarget(dword value, int index)
     }
 
     dword hi = value >> 16;
-    if (abs((int)(short)hi - (short)key) <= 6)
+    if (abs((short)hi - (short)key) <= 6)
     {
         int groups = (int)m_service2->v20(m_handle);
         int total = 0;

@@ -20,14 +20,8 @@ struct WS_FACE
     float b;         // +0x1C
 };
 
-// One row's computed box on screen. Same field order as RECT_F.
-struct WS_POS
-{
-    float left;      // +0x00
-    float right;     // +0x04
-    float bottom;    // +0x08
-    float top;       // +0x0C
-};
+// One row's computed box on screen; same fields as RECT_F.
+typedef RECT_F WS_POS;
 
 // A radio-button column: one of the rows is selected (m_current), there is no
 // per-row state array, which is why the object is 0x40 bytes smaller than the

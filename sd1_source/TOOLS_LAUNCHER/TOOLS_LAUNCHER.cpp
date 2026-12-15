@@ -5,10 +5,6 @@
 // vapi slot 0xB8 takes the interface pointer as its first stack argument and a
 // printf-style format ("l", "s", "ll", ...); it is reached through the
 // interface's own table, not as a thiscall member.
-typedef dword (__cdecl * API_EVENT)(void * api, dword cmd, dword target,
-                                    dword id, char * fmt, ...);
-
-#define API_EVENT_OF(iface) (((API_EVENT *)*(void **)(iface))[0xB8 / 4])
 
 // The nine menu rows, in the order BuildMenu adds them. The loop walks the
 // array by pointer, so the reference compares against the address just past
@@ -130,7 +126,7 @@ dword TOOLS_LAUNCHER::ProcessMessage(MESSAGE * message)
         }
 
         case 8:
-            (API_EVENT_OF(m_api))(m_api, 0x0B, 2, 0, 0);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x0B, 2, 0, 0);
             return 0;
         }
         return 0;
@@ -204,20 +200,20 @@ dword TOOLS_LAUNCHER::BuildMenu()
 
     m_menu = (void *)view->v35("ws_vmenu", 0x200, 0);
 
-    (API_EVENT_OF(view))(view, 0x385, (dword)m_menu, -1, "l", 0x87);
+    (VAPI_EVENT_OF(view))(view, 0x385, (dword)m_menu, -1, "l", 0x87);
 
-    (API_EVENT_OF(view))(view, 0x387, (dword)m_menu, -1, "s", 0x10, &rect);
+    (VAPI_EVENT_OF(view))(view, 0x387, (dword)m_menu, -1, "s", 0x10, &rect);
 
-    (API_EVENT_OF(view))(view, 0x388, (dword)m_menu, -1, "s",
+    (VAPI_EVENT_OF(view))(view, 0x388, (dword)m_menu, -1, "s",
                          strlen("Tools Launcher") + 1, "Tools Launcher");
 
-    (API_EVENT_OF(view))(view, 0x38A, (dword)m_menu, -1, "ll", 3, m_api);
+    (VAPI_EVENT_OF(view))(view, 0x38A, (dword)m_menu, -1, "ll", 3, m_api);
 
     char ** p = g_items;
 
     while ((long)p < (long)(g_items + 9))
     {
-        (API_EVENT_OF(view))(view, 0x38B, (dword)m_menu, -1, "s",
+        (VAPI_EVENT_OF(view))(view, 0x38B, (dword)m_menu, -1, "s",
                              strlen(*p) + 1, *p);
         ++p;
     }

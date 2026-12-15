@@ -33,20 +33,18 @@ dword FIREPLACE2_BASE::ProcessMessage(MESSAGE * message)
 
 dword FIREPLACE2_BASE::Set6(dword a, dword b, dword c, dword d, dword e, dword f)
 {
-    float * values = (float *)&m_pos;
-
-    *(dword *)&values[0] = a;
-    *(dword *)&values[1] = b;
-    *(dword *)&values[2] = c;
-    *(dword *)&values[3] = d;
-    *(dword *)&values[4] = e;
-    *(dword *)&values[5] = f;
+    m_pos.bits[0] = a;
+    m_pos.bits[1] = b;
+    m_pos.bits[2] = c;
+    m_dir.bits[0] = d;
+    m_dir.bits[1] = e;
+    m_dir.bits[2] = f;
     return 1;
 }
 
 dword FIREPLACE2_BASE::SetValue(dword index, float value)
 {
-    ((float *)&m_pos)[index] = value;
+    m_pos.f[index] = value;
     return 1;
 }
 
@@ -204,26 +202,29 @@ dword FIREPLACE2::ProcessMessage(MESSAGE * message)
         return (dword)-1;
 
     MESSAGE_HEAD head = message->head;
-    dword * values = (dword *)&message->reserved;
     FIREPLACE2_VEC3 colour;
     float px, py, pz;
 
     if (head.type == 0x0D)
     {
-        m_178 = *(float *)values++;
-        m_17C = *(float *)values++;
-        m_174 = (long)*values;
+        FIREPLACE2_MESSAGE_0D * payload =
+            (FIREPLACE2_MESSAGE_0D *)&message->reserved;
+        m_178 = payload->m_178;
+        m_17C = payload->m_17C;
+        m_174 = payload->m_174;
         m_178 -= m_18C;
         m_17C -= m_190;
     }
     else if (head.type == 0x0E)
     {
-        m_pos.x = *(float *)values++;
-        m_pos.y = *(float *)values++;
-        m_pos.z = *(float *)values++;
-        m_dir.y = *(float *)values++;
-        m_18C = *(float *)values++;
-        m_190 = *(float *)values;
+        FIREPLACE2_MESSAGE_0E * payload =
+            (FIREPLACE2_MESSAGE_0E *)&message->reserved;
+        m_pos.x = payload->x;
+        m_pos.y = payload->y;
+        m_pos.z = payload->z;
+        m_dir.y = payload->dirY;
+        m_18C = payload->m_18C;
+        m_190 = payload->m_190;
 
         if (m_18C == 0.0f)
             return 0;

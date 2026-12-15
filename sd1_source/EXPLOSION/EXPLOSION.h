@@ -10,8 +10,6 @@
 
 // The vapi command table: slot 0xB4 is called cdecl with the api as its first
 // argument, the shape FIRE uses too.
-typedef dword (__cdecl * API_CMD)(void * api, dword cmd, dword a, dword b, dword c);
-#define API_CMD_OF(iface) (((API_CMD *)*(void **)(iface))[0xB4 / 4])
 
 // EXPLOSION.dll: a 20-particle burst of "fire.tf" billboards. Object 0x384:
 // the emitter origin at +0x84, a 500 ms budget at +0xA0, the particle array at
@@ -19,9 +17,12 @@ typedef dword (__cdecl * API_CMD)(void * api, dword cmd, dword a, dword b, dword
 // "eboom" one at +0x380.
 struct EXPLOSION_VEC3
 {
-    float x;
-    float y;
-    float z;
+    union
+    {
+        struct { float x; float y; float z; };
+        float f[3];
+        dword bits[3];
+    };
 };
 
 // The draw pass measures each particle's velocity twice: once for the speed

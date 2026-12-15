@@ -31,20 +31,18 @@ dword LINKER_BASE::ProcessMessage(MESSAGE * message)
 
 dword LINKER_BASE::Set6(dword a, dword b, dword c, dword d, dword e, dword f)
 {
-    float * values = (float *)&m_pos;
-
-    *(dword *)&values[0] = a;
-    *(dword *)&values[1] = b;
-    *(dword *)&values[2] = c;
-    *(dword *)&values[3] = d;
-    *(dword *)&values[4] = e;
-    *(dword *)&values[5] = f;
+    m_pos.bits[0] = a;
+    m_pos.bits[1] = b;
+    m_pos.bits[2] = c;
+    m_dir.bits[0] = d;
+    m_dir.bits[1] = e;
+    m_dir.bits[2] = f;
     return 1;
 }
 
 dword LINKER_BASE::SetValue(dword index, float value)
 {
-    ((float *)&m_pos)[index] = value;
+    m_pos.f[index] = value;
     return 1;
 }
 
@@ -79,15 +77,15 @@ dword LINKER::Init(void * api)
 dword LINKER::ProcessMessage(MESSAGE * message)
 {
     MESSAGE_HEAD head = message->head;
-    dword * values = (dword *)&message->reserved;
+    LINKER_MESSAGE * payload = (LINKER_MESSAGE *)&message->reserved;
 
     if (head.type == 0x0E)
     {
-        m_158 = *values++;
-        m_160 = *values++;
-        m_164.x = *(float *)values++;
-        m_164.y = *(float *)values++;
-        m_164.z = *(float *)values;
+        m_158 = payload->reserved;
+        m_160 = payload->value0;
+        m_164.x = payload->pos.x;
+        m_164.y = payload->pos.y;
+        m_164.z = payload->pos.z;
 
         LINKER_NODE * node = (LINKER_NODE *)((VAPI *)m_170)->v40(m_158);
 

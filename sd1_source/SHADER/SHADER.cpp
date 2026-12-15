@@ -4,10 +4,6 @@
 
 // vapi slot 0xB4 takes the interface pointer as its first stack argument and a
 // printf-style format; it is reached through the interface's own table.
-typedef dword (__cdecl * API_EVENT)(void * api, dword cmd, dword target,
-                                    dword id, char * fmt, ...);
-
-#define API_EVENT_OF(iface) (((API_EVENT *)*(void ***)(iface))[0xB4 / 4])
 
 // The five faces of the full-screen veil, then the copied interface descriptor
 // and the fill texture. g_face[4] is a copy of the first face, made in Init.
@@ -91,7 +87,7 @@ dword SHADER::Init(void * api)
          shader = (long)m_api->v43())
     {
         if ((dword)shader != m_04)
-            (API_EVENT_OF(m_api))(m_api, 12, 0, shader, 0);
+            (VAPI_CMD_OF(m_api))(m_api, 12, 0, shader, 0);
     }
 
     return 1;
@@ -159,7 +155,7 @@ dword SHADER::f4(dword a, dword b)
     if (m_flag)
         m_material->v09(1.0f);
 
-    (API_EVENT_OF(m_api))(m_api, 12, 0, m_04, 0);
+    (VAPI_CMD_OF(m_api))(m_api, 12, 0, m_04, 0);
     return 0;
 }
 
@@ -171,12 +167,12 @@ dword SHADER::ProcessMessage(MESSAGE * message)
     if (!message)
         return (dword)-1;
 
-    dword * arg = &message->reserved;
+    MESSAGE_PAYLOAD * payload = (MESSAGE_PAYLOAD *)&message->reserved;
     MESSAGE_HEAD msg = message->head;
 
     if (msg.type == 0x4046)
     {
-        m_current = (long)arg[0];
+        m_current = (long)payload->word.word0;
         return 1;
     }
 
@@ -185,10 +181,10 @@ dword SHADER::ProcessMessage(MESSAGE * message)
 
     m_base = m_ratio;
     m_base2 = m_alpha;
-    m_target = arg[0];
+    m_target = payload->word.word0;
     m_current = 0;
-    m_flag = arg[1];
-    m_end = (long)arg[2];
+    m_flag = payload->word.word1;
+    m_end = (long)payload->word.word2;
 
     if ((long)m_target > 0)
     {

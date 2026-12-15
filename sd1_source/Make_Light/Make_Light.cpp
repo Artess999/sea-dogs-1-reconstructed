@@ -64,7 +64,7 @@ dword MAKE_LIGHT::ProcessMessage(MESSAGE * message)
             if (strcmp(name, "lm") == 0)
             {
                 m_entries[m_164].effect = m_api->v35("fakel", 0x27, 0);
-                MAKE_LIGHT_EVENT_B8(m_api)(m_api, 0x0E,
+                VAPI_EVENT_OF(m_api)(m_api, 0x0E,
                     m_entries[m_164].effect, 0, "fff",
                     frame->pos.x, frame->pos.y, frame->pos.z);
 
@@ -95,7 +95,7 @@ dword MAKE_LIGHT::ProcessMessage(MESSAGE * message)
                         return 0;
 
                     m_entries[m_164].effect = m_api->v35("fly", 0x27, 0);
-                    MAKE_LIGHT_EVENT_B8(m_api)(m_api, 0x0E,
+                    VAPI_EVENT_OF(m_api)(m_api, 0x0E,
                         m_entries[m_164].effect, 0, "fff",
                         frame->pos.x, frame->pos.y, frame->pos.z);
                 }

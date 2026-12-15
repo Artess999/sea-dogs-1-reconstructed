@@ -47,16 +47,17 @@ dword FOUNTAIN::Init(void * api)
 
 dword FOUNTAIN::ProcessMessage(MESSAGE * message)
 {
-    dword * values = (dword *)&message->reserved;
+    FOUNTAIN_MESSAGE_0E * payload =
+        (FOUNTAIN_MESSAGE_0E *)&message->reserved;
 
     if (message->head.type == 0x0E)
     {
         FOUNTAIN_VEC3 vec;
-        vec.x = *(float *)&values[0];
+        vec.x = payload->x;
         vec.y = 0.0f;
-        vec.z = *(float *)&values[1];
+        vec.z = payload->z;
 
-        m_service3->v01((char *)"fountain", (float *)&vec, 0);
+        m_service3->v01((char *)"fountain", vec.f, 0);
         Spawn(vec.x, vec.z);
     }
     return 0;

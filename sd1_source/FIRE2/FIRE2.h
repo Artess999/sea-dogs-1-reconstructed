@@ -7,15 +7,26 @@
 #include "vapi.h"
 #include "service.h"
 
+// Type 0x0E payload (message +0x10): the flame position.
+struct FIRE2_MESSAGE_0E
+{
+    float x;                // +0x00 (= message +0x10)
+    float y;                // +0x04 (= message +0x14)
+    float z;                // +0x08 (= message +0x18)
+};
+
 // Fire2.dll: the candle flame. Object 0x184 - the same 0x158 base prefix FIRE
 // uses (position at +0x140, direction at +0x14C), then the two flame textures,
 // the frame counters and the api/service pair at +0x17C/+0x180. The factory
 // takes no argument here too: the export is ?CreateEntity@@YAPAVEntity@@XZ.
 struct FIRE2_VEC3
 {
-    float x;
-    float y;
-    float z;
+    union
+    {
+        struct { float x; float y; float z; };
+        float f[3];
+        dword bits[3];
+    };
 };
 
 // The engine frame record SERVICE::v21 fills: a float at +0x18, the frame name

@@ -8,10 +8,6 @@
 #include "service.h"
 
 // The vapi release entry (slot 0xB4): cdecl, api as its first stack argument.
-typedef dword (__cdecl * API_CMD)(void * api, dword cmd, dword a, dword b,
-                                  dword c);
-
-#define API_CMD_OF(iface) (((API_CMD *)*(void **)(iface))[0xB4 / 4])
 
 // One vertex of the six-vertex textured box a horizontal-menu row is drawn
 // from: position, texture coordinate, colours and the two gradient factors.
@@ -59,7 +55,7 @@ public:
     virtual ~WS_HMENU()
     {
         if (m_bg > 0)
-            (API_CMD_OF(m_api))(m_api, 0x0C, 0, (dword)m_bg, 0);
+            (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, (dword)m_bg, 0);
     }
 
     virtual dword Init(void * api);

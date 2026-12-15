@@ -47,12 +47,12 @@ dword WS_SPIN::Init(void * api)
     m_btnLeft = m_api->v35("ws_button", 0x80, 0);
     m_btnRight = m_api->v35("ws_button", 0x80, 0);
 
-    (API_EVENT_OF(m_api))(m_api, 0x38A, m_btnLeft, m_id, "ll", m_id, (dword)m_api);
-    (API_EVENT_OF(m_api))(m_api, 0x38A, m_btnRight, m_id, "ll", m_id, (dword)m_api);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_btnLeft, m_id, "ll", m_id, (dword)m_api);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_btnRight, m_id, "ll", m_id, (dword)m_api);
 
     m_flags = 0;
 
-    (API_EVENT_OF(m_api))(m_api, 0x385, m_FC2, (dword)-1, "l", 0);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_FC2, (dword)-1, "l", 0);
 
     m_api->v62(1, m_id, 2);
 
@@ -88,15 +88,15 @@ void WS_SPIN::Layout()
     {
         tmp = m_rect;
         tmp.right = (m_rect.bottom - m_rect.top) + tmp.left;
-        (API_EVENT_OF(m_api))(m_api, 0x387, m_btnLeft, m_id, "s", 0x10, &tmp);
-        (API_EVENT_OF(m_api))(m_api, 0x38B, m_btnLeft, m_id, "s", 2, "<");
+        (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_btnLeft, m_id, "s", 0x10, &tmp);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_btnLeft, m_id, "s", 2, "<");
 
         r.left = tmp.right + 0.00125f;
 
         tmp = m_rect;
         tmp.left = tmp.right - (m_rect.bottom - m_rect.top);
-        (API_EVENT_OF(m_api))(m_api, 0x387, m_btnRight, m_id, "s", 0x10, &tmp);
-        (API_EVENT_OF(m_api))(m_api, 0x38B, m_btnRight, m_id, "s", 2, ">");
+        (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_btnRight, m_id, "s", 0x10, &tmp);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_btnRight, m_id, "s", 2, ">");
 
         r.right = tmp.left - 0.00125f;
     }
@@ -105,21 +105,21 @@ void WS_SPIN::Layout()
     {
         tmp = m_rect;
         tmp.bottom = (m_rect.right - m_rect.left) + tmp.top;
-        (API_EVENT_OF(m_api))(m_api, 0x387, m_btnLeft, m_id, "s", 0x10, &tmp);
-        (API_EVENT_OF(m_api))(m_api, 0x38B, m_btnLeft, m_id, "s", 2, "^");
+        (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_btnLeft, m_id, "s", 0x10, &tmp);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_btnLeft, m_id, "s", 2, "^");
 
         r.top = tmp.bottom + 0.00125f;
 
         tmp = m_rect;
         tmp.top = tmp.bottom - (m_rect.right - m_rect.left);
-        (API_EVENT_OF(m_api))(m_api, 0x387, m_btnRight, m_id, "s", 0x10, &tmp);
-        (API_EVENT_OF(m_api))(m_api, 0x38B, m_btnLeft, m_id, "s", 2, "&");
+        (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_btnRight, m_id, "s", 0x10, &tmp);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_btnLeft, m_id, "s", 2, "&");
 
         r.bottom = tmp.top + 0.00125f;
     }
 
     if ((long)m_edit > 0)
-        (API_EVENT_OF(m_api))(m_api, 0x387, (dword)m_edit, (dword)-1, "s", 0x10, &r);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x387, (dword)m_edit, (dword)-1, "s", 0x10, &r);
 }
 
 dword WS_SPIN::ProcessMessage(MESSAGE * message)
@@ -128,20 +128,20 @@ dword WS_SPIN::ProcessMessage(MESSAGE * message)
         return (dword)-1;
 
     MESSAGE_HEAD msg = message->head;
-    dword * arg = &message->reserved;
+    MESSAGE_PAYLOAD * payload = (MESSAGE_PAYLOAD *)&message->reserved;
     dword id = (dword)(msg.id - 16);
 
     switch ((long)msg.type)
     {
     case 0x0D:
     {
-        m_value = (long)*arg++;
+        m_value = (long)payload->range.value;
 
         if (id > 4)
-            m_min = (long)*arg++;
+            m_min = (long)payload->range.min;
 
         if (id > 8)
-            m_max = (long)*arg++;
+            m_max = (long)payload->range.max;
 
         if (m_value < m_min)
             m_value = m_min;
@@ -149,29 +149,29 @@ dword WS_SPIN::ProcessMessage(MESSAGE * message)
         if (m_value > m_max)
             m_value = m_max;
 
-        (API_EVENT_OF(m_api))(m_api, 0x38D, m_FC, m_id, "ll",
+        (VAPI_EVENT_OF(m_api))(m_api, 0x38D, m_FC, m_id, "ll",
                               m_value, (dword)m_owner);
         return 0;
     }
 
     case 0x38B:
     {
-        long len = (long)*arg;
+        long len = (long)payload->string.length;
 
         if ((long)m_edit > 0 && m_owner)
-            (API_EVENT_OF(m_owner))(m_owner, 0x38B, (dword)m_edit,
-                                    (dword)-1, "s", len, (char *)&arg[1]);
+            (VAPI_EVENT_OF(m_owner))(m_owner, 0x38B, (dword)m_edit,
+                                    (dword)-1, "s", len, payload->string.text);
 
         Layout();
         return 0;
     }
 
     case 0x385:
-        m_flags = *arg;
+        m_flags = payload->word.word0;
         m_flags = (m_flags & ~4) | 0x8000;
 
-        (API_EVENT_OF(m_api))(m_api, 0x385, m_btnLeft, m_id, "l", m_flags);
-        (API_EVENT_OF(m_api))(m_api, 0x385, m_btnRight, m_id, "l", m_flags);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_btnLeft, m_id, "l", m_flags);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_btnRight, m_id, "l", m_flags);
 
         if ((m_flags & 0x1000) && m_owner && (long)m_edit <= 0)
         {
@@ -179,15 +179,15 @@ dword WS_SPIN::ProcessMessage(MESSAGE * message)
         }
 
         if ((long)m_edit > 0)
-            (API_EVENT_OF(m_api))(m_api, 0x385, (dword)m_edit, m_id, "l", m_flags);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x385, (dword)m_edit, m_id, "l", m_flags);
 
         Layout();
         return 0;
 
     case 0x387:
         m_CC = 0;
-        m_rect = *(RECT_F *)&arg[1];
-        m_screenRect = *(RECT_F *)&arg[1];
+        m_rect = payload->rect.rect;
+        m_screenRect = payload->rect.rect;
 
         m_screenRect.left = m_screenRect.left * (float)m_screenW;
         m_screenRect.right = m_screenRect.right * (float)m_screenW;
@@ -199,13 +199,13 @@ dword WS_SPIN::ProcessMessage(MESSAGE * message)
         return 0;
 
     case 0x38A:
-        m_FC = arg[0];
-        m_owner = (void *)arg[1];
+        m_FC = payload->word.word0;
+        m_owner = (void *)payload->word.word1;
         return 0;
 
     case 0x38D:
     {
-        long delta = (long)*arg;
+        long delta = (long)payload->word.word0;
 
         if (msg.command == m_btnLeft)
         {
@@ -221,7 +221,7 @@ dword WS_SPIN::ProcessMessage(MESSAGE * message)
                 m_value = (m_flags & 0x4000) ? m_min : m_max;
         }
 
-        (API_EVENT_OF(m_api))(m_api, 0x38D, m_FC, m_id, "ll",
+        (VAPI_EVENT_OF(m_api))(m_api, 0x38D, m_FC, m_id, "ll",
                               m_value, (dword)m_owner);
         return 0;
     }

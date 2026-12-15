@@ -91,7 +91,7 @@ void EXPLOSION_X_MANAGER::RemoveByParent(void * parent)
 {
     for (int i = 0; i < m_count; ++i)
     {
-        if (m_slots[i] && m_slots[i]->m_parent == parent)
+        if (m_slots[i] && (void *)m_slots[i]->m_parent == parent)
             delete m_slots[i];
     }
 }

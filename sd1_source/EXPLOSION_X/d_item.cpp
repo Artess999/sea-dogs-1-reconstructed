@@ -36,7 +36,7 @@ dword EXPLOSION_X_ITEM::Init(void * api, void * parent)
     if (g_texture == -1)
         g_texture = (long)m_service->v06((char *)"fire.tf");
 
-    m_parent = parent;
+    m_parent = (EXPLOSION_X_SPARK_STATE *)parent;
     return 1;
 }
 
@@ -66,7 +66,7 @@ dword EXPLOSION_X_ITEM::Realize(float dt)
         long count = (long)acc;
         m_accum = acc - (float)count;
 
-        if (((float *)m_parent)[1] >= 0.0f && count > 0)
+        if (m_parent->y >= 0.0f && count > 0)
         {
             float len, scale;
             for (long n = 0; n < count; ++n)
@@ -82,29 +82,29 @@ dword EXPLOSION_X_ITEM::Realize(float dt)
                 {
                     m_particles[slot].x =
                         (float)(rand() - 0x3FFF) * 0.00000091555529f
-                        + ((float *)m_parent)[0];
+                        + m_parent->x;
                     m_particles[slot].y =
                         (float)(rand() - 0x3FFF) * 0.00000091555529f
-                        + ((float *)m_parent)[1];
+                        + m_parent->y;
                     m_particles[slot].z =
                         (float)(rand() - 0x3FFF) * 0.00000091555529f
-                        + ((float *)m_parent)[2];
+                        + m_parent->z;
 
                     len = (float)sqrt(
-                        ((float *)m_parent)[3] * ((float *)m_parent)[3] +
-                        ((float *)m_parent)[4] * ((float *)m_parent)[4] +
-                        ((float *)m_parent)[5] * ((float *)m_parent)[5]);
+                        m_parent->m_58 * m_parent->m_58 +
+                        m_parent->m_5C * m_parent->m_5C +
+                        m_parent->m_60 * m_parent->m_60);
                     scale = 0.1f / len;
 
                     m_particles[slot].vx =
                         (float)(rand() - 0x3FFF) * 0.00000091555529f
-                        + scale * ((float *)m_parent)[3];
+                        + scale * m_parent->m_58;
                     m_particles[slot].vy =
                         (float)(rand() - 0x3FFF) * 0.00000091555529f
-                        + scale * ((float *)m_parent)[4];
+                        + scale * m_parent->m_5C;
                     m_particles[slot].vz =
                         (float)(rand() - 0x3FFF) * 0.00000091555529f
-                        + scale * ((float *)m_parent)[5];
+                        + scale * m_parent->m_60;
 
                     m_particles[slot].limit =
                         (float)(rand() - 0x3FFF) * 0.000021362956f + 1.0f;

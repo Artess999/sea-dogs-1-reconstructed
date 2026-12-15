@@ -22,14 +22,8 @@ struct WS_FACE
     float b;         // +0x1C
 };
 
-// One row's computed box on screen. Same field order as RECT_F.
-struct WS_POS
-{
-    float left;      // +0x00
-    float right;     // +0x04
-    float bottom;    // +0x08
-    float top;       // +0x0C
-};
+// One row's computed box on screen; same fields as RECT_F.
+typedef RECT_F WS_POS;
 
 class WS_VCHECK : public Entity
 {

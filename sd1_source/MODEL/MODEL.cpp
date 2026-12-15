@@ -19,20 +19,18 @@ dword MODEL_BASE::Init(void * api)
 
 dword MODEL_BASE::Set6(dword a, dword b, dword c, dword d, dword e, dword f)
 {
-    float * values = (float *)&m_pos;
-
-    *(dword *)&values[0] = a;
-    *(dword *)&values[1] = b;
-    *(dword *)&values[2] = c;
-    *(dword *)&values[3] = d;
-    *(dword *)&values[4] = e;
-    *(dword *)&values[5] = f;
+    m_pos.bits[0] = a;
+    m_pos.bits[1] = b;
+    m_pos.bits[2] = c;
+    m_dir.bits[0] = d;
+    m_dir.bits[1] = e;
+    m_dir.bits[2] = f;
     return 1;
 }
 
 dword MODEL_BASE::SetValue(dword index, float value)
 {
-    ((float *)&m_pos)[index] = value;
+    m_pos.f[index] = value;
     return 1;
 }
 
@@ -79,7 +77,7 @@ dword MODEL::ProcessMessage(MESSAGE * message)
     if (!message)
         return 0;
 
-    dword * values = (dword *)&message->reserved;
+    MODEL_PAYLOAD * payload = (MODEL_PAYLOAD *)&message->reserved;
     MESSAGE_HEAD head = message->head;
 
     switch (head.type)
@@ -93,7 +91,7 @@ dword MODEL::ProcessMessage(MESSAGE * message)
             m_flags &= ~2;
         }
 
-        if ((m_handle = ((VAPI *)m_158)->v06(1, &values[1])) >= 0)
+        if ((m_handle = ((VAPI *)m_158)->v06(1, &payload->pos.x)) >= 0)
         {
             m_flags |= 2;
             m_134 = (float)((SERVICE *)m_15C)->v19(m_handle, m_11C, m_110);
@@ -104,16 +102,13 @@ dword MODEL::ProcessMessage(MESSAGE * message)
     }
     case 0x1B:
     {
-        m_pos.x = *(float *)&values[1];
-        m_pos.y = *(float *)&values[2];
-        m_pos.z = *(float *)&values[3];
+        m_pos.x = payload->pos.x;
+        m_pos.y = payload->pos.y;
+        m_pos.z = payload->pos.z;
 
-        values += 1;
-        values += 4;
-
-        m_dir.x = *(float *)&values[0];
-        m_dir.y = *(float *)&values[1];
-        m_dir.z = *(float *)&values[2];
+        m_dir.x = payload->dir.x;
+        m_dir.y = payload->dir.y;
+        m_dir.z = payload->dir.z;
         return 0;
     }
     default:

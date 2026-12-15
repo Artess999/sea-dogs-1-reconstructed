@@ -14,9 +14,12 @@
 
 struct MAKE_LIGHT_VEC3
 {
-    float x;
-    float y;
-    float z;
+    union
+    {
+        struct { float x; float y; float z; };
+        float f[3];
+        dword bits[3];
+    };
 };
 
 // The frame record SERVICE::v21 returns: position at +0x14, flags at +0x20,
@@ -49,9 +52,6 @@ struct MAKE_LIGHT_ENTRY
     long light;          // +0x04
 };
 
-typedef dword (__cdecl * MAKE_LIGHT_EVENT)(void * api, dword cmd, dword target,
-                                           dword id, char * fmt, ...);
-#define MAKE_LIGHT_EVENT_B8(iface) (((MAKE_LIGHT_EVENT *)*(void ***)(iface))[0xB8 / 4])
 
 // Zero-initialized event payload the destructor passes to the 0x0C event.
 extern dword g_eventData;
@@ -99,7 +99,7 @@ public:
             if (m_entries[i].light >= 0)
                 m_service->v39(m_entries[i].light);
             if (m_entries[i].effect >= 0)
-                MAKE_LIGHT_EVENT_B8(m_api)(m_api, 0x0C, 0, m_entries[i].effect,
+                VAPI_EVENT_OF(m_api)(m_api, 0x0C, 0, m_entries[i].effect,
                                            (char *)&g_eventData);
         }
     }

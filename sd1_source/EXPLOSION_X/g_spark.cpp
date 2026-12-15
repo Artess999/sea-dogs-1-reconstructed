@@ -64,7 +64,7 @@ void EXPLOSION_X_SPARK::Update(float dt)
         m_active = 0;
         if (m_3C <= 0.0f)
             g_manager.RemoveByParent(&x);
-        (EXPLOSION_X_EVENT_OF(m_api, 0xB8))(m_api, 0x0E, m_40, 0,
+        (VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_40, 0,
             (char *)"ff", (double)x, (double)z);
         return;
     }
@@ -94,6 +94,6 @@ void EXPLOSION_X_SPARK::Draw()
 {
     if (!m_active)
         return;
-    m_service->v36(&x, (dword *)&m_58);
+    m_service->v36(&x, out);
     m_service->v14(m_44);
 }

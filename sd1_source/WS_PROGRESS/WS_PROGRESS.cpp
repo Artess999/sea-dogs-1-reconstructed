@@ -11,10 +11,6 @@ static float g_height = 0.0f;
 // vapi slot 0xB8 takes the interface pointer as its first stack argument and a
 // printf-style format ("l", "s"); it is reached through the interface's own
 // table, not as a thiscall member.
-typedef dword (__cdecl * API_EVENT)(void * api, dword cmd, dword target,
-                                    dword id, char * fmt, ...);
-
-#define API_EVENT_OF(iface) (((API_EVENT *)*(void **)(iface))[0xB8 / 4])
 
 __declspec(dllexport) Entity * CreateEntity(char * name)
 {
@@ -112,7 +108,7 @@ dword WS_PROGRESS::Init(void * api)
 
     m_flags = 0;
 
-    (API_EVENT_OF(m_api))(m_api, 0x385, m_child, (dword)-1, "l", 0x2002);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_child, (dword)-1, "l", 0x2002);
 
     m_color = 0xFF;
     m_direction = -1;
@@ -220,7 +216,7 @@ void WS_PROGRESS::SetText()
 
     m_fillRect.bottom = m_rect.bottom / (float)m_height;
 
-    (API_EVENT_OF(m_api))(m_api, 0x387, m_child, m_id, "s", 0x10, &m_fillRect);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_child, m_id, "s", 0x10, &m_fillRect);
 }
 
 dword WS_PROGRESS::ProcessMessage(MESSAGE * message)
@@ -230,30 +226,30 @@ dword WS_PROGRESS::ProcessMessage(MESSAGE * message)
     if (!message)
         return (dword)-1;
 
+    MESSAGE_PAYLOAD * payload = (MESSAGE_PAYLOAD *)&message->reserved;
     MESSAGE_HEAD msg = message->head;
-    dword * arg = &message->reserved;
 
     switch ((long)msg.type)
     {
     case 0x386:
-        m_flags = *arg;
-        (API_EVENT_OF(m_api))(m_api, 0x385, m_child, m_id, "l", m_flags);
+        m_flags = payload->word.word0;
+        (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_child, m_id, "l", m_flags);
         SetText();
         return 0;
 
     case 0x0E:
-        m_color = arg[0];
-        m_direction = arg[1];
+        m_color = payload->word.word0;
+        m_direction = payload->word.word1;
         return 0;
 
     case 0x0D:
-        strcpy(m_text, (char *)&arg[2]);
-        m_value = *(float *)&arg[0];
+        strcpy(m_text, payload->valueText.text);
+        m_value = payload->valueText.value;
         return 0;
 
     case 0x387:
-        m_fillRect = *(RECT_F *)&arg[1];
-        m_rect = *(RECT_F *)&arg[1];
+        m_fillRect = payload->rect.rect;
+        m_rect = payload->rect.rect;
 
         m_rect.left = m_rect.left * (float)m_width;
         m_rect.right = m_rect.right * (float)m_width;
@@ -266,26 +262,26 @@ dword WS_PROGRESS::ProcessMessage(MESSAGE * message)
         return 0;
 
     case 0x38A:
-        m_owner = arg[0];
-        m_user = arg[1];
+        m_owner = payload->word.word0;
+        m_user = payload->word.word1;
         return 0;
 
     case 0x389:
-        (API_EVENT_OF(m_api))(m_api, 0x388, m_child, m_id, "s",
-                              arg[0], (char *)&arg[1]);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_child, m_id, "s",
+                              payload->string.length, payload->string.text);
         return 0;
 
     case 0x388:
     {
-        long len = (long)*arg++;
+        long len = (long)payload->string.length;
 
         if (len >= 0x104)
             len = 0x103;
 
         memset(text, 0, 0x104);
-        memcpy(text, arg, len);
+        memcpy(text, payload->string.text, len);
 
-        (API_EVENT_OF(m_api))(m_api, 0x388, m_child, m_id, "s",
+        (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_child, m_id, "s",
                               strlen(text) + 1, text);
 
         m_flags |= 4;

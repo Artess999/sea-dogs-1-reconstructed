@@ -14,9 +14,18 @@
 
 struct COORDINATOR_VEC3
 {
-    float x;
-    float y;
-    float z;
+    union
+    {
+        struct { float x; float y; float z; };
+        float f[3];
+        dword bits[3];
+    };
+};
+
+union COORDINATOR_FLOAT
+{
+    float f;
+    dword bits;
 };
 
 struct COORDINATOR_STATE
@@ -79,7 +88,7 @@ public:
     VAPI  *m_api;              // +0x088
     SERVICE *m_service;        // +0x08C
     dword m_ints[32];          // +0x090 .. +0x10F
-    float m_floats[32];        // +0x110 .. +0x18F
+    COORDINATOR_FLOAT m_floats[32]; // +0x110 .. +0x18F
     COORDINATOR_VEC3 m_vecs[32]; // +0x190 .. +0x30F
     byte  *m_texbuf;           // +0x310
     long  m_314;               // +0x314 node handle

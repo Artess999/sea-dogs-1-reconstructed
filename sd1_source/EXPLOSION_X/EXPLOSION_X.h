@@ -13,17 +13,24 @@
 // The vapi event entries (0xB4/0xB8/0xBC) take the interface pointer as their
 // first stack argument and a printf-style format string.
 
-typedef dword (__cdecl * EXPLOSION_X_EVENT)(void * api, dword cmd, dword a,
-                                            dword b, char * fmt, ...);
-
-#define EXPLOSION_X_EVENT_OF(iface, slot) \
-    (((EXPLOSION_X_EVENT *)*(void ***)(iface))[(slot) / 4])
 
 struct EXPLOSION_X_VEC3
 {
     float x;
     float y;
     float z;
+};
+
+// The six floats starting at a spark's x field (object +0x4C): the
+// position and the three angle/offset values the spark draws with.
+struct EXPLOSION_X_SPARK_STATE
+{
+    float x;            // +0x00 (= spark +0x4C)
+    float y;            // +0x04 (= spark +0x50)
+    float z;            // +0x08 (= spark +0x54)
+    float m_58;         // +0x0C (= spark +0x58)
+    float m_5C;         // +0x10 (= spark +0x5C)
+    float m_60;         // +0x14 (= spark +0x60)
 };
 
 struct EXPLOSION_X_MSG
@@ -84,9 +91,16 @@ struct EXPLOSION_X_SPARK
     float x;                // +0x4C
     float y;                // +0x50
     float z;                // +0x54
-    float m_58;             // +0x58
-    float m_5C;             // +0x5C
-    float m_60;             // +0x60
+    union
+    {
+        struct
+        {
+            float m_58;     // +0x58
+            float m_5C;     // +0x5C
+            float m_60;     // +0x60
+        };
+        dword out[3];       // +0x58 .. +0x63 (v36 output)
+    };
     VAPI *m_api;            // +0x64
     SERVICE *m_service;     // +0x68
 };
@@ -171,7 +185,7 @@ public:
     EXPLOSION_X_FX_PARTICLE m_particles[64]; // +0x020 .. +0x91F
     VAPI *m_api;                          // +0x920
     SERVICE *m_service;                   // +0x924
-    void *m_parent;                       // +0x928
+    EXPLOSION_X_SPARK_STATE *m_parent;    // +0x928
 };
 
 class EXPLOSION_X_MANAGER

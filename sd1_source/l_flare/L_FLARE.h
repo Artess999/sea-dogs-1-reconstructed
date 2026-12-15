@@ -7,6 +7,15 @@
 #include "vapi.h"
 #include "service.h"
 
+// Type 0x0E payload (message +0x10): reserved dword and the sun direction.
+struct LFLARE_MESSAGE_0E
+{
+    dword reserved;         // +0x00 (= message +0x10)
+    float x;                // +0x04 (= message +0x14)
+    float y;                // +0x08 (= message +0x18)
+    float z;                // +0x0C (= message +0x1C)
+};
+
 // l_flare.dll: a lens-flare entity. Init loads the four lensflareN.tf
 // textures and copies the 17-entry flare layout table; ProcessMessage type
 // 0x0E stores the sun position; Realize converts the millisecond delta;
@@ -15,9 +24,12 @@
 
 struct LFLARE_VEC3
 {
-    float x;
-    float y;
-    float z;
+    union
+    {
+        struct { float x; float y; float z; };
+        float f[3];
+        dword bits[3];
+    };
 
     LFLARE_VEC3() {}
     LFLARE_VEC3(float _x, float _y, float _z)

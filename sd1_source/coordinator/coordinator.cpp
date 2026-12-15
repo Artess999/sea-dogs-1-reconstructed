@@ -5,10 +5,6 @@
 
 // vapi slot 0xB8 takes the interface pointer as its first stack argument and a
 // printf-style format; it is reached through the interface's own table.
-typedef dword (__cdecl * API_EVENT)(void * api, dword cmd, dword target,
-                                    dword id, char * fmt, ...);
-
-#define API_EVENT_OF(iface) (((API_EVENT *)*(void **)(iface))[0xB8 / 4])
 
 // The nine encoded cheat strings (each byte is XORed with a position-dependent
 // key at comparison time).  They live in .rdata as const character arrays; the
@@ -53,8 +49,8 @@ COORDINATOR::COORDINATOR()
     memset(m_floats, 0, sizeof(m_floats));
     memset(m_vecs, 0, sizeof(m_vecs));
 
-    m_floats[0] = 1.0f;
-    m_floats[5] = 9.8f;
+    m_floats[0].f = 1.0f;
+    m_floats[5].f = 9.8f;
 
     m_texbuf = new byte[0x10000];
     m_314 = -1;
@@ -118,7 +114,7 @@ dword COORDINATOR::Realize(dword delta)
         state->m_08 = 256.0f;
         state->m_1C = m_ints[2];
 
-        k = pow(2.71828, -m_floats[3] * 0.00390625);
+        k = pow(2.71828, -m_floats[3].f * 0.00390625);
 
         for (long i = 0; i < 0x10000; i++)
         {
@@ -131,7 +127,7 @@ dword COORDINATOR::Realize(dword delta)
             buffer[i] = (byte)(255 - c);
         }
 
-        state->m_0C = m_floats[2];
+        state->m_0C = m_floats[2].f;
         state->m_10 = m_vecs[2];
         m_service->v30();
 
@@ -147,7 +143,7 @@ dword COORDINATOR::Realize(dword delta)
             pos.y = m_vecs[1].y * 300.0f;
             pos.z = m_vecs[1].z * 300.0f;
             node->pos = pos;
-            node->m_30 = m_floats[4];
+            node->m_30 = m_floats[4].f;
             node->colour = m_vecs[0];
         }
 
@@ -169,7 +165,7 @@ dword COORDINATOR::ProcessMessage(MESSAGE * message)
         UpdateWeather();
 
         if (m_320 != -1)
-            (API_EVENT_OF(m_api))(m_api, 0x0E, m_320, 0, 0);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_320, 0, 0);
     }
 
     return 0;
@@ -231,14 +227,17 @@ dword COORDINATOR::f5(dword msg, dword wparam, dword lparam)
                 return 0;
             }
 
-            if (*p == (char)(wparam ^ (char)(0x31 - 0x69 * (char)m_334)))
+            char keyByte = (char)(0x31 - 0x69 * m_334);
+
+            if (*p == (char)(wparam ^ keyByte))
             {
                 m_328 = p + 1;
                 m_334++;
                 m_32C = 1000;
             }
 
-            if ((*m_328 ^ (char)(0x31 - 0x69 * (char)m_334)) == 0)
+            keyByte = (char)(0x31 - 0x69 * m_334);
+            if ((*m_328 ^ keyByte) == 0)
             {
                 SetInt(0x0D, GetInt(0x0D) ^ (1 << m_330));
                 m_328 = 0;
@@ -274,7 +273,7 @@ dword COORDINATOR::GetValue(dword type, int index, dword * out)
         *out = m_ints[index];
         return 1;
     case 1:
-        *out = *(dword *)&m_floats[index];
+        *out = m_floats[index].bits;
         return 1;
     case 2:
         memcpy(out, &m_ints[index], 12);
@@ -295,7 +294,7 @@ dword COORDINATOR::SetValue(dword type, int index, dword * in)
         m_ints[index] = *in;
         return 1;
     case 1:
-        *(dword *)&m_floats[index] = *in;
+        m_floats[index].bits = *in;
         return 1;
     case 2:
         memcpy(&m_ints[index], in, 12);
@@ -309,7 +308,7 @@ float COORDINATOR::GetFloat(int index)
 {
     if (index < 0 || index >= 0x20)
         return 0.0f;
-    return m_floats[index];
+    return m_floats[index].f;
 }
 
 dword COORDINATOR::SetFloat(int index, float value)
@@ -317,7 +316,7 @@ dword COORDINATOR::SetFloat(int index, float value)
     if (index < 0 || index >= 0x20)
         return 0;
 
-    m_floats[index] = value;
+    m_floats[index].f = value;
 
     if (index == 2 || index == 3 || index == 4)
         m_dirty = 1;

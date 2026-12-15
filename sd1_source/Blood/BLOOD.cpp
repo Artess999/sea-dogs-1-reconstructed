@@ -118,7 +118,7 @@ dword BLOOD::Spawn(dword index, dword target)
 
                 for (;;)
                 {
-                    frame = (BLOOD_FRAME *)m_service->v21((float *)&scale, &unused, id, i);
+                    frame = (BLOOD_FRAME *)m_service->v21(&scale, &unused, id, i);
                     if (frame)
                     {
                         if (_strcmpi(frame->name, "sab2") == 0)

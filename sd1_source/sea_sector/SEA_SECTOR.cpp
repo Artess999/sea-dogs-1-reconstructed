@@ -6,10 +6,6 @@
 // vapi slot 0xB8 takes the interface pointer as its first stack argument and a
 // printf-style format ("l", "s", "ll", ...); it is reached through the
 // interface's own table, not as a thiscall member.
-typedef dword (__cdecl * API_EVENT)(void * api, dword cmd, dword target,
-                                    dword id, char * fmt, ...);
-
-#define API_EVENT_OF(iface) (((API_EVENT *)*(void **)(iface))[0xB8 / 4])
 
 __declspec(dllexport) Entity * CreateEntity(char * name)
 {
@@ -177,8 +173,8 @@ dword SEA_SECTOR::ProcessMessage(MESSAGE * message)
 
         if (reserved == 1)
         {
-            (API_EVENT_OF(m_api))(m_api, 0x17, m_B8, m_04, "l", reserved);
-            (API_EVENT_OF(m_api))(m_api, 0x17, m_B4, m_04, "l", reserved);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x17, m_B8, m_04, "l", reserved);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x17, m_B4, m_04, "l", reserved);
         }
 
         m_9C = 1;
@@ -195,7 +191,7 @@ dword SEA_SECTOR::ProcessMessage(MESSAGE * message)
         return (dword)"ship";
 
     case 0x204:
-        (API_EVENT_OF(m_api))(m_api, 0x204, m_B4, m_04, "s",
+        (VAPI_EVENT_OF(m_api))(m_api, 0x204, m_B4, m_04, "s",
                               message->reserved, &message->argument);
         return 0;
 
@@ -223,9 +219,9 @@ dword SEA_SECTOR::ProcessMessage(MESSAGE * message)
 
             if (shipData->m_1C4 == 1)
             {
-                (API_EVENT_OF(m_api))(m_api, 0x7EA, m_B4, m_04, "l", ship);
-                (API_EVENT_OF(m_api))(m_api, 0x7EA, m_B8, m_04, "ll", 0, ship);
-                (API_EVENT_OF(m_api))(m_api, 0x7EA, m_C0, m_04, "l", ship);
+                (VAPI_EVENT_OF(m_api))(m_api, 0x7EA, m_B4, m_04, "l", ship);
+                (VAPI_EVENT_OF(m_api))(m_api, 0x7EA, m_B8, m_04, "ll", 0, ship);
+                (VAPI_EVENT_OF(m_api))(m_api, 0x7EA, m_C0, m_04, "l", ship);
             }
         }
 
@@ -236,8 +232,8 @@ dword SEA_SECTOR::ProcessMessage(MESSAGE * message)
     {
         dword data[3];
         memcpy(data, &message->argument, 12);
-        (API_EVENT_OF(m_api))(m_api, 0x7D4, m_B4, m_04, "s", 0x0C, data);
-        (API_EVENT_OF(m_api))(m_api, 0x7D4, m_C0, m_04, 0);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x7D4, m_B4, m_04, "s", 0x0C, data);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x7D4, m_C0, m_04, 0);
         return 0;
     }
 
@@ -245,20 +241,20 @@ dword SEA_SECTOR::ProcessMessage(MESSAGE * message)
     {
         byte buffer[0x550];
         memcpy(buffer, &message->argument, 0x550);
-        (API_EVENT_OF(m_api))(m_api, 0x7D8, m_B4, m_04, "s", 0x550, buffer);
-        (API_EVENT_OF(m_api))(m_api, 0x7D4, m_C0, m_04, 0);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x7D8, m_B4, m_04, "s", 0x550, buffer);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x7D4, m_C0, m_04, 0);
         return 0;
     }
 
     case 0x7D9:
-        (API_EVENT_OF(m_api))(m_api, 0x7D9, m_B4, m_04, "s",
+        (VAPI_EVENT_OF(m_api))(m_api, 0x7D9, m_B4, m_04, "s",
                               message->reserved, &message->argument);
         return 0;
 
     case 0xBB8:
-        (API_EVENT_OF(m_api))(m_api, 0x0E, m_B4, m_04, "s",
+        (VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_B4, m_04, "s",
                               message->reserved, &message->argument);
-        (API_EVENT_OF(m_api))(m_api, 0x13, m_B4, m_04, "l", m_B0);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x13, m_B4, m_04, "l", m_B0);
         return 0;
     }
 

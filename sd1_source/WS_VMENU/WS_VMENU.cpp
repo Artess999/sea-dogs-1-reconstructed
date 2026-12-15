@@ -10,12 +10,8 @@ static WIDGET_OBJECT * g_widget = 0;
 // vapi slot 0xB8 takes the interface pointer as its first stack argument and a
 // printf-style format ("l", "ll", "s", "lsl"); it is reached through the
 // interface's own table, not as a thiscall member.
-typedef dword (__cdecl * API_EVENT)(void * api, dword cmd, dword target,
-                                    dword id, char * fmt, ...);
-
 // The slot as the reference reaches it: one indirection to the interface's
 // table, then the entry.
-#define API_EVENT_OF(iface) (((API_EVENT *)*(void **)(iface))[0xB8 / 4])
 
 dword WS_VMENU::Init(void * api)
 {
@@ -49,7 +45,7 @@ dword WS_VMENU::Init(void * api)
     m_font = 0;
     m_fontDim = 1;
 
-    (API_EVENT_OF(m_api))(m_api, 0x38C, (dword)m_bg, m_id, "ll", 0, 0);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38C, (dword)m_bg, m_id, "ll", 0, 0);
 
     memset(m_face, 0, sizeof(m_face));
 
@@ -115,7 +111,7 @@ void WS_VMENU::DrawList()
     {
         m_api->v17(m_font, &m_data[i]);
 
-        rect = *(RECT_F *)&m_pos[i];
+        rect = m_pos[i];
         rect.left = rect.left + 10.0f;
 
         if (i == m_current)
@@ -185,7 +181,7 @@ dword WS_VMENU::f5(dword msg, dword wparam, dword lparam)
             Layout(m_current);
 
         if (m_handle && m_current >= 0)
-            (API_EVENT_OF(m_handle))(m_handle, (msg == 0x202) ? 0x38D : 0x38F,
+            (VAPI_EVENT_OF(m_handle))(m_handle, (msg == 0x202) ? 0x38D : 0x38F,
                                      m_target, m_id, "ll", m_current, m_api);
 
         break;
@@ -235,24 +231,24 @@ dword WS_VMENU::ProcessMessage(MESSAGE * message)
         return (dword)-1;
 
     MESSAGE_HEAD msg = message->head;
-    dword * arg = &message->reserved;
+    MESSAGE_PAYLOAD * payload = (MESSAGE_PAYLOAD *)&message->reserved;
 
     switch (msg.type)
     {
     case 0x38A:
-        m_target = arg[0];
-        m_handle = (void *)arg[1];
+        m_target = payload->word.word0;
+        m_handle = (void *)payload->word.word1;
         return 0;
 
     case 0x385:
-        m_flags = *arg;
-        (API_EVENT_OF(m_api))(m_api, 0x385, (dword)m_bg, m_id, "l", m_flags);
+        m_flags = payload->word.word0;
+        (VAPI_EVENT_OF(m_api))(m_api, 0x385, (dword)m_bg, m_id, "l", m_flags);
         return 0;
 
     case 0x387:
     {
-        m_clip = *(RECT_F *)&arg[1];
-        (API_EVENT_OF(m_api))(m_api, 0x387, (dword)m_bg, m_id, "s", 0x10, &m_clip);
+        m_clip = payload->rect.rect;
+        (VAPI_EVENT_OF(m_api))(m_api, 0x387, (dword)m_bg, m_id, "s", 0x10, &m_clip);
 
         long size[2];
         m_api->v29(size);
@@ -268,15 +264,15 @@ dword WS_VMENU::ProcessMessage(MESSAGE * message)
 
     case 0x388:
     {
-        long len = (long)*arg++;
+        long len = (long)payload->string.length;
 
         if (len >= 0x104)
             len = 0x103;
 
         memset(text, 0, sizeof(text));
-        memcpy(text, arg, len);
+        memcpy(text, payload->string.text, len);
 
-        (API_EVENT_OF(m_api))(m_api, 0x388, (dword)m_bg, m_id, "s",
+        (VAPI_EVENT_OF(m_api))(m_api, 0x388, (dword)m_bg, m_id, "s",
                               strlen(text) + 1, text);
         return 0;
     }
@@ -290,14 +286,14 @@ dword WS_VMENU::ProcessMessage(MESSAGE * message)
         if (m_count >= 0x40)
             return 0;
 
-        long len = (long)*arg++;
+        long len = (long)payload->string.length;
 
         memset(&m_data[m_count], 0, 0x40);
 
         if (len >= 0x40)
             len = 0x3F;
 
-        memcpy(&m_data[m_count], arg, len);
+        memcpy(&m_data[m_count], payload->string.text, len);
 
         m_pos[m_count].left = m_area.left + m_rowHeight;
         m_pos[m_count].right = m_area.right - m_rowHeight;
@@ -322,7 +318,7 @@ dword WS_VMENU::ProcessMessage(MESSAGE * message)
             if (m_flags & 4)
                 m_area.bottom = (float)(fontHeight + fontHeight) + m_area.bottom;
 
-            (API_EVENT_OF(m_api))(m_api, 0x386, (dword)m_bg, m_id, "s", 0x10,
+            (VAPI_EVENT_OF(m_api))(m_api, 0x386, (dword)m_bg, m_id, "s", 0x10,
                                   &m_area);
         }
 
@@ -335,7 +331,7 @@ dword WS_VMENU::ProcessMessage(MESSAGE * message)
                 m_lastWidth = (float)width;
                 m_area.right = (float)width + m_area.left + 20.0f;
 
-                (API_EVENT_OF(m_api))(m_api, 0x386, (dword)m_bg, m_id, "s",
+                (VAPI_EVENT_OF(m_api))(m_api, 0x386, (dword)m_bg, m_id, "s",
                                       0x10, &m_area);
 
                 for (long i = 0; i < m_count; ++i)

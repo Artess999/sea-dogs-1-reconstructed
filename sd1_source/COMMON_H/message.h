@@ -29,4 +29,63 @@ struct MESSAGE_STRING_1C
     char    text[1];     // +0x1C
 };
 
+// Common payload views. Their +0x00 is MESSAGE::reserved (message +0x10).
+struct MESSAGE_PAYLOAD_WORD
+{
+    dword word0;         // +0x00 (= message +0x10)
+    dword word1;         // +0x04 (= message +0x14)
+    dword word2;         // +0x08 (= message +0x18)
+};
+
+struct MESSAGE_PAYLOAD_RECT
+{
+    dword  reserved;     // +0x00 (= message +0x10)
+    RECT_F rect;         // +0x04 (= message +0x14)
+};
+
+struct MESSAGE_PAYLOAD_FLOAT
+{
+    float value;         // +0x00 (= message +0x10)
+};
+
+struct MESSAGE_PAYLOAD_STRING
+{
+    dword length;        // +0x00 (= message +0x10)
+    char  text[1];       // +0x04 (= message +0x14)
+};
+
+struct MESSAGE_PAYLOAD_VALUE_TEXT
+{
+    float value;         // +0x00 (= message +0x10)
+    dword reserved;      // +0x04 (= message +0x14)
+    char  text[1];       // +0x08 (= message +0x18)
+};
+
+struct MESSAGE_PAYLOAD_RANGE
+{
+    long value;          // +0x00 (= message +0x10)
+    long min;            // +0x04 (= message +0x14)
+    long max;            // +0x08 (= message +0x18)
+};
+
+struct MESSAGE_PAYLOAD_LIST
+{
+    dword count;         // +0x00 (= message +0x10)
+    dword reserved;      // +0x04 (= message +0x14)
+    dword items[1];      // +0x08 (= message +0x18), variable length
+};
+
+// One pointer type for the per-message overlays above; the selected member
+// names the fields of that message's payload.
+union MESSAGE_PAYLOAD
+{
+    MESSAGE_PAYLOAD_WORD word;
+    MESSAGE_PAYLOAD_RECT rect;
+    MESSAGE_PAYLOAD_FLOAT floatValue;
+    MESSAGE_PAYLOAD_STRING string;
+    MESSAGE_PAYLOAD_VALUE_TEXT valueText;
+    MESSAGE_PAYLOAD_RANGE range;
+    MESSAGE_PAYLOAD_LIST list;
+};
+
 #endif

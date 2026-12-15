@@ -8,10 +8,6 @@
 static WIDGET_OBJECT * g_widget = 0;
 static float g_height = 0.0f;
 
-typedef dword (__cdecl * API_EVENT)(void * api, dword cmd, dword target,
-                                    dword id, char * fmt, ...);
-
-#define API_EVENT_OF(iface) (((API_EVENT *)*(void **)(iface))[0xB8 / 4])
 
 __declspec(dllexport) Entity * CreateEntity(char * name)
 {
@@ -107,7 +103,7 @@ dword WS_BUTTON::Init(void * api)
     m_bg = m_api->v35("ws_background", 0x40, 0);
     m_10A8 = 0;
 
-    (API_EVENT_OF(m_api))(m_api, 0x385, m_bg, (dword)-1, "l", 0);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_bg, (dword)-1, "l", 0);
 
     m_texture = m_service->v06("sline.tf");
 
@@ -153,7 +149,7 @@ void WS_BUTTON::SetText()
     m_textRect.right = m_rect.right / (float)m_10C8;
     m_textRect.bottom = m_rect.bottom / (float)m_10CC;
 
-    (API_EVENT_OF(m_api))(m_api, 0x387, m_bg, m_id, "s", 0x10, &m_textRect);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_bg, m_id, "s", 0x10, &m_textRect);
 }
 
 // Slot 3 (Realize): hold-to-repeat while the cursor sits inside the button.
@@ -184,7 +180,7 @@ dword WS_BUTTON::Realize(dword delta)
 
     long step = (m_10A4 <= 3000) ? 10 : 1;
 
-    (API_EVENT_OF(m_10F0))(m_10F0, 0x38D, m_10E8, m_id, "ll",
+    (VAPI_EVENT_OF(m_10F0))(m_10F0, 0x38D, m_10E8, m_id, "ll",
                            step * m_10BC, (dword)m_10F0);
 
     return 0;
@@ -269,7 +265,7 @@ dword WS_BUTTON::f5(dword msg, dword a, dword b)
         dword inside = m_rect.IsInside(pt.x, pt.y);
 
         if (inside && m_10F0)
-            (API_EVENT_OF(m_10F0))(m_10F0, 0x38D, m_10E8, m_id, "ll",
+            (VAPI_EVENT_OF(m_10F0))(m_10F0, 0x38D, m_10E8, m_id, "ll",
                                    m_10BC, (dword)m_10F0);
 
         m_10BC = 0;
@@ -323,34 +319,34 @@ dword WS_BUTTON::ProcessMessage(MESSAGE * message)
     if (!message)
         return (dword)-1;
 
-    dword * arg = &message->reserved;
     MESSAGE_HEAD msg = message->head;
+    MESSAGE_PAYLOAD * payload = (MESSAGE_PAYLOAD *)&message->reserved;
 
     switch (msg.type)
     {
     case 0x38A:
-        m_10E8 = arg[0];
-        m_10F0 = (void *)arg[1];
+        m_10E8 = payload->word.word0;
+        m_10F0 = (void *)payload->word.word1;
         return 0;
 
     case 0x38B:
     {
-        long len = (long)*arg++;
+        long len = (long)payload->string.length;
 
-        strncpy(m_data, (char *)arg, len);
+        strncpy(m_data, payload->string.text, len);
         m_data[len] = 0;
         break;
     }
 
     case 0x385:
-        m_10A8 = *arg;
-        (API_EVENT_OF(m_api))(m_api, 0x385, m_bg, m_id, "l", m_10A8);
+        m_10A8 = payload->word.word0;
+        (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_bg, m_id, "l", m_10A8);
         m_10BC = 0;
         break;
 
     case 0x387:
-        m_textRect = *(RECT_F *)&arg[1];
-        m_rect = *(RECT_F *)&arg[1];
+        m_textRect = payload->rect.rect;
+        m_rect = payload->rect.rect;
 
         m_rect.left = m_rect.left * (float)m_10C8;
         m_rect.right = m_rect.right * (float)m_10C8;
@@ -363,15 +359,15 @@ dword WS_BUTTON::ProcessMessage(MESSAGE * message)
 
     case 0x388:
     {
-        long len = (long)*arg++;
+        long len = (long)payload->string.length;
 
         if (len >= 0x104)
             len = 0x103;
 
         memset(text, 0, sizeof(text));
-        memcpy(text, arg, len);
+        memcpy(text, payload->string.text, len);
 
-        (API_EVENT_OF(m_api))(m_api, 0x388, m_bg, m_id, "s",
+        (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_bg, m_id, "s",
                               strlen(text) + 1, text);
 
         m_10A8 |= 4;

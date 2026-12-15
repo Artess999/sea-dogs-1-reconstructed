@@ -33,20 +33,18 @@ dword FIRE2_BASE::ProcessMessage(MESSAGE * message)
 
 dword FIRE2_BASE::Set6(dword a, dword b, dword c, dword d, dword e, dword f)
 {
-    float * values = (float *)&m_pos;
-
-    *(dword *)&values[0] = a;
-    *(dword *)&values[1] = b;
-    *(dword *)&values[2] = c;
-    *(dword *)&values[3] = d;
-    *(dword *)&values[4] = e;
-    *(dword *)&values[5] = f;
+    m_pos.bits[0] = a;
+    m_pos.bits[1] = b;
+    m_pos.bits[2] = c;
+    m_dir.bits[0] = d;
+    m_dir.bits[1] = e;
+    m_dir.bits[2] = f;
     return 1;
 }
 
 dword FIRE2_BASE::SetValue(dword index, float value)
 {
-    ((float *)&m_pos)[index] = value;
+    m_pos.f[index] = value;
     return 1;
 }
 
@@ -141,16 +139,16 @@ dword FIRE2::ProcessMessage(MESSAGE * message)
     if (!message)
         return -1;
 
-    dword * values;
     MESSAGE_HEAD head = message->head;
 
     if (head.type == 0x0E)
     {
-        values = (dword *)&message->reserved;
+        FIRE2_MESSAGE_0E * payload =
+            (FIRE2_MESSAGE_0E *)&message->reserved;
 
-        m_pos.x = *(float *)values++;
-        m_pos.y = *(float *)values++;
-        m_pos.z = *(float *)values;
+        m_pos.x = payload->x;
+        m_pos.y = payload->y;
+        m_pos.z = payload->z;
 
         m_dir.x = 0.0f;
         m_dir.y = 1.0f;

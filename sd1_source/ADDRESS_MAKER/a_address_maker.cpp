@@ -83,7 +83,7 @@ dword ADDRESS_MAKER::Init(void * api)
 
     while ((long)p < (long)(g_addrTypes + 9))
     {
-        (API_EVENT_OF(m_api))(m_api, 0x38B, (dword)m_AC, (dword)m_A0, "s",
+        (VAPI_EVENT_OF(m_api))(m_api, 0x38B, (dword)m_AC, (dword)m_A0, "s",
                               strlen(*p) + 1, *p);
         ++p;
     }
@@ -139,7 +139,7 @@ dword ADDRESS_MAKER::ProcessMessage(MESSAGE * message)
             }
 
             if ((long)m_A0 >= 0)
-                (API_EVENT_OF(m_api))(m_api, 0x0C, (dword)m_AC,
+                (VAPI_EVENT_OF(m_api))(m_api, 0x0C, (dword)m_AC,
                                       (dword)m_A0, "l", m_A0);
 
             LoadIslands();
@@ -152,7 +152,7 @@ dword ADDRESS_MAKER::ProcessMessage(MESSAGE * message)
             return 0;
         }
 
-        (API_EVENT_OF(m_api))(m_api, 0x20, 0, m_04, 0);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x20, 0, m_04, 0);
         return 0;
     }
     }
@@ -164,22 +164,22 @@ void ADDRESS_MAKER::UpdateAddress()
 {
     if (m_A4 == 5)
     {
-        (API_EVENT_OF(m_extra))(m_extra, 0x1F40, 5, m_04, "s", 0x48,
+        (VAPI_EVENT_OF(m_extra))(m_extra, 0x1F40, 5, m_04, "s", 0x48,
                                 m_data.text);
 
         if (m_B0)
-            (API_EVENT_OF(m_extra))(m_extra, 0xBC2, m_A4, m_04, 0);
+            (VAPI_EVENT_OF(m_extra))(m_extra, 0xBC2, m_A4, m_04, 0);
     }
     else
     {
-        (API_EVENT_OF(m_api))(m_api, 0x1F40, m_A4, m_04, "s", 0x48,
+        (VAPI_EVENT_OF(m_api))(m_api, 0x1F40, m_A4, m_04, "s", 0x48,
                               m_data.text);
 
         if (m_B0)
-            (API_EVENT_OF(m_api))(m_api, 0xBC2, m_A4, m_04, 0);
+            (VAPI_EVENT_OF(m_api))(m_api, 0xBC2, m_A4, m_04, 0);
     }
 
-    (API_CMD_OF(m_api))(m_api, 0x0C, 0, m_04, 0);
+    (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, m_04, 0);
 }
 
 dword ADDRESS_MAKER::f4(dword a, dword b)
@@ -199,16 +199,16 @@ long ADDRESS_MAKER::CreateList(char * title)
     if (m_AC < 0)
         return -1;
 
-    long list = (long)(API_EVENT_OF(m_api))(m_api, 0x21, (dword)m_AC, m_04,
+    long list = (long)(VAPI_EVENT_OF(m_api))(m_api, 0x21, (dword)m_AC, m_04,
                                             "s", strlen("ws_list") + 1,
                                             "ws_list");
 
-    (API_EVENT_OF(m_api))(m_api, 0x385, (dword)m_AC, (dword)list, "l", 7);
-    (API_EVENT_OF(m_api))(m_api, 0x387, (dword)m_AC, (dword)list, "s", 0x10,
+    (VAPI_EVENT_OF(m_api))(m_api, 0x385, (dword)m_AC, (dword)list, "l", 7);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x387, (dword)m_AC, (dword)list, "s", 0x10,
                           &m_rect);
-    (API_EVENT_OF(m_api))(m_api, 0x388, (dword)m_AC, (dword)list, "s",
+    (VAPI_EVENT_OF(m_api))(m_api, 0x388, (dword)m_AC, (dword)list, "s",
                           strlen(title) + 1, title);
-    (API_EVENT_OF(m_api))(m_api, 0x38A, (dword)m_AC, (dword)list, "ll", m_04,
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, (dword)m_AC, (dword)list, "ll", m_04,
                           m_api);
 
     return list;
@@ -234,7 +234,7 @@ dword ADDRESS_MAKER::LoadIslands()
             const char * value = file.GetField(i, "name");
 
             if (value)
-                (API_EVENT_OF(m_api))(m_api, 0x38B, (dword)m_AC,
+                (VAPI_EVENT_OF(m_api))(m_api, 0x38B, (dword)m_AC,
                                       (dword)m_A0, "s", strlen(value) + 1,
                                       (char *)value);
         }

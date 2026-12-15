@@ -33,20 +33,18 @@ dword FAKEL2_BASE::ProcessMessage(MESSAGE * message)
 
 dword FAKEL2_BASE::Set6(dword a, dword b, dword c, dword d, dword e, dword f)
 {
-    float * values = (float *)&m_pos;
-
-    *(dword *)&values[0] = a;
-    *(dword *)&values[1] = b;
-    *(dword *)&values[2] = c;
-    *(dword *)&values[3] = d;
-    *(dword *)&values[4] = e;
-    *(dword *)&values[5] = f;
+    m_pos.bits[0] = a;
+    m_pos.bits[1] = b;
+    m_pos.bits[2] = c;
+    m_angle.bits[0] = d;
+    m_angle.bits[1] = e;
+    m_angle.bits[2] = f;
     return 1;
 }
 
 dword FAKEL2_BASE::SetValue(dword index, float value)
 {
-    ((float *)&m_pos)[index] = value;
+    m_pos.f[index] = value;
     return 1;
 }
 
@@ -103,9 +101,9 @@ dword FAKEL2::f4(dword a, dword b)
 
     if (node)
     {
-        const float wx = m_matrix[8] * ((float *)m_scale)[2] + m_matrix[4] * ((float *)m_scale)[1] + m_matrix[0] * ((float *)m_scale)[0] + m_matrix[12];
-        const float wy = m_matrix[9] * ((float *)m_scale)[2] + m_matrix[5] * ((float *)m_scale)[1] + m_matrix[1] * ((float *)m_scale)[0] + m_matrix[13];
-        const float wz = m_matrix[10] * ((float *)m_scale)[2] + m_matrix[6] * ((float *)m_scale)[1] + m_matrix[2] * ((float *)m_scale)[0] + m_matrix[14];
+        const float wx = m_matrix[8] * m_scale[2] + m_matrix[4] * m_scale[1] + m_matrix[0] * m_scale[0] + m_matrix[12];
+        const float wy = m_matrix[9] * m_scale[2] + m_matrix[5] * m_scale[1] + m_matrix[1] * m_scale[0] + m_matrix[13];
+        const float wz = m_matrix[10] * m_scale[2] + m_matrix[6] * m_scale[1] + m_matrix[2] * m_scale[0] + m_matrix[14];
         FAKEL2_TARGET * target = m_target;
 
         node->m_30 = 0.2f;
@@ -121,7 +119,7 @@ dword FAKEL2::f4(dword a, dword b)
     pos.z = m_pos.z;
 
     if (m_fireHandle >= 0)
-        m_service2->v02(m_fireHandle, 0, (float *)&pos);
+        m_service2->v02(m_fireHandle, 0, pos.f);
 
     m_service1->v27(0x0F, 0);
     m_service1->v27(0x1B, 1);
@@ -164,7 +162,7 @@ dword FAKEL2::ProcessMessage(MESSAGE * message)
             while (true)
             {
                 frame = (FAKEL2_FRAME *)m_service1->v21(
-                    (float *)&m_scale, (float *)&v21out, m_target->m_texture, i);
+                    &m_scale, &v21out, m_target->m_texture, i);
 
                 int r = memcmp(frame->name, "fkl", 4);
 
@@ -216,7 +214,7 @@ dword FAKEL2::ProcessMessage(MESSAGE * message)
     m_angle.x = 0.0f;
     m_angle.z = 0.0f;
     m_angle.y = 1.0f;
-    m_fireHandle = m_service2->v01("fire_fkl", (float *)&pos, 1);
+    m_fireHandle = m_service2->v01("fire_fkl", pos.f, 1);
     m_alive = 1;
     return 1;
 }

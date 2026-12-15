@@ -7,6 +7,13 @@
 #include "vapi.h"
 #include "service.h"
 
+// Type 0x0E payload (message +0x10): home x and home z.
+struct ANIMAL_MESSAGE_0E
+{
+    float x;                // +0x00 (= message +0x10)
+    float z;                // +0x04 (= message +0x14)
+};
+
 // Animal.dll: the sea animals (albatross/dolphin/seal) that follow a ship.
 // Object 0x1C0 - the same 0x158 base prefix FIRE2 uses (position at +0x140,
 // the orientation triple at +0x14C), then the swim clock and drift fields at
@@ -22,9 +29,12 @@ struct ANIMAL_VEC3
         z = az;
     }
 
-    float x;
-    float y;
-    float z;
+    union
+    {
+        struct { float x; float y; float z; };
+        float f[3];
+        dword bits[3];
+    };
 };
 
 // SERVICE slot 1 spawns the "seal" decal from the origin the message pass

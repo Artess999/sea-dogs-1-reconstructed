@@ -6,10 +6,6 @@
 // vapi slot 0xB8 takes the interface pointer as its first stack argument and a
 // printf-style format ("l", "ll", "s"); it is reached through the interface's
 // own table, not as a thiscall member.
-typedef dword (__cdecl * API_EVENT)(void * api, dword cmd, dword target,
-                                    dword id, char * fmt, ...);
-
-#define API_EVENT_OF(iface) (((API_EVENT *)*(void **)(iface))[0xB8 / 4])
 
 __declspec(dllexport) Entity * CreateEntity(char * name)
 {
@@ -248,38 +244,38 @@ dword WS_BACKGROUND::ProcessMessage(MESSAGE * message)
     if (!message)
         return (dword)-1;
 
-    dword * arg = &message->reserved;
     MESSAGE_HEAD msg = message->head;
+    MESSAGE_PAYLOAD * payload = (MESSAGE_PAYLOAD *)&message->reserved;
 
     switch (msg.type)
     {
     case 0x398:
-        m_enabled = *arg;
+        m_enabled = payload->word.word0;
         return 0;
 
     case 0x397:
-        if (*arg == 0)
+        if (payload->word.word0 == 0)
             m_altTexture = 0;
         else
             m_altTexture = 1;
         return 0;
 
     case 0x385:
-        m_flags = *arg;
+        m_flags = payload->word.word0;
         return 0;
 
     case 0x386:
-        m_area = *(RECT_F *)&arg[1];
+        m_area = payload->rect.rect;
         QuadBand();
         return 0;
 
     case 0x399:
-        m_k = *(float *)arg;
+        m_k = payload->floatValue.value;
         return 0;
 
     case 0x387:
     {
-        m_area = *(RECT_F *)&arg[1];
+        m_area = payload->rect.rect;
 
         long size[2];
         m_api->v29(size);
@@ -296,34 +292,34 @@ dword WS_BACKGROUND::ProcessMessage(MESSAGE * message)
 
     case 0x388:
     {
-        long len = (long)*arg++;
+        long len = (long)payload->string.length;
 
         if (len >= 0x104)
             len = 0x103;
 
         memset(m_text, 0, sizeof(m_text));
-        memcpy(m_text, arg, len);
+        memcpy(m_text, payload->string.text, len);
 
         m_textOn = 1;
         return 0;
     }
 
     case 0x389:
-        if ((long)*arg > 0)
-            m_texture0 = m_service->v06((char *)&arg[1]);
+        if ((long)payload->string.length > 0)
+            m_texture0 = m_service->v06(payload->string.text);
         return 0;
 
     case 0x39A:
-        if ((long)*arg > 0)
-            m_border = m_service->v06((char *)&arg[1]);
+        if ((long)payload->string.length > 0)
+            m_border = m_service->v06(payload->string.text);
         return 0;
 
     case 0x38A:
-        m_level = *arg;
+        m_level = payload->word.word0;
         return 0;
 
     case 0x38C:
-        m_font = arg[1];
+        m_font = payload->word.word1;
         return 0;
     }
 

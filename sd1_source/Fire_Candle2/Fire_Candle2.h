@@ -7,6 +7,14 @@
 #include "vapi.h"
 #include "service.h"
 
+// Type 0x0E payload (message +0x10): the candle position.
+struct FIRE_CANDLE2_MESSAGE_0E
+{
+    float x;                // +0x00 (= message +0x10)
+    float y;                // +0x04 (= message +0x14)
+    float z;                // +0x08 (= message +0x18)
+};
+
 // Fire_Candle2.dll: 64 candle flames spawned from the engine frames named "LS".
 // Object 0x670: the shared 0x158 base prefix, the api/service pair at
 // +0x158/+0x15C, a 64-entry position array at +0x160 (stride 0x0C), the 4-byte
@@ -14,9 +22,12 @@
 // handles at +0x668/+0x66C.
 struct FIRE_CANDLE2_POS
 {
-    float x;
-    float y;
-    float z;
+    union
+    {
+        struct { float x; float y; float z; };
+        float f[3];
+        dword bits[3];
+    };
 };
 
 // One 4-byte frame record: the frame, the generation, the 100 ms accumulator
