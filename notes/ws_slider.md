@@ -1,0 +1,163 @@
+# WS_SLIDER - first round record
+
+Status: **IN PROGRESS** (2026-12-15). 19 module functions, all implemented,
+Accuracy **98.73%**, Progress **98.73%**, Implemented 19/19. `datacmp --all` 2
+variables (both MATCH), 0 issues; `verexp` empty; both vtables 100; `.text`
+`0x5712` on both sides and in the reference; Rich set identical including
+counts (`COMPILER-MATCH`); `.rdata` `0x992` and `.data` `0xe60` equal the
+reference, `.reloc` `0x5fe` against `0x604`. Module-range PE audit clean:
+`gap-unexplained` 0, 0 strong structure-only starts, no span in the module
+prefix (`0x10001000..0x10001d80`) outside a walked body. The target row carries
+`/Ow`; the only open rows are compiler tie-breaks in `Draw` and `Realize`.
+
+## Numbers
+
+| run | value |
+|---|---|
+| `reccmp --nolib` | Accuracy **98.73%**, Progress **98.73%**, Implemented 19/19 |
+| `datacmp --all` | 0 issues, 2 variables (`g_widget` 0x100088f0, `g_height` 0x100088f8, both MATCH) |
+| `verexp` | empty |
+| `vtable` | 2 tables, 100% (`0x100070a0`, `0x100070c4`) |
+| analysis vs accepted `.text` | `0x5712` both, equal to the reference `.text` |
+| sections | `.rdata` 0x992 / 0xe60 / `.reloc` 0x5fe against reference 0x992 / 0xe60 / 0x604 |
+| toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich set identical including counts (40 / 1 / 45 / 3 / 2 / 10 / 5), `COMPILER-MATCH` |
+| PE audit | `blindspots`: `gap-unexplained: 0 (0 with non-padding bytes)`, `0 strong`; `structure_audit`: module prefix has no unexplained spans, the only whole-image spans/candidate starts are CRT/startup regions |
+
+## Inventory
+
+`python tools/recon/ref_inventory.py --target WS_SLIDER`: 146 bodies, **19
+module**, 127 library, **0 unknown**; export `0x10001090`. IDA 146 / Ghidra
+127, crosscheck (127 same start, 19 IDA-only).
+
+| ref address | size | body | our symbol | row |
+|---|---:|---|---|---:|
+| 0x10001000 | 62 | inside test for `RECT_F` | `?IsInside@RECT_F@@QAEKJJ@Z` | 100 |
+| 0x10001040 | 65 | floor of a `RECT_F` (4 floats) | `?Floor@RECT_F@@QAEXXZ` | 100 |
+| 0x10001090 | 42 | export: `new 0x10C`, texture/FC `-1` | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
+| 0x100010c0 | 8 | `mov eax,1; ret 4` (base) | `?Init@Entity@@UAEKPAX@Z` | 100 |
+| 0x100010d0 | 5 | `ret 8`, returns 0 (folded) | `?CreateState@Entity@@UAEKKK@Z` | 100 |
+| 0x100010e0 | 5 | `ret 4`, returns 0 (folded) | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` | 100 |
+| 0x100010f0 | 5 | `ret 0Ch` (folded) | `?f5@Entity@@UAEKKKK@Z` | 100 |
+| 0x10001100 | 32 | base deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
+| 0x10001120 | 73 | widget deleting destructor | `??_EWS_SLIDER@@UAEPAXI@Z` | 100 |
+| 0x10001170 | 374 | `Init` | `?Init@WS_SLIDER@@UAEKPAX@Z` | 100 |
+| 0x100012f0 | 253 | six-face box builder (two `RECT_F`, box out) | `?BuildBox@WS_SLIDER@@QAEXURECT_F@@0PAUWS_BOX@@@Z` | 100 |
+| 0x100013f0 | 549 | visible pass (track bar + knob) | `?Draw@WS_SLIDER@@QAEXXZ` | 96.64 |
+| 0x10001620 | 208 | repeat/snap logic | `?Realize@WS_SLIDER@@UAEKK@Z` | 79.14 |
+| 0x100016f0 | 20 | slot 4: `if (m_ready) Draw(); return 0` | `?f4@WS_SLIDER@@UAEKKK@Z` | 100 |
+| 0x10001710 | 165 | clamp value, recompute knob x, notify | `?SetValue@WS_SLIDER@@QAEKJ@Z` | 100 |
+| 0x100017c0 | 307 | cursor track mapping | `?TrackPoint@WS_SLIDER@@QAEXPAUtagPOINT@@@Z` | 100 |
+| 0x10001900 | 181 | recompute fill rect and send `0x387 "s"` | `?SetText@WS_SLIDER@@QAEXXZ` | 100 |
+| 0x100019c0 | 635 | message dispatch | `?ProcessMessage@WS_SLIDER@@UAEKPAUMESSAGE@@@Z` | 100 |
+| 0x10001c40 | 228 | slot 5: `WM_*` hit/drag | `?f5@WS_SLIDER@@UAEKKKK@Z` | 100 |
+
+Vtables at **0x100070a0** (`WS_SLIDER`, 9 slots) and **0x100070c4**
+(`Entity`); both 100. Slot 0 of the derived table is the derived deleting
+destructor. The class overrides `Init`, `Realize`, `f4`, `f5` and
+`ProcessMessage`; `Entity` supplies slot 1 (`mov eax,1`), 2, 3, 7 and 8.
+Two module translation units (`0x0b/8447` x2): `RECT_F.cpp` (IsInside/Floor)
+and `WS_SLIDER.cpp`.
+
+## Contract facts
+
+- **Object layout is 0x10C bytes**: `+0x84` VAPI, `+0x88` service, `+0x8C`
+  margin, `+0x90` handle width, `+0x9C` drag state (`-1` idle, 0/1/2 zones),
+  `+0xA0` value, `+0xA4`/`+0xA8` min/max, `+0xB0` knob x, `+0xB4` drag offset,
+  `+0xBC` ready, `+0xC0` flags, `+0xC4`/`+0xC8` screen width/height, `+0xCC`
+  texture, `+0xD0` normalised rect, `+0xE0` fill rect, `+0xFC` FC, `+0x104`
+  child, `+0x108` owner callback.
+- **`RECT_F` field order is `{left, right, bottom, top}`** (confirmed against
+  `d_types.h` and every field offset in `Draw`/`SetText`/`ProcessMessage`).
+- **`Init`** stores `api->0xEC(api->0xC8(2))` into `+0x88`, sets `m_visible=1`,
+  calls `v29(&m_width)`, `g_height = m_width * 0.00125f`, clears `+0xB8/+0xBC/
+  +0x108`, stores `-1` texture, reads `g_widget = v13(0)`, loads
+  `"gold.tf"`, computes `m_handleW = (long)(g_height * 8.0f)` and
+  `m_margin = (long)((float)m_handleW * 0.5f * g_height)`, sets
+  `m_value/m_min/m_max=0`, `m_drag=-1`, creates `"ws_background"` child with
+  `v35(name, 0x40, 0)`, sets `m_flags=0`, sends `0x385 "l" 2` to the child and
+  calls `v62(1, m_id, 2)`.
+- **`BuildBox(RECT_F r, RECT_F uv, WS_BOX* out)`** zeroes `0xC0` bytes, fills
+  six faces with `color=0x00FFFFFF`, `back=0xFF000000`, `v=0.5f`, `u=0.99999f`,
+  then sets each face `(x,y,a,b)` from the rect and UV: faces 0/1/4 use left,
+  faces 2/3/5 use right; face 0/2/3 use top, faces 1/4/5 use bottom; `a` from
+  `uv.left`/`uv.right`, `b` from `uv.top`/`uv.bottom`. The signature is
+  `?BuildBox@WS_SLIDER@@QAEXURECT_F@@0PAUWS_BOX@@@Z` (`ret 0x24`).
+- **`Draw`** copies `m_rect` to `r`; flag 2 adjusts `top += off - 2` and
+  `bottom -= off + 4` with `off = m_height * 0.0027` (double); flag 4 adds
+  `2 * widget[0x1314]` to `top`; `barTop = (bottom - top) * 0.5f + top -
+  g_height * 2.0f`, `barBottom = g_height * 4.0f + barTop`; builds bar box and
+  two `v12` face draws, then knob box (`left=(float)m_knobX`,
+  `right=(float)m_handleW + left`, bottom/top from `r`) and two more `v12`
+  draws. Passing a **temporary `RECT_F` `{0,1,1,0}`** (through the inline
+  `SliderUV()` helper) is what reproduces the reference temporary stack slot
+  and the exact build-argument shape; a named `RECT_F uv` local cost Draw
+  70.75 -> 91.95/96.64 in the experiments.
+- **`TrackPoint`** clamps `x` to `[margin + left, right - margin]` with
+  `margin = (float)m_margin`; `range = m_max - m_min`, `track = right - left -
+  (float)m_handleW`, `half = track / (float)range * 0.5f`, `step = range ?
+  range / 10 : 1`, `if (step <= 0) step = 1`; drag zone 0 subtracts `step`, 2
+  adds `step`, 1 computes
+  `SetValue((long)(floor((range * dx - half) / track + 0.5f) + m_min))`.
+- **`Realize`** calls `GetCursorPos`, returns 0 unless the cursor is inside
+  `m_rect`; accumulates `m_dragOffset += delta`, computes zone 0/1/2 by
+  comparing `x` to `m_knobX` and `m_knobX + m_handleW`, and when
+  `(!m_drag || m_drag == 2) && m_drag == zone` steps by `offset / 80`, with the
+  reference's special case `offset == -300 -> step = 1`, rejects
+  `step <= 0`, updates `m_dragOffset = offset - 80 * step` and calls
+  `TrackPoint(&point)` `step` times.
+- **`SetValue`** clamps `m_value` into `[m_min, m_max]` using the original
+  argument comparisons, then stores
+  `m_knobX = (long)((rect.right - rect.left - (float)m_handleW + g_height) /
+  (float)(m_max - m_min) * (float)(v - m_min) + rect.left)` and notifies
+  `m_108` through vapi slot `0xB8` with `0x38D`/`m_FC`/`m_id`/`"ll"`/`v`.
+  The reference shares its epilogue on the null-owner path with `eax` already
+  zero from `test eax,eax`; omitting the trailing `return 0` reproduces it
+  (C4715 warning only) while an explicit `return 0` creates a separate
+  `xor eax,eax` epilogue and drops the row.
+- **`ProcessMessage`** uses `char text[0x100]` but zeroes `0x104` bytes
+  (`memset(text, 0, 0x104)`, `rep stosd ecx=0x41`) and clamps the `0x388`
+  length at `0x103`; a `char[0x104]` buffer makes the frame 4 bytes too high.
+  Cases: `0x0D` value + optional min/max when `msg.id - 16 > 4`, `0x385` flags
+  re-send + `SetText`, `0x387` copies rect twice, scales left/right by
+  `m_width` and top/bottom by `m_height` with `0.00875` insets, `SetText`,
+  `Floor`, `m_ready=1`, `0x388` local text buffer with `strlen`/`0x388 "s"` and
+  `m_flags |= 4`, `0x38A` FC/owner, `0x38E` returns `m_value`.
+- **`f5`** calls `GetCursorPos` before the `m_ready` check, then `switch (a)`:
+  `0x200` tracks if dragging, `0x201` hit-tests, sets `m_dragOffset = -300`,
+  classifies `m_drag` 0/1/2 and tracks/returns 1, `0x202` clears drag to -1.
+- **`SetText`** recomputes `m_rect.bottom` only when flag `0x80` and
+  `g_widget` are set (top + 12, flag 2 height term, flag 4 `2*h+4`), stores
+  `m_fillRect.bottom = m_rect.bottom / (float)m_height`, and sends
+  `0x387 "s"` with `0x10` bytes of `m_fillRect`.
+- **Target flag `/Ow`** is kept: without it `Init` is 86.54, `SetText` 98.00
+  and `ProcessMessage` 97.45; with `/Ow` those rows are 100. All neighbouring
+  `WS_*` widget targets also carry `/Ow`.
+
+## Residues
+
+1. **`Draw` 96.64 (549-byte body, same instruction count).** Every setup,
+   `BuildBox` call, face draw and `SliderUV()` temporary matches. The only
+   diff is FPU scheduling around the bar bottom: our `float barBottom =
+   g_height * 4.0f + barTop;` keeps `barTop` live in `st(1)` and emits
+   `fld g_height; fmul 4.0; ... fadd st(1); fstp` after the UV copies, while
+   the reference spills `barTop` to `[esp+0x60]` at `0x14e4` then loads
+   `g_height`, multiplies by 4, `fadd [esp+0x60]` and `fstp` before packing the
+   box. Same values and stores, different spill/schedule point. (Trying a
+   direct `bar.top/bar.bottom` assignment scored 78.52; `barBottom = barTop +
+   4*g_height` 91.95; the kept form is 96.64.)
+2. **`Realize` 79.14.** Logic and all call/branch targets match. The register
+   allocator chooses different roles for the same locals: reference computes
+   `offset` in `ebx`, keeps `x` in `edx`, `zone` in `edi`, a copy of `offset`
+   in `ecx`, and reloads `delta` from `[esp+0x18]` for the else arm; ours keeps
+   `offset` in `ecx`, `x` in `edi`, `zone` in `edx` and `delta` live in `edx`
+   during the `zone = delta; if (x < pos) zone = 0;` shape (`if`/ternary/order
+   variants all sit at 70.00-79.14). The self-consistent allocator fixed point
+   differs only in register naming and the `push ebx` placement, not in
+   behavior.
+
+## Next
+
+1. Residue-only: no missing bodies, handlers or data. A future pass would need
+   a source shape that reproduces the reference `Realize` register fixed point
+   (`ebx` offset / `edx` x / `edi` zone) and the `Draw` bar-bottom spill point.
+   Both are compiler tie-breaks; functional identity is complete.
