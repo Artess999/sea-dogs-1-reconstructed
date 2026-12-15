@@ -1,26 +1,26 @@
 # EXPLOSION_X - first round record
 
 Status: **IN PROGRESS** (2026-12-15). First pass done: **46/46** module bodies
-implemented and matched; `datacmp` 3 variables / 0 issues; `verexp` empty; all
-seven vtables 100%; Rich set identical (`COMPILER-MATCH`, 7 module objects);
-PE structural audit clean in the module range. Forty-two rows are exact /
-effective 100; the four open rows are compiler register/schedule tie-breaks
-(`EXPLOSION_X::ProcessMessage` 0.8121, `EXPLOSION_X_MANAGER::Add` 0.7103,
-`EXPLOSION_X_REGISTRY::EnsureTextures` 0.9474, `EXPLOSION_X_SPARK::Init`
-0.8839), with every reference statement, call, constant, branch and handler
-present.
+implemented and matched; `datacmp` **9 variables / 0 issues**; `verexp` empty;
+all seven vtables 100%; Rich set identical (`COMPILER-MATCH`, 7 module
+objects); PE structural audit clean in the module range. Forty-two rows are
+exact / effective 100; the four open rows are compiler register/schedule
+tie-breaks (`EXPLOSION_X::ProcessMessage` 0.8121, `EXPLOSION_X_MANAGER::Add`
+0.7103, `EXPLOSION_X_REGISTRY::EnsureTextures` 0.9825,
+`EXPLOSION_X_SPARK::Init` 0.8839), with every reference statement, call,
+constant, branch and handler present.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.59%**, Progress **98.59%**, Implemented **46 / 46** (42 exact/effective; 4 raw rows below 1.0) |
-| `datacmp --all --verbose` | **3 variables, 0 issues**: `g_texture` MATCH, `g_manager` MATCH, `g_registry` MATCH |
+| `reccmp --nolib` | Accuracy **98.67%**, Progress **98.67%**, Implemented **46 / 46** (42 exact/effective; 4 raw rows below 1.0) |
+| `datacmp --all --verbose` | **9 variables, 0 issues**: `g_texture`, `s_particle_names`, `g_particle0`, `g_particle1`, `g_particle2`, `g_particle3`, `g_particle4`, `g_manager`, `g_registry` — all MATCH |
 | `verexp` | empty (exit 0) |
 | `vtable` | **7 tables, 100%** (`0x10007098`, `0x100070c4`, `0x100070e8`, `0x100070ec`, `0x1000711c`, `0x10007158`, `0x10007160`) |
 | `.text` | ref **0x5682**, accepted/analysis **0x5682** (equal) |
 | `.rdata` | ref **0x904**, accepted **0x904**, analysis **0x924** (debug-directory shift) |
-| `.data` | ref/accepted/analysis **0xe18** (equal size; module string-literal order differs, all three GLOBALs pair by name) |
+| `.data` | ref/accepted/analysis **0xe18**; the module block from `0x10008030` through `0x100080ad` is byte-identical to the reference in both accepted and analysis builds, including the forward string order |
 | `.reloc` | ref **0x650**, accepted/analysis **0x644** |
 | toolchain | VS6 **SP3** (`0x0b/8447` module objects, **7** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`; `CL.EXE` 12.00.8168, `C1`/`C1XX` 12.00.8472, `C2` 12.00.8447, `LINK` 6.00.8447; target flags **`/Ob2`** added to the default `/O2`; Rich `COMPILER-MATCH` (all 7 entries and counts identical: 39 / 1 / 43 / 3 / 7 / 10 / 3) |
 | analysis parity | `.text 0x5682 bytes on both sides` (`build_debug_vc6.py --skip-build`) |
@@ -47,8 +47,8 @@ particle, plus the two static-initializer helpers. IDA additionally merged
 most of that range into separate functions. The catalogue marks **46**
 `FUNCTION` entries (13 inventory-module + 24 unknown rows, with the interior
 0x100012d0/0x100012f0/0x100013e0/0x100014e0/0x10001560/0x100016a0/0x10001720/
-0x100019c0.. etc. split out), 10 `LIBRARY` markers, 3 `GLOBAL` and 7 `VTABLE`
-markers. `ref_inventory --check-catalogue` reports no missing module body; its
+0x100019c0.. etc. split out), 10 `LIBRARY` markers, **9 `GLOBAL`** and 7
+`VTABLE` markers. `ref_inventory --check-catalogue` reports no missing module body; its
 review list is exactly the 24 unknown rows now marked `FUNCTION` plus the 10
 CRT `LIBRARY` markers.
 
@@ -96,16 +96,20 @@ CRT `LIBRARY` markers.
 | 0x10001c70 | `EXPLOSION_X_REGISTRY` ctor (5 handles -1, api=0) | `??0EXPLOSION_X_REGISTRY@@QAE@XZ` | 100 |
 | 0x10001ca0 | registry scalar deleting dtor (release handles via v08) | `??_GEXPLOSION_X_REGISTRY@@UAEPAXI@Z` | 100 |
 | 0x10001cf0 | registry plain dtor (atexit target) | `??1EXPLOSION_X_REGISTRY@@UAE@XZ` | 100 |
-| 0x10001d20 | registry `EnsureTextures(api)` (five `particleN.cff` via v06, release rollback) | `?EnsureTextures@EXPLOSION_X_REGISTRY@@QAEDPAVVAPI@@@Z` | **0.9474** |
+| 0x10001d20 | registry `EnsureTextures(api)` (five `particleN.cff` via v06, release rollback) | `?EnsureTextures@EXPLOSION_X_REGISTRY@@QAEDPAVVAPI@@@Z` | **0.9825** |
 | 0x10001da0 | spark `Init` (position jitter, launch velocity, optional manager Add, 0..8s timer) | `?Init@EXPLOSION_X_SPARK@@QAEKPAVVAPI@@JJPAUEXPLOSION_X_VEC3@@K@Z` | **0.8839** |
 | 0x10001f70 | spark `Update(dt)` (gravity integration, expiry event/cleanup) | `?Update@EXPLOSION_X_SPARK@@QAEXM@Z` | 100 |
 | 0x100020d0 | spark `Draw()` (service v36 pos/angles + v14 texture) | `?Draw@EXPLOSION_X_SPARK@@QAEXXZ` | 100 |
 
 Seven strings/tables: `fountain`, `fire.tf`, `particle0.cff..particle4.cff`,
-`ff` in `.data`; module pointer table for the five particle names at
-`0x10008048` (`s_particle_names`, not annotated; reference and our `.data`
-both hold the same runtime order, but VC6 placed our literal bytes in reverse
-order and this is the only source of the EnsureTextures residue below).
+`ff` in `.data`. The particle-name data is fully annotated and byte-identical
+to the reference: `s_particle_names` (`char *[5]`) at `0x10008048` points to
+`g_particle0..g_particle4` at `0x1000805c`, `0x1000806c`, `0x1000807c`,
+`0x1000808c`, `0x1000809c`; the five named arrays are declared via forward
+`extern` declarations before the table and defined in forward order after it,
+so VC6 emits the table first and the strings in reference order (verified in
+both accepted and analysis `.data` dumps). All six symbols have `GLOBAL`
+markers and MATCH in `datacmp`.
 
 ## Interface slots
 
@@ -191,13 +195,14 @@ order and this is the only source of the EnsureTextures residue below).
   loop exit the reference uses `jl` and our code `jne`, and the realloc
   return/store/`lea edi` order is slightly different. Instruction multiset
   and all addresses/offsets match.
-- `EXPLOSION_X_REGISTRY::EnsureTextures` **0.9474**: same five-name loop,
+- `EXPLOSION_X_REGISTRY::EnsureTextures` **0.9825**: same five-name loop,
   `v06(1, *name)`, signed failure rollback over `m_textures`, and final
-  `m_api = api`. Two instructions differ: `mov esi, s_particle_names` is one
-  slot earlier, and the loop-end compare is against the string literal
-  reference address (`"particle0.cff"` in the reference vs `"particle4.cff"`
-  in our reversed literal block) and uses `jb` instead of `jl`; the pointer
-  table contents, load order and rollback sequence are identical.
+  `m_api = api`. With the reference `.data` layout in place, the loop-end
+  compare is against the same `g_particle0` symbol/address as the reference
+  (`cmp esi, g_particle0 (DATA)`), and the `mov esi, s_particle_names` schedule
+  matches. Only the branch opcode differs (`jb` vs reference `jl` — unsigned
+  vs signed pointer compare from the `while` condition); the pointer table
+  contents, string addresses, load order and rollback sequence are identical.
 - `EXPLOSION_X_SPARK::Init` **0.8839**: same constants, RNG call order, trig
   order, velocity formula, manager Add condition, and timer. Differences are
   callee-saved register roles in the prologue (`api`/vtable/zero in
@@ -214,11 +219,17 @@ due layout); all other 42 rows and all seven vtables are exact.
 ## Data, vtables and build
 
 - Globals: `static long g_texture = -1;` at `0x1000803C` (item TU),
-  `g_manager` at `0x10008838` (0x50), `g_registry` at `0x10008888` (0x1C);
-  all three `GLOBAL` markers MATCH. Our `.data` has the same byte size
-  (`0xe18`), but VC6 placed the five `particleN.cff` literal bytes in reverse
-  order in the module string block (pointer-table order remains
-  particle0..4).
+  `s_particle_names[5]` at `0x10008048` (`char *`, pointers to
+  `g_particle0..4` at `0x1000805c/6c/7c/8c/9c`), `g_manager` at `0x10008838`
+  (0x50), `g_registry` at `0x10008888` (0x1C); all **nine** `GLOBAL` markers
+  MATCH. The entire module `.data` block (`0x10008030..0x100080ad`) is
+  byte-identical to the reference in accepted and analysis builds, including
+  the table at `0x10008048` and the forward strings `particle0.cff` ..
+  `particle4.cff` at `0x1000805c..0x1000809c`. The named string arrays use
+  external linkage (`extern` forward declarations before the table, `char
+  g_particleN[] = "...";` definitions after it) so the emission order is table
+  first, strings forward; the symbols are `?g_particleN@@3PADA` in the PDB and
+  pair with the `GLOBAL` declarations.
 - Vtables (all 100): `0x10007098` `EXPLOSION_X_BASE` (11), `0x100070c4`
   `Entity` (9), `0x100070e8` `EXPLOSION_X_GROUP` (1), `0x100070ec`
   `EXPLOSION_X` (11), `0x1000711c` `EXPLOSION_X_ITEM` (4), `0x10007158`

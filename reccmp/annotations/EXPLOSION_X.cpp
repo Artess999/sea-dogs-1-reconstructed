@@ -121,6 +121,18 @@
 
 // GLOBAL: EXPLOSION_X 0x1000803c
 long g_texture;
+// GLOBAL: EXPLOSION_X 0x10008048
+char * s_particle_names[5];
+// GLOBAL: EXPLOSION_X 0x1000805c
+char g_particle0[16];
+// GLOBAL: EXPLOSION_X 0x1000806c
+char g_particle1[16];
+// GLOBAL: EXPLOSION_X 0x1000807c
+char g_particle2[16];
+// GLOBAL: EXPLOSION_X 0x1000808c
+char g_particle3[16];
+// GLOBAL: EXPLOSION_X 0x1000809c
+char g_particle4[16];
 // GLOBAL: EXPLOSION_X 0x10008838
 EXPLOSION_X_MANAGER g_manager;
 // GLOBAL: EXPLOSION_X 0x10008888
