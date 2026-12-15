@@ -735,7 +735,7 @@
       "L_FLARE_EXPORTS"
     ],
     "libs": [],
-    "cflags": [],
+    "cflags": ["/Ow"],
     "ldflags": []
   },
   "land_sector": {

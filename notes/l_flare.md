@@ -3,18 +3,18 @@
 Status: **IN PROGRESS** (2026-12-15). First pass done: 17/17 module bodies
 implemented and matched, `datacmp` 1 variable / 0 issues (`g_records`), `verexp`
 empty, all three vtables 100%, Rich `COMPILER-MATCH`, PE audit clean in the
-module range. Four rows are below 100 raw (`L_FLARE::Init` 98.81, `f4` 43.66,
-`DrawQuad` 69.23, `ProcessMessage` 96.97); `Init` and `ProcessMessage` are
-effective 100 aligned, so the two effective open rows are `f4` and `DrawQuad`.
-Both are compiler expression-scheduling / stack-slot / temporary-spill
-tie-breaks: every reference statement, call, field update and branch is
-present.
+module range. With target flag `/Ow` fifteen rows are exact; the two open rows
+are compiler tie-breaks (`L_FLARE::f4` 43.66, `L_FLARE::DrawQuad` 69.23), with
+every reference statement, call, field update and branch present. A flag sweep
+(see Flag sweep) found no flag set that raises the effective score above 94.88;
+`/Ow` removes the two aligned raw-row residues without changing effective
+Accuracy.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **94.88%**, Progress **94.88%**, Implemented 17/17 (raw sum 16.086701, effective sum 16.128909, 4 raw / 2 effective below-100 rows) |
+| `reccmp --nolib` | Accuracy **94.88%**, Progress **94.88%**, Implemented 17/17 (raw sum 16.128909, effective sum 16.128909, 2 below-100 rows: `f4`, `DrawQuad`) |
 | `datacmp --all` | 1 variable, 0 issues (`g_records` MATCH) |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
@@ -22,7 +22,7 @@ present.
 | `.rdata` | ref `0x8e0`, accepted `0x8e0` (same size; constant pool order differs) |
 | `.data` | ref `0xf00`, ours `0xf00` (the template `g_records[17]` sits at `0x10007030`, matching the reference address and bytes) |
 | `.reloc` | ref `0x58a`, ours `0x586` |
-| toolchain | VS6 **SP3** (`0x0b/8447` module objects, **two** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`; target flags default (`/O2`); Rich identical including counts, `COMPILER-MATCH` |
+| toolchain | VS6 **SP3** (`0x0b/8447` module objects, **two** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`; target flag `/Ow`; Rich identical including counts, `COMPILER-MATCH` |
 | analysis parity | `.text` `0x4bd2` on both accepted and analysis builds |
 | structure audit | no span in the module range `0x10001000..0x10001c4f`; every unexplained span starts at `0x10003c07` or above (CRT range). `blindspots`: `gap-unexplained` 0 (0 non-padding bytes), 0 strong structure-only starts, 1 outside-IDA start (0 strong) |
 
@@ -46,10 +46,10 @@ prefix `0x10001000..0x10001c4e`; `0x10001c50` is `??3` (operator delete).
 | 0x10001130 | `ret 4`, returns 0 (base Realize/ProcessMessage share one body) | `?Realize@L_FLARE_BASE@@UAEKK@Z` (survivor) | 100 |
 | 0x10001140 | `mov eax,1; ret 8` | `?f4@L_FLARE_BASE@@UAEKKK@Z` | 100 |
 | 0x10001150 | `CreateEntity`: `new 0x39C`, base ctor, derived vptr, `m_sunValid=0` | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
-| 0x10001190 | `L_FLARE::Init` (265 B) - contexts, view, four textures, copy layout table | `?Init@L_FLARE@@UAEKPAX@Z` | 98.81 raw / 100 aligned |
+| 0x10001190 | `L_FLARE::Init` (265 B) - contexts, view, four textures, copy layout table | `?Init@L_FLARE@@UAEKPAX@Z` | 100 |
 | 0x100012a0 | `L_FLARE::f4` (1506 B) - project the sun, trace, fade, draw 17 flares | `?f4@L_FLARE@@UAEKKK@Z` | 43.66 |
 | 0x10001890 | `L_FLARE::DrawQuad` (790 B) - clipped quad, two `v12` triangles | `?DrawQuad@L_FLARE@@QAEXJJJKK@Z` | 69.23 |
-| 0x10001bb0 | `L_FLARE::ProcessMessage` (107 B) - type 0x0E stores the sun position | `?ProcessMessage@L_FLARE@@UAEKPAUMESSAGE@@@Z` | 96.97 raw / 100 aligned |
+| 0x10001bb0 | `L_FLARE::ProcessMessage` (107 B) - type 0x0E stores the sun position | `?ProcessMessage@L_FLARE@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x10001c20 | `L_FLARE::Realize` (46 B) - `m_step = (float)delta * 0.001f` | `?Realize@L_FLARE@@UAEKK@Z` | 100 |
 
 Three tables, contiguous at `0x100060a0`, `0x100060cc` and `0x100060f0`:
@@ -172,14 +172,43 @@ tw, th`); `back` is `0xFF000000` and the texture coordinates are `tw/th`
   `[0,w]` (interpolating `tw`), then submits triangles `(0,2,3)` and `(0,1,2)`
   via `renderer->v12(tri, texture)`.
 
+## Flag sweep
+
+Tested by rebuilding `l_flare` and re-measuring `reccmp --nolib` (`/O2` is the
+build script default; each variant overrides only this target's `cflags`):
+
+| flags | measured result | notes |
+|---|---:|---|
+| default `[]` | 94.88 effective | raw sum 16.0867; `Init`/`ProcessMessage` raw 98.81/96.97 aligned |
+| **`/Ow`** | **94.88 effective** | **chosen**: raw sum 16.1289, those two rows become exact raw 100 (2 below-100 rows) |
+| `/Ow /Ob1`, `/Ow /Ob1 /Gs /Gy`, `/Ow /Ob2`, `/Ox`, `/Ob1`, `/G5`, `/G4`, `/G3`, `/GB`, `/GD`, `/GA`, `/Gs-`, `/QI0f`, `/GF`, `/Zp1/2/4/8` | 94.88 (raw 94.63 without `/Ow`) | same `f4`/`DrawQuad` codegen |
+| `/Oa` | 93.34 | lower; `/Ow /Oa` returns to the 94.88 effective set |
+| `/Gr`, `/Gz` | 94.29 | lower |
+| `/Ob0` | 86.80 | `f4`/`DrawQuad` worse |
+| `/Os` | 47.31 | much worse |
+| `/O1` | 40.54 | much worse |
+| `/Op` | 84.43 | forces float consistency; `f4` 26.7, `DrawQuad` 28.6 |
+| `/G6` | 88.67 | `f4` 41.1, `DrawQuad` 55.0 |
+| `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy` (+`/Ow`) | 86.68 | worse |
+| `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy` | 94.88 | same rows as default |
+| `/Ge` | raw 92.24 | lower |
+| `/QIfdiv` | raw 94.28 | `DrawQuad` 0.6392 |
+| `/Gh` | build fails (unresolved hook) | not applicable |
+
+No flag combination raises the effective score beyond 94.88: the remaining
+`f4`/`DrawQuad` gaps are source-expression stack-layout / FPU scheduling
+differences, not optimization switches. `/Ow` is kept because it makes the two
+previously aligned rows exact (raw below-100 rows 4 -> 2).
+
 ## Residues
 
-1. **`f4` 43.66 raw.** Same 14 calls (one `v32`, six `__ftol`, one
+1. **`f4` 43.66.** Same 14 calls (one `v32`, six `__ftol`, one
    `DrawQuad`, six `v27`), same 3 `fcos`/3 `fsin`, `fsqrt`, four `fild`
    conversions, same branch/compare count, and the same fields updated.
    The reference keeps wider stack temporaries (frame `0x8C` vs our `0x64`)
    and more register spills/copies (99 mov / 57 fld / 34 fstp vs 72 / 51 / 28);
-   it also uses `fchs`/`fsubr` sign forms where ours uses `fsub`/`fsubp`.
+   it also computes the `cx*cy*dz + cx*sy*dx` z term without factoring `cx`
+   and uses `fchs`/`fsubr` sign forms where ours uses `fsub`/`fsubp`.
    All are expression-evaluation / scheduler tie-breaks; no statement is
    missing.
 2. **`DrawQuad` 69.23.** Both bodies are 4 vertices + two 3-vertex copies and
@@ -187,11 +216,6 @@ tw, th`); `back` is `0xFF000000` and the texture coordinates are `tw/th`
    interpolation formulas. The remaining diff is stack-slot layout (frame
    `0x14C` vs `0xEC`) and `fdivp`/`fdivr` + `fxch` operand ordering in the
    four clip divisions. Functionally identical.
-3. **`Init` raw 98.81 / effective 100 aligned**, **`ProcessMessage` raw 96.97
-   / effective 100 aligned.** Only store placement/instruction scheduling
-   differs (`Init` moves the `m_0C = 0x11` store one instruction; the
-   `ProcessMessage` payload loads/stores are scheduled in a different order).
-   Both statements are present.
 
 ## Audit
 

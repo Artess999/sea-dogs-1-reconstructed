@@ -214,10 +214,10 @@ ctor 66.46, `Render` 96.24, `ProcessMessage` 82.76; target flags
 `COMPILER-MATCH`, audit clean in the module range (`gap-unexplained` 0, 0 strong
 structure-only starts); accepted `.rdata` (`0x8e0`) and `.data` (`0xf00`) sizes
 match, `.text` is `0x4bd2` against `0x4cb2`, `.reloc` `0x586` against `0x58a`.
-Thirteen bodies and all three 11/9-slot vtables are exact; `Init` (raw 98.81)
-and `ProcessMessage` (raw 96.97) are effective 100 aligned, and the two open
-effective rows are compiler tie-breaks (`f4` 43.66, `DrawQuad` 69.23; default
-flags) (`notes/l_flare.md`).
+With target flag `/Ow` fifteen bodies and all three 11/9-slot vtables are
+exact; the two open rows are compiler tie-breaks (`f4` 43.66, `DrawQuad`
+69.23). A flag sweep found no set above the 94.88 effective score; `/Ow`
+removed the two aligned raw-row residues (`notes/l_flare.md`).
 
 `PLAYER` is the one shipped module with **no export directory and no module
 body**: its two module objects were COMDATs that the original `/OPT:REF` link
