@@ -765,7 +765,7 @@
       "LIGHTNING_EXPORTS"
     ],
     "libs": [],
-    "cflags": [],
+    "cflags": ["/Ow"],
     "ldflags": []
   },
   "Linker": {
