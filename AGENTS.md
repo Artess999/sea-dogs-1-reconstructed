@@ -141,6 +141,51 @@ python tools\reccmp\build_debug_vc6.py --target <T> # recompile analysis, check 
 - Never run `python tools\recon\bootstrap_targets.py --force` casually: it
   rewrites `reccmp-project.yml` and both local YAMLs.
 
+## Matching decompilation rules and style guide
+
+Goal: clean, idiomatic C/C++ that matches the target binary 100% **and**
+accurately reconstructs the original data structures and logic. A 100%
+byte-match is not acceptable if it relies on unreadable hacks.
+
+Strictly forbidden (do not use to force a match):
+
+1. **No raw pointer arithmetic.** Never write
+   `*(type*)((char*)ptr + 0x10)`. Define or update a proper struct/class with
+   named fields or `unk_XX` padding fields in the appropriate header.
+2. **No dummy variables or artificial volatility.** Do not declare unused
+   variables (`int dummy;`), fake `volatile` qualifiers, or artificial
+   `do { ... } while (0)` blocks just to shift register allocation. Fix
+   register order by reordering legitimate locals or extracting meaningful
+   sub-expressions.
+3. **No cast chains.** Avoid stacked casts like `(u16)(s32)(u8)x`. If
+   sign-extension or truncation is required, check whether the field is a
+   bitfield, an enum, or a smaller integer type in the struct.
+4. **No inline assembly or compiler intrinsics.** Never use `__asm`, `asm()`,
+   or target intrinsics unless explicitly approved for low-level OS/hardware
+   wrappers.
+5. **No `goto` spaghetti.** Use standard `if`/`else`, `for`, `while`, and
+   `switch`. Only use `goto` for standard C cleanup/error-exit patterns.
+
+Required workflow:
+
+1. **Types first.** Before matching function logic, inspect all memory offsets
+   accessed by the function and map them to existing structs in `include/`.
+   Add unknown fields as `/* 0x14 */ s32 unk_14;` if their purpose is unclear.
+2. **Check existing inlines/macros.** Search the codebase for existing helper
+   functions, math macros (`MIN`, `MAX`, `CLAMP`, `ARRAY_COUNT`), or inline
+   methods before writing raw equivalents.
+3. **Permute cleanly.** When iterating to fix register allocation or
+   instruction scheduling:
+   - first, try reordering local variable declarations;
+   - second, try splitting or combining intermediate expressions into
+     semantically named variables;
+   - third, check if an `if` condition was inverted or written as a ternary
+     operator (`? :`).
+4. **Stop and flag.** If a function cannot be matched without violating the
+   rules above after 10 attempts, stop, leave the cleanest possible version
+   (even at 95–99% match), and explain the exact compiler quirk blocking the
+   100% match.
+
 ## Gotchas
 
 - The v1 module frame is not PotC's. Modules export
