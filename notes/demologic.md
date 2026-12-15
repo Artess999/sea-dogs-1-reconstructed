@@ -1,11 +1,11 @@
 # DemoLogic - demo scenario loader (`Resource\Desc\*.dem`)
 
 Status: **IN PROGRESS** (2026-12-15). First pass done: **20/20** catalogued
-module bodies implemented and matched, `datacmp` 1 variable / 0 issues
-(`__pRawDllMain` MATCH), `verexp` empty, all four vtables 100%, Rich
+module bodies implemented and matched, `datacmp` 2 variables / 0 issues
+(`filebuf::openprot`, `__pRawDllMain` both MATCH), `verexp` empty, all four vtables 100%, Rich
 `LIB-DIFF` (module objects match), PE audit clean in the module range. Sixteen
 rows are exact; the four open rows are compiler scheduling/register/slot
-tie-breaks (`DEMOLOGIC::Init` 82.83, `DEMOLOGIC::Load` 78.84,
+tie-breaks (`DEMOLOGIC::Init` 82.83, `DEMOLOGIC::Load` 79.00,
 `DEMOLOGIC::Realize` 98.68, `DEMOLOGIC_INNER::DEMOLOGIC_INNER` 80.00), with
 every reference call, field store, constant and branch present.
 
@@ -13,8 +13,8 @@ every reference call, field store, constant and branch present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.08%**, Progress **97.08%**, Implemented 20/20 (raw sum 19.403507, effective sum 19.416665; 4 raw / 3 effective below 100) |
-| `datacmp --all` | 1 variable, 0 issues (`__pRawDllMain` MATCH) |
+| `reccmp --nolib` | Accuracy **97.09%**, Progress **97.09%**, Implemented 20/20 (raw sum 19.405166, effective sum 19.418324; 4 raw / 3 effective below 100) |
+| `datacmp --all` | 2 variables, 0 issues (`filebuf::openprot`, `__pRawDllMain` MATCH) |
 | `verexp` | empty |
 | `vtable` | 4 tables, 100% (`0x100090c0`, `0x100090e4`, `0x10009110`, `0x10009114`) |
 | `.text` | ref `0x7bf6`, accepted/analysis `0x7bd6` (0x20 short; accepted and analysis both `0x7bd6`) |
@@ -50,7 +50,7 @@ catalogue therefore marks all **20** real module bodies as `FUNCTION`.
 | 0x10001240 | 222 | `DEMOLOGIC::~DEMOLOGIC` - cleanup, release coordinator/touch/sea/sky/sun | `??1DEMOLOGIC@@UAE@XZ` | 100 |
 | 0x10001320 | 114+8 | `DEMOLOGIC::f5` - condition `(0x100, 0x1B)` then `v60(-1)` event `"ss"` (tail return block at `0x10001392`) | `?f5@DEMOLOGIC@@UAEKKKK@Z` | 100 |
 | 0x100013a0 | 90 | `DEMOLOGIC::ProcessMessage` - type `0x0E` copies `reserved` bytes from `argument` into a 0x40 buffer and calls `Load` | `?ProcessMessage@DEMOLOGIC@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x10001400 | 2201 | `DEMOLOGIC::Load` - `.dem` file parser/loader | `?Load@DEMOLOGIC@@QAEKPBD@Z` | 78.84 |
+| 0x10001400 | 2201 | `DEMOLOGIC::Load` - `.dem` file parser/loader | `?Load@DEMOLOGIC@@QAEKPBD@Z` | 79.00 |
 | 0x10001ca0 | 336 | `DEMOLOGIC::Cleanup` - release ships/islands/models/title, free array | `?Cleanup@DEMOLOGIC@@QAEXXZ` | 100 |
 | 0x10001df0 | 8 | `DEMOLOGIC::f4` - `mov eax,1; ret 8` | `?f4@DEMOLOGIC@@UAEKKK@Z` | 100 |
 | 0x10001e00 | 251 | `DEMOLOGIC::Realize` - accumulator/timer, touch flags, event `"ss"` | `?Realize@DEMOLOGIC@@UAEKK@Z` | 98.68 |
@@ -173,8 +173,9 @@ CRT calls used by `Load`: `ifstream` construction with
 `ios::nocreate | ios::binary`, `filebuf::openprot` (read from the CRT global at
 `0x1000953c`), `istream::read`, `peek`, `seekg(marker, ios::cur)`,
 `ifstream::close`, `_strcmpi`, `strrchr`, `operator new/delete`. `strcpy`,
-`strcat`, `strlen` and `memcpy` are inlined by VC6. `__pRawDllMain` is at
-reference `0x1000c3f4` and matches.
+`strcat`, `strlen` and `memcpy` are inlined by VC6. `filebuf::openprot` is annotated as a `GLOBAL` at reference `0x1000953c`
+(named `filebuf::openprot`, which is the PDB `S_GDATA32` friendly name) and
+matches; `__pRawDllMain` is annotated at reference `0x1000c3f4` and matches.
 
 ## Behaviour
 
@@ -296,7 +297,7 @@ product 12 build 7291 x1, product 19 `0x131f62` 5/3, product 14 `0xe1c83`
    addresses/values; mode 0x0D, scale 1.2f, handle camera, -1, 0, band,
    size[0], size[1]-band), and the constant-zero register is `edi` in the
    reference vs `ebx` in ours.
-2. **`DEMOLOGIC::Load` 78.84.** All **58** call sites are present on both
+2. **`DEMOLOGIC::Load` 79.00.** All **58** call sites are present on both
    sides with the same target/shape (event calls, v-table calls, ifstream
    ctor/dtor/close/read/peek/seekg, operator new, strrchr, strcmpi). The frame
    is dynamically aligned (`push ebp; mov ebp,esp; and esp,-8; sub esp,0x1dc`)

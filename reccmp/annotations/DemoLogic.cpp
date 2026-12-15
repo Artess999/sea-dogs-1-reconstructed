@@ -67,6 +67,8 @@
 // LIBRARY: DemoLogic 0x10006cd0 SYMBOL
 // __strcmpi
 
+// GLOBAL: DemoLogic 0x1000953c
+// filebuf::openprot
 // GLOBAL: DemoLogic 0x1000c3f4
 void * __pRawDllMain;
 
