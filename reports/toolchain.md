@@ -22,7 +22,7 @@ exist yet, so only the reference side is measured.
 | `ADDRESS_MAKER` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 43/42, 0xa1fe8 48/39, 0xc1c7b 1/0, 0xe1c83 11/10 |
 | `AlphaBlender` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `animal` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
-| `BALLISTIC` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
+| `BALLISTIC` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 43/39, 0xa1fe8 46/43, 0xc1c7b 1/0, 0xe1c83 11/9 |
 | `Binokular` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `Blood` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0xc1c7b 1/0 |
 | `Boarding` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
