@@ -24,9 +24,7 @@ struct SHELF_VEC3
 struct SHELF_VIEW
 {
     char  pad0[0x18];    // +0x00 .. +0x17
-    float x;             // +0x18
-    float y;             // +0x1C
-    float z;             // +0x20
+    SHELF_VEC3 pos;      // +0x18
     char  pad1[0x04];    // +0x24 .. +0x27
     float angle;         // +0x28
 };
