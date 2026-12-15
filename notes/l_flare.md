@@ -1,0 +1,202 @@
+# l_flare - lens-flare entity
+
+Status: **IN PROGRESS** (2026-12-15). First pass done: 17/17 module bodies
+implemented and matched, `datacmp` 1 variable / 0 issues (`g_records`), `verexp`
+empty, all three vtables 100%, Rich `COMPILER-MATCH`, PE audit clean in the
+module range. Four rows are below 100 raw (`L_FLARE::Init` 98.81, `f4` 43.66,
+`DrawQuad` 69.23, `ProcessMessage` 96.97); `Init` and `ProcessMessage` are
+effective 100 aligned, so the two effective open rows are `f4` and `DrawQuad`.
+Both are compiler expression-scheduling / stack-slot / temporary-spill
+tie-breaks: every reference statement, call, field update and branch is
+present.
+
+## Numbers
+
+| run | value |
+|---|---|
+| `reccmp --nolib` | Accuracy **94.88%**, Progress **94.88%**, Implemented 17/17 (raw sum 16.086701, effective sum 16.128909, 4 raw / 2 effective below-100 rows) |
+| `datacmp --all` | 1 variable, 0 issues (`g_records` MATCH) |
+| `verexp` | empty |
+| `vtable` | 3 tables, 100% |
+| `.text` | ref `0x4cb2`, accepted/analysis `0x4bd2` (0xe0 short; `.text` parity between accepted and analysis confirmed) |
+| `.rdata` | ref `0x8e0`, accepted `0x8e0` (same size; constant pool order differs) |
+| `.data` | ref `0xf00`, ours `0xf00` (the template `g_records[17]` sits at `0x10007030`, matching the reference address and bytes) |
+| `.reloc` | ref `0x58a`, ours `0x586` |
+| toolchain | VS6 **SP3** (`0x0b/8447` module objects, **two** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`; target flags default (`/O2`); Rich identical including counts, `COMPILER-MATCH` |
+| analysis parity | `.text` `0x4bd2` on both accepted and analysis builds |
+| structure audit | no span in the module range `0x10001000..0x10001c4f`; every unexplained span starts at `0x10003c07` or above (CRT range). `blindspots`: `gap-unexplained` 0 (0 non-padding bytes), 0 strong structure-only starts, 1 outside-IDA start (0 strong) |
+
+## Inventory
+
+`ref_inventory`: 126 bodies, **17 module**, 109 library, 0 unknown; export
+`0x10001150` (`?CreateEntity@@YAPAVEntity@@PAD@Z`). The module's own code is the
+prefix `0x10001000..0x10001c4e`; `0x10001c50` is `??3` (operator delete).
+
+| ref address | body | catalogue symbol | row |
+|---|---|---|---|
+| 0x10001000 | `L_FLARE_BASE::L_FLARE_BASE` (69 B) - zero quads/values, `m_18=1`, `m_10=-1` | `??0L_FLARE_BASE@@QAE@XZ` | 100 |
+| 0x10001050 | shared scalar deleting destructor (writes Entity table, `??3`) | `??_GL_FLARE@@UAEPAXI@Z` | 100 |
+| 0x10001070 | Entity `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEKPAX@Z` | 100 |
+| 0x10001080 | folded `ret 8` zero body | `?CreateState@Entity@@UAEKKK@Z` (survivor) | 100 |
+| 0x10001090 | folded `ret 4` zero body | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` (survivor) | 100 |
+| 0x100010a0 | Entity `f5` (`ret 0Ch`, returns 0) | `?f5@Entity@@UAEKKKK@Z` | 100 |
+| 0x100010b0 | base `Init`: `m_0C = 0x10; return 1` | `?Init@L_FLARE_BASE@@UAEKPAX@Z` | 100 |
+| 0x100010c0 | six stores to `+0x140` | `?Set6@L_FLARE_BASE@@UAEKMMMMMM@Z` | 100 |
+| 0x10001110 | `m_value[index] = value` | `?SetValue@L_FLARE_BASE@@UAEKKM@Z` | 100 |
+| 0x10001130 | `ret 4`, returns 0 (base Realize/ProcessMessage share one body) | `?Realize@L_FLARE_BASE@@UAEKK@Z` (survivor) | 100 |
+| 0x10001140 | `mov eax,1; ret 8` | `?f4@L_FLARE_BASE@@UAEKKK@Z` | 100 |
+| 0x10001150 | `CreateEntity`: `new 0x39C`, base ctor, derived vptr, `m_sunValid=0` | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
+| 0x10001190 | `L_FLARE::Init` (265 B) - contexts, view, four textures, copy layout table | `?Init@L_FLARE@@UAEKPAX@Z` | 98.81 raw / 100 aligned |
+| 0x100012a0 | `L_FLARE::f4` (1506 B) - project the sun, trace, fade, draw 17 flares | `?f4@L_FLARE@@UAEKKK@Z` | 43.66 |
+| 0x10001890 | `L_FLARE::DrawQuad` (790 B) - clipped quad, two `v12` triangles | `?DrawQuad@L_FLARE@@QAEXJJJKK@Z` | 69.23 |
+| 0x10001bb0 | `L_FLARE::ProcessMessage` (107 B) - type 0x0E stores the sun position | `?ProcessMessage@L_FLARE@@UAEKPAUMESSAGE@@@Z` | 96.97 raw / 100 aligned |
+| 0x10001c20 | `L_FLARE::Realize` (46 B) - `m_step = (float)delta * 0.001f` | `?Realize@L_FLARE@@UAEKK@Z` | 100 |
+
+Three tables, contiguous at `0x100060a0`, `0x100060cc` and `0x100060f0`:
+
+- `0x100060a0` **L_FLARE_BASE**, 11 slots (Entity's 9 plus `SetValue`/`Set6`).
+- `0x100060cc` **Entity**, 9 slots.
+- `0x100060f0` **L_FLARE**, 11 slots: derived `Init`, `Realize`, `f4`,
+  `ProcessMessage`, the inherited Entity/base stubs and the two setters.
+
+Neither class declares a destructor, so the shared scalar deleting destructor
+serves all three tables and the PDB keeps `??_GL_FLARE@@UAEPAXI@Z` at slot 0.
+The module links two translation units, `BASE.cpp` first (base class and
+export) and `L_FLARE.cpp` second (derived class, `DrawQuad` and the layout
+table).
+
+## Object layout (0x39C)
+
+`L_FLARE_BASE` (0x158 bytes) is the standard 11-slot base shared with
+SHADER/SPYGLASS:
+
+```
++0x004  m_04, m_08, m_0C (Init 0x11), m_10 (-1), m_14, m_18 (1), m_1C, m_20
++0x024  pad to +0x084
++0x084  m_quad[16] (0x40), zeroed by the ctor
++0x104  m_104[3] (0x0C), zeroed
++0x110  pad to +0x140
++0x140  m_value[6] (0x18), SetValue/Set6 array
+```
+
+`L_FLARE` fields after the base:
+
+```
++0x158  long m_tex[4]       texture handles lensflare0..3.tf
++0x168  float m_sunX, +0x16C m_sunY, +0x170 m_sunZ
++0x174  dword m_sunValid     ctor 0, message 0x0E sets 1
++0x178  float m_base         Init 0.5
++0x17C  float m_fade         0..1, +/- m_step*3
++0x180  float m_step         Realize: delta * 0.001f
++0x184  float m_centerX, +0x188 m_centerY, +0x18C m_centerZ (last visible sun projection)
++0x190  float m_alpha        m_base * m_fade
++0x194  LFLARE_VEC3 m_screenCenter (width/2, height/2, 0)
++0x1A0  LFLARE_VEC3 m_sunOffset    projected sun - screen centre
++0x1AC  float m_1AC         unreferenced padding slot
++0x1B0  dword m_visible
++0x1B4  LFLARE_VIEW *m_view  v75(0)
++0x1B8  LFLARE_RECORD m_records[17]  0x1DC bytes copied from g_records
++0x394  VAPI *m_api
++0x398  SERVICE *m_renderer  v59(v50(2))
+```
+
+`LFLARE_RECORD` (28 bytes): `+0x00 long texture` (0..3), `+0x04 float pos`
+(offset along the centre -> sun line), `+0x08 float size` (fraction of screen
+width), `+0x0C/+0x10/+0x14 float r/g/b`, `+0x18 float pad` (0). The 17 table
+entries (`g_records`, at `0x10007030`) are copied into the object by `Init`.
+
+## Interface slots
+
+| offset | slot | use |
+|---|---|---|
+| API 0xC8 | v50 | context kind 2 |
+| API 0xEC | v59 | context object -> renderer `SERVICE *` |
+| API 0x12C | v75 | `v75(0)` -> view descriptor (`LFLARE_VIEW`) |
+| SERVICE 0x18 | v06 | load texture by name; `-1` fails Init |
+| SERVICE 0x30 | v12 | draw one triangle of three `LFLARE_FACE` vertices |
+| SERVICE 0x6C | v27 | render state pair, used around every quad |
+| SERVICE 0x80 | v32 | trace `(start, end, &probe x3, out[6], 3, 0)`; `<= 1.0` occludes |
+
+`LFLARE_VIEW`: camera position `+0x18`, camera angles `+0x24` (x/y/z), screen
+rect `+0x30/+0x34/+0x38/+0x3C` (left/top/right/bottom), projection factor
+`+0x44`. `LFLARE_FACE` is the 32-byte face record (`x, y, u, v, color, back,
+tw, th`); `back` is `0xFF000000` and the texture coordinates are `tw/th`
+(`v12` uses two triangles `(0,2,3)` and `(0,1,2)`).
+
+## Behaviour
+
+- **Base / CreateEntity.** Base ctor zeroes `m_quad`, `m_104`, `m_value`, sets
+  `m_18 = 1`, `m_10 = -1`. Base `Init` sets `m_0C = 0x10`; base `SetValue` /
+  `Set6` fill `m_value`; base `Realize`/`ProcessMessage` return 0 (one folded
+  body), base `f4` returns 1. `CreateEntity` allocates 0x39C, runs the base
+  ctor, sets the L_FLARE vtable and writes `m_sunValid = 0`.
+- **Init.** Stores `api` at `+0x394`, returns 0 if null; `m_0C = 0x11`;
+  `m_renderer = v59(v50(2))` at `+0x398`, returns 0 if null;
+  `m_view = v75(0)` at `+0x1B4`, returns 0 if null. For i = 0..3 formats
+  `"lensflare%d.tf"` into a 256-byte buffer, loads it with `v06`, stores
+  `m_tex[i]`, and returns 0 on a negative handle. Then sets `m_base = 0.5f`,
+  copies the 0x1DC-byte layout table from `g_records`, and clears `m_step`,
+  `m_alpha`, `m_fade`; returns 1.
+- **ProcessMessage.** Null returns `-1`; copies `message->head` and only acts
+  on type `0x0E`. The three payload dwords start at `message->argument`
+  (`+0x14`): `m_sunX/Y/Z = *(float *)&argument[0..2]`, `m_sunValid = 1`;
+  returns 1.
+- **Realize.** `m_step = (float)delta * 0.001f`; returns 1.
+- **f4.** Reads the view rect width/height and copies camera `pos` and `angle`
+  (`yaw=angle.y, pitch=angle.x, roll=angle.z`). Computes `cos/sin` of the three
+  angles. With `widthf = (float)width`,
+  `scale = view->project * widthf * 0.5f`, and `dx/dy/dz = sun - pos`:
+  `z = cx*cy*dz + cx*sy*dx - sx*dy`, `invZ = 1/z`;
+  `x = (sz*sx*cy - cz*sy)*dz + (sz*sx*sy + cz*cy)*dx + sz*cx*dy`;
+  `projX = x*invZ*scale + (float)(width/2)`;
+  `y = (sx*cz*cy + sz*sy)*dz + (sx*cz*sy - sz*cy)*dx + cz*cx*dy`;
+  `projY = (float)(height/2) - y*invZ*scale`. The endpoint of the trace ray is
+  `pos + (dx,dy,dz) * 1000.0f / sqrt(dx*dx+dy*dy+dz*dz)`. The sun is visible
+  only if `m_sunY >= 0`, `z >= 0`, `0 <= projX <= widthf`,
+  `0 <= projY <= height`, and `renderer->v32(pos, end, &probe, &probe,
+  &probe, out, 3, 0) > 1.0f`. Visible raises `m_fade` by `m_step*3` (clamped
+  to 1), stores the projected coordinates in `m_center*` and `m_visible = 1`;
+  otherwise lowers it (clamped to 0), `m_visible = 0`, and keeps the previous
+  projected centre. `m_alpha = m_base * m_fade`; if zero, return 1. Builds
+  `m_screenCenter = (width/2, height/2, 0)` and
+  `m_sunOffset = centre - m_screenCenter`, then loops the 17 records: position
+  `screenCenter.xy + rec.pos * sunOffset.xy`, size `widthf * rec.size`,
+  colour `((long)(rec.r*alpha)<<16) | ((long)(rec.g*alpha)<<8) |
+  (long)(rec.b*alpha)`; sets states `0x1B/1, 0x13/2, 0x14/2, 0x0E/0`, calls
+  `DrawQuad(long x, long y, long size, color, m_tex[rec.texture])`, then
+  states `0x1B/0, 0x0E/1`. Returns 1.
+- **DrawQuad.** Computes `w/h` from the view rect and a square of side `size`
+  centred at `(x,y)` (`half = size*0.5f`). Four face vertices have `u = v =
+  0.5`, `color`, `back = 0xFF000000`, and `tw/th` corners `(0,0) (1,0) (1,1)
+  (0,1)`. Clips vertically to `[0,h]` (interpolating `th`) and horizontally to
+  `[0,w]` (interpolating `tw`), then submits triangles `(0,2,3)` and `(0,1,2)`
+  via `renderer->v12(tri, texture)`.
+
+## Residues
+
+1. **`f4` 43.66 raw.** Same 14 calls (one `v32`, six `__ftol`, one
+   `DrawQuad`, six `v27`), same 3 `fcos`/3 `fsin`, `fsqrt`, four `fild`
+   conversions, same branch/compare count, and the same fields updated.
+   The reference keeps wider stack temporaries (frame `0x8C` vs our `0x64`)
+   and more register spills/copies (99 mov / 57 fld / 34 fstp vs 72 / 51 / 28);
+   it also uses `fchs`/`fsubr` sign forms where ours uses `fsub`/`fsubp`.
+   All are expression-evaluation / scheduler tie-breaks; no statement is
+   missing.
+2. **`DrawQuad` 69.23.** Both bodies are 4 vertices + two 3-vertex copies and
+   two `v12` calls, 193 vs 185 instructions; same clip thresholds and
+   interpolation formulas. The remaining diff is stack-slot layout (frame
+   `0x14C` vs `0xEC`) and `fdivp`/`fdivr` + `fxch` operand ordering in the
+   four clip divisions. Functionally identical.
+3. **`Init` raw 98.81 / effective 100 aligned**, **`ProcessMessage` raw 96.97
+   / effective 100 aligned.** Only store placement/instruction scheduling
+   differs (`Init` moves the `m_0C = 0x11` store one instruction; the
+   `ProcessMessage` payload loads/stores are scheduled in a different order).
+   Both statements are present.
+
+## Audit
+
+`blindspots --module l_flare`: 126 procedures, `gap-unexplained` 0 (0 with
+non-padding bytes), 0 strong structure-only starts, 1 outside-IDA start
+(`0x100059c1`, inside the CRT range, 0 strong). `structure_audit`: zero spans
+in the module's own range `0x10001000..0x10001c4f`; every span reported starts
+at `0x10003c07` or above (CRT), and `structure_only_strong` is empty.
