@@ -135,13 +135,13 @@ dword MESSAGE_TERMINAL::Init(void * api)
     }
     catch (int e)
     {
-        ((MT_LOG *)g_log)->v01((void *)&e);
-        ((MT_LOG *)g_log)->v01((void *)">MESSAGE_TERMINAL::Init(void * _API)");
+        ((LOG *)g_log)->v01((void *)&e);
+        ((LOG *)g_log)->v01((void *)">MESSAGE_TERMINAL::Init(void * _API)");
         throw;
     }
     catch (...)
     {
-        ((MT_LOG *)g_log)->v01((void *)">MESSAGE_TERMINAL::Init(void * _API)");
+        ((LOG *)g_log)->v01((void *)">MESSAGE_TERMINAL::Init(void * _API)");
         throw;
     }
 }
@@ -285,13 +285,13 @@ dword MESSAGE_TERMINAL::f4(dword delta, dword code)
     }
     catch (int e)
     {
-        ((MT_LOG *)g_log)->v01((void *)&e);
-        ((MT_LOG *)g_log)->v01((void *)"MESSAGE_TERMINAL::Realize(DWORD DeltaTime,long viewport_code)");
+        ((LOG *)g_log)->v01((void *)&e);
+        ((LOG *)g_log)->v01((void *)"MESSAGE_TERMINAL::Realize(DWORD DeltaTime,long viewport_code)");
         throw;
     }
     catch (...)
     {
-        ((MT_LOG *)g_log)->v01((void *)"MESSAGE_TERMINAL::Realize(DWORD DeltaTime,long viewport_code)");
+        ((LOG *)g_log)->v01((void *)"MESSAGE_TERMINAL::Realize(DWORD DeltaTime,long viewport_code)");
         throw;
     }
 }
@@ -325,13 +325,13 @@ dword MESSAGE_TERMINAL::f5(dword msg, dword wparam, dword lparam)
     }
     catch (int e)
     {
-        ((MT_LOG *)g_log)->v01((void *)&e);
-        ((MT_LOG *)g_log)->v01((void *)"MESSAGE_TERMINAL::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)");
+        ((LOG *)g_log)->v01((void *)&e);
+        ((LOG *)g_log)->v01((void *)"MESSAGE_TERMINAL::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)");
         throw;
     }
     catch (...)
     {
-        ((MT_LOG *)g_log)->v01((void *)"MESSAGE_TERMINAL::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)");
+        ((LOG *)g_log)->v01((void *)"MESSAGE_TERMINAL::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)");
         throw;
     }
 
@@ -383,13 +383,13 @@ dword MESSAGE_TERMINAL::ProcessMessage(MESSAGE * message)
     }
     catch (int e)
     {
-        ((MT_LOG *)g_log)->v01((void *)&e);
-        ((MT_LOG *)g_log)->v01((void *)"MESSAGE_TERMINAL::ProcessMessage(LPBYTE pMData)");
+        ((LOG *)g_log)->v01((void *)&e);
+        ((LOG *)g_log)->v01((void *)"MESSAGE_TERMINAL::ProcessMessage(LPBYTE pMData)");
         throw;
     }
     catch (...)
     {
-        ((MT_LOG *)g_log)->v01((void *)"MESSAGE_TERMINAL::ProcessMessage(LPBYTE pMData)");
+        ((LOG *)g_log)->v01((void *)"MESSAGE_TERMINAL::ProcessMessage(LPBYTE pMData)");
         throw;
     }
 

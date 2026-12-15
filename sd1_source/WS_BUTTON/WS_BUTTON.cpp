@@ -126,7 +126,10 @@ void WS_BUTTON::SetText()
             m_rect.bottom = (float)(widget->fontHeight) + m_rect.top;
 
         if (flags & 2)
-            m_rect.bottom = (float)((double)m_10CC * 0.0054 + (double)m_rect.bottom + 8.0);
+        {
+            double bottom = (double)m_10CC * 0.0054 + (double)m_rect.bottom + 8.0;
+            m_rect.bottom = (float)bottom;
+        }
 
         if (flags & 4)
         {
@@ -139,7 +142,8 @@ void WS_BUTTON::SetText()
     {
         double h = (flags & 2) ? ((double)m_10C8 * 0.0054 + 4.0) : 0.0;
 
-        m_rect.right = (float)((double)m_rect.left + h);
+        double right = (double)m_rect.left + h;
+        m_rect.right = (float)right;
 
         long width = (long)m_api->v17(0, m_data);
 
@@ -201,7 +205,10 @@ dword WS_BUTTON::f4(dword a, dword b)
     m_api->v23(r, 0);
 
     if (m_10A8 & 2)
-        r.top = (float)((double)m_10CC * 0.0027 + (double)r.top + 4.0);
+    {
+        double top = (double)m_10CC * 0.0027 + (double)r.top + 4.0;
+        r.top = (float)top;
+    }
 
     if ((m_10A8 & 4) && g_widget)
         r.top = (float)(g_widget->fontHeight * 2) + r.top;

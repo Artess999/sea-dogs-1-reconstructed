@@ -228,9 +228,8 @@ dword SHELF::f4(dword a, dword b)
             float dist2 = dx * dx + dz * dz;
             if (dist2 >= radius2)
             {
-                v->y = (float)(v->y -
-                    (1.0 - exp((float)((dist2 - radius2) * -0.001f)))
-                        * 10.0);
+                float heightFactor = (float)((dist2 - radius2) * -0.001f);
+                v->y = (float)(v->y - (1.0 - exp(heightFactor)) * 10.0);
             }
 
             float dx2 = v->x - cam.x;
@@ -238,7 +237,8 @@ dword SHELF::f4(dword a, dword b)
             float dz2 = v->z - cam.z;
             float fog = (float)sqrt(dx2 * dx2 + dy2 * dy2 + dz2 * dz2)
                         * v->y * -0.8f / dy2;
-            int c = (int)((float)exp(fog) * 255.0f);
+            float fogScale = (float)exp(fog);
+            int c = (int)(fogScale * 255.0f);
             v->color = c | (c << 8) | (c << 16);
             v->color2 = 0xFF000000;
             ++v;

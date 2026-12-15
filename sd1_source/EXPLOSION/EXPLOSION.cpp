@@ -85,7 +85,8 @@ dword EXPLOSION::Init(void * api)
         vel.z = p->pos.z * 1.1f;
         p->vel = vel;
 
-        p->limit = 2500 + (long)((float)((rand() - 0x3FFF) * 700) * s_rand_scale);
+        float lifetime = (float)((rand() - 0x3FFF) * 700) * s_rand_scale;
+        p->limit = 2500 + (long)lifetime;
         p->counter = 0;
         p->ratio = 0.0f;
     }

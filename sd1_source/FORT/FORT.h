@@ -4,90 +4,14 @@
 #include "d_types.h"
 #include "entity.h"
 #include "message.h"
+#include "vapi.h"
+#include "service.h"
+#include "log.h"
 
 struct FORT_EVENT_DATA;
 struct FORT_HANDLE_OBJECT;
 struct FORT_TARGET_GROUP;
 struct FORT_POINT;
-class FORT_SERVICE;
-
-// The engine interface as FORT reaches it. Slot N sits at vtable offset N*4
-// (the virtual destructor occupies slot 0); only the entries the module calls
-// carry a real signature, the rest keep the table spacing.
-class FORT_API
-{
-public:
-    virtual ~FORT_API();
-    virtual void v01();
-    virtual void v02();
-    virtual void v03();
-    virtual void v04();
-    virtual void v05();
-    virtual void v06();
-    virtual void v07();
-    virtual void v08();
-    virtual void v09();
-    virtual void v10();
-    virtual void v11();
-    virtual dword v12();
-    virtual void v13();
-    virtual void v14();
-    virtual void v15();
-    virtual void v16();
-    virtual void v17();
-    virtual void v18();
-    virtual void v19();
-    virtual void v20();
-    virtual void v21();
-    virtual void v22();
-    virtual void v23();
-    virtual void v24();
-    virtual void v25();
-    virtual void v26();
-    virtual void v27();
-    virtual void v28();
-    virtual void v29();
-    virtual void v30();
-    virtual void v31();
-    virtual void v32();
-    virtual void v33();
-    virtual void v34();
-    virtual dword v35(char * name, dword a, dword b);
-    virtual void v36();
-    virtual dword v37(dword id);
-    virtual void v38();
-    virtual void v39();
-    virtual FORT_HANDLE_OBJECT * v40(dword argument);
-    virtual void v41();
-    virtual dword v42(char * name, char * arg);
-    virtual void v43();
-    virtual void v44();
-    virtual void v45(dword cmd, dword a, dword b, char * fmt, ...);
-    virtual FORT_EVENT_DATA * v46(dword cmd, dword a, dword b, char * fmt,
-                                   ...);
-    virtual dword v47(dword cmd, dword a, dword b, char * fmt, ...);
-    virtual void v48();
-    virtual void v49();
-    virtual void * v50(dword kind);
-    virtual void v51();
-    virtual void v52();
-    virtual void v53();
-    virtual void v54();
-    virtual void v55();
-    virtual void v56();
-    virtual void v57();
-    virtual void v58();
-    virtual FORT_SERVICE * v59(void * source);
-    virtual FORT_API * v60(dword argument);
-};
-
-// The log object the catch blocks write their function names to.
-class FORT_LOG
-{
-public:
-    virtual void v00();
-    virtual void v01(void * text);
-};
 
 // The object returned by the 0xBC5 event: the three dwords at +0xF0..+0xF8
 // feed the target key.
@@ -104,40 +28,6 @@ struct FORT_HANDLE_OBJECT
 {
     byte  unk_00[0x20];     // +0x00 .. +0x1F
     dword m_owner;          // +0x20
-};
-
-// The service interface as FORT reaches it (slots 0x04, 0x50, 0x54, 0x68).
-class FORT_SERVICE
-{
-public:
-    virtual ~FORT_SERVICE();
-    virtual dword v01(char * name, float * position, dword a);
-    virtual void v02();
-    virtual void v03();
-    virtual void v04();
-    virtual void v05();
-    virtual void v06();
-    virtual void v07();
-    virtual void v08();
-    virtual void v09();
-    virtual void v10();
-    virtual void v11();
-    virtual void v12();
-    virtual void v13();
-    virtual void v14();
-    virtual void v15();
-    virtual void v16();
-    virtual void v17();
-    virtual void v18();
-    virtual void v19();
-    virtual long v20(dword handle);
-    virtual FORT_TARGET_GROUP * v21(FORT_POINT ** points, void ** other,
-                                    dword handle, dword group);
-    virtual void v22();
-    virtual void v23();
-    virtual void v24();
-    virtual void v25();
-    virtual void v26(dword id);
 };
 
 struct FORT_SYSTEMDATA
@@ -272,9 +162,9 @@ public:
     void  CollectTargets(int index, float x, float y, float z);
     void  ReleaseTargets(int index);
 
-    FORT_API *m_api;            // +0x158
-    FORT_SERVICE *m_service2;   // +0x15C
-    FORT_SERVICE *m_service3;   // +0x160
+    VAPI *m_api;                // +0x158
+    SERVICE *m_service2;        // +0x15C
+    SERVICE *m_service3;        // +0x160
     long  m_164;                // +0x164
     long  m_168;                // +0x168
     FORT_RECORD m_records[16];  // +0x16C .. +0x422B

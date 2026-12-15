@@ -203,7 +203,8 @@ dword SKY::Realize(dword delta)
     double t = (double)delta * m_A0 + m_84;
     long whole = (long)t;
 
-    m_84 = (float)(t - (double)whole);
+    double fraction = t - (double)whole;
+    m_84 = (float)fraction;
     return 1;
 }
 

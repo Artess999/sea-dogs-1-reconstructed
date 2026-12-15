@@ -216,8 +216,9 @@ dword FIRE::Realize(dword delta)
             m_particles[slot].vel.y = scale * m_dir.y + (float)(rand() - 0x3FFF) * 9.155552902484487e-07f;
             m_particles[slot].vel.z = scale * m_dir.z + (float)(rand() - 0x3FFF) * 9.155552902484487e-07f;
 
-            m_particles[slot].limit = (dword)(0x9C4 - (long)((float)((rand() - 0x3FFF) * 700) *
-                                                             -3.0517582e-05f));
+            float spread = (float)((rand() - 0x3FFF) * 700) * -3.0517582e-05f;
+            long limit = 0x9C4 - (long)spread;
+            m_particles[slot].limit = (dword)limit;
             m_particles[slot].counter = 0;
             m_particles[slot].ratio = 0.0f;
             }

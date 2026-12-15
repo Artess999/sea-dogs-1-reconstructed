@@ -6,6 +6,7 @@
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
+#include "log.h"
 
 // The v1 engine interface as this module reaches it. Slots are at offset
 // slot*4; only the ones the terminal calls carry a real signature, the rest
@@ -109,14 +110,6 @@ public:
     virtual dword v92();
     virtual dword v93(void * text);
     virtual void v94(dword a, dword b, void * text);
-};
-
-// The log object the catch blocks write their function names to.
-class MT_LOG
-{
-public:
-    virtual void v00();
-    virtual void v01(void * text);
 };
 
 // One vertex of the six-vertex quads the panels draw from: position, texture

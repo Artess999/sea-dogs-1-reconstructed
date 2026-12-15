@@ -146,7 +146,8 @@ dword CANCLOUDS::Realize(dword delta)
                 p->vy = ((float)(rand() + rand() - 0x7FFE) * s_rand_scale * 0.5f + 0.1f) * m_9C * speed;
                 p->vz = ((float)(rand() - 0x3FFF) * s_rand_scale + 0.1f) * m_A0 * speed;
 
-                p->limit = (long)((float)((rand() - 0x3FFF) * 1000) * s_rand_scale) + 8000;
+                float lifetime = (float)((rand() - 0x3FFF) * 1000) * s_rand_scale;
+                p->limit = (long)lifetime + 8000;
                 p->counter = 0;
                 p->flags = 0x80000000;
                 p->scale = 0.2f;

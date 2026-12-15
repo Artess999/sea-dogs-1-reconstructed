@@ -31,19 +31,19 @@ __declspec(dllexport) Entity * CreateEntity(char * name)
 
 dword FORT::Init(void * _API)
 {
-    g_log = (void *)((FORT_API *)_API)->v12();
+    g_log = (void *)((VAPI *)_API)->v12();
 
     try
     {
-        m_api = (FORT_API *)_API;
+        m_api = (VAPI *)_API;
         if (!m_api)
             return 0;
 
-        m_service2 = m_api->v59(m_api->v50(2));
+        m_service2 = (SERVICE *)m_api->v59(m_api->v50(2));
         if (!m_service2)
             return 0;
 
-        m_service3 = m_api->v59(m_api->v50(3));
+        m_service3 = (SERVICE *)m_api->v59(m_api->v50(3));
         if (!m_service3)
             return 0;
 
@@ -51,7 +51,8 @@ dword FORT::Init(void * _API)
         m_40 = 8;
         m_164 = -1;
         m_168 = (long)m_api->v35(g_smoke, 0x21, 0);
-        FORT_HANDLE_OBJECT *obj = m_api->v40((dword)m_168);
+        FORT_HANDLE_OBJECT *obj =
+            (FORT_HANDLE_OBJECT *)m_api->v40((dword)m_168);
         if (obj)
             obj->m_owner = m_id;
 
@@ -62,13 +63,13 @@ dword FORT::Init(void * _API)
     }
     catch (int e)
     {
-        ((FORT_LOG *)g_log)->v01((void *)e);
-        ((FORT_LOG *)g_log)->v01((void *)g_funcInitName);
+        ((LOG *)g_log)->v01((void *)e);
+        ((LOG *)g_log)->v01((void *)g_funcInitName);
         throw 0;
     }
     catch (...)
     {
-        ((FORT_LOG *)g_log)->v01((void *)g_funcInitName);
+        ((LOG *)g_log)->v01((void *)g_funcInitName);
         throw;
     }
 }
@@ -92,7 +93,8 @@ dword FORT::ProcessMessage(MESSAGE * message)
         if (m_164 == -1)
         {
             m_164 = (long)m_api->v35(g_damage, m_28 + 1, 0);
-            FORT_HANDLE_OBJECT *obj = m_api->v40((dword)m_164);
+            FORT_HANDLE_OBJECT *obj =
+                (FORT_HANDLE_OBJECT *)m_api->v40((dword)m_164);
             if (obj)
             {
                 obj->m_owner = m_id;
@@ -210,13 +212,13 @@ dword FORT::ProcessMessage(MESSAGE * message)
     }
     catch (int e)
     {
-        ((FORT_LOG *)g_log)->v01((void *)e);
-        ((FORT_LOG *)g_log)->v01((void *)g_funcProcessName);
+        ((LOG *)g_log)->v01((void *)e);
+        ((LOG *)g_log)->v01((void *)g_funcProcessName);
         throw 0;
     }
     catch (...)
     {
-        ((FORT_LOG *)g_log)->v01((void *)g_funcProcessName);
+        ((LOG *)g_log)->v01((void *)g_funcProcessName);
         throw;
     }
 }
@@ -253,13 +255,13 @@ dword FORT::Realize(dword delta)
     }
     catch (int e)
     {
-        ((FORT_LOG *)g_log)->v01((void *)e);
-        ((FORT_LOG *)g_log)->v01((void *)g_funcExecuteName);
+        ((LOG *)g_log)->v01((void *)e);
+        ((LOG *)g_log)->v01((void *)g_funcExecuteName);
         throw 0;
     }
     catch (...)
     {
-        ((FORT_LOG *)g_log)->v01((void *)g_funcExecuteName);
+        ((LOG *)g_log)->v01((void *)g_funcExecuteName);
         throw;
     }
 

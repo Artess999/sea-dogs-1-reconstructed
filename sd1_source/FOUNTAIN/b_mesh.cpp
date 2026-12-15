@@ -137,7 +137,8 @@ void FOUNTAIN_MESH::Render(FOUNTAIN_PARTICLE * particle, FOUNTAIN_SEA * sea)
 {
     float t = particle->AgeClamped() * g_tex1[particle->type].frames;
     int sheet = (int)(t * 0.0625f);
-    int frame = (int)(t - (float)(16 * sheet));
+    float framePos = t - (float)(16 * sheet);
+    int frame = (int)framePos;
     float uoff = (float)(frame % 4) * 0.25f;
     float voff = (float)(frame / 4) * 0.25f;
 

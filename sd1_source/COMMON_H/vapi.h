@@ -83,9 +83,9 @@ public:
     virtual dword v42(char * name, char * a);
     virtual dword v43();
     virtual void v44();
-    virtual void v45();
-    virtual void v46();
-    virtual void v47();
+    virtual void v45(dword cmd, dword a, dword b, char * fmt, ...);
+    virtual void *v46(dword cmd, dword a, dword b, char * fmt, ...);
+    virtual dword v47(dword cmd, dword a, dword b, char * fmt, ...);
     virtual void v48();
     virtual void v49();
     virtual void *v50(dword kind);

@@ -131,7 +131,8 @@ void TORNADO_SMOKE::Update(float delta)
             float brightness = (float)sin((m_radial[i].t * 4.3000002f
                                            + m_83A4) * m_rings[j].d);
             brightness = (brightness + 1.0f) * 0.5f;
-            float sq = (float)((double)brightness * brightness);
+            double square = (double)brightness * brightness;
+            float sq = (float)square;
             int brightnessByte = (int)(sq * m_radial[i].y);
             dword c = (dword)brightnessByte;
 
