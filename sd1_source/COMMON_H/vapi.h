@@ -72,7 +72,7 @@ public:
     virtual void *v60(void * a);
     virtual void v61();
     virtual dword v62(dword a, dword b, dword c);
-    virtual void v63();
+    virtual void v63(dword a);
     virtual dword v64(dword a, void *b, dword c, dword d, dword e);
     virtual void v65(dword a);
     virtual void v66();

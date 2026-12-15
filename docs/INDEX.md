@@ -219,6 +219,16 @@ exact; the two open rows are compiler tie-breaks (`f4` 61.29, `DrawQuad`
 69.23). Reconstructing the vector-operator source shape raised `f4` from
 43.66 to 61.29 (`notes/l_flare.md`).
 
+`ADDRESS_MAKER` is **closed**: 24/24, `reccmp --nolib` 100.00 / 100.00,
+`datacmp` 2 variables / 0 issues (`g_addrTypes`, `g_widget` both MATCH),
+`verexp` empty, all three vtables 100, Rich `LIB-DIFF` (module objects match;
+the wider reference CRT closure is missing), audit clean in the module range
+(`gap-unexplained` 1 with 0 non-padding bytes, 0 strong structure-only starts);
+`.text` is `0x4dee` against `0x4e1c`, `.rdata` `0x8b6` against `0x976`,
+`.data` `0xe98` against `0xfd8`, `.reloc` `0x5ae` against `0x660`. All 24
+bodies are exact with target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`
+(`notes/address_maker.md`).
+
 `PLAYER` is the one shipped module with **no export directory and no module
 body**: its two module objects were COMDATs that the original `/OPT:REF` link
 dropped, leaving a `.text` that is 100% static VC6 CRT. `ref_inventory` reports
@@ -232,9 +242,9 @@ The table below is the ledger.
 | measure | value |
 |---|---|
 | targets | 105 |
-| closed | 7 (`PLAYER`, empty target; `MODULE_LOADER`, 100.00 / 100.00; `Fakel`, 100.00 / 100.00; `Shadow`, 100.00 / 100.00; `animal`, 100.00 / 100.00; `ITEM`, 100.00 / 100.00; `Make_Light`, 100.00 / 100.00) |
+| closed | 8 (`PLAYER`, empty target; `MODULE_LOADER`, 100.00 / 100.00; `Fakel`, 100.00 / 100.00; `Shadow`, 100.00 / 100.00; `animal`, 100.00 / 100.00; `ITEM`, 100.00 / 100.00; `Make_Light`, 100.00 / 100.00; `ADDRESS_MAKER`, 100.00 / 100.00) |
 | in progress | 35 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 99.64, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.99, `WS_PROGRESS` 98.40, `WS_HMENU` 98.94, `WS_EDITSTRING` 97.58, `MESSAGE_TERMINAL` 96.33, `Binokular` 99.14, `Marker` 98.19, `Fly` 97.74, `Fire2` 99.34, `EXPLOSION` 92.79, `Fire_Candle2` 99.11, `Fakel2` 98.05, `TOOLS_LAUNCHER` 97.04, `SHADER` 98.70, `CANCLOUDS` 95.87, `Fakels_Group` 97.57, `FIRE1` 97.25, `FirePlace2` 95.03, `DIALOG_EDITOR` 99.02, `coordinator` 99.31, `sea_sector` 99.63, `Blood` 97.11, `SPYGLASS` 98.61, `exp_piece` 96.86, `sky` 94.43, `FOUNTAIN` 95.98, `l_flare` 95.91) |
-| open | 63 |
+| open | 62 |
 | pilot | `TOUCH` |
 
 The ledger is one command:
@@ -293,6 +303,7 @@ python tools\recon\project_totals.py
 | [`../notes/sky.md`](../notes/sky.md) | thirty-ninth target: procedural sky dome, 0xD8 object, six-ring quad grid, `v10` triangle draw, message 0x0E light/exponent/colour setup |
 | [`../notes/fountain.md`](../notes/fountain.md) | fortieth target: sea fountain emitter, 0xE0 object, 44-byte particle pool, 3 texture groups, 25-vertex/16-triangle mesh, message 0x0E spawn |
 | [`../notes/l_flare.md`](../notes/l_flare.md) | forty-first target: lens-flare entity, 0x39C object, 17-entry layout table, sun projection + trace + fade, four textures, clipped quad |
+| [`../notes/address_maker.md`](../notes/address_maker.md) | forty-second target (closed): address/island selection tool, 0xFC object, 9-row address-type list, islands_x.idf reader (0x222C0 local, 32-record cache), 3 TUs |
 | [`superpowers/specs/2026-12-12-sd1-reconstruction-design.md`](superpowers/specs/2026-12-12-sd1-reconstruction-design.md) | design |
 | [`superpowers/plans/2026-12-12-sd1-foundation-and-touch-pilot.md`](superpowers/plans/2026-12-12-sd1-foundation-and-touch-pilot.md) | foundation + pilot plan |
 

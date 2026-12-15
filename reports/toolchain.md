@@ -19,7 +19,7 @@ exist yet, so only the reference side is measured.
 |---|---|---|---:|---:|---|---|---|
 | `ABORDAGE_LOADER` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `ACTION_EDITOR` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
-| `ADDRESS_MAKER` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
+| `ADDRESS_MAKER` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 43/42, 0xa1fe8 48/39, 0xc1c7b 1/0, 0xe1c83 11/10 |
 | `AlphaBlender` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `animal` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `BALLISTIC` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
