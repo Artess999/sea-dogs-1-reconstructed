@@ -114,7 +114,7 @@ exist yet, so only the reference side is measured.
 | `WS_LIST` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `WS_PROGRESS` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `WS_SLIDER` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
-| `WS_SPIN` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
+| `WS_SPIN` | COUNT-DIFF | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | 0x10000 40/39, 0xa1fe8 45/39 |
 | `WS_VCHECK` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `WS_VMENU` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `WS_VRADIO` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
