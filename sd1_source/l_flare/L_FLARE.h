@@ -18,7 +18,32 @@ struct LFLARE_VEC3
     float x;
     float y;
     float z;
+
+    LFLARE_VEC3() {}
+    LFLARE_VEC3(float _x, float _y, float _z)
+    {
+        x = _x;
+        y = _y;
+        z = _z;
+    }
 };
+
+static inline LFLARE_VEC3 operator + (const LFLARE_VEC3 & a,
+                                      const LFLARE_VEC3 & b)
+{
+    return LFLARE_VEC3(a.x + b.x, a.y + b.y, a.z + b.z);
+}
+
+static inline LFLARE_VEC3 operator - (const LFLARE_VEC3 & a,
+                                      const LFLARE_VEC3 & b)
+{
+    return LFLARE_VEC3(a.x - b.x, a.y - b.y, a.z - b.z);
+}
+
+static inline LFLARE_VEC3 operator * (const LFLARE_VEC3 & a, float f)
+{
+    return LFLARE_VEC3(a.x * f, a.y * f, a.z * f);
+}
 
 // The engine face record SERVICE::v12 draws (three vertices per triangle).
 struct LFLARE_FACE
@@ -107,16 +132,12 @@ public:
     void DrawQuad(long x, long y, long size, dword color, dword texture);
 
     long   m_tex[4];             // +0x158 .. +0x167 texture handles
-    float  m_sunX;               // +0x168
-    float  m_sunY;               // +0x16C
-    float  m_sunZ;               // +0x170
+    LFLARE_VEC3 m_sun;           // +0x168
     dword  m_sunValid;           // +0x174
     float  m_base;               // +0x178 0.5
     float  m_fade;               // +0x17C 0..1
     float  m_step;               // +0x180 delta in seconds
-    float  m_centerX;            // +0x184 last projected sun x
-    float  m_centerY;            // +0x188 last projected sun y
-    float  m_centerZ;            // +0x18C
+    LFLARE_VEC3 m_center;        // +0x184 last projected sun
     float  m_alpha;              // +0x190
     LFLARE_VEC3 m_screenCenter;  // +0x194
     LFLARE_VEC3 m_sunOffset;     // +0x1A0

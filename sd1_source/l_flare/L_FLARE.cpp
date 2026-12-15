@@ -84,42 +84,42 @@ dword L_FLARE::f4(dword a, dword b)
     float widthf = (float)width;
     float scale = view->project * widthf * 0.5f;
 
-    float dx = m_sunX - pos.x;
-    float dy = m_sunY - pos.y;
-    float dz = m_sunZ - pos.z;
+    float dx = m_sun.x - pos.x;
+    float dy = m_sun.y - pos.y;
+    float dz = m_sun.z - pos.z;
 
-    float zdir = cx * cy * dz + cx * sy * dx - sx * dy;
+    float zdir = cx * cy * dz;
+    zdir = zdir + cx * sy * dx;
+    zdir = zdir + (-sx) * dy;
     float invZ = 1.0f / zdir;
 
-    float xdir = (sz * sx * cy - cz * sy) * dz +
-                 (sz * sx * sy + cz * cy) * dx +
-                 sz * cx * dy;
-    float projX = xdir * invZ * scale + (float)(width / 2);
+    float halfW = width / 2;
+    float halfH = height / 2;
 
-    float ydir = (sx * cz * cy + sz * sy) * dz +
-                 (sx * cz * sy - sz * cy) * dx +
-                 cz * cx * dy;
-    float projY = (float)(height / 2) - ydir * invZ * scale;
+    LFLARE_VEC3 proj;
+    proj.z = 0.0f;
+    proj.x = ((sz * sx * cy - cz * sy) * dz +
+              (sz * sx * sy + cz * cy) * dx +
+              sz * cx * dy) * invZ * scale + halfW;
+    proj.y = halfH - ((sx * cz * cy + sz * sy) * dz +
+              (sx * cz * sy - sz * cy) * dx +
+              cz * cx * dy) * invZ * scale;
+
+    LFLARE_VEC3 center = proj;
 
     LFLARE_VEC3 start = pos;
+    LFLARE_VEC3 sun = m_sun;
+    LFLARE_VEC3 delta = sun - pos;
 
-    float len = (float)sqrt(dx * dx + dy * dy + dz * dz);
-    float factor = 1000.0f / len;
-
-    LFLARE_VEC3 end;
-    end.x = pos.x + dx * factor;
-    end.y = pos.y + dy * factor;
-    end.z = pos.z + dz * factor;
+    float len = (float)sqrt(delta.z * delta.z + delta.y * delta.y +
+                            delta.x * delta.x);
+    LFLARE_VEC3 end = pos + delta * (1000.0f / len);
 
     float probe;
     float out[6];
 
-    float centerX = projX;
-    float centerY = projY;
-    float centerZ = 0.0f;
-
-    if (m_sunY < 0.0f || zdir < 0.0f || projX < 0.0f ||
-        projX > widthf || projY < 0.0f || height < projY ||
+    if (m_sun.y < 0.0f || zdir < 0.0f || proj.x < 0.0f ||
+        proj.x > widthf || proj.y < 0.0f || height < proj.y ||
         m_renderer->v32((float *)&start, (float *)&end, &probe, &probe,
                         &probe, out, 3, 0) <= 1.0f)
     {
@@ -127,9 +127,7 @@ dword L_FLARE::f4(dword a, dword b)
         if (m_fade < 0.0f)
             m_fade = 0.0f;
         m_visible = 0;
-        centerX = m_centerX;
-        centerY = m_centerY;
-        centerZ = m_centerZ;
+        center = m_center;
     }
     else
     {
@@ -137,48 +135,47 @@ dword L_FLARE::f4(dword a, dword b)
         if (m_fade > 1.0f)
             m_fade = 1.0f;
         m_visible = 1;
-        m_centerX = projX;
-        m_centerY = projY;
-        m_centerZ = centerZ;
+        m_center = proj;
     }
 
     m_alpha = m_base * m_fade;
-    if (m_alpha == 0.0f)
-        return 1;
-
-    m_screenCenter.x = (float)(width / 2);
-    m_screenCenter.y = (float)(height / 2);
-    m_screenCenter.z = 0.0f;
-    m_sunOffset.x = centerX - m_screenCenter.x;
-    m_sunOffset.y = centerY - m_screenCenter.y;
-    m_sunOffset.z = centerZ - m_screenCenter.z;
-
-    for (int i = 0; i < 17; i++)
+    if (m_alpha != 0.0f)
     {
-        LFLARE_RECORD * rec = &m_records[i];
+        m_screenCenter = LFLARE_VEC3(halfW, halfH, 0.0f);
+        m_sunOffset.x = center.x - m_screenCenter.x;
+        m_sunOffset.y = center.y - m_screenCenter.y;
+        m_sunOffset.z = -m_screenCenter.z;
 
-        float x = m_screenCenter.x + rec->pos * m_sunOffset.x;
-        float y = m_screenCenter.y + rec->pos * m_sunOffset.y;
-        float size = widthf * rec->size;
-
-        float r = rec->r * m_alpha;
-        float g = rec->g * m_alpha;
-        float bl = rec->b * m_alpha;
-
-        m_renderer->v27(0x1B, 1);
-        m_renderer->v27(0x13, 2);
-        m_renderer->v27(0x14, 2);
-        m_renderer->v27(0x0E, 0);
-
-        dword color = ((dword)(long)r << 16) |
-                      ((dword)(long)g << 8) |
-                      (dword)(long)bl;
-
-        DrawQuad((long)x, (long)y, (long)size, color,
-                 (dword)m_tex[rec->texture]);
-
-        m_renderer->v27(0x1B, 0);
-        m_renderer->v27(0x0E, 1);
+        int count = 17;
+        float * p = (float *)&m_records[0].size;
+        do
+        {
+            float px = p[-1];
+            float x = px * m_sunOffset.x + m_screenCenter.x;
+            float y = px * m_sunOffset.y + m_screenCenter.y;
+            float size = widthf * p[0];
+    
+            LFLARE_VEC3 color;
+            color.x = p[1] * m_alpha;
+            color.y = p[2] * m_alpha;
+            color.z = p[3] * m_alpha;
+    
+            m_renderer->v27(0x1B, 1);
+            m_renderer->v27(0x13, 2);
+            m_renderer->v27(0x14, 2);
+            m_renderer->v27(0x0E, 0);
+    
+            dword packed = ((dword)(long)color.x << 16) |
+                           ((dword)(long)color.y << 8) |
+                           (dword)(long)color.z;
+    
+            dword tex = ((dword *)p)[-2];
+            DrawQuad((long)x, (long)y, (long)size, packed, m_tex[tex]);
+    
+            m_renderer->v27(0x1B, 0);
+            m_renderer->v27(0x0E, 1);
+            p += 7;
+        } while (--count);
     }
 
     return 1;
@@ -289,11 +286,11 @@ dword L_FLARE::ProcessMessage(MESSAGE * message)
     if (head.type == 0x0E)
     {
         values++;
-        m_sunX = *(float *)&values[0];
+        m_sun.x = *(float *)&values[0];
         values++;
         m_sunValid = 1;
-        m_sunY = *(float *)&values[0];
-        m_sunZ = *(float *)&values[1];
+        m_sun.y = *(float *)&values[0];
+        m_sun.z = *(float *)&values[1];
     }
     return 1;
 }

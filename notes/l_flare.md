@@ -4,21 +4,23 @@ Status: **IN PROGRESS** (2026-12-15). First pass done: 17/17 module bodies
 implemented and matched, `datacmp` 1 variable / 0 issues (`g_records`), `verexp`
 empty, all three vtables 100%, Rich `COMPILER-MATCH`, PE audit clean in the
 module range. With target flag `/Ow` fifteen rows are exact; the two open rows
-are compiler tie-breaks (`L_FLARE::f4` 43.66, `L_FLARE::DrawQuad` 69.23), with
-every reference statement, call, field update and branch present. A flag sweep
-(see Flag sweep) found no flag set that raises the effective score above 94.88;
-`/Ow` removes the two aligned raw-row residues without changing effective
-Accuracy.
+are compiler tie-breaks (`L_FLARE::f4` 61.29, `L_FLARE::DrawQuad` 69.23), with
+every reference statement, call, field update and branch present. `f4` was
+raised from 43.66 by reconstructing the original vector-operator source shape
+(`LFLARE_VEC3` inline operators, struct `m_sun`/`m_center`, the `-screenCenter.z`
+offset, and the record-field pointer loop). A flag sweep (see Flag sweep) found
+no flag set that raises the effective score above the earlier 94.88 baseline;
+the current source measures 95.91 with `/Ow`.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **94.88%**, Progress **94.88%**, Implemented 17/17 (raw sum 16.128909, effective sum 16.128909, 2 below-100 rows: `f4`, `DrawQuad`) |
+| `reccmp --nolib` | Accuracy **95.91%**, Progress **95.91%**, Implemented 17/17 (raw sum 16.305170, effective sum 16.305170, 2 below-100 rows: `f4`, `DrawQuad`) |
 | `datacmp --all` | 1 variable, 0 issues (`g_records` MATCH) |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
-| `.text` | ref `0x4cb2`, accepted/analysis `0x4bd2` (0xe0 short; `.text` parity between accepted and analysis confirmed) |
+| `.text` | ref `0x4cb2`, accepted/analysis `0x4c72` (0x40 short; `.text` parity between accepted and analysis confirmed) |
 | `.rdata` | ref `0x8e0`, accepted `0x8e0` (same size; constant pool order differs) |
 | `.data` | ref `0xf00`, ours `0xf00` (the template `g_records[17]` sits at `0x10007030`, matching the reference address and bytes) |
 | `.reloc` | ref `0x58a`, ours `0x586` |
@@ -47,7 +49,7 @@ prefix `0x10001000..0x10001c4e`; `0x10001c50` is `??3` (operator delete).
 | 0x10001140 | `mov eax,1; ret 8` | `?f4@L_FLARE_BASE@@UAEKKK@Z` | 100 |
 | 0x10001150 | `CreateEntity`: `new 0x39C`, base ctor, derived vptr, `m_sunValid=0` | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10001190 | `L_FLARE::Init` (265 B) - contexts, view, four textures, copy layout table | `?Init@L_FLARE@@UAEKPAX@Z` | 100 |
-| 0x100012a0 | `L_FLARE::f4` (1506 B) - project the sun, trace, fade, draw 17 flares | `?f4@L_FLARE@@UAEKKK@Z` | 43.66 |
+| 0x100012a0 | `L_FLARE::f4` (1506 B) - project the sun, trace, fade, draw 17 flares | `?f4@L_FLARE@@UAEKKK@Z` | 61.29 |
 | 0x10001890 | `L_FLARE::DrawQuad` (790 B) - clipped quad, two `v12` triangles | `?DrawQuad@L_FLARE@@QAEXJJJKK@Z` | 69.23 |
 | 0x10001bb0 | `L_FLARE::ProcessMessage` (107 B) - type 0x0E stores the sun position | `?ProcessMessage@L_FLARE@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x10001c20 | `L_FLARE::Realize` (46 B) - `m_step = (float)delta * 0.001f` | `?Realize@L_FLARE@@UAEKK@Z` | 100 |
@@ -83,12 +85,12 @@ SHADER/SPYGLASS:
 
 ```
 +0x158  long m_tex[4]       texture handles lensflare0..3.tf
-+0x168  float m_sunX, +0x16C m_sunY, +0x170 m_sunZ
++0x168  LFLARE_VEC3 m_sun   (x, y, z)
 +0x174  dword m_sunValid     ctor 0, message 0x0E sets 1
 +0x178  float m_base         Init 0.5
 +0x17C  float m_fade         0..1, +/- m_step*3
 +0x180  float m_step         Realize: delta * 0.001f
-+0x184  float m_centerX, +0x188 m_centerY, +0x18C m_centerZ (last visible sun projection)
++0x184  LFLARE_VEC3 m_center (last visible sun projection x,y,z)
 +0x190  float m_alpha        m_base * m_fade
 +0x194  LFLARE_VEC3 m_screenCenter (width/2, height/2, 0)
 +0x1A0  LFLARE_VEC3 m_sunOffset    projected sun - screen centre
@@ -179,8 +181,8 @@ build script default; each variant overrides only this target's `cflags`):
 
 | flags | measured result | notes |
 |---|---:|---|
-| default `[]` | 94.88 effective | raw sum 16.0867; `Init`/`ProcessMessage` raw 98.81/96.97 aligned |
-| **`/Ow`** | **94.88 effective** | **chosen**: raw sum 16.1289, those two rows become exact raw 100 (2 below-100 rows) |
+| default `[]` | 94.88 effective (pre-source-reshape) | raw sum 16.0867; `Init`/`ProcessMessage` raw 98.81/96.97 aligned |
+| **`/Ow`** | **95.91 effective after source reshape** | **chosen**: raw sum 16.1289 pre-reshape, those two rows become exact raw 100; current raw sum 16.3052 |
 | `/Ow /Ob1`, `/Ow /Ob1 /Gs /Gy`, `/Ow /Ob2`, `/Ox`, `/Ob1`, `/G5`, `/G4`, `/G3`, `/GB`, `/GD`, `/GA`, `/Gs-`, `/QI0f`, `/GF`, `/Zp1/2/4/8` | 94.88 (raw 94.63 without `/Ow`) | same `f4`/`DrawQuad` codegen |
 | `/Oa` | 93.34 | lower; `/Ow /Oa` returns to the 94.88 effective set |
 | `/Gr`, `/Gz` | 94.29 | lower |
@@ -195,22 +197,30 @@ build script default; each variant overrides only this target's `cflags`):
 | `/QIfdiv` | raw 94.28 | `DrawQuad` 0.6392 |
 | `/Gh` | build fails (unresolved hook) | not applicable |
 
-No flag combination raises the effective score beyond 94.88: the remaining
-`f4`/`DrawQuad` gaps are source-expression stack-layout / FPU scheduling
-differences, not optimization switches. `/Ow` is kept because it makes the two
-previously aligned rows exact (raw below-100 rows 4 -> 2).
+No flag combination raised the effective score beyond 94.88 on the earlier
+source: the `f4`/`DrawQuad` gaps are source-expression stack-layout / FPU
+scheduling differences, not optimization switches. `/Ow` is kept because it
+makes the two previously aligned rows exact (raw below-100 rows 4 -> 2).
+After the vector-operator source reshape the current `/Ow` build measures
+95.91 effective; the flag sweep was not repeated.
 
 ## Residues
 
-1. **`f4` 43.66.** Same 14 calls (one `v32`, six `__ftol`, one
+1. **`f4` 61.29.** Same 14 calls (one `v32`, six `__ftol`, one
    `DrawQuad`, six `v27`), same 3 `fcos`/3 `fsin`, `fsqrt`, four `fild`
-   conversions, same branch/compare count, and the same fields updated.
-   The reference keeps wider stack temporaries (frame `0x8C` vs our `0x64`)
-   and more register spills/copies (99 mov / 57 fld / 34 fstp vs 72 / 51 / 28);
-   it also computes the `cx*cy*dz + cx*sy*dx` z term without factoring `cx`
-   and uses `fchs`/`fsubr` sign forms where ours uses `fsub`/`fsubp`.
-   All are expression-evaluation / scheduler tie-breaks; no statement is
-   missing.
+   conversions, 44 `fmul`, 10 `faddp`, 2 `fchs`, 2 `fsubp`, and the same
+   branch/compare/field updates. The source now uses the original
+   `LFLARE_VEC3` operator form: inline `+`/`-`/`*`, `m_sun` and `m_center` as
+   vectors, `m_sunOffset.z = -m_screenCenter.z`, and a pointer into the
+   record's `size` field (`p[-1]` pos, `p[0]` size, `p[1..3]` rgb,
+   `((dword *)p)[-2]` texture) with a do/while count loop. Remaining
+   difference: frame `0x90` vs `0x8C` and instruction count
+   390 vs 403 non-NOP (93 mov / 53 fld / 30 fstp vs 99 / 57 / 34;
+   `fsubr` 2 vs 5). The projection block still has different
+   halfW/halfH scheduling (ours hoists the integer divide into the fcos
+   latency), `fsub` instead of `fsubr` for the sun-pos operand order, and
+   stack-slot layout differences; all are scheduler/register/layout
+   tie-breaks with no missing statement.
 2. **`DrawQuad` 69.23.** Both bodies are 4 vertices + two 3-vertex copies and
    two `v12` calls, 193 vs 185 instructions; same clip thresholds and
    interpolation formulas. The remaining diff is stack-slot layout (frame
