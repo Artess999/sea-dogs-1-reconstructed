@@ -404,7 +404,7 @@
       "EXPLOSION_X_EXPORTS"
     ],
     "libs": [],
-    "cflags": [],
+    "cflags": ["/Ob2"],
     "ldflags": []
   },
   "Fakel": {

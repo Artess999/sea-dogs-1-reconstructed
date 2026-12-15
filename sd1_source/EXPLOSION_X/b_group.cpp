@@ -1,0 +1,41 @@
+#include <windows.h>
+#include <stdlib.h>
+#include <math.h>
+#include "EXPLOSION_X.h"
+
+EXPLOSION_X_GROUP::EXPLOSION_X_GROUP()
+{
+    m_active = 0;
+}
+
+void EXPLOSION_X_GROUP::Activate(VAPI * api, EXPLOSION_X_REGISTRY * reg,
+                                 EXPLOSION_X_VEC3 * origin)
+{
+    m_active = 1;
+    dword handle = api->v42((char *)"fountain", (char *)0);
+    for (int i = 0; i < 64; ++i)
+    {
+        long tex = reg->m_textures[rand() % 5];
+        m_particles[i].Init(api, -1, tex, origin, handle);
+    }
+}
+
+void EXPLOSION_X_GROUP::Update(float dt)
+{
+    if (!m_active)
+        return;
+    m_active = 0;
+    for (int i = 0; i < 64; ++i)
+    {
+        m_particles[i].Update(dt);
+        m_active |= m_particles[i].m_active;
+    }
+}
+
+void EXPLOSION_X_GROUP::Draw()
+{
+    if (!m_active)
+        return;
+    for (int i = 0; i < 64; ++i)
+        m_particles[i].Draw();
+}

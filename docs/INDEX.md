@@ -7,9 +7,9 @@
 
 ## Current state (2026-12-15)
 
-Target count: 104 DLLs + `ENGINE.exe` = **105**. Forty-two targets are in progress:
+Target count: 104 DLLs + `ENGINE.exe` = **105**. Forty-three targets are in progress:
 `TOUCH` (pilot) 9/9 at 99.27%, `MODEL` 15/15 at 99.50%, `Linker` 16/16 at 99.44%, `FIRE` 16/16 at 96.80%, `WS_VCHECK` 13/13 at 99.64%, `WS_VRADIO` 13/13
-at 98.48%, `WS_VMENU` 13/13 at 98.39%, `WS_BACKGROUND` 19/19 at 90.75%, `WS_BUTTON` 16/16 at 97.99%, `WS_PROGRESS` 16/16 at 98.40%, `WS_HMENU` 15/15 at 98.94%, `WS_EDITSTRING` 18/18 at 97.58%, `MESSAGE_TERMINAL` 20/20 at 96.33%, `SPYGLASS` 18/18 at 98.61%, `exp_piece` 15/15 at 96.86%, `sky` 11/11 at 94.43%, `FOUNTAIN` 23/23 at 95.98%, `l_flare` 17/17 at 95.91%, `Fish` 26/26 at 97.16%, `WS_SLIDER` 19/19 at 98.73%, `WS_SPIN` 13/13 at 99.25%, `Tornado` 27/27 at 99.24%, `DemoLogic` 20/20 at 97.09%, `BALLISTIC` 24/24 at 96.83%, `Lightning` 20/20 at 93.21%. The finished first passes have `datacmp` 0 issues, all vtables at 100% and a clean PE structural missed-method audit (`gap-unexplained` 0, no strong structure-only start; four documented jump-table spans, in `WS_VMENU`, `WS_BACKGROUND`, `WS_HMENU` and `WS_EDITSTRING`). `FIRE` has its first pass complete as well (16/16, `datacmp` 0, `verexp` empty, three vtables at 100%, audit clean); its open rows are residues. Per-row
+at 98.48%, `WS_VMENU` 13/13 at 98.39%, `WS_BACKGROUND` 19/19 at 90.75%, `WS_BUTTON` 16/16 at 97.99%, `WS_PROGRESS` 16/16 at 98.40%, `WS_HMENU` 15/15 at 98.94%, `WS_EDITSTRING` 18/18 at 97.58%, `MESSAGE_TERMINAL` 20/20 at 96.33%, `SPYGLASS` 18/18 at 98.61%, `exp_piece` 15/15 at 96.86%, `sky` 11/11 at 94.43%, `FOUNTAIN` 23/23 at 95.98%, `l_flare` 17/17 at 95.91%, `Fish` 26/26 at 97.16%, `WS_SLIDER` 19/19 at 98.73%, `WS_SPIN` 13/13 at 99.25%, `Tornado` 27/27 at 99.24%, `DemoLogic` 20/20 at 97.09%, `BALLISTIC` 24/24 at 96.83%, `Lightning` 20/20 at 93.21%, `EXPLOSION_X` 46/46 at 98.59%. The finished first passes have `datacmp` 0 issues, all vtables at 100% and a clean PE structural missed-method audit (`gap-unexplained` 0, no strong structure-only start; four documented jump-table spans, in `WS_VMENU`, `WS_BACKGROUND`, `WS_HMENU` and `WS_EDITSTRING`). `FIRE` has its first pass complete as well (16/16, `datacmp` 0, `verexp` empty, three vtables at 100%, audit clean); its open rows are residues. Per-row
 detail and residues live in `notes/`. `MODULE_LOADER` is **closed**: 11/11,
 `reccmp --nolib` 100.00 / 100.00 effective, `datacmp` 0, `verexp` empty, both
 vtables 100, audit clean; its folded-body link order is the one documented
@@ -299,6 +299,18 @@ against `0x52e2`, `.rdata` accepted `0x8df` against `0x8df`, `.data` `0xd20`
 equal, `.reloc` `0x5c2` against `0x5c0`. The inventory's `0x100022b9` is the
 CRT `_srand` body, catalogued as LIBRARY (`notes/Lightning.md`).
 
+`EXPLOSION_X` had its first pass: 46/46 at 98.59, `datacmp` 3 variables / 0
+issues (`g_texture`, `g_manager`, `g_registry` MATCH), `verexp` empty, all
+seven vtables 100, Rich `COMPILER-MATCH` (7 TUs), audit clean in the module
+range (`gap-unexplained` 0, 0 strong; all audit spans are CRT at or above
+`0x100037fc`); `.text` `0x5682` equal, `.rdata` accepted `0x904` equal
+(analysis `0x924`), `.data` `0xe18` equal, `.reloc` `0x644` against `0x650`.
+Forty-two rows are exact / effective 100 (including raw-effective
+`Activate` 0.9730 and `Remove` 0.9545); the four open rows are compiler
+tie-breaks: `ProcessMessage` 0.8121, `MANAGER::Add` 0.7103,
+`EnsureTextures` 0.9474, `SPARK::Init` 0.8839. Target flag `/Ob2`
+(`notes/EXPLOSION_X.md`).
+
 `ADDRESS_MAKER` is **closed**: 24/24, `reccmp --nolib` 100.00 / 100.00,
 `datacmp` 2 variables / 0 issues (`g_addrTypes`, `g_widget` both MATCH),
 `verexp` empty, all three vtables 100, Rich `LIB-DIFF` (module objects match;
@@ -323,8 +335,8 @@ The table below is the ledger.
 |---|---|
 | targets | 105 |
 | closed | 8 (`PLAYER`, empty target; `MODULE_LOADER`, 100.00 / 100.00; `Fakel`, 100.00 / 100.00; `Shadow`, 100.00 / 100.00; `animal`, 100.00 / 100.00; `ITEM`, 100.00 / 100.00; `Make_Light`, 100.00 / 100.00; `ADDRESS_MAKER`, 100.00 / 100.00) |
-| in progress | 42 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 99.64, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.99, `WS_PROGRESS` 98.40, `WS_HMENU` 98.94, `WS_EDITSTRING` 97.58, `MESSAGE_TERMINAL` 96.33, `Binokular` 99.14, `Marker` 98.19, `Fly` 97.74, `Fire2` 99.34, `EXPLOSION` 92.79, `Fire_Candle2` 99.11, `Fakel2` 98.05, `TOOLS_LAUNCHER` 97.04, `SHADER` 98.70, `CANCLOUDS` 95.87, `Fakels_Group` 97.57, `FIRE1` 97.25, `FirePlace2` 95.03, `DIALOG_EDITOR` 99.02, `coordinator` 99.31, `sea_sector` 99.63, `Blood` 97.11, `SPYGLASS` 98.61, `exp_piece` 96.86, `sky` 94.43, `FOUNTAIN` 95.98, `l_flare` 95.91, `Fish` 97.16, `WS_SLIDER` 98.73, `WS_SPIN` 99.25, `Tornado` 99.24, `DemoLogic` 97.09, `BALLISTIC` 96.83, `Lightning` 93.21) |
-| open | 55 |
+| in progress | 43 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 99.64, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.99, `WS_PROGRESS` 98.40, `WS_HMENU` 98.94, `WS_EDITSTRING` 97.58, `MESSAGE_TERMINAL` 96.33, `Binokular` 99.14, `Marker` 98.19, `Fly` 97.74, `Fire2` 99.34, `EXPLOSION` 92.79, `Fire_Candle2` 99.11, `Fakel2` 98.05, `TOOLS_LAUNCHER` 97.04, `SHADER` 98.70, `CANCLOUDS` 95.87, `Fakels_Group` 97.57, `FIRE1` 97.25, `FirePlace2` 95.03, `DIALOG_EDITOR` 99.02, `coordinator` 99.31, `sea_sector` 99.63, `Blood` 97.11, `SPYGLASS` 98.61, `exp_piece` 96.86, `sky` 94.43, `FOUNTAIN` 95.98, `l_flare` 95.91, `Fish` 97.16, `WS_SLIDER` 98.73, `WS_SPIN` 99.25, `Tornado` 99.24, `DemoLogic` 97.09, `BALLISTIC` 96.83, `Lightning` 93.21, `EXPLOSION_X` 98.59) |
+| open | 54 |
 | pilot | `TOUCH` |
 
 The ledger is one command:
@@ -391,6 +403,7 @@ python tools\recon\project_totals.py
 | [`../notes/demologic.md`](../notes/demologic.md) | forty-seventh target: `.dem` demo scenario loader, 0x278 object, 0xA60 ship logic + 0x78 inner, `ifstream` reader, 3 TUs |
 | [`../notes/BALLISTIC.md`](../notes/BALLISTIC.md) | forty-eighth target: cannonball projectile, 0x2B8 object, 0x58 trail + 0xC0 four-record cloud, trace/collision events, 5 TUs |
 | [`../notes/Lightning.md`](../notes/Lightning.md) | forty-ninth target: procedural lightning strike entity, 0xC7AC object, 2 TUs, 128 path points + 1024 vertices + 512 triangles, view + renderer/sound services |
+| [`../notes/EXPLOSION_X.md`](../notes/EXPLOSION_X.md) | fiftieth target: nested fountain/explosion entity, 0x168 object + group (64 sparks, 0x1B08) + sprite item (0x92C) + manager/registry singletons, 7 TUs |
 | [`superpowers/specs/2026-12-12-sd1-reconstruction-design.md`](superpowers/specs/2026-12-12-sd1-reconstruction-design.md) | design |
 | [`superpowers/plans/2026-12-12-sd1-foundation-and-touch-pilot.md`](superpowers/plans/2026-12-12-sd1-foundation-and-touch-pilot.md) | foundation + pilot plan |
 
