@@ -154,19 +154,17 @@ dword WS_SPIN::ProcessMessage(MESSAGE * message)
         return 0;
     }
 
-    case 0x387:
-        m_CC = 0;
-        m_rect = *(RECT_F *)&arg[1];
-        m_screenRect = *(RECT_F *)&arg[1];
+    case 0x38B:
+    {
+        long len = (long)*arg;
 
-        m_screenRect.left = m_screenRect.left * (float)m_screenW;
-        m_screenRect.right = m_screenRect.right * (float)m_screenW;
-        m_screenRect.top = m_screenRect.top * (float)m_screenH;
-        m_screenRect.bottom = m_screenRect.bottom * (float)m_screenH;
+        if ((long)m_edit > 0 && m_owner)
+            (API_EVENT_OF(m_owner))(m_owner, 0x38B, (dword)m_edit,
+                                    (dword)-1, "s", len, (char *)&arg[1]);
 
         Layout();
-        m_ready = 1;
         return 0;
+    }
 
     case 0x385:
         m_flags = *arg;
@@ -186,22 +184,24 @@ dword WS_SPIN::ProcessMessage(MESSAGE * message)
         Layout();
         return 0;
 
+    case 0x387:
+        m_CC = 0;
+        m_rect = *(RECT_F *)&arg[1];
+        m_screenRect = *(RECT_F *)&arg[1];
+
+        m_screenRect.left = m_screenRect.left * (float)m_screenW;
+        m_screenRect.right = m_screenRect.right * (float)m_screenW;
+        m_screenRect.top = m_screenRect.top * (float)m_screenH;
+        m_screenRect.bottom = m_screenRect.bottom * (float)m_screenH;
+
+        Layout();
+        m_ready = 1;
+        return 0;
+
     case 0x38A:
         m_FC = arg[0];
         m_owner = (void *)arg[1];
         return 0;
-
-    case 0x38B:
-    {
-        long len = (long)*arg;
-
-        if ((long)m_edit > 0 && m_owner)
-            (API_EVENT_OF(m_owner))(m_owner, 0x38B, (dword)m_edit,
-                                    (dword)-1, "s", len, (char *)&arg[1]);
-
-        Layout();
-        return 0;
-    }
 
     case 0x38D:
     {

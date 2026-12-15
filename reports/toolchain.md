@@ -101,7 +101,7 @@ exist yet, so only the reference side is measured.
 | `TOOLS_LAUNCHER` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `TOOLS_SHIPEDITOR` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `TOOLS_TACTIC` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
-| `Tornado` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
+| `Tornado` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `TOUCH` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `TOWN` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `twn_fontoms` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |

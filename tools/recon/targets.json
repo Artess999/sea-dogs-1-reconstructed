@@ -1541,7 +1541,7 @@
       "WS_SPIN_EXPORTS"
     ],
     "libs": [],
-    "cflags": ["/Ow"],
+    "cflags": ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob1", "/Gs", "/Gy", "/Ow"],
     "ldflags": []
   },
   "WS_VCHECK": {
