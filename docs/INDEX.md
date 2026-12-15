@@ -7,9 +7,9 @@
 
 ## Current state (2026-12-15)
 
-Target count: 104 DLLs + `ENGINE.exe` = **105**. Thirty-five targets are in progress:
+Target count: 104 DLLs + `ENGINE.exe` = **105**. Thirty-six targets are in progress:
 `TOUCH` (pilot) 9/9 at 99.27%, `MODEL` 15/15 at 99.50%, `Linker` 16/16 at 99.44%, `FIRE` 16/16 at 96.80%, `WS_VCHECK` 13/13 at 99.64%, `WS_VRADIO` 13/13
-at 98.48%, `WS_VMENU` 13/13 at 98.39%, `WS_BACKGROUND` 19/19 at 90.75%, `WS_BUTTON` 16/16 at 97.99%, `WS_PROGRESS` 16/16 at 98.40%, `WS_HMENU` 15/15 at 98.94%, `WS_EDITSTRING` 18/18 at 97.58%, `MESSAGE_TERMINAL` 20/20 at 96.33%, `SPYGLASS` 18/18 at 98.61%, `exp_piece` 15/15 at 96.86%, `sky` 11/11 at 94.43%, `FOUNTAIN` 23/23 at 95.98%, `l_flare` 17/17 at 95.91%. The finished first passes have `datacmp` 0, both vtables at 100% and a clean PE structural missed-method audit (`gap-unexplained` 0, no strong structure-only start; four documented jump-table spans, in `WS_VMENU`, `WS_BACKGROUND`, `WS_HMENU` and `WS_EDITSTRING`). `FIRE` has its first pass complete as well (16/16, `datacmp` 0, `verexp` empty, three vtables at 100%, audit clean); its open rows are residues. Per-row
+at 98.48%, `WS_VMENU` 13/13 at 98.39%, `WS_BACKGROUND` 19/19 at 90.75%, `WS_BUTTON` 16/16 at 97.99%, `WS_PROGRESS` 16/16 at 98.40%, `WS_HMENU` 15/15 at 98.94%, `WS_EDITSTRING` 18/18 at 97.58%, `MESSAGE_TERMINAL` 20/20 at 96.33%, `SPYGLASS` 18/18 at 98.61%, `exp_piece` 15/15 at 96.86%, `sky` 11/11 at 94.43%, `FOUNTAIN` 23/23 at 95.98%, `l_flare` 17/17 at 95.91%, `Fish` 26/26 at 97.16%. The finished first passes have `datacmp` 0 issues, all vtables at 100% and a clean PE structural missed-method audit (`gap-unexplained` 0, no strong structure-only start; four documented jump-table spans, in `WS_VMENU`, `WS_BACKGROUND`, `WS_HMENU` and `WS_EDITSTRING`). `FIRE` has its first pass complete as well (16/16, `datacmp` 0, `verexp` empty, three vtables at 100%, audit clean); its open rows are residues. Per-row
 detail and residues live in `notes/`. `MODULE_LOADER` is **closed**: 11/11,
 `reccmp --nolib` 100.00 / 100.00 effective, `datacmp` 0, `verexp` empty, both
 vtables 100, audit clean; its folded-body link order is the one documented
@@ -219,6 +219,17 @@ exact; the two open rows are compiler tie-breaks (`f4` 61.29, `DrawQuad`
 69.23). Reconstructing the vector-operator source shape raised `f4` from
 43.66 to 61.29 (`notes/l_flare.md`).
 
+`Fish` had its first pass: 26/26 at 97.16, `datacmp` 1 variable / 0 issues
+(`__pRawDllMain` MATCH), `verexp` empty, all four vtables 100, Rich
+`COMPILER-MATCH`, audit clean in the module range (`gap-unexplained` 2 CRT
+padding, 0 strong structure-only starts); accepted `.rdata` (`0x90d`), `.data`
+(`0xd20`) and `.reloc` (`0x5e8`) sizes match the reference, `.text` is `0x4db2`
+against `0x4da2`. With target flag `/Ow`, 22 bodies and all four vtables are
+exact; `FISH_UNIT::Update` is raw 96.81 / effective 100, and the three
+effective open rows are compiler stack-slot/register tie-breaks
+(`MakeMatrix` 70.75, `CreateEntity` 61.36, `FISH_GROUP::Update` 94.12)
+(`notes/fish.md`).
+
 `ADDRESS_MAKER` is **closed**: 24/24, `reccmp --nolib` 100.00 / 100.00,
 `datacmp` 2 variables / 0 issues (`g_addrTypes`, `g_widget` both MATCH),
 `verexp` empty, all three vtables 100, Rich `LIB-DIFF` (module objects match;
@@ -243,8 +254,8 @@ The table below is the ledger.
 |---|---|
 | targets | 105 |
 | closed | 8 (`PLAYER`, empty target; `MODULE_LOADER`, 100.00 / 100.00; `Fakel`, 100.00 / 100.00; `Shadow`, 100.00 / 100.00; `animal`, 100.00 / 100.00; `ITEM`, 100.00 / 100.00; `Make_Light`, 100.00 / 100.00; `ADDRESS_MAKER`, 100.00 / 100.00) |
-| in progress | 35 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 99.64, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.99, `WS_PROGRESS` 98.40, `WS_HMENU` 98.94, `WS_EDITSTRING` 97.58, `MESSAGE_TERMINAL` 96.33, `Binokular` 99.14, `Marker` 98.19, `Fly` 97.74, `Fire2` 99.34, `EXPLOSION` 92.79, `Fire_Candle2` 99.11, `Fakel2` 98.05, `TOOLS_LAUNCHER` 97.04, `SHADER` 98.70, `CANCLOUDS` 95.87, `Fakels_Group` 97.57, `FIRE1` 97.25, `FirePlace2` 95.03, `DIALOG_EDITOR` 99.02, `coordinator` 99.31, `sea_sector` 99.63, `Blood` 97.11, `SPYGLASS` 98.61, `exp_piece` 96.86, `sky` 94.43, `FOUNTAIN` 95.98, `l_flare` 95.91) |
-| open | 62 |
+| in progress | 36 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 99.64, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.99, `WS_PROGRESS` 98.40, `WS_HMENU` 98.94, `WS_EDITSTRING` 97.58, `MESSAGE_TERMINAL` 96.33, `Binokular` 99.14, `Marker` 98.19, `Fly` 97.74, `Fire2` 99.34, `EXPLOSION` 92.79, `Fire_Candle2` 99.11, `Fakel2` 98.05, `TOOLS_LAUNCHER` 97.04, `SHADER` 98.70, `CANCLOUDS` 95.87, `Fakels_Group` 97.57, `FIRE1` 97.25, `FirePlace2` 95.03, `DIALOG_EDITOR` 99.02, `coordinator` 99.31, `sea_sector` 99.63, `Blood` 97.11, `SPYGLASS` 98.61, `exp_piece` 96.86, `sky` 94.43, `FOUNTAIN` 95.98, `l_flare` 95.91, `Fish` 97.16) |
+| open | 61 |
 | pilot | `TOUCH` |
 
 The ledger is one command:
@@ -304,6 +315,7 @@ python tools\recon\project_totals.py
 | [`../notes/fountain.md`](../notes/fountain.md) | fortieth target: sea fountain emitter, 0xE0 object, 44-byte particle pool, 3 texture groups, 25-vertex/16-triangle mesh, message 0x0E spawn |
 | [`../notes/l_flare.md`](../notes/l_flare.md) | forty-first target: lens-flare entity, 0x39C object, 17-entry layout table, sun projection + trace + fade, four textures, clipped quad |
 | [`../notes/address_maker.md`](../notes/address_maker.md) | forty-second target (closed): address/island selection tool, 0xFC object, 9-row address-type list, islands_x.idf reader (0x222C0 local, 32-record cache), 3 TUs |
+| [`../notes/fish.md`](../notes/fish.md) | forty-third target: shark school entity, 0x6A4 object, 16 group/unit slots, `"shark.cff"`, sea height render, 3 TUs |
 | [`superpowers/specs/2026-12-12-sd1-reconstruction-design.md`](superpowers/specs/2026-12-12-sd1-reconstruction-design.md) | design |
 | [`superpowers/plans/2026-12-12-sd1-foundation-and-touch-pilot.md`](superpowers/plans/2026-12-12-sd1-foundation-and-touch-pilot.md) | foundation + pilot plan |
 

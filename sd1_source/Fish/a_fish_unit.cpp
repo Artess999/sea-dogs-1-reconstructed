@@ -1,0 +1,87 @@
+#include <windows.h>
+#include <math.h>
+#include "FISH.h"
+
+FISH_UNIT::FISH_UNIT()
+{
+    m_z = 0.0f;
+    m_y = 0.0f;
+    m_x = 0.0f;
+    m_pitch = 0.0f;
+    m_yaw = 0.0f;
+    m_roll = 0.0f;
+    m_speed = 0.25f;
+    m_pitchVel = 0.0f;
+    m_yawVel = 0.0f;
+}
+
+FISH_UNIT::~FISH_UNIT()
+{
+}
+
+void FISH_UNIT::Update(float delta)
+{
+    float pitchStep = delta * m_pitchVel;
+    m_pitch += pitchStep * 10.0f;
+    if (m_pitch > 0.31415927f)
+        m_pitch = 0.31415927f;
+    if (m_pitch < -0.31415927f)
+        m_pitch = -0.31415927f;
+
+    float yawStep = delta * m_yawVel;
+    m_yaw += yawStep * 10.0f;
+    if (m_yaw > 6.2831855f)
+        m_yaw -= 6.2831855f;
+    if (m_yaw < -6.2831855f)
+        m_yaw += 6.2831855f;
+
+    m_yawVel -= yawStep * 0.3f;
+    m_pitchVel -= pitchStep * 0.1f;
+
+    if (m_y > -0.1 && m_pitchVel < 0.0f)
+        m_pitchVel = 0.0f;
+
+    m_roll = m_yawVel * 8.0f;
+
+    float step = delta * m_speed;
+    m_x += (float)sin(m_yaw) * step;
+    float dy = -(float)sin(m_pitch) * step;
+    m_y += dy;
+    m_z += (float)cos(m_yaw) * (float)cos(m_pitch) * step;
+
+    if (m_y > 0.0f)
+        m_y = 0.0f;
+
+    m_04 = 0;
+}
+
+void FISH_UNIT::MakeMatrix(float * matrix)
+{
+    float angle = m_yaw + 1.5707964f;
+    matrix[3] = 0.0f;
+    matrix[7] = 0.0f;
+    matrix[11] = 0.0f;
+    matrix[12] = m_x;
+    matrix[13] = m_y;
+    matrix[15] = 1.0f;
+
+    float ca, sp, cr, sr, sa, cp;
+    ca = cos(angle);
+    sa = sin(angle);
+    cr = cos(m_roll);
+    sr = sin(m_roll);
+    cp = cos(m_pitch);
+    sp = sin(m_pitch);
+
+    matrix[14] = m_z;
+
+    matrix[0] = sp * sr * sa + cp * ca;
+    matrix[1] = sp * cr;
+    matrix[2] = sp * sr * ca - cp * sa;
+    matrix[4] = cp * sr * sa - sp * ca;
+    matrix[5] = cp * cr;
+    matrix[6] = cp * sr * ca + sp * sa;
+    matrix[8] = cr * sa;
+    matrix[9] = -sr;
+    matrix[10] = cr * ca;
+}

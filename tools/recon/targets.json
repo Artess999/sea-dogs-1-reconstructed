@@ -573,7 +573,7 @@
       "FISH_EXPORTS"
     ],
     "libs": [],
-    "cflags": [],
+    "cflags": ["/Ow"],
     "ldflags": []
   },
   "FLAG": {
