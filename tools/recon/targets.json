@@ -1113,7 +1113,7 @@
       "SHELF_EXPORTS"
     ],
     "libs": [],
-    "cflags": [],
+    "cflags": ["/Ob2"],
     "ldflags": []
   },
   "SHIP": {
