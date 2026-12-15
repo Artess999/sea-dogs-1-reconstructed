@@ -57,9 +57,12 @@ void FOUNTAIN_PARTICLE::Update(float delta, float camX, float camZ)
     if (fade < 0.0f)
         fade = 0.0f;
 
-    color = ((dword)(int)(fade * r) << 16) |
-            ((dword)(int)(fade * g) << 8) |
-            (dword)(int)(fade * b);
+    int red = (int)(fade * r);
+    int green = (int)(fade * g);
+    int blue = (int)(fade * b);
+    color = ((dword)red << 16) |
+            ((dword)green << 8) |
+            (dword)blue;
 
     if (t >= 1.0f)
     {

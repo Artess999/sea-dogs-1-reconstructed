@@ -9,7 +9,7 @@ typedef dword (__cdecl * API_EVENT)(void * api, dword cmd, dword target,
 
 #define API_EVENT_OF(iface) (((API_EVENT *)*(void **)(iface))[0xB8 / 4])
 
-static void * g_widget = 0;
+static WIDGET_OBJECT * g_widget = 0;
 static char * g_exit = " Exit ";
 static char g_status[0x104];
 
@@ -51,12 +51,12 @@ dword DIALOG_EDITOR::Init(void * api)
     m_5E4 = 0;
     m_rebuild = 0;
 
-    g_widget = (void *)m_api->v13(0);
+    g_widget = (WIDGET_OBJECT *)m_api->v13(0);
 
     if (!g_widget)
         return 0;
 
-    m_fontHeight = *(long *)((char *)g_widget + 0x1314);
+    m_fontHeight = g_widget->fontHeight;
 
     long size[2];
     m_api->v29(size);
@@ -143,7 +143,7 @@ dword DIALOG_EDITOR::ProcessMessage(MESSAGE * message)
         {
             char path[260];
 
-            wsprintfA(m_file, "%s.d", (char *)((char *)message + 0x1C));
+            wsprintfA(m_file, "%s.d", ((MESSAGE_STRING_1C *)message)->text);
 
             if (!m_api->v40(m_terminal))
                 m_terminal = m_api->v35("dialog_terminal", 0x80, 0);

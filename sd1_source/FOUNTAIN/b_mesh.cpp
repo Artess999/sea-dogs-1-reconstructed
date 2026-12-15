@@ -26,65 +26,62 @@ FOUNTAIN_MESH::FOUNTAIN_MESH()
     srand(GetTickCount() ^ (unsigned int)this);
 
     double angle = 0.0;
-    volatile float * vp = (volatile float *)&m_template[0].u;
-    volatile float * wp = (volatile float *)&m_template[16].y;
-    dword * tp = (dword *)&m_tri[0].i1;
 
     for (int i = 2; i < 18; i += 4)
     {
+        int base = i - 2;
+        int t = (i - 2) / 4;
+        int triIndex = (i - 2) / 2;
         float cs = (float)(cos(angle) * 0.5);
         float sn = (float)(sin(angle) * 0.5);
 
-        vp[-6] = cs * 0.075f;
-        vp[-5] = 0.0f;
-        vp[-4] = sn * 0.075f;
-        vp[0] = 0.0f;
-        vp[1] = 0.25f;
+        m_template[base + 0].x = cs * 0.075f;
+        m_template[base + 0].y = 0.0f;
+        m_template[base + 0].z = sn * 0.075f;
+        m_template[base + 0].u = 0.0f;
+        m_template[base + 0].v = 0.25f;
 
-        vp[4] = -vp[-6];
-        vp[5] = 0.0f;
-        vp[6] = -vp[-4];
-        vp[10] = 0.25f;
-        vp[11] = 0.25f;
+        m_template[base + 1].x = -m_template[base + 0].x;
+        m_template[base + 1].y = 0.0f;
+        m_template[base + 1].z = -m_template[base + 0].z;
+        m_template[base + 1].u = 0.25f;
+        m_template[base + 1].v = 0.25f;
 
-        vp[14] = -vp[-6];
-        vp[15] = 0.105f;
-        vp[16] = -vp[-4];
-        vp[20] = 0.25f;
-        vp[21] = 0.005f;
+        m_template[base + 2].x = -m_template[base + 0].x;
+        m_template[base + 2].y = 0.105f;
+        m_template[base + 2].z = -m_template[base + 0].z;
+        m_template[base + 2].u = 0.25f;
+        m_template[base + 2].v = 0.005f;
 
-        vp[24] = vp[-6];
-        vp[25] = 0.105f;
-        vp[26] = vp[-4];
-        vp[30] = 0.0f;
-        vp[31] = 0.005f;
+        m_template[base + 3].x = m_template[base + 0].x;
+        m_template[base + 3].y = 0.105f;
+        m_template[base + 3].z = m_template[base + 0].z;
+        m_template[base + 3].u = 0.0f;
+        m_template[base + 3].v = 0.005f;
 
-        wp[-1] = vp[-6] * 1.2f;
-        wp[0] = 0.005f;
-        wp[1] = vp[-4] * 1.2f;
-        wp[5] = (0.5f - cs * 1.05f) * 0.25f;
-        wp[6] = (0.5f - sn * 1.05f) * 0.25f;
+        m_template[16 + t].x = m_template[base + 0].x * 1.2f;
+        m_template[16 + t].y = 0.005f;
+        m_template[16 + t].z = m_template[base + 0].z * 1.2f;
+        m_template[16 + t].u = (0.5f - cs * 1.05f) * 0.25f;
+        m_template[16 + t].v = (0.5f - sn * 1.05f) * 0.25f;
 
-        wp[39] = vp[4] * 1.2f;
-        wp[40] = 0.005f;
-        wp[41] = vp[6] * 1.2f;
-        wp[45] = (cs * 1.05f + 0.5f) * 0.25f;
-        wp[46] = (sn * 1.05f + 0.5f) * 0.25f;
+        m_template[20 + t].x = m_template[base + 1].x * 1.2f;
+        m_template[20 + t].y = 0.005f;
+        m_template[20 + t].z = m_template[base + 1].z * 1.2f;
+        m_template[20 + t].u = (cs * 1.05f + 0.5f) * 0.25f;
+        m_template[20 + t].v = (sn * 1.05f + 0.5f) * 0.25f;
 
-        tp[-1] = i - 2;
-        tp[0] = i - 1;
-        tp[1] = i;
-        tp[2] = 0;
+        m_tri[triIndex].i0 = i - 2;
+        m_tri[triIndex].i1 = i - 1;
+        m_tri[triIndex].i2 = i;
+        m_tri[triIndex].texture = 0;
 
-        tp[3] = i + 1;
-        tp[4] = i - 2;
-        tp[5] = i;
-        tp[6] = 0;
+        m_tri[triIndex + 1].i0 = i + 1;
+        m_tri[triIndex + 1].i1 = i - 2;
+        m_tri[triIndex + 1].i2 = i;
+        m_tri[triIndex + 1].texture = 0;
 
         angle += 0.7853981633974475;
-        vp += 40;
-        wp += 10;
-        tp += 8;
     }
 
     FOUNTAIN_VERTEX * c = &m_template[24];
@@ -148,26 +145,24 @@ void FOUNTAIN_MESH::Render(FOUNTAIN_PARTICLE * particle, FOUNTAIN_SEA * sea)
 
     memcpy(m_work, m_template, sizeof(m_work));
 
-    float * vp = &m_work[0].y;
-    for (int i = 0; i < 16; i++, vp += 10)
+    for (int i = 0; i < 16; i++)
     {
-        vp[-1] += particle->x;
-        vp[0] += h;
-        vp[1] += particle->y;
-        vp[5] += uoff;
-        vp[6] += voff;
-        ((dword *)vp)[7] = particle->color;
+        m_work[i].x += particle->x;
+        m_work[i].y += h;
+        m_work[i].z += particle->y;
+        m_work[i].u += uoff;
+        m_work[i].v += voff;
+        m_work[i].color = particle->color;
     }
 
-    float * wp = &m_work[16].x;
-    for (int j = 0; j < 9; j++, wp += 10)
+    for (int j = 0; j < 9; j++)
     {
-        wp[0] += particle->x;
-        wp[1] = sea->GetHeight(particle->x, particle->y) + 0.008f;
-        wp[2] += particle->y;
-        wp[6] += uoff;
-        wp[7] += voff;
-        ((dword *)wp)[8] = particle->color;
+        m_work[16 + j].x += particle->x;
+        m_work[16 + j].y = sea->GetHeight(particle->x, particle->y) + 0.008f;
+        m_work[16 + j].z += particle->y;
+        m_work[16 + j].u += uoff;
+        m_work[16 + j].v += voff;
+        m_work[16 + j].color = particle->color;
     }
 
     dword handle1 = g_tex1[particle->type].handles[sheet];

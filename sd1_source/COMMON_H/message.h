@@ -20,4 +20,13 @@ struct MESSAGE
     dword argument;      // +0x14
 };
 
+// List-selection messages (0x38D) carry a dword at +0x18 before the
+// zero-terminated string payload at +0x1C.
+struct MESSAGE_STRING_1C
+{
+    MESSAGE base;        // +0x00 .. +0x17
+    dword   unk_18;      // +0x18
+    char    text[1];     // +0x1C
+};
+
 #endif

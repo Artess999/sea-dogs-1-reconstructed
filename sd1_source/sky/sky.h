@@ -32,6 +32,19 @@ struct SKY_FACE
     float th;       // +0x1C
 };
 
+// The type 0x0E message payload starting at message->reserved.
+struct SKY_MESSAGE_PAYLOAD
+{
+    float m_9C;        // +0x00 (message +0x10)
+    float m_A0;        // +0x04 (message +0x14)
+    dword v2;          // +0x08 (message +0x18)
+    dword v3;          // +0x0C (message +0x1C)
+    dword v4;          // +0x10 (message +0x20)
+    dword m_B4;        // +0x14 (message +0x24)
+    SKY_VEC3 light;    // +0x18 (message +0x28)
+    float m_A4;        // +0x24 (message +0x34)
+};
+
 // The view descriptor VAPI::v75 returns: camera position at +0x18 and the
 // look vector at +0x24.
 struct SKY_VIEW

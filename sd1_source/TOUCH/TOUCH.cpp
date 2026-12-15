@@ -36,8 +36,8 @@ dword TOUCH::Realize(dword delta)
     for (long j = 0; j < m_count; ++j)
     {
         SCENE * scene = (SCENE *)m_items[j];
-        volatile dword * dst = scene->dst;
-        const volatile dword * src = scene->src;
+        dword * dst = scene->dst;
+        const dword * src = scene->src;
         dst[0] = src[0];
         dst[1] = src[1];
         dst[2] = src[2];

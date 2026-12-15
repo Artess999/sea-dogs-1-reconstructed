@@ -5,7 +5,7 @@
 
 // The two module-level slots the reference keeps in .data: the widget pointer
 // the layout code reads and the height Init computes from the screen width.
-static void * g_widget = 0;
+static WIDGET_OBJECT * g_widget = 0;
 static float g_height = 0.0f;
 
 // vapi slot 0xB8 takes the interface pointer as its first stack argument and a
@@ -51,7 +51,7 @@ dword WS_SLIDER::Init(void * api)
     m_texture = (dword)-1;
     m_108 = 0;
 
-    g_widget = (void *)m_api->v13(0);
+    g_widget = (WIDGET_OBJECT *)m_api->v13(0);
 
     if (!g_widget)
         return 0;
@@ -139,7 +139,7 @@ void WS_SLIDER::Draw()
     }
 
     if ((m_flags & 4) && g_widget)
-        r.top += (float)(*(long *)((char *)g_widget + 0x1314) * 2);
+        r.top += (float)(g_widget->fontHeight * 2);
 
     float barTop = (r.bottom - r.top) * 0.5f + r.top - g_height * 2.0f;
     float barBottom = g_height * 4.0f + barTop;
@@ -279,7 +279,7 @@ void WS_SLIDER::SetText()
 
     if ((flags & 0x80) && g_widget)
     {
-        long h = *(long *)((char *)g_widget + 0x1314);
+        long h = g_widget->fontHeight;
 
         m_rect.bottom = (float)h + m_rect.top;
 

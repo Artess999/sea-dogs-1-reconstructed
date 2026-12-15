@@ -7,6 +7,25 @@
 #include "service.h"
 #include "vapi.h"
 
+// Child object linked through its +0x50 field (navigator, sun, ship).
+struct SEA_SECTOR_LINK
+{
+    char  pad0[0x50];       // +0x00 .. +0x4F
+    dword m_50;             // +0x50
+};
+
+// Ship logic object addressed by message->reserved in case 0x7D1.
+struct SEA_SECTOR_SHIP
+{
+    char  pad0[0x1BC];      // +0x000 .. +0x1BB
+    dword m_1BC;            // +0x1BC
+    char  pad1[0x04];       // +0x1C0 .. +0x1C3
+    dword m_1C4;            // +0x1C4
+    char  pad2[0x330];      // +0x1C8 .. +0x4F7
+    char  name[0x3C];       // +0x4F8 .. +0x533
+    char  cargo[0x20];      // +0x534 .. +0x553
+};
+
 // sea_sector.dll: the world session entity.  CreateEntity makes the bare
 // 0xC4-byte object; Init grabs the event interface, the renderer service
 // (context 2) and the second service (context 3), builds the 0x64-byte view

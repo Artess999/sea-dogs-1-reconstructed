@@ -103,12 +103,12 @@ dword WS_HMENU::Init(void * api)
     m_handle = 0;
     m_current = -1;
 
-    m_widget = (void *)m_api->v13(0);
+    m_widget = (WIDGET_OBJECT *)m_api->v13(0);
 
     if (!m_widget)
         return 0;
 
-    m_height = (float)*(long *)((char *)m_widget + 0x1314);
+    m_height = (float)m_widget->fontHeight;
 
     m_bg = (long)m_api->v35("ws_background", 0x40, 0);
 
@@ -192,7 +192,7 @@ dword WS_HMENU::f4(dword a, dword b)
 void WS_HMENU::Layout()
 {
     if ((m_flags & 0x80) && m_widget)
-        m_rect.bottom = (float)(*(long *)((char *)m_widget + 0x1314) * 2) + m_rect.top;
+        m_rect.bottom = (float)(m_widget->fontHeight * 2) + m_rect.top;
 
     m_top = m_rect.top;
 
@@ -200,14 +200,15 @@ void WS_HMENU::Layout()
         m_top += (double)m_size[1] * 0.0027 + 4.0;
 
     if ((m_flags & 4) && m_widget)
-        m_top = (float)(*(long *)((char *)m_widget + 0x1314) * 2) + m_top;
+        m_top = (float)(m_widget->fontHeight * 2) + m_top;
 
     float x = m_rect.left + ((m_flags & 2) ? (double)m_size[0] * 0.0027 + 4.0 : 0.0);
 
     for (long i = 0; i < m_count; ++i)
     {
         m_rows[i].x = x;
-        m_rows[i].width = (float)(long)m_api->v17(0, m_rows[i].text);
+        long textWidth = (long)m_api->v17(0, m_rows[i].text);
+        m_rows[i].width = (float)textWidth;
         x = m_rows[i].width + x + 8.0f;
     }
 

@@ -76,7 +76,7 @@ public:
     char  m_pad[0x74];       // +0x010 .. +0x083
     VAPI * m_api;            // +0x084
     SERVICE * m_service;     // +0x088
-    void * m_widget;         // +0x08C
+    WIDGET_OBJECT * m_widget; // +0x08C
     long  m_count;           // +0x090
     long  m_current;         // +0x094
     WS_ROW m_rows[32];       // +0x098 .. +0x2197

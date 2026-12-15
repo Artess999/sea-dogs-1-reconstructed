@@ -75,42 +75,42 @@ dword EXPLOSION_X_ITEM::Realize(float dt)
                 for (; slot < 64; ++slot)
                 {
                     if (m_particles[slot].ratio >= 1.0f)
-                        goto spawn;
+                        break;
                 }
-                goto next;
 
-            spawn:
-                m_particles[slot].x =
-                    (float)(rand() - 0x3FFF) * 0.00000091555529f
-                    + ((float *)m_parent)[0];
-                m_particles[slot].y =
-                    (float)(rand() - 0x3FFF) * 0.00000091555529f
-                    + ((float *)m_parent)[1];
-                m_particles[slot].z =
-                    (float)(rand() - 0x3FFF) * 0.00000091555529f
-                    + ((float *)m_parent)[2];
+                if (slot < 64)
+                {
+                    m_particles[slot].x =
+                        (float)(rand() - 0x3FFF) * 0.00000091555529f
+                        + ((float *)m_parent)[0];
+                    m_particles[slot].y =
+                        (float)(rand() - 0x3FFF) * 0.00000091555529f
+                        + ((float *)m_parent)[1];
+                    m_particles[slot].z =
+                        (float)(rand() - 0x3FFF) * 0.00000091555529f
+                        + ((float *)m_parent)[2];
 
-                len = (float)sqrt(
-                    ((float *)m_parent)[3] * ((float *)m_parent)[3] +
-                    ((float *)m_parent)[4] * ((float *)m_parent)[4] +
-                    ((float *)m_parent)[5] * ((float *)m_parent)[5]);
-                scale = 0.1f / len;
+                    len = (float)sqrt(
+                        ((float *)m_parent)[3] * ((float *)m_parent)[3] +
+                        ((float *)m_parent)[4] * ((float *)m_parent)[4] +
+                        ((float *)m_parent)[5] * ((float *)m_parent)[5]);
+                    scale = 0.1f / len;
 
-                m_particles[slot].vx =
-                    (float)(rand() - 0x3FFF) * 0.00000091555529f
-                    + scale * ((float *)m_parent)[3];
-                m_particles[slot].vy =
-                    (float)(rand() - 0x3FFF) * 0.00000091555529f
-                    + scale * ((float *)m_parent)[4];
-                m_particles[slot].vz =
-                    (float)(rand() - 0x3FFF) * 0.00000091555529f
-                    + scale * ((float *)m_parent)[5];
+                    m_particles[slot].vx =
+                        (float)(rand() - 0x3FFF) * 0.00000091555529f
+                        + scale * ((float *)m_parent)[3];
+                    m_particles[slot].vy =
+                        (float)(rand() - 0x3FFF) * 0.00000091555529f
+                        + scale * ((float *)m_parent)[4];
+                    m_particles[slot].vz =
+                        (float)(rand() - 0x3FFF) * 0.00000091555529f
+                        + scale * ((float *)m_parent)[5];
 
-                m_particles[slot].limit =
-                    (float)(rand() - 0x3FFF) * 0.000021362956f + 1.0f;
-                m_particles[slot].counter = 0.0f;
-                m_particles[slot].ratio = 0.0f;
-            next:;
+                    m_particles[slot].limit =
+                        (float)(rand() - 0x3FFF) * 0.000021362956f + 1.0f;
+                    m_particles[slot].counter = 0.0f;
+                    m_particles[slot].ratio = 0.0f;
+                }
             }
         }
     }

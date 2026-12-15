@@ -81,7 +81,7 @@ public:
     long  m_altTexture;      // +0xA08
     long  m_current;         // +0xA0C
     long  m_enabled;         // +0xA10
-    void * m_widget;         // +0xA14
+    WIDGET_OBJECT * m_widget; // +0xA14
 };
 
 #endif

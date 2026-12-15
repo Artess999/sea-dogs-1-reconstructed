@@ -69,17 +69,16 @@ void FOUNTAIN::Spawn(float x, float y)
     for (index = 0; index < m_count; index++)
     {
         if (!m_particles[index].active)
-            goto found;
+        {
+            m_particles[index].Setup(x, y, g_mesh.RandType(), m_coord);
+            return;
+        }
     }
 
     m_count += 16;
     m_particles = (FOUNTAIN_PARTICLE *)realloc(m_particles,
         sizeof(FOUNTAIN_PARTICLE) * m_count);
     memset(&m_particles[index], 0, 16 * sizeof(FOUNTAIN_PARTICLE));
-    m_particles[index].Setup(x, y, g_mesh.RandType(), m_coord);
-    return;
-
-found:
     m_particles[index].Setup(x, y, g_mesh.RandType(), m_coord);
 }
 
@@ -110,7 +109,7 @@ dword FOUNTAIN::f4(dword delta, dword viewIndex)
     };
 
     FOUNTAIN_VIEW * view = (FOUNTAIN_VIEW *)m_api->v75(m_api->v73(viewIndex));
-    float dt = (float)(unsigned int)delta * 0.001f;
+    float dt = (float)delta * 0.001f;
 
     for (int i = 0; i < m_count; i++)
     {

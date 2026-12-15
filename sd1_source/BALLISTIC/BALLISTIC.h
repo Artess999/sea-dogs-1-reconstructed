@@ -123,7 +123,9 @@ struct BALLISTIC_SHIP
 
 struct BALLISTIC_ENTITY
 {
-    char  pad0[0x50];       // +0x00 .. +0x4F
+    char  pad0[0x0C];       // +0x00 .. +0x0B
+    byte  m_0C;             // +0x0C
+    char  pad0D[0x43];      // +0x0D .. +0x4F
     BALLISTIC_SHIP *m_50;   // +0x50
 };
 

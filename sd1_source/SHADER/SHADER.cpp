@@ -123,20 +123,16 @@ dword SHADER::f4(dword a, dword b)
 
         float ratio = (float)current * m_scale / span + m_base;
 
-        dword level = (dword)(long)(ratio * 255.0f);
+        long levelValue = (long)(ratio * 255.0f);
+        dword level = (dword)levelValue;
 
         m_ratio = ratio;
 
         dword color = (level << 8) | level;
         color = (color << 8) | level;
 
-        dword * out = &g_face[0].color;
-
-        while ((long)out < (long)&g_face[5].color)
-        {
-            *out = color;
-            out += 8;
-        }
+        for (int i = 0; i < 5; ++i)
+            g_face[i].color = color;
 
         long next = current + (long)a;
 

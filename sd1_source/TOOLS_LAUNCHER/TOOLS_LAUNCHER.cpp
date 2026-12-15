@@ -164,14 +164,10 @@ dword TOOLS_LAUNCHER::f5(dword a, dword b, dword c)
 // to the box's top right corner, and the screen size is halved and pushed to
 // the interface twice (slots 4 and 1).
 //
-// The reference frame (0x8C) carries three locals besides the size pair and
-// the view box: a 16-byte rect whose first half the box-fill zeroes and whose
-// second half is dead (0x10001404..0x1000141A), and a second dead 16-byte
-// rect (0x1000140E/0x10001416) that the module never reads. Both are volatile
-// so the compiler keeps the two reference stores instead of folding them away;
-// the box's left/top come from a memset in the reference, not from the
-// constant pool (a plain `= 0` moves the zero iota into the prologue and
-// changes every stack offset of the body).
+// The reference frame (0x8C) carries unreferenced dead locals; the source
+// keeps the live box memset: the box's left/top come from a memset in the
+// reference, not from the constant pool (a plain `= 0` moves the zero iota
+// into the prologue and changes every stack offset of the body).
 dword TOOLS_LAUNCHER::BuildMenu()
 {
     if ((long)m_screen[0].index >= 0)
@@ -191,9 +187,6 @@ dword TOOLS_LAUNCHER::BuildMenu()
     long size[2];
     RECT_F rect;
     memset(&rect, 0, sizeof(rect));
-    volatile RECT_F clip;
-    clip.bottom = 0.0f;
-    clip.top = 0.0f;
 
     view->v29(size);
 
@@ -244,8 +237,7 @@ dword TOOLS_LAUNCHER::BuildMenu()
 
 // Opens the module in a fresh view and hands the view its control; -1 on
 // failure. The module handle lands in +0xA4, which is also the slot Realize
-// assigns for rows 0 and 4. The frame (0x7C) carries the same dead rect as
-// BuildMenu, at the same place before the view box.
+// assigns for rows 0 and 4.
 void * TOOLS_LAUNCHER::Load(char * name)
 {
     if ((long)m_screen[0].index >= 0)
@@ -263,9 +255,6 @@ void * TOOLS_LAUNCHER::Load(char * name)
         return (void *)-1;
 
     long size[2];
-    volatile RECT_F clip;
-    clip.bottom = 0.0f;
-    clip.top = 0.0f;
 
     view->v29(size);
 

@@ -125,7 +125,7 @@ dword WS_BACKGROUND::Init(void * api)
     m_border = m_service->v06("sle\\border.tf");
 
     m_font = m_api->v16("fonts\\_font12h.tf", "fonts\\_font12.tff");
-    m_widget = (void *)m_api->v13(0);
+    m_widget = (WIDGET_OBJECT *)m_api->v13(0);
 
     m_k = 0.0027f;
 
@@ -196,7 +196,7 @@ void WS_BACKGROUND::DrawFrame()
         long width = (long)m_api->v17(m_font, m_text);
 
         float x = (m_area.right - m_area.left - (float)width) * 0.5f + m_area.left;
-        long half = *(long *)((char *)m_widget + 0x1314) / 2;
+        long half = m_widget->fontHeight / 2;
 
         RECT_F rect;
         rect.left = x;
@@ -437,7 +437,7 @@ void WS_BACKGROUND::QuadBand()
     Faces(0, 0);
 
     if (m_widget)
-        h2 = *(long *)((char *)m_widget + 0x1314) * 2;
+        h2 = m_widget->fontHeight * 2;
 
     m_face[0].x = m_area.left;
     m_face[0].y = m_area.top;

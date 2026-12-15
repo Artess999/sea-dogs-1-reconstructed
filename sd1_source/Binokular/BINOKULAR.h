@@ -22,6 +22,16 @@ struct BINOKULAR_FACE
     float th;       // +0x1C
 };
 
+// The camera view returned by vapi slot 0x75: its screen rectangle at +0x30.
+struct BINOKULAR_CAMERA
+{
+    char  pad0[0x30];       // +0x00 .. +0x2F
+    long  left;             // +0x30
+    long  top;              // +0x34
+    long  right;            // +0x38
+    long  bottom;           // +0x3C
+};
+
 // Binokular.dll: the binocular/vignette overlay. Init takes the api and the
 // service, loads Binokular2.tf and clears the built flag; f4 (slot 4, the
 // two-argument per-frame slot) builds the four quads on the first call and then

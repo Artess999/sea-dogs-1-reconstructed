@@ -228,8 +228,9 @@ dword FAKELS_GROUP::Realize(dword delta)
         {
             if (m_state[i])
             {
-                float * matrix = (float *)((char *)m_renderer->v21(
-                    (float *)&out1, (float *)&out2, m_model, m_state[i]) + 0x54);
+                FGROUP_FRAME * frame = (FGROUP_FRAME *)m_renderer->v21(
+                    (float *)&out1, (float *)&out2, m_model, m_state[i]);
+                float * matrix = frame->matrix;
                 float * scale = out1;
                 FGROUP_POINT pt;
 

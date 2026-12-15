@@ -4,15 +4,28 @@
 #include <fstream.h>
 #include "DEMOLOGIC.h"
 
-struct DEMO_SHIP_DATA
+union DEMO_SHIP_POS
 {
-    void *vptr;            // +0x00
+    float pos[6];          // +0x140 .. +0x157
+    struct
+    {
+        float pos0;        // +0x140
+        dword f144;        // +0x144
+        float pos2;        // +0x148
+        float pos3;        // +0x14C
+        float pos4;        // +0x150
+        float pos5;        // +0x154
+    } dwordView;
+};
+
+struct DEMO_SHIP_DATA : public Entity
+{
     byte  pad04[0x14];     // +0x04 .. +0x17
     dword f18;             // +0x18
     byte  pad1C[0x34];     // +0x1C .. +0x4F
     DEMOLOGIC_SHIP *ship;  // +0x50
     byte  pad54[0xEC];     // +0x54 .. +0x13F
-    float pos[6];          // +0x140 .. +0x157
+    DEMO_SHIP_POS pos;     // +0x140 .. +0x157
     byte  pad158[0x28];    // +0x158 .. +0x17F
     dword f180;            // +0x180
 };
@@ -291,21 +304,21 @@ dword DEMOLOGIC::Load(const char * name)
                     ship = (DEMO_SHIP_DATA *)m_api->v40(shipId);
                     if (ship)
                     {
-                        ship->pos[0] = rec.f[0];
-                        ship->pos[1] = rec.f[1];
-                        ship->pos[2] = rec.f[2];
-                        ship->pos[3] = rec.f[3];
-                        ship->pos[4] = rec.f[4];
-                        ship->pos[5] = rec.f[5];
+                        ship->pos.pos[0] = rec.f[0];
+                        ship->pos.pos[1] = rec.f[1];
+                        ship->pos.pos[2] = rec.f[2];
+                        ship->pos.pos[3] = rec.f[3];
+                        ship->pos.pos[4] = rec.f[4];
+                        ship->pos.pos[5] = rec.f[5];
                         ship->f18 = 0;
 
                         DEMOLOGIC_SHIP * logic = new DEMOLOGIC_SHIP;
-                        *(dword *)((char *)logic + 0x1BC) = shipId;
+                        logic->m_body.m_1BC = shipId;
                         m_ships[m_shipCount] = logic;
-                        strcpy((char *)logic + 0x4F8, rec.name);
-                        *(dword *)((char *)logic + 0x518) = 100;
-                        *(dword *)((char *)logic + 0x51C) = 100;
-                        *(float *)((char *)logic + 0x520) = 1.0f;
+                        strcpy(logic->m_tail.name, rec.name);
+                        logic->m_tail.m_518 = 100;
+                        logic->m_tail.m_51C = 100;
+                        logic->m_tail.m_520 = 1.0f;
                         ship->ship = logic;
 
                         double value = (rec.flag & 1) ? 0.1f : 0.0f;
@@ -387,11 +400,11 @@ dword DEMOLOGIC::Load(const char * name)
         {
             for (int s = 0; s < m_shipCount; s++)
             {
-                Entity * ship = (Entity *)m_api->v40(m_shipIds[s]);
+                DEMO_SHIP_DATA * ship =
+                    (DEMO_SHIP_DATA *)m_api->v40(m_shipIds[s]);
                 if (ship)
                     ship->Realize(50);
-                *(dword *)((char *)ship + 0x144) =
-                    *(dword *)((char *)ship + 0x180);
+                ship->pos.dwordView.f144 = ship->f180;
             }
         }
 
@@ -407,9 +420,10 @@ void DEMOLOGIC::Cleanup()
     int i;
     for (i = 0; i < m_shipCount; i++)
     {
-        Entity * ship = (Entity *)m_api->v40(m_shipIds[i]);
+        DEMO_SHIP_DATA * ship =
+            (DEMO_SHIP_DATA *)m_api->v40(m_shipIds[i]);
         if (ship)
-            *(dword *)((char *)ship + 0x50) = 0;
+            ship->ship = 0;
 
         m_api->v83(m_shipIds[i]);
         m_api->v37(m_shipIds[i]);

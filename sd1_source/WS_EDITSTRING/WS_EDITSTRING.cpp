@@ -4,7 +4,7 @@
 
 // The engine widget the caption font is measured from; Init caches it and the
 // screen-scaled row height next to it.
-static void * g_widget = 0;
+static WIDGET_OBJECT * g_widget = 0;
 static float g_rowHeight = 0;
 
 // vapi slot 0xB8: the cdecl command/event entry, api as its first stack
@@ -65,7 +65,7 @@ dword WS_EDITSTRING::Init(void * api)
 
     m_limit = 0x1000;
 
-    g_widget = (void *)m_api->v13(0);
+    g_widget = (WIDGET_OBJECT *)m_api->v13(0);
 
     m_bg = (long)m_api->v35("ws_background", m_28 - 1, 0);
 
@@ -114,7 +114,7 @@ dword WS_EDITSTRING::f4(dword a, dword b)
         rect.top = rect.top + (float)m_size[1] * m_scale + 4.0f;
 
     if ((m_flags & 4) && g_widget)
-        rect.top = (float)(*(long *)((char *)g_widget + 0x1314) * 2) + rect.top;
+        rect.top = (float)(g_widget->fontHeight * 2) + rect.top;
 
     rect.right = rect.right - 4.0f;
 
@@ -122,8 +122,11 @@ dword WS_EDITSTRING::f4(dword a, dword b)
     m_api->v23(rect, 0);
 
     if (!m_active && (m_flags & 0x2000))
+    {
+        long textWidth = (long)m_api->v17(0, m_text);
         rect.left = rect.left + ((rect.right - rect.left) -
-                                 (float)(long)m_api->v17(0, m_text)) * 0.5f;
+                                 (float)textWidth) * 0.5f;
+    }
 
     rect.Floor();
     m_api->v21(m_font, &rect, m_text + m_scroll, 0);
@@ -142,7 +145,8 @@ dword WS_EDITSTRING::f4(dword a, dword b)
             strncpy(text, m_text + m_scroll, m_cursor - m_scroll);
             text[m_cursor - m_scroll] = 0;
 
-            rect.left = (float)(long)m_api->v17(m_font, text) + rect.left;
+            long textWidth = (long)m_api->v17(m_font, text);
+            rect.left = (float)textWidth + rect.left;
             rect.Floor();
 
             m_api->v21(m_font, &rect, "|", 0);
@@ -159,13 +163,13 @@ void WS_EDITSTRING::Layout()
     if (m_flags & 0x80)
     {
         if (g_widget)
-            m_rect.bottom = (float)*(long *)((char *)g_widget + 0x1314) + m_rect.top;
+            m_rect.bottom = (float)g_widget->fontHeight + m_rect.top;
 
         if (m_flags & 2)
             m_rect.bottom = (float)m_size[1] * m_scale * 2.0f + m_rect.bottom + 8.0f;
 
         if (m_flags & 4)
-            m_rect.bottom = (float)(*(long *)((char *)g_widget + 0x1314) * 2 + 4) +
+            m_rect.bottom = (float)(g_widget->fontHeight * 2 + 4) +
                             m_rect.bottom;
     }
 
@@ -313,7 +317,8 @@ void WS_EDITSTRING::AdjustScroll()
         strncpy(text, m_text + m_scroll, m_cursor - m_scroll);
         text[m_cursor - m_scroll] = 0;
 
-        if ((float)(long)m_api->v17(m_font, text) < maxWidth)
+        long textWidth = (long)m_api->v17(m_font, text);
+        if ((float)textWidth < maxWidth)
             return;
 
         ++m_scroll;

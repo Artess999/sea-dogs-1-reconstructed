@@ -277,7 +277,7 @@ dword BALLISTIC::Realize(dword delta)
     if (frac <= 1.0f)
     {
         BALLISTIC_ENTITY * hit = (BALLISTIC_ENTITY *)m_api->v40(hitId);
-        if (hit && (*(byte *)((char *)hit + 0x0C) & 0x40))
+        if (hit && (hit->m_0C & 0x40))
             hitFlag = 0xFFFFFFFF;
 
         float dy = pos.y - oldPos.y;

@@ -208,7 +208,8 @@ dword MESSAGE_TERMINAL::f4(dword delta, dword code)
         {
             if (m_7A0)
             {
-                dword st = *(dword *)((char *)m_7A0 + 0x94);
+                MT_WIDGET_STATE * widgetState = (MT_WIDGET_STATE *)m_7A0;
+                dword st = widgetState->clipState;
 
                 if ((st & 2) && (st & 0x40))
                     shift = 1;
@@ -273,7 +274,8 @@ dword MESSAGE_TERMINAL::f4(dword delta, dword code)
                 ((MT_API *)m_api)->v94((dword)x, (long)top,
                        &m_lines[j << 8]);
 
-                top = (float)(long)((MT_API *)m_api)->v92() + top;
+                long lineHeight = (long)((MT_API *)m_api)->v92();
+                top = (float)lineHeight + top;
             }
         }
 
@@ -351,7 +353,7 @@ dword MESSAGE_TERMINAL::ProcessMessage(MESSAGE * message)
     if (head.type != 0x0E)
         return 0;
 
-    char * text = (char *)message + 0x14;
+    char * text = (char *)&message->argument;
 
     try
     {

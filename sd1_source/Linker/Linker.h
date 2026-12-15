@@ -32,6 +32,13 @@ struct LINKER_MATRIX
     float x, y, z;         // +0x84
 };
 
+// The engine node vapi slot 0xA0 resolves: its texture/frame id at +0x10.
+struct LINKER_NODE
+{
+    char  pad0[0x10];      // +0x00 .. +0x0F
+    dword m_10;            // +0x10
+};
+
 // The 0x0E message payload: five dwords at message +0x10.
 struct LINKER_MESSAGE
 {

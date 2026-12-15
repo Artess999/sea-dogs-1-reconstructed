@@ -32,15 +32,15 @@ dword BINOKULAR::f4(dword a, dword b)
         long size[2];
         m_api->v29(size);
 
-        Entity * cam = (Entity *)m_api->v75(0);
+        BINOKULAR_CAMERA * cam = (BINOKULAR_CAMERA *)m_api->v75(0);
 
         if (!cam)
             return 0;
 
-        float top = (float)*(long *)((char *)cam + 0x34) - 0.1f;
-        float bottom = (float)*(long *)((char *)cam + 0x3C);
-        float left = (float)*(long *)((char *)cam + 0x30) - 0.1f;
-        float right = (float)*(long *)((char *)cam + 0x38);
+        float top = (float)cam->top - 0.1f;
+        float bottom = (float)cam->bottom;
+        float left = (float)cam->left - 0.1f;
+        float right = (float)cam->right;
 
         SetQuad(&m_face[0], left, top, 0.0f, 0.5f, 0.0f, top / (float)size[1],
                 0xFFFFFF, 0xFF000000);

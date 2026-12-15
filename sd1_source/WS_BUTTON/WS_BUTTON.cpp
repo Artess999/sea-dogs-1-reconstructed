@@ -5,7 +5,7 @@
 // The engine object the module registers itself with: api slot 0x34 in Init.
 // The caption height is a module-level float (0x10007908) and the widget
 // pointer another (0x10007900).
-static void * g_widget = 0;
+static WIDGET_OBJECT * g_widget = 0;
 static float g_height = 0.0f;
 
 typedef dword (__cdecl * API_EVENT)(void * api, dword cmd, dword target,
@@ -99,7 +99,7 @@ dword WS_BUTTON::Init(void * api)
 
     memset(m_data, 0, sizeof(m_data));
 
-    g_widget = (void *)m_api->v13(0);
+    g_widget = (WIDGET_OBJECT *)m_api->v13(0);
 
     if (!g_widget)
         return 0;
@@ -124,17 +124,17 @@ void WS_BUTTON::SetText()
 
     if (flags & 0x80)
     {
-        void * widget = g_widget;
+        WIDGET_OBJECT * widget = g_widget;
 
         if (widget)
-            m_rect.bottom = (float)(*(long *)((char *)widget + 0x1314)) + m_rect.top;
+            m_rect.bottom = (float)(widget->fontHeight) + m_rect.top;
 
         if (flags & 2)
             m_rect.bottom = (float)((double)m_10CC * 0.0054 + (double)m_rect.bottom + 8.0);
 
         if (flags & 4)
         {
-            long h = *(long *)((char *)widget + 0x1314) * 2 + 4;
+            long h = widget->fontHeight * 2 + 4;
             m_rect.bottom = (float)h + m_rect.bottom;
         }
     }
@@ -208,7 +208,7 @@ dword WS_BUTTON::f4(dword a, dword b)
         r.top = (float)((double)m_10CC * 0.0027 + (double)r.top + 4.0);
 
     if ((m_10A8 & 4) && g_widget)
-        r.top = (float)(*(long *)((char *)g_widget + 0x1314) * 2) + r.top;
+        r.top = (float)(g_widget->fontHeight * 2) + r.top;
 
     if (m_108C == 1 || m_108C == 2)
     {
@@ -216,7 +216,7 @@ dword WS_BUTTON::f4(dword a, dword b)
 
         box.left = r.left + 3.0f;
         box.right = r.right - 3.0f;
-        box.bottom = (float)*(long *)((char *)g_widget + 0x1314) + (r.top - 1.0f) + 1.0f;
+        box.bottom = (float)g_widget->fontHeight + (r.top - 1.0f) + 1.0f;
         box.top = r.top - 1.0f;
 
         dword state = m_service->v28(0x17, &old);

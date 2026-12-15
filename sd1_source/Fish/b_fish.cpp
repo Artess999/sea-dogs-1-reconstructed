@@ -43,7 +43,7 @@ dword FISH::Init(void * api)
 bool FISH::Spawn()
 {
     float r = (float)rand() * (1.0f / 32767.0f);
-    m_69C = (dword)(int)(r * r * 16.0f);
+    m_69C = (int)(r * r * 16.0f);
     if ((int)m_69C < 1)
         m_69C = 1;
 

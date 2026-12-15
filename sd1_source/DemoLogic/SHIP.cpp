@@ -28,19 +28,19 @@ DEMOLOGIC_INNER::DEMOLOGIC_INNER()
 
 DEMOLOGIC_SHIP::DEMOLOGIC_SHIP()
 {
-    memset((char *)this + 0x178, 0, 0x338);
-    memset((char *)this + 0x4D4, 0, 0x2F0);
-    memset((char *)this + 0x4B0, 0, 0x24);
-    memset((char *)this + 0x7EC, 0, 0x50);
-    memset((char *)this + 0x83C, 0, 0x200);
-    *(dword *)((char *)this + 0xA58) = 0;
-    *(dword *)((char *)this + 0xA5C) = 0;
-    memset((char *)this + 0x12C, 0, 0x20);
-    memset((char *)this + 0x8C, 0, 0x20);
-    *(dword *)((char *)this + 0x128) = 0;
+    memset(&m_body, 0, sizeof(m_body));
+    memset(&m_tail, 0, sizeof(m_tail));
+    memset(m_4B0, 0, sizeof(m_4B0));
+    memset(m_7EC, 0, sizeof(m_7EC));
+    memset(m_83C, 0, sizeof(m_83C));
+    m_A58 = 0;
+    m_A5C = 0;
+    memset(m_12C, 0, sizeof(m_12C));
+    memset(m_8C, 0, sizeof(m_8C));
+    m_128 = 0;
     m_88 = 0;
-    memset((char *)this + 0xA3C, 0, 0x1C);
+    memset(&m_state, 0, sizeof(m_state));
     m_84 = 3000;
-    *(dword *)((char *)this + 0x1CC) = 1;
-    *(dword *)((char *)this + 0xA3C) = (dword)-1;
+    m_body.m_1CC = 1;
+    m_state.m_A3C = (dword)-1;
 }

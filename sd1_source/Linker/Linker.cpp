@@ -89,10 +89,10 @@ dword LINKER::ProcessMessage(MESSAGE * message)
         m_164.y = *(float *)values++;
         m_164.z = *(float *)values;
 
-        Entity * node = (Entity *)((VAPI *)m_170)->v40(m_158);
+        LINKER_NODE * node = (LINKER_NODE *)((VAPI *)m_170)->v40(m_158);
 
         if (node)
-            m_15C = *(dword *)((char *)node + 0x10);
+            m_15C = node->m_10;
 
         Update();
     }

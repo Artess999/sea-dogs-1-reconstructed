@@ -103,10 +103,10 @@ dword SEA_SECTOR::Init(void * api)
 
     m_B4 = m_api->v35("navigator", 0x100, 0);
 
-    dword nav = m_api->v40(m_B4);
+    SEA_SECTOR_LINK * nav = (SEA_SECTOR_LINK *)m_api->v40(m_B4);
 
     if (nav)
-        *(dword *)(nav + 0x50) = m_50;
+        nav->m_50 = m_50;
 
     m_api->v35("squad_control", 0x1FE, 0);
     m_api->v35("fountain", 0x32, 0);
@@ -182,10 +182,11 @@ dword SEA_SECTOR::ProcessMessage(MESSAGE * message)
         }
 
         m_9C = 1;
-        dword entity = m_api->v40(m_api->v42("sun", 0));
+        SEA_SECTOR_LINK * entity = (SEA_SECTOR_LINK *)m_api->v40(
+            m_api->v42("sun", 0));
 
         if (entity)
-            *(dword *)(entity + 0x50) = m_50;
+            entity->m_50 = m_50;
 
         return 0;
     }
@@ -201,25 +202,26 @@ dword SEA_SECTOR::ProcessMessage(MESSAGE * message)
     case 0x7D1:
     {
         dword v9 = message->reserved;
+        SEA_SECTOR_SHIP * shipData = (SEA_SECTOR_SHIP *)v9;
 
         if (!v9)
             return (dword)-1;
 
-        if (!strlen((char *)(v9 + 0x4F8)))
+        if (!strlen(shipData->name))
             return (dword)-1;
 
         dword ship = m_api->v35("ship", 4, 0);
-        dword entity = m_api->v40(ship);
+        SEA_SECTOR_LINK * entity = (SEA_SECTOR_LINK *)m_api->v40(ship);
 
         if (entity)
         {
-            *(dword *)(entity + 0x50) = v9;
-            *(dword *)(v9 + 0x1BC) = ship;
+            entity->m_50 = v9;
+            shipData->m_1BC = ship;
 
-            if (!strlen((char *)(v9 + 0x534)))
-                strcpy((char *)(v9 + 0x534), "Cannonballs");
+            if (!strlen(shipData->cargo))
+                strcpy(shipData->cargo, "Cannonballs");
 
-            if (*(dword *)(v9 + 0x1C4) == 1)
+            if (shipData->m_1C4 == 1)
             {
                 (API_EVENT_OF(m_api))(m_api, 0x7EA, m_B4, m_04, "l", ship);
                 (API_EVENT_OF(m_api))(m_api, 0x7EA, m_B8, m_04, "ll", 0, ship);
@@ -233,7 +235,7 @@ dword SEA_SECTOR::ProcessMessage(MESSAGE * message)
     case 0x7D4:
     {
         dword data[3];
-        memcpy(data, (char *)message + 0x14, 12);
+        memcpy(data, &message->argument, 12);
         (API_EVENT_OF(m_api))(m_api, 0x7D4, m_B4, m_04, "s", 0x0C, data);
         (API_EVENT_OF(m_api))(m_api, 0x7D4, m_C0, m_04, 0);
         return 0;
@@ -242,7 +244,7 @@ dword SEA_SECTOR::ProcessMessage(MESSAGE * message)
     case 0x7D8:
     {
         byte buffer[0x550];
-        memcpy(buffer, (char *)message + 0x14, 0x550);
+        memcpy(buffer, &message->argument, 0x550);
         (API_EVENT_OF(m_api))(m_api, 0x7D8, m_B4, m_04, "s", 0x550, buffer);
         (API_EVENT_OF(m_api))(m_api, 0x7D4, m_C0, m_04, 0);
         return 0;

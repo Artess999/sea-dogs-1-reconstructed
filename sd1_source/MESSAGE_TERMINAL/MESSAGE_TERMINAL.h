@@ -175,6 +175,14 @@ public:
     MT_KEYENTRY m_entries[0x60];
 };
 
+// The event interface object kept in m_7A0; only its clip state at +0x94 is
+// read by f4.
+struct MT_WIDGET_STATE
+{
+    char  pad0[0x94];        // +0x00 .. +0x93
+    dword clipState;         // +0x94
+};
+
 // The message terminal: four panels at +0x98, the api at +0x84, and the state
 // dwords at the tail. Object 0x7AC.
 class MESSAGE_TERMINAL : public Entity

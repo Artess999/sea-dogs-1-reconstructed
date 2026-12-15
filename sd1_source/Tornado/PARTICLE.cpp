@@ -53,7 +53,7 @@ void TORNADO_PARTICLES::Update(float delta, float x, float z)
             m_vertices[m_count].z = (float)cos(s->c) * s->a + z;
             m_vertices[m_count].f14 = 0;
             m_vertices[m_count].size = (float)sqrt(v) + (float)sqrt(v);
-            m_vertices[m_count].index = (dword)(int)(v * 15.0f);
+            m_vertices[m_count].index = (int)(v * 15.0f);
             m_vertices[m_count].color = 0xFFFFFF;
             m_count++;
         }

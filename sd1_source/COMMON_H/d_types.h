@@ -20,6 +20,14 @@ struct RECT_F
     dword IsInside(long x, long y);
 };
 
+// The engine control object returned by VAPI::v13(0). The WS controls only
+// read its caption height at +0x1314.
+struct WIDGET_OBJECT
+{
+    byte  unk_0000[0x1314]; // +0x0000 .. +0x1313
+    long  fontHeight;       // +0x1314
+};
+
 #ifndef null
 #define null 0
 #endif

@@ -52,27 +52,27 @@ SKY::SKY()
 // Fill the shade/rendering part of one sky face vertex. The position and
 // shade are computed in the unshifted dome space, then the camera translation
 // is applied to x/z.
-#define SKY_FACE_Y(vface) (*((volatile float *)&((vface).y)))
-
-#define SKY_SET_SHADE(vface, ring)                                         \
-    do {                                                                     \
-        double p = pow((1.0f / (float)sqrt((vface).x * (vface).x +           \
-                             SKY_FACE_Y(vface) * SKY_FACE_Y(vface) +         \
-                             (vface).z * (vface).z) *                        \
-                         ((vface).x * m_light.x +                            \
-                          SKY_FACE_Y(vface) * m_light.y +                    \
-                          (vface).z * m_light.z) + 1.0f) * 0.5f, m_A4);      \
-        (vface).x += camPos.x;                                               \
-        (vface).z += camPos.z;                                               \
-        (vface).color = (dword)m_B4;                                         \
-        (vface).shade = ((dword)(int)(fabs(atan((ring) /                     \
-                              SKY_FACE_Y(vface)) *                          \
-                              0.6366385484641095) *                          \
-                         (float)(m_A8 - m_B0) + (float)m_B0) << 24) |        \
-                    ((dword)(long)(p * (float)m_CC) << 16) |                 \
-                    ((dword)(long)(p * (float)m_D0) << 8) |                  \
-                    (dword)(long)(p * (float)m_D4);                          \
-    } while (0)
+#define SKY_SET_SHADE(vface, ring) {                                        \
+    double p = pow((1.0f / (float)sqrt((vface).x * (vface).x +              \
+                         (vface).y * (vface).y +                            \
+                         (vface).z * (vface).z) *                           \
+                     ((vface).x * m_light.x +                               \
+                      (vface).y * m_light.y +                               \
+                      (vface).z * m_light.z) + 1.0f) * 0.5f, m_A4);         \
+    (vface).x += camPos.x;                                                  \
+    (vface).z += camPos.z;                                                  \
+    (vface).color = (dword)m_B4;                                            \
+    int alpha = (int)(fabs(atan((ring) / (vface).y) *                       \
+                           0.6366385484641095) *                            \
+                      (float)(m_A8 - m_B0) + (float)m_B0);                  \
+    long pr = (long)(p * (float)m_CC);                                      \
+    long pg = (long)(p * (float)m_D0);                                      \
+    long pb = (long)(p * (float)m_D4);                                      \
+    (vface).shade = ((dword)alpha << 24) |                                  \
+                    ((dword)pr << 16) |                                     \
+                    ((dword)pg << 8) |                                      \
+                    (dword)pb;                                              \
+}
 
 dword SKY::f4(dword a, dword b)
 {
@@ -114,7 +114,6 @@ dword SKY::f4(dword a, dword b)
     int row = 0;
     int cols = 8;
     int step = 0x10;
-    volatile int total = 0;
 
     do
     {
@@ -123,7 +122,6 @@ dword SKY::f4(dword a, dword b)
         if (cols > 0)
         {
             float half = (float)cols * 60.0f;
-            total += step;
 
             float r0 = (float)row * 0.2f;
             r0 = r0 * r0 * 1100.0f - 200.0f;
@@ -210,32 +208,33 @@ dword SKY::ProcessMessage(MESSAGE * message)
         return 0;
 
     MESSAGE_HEAD head = message->head;
-    dword * values = (dword *)&message->reserved;
+    SKY_MESSAGE_PAYLOAD * payload =
+        (SKY_MESSAGE_PAYLOAD *)&message->reserved;
 
     if (head.type == 0x0E)
     {
-        m_9C = *(float *)values++;
-        m_A0 = *(float *)values++;
+        m_9C = payload->m_9C;
+        m_A0 = payload->m_A0;
 
-        dword v2 = *values++;
-        dword v3 = *values++;
+        dword v2 = payload->v2;
+        dword v3 = payload->v3;
         m_AC = v3;
         m_B0 = v2 >> 24;
         m_CC = (v3 >> 16) & 0xFF;
         m_D4 = v3 & 0xFF;
         m_D0 = (v3 >> 8) & 0xFF;
 
-        dword v4 = *values++;
+        dword v4 = payload->v4;
         m_A8 = v4 >> 24;
 
-        m_B4 = *values++;
+        m_B4 = payload->m_B4;
         m_BC = ((long)m_B4 >> 24) & 1;
         m_B4 &= 0xFFFFFF;
 
-        m_light.x = *(float *)values++;
-        m_light.y = *(float *)values++;
-        *((volatile float *)&m_light.z) = *(float *)values++;
-        m_A4 = *(float *)values++;
+        m_light.x = payload->light.x;
+        m_light.y = payload->light.y;
+        m_light.z = payload->light.z;
+        m_A4 = payload->m_A4;
 
         float len = (float)sqrt(m_light.x * m_light.x +
                                 m_light.y * m_light.y +
@@ -244,8 +243,7 @@ dword SKY::ProcessMessage(MESSAGE * message)
 
         m_light.x *= inv;
         m_light.y *= inv;
-        *((volatile float *)&m_light.z) =
-            inv * *((volatile float *)&m_light.z);
+        m_light.z = inv * m_light.z;
     }
     return 1;
 }

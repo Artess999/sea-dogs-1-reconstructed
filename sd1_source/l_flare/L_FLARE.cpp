@@ -146,36 +146,37 @@ dword L_FLARE::f4(dword a, dword b)
         m_sunOffset.y = center.y - m_screenCenter.y;
         m_sunOffset.z = -m_screenCenter.z;
 
-        int count = 17;
-        float * p = (float *)&m_records[0].size;
-        do
+        for (int i = 0; i < 17; ++i)
         {
-            float px = p[-1];
+            LFLARE_RECORD * rec = &m_records[i];
+            float px = rec->pos;
             float x = px * m_sunOffset.x + m_screenCenter.x;
             float y = px * m_sunOffset.y + m_screenCenter.y;
-            float size = widthf * p[0];
+            float size = widthf * rec->size;
     
             LFLARE_VEC3 color;
-            color.x = p[1] * m_alpha;
-            color.y = p[2] * m_alpha;
-            color.z = p[3] * m_alpha;
+            color.x = rec->r * m_alpha;
+            color.y = rec->g * m_alpha;
+            color.z = rec->b * m_alpha;
     
             m_renderer->v27(0x1B, 1);
             m_renderer->v27(0x13, 2);
             m_renderer->v27(0x14, 2);
             m_renderer->v27(0x0E, 0);
     
-            dword packed = ((dword)(long)color.x << 16) |
-                           ((dword)(long)color.y << 8) |
-                           (dword)(long)color.z;
+            long colorR = (long)color.x;
+            long colorG = (long)color.y;
+            long colorB = (long)color.z;
+            dword packed = ((dword)colorR << 16) |
+                           ((dword)colorG << 8) |
+                           (dword)colorB;
     
-            dword tex = ((dword *)p)[-2];
+            dword tex = (dword)rec->texture;
             DrawQuad((long)x, (long)y, (long)size, packed, m_tex[tex]);
     
             m_renderer->v27(0x1B, 0);
             m_renderer->v27(0x0E, 1);
-            p += 7;
-        } while (--count);
+        }
     }
 
     return 1;

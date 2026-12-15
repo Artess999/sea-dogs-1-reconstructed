@@ -104,8 +104,8 @@ static inline void MakeEdgeVertex(SHELF_VERTEX *dst, SHELF_VERTEX *src,
     dst->color = 0;
     dst->color2 = 0xFF000000;
     float dx = pos.x - cam.x;
-    volatile float dy = 0.0f;
-    volatile float dz = pos.z - cam.z;
+    float dy = 0.0f;
+    float dz = pos.z - cam.z;
     float len = (float)sqrt(dx * dx + dy * dy + dz * dz);
 
     SHELF_VEC3 norm;

@@ -17,7 +17,7 @@ static char * g_addrTypes[] =
 };
 
 // The engine widget (api slot 0x34) the caption height is read from.
-static void * g_widget = 0;
+static WIDGET_OBJECT * g_widget = 0;
 
 __declspec(dllexport) Entity * CreateEntity(char * name)
 {
@@ -55,7 +55,7 @@ dword ADDRESS_MAKER::Init(void * api)
     m_api->v16("fonts\\_font12.tf", "fonts\\_font12.tff");
 
     m_B0 = 0;
-    g_widget = (void *)m_api->v13(0);
+    g_widget = (WIDGET_OBJECT *)m_api->v13(0);
 
     if (!g_widget)
         return 0;
@@ -63,7 +63,7 @@ dword ADDRESS_MAKER::Init(void * api)
     long size[2];
     m_api->v29(size);
 
-    long fontHeight = *(long *)((char *)g_widget + 0x1314);
+    long fontHeight = g_widget->fontHeight;
     long height = 11 * (fontHeight + 4);
     float lineH = (float)height / size[1];
 
@@ -147,7 +147,7 @@ dword ADDRESS_MAKER::ProcessMessage(MESSAGE * message)
             break;
 
         case 1:
-            strcpy(m_data.text, (char *)((char *)message + 0x1C));
+            strcpy(m_data.text, ((MESSAGE_STRING_1C *)message)->text);
             UpdateAddress();
             return 0;
         }

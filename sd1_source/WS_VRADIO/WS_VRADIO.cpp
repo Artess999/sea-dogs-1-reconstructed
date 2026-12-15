@@ -5,7 +5,7 @@
 
 // The engine object the module registers itself with: api slot 0x34 in Init.
 // DrawList refuses to run until it is set.
-static void * g_widget = 0;
+static WIDGET_OBJECT * g_widget = 0;
 
 // vapi slot 0xB8 takes the interface pointer as its first stack argument and a
 // printf-style format ("l", "ll", "s", "lsl"); it is reached through the
@@ -33,7 +33,7 @@ dword WS_VRADIO::Init(void * api)
     m_font = 0;
     m_count = 0;
 
-    g_widget = (void *)m_api->v13(0);
+    g_widget = (WIDGET_OBJECT *)m_api->v13(0);
 
     if (!g_widget)
         return 0;
@@ -275,7 +275,7 @@ dword WS_VRADIO::ProcessMessage(MESSAGE * message)
         m_pos[m_count].left = m_area.left + m_rowHeight;
         m_pos[m_count].right = m_area.right - m_rowHeight;
 
-        long fontHeight = *(long *)((char *)g_widget + 0x1314);
+        long fontHeight = g_widget->fontHeight;
 
         m_pos[m_count].top = (float)((fontHeight + 4) * m_count) + m_area.top + 4.0f;
         m_pos[m_count].bottom = (float)fontHeight + m_pos[m_count].top + 4.0f;
