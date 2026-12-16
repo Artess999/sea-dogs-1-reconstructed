@@ -118,7 +118,7 @@ exist yet, so only the reference side is measured.
 | `WS_VCHECK` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `WS_VMENU` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `WS_VRADIO` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
-| `WSPOPUP` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
+| `WSPOPUP` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 61/51, 0xa1fe8 85/70, 0xc1c7b 2/0, 0xe1c83 16/15 |
 | `XWINDOWS` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `zombi` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `ENGINE` | no-build | 0x0a/8168, 0x0b/8168 | 10 |  |  |  |  |

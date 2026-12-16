@@ -1,0 +1,184 @@
+# WSPOPUP - popup entity (first pass)
+
+Status: **IN PROGRESS** (2026-12-16). First pass complete: **39/39**
+catalogued module bodies implemented and matched
+(`Implemented == function_count`); `datacmp` **45 variables / 0 issues**;
+`verexp` empty; all four vtables **100%**; PE structural audit clean in the
+module range. 34 function rows are exact 100.00%; five rows are compiler
+register/scheduling/stack-colour residues with every reference operation,
+call, branch and live store present: `WSPOPUP_PATH::WSPOPUP_PATH` **97.21**,
+`WSPOPUP_IDF::Open` **94.44**, `WSPOPUP::Init` **66.67**,
+`WSPOPUP::CheckScroll` **88.42**, `WSPOPUP::ProcessMessage` **93.28**.
+
+## Numbers
+
+| run | value |
+|---|---|
+| `reccmp --nolib` | Accuracy **98.46%**, Progress **98.46%**, Implemented **39 / 39** (`function_count` 39) |
+| exact rows | **34 / 39** function rows + **4 / 4** vtables at 100.00%; five open rows listed below |
+| `reccmp-datacmp --all --verbose` | **45 variables, 0 issues**, all 45 module GLOBAL markers MATCH |
+| `reccmp-verexp` | empty |
+| `reccmp-vtable` | **4 tables, 100%** (`0x1000a0d8` `WSPOPUP_IDF`, `0x1000a0e0` `WSPOPUP2`, `0x1000a104` `Entity`, `0x1000a128` `WSPOPUP`) |
+| `build_debug_vc6.py` | `.text 0x8820 bytes on both sides` (accepted vs analysis) |
+| `.text` | ref **0x898c**, accepted/analysis **0x8820** (-0x16c) |
+| `.rdata` | ref **0xb50**, accepted **0xb60** (+0x10), analysis **0xb70** (+0x20 debug directory) |
+| `.data` | ref virtual size **0x24c18**, accepted/analysis **0x3538**; module initialized block **0x1c8 bytes byte-identical** at ref/accepted `0x1000b030..0x1000b1f7`; size difference is BSS/CRT-library closure |
+| `.reloc` | ref **0xbda**, accepted/analysis **0x84e** |
+| toolchain | VS6 **SP3** (`C2` 12.00.8447, `C1`/`C1XX` 12.00.8472, `CL` 12.00.8168, `LINK` 6.00.8447) + RTM `VC98\LIB`, `/ML`; **7** module TUs (`0x0b/8447` x7, matching ref x7); 8 Rich entries ref / 7 ours; **LIB-DIFF** (ref-only `0x0c1c7b` x2; count diffs `0x10000` 61/51, `0xa1fe8` 85/70, `0xe1c83` 16/15) |
+| target flags | `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]` in `tools/recon/targets.json` |
+| structure audit | module range `0x10001000..0x10002be0` (first module FUNCTION through before first LIBRARY body `_floor` 0x10002be0): **no span_classes entries** (first whole-image span is CRT at `0x10002d10`); `structure_only_strong` empty, 0 strong; 3 outside-IDA starts (`0x100028b4` ProcessMessage jump table data, `0x100046f0`, `0x10008607`, all CRT data/code or data); `code_span_starts` only CRT `0x1000962d` |
+| `blindspots` | `gap-unexplained: 1 (0 with non-padding bytes)`; 3 outside-IDA starts **0 strong**; Ghidra 189 procedures, 189 same-start, 23 IDA-only, 0 Ghidra-only; 207 IDA starts reached / 205 confirmed |
+| marker audit | **56** code markers, 56 on proc start, 0 not-start; 56 / 212 proc starts marked; data-side markers in wrong section 0 |
+
+## Inventory and catalogue
+
+`ref_inventory.py`: **212** bodies, **3 module**, **175 library**, **34
+unknown**; export `0x10001ab0` (`?CreateEntity@@YAPAVEntity@@PAD@Z`). The
+name heuristic misclassifies the module bodies as unknown/library; all **39**
+real module bodies are catalogued with `FUNCTION`/`SYMBOL` markers and
+implemented. `ref_inventory.py --check-catalogue
+reccmp/annotations/WSPOPUP.cpp` reports `module bodies: 3, marked: 56` and no
+missing module body.
+
+The catalogue has **39 FUNCTION**, **17 LIBRARY** (including
+`__DllMainCRTStartup@12`, `_DllMain@12`, CRT `floor/sprintf/sscanf/ftol/
+malloc/free/operator new/delete/strlen/memcpy/strcpy/strcat/memset/__strcmpi`),
+**45 GLOBAL**, and **4 VTABLE** markers.
+
+Folded/ICF names used in the catalogue are the PDB survivors:
+`??_GWSPOPUP2@@UAEPAXI@Z` for ref `0x10001b70` (both `WSPOPUP` and
+`WSPOPUP2` scalar deleting destructors fold there); `??_EWSPOPUP_IDF@@UAEPAXI@Z`;
+and the shared `Entity` folded bodies
+`?f5@Entity@@UAEKKKK@Z`, `?Execute@Entity@@UAEKK@Z`, `?Init@Entity@@UAEKPAX@Z`,
+`?CreateState@Entity@@UAEKKK@Z`, `??_GEntity@@UAEPAXI@Z`.
+
+| ref address | size | body | catalogue symbol | row |
+|---|---:|---|---|---:|
+| 0x10001000 | 65 | `RECT_F::Floor` | `?Floor@RECT_F@@QAEXXZ` | 100 |
+| 0x10001050 | 67 | `WSPOPUP_PANEL` ctor (zero owner/handle/rectA) | `??0WSPOPUP_PANEL@@QAE@XZ` | 100 |
+| 0x10001080 | 334 | `WSPOPUP_PANEL::Setup` (6-face panel vertices/UVs/color) | `?Setup@WSPOPUP_PANEL@@QAEKJUtagRECT@@PAVSERVICE@@@Z` | 100 |
+| 0x100011d0 | 334 | `WSPOPUP_PANEL::SetupTextured` (Setup + B/C rects + UVs) | `?SetupTextured@WSPOPUP_PANEL@@QAEKJUtagRECT@@PAVSERVICE@@00@Z` | 100 |
+| 0x10001320 | 173 | `WSPOPUP_PANEL::SetRect` (update A rect, vertices, owner draw) | `?SetRect@WSPOPUP_PANEL@@QAEXPAUtagRECT@@@Z` | 100 |
+| 0x100013d0 | 1 | empty `WSPOPUP_PATH` dtor | `??1WSPOPUP_PATH@@QAE@XZ` | 100 |
+| 0x100013e0 | 213 | `WSPOPUP_PATH` ctor (cwd + dir + file, interface.ini, language) | `??0WSPOPUP_PATH@@QAE@PBD00@Z` | 97.21 |
+| 0x100014c0 | 67 | `WSPOPUP_IDF` ctor | `??0WSPOPUP_IDF@@QAE@XZ` | 100 |
+| 0x10001510 | 121 | `WSPOPUP_IDF` scalar deleting destructor | `??_EWSPOPUP_IDF@@UAEPAXI@Z` | 100 |
+| 0x10001590 | 100 | `WSPOPUP_IDF::~WSPOPUP_IDF` | `??1WSPOPUP_IDF@@UAE@XZ` | 100 |
+| 0x10001600 | 198 | `WSPOPUP_IDF::Open` | `?Open@WSPOPUP_IDF@@UAEHPBD@Z` | 94.44 |
+| 0x100016d0 | 94 | `WSPOPUP_IDF::Close` | `?Close@WSPOPUP_IDF@@QAEXXZ` | 100 |
+| 0x10001730 | 208 | `WSPOPUP_IDF::LoadIndex` | `?LoadIndex@WSPOPUP_IDF@@QAEHXZ` | 100 |
+| 0x10001800 | 466 | `WSPOPUP_IDF::LoadRecord` (32-entry cache + record read) | `?LoadRecord@WSPOPUP_IDF@@QAEHH@Z` | 100 |
+| 0x100019e0 | 81 | `WSPOPUP_IDF::FindRecord` (signed-char hash lookup) | `?FindRecord@WSPOPUP_IDF@@QAEHPBD@Z` | 100 |
+| 0x10001a40 | 104 | `WSPOPUP_IDF::FindField` (`_strcmpi` field scan) | `?FindField@WSPOPUP_IDF@@QAEPBDHPBD@Z` | 100 |
+| 0x10001ab0 | 101 | `CreateEntity` (`new WSPOPUP` + inlined ctor) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
+| 0x10001b10 | 5 | folded `ret 0C` zero stub | `?f5@Entity@@UAEKKKK@Z` | 100 |
+| 0x10001b20 | 5 | folded `ret 4` zero stub | `?Execute@Entity@@UAEKK@Z` | 100 |
+| 0x10001b30 | 8 | Entity `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEKPAX@Z` | 100 |
+| 0x10001b40 | 5 | folded `ret 8` zero stub | `?CreateState@Entity@@UAEKKK@Z` | 100 |
+| 0x10001b50 | 32 | Entity scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
+| 0x10001b70 | 101 | folded `WSPOPUP`/`WSPOPUP2` scalar deleting destructor | `??_GWSPOPUP2@@UAEPAXI@Z` | 100 |
+| 0x10001be0 | 188 | `WSPOPUP` ctor (vptrs, zero rect/items, arial name, defaults) | `??0WSPOPUP@@QAE@XZ` | 100 |
+| 0x10001ca0 | 337 | `WSPOPUP::InitResources` (screen size, font object, font APIs) | `?InitResources@WSPOPUP@@QAEKXZ` | 100 |
+| 0x10001e00 | 511 | `WSPOPUP::Init` (contexts 2/1, panel texture/setup, class list) | `?Init@WSPOPUP@@UAEKPAX@Z` | 66.67 |
+| 0x10002000 | 555 | `WSPOPUP::Draw` (panel set/rect, centered shadow+text list) | `?Draw@WSPOPUP@@QAEXXZ` | 100 |
+| 0x10002230 | 157 | `WSPOPUP::CheckScroll` | `?CheckScroll@WSPOPUP@@QAEHXZ` | 88.42 |
+| 0x100022d0 | 335 | `WSPOPUP::UpdateScroll` | `?UpdateScroll@WSPOPUP@@QAEXK@Z` | 100 |
+| 0x10002420 | 15 | `WSPOPUP::Realize` | `?Realize@WSPOPUP@@UAEKK@Z` | 100 |
+| 0x10002430 | 159 | `WSPOPUP::f4` (timer scroll/notify + draw) | `?f4@WSPOPUP@@UAEKKK@Z` | 100 |
+| 0x100024d0 | 140 | `WSPOPUP::SetScroll` | `?SetScroll@WSPOPUP@@QAEXH@Z` | 100 |
+| 0x10002560 | 851 | `WSPOPUP::ProcessMessage` (types 12, 13, 14, 19, 28, 36, 0x392, 0x399) | `?ProcessMessage@WSPOPUP@@UAEKPAUMESSAGE@@@Z` | 93.28 |
+| 0x100028e0 | 236 | `WSPOPUP2::Init` (same Init + second class register) | `?Init@WSPOPUP2@@UAEKPAX@Z` | 100 |
+| 0x100029d0 | 230 | `WSPOPUP_FONT` ctor | `??0WSPOPUP_FONT@@QAE@PAVWSPOPUP_API@@PAX@Z` | 100 |
+| 0x10002ac0 | 116 | `WSPOPUP_FONT::~WSPOPUP_FONT` | `??1WSPOPUP_FONT@@QAE@XZ` | 100 |
+| 0x10002b40 | 26 | `WSPopupFontInit` | `?WSPopupFontInit@@YIHPAX@Z` | 100 |
+| 0x10002b60 | 7 | `WSPopupFontSetMode` | `?WSPopupFontSetMode@@YIXH@Z` | 100 |
+| 0x10002b70 | 22 | `WSPopupFontSetScale` | `?WSPopupFontSetScale@@YGXMM@Z` | 100 |
+| 0x1000a0d8 | - | vtable `WSPOPUP_IDF` | VTABLE | 100 |
+| 0x1000a0e0 | - | vtable `WSPOPUP2` | VTABLE | 100 |
+| 0x1000a104 | - | vtable `Entity` | VTABLE | 100 |
+| 0x1000a128 | - | vtable `WSPOPUP` | VTABLE | 100 |
+
+Seven translation units reproduce the reference's seven module objects and
+their data/literal order: `a_rect_f.cpp` (`RECT_F::Floor`), `b_panel.cpp`
+(panel), `c_path.cpp` (path helper), `d_idf.cpp` (IDF parser plus the
+unreferenced shared-parser constants), `e_wspopup.cpp` (`WSPOPUP` and
+`CreateEntity`/message/data), `f_wspopup2.cpp` (`WSPOPUP2::Init` and its
+strings), `g_font.cpp` (font manager + path/language data and globals).
+Header `WSPOPUP.h` defines the complete 0x4434 object layout and 0x222C0 IDF
+member layout.
+
+## Object layout and data facts
+
+- `WSPOPUP : public Entity` is `0x4434` bytes; `m_api` at +0x84, `m_service`
+  +0x88, `m_api2d` +0x8C, `m_rect` RECT_F at +0xA8, `m_fontObj` +0x42E8,
+  scroll state +0x4304..+0x4324, `WSPOPUP_PANEL m_panel` at +0x432C (0xF8),
+  `m_panelRect` at +0x4424. `WSPOPUP2 : public WSPOPUP` overrides only `Init`.
+- `WSPOPUP_PANEL` (`0xF8`) is `{ SERVICE *owner; WSPOPUP_FACE face[6];
+  long handle; RECT rectA, rectB, rectC; }`; six faces are two triangles at
+  +0x04..+0x64; same layout/shape as `MESSAGE_TERMINAL`'s `MT_PANEL`.
+- `WSPOPUP_IDF` (`0x222C0`) is the binary IDF reader: 12-byte header, field
+  array 32 x 132 bytes, 32-entry record cache, `m_hFile` +0x221A0,
+  `m_filename[MAX_PATH]` +0x221AC, `m_offsets` +0x222B0, `m_keys` +0x222B4.
+  `FindRecord` hash is signed-char `hash += name[i]; hash += hash << i;`.
+- `WSPOPUP_FONT` (`0x9FD6C`) holds `m_api`, `m_api2d`, GDI handles at +0x08/
+  +0x0C, glyph scale +0x14, path +0x34, 195 entries of `0xD0C` bytes at
+  +0x140, and `m_count` at +0x9FD68. `WSPopupFontInit` fills the 0x400-entry
+  table with `-1234`; destructor deletes entries then releases handles/path.
+- `WSPOPUP_PATH` (`0x700`) builds cwd + `\` + dir + file, copies `lang` into
+  `m_language` and formats `RESOURCE\TEXTS\%s\INI\interface.ini` into
+  `m_interface`; the font ctor passes the zero-initialized `g_language[0x100]`
+  (ref `0x1000bf44`), not the unreferenced `"seadogs"` constant at
+  `0x1000b1d8`.
+- `WSPOPUP::ProcessMessage` handles message types `19` (scroll + state),
+  `14` (rect + optional `resource\worlds\wspopup.idf` font/color/antialias
+  fields when id > 0x14), `13` (append string to 16x0x400 item list),
+  `12` (scroll close/notify), `28`, `36` (scroll mode/timings), `0x392`
+  (clear items), `0x399`. It uses typed `WSPOPUP_MESSAGE_CURSOR` over
+  `message->reserved` and returns -1 for null message.
+- Module `.data` globals reproduce the reference initialized block byte for
+  byte, including the otherwise unreferenced IDF parser constants
+  (`0x1000b058..0x1000b0c0`) and font/global constants
+  (`0x1000b1e0..0x1000b1f4`), plus BSS `g_language[0x100]`,
+  `g_fontTable[0x400]`, `g_fontApi2d`. All 45 GLOBAL markers match in
+  `datacmp`; addresses of BSS/CRT objects differ because the linked CRT
+  library closure differs (`LIB-DIFF`).
+
+## Residues (compiler tie-breaks only; all live operations present)
+
+1. **`WSPOPUP_PATH::WSPOPUP_PATH` 97.21%** (ref 213 B). Reference appends the
+   two-byte slash with `repne scasb` + `mov [edi-1], ax` (one word store).
+   Ours emits `strlen` + `mov [ecx+ebx], al; mov [ecx+ebx+1], ah` (two byte
+   stores into the length result). Same calls, length scan, stores and buffers.
+   Tried `strcat`, `memcpy`, pointer-to-end and word-array variants; all scored
+   lower (88.77-95.56).
+
+2. **`WSPOPUP_IDF::Open` 94.44%** (ref 198 B). Same function as
+   `DRUNKARD_FILE::Open` (known residue): CreateFile/SetFilePointer/ReadFile/
+   LoadIndex and filename copy all match; only the tail-merge/block layout of
+   the shared `return 0` after the null-handle/ReadFile failure tests differs.
+
+3. **`WSPOPUP::Init` 66.67%** (ref 511 B, frame 0x28; ours 0x18). All live
+   calls, context lookups, OffsetRect arguments, panel rectangles (50/64/52),
+   InitResources and class iteration match. Reference additionally retains
+   initialization stores for two dead local `RECT` stack slots
+   (`{0,0,256,52}` at stack +0x18 and +0x28) and their 0x28 frame; ours does
+   not materialize those dead locals. Adding unused locals would be a
+   forbidden dummy-variable hack; declaration/initializer placement variants
+   scored 65.07-66.67.
+
+4. **`WSPOPUP::CheckScroll` 88.42%** (ref 157 B). Both switch arms, four
+   float/int comparisons and 0/1 results match semantically. Reference
+   tail-merges all four condition-true paths into one `return 1` block at
+   `0x10002293`; ours places the first `case 2` return inline (opposite
+   branch polarity) and shares a return block for the remaining paths, so
+   relative branch offsets differ. `result = 0/1` single-return form scored
+   58.00; swapped case order 67.37; nested block variants were worse.
+
+5. **`WSPOPUP::ProcessMessage` 93.28%** (ref 851 B, frame 0x222E0; ours same
+   frame). All eight message cases, IDF parsing/close, cursor accesses and
+   return paths are present and identical. Only prologue shrink-wrap differs:
+   reference pushes `ebx/ebp/esi/edi` before the inlined `WSPOPUP_IDF` ctor;
+   ours pushes `ebx/ebp` before it and delays `esi/edi` until after the null
+   check. Consequently the body start and jump-table offsets differ by 0x10,
+   and the relative jump-table entries differ only by that displacement.
+   Local-declaration placement variants did not change the shrink-wrap.
