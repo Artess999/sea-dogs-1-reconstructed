@@ -336,6 +336,18 @@ audit spans are CRT at or above `0x10002127`). Seventeen rows are exact
 `0xc3d`, `.data` `0xe40` against `0xef8`, `.reloc` `0x726` against `0x794`;
 target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow` (`notes/FORT.md`).
 
+`Smoke` had its first pass: 35/35 at 96.74, `datacmp` 4 variables / 0 issues
+(`s_firePhaseSpeed`, `g_fireFortTexture`, `g_service3`, `g_log` MATCH),
+`verexp` empty, all five vtables 100, Rich `COMPILER-MATCH`, audit clean in the
+module range (`gap-unexplained` 3 with 0 non-padding bytes, 0 strong; the only
+module-range span is `0x10001722` padding). Twenty-seven rows are exact and two
+more are effective 100; the six open rows are compiler tie-breaks: `CFireFort::Init`
+0.8636, `CFireFort::Prepare` 0.8853, `CSmoke::Init` 0.8875, `CSmoke::Update`
+0.9227, `CSmokeContainer::Init` 0.8246, `CSmokeContainer::ProcessMessage`
+0.4762 (common `MESSAGE*` signature with a local typed `SMOKE_FIELD*` cursor;
+the reference updates `[ebp+8]` in place). `.text` `0x643a` against `0x644a`;
+target flag `/Ob2` (`notes/smoke.md`).
+
 `ADDRESS_MAKER` is **closed**: 24/24, `reccmp --nolib` 100.00 / 100.00,
 `datacmp` 2 variables / 0 issues (`g_addrTypes`, `g_widget` both MATCH),
 `verexp` empty, all three vtables 100, Rich `LIB-DIFF` (module objects match;
