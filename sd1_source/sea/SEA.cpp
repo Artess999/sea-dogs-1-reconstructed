@@ -587,6 +587,9 @@ dword SEA::ProcessMessage(MESSAGE * message)
     return 1;
 }
 
+// The reference keeps a frame pointer for f4 (the original timing read
+// used inline rdtsc, which is omitted; see notes/sea.md).
+#pragma optimize("y", off)
 dword SEA::f4(dword a2, dword a3)
 {
     (void)a2;
@@ -601,6 +604,12 @@ dword SEA::f4(dword a2, dword a3)
         int row = (int)m_islandRow;
         if (row >= 0)
         {
+            SEA_VEC3 start;
+            SEA_VEC3 finish;
+            struct { dword handle; dword high; } ctx;
+            start.y = 0.0f;
+            ctx.handle = m_islandHandle;
+            ctx.high = 0xFFFFFFFF;
             int end = row + 1;
             if (end > m_mapHeight)
                 end = m_mapHeight;
@@ -616,19 +625,11 @@ dword SEA::f4(dword a2, dword a3)
                         {
                             int rx = col - m_mapWidth / 2;
                             float fx = (float)rx * m_gridStep + m_originX;
-                            float start[3];
-                            float finish[3];
-                            start[0] = fx;
-                            start[1] = 0.0f;
-                            start[2] = fz;
-                            finish[0] = fx + m_vec.x;
-                            finish[1] = m_vec.y;
-                            finish[2] = fz + m_vec.z;
+                            start.x = fx;
+                            start.z = fz;
+                            finish = start + m_vec;
                             SEA_TRACE_HIT trace;
-                            struct { dword handle; dword high; } ctx;
-                            ctx.handle = m_islandHandle;
-                            ctx.high = 0xFFFFFFFF;
-                            float hit = m_service->v32(start, finish,
+                            float hit = m_service->v32(start.v, finish.v,
                                                        &trace.hitHandle,
                                                        &trace.hitFlags,
                                                        &trace.hitParam,
@@ -1002,3 +1003,4 @@ dword SEA::f4(dword a2, dword a3)
     m_service->v27(22, 3);
     return 1;
 }
+#pragma optimize("y", on)

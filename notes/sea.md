@@ -16,18 +16,18 @@ variables.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **95.18%**, Progress **95.18%**, Implemented **100.00% (24 / 24)** |
+| `reccmp --nolib` | Accuracy **95.37%**, Progress **95.37%**, Implemented **100.00% (24 / 24)** |
 | exact rows | **18 / 24** function rows at 100% + **3 / 3** vtables at 100% (21 / 27 JSON rows); 6 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **15 variables, 0 issues** (all MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `SEA_BASE` `0x1000a0a0`, `Entity` `0x1000a0cc`, `SEA` `0x1000a0f0` |
-| `.text` | ref **`0x8702`**, accepted/analysis **`0x86b2`** (-`0x50`); analysis parity `.text 0x86b2 bytes on both sides` |
+| `.text` | ref **`0x8702`**, accepted/analysis **`0x8572`** (-`0x190`); analysis parity `.text 0x8572 bytes on both sides` |
 | `.rdata` | ref **`0xa4c`**, accepted **`0xa4c`**, analysis **`0xa5c`** (+`0x10` debug-directory shift) |
 | `.data` | ref **`0x2160`**, accepted/analysis **`0x2120`** (BSS/CRT closure shift; data matches by name via `datacmp`) |
 | `.reloc` | ref **`0x8e0`**, ours **`0x8b2`** |
 | toolchain | VS6 SP3 (`0x0b/8447` module objects x3) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich **`COMPILER-MATCH`** (all 7 entries identical, 0 ref-only/ours-only) |
 | target row | `tools/recon/targets.json`: DLL `sea.dll`, `libs` `[]`, default flags; three translating units keep the reference 3 Rich module objects |
-| analysis parity | `.text 0x86b2 bytes on both sides` (`python tools\reccmp\build_debug_vc6.py --target sea`) |
+| analysis parity | `.text 0x8572 bytes on both sides` (`python tools\reccmp\build_debug_vc6.py --target sea`) |
 | structure audit | module code range `0x10001000..0x100033c0` = first module `FUNCTION` to first `LIBRARY`: **0** spans. All 47 audit spans are above the module range (first at `0x10003629`; `padding=2578B/29s`, `data=62B/2s`, `code=2024B/4s`, `unclassified=720B/12s`); `structure_only_strong` empty, only weak outside-IDA start `0x10008f98` (0 strong). `blindspots`: 36 annotated at start, 0 interior only, 202 blind procedures (CRT/library), `gap-unexplained: 2 (0 with non-padding bytes)`, Ghidra 144 procedures / 142 same-start / 96 IDA-only / 0 Ghidra-only |
 | catalogue | `ref_inventory --check-catalogue`: **24 module bodies, all marked, no missing body**; annotation has **24 FUNCTION**, **12 LIBRARY**, **15 GLOBAL**, **3 VTABLE** markers; `annotations_lint.py` clean (exit 0) |
 
@@ -73,7 +73,7 @@ The class hierarchy matches the reference vtables and slots:
 | 0x100011a0 | `SEA::Init`: services, state/vector init, tables, coordinator sync | `?Init@SEA@@UAEKPAX@Z` | 87.82 |
 | 0x10001530 | `SEA::GetSaved` | `?GetSaved@SEA@@UAEKXZ` | 100 |
 | 0x10001540 | `SEA` scalar deleting destructor | `??_GSEA@@UAEPAXI@Z` | 100 |
-| 0x100015c0 | `SEA::f4`: trace/camera/wave mesh generation, colors, service writes | `?f4@SEA@@UAEKKK@Z` | 37.53 |
+| 0x100015c0 | `SEA::f4`: trace/camera/wave mesh generation, colors, service writes | `?f4@SEA@@UAEKKK@Z` | 42.08 |
 | 0x10002830 | `SEA::Realize`: coordinator state/config/island/direction sync | `?Realize@SEA@@UAEKK@Z` | 90.53 |
 | 0x10002c50 | `SEA::BuildWaveTables`: sum tables, normalise coefficients | `?BuildWaveTables@SEA@@QAEXXZ` | 82.03 |
 | 0x10002e70 | `SEA::GenerateCosTable`: 1024-entry cosine table | `?GenerateCosTable@SEA@@QAEXXZ` | 100 |
@@ -136,24 +136,27 @@ name differ.
    differences are VC6 scheduling of the vector-temporary stack slots and
    register assignment (`eax`/`ecx`/`edx`/`ebx` roles) around the
    `m_pPhaseOffsets`/`m_pSteps`/`m_pCounts` loops; no missing statement.
-3. **`SEA::f4` 37.53** - largest residue. Ref is ~1247 instructions vs
-   ~1180 ours. The reference passes the same stack slot `[ebp-0xC]` for all
-   three 32-bit descriptor outputs of `v32` and reuses a 3-float normal slot
-   for its float output; our clean `SEA_TRACE_HIT` model uses three distinct
-   named dword fields (`hitHandle`, `hitFlags`, `hitParam`) and a six-float
-   `surface` block, so the call's stack layout differs slightly (`37.53`
-   now; overall `95.18`; recorded as an intentional source-model residue,
-   not a missing statement). One reference `rdtsc` profiling read
-   (dead result) is intentionally omitted because inline asm/intrinsics are
-   forbidden. The reference's vector cross-product chain is expressed with
-   the equivalent scaled finite differences; remaining differences are stack
-   frame/slot assignment and FPU scheduling across the large mesh/color
-   loop. Terrain height-map trace/curl row update, view/matrix camera shift,
-   angle normalisation, phase wrap (double arithmetic), radial buffer,
-   angle/ring vertex generation, wave height, texture snap, shoreline
-   bilinear factor, normal/shade, diffuse/specular colors, post-loop y/color
-   smoothing, block index records and service state calls are all present and
-   matched.
+3. **`SEA::f4` 42.08** - largest residue. Ref is 1262 instructions vs
+   1191 ours. The island trace geometry now uses `SEA_VEC3 start`/`finish`
+   with `finish = start + m_vec`, hoisted `start.y` and `ctx` invariants,
+   and the reference frame-pointer form via `#pragma optimize("y", off)`
+   around `f4` (needed because the original `__rdtsc` profiling read is
+   intentionally omitted under the no-inline-asm rule). The reference passes
+   the same stack slot `[ebp-0xC]` for all three 32-bit descriptor outputs of
+   `v32` and reuses a 3-float normal slot for its float output; our clean
+   `SEA_TRACE_HIT` model uses three distinct named dword fields
+   (`hitHandle`, `hitFlags`, `hitParam`) and a six-float `surface` block, so
+   the stack layout still differs, and the remaining local-slot/register
+   assignment across the large mesh loop is a compiler scheduling residue.
+   Overall `95.37`; normalised structural similarity (ignoring stack slots)
+   is ~42%, so the remaining gap is layout/register scheduling rather than a
+   missing statement. The reference's vector cross-product chain is expressed
+   with the equivalent scaled finite differences. Terrain height-map
+   trace/curl row update, view/matrix camera shift, angle normalisation,
+   phase wrap (double arithmetic), radial buffer, angle/ring vertex
+   generation, wave height, texture snap, shoreline bilinear factor,
+   normal/shade, diffuse/specular colors, post-loop y/color smoothing, block
+   index records and service state calls are all present and matched.
 4. **`SEA::Realize` 90.53** - all 23 calls match. The color split uses
    direct temporary-vector assignments (`m_color1 = SEA_VEC3(...)`), which
    gives the reference `0x1c` stack frame; the coordinator branch now also
