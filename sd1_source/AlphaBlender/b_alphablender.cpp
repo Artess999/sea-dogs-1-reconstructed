@@ -1,0 +1,204 @@
+#include <windows.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include "AlphaBlender.h"
+
+__declspec(dllexport) Entity *CreateEntity(char *name)
+{
+    (void)name;
+    return new AlphaBlender;
+}
+
+dword AlphaBlender::Init(void *api)
+{
+    m_api = (VAPI *)api;
+    if (!m_api)
+        return 0;
+
+    m_service = (ALPHABLENDER_SERVICE *)m_api->v59(m_api->v50(2));
+    if (!m_service)
+        return 0;
+
+    g_service = m_service;
+    m_flags = 0x41;
+    return 1;
+}
+
+dword AlphaBlender::ProcessMessage(MESSAGE *message)
+{
+    if (!message)
+        return 0;
+
+    MESSAGE_HEAD head = message->head;
+    switch (head.type)
+    {
+    case 0x10000:
+    {
+        return AllocateId();
+    }
+    case 0x10001:
+    {
+        dword newCount = m_itemCount + 1;
+        EnsureItemCapacity(newCount);
+        dword id = message->reserved;
+        if (!id)
+            id = AllocateId();
+        ALPHABLENDER_ITEM *item = new ALPHABLENDER_ITEM(id);
+        m_items[m_itemCount] = item;
+        m_itemCount++;
+        return (dword)item;
+    }
+    case 0x10002:
+    {
+        dword key = message->reserved;
+        for (dword i = 0; i < m_itemCount; ++i)
+        {
+            ALPHABLENDER_ITEM *item = m_items[i];
+            if (key == item->m_id && item->m_count == 0)
+                return (dword)item;
+        }
+
+        dword newCount = m_itemCount + 1;
+        EnsureItemCapacity(newCount);
+        if (!key)
+            key = AllocateId();
+        ALPHABLENDER_ITEM *item = new ALPHABLENDER_ITEM(key);
+        m_items[m_itemCount] = item;
+        m_itemCount++;
+        return (dword)item;
+    }
+    case 0x10003:
+    {
+        dword target = message->reserved;
+        for (dword i = 0; i < m_itemCount; ++i)
+        {
+            if ((dword)m_items[i] == target)
+            {
+                if (m_items[i])
+                    delete m_items[i];
+                m_items[i] = m_items[m_itemCount - 1];
+                m_itemCount--;
+                return 1;
+            }
+        }
+        /* fall through to 0x10004 when the pointer was not found */
+    }
+    case 0x10004:
+    {
+        dword key = message->reserved;
+        for (dword i = 0; i < m_itemCount; )
+        {
+            ALPHABLENDER_ITEM *item = m_items[i];
+            if (key == item->m_id)
+            {
+                if (item)
+                    delete item;
+                m_items[i] = m_items[m_itemCount - 1];
+                m_itemCount--;
+            }
+            else
+                ++i;
+        }
+        return 1;
+    }
+    case 0x10005:
+    {
+        dword key = message->reserved;
+        for (dword i = 0; i < m_itemCount; )
+        {
+            ALPHABLENDER_ITEM *item = m_items[i];
+            if (key == item->m_handle)
+            {
+                if (item)
+                    delete item;
+                m_items[i] = m_items[m_itemCount - 1];
+                m_itemCount--;
+            }
+            else
+                ++i;
+        }
+        return 1;
+    }
+    case 0x10006:
+    {
+        dword key = message->reserved;
+        for (dword i = 0; i < m_itemCount; )
+        {
+            ALPHABLENDER_ITEM *item = m_items[i];
+            if (key == item->m_id && item->m_count == 0)
+            {
+                if (item)
+                    delete item;
+                m_items[i] = m_items[m_itemCount - 1];
+                m_itemCount--;
+            }
+            else
+                ++i;
+        }
+        return 1;
+    }
+    default:
+        return 0;
+    }
+}
+
+dword AlphaBlender::f4(dword delta, dword vp_ind)
+{
+    (void)delta;
+    float *plane = m_render.m_plane;
+    ALPHABLENDER_VIEW *view =
+        (ALPHABLENDER_VIEW *)m_api->v75(m_api->v73(vp_ind));
+
+    float c1 = (float)cos(view->m_24);
+    float fx = (float)sin(view->m_28) * c1;
+    plane[0] = fx;
+    float fy = -(float)sin(view->m_24);
+    plane[1] = fy;
+    float fz = c1 * (float)cos(view->m_28);
+    plane[2] = fz;
+    plane[3] = -(fz * view->m_20 + fy * view->m_1C + fx * view->m_18);
+    m_render.SetTransform(plane);
+
+    for (dword i = 0; i < m_itemCount; ++i)
+    {
+        ALPHABLENDER_ITEM *item = m_items[i];
+        if (!item->m_boundsValid || !item->m_matrix ||
+            ((item->m_matrix->m[6] * item->m_centerY +
+              item->m_matrix->m[2] * item->m_centerX +
+              item->m_matrix->m[10] * item->m_centerZ +
+              item->m_matrix->m[14]) * plane[2] +
+             (item->m_matrix->m[5] * item->m_centerY +
+              item->m_matrix->m[1] * item->m_centerX +
+              item->m_matrix->m[9] * item->m_centerZ +
+              item->m_matrix->m[13]) * plane[1] +
+             (item->m_matrix->m[4] * item->m_centerY +
+              item->m_matrix->m[8] * item->m_centerZ +
+              item->m_centerX * item->m_matrix->m[0] +
+              item->m_matrix->m[12]) * plane[0] +
+             plane[3]) > -item->m_radius)
+        {
+            for (dword j = 0; j < item->m_count; ++j)
+                m_render.AddRecord(&item->m_records[j]);
+        }
+    }
+
+    ALPHABLENDER_RENDER_INFO *info = m_render.BuildRenderList();
+    if (info->m_primitiveCount)
+    {
+        m_handle = (long)info;
+        m_service->s41(m_id, 0, 0);
+        m_service->s27(0x16, 1);
+        m_service->s27(0x0F, 0);
+        m_service->s27(0x1B, 1);
+        m_service->s27(0x13, 6);
+        m_service->s27(0x14, 5);
+        m_service->s27(0x0E, 0);
+        m_service->s35(m_matrix);
+        m_service->s13(info);
+        m_service->s27(0x1B, 0);
+        m_service->s27(0x0E, 1);
+        m_service->s27(0x16, 3);
+    }
+    return 0;
+}
