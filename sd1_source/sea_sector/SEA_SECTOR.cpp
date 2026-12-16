@@ -51,8 +51,8 @@ dword SEA_SECTOR::Init(void * api)
     m_api->v62(1, m_04, 0);
 
     long data[6];
-    m_api->v29(data);
     m_0C = 1;
+    m_api->v29(data);
 
     m_api->v35("alphablender", 0x2D, 0);
 
@@ -66,14 +66,14 @@ dword SEA_SECTOR::Init(void * api)
     data[5] = 0;
 
     SEA_SECTOR_VIEW z_view;
-    z_view.mode = 0x0D;
-    z_view.flag = 0xFFFFFFFF;
-    z_view.scale = 1.2f;
     z_view.left = 0;
-    z_view.top = 0;
     z_view.right = data[0];
+    z_view.mode = 0x0D;
+    z_view.top = 0;
     z_view.bottom = data[1];
+    z_view.scale = 1.2f;
     z_view.handle = m_B8;
+    z_view.flag = 0xFFFFFFFF;
     m_B0 = m_api->v68(&z_view);
 
     if ((long)m_api->v35("sea", 0x20, 0) <= 0)

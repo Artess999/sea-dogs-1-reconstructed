@@ -1,18 +1,18 @@
 # sea_sector — world session / sea sector entity
 
-Status: **IN PROGRESS** (2026-12-14). First pass done: 14/14 module bodies
+Status: **IN PROGRESS** (2026-12-17). First pass done: 14/14 module bodies
 implemented and matched, `datacmp` 0 variables / 0 issues, `verexp` empty, both
 vtables 100, PE audit clean in the module range. Two rows are effective-only
 (`SEA_SECTOR::~SEA_SECTOR` raw 98.18, `ProcessMessage` raw 99.69) and one row is
-an open compiler tie-break (`Init` 94.84); no statement, call or handler is
-missing. The target row carries `/Ow`, which raised `Init` 92.46 -> 94.84 and
-Accuracy 99.46 -> 99.63.
+an open compiler tie-break (`Init` 96.03); no statement, call or handler is
+missing. The target row carries `/Ow`, which raised `Init` 92.46 -> 94.84;
+statement-order alignment (below) raised it to 96.03 and Accuracy 99.63 -> 99.72.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.63%**, Progress **99.63%**, Implemented 14/14 |
+| `reccmp --nolib` | Accuracy **99.72%**, Progress **99.72%**, Implemented 14/14 |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
@@ -45,7 +45,7 @@ scalar deleting destructor, IDA misnames it `??_Gfacet@locale@std`),
 | 0x10001060 | `CreateEntity` — `new SEA_SECTOR` (0xC4) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10001080 | `SEA_SECTOR::~SEA_SECTOR` (0xD1) | `??1SEA_SECTOR@@UAE@XZ` | 98.18 effective 100 |
 | 0x10001160 | SEA_SECTOR scalar deleting destructor (0x1E) | `??_GSEA_SECTOR@@UAEPAXI@Z` | 100 |
-| 0x10001180 | `Init(api)` (0x386) | `?Init@SEA_SECTOR@@UAEKPAX@Z` | 94.84 |
+| 0x10001180 | `Init(api)` (0x386) | `?Init@SEA_SECTOR@@UAEKPAX@Z` | 96.03 |
 | 0x10001510 | `Execute(delta)` (0x1C) | `?Execute@SEA_SECTOR@@UAEKK@Z` | 100 |
 | 0x10001530 | `Realize(delta)` (0x63) | `?Realize@SEA_SECTOR@@UAEKK@Z` | 100 |
 | 0x100015a0 | `f5(msg, wparam, lparam)` — `mov eax,1; ret 0C` | `?f5@SEA_SECTOR@@UAEKKKK@Z` | 100 |
@@ -189,15 +189,19 @@ screen size.
 
 ## Residues
 
-1. **`Init` 94.84.** Every call, value and store is present; the row is a
-   compiler scheduling/instruction-selection tie-break. The reference
-   materialises the 12-byte zeroed pre-view local and the left/top zeros with
-   a fresh `xor edx,edx` / `mov ecx,edx` pair (and uses `ebx` for one zero),
-   while ours reuses the persistent `ebx` zero for all of them (two fewer
-   instructions in that block). Store placement of `m_0C` (reference keeps it
-   between the `push` and the `v29` vtable load), of the view fields
-   (`pad`/left/top/right/bottom/constants), and of `m_C0`, `m_B4`, `m_A8`
-   differs by a slot or two; all values and call order are identical.
+1. **`Init` 96.03.** Every call, value and store is present; the row is a
+   compiler scheduling/instruction-selection tie-break. ALIGNED BY CLEAN
+   SOURCE ORDER (2026-12-17): moving `m_0C = 1;` before the `v29(data)` call
+   reproduces the reference store slot between the `push edx` and the vtable
+   load (`0x10001255`); ordering the `z_view` field assignments as
+   `left, right, mode, top, bottom, scale, handle, flag` reproduces the
+   reference store order (the earlier `mode, flag, scale, left, top, right,
+   bottom, handle` schedule scored 0.9484). What remains is the reference's
+   fresh `xor edx,edx` / `mov ecx,edx` zero materialisation and early
+   `mov edi,[esp+0x10]` load plus the relative placement of the data zeros,
+   `m_B8`, and right/bottom stores around `0x100012bf..0x10001307`; our typed
+   source reuses the persistent `ebx` zero for all zero stores. All values,
+   addresses, calls and the remaining 30 calls/field writes are identical.
 2. **`SEA_SECTOR::~SEA_SECTOR` 98.18 raw / 100 effective.** The derived vptr
    store is scheduled one instruction earlier than the reference
    (`push "alphablender"` comes before the store vs after it). All releases
