@@ -370,6 +370,8 @@ target flag `/Ob2` (`notes/smoke.md`).
 
 `DAMAGE` had its first pass: 25/25 at 92.56, `datacmp` 14 variables / 0 issues, `verexp` empty, all three vtables 100, Rich `COMPILER-MATCH`, audit clean in the module range. Eighteen rows are exact (including slot4 `f4` at 100); seven are compiler codegen/source-form tie-breaks (`CreateEntity` 0.9722, `ProcessMessage` 0.7973 (typed cursor, aligned type-14 tail), `SetStain` 0.6312, `FreeStain` 0.7459, `FindFreeStain` 0.9659 (aligned return-branch layout), `RestoreStain` 0.6654, `MoveByNormal` 0.3333; clean `DAMAGE_VEC3`/`MakeVec3` helper reconstructs the value-copy chains, six pointer-spill movs remain). `.rdata`/`.data` sizes equal, `.text` `0x6efa` against `0x6f0a`; flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow` (`notes/damage.md`).
 
+`AlphaBlender` had its first pass: 36/36 at 92.92, `datacmp` 1 variable / 0 issues (`g_service` MATCH), `verexp` empty, all four vtables 100, Rich `COMPILER-MATCH`, audit clean in the module range. Twenty-seven rows exact; nine are compiler codegen/register/FPU tie-breaks (`CreateEntity` 0.5789, `ProcessMessage` 0.5659, `f4` 0.7113, `AddSegment` 0.9303, `Load` 0.9831 effective 100, `SetMatrix` 0.6897, `AddRecord` 0.7218, `BuildRenderList` 0.7313, `SortEntries` 0.5231). `.rdata` equal, `.data` `0xd18` vs `0xd38` (CRT closure); flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow` (`notes/alphablender.md`).
+
 `ADDRESS_MAKER` is **closed**: 24/24, `reccmp --nolib` 100.00 / 100.00,
 `datacmp` 2 variables / 0 issues (`g_addrTypes`, `g_widget` both MATCH),
 `verexp` empty, all three vtables 100, Rich `LIB-DIFF` (module objects match;
