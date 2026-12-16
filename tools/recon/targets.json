@@ -11,7 +11,7 @@
       "ABORDAGE_LOADER_EXPORTS"
     ],
     "libs": [],
-    "cflags": [],
+    "cflags": ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob1", "/Gs", "/Gy", "/Ow"],
     "ldflags": []
   },
   "ACTION_EDITOR": {
