@@ -1,0 +1,495 @@
+#include <windows.h>
+#include <stdlib.h>
+#include <stdio.h>
+#include <string.h>
+#include <math.h>
+#include "TWN_FONTOMS.h"
+
+extern const double g_dist2;
+extern const float g_zeroF;
+extern const float g_nearDist;
+extern const float g_farDist;
+extern const float g_oneF;
+extern const double g_traceRadius;
+extern const double g_halfD;
+extern const float g_pi6F;
+extern const float g_turnStep;
+extern const float g_turnMul;
+extern const float g_slowScale;
+extern const float g_speedScale;
+
+float __stdcall TwnDist(float x1, float y1, float x2, float y2)
+{
+    float dx = x1 - x2;
+    float dy = y1 - y2;
+    return (float)sqrt(dx * dx + dy * dy);
+}
+
+__declspec(dllexport) Entity * CreateEntity(char * name)
+{
+    (void)name;
+    return new TWN_FONTOMS;
+}
+
+TWN_FONTOMS::TWN_FONTOMS()
+{
+}
+
+TWN_FONTOMS::~TWN_FONTOMS()
+{
+}
+
+dword TWN_FONTOMS::Init(void * api)
+{
+    m_api = (VAPI *)api;
+    if (m_api)
+    {
+        m_service = (TWN_SERVICE *)m_api->v59(m_api->v50(2));
+        if (m_service)
+        {
+            m_service3 = (TWN_SERVICE3 *)m_api->v59(m_api->v50(3));
+            if (m_service3)
+            {
+                m_flags = 0x1B;
+                LoadActions("RESOURCE\\WORLDS\\CHARACTERS\\Chicken.idf");
+
+                dword model = m_api->v35("model", 2, 0);
+                m_target = (TWN_TARGET *)m_api->v40(model);
+                if (m_target)
+                {
+                    m_api->v08(m_target->m_010);
+                    m_animHandle =
+                        m_api->v06(1, "CHARACTERS\\chicken.cff");
+                    m_target->m_010 = m_animHandle;
+                    m_target->flags |= 0x802;
+                    m_target->m_134 =
+                        m_service->v19(m_target->m_010, m_target->m_11C,
+                                       m_target->m_110);
+
+                    m_timer = 0;
+                    memset(m_target->m_128, 0, sizeof(m_target->m_128));
+                    m_target->m_140 = 0.0f;
+                    m_target->m_144 = 0.0f;
+                    m_target->m_148 = 0.0f;
+
+                    srand(GetTickCount());
+                    m_timer = 8 * (25 * (rand() % 10));
+                    m_frame = 0;
+                    m_frameEnd = 0;
+                    m_accum = 0;
+                    m_active = 0;
+                    m_direction = 1;
+                    for (int i = 0; i < 15; ++i)
+                        m_queue[i] = 1;
+                    m_slot = 0;
+                    return 1;
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+dword TWN_FONTOMS::ProcessMessage(MESSAGE * message)
+{
+    if (!message)
+        return (dword)message;
+
+    MESSAGE_HEAD head = message->head;
+    dword * p = &message->reserved;
+    if (head.type == 0x7E9)
+    {
+        m_contextId = *p++;
+        m_flag = 1;
+        dword x = *p++;
+        TWN_TARGET * target = m_target;
+        m_active = 1;
+        target->m_140 = *(float *)&x;
+        target->m_144 = *(float *)p++;
+        target->m_148 = *(float *)p;
+    }
+    return 1;
+}
+
+dword TWN_FONTOMS::f5(dword a, dword b, dword c)
+{
+    (void)a;
+    (void)b;
+    (void)c;
+    return 1;
+}
+
+int TWN_FONTOMS::CheckZombi()
+{
+    int found = 0;
+    int left = 0;
+    int right = 0;
+    int nearby = 0;
+
+    int id = (int)m_api->v42("zombi", 0);
+    while (id >= 0)
+    {
+        if (id != (int)m_04)
+        {
+            TWN_TARGET * target = (TWN_TARGET *)m_api->v40((dword)id);
+            if (TwnDist(pos.x, pos.z, target->m_140, target->m_148) < g_farDist)
+                nearby = 1;
+            if (TwnDist(pos.x, pos.z, target->m_140, target->m_148) < g_nearDist)
+            {
+                float dx = target->m_140 - pos.x;
+                float dz = target->m_148 - pos.z;
+                float fwd = (float)(dx * sin(pos.angle) +
+                                    dz * cos(pos.angle));
+                float side = (float)(dx * cos(pos.angle) -
+                                     dz * sin(pos.angle));
+                if (fwd > g_zeroF)
+                {
+                    if (fabs(side) < g_dist2)
+                    {
+                        found = 1;
+                        m_targetId = (dword)id;
+                    }
+                    else
+                    {
+                        if (side < g_zeroF)
+                            left = 1;
+                        if (side > g_zeroF)
+                            right = 1;
+                    }
+                }
+            }
+        }
+        id = (int)m_api->v43();
+    }
+    return found + 2 * (left + 2 * (right + 2 * nearby));
+}
+
+int TWN_FONTOMS::CheckMan()
+{
+    int found = 0;
+    int left = 0;
+    int right = 0;
+    int nearby = 0;
+
+    int id = (int)m_api->v42("man", 0);
+    while (id >= 0)
+    {
+        if (id != (int)m_04)
+        {
+            TWN_TARGET * target = (TWN_TARGET *)m_api->v40((dword)id);
+            if (TwnDist(pos.x, pos.z, target->m_140, target->m_148) < g_farDist)
+                nearby = 1;
+            if (TwnDist(pos.x, pos.z, target->m_140, target->m_148) < g_nearDist)
+            {
+                float dx = target->m_140 - pos.x;
+                float dz = target->m_148 - pos.z;
+                float fwd = (float)(dx * sin(pos.angle) +
+                                    dz * cos(pos.angle));
+                float side = (float)(dx * cos(pos.angle) -
+                                     dz * sin(pos.angle));
+                if (fwd > g_zeroF)
+                {
+                    if (fabs(side) < g_dist2)
+                    {
+                        found = 1;
+                        m_targetId = (dword)id;
+                    }
+                    else
+                    {
+                        if (side < g_zeroF)
+                            left = 1;
+                        if (side > g_zeroF)
+                            right = 1;
+                    }
+                }
+            }
+        }
+        id = (int)m_api->v43();
+    }
+    return found + 2 * (left + 2 * (right + 2 * nearby));
+}
+
+int TWN_FONTOMS::CheckTrace()
+{
+    dword context[2];
+    context[0] = m_contextId;
+    context[1] = (dword)-1;
+
+    TWN_TARGET * target = m_target;
+
+    m_tracePoints[0].x = target->m_140;
+    m_tracePoints[0].y = 0.5f;
+    m_tracePoints[0].z = target->m_148;
+
+    float plus = target->m_150 + g_pi6F;
+    m_tracePoints[3].x =
+        (float)(sin(plus) * g_halfD + target->m_140);
+    m_tracePoints[3].y = 0.5f;
+    m_tracePoints[3].z =
+        (float)(cos(plus) * g_halfD + target->m_148);
+
+    float minus = target->m_150 - g_pi6F;
+    m_tracePoints[4].x =
+        (float)(sin(minus) * g_halfD + target->m_140);
+    m_tracePoints[4].y = 0.5f;
+    m_tracePoints[4].z =
+        (float)(cos(minus) * g_halfD + target->m_148);
+
+    m_tracePoints[5].x =
+        (float)(sin(target->m_150) * g_traceRadius +
+                target->m_140);
+    m_tracePoints[5].y = 0.5f;
+    m_tracePoints[5].z =
+        (float)(cos(target->m_150) * g_traceRadius +
+                target->m_148);
+
+    float outScalar;
+    int first = 0;
+    int second = 0;
+    int third = 0;
+
+    if (m_service->v32((float *)&m_tracePoints[0],
+                       (float *)&m_tracePoints[3], &outScalar,
+                       &outScalar, &outScalar, m_traceOut, 1,
+                       context) <= g_oneF)
+        first = 1;
+
+    second = 1;
+    if (m_service->v32((float *)&m_tracePoints[0],
+                       (float *)&m_tracePoints[4], &outScalar,
+                       &outScalar, &outScalar, m_traceOut, 1,
+                       context) > g_oneF)
+        second = 0;
+
+    third = 1;
+    if (m_service->v32((float *)&m_tracePoints[0],
+                       (float *)&m_tracePoints[5], &outScalar,
+                       &outScalar, &outScalar, m_traceOut, 1,
+                       context) > g_oneF)
+        third = 0;
+
+    return third + 2 * (second + 2 * first);
+}
+
+void TWN_FONTOMS::UpdateDirection(dword value)
+{
+    (void)value;
+
+    int a = CheckZombi();
+    int b = CheckMan();
+    int c = CheckTrace();
+    int mask = a | b | c;
+    if (!mask)
+        m_direction = -m_direction;
+
+    m_flag = 1;
+    if ((mask & 1) > 0)
+    {
+        m_target->m_150 =
+            (float)((float)m_direction * g_turnMul + m_target->m_150);
+        m_flag = 0;
+        m_speed = 0.0f;
+    }
+    else
+    {
+        if (((mask & 2) > 0) && m_speed > g_zeroF)
+            m_target->m_150 += g_turnStep;
+        if (((mask & 4) > 0) && m_speed > g_zeroF)
+            m_target->m_150 -= g_turnStep;
+    }
+}
+
+dword TWN_FONTOMS::Realize(dword delta)
+{
+    if (!m_active)
+        return 1;
+
+    float oldX = pos.x;
+    float oldY = pos.y;
+    float oldZ = pos.z;
+
+    dword acc = m_accum + delta;
+    m_timer += delta;
+    m_accum = acc;
+
+    for (dword i = 0; i < m_accum / 33; ++i)
+    {
+        m_speed = (float)m_actions[m_queue[(signed char)m_slot]].speed *
+                  g_speedScale;
+        if (m_queue[(signed char)m_slot] == 10)
+            m_speed = (float)m_actions[10].speed * g_slowScale;
+        if (m_queue[(signed char)m_slot] == 11)
+            m_speed = (float)(-m_actions[11].speed) * g_slowScale;
+        if (m_queue[(signed char)m_slot] == 0)
+            m_speed = 0.0f;
+
+        UpdateDirection(0);
+
+        if (m_flag != 0)
+        {
+            if (m_queue[(signed char)m_slot] >= 2 &&
+                m_queue[(signed char)m_slot] <= 3)
+                SetQueue(3, -1, -1, -1);
+            else
+                SetQueue(2, -1, -1, -1);
+        }
+
+        if (m_flag == 0)
+        {
+            if (m_queue[(signed char)m_slot] >= 2 &&
+                m_queue[(signed char)m_slot] <= 3)
+                SetQueue(4, -1, -1, -1);
+            else
+                SetQueue(rand() % 3 + 24, 1, -1, -1);
+        }
+
+        if (m_frame == m_frameEnd)
+        {
+            m_queue[(signed char)m_slot] = 1;
+            m_slot = (char)((m_slot + 1) % 15);
+            m_frame =
+                m_actions[m_queue[(signed char)m_slot]].start_action;
+            m_frameEnd =
+                m_actions[m_queue[(signed char)m_slot]].end_action;
+        }
+
+        if (m_speed > g_zeroF && m_timer > 6000)
+        {
+            int r = rand();
+            float where[3] = { oldX, oldY, oldZ };
+            m_timer = 8 * (25 * (r % 10));
+            m_service3->v01("chicken", where);
+        }
+
+        m_activeAnim = m_animHandle;
+
+        if (m_actions[m_queue[(signed char)m_slot]].start_action ==
+            m_actions[m_queue[(signed char)m_slot]].end_action)
+            m_service->v23(m_animHandle, (float)m_frame);
+
+        if (m_actions[m_queue[(signed char)m_slot]].start_action <
+            m_actions[m_queue[(signed char)m_slot]].end_action)
+        {
+            m_service->v23(m_animHandle, (float)m_frame);
+            ++m_frame;
+        }
+        else if (m_actions[m_queue[(signed char)m_slot]].start_action >
+                 m_actions[m_queue[(signed char)m_slot]].end_action)
+        {
+            m_service->v23(m_animHandle, (float)m_frame);
+            --m_frame;
+        }
+
+        m_target->m_148 =
+            (float)(cos(m_target->m_150) * m_speed + m_target->m_148);
+        m_target->m_140 =
+            (float)(sin(m_target->m_150) * m_speed + m_target->m_140);
+
+        pos.x = m_target->m_140;
+        pos.y = m_target->m_144;
+        pos.z = m_target->m_148;
+        pos.angle = m_target->m_150;
+    }
+
+    if (m_accum / 33)
+        m_accum = 0;
+
+    return 1;
+}
+
+void TWN_FONTOMS::SetQueue(int a0, int a1, int a2, int a3)
+{
+    if (a0 >= 0)
+        m_queue[((signed char)m_slot + 1) % 15] = a0;
+    if (a1 >= 0)
+        m_queue[((signed char)m_slot + 2) % 15] = a1;
+    if (a2 >= 0)
+        m_queue[((signed char)m_slot + 3) % 15] = a2;
+    if (a3 >= 0)
+        m_queue[((signed char)m_slot + 4) % 15] = a3;
+}
+
+dword TWN_FONTOMS::Execute(dword delta)
+{
+    (void)delta;
+    return 1;
+}
+
+void TWN_FONTOMS::LoadActions(const char * filename)
+{
+    char names[TWN_FONTOMS_ACTIONS][35] =
+    {
+        "stand_atack",
+        "stand_calm",
+        "start_walk",
+        "cyrcle_walk",
+        "finish_walk",
+        "stap_back_calm",
+        "turn_right_calm",
+        "turn_left_calm",
+        "to_atack_pos",
+        "to_stand_pos",
+        "stap_forward_atack",
+        "stap_back_atack",
+        "turn_right_atack",
+        "turn_left_atack",
+        "hit_1",
+        "hit_2",
+        "hit_3",
+        "hit_4",
+        "block_1",
+        "block_2",
+        "block_3",
+        "block_4",
+        "death_1",
+        "death_2",
+        "do_some1",
+        "do_some2",
+        "do_some3",
+        "hi_1",
+        "hi_2",
+        "talk_1",
+        "talk_2",
+        "talk_3",
+        "talk_4",
+        "0"
+    };
+
+    TWN_IDF * file = &m_file;
+    if (file->Open(filename))
+    {
+        memset(m_actions, 0, sizeof(m_actions));
+        int record = 0;
+        while (strlen(file->FindField(record, "name")) != 1)
+        {
+            int row = 0;
+            char * current = names[0];
+            while (strcmp(file->FindField(record, "name"), current) != 0)
+            {
+                if (!strcmp(current, "0"))
+                {
+                    row = -1;
+                    break;
+                }
+                ++row;
+                current += 35;
+            }
+
+            if (row >= 0)
+            {
+                TWN_ACTION * action = &m_actions[row];
+                sscanf(file->FindField(record, "name"), "%s",
+                       action->name);
+                sscanf(file->FindField(record, "start_action"), "%d",
+                       &action->start_action);
+                sscanf(file->FindField(record, "end_action"), "%d",
+                       &action->end_action);
+                sscanf(file->FindField(record, "speed"), "%d",
+                       &action->speed);
+            }
+            ++record;
+        }
+        file->Close();
+    }
+}
+
