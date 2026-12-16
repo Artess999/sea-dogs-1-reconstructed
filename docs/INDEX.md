@@ -350,6 +350,8 @@ target flag `/Ob2` (`notes/smoke.md`).
 
 `Rain` had its first pass: 18/18 at 94.26, `datacmp` 1 variable / 0 issues (local-static guard MATCH; `RAIN_DRAW_BUFFER buffer` GLOBAL annotated), `verexp` empty, all three vtables 100, Rich `COMPILER-MATCH`, audit clean in the module range (`gap-unexplained` 1 with 0 non-padding bytes, 0 strong). Fourteen rows are exact; `RAIN::Init` is effective 100 (raw 0.9921); the open rows are `RAIN::f4` 0.8276, `RAIN::DrawDrops` 0.3422 (318 vs 319 instructions, matching FP/op multiset; remaining register/spill/frame tie-breaks) and `RAIN::Realize` 0.7968. `.text` `0x5352` against `0x5382`, `.data` `0x42740` equal (`notes/rain.md`).
 
+`FALL` had its first pass: 15/15 at 95.92, `datacmp` 6 variables / 0 issues (all string arrays MATCH), `verexp` empty, all three vtables 100, Rich `COMPILER-MATCH`, target flag `/Ow`, audit clean in the module range (`gap-unexplained` 1 with 0 non-padding bytes, 0 strong). Fourteen rows are exact; the only open row is `FALL::Realize` 0.3873 (1125 vs 1141 instructions, same 21 call sites/offsets and all operations present; stack-slot/x87 temporary materialisation and scheduling tie-break, frame `0x554` vs `0x558`). `.text` `0x7502` against `0x7522`, `.rdata`/`.data` equal (`notes/fall.md`).
+
 `ADDRESS_MAKER` is **closed**: 24/24, `reccmp --nolib` 100.00 / 100.00,
 `datacmp` 2 variables / 0 issues (`g_addrTypes`, `g_widget` both MATCH),
 `verexp` empty, all three vtables 100, Rich `LIB-DIFF` (module objects match;
