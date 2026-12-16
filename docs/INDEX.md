@@ -352,6 +352,8 @@ target flag `/Ob2` (`notes/smoke.md`).
 
 `FALL` had its first pass: 15/15 at 95.92, `datacmp` 6 variables / 0 issues (all string arrays MATCH), `verexp` empty, all three vtables 100, Rich `COMPILER-MATCH`, target flag `/Ow`, audit clean in the module range (`gap-unexplained` 1 with 0 non-padding bytes, 0 strong). Fourteen rows are exact; the only open row is `FALL::Realize` 0.3873 (1125 vs 1141 instructions, same 21 call sites/offsets and all operations present; stack-slot/x87 temporary materialisation and scheduling tie-break, frame `0x554` vs `0x558`). `.text` `0x7502` against `0x7522`, `.rdata`/`.data` equal (`notes/fall.md`).
 
+`WS_LIST` had its first pass: 18/18 at 97.93, `datacmp` 15 variables / 0 issues (all named string globals MATCH), `verexp` empty, both vtables 100, Rich `COMPILER-MATCH`, target flags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow`, audit clean in the module range (`gap-unexplained` 2 with 0 non-padding bytes, 0 strong; switch table `0x10001db0` documented, real `f5` body at `0x10001dd0`). Fourteen rows exact; `Init` and `ProcessMessage` are effective 100 with one scheduler instruction each; open rows are `f5` 0.9146 and `LayoutArrows` 0.7134. `.text` `0x6302` against `0x62f2`, `.rdata` equal (`notes/ws_list.md`).
+
 `ADDRESS_MAKER` is **closed**: 24/24, `reccmp --nolib` 100.00 / 100.00,
 `datacmp` 2 variables / 0 issues (`g_addrTypes`, `g_widget` both MATCH),
 `verexp` empty, all three vtables 100, Rich `LIB-DIFF` (module objects match;
