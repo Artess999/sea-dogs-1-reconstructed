@@ -49,6 +49,8 @@
 // __fpmath
 // LIBRARY: Rain 0x10001e8b SYMBOL
 // ??2@YAPAXI@Z
+// LIBRARY: Rain 0x10001f06 SYMBOL
+// _atexit
 // LIBRARY: Rain 0x10001f47 SYMBOL
 // _rand
 // LIBRARY: Rain 0x10001f65 SYMBOL
