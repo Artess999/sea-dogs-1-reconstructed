@@ -362,6 +362,8 @@ target flag `/Ob2` (`notes/smoke.md`).
 
 `cam_twn` had its first pass: 21/21 at 88.12, `datacmp` 27 variables / 0 issues (including the restored dead module strings `.PAD`, `controls.ini`, `control%d`, `Controls`, `%d,%d,%d,%d,%d` and the two dead `.rdata` function-name strings), `verexp` empty, all three vtables 100, Rich `COUNT-DIFF` (CRT closure only), audit clean in the module range. Thirteen rows are exact; the eight open rows are stack-slot/scheduling/branch tie-breaks (`chaek_free_pos` 0.3532, `xyztoaxay` 0.5200, `Realize` 0.6029, `f5` 0.6644, `CheckZombi` 0.6733, `Find` 0.7778, `ProcessMessage` 0.9144, `Init` 0.9484). Module `.data` and `.rdata` blocks match ref (`notes/cam_twn.md`).
 
+`twn_fontoms` had its first pass: 36/36 at 96.52, `datacmp` 12 variables / 0 issues (all float/double constants MATCH), `verexp` empty, all four vtables 100, Rich `LIB-DIFF` (CRT/LNK closure only), audit clean in the module range. Twenty-eight rows are exact, `UpdateDirection` is effective 100 (raw 0.9661); the seven open rows are `Init` 0.9913 (reference `rep stosd` 17 dwords incl. adjacent slots; kept clean 15-entry queue init), `ProcessMessage` 0.8000, `CheckZombi`/`CheckMan` 0.7731, `CheckTrace` 0.8045, `Realize` 0.7317 and `LoadActions` 0.8738 (compiler stack/register/scheduling tie-breaks). 51 module strings annotated `STRING`; `.data`/`.rdata` module blocks identical (`notes/twn_fontoms.md`).
+
 `ADDRESS_MAKER` is **closed**: 24/24, `reccmp --nolib` 100.00 / 100.00,
 `datacmp` 2 variables / 0 issues (`g_addrTypes`, `g_widget` both MATCH),
 `verexp` empty, all three vtables 100, Rich `LIB-DIFF` (module objects match;

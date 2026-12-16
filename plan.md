@@ -76,7 +76,7 @@ first pass is not in this table: its residue and closure live in
 Priority inside a module: the largest effective deficits first, then markers and
 data needed by the diff, then everything else. An unmatched marker is debt.
 
-Regenerated 2026-12-16 with 60 catalogues in place. The CRT-body signature set
+Regenerated 2026-12-16 with 61 catalogues in place. The CRT-body signature set
 grows with every catalogue, so an uncatalogued target's module-code estimate
 shrinks toward its true prefix: the previous table (learned from `TOUCH` and the
 `WS_*` controls only) overestimated that prefix - `Blood` read 6384 B and led the
@@ -95,55 +95,54 @@ queue, then 2696 B before its first pass. `Fire2`, `EXPLOSION`, `Fire_Candle2`,
 `notes/fountain.md`, `notes/l_flare.md`, `notes/address_maker.md`,
 `notes/fish.md`, `notes/ws_slider.md`, `notes/ws_spin.md`,
 `notes/tornado.md`, `notes/demologic.md`, `notes/BALLISTIC.md`,
-`notes/Lightning.md`, `notes/EXPLOSION_X.md`, `notes/shelf.md`, `notes/FORT.md`, `notes/smoke.md`, `notes/rain.md`, `notes/fall.md`, `notes/ws_list.md`, `notes/drunkard.md` and `notes/cinemasun.md`, `notes/wspopup.md` and `notes/cam_twn.md`), so `twn_fontoms` now leads it.
+`notes/Lightning.md`, `notes/EXPLOSION_X.md`, `notes/shelf.md`, `notes/FORT.md`, `notes/smoke.md`, `notes/rain.md`, `notes/fall.md`, `notes/ws_list.md`, `notes/drunkard.md` and `notes/cinemasun.md`, `notes/wspopup.md`, `notes/cam_twn.md` and `notes/twn_fontoms.md`), so `ISLAND` now leads it.
 The generator is the order, not a stored copy of it.
 
 | # | target | own code B | .text B | .data B | units | state |
 |---:|---|---:|---:|---:|---:|---|
-| 1 | `twn_fontoms` | 7836 | 32768 | 9112 | 3 | open |
-| 2 | `ISLAND` | 8395 | 32768 | 9240 | 5 | open |
-| 3 | `tacticlogic` | 8668 | 36864 | 21560 | 5 | open |
-| 4 | `DAMAGE` | 8808 | 28672 | 4096 | 2 | open |
-| 5 | `AlphaBlender` | 9006 | 28672 | 4096 | 4 | open |
-| 6 | `sea` | 9672 | 36864 | 8544 | 3 | open |
-| 7 | `FORT_CANNON` | 9740 | 36864 | 9528 | 5 | open |
-| 8 | `ABORDAGE_LOADER` | 9820 | 36864 | 151256 | 14 | open |
-| 9 | `SUN` | 9833 | 36864 | 9376 | 1 | open |
-| 10 | `FLAG` | 10060 | 36864 | 4192 | 2 | open |
-| 11 | `PLANE` | 10732 | 36864 | 9400 | 4 | open |
-| 12 | `WaterTrail` | 11916 | 36864 | 316000 | 5 | open |
-| 13 | `XWINDOWS` | 11960 | 32768 | 4096 | 4 | open |
-| 14 | `VideoCamera` | 12239 | 36864 | 9056 | 4 | open |
-| 15 | `CHARACTER_EDITOR` | 12672 | 32768 | 8408 | 5 | open |
-| 16 | `SKIP_TIME` | 13164 | 36864 | 10680 | 4 | open |
-| 17 | `MAN` | 15247 | 45056 | 9624 | 5 | open |
-| 18 | `ACTION_EDITOR` | 15632 | 32768 | 8192 | 5 | open |
-| 19 | `DIALOG_TERMINAL` | 16233 | 45056 | 10328 | 5 | open |
-| 20 | `zombi` | 16476 | 45056 | 9656 | 4 | open |
-| 21 | `TARGET` | 16779 | 49152 | 222936 | 8 | open |
-| 22 | `Cinema` | 16808 | 45056 | 9676 | 1 | open |
-| 23 | `FANTOMS` | 16865 | 45056 | 10680 | 5 | open |
-| 24 | `TOOLS_SHIPEDITOR` | 16908 | 57344 | 234488 | 6 | open |
-| 25 | `QUEST_EDITOR` | 17244 | 36864 | 8312 | 5 | open |
-| 26 | `TOOLS_TACTIC` | 17548 | 49152 | 12760 | 5 | open |
-| 27 | `land_sector` | 17771 | 53248 | 10552 | 5 | open |
-| 28 | `nsea` | 19500 | 36864 | 4096 | 3 | open |
-| 29 | `CAMERA_FOLLOW` | 19680 | 45056 | 9464 | 4 | open |
-| 30 | `INTRODUCTION_NEW` | 22448 | 49152 | 151896 | 14 | open |
-| 31 | `INTRODUCTION` | 23060 | 49152 | 151896 | 14 | open |
-| 32 | `SQUAD_CONTROL` | 24320 | 53248 | 11480 | 11 | open |
-| 33 | `Boarding` | 27520 | 57344 | 10424 | 11 | open |
-| 34 | `SAIL` | 28428 | 61440 | 25912 | 8 | open |
-| 35 | `CANNON` | 31100 | 65536 | 10968 | 7 | open |
-| 36 | `NAVIGATOR` | 47327 | 77824 | 16536 | 13* | open |
-| 37 | `CORE` | 56844 | 90112 | 98200 | 9 | open |
-| 38 | `RANSACK` | 57804 | 90112 | 163288 | 18* | open |
-| 39 | `SHIP` | 62463 | 106496 | 12152 | 9 | open |
-| 40 | `MAP` | 68332 | 106496 | 374664 | 17 | open |
-| 41 | `TOWN` | 70124 | 102400 | 164536 | 19 | open |
-| 42 | `MENU` | 72324 | 102400 | 165144 | 23 | open |
-| 43 | `STATUS` | 76604 | 114688 | 167096 | 20 | open |
-| 44 | `ENGINE` | 154500 | 196608 | 5711956 | 41* | open |
+| 1 | `ISLAND` | 8395 | 32768 | 9240 | 5 | open |
+| 2 | `tacticlogic` | 8668 | 36864 | 21560 | 5 | open |
+| 3 | `DAMAGE` | 8808 | 28672 | 4096 | 2 | open |
+| 4 | `AlphaBlender` | 9006 | 28672 | 4096 | 4 | open |
+| 5 | `sea` | 9672 | 36864 | 8544 | 3 | open |
+| 6 | `FORT_CANNON` | 9740 | 36864 | 9528 | 5 | open |
+| 7 | `ABORDAGE_LOADER` | 9820 | 36864 | 151256 | 14 | open |
+| 8 | `SUN` | 9833 | 36864 | 9376 | 1 | open |
+| 9 | `FLAG` | 10060 | 36864 | 4192 | 2 | open |
+| 10 | `PLANE` | 10732 | 36864 | 9400 | 4 | open |
+| 11 | `WaterTrail` | 11916 | 36864 | 316000 | 5 | open |
+| 12 | `XWINDOWS` | 11960 | 32768 | 4096 | 4 | open |
+| 13 | `VideoCamera` | 12239 | 36864 | 9056 | 4 | open |
+| 14 | `CHARACTER_EDITOR` | 12672 | 32768 | 8408 | 5 | open |
+| 15 | `SKIP_TIME` | 13164 | 36864 | 10680 | 4 | open |
+| 16 | `MAN` | 15247 | 45056 | 9624 | 5 | open |
+| 17 | `ACTION_EDITOR` | 15632 | 32768 | 8192 | 5 | open |
+| 18 | `DIALOG_TERMINAL` | 16233 | 45056 | 10328 | 5 | open |
+| 19 | `zombi` | 16476 | 45056 | 9656 | 4 | open |
+| 20 | `TARGET` | 16779 | 49152 | 222936 | 8 | open |
+| 21 | `Cinema` | 16808 | 45056 | 9676 | 1 | open |
+| 22 | `FANTOMS` | 16865 | 45056 | 10680 | 5 | open |
+| 23 | `TOOLS_SHIPEDITOR` | 16908 | 57344 | 234488 | 6 | open |
+| 24 | `QUEST_EDITOR` | 17244 | 36864 | 8312 | 5 | open |
+| 25 | `TOOLS_TACTIC` | 17548 | 49152 | 12760 | 5 | open |
+| 26 | `land_sector` | 17771 | 53248 | 10552 | 5 | open |
+| 27 | `nsea` | 19500 | 36864 | 4096 | 3 | open |
+| 28 | `CAMERA_FOLLOW` | 19680 | 45056 | 9464 | 4 | open |
+| 29 | `INTRODUCTION_NEW` | 22448 | 49152 | 151896 | 14 | open |
+| 30 | `INTRODUCTION` | 23060 | 49152 | 151896 | 14 | open |
+| 31 | `SQUAD_CONTROL` | 24320 | 53248 | 11480 | 11 | open |
+| 32 | `Boarding` | 27520 | 57344 | 10424 | 11 | open |
+| 33 | `SAIL` | 28428 | 61440 | 25912 | 8 | open |
+| 34 | `CANNON` | 31100 | 65536 | 10968 | 7 | open |
+| 35 | `NAVIGATOR` | 47327 | 77824 | 16536 | 13* | open |
+| 36 | `CORE` | 56844 | 90112 | 98200 | 9 | open |
+| 37 | `RANSACK` | 57804 | 90112 | 163288 | 18* | open |
+| 38 | `SHIP` | 62463 | 106496 | 12152 | 9 | open |
+| 39 | `MAP` | 68332 | 106496 | 374664 | 17 | open |
+| 40 | `TOWN` | 70124 | 102400 | 164536 | 19 | open |
+| 41 | `MENU` | 72324 | 102400 | 165144 | 23 | open |
+| 42 | `STATUS` | 76604 | 114688 | 167096 | 20 | open |
+| 43 | `ENGINE` | 154500 | 196608 | 5711956 | 41* | open |
 
 ## Rules
 
@@ -238,6 +237,7 @@ Per-row evidence lives in `notes/<target>.md`; the live numbers come from
 
 | target | open rows |
 |---|---|
+| `twn_fontoms` | 96.52 / 96.52, 36/36: `Init` 0.9913 (ref rep stosd 17 dwords incl. 2 adjacent slots; clean 15-queue memset), `ProcessMessage` 0.8000 (temp spills), `CheckZombi`/`CheckMan` 0.7731 (x87 order/slots), `CheckTrace` 0.8045 (frame/operand order), `UpdateDirection` 0.9661 effective 100 (fld/fadd order), `Realize` 0.7317 (register/slot/branch shape), `LoadActions` 0.8738 (register/slot/loop layout); 28 rows + 4 vtables exact; 12 constants + 51 strings annotated, module `.data`/`.rdata` blocks identical, Rich `LIB-DIFF` (CRT/LNK closure), audit clean (`notes/twn_fontoms.md`) |
 | `cam_twn` | 88.12 / 88.12, 21/21: 8 residue rows — `Init` 0.9484 (branch placement), `CheckZombi` 0.6733, `Execute`/`Realize` 0.6029 (frame/stack temps), `xyztoaxay` 0.5200, `f5` 0.6644 (tail-merged `v77`), `chaek_free_pos` 0.3532 (stack-slot colouring), `ProcessMessage(MESSAGE*)` 0.9144, `CAM_TWN_CONTROLS::Find` 0.7778; 13 rows + 3 vtables exact; 27 globals MATCH (incl. restored dead `.data`/`.rdata` strings), module `.data`/`.rdata` blocks match ref, Rich `COUNT-DIFF` (CRT closure), audit clean (`notes/cam_twn.md`) |
 | `WSPOPUP` | 98.46 / 98.46, 39/39 (incl. `RECT_F::Floor` + font helpers): `WSPOPUP_PATH::WSPOPUP_PATH` 0.9721, `WSPOPUP_IDF::Open` 0.9444, `WSPOPUP::Init` 0.6667 (dead local RECT stack init in ref; dummy locals forbidden), `WSPOPUP::CheckScroll` 0.8842, `WSPOPUP::ProcessMessage` 0.9328 (prologue shrink-wrap); 34 rows + 4 vtables exact; 45 globals MATCH, module initialized `.data` block byte-identical, 7 TUs Rich `LIB-DIFF` (ref-only linker entries), audit clean (`notes/wspopup.md`) |
 | `CinemaSun` | 94.81 / 94.81, 17/17 (incl. module-defined `_DllMain@12`): `CINEMASUN::ProcessMessage` 0.6513 (register/shrink-wrap/id-dispatch), `CINEMASUN::Apply` 0.7924 (stack-temp/slot colouring, -0x60 body), `CINEMASUN::LoadWeatherIni` 0.6739 (frame 0x59c vs 0x598, key table +4, loop shape); 14 rows + 2 vtables exact; 12 globals MATCH, `.rdata`/`.data` equal, `.text` `0x5f86` against `0x5fe6`, Rich `LIB-DIFF` (one ref-only library entry), audit clean (`notes/cinemasun.md`) |
