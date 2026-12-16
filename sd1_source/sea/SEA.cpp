@@ -635,10 +635,7 @@ dword SEA::f4(dword a2, dword a3)
                                                        &trace.hitParam,
                                                        trace.surface,
                                                        1, &ctx);
-                            if (hit > 1.0f)
-                                m_pMap[row * m_mapWidth + col] = 1;
-                            else
-                                m_pMap[row * m_mapWidth + col] = 0;
+                            m_pMap[row * m_mapWidth + col] = hit > 1.0f;
                         }
                     }
                 }
@@ -749,12 +746,11 @@ dword SEA::f4(dword a2, dword a3)
         offsetAcc = offsetAcc + deltaR;
     }
 
-    float heightBias = m_value[1] / m_38210;
     int halfRange = (int)(m_382D0 >> 1);
     m_382EC = (dword)(baseIndex - halfRange);
     m_382F0 = (dword)(baseIndex + halfRange);
     m_382E8 = (dword)radialTotal;
-    m_value[0] = heightBias;
+    m_value[0] = m_value[1] / m_38210;
     g_waveTime = (float)((double)(int)m_time * m_382A0);
 
     float root = (float)sqrt(2.25);
@@ -806,9 +802,8 @@ dword SEA::f4(dword a2, dword a3)
                 pv->x = wx;
                 pv->z = wz;
 
-                float height = CalcWaveHeight(wx, wz);
-                float curHeight = height;
-                pv->y = height;
+                float curHeight = CalcWaveHeight(wx, wz);
+                pv->y = curHeight;
 
                 int snapX = ((int)(pos.x * m_381D0 * 8.0)) >> 3;
                 pv->texU = wx * m_381D0 - (float)snapX;
@@ -872,11 +867,40 @@ dword SEA::f4(dword a2, dword a3)
                 }
                 else
                 {
-                    float hx = CalcWaveHeight(wx + 0.05f, wz) - curHeight;
-                    float hz = CalcWaveHeight(wx, wz + 0.05f) - curHeight;
-                    nx = -0.05f * hx;
-                    ny = 0.05f * 0.05f;
-                    nz = -0.05f * hz;
+                    // The two gradient samples share one wave loop, as in
+                    // the reference's fused normal setup.
+                    float dirZ2 = wx * g_cosWave[2] + (wz + 0.05f) * g_sinWave[2];
+                    float dirZ3 = wx * g_cosWave[3] + (wz + 0.05f) * g_sinWave[3];
+                    float dirX2 = (wx + 0.05f) * g_cosWave[2] + wz * g_sinWave[2];
+                    float dirX3 = (wx + 0.05f) * g_cosWave[3] + wz * g_sinWave[3];
+                    float sumZ = 0.0f;
+                    float sumX = 0.0f;
+                    for (unsigned int i = 0; i <= 2; ++i)
+                    {
+                        float amp = g_waveTime * g_amp[i + 1];
+                        int idxZ2 = ((int)((dirZ2 * g_ampSq[i + 1] - amp +
+                                            g_phaseData[(i + 1) * 4 + 0]) * g_tableScale)) & 0x3FF;
+                        int idxZ3 = ((int)((dirZ3 * g_ampSq[i + 1] - amp +
+                                            g_phaseData[(i + 1) * 4 + 1]) * g_tableScale)) & 0x3FF;
+                        int idxX2 = ((int)((dirX2 * g_ampSq[i + 1] - amp +
+                                            g_phaseData[(i + 1) * 4 + 0]) * g_tableScale)) & 0x3FF;
+                        int idxX3 = ((int)((dirX3 * g_ampSq[i + 1] - amp +
+                                            g_phaseData[(i + 1) * 4 + 1]) * g_tableScale)) & 0x3FF;
+                        sumZ = sumZ + g_cosTable[idxZ2] * g_waveCoef[i * 4 + 4] +
+                               g_cosTable[idxZ3] * g_waveCoef[i * 4 + 5];
+                        sumX = sumX + g_cosTable[idxX2] * g_waveCoef[i * 4 + 4] +
+                               g_cosTable[idxX3] * g_waveCoef[i * 4 + 5];
+                    }
+                    float heightZ = (sumZ + g_heightAbs) * m_38210 * g_heightInv + m_value[1];
+                    float heightX = (sumX + g_heightAbs) * m_38210 * g_heightInv + m_value[1];
+                    SEA_VEC3 tx(0.05f, heightX - curHeight, 0.0f);
+                    SEA_VEC3 tz(0.0f, heightZ - curHeight, 0.05f);
+                    SEA_VEC3 normal(tx.z * tz.y - tz.z * tx.y,
+                                    tx.x * tz.z - tz.x * tx.z,
+                                    tz.x * tx.y - tx.x * tz.y);
+                    nx = normal.x;
+                    ny = normal.y;
+                    nz = normal.z;
                 }
 
                 float mag = (float)sqrt(nz * nz + ny * ny + nx * nx);
