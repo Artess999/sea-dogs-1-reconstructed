@@ -10,7 +10,7 @@ clean `DAMAGE_VEC3`/`MakeVec3` by-value helper form and reproduces the
 reference copy chains and FPU operation mix exactly; `ProcessMessage` now uses
 a typed `DAMAGE_MESSAGE_CURSOR` union, emits the reference sequential
 `add esi,4`/cursor-spill pattern, and its type-14 tail is structured as
-`if (entity) { ... return 1; } return 0;` (64.19 -> 79.73); `SetStain`/`RestoreStain` now use matching
+`if (entity) { ... return 1; } return 0;` (64.19 -> 79.73); `FindFreeStain` inverted its final guard to align the reference return layout (82.95 -> 96.59); `SetStain`/`RestoreStain` now use matching
 `for` loops and base-index vertex addressing (the explicit local vertex
 pointer variant lowered scores and was reverted). No raw pointer arithmetic,
 dummy variables, volatility, inline assembly, cast chains or `COMMON_H` hacks
@@ -20,7 +20,7 @@ were added.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **90.86%**, Progress **90.86%**, Implemented **100.00% (25 / 25)** |
+| `reccmp --nolib` | Accuracy **91.41%**, Progress **91.41%**, Implemented **100.00% (25 / 25)** |
 | exact rows | **17 / 25** function rows at 1.0 + **3 / 3** vtables at 100.00% (20 / 28 JSON rows; `CreateEntity` raw `0.9722` displays as `100.00%*`); 8 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **14 variables, 0 issues**: 12 exception strings + `g_holeTf` + `g_log` |
 | `reccmp-verexp` | empty (exit 0) |
@@ -80,7 +80,7 @@ implemented as the overrides `DAMAGE::Realize` (slot 3) and `DAMAGE::f4`
 | 0x10001cc0 | `DecodeDamageState` static `__fastcall` | `?DecodeDamageState@DAMAGE@@SI_NKAAHAAM1@Z` | 100 |
 | 0x10001db0 | `SetStain`: segment search, query, CopyVertex x3, UV/random, state/owner | `?SetStain@DAMAGE@@QAEXJJJMMM@Z` | 63.12 |
 | 0x10002400 | `FreeStain`: min-group compaction, state clear/counters | `?FreeStain@DAMAGE@@QAEXI@Z` | 74.59 |
-| 0x100025b0 | `FindFreeStain`: free search / full oldest-stain reuse | `?FindFreeStain@DAMAGE@@QAEHXZ` | 82.95 |
+| 0x100025b0 | `FindFreeStain`: free search / full oldest-stain reuse | `?FindFreeStain@DAMAGE@@QAEHXZ` | 96.59 |
 | 0x10002710 | `RestoreStain`: Decode, segment search, CopyVertex x3, random, UV, state | `?RestoreStain@DAMAGE@@QAEXJK@Z` | 66.54 |
 | 0x10002b00 | `MoveByNormal`: cross product, normalize *1e-4, add to 3 vertices | `?MoveByNormal@DAMAGE@@QAEXI@Z` | 33.33 |
 | 0x10002dc0 | `CopyVertex`: copy position/uv/normals, init colour pair | `?CopyVertex@DAMAGE@@QAEXAAUTSET_VERTEX@@AAUVertex3DF@@@Z` | 100 |
@@ -193,9 +193,15 @@ Module data:
    40-byte `rep movsd` vertex copies, group update, state/owner clear and
    count decrements. Only register allocation differs (`edx`/`esi` loop/index
    swap and index stack slots).
-6. **`DAMAGE::FindFreeStain` 82.95.** Unchanged: exact 338-byte size both
-   sides. Free branch loop uses `eax`/`edx`, full branch uses `edx`/`edi`; only
-   stack-slot permutation and final `jne`/`je` return-branch layout differ.
+6. **`DAMAGE::FindFreeStain` 96.59 (was 82.95).** Exact 338-byte size both
+   sides. Inverted the final guard to `if (0.6f * m_stains[best].m_duration >
+   m_stains[best].m_elapsed) return -1; return best;`, which reproduces the
+   reference return-branch layout (`jne` to `return best`, `or eax,-1`
+   fallthrough); the full loop uses a separate index `j` and the free-loop
+   index `i` is declared before the branch, aligning the full-branch slots.
+   Remaining difference is only the slot order between `i` (`[ebp-0x14]` in
+   ref vs `[ebp-0x1c]` ours) and `best` (`[ebp-0x1c]` ref vs `[ebp-0x14]`
+   ours); all instructions match.
 7. **`DAMAGE::RestoreStain` 66.54 (was 58.56).** Replaced the `for (;;)` +
    `if (total > trg) break;` form with `for (i = 0; total <= trg; ++i)`, which
    improved the row from 58.56% to 66.54% and aligned the loop check/jump
