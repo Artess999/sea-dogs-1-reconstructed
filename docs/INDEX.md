@@ -364,6 +364,8 @@ target flag `/Ob2` (`notes/smoke.md`).
 
 `twn_fontoms` had its first pass: 36/36 at 96.52, `datacmp` 12 variables / 0 issues (all float/double constants MATCH), `verexp` empty, all four vtables 100, Rich `LIB-DIFF` (CRT/LNK closure only), audit clean in the module range. Twenty-eight rows are exact, `UpdateDirection` is effective 100 (raw 0.9661); the seven open rows are `Init` 0.9913 (reference `rep stosd` 17 dwords incl. adjacent slots; kept clean 15-entry queue init), `ProcessMessage` 0.8000, `CheckZombi`/`CheckMan` 0.7731, `CheckTrace` 0.8045, `Realize` 0.7317 and `LoadActions` 0.8738 (compiler stack/register/scheduling tie-breaks). 51 module strings annotated `STRING`; `.data`/`.rdata` module blocks identical (`notes/twn_fontoms.md`).
 
+`ISLAND` had its first pass: 40/40 at 90.62 (39 inventory module bodies plus the empty `ISLAND_PATH` destructor and the CRT `_srand` wrapper), `datacmp` 51 variables / 0 issues, `verexp` empty, all six vtables 100, Rich `LIB-DIFF` (LNK/CRT closure), audit clean in the module range. Twenty-seven rows are exact; thirteen rows are compiler register/slot/branch/inline tie-breaks (`FindMarker` 0.5276, `Init` 0.5561, `LoadModels` 0.5626, `LoadContext` 0.5183, `ProcessMessage` 0.5845, `ResolveIni` 0.6294, `FortYouCanEnter` 0.6824, `FortAssault` 0.7129, `ISLAND_FORT_TIME` 0.7901, `GetValue` 0.8000, `Open` 0.9444, `ISLAND_PATH` 0.9663, `LoadIndex` 0.9744). `.rdata` equal, module `.data` block identical; flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy` + `winmm.lib` (`notes/island.md`).
+
 `ADDRESS_MAKER` is **closed**: 24/24, `reccmp --nolib` 100.00 / 100.00,
 `datacmp` 2 variables / 0 issues (`g_addrTypes`, `g_widget` both MATCH),
 `verexp` empty, all three vtables 100, Rich `LIB-DIFF` (module objects match;
