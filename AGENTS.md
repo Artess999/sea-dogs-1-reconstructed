@@ -122,6 +122,12 @@ python tools\reccmp\build_debug_vc6.py --target <T> # recompile analysis, check 
 - `ref/` is the only oracle. Sibling trees (PotC 1.03 at
   `D:\sea-dogs-sources\potc_103_reconstruction`, K3/CoAS) are read-only hints;
   a form is accepted only when `ref` reproduces it.
+- **MSVC6 internals** are a hint too: local non-committed clones
+  `D:\msvc6-research\MSVC6-decomp` (Ghidra decompile of `cl`/`c1`/`c1xx`/`c2`)
+  and `D:\msvc6-research\MSVC6-tooling` (models + `probes/*.c`/`.expect`).
+  Ghidra names/types are guesses and the licenses (GPL/LGPL) mean read-only,
+  never vendored; residue-to-source map in `plan.md`. Verify any hypothesis
+  with the real compiler against `ref/`.
 - **Done means logically identical and audited.** A module's first pass runs
   until functional identity: every reference body implemented and matched
   (`Implemented == function_count`), `datacmp` 0, `verexp` empty, both vtables
