@@ -36,9 +36,7 @@ struct RAIN_SPLASH
 // One billboard vertex submitted through the mesh descriptor.
 struct RAIN_VERTEX
 {
-    float x;                // +0x00
-    float y;                // +0x04
-    float z;                // +0x08
+    RAIN_VEC3 pos;          // +0x00 .. +0x08
     float pad0;             // +0x0C
     float pad1;             // +0x10
     float pad2;             // +0x14

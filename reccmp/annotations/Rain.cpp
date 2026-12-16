@@ -58,6 +58,11 @@
 // LIBRARY: Rain 0x10002f44 SYMBOL
 // _DllMain@12
 
+// GLOBAL: Rain 0x100087e0
+RAIN_DRAW_BUFFER buffer;
+// GLOBAL: Rain 0x1004a1e8
+// ?$S1@?1??DrawDrops@RAIN@@QAEXXZ@4EA
+
 // VTABLE: Rain 0x10007098
 // class RAIN_BASE {};
 // VTABLE: Rain 0x100070c4

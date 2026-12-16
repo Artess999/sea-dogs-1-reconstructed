@@ -6,13 +6,32 @@
 #define RAIN_MAX_DROPS    700
 #define RAIN_MAX_SPLASHES 1000
 
+static inline RAIN_VEC3 MakeVec3(float x, float y, float z)
+{
+    RAIN_VEC3 r;
+    r.x = x;
+    r.y = y;
+    r.z = z;
+    return r;
+}
+
+static inline RAIN_VEC3 operator + (const RAIN_VEC3 &a, const RAIN_VEC3 &b)
+{
+    return MakeVec3(a.x + b.x, a.y + b.y, a.z + b.z);
+}
+
+static inline RAIN_VEC3 operator + (const RAIN_DROP &a, const RAIN_VEC3 &b)
+{
+    return MakeVec3(a.x + b.x, a.y + b.y, a.z + b.z);
+}
+
 // The drop mesh is built into a pair of module-local buffers. The reference
 // leaves an unreferenced 8-byte slot between the vertices and the triangles;
 // keep the slot so the buffers sit at the module's .data offsets.
 struct RAIN_DRAW_BUFFER
 {
     RAIN_VERTEX vertices[RAIN_MAX_DROPS * 8];   // 700 * 8 * 40 = 0x36B00
-    dword gap[2];                               // +0x36B00, unreferenced
+    dword unk_36B00[2];                         // +0x36B00 .. +0x36B07, unreferenced slot
     RAIN_TRI triangles[RAIN_MAX_DROPS * 4];     // 700 * 4 * 16 = 0xAF00
     ~RAIN_DRAW_BUFFER() {}
 };
@@ -79,12 +98,11 @@ dword RAIN::f4(dword delta, dword b)
 
     for (int i = 0; i < m_splashCount; ++i)
     {
-        RAIN_SPLASH splash = m_splashes[i];
-        int frame = (splash.timer * 15) / 400;
+        int frame = (m_splashes[i].timer * 15) / 400;
         if (frame > 15)
             frame = 15;
-        m_service->v11(splash.x, splash.y + 0.01, splash.z, 0.015f,
-                       (dword)m_texture15C, 0.0f, 4, 4, frame);
+        m_service->v11(m_splashes[i].x, m_splashes[i].y + 0.01, m_splashes[i].z,
+                       0.015f, (dword)m_texture15C, 0.0f, 4, 4, frame);
     }
 
     m_service->v27(0x1B, 0);
@@ -101,74 +119,65 @@ void RAIN::DrawDrops()
     RAIN_VERTEX verts[8];
     RAIN_TRI tris[4];
 
-    if (m_dropCount > 0)
+    int count = m_dropCount;
+    if (count > 0)
     {
         int base = 0;
-        for (int i = 0; i < m_dropCount; ++i)
+        for (int i = 0; i < count; ++i)
         {
-            float wx = m_drops[i].x + view.x;
-            float wy = m_drops[i].y + view.y;
-            float wz = m_drops[i].z + view.z;
+            RAIN_DROP drop = m_drops[i];
 
-            verts[0].x = wx;
-            verts[0].y = wy + 0.007f;
-            verts[0].z = wz - 0.0003f;
+            RAIN_VEC3 p0 = drop + view + MakeVec3(0.0f, 0.007f, -0.0003f);
+            verts[0].pos = p0;
             verts[0].u = 0.0f;
             verts[0].v = 0.0f;
             verts[0].color = 0x00555555;
             verts[0].color2 = 0xFF000000;
 
-            verts[1].x = wx;
-            verts[1].y = wy + 0.007f;
-            verts[1].z = wz + 0.0003f;
+            RAIN_VEC3 p1 = drop + view + MakeVec3(0.0f, 0.007f, 0.0003f);
+            verts[1].pos = p1;
             verts[1].u = 1.0f;
             verts[1].v = 0.0f;
             verts[1].color = 0x00555555;
             verts[1].color2 = 0xFF000000;
 
-            verts[2].x = wx;
-            verts[2].y = wy - 0.007f;
-            verts[2].z = wz + 0.0003f;
+            RAIN_VEC3 p2 = drop + view + MakeVec3(0.0f, -0.007f, 0.0003f);
+            verts[2].pos = p2;
             verts[2].u = 1.0f;
             verts[2].v = 1.0f;
             verts[2].color = 0x00555555;
             verts[2].color2 = 0xFF000000;
 
-            verts[3].x = wx;
-            verts[3].y = wy - 0.007f;
-            verts[3].z = wz - 0.0003f;
+            RAIN_VEC3 p3 = drop + view + MakeVec3(0.0f, -0.007f, -0.0003f);
+            verts[3].pos = p3;
             verts[3].u = 0.0f;
             verts[3].v = 1.0f;
             verts[3].color = 0x00555555;
             verts[3].color2 = 0xFF000000;
 
-            verts[4].x = wx - 0.0003f;
-            verts[4].y = wy + 0.007f;
-            verts[4].z = wz;
+            RAIN_VEC3 p4 = drop + view + MakeVec3(-0.0003f, 0.007f, 0.0f);
+            verts[4].pos = p4;
             verts[4].u = 0.0f;
             verts[4].v = 0.0f;
             verts[4].color = 0x00555555;
             verts[4].color2 = 0xFF000000;
 
-            verts[5].x = wx + 0.0003f;
-            verts[5].y = wy + 0.007f;
-            verts[5].z = wz;
+            RAIN_VEC3 p5 = drop + view + MakeVec3(0.0003f, 0.007f, 0.0f);
+            verts[5].pos = p5;
             verts[5].u = 1.0f;
             verts[5].v = 0.0f;
             verts[5].color = 0x00555555;
             verts[5].color2 = 0xFF000000;
 
-            verts[6].x = wx + 0.0003f;
-            verts[6].y = wy - 0.007f;
-            verts[6].z = wz;
+            RAIN_VEC3 p6 = drop + view + MakeVec3(0.0003f, -0.007f, 0.0f);
+            verts[6].pos = p6;
             verts[6].u = 1.0f;
             verts[6].v = 1.0f;
             verts[6].color = 0x00555555;
             verts[6].color2 = 0xFF000000;
 
-            verts[7].x = wx - 0.0003f;
-            verts[7].y = wy - 0.007f;
-            verts[7].z = wz;
+            RAIN_VEC3 p7 = drop + view + MakeVec3(-0.0003f, -0.007f, 0.0f);
+            verts[7].pos = p7;
             verts[7].u = 0.0f;
             verts[7].v = 1.0f;
             verts[7].color = 0x00555555;
@@ -244,11 +253,9 @@ dword RAIN::Realize(dword delta)
             float dx = r * 8.0f - 4.0f;
             r = (float)rand() / 32767.0f;
             float dz = r * 8.0f - 4.0f;
-            RAIN_SPLASH splash;
-            splash.x = view.x + dx;
-            splash.y = view.y + 2.0f;
-            splash.z = view.z + dz;
-            m_splashes[m_splashCount] = splash;
+            m_splashes[m_splashCount].x = view.x + dx;
+            m_splashes[m_splashCount].y = view.y + 2.0f;
+            m_splashes[m_splashCount].z = view.z + dz;
             m_splashes[m_splashCount].y = m_sea->GetHeight(
                 m_splashes[m_splashCount].x,
                 m_splashes[m_splashCount].z);
