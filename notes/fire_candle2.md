@@ -1,7 +1,7 @@
 # Fire_Candle2 - first round record
 
 Status: **IN PROGRESS** (2026-12-17). 18 module functions, all implemented,
-Accuracy **99.57%**, Progress **99.57%**, Implemented 18/18. `datacmp` 0
+Accuracy **99.64%**, Progress **99.64%**, Implemented 18/18. `datacmp` 0
 variables / 0 issues; `verexp` empty; all three vtables 100; Rich set identical
 including counts (`COMPILER-MATCH`). `.rdata` `0x892`, `.data` `0xd40` and
 `.reloc` `0x568` equal the reference; `.text` `0x4702` against `0x4712` (16
@@ -14,7 +14,7 @@ inside the module range `0x10001000 .. 0x1000166f`.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.57%**, Progress **99.57%**, Implemented 18/18 |
+| `reccmp --nolib` | Accuracy **99.64%**, Progress **99.64%**, Implemented 18/18 |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
@@ -24,7 +24,7 @@ inside the module range `0x10001000 .. 0x1000166f`.
 
 Rows at 100: the constructor, every Entity stub, the whole `FIRE_CANDLE2_BASE`
 layer, the factory, both deleting destructors, the class destructor,
-`Realize`, `f4` and the three tables. Residue: `ProcessMessage` 0.9226 (`Init`
+`Realize`, `f4` and the three tables. Residue: `ProcessMessage` 0.935 (`Init`
 is 100).
 
 ## Inventory
@@ -50,7 +50,7 @@ crosscheck ok (21 IDA-only). `--check-catalogue` reports no missing module body.
 | 0x10001180 | deleting destructor (class) | `??_EFIRE_CANDLE2@@UAEPAXI@Z` | 100 |
 | 0x100011a0 | `Init` (172 B) | `?Init@FIRE_CANDLE2@@UAEKPAX@Z` | 100 |
 | 0x10001250 | destructor (59 B) | `??1FIRE_CANDLE2@@UAE@XZ` | 100 |
-| 0x10001290 | `ProcessMessage` (593 B) | `?ProcessMessage@FIRE_CANDLE2@@UAEKPAUMESSAGE@@@Z` | 0.9226 |
+| 0x10001290 | `ProcessMessage` (593 B) | `?ProcessMessage@FIRE_CANDLE2@@UAEKPAUMESSAGE@@@Z` | 0.935 |
 | 0x100014f0 | `Realize` (113 B) | `?Realize@FIRE_CANDLE2@@UAEKK@Z` | 100 |
 | 0x10001570 | `f4` (250 B) | `?f4@FIRE_CANDLE2@@UAEKKK@Z` | 100 |
 
@@ -88,9 +88,13 @@ the row drops out of the report).
   idiom is what reproduces the reference `lea edi, [esi+0x560]` scheduled
   before `mov ecx, 0x40`/`or eax, -1` (a second `memset` puts the `lea` after
   them).
-- **`ProcessMessage`** returns -1 on a null message. For `head.type == 0x0E` the
-  three floats at `+0x10` go to the base `m_pos`, the node id is the dword at
-  `+0x1C`, and `SERVICE::v20(id)` gives the frame count. Every frame from
+- **`ProcessMessage`** returns -1 on a null message. The type-0x0E payload is
+  `FIRE_CANDLE2_MESSAGE_0E` at `message + 0x10`: `x`, `y`, `z` and **`id` at
+  +0x0C (= message +0x1C)**. Earlier the source read `message->argument`
+  (`MESSAGE::argument` is +0x14, i.e. `y`) and therefore passed the y value as
+  the node id; `payload->id` is the correct field. For `head.type == 0x0E` the
+  three floats at `+0x10` go to the base `m_pos`, the node id is now
+  `payload->id`, and `SERVICE::v20(id)` gives the frame count. Every frame from
   `SERVICE::v21(&a, &b, id, i)` whose name (at `+0x24`) starts with `"LS"`
   spawns a particle while the count is below 64: the position is the frame
   position at `+0x14` plus `m_pos` (with `+0.01f` on y), the four state bytes
@@ -121,9 +125,12 @@ the row drops out of the report).
 - `Init` 0.9783 -> 100 (2026-12-17): replacing the second `memset` with the
   explicit 64-iteration fill loop above aligns the scheduler order of
   `lea edi, [esi+0x560]` with the reference; every instruction matches.
-- `ProcessMessage` 0.9226: 90 lines against 91. The prologue keeps `message` in
-  `ecx` where the reference uses `eax` (so the null path needs `or eax,-1`
-  instead of reusing `eax`), the `m_pos` cursor is folded into one `lea` instead
-  of the reference's `add eax,0x10`/`add eax,4` pair, and the object fill
-  interleaves the `0.3f`/`2.0f` stores before the position copy instead of
-  between its two halves.
+- `ProcessMessage` 0.935: the semantic fix (`payload->id` at `message +0x1C`
+  instead of `message->argument` at `+0x14`) and writing `obj->b` before
+  `obj->a` leave only codegen form/schedule tie-breaks: the reference walks the
+  payload with a cursor (`eax = message +0x10`, `add eax,4` between the x/y and
+  z/id pairs), while the typed struct uses base displacements; the
+  `m_points[m_664]` store has `lea edx` after `mov eax,[esp+0x1c]` and
+  `mov [edx+4],ecx` after `fstp [esp+0x24]` against our earlier placements.
+  The earlier raw `dword *values` cursor (which produced the reference walk) was
+  removed by the typed-struct cleanup; the remaining difference is form only.

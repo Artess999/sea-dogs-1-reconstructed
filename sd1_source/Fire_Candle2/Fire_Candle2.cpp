@@ -113,7 +113,7 @@ dword FIRE_CANDLE2::ProcessMessage(MESSAGE * message)
         m_pos.y = payload->y;
         m_pos.z = payload->z;
 
-        id = message->argument;   /* +0x1C, the node the frames are read from */
+        id = payload->id;
 
         frames = m_service->v20(id);
 
@@ -152,8 +152,8 @@ dword FIRE_CANDLE2::ProcessMessage(MESSAGE * message)
                         scale.y = 0.36f;
                         scale.z = 0.6f;
 
-                        obj->a = 0.3f;
                         obj->b = 2.0f;
+                        obj->a = 0.3f;
                         obj->pos = frame->pos;
                         obj->scale = scale;
                     }

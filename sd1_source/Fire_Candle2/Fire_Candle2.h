@@ -13,6 +13,7 @@ struct FIRE_CANDLE2_MESSAGE_0E
     float x;                // +0x00 (= message +0x10)
     float y;                // +0x04 (= message +0x14)
     float z;                // +0x08 (= message +0x18)
+    dword id;               // +0x0C (= message +0x1C)
 };
 
 // Fire_Candle2.dll: 64 candle flames spawned from the engine frames named "LS".
