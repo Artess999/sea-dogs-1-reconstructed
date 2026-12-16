@@ -356,6 +356,8 @@ target flag `/Ob2` (`notes/smoke.md`).
 
 `drunkard` had its first pass: 28/28 at 96.87, `datacmp` 25 variables / 0 issues (module string arrays and CRT guard MATCH; module `.data` block 502 B byte-identical to ref), `verexp` empty, all five vtables 100, Rich `LIB-DIFF` (only the linker Rich entry and library counts), audit clean in the module range. Twenty-three rows are exact; the open rows are `DRUNKARD::Init` 0.9875, `DRUNKARD::ProcessMessage` 0.6855, `DRUNKARD::Realize` 0.6676, `DRUNKARD::LoadAnimSet` 0.8399 and `DRUNKARD_FILE::Open` 0.9444 (compiler register/scheduling/stack tie-breaks). `.data` `0x2338` against `0x2418` is CRT date-string closure; `.text` `0x7d2c` against `0x7d1c`. Target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow` (`notes/drunkard.md`).
 
+`CinemaSun` had its first pass: 17/17 at 94.81 (16 inventory module bodies plus the reference's own module-defined `_DllMain@12`, as in `DemoLogic`), `datacmp` 12 variables / 0 issues, `verexp` empty, both vtables 100, Rich `LIB-DIFF` (one reference-only library entry), audit clean in the module range. Fourteen rows are exact; open rows are `CINEMASUN::ProcessMessage` 0.6513, `CINEMASUN::Apply` 0.7924 and `CINEMASUN::LoadWeatherIni` 0.6739 (compiler register/slot/frame tie-breaks). `.text` `0x5f86` against `0x5fe6`, `.rdata`/`.data` equal; flags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow` (`notes/cinemasun.md`).
+
 `ADDRESS_MAKER` is **closed**: 24/24, `reccmp --nolib` 100.00 / 100.00,
 `datacmp` 2 variables / 0 issues (`g_addrTypes`, `g_widget` both MATCH),
 `verexp` empty, all three vtables 100, Rich `LIB-DIFF` (module objects match;
