@@ -214,52 +214,52 @@ dword DAMAGE::f4(dword delta, dword vp_ind)
         m_service->s27(20, 4);
         m_service->s35(m_matrix);
 
-        DAMAGE_VIEW * view =
+        DAMAGE_VIEW * viewInfo =
             (DAMAGE_VIEW *)m_api->v75((dword)m_api->v73(vp_ind));
+        int i;
         if (!m_164)
             m_164 = (DAMAGE_ENTITY *)m_api->v40(m_api->v86(m_id));
 
-        DAMAGE_ENTITY * target = m_164;
-        if (target)
+        if (m_164)
         {
-            float distSq = (view->m_20 - target->m_148) *
-                               (view->m_20 - target->m_148) +
-                           (view->m_18 - target->m_140) *
-                               (view->m_18 - target->m_140);
-            float dist = (float)sqrt(distSq);
-            int idx = (int)(dist * 255.0f);
-            if ((dword)idx > 0xFFFF)
-                idx = 0xFFFF;
-            dword c = m_colorRamp[idx];
-            dword v = (c * c) >> 8;
-            dword color = v | ((v | (v << 8)) << 8);
-            for (int i = 0; i < 48; ++i)
-                m_vertices[i].color = color;
+            float dist = sqrtf(
+                (viewInfo->m_20 - m_164->m_148) *
+                    (viewInfo->m_20 - m_164->m_148) +
+                (viewInfo->m_18 - m_164->m_140) *
+                    (viewInfo->m_18 - m_164->m_140));
+            dword vertexColor = (dword)(int)(dist * 255.0f);
+            if (vertexColor > 0xFFFF)
+                vertexColor = 0xFFFF;
+            vertexColor = m_colorRamp[vertexColor];
+            vertexColor = (vertexColor * vertexColor) >> 8;
+            vertexColor = vertexColor | ((vertexColor | (vertexColor << 8)) << 8);
+            for (i = 0; i < 48; ++i)
+                m_vertices[i].color = vertexColor;
         }
         else
         {
-            for (int i = 0; i < 48; ++i)
+            for (i = 0; i < 48; ++i)
                 m_vertices[i].color = 0xFFFFFF;
         }
 
-        for (int j = 0; j < 16; ++j)
+        for (i = 0; i < 16; ++i)
         {
-            if (m_stains[j].m_state & 0x80000000)
+            if (m_stains[i].m_state & 0x80000000)
             {
                 float factor =
-                    1.0f - m_stains[j].m_invDuration * m_stains[j].m_elapsed;
+                    1.0f - m_stains[i].m_invDuration * m_stains[i].m_elapsed;
                 if (factor > 1.0f)
                     factor = 1.0f;
                 else if (factor < 0.0f)
                     factor = 0.0f;
 
-                dword base = 3 * m_stains[j].m_group;
-                m_vertices[base + 0].color =
-                    ScaleColor(m_vertices[base + 0].color, factor);
-                m_vertices[base + 1].color =
-                    ScaleColor(m_vertices[base + 1].color, factor);
-                m_vertices[base + 2].color =
-                    ScaleColor(m_vertices[base + 2].color, factor);
+                dword vertexBase = 3 * m_stains[i].m_group;
+                m_vertices[vertexBase + 0].color =
+                    ScaleColor(m_vertices[vertexBase + 0].color, factor);
+                m_vertices[vertexBase + 1].color =
+                    ScaleColor(m_vertices[vertexBase + 1].color, factor);
+                m_vertices[vertexBase + 2].color =
+                    ScaleColor(m_vertices[vertexBase + 2].color, factor);
             }
         }
 
