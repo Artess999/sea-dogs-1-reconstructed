@@ -372,6 +372,8 @@ target flag `/Ob2` (`notes/smoke.md`).
 
 `AlphaBlender` had its first pass: 36/36 at 92.92, `datacmp` 1 variable / 0 issues (`g_service` MATCH), `verexp` empty, all four vtables 100, Rich `COMPILER-MATCH`, audit clean in the module range. Twenty-seven rows exact; nine are compiler codegen/register/FPU tie-breaks (`CreateEntity` 0.5789, `ProcessMessage` 0.5659, `f4` 0.7113, `AddSegment` 0.9303, `Load` 0.9831 effective 100, `SetMatrix` 0.6897, `AddRecord` 0.7218, `BuildRenderList` 0.7313, `SortEntries` 0.5231). `.rdata` equal, `.data` `0xd18` vs `0xd38` (CRT closure); flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow` (`notes/alphablender.md`).
 
+`sea` had its first pass: 24/24 at 92.52, `datacmp` 15 variables / 0 issues, `verexp` empty, all three vtables 100, Rich `COMPILER-MATCH`, audit clean in the module range. Sixteen rows exact; eight residues are `Init` 0.8731, `f4` 0.3711 (dead `rdtsc` read omitted; named `SEA_TRACE_HIT` outputs replace the forbidden dummy variable), `Realize` 0.7817, `BuildWaveTables` 0.6532, `GenerateCosTable` 0.9756, `WaveHeight` 0.7963, `ProcessMessage` 0.7754, `SEA_MATRIX::Build` 0.9790. `.rdata` equal; default target flags, 3 TUs (`notes/sea.md`).
+
 `ADDRESS_MAKER` is **closed**: 24/24, `reccmp --nolib` 100.00 / 100.00,
 `datacmp` 2 variables / 0 issues (`g_addrTypes`, `g_widget` both MATCH),
 `verexp` empty, all three vtables 100, Rich `LIB-DIFF` (module objects match;
