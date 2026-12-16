@@ -660,33 +660,51 @@ void DAMAGE::RestoreStain(long geoID, dword state)
     }
 }
 
+static __inline DAMAGE_VEC3 MakeEdge(TSET_VERTEX * to, TSET_VERTEX * from)
+{
+    return DAMAGE_VEC3(to->x - from->x, to->y - from->y,
+                       to->z - from->z);
+}
+
+static __inline DAMAGE_VEC3 MakeCross(DAMAGE_VEC3 & x, DAMAGE_VEC3 & y)
+{
+    DAMAGE_VEC3 r;
+    r.x = x.y * y.z - x.z * y.y;
+    r.y = x.z * y.x - x.x * y.z;
+    r.z = x.x * y.y - x.y * y.x;
+    return r;
+}
+
+static __inline void Normalize(DAMAGE_VEC3 & v)
+{
+    float len = (float)sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+    float inv = 1.0f / len;
+    v.x *= inv;
+    v.y *= inv;
+    v.z *= inv;
+}
+
+static __inline void AddNormal(TSET_VERTEX * v, DAMAGE_VEC3 & n)
+{
+    v->x += n.x;
+    v->y += n.y;
+    v->z += n.z;
+}
+
 void DAMAGE::MoveByNormal(UINT iTrg)
 {
     try
     {
-        TSET_VERTEX * p0 = &m_vertices[3 * iTrg + 0];
-        TSET_VERTEX * p1 = &m_vertices[3 * iTrg + 1];
-        DAMAGE_VEC3 a = MakeVec3(p1->x - p0->x, p1->y - p0->y,
-                                 p1->z - p0->z);
-        TSET_VERTEX * p2 = &m_vertices[3 * iTrg + 2];
-        DAMAGE_VEC3 b = MakeVec3(p2->x - p0->x, p2->y - p0->y,
-                                 p2->z - p0->z);
-        DAMAGE_VEC3 n = MakeVec3(a.y * b.z - a.z * b.y,
-                                 a.z * b.x - a.x * b.z,
-                                 a.x * b.y - a.y * b.x);
-        float len = (float)sqrt(n.x * n.x + n.y * n.y + n.z * n.z);
-        n *= 1.0f / len;
-        n *= 0.0001f;
-
-        p0->x += n.x;
-        p0->y += n.y;
-        p0->z += n.z;
-        p1->x += n.x;
-        p1->y += n.y;
-        p1->z += n.z;
-        p2->x += n.x;
-        p2->y += n.y;
-        p2->z += n.z;
+        DAMAGE_VEC3 a = MakeEdge(&m_vertices[3 * iTrg + 1],
+                                 &m_vertices[3 * iTrg + 0]);
+        DAMAGE_VEC3 b = MakeEdge(&m_vertices[3 * iTrg + 2],
+                                 &m_vertices[3 * iTrg + 0]);
+        a = MakeCross(a, b);
+        Normalize(a);
+        a *= 0.0001f;
+        AddNormal(&m_vertices[3 * iTrg + 0], a);
+        AddNormal(&m_vertices[3 * iTrg + 1], a);
+        AddNormal(&m_vertices[3 * iTrg + 2], a);
     }
     catch (int e)
     {

@@ -4,13 +4,13 @@ Status: **IN PROGRESS** (2026-12-16). First pass plus review rework complete:
 **25/25** catalogued module bodies implemented and matched
 (`Implemented == function_count`); `datacmp` **14 variables / 0 issues**;
 `verexp` empty; all **3 vtables 100%**; PE structural audit clean in the
-module code range. Eighteen function rows are exact; seven rows are open
+module code range. Nineteen function rows are exact; six rows are open
 codegen/stack-allocation/source-form residues. `f4` now matches the reference
 exactly (71.32 -> 100) through `sqrtf` expression form, a single
 `vertexColor`/loop `i`, and slot-aligned `viewInfo`/`vertexBase` names.
-`MoveByNormal` now uses the
-clean `DAMAGE_VEC3`/`MakeVec3` by-value helper form and reproduces the
-reference copy chains and FPU operation mix exactly; `ProcessMessage` now uses
+`MoveByNormal` now matches the reference exactly (33.33 -> 100) through the
+inline `MakeEdge`/`MakeCross`/`Normalize`/`AddNormal` helper form;
+`ProcessMessage` now uses
 a typed `DAMAGE_MESSAGE_CURSOR` union, emits the reference sequential
 `add esi,4`/cursor-spill pattern, and its type-14 tail is structured as
 `if (entity) { ... return 1; } return 0;` (64.19 -> 79.73); `FindFreeStain` inverted its final guard to align the reference return layout (82.95 -> 96.59); `SetStain`/`RestoreStain` now use matching
@@ -23,8 +23,8 @@ were added.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **92.56%**, Progress **92.56%**, Implemented **100.00% (25 / 25)** |
-| exact rows | **18 / 25** function rows at 1.0 + **3 / 3** vtables at 100.00% (21 / 28 JSON rows; `CreateEntity` raw `0.9722` displays as `100.00%*`); 7 open rows listed below |
+| `reccmp --nolib` | Accuracy **95.22%**, Progress **95.22%**, Implemented **100.00% (25 / 25)** |
+| exact rows | **19 / 25** function rows at 1.0 + **3 / 3** vtables at 100.00% (22 / 28 JSON rows; `CreateEntity` raw `0.9722` displays as `100.00%*`); 6 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **14 variables, 0 issues**: 12 exception strings + `g_holeTf` + `g_log` |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `DAMAGE_BASE` `0x100080b0`, `Entity` `0x100080dc`, `DAMAGE` `0x10008358` |
@@ -85,7 +85,7 @@ implemented as the overrides `DAMAGE::Realize` (slot 3) and `DAMAGE::f4`
 | 0x10002400 | `FreeStain`: min-group compaction, state clear/counters | `?FreeStain@DAMAGE@@QAEXI@Z` | 74.59 |
 | 0x100025b0 | `FindFreeStain`: free search / full oldest-stain reuse | `?FindFreeStain@DAMAGE@@QAEHXZ` | 96.59 |
 | 0x10002710 | `RestoreStain`: Decode, segment search, CopyVertex x3, random, UV, state | `?RestoreStain@DAMAGE@@QAEXJK@Z` | 66.54 |
-| 0x10002b00 | `MoveByNormal`: cross product, normalize *1e-4, add to 3 vertices | `?MoveByNormal@DAMAGE@@QAEXI@Z` | 33.33 |
+| 0x10002b00 | `MoveByNormal`: cross product, normalize *1e-4, add to 3 vertices | `?MoveByNormal@DAMAGE@@QAEXI@Z` | 100 |
 | 0x10002dc0 | `CopyVertex`: copy position/uv/normals, init colour pair | `?CopyVertex@DAMAGE@@QAEXAAUTSET_VERTEX@@AAUVertex3DF@@@Z` | 100 |
 | 0x10002f09 | CRT `_srand` (called from CreateEntity) | `_srand` | 100 |
 
@@ -210,25 +210,15 @@ Module data:
    `FindFreeStain`, three `CopyVertex` calls, random elapsed/duration/inverse,
    Gram-Schmidt/progress formulas, `MoveByNormal`, state write and counter
    updates match.
-7. **`DAMAGE::MoveByNormal` 33.33 (was 24.91).** Reworked to the clean inline
-   vector-helper form: `DAMAGE_VEC3` with `MakeVec3` returning by value,
-   sequential `n *= 1.0f / len` then `n *= 0.0001f`, and the cross product
-   written through `MakeVec3`. This reproduces the reference's redundant value
-   copy chains (A raw -> copy1 -> copy2 -> copy3, B the same, cross result two
-   copies) and the reference FPU operation mix exactly: 29 `fld`, 24 `fstp`,
-   15 `fmul`, 6 `fsub`, 3 `fsubp`, 9 `fadd`, 2 `faddp`, `fsqrt`, `fdiv`, `wait`
-   and the same vertex-update sequence. Our main body is 162 instructions
-   versus reference 168; the six-instruction difference is the reference's
-   update/pointer spill form (`mov [ebp-AC],eax`, `mov eax,edx`,
-   `mov [ebp-B0],eax`, `mov eax,ecx`, `mov [ebp-B4],eax`, plus the early
-   `mov [ebp-94],eax`) and its associated stack-slot/register layout. Attempts
-   included by-value and const-ref vector operators, direct vs helper
-   construction, pointer declaration permutations (including late `p2`
-   declaration), update-via-alias pointer variables/block scopes and loop
-   update forms; the latter add stores but do not reproduce the register moves
-   without dummy/alias variables or change the unrelated stack layout, so the
-   clean helper version is kept. All arithmetic, constants, fields, copies and
-   handlers are present; the residue is compiler register/spill coloring.
+7. **`DAMAGE::MoveByNormal` 100.00 (resolved, was 33.33).** Reworked to the
+   clean inline helper form: `MakeEdge` returns a `DAMAGE_VEC3` difference for
+   two vertices, `MakeCross` fills a local `DAMAGE_VEC3 r` component-by-
+   component (which gives the reference's left-to-right cross evaluation and
+   register copy chain), `Normalize` scales by `1.0f / len` via a local `inv`,
+   and `AddNormal` adds the resulting vector to a `TSET_VERTEX`. This matches
+   the reference's value-copy chains, stack/register coloring, FPU operand
+   scheduling and all 168 instructions / 41 stack slots slot-for-slot; no
+   residue remains.
 8. **`DAMAGE_BASE`/Entity stubs, `Init`, slot3 Execute, slot4 `f4`, `CodeDamageState`,
    `DecodeDamageState`, `CopyVertex`, `_srand` and vtables**: all exact
    (100.00%). Note `CreateEntity` is rounded `100.00%*` in the console while
@@ -237,8 +227,8 @@ Module data:
 ### Diagnostics outside acceptance
 
 - `.text` is `0x6efa` vs ref `0x6f0a` (-`0x10`); the difference is the
-  remaining `MoveByNormal`/update/stack-slot forms and frame/code-size
-  differences in the open rows.
+  remaining update/stack-slot forms and frame/code-size differences in the
+  open rows.
 - `.rdata` accepted size equals ref (`0x11bf`) and module strings/constants/
   vtable layout matches at the same addresses; only code-pointer values in the
   vtables differ because our functions are at slightly different addresses.
@@ -270,9 +260,8 @@ no missing body; review list is exactly the 9 library markers above.
   layout and the compiler's shared zero-return block. `SetStain`/`RestoreStain` loop forms
   improved to 63.12/66.54; explicit local vertex pointers were tested and were
   worse (50.84/51.38), so base-index addressing is retained. `MoveByNormal`
-  now matches the reference copy chains and all FPU/update operations through
-  the clean `DAMAGE_VEC3`/`MakeVec3` form; only the reference's pointer
-  spill/register-move coloring (6 `mov`s) and stack layout remain.
+  is now exact (100.00) through the inline edge/cross/normalize/update
+  helpers; none of its codegen differences remain.
 - The 15 float constants in `.rdata` are emitted as literal-pool constants
   and left unannotated as `GLOBAL` to keep the codegen matching; `datacmp`
   therefore reports 14 named variables, all 0 issues, while accepted `.rdata`
@@ -281,4 +270,4 @@ no missing body; review list is exactly the 9 library markers above.
   table count to 29 but lower codegen matching due VC6 x87 operand ordering).
 - `g_log` is at `0x1000a810` vs reference `0x1000a820` (`0x10` CRT/BSS
   placement); it matches by name/bytes. `plan.md` and `docs/INDEX.md` carry
-  the updated 90.86 numbers.
+  the updated 95.22 numbers.

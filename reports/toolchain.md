@@ -57,7 +57,7 @@ exist yet, so only the reference side is measured.
 | `FLAG` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
 | `Fly` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `FORT` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 45/44, 0xc1c7b 1/0, 0xe1c83 13/11, 0x131f62 5/3 |
-| `FORT_CANNON` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
+| `FORT_CANNON` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 49/46, 0xa1fe8 70/63, 0xc1c7b 1/0, 0xe1c83 21/18, 0x131f62 5/3 |
 | `FOUNTAIN` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `INTRODUCTION` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `INTRODUCTION_NEW` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
