@@ -38,6 +38,35 @@ struct TSET_VERTEX
     dword color2;   // +0x24
 };
 
+// Three-float helper for the vertex-normal computation. MakeVec3 returns the
+// vector by value, matching the reference copy construction.
+struct DAMAGE_VEC3
+{
+    union
+    {
+        struct { float x, y, z; };
+        float v[3];
+    };
+
+    DAMAGE_VEC3() {}
+    DAMAGE_VEC3(float a) { x = a; y = a; z = a; }
+    DAMAGE_VEC3(float _x, float _y, float _z)
+    {
+        x = _x; y = _y; z = _z;
+    }
+
+    inline DAMAGE_VEC3 & operator *= (float f)
+    {
+        x *= f; y *= f; z *= f;
+        return *this;
+    }
+};
+
+static inline DAMAGE_VEC3 MakeVec3(float x, float y, float z)
+{
+    return DAMAGE_VEC3(x, y, z);
+}
+
 // One entry of the lookup table at +0x904: three vertex indices and the
 // texture handle used for that group.
 struct DAMAGE_SET
@@ -145,20 +174,12 @@ struct DAMAGE_OWNER
     dword m_states[16];     // +0x780 .. +0x7BF
 };
 
-// Message payload used by type 25 (payload starts at +0x10).
-struct DAMAGE_PAYLOAD
+// Typed cursor over the type 25 payload, which starts at message+0x10.
+union DAMAGE_MESSAGE_CURSOR
 {
-    dword m_10;         // +0x10
-    dword m_14;         // +0x14
-    float m_18;         // +0x18
-    float m_1C;         // +0x1C
-    float m_20;         // +0x20
-};
-
-struct DAMAGE_MESSAGE
-{
-    MESSAGE_HEAD head;      // +0x00
-    DAMAGE_PAYLOAD payload; // +0x10
+    dword *words;
+    float *floats;
+    byte *bytes;
 };
 
 // Service interface (engine context returned by v59(v50(n))).

@@ -1,32 +1,38 @@
-# DAMAGE - first pass record
+# DAMAGE - rework record
 
-Status: **IN PROGRESS** (2026-12-16). First pass done: **25/25** catalogued
-module bodies implemented and matched (`Implemented == function_count`);
-`datacmp` **14 variables / 0 issues**; `verexp` empty; all **3 vtables 100%**;
-PE structural audit clean in the module code range. Seventeen function rows are
-exact; eight rows are open codegen/source-form residues (register allocation,
-stack-slot colouring, operand order, address-mode folding and the original
-raw-cursor/redundant-copy forms), with every reference call, branch, field,
-FPU operation and handler present.
+Status: **IN PROGRESS** (2026-12-16). First pass plus review rework complete:
+**25/25** catalogued module bodies implemented and matched
+(`Implemented == function_count`); `datacmp` **14 variables / 0 issues**;
+`verexp` empty; all **3 vtables 100%**; PE structural audit clean in the
+module code range. Seventeen function rows are exact; eight rows are open
+codegen/stack-allocation/source-form residues. `MoveByNormal` now uses the
+clean `DAMAGE_VEC3`/`MakeVec3` by-value helper form and reproduces the
+reference copy chains and FPU operation mix exactly; `ProcessMessage` now uses
+a typed `DAMAGE_MESSAGE_CURSOR` union and emits the reference sequential
+`add esi,4`/cursor-spill pattern; `SetStain`/`RestoreStain` now use matching
+`for` loops and base-index vertex addressing (the explicit local vertex
+pointer variant lowered scores and was reverted). No raw pointer arithmetic,
+dummy variables, volatility, inline assembly, cast chains or `COMMON_H` hacks
+were added.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **88.89%**, Progress **88.89%**, Implemented **100.00% (25 / 25)** |
-| exact rows | **17 / 25** function rows at 1.0 + **3 / 3** vtables at 100.00%; 8 open rows listed below |
+| `reccmp --nolib` | Accuracy **90.24%**, Progress **90.24%**, Implemented **100.00% (25 / 25)** |
+| exact rows | **17 / 25** function rows at 1.0 + **3 / 3** vtables at 100.00% (20 / 28 JSON rows; `CreateEntity` raw `0.9722` displays as `100.00%*`); 8 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **14 variables, 0 issues**: 12 exception strings + `g_holeTf` + `g_log` |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `DAMAGE_BASE` `0x100080b0`, `Entity` `0x100080dc`, `DAMAGE` `0x10008358` |
-| `.text` | ref **`0x6f0a`**, accepted/analysis **`0x6e3a`** (-`0xd0`; analysis parity `.text 0x6e3a bytes on both sides`) |
+| `.text` | ref **`0x6f0a`**, accepted/analysis **`0x6f2a`** (+`0x20`; analysis parity `.text 0x6f2a bytes on both sides`) |
 | `.rdata` | ref **`0x11bf`**, accepted **`0x11bf`** (analysis **`0x11df`**, +`0x20` debug-directory shift) |
 | `.data` | ref **`0xda0`**, accepted/analysis **`0xda0`**; module `hole.tf` at `0x1000a030` matches bytes, module initialized string/constant block in `.rdata` matches ref bytes at the same addresses; `g_log` BSS is at `0x1000a810` vs ref `0x1000a820` (`0x10` CRT/BSS closure shift) and matches by name |
 | `.reloc` | ref **`0x8bc`**, ours **`0x8b4`** |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, module objects `0x0b/8447` x2) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich **`COMPILER-MATCH`** (all 7 entries identical, 0 ref-only/ours-only) |
 | target row | `tools/recon/targets.json`: `libs` `[]`, cflags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; `/GX-` default emits the reference SEH/catch funclets with the expected C4530 warning (same pattern as FORT) |
-| analysis parity | `.text 0x6e3a bytes on both sides` (`python tools\reccmp\build_debug_vc6.py --target DAMAGE`) |
-| structure audit | module range `0x10001000..0x10002ea0` (first module `FUNCTION` to first `LIBRARY`): **0** spans; all 33 audit spans are CRT/library above the module range (`padding=315B/23s`, `data=93B/3s`, `code=27B/1s`, `unclassified=26B/6s`); `structure_only_strong` empty, one weak outside (`0x10007738`); `blindspots`: `gap-unexplained: 1 (0 with non-padding bytes)`, 0 strong outside-IDA, Ghidra 178 procedures / 153 same-start / 33 IDA-only / 0 Ghidra-only |
-| catalogue | `ref_inventory --check-catalogue`: **25 module bodies, marked, no missing body**; annotation has **25 FUNCTION**, **9 LIBRARY**, **14 GLOBAL**, **3 VTABLE** markers; `annotations_lint.py` clean |
+| analysis parity | `.text 0x6f2a bytes on both sides` (`python tools\reccmp\build_debug_vc6.py --target DAMAGE`) |
+| structure audit | module range `0x10001000..0x10002ea0` (first module `FUNCTION` to first `LIBRARY`): **0** spans; all 33 audit spans are CRT/library above the module range (`padding=315B/23s`, `data=93B/3s`, `code=27B/1s`, `unclassified=26B/6s`); `structure_only_strong` empty, weak outside `0x10007738`; `blindspots`: `gap-unexplained: 1 (0 with non-padding bytes)`, 0 strong outside-IDA, Ghidra 178 procedures / 153 same-start / 33 IDA-only / 0 Ghidra-only |
+| catalogue | `ref_inventory --check-catalogue`: **25 module bodies, marked, no missing body**; annotation has **25 FUNCTION**, **9 LIBRARY**, **14 GLOBAL**, **3 VTABLE** markers; `annotations_lint.py` clean (exit 0) |
 
 ## Inventory and catalogue
 
@@ -66,16 +72,16 @@ implemented as the overrides `DAMAGE::Realize` (slot 3) and `DAMAGE::f4`
 | 0x10001140 | base `f4`: `mov eax,1; ret 8` | `?f4@DAMAGE_BASE@@UAEKKK@Z` | 100 |
 | 0x10001150 | export `CreateEntity`: `srand(GetTickCount()); new DAMAGE` + field init | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 97.22 |
 | 0x100011e0 | `DAMAGE::Init`: log, context 2/3 services, flags `0x51`, `hole.tf`, 16 sets, ramp | `?Init@DAMAGE@@UAEKPAX@Z` | 100 |
-| 0x10001370 | `DAMAGE::ProcessMessage`: type 14 restore loop / type 25 stain | `?ProcessMessage@DAMAGE@@UAEKPAUMESSAGE@@@Z` | 49.65 |
+| 0x10001370 | `DAMAGE::ProcessMessage`: type 14 restore loop / type 25 stain | `?ProcessMessage@DAMAGE@@UAEKPAUMESSAGE@@@Z` | 64.19 |
 | 0x10001570 | slot3 `Execute`: per-stain elapsed/FreeStain loop | `?Realize@DAMAGE@@UAEKK@Z` | 100 |
 | 0x10001660 | slot4 `Realize`: service state, distance ramp, vertex colour/fade, submit | `?f4@DAMAGE@@UAEKKK@Z` | 71.32 |
 | 0x10001b70 | `CodeDamageState` static `__fastcall` | `?CodeDamageState@DAMAGE@@SIKHMM@Z` | 100 |
 | 0x10001cc0 | `DecodeDamageState` static `__fastcall` | `?DecodeDamageState@DAMAGE@@SI_NKAAHAAM1@Z` | 100 |
-| 0x10001db0 | `SetStain`: segment search, query, CopyVertex x3, UV/random, state/owner | `?SetStain@DAMAGE@@QAEXJJJMMM@Z` | 60.34 |
+| 0x10001db0 | `SetStain`: segment search, query, CopyVertex x3, UV/random, state/owner | `?SetStain@DAMAGE@@QAEXJJJMMM@Z` | 63.12 |
 | 0x10002400 | `FreeStain`: min-group compaction, state clear/counters | `?FreeStain@DAMAGE@@QAEXI@Z` | 74.59 |
 | 0x100025b0 | `FindFreeStain`: free search / full oldest-stain reuse | `?FindFreeStain@DAMAGE@@QAEHXZ` | 82.95 |
-| 0x10002710 | `RestoreStain`: Decode, segment search, CopyVertex x3, random, UV, state | `?RestoreStain@DAMAGE@@QAEXJK@Z` | 58.56 |
-| 0x10002b00 | `MoveByNormal`: cross product, normalize *1e-4, add to 3 vertices | `?MoveByNormal@DAMAGE@@QAEXI@Z` | 24.91 |
+| 0x10002710 | `RestoreStain`: Decode, segment search, CopyVertex x3, random, UV, state | `?RestoreStain@DAMAGE@@QAEXJK@Z` | 66.54 |
+| 0x10002b00 | `MoveByNormal`: cross product, normalize *1e-4, add to 3 vertices | `?MoveByNormal@DAMAGE@@QAEXI@Z` | 33.33 |
 | 0x10002dc0 | `CopyVertex`: copy position/uv/normals, init colour pair | `?CopyVertex@DAMAGE@@QAEXAAUTSET_VERTEX@@AAUVertex3DF@@@Z` | 100 |
 | 0x10002f09 | CRT `_srand` (called from CreateEntity) | `_srand` | 100 |
 
@@ -110,6 +116,12 @@ Key layouts:
 - `DAMAGE_SERVICE`: +0x18 texture load, +0x1C model object, +0x34 submit
   render info, +0x54 segment lookup, +0x6C render state, +0x74 ramp owner,
   +0x8C matrix.
+- `DAMAGE_VEC3` (local helper in `DAMAGE.h`) is a 12-byte union of
+  `{float x,y,z}` and `float v[3]` with constructors and inline `operator *=`;
+  `MakeVec3(x,y,z)` returns it by value. It is used only by `MoveByNormal`.
+- `DAMAGE_MESSAGE_CURSOR` replaces the old `DAMAGE_PAYLOAD`/`DAMAGE_MESSAGE`
+  structs: a union of `dword *words`, `float *floats` and `byte *bytes` over the
+  type-25 payload starting at `message->reserved` (+0x10).
 
 Module data:
 
@@ -133,84 +145,92 @@ Module data:
   `b_damage.cpp`; accepted `.rdata` has the same 3-table layout (`0x100080b0`,
   `0x100080dc`, `0x10008358`) and all vtable rows are 100%.
 
-## Residues (codegen/source-form, all statements present)
+## Residues (codegen/stack-allocation/source-form, all statements present)
 
-1. **`CreateEntity` 97.22.** Only instruction-order difference: reference emits
-   `push edi` before the `DAMAGE_BASE` ctor call, ours after it; same allocation,
-   ctor call, field initialization (`m_164`, stains, value, render info) and
-   return paths.
-2. **`DAMAGE::ProcessMessage` 49.65.** Reference's original signature is
-   `ProcessMessage(BYTE* pData)` and advances a byte pointer through the
-   payload, spilling the cursor after every 4-byte read (~20 extra
-   `add esi,4`/`mov [ebp-2C],esi` instructions), and assigns `this` to `edi`
-   with the payload cursor in `esi`; ours uses the clean typed
-   `DAMAGE_PAYLOAD` struct (same offsets +0x10..+0x20), with `this` in `esi` and
-   the payload pointer in `edi`, plus permuted stack slots/frame `0x48` vs
-   `0x44`. Every branch (`type != 14`, `type == 25 && rand() <= 2000`,
-   `command == m_20`, non-negative sobj/trg, `geoID != -1`, 16-iteration
-   `RestoreStain` loop), call (`v40`, `SetStain`, `RestoreStain`), and field
-   offset matches. Raw byte-pointer arithmetic is forbidden by the matching
-   style rules, so the cursor spills cannot be reproduced without dummy state.
-3. **`DAMAGE::f4` (reference slot4 Realize) 71.32.** Reference body 1294 B,
-   ours 0x52C main+EH. Same sequence of service state calls (`s27` 22/28/14/3/
-   15/27/21/19/20, `s35` matrix), `v73/v75/v86/v40` calls, distance ramp and 48
-   colour writes, active-stain fade (clamp to [0,1], unrolled 3-vertex RGB
-   scaling via the inline `ScaleColor`), and closing `s13`/`s27` calls. All
-   remaining differences are stack-slot numbering/register roles in the
-   unrolled scalar temporaries and loop index slots (reference frame `0xA4`
-   vs ours slightly larger due to separate temps for three inlined
-   `ScaleColor` blocks).
-4. **`DAMAGE::SetStain` 60.34.** Frame/stack-slot ordering differs (reference
-   keeps several pointer/geometry slots at `0x24/0xD0/0xDC/0x30/0xB4/0xD4`,
-   ours remaps them); remaining differences are register allocation, local
-   declaration order, address-mode folding of `m_vertices[base+k]` versus the
-   reference pointer plus constant displacement, and operand materialization in
-   the FPU math. All `FindFreeStain`, `s21` segment loop/post-loop checks,
-   `s07`/query `__stdcall` call, `CodeDamageState` checks, three `CopyVertex`
-   calls, random duration/elapsed/inverse, matrix transform, Gram-Schmidt
-   UV/projection math, `MoveByNormal`, state/owner save and counter updates
-   are present.
-5. **`DAMAGE::FreeStain` 74.59.** Same 88-instruction logic (reference 419 B,
-   ours 416 B): active-test, 16-slot min-group scan, three 40-byte `rep movsd`
-   vertex copies, group update, state/owner clear and count decrements. Only
-   register allocation differs: reference keeps parameter in `esi` and loop
-   index in `edx` and spills indices to `[ebp-0x14]/[ebp-0x18]`, ours has
-   `edx`/`esi` swapped and index slots `[ebp-0x18]/[ebp-0x14]`.
-6. **`DAMAGE::FindFreeStain` 82.95.** Exact 338-byte size both sides. Free
-   branch loop uses `eax`/`edx`, full branch uses `edx`/`edi`; only stack-slot
-   permutation (`free index` `[ebp-0x14]` vs `[ebp-0x20]`, full best/loop
-   `[ebp-0x1c]/[ebp-0x20]` vs `[ebp-0x14]/[ebp-0x1c]`) and final
-   `jne`/`je` return-branch layout differ. All state tests, group assignment,
-   max-elapsed scan (strict `>`), and `0.6 * duration <= elapsed` check match.
-7. **`DAMAGE::RestoreStain` 58.56.** Frame/stack-slot ordering and register
-   allocation differ from the reference's 5 pre-loop zeroed locals and
-   pointer-based vertex offsets; control flow and all operations match:
-   `DecodeDamageState`, `total > trg` segment loop and `m_0C - total + trg`
-   index calculation, `FindFreeStain`, 3 `CopyVertex` calls, two random
-   duration/elapsed formula and inverse, Gram-Schmidt/progress formulas,
-   `MoveByNormal`, state write and counter increments. No missing call,
-   branch or field.
-8. **`DAMAGE::MoveByNormal` 24.91.** Reference main body is 333 B and contains
-   ~55 extra instructions that copy the 3-float local vectors A, B and N
-   through multiple stack temporaries (`mov esi,[ebp-..]; mov [ebp-..],esi`
-   chains: A copied to three slots, B to three, cross product to two, plus
-   pointer-slot spills). Those are value-copy temporaries of the original
-   vector expression/inlined helper form, with no arithmetic effect. Our
-   clean scalar/array version performs the identical A/B subtraction, cross
-   product, sqrt/normalize and `1e-4` scale, then the unrolled 3-vertex
-   additions; all constants, fields and operations are present. Reproducing
-   the redundant copies would require dummy locals, which the style rules
-   forbid; remaining differences are register/scheduling/stack-slot coloring.
+1. **`CreateEntity` 97.22.** Unchanged. Only instruction-order difference:
+   reference emits `push edi` before the `DAMAGE_BASE` ctor call, ours after it;
+   same allocation, ctor call, field initialization (`m_164`, stains, value,
+   render info) and return paths.
+2. **`DAMAGE::ProcessMessage` 64.19 (was 49.65).** Replaced the static
+   `DAMAGE_PAYLOAD` struct with the typed `DAMAGE_MESSAGE_CURSOR` union
+   (`words`/`floats`/`bytes`) and sequential `*cursor.words++` /
+   `*cursor.floats++` reads. This now emits the reference cursor increment and
+   spill sequence (`add esi,4` / `mov [ebp-...,esi]` after every 4-byte read),
+   `this` in `edi`, and the same field offsets +0x10..+0x20. Remaining
+   differences are stack-slot assignment (frame `0x48` vs `0x44`, head/cursor/
+   payload slot ordering), the reference's inline duplicate return-0 epilogues
+   versus our compiler's shared zero-return block, and loop-index slot; every
+   branch, call (`rand`, `v40`, `SetStain`, `RestoreStain`), field access and
+   handler is present. Tried moving all locals to top-of-function declarations
+   with a temporary frame `0x44`; it changed slot placement but lowered the row
+   to 62.16%, so the cleaner local declaration form was kept.
+3. **`DAMAGE::f4` (reference slot4 Realize) 71.32.** Unchanged. Same service
+   state calls (`s27` 22/28/14/3/15/27/21/19/20, `s35` matrix), `v73/v75/v86/v40`
+   calls, distance ramp and 48 colour writes, active-stain fade clamp and
+   unrolled 3-vertex RGB scaling, and closing `s13`/`s27` calls. Remaining
+   differences are stack-slot numbering/register roles in the unrolled scalar
+   temporaries and loop index slots.
+4. **`DAMAGE::SetStain` 63.12 (was 60.34).** Replaced the `for (;;)` +
+   `if (i >= sobj) break;` form with the matching `for (i = 0; i < sobj; ++i)`
+   loop, which improved the row from 60.34% to 63.12% and aligned the loop
+   branch layout. Tried the requested explicit local vertex pointer
+   (`TSET_VERTEX *v = &m_vertices[base]`): the direct
+   `m_vertices[base + k]` indexing already compiles to the reference
+   `this + 40*base` base pointer plus `0x184/0x1ac/0x1d4` displacements, while
+   the explicit `v` form lowered the row to 50.84%, so it was reverted.
+   `DAMAGE_SEGMENT *seg` is already a local pointer. Remaining differences are
+   stack-slot/register allocation, local declaration layout and FPU operand
+   materialization; all calls, segment checks, query, three `CopyVertex` calls,
+   random duration/inverse, matrix/Gram-Schmidt/UV math, `MoveByNormal`,
+   state/owner save and counters match.
+5. **`DAMAGE::FreeStain` 74.59.** Unchanged: same 88-instruction logic
+   (reference 419 B, ours 416 B), active-test, 16-slot min-group scan, three
+   40-byte `rep movsd` vertex copies, group update, state/owner clear and
+   count decrements. Only register allocation differs (`edx`/`esi` loop/index
+   swap and index stack slots).
+6. **`DAMAGE::FindFreeStain` 82.95.** Unchanged: exact 338-byte size both
+   sides. Free branch loop uses `eax`/`edx`, full branch uses `edx`/`edi`; only
+   stack-slot permutation and final `jne`/`je` return-branch layout differ.
+7. **`DAMAGE::RestoreStain` 66.54 (was 58.56).** Replaced the `for (;;)` +
+   `if (total > trg) break;` form with `for (i = 0; total <= trg; ++i)`, which
+   improved the row from 58.56% to 66.54% and aligned the loop check/jump
+   layout. Tried the explicit `TSET_VERTEX *v = &m_vertices[base]` variant:
+   lowered the row to 51.38%, reverted. `DAMAGE_SEGMENT *seg` is already a
+   local pointer; reordered local declarations to match `SetStain` (neutral,
+   kept for consistency). Remaining differences are stack-slot/declaration
+   ordering and FPU operand scheduling; all calls, segment-index calculation,
+   `FindFreeStain`, three `CopyVertex` calls, random elapsed/duration/inverse,
+   Gram-Schmidt/progress formulas, `MoveByNormal`, state write and counter
+   updates match.
+8. **`DAMAGE::MoveByNormal` 33.33 (was 24.91).** Reworked to the clean inline
+   vector-helper form: `DAMAGE_VEC3` with `MakeVec3` returning by value,
+   sequential `n *= 1.0f / len` then `n *= 0.0001f`, and the cross product
+   written through `MakeVec3`. This reproduces the reference's redundant value
+   copy chains (A raw -> copy1 -> copy2 -> copy3, B the same, cross result two
+   copies) and the reference FPU operation mix exactly: 29 `fld`, 24 `fstp`,
+   15 `fmul`, 6 `fsub`, 3 `fsubp`, 9 `fadd`, 2 `faddp`, `fsqrt`, `fdiv`, `wait`
+   and the same vertex-update sequence. Our main body is 162 instructions
+   versus reference 168; the six-instruction difference is the reference's
+   update/pointer spill form (`mov [ebp-AC],eax`, `mov eax,edx`,
+   `mov [ebp-B0],eax`, `mov eax,ecx`, `mov [ebp-B4],eax`, plus the early
+   `mov [ebp-94],eax`) and its associated stack-slot/register layout. Attempts
+   included by-value and const-ref vector operators, direct vs helper
+   construction, pointer declaration permutations (including late `p2`
+   declaration), update-via-alias pointer variables/block scopes and loop
+   update forms; the latter add stores but do not reproduce the register moves
+   without dummy/alias variables or change the unrelated stack layout, so the
+   clean helper version is kept. All arithmetic, constants, fields, copies and
+   handlers are present; the residue is compiler register/spill coloring.
 9. **`DAMAGE_BASE`/Entity stubs, `Init`, slot3 Execute, `CodeDamageState`,
    `DecodeDamageState`, `CopyVertex`, `_srand` and vtables**: all exact
    (100.00%). Note `CreateEntity` is rounded `100.00%*` in the console while
-   the JSON raw value is 0.9722 (one instruction scheduling pair).
+   the JSON raw value is 0.9722.
 
 ### Diagnostics outside acceptance
 
-- `.text` is `0x6e3a` vs ref `0x6f0a` (-`0xd0`); the difference is the
-  redundant `MoveByNormal` copy block, the `ProcessMessage` cursor spills and
-  the remaining frame/stack-slot differences.
+- `.text` is `0x6f2a` vs ref `0x6f0a` (+`0x20`); the difference is the
+  remaining `MoveByNormal`/update/stack-slot forms and frame/code-size
+  differences in the open rows.
 - `.rdata` accepted size equals ref (`0x11bf`) and module strings/constants/
   vtable layout matches at the same addresses; only code-pointer values in the
   vtables differ because our functions are at slightly different addresses.
@@ -226,21 +246,24 @@ Module data:
 `0x10002ea0`), `gap-unexplained: 1` (**0 with non-padding bytes**),
 outside-IDA 1 (**0 strong**), Ghidra 178 procedures / 153 same-start / 33
 IDA-only / 0 Ghidra-only. `structure_audit --module DAMAGE`: module range
-`0x10001000..0x10002ea0` contains **0** span classes; `structure_only_strong`
-empty; one weak structure-only start at `0x10007738` (CRT, outside module
-range). All structural spans are padding/data/unclassified/code in CRT/library
-code or EH metadata above the module range. `annotations_lint.py` clean;
+`0x10001000..0x10002ea0` contains **0** spans; `structure_only_strong` empty;
+one weak structure-only start at `0x10007738` (CRT, outside module range). All
+structural spans are padding/data/unclassified/code in CRT/library code or EH
+metadata above the module range (`padding=315B/23s`, `data=93B/3s`,
+`code=27B/1s`, `unclassified=26B/6s`). `annotations_lint.py` clean (exit 0);
 `ref_inventory --check-catalogue` reports the 25 module bodies all marked and
 no missing body; review list is exactly the 9 library markers above.
 
 ## Review questions for the lead
 
-- ProcessMessage and MoveByNormal are the two rows where the residue is a
-  source-representation difference (typed struct vs original raw byte cursor;
-  clean vector math vs original redundant value copies) rather than pure
-  register/slot allocation. Both follow the style rules (no raw pointer
-  arithmetic, no dummy variables). If exact byte/assembly closure is desired
-  later, those two functions need an accepted exception to the style rules.
+- `ProcessMessage` now uses a typed cursor and matches the sequential
+  increment/spill pattern; remaining differences are stack-slot layout and the
+  compiler's tail-merged zero-return block. `SetStain`/`RestoreStain` loop forms
+  improved to 63.12/66.54; explicit local vertex pointers were tested and were
+  worse (50.84/51.38), so base-index addressing is retained. `MoveByNormal`
+  now matches the reference copy chains and all FPU/update operations through
+  the clean `DAMAGE_VEC3`/`MakeVec3` form; only the reference's pointer
+  spill/register-move coloring (6 `mov`s) and stack layout remain.
 - The 15 float constants in `.rdata` are emitted as literal-pool constants
   and left unannotated as `GLOBAL` to keep the codegen matching; `datacmp`
   therefore reports 14 named variables, all 0 issues, while accepted `.rdata`

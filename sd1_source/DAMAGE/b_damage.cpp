@@ -108,7 +108,7 @@ dword DAMAGE::ProcessMessage(MESSAGE * message)
             return 0;
 
         MESSAGE_HEAD head = message->head;
-        DAMAGE_PAYLOAD * payload = &((DAMAGE_MESSAGE *)message)->payload;
+        DAMAGE_MESSAGE_CURSOR cursor = { &message->reserved };
 
         if (head.type != 14)
         {
@@ -116,13 +116,13 @@ dword DAMAGE::ProcessMessage(MESSAGE * message)
             {
                 if (m_20 == head.command)
                 {
-                    long sobj = payload->m_10;
-                    long trg = payload->m_14;
+                    long sobj = (long)*cursor.words++;
+                    long trg = (long)*cursor.words++;
                     if (sobj >= 0 && trg >= 0)
                     {
-                        float x = payload->m_18;
-                        float y = payload->m_1C;
-                        float z = payload->m_20;
+                        float x = *cursor.floats++;
+                        float y = *cursor.floats++;
+                        float z = *cursor.floats++;
                         entity = (DAMAGE_ENTITY *)m_api->v40(m_20);
                         if (entity)
                         {
@@ -354,15 +354,12 @@ void DAMAGE::SetStain(long geoID, long sobj, long trg, float x, float y, float z
         int i = 0;
         int total = 0;
 
-        for (;;)
+        for (i = 0; i < sobj; ++i)
         {
-            if (i >= sobj)
-                break;
             seg = m_service->s21(&verts, &indices, geoID, i);
             if (!seg || !verts || !indices)
                 return;
             total += seg->m_0C;
-            ++i;
         }
 
         seg = m_service->s21(&verts, &indices, geoID, sobj);
@@ -572,20 +569,17 @@ void DAMAGE::RestoreStain(long geoID, dword state)
         if (!DecodeDamageState(state, trg, tx, ty))
             return;
 
-        DAMAGE_SEGMENT * seg = 0;
         Vertex3DF * verts = 0;
         word * indices = 0;
+        DAMAGE_SEGMENT * seg = 0;
         int total = 0;
         int i = 0;
-        for (;;)
+        for (i = 0; total <= trg; ++i)
         {
-            if (total > trg)
-                break;
             seg = m_service->s21(&verts, &indices, geoID, i);
             if (!seg || !verts || !indices)
                 return;
             total += seg->m_0C;
-            ++i;
         }
 
         int indexInSegment = seg->m_0C - total + trg;
@@ -668,32 +662,29 @@ void DAMAGE::MoveByNormal(UINT iTrg)
 {
     try
     {
-        UINT base = 3 * iTrg;
-        float ax = m_vertices[base + 1].x - m_vertices[base + 0].x;
-        float ay = m_vertices[base + 1].y - m_vertices[base + 0].y;
-        float az = m_vertices[base + 1].z - m_vertices[base + 0].z;
-        float bx = m_vertices[base + 2].x - m_vertices[base + 0].x;
-        float by = m_vertices[base + 2].y - m_vertices[base + 0].y;
-        float bz = m_vertices[base + 2].z - m_vertices[base + 0].z;
+        TSET_VERTEX * p0 = &m_vertices[3 * iTrg + 0];
+        TSET_VERTEX * p1 = &m_vertices[3 * iTrg + 1];
+        DAMAGE_VEC3 a = MakeVec3(p1->x - p0->x, p1->y - p0->y,
+                                 p1->z - p0->z);
+        TSET_VERTEX * p2 = &m_vertices[3 * iTrg + 2];
+        DAMAGE_VEC3 b = MakeVec3(p2->x - p0->x, p2->y - p0->y,
+                                 p2->z - p0->z);
+        DAMAGE_VEC3 n = MakeVec3(a.y * b.z - a.z * b.y,
+                                 a.z * b.x - a.x * b.z,
+                                 a.x * b.y - a.y * b.x);
+        float len = (float)sqrt(n.x * n.x + n.y * n.y + n.z * n.z);
+        n *= 1.0f / len;
+        n *= 0.0001f;
 
-        float nx = ay * bz - az * by;
-        float ny = az * bx - ax * bz;
-        float nz = ax * by - ay * bx;
-        float len = (float)sqrt(nz * nz + ny * ny + nx * nx);
-        float inv = 1.0f / len;
-        nx = nx * inv * 0.0001f;
-        ny = ny * inv * 0.0001f;
-        nz = nz * inv * 0.0001f;
-
-        m_vertices[base + 0].x += nx;
-        m_vertices[base + 0].y += ny;
-        m_vertices[base + 0].z += nz;
-        m_vertices[base + 1].x += nx;
-        m_vertices[base + 1].y += ny;
-        m_vertices[base + 1].z += nz;
-        m_vertices[base + 2].x += nx;
-        m_vertices[base + 2].y += ny;
-        m_vertices[base + 2].z += nz;
+        p0->x += n.x;
+        p0->y += n.y;
+        p0->z += n.z;
+        p1->x += n.x;
+        p1->y += n.y;
+        p1->z += n.z;
+        p2->x += n.x;
+        p2->y += n.y;
+        p2->z += n.z;
     }
     catch (int e)
     {
