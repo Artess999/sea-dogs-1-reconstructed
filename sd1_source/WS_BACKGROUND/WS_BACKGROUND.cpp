@@ -41,10 +41,10 @@ dword WS_BACKGROUND::Init(void * api)
     if (!m_service)
         return 0;
 
-    m_api->v29(&m_width);
-
     m_visible = 1;
     m_level = -1;
+    m_api->v29(&m_width);
+
     m_textOn = 0;
     m_texture0 = (dword)-1;
 
@@ -191,14 +191,11 @@ void WS_BACKGROUND::DrawFrame()
     {
         long width = (long)m_api->v17(m_font, m_text);
 
-        float x = (m_area.right - m_area.left - (float)width) * 0.5f + m_area.left;
-        long half = m_widget->fontHeight / 2;
-
         RECT_F rect;
-        rect.left = x;
+        rect.left = (m_area.right - m_area.left - (float)width) * 0.5f + m_area.left;
         rect.right = m_area.right;
         rect.bottom = m_area.bottom;
-        rect.top = (float)half + m_area.top + 1.0f;
+        rect.top = (float)(m_widget->fontHeight / 2) + m_area.top + 1.0f;
 
         m_api->v23(rect, 0);
         m_api->v21(m_font, &rect, m_text, 0);
@@ -474,6 +471,10 @@ void WS_BACKGROUND::QuadBand()
     m_face3[5].x = m_area.right - (float)m_width * m_k * 0.5f;
     m_face3[5].y = (float)h2 + m_area.top;
 
+    float band_w = (float)m_width * m_k;
+    float band_fw = (float)floor(m_area.right - m_area.left);
+    float band_fh = (float)floor(m_area.bottom - m_area.top);
+
     for (long band = 0; band < 8; ++band)
     {
         RECT_F r;
@@ -482,57 +483,57 @@ void WS_BACKGROUND::QuadBand()
         {
         case 2:
             r.left = 0;
-            r.right = (float)floor(m_area.right - m_area.left);
-            r.bottom = (float)m_width * m_k;
+            r.right = band_fw;
+            r.bottom = band_w;
             r.top = 0;
             r.Offset(m_area.left, m_area.top);
             break;
         case 3:
             r.left = 0;
-            r.right = (float)floor(m_area.right - m_area.left);
-            r.bottom = (float)m_width * m_k;
+            r.right = band_fw;
+            r.bottom = band_w;
             r.top = 0;
             r.Offset(m_area.left, (float)floor(m_area.bottom - (float)m_width * m_k));
             break;
         case 0:
             r.left = 0;
-            r.right = (float)m_width * m_k;
-            r.bottom = (float)floor(m_area.bottom - m_area.top);
+            r.right = band_w;
+            r.bottom = band_fh;
             r.top = 0;
             r.Offset(m_area.left, m_area.top);
             break;
         case 1:
             r.left = 0;
-            r.right = (float)m_width * m_k;
-            r.bottom = (float)floor(m_area.bottom - m_area.top);
+            r.right = band_w;
+            r.bottom = band_fh;
             r.top = 0;
             r.Offset((float)floor(m_area.right - (float)m_width * m_k), m_area.top);
             break;
         case 4:
             r.left = 0;
-            r.right = (float)m_width * m_k;
-            r.bottom = (float)m_width * m_k;
+            r.right = band_w;
+            r.bottom = band_w;
             r.top = 0;
             r.Offset(m_area.left, m_area.top);
             break;
         case 7:
             r.left = 0;
-            r.right = (float)m_width * m_k;
-            r.bottom = (float)m_width * m_k;
+            r.right = band_w;
+            r.bottom = band_w;
             r.top = 0;
             r.Offset(m_area.left, (float)floor(m_area.bottom - (float)m_width * m_k));
             break;
         case 5:
             r.left = 0;
-            r.right = (float)m_width * m_k;
-            r.bottom = (float)m_width * m_k;
+            r.right = band_w;
+            r.bottom = band_w;
             r.top = 0;
             r.Offset((float)floor(m_area.right - (float)m_width * m_k), m_area.top);
             break;
         case 6:
             r.left = 0;
-            r.right = (float)m_width * m_k;
-            r.bottom = (float)m_width * m_k;
+            r.right = band_w;
+            r.bottom = band_w;
             r.top = 0;
             r.Offset((float)floor(m_area.right - (float)m_width * m_k),
                      (float)floor(m_area.bottom - (float)m_width * m_k));
