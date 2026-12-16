@@ -38,6 +38,37 @@ diagnostics (`binequiv`, `order`, `funcover`).
 | Why was a form chosen? | the commit; round logs live in git history |
 | Design and plan | `docs/superpowers/specs/`, `docs/superpowers/plans/` |
 
+## Compiler research references (external, read-only)
+
+Two community repos decompile VC6 itself and model its behavior. They are
+reading hints for residue rows only and never an oracle (rule 2): a hypothesis
+taken from them still has to be reproduced with the real compiler against
+`ref/`. They live outside the tree, are not committed and are not linked in;
+`MSVC6-decomp` is GPL/LGPL decompiler output (does not build), so keep it as a
+reference only.
+
+- `D:\msvc6-research\MSVC6-decomp` (`6d26644`): Ghidra decompilation of the
+  compiler, one C file per function with recovered names/types (names can be
+  wrong). `cl/` driver; `c1/` C front end; `c1xx/` C++ front end;
+  `c2/` back end.
+- `D:\msvc6-research\MSVC6-tooling` (`6235a83`): Rust workspace with
+  `probes/*.c` + `.expect` (documented compiler behavior) and models:
+  `msvc6-model` (frame ordering, emitted data, TU effects), `msvc6-link`
+  (member/object ordering, COMDAT folding, imports sorting), `msvc6-class`,
+  `msvc6-image`, `msvc6-codeview`, `msvc6-pdb`.
+
+Where to look for each residue class:
+
+| Residue | Source |
+|---|---|
+| x87/FPU window, `fld`/`fadd`/`fxch` order, FPU stack slots (`sea`, `twn_fontoms`, `Rain`, `cam_twn`, `FALL`, `l_flare`) | `c2/sched/sched_fp_*`, `sched_*_deps`, `c2/regalloc/allocate_x87_live_ranges.c` |
+| register choice, stack-slot coloring, rematerialization, spills | `c2/regalloc/*` (`choose_register_for_live_range.c`, `global_color_registers.c`, `try_rematerialize_live_range.c`) |
+| frame size / slot order (`0x554` vs `0x558`, `0x59c` vs `0x598`, `0x104` vs `0x108`) | `c2/frame/sort_stack_slots_by_density.c`, `order_stack_object.c`, `pack_stack_slots.c`, `compute_frame_size.c` |
+| ICF survivor name and folded stubs (`f4`/`CreateState`, `Entity::LoadState`) | `c2/emit/coff_comdat_selection_code.c`, `coff_select_comdat_section.c`; `msvc6-link` |
+| `LIB-DIFF`, `.text` padding/order, Rich entries, import sort | `msvc6-link` (member ordering, COMDAT folding, sorting) |
+| inline decisions (`EnsureItemCapacity` in `AlphaBlender`) | `c2/inline/*`, `msvc6-il` |
+| constant/IV/CSE scheduling (`Lightning::GenerateStrike`) | `c2/globopt/*` |
+
 ## Work queue
 
 **First pass: no manual routing, one checkpoint per module.** Until every target
@@ -226,7 +257,10 @@ The generator is the order, not a stored copy of it.
 ## Residues
 
 Per-row evidence lives in `notes/<target>.md`; the live numbers come from
-`reports/reccmp/`.
+`reports/reccmp/`. Compiler tie-break rows may be investigated against the
+external references in `D:\msvc6-research\` (see "Compiler research
+references"); any resulting form change is still measured with `build.ps1` +
+reccmp, never assumed from the decompilation.
 
 | target | open rows |
 |---|---|
