@@ -90,8 +90,8 @@ exist yet, so only the reference side is measured.
 | `shelf` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `SHIP` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `SKIP_TIME` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
-| `sky` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
-| `Smoke` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
+| `sky` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | 0x10000 39/69, 0xa1fe8 49/82, 0xb1fe8 3/8, 0xe1c83 16/27 |
+| `Smoke` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `SPYGLASS` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `SQUAD_CONTROL` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `STATUS` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |

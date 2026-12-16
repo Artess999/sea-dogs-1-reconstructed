@@ -1173,7 +1173,9 @@
       "SMOKE_EXPORTS"
     ],
     "libs": [],
-    "cflags": [],
+    "cflags": [
+      "/Ob2"
+    ],
     "ldflags": []
   },
   "SPYGLASS": {
