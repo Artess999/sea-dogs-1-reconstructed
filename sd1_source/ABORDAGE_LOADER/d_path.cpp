@@ -16,63 +16,54 @@ char g_iniDefault[28];
 
 static const char * __fastcall FindMarker(const char * a1, const char * a2)
 {
-    const char * result;
-    const char * p;
-    const char * start;
+    const char * p = a1;
     const char * saved;
-
-    result = 0;
-    p = a1;
-    if (a1 && a2 && strlen(a1))
+    int len;
+    int mlen;
+    int pos;
+    int n;
+    if (!a1 || !a2)
+        goto fail;
+    saved = a2;
+    if (!strlen(a1))
+        goto fail;
+    len = (int)strlen(a1);
+    mlen = (int)strlen(a2);
+    pos = 0;
+    if (len > 0)
     {
-        int len = (int)strlen(a1);
-        int mlen = (int)strlen(a2);
-        saved = a2;
-        if (len > 0)
+        n = len;
+        do
         {
-            int pos = 0;
-            do
+            const char * start = p;
+            if (*p == *a2)
             {
-                start = p;
-                if (*p == *a2)
+                int j = 0;
+                if (mlen <= 0)
+                    goto found;
+                while (1)
                 {
-                    int j = 0;
-                    if (mlen <= 0)
-                    {
-                        result = p;
+                    if (*p++ != *a2++)
                         break;
-                    }
-                    while (1)
-                    {
-                        char mc = *a2;
-                        char pc = *p;
-                        ++a2;
-                        ++p;
-                        if (pc != mc)
-                            break;
-                        if (++j >= mlen)
-                        {
-                            result = p;
-                            break;
-                        }
-                    }
-                    if (result)
-                        break;
-                    a2 = saved;
-                    p = start;
+                    if (++j >= mlen)
+                        goto found;
                 }
-                ++p;
-                ++pos;
+                a2 = saved;
+                p = start;
             }
-            while (pos < len);
-        }
+            ++p;
+            ++pos;
+        } while (pos < len);
+        goto fail;
     }
-    if (result)
-    {
-        while (*result == 32)
-            ++result;
-    }
-    return result;
+    if (n == 0)
+        goto fail;
+found:
+    while (*p == ' ')
+        ++p;
+    return p;
+fail:
+    return 0;
 }
 
 static const char * __fastcall ExtractToken(const char * src, char * dst,
