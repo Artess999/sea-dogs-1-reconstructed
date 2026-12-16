@@ -12,7 +12,7 @@ reference call, branch, field offset, event and handler present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **90.62%**, Progress **90.62%**, Implemented **100.00% (40 / 40)** |
+| `reccmp --nolib` | Accuracy **90.63%**, Progress **90.63%**, Implemented **100.00% (40 / 40)** |
 | exact rows | **27 / 40** function rows at 1.0 + **6 / 6** vtables at 100.00%; 13 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **51 variables, 0 issues** (all module globals/strings MATCH, including the dead shared parser format constants and `g_default`) |
 | `reccmp-verexp` | empty (exit 0) |
@@ -71,7 +71,7 @@ markers.
 | 0x100016e0 | `ISLAND::Realize` (clip flag update from fort indices) | `?Realize@ISLAND@@UAEKK@Z` | 100 |
 | 0x10001740 | `ISLAND::f5` stub | `?f5@ISLAND@@UAEKKKK@Z` | 100 |
 | 0x10001750 | `ISLAND::ProcessMessage` (25/14/512/513/0x2000) | `?ProcessMessage@ISLAND@@UAEKPAUMESSAGE@@@Z` | 58.45 |
-| 0x100019e0 | `ISLAND::LoadModels` (.def load, model/ship entities, forts, flags) | `?LoadModels@ISLAND@@QAEHXZ` | 56.26 |
+| 0x100019e0 | `ISLAND::LoadModels` (.def load, model/ship entities, forts, flags) | `?LoadModels@ISLAND@@QAEHXZ` | 56.41 |
 | 0x10002270 | `ISLAND::LoadContext` (event 3023, state compare, script list) | `?LoadContext@ISLAND@@QAEXPAD@Z` | 51.83 |
 | 0x10002500 | `ISLAND::FortYouCanEnter` (message, white flags, state sync) | `?FortYouCanEnter@ISLAND@@QAEXXZ` | 68.24 |
 | 0x100026c0 | `ISLAND::FortAssault` (message, flag entities, state sync, strength) | `?FortAssault@ISLAND@@QAEXXZ` | 71.29 |
@@ -157,7 +157,7 @@ markers.
    stack-slot assignment and load scheduling; all five switch arms, all
    events (`512`, `514`, `ss`, `explosion`, `islandhit`), field offsets and
    return values are present.
-6. **`ISLAND::LoadModels` 56.26**: reference uses pointer-walking loops
+6. **`ISLAND::LoadModels` 56.41**: reference uses pointer-walking loops
    (`add edi,0x128` / `add eax,0x14`) and keeps count/this in different
    callee-saved registers; our indexed loops and compiler `strcat(g_defExt)`
    expansion (runtime scan vs ref constant word copy) add ~28 instructions.
