@@ -374,6 +374,10 @@ target flag `/Ob2` (`notes/smoke.md`).
 
 `sea` had its first pass: 24/24 at 92.52, `datacmp` 15 variables / 0 issues, `verexp` empty, all three vtables 100, Rich `COMPILER-MATCH`, audit clean in the module range. Sixteen rows exact; eight residues are `Init` 0.8731, `f4` 0.3711 (dead `rdtsc` read omitted; named `SEA_TRACE_HIT` outputs replace the forbidden dummy variable), `Realize` 0.7817, `BuildWaveTables` 0.6532, `GenerateCosTable` 0.9756, `WaveHeight` 0.7963, `ProcessMessage` 0.7754, `SEA_MATRIX::Build` 0.9790. `.rdata` equal; default target flags, 3 TUs (`notes/sea.md`).
 
+`FORT_CANNON` had its first pass: 35/35 at 89.13, `datacmp` 45 variables / 0 issues, `verexp` empty, all four vtables 100, Rich `LIB-DIFF` (LNK/CRT closure), audit clean in the module range. Twenty rows exact; fifteen residues are compiler codegen tie-breaks (register/stack colouring, address/scheduling form, FP constant reassociation; path helper rows match the ISLAND-family scores). Module data block matches ref; flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy` (`notes/fort_cannon.md`).
+
+`ABORDAGE_LOADER` had its first pass: 50/50 at 95.43, `datacmp` 167 variables / 0 issues (all globals/strings including dead ones MATCH), `verexp` empty, all three vtables 100, Rich `LIB-DIFF` (LNK/CRT closure), audit clean in the module range. Thirty-nine rows are exact; eleven rows are compiler codegen tie-breaks (`NormalizeAngle` 0.7119, `CalcAngle` 0.9429, `InitFace` 0.7500, `Init` 0.9833, `Realize` 0.6809, `f4` 0.9839, `ProcessMessage` 0.6667, `FindMarker` 0.5276, `ExtractToken` 0.5510, path ctor 0.9663, `ResolveIni` 0.9315). Module data block matches ref; flags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow` (`notes/abordage_loader.md`).
+
 `ADDRESS_MAKER` is **closed**: 24/24, `reccmp --nolib` 100.00 / 100.00,
 `datacmp` 2 variables / 0 issues (`g_addrTypes`, `g_widget` both MATCH),
 `verexp` empty, all three vtables 100, Rich `LIB-DIFF` (module objects match;
