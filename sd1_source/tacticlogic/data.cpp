@@ -187,7 +187,7 @@ byte g_padC23C[0x84];
 TACTIC_SHIP g_staticShip;
 char g_goods[128][32];
 char g_items[128][32];
-TACTIC_SHIP * g_ships[16];
+TACTIC_SHIP * g_allShips[16];
 char g_buffer[0x100];
 VAPI * g_toolsApi;
 byte g_padEE64[8];

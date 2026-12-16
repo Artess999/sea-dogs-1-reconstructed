@@ -15,13 +15,13 @@ TACTICLOGIC::~TACTICLOGIC()
     int i;
     for (i = 0; i < 8; i++)
     {
-        if (g_ships[i])
-            delete g_ships[i];
+        if (g_allShips[i])
+            delete g_allShips[i];
     }
     for (i = 0; i < 8; i++)
     {
-        if (g_ships[8 + i])
-            delete g_ships[8 + i];
+        if (g_allShips[8 + i])
+            delete g_allShips[8 + i];
     }
 }
 
@@ -124,7 +124,7 @@ int TACTICLOGIC::ShowResult(int index)
         int i;
         for (i = 0; i < 8; i++)
         {
-            TACTIC_SHIP * u = g_ships[i];
+            TACTIC_SHIP * u = g_allShips[i];
             if (u)
             {
                 v22 += u->m_state.m_518 - u->m_state.m_51C;
@@ -136,7 +136,7 @@ int TACTICLOGIC::ShowResult(int index)
         }
         for (i = 0; i < 8; i++)
         {
-            TACTIC_SHIP * u = g_ships[8 + i];
+            TACTIC_SHIP * u = g_allShips[8 + i];
             if (u)
             {
                 v20 += u->m_state.m_518 - u->m_state.m_51C;
@@ -160,9 +160,9 @@ int TACTICLOGIC::ShowResult(int index)
         sprintf(Buffer, g_fmtD6, v20);
         CreateEditControl(512, Buffer, 480.0f, 235.0f, 200.0f, 28.0f, 0);
 
-        if (g_ships[0] && m_playerCount > 0)
+        if (g_allShips[0] && m_playerCount > 0)
         {
-            sprintf(Buffer, g_fmtDD1, v16, g_ships[0]->m_body.m_1D0);
+            sprintf(Buffer, g_fmtDD1, v16, g_allShips[0]->m_body.m_1D0);
             CreateEditControl(512, Buffer, 390.0f, 260.0f, 200.0f, 28.0f, 0);
         }
         if (m_enemyCount > 0)
@@ -170,10 +170,10 @@ int TACTICLOGIC::ShowResult(int index)
             sprintf(Buffer, g_fmtD7, v17);
             CreateEditControl(512, Buffer, 480.0f, 260.0f, 200.0f, 28.0f, 0);
         }
-        if (m_playerCount > 0 && g_ships[0])
+        if (m_playerCount > 0 && g_allShips[0])
         {
             sprintf(Buffer, g_fmtDD2, v19 / m_playerCount,
-                    g_ships[0]->m_body.m_1CC);
+                    g_allShips[0]->m_body.m_1CC);
             CreateEditControl(512, Buffer, 390.0f, 285.0f, 200.0f, 28.0f, 0);
         }
         if (m_enemyCount > 0)
@@ -201,32 +201,32 @@ dword TACTICLOGIC::Realize(dword delta)
 
         for (i = 0; i < 8; i++)
         {
-            if (g_ships[i] && !((byte)g_ships[i]->m_flags & 1))
+            if (g_allShips[i] && !((byte)g_allShips[i]->m_flags & 1))
             {
-                if (g_ships[i]->m_body.m_handle > 0)
+                if (g_allShips[i]->m_body.m_handle > 0)
                 {
-                    g_api->v83((dword)g_ships[i]->m_body.m_handle);
-                    g_api->v37((dword)g_ships[i]->m_body.m_handle);
+                    g_api->v83((dword)g_allShips[i]->m_body.m_handle);
+                    g_api->v37((dword)g_allShips[i]->m_body.m_handle);
                 }
-                g_ships[i]->m_body.m_handle = -1;
+                g_allShips[i]->m_body.m_handle = -1;
             }
         }
         for (i = 0; i < 8; i++)
         {
-            if (g_ships[8 + i] && !((byte)g_ships[8 + i]->m_flags & 1))
+            if (g_allShips[8 + i] && !((byte)g_allShips[8 + i]->m_flags & 1))
             {
-                if (g_ships[8 + i]->m_body.m_handle > 0)
+                if (g_allShips[8 + i]->m_body.m_handle > 0)
                 {
-                    g_api->v83((dword)g_ships[8 + i]->m_body.m_handle);
-                    g_api->v37((dword)g_ships[8 + i]->m_body.m_handle);
+                    g_api->v83((dword)g_allShips[8 + i]->m_body.m_handle);
+                    g_api->v37((dword)g_allShips[8 + i]->m_body.m_handle);
                 }
-                g_ships[8 + i]->m_body.m_handle = -1;
+                g_allShips[8 + i]->m_body.m_handle = -1;
             }
         }
 
         if (g_fortCannonId > 0)
         {
-            if (g_ships[0])
+            if (g_allShips[0])
             {
                 TACTIC_ENTITY * ent = (TACTIC_ENTITY *)g_api->v40((dword)g_fortCannonId);
                 if (ent)
@@ -234,7 +234,7 @@ dword TACTICLOGIC::Realize(dword delta)
                     TACTIC_SHIP * s = ent->m_50;
                     if (s)
                     {
-                        if (s->m_body.m_1C8 != g_ships[0]->m_body.m_1C8)
+                        if (s->m_body.m_1C8 != g_allShips[0]->m_body.m_1C8)
                             v18 = 0;
                     }
                 }
@@ -243,12 +243,12 @@ dword TACTICLOGIC::Realize(dword delta)
 
         for (i = 0; i < 8; i++)
         {
-            if (g_ships[i] && ((byte)g_ships[i]->m_flags & 2))
+            if (g_allShips[i] && ((byte)g_allShips[i]->m_flags & 2))
                 v3 = 0;
         }
         for (i = 0; i < 8; i++)
         {
-            if (g_ships[8 + i] && ((byte)g_ships[8 + i]->m_flags & 2))
+            if (g_allShips[8 + i] && ((byte)g_allShips[8 + i]->m_flags & 2))
                 v17 = 0;
         }
 
@@ -463,12 +463,12 @@ int TACTICLOGIC::LoadShips()
     int loadedA;
     TACTIC_SHIP ** slot;
 
-    memset(g_ships, 0, 8 * sizeof(TACTIC_SHIP *));
-    memset(g_ships + 8, 0, 8 * sizeof(TACTIC_SHIP *));
+    memset(g_allShips, 0, 8 * sizeof(TACTIC_SHIP *));
+    memset(g_allShips + 8, 0, 8 * sizeof(TACTIC_SHIP *));
 
     loadedA = 0;
     name = m_result.m_shipNamesA[0];
-    slot = g_ships;
+    slot = g_allShips;
     i = 0;
     do
     {
@@ -491,10 +491,10 @@ int TACTICLOGIC::LoadShips()
             field534 = (*slot)->m_state.m_cannonballs;
             strcpy(field534, g_cannonballs1);
             (*slot)->m_body.m_1C8 = m_result.m_130;
-            if (slot > g_ships)
+            if (slot > g_allShips)
             {
                 (*slot)->m_body.m_1C4 = 0;
-                g_ships[0]->AddLink(*slot);
+                g_allShips[0]->AddLink(*slot);
             }
             else
             {
@@ -511,10 +511,10 @@ int TACTICLOGIC::LoadShips()
     }
     while (i < 8);
     if (loadedA > 0)
-        g_ships[0]->m_links[0] = g_ships[0];
+        g_allShips[0]->m_links[0] = g_allShips[0];
 
     name = m_result.m_shipNamesB[0];
-    slot = g_ships + 8;
+    slot = g_allShips + 8;
     i = 0;
     do
     {

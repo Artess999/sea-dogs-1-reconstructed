@@ -406,7 +406,7 @@ extern dword g_resultOwner;
 extern TACTIC_SHIP g_staticShip;
 extern char g_goods[128][32];
 extern char g_items[128][32];
-extern TACTIC_SHIP * g_ships[16];
+extern TACTIC_SHIP * g_allShips[16];
 extern char g_buffer[0x100];
 extern VAPI * g_toolsApi;
 extern dword g_resultShown;

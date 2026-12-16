@@ -433,7 +433,7 @@ char g_goods[128][32];
 // GLOBAL: tacticlogic 0x1000dd20
 char g_items[128][32];
 // GLOBAL: tacticlogic 0x1000ed20
-char * g_ships[16];
+char * g_allShips[16];
 // GLOBAL: tacticlogic 0x1000ed60
 char g_buffer[0x100];
 // GLOBAL: tacticlogic 0x1000ee60
