@@ -16,7 +16,7 @@ present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.35%**, Progress **96.35%**, Implemented **100.00% (50 / 50)** |
+| `reccmp --nolib` | Accuracy **96.43%**, Progress **96.43%**, Implemented **100.00% (50 / 50)** |
 | exact rows | **41 / 50** function rows at 1.0 + **3 / 3** vtables at 100.00%; 9 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **167 variables, 0 issues** (all module globals/strings MATCH, including the dead globals and strings) |
 | `reccmp-verexp` | empty (exit 0) |
@@ -98,7 +98,7 @@ markers.
 | 0x10002eb0 | `ABORDAGE_LOADER_WORLD::LoadSkills` | `?LoadSkills@ABORDAGE_LOADER_WORLD@@QAEHXZ` | 100 |
 | 0x10002fc0 | `ABORDAGE_LOADER_WORLD::LoadIslands` | `?LoadIslands@ABORDAGE_LOADER_WORLD@@QAEHXZ` | 100 |
 | 0x10003100 | `ABORDAGE_LOADER_WORLD::LoadAll` | `?LoadAll@ABORDAGE_LOADER_WORLD@@QAEXXZ` | 100 |
-| 0x10003190 | `FindMarker` (`#` marker / space scanner) | `FindMarker` | 86.23 |
+| 0x10003190 | `FindMarker` (`#` marker / space scanner) | `FindMarker` | 90.36 |
 | 0x10003250 | `ExtractToken` (`#key#` tokenizer) | `ExtractToken` | 55.10 |
 | 0x100032b0 | empty `ABORDAGE_LOADER_PATH` destructor (`ret`) | `??1ABORDAGE_LOADER_PATH@@QAE@XZ` | 100 |
 | 0x100032c0 | `ABORDAGE_LOADER_PATH` ctor (cwd + slash + dirs + interface.ini) | `??0ABORDAGE_LOADER_PATH@@QAE@PBD00@Z` | 96.63 |
@@ -194,15 +194,15 @@ markers.
    head fields copied, null guards, both switch arms (`0x0e` and `0x17`),
    event 2030/3007 calls, id lookups, `sqrt`, both `NormalizeAngle` calls and
    the `angleOffset` pi/zero selection match.
-7. **`FindMarker` 86.23**: clean no-goto source (`if (*p++ != *a2++)`,
-   direct `return p` after the space skip) is 173 bytes / 83 instructions vs
-   reference 177 / 84. The reference shares one `found` exit via a success
-   `goto found` and has a 4-byte spilled-`len` tail block (`mov eax,[var_4];
-   test eax,eax; jz fail`) after `if (len > 0)`; ours cannot share that exit
-   without `goto` and keeps an extra `cmp edi, ebp; jge found` after the
-   mismatch break. Reproducing the reference layout required either
-   `goto found` or an uninitialized codegen-shaping local (`n`, C4700), both
-   rejected under the style guide, so the clean direct-return form is kept.
+7. **`FindMarker` 90.36**: clean `goto` form (`if (*p++ != *a2++)`,
+   `goto found` on `mlen <= 0` and `j >= mlen`, `goto fail` on exhausted
+   loop) is 171 bytes / 83 instructions vs reference 177 / 84. The reference
+   schedules the `pos = 0` store before the `if (len > 0)` `jle` and expands
+   the post-loop `if (len == 0) goto fail` into `mov eax,[var_4];
+   test eax,eax; jz fail` (reading the spilled `len`); ours keeps the store
+   after `jle` and folds the tail into `je fail` reusing flags. Reproducing
+   the 177-byte layout required an uninitialized codegen-shaping local (`n`,
+   C4700), rejected under the style guide, so the clean `goto` form is kept.
 8. **`ExtractToken` 55.10**: lazy callee-save placement (`ebp` pushed before
    the argument guards in ours, after them in reference), loop rotation/
    compare placement, and `ebx/ebp/edx` vs `ebp/edx` local roles; all three
