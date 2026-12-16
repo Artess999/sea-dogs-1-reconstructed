@@ -360,6 +360,8 @@ target flag `/Ob2` (`notes/smoke.md`).
 
 `WSPOPUP` had its first pass: 39/39 at 98.46 (including `RECT_F::Floor` and the font helpers), `datacmp` 45 variables / 0 issues, `verexp` empty, all four vtables 100, Rich `LIB-DIFF` (reference-only linker entries), audit clean in the module range. Thirty-four rows are exact; the open rows are `WSPOPUP_PATH::WSPOPUP_PATH` 0.9721, `WSPOPUP_IDF::Open` 0.9444, `WSPOPUP::Init` 0.6667 (reference retains dead local RECT initializer stack slots; reproducing them would need dummy locals), `WSPOPUP::CheckScroll` 0.8842 and `WSPOPUP::ProcessMessage` 0.9328. Module initialized `.data` block is byte-identical; `.text` `0x8820` against `0x898c` (`notes/wspopup.md`).
 
+`cam_twn` had its first pass: 21/21 at 88.12, `datacmp` 27 variables / 0 issues (including the restored dead module strings `.PAD`, `controls.ini`, `control%d`, `Controls`, `%d,%d,%d,%d,%d` and the two dead `.rdata` function-name strings), `verexp` empty, all three vtables 100, Rich `COUNT-DIFF` (CRT closure only), audit clean in the module range. Thirteen rows are exact; the eight open rows are stack-slot/scheduling/branch tie-breaks (`chaek_free_pos` 0.3532, `xyztoaxay` 0.5200, `Realize` 0.6029, `f5` 0.6644, `CheckZombi` 0.6733, `Find` 0.7778, `ProcessMessage` 0.9144, `Init` 0.9484). Module `.data` and `.rdata` blocks match ref (`notes/cam_twn.md`).
+
 `ADDRESS_MAKER` is **closed**: 24/24, `reccmp --nolib` 100.00 / 100.00,
 `datacmp` 2 variables / 0 issues (`g_addrTypes`, `g_widget` both MATCH),
 `verexp` empty, all three vtables 100, Rich `LIB-DIFF` (module objects match;
