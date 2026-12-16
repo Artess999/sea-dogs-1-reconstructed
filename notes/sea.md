@@ -16,7 +16,7 @@ variables.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **93.49%**, Progress **93.49%**, Implemented **100.00% (24 / 24)** |
+| `reccmp --nolib` | Accuracy **95.18%**, Progress **95.18%**, Implemented **100.00% (24 / 24)** |
 | exact rows | **18 / 24** function rows at 100% + **3 / 3** vtables at 100% (21 / 27 JSON rows); 6 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **15 variables, 0 issues** (all MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
@@ -70,15 +70,15 @@ The class hierarchy matches the reference vtables and slots:
 | 0x10001140 | base `f4`: return 1 | `?f4@SEA_BASE@@UAEKKK@Z` | 100 |
 | 0x10001150 | export `CreateEntity`: `new SEA`, table scale | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10001190 | `SEA::f9`: set saved/message fields | `?f9@SEA@@UAEXKKKKK@Z` | 100 |
-| 0x100011a0 | `SEA::Init`: services, state/vector init, tables, coordinator sync | `?Init@SEA@@UAEKPAX@Z` | 87.31 |
+| 0x100011a0 | `SEA::Init`: services, state/vector init, tables, coordinator sync | `?Init@SEA@@UAEKPAX@Z` | 87.82 |
 | 0x10001530 | `SEA::GetSaved` | `?GetSaved@SEA@@UAEKXZ` | 100 |
 | 0x10001540 | `SEA` scalar deleting destructor | `??_GSEA@@UAEPAXI@Z` | 100 |
 | 0x100015c0 | `SEA::f4`: trace/camera/wave mesh generation, colors, service writes | `?f4@SEA@@UAEKKK@Z` | 37.53 |
-| 0x10002830 | `SEA::Realize`: coordinator state/config/island/direction sync | `?Realize@SEA@@UAEKK@Z` | 78.17 |
-| 0x10002c50 | `SEA::BuildWaveTables`: sum tables, normalise coefficients | `?BuildWaveTables@SEA@@QAEXXZ` | 65.32 |
+| 0x10002830 | `SEA::Realize`: coordinator state/config/island/direction sync | `?Realize@SEA@@UAEKK@Z` | 90.53 |
+| 0x10002c50 | `SEA::BuildWaveTables`: sum tables, normalise coefficients | `?BuildWaveTables@SEA@@QAEXXZ` | 82.03 |
 | 0x10002e70 | `SEA::GenerateCosTable`: 1024-entry cosine table | `?GenerateCosTable@SEA@@QAEXXZ` | 100 |
 | 0x10002f60 | `SEA::WaveHeight`: phase-interpolated wave height | `?WaveHeight@SEA@@UAEMMM@Z` | 100 |
-| 0x10003040 | `SEA::ProcessMessage`: type 14 / type 159 message payloads | `?ProcessMessage@SEA@@UAEKPAUMESSAGE@@@Z` | 77.54 |
+| 0x10003040 | `SEA::ProcessMessage`: type 14 / type 159 message payloads | `?ProcessMessage@SEA@@UAEKPAUMESSAGE@@@Z` | 88.62 |
 | 0x100032d0 | `SEA::SetSaved` | `?SetSaved@SEA@@UAEKK@Z` | 100 |
 | 0x100032f0 | `SEA_MATRIX::Build`: translation/rotation matrix | `?Build@SEA_MATRIX@@QAEXMMMMMMM@Z` | 97.90 |
 
@@ -131,10 +131,10 @@ name differ.
 1. **`SEA_BASE::SEA_BASE`** - now **100%** after replacing three separate
    `unk_104` stores with `memset(unk_104, 0, sizeof(unk_104))` (compiler
    emits the reference `lea ecx,[edx+0x104]` + three `mov`s).
-2. **`SEA::Init` 87.31** - all 13 calls and every store/value match
+2. **`SEA::Init` 87.82** - all 13 calls and every store/value match
    (including the `99999.0f` vector constants and both init loops). Remaining
    differences are VC6 scheduling of the vector-temporary stack slots and
-   register assignment (`eax`/`ecx`/`edx` roles) around the
+   register assignment (`eax`/`ecx`/`edx`/`ebx` roles) around the
    `m_pPhaseOffsets`/`m_pSteps`/`m_pCounts` loops; no missing statement.
 3. **`SEA::f4` 37.53** - largest residue. Ref is ~1247 instructions vs
    ~1180 ours. The reference passes the same stack slot `[ebp-0xC]` for all
@@ -142,7 +142,7 @@ name differ.
    for its float output; our clean `SEA_TRACE_HIT` model uses three distinct
    named dword fields (`hitHandle`, `hitFlags`, `hitParam`) and a six-float
    `surface` block, so the call's stack layout differs slightly (`37.53`
-   now; overall `93.49`; recorded as an intentional source-model residue,
+   now; overall `95.18`; recorded as an intentional source-model residue,
    not a missing statement). One reference `rdtsc` profiling read
    (dead result) is intentionally omitted because inline asm/intrinsics are
    forbidden. The reference's vector cross-product chain is expressed with
@@ -154,21 +154,25 @@ name differ.
    bilinear factor, normal/shade, diffuse/specular colors, post-loop y/color
    smoothing, block index records and service state calls are all present and
    matched.
-4. **`SEA::Realize` 78.17** - all 23 calls match. Color split uses the
-   by-value vector temporaries of the reference (`0x28` stack frame vs ref
-   `0x1c`); the FPU normalisation uses equivalent `fdiv`/`fmul` operand order
-   instead of ref `fdivr`; remaining differences are stack/register scheduling.
-   Coordinator state reads, config table reset/calls, recursive `Realize(1)`,
-   island handle/map reallocation, direction dot check and `SetInt(12, time)`
-   are all present.
-5. **`SEA::BuildWaveTables` 65.32** - 4 calls match; 146 vs 155 instructions;
-   outer-loop register/frame roles differ (the source mirrors the reference
-   pseudo-structure). All summation and coefficient-normalisation loops are
-   present.
-6. **`SEA::ProcessMessage` 77.54** - all 8 calls match; payload cursor uses
-   `SEA_MESSAGE_VALUE *p`; only `add` count 15 vs 14 plus instruction ordering
-   and register assignment differ. Type 14 restore fields and type 159
-   forward fields are complete.
+4. **`SEA::Realize` 90.53** - all 23 calls match. The color split uses
+   direct temporary-vector assignments (`m_color1 = SEA_VEC3(...)`), which
+   gives the reference `0x1c` stack frame; the coordinator branch now also
+   updates `m_time += delta` before `SetInt(12, m_time)` (the reference stores
+   it at `+0x381DC`). Remaining differences are instruction scheduling around
+   the initial state reads, island-origin stores and the normalised direction
+   dot product (`fdiv` vs `fdivr` operand order).
+5. **`SEA::BuildWaveTables` 82.03** - the count `n = count + 1` loop,
+   `j <= count` / `inner >= 1` guards, outer countdown `while (--outer != 0)`
+   and split `v17` multiplication now match the reference loop shapes. The
+   remaining differences are `ebx`/`edi` register roles for the walk/out
+   pointers versus inner loop counters, and `fadd [g_heightSum]` vs the
+   load/add/store form.
+6. **`SEA::ProcessMessage` 88.62** - all 8 calls match; type 159 payload is
+   loaded into locals before the pointer bump, and the config comparison
+   operand order matches. Remaining differences are instruction scheduling and
+   register assignment (`p` pointer/register split, type 14 field stores and
+   island-origin store order). Type 14 restore fields and type 159 forward
+   fields are complete.
 7. **`SEA_MATRIX::Build` 97.90** - all six `sin`/`cos` calls and the matrix
    arithmetic match; one stack-temporary instruction differs (ref `fst
    [esp+0x18]` + reuse vs our `fstp` followed by `fld`).

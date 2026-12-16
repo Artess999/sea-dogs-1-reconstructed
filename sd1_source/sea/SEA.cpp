@@ -154,7 +154,8 @@ void SEA::BuildWaveTables()
 {
     unsigned int i = 0;
     unsigned int count = m_381E8;
-    if (count != (unsigned int)-1)
+    unsigned int n = count + 1;
+    if (n > 0)
     {
         float * angle = m_angles;
         do
@@ -165,7 +166,7 @@ void SEA::BuildWaveTables()
             g_cosWave[i] = cv * m_38208;
             g_sinWave[i] = (float)sin(*(angle - 1)) * m_38208;
         }
-        while (i < count + 1);
+        while (i < n);
     }
 
     float * walk = g_phaseData;
@@ -178,7 +179,7 @@ void SEA::BuildWaveTables()
             g_ampSq[row] = g_amp[row] * g_amp[row] * 0.102040812f;
 
         unsigned int j = 1;
-        if (count != 0)
+        if (j <= count)
         {
             do
             {
@@ -197,19 +198,18 @@ void SEA::BuildWaveTables()
     }
     while (row <= result);
 
-    g_heightSum = 0.0f;
     unsigned int result2 = m_381EC;
-    if (result2 != 0)
+    g_heightSum = 0.0f;
+    if (result2 >= 1)
     {
         float * out = &g_waveCoef[4];
         float * amp = &g_amp[1];
         float * outStart = &g_waveCoef[4];
         unsigned int outer = result2;
-        int last;
         do
         {
             unsigned int inner = m_381E8;
-            if (inner != 0)
+            if (inner >= 1)
             {
                 float * angle = &m_angles[1];
                 float curAmp = *amp;
@@ -233,7 +233,8 @@ void SEA::BuildWaveTables()
                     }
                     float cv = (float)cos(*angle);
                     float v23 = cv;
-                    float v17 = cv * v23 * 0.63661975f * v24;
+                    float v17 = cv * v23 * 0.63661975f;
+                    v17 = v17 * v24;
                     float v18 = (float)pow(v17 + v17, 0.5f);
                     *out = v18;
                     ++out;
@@ -244,12 +245,10 @@ void SEA::BuildWaveTables()
                 while (inner);
             }
             out = outStart + 4;
-            outer = outer - 1;
-            last = (outer == 0);
             ++amp;
             outStart += 4;
         }
-        while (!last);
+        while (--outer != 0);
     }
 
     g_heightAbs = (float)fabs(g_heightSum);
@@ -275,12 +274,12 @@ dword SEA::Init(void * api)
     unk_110 = SEA_VEC3(0.0f, 0.0f, 0.0f);
     unk_128 = SEA_VEC3(0.0f, 0.0f, 0.0f);
     unk_11C = SEA_VEC3(99999.0f, 99999.0f, 99999.0f);
-    unk_134 = 99999.0f;
 
     m_islandHandle = (dword)-1;
     m_islandRow = (dword)-1;
     m_0C = 0x51;
     m_38190 = 0;
+    unk_134 = 99999.0f;
     m_mapWidth = 0;
     m_mapHeight = 0;
     m_pMap = 0;
@@ -378,12 +377,10 @@ dword SEA::Realize(dword delta)
     int c1 = coord->GetInt(4);
     int c2 = coord->GetInt(5);
     m_17C = (float)coord->GetInt(6);
-    SEA_VEC3 col1((float)(c1 >> 16), (float)((c1 >> 8) & 0xFF),
-                  (float)(c1 & 0xFF));
-    SEA_VEC3 col2((float)(c2 >> 16), (float)((c2 >> 8) & 0xFF),
-                  (float)(c2 & 0xFF));
-    m_color1 = col1;
-    m_color2 = col2;
+    m_color1 = SEA_VEC3((float)(c1 >> 16), (float)((c1 >> 8) & 0xFF),
+                        (float)(c1 & 0xFF));
+    m_color2 = SEA_VEC3((float)(c2 >> 16), (float)((c2 >> 8) & 0xFF),
+                        (float)(c2 & 0xFF));
 
     coord->GetVector(0, m_158.v);
 
@@ -447,7 +444,8 @@ dword SEA::Realize(dword delta)
         m_vec = dir * 50.0f;
     }
 
-    coord->SetInt(12, m_time + delta);
+    m_time += delta;
+    coord->SetInt(12, m_time);
     return 1;
     }
 
@@ -512,12 +510,15 @@ dword SEA::ProcessMessage(MESSAGE * message)
     {
         if (head.type != 0x9F)
             return 1;
-        m_381A0 = 1;
-        m_381A4 = p[0].d;
-        m_381A8 = p[1].d;
-        m_381AC = p[2].d;
-        m_381B0 = 0.7f;
+        dword v0 = p[0].d;
+        dword v1 = p[1].d;
+        dword v2 = p[2].d;
         p++;
+        m_381A0 = 1;
+        m_381A4 = v0;
+        m_381A8 = v1;
+        m_381AC = v2;
+        m_381B0 = 0.7f;
         return 1;
     }
 
@@ -534,7 +535,7 @@ dword SEA::ProcessMessage(MESSAGE * message)
     dword cfg = p[0].d;
     p++;
 
-    if (cfg != m_382A4)
+    if (m_382A4 != cfg)
     {
         m_382A4 = cfg;
         g_amp[0] = 0.0f;
