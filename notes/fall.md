@@ -1,0 +1,195 @@
+# FALL - first pass record
+
+Status: **IN PROGRESS** (2026-12-16). First pass done: **15/15**
+catalogued module bodies implemented and matched
+(`Implemented == function_count`); `datacmp` **6 variables / 0 issues**;
+`verexp` empty; all three vtables 100%; Rich `COMPILER-MATCH`; PE structural
+audit clean in the module range. Fourteen function rows and all three tables
+are exact (100.00%); the only open row is `FALL::Realize` **38.73%** (raw,
+effective 100% for this row is not reached yet; all reference calls, fields,
+branches and arithmetic operations have analogs, the remaining gap is
+compiler stack-slot/source-temporary materialisation and x87 scheduling).
+
+## Numbers
+
+| run | value |
+|---|---|
+| `reccmp --nolib` | Accuracy **95.92%**, Progress **95.92%**, Implemented **15 / 15** (`function_count` 15) |
+| exact rows | 14/15 functions at 100.00% + 3 vtables 100%; open row `FALL::Realize` 0.3873 |
+| `reccmp-datacmp --all --verbose` | **6 variables, 0 issues**, all MATCH: `g_sea`, `g_island`, `g_fort`, `g_model`, `g_alphablender`, `g_l` at `0x1000a030..0x1000a05d` |
+| `reccmp-verexp` | empty (exit 0) |
+| `reccmp-vtable` | **3 tables, 100%** (`FALL_BASE` `0x100090a0`, `Entity` `0x100090cc`, `FALL` `0x100090f0`) |
+| `.text` | ref **0x7522**, accepted/analysis **0x7502** (-0x20) |
+| `.rdata` | ref **0x9fd**, accepted **0x9fd** (equal size; analysis `0xa0d` = +0x10 debug directory) |
+| `.data` | ref/accepted/analysis **0x1060** (module strings `sea`, `island`, `fort`, `model`, `alphablender`, `l` at the reference offsets `0x1000a030..0x1000a05f`) |
+| `.reloc` | ref **0x782**, accepted/analysis **0x77e** (-4) |
+| toolchain | VS6 **SP3** (`0x0b/8447` module objects x2) + RTM `VC98\LIB`, `/ML /GX-`; target flag **`/Ow`**; Rich **COMPILER-MATCH**, all 7 entries and counts identical |
+| analysis parity | `.text 0x7502` bytes on both sides (`build_debug_vc6.py --target FALL`) |
+| structure audit | module range `0x10001000..0x1000257f` contains no `code`/`unclassified` span and no strong structure-only start; first audit span is CRT at `0x10002609`; `blindspots`: `gap-unexplained: 1` (0 with non-padding bytes), 0 strong structure-only starts, 1 outside-IDA start (0 strong), Ghidra 128 same-start / 0 Ghidra-only, 154 IDA starts reached / 156 confirmed |
+
+`/Ow` raised `FALL::Realize` 37.94 -> 38.73 (Accuracy 95.86 -> 95.92) and kept
+`.text`/`.rdata`/`.data` sizes unchanged; `/Ow /Ob2` gave the same 38.73 row.
+The default flags (`[]`) also produce a functionally equivalent binary with
+the same sizes and 37.94 on the open row.
+
+## Inventory and catalogue
+
+`ref_inventory.py --target FALL`: **222** bodies, **15 module**, **207
+library**, **0 unknown**; export `0x10001150` is
+`?CreateEntity@@YAPAVEntity@@PAD@Z` (takes the ignored `char *`). The module
+code prefix is `0x10001000..0x1000257f`; the first library body is `??3` at
+`0x10002580`.
+
+The catalogue marks all 15 module bodies, 9 LIBRARY markers (`??3`, `__fpmath`,
+`__cfltcvt_init`, `??2`, `__CIpow`, `_pow`, `__CRT_INIT@12`,
+`__DllMainCRTStartup@12` at the inventory's `DllEntryPoint` address, and
+`_DllMain@12`), 6 GLOBAL string/array markers, and the 3 VTABLE markers.
+`ref_inventory --check-catalogue reccmp\annotations\FALL.cpp` reports no missing
+module body; the review list is exactly the 9 library markers.
+`annotations_lint.py reccmp\annotations\FALL.cpp` is clean.
+
+The catalogue uses the PDB survivor names for the folded Entity/base COMDATs
+(the link order differs from Rain/FORT, so `?f4@Entity` is at `0x10001050`,
+`?Init@Entity` at `0x10001060`, `?ProcessMessage@Entity` at `0x10001070`,
+`?f5@Entity` at `0x10001080`; the shared scalar deleting destructor is
+`??_EFALL@@UAEPAXI@Z`).
+
+| ref address | size | body | catalogue symbol | row |
+|---|---:|---|---|---:|
+| 0x10001000 | 69 | `FALL_BASE` ctor: vptr, zero 0x84/0x104/0x140 blocks, `m_18=1`, `m_10=-1` | `??0FALL_BASE@@QAE@XZ` | 100 |
+| 0x10001050 | 5 | folded Entity `ret 8` zero stub (`f4`/`CreateState`) | `?f4@Entity@@UAEKKK@Z` | 100 |
+| 0x10001060 | 8 | Entity `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEKPAX@Z` | 100 |
+| 0x10001070 | 5 | folded Entity `ret 4` zero stub | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` | 100 |
+| 0x10001080 | 5 | folded Entity `ret 0Ch` zero stub | `?f5@Entity@@UAEKKKK@Z` | 100 |
+| 0x10001090 | 32 | shared Entity/FALL scalar deleting destructor | `??_EFALL@@UAEPAXI@Z` | 100 |
+| 0x100010b0 | 15 | `FALL_BASE::Init`: `m_flags=0x10; return 1` | `?Init@FALL_BASE@@UAEKPAX@Z` | 100 |
+| 0x100010c0 | 5 | folded base `Realize`/`ProcessMessage` (`ret 4`, 0) | `?ProcessMessage@FALL_BASE@@UAEKPAUMESSAGE@@@Z` | 100 |
+| 0x100010d0 | 68 | `FALL_BASE::Set6`: six dwords into `m_values.u[0..5]` | `?Set6@FALL_BASE@@UAEKKKKKKK@Z` | 100 |
+| 0x10001120 | 23 | `FALL_BASE::SetValue`: `m_values.f[index]=value` | `?SetValue@FALL_BASE@@UAEKKM@Z` | 100 |
+| 0x10001140 | 8 | `FALL_BASE::f4`: `mov eax,1; ret 8` | `?f4@FALL_BASE@@UAEKKK@Z` | 100 |
+| 0x10001150 | 41 | `CreateEntity`: `new FALL` (`0x18C`) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
+| 0x10001180 | 140 | `FALL::Init`: store api, ctx-2 service `v59(v50(2))`, flags 0x11, zero `m_vec3` | `?Init@FALL@@UAEKPAX@Z` | 100 |
+| 0x10001210 | 4841 | `FALL::Realize`: neighborhood query, position/velocity integration, 4x4x4 sea/terrain force grid, target scan and collision trace, sink fade/delete | `?Realize@FALL@@UAEKK@Z` | **38.73** |
+| 0x10002500 | 117 | `FALL::ProcessMessage`: type 0x0E copies 8 payload dwords through a dword pointer walk | `?ProcessMessage@FALL@@UAEKPAUMESSAGE@@@Z` | 100 |
+
+Two module TUs: `a_base.cpp` (`FALL_BASE` ctor/methods; shared Entity inline
+stubs as COMDAT) and `b_fall.cpp` (`CreateEntity`, derived `Init`/`Realize`/
+`ProcessMessage`, six `.data` string arrays, static inline vector helpers).
+
+## Object and interface layout
+
+`FALL_BASE : Entity` (0x158 bytes): `+0x004 m_04`, `+0x008 m_08`,
+`+0x00C m_flags`, `+0x010 m_10` (ctor -1), `+0x014 m_14`, `+0x018 m_18`
+(ctor 1), `+0x084 float m_matrix[16]` (zeroed), `+0x104 dword m_104[3]`
+(zeroed), `+0x11C/+0x120/+0x124` extent fields, `+0x140 union m_values`
+(`FALL_VEC3 pos` at `+0x140`, `FALL_VEC3 vel` at `+0x14C`; `f[6]`/`u[6]` for
+`SetValue`/`Set6`).
+
+`FALL : FALL_BASE` (0x18C bytes): `+0x158 dword m_state`, `+0x15C float m_15C`,
+`+0x160 m_vec1`, `+0x16C m_vec2`, `+0x178 m_vec3`, `+0x184 FALL_API *m_api`,
+`+0x188 FALL_SERVICE *m_service`.
+
+The module-local `FALL_API` interface keeps the VAPI vtable spacing (slots
+`+0x14`, `+0x37`, `+0x40`, `+0x42`, `+0x50`, `+0x59`, `+0x85` have real
+signatures; `+0xB4/+0xB8` are consumed through the standard `VAPI_CMD_OF` /
+`VAPI_EVENT_OF` cdecl dispatch macros). `FALL_SERVICE` keeps the context
+service spacing (slots `+0x50`, `+0x54`, `+0x7C`, `+0x80`, `+0x94`). The sea
+object reached through `v40(v42("sea",0))` exposes `GetHeight` at vtable
+`+0x2C`; the target object reached through `v40(targetId)` has flags at `+0x0C`,
+a handle at `+0x10` and its 4x4 matrix at `+0x84`.
+
+## Behaviour
+
+- **Init**: stores api; if null returns 0; resolves context-2 service through
+  `v59(v50(2))`; if null returns 0; sets `m_flags=0x11`; zeroes `m_vec3` via a
+  local zero vector copy; returns 1.
+- **ProcessMessage**: null returns 0; for `head.type == 0x0E` walks the payload
+  dwords from `&message->reserved` into `m_state` (+0x158), `m_vec1`
+  (+0x160..168), `m_vec2` (+0x16C..174), and `m_15C` from the last payload
+  dword; returns 1 for every non-null message.
+- **Realize(delta)**: `dt = delta * 0.001f` (fdiv via the reference's
+  `fild qword` conversion). Calls api `s85(m_04, &scan)`, copies `scan.count`
+  dwords to a `dword ids[256]` local and takes `targetId = ids[1]`. Computes
+  `d2 = dt * m_vec2` and `v1 = dt * m_vec1`; if `m_state & 0x100`, scales
+  `d1.y` by `max(|m_vec2.z|*0.1 - 0.03, 0)` (or `dt*0.05` when zero) and
+  updates `m_vec2.z` with `pow(1.2f, dt) - 1`. Advances `m_values.pos` by
+  `d1`, `m_values.vel` and local `pos` by `d2`; calls service `s37(targetId)`
+  and `s37(m_04)`; resolves `obj = v40(targetId)` (returns -1 if null) and
+  `sea = v40(v42("sea", 0))`.
+  If sea is null or `m_state & 4`, `m_vec1.y -= dt`. Otherwise runs the
+  4x4x4 sample grid over `pt = (i*m_11C, k*m_120, j*m_124) * 2/3 - size`
+  (x/y/z), transforming each sample by the entity matrix and the target
+  object matrix; below sea height adds buoyancy `1/m_15C - m_vec1*3`,
+  cross-products `Cross(pt, axis/m_15C)*10/|size|`,
+  `Cross(pt, localDiff)*30/|size|^2`, and `-m_vec2*5`; above water adds only
+  the unconditional `Cross(pt, -axes)*10/|size|` and gravity `-1` on
+  `accel.y`; scales accumulated vectors by `0.015625` and integrates them with
+  `dt`, zeroing `m_vec2.y`.
+  When `(m_state & 2) == 0`, builds the island/fort/model target list through
+  api `s05`, builds `scanVel` (from `m_values.vel`) and `scanExtent`
+  (`size*8`) and calls service `s31(&pos, &scanVel, &scanExtent, &scanResult,
+  4, targets)`; on success clears obj flag bit 3, loops service `s20/s21`
+  groups and points, transforms points by both matrices and calls service
+  `s32` for a trace fraction, updating `hitPos`, reflecting `m_vec1` against
+  the returned normal and computing `m_vec2` torque from the hit offset;
+  restores the updated vectors and position. Finally sets obj flag bit 3,
+  writes `m_values.pos = pos`, and when `pos.y < -3.0f` looks up
+  `"alphablender"`, emits the `0x10005` `"l"` event for `ids[1..count-1]`
+  (releasing each id) and deletes `m_04` with command `0x0C`. Returns 1.
+
+## Residues
+
+1. **`FALL::Realize` 38.73 (4841-byte reference body, 1141 instructions).**
+   The source was reconstructed with the reference's own vector-operator style
+   (`FALL_VEC3` with inline `+`, `-`, unary `-`, `*`, `/`, `Dot`, `Cross`),
+   which raised the row from 18.99 (scalar source, `.text` 0x40 short) to
+   38.73 and brought `.text` to 0x7502 against 0x7522 (-0x20). All 21 call
+   sites match in order and target offsets: `s85/+0x154`, two `__CIpow` calls,
+   `s37/+0x94` twice, `v40/+0xA0` twice, `v42/+0xA8`, `sea +0x2C`, `s05/+0x14`
+   three times, `s31/+0x7C`, `s20/+0x50`, `s21/+0x54`, `s32/+0x80`,
+   `v42/+0xA8`, `v40/+0xA0`, `VAPI_EVENT_OF +0xB8`, `s37/+0x94`,
+   `VAPI_CMD_OF +0xB4`. The opcode multiset difference is:
+
+   | opcode | ref | ours | delta |
+   |---|---:|---:|---:|
+   | fld | 220 | 200 | -20 |
+   | fstp | 155 | 135 | -20 |
+   | mov | 218 | 244 | +26 |
+   | fadd | 46 | 41 | -5 |
+   | fmul | 161 | 155 | -6 |
+   | fsub | 26 | 25 | -1 |
+   | faddp | 52 | 50 | -2 |
+   | fdiv | 18 | 20 | +2 |
+   | fxch | 13 | 15 | +2 |
+   | fst | 2 | 6 | +4 |
+   | other | - | - | <=4 |
+
+   Total instructions 1125 vs 1141 (-16). The function's frame is `0x554`
+   against the reference `0x558`; the large `ids[256]` array is at the same
+   entry-relative offset `E-0x400` and the `.text` size is within 0x20 bytes.
+   The remaining differences are compiler stack-slot coloring of the vector
+   temporaries (our local layout puts `scan` at `E-0x414` vs reference
+   `E-0x49C`, and the same temporary vectors occupy different slots), x87
+   spill/reload count (20 fewer `fld`/`fstp` pairs, 26 more `mov`s), and
+   instruction scheduling/register roles; no reference call, field offset,
+   branch, constant, handler or arithmetic operation lacks a counterpart.
+   Probes that did not improve the row: scalar-only source 18.99 (`.text`
+   0x7122), explicit named cross-product intermediates 38.50, default flags
+   37.94. The residue is recorded as a compiler code-generation tie-break,
+   not as missing functionality.
+2. **Diagnostics outside acceptance.** `.text` is 0x20 short (`0x7502` vs
+   `0x7522`), `.reloc` 4 bytes short (`0x77e` vs `0x782`); `.rdata` accepted
+   equals the reference size (`0x9fd`) and `.data` equals `0x1060`; Rich is
+   `COMPILER-MATCH` with identical 7 entries/counts.
+
+## Audit
+
+`blindspots --module FALL`: 220 reference procedures, 24 annotated at start,
+0 interior-only, 0 documented-unannotated, 196 blind (all CRT/library at or
+after `0x10002580`), `gap-unexplained: 1` (**0 with non-padding bytes**),
+1 outside-IDA start (0 strong), Ghidra 130 procedures / 128 same-start /
+0 Ghidra-only. `structure_audit --module FALL`: module range
+`0x10001000..0x1000257f` has no `code`/`unclassified`/strong span; the first
+unexplained span is CRT at `0x10002609`; all 48 spans are CRT/library at or
+above `0x10002609` (`padding=3044B/29s`, `data=93B/3s`, `code=2024B/4s`,
+`unclassified=730B/12s`), 0 strong structure-only starts.

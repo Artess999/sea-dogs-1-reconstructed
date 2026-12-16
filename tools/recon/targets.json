@@ -466,7 +466,7 @@
       "FALL_EXPORTS"
     ],
     "libs": [],
-    "cflags": [],
+    "cflags": ["/Ow"],
     "ldflags": []
   },
   "FANTOMS": {

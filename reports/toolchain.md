@@ -46,7 +46,7 @@ exist yet, so only the reference side is measured.
 | `Fakel` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `Fakel2` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `Fakels_Group` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
-| `FALL` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
+| `FALL` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `FANTOMS` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `FIRE` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `FIRE1` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
