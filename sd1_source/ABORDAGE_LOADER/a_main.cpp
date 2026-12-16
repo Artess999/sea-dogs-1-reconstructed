@@ -42,13 +42,13 @@ static double __stdcall CalcAngle(float x1, float y1, float x2, float y2)
     if (dx == g_zeroF)
         return NormalizeAngle((float)(g_zeroF - g_pi));
 
-    double angle = atan2((y1 - y2) / dx, 1.0);
+    double ratio = (y1 - y2) / dx;
     double result;
 
     if (x1 > x2)
-        result = g_piHalf - angle - g_pi;
+        result = g_piHalf - atan(ratio) - g_pi;
     else
-        result = g_threePiHalf - angle - g_pi;
+        result = g_threePiHalf - atan(ratio) - g_pi;
 
     return NormalizeAngle((float)result);
 }

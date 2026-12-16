@@ -3,8 +3,9 @@
 Status: **IN PROGRESS** (2026-12-16). First pass done: **50/50** catalogued
 body rows implemented and matched (`Implemented == function_count`);
 `datacmp` **167 variables / 0 issues**; `verexp` empty; all **3 vtables 100%**;
-PE structural audit clean in the module range. Thirty-nine function rows are
-exact; eleven rows are open compiler codegen tie-breaks (x87 operand/stack
+PE structural audit clean in the module range. Forty function rows are
+exact (`CalcAngle` closed by computing `ratio = (y1 - y2) / dx` and calling
+`atan(ratio)`); ten rows are open compiler codegen tie-breaks (x87 operand/stack
 order, register allocation, lazy callee-save placement, branch scheduling and
 inline-expansion choices), with every reference call, branch, field offset,
 string, event and handler present.
@@ -13,8 +14,8 @@ string, event and handler present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **95.43%**, Progress **95.43%**, Implemented **100.00% (50 / 50)** |
-| exact rows | **39 / 50** function rows at 1.0 + **3 / 3** vtables at 100.00%; 11 open rows listed below |
+| `reccmp --nolib` | Accuracy **95.54%**, Progress **95.54%**, Implemented **100.00% (50 / 50)** |
+| exact rows | **40 / 50** function rows at 1.0 + **3 / 3** vtables at 100.00%; 10 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **167 variables, 0 issues** (all module globals/strings MATCH, including the dead globals and strings) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `ABORDAGE_LOADER` `0x1000a0c8`, `Entity` `0x1000a0ec`, `ABORDAGE_LOADER_IDF` `0x1000a17c` |
@@ -66,7 +67,7 @@ markers.
 | 0x10001080 | Entity scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
 | 0x100010a0 | `ABORDAGE_LOADER` scalar deleting destructor | `??_EABORDAGE_LOADER@@UAEPAXI@Z` | 100 |
 | 0x100010c0 | `NormalizeAngle` (wrap to [0, 2pi)) | `NormalizeAngle` | 71.19 |
-| 0x10001130 | `CalcAngle` (`atan2` + quadrant normalization) | `CalcAngle` | 94.29 |
+| 0x10001130 | `CalcAngle` (`atan` + quadrant normalization) | `CalcAngle` | 100 |
 | 0x100011b0 | `InitFace` (fill 0x20-byte face) | `InitFace` | 75.00 |
 | 0x100011f0 | `ABORDAGE_LOADER::~ABORDAGE_LOADER` | `??1ABORDAGE_LOADER@@UAE@XZ` | 100 |
 | 0x10001230 | `ABORDAGE_LOADER::Init` (services, path, faces, nodes, loaders, event 2030) | `?Init@ABORDAGE_LOADER@@UAEKPAX@Z` | 98.33 |
@@ -166,49 +167,45 @@ markers.
    grouping (`(result + term) + g_twoPi` vs `result + (term + g_twoPi)`).
    Both wrap branches, `__ftol`, and the negative-angle correction are
    present with identical constants.
-2. **`CalcAngle` 94.29**: x87 scheduling of `atan2(..., 1.0)` around the
-   `x1 > x2` compare: reference tests `x1/x2` before `fld1/fpatan`, ours
-   emits `fld1/fpatan` before `fld x1/fcomp`; both branches and both
-   `NormalizeAngle` calls match.
-3. **`InitFace` 75.00**: store order matches reference (color, x, y, u, back,
+2. **`InitFace` 75.00**: store order matches reference (color, x, y, u, back,
    tw, th, v); only the scratch register for loading `y` and `th` differs
    (`edx` vs reference `eax`). All eight fields land at the same offsets.
-4. **`Init` 98.33**: first `InitFace` call schedules the seventh stack
+3. **`Init` 98.33**: first `InitFace` call schedules the seventh stack
    argument push one instruction earlier, and the `width3`/`height3`
    multiply uses `fld [g_three]; fmul [scale]` instead of `fld [scale];
    fmul [g_three]`; every call, field store, node load and event matches.
-5. **`Realize` 68.09**: callee-saved `ebx/edi` are saved at entry instead of
+4. **`Realize` 68.09**: callee-saved `ebx/edi` are saved at entry instead of
    after the `active` guard; `m_world.state` is kept in `ebx` instead of
    `eax`/stack spill; x87 multiply operand order and FPU stack scheduling in
    the fade/geometry/CalcAngle argument block; ternary assignment to
    `angleOffset` uses the inverted branch form; all fade paths, node fields,
    camera event, travel math and entity writes are present.
-6. **`f4` 98.39**: `v73` receives the second argument (`b`) as in reference;
+5. **`f4` 98.39**: `v73` receives the second argument (`b`) as in reference;
    the only difference is the evaluation/push order of the event-3007 call
    (`mov edx, vtable`, `push` and `repne scasb` for `"boarding"` length vs
    reference pushing the ship pointer first and loading the `"boarding"`
    length later).
-7. **`ProcessMessage` 66.67**: `edi` is popped early (ours does not keep a
+6. **`ProcessMessage` 66.67**: `edi` is popped early (ours does not keep a
    callee-saved register through the boarding arm), message-head source/
    command spill slot reuse, FPU scheduling for stop distance/position/sqrt
    and the `CalcAngle` arguments, and ternary `/` branch inversion; all four
    head fields copied, null guards, both switch arms (`0x0e` and `0x17`),
    event 2030/3007 calls, id lookups, `sqrt`, both `NormalizeAngle` calls and
    the `angleOffset` pi/zero selection match.
-8. **`FindMarker` 52.76**: same shared `ISLAND`/`FORT_CANNON` helper residue:
+7. **`FindMarker` 52.76**: same shared `ISLAND`/`FORT_CANNON` helper residue:
    frame `0x0c` vs `0x10`, one extra spill, pointer-role permutation in the
    nested scan and space-skip early-exit coalescing; every `strlen`/marker
    compare/reset path is present (identical to the recorded ISLAND row).
-9. **`ExtractToken` 55.10**: lazy callee-save placement (`ebp` pushed before
+8. **`ExtractToken` 55.10**: lazy callee-save placement (`ebp` pushed before
    the argument guards in ours, after them in reference), loop rotation/
    compare placement, and `ebx/ebp/edx` vs `ebp/edx` local roles; all three
    null guards, delimiter scan, NUL terminator and positive-remaining
    advance are present.
-10. **`ABORDAGE_LOADER_PATH::ABORDAGE_LOADER_PATH` 96.63**: same ISLAND
+9. **`ABORDAGE_LOADER_PATH::ABORDAGE_LOADER_PATH` 96.63**: same ISLAND
     ctor residue: slash copy uses `mov word ptr [ecx+ebx], ax` instead of
     reference `mov word ptr [edi-1], ax`, and the two following `strcat`
     register roles differ; every field and INI path fill identical.
-11. **`ABORDAGE_LOADER_PATH::ResolveIni` 93.15**: early zero-marker branch
+10. **`ABORDAGE_LOADER_PATH::ResolveIni` 93.15**: early zero-marker branch
     uses a separate return block with `xor eax,eax` instead of jumping to
     the shared epilogue, key-copy/GetPrivateProfileStringA register roles,
     and tail `strcpy`/`strlen` schedule under `/Ow`; every `#` split,
