@@ -61,7 +61,7 @@ exist yet, so only the reference side is measured.
 | `FOUNTAIN` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `INTRODUCTION` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `INTRODUCTION_NEW` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
-| `ISLAND` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
+| `ISLAND` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 50/48, 0xa1fe8 68/58, 0xc1c7b 1/0, 0xe1c83 16/14, 0x131f62 7/5 |
 | `ITEM` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `l_flare` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `land_sector` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
