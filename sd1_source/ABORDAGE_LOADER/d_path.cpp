@@ -21,32 +21,34 @@ static const char * __fastcall FindMarker(const char * a1, const char * a2)
     int len;
     int mlen;
     int pos;
-    int n;
     if (!a1 || !a2)
-        goto fail;
+        return 0;
     saved = a2;
     if (!strlen(a1))
-        goto fail;
+        return 0;
     len = (int)strlen(a1);
     mlen = (int)strlen(a2);
     pos = 0;
     if (len > 0)
     {
-        n = len;
         do
         {
             const char * start = p;
             if (*p == *a2)
             {
                 int j = 0;
-                if (mlen <= 0)
-                    goto found;
-                while (1)
+                while (mlen > 0)
                 {
                     if (*p++ != *a2++)
                         break;
                     if (++j >= mlen)
-                        goto found;
+                        break;
+                }
+                if (j >= mlen)
+                {
+                    while (*p == ' ')
+                        ++p;
+                    return p;
                 }
                 a2 = saved;
                 p = start;
@@ -54,15 +56,7 @@ static const char * __fastcall FindMarker(const char * a1, const char * a2)
             ++p;
             ++pos;
         } while (pos < len);
-        goto fail;
     }
-    if (n == 0)
-        goto fail;
-found:
-    while (*p == ' ')
-        ++p;
-    return p;
-fail:
     return 0;
 }
 

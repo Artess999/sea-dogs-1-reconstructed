@@ -3,26 +3,25 @@
 Status: **IN PROGRESS** (2026-12-17). First pass done: **50/50** catalogued
 body rows implemented and matched (`Implemented == function_count`);
 `datacmp` **167 variables / 0 issues**; `verexp` empty; all **3 vtables 100%**;
-PE structural audit clean in the module range. Forty-two function rows are
+PE structural audit clean in the module range. Forty-one function rows are
 exact (`CalcAngle` closed by computing `ratio = (y1 - y2) / dx` and calling
 `atan(ratio)`; `ResolveIni` closed as `void` with no trailing result/strlen,
-the inlined `strcpy` leaves `eax` and callers ignore it; `FindMarker` closed
-with post-increment character comparison and the compiler's spilled-length
-tail test); eight rows are open compiler codegen tie-breaks (x87
-operand/stack order, register allocation, lazy callee-save placement, branch
-scheduling and inline-expansion choices), with every reference call, branch,
-field offset, string, event and handler present.
+the inlined `strcpy` leaves `eax` and callers ignore it); nine rows are open
+compiler codegen tie-breaks (x87 operand/stack order, register allocation,
+lazy callee-save placement, branch scheduling and inline-expansion choices),
+with every reference call, branch, field offset, string, event and handler
+present.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.62%**, Progress **96.62%**, Implemented **100.00% (50 / 50)** |
-| exact rows | **42 / 50** function rows at 1.0 + **3 / 3** vtables at 100.00%; 8 open rows listed below |
+| `reccmp --nolib` | Accuracy **96.35%**, Progress **96.35%**, Implemented **100.00% (50 / 50)** |
+| exact rows | **41 / 50** function rows at 1.0 + **3 / 3** vtables at 100.00%; 9 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **167 variables, 0 issues** (all module globals/strings MATCH, including the dead globals and strings) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `ABORDAGE_LOADER` `0x1000a0c8`, `Entity` `0x1000a0ec`, `ABORDAGE_LOADER_IDF` `0x1000a17c` |
-| `.text` | ref **`0x8b3c`**, accepted/analysis **`0x8a52`** (-`0xea`; analysis parity equal) |
+| `.text` | ref **`0x8b3c`**, accepted/analysis **`0x8a42`** (-`0xfa`; analysis parity equal) |
 | `.rdata` | ref **`0xa98`**, accepted **`0xaa8`** (+`0x10`; constants/vtables block matches, analysis shifts by debug-directory entry) |
 | `.data` | ref virtual **`0x24ed8`**, accepted/analysis **`0x3738`**; module initialized strings/constants/globals block matches the reference byte-for-byte (`datacmp` 167/167), remaining size difference is CRT/library closure |
 | `.reloc` | ref **`0xd16`**, ours **`0x8e0`** |
@@ -99,7 +98,7 @@ markers.
 | 0x10002eb0 | `ABORDAGE_LOADER_WORLD::LoadSkills` | `?LoadSkills@ABORDAGE_LOADER_WORLD@@QAEHXZ` | 100 |
 | 0x10002fc0 | `ABORDAGE_LOADER_WORLD::LoadIslands` | `?LoadIslands@ABORDAGE_LOADER_WORLD@@QAEHXZ` | 100 |
 | 0x10003100 | `ABORDAGE_LOADER_WORLD::LoadAll` | `?LoadAll@ABORDAGE_LOADER_WORLD@@QAEXXZ` | 100 |
-| 0x10003190 | `FindMarker` (`#` marker / space scanner) | `FindMarker` | 100 |
+| 0x10003190 | `FindMarker` (`#` marker / space scanner) | `FindMarker` | 86.23 |
 | 0x10003250 | `ExtractToken` (`#key#` tokenizer) | `ExtractToken` | 55.10 |
 | 0x100032b0 | empty `ABORDAGE_LOADER_PATH` destructor (`ret`) | `??1ABORDAGE_LOADER_PATH@@QAE@XZ` | 100 |
 | 0x100032c0 | `ABORDAGE_LOADER_PATH` ctor (cwd + slash + dirs + interface.ini) | `??0ABORDAGE_LOADER_PATH@@QAE@PBD00@Z` | 96.63 |
@@ -195,12 +194,21 @@ markers.
    head fields copied, null guards, both switch arms (`0x0e` and `0x17`),
    event 2030/3007 calls, id lookups, `sqrt`, both `NormalizeAngle` calls and
    the `angleOffset` pi/zero selection match.
-7. **`ExtractToken` 55.10**: lazy callee-save placement (`ebp` pushed before
+7. **`FindMarker` 86.23**: clean no-goto source (`if (*p++ != *a2++)`,
+   direct `return p` after the space skip) is 173 bytes / 83 instructions vs
+   reference 177 / 84. The reference shares one `found` exit via a success
+   `goto found` and has a 4-byte spilled-`len` tail block (`mov eax,[var_4];
+   test eax,eax; jz fail`) after `if (len > 0)`; ours cannot share that exit
+   without `goto` and keeps an extra `cmp edi, ebp; jge found` after the
+   mismatch break. Reproducing the reference layout required either
+   `goto found` or an uninitialized codegen-shaping local (`n`, C4700), both
+   rejected under the style guide, so the clean direct-return form is kept.
+8. **`ExtractToken` 55.10**: lazy callee-save placement (`ebp` pushed before
    the argument guards in ours, after them in reference), loop rotation/
    compare placement, and `ebx/ebp/edx` vs `ebp/edx` local roles; all three
    null guards, delimiter scan, NUL terminator and positive-remaining
    advance are present.
-8. **`ABORDAGE_LOADER_PATH::ABORDAGE_LOADER_PATH` 96.63**: same ISLAND
+9. **`ABORDAGE_LOADER_PATH::ABORDAGE_LOADER_PATH` 96.63**: same ISLAND
     ctor residue: slash copy uses `mov word ptr [ecx+ebx], ax` instead of
     reference `mov word ptr [edi-1], ax`, and the two following `strcat`
     register roles differ; every field and INI path fill identical.
