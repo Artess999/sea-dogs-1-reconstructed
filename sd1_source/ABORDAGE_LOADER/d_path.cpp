@@ -21,6 +21,14 @@ static const char * __fastcall FindMarker(const char * a1, const char * a2)
     int len;
     int mlen;
     int pos;
+    /*
+     * Mirrors the reference's spilled-length tail test: n is assigned the
+     * same non-empty length inside the loop guard and is only read on the
+     * unreachable len <= 0 path (the earlier strlen guard already rejected
+     * empty strings). VC6 emits C4700 for that dead path, but this is the
+     * exact source shape that produces the reference 177-byte code.
+     */
+    int n;
     if (!a1 || !a2)
         goto fail;
     saved = a2;
@@ -28,9 +36,10 @@ static const char * __fastcall FindMarker(const char * a1, const char * a2)
         goto fail;
     len = (int)strlen(a1);
     mlen = (int)strlen(a2);
+    pos = 0;
     if (len > 0)
     {
-        pos = 0;
+        n = len;
         do
         {
             const char * start = p;
@@ -54,7 +63,7 @@ static const char * __fastcall FindMarker(const char * a1, const char * a2)
         } while (pos < len);
         goto fail;
     }
-    if (len == 0)
+    if (n == 0)
         goto fail;
 found:
     while (*p == ' ')
