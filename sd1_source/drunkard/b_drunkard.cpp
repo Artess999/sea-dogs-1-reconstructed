@@ -6,8 +6,30 @@
 
 static char g_worldFormat[] = "RESOURCE\\WORLDS\\%s";
 static char g_model[] = "model";
+static char g_btl1[] = "btl1";
+static char g_btl2[] = "btl2";
+static char g_mug1[] = "mug1";
+static char g_mug2[] = "mug2";
 static char g_errorUpdate[] = "error";
 static char g_maxPrior[] = "max_prior=0";
+
+extern char g_animTypes[];
+extern char g_nameRecord[];
+extern char g_characters[];
+extern char g_animFileField[];
+extern char g_nameWhile[];
+extern char g_nameMatch[];
+extern char g_zero[];
+extern char g_fmtString[];
+extern char g_nameScan[];
+extern char g_fmtInt0[];
+extern char g_startAction[];
+extern char g_fmtInt1[];
+extern char g_endAction[];
+extern char g_fmtInt2[];
+extern char g_class[];
+extern char g_loadError[];
+extern char g_errorLoad[];
 
 __declspec(dllexport) Entity * CreateEntity(char * name)
 {
@@ -69,15 +91,15 @@ dword DRUNKARD::ProcessMessage(MESSAGE * message)
         return 0;
 
     MESSAGE_HEAD head = message->head;
-    dword * payload = &message->reserved;
+    DRUNKARD_MESSAGE_CURSOR cursor = { &message->reserved };
 
     switch (head.type)
     {
     case 0x7E9:
         {
-            dword len = *payload++;
-            memcpy(m_modelName, payload, len);
-            payload = (dword *)((char *)payload + len);
+            dword len = *cursor.words++;
+            memcpy(m_modelName, cursor.bytes, len);
+            cursor.bytes += len;
 
             sprintf(m_modelPath, g_worldFormat, m_modelName);
             LoadAnimSet(m_modelPath);
@@ -116,17 +138,18 @@ dword DRUNKARD::ProcessMessage(MESSAGE * message)
                     &m_22470, &m_22474, m_target->m_010, i);
 
                 memcpy(m_modelName, frame->name, 4);
-                unk_2318C = (dword)frame;
+                m_currentFrame = frame;
                 m_modelName[4] = 0;
 
-                if (strcmp(m_modelName, "btl1") == 0)
-                    m_btl1[m_btl1Count++] = frame;
-                if (strcmp(m_modelName, "btl2") == 0)
-                    m_btl2[m_btl2Count++] = (DRUNKARD_FRAME *)unk_2318C;
-                if (strcmp(m_modelName, "mug1") == 0)
-                    m_mug1[m_mug1Count++] = (DRUNKARD_FRAME *)unk_2318C;
-                if (strcmp(m_modelName, "mug2") == 0)
-                    m_mug2[m_mug2Count++] = (DRUNKARD_FRAME *)unk_2318C;
+                // Four-character frame tags plus the NUL copied into name[4].
+                if (memcmp(m_modelName, g_btl1, 5) == 0)
+                    m_btl1[m_btl1Count++] = m_currentFrame;
+                if (memcmp(m_modelName, g_btl2, 5) == 0)
+                    m_btl2[m_btl2Count++] = m_currentFrame;
+                if (memcmp(m_modelName, g_mug1, 5) == 0)
+                    m_mug1[m_mug1Count++] = m_currentFrame;
+                if (memcmp(m_modelName, g_mug2, 5) == 0)
+                    m_mug2[m_mug2Count++] = m_currentFrame;
             }
 
             m_2316C = m_animObject;
@@ -135,15 +158,15 @@ dword DRUNKARD::ProcessMessage(MESSAGE * message)
             DRUNKARD_TARGET * t = m_target;
             dword value5;
 
-            unk_23150 = *payload++;
-            m_23170.u = *payload++;
+            unk_23150 = *cursor.words++;
+            m_23170.u = *cursor.words++;
             t->m_140 = m_23170.f;
-            m_23170.u = *payload++;
+            m_23170.u = *cursor.words++;
             t->m_144 = m_23170.f;
-            m_23170.u = *payload++;
+            m_23170.u = *cursor.words++;
             t->m_148 = m_23170.f;
-            m_23170.u = *payload++;
-            value5 = *payload;
+            m_23170.u = *cursor.words++;
+            value5 = *cursor.words;
             unk_2317C = value5;
             unk_7C = value5;
             m_values.f[0] = t->m_140;
@@ -311,4 +334,98 @@ dword DRUNKARD::Realize(dword delta)
         m_accum = 0;
 
     return 1;
+}
+
+void DRUNKARD::LoadAnimSet(const char * filename)
+{
+    char names[45][45] =
+    {
+        "do_some1", "do_some2", "do_some3", "do_some4",
+        "do_some5", "do_some6", "do_some7", "do_some8",
+        "talk_2_some", "some_2_talk",
+        "talk_1", "talk_2", "talk_3", "talk_4", "talk_5", "talk_6",
+        "talk_7", "talk_8", "talk_9",
+        "talk_10", "talk_11", "talk_12",
+        "btl_on", "0"
+    };
+    char path[256];
+    char selected[256];
+
+    strcpy(path, filename);
+    int len = strlen(path);
+    if (path[len] != '\\')
+    {
+        do
+        {
+            --len;
+        }
+        while (len >= 0 && path[len] != '\\');
+    }
+    strcpy(selected, &path[len + 1]);
+    strcpy(path, selected);
+
+    if (m_file.Open(g_animTypes))
+    {
+        int record = 0;
+        if (m_file.m_recordCount >= 0)
+        {
+            while (1)
+            {
+                const char * found = m_file.FindField(record, g_nameRecord);
+                if (_strcmpi(found, path) == 0)
+                {
+                    strcpy(selected, g_characters);
+                    strcat(selected, m_file.FindField(record, g_animFileField));
+                    break;
+                }
+                ++record;
+                if (record > m_file.m_recordCount)
+                    break;
+            }
+        }
+
+        m_file.Close();
+        m_totalWeight = 0;
+        strcpy(m_animFile, selected);
+        if (m_file.Open(selected))
+        {
+            memset(m_anims, 0, sizeof(m_anims));
+            int rec = 0;
+            while (strlen(m_file.FindField(rec, g_nameWhile)) > 1)
+            {
+                int row = 0;
+                const char * name = names[0];
+                for (;;)
+                {
+                    if (strcmp(m_file.FindField(rec, g_nameMatch), name) == 0)
+                    {
+                        sscanf(m_file.FindField(rec, g_nameScan), g_fmtString,
+                               m_anims[row].name);
+                        sscanf(m_file.FindField(rec, g_startAction), g_fmtInt0,
+                               &m_anims[row].start_action);
+                        sscanf(m_file.FindField(rec, g_endAction), g_fmtInt1,
+                               &m_anims[row].end_action);
+                        sscanf(m_file.FindField(rec, g_class), g_fmtInt2,
+                               &m_anims[row].priority);
+                        break;
+                    }
+                    if (memcmp(name, g_zero, 2) == 0)
+                        break;
+                    name += 45;
+                    ++row;
+                }
+
+                ++rec;
+            }
+
+            m_file.Close();
+            if (rec > 0)
+            {
+                for (int i = 0; i < rec; ++i)
+                    m_totalWeight += m_anims[i].priority;
+            }
+            if (!m_totalWeight)
+                MessageBoxA(NULL, g_errorLoad, g_loadError, 0);
+        }
+    }
 }

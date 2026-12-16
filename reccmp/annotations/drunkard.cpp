@@ -93,6 +93,14 @@
 char g_worldFormat[19];
 // GLOBAL: drunkard 0x1000a048
 char g_model[6];
+// GLOBAL: drunkard 0x1000a050
+char g_btl1[5];
+// GLOBAL: drunkard 0x1000a058
+char g_btl2[5];
+// GLOBAL: drunkard 0x1000a060
+char g_mug1[5];
+// GLOBAL: drunkard 0x1000a068
+char g_mug2[5];
 // GLOBAL: drunkard 0x1000a070
 char g_errorUpdate[6];
 // GLOBAL: drunkard 0x1000a078
@@ -109,6 +117,8 @@ char g_animFileField[10];
 char g_nameWhile[5];
 // GLOBAL: drunkard 0x1000a1c0
 char g_nameMatch[5];
+// GLOBAL: drunkard 0x1000a1c8
+char g_zero[2];
 // GLOBAL: drunkard 0x1000a1cc
 char g_fmtString[3];
 // GLOBAL: drunkard 0x1000a1d0
