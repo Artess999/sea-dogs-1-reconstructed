@@ -76,7 +76,8 @@ dword FIRE_CANDLE2::Init(void * api)
         return 0;
 
     memset(m_state, 0, 0x100);
-    memset(m_handles, -1, 0x100);
+    for (long i = 0; i < 64; ++i)
+        m_handles[i] = -1;
     return 1;
 }
 
