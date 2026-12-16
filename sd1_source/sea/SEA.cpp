@@ -598,7 +598,6 @@ dword SEA::f4(dword a2, dword a3)
     SEA_VIEW * view = (SEA_VIEW *)m_api->v75(vp);
     m_382CC = view->m_10 * 0.037500001f;
 
-
     if (m_islandHandle != (dword)-1)
     {
         int row = (int)m_islandRow;
@@ -606,10 +605,10 @@ dword SEA::f4(dword a2, dword a3)
         {
             SEA_VEC3 start;
             SEA_VEC3 finish;
-            struct { dword handle; dword high; } ctx;
+            dword info[2];
             start.y = 0.0f;
-            ctx.handle = m_islandHandle;
-            ctx.high = 0xFFFFFFFF;
+            info[0] = m_islandHandle;
+            info[1] = 0xFFFFFFFF;
             int end = row + 1;
             if (end > m_mapHeight)
                 end = m_mapHeight;
@@ -618,7 +617,7 @@ dword SEA::f4(dword a2, dword a3)
                 if (row > 0 && row < m_mapHeight - 1)
                 {
                     int rz = row - m_mapHeight / 2;
-                    float fz = (float)rz * m_gridStep + m_originZ;
+                    start.z = (float)rz * m_gridStep + m_originZ;
                     for (int col = 0; col < m_mapWidth; ++col)
                     {
                         if (col > 0 && col < m_mapWidth - 1)
@@ -626,16 +625,16 @@ dword SEA::f4(dword a2, dword a3)
                             int rx = col - m_mapWidth / 2;
                             float fx = (float)rx * m_gridStep + m_originX;
                             start.x = fx;
-                            start.z = fz;
                             finish = start + m_vec;
-                            SEA_TRACE_HIT trace;
+                            float probe;
+                            float out[6];
                             float hit = m_service->v32(start.v, finish.v,
-                                                       &trace.hitHandle,
-                                                       &trace.hitFlags,
-                                                       &trace.hitParam,
-                                                       trace.surface,
-                                                       1, &ctx);
-                            m_pMap[row * m_mapWidth + col] = hit > 1.0f;
+                                                       &probe, &probe,
+                                                       &probe, out, 1, info);
+                            if (hit <= 1.0f)
+                                m_pMap[row * m_mapWidth + col] = 0;
+                            else
+                                m_pMap[row * m_mapWidth + col] = 1;
                         }
                     }
                 }
@@ -660,13 +659,9 @@ dword SEA::f4(dword a2, dword a3)
         SEA_MATRIX mat;
         mat.Build(0.0f, 0.0f, 0.0f, ang.x, ang.y, ang.z, 1.0f);
 
-        pos.x = pos.x - mat.m[8] * 0.025f;
-        pos.z = pos.z - mat.m[10] * 0.025f;
+        pos -= SEA_VEC3(mat.m[8], 0.0f, mat.m[10]) * 0.025f;
         if (ang.x > 0.0f)
-        {
-            pos.x = pos.x - mat.m[4] * 0.25f;
-            pos.z = pos.z - mat.m[6] * 0.25f;
-        }
+            pos -= SEA_VEC3(mat.m[4], 0.0f, mat.m[6]) * 0.25f;
     }
 
     float cosX = (float)cos(ang.x);
@@ -686,44 +681,42 @@ dword SEA::f4(dword a2, dword a3)
         normA = (float)k * 3.1415927f + normA;
     }
 
-    float dx = pos.x - m_382D4;
-    m_382D4 = pos.x;
     float dz = pos.z - m_382D8;
     m_382D8 = pos.z;
+    float dx = pos.x - m_382D4;
+    m_382D4 = pos.x;
     float scroll = (float)sin(normA) * dz + (float)cos(normA) * dx;
 
-    if ((int)m_382C0 > 0)
+    for (int k = 0; k < (int)m_382C0; ++k)
     {
-        for (int k = 0; k < (int)m_382C0; ++k)
+        float val = m_pPhaseOffsets[k] - scroll;
+        m_pPhaseOffsets[k] = val;
+        float step2 = m_pSteps[k] + m_pSteps[k];
+        if (val > 0.0f)
         {
-            float val = m_pPhaseOffsets[k] - scroll;
-            m_pPhaseOffsets[k] = val;
-            float step2 = m_pSteps[k] + m_pSteps[k];
-            if (val > 0.0f)
-            {
-                double q = ceil(val / step2);
-                m_pPhaseOffsets[k] = m_pPhaseOffsets[k] - q * step2;
-            }
-            if (-step2 > m_pPhaseOffsets[k])
-            {
-                double q = floor(-(m_pPhaseOffsets[k] / step2));
-                m_pPhaseOffsets[k] = q * step2 + m_pPhaseOffsets[k];
-            }
+            double q = ceil(val / step2);
+            m_pPhaseOffsets[k] = m_pPhaseOffsets[k] - q * step2;
+        }
+        if (-step2 > m_pPhaseOffsets[k])
+        {
+            double q = floor(-(m_pPhaseOffsets[k] / step2));
+            m_pPhaseOffsets[k] = q * step2 + m_pPhaseOffsets[k];
         }
     }
 
     int baseIndex = (int)(normA / m_382CC);
     float * steps = m_pSteps;
+    dword * counts = m_pCounts;
     int radialTotal = 0;
     double offsetAcc = m_382C8 * m_pSteps[0];
     for (int r = 0; r < (int)m_382C0; ++r)
     {
-        int maxSeg = (int)m_pCounts[r];
+        int maxSeg = (int)counts[r];
         int first = (r != 0);
         if (r > 0)
         {
             if (-steps[r] > m_pPhaseOffsets[r])
-                first = 2;
+                ++first;
         }
         int idx = first;
         if (first <= maxSeg)
@@ -732,16 +725,16 @@ dword SEA::f4(dword a2, dword a3)
             radialTotal += maxSeg - first + 1;
             do
             {
-                double v = (double)idx * steps[r] + m_pPhaseOffsets[r] +
+                double v = steps[r] * (double)idx + m_pPhaseOffsets[r] +
                            offsetAcc;
-                if (v < 0.0)
-                    v = 0.0;
+                if (v < 0.0f)
+                    v = 0.0f;
                 *out++ = (float)v;
                 ++idx;
             }
             while (idx <= maxSeg);
         }
-        double deltaR = (double)maxSeg * steps[r];
+        double deltaR = steps[r] * (double)(dword)maxSeg;
         m_pRingCounts[r] = (dword)(maxSeg - first);
         offsetAcc = offsetAcc + deltaR;
     }
@@ -751,11 +744,11 @@ dword SEA::f4(dword a2, dword a3)
     m_382F0 = (dword)(baseIndex + halfRange);
     m_382E8 = (dword)radialTotal;
     m_value[0] = m_value[1] / m_38210;
-    g_waveTime = (float)((double)(int)m_time * m_382A0);
+    g_waveTime = (float)m_time * m_382A0;
 
-    float root = (float)sqrt(2.25);
-    float invSqrt = 1.0f / root;
-    float halfInvSqrt = 0.5f / root;
+    float invSqrt = 1.0f / (float)sqrt(2.25);
+    float halfInvSqrt = 0.5f / (float)sqrt(2.25);
+    float invSqrtZ = 1.0f / (float)sqrt(2.25);
     float len = (float)sqrt(m_vec.x * m_vec.x + m_vec.y * m_vec.y +
                             m_vec.z * m_vec.z);
     float vecX = m_vec.x / len;
@@ -763,10 +756,8 @@ dword SEA::f4(dword a2, dword a3)
     float vecZ = m_vec.z / len;
     float brightScale = 0.2f / pos.y * m_381D4;
 
-    int startAngle = (int)m_382EC;
-    int endAngle = (int)m_382F0;
     int verticesPerSlice = radialTotal;
-    for (int a = startAngle; a <= endAngle; ++a)
+    for (int a = (int)m_382EC; a <= (int)m_382F0; ++a)
     {
         float angle = (float)a * m_382CC;
         float sinA = (float)sin(angle);
@@ -802,7 +793,23 @@ dword SEA::f4(dword a2, dword a3)
                 pv->x = wx;
                 pv->z = wz;
 
-                float curHeight = CalcWaveHeight(wx, wz);
+                float sum = 0.0f;
+                float dir2 = wx * g_cosWave[2] + wz * g_sinWave[2];
+                float dir3 = wx * g_cosWave[3] + wz * g_sinWave[3];
+                for (int i = 0; i <= 2; ++i)
+                {
+                    float amp = g_waveTime * g_amp[i + 1];
+                    int idx2 = ((int)((dir2 * g_ampSq[i + 1] - amp +
+                                       g_phaseData[(i + 1) * 4 + 0]) * g_tableScale)) &
+                               0x3FF;
+                    int idx1 = ((int)((dir3 * g_ampSq[i + 1] - amp +
+                                       g_phaseData[(i + 1) * 4 + 1]) * g_tableScale)) &
+                               0x3FF;
+                    float v = g_cosTable[idx1] * g_waveCoef[i * 4 + 5];
+                    sum = sum + g_cosTable[idx2] * g_waveCoef[i * 4 + 4] + v;
+                }
+                float curHeight = (sum + g_heightAbs) * m_38210 * g_heightInv +
+                                  m_value[1];
                 pv->y = curHeight;
 
                 int snapX = ((int)(pos.x * m_381D0 * 8.0)) >> 3;
@@ -844,38 +851,32 @@ dword SEA::f4(dword a2, dword a3)
                     {
                         char * map = m_pMap;
                         int off = cellX + width * cellY;
-                        char p00 = map[off];
-                        char p10 = map[off + 1];
-                        char p01 = map[off + width];
-                        char p11 = map[off + width + 1];
-                        terrain = (float)p10 * wfz * fx +
-                                  (float)p11 * fz * fx +
-                                  (float)p00 * wfz * w0 +
-                                  (float)p01 * w0 * fz;
+                        terrain = (float)map[off + 1] * wfz * fx +
+                                  (float)map[off + width + 1] * fz * fx +
+                                  (float)map[off] * wfz * w0 +
+                                  (float)map[off + width] * w0 * fz;
                     }
                 }
 
-                float nx;
-                float ny;
-                float nz;
+                SEA_VEC3 normal;
                 if (slot == ringLast &&
                     (j == lastIdx || j == lastIdx - 1))
                 {
-                    nx = 0.0f;
-                    ny = 1.0f;
-                    nz = 0.0f;
+                    normal = SEA_VEC3(0.0f, 1.0f, 0.0f);
                 }
                 else
                 {
-                    // The two gradient samples share one wave loop, as in
-                    // the reference's fused normal setup.
-                    float dirZ2 = wx * g_cosWave[2] + (wz + 0.05f) * g_sinWave[2];
-                    float dirZ3 = wx * g_cosWave[3] + (wz + 0.05f) * g_sinWave[3];
+                    float dirZ2 = (wz + 0.05f) * g_sinWave[2] + wx * g_cosWave[2];
+                    float dirZ3 = (wz + 0.05f) * g_sinWave[3] + wx * g_cosWave[3];
                     float dirX2 = (wx + 0.05f) * g_cosWave[2] + wz * g_sinWave[2];
                     float dirX3 = (wx + 0.05f) * g_cosWave[3] + wz * g_sinWave[3];
+                    SEA_VEC3 tx;
+                    SEA_VEC3 tz;
+                    tx = SEA_VEC3(0.05f, 0.0f, 0.0f);
+                    tz = SEA_VEC3(0.0f, 0.0f, 0.05f);
                     float sumZ = 0.0f;
                     float sumX = 0.0f;
-                    for (unsigned int i = 0; i <= 2; ++i)
+                    for (int i = 0; i <= 2; ++i)
                     {
                         float amp = g_waveTime * g_amp[i + 1];
                         int idxZ2 = ((int)((dirZ2 * g_ampSq[i + 1] - amp +
@@ -893,34 +894,27 @@ dword SEA::f4(dword a2, dword a3)
                     }
                     float heightZ = (sumZ + g_heightAbs) * m_38210 * g_heightInv + m_value[1];
                     float heightX = (sumX + g_heightAbs) * m_38210 * g_heightInv + m_value[1];
-                    SEA_VEC3 tx(0.05f, heightX - curHeight, 0.0f);
-                    SEA_VEC3 tz(0.0f, heightZ - curHeight, 0.05f);
-                    SEA_VEC3 normal(tx.z * tz.y - tz.z * tx.y,
-                                    tx.x * tz.z - tz.x * tx.z,
-                                    tz.x * tx.y - tx.x * tz.y);
-                    nx = normal.x;
-                    ny = normal.y;
-                    nz = normal.z;
+                    tx.y = heightX - curHeight;
+                    tz.y = heightZ - curHeight;
+                    normal = SEA_VEC3(tx.z * tz.y - tz.z * tx.y,
+                                      tx.x * tz.z - tz.x * tx.z,
+                                      tz.x * tx.y - tx.x * tz.y);
                 }
 
-                float mag = (float)sqrt(nz * nz + ny * ny + nx * nx);
-                float normalX = nx / mag;
-                float normalY = ny / mag;
-                float normalZ = nz / mag;
-                float shade = (normalZ * invSqrt + normalY * halfInvSqrt +
-                               normalX * invSqrt - 0.15000001f) * 4.0f;
+                float mag = (float)sqrt(normal.x * normal.x + normal.y * normal.y +
+                                        normal.z * normal.z);
+                float normalX = normal.x / mag;
+                float normalY = normal.y / mag;
+                float shade = (normal.z / mag * invSqrtZ +
+                               normalY * halfInvSqrt + normalX * invSqrt -
+                               0.15000001f) * 4.0f;
                 if (radius > 1.5f)
                     shade = shade * radius * 0.66666669f;
                 float glint = shade * (terrain * 0.30000001f + 0.69999999f);
-                if (glint >= 0.0f)
-                {
-                    if (glint > 1.0f)
-                        glint = 1.0f;
-                }
-                else
-                {
+                if (glint < 0.0f)
                     glint = 0.0f;
-                }
+                else if (glint > 1.0f)
+                    glint = 1.0f;
                 dword ar = (dword)(int)(glint * m_color1.x);
                 dword ag = (dword)(int)(glint * m_color1.y);
                 dword ab = (dword)(int)(glint * m_color1.z);
@@ -934,15 +928,10 @@ dword SEA::f4(dword a2, dword a3)
                 float spec = terrain *
                     (ddz / dist * vecZ + ddy / dist * vecY +
                      ddx / dist * vecX) * 0.5f;
-                if (spec >= 0.0f)
-                {
-                    if (spec > 1.0f)
-                        spec = 1.0f;
-                }
-                else
-                {
+                if (spec < 0.0f)
                     spec = 0.0f;
-                }
+                else if (spec > 1.0f)
+                    spec = 1.0f;
                 dword sr = (dword)(int)(spec * m_color2.x);
                 dword sg = (dword)(int)(spec * m_color2.y);
                 dword sb = (dword)(int)(spec * m_color2.z);
@@ -960,21 +949,15 @@ dword SEA::f4(dword a2, dword a3)
             dword dn = va[count - 1].diffuse;
             dword dp = va[count - 3].diffuse;
             float cr = (float)(dc & 0xFF0000);
-            float cg = (float)(dc & 0xFF00);
             float cb = (float)(dc & 0xFF);
-            float nr = (float)(dn & 0xFF0000);
-            float ng = (float)(dn & 0xFF00);
-            float nb = (float)(dn & 0xFF);
-            float pr = (float)(dp & 0xFF0000);
-            float pg = (float)(dp & 0xFF00);
-            float pb = (float)(dp & 0xFF);
-            dword out = (dc & 0xFF000000);
-            out |= ((dword)(int)(cr - (cr - (nr + pr) * 0.5f) * w)) &
-                   0xFF0000;
-            out |= ((dword)(int)(cg - (cg - (ng + pg) * 0.5f) * w)) &
-                   0xFF00;
-            out |= ((dword)(int)(cb - (cb - (nb + pb) * 0.5f) * w)) &
-                   0xFF;
+            float cg = (float)(dc & 0xFF00);
+            dword out = (dc & 0xFF000000)
+                | (((dword)(int)(cr - (cr - (float)((dn & 0xFF0000) +
+                                                   (dp & 0xFF0000)) * 0.5f) * w)) & 0xFF0000)
+                | (((dword)(int)(cg - (cg - (float)((dn & 0xFF00) +
+                                                   (dp & 0xFF00)) * 0.5f) * w)) & 0xFF00)
+                | (((dword)(int)(cb - (cb - (float)((dn & 0xFF) +
+                                                   (dp & 0xFF)) * 0.5f) * w)) & 0xFF);
             va[count - 2].diffuse = out;
         }
     }
@@ -985,33 +968,33 @@ dword SEA::f4(dword a2, dword a3)
     {
         int base = 4;
         int total = verticesPerSlice;
-        for (int s = 0; s < slices; ++s)
+        do
         {
             if (total - 1 > 3)
             {
                 int v127 = base;
                 int cnt = total - 4;
-                for (int t = 0; t < cnt; ++t)
+                do
                 {
-                    dword idx = m_blockCount;
-                    m_blocks[idx].m_a = (dword)(v127 - 1);
-                    m_blocks[idx].m_b = (dword)v127;
+                    m_blocks[m_blockCount].m_a = (dword)(v127 - 1);
+                    m_blocks[m_blockCount].m_b = (dword)v127;
                     int v128 = v127 + total - 1;
-                    m_blocks[idx].m_c = (dword)v128;
-                    m_blocks[idx].m_d = m_saved10;
+                    m_blocks[m_blockCount].m_c = (dword)v128;
+                    m_blocks[m_blockCount].m_d = m_saved10;
                     ++m_blockCount;
 
-                    idx = m_blockCount;
-                    m_blocks[idx].m_a = (dword)v127;
-                    m_blocks[idx].m_b = (dword)(v127 + total);
-                    m_blocks[idx].m_c = (dword)v128;
-                    m_blocks[idx].m_d = m_saved10;
+                    m_blocks[m_blockCount].m_a = (dword)v127;
+                    m_blocks[m_blockCount].m_b = (dword)(v127 + total);
+                    m_blocks[m_blockCount].m_c = (dword)v128;
+                    m_blocks[m_blockCount].m_d = m_saved10;
                     ++v127;
                     ++m_blockCount;
                 }
+                while (--cnt != 0);
             }
             base += total;
         }
+        while (--slices != 0);
     }
 
     m_38190 = m_blockCount;

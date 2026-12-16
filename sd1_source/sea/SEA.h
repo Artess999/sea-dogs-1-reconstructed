@@ -35,6 +35,14 @@ struct SEA_VEC3
         return SEA_VEC3(x * f, y * f, z * f);
     }
 
+    SEA_VEC3 & operator -= (const SEA_VEC3 & o)
+    {
+        x -= o.x;
+        y -= o.y;
+        z -= o.z;
+        return *this;
+    }
+
     SEA_VEC3 & operator *= (float f)
     {
         x *= f;
@@ -42,19 +50,6 @@ struct SEA_VEC3
         z *= f;
         return *this;
     }
-};
-
-// Output block for SERVICE::v32 (slot 0x80) ray/trace service.
-// The three 32-bit outputs are hit descriptors (entity handle, flags and
-// material parameter, matching the other modules' trace calls); the float
-// block is the six-float surface output with the normal in [0..2] and the
-// surface material/value in [3].
-struct SEA_TRACE_HIT
-{
-    dword hitHandle;        // +0x00 hit entity handle (VAPI::v40)
-    dword hitFlags;         // +0x04 hit flags
-    dword hitParam;         // +0x08 hit material/event parameter
-    float surface[6];       // +0x0C normal [0..2], surface value [3], pad [4..5]
 };
 
 // The object behind the 0x12C view slot (v75(v73(vp))): a camera view with

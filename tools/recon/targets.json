@@ -1071,7 +1071,7 @@
       "SEA_EXPORTS"
     ],
     "libs": [],
-    "cflags": [],
+    "cflags": ["/Ow"],
     "ldflags": []
   },
   "sea_sector": {
