@@ -347,7 +347,7 @@
       "DRUNKARD_EXPORTS"
     ],
     "libs": [],
-    "cflags": [],
+    "cflags": ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob2", "/Gs", "/Gy", "/Ow"],
     "ldflags": []
   },
   "exp_piece": {
