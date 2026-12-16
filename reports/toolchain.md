@@ -80,7 +80,7 @@ exist yet, so only the reference side is measured.
 | `PLANE` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `PLAYER` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 7 | 6 | 0xc1c7b | - | 0x10000 39/38, 0xa1fe8 39/43, 0xb1fe8 2/1, 0xc1c7b 1/0, 0x131f62 5/3 |
 | `QUEST_EDITOR` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
-| `Rain` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
+| `Rain` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `RANSACK` | no-build | 0x0a/8168, 0x0b/8168 | 7 |  |  |  |  |
 | `SAIL` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `sea` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
