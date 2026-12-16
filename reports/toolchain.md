@@ -32,7 +32,7 @@ exist yet, so only the reference side is measured.
 | `CANNON` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `CHARACTER_EDITOR` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `Cinema` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
-| `CinemaSun` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
+| `CinemaSun` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0x606c7 | - | 0x606c7 1/0 |
 | `coordinator` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `CORE` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `DAMAGE` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
