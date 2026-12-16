@@ -16,7 +16,7 @@ added.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **92.92%**, Progress **92.92%**, Implemented **100.00% (36 / 36)** |
+| `reccmp --nolib` | Accuracy **94.04%**, Progress **94.04%**, Implemented **100.00% (36 / 36)** |
 | exact rows | **27 / 36** function rows at raw 1.0 + **4 / 4** vtables at 100.00% (31 / 40 JSON rows; `Load` raw `0.98305` displays as `100.00%*`); 9 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **1 variable, 0 issues**: `g_service` (ref `0x100097b4`, BSS pointer, MATCH null) |
 | `reccmp-verexp` | empty (exit 0) |
@@ -72,7 +72,7 @@ displays the folded bodies under the public name our PDB keeps (`Entity::f4`,
 | 0x10001150 | export `CreateEntity`: `new AlphaBlender` + inline ctor | 57.89 |
 | 0x100011f0 | `AlphaBlender` scalar deleting destructor | 100 |
 | 0x10001270 | `AlphaBlender::Init`: API context 0, service context 2, flags `0x41` | 100 |
-| 0x100012d0 | `AlphaBlender::ProcessMessage`: seven switch types (allocate id, add item, find/add item by id, delete by pointer/id/handle/id+empty) | 56.59 |
+| 0x100012d0 | `AlphaBlender::ProcessMessage`: seven switch types (allocate id, add item, find/add item by id, delete by pointer/id/handle/id+empty) | 96.94 |
 | 0x10001720 | `AlphaBlender::f4`: plane from view angles, item culling, render submit | 71.13 |
 | 0x10001970 | `ALPHABLENDER_ITEM` ctor: id, record/matrix/count init | 100 |
 | 0x100019a0 | `ALPHABLENDER_ITEM` scalar deleting destructor | 100 |
@@ -144,12 +144,23 @@ Key layouts:
    out of line reproduced the reference split shape but added an extra PDB
    symbol, changed ICF folding of the 5-byte Entity stubs and broke the
    vtable rows, so the clean in-class inline constructor was restored.
-2. **`ProcessMessage` 56.59.** All seven switch cases, `AllocateId`,
-   `EnsureItemCapacity`, item allocation, delete/swap compaction and return
-   paths are present; the residue is the callee-saved register assignment
-   (reference keeps the message in `ebp` and loop index in `edi`; ours uses
-   `edi` for the message and `ebx` for indices), which shifts registers
-   through the whole function.
+2. **`ProcessMessage` 96.94 (was 56.59).** Restructured the two item-creation
+   cases around a shared `ALPHABLENDER_ITEM *item` and a common store/count/
+   return tail after the switch (matching the reference's shared tail and
+   removing the duplicated tail), made the loop conditions read
+   `message->reserved` directly (the reference reloads/hoists it per context)
+   so `message` is kept in `ebp` and the loop index in `edi`, returned
+   `m_items[i]` from the lookup loop, kept case 0x10003's fallthrough into
+   0x10004, and changed `AllocateId`'s guard to `m_itemCount > 0` to emit the
+   reference `jbe`. All seven cases, `AllocateId`, `EnsureItemCapacity`, item
+   allocation, delete/swap compaction and return paths match in instruction
+   count and semantics. Only two compiler instruction-scheduling/register
+   ties remain: the case-0x10002 loop preheader orders `mov eax,ebp` before the
+   hoisted key load and uses `ecx` for the reloaded message (reference uses
+   `eax` and loads the key first), and the two inlined
+   `EnsureItemCapacity` realloc blocks in case 0x10002 load the old
+   `m_items` pointer before updating capacity (reference schedules that load
+   first only in the second inline).
 3. **`f4` 71.13.** Plane construction from view angles (`cos`/`sin`),
    `SetTransform`, per-item bounds/matrix cull test, `AddRecord` loop,
    `BuildRenderList` and all render-state/submit calls are present; the

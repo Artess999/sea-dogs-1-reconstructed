@@ -31,6 +31,7 @@ dword AlphaBlender::ProcessMessage(MESSAGE *message)
         return 0;
 
     MESSAGE_HEAD head = message->head;
+    ALPHABLENDER_ITEM *item;
     switch (head.type)
     {
     case 0x10000:
@@ -44,36 +45,31 @@ dword AlphaBlender::ProcessMessage(MESSAGE *message)
         dword id = message->reserved;
         if (!id)
             id = AllocateId();
-        ALPHABLENDER_ITEM *item = new ALPHABLENDER_ITEM(id);
-        m_items[m_itemCount] = item;
-        m_itemCount++;
-        return (dword)item;
+        item = new ALPHABLENDER_ITEM(id);
+        break;
     }
     case 0x10002:
     {
-        dword key = message->reserved;
         for (dword i = 0; i < m_itemCount; ++i)
         {
-            ALPHABLENDER_ITEM *item = m_items[i];
-            if (key == item->m_id && item->m_count == 0)
-                return (dword)item;
+            ALPHABLENDER_ITEM *found = m_items[i];
+            if (message->reserved == found->m_id && found->m_count == 0)
+                return (dword)m_items[i];
         }
 
         dword newCount = m_itemCount + 1;
         EnsureItemCapacity(newCount);
+        dword key = message->reserved;
         if (!key)
             key = AllocateId();
-        ALPHABLENDER_ITEM *item = new ALPHABLENDER_ITEM(key);
-        m_items[m_itemCount] = item;
-        m_itemCount++;
-        return (dword)item;
+        item = new ALPHABLENDER_ITEM(key);
+        break;
     }
     case 0x10003:
     {
-        dword target = message->reserved;
         for (dword i = 0; i < m_itemCount; ++i)
         {
-            if ((dword)m_items[i] == target)
+            if ((dword)m_items[i] == message->reserved)
             {
                 if (m_items[i])
                     delete m_items[i];
@@ -86,14 +82,13 @@ dword AlphaBlender::ProcessMessage(MESSAGE *message)
     }
     case 0x10004:
     {
-        dword key = message->reserved;
         for (dword i = 0; i < m_itemCount; )
         {
-            ALPHABLENDER_ITEM *item = m_items[i];
-            if (key == item->m_id)
+            ALPHABLENDER_ITEM *found = m_items[i];
+            if (message->reserved == found->m_id)
             {
-                if (item)
-                    delete item;
+                if (found)
+                    delete found;
                 m_items[i] = m_items[m_itemCount - 1];
                 m_itemCount--;
             }
@@ -104,14 +99,13 @@ dword AlphaBlender::ProcessMessage(MESSAGE *message)
     }
     case 0x10005:
     {
-        dword key = message->reserved;
         for (dword i = 0; i < m_itemCount; )
         {
-            ALPHABLENDER_ITEM *item = m_items[i];
-            if (key == item->m_handle)
+            ALPHABLENDER_ITEM *found = m_items[i];
+            if (message->reserved == found->m_handle)
             {
-                if (item)
-                    delete item;
+                if (found)
+                    delete found;
                 m_items[i] = m_items[m_itemCount - 1];
                 m_itemCount--;
             }
@@ -122,14 +116,13 @@ dword AlphaBlender::ProcessMessage(MESSAGE *message)
     }
     case 0x10006:
     {
-        dword key = message->reserved;
         for (dword i = 0; i < m_itemCount; )
         {
-            ALPHABLENDER_ITEM *item = m_items[i];
-            if (key == item->m_id && item->m_count == 0)
+            ALPHABLENDER_ITEM *found = m_items[i];
+            if (message->reserved == found->m_id && found->m_count == 0)
             {
-                if (item)
-                    delete item;
+                if (found)
+                    delete found;
                 m_items[i] = m_items[m_itemCount - 1];
                 m_itemCount--;
             }
@@ -141,6 +134,10 @@ dword AlphaBlender::ProcessMessage(MESSAGE *message)
     default:
         return 0;
     }
+
+    m_items[m_itemCount] = item;
+    m_itemCount++;
+    return (dword)item;
 }
 
 dword AlphaBlender::f4(dword delta, dword vp_ind)

@@ -319,7 +319,7 @@ public:
     __inline dword AllocateId()
     {
         dword id = 1;
-        if (m_itemCount)
+        if (m_itemCount > 0)
         {
             dword i;
             do
