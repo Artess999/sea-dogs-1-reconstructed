@@ -1,25 +1,27 @@
 # ABORDAGE_LOADER - first round record
 
-Status: **IN PROGRESS** (2026-12-16). First pass done: **50/50** catalogued
+Status: **IN PROGRESS** (2026-12-17). First pass done: **50/50** catalogued
 body rows implemented and matched (`Implemented == function_count`);
 `datacmp` **167 variables / 0 issues**; `verexp` empty; all **3 vtables 100%**;
-PE structural audit clean in the module range. Forty function rows are
+PE structural audit clean in the module range. Forty-one function rows are
 exact (`CalcAngle` closed by computing `ratio = (y1 - y2) / dx` and calling
-`atan(ratio)`); ten rows are open compiler codegen tie-breaks (x87 operand/stack
-order, register allocation, lazy callee-save placement, branch scheduling and
-inline-expansion choices), with every reference call, branch, field offset,
-string, event and handler present.
+`atan(ratio)`; `ResolveIni` closed as `void` with no trailing result/strlen,
+the inlined `strcpy` leaves `eax` and callers ignore it); nine rows are open
+compiler codegen tie-breaks (x87 operand/stack order, register allocation,
+lazy callee-save placement, branch scheduling and inline-expansion choices),
+with every reference call, branch, field offset, string, event and handler
+present.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **95.54%**, Progress **95.54%**, Implemented **100.00% (50 / 50)** |
-| exact rows | **40 / 50** function rows at 1.0 + **3 / 3** vtables at 100.00%; 10 open rows listed below |
+| `reccmp --nolib` | Accuracy **95.68%**, Progress **95.68%**, Implemented **100.00% (50 / 50)** |
+| exact rows | **41 / 50** function rows at 1.0 + **3 / 3** vtables at 100.00%; 9 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **167 variables, 0 issues** (all module globals/strings MATCH, including the dead globals and strings) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `ABORDAGE_LOADER` `0x1000a0c8`, `Entity` `0x1000a0ec`, `ABORDAGE_LOADER_IDF` `0x1000a17c` |
-| `.text` | ref **`0x8b3c`**, accepted/analysis **`0x8a52`** (-`0xea`; analysis parity equal) |
+| `.text` | ref **`0x8b3c`**, accepted/analysis **`0x8a42`** (-`0xfa`; analysis parity equal) |
 | `.rdata` | ref **`0xa98`**, accepted **`0xaa8`** (+`0x10`; constants/vtables block matches, analysis shifts by debug-directory entry) |
 | `.data` | ref virtual **`0x24ed8`**, accepted/analysis **`0x3738`**; module initialized strings/constants/globals block matches the reference byte-for-byte (`datacmp` 167/167), remaining size difference is CRT/library closure |
 | `.reloc` | ref **`0xd16`**, ours **`0x8e0`** |
@@ -101,7 +103,7 @@ markers.
 | 0x100032b0 | empty `ABORDAGE_LOADER_PATH` destructor (`ret`) | `??1ABORDAGE_LOADER_PATH@@QAE@XZ` | 100 |
 | 0x100032c0 | `ABORDAGE_LOADER_PATH` ctor (cwd + slash + dirs + interface.ini) | `??0ABORDAGE_LOADER_PATH@@QAE@PBD00@Z` | 96.63 |
 | 0x100033a0 | `ABORDAGE_LOADER_PATH::GetIniString` | `?GetIniString@ABORDAGE_LOADER_PATH@@QAEKPBD0PAD@Z` | 100 |
-| 0x100033d0 | `ABORDAGE_LOADER_PATH::ResolveIni` (`#key#` -> INI lookup) | `?ResolveIni@ABORDAGE_LOADER_PATH@@QAEHPAD@Z` | 93.15 |
+| 0x100033d0 | `ABORDAGE_LOADER_PATH::ResolveIni` (`#key#` -> INI lookup) | `?ResolveIni@ABORDAGE_LOADER_PATH@@QAEXPAD@Z` | 100 |
 | 0x10003500 | `InitNodes` (stores node API pointer) | `InitNodes` | 100 |
 | 0x10003520 | `SetCurrentNode` | `SetCurrentNode` | 100 |
 | 0x10003530 | `SetScale` | `SetScale` | 100 |
@@ -205,13 +207,6 @@ markers.
     ctor residue: slash copy uses `mov word ptr [ecx+ebx], ax` instead of
     reference `mov word ptr [edi-1], ax`, and the two following `strcat`
     register roles differ; every field and INI path fill identical.
-10. **`ABORDAGE_LOADER_PATH::ResolveIni` 93.15**: early zero-marker branch
-    uses a separate return block with `xor eax,eax` instead of jumping to
-    the shared epilogue, key-copy/GetPrivateProfileStringA register roles,
-    and tail `strcpy`/`strlen` schedule under `/Ow`; every `#` split,
-    token extraction, INI lookup, append and final copy/return length is
-    present.
-
 ## Audit
 
 `blindspots --module ABORDAGE_LOADER`: 206 reference procedures, 169

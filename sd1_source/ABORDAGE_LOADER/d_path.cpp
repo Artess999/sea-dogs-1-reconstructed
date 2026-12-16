@@ -134,18 +134,16 @@ dword ABORDAGE_LOADER_PATH::GetIniString(const char * app, const char * key,
     return GetPrivateProfileStringA(app, key, g_iniDefault, out, 0x400, m_ini);
 }
 
-int ABORDAGE_LOADER_PATH::ResolveIni(char * source)
+void ABORDAGE_LOADER_PATH::ResolveIni(char * source)
 {
     char destination[1024];
     char keyName[1024];
     char returned[1024];
     const char * p;
-    const char * marker;
-    int result = 0;
 
     memset(destination, 0, sizeof(destination));
     p = source;
-    marker = FindMarker(source, g_hashA);
+    const char * marker = FindMarker(source, g_hashA);
     if (marker)
     {
         do
@@ -162,7 +160,5 @@ int ABORDAGE_LOADER_PATH::ResolveIni(char * source)
             strcat(destination, p);
 
         strcpy(source, destination);
-        result = (int)strlen(destination) + 1;
     }
-    return result;
 }

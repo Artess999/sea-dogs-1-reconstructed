@@ -146,7 +146,7 @@ public:
     ~ABORDAGE_LOADER_PATH();
 
     dword GetIniString(const char * app, const char * key, char * out);
-    int   ResolveIni(char * source);
+    void  ResolveIni(char * source);
 
     char m_dir[0x100];      // +0x000 .. +0x0FF
     char m_key[0x400];      // +0x100 .. +0x4FF
