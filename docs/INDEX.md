@@ -5,22 +5,22 @@
 > `ref/` (104 DLLs + `ENGINE.exe`) function by function, measured by
 > `reccmp --nolib` at `Accuracy 100.00%` / `Progress 100.00%`.
 
-## Current state (2026-12-15)
+## Current state (2026-12-17)
 
-Target count: 104 DLLs + `ENGINE.exe` = **105**. Forty-five targets are in progress:
+Target count: 104 DLLs + `ENGINE.exe` = **105**. Forty-four targets are in progress:
 `TOUCH` (pilot) 9/9 at 99.27%, `MODEL` 15/15 at 99.50%, `Linker` 16/16 at 99.44%, `FIRE` 16/16 at 96.80%, `WS_VCHECK` 13/13 at 99.64%, `WS_VRADIO` 13/13
 at 98.48%, `WS_VMENU` 13/13 at 98.39%, `WS_BACKGROUND` 19/19 at 90.75%, `WS_BUTTON` 16/16 at 97.99%, `WS_PROGRESS` 16/16 at 98.40%, `WS_HMENU` 15/15 at 98.94%, `WS_EDITSTRING` 18/18 at 97.58%, `MESSAGE_TERMINAL` 20/20 at 96.33%, `SPYGLASS` 18/18 at 98.61%, `exp_piece` 15/15 at 96.86%, `sky` 11/11 at 94.43%, `FOUNTAIN` 23/23 at 95.98%, `l_flare` 17/17 at 95.91%, `Fish` 26/26 at 97.16%, `WS_SLIDER` 19/19 at 98.73%, `WS_SPIN` 13/13 at 99.25%, `Tornado` 27/27 at 99.24%, `DemoLogic` 20/20 at 97.09%, `BALLISTIC` 24/24 at 96.83%, `Lightning` 20/20 at 93.21%, `EXPLOSION_X` 46/46 at 98.67%, `shelf` 13/13 at 92.56%, `FORT` 21/21 at 95.41%. The finished first passes have `datacmp` 0 issues, all vtables at 100% and a clean PE structural missed-method audit (`gap-unexplained` 0, no strong structure-only start; four documented jump-table spans, in `WS_VMENU`, `WS_BACKGROUND`, `WS_HMENU` and `WS_EDITSTRING`). `FIRE` has its first pass complete as well (16/16, `datacmp` 0, `verexp` empty, three vtables at 100%, audit clean); its open rows are residues. Per-row
 detail and residues live in `notes/`. `MODULE_LOADER` is **closed**: 11/11,
 `reccmp --nolib` 100.00 / 100.00 effective, `datacmp` 0, `verexp` empty, both
 vtables 100, audit clean; its folded-body link order is the one documented
-difference (`notes/module_loader.md`). `Binokular` had its first pass: 9/9 at
-99.14, `datacmp` 0, `verexp` empty, both vtables 100, audit clean, and all four
-section sizes plus the Rich counts equal the reference. The target flag `/Ow`
-raised Accuracy 97.57 -> 99.14 (`notes/binokular.md`).
-`Fakel` is **closed**: 16/16, `reccmp --nolib` 100.00 / 100.00 effective
+difference (`notes/module_loader.md`). `Fakel` is **closed**: 16/16, `reccmp --nolib` 100.00 / 100.00 effective
 (raw sum 15.9568; `Init` and `ProcessMessage` differ only in store position),
 `datacmp` 0, `verexp` empty, three vtables 100, audit clean, all four section
-sizes and the Rich counts equal the reference (`notes/fakel.md`).
+sizes and the Rich counts equal the reference (`notes/fakel.md`). `Binokular` is
+**closed** as well: 9/9 at 100.00 / 100.00, `datacmp` 0, `verexp` empty, both
+vtables 100, audit clean, all four section sizes and the Rich counts equal the
+reference; `SetQuad` is a non-static member (`__thiscall` `mov ecx, ebx`) and
+`Init` calls both `v50`/`v59` through `m_api` (`notes/binokular.md`).
 `Shadow` is **closed** as well: 10/10, 100.00 / 100.00 effective (raw sum
 9.6340; `ProcessMessage` and `f4` differ only in schedule and register roles),
 `datacmp` 1 variable / 0 issues, `verexp` empty, both vtables 100, audit clean,
@@ -401,8 +401,8 @@ The table below is the ledger.
 | measure | value |
 |---|---|
 | targets | 105 |
-| closed | 8 (`PLAYER`, empty target; `MODULE_LOADER`, 100.00 / 100.00; `Fakel`, 100.00 / 100.00; `Shadow`, 100.00 / 100.00; `animal`, 100.00 / 100.00; `ITEM`, 100.00 / 100.00; `Make_Light`, 100.00 / 100.00; `ADDRESS_MAKER`, 100.00 / 100.00) |
-| in progress | 45 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 99.64, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.99, `WS_PROGRESS` 98.40, `WS_HMENU` 98.94, `WS_EDITSTRING` 97.58, `MESSAGE_TERMINAL` 96.33, `Binokular` 99.14, `Marker` 98.19, `Fly` 97.74, `Fire2` 99.34, `EXPLOSION` 92.79, `Fire_Candle2` 99.11, `Fakel2` 98.05, `TOOLS_LAUNCHER` 97.04, `SHADER` 98.70, `CANCLOUDS` 95.87, `Fakels_Group` 97.57, `FIRE1` 97.25, `FirePlace2` 95.03, `DIALOG_EDITOR` 99.02, `coordinator` 99.31, `sea_sector` 99.63, `Blood` 97.11, `SPYGLASS` 98.61, `exp_piece` 96.86, `sky` 94.43, `FOUNTAIN` 95.98, `l_flare` 95.91, `Fish` 97.16, `WS_SLIDER` 98.73, `WS_SPIN` 99.25, `Tornado` 99.24, `DemoLogic` 97.09, `BALLISTIC` 96.83, `Lightning` 93.21, `EXPLOSION_X` 98.67, `shelf` 92.56, `FORT` 95.41) |
+| closed | 9 (`PLAYER`, empty target; `MODULE_LOADER`, 100.00 / 100.00; `Binokular`, 100.00 / 100.00; `Fakel`, 100.00 / 100.00; `Shadow`, 100.00 / 100.00; `animal`, 100.00 / 100.00; `ITEM`, 100.00 / 100.00; `Make_Light`, 100.00 / 100.00; `ADDRESS_MAKER`, 100.00 / 100.00) |
+| in progress | 44 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 99.64, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.99, `WS_PROGRESS` 98.40, `WS_HMENU` 98.94, `WS_EDITSTRING` 97.58, `MESSAGE_TERMINAL` 96.33, `Marker` 98.19, `Fly` 97.74, `Fire2` 99.34, `EXPLOSION` 92.79, `Fire_Candle2` 99.11, `Fakel2` 98.05, `TOOLS_LAUNCHER` 97.04, `SHADER` 98.70, `CANCLOUDS` 95.87, `Fakels_Group` 97.57, `FIRE1` 97.25, `FirePlace2` 95.03, `DIALOG_EDITOR` 99.02, `coordinator` 99.31, `sea_sector` 99.63, `Blood` 97.11, `SPYGLASS` 98.61, `exp_piece` 96.86, `sky` 94.43, `FOUNTAIN` 95.98, `l_flare` 95.91, `Fish` 97.16, `WS_SLIDER` 98.73, `WS_SPIN` 99.25, `Tornado` 99.24, `DemoLogic` 97.09, `BALLISTIC` 96.83, `Lightning` 93.21, `EXPLOSION_X` 98.67, `shelf` 92.56, `FORT` 95.41) |
 | open | 53 |
 | pilot | `TOUCH` |
 
@@ -435,7 +435,7 @@ python tools\recon\project_totals.py
 | [`../notes/message_terminal.md`](../notes/message_terminal.md) | thirteenth target: message terminal, 0x7AC object, 4 panels, C++ EH/RTTI (`/GX`) |
 | [`../notes/player.md`](../notes/player.md) | `PLAYER`: empty module (no export, no module body, all-CRT `.text`), CRT closure, open acceptance question |
 | [`../notes/module_loader.md`](../notes/module_loader.md) | fourteenth target (closed): world loader, 0x90 object, v51/v60 world pair, discarded float-parser CRT closure, folded-body link order |
-| [`../notes/binokular.md`](../notes/binokular.md) | fifteenth target: binocular overlay, 0x134 object, 4 quads + camera-rect build, `__stdcall` SetQuad, exact section sizes |
+| [`../notes/binokular.md`](../notes/binokular.md) | fifteenth target (closed): binocular overlay, 0x134 object, 4 quads + camera-rect build, non-static member SetQuad (`__thiscall`), exact section sizes |
 | [`../notes/fakel.md`](../notes/fakel.md) | sixteenth target (closed): flame billboard, 0x178 object, 4x4 frame clock, 0.07f quad offset, exact section sizes |
 | [`../notes/shadow.md`](../notes/shadow.md) | seventeenth target (closed): ground shadow, 0x9C object, palette ramp shade, 4 corners / 2 draws, inlined constructor |
 | [`../notes/marker.md`](../notes/marker.md) | eighteenth target: sixteen pointer markers, 0x50C object / 0x48 elements, circle rise + fade, one-slot element vtable |

@@ -1,23 +1,24 @@
 # Binokular - first round record
 
-Status: **IN PROGRESS** (2026-12-17). 9 module functions, all implemented,
-Accuracy **99.35%**, Progress **99.35%**, Implemented 9/9. `datacmp` 0
+Status: **CLOSED** (2026-12-17). 9 module functions, all implemented,
+Accuracy **100.00%**, Progress **100.00%**, Implemented 9/9. `datacmp` 0
 variables/0 issues (the module has no marked data), `verexp` empty, both vtables
 100, Rich set identical **including counts** (`COMPILER-MATCH`), and all four
 section sizes equal to the reference. PE structural audit: no unexplainable span
 in the module range, no strong structure-only start.
 
-Residue: `Init` 0.9412 (store scheduling). `f4` and `SetQuad` are exact after
-making `SetQuad` a non-static member of `BINOKULAR` (`__thiscall`). The target
-row carries `/Ow`; it raised Accuracy 97.57 -> 99.14 before the `SetQuad` member
-change, then 99.14 -> 99.35.
+Closed in two source-form changes: `SetQuad` is a non-static member of
+`BINOKULAR` (`__thiscall`), and `Init` calls both `v50`/`v59` through the
+`m_api` member. The target row carries `/Ow`; it raised Accuracy 97.57 -> 99.14
+before the `SetQuad` member change, then 99.14 -> 99.35 before `Init` closed the
+last row.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.35%**, Progress **99.35%**, Implemented 9/9 |
-| function rows below 100 | `Init` 0.9412 |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 9/9 |
+| function rows below 100 | none |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
@@ -39,7 +40,7 @@ module**, 108 library, **0 unknown**; export `0x10001000`. IDA 117, Ghidra 101
 | 0x10001040 | `ret 8`, returns 0 (folded pair) | `?CreateState@Entity@@UAEKKK@Z` (survivor) | 100 |
 | 0x10001050 | scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
 | 0x10001070 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001080 | `Init` (90 B) | `?Init@BINOKULAR@@UAEKPAX@Z` | 94.12 |
+| 0x10001080 | `Init` (90 B) | `?Init@BINOKULAR@@UAEKPAX@Z` | 100 |
 | 0x100010e0 | the 0xE0 per-frame slot (528 B) | `?f4@BINOKULAR@@UAEKKK@Z` | 100 |
 | 0x100012f0 | `SetQuad` (62 B; non-static member) | `?SetQuad@BINOKULAR@@QAEXPAUBINOKULAR_FACE@@MMMMMMKK@Z` | 100 |
 
@@ -53,9 +54,11 @@ call (`ret 8`), slot 1 `Init`, the rest are the shared `Entity` bodies.
   `+0x88` service, `+0x8C` built flag, `+0x90` four `BINOKULAR_FACE` quads
   (0x20 each), `+0x110` a 0x20-byte copy of the first quad, `+0x130` the
   texture returned by `SERVICE::v06("Binokular2.tf")`.
-- **`Init`** is `api->v59(api->v50(2))` for the service, `m_flags |= 1`,
+- **`Init`** is `m_api->v59(m_api->v50(2))` for the service, `m_flags |= 1`,
   `m_ready = 0`, `m_texture = service->v06("Binokular2.tf")`. There is **no
-  null check** on `api` - the reference dereferences it immediately.
+  null check** on `api` - the reference dereferences it immediately. Both
+  virtual calls go through `m_api`, not through the `api` parameter:
+  `m_api = (VAPI *)api; m_service = (SERVICE *)m_api->v59(m_api->v50(2));`.
 - **The face struct** (the engine's quad, drawn by `SERVICE::v12(face, tex)`):
   `+0x00` float x, `+0x04` float y, `+0x08` float u, `+0x0C` float v (0.5),
   `+0x10` color (0xFFFFFF), `+0x14` back (0xFF000000), `+0x18` float tw,
@@ -80,25 +83,27 @@ call (`ret 8`), slot 1 `Init`, the rest are the shared `Entity` bodies.
 
 ## Residues
 
-1. **`Init` 0.9412.** The body is semantically identical; two scheduling
-   clusters differ: (a) the reference stores `m_api` *after* `push 2` and before
-   loading the vtable, ours stores it before the push; (b) after `v59` the
-   reference stores in the order flags, service, ready, ours service, ready,
-   flags, and pushes the texture-name string later. Source variants tried: the
-   plain assignment order, `m_flags |= 1` first (0.72), `(VAPI *)api->v50(2)`
-   through the parameter with the `v59` on the member (same 0.80). The body is
-   90 bytes and every remaining difference is a store/push position.
+None. Both earlier rows are resolved:
 
-Resolved 2026-12-17: `f4` 0.9814 -> 100. With `SetQuad` declared as a free
-`__stdcall` function every other instruction matched; the only difference was
-four missing `mov ecx, ebx` (`this` setup) at the four `SetQuad` call sites
-(`0x113c`, `0x11b0`, `0x11d4`, `0x1219`), which also made ours 8 bytes shorter
-inside `f4` (`.text` stayed `0x4382` through padding). `c2/lower/assign_register_argument.c`
-in the decompiled compiler shows the mechanism: a non-`fastcall` convention
-passes its first argument in `g_thiscall_arg_regs` (`ecx`). Declaring `SetQuad`
-as a member of `BINOKULAR` reproduces all four instructions and makes both
-`f4` and `SetQuad` exact. Catalogue symbol updated to
-`?SetQuad@BINOKULAR@@QAEXPAUBINOKULAR_FACE@@MMMMMMKK@Z`.
+- **`Init` 94.12 -> 100 (2026-12-17).** With the inner call written through
+  `(VAPI *)api` the compiler emitted `mov eax, edi; call [eax + 0xc8]` (instead
+  of the reference `call [edi + 0xc8]`), shifted the following store/push
+  positions by 8 bytes and cost a point. Writing both receivers through `m_api`
+  (`m_api->v59(m_api->v50(2))`) removes the `eax` copy and reproduces the exact
+  reference stream, including the `mov ecx, [esi + 0x84]` reload before `v59`;
+  every instruction and the 8-byte shorter body align. The outer call still
+  reloads `m_api` from memory, so `m_api` is stored before the argument push.
+- **`f4` 0.9814 -> 100 and `SetQuad` (2026-12-17).** With `SetQuad` declared as
+  a free `__stdcall` function every other instruction matched; the only
+  difference was four missing `mov ecx, ebx` (`this` setup) at the four
+  `SetQuad` call sites (`0x113c`, `0x11b0`, `0x11d4`, `0x1219`), which also made
+  ours 8 bytes shorter inside `f4` (`.text` stayed `0x4382` through padding).
+  `c2/lower/assign_register_argument.c` in the decompiled compiler shows the
+  mechanism: a non-`fastcall` convention passes its first argument in
+  `g_thiscall_arg_regs` (`ecx`). Declaring `SetQuad` as a member of `BINOKULAR`
+  reproduces all four instructions and makes both `f4` and `SetQuad` exact.
+  Catalogue symbol updated to
+  `?SetQuad@BINOKULAR@@QAEXPAUBINOKULAR_FACE@@MMMMMMKK@Z`.
 
 ## No discarded helper
 
