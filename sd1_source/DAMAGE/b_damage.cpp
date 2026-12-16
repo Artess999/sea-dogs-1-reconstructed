@@ -137,21 +137,22 @@ dword DAMAGE::ProcessMessage(MESSAGE * message)
         }
 
         entity = (DAMAGE_ENTITY *)m_api->v40(m_20);
-        if (!entity)
-            return 0;
-
-        m_134 = entity->m_134;
-        entity = (DAMAGE_ENTITY *)m_api->v40(m_20);
         if (entity)
         {
-            long geoID = entity->m_10;
-            if (geoID != -1 && m_50)
+            m_134 = entity->m_134;
+            entity = (DAMAGE_ENTITY *)m_api->v40(m_20);
+            if (entity)
             {
-                for (int i = 0; i < 16; ++i)
-                    RestoreStain(geoID, m_50->m_states[i]);
+                long geoID = entity->m_10;
+                if (geoID != -1 && m_50)
+                {
+                    for (int i = 0; i < 16; ++i)
+                        RestoreStain(geoID, m_50->m_states[i]);
+                }
             }
+            return 1;
         }
-        return 1;
+        return 0;
     }
     catch (int e)
     {
