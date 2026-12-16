@@ -42,6 +42,9 @@ public:
     virtual dword Init(void * api);
     virtual dword f4(dword a, dword b);
 
+    void SetQuad(BINOKULAR_FACE * q, float x, float y, float u, float v,
+                 float w, float h, dword color, dword back);
+
     dword m_id;              // +0x004
     dword m_8;               // +0x008
     dword m_flags;           // +0x00C

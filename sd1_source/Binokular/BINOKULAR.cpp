@@ -2,9 +2,6 @@
 #include <string.h>
 #include "BINOKULAR.h"
 
-void __stdcall SetQuad(BINOKULAR_FACE * q, float x, float y, float u, float v,
-                       float w, float h, dword color, dword back);
-
 __declspec(dllexport) Entity * CreateEntity(char * name)
 {
     (void)name;
@@ -68,8 +65,8 @@ dword BINOKULAR::f4(dword a, dword b)
     return 1;
 }
 
-void __stdcall SetQuad(BINOKULAR_FACE * q, float x, float y, float u, float v,
-                       float w, float h, dword color, dword back)
+void BINOKULAR::SetQuad(BINOKULAR_FACE * q, float x, float y, float u, float v,
+                        float w, float h, dword color, dword back)
 {
     q->x = x;
     q->y = y;

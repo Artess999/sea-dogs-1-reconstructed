@@ -2,7 +2,7 @@
 // Nameref markers only: not compiled and in no project, so line data is untouched.
 // Addresses are the reference image's. The module function set comes from
 // tools/recon/ref_inventory.py: the export, Init, the 0x100010e0 per-frame slot,
-// the __stdcall SetQuad helper and the shared Entity bodies in the
+// the member SetQuad helper and the shared Entity bodies in the
 // 0x10006098/0x100060bc tables.
 //
 // The folded base rows carry the names our PDB actually keeps (AGENTS.md
@@ -31,7 +31,7 @@
 // FUNCTION: Binokular 0x100010e0 SYMBOL
 // ?f4@BINOKULAR@@UAEKKK@Z
 // FUNCTION: Binokular 0x100012f0 SYMBOL
-// ?SetQuad@@YGXPAUBINOKULAR_FACE@@MMMMMMKK@Z
+// ?SetQuad@BINOKULAR@@QAEXPAUBINOKULAR_FACE@@MMMMMMKK@Z
 
 // LIBRARY: Binokular 0x10001330 SYMBOL
 // ??2@YAPAXI@Z

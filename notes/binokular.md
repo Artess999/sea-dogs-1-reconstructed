@@ -1,21 +1,23 @@
 # Binokular - first round record
 
-Status: **IN PROGRESS** (2026-12-13). 9 module functions, all implemented,
-Accuracy **99.14%**, Progress **99.14%**, Implemented 9/9. `datacmp` 0
+Status: **IN PROGRESS** (2026-12-17). 9 module functions, all implemented,
+Accuracy **99.35%**, Progress **99.35%**, Implemented 9/9. `datacmp` 0
 variables/0 issues (the module has no marked data), `verexp` empty, both vtables
 100, Rich set identical **including counts** (`COMPILER-MATCH`), and all four
 section sizes equal to the reference. PE structural audit: no unexplainable span
 in the module range, no strong structure-only start.
 
-Residues: `Init` 0.9412 (store scheduling), `f4` 0.9814 (FPU evaluation order).
-The target row carries `/Ow`; it raised Accuracy 97.57 -> 99.14.
+Residue: `Init` 0.9412 (store scheduling). `f4` and `SetQuad` are exact after
+making `SetQuad` a non-static member of `BINOKULAR` (`__thiscall`). The target
+row carries `/Ow`; it raised Accuracy 97.57 -> 99.14 before the `SetQuad` member
+change, then 99.14 -> 99.35.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.14%**, Progress **99.14%**, Implemented 9/9 |
-| function rows below 100 | `Init` 0.9412, `f4` 0.9814 |
+| `reccmp --nolib` | Accuracy **99.35%**, Progress **99.35%**, Implemented 9/9 |
+| function rows below 100 | `Init` 0.9412 |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
@@ -38,8 +40,8 @@ module**, 108 library, **0 unknown**; export `0x10001000`. IDA 117, Ghidra 101
 | 0x10001050 | scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
 | 0x10001070 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
 | 0x10001080 | `Init` (90 B) | `?Init@BINOKULAR@@UAEKPAX@Z` | 94.12 |
-| 0x100010e0 | the 0xE0 per-frame slot (528 B) | `?f4@BINOKULAR@@UAEKKK@Z` | 98.14 |
-| 0x100012f0 | `SetQuad` (62 B, `__stdcall`, 8 args) | `?SetQuad@@YGXPAUBINOKULAR_FACE@@MMMMMMKK@Z` | 100 |
+| 0x100010e0 | the 0xE0 per-frame slot (528 B) | `?f4@BINOKULAR@@UAEKKK@Z` | 100 |
+| 0x100012f0 | `SetQuad` (62 B; non-static member) | `?SetQuad@BINOKULAR@@QAEXPAUBINOKULAR_FACE@@MMMMMMKK@Z` | 100 |
 
 Vtables: **0x10006098** `BINOKULAR` (9 slots), **0x100060bc** `Entity`
 (9 slots). The class overrides `Init` and `f4` only; slot 4 is the per-frame
@@ -57,9 +59,11 @@ call (`ret 8`), slot 1 `Init`, the rest are the shared `Entity` bodies.
 - **The face struct** (the engine's quad, drawn by `SERVICE::v12(face, tex)`):
   `+0x00` float x, `+0x04` float y, `+0x08` float u, `+0x0C` float v (0.5),
   `+0x10` color (0xFFFFFF), `+0x14` back (0xFF000000), `+0x18` float tw,
-  `+0x1C` float th. `SetQuad(q, x, y, u, v, tw, th, color, back)` is
-  `__stdcall` (the reference body ends `ret 24h`), which is why the row needs
-  the `YG` mangling.
+  `+0x1C` float th. `SetQuad(q, x, y, u, v, tw, th, color, back)` is a
+  non-static member of `BINOKULAR` (`__thiscall`; hidden `this` in `ecx`, no
+  `this` use in the body). VC6's `__thiscall` pops its stack arguments like
+  `__stdcall` (the body ends `ret 24h`), so the 62-byte body is unchanged while
+  each call site sets `mov ecx, ebx`.
 - **`f4`** builds the four quads from the camera entity returned by
   `api->v75(0)` on the first call only (`m_ready`), then every frame:
   five `SERVICE::v27(state, value)` calls (`0x0F,0`, `0x1B,1`, `0x13,1`,
@@ -84,9 +88,17 @@ call (`ret 8`), slot 1 `Init`, the rest are the shared `Entity` bodies.
    plain assignment order, `m_flags |= 1` first (0.72), `(VAPI *)api->v50(2)`
    through the parameter with the `v59` on the member (same 0.80). The body is
    90 bytes and every remaining difference is a store/push position.
-2. **`f4` 0.9814.** One instruction: the reference loads `[eax+0x34]` first and
-   ours differs in the last FPU pair's slot assignment; the arithmetic, the
-   constants, the four calls and the draw sequence match.
+
+Resolved 2026-12-17: `f4` 0.9814 -> 100. With `SetQuad` declared as a free
+`__stdcall` function every other instruction matched; the only difference was
+four missing `mov ecx, ebx` (`this` setup) at the four `SetQuad` call sites
+(`0x113c`, `0x11b0`, `0x11d4`, `0x1219`), which also made ours 8 bytes shorter
+inside `f4` (`.text` stayed `0x4382` through padding). `c2/lower/assign_register_argument.c`
+in the decompiled compiler shows the mechanism: a non-`fastcall` convention
+passes its first argument in `g_thiscall_arg_regs` (`ecx`). Declaring `SetQuad`
+as a member of `BINOKULAR` reproduces all four instructions and makes both
+`f4` and `SetQuad` exact. Catalogue symbol updated to
+`?SetQuad@BINOKULAR@@QAEXPAUBINOKULAR_FACE@@MMMMMMKK@Z`.
 
 ## No discarded helper
 
