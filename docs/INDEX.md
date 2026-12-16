@@ -358,6 +358,8 @@ target flag `/Ob2` (`notes/smoke.md`).
 
 `CinemaSun` had its first pass: 17/17 at 94.81 (16 inventory module bodies plus the reference's own module-defined `_DllMain@12`, as in `DemoLogic`), `datacmp` 12 variables / 0 issues, `verexp` empty, both vtables 100, Rich `LIB-DIFF` (one reference-only library entry), audit clean in the module range. Fourteen rows are exact; open rows are `CINEMASUN::ProcessMessage` 0.6513, `CINEMASUN::Apply` 0.7924 and `CINEMASUN::LoadWeatherIni` 0.6739 (compiler register/slot/frame tie-breaks). `.text` `0x5f86` against `0x5fe6`, `.rdata`/`.data` equal; flags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow` (`notes/cinemasun.md`).
 
+`WSPOPUP` had its first pass: 39/39 at 98.46 (including `RECT_F::Floor` and the font helpers), `datacmp` 45 variables / 0 issues, `verexp` empty, all four vtables 100, Rich `LIB-DIFF` (reference-only linker entries), audit clean in the module range. Thirty-four rows are exact; the open rows are `WSPOPUP_PATH::WSPOPUP_PATH` 0.9721, `WSPOPUP_IDF::Open` 0.9444, `WSPOPUP::Init` 0.6667 (reference retains dead local RECT initializer stack slots; reproducing them would need dummy locals), `WSPOPUP::CheckScroll` 0.8842 and `WSPOPUP::ProcessMessage` 0.9328. Module initialized `.data` block is byte-identical; `.text` `0x8820` against `0x898c` (`notes/wspopup.md`).
+
 `ADDRESS_MAKER` is **closed**: 24/24, `reccmp --nolib` 100.00 / 100.00,
 `datacmp` 2 variables / 0 issues (`g_addrTypes`, `g_widget` both MATCH),
 `verexp` empty, all three vtables 100, Rich `LIB-DIFF` (module objects match;
