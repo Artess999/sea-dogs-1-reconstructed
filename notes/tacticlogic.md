@@ -3,8 +3,8 @@
 Status: **IN PROGRESS** (2026-12-16). First pass done: **38/38** catalogued
 module bodies implemented and matched (`Implemented == function_count`);
 `datacmp` **160 variables / 0 issues**; `verexp` empty; all **5 vtables 100%**;
-PE missed-method audit clean in the module code range. Twenty-eight function
-rows are exact; ten rows are open compiler codegen tie-breaks (register
+PE missed-method audit clean in the module code range. Twenty-nine function
+rows are exact; nine rows are open compiler codegen tie-breaks (register
 allocation, stack-slot colouring, branch scheduling and expression
 strength-reduction), with every reference call, branch, field offset, event
 and handler present.
@@ -13,8 +13,8 @@ and handler present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.25%**, Progress **97.25%**, Implemented **100.00% (38 / 38)** |
-| exact rows | **28 / 38** function rows at 1.0 + **5 / 5** vtables at 100.00%; 10 open rows listed below |
+| `reccmp --nolib` | Accuracy **97.26%**, Progress **97.26%**, Implemented **100.00% (38 / 38)** |
+| exact rows | **29 / 38** function rows at 1.0 + **5 / 5** vtables at 100.00%; 9 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **160 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `Entity` `0x1000a0c0`, `TACTIC_IDF` `0x1000a0ec`, `TACTIC_SHIP_TIME` `0x1000a0f4`, `TACTIC_SHIP` `0x1000a0f8`, `TACTICLOGIC` `0x1000a11c` |
@@ -81,7 +81,7 @@ and handler present.
 | 0x10002740 | `TACTICLOGIC::f5` | `?f5@TACTICLOGIC@@UAEKKKK@Z` | 100 |
 | 0x10002790 | `TACTICLOGIC::ProcessMessage` | `?ProcessMessage@TACTICLOGIC@@UAEKPAUMESSAGE@@@Z` | 71.64 |
 | 0x10002870 | `TACTICLOGIC::f4` | `?f4@TACTICLOGIC@@UAEKKK@Z` | 100 |
-| 0x10002880 | `TACTICLOGIC::StartBattle` | `?StartBattle@TACTICLOGIC@@QAEHPBDPAD@Z` | 99.67 |
+| 0x10002880 | `TACTICLOGIC::StartBattle` | `?StartBattle@TACTICLOGIC@@QAEHPBDPAD@Z` | 100 |
 | 0x10002c30 | `TACTICLOGIC::LoadNames` | `?LoadNames@TACTICLOGIC@@QAEHXZ` | 98.23 (effective 100) |
 | 0x10002d70 | `TACTICLOGIC::LoadShips` | `?LoadShips@TACTICLOGIC@@QAEHXZ` | 83.59 |
 
@@ -123,7 +123,7 @@ Key layouts:
 
 ## Residues (compiler codegen, all statements present)
 
-All ten open rows were checked instruction-by-instruction with
+All nine open rows were checked instruction-by-instruction with
 `reccmp --verbose`: every reference call, branch, field offset, event and
 handler has a counterpart in our body. The remaining differences are compiler
 tie-breaks:
@@ -165,16 +165,12 @@ tie-breaks:
    cascades through the copied `MESSAGE_HEAD` fields and the three switch
    bodies. The `0x38d`, `0x391` and `0xbb8` tests, event calls, `ShowResult`
    call and `memcpy` of the result block all match.
-8. **`TACTICLOGIC::StartBattle` 99.67**: only the stack-probe call target is
-   symbolized differently (`call <OFFSET1>` in the reference vs
-   `call __chkstk (UNK)` in ours). Both names resolve to the same CRT helper
-   at the same PDB address; the entire body is identical.
-9. **`TACTICLOGIC::LoadNames` 98.23 (effective 100)**: after each `strcpy`
+8. **`TACTICLOGIC::LoadNames` 98.23 (effective 100)**: after each `strcpy`
    loop, the reference reloads `esi`/`edi` from stack slots in one order and
    ours in the opposite order (two `mov` instructions). All loops, `Open`/
    `Close`/`FindField`/`strcpy` calls and count stores match; `reccmp`
    reports 100% effective match.
-10. **`TACTICLOGIC::LoadShips` 83.59**: all ship loading, table setup,
+9. **`TACTICLOGIC::LoadShips` 83.59**: all ship loading, table setup,
     `fread`/`fclose` calls, link setup, event 2001 calls, counters and final
     event 2008 call match. Remaining differences are stack-slot colouring for
     `i`/`name`/`field534`/`loadedA`, argument-push scheduling around the two

@@ -100,7 +100,7 @@
 // LIBRARY: tacticlogic 0x10003323 SYMBOL
 // _sprintf
 // LIBRARY: tacticlogic 0x10003380 SYMBOL
-// __alloca_probe
+// __chkstk
 // LIBRARY: tacticlogic 0x100033af SYMBOL
 // _fclose
 // LIBRARY: tacticlogic 0x10003405 SYMBOL
