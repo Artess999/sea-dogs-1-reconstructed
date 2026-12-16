@@ -348,6 +348,8 @@ more are effective 100; the six open rows are compiler tie-breaks: `CFireFort::I
 the reference updates `[ebp+8]` in place). `.text` `0x643a` against `0x644a`;
 target flag `/Ob2` (`notes/smoke.md`).
 
+`Rain` had its first pass: 18/18 at 94.26, `datacmp` 1 variable / 0 issues (local-static guard MATCH; `RAIN_DRAW_BUFFER buffer` GLOBAL annotated), `verexp` empty, all three vtables 100, Rich `COMPILER-MATCH`, audit clean in the module range (`gap-unexplained` 1 with 0 non-padding bytes, 0 strong). Fourteen rows are exact; `RAIN::Init` is effective 100 (raw 0.9921); the open rows are `RAIN::f4` 0.8276, `RAIN::DrawDrops` 0.3422 (318 vs 319 instructions, matching FP/op multiset; remaining register/spill/frame tie-breaks) and `RAIN::Realize` 0.7968. `.text` `0x5352` against `0x5382`, `.data` `0x42740` equal (`notes/rain.md`).
+
 `ADDRESS_MAKER` is **closed**: 24/24, `reccmp --nolib` 100.00 / 100.00,
 `datacmp` 2 variables / 0 issues (`g_addrTypes`, `g_widget` both MATCH),
 `verexp` empty, all three vtables 100, Rich `LIB-DIFF` (module objects match;
