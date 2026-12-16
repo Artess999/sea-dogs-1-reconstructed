@@ -1,0 +1,202 @@
+# WS_LIST — first pass record
+
+Status: **IN PROGRESS** (2026-12-16). 18 module functions implemented and
+matched (`Implemented 18/18`), Accuracy **97.93%**, Progress **97.93%**.
+`datacmp --all` 0 issues, 15 variables (all MATCH); `verexp` empty; both
+vtables 100%; Rich set identical including counts (`COMPILER-MATCH`); module
+PE-range audit clean. 14 rows and 2 vtables are exact; `Init` and
+`ProcessMessage` are effective 100% with one scheduling instruction each left
+raw; the open residues are `f5` 91.46% and `LayoutArrows` 71.34%, both compiler
+register-allocation / scheduling tie-breaks.
+
+## Numbers
+
+| run | value |
+|---|---|
+| `reccmp --nolib` | Accuracy **97.93%**, Progress **97.93%**, Implemented **18/18**, raw sum 17.620444 / 18 |
+| `datacmp --all --verbose` | **15 variables, 0 issues**, all MATCH (`g_wsBackground` … `g_l397`, addresses `0x10009030..0x10009098`) |
+| `verexp` | empty |
+| `vtable` | 2 tables, **100%**: `WS_LIST` `0x100080a8`, `Entity` `0x100080cc` |
+| analysis vs accepted `.text` | `0x6302` both sides (reference `0x62f2`, +0x10) |
+| sections | accepted `.rdata` `0x990` (ref `0x990`; analysis `0x9b0` debug dir), `.data` `0xe80` (ref `0xea0`; module string block `0x10009030..0x1000909b` byte-identical), `.reloc` `0x628` (ref `0x630`) |
+| toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich identical including counts (41/1/45/**2**/3/10/5), `COMPILER-MATCH`; 2 module TUs (`RECT_F.cpp`, `WS_LIST.cpp`) |
+| target flags | `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow` (stored in `tools/recon/targets.json`; `/Ow` closed the Init scheduling cluster and raised Accuracy 96.02 -> 97.93) |
+| PE audit | `blindspots`: `gap-unexplained: 2 (0 with non-padding bytes)`, `0 strong`, 2 outside-IDA weak starts; `structure_audit`: module prefix `0x10001000..0x10002910` has only one span `0x10001d8a` (2 B, class `padding`), no `code`/`unclassified`/strong structure-only span; the only `code` span is CRT `0x10007001` |
+
+## Inventory and catalogue
+
+`python tools/recon/ref_inventory.py --target WS_LIST`: 146 bodies, **8
+module / 128 library / 10 unknown**; export `0x10001080`
+(`?CreateEntity@@YAPAVEntity@@PAD@Z`). The reachability walk loses most module
+bodies because IDA's second vtable starts at `0x100080c0` (the real boundary is
+`0x100080a8` derived + `0x100080cc` base, 9 slots each) and because of one IDA
+trap:
+
+- **`0x10001db0` is not a function.** It is the 20-byte byte-index switch table
+  of `ProcessMessage` (`types 0x385..0x398`), preceded by the 9-dword jump table
+  at `0x10001d8c` and followed by NOP fill to `0x10001dd0`. IDA's procedure
+  record starts at the table and spans 1911 bytes; Ghidra correctly starts the
+  real slot-5 body at **`0x10001dd0`** (1879 B). The catalogue marks `f5` at
+  `0x10001dd0`, so `marker_audit.py` reports one expected interior marker
+  ("inside sub_10001DB0") and `ref_inventory --check-catalogue` reports no
+  missing module body. The tables are documented in the catalogue comment.
+- The other `unknown` rows (`0x10001000`, `0x10001030`, `0x10001120`,
+  `0x10001130`, `0x10001140`, `0x100018a0`, `0x10002530`, `0x100026f0`) are
+  real module bodies; those two switch-table regions account for the two
+  `gap-unexplained` spans (0 non-padding bytes).
+
+| ref address | size | body | our symbol | raw row |
+|---|---:|---|---|---:|
+| 0x10001000 | 41 | `RECT_F::Offset` | `?Offset@RECT_F@@QAEXMM@Z` | 100 |
+| 0x10001030 | 65 | `RECT_F::Floor` | `?Floor@RECT_F@@QAEXXZ` | 100 |
+| 0x10001080 | 61 | export `CreateEntity` (`new 0x28434`) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
+| 0x100010c0 | 5 | folded `xor eax,eax; ret 4` | `?Execute@Entity@@UAEKK@Z` (ICF survivor) | 100 |
+| 0x100010d0 | 73 | `WS_LIST` scalar deleting dtor (releases `m_bg` via vapi 0xB4) | `??_GWS_LIST@@UAEPAXI@Z` | 100 |
+| 0x10001120 | 8 | `Entity::Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEKPAX@Z` | 100 |
+| 0x10001130 | 5 | folded `xor eax,eax; ret 8` | `?CreateState@Entity@@UAEKKK@Z` (folded with Entity::f4) | 100 |
+| 0x10001140 | 5 | folded `xor eax,eax; ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | 100 |
+| 0x10001150 | 32 | `Entity` scalar deleting dtor | `??_GEntity@@UAEPAXI@Z` | 100 |
+| 0x10001170 | 848 | `Init` | `?Init@WS_LIST@@UAEKPAX@Z` | 99.49 (eff 100) |
+| 0x100014c0 | 600 | `Draw` | `?Draw@WS_LIST@@QAEXXZ` | 100 |
+| 0x10001720 | 369 | `f4` (scroll repeat + draw + arrows) | `?f4@WS_LIST@@UAEKKK@Z` | 100 |
+| 0x100018a0 | 1258 | `ProcessMessage` | `?ProcessMessage@WS_LIST@@UAEKPAUMESSAGE@@@Z` | 99.75 (eff 100) |
+| 0x10001dd0 | 1879 | `f5` (key/mouse wheel/select) | `?f5@WS_LIST@@UAEKKKK@Z` | 91.46 |
+| 0x10002530 | 215 | update hover face (box A, `+0x94`) | `?UpdateHoverFace@WS_LIST@@QAEXJ@Z` | 100 |
+| 0x10002610 | 215 | update selected face (box B, `+0x154`) | `?UpdateSelectedFace@WS_LIST@@QAEXJ@Z` | 100 |
+| 0x100026f0 | 333 | arrow rect offset + face copy | `?LayoutArrows@WS_LIST@@QAEXXZ` | 71.34 |
+| 0x10002840 | 200 | draw arrow faces | `?DrawArrows@WS_LIST@@QAEXXZ` | 100 |
+
+Vtables at **0x100080a8** (`WS_LIST`, 9 slots) and **0x100080cc** (`Entity`, 9
+slots). Derived overrides: slot 0 deleting dtor, 1 `Init`, 4 `f4`, 5 `f5`,
+6 `ProcessMessage`; slots 2/3/7/8 are the folded Entity stubs. Both vtables
+100%.
+
+## Data
+
+The reference module's literal block lives in `.data` at
+`0x10009030..0x1000909b`, with duplicate literals kept separate (`"l"` x4,
+`"lls"` x3, `"s"` x2). The source declares 15 named static `char[]` arrays in
+the reference order; the linked `.data` block is byte-identical and every
+array is catalogued as `GLOBAL`:
+
+`g_wsBackground` 0x9030, `g_ll` 0x9040, `g_slineTf` 0x9044, `g_slineGrayTf`
+0x9050, `g_arrowUpTf` 0x9060, `g_arrowDnTf` 0x906c, `g_l398` 0x9078, `g_l385`
+0x907c, `g_lls38D` 0x9080, `g_s387` 0x9084, `g_s388` 0x9088, `g_lls396`
+0x908c, `g_l394` 0x9090, `g_llsHover` 0x9094, `g_l397` 0x9098. All 15 MATCH
+in `datacmp`; there are no other mutable module globals (all per-instance state
+is in the `0x28434`-byte object).
+
+## Contract facts
+
+- Object **0x28434** bytes: `+0x004 m_id`, `+0x00C m_visible`, `+0x084 m_api`,
+  `+0x088 m_service`, `+0x08C m_texGray` (`sline_gray.tf`), `+0x090 m_selected`,
+  `+0x094 m_faceNormal[6]`, `+0x154 m_faceSelected[6]`, `+0x214 m_font`,
+  `+0x218 m_fontDim`, `+0x21C m_count`, `+0x220 m_hover`, `+0x224 m_visibleRows`,
+  `+0x228 m_first`, `+0x22C m_items[0x800][0x40]`, `+0x2022C m_rowRects[0x800]`,
+  `+0x2822C m_rect`, `+0x2823C m_normRect`, `+0x2824C m_rowHeight`,
+  `+0x28250 m_bg`, `+0x28254 m_flags`, `+0x28258 m_texNormal`, `+0x28260
+  m_notifyId`, `+0x28264 m_owner`, `+0x28268 m_dragY`, `+0x2826C m_dragScroll`,
+  `+0x28270/+0x28274` arrow textures, `+0x28278/+0x28288` up/down arrow rects,
+  `+0x28298/+0x28358` arrow face arrays, `+0x28418/+0x2841C` scroll pressed,
+  `+0x28420/+0x28424` repeat/delay counters, `+0x28428 m_inside`, `+0x2842C
+  m_enabled`, `+0x28430 m_widget`. `m_rowHeight = size[0] * 0.0027` (screen
+  size first dword from vapi 0x74).
+- `CreateEntity` sets `m_count=0`, `m_owner=0`, `m_bg=-1`, `m_enabled=1` and the
+  derived vptr.
+- `Init`: v50(2)->v59 service; v13(0) widget; v29 screen size; v62(1,id,0);
+  v35("ws_background",0x40,0) then event 0x38C("ll",0,0); zeroes `m_faceNormal`,
+  fills all four 6-face boxes (u=0.99999f, v=0.5f, color 0xFFFFFF, back
+  0xFF000000, same UV `a`/`b` pattern as WS_BACKGROUND), loads `sline.tf`,
+  `sline_gray.tf`, `arrow_up.tf`, `arrow_dn.tf`.
+- `ProcessMessage` (types 0x385/0x387/0x388/0x38A/0x38B/0x38D/0x392/0x398,
+  index/jump tables at 0x10001db0/0x10001d8c): 0x398 sets `m_enabled` + event
+  0x398; 0x38A sets `m_notifyId`/`m_owner`; 0x385 sets `m_flags` + event 0x385;
+  0x38D sets `m_selected` and notifies owner with `"lls"` if `m_hover>=0` and
+  owner; 0x392 clears count/first/selected; 0x387 copies payload rect to
+  `m_normRect`, sends event 0x387 `"s",0x10`, scales/floors `m_rect`, zeroes
+  both arrow rects via `memset` and fills right/bottom from `2*fontHeight`,
+  calls `LayoutArrows`, computes `m_visibleRows` (flags&4 subtracts
+  2*fontHeight, divisor fontHeight+4) and fills `m_rowRects` (top
+  `i*(fh+4)+m_rect.top+4`, bottom `+fh+4`, flags&4 shifts both by 2*fh); 0x388
+  clamps length to 0x103 into a 0x104 buffer; 0x38B appends item clamps 0x3F
+  into a zeroed 0x40 slot up to 0x800 items and calls `UpdateHoverFace(m_hover)`.
+- `f5`: 0x100 key `'.'` sends 0x396 with selected string; 0x201/0x202/0x204
+  parse x=low16/y=high16 of lparam, update `m_inside` and send 0x397; 0x201
+  scroll arrow press sets `m_scrollUp/DnPressed`, delay 500; 0x202 clears scroll
+  flags, ignores arrow hits, finds hover row (`m_hover = m_first + i`), updates
+  hover/owner 0x38D and selects; 0x204 inside sends owner 0x394 with selected;
+  0x208 sets `m_dragY=HIWORD(lparam)` and toggles `m_dragScroll`; 0x20A wheel
+  uses `(short)(wparam>>16) * -0.0083333338f`, shift x10, updates `m_first`
+  and falls into the same hover-row scan; 0x200 only scans hover rows; default
+  returns 0. Row hit tests are `x > left && x < right && y > top && y <= bottom`.
+- `f4`: drag-scroll advances by `(cursor.y - m_dragY)/50` (positive/negative
+  loops), scroll buttons use delay 500 / repeat 25, then `Draw()` and
+  `DrawArrows()` when `m_count >= m_visibleRows`.
+- `LayoutArrows`: `m_upRect.Offset(m_rect.left+rowHeight, m_rect.top+rowHeight)`;
+  `m_downRect.Offset(m_rect.right-m_downRect.right-rowHeight, m_rect.top+rowHeight)`;
+  copies the rects into the two arrow face arrays (top/bottom minus nothing; y
+  values direct).
+
+## Residues (compiler tie-breaks, no missing statements)
+
+1. **`WS_LIST::Init` raw 99.49% (effective 100%).** One scheduler tie-break in
+   196 instructions: reference schedules `fmul qword ptr [0.0027]` before
+   `mov edx,[ecx]` / `push edi`, ours emits the same `fmul` after `push edi`
+   (all operands, calls, stores and constants identical; `m_rowHeight` uses
+   `size[0] * 0.0027`). `/Ow` closed the rest of the scheduling differences
+   (86.01 -> effective 100).
+2. **`WS_LIST::ProcessMessage` raw 99.75% (effective 100%).** One scheduler
+   tie-break: `mov [ebp+0x224], ebx` (`m_visibleRows = 0`) is emitted
+   immediately after `call LayoutArrows` in the reference and after the
+   following `fld/fsub/fld/mov al,[flags]` sequence in ours. Jump-table indices
+   (9 entries at 0x10001d8c), index table bytes (0x10001db0), all strings and
+   all 370+ instructions match.
+3. **`WS_LIST::f5` 91.46%.** Control flow, switch dispatch (0x202 split),
+   calls, comparisons, events and field offsets match; remaining diff is
+   register/stack-slot coloring:
+   - reference stores mouse `y` into `[esp+0x14]` (the dead `msg` home slot)
+     for cases 0x201/0x202/0x204 and the shared hover scan, ours uses
+     `[esp+0x18]` (the `wparam` home slot) in those cases; case 0x20A matches
+     at `[esp+0x14]`;
+   - the row-scan loop index/pointer registers are swapped (`ecx`/`edx` vs
+     `edx`/`ecx`), and the 0x202 owner-event argument setup uses `ecx` vs
+     `eax` roles;
+   - one extra cold epilogue copy and small compare/scheduling differences.
+   Tried: moving `x`/`y` to function scope + pre-switch extraction (fixed y to
+   `[esp+0x14]` but lost the `mov edi,[esp+0x1c]` prologue and dropped the row
+   to 83.91%); direct `m_rowRects[i]` accesses and regrouping the wheel branch
+   raised it to 91.46%, the kept clean form. No missing handler/statement;
+   functional identity holds.
+4. **`WS_LIST::LayoutArrows` 71.34%.** Same two `RECT_F::Offset` calls and all
+   24 face-coordinate stores (6 faces x/y per box). The reference materializes
+   `m_downRect.top`/`bottom` through the x87 stack (`fld`/`fst`, with a 4-byte
+   `push ecx`/`pop ecx` spill slot) and schedules down-box y stores early;
+   our compiler copies the same floats through GPR loads/stores and reloads
+   the down-rect y fields per face (12 bytes larger, no scratch slot). Grouping
+   the assignments by coordinate scored 57.72%; the face-major clean form is
+   kept. Register-allocator/materialization/scheduling tie-break only, no
+   missing field or call.
+
+## Missed-method audit (2026-12-16)
+
+- `python tools\recon\blindspots.py --module WS_LIST`: `gap-unexplained: 2`
+  (0 with non-padding bytes), `0 strong` under outside-IDA starts (2 weak:
+  `0x10001d8c` switch jump table, `0x10006b88` CRT).
+- `python tools\recon\structure_audit.py --module WS_LIST`: module prefix
+  `0x10001000..0x10002910` has one audit span, `0x10001d8a` (2 B, `padding`,
+  `8b ff` alignment before the jump table); no `code`, `unclassified` or
+  `structure_only_strong` start in the module range. The first `code` span is
+  `0x10007001` (CRT `__seh_longjmp_unwind@4` jump table).
+- `python tools\recon\marker_audit.py --module WS_LIST --verbose`: one code
+  marker not on an IDA procedure start — `0x10001dd0` (`f5`), inside IDA's
+  mis-started `0x10001db0` table record; expected and documented. Data markers
+  in wrong section: 0.
+- `python tools\recon\ref_inventory.py --target WS_LIST --check-catalogue
+  reccmp\annotations\WS_LIST.cpp`: no missing module body.
+
+## Next
+
+Functional identity is complete; no missing bodies/handlers/data. Further
+work would be residue-only: stack-slot/register-shape for `f5` and x87 copy
+scheduling for `LayoutArrows` (plus the two one-instruction scheduler ties in
+`Init` / `ProcessMessage`).
