@@ -10,18 +10,18 @@ static char g_coordinator[] = "coordinator";
 static char g_island[] = "island";
 
 // Wave tables in .data/.bss, in the reference layout order.
-static float g_waveCoef[14];                 // 0x1000BB14 (rows at +4..)
-static float g_ampSq[4];                     // 0x1000BB50
-static float g_amp[4];                       // 0x1000BB60
-static float g_waveTime;                     // 0x1000BB70
-static float g_cosTable[1024];               // 0x1000BB74
-static float g_sinWave[4];                   // 0x1000CB70 (index 1..3 = CB74..)
-static float g_heightAbs;                    // 0x1000CB84
-static float g_heightSum;                    // 0x1000CB8C
-static float g_heightInv;                    // 0x1000CBA0
-static float g_phaseData[14];                // 0x1000CBA8
-static float g_cosWave[4];                   // 0x1000CBE0 (index 1..3 = CBE4..)
-static float g_tableScale;                   // 0x1000CBF4
+static float g_waveCoef[14] = {0};           // 0x1000BB14 (rows at +4..)
+static float g_ampSq[4] = {0};               // 0x1000BB50
+static float g_amp[4] = {0};                 // 0x1000BB60
+static float g_waveTime = 0;                 // 0x1000BB70
+static float g_cosTable[1023] = {0};         // 0x1000BB74
+static float g_sinWave[4] = {0};             // 0x1000CB70 (index 1..3 = CB74..)
+static float g_heightAbs = 0;                // 0x1000CB84
+static float g_heightSum = 0;                // 0x1000CB8C
+static float g_heightInv = 0;                // 0x1000CBA0
+static float g_phaseData[14] = {0};          // 0x1000CBA8
+static float g_cosWave[4] = {0};             // 0x1000CBE0 (index 1..3 = CBE4..)
+static float g_tableScale = 0;               // 0x1000CBF4
 
 __declspec(dllexport) Entity * CreateEntity(char * name)
 {
@@ -479,15 +479,15 @@ dword SEA::GetSaved()
 float SEA::CalcWaveHeight(float x, float z)
 {
     float sum = 0.0f;
+    float dir2 = x * g_cosWave[2] + z * g_sinWave[2];
+    float dir3 = x * g_cosWave[3] + z * g_sinWave[3];
     for (unsigned int i = 0; i <= 2; ++i)
     {
         float amp = g_waveTime * g_amp[i + 1];
-        int idx2 = ((int)(((x * g_cosWave[2] + z * g_sinWave[2]) *
-                           g_ampSq[i + 1] - amp +
+        int idx2 = ((int)((dir2 * g_ampSq[i + 1] - amp +
                            g_phaseData[(i + 1) * 4 + 0]) * g_tableScale)) &
                    0x3FF;
-        int idx1 = ((int)(((x * g_cosWave[3] + z * g_sinWave[3]) *
-                           g_ampSq[i + 1] - amp +
+        int idx1 = ((int)((dir3 * g_ampSq[i + 1] - amp +
                            g_phaseData[(i + 1) * 4 + 1]) * g_tableScale)) &
                    0x3FF;
         float v = g_cosTable[idx1] * g_waveCoef[i * 4 + 5];

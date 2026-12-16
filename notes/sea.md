@@ -2,9 +2,9 @@
 
 Status: **IN PROGRESS** (2026-12-16). First pass complete: **24/24**
 catalogued module bodies implemented and matched
-(`Implemented == function_count`); `datacmp` **16 variables / 0 issues**;
+(`Implemented == function_count`); `datacmp` **15 variables / 0 issues**;
 `verexp` empty; all **3 vtables 100%**; PE structural audit clean in the
-module code range. Seventeen function rows are exact; seven rows are open
+module code range. Eighteen function rows are exact; six rows are open
 source-form/scheduling/register-allocation residues. No raw pointer
 arithmetic, dummy variables, volatility, inline assembly, cast chains or
 `COMMON_H` edits were added. `SEA::f4` models the `SERVICE::v32` trace outputs
@@ -16,9 +16,9 @@ variables.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **92.63%**, Progress **92.63%**, Implemented **100.00% (24 / 24)** |
-| exact rows | **17 / 24** function rows at 100% + **3 / 3** vtables at 100% (20 / 27 JSON rows); 7 open rows listed below |
-| `reccmp-datacmp --all --verbose` | **16 variables, 0 issues** (all MATCH) |
+| `reccmp --nolib` | Accuracy **93.49%**, Progress **93.49%**, Implemented **100.00% (24 / 24)** |
+| exact rows | **18 / 24** function rows at 100% + **3 / 3** vtables at 100% (21 / 27 JSON rows); 6 open rows listed below |
+| `reccmp-datacmp --all --verbose` | **15 variables, 0 issues** (all MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `SEA_BASE` `0x1000a0a0`, `Entity` `0x1000a0cc`, `SEA` `0x1000a0f0` |
 | `.text` | ref **`0x8702`**, accepted/analysis **`0x86b2`** (-`0x50`); analysis parity `.text 0x86b2 bytes on both sides` |
@@ -29,7 +29,7 @@ variables.
 | target row | `tools/recon/targets.json`: DLL `sea.dll`, `libs` `[]`, default flags; three translating units keep the reference 3 Rich module objects |
 | analysis parity | `.text 0x86b2 bytes on both sides` (`python tools\reccmp\build_debug_vc6.py --target sea`) |
 | structure audit | module code range `0x10001000..0x100033c0` = first module `FUNCTION` to first `LIBRARY`: **0** spans. All 47 audit spans are above the module range (first at `0x10003629`; `padding=2578B/29s`, `data=62B/2s`, `code=2024B/4s`, `unclassified=720B/12s`); `structure_only_strong` empty, only weak outside-IDA start `0x10008f98` (0 strong). `blindspots`: 36 annotated at start, 0 interior only, 202 blind procedures (CRT/library), `gap-unexplained: 2 (0 with non-padding bytes)`, Ghidra 144 procedures / 142 same-start / 96 IDA-only / 0 Ghidra-only |
-| catalogue | `ref_inventory --check-catalogue`: **24 module bodies, all marked, no missing body**; annotation has **24 FUNCTION**, **12 LIBRARY**, **16 GLOBAL**, **3 VTABLE** markers; `annotations_lint.py` clean (exit 0) |
+| catalogue | `ref_inventory --check-catalogue`: **24 module bodies, all marked, no missing body**; annotation has **24 FUNCTION**, **12 LIBRARY**, **15 GLOBAL**, **3 VTABLE** markers; `annotations_lint.py` clean (exit 0) |
 
 ## Inventory and catalogue
 
@@ -73,11 +73,11 @@ The class hierarchy matches the reference vtables and slots:
 | 0x100011a0 | `SEA::Init`: services, state/vector init, tables, coordinator sync | `?Init@SEA@@UAEKPAX@Z` | 87.31 |
 | 0x10001530 | `SEA::GetSaved` | `?GetSaved@SEA@@UAEKXZ` | 100 |
 | 0x10001540 | `SEA` scalar deleting destructor | `??_GSEA@@UAEPAXI@Z` | 100 |
-| 0x100015c0 | `SEA::f4`: trace/camera/wave mesh generation, colors, service writes | `?f4@SEA@@UAEKKK@Z` | 37.20 |
+| 0x100015c0 | `SEA::f4`: trace/camera/wave mesh generation, colors, service writes | `?f4@SEA@@UAEKKK@Z` | 37.53 |
 | 0x10002830 | `SEA::Realize`: coordinator state/config/island/direction sync | `?Realize@SEA@@UAEKK@Z` | 78.17 |
 | 0x10002c50 | `SEA::BuildWaveTables`: sum tables, normalise coefficients | `?BuildWaveTables@SEA@@QAEXXZ` | 65.32 |
 | 0x10002e70 | `SEA::GenerateCosTable`: 1024-entry cosine table | `?GenerateCosTable@SEA@@QAEXXZ` | 100 |
-| 0x10002f60 | `SEA::WaveHeight`: phase-interpolated wave height | `?WaveHeight@SEA@@UAEMMM@Z` | 79.63 |
+| 0x10002f60 | `SEA::WaveHeight`: phase-interpolated wave height | `?WaveHeight@SEA@@UAEMMM@Z` | 100 |
 | 0x10003040 | `SEA::ProcessMessage`: type 14 / type 159 message payloads | `?ProcessMessage@SEA@@UAEKPAUMESSAGE@@@Z` | 77.54 |
 | 0x100032d0 | `SEA::SetSaved` | `?SetSaved@SEA@@UAEKK@Z` | 100 |
 | 0x100032f0 | `SEA_MATRIX::Build`: translation/rotation matrix | `?Build@SEA_MATRIX@@QAEXMMMMMMM@Z` | 97.90 |
@@ -95,14 +95,18 @@ Globals are annotated and laid out in the reference order:
 - strings: `g_coordinatorInit` `0x1000b030`, `g_coordinator` `0x1000b03c`,
   `g_island` `0x1000b048` (bytes match ref `.data`);
 - wave state: `g_waveCoef[14]` `0x1000bb14`, `g_ampSq[4]` `0x1000bb50`,
-  `g_amp[4]` `0x1000bb60`, `g_waveTime` `0x1000bb70`, `g_cosTable[1024]`
+  `g_amp[4]` `0x1000bb60`, `g_waveTime` `0x1000bb70`, `g_cosTable[1023]`
   `0x1000bb74`, `g_sinWave[4]` `0x1000cb70`, `g_heightAbs` `0x1000cb84`,
   `g_heightSum` `0x1000cb8c`, `g_heightInv` `0x1000cba0`,
   `g_phaseData[14]` `0x1000cba8`, `g_cosWave[4]` `0x1000cbe0`,
-  `g_tableScale` `0x1000cbf4`. The one-past-end address of `g_cosTable`
-  (`0x1000cb74`) is annotated as `___fastflag` to match the CRT public the
-  linker places after `g_cosTable` in our layout (`GenerateCosTable` uses
-  that address as the loop bound).
+  `g_tableScale` `0x1000cbf4`. Explicit zero initializers keep the wave
+  state in declaration order, so `g_sinWave` follows `g_cosTable[1023]`
+  and the loop bound `g_cosTable + 1024` lands on `g_sinWave[1]` in both
+  images (`GenerateCosTable` 100%).
+
+`SEA::CalcWaveHeight` hoists the two loop-invariant direction dot products
+(`dir2`, `dir3`) before the loop in that order; VC6 then emits the reference
+pre-loop FPU stack layout (sum, dir2, dir3) and `SEA::WaveHeight` matches 100%.
 
 `SEA::Init` initialises `unk_11C` components and `unk_134` with the
 reference immediate `0x47c34f80` (`99999.0f`), and `m_gridStep` with
@@ -119,7 +123,7 @@ and the other trace outputs are retained as named fields.
 
 ## Open rows and residues
 
-All seven open rows are complete functionally: every reference call,
+All six open rows are complete functionally: every reference call,
 branch handler and store has a recompiled counterpart; only source-form
 scheduling, register choice, stack-slot layout or one global-layout symbol
 name differ.
@@ -132,14 +136,14 @@ name differ.
    differences are VC6 scheduling of the vector-temporary stack slots and
    register assignment (`eax`/`ecx`/`edx` roles) around the
    `m_pPhaseOffsets`/`m_pSteps`/`m_pCounts` loops; no missing statement.
-3. **`SEA::f4` 37.20** - largest residue. Ref is ~1247 instructions vs
+3. **`SEA::f4` 37.53** - largest residue. Ref is ~1247 instructions vs
    ~1180 ours. The reference passes the same stack slot `[ebp-0xC]` for all
    three 32-bit descriptor outputs of `v32` and reuses a 3-float normal slot
    for its float output; our clean `SEA_TRACE_HIT` model uses three distinct
    named dword fields (`hitHandle`, `hitFlags`, `hitParam`) and a six-float
-   `surface` block, so the call's stack layout differs slightly (`37.31 ->
-   37.11`, overall `92.53 -> 92.52`; recorded as an intentional source-model
-   residue, not a missing statement). One reference `rdtsc` profiling read
+   `surface` block, so the call's stack layout differs slightly (`37.53`
+   now; overall `93.49`; recorded as an intentional source-model residue,
+   not a missing statement). One reference `rdtsc` profiling read
    (dead result) is intentionally omitted because inline asm/intrinsics are
    forbidden. The reference's vector cross-product chain is expressed with
    the equivalent scaled finite differences; remaining differences are stack
@@ -161,14 +165,11 @@ name differ.
    outer-loop register/frame roles differ (the source mirrors the reference
    pseudo-structure). All summation and coefficient-normalisation loops are
    present.
-6. **`SEA::WaveHeight` 79.63** - 54 instructions match; only the A/B term
-   hoist order and `jbe`/`jle`/stack ordering differ. Swapping A/B order was
-   tried and lowered the score, so the clean current order is kept.
-7. **`SEA::ProcessMessage` 77.54** - all 8 calls match; payload cursor uses
+6. **`SEA::ProcessMessage` 77.54** - all 8 calls match; payload cursor uses
    `SEA_MESSAGE_VALUE *p`; only `add` count 15 vs 14 plus instruction ordering
    and register assignment differ. Type 14 restore fields and type 159
    forward fields are complete.
-8. **`SEA_MATRIX::Build` 97.90** - all six `sin`/`cos` calls and the matrix
+7. **`SEA_MATRIX::Build` 97.90** - all six `sin`/`cos` calls and the matrix
    arithmetic match; one stack-temporary instruction differs (ref `fst
    [esp+0x18]` + reuse vs our `fstp` followed by `fld`).
 

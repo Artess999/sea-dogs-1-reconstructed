@@ -93,11 +93,9 @@ float g_amp[4];
 // GLOBAL: sea 0x1000bb70
 float g_waveTime;
 // GLOBAL: sea 0x1000bb74
-float g_cosTable[1024];
+float g_cosTable[1023];
 // GLOBAL: sea 0x1000cb70
 float g_sinWave[4];
-// GLOBAL: sea 0x1000cb74
-// ___fastflag
 // GLOBAL: sea 0x1000cb84
 float g_heightAbs;
 // GLOBAL: sea 0x1000cb8c
