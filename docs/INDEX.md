@@ -354,6 +354,8 @@ target flag `/Ob2` (`notes/smoke.md`).
 
 `WS_LIST` had its first pass: 18/18 at 97.93, `datacmp` 15 variables / 0 issues (all named string globals MATCH), `verexp` empty, both vtables 100, Rich `COMPILER-MATCH`, target flags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow`, audit clean in the module range (`gap-unexplained` 2 with 0 non-padding bytes, 0 strong; switch table `0x10001db0` documented, real `f5` body at `0x10001dd0`). Fourteen rows exact; `Init` and `ProcessMessage` are effective 100 with one scheduler instruction each; open rows are `f5` 0.9146 and `LayoutArrows` 0.7134. `.text` `0x6302` against `0x62f2`, `.rdata` equal (`notes/ws_list.md`).
 
+`drunkard` had its first pass: 28/28 at 96.87, `datacmp` 25 variables / 0 issues (module string arrays and CRT guard MATCH; module `.data` block 502 B byte-identical to ref), `verexp` empty, all five vtables 100, Rich `LIB-DIFF` (only the linker Rich entry and library counts), audit clean in the module range. Twenty-three rows are exact; the open rows are `DRUNKARD::Init` 0.9875, `DRUNKARD::ProcessMessage` 0.6855, `DRUNKARD::Realize` 0.6676, `DRUNKARD::LoadAnimSet` 0.8399 and `DRUNKARD_FILE::Open` 0.9444 (compiler register/scheduling/stack tie-breaks). `.data` `0x2338` against `0x2418` is CRT date-string closure; `.text` `0x7d2c` against `0x7d1c`. Target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow` (`notes/drunkard.md`).
+
 `ADDRESS_MAKER` is **closed**: 24/24, `reccmp --nolib` 100.00 / 100.00,
 `datacmp` 2 variables / 0 issues (`g_addrTypes`, `g_widget` both MATCH),
 `verexp` empty, all three vtables 100, Rich `LIB-DIFF` (module objects match;
