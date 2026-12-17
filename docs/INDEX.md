@@ -445,6 +445,8 @@ target flag `/Ob2` (`notes/smoke.md`).
 
 `SKIP_TIME` had its first pass: 37/37 at 96.90, `datacmp` 191 variables / 0 issues, `verexp` empty, all three vtables 100, Rich `LIB-DIFF` (CRT closure), module `.data`/`.rdata` blocks byte-identical, audit clean in the module range. Twenty-nine rows effective-exact; eight compiler tie-breaks (`SelectBehavior7` 0.6705, `Realize` 0.7195, `SelectBehavior8` 0.7832, `Init` 0.8504, `Open` 0.9444, `ProcessMessage` 0.9464, `SelectBehaviorDefault` 0.9655, `LoadIndex` 0.9744). Flags `/Ob2` (`notes/skip_time.md`).
 
+`MAN` had its first pass and a second pass: 32/32 at 95.67 (second pass 91.99 -> 95.67 fixed real logic/source errors: `m_22EFC` field, `m_positions[]` indices, switch/branch shapes), `datacmp` 20 variables / 0 issues (33 `.rdata` constants moved to compiler literal pool; 87 STRING markers), `verexp` empty, all five vtables 100, Rich `LIB-DIFF` (CRT closure), module `.data` block byte-identical, audit clean. Twenty-four rows exact + `LoadActions` effective 1.0; seven compiler tie-breaks (`CheckCollision` 0.6292, `f5` 0.6308, `Update` 0.8092, `ProcessMessage` 0.8202, `Realize` 0.8315, `Open` 0.9444, `Init` 0.9501). Flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow` (`notes/man.md`).
+
 `ADDRESS_MAKER` is **closed**: 24/24, `reccmp --nolib` 100.00 / 100.00,
 `datacmp` 2 variables / 0 issues (`g_addrTypes`, `g_widget` both MATCH),
 `verexp` empty, all three vtables 100, Rich `LIB-DIFF` (module objects match;

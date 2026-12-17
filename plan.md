@@ -107,7 +107,7 @@ first pass is not in this table: its residue and closure live in
 Priority inside a module: the largest effective deficits first, then markers and
 data needed by the diff, then everything else. An unmatched marker is debt.
 
-Regenerated 2026-12-17 with 76 catalogues in place. The CRT-body signature set
+Regenerated 2026-12-17 with 77 catalogues in place. The CRT-body signature set
 grows with every catalogue, so an uncatalogued target's module-code estimate
 shrinks toward its true prefix: the previous table (learned from `TOUCH` and the
 `WS_*` controls only) overestimated that prefix - `Blood` read 6384 B and led the
@@ -126,39 +126,38 @@ queue, then 2696 B before its first pass. `Fire2`, `EXPLOSION`, `Fire_Candle2`,
 `notes/fountain.md`, `notes/l_flare.md`, `notes/address_maker.md`,
 `notes/fish.md`, `notes/ws_slider.md`, `notes/ws_spin.md`,
 `notes/tornado.md`, `notes/demologic.md`, `notes/BALLISTIC.md`,
-`notes/Lightning.md`, `notes/EXPLOSION_X.md`, `notes/shelf.md`, `notes/FORT.md`, `notes/smoke.md`, `notes/rain.md`, `notes/fall.md`, `notes/ws_list.md`, `notes/drunkard.md` and `notes/cinemasun.md`, `notes/wspopup.md`, `notes/cam_twn.md`, `notes/twn_fontoms.md`, `notes/island.md`, `notes/tacticlogic.md`, `notes/damage.md`, `notes/alphablender.md`, `notes/sea.md`, `notes/fort_cannon.md` and `notes/abordage_loader.md`), with `notes/sun.md`, `notes/flag.md`, `notes/plane.md`, `notes/watertrail.md`, `notes/xwindows.md`, `notes/videocamera.md`, `notes/character_editor.md` and `notes/skip_time.md` added, so `MAN` now leads it.
+`notes/Lightning.md`, `notes/EXPLOSION_X.md`, `notes/shelf.md`, `notes/FORT.md`, `notes/smoke.md`, `notes/rain.md`, `notes/fall.md`, `notes/ws_list.md`, `notes/drunkard.md` and `notes/cinemasun.md`, `notes/wspopup.md`, `notes/cam_twn.md`, `notes/twn_fontoms.md`, `notes/island.md`, `notes/tacticlogic.md`, `notes/damage.md`, `notes/alphablender.md`, `notes/sea.md`, `notes/fort_cannon.md` and `notes/abordage_loader.md`), with `notes/sun.md`, `notes/flag.md`, `notes/plane.md`, `notes/watertrail.md`, `notes/xwindows.md`, `notes/videocamera.md`, `notes/character_editor.md`, `notes/skip_time.md` and `notes/man.md` added, so `ACTION_EDITOR` now leads it.
 The generator is the order, not a stored copy of it.
 
 | # | target | own code B | .text B | .data B | units | state |
 |---:|---|---:|---:|---:|---:|---|
-| 1 | `MAN` | 15247 | 45056 | 9624 | 5 | open |
-| 2 | `ACTION_EDITOR` | 15632 | 32768 | 8192 | 5 | open |
-| 3 | `DIALOG_TERMINAL` | 16233 | 45056 | 10328 | 5 | open |
-| 4 | `zombi` | 16476 | 45056 | 9656 | 4 | open |
-| 5 | `TARGET` | 16779 | 49152 | 222936 | 8 | open |
-| 6 | `Cinema` | 16808 | 45056 | 9676 | 1 | open |
-| 7 | `FANTOMS` | 16865 | 45056 | 10680 | 5 | open |
-| 8 | `TOOLS_SHIPEDITOR` | 16908 | 57344 | 234488 | 6 | open |
-| 9 | `QUEST_EDITOR` | 17244 | 36864 | 8312 | 5 | open |
-| 10 | `TOOLS_TACTIC` | 17548 | 49152 | 12760 | 5 | open |
-| 11 | `land_sector` | 17771 | 53248 | 10552 | 5 | open |
-| 12 | `nsea` | 19500 | 36864 | 4096 | 3 | open |
-| 13 | `CAMERA_FOLLOW` | 19680 | 45056 | 9464 | 4 | open |
-| 14 | `INTRODUCTION_NEW` | 22448 | 49152 | 151896 | 14 | open |
-| 15 | `INTRODUCTION` | 23060 | 49152 | 151896 | 14 | open |
-| 16 | `SQUAD_CONTROL` | 24320 | 53248 | 11480 | 11 | open |
-| 17 | `Boarding` | 27520 | 57344 | 10424 | 11 | open |
-| 18 | `SAIL` | 28428 | 61440 | 25912 | 8 | open |
-| 19 | `CANNON` | 31100 | 65536 | 10968 | 7 | open |
-| 20 | `NAVIGATOR` | 47327 | 77824 | 16536 | 13* | open |
-| 21 | `CORE` | 56844 | 90112 | 98200 | 9 | open |
-| 22 | `RANSACK` | 57804 | 90112 | 163288 | 18* | open |
-| 23 | `SHIP` | 62463 | 106496 | 12152 | 9 | open |
-| 24 | `MAP` | 68332 | 106496 | 374664 | 17 | open |
-| 25 | `TOWN` | 70124 | 102400 | 164536 | 19 | open |
-| 26 | `MENU` | 72324 | 102400 | 165144 | 23 | open |
-| 27 | `STATUS` | 76604 | 114688 | 167096 | 20 | open |
-| 28 | `ENGINE` | 154500 | 196608 | 5711956 | 41* | open |
+| 1 | `ACTION_EDITOR` | 15632 | 32768 | 8192 | 5 | open |
+| 2 | `DIALOG_TERMINAL` | 16233 | 45056 | 10328 | 5 | open |
+| 3 | `zombi` | 16476 | 45056 | 9656 | 4 | open |
+| 4 | `TARGET` | 16779 | 49152 | 222936 | 8 | open |
+| 5 | `Cinema` | 16808 | 45056 | 9676 | 1 | open |
+| 6 | `FANTOMS` | 16865 | 45056 | 10680 | 5 | open |
+| 7 | `TOOLS_SHIPEDITOR` | 16908 | 57344 | 234488 | 6 | open |
+| 8 | `QUEST_EDITOR` | 17244 | 36864 | 8312 | 5 | open |
+| 9 | `TOOLS_TACTIC` | 17548 | 49152 | 12760 | 5 | open |
+| 10 | `land_sector` | 17771 | 53248 | 10552 | 5 | open |
+| 11 | `nsea` | 19500 | 36864 | 4096 | 3 | open |
+| 12 | `CAMERA_FOLLOW` | 19680 | 45056 | 9464 | 4 | open |
+| 13 | `INTRODUCTION_NEW` | 22448 | 49152 | 151896 | 14 | open |
+| 14 | `INTRODUCTION` | 23060 | 49152 | 151896 | 14 | open |
+| 15 | `SQUAD_CONTROL` | 24320 | 53248 | 11480 | 11 | open |
+| 16 | `Boarding` | 27520 | 57344 | 10424 | 11 | open |
+| 17 | `SAIL` | 28428 | 61440 | 25912 | 8 | open |
+| 18 | `CANNON` | 31100 | 65536 | 10968 | 7 | open |
+| 19 | `NAVIGATOR` | 47327 | 77824 | 16536 | 13* | open |
+| 20 | `CORE` | 56844 | 90112 | 98200 | 9 | open |
+| 21 | `RANSACK` | 57804 | 90112 | 163288 | 18* | open |
+| 22 | `SHIP` | 62463 | 106496 | 12152 | 9 | open |
+| 23 | `MAP` | 68332 | 106496 | 374664 | 17 | open |
+| 24 | `TOWN` | 70124 | 102400 | 164536 | 19 | open |
+| 25 | `MENU` | 72324 | 102400 | 165144 | 23 | open |
+| 26 | `STATUS` | 76604 | 114688 | 167096 | 20 | open |
+| 27 | `ENGINE` | 154500 | 196608 | 5711956 | 41* | open |
 
 ## Rules
 
@@ -256,6 +255,7 @@ reccmp, never assumed from the decompilation.
 
 | target | open rows |
 |---|---|
+| `MAN` | 95.67 / 95.67, 32/32: 24 rows raw-exact + `LoadActions` effective 1.0 (raw 0.9614) + 5 vtables exact; 7 compiler tie-break residues: `CheckCollision` 0.6292, `f5` 0.6308, `Update` 0.8092, `ProcessMessage` 0.8202, `Realize` 0.8315, `Open` 0.9444, `Init` 0.9501; second pass fixed real logic/source errors (`m_22EFC`, `m_positions[]` indices, switch shapes) 91.99 -> 95.67; 20 globals MATCH + 87 strings + 33 literal-pool constants, module `.data` byte-identical, Rich `LIB-DIFF` (CRT closure), audit clean (`notes/man.md`) |
 | `SKIP_TIME` | 96.90 / 96.90, 37/37: 29 effective-exact rows + 3 vtables exact; 8 compiler tie-break residues: `SelectBehavior7` 0.6705, `Realize` 0.7195, `SelectBehavior8` 0.7832, `Init` 0.8504, `Open` 0.9444, `ProcessMessage` 0.9464, `SelectBehaviorDefault` 0.9655, `LoadIndex` 0.9744; 191 globals/constants MATCH, module `.data`/`.rdata` blocks byte-identical, Rich `LIB-DIFF` (CRT closure), audit clean (`notes/skip_time.md`) |
 | `CHARACTER_EDITOR` | 99.82 / 99.82, 44/44: 43 rows + 5 vtables exact; 1 compiler tie-break residue: `CalcExperience` 0.9189; `Init`, `SaveCharacter`, `DeserializeData`, `CHARACTER_TIME` ctor and `SerializeData` closed to 100 (handle fill loops, literal `strcmp` expansion with two `STRING` markers, signed `m_class` loop bound, ascending `m_1C`/day source order, `*size` after copies); 183 globals + 2 strings MATCH, Rich `LIB-DIFF` (ref-only CRT product 12/7291), audit clean (`notes/character_editor.md`) |
 | `VideoCamera` | 91.39 / 91.39, 32/32: 27 rows + 5 vtables exact; 5 source-shape residuals: `VIDEO_AVI::Frame` 0.3152 (reference body is inline asm from PotC/DR8 `Copy555/565/888/8888`; clean C++ keeps masks/shifts/strides), `Realize` 0.3286, `Collide` 0.3462, `ProcessMessage` 0.5928, `f5` 0.6611; `VIDEO_AVI::Open` closed to 100 via sibling `VideoWriter.cpp` shape; 27 globals MATCH, module `.data` block byte-identical, `vfw32.lib`, Rich `COUNT-DIFF` (unmarked CRT only), audit clean (`notes/videocamera.md`) |
