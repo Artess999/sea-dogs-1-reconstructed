@@ -190,15 +190,15 @@ dword COORDINATOR::f5(dword msg, dword wparam, dword lparam)
 
         if (m_32C > 0)
         {
+            char * p;
+
             if (GetAsyncKeyState(0x11) < 0)
             {
                 m_328 = 0;
-                m_330 = -1;
-                m_32C = 0;
-                return 0;
+                goto fail;
             }
 
-            char * p = m_328;
+            p = m_328;
 
             if (!p)
             {
@@ -216,14 +216,15 @@ dword COORDINATOR::f5(dword msg, dword wparam, dword lparam)
                     m_330++;
                 }
 
-                if (m_328 != 0)
+                if (m_328 == 0)
                 {
-                    m_328++;
+                fail:
+                    m_330 = -1;
+                    m_32C = 0;
                     return 0;
                 }
 
-                m_330 = -1;
-                m_32C = 0;
+                m_328++;
                 return 0;
             }
 

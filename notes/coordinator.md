@@ -1,24 +1,27 @@
 # coordinator — world/weather coordinator
 
-Status: **IN PROGRESS** (2026-12-17). First pass done: 24/24 module bodies
-implemented and matched, `datacmp` 0 issues (10 variables), `verexp` empty, both
-vtables 100, PE audit clean in the module range. The target row carries `/Ow`;
-it closed the scalar deleting destructor, `SetValue` and `SetVec3` (all now raw
-100), raised `Realize` 90.27 -> 99.12 (effective 100) and `Init` 94.74 -> 96.10,
-and raised Accuracy/Progress 99.07 -> 99.31. `Init` is now exact (100.00) after
-routing both `v50`/`v59` through `m_api` (99.31 -> 99.48). The only remaining
-open row is `f5` 87.45; all residual differences are compiler
-scheduling/layout tie-breaks, with no statement, call or handler missing.
+Status: **CLOSED** (2026-12-17). First pass done: 24/24 module bodies
+implemented and matched, `reccmp --nolib` reads Accuracy **100.00%**, Progress
+**100.00%**, Implemented **24/24** effective (raw sum 23.991150; only `Realize`
+is effective-only at raw 99.12). `datacmp` 0 issues (10 variables), `verexp`
+empty, both vtables 100, PE audit clean in the module range
+(`gap-unexplained` 1 with 0 non-padding bytes, 0 strong structure-only starts),
+and the Rich set is `COMPILER-MATCH`. The target row carries `/Ow`; it closed the
+scalar deleting destructor, `SetValue` and `SetVec3` (all raw 100), raised
+`Realize` 90.27 -> 99.12 (effective 100), made `Init` exact (both nested calls
+through `m_api`), and made `f5` exact (shared failure/cleanup label restores the
+reference block layout); Accuracy/Progress went 99.07 -> 99.31 -> 99.48 ->
+100.00.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.48%**, Progress **99.48%**, Implemented 24/24 |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 24/24 (raw sum 23.991150; `Realize` effective 100) |
 | `datacmp --all` | 10 variables, 0 issues (9 cheat string arrays + `g_cheats`) |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
-| `.text` | ref `0x6952`, ours `0x6942` (16 bytes short) |
+| `.text` | `0x6952` on both sides |
 | `.rdata` | `0xa74` on both sides |
 | `.data` | `0x1080` on both sides |
 | `.reloc` | ref `0x72e`, ours `0x72a` |
@@ -49,7 +52,7 @@ disassembly. The module's own code is `0x10001000..0x10001962`; `0x10001970` is
 | 0x10001200 | `Execute(delta)` — returns 1 | `?Execute@COORDINATOR@@UAEKK@Z` | 100 |
 | 0x10001210 | `Realize(delta)` — palette/texture + node update (425 B) | `?Realize@COORDINATOR@@UAEKK@Z` | 99.12 effective 100 |
 | 0x100013c0 | `ProcessMessage` — type 0xBD2 weather event (97 B) | `?ProcessMessage@COORDINATOR@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x10001430 | `f5(msg, wparam, lparam)` — keyboard cheat parser (385 B) | `?f5@COORDINATOR@@UAEKKKK@Z` | 87.45 |
+| 0x10001430 | `f5(msg, wparam, lparam)` - keyboard cheat parser (385 B) | `?f5@COORDINATOR@@UAEKKKK@Z` | 100 |
 | 0x100015c0 | `f4` — return 0 | `?f4@COORDINATOR@@UAEKKK@Z` | 100 |
 | 0x100015d0 | `GetValue(type, index, out)` | `?GetValue@COORDINATOR@@UAEKKHPAK@Z` | 100 |
 | 0x10001640 | `SetValue(type, index, in)` | `?SetValue@COORDINATOR@@UAEKKHPAK@Z` | 100 |
@@ -218,12 +221,16 @@ node `+0x30`), `m_vecs[0]` (`+0x190` colour), `m_vecs[1]` (`+0x19C` position),
    All 65536-iteration loop instructions match (including the `dl` byte path),
    the `v30` commit, the node resolves and the `v40(m_314)` placement are
    identical.
-2. **`f5` 87.45.** Same instruction set and behaviour. The reference places the
-   shared failure suffix (`m_330=-1; m_32C=0; return 0`) after the cheat-search
-   loop and makes the Ctrl-fail branch jump forward to it; ours lets the Ctrl
-   branch fall through the merged suffix and makes the search-fail path jump
-   back. The post-loop null test is consequently `cmp eax,ebp; jne success`
-   against `cmp eax,ebp; je fail`. No stored value or path outcome differs.
+2. **`f5` exact (2026-12-17):** `f5` went 87.45 -> 100.00 by restoring the
+   cleanup-label source shape: `char * p;`, the Ctrl-fail branch does
+   `m_328 = 0; goto fail;`, and `fail:` is the shared failure suffix
+   (`m_330 = -1; m_32C = 0; return 0;`) reached from the cheat-search guard
+   `if (m_328 == 0)`. That makes VC6 place the fail block after the search loop
+   and before the success path, with `jge` skip layout for the Ctrl branch and
+   `if (m_328 == 0)` guard form, eliminating the duplicated tail and matching
+   every instruction and branch offset; `.text` is now `0x6952` on both sides.
+   The goto is the standard C cleanup/error-exit pattern allowed by the style
+   guide.
 3. **`Init` exact (2026-12-17):** `Init` went 96.10 -> 100.00 by using
    `m_api` as the receiver of both `v59` and its nested `v50` call
    (`m_service = (SERVICE *)m_api->v59(m_api->v50(2));`). The reference calls
