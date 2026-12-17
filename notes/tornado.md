@@ -1,18 +1,19 @@
 # Tornado - wind-driven particle veil and smoke mesh entity
 
-Status: **IN PROGRESS** (2026-12-17). First pass done: **27/27** catalogued
-module bodies implemented and matched, `datacmp` 2 variables / 0 issues
-(`g_tornadoTex`, `g_smokeTex`), `verexp` empty, all four vtables 100%, Rich
-`COMPILER-MATCH`, PE audit clean in the module range. Twenty-five rows are
-raw exact and `TORNADO::Init` is raw 98.17 / effective 100; the only open raw
-residue is `TORNADO_SMOKE::TORNADO_SMOKE` 98.04 (one instruction tie-break).
-`TORNADO_SMOKE::Update` is exact (2026-12-17).
+Status: **CLOSED** (2026-12-17). **27/27** catalogued module bodies implemented
+and matched, `reccmp --nolib` Accuracy **100.00%** / Progress **100.00%**,
+`datacmp` 2 variables / 0 issues (`g_tornadoTex`, `g_smokeTex`), `verexp`
+empty, all four vtables 100%, Rich `COMPILER-MATCH`, PE audit clean in the
+module range. Twenty-six rows are raw exact (including
+`TORNADO_SMOKE::TORNADO_SMOKE` and `TORNADO_SMOKE::Update`) and
+`TORNADO::Init` is raw 98.17 / effective 100 (one store/load scheduling
+tie-break), so the effective score closes at 100.00 / 100.00.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.93%**, Progress **99.93%**, Implemented 27/27 (raw sum 26.962044, effective sum 26.980392; 2 raw / 1 effective below 100) |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 27/27 (raw sum 26.981651; effective sum 27.000000; 1 raw / 0 effective below 100) |
 | `datacmp --all` | 2 variables, 0 issues (`g_tornadoTex`, `g_smokeTex` MATCH) |
 | `verexp` | empty |
 | `vtable` | 4 tables, 100% (`0x100090a0`, `0x100090cc`, `0x100090f0`, `0x100091a8`) |
@@ -52,7 +53,7 @@ module row (IDA left it as `sub_1000205B`, like `Fish`'s `_srand`).
 | 0x10001180 | 30 | particle scalar deleting destructor | `??_GTORNADO_PARTICLES@@UAEPAXI@Z` | 100 |
 | 0x100011a0 | 7 | particle destructor (vptr store) | `??1TORNADO_PARTICLES@@UAE@XZ` | 100 |
 | 0x100011b0 | 545 | `TORNADO_PARTICLES::Update` - integrate/reset 256 records, emit 0x20-byte draw records | `?Update@TORNADO_PARTICLES@@QAEXMMM@Z` | 100 |
-| 0x100013e0 | 604 | `TORNADO_SMOKE::TORNADO_SMOKE` - 17 rings, 24 radials, 23x16 cell mesh, descriptor, 7 randoms | `??0TORNADO_SMOKE@@QAE@H@Z` | 98.04 |
+| 0x100013e0 | 604 | `TORNADO_SMOKE::TORNADO_SMOKE` - 17 rings, 24 radials, 23x16 cell mesh, descriptor, 7 randoms | `??0TORNADO_SMOKE@@QAE@H@Z` | 100 |
 | 0x10001640 | 925 | `TORNADO_SMOKE::Update` - scroll/angle state, 17 ring scales, 24x17 vertices | `?Update@TORNADO_SMOKE@@QAEXM@Z` | 100 |
 | 0x100019e0 | 27 | `CreateEntity`: `new 0x3D88`, null check, tail-jump to ctor | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
 | 0x10001a00 | 28 | `TORNADO::TORNADO`: base ctor, particle ctor, derived vptr | `??0TORNADO@@QAE@XZ` | 100 |
@@ -212,22 +213,19 @@ reference one regardless.
 
 ## Residues
 
-1. **`TORNADO_SMOKE::TORNADO_SMOKE` 98.04 (604-byte reference body).** All
-   phases, values, calls, stores, registers, base `this+0x5574`, loop
-   structure and descriptor/random tail now match. The cell loop uses the
-   flat cell index `k` with `m_cells[k]` and keeps `p = m_cells` for the
-   descriptor (`m_mesh.cells = p`), reproducing the reference nested
-   row/vertex pointers and `ebx`/`esi` roles. The only remaining row difference
-   is one instruction: the reference emits `lea edx,[ecx+0x11]` for
-   `f18 = idx + 17`, while VC6 folds the adjacent `idx+16` and `idx+17`
-   arithmetic on `ecx` and emits `inc edx` (plus the two short branch
-   displacements shifted by the one-byte difference). All 8 fields, row starts
-   and counts are identical. An artificial `const int &ri = idx;` (or
-   `int *pi = &idx;`) used only for `f18` flips the row to 100.00, but is a
-   compiler-shaping dummy local forbidden by the style rules and is not kept.
-2. **`TORNADO::Init` raw 98.17 / effective 100.** One register/scheduling
-   difference around the coordinator call (`m_accumMs=0` store placement and
-   vtable load order); all calls, stores and values match.
+No open rows. **`TORNADO::Init` raw 98.17 / effective 100** is the only raw
+register/scheduling difference around the coordinator call (`m_accumMs=0`
+store placement and vtable load order); all calls, stores and values match.
+
+`TORNADO_SMOKE::TORNADO_SMOKE` closed at 100.00 (2026-12-17, 604-byte
+reference body): expressing the inner cells as a normal nested
+`for (int j = 0; j < 16; j++, k++)` loop with `row + j` expressions (instead
+of a `do/while` over a combined `idx` counter) gives VC6 distinct source
+terms for the cell fields, so it emits the reference-exact
+`lea edx,[ecx+0x11]` for `f18` instead of folding to `inc edx`. The flat cell
+index `m_cells[k]` and `p = m_cells` alias for the descriptor preserve the
+reference nested row/vertex pointers, `ebx`/`esi` roles, descriptor tail and
+all 8 fields. No artificial reference/address-taken local is used.
 
 `TORNADO_SMOKE::Update` closed at 100.00 (2026-12-17, 925 bytes): it uses a
 flat vertex index `k` into `m_vertices` (`m_vertices[24 * 17]`, same flat

@@ -38,21 +38,17 @@ TORNADO_SMOKE::TORNADO_SMOKE(int texture)
     int row = 1;
     while (row < 0x188)
     {
-        int idx = row;
-        int n = 16;
-        do
+        for (int j = 0; j < 16; j++, k++)
         {
-            m_cells[k].f00 = (dword)(idx - 1);
-            m_cells[k].f04 = (dword)idx;
-            m_cells[k].f08 = (dword)(idx + 16);
+            m_cells[k].f00 = (dword)(row + j - 1);
+            m_cells[k].f04 = (dword)(row + j);
+            m_cells[k].f08 = (dword)(row + j + 16);
             m_cells[k].tex0 = (dword)texture;
-            m_cells[k].f10 = (dword)(idx + 16);
-            m_cells[k].f14 = (dword)idx;
-            m_cells[k].f18 = (dword)(idx + 17);
+            m_cells[k].f10 = (dword)(row + j + 16);
+            m_cells[k].f14 = (dword)(row + j);
+            m_cells[k].f18 = (dword)(row + j + 17);
             m_cells[k].tex1 = (dword)texture;
-            idx++;
-            k++;
-        } while (--n);
+        }
         row += 17;
     }
 
