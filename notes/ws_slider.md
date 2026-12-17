@@ -1,7 +1,7 @@
 # WS_SLIDER - first round record
 
 Status: **IN PROGRESS** (2026-12-15). 19 module functions, all implemented,
-Accuracy **98.73%**, Progress **98.73%**, Implemented 19/19. `datacmp --all` 2
+Accuracy **99.22%**, Progress **99.22%**, Implemented 19/19. `datacmp --all` 2
 variables (both MATCH), 0 issues; `verexp` empty; both vtables 100; `.text`
 `0x5712` on both sides and in the reference; Rich set identical including
 counts (`COMPILER-MATCH`); `.rdata` `0x992` and `.data` `0xe60` equal the
@@ -14,7 +14,7 @@ prefix (`0x10001000..0x10001d80`) outside a walked body. The target row carries
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.73%**, Progress **98.73%**, Implemented 19/19 |
+| `reccmp --nolib` | Accuracy **99.22%**, Progress **99.22%**, Implemented 19/19 |
 | `datacmp --all` | 0 issues, 2 variables (`g_widget` 0x100088f0, `g_height` 0x100088f8, both MATCH) |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% (`0x100070a0`, `0x100070c4`) |
@@ -43,7 +43,7 @@ module**, 127 library, **0 unknown**; export `0x10001090`. IDA 146 / Ghidra
 | 0x10001170 | 374 | `Init` | `?Init@WS_SLIDER@@UAEKPAX@Z` | 100 |
 | 0x100012f0 | 253 | six-face box builder (two `RECT_F`, box out) | `?BuildBox@WS_SLIDER@@QAEXURECT_F@@0PAUWS_BOX@@@Z` | 100 |
 | 0x100013f0 | 549 | visible pass (track bar + knob) | `?Draw@WS_SLIDER@@QAEXXZ` | 96.64 |
-| 0x10001620 | 208 | repeat/snap logic | `?Realize@WS_SLIDER@@UAEKK@Z` | 79.14 |
+| 0x10001620 | 208 | repeat/snap logic | `?Realize@WS_SLIDER@@UAEKK@Z` | 88.57 |
 | 0x100016f0 | 20 | slot 4: `if (m_ready) Draw(); return 0` | `?f4@WS_SLIDER@@UAEKKK@Z` | 100 |
 | 0x10001710 | 165 | clamp value, recompute knob x, notify | `?SetValue@WS_SLIDER@@QAEKJ@Z` | 100 |
 | 0x100017c0 | 307 | cursor track mapping | `?TrackPoint@WS_SLIDER@@QAEXPAUtagPOINT@@@Z` | 100 |
@@ -166,15 +166,27 @@ and `WS_SLIDER.cpp`.
      `/G2`-`/G6`, `/Os`, `/Ox`, `/O1`, `/Ow`, `/Gs-`, `/Gy-`, `/Zi`).
    The function is behaviourally complete; remaining work is a VC6 stack-slot
    permutation + FPU spill tie-break, not missing source.
-2. **`Realize` 79.14.** Logic and all call/branch targets match. The register
-   allocator chooses different roles for the same locals: reference computes
-   `offset` in `ebx`, keeps `x` in `edx`, `zone` in `edi`, a copy of `offset`
-   in `ecx`, and reloads `delta` from `[esp+0x18]` for the else arm; ours keeps
-   `offset` in `ecx`, `x` in `edi`, `zone` in `edx` and `delta` live in `edx`
-   during the `zone = delta; if (x < pos) zone = 0;` shape (`if`/ternary/order
-   variants all sit at 70.00-79.14). The self-consistent allocator fixed point
-   differs only in register naming and the `push ebx` placement, not in
-   behavior.
+2. **`Realize` 88.57 (was 79.14).** Logic and all call/branch targets match.
+   Reordering the preamble to
+   `offset; x; zone = delta; pos; m_dragOffset = offset;` (instead of
+   `offset; pos; x; store; zone`) moved the allocator from
+   `offset=ecx / x=edi / zone=edx` to the reference's
+   `x=edx / zone=edi / pos=eax / delta=eax` roles; the remaining seven
+   instruction mismatches are only the `offset`/branch tie-break:
+   - reference computes `offset` in `ebx` (pushing ebx before it), copies it
+     to `ecx` before the first compare, and reloads `delta` from `[esp+0x18]`
+     in the `x >= pos` arm (`xor edi,edi; jmp; mov edi,[arg]`);
+   - ours computes `offset` directly in `ecx`, emits `mov edi,eax` before
+     the compare and `jge` over `xor edi,edi`, then pushes ebx only for
+     `m_handleW`.
+   Probes covered all 60 permutations of the four preamble statements and the
+   store, separate/grouped declarations, `m_dragOffset += delta`/increment
+   forms, `zone` init/if/else/ternary/empty-else forms, member-direct vs local
+   `pos`/`x`/`right`/`handleW` forms, type/const/cast variants, and tail
+   condition/loop forms; every form that restores the reference `x=edx /
+   zone=edi` roles still chooses `offset=ecx` and no `mov ecx,ebx`/reload
+   branch pair. The remaining difference is a register-coloring fixed point,
+   not missing logic.
 
 ## Next
 

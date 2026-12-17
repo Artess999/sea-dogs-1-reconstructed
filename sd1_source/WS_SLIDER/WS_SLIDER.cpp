@@ -171,12 +171,11 @@ dword WS_SLIDER::Realize(dword delta)
         return 0;
 
     long offset = m_dragOffset + delta;
-    long pos = m_knobX;
     long x = point.x;
-
+    long zone = delta;
+    long pos = m_knobX;
     m_dragOffset = offset;
 
-    long zone = delta;
     if (x < pos)
         zone = 0;
     if (x > pos + m_handleW)
