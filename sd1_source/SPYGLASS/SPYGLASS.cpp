@@ -233,38 +233,34 @@ void SPYGLASS::BuildOcean(float cx, float cy, float radius)
 {
     for (dword i = 0; i < 32; i++)
     {
-        SPYGLASS_FACE * face = &m_ocean[i][0];
+        m_ocean[i][0].color = 0xFFFFFF;
+        m_ocean[i][0].back = 0xFF000000;
+        m_ocean[i][0].v = 0.5f;
+        m_ocean[i][0].u = 0.0f;
+        m_ocean[i][0].tw = 1.0f;
+        m_ocean[i][0].th = 0.0f;
+        m_ocean[i][1].color = 0xFFFFFF;
+        m_ocean[i][1].back = 0xFF000000;
+        m_ocean[i][1].v = 0.5f;
+        m_ocean[i][1].u = 0.0f;
+        m_ocean[i][1].tw = 1.0f;
+        m_ocean[i][1].th = 0.0f;
+        m_ocean[i][2].color = 0xFFFFFF;
+        m_ocean[i][2].back = 0xFF000000;
+        m_ocean[i][2].v = 0.5f;
+        m_ocean[i][2].u = 0.0f;
+        m_ocean[i][2].tw = 1.0f;
+        m_ocean[i][2].th = 0.0f;
 
-        face[0].color = 0xFFFFFF;
-        face[0].back = 0xFF000000;
-        face[0].v = 0.5f;
-        face[0].u = 0.0f;
-        face[0].tw = 1.0f;
-        face[0].th = 0.0f;
-
-        face[1].color = 0xFFFFFF;
-        face[1].back = 0xFF000000;
-        face[1].v = 0.5f;
-        face[1].u = 0.0f;
-        face[1].tw = 1.0f;
-        face[1].th = 0.0f;
-
-        face[2].color = 0xFFFFFF;
-        face[2].back = 0xFF000000;
-        face[2].v = 0.5f;
-        face[2].u = 0.0f;
-        face[2].tw = 1.0f;
-        face[2].th = 0.0f;
-
-        face[0].x = cx;
-        face[0].y = cy;
+        m_ocean[i][0].x = cx;
+        m_ocean[i][0].y = cy;
 
         float a = (float)i * 0.1963495463f;
         float b = (float)(i + 1) * 0.1963495463f;
 
-        face[1].x = cx + (float)cos(a) * radius;
-        face[1].y = cy + (float)sin(a) * radius;
-        face[2].x = cx + (float)cos(b) * radius;
-        face[2].y = cy + (float)sin(b) * radius;
+        m_ocean[i][1].x = cx + (float)cos(a) * radius;
+        m_ocean[i][1].y = cy + (float)sin(a) * radius;
+        m_ocean[i][2].x = cx + (float)cos(b) * radius;
+        m_ocean[i][2].y = cy + (float)sin(b) * radius;
     }
 }
