@@ -1,0 +1,562 @@
+#include <windows.h>
+#include <math.h>
+#include <string.h>
+#include "XWINDOWS.h"
+
+static char g_sleTan105Tf[] = "sle\\tan105.tf";
+static char g_cloud843Tf[] = "cloud843.tf";
+static char g_gold429Tf[] = "gold429.tf";
+static char g_sleBorderTf[] = "sle\\border.tf";
+
+WS_BACKGROUND::WS_BACKGROUND()
+{
+    m_texture0 = (dword)-1;
+
+    memset(&m_area, 0, sizeof(m_area));
+    memset(m_face, 0, sizeof(m_face));
+    memset(m_face2, 0, sizeof(m_face2));
+    memset(m_text, 0, sizeof(m_text));
+
+    m_current = -1;
+    m_enabled = 1;
+}
+
+dword WS_BACKGROUND::Init(void * api)
+{
+    m_api = (VAPI *)api;
+
+    if (!api)
+        return 0;
+
+    m_service = (SERVICE *)m_api->v59(m_api->v50(2));
+
+    if (!m_service)
+        return 0;
+
+    m_visible = 1;
+    m_level = -1;
+    m_api->v29(&m_width);
+
+    m_textOn = 0;
+    m_texture0 = (dword)-1;
+
+    memset(&m_area, 0, sizeof(m_area));
+
+    memset(m_face, 0, sizeof(m_face));
+    memset(m_face2, 0, sizeof(m_face2));
+
+    for (int i = 0; i < 6; ++i)
+    {
+        m_face[i].color = 0x0FFFFFF;
+        m_face[i].back = 0xFF000000;
+        m_face[i].v = 0.5f;
+        m_face[i].u = 0.99999f;
+
+        m_face2[i].color = 0x0FFFFFF;
+        m_face2[i].back = 0xFF000000;
+        m_face2[i].v = 0.5f;
+        m_face2[i].u = 0.99999f;
+
+        m_face3[i].color = 0x0FFFFFF;
+        m_face3[i].back = 0xFF000000;
+        m_face3[i].v = 0.5f;
+        m_face3[i].u = 0.99999f;
+    }
+
+    m_face[1].b = 1.0f;
+    m_face[2].a = 1.0f;
+    m_face[3].a = 1.0f;
+    m_face[4].b = 1.0f;
+    m_face[5].a = 1.0f;
+    m_face[5].b = 1.0f;
+
+    m_face2[1].b = 1.0f;
+    m_face2[2].a = 1.0f;
+    m_face2[3].a = 1.0f;
+    m_face2[4].b = 1.0f;
+    m_face2[5].a = 1.0f;
+    m_face2[5].b = 1.0f;
+
+    m_face[0].a = 0;
+    m_face[0].b = 0;
+    m_face[1].a = 0;
+    m_face[2].b = 0;
+    m_face[3].b = 0;
+    m_face[4].a = 0;
+
+    m_face2[0].a = 0;
+    m_face2[0].b = 0;
+    m_face2[1].a = 0;
+    m_face2[2].b = 0;
+    m_face2[3].b = 0;
+    m_face2[4].a = 0;
+
+    m_face3[0].a = 0.25f;
+    m_face3[0].b = 0;
+    m_face3[1].a = 0.25f;
+    m_face3[1].b = 0.25f;
+    m_face3[2].a = 0.25f;
+    m_face3[2].b = 0;
+    m_face3[3].a = 0.25f;
+    m_face3[3].b = 0;
+    m_face3[4].a = 0.25f;
+    m_face3[4].b = 0.25f;
+    m_face3[5].a = 0.25f;
+    m_face3[5].b = 0.25f;
+
+    m_texture0 = m_service->v06(g_sleTan105Tf);
+    m_texture1 = m_service->v06(g_cloud843Tf);
+    m_texture2 = m_service->v06(g_gold429Tf);
+    m_border = m_service->v06(g_sleBorderTf);
+
+    m_font = 0;
+    m_widget = (WIDGET_OBJECT *)m_api->v13(0);
+
+    if (!m_widget)
+        return 0;
+
+    m_k = 0.0027f;
+
+    QuadInit();
+
+    m_altTexture = 0;
+
+    return 1;
+}
+
+void WS_BACKGROUND::DrawBorders()
+{
+    dword old;
+    dword old1B;
+
+    dword state = m_service->v28(0x17, &old);
+    dword state1B = m_service->v28(0x1B, &old1B);
+
+    m_service->v27(0x17, 8);
+
+    if (m_flags & 8)
+    {
+        m_service->v27(0x1B, 1);
+        m_service->v27(0x15, 2);
+        m_service->v27(0x13, 2);
+        m_service->v27(0x14, 3);
+    }
+
+    m_service->v12(&m_face[0], m_texture0);
+    m_service->v12(&m_face[3], m_texture0);
+
+    if (!state)
+        m_service->v27(0x17, old);
+
+    if (!state1B)
+        m_service->v27(0x1B, old1B);
+}
+
+void WS_BACKGROUND::DrawFrame()
+{
+    dword old;
+
+    dword state = m_service->v28(0x17, &old);
+    m_service->v27(0x17, 8);
+
+    if (m_altTexture)
+    {
+        m_service->v12(&m_face2[0], m_texture2);
+        m_service->v12(&m_face2[3], m_texture2);
+    }
+    else
+    {
+        m_service->v12(&m_face2[0], m_texture1);
+        m_service->v12(&m_face2[3], m_texture1);
+    }
+
+    m_service->v12(&m_face3[0], m_border);
+    m_service->v12(&m_face3[3], m_border);
+
+    if (!state)
+        m_service->v27(0x17, old);
+
+    if (m_textOn)
+    {
+        long width = (long)m_api->v17(m_font, m_text);
+
+        RECT_F rect;
+        rect.left = (m_area.right - m_area.left - (float)width) * 0.5f + m_area.left;
+        rect.top = (float)(m_widget->fontHeight / 2) + m_area.top + 1.0f;
+        rect.right = m_area.right;
+        rect.bottom = m_area.bottom;
+
+        m_api->v23(rect, 0);
+        m_api->v21(m_font, &rect, m_text, 0);
+    }
+}
+
+dword WS_BACKGROUND::f4(dword a, dword b)
+{
+    (void)a;
+    (void)b;
+
+    if (m_enabled)
+    {
+        if (m_flags & 1)
+            DrawBorders();
+
+        if (m_flags & 4)
+            DrawFrame();
+
+        if (m_flags & 2)
+            DrawQuads();
+    }
+
+    return 0;
+}
+
+dword WS_BACKGROUND::ProcessMessage(MESSAGE * message)
+{
+    if (!message)
+        return (dword)-1;
+
+    dword * arg = &message->reserved;
+    MESSAGE_HEAD msg = message->head;
+
+    switch (msg.type)
+    {
+    case 0x398:
+        m_enabled = *arg;
+        return 0;
+
+    case 0x397:
+        if (*arg == 0)
+            m_altTexture = 0;
+        else
+            m_altTexture = 1;
+        return 0;
+
+    case 0x385:
+        m_flags = *arg;
+        return 0;
+
+    case 0x386:
+        arg++;
+        m_area = *(RECT_F *)arg;
+        QuadBand();
+        return 0;
+
+    case 0x387:
+    {
+        arg++;
+        m_area = *(RECT_F *)arg;
+
+        long size[2];
+        m_api->v29(size);
+
+        m_area.left = m_area.left * (float)size[0];
+        m_area.right = m_area.right * (float)size[0];
+        m_area.top = m_area.top * (float)size[1];
+        m_area.bottom = m_area.bottom * (float)size[1];
+        m_area.Floor();
+
+        QuadBand();
+        return 0;
+    }
+
+    case 0x388:
+    {
+        long len = (long)*arg++;
+
+        if (len >= 0x104)
+            len = 0x103;
+
+        memset(m_text, 0, sizeof(m_text));
+        memcpy(m_text, arg, len);
+
+        m_textOn = 1;
+        return 0;
+    }
+
+    case 0x38A:
+        m_level = *arg;
+        return 0;
+
+    case 0x38C:
+        m_font = arg[1];
+        return 0;
+    }
+
+    return 0;
+}
+
+void WS_BACKGROUND::Faces(dword a, dword b)
+{
+    (void)a;
+    (void)b;
+
+    float w = (m_area.right - m_area.left) * 0.00390625f;
+    float h = (m_area.bottom - m_area.top) * 0.00390625f;
+
+    m_face[0].a = 0;
+    m_face[0].b = 0;
+    m_face[1].a = 0;
+    m_face[2].b = 0;
+    m_face[3].b = 0;
+    m_face[4].a = 0;
+
+    m_face[1].b = h;
+    m_face[2].a = w;
+    m_face[5].b = h;
+    m_face[3].a = w;
+    m_face[4].b = h;
+    m_face[5].a = w;
+}
+
+void WS_BACKGROUND::QuadInit()
+{
+    memset(m_quad, 0, sizeof(m_quad));
+
+    for (int b = 0; b < 8; ++b)
+    {
+        for (int i = 0; i < 6; ++i)
+        {
+            m_quad[b * 6 + i].color = 0x0FFFFFF;
+            m_quad[b * 6 + i].back = 0xFF000000;
+            m_quad[b * 6 + i].v = 0.5f;
+            m_quad[b * 6 + i].u = 0.99999f;
+        }
+    }
+
+    RECT_F base = { 0.0f, 0.25f, 0.25f, 0.0f };
+    RECT_F rect;
+
+    for (int band = 0; band < 8; ++band)
+    {
+        switch (band)
+        {
+        case 2:
+            rect = base;
+            rect.Offset(0.25f, 0.0f);
+            break;
+        case 3:
+            rect = base;
+            rect.Offset(0.25f, 0.75f);
+            break;
+        case 0:
+            rect = base;
+            rect.Offset(0.0f, 0.25f);
+            break;
+        case 1:
+            rect = base;
+            rect.Offset(0.75f, 0.25f);
+            break;
+        case 4:
+            rect = base;
+            rect.Offset(0.0f, 0.0f);
+            break;
+        case 7:
+            rect = base;
+            rect.Offset(0.0f, 0.75f);
+            break;
+        case 5:
+            rect = base;
+            rect.Offset(0.75f, 0.0f);
+            break;
+        case 6:
+            rect = base;
+            rect.Offset(0.75f, 0.75f);
+            break;
+        }
+
+        m_quad[band * 6 + 0].x2 = rect.left;
+        m_quad[band * 6 + 0].y2 = rect.top;
+        m_quad[band * 6 + 1].x2 = rect.left;
+        m_quad[band * 6 + 1].y2 = rect.bottom;
+        m_quad[band * 6 + 2].x2 = rect.right;
+        m_quad[band * 6 + 2].y2 = rect.top;
+        m_quad[band * 6 + 3].x2 = rect.right;
+        m_quad[band * 6 + 3].y2 = rect.top;
+        m_quad[band * 6 + 4].x2 = rect.left;
+        m_quad[band * 6 + 4].y2 = rect.bottom;
+        m_quad[band * 6 + 5].x2 = rect.right;
+        m_quad[band * 6 + 5].y2 = rect.bottom;
+    }
+}
+
+void WS_BACKGROUND::QuadBand()
+{
+    Faces(0, 0);
+
+    m_face[0].x = m_area.left;
+    m_face[0].y = m_area.top;
+    m_face[1].x = m_area.left;
+    m_face[1].y = m_area.bottom;
+    m_face[2].x = m_area.right;
+    m_face[2].y = m_area.top;
+    m_face[3].x = m_area.right;
+    m_face[3].y = m_area.top;
+    m_face[4].x = m_area.left;
+    m_face[4].y = m_area.bottom;
+    m_face[5].x = m_area.right;
+    m_face[5].y = m_area.bottom;
+
+    float h2 = (float)(m_widget->fontHeight * 2);
+
+    m_face2[0].x = m_area.left;
+    m_face2[0].y = m_area.top;
+    m_face2[1].x = m_area.left;
+    m_face2[1].y = h2 + m_area.top;
+    m_face2[2].x = m_area.right;
+    m_face2[2].y = m_area.top;
+    m_face2[3].x = m_area.right;
+    m_face2[3].y = m_area.top;
+    m_face2[4].x = m_area.left;
+    m_face2[4].y = h2 + m_area.top;
+    m_face2[5].x = m_area.right;
+    m_face2[5].y = h2 + m_area.top;
+
+    float band_w = (float)m_width * m_k;
+
+    m_face3[0].x = (float)m_width * m_k * 0.5f + m_area.left;
+    m_face3[0].y = (h2 + m_area.top) - (float)m_width * m_k;
+    m_face3[1].x = (float)m_width * m_k * 0.5f + m_area.left;
+    m_face3[1].y = h2 + m_area.top;
+    m_face3[2].x = m_area.right - (float)m_width * m_k * 0.5f;
+    m_face3[2].y = (h2 + m_area.top) - (float)m_width * m_k;
+    m_face3[3].x = m_area.right - (float)m_width * m_k * 0.5f;
+    m_face3[3].y = (h2 + m_area.top) - (float)m_width * m_k;
+    m_face3[4].x = (float)m_width * m_k * 0.5f + m_area.left;
+    m_face3[4].y = h2 + m_area.top;
+    m_face3[5].x = m_area.right - (float)m_width * m_k * 0.5f;
+    m_face3[5].y = h2 + m_area.top;
+
+    float band_fw = (float)floor(m_area.right - m_area.left);
+    float band_fh = (float)floor(m_area.bottom - m_area.top);
+
+    for (long band = 0; band < 8; ++band)
+    {
+        RECT_F r;
+
+        switch (band)
+        {
+        case 2:
+            r.left = 0;
+            r.right = band_fw;
+            r.bottom = band_w;
+            r.top = 0;
+            r.Offset(m_area.left, m_area.top);
+            break;
+        case 3:
+            r.left = 0;
+            r.right = band_fw;
+            r.bottom = band_w;
+            r.top = 0;
+            r.Offset(m_area.left, (float)floor(m_area.bottom - (float)m_width * m_k));
+            break;
+        case 0:
+            r.left = 0;
+            r.right = band_w;
+            r.bottom = band_fh;
+            r.top = 0;
+            r.Offset(m_area.left, m_area.top);
+            break;
+        case 1:
+            r.left = 0;
+            r.right = band_w;
+            r.bottom = band_fh;
+            r.top = 0;
+            r.Offset((float)floor(m_area.right - (float)m_width * m_k), m_area.top);
+            break;
+        case 4:
+            r.left = 0;
+            r.right = band_w;
+            r.bottom = band_w;
+            r.top = 0;
+            r.Offset(m_area.left, m_area.top);
+            break;
+        case 7:
+            r.left = 0;
+            r.right = band_w;
+            r.bottom = band_w;
+            r.top = 0;
+            r.Offset(m_area.left, (float)floor(m_area.bottom - (float)m_width * m_k));
+            break;
+        case 5:
+            r.left = 0;
+            r.right = band_w;
+            r.bottom = band_w;
+            r.top = 0;
+            r.Offset((float)floor(m_area.right - (float)m_width * m_k), m_area.top);
+            break;
+        case 6:
+            r.left = 0;
+            r.right = band_w;
+            r.bottom = band_w;
+            r.top = 0;
+            r.Offset((float)floor(m_area.right - (float)m_width * m_k),
+                     (float)floor(m_area.bottom - (float)m_width * m_k));
+            break;
+        }
+
+        m_quad[band * 6 + 0].x = r.left;
+        m_quad[band * 6 + 0].y = r.top;
+        m_quad[band * 6 + 1].x = r.left;
+        m_quad[band * 6 + 1].y = r.bottom;
+        m_quad[band * 6 + 2].x = r.right;
+        m_quad[band * 6 + 2].y = r.top;
+        m_quad[band * 6 + 3].x = r.right;
+        m_quad[band * 6 + 3].y = r.top;
+        m_quad[band * 6 + 4].x = r.left;
+        m_quad[band * 6 + 4].y = r.bottom;
+        m_quad[band * 6 + 5].x = r.right;
+        m_quad[band * 6 + 5].y = r.bottom;
+    }
+}
+
+void WS_BACKGROUND::DrawQuads()
+{
+    dword old17, out17;
+    dword old1B, out1B;
+    dword old03, out03;
+    dword old12, out12;
+    dword old11, out11;
+
+    old17 = m_service->v28(0x17, &out17);
+    old1B = m_service->v28(0x1B, &out1B);
+    old03 = m_service->v28(3, &out03);
+    old12 = m_service->v28(0x12, &out12);
+    old11 = m_service->v28(0x11, &out11);
+
+    m_service->v27(0x17, 8);
+    m_service->v27(0x1B, 0);
+    m_service->v27(3, 3);
+    m_service->v27(0x12, 1);
+    m_service->v27(0x11, 1);
+
+    for (int band = 0; band < 8; ++band)
+    {
+        m_service->v12(&m_quad[band * 6], m_border);
+        m_service->v12(&m_quad[band * 6 + 3], m_border);
+    }
+
+    if (!old17)
+        m_service->v27(0x17, out17);
+
+    if (!old1B)
+        m_service->v27(0x1B, out1B);
+
+    if (!old03)
+        m_service->v27(3, out03);
+
+    if (!old12)
+        m_service->v27(0x12, out12);
+
+    if (!old11)
+        m_service->v27(0x11, out11);
+}
+
+dword WS_BACKGROUND::f5(dword a, dword b, dword c)
+{
+    (void)a;
+    (void)b;
+    (void)c;
+
+    return 0;
+}

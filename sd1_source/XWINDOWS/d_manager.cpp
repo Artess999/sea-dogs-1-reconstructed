@@ -1,0 +1,233 @@
+#include <windows.h>
+#include <string.h>
+#include "XWINDOWS.h"
+
+extern char g_wsBackground[];
+extern char g_wsList[];
+static char * g_widgetNames[] = { g_wsBackground, g_wsList };
+char g_wsBackground[] = "ws_background";
+char g_wsList[] = "ws_list";
+
+char g_windowName[260];
+
+__declspec(dllexport) Entity * CreateEntity(char * name)
+{
+    (void)name;
+
+    XWINDOWS * item = new XWINDOWS;
+
+    if (!item)
+        return 0;
+
+    item->m_unknown88C = -1;
+
+    return item;
+}
+
+dword XWINDOWS::Init(void * api)
+{
+    m_api = (VAPI *)api;
+
+    if (!api)
+        return 0;
+
+    m_visible = 1;
+    m_api->v62(1, m_id, 0);
+
+    for (int i = 0; i < 0x100; ++i)
+    {
+        m_map[i] = -1;
+        m_items[i] = 0;
+    }
+
+    m_count = 0;
+
+    return 1;
+}
+
+dword XWINDOWS::Realize(dword delta)
+{
+    (void)delta;
+    return 0;
+}
+
+dword XWINDOWS::f5(dword a, dword b, dword c)
+{
+    for (int i = 0; i < m_count; ++i)
+        m_items[i]->f5(a, b, c);
+
+    return 0;
+}
+
+dword XWINDOWS::ProcessMessage(MESSAGE * message)
+{
+    if (!message)
+        return 0;
+
+    MESSAGE_HEAD head = message->head;
+    dword * arg = &message->reserved;
+
+    switch (head.type)
+    {
+    case 0x0C:
+        RemoveItem((long)*arg);
+        return 0;
+
+    case 0x13:
+        MoveItem((long)*arg);
+        return 0;
+
+    case 0x21:
+    {
+        strcpy(g_windowName, (char *)&arg[1]);
+
+        XW_WIDGET * item = CreateWidget((char *)&arg[1]);
+
+        if (!item)
+            return (dword)-1;
+
+        long result = m_count;
+
+        if (result >= 0x100)
+            return (dword)-1;
+
+        int slot = 0;
+
+        while (slot < 0x100 && m_map[slot] != -1)
+            ++slot;
+
+        if (slot >= 0x100)
+            return (dword)-1;
+
+        if (slot < 0)
+            return (dword)-1;
+
+        m_map[slot] = (int)result;
+        item->m_id = (dword)slot;
+        m_items[result] = item;
+        ++m_count;
+
+        return (dword)result;
+    }
+
+    default:
+        if (m_count > 0 && (long)head.command >= 0 &&
+            (long)head.command < 0x100)
+        {
+            int index = m_map[head.command];
+
+            if (index >= 0 && index < 0x100)
+            {
+                XW_WIDGET * item = m_items[index];
+
+                if (item)
+                    return item->ProcessMessage(message);
+            }
+        }
+        return 0;
+    }
+}
+
+dword XWINDOWS::f4(dword a, dword b)
+{
+    for (int i = 0; i < m_count; ++i)
+        m_items[i]->f4(a, b);
+
+    return 0;
+}
+
+dword XWINDOWS::RemoveItem(long id)
+{
+    if (m_count <= 0)
+        return 0;
+
+    if (id < 0 || id >= 0x100)
+        return 0;
+
+    int index = m_map[id];
+
+    if (index < 0 || index >= 0x100)
+        return 0;
+
+    XW_WIDGET * item = m_items[index];
+
+    if (!item)
+        return 0;
+
+    delete item;
+
+    m_items[index] = 0;
+    m_map[id] = -1;
+
+    for (int i = index; i < m_count - 1; ++i)
+    {
+        m_items[i] = m_items[i + 1];
+        m_map[m_items[i]->m_id] = i;
+    }
+
+    --m_count;
+
+    return 1;
+}
+
+dword XWINDOWS::MoveItem(long id)
+{
+    if (m_count <= 1)
+        return 1;
+
+    if (id < 0 || id >= 0x100)
+        return 0;
+
+    int index = m_map[id];
+
+    if (index < 0 || index >= 0x100)
+        return 0;
+
+    XW_WIDGET * item = m_items[index];
+
+    if (index < m_count - 1)
+    {
+        for (int i = index; i < m_count - 1; ++i)
+        {
+            m_items[i] = m_items[i + 1];
+            m_map[m_items[i]->m_id] = i;
+        }
+    }
+
+    m_items[m_count - 1] = item;
+    m_map[m_items[index]->m_id] = m_count - 1;
+
+    return 1;
+}
+
+XW_WIDGET * XWINDOWS::CreateWidget(const char * name)
+{
+    int found = -1;
+
+    for (int i = 0; i < 2; ++i)
+    {
+        if (strcmp(name, g_widgetNames[i]) == 0)
+            found = i;
+    }
+
+    XW_WIDGET * item;
+
+    switch (found)
+    {
+    case 0:
+        item = new WS_BACKGROUND;
+        break;
+    case 1:
+        item = new WS_LIST;
+        break;
+    default:
+        return 0;
+    }
+
+    if (!item)
+        return 0;
+
+    item->Init(m_api);
+
+    return item;
+}

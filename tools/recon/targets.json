@@ -1676,7 +1676,7 @@
       "XWINDOWS_EXPORTS"
     ],
     "libs": [],
-    "cflags": [],
+    "cflags": ["/Ow"],
     "ldflags": []
   },
   "zombi": {

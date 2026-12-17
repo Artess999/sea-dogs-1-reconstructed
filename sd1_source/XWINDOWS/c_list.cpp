@@ -1,0 +1,706 @@
+#include <windows.h>
+#include <string.h>
+#include "XWINDOWS.h"
+
+static char g_slineTf[] = "sline.tf";
+static char g_slineGrayTf[] = "sline_gray.tf";
+static char g_arrowUpTf[] = "arrow_up.tf";
+static char g_arrowDnTf[] = "arrow_dn.tf";
+static char g_l398[] = "l";
+static char g_l385[] = "l";
+static char g_lls38D[] = "lls";
+static char g_s387[] = "s";
+static char g_s388[] = "s";
+static char g_lls396[] = "lls";
+static char g_l394[] = "l";
+static char g_llsHover[] = "lls";
+static char g_l397[] = "l";
+
+WS_LIST::WS_LIST()
+{
+    m_count = 0;
+    m_owner = 0;
+    m_bg = (dword)-1;
+    m_enabled = 1;
+    m_bgChild = 0;
+}
+
+dword WS_LIST::Init(void * api)
+{
+    m_api = (VAPI *)api;
+
+    if (!api)
+        return 0;
+
+    m_service = (SERVICE *)m_api->v59(m_api->v50(2));
+
+    if (!m_service)
+        return 0;
+
+    m_visible = 1;
+    m_inside = 0;
+    m_font = 0;
+    m_count = 0;
+
+    m_widget = (WIDGET_OBJECT *)m_api->v13(0);
+
+    if (!m_widget)
+        return 0;
+
+    m_first = 0;
+    m_repeatCounter = 0;
+    m_scrollUpPressed = 0;
+    m_scrollDnPressed = 0;
+    m_selected = -1;
+
+    long size[2];
+    m_api->v29(size);
+    m_rowHeight = (float)(size[0] * 0.0027);
+
+    m_api->v62(1, m_id, 0);
+
+    m_bgChild = new WS_BACKGROUND;
+    m_bgChild->Init(m_api);
+
+    m_fontDim = 1;
+    m_font = 0;
+
+    memset(m_faceNormal, 0, sizeof(m_faceNormal));
+
+    for (int i = 0; i < 6; ++i)
+    {
+        m_faceNormal[i].color = 0x00FFFFFF;
+        m_faceNormal[i].back = 0xFF000000;
+        m_faceNormal[i].v = 0.5f;
+        m_faceNormal[i].u = 0.99999f;
+
+        m_faceSelected[i].color = 0x00FFFFFF;
+        m_faceSelected[i].back = 0xFF000000;
+        m_faceSelected[i].v = 0.5f;
+        m_faceSelected[i].u = 0.99999f;
+
+        m_arrowUpFace[i].color = 0x00FFFFFF;
+        m_arrowUpFace[i].back = 0xFF000000;
+        m_arrowUpFace[i].v = 0.5f;
+        m_arrowUpFace[i].u = 0.99999f;
+
+        m_arrowDnFace[i].color = 0x00FFFFFF;
+        m_arrowDnFace[i].back = 0xFF000000;
+        m_arrowDnFace[i].v = 0.5f;
+        m_arrowDnFace[i].u = 0.99999f;
+    }
+
+    m_faceNormal[0].a = 0;
+    m_faceNormal[0].b = 0;
+    m_faceNormal[1].a = 0;
+    m_faceNormal[1].b = 1.0f;
+    m_faceNormal[2].a = 1.0f;
+    m_faceNormal[2].b = 0;
+    m_faceNormal[3].a = 1.0f;
+    m_faceNormal[3].b = 0;
+    m_faceNormal[4].a = 0;
+    m_faceNormal[4].b = 1.0f;
+    m_faceNormal[5].a = 1.0f;
+    m_faceNormal[5].b = 1.0f;
+
+    m_faceSelected[0].a = 0;
+    m_faceSelected[0].b = 0;
+    m_faceSelected[1].a = 0;
+    m_faceSelected[1].b = 1.0f;
+    m_faceSelected[2].a = 1.0f;
+    m_faceSelected[2].b = 0;
+    m_faceSelected[3].a = 1.0f;
+    m_faceSelected[3].b = 0;
+    m_faceSelected[4].a = 0;
+    m_faceSelected[4].b = 1.0f;
+    m_faceSelected[5].a = 1.0f;
+    m_faceSelected[5].b = 1.0f;
+
+    m_arrowUpFace[0].a = 0;
+    m_arrowUpFace[0].b = 0;
+    m_arrowUpFace[1].a = 0;
+    m_arrowUpFace[1].b = 1.0f;
+    m_arrowUpFace[2].a = 1.0f;
+    m_arrowUpFace[2].b = 0;
+    m_arrowUpFace[3].a = 1.0f;
+    m_arrowUpFace[3].b = 0;
+    m_arrowUpFace[4].a = 0;
+    m_arrowUpFace[4].b = 1.0f;
+    m_arrowUpFace[5].a = 1.0f;
+    m_arrowUpFace[5].b = 1.0f;
+
+    m_arrowDnFace[0].a = 0;
+    m_arrowDnFace[0].b = 0;
+    m_arrowDnFace[1].a = 0;
+    m_arrowDnFace[1].b = 1.0f;
+    m_arrowDnFace[2].a = 1.0f;
+    m_arrowDnFace[2].b = 0;
+    m_arrowDnFace[3].a = 1.0f;
+    m_arrowDnFace[3].b = 0;
+    m_arrowDnFace[4].a = 0;
+    m_arrowDnFace[4].b = 1.0f;
+    m_arrowDnFace[5].a = 1.0f;
+    m_arrowDnFace[5].b = 1.0f;
+
+    m_texNormal = m_service->v06(g_slineTf);
+    m_texGray = m_service->v06(g_slineGrayTf);
+    m_texArrowUp = m_service->v06(g_arrowUpTf);
+    m_texArrowDn = m_service->v06(g_arrowDnTf);
+
+    return 1;
+}
+
+void WS_LIST::Draw()
+{
+    RECT_F rect = m_rect;
+    m_api->v23(rect, 0);
+
+    long end = m_first + m_visibleRows;
+
+    if (end >= m_count)
+        end = m_count;
+
+    if (!m_widget)
+        return;
+
+    for (long i = m_first; i < end; ++i)
+    {
+        m_api->v17(m_font, m_items[i]);
+
+        rect = m_rowRects[i - m_first];
+        rect.left = rect.left + 10.0f;
+
+        if (i == m_selected)
+        {
+            UpdateSelectedFace(m_selected - m_first);
+
+            dword old;
+            dword state = m_service->v28(0x17, &old);
+            m_service->v27(0x17, 8);
+
+            m_service->v12(&m_faceSelected[0], m_texGray);
+            m_service->v12(&m_faceSelected[3], m_texGray);
+
+            if (!state)
+                m_service->v27(0x17, old);
+        }
+        if (i == m_hover)
+        {
+            dword old;
+            dword state = m_service->v28(0x17, &old);
+            m_service->v27(0x17, 8);
+
+            m_service->v12(&m_faceNormal[0], m_texNormal);
+            m_service->v12(&m_faceNormal[3], m_texNormal);
+
+            if (!state)
+                m_service->v27(0x17, old);
+
+            m_api->v21(m_font, &rect, m_items[i], 0);
+        }
+        else
+        {
+            m_api->v21(m_fontDim, &rect, m_items[i], 0);
+        }
+    }
+}
+
+dword WS_LIST::f4(dword delta, dword b)
+{
+    (void)b;
+
+    if (!m_enabled)
+        return 0;
+
+    m_bgChild->f4(delta, b);
+
+    if (m_scrollUpPressed)
+    {
+        if (m_delayCounter > 0)
+        {
+            m_delayCounter -= (long)delta;
+        }
+        else
+        {
+            m_repeatCounter -= (long)delta;
+            if (m_repeatCounter < 0)
+            {
+                m_repeatCounter = 25;
+                if (m_first > 0)
+                    --m_first;
+                else
+                    m_scrollUpPressed = 0;
+            }
+        }
+    }
+
+    if (m_scrollDnPressed)
+    {
+        if (m_delayCounter > 0)
+        {
+            m_delayCounter -= (long)delta;
+        }
+        else
+        {
+            m_repeatCounter -= (long)delta;
+            if (m_repeatCounter < 0)
+            {
+                m_repeatCounter = 25;
+                if (m_first + m_visibleRows < m_count)
+                    ++m_first;
+                else
+                    m_scrollDnPressed = 0;
+            }
+        }
+    }
+
+    Draw();
+
+    if (m_count >= m_visibleRows)
+        DrawArrows();
+
+    return 0;
+}
+
+dword WS_LIST::ProcessMessage(MESSAGE * message)
+{
+    if (!message)
+        return (dword)-1;
+
+    MESSAGE_HEAD msg = message->head;
+    dword * arg = (dword *)&message->reserved;
+
+    switch ((long)msg.type)
+    {
+    case 0x398:
+    {
+        dword value = *arg;
+        m_enabled = value;
+        dword ev = (VAPI_EVENT_RET_OF(m_api))(m_api, 0x398, 0, m_id,
+                                              g_l398, value);
+        m_bgChild->ProcessMessage((MESSAGE *)ev);
+        return 0;
+    }
+
+    case 0x38A:
+        m_notifyId = arg[0];
+        m_owner = (void *)arg[1];
+        return 0;
+
+    case 0x385:
+    {
+        dword value = *arg;
+        m_flags = value;
+        dword ev = (VAPI_EVENT_RET_OF(m_api))(m_api, 0x385, 0, m_id,
+                                              g_l385, value);
+        m_bgChild->ProcessMessage((MESSAGE *)ev);
+        return 0;
+    }
+
+    case 0x38D:
+    {
+        m_selected = (long)*arg;
+
+        if (m_hover >= 0 && m_owner)
+        {
+            char * text = m_items[m_selected];
+            (VAPI_EVENT_OF(m_owner))(m_owner, 0x38D, m_notifyId, m_id,
+                                     g_lls38D, m_selected, (dword)m_api,
+                                     strlen(text) + 1, text);
+        }
+        return 0;
+    }
+
+    case 0x392:
+        m_count = 0;
+        m_first = 0;
+        m_selected = -1;
+        return 0;
+
+    case 0x387:
+    {
+        arg++;
+        m_normRect = *(RECT_F *)arg;
+        dword ev = (VAPI_EVENT_RET_OF(m_api))(m_api, 0x387, 0, m_id,
+                                              g_s387, 0x10, &m_normRect);
+        m_bgChild->ProcessMessage((MESSAGE *)ev);
+
+        long size[2];
+        m_api->v29(size);
+
+        m_rect = m_normRect;
+        m_rect.left = m_rect.left * (float)size[0];
+        m_rect.right = m_rect.right * (float)size[0];
+        m_rect.top = m_rect.top * (float)size[1];
+        m_rect.bottom = m_rect.bottom * (float)size[1];
+        m_rect.Floor();
+
+        memset(&m_upRect, 0, sizeof(m_upRect));
+        memset(&m_downRect, 0, sizeof(m_downRect));
+
+        float height2 = (float)(m_widget->fontHeight * 2);
+        m_upRect.right = height2;
+        m_upRect.bottom = height2 - (m_rowHeight + m_rowHeight);
+        m_downRect.right = height2 - m_rowHeight;
+        m_downRect.bottom = height2 - (m_rowHeight + m_rowHeight);
+
+        LayoutArrows();
+
+        m_visibleRows = 0;
+
+        float avail = m_rect.bottom - m_rect.top - (m_rowHeight + m_rowHeight);
+        if (m_flags & 4)
+            avail = avail - (float)(m_widget->fontHeight * 2);
+
+        if (m_widget->fontHeight > 0)
+            m_visibleRows = (long)(avail / (float)(m_widget->fontHeight + 4));
+
+        for (long i = 0; i < m_visibleRows; ++i)
+        {
+            m_rowRects[i].left = m_rect.left + m_rowHeight;
+            m_rowRects[i].right = m_rect.right - m_rowHeight;
+            m_rowRects[i].top = (float)(i * (m_widget->fontHeight + 4)) +
+                                m_rect.top + 4.0f;
+            m_rowRects[i].bottom = (float)m_widget->fontHeight +
+                                   m_rowRects[i].top + 4.0f;
+
+            if (m_flags & 4)
+            {
+                m_rowRects[i].top = (float)(m_widget->fontHeight * 2) +
+                                    m_rowRects[i].top;
+                m_rowRects[i].bottom = (float)(m_widget->fontHeight * 2) +
+                                       m_rowRects[i].bottom;
+            }
+        }
+        return 0;
+    }
+
+    case 0x388:
+    {
+        long len = (long)*arg++;
+        if (len >= 0x104)
+            len = 0x103;
+
+        char text[0x104];
+        memset(text, 0, sizeof(text));
+        memcpy(text, arg, len);
+
+        dword ev = (VAPI_EVENT_RET_OF(m_api))(m_api, 0x388, 0, m_id,
+                                              g_s388, strlen(text) + 1, text);
+        m_bgChild->ProcessMessage((MESSAGE *)ev);
+        return 0;
+    }
+
+    case 0x38B:
+    {
+        if (m_count < 0x100)
+        {
+            long len = (long)*arg++;
+            memset(m_items[m_count], 0, 0x40);
+            if (len >= 0x40)
+                len = 0x3F;
+            memcpy(m_items[m_count], arg, len);
+            ++m_count;
+            UpdateHoverFace(m_hover);
+        }
+        return 0;
+    }
+    }
+
+    return 0;
+}
+
+dword WS_LIST::f5(dword msg, dword wparam, dword lparam)
+{
+    if (!m_enabled)
+        return 0;
+
+    switch (msg)
+    {
+    case 0x100:
+        if (wparam == '.')
+        {
+            if (m_inside && m_selected >= 0 && m_selected < m_count && m_owner)
+            {
+                char * text = m_items[m_selected];
+                (VAPI_EVENT_OF(m_owner))(m_owner, 0x396, m_notifyId, m_id,
+                                         g_lls396, m_selected, (dword)m_api,
+                                         strlen(text) + 1, text);
+            }
+        }
+        return 0;
+
+    case 0x200:
+        break;
+
+    case 0x201:
+    {
+        long x = lparam & 0xFFFF;
+        long y = lparam >> 16;
+
+        if ((float)x > m_rect.left && (float)x < m_rect.right &&
+            (float)y > m_rect.top && (float)y <= m_rect.bottom)
+            m_inside = 1;
+        else
+            m_inside = 0;
+
+        dword ev = (VAPI_EVENT_RET_OF(m_api))(m_api, 0x397, 0, m_id,
+                                              g_l397, (dword)m_inside);
+        m_bgChild->ProcessMessage((MESSAGE *)ev);
+
+        if ((float)x > m_upRect.left && (float)x < m_upRect.right &&
+            (float)y > m_upRect.top && (float)y < m_upRect.bottom)
+        {
+            if (m_first > 0)
+                --m_first;
+            m_scrollUpPressed = 1;
+            m_delayCounter = 500;
+            return 0;
+        }
+
+        if ((float)x > m_downRect.left && (float)x < m_downRect.right &&
+            (float)y > m_downRect.top && (float)y < m_downRect.bottom)
+        {
+            if (m_first + m_visibleRows < m_count)
+                ++m_first;
+            m_scrollDnPressed = 1;
+            m_delayCounter = 500;
+            return 0;
+        }
+
+        return 0;
+    }
+
+    case 0x202:
+    {
+        long x = lparam & 0xFFFF;
+        long y = lparam >> 16;
+
+        if ((float)x > m_rect.left && (float)x < m_rect.right &&
+            (float)y > m_rect.top && (float)y <= m_rect.bottom)
+            m_inside = 1;
+        else
+            m_inside = 0;
+
+        dword ev = (VAPI_EVENT_RET_OF(m_api))(m_api, 0x397, 0, m_id,
+                                              g_l397, (dword)m_inside);
+        m_bgChild->ProcessMessage((MESSAGE *)ev);
+
+        m_scrollDnPressed = 0;
+        m_scrollUpPressed = 0;
+
+        if ((float)x > m_upRect.left && (float)x < m_upRect.right &&
+            (float)y > m_upRect.top && (float)y < m_upRect.bottom)
+            return 0;
+
+        if ((float)x > m_downRect.left && (float)x < m_downRect.right &&
+            (float)y > m_downRect.top && (float)y < m_downRect.bottom)
+            return 0;
+
+        m_hover = -1;
+        long count = m_count;
+
+        for (long i = 0; i < count; ++i)
+        {
+            if ((float)x > m_rowRects[i].left &&
+                (float)x < m_rowRects[i].right &&
+                (float)y > m_rowRects[i].top &&
+                (float)y <= m_rowRects[i].bottom)
+            {
+                m_hover = m_first + i;
+                break;
+            }
+        }
+
+        if (m_hover >= 0)
+            UpdateHoverFace(m_hover - m_first);
+
+        if (m_hover >= 0 && m_owner)
+        {
+            char * text = m_items[m_hover];
+            (VAPI_EVENT_OF(m_owner))(m_owner, 0x38D, m_notifyId, m_id,
+                                     g_llsHover, m_hover, (dword)m_api,
+                                     strlen(text) + 1, text);
+        }
+
+        if (m_hover >= 0)
+        {
+            m_selected = m_hover;
+            UpdateSelectedFace(m_selected - m_first);
+        }
+
+        return 0;
+    }
+
+    case 0x204:
+    {
+        long x = lparam & 0xFFFF;
+        long y = lparam >> 16;
+
+        if ((float)x > m_rect.left && (float)x < m_rect.right &&
+            (float)y > m_rect.top && (float)y <= m_rect.bottom)
+        {
+            m_inside = 1;
+            if (m_owner)
+                (VAPI_EVENT_OF(m_owner))(m_owner, 0x394, m_notifyId, m_id,
+                                         g_l394, (dword)m_selected);
+        }
+        else
+        {
+            m_inside = 0;
+        }
+
+        dword ev = (VAPI_EVENT_RET_OF(m_api))(m_api, 0x397, 0, m_id,
+                                              g_l397, (dword)m_inside);
+        m_bgChild->ProcessMessage((MESSAGE *)ev);
+        return 0;
+    }
+
+    case 0x20A:
+    {
+        long x = lparam & 0xFFFF;
+        long y = lparam >> 16;
+
+        if (m_visibleRows < m_count)
+        {
+            if ((float)x > m_rect.left && (float)x < m_rect.right &&
+                (float)y > m_rect.top && (float)y <= m_rect.bottom)
+            {
+                long delta = (long)((short)(wparam >> 16) * -0.0083333338f);
+
+                m_first += delta;
+                if (m_first < 0)
+                    m_first = 0;
+
+                if (m_first + m_visibleRows >= m_count)
+                    m_first = m_count - m_visibleRows;
+            }
+        }
+        break;
+    }
+
+    default:
+        return 0;
+    }
+
+    long x = lparam & 0xFFFF;
+    long y = lparam >> 16;
+
+    m_hover = -1;
+    long count = m_count;
+
+    for (long i = 0; i < count; ++i)
+    {
+        if ((float)x > m_rowRects[i].left &&
+            (float)x < m_rowRects[i].right &&
+            (float)y > m_rowRects[i].top &&
+            (float)y <= m_rowRects[i].bottom)
+        {
+            m_hover = m_first + i;
+            break;
+        }
+    }
+
+    if (m_hover >= 0)
+        UpdateHoverFace(m_hover - m_first);
+
+    return 0;
+}
+
+void WS_LIST::UpdateHoverFace(long index)
+{
+    if (index < 0 || index >= m_count)
+        return;
+
+    m_faceNormal[0].x = m_rowRects[index].left;
+    m_faceNormal[0].y = m_rowRects[index].top - 2.0f;
+    m_faceNormal[1].x = m_rowRects[index].left;
+    m_faceNormal[1].y = m_rowRects[index].bottom - 2.0f;
+    m_faceNormal[2].x = m_rowRects[index].right;
+    m_faceNormal[2].y = m_rowRects[index].top - 2.0f;
+    m_faceNormal[3].x = m_rowRects[index].right;
+    m_faceNormal[3].y = m_rowRects[index].top - 2.0f;
+    m_faceNormal[4].x = m_rowRects[index].left;
+    m_faceNormal[4].y = m_rowRects[index].bottom - 2.0f;
+    m_faceNormal[5].x = m_rowRects[index].right;
+    m_faceNormal[5].y = m_rowRects[index].bottom - 2.0f;
+}
+
+void WS_LIST::UpdateSelectedFace(long index)
+{
+    if (index < 0 || index >= m_count)
+        return;
+
+    m_faceSelected[0].x = m_rowRects[index].left;
+    m_faceSelected[0].y = m_rowRects[index].top - 2.0f;
+    m_faceSelected[1].x = m_rowRects[index].left;
+    m_faceSelected[1].y = m_rowRects[index].bottom - 2.0f;
+    m_faceSelected[2].x = m_rowRects[index].right;
+    m_faceSelected[2].y = m_rowRects[index].top - 2.0f;
+    m_faceSelected[3].x = m_rowRects[index].right;
+    m_faceSelected[3].y = m_rowRects[index].top - 2.0f;
+    m_faceSelected[4].x = m_rowRects[index].left;
+    m_faceSelected[4].y = m_rowRects[index].bottom - 2.0f;
+    m_faceSelected[5].x = m_rowRects[index].right;
+    m_faceSelected[5].y = m_rowRects[index].bottom - 2.0f;
+}
+
+void WS_LIST::LayoutArrows()
+{
+    m_upRect.Offset(m_rect.left + m_rowHeight, m_rect.top + m_rowHeight);
+    m_downRect.Offset(m_rect.right - m_downRect.right - m_rowHeight,
+                      m_rect.top + m_rowHeight);
+
+    m_arrowUpFace[0].x = m_upRect.left;
+    m_arrowUpFace[0].y = m_upRect.top;
+    m_arrowUpFace[1].x = m_upRect.left;
+    m_arrowUpFace[1].y = m_upRect.bottom;
+    m_arrowUpFace[2].x = m_upRect.right;
+    m_arrowUpFace[2].y = m_upRect.top;
+    m_arrowUpFace[3].x = m_upRect.right;
+    m_arrowUpFace[3].y = m_upRect.top;
+    m_arrowUpFace[4].x = m_upRect.left;
+    m_arrowUpFace[4].y = m_upRect.bottom;
+    m_arrowUpFace[5].x = m_upRect.right;
+    m_arrowUpFace[5].y = m_upRect.bottom;
+
+    float downTop = m_downRect.top;
+
+    m_arrowDnFace[0].x = m_downRect.left;
+    m_arrowDnFace[0].y = downTop;
+
+    float downBottom = m_downRect.bottom;
+
+    m_arrowDnFace[1].x = m_downRect.left;
+    m_arrowDnFace[1].y = downBottom;
+    m_arrowDnFace[2].x = m_downRect.right;
+    m_arrowDnFace[2].y = downTop;
+    m_arrowDnFace[3].x = m_downRect.right;
+    m_arrowDnFace[3].y = downTop;
+    m_arrowDnFace[4].x = m_downRect.left;
+    m_arrowDnFace[4].y = downBottom;
+    m_arrowDnFace[5].x = m_downRect.right;
+    m_arrowDnFace[5].y = downBottom;
+}
+
+void WS_LIST::DrawArrows()
+{
+    dword old;
+    dword state = m_service->v28(0x17, &old);
+    m_service->v27(0x17, 8);
+
+    if (m_first > 0)
+    {
+        m_service->v12(&m_arrowUpFace[0], m_texArrowUp);
+        m_service->v12(&m_arrowUpFace[3], m_texArrowUp);
+    }
+
+    if (m_first + m_visibleRows < m_count)
+    {
+        m_service->v12(&m_arrowDnFace[0], m_texArrowDn);
+        m_service->v12(&m_arrowDnFace[3], m_texArrowDn);
+    }
+
+    if (!state)
+        m_service->v27(0x17, old);
+}
