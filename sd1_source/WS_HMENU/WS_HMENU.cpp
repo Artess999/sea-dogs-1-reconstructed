@@ -234,7 +234,7 @@ dword WS_HMENU::ProcessMessage(MESSAGE * message)
     case 0x38A:
         m_target = cursor.words[0];
         m_handle = (void *)cursor.words[1];
-        return 0;
+        break;
 
     case 0x38B:
     {
@@ -249,14 +249,14 @@ dword WS_HMENU::ProcessMessage(MESSAGE * message)
         ++m_count;
 
         Layout();
-        return 0;
+        break;
     }
 
     case 0x385:
         m_flags = *cursor.words;
         (VAPI_EVENT_OF(m_api))(m_api, 0x385, (dword)m_bg, m_id, "l", m_flags);
         Layout();
-        return 0;
+        break;
 
     case 0x387:
     {
@@ -270,7 +270,7 @@ dword WS_HMENU::ProcessMessage(MESSAGE * message)
         Layout();
         m_rect.Floor();
         m_ready = 1;
-        return 0;
+        break;
     }
 
     case 0x388:
@@ -288,7 +288,7 @@ dword WS_HMENU::ProcessMessage(MESSAGE * message)
 
         m_flags |= 4;
         Layout();
-        return 0;
+        break;
     }
     }
 

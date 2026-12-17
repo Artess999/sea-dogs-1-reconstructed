@@ -1,21 +1,21 @@
 # WS_HMENU — first round record
 
 Status: **IN PROGRESS** (2026-12-17). 15 module functions, all implemented,
-Accuracy **99.19%**, Progress **99.19%**; `datacmp` 0 issues (1 variable,
+Accuracy **99.63%**, Progress **99.63%**; `datacmp` 0 issues (1 variable,
 matched); both vtables 100; `verexp` empty; Rich set identical including
 counts (`COMPILER-MATCH`). The target row carries `/Ow`, which closed `Init`
-(89.80 -> 100), `Layout` (99.11 -> 100) and `f5` (96.30 -> 100). Residues:
-`ProcessMessage` 0.9333, `f4` 0.9444.
+(89.80 -> 100), `Layout` (99.11 -> 100), `f5` (96.30 -> 100) and
+`ProcessMessage` (93.33 -> 100). The sole residue is `f4` 0.9444.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.19%**, Progress **99.19%**, Implemented 15/15 |
+| `reccmp --nolib` | Accuracy **99.63%**, Progress **99.63%**, Implemented 15/15 |
 | `datacmp --all` | 0 issues, 1 variable (`g_rowHeight`, matched) |
 | `verexp` | empty |
 | `vtable` | 2 tables, both 100 |
-| analysis `.text` | `0x5522`, equal to the reference (`f5` is now exact; `ProcessMessage` and `f4` remain residues) |
+| analysis `.text` | `0x5522`, equal to the reference (`ProcessMessage` and `f5` are exact; `f4` remains the sole residue) |
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`; Rich identical including counts (40 / 1 / 45 / 3 / **2** / 9 / 5) |
 
 ## Inventory and one IDA trap
@@ -40,7 +40,7 @@ handlers, the row layout and the process handler:
 | 0x10001350 | `Realize` (22 B) | `?Realize@WS_HMENU@@UAEKK@Z` | 100 |
 | 0x10001370 | draw, slot 4 (428 B) | `?f4@WS_HMENU@@UAEKKK@Z` | 94.44 |
 | 0x10001520 | row layout (419 B) | `?Layout@WS_HMENU@@QAEXXZ` | 100 |
-| 0x100016d0 | `ProcessMessage` (527 B) | `?ProcessMessage@WS_HMENU@@UAEKPAUMESSAGE@@@Z` | 93.33 |
+| 0x100016d0 | `ProcessMessage` (527 B) | `?ProcessMessage@WS_HMENU@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x10001900 | slot 5, mouse (601 B) | `?f5@WS_HMENU@@UAEKKKK@Z` | 100 |
 
 The derived vtable at `0x100070a0` is nine entries; `0x100070c4` (exactly
@@ -106,13 +106,17 @@ carrying only `Floor`.
 
 ## Residues
 
-1. **`ProcessMessage` 0.9333.** Our prologue pushes `esi`/`edi` at entry, the
-   reference defers both until after the null check (`mov edx,eax; push esi;
-   push edi`), so its early return needs no pops and the rest of the function
-   sits four bytes higher. No statement differs after that; the switch table
-   entries are identical modulo the shift. Declaring the text buffer at
-   function scope, after the head copy, or inside the `0x388` case all measure
-   the same 0.9030.
+1. **`ProcessMessage` exact (100, 2026-12-17).** The reference defers the
+   `push esi`/`push edi` saves until after the null check (`mov edx,eax; push
+   esi; push edi`), so its early return needs no pops and the body sits four
+   bytes lower than our old version. Writing every switch arm as
+   `return 0;` kept multiple return blocks and made VC6 save both registers in
+   the prologue; using **`break;` in all five cases with the single final
+   `return 0;` after the switch** restored the shrink-wrapped saves and makes
+   all 156 instructions (527 B) exact, including the jump table. The null
+   check, head/cursor declarations and `char text[0x104]` scoping are
+   unchanged; this is the same prologue-shrink-wrap mechanism `notes/touch.md`
+   records.
 2. **`f4` 0.9444 - compiler scheduling tie-break.** Only the `WS_QUAD::Setup`
    argument copy (7 instructions of 126) differs: the reference loads the first
    `box` dword through `edx`, does `sub esp, 0x10`, `mov eax, esp`, then
