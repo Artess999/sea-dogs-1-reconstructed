@@ -383,7 +383,7 @@ dword WSPOPUP::ProcessMessage(MESSAGE * message)
             }
             m_ready = 1;
         }
-        break;
+        return 0;
 
     case 13:
         if (m_count < 16)
