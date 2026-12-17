@@ -95,7 +95,7 @@ exist yet, so only the reference side is measured.
 | `SPYGLASS` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `SQUAD_CONTROL` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `STATUS` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
-| `SUN` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
+| `SUN` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `tacticlogic` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0xa1fe8 75/71, 0xc1c7b 1/0, 0xe1c83 14/12 |
 | `TARGET` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `TOOLS_LAUNCHER` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |

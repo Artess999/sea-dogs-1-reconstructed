@@ -1,19 +1,20 @@
 # coordinator — world/weather coordinator
 
-Status: **IN PROGRESS** (2026-12-14). First pass done: 24/24 module bodies
+Status: **IN PROGRESS** (2026-12-17). First pass done: 24/24 module bodies
 implemented and matched, `datacmp` 0 issues (10 variables), `verexp` empty, both
 vtables 100, PE audit clean in the module range. The target row carries `/Ow`;
 it closed the scalar deleting destructor, `SetValue` and `SetVec3` (all now raw
 100), raised `Realize` 90.27 -> 99.12 (effective 100) and `Init` 94.74 -> 96.10,
-and raised Accuracy/Progress 99.07 -> 99.31. Two effective rows remain open:
-`Init` 96.10 and `f5` 87.45; all differences are compiler scheduling/layout
-tie-breaks, with no statement, call or handler missing.
+and raised Accuracy/Progress 99.07 -> 99.31. `Init` is now exact (100.00) after
+routing both `v50`/`v59` through `m_api` (99.31 -> 99.48). The only remaining
+open row is `f5` 87.45; all residual differences are compiler
+scheduling/layout tie-breaks, with no statement, call or handler missing.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.31%**, Progress **99.31%**, Implemented 24/24 |
+| `reccmp --nolib` | Accuracy **99.48%**, Progress **99.48%**, Implemented 24/24 |
 | `datacmp --all` | 10 variables, 0 issues (9 cheat string arrays + `g_cheats`) |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
@@ -44,7 +45,7 @@ disassembly. The module's own code is `0x10001000..0x10001962`; `0x10001970` is
 | 0x10001060 | Entity scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
 | 0x10001080 | COORDINATOR scalar deleting destructor (cleanup + delete) | `??_GCOORDINATOR@@UAEPAXI@Z` | 100 |
 | 0x100010e0 | `COORDINATOR::COORDINATOR` (0x338 object) | `??0COORDINATOR@@QAE@XZ` | 100 |
-| 0x10001180 | `Init(api)` | `?Init@COORDINATOR@@UAEKPAX@Z` | 96.10 |
+| 0x10001180 | `Init(api)` | `?Init@COORDINATOR@@UAEKPAX@Z` | 100 |
 | 0x10001200 | `Execute(delta)` — returns 1 | `?Execute@COORDINATOR@@UAEKK@Z` | 100 |
 | 0x10001210 | `Realize(delta)` — palette/texture + node update (425 B) | `?Realize@COORDINATOR@@UAEKK@Z` | 99.12 effective 100 |
 | 0x100013c0 | `ProcessMessage` — type 0xBD2 weather event (97 B) | `?ProcessMessage@COORDINATOR@@UAEKPAUMESSAGE@@@Z` | 100 |
@@ -133,9 +134,9 @@ node `+0x30`), `m_vecs[0]` (`+0x190` colour), `m_vecs[1]` (`+0x19C` position),
   `m_service->v39(m_314)`, `m_api->v62(0, m_04, 0)`, `delete[] m_texbuf`, then
   the compiler's delete-if-flag epilogue and the Entity vptr store.
 - **`Init(api)`**: stores `m_api = api`, returns 0 if null; creates
-  `m_service = m_api->v59(api->v50(2))`, returns 0 if null; sets `m_0C=1`,
-  `m_dirty=0`; `m_314 = m_service->v38()`; notifies `m_api->v62(1, m_04, 0)`;
-  returns 1.
+  `m_service = m_api->v59(m_api->v50(2))` (both calls through `m_api`),
+  returns 0 if null; sets `m_0C=1`, `m_dirty=0`; `m_314 = m_service->v38()`;
+  notifies `m_api->v62(1, m_04, 0)`; returns 1.
 - **`Execute`**: returns 1 (ignores delta).
 - **`Realize(delta)`**:
   - Cheat timer: if `m_328`, then when `m_32C > 0` decrement it, otherwise
@@ -223,9 +224,15 @@ node `+0x30`), `m_vecs[0]` (`+0x190` colour), `m_vecs[1]` (`+0x19C` position),
    branch fall through the merged suffix and makes the search-fail path jump
    back. The post-loop null test is consequently `cmp eax,ebp; jne success`
    against `cmp eax,ebp; je fail`. No stored value or path outcome differs.
-3. **`Init` 96.10.** The two flag stores sit on the other side of the `v38`
-   vtable loads; the row improved from 94.74 under `/Ow` and remains a
-   scheduling-only residue.
+3. **`Init` exact (2026-12-17):** `Init` went 96.10 -> 100.00 by using
+   `m_api` as the receiver of both `v59` and its nested `v50` call
+   (`m_service = (SERVICE *)m_api->v59(m_api->v50(2));`). The reference calls
+   `v50` through `edi` (the vtable loaded from `api`) and then `v59` through the
+   same `edi`; our previous source used `(VAPI *)api` for the inner call and
+   `(VAPI *)m_api` for the outer, which made VC6 emit an extra `mov eax, edi`
+   before the first call. With both receivers through `m_api`, the prologue,
+   calls, flag stores (between `v38` vtable load and call) and `v62` tail match
+   instruction-for-instruction.
 4. **Folded base-stub names.** The catalogue uses `?CreateState@Entity@@UAEKKK@Z`
    for the ret-8 folded pair (f4/CreateState) at `0x10001030` and
    `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` for the ret-4 folded group at

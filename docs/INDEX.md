@@ -107,15 +107,15 @@ issues, `verexp` empty, both vtables 100, audit clean (`gap-unexplained` 0,
 `0x906` against `0x996` and `.data` `0xef8` against `0x1e18`. Ten bodies are
 exact; `Init` 88.70, `ProcessMessage` 98.54 and `BuildMenu` 98.02
 (effective 100) are compiler tie-breaks (`notes/dialog_editor.md`).
-`coordinator` had its first pass: 24/24 at 99.31, `datacmp` 10 variables / 0
+`coordinator` had its first pass: 24/24 at 99.48, `datacmp` 10 variables / 0
 issues, `verexp` empty, both vtables 100, audit clean (`gap-unexplained` 1 with
 0 non-padding bytes, 0 strong structure-only starts); `.rdata` (`0xa74`) and
 `.data` (`0x1080`) equal the reference and the Rich set is identical
 (`COMPILER-MATCH`), `.text` is `0x6942` against `0x6952` and `.reloc` `0x72a`
-against `0x72e`. The target flag `/Ow` closed the destructor, `SetValue` and
-`SetVec3` (all now 100), raised `Realize` 90.27 -> 99.12 (effective 100) and
-`Init` 94.74 -> 96.10; the remaining effective rows `Init` 96.10 and `f5` 87.45
-are compiler scheduling/layout tie-breaks (`notes/coordinator.md`).
+against `0x72e`. The target flag `/Ow` closed the destructor, `SetValue`,
+`SetVec3`, `Realize` (effective 100) and `Init` (100.00 after both `v50`/`v59`
+calls go through `m_api`); the only remaining open row is `f5` 87.45, a branch
+layout/scheduling tie-break (`notes/coordinator.md`).
 `sea_sector` had its first pass: 14/14 at 99.72, `datacmp` 0 variables / 0
 issues, `verexp` empty, both vtables 100, audit clean (`gap-unexplained` 1 with
 0 non-padding bytes, 0 strong structure-only starts; all spans in the module
@@ -406,7 +406,7 @@ The table below is the ledger.
 |---|---|
 | targets | 105 |
 | closed | 9 (`PLAYER`, empty target; `MODULE_LOADER`, 100.00 / 100.00; `Binokular`, 100.00 / 100.00; `Fakel`, 100.00 / 100.00; `Shadow`, 100.00 / 100.00; `animal`, 100.00 / 100.00; `ITEM`, 100.00 / 100.00; `Make_Light`, 100.00 / 100.00; `ADDRESS_MAKER`, 100.00 / 100.00) |
-| in progress | 44 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 99.64, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.99, `WS_PROGRESS` 98.40, `WS_HMENU` 98.94, `WS_EDITSTRING` 97.58, `MESSAGE_TERMINAL` 96.33, `Marker` 98.19, `Fly` 97.74, `Fire2` 99.34, `EXPLOSION` 92.79, `Fire_Candle2` 99.64, `Fakel2` 98.05, `TOOLS_LAUNCHER` 97.04, `SHADER` 98.70, `CANCLOUDS` 95.87, `Fakels_Group` 97.57, `FIRE1` 97.25, `FirePlace2` 95.03, `DIALOG_EDITOR` 99.02, `coordinator` 99.31, `sea_sector` 99.72, `Blood` 97.11, `SPYGLASS` 98.61, `exp_piece` 96.86, `sky` 94.43, `FOUNTAIN` 95.98, `l_flare` 95.91, `Fish` 97.16, `WS_SLIDER` 98.73, `WS_SPIN` 99.25, `Tornado` 99.24, `DemoLogic` 97.09, `BALLISTIC` 96.83, `Lightning` 93.21, `EXPLOSION_X` 98.67, `shelf` 92.56, `FORT` 95.41) |
+| in progress | 44 (`TOUCH` 99.27, `MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 99.64, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.99, `WS_PROGRESS` 98.40, `WS_HMENU` 98.94, `WS_EDITSTRING` 97.58, `MESSAGE_TERMINAL` 96.33, `Marker` 98.19, `Fly` 97.74, `Fire2` 99.34, `EXPLOSION` 92.79, `Fire_Candle2` 99.64, `Fakel2` 98.05, `TOOLS_LAUNCHER` 97.04, `SHADER` 98.70, `CANCLOUDS` 95.87, `Fakels_Group` 97.57, `FIRE1` 97.25, `FirePlace2` 95.03, `DIALOG_EDITOR` 99.02, `coordinator` 99.48, `sea_sector` 99.72, `Blood` 97.11, `SPYGLASS` 98.61, `exp_piece` 96.86, `sky` 94.43, `FOUNTAIN` 95.98, `l_flare` 95.91, `Fish` 97.16, `WS_SLIDER` 98.73, `WS_SPIN` 99.25, `Tornado` 99.24, `DemoLogic` 97.09, `BALLISTIC` 96.83, `Lightning` 93.21, `EXPLOSION_X` 98.67, `shelf` 92.56, `FORT` 95.41) |
 | open | 53 |
 | pilot | `TOUCH` |
 
