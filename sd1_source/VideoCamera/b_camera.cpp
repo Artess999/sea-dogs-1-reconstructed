@@ -189,6 +189,7 @@ dword VideoCamera::Init(void * api)
     return 1;
 }
 
+#pragma optimize("y", off)
 dword VideoCamera::Realize(dword delta)
 {
     if (m_270) {
@@ -566,6 +567,7 @@ dword VideoCamera::Realize(dword delta)
     m_values.pos[2] = local_8;
     return 1;
 }
+#pragma optimize("y", on)
 
 dword VideoCamera::f5(dword msg, dword wparam, dword lparam)
 {
@@ -694,9 +696,8 @@ dword VideoCamera::f5(dword msg, dword wparam, dword lparam)
         case 96: {
             dword ev = (VAPI_EVENT_RET_OF(m_api))(
                 m_api, 14, 0, m_160, g_fireFmt, m_04,
-                (double)m_matrix[12], (double)m_matrix[13],
-                (double)m_matrix[14], (double)(-m_104[0]),
-                (double)m_104[1], 8.0, 50.0);
+                m_matrix[12], m_matrix[13], m_matrix[14],
+                -m_104[0], m_104[1], 8.0, 50.0);
             m_api->v35(g_cannonball, (dword)-1, ev);
             return 0;
         }
@@ -718,7 +719,7 @@ dword VideoCamera::f5(dword msg, dword wparam, dword lparam)
             if (m_270 || m_1F0 == -1)
                 return 0;
             int i = 0;
-            for (;;) {
+            while (true) {
                 sprintf(m_filename, g_videoFmt, i);
                 if (_access(m_filename, 0) == -1)
                     break;
@@ -851,14 +852,13 @@ dword VideoCamera::ProcessMessage(MESSAGE * message)
     if (!message)
         return 0;
 
+    MESSAGE_HEAD head = message->head;
     dword * payload = &message->reserved;
     float * payloadF = (float *)&message->reserved;
 
-    switch (message->head.type) {
+    switch (head.type) {
     case 0x0E: {
-        m_1C0.x = payloadF[0];
-        m_1C0.y = payloadF[1];
-        m_1C0.z = payloadF[2];
+        m_1C0 = *(VIDEO_VEC3 *)&message->reserved;
         m_values.pos[0] = m_1C0.x;
         m_values.pos[1] = m_1C0.y;
         m_values.pos[2] = m_1C0.z;
@@ -872,9 +872,8 @@ dword VideoCamera::ProcessMessage(MESSAGE * message)
         m_1AD = 0;
         if (m_1CC > 0)
             (VAPI_EVENT_OF(m_api))(m_api, 13, m_1CC, -1, g_llMsg2, 0, 0);
-        m_1B4.x = m_values.pos[0];
-        m_1B4.y = m_values.pos[1];
-        m_1B4.z = m_values.pos[2];
+        m_1B4 = VIDEO_VEC3(m_values.pos[0], m_values.pos[1],
+                           m_values.pos[2]);
         m_20 = -1;
 
         VIDEO_ENTITY * obj = (VIDEO_ENTITY *)m_api->v40((dword)m_15C);
@@ -903,16 +902,16 @@ dword VideoCamera::ProcessMessage(MESSAGE * message)
         if (!view)
             return 1;
 
-        float px = m_values.pos[0];
-        float py = m_values.pos[1];
-        float pz = m_values.pos[2];
-        view->x = px;
-        view->y = py;
-        view->z = pz;
+        float x = m_values.pos[0];
+        float y = m_values.pos[1];
+        float z = m_values.pos[2];
+        view->x = x;
+        view->y = y;
+        view->z = z;
 
         if (obj) {
             float dx = obj->matrix[12] - view->x;
-            float dy = py - view->y;
+            float dy = y - view->y;
             float dz = obj->matrix[14] - view->z;
             float len1 = (float)sqrt(dz * dz + dy * dy + dx * dx);
             float nx = dx / len1;

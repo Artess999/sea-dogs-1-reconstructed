@@ -34,34 +34,40 @@ void VIDEO_AVI::Close()
 byte VIDEO_AVI::Open(char * filename, unsigned int width, unsigned int height,
                      byte compress)
 {
-    if (m_open)
-        Close();
+    Close();
 
     m_compress = compress;
-    if (AVIFileOpenA(&m_file, filename, 0x1001, 0) != 0)
+    HRESULT hr = AVIFileOpenA(&m_file, filename, 0x1001, 0);
+    if (hr != AVIERR_OK)
         return 0;
 
-    m_stride = ((width * 24 + 31) >> 3) & ~3;
+    m_stride = (int)(((width * 24 + 31) & ~31) / 8);
 
     memset(&m_bih, 0, sizeof(m_bih));
     m_bih.biSize = sizeof(m_bih);
     m_bih.biWidth = width;
     m_bih.biHeight = height;
-    m_bih.biPlanes = 1;
     m_bih.biBitCount = 24;
-    m_bih.biCompression = 0;
+    m_bih.biPlanes = 1;
+    m_bih.biCompression = BI_RGB;
+    m_bih.biXPelsPerMeter = 0;
+    m_bih.biYPelsPerMeter = 0;
+    m_bih.biClrUsed = 0;
+    m_bih.biClrImportant = 0;
     m_bih.biSizeImage = m_stride * height;
 
     AVISTREAMINFOA psi;
     memset(&psi, 0, sizeof(psi));
-    psi.fccType = 0x73646976;
+    psi.fccType = streamtypeVIDEO;
+    psi.fccHandler = 0;
     psi.dwScale = 1;
     psi.dwRate = 25;
     SetRect(&psi.rcFrame, 0, 0, width, height);
-    strcpy(psi.szName, g_aviName);
     psi.dwSuggestedBufferSize = m_bih.biSizeImage;
+    strcpy(psi.szName, g_aviName);
 
-    if (AVIFileCreateStreamA(m_file, &m_stream, &psi) != 0) {
+    hr = AVIFileCreateStreamA(m_file, &m_stream, &psi);
+    if (hr != AVIERR_OK) {
         AVIFileRelease(m_file);
         return 0;
     }
@@ -69,13 +75,19 @@ byte VIDEO_AVI::Open(char * filename, unsigned int width, unsigned int height,
     if (m_compress) {
         m_compressed = m_stream;
         memset(&m_opts, 0, sizeof(m_opts));
-        AVICOMPRESSOPTIONS * opts = &m_opts;
-        if (!AVISaveOptions(0, 0, 1, &m_compressed, &opts) ||
-            AVIMakeCompressedStream(&m_stream, m_compressed, &m_opts, 0) != 0)
+        LPAVICOMPRESSOPTIONS aopts = &m_opts;
+        if (AVISaveOptions(0, 0, 1, &m_compressed,
+                           (LPAVICOMPRESSOPTIONS FAR *)&aopts)) {
+            hr = AVIMakeCompressedStream(&m_stream, m_compressed, &m_opts, 0);
+            if (hr != AVIERR_OK)
+                m_compress = 0;
+        } else {
             m_compress = 0;
+        }
     }
 
-    if (AVIStreamSetFormat(m_stream, 0, &m_bih, 0x28) != 0) {
+    hr = AVIStreamSetFormat(m_stream, 0, &m_bih, sizeof(m_bih));
+    if (hr != AVIERR_OK) {
         AVIStreamRelease(m_stream);
         if (m_compress)
             AVIStreamRelease(m_compressed);
@@ -83,27 +95,22 @@ byte VIDEO_AVI::Open(char * filename, unsigned int width, unsigned int height,
         return 0;
     }
 
-    m_hMem = GlobalAlloc(2, m_bih.biSizeImage + 0x28);
+    m_hMem = GlobalAlloc(GMEM_MOVEABLE, m_bih.biSizeImage + sizeof(m_bih));
     m_buffer = GlobalLock(m_hMem);
-    if (m_buffer != 0) {
-        m_frame = 0;
-        m_open = 1;
-        return 1;
+    if (m_buffer == 0) {
+        AVIStreamRelease(m_stream);
+        if (m_compress)
+            AVIStreamRelease(m_compressed);
+        AVIFileRelease(m_file);
+        return 0;
     }
 
-    AVIStreamRelease(m_stream);
-    if (m_compress)
-        AVIStreamRelease(m_compressed);
-    AVIFileRelease(m_file);
-    return 0;
+    m_frame = 0;
+    m_open = 1;
+    return 1;
 }
 
-union VIDEO_RGB_BYTES
-{
-    dword value;
-    byte  bytes[4];
-};
-
+#pragma optimize("y", off)
 void VIDEO_AVI::Frame(unsigned int * pixels, int pitch, int format)
 {
     if (!m_open)
@@ -111,108 +118,112 @@ void VIDEO_AVI::Frame(unsigned int * pixels, int pitch, int format)
 
     switch (format) {
     case 1: {
-        int width = m_bih.biWidth;
-        int height = m_bih.biHeight;
-        int stride = m_stride;
-        const unsigned char * src = (const unsigned char *)pixels;
+        int x = (int)m_bih.biWidth;
+        int y = (int)m_bih.biHeight;
+        unsigned int bmpPtch = (unsigned int)m_stride;
+        unsigned char * src = (unsigned char *)pixels;
         unsigned char * dst = (unsigned char *)m_buffer +
-                              (height - 1) * stride;
+                              (y - 1) * (int)bmpPtch;
         do {
-            const unsigned char * s = src;
+            unsigned char * s = src;
             unsigned char * d = dst;
-            int x = width;
+            int count = x;
             do {
-                dword v = *(const dword *)s;
-                VIDEO_RGB_BYTES b, g, r;
-                b.value = (v & 0x1f) << 3;
-                g.value = (v & 0x3e0) << 6;
-                r.value = (v & 0x7c00) << 1;
-                d[0] = b.bytes[0];
-                d[1] = g.bytes[1];
-                d[2] = r.bytes[1];
+                unsigned int v = *(const unsigned int *)s;
+                unsigned int b = (v & 0x1f) << 3;
+                unsigned int g = (v & 0x3e0) << 6;
+                unsigned int r = (v & 0x7c00) << 1;
+                unsigned char * bp = (unsigned char *)&b;
+                unsigned char * gp = (unsigned char *)&g;
+                unsigned char * rp = (unsigned char *)&r;
+                d[0] = bp[0];
+                d[1] = gp[1];
+                d[2] = rp[1];
                 s += 2;
                 d += 3;
-            } while (--x);
+            } while (--count);
             src += pitch;
-            dst -= stride;
-        } while (--height);
+            dst -= bmpPtch;
+        } while (--y);
         return;
     }
 
     case 2: {
-        int width = m_bih.biWidth;
-        int height = m_bih.biHeight;
-        int stride = m_stride;
-        const unsigned char * src = (const unsigned char *)pixels;
+        int x = (int)m_bih.biWidth;
+        int y = (int)m_bih.biHeight;
+        unsigned int bmpPtch = (unsigned int)m_stride;
+        unsigned char * src = (unsigned char *)pixels;
         unsigned char * dst = (unsigned char *)m_buffer +
-                              (height - 1) * stride;
+                              (y - 1) * (int)bmpPtch;
         do {
-            const unsigned char * s = src;
+            unsigned char * s = src;
             unsigned char * d = dst;
-            int x = width;
+            int count = x;
             do {
-                dword v = *(const dword *)s;
-                VIDEO_RGB_BYTES b, g, r;
-                b.value = (v & 0x1f) << 3;
-                g.value = (v & 0x7e0) << 5;
-                r.value = v & 0xf800;
-                d[0] = b.bytes[0];
-                d[1] = g.bytes[1];
-                d[2] = r.bytes[1];
+                unsigned int v = *(const unsigned int *)s;
+                unsigned int b = (v & 0x1f) << 3;
+                unsigned int g = (v & 0x7e0) << 5;
+                unsigned int r = v & 0xf800;
+                unsigned char * bp = (unsigned char *)&b;
+                unsigned char * gp = (unsigned char *)&g;
+                unsigned char * rp = (unsigned char *)&r;
+                d[0] = bp[0];
+                d[1] = gp[1];
+                d[2] = rp[1];
                 s += 2;
                 d += 3;
-            } while (--x);
+            } while (--count);
             src += pitch;
-            dst -= stride;
-        } while (--height);
+            dst -= bmpPtch;
+        } while (--y);
         return;
     }
 
     case 3: {
-        int width = m_bih.biWidth;
-        int height = m_bih.biHeight;
-        int stride = m_stride;
-        const unsigned char * src = (const unsigned char *)pixels;
+        int x = (int)m_bih.biWidth;
+        int y = (int)m_bih.biHeight;
+        unsigned int bmpPtch = (unsigned int)m_stride;
+        unsigned char * src = (unsigned char *)pixels;
         unsigned char * dst = (unsigned char *)m_buffer +
-                              (height - 1) * stride;
+                              (y - 1) * (int)bmpPtch;
         do {
-            const unsigned char * s = src;
+            unsigned char * s = src;
             unsigned char * d = dst;
-            int x = width;
+            int count = x;
             do {
-                dword v = *(const dword *)s;
+                unsigned int v = *(const unsigned int *)s;
                 *(short *)d = (short)v;
-                d[2] = (byte)(v >> 16);
+                d[2] = (unsigned char)(v >> 16);
                 s += 3;
                 d += 3;
-            } while (--x);
+            } while (--count);
             src += pitch;
-            dst -= stride;
-        } while (--height);
+            dst -= bmpPtch;
+        } while (--y);
         return;
     }
 
     case 4: {
-        int width = m_bih.biWidth;
-        int height = m_bih.biHeight;
-        int stride = m_stride;
-        const unsigned char * src = (const unsigned char *)pixels;
+        int x = (int)m_bih.biWidth;
+        int y = (int)m_bih.biHeight;
+        unsigned int bmpPtch = (unsigned int)m_stride;
+        unsigned char * src = (unsigned char *)pixels;
         unsigned char * dst = (unsigned char *)m_buffer +
-                              (height - 1) * stride;
+                              (y - 1) * (int)bmpPtch;
         do {
-            const unsigned char * s = src;
+            unsigned char * s = src;
             unsigned char * d = dst;
-            int x = width;
+            int count = x;
             do {
-                dword v = *(const dword *)s;
+                unsigned int v = *(const unsigned int *)s;
                 *(short *)d = (short)v;
-                d[2] = (byte)(v >> 16);
+                d[2] = (unsigned char)(v >> 16);
                 s += 3;
                 d += 4;
-            } while (--x);
+            } while (--count);
             src += pitch;
-            dst -= stride;
-        } while (--height);
+            dst -= bmpPtch;
+        } while (--y);
         return;
     }
 
@@ -220,6 +231,7 @@ void VIDEO_AVI::Frame(unsigned int * pixels, int pitch, int format)
         return;
     }
 }
+#pragma optimize("y", on)
 
 byte VIDEO_AVI::WriteFrame()
 {
