@@ -4,19 +4,18 @@ Status: **IN PROGRESS** (2026-12-17). First pass complete: **39/39**
 catalogued module bodies implemented and matched
 (`Implemented == function_count`); `datacmp` **44 variables / 0 issues**
 (plus the `"\\"` string datum at `0x1000b030`); `verexp` empty; all four
-vtables **100%**; PE structural audit clean in the module range. 35 function
-rows are exact 100.00%; four rows are compiler
+vtables **100%**; PE structural audit clean in the module range. 36 function
+rows are exact 100.00%; three rows are compiler
 register/scheduling/stack-colour residues with every reference operation,
-call, branch and live store present: `WSPOPUP_IDF::Open` **94.44**,
-`WSPOPUP::Init` **66.67**, `WSPOPUP::CheckScroll` **88.42**,
-`WSPOPUP::ProcessMessage` **93.28**.
+call, branch and live store present: `WSPOPUP::Init` **66.67**,
+`WSPOPUP::CheckScroll` **88.42**, `WSPOPUP::ProcessMessage` **93.28**.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.53%**, Progress **98.53%**, Implemented **39 / 39** (`function_count` 39) |
-| exact rows | **35 / 39** function rows + **4 / 4** vtables at 100.00%; four open rows listed below |
+| `reccmp --nolib` | Accuracy **98.68%**, Progress **98.68%**, Implemented **39 / 39** (`function_count` 39) |
+| exact rows | **36 / 39** function rows + **4 / 4** vtables at 100.00%; three open rows listed below |
 | `reccmp-datacmp --all --verbose` | **44 variables, 0 issues**, all 44 module GLOBAL markers MATCH; the `0x1000b030` `"\\"` datum is a STRING marker |
 | `reccmp-verexp` | empty |
 | `reccmp-vtable` | **4 tables, 100%** (`0x1000a0d8` `WSPOPUP_IDF`, `0x1000a0e0` `WSPOPUP2`, `0x1000a104` `Entity`, `0x1000a128` `WSPOPUP`) |
@@ -65,7 +64,7 @@ and the shared `Entity` folded bodies
 | 0x100014c0 | 67 | `WSPOPUP_IDF` ctor | `??0WSPOPUP_IDF@@QAE@XZ` | 100 |
 | 0x10001510 | 121 | `WSPOPUP_IDF` scalar deleting destructor | `??_EWSPOPUP_IDF@@UAEPAXI@Z` | 100 |
 | 0x10001590 | 100 | `WSPOPUP_IDF::~WSPOPUP_IDF` | `??1WSPOPUP_IDF@@UAE@XZ` | 100 |
-| 0x10001600 | 198 | `WSPOPUP_IDF::Open` | `?Open@WSPOPUP_IDF@@UAEHPBD@Z` | 94.44 |
+| 0x10001600 | 198 | `WSPOPUP_IDF::Open` | `?Open@WSPOPUP_IDF@@UAEHPBD@Z` | 100 |
 | 0x100016d0 | 94 | `WSPOPUP_IDF::Close` | `?Close@WSPOPUP_IDF@@QAEXXZ` | 100 |
 | 0x10001730 | 208 | `WSPOPUP_IDF::LoadIndex` | `?LoadIndex@WSPOPUP_IDF@@QAEHXZ` | 100 |
 | 0x10001800 | 466 | `WSPOPUP_IDF::LoadRecord` (32-entry cache + record read) | `?LoadRecord@WSPOPUP_IDF@@QAEHH@Z` | 100 |
@@ -147,12 +146,7 @@ member layout.
 
 ## Residues (compiler tie-breaks only; all live operations present)
 
-1. **`WSPOPUP_IDF::Open` 94.44%** (ref 198 B). Same function as
-   `DRUNKARD_FILE::Open` (known residue): CreateFile/SetFilePointer/ReadFile/
-   LoadIndex and filename copy all match; only the tail-merge/block layout of
-   the shared `return 0` after the null-handle/ReadFile failure tests differs.
-
-2. **`WSPOPUP::Init` 66.67%** (ref 511 B, frame 0x28; ours 0x18). All live
+1. **`WSPOPUP::Init` 66.67%** (ref 511 B, frame 0x28; ours 0x18). All live
    calls, context lookups, OffsetRect arguments, panel rectangles (50/64/52),
    InitResources and class iteration match. Reference additionally retains
    initialization stores for two dead local `RECT` stack slots
@@ -161,7 +155,7 @@ member layout.
    forbidden dummy-variable hack; declaration/initializer placement variants
    scored 65.07-66.67.
 
-3. **`WSPOPUP::CheckScroll` 88.42%** (ref 157 B). Both switch arms, four
+2. **`WSPOPUP::CheckScroll` 88.42%** (ref 157 B). Both switch arms, four
    float/int comparisons and 0/1 results match semantically. Reference
    tail-merges all four condition-true paths into one `return 1` block at
    `0x10002293`; ours places the first `case 2` return inline (opposite
@@ -169,7 +163,7 @@ member layout.
    relative branch offsets differ. `result = 0/1` single-return form scored
    58.00; swapped case order 67.37; nested block variants were worse.
 
-4. **`WSPOPUP::ProcessMessage` 93.28%** (ref 851 B, frame 0x222E0; ours same
+3. **`WSPOPUP::ProcessMessage` 93.28%** (ref 851 B, frame 0x222E0; ours same
    frame). All eight message cases, IDF parsing/close, cursor accesses and
    return paths are present and identical. Only prologue shrink-wrap differs:
    reference pushes `ebx/ebp/esi/edi` before the inlined `WSPOPUP_IDF` ctor;
@@ -185,3 +179,10 @@ followed by the single word store `mov ax, word ptr ["\\"]; mov [edi-1], ax`.
 The separate `static char g_slash[2]` definition is removed; the datum at
 `0x1000b030` is the `"\\"` string literal and its catalogue marker is a
 `STRING` entry (44 GLOBAL variables remain, all matching in `datacmp`).
+
+Closed by standard error-exit `goto fail` (2026-12-17): `WSPOPUP_IDF::Open`
+reaches 100% (198 B, 70/70 code instructions). Routing the null-handle check
+and failed `ReadFile` through a shared `fail: return 0;` block (the same
+idiom accepted for `CHARACTER_IDF::Open`) produces the reference `test; je`
+branch to a single tail-merged `xor eax, eax; pop; pop; ret 4` epilogue;
+`LoadIndex` failure keeps its direct `return 0` branch.
