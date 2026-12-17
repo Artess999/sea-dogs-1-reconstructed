@@ -14,13 +14,13 @@ in our source.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **83.00%**, Progress **83.00%**, Implemented **13 / 13** (`function_count` 13) |
-| exact rows | **8 / 13** functions + **2 / 2** vtables at 100.00%; open: `f4` 41.52, `Realize` 60.55, `LoadWeatherIni` 52.33, `UpdateWeather` 89.53, `ProcessMessage` 35.08 |
+| `reccmp --nolib` | Accuracy **87.25%**, Progress **87.25%**, Implemented **13 / 13** (`function_count` 13) |
+| exact rows | **8 / 13** functions + **2 / 2** vtables at 100.00%; open: `f4` 49.30, `Realize` 60.55, `LoadWeatherIni` 79.02, `UpdateWeather` 89.53, `ProcessMessage` 55.86 |
 | `reccmp-datacmp --all --verbose` | **2 variables, 0 issues** (`g_funderTime`, `g_defaultTexture`, both MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **2 tables, 100%** (`0x1000a0c0` SUN, `0x1000a0e4` Entity; IDA merged the two adjacent 9-slot tables into one 18-slot listing) |
-| `build_debug_vc6.py` | `.text 0x8690 bytes on both sides` |
-| `.text` | ref `0x8790`, accepted/analysis **`0x8690`** (-0x100) |
+| `build_debug_vc6.py` | `.text 0x86a0 bytes on both sides` |
+| `.text` | ref `0x8790`, accepted/analysis **`0x86a0`** (-0xf0) |
 | `.rdata` | ref `0xab9`, accepted **`0xab9`** (equal), analysis `0xad9` (+0x20 debug directory) |
 | `.data` | ref `0x24a0`, accepted/analysis **`0x24a0`** (equal) |
 | `.reloc` | ref `0x8c6`, accepted/analysis **`0x8c6`** (equal) |
@@ -45,11 +45,11 @@ reachability; it is emitted by calling `strtoul` and matches 100%.
 | 0x100010a0 | 8 | Entity `Init` (`mov eax,1; ret 4`, slot 1) | `?Init@Entity@@UAEKPAX@Z` | 100 |
 | 0x100010b0 | 5 | folded ret 4 / return-0 stub (slots 2, 3, 6, 7) | `?LoadState@Entity@@UAEKK@Z` (row displays `Entity::ProcessMessage`) | 100 |
 | 0x100010c0 | 275 | `SUN::Init` | `?Init@SUN@@UAEKPAX@Z` | 100 |
-| 0x100011e0 | 3349 | `SUN::f4` - coordinator/sky/l_flare events, sun/moon quads, debug day string | `?f4@SUN@@UAEKKK@Z` | 41.52 |
+| 0x100011e0 | 3349 | `SUN::f4` - coordinator/sky/l_flare events, sun/moon quads, debug day string | `?f4@SUN@@UAEKKK@Z` | 49.30 |
 | 0x10001f00 | 183 | `SUN::Realize` - funder timer/event, time-of-day advance | `?Realize@SUN@@UAEKK@Z` | 60.55 |
-| 0x10001fc0 | 4523 | `SUN::LoadWeatherIni` - 64x4 textures, 31-key table, ini parse | `?LoadWeatherIni@SUN@@QAEXXZ` | 52.33 |
+| 0x10001fc0 | 4523 | `SUN::LoadWeatherIni` - 64x4 textures, 31-key table, ini parse | `?LoadWeatherIni@SUN@@QAEXXZ` | 79.02 |
 | 0x100031f0 | 267 | `SUN::UpdateWeather` - `sea_sector` check, coordinator flags 11 | `?UpdateWeather@SUN@@QAEXXZ` | 89.53 |
-| 0x10003300 | 768 | `SUN::ProcessMessage` - types 13/14 time/speed/flags | `?ProcessMessage@SUN@@UAEKPAUMESSAGE@@@Z` | 35.08 |
+| 0x10003300 | 768 | `SUN::ProcessMessage` - types 13/14 time/speed/flags | `?ProcessMessage@SUN@@UAEKPAUMESSAGE@@@Z` | 55.86 |
 | 0x10003a71 | 23 | CRT `strtoul` wrapper (`_strtoxl(...,1)`) | `_strtoul` | 100 |
 
 The scalar deleting destructor body is ICF-folded with `Entity`'s; our PDB
@@ -193,12 +193,16 @@ no ref-only or ours-only entries. Those flags were added to the `SUN` row of
 
 ## Residues (no missing call, branch, arm or handler)
 
-1. **`SUN::f4` 41.52** (ref 0x1f00-0x11e0 = 0xd20 bytes incl. padding / IDA
-   3349 B; ours `0x11e0..0x1dd0` = 0xbf0 = 3056 B, -304 B; ref 913 instructions
-   vs ours 805 by capstone). All 54 call sites and all 11 virtual-dispatch
+1. **`SUN::f4` 49.30** (ref 0x1f00-0x11e0 = 0xd20 bytes incl. padding / IDA
+   3349 B; ours `0x11e0..0x1df0` = 0xc10 = 3088 B; normalized harness 902 ref
+   instructions vs ours 822). All 54 call sites and all 11 virtual-dispatch
    offsets/counts match exactly (8x+0x30, 3x+0x40, 7x+0x38, 4x+0xa8, 2x+0xb8,
-   4x+0x18, 2x+0xa0, 1x+0x124, 1x+0x12c, 6x+0x6c, 4x+0x28). Missing reference
-   instructions are:
+   4x+0x18, 2x+0xa0, 1x+0x124, 1x+0x12c, 6x+0x6c, 4x+0x28). The frame is now
+   `0x1b4` like the reference and the aggregate slots match: `dir` at `0x38`,
+   `face` at `0x48`, `colorAmbient` at `0xa8`, `colorDirect` at `0xb4`
+   (`ColorToVec` returns `SUN_VEC3` by value so the reference's temp-copy
+   sequence is reproduced; direct `dir` component assignments and their order
+   give the reference density packing). Missing reference instructions are:
    - three no-op `(int)(float)` round-trips used by the reference to rebuild
      `m_fogColor` byte-by-byte before `SetInt(2, fogColor)` (3 `__ftol` calls,
      ~20 instructions). We use the equivalent `cur->m_fogColor & 0xFFFFFF`;
@@ -209,14 +213,15 @@ no ref-only or ours-only entries. Those flags were added to the `SUN` row of
      overwritten/never used in the reference). Keeping them would require
      unused dummy locals, forbidden by the style guide (precedent:
      `WSPOPUP::Init` dead RECT local in `notes/wspopup.md`).
-   - The rest is stack-slot / FPU-stack scheduling / source-spelling:
-     reference frame `0x1b4` vs ours `0x1bc`; reference hoists
-     `(flags&1)+0.5` and keeps field locals in different stack slots; our
-     `SUN_VEC3 dir` and named phase/intermediate locals compile to slightly
-     fewer `fld`/`faddp`/`fxch` instructions. Every arithmetic step, edge/clamp,
-     render state, event argument order, texture lookup, face vertex/uv/colour
-     update and the final `sprintf` is present and verified against the
-     reference pseudocode/assembly.
+   - The rest is scalar stack-slot assignment and FPU-stack scheduling /
+     source-spelling: the reference keeps its scalar temps in a different
+     density order (`moonAngle`/`sinAngle`/`cosAngle`/`phaseCos`/`specular`/
+     `fogDensity`/`fogColor` vs our slots), and its `fld`/`faddp`/`fxch`
+     schedule in the direction normalisation and sun/moon vertex blocks differs
+     from our named intermediates. Every arithmetic step, edge/clamp, render
+     state, event argument order, texture lookup, face vertex/uv/colour update
+     and the final `sprintf` is present and verified against the reference
+     pseudocode/assembly.
 2. **`SUN::Realize` 60.55** (same size 0xc0 on both sides, 54 vs 55
    instructions). The entire body matches modulo callee-saved register roles:
    reference keeps `this` in `edi` and the timer delay in `esi`; our build
@@ -228,29 +233,31 @@ no ref-only or ours-only entries. Those flags were added to the `SUN` row of
    register-allocation tie-break (the same source compiled with this VC6
    backend cannot be steered to `edi` by declaration order, local order or
    nested-if spelling; tried variants all produced `esi`).
-3. **`SUN::LoadWeatherIni` 52.33** (our function incl. jump table
-   `0x10001e90..0x10003110` = 0x1280 = 4736 B; ref `0x10001fc0..0x100031f0` =
-   0x1230 = 4656 B; ref 1161 instructions vs ours 1191). All 31 keyword rows,
-   all 31 cases 0..30, all 64x4 texture initialisations, the first-line parse,
-   whitespace/value/flush loops, CRLF terminating writes, all 14 reference
-   `strtoul`-wrapper calls (ours 17), all 16 `strtod` calls and `CloseHandle`
-   are present. Differences:
-   - stack layout: ref frame `0x59c` (key table at ebp-0x57c, Buffer at
-     ebp-0x120, String1 at ebp-0x100, scalar locals below `-0x57c`); ours
-     frame `0x598` (key table -0x55c, Buffer -0x57c, String1 -0x100, fewer
-     scalar bytes because `pLine` lives in `edi` and the reference spills a
-     base pointer `v39`/8-byte conversion temp). Every local-array init store
-     is therefore a displacement-shifted twin of the reference (and the
-     jump-table case addresses shift with it).
-   - the reference shares the RGB parser body between cases 2/6/8 and 13/15
-     (setup block sets a field pointer then jumps to the shared parse block;
-     IDA's pseudo-C shows `goto LABEL_42`/`LABEL_56`). Our clean switch repeats
-     the three `strtoul` calls per case; this accounts for the +3 wrapper call
-     sites, +1 `ReadFile`/`SetFilePointer` call site and +30 instructions. No
-     case or statement is missing; avoiding spaghetti `goto` is per the style
-     guide.
-   - pointer roles in the value loop (`pLine` advances vs the reference
-     `v39 = String1-1` base + index) and register roles in the switch arms.
+3. **`SUN::LoadWeatherIni` 79.02** (our function incl. jump table
+   `0x10001eb0..0x10003110` = 0x1260 = 4704 B; ref `0x10001fc0..0x100031f0` =
+   0x1230 = 4656 B; normalized harness 1154 ref instructions vs ours 1174).
+   All 31 keyword rows, all 31 cases 0..30, all 64x4 texture initialisations,
+   the first-line parse, whitespace/value/flush loops, CRLF terminating writes,
+   all RGB `strtoul` parsing (now through the shared `static inline
+   ParseWeatherColor` helper), all `strtod` calls and `CloseHandle` are
+   present. Differences:
+   - stack layout: our frame `0x59c`, key table at `0x30`, Buffer at `0x48c`
+     and String1 at `0x4ac` now match the reference. The remaining scalar slots
+     differ: reference has `hFile` at `0x1c`, the key index/temp at `0x18`
+     and `pLine` at `0x24`; ours keeps `hFile` at `0x18`, a temp at `0x20`
+     and `pLine` in `esi` (so the reference's `pLine` spill/reload slot is
+     absent and the key lookup's index temp lives at `0x24`). This shifts the
+     scalar moves and jump offsets throughout the function.
+   - key loop registers: the reference keeps the key index in `esi` and the
+     `keyNames` pointer in `edi`; our while-index loop keeps `keyNames` in a
+     stack temp and the index in `eax`/stack.
+   - value loop / parser: the reference holds `pLine = String1-1` in the stack
+     slot and reloads it into `esi` per iteration, with `lineIndex` in `edi`;
+     ours keeps `pLine` in `esi` and reconstructs the same base directly.
+     Cases 2/6/8 and 13/15 are expressed through `ParseWeatherColor`; the
+     reference's shared tail blocks are still laid out behind setup labels, so
+     the inlined case bodies and jump targets differ (no case or statement is
+     missing; avoiding `goto` spaghetti is per the style guide).
 4. **`SUN::UpdateWeather` 89.53** (same size 0x110 = 272 B on both sides, 24
    instructions). Logic and all three `SetInt(11, flags)` call sites match.
    Remaining differences: reference shrink-wraps the `push edi` until after
@@ -260,21 +267,24 @@ no ref-only or ours-only entries. Those flags were added to the `SUN` row of
    vtable load (`edx` vs `eax`). Signed `(long)v42(...) > 0` produces the
    reference's `jle`; all thresholds, bit clears/sets and `rand()` calls are
    identical.
-5. **`SUN::ProcessMessage` 35.08** (ours `0x10003220..0x10003500` = 0x2e0 =
-   736 B; ref 0x300 = 768 B; 226 ref instructions vs 214). All calls/branches
-   match: `v60(-1)` + event slot `0xB8` on the type-14 path, two `ceil` and two
-   `__ftol` calls and the two `UpdateWeather` call sites in type 14; type 13
-   returns without `UpdateWeather` (matches reference). Differences are
-   source-shape and register/schedule: reference keeps the message parameter in
-   `eax` and uses `edi` as the constant zero, ours keeps the message pointer in
-   `edi`; the reference materialises the payload pointer with `add eax,0x10;
-   add eax,4` while our typed `SUN_MESSAGE_STATE`/`SUN_TIME_SOURCE` structs use
-   direct `+0x10/+0x14/+0x18` displacements; the type-14 time field uses the
-   same `fild qword/fmul flt 0.016666668f/fiadd` sequence; the day-length
-   normalisation loop (type 14 with equality guard, type 13 without), preset
-   scans and pointer bias are present. The 12-instruction / 32-byte shortfall
-   is exactly the missing pointer-materialisation `add` instructions and
-   register-to-register moves, not missing logic.
+5. **`SUN::ProcessMessage` 55.86** (ours `0x10003220..0x10003500` = 0x2e0 =
+   736 B; ref 0x300 = 768 B; normalized harness 226 ref instructions vs ours
+   218). All calls/branches match: `v60(-1)` + event slot `0xB8` on the
+   type-14 path, two `ceil` and two `__ftol` calls and the two `UpdateWeather`
+   call sites in type 14; type 13 returns without `UpdateWeather` (matches
+   reference). The payload is now read through `SUN_MESSAGE_FIELD`
+   (`message->reserved` union view): `fields++` reproduces the reference's
+   `add eax,0x10; add eax,4` pointer materialisation, and the type-14
+   `source` if/else matches the reference's `cmp eax,edi; je fallback; call
+   ...; jmp; fallback: mov eax,[arg]` shape. Remaining differences are
+   register allocation / schedule: the reference keeps the message parameter
+   in `eax` and uses `edi` as constant zero; ours keeps message in `edi`, so
+   the prologue pushes/stores differ and many operands swap between `eax`,
+   `ecx` and `edx`; the head copy uses `edx` vs the reference's temporary
+   `ebx` push/pop. The day-length normalisation loop (type 14 with equality
+   guard, type 13 without), preset scans and pointer bias are present. The
+   8-instruction shortfall is register moves / pointer materialisation, not
+   missing logic.
 
 ## Missed-method audit
 
@@ -312,5 +322,4 @@ no ref-only or ours-only entries. Those flags were added to the `SUN` row of
   may move with link order). The catalogue uses `??_GEntity`; vtables are
   100%. Re-check this if the TU/order changes.
 - **No changes to `plan.md` / `docs/INDEX.md`** (left for the lead after
-  review). `sd1_source/TOUCH/TOUCH.cpp` was already modified in the tree by
-  someone else and was not touched or staged.
+  review). Unrelated worktree files were not touched or staged.

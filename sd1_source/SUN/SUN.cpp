@@ -11,11 +11,20 @@ static char g_defaultTexture[] = "";
 
 
 
-static inline void ColorToVec(long color, SUN_VEC3 & out)
+static inline SUN_VEC3 ColorToVec(long color)
 {
+    SUN_VEC3 out;
     out.x = (float)((color >> 16) & 0xFF) * 0.0039215689f;
     out.y = (float)((color >> 8) & 0xFF) * 0.0039215689f;
     out.z = (float)(color & 0xFF) * 0.0039215689f;
+    return out;
+}
+
+static inline void ParseWeatherColor(long * field, char * text, char ** end)
+{
+    *field = (long)strtoul(text, end, 0) << 16;
+    *field |= (long)strtoul(*end + 1, end, 0) << 8;
+    *field |= (long)strtoul(*end + 1, end, 0);
 }
 
 __declspec(dllexport) Entity * CreateEntity()
@@ -72,11 +81,9 @@ dword SUN::f4(dword a, dword b)
     float contrast = cur->m_contrast;
     float ambient = cur->m_ambient;
     float fogDensity = cur->m_fogDensity;
-    SUN_VEC3 colorAmbient;
-    ColorToVec(cur->m_ambientSpectrum, colorAmbient);
+    SUN_VEC3 colorAmbient = ColorToVec(cur->m_ambientSpectrum);
     float specular = cur->m_specular;
-    SUN_VEC3 colorDirect;
-    ColorToVec(cur->m_directSpectrum, colorDirect);
+    SUN_VEC3 colorDirect = ColorToVec(cur->m_directSpectrum);
     int presetFlags = cur->m_flags;
     float moonAngle = cur->m_moonAngle;
 
@@ -98,15 +105,15 @@ dword SUN::f4(dword a, dword b)
     float v15 = phaseCos * cosAngle;
     float scale = contrast / (float)sqrt(v15 * v15 + v14 * v14 +
                                         phaseNegSin * phaseNegSin);
-    float dx = scale * phaseNegSin;
-    float dy = scale * v14;
-    float dz = scale * v15;
-    float len = (float)sqrt(dx * dx + dy * dy + dz * dz);
-    float inv = 1.0f / len;
     SUN_VEC3 dir;
-    dir.x = inv * dx;
-    dir.y = inv * dy;
-    dir.z = inv * dz;
+    dir.x = scale * phaseNegSin;
+    dir.z = scale * v15;
+    dir.y = scale * v14;
+    float len = (float)sqrt(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
+    float inv = 1.0f / len;
+    dir.x = inv * dir.x;
+    dir.y = inv * dir.y;
+    dir.z = inv * dir.z;
 
     SUN_FACE face[3];
     char Buffer[256];
@@ -395,6 +402,7 @@ void SUN::LoadWeatherIni()
     HANDLE hFile;
     char v35;
     char * pLine;
+    int lineIndex;
 
     for (int i = 0; i < 64; ++i)
     {
@@ -458,8 +466,6 @@ void SUN::LoadWeatherIni()
     m_presetIndex = (int)strtoul(Buffer, &EndPtr, 0);
 
     int v12;
-    int keyIndex;
-    char * keyName;
     for (;;)
     {
         v12 = 0;
@@ -476,19 +482,13 @@ void SUN::LoadWeatherIni()
         String1[v12 - 1] = 0;
         SetFilePointer(hFile, -1, NULL, FILE_CURRENT);
 
-        keyIndex = 0;
-        keyName = keyNames[0];
-        while (lstrcmpiA(String1, keyName) != 0)
+        v33 = 0;
+        while (lstrcmpiA(String1, keyNames[v33]) != 0)
         {
-            ++keyIndex;
-            keyName += 36;
-            if (keyIndex >= 31)
-            {
-                v33 = keyIndex;
+            ++v33;
+            if (v33 >= 31)
                 goto next_key;
-            }
         }
-        v33 = keyIndex;
 
         while (1)
         {
@@ -500,26 +500,27 @@ void SUN::LoadWeatherIni()
         }
         SetFilePointer(hFile, -1, NULL, FILE_CURRENT);
 
-        pLine = String1;
+        pLine = String1 - 1;
+        lineIndex = 0;
         while (1)
         {
-            if (!ReadFile(hFile, pLine, 1, &NumberOfBytesRead, NULL))
+            if (!ReadFile(hFile, &pLine[lineIndex + 1], 1,
+                          &NumberOfBytesRead, NULL))
                 goto done;
-            char ch = *pLine;
-            ++pLine;
+            char ch = pLine[++lineIndex];
             if (ch == '\n' || ch == ' ' || ch == '\t' ||
                 NumberOfBytesRead != 1)
             {
-                if (pLine[-1] != '\n')
+                if (pLine[lineIndex] != '\n')
                 {
                     while (ReadFile(hFile, &v35, 1, &NumberOfBytesRead, NULL) &&
                            NumberOfBytesRead == 1 && v35 != '\n')
                         ;
                 }
-                if (pLine[-1] == '\n')
-                    pLine[-2] = 0;
+                if (pLine[lineIndex] == '\n')
+                    pLine[lineIndex - 1] = 0;
                 else if (NumberOfBytesRead == 1)
-                    pLine[-1] = 0;
+                    pLine[lineIndex] = 0;
 
                 switch (v33)
                 {
@@ -535,12 +536,8 @@ void SUN::LoadWeatherIni()
                                 m_presets[period].m_angle);
                     break;
                 case 2:
-                    m_presets[period].m_fogColor =
-                        (dword)strtoul(String1, &EndPtr, 0) << 16;
-                    m_presets[period].m_fogColor |=
-                        (dword)strtoul(EndPtr + 1, &EndPtr, 0) << 8;
-                    m_presets[period].m_fogColor |=
-                        (dword)strtoul(EndPtr + 1, &EndPtr, 0);
+                    ParseWeatherColor(&m_presets[period].m_fogColor,
+                                      String1, &EndPtr);
                     break;
                 case 3:
                     m_presets[period].m_fogMax =
@@ -555,24 +552,16 @@ void SUN::LoadWeatherIni()
                         (float)strtod(String1, &EndPtr);
                     break;
                 case 6:
-                    m_presets[period].m_ambientSpectrum =
-                        (dword)strtoul(String1, &EndPtr, 0) << 16;
-                    m_presets[period].m_ambientSpectrum |=
-                        (dword)strtoul(EndPtr + 1, &EndPtr, 0) << 8;
-                    m_presets[period].m_ambientSpectrum |=
-                        (dword)strtoul(EndPtr + 1, &EndPtr, 0);
+                    ParseWeatherColor(&m_presets[period].m_ambientSpectrum,
+                                      String1, &EndPtr);
                     break;
                 case 7:
                     m_presets[period].m_skyBrightArea =
                         (float)strtod(String1, &EndPtr);
                     break;
                 case 8:
-                    m_presets[period].m_directSpectrum =
-                        (dword)strtoul(String1, &EndPtr, 0) << 16;
-                    m_presets[period].m_directSpectrum |=
-                        (dword)strtoul(EndPtr + 1, &EndPtr, 0) << 8;
-                    m_presets[period].m_directSpectrum |=
-                        (dword)strtoul(EndPtr + 1, &EndPtr, 0);
+                    ParseWeatherColor(&m_presets[period].m_directSpectrum,
+                                      String1, &EndPtr);
                     break;
                 case 9:
                     m_presets[period].m_specular =
@@ -591,24 +580,16 @@ void SUN::LoadWeatherIni()
                         (int)strtoul(String1, &EndPtr, 0);
                     break;
                 case 13:
-                    m_presets[period].m_skySpecular =
-                        (dword)strtoul(String1, &EndPtr, 0) << 16;
-                    m_presets[period].m_skySpecular |=
-                        (dword)strtoul(EndPtr + 1, &EndPtr, 0) << 8;
-                    m_presets[period].m_skySpecular |=
-                        (dword)strtoul(EndPtr + 1, &EndPtr, 0);
+                    ParseWeatherColor(&m_presets[period].m_skySpecular,
+                                      String1, &EndPtr);
                     break;
                 case 14:
                     m_presets[period].m_skyFogFar =
                         (int)strtoul(String1, &EndPtr, 0);
                     break;
                 case 15:
-                    m_presets[period].m_skyColor =
-                        (dword)strtoul(String1, &EndPtr, 0) << 16;
-                    m_presets[period].m_skyColor |=
-                        (dword)strtoul(EndPtr + 1, &EndPtr, 0) << 8;
-                    m_presets[period].m_skyColor |=
-                        (dword)strtoul(EndPtr + 1, &EndPtr, 0);
+                    ParseWeatherColor(&m_presets[period].m_skyColor,
+                                      String1, &EndPtr);
                     break;
                 case 16:
                     m_presets[period].m_skyTile =
@@ -731,22 +712,25 @@ dword SUN::ProcessMessage(MESSAGE * message)
     {
     case 14:
         {
-            SUN_MESSAGE_STATE * state = (SUN_MESSAGE_STATE *)message;
+            SUN_MESSAGE_FIELD * fields =
+                (SUN_MESSAGE_FIELD *)&message->reserved;
             m_fade = 10.0f;
-            m_time = -state->m_time;
-            m_speed = state->m_speed;
-            m_flags = state->m_flags;
+            m_time = -fields[0].m_float;
+            ++fields;
+            m_speed = fields[0].m_float;
+            m_flags = fields[1].m_dword;
 
-            SUN_TIME_SOURCE * source = (SUN_TIME_SOURCE *)message;
-            VAPI_DISPATCH_OBJECT * iface =
-                (VAPI_DISPATCH_OBJECT *)m_api->v60((void *)-1);
-
-            if (iface != 0)
-                source = (SUN_TIME_SOURCE *)(VAPI_EVENT_OF(iface))(iface,
-                                                                   0xBC5, 5,
-                                                                   0, 0);
+            SUN_TIME_SOURCE * source =
+                (SUN_TIME_SOURCE *)m_api->v60((void *)-1);
 
             if (source)
+                source = (SUN_TIME_SOURCE *)(VAPI_EVENT_OF(source))(source,
+                                                                    0xBC5, 5,
+                                                                    0, 0);
+            else
+                source = (SUN_TIME_SOURCE *)message;
+
+            if (source != 0)
                 m_time = -(source->m_wordE8 * 0.016666668f +
                            source->m_wordEC);
 
@@ -800,11 +784,13 @@ dword SUN::ProcessMessage(MESSAGE * message)
 
     case 13:
         {
-            SUN_MESSAGE_STATE * state = (SUN_MESSAGE_STATE *)message;
+            SUN_MESSAGE_FIELD * fields =
+                (SUN_MESSAGE_FIELD *)&message->reserved;
             m_fade = 10.0f;
-            m_time = -state->m_time;
-            m_speed = state->m_speed;
-            m_flags = state->m_flags;
+            m_time = -fields[0].m_float;
+            ++fields;
+            m_speed = fields[0].m_float;
+            m_flags = fields[1].m_dword;
 
             int day = (int)ceil(m_presets[m_count - 1].m_angle *
                                 0.041666668f);

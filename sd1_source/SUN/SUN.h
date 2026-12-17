@@ -77,6 +77,14 @@ struct SUN_FACE
     float th;               // +0x1C
 };
 
+// One dword of the time/speed/flags payload carried by message types 0x0D
+// and 0x0E: floats for time and speed, a dword for the flags.
+union SUN_MESSAGE_FIELD
+{
+    float m_float;          // message +0x10 (time), +0x14 (speed)
+    dword m_dword;          // message +0x18 (flags)
+};
+
 // Type 0x0D / 0x0E message state: the four-dword header then time, speed,
 // flags at message +0x10, +0x14, +0x18.
 struct SUN_MESSAGE_STATE
