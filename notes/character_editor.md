@@ -195,6 +195,32 @@ only.
    in `ebx` (`mov edi,ebx` / `mov eax,ebx`). Only those two instructions and
    the branch displacements differ; the `1.92f` loop and `__ftol` sequence are
    identical.
+   - The reference instruction is reproduced exactly (37/37) by marking only
+     those two reads volatile (`*(volatile int *)&level`), which bypasses C2's
+     `pass_mark_register_candidates` / `compute_block_local_sets` candidate
+     conversion and leaves the operand on the stack home. That qualifier is
+     artificial and forbidden by the repository style rules, so it is not
+     applied.
+   - Clean variants that all compile to the same 35/37 body include: local
+     bound/original copies (`int limit = level`, `const`/`long`/`unsigned`/
+     `enum`/pointer locals), different declaration orders and scopes, result
+     declaration vs assignment, inline/out-of-line definitions, callback-free
+     pointer/reference aliases, zero-cost casts and identities, `for`/`while`/
+     `do`/`while (true)`/`break` loop shapes, branch-order/ternary/nested
+     `if` forms, and all tested optimizer/CPU flag variants (`/O1`/`/O2`/`/Ox`/
+     `/Os`/`/Oz`, `/Oa`, `/Ob0/1`, `/Ol`, `/Op`, `/G3`-`/G6`). A helper or
+     pointer-induced alias that emits no code is optimized away before the
+     candidate pass.
+   - A volatile parameter combined with a non-volatile local bound (`limit =
+     level`) reproduces both direct stack loads but schedules `push esi`
+     before `mov ebx,[esp+0xc]` (36/37), and still relies on artificial
+     volatility.
+   - The identical body also appears in `Boarding.dll` at `0x10006740`
+     (`CBoarding` call site at `0x10006693`), confirming the generated shape is
+     determined by the function's source/qualifiers rather than TU context.
+   - The row is therefore recorded as a compiler-irreducible residue unless a
+     compliant source form for the two non-candidate operands is found; every
+     call, branch, field access and arithmetic operation already matches.
 
 ## Audit notes
 
