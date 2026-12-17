@@ -29,7 +29,7 @@ DT_TEXT::~DT_TEXT()
     m_textData = 0;
 }
 
-int DT_TEXT::LoadFile(const char * name)
+int DT_TEXT::LoadFile(char * name)
 {
     if (!name)
         return 0;
@@ -38,9 +38,8 @@ int DT_TEXT::LoadFile(const char * name)
                            OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
     if (h == INVALID_HANDLE_VALUE)
         return 0;
-    dword size = GetFileSize(h, 0);
-    m_fileSize = size;
-    if (size == (dword)-1)
+    m_fileSize = GetFileSize(h, 0);
+    if (m_fileSize == (dword)-1)
     {
         CloseHandle(h);
         return 0;
@@ -48,15 +47,15 @@ int DT_TEXT::LoadFile(const char * name)
     if (m_rawData)
         free(m_rawData);
     m_rawData = 0;
-    m_rawData = malloc(size);
+    m_rawData = malloc(m_fileSize);
     if (!m_rawData)
     {
         CloseHandle(h);
         return 0;
     }
-    dword read = 0;
-    ReadFile(h, m_rawData, size, &read, 0);
-    if (read != size)
+    dword read;
+    ReadFile(h, m_rawData, m_fileSize, &read, 0);
+    if (m_fileSize != read)
     {
         if (m_rawData)
             free(m_rawData);
@@ -67,7 +66,7 @@ int DT_TEXT::LoadFile(const char * name)
     if (m_textData)
         free(m_textData);
     m_textData = 0;
-    m_textData = malloc(size);
+    m_textData = malloc(m_fileSize);
     if (!m_textData)
     {
         CloseHandle(h);
@@ -76,35 +75,33 @@ int DT_TEXT::LoadFile(const char * name)
         m_rawData = 0;
         return 0;
     }
-    memcpy(m_textData, m_rawData, size);
+    memcpy(m_textData, m_rawData, m_fileSize);
     CloseHandle(h);
     if (m_rawData && m_textData)
     {
-        char * p = (char *)m_textData;
-        for (dword i = 0; i < size; ++i)
+        for (int i = 0; i < (int)m_fileSize; ++i)
         {
-            if (p[i] == '>')
-                p[i] = 0;
+            if (((char *)m_textData)[i] == '>')
+                ((char *)m_textData)[i] = 0;
         }
     }
-    char * str = 0;
-    int pos = FindTag(0, 'N', &str);
+    int count = 0;
+    int pos = FindTag(count, 'N', &name);
     if (pos >= 0)
     {
-        int count = 0;
         while (1)
         {
             if (count == 0)
             {
-                SelectRecord(str);
+                SelectRecord(name);
                 break;
             }
             ++count;
             if (pos < 0)
-                break;
-            pos = FindTag(pos + 1, 'N', &str);
+                return 1;
+            pos = FindTag(pos + 1, 'N', &name);
             if (pos < 0)
-                break;
+                return 1;
         }
     }
     return 1;
@@ -112,16 +109,18 @@ int DT_TEXT::LoadFile(const char * name)
 
 int DT_TEXT::SelectIndex(int index)
 {
-    char * str = 0;
-    int pos = FindTag(0, 'N', &str);
+    char * str;
+    int count = 0;
+    int pos = FindTag(count, 'N', &str);
     if (pos < 0)
         return 0;
-    int count = 0;
     while (1)
     {
         if (count == index)
             break;
         ++count;
+        if (pos < 0)
+            return 0;
         pos = FindTag(pos + 1, 'N', &str);
         if (pos < 0)
             return 0;
@@ -129,24 +128,25 @@ int DT_TEXT::SelectIndex(int index)
     return SelectRecord(str);
 }
 
-int DT_TEXT::SelectRecord(const char * name)
+int DT_TEXT::SelectRecord(char * name)
 {
-    char * str = 0;
+    char * v2 = name;
     int pos = -1;
     while (1)
     {
-        pos = FindTag(pos + 1, 'N', &str);
+        ++pos;
+        pos = FindTag(pos, 'N', &name);
         if (pos < 0)
             return 0;
-        if (_strcmpi(name, str) == 0)
+        if (_strcmpi(v2, name) == 0)
             break;
     }
-    m_recordName = str;
+    m_recordName = name;
     m_recordIndex = pos;
-    if (FindTag(pos, 'T', &str) >= 0)
-        m_recordTitle = str;
-    else
+    if (FindTag(pos, 'T', &name) < 0)
         m_recordTitle = 0;
+    else
+        m_recordTitle = name;
     m_linkCount = 0;
     if (!m_rawData)
         return 1;
@@ -155,7 +155,7 @@ int DT_TEXT::SelectRecord(const char * name)
     ++pos;
     while (1)
     {
-        pos = FindTag(pos, '*', &str);
+        pos = FindTag(pos, '*', &name);
         if (pos < 0)
             break;
         char c = ((char *)m_rawData)[pos + 1];
@@ -165,21 +165,20 @@ int DT_TEXT::SelectRecord(const char * name)
                 return 1;
             if (IsLinkOne(pos))
             {
-                m_links[m_linkCount].m_name = str;
+                m_links[m_linkCount].m_name = name;
                 m_links[m_linkCount].m_tag = (dword)pos;
-                if (FindTextTag(pos + 1, &str) >= 0)
-                    m_links[m_linkCount].m_title = str;
+                if (FindTextTag(pos + 1, &name) >= 0)
+                    m_links[m_linkCount].m_title = name;
                 ++m_linkCount;
             }
             ++pos;
             continue;
         }
-        if (c != 'N')
-        {
-            ++pos;
-            if (pos >= 0 && pos <= (int)m_fileSize)
-                continue;
-        }
+        if (c == 'N')
+            return 1;
+        ++pos;
+        if (pos >= 0 && pos <= (int)m_fileSize)
+            continue;
         return 1;
     }
     return 1;
@@ -187,9 +186,9 @@ int DT_TEXT::SelectRecord(const char * name)
 
 int DT_TEXT::IsLinkOne(int pos)
 {
-    char * raw = (char *)m_rawData;
-    char c;
-    if (raw[pos] == '<' && raw[pos + 1] == 'L')
+    char * data = (char *)m_rawData;
+    char c = data[pos];
+    if (c == '<' && data[pos + 1] == 'L')
     {
         int limit = (int)m_fileSize - 1;
         int commas = 0;
@@ -197,19 +196,17 @@ int DT_TEXT::IsLinkOne(int pos)
         {
             while (1)
             {
-                c = raw[pos];
+                c = data[pos];
                 if (c == ',')
                     ++commas;
                 if (commas == 2)
-                    return raw[pos + 1] == '1';
-                if (c != '>')
-                {
-                    ++pos;
-                    if (pos < limit)
-                        continue;
-                }
-                return 0;
+                    break;
+                if (c == '>')
+                    return 0;
+                if (++pos >= limit)
+                    return 0;
             }
+            return data[pos + 1] == '1';
         }
     }
     return 0;
@@ -231,13 +228,8 @@ int DT_TEXT::FindTag(int start, char tag, char ** out)
         wildcard = 1;
     int result = -1;
     int pos = start;
-    while (1)
+    while (!found || raw[pos] != '>')
     {
-        if (found && raw[pos] == '>')
-        {
-            ((char *)m_textData)[pos] = 0;
-            return result;
-        }
         if (raw[pos] == '<')
         {
             if (pos >= size - 1)
@@ -287,10 +279,11 @@ int DT_TEXT::FindTag(int start, char tag, char ** out)
                 *out = (char *)m_textData + pos;
             }
         }
-        ++pos;
-        if (pos >= size)
+        if (++pos >= size)
             return -1;
     }
+    ((char *)m_textData)[pos] = 0;
+    return result;
 }
 
 int DT_TEXT::GetLink(int index, const char ** out)
@@ -299,14 +292,10 @@ int DT_TEXT::GetLink(int index, const char ** out)
     char * raw = (char *)m_rawData;
     if (!raw)
         return 0;
-    if (index < 0)
-        return 0;
-    if (index >= m_linkCount)
+    if (index < 0 || index >= m_linkCount)
         return 0;
     int tag = (int)m_links[index].m_tag;
-    if (raw[tag] != '<')
-        return 0;
-    if (raw[tag + 1] != 'L')
+    if (raw[tag] != '<' || raw[tag + 1] != 'L')
         return 0;
     int limit = (int)m_fileSize - 1;
     if (tag >= limit)
@@ -320,11 +309,13 @@ int DT_TEXT::GetLink(int index, const char ** out)
             ++commas;
         if (commas == 3)
             break;
-        if (c == '>')
-            return 0;
-        ++pos;
-        if (pos >= limit)
-            return 0;
+        if (c != '>')
+        {
+            ++pos;
+            if (pos < limit)
+                continue;
+        }
+        return 0;
     }
     char name[256];
     strcpy(name, (char *)m_textData + pos + 1);

@@ -191,9 +191,9 @@ public:
     DT_TEXT();
     virtual ~DT_TEXT();
 
-    int LoadFile(const char * name);
+    int LoadFile(char * name);
     int SelectIndex(int index);
-    int SelectRecord(const char * name);
+    int SelectRecord(char * name);
     int IsLinkOne(int pos);
     int FindTextTag(int start, char ** out);
     int FindActionTag(int start, char ** out);
@@ -306,9 +306,9 @@ public:
     void Layout(float slide);
     void PushStates();
     dword Render(long a, long b);
-    void UpdateSlide(dword delta);
-    int LoadDialog(int index, const char * name);
-    void SelectLink(int a, int linkIndex);
+    void UpdateSlide(int delta);
+    int LoadDialog(int index, char * name);
+    int SelectLink(int a, int linkIndex);
     int WrapText(const char * text, int index);
 
     dword m_04;             // +0x004

@@ -157,11 +157,10 @@ DIALOG_TERMINAL::~DIALOG_TERMINAL()
 
 void DIALOG_TERMINAL::Layout(float slide)
 {
-    float width = (float)m_screenW;
     float height = (float)m_screenH;
-    m_layout.left = 0.0f;
     m_layout.right = 1.0f;
     float ratio = slide / height;
+    m_layout.left = 0.0f;
     float v21 = (float)(ratio + 1.0);
     m_layout.bottom = v21;
     m_layout.top = (float)(ratio + 0.76);
@@ -170,6 +169,7 @@ void DIALOG_TERMINAL::Layout(float slide)
     m_rectF8 = m_layout;
     m_rectC4 = m_layout;
 
+    float width = (float)m_screenW;
     m_rectC4.left = width * m_rectC4.left;
     m_rectC4.right = width * m_rectC4.right;
     m_rectC4.top = height * m_rectC4.top;
@@ -321,6 +321,9 @@ dword DIALOG_TERMINAL::Init(void * api_)
     DT_IDF idf;
     char Buffer[256];
     char ch[256];
+    int lh;
+    int fontSizeDefault;
+    int c2, c1, c0;
     m_api = (DT_API *)api_;
     if (!m_api)
         return 0;
@@ -350,8 +353,7 @@ dword DIALOG_TERMINAL::Init(void * api_)
     int rec = idf.FindRecord(g_colors);
     if (rec >= 0)
     {
-        int c0, c1, c2;
-        const char * v = idf.FindField(rec, g_npcName);
+        const char *v = idf.FindField(rec, g_npcName);
         if (v)
         {
             sscanf(v, g_fmtDDD1, &c0, &c1, &c2);
@@ -404,15 +406,14 @@ dword DIALOG_TERMINAL::Init(void * api_)
 
     idf.Close();
 
-    int fontSizeDefault = 4;
     DT_PATH * fonts = new DT_PATH(g_fontsIni, &g_empty[12], &g_empty[8]);
     if (!fonts)
         return 0;
 
+    fontSizeDefault = 4;
     const char * str = fonts->GetString(g_dialogTerminal1, g_rgbNpcSpeech);
     if (str && strlen(str))
     {
-        int c0, c1, c2;
         sscanf(str, g_fmtDDD5, &c0, &c1, &c2);
         g_colorNpcSpeech = (byte)c0 | ((dword)(byte)c1 << 8) |
                            ((dword)(byte)c2 << 16);
@@ -420,7 +421,6 @@ dword DIALOG_TERMINAL::Init(void * api_)
     str = fonts->GetString(g_dialogTerminal2, g_rgbOurSpeech);
     if (str && strlen(str))
     {
-        int c0, c1, c2;
         sscanf(str, g_fmtDDD6, &c0, &c1, &c2);
         g_colorOurSpeechNormal = (byte)c0 | ((dword)(byte)c1 << 8) |
                                  ((dword)(byte)c2 << 16);
@@ -434,12 +434,15 @@ dword DIALOG_TERMINAL::Init(void * api_)
 
     delete fonts;
 
-    int fontHeight = (int)((double)m_fontSize * m_scale * 0.71428573);
-    m_font = (long)m_api->v87(m_fontName, (dword)fontHeight, 0);
-    m_fontShadow = (long)m_api->v87(m_fontName, (dword)fontHeight, 4);
+    m_font = (long)m_api->v87(m_fontName,
+                              (dword)(int)(m_fontSize * m_scale * 0.71428573f),
+                              0);
+    m_fontShadow = (long)m_api->v87(m_fontName,
+                                    (dword)(int)(m_fontSize * m_scale * 0.71428573f),
+                                    4);
     m_api->v88((dword)m_font);
-    int lh = (int)m_api->v92();
-    m_lineHeight = (int)((double)lh - (double)fontSizeDefault * m_scale);
+    lh = (int)m_api->v92();
+    m_lineHeight = (int)((float)lh - (float)fontSizeDefault * m_scale);
 
     memset(m_charWidths, 0, sizeof(m_charWidths));
     for (int i = 32; i < 256; ++i)
@@ -482,22 +485,22 @@ dword DIALOG_TERMINAL::Init(void * api_)
     g_path->GetKey(m_dtNextText, g_dtNext);
     int nextW = (int)m_api->v93(m_dtNextText) + 8;
     int nextH = m_lineHeight + 2;
-    int nextCX = (int)((double)m_screenW - (double)m_screenW * 0.065f);
-    int nextCY = (int)((double)m_screenH - (double)m_screenH * 0.04f);
+    int nextCX = (int)((float)m_screenW - (float)m_screenW * 0.065f);
+    int nextCY = (int)((float)m_screenH - (float)m_screenH * 0.04f);
     m_btnNext.left = nextCX - nextW / 2;
+    m_btnNext.bottom = nextH / 2 + nextCY;
+    m_btnNext.right = nextW / 2 + nextCX;
     m_btnNext.top = nextCY - nextH / 2;
-    m_btnNext.right = nextCX + nextW / 2;
-    m_btnNext.bottom = nextCY + nextH / 2;
 
     g_path->GetKey(m_dtPrevText, g_dtPrev);
     int prevW = (int)m_api->v93(m_dtPrevText);
     int prevH = m_lineHeight + 2;
-    int prevCX = (int)((double)m_screenW - (double)m_screenW * 0.065f);
-    int prevCY = (int)((double)m_screenH - (double)m_screenH * 0.19f);
+    int prevCX = (int)((float)m_screenW - (float)m_screenW * 0.065f);
+    int prevCY = (int)((float)m_screenH - (float)m_screenH * 0.19f);
     m_btnPrev.left = prevCX - prevW / 2;
+    m_btnPrev.bottom = prevH / 2 + prevCY;
+    m_btnPrev.right = prevW / 2 + prevCX;
     m_btnPrev.top = prevCY - prevH / 2;
-    m_btnPrev.right = prevCX + prevW / 2;
-    m_btnPrev.bottom = prevCY + prevH / 2;
 
     m_hoverPrev = 0;
     m_hoverNext = 0;
@@ -507,17 +510,17 @@ dword DIALOG_TERMINAL::Init(void * api_)
 
 dword DIALOG_TERMINAL::ProcessMessage(MESSAGE * message)
 {
-    if (message)
+    char String1[260];
+    char v15[256];
+    if (!message)
+        return 0;
+    MESSAGE_HEAD head = message->head;
+    DT_MESSAGE_PAYLOAD * payload =
+        (DT_MESSAGE_PAYLOAD *)&message->reserved;
+    switch (head.type)
     {
-        MESSAGE_HEAD head = message->head;
-        DT_MESSAGE_PAYLOAD * payload =
-            (DT_MESSAGE_PAYLOAD *)&message->reserved;
-        switch (head.type)
-        {
         case 7:
         {
-            char v15[256];
-            char String1[260];
             dword offset = payload->reserved;
             const char * p = payload->payload;
             strcpy(v15, p);
@@ -532,7 +535,7 @@ dword DIALOG_TERMINAL::ProcessMessage(MESSAGE * message)
             strcpy(m_messageText, payload->payload);
             return 0;
         case 8:
-            if (payload->reserved <= 0)
+            if ((int)payload->reserved <= 0)
             {
                 dword v = m_api->v66(m_04, g_lCase8, (dword)m_dialogId);
                 DT_CMD_OF(m_api)(m_api, 2010, v);
@@ -545,7 +548,7 @@ dword DIALOG_TERMINAL::ProcessMessage(MESSAGE * message)
             LoadDialog(0, 0);
             return 0;
         case 2:
-            if (payload->reserved <= 0)
+            if ((int)payload->reserved <= 0)
             {
                 dword v = m_api->v66(m_04, g_lCase2, (dword)m_dialogId);
                 DT_CMD_OF(m_api)(m_api, 2010, v);
@@ -569,8 +572,6 @@ dword DIALOG_TERMINAL::ProcessMessage(MESSAGE * message)
             return 0;
         case 0x2329:
         {
-            char v15[256];
-            char String1[260];
             strcpy(v15, m_text.m_recordName);
             strcpy(String1, m_text.m_filename);
             m_text.LoadFile(String1);
@@ -578,7 +579,6 @@ dword DIALOG_TERMINAL::ProcessMessage(MESSAGE * message)
             return 0;
         }
         }
-    }
     return 0;
 }
 
@@ -620,20 +620,20 @@ dword DIALOG_TERMINAL::Render(long a, long b)
         m_service->v12(&quad.m_face[3], (dword)m_textures[i]);
     }
 
-    double over = (double)m_contentHeight -
-                  (double)(m_textRect.bottom - m_textRect.top);
-    if (over > 0.0)
+    float over = (float)m_contentHeight -
+                 (m_textRect.bottom - m_textRect.top);
+    if (over > 0.0f)
         more = 1;
     if (m_scroll < 0.0f)
         m_scroll = 0.0f;
     int lh = m_lineHeight;
-    if ((double)(int)(lh * (int)((int)over / lh + 1)) <= (double)m_scroll)
+    if ((double)(int)(lh * (int)((int)over / lh + 1.0f)) <= m_scroll)
     {
         more = 0;
         m_scrollAmount = 0;
-        m_scroll = (float)(int)(lh * (int)(over / (double)lh + 1) + 1);
+        m_scroll = (float)(lh * (int)(over / lh + 1.0f) + 1);
     }
-    if (over < 0.0)
+    if (over < 0.0f)
         m_scroll = 0.0f;
     if (m_scroll > 0.0f)
         scrolled = 1;
@@ -759,43 +759,39 @@ dword DIALOG_TERMINAL::Render(long a, long b)
     return 1;
 }
 
-void DIALOG_TERMINAL::UpdateSlide(dword delta)
+void DIALOG_TERMINAL::UpdateSlide(int delta)
 {
-    long state = m_slideState;
-    if (!state)
+    if (!m_slideState)
         return;
     int notify = 0;
-    float maxSlide = (float)((double)m_screenH * 0.24);
-    if (state <= 0)
+    double maxSlide = (double)m_screenH * 0.24;
+    if (m_slideState > 0)
     {
-        float v = (float)((double)(unsigned int)delta * (double)maxSlide /
-                          (double)m_slideDuration + (double)m_slide);
-        m_slide = v;
-        if (v > maxSlide)
-        {
-            m_slide = maxSlide;
-            m_slideState = 0;
-            notify = 1;
-            DT_CMD_OF(m_api)(m_api, 12, 0, m_04, 0);
-        }
-    }
-    else
-    {
-        float v = (float)((double)m_slide - (double)(unsigned int)delta *
-                          (double)maxSlide / (double)m_slideDuration);
-        m_slide = v;
-        if (v < 0.0f)
+        m_slide -= maxSlide * delta / m_slideDuration;
+        if (m_slide < 0.0f)
         {
             m_slide = 0.0f;
             m_slideState = 0;
         }
     }
+    else
+    {
+        m_slide += (double)(unsigned int)delta * maxSlide / m_slideDuration;
+        if (m_slide > maxSlide)
+        {
+            m_slide = (float)maxSlide;
+            m_slideState = 0;
+            notify = 1;
+            DT_CMD_OF(m_api)(m_api, 12, 0, m_04, 0);
+        }
+    }
 
     dword desc[25];
-    memcpy(desc, m_api->v75(0), 0x61);
+    const void * src = m_api->v75(0);
+    double h = (double)m_screenH;
+    memcpy(desc, src, 0x61);
+    double y = h - h * 0.24 + m_slide;
     desc[0] = 1;
-    float y = (float)((double)m_screenH - (double)m_screenH * 0.24 +
-                      (double)m_slide);
     desc[15] = (dword)(int)(y + 1.0);
     if (notify)
     {
@@ -812,11 +808,9 @@ void DIALOG_TERMINAL::UpdateSlide(dword delta)
 dword DIALOG_TERMINAL::Realize(dword delta)
 {
     if (m_69518)
-        m_scroll = (float)((double)m_scroll -
-                    (double)(unsigned int)delta * 0.1f);
+        m_scroll = m_scroll - delta * 0.1f;
     if (m_6951C)
-        m_scroll = (float)((double)m_scroll +
-                    (double)(unsigned int)delta * 0.1f);
+        m_scroll = m_scroll + delta * 0.1f;
     UpdateSlide(delta);
 
     long amount = m_scrollAmount;
@@ -829,7 +823,7 @@ dword DIALOG_TERMINAL::Realize(dword delta)
         {
             if (step > amount)
                 step = amount;
-            m_scroll = (float)((double)m_scroll + (double)step);
+            m_scroll = m_scroll + step;
             m_scrollRemainder = rem - 8 * step;
             m_scrollAmount = amount - step;
         }
@@ -845,7 +839,7 @@ dword DIALOG_TERMINAL::Realize(dword delta)
             if (step < amount2)
                 step = amount2;
             m_scrollAmount = amount2 - step;
-            m_scroll = (float)((double)m_scroll + (double)step);
+            m_scroll = m_scroll + step;
             m_scrollRemainder = rem - 8 * step;
             if (m_scroll <= 0.0f)
             {
@@ -871,53 +865,9 @@ dword DIALOG_TERMINAL::f4(dword a, dword b)
 
 dword DIALOG_TERMINAL::f5(dword msg, dword wparam, dword lparam)
 {
-    if (msg > 0x202)
+    switch (msg)
     {
-        if (msg != 0x20A)
-            return 0;
-    }
-    else if (msg == 0x202)
-    {
-        long x = (unsigned short)LOWORD(lparam);
-        long y = (unsigned short)HIWORD(lparam);
-        POINT pt;
-        pt.x = x;
-        pt.y = y;
-        m_69518 = 0;
-        m_6951C = 0;
-        if (PtInRect(&m_btnNext, pt) && m_showNext)
-        {
-            long page = (m_textRect.bottom - m_textRect.top) / m_lineHeight;
-            m_scrollRemainder = 0;
-            m_scrollAmount = m_lineHeight * page;
-        }
-        if (PtInRect(&m_btnPrev, pt) && m_showPrev)
-        {
-            long page = (m_textRect.bottom - m_textRect.top) / m_lineHeight;
-            m_scrollRemainder = 0;
-            m_scrollAmount = -(m_lineHeight * page);
-        }
-        if (!PtInRect(&m_textRect, pt))
-            return 0;
-        if (m_showNext)
-            return 0;
-        if (m_nodeCount <= 0)
-            return 0;
-        float fy = (float)y;
-        DT_NODE * node = &m_nodes[0];
-        for (int i = 0; i < m_nodeCount; ++i)
-        {
-            if (fy > node->m_rect.top && fy <= node->m_rect.bottom)
-            {
-                m_selected = i;
-                SelectLink(m_recordId, i);
-                return 0;
-            }
-            node++;
-        }
-        return 0;
-    }
-    else if (msg == 0x100)
+    case 0x100:
     {
         switch (wparam)
         {
@@ -979,40 +929,79 @@ dword DIALOG_TERMINAL::f5(dword msg, dword wparam, dword lparam)
             return 0;
         }
     }
-    else if (msg != 0x200)
+    case 0x202:
     {
+        POINT pt;
+        pt.x = LOWORD(lparam);
+        pt.y = HIWORD(lparam);
+        m_69518 = 0;
+        m_6951C = 0;
+        if (PtInRect(&m_btnNext, pt) && m_showNext)
+        {
+            long page = (m_textRect.bottom - m_textRect.top) / m_lineHeight;
+            m_scrollRemainder = 0;
+            m_scrollAmount = m_lineHeight * page;
+        }
+        if (PtInRect(&m_btnPrev, pt) && m_showPrev)
+        {
+            long page = (m_textRect.bottom - m_textRect.top) / m_lineHeight;
+            m_scrollRemainder = 0;
+            m_scrollAmount = -(m_lineHeight * page);
+        }
+        if (!PtInRect(&m_textRect, pt))
+            return 0;
+        if (m_showNext)
+            return 0;
+        if (m_nodeCount <= 0)
+            return 0;
+        float fy = (float)pt.y;
+        DT_NODE * node = &m_nodes[0];
+        for (int i = 0; i < m_nodeCount; ++i)
+        {
+            if (fy > node->m_rect.top && fy <= node->m_rect.bottom)
+            {
+                m_selected = i;
+                SelectLink(m_recordId, i);
+                return 0;
+            }
+            node++;
+        }
         return 0;
     }
-
-    long x = (unsigned short)LOWORD(lparam);
-    long y = (unsigned short)HIWORD(lparam);
-    POINT pt;
-    pt.x = x;
-    pt.y = y;
-    m_hoverNext = 0;
-    m_hoverPrev = 0;
-    if (PtInRect(&m_btnNext, pt) && m_showNext && !m_scrollAmount)
-        m_hoverNext = 1;
-    if (PtInRect(&m_btnPrev, pt) && m_showPrev && !m_scrollAmount)
-        m_hoverPrev = 1;
-    if (PtInRect(&m_textRect, pt))
+    case 0x200:
+    case 0x20A:
     {
-        if (!m_showNext)
+        POINT pt;
+        pt.x = LOWORD(lparam);
+        pt.y = HIWORD(lparam);
+        m_hoverNext = 0;
+        m_hoverPrev = 0;
+        if (PtInRect(&m_btnNext, pt) && m_showNext && !m_scrollAmount)
+            m_hoverNext = 1;
+        if (PtInRect(&m_btnPrev, pt) && m_showPrev && !m_scrollAmount)
+            m_hoverPrev = 1;
+        if (PtInRect(&m_textRect, pt))
         {
-            if (m_nodeCount > 0)
+            if (!m_showNext)
             {
-                float fy = (float)y;
-                DT_NODE * node = &m_nodes[0];
-                for (int i = 0; i < m_nodeCount; ++i)
+                if (m_nodeCount > 0)
                 {
-                    if (fy > node->m_rect.top && fy <= node->m_rect.bottom)
-                        m_selected = i;
-                    node++;
+                    float fy = (float)pt.y;
+                    DT_NODE * node = &m_nodes[0];
+                    for (int i = 0; i < m_nodeCount; ++i)
+                    {
+                        if (fy > node->m_rect.top && fy <= node->m_rect.bottom)
+                            m_selected = i;
+                        node++;
+                    }
                 }
             }
         }
+        return 0;
     }
-    return 0;
+    default:
+        return 0;
+    }
 }
 
 int DIALOG_TERMINAL::WrapText(const char * text, int index)
@@ -1024,12 +1013,11 @@ int DIALOG_TERMINAL::WrapText(const char * text, int index)
     if (!text || index < 0)
         return 0;
     memset(Source, 0, sizeof(Source));
-    strcpy(Source, text);
+    char * p = strcpy(Source, text);
     DT_LINE_RECORD * rec = &m_lines[index];
     memset(rec, 0, sizeof(DT_LINE_RECORD));
     strncpy(rec->lines[0], Source, 0x180);
     int width = m_textRect.right - m_textRect.left;
-    char * p = Source;
     char * dest = rec->lines[1];
     char * term = rec->lines[0];
     while (1)
@@ -1043,56 +1031,45 @@ int DIALOG_TERMINAL::WrapText(const char * text, int index)
             {
                 char c = *p;
                 if (c == 13 || c == 10 || !c)
-                {
-                    ++p;
                     break;
-                }
                 used += m_charWidths[(byte)*p++];
                 ++count;
                 if (used >= width)
                     break;
             }
+            ++p;
         }
+        int n = count;
         char * q = p;
-        int n2 = count;
-        int needTrim = 0;
-        if (count <= 0)
-        {
-            needTrim = 1;
-        }
-        else
+        if (count > 0)
         {
             while (1)
             {
                 char c = *(q - 1);
                 if (!c)
                     break;
-                if ((c >= 'A' && c <= 'Z') ||
-                    (c >= 'a' && c <= 'z') ||
-                    (c >= '0' && c <= '9') ||
-                    (byte)c >= 0xC0)
+                if ((c < 'A' || c > 'Z') &&
+                    (c < 'a' || c > 'z') &&
+                    (c < '0' || c > '9') &&
+                    (c < -64 || c > -33) &&
+                    (byte)c < 0xE0)
                 {
-                }
-                else if (!strchr(g_punctuation, c))
-                {
-                    break;
+                    if (!strchr(g_punctuation, c))
+                        break;
                 }
                 used -= m_charWidths[(byte)*q];
                 --q;
-                --n2;
-                if (n2 <= 0)
-                {
-                    needTrim = 1;
+                --n;
+                if (n <= 0)
                     break;
-                }
             }
-            if (!needTrim)
+            if (n > 0)
             {
                 p = q;
-                count = n2;
+                count = n;
             }
         }
-        if (needTrim)
+        if (n <= 0)
         {
             while (used > width)
             {
@@ -1103,7 +1080,7 @@ int DIALOG_TERMINAL::WrapText(const char * text, int index)
                 --count;
             }
         }
-        while (strlen(p) > 0 && *p == ' ')
+        while (strlen(p) && *p == ' ')
             ++p;
         if (line[strlen(line) - 1] == 13)
             --count;
@@ -1120,18 +1097,18 @@ int DIALOG_TERMINAL::WrapText(const char * text, int index)
     }
 }
 
-int DIALOG_TERMINAL::LoadDialog(int index, const char * name)
+int DIALOG_TERMINAL::LoadDialog(int index, char * name)
 {
     m_25D34 = 0;
     m_25D38 = 0;
-    if (index < 0)
+    if (index >= 0)
     {
-        if (!m_text.SelectRecord(name))
+        if (!m_text.SelectIndex(index))
             return 0;
     }
     else
     {
-        if (!m_text.SelectIndex(index))
+        if (!m_text.SelectRecord(name))
             return 0;
     }
     memset(&m_lines[0], 0, sizeof(m_lines));
@@ -1144,7 +1121,7 @@ int DIALOG_TERMINAL::LoadDialog(int index, const char * name)
     if (!m_header.m_text)
         return 0;
     int lines = WrapText(m_header.m_text, 0);
-    m_header.m_height = (int)((double)lines * (double)m_lineHeight + 3.0f);
+    m_header.m_height = (int)((float)lines * m_lineHeight + 3.0f);
     m_contentHeight = m_header.m_height;
     m_header.m_rect = m_rectF8;
     m_nodeCount = m_text.m_linkCount;
@@ -1177,14 +1154,14 @@ int DIALOG_TERMINAL::LoadDialog(int index, const char * name)
     return 1;
 }
 
-void DIALOG_TERMINAL::SelectLink(int a, int linkIndex)
+int DIALOG_TERMINAL::SelectLink(int a, int linkIndex)
 {
     (void)a;
     const char * out;
+    char text[256];
     int res = m_text.GetLink(linkIndex, &out);
     if (out && *out)
     {
-        char text[256];
         strcpy(text, out);
         DT_EVENT_OF(m_event)(m_event, 0x323, 5, m_04, g_fmtS,
                              strlen(text) + 1, text);
@@ -1204,4 +1181,5 @@ void DIALOG_TERMINAL::SelectLink(int a, int linkIndex)
     {
         LoadDialog(-1, m_text.m_recordName);
     }
+    return 0;
 }
