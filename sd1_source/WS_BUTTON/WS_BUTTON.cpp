@@ -219,8 +219,8 @@ dword WS_BUTTON::f4(dword a, dword b)
 
         box.left = r.left + 3.0f;
         box.right = r.right - 3.0f;
-        box.bottom = (float)g_widget->fontHeight + (r.top - 1.0f) + 1.0f;
         box.top = r.top - 1.0f;
+        box.bottom = (float)g_widget->fontHeight + box.top + 1.0f;
 
         dword state = m_service->v28(0x17, &old);
         m_service->v27(0x17, 8);

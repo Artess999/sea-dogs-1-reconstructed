@@ -1,18 +1,20 @@
 # WS_BUTTON — first round record
 
-Status: **IN PROGRESS** (2026-12-14; `Realize` closed 2026-12-18). 16 rows with
-the CRT startup; Accuracy **98.09%**, Progress **98.09%**, Implemented 16/16;
-`datacmp` 3 variables / 0 issues, `verexp` empty, both vtables 100. The target
-row carries `/Ow`; it raised Accuracy 97.70 -> 97.99 (`SetText` 97.30 -> 98.65
-effective 100, `ProcessMessage` 85.71 -> 87.62). Remaining rows are compiler
-tie-breaks: `Init` 96.81 effective 100, `f4` 92.52, `ProcessMessage` 87.62,
-`f5` 89.29, `SetText` 98.65 effective 100. `Realize` is now raw 100.
+Status: **IN PROGRESS** (2026-12-14; `Realize` closed 2026-12-18; `f4` box
+ordering closed 2026-12-18). 16 rows with the CRT startup; Accuracy **98.26%**,
+Progress **98.26%**, Implemented 16/16; `datacmp` 3 variables / 0 issues,
+`verexp` empty, both vtables 100. The target row carries `/Ow`; it raised
+Accuracy 97.70 -> 97.99 (`SetText` 97.30 -> 98.65 effective 100,
+`ProcessMessage` 85.71 -> 87.62). Remaining rows are compiler tie-breaks:
+`Init` 96.81 effective 100, `f4` 95.24, `ProcessMessage` 87.62, `f5` 89.29,
+`SetText` 98.65 effective 100. `Realize` is raw 100; `f4` is down to the
+`WS_HMENU::f4`-style argument-copy tie-break.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.09%**, Progress **98.09%**, Implemented 16/16 |
+| `reccmp --nolib` | Accuracy **98.26%**, Progress **98.26%**, Implemented 16/16 |
 | toolchain | reference has **two** module objects (0x0b/8447) and **5** LNK 5.12 entries (0x13/8034) against 3 in the other WS modules; fingerprint SP3 |
 
 ## Inventory
@@ -32,7 +34,7 @@ tie-breaks: `Init` 96.81 effective 100, `f4` 92.52, `ProcessMessage` 87.62,
 | 0x100011a0 | deleting destructor (73 B) | `??_GWS_BUTTON@@UAEPAXI@Z` | 100 |
 | 0x100011f0 | `Init` (318 B) | `?Init@WS_BUTTON@@UAEKPAX@Z` | 96.81 effective 100 |
 | 0x10001330 | `Realize` (191 B) | `?Realize@WS_BUTTON@@UAEKK@Z` | 100 |
-| 0x100013f0 | slot 4, draw pass (503 B) | `?f4@WS_BUTTON@@UAEKKK@Z` | 92.52 |
+| 0x100013f0 | slot 4, draw pass (503 B) | `?f4@WS_BUTTON@@UAEKKK@Z` | 95.24 |
 | 0x100015f0 | `SetText` (291 B) | `?SetText@WS_BUTTON@@QAEXXZ` | 98.65 effective 100 |
 | 0x10001720 | `ProcessMessage` (503 B) | `?ProcessMessage@WS_BUTTON@@UAEKPAUMESSAGE@@@Z` | 87.62 |
 | 0x10001940 | slot 5, mouse (383 B) | `?f5@WS_BUTTON@@UAEKKKK@Z` | 89.29 |
@@ -233,6 +235,27 @@ Three shapes that did **not** move the frame, for the record: hoisting
 `long fontH = *(long *)(g_widget + 0x1314)` (0.5455), a function-scope
 `long width;` (no change), and a block-local `long h2` for the doubled height
 (no change).
+
+## `f4` box ordering and argument-copy residue
+
+`f4` was 0.9252 because `box.bottom` was assigned before `box.top` from
+`(r.top - 1.0f)`. VC6 kept the top value in x87 `st(1)`, emitted `fadd st(1)`
+instead of the reference's memory add, and spilled it after the call setup.
+Assigning `box.top = r.top - 1.0f;` before
+`box.bottom = (float)g_widget->fontHeight + box.top + 1.0f;` matches the
+reference's pre-call sequence (`fstp [box.top]` before `fild fontHeight`; then
+`fadd [box.top]`) and raises the row 0.9252 -> 0.9524.
+
+What remains is the same 7-instruction VC6 register-allocation tie-break
+recorded for `WS_HMENU::f4` (see `notes/ws_hmenu.md`): the reference copies the
+by-value `RECT_F` argument into the call slot as `mov edx,[box.left]; sub esp,
+0x10; mov eax,esp; lea ecx,[esp+0x44]` and then all four dwords sequentially
+through `edx`. This source makes VC6 hoist the first two loads above `sub esp`
+and alternate `ecx`/`edx`, with `lea ecx` after the stores. Frame, slots,
+callee, and every other instruction match. The compiler trace there identifies
+the IL block-copy (`0x16a`) preceding the member `this` temporary (`0x15a`),
+with register rotation choosing `ecx`/`edx`; source aliases, declaration
+orders, cast/copy forms and flag variants all canonicalize to this schedule.
 
 ## CRT calls need their own LIBRARY markers
 
