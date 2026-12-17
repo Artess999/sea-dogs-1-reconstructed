@@ -443,6 +443,8 @@ target flag `/Ob2` (`notes/smoke.md`).
 
 `CHARACTER_EDITOR` had its first pass: 44/44 at 98.80, `datacmp` 185 variables / 0 issues, `verexp` empty, all five vtables 100, Rich `LIB-DIFF` (ref-only CRT product 12/7291), audit clean in the module range. Thirty-eight rows exact; six compiler tie-breaks (`CHARACTER_TIME` ctor 0.7901, `CalcExperience` 0.9189, `SerializeData` 0.9239, `DeserializeData` 0.9279, `SaveCharacter` 0.9308, `Init` 0.9803). Flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow` (`notes/character_editor.md`).
 
+`SKIP_TIME` had its first pass: 37/37 at 96.90, `datacmp` 191 variables / 0 issues, `verexp` empty, all three vtables 100, Rich `LIB-DIFF` (CRT closure), module `.data`/`.rdata` blocks byte-identical, audit clean in the module range. Twenty-nine rows effective-exact; eight compiler tie-breaks (`SelectBehavior7` 0.6705, `Realize` 0.7195, `SelectBehavior8` 0.7832, `Init` 0.8504, `Open` 0.9444, `ProcessMessage` 0.9464, `SelectBehaviorDefault` 0.9655, `LoadIndex` 0.9744). Flags `/Ob2` (`notes/skip_time.md`).
+
 `ADDRESS_MAKER` is **closed**: 24/24, `reccmp --nolib` 100.00 / 100.00,
 `datacmp` 2 variables / 0 issues (`g_addrTypes`, `g_widget` both MATCH),
 `verexp` empty, all three vtables 100, Rich `LIB-DIFF` (module objects match;
