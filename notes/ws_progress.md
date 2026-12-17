@@ -1,18 +1,19 @@
 # WS_PROGRESS — first round record
 
-Status: **IN PROGRESS** (2026-12-14). 16 module functions, all implemented,
-Accuracy **98.40%**, Progress **98.40%**, Implemented 16/16. `datacmp` 3
-variables (all MATCH), 0 issues; `verexp` empty; both vtables 100; `.text`
-`0x5302` on both sides (the reference's `.text` is `0x5302`); Rich set identical
-including counts (`COMPILER-MATCH`). The target row carries `/Ow`, which closed
-`SetText` (97.73 -> 100); `Init` is 0.9888 effective 100, leaving
-`ProcessMessage` 0.7447 as the one open effective row.
+Status: **closed** (2026-12-17). 16 module functions, all implemented,
+Accuracy **100.00%**, Progress **100.00%** (effective sum 16.0000; raw sum
+15.9888), Implemented 16/16. `datacmp` 3 variables (all MATCH), 0 issues;
+`verexp` empty; both vtables 100; `.text` `0x5302` on both sides (the
+reference's `.text` is `0x5302`); Rich set identical including counts
+(`COMPILER-MATCH`). The target row carries `/Ow`, which closed `SetText`
+(97.73 -> 100); `ProcessMessage` is now raw 100, and `Init` is 0.9888 effective
+100.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.40%**, Progress **98.40%**, Implemented 16/16 |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 16/16 (effective sum 16.0000; raw sum 15.9888) |
 | `datacmp --all` | 0 issues, 3 variables (`g_widget`, `g_height`, `__pRawDllMain`, all MATCH) |
 | analysis vs accepted `.text` | `0x5302` both, equal to the reference's `.text` (`0x52e2` in the first round) |
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich identical including counts (39 / 1 / 45 / 3 / **2** / 9 / 3) |
@@ -39,7 +40,7 @@ crosscheck ok.
 | 0x10001360 | visible pass (613 B) | `?Draw@WS_PROGRESS@@QAEXXZ` | 100 |
 | 0x100015d0 | slot 4: `if (m_ready) Draw(); return 0` | `?f4@WS_PROGRESS@@UAEKKK@Z` | 100 |
 | 0x100015f0 | `SetText` (169 B) | `?SetText@WS_PROGRESS@@QAEXXZ` | 100 |
-| 0x100016a0 | `ProcessMessage` (661 B) | `?ProcessMessage@WS_PROGRESS@@UAEKPAUMESSAGE@@@Z` | 74.47 |
+| 0x100016a0 | `ProcessMessage` (661 B) | `?ProcessMessage@WS_PROGRESS@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x10001940 | slot 5: `ret 0Ch`, returns 0 | `?f5@WS_PROGRESS@@UAEKKKK@Z` | 100 |
 
 Vtables at **0x10007098** (`WS_PROGRESS`, 9 slots) and **0x100070bc**
@@ -83,14 +84,18 @@ into the shared `Entity` ret-4 body), 4 (`f4`), 5 (`f5`) and 6
   stays 0x110 because the buffer is 0x100. Reading it as `char[0x104]` makes
   the frame 0x114 and costs the row.
 - `ProcessMessage` switches on a **signed** value (`jg`, `-0x377` delta, not
-  `ja`/`-0x378`): the expression is `switch ((long)msg.type)`. Case bodies are
-  emitted in this order: `0x386`, `0x0E`, `0x0D`, `0x387`, `0x38A`, `0x389`,
-  `0x388`. `0x0D` sets the fraction and copies the caption (`strcpy`), `0x0E`
-  sets colour + direction, `0x386` sets flags and re-sends `0x385`, `0x387`
-  stores the payload rect twice (normalised + scaled by width/height, top and
-  bottom by the height), calls `SetText`, then floors the pixel rect and sets
-  the ready flag. `0x389` forwards `(len, ptr)` directly; `0x388` uses the
-  local buffer, `strlen`, and ORs flag 4.
+  `ja`/`-0x378`): the expression is `switch ((long)msg.type)` and the flag case
+  is **`0x385`** (the low cases are `0x0D`/`0x0E`/`0x385`, then `0x387`).
+  Case bodies are emitted in this order: `0x385`, `0x0E`, `0x0D`, `0x387`,
+  `0x38A`, `0x389`, `0x388`. `0x0D` reads the fraction (`m_value`) before
+  copying the caption (`strcpy`); `0x0E` sets colour + direction; `0x385` sets
+  flags and re-sends `0x385`; `0x387` stores the payload rect twice (normalised
+  + scaled by width/height, top and bottom by the height), calls `SetText`, then
+  floors the pixel rect and sets the ready flag. `0x389` forwards `(len, ptr)`
+  directly; `0x388` uses the local buffer, `strlen`, and ORs flag 4. All cases
+  `break` into the single final `return 0;` so VC6 shrink-wraps `push esi` /
+  `push edi` after the null check; the `0x0D` statement order also makes the
+  payload pointer take `esi` (`notes/ws_progress.md`).
 - `SetText` only recomputes the fill rect when bit 0x80 is set: bottom =
   top + 12, plus `height * 0.0054 + 8` when bit 2, plus
   `2 * widget[0x1314] + 4` when bit 4 and the widget pointer is non-NULL. The
@@ -132,39 +137,18 @@ into the shared `Entity` ret-4 body), 4 (`f4`), 5 (`f5`) and 6
    0.8876 because the scheduler then places the store a slot earlier than the
    reference; the kept form assigns it after the call and wins one
    instruction-pair elsewhere. Recorded rather than hidden.
-2. **`ProcessMessage` 0.7447.** The dispatch, the head copy and every case body
-   are right, but the register allocation differs: the reference keeps the
-   payload pointer in **esi** (`lea esi,[ecx+0x10]`) and the message in
-   `ecx`/`edx`, while ours uses **edx** for the payload and `eax` for the
-   message. Consequences: our `esi`/`edi` saves sit before the NULL check
-   instead of after it, case `0x0D` needs `push ebp` for the `strcpy`
-   destination, `0x388` has to move the payload pointer into `esi` for the
-   inline `memcpy`, and `0x387`'s rect copies are emitted in the other order.
-
-   The reference's scheduling follows from the choice: its `lea esi` sits
-   *before* the last `edx` use (the head copy's command load), so `edx` is
-   still live and the payload takes `esi`; ours frees `edx` first and reuses
-   it. Both are self-consistent fixed points of the same allocator.
-
-   Probed with `sd1_source/PROBE/pm.cpp` (built by `pm.ps1`, same flags; the
-   payload `lea` register is read out of the COMDAT `.text`):
-   - head copy first / payload first / `message + 1` / `long *` / `char *` /
-     declared-then-assigned / `MESSAGE *` alias / explicit field assignments /
-     separate signed `type` / `0x388` first in source: the payload lands in
-     `edx` (or in a different base register for `message + 1` and the explicit
-     field assignments), never in `esi`.
-   - `/GX`, `/Ot`, `/Os`, `/O1`, `/Oy`, `/G6`, `/GB`, `/Ob1`, `/Ob2`: none
-     produce `lea esi,[ecx+0x10]` either.
-   So the shape is not reachable from the C++ declarations tried; a new
-   witness would have to show a *body* shape that keeps the message copy's
-   register live across the payload `lea` and still emits the reference's
-   instruction order.
 
 
 ## Next
 
-1. `ProcessMessage` 0.7447 is the largest deficit; a source shape that makes
-   VC6 hold `arg` in `esi` is the only lever seen so far (probe `pm.cpp`).
-2. `Init` 0.9888 effective 100: the remaining slots are the `v06`/`fstp`
-   against the store block, `mov ebp,1`, the `m_8C`/`m_child`/`m_flags` store
-   slots and `m_direction`/`m_value` sinking into the `v62` set-up.
+Target closed at 100.00 / 100.00 effective. `Init` remains raw 0.9888 (effective
+100); its remaining slots are the `v06`/`fstp` against the store block,
+`mov ebp,1`, the `m_8C`/`m_child`/`m_flags` store slots and
+`m_direction`/`m_value` sinking into the `v62` set-up.
+
+ProcessMessage closed (2026-12-17): replacing the seven case-level `return 0;`
+arms with `break;` plus the single final `return 0;` restores the reference's
+shrink-wrapped `push esi` / `push edi` after the null check. Swapping the two
+statements in the `0x0D` arm (read `m_value` before `strcpy`) flips the cursor
+pointer allocation to `esi`, and the flag-dispatch case is `0x385` (the
+reference byte is `sub eax,0x377`). All 211 instructions now match exactly.

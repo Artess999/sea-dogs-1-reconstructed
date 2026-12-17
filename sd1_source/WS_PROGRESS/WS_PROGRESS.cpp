@@ -231,21 +231,21 @@ dword WS_PROGRESS::ProcessMessage(MESSAGE * message)
 
     switch ((long)msg.type)
     {
-    case 0x386:
+    case 0x385:
         m_flags = *cursor.words;
         (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_child, m_id, "l", m_flags);
         SetText();
-        return 0;
+        break;
 
     case 0x0E:
         m_color = cursor.words[0];
         m_direction = cursor.words[1];
-        return 0;
+        break;
 
     case 0x0D:
-        strcpy(m_text, (char *)&cursor.words[2]);
         m_value = *(float *)&cursor.words[0];
-        return 0;
+        strcpy(m_text, (char *)&cursor.words[2]);
+        break;
 
     case 0x387:
         m_fillRect = *(RECT_F *)&cursor.words[1];
@@ -259,17 +259,17 @@ dword WS_PROGRESS::ProcessMessage(MESSAGE * message)
         SetText();
         m_rect.Floor();
         m_ready = 1;
-        return 0;
+        break;
 
     case 0x38A:
         m_owner = cursor.words[0];
         m_user = cursor.words[1];
-        return 0;
+        break;
 
     case 0x389:
         (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_child, m_id, "s",
                               cursor.words[0], (char *)&cursor.words[1]);
-        return 0;
+        break;
 
     case 0x388:
     {
@@ -285,7 +285,7 @@ dword WS_PROGRESS::ProcessMessage(MESSAGE * message)
                               strlen(text) + 1, text);
 
         m_flags |= 4;
-        return 0;
+        break;
     }
     }
 
