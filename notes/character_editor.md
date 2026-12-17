@@ -3,17 +3,17 @@
 Status: **IN PROGRESS** (2026-12-17). First pass done: **44/44** module
 bodies implemented and matched (`Implemented == function_count`); `datacmp`
 **183 variables / 0 issues**; `verexp` empty; all **5 vtables 100%**; PE
-missed-method audit clean in the module code range. Forty-one function rows
-are exact; three rows are open compiler codegen tie-breaks/source-shape residues
-(register allocation, constant register choice and stack reload), with every
-reference call, branch, field offset, event and handler present.
+missed-method audit clean in the module code range. Forty-two function rows
+are exact; two rows are open compiler codegen tie-breaks/source-shape residues
+(register allocation and stack reload), with every reference call, branch,
+field offset, event and handler present.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.17%**, Progress **99.17%**, Implemented **100.00% (44 / 44)** |
-| exact rows | **41 / 44** function rows at 1.0; **5 / 5** vtables at 100.00%; 3 open rows listed below |
+| `reccmp --nolib` | Accuracy **99.64%**, Progress **99.64%**, Implemented **100.00% (44 / 44)** |
+| exact rows | **42 / 44** function rows at 1.0; **5 / 5** vtables at 100.00%; 2 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **183 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `Entity` `0x100090c0`, `CHARACTER_TIME` `0x100090e4`, `CHARACTER_EDITOR` `0x100090e8`, `CHARACTER_IDF` `0x10009134`, `CHARACTER_DATA` `0x1000913c` |
@@ -77,7 +77,7 @@ the catalogue check accepts them as marked and exit is 0.
 | 0x100038f0 | `CHARACTER_IDF::LoadRecord` (32-entry cache) | `?LoadRecord@CHARACTER_IDF@@QAEHH@Z` | 100 |
 | 0x10003ad0 | `CHARACTER_IDF::FindRecord` | `?FindRecord@CHARACTER_IDF@@QAEHPBD0@Z` | 100 |
 | 0x10003b50 | `CHARACTER_IDF::GetField` | `?GetField@CHARACTER_IDF@@QAEPBDHPBD@Z` | 100 |
-| 0x10003bc0 | `CHARACTER_TIME` ctor | `??0CHARACTER_TIME@@QAE@XZ` | 79.01 |
+| 0x10003bc0 | `CHARACTER_TIME` ctor | `??0CHARACTER_TIME@@QAE@XZ` | 100 |
 | 0x10003c50 | `CHARACTER_DATA` ctor | `??0CHARACTER_DATA@@QAE@XZ` | 100 |
 | 0x10003d10 | `CHARACTER_DATA` scalar deleting dtor | `??_GCHARACTER_DATA@@UAEPAXI@Z` | 100 |
 | 0x10003d40 | `CHARACTER_DATA::Serialize` wrapper | `?Serialize@CHARACTER_DATA@@QAEPAXPAH@Z` | 100 |
@@ -173,28 +173,30 @@ experience loop now writes the bound directly as
 xor esi,esi` setup, `esi`/`edi` loop-role assignment and signed `jl`/`jle`
 comparisons.
 
-All three rows have every reference statement, call, branch, field offset and
-handler; the differences are instruction selection/register/scheduling only.
+`CHARACTER_TIME::CHARACTER_TIME` closed to 100 (2026-12-17): writing the six
+`m_1C` assignments in ascending index order (`0,1,0,1,1,0`) and placing
+`m_4C` before the `m_04[1..5]` day constants keeps the memset zero live in
+`eax` while `1`/`-1` use `ecx`, matching the reference store schedule, pop
+placement and 40-instruction body.
 
-1. **`CHARACTER_TIME::CHARACTER_TIME` 0.7901** - the same residue recorded for
-   the accepted `TACTICLOGIC` module: the reference holds the constant `1`
-   (and then `-1`) in `ecx` while keeping zero in `eax`; our build uses `eax`
-   for `1`/`-1` and re-materialises zero with `xor eax,eax`, with the matching
-   store order and pop placement shifted by one instruction. All three
-   `rep stosd` zero fills and every field store are present.
-2. **`CHARACTER_DATA::CalcExperience` 0.9189** - the reference reloads `level`
+Both remaining rows have every reference statement, call, branch, field offset
+and handler; the differences are instruction selection/register/scheduling
+only.
+
+1. **`CHARACTER_DATA::CalcExperience` 0.9189** - the reference reloads `level`
    from the stack argument for `int result = level` (`mov edi,[esp+0x14]`) and
    for the non-positive return (`mov eax,[esp+0x10]`); our build keeps `level`
    in `ebx` (`mov edi,ebx` / `mov eax,ebx`). Only those two instructions and
    the branch displacements differ; the `1.92f` loop and `__ftol` sequence are
    identical.
-3. **`CHARACTER_DATA::SerializeData` 0.9239** - the `size` argument is
+2. **`CHARACTER_DATA::SerializeData` 0.9239** - the `size` argument is
    allocated to `esi` by our build (pushed at entry) instead of the reference's
    `ebp` (pushed with `ebx`; the reference pushes `esi`/`edi` only before the
    copy sequence). This shifts the two stack pushes and the `*size = 0x950`
    store relative to `push edi`; all sequential header stores, `rep movsd`
    blocks, offsets, sizes and return value match. Tried local result/record
    aliases and declaration orders; VC6 keeps choosing `esi` for the parameter.
+
 ## Audit notes
 
 - Module code range `0x10001000..0x10004060`: no `code` or `unclassified`
