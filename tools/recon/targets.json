@@ -1467,7 +1467,7 @@
       "WATERTRAIL_EXPORTS"
     ],
     "libs": [],
-    "cflags": ["/Ow"],
+    "cflags": ["/Ow", "/Ob2"],
     "ldflags": []
   },
   "WS_BACKGROUND": {

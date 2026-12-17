@@ -4,231 +4,128 @@
 #include <string.h>
 #include "WATER_TRAIL.h"
 
-// ---- TRAIL_CLIP_VERTEX / TRAIL_LINE helpers ------------------------------
+// ---- TRAIL_POINT ---------------------------------------------------------
 
-void TRAIL_CLIP_VERTEX::CopyXYZ(const TRAIL_CLIP_VERTEX & src)
+TRAIL_POINT::TRAIL_POINT()
 {
-    x = src.x;
-    y = src.y;
-    z = src.z;
+    active = 0;
+    m_3D = 1;
+    m_34 = 0.8f;
+    m_2C = 0.8f;
 }
 
-float TRAIL_LINE::Eval(const TRAIL_CLIP_VERTEX & v) const
+TRAIL_POINT::~TRAIL_POINT()
 {
-    return v.z * nz + v.x * nx - d;
 }
 
-float TRAIL_LINE::Eval(float x, float z) const
+int TRAIL_POINT::Reset(int slot, float px, float pz, float power, float sinv,
+                       float cosv, float size, float pAx, float pAz)
 {
-    return z * nz + x * nx - d;
-}
-
-void __fastcall IntersectClipVertices(const TRAIL_CLIP_VERTEX * a,
-                                      const TRAIL_CLIP_VERTEX * b,
-                                      TRAIL_CLIP_VERTEX * out)
-{
-    float denom = a->dist - b->dist;
-    if (denom == 0.0f)
+    float v25 = size * 4.0f;
+    age = 0.0f;
+    float v12 = ((float)rand() * 2.4414809e-5f + 0.5f) * 0.7f;
+    life = v12;
+    invLife = 1.0f / v12;
+    float v13 = ((0.7f - (float)rand() * 4.2725911e-5f) * v25 + 1.0f) * power;
+    vx = v13 * sinv;
+    vz = v13 * cosv;
+    float v14 = ((float)rand() * 3.0518511e-6f + 0.9f) * size * 0.9f;
+    float v32 = -(v14 * cosv);
+    float v15 = v14 * sinv;
+    float v33;
+    float v30;
+    if (slot & 0x20)
     {
-        out->x = a->x;
-        out->y = a->y;
-        out->z = a->z;
+        v33 = v32 + pAx - sinv * m_34 * 0.35f;
+        v30 = v15 + pAz - cosv * m_34 * 0.35f;
+    }
+    else
+    {
+        v33 = pAx - v32 - sinv * m_34 * 0.35f;
+        v30 = pAz - v15 - cosv * m_34 * 0.35f;
+    }
+    float v18 = (float)rand() * 9.5370342e-7f
+              + (float)(slot & 0x1F) * 0.03125f;
+    x = (v33 - px) * v18 + px;
+    z = (v30 - pz) * v18 + pz;
+    y = g_sea->WaveHeight(x, z);
+    float v20 = v13 * 10.0f;
+    float v27 = v20;
+    if (v20 <= 1.0f)
+    {
+        if (v27 < 0.3f)
+            v27 = 0.3f;
+    }
+    else
+    {
+        v27 = 1.0f;
+    }
+    if (m_3D)
+        m_28 = v25 * 0.8f;
+    float v29 = 1.0f - v18;
+    m_2C = (v29 * 0.2f + 0.8f) * m_28 * v27;
+    float v22 = ((float)rand() * 4.8829617e-5f + 0.2f) * v27;
+    float v23 = v22 + v22;
+    m_30 = v23;
+    if (v23 < 0.0f)
+        m_30 = 0.0f;
+    if (m_30 > 1.0f)
+        m_30 = 1.0f;
+    m_24 = (v29 * 0.4f + 0.6f) * v25 * v27 * 0.04f;
+    int result = rand();
+    active = 1;
+    m_38 = (float)result * 0.00019175345f;
+    return result;
+}
+
+void TRAIL_POINT::Update(float delta)
+{
+    if (active)
+    {
+        age += delta;
+        x += delta * vx;
+        z += delta * vz;
+        if (age > life)
+            active = 0;
+    }
+}
+
+void TRAIL_POINT::Append(TRAIL_CORE_VERTEX * buffer, int * count, float alpha,
+                         float * color)
+{
+    if (!active)
         return;
-    }
-    float t = a->dist / denom;
-    out->x = (b->x - a->x) * t + a->x;
-    out->y = (b->y - a->y) * t + a->y;
-    out->z = (b->z - a->z) * t + a->z;
-}
 
-void __fastcall ProjectVertexD10(const TRAIL_MESH_VERTEX * vertex,
-                                 float * outAx, float * outAz,
-                                 float * outBx, float * outBz,
-                                 const TRAIL_LINE * lineA,
-                                 const TRAIL_LINE * lineB)
-{
-    float valA = lineA->nz * vertex->z + vertex->x * lineA->nx - lineA->d;
-    float diffA = g_579E0 - valA;
-    if (diffA != 0.0f)
-    {
-        float f = g_579E0 / diffA;
-        *outAx = (vertex->x - g_centerX) * f + g_centerX;
-        *outAz = (vertex->z - g_centerZ) * f + g_centerZ;
-    }
-    else
-    {
-        *outAx = g_centerX;
-        *outAz = g_centerZ;
-    }
-    float valB = lineB->nz * vertex->z + vertex->x * lineB->nx - lineB->d;
-    float diffB = g_579D4 - valB;
-    if (diffB != 0.0f)
-    {
-        float f = g_579D4 / diffB;
-        *outBx = (vertex->x - g_centerX) * f + g_centerX;
-        *outBz = (vertex->z - g_centerZ) * f + g_centerZ;
-    }
-    else
-    {
-        *outBx = g_centerX;
-        *outBz = g_centerZ;
-    }
-}
+    float v15 = invLife * age;
+    float v7 = (float)pow((double)(1.0f - v15), 0.5f) * m_30 * alpha * 0.5f;
+    int v8 = (int)(v7 * color[0]);
+    int v9 = (int)(v7 * color[1]);
+    int v10 = (int)(v7 * color[2]);
+    if (v8 > 255)
+        v8 = 255;
+    else if (v8 < 0)
+        v8 = 0;
+    if (v9 > 255)
+        v9 = 255;
+    else if (v9 < 0)
+        v9 = 0;
+    if (v10 > 255)
+        v10 = 255;
+    else if (v10 < 0)
+        v10 = 0;
 
-void __fastcall ProjectVertexE00(TRAIL_MESH_VERTEX * vertex,
-                                 TRAIL_PARTICLE * ref,
-                                 TRAIL_PARTICLE * unused)
-{
-    (void)unused;
-    float val1 = g_edge1Line.nx * vertex->x
-               + g_edge1Line.nz * vertex->z - g_edge1Line.d;
-    float outAx;
-    float outAz;
-    float diff1 = g_579E0 - val1;
-    if (diff1 != 0.0f)
-    {
-        float f = g_579E0 / diff1;
-        outAx = (vertex->x - g_centerX) * f + g_centerX;
-        outAz = (vertex->z - g_centerZ) * f + g_centerZ;
-    }
-    else
-    {
-        outAx = g_centerX;
-        outAz = g_centerZ;
-    }
-    float val2 = g_edge2Line.nx * vertex->x
-               + g_edge2Line.nz * vertex->z - g_edge2Line.d;
-    float outBx;
-    float outBz;
-    float diff2 = g_579D4 - val2;
-    if (diff2 != 0.0f)
-    {
-        float f = g_579D4 / diff2;
-        outBx = (vertex->x - g_centerX) * f + g_centerX;
-        outBz = (vertex->z - g_centerZ) * f + g_centerZ;
-    }
-    else
-    {
-        outBx = g_centerX;
-        outBz = g_centerZ;
-    }
-    if ((g_579DC & 4) == 0)
-    {
-        if (g_579D8 == 0.0f)
-        {
-            vertex->v = 0.0f;
-        }
-        else
-        {
-            float dx = ref->x1 - outAx;
-            float dz = ref->z1 - outAz;
-            vertex->v = sqrt(dx * dx + dz * dz) * g_579D8;
-        }
-    }
-    else
-    {
-        float dx = ref->x2 - outAx;
-        float dz = ref->z2 - outAz;
-        vertex->v = sqrt(dx * dx + dz * dz) * g_579D8;
-    }
-    float ddz = outAz - outBz;
-    float ddx = outAx - outBx;
-    float denom = ddz * ddz + ddx * ddx;
-    if (denom != 0.0f)
-    {
-        float dz = vertex->z - outAz;
-        float dx = vertex->x - outAx;
-        vertex->u = sqrt((dx * dx + dz * dz) / denom);
-    }
-    else
-    {
-        vertex->u = 0.0f;
-    }
-}
-
-void __fastcall FinishVertexFA0(TRAIL_MESH_VERTEX * vertex,
-                                TRAIL_PARTICLE * a, TRAIL_PARTICLE * b)
-{
-    (void)a;
-    (void)b;
-    vertex->u = g_edge1Line.nx * vertex->x
-              + g_edge1Line.nz * vertex->z - g_edge1Line.d;
-    vertex->v = g_lineA.nx * vertex->x
-              + g_lineA.nz * vertex->z - g_lineA.d;
-}
-
-byte __fastcall ClipPolygon(TRAIL_LINE * line)
-{
-    dword count = g_polyCount;
-    if (count < 3)
-        return 0;
-    int flags = 0;
-    for (dword i = 0; i < count; ++i)
-    {
-        float value = g_polyCur[i].z * line->nz
-                    + g_polyCur[i].x * line->nx - line->d;
-        g_polyCur[i].dist = value;
-        if (value <= 0.0f)
-        {
-            g_polyCur[i].flag = 0;
-            flags |= 1;
-        }
-        else
-        {
-            g_polyCur[i].flag = 1;
-            flags |= 2;
-        }
-    }
-    if (flags == 2)
-        return 0;
-    if (flags == 1)
-    {
-        g_polyCount = 0;
-        return 1;
-    }
-
-    int outCount = 0;
-    dword next = 1;
-    for (dword j = 0; j < count; ++j)
-    {
-        if (g_polyCur[j].flag)
-        {
-            g_polyOut[outCount].x = g_polyCur[j].x;
-            g_polyOut[outCount].y = g_polyCur[j].y;
-            g_polyOut[outCount].z = g_polyCur[j].z;
-            ++outCount;
-        }
-        dword ni = 0;
-        if (next < count)
-            ni = next;
-        if (g_polyCur[j].flag != g_polyCur[ni].flag)
-        {
-            float denom = g_polyCur[j].dist - g_polyCur[ni].dist;
-            if (denom == 0.0f)
-            {
-                g_polyOut[outCount].x = g_polyCur[j].x;
-                g_polyOut[outCount].y = g_polyCur[j].y;
-                g_polyOut[outCount].z = g_polyCur[j].z;
-            }
-            else
-            {
-                float t = g_polyCur[j].dist / denom;
-                g_polyOut[outCount].x = (g_polyCur[ni].x - g_polyCur[j].x) * t
-                                      + g_polyCur[j].x;
-                g_polyOut[outCount].y = (g_polyCur[ni].y - g_polyCur[j].y) * t
-                                      + g_polyCur[j].y;
-                g_polyOut[outCount].z = (g_polyCur[ni].z - g_polyCur[j].z) * t
-                                      + g_polyCur[j].z;
-            }
-            ++outCount;
-        }
-        ++next;
-    }
-    TRAIL_CLIP_VERTEX * tmp = g_polyCur;
-    g_polyCur = g_polyOut;
-    g_polyOut = tmp;
-    g_polyCount = outCount;
-    return 1;
+    int index = *count;
+    TRAIL_CORE_VERTEX * v = &buffer[index];
+    v->m_00 = 0;
+    v->diffuse = (v10 | ((v9 | (v8 << 8)) << 8));
+    v->m_1C = 0;
+    v->m_10 = (v15 + 1.0f) * 0.5f * m_2C;
+    v->m_14 = m_38;
+    v->x = x;
+    v->z = z;
+    v->y = ((0.25f - (v15 - 0.5f) * (v15 - 0.5f)) * 4.0f - 0.5f)
+           * m_24 + y;
+    *count = index + 1;
 }
 
 // ---- TRAIL_PARTICLE ------------------------------------------------------
