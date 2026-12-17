@@ -68,7 +68,7 @@ exist yet, so only the reference side is measured.
 | `Lightning` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `Linker` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `Make_Light` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
-| `MAN` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
+| `MAN` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 50/48, 0xa1fe8 77/74, 0xc1c7b 1/0, 0xe1c83 15/14 |
 | `MAP` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `Marker` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `MENU` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |

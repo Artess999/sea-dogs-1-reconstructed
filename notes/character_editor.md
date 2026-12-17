@@ -2,31 +2,30 @@
 
 Status: **IN PROGRESS** (2026-12-17). First pass done: **44/44** module
 bodies implemented and matched (`Implemented == function_count`); `datacmp`
-**185 variables / 0 issues**; `verexp` empty; all **5 vtables 100%**; PE
-missed-method audit clean in the module code range. Thirty-nine function rows
-are exact; five rows are open compiler codegen tie-breaks/source-shape residues
-(register allocation, constant register choice, stack reload, inlined
-memcmp/strcmp expansion and branch scheduling), with every reference call,
-branch, field offset, event and handler present.
+**183 variables / 0 issues**; `verexp` empty; all **5 vtables 100%**; PE
+missed-method audit clean in the module code range. Forty function rows
+are exact; four rows are open compiler codegen tie-breaks/source-shape residues
+(register allocation, constant register choice and stack reload), with every
+reference call, branch, field offset, event and handler present.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.84%**, Progress **98.84%**, Implemented **100.00% (44 / 44)** |
-| exact rows | **39 / 44** function rows at 1.0; **5 / 5** vtables at 100.00%; 5 open rows listed below |
-| `reccmp-datacmp --all --verbose` | **185 variables, 0 issues** |
+| `reccmp --nolib` | Accuracy **99.00%**, Progress **99.00%**, Implemented **100.00% (44 / 44)** |
+| exact rows | **40 / 44** function rows at 1.0; **5 / 5** vtables at 100.00%; 4 open rows listed below |
+| `reccmp-datacmp --all --verbose` | **183 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `Entity` `0x100090c0`, `CHARACTER_TIME` `0x100090e4`, `CHARACTER_EDITOR` `0x100090e8`, `CHARACTER_IDF` `0x10009134`, `CHARACTER_DATA` `0x1000913c` |
-| `.text` | ref **`0x771c`**, accepted/analysis **`0x7726`**; analysis parity `.text 0x7726 bytes on both sides` (`build_debug_vc6.py --target CHARACTER_EDITOR`) |
+| `.text` | ref **`0x771c`**, accepted/analysis **`0x7716`**; analysis parity `.text 0x7716 bytes on both sides` (`build_debug_vc6.py --target CHARACTER_EDITOR`) |
 | `.rdata` | ref **`0xa69`**, accepted **`0x9a9`** (analysis **`0x9c9`** from the debug-directory shift) |
-| `.data` | ref virtual **`0x20d8`**, ours **`0x1f98`**; all **185** annotated module globals (strings, pointer tables, months, rank/field tables, `g_textBuffer`, `g_characterData`) match at their reference addresses; remaining size is CRT/library data closure |
-| `.reloc` | ref **`0x8ee`**, ours **`0x82e`** |
+| `.data` | ref virtual **`0x20d8`**, ours **`0x1f98`**; all **183** GLOBAL variables (strings, pointer tables, months, rank/field tables, `g_textBuffer`, `g_characterData`) and the two NPC `STRING` literals match (`datacmp` 0 issues); remaining size is CRT/library data closure |
+| `.reloc` | ref **`0x8ee`**, ours **`0x82c`** |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, module objects `0x0b/8447` x5) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich **`LIB-DIFF`** (ref 8 entries / ours 7, ref-only `0x0c1c7b` product 12 build 7291 x1; count diffs `0x10000` 49/48, `0xa1fe8` 51/43; `0x0b/8447` x5 match on both) |
 | target row | `tools/recon/targets.json`: minimal one-line cflags change from `[]` to `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; `/Ob2` reproduces the compiler static-init bodies and folded scalar-deleting destructors |
 | structure audit | module range `0x10001000..0x10004060` (first module `FUNCTION` to first `LIBRARY`): no `code`/`unclassified` span in the range and no strong structure-only start; the first unexplained span is `0x10005800` (CRT, above the module range); the only outside-IDA structure start is one weak start at `0x100075ef` inside CRT `___strgtold12` (**0 strong**); `structure_only_strong: 0` |
 | `blindspots` | 162 procedures, 64 annotated at start / 0 interior-only; `gap-unexplained: 1 (0 with non-padding bytes)`, blind 98 procedures / 15625 bytes (all CRT/library/startup); Ghidra 134 procedures / 134 same-start / 28 IDA-only / 0 Ghidra-only; span classes padding 2384B/21s, data 112B/4s, code 27B/1s, unclassified 91B/8s (all outside module range) |
-| catalogue | `ref_inventory --check-catalogue`: exit 0, **no missing module body**; annotation has **44 FUNCTION**, **20 LIBRARY**, **185 GLOBAL**, **5 VTABLE** markers |
+| catalogue | `ref_inventory --check-catalogue`: exit 0, **no missing module body**; annotation has **44 FUNCTION**, **20 LIBRARY**, **183 GLOBAL**, **2 STRING**, **5 VTABLE** markers |
 
 ## Inventory and catalogue
 
@@ -64,7 +63,7 @@ the catalogue check accepts them as marked and exit is 0.
 | 0x10002420 | `CHARACTER_EDITOR::BuildDialogList` | `?BuildDialogList@CHARACTER_EDITOR@@QAEHPBD0@Z` | 100 |
 | 0x10002670 | `CHARACTER_EDITOR::ShowNations` | `?ShowNations@CHARACTER_EDITOR@@QAEHXZ` | 100 |
 | 0x10002830 | `CHARACTER_EDITOR::ShowRelations` | `?ShowRelations@CHARACTER_EDITOR@@QAEHXZ` | 100 |
-| 0x100029e0 | `CHARACTER_EDITOR::SaveCharacter` | `?SaveCharacter@CHARACTER_EDITOR@@QAEKXZ` | 93.08 |
+| 0x100029e0 | `CHARACTER_EDITOR::SaveCharacter` | `?SaveCharacter@CHARACTER_EDITOR@@QAEKXZ` | 100 |
 | 0x10002de0 | `CHARACTER_EDITOR::LoadCharacter` | `?LoadCharacter@CHARACTER_EDITOR@@QAEKPBD@Z` | 100 |
 | 0x100031f0 | `CHARACTER_EDITOR::ShowTypes` | `?ShowTypes@CHARACTER_EDITOR@@QAEHXZ` | 100 |
 | 0x10003400 | `CHARACTER_EDITOR::ShowRanks` | `?ShowRanks@CHARACTER_EDITOR@@QAEHXZ` | 100 |
@@ -116,12 +115,11 @@ reference address order). Headers are `CHARACTER_EDITOR.h` and the generated
 `CHARACTER_EDITOR_data.h`.
 
 - All module strings/months/rank/field/format tables are named global `char[]`
-  objects in `data.cpp` in exact reference address order; `g_characterData`
-  and `g_textBuffer` are likewise placed at their reference addresses. This
-  keeps `datacmp` at 185 variables / 0 issues and validates every string by
-  name. The two NPC comparison strings at `0x1000a540`/`0x1000a544` are the
-  reference pooled string literals represented as `g_strNpcSave`/
-  `g_strUndeadNpcSave`.
+  objects in `data.cpp`; `g_characterData` and `g_textBuffer` are likewise
+  named globals. This keeps `datacmp` at 183 variables / 0 issues and
+  validates every string by name. The two NPC comparison strings at
+  `0x1000a540`/`0x1000a544` are the reference pooled string literals annotated
+  as `STRING` markers and used directly in `SaveCharacter`.
 - Key layouts in `CHARACTER_EDITOR.h`:
   - `CHARACTER_EDITOR : Entity` (0x1880 bytes): VAPI at `+0x084`, extra
     handle at `+0x088`, world service at `+0x08C`, `m_name[0x104]` at
@@ -161,38 +159,36 @@ edi` scheduled before `mov ecx,0x15`/`mov eax,esi`; `memset(m_values, 0, ...)`
 remains the zero-fill form and keeps the reference `mov ecx; xor eax; lea edi`
 order.
 
-All five rows have every reference statement, call, branch, field offset and
+`CHARACTER_EDITOR::SaveCharacter` closed to 100 (2026-12-17): the NPC/Undead
+classification uses the reference source form, a flat `strcmp` chain against
+the literals `"NPC"` and `"Undead NPC"`. VC6 inlines each literal comparison
+to a fixed-length `repe cmpsb` with direct `jne` branches and reuses `edx` for
+the constants; the two literals are the reference `STRING` entities at
+`0x1000a540`/`0x1000a544`.
+
+All four rows have every reference statement, call, branch, field offset and
 handler; the differences are instruction selection/register/scheduling only.
 
-1. **`CHARACTER_EDITOR::SaveCharacter` 0.9308** - only the NPC/Undead string
-   classification block differs. The reference source used the pooled string
-   literals `"NPC"` / `"Undead NPC"`, so VC6 turns `strcmp` into `repe cmpsb`
-   with direct `jne` branches and reuses `edx` for the constants. In this
-   reconstruction the same bytes live in `data.cpp` as named arrays
-   (`g_strNpcSave`/`g_strUndeadNpcSave`), so the `memcmp` inline produces an
-   `sbb` materialisation and different constant/temporary registers. The value
-   copy loop (with `++handle` before `value +=`), rank search, serialization,
-   `wsprintf`, file open/write/free and return paths match.
-2. **`CHARACTER_TIME::CHARACTER_TIME` 0.7901** - the same residue recorded for
+1. **`CHARACTER_TIME::CHARACTER_TIME` 0.7901** - the same residue recorded for
    the accepted `TACTICLOGIC` module: the reference holds the constant `1`
    (and then `-1`) in `ecx` while keeping zero in `eax`; our build uses `eax`
    for `1`/`-1` and re-materialises zero with `xor eax,eax`, with the matching
    store order and pop placement shifted by one instruction. All three
    `rep stosd` zero fills and every field store are present.
-3. **`CHARACTER_DATA::CalcExperience` 0.9189** - the reference reloads `level`
+2. **`CHARACTER_DATA::CalcExperience` 0.9189** - the reference reloads `level`
    from the stack argument for `int result = level` (`mov edi,[esp+0x14]`) and
    for the non-positive return (`mov eax,[esp+0x10]`); our build keeps `level`
    in `ebx` (`mov edi,ebx` / `mov eax,ebx`). Only those two instructions and
    the branch displacements differ; the `1.92f` loop and `__ftol` sequence are
    identical.
-4. **`CHARACTER_DATA::SerializeData` 0.9239** - the `size` argument is
+3. **`CHARACTER_DATA::SerializeData` 0.9239** - the `size` argument is
    allocated to `esi` by our build (pushed at entry) instead of the reference's
    `ebp` (pushed with `ebx`; the reference pushes `esi`/`edi` only before the
    copy sequence). This shifts the two stack pushes and the `*size = 0x950`
    store relative to `push edi`; all sequential header stores, `rep movsd`
    blocks, offsets, sizes and return value match. Tried local result/record
    aliases and declaration orders; VC6 keeps choosing `esi` for the parameter.
-5. **`CHARACTER_DATA::DeserializeData` 0.9279** - the entry tag check and every
+4. **`CHARACTER_DATA::DeserializeData` 0.9279** - the entry tag check and every
    sequential copy now match 100. Only the trailing inlined experience loop
    swaps register roles: reference keeps `i` in `esi` and `cycles` in `edi`
    (`mov eax,[ebx+0x1cc]; lea edi,[eax+1]; xor esi,esi`), our build uses

@@ -131,8 +131,6 @@ extern char g_pathNationsSave[28];
 extern char g_nameSaveNation[5];
 extern char g_pathRelationsSave[30];
 extern char g_nameSaveRelation[5];
-extern char g_strNpcSave[4];
-extern char g_strUndeadNpcSave[11];
 extern char g_formatSaveCharacter[27];
 extern char g_formatLoadCharacter[27];
 extern char g_pathNationsLoad[28];

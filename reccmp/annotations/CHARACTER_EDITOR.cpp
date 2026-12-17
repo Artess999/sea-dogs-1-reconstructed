@@ -393,10 +393,10 @@ char g_nameSaveNation[5];
 char g_pathRelationsSave[30];
 // GLOBAL: CHARACTER_EDITOR 0x1000a538
 char g_nameSaveRelation[5];
-// GLOBAL: CHARACTER_EDITOR 0x1000a540
-char g_strNpcSave[4];
-// GLOBAL: CHARACTER_EDITOR 0x1000a544
-char g_strUndeadNpcSave[11];
+// STRING: CHARACTER_EDITOR 0x1000a540
+// "NPC"
+// STRING: CHARACTER_EDITOR 0x1000a544
+// "Undead NPC"
 // GLOBAL: CHARACTER_EDITOR 0x1000a550
 char g_formatSaveCharacter[27];
 // GLOBAL: CHARACTER_EDITOR 0x1000a56c

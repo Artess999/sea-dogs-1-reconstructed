@@ -685,26 +685,20 @@ dword CHARACTER_EDITOR::SaveCharacter()
     for (int j = 0; j < 9; ++j)
         g_characterData.m_skills.m_values[j] = atol(m_values[12 + j]);
 
-    int npcCmp = memcmp(m_values[10], g_strNpcSave, sizeof(g_strNpcSave));
-    if (npcCmp == 0)
+    if (strcmp(m_values[10], "NPC") == 0)
     {
         g_characterData.m_body.m_type = 0;
         g_characterData.m_body.m_flags &= ~1;
     }
+    else if (strcmp(m_values[10], "Undead NPC") == 0)
+    {
+        g_characterData.m_body.m_type = 0;
+        g_characterData.m_body.m_flags |= 1;
+    }
     else
     {
-        int undeadCmp = memcmp(m_values[10], g_strUndeadNpcSave,
-                               sizeof(g_strUndeadNpcSave));
-        if (undeadCmp != 0)
-        {
-            g_characterData.m_body.m_type = 1;
-            g_characterData.m_body.m_flags &= ~1;
-        }
-        else
-        {
-            g_characterData.m_body.m_type = 0;
-            g_characterData.m_body.m_flags |= 1;
-        }
+        g_characterData.m_body.m_type = 1;
+        g_characterData.m_body.m_flags &= ~1;
     }
 
     for (int k = 0; k < 7; ++k)
