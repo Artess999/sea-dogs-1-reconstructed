@@ -1451,8 +1451,8 @@
       "_USRDLL",
       "VIDEOCAMERA_EXPORTS"
     ],
-    "libs": [],
-    "cflags": [],
+    "libs": ["vfw32.lib"],
+    "cflags": ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob2", "/Gs", "/Gy", "/Ow"],
     "ldflags": []
   },
   "WaterTrail": {
