@@ -50,9 +50,7 @@ struct FAKEL2_NODE
 {
     char  pad0[0x08];    // +0x00 .. +0x07
     dword m_kind;        // +0x08
-    float m_x;           // +0x0C
-    float m_y;           // +0x10
-    float m_z;           // +0x14
+    FAKEL2_VEC3 m_pos;   // +0x0C
     char  pad1[0x0C];    // +0x18 .. +0x23
     FAKEL2_VEC3 m_colour;  // +0x24 r/g/b
     float m_30;          // +0x30

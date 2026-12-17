@@ -1,33 +1,30 @@
 # Fakel2 - first round record
 
-Status: **IN PROGRESS** (2026-12-13). 17 module functions, all implemented,
-`reccmp --nolib` reads Accuracy **98.05%**, Progress **98.05%**, Implemented
-**17/17**. `datacmp` 0 variables / 0 issues, `verexp` empty, three vtables 100,
-Rich set identical including counts (`COMPILER-MATCH`). `.rdata` `0x88c` and
-`.data` `0xd20` equal the reference; `.text` is `0x4762` against `0x4742` (the
-`ProcessMessage` memcmp materialisation, see Residues) and `.reloc` `0x564`
-against `0x568`. PE structural audit: 0 strong structure-only starts and no
-`code` / `unclassified` span inside the module range `0x10001000 ..
-0x100016f1`; `gap-unexplained` 1, **0 with non-padding bytes** (the one gap is
-padding only).
-
-The open rows are compiler codegen: `ANIMAL`-style store slots in `Init`
-(0.9851, effective) and `f4` (0.9934), and `ProcessMessage` 0.6691 (the memcmp
-result materialisation plus scheduling).
+Status: **CLOSED** (2026-12-18). 17 module functions, all implemented,
+`reccmp --nolib` reads Accuracy **100.00%**, Progress **100.00%**, Implemented
+**17/17**. All 17 function rows and all three vtables are raw exact at 100.00%.
+`datacmp` 0 variables / 0 issues, `verexp` empty, Rich set identical including
+counts (`COMPILER-MATCH`). Accepted `.text` `0x4742`, `.rdata` `0x88c` and
+`.data` `0xd20` equal the reference (analysis `.rdata` is `0x8ac` because it
+carries the debug directory), `.reloc` is `0x564` against `0x568`. PE structural
+audit: 0 strong structure-only starts and no `code` / `unclassified` span inside
+the module range `0x10001000 .. 0x100016f1`; `gap-unexplained` 1, **0 with
+non-padding bytes** (the one gap is padding only).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.05%**, Progress **98.05%**, Implemented 17/17 |
-| rows below 100 | `Init` 0.9851 (effective), `f4` 0.9934, `ProcessMessage` 0.6691 |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 17/17 |
+| rows below 100 | none (all 17 function rows and all three vtables raw 100) |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
-| `.text` / `.rdata` / `.data` | ours `0x4762` / `0x88c` / `0xd20`; reference `0x4742` / `0x88c` / `0xd20` |
+| `.text` / `.rdata` / `.data` | accepted ours `0x4742` / `0x88c` / `0xd20`; reference `0x4742` / `0x88c` / `0xd20` |
 | `.reloc` | ours `0x564`, reference `0x568` |
+| target flags | `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow` (`/Ow` scheduling, `/Ob1` keeps the base ctor and stubs out of line) |
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich identical including counts, `COMPILER-MATCH` |
-| `build_debug_vc6.py` | `.text 0x4762 bytes on both sides` |
+| `build_debug_vc6.py` | `.text 0x4742 bytes on both sides` |
 | structure audit | 0 strong structure-only starts, module range covered by instruction/padding spans |
 
 ## Inventory
@@ -52,9 +49,9 @@ module body.
 | 0x10001140 | `mov eax,1; ret 8` | `?f4@FAKEL2_BASE@@UAEKKK@Z` | 100 |
 | 0x10001150 | `CreateEntity`, `new 0x194`, **no argument** | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
 | 0x10001180 | scalar deleting destructor (its own dtor inlined) | `??_EFAKEL2@@UAEPAXI@Z` | 100 |
-| 0x100011e0 | `Init` (209 B) | `?Init@FAKEL2@@UAEKPAX@Z` | 98.51 |
-| 0x100012c0 | `f4` (506 B) | `?f4@FAKEL2@@UAEKKK@Z` | 99.34 |
-| 0x100014c0 | `ProcessMessage` (489 B) | `?ProcessMessage@FAKEL2@@UAEKPAUMESSAGE@@@Z` | 66.91 |
+| 0x100011e0 | `Init` (209 B) | `?Init@FAKEL2@@UAEKPAX@Z` | 100 |
+| 0x100012c0 | `f4` (506 B) | `?f4@FAKEL2@@UAEKKK@Z` | 100 |
+| 0x100014c0 | `ProcessMessage` (489 B) | `?ProcessMessage@FAKEL2@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x100016b0 | `Realize` (65 B) | `?Realize@FAKEL2@@UAEKK@Z` | 100 |
 
 Vtables: **0x10006098** `FAKEL2_BASE` (11 slots), **0x100060c4** `Entity`
@@ -96,33 +93,48 @@ Vtables: **0x10006098** `FAKEL2_BASE` (11 slots), **0x100060c4** `Entity`
 - **`ProcessMessage`** returns -1 on a null message. For `head.type == 0x0E` it
   sets `+0x170`/`+0x174` to 0.25, resolves `message->reserved` through
   `VAPI::v40` into the target node and reads its `+0x10` texture handle; then
-  `SERVICE::v20(handle)` frames are walked with `v21(&m_scale, &out, handle, i)`
-  until a frame whose `+0x24` name matches `"fkl"` for 4 bytes (the NUL is
-  included). The found frame gives `m_pos` (`+0x14`), the frame matrix pointer
-  (`+0x54`) and the spawn position. `SERVICE::v38()` then yields the spawn
-  handle; `VAPI::v40` resolves the node, which gets kind 2, the position, the
-  colour `(1.0f, 0.46f, 0.3f)` at `+0x24`, `+0x30 = 0` and `+0x34 = 2.0f`.
-  The tail runs for every message: the up vector `m_angle = (0, 1, 0)`, the
-  `fire_fkl` spawn through the second service with the position (uninitialised
-  when the 0x0E branch did not run - a reference quirk) and `+0x16C = 1`.
+  `SERVICE::v20(handle)` frames are walked in a `for` loop with
+  `v21(&m_scale, &out, handle, i)` until `!strcmp(frame->name, "fkl")` (under
+  the target flags VC6 expands the constant `strcmp` to a 4-byte `repe cmpsb`
+  including the terminating NUL). A `found` flag breaks the loop; the found
+  frame gives `m_pos` (`+0x14`), the frame matrix pointer (`+0x54`) and the
+  spawn position, with `pos = FAKEL2_VEC3(m_pos.x, m_pos.y, m_pos.z)`.
+  `SERVICE::v38()` then yields the spawn handle; `SERVICE::v40` on `m_service1`
+  resolves the node, which gets kind 2, `m_pos = pos`, `+0x34 = 2.0f`,
+  `+0x30 = 0` and the colour `(1.0f, 0.46f, 0.3f)` at `+0x24` (`+0x34` is
+  stored before `+0x30` in the source). The tail runs for every message: the
+  up vector `m_angle = (0, 1, 0)`, the `fire_fkl` spawn through the second
+  service with the position (uninitialised when the 0x0E branch did not run - a
+  reference quirk) and `+0x16C = 1`.
 - **`Realize`** is the 100 ms frame clock: the frame steps 0..15 (a signed
   compare) and every tick clears the clock.
 
 ## Residues
 
-1. **`ANIMAL`-style store scheduling.** `Init`'s `m_flags = 0x19` and `f4`'s
-   `node->m_30 = 0.2f` each sit one or two instruction slots earlier than the
-   reference. All instructions match; reccmp counts `Init` as effective.
-2. **`ProcessMessage` 0.6691.** The compare is the generic `memcmp` expansion
-   (`xor edx,edx; repe cmpsb`), but our compiler materialises the result
-   (`sbb edx,edx; sbb edx,-1; test edx,edx; je`) where the reference branches
-   straight on the `cmpsb` flags. That is five instructions and shifts the
-   found-block schedule; the row also differs in the order of the frame
-   position stores. `!memcmp(...)` instead folds the four bytes into a dword
-   compare (worse, 0.35); the materialised local is the closest of the probes.
+None. All 17 function rows and all three vtables are raw exact at 100.00%.
 
 ## Gotchas
 
+- **The target needs `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow`; `/Ob1` is
+  load-bearing.** With `/Ob2`, `FAKEL2_BASE::FAKEL2_BASE` inlines into
+  `CreateEntity`, ICF collapses the trivial base/Entity stubs, four catalogue
+  rows and the `FAKEL2_BASE` vtable disappear, and `CreateEntity` reads 28.57%.
+  `/Ob1` keeps the constructor and the five distinct stub bodies at the
+  reference link order. `/Oi` enables the `strcmp` expansion and `/Ow` closes
+  the `ProcessMessage` schedule; `/Ot`, `/Gs` and `/Gy` are inert.
+- **The frame test is `strcmp(frame->name, "fkl")`, not `memcmp`.** Under the
+  target flags `strcmp` emits `mov ecx,4; xor edx,edx; repe cmpsb; je` straight
+  on the flags (the length-4 compare includes the NUL). `memcmp(..., 4)` either
+  folds to a dword compare (`!memcmp(...)`) or materialises `sbb`/`test`; both
+  diverge from the reference. The loop must be a `for (i = 0; i < count; ++i)`
+  with a `bool found` break, not a `while (true)` bottom-tested loop.
+- **`FAKEL2_NODE` stores the position as `FAKEL2_VEC3 m_pos` at `+0x0C`.**
+  `m_node->m_pos = pos;` produces the reference `lea ecx,[eax+0xC]` base split
+  and three-word copy; separate `m_x`/`m_y`/`m_z` assignments generate direct
+  member stores and lose that instruction. Constructing
+  `pos = FAKEL2_VEC3(m_pos.x, m_pos.y, m_pos.z)` (rather than `pos = m_pos`)
+  reproduces the reference x87 `fld`/`fst`/`fstp` sequence, and `m_34` must be
+  stored before `m_30` for the node-close schedule.
 - **`const float` is what keeps the transform in x87 registers.** With plain
   `float wx = ...;` locals VC6 spills the world coordinates to the frame
   (`.text` grows, `f4` reads 0.75); `const float` makes the compiler keep
@@ -139,6 +151,6 @@ Vtables: **0x10006098** `FAKEL2_BASE` (11 slots), **0x100060c4** `Entity`
 - **The dtor is `??_EFAKEL2`, not `??_GFAKEL2`.** reccmp's name index takes the
   vector-deleting name on the folded body; with `??_G` the vtable row drops to
   90.9%.
-- **The frame search compares 4 bytes**, `memcmp(name, "fkl", 4)`, including
-  the terminating NUL. The `const` string lives in `.data` like the module's
-  other literals.
+- **The frame search compares 4 bytes**, including the terminating NUL. The
+  `strcmp` source form expands to a 4-byte `repe cmpsb` under the target flags;
+  the literal `"fkl"` lives in `.data` like the module's other literals.

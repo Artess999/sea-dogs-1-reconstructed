@@ -131,32 +131,31 @@ The generator is the order, not a stored copy of it.
 
 | # | target | own code B | .text B | .data B | units | state |
 |---:|---|---:|---:|---:|---:|---|
-| 1 | `Fakel2` | 1792 | 20480 | 4096 | 2 | partial |
-| 2 | `zombi` | 16476 | 45056 | 9656 | 4 | open |
-| 3 | `TARGET` | 16779 | 49152 | 222936 | 8 | open |
-| 4 | `Cinema` | 16808 | 45056 | 9676 | 1 | open |
-| 5 | `FANTOMS` | 16865 | 45056 | 10680 | 5 | open |
-| 6 | `TOOLS_SHIPEDITOR` | 16908 | 57344 | 234488 | 6 | open |
-| 7 | `QUEST_EDITOR` | 17244 | 36864 | 8312 | 5 | open |
-| 8 | `TOOLS_TACTIC` | 17548 | 49152 | 12760 | 5 | open |
-| 9 | `land_sector` | 17771 | 53248 | 10552 | 5 | open |
-| 10 | `nsea` | 19500 | 36864 | 4096 | 3 | open |
-| 11 | `CAMERA_FOLLOW` | 19680 | 45056 | 9464 | 4 | open |
-| 12 | `INTRODUCTION_NEW` | 22448 | 49152 | 151896 | 14 | open |
-| 13 | `INTRODUCTION` | 23060 | 49152 | 151896 | 14 | open |
-| 14 | `SQUAD_CONTROL` | 24320 | 53248 | 11480 | 11 | open |
-| 15 | `Boarding` | 27520 | 57344 | 10424 | 11 | open |
-| 16 | `SAIL` | 28428 | 61440 | 25912 | 8 | open |
-| 17 | `CANNON` | 31100 | 65536 | 10968 | 7 | open |
-| 18 | `NAVIGATOR` | 47327 | 77824 | 16536 | 13* | open |
-| 19 | `CORE` | 56844 | 90112 | 98200 | 9 | open |
-| 20 | `RANSACK` | 57804 | 90112 | 163288 | 18* | open |
-| 21 | `SHIP` | 62463 | 106496 | 12152 | 9 | open |
-| 22 | `MAP` | 68332 | 106496 | 374664 | 17 | open |
-| 23 | `TOWN` | 70124 | 102400 | 164536 | 19 | open |
-| 24 | `MENU` | 72324 | 102400 | 165144 | 23 | open |
-| 25 | `STATUS` | 76604 | 114688 | 167096 | 20 | open |
-| 26 | `ENGINE` | 154500 | 196608 | 5711956 | 41* | open |
+| 1 | `zombi` | 16476 | 45056 | 9656 | 4 | open |
+| 2 | `TARGET` | 16779 | 49152 | 222936 | 8 | open |
+| 3 | `Cinema` | 16808 | 45056 | 9676 | 1 | open |
+| 4 | `FANTOMS` | 16865 | 45056 | 10680 | 5 | open |
+| 5 | `TOOLS_SHIPEDITOR` | 16908 | 57344 | 234488 | 6 | open |
+| 6 | `QUEST_EDITOR` | 17244 | 36864 | 8312 | 5 | open |
+| 7 | `TOOLS_TACTIC` | 17548 | 49152 | 12760 | 5 | open |
+| 8 | `land_sector` | 17771 | 53248 | 10552 | 5 | open |
+| 9 | `nsea` | 19500 | 36864 | 4096 | 3 | open |
+| 10 | `CAMERA_FOLLOW` | 19680 | 45056 | 9464 | 4 | open |
+| 11 | `INTRODUCTION_NEW` | 22448 | 49152 | 151896 | 14 | open |
+| 12 | `INTRODUCTION` | 23060 | 49152 | 151896 | 14 | open |
+| 13 | `SQUAD_CONTROL` | 24320 | 53248 | 11480 | 11 | open |
+| 14 | `Boarding` | 27520 | 57344 | 10424 | 11 | open |
+| 15 | `SAIL` | 28428 | 61440 | 25912 | 8 | open |
+| 16 | `CANNON` | 31100 | 65536 | 10968 | 7 | open |
+| 17 | `NAVIGATOR` | 47327 | 77824 | 16536 | 13* | open |
+| 18 | `CORE` | 56844 | 90112 | 98200 | 9 | open |
+| 19 | `RANSACK` | 57804 | 90112 | 163288 | 18* | open |
+| 20 | `SHIP` | 62463 | 106496 | 12152 | 9 | open |
+| 21 | `MAP` | 68332 | 106496 | 374664 | 17 | open |
+| 22 | `TOWN` | 70124 | 102400 | 164536 | 19 | open |
+| 23 | `MENU` | 72324 | 102400 | 165144 | 23 | open |
+| 24 | `STATUS` | 76604 | 114688 | 167096 | 20 | open |
+| 25 | `ENGINE` | 154500 | 196608 | 5711956 | 41* | open |
 
 ## Rules
 
@@ -298,7 +297,7 @@ reccmp, never assumed from the decompilation.
 | `EXPLOSION` | 92.79 / 92.79, 10/10: `Init` 0.7536, `f4` 0.7750 (improved by `/Ow`; two inlined length helpers reproduce both `fsqrt`, the `t` spill and the pointer anchor are left), `ProcessMessage` 0.7500; `.rdata`/`.data`/`.reloc` equal and `.text` `0x46e2` equal on both sides (`notes/explosion.md`) |
 | `Fire_Candle2` | **closed**, 100.00 / 100.00 effective, 18/18 (17 rows raw exact; `ProcessMessage` raw 0.9755 effective 100): `Init` exact via explicit 64-iteration `m_handles[i] = -1` fill loop; `ProcessMessage` uses the typed `FIRE_CANDLE2_MESSAGE_CURSOR` union (`float *`/`dword *`, same idiom as `DAMAGE`/`WSPOPUP`/`drunkard`) for the four-word type-0x0E payload, replacing the rejected raw `dword *` + `bits[]` shortcut; remaining raw diff is scheduler placement only; `.rdata`/`.data`/`.reloc`/`.text` (`0x4712`) equal, `datacmp` 0, `verexp` empty, three vtables 100; indexing member arrays directly made `Realize`/`f4` exact (`notes/fire_candle2.md`) |
 | `DIALOG_EDITOR` | **closed**, 100.00 / 100.00 effective, 13/13 (12 rows raw exact; `BuildMenu` raw 0.9802 effective 100): `Init` exact via `/Ow`, parenthesized height formula `((float)m_fontHeight * 2.0f) / size[1]`, and `m_5D4 = -1` before the rect assignments; `ProcessMessage` exact via `if (command == m_hmenu) switch (reserved) { case 1: ... }`; `.text` `0x49a2` against `0x49b6`, `.rdata`/`.data` dead-TU literals remain, `datacmp` 3 variables / 0 issues, `verexp` empty, both vtables 100, `LIB-DIFF`, audit clean (`notes/dialog_editor.md`) |
-| `Fakel2` | 98.05 / 98.05, 17/17: `Init` 0.9851 (effective, store slot), `f4` 0.9934 (store slot), `ProcessMessage` 0.6691 (the memcmp result is materialised where the reference branches on the `cmpsb` flags, plus found-block scheduling); `.rdata`/`.data` equal, `.text` `0x4762` against `0x4742` (`notes/fakel2.md`) |
+| `Fakel2` | **closed**, 100.00 / 100.00, 17/17 (all rows raw 100): target flags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow` (`/Ob1` keeps the base ctor and five distinct Entity stubs out of line; `/Ob2` inlines/folds them and drops four rows, and `/Oi`/`/Ow` drive the `ProcessMessage` schedule); `strcmp(frame->name, "fkl")` expands to the reference direct 4-byte `repe cmpsb`, the `for` loop with `found` break fixes the loop layout, and `FAKEL2_NODE::m_pos = pos` plus `pos = FAKEL2_VEC3(...)` and `m_34` before `m_30` close the found-block schedule; `.text` `0x4742`, accepted `.rdata` `0x88c`, `.data` `0xd20` equal, `.reloc` `0x564` against `0x568`, `datacmp` 0, `verexp` empty, three vtables 100, Rich `COMPILER-MATCH`, audit clean (`notes/fakel2.md`) |
 | `TOOLS_LAUNCHER` | 97.04 / 97.04, 13/13: `BuildMenu` 0.8804 (zero iota registers: the reference spreads the constant over `ecx`/`eax` and copies it into `edi`/`ebp`, ours uses `eax`/`ecx`), `Load` 0.7349 (the dead 16-byte local's two stores stay immediates; volatile is the only way VC6 keeps them); both improved by `/Ow`. Prologues, early exits and tails match; `.text` `0x4772` on both sides, `.rdata` equal, `.data` 0x40 short (two unreferenced literals), Rich identical (`notes/tools_launcher.md`) |
 | `SHADER` | **closed**, 100.00 / 100.00, 17/17 (16 rows raw exact; `Init` aligned raw 96.90 / effective 100): `f4` raw 100 via explicit zero initialization keeping `g_face`/`g_gap`/`g_interface`/`g_texture` in `.data` declaration order at reference addresses `0x100077d0`/`0x10007870`/`0x10007878`/`0x1000795c`; `ProcessMessage` raw 100 via typed `SHADER_MESSAGE_CURSOR` payload walk, 0x0D-first `switch`, and target flag `/Ow` (without it 84 instructions with target/flag registers swapped, with it the reference 83-instruction body). `.text` `0x4792`, `.rdata` `0x89f` and `.data` `0xec0` match, `.reloc` `0x5bc` against `0x5c2` (same 593 entries), Rich identical (`COMPILER-MATCH`), audit clean (`notes/shader.md`) |
 | `CANCLOUDS` | 95.87 / 95.87, 10/10: `ProcessMessage` 0.8472 (pointer `+0x10` hoist, angle spill slot, callee register choice), `Realize` 0.7393 (callee-saved register roles, spawn pointer bias +0xB8 vs +0xB4, x87 vs integer direction copies, conversion scratch slots, clamp order); `Init`, `f4` and the six base bodies exact; 3 variables `datacmp` 0, two vtables 100, Rich identical; `.text` `0x4862` against `0x4872`, `.data` `0xd20` against `0xd40` (`notes/canclouds.md`) |

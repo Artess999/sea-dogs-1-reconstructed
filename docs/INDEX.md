@@ -72,11 +72,15 @@ the remaining raw difference is scheduler placement only
 `verexp` empty, three vtables 100, audit clean; `.text` `0x4672`, `.rdata`
 `0x8bf` and `.data` `0xd20` equal the reference, `.reloc` `0x584` against
 `0x588` (`notes/animal.md`).
-`Fakel2` had its first pass: 17/17 at 98.05, `datacmp` 0, `verexp` empty, three
-vtables 100, audit clean (one padding-only gap); `.rdata` and `.data` equal the
-reference, `.text` is `0x4762` against `0x4742`, and the open rows are `Init`
-0.9851 (effective), `f4` 0.9934 and `ProcessMessage` 0.6691 (the memcmp result
-materialisation plus scheduling) (`notes/fakel2.md`).
+`Fakel2` is **closed**: 17/17, `reccmp --nolib` 100.00 / 100.00 (all 17 rows raw
+exact), `datacmp` 0, `verexp` empty, all three vtables 100, Rich
+`COMPILER-MATCH`, audit clean (one padding-only gap); `.text` `0x4742`, accepted
+`.rdata` `0x88c` and `.data` `0xd20` equal the reference, `.reloc` `0x564`
+against `0x568`. Target flags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow` keep the
+base ctor and Entity stubs out of line; `strcmp(frame->name, "fkl")` expands to
+the reference direct 4-byte `repe cmpsb`, the `for`/`found` loop matches the
+control flow, and `FAKEL2_NODE::m_pos = pos` with `m_34` before `m_30` closes
+the found-block schedule (`notes/fakel2.md`).
 `TOOLS_LAUNCHER` had its first pass: 13/13 at 97.04, `datacmp` 1 variable / 0
 issues, `verexp` empty, both vtables 100, audit clean; `.text` is `0x4772` on
 both sides and `.rdata` is equal, `.data` is `0x40` short (two literals the
@@ -495,8 +499,8 @@ The table below is the ledger.
 | measure | value |
 |---|---|
 | targets | 105 |
-| closed | 25 (`TOUCH`, pilot, 100.00 / 100.00; `PLAYER`, empty target; `MODULE_LOADER`, 100.00 / 100.00; `Binokular`, 100.00 / 100.00; `Fakel`, 100.00 / 100.00; `Shadow`, 100.00 / 100.00; `animal`, 100.00 / 100.00; `coordinator`, 100.00 / 100.00; `ITEM`, 100.00 / 100.00; `Make_Light`, 100.00 / 100.00; `ADDRESS_MAKER`, 100.00 / 100.00; `Tornado`, 100.00 / 100.00; `Fire_Candle2`, 100.00 / 100.00; `Fire2`, 100.00 / 100.00; `DIALOG_EDITOR`, 100.00 / 100.00; `WS_SPIN`, 100.00 / 100.00; `SHADER`, 100.00 / 100.00; `Linker`, 100.00 / 100.00; `MODEL`, 100.00 / 100.00; `WS_VCHECK`, 100.00 / 100.00; `SPYGLASS`, 100.00 / 100.00; `WS_VRADIO`, 100.00 / 100.00; `WS_PROGRESS`, 100.00 / 100.00; `WS_VMENU`, 100.00 / 100.00; `Marker`, 100.00 / 100.00) |
-| in progress | 28 (`FIRE` 96.80, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.99, `WS_HMENU` 99.63, `WS_EDITSTRING` 97.58, `MESSAGE_TERMINAL` 96.33, `Fly` 97.74, `EXPLOSION` 92.79, `Fakel2` 98.05, `TOOLS_LAUNCHER` 97.04, `CANCLOUDS` 95.87, `Fakels_Group` 97.57, `FIRE1` 97.25, `FirePlace2` 95.03, `sea_sector` 99.72, `Blood` 97.11, `exp_piece` 96.86, `sky` 94.43, `FOUNTAIN` 95.98, `l_flare` 95.91, `Fish` 97.16, `WS_SLIDER` 99.22, `DemoLogic` 97.09, `BALLISTIC` 96.83, `Lightning` 93.21, `EXPLOSION_X` 99.68, `shelf` 92.56, `FORT` 95.41) |
+| closed | 26 (`TOUCH`, pilot, 100.00 / 100.00; `PLAYER`, empty target; `MODULE_LOADER`, 100.00 / 100.00; `Binokular`, 100.00 / 100.00; `Fakel`, 100.00 / 100.00; `Shadow`, 100.00 / 100.00; `animal`, 100.00 / 100.00; `coordinator`, 100.00 / 100.00; `ITEM`, 100.00 / 100.00; `Make_Light`, 100.00 / 100.00; `ADDRESS_MAKER`, 100.00 / 100.00; `Tornado`, 100.00 / 100.00; `Fire_Candle2`, 100.00 / 100.00; `Fire2`, 100.00 / 100.00; `DIALOG_EDITOR`, 100.00 / 100.00; `WS_SPIN`, 100.00 / 100.00; `SHADER`, 100.00 / 100.00; `Linker`, 100.00 / 100.00; `MODEL`, 100.00 / 100.00; `WS_VCHECK`, 100.00 / 100.00; `SPYGLASS`, 100.00 / 100.00; `WS_VRADIO`, 100.00 / 100.00; `WS_PROGRESS`, 100.00 / 100.00; `WS_VMENU`, 100.00 / 100.00; `Marker`, 100.00 / 100.00; `Fakel2`, 100.00 / 100.00) |
+| in progress | 27 (`FIRE` 96.80, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.99, `WS_HMENU` 99.63, `WS_EDITSTRING` 97.58, `MESSAGE_TERMINAL` 96.33, `Fly` 97.74, `EXPLOSION` 92.79, `TOOLS_LAUNCHER` 97.04, `CANCLOUDS` 95.87, `Fakels_Group` 97.57, `FIRE1` 97.25, `FirePlace2` 95.03, `sea_sector` 99.72, `Blood` 97.11, `exp_piece` 96.86, `sky` 94.43, `FOUNTAIN` 95.98, `l_flare` 95.91, `Fish` 97.16, `WS_SLIDER` 99.22, `DemoLogic` 97.09, `BALLISTIC` 96.83, `Lightning` 93.21, `EXPLOSION_X` 99.68, `shelf` 92.56, `FORT` 95.41) |
 | open | 52 |
 | pilot | `TOUCH` |
 

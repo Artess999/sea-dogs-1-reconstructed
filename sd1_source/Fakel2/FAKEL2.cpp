@@ -108,9 +108,9 @@ dword FAKEL2::f4(dword a, dword b)
 
         node->m_30 = 0.2f;
 
-        m_pos.x = node->m_x = target->m_view[8] * wz + target->m_view[4] * wy + target->m_view[0] * wx + target->m_view[12];
-        m_pos.y = node->m_y = target->m_view[9] * wz + target->m_view[5] * wy + target->m_view[1] * wx + target->m_view[13];
-        m_pos.z = node->m_z = target->m_view[10] * wz + target->m_view[6] * wy + target->m_view[2] * wx + target->m_view[14];
+        m_pos.x = node->m_pos.x = target->m_view[8] * wz + target->m_view[4] * wy + target->m_view[0] * wx + target->m_view[12];
+        m_pos.y = node->m_pos.y = target->m_view[9] * wz + target->m_view[5] * wy + target->m_view[1] * wx + target->m_view[13];
+        m_pos.z = node->m_pos.z = target->m_view[10] * wz + target->m_view[6] * wy + target->m_view[2] * wx + target->m_view[14];
     }
 
     FAKEL2_VEC3 pos;
@@ -155,58 +155,41 @@ dword FAKEL2::ProcessMessage(MESSAGE * message)
         m_target = (FAKEL2_TARGET *)((VAPI *)m_api)->v40(message->reserved);
         count = m_service1->v20(m_target->m_texture);
 
-        if (count > 0)
+        bool found = false;
+        for (i = 0; i < count; ++i)
         {
-            i = 0;
-            bool found = false;
-            while (true)
+            frame = (FAKEL2_FRAME *)m_service1->v21(
+                &m_scale, &v21out, m_target->m_texture, i);
+
+            if (!strcmp(frame->name, "fkl"))
             {
-                frame = (FAKEL2_FRAME *)m_service1->v21(
-                    &m_scale, &v21out, m_target->m_texture, i);
-
-                int r = memcmp(frame->name, "fkl", 4);
-
-                if (!r)
-                {
-                    found = true;
-                    break;
-                }
-
-                if (++i >= count)
-                    break;
+                found = true;
+                break;
             }
+        }
 
-            if (found)
+        if (found)
+        {
+            m_matrix = frame->matrix;
+
+            m_pos.x = frame->x;
+            m_pos.y = frame->y;
+            m_pos.z = frame->z;
+
+            pos = FAKEL2_VEC3(m_pos.x, m_pos.y, m_pos.z);
+
+            m_spawnHandle = m_service1->v38();
+            if (m_spawnHandle >= 0)
             {
-                m_matrix = frame->matrix;
-
-                const float fx = frame->x;
-                const float fy = frame->y;
-                const float fz = frame->z;
-
-                m_pos.x = fx;
-                m_pos.y = fy;
-                m_pos.z = fz;
-
-                pos.x = fx;
-                pos.y = fy;
-                pos.z = fz;
-
-                m_spawnHandle = m_service1->v38();
-                if (m_spawnHandle >= 0)
-                {
-                    m_node = (FAKEL2_NODE *)((VAPI *)m_api)->v40(m_spawnHandle);
-                    m_node->m_kind = 2;
-                    m_node->m_x = pos.x;
-                    m_node->m_y = pos.y;
-                    m_node->m_z = pos.z;
-                    colour.x = 1.0f;
-                    colour.y = 0.46f;
-                    colour.z = 0.3f;
-                    m_node->m_colour = colour;
-                    m_node->m_30 = 0.0f;
-                    m_node->m_34 = 2.0f;
-                }
+                m_node = (FAKEL2_NODE *)m_service1->v40(m_spawnHandle);
+                m_node->m_kind = 2;
+                m_node->m_pos = pos;
+                m_node->m_34 = 2.0f;
+                m_node->m_30 = 0.0f;
+                colour.x = 1.0f;
+                colour.y = 0.46f;
+                colour.z = 0.3f;
+                m_node->m_colour = colour;
             }
         }
     }
