@@ -138,13 +138,34 @@ and `WS_SLIDER.cpp`.
 1. **`Draw` 96.64 (549-byte body, same instruction count).** Every setup,
    `BuildBox` call, face draw and `SliderUV()` temporary matches. The only
    diff is FPU scheduling around the bar bottom: our `float barBottom =
-   g_height * 4.0f + barTop;` keeps `barTop` live in `st(1)` and emits
-   `fld g_height; fmul 4.0; ... fadd st(1); fstp` after the UV copies, while
-   the reference spills `barTop` to `[esp+0x60]` at `0x14e4` then loads
-   `g_height`, multiplies by 4, `fadd [esp+0x60]` and `fstp` before packing the
-   box. Same values and stores, different spill/schedule point. (Trying a
-   direct `bar.top/bar.bottom` assignment scored 78.52; `barBottom = barTop +
-   4*g_height` 91.95; the kept form is 96.64.)
+   g_height * 4.0f + barTop; RECT_F bar = r; bar.bottom = barBottom; bar.top =
+   barTop;` keeps `barTop` live in `st(1)` and emits `fld g_height; fmul 4.0;
+   ... fadd st(1); fstp` after the UV copies, while the reference spills
+   `barTop` to `[esp+0x60]` at `0x14e4`, loads `g_height`, multiplies by 4,
+   `fadd [esp+0x60]` and `fstp` before packing the box.
+
+   Probes (all same 149-instruction count; reccmp raw row never reaches 100):
+   - `bar.top = barTop; bar.bottom = g_height * 4.0f + bar.top;` (reading
+     `bar.top` after storing it) produces the reference instruction sequence
+     exactly, including `fstp` + memory `fadd`, but VC6 permutes the local
+     struct stack slots by `0x10` (r fields move from `var_DC/D8` to
+     `var_CC/C8`, bar/knob blocks swap; 121/149 matched).
+   - `float barBottom = g_height * 4.0f + barTop; bar.top = barTop;
+     bar.bottom = barBottom;` keeps the reference stack layout but emits
+     `fst` + `fadd st(1)` + an extra `fstp st(0)` (150 instructions, 147/149).
+   - Writing `RECT_F bar = r; bar.bottom = ... + bar.top;` with named temps
+     `kx`, `kw`, `barBottom`, etc. can restore the reference stack-slot
+     permutation only by also changing the knob FPU live range
+     (`fst`/`fadd st(1)`); `knob.right = ... + knob.left` restores the knob
+     sequence but brings back the shifted slots.
+   - Rejected: every statement/declaration permutation of `barTop`,
+     `barBottom`, `RECT_F bar` and the two field stores; direct
+     `bar.top/bar.bottom` expressions; `barTop/barBottom` scope/type/const
+     variants; `RECT_F` copy/brace/helper forms; local aliases/pointers;
+     `SliderUV`/v12 expression variants; and flags (`/Oa`, `/Ob0`-`/Ob2`,
+     `/G2`-`/G6`, `/Os`, `/Ox`, `/O1`, `/Ow`, `/Gs-`, `/Gy-`, `/Zi`).
+   The function is behaviourally complete; remaining work is a VC6 stack-slot
+   permutation + FPU spill tie-break, not missing source.
 2. **`Realize` 79.14.** Logic and all call/branch targets match. The register
    allocator chooses different roles for the same locals: reference computes
    `offset` in `ebx`, keeps `x` in `edx`, `zone` in `edi`, a copy of `offset`
