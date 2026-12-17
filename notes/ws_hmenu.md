@@ -1,21 +1,21 @@
 # WS_HMENU — first round record
 
-Status: **IN PROGRESS** (2026-12-14). 15 module functions, all implemented,
-Accuracy **98.94%**, Progress **98.94%**; `datacmp` 0 issues (1 variable,
+Status: **IN PROGRESS** (2026-12-17). 15 module functions, all implemented,
+Accuracy **99.19%**, Progress **99.19%**; `datacmp` 0 issues (1 variable,
 matched); both vtables 100; `verexp` empty; Rich set identical including
 counts (`COMPILER-MATCH`). The target row carries `/Ow`, which closed `Init`
-(89.80 -> 100) and `Layout` (99.11 -> 100). Residues: `ProcessMessage` 0.9333,
-`f4` 0.9444, `f5` 0.9630.
+(89.80 -> 100), `Layout` (99.11 -> 100) and `f5` (96.30 -> 100). Residues:
+`ProcessMessage` 0.9333, `f4` 0.9444.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.94%**, Progress **98.94%**, Implemented 15/15 |
+| `reccmp --nolib` | Accuracy **99.19%**, Progress **99.19%**, Implemented 15/15 |
 | `datacmp --all` | 0 issues, 1 variable (`g_rowHeight`, matched) |
 | `verexp` | empty |
 | `vtable` | 2 tables, both 100 |
-| analysis `.text` | `0x5532` (reference `0x5522`; `f4` and `Layout` are the exact reference sizes, `ProcessMessage` +33 and `f5` +8, see residues) |
+| analysis `.text` | `0x5522`, equal to the reference (`f5` is now exact; `ProcessMessage` and `f4` remain residues) |
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`; Rich identical including counts (40 / 1 / 45 / 3 / **2** / 9 / 5) |
 
 ## Inventory and one IDA trap
@@ -41,7 +41,7 @@ handlers, the row layout and the process handler:
 | 0x10001370 | draw, slot 4 (428 B) | `?f4@WS_HMENU@@UAEKKK@Z` | 94.44 |
 | 0x10001520 | row layout (419 B) | `?Layout@WS_HMENU@@QAEXXZ` | 100 |
 | 0x100016d0 | `ProcessMessage` (527 B) | `?ProcessMessage@WS_HMENU@@UAEKPAUMESSAGE@@@Z` | 93.33 |
-| 0x10001900 | slot 5, mouse (601 B) | `?f5@WS_HMENU@@UAEKKKK@Z` | 96.30 |
+| 0x10001900 | slot 5, mouse (601 B) | `?f5@WS_HMENU@@UAEKKKK@Z` | 100 |
 
 The derived vtable at `0x100070a0` is nine entries; `0x100070c4` (exactly
 `+0x24`) is the Entity base table behind it, the same adjacency the vertical
@@ -117,12 +117,13 @@ carrying only `Floor`.
    reads the four `box` dwords one at a time through `edx` after `sub esp,0x10`;
    ours hoists the first two loads above the `sub` and interleaves `ecx`/`edx`.
    No other instruction differs.
-3. **`f5` 0.9630.** The move and down cases end `or ecx,-1` (index == count)
-   without the compare; ours emits `cmp ecx,edi; jl +3` before it because VC6
-   does not fold `if (index >= m_count)` after the loop. The up case folds the
-   same normalization away in the reference by short-circuiting to the tail;
-   writing its event inside the loop broke the direct jump and measured 0.7937,
-   so the current in-loop form stands.
+3. **`f5` exact (100, 2026-12-17).** The move (0x200) and down (0x201) cases
+   use a bounded `for (;;)` search: check `index >= m_count` at the top (set
+   `index = -1` and break), then test the row box, otherwise `++index`. That
+   emits the reference's `or ecx,-1` only on the loop-exhausted path and lets
+   the hit branch jump straight to the shared tail, removing the extra
+   `cmp ecx,edi; jl` that the post-loop `if (index >= m_count)` form produced.
+   The up (0x202) case is unchanged and still matches its in-loop event form.
 
 ## Missed-method audit (2026-12-13)
 

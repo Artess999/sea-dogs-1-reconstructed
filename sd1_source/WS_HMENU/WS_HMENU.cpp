@@ -313,23 +313,24 @@ dword WS_HMENU::f5(dword msg, dword wparam, dword lparam)
     {
     case 0x200:
     {
-        long index;
+        long index = 0;
 
-        for (index = 0; index < m_count; ++index)
+        for (;;)
         {
-            if ((float)point.x < m_rows[index].x)
-                continue;
-            if ((float)point.x > m_rows[index].x + m_rows[index].width)
-                continue;
-            if ((float)point.y < m_top)
-                continue;
-            if ((float)point.y > m_top + m_height)
-                continue;
-            break;
-        }
+            if (index >= m_count)
+            {
+                index = -1;
+                break;
+            }
 
-        if (index >= m_count)
-            index = -1;
+            if ((float)point.x >= m_rows[index].x &&
+                (float)point.x <= m_rows[index].x + m_rows[index].width &&
+                (float)point.y >= m_top &&
+                (float)point.y <= m_top + m_height)
+                break;
+
+            ++index;
+        }
 
         m_inside = 0;
 
@@ -343,23 +344,24 @@ dword WS_HMENU::f5(dword msg, dword wparam, dword lparam)
 
     case 0x201:
     {
-        long index;
+        long index = 0;
 
-        for (index = 0; index < m_count; ++index)
+        for (;;)
         {
-            if ((float)point.x < m_rows[index].x)
-                continue;
-            if ((float)point.x > m_rows[index].x + m_rows[index].width)
-                continue;
-            if ((float)point.y < m_top)
-                continue;
-            if ((float)point.y > m_top + m_height)
-                continue;
-            break;
-        }
+            if (index >= m_count)
+            {
+                index = -1;
+                break;
+            }
 
-        if (index >= m_count)
-            index = -1;
+            if ((float)point.x >= m_rows[index].x &&
+                (float)point.x <= m_rows[index].x + m_rows[index].width &&
+                (float)point.y >= m_top &&
+                (float)point.y <= m_top + m_height)
+                break;
+
+            ++index;
+        }
 
         if (index == m_current)
         {
