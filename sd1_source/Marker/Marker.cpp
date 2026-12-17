@@ -42,8 +42,9 @@ dword MARKER::ProcessMessage(MESSAGE * message)
 
     if (message->head.type == 0x0E)
     {
-        dword id = message->reserved;
-        char flag = (char)message->argument;
+        message = (MESSAGE *)&message->reserved;
+        dword id = ((MESSAGE_PAYLOAD_WORD *)message)->word0;
+        char flag = (char)((MESSAGE_PAYLOAD_WORD *)message)->word1;
 
         if (flag)
         {
@@ -51,7 +52,7 @@ dword MARKER::ProcessMessage(MESSAGE * message)
                 m_entries[i].Kill();
 
             for (i = 0; i < 16; ++i)
-                if (m_entries[i].m_target == id)
+                if (id == m_entries[i].m_target)
                 {
                     m_entries[i].Spawn(id);
                     return 0;
@@ -67,7 +68,7 @@ dword MARKER::ProcessMessage(MESSAGE * message)
         else if (id != (dword)-1)
         {
             for (i = 0; i < 16; ++i)
-                if (m_entries[i].m_target == id)
+                if (id == m_entries[i].m_target)
                     m_entries[i].Kill();
         }
         else

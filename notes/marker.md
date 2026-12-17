@@ -1,17 +1,19 @@
-# Marker - first round record
+# Marker - reconstruction record
 
-Status: **IN PROGRESS** (2026-12-17). 21 module functions, all implemented,
-`reccmp --nolib` reads Accuracy **98.54%**, Progress **98.54%**, Implemented
-**21/21**. `datacmp` 1 variable / 0 issues (`g_texture` = -1), `verexp` empty,
+Status: **closed** (2026-12-17). 21 module functions, all implemented,
+`reccmp --nolib` reads Accuracy **100.00%**, Progress **100.00%**, Implemented
+**21/21**. All 21 function rows and all three vtables are raw exact. `datacmp` 1 variable / 0 issues (`g_texture` = -1), `verexp` empty,
 three vtables 100, Rich set identical including counts (`COMPILER-MATCH`), and
 all four section sizes equal to the reference. PE structural audit:
 `gap-unexplained` 0, no strong structure-only start, no `code`/`unclassified`
 span in `0x10001000..0x100015a0`.
 
-Remaining row is a compiler tie-break only: `MARKER::ProcessMessage` 0.6932
-(see Residues). `MARKER_ELEMENT::Realize` is now exact through a function-local
+`MARKER::ProcessMessage` closed to raw 100 by mirroring the reference payload
+view (`message = (MESSAGE *)&message->reserved;` followed by
+`MESSAGE_PAYLOAD_WORD` `word0`/`word1` reads and `id == m_entries[i].m_target`
+comparand order, which restores the `edi`/`ebx` roles and the trailing
+`add eax,0x10`). `MARKER_ELEMENT::Realize` is raw exact through a function-local
 `#pragma optimize("w", on)` (see Residues/Gotchas).
-`MARKER_ELEMENT::UpdatePosition` is an effective-only 100.
 
 The count is 21, not the inventory's 19 module bodies: IDA merges
 `CreateEntity` and `??0MARKER` into one 79-byte body at 0x10001000 because the
@@ -22,8 +24,8 @@ of 32 and 48 bytes; see Gotchas.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.54%**, Progress **98.54%**, Implemented 21/21 |
-| rows below 100 | `MARKER::ProcessMessage` 0.6932 (`UpdatePosition` effective-only) |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 21/21 |
+| rows below 100 | none (all 21 rows raw 100) |
 | `datacmp --all` | 1 variable, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
@@ -53,7 +55,7 @@ bodies plus the 0x10001020 constructor and the 0x10001390 element destructor).
 | 0x100010b0 | MARKER scalar deleting destructor (calls the dtor, then deletes) | `??_EMARKER@@UAEPAXI@Z` | 100 |
 | 0x100010d0 | `MARKER::~MARKER`: vptr, 16 element destructors backwards, Entity vptr | `??1MARKER@@UAE@XZ` | 100 |
 | 0x10001100 | `MARKER::Init` (113 B) | `?Init@MARKER@@UAEKPAX@Z` | 100 |
-| 0x10001180 | `MARKER::ProcessMessage` (220 B) | `?ProcessMessage@MARKER@@UAEKPAUMESSAGE@@@Z` | 69.32 |
+| 0x10001180 | `MARKER::ProcessMessage` (220 B) | `?ProcessMessage@MARKER@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x10001260 | `MARKER::f4` (232 B), the whole frame | `?f4@MARKER@@UAEKKK@Z` | 100 |
 | 0x10001350 | `ret 4`, returns 0 | `?Realize@MARKER@@UAEKK@Z` | 100 |
 | 0x10001360 | `MARKER_ELEMENT::MARKER_ELEMENT` (37 B) | `??0MARKER_ELEMENT@@QAE@XZ` | 100 |
@@ -62,7 +64,7 @@ bodies plus the 0x10001020 constructor and the 0x10001390 element destructor).
 | 0x100013c0 | `Spawn(id)`: texture once, target, offset, speed, clear dead | `?Spawn@MARKER_ELEMENT@@QAEXK@Z` | 100 |
 | 0x10001400 | `Kill`: `if (!dead) speed = -2.0f` | `?Kill@MARKER_ELEMENT@@QAEXXZ` | 100 |
 | 0x10001410 | `Realize(delta)` (194 B): life, angle, vertex, colour, draw | `?Realize@MARKER_ELEMENT@@QAEXM@Z` | 100 |
-| 0x100014e0 | `UpdatePosition` (88 B) | `?UpdatePosition@MARKER_ELEMENT@@QAEXXZ` | 100 effective |
+| 0x100014e0 | `UpdatePosition` (88 B) | `?UpdatePosition@MARKER_ELEMENT@@QAEXXZ` | 100 |
 | 0x10001540 | `GetOffset` (83 B): the node scale clamped to 0.5..3.0 | `?GetOffset@MARKER_ELEMENT@@QAEMXZ` | 100 |
 
 Vtables: **0x10006098** `MARKER` (9 slots), **0x100060bc** `Entity` (9 slots),
@@ -114,21 +116,22 @@ element class has no other virtual.
 
 ## Residues
 
-1. **`MARKER::ProcessMessage` 0.6932.** The scans and branches line up, but the
-   register roles do not: the reference keeps `this` in `edi` and uses `ebx` as
-   the kill-loop counter, ours keeps `this` in `ebx` and counts in `edi`; the
-   loop bound is `jl` in both (the counter is `int`). Instruction order and
-   count match apart from those registers.
+None. All 21 function rows and all three vtables are raw exact at 100.00%.
 
-`MARKER_ELEMENT::Realize` is exact: wrapping just that function in
-`#pragma optimize("w", on)` / `#pragma optimize("w", off)` (the `/Ow` scheduling
-that previously closed `WS_VMENU`/`WS_VRADIO`) makes VC6 store the colour at
-`[esi+0x40]` before computing `&m_vertex` (`add esi,0x28; push esi`) instead of
-folding the later base offset into `mov [esi+0x18],eax`. Marker needs `[]`
-target flags plus the local pragma; a module-wide `/Ow` or `/Oa` breaks
-`MARKER::Init` in the other translation unit. The accepted `.text`/`.rdata`/
-`.data`/`.reloc` remain `0x4612`/`0x87f`/`0xd20`/`0x566`, all equal to the
-reference.
+- **`MARKER::ProcessMessage`** closed to 86/86 instructions by advancing the
+  message pointer to the payload view (`message = (MESSAGE *)&message->reserved;`)
+  and reading the payload as `MESSAGE_PAYLOAD_WORD` `word0`/`word1`, together
+  with `id == m_entries[i].m_target` comparand order. That source shape restores
+  the reference register roles (`this` in `edi`, first kill-loop counter in
+  `ebx`), the direct `cmp dword ptr [eax+4], 0xe`, and the payload-pointer
+  `add eax,0x10`, matching all 86 instructions.
+- **`MARKER_ELEMENT::Realize`** is exact through `#pragma optimize("w", on)` /
+  `#pragma optimize("w", off)` around just that function (the `/Ow` scheduling
+  that closed `WS_VMENU`/`WS_VRADIO`): VC6 stores the colour at `[esi+0x40]`
+  before computing `&m_vertex` (`add esi,0x28; push esi`). Marker keeps `[]`
+  target flags; a module-wide `/Ow` or `/Oa` breaks `MARKER::Init` in the other
+  translation unit. Accepted `.text`/`.rdata`/`.data`/`.reloc` are
+  `0x4612`/`0x87f`/`0xd20`/`0x566`, all equal to the reference.
 
 ## Gotchas
 
