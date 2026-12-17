@@ -3,17 +3,17 @@
 Status: **IN PROGRESS** (2026-12-17). First pass done: **44/44** module
 bodies implemented and matched (`Implemented == function_count`); `datacmp`
 **183 variables / 0 issues**; `verexp` empty; all **5 vtables 100%**; PE
-missed-method audit clean in the module code range. Forty-two function rows
-are exact; two rows are open compiler codegen tie-breaks/source-shape residues
-(register allocation and stack reload), with every reference call, branch,
-field offset, event and handler present.
+missed-method audit clean in the module code range. Forty-three function rows
+are exact; one row is an open compiler codegen tie-break/source-shape residue
+(register allocation), with every reference call, branch, field offset, event
+and handler present.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.64%**, Progress **99.64%**, Implemented **100.00% (44 / 44)** |
-| exact rows | **42 / 44** function rows at 1.0; **5 / 5** vtables at 100.00%; 2 open rows listed below |
+| `reccmp --nolib` | Accuracy **99.82%**, Progress **99.82%**, Implemented **100.00% (44 / 44)** |
+| exact rows | **43 / 44** function rows at 1.0; **5 / 5** vtables at 100.00%; 1 open row listed below |
 | `reccmp-datacmp --all --verbose` | **183 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `Entity` `0x100090c0`, `CHARACTER_TIME` `0x100090e4`, `CHARACTER_EDITOR` `0x100090e8`, `CHARACTER_IDF` `0x10009134`, `CHARACTER_DATA` `0x1000913c` |
@@ -83,7 +83,7 @@ the catalogue check accepts them as marked and exit is 0.
 | 0x10003d40 | `CHARACTER_DATA::Serialize` wrapper | `?Serialize@CHARACTER_DATA@@QAEPAXPAH@Z` | 100 |
 | 0x10003d50 | `CHARACTER_DATA::Deserialize` wrapper | `?Deserialize@CHARACTER_DATA@@QAEHPAX@Z` | 100 |
 | 0x10003d60 | `CHARACTER_DATA::CalcExperience` | `?CalcExperience@CHARACTER_DATA@@QAEHH@Z` | 91.89 |
-| 0x10003dc0 | `CHARACTER_DATA::SerializeData` | `?SerializeData@CHARACTER_DATA@@QAEPAXPAH@Z` | 92.39 |
+| 0x10003dc0 | `CHARACTER_DATA::SerializeData` | `?SerializeData@CHARACTER_DATA@@QAEPAXPAH@Z` | 100 |
 | 0x10003ef0 | `CHARACTER_DATA::DeserializeData` | `?DeserializeData@CHARACTER_DATA@@QAEHPAX@Z` | 100 |
 
 ### Catalogue quirks
@@ -179,7 +179,13 @@ comparisons.
 `eax` while `1`/`-1` use `ecx`, matching the reference store schedule, pop
 placement and 40-instruction body.
 
-Both remaining rows have every reference statement, call, branch, field offset
+`CHARACTER_DATA::SerializeData` closed to 100 (2026-12-17): moving
+`*size = 0x950` after the record copy blocks keeps `size` live across the
+copies, so VC6 allocates it to `ebp` (pushed with `ebx`) and pushes
+`esi`/`edi` only before the copy sequence, matching the reference's 93
+instructions.
+
+The remaining row has every reference statement, call, branch, field offset
 and handler; the differences are instruction selection/register/scheduling
 only.
 
@@ -189,13 +195,6 @@ only.
    in `ebx` (`mov edi,ebx` / `mov eax,ebx`). Only those two instructions and
    the branch displacements differ; the `1.92f` loop and `__ftol` sequence are
    identical.
-2. **`CHARACTER_DATA::SerializeData` 0.9239** - the `size` argument is
-   allocated to `esi` by our build (pushed at entry) instead of the reference's
-   `ebp` (pushed with `ebx`; the reference pushes `esi`/`edi` only before the
-   copy sequence). This shifts the two stack pushes and the `*size = 0x950`
-   store relative to `push edi`; all sequential header stores, `rep movsd`
-   blocks, offsets, sizes and return value match. Tried local result/record
-   aliases and declaration orders; VC6 keeps choosing `esi` for the parameter.
 
 ## Audit notes
 

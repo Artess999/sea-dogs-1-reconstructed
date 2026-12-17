@@ -99,7 +99,6 @@ void * CHARACTER_DATA::SerializeData(int * size)
     *p++ = 0x950;
     *p++ = m_AC;
     *p++ = m_128;
-    *size = 0x950;
     memcpy(p, m_12C, sizeof(m_12C)); p += 8;
     memcpy(p, m_14C, sizeof(m_14C)); p += 8;
     memcpy(p, m_16C, sizeof(m_16C)); p += 3;
@@ -111,6 +110,7 @@ void * CHARACTER_DATA::SerializeData(int * size)
     memcpy(p, m_time.m_34, sizeof(m_time.m_34)); p += 6;
     memcpy(p, &m_skills, sizeof(m_skills)); p += sizeof(m_skills) / sizeof(dword);
     memcpy(p, &m_tail, sizeof(m_tail)); p += 7;
+    *size = 0x950;
     return result;
 }
 
