@@ -5,16 +5,14 @@
 
 ACTION_QUEST_FILE::ACTION_QUEST_FILE()
 {
+    memset(m_header, 0, sizeof(m_header));
+    memset(&m_record, 0, sizeof(m_record));
+    memset(m_dir, 0, sizeof(m_dir));
+    memset(m_file, 0, sizeof(m_file));
     m_data = 0;
     m_dataSize = 0;
     m_opened = 0;
     m_index = -1;
-    m_header[0] = 0;
-    m_header[1] = 0;
-    m_header[2] = 0;
-    memset(&m_record, 0, sizeof(m_record));
-    memset(m_dir, 0, sizeof(m_dir));
-    memset(m_file, 0, sizeof(m_file));
 }
 
 ACTION_QUEST_FILE::~ACTION_QUEST_FILE()

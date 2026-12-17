@@ -192,14 +192,11 @@ public:
     long  m_mode;                   // +0x62C
     long  m_630;                    // +0x630
     long  m_634;                    // +0x634
-    byte  m_buffer[0x4094];         // +0x638 .. +0x46CB
-    word  m_46CC;                   // +0x46CC
-    byte  m_46CE;                   // +0x46CE
-    byte  m_pad46CF;                // +0x46CF
+    byte  m_buffer[0x4097];         // +0x638 .. +0x46CE (dword-aligned to +0x46D0)
     dword m_used;                   // +0x46D0
     dword m_building;               // +0x46D4
     dword m_selectedType;           // +0x46D8
-    dword m_fieldIndex;             // +0x46DC
+    int   m_fieldIndex;             // +0x46DC
 };
 
 #include "ACTION_EDITOR_data.h"

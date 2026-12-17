@@ -51,16 +51,17 @@ dword ACTION_EDITOR::Init(void * api)
     m_rect0.bottom = 1.0 - m_lineHeight * 2.0;
     m_rect0.top = m_lineHeight;
     m_628 = 0;
-    m_actionList = BuildActionList(-1, m_rect0, aResourceAction, aAct);
+    m_actionList = -1;
+    m_actionList = BuildActionList(m_actionList, m_rect0, aResourceAction, aAct);
 
     m_rect1 = m_rect0;
-    m_rect1.left = 0.25f;
+    m_rect1.left = m_rect0.right;
     m_rect1.right = 0.75f;
     m_contentList = -1;
     m_contentList = BuildActionContent(NULL);
 
     m_rect2 = m_rect0;
-    m_rect2.left = 0.75f;
+    m_rect2.left = m_rect1.right;
     m_rect2.right = 1.0f;
 
     m_rect3 = m_rect1;
@@ -71,8 +72,6 @@ dword ACTION_EDITOR::Init(void * api)
 
     m_rightList = -1;
     memset(m_buffer, 0, sizeof(m_buffer));
-    m_46CC = 0;
-    m_46CE = 0;
     m_used = 0;
     BuildCommands();
     return 1;
@@ -220,7 +219,7 @@ switch (reserved)
                 BuildWizard();
                 {
                     char * format = g_types[m_selectedType].format;
-                    if ((int)strlen(format) <= (int)++m_fieldIndex)
+                    if (++m_fieldIndex >= (int)strlen(format))
                         BuildObjects();
                 }
                 break;
@@ -234,7 +233,7 @@ switch (reserved)
                 m_used += len;
                 BuildWizard();
                 char * format = g_types[m_selectedType].format;
-                if ((int)strlen(format) <= (int)++m_fieldIndex)
+                if (++m_fieldIndex >= (int)strlen(format))
                     BuildObjects();
                 else if (format[m_fieldIndex] == 'l')
                 {
@@ -290,6 +289,14 @@ switch (reserved)
         {
             switch (m_mode)
             {
+            case 4:
+            {
+                cursor += 4;
+                int value = atol((char *)cursor);
+                *(dword *)(m_buffer + m_used) = value;
+                m_used += 4;
+                break;
+            }
             case 6:
             {
                 dword len = *(dword *)cursor;
@@ -298,24 +305,16 @@ switch (reserved)
                 memcpy(m_buffer + m_used, cursor + 4, len);
                 m_used += len;
                 BuildWizard();
-                char * format = g_types[m_selectedType].format;
-                if ((int)strlen(format) <= (int)++m_fieldIndex)
+                int formatLen = (int)strlen(g_types[m_selectedType].format);
+                int fieldIdx = ++m_fieldIndex;
+                if (fieldIdx >= formatLen)
                     BuildObjects();
-                break;
+                return 0;
             }
-            case 4:
-            {
-                cursor += 4;
-                int value = atol((char *)cursor);
-                *(dword *)(m_buffer + m_used) = value;
-                m_used += 4;
-                BuildWizard();
-                char * format = g_types[m_selectedType].format;
-                if ((int)strlen(format) <= (int)++m_fieldIndex)
-                    BuildObjects();
-                break;
+            default:
+                return 0;
             }
-            }
+            break;
         }
         return 0;
 
@@ -334,19 +333,17 @@ switch (reserved)
         return 0;
 
     case 0x1F40:
-    {
         *(dword *)(m_buffer + m_used) = *(dword *)cursor;
         m_used += 4;
         memcpy(m_buffer + m_used, cursor + 4, 0x48);
         m_used += 0x48;
-        BuildWizard();
-        char * format = g_types[m_selectedType].format;
-        if ((int)strlen(format) <= (int)++m_fieldIndex)
-            BuildObjects();
-        return 0;
-    }
+        break;
     }
 
+    BuildWizard();
+    char * format = g_types[m_selectedType].format;
+    if (++m_fieldIndex >= (int)strlen(format))
+        BuildObjects();
     return 0;
 }
 
@@ -411,7 +408,7 @@ long ACTION_EDITOR::BuildActionList(long old, RECT_F rect, char * dir,
     WIN32_FIND_DATAA findData;
     HANDLE hFind = FindFirstFileA(FileName, &findData);
     if (hFind == INVALID_HANDLE_VALUE)
-        return 0;
+        return (long)hFind;
 
     strcpy(FileName, findData.cFileName);
     FileName[strlen(FileName) - trim] = 0;
@@ -446,11 +443,8 @@ long ACTION_EDITOR::BuildActionContent(char * name)
     char FileName[256];
     RECT_F rect;
     HANDLE hFile;
-    DWORD fileSize;
+    int fileSize;
     DWORD bytesRead;
-    int remaining;
-    int next;
-    char * text;
     dword * used;
 
     if (m_contentList > 0)
@@ -472,25 +466,23 @@ long ACTION_EDITOR::BuildActionContent(char * name)
                             OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
         if (hFile != INVALID_HANDLE_VALUE)
         {
-            fileSize = GetFileSize(hFile, NULL);
-            if (fileSize != (DWORD)-1)
+            fileSize = (int)GetFileSize(hFile, NULL);
+            if (fileSize != -1)
             {
-                remaining = (int)fileSize;
-                if (remaining > 0)
+                if (fileSize > 0)
                 {
                     used = &m_used;
                     do
                     {
                         ReadFile(hFile, used, 4, &bytesRead, NULL);
                         ReadFile(hFile, m_buffer, *used, &bytesRead, NULL);
-                        next = remaining - 4 - (int)*used;
-                        text = FormatAction();
+                        fileSize += -4 - (int)*used;
+                        char * text = FormatAction();
                         (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_contentList,
                                                m_04, g_fmtS_contentItem,
                                                strlen(text) + 1, text);
-                        remaining = next;
                     }
-                    while (next > 0);
+                    while (fileSize > 0);
                 }
                 m_used = 0;
             }
@@ -506,45 +498,47 @@ void ACTION_EDITOR::LoadActionRecord(char * name, int index)
     HANDLE hFile;
     DWORD bytesRead;
     int size;
-    int current;
+    int current = 0;
     dword * used;
 
-    if (!name)
-        return;
-    wsprintfA(FileName, aResourceAction_3, name);
-    strcat(FileName, ".act");
-    hFile = CreateFileA(FileName, GENERIC_READ, FILE_SHARE_READ, NULL,
-                        OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
-    if (hFile == INVALID_HANDLE_VALUE)
-        return;
-    size = (int)GetFileSize(hFile, NULL);
-    if (size != -1)
+    if (name)
     {
-        current = 0;
-        if (size > 0)
+        wsprintfA(FileName, aResourceAction_3, name);
+        strcat(FileName, ".act");
+        hFile = CreateFileA(FileName, GENERIC_READ, FILE_SHARE_READ,
+                            NULL, OPEN_EXISTING,
+                            FILE_ATTRIBUTE_NORMAL, NULL);
+        if (hFile != INVALID_HANDLE_VALUE)
         {
-            used = &m_used;
-            while (1)
+            size = (int)GetFileSize(hFile, NULL);
+            if (size != -1)
             {
-                ReadFile(hFile, used, 4, &bytesRead, NULL);
-                ReadFile(hFile, m_buffer, *used, &bytesRead, NULL);
-                size += -4 - (int)*used;
-                if (current == index)
-                    break;
-                ++current;
-                if (size <= 0)
+                if (size > 0)
+                {
+                    used = &m_used;
+                    while (1)
+                    {
+                        ReadFile(hFile, used, 4, &bytesRead, NULL);
+                        ReadFile(hFile, m_buffer, *used, &bytesRead, NULL);
+                        size += -4 - (int)*used;
+                        if (current == index)
+                            break;
+                        ++current;
+                        if (size <= 0)
+                        {
+                            m_used = 0;
+                            break;
+                        }
+                    }
+                }
+                else
                 {
                     m_used = 0;
-                    break;
                 }
             }
-        }
-        else
-        {
-            m_used = 0;
+            CloseHandle(hFile);
         }
     }
-    CloseHandle(hFile);
 }
 
 int ACTION_EDITOR::BuildWizard()
@@ -595,6 +589,7 @@ int ACTION_EDITOR::BuildObjects()
         VAPI_CMD_OF(m_api)(m_api, 12, 0, m_rightList, 0);
 
     RECT_F rect = m_rect2;
+    m_mode = 1;
     m_rightList = m_api->v35(aWsList_2, 0x200, 0);
     (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_rightList, m_04, g_fmtL_0770, 7);
     (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_rightList, m_04, aS_18, 0x10, &rect);
@@ -772,8 +767,7 @@ void ACTION_EDITOR::BuildDialogNodes()
                 int header[66];
                 DWORD bytesRead;
                 ReadFile(h, header, 0x108, &bytesRead, NULL);
-                int count = header[0];
-                for (int i = 0; i < count; ++i)
+                for (int i = 0; i < header[0]; ++i)
                 {
                     byte record[0x894];
                     ReadFile(h, record, 0x894, &bytesRead, NULL);
@@ -827,16 +821,14 @@ void ACTION_EDITOR::BuildDialogLinks()
                     int header[66];
                     DWORD bytesRead;
                     ReadFile(h, header, 0x108, &bytesRead, NULL);
-                    int count = header[0];
-                    for (int i = 0; i < count; ++i)
+                    for (int i = 0; i < header[0]; ++i)
                     {
                         byte record[0x894];
                         ReadFile(h, record, 0x894, &bytesRead, NULL);
                         if (strcmp((char *)(record + 4), linkName) == 0)
                         {
-                            int n = *(dword *)record;
                             char * entry = (char *)(record + 0x50);
-                            for (int j = 0; j < n; ++j)
+                            for (int j = 0; j < (int)*(dword *)record; ++j)
                             {
                                 (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_rightList,
                                                        m_04, aS_42,
