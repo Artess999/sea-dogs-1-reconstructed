@@ -1,32 +1,33 @@
-# MAN - first round record
+# MAN - reconstruction record
 
-Status: **IN PROGRESS** (2026-12-17). First pass done: **32/32** catalogue
-module bodies implemented and matched (`Implemented == function_count`);
-`datacmp` **53 variables / 0 issues**; `verexp` empty; all **5 vtables 100%**;
-PE missed-method audit carries 0 blind procedures, 0 unexplained gaps and 0
-strong structure-only starts. Twenty-three rows are raw-exact plus one
-effective `100.00%*` row (`LoadActions` 96.14 raw); eight rows remain open
-compiler codegen tie-breaks (loop-base choice, x87/register scheduling, stack
-slot colouring, tail-merge/branch layout). Every reference call, switch arm,
-field offset, string, event and data byte is present.
+Status: **IN PROGRESS** (2026-12-17). Second pass raises `reccmp --nolib`
+Accuracy/Progress from **91.99%** to **95.67%** with **32/32** module bodies
+implemented (`Implemented == function_count`), `datacmp` **20 variables / 0
+issues** after moving compiler literal-pool constants out of source globals,
+`verexp` empty, all **5 vtables 100%**, and a clean PE missed-method audit
+(0 blind, 0 unexplained gaps, 0 strong structure-only starts). Twenty-four
+rows are raw 100% plus one effective `100.00%` row (`LoadActions` 96.14 raw);
+seven rows remain open compiler codegen tie-breaks (x87/register scheduling,
+stack-slot colouring, branch layout, constant hoisting). Every reference call,
+switch arm, field offset, string, event and data byte is present.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **91.99%**, Progress **91.99%**, Implemented **100.00% (32 / 32)** |
-| exact rows | **23 / 32** raw 100% + `MAN::LoadActions` effective `100.00%*` (raw JSON 0.9614) + **5 / 5** vtables at 100.00%; 8 open rows listed below |
-| `reccmp-datacmp --all --verbose` | **53 variables, 0 issues** (20 `.data` globals + 33 `.rdata` constants, all MATCH); 87 `STRING` markers cover the module literal block |
+| `reccmp --nolib` | Accuracy **95.67%**, Progress **95.67%**, Implemented **100.00% (32 / 32)** |
+| exact rows | **24 / 32** raw 100% + `MAN::LoadActions` effective `100.00%*` (raw JSON 0.9614) + **5 / 5** vtables at 100.00%; 7 open rows listed below |
+| `reccmp-datacmp --all --verbose` | **20 variables, 0 issues** (all remaining `.data` globals MATCH); 87 `STRING` markers cover the module literal block; 33 `.rdata` constants are compiler literal-pool entries emitted from numeric literals, not named globals |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `MAN_BASE` `0x1000c0c0`, `Entity` `0x1000c0ec`, `MAN_IDF` `0x1000c110`, `MAN` `0x1000c118`, `MAN_CORE` `0x1000c144` |
-| `.text` | ref virtual **`0xa60c`**, accepted/analysis **`0xa478`**; analysis parity `.text 0xa478` on both sides (`python tools\reccmp\build_debug_vc6.py --target MAN --skip-build`) |
+| `.text` | ref virtual **`0xa60c`**, accepted/analysis **`0xa528`**; analysis parity `.text 0xa528` on both sides |
 | `.rdata` | ref **`0xadc`**, accepted **`0xaec`**, analysis **`0xb0c`** (debug-directory shift `0x1c` at `0x1000c0c0` plus 4-byte alignment before constants); module block `0x1000c0c0..0x1000c21c`: accepted vtables sit at the reference addresses/order (slots differ only in relocated function addresses; all 5 tables 100% by symbol), constants `0x1000c170..0x1000c21c` are byte-identical to ref, analysis constants at `0x1000c190..0x1000c23c` are byte-identical |
 | `.data` | ref virtual **`0x2598`**, accepted/analysis **`0x2558`**; module initialized block **`0x1000d030..0x1000d447`** (`0x418` bytes) is byte-identical to ref, including all literal strings, dead controls/model globals, month pointer table/names and date format; remaining delta is CRT closure |
-| `.reloc` | ref **`0xaec`**, accepted/analysis **`0xa6e`** |
+| `.reloc` | ref **`0xaec`**, accepted/analysis **`0xa72`** |
 | toolchain | VS6 **SP3** `C2` 12.00.**8447**, `CL` 12.00.8168, `C1`/`C1XX` 12.00.8472, `LINK` 6.00.8447 + RTM `VC98\LIB`, `/ML`; module objects `0x0b/8447` x5 + RTM CRT `0xa1fe8` 8168; Rich **LIB-DIFF** (ref 8 entries / ours 7; ref-only `0x0c1c7b` product 12 build 7291 x1; count diffs `0x10000` 50/48, `0xa1fe8` 77/74, `0xe1c83` 15/14; module objects 5/5 match) |
 | target row | `tools/recon/targets.json`: `cflags` `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]`; `/Ob2` is reference-required so `MAN_IDF`'s scalar deleting destructor inlines its destructor body (100% instead of a call) |
-| source layout | five TUs: `a_base.cpp` (dead controls globals, `CreateEntity`, `MAN_BASE`), `b_idf.cpp` (`MAN_CONTROLS::Find`, `MAN_IDF`), `c_man.cpp` (`MAN` ctor, `Execute`, `Init`, `ProcessMessage`, `f5`), `d_logic.cpp` (`Update`, `CheckCollision`, `Realize`, `LoadActions`, `LoadSnd`), `e_data.cpp` (month/date globals and 33 constants in reference order) |
-| analysis parity | `.text 0xa478 bytes on both sides` (`python tools\reccmp\build_debug_vc6.py --target MAN --skip-build`) |
+| source layout | five TUs: `a_base.cpp` (dead controls globals, `CreateEntity`, `MAN_BASE`), `b_idf.cpp` (`MAN_CONTROLS::Find`, `MAN_IDF`), `c_man.cpp` (`MAN` ctor, `Execute`, `Init`, `ProcessMessage`, `f5`), `d_logic.cpp` (`Update`, `CheckCollision`, `Realize`, `LoadActions`, `LoadSnd`), `e_data.cpp` (month/date `.data` globals only; numeric literals emit the `.rdata` constant pool) |
+| analysis parity | `.text 0xa528 bytes on both sides` (`python tools\reccmp\build_debug_vc6.py --target MAN --skip-build`) |
 | structure audit | module code range `0x10001000..0x10004b00` (first module `FUNCTION` to first `LIBRARY` `??3` at `0x10004b00`): no `code` span, `structure_only_strong` empty; two 1-byte `unclassified` spans at `0x100020d3` and `0x10002503` are documented switch-table pointer bytes (see Audit evidence); all other spans are CRT/library at `>= 0x10004b00` |
 | `blindspots` | 198 procedures loaded, 194 annotated at start / 2 interior-only / 2 documented-unannotated, **0 blind**, **`gap-unexplained: 0` (0 with non-padding bytes)**, Ghidra 171 procedures / 169 same-start / 29 IDA-only / **0 Ghidra-only**; 6 outside-IDA starts, **0 strong** (4 module switch-table bases `0x100020c4`, `0x100024e8`, `0x10003dac`, `0x10003db8` + CRT tables `0x10006721`, `0x100097af`) |
 | annotations lint | `annotations_lint.py reccmp\annotations\MAN.cpp --strict` clean (exit 0) |
@@ -54,13 +55,15 @@ The 16 IDA `unknown` rows are:
   plus padding) and `0x10003e74` (tail of `MAN::Realize`'s byte table up to
   `0x10003eef`, followed by the real `MAN::Execute` stub at `0x10003ef0`).
 
-The catalogue has **32 FUNCTION**, **166 LIBRARY**, **53 GLOBAL**, **87
+The catalogue has **32 FUNCTION**, **166 LIBRARY**, **20 GLOBAL**, **87
 STRING** and **5 VTABLE** markers. `MAN::f5` is catalogued at its true start
 `0x10002150`; the IDA row at `0x10002153` is documented in the catalogue
 notes. Strings in `.data` are compiler literals referenced directly from
-code and are documented with `STRING` markers; the 53 `GLOBAL` markers cover
-the 20 initialized `.data` globals and 33 `.rdata` constants compared by
-`datacmp`.
+code and are documented with `STRING` markers; the 20 `GLOBAL` markers cover
+the initialized `.data` globals compared by `datacmp`. The 33 `.rdata`
+constant-pool entries are compiler-emitted from numeric literals, so they
+are not catalogued as named globals; reccmp resolves the literal operand by
+value directly.
 
 ### Function map
 
@@ -76,7 +79,7 @@ the 20 initialized `.data` globals and 33 `.rdata` constants compared by
 | 0x100010b0 | `MAN_BASE::Set6` six floats into `m_value` | `?Set6@MAN_BASE@@UAEKMMMMMM@Z` | 100 |
 | 0x10001100 | `MAN_BASE::SetValue` | `?SetValue@MAN_BASE@@UAEKKM@Z` | 100 |
 | 0x10001120 | `MAN_BASE::f4` (`mov eax,1; ret 8`) | `?f4@MAN_BASE@@UAEKKK@Z` | 100 |
-| 0x10001130 | `MAN_CONTROLS::Find`: 96-entry stride-0x14 lookup | `?Find@MAN_CONTROLS@@QAEHHH@Z` | 77.78 |
+| 0x10001130 | `MAN_CONTROLS::Find`: 96-entry stride-0x14 lookup | `?Find@MAN_CONTROLS@@QAEHHH@Z` | 100 |
 | 0x10001160 | `MAN_IDF` ctor | `??0MAN_IDF@@QAE@XZ` | 100 |
 | 0x100011b0 | `MAN_IDF` scalar deleting destructor (inlined dtor body) | `??_EMAN_IDF@@UAEPAXI@Z` | 100 |
 | 0x10001230 | `MAN_IDF::~MAN_IDF` | `??1MAN_IDF@@UAE@XZ` | 100 |
@@ -90,11 +93,11 @@ the 20 initialized `.data` globals and 33 `.rdata` constants compared by
 | 0x10001750 | `MAN::MAN` ctor | `??0MAN@@QAE@XZ` | 100 |
 | 0x10001780 | shared `Entity` scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
 | 0x100017a0 | `MAN::Init` | `?Init@MAN@@UAEKPAX@Z` | 95.01 |
-| 0x10001a80 | `MAN::ProcessMessage(MESSAGE *)` | `?ProcessMessage@MAN@@UAEKPAUMESSAGE@@@Z` | 74.00 |
-| 0x10002150 | `MAN::f5(DWORD,DWORD,DWORD)` | `?f5@MAN@@UAEKKKK@Z` | 50.83 |
-| 0x10002520 | `MAN::Update(int)` | `?Update@MAN@@QAEXH@Z` | 60.31 |
-| 0x100029b0 | `MAN::CheckCollision` | `?CheckCollision@MAN@@QAEXXZ` | 27.91 |
-| 0x100031a0 | `MAN::Realize(DWORD)` | `?Realize@MAN@@UAEKK@Z` | 63.34 |
+| 0x10001a80 | `MAN::ProcessMessage(MESSAGE *)` | `?ProcessMessage@MAN@@UAEKPAUMESSAGE@@@Z` | 82.02 |
+| 0x10002150 | `MAN::f5(DWORD,DWORD,DWORD)` | `?f5@MAN@@UAEKKKK@Z` | 63.08 |
+| 0x10002520 | `MAN::Update(int)` | `?Update@MAN@@QAEXH@Z` | 80.92 |
+| 0x100029b0 | `MAN::CheckCollision` | `?CheckCollision@MAN@@QAEXXZ` | 62.92 |
+| 0x100031a0 | `MAN::Realize(DWORD)` | `?Realize@MAN@@UAEKK@Z` | 83.15 |
 | 0x10003ef0 | `MAN::Execute` stub (`mov eax,1; ret 4`) | `?Execute@MAN@@UAEKK@Z` | 100 |
 | 0x10003f00 | `MAN::LoadActions` | `?LoadActions@MAN@@QAEXPBD@Z` | 96.14 (`100.00%*`) |
 | 0x10004980 | `MAN::LoadSnd` | `?LoadSnd@MAN@@QAEXPBD@Z` | 100 |
@@ -138,69 +141,87 @@ the 20 initialized `.data` globals and 33 `.rdata` constants compared by
   table `d398`; month names `d3c8..d433`; `g_dateFormat` `d434` (17 bytes)
   ending at `d444` plus 3 alignment bytes to `d447`.
 - Module `.rdata` constants `0x1000c170..0x1000c21c` (33 float/double
-  globals) are declared in `e_data.cpp` in reference order; bit-exact double
-  values for the truncated constants (`g_d_0091`, `g_d_0395`, `g_d_0275`,
-  `g_d_0285`, `g_f_00001`) were recovered from the reference bytes.
+  literal-pool entries) are compiler-emitted from numeric literals in
+  first-use order; `e_data.cpp` holds only the month/date `.data` globals.
+  Bit-exact double/float values in the source reproduce the reference bytes;
+  accepted `.rdata` constants are byte-identical to the reference.
 
 ## Residues (compiler codegen, all statements present)
 
-A scripted Capstone call-site comparison (direct call targets by symbol and
-indirect vtable slot offsets, accounting for IAT address order in the
-analysis build) shows every reference call target/offset present in each
-residual body. The open rows are codegen tie-breaks only:
+Every reference call target/offset, field write, branch and switch arm is
+present in each residual body. The seven open rows are compiler codegen
+tie-breaks:
 
-1. **`MAN_CONTROLS::Find` 77.78**: the reference walks the array with its
-   loop register based at `entry+0x0C` (`add ecx,0x110`, comparing
-   `[ecx-0xC]`, `[ecx]`, `[ecx+4]`); ours bases the same pointer at
-   `entry+0x10` (`add ecx,0x114`, comparing `[ecx-0x10]`, `[ecx-4]`,
-   `[ecx]`). The two comparisons and match branch order are identical.
-2. **`MAN_IDF::Open` 94.44**: same four calls (`CreateFileA`,
-   `SetFilePointer`, `ReadFile`, `LoadIndex`) and same failure paths; only
-   the shared return-0 block/`xor eax,eax` layout around the `LoadIndex`
-   failure differs (the same early-return residue as the sibling IDFs).
-3. **`MAN::Init` 95.01**: all 10 vtable calls match (slots `0x74`, `0x7C`,
+1. **`MAN_IDF::Open` 94.44**: same four calls (`CreateFileA`,
+   `SetFilePointer`, `ReadFile`, `LoadIndex`) and same early-return failure
+   paths; the second `if (!m_hFile)` test is laid out `test/jne` inline
+   whereas the reference routes its second and `ReadFile` failures through a
+   shared out-of-line return-0 block (`test/jz`). All return blocks and
+   `xor eax,eax` semantics match.
+2. **`MAN::Init` 95.01**: all 10 vtable calls match (slots `0x74`, `0x7C`,
    `0xA8`, `0xB8`, `0xC8` x2, `0xEC` x2, `0xF0`, `0xF8`) and all
-   fields/events match; remaining diff is store scheduling and register
-   allocation around the `toolbarB` event and `m_22C74` / `m_22478` stores.
-4. **`MAN::ProcessMessage` 74.00**: all 19 call sites/slots match
+   fields/events match. Remaining diff is store scheduling/register
+   allocation around the `toolbarB` event, the duplicated `m_22C74=0`
+   stores (ours dead-store-eliminates the first before the event call,
+   reference keeps both) and the `-2` temporary load.
+3. **`MAN::ProcessMessage` 82.02**: all 19 call sites/slots match
    (`LoadActions`, `LoadSnd`, `_sprintf`, `__strcmpi`, vcall slots `0x18`,
    `0x20`, `0x4C`, `0x50`, `0x54`, `0x5C` x2, `0x8C` x3, `0xA0`, `0xA8`,
-   `0xB8` x3); all message arms (`9100/9111/9191/9211/3026/1919/23/2025`
-   plus default), payload cursor increments, string fields and switch
-   tables are present. Remaining diff is frame/register scheduling and
-   branch-layout arrangement of the same decision tree.
-5. **`MAN::f5` 50.83**: all 6 calls (`MAN_CONTROLS::Find` x2 and vcall slots
-   `0x84`, `0xA8`, `0xB8`, `0x138`) and both switch tables match; our
-   compiler lays out the outer `switch(msg)` as a compare tree rather than
-   the reference's `sub/dec/sub` chain and chooses different GP/x87
-   registers. Every handler and field write is present.
-6. **`MAN::Update` 60.31**: all 7 calls (`_rand`, `_srand`, `GetTickCount`
-   via the IAT, and vcall slots `0xA0`, `0xA8`, `0xAC`, `0xB8`) match; the
-   reference's x87 expression order and loop/stack-slot colouring differ
-   around the position/angle integration block.
-7. **`MAN::CheckCollision` 27.91**: the five `v32` calls through slot
-   `0x80`, the seven oriented probe vector pairs, the `v26/v27` counter and
-   all six movement/angle adjustment branches match the reference
-   pseudocode. The low score is stack-slot colouring (`0x98` frame), x87
-   expression order and branch layout; no statement is missing. This is the
-   largest codegen residue of the module.
-8. **`MAN::Realize` 63.34**: reference emits 16 call instructions, ours 15
-   because the compiler tail-merges the `GetAsyncKeyState` arm's
-   `m_service2->v23(m_22C70,(float)old)` with the reverse-action arm at one
-   shared call site; all five dynamic `v23` paths (start==end, key branch,
-   action 334, increment and decrement), `Update`, `rand`,
-   `CheckCollision`, `GetAsyncKeyState`, all four `v46` (slot `0xB8`), two
-   `v42` (slot `0xA8`), one `v01` (slot `0x4`) and all five dynamic `v23`
-   (slot `0x5C`) paths, and all switch tables are present. Other differences
-   are x87/store scheduling and branch layout.
-9. **`MAN::LoadActions` 96.14 raw / `100.00%*` effective**: rewriting the
-   loops as `while (1) { if (cond) break; ... }` produced the reference's
-   unrotated loop layout and reduced the diff to swapped callee-saved roles:
-   ref uses `ebx = this+0x170` (`m_idf`) and `ebp = record`, ours uses
-   `ebp = m_idf` and `ebx = record`. All 12 calls (`Open` via slot 4,
-   6 `FindField`, 4 `sscanf`, `Close`) match; only register roles differ.
+   `0xB8` x3). Rewriting the outer message dispatch as one `switch` and
+   aligning the coordinate/`m_value[]` store order raised the row from
+   74.00 to 82.02. Remaining diff is register role assignment (ours keeps
+   `esi=0` live across the coordinate block and spills the 30-iteration
+   `cam_city` counter; reference uses `esi` as the counter and pushes
+   immediate zeros) plus `m_22C78` float copies lowered as integer moves
+   instead of x87 `fld/fst`.
+4. **`MAN::f5` 63.08**: all 6 calls (`MAN_CONTROLS::Find` x2 and vcall slots
+   `0x84`, `0xA8`, `0xB8`, `0x138`) and both switch tables match; every
+   handler and field write is present, and case 2's field was corrected from
+   `m_22F04` to `m_22EFC` (both `0x100` and `0x101`). Remaining diff is
+   constant-hoisting and register choice: our compiler caches literal `1`
+   in `ebp` across the `0x100` handler (`mov ebp,1; push ebp`, later
+   `mov [field],ebp`) whereas the reference passes/immediates `1` each time
+   and uses `ebx=0`; the case `idx` subtraction also differs (`sub`/`add`
+   encoding) and the outer dispatch/return epilogues differ. Removing the
+   `result` local, rewriting the `0x101` cases as a switch, and fixing case
+   2 improved 50.83 -> 63.08.
+5. **`MAN::Update` 80.92**: all 7 calls (`_rand`, `_srand`, `GetTickCount`
+   via the IAT, and vcall slots `0xA0`, `0xA8`, `0xAC`, `0xB8`) match.
+   Correcting the `m_positions[]` indices (many were off by one/two),
+   inverting `if (fabs(v11) < 0.25f)` to put the reference branch inline, and
+   reusing the angle expressions raised 60.31 -> 80.92. Remaining diff is
+   x87/stack-slot scheduling and the initial distance expression's x87
+   stack order (`dx`/`dz` evaluation); all field offsets and stores now
+   match.
+6. **`MAN::CheckCollision` 62.92**: the five `v32` calls through slot
+   `0x80`, all seven oriented probe vector pairs, and the movement/angle
+   branches match the reference pseudocode. Our frame is `0x74` vs ref
+   `0x98`: the reference keeps all scalar/call-result locals in distinct
+   slots plus three unused 8-byte gaps, while our compiler colours/disposes
+   disjoint lifetimes (`v55/v58`, `v56/v57`, no `v66` slot), shifting every
+   stack operand; its `v56` division is also kept in x87 instead of stored
+   and reloaded. Local declaration reordering and explicit casts did not
+   change the reference layout; byte-identity here would require matching
+   the compiler's spill/colouring decisions. This is the largest codegen
+   residue.
+7. **`MAN::Realize` 83.15**: rewriting the loop action/state switches and
+   direct ring accesses to match the reference source structure raised
+   63.34 -> 83.15; all 16/15 call paths (`Update`, `rand`,
+   `CheckCollision`, `GetAsyncKeyState`, four `v46` slot `0xB8`, two `v42`
+   slot `0xA8`, one `v01` slot `0x4`, five `v23` slot `0x5C` paths, plus the
+   shared/tail-merged reverse-action `v23`) and all switch tables are
+   present. Remaining diff is x87/register scheduling (e.g. `fimul` ordering
+   in the speed table and `ecx/edx` choices) and the tail-merged call site.
+8. **`MAN::LoadActions` 96.14 raw / `100.00%*` effective**: loops use
+   `while (1) { if (cond) break; ... }` to match the reference unrotated
+   layout; all 12 calls (`Open` via slot 4, 6 `FindField`, 4 `sscanf`,
+   `Close`) match, only callee-saved roles differ (`ebx = this+0x170`,
+   `ebp = record` in ref). Reported as effective `100.00%*`.
 
-All other 23 function rows are raw 100%, and every vtable table is 100%.
+All other 24 function rows are raw 100% (including `MAN_CONTROLS::Find`,
+fixed by iterating `m_entries[i]` directly instead of an `entry *` local so
+the induction pointer bases at `m_0C` with `add ecx,0x110`), and every
+vtable table is 100%.
 
 ## Audit evidence
 
@@ -236,9 +257,10 @@ All other 23 function rows are raw 100%, and every vtable table is 100%.
   and Realize's switch tables `0x10003dac..0x10003eef` between
   `0x10003dab` and the `MAN::Execute` stub at `0x10003ef0`.
 - Data verification: `.data` module block `0x1000d030..0x1000d447` and
-  `.rdata` constants are byte-for-byte equal to the reference in both
-  accepted and analysis builds; `datacmp` reports all 53 `GLOBAL` variables
-  MATCH with 0 issues; `verexp` empty; `reccmp-vtable` 5 tables 100%.
+  `.rdata` constants `0x1000c170..0x1000c21c` are byte-for-byte equal to the
+  reference in the accepted build; `datacmp` reports all 20 `GLOBAL`
+  variables MATCH with 0 issues; `verexp` empty; `reccmp-vtable` 5 tables
+  100%.
 - `ref_inventory.py --check-catalogue reccmp\annotations\MAN.cpp`: module
   bodies 18, marked 198, no missing module body;
   `annotations_lint.py reccmp\annotations\MAN.cpp --strict` clean.

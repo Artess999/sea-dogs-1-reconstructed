@@ -123,62 +123,20 @@ dword MAN::ProcessMessage(MESSAGE * message)
 
     MAN_PAYLOAD_CURSOR cur = { &message->reserved };
     MESSAGE_HEAD head = message->head;
-    dword type = head.type;
+    int type = (int)head.type;
 
-    if (type > 3026)
+    switch (type)
     {
-        switch (type)
-        {
-        case 9100:
-            m_22E90 = 0.0f;
-            m_22E94 = 1;
-            m_22C20 = 0;
-            m_22C24 = 0;
-            m_22E4C = 0;
-            return 1;
-        case 9111:
-            m_22E90 = 0.0f;
-            m_22E94 = 0;
-            return 1;
-        case 9191:
-            m_22CB8 = 0;
-            m_22C9F = 0;
-            return 1;
-        case 9211:
-            m_22EEC = cur.words[0];
-            m_22EF0 = 0.0f;
-            m_22EE8 = m_model->angle;
-            m_22E94 = 1;
-            m_22E98 = 1;
-            return 1;
-        default:
-            return 1;
-        }
-    }
-    else if (type == 3026)
+    case 3:
+        return 1;
+    case 23:
+        m_model->angle = m_model->angle + 3.1415927f;
+        return 1;
+    case 1919:
+        m_22C74 = cur.words[0];
+        return 1;
+    case 2025:
     {
-        m_model->x = m_158;
-        m_model->z = m_15C;
-        m_model->angle = m_160;
-        return 1;
-    }
-    else if (type <= 1919)
-    {
-        if (type == 1919)
-        {
-            m_22C74 = cur.words[0];
-            return 1;
-        }
-        if (type == 23)
-        {
-            m_model->angle = m_model->angle + g_pi;
-            return 1;
-        }
-        return 1;
-    }
-    else if (type != 2025)
-        return 1;
-
     dword len = cur.words[0];
     cur.words += 1;
     m_22EE4 = 0;
@@ -259,14 +217,14 @@ dword MAN::ProcessMessage(MESSAGE * message)
     m_model->z = m_22C78.f;
     m_22C78.w = cur.words[0];
     cur.words += 1;
-    m_model->angle = m_22C78.f;
     dword p5 = cur.words[0];
     m_22CB4 = p5;
     m_7C = p5;
+    m_model->angle = m_22C78.f;
     m_value[4] = m_22C78.f;
     m_value[0] = m_model->x;
-    m_value[1] = m_model->y;
     m_value[2] = m_model->z;
+    m_value[1] = m_model->y;
 
     m_service2->v23(m_2246C, 1.0f);
 
@@ -285,14 +243,45 @@ dword MAN::ProcessMessage(MESSAGE * message)
     m_api->v46(0x0E, m_api->v35("shadow", 4, 0), m_id, "ll",
                m_modelId, m_22C54);
 
-    return 1;
+        return 1;
+    }
+    case 3026:
+        m_model->x = m_158;
+        m_model->z = m_15C;
+        m_model->angle = m_160;
+        return 1;
+    case 9100:
+        m_22E90 = 0.0f;
+        m_22E94 = 1;
+        m_22C20 = 0;
+        m_22C24 = 0;
+        m_22E4C = 0;
+        return 1;
+    case 9111:
+        m_22E90 = 0.0f;
+        m_22E94 = 0;
+        return 1;
+    case 9191:
+        m_22CB8 = 0;
+        m_22C9F = 0;
+        return 1;
+    case 9211:
+        m_22EEC = cur.words[0];
+        m_22EF0 = 0.0f;
+        m_22EE8 = m_model->angle;
+        m_22E94 = 1;
+        m_22E98 = 1;
+        return 1;
+    default:
+        return 1;
+    }
 }
 
 dword MAN::f5(dword msg, dword wParam, dword lParam)
 {
     float fade;
     m_api->v33(-1.0f, &fade);
-    if (fade == g_d_zero)
+    if (fade == 0.0)
         return 0;
 
     switch (msg)
@@ -320,20 +309,20 @@ dword MAN::f5(dword msg, dword wParam, dword lParam)
             }
             return 1;
         case 2:
-            m_22F04 = 0;
+            m_22EFC = 0;
             m_22CB8 = 1;
             return 1;
         case 3:
             m_api->v46(0x0B80, m_api->v42("land_sector", 0), 0, 0, 0);
             return 1;
         case 14:
-            m_model->angle -= g_f_063;
+            m_model->angle -= 0.062831856f;
             m_22F04 = 0;
             m_22ED4 = 0;
             m_22ED0 = 1;
             return 1;
         case 15:
-            m_model->angle += g_f_063;
+            m_model->angle += 0.062831856f;
             m_22F04 = 0;
             m_22ED0 = 0;
             m_22ED4 = 1;
@@ -346,25 +335,23 @@ dword MAN::f5(dword msg, dword wParam, dword lParam)
     {
         int idx = m_controls->Find(1, (int)wParam);
         idx -= 24;
-        if (idx == 0)
+        switch (idx)
         {
+        case 0:
             m_22C9F = 0;
             m_22E4C = 0;
             return 1;
-        }
-        if (idx == 1)
-        {
+        case 1:
             m_22CA1 = 0;
             m_22F00 = 0;
             return 1;
-        }
-        if (idx == 2)
-        {
-            m_22F04 = 0;
+        case 2:
+            m_22EFC = 0;
             m_22CB8 = 0;
             return 1;
+        default:
+            return 1;
         }
-        return 1;
     }
     case 0x200:
     {
@@ -375,12 +362,12 @@ dword MAN::f5(dword msg, dword wParam, dword lParam)
             m_224B8 = (float)x;
             m_224C4 = (float)y;
 
-            dword point[2];
+            int point[2];
             m_api->v78(point);
             m_224BC = (float)point[0];
             m_224C8 = (float)point[1];
-            m_224B4 = (m_224B8 - m_224BC) * g_f_00015;
-            m_224C0 = (m_224C4 - m_224C8) * g_f_00015;
+            m_224B4 = (m_224B8 - m_224BC) * 0.0015f;
+            m_224C0 = (m_224C4 - m_224C8) * 0.0015f;
 
             if (m_gameInfo->m_flagsA8 & 1)
                 m_224B4 = -m_224B4;
@@ -393,11 +380,11 @@ dword MAN::f5(dword msg, dword wParam, dword lParam)
 
         m_22ED0 = 0;
         m_22ED4 = 0;
-        if (m_224B4 != g_f_zero && m_224C0 != g_f_zero)
+        if (m_224B4 != 0.0f && m_224C0 != 0.0f)
             m_22F04 = 0;
-        if (m_224B4 > g_f_01)
+        if (m_224B4 > 0.1f)
             m_22ED0 = 1;
-        if (m_224B4 < g_f_neg01)
+        if (m_224B4 < -0.1f)
         {
             m_22ED4 = 1;
             return 1;

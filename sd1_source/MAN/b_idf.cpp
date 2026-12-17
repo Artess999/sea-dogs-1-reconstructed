@@ -7,9 +7,8 @@ int MAN_CONTROLS::Find(int type, int code)
 {
     for (int i = 0; i < 0x60; ++i)
     {
-        MAN_CONTROL_ENTRY * e = &m_entries[i];
-        if (e->m_00 == (dword)type &&
-            (e->m_0C == (dword)code || e->m_10 == (dword)code))
+        if (m_entries[i].m_00 == (dword)type &&
+            (m_entries[i].m_0C == (dword)code || m_entries[i].m_10 == (dword)code))
             return i;
     }
     return -1;

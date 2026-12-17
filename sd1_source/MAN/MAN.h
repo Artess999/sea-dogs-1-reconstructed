@@ -459,43 +459,6 @@ public:
 };
 
 // ---------------------------------------------------------------------------
-// Module constants (.rdata) in reference order.
-// ---------------------------------------------------------------------------
-extern const float  g_pi;           // 0x1000c170
-extern const float  g_f_063;        // 0x1000c174 0.062831856
-extern const float  g_f_neg01;      // 0x1000c178 -0.1
-extern const float  g_f_01;         // 0x1000c17c 0.1
-extern const float  g_f_zero;       // 0x1000c180 0.0
-extern const float  g_f_00015;      // 0x1000c184 0.0015
-extern const double g_d_zero;       // 0x1000c188 0.0
-extern const float  g_f_100;        // 0x1000c190 100.0
-extern const float  g_f_05236;      // 0x1000c194 0.52359879
-extern const float  g_f_pi2;        // 0x1000c198 1.5707964
-extern const float  g_f_03;         // 0x1000c19c 0.3
-extern const float  g_f_20944;      // 0x1000c1a0 2.0943952
-extern const double g_d_0091;       // 0x1000c1a8 0.091
-extern const double g_d_025;        // 0x1000c1b0 0.25
-extern const float  g_f_042;        // 0x1000c1b8 0.42
-extern const float  g_f_005236;     // 0x1000c1bc 0.052359879
-extern const float  g_f_0395;       // 0x1000c1c0 0.395
-extern const float  g_f_0375;       // 0x1000c1c4 0.375
-extern const float  g_f_06;         // 0x1000c1c8 0.6
-extern const double g_d_05;         // 0x1000c1d0 0.5
-extern const float  g_f_05;         // 0x1000c1d8 0.5
-extern const float  g_f_1;          // 0x1000c1dc 1.0
-extern const double g_d_0395;       // 0x1000c1e0 0.395
-extern const float  g_f_07854;      // 0x1000c1e8 0.78539819
-extern const double g_d_0375;       // 0x1000c1f0 0.375
-extern const double g_d_0275;       // 0x1000c1f8 0.275
-extern const double g_d_0285;       // 0x1000c200 0.285
-extern const float  g_f_2;          // 0x1000c208 2.0
-extern const float  g_f_007854;     // 0x1000c20c 0.078539819
-extern const float  g_f_00012;      // 0x1000c210 0.0012
-extern const float  g_f_00005;      // 0x1000c214 0.0005
-extern const float  g_f_0001;       // 0x1000c218 0.001
-extern const float  g_f_00001;      // 0x1000c21c 0.0001
-
-// ---------------------------------------------------------------------------
 // Dead controls strings and month names (.data globals).
 extern char g_s_controlsIni[26];
 extern char g_s_controlFmt[10];

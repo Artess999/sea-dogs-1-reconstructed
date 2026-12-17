@@ -12,8 +12,8 @@ void MAN::Update(int delta)
     if (m_22EE4)
         v20 = 0.32f;
 
-    m_22EF4 = g_f_100;
-    m_22EF8 = g_f_100;
+    m_22EF4 = 100.0f;
+    m_22EF8 = 100.0f;
     m_22E7C = 0;
     m_22E80 = 0;
     m_22E84 = 0;
@@ -36,7 +36,7 @@ void MAN::Update(int delta)
         float dx = m_value[0] - obj->x;
         float dz = m_value[2] - obj->z;
         float dist = (float)sqrt(dz * dz + dx * dx);
-        if (dist < g_f_042)
+        if (dist < 0.42f)
         {
             float v7 = obj->x - m_value[0];
             float v8 = obj->z - m_value[2];
@@ -45,34 +45,21 @@ void MAN::Update(int delta)
             float v21 = (float)(v7 * v10 + v8 * v9);
             double v11 = v7 * v9 - v8 * v10;
 
-            if (v21 < g_f_zero && m_22C7C <= g_f_zero)
+            if (v21 < 0.0f && m_22C7C <= 0.0f)
             {
                 m_22C7C = 0.0f;
                 m_22CA1 = 0;
                 m_22F00 = 0;
             }
-            if (v21 > g_f_zero)
+            if (v21 > 0.0f)
             {
-                if (fabs(v11) >= g_d_025)
+                if (fabs(v11) < 0.25)
                 {
-                    if (v11 < g_f_zero)
-                    {
-                        m_22E80 = 1;
-                        m_22E8C = 1;
-                    }
-                    if (v11 > g_f_zero)
-                    {
-                        m_22E7C = 1;
-                        m_22E8C = 1;
-                    }
-                }
-                else
-                {
-                    if (m_22C7C > g_f_zero)
+                    if (m_22C7C > 0.0f)
                     {
                         m_22E84 = 1;
-                        m_22E58 = g_f_1;
-                        m_22E54 = g_f_1;
+                        m_22E58 = 1.0f;
+                        m_22E54 = 1.0f;
                         m_22E8C = 1;
                         m_22C9F = 0;
                         m_22CB8 = 0;
@@ -84,6 +71,19 @@ void MAN::Update(int delta)
                     if (m_22E4C)
                         m_api->v46(0x2398, (dword)id, 0, 0);
                 }
+                else
+                {
+                    if (v11 < 0.0f)
+                    {
+                        m_22E80 = 1;
+                        m_22E8C = 1;
+                    }
+                    if (v11 > 0.0f)
+                    {
+                        m_22E7C = 1;
+                        m_22E8C = 1;
+                    }
+                }
             }
         }
         id = (int)m_api->v43();
@@ -91,118 +91,113 @@ void MAN::Update(int delta)
 
     MAN_ENTITY_OBJ * model = m_model;
     double sn = sin(model->angle);
-    float v25 = (float)(sn * g_d_0091);
+    float v25 = (float)(sn * 0.09099999815225601);
     double cs = cos(model->angle);
-    float v22 = (float)(cs * g_d_0091);
+    float v22 = (float)(cs * 0.09099999815225601);
 
-    float v26 = (float)(sin(model->angle + g_f_20944) * v20) + model->x + v25;
+    float v26 = (float)(sin(model->angle + 2.0943952f) * v20) + model->x + v25;
     m_positions[0] = v26;
-    float v23 = model->y + g_f_03;
+    float v23 = model->y + 0.3f;
     m_positions[1] = v23;
-    m_positions[9] = v23;
     m_positions[10] = v23;
+    m_positions[4] = v23;
     m_positions[13] = v23;
-    m_positions[19] = v23;
-    float v27 = (float)(cos(model->angle + g_f_20944) * v20) + v22 + model->z;
+    m_positions[16] = v23;
+    float v27 = (float)(cos(model->angle + 2.0943952f) * v20) + v22 + model->z;
     m_positions[2] = v27;
-    float v28 = (float)(sin(model->angle - g_f_pi2 - g_f_05236) * v20)
-                + model->x + v25;
-    m_positions[11] = v28;
-    float v29 = (float)(cos(model->angle - g_f_pi2 - g_f_05236) * v20)
-                + v22 + model->z;
-    m_positions[12] = v29;
+    float v28 = (float)(sin(model->angle - 1.5707964f - 0.52359879f) * v20) + model->x + v25;
+    m_positions[9] = v28;
+    float v29 = (float)(cos(model->angle - 1.5707964f - 0.52359879f) * v20) + v22 + model->z;
+    m_positions[11] = v29;
 
     float v17 = (float)(sn * v20);
-    float v31 = (float)(cs * v20);
     m_positions[3] = v26 + v17;
-    m_positions[4] = v23;
+    float v31 = (float)(cs * v20);
     m_positions[5] = v27 + v31;
-    m_positions[15] = v28 + v17;
-    m_positions[16] = v23;
-    m_positions[17] = v29 + v31;
-    m_positions[18] = m_value[0] + v25 + v17;
-    m_positions[20] = m_value[2] + v22 + v31;
+    m_positions[12] = v28 + v17;
+    m_positions[14] = v29 + v31;
+    m_positions[15] = m_value[0] + v25 + v17;
+    m_positions[17] = m_value[2] + v22 + v31;
 
-    float v18 = model->angle + g_pi;
-    float v19 = v20 + v20;
-    m_positions[7] = v23;
-    m_positions[6] = (float)(sin(v18) * v19) + m_value[0] + v25;
-    m_positions[8] = (float)(cos(v18) * v19) + m_value[2] + v22;
+    m_positions[19] = v23;
+    m_positions[18] = (float)(sin(model->angle + 3.1415927f) * (v20 + v20)) + m_value[0] + v25;
+    m_positions[20] = (float)(cos(model->angle + 3.1415927f) * (v20 + v20)) + m_value[2] + v22;
 
-    if (m_22C7C * g_f_100 > g_f_zero)
+    if (m_22C7C * 100.0f > 0.0f)
     {
         if (m_22E80)
-            model->angle += g_f_063;
+            model->angle += 0.062831856f;
         if (m_22E7C)
-            model->angle -= g_f_063;
+            model->angle -= 0.062831856f;
     }
 }
 
 void MAN::CheckCollision()
 {
     float v51[3];
-    float v67[3];
-    float v65[3];
-    float v68[3];
+    float v53, v54, v55;
+    float v56;
+    float v57, v58;
+    int v59 = 0;
+    float v60;
+    dword v61[2];
     float v62[3];
     float v63[3];
     float v64[3];
-    dword v61[2];
-
-    v61[0] = m_22C54;
-    v61[1] = (dword)-1;
-
-    MAN_ENTITY_OBJ * model = m_model;
-    float v5 = model->x;
-    float v52 = model->z;
-
-    v51[1] = g_f_03;
-    v51[0] = v5;
-    v51[2] = v52;
-
-    v67[1] = g_f_03;
-    v67[0] = (float)(sin(model->angle) * g_d_0285) + v5;
-    v67[2] = (float)(cos(model->angle) * g_d_0285) + v52;
-
-    v65[1] = g_f_03;
-    v65[0] = v5 - (float)(sin(model->angle) * g_d_0275);
-    v65[2] = v52 - (float)(cos(model->angle) * g_d_0275);
-
-    v68[1] = g_f_03;
-    v68[0] = (float)(sin(model->angle + g_f_pi2) * g_d_0375) + v5;
-    v68[2] = (float)(cos(model->angle + g_f_pi2) * g_d_0375) + v52;
-
-    v62[1] = g_f_03;
-    v62[0] = (float)(sin(model->angle + g_f_07854) * g_d_0395) + v5;
-    v62[2] = (float)(cos(model->angle + g_f_07854) * g_d_0395) + v52;
-
-    v63[1] = g_f_03;
-    v63[0] = (float)(sin(model->angle - g_f_pi2) * g_d_0375) + v5;
-    v63[2] = (float)(cos(model->angle - g_f_pi2) * g_d_0375) + v52;
-
-    v64[1] = g_f_03;
-    v64[0] = (float)(sin(model->angle - g_f_07854) * g_d_0395) + v5;
-    v64[2] = (float)(cos(model->angle - g_f_07854) * g_d_0395) + v52;
-
-    float v60 = m_service2->v32(v51, v68, &m_22D5C, &m_22D5C,
-                                &m_22D5C, m_22D50, 1, v61);
-    float v54 = m_service2->v32(v51, v62, &m_22D5C, &m_22D5C,
-                                &m_22D5C, m_22D50, 1, v61);
-    float v58 = m_service2->v32(v65, v67, &m_22D5C, &m_22D5C,
-                                &m_22D5C, m_22D50, 1, v61);
-    float v57 = m_service2->v32(v51, v63, &m_22D5C, &m_22D5C,
-                                &m_22D5C, m_22D50, 1, v61);
-    float v53 = m_service2->v32(v51, v64, &m_22D5C, &m_22D5C,
-                                &m_22D5C, m_22D50, 1, v61);
-
-    int v59 = 0;
+    float v65[3];
+    float v66;
+    float v67[3];
+    float v68[3];
     int v2 = 0;
     int v26 = 1;
+
+    v61[1] = (dword)-1;
+    v61[0] = m_22C54;
+
+    v51[0] = m_model->x;
+    v51[1] = 0.3f;
+    v51[2] = m_model->z;
+
+    v67[0] = sin(m_model->angle) * 0.2849999964237213 + v51[0];
+    v67[1] = 0.3f;
+    v67[2] = cos(m_model->angle) * 0.2849999964237213 + v51[2];
+
+    v65[0] = v51[0] - sin(m_model->angle) * 0.2749999985098839;
+    v65[1] = 0.3f;
+    v65[2] = v51[2] - cos(m_model->angle) * 0.2749999985098839;
+
+    v68[0] = sin(1.5707964f + m_model->angle) * 0.375 + v51[0];
+    v68[1] = 0.3f;
+    v68[2] = cos(1.5707964f + m_model->angle) * 0.375 + v51[2];
+
+    v62[0] = sin(0.78539819f + m_model->angle) * 0.39499999955296516 + v51[0];
+    v62[1] = 0.3f;
+    v62[2] = cos(0.78539819f + m_model->angle) * 0.39499999955296516 + v51[2];
+
+    v63[0] = sin(m_model->angle - 1.5707964f) * 0.375 + v51[0];
+    v63[1] = 0.3f;
+    v63[2] = cos(m_model->angle - 1.5707964f) * 0.375 + v51[2];
+
+    v64[0] = sin(m_model->angle - 0.78539819f) * 0.39499999955296516 + v51[0];
+    v64[1] = 0.3f;
+    v64[2] = cos(m_model->angle - 0.78539819f) * 0.39499999955296516 + v51[2];
+
+    v60 = m_service2->v32(v51, v68, &m_22D5C, &m_22D5C,
+                                &m_22D5C, m_22D50, 1, v61);
+    v54 = m_service2->v32(v51, v62, &m_22D5C, &m_22D5C,
+                                &m_22D5C, m_22D50, 1, v61);
+    v58 = m_service2->v32(v65, v67, &m_22D5C, &m_22D5C,
+                                &m_22D5C, m_22D50, 1, v61);
+    v57 = m_service2->v32(v51, v63, &m_22D5C, &m_22D5C,
+                                &m_22D5C, m_22D50, 1, v61);
+    v53 = m_service2->v32(v51, v64, &m_22D5C, &m_22D5C,
+                                &m_22D5C, m_22D50, 1, v61);
+
     m_2332C = 0;
 
-    if (v58 <= g_f_1)
+    if (v58 <= 1.0f)
     {
-        if (v58 >= g_f_05 || m_22C7C >= g_f_zero)
+        if (v58 >= 0.5f || m_22C7C >= 0.0f)
             v26 = 1;
         else
         {
@@ -210,7 +205,7 @@ void MAN::CheckCollision()
             m_22C7C = 0.0f;
             m_2332C = 1;
         }
-        if (v58 > g_f_05 && m_22C7C > g_f_zero)
+        if (v58 > 0.5f && m_22C7C > 0.0f)
         {
             m_22C7C = 0.0f;
             m_2332C = 1;
@@ -219,96 +214,95 @@ void MAN::CheckCollision()
     else
         v26 = 1;
 
-    if (v54 <= g_f_1 && v53 <= g_f_1)
+    if (v54 <= 1.0f && v53 <= 1.0f)
     {
         m_22C7C = 0.0f;
         m_2332C = 1;
         v59 = 1;
         v2 = 1;
     }
-    if (v57 > g_f_1)
+    if (v57 > 1.0f)
         v26 = 0;
 
-    int v27 = (v60 <= g_f_1) + (v54 <= g_f_1) + v26 + (v53 <= g_f_1);
+    int v27 = (v60 <= 1.0f) + (v54 <= 1.0f) + v26 + (v53 <= 1.0f);
     if (v27 > 2)
         m_22C7C = 0.0f;
 
     if (v27 == 1)
     {
-        if (v53 <= g_f_1)
+        if (v53 <= 1.0f)
         {
-            float a = model->angle + g_f_07854;
-            float v55 = (float)sin(a) * g_f_05;
-            double v30 = cos(a) * g_f_05;
+            float a = 0.78539819f + m_model->angle;
+            v55 = sin(a) * 0.5;
+            double v30 = cos(a) * 0.5;
             double v31 = sqrt(v30 * v30 + v55 * v55);
-            float v56 = (float)(v55 / v31);
-            model->x = v56 * m_22C7C * g_f_06 + model->x;
-            model->z = (float)(v30 / v31) * m_22C7C * g_f_06 + model->z;
-            if (m_22C7C > g_f_zero)
-                model->angle += g_f_063;
+            v56 = v55 / v31;
+            m_model->x = v56 * m_22C7C * 0.6f + m_model->x;
+            m_model->z = (float)(v30 / v31) * m_22C7C * 0.6f + m_model->z;
+            if (m_22C7C > 0.0f)
+                m_model->angle += 0.062831856f;
             v59 = 1;
         }
-        if (v54 <= g_f_1)
+        if (v54 <= 1.0f)
         {
-            float a = model->angle - g_f_07854;
-            float v55 = (float)sin(a) * g_f_05;
-            double v30 = cos(a) * g_f_05;
+            float a = m_model->angle - 0.78539819f;
+            v55 = sin(a) * 0.5;
+            double v30 = cos(a) * 0.5;
             double v31 = sqrt(v30 * v30 + v55 * v55);
-            float v56 = (float)(v55 / v31);
-            model->x = v56 * m_22C7C * g_f_06 + model->x;
-            model->z = (float)(v30 / v31) * m_22C7C * g_f_06 + model->z;
-            if (m_22C7C > g_f_zero)
-                model->angle -= g_f_063;
+            v56 = v55 / v31;
+            m_model->x = v56 * m_22C7C * 0.6f + m_model->x;
+            m_model->z = (float)(v30 / v31) * m_22C7C * 0.6f + m_model->z;
+            if (m_22C7C > 0.0f)
+                m_model->angle -= 0.062831856f;
             v2 = 1;
         }
     }
 
-    if (v60 <= g_f_1 && v54 <= g_f_1)
+    if (v60 <= 1.0f && v54 <= 1.0f)
     {
-        float v37 = model->angle + g_f_pi2;
-        float v38 = v60 * g_f_0375;
-        float v56 = (float)sin(v37) * v38 + v5;
-        float v39 = model->angle + g_f_07854;
-        double v40 = v54 * g_d_0395;
-        float v66 = (float)(sin(v39) * v40) + v5;
-        float v55 = v66 - v56;
-        double v41 = cos(v39) * v40 + v52 - (cos(v37) * v38 + v52);
+        float v37 = 1.5707964f + m_model->angle;
+        float v38 = v60 * 0.375f;
+        v56 = sin(v37) * v38 + v51[0];
+        float v39 = 0.78539819f + m_model->angle;
+        double v40 = v54 * 0.395f;
+        v66 = sin(v39) * v40 + v51[0];
+        v55 = v66 - v56;
+        double v41 = cos(v39) * v40 + v51[2] - (cos(v37) * v38 + v51[2]);
         double v42 = sqrt(v41 * v41 + v55 * v55);
         v55 = v55 / v42;
-        model->x = v55 * m_22C7C + model->x;
-        model->z = (float)(v41 / v42) * m_22C7C + model->z;
-        if (m_22C7C > g_f_zero)
-            model->angle -= g_f_005236;
+        m_model->x = v55 * m_22C7C + m_model->x;
+        m_model->z = v41 / v42 * m_22C7C + m_model->z;
+        if (m_22C7C > 0.0f)
+            m_model->angle -= 0.052359879f;
         v2 = 1;
     }
 
-    if (v57 > g_f_1 || v53 > g_f_1)
+    if (v57 > 1.0f || v53 > 1.0f)
     {
         if (!v59 && !v2)
         {
-            model->x = (float)sin(model->angle) * m_22C7C + model->x;
-            model->z = (float)cos(model->angle) * m_22C7C + model->z;
+            m_model->x = sin(m_model->angle) * m_22C7C + m_model->x;
+            m_model->z = cos(m_model->angle) * m_22C7C + m_model->z;
         }
     }
     else
     {
-        float v44 = model->angle - g_f_pi2;
-        float v45 = v57 * g_f_0375;
-        float v56 = (float)sin(v44) * v45 + v5;
-        float v46 = model->angle - g_f_07854;
-        double v47 = v53 * g_d_0395;
-        float v66 = (float)(sin(v46) * v47) + v5;
+        float v44 = m_model->angle - 1.5707964f;
+        float v45 = v57 * 0.375f;
+        v56 = sin(v44) * v45 + v51[0];
+        float v46 = m_model->angle - 0.78539819f;
+        double v47 = v53 * 0.395f;
+        v66 = sin(v46) * v47 + v51[0];
         v56 = v66 - v56;
-        double v48 = cos(v46) * v47 + v52 - (cos(v44) * v45 + v52);
+        double v48 = cos(v46) * v47 + v51[2] - (cos(v44) * v45 + v51[2]);
         double v49 = sqrt(v48 * v48 + v56 * v56);
-        v56 = (float)(v56 / v49);
-        model->x = v56 * m_22C7C + model->x;
-        model->z = (float)(v48 / v49) * m_22C7C + model->z;
-        if (m_22C7C > g_f_zero)
-            model->angle += g_f_005236;
+        v56 = v56 / v49;
+        m_model->x = v56 * m_22C7C + m_model->x;
+        m_model->z = v48 / v49 * m_22C7C + m_model->z;
+        if (m_22C7C > 0.0f)
+            m_model->angle += 0.052359879f;
     }
 }
-
 dword MAN::Realize(dword delta)
 {
     if (m_22E94)
@@ -318,7 +312,9 @@ dword MAN::Realize(dword delta)
     }
     if (m_22D64)
     {
-        m_22C9F = m_22E4C ? 1 : 0;
+        m_22C9F = 0;
+        if (m_22E4C)
+            m_22C9F = 1;
         float v76[3];
         v76[0] = m_value[0];
         v76[1] = m_value[1];
@@ -345,28 +341,25 @@ dword MAN::Realize(dword delta)
                 if (state == 54)
                     m_22CA1 = 0;
                 m_22C7C = 0.0f;
-                int idx = (int)m_currentIndex;
-                int act = (int)m_ring[idx];
                 if (state < 10)
-                    m_22C7C = (float)m_actions[act].speed * g_f_00001
-                              * (float)(int)state;
+                    m_22C7C = (float)m_actions[m_ring[(int)m_currentIndex]].speed *
+                              0.00010000000474974513f * state;
                 if (state > 0x41 && state < 0x4B)
-                    m_22C7C = (float)m_actions[act].speed * g_f_00001
-                              * (float)(75 - (int)state);
+                    m_22C7C = (float)m_actions[m_ring[(int)m_currentIndex]].speed *
+                              0.00010000000474974513f * (75 - state);
                 if (state >= 10 && state <= 30)
-                    m_22C7C = (float)m_actions[act].speed * g_f_0001;
-                act = (int)m_ring[(int)m_currentIndex];
-                if (act == 0)
+                    m_22C7C = (float)m_actions[m_ring[(int)m_currentIndex]].speed * 0.001f;
+                if (m_ring[(int)m_currentIndex] == 0)
                     m_22C7C = 0.0f;
-                if (act == 10)
-                    m_22C7C = (float)m_actions[10].speed * g_f_00005;
-                if (act == 11)
-                    m_22C7C = -(float)m_actions[11].speed * g_f_00005;
-                if (act == 0)
+                if (m_ring[(int)m_currentIndex] == 10)
+                    m_22C7C = (float)m_actions[10].speed * 0.0005f;
+                if (m_ring[(int)m_currentIndex] == 11)
+                    m_22C7C = (float)(-m_actions[11].speed) * 0.0005f;
+                if (m_ring[(int)m_currentIndex] == 0)
                     m_22C7C = 0.0f;
-                if (act == 5)
-                    m_22C7C = -(float)m_actions[5].speed * g_f_00005;
-                act = (int)m_ring[(int)m_currentIndex];
+                if (m_ring[(int)m_currentIndex] == 5)
+                    m_22C7C = (float)(-m_actions[5].speed) * 0.0005f;
+                dword act = m_ring[(int)m_currentIndex];
                 if (act < 0x24 || act > 0x26)
                 {
                     if (act == 34 || act == 33)
@@ -377,7 +370,7 @@ dword MAN::Realize(dword delta)
                 else
                 {
                     m_22EFC = 8;
-                    m_22C7C = (float)m_actions[act].speed * g_f_00012;
+                    m_22C7C = (float)m_actions[act].speed * 0.0012f;
                 }
 
                 Update((int)m_22D8C);
@@ -388,7 +381,7 @@ dword MAN::Realize(dword delta)
 
                 if (m_22C9F)
                 {
-                    idx = (int)m_currentIndex;
+                    int idx = (int)m_currentIndex;
                     switch (m_ring[idx])
                     {
                     case 1:
@@ -409,40 +402,45 @@ dword MAN::Realize(dword delta)
 
                     if (m_22CB8)
                     {
-                        int s2 = (int)m_ring[(int)m_currentIndex];
-                        if (s2 == 2 || s2 == 3)
+                        int s2 = (int)m_currentIndex;
+                        switch (m_ring[s2])
                         {
-                            m_ring[(idx + 1) % 15] = 36;
-                            m_ring[(idx + 2) % 15] = 37;
-                        }
-                        else if (s2 == 36 || s2 == 37)
-                        {
-                            m_ring[(idx + 1) % 15] = 37;
+                        case 2:
+                        case 3:
+                            m_ring[(s2 + 1) % 15] = 36;
+                            m_ring[(s2 + 2) % 15] = 37;
+                            break;
+                        case 0x24:
+                        case 0x25:
+                            m_ring[(s2 + 1) % 15] = 37;
+                            break;
+                        default:
+                            break;
                         }
                     }
-                    else
+                    if (!m_22CB8)
                     {
-                        int s3 = (int)m_ring[(int)m_currentIndex];
-                        if (s3 >= 0x24)
+                        int s3 = (int)m_currentIndex;
+                        dword v21 = m_ring[s3];
+                        if (v21 >= 0x24)
                         {
-                            if (s3 <= 0x25)
-                                m_ring[(idx + 1) % 15] = 38;
-                            else if (s3 == 38)
-                                m_ring[(idx + 1) % 15] = 3;
+                            if (v21 <= 0x25)
+                                m_ring[(s3 + 1) % 15] = 38;
+                            else if (v21 == 38)
+                                m_ring[(s3 + 1) % 15] = 3;
                         }
                     }
 
                     if (m_22C20)
-                        m_model->angle += g_f_007854;
+                        m_model->angle += 0.078539819f;
                     if (m_22C24)
-                        m_model->angle -= g_f_007854;
+                        m_model->angle -= 0.078539819f;
                 }
 
                 if (!m_22C9F)
                 {
-                    int s = (int)m_ring[(int)m_currentIndex];
-                    idx = (int)m_currentIndex;
-                    switch (s)
+                    int idx = (int)m_currentIndex;
+                    switch (m_ring[idx])
                     {
                     case 1:
                     case 4:
@@ -454,9 +452,9 @@ dword MAN::Realize(dword delta)
                     case 0x1F:
                     case 0x20:
                         if (rand() % 70)
-                            m_ring[(idx + 1) % 15] = 31;
+                            m_ring[((int)m_currentIndex + 1) % 15] = 31;
                         else
-                            m_ring[(idx + 1) % 15] = 25;
+                            m_ring[((int)m_currentIndex + 1) % 15] = 25;
                         break;
                     case 2:
                     case 3:
@@ -468,7 +466,7 @@ dword MAN::Realize(dword delta)
                         break;
                     case 0x26:
                         m_ring[(idx + 1) % 15] = 3;
-                        m_ring[(idx + 2) % 15] = 4;
+                        m_ring[((int)m_currentIndex + 2) % 15] = 4;
                         break;
                     default:
                         break;
@@ -476,8 +474,8 @@ dword MAN::Realize(dword delta)
 
                     if (m_22CA1)
                     {
-                        int sc = (int)m_ring[(int)m_currentIndex];
-                        switch (sc)
+                        int idx2 = (int)m_currentIndex;
+                        switch (m_ring[idx2])
                         {
                         case 1:
                         case 0x19:
@@ -487,7 +485,7 @@ dword MAN::Realize(dword delta)
                         case 0x1E:
                         case 0x1F:
                         case 0x20:
-                            m_ring[(idx + 1) % 15] = 5;
+                            m_ring[(idx2 + 1) % 15] = 5;
                             break;
                         default:
                             break;
@@ -495,33 +493,33 @@ dword MAN::Realize(dword delta)
                     }
                 }
 
-                idx = (int)m_currentIndex;
-                int st = (int)m_ring[idx];
+                int idx = (int)m_currentIndex;
+                dword st = m_ring[idx];
                 if (st == 1 || st == 27 || st == 7 || st == 6)
                 {
                     if (m_22C20)
                     {
                         m_ring[(idx + 1) % 15] = 6;
-                        m_ring[(idx + 2) % 15] = 27;
+                        m_ring[((int)m_currentIndex + 2) % 15] = 27;
                     }
                     if (m_22C24)
                     {
-                        m_ring[(idx + 1) % 15] = 7;
-                        m_ring[(idx + 2) % 15] = 27;
+                        m_ring[((int)m_currentIndex + 1) % 15] = 7;
+                        m_ring[((int)m_currentIndex + 2) % 15] = 27;
                     }
                 }
 
-                idx = (int)m_currentIndex;
-                st = (int)m_ring[idx];
-                if (st == 6)
-                    m_model->angle += g_f_005236;
-                if (st == 7)
-                    m_model->angle -= g_f_005236;
+                int idx2 = (int)m_currentIndex;
+                dword st2 = m_ring[idx2];
+                if (st2 == 6)
+                    m_model->angle += 0.052359879f;
+                if (st2 == 7)
+                    m_model->angle -= 0.052359879f;
                 if (m_22E98)
                 {
-                    if (st != 35)
+                    if (st2 != 35)
                         m_actionId = m_actionEnd;
-                    m_ring[(idx + 1) % 15] = 35;
+                    m_ring[(idx2 + 1) % 15] = 35;
                 }
                 if (m_22EE0)
                 {
@@ -529,38 +527,38 @@ dword MAN::Realize(dword delta)
                     if (m_ring[(int)m_currentIndex] != 33)
                     {
                         m_actionId = m_actionEnd;
-                        m_ring[(idx + 1) % 15] = 33;
+                        m_ring[((int)m_currentIndex + 1) % 15] = 33;
                     }
                 }
-                else if (m_22C7C * g_f_100 == g_f_zero)
+                else if (m_22C7C * 100.0f == 0.0f)
                 {
                     if (m_22ED0)
                     {
-                        idx = (int)m_currentIndex;
-                        if (m_ring[idx] != 33)
+                        int idx3 = (int)m_currentIndex;
+                        if (m_ring[idx3] != 33)
                         {
                             m_actionId = m_actionEnd;
-                            m_ring[(idx + 1) % 15] = 33;
+                            m_ring[(idx3 + 1) % 15] = 33;
                         }
                     }
                     if (m_22ED4)
                     {
-                        idx = (int)m_currentIndex;
-                        if (m_ring[idx] != 34)
+                        int idx4 = (int)m_currentIndex;
+                        if (m_ring[idx4] != 34)
                         {
                             m_actionId = m_actionEnd;
-                            m_ring[(idx + 1) % 15] = 34;
+                            m_ring[(idx4 + 1) % 15] = 34;
                         }
                     }
                 }
 
                 if (m_actionId == m_actionEnd)
                 {
-                    idx = (int)m_currentIndex;
+                    int idx5 = (int)m_currentIndex;
                     m_22C24 = 0;
                     m_22C20 = 0;
-                    m_ring[idx] = 27;
-                    char next = (char)((idx + 1) % 15);
+                    m_ring[idx5] = 27;
+                    char next = (char)(((int)m_currentIndex + 1) % 15);
                     m_currentIndex = next;
                     dword act = m_ring[(int)next];
                     m_actionId = (dword)m_actions[act].start_action;
@@ -571,7 +569,7 @@ dword MAN::Realize(dword delta)
                         m_api->v46(0x2382, m_22C5C, 0, "l", act);
                 }
 
-                if (m_22C7C * g_f_100 > g_f_2)
+                if (m_22C7C * 100.0f > 2.0f)
                     m_api->v46(0x153B, m_api->v42("cam_city", 0), 0, "ff",
                                m_value[0], m_value[2]);
 
@@ -626,29 +624,27 @@ dword MAN::Realize(dword delta)
                 }
 
                 if (m_22E98)
-                    m_model->angle += *(float *)&m_22EF0;
+                    m_model->angle += m_22EF0;
 
                 if (m_actionId == m_actions[35].end_action - 2)
-                    m_api->v46(0x23FB, m_api->v42("land_sector", 0), 0, "l",
-                               0);
+                    m_api->v46(0x23FB, m_api->v42("land_sector", 0), 0, "l", 0);
 
-                int actIdx = (int)m_ring[(int)m_currentIndex];
-                if (m_actions[actIdx].start_action ==
-                    m_actions[actIdx].end_action)
+                if (m_actions[m_ring[(int)m_currentIndex]].start_action ==
+                    m_actions[m_ring[(int)m_currentIndex]].end_action)
                     m_service2->v23(m_22C70, (float)m_actionId);
 
                 dword curAction = m_actionId;
                 if ((curAction == 220 || curAction == 235 ||
                      curAction == 250 || curAction == 265) &&
                     m_ring[(int)m_currentIndex] ==
-                        m_ring[((int)m_currentIndex + 1) % 15] &&
+                        m_ring[(int)m_currentIndex + 1] &&
                     GetAsyncKeyState(16) != 0)
                 {
                     m_service2->v23(m_22C70, (float)m_actionId);
                 }
                 else
                 {
-                    actIdx = (int)m_ring[(int)m_currentIndex];
+                    dword actIdx = m_ring[(int)m_currentIndex];
                     if (m_actions[actIdx].start_action <
                         m_actions[actIdx].end_action)
                     {
@@ -665,9 +661,9 @@ dword MAN::Realize(dword delta)
                             m_service2->v23(m_22C70, (float)a);
                         }
                     }
-                    actIdx = (int)m_ring[(int)m_currentIndex];
-                    if (m_actions[actIdx].start_action >
-                        m_actions[actIdx].end_action)
+                    dword actIdx2 = m_ring[(int)m_currentIndex];
+                    if (m_actions[actIdx2].start_action >
+                        m_actions[actIdx2].end_action)
                     {
                         dword old = m_actionId;
                         m_actionId = old - 1;
@@ -675,15 +671,15 @@ dword MAN::Realize(dword delta)
                     }
                 }
 
-                if (fabs(m_22C7C * g_f_100) > g_d_zero)
-                    m_E4 = g_f_100;
+                if (fabs(m_22C7C * 100.0f) > 0.0)
+                    m_E4 = 100.0f;
 
                 CheckCollision();
 
                 float v62v = m_22EF4;
                 m_22EE0 = 0;
-                if (v62v > g_f_06 && m_22EF4 <= g_f_1 && m_22EF8 <= g_f_1 &&
-                    m_22C7C > g_f_zero)
+                if (v62v > 0.6f && m_22EF4 <= 1.0f && m_22EF8 <= 1.0f &&
+                    m_22C7C > 0.0f)
                     m_22EE0 = 1;
 
                 MAN_ENTITY_OBJ * m = m_model;
