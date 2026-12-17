@@ -33,9 +33,13 @@ dword CHARACTER_EDITOR::Init(void * api)
     m_bg = -1;
     m_page = -1;
     m_timer = 5000;
-    memset(m_labelHandles, 0xFF, sizeof(m_labelHandles));
-    memset(m_valueHandles, 0xFF, sizeof(m_valueHandles));
-    memset(m_buttonHandles, 0xFF, sizeof(m_buttonHandles));
+    long i;
+    for (i = 0; i < 21; ++i)
+        m_labelHandles[i] = -1;
+    for (i = 0; i < 21; ++i)
+        m_valueHandles[i] = -1;
+    for (i = 0; i < 21; ++i)
+        m_buttonHandles[i] = -1;
     memset(m_values, 0, sizeof(m_values));
     strcpy(m_name, g_strNone);
 

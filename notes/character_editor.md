@@ -3,8 +3,8 @@
 Status: **IN PROGRESS** (2026-12-17). First pass done: **44/44** module
 bodies implemented and matched (`Implemented == function_count`); `datacmp`
 **185 variables / 0 issues**; `verexp` empty; all **5 vtables 100%**; PE
-missed-method audit clean in the module code range. Thirty-eight function rows
-are exact; six rows are open compiler codegen tie-breaks/source-shape residues
+missed-method audit clean in the module code range. Thirty-nine function rows
+are exact; five rows are open compiler codegen tie-breaks/source-shape residues
 (register allocation, constant register choice, stack reload, inlined
 memcmp/strcmp expansion and branch scheduling), with every reference call,
 branch, field offset, event and handler present.
@@ -13,8 +13,8 @@ branch, field offset, event and handler present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.80%**, Progress **98.80%**, Implemented **100.00% (44 / 44)** |
-| exact rows | **38 / 44** function rows at 1.0; **5 / 5** vtables at 100.00%; 6 open rows listed below |
+| `reccmp --nolib` | Accuracy **98.84%**, Progress **98.84%**, Implemented **100.00% (44 / 44)** |
+| exact rows | **39 / 44** function rows at 1.0; **5 / 5** vtables at 100.00%; 5 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **185 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `Entity` `0x100090c0`, `CHARACTER_TIME` `0x100090e4`, `CHARACTER_EDITOR` `0x100090e8`, `CHARACTER_IDF` `0x10009134`, `CHARACTER_DATA` `0x1000913c` |
@@ -51,7 +51,7 @@ the catalogue check accepts them as marked and exit is 0.
 | 0x10001080 | compiler atexit helper | `$E2` | 100 |
 | 0x100010a0 | `CHARACTER_TIME` scalar deleting destructor | `??_ECHARACTER_TIME@@UAEPAXI@Z` | 100 |
 | 0x100010c0 | export `CreateEntity` | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
-| 0x100010e0 | `CHARACTER_EDITOR::Init` | `?Init@CHARACTER_EDITOR@@UAEKPAX@Z` | 98.03 |
+| 0x100010e0 | `CHARACTER_EDITOR::Init` | `?Init@CHARACTER_EDITOR@@UAEKPAX@Z` | 100 |
 | 0x100012f0 | `CHARACTER_EDITOR::Realize` | `?Realize@CHARACTER_EDITOR@@UAEKK@Z` | 100 |
 | 0x100013b0 | `CHARACTER_EDITOR::f5` | `?f5@CHARACTER_EDITOR@@UAEKKKK@Z` | 100 |
 | 0x100013f0 | `CHARACTER_EDITOR::ProcessMessage` | `?ProcessMessage@CHARACTER_EDITOR@@UAEKPAUMESSAGE@@@Z` | 100 |
@@ -154,17 +154,17 @@ reference address order). Headers are `CHARACTER_EDITOR.h` and the generated
 
 ## Residues (compiler tie-breaks / source shape)
 
-All six rows have every reference statement, call, branch, field offset and
+`CHARACTER_EDITOR::Init` closed to 100 (2026-12-17): the three 21-entry
+handle arrays are initialized with explicit `for` loops (`m_labelHandles[i] =
+-1`, etc.), which VC6 idiom-recognizes and lowers to `rep stosd` with `lea
+edi` scheduled before `mov ecx,0x15`/`mov eax,esi`; `memset(m_values, 0, ...)`
+remains the zero-fill form and keeps the reference `mov ecx; xor eax; lea edi`
+order.
+
+All five rows have every reference statement, call, branch, field offset and
 handler; the differences are instruction selection/register/scheduling only.
 
-1. **`CHARACTER_EDITOR::Init` 0.9803** - the three `memset(..., -1, 0x54)`
-   expansions are instruction-identical except scheduling of `lea edi,[ebx+1a0]`
-   vs `mov ecx,0x15`: the reference emits `lea edi` first, VC6 in our build
-   emits `mov ecx` first (same for the following `+0x1F4` / `+0x248` blocks).
-   Tried explicit loops and different memset value/size forms; loops become
-   real loops and the memset order remains a scheduler tie-break. `mov eax,esi`
-   and the scalar stores are identical.
-2. **`CHARACTER_EDITOR::SaveCharacter` 0.9308** - only the NPC/Undead string
+1. **`CHARACTER_EDITOR::SaveCharacter` 0.9308** - only the NPC/Undead string
    classification block differs. The reference source used the pooled string
    literals `"NPC"` / `"Undead NPC"`, so VC6 turns `strcmp` into `repe cmpsb`
    with direct `jne` branches and reuses `edx` for the constants. In this
@@ -173,26 +173,26 @@ handler; the differences are instruction selection/register/scheduling only.
    `sbb` materialisation and different constant/temporary registers. The value
    copy loop (with `++handle` before `value +=`), rank search, serialization,
    `wsprintf`, file open/write/free and return paths match.
-3. **`CHARACTER_TIME::CHARACTER_TIME` 0.7901** - the same residue recorded for
+2. **`CHARACTER_TIME::CHARACTER_TIME` 0.7901** - the same residue recorded for
    the accepted `TACTICLOGIC` module: the reference holds the constant `1`
    (and then `-1`) in `ecx` while keeping zero in `eax`; our build uses `eax`
    for `1`/`-1` and re-materialises zero with `xor eax,eax`, with the matching
    store order and pop placement shifted by one instruction. All three
    `rep stosd` zero fills and every field store are present.
-4. **`CHARACTER_DATA::CalcExperience` 0.9189** - the reference reloads `level`
+3. **`CHARACTER_DATA::CalcExperience` 0.9189** - the reference reloads `level`
    from the stack argument for `int result = level` (`mov edi,[esp+0x14]`) and
    for the non-positive return (`mov eax,[esp+0x10]`); our build keeps `level`
    in `ebx` (`mov edi,ebx` / `mov eax,ebx`). Only those two instructions and
    the branch displacements differ; the `1.92f` loop and `__ftol` sequence are
    identical.
-5. **`CHARACTER_DATA::SerializeData` 0.9239** - the `size` argument is
+4. **`CHARACTER_DATA::SerializeData` 0.9239** - the `size` argument is
    allocated to `esi` by our build (pushed at entry) instead of the reference's
    `ebp` (pushed with `ebx`; the reference pushes `esi`/`edi` only before the
    copy sequence). This shifts the two stack pushes and the `*size = 0x950`
    store relative to `push edi`; all sequential header stores, `rep movsd`
    blocks, offsets, sizes and return value match. Tried local result/record
    aliases and declaration orders; VC6 keeps choosing `esi` for the parameter.
-6. **`CHARACTER_DATA::DeserializeData` 0.9279** - the entry tag check and every
+5. **`CHARACTER_DATA::DeserializeData` 0.9279** - the entry tag check and every
    sequential copy now match 100. Only the trailing inlined experience loop
    swaps register roles: reference keeps `i` in `esi` and `cycles` in `edi`
    (`mov eax,[ebx+0x1cc]; lea edi,[eax+1]; xor esi,esi`), our build uses
