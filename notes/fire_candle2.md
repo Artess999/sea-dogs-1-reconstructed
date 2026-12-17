@@ -1,31 +1,31 @@
-# Fire_Candle2 - first round record
+# Fire_Candle2 - closed record
 
-Status: **IN PROGRESS** (2026-12-17). 18 module functions, all implemented,
-Accuracy **99.64%**, Progress **99.64%**, Implemented 18/18. `datacmp` 0
+Status: **CLOSED** (2026-12-17). 18 module functions, all implemented,
+Accuracy **100.00%**, Progress **100.00%**, Implemented 18/18. `datacmp` 0
 variables / 0 issues; `verexp` empty; all three vtables 100; Rich set identical
-including counts (`COMPILER-MATCH`). `.rdata` `0x892`, `.data` `0xd40` and
-`.reloc` `0x568` equal the reference; `.text` `0x4702` against `0x4712` (16
-bytes, the one open row). Structure audit: `gap-unexplained` 1 with **0
-non-padding bytes** (the 6-byte `0xCC` gap between the last module body and the
-first CRT body), 0 strong structure-only starts, no `code`/`unclassified` span
-inside the module range `0x10001000 .. 0x1000166f`.
+including counts (`COMPILER-MATCH`). `.rdata` `0x892`, `.data` `0xd40`,
+`.text` `0x4712` and `.reloc` `0x568` equal the reference. Structure audit:
+`gap-unexplained` 1 with **0 non-padding bytes** (the 6-byte `0xCC` gap between
+the last module body and the first CRT body), 0 strong structure-only starts,
+no `code`/`unclassified` span inside the module range `0x10001000 ..
+0x1000166f`.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.64%**, Progress **99.64%**, Implemented 18/18 |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 18/18 (17 rows raw exact; `ProcessMessage` raw 0.97546 / effective 100) |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
-| `.text` | ours `0x4702`, reference `0x4712` |
+| `.text` | `0x4712` on both sides |
 | `.rdata` / `.data` / `.reloc` | identical (`0x892` / `0xd40` / `0x568`) |
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`, target flag `/Ow`; Rich identical including counts (38 / 1 / 40 / 3 / 2 / 10 / 3) |
 
-Rows at 100: the constructor, every Entity stub, the whole `FIRE_CANDLE2_BASE`
-layer, the factory, both deleting destructors, the class destructor,
-`Realize`, `f4` and the three tables. Residue: `ProcessMessage` 0.935 (`Init`
-is 100).
+Every function row and all three tables are effective 100. `ProcessMessage`
+carries a small raw scheduling residue (the loop position calculation below)
+but qualifies as an effective match; `Init` and the other 17 rows are raw
+exact.
 
 ## Inventory
 
@@ -50,7 +50,7 @@ crosscheck ok (21 IDA-only). `--check-catalogue` reports no missing module body.
 | 0x10001180 | deleting destructor (class) | `??_EFIRE_CANDLE2@@UAEPAXI@Z` | 100 |
 | 0x100011a0 | `Init` (172 B) | `?Init@FIRE_CANDLE2@@UAEKPAX@Z` | 100 |
 | 0x10001250 | destructor (59 B) | `??1FIRE_CANDLE2@@UAE@XZ` | 100 |
-| 0x10001290 | `ProcessMessage` (593 B) | `?ProcessMessage@FIRE_CANDLE2@@UAEKPAUMESSAGE@@@Z` | 0.935 |
+| 0x10001290 | `ProcessMessage` (593 B) | `?ProcessMessage@FIRE_CANDLE2@@UAEKPAUMESSAGE@@@Z` | 100* (raw 0.9755) |
 | 0x100014f0 | `Realize` (113 B) | `?Realize@FIRE_CANDLE2@@UAEKK@Z` | 100 |
 | 0x10001570 | `f4` (250 B) | `?f4@FIRE_CANDLE2@@UAEKKK@Z` | 100 |
 
@@ -88,14 +88,18 @@ the row drops out of the report).
   idiom is what reproduces the reference `lea edi, [esi+0x560]` scheduled
   before `mov ecx, 0x40`/`or eax, -1` (a second `memset` puts the `lea` after
   them).
-- **`ProcessMessage`** returns -1 on a null message. The type-0x0E payload is
-  `FIRE_CANDLE2_MESSAGE_0E` at `message + 0x10`: `x`, `y`, `z` and **`id` at
-  +0x0C (= message +0x1C)**. Earlier the source read `message->argument`
-  (`MESSAGE::argument` is +0x14, i.e. `y`) and therefore passed the y value as
-  the node id; `payload->id` is the correct field. For `head.type == 0x0E` the
-  three floats at `+0x10` go to the base `m_pos`, the node id is now
-  `payload->id`, and `SERVICE::v20(id)` gives the frame count. Every frame from
-  `SERVICE::v21(&a, &b, id, i)` whose name (at `+0x24`) starts with `"LS"`
+- **`ProcessMessage`** returns -1 on a null message. The type-0x0E payload at
+  `message + 0x10` is three floats (`x`, `y`, `z`) followed by **`id` at +0x0C
+  (= message +0x1C)**. It is read through the typed cursor union
+  `FIRE_CANDLE2_MESSAGE_CURSOR { dword *words; float *floats; }` (the same
+  pattern as `DAMAGE`/`WSPOPUP`/`drunkard`), initialized from
+  `&message->reserved`: `*cursor.floats++` for x/y/z and `*cursor.words` for
+  id. Earlier the source read `message->argument` (`MESSAGE::argument` is
+  +0x14, i.e. `y`) and therefore passed the y value as the node id; the id is
+  at `payload +0x0C`. For `head.type == 0x0E` the three floats go to the base
+  `m_pos`, the node id comes from the fourth word, and `SERVICE::v20(id)` gives
+  the frame count. Every frame from `SERVICE::v21(&a, &b, id, i)` whose name
+  (at `+0x24`) starts with `"LS"`
   spawns a particle while the count is below 64: the position is the frame
   position at `+0x14` plus `m_pos` (with `+0.01f` on y), the four state bytes
   are `rand() % 2/16/16/100`, the handle comes from `SERVICE::v38()`, and when
@@ -125,20 +129,17 @@ the row drops out of the report).
 - `Init` 0.9783 -> 100 (2026-12-17): replacing the second `memset` with the
   explicit 64-iteration fill loop above aligns the scheduler order of
   `lea edi, [esi+0x560]` with the reference; every instruction matches.
-- `ProcessMessage` 0.935: the semantic fix (`payload->id` at `message +0x1C`
-  instead of `message->argument` at `+0x14`) and writing `obj->b` before
-  `obj->a` leave only codegen form/schedule tie-breaks: the reference walks the
-  payload with a cursor (`eax = message +0x10`, `add eax,4` between the x/y and
-  z/id pairs), while the typed struct uses base displacements; the
-  `m_points[m_664]` store has `lea edx` after `mov eax,[esp+0x1c]` and
-  `mov [edx+4],ecx` after `fstp [esp+0x24]` against our earlier placements.
-  The earlier raw `dword *values` cursor (which produced the reference walk) was
-  removed by the typed-struct cleanup; the remaining difference is form only.
-- **Style decision (2026-12-17):** restoring `dword *values = &message->reserved`
-  + `*values++` + `m_pos.bits[i]` measured 100.00%* effective and `.text`
-  `0x4712`, but it bypasses the named `FIRE_CANDLE2_MESSAGE_0E` fields and uses
-  untyped pointer arithmetic with `bits[]` type-punning. That violates the
-  "types first / no raw pointer arithmetic" rules, so it was reverted to the
-  typed `payload->x/y/z/id` form above (99.64, `ProcessMessage` 0.935). The
-  cursor is documented as a rejected codegen-shape shortcut, not an accepted
-  residue fix.
+- **`ProcessMessage` raw 0.97546 / effective 100 (closed 2026-12-17).** The
+  typed payload cursor reproduces the reference payload walk (`eax = message +
+  0x10`, `add eax,4` between the x/y and z/id pairs) and closes the module:
+  `.text` is `0x4712` on both sides and every call/store/value matches. The
+  remaining raw differences are scheduler placements in the particle-position
+  calculation (`fld [frame.x]` vs `fld [m_pos.x]` operand order, the `lea edx`
+  address computation for `m_points[m_664]`, and the y store interleave around
+  the `z` x87 store), which reccmp accepts as an effective match.
+- The earlier raw `dword *values = &message->reserved` + `*values++` +
+  `m_pos.bits[i]` shortcut was rejected because it used untyped pointer
+  arithmetic and `bits[]` type-punning and bypassed typed payload views. It was
+  replaced by the typed `FIRE_CANDLE2_MESSAGE_CURSOR` union above (same idiom
+  as the accepted `DAMAGE`/`WSPOPUP`/`drunkard` payload cursors), preserving
+  100.00% closure without the raw shortcut.

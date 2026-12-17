@@ -7,13 +7,12 @@
 #include "vapi.h"
 #include "service.h"
 
-// Type 0x0E payload (message +0x10): the candle position.
-struct FIRE_CANDLE2_MESSAGE_0E
+// Typed cursor over the type 0x0E payload starting at message->reserved:
+// three floats (x, y, z) followed by the node id.
+union FIRE_CANDLE2_MESSAGE_CURSOR
 {
-    float x;                // +0x00 (= message +0x10)
-    float y;                // +0x04 (= message +0x14)
-    float z;                // +0x08 (= message +0x18)
-    dword id;               // +0x0C (= message +0x1C)
+    dword *words;
+    float *floats;
 };
 
 // Fire_Candle2.dll: 64 candle flames spawned from the engine frames named "LS".

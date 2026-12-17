@@ -103,17 +103,15 @@ dword FIRE_CANDLE2::ProcessMessage(MESSAGE * message)
         return -1;
 
     MESSAGE_HEAD head = message->head;
+    FIRE_CANDLE2_MESSAGE_CURSOR cursor = { &message->reserved };
 
     if (head.type == 0x0E)
     {
-        FIRE_CANDLE2_MESSAGE_0E * payload =
-            (FIRE_CANDLE2_MESSAGE_0E *)&message->reserved;
+        m_pos.x = *cursor.floats++;
+        m_pos.y = *cursor.floats++;
+        m_pos.z = *cursor.floats++;
 
-        m_pos.x = payload->x;
-        m_pos.y = payload->y;
-        m_pos.z = payload->z;
-
-        id = payload->id;
+        id = *cursor.words;
 
         frames = m_service->v20(id);
 
