@@ -27,6 +27,7 @@ typedef RECT_F WS_POS;
 union WS_VRADIO_MESSAGE_CURSOR
 {
     dword *words;
+    RECT_F *rect;
     char *text;
 };
 

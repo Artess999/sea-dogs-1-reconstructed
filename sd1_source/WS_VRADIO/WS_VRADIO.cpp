@@ -191,12 +191,14 @@ dword WS_VRADIO::f5(dword msg, dword wparam, dword lparam)
 // emission order: 0x38D, 0x38E, 0x38A, 0x385, 0x387, 0x388, 0x38B.
 dword WS_VRADIO::ProcessMessage(MESSAGE * message)
 {
+    long size[2];
+    MESSAGE_HEAD msg;
     char text[0x104];
 
     if (!message)
         return (dword)-1;
 
-    MESSAGE_HEAD msg = message->head;
+    msg = message->head;
     WS_VRADIO_MESSAGE_CURSOR cursor = { &message->reserved };
 
     switch (msg.type)
@@ -224,10 +226,10 @@ dword WS_VRADIO::ProcessMessage(MESSAGE * message)
 
     case 0x387:
     {
-        m_clip = *(RECT_F *)&cursor.words[1];
+        ++cursor.words;
+        m_clip = *cursor.rect;
         (VAPI_EVENT_OF(m_api))(m_api, 0x387, (dword)m_bg, m_id, "s", 0x10, &m_clip);
 
-        long size[2];
         m_api->v29(size);
 
         m_area = m_clip;
@@ -268,7 +270,7 @@ dword WS_VRADIO::ProcessMessage(MESSAGE * message)
 
         memcpy(&m_data[m_count], cursor.text, len);
 
-        m_pos[m_count].left = m_area.left + m_rowHeight;
+        m_pos[m_count].left = m_rowHeight + m_area.left;
         m_pos[m_count].right = m_area.right - m_rowHeight;
 
         long fontHeight = g_widget->fontHeight;
@@ -309,7 +311,7 @@ dword WS_VRADIO::ProcessMessage(MESSAGE * message)
 
                 for (long i = 0; i < m_count; ++i)
                 {
-                    m_pos[i].left = m_area.left + m_rowHeight;
+                    m_pos[i].left = m_rowHeight + m_area.left;
                     m_pos[i].right = m_area.right - m_rowHeight;
                 }
             }

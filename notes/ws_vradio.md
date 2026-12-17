@@ -1,19 +1,27 @@
 # WS_VRADIO — first round record
 
-Status: **IN PROGRESS** (2026-12-17). 13 module functions, all implemented,
-Accuracy **98.77%**, Progress **98.77%**; `datacmp` 0 issues (1 variable,
-matched); both vtables 100; `.text` `0x5542`, equal to the reference; Rich set
-identical including counts (`COMPILER-MATCH`). `DrawList`, `f5`, `Layout` and
-`Init` are exact. The one residue is `ProcessMessage` 0.8402.
+Status: **CLOSED** (2026-12-17). 13 module functions, all implemented and
+matched; `reccmp --nolib` Accuracy **100.00%**, Progress **100.00%**,
+Implemented 13/13, all rows raw 100. `datacmp` 0 issues (1 variable, matched);
+`verexp` empty; both vtables 100; `.text` `0x5542`, accepted `.rdata` `0x932`,
+`.data` `0xee0` (all equal to the reference); Rich set identical including
+counts (`COMPILER-MATCH`); PE audit clean. Target flags `/Od /Og /Oi /Ot /Oy
+/Ob2 /Gs /Gy /Ow`.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.77%**, Progress **98.77%**, Implemented 13/13 |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 13/13 (all rows raw 100) |
 | `datacmp --all` | 0 issues, 1 variable (`g_widget`, matched) |
-| analysis vs accepted `.text` | `0x5542` both, and `0x5542` in the reference |
-| toolchain | VS6 SP3 (`C2` 12.00.8447, `C1`/`C1XX` 12.00.8472) + RTM `VC98\LIB`, `/ML`; target flag `/Ow`; Rich identical including counts (39 / 1 / 45 / 3 / **2** / 9 / 3) |
+| `verexp` | empty |
+| `vtable` | 2 tables, 100% |
+| `.text` | `0x5542` on both sides |
+| `.rdata` | accepted `0x932` on both sides (analysis `0x962`) |
+| `.data` | `0xee0` on both sides |
+| `.reloc` | ref `0x610`, ours `0x60e` |
+| toolchain | VS6 SP3 (`C2` 12.00.8447, `C1`/`C1XX` 12.00.8472) + RTM `VC98\LIB`, `/ML`; target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; Rich identical including counts (39 / 1 / 45 / 3 / **2** / 9 / 3) |
+| audit | `gap-unexplained` 0, 0 strong structure-only starts; all spans in module range padding/data |
 
 ## Inventory
 
@@ -34,7 +42,7 @@ ProcessMessage, slot 5, Layout), so the port is a diff of the two modules.
 | 0x100010f0 | `Init` (545 B) | `?Init@WS_VRADIO@@UAEKPAX@Z` | 100 |
 | 0x10001320 | draw list (401 B) | `?DrawList@WS_VRADIO@@QAEXXZ` | 100 |
 | 0x100014c0 | slot 4 | `?f4@WS_VRADIO@@UAEKKK@Z` | 100 |
-| 0x100014d0 | `ProcessMessage` (1228 B) | `?ProcessMessage@WS_VRADIO@@UAEKPAUMESSAGE@@@Z` | 84.02 |
+| 0x100014d0 | `ProcessMessage` (1228 B) | `?ProcessMessage@WS_VRADIO@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x100019d0 | slot 5, click select (224 B) | `?f5@WS_VRADIO@@UAEKKKK@Z` | 100 |
 | 0x10001ab0 | layout of row `index` (215 B) | `?Layout@WS_VRADIO@@QAEXJ@Z` | 100 |
 
@@ -61,19 +69,22 @@ ProcessMessage, slot 5, Layout), so the port is a diff of the two modules.
 
 ## Residues
 
-1. **`WS_VRADIO::ProcessMessage` 0.8402.** Same class as `WS_VCHECK`'s
-   frame/scheduler tie-breaks (local frame/header-copy slots, `size[2]` slot,
-   `0x38B` clamp/`memset`/`g_widget`/`m_flags` order). Under the reference
-   target flag `/Ow` the body is 0.8402 (98.48% target score before `/Ow` had
-   `Init` 0.9527 and `ProcessMessage` 0.8501); the same source in `WS_VCHECK`
-   closed after moving `long size[2]` before `head` and naming the `0x38F`
-   flag, which has not been ported to this variant yet.
+None. `WS_VRADIO::Init` closed to raw 100 via `/Ow` (148/148 instructions; the
+call-setup hoists around `v13(0)`, `v62` and `v16` match the reference).
+`WS_VRADIO::ProcessMessage` closed on 2026-12-17:
 
-Closed by target flag `/Ow` (2026-12-17): `WS_VRADIO::Init` reaches 148/148
-instructions (was 141/148). The call-setup hoists around the `v13(0)`, `v62`
-and `v16` calls now match the reference; the target row gains `/Ow`, matching
-`WS_VCHECK`. `.text` stays `0x5542`, both vtables and the Rich count stay
-identical.
+- `long size[2]` and `MESSAGE_HEAD msg` are declared at function scope before
+  `char text[0x104]` (with `msg = message->head` assigned after the null
+  check). This puts the 4-byte temporary slot and header-copy/`size[2]` slots
+  at the reference offsets and restores both x87 row-height orders.
+- `WS_VRADIO_MESSAGE_CURSOR` carries `RECT_F *rect`; `0x387` walks
+  `++cursor.words; m_clip = *cursor.rect;` instead of a raw cast, and the two
+  `m_pos[...].left` expressions are `m_rowHeight + m_area.left`.
+- Target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow` replace `/O2`'s `/Gf`
+  string pooling. With the reference literal blocks separate, `.data` reaches
+  `0xee0` and the scheduler/register allocation in `0x38B` matches the
+  reference (all 352 code instructions and the relative jump table); `/O2 /Ow`
+  alone left `.data` at `0xec0` and `ProcessMessage` at 0.8402.
 
 ## CRT rows
 
