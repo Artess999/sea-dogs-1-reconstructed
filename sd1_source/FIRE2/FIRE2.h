@@ -7,12 +7,12 @@
 #include "vapi.h"
 #include "service.h"
 
-// Type 0x0E payload (message +0x10): the flame position.
-struct FIRE2_MESSAGE_0E
+// Typed cursor over the type 0x0E payload starting at message->reserved:
+// three floats (x, y, z).
+union FIRE2_MESSAGE_CURSOR
 {
-    float x;                // +0x00 (= message +0x10)
-    float y;                // +0x04 (= message +0x14)
-    float z;                // +0x08 (= message +0x18)
+    dword *words;
+    float *floats;
 };
 
 // Fire2.dll: the candle flame. Object 0x184 - the same 0x158 base prefix FIRE

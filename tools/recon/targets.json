@@ -526,7 +526,7 @@
       "FIRE2_EXPORTS"
     ],
     "libs": [],
-    "cflags": [],
+    "cflags": ["/Ow"],
     "ldflags": []
   },
   "Fire_Candle2": {

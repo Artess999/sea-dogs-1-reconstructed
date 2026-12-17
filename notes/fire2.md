@@ -1,32 +1,33 @@
-# Fire2 - first round record
+# Fire2 - closed record
 
-Status: **IN PROGRESS** (2026-12-13). 16 module functions, all implemented,
-Accuracy **99.34%**, Progress **99.34%**, Implemented 16/16. `datacmp` 0 issues;
-`verexp` empty; all three vtables 100; Rich set identical including counts
-(`COMPILER-MATCH`). `.text` `0x45f2` on both sides, `.rdata` `0x8cb` and `.data`
-`0xd40` equal the reference; `.reloc` `0x570` against `0x572` (552 entries on
-both sides, three sit at a different RVA, all in the CRT region). Structure
-audit: `gap-unexplained` 0, 0 strong structure-only starts, and no `code` /
-`unclassified` span inside the module range `0x10001000 .. 0x10001589`.
+Status: **CLOSED** (2026-12-17). 16 module functions, all implemented,
+Accuracy **100.00%**, Progress **100.00%**, Implemented 16/16. `datacmp` 0
+issues; `verexp` empty; all three vtables 100; Rich set identical including
+counts (`COMPILER-MATCH`). `.text` `0x45f2` on both sides, `.rdata` `0x8cb`
+and `.data` `0xd40` equal the reference; `.reloc` `0x570` against `0x572` (552
+entries on both sides, three sit at a different RVA, all in the CRT region).
+Structure audit: `gap-unexplained` 0, 0 strong structure-only starts, and no
+`code` / `unclassified` span inside the module range `0x10001000 ..
+0x10001589`.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.34%**, Progress **99.34%**, Implemented 16/16 |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 16/16 (15 rows raw exact; `ProcessMessage` raw 0.98684 / effective 100) |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
-| `.text` | ours `0x45f2`, reference `0x45f2` |
+| `.text` | `0x45f2` on both sides |
 | `.rdata` / `.data` | identical (`0x8cb` / `0xd40`) |
 | `.reloc` | ours `0x570`, reference `0x572` |
-| toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich identical including counts (39 / 1 / 40 / 3 / 2 / 9 / 5) |
+| toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`, target flag `/Ow`; Rich identical including counts (39 / 1 / 40 / 3 / 2 / 9 / 5) |
 | `build_debug_vc6.py` | `.text 0x45f2 bytes on both sides` |
 
 Rows at 100: the constructor, every Entity stub, `FIRE2_BASE::Init/Set6/
 SetValue/f4`, the base `Realize`/`ProcessMessage` pair (one body), the factory,
-`FIRE2::Init`, `FIRE2::f4`, `FIRE2::Realize` and the three tables. Residue:
-`ProcessMessage` 0.8947 (instruction order only).
+`FIRE2::Init`, `FIRE2::f4`, `FIRE2::Realize`, the three tables and
+`FIRE2::ProcessMessage` (effective 100, raw 0.98684).
 
 ## Inventory
 
@@ -50,7 +51,7 @@ crosscheck ok (24 IDA-only). `--check-catalogue` reports no missing module body.
 | 0x10001160 | deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
 | 0x10001180 | `Init` (380 B) | `?Init@FIRE2@@UAEKPAX@Z` | 100 |
 | 0x10001300 | `f4` (257 B) | `?f4@FIRE2@@UAEKKK@Z` | 100 |
-| 0x10001410 | `ProcessMessage` (237 B) | `?ProcessMessage@FIRE2@@UAEKPAUMESSAGE@@@Z` | 89.47 |
+| 0x10001410 | `ProcessMessage` (237 B) | `?ProcessMessage@FIRE2@@UAEKPAUMESSAGE@@@Z` | 100* (raw 98.68) |
 | 0x10001500 | `Realize` (137 B) | `?Realize@FIRE2@@UAEKK@Z` | 100 |
 
 Vtables: **0x100060a0** `FIRE2_BASE` (11 slots), **0x100060cc** `Entity`
@@ -89,7 +90,11 @@ points at it.
   `0x0E,0`), one `v11(x, y, z, 0.05f, m_texture[m_158], 1.0f, 4, 4, m_16C)`
   and the two restoring states (`0x0E,1`, `0x1B,0`).
 - **`ProcessMessage`** returns -1 on a null message; for `head.type == 0x0E` it
-  copies three floats from `+0x10` into `m_pos`, sets `m_dir = (0,1,0)`, asks
+  reads the payload through the typed cursor union
+  `FIRE2_MESSAGE_CURSOR { dword *words; float *floats; }` initialized from
+  `&message->reserved` (`*cursor.floats++` for x/y/z, matching the reference
+  `add eax,4` payload walk), copies three floats from `+0x10` into `m_pos`,
+  sets `m_dir = (0,1,0)`, asks
   `SERVICE::v20(m_handle)` for the frame count and walks the frames with
   `SERVICE::v21(&a, &b, m_handle, i)` until a frame named `"up"` is found, then
   stores `frame->value + 0.025f` into `+0x178`. Every path in the branch ends
@@ -115,12 +120,12 @@ points at it.
 
 ## Residues
 
-- `ProcessMessage` 0.8947: every instruction has a counterpart and the register
-  roles match (`ebx` = this, `ebp` = frame index). What is left is placement
-  only: the reference materialises `values = &message->reserved` in the prologue
-  (`add eax,0x10` before the head copy) and reads `[eax]`/`[eax+4]`, ours folds
-  `+0x10` into the first load and adds afterwards; three scheduler slots follow
-  from that (`push edi` and the `v20` vtable load, and `mov ecx,3` in front of
-  the `memcmp` body). Declaring the pointer before the head copy reproduces the
-  reference's `add` but hands the message parameter to `ecx`, and the row drops
-  to 0.5828 - the allocator chooses, not the source.
+- **`ProcessMessage` raw 98.68 / effective 100 (closed 2026-12-17).** The
+  typed `FIRE2_MESSAGE_CURSOR` union reproduces the reference payload walk
+  (`add eax,0x10` in the prologue and `add eax,4` between x/y and z) without
+  raw pointer casts. Enabling the target flag `/Ow` closes the remaining
+  scheduling difference; every call/store/value and register role matches
+  (`ebx` = this, `ebp` = frame index). The only raw difference is the placement
+  of `mov ecx,3` inside the constant-size `memcmp(..., "up", 3)` expansion
+  (`mov ecx,3` before `mov edi`/`lea esi` vs after `lea esi`), which reccmp
+  accepts as an effective match.

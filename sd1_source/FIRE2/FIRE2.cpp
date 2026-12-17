@@ -140,15 +140,13 @@ dword FIRE2::ProcessMessage(MESSAGE * message)
         return -1;
 
     MESSAGE_HEAD head = message->head;
+    FIRE2_MESSAGE_CURSOR cursor = { &message->reserved };
 
     if (head.type == 0x0E)
     {
-        FIRE2_MESSAGE_0E * payload =
-            (FIRE2_MESSAGE_0E *)&message->reserved;
-
-        m_pos.x = payload->x;
-        m_pos.y = payload->y;
-        m_pos.z = payload->z;
+        m_pos.x = *cursor.floats++;
+        m_pos.y = *cursor.floats++;
+        m_pos.z = *cursor.floats++;
 
         m_dir.x = 0.0f;
         m_dir.y = 1.0f;
