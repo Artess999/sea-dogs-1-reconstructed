@@ -1,18 +1,21 @@
 # WS_VMENU — second round record
 
-Status: **IN PROGRESS** (2026-12-13). 13 module functions, all implemented,
-Accuracy **98.39%**, Progress **98.39%**; `datacmp` 0 issues (6 CRT globals,
+Status: **IN PROGRESS** (2026-12-17). 13 module functions, all implemented,
+Accuracy **99.83%**, Progress **99.83%**; `datacmp` 0 issues (6 CRT globals,
 raw-compared); both vtables 100; Rich set identical including counts
-(`COMPILER-MATCH`). Eleven functions and the tables are exact. Residues:
-`ProcessMessage` 0.8555 and `Init` 0.9350.
+(`COMPILER-MATCH`). Twelve functions and the tables are exact. Residue:
+`ProcessMessage` 0.9775. Target flags are now
+`/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow` (`/Ow` closes `Init`; the full set
+also makes accepted `.text` `0x5552` and `.rdata` `0x931` equal to the
+reference).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.39%**, Progress **98.39%**, Implemented 13/13 |
+| `reccmp --nolib` | Accuracy **99.83%**, Progress **99.83%**, Implemented 13/13 |
 | `datacmp --all` | 0 issues, 6 variables (raw compare) |
-| analysis vs accepted `.text` | `0x5562` both |
+| analysis vs accepted `.text` | `0x5552` both (equal to the reference `.text`) |
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`; Rich identical including counts (39 / 1 / 45 / 3 / **2** / 9 / 3) |
 
 ## Inventory and one IDA trap
@@ -34,10 +37,10 @@ lost them because the vtable entry lands inside the jump table's shadow.
 | 0x100010a0 | `Delete` | `?Delete@Entity@@UAEKK@Z` | 100 |
 | 0x100010c0 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
 | 0x100010d0 | `ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x100010e0 | `Init` (433 B) | `?Init@WS_VMENU@@UAEKPAX@Z` | 93.50 |
+| 0x100010e0 | `Init` (433 B) | `?Init@WS_VMENU@@UAEKPAX@Z` | 100 |
 | 0x100012a0 | draw list (401 B) | `?DrawList@WS_VMENU@@QAEXXZ` | 100 |
 | 0x10001440 | slot 4 | `?f4@WS_VMENU@@UAEKKK@Z` | 100 |
-| 0x10001450 | `ProcessMessage` (1169 B) | `?ProcessMessage@WS_VMENU@@UAEKPAUMESSAGE@@@Z` | 85.55 |
+| 0x10001450 | `ProcessMessage` (1169 B) | `?ProcessMessage@WS_VMENU@@UAEKPAUMESSAGE@@@Z` | 97.75 |
 | 0x10001910 | slot 5, mouse (432 B) | `?f5@WS_VMENU@@UAEKKKK@Z` | 100 |
 | 0x10001ac0 | layout of row `index` (215 B) | `?Layout@WS_VMENU@@QAEXJ@Z` | 100 |
 
@@ -83,36 +86,25 @@ table), which is what the source switch produces for three sparse labels.
 
 ## Residues
 
-1. **`ProcessMessage` 0.8555** — a 4-byte frame shift and the register
-   allocation cascading from it. Measured from the analysis PDB
-   (`reccmp-cvdump -s`), our locals are `msg` at `-0x118` and `text` at
-   `-0x104`, i.e. the head copy at `esp+0x0C` (frame bottom) and a 4-byte
-   rounding hole at `esp+0x1C`, between the head and `text`. The reference has
-   `text` at the same `esp+0x20`, the head at `esp+0x10`, and its int→float
-   scratch dword at `esp+0x0C` — the slot below the head. In other words the
-   reference's frame is `locals (0x114) + temp (4) = 0x118` with the temp area
-   at the bottom, while ours is `round_up(0x114, 8) = 0x118` with the scratch
-   reusing head[0] (dead after the dispatch) and the slack left between head
-   and text. `WS_VCHECK` shows the same shape (`head` at `-0x218` = `esp+0x10`
-   here, reference `esp+0x14`, `text`/`list` at identical offsets).
+1. **`ProcessMessage` 0.9775** - only the 4-byte local-frame shift remains. The
+   reference's head copy sits at `esp+0x10` with its int/float scratch temp at
+   `esp+0x0c` (frame `locals 0x114 + temp 4 = 0x118`); ours has the head at
+   `esp+0x0c` and the rounding slack between head and `text` (`text` is still at
+   `esp+0x20`). Every instruction is otherwise the same; only the stack
+   displacements of the head copy, the `0x387` size scratch, the `0x387` rect
+   copies and the `0x38B` temporary differ. This is the same `WS_VCHECK` frame
+   allocation shape; the block locals `size`/`fontHeight`/`width` all share the
+   head slot and the pointer stays in `esi`. Tested declaration/scoping variants
+   either merge or break more rows; the full target flags already closed the
+   register allocation and knock-on differences seen in the first pass.
 
-   Not movable from the source: `dword * arg` never takes a slot (it lives in
-   `esi`) - the PDB lists only `message`, `msg`, `text`, and the block locals
-   `size` / `fontHeight` / `width`, which all share `msg`'s offset. Tried and
-   merged or broken: `fontHeight` hoisted to function scope, a function-scope
-   `long scaled`, `long len` declared at function scope, `arg` declared first,
-   `arg` assigned before the head copy (that one moves `message` to `edx` and
-   drops the row to 0.6788), the head declared without an initializer, and the
-   argument dwords reached through a macro instead of a named pointer (0.6620).
-   Knock-on: `mov edx,4; add esi,edx` for `arg++` (that `4` then becomes the
-   `m_flags & 4` mask in `dl` instead of an immediate), `g_widget` loaded after
-   the `m_pos.right` store instead of after the `memcpy`, and `m_count` in
-   `edi` instead of `edx`.
-2. **`Init` 0.9350** — two scheduling clusters, no code difference: the
-   argument setup for `v13(0)` (`push ebx`) and for `v06("sline.tf")`
-   (`mov eax,[ecx]; push "sline.tf"`) is emitted after the independent stores
-   here, before them in the reference. Same class as `WS_VCHECK` 0.9539 /
-   `WS_VRADIO` 0.9527.
+Closed by target flags (2026-12-17): `Init` reaches 100% (123/123 instructions)
+with the standard `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow` module flags. The
+`/Ow` cross-function-aliasing setting schedules the `v13(0)` argument setup
+(`push ebx` / vtable load) and the `v06("sline.tf")` setup ahead of the
+independent field stores, exactly as in the reference; accepted `.text`
+`0x5552`, `.rdata` `0x931` and `.data` `0xe60` equal the reference,
+`.reloc` `0x5fc` against `0x5fe`.
 
 ## Missed-method audit (2026-12-13)
 
