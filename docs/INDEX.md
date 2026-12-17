@@ -409,6 +409,8 @@ target flag `/Ob2` (`notes/smoke.md`).
 
 `PLANE` had its first pass: 43/43 at 93.08, `datacmp` 26 variables / 0 issues, `verexp` empty, all four vtables 100, Rich `LIB-DIFF` (CRT closure), module `.data` block byte-identical, audit clean in the module range. Twenty-eight rows plus `HandleCommand2000` (effective 100) are exact; fourteen rows are compiler allocation/order/scheduling tie-breaks (`AdvanceGroupOrder` 0.4588, `IsHostile` 0.5041, `SetShipOrder` 0.5277, `UpdateFleetOrders` 0.7294, `GetGroupRatio` 0.7703, etc.). Flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow` (`notes/plane.md`).
 
+`WaterTrail` had its first pass: 47/47 at 90.24, `datacmp` 35 variables / 0 issues, `verexp` empty, all six vtables 100, Rich `COMPILER-MATCH`, audit clean in the module range (sole in-range span is the reference `BuildStrip` `int3` padding gap, documented; no inline asm). Twenty-eight rows exact; nineteen rows are source-form/scheduling/register residues (`WATER_TRAIL_CORE::Update` 0.3130, `BuildStrip` 0.4804, `CreateEntity` 0.5647, `UpdateTrail` 0.6120, etc.). Flags `/Ow` (`notes/watertrail.md`).
+
 `ADDRESS_MAKER` is **closed**: 24/24, `reccmp --nolib` 100.00 / 100.00,
 `datacmp` 2 variables / 0 issues (`g_addrTypes`, `g_widget` both MATCH),
 `verexp` empty, all three vtables 100, Rich `LIB-DIFF` (module objects match;
