@@ -33,13 +33,14 @@ reference; `SetQuad` is a non-static member (`__thiscall` `mov ecx, ebx`) and
 `datacmp` 1 variable / 0 issues, `verexp` empty, both vtables 100, audit clean,
 `.text`/`.rdata` and the Rich counts equal the reference; `.data`/`.reloc` carry
 one fewer copy of the `"coordinator"` literal (`notes/shadow.md`).
-`Marker` had its first pass: 21/21 at 98.19, `datacmp` 1 variable / 0 issues,
+`Marker` had its first pass: 21/21 at 98.54, `datacmp` 1 variable / 0 issues,
 `verexp` empty, three vtables 100, audit clean (`gap-unexplained` 0), and all
 four section sizes plus the Rich counts equal the reference. The count is 21
 because IDA merged `CreateEntity` and `??0MARKER` into one body (a tail `jmp`);
-catalogued separately, both are exact. Two rows remain compiler tie-breaks
-(`ProcessMessage` 0.6932, element `Realize` 0.9259), `UpdatePosition` is
-effective-only (`notes/marker.md`).
+catalogued separately, both are exact. Element `Realize` is exact via a
+function-local `#pragma optimize("w", on)` (module-wide `/Ow` or `/Oa` breaks
+`MARKER::Init` in the other TU); only `ProcessMessage` 0.6932 remains a compiler
+tie-break, and `UpdatePosition` is effective-only (`notes/marker.md`).
 `Fly` had its first pass: 17/17 at 97.74, `datacmp` 0, `verexp` empty, three
 vtables 100, audit clean; `f4`, `Init` and the whole base layer are exact, and
 two rows are compiler tie-breaks (`ProcessMessage` 0.8916, `Realize` 0.7243);
@@ -491,7 +492,7 @@ The table below is the ledger.
 |---|---|
 | targets | 105 |
 | closed | 24 (`TOUCH`, pilot, 100.00 / 100.00; `PLAYER`, empty target; `MODULE_LOADER`, 100.00 / 100.00; `Binokular`, 100.00 / 100.00; `Fakel`, 100.00 / 100.00; `Shadow`, 100.00 / 100.00; `animal`, 100.00 / 100.00; `coordinator`, 100.00 / 100.00; `ITEM`, 100.00 / 100.00; `Make_Light`, 100.00 / 100.00; `ADDRESS_MAKER`, 100.00 / 100.00; `Tornado`, 100.00 / 100.00; `Fire_Candle2`, 100.00 / 100.00; `Fire2`, 100.00 / 100.00; `DIALOG_EDITOR`, 100.00 / 100.00; `WS_SPIN`, 100.00 / 100.00; `SHADER`, 100.00 / 100.00; `Linker`, 100.00 / 100.00; `MODEL`, 100.00 / 100.00; `WS_VCHECK`, 100.00 / 100.00; `SPYGLASS`, 100.00 / 100.00; `WS_VRADIO`, 100.00 / 100.00; `WS_PROGRESS`, 100.00 / 100.00; `WS_VMENU`, 100.00 / 100.00) |
-| in progress | 29 (`FIRE` 96.80, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.99, `WS_HMENU` 99.63, `WS_EDITSTRING` 97.58, `MESSAGE_TERMINAL` 96.33, `Marker` 98.19, `Fly` 97.74, `EXPLOSION` 92.79, `Fakel2` 98.05, `TOOLS_LAUNCHER` 97.04, `CANCLOUDS` 95.87, `Fakels_Group` 97.57, `FIRE1` 97.25, `FirePlace2` 95.03, `sea_sector` 99.72, `Blood` 97.11, `exp_piece` 96.86, `sky` 94.43, `FOUNTAIN` 95.98, `l_flare` 95.91, `Fish` 97.16, `WS_SLIDER` 99.22, `DemoLogic` 97.09, `BALLISTIC` 96.83, `Lightning` 93.21, `EXPLOSION_X` 99.68, `shelf` 92.56, `FORT` 95.41) |
+| in progress | 29 (`FIRE` 96.80, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.99, `WS_HMENU` 99.63, `WS_EDITSTRING` 97.58, `MESSAGE_TERMINAL` 96.33, `Marker` 98.54, `Fly` 97.74, `EXPLOSION` 92.79, `Fakel2` 98.05, `TOOLS_LAUNCHER` 97.04, `CANCLOUDS` 95.87, `Fakels_Group` 97.57, `FIRE1` 97.25, `FirePlace2` 95.03, `sea_sector` 99.72, `Blood` 97.11, `exp_piece` 96.86, `sky` 94.43, `FOUNTAIN` 95.98, `l_flare` 95.91, `Fish` 97.16, `WS_SLIDER` 99.22, `DemoLogic` 97.09, `BALLISTIC` 96.83, `Lightning` 93.21, `EXPLOSION_X` 99.68, `shelf` 92.56, `FORT` 95.41) |
 | open | 52 |
 | pilot | `TOUCH` |
 

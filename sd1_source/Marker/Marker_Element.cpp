@@ -38,6 +38,7 @@ void MARKER_ELEMENT::Kill()
         m_speed = -2.0f;
 }
 
+#pragma optimize("w", on)
 void MARKER_ELEMENT::Realize(float delta)
 {
     if (m_dead)
@@ -67,6 +68,7 @@ void MARKER_ELEMENT::Realize(float delta)
     m_vertex.color = color;
     m_service->v44(0, (dword)g_texture, 1, 1, 1, &m_vertex);
 }
+#pragma optimize("w", off)
 
 void MARKER_ELEMENT::UpdatePosition()
 {

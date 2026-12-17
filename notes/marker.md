@@ -1,15 +1,16 @@
 # Marker - first round record
 
-Status: **IN PROGRESS** (2026-12-13). 21 module functions, all implemented,
-`reccmp --nolib` reads Accuracy **98.19%**, Progress **98.19%**, Implemented
+Status: **IN PROGRESS** (2026-12-17). 21 module functions, all implemented,
+`reccmp --nolib` reads Accuracy **98.54%**, Progress **98.54%**, Implemented
 **21/21**. `datacmp` 1 variable / 0 issues (`g_texture` = -1), `verexp` empty,
 three vtables 100, Rich set identical including counts (`COMPILER-MATCH`), and
 all four section sizes equal to the reference. PE structural audit:
 `gap-unexplained` 0, no strong structure-only start, no `code`/`unclassified`
 span in `0x10001000..0x100015a0`.
 
-Remaining rows are compiler tie-breaks only: `MARKER::ProcessMessage` 0.6932
-and `MARKER_ELEMENT::Realize` 0.9259 (see Residues).
+Remaining row is a compiler tie-break only: `MARKER::ProcessMessage` 0.6932
+(see Residues). `MARKER_ELEMENT::Realize` is now exact through a function-local
+`#pragma optimize("w", on)` (see Residues/Gotchas).
 `MARKER_ELEMENT::UpdatePosition` is an effective-only 100.
 
 The count is 21, not the inventory's 19 module bodies: IDA merges
@@ -21,8 +22,8 @@ of 32 and 48 bytes; see Gotchas.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.19%**, Progress **98.19%**, Implemented 21/21 |
-| rows below 100 | `MARKER::ProcessMessage` 0.6932, `MARKER_ELEMENT::Realize` 0.9259 (`UpdatePosition` effective-only) |
+| `reccmp --nolib` | Accuracy **98.54%**, Progress **98.54%**, Implemented 21/21 |
+| rows below 100 | `MARKER::ProcessMessage` 0.6932 (`UpdatePosition` effective-only) |
 | `datacmp --all` | 1 variable, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
@@ -60,7 +61,7 @@ bodies plus the 0x10001020 constructor and the 0x10001390 element destructor).
 | 0x100013b0 | element destructor body: vptr only (7 B) | `??1MARKER_ELEMENT@@UAE@XZ` | 100 |
 | 0x100013c0 | `Spawn(id)`: texture once, target, offset, speed, clear dead | `?Spawn@MARKER_ELEMENT@@QAEXK@Z` | 100 |
 | 0x10001400 | `Kill`: `if (!dead) speed = -2.0f` | `?Kill@MARKER_ELEMENT@@QAEXXZ` | 100 |
-| 0x10001410 | `Realize(delta)` (194 B): life, angle, vertex, colour, draw | `?Realize@MARKER_ELEMENT@@QAEXM@Z` | 92.59 |
+| 0x10001410 | `Realize(delta)` (194 B): life, angle, vertex, colour, draw | `?Realize@MARKER_ELEMENT@@QAEXM@Z` | 100 |
 | 0x100014e0 | `UpdatePosition` (88 B) | `?UpdatePosition@MARKER_ELEMENT@@QAEXXZ` | 100 effective |
 | 0x10001540 | `GetOffset` (83 B): the node scale clamped to 0.5..3.0 | `?GetOffset@MARKER_ELEMENT@@QAEMXZ` | 100 |
 
@@ -118,11 +119,16 @@ element class has no other virtual.
    the kill-loop counter, ours keeps `this` in `ebx` and counts in `edi`; the
    loop bound is `jl` in both (the counter is `int`). Instruction order and
    count match apart from those registers.
-2. **`MARKER_ELEMENT::Realize` 0.9259.** Two schedule positions: the reference
-   stores the colour at `[esi+0x40]` before it computes `&m_vertex`
-   (`add esi,0x28; push esi`), ours computes the address for `v44` first and
-   stores through the new base (`mov [esi+0x18],eax`). Same instructions, same
-   address; a local `dword color` did not change it.
+
+`MARKER_ELEMENT::Realize` is exact: wrapping just that function in
+`#pragma optimize("w", on)` / `#pragma optimize("w", off)` (the `/Ow` scheduling
+that previously closed `WS_VMENU`/`WS_VRADIO`) makes VC6 store the colour at
+`[esi+0x40]` before computing `&m_vertex` (`add esi,0x28; push esi`) instead of
+folding the later base offset into `mov [esi+0x18],eax`. Marker needs `[]`
+target flags plus the local pragma; a module-wide `/Ow` or `/Oa` breaks
+`MARKER::Init` in the other translation unit. The accepted `.text`/`.rdata`/
+`.data`/`.reloc` remain `0x4612`/`0x87f`/`0xd20`/`0x566`, all equal to the
+reference.
 
 ## Gotchas
 
