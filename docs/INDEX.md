@@ -439,6 +439,8 @@ target flag `/Ob2` (`notes/smoke.md`).
 
 `XWINDOWS` had its first pass: 38/38 at 95.49, `datacmp` 21 variables / 0 issues, `verexp` empty, all four vtables 100, Rich `COMPILER-MATCH`, module `.data` block byte-identical, audit clean in the module range. Twenty-nine rows exact; nine rows are compiler tie-breaks (`WS_BACKGROUND::QuadBand` 0.5135, `QuadInit` 0.6403, `XWINDOWS::ProcessMessage` 0.6423, `WS_LIST::f5` 0.8508, `MoveItem` 0.8571, `WS_BACKGROUND::Faces` 0.9130, `WS_LIST::ProcessMessage` 0.9248, `WS_BACKGROUND::ProcessMessage` 0.9443, `WS_LIST::Init` 0.9949 effective 1.0; `MoveItem` notes the reference's unreachable dead guard). Flags `/O2` plus `/Ow` (`notes/xwindows.md`).
 
+`VideoCamera` had its first pass and a rework pass: 32/32 at 91.39 (rework closed `VIDEO_AVI::Open` 57.62->100, `ProcessMessage` 52.43->59.28, `Frame` 11.33->31.52, `Realize` 29.32->32.86, `f5` 65.39->66.11), `datacmp` 27 variables / 0 issues, `verexp` empty, all five vtables 100, Rich `COUNT-DIFF` (unmarked CRT closure only), module `.data` block byte-identical, audit clean. Twenty-seven rows exact; five source-shape residues (`VIDEO_AVI::Frame` 0.3152 — reference `Frame` is inline asm copied from PotC/DR8 `VideoWriter.cpp`, forbidden to reproduce; `Realize` 0.3286, `Collide` 0.3462, `ProcessMessage` 0.5928, `f5` 0.6611). Flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`, `vfw32.lib` (`notes/videocamera.md`).
+
 `ADDRESS_MAKER` is **closed**: 24/24, `reccmp --nolib` 100.00 / 100.00,
 `datacmp` 2 variables / 0 issues (`g_addrTypes`, `g_widget` both MATCH),
 `verexp` empty, all three vtables 100, Rich `LIB-DIFF` (module objects match;
