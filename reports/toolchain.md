@@ -89,7 +89,7 @@ exist yet, so only the reference side is measured.
 | `Shadow` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `shelf` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `SHIP` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
-| `SKIP_TIME` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
+| `SKIP_TIME` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 48/47, 0xa1fe8 69/60, 0xb20ff 4/6, 0xc1c7b 2/0, 0xe1c83 15/13, 0x131f62 5/3 |
 | `sky` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `Smoke` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `SPYGLASS` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
