@@ -3,18 +3,18 @@
 Status: **IN PROGRESS** (2026-12-17). First pass done: **46/46** module bodies
 implemented and matched; `datacmp` **9 variables / 0 issues**; `verexp` empty;
 all seven vtables 100%; Rich set identical (`COMPILER-MATCH`, 7 module
-objects); PE structural audit clean in the module range. Forty-two rows are
-exact / effective 100; the four open rows are compiler register/schedule
-tie-breaks (`EXPLOSION_X::ProcessMessage` 0.7904,
-`EXPLOSION_X_ITEM::Realize` 0.9689, `EXPLOSION_X_MANAGER::Add` 0.7103,
-`EXPLOSION_X_SPARK::Init` 0.8839), with every reference statement, call,
-constant, branch and handler present. `EnsureTextures` is closed to raw 100.
+objects); PE structural audit clean in the module range. Forty-three rows are
+exact / effective 100; the three open rows are compiler register/schedule
+tie-breaks (`EXPLOSION_X::ProcessMessage` 0.7904, `EXPLOSION_X_MANAGER::Add`
+0.7103, `EXPLOSION_X_SPARK::Init` 0.8839), with every reference statement,
+call, constant, branch and handler present. `EnsureTextures` and
+`EXPLOSION_X_ITEM::Realize` are closed to raw 100.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.59%**, Progress **98.59%**, Implemented **46 / 46** (42 exact/effective; 4 non-effective rows below 1.0) |
+| `reccmp --nolib` | Accuracy **98.66%**, Progress **98.66%**, Implemented **46 / 46** (43 exact/effective; 3 non-effective rows below 1.0) |
 | `datacmp --all --verbose` | **9 variables, 0 issues**: `g_texture`, `s_particle_names`, `g_particle0`, `g_particle1`, `g_particle2`, `g_particle3`, `g_particle4`, `g_manager`, `g_registry` — all MATCH |
 | `verexp` | empty (exit 0) |
 | `vtable` | **7 tables, 100%** (`0x10007098`, `0x100070c4`, `0x100070e8`, `0x100070ec`, `0x1000711c`, `0x10007158`, `0x10007160`) |
@@ -84,7 +84,7 @@ CRT `LIBRARY` markers.
 | 0x100015d0 | item scalar deleting dtor (owner->Remove(this), delete) | `??_EEXPLOSION_X_ITEM@@UAEPAXI@Z` | 100 |
 | 0x10001600 | item `Init` (api/service, 64 records, 5.0s timer, `"fire.tf"`, parent) | `?Init@EXPLOSION_X_ITEM@@UAEKPAX0@Z` | 100 |
 | 0x100016a0 | item `Draw` (64 records, ratio*12 frames, service v11) | `?Draw@EXPLOSION_X_ITEM@@UAEKXZ` | 100 |
-| 0x10001720 | item `Realize(dt)` (spawn count/accum, 64 sprite spawn, integration, alive check, delete this) | `?Realize@EXPLOSION_X_ITEM@@UAEKM@Z` | **0.9689** |
+| 0x10001720 | item `Realize(dt)` (spawn count/accum, 64 sprite spawn, integration, alive check, delete this) | `?Realize@EXPLOSION_X_ITEM@@UAEKM@Z` | 100 |
 | 0x100019c0 | `EXPLOSION_X_MANAGER` ctor (16 slots, identity matrix) | `??0EXPLOSION_X_MANAGER@@QAE@XZ` | 100 |
 | 0x10001a20 | manager scalar deleting dtor | `??_EEXPLOSION_X_MANAGER@@UAEPAXI@Z` | 100 |
 | 0x10001a70 | manager plain dtor (called by CRTs atexit) | `??1EXPLOSION_X_MANAGER@@UAE@XZ` | 100 |
@@ -188,11 +188,6 @@ markers and MATCH in `datacmp`.
   computes `shl eax,2; push eax; push ecx` vs `lea edx,[eax*4]; ...`, and
   reloads `m_groups`/`m_api` in a different order before `Activate`. All
   branches, stores, calls and return values are present.
-- `EXPLOSION_X_ITEM::Realize` **0.9689**: same timer/accumulator, spawn loop,
-  sprite initialisation, integration and alive check. The inner 64-slot scan
-  has an extra `cmp ebx,0x40; jge` guard at the loop end (our `if (slot < 64)`
-  check is not folded away by VC6), shifting the later branch offsets; all
-  instructions, fields and calls otherwise match.
 - `EXPLOSION_X_MANAGER::Add` **0.7103**: identical logic (free-slot scan,
   +16 realloc/grow with 16 zero stores, `new 0x92C`, store slot, virtual
   `Init(api,parent)`), but VC6 assigned `this` to `esi` and the index to `ebx`
@@ -211,7 +206,7 @@ markers and MATCH in `datacmp`.
 
 `EXPLOSION_X_GROUP::Activate` (raw 0.9730) and `EXPLOSION_X_MANAGER::Remove`
 (raw 0.9545) are **effective 100*** in reccmp (only relative branch offsets
-due layout); 42 of the 46 functions are exact/effective (the four residues
+due layout); 43 of the 46 functions are exact/effective (the three residues
 above remain) and all seven vtables are exact.
 
 Closed by count-loop source (2026-12-17): `EXPLOSION_X_REGISTRY::EnsureTextures`
@@ -220,6 +215,11 @@ s_particle_names + 5)` with the index loop `while (count < 5)` and
 `s_particle_names[count]` makes VC6 emit the reference signed `jl` loop-end
 branch instead of `jb`; all table addresses, loads and rollback sequence are
 unchanged.
+
+Closed by unified slot loop (2026-12-17): `EXPLOSION_X_ITEM::Realize` reaches
+192/192 instructions. Moving the particle initialization into the `slot < 64`
+loop body (`if (ratio >= 1.0f) { ...; break; }`) removes the extra
+`cmp ebx,0x40; jge` guard and matches the reference's scan/jump layout.
 
 ## Data, vtables and build
 
