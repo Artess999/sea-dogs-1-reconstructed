@@ -7,12 +7,12 @@
 #include "vapi.h"
 #include "service.h"
 
-// Type 0x0E payload (message +0x10): the fly position.
-struct FLY_MESSAGE_0E
+// Typed cursor over the 0x0E payload starting at message->reserved: the fly
+// position.
+union FLY_MESSAGE_CURSOR
 {
-    float x;                // +0x00 (= message +0x10)
-    float y;                // +0x04 (= message +0x14)
-    float z;                // +0x08 (= message +0x18)
+    dword *words;
+    float *floats;
 };
 
 // FLY.dll: a swarm of 32 particles circling a target node. Same two-class frame

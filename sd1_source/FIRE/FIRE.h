@@ -7,13 +7,12 @@
 #include "vapi.h"
 #include "service.h"
 
-// Type 0x0E payload (message +0x10): node id and spawn position.
-struct FIRE_MESSAGE_0E
+// Typed cursor over the type 0x0E payload starting at message->reserved:
+// node id followed by the spawn position.
+union FIRE_MESSAGE_CURSOR
 {
-    dword m_20;             // +0x00 (= message +0x10)
-    float x;                // +0x04 (= message +0x14)
-    float y;                // +0x08 (= message +0x18)
-    float z;                // +0x0C (= message +0x1C)
+    dword *words;
+    float *floats;
 };
 
 // The vapi command table: slot 0xB4 is called cdecl with the api as its first

@@ -25,6 +25,14 @@ struct WS_FACE
 // One row's computed box on screen; same fields as RECT_F.
 typedef RECT_F WS_POS;
 
+// Typed cursor over the message payload starting at message->reserved.
+union WS_VCHECK_MESSAGE_CURSOR
+{
+    dword *words;
+    RECT_F *rect;
+    char *text;
+};
+
 class WS_VCHECK : public Entity
 {
 public:

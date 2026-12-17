@@ -198,7 +198,7 @@ dword WS_VCHECK::ProcessMessage(MESSAGE * message)
         return (dword)-1;
 
     head = message->head;
-    MESSAGE_PAYLOAD * payload = (MESSAGE_PAYLOAD *)&message->reserved;
+    WS_VCHECK_MESSAGE_CURSOR cursor = { &message->reserved };
 
     switch (head.type)
     {
@@ -225,11 +225,12 @@ dword WS_VCHECK::ProcessMessage(MESSAGE * message)
 
     case 0x38F:
     {
-        long count = (long)payload->list.count;
+        long count = (long)*cursor.words++;
+        ++cursor.words;
 
         for (long i = 0; i < count; ++i)
         {
-            if (payload->list.items[i])
+            if (*cursor.words++)
                 m_checked[i] = 1;
             else
                 m_checked[i] = 0;
@@ -238,19 +239,20 @@ dword WS_VCHECK::ProcessMessage(MESSAGE * message)
     }
 
     case 0x38A:
-        m_target = payload->word.word0;
-        m_handle = (void *)payload->word.word1;
+        m_target = cursor.words[0];
+        m_handle = (void *)cursor.words[1];
         return 0;
 
     case 0x385:
-        m_flags = payload->word.word0;
+        m_flags = *cursor.words;
         (VAPI_EVENT_OF(m_api))(m_api, 0x385, (dword)m_bg, m_id, "l", m_flags);
         return 0;
 
     case 0x387:
     {
         long size[2];
-        m_clip = payload->rect.rect;
+        ++cursor.words;
+        m_clip = *cursor.rect;
         (VAPI_EVENT_OF(m_api))(m_api, 0x387, (dword)m_bg, m_id, "s", 0x10, &m_clip);
 
         m_api->v29(size);
@@ -266,13 +268,13 @@ dword WS_VCHECK::ProcessMessage(MESSAGE * message)
 
     case 0x388:
     {
-        long len = (long)payload->string.length;
+        long len = (long)*cursor.words++;
 
         if (len >= 0x104)
             len = 0x103;
 
         memset(text, 0, sizeof(text));
-        memcpy(text, payload->string.text, len);
+        memcpy(text, cursor.text, len);
 
         (VAPI_EVENT_OF(m_api))(m_api, 0x388, (dword)m_bg, m_id, "s",
                               strlen(text) + 1, text);
@@ -284,16 +286,16 @@ dword WS_VCHECK::ProcessMessage(MESSAGE * message)
         if (m_count >= 0x40)
             return 0;
 
-        long len = (long)payload->string.length;
+        long len = (long)*cursor.words++;
 
         memset(&m_data[m_count], 0, 0x40);
 
         if (len >= 0x40)
             len = 0x3F;
 
-        memcpy(&m_data[m_count], payload->string.text, len);
+        memcpy(&m_data[m_count], cursor.text, len);
 
-        m_pos[m_count].left = m_area.left + m_rowHeight;
+        m_pos[m_count].left = m_rowHeight + m_area.left;
         m_pos[m_count].right = m_area.right - m_rowHeight;
 
         long fontHeight = g_widget->fontHeight;
@@ -334,7 +336,7 @@ dword WS_VCHECK::ProcessMessage(MESSAGE * message)
 
                 for (long i = 0; i < m_count; ++i)
                 {
-                    m_pos[i].left = m_area.left + m_rowHeight;
+                    m_pos[i].left = m_rowHeight + m_area.left;
                     m_pos[i].right = m_area.right - m_rowHeight;
                 }
             }

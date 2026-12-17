@@ -47,15 +47,11 @@ struct CANCLOUDS_PARTICLE
     float ratio;      // +0x2C
 };
 
-// The payload of message type 0x0E.
-struct CANCLOUDS_MSG
+// Typed cursor over the 0x0E payload starting at message->reserved: x, y, z,
+// radius and angle.
+union CANCLOUDS_MESSAGE_CURSOR
 {
-    MESSAGE_HEAD head;    // +0x00
-    float x;              // +0x10
-    float y;              // +0x14
-    float z;              // +0x18
-    float radius;         // +0x1C
-    float angle;          // +0x20
+    float *floats;
 };
 
 class CANCLOUDS : public Entity

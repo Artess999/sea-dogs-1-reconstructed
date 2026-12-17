@@ -7,15 +7,11 @@
 #include "vapi.h"
 #include "service.h"
 
-// Type 0x0E payload (message +0x10): position, radius, height and angle.
-struct FIRE1_MESSAGE_0E
+// Typed cursor over the type 0x0E payload starting at message->reserved:
+// position, radius, height and angle.
+union FIRE1_MESSAGE_CURSOR
 {
-    float x;                // +0x00 (= message +0x10)
-    float y;                // +0x04 (= message +0x14)
-    float z;                // +0x08 (= message +0x18)
-    float radius;           // +0x0C (= message +0x1C)
-    float height;           // +0x10 (= message +0x20)
-    float angle;            // +0x14 (= message +0x24)
+    float *floats;
 };
 
 // FIRE1.dll: the two-triangle "fire2.tf" flame with two attached nodes and a

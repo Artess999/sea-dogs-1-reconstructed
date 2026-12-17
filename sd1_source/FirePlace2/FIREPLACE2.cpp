@@ -202,29 +202,27 @@ dword FIREPLACE2::ProcessMessage(MESSAGE * message)
         return (dword)-1;
 
     MESSAGE_HEAD head = message->head;
+    FIREPLACE2_MESSAGE_CURSOR cursor;
+    cursor.words = &message->reserved;
     FIREPLACE2_VEC3 colour;
     float px, py, pz;
 
     if (head.type == 0x0D)
     {
-        FIREPLACE2_MESSAGE_0D * payload =
-            (FIREPLACE2_MESSAGE_0D *)&message->reserved;
-        m_178 = payload->m_178;
-        m_17C = payload->m_17C;
-        m_174 = payload->m_174;
+        m_178 = *cursor.floats++;
+        m_17C = *cursor.floats++;
+        m_174 = (long)*cursor.words;
         m_178 -= m_18C;
         m_17C -= m_190;
     }
     else if (head.type == 0x0E)
     {
-        FIREPLACE2_MESSAGE_0E * payload =
-            (FIREPLACE2_MESSAGE_0E *)&message->reserved;
-        m_pos.x = payload->x;
-        m_pos.y = payload->y;
-        m_pos.z = payload->z;
-        m_dir.y = payload->dirY;
-        m_18C = payload->m_18C;
-        m_190 = payload->m_190;
+        m_pos.x = *cursor.floats++;
+        m_pos.y = *cursor.floats++;
+        m_pos.z = *cursor.floats++;
+        m_dir.y = *cursor.floats++;
+        m_18C = *cursor.floats++;
+        m_190 = *cursor.floats;
 
         if (m_18C == 0.0f)
             return 0;

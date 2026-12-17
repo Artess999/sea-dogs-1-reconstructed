@@ -198,20 +198,20 @@ dword FIRE1::ProcessMessage(MESSAGE * message)
         return (dword)-1;
 
     FIRE1_VEC3 pos;
+    FIRE1_MESSAGE_CURSOR cursor;
     MESSAGE_HEAD head = message->head;
 
     if (head.type == 0x0E)
     {
-        FIRE1_MESSAGE_0E * payload =
-            (FIRE1_MESSAGE_0E *)&message->reserved;
+        cursor.floats = (float *)&message->reserved;
 
-        m_pos.x = payload->x;
-        m_pos.y = payload->y;
-        m_pos.z = payload->z;
+        m_pos.x = *cursor.floats++;
+        m_pos.y = *cursor.floats++;
+        m_pos.z = *cursor.floats++;
 
-        float radius = payload->radius;
-        m_184 = payload->height;
-        float angle = payload->angle;
+        float radius = *cursor.floats++;
+        m_184 = *cursor.floats++;
+        float angle = *cursor.floats;
 
         if (radius == 0.0f)
             return 0;

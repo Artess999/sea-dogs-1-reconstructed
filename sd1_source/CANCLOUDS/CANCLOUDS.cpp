@@ -86,17 +86,19 @@ dword CANCLOUDS::ProcessMessage(MESSAGE * message)
     if (!message)
         return 0;
 
-    CANCLOUDS_MSG * payload = (CANCLOUDS_MSG *)message;
+    CANCLOUDS_MESSAGE_CURSOR cursor;
     MESSAGE_HEAD head = message->head;
 
     if (head.type == 0x0E)
     {
-        m_8C = payload->x;
-        m_90 = payload->y;
-        m_94 = payload->z;
+        cursor.floats = (float *)&message->reserved;
 
-        float angle = payload->angle;
-        float radius = payload->radius;
+        m_8C = *cursor.floats++;
+        m_90 = *cursor.floats++;
+        m_94 = *cursor.floats++;
+
+        float angle = cursor.floats[1];
+        float radius = cursor.floats[0];
 
         m_98 = (float)sin(angle) * (float)cos(radius);
         m_9C = -(float)sin(radius);

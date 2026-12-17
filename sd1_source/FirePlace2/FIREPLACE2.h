@@ -7,23 +7,11 @@
 #include "vapi.h"
 #include "service.h"
 
-// Type 0x0D payload (message +0x10): drift origin and frame count.
-struct FIREPLACE2_MESSAGE_0D
+// Typed cursor over the type 0x0D / 0x0E payloads starting at message->reserved.
+union FIREPLACE2_MESSAGE_CURSOR
 {
-    float m_178;            // +0x00 (= message +0x10)
-    float m_17C;            // +0x04 (= message +0x14)
-    long  m_174;            // +0x08 (= message +0x18)
-};
-
-// Type 0x0E payload (message +0x10): position, angle and screen extent.
-struct FIREPLACE2_MESSAGE_0E
-{
-    float x;                // +0x00 (= message +0x10)
-    float y;                // +0x04 (= message +0x14)
-    float z;                // +0x08 (= message +0x18)
-    float dirY;             // +0x0C (= message +0x1C)
-    float m_18C;            // +0x10 (= message +0x20)
-    float m_190;            // +0x14 (= message +0x24)
+    dword *words;
+    float *floats;
 };
 
 // FirePlace2.dll: the rotated two-triangle "fire2.tf" flame with one mesh node

@@ -121,12 +121,13 @@ dword FLY::ProcessMessage(MESSAGE * message)
 
     if (head.type == 0x0E)
     {
-        FLY_MESSAGE_0E * payload = (FLY_MESSAGE_0E *)&message->reserved;
+        FLY_MESSAGE_CURSOR cursor;
+        cursor.words = &message->reserved;
 
-        m_pos[0] = payload->x;
+        m_pos[0] = *cursor.floats++;
         m_dir[0] = 0.0f;
-        m_pos[1] = payload->y;
-        m_pos[2] = payload->z;
+        m_pos[1] = *cursor.floats++;
+        m_pos[2] = *cursor.floats;
         m_dir[1] = 1.0f;
         m_dir[2] = 0.0f;
 

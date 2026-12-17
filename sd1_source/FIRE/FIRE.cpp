@@ -95,15 +95,16 @@ dword FIRE::ProcessMessage(MESSAGE * message)
 
     if (head.type == 0x0E)
     {
-        FIRE_MESSAGE_0E * payload = (FIRE_MESSAGE_0E *)&message->reserved;
+        FIRE_MESSAGE_CURSOR cursor;
+        cursor.words = &message->reserved;
 
-        m_20 = payload->m_20;
+        m_20 = *cursor.words++;
         if (m_20 == (dword)-1)
             m_timer = -1;
 
-        m_pos.x = payload->x;
-        m_pos.y = payload->y;
-        m_pos.z = payload->z;
+        m_pos.x = *cursor.floats++;
+        m_pos.y = *cursor.floats++;
+        m_pos.z = *cursor.floats;
 
         FIRE_NODE * node = (FIRE_NODE *)((VAPI *)m_api)->v40(m_20);
         if (node)
