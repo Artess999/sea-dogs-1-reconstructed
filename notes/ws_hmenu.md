@@ -113,10 +113,29 @@ carrying only `Floor`.
    entries are identical modulo the shift. Declaring the text buffer at
    function scope, after the head copy, or inside the `0x388` case all measure
    the same 0.9030.
-2. **`f4` 0.9444.** Only the `WS_QUAD::Setup` argument copy: the reference
-   reads the four `box` dwords one at a time through `edx` after `sub esp,0x10`;
-   ours hoists the first two loads above the `sub` and interleaves `ecx`/`edx`.
-   No other instruction differs.
+2. **`f4` 0.9444 - compiler scheduling tie-break.** Only the `WS_QUAD::Setup`
+   argument copy (7 instructions of 126) differs: the reference loads the first
+   `box` dword through `edx`, does `sub esp, 0x10`, `mov eax, esp`, then
+   `lea ecx, [esp+0x44]` (the quad `this` pointer) before storing, and copies
+   the remaining three dwords sequentially through `edx`. Ours hoists the
+   first two loads above `sub` (`ecx` and `edx`), then interleaves `ecx`/`edx`
+   and puts `lea ecx` after the stores. No other instruction differs; frame,
+   stack slots, call target, callee and all `WS_QUAD::Setup` body are exact.
+   Tried without effect (all canonicalize to the same 126-instruction body):
+   declaring `box`/`quad`/`old`/`state`/`style`/`i` at function/loop/inner
+   scopes in every order, `RECT_F` copy-init/temp copy/copy-assign through a
+   local, pointer/reference aliases for `box` and `quad`, parenthesized/member
+   pointer call syntax, `const`/C++ cast forms, `RECT_F` brace init, swapping
+   equivalent `box.left`/`box.right`/`box.top`/`box.bottom` FPU expression
+   orderings (only the current ordering preserves the reference's pre-call
+   instructions), local/linear loop condition forms, and toolchain flag
+   variations (`/Oa`, `/Ob0`-`/Ob2`, `/G2`-`/G6`, `/Gs`, `/Gy`, `/Gf`, `/Ox`,
+   `/O1`, `/Os`, `/Ot-`, `/Oi-`, `/Oy-`, `/Og-`, `/GR-`, `/Zp`, `/Zi`).
+   Both `WS_HMENU::f4` and `WS_BUTTON::f4` show the same local-struct `this` +
+   by-value `RECT_F` call copy schedule, while `WS_PROGRESS::Draw` (a member
+   call on a `this` already resident in `ebx`, with an extra pointer argument)
+   matches its reference copy shape; this is VC6's register allocation across
+   the `sub esp` split, not a statement or type difference in the function.
 3. **`f5` exact (100, 2026-12-17).** The move (0x200) and down (0x201) cases
    use a bounded `for (;;)` search: check `index >= m_count` at the top (set
    `index = -1` and break), then test the row box, otherwise `++index`. That
