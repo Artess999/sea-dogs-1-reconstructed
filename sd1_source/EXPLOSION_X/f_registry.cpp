@@ -43,10 +43,9 @@ char EXPLOSION_X_REGISTRY::EnsureTextures(VAPI * api)
         return 1;
 
     int count = 0;
-    char ** name = s_particle_names;
-    while (name < s_particle_names + 5)
+    while (count < 5)
     {
-        dword handle = api->v06(1, *name);
+        dword handle = api->v06(1, s_particle_names[count]);
         m_textures[count] = (long)handle;
         if ((long)handle < 0)
         {
@@ -63,7 +62,6 @@ char EXPLOSION_X_REGISTRY::EnsureTextures(VAPI * api)
             }
             return 0;
         }
-        ++name;
         ++count;
     }
     m_api = api;
