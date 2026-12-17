@@ -3,18 +3,18 @@
 Status: **IN PROGRESS** (2026-12-17). First pass done: **46/46** module bodies
 implemented and matched; `datacmp` **9 variables / 0 issues**; `verexp` empty;
 all seven vtables 100%; Rich set identical (`COMPILER-MATCH`, 7 module
-objects); PE structural audit clean in the module range. Forty-three rows are
-exact / effective 100; the three open rows are compiler register/schedule
+objects); PE structural audit clean in the module range. Forty-four rows are
+exact / effective 100; the two open rows are compiler register/schedule
 tie-breaks (`EXPLOSION_X::ProcessMessage` 0.7904, `EXPLOSION_X_MANAGER::Add`
-0.7103, `EXPLOSION_X_SPARK::Init` 0.8839), with every reference statement,
-call, constant, branch and handler present. `EnsureTextures` and
-`EXPLOSION_X_ITEM::Realize` are closed to raw 100.
+0.7103), with every reference statement, call, constant, branch and handler
+present. `EnsureTextures`, `EXPLOSION_X_ITEM::Realize` and
+`EXPLOSION_X_SPARK::Init` are closed to raw 100.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.66%**, Progress **98.66%**, Implemented **46 / 46** (43 exact/effective; 3 non-effective rows below 1.0) |
+| `reccmp --nolib` | Accuracy **98.91%**, Progress **98.91%**, Implemented **46 / 46** (44 exact/effective; 2 non-effective rows below 1.0) |
 | `datacmp --all --verbose` | **9 variables, 0 issues**: `g_texture`, `s_particle_names`, `g_particle0`, `g_particle1`, `g_particle2`, `g_particle3`, `g_particle4`, `g_manager`, `g_registry` — all MATCH |
 | `verexp` | empty (exit 0) |
 | `vtable` | **7 tables, 100%** (`0x10007098`, `0x100070c4`, `0x100070e8`, `0x100070ec`, `0x1000711c`, `0x10007158`, `0x10007160`) |
@@ -97,7 +97,7 @@ CRT `LIBRARY` markers.
 | 0x10001ca0 | registry scalar deleting dtor (release handles via v08) | `??_GEXPLOSION_X_REGISTRY@@UAEPAXI@Z` | 100 |
 | 0x10001cf0 | registry plain dtor (atexit target) | `??1EXPLOSION_X_REGISTRY@@UAE@XZ` | 100 |
 | 0x10001d20 | registry `EnsureTextures(api)` (five `particleN.cff` via v06, release rollback) | `?EnsureTextures@EXPLOSION_X_REGISTRY@@QAEDPAVVAPI@@@Z` | 100 |
-| 0x10001da0 | spark `Init` (position jitter, launch velocity, optional manager Add, 0..8s timer) | `?Init@EXPLOSION_X_SPARK@@QAEKPAVVAPI@@JJPAUEXPLOSION_X_VEC3@@K@Z` | **0.8839** |
+| 0x10001da0 | spark `Init` (position jitter, launch velocity, optional manager Add, 0..8s timer) | `?Init@EXPLOSION_X_SPARK@@QAEKPAVVAPI@@JJPAUEXPLOSION_X_VEC3@@K@Z` | 100 |
 | 0x10001f70 | spark `Update(dt)` (gravity integration, expiry event/cleanup) | `?Update@EXPLOSION_X_SPARK@@QAEXM@Z` | 100 |
 | 0x100020d0 | spark `Draw()` (service v36 pos/angles + v14 texture) | `?Draw@EXPLOSION_X_SPARK@@QAEXXZ` | 100 |
 
@@ -195,18 +195,9 @@ markers and MATCH in `datacmp`.
   loop exit the reference uses `jl` and our code `jne`, and the realloc
   return/store/`lea edi` order is slightly different. Instruction multiset
   and all addresses/offsets match.
-- `EXPLOSION_X_SPARK::Init` **0.8839**: same constants, RNG call order, trig
-  order, velocity formula, manager Add condition, and timer. Differences are
-  callee-saved register roles in the prologue (`api`/vtable/zero in
-  `edi/ebx/ecx` vs reference `ecx/edi/ebx`), immediate zero stores for
-  `m_vz/m_vy/m_vx` vs the reference `ebx=0` stores, `m_vy` computed as
-  `fmul` then `fchs` instead of `fchs` then `fmul`, and `m_active=1`
-  scheduled before the final `_rand` call instead of after it. All values,
-  calls and side effects are present.
-
 `EXPLOSION_X_GROUP::Activate` (raw 0.9730) and `EXPLOSION_X_MANAGER::Remove`
 (raw 0.9545) are **effective 100*** in reccmp (only relative branch offsets
-due layout); 43 of the 46 functions are exact/effective (the three residues
+due layout); 44 of the 46 functions are exact/effective (the two residues
 above remain) and all seven vtables are exact.
 
 Closed by count-loop source (2026-12-17): `EXPLOSION_X_REGISTRY::EnsureTextures`
@@ -220,6 +211,13 @@ Closed by unified slot loop (2026-12-17): `EXPLOSION_X_ITEM::Realize` reaches
 192/192 instructions. Moving the particle initialization into the `slot < 64`
 loop body (`if (ratio >= 1.0f) { ...; break; }`) removes the extra
 `cmp ebx,0x40; jge` guard and matches the reference's scan/jump layout.
+
+Closed by `m_api` call/receiver form and sign grouping (2026-12-17):
+`EXPLOSION_X_SPARK::Init` reaches 134/134 instructions. Calling
+`m_api->v59(m_api->v50(2))` restores the reference's `api`/vtable/zero
+register roles (`ecx`/`edi`/`ebx`); parenthesizing `(-sa) * radius` makes VC6
+emit `fchs` before `fmul` instead of after it. All constants, RNG calls,
+trigonometry, manager Add and timer stores match.
 
 ## Data, vtables and build
 
