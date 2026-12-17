@@ -921,7 +921,9 @@
       "MODEL_EXPORTS"
     ],
     "libs": [],
-    "cflags": [],
+    "cflags": [
+      "/Ow"
+    ],
     "ldflags": []
   },
   "MODULE_LOADER": {

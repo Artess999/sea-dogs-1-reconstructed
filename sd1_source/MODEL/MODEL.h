@@ -21,15 +21,14 @@ struct MODEL_VEC3
     };
 };
 
-// The payload the model messages carry: the reserved dword at +0x10, then
-// three floats at +0x14, one gap dword, three more at +0x24. Type 0x1A hands
-// the caller &values[1], type 0x1B copies values[0..2] and values[4..6].
-struct MODEL_PAYLOAD
+// Typed cursor over the model payload starting at message->reserved: the
+// reserved word at +0x10, three floats at +0x14, one gap word and three more
+// floats at +0x24. Type 0x1A hands the caller the second float (pos.y); type
+// 0x1B copies the two three-float blocks.
+union MODEL_MESSAGE_CURSOR
 {
-    dword reserved;      // +0x00 (= message +0x10)
-    MODEL_VEC3 pos;      // +0x04 (= message +0x14)
-    dword gap;           // +0x10
-    MODEL_VEC3 dir;      // +0x14 (= message +0x24)
+    dword *words;
+    float *floats;
 };
 
 class MODEL_BASE : public Entity

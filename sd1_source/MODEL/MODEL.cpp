@@ -65,7 +65,7 @@ dword MODEL::Init(void * api)
     if (!api)
         return 0;
 
-    if (!(m_15C = ((VAPI *)m_158)->v59(((VAPI *)api)->v50(2))))
+    if (!(m_15C = ((VAPI *)m_158)->v59(((VAPI *)m_158)->v50(2))))
         return 0;
 
     m_flags |= 0x18;
@@ -77,13 +77,15 @@ dword MODEL::ProcessMessage(MESSAGE * message)
     if (!message)
         return 0;
 
-    MODEL_PAYLOAD * payload = (MODEL_PAYLOAD *)&message->reserved;
+    MODEL_MESSAGE_CURSOR cursor = { &message->reserved };
     MESSAGE_HEAD head = message->head;
 
     switch (head.type)
     {
     case 0x1A:
     {
+        cursor.words += 2;
+
         if (m_handle >= 0)
         {
             ((VAPI *)m_158)->v08(m_handle);
@@ -91,7 +93,7 @@ dword MODEL::ProcessMessage(MESSAGE * message)
             m_flags &= ~2;
         }
 
-        if ((m_handle = ((VAPI *)m_158)->v06(1, &payload->pos.x)) >= 0)
+        if ((m_handle = ((VAPI *)m_158)->v06(1, cursor.words)) >= 0)
         {
             m_flags |= 2;
             m_134 = (float)((SERVICE *)m_15C)->v19(m_handle, m_11C, m_110);
@@ -102,13 +104,15 @@ dword MODEL::ProcessMessage(MESSAGE * message)
     }
     case 0x1B:
     {
-        m_pos.x = payload->pos.x;
-        m_pos.y = payload->pos.y;
-        m_pos.z = payload->pos.z;
+        cursor.words += 1;
+        m_pos.x = cursor.floats[0];
+        m_pos.y = cursor.floats[1];
+        m_pos.z = cursor.floats[2];
 
-        m_dir.x = payload->dir.x;
-        m_dir.y = payload->dir.y;
-        m_dir.z = payload->dir.z;
+        cursor.words += 4;
+        m_dir.x = cursor.floats[0];
+        m_dir.y = cursor.floats[1];
+        m_dir.z = cursor.floats[2];
         return 0;
     }
     default:

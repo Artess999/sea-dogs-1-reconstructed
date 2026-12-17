@@ -1,21 +1,23 @@
 # MODEL - first round record
 
-Status: **IN PROGRESS** (2026-12-13). 15 module functions, all implemented,
-Accuracy **99.50%**, Progress **99.50%**, Implemented 15/15. `datacmp` 0 issues;
-`verexp` empty; all three vtables 100; Rich set identical including counts
-(`COMPILER-MATCH`). Fourteen rows are exact. Residue: `ProcessMessage` 0.9255.
+Status: **CLOSED** (2026-12-17). 15 module functions, all implemented and
+matched; `reccmp --nolib` Accuracy **100.00%** / Progress **100.00%**,
+Implemented 15/15. All 15 rows are raw 100. `datacmp` 0 issues; `verexp` empty;
+all three vtables 100; `.text`/`.rdata`/`.data`/`.reloc` equal the reference;
+Rich identical including counts (`COMPILER-MATCH`); audit clean. Target flag
+`/Ow`.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.50%**, Progress **99.50%**, Implemented 15/15 |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 15/15 |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
-| `.text` | ours `0x4362`, reference `0x4382` (stub order/padding only) |
+| `.text` | `0x4382` on both sides |
 | `.rdata` / `.data` / `.reloc` | identical (`0x88e` / `0xd00` / `0x558`) |
-| toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich identical including counts (39 / 1 / 45 / 3 / **2** / 9 / 3) |
+| toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; target flag `/Ow`; Rich identical including counts (39 / 1 / 45 / 3 / **2** / 9 / 3) |
 | structure audit | `gap-unexplained` 0, 0 strong structure-only starts; every span in the module range is a body, the only `code` span is `__local_unwind2` in the CRT |
 
 ## Inventory
@@ -39,7 +41,7 @@ crosscheck ok (22 IDA-only).
 | 0x10001130 | `CreateEntity` (`new 0x160`) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10001160 | deleting destructor (32 B) | `??_GMODEL_BASE@@UAEPAXI@Z` | 100 |
 | 0x10001180 | `Init` (79 B) | `?Init@MODEL@@UAEKPAX@Z` | 100 |
-| 0x100011d0 | `ProcessMessage` (347 B) | `?ProcessMessage@MODEL@@UAEKPAUMESSAGE@@@Z` | 92.55 |
+| 0x100011d0 | `ProcessMessage` (347 B) | `?ProcessMessage@MODEL@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x10001330 | `m_158 = state; return 0` | `?CreateState@MODEL@@UAEKKK@Z` | 100 |
 
 Vtables: **0x10006098** `MODEL_BASE` (11 slots), **0x100060c4** `Entity`
@@ -79,47 +81,55 @@ Vtables: **0x10006098** `MODEL_BASE` (11 slots), **0x100060c4** `Entity`
   `.text`, so the second unit is not `RECT_F.cpp` (adding it grows `.rdata` and
   `.data` and breaks the section parity).
 
-## Residue
+## Residues
 
-- `ProcessMessage` 0.9255. The body is the reference's; what is left is the
-  schedule inside the forward branch (`mov edx,[eax]` before `push ebx`, the
-  order of the `head.source`/`head.command` stores) and one reload of `m_id`.
+None. `ProcessMessage` is raw 100 (2026-12-17) with the typed
+`MODEL_MESSAGE_CURSOR` union and target flag `/Ow`; `Init` uses both helpers
+through `m_158`, matching the reference `edi` vtable call.
 
-## The ProcessMessage shape (found on Linker, confirmed here)
+## The ProcessMessage shape
 
-The reference bodies are not written with a struct pointer. The shape that
-reproduces them is a **dword cursor declared before the head copy and mutating**:
+The reference body uses a **typed cursor declared before the head copy and
+mutating**:
 
 ```c
+MODEL_MESSAGE_CURSOR cursor = { &message->reserved }; // message + 0x10
 MESSAGE_HEAD head = message->head;
-dword * values = (dword *)&message->reserved;   // message + 0x10
 
 switch (head.type) {
-case 0x1B:                       // 0x1A hands the caller &values[1]
-    m_pos.x = *(float *)&values[1];
+case 0x1A:
+    cursor.words += 2;           // &pos.y, scheduled before the handle test
     ...
-    values += 1;                 // skip to the second block
-    values += 4;
-    m_dir.x = *(float *)&values[0];
+    v06(1, cursor.words);
+case 0x1B:
+    cursor.words += 1;           // points at pos.x
+    m_pos.x = cursor.floats[0];
+    m_pos.y = cursor.floats[1];
+    m_pos.z = cursor.floats[2];
+    cursor.words += 4;           // points at dir.x
+    m_dir.x = cursor.floats[0];
     ...
 }
 ```
 
-Two facts make or break the match, and both were measured:
+Facts that make the match:
 
-- **Cursor, not cast.** `dword *values` that is incremented (`*values++`,
-  `values += n`) forces VC6 to keep `message + 0x10` in a register; a struct
-  pointer plus a struct copy (`*(VEC3 *)x = y`) makes the compiler rematerialize
-  the offset and copy through `lea`/displacements instead. The cursor moved
-  this row from 0.6080 to 0.85+ on its own.
-- **Guard clauses, not nesting.** `if (m_34 < 0) return 0;` then the body, then
-  `if (!target) return 0;`, reproduces the reference's `jge`-over-the-return
-  block layout. `if (m_34 >= 0) { ... }` inverts the test and moved the row
-  0.8525 -> 0.9255.
+- **Cursor, not cast.** The typed cursor (`dword *words` / `float *floats`)
+  forces VC6 to keep `message + 0x10` in `edi`; the struct-pointer form
+  rematerialises offsets and drops `ebx`/`edi`, costing 30 points.
+- **Increment placement.** The first `cursor.words += 1` must precede the
+  `m_pos` reads and `cursor.words += 4` follow them; otherwise VC6 folds both
+  into one `add edi,0x14` instead of the reference's `add edi,4` +
+  `add edi,0x10`. The same applies to `cursor.words += 2` in case `0x1A`: it
+  must precede the handle check so `add edi,8` is scheduled before the
+  `test/jl`, not just before the `v06` push.
+- **Guard clauses, not nesting.** `if (m_34 < 0) return 0;`, then the body,
+  then `if (!target) return 0;` reproduces the `jge`-over-the-return layout.
+- **Target flag `/Ow`** aligns the schedule (`head.source`/`head.command`
+  stores and the shared epilogues); without it the same body falls to 0.91.
 
-With the cursor in place the register allocation falls out identical: the
-reference keeps `message` in `ebx` and the payload in `edi`, and so does the
-build now.
+With the cursor and `/Ow` the register allocation is identical (`message` in
+`ebx`, payload in `edi`) and all 347 bytes match.
 
 
 ## ICF naming
