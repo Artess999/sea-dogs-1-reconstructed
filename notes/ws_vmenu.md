@@ -1,19 +1,18 @@
 # WS_VMENU — second round record
 
-Status: **IN PROGRESS** (2026-12-17). 13 module functions, all implemented,
-Accuracy **99.83%**, Progress **99.83%**; `datacmp` 0 issues (6 CRT globals,
+Status: **closed** (2026-12-17). 13 module functions, all implemented,
+Accuracy **100.00%**, Progress **100.00%**; `datacmp` 0 issues (6 CRT globals,
 raw-compared); both vtables 100; Rich set identical including counts
-(`COMPILER-MATCH`). Twelve functions and the tables are exact. Residue:
-`ProcessMessage` 0.9775. Target flags are now
-`/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow` (`/Ow` closes `Init`; the full set
-also makes accepted `.text` `0x5552` and `.rdata` `0x931` equal to the
-reference).
+(`COMPILER-MATCH`). All 13 function rows and both tables are exact. Target
+flags are `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; accepted `.text` `0x5552`,
+`.rdata` `0x931` and `.data` `0xe60` equal the reference (`/Ow` closes `Init`
+and the full set closes `ProcessMessage`).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.83%**, Progress **99.83%**, Implemented 13/13 |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 13/13 |
 | `datacmp --all` | 0 issues, 6 variables (raw compare) |
 | analysis vs accepted `.text` | `0x5552` both (equal to the reference `.text`) |
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`; Rich identical including counts (39 / 1 / 45 / 3 / **2** / 9 / 3) |
@@ -40,7 +39,7 @@ lost them because the vtable entry lands inside the jump table's shadow.
 | 0x100010e0 | `Init` (433 B) | `?Init@WS_VMENU@@UAEKPAX@Z` | 100 |
 | 0x100012a0 | draw list (401 B) | `?DrawList@WS_VMENU@@QAEXXZ` | 100 |
 | 0x10001440 | slot 4 | `?f4@WS_VMENU@@UAEKKK@Z` | 100 |
-| 0x10001450 | `ProcessMessage` (1169 B) | `?ProcessMessage@WS_VMENU@@UAEKPAUMESSAGE@@@Z` | 97.75 |
+| 0x10001450 | `ProcessMessage` (1169 B) | `?ProcessMessage@WS_VMENU@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x10001910 | slot 5, mouse (432 B) | `?f5@WS_VMENU@@UAEKKKK@Z` | 100 |
 | 0x10001ac0 | layout of row `index` (215 B) | `?Layout@WS_VMENU@@QAEXJ@Z` | 100 |
 
@@ -86,25 +85,20 @@ table), which is what the source switch produces for three sparse labels.
 
 ## Residues
 
-1. **`ProcessMessage` 0.9775** - only the 4-byte local-frame shift remains. The
-   reference's head copy sits at `esp+0x10` with its int/float scratch temp at
-   `esp+0x0c` (frame `locals 0x114 + temp 4 = 0x118`); ours has the head at
-   `esp+0x0c` and the rounding slack between head and `text` (`text` is still at
-   `esp+0x20`). Every instruction is otherwise the same; only the stack
-   displacements of the head copy, the `0x387` size scratch, the `0x387` rect
-   copies and the `0x38B` temporary differ. This is the same `WS_VCHECK` frame
-   allocation shape; the block locals `size`/`fontHeight`/`width` all share the
-   head slot and the pointer stays in `esi`. Tested declaration/scoping variants
-   either merge or break more rows; the full target flags already closed the
-   register allocation and knock-on differences seen in the first pass.
+None. All 13 function rows and both vtables are exact at 100.00%.
 
-Closed by target flags (2026-12-17): `Init` reaches 100% (123/123 instructions)
-with the standard `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow` module flags. The
-`/Ow` cross-function-aliasing setting schedules the `v13(0)` argument setup
-(`push ebx` / vtable load) and the `v06("sline.tf")` setup ahead of the
-independent field stores, exactly as in the reference; accepted `.text`
-`0x5552`, `.rdata` `0x931` and `.data` `0xe60` equal the reference,
-`.reloc` `0x5fc` against `0x5fe`.
+- `WS_VMENU::Init` closed by the standard module flags
+  (`/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`): `/Ow` schedules the `v13(0)` and
+  `v06("sline.tf")` argument setup ahead of the independent field stores, as in
+  the reference; accepted `.text` `0x5552`, `.rdata` `0x931`, `.data` `0xe60`
+  match (`reloc` `0x5fc` against `0x5fe`).
+- `WS_VMENU::ProcessMessage` closed by mirroring `WS_VRADIO`'s local
+  declaration layout: `long size[2]; MESSAGE_HEAD msg; char text[0x104];` at
+  function scope, `msg = message->head;` after the null check, and
+  `long fontHeight = g_widget->fontHeight;` plus `long width` declared inside
+  the `0x38B` block. This places the 4-byte scratch/`fontHeight` slot at
+  `esp+0x0c`, the head copy at `esp+0x10..0x1f`, and `text` at `esp+0x20`,
+  matching the reference frame and every stack displacement.
 
 ## Missed-method audit (2026-12-13)
 

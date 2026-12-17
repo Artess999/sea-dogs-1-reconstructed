@@ -224,13 +224,14 @@ dword WS_VMENU::f5(dword msg, dword wparam, dword lparam)
 // 0x392, 0x38B.
 dword WS_VMENU::ProcessMessage(MESSAGE * message)
 {
+    long size[2];
+    MESSAGE_HEAD msg;
     char text[0x104];
-    long fontHeight;
 
     if (!message)
         return (dword)-1;
 
-    MESSAGE_HEAD msg = message->head;
+    msg = message->head;
     WS_VMENU_MESSAGE_CURSOR cursor = { &message->reserved };
 
     switch (msg.type)
@@ -250,7 +251,6 @@ dword WS_VMENU::ProcessMessage(MESSAGE * message)
         m_clip = *(RECT_F *)&cursor.words[1];
         (VAPI_EVENT_OF(m_api))(m_api, 0x387, (dword)m_bg, m_id, "s", 0x10, &m_clip);
 
-        long size[2];
         m_api->v29(size);
 
         m_area = m_clip;
@@ -298,7 +298,7 @@ dword WS_VMENU::ProcessMessage(MESSAGE * message)
         m_pos[m_count].left = m_area.left + m_rowHeight;
         m_pos[m_count].right = m_area.right - m_rowHeight;
 
-        fontHeight = g_widget->fontHeight;
+        long fontHeight = g_widget->fontHeight;
 
         m_pos[m_count].top = (float)((fontHeight + 4) * m_count) + m_area.top + 4.0f;
         m_pos[m_count].bottom = (float)fontHeight + m_pos[m_count].top + 4.0f;
