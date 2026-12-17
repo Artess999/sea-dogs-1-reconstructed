@@ -1,16 +1,16 @@
 # DIALOG_EDITOR — dialog editor
 
-Status: **IN PROGRESS** (2026-12-14). First pass done: 13/13 module bodies
+Status: **IN PROGRESS** (2026-12-17). First pass done: 13/13 module bodies
 implemented and matched, `datacmp` 0 issues (3 variables), `verexp` empty, both
-vtables 100, PE audit clean in the module range. Three raw rows are open:
-`Init` 88.70, `ProcessMessage` 98.54 and `BuildMenu` 98.02 (effective 100);
-all are compiler tie-breaks only and no statement is missing.
+vtables 100, PE audit clean in the module range. Two raw rows are open:
+`Init` 88.70 and `BuildMenu` 98.02 (effective 100); both are compiler
+tie-breaks only and no statement is missing. `ProcessMessage` is raw exact.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.02%**, Progress **99.02%**, Implemented 13/13 |
+| `reccmp --nolib` | Accuracy **99.13%**, Progress **99.13%**, Implemented 13/13 |
 | `datacmp --all` | 3 variables, 0 issues (`g_exit`, `g_widget`, `g_status` all MATCH) |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
@@ -37,7 +37,7 @@ prefix `0x10001000..0x1000191a`; `0x10001920` is `operator new`.
 | 0x10001080 | `Init(api)` (619 B) | `?Init@DIALOG_EDITOR@@UAEKPAX@Z` | 88.70 |
 | 0x100012f0 | `Realize(delta)` — rebuild list flag (92 B) | `?Realize@DIALOG_EDITOR@@UAEKK@Z` | 100 |
 | 0x10001350 | `f5(msg, wparam, lparam)` — ESC closes (53 B) | `?f5@DIALOG_EDITOR@@UAEKKKK@Z` | 100 |
-| 0x10001390 | `ProcessMessage` (330 B) | `?ProcessMessage@DIALOG_EDITOR@@UAEKPAUMESSAGE@@@Z` | 98.54 |
+| 0x10001390 | `ProcessMessage` (330 B) | `?ProcessMessage@DIALOG_EDITOR@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x100014e0 | `f4` — return 0 | `?f4@DIALOG_EDITOR@@UAEKKK@Z` | 100 |
 | 0x100014f0 | `BuildMenu` — ws_hmenu create/fill (353 B) | `?BuildMenu@DIALOG_EDITOR@@QAEHXZ` | 98.02 effective 100 |
 | 0x10001660 | `BuildList` — ws_list + file scan (699 B) | `?BuildList@DIALOG_EDITOR@@QAEJJURECT_F@@PAD1@Z` | 100 |
@@ -138,9 +138,9 @@ buffer).
   from the message string at `+0x1C`, creates `"dialog_terminal"` (0x80)
   through `v35` when `v40(m_terminal)` is null, formats the path
   `"resource\\ini\\dialogs\\%s"`, sends event 8 `"s"` to `m_terminal` with
-  `m_04`, calls `BuildMenu`, returns 0; otherwise if `command == m_hmenu &&
-  reserved == 1` sends event 0x391 through `m_extra`, returns 0. Type 0x394
-  sets `m_rebuild = 1`, returns 0. Other types return 0.
+  `m_04`, calls `BuildMenu`, returns 0; otherwise if `command == m_hmenu`,
+  switches on `reserved` and for case 1 sends event 0x391 through `m_extra`,
+  returns 0. Type 0x394 sets `m_rebuild = 1`, returns 0. Other types return 0.
 - `f4`: returns 0.
 
 ## Residues
@@ -152,9 +152,12 @@ buffer).
    instructions later; `repne scasb` for `"none"` sits one slot before `fidiv`
    instead of after it; the five rectangle stores after `BuildList` are in a
    different store order. No missing call, field or value.
-2. **`ProcessMessage` 98.54.** Single instruction pair: for `reserved == 1`
-   the reference emits `mov eax, ecx; dec eax; jnz`, ours `cmp ecx, 1; jne`.
-   Values and control flow are identical.
+2. **`ProcessMessage` 100 (2026-12-17).** The remaining instruction pair was
+   the `reserved == 1` test: the reference emits `mov eax, ecx; dec eax; jnz`,
+   while a plain equality comparison emitted `cmp ecx, 1; jne`. Writing it as
+   an `if (command == m_hmenu)` block with `switch (reserved) { case 1: ... }`
+   produces the reference switch-dispatch sequence exactly; the whole row is
+   raw 100.00.
 3. **`BuildMenu` 98.02 effective 100.** Two store placements: the reference
    materials the `0.025f` rect word after the trailing `0` store, and stores
    `m_hmenu` after the 0x385 argument pushes instead of just before them. Every

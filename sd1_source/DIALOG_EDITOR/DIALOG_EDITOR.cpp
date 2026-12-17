@@ -153,8 +153,15 @@ dword DIALOG_EDITOR::ProcessMessage(MESSAGE * message)
             return 0;
         }
 
-        if (head.command == (dword)m_hmenu && reserved == 1)
-            (VAPI_EVENT_OF(m_extra))(m_extra, 0x391, 3, m_04, 0);
+        if (head.command == (dword)m_hmenu)
+        {
+            switch (reserved)
+            {
+            case 1:
+                (VAPI_EVENT_OF(m_extra))(m_extra, 0x391, 3, m_04, 0);
+                break;
+            }
+        }
         return 0;
     }
 
