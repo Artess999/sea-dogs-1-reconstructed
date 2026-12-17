@@ -419,7 +419,7 @@
       "FAKEL_EXPORTS"
     ],
     "libs": [],
-    "cflags": [],
+    "cflags": ["/Ow"],
     "ldflags": []
   },
   "Fakel2": {

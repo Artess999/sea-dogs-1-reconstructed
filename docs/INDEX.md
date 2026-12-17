@@ -21,7 +21,8 @@ restored the shrink-wrapped `push edi` (`notes/touch.md`).
 `reccmp --nolib` 100.00 / 100.00 effective, `datacmp` 0, `verexp` empty, both
 vtables 100, audit clean; its folded-body link order is the one documented
 difference (`notes/module_loader.md`). `Fakel` is **closed**: 16/16, `reccmp --nolib` 100.00 / 100.00 effective
-(raw sum 15.9568; `Init` and `ProcessMessage` differ only in store position),
+(all 16 rows raw exact, raw sum 16.0000; target flag `/Ow`, typed
+`FAKEL_MESSAGE_CURSOR` payload union, and `m_170` used for both `v50`/`v59`),
 `datacmp` 0, `verexp` empty, three vtables 100, audit clean, all four section
 sizes and the Rich counts equal the reference (`notes/fakel.md`). `Binokular` is
 **closed** as well: 9/9 at 100.00 / 100.00, `datacmp` 0, `verexp` empty, both

@@ -9,22 +9,22 @@ strong structure-only start, and no `code`/`unclassified` span in
 `0x10001000..0x10001440` (the only code-class span in the module is the CRT
 `__seh_longjmp_unwind@4` jump table at `0x100051b1`).
 
-Two rows are effective-only matches: `Init` and `ProcessMessage` read 100.00% with
-reccmp's `*` (raw 0.9677 and 0.9839). Both differ only in store position - the
-same instructions, the same values, a store moved one slot in the schedule. That
-is the whole residue; no statement, handler or body is missing.
+All 16 module rows are raw exact. `Init` and `ProcessMessage` were previously
+effective-only; enabling target flag `/Ow`, using the typed
+`FAKEL_MESSAGE_CURSOR` union for the type-0x0E payload, and calling both
+`v50(2)`/`v59` through the stored `m_170` api make them raw 100.00 as well.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 16/16 (raw sum 15.9568) |
-| rows raw below 100 / effective below 100 | 2 / 0 (`Init`, `ProcessMessage`) |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 16/16 (raw sum 16.0000) |
+| rows raw below 100 / effective below 100 | 0 / 0 |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
 | `.text` / `.rdata` / `.data` / `.reloc` | `0x44a2` / `0x88b` / `0xd20` / `0x560` - **all four identical to the reference** |
-| toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich identical including counts, `COMPILER-MATCH`, no ref-only/ours-only |
+| toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`, target flag `/Ow`; Rich identical including counts, `COMPILER-MATCH`, no ref-only/ours-only |
 | structure audit | `gap-unexplained` 0, 0 strong structure-only starts, module range all `padding`/instruction |
 
 ## Inventory
@@ -48,9 +48,9 @@ at two `0x0b/8447` module objects (`Fakel_TU2.cpp`, same as MODEL/Linker/FIRE).
 | 0x10001130 | `ret 4`, returns 0 (folded pair: base `Realize`/`ProcessMessage`) | `?Realize@FAKEL_BASE@@UAEKK@Z` (survivor) | 100 |
 | 0x10001140 | `mov eax,1; ret 8` | `?f4@FAKEL_BASE@@UAEKKK@Z` | 100 |
 | 0x10001150 | `CreateEntity`: `new 0x178` | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
-| 0x10001180 | `FAKEL::Init` (200 B) | `?Init@FAKEL@@UAEKPAX@Z` | 100 effective (0.9677 raw) |
+| 0x10001180 | `FAKEL::Init` (200 B) | `?Init@FAKEL@@UAEKPAX@Z` | 100 |
 | 0x10001250 | `FAKEL::f4` (233 B), the draw | `?f4@FAKEL@@UAEKKK@Z` | 100 |
-| 0x10001340 | `FAKEL::ProcessMessage` (146 B) | `?ProcessMessage@FAKEL@@UAEKPAUMESSAGE@@@Z` | 100 effective (0.9839 raw) |
+| 0x10001340 | `FAKEL::ProcessMessage` (146 B) | `?ProcessMessage@FAKEL@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x100013e0 | `FAKEL::Realize` (83 B), the frame clock | `?Realize@FAKEL@@UAEKK@Z` | 100 |
 
 Vtables: **0x10006098** `FAKEL_BASE` (11 slots), **0x100060c4** `Entity` (9
@@ -67,7 +67,9 @@ folded `ret 8`, as in LINKER/FIRE.
   index +0x15C, active flag +0x160, frame index +0x164, frame clock +0x168,
   vertical offset +0x16C (0.07f), api +0x170, service +0x174.
 - **`Init`** stores the api, returns 0 when it is null, builds the service with
-  `api->v59(api->v50(2))`, returns 0 when that is null, sets `m_flags = 0x11`,
+  `((VAPI *)m_170)->v59(((VAPI *)m_170)->v50(2))` (both calls through the
+  stored `m_170`, keeping the vtable pointer in `edi`), returns 0 when that is
+  null, sets `m_flags = 0x11`,
   loads `service->v06("fire1.tf")` into +0x15C (0 when the load fails, -1
   checked), then zeroes the four own dwords and sets
   `m_164 = 16 * rand() / 0x7FFF` clamped to 15. The reference has **no** null
@@ -80,10 +82,13 @@ folded `ret 8`, as in LINKER/FIRE.
   the opposite stack slots and the row stops at 0.9452. The `FAKEL_VEC3`
   spelling reproduces the reference frame exactly.
 - **`ProcessMessage`** returns -1 on a null message, and for `head.type == 0x0E`
-  copies three floats from message +0x10 into the position, sets the direction
+  reads the three floats at message +0x10 through the typed
+  `FAKEL_MESSAGE_CURSOR` union (`float *floats` post-incremented for x/y,
+  `*cursor.floats` for z), copies them into the position, sets the direction
   to (0, 1, 0), restores +0x16C to 0.07f and sets +0x160 = 1. It ignores the
   source/command dwords (copied to the stack with the whole head, as in
-  LINKER/FIRE).
+  LINKER/FIRE). The interleaved source assignment order reproduces the
+  reference store order.
 - **`Realize`** returns -1 while +0x160 is clear, adds `delta` to the clock,
   and when the clock reaches `0x64` resets it and advances the frame:
   `m_164++; m_168 = 0; if (m_164 >= 0x10) m_164 = 0;`. The statement order
@@ -93,16 +98,11 @@ folded `ret 8`, as in LINKER/FIRE.
 
 ## Residues
 
-1. **`Init` 0.9677 raw, effective 1.0.** One instruction: the reference stores
-   `m_flags = 0x11` after `mov ecx, eax` and before the texture `call`, ours one
-   slot earlier (before the vtable load). Same store, same value; reccmp scores
-   it effective because nothing observes the order.
-2. **`ProcessMessage` 0.9839 raw, effective 1.0.** The reference interleaves the
-   two vector stores `pos.x, dir.x, pos.y, pos.z, dir.y, dir.z`; ours emits
-   `pos.x, pos.y, pos.z, dir.x, dir.y, dir.z` - the same six stores, the
-   scheduler taking the two clusters in the other order.
-
-Neither is a missing statement: every reference instruction has a counterpart.
+None. **`Init` and `ProcessMessage` are raw 100.00 (2026-12-17).** Target flag
+`/Ow` aligns the scheduling; `Init` uses `m_170` for both `v50`/`v59` calls
+(removing the extra `mov eax,edi`), and `ProcessMessage` uses the typed
+`FAKEL_MESSAGE_CURSOR` union while retaining the interleaved position/direction
+assignment order. Every reference instruction has an exact counterpart.
 
 ## Gotcha: the IDA name of the destructor
 
