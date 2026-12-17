@@ -7,21 +7,10 @@
 #include "vapi.h"
 #include "service.h"
 
-// Type 0x0E payload (message +0x10): two ids, three node offsets and the six
-// floats of the 0xB8 "lfffffff" event.
-struct ITEM_MESSAGE_0E
+// Typed cursor over the message payload starting at message->reserved.
+union ITEM_MESSAGE_CURSOR
 {
-    dword m_158;            // +0x00 (= message +0x10)
-    dword m_15C;            // +0x04 (= message +0x14)
-    dword m_140[3];         // +0x08 .. +0x13 (= message +0x18..0x20)
-    float values[6];        // +0x14 .. +0x2B (= message +0x24..0x38)
-};
-
-// Type 0x15 payload (message +0x10): two destination pointers.
-struct ITEM_MESSAGE_15
-{
-    dword * out0;           // +0x00 (= message +0x10)
-    dword * out1;           // +0x04 (= message +0x14)
+    dword *words;
 };
 
 struct ITEM_VEC3

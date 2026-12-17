@@ -7,13 +7,10 @@
 #include "vapi.h"
 #include "service.h"
 
-// Type 0x0E payload (message +0x10): reserved dword and the sun direction.
-struct LFLARE_MESSAGE_0E
+// Typed cursor over the 0x0E payload starting at message->reserved.
+union LFLARE_MESSAGE_CURSOR
 {
-    dword reserved;         // +0x00 (= message +0x10)
-    float x;                // +0x04 (= message +0x14)
-    float y;                // +0x08 (= message +0x18)
-    float z;                // +0x0C (= message +0x1C)
+    dword *words;
 };
 
 // l_flare.dll: a lens-flare entity. Init loads the four lensflareN.tf

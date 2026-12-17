@@ -7,13 +7,10 @@
 #include "vapi.h"
 #include "service.h"
 
-// Type 0x0E payload (message +0x10): id, six floats, scale and spread.
-struct EXP_PIECE_MESSAGE_0E
+// Typed cursor over the 0x0E payload starting at message->reserved.
+union EXP_PIECE_MESSAGE_CURSOR
 {
-    dword m_34;             // +0x00 (= message +0x10)
-    float value[6];         // +0x04 .. +0x1B
-    float scale;            // +0x1C (= message +0x2C)
-    float spread;           // +0x20 (= message +0x30)
+    dword *words;
 };
 
 // The vapi event entries (0xB4/0xB8/0xBC) take the interface pointer as their

@@ -281,16 +281,17 @@ dword L_FLARE::ProcessMessage(MESSAGE * message)
     if (!message)
         return (dword)-1;
 
-    LFLARE_MESSAGE_0E * payload =
-        (LFLARE_MESSAGE_0E *)&message->reserved;
+    LFLARE_MESSAGE_CURSOR cursor = { &message->reserved };
     MESSAGE_HEAD head = message->head;
 
     if (head.type == 0x0E)
     {
-        m_sun.x = payload->x;
+        cursor.words++;
+        m_sun.x = *(float *)&cursor.words[0];
+        cursor.words++;
         m_sunValid = 1;
-        m_sun.y = payload->y;
-        m_sun.z = payload->z;
+        m_sun.y = *(float *)&cursor.words[0];
+        m_sun.z = *(float *)&cursor.words[1];
     }
     return 1;
 }

@@ -7,13 +7,10 @@
 #include "vapi.h"
 #include "service.h"
 
-// Type 0x0E payload (message +0x10): node id, five floats, power, lifetime.
-struct BALLISTIC_MESSAGE_0E
+// Typed cursor over the 0x0E payload starting at message->reserved.
+union BALLISTIC_MESSAGE_CURSOR
 {
-    dword m_34;             // +0x00 (= message +0x10)
-    float value[5];         // +0x04 .. +0x17
-    float power;            // +0x18 (= message +0x28)
-    float m_198;            // +0x1C (= message +0x2C)
+    dword *words;
 };
 
 // BALLISTIC.dll: cannonball projectile entity. The object is 0x2B8 bytes:

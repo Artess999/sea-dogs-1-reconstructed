@@ -57,13 +57,14 @@ dword EXP_PIECE::ProcessMessage(MESSAGE * message)
 
     if (head.type == 0x0E)
     {
-        EXP_PIECE_MESSAGE_0E * payload =
-            (EXP_PIECE_MESSAGE_0E *)&message->reserved;
-        m_34 = payload->m_34;
-        memcpy(m_value, payload->value, 6 * sizeof(float));
+        EXP_PIECE_MESSAGE_CURSOR cursor;
+        cursor.words = &message->reserved;
+        m_34 = *cursor.words++;
+        memcpy(m_value, cursor.words, 6 * sizeof(float));
+        cursor.words += 6;
 
-        float scale = payload->scale;
-        float spread = payload->spread;
+        float scale = *(float *)cursor.words++;
+        float spread = *(float *)cursor.words;
 
         float c1 = (float)cos(m_value[4]);
         float s1 = (float)sin(m_value[4]);

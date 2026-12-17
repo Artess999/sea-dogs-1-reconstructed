@@ -77,13 +77,14 @@ dword BALLISTIC::ProcessMessage(MESSAGE * message)
 
     if (head.type == 0x0E)
     {
-        BALLISTIC_MESSAGE_0E * payload =
-            (BALLISTIC_MESSAGE_0E *)&message->reserved;
-        m_34 = payload->m_34;
-        memcpy(m_value, payload->value, 5 * sizeof(float));
+        BALLISTIC_MESSAGE_CURSOR cursor;
+        cursor.words = &message->reserved;
+        m_34 = *cursor.words++;
+        memcpy(m_value, cursor.words, 5 * sizeof(float));
+        cursor.words += 5;
 
-        float power = payload->power;
-        m_198 = payload->m_198;
+        float power = *(float *)cursor.words++;
+        m_198 = *(float *)cursor.words;
         m_180 = 0.0f;
 
         long coordHandle = m_api->v42((char *)"coordinator",

@@ -8,11 +8,10 @@
 #include "vapi.h"
 #include "service.h"
 
-// Type 0x0E payload (message +0x10): the two fountain spawn coordinates.
-struct FOUNTAIN_MESSAGE_0E
+// Typed cursor over the 0x0E payload starting at message->reserved.
+union FOUNTAIN_MESSAGE_CURSOR
 {
-    float x;                // +0x00 (= message +0x10)
-    float z;                // +0x04 (= message +0x14)
+    dword *words;
 };
 
 // FOUNTAIN.dll: a sea fountain particle emitter. One entity (0xE0 bytes)
