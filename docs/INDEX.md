@@ -392,6 +392,8 @@ target flag `/Ob2` (`notes/smoke.md`).
 
 `SUN` had its first pass: 13/13 at 83.00, `datacmp` 2 variables / 0 issues, 43 STRING markers, `verexp` empty, both vtables 100, Rich `COMPILER-MATCH`, module `.data`/`.rdata` blocks byte-identical to ref, audit clean (`gap-unexplained: 0`, 0 strong). Eight rows are exact; five rows are source-shape / register / stack-slot residues (`f4` 0.4152, `Realize` 0.6055, `LoadWeatherIni` 0.5233, `UpdateWeather` 0.8953, `ProcessMessage` 0.3508). Flags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow` (`notes/sun.md`).
 
+`FLAG` had its first pass: 24/24 at 91.03, `datacmp` 1 variable (`g_waveBase`) / 0 issues plus 2 STRING markers, `verexp` empty, all three vtables 100, Rich `COMPILER-MATCH`, module `.data` block byte-identical, audit clean in the module range (`gap-unexplained: 0`, 0 strong). Eighteen rows are exact; six rows are register/stack-slot/scheduling/source-shape residues (`Init` 0.7586, `RebuildMesh` 0.6644, `f4` 0.7020, `Render` 0.4341, `FLAG_AddVectors` 0.7308, `ProcessMessage` 0.5581). Flags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow` (`notes/flag.md`).
+
 `ADDRESS_MAKER` is **closed**: 24/24, `reccmp --nolib` 100.00 / 100.00,
 `datacmp` 2 variables / 0 issues (`g_addrTypes`, `g_widget` both MATCH),
 `verexp` empty, all three vtables 100, Rich `LIB-DIFF` (module objects match;
