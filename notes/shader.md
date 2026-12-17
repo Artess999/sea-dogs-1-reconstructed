@@ -1,24 +1,24 @@
 # SHADER — screen veil record
 
-Status: **IN PROGRESS** (2026-12-13; `f4` exact 2026-12-17). First pass done:
-17/17 module bodies implemented and matched, `datacmp` 0 issues, `verexp`
-empty, all three vtables 100, PE audit clean. `ProcessMessage` 78.79 is the
-only open row; `f4` is raw 100 and `Init` is aligned (raw 93.80, effective
-100).
+Status: **CLOSED** (2026-12-17). 17/17 module bodies implemented and matched;
+`reccmp --nolib` Accuracy **100.00%** / Progress **100.00%**. Sixteen rows are
+raw 100 and `Init` is aligned (raw 96.90, effective 100). `datacmp` 0 issues,
+`verexp` empty, all three vtables 100, PE audit clean; Rich identical including
+counts (`COMPILER-MATCH`). The target row carries `/Ow`.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.75%**, Progress **98.75%**, Implemented 17/17 |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 17/17 |
 | `datacmp --all` | 3 variables, 0 issues (`g_face`, `g_interface`, `g_texture`) |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
-| `.text` | ref `0x4792`, ours `0x4782` (10 bytes short) |
-| `.rdata` | `0x89f` on both sides |
+| `.text` | `0x4792` on both sides |
+| `.rdata` | `0x89f` on both sides (accepted; analysis `0x8bf`) |
 | `.data` | `0xec0` on both sides; globals at reference addresses `0x100077d0`, `0x10007878`, `0x1000795c` |
-| `.reloc` | ref `0x5c2`, ours `0x5bc` |
-| toolchain | VS6 **SP3** (`0x0b/8447` module objects, **two** of them) + RTM `VC98\LIB`, `/ML`; Rich identical including counts, `COMPILER-MATCH` |
+| `.reloc` | ref `0x5c2`, ours `0x5bc` (same 593 relocation entries; block/padding layout differs) |
+| toolchain | VS6 **SP3** (`0x0b/8447` module objects, **two** of them) + RTM `VC98\LIB`, `/ML`; target flag `/Ow`; Rich identical including counts, `COMPILER-MATCH` |
 
 ## Inventory
 
@@ -41,10 +41,10 @@ only open row; `f4` is raw 100 and `Init` is aligned (raw 93.80, effective
 | 0x10001140 | `mov eax,1; ret 8` | `?f4@SHADER_BASE@@UAEKKK@Z` | 100 |
 | 0x10001150 | `CreateEntity` (0x198 bytes) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10001180 | `SHADER` scalar deleting destructor | `??_ESHADER@@UAEPAXI@Z` | 100 |
-| 0x100011c0 | `Init(api)` (604 B) | `?Init@SHADER@@UAEKPAX@Z` | 100 effective |
+| 0x100011c0 | `Init(api)` (604 B) | `?Init@SHADER@@UAEKPAX@Z` | raw 96.90 / 100 effective |
 | 0x10001420 | `Realize(delta)`, returns 1 | `?Realize@SHADER@@UAEKK@Z` | 100 |
 | 0x10001430 | `f4(delta, unused)` (420 B) | `?f4@SHADER@@UAEKKK@Z` | 100 |
-| 0x100015e0 | `ProcessMessage` (325 B) | `?ProcessMessage@SHADER@@UAEKPAUMESSAGE@@@Z` | 78.79 |
+| 0x100015e0 | `ProcessMessage` (325 B) | `?ProcessMessage@SHADER@@UAEKPAUMESSAGE@@@Z` | 100 |
 
 `SHADER_BASE` declares no destructor, so Entity's `??_G` serves all three
 tables (the derived class's own destructor is a body of its own because it
@@ -144,12 +144,12 @@ gained the `v09(float)` alpha; nothing else calls those slots and
 
 ## Residues
 
-1. **`Init` aligned (raw 93.80, effective 100).** The 30 global stores and the
-   five-face copy match instruction for instruction except two placements: our
+1. **`Init` aligned (raw 96.90, effective 100).** The 30 global stores and the
+   five-face copy match instruction for instruction except one placement: our
    four `back` stores stay grouped after the copy where the reference spreads
-   them to the end of each face block, and `m_0C = 1` lands before the `v29`
-   call setup instead of between the vtable load and the call. Both are
-   scheduler choices; reccmp marks the row aligned.
+   them to the end of each face block. `/Ow` also moved `m_0C = 1` into the
+   reference position between the vtable load and the `v29` call. The remaining
+   difference is a scheduler choice; reccmp marks the row aligned.
 2. **`f4` exact (100, 2026-12-17).** The formula shape matters: `float span =
    (float)m_end` before the expression, `float ratio = ... / span + m_base` and
    a separate `m_ratio = ratio` are what produce the reference's `fild end` /
@@ -169,15 +169,18 @@ gained the `v09(float)` alpha; nothing else calls those slots and
    initialization keeps the four statics in `.data` in declaration order, with
    `g_gap[2]` occupying the reference slot, and `f4` is raw 100. `.data` is
    `0xec0` on both sides.
-3. **`ProcessMessage` 78.79.** The type-`0x4046` test comes first in our
-   source, so the first `cmp` is `0x4046`; the reference tests `0x0D` first and
-   jumps over the `0x4046` body. The reference also keeps `&message->reserved`
-   in `eax` and increments it (`add eax,4`) between the target and the flag
-   reads, where ours folds the offsets. A `switch` reproduces the branch order
-   but re-allocates the head copy (65), and `*arg++` reproduces the pointer walk
-   but does the same (64); the early-return form is the closest of the three.
-   The head copy, the fade setup and the clamps match instruction for
-   instruction.
+3. **`ProcessMessage` exact (100, 2026-12-17).** The typed
+   `SHADER_MESSAGE_CURSOR` union restores the reference payload walk: `eax`
+   points at `message->reserved`, `m_target = *cursor.words++` emits the
+   `mov ecx,[eax]; add eax,4` pair, then `cursor.words[0]` / `cursor.words[1]`
+   read the flag and end from `[eax]` / `[eax+4]`. A `switch ((long)msg.type)`
+   with `case 0x0D` before `case 0x4046` makes the first `cmp` test `0x0D` and
+   jumps over the inline `0x4046` body to the out-of-line `0x0D` block. Target
+   flag `/Ow` is essential for the register allocation: without it the body is
+   84 instructions (target kept in `ecx`, flag in `edx`) instead of the
+   reference's 83 (flag `ecx`, end `edx`, target reloaded into `eax`); with
+   `/Ow` the whole row is instruction-identical and the module `.text` grows
+   from `0x4782` to the reference `0x4792`.
 
 ## Catalogue: the CRT startup markers must sit on the body start
 
@@ -193,8 +196,8 @@ as `<OFFSETn>`, so the row could never reach 100. The addresses are the ones
 `0x10002659`); with them the body is a LIBRARY entity again, `--nolib` drops
 it, and the report reads **17/17 at 96.51** — the same shape as
 `MODULE_LOADER`, which never listed the row. (After the `f4`/`ProcessMessage`
-work the same report reads 17/17 at 98.75; the marker fix is worth 0.26 points
-on its own because the spurious row was dragging the mean down.)
+work the same report reads 17/17 at 100.00; the marker fix is worth 0.26
+points on its own because the spurious row was dragging the mean down.)
 
 ## Missed-method audit
 

@@ -7,7 +7,7 @@
 
 ## Current state (2026-12-17)
 
-Target count: 104 DLLs + `ENGINE.exe` = **105**. Thirty-seven targets are in progress:
+Target count: 104 DLLs + `ENGINE.exe` = **105**. Thirty-six targets are in progress:
 `MODEL` 15/15 at 99.50%, `Linker` 16/16 at 99.44%, `FIRE` 16/16 at 96.80%, `WS_VCHECK` 13/13 at 99.64%, `WS_VRADIO` 13/13
 at 98.48%, `WS_VMENU` 13/13 at 98.39%, `WS_BACKGROUND` 19/19 at 90.75%, `WS_BUTTON` 16/16 at 97.99%, `WS_PROGRESS` 16/16 at 98.40%, `WS_HMENU` 15/15 at 98.94%, `WS_EDITSTRING` 18/18 at 97.58%, `MESSAGE_TERMINAL` 20/20 at 96.33%, `SPYGLASS` 18/18 at 98.61%, `exp_piece` 15/15 at 96.86%, `sky` 11/11 at 94.43%, `FOUNTAIN` 23/23 at 95.98%, `l_flare` 17/17 at 95.91%, `Fish` 26/26 at 97.16%, `WS_SLIDER` 19/19 at 98.73%, `DemoLogic` 20/20 at 97.09%, `BALLISTIC` 24/24 at 96.83%, `Lightning` 20/20 at 93.21%, `EXPLOSION_X` 46/46 at 98.67%, `shelf` 13/13 at 92.56%, `FORT` 21/21 at 95.41%. The finished first passes have `datacmp` 0 issues, all vtables at 100% and a clean PE structural missed-method audit (`gap-unexplained` 0, no strong structure-only start; four documented jump-table spans, in `WS_VMENU`, `WS_BACKGROUND`, `WS_HMENU` and `WS_EDITSTRING`). `FIRE` has its first pass complete as well (16/16, `datacmp` 0, `verexp` empty, three vtables at 100%, audit clean); its open rows are residues. Per-row
 detail and residues live in `notes/`. `TOUCH` (pilot) is **closed**: 9/9, `reccmp --nolib` 100.00 / 100.00,
@@ -82,13 +82,16 @@ reference keeps and nothing references), the Rich set is identical, and the two
 open rows are the out-of-line helpers `BuildMenu` 0.8804 and `Load` 0.7349
 (zero-iota register choice and instruction order only); `/Ow` raised Accuracy
 96.77 -> 97.04 (`notes/tools_launcher.md`).
-`SHADER` had its first pass: 17/17 at 98.75, `datacmp` 3 variables / 0 issues,
-`verexp` empty, all three vtables 100, audit clean (no span in the module's own
-range that is not padding); `.rdata` and `.data` sizes match the reference and
-`.text` is `0x4782` against `0x4792`, with `Init` aligned (raw 0.9380), `f4`
-exact 100 (explicit zero initialization keeps `g_face`/`g_interface`/
-`g_texture` at the reference addresses), and `ProcessMessage` 0.7879 as the
-only open row (`notes/shader.md`).
+`SHADER` is **closed**: 17/17, `reccmp --nolib` 100.00 / 100.00 (16 rows raw
+exact; `Init` aligned raw 96.90 / effective 100), `datacmp` 3 variables /
+0 issues, `verexp` empty, all three vtables 100, audit clean (no span in the
+module's own range that is not padding); `.text` `0x4792`, `.rdata` `0x89f`
+and `.data` `0xec0` match the reference, `.reloc` is `0x5bc` against `0x5c2`
+(same 593 entries), Rich identical including counts (`COMPILER-MATCH`).
+Target flag `/Ow` aligns `ProcessMessage` register allocation and `Init`
+scheduling; the typed `SHADER_MESSAGE_CURSOR` union, 0x0D-first switch and
+explicit zero-initialized `.data` globals make `ProcessMessage` and `f4` raw
+100 (`notes/shader.md`).
 `CANCLOUDS` had its first pass: 10/10 at 95.87, `datacmp` 3 variables / 0
 issues, `verexp` empty, both vtables 100, audit clean (`gap-unexplained` 0,
 0 strong structure-only starts); `.rdata` (accepted) and `.reloc` equal the
@@ -434,8 +437,8 @@ The table below is the ledger.
 | measure | value |
 |---|---|
 | targets | 105 |
-| closed | 16 (`TOUCH`, pilot, 100.00 / 100.00; `PLAYER`, empty target; `MODULE_LOADER`, 100.00 / 100.00; `Binokular`, 100.00 / 100.00; `Fakel`, 100.00 / 100.00; `Shadow`, 100.00 / 100.00; `animal`, 100.00 / 100.00; `coordinator`, 100.00 / 100.00; `ITEM`, 100.00 / 100.00; `Make_Light`, 100.00 / 100.00; `ADDRESS_MAKER`, 100.00 / 100.00; `Tornado`, 100.00 / 100.00; `Fire_Candle2`, 100.00 / 100.00; `Fire2`, 100.00 / 100.00; `DIALOG_EDITOR`, 100.00 / 100.00; `WS_SPIN`, 100.00 / 100.00) |
-| in progress | 37 (`MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 99.64, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.99, `WS_PROGRESS` 98.40, `WS_HMENU` 98.94, `WS_EDITSTRING` 97.58, `MESSAGE_TERMINAL` 96.33, `Marker` 98.19, `Fly` 97.74, `EXPLOSION` 92.79, `Fakel2` 98.05, `TOOLS_LAUNCHER` 97.04, `SHADER` 98.75, `CANCLOUDS` 95.87, `Fakels_Group` 97.57, `FIRE1` 97.25, `FirePlace2` 95.03, `sea_sector` 99.72, `Blood` 97.11, `SPYGLASS` 98.61, `exp_piece` 96.86, `sky` 94.43, `FOUNTAIN` 95.98, `l_flare` 95.91, `Fish` 97.16, `WS_SLIDER` 98.73, `DemoLogic` 97.09, `BALLISTIC` 96.83, `Lightning` 93.21, `EXPLOSION_X` 98.67, `shelf` 92.56, `FORT` 95.41) |
+| closed | 17 (`TOUCH`, pilot, 100.00 / 100.00; `PLAYER`, empty target; `MODULE_LOADER`, 100.00 / 100.00; `Binokular`, 100.00 / 100.00; `Fakel`, 100.00 / 100.00; `Shadow`, 100.00 / 100.00; `animal`, 100.00 / 100.00; `coordinator`, 100.00 / 100.00; `ITEM`, 100.00 / 100.00; `Make_Light`, 100.00 / 100.00; `ADDRESS_MAKER`, 100.00 / 100.00; `Tornado`, 100.00 / 100.00; `Fire_Candle2`, 100.00 / 100.00; `Fire2`, 100.00 / 100.00; `DIALOG_EDITOR`, 100.00 / 100.00; `WS_SPIN`, 100.00 / 100.00; `SHADER`, 100.00 / 100.00) |
+| in progress | 36 (`MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 99.64, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.99, `WS_PROGRESS` 98.40, `WS_HMENU` 98.94, `WS_EDITSTRING` 97.58, `MESSAGE_TERMINAL` 96.33, `Marker` 98.19, `Fly` 97.74, `EXPLOSION` 92.79, `Fakel2` 98.05, `TOOLS_LAUNCHER` 97.04, `CANCLOUDS` 95.87, `Fakels_Group` 97.57, `FIRE1` 97.25, `FirePlace2` 95.03, `sea_sector` 99.72, `Blood` 97.11, `SPYGLASS` 98.61, `exp_piece` 96.86, `sky` 94.43, `FOUNTAIN` 95.98, `l_flare` 95.91, `Fish` 97.16, `WS_SLIDER` 98.73, `DemoLogic` 97.09, `BALLISTIC` 96.83, `Lightning` 93.21, `EXPLOSION_X` 98.67, `shelf` 92.56, `FORT` 95.41) |
 | open | 52 |
 | pilot | `TOUCH` |
 
@@ -479,7 +482,7 @@ python tools\recon\project_totals.py
 | [`../notes/animal.md`](../notes/animal.md) | twenty-third target: sea animal, 0x1C0 object, `FIRE2_BASE` prefix, two services, `"seal"` spawn, by-value vector constructor, ICF stub names |
 | [`../notes/fakel2.md`](../notes/fakel2.md) | twenty-fourth target: barrel flash, 0x194 object, own destructor, "fkl" frame search, matrix/view transform kept in x87 by `const` locals |
 | [`../notes/tools_launcher.md`](../notes/tools_launcher.md) | twenty-fifth target: tools menu, 0xBC object, `ws_vmenu` child, nine rows, `core` descriptor rename |
-| [`../notes/shader.md`](../notes/shader.md) | twenty-sixth target: screen veil, 0x198 object, two TUs, five faces, grey-level fade, shared `ret 4` base body |
+| [`../notes/shader.md`](../notes/shader.md) | twenty-sixth target (closed): screen veil, 0x198 object, two TUs, five faces, grey-level fade, shared `ret 4` base body |
 | [`../notes/canclouds.md`](../notes/canclouds.md) | twenty-seventh target: 20-particle smoke cloud, 0x47C object, `smoke.tf`, coordinator node slot 0x2C, 5-argument release event |
 | [`../notes/fakels_group.md`](../notes/fakels_group.md) | twenty-eighth target: animated 64-billboard group, 0x600 object, frame-matrix transform, per-point mesh nodes, 2 TUs (second empty) |
 | [`../notes/fire1.md`](../notes/fire1.md) | twenty-ninth target: two-triangle flame, 0x1A0 object, `fire2.tf` texture + `fire_tn` sound, two mesh nodes, 2 TUs (second empty) |

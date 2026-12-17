@@ -166,47 +166,50 @@ dword SHADER::ProcessMessage(MESSAGE * message)
     if (!message)
         return (dword)-1;
 
-    MESSAGE_PAYLOAD * payload = (MESSAGE_PAYLOAD *)&message->reserved;
     MESSAGE_HEAD msg = message->head;
+    SHADER_MESSAGE_CURSOR cursor = { &message->reserved };
 
-    if (msg.type == 0x4046)
+    switch ((long)msg.type)
     {
-        m_current = (long)payload->word.word0;
-        return 1;
+    case 0x0D:
+    {
+        m_base = m_ratio;
+        m_base2 = m_alpha;
+        m_target = *cursor.words++;
+        m_current = 0;
+        m_flag = cursor.words[0];
+        m_end = (long)cursor.words[1];
+
+        if ((long)m_target > 0)
+        {
+            m_base = 0.0f;
+            m_base2 = 0.0f;
+
+            if (m_flag)
+                m_material->v09(0.0f);
+
+            m_scale = 1.0f - m_base;
+            m_scale2 = 1.0f - m_base2;
+        }
+
+        if ((long)m_target < 0)
+        {
+            m_base = 1.0f;
+            m_base2 = 1.0f;
+
+            if (m_flag)
+                m_material->v09(1.0f);
+
+            m_scale = -m_base;
+            m_scale2 = -m_base2;
+        }
+
+        break;
     }
 
-    if (msg.type != 0x0D)
+    case 0x4046:
+        m_current = (long)*cursor.words;
         return 1;
-
-    m_base = m_ratio;
-    m_base2 = m_alpha;
-    m_target = payload->word.word0;
-    m_current = 0;
-    m_flag = payload->word.word1;
-    m_end = (long)payload->word.word2;
-
-    if ((long)m_target > 0)
-    {
-        m_base = 0.0f;
-        m_base2 = 0.0f;
-
-        if (m_flag)
-            m_material->v09(0.0f);
-
-        m_scale = 1.0f - m_base;
-        m_scale2 = 1.0f - m_base2;
-    }
-
-    if ((long)m_target < 0)
-    {
-        m_base = 1.0f;
-        m_base2 = 1.0f;
-
-        if (m_flag)
-            m_material->v09(1.0f);
-
-        m_scale = -m_base;
-        m_scale2 = -m_base2;
     }
 
     return 1;
