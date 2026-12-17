@@ -51,18 +51,18 @@ dword SPYGLASS::Init(void * api)
     }
 
     view.mode = 0x2D;
-    view.handle = m_camera;
-    view.flag = 0xFFFFFFFF;
-    view.scale = 0.2f;
+    m_max = 0.2f;
+    m_zoom = 0.2f;
+    m_min = 0.01f;
+
     view.left = rc.left;
     view.top = rc.top;
     view.right = rc.right;
     view.bottom = rc.bottom;
+    view.handle = m_camera;
+    view.scale = 0.2f;
     view.flag5C = 0;
-
-    m_max = 0.2f;
-    m_zoom = 0.2f;
-    m_min = 0.01f;
+    view.flag = 0xFFFFFFFF;
 
     memset(m_face, 0, sizeof(m_face));
 

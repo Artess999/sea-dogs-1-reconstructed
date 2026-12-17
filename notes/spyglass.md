@@ -3,16 +3,17 @@
 Status: **IN PROGRESS** (2026-12-17). First pass done: **18/18** module bodies
 implemented and matched, `datacmp` 0 variable / 0 issues, `verexp` empty, all
 three vtables 100, Rich set identical (`COMPILER-MATCH`), PE audit clean in the
-module range. Sixteen rows are exact; the two open rows are compiler generation
-tie-breaks (`Init` 94.47, `BuildOcean` 85.14), with no statement, call or
-handler missing. `f4`, `f5` and `~SPYGLASS` closed to raw 100 when the target
-flags gained `/Ow`.
+module range. Seventeen rows are exact; the one open row is a compiler
+generation tie-break (`BuildOcean` 85.14), with no statement, call or handler
+missing. `f4`, `f5` and `~SPYGLASS` closed to raw 100 when the target flags
+gained `/Ow`; `Init` closed to raw 100 after the `view`/zoom-limit assignment
+order was matched to the reference.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.87%**, Progress **98.87%**, Implemented 18/18 (raw sum 17.796032, effective sum 17.796032) |
+| `reccmp --nolib` | Accuracy **99.17%**, Progress **99.17%**, Implemented 18/18 (raw sum 17.851351, effective sum 17.851351) |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
@@ -44,7 +45,7 @@ prefix `0x10001000..0x10001a4b`; `0x10001a50` is `??3` (operator delete).
 | 0x10001140 | `mov eax,1; ret 8` | `?f4@SPYGLASS_BASE@@UAEKKK@Z` | 100 |
 | 0x10001150 | `CreateEntity`: `new 0xE40`, base ctor, derived vptr | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10001180 | SPYGLASS scalar deleting destructor (inline dtor) | `??_ESPYGLASS@@UAEPAXI@Z` | 100 |
-| 0x100011e0 | `Init` (839 B) | `?Init@SPYGLASS@@UAEKPAX@Z` | 94.47 |
+| 0x100011e0 | `Init` (839 B) | `?Init@SPYGLASS@@UAEKPAX@Z` | 100 |
 | 0x10001530 | `f4` - draw pass (368 B) | `?f4@SPYGLASS@@UAEKKK@Z` | 100 |
 | 0x100016a0 | `ProcessMessage` (60 B) | `?ProcessMessage@SPYGLASS@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x100016e0 | `f5` - key handler (629 B) | `?f5@SPYGLASS@@UAEKKKK@Z` | 100 |
@@ -192,18 +193,12 @@ integer rect at `+0x30..+0x3F`, byte flag at `+0x5C`. `SPYGLASS_CAMERA` is the
 
 ## Residues
 
-1. **`Init` 94.47.** All statements, the 0x84-byte frame, local offsets and
-   calls match; `/Ow` also improved this row from 92.34. Differences are
-   register-role tie-breaks: the reference uses `edi` for -1 and `ebx` for the
-   screen width in the `v29` branch, ours swaps them; the `camera_follow`
-   argument-push/vtable-load ordering and the view descriptor store schedule
-   differ by a few positions.
-2. **`BuildOcean` 85.14.** Same induction anchor (`record + 0x14`), same
+1. **`BuildOcean` 85.14.** Same induction anchor (`record + 0x14`), same
    constants and trig sequence, same 32-record fan. Differences are scheduler
    placement of the `back = 0xFF000000` stores and the angle `fstp`/`fcos`
    relative to the vertex constant stores, and the reuse of `ebp` for `cx`/`cy`
    at the end of the record.
-3. **Folded base stubs / `.reloc`.** The five folded Entity base bodies are
+2. **Folded base stubs / `.reloc`.** The five folded Entity base bodies are
    permuted in our link order (our f5 is at 0x10001050, f4 0x10001060, scalar
    deleting destructor 0x10001070, Init 0x10001090, ProcessMessage
    0x100010a0 against the reference's destructor/Init/f4/ProcessMessage/f5
@@ -214,6 +209,13 @@ instructions (the reference hoists the `m_service` load and the f4 equal-branch
 vtable load across the `m_0C` store and clears `m_0C` before the first `v27`
 call); `f5` reaches raw 100 and the inline scalar deleting destructor reaches
 raw 100 under the same alias assumption.
+
+Closed by source statement order (2026-12-17): `SPYGLASS::Init` reaches
+235/235 instructions. Grouping `m_max`/`m_zoom`/`m_min` immediately after
+`view.mode`, then initializing the rect fields before `view.handle`,
+`view.scale`, `view.flag5C` and `view.flag`, makes VC6 allocate `-1` to `edi`
+(and the `v29` screen width to `ebx`) and emits the reference view-descriptor
+store schedule.
 
 ## Missed-method audit
 
