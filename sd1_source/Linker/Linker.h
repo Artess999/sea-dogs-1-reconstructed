@@ -42,12 +42,12 @@ struct LINKER_NODE
     dword m_10;            // +0x10
 };
 
-// The 0x0E message payload: five dwords at message +0x10.
-struct LINKER_MESSAGE
+// Typed cursor over the 0x0E payload starting at message->reserved: two dwords
+// followed by the three-float local offset.
+union LINKER_MESSAGE_CURSOR
 {
-    dword reserved;        // +0x00 (= message +0x10)
-    dword value0;          // +0x04 (= message +0x14)
-    LINKER_VEC3 pos;       // +0x08 (= message +0x18)
+    dword *words;
+    float *floats;
 };
 
 class LINKER_BASE : public Entity

@@ -800,7 +800,9 @@
       "LINKER_EXPORTS"
     ],
     "libs": [],
-    "cflags": [],
+    "cflags": [
+      "/Ow"
+    ],
     "ldflags": []
   },
   "Make_Light": {

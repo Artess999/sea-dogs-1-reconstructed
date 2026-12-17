@@ -287,7 +287,7 @@ reccmp, never assumed from the decompilation.
 | `WS_VCHECK` | 99.64 / 99.64, 13/13: `ProcessMessage` 0.9533; `/Ow` closed `Init` (0.9539 -> 100); other rows exact |
 | `WS_PROGRESS` | 98.40 / 98.40, 16/16: `ProcessMessage` 0.7447; `Init` 0.9888 effective 100 and `/Ow` closed `SetText` (0.9773 -> 100); CRTs, data and vtables clean |
 | `MODEL` | `ProcessMessage` 0.9255 (id reload/schedule in the forward branch); everything else exact, 15/15 at 99.50 |
-| `Linker` | `Init` 0.9600 (store position), `ProcessMessage` 0.9111 (payload offset not hoisted), `Realize` 0.8806 (FPU term order); `.text` equals the reference, 16/16 at 99.44 |
+| `Linker` | **closed**, 100.00 / 100.00, 16/16 (15 rows raw exact; `Realize` aligned raw 88.06 / effective 100): target flag `/Ow` aligns the schedule; typed `LINKER_MESSAGE_CURSOR` union restores the `ProcessMessage` payload walk (`*cursor.words++` / `*cursor.floats++`) and makes it raw 100; both `Init` calls through `m_170` remove the extra `mov eax,edi` and make `Init` raw 100. `.text` `0x4472`, `.rdata` `0x88f`, `.data` `0xd00` and `.reloc` `0x558` all equal the reference, Rich identical (`COMPILER-MATCH`), audit clean (`notes/linker.md`) |
 | `FIRE` | `f4` 0.8757 (copy direction, device-state interleave), `ProcessMessage` 0.8320 (FPU rotation order, store interleave), `Realize` 0.7803 (temp copy, loop pointer base); everything else exact, 16/16 at 96.80 |
 | `WS_HMENU` | 98.94 / 98.94, 15/15: `ProcessMessage` 0.9333, `f4` 0.9444, `f5` 0.9630; `/Ow` closed `Init` and `Layout` (both 100) |
 | `WS_EDITSTRING` | 97.58 / 97.58, 18/18: `Init` 0.9479, `f4` 0.8459, `ProcessMessage` 0.8953, `InsertChar` 0.8750; `/Ow` closed `Layout` (0.8591 -> 100) |

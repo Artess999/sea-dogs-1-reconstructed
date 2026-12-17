@@ -62,7 +62,7 @@ __declspec(dllexport) Entity * CreateEntity(char * name)
 dword LINKER::Init(void * api)
 {
     m_170 = api;
-    m_174 = (SERVICE *)((VAPI *)m_170)->v59(((VAPI *)api)->v50(2));
+    m_174 = (SERVICE *)((VAPI *)m_170)->v59(((VAPI *)m_170)->v50(2));
 
     m_15C = -1;
     m_158 = (dword)-1;
@@ -77,15 +77,15 @@ dword LINKER::Init(void * api)
 dword LINKER::ProcessMessage(MESSAGE * message)
 {
     MESSAGE_HEAD head = message->head;
-    LINKER_MESSAGE * payload = (LINKER_MESSAGE *)&message->reserved;
+    LINKER_MESSAGE_CURSOR cursor = { &message->reserved };
 
     if (head.type == 0x0E)
     {
-        m_158 = payload->reserved;
-        m_160 = payload->value0;
-        m_164.x = payload->pos.x;
-        m_164.y = payload->pos.y;
-        m_164.z = payload->pos.z;
+        m_158 = *cursor.words++;
+        m_160 = *cursor.words++;
+        m_164.x = *cursor.floats++;
+        m_164.y = *cursor.floats++;
+        m_164.z = *cursor.floats;
 
         LINKER_NODE * node = (LINKER_NODE *)((VAPI *)m_170)->v40(m_158);
 

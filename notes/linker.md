@@ -1,23 +1,24 @@
 # Linker - first round record
 
-Status: **IN PROGRESS** (2026-12-13). 16 module functions, all implemented,
-Accuracy **99.44%**, Progress **99.44%**, Implemented 16/16. `datacmp` 0 issues;
-`verexp` empty; all three vtables 100; `.text` **0x4472 = the reference**,
-`.rdata`/`.data`/`.reloc` identical; Rich set identical including counts
-(`COMPILER-MATCH`). Thirteen module rows are exact. Residues: `Init` 0.9600,
-`ProcessMessage` 0.9111, `Realize` 0.8806.
+Status: **CLOSED** (2026-12-17). 16 module functions, all implemented and
+matched; `reccmp --nolib` Accuracy **100.00%** / Progress **100.00%**,
+Implemented 16/16. Fifteen rows are raw 100 and `Realize` is aligned (raw
+88.06, effective 100). `datacmp` 0 issues; `verexp` empty; all three vtables
+100; `.text` **0x4472 = the reference**, `.rdata`/`.data`/`.reloc` identical;
+Rich set identical including counts (`COMPILER-MATCH`); audit clean. Target
+flag `/Ow`.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.44%**, Progress **99.44%**, Implemented 16/16 |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 16/16 |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
 | `.text` | `0x4472` on both sides (equal to the reference) |
 | `.rdata` / `.data` / `.reloc` | identical (`0x88f` / `0xd00` / `0x558`) |
-| toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich identical including counts (39 / 1 / 45 / 3 / **2** / 9 / 3) |
+| toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; target flag `/Ow`; Rich identical including counts (39 / 1 / 45 / 3 / **2** / 9 / 3) |
 | structure audit | `gap-unexplained` 0, 0 strong structure-only starts; every span in the module range is a body |
 
 ## Inventory
@@ -40,10 +41,10 @@ crosscheck ok (22 IDA-only).
 | 0x10001120 | `mov eax,1; ret 8` | `?f4@LINKER_BASE@@UAEKKK@Z` | 100 |
 | 0x10001130 | `CreateEntity` (`new 0x178`) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10001160 | deleting destructor (32 B) | `??_GLINKER@@UAEPAXI@Z` | 100 |
-| 0x10001180 | `Init` (101 B) | `?Init@LINKER@@UAEKPAX@Z` | 96.00 |
-| 0x100011f0 | `ProcessMessage` (150 B) | `?ProcessMessage@LINKER@@UAEKPAUMESSAGE@@@Z` | 91.11 |
+| 0x10001180 | `Init` (101 B) | `?Init@LINKER@@UAEKPAX@Z` | 100 |
+| 0x100011f0 | `ProcessMessage` (150 B) | `?ProcessMessage@LINKER@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x10001290 | `Update` (183 B) | `?Update@LINKER@@QAEXXZ` | 100 |
-| 0x10001350 | `Realize` (221 B) | `?Realize@LINKER@@UAEKK@Z` | 88.06 |
+| 0x10001350 | `Realize` (221 B) | `?Realize@LINKER@@UAEKK@Z` | raw 88.06 / 100 effective |
 
 Vtables: **0x10006098** `LINKER_BASE` (11 slots), **0x100060c4** `Entity`
 (9 slots), **0x100060e8** `LINKER` (11 slots). Same class chain as MODEL:
@@ -66,7 +67,11 @@ stores only its own vptr.
   **not** check the api or the service (unlike MODEL).
 - **Message type 0x0E** carries five dwords at `+0x10`: the node id, a second
   id and a three-float offset. They are copied **before** the `v40` lookup,
-  because the lookup uses the new node id. A hit stores `[node+0x10]` into
+  because the lookup uses the new node id. The source walks them with the typed
+  `LINKER_MESSAGE_CURSOR` union: two `*cursor.words++` reads, then two
+  `*cursor.floats++` reads and a final `*cursor.floats` (the final pointer
+  increment is dead and removed by VC6, so the reference shows three `add
+  eax,4` and reads the z value at `[eax+4]`). A hit stores `[node+0x10]` into
   `m_15C`; then `Update()` runs. Every path returns 1.
 - **`Update`** takes the node's matrix from the service slot 0x54
   (`v21(&a, &b, m_15C, m_160)`), subtracts the matrix translation from the
@@ -85,16 +90,23 @@ stores only its own vptr.
 
 ## Residues
 
-- `Init` 0.9600: the reference stores `m_170 = api` after `push 2`, ours before
-  it - a one-instruction schedule tie-break, everything else identical.
-- `ProcessMessage` 0.9111: the natural shape (see `notes/model.md`) is in
-  place - the cursor is hoisted (`add eax,0x10` before the head copy), the
-  fields are read with `*values++`. What is left is the scheduler putting the
-  second load before the `add` in the reference (`load [eax+4]` then `add
-  eax,4`) and after it in ours. Same instructions, same order of effects.
-- `Realize` 0.8806: only the FPU term order inside the three products differs
-  (the reference loads the `y` term first in all three axes); the instruction
-  set and the result are the same.
+- `Init` exact (100, 2026-12-17): `/Ow` puts the `m_170 = api` store in the
+  reference slot. The first call must go through the stored member too:
+  `m_174 = (SERVICE *)((VAPI *)m_170)->v59(((VAPI *)m_170)->v50(2));` only
+  then does VC6 call both `v50` and `v59` through the vtable held in `edi`;
+  using the `api` parameter for the first call inserts an extra
+  `mov eax, edi` before `call [eax+0xc8]`.
+- `ProcessMessage` exact (100, 2026-12-17): the struct-pointer rewrite lost the
+  cursor walk (0.7907). With the typed `LINKER_MESSAGE_CURSOR` union and
+  `*cursor.words++` / `*cursor.floats++` the message payload stays in `eax`
+  (`add eax,0x10` before the head copy); target flag `/Ow` lets the scheduler
+  hoist the second load before the increment as in the reference. Without
+  `/Ow` the row is 45 instructions but 40/45 matching (0.9111), with loads
+  sinking after each `add`; with `/Ow` the whole 150-byte body, including the
+  `v40` call and `Update()` tail, is exact.
+- `Realize` aligned (raw 88.06, effective 100): only the FPU term order inside
+  the three products differs (the reference loads the `y` term first in all
+  three axes); the instruction set and result are identical.
 - `__DllMainCRTStartup@12` is a **library** row: the reference's PE entry
   (0x10001551) is marked `LIBRARY` in the catalogue, the same way TOUCH marks
   0x100013f1. Without that marker reccmp reports the entry point as a function
