@@ -190,6 +190,7 @@ dword WS_VCHECK::f5(dword msg, dword wparam, dword lparam)
 // 0x388, 0x38B); only 0x38B falls through to the shared tail and the Layout call.
 dword WS_VCHECK::ProcessMessage(MESSAGE * message)
 {
+    long size[2];
     MESSAGE_HEAD head;
     char text[0x104];
     dword list[64];
@@ -230,7 +231,9 @@ dword WS_VCHECK::ProcessMessage(MESSAGE * message)
 
         for (long i = 0; i < count; ++i)
         {
-            if (*cursor.words++)
+            dword flag = *cursor.words++;
+
+            if (flag)
                 m_checked[i] = 1;
             else
                 m_checked[i] = 0;
@@ -250,7 +253,6 @@ dword WS_VCHECK::ProcessMessage(MESSAGE * message)
 
     case 0x387:
     {
-        long size[2];
         ++cursor.words;
         m_clip = *cursor.rect;
         (VAPI_EVENT_OF(m_api))(m_api, 0x387, (dword)m_bg, m_id, "s", 0x10, &m_clip);

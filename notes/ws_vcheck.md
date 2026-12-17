@@ -1,18 +1,18 @@
 # WS_VCHECK — first round record
 
-Status: **IN PROGRESS** (2026-12-14). 13 module functions, all implemented,
-Accuracy **99.64%**, Progress **99.64%**; `datacmp` 0 issues (1 variable,
-matched); both vtables 100; `.text` `0x5582`, equal to the reference; Rich set
-**identical including counts** (`COMPILER-MATCH`). The target row carries
-`/Ow`, which closed `Init` (95.39 -> 100); the sole residue is `ProcessMessage`
-0.9533.
+Status: **CLOSED** (2026-12-17). 13 module functions, all implemented and
+matched; `reccmp --nolib` Accuracy **100.00%** / Progress **100.00%**,
+Implemented 13/13, all rows raw 100. `datacmp` 0 issues; `verexp` empty; both
+vtables 100; `.text` `0x5582` and accepted `.rdata` `0x932` equal the
+reference; Rich set **identical including counts** (`COMPILER-MATCH`); audit
+clean. The target row carries `/Ow`.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.64%**, Progress **99.64%**, Implemented 13/13 |
-| `datacmp --all` | 0 issues, 1 variable (`g_widget`, matched) |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 13/13 |
+| `datacmp --all` | 0 issues (6 variables, all matched) |
 | analysis vs accepted `.text` | `0x5582` both, and `0x5582` in the reference |
 | toolchain | VS6 SP3 (`C2` 12.00.8447, `C1`/`C1XX` 12.00.8472) + RTM `VC98\LIB`, `/ML`; Rich identical including counts (39 / 1 / 45 / 3 / **2** / 9 / 3) |
 
@@ -37,7 +37,7 @@ rest is static CRT.
 | 0x100010f0 | `WS_VCHECK::Init` (560 B) | `?Init@WS_VCHECK@@UAEKPAX@Z` | 100 |
 | 0x10001320 | draw list (410 B) | `?DrawList@WS_VCHECK@@QAEXXZ` | 100 |
 | 0x100014c0 | slot 4: `DrawList(); return 0` | `?f4@WS_VCHECK@@UAEKKK@Z` | 100 |
-| 0x100014d0 | `ProcessMessage` (1338 B) | `?ProcessMessage@WS_VCHECK@@UAEKPAUMESSAGE@@@Z` | 95.33 |
+| 0x100014d0 | `ProcessMessage` (1338 B) | `?ProcessMessage@WS_VCHECK@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x10001a40 | slot 5: `WM_*` hit test (166 B) | `?f5@WS_VCHECK@@UAEKKKK@Z` | 100 |
 | 0x10001af0 | layout of row `index` (215 B) | `?Layout@WS_VCHECK@@QAEXJ@Z` | 100 |
 
@@ -88,24 +88,27 @@ rest is static CRT.
 
 ## Residues
 
-1. **`WS_VCHECK::ProcessMessage` 0.9533.** Two statement-order facts of `0x38B`
-   were still wrong: the `len >= 0x40` clamp runs **after** the `memset` (not
-   between the payload read and the fill), and `fontHeight` is read **after**
-   the two `m_pos` stores, not before them. Each moved the row (0.8712 ->
-   0.8785 -> 0.8834). All seven handlers implemented; the
-   switch is on `msg.type`, the case bodies are written in the reference's
-   emission order (`0x38E, 0x38F, 0x38A, 0x385, 0x387, 0x388, 0x38B`), and only
-   `0x38B` reaches `Layout(m_current)`. The payload must be a **walking pointer**
-   (`*arg++` in `0x387`/`0x388`/`0x38B`/`0x38F`, `arg[i]` in `0x385`/`0x38A`):
-   with indexed access alone VC6 folds the payload to `[message+0x10+i*4]` and
-   the prologue loses the reference's `mov ecx,esi; add esi,0x10` (0.7528 ->
-   0.8712). Residues: the local frame is shifted by 4 bytes (the reference keeps
-   the compiler's `0x38B` FP temporary at `esp+0x10` and puts the header copy at
-   `esp+0x14`; ours puts the copy at `esp+0x10` and the temporary at `esp+0x20`),
-   and three scheduling nits (`m_flags` store, the `len >= 0x40` clamp against
-   the `memset`, the `g_widget` load). Rejected: `long count`/`long n` hoisted,
-   `MESSAGE_HEAD` declared first, `m_flags` assigned inside the call (all
-   unchanged or worse); hoisting `long size[2]` overshoots by 8.
+None. `ProcessMessage` was closed on 2026-12-17 (raw 100, all 395 instructions
+and all 1338 bytes). What made the row exact:
+
+- **`long size[2]` is a function-scope local declared before `head`.** Moving
+  it from the `0x387` case block to the top before `MESSAGE_HEAD head;` moved
+  the compiler's 4-byte temporary slot from `esp+0x20` to `esp+0x10`, putting
+  the header copy at `esp+0x14`, `size[2]` at `esp+0x14`/`esp+0x18` and the
+  x87 conversion temps at `esp+0x10`/`esp+0x14`. That fixed the 4-byte frame
+  shift and also restored the `fld rowHeight; fadd m_area.left` order in both
+  `m_pos` loops and the `0x38B` temporary slots.
+- **`0x38F` binds the payload value to a named local.** Reading
+  `dword flag = *cursor.words++;` and testing `if (flag)` makes VC6 put the
+  loop count in `edx`, the constant `1` in `bl` and the value in `ecx`; the
+  direct `if (*cursor.words++)` form used `ecx`/`dl`/`edi` and cost 8
+  instructions in the register-role tie-break. With the named local the whole
+  8-case body is exact.
+- Earlier statement-order fixes remain in place: the `len >= 0x40` clamp runs
+  after the `memset`, `fontHeight` is read after the two `m_pos` stores, the
+  seven handlers are in reference emission order (`0x38E, 0x38F, 0x38A, 0x385,
+  0x387, 0x388, 0x38B`), and the payload is walked through the typed
+  `WS_VCHECK_MESSAGE_CURSOR` union.
 
 ## Contract facts added by the DrawList round
 
