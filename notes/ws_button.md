@@ -1,18 +1,18 @@
 # WS_BUTTON — first round record
 
-Status: **IN PROGRESS** (2026-12-14). 16 rows with the CRT startup; Accuracy
-**97.99%**, Progress **97.99%**, Implemented 16/16; `datacmp` 3 variables / 0
-issues, `verexp` empty, both vtables 100. The target row carries `/Ow`; it
-raised Accuracy 97.70 -> 97.99 (`SetText` 97.30 -> 98.65 effective 100,
-`ProcessMessage` 85.71 -> 87.62). Remaining rows are compiler tie-breaks:
-`Init` 96.81 effective 100, `Realize` 98.39, `f4` 92.52, `ProcessMessage`
-87.62, `f5` 89.29, `SetText` 98.65 effective 100.
+Status: **IN PROGRESS** (2026-12-14; `Realize` closed 2026-12-18). 16 rows with
+the CRT startup; Accuracy **98.09%**, Progress **98.09%**, Implemented 16/16;
+`datacmp` 3 variables / 0 issues, `verexp` empty, both vtables 100. The target
+row carries `/Ow`; it raised Accuracy 97.70 -> 97.99 (`SetText` 97.30 -> 98.65
+effective 100, `ProcessMessage` 85.71 -> 87.62). Remaining rows are compiler
+tie-breaks: `Init` 96.81 effective 100, `f4` 92.52, `ProcessMessage` 87.62,
+`f5` 89.29, `SetText` 98.65 effective 100. `Realize` is now raw 100.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.99%**, Progress **97.99%**, Implemented 16/16 |
+| `reccmp --nolib` | Accuracy **98.09%**, Progress **98.09%**, Implemented 16/16 |
 | toolchain | reference has **two** module objects (0x0b/8447) and **5** LNK 5.12 entries (0x13/8034) against 3 in the other WS modules; fingerprint SP3 |
 
 ## Inventory
@@ -31,7 +31,7 @@ raised Accuracy 97.70 -> 97.99 (`SetText` 97.30 -> 98.65 effective 100,
 | 0x10001180 | deleting `Delete` of `Entity` | `?Delete@Entity@@UAEKK@Z` | — |
 | 0x100011a0 | deleting destructor (73 B) | `??_GWS_BUTTON@@UAEPAXI@Z` | 100 |
 | 0x100011f0 | `Init` (318 B) | `?Init@WS_BUTTON@@UAEKPAX@Z` | 96.81 effective 100 |
-| 0x10001330 | `Realize` (191 B) | `?Realize@WS_BUTTON@@UAEKK@Z` | 98.39 |
+| 0x10001330 | `Realize` (191 B) | `?Realize@WS_BUTTON@@UAEKK@Z` | 100 |
 | 0x100013f0 | slot 4, draw pass (503 B) | `?f4@WS_BUTTON@@UAEKKK@Z` | 92.52 |
 | 0x100015f0 | `SetText` (291 B) | `?SetText@WS_BUTTON@@QAEXXZ` | 98.65 effective 100 |
 | 0x10001720 | `ProcessMessage` (503 B) | `?ProcessMessage@WS_BUTTON@@UAEKPAUMESSAGE@@@Z` | 87.62 |
@@ -128,6 +128,17 @@ and both the rows and the table line up. `Update` (0x10001070) and `SetText`
   flag 4), 0x38A (`m_10E8`/`m_10F0`, the owner), 0x38B (`strncpy` into
   `m_data`); 0x386 and 0x389 are the default. The tail of every other case is
   `SetText()`.
+
+## `Realize` acceleration condition (closed)
+
+`Realize` was 0.9839 with one differing instruction: our source had
+`(m_10A4 <= 3000) ? 10 : 1`, so VC6 emitted `setg` where the reference has
+`setle`. The reference sequence `setle bl; dec ebx; and ebx,9; inc ebx`
+selects `step = 1` while `m_10A4 <= 3000` and `step = 10` after 3000 ms.
+Writing `long step = (m_10A4 > 3000) ? 10 : 1;` matches the reference shape
+and emits the exact sequence; the row is raw 100.00. (The equivalent
+`<= ? 1 : 10` spelling compiles to `setg`/`and 0xfffffff7`/`add 10` and
+scores only 0.8710.)
 
 ## Two shapes that mattered
 

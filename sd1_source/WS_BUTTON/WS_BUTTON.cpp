@@ -182,7 +182,7 @@ dword WS_BUTTON::Realize(dword delta)
 
     m_10A0 = m_10A0 - 50;
 
-    long step = (m_10A4 <= 3000) ? 10 : 1;
+    long step = (m_10A4 > 3000) ? 10 : 1;
 
     (VAPI_EVENT_OF(m_10F0))(m_10F0, 0x38D, m_10E8, m_id, "ll",
                            step * m_10BC, (dword)m_10F0);
