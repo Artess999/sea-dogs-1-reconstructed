@@ -82,11 +82,13 @@ reference keeps and nothing references), the Rich set is identical, and the two
 open rows are the out-of-line helpers `BuildMenu` 0.8804 and `Load` 0.7349
 (zero-iota register choice and instruction order only); `/Ow` raised Accuracy
 96.77 -> 97.04 (`notes/tools_launcher.md`).
-`SHADER` had its first pass: 17/17 at 98.70, `datacmp` 3 variables / 0 issues,
+`SHADER` had its first pass: 17/17 at 98.75, `datacmp` 3 variables / 0 issues,
 `verexp` empty, all three vtables 100, audit clean (no span in the module's own
-range that is not padding); `.rdata` and `.data` are equal to the reference and
-`.text` is `0x4782` against `0x4792`, with `Init` aligned (raw 0.9380),
-`f4` 0.9918 and `ProcessMessage` 0.7879 as the open rows (`notes/shader.md`).
+range that is not padding); `.rdata` and `.data` sizes match the reference and
+`.text` is `0x4782` against `0x4792`, with `Init` aligned (raw 0.9380), `f4`
+exact 100 (explicit zero initialization keeps `g_face`/`g_interface`/
+`g_texture` at the reference addresses), and `ProcessMessage` 0.7879 as the
+only open row (`notes/shader.md`).
 `CANCLOUDS` had its first pass: 10/10 at 95.87, `datacmp` 3 variables / 0
 issues, `verexp` empty, both vtables 100, audit clean (`gap-unexplained` 0,
 0 strong structure-only starts); `.rdata` (accepted) and `.reloc` equal the
@@ -431,7 +433,7 @@ The table below is the ledger.
 |---|---|
 | targets | 105 |
 | closed | 16 (`TOUCH`, pilot, 100.00 / 100.00; `PLAYER`, empty target; `MODULE_LOADER`, 100.00 / 100.00; `Binokular`, 100.00 / 100.00; `Fakel`, 100.00 / 100.00; `Shadow`, 100.00 / 100.00; `animal`, 100.00 / 100.00; `coordinator`, 100.00 / 100.00; `ITEM`, 100.00 / 100.00; `Make_Light`, 100.00 / 100.00; `ADDRESS_MAKER`, 100.00 / 100.00; `Tornado`, 100.00 / 100.00; `Fire_Candle2`, 100.00 / 100.00; `Fire2`, 100.00 / 100.00; `DIALOG_EDITOR`, 100.00 / 100.00; `WS_SPIN`, 100.00 / 100.00) |
-| in progress | 37 (`MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 99.64, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.99, `WS_PROGRESS` 98.40, `WS_HMENU` 98.94, `WS_EDITSTRING` 97.58, `MESSAGE_TERMINAL` 96.33, `Marker` 98.19, `Fly` 97.74, `EXPLOSION` 92.79, `Fakel2` 98.05, `TOOLS_LAUNCHER` 97.04, `SHADER` 98.70, `CANCLOUDS` 95.87, `Fakels_Group` 97.57, `FIRE1` 97.25, `FirePlace2` 95.03, `sea_sector` 99.72, `Blood` 97.11, `SPYGLASS` 98.61, `exp_piece` 96.86, `sky` 94.43, `FOUNTAIN` 95.98, `l_flare` 95.91, `Fish` 97.16, `WS_SLIDER` 98.73, `DemoLogic` 97.09, `BALLISTIC` 96.83, `Lightning` 93.21, `EXPLOSION_X` 98.67, `shelf` 92.56, `FORT` 95.41) |
+| in progress | 37 (`MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 99.64, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.99, `WS_PROGRESS` 98.40, `WS_HMENU` 98.94, `WS_EDITSTRING` 97.58, `MESSAGE_TERMINAL` 96.33, `Marker` 98.19, `Fly` 97.74, `EXPLOSION` 92.79, `Fakel2` 98.05, `TOOLS_LAUNCHER` 97.04, `SHADER` 98.75, `CANCLOUDS` 95.87, `Fakels_Group` 97.57, `FIRE1` 97.25, `FirePlace2` 95.03, `sea_sector` 99.72, `Blood` 97.11, `SPYGLASS` 98.61, `exp_piece` 96.86, `sky` 94.43, `FOUNTAIN` 95.98, `l_flare` 95.91, `Fish` 97.16, `WS_SLIDER` 98.73, `DemoLogic` 97.09, `BALLISTIC` 96.83, `Lightning` 93.21, `EXPLOSION_X` 98.67, `shelf` 92.56, `FORT` 95.41) |
 | open | 52 |
 | pilot | `TOUCH` |
 

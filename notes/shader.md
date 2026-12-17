@@ -1,21 +1,22 @@
 # SHADER — screen veil record
 
-Status: **IN PROGRESS** (2026-12-13). First pass done: 17/17 module bodies
-implemented and matched, `datacmp` 0 issues, `verexp` empty, all three vtables
-100, PE audit clean. Two rows are open (`f4` 99.18 and `ProcessMessage` 78.79);
-both are instruction-selection tie-breaks, and no statement is missing.
+Status: **IN PROGRESS** (2026-12-13; `f4` exact 2026-12-17). First pass done:
+17/17 module bodies implemented and matched, `datacmp` 0 issues, `verexp`
+empty, all three vtables 100, PE audit clean. `ProcessMessage` 78.79 is the
+only open row; `f4` is raw 100 and `Init` is aligned (raw 93.80, effective
+100).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.70%**, Progress **98.70%**, Implemented 17/17 |
+| `reccmp --nolib` | Accuracy **98.75%**, Progress **98.75%**, Implemented 17/17 |
 | `datacmp --all` | 3 variables, 0 issues (`g_face`, `g_interface`, `g_texture`) |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
 | `.text` | ref `0x4792`, ours `0x4782` (10 bytes short) |
 | `.rdata` | `0x89f` on both sides |
-| `.data` | `0xec0` on both sides (the internal order of `g_face`/`g_interface`/`g_texture` differs by 8 bytes, see residues) |
+| `.data` | `0xec0` on both sides; globals at reference addresses `0x100077d0`, `0x10007878`, `0x1000795c` |
 | `.reloc` | ref `0x5c2`, ours `0x5bc` |
 | toolchain | VS6 **SP3** (`0x0b/8447` module objects, **two** of them) + RTM `VC98\LIB`, `/ML`; Rich identical including counts, `COMPILER-MATCH` |
 
@@ -42,7 +43,7 @@ both are instruction-selection tie-breaks, and no statement is missing.
 | 0x10001180 | `SHADER` scalar deleting destructor | `??_ESHADER@@UAEPAXI@Z` | 100 |
 | 0x100011c0 | `Init(api)` (604 B) | `?Init@SHADER@@UAEKPAX@Z` | 100 effective |
 | 0x10001420 | `Realize(delta)`, returns 1 | `?Realize@SHADER@@UAEKK@Z` | 100 |
-| 0x10001430 | `f4(delta, unused)` (420 B) | `?f4@SHADER@@UAEKKK@Z` | 99.18 |
+| 0x10001430 | `f4(delta, unused)` (420 B) | `?f4@SHADER@@UAEKKK@Z` | 100 |
 | 0x100015e0 | `ProcessMessage` (325 B) | `?ProcessMessage@SHADER@@UAEKPAUMESSAGE@@@Z` | 78.79 |
 
 `SHADER_BASE` declares no destructor, so Entity's `??_G` serves all three
@@ -149,28 +150,24 @@ gained the `v09(float)` alpha; nothing else calls those slots and
    them to the end of each face block, and `m_0C = 1` lands before the `v29`
    call setup instead of between the vtable load and the call. Both are
    scheduler choices; reccmp marks the row aligned.
-2. **`f4` 99.18.** The formula shape matters more than it looks: `float span =
+2. **`f4` exact (100, 2026-12-17).** The formula shape matters: `float span =
    (float)m_end` before the expression, `float ratio = ... / span + m_base` and
    a separate `m_ratio = ratio` are what produce the reference's `fild end` /
    `fild cur` / `fmul scale` / `fdiv st(1)` (the divisor has to survive for the
    alpha expression, which then reuses `fdivrp st(1)`); with a plain
    `(float)m_end` in both expressions VC6 fuses the conversion into `fidiv`.
    The level is `dword level = (long)(ratio * 255.0f); dword color = (level <<
-   8) | level; color = (color << 8) | level;` — writing it as one
+   8) | level; color = (color << 8) | level;` - writing it as one
    `level | (level << 8) | (level << 16)` gives the same value in the other
-   register and cost 20 points. The one remaining difference is the loop
-   bound: the instruction is the same `cmp eax, <end of the fifth face>`, but
-   our `.bss`/`.data` puts `g_texture` (4 bytes) before the face array where the
-   reference has it after the descriptor, so `g_face` sits 8 bytes later and
-   reccmp renders the bound as `g_interface[16]` instead of `g_interface[8]`.
-   The reference addresses are `g_face` `0x100077d0`, an unreferenced 8-byte
+   register and cost 20 points. The last tie-break was the loop-bound operand:
+   the reference addresses are `g_face` `0x100077d0`, an unreferenced 8-byte
    global at `0x10007870` (nothing in the image references it), `g_interface`
-   `0x10007878` and `g_texture` `0x1000795c`; ours are `g_texture` `0x100077d0`,
-   `g_face` `0x100077d8`, `g_interface` `0x10007878`. VC6 orders these statics
-   by size, not declaration order (moving `g_texture` to the top of the file
-   changes nothing), and it drops the unreferenced 8-byte global altogether, so
-   the reference's exact layout cannot be reproduced from source without
-   inventing a live variable. Same address, different symbol; `.data` is
+   `0x10007878` and `g_texture` `0x1000795c`, giving `cmp eax, 0x10007880`
+   (`g_interface[8]`). Plain zero-filled statics go to `.bss`, where VC6
+   orders them by size and drops the unreferenced `g_gap`, putting `g_texture`
+   first and `g_face` 8 bytes later (`g_interface[16]`). Explicit zero
+   initialization keeps the four statics in `.data` in declaration order, with
+   `g_gap[2]` occupying the reference slot, and `f4` is raw 100. `.data` is
    `0xec0` on both sides.
 3. **`ProcessMessage` 78.79.** The type-`0x4046` test comes first in our
    source, so the first `cmp` is `0x4046`; the reference tests `0x0D` first and
@@ -196,7 +193,7 @@ as `<OFFSETn>`, so the row could never reach 100. The addresses are the ones
 `0x10002659`); with them the body is a LIBRARY entity again, `--nolib` drops
 it, and the report reads **17/17 at 96.51** — the same shape as
 `MODULE_LOADER`, which never listed the row. (After the `f4`/`ProcessMessage`
-work the same report reads 17/17 at 98.70; the marker fix is worth 0.26 points
+work the same report reads 17/17 at 98.75; the marker fix is worth 0.26 points
 on its own because the spurious row was dragging the mean down.)
 
 ## Missed-method audit

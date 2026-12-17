@@ -5,16 +5,15 @@
 // vapi slot 0xB4 takes the interface pointer as its first stack argument and a
 // printf-style format; it is reached through the interface's own table.
 
-// The five faces of the full-screen veil, then the copied interface descriptor
-// and the fill texture. g_face[4] is a copy of the first face, made in Init.
-// The reference's .data has an unreferenced 8-byte global between the face
-// array and the descriptor; VC6 drops a static that nothing references, so it
-// cannot be reproduced here and our g_texture takes that slot instead. The
-// descriptor still lands on the reference's address.
-static SHADER_FACE g_face[5];       // 0x100077d0
-static dword g_gap[2];              // 0x10007870 (dropped: unreferenced)
-static char g_interface[0xE4];      // 0x10007878
-static dword g_texture;             // 0x1000795c
+// The five faces of the full-screen veil, an unreferenced 8-byte slot, the
+// copied interface descriptor and the fill texture. g_face[4] is a copy of the
+// first face, made in Init. Explicit zero initialization keeps these in .data
+// in declaration order; plain zero-filled statics would move to .bss, where
+// VC6 orders them by size and drops g_gap, shifting g_face by 8 bytes.
+static SHADER_FACE g_face[5] = { { 0 } };   // 0x100077d0
+static dword g_gap[2] = { 0, 0 };           // 0x10007870, unreferenced
+static char g_interface[0xE4] = { 0 };      // 0x10007878
+static dword g_texture = 0;                 // 0x1000795c
 
 dword SHADER::Init(void * api)
 {
