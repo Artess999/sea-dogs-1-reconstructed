@@ -1,17 +1,20 @@
 # DIALOG_TERMINAL reconstruction
 
-## Result (second pass)
+## Result (third pass)
 
 - Toolchain fingerprint: SP3 (`0x0b/8447` on all five module objects), 5 source TUs.
+  Fingerprint verdict remains `LIB-DIFF` (ref-only Rich entry `0xc1c7b`), as in the
+  earlier passes.
 - Catalogue: `reccmp/annotations/DIALOG_TERMINAL.cpp` (50 module functions, 4 vtables,
   CRT LIBRARY markers, 84 GLOBAL data markers).
-- reccmp (nolib): **Accuracy 86.45% / Progress 86.45%**, Implemented **100.00% (50/50)**.
-- 28 of 50 functions are at 100.00%; all 4 vtables are 100.00%.
-- `build_debug_vc6.py --target DIALOG_TERMINAL`: `.text 0xa362 bytes on both sides`.
+- reccmp (nolib): **Accuracy 90.14% / Progress 90.14%**, Implemented **100.00% (50/50)**.
+- 30 of 50 functions are at 100.00%; all 4 vtables are 100.00%.
+- `build_debug_vc6.py --target DIALOG_TERMINAL`: `.text 0xa3a2 bytes on both sides`.
 - datacmp: **84 variables MATCH, 0 issues**.
-- verexp: empty.
+- verexp: empty (exit 0).
 - vtable: 4 vtables found, 100% match.
-- First pass was committed at 98148e7 (82.00%). This pass raises it to 86.45%.
+- Commit history: first pass `98148e7` (82.00%), second pass `721783b` (86.45%),
+  this pass raises it to 90.14%.
 - Target still IN PROGRESS until reccmp closure; all remaining rows are VC6
   register-allocation / FP conversion / scheduling tie-breaks (all calls, slots,
   branches, constants and offsets are implemented).
@@ -32,43 +35,74 @@ Target flags in `tools/recon/targets.json` (committed with 98148e7):
 
 ## What changed in this pass
 
-- Matching reference stack frames and shared locals:
-  - `DT_TEXT` helpers now use the address-taken parameter slot (`char *` API) the way
-    the reference does (`SelectRecord`, `LoadFile`, `LoadDialog`), and LoadFile uses
-    `m_fileSize` directly. LoadFile 64.27 -> 95.22.
-  - `Init`: moved shared RGB/font locals to the reference declaration order/type,
-    producing the exact 0x224d4 frame and matching ssanf pointer order; also matched
-    the float height/line-height and button-rectangle formulas. 79.33 -> 93.27.
-  - `ProcessMessage`: moved the two 256/260 byte text buffers to function scope so their
-    placement matches; f5/0x202 payload signed comparisons matched.
-  - `LoadDialog`: corrected the index-selection branch order and float height multiply.
-    69.38 -> 73.12.
-- Source-form matching:
-  - `FindTextTag`/`FindActionTag`: single running index variable removes the stray
-    extra `test` after `inc`; both now 100.00% (previously 74.63).
-  - `SelectLink`: returns `int` (reference has `xor eax,eax` epilogues); 83.27 -> 84.21.
-  - `GetLink`: combined early guards and reference `if(c!=...) { ++pos; ... }` loop with
-    a single failure exit; 52.14 -> 79.44.
-  - `IsLinkOne`: reference loop/break form; 38.96 -> 55.26.
-  - `f5`: wrapped message dispatch in a real `switch`, matching VC6 case tree and
-    case-13/32 block layout; 50.61 -> 77.34.
-  - `UpdateSlide`: `int delta` parameter, `double maxSlide`, direct float assignments,
-    float literals; 60.27 -> 82.79.
-  - `Realize`: removed double casts so `fimul/fidiv/fadd` integer-memory forms match;
-    68.48 -> 76.92.
-  - `WrapText`: restructured word/trim loops without a flag; 59.87 -> 62.28.
-  - `Render`: restored two-step rect scaling and float `over`; 45.51 -> 48.69.
+- `DT_QUAD::Setup`: reordered coordinate/alpha assignments per face (0..5) to the
+  reference statement order. The constant, UV, coordinate and a/b stores now schedule
+  identically; 50.47 -> 100.00.
+- `WrapText`: replaced the `DT_LINE_RECORD *rec`, `dest` and `term` temporaries with
+  direct `m_lines[index]` indexing plus `lineIndex`, matching the reference's compiler-
+  synthesized rec/offset/destination locals. Ordered `++lines; ++lineIndex;
+  m_lines[index].lineCount++;` at the line tail; 62.28 -> 88.69.
+- `LoadDialog`: assign `m_header.m_text = m_text.m_recordTitle` first and then patch
+  the NULL case to `g_noTextData`, matching the reference store/branch layout;
+  73.12 -> 75.86.
+- `DT_DISPATCH_TABLE`: modelled the missing dispatch table slot at +0x108 as a
+  `__cdecl` `v66(dword, char *, dword)` entry (with the unknown +0xC0..+0x107 slots
+  as padding). The reference caller cleans v66's three stack arguments, unlike the
+  thiscall `DT_API` virtuals.
+- `SelectLink`: cache the dispatch-table pointer, call `table->v66` (caller-clean), use
+  `table->cmd`, and keep the dialog id in a named local so the first argument loads
+  land in the reference registers; 84.21 -> 99.19.
+- `ProcessMessage`: use the cached table for `table->v66`/`table->cmd` in cases 8 and 2.
+  This matches v66's caller-clean stack cleanup and the cmd call through the cached
+  table; 66.87 -> 77.83.
+- `f5`: keep LOWORD/HIWORD in named `x`/`y` locals used by `POINT pt` and the
+  `float fy` conversion, and restore the shared case-13/32 block shape; 77.34 -> 85.20.
+- Earlier third-pass work retained in this commit:
+  - `FindMarker`: copied the accepted ABORDAGE/ISLAND `goto fail`/`goto found`
+    source idiom; 52.76 -> 100.00.
+  - `GetLink`: separate tag checks, inline `pos >= (int)m_fileSize - 1` guard,
+    `if (c != '>' && ++pos < ...) continue;`, success-first `FindActionTag >= 0`
+    and `strcpy(g_linkText, field); *out = g_linkText;`; 79.44 -> 97.20.
+  - `GetString`: unsigned loop over `strlen(m_key) + 1`; 85.29 -> 86.83.
+  - `ResolveIni`/`ResolveAt`: return `const char *`; local `ExtractToken` helper;
+    62.94 -> 64.31 and 60.45 -> 61.12.
+  - Text signatures use non-const `char *` where the reference reuses the parameter
+    slot: LoadFile/SelectRecord `PAD`, LoadDialog `HHPAD`; `UpdateSlide` takes signed
+    `int` (H), `SelectLink` returns `int` (`QAEHHH@Z`); ResolveIni/ResolveAt catalogue
+    symbols updated to `QAEPBDPAD@Z` / `QAEPBPBDPAD@Z`.
 
-Tried and reverted (did not improve instruction match): generated statement-order
-Layout (29.94), removing Layout duplicated locals (59.10), double Layout temporaries
-(54.83), DT_PATH ctor `strcat` (88.77 vs 96.63), GetString rewritten expansion loop
-(77.36 vs 85.29), SelectIndex loop-return variant (56.47 vs 66.67), IsLinkOne extra
-local variant (38.96 vs 55.26).
+Tried and reverted (did not improve instruction match):
+- `/Ob1` module flags: Accuracy 83.82%, Implemented 49/50; kept `/Ob2`.
+- `Layout`: generated statement-order layout 29.94, removing duplicated locals 59.10,
+  double temporaries 54.83.
+- `FindTag`: `if (p)` guard around token scan 25.23, inline helper variant 25.23,
+  `bool found` 32.67, do-while outer/while-inner/declaration swaps 43.35 (unchanged).
+- `SelectRecord`: pseudocode-faithful nested `next` loop/early returns 46.30 vs 47.34.
+- `SelectIndex`: `while (count != index)` 53.49 vs 66.67 (earlier loop-return 56.47).
+- `ResolveIni`: ISLAND-style inline token extraction 62.94, ABORDAGE early-return shape
+  63.19 vs 64.31 helper form.
+- `ProcessMessage`: `DT_MESSAGE_PAYLOAD *` view 73.37 vs 77.83 with `length`/`payload`.
+- `SelectLink`: local `DT_API *api` 89.96, `DT_CMD_OF(api)(api, ...)` 79.84,
+  table variable before id 92.74, table variable only 97.17 vs id-first 99.19.
+- `WrapText`: pointer-based rec/dest/term form 62.28, no-dest/no-term 57.08,
+  line-index with dest 60.96; direct indexing reached 82.48 and the tail-ordering
+  variant reached 88.69.
+- `f5`: POINT-only assignments 84.23 / 79.46 vs named x/y locals 85.20.
+- `DT_PATH` ctor `strcat` 88.77 vs 96.63; `IsLinkOne` extra local 38.96 vs 55.26.
+- Earlier: GetString do-while 77.36, Realize generated locals 73.63,
+  SelectLink local api 79.84.
 
 ## Data / catalogue notes
 
 - `DT_QUAD::Setup` is `void Setup(float,float,float,float)` because reference
   0x10001020 does not return `this`; symbol `?Setup@DT_QUAD@@QAEXMMMM@Z`.
+- `DT_DISPATCH_TABLE` now includes the unknown +0xC0..+0x107 table area and the
+  +0x108 `v66` `__cdecl` entry; the per-module `cmd`/`event`/`eventRet` offsets
+  (+0xB4/+0xB8/+0xBC) are unchanged.
+- Reference `LoadDialog` reads an otherwise unreferenced stack slot at `[esp+0x118]`
+  when storing `m_nodeCount`; that local is never written in the reference function.
+  Our clean source writes the field directly, which is the source-level residue noted
+  in the row table (we do not introduce an uninitialized dummy local).
 - Text signatures use non-const `char *` where the reference reuses the parameter slot:
   LoadFile/SelectRecord `PAD`, LoadDialog `HHPAD`; `UpdateSlide` takes signed `int` (H),
   `SelectLink` returns `int` (`QAEHHH@Z`).
@@ -81,38 +115,41 @@ local variant (38.96 vs 55.26).
   including duplicate dead reference literals for `.rdata` parity.
 - Non-code material after f5 (0x100036c1 padding and switch-table area
   0x100036c4..0x100036db) is data/padding, not a missed method.
+- Build warnings are reference-idiom warnings: `b_path.cpp(67)` `n` uninitialized in
+  the copied FindMarker goto form, and existing double-to-float conversions in
+  `UpdateSlide` (a_main.cpp 773/782).
 
 ## Audit
 
 - `blindspots.py`: inventory 201 procedures; 61 annotated starts; gap-unexplained 3
-  (1 non-padding), all CRT region >= 0x10005050, outside module range 0x10001000..0x10004ef8.
+  (1 non-padding), all CRT region >= 0x10005050, outside module range 0x10001000..0x10004ef8;
+  4 outside-IDA starts, **0 strong**.
 - `structure_audit.py`: 4 outside-IDA starts, **0 strong**; module range has only two
   3-byte padding gaps (0x100024c1, 0x100036c1). Code/unclassified spans are CRT >= 0x10005050.
 - `ref_inventory.py --check-catalogue`: no missing module body.
+- `reccmp-vtable`: 4 vtables found, 100% match.
 
 ## Remaining rows
 
 | Address | Function | Match | Remaining difference |
 |---|---|---:|---|
-| 0x10001020 | DT_QUAD::Setup | 50.47% | constant-register hoisting/FP schedule; field store order |
 | 0x100012e0 | DIALOG_TERMINAL::Layout | 61.06% | extra FP spill slot (0x14 vs 0x10 frame), face store scheduling/FP order |
 | 0x100017c0 | DIALOG_TERMINAL::Init | 93.27% | call-result register choices in v88/v92/button block; chkstk call name |
-| 0x10002130 | DIALOG_TERMINAL::ProcessMessage | 66.87% | 4-byte stack slot (payload ptr spill) and payload register folding |
+| 0x10002130 | DIALOG_TERMINAL::ProcessMessage | 77.83% | prologue/payload local layout/register folding, case2/1/0 operand order (v66/cmd stack cleanup now matches) |
 | 0x10002580 | DIALOG_TERMINAL::Render | 48.69% | stack-local layout/scheduling across large draw block |
 | 0x10002c50 | DIALOG_TERMINAL::UpdateSlide | 82.79% | `fimul/fidiv` vs `fild/fmul` instruction selection and FPU scheduling |
 | 0x10002de0 | DIALOG_TERMINAL::Realize | 76.92% | register allocation/order in scroll step branches |
-| 0x10002f70 | DIALOG_TERMINAL::LoadDialog | 73.12% | reference 0x99c frame vs 0x108 (unused 0x894 local area in reference), stack offsets |
-| 0x10003190 | DIALOG_TERMINAL::SelectLink | 84.21% | ESI shrink-wrap vs prologue save; else-branch register choice |
-| 0x10003300 | DIALOG_TERMINAL::f5 | 77.34% | block offsets from differing case block lengths; point register swap |
-| 0x10003700 | DIALOG_TERMINAL::WrapText | 62.28% | local scalar slot layout and loop block order |
+| 0x10002f70 | DIALOG_TERMINAL::LoadDialog | 75.86% | reference 0x99c frame vs 0x108 (unused 0x894 local area in reference, uninitialized m_nodeCount read), stack offsets |
+| 0x10003190 | DIALOG_TERMINAL::SelectLink | 99.19% | one first-argument load order swap (`dialogId` vs `m_api`) |
+| 0x10003300 | DIALOG_TERMINAL::f5 | 85.20% | block offsets from differing case block lengths; point register swap |
+| 0x10003700 | DIALOG_TERMINAL::WrapText | 88.69% | loop-header count/used register init, char-range branch sequence, shared branch offsets |
 | 0x10003a70 | DT_TEXT::LoadFile | 95.22% | tail loop branch layout / shared return epilogues |
 | 0x10003ca0 | DT_TEXT::SelectIndex | 66.67% | ESI/EDI swap between `this` and loop count |
 | 0x10003d00 | DT_TEXT::SelectRecord | 47.34% | ESI/EDI swap and return0 epilogue placement |
 | 0x10003e50 | DT_TEXT::IsLinkOne | 55.26% | register choice (no EBX) and epilogue order |
 | 0x10003f70 | DT_TEXT::FindTag | 43.35% | register spill choice (`found` ECX vs stack); separator loop layout |
-| 0x100040b0 | DT_TEXT::GetLink | 79.44% | loop init order, branch targets/epilogue block layout, zero-return blocks |
-| 0x10004220 | FindMarker | 52.76% | loop/register shape and shared trim/fail epilogue |
+| 0x100040b0 | DT_TEXT::GetLink | 97.20% | `[edx+esi]` vs `[esi+edx]` operand order on tag/loop char |
 | 0x100042f0 | DT_PATH::DT_PATH | 96.63% | minor register/store tie-break |
-| 0x100043d0 | DT_PATH::ResolveIni | 62.94% | prologue/register layout and key-scan block order |
-| 0x10004580 | DT_PATH::ResolveAt | 60.45% | register layout and `$` expansion loop ordering |
-| 0x100047f0 | DT_PATH::GetString | 85.29% | ESI/EDI push placement and `$` expansion loop |
+| 0x100043d0 | DT_PATH::ResolveIni | 64.31% | prologue/register layout and inlined ExtractToken block order |
+| 0x10004580 | DT_PATH::ResolveAt | 61.12% | register layout and `$` expansion loop ordering |
+| 0x100047f0 | DT_PATH::GetString | 86.83% | ESI/EDI push placement and `$` expansion loop |

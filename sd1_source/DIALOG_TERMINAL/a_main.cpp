@@ -90,29 +90,28 @@ void DT_QUAD::Setup(float left, float right, float bottom, float top)
         m_face[i].u = 0.99999f;
     }
 
-    m_face[2].x = right;
-    m_face[2].y = top;
-    m_face[3].x = right;
-    m_face[3].y = top;
     m_face[0].x = left;
     m_face[0].y = top;
-    m_face[1].x = left;
-    m_face[1].y = bottom;
-    m_face[4].x = left;
-    m_face[4].y = bottom;
-    m_face[5].x = right;
-    m_face[5].y = bottom;
-
     m_face[0].a = 0.0f;
     m_face[0].b = 0.0f;
+    m_face[1].x = left;
+    m_face[1].y = bottom;
     m_face[1].a = 0.0f;
     m_face[1].b = 1.0f;
+    m_face[2].x = right;
+    m_face[2].y = top;
     m_face[2].a = 1.0f;
     m_face[2].b = 0.0f;
+    m_face[3].x = right;
+    m_face[3].y = top;
     m_face[3].a = 1.0f;
     m_face[3].b = 0.0f;
+    m_face[4].x = left;
+    m_face[4].y = bottom;
     m_face[4].a = 0.0f;
     m_face[4].b = 1.0f;
+    m_face[5].x = right;
+    m_face[5].y = bottom;
     m_face[5].a = 1.0f;
     m_face[5].b = 1.0f;
 }
@@ -515,14 +514,14 @@ dword DIALOG_TERMINAL::ProcessMessage(MESSAGE * message)
     if (!message)
         return 0;
     MESSAGE_HEAD head = message->head;
-    DT_MESSAGE_PAYLOAD * payload =
-        (DT_MESSAGE_PAYLOAD *)&message->reserved;
-    switch (head.type)
+    int * length = (int *)&message->reserved;
+    char * payload = (char *)&message->argument;
+    switch ((int)head.type)
     {
         case 7:
         {
-            dword offset = payload->reserved;
-            const char * p = payload->payload;
+            dword offset = *length;
+            const char * p = payload;
             strcpy(v15, p);
             const char * q = p + offset;
             dword len = *(dword *)q;
@@ -532,26 +531,30 @@ dword DIALOG_TERMINAL::ProcessMessage(MESSAGE * message)
             return 0;
         }
         case 0:
-            strcpy(m_messageText, payload->payload);
+            strcpy(m_messageText, payload);
             return 0;
         case 8:
-            if ((int)payload->reserved <= 0)
+            if (*length <= 0)
             {
-                dword v = m_api->v66(m_04, g_lCase8, (dword)m_dialogId);
-                DT_CMD_OF(m_api)(m_api, 2010, v);
+                DT_DISPATCH_TABLE * table =
+                    ((DT_DISPATCH_OBJECT *)m_api)->table;
+                dword v = table->v66(m_04, g_lCase8, (dword)m_dialogId);
+                table->cmd(m_api, 2010, v);
                 DT_EVENT_OF(m_event)(m_event, 2010, 5, m_04, 0);
                 DT_EVENT_OF(m_api)(m_api, 32, 0, m_04, 0);
                 DT_EVENT_OF(m_event)(m_event, 32, 5, m_04, 0);
                 return (dword)-1;
             }
-            m_text.LoadFile(payload->payload);
+            m_text.LoadFile(payload);
             LoadDialog(0, 0);
             return 0;
         case 2:
-            if ((int)payload->reserved <= 0)
+            if (*length <= 0)
             {
-                dword v = m_api->v66(m_04, g_lCase2, (dword)m_dialogId);
-                DT_CMD_OF(m_api)(m_api, 2010, v);
+                DT_DISPATCH_TABLE * table =
+                    ((DT_DISPATCH_OBJECT *)m_api)->table;
+                dword v = table->v66(m_04, g_lCase2, (dword)m_dialogId);
+                table->cmd(m_api, 2010, v);
                 DT_EVENT_OF(m_event)(m_event, 2010, 5, m_04, 0);
                 DT_EVENT_OF(m_api)(m_api, 32, 0, m_04, 0);
                 DT_EVENT_OF(m_event)(m_event, 32, 5, m_04, 0);
@@ -559,14 +562,14 @@ dword DIALOG_TERMINAL::ProcessMessage(MESSAGE * message)
             else
             {
                 wsprintfA(g_dialogPath, g_fmtDialogPath, m_dialogName,
-                          payload->payload);
+                          payload);
                 g_dialogPath[strlen(g_dialogPath) - 2] = 0;
                 m_text.LoadFile(g_dialogPath);
             }
             return 0;
         case 1:
-            strcpy(m_dialogName, payload->payload);
-            m_dialogId = *(dword *)(payload->payload + payload->reserved);
+            strcpy(m_dialogName, payload);
+            m_dialogId = *(dword *)(payload + *length);
             return 0;
         case 0x38D:
             return 0;
@@ -896,8 +899,9 @@ dword DIALOG_TERMINAL::f5(dword msg, dword wparam, dword lparam)
                             m_lineHeight;
                 m_scrollRemainder = 0;
                 m_scrollAmount = m_lineHeight * page;
-                return 0;
             }
+            if (m_showNext)
+                return 0;
             if (m_selected < 0)
                 return 0;
             SelectLink(m_recordId, m_selected);
@@ -931,9 +935,11 @@ dword DIALOG_TERMINAL::f5(dword msg, dword wparam, dword lparam)
     }
     case 0x202:
     {
+        long y = (unsigned short)HIWORD(lparam);
+        long x = (unsigned short)LOWORD(lparam);
         POINT pt;
-        pt.x = LOWORD(lparam);
-        pt.y = HIWORD(lparam);
+        pt.x = x;
+        pt.y = y;
         m_69518 = 0;
         m_6951C = 0;
         if (PtInRect(&m_btnNext, pt) && m_showNext)
@@ -954,7 +960,7 @@ dword DIALOG_TERMINAL::f5(dword msg, dword wparam, dword lparam)
             return 0;
         if (m_nodeCount <= 0)
             return 0;
-        float fy = (float)pt.y;
+        float fy = (float)y;
         DT_NODE * node = &m_nodes[0];
         for (int i = 0; i < m_nodeCount; ++i)
         {
@@ -971,9 +977,11 @@ dword DIALOG_TERMINAL::f5(dword msg, dword wparam, dword lparam)
     case 0x200:
     case 0x20A:
     {
+        long y = (unsigned short)HIWORD(lparam);
+        long x = (unsigned short)LOWORD(lparam);
         POINT pt;
-        pt.x = LOWORD(lparam);
-        pt.y = HIWORD(lparam);
+        pt.x = x;
+        pt.y = y;
         m_hoverNext = 0;
         m_hoverPrev = 0;
         if (PtInRect(&m_btnNext, pt) && m_showNext && !m_scrollAmount)
@@ -986,7 +994,7 @@ dword DIALOG_TERMINAL::f5(dword msg, dword wparam, dword lparam)
             {
                 if (m_nodeCount > 0)
                 {
-                    float fy = (float)pt.y;
+                    float fy = (float)y;
                     DT_NODE * node = &m_nodes[0];
                     for (int i = 0; i < m_nodeCount; ++i)
                     {
@@ -1014,12 +1022,10 @@ int DIALOG_TERMINAL::WrapText(const char * text, int index)
         return 0;
     memset(Source, 0, sizeof(Source));
     char * p = strcpy(Source, text);
-    DT_LINE_RECORD * rec = &m_lines[index];
-    memset(rec, 0, sizeof(DT_LINE_RECORD));
-    strncpy(rec->lines[0], Source, 0x180);
+    memset(&m_lines[index], 0, sizeof(DT_LINE_RECORD));
+    strncpy(m_lines[index].lines[0], Source, 0x180);
     int width = m_textRect.right - m_textRect.left;
-    char * dest = rec->lines[1];
-    char * term = rec->lines[0];
+    int lineIndex = 0;
     while (1)
     {
         int used = 0;
@@ -1086,12 +1092,11 @@ int DIALOG_TERMINAL::WrapText(const char * text, int index)
             --count;
         if (line[strlen(line) - 1] == 10)
             --count;
-        strncpy(dest, p, 0x180);
-        term[count] = 0;
-        rec->lineCount++;
+        strncpy(m_lines[index].lines[lineIndex + 1], p, 0x180);
+        m_lines[index].lines[lineIndex][count] = 0;
         ++lines;
-        dest += 0x180;
-        term += 0x180;
+        ++lineIndex;
+        m_lines[index].lineCount++;
         if (!strlen(p))
             return lines;
     }
@@ -1114,10 +1119,9 @@ int DIALOG_TERMINAL::LoadDialog(int index, char * name)
     memset(&m_lines[0], 0, sizeof(m_lines));
     m_selected = 0;
     m_scroll = 0.0f;
-    if (!m_text.m_recordTitle)
+    m_header.m_text = m_text.m_recordTitle;
+    if (!m_header.m_text)
         m_header.m_text = g_noTextData;
-    else
-        m_header.m_text = m_text.m_recordTitle;
     if (!m_header.m_text)
         return 0;
     int lines = WrapText(m_header.m_text, 0);
@@ -1169,10 +1173,12 @@ int DIALOG_TERMINAL::SelectLink(int a, int linkIndex)
     }
     if (!res)
     {
+        dword id = m_dialogId;
+        DT_DISPATCH_TABLE * table = ((DT_DISPATCH_OBJECT *)m_api)->table;
         m_slideState = -1;
         m_slideDuration = 500;
-        dword v = m_api->v66(m_04, g_lSelect, (dword)m_dialogId);
-        DT_CMD_OF(m_api)(m_api, 2010, v);
+        dword v = table->v66(m_04, g_lSelect, id);
+        table->cmd(m_api, 2010, v);
         DT_EVENT_OF(m_event)(m_event, 2010, 5, m_04, res);
         DT_EVENT_OF(m_api)(m_api, 32, res, m_04, res);
         DT_EVENT_OF(m_event)(m_event, 32, 5, m_04, res);

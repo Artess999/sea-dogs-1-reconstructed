@@ -109,9 +109,9 @@ int DT_TEXT::LoadFile(char * name)
 
 int DT_TEXT::SelectIndex(int index)
 {
-    char * str;
     int count = 0;
-    int pos = FindTag(count, 'N', &str);
+    char * str;
+    int pos = FindTag(0, 'N', &str);
     if (pos < 0)
         return 0;
     while (1)
@@ -148,38 +148,36 @@ int DT_TEXT::SelectRecord(char * name)
     else
         m_recordTitle = name;
     m_linkCount = 0;
-    if (!m_rawData)
-        return 1;
-    if (pos + 1 < 0)
-        return 1;
-    ++pos;
-    while (1)
+    if (m_rawData && pos + 1 >= 0)
     {
-        pos = FindTag(pos, '*', &name);
-        if (pos < 0)
-            break;
-        char c = ((char *)m_rawData)[pos + 1];
-        if (c == 'L')
-        {
-            if (pos < 0)
-                return 1;
-            if (IsLinkOne(pos))
-            {
-                m_links[m_linkCount].m_name = name;
-                m_links[m_linkCount].m_tag = (dword)pos;
-                if (FindTextTag(pos + 1, &name) >= 0)
-                    m_links[m_linkCount].m_title = name;
-                ++m_linkCount;
-            }
-            ++pos;
-            continue;
-        }
-        if (c == 'N')
-            return 1;
         ++pos;
-        if (pos >= 0 && pos <= (int)m_fileSize)
-            continue;
-        return 1;
+        while (1)
+        {
+            pos = FindTag(pos, '*', &name);
+            if (pos < 0)
+                break;
+            char c = ((char *)m_rawData)[pos + 1];
+            if (c == 'L')
+            {
+                if (pos < 0)
+                    break;
+                if (IsLinkOne(pos))
+                {
+                    m_links[m_linkCount].m_name = name;
+                    m_links[m_linkCount].m_tag = (dword)pos;
+                    if (FindTextTag(pos + 1, &name) >= 0)
+                        m_links[m_linkCount].m_title = name;
+                    ++m_linkCount;
+                }
+                ++pos;
+                continue;
+            }
+            if (c == 'N')
+                break;
+            ++pos;
+            if (pos < 0 || pos > (int)m_fileSize)
+                break;
+        }
     }
     return 1;
 }
@@ -196,17 +194,18 @@ int DT_TEXT::IsLinkOne(int pos)
         {
             while (1)
             {
-                c = data[pos];
-                if (c == ',')
+                char ch = data[pos];
+                if (ch == ',')
                     ++commas;
                 if (commas == 2)
                     break;
-                if (c == '>')
+                if (ch == '>')
                     return 0;
                 if (++pos >= limit)
                     return 0;
             }
-            return data[pos + 1] == '1';
+            c = data[pos + 1];
+            return c == '1';
         }
     }
     return 0;
@@ -295,13 +294,14 @@ int DT_TEXT::GetLink(int index, const char ** out)
     if (index < 0 || index >= m_linkCount)
         return 0;
     int tag = (int)m_links[index].m_tag;
-    if (raw[tag] != '<' || raw[tag + 1] != 'L')
+    if (raw[tag] != '<')
         return 0;
-    int limit = (int)m_fileSize - 1;
-    if (tag >= limit)
+    if (raw[tag + 1] != 'L')
         return 0;
     int commas = 0;
     int pos = tag;
+    if (pos >= (int)m_fileSize - 1)
+        return 0;
     while (1)
     {
         char c = raw[pos];
@@ -309,24 +309,20 @@ int DT_TEXT::GetLink(int index, const char ** out)
             ++commas;
         if (commas == 3)
             break;
-        if (c != '>')
-        {
-            ++pos;
-            if (pos < limit)
-                continue;
-        }
+        if (c != '>' && ++pos < (int)m_fileSize - 1)
+            continue;
         return 0;
     }
     char name[256];
     strcpy(name, (char *)m_textData + pos + 1);
     char * field;
-    if (FindActionTag(tag + 1, &field) < 0)
-        *out = 0;
-    else
+    if (FindActionTag(tag + 1, &field) >= 0)
     {
-        *out = g_linkText;
         strcpy(g_linkText, field);
+        *out = g_linkText;
     }
+    else
+        *out = 0;
     if (_strcmpi(name, g_exit) == 0)
         return 0;
     SelectRecord(name);

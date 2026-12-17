@@ -24,63 +24,82 @@ char g_default[28];
 
 static const char * __fastcall FindMarker(const char * a1, const char * a2)
 {
-    const char * result;
-    const char * p;
-    const char * start;
+    const char * p = a1;
     const char * saved;
-
-    result = 0;
-    p = a1;
-    if (a1 && a2 && strlen(a1))
+    int len;
+    int mlen;
+    int pos;
+    int n;
+    if (!a1 || !a2)
+        goto fail;
+    saved = a2;
+    if (!strlen(a1))
+        goto fail;
+    len = (int)strlen(a1);
+    mlen = (int)strlen(a2);
+    pos = 0;
+    if (len > 0)
     {
-        int len = (int)strlen(a1);
-        int mlen = (int)strlen(a2);
-        saved = a2;
-        if (len > 0)
+        n = len;
+        do
         {
-            int pos = 0;
-            do
+            const char * start = p;
+            if (*p == *a2)
             {
-                start = p;
-                if (*p == *a2)
+                int j = 0;
+                if (mlen <= 0)
+                    goto found;
+                while (1)
                 {
-                    int j = 0;
-                    if (mlen <= 0)
-                    {
-                        result = p;
+                    if (*p++ != *a2++)
                         break;
-                    }
-                    while (1)
-                    {
-                        char mc = *a2;
-                        char pc = *p;
-                        ++a2;
-                        ++p;
-                        if (pc != mc)
-                            break;
-                        if (++j >= mlen)
-                        {
-                            result = p;
-                            break;
-                        }
-                    }
-                    if (result)
-                        break;
-                    a2 = saved;
-                    p = start;
+                    if (++j >= mlen)
+                        goto found;
                 }
-                ++p;
-                ++pos;
+                a2 = saved;
+                p = start;
             }
-            while (pos < len);
-        }
+            ++p;
+            ++pos;
+        } while (pos < len);
+        goto fail;
     }
-    if (result)
+    if (n == 0)
+        goto fail;
+found:
+    while (*p == ' ')
+        ++p;
+    return p;
+fail:
+    return 0;
+}
+
+static const char * __fastcall ExtractToken(const char * src, char * dst,
+                                            const char * delim)
+{
+    if (!src || !dst || !delim)
+        return 0;
+
+    int len = (int)strlen(src);
+    int remaining = len - 1;
+
+    if (len != 0)
     {
-        while (*result == 32)
-            ++result;
+        char d = *delim;
+        do
+        {
+            if (*src == d)
+                break;
+            *dst++ = *src++;
+        }
+        while (remaining--);
     }
-    return result;
+
+    *dst = 0;
+
+    if (remaining > 0)
+        return src + 1;
+    return src;
 }
 
 DT_PATH::~DT_PATH()
@@ -106,61 +125,33 @@ DT_PATH::DT_PATH(const char * file, const char * dir, const char * lang)
         sprintf(m_ini, g_interfaceFormat, lang);
 }
 
-int DT_PATH::ResolveIni(char * source)
+const char * DT_PATH::ResolveIni(char * source)
 {
     char destination[1024];
     char keyName[1024];
     char returned[1024];
-    const char * p;
-    const char * marker;
-
     memset(destination, 0, sizeof(destination));
-    p = source;
-    marker = FindMarker(source, g_hashA);
-    if (!marker)
-        return 0;
-
-    do
+    const char * result = FindMarker(source, g_hashA);
+    const char * p = source;
+    const char * marker = result;
+    if (result)
     {
-        strncat(destination, p, marker - p - 1);
-        p = marker;
-        if (p && g_hashB && g_hashB[0])
+        do
         {
-            int len = (int)strlen(p);
-            char * dst = keyName;
-            int remaining = len - 1;
-            if (len != 0)
-            {
-                char delim = g_hashB[0];
-                do
-                {
-                    if (*p == delim)
-                        break;
-                    *dst++ = *p++;
-                }
-                while (remaining--);
-            }
-            *dst = 0;
-            if (remaining > 0)
-                ++p;
+            strncat(destination, p, marker - p - 1);
+            p = ExtractToken(marker, keyName, g_hashB);
+            returned[0] = 0;
+            GetPrivateProfileStringA(g_appName, keyName, g_default, returned,
+                                     0x400, m_ini);
+            strcat(destination, returned);
+            marker = FindMarker(p, g_hashC);
         }
-        else
-        {
-            p = 0;
-        }
-
-        returned[0] = 0;
-        GetPrivateProfileStringA(g_appName, keyName, g_default, returned,
-                                 0x400, m_ini);
-        strcat(destination, returned);
-        marker = FindMarker(p, g_hashC);
+        while (marker);
+        if (p)
+            strcat(destination, p);
+        result = (const char *)(strlen(destination) + 1);
+        memcpy(source, destination, (size_t)result);
     }
-    while (marker);
-
-    if (p)
-        strcat(destination, p);
-    int result = (int)strlen(destination) + 1;
-    memcpy(source, destination, (size_t)result);
     return result;
 }
 
@@ -173,7 +164,7 @@ void DT_PATH::GetKey(char * buffer, const char * key)
     }
 }
 
-int DT_PATH::ResolveAt(const char * app, char * source)
+const char * DT_PATH::ResolveAt(const char * app, char * source)
 {
     char ReturnedString[1024];
     char v20[1024];
@@ -181,78 +172,55 @@ int DT_PATH::ResolveAt(const char * app, char * source)
     char KeyName[1024];
     memset(Destination, 0, sizeof(Destination));
     const char * v4 = source;
-    const char * v6 = FindMarker(source, g_atA);
-    if (!v6)
-        return 0;
+    const char * result = FindMarker(source, g_atA);
+    const char * v6 = result;
     const char * v17 = 0;
     const char * v18 = 0;
-    while (1)
+    if (result)
     {
-        strncat(Destination, v4, v6 - v4 - 1);
-        const char * v7 = v6;
-        if (v6 && g_atB)
+        while (1)
         {
-            unsigned int v8 = (unsigned int)strlen(v6) + 1;
-            char * v9 = KeyName;
-            int v10 = (int)v8 - 2;
-            if (v8 != 1)
+            strncat(Destination, v4, v6 - v4 - 1);
+            v17 = ExtractToken(v6, KeyName, g_atB);
+            v18 = v17;
+            GetPrivateProfileStringA(app, KeyName, &g_default[4], ReturnedString,
+                                     0x400, m_ini);
+            ResolveIni(ReturnedString);
+            ResolveAt(app, ReturnedString);
+            unsigned int v13 = 0;
+            v20[0] = 0;
+            unsigned int v14 = 0;
+            if (strlen(ReturnedString) != (unsigned int)-1)
             {
-                char v11 = g_atB[0];
                 do
                 {
-                    if (*v7 == v11)
-                        break;
-                    *v9++ = *v7++;
+                    char v15 = ReturnedString[v14];
+                    if (v15 == 36)
+                    {
+                        strcat(v20, m_language);
+                        v13 = (unsigned int)strlen(v20);
+                    }
+                    else
+                    {
+                        v20[v13++] = v15;
+                    }
+                    ++v14;
+                    v20[v13] = 0;
                 }
-                while (v10--);
+                while (v14 < strlen(ReturnedString) + 1);
             }
-            *v9 = 0;
-            if (v10 > 0)
-                ++v7;
-            v17 = v7;
+            strcpy(ReturnedString, v20);
+            strcat(Destination, ReturnedString);
+            v6 = FindMarker(v17, g_atC);
+            if (!v6)
+                break;
+            v4 = v18;
         }
-        else
-        {
-            v17 = 0;
-        }
-        v18 = v17;
-        GetPrivateProfileStringA(app, KeyName, &g_default[4], ReturnedString,
-                                 0x400, m_ini);
-        ResolveIni(ReturnedString);
-        ResolveAt(app, ReturnedString);
-        unsigned int v13 = 0;
-        v20[0] = 0;
-        unsigned int v14 = 0;
-        if (strlen(ReturnedString) != (unsigned int)-1)
-        {
-            do
-            {
-                char v15 = ReturnedString[v14];
-                if (v15 == 36)
-                {
-                    strcat(v20, m_language);
-                    v13 = (unsigned int)strlen(v20);
-                }
-                else
-                {
-                    v20[v13++] = v15;
-                }
-                ++v14;
-                v20[v13] = 0;
-            }
-            while (v14 < strlen(ReturnedString) + 1);
-        }
-        strcpy(ReturnedString, v20);
-        strcat(Destination, ReturnedString);
-        v6 = FindMarker(v17, g_atC);
-        if (!v6)
-            break;
-        v4 = v18;
+        if (v18)
+            strcat(Destination, v18);
+        result = (const char *)(strlen(Destination) + 1);
+        memcpy(source, Destination, (size_t)result);
     }
-    if (v18)
-        strcat(Destination, v18);
-    int result = (int)strlen(Destination) + 1;
-    memcpy(source, Destination, (size_t)result);
     return result;
 }
 
@@ -263,14 +231,14 @@ char * DT_PATH::GetString(const char * app, const char * key)
     ResolveIni(m_key);
     ResolveAt(app, m_key);
     expanded[0] = 0;
-    int out = 0;
-    for (int i = 0; i < (int)strlen(m_key) + 1; ++i)
+    unsigned int out = 0;
+    for (unsigned int i = 0; i < strlen(m_key) + 1; ++i)
     {
         char c = m_key[i];
         if (c == '$')
         {
             strcat(expanded, m_language);
-            out = (int)strlen(expanded);
+            out = (unsigned int)strlen(expanded);
         }
         else
         {

@@ -115,6 +115,8 @@ struct DT_DISPATCH_TABLE
     dword (__cdecl *cmd)(void * api, dword cmd, ...);
     dword (__cdecl *event)(void * api, dword cmd, ...);
     dword (__cdecl *eventRet)(void * api, dword cmd, ...);
+    void * unk_C0[0x48 / 4];
+    dword (__cdecl *v66)(dword a, char * fmt, dword b);
 };
 
 struct DT_DISPATCH_OBJECT
@@ -219,9 +221,9 @@ public:
     DT_PATH(const char * file, const char * dir, const char * lang);
     ~DT_PATH();
 
-    int ResolveIni(char * source);
+    const char * ResolveIni(char * source);
     void GetKey(char * buffer, const char * key);
-    int ResolveAt(const char * app, char * source);
+    const char * ResolveAt(const char * app, char * source);
     char * GetString(const char * app, const char * key);
 
     char m_dir[0x100];      // +0x000 .. +0x0FF
