@@ -34,6 +34,7 @@ TORNADO_SMOKE::TORNADO_SMOKE(int texture)
     }
 
     TORNADO_SMOKE_CELL * p = m_cells;
+    int k = 0;
     int row = 1;
     while (row < 0x188)
     {
@@ -41,16 +42,16 @@ TORNADO_SMOKE::TORNADO_SMOKE(int texture)
         int n = 16;
         do
         {
-            p->f00 = (dword)(idx - 1);
-            p->f04 = (dword)idx;
-            p->f08 = (dword)(idx + 16);
-            p->tex0 = (dword)texture;
-            p->f10 = (dword)(idx + 16);
-            p->f14 = (dword)idx;
-            p->f18 = (dword)(idx + 17);
-            p->tex1 = (dword)texture;
+            m_cells[k].f00 = (dword)(idx - 1);
+            m_cells[k].f04 = (dword)idx;
+            m_cells[k].f08 = (dword)(idx + 16);
+            m_cells[k].tex0 = (dword)texture;
+            m_cells[k].f10 = (dword)(idx + 16);
+            m_cells[k].f14 = (dword)idx;
+            m_cells[k].f18 = (dword)(idx + 17);
+            m_cells[k].tex1 = (dword)texture;
             idx++;
-            p++;
+            k++;
         } while (--n);
         row += 17;
     }
@@ -59,7 +60,7 @@ TORNADO_SMOKE::TORNADO_SMOKE(int texture)
     m_mesh.f14 = 0;
     m_mesh.f18 = 0;
     m_mesh.f00 = 0;
-    m_mesh.cells = m_cells;
+    m_mesh.cells = p;
     m_mesh.vertices = m_vertices;
     m_mesh.vertexCount = 0x198;
 

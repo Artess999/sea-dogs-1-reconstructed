@@ -5,23 +5,23 @@ module bodies implemented and matched, `datacmp` 2 variables / 0 issues
 (`g_tornadoTex`, `g_smokeTex`), `verexp` empty, all four vtables 100%, Rich
 `COMPILER-MATCH`, PE audit clean in the module range. Twenty-five rows are
 raw exact and `TORNADO::Init` is raw 98.17 / effective 100; the only open raw
-residue is `TORNADO_SMOKE::TORNADO_SMOKE` 88.37. `TORNADO_SMOKE::Update` is
-now exact (2026-12-17).
+residue is `TORNADO_SMOKE::TORNADO_SMOKE` 98.04 (one instruction tie-break).
+`TORNADO_SMOKE::Update` is exact (2026-12-17).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.57%**, Progress **99.57%**, Implemented 27/27 (raw sum 26.865372, effective sum 26.883721; 2 raw / 1 effective below 100) |
+| `reccmp --nolib` | Accuracy **99.93%**, Progress **99.93%**, Implemented 27/27 (raw sum 26.962044, effective sum 26.980392; 2 raw / 1 effective below 100) |
 | `datacmp --all` | 2 variables, 0 issues (`g_tornadoTex`, `g_smokeTex` MATCH) |
 | `verexp` | empty |
 | `vtable` | 4 tables, 100% (`0x100090a0`, `0x100090cc`, `0x100090f0`, `0x100091a8`) |
-| `.text` | ref `0x7002`, accepted/analysis `0x6ff2` (0x10 short; `.text` parity between accepted and analysis confirmed) |
+| `.text` | ref `0x7002`, accepted/analysis `0x7002` (equal; `.text` parity between accepted and analysis confirmed) |
 | `.rdata` | ref `0xa8d`, accepted `0xa7d` (0x10 short) |
 | `.data` | ref `0x1080`, accepted `0x1080` (same size; module strings and globals in the reference order and bytes) |
-| `.reloc` | ref `0x7fc`, ours `0x7f2` (0xa short) |
+| `.reloc` | ref `0x7fc`, ours `0x7fc` (equal) |
 | toolchain | VS6 **SP3** (`0x0b/8447` module objects, **four** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`; `CL.EXE` **12.00.8168**, `C1`/`C1XX` **12.00.8472**, `C2` **12.00.8447**, `LINK` **6.00.8447**; target flags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy`; Rich identical including counts, `COMPILER-MATCH` |
-| analysis parity | `.text` `0x6ff2` on both accepted and analysis builds |
+| analysis parity | `.text` `0x7002` on both accepted and analysis builds |
 | structure audit | no unexplained span in the module range `0x10001000..0x10001ff5`; every unexplained span starts at `0x100020c9` or above (CRT range). `blindspots`: `gap-unexplained` 3 (0 non-padding bytes), 0 strong structure-only starts, 1 outside-IDA start (0 strong) |
 
 ## Inventory
@@ -52,7 +52,7 @@ module row (IDA left it as `sub_1000205B`, like `Fish`'s `_srand`).
 | 0x10001180 | 30 | particle scalar deleting destructor | `??_GTORNADO_PARTICLES@@UAEPAXI@Z` | 100 |
 | 0x100011a0 | 7 | particle destructor (vptr store) | `??1TORNADO_PARTICLES@@UAE@XZ` | 100 |
 | 0x100011b0 | 545 | `TORNADO_PARTICLES::Update` - integrate/reset 256 records, emit 0x20-byte draw records | `?Update@TORNADO_PARTICLES@@QAEXMMM@Z` | 100 |
-| 0x100013e0 | 604 | `TORNADO_SMOKE::TORNADO_SMOKE` - 17 rings, 24 radials, 23x16 cell mesh, descriptor, 7 randoms | `??0TORNADO_SMOKE@@QAE@H@Z` | 88.37 |
+| 0x100013e0 | 604 | `TORNADO_SMOKE::TORNADO_SMOKE` - 17 rings, 24 radials, 23x16 cell mesh, descriptor, 7 randoms | `??0TORNADO_SMOKE@@QAE@H@Z` | 98.04 |
 | 0x10001640 | 925 | `TORNADO_SMOKE::Update` - scroll/angle state, 17 ring scales, 24x17 vertices | `?Update@TORNADO_SMOKE@@QAEXM@Z` | 100 |
 | 0x100019e0 | 27 | `CreateEntity`: `new 0x3D88`, null check, tail-jump to ctor | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
 | 0x10001a00 | 28 | `TORNADO::TORNADO`: base ctor, particle ctor, derived vptr | `??0TORNADO@@QAE@XZ` | 100 |
@@ -212,15 +212,19 @@ reference one regardless.
 
 ## Residues
 
-1. **`TORNADO_SMOKE::TORNADO_SMOKE` 88.37 (604-byte reference body).** All
-   three phases are present with the reference values, constants, call counts
-   and stores; the first two loops and the descriptor/random tail are exact.
-   The remaining differences are confined to the 23x16 cell loop: the compiler
-   uses base `this+0x5570` instead of the reference `this+0x5574`, swaps the
-   `ebx`/`esi` roles of the texture handle and the inner count, orders the
-   `f00`/`f04` stores differently, and computes `idx+17` with `inc` where the
-   reference uses `lea edx,[ecx+0x11]`. All eight fields, row starts and count
-   are identical.
+1. **`TORNADO_SMOKE::TORNADO_SMOKE` 98.04 (604-byte reference body).** All
+   phases, values, calls, stores, registers, base `this+0x5574`, loop
+   structure and descriptor/random tail now match. The cell loop uses the
+   flat cell index `k` with `m_cells[k]` and keeps `p = m_cells` for the
+   descriptor (`m_mesh.cells = p`), reproducing the reference nested
+   row/vertex pointers and `ebx`/`esi` roles. The only remaining row difference
+   is one instruction: the reference emits `lea edx,[ecx+0x11]` for
+   `f18 = idx + 17`, while VC6 folds the adjacent `idx+16` and `idx+17`
+   arithmetic on `ecx` and emits `inc edx` (plus the two short branch
+   displacements shifted by the one-byte difference). All 8 fields, row starts
+   and counts are identical. An artificial `const int &ri = idx;` (or
+   `int *pi = &idx;`) used only for `f18` flips the row to 100.00, but is a
+   compiler-shaping dummy local forbidden by the style rules and is not kept.
 2. **`TORNADO::Init` raw 98.17 / effective 100.** One register/scheduling
    difference around the coordinator call (`m_accumMs=0` store placement and
    vtable load order); all calls, stores and values match.
