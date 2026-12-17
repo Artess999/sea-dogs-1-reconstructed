@@ -465,6 +465,8 @@ target flag `/Ob2` (`notes/smoke.md`).
 
 `MAN` had its first pass and a second pass: 32/32 at 95.67 (second pass 91.99 -> 95.67 fixed real logic/source errors: `m_22EFC` field, `m_positions[]` indices, switch/branch shapes), `datacmp` 20 variables / 0 issues (33 `.rdata` constants moved to compiler literal pool; 87 STRING markers), `verexp` empty, all five vtables 100, Rich `LIB-DIFF` (CRT closure), module `.data` block byte-identical, audit clean. Twenty-four rows exact + `LoadActions` effective 1.0; seven compiler tie-breaks (`CheckCollision` 0.6292, `f5` 0.6308, `Update` 0.8092, `ProcessMessage` 0.8202, `Realize` 0.8315, `Open` 0.9444, `Init` 0.9501). Flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow` (`notes/man.md`).
 
+`ACTION_EDITOR` had its first pass and a second pass: 47/47 at 97.61 (second pass fixed real issues: `m_buffer` 0x4097, signed `m_fieldIndex`, `BuildActionList` return, missing `m_mode=1`, loop bounds, quest ctor memset order; `Init` closed 58.29 -> 100, `Action_QUEST_FILE` ctor 59.09 -> 100, `ProcessMessage` 75.92 -> 88.39), `datacmp` 286 variables / 0 issues, `verexp` empty, all three vtables 100, Rich `LIB-DIFF` (CRT closure), audit clean. Thirty-five rows exact; twelve compiler/layout residues (`LoadActionRecord` 0.6595, `ReadHeader` 0.8029, `ProcessMessage` 0.8839, `GetRecordName` 0.8904, `LoadRecord` 0.9018, `BuildActionContent` 0.9086, `FormatAction` 0.9145, `IDF::Open` 0.9444, etc.). Flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow` (`notes/action_editor.md`).
+
 `ADDRESS_MAKER` is **closed**: 24/24, `reccmp --nolib` 100.00 / 100.00,
 `datacmp` 2 variables / 0 issues (`g_addrTypes`, `g_widget` both MATCH),
 `verexp` empty, all three vtables 100, Rich `LIB-DIFF` (module objects match;
