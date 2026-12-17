@@ -224,3 +224,29 @@ The remaining `Realize` and `Draw` differences are compiler mechanics, and
   `order_stack_object.c` set those counts. Changing `bar.top` to a read changes
   the struct field reference counts, which permutes the 16-byte `r`/`bar`/
   `knob` slots exactly as observed.
+
+## Exact-source experiments (2026-12-17, after compiler-source hints)
+
+- **`Realize` can be made instruction-exact (71/71)** by combining the
+  `m_dragOffset += delta; long offset = m_dragOffset;` form with a branchy
+  `if/else` zone assignment whose else arm reads the parameter through a
+  `volatile` lvalue alias (`volatile dword &vdelta = delta; ... zone = vdelta;`).
+  That blocks C2's `reader_operand_tree_unsafe`/`select_is_profitable`
+  if-conversion and produces the reference split `mov ecx,ebx` and the
+  branch reload of `delta` from `[esp+0x18]`; the resulting row is 100.00 and
+  target accuracy would be 99.82. The `volatile` qualifier is artificial and
+  violates the repository style rule, so the change was reverted rather than
+  committed; plain `zone = delta` compiles to the branchless `setl`/mask form.
+  A `_rotl(delta, 0)` arm also blocks conversion but leaves a `rol reg,0` and
+  uses different register roles.
+- **`Draw` stack-slot conflict isolated.** `bar.top = barTop; bar.bottom =
+  g_height * 4.0f + bar.top;` reproduces the reference FPU spill/reload
+  sequence exactly, but the extra `bar` field reference swaps the 16-byte
+  `r` and shared `bar`/`knob` stack slots. Conversely `float kx =
+  (float)m_knobX; knob.left = kx; knob.right = ... + kx;` removes one shared
+  knob reference and restores the reference stack offsets, but makes VC6 keep
+  the knob x position in x87 (`fst`/`fadd st(1)` plus an extra `fstp st(0)`).
+  Keeping `knob.right` reading `knob.left` restores the reference knob FPU
+  sequence but brings the slot swap back. The reference therefore needs one
+  extra stack-object reference to `r` (or one fewer to `bar`/`knob`) with no
+  machine-instruction change; no clean source-level operation found yet.
