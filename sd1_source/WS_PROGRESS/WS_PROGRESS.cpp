@@ -226,30 +226,30 @@ dword WS_PROGRESS::ProcessMessage(MESSAGE * message)
     if (!message)
         return (dword)-1;
 
-    MESSAGE_PAYLOAD * payload = (MESSAGE_PAYLOAD *)&message->reserved;
     MESSAGE_HEAD msg = message->head;
+    WS_PROGRESS_MESSAGE_CURSOR cursor = { &message->reserved };
 
     switch ((long)msg.type)
     {
     case 0x386:
-        m_flags = payload->word.word0;
+        m_flags = *cursor.words;
         (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_child, m_id, "l", m_flags);
         SetText();
         return 0;
 
     case 0x0E:
-        m_color = payload->word.word0;
-        m_direction = payload->word.word1;
+        m_color = cursor.words[0];
+        m_direction = cursor.words[1];
         return 0;
 
     case 0x0D:
-        strcpy(m_text, payload->valueText.text);
-        m_value = payload->valueText.value;
+        strcpy(m_text, (char *)&cursor.words[2]);
+        m_value = *(float *)&cursor.words[0];
         return 0;
 
     case 0x387:
-        m_fillRect = payload->rect.rect;
-        m_rect = payload->rect.rect;
+        m_fillRect = *(RECT_F *)&cursor.words[1];
+        m_rect = *(RECT_F *)&cursor.words[1];
 
         m_rect.left = m_rect.left * (float)m_width;
         m_rect.right = m_rect.right * (float)m_width;
@@ -262,24 +262,24 @@ dword WS_PROGRESS::ProcessMessage(MESSAGE * message)
         return 0;
 
     case 0x38A:
-        m_owner = payload->word.word0;
-        m_user = payload->word.word1;
+        m_owner = cursor.words[0];
+        m_user = cursor.words[1];
         return 0;
 
     case 0x389:
         (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_child, m_id, "s",
-                              payload->string.length, payload->string.text);
+                              cursor.words[0], (char *)&cursor.words[1]);
         return 0;
 
     case 0x388:
     {
-        long len = (long)payload->string.length;
+        long len = (long)*cursor.words++;
 
         if (len >= 0x104)
             len = 0x103;
 
         memset(text, 0, 0x104);
-        memcpy(text, payload->string.text, len);
+        memcpy(text, cursor.text, len);
 
         (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_child, m_id, "s",
                               strlen(text) + 1, text);

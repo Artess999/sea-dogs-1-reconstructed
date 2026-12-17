@@ -226,14 +226,14 @@ dword WS_HMENU::ProcessMessage(MESSAGE * message)
         return (dword)-1;
 
     MESSAGE_HEAD msg = message->head;
-    MESSAGE_PAYLOAD * payload = (MESSAGE_PAYLOAD *)&message->reserved;
+    WS_HMENU_MESSAGE_CURSOR cursor = { &message->reserved };
     char text[0x104];
 
     switch (msg.type)
     {
     case 0x38A:
-        m_target = payload->word.word0;
-        m_handle = (void *)payload->word.word1;
+        m_target = cursor.words[0];
+        m_handle = (void *)cursor.words[1];
         return 0;
 
     case 0x38B:
@@ -241,9 +241,9 @@ dword WS_HMENU::ProcessMessage(MESSAGE * message)
         if (m_count + 1 >= 0x20)
             break;
 
-        long len = payload->string.length;
+        long len = *cursor.words++;
 
-        strncpy(m_rows[m_count].text, payload->string.text, len);
+        strncpy(m_rows[m_count].text, cursor.text, len);
         m_rows[m_count].text[len] = 0;
 
         ++m_count;
@@ -253,14 +253,14 @@ dword WS_HMENU::ProcessMessage(MESSAGE * message)
     }
 
     case 0x385:
-        m_flags = payload->word.word0;
+        m_flags = *cursor.words;
         (VAPI_EVENT_OF(m_api))(m_api, 0x385, (dword)m_bg, m_id, "l", m_flags);
         Layout();
         return 0;
 
     case 0x387:
     {
-        m_rect = payload->rect.rect;
+        m_rect = *(RECT_F *)&cursor.words[1];
 
         m_rect.left = m_rect.left * (float)m_size[0];
         m_rect.right = m_rect.right * (float)m_size[0];
@@ -275,13 +275,13 @@ dword WS_HMENU::ProcessMessage(MESSAGE * message)
 
     case 0x388:
     {
-        long len = payload->string.length;
+        long len = *cursor.words++;
 
         if (len >= 0x104)
             len = 0x103;
 
         memset(text, 0, sizeof(text));
-        memcpy(text, payload->string.text, len);
+        memcpy(text, cursor.text, len);
 
         (VAPI_EVENT_OF(m_api))(m_api, 0x388, (dword)m_bg, m_id, "s",
                               strlen(text) + 1, text);

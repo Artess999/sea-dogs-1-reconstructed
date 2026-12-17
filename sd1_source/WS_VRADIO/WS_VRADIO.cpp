@@ -197,12 +197,12 @@ dword WS_VRADIO::ProcessMessage(MESSAGE * message)
         return (dword)-1;
 
     MESSAGE_HEAD msg = message->head;
-    MESSAGE_PAYLOAD * payload = (MESSAGE_PAYLOAD *)&message->reserved;
+    WS_VRADIO_MESSAGE_CURSOR cursor = { &message->reserved };
 
     switch (msg.type)
     {
     case 0x38D:
-        m_current = payload->word.word0;
+        m_current = *cursor.words;
         Layout(m_current);
         return 0;
 
@@ -213,18 +213,18 @@ dword WS_VRADIO::ProcessMessage(MESSAGE * message)
         return (dword)m_current;
 
     case 0x38A:
-        m_target = payload->word.word0;
-        m_handle = (void *)payload->word.word1;
+        m_target = cursor.words[0];
+        m_handle = (void *)cursor.words[1];
         return 0;
 
     case 0x385:
-        m_flags = payload->word.word0;
+        m_flags = *cursor.words;
         (VAPI_EVENT_OF(m_api))(m_api, 0x385, (dword)m_bg, m_id, "l", m_flags);
         return 0;
 
     case 0x387:
     {
-        m_clip = payload->rect.rect;
+        m_clip = *(RECT_F *)&cursor.words[1];
         (VAPI_EVENT_OF(m_api))(m_api, 0x387, (dword)m_bg, m_id, "s", 0x10, &m_clip);
 
         long size[2];
@@ -241,13 +241,13 @@ dword WS_VRADIO::ProcessMessage(MESSAGE * message)
 
     case 0x388:
     {
-        long len = (long)payload->string.length;
+        long len = (long)*cursor.words++;
 
         if (len >= 0x104)
             len = 0x103;
 
         memset(text, 0, sizeof(text));
-        memcpy(text, payload->string.text, len);
+        memcpy(text, cursor.text, len);
 
         (VAPI_EVENT_OF(m_api))(m_api, 0x388, (dword)m_bg, m_id, "s",
                               strlen(text) + 1, text);
@@ -259,14 +259,14 @@ dword WS_VRADIO::ProcessMessage(MESSAGE * message)
         if (m_count >= 0x40)
             return 0;
 
-        long len = (long)payload->string.length;
+        long len = (long)*cursor.words++;
 
         memset(&m_data[m_count], 0, 0x40);
 
         if (len >= 0x40)
             len = 0x3F;
 
-        memcpy(&m_data[m_count], payload->string.text, len);
+        memcpy(&m_data[m_count], cursor.text, len);
 
         m_pos[m_count].left = m_area.left + m_rowHeight;
         m_pos[m_count].right = m_area.right - m_rowHeight;

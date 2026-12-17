@@ -7,6 +7,13 @@
 #include "vapi.h"
 #include "service.h"
 
+// Typed cursor over the message payload starting at message->reserved.
+union WS_HMENU_MESSAGE_CURSOR
+{
+    dword *words;
+    char *text;
+};
+
 // The vapi release entry (slot 0xB4): cdecl, api as its first stack argument.
 
 // One vertex of the six-vertex textured box a horizontal-menu row is drawn

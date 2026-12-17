@@ -23,6 +23,13 @@ struct WS_FACE
 // One row's computed box on screen; same fields as RECT_F.
 typedef RECT_F WS_POS;
 
+// Typed cursor over the message payload starting at message->reserved.
+union WS_VRADIO_MESSAGE_CURSOR
+{
+    dword *words;
+    char *text;
+};
+
 // A radio-button column: one of the rows is selected (m_current), there is no
 // per-row state array, which is why the object is 0x40 bytes smaller than the
 // checkbox.

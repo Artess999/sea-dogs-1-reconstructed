@@ -193,12 +193,12 @@ dword WS_EDITSTRING::ProcessMessage(MESSAGE * message)
         return (dword)-1;
 
     MESSAGE_HEAD msg = message->head;
-    MESSAGE_PAYLOAD * payload = (MESSAGE_PAYLOAD *)&message->reserved;
+    WS_EDITSTRING_MESSAGE_CURSOR cursor = { &message->reserved };
 
     switch ((long)msg.type)
     {
     case 0x0D:
-        m_limit = (long)payload->word.word0;
+        m_limit = (long)*cursor.words;
 
         if (m_limit < 0)
             m_limit = 0x1000;
@@ -206,15 +206,15 @@ dword WS_EDITSTRING::ProcessMessage(MESSAGE * message)
         return 0;
 
     case 0x385:
-        m_flags = payload->word.word0;
+        m_flags = *cursor.words;
         (VAPI_EVENT_OF(m_api))(m_api, 0x385, (dword)m_bg, m_id, "l", m_flags);
         m_active = (m_flags >> 11) & 1;
         Layout();
         return 0;
 
     case 0x387:
-        m_clip = payload->rect.rect;
-        m_rect = payload->rect.rect;
+        m_clip = *(RECT_F *)&cursor.words[1];
+        m_rect = *(RECT_F *)&cursor.words[1];
 
         m_rect.left = m_rect.left * (float)m_size[0];
         m_rect.right = m_rect.right * (float)m_size[0];
@@ -228,13 +228,13 @@ dword WS_EDITSTRING::ProcessMessage(MESSAGE * message)
 
     case 0x388:
     {
-        long len = payload->string.length;
+        long len = *cursor.words++;
 
         if (len >= 0x104)
             len = 0x103;
 
         memset(text, 0, sizeof(text));
-        memcpy(text, payload->string.text, len);
+        memcpy(text, cursor.text, len);
 
         (VAPI_EVENT_OF(m_api))(m_api, 0x388, (dword)m_bg, m_id, "s",
                               strlen(text) + 1, text);
@@ -246,19 +246,19 @@ dword WS_EDITSTRING::ProcessMessage(MESSAGE * message)
 
     case 0x389:
         (VAPI_EVENT_OF(m_api))(m_api, 0x389, (dword)m_bg, m_id, "s",
-                              payload->string.length, payload->string.text);
+                              cursor.words[0], (char *)&cursor.words[1]);
         return 0;
 
     case 0x38A:
-        m_target = payload->word.word0;
-        m_handle = (void *)payload->word.word1;
+        m_target = cursor.words[0];
+        m_handle = (void *)cursor.words[1];
         return 0;
 
     case 0x38B:
     {
-        long len = (long)payload->string.length;
+        long len = (long)*cursor.words++;
 
-        strncpy(m_text, payload->string.text, len);
+        strncpy(m_text, cursor.text, len);
         m_text[len] = 0;
 
         m_cursor = 0;
@@ -269,19 +269,19 @@ dword WS_EDITSTRING::ProcessMessage(MESSAGE * message)
     }
 
     case 0x38C:
-        m_font = payload->word.word0;
+        m_font = *cursor.words;
         return 0;
 
     case 0x390:
         return (dword)m_text;
 
     case 0x398:
-        m_10C8 = (long)payload->word.word0;
+        m_10C8 = (long)*cursor.words;
         (VAPI_EVENT_OF(m_api))(m_api, 0x398, (dword)m_bg, m_id, "l", m_10C8);
         return 0;
 
     case 0x399:
-        m_scale = payload->floatValue.value;
+        m_scale = *(float *)&cursor.words[0];
         (VAPI_EVENT_OF(m_api))(m_api, 0x399, (dword)m_bg, m_id, "f",
                               (double)m_scale);
         Layout();
@@ -289,7 +289,7 @@ dword WS_EDITSTRING::ProcessMessage(MESSAGE * message)
 
     case 0x39A:
         (VAPI_EVENT_OF(m_api))(m_api, 0x39A, (dword)m_bg, m_id, "s",
-                              payload->string.length, payload->string.text);
+                              cursor.words[0], (char *)&cursor.words[1]);
         return 0;
     }
 

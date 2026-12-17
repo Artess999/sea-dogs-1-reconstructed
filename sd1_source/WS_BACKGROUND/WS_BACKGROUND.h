@@ -7,6 +7,13 @@
 #include "vapi.h"
 #include "service.h"
 
+// Typed cursor over the message payload starting at message->reserved.
+union WS_BACKGROUND_MESSAGE_CURSOR
+{
+    dword *words;
+    char *text;
+};
+
 // One face of a six-face box. Same field order as WS_VMENU: the colour loop
 // writes u at +0x08 and v at +0x0C, the layout writes x/y at +0x00/+0x04 and
 // the band helper writes a/b at +0x18/+0x1C.

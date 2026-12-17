@@ -302,31 +302,31 @@ dword WS_SLIDER::ProcessMessage(MESSAGE * message)
         return (dword)-1;
 
     MESSAGE_HEAD msg = message->head;
-    MESSAGE_PAYLOAD * payload = (MESSAGE_PAYLOAD *)&message->reserved;
+    WS_SLIDER_MESSAGE_CURSOR cursor = { &message->reserved };
 
     switch ((long)msg.type)
     {
     case 0x0D:
     {
-        long value = (long)payload->range.value;
+        long value = (long)*cursor.words++;
         if ((dword)(msg.id - 16) > 4)
         {
-            m_min = (long)payload->range.min;
-            m_max = (long)payload->range.max;
+            m_min = (long)cursor.words[0];
+            m_max = (long)cursor.words[1];
         }
         SetValue(value);
         return 0;
     }
 
     case 0x385:
-        m_flags = payload->word.word0;
+        m_flags = *cursor.words;
         (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_child, m_id, "l", m_flags);
         SetText();
         return 0;
 
     case 0x387:
-        m_fillRect = payload->rect.rect;
-        m_rect = payload->rect.rect;
+        m_fillRect = *(RECT_F *)&cursor.words[1];
+        m_rect = *(RECT_F *)&cursor.words[1];
 
         m_rect.left = m_rect.left * (float)m_width + m_width * 0.00875;
         m_rect.right = m_rect.right * (float)m_width - m_width * 0.00875;
@@ -340,13 +340,13 @@ dword WS_SLIDER::ProcessMessage(MESSAGE * message)
 
     case 0x388:
     {
-        long len = (long)payload->string.length;
+        long len = (long)*cursor.words++;
 
         if (len >= 0x104)
             len = 0x103;
 
         memset(text, 0, 0x104);
-        memcpy(text, payload->string.text, len);
+        memcpy(text, cursor.text, len);
 
 
         (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_child, m_id, "s",
@@ -357,8 +357,8 @@ dword WS_SLIDER::ProcessMessage(MESSAGE * message)
     }
 
     case 0x38A:
-        m_FC = payload->word.word0;
-        m_108 = (void *)payload->word.word1;
+        m_FC = cursor.words[0];
+        m_108 = (void *)cursor.words[1];
         return 0;
 
     case 0x38E:

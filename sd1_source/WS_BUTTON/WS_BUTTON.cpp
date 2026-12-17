@@ -326,34 +326,34 @@ dword WS_BUTTON::ProcessMessage(MESSAGE * message)
     if (!message)
         return (dword)-1;
 
+    WS_BUTTON_MESSAGE_CURSOR cursor = { &message->reserved };
     MESSAGE_HEAD msg = message->head;
-    MESSAGE_PAYLOAD * payload = (MESSAGE_PAYLOAD *)&message->reserved;
 
     switch (msg.type)
     {
     case 0x38A:
-        m_10E8 = payload->word.word0;
-        m_10F0 = (void *)payload->word.word1;
+        m_10E8 = cursor.words[0];
+        m_10F0 = (void *)cursor.words[1];
         return 0;
 
     case 0x38B:
     {
-        long len = (long)payload->string.length;
+        long len = (long)*cursor.words++;
 
-        strncpy(m_data, payload->string.text, len);
+        strncpy(m_data, cursor.text, len);
         m_data[len] = 0;
         break;
     }
 
     case 0x385:
-        m_10A8 = payload->word.word0;
+        m_10A8 = *cursor.words;
         (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_bg, m_id, "l", m_10A8);
         m_10BC = 0;
         break;
 
     case 0x387:
-        m_textRect = payload->rect.rect;
-        m_rect = payload->rect.rect;
+        m_textRect = *(RECT_F *)&cursor.words[1];
+        m_rect = *(RECT_F *)&cursor.words[1];
 
         m_rect.left = m_rect.left * (float)m_10C8;
         m_rect.right = m_rect.right * (float)m_10C8;
@@ -366,13 +366,13 @@ dword WS_BUTTON::ProcessMessage(MESSAGE * message)
 
     case 0x388:
     {
-        long len = (long)payload->string.length;
+        long len = (long)*cursor.words++;
 
         if (len >= 0x104)
             len = 0x103;
 
         memset(text, 0, sizeof(text));
-        memcpy(text, payload->string.text, len);
+        memcpy(text, cursor.text, len);
 
         (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_bg, m_id, "s",
                               strlen(text) + 1, text);

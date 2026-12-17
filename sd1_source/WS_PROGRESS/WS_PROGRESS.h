@@ -8,6 +8,13 @@
 #include "service.h"
 
 
+// Typed cursor over the message payload starting at message->reserved.
+union WS_PROGRESS_MESSAGE_CURSOR
+{
+    dword *words;
+    char *text;
+};
+
 // One face of a six-face box, same field order as the other WS modules.
 struct WS_FACE
 {
