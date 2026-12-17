@@ -107,7 +107,7 @@ first pass is not in this table: its residue and closure live in
 Priority inside a module: the largest effective deficits first, then markers and
 data needed by the diff, then everything else. An unmatched marker is debt.
 
-Regenerated 2026-12-17 with 78 catalogues in place. The CRT-body signature set
+Regenerated 2026-12-18 with 79 catalogues in place. The CRT-body signature set
 grows with every catalogue, so an uncatalogued target's module-code estimate
 shrinks toward its true prefix: the previous table (learned from `TOUCH` and the
 `WS_*` controls only) overestimated that prefix - `Blood` read 6384 B and led the
@@ -126,12 +126,12 @@ queue, then 2696 B before its first pass. `Fire2`, `EXPLOSION`, `Fire_Candle2`,
 `notes/fountain.md`, `notes/l_flare.md`, `notes/address_maker.md`,
 `notes/fish.md`, `notes/ws_slider.md`, `notes/ws_spin.md`,
 `notes/tornado.md`, `notes/demologic.md`, `notes/BALLISTIC.md`,
-`notes/Lightning.md`, `notes/EXPLOSION_X.md`, `notes/shelf.md`, `notes/FORT.md`, `notes/smoke.md`, `notes/rain.md`, `notes/fall.md`, `notes/ws_list.md`, `notes/drunkard.md` and `notes/cinemasun.md`, `notes/wspopup.md`, `notes/cam_twn.md`, `notes/twn_fontoms.md`, `notes/island.md`, `notes/tacticlogic.md`, `notes/damage.md`, `notes/alphablender.md`, `notes/sea.md`, `notes/fort_cannon.md` and `notes/abordage_loader.md`), with `notes/sun.md`, `notes/flag.md`, `notes/plane.md`, `notes/watertrail.md`, `notes/xwindows.md`, `notes/videocamera.md`, `notes/character_editor.md`, `notes/skip_time.md`, `notes/man.md` and `notes/action_editor.md` added, so `DIALOG_TERMINAL` now leads it.
+`notes/Lightning.md`, `notes/EXPLOSION_X.md`, `notes/shelf.md`, `notes/FORT.md`, `notes/smoke.md`, `notes/rain.md`, `notes/fall.md`, `notes/ws_list.md`, `notes/drunkard.md` and `notes/cinemasun.md`, `notes/wspopup.md`, `notes/cam_twn.md`, `notes/twn_fontoms.md`, `notes/island.md`, `notes/tacticlogic.md`, `notes/damage.md`, `notes/alphablender.md`, `notes/sea.md`, `notes/fort_cannon.md` and `notes/abordage_loader.md`), with `notes/sun.md`, `notes/flag.md`, `notes/plane.md`, `notes/watertrail.md`, `notes/xwindows.md`, `notes/videocamera.md`, `notes/character_editor.md`, `notes/skip_time.md`, `notes/man.md`, `notes/action_editor.md` and `notes/dialog_terminal.md` added; the next fully open module is `zombi` (executor paused after DIALOG_TERMINAL).
 The generator is the order, not a stored copy of it.
 
 | # | target | own code B | .text B | .data B | units | state |
 |---:|---|---:|---:|---:|---:|---|
-| 1 | `DIALOG_TERMINAL` | 16233 | 45056 | 10328 | 5 | open |
+| 1 | `Fakel2` | 1792 | 20480 | 4096 | 2 | partial |
 | 2 | `zombi` | 16476 | 45056 | 9656 | 4 | open |
 | 3 | `TARGET` | 16779 | 49152 | 222936 | 8 | open |
 | 4 | `Cinema` | 16808 | 45056 | 9676 | 1 | open |
@@ -254,6 +254,7 @@ reccmp, never assumed from the decompilation.
 
 | target | open rows |
 |---|---|
+| `DIALOG_TERMINAL` | 90.14 / 90.14, 50/50: 30 rows + 4 vtables exact; 20 compiler/layout residues (`DT_TEXT::FindTag` 0.4335, `SelectRecord` 0.4734, `Render` 0.4869, `IsLinkOne` 0.5526, `Layout` 0.6106, `ResolveAt` 0.6112, `ResolveIni` 0.6431, `SelectIndex` 0.6667, `LoadDialog` 0.7586, `Realize` 0.7692, `ProcessMessage` 0.7783, `UpdateSlide` 0.8279, `f5` 0.8520, `GetString` 0.8683, `WrapText` 0.8869, `Init` 0.9327, `LoadFile` 0.9522, `DT_PATH` ctor 0.9663, `GetLink` 0.9720, `SelectLink` 0.9919); third pass fixed `v66` cdecl dispatch shape and closed `Setup`/`FindMarker` to 100; 84 globals MATCH, Rich `LIB-DIFF` (CRT closure), audit clean (`notes/dialog_terminal.md`) |
 | `ACTION_EDITOR` | 97.61 / 97.61, 47/47: 35 rows + 3 vtables exact; 12 compiler/layout residues: `LoadActionRecord` 0.6595, `ReadHeader` 0.8029, `ProcessMessage` 0.8839, `GetRecordName` 0.8904, `LoadRecord` 0.9018, `BuildActionContent` 0.9086, `FormatAction` 0.9145, `IDF::Open` 0.9444, `BuildCommands` 0.9915, `BuildItems/Goods/Links` 0.9928; second pass fixed real errors (`m_buffer` 0x4097, signed `m_fieldIndex`, `BuildActionList` return, missing `m_mode=1`, loop bounds, quest ctor order) 94.94 -> 97.61; 286 globals MATCH, Rich `LIB-DIFF` (CRT closure), audit clean (`notes/action_editor.md`) |
 | `MAN` | 95.67 / 95.67, 32/32: 24 rows raw-exact + `LoadActions` effective 1.0 (raw 0.9614) + 5 vtables exact; 7 compiler tie-break residues: `CheckCollision` 0.6292, `f5` 0.6308, `Update` 0.8092, `ProcessMessage` 0.8202, `Realize` 0.8315, `Open` 0.9444, `Init` 0.9501; second pass fixed real logic/source errors (`m_22EFC`, `m_positions[]` indices, switch shapes) 91.99 -> 95.67; 20 globals MATCH + 87 strings + 33 literal-pool constants, module `.data` byte-identical, Rich `LIB-DIFF` (CRT closure), audit clean (`notes/man.md`) |
 | `SKIP_TIME` | 96.90 / 96.90, 37/37: 29 effective-exact rows + 3 vtables exact; 8 compiler tie-break residues: `SelectBehavior7` 0.6705, `Realize` 0.7195, `SelectBehavior8` 0.7832, `Init` 0.8504, `Open` 0.9444, `ProcessMessage` 0.9464, `SelectBehaviorDefault` 0.9655, `LoadIndex` 0.9744; 191 globals/constants MATCH, module `.data`/`.rdata` blocks byte-identical, Rich `LIB-DIFF` (CRT closure), audit clean (`notes/skip_time.md`) |
