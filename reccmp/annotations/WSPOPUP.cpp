@@ -119,8 +119,8 @@
 // LIBRARY: WSPOPUP 0x10009900 SYMBOL
 // __strcmpi
 
-// GLOBAL: WSPOPUP 0x1000b030
-char g_slash[2];
+// STRING: WSPOPUP 0x1000b030
+// "\\"
 // GLOBAL: WSPOPUP 0x1000b034
 char g_interfacePathFormat[36];
 // GLOBAL: WSPOPUP 0x1000b058

@@ -1,22 +1,23 @@
 # WSPOPUP - popup entity (first pass)
 
-Status: **IN PROGRESS** (2026-12-16). First pass complete: **39/39**
+Status: **IN PROGRESS** (2026-12-17). First pass complete: **39/39**
 catalogued module bodies implemented and matched
-(`Implemented == function_count`); `datacmp` **45 variables / 0 issues**;
-`verexp` empty; all four vtables **100%**; PE structural audit clean in the
-module range. 34 function rows are exact 100.00%; five rows are compiler
+(`Implemented == function_count`); `datacmp` **44 variables / 0 issues**
+(plus the `"\\"` string datum at `0x1000b030`); `verexp` empty; all four
+vtables **100%**; PE structural audit clean in the module range. 35 function
+rows are exact 100.00%; four rows are compiler
 register/scheduling/stack-colour residues with every reference operation,
-call, branch and live store present: `WSPOPUP_PATH::WSPOPUP_PATH` **97.21**,
-`WSPOPUP_IDF::Open` **94.44**, `WSPOPUP::Init` **66.67**,
-`WSPOPUP::CheckScroll` **88.42**, `WSPOPUP::ProcessMessage` **93.28**.
+call, branch and live store present: `WSPOPUP_IDF::Open` **94.44**,
+`WSPOPUP::Init` **66.67**, `WSPOPUP::CheckScroll` **88.42**,
+`WSPOPUP::ProcessMessage` **93.28**.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.46%**, Progress **98.46%**, Implemented **39 / 39** (`function_count` 39) |
-| exact rows | **34 / 39** function rows + **4 / 4** vtables at 100.00%; five open rows listed below |
-| `reccmp-datacmp --all --verbose` | **45 variables, 0 issues**, all 45 module GLOBAL markers MATCH |
+| `reccmp --nolib` | Accuracy **98.53%**, Progress **98.53%**, Implemented **39 / 39** (`function_count` 39) |
+| exact rows | **35 / 39** function rows + **4 / 4** vtables at 100.00%; four open rows listed below |
+| `reccmp-datacmp --all --verbose` | **44 variables, 0 issues**, all 44 module GLOBAL markers MATCH; the `0x1000b030` `"\\"` datum is a STRING marker |
 | `reccmp-verexp` | empty |
 | `reccmp-vtable` | **4 tables, 100%** (`0x1000a0d8` `WSPOPUP_IDF`, `0x1000a0e0` `WSPOPUP2`, `0x1000a104` `Entity`, `0x1000a128` `WSPOPUP`) |
 | `build_debug_vc6.py` | `.text 0x8820 bytes on both sides` (accepted vs analysis) |
@@ -43,7 +44,7 @@ missing module body.
 The catalogue has **39 FUNCTION**, **17 LIBRARY** (including
 `__DllMainCRTStartup@12`, `_DllMain@12`, CRT `floor/sprintf/sscanf/ftol/
 malloc/free/operator new/delete/strlen/memcpy/strcpy/strcat/memset/__strcmpi`),
-**45 GLOBAL**, and **4 VTABLE** markers.
+**44 GLOBAL**, **1 STRING**, and **4 VTABLE** markers.
 
 Folded/ICF names used in the catalogue are the PDB survivors:
 `??_GWSPOPUP2@@UAEPAXI@Z` for ref `0x10001b70` (both `WSPOPUP` and
@@ -60,7 +61,7 @@ and the shared `Entity` folded bodies
 | 0x100011d0 | 334 | `WSPOPUP_PANEL::SetupTextured` (Setup + B/C rects + UVs) | `?SetupTextured@WSPOPUP_PANEL@@QAEKJUtagRECT@@PAVSERVICE@@00@Z` | 100 |
 | 0x10001320 | 173 | `WSPOPUP_PANEL::SetRect` (update A rect, vertices, owner draw) | `?SetRect@WSPOPUP_PANEL@@QAEXPAUtagRECT@@@Z` | 100 |
 | 0x100013d0 | 1 | empty `WSPOPUP_PATH` dtor | `??1WSPOPUP_PATH@@QAE@XZ` | 100 |
-| 0x100013e0 | 213 | `WSPOPUP_PATH` ctor (cwd + dir + file, interface.ini, language) | `??0WSPOPUP_PATH@@QAE@PBD00@Z` | 97.21 |
+| 0x100013e0 | 213 | `WSPOPUP_PATH` ctor (cwd + dir + file, interface.ini, language) | `??0WSPOPUP_PATH@@QAE@PBD00@Z` | 100 |
 | 0x100014c0 | 67 | `WSPOPUP_IDF` ctor | `??0WSPOPUP_IDF@@QAE@XZ` | 100 |
 | 0x10001510 | 121 | `WSPOPUP_IDF` scalar deleting destructor | `??_EWSPOPUP_IDF@@UAEPAXI@Z` | 100 |
 | 0x10001590 | 100 | `WSPOPUP_IDF::~WSPOPUP_IDF` | `??1WSPOPUP_IDF@@UAE@XZ` | 100 |
@@ -139,25 +140,19 @@ member layout.
   byte, including the otherwise unreferenced IDF parser constants
   (`0x1000b058..0x1000b0c0`) and font/global constants
   (`0x1000b1e0..0x1000b1f4`), plus BSS `g_language[0x100]`,
-  `g_fontTable[0x400]`, `g_fontApi2d`. All 45 GLOBAL markers match in
-  `datacmp`; addresses of BSS/CRT objects differ because the linked CRT
-  library closure differs (`LIB-DIFF`).
+  `g_fontTable[0x400]`, `g_fontApi2d`. All 44 remaining GLOBAL markers match
+  in `datacmp`; the `0x1000b030` `"\\"` datum is catalogued as a STRING
+  marker. Addresses of BSS/CRT objects differ because the linked CRT library
+  closure differs (`LIB-DIFF`).
 
 ## Residues (compiler tie-breaks only; all live operations present)
 
-1. **`WSPOPUP_PATH::WSPOPUP_PATH` 97.21%** (ref 213 B). Reference appends the
-   two-byte slash with `repne scasb` + `mov [edi-1], ax` (one word store).
-   Ours emits `strlen` + `mov [ecx+ebx], al; mov [ecx+ebx+1], ah` (two byte
-   stores into the length result). Same calls, length scan, stores and buffers.
-   Tried `strcat`, `memcpy`, pointer-to-end and word-array variants; all scored
-   lower (88.77-95.56).
-
-2. **`WSPOPUP_IDF::Open` 94.44%** (ref 198 B). Same function as
+1. **`WSPOPUP_IDF::Open` 94.44%** (ref 198 B). Same function as
    `DRUNKARD_FILE::Open` (known residue): CreateFile/SetFilePointer/ReadFile/
    LoadIndex and filename copy all match; only the tail-merge/block layout of
    the shared `return 0` after the null-handle/ReadFile failure tests differs.
 
-3. **`WSPOPUP::Init` 66.67%** (ref 511 B, frame 0x28; ours 0x18). All live
+2. **`WSPOPUP::Init` 66.67%** (ref 511 B, frame 0x28; ours 0x18). All live
    calls, context lookups, OffsetRect arguments, panel rectangles (50/64/52),
    InitResources and class iteration match. Reference additionally retains
    initialization stores for two dead local `RECT` stack slots
@@ -166,7 +161,7 @@ member layout.
    forbidden dummy-variable hack; declaration/initializer placement variants
    scored 65.07-66.67.
 
-4. **`WSPOPUP::CheckScroll` 88.42%** (ref 157 B). Both switch arms, four
+3. **`WSPOPUP::CheckScroll` 88.42%** (ref 157 B). Both switch arms, four
    float/int comparisons and 0/1 results match semantically. Reference
    tail-merges all four condition-true paths into one `return 1` block at
    `0x10002293`; ours places the first `case 2` return inline (opposite
@@ -174,7 +169,7 @@ member layout.
    relative branch offsets differ. `result = 0/1` single-return form scored
    58.00; swapped case order 67.37; nested block variants were worse.
 
-5. **`WSPOPUP::ProcessMessage` 93.28%** (ref 851 B, frame 0x222E0; ours same
+4. **`WSPOPUP::ProcessMessage` 93.28%** (ref 851 B, frame 0x222E0; ours same
    frame). All eight message cases, IDF parsing/close, cursor accesses and
    return paths are present and identical. Only prologue shrink-wrap differs:
    reference pushes `ebx/ebp/esi/edi` before the inlined `WSPOPUP_IDF` ctor;
@@ -182,3 +177,11 @@ member layout.
    check. Consequently the body start and jump-table offsets differ by 0x10,
    and the relative jump-table entries differ only by that displacement.
    Local-declaration placement variants did not change the shrink-wrap.
+
+Closed by literal `strcat` (2026-12-17): `WSPOPUP_PATH::WSPOPUP_PATH` reaches
+100% (213 B, 88/88 instructions). Replacing the manual `strlen` plus two byte
+stores with `strcat(m_path, "\\")` makes VC6 emit the reference `repne scasb`
+followed by the single word store `mov ax, word ptr ["\\"]; mov [edi-1], ax`.
+The separate `static char g_slash[2]` definition is removed; the datum at
+`0x1000b030` is the `"\\"` string literal and its catalogue marker is a
+`STRING` entry (44 GLOBAL variables remain, all matching in `datacmp`).
