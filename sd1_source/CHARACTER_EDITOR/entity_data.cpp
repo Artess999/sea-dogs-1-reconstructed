@@ -140,8 +140,7 @@ int CHARACTER_DATA::DeserializeData(void * data)
 
     int next = 3000;
     int value;
-    int cycles = m_body.m_class + 1;
-    for (int i = 0; i < cycles; ++i)
+    for (int i = 0; i < m_body.m_class + 1; ++i)
     {
         if (i == 0)
             value = 0;

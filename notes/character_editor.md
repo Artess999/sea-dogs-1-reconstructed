@@ -3,8 +3,8 @@
 Status: **IN PROGRESS** (2026-12-17). First pass done: **44/44** module
 bodies implemented and matched (`Implemented == function_count`); `datacmp`
 **183 variables / 0 issues**; `verexp` empty; all **5 vtables 100%**; PE
-missed-method audit clean in the module code range. Forty function rows
-are exact; four rows are open compiler codegen tie-breaks/source-shape residues
+missed-method audit clean in the module code range. Forty-one function rows
+are exact; three rows are open compiler codegen tie-breaks/source-shape residues
 (register allocation, constant register choice and stack reload), with every
 reference call, branch, field offset, event and handler present.
 
@@ -12,8 +12,8 @@ reference call, branch, field offset, event and handler present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.00%**, Progress **99.00%**, Implemented **100.00% (44 / 44)** |
-| exact rows | **40 / 44** function rows at 1.0; **5 / 5** vtables at 100.00%; 4 open rows listed below |
+| `reccmp --nolib` | Accuracy **99.17%**, Progress **99.17%**, Implemented **100.00% (44 / 44)** |
+| exact rows | **41 / 44** function rows at 1.0; **5 / 5** vtables at 100.00%; 3 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **183 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `Entity` `0x100090c0`, `CHARACTER_TIME` `0x100090e4`, `CHARACTER_EDITOR` `0x100090e8`, `CHARACTER_IDF` `0x10009134`, `CHARACTER_DATA` `0x1000913c` |
@@ -84,7 +84,7 @@ the catalogue check accepts them as marked and exit is 0.
 | 0x10003d50 | `CHARACTER_DATA::Deserialize` wrapper | `?Deserialize@CHARACTER_DATA@@QAEHPAX@Z` | 100 |
 | 0x10003d60 | `CHARACTER_DATA::CalcExperience` | `?CalcExperience@CHARACTER_DATA@@QAEHH@Z` | 91.89 |
 | 0x10003dc0 | `CHARACTER_DATA::SerializeData` | `?SerializeData@CHARACTER_DATA@@QAEPAXPAH@Z` | 92.39 |
-| 0x10003ef0 | `CHARACTER_DATA::DeserializeData` | `?DeserializeData@CHARACTER_DATA@@QAEHPAX@Z` | 92.79 |
+| 0x10003ef0 | `CHARACTER_DATA::DeserializeData` | `?DeserializeData@CHARACTER_DATA@@QAEHPAX@Z` | 100 |
 
 ### Catalogue quirks
 
@@ -166,7 +166,14 @@ to a fixed-length `repe cmpsb` with direct `jne` branches and reuses `edx` for
 the constants; the two literals are the reference `STRING` entities at
 `0x1000a540`/`0x1000a544`.
 
-All four rows have every reference statement, call, branch, field offset and
+`CHARACTER_DATA::DeserializeData` closed to 100 (2026-12-17): the trailing
+experience loop now writes the bound directly as
+`for (int i = 0; i < m_body.m_class + 1; ++i)`, and `m_body.m_class` is signed
+`int`; this reproduces the reference `mov eax,[ebx+0x1cc]; lea edi,[eax+1];
+xor esi,esi` setup, `esi`/`edi` loop-role assignment and signed `jl`/`jle`
+comparisons.
+
+All three rows have every reference statement, call, branch, field offset and
 handler; the differences are instruction selection/register/scheduling only.
 
 1. **`CHARACTER_TIME::CHARACTER_TIME` 0.7901** - the same residue recorded for
@@ -188,15 +195,6 @@ handler; the differences are instruction selection/register/scheduling only.
    store relative to `push edi`; all sequential header stores, `rep movsd`
    blocks, offsets, sizes and return value match. Tried local result/record
    aliases and declaration orders; VC6 keeps choosing `esi` for the parameter.
-4. **`CHARACTER_DATA::DeserializeData` 0.9279** - the entry tag check and every
-   sequential copy now match 100. Only the trailing inlined experience loop
-   swaps register roles: reference keeps `i` in `esi` and `cycles` in `edi`
-   (`mov eax,[ebx+0x1cc]; lea edi,[eax+1]; xor esi,esi`), our build uses
-   `mov esi,[ebx+0x1cc]; xor edi,edi; inc esi` with `i` in `edi`/`cycles` in
-   `esi`. The signed `jl` loop, `0xbb8`/`1.92f`/`__ftol` sequence and final
-   `m_84 = value` store are identical. Tried declaration order, `for`/`while`/
-   `do-while` and signed/unsigned variants; register assignment is a tie-break.
-
 ## Audit notes
 
 - Module code range `0x10001000..0x10004060`: no `code` or `unclassified`

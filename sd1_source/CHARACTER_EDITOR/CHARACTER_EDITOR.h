@@ -63,7 +63,7 @@ struct CHARACTER_DATA_BODY
     dword m_1C0;            // +0x048
     dword m_type;           // +0x04C
     dword m_nation;         // +0x050
-    dword m_class;          // +0x054
+    int   m_class;          // +0x054
     dword m_exp;            // +0x058
     dword m_1D4;            // +0x05C
     byte  m_pad1D8[0x1FC];  // +0x060 .. +0x25B
