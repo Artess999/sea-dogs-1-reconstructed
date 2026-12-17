@@ -1,21 +1,21 @@
 # WS_SPIN - first round record
 
-Status: **IN PROGRESS** (2026-12-15). 13 module functions, all implemented,
-Accuracy **99.25%**, Progress **99.25%**, Implemented 13/13. `datacmp --all`
-1 variable (MATCH), 0 issues; `verexp` empty; both vtables 100. Module-range PE
-audit clean: `gap-unexplained` 0, 0 strong structure-only starts, no span in the
-module prefix outside a walked body (every non-padding structure span is in the
-CRT range). The target flags are the explicit `/Od /Og /Oi /Ot /Oy /Ob1 /Gs
-/Gy /Ow` set (reference keeps every duplicate literal separate; see the toolchain
-section); the only open row is a compiler tie-break in `ProcessMessage`. Rich
-counts differ only in the CRT closure (`COUNT-DIFF`; both module objects and the
-7 product/build groups match).
+Status: **CLOSED** (2026-12-17). 13 module functions, all implemented,
+Accuracy **100.00%**, Progress **100.00%**, Implemented 13/13 (all 13 rows raw
+exact). `datacmp --all` 1 variable (MATCH), 0 issues; `verexp` empty; both
+vtables 100. Module-range PE audit clean: `gap-unexplained` 0, 0 strong
+structure-only starts, no span in the module prefix outside a walked body
+(every non-padding structure span is in the CRT range). The target flags are
+the explicit `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow` set (reference keeps every
+duplicate literal separate; see the toolchain section). Rich counts differ only
+in the CRT closure (`COUNT-DIFF`; both module objects and the 7 product/build
+groups match).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.25%**, Progress **99.25%**, Implemented 13/13 |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 13/13 (all 13 rows raw exact) |
 | `datacmp --all` | 0 issues, 1 variable (`g_height` 0x10007958, MATCH) |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% (`0x100060a0`, `0x100060c4`) |
@@ -43,7 +43,7 @@ crosscheck same start 103, 18 IDA-only, 0 Ghidra-only.
 | 0x10001290 | 22 | `Realize`: `GetCursorPos`, return 0 | `?Realize@WS_SPIN@@UAEKK@Z` | 100 |
 | 0x100012b0 | 5 | `f4`: `xor eax,eax; ret 8` | `?f4@WS_SPIN@@UAEKKK@Z` | 100 |
 | 0x100012c0 | 726 | `Layout` (button/edit rects + sends) | `?Layout@WS_SPIN@@QAEXXZ` | 100 |
-| 0x100015a0 | 915 | `ProcessMessage` | `?ProcessMessage@WS_SPIN@@UAEKPAUMESSAGE@@@Z` | 90.30 |
+| 0x100015a0 | 915 | `ProcessMessage` | `?ProcessMessage@WS_SPIN@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x10001940 | 5 | `f5`: `xor eax,eax; ret 0Ch` | `?f5@WS_SPIN@@UAEKKKK@Z` | 100 |
 
 Vtables at **0x100060a0** (`WS_SPIN`, 9 slots) and **0x100060c4**
@@ -102,7 +102,10 @@ stubs and the base destructor. Two module translation units (`0x0b/8447` x2):
   The `0x400` branch's second `0x38B "s" 2 "&"` send targets `m_btnLeft` in the
   reference (not `m_btnRight`). The edit-string child, if `> 0`, receives
   `0x387 "s" 0x10 &r` with id `-1`.
-- **ProcessMessage** hoists `id = msg.id - 16` before the switch; cases:
+- **ProcessMessage** uses the typed `WS_SPIN_MESSAGE_CURSOR` union
+  (`dword *words; MESSAGE_PAYLOAD_STRING *string; MESSAGE_PAYLOAD_RECT *rect;
+  char *bytes`) initialized from `&message->reserved`, and hoists
+  `id = msg.id - 16` before the switch; cases:
   - `0x0D`: value, optional min if `id > 4`, optional max if `id > 8`, clamp,
     notify `0x38D "ll"` with `(m_value, m_owner)` through `m_api`.
   - `0x387`: `m_CC=0`, copies the argument rect to normalised `m_rect` and to
@@ -121,27 +124,14 @@ stubs and the base destructor. Two module translation units (`0x0b/8447` x2):
 
 ## Residues
 
-1. **`ProcessMessage` 90.30 (915-byte reference body; same 915-byte body
-   size).** Every call, argument, register value, offset and handler is
-   present. Two compiler-generation differences remain:
-   - Both the reference and ours share the `0x38D` notification suffix from
-     `mov edx,[esi+4]` onward, but the canonical copy is on the other path:
-     the reference keeps the full tail in the later `0x38D` block (the `0x0D`
-     tail jumps forward to `0x100018c8`), while ours keeps it in the earlier
-     `0x0D` block (the `0x38D` tail jumps back to `0x100017f0`). The
-     instruction streams and split point (`push "ll"`) are identical; VC6's
-     cross-jump picked the other copy for our source shape. Reordering the
-     source cases, moving the destructor, and trying `/Oa`, `/G5`, `/Ob1`,
-     `/Ob2`, `/Ox` did not flip it; `/Gf` changed tail merging only by
-     pooling the string operands (wrong layout).
-   - `0x38B` register roles: reference keeps the owner vtable in `ebx`, the
-     received length in `edi` and the text pointer in `eax`, loading `*arg`
-     before the `&&` tests; ours uses `edi`/`eax`/`ebx` and sinks the length
-     load into the branch. Six source-shape variants (`arg++`, nested `if`,
-     local text pointer, direct argument, `dword` length, local event pointer)
-     compiled identically. Same pushes, offsets and call target.
-   No reference instruction or handler is missing; both points are compiler
-   tie-breaks.
+1. **`ProcessMessage` 100 (2026-12-17).** The typed
+   `WS_SPIN_MESSAGE_CURSOR` union restores the payload walk; `break;` in the
+   `0x0D` and `0x38D` notification cases makes the compiler keep the shared
+   tail in the later `0x38D` block as in the reference; and evaluating the
+   `0x38B` length before the `m_edit`/`m_owner` tests via
+   `if ((len = (long)cursor.string->length, (long)m_edit > 0 && m_owner))`
+   gives the reference `edi` length / `ebx` owner vtable / `eax` text-pointer
+   roles. The whole row is raw 100.00.
 2. **Rich/section residue.** The module objects match (`0x0b/8447` x2 and
    `0x0b/8168` x3), but the reference pulls 6 more C CRT objects
    (`0x0a/8168` 45 vs 39) and 1 more unmarked object, giving `.rdata`/`.data`/
@@ -161,8 +151,6 @@ stubs and the base destructor. Two module translation units (`0x0b/8447` x2):
 
 ## Next
 
-1. Residue-only: no missing bodies, handlers or data. A future pass would need
-   a source shape that reproduces the reference `0x0D`/`0x38D` canonical tail
-   and the `0x38B` register fixed point (`ebx` vtable / `edi` length / `eax`
-   text), plus the reference module object's CRT closure/emission order if
-   Rich and section parity are wanted.
+1. No open function rows. Only the Rich/section residue remains (CRT closure
+   and dead/inline COMDAT emission order); reccmp closure is complete at
+   100.00 / 100.00 with all 13 rows raw exact.

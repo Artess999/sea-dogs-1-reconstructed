@@ -128,20 +128,20 @@ dword WS_SPIN::ProcessMessage(MESSAGE * message)
         return (dword)-1;
 
     MESSAGE_HEAD msg = message->head;
-    MESSAGE_PAYLOAD * payload = (MESSAGE_PAYLOAD *)&message->reserved;
+    WS_SPIN_MESSAGE_CURSOR cursor = { &message->reserved };
     dword id = (dword)(msg.id - 16);
 
     switch ((long)msg.type)
     {
     case 0x0D:
     {
-        m_value = (long)payload->range.value;
+        m_value = (long)*cursor.words++;
 
         if (id > 4)
-            m_min = (long)payload->range.min;
+            m_min = (long)*cursor.words++;
 
         if (id > 8)
-            m_max = (long)payload->range.max;
+            m_max = (long)*cursor.words;
 
         if (m_value < m_min)
             m_value = m_min;
@@ -151,23 +151,23 @@ dword WS_SPIN::ProcessMessage(MESSAGE * message)
 
         (VAPI_EVENT_OF(m_api))(m_api, 0x38D, m_FC, m_id, "ll",
                               m_value, (dword)m_owner);
-        return 0;
+        break;
     }
 
     case 0x38B:
     {
-        long len = (long)payload->string.length;
+        long len;
 
-        if ((long)m_edit > 0 && m_owner)
+        if ((len = (long)cursor.string->length, (long)m_edit > 0 && m_owner))
             (VAPI_EVENT_OF(m_owner))(m_owner, 0x38B, (dword)m_edit,
-                                    (dword)-1, "s", len, payload->string.text);
+                                    (dword)-1, "s", len, cursor.string->text);
 
         Layout();
         return 0;
     }
 
     case 0x385:
-        m_flags = payload->word.word0;
+        m_flags = *cursor.words;
         m_flags = (m_flags & ~4) | 0x8000;
 
         (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_btnLeft, m_id, "l", m_flags);
@@ -186,8 +186,8 @@ dword WS_SPIN::ProcessMessage(MESSAGE * message)
 
     case 0x387:
         m_CC = 0;
-        m_rect = payload->rect.rect;
-        m_screenRect = payload->rect.rect;
+        m_rect = cursor.rect->rect;
+        m_screenRect = cursor.rect->rect;
 
         m_screenRect.left = m_screenRect.left * (float)m_screenW;
         m_screenRect.right = m_screenRect.right * (float)m_screenW;
@@ -199,13 +199,13 @@ dword WS_SPIN::ProcessMessage(MESSAGE * message)
         return 0;
 
     case 0x38A:
-        m_FC = payload->word.word0;
-        m_owner = (void *)payload->word.word1;
+        m_FC = cursor.words[0];
+        m_owner = (void *)cursor.words[1];
         return 0;
 
     case 0x38D:
     {
-        long delta = (long)payload->word.word0;
+        long delta = (long)*cursor.words;
 
         if (msg.command == m_btnLeft)
         {
@@ -223,7 +223,7 @@ dword WS_SPIN::ProcessMessage(MESSAGE * message)
 
         (VAPI_EVENT_OF(m_api))(m_api, 0x38D, m_FC, m_id, "ll",
                               m_value, (dword)m_owner);
-        return 0;
+        break;
     }
 
     case 0x38E:

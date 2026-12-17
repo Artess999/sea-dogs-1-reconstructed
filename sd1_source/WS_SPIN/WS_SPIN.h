@@ -11,6 +11,15 @@
 
 // The vapi event entry (slot 0xB8): cdecl, api as its first stack argument.
 
+// Typed cursor over the message payload starting at message->reserved.
+union WS_SPIN_MESSAGE_CURSOR
+{
+    dword *words;
+    MESSAGE_PAYLOAD_STRING *string;
+    MESSAGE_PAYLOAD_RECT *rect;
+    char *bytes;
+};
+
 // The v1 spin widget: a value with min/max, two arrow buttons and a lazily
 // created edit-string child. Object is 0x104 bytes.
 class WS_SPIN : public Entity
