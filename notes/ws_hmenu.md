@@ -136,6 +136,18 @@ carrying only `Floor`.
    call on a `this` already resident in `ebx`, with an extra pointer argument)
    matches its reference copy shape; this is VC6's register allocation across
    the `sub esp` split, not a statement or type difference in the function.
+   Compiler-source trace (`D:\msvc6-research\MSVC6-decomp`): the aggregate
+   argument becomes an IL `0x16a` block-copy (`reader_read_argument.c`),
+   lowered by `emit_string_block_op.c`/`emit_unrolled_move_step.c` into four
+   load/store pairs with four fresh temps; the member `this` copy is `0x15a`
+   from `reader_read_call.c` and the call argument cell is merged before the
+   callee cell, so the block-copy precedes the `this` temp. `local_color_registers.c`
+   / `select_local_register.c` rotate `ecx`/`edx` (`g_local_rotation_cursor`);
+   the reference's `ecx` reservation is what forces all four temps to `edx`.
+   The schedulers (`c2/sched/schedule_instructions.c`, `sched_list_schedule.c`)
+   only reorder after that. Also checked: RTM front-end (8168) gives the same
+   `0.9444` copy schedule; renaming params/locals (name-hash local order) has no
+   effect; `/Bk` keeps the C1XX IL temp files (`ex`/`gl`/`in`/`sy`) for inspection.
 3. **`f5` exact (100, 2026-12-17).** The move (0x200) and down (0x201) cases
    use a bounded `for (;;)` search: check `index >= m_count` at the top (set
    `index = -1` and break), then test the row box, otherwise `++index`. That
