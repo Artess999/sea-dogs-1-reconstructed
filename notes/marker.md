@@ -135,6 +135,14 @@ None. All 21 function rows and all three vtables are raw exact at 100.00%.
 
 ## Gotchas
 
+- **The folded Entity stub at 0x10001070 must keep the public survivor name
+  `?Execute@Entity@@UAEKK@Z`.** The four empty `ret 4` Entity methods fold at
+  one address; the PDB has four `S_GPROC32` records there, but the single
+  `S_PUB32` (which reccmp matches by `SYMBOL`) is `?Execute@Entity@@UAEKK@Z`.
+  Naming the marker `?Realize@Entity@@UAEKK@Z` makes the 0x10001070 row
+  unmatched (20/21) and both Entity vtables point at a "no orig" slot. A
+  rebuild can show the last procedure name as `Entity::LoadState` in the vtable
+  display; that is the procedure record, not the symbol the catalogue uses.
 - **A tail `jmp` can hide a function from the inventory.** The reference has
   **two** functions where `ref_inventory` reports one 79-byte body:
   `CreateEntity` (0x10001000, 32 bytes: `operator new`, null check, `mov
