@@ -429,6 +429,8 @@ target flag `/Ob2` (`notes/smoke.md`).
 
 `WaterTrail`: 47/47 at 92.51, `datacmp` 35 variables / 0 issues, `verexp` empty, all six vtables 100, Rich `COMPILER-MATCH`, audit clean in the module range (sole in-range span is the reference `BuildStrip` `int3` padding gap, documented; no inline asm). Thirty-one rows exact; sixteen rows are source-form/scheduling/register residues (`WATER_TRAIL_CORE::Update` 0.3130, `BuildStrip` 0.4804, `CreateEntity` 0.5647, `UpdateTrail` 0.6120, etc.). The three scalar deleting destructors are exact after adding `/Ob2` and restoring the reference five-TU split; flags `/Ow /Ob2` (`notes/watertrail.md`).
 
+`XWINDOWS` had its first pass: 38/38 at 95.49, `datacmp` 21 variables / 0 issues, `verexp` empty, all four vtables 100, Rich `COMPILER-MATCH`, module `.data` block byte-identical, audit clean in the module range. Twenty-nine rows exact; nine rows are compiler tie-breaks (`WS_BACKGROUND::QuadBand` 0.5135, `QuadInit` 0.6403, `XWINDOWS::ProcessMessage` 0.6423, `WS_LIST::f5` 0.8508, `MoveItem` 0.8571, `WS_BACKGROUND::Faces` 0.9130, `WS_LIST::ProcessMessage` 0.9248, `WS_BACKGROUND::ProcessMessage` 0.9443, `WS_LIST::Init` 0.9949 effective 1.0; `MoveItem` notes the reference's unreachable dead guard). Flags `/O2` plus `/Ow` (`notes/xwindows.md`).
+
 `ADDRESS_MAKER` is **closed**: 24/24, `reccmp --nolib` 100.00 / 100.00,
 `datacmp` 2 variables / 0 issues (`g_addrTypes`, `g_widget` both MATCH),
 `verexp` empty, all three vtables 100, Rich `LIB-DIFF` (module objects match;

@@ -107,7 +107,7 @@ first pass is not in this table: its residue and closure live in
 Priority inside a module: the largest effective deficits first, then markers and
 data needed by the diff, then everything else. An unmatched marker is debt.
 
-Regenerated 2026-12-17 with 72 catalogues in place. The CRT-body signature set
+Regenerated 2026-12-17 with 73 catalogues in place. The CRT-body signature set
 grows with every catalogue, so an uncatalogued target's module-code estimate
 shrinks toward its true prefix: the previous table (learned from `TOUCH` and the
 `WS_*` controls only) overestimated that prefix - `Blood` read 6384 B and led the
@@ -126,43 +126,42 @@ queue, then 2696 B before its first pass. `Fire2`, `EXPLOSION`, `Fire_Candle2`,
 `notes/fountain.md`, `notes/l_flare.md`, `notes/address_maker.md`,
 `notes/fish.md`, `notes/ws_slider.md`, `notes/ws_spin.md`,
 `notes/tornado.md`, `notes/demologic.md`, `notes/BALLISTIC.md`,
-`notes/Lightning.md`, `notes/EXPLOSION_X.md`, `notes/shelf.md`, `notes/FORT.md`, `notes/smoke.md`, `notes/rain.md`, `notes/fall.md`, `notes/ws_list.md`, `notes/drunkard.md` and `notes/cinemasun.md`, `notes/wspopup.md`, `notes/cam_twn.md`, `notes/twn_fontoms.md`, `notes/island.md`, `notes/tacticlogic.md`, `notes/damage.md`, `notes/alphablender.md`, `notes/sea.md`, `notes/fort_cannon.md` and `notes/abordage_loader.md`), with `notes/sun.md`, `notes/flag.md`, `notes/plane.md` and `notes/watertrail.md` added, so `XWINDOWS` now leads it.
+`notes/Lightning.md`, `notes/EXPLOSION_X.md`, `notes/shelf.md`, `notes/FORT.md`, `notes/smoke.md`, `notes/rain.md`, `notes/fall.md`, `notes/ws_list.md`, `notes/drunkard.md` and `notes/cinemasun.md`, `notes/wspopup.md`, `notes/cam_twn.md`, `notes/twn_fontoms.md`, `notes/island.md`, `notes/tacticlogic.md`, `notes/damage.md`, `notes/alphablender.md`, `notes/sea.md`, `notes/fort_cannon.md` and `notes/abordage_loader.md`), with `notes/sun.md`, `notes/flag.md`, `notes/plane.md`, `notes/watertrail.md` and `notes/xwindows.md` added, so `VideoCamera` now leads it.
 The generator is the order, not a stored copy of it.
 
 | # | target | own code B | .text B | .data B | units | state |
 |---:|---|---:|---:|---:|---:|---|
-| 1 | `XWINDOWS` | 11960 | 32768 | 4096 | 4 | open |
-| 2 | `VideoCamera` | 12239 | 36864 | 9056 | 4 | open |
-| 3 | `CHARACTER_EDITOR` | 12672 | 32768 | 8408 | 5 | open |
-| 4 | `SKIP_TIME` | 13164 | 36864 | 10680 | 4 | open |
-| 5 | `MAN` | 15247 | 45056 | 9624 | 5 | open |
-| 6 | `ACTION_EDITOR` | 15632 | 32768 | 8192 | 5 | open |
-| 7 | `DIALOG_TERMINAL` | 16233 | 45056 | 10328 | 5 | open |
-| 8 | `zombi` | 16476 | 45056 | 9656 | 4 | open |
-| 9 | `TARGET` | 16779 | 49152 | 222936 | 8 | open |
-| 10 | `Cinema` | 16808 | 45056 | 9676 | 1 | open |
-| 11 | `FANTOMS` | 16865 | 45056 | 10680 | 5 | open |
-| 12 | `TOOLS_SHIPEDITOR` | 16908 | 57344 | 234488 | 6 | open |
-| 13 | `QUEST_EDITOR` | 17244 | 36864 | 8312 | 5 | open |
-| 14 | `TOOLS_TACTIC` | 17548 | 49152 | 12760 | 5 | open |
-| 15 | `land_sector` | 17771 | 53248 | 10552 | 5 | open |
-| 16 | `nsea` | 19500 | 36864 | 4096 | 3 | open |
-| 17 | `CAMERA_FOLLOW` | 19680 | 45056 | 9464 | 4 | open |
-| 18 | `INTRODUCTION_NEW` | 22448 | 49152 | 151896 | 14 | open |
-| 19 | `INTRODUCTION` | 23060 | 49152 | 151896 | 14 | open |
-| 20 | `SQUAD_CONTROL` | 24320 | 53248 | 11480 | 11 | open |
-| 21 | `Boarding` | 27520 | 57344 | 10424 | 11 | open |
-| 22 | `SAIL` | 28428 | 61440 | 25912 | 8 | open |
-| 23 | `CANNON` | 31100 | 65536 | 10968 | 7 | open |
-| 24 | `NAVIGATOR` | 47327 | 77824 | 16536 | 13* | open |
-| 25 | `CORE` | 56844 | 90112 | 98200 | 9 | open |
-| 26 | `RANSACK` | 57804 | 90112 | 163288 | 18* | open |
-| 27 | `SHIP` | 62463 | 106496 | 12152 | 9 | open |
-| 28 | `MAP` | 68332 | 106496 | 374664 | 17 | open |
-| 29 | `TOWN` | 70124 | 102400 | 164536 | 19 | open |
-| 30 | `MENU` | 72324 | 102400 | 165144 | 23 | open |
-| 31 | `STATUS` | 76604 | 114688 | 167096 | 20 | open |
-| 32 | `ENGINE` | 154500 | 196608 | 5711956 | 41* | open |
+| 1 | `VideoCamera` | 12239 | 36864 | 9056 | 4 | open |
+| 2 | `CHARACTER_EDITOR` | 12672 | 32768 | 8408 | 5 | open |
+| 3 | `SKIP_TIME` | 13164 | 36864 | 10680 | 4 | open |
+| 4 | `MAN` | 15247 | 45056 | 9624 | 5 | open |
+| 5 | `ACTION_EDITOR` | 15632 | 32768 | 8192 | 5 | open |
+| 6 | `DIALOG_TERMINAL` | 16233 | 45056 | 10328 | 5 | open |
+| 7 | `zombi` | 16476 | 45056 | 9656 | 4 | open |
+| 8 | `TARGET` | 16779 | 49152 | 222936 | 8 | open |
+| 9 | `Cinema` | 16808 | 45056 | 9676 | 1 | open |
+| 10 | `FANTOMS` | 16865 | 45056 | 10680 | 5 | open |
+| 11 | `TOOLS_SHIPEDITOR` | 16908 | 57344 | 234488 | 6 | open |
+| 12 | `QUEST_EDITOR` | 17244 | 36864 | 8312 | 5 | open |
+| 13 | `TOOLS_TACTIC` | 17548 | 49152 | 12760 | 5 | open |
+| 14 | `land_sector` | 17771 | 53248 | 10552 | 5 | open |
+| 15 | `nsea` | 19500 | 36864 | 4096 | 3 | open |
+| 16 | `CAMERA_FOLLOW` | 19680 | 45056 | 9464 | 4 | open |
+| 17 | `INTRODUCTION_NEW` | 22448 | 49152 | 151896 | 14 | open |
+| 18 | `INTRODUCTION` | 23060 | 49152 | 151896 | 14 | open |
+| 19 | `SQUAD_CONTROL` | 24320 | 53248 | 11480 | 11 | open |
+| 20 | `Boarding` | 27520 | 57344 | 10424 | 11 | open |
+| 21 | `SAIL` | 28428 | 61440 | 25912 | 8 | open |
+| 22 | `CANNON` | 31100 | 65536 | 10968 | 7 | open |
+| 23 | `NAVIGATOR` | 47327 | 77824 | 16536 | 13* | open |
+| 24 | `CORE` | 56844 | 90112 | 98200 | 9 | open |
+| 25 | `RANSACK` | 57804 | 90112 | 163288 | 18* | open |
+| 26 | `SHIP` | 62463 | 106496 | 12152 | 9 | open |
+| 27 | `MAP` | 68332 | 106496 | 374664 | 17 | open |
+| 28 | `TOWN` | 70124 | 102400 | 164536 | 19 | open |
+| 29 | `MENU` | 72324 | 102400 | 165144 | 23 | open |
+| 30 | `STATUS` | 76604 | 114688 | 167096 | 20 | open |
+| 31 | `ENGINE` | 154500 | 196608 | 5711956 | 41* | open |
 
 ## Rules
 
@@ -260,6 +259,7 @@ reccmp, never assumed from the decompilation.
 
 | target | open rows |
 |---|---|
+| `XWINDOWS` | 95.49 / 95.49, 38/38: 29 rows + 4 vtables exact; 9 compiler tie-break residues: `WS_BACKGROUND::QuadBand` 0.5135, `QuadInit` 0.6403, `XWINDOWS::ProcessMessage` 0.6423, `WS_LIST::f5` 0.8508, `MoveItem` 0.8571 (reference has unreachable dead guard), `WS_BACKGROUND::Faces` 0.9130, `WS_LIST::ProcessMessage` 0.9248, `WS_BACKGROUND::ProcessMessage` 0.9443, `WS_LIST::Init` 0.9949 (effective 1.0); 21 globals MATCH, module `.data` block byte-identical, Rich `COMPILER-MATCH`, audit clean (`notes/xwindows.md`) |
 | `WaterTrail` | 92.51 / 92.51, 47/47: 31 rows + 6 vtables exact; 16 source-form/scheduling/register residues incl. documented `BuildStrip` `int3` caveat (no inline asm; reference debug trap omitted) - `WATER_TRAIL_CORE::Update` 0.3130, `BuildStrip` 0.4804, `CreateEntity` 0.5647, `UpdateTrail` 0.6120, `TRAIL_POINT::Append` 0.7513, `TRAIL_POINT::Reset` 0.7791, `ProjectVertexE00` 0.8117, `Init` 0.8320, `ProcessMessage` 0.8362, `TRAIL_PARTICLE::Render` 0.8856, `TRAIL_PARTICLE::Update` 0.8942, `Realize` 0.8947, `ClipPolygon` 0.8958, `ResetTrail` 0.9310, `Spawn` 0.9683, `f4` 0.9942; scalar deleting destructors exact via `/Ob2` + 5-TU split, 35 globals MATCH, Rich `COMPILER-MATCH`, audit clean (`notes/watertrail.md`) |
 | `PLANE` | 93.08 / 93.08, 43/43: 28 rows raw-exact + `HandleCommand2000` effective 1.0 (raw 0.9038) + 4 vtables exact; 14 compiler allocation/order tie-break residues: `AdvanceGroupOrder` 0.4588, `IsHostile` 0.5041, `SetShipOrder` 0.5277, `UpdateFleetOrders` 0.7294, `GetGroupRatio` 0.7703, `BuildTargeters` 0.8087, `ChooseShipOrder` 0.8167, `ProcessMessage` 0.8256, `EvaluateOrders` 0.8412, `UpdateTactics` 0.9293, `PLANE_IDF::Open` 0.9444, `ProcessEngagements` 0.9474, `Init` 0.9584, `UpdateShipEffects` 0.9630; 26 globals + 26 strings MATCH, module `.data` block byte-identical, Rich `LIB-DIFF` (CRT closure), audit clean (`notes/plane.md`) |
 | `FLAG` | 91.03 / 91.03, 24/24: 6 register/stack/scheduling/source-shape residues - `Init` 0.7586, `RebuildMesh` 0.6644, `f4` 0.7020, `Render` 0.4341, `FLAG_AddVectors` 0.7308, `ProcessMessage` 0.5581; 18 rows + 3 vtables exact; 1 global + 2 strings MATCH, module `.data` block byte-identical, `.rdata` equal size (literal order differs), Rich `COMPILER-MATCH`, audit clean (`notes/flag.md`) |
