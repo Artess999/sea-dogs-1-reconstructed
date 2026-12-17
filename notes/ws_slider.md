@@ -194,3 +194,33 @@ and `WS_SLIDER.cpp`.
    a source shape that reproduces the reference `Realize` register fixed point
    (`ebx` offset / `edx` x / `edi` zone) and the `Draw` bar-bottom spill point.
    Both are compiler tie-breaks; functional identity is complete.
+
+## Compiler-source hints (MSVC6-decomp, 2026-12-17)
+
+The remaining `Realize` and `Draw` differences are compiler mechanics, and
+`D:\msvc6-research\MSVC6-decomp` explains why statement spelling matters:
+
+- `c2/regalloc/build_live_ranges.c` sets `web->tie = tuple_ordinal` while
+  walking blocks/tuples backwards; `insert_live_range_by_priority.c` queues
+  ranges by `priority` then `tie`. Statement/expression order changes those
+  ties and therefore register roles (the `Realize` preamble reorder).
+- `choose_register_for_live_range.c` picks the cheapest register in
+  `g_class_register_order` after adding neighbor preferences
+  (`add_register_preference.c`, `score_live_ranges.c`,
+  `propagate_colour_to_neighbours.c`). `coalesce_copy_live_ranges.c` merges
+  copies only under its refcount/intervening-def/type-size conditions.
+  `expand_div_by_constant.c` inserts temporary copies and register candidates
+  for `offset / 80`; the reference's `mov ecx,ebx` is a surviving copy/edge
+  range from that preference network, while our range gets colored `ecx`
+  directly. This points to a source shape/IR copy structure, not merely
+  relocating the assignment lines, as the remaining blocker.
+- `c2/lower/pass_if_convert.c` + `try_if_convert_diamond.c` +
+  `common/select_is_profitable.c` explain the branchless `setl`/mask forms
+  produced by `if`/`else` `zone` variants versus the reference's branchy
+  `jge / xor / jmp / mov`. The reference diamond was not if-converted.
+- For `Draw`, `c2/frame/pack_frame_locals.c` + `pack_stack_slots.c` sort
+  stack slots by density (`refs * 1000 / size`, `sort_stack_slots_by_density.c`)
+  once local bytes exceed `0x80`; `count_stack_object_references.c` and
+  `order_stack_object.c` set those counts. Changing `bar.top` to a read changes
+  the struct field reference counts, which permutes the 16-byte `r`/`bar`/
+  `knob` slots exactly as observed.
