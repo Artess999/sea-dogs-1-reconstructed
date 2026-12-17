@@ -1,15 +1,18 @@
 # TOUCH — pilot record
 
-Status: **IN PROGRESS** (2026-12-13). The module is catalogued and builds; 9/9
-module functions are implemented, 8 exact, one aligned (Realize), both vtables
-match, and `.text` plus the Rich set are identical to the reference;
-`TOUCH::ProcessMessage` is 93.43 and is the only row below 100.
+Status: **CLOSED** (2026-12-17). 9/9 module functions are implemented and
+matched, `reccmp --nolib` reads Accuracy **100.00%**, Progress **100.00%**,
+Implemented **9/9** (raw sum 9.0000). Both vtables are 100%, `.text`
+(`0x4322`), `.rdata` (`0x85e`) and `.data` (`0xd00`) equal the reference,
+`.reloc` is `0x53c` against `0x540`, the Rich set including counts is identical
+(`COMPILER-MATCH`), and the PE structural audit is clean (`gap-unexplained` 0,
+0 strong structure-only starts).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.27%**, Progress **99.27%**, Implemented 9/9 |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 9/9 |
 | `datacmp --all` | 0 issues |
 | analysis vs accepted `.text` | 0x4322 both, and equal to the reference |
 | toolchain | VS6 SP3 (`C2` 12.00.8447, `C1`/`C1XX` 12.00.8472) + RTM `VC98\LIB`, `/ML`; **Rich identical including counts** (38 / 1 / 39 / 3 / 1 / 9 / 3), `COMPILER-MATCH`, no ref-only/ours-only |
@@ -30,7 +33,7 @@ the shared `Entity` base bodies in the two adjacent tables at `0x10006098`
 | 0x100010d0 | slot 0, `Entity::Delete` | `?Delete@Entity@@UAEKK@Z` | 100 |
 | 0x100010f0 | `Entity::Init` | `?Init@Entity@@UAEKPAX@Z` | 100 |
 | 0x10001100 | `ret 4`, returns 0 (shared by `Execute`/`Realize`/`ProcessMessage`/`LoadState`) | `?LoadState@Entity@@UAEKK@Z` | 100 |
-| 0x10001110 | `TOUCH::ProcessMessage` | `?ProcessMessage@TOUCH@@UAEKPAUMESSAGE@@@Z` | 93.43 |
+| 0x10001110 | `TOUCH::ProcessMessage` | `?ProcessMessage@TOUCH@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x100011f0 | `TOUCH::Realize` | `?Realize@TOUCH@@UAEKK@Z` | 100 effective |
 
 ## Contract facts proved by TOUCH
@@ -101,27 +104,30 @@ both vtables are 100% and `.text` is `0x4322`. Do not reorder the shared
 
 ## Residues
 
-1. **`TOUCH::ProcessMessage` 0.9343.** The reference has a `0x10` frame with
-   two dead stores (`id` at `[esp+8]`, `source` at `[esp+0x10]`), then loads
-   `id`, `type`, `source`, `command` before the type test. The natural
-   `MESSAGE_HEAD msg = message->head;` copy reproduces the frame, the stores and
-   the load order exactly. The only remaining difference is the **`push edi`**:
-   the reference shrinks the save into the non-null path (after
-   `test eax,eax; jne`); our VC6 build saves edi in the prologue and pops it on
-   the null path. The body from `mov ecx,eax` onward matches.
+1. **`TOUCH::ProcessMessage` exact (2026-12-17).** The reference has a `0x10`
+   frame with two dead stores (`id` at `[esp+8]`, `source` at `[esp+0x10]`),
+   then loads `id`, `type`, `source`, `command` before the type test. The
+   `MESSAGE_HEAD msg = message->head;` copy reproduces the frame, stores and
+   load order. The last residue was the **`push edi`** placement: the reference
+   shrinks the save into the non-null path (after `test eax,eax; jne`), while an
+   early `if (type != 0x15) return 1;` plus a `return 1;` inside the search
+   loop made VC6 save edi in the prologue. Rewriting the body as one positive
+   guard and one return restored the shrink-wrapped save and the reference pop
+   order:
+   `if (type == 0x15) { switch (command) { ... } } return 1;`, with `break;`
+   (not `return 1;`) in the search loop. `ProcessMessage` then matched 100.00%
+   (`0x4322` `.text` on both sides) and the module closed.
 
    Toolchain witness (2026-12-13): the Rich table was read the wrong way
-   round. Build **8168** entries are the **CRT objects** (no service pack
-   rebuilt `VC98\LIB`); the module's own object carries **`0x0b/8447`**, the
-   VS6 **SP3** back end. Building with SP3 (`C2` 12.00.8447, `C1`/`C1XX`
-   12.00.8472, the rest RTM) makes the Rich **keys** identical
-   (`COMPILER-MATCH`). The last C object was the CRT's default `DllMain`: our
-   custom `DllMain` replaced it and imported `DisableThreadLibraryCalls`
-   itself. Removing it links the CRT default and makes the **whole Rich set,
-   including counts**, identical (38 / 1 / 39 / 3 / 1 / 9 / 3). The score is
-   unchanged, so the hoisted `push edi` is source shape, not a compiler
-   difference. The last `.text` bytes were not a CRT build difference either:
-   they were linker alignment padding, fixed by definition order (above).
+round. Build **8168** entries are the **CRT objects** (no service pack
+rebuilt `VC98\LIB`); the module's own object carries **`0x0b/8447`**, the
+VS6 **SP3** back end. Building with SP3 (`C2` 12.00.8447, `C1`/`C1XX`
+12.00.8472, the rest RTM) makes the Rich **keys** identical
+(`COMPILER-MATCH`). The last C object was the CRT's default `DllMain`: our
+custom `DllMain` replaced it and imported `DisableThreadLibraryCalls`
+itself. Removing it links the CRT default and makes the **whole Rich set,
+including counts**, identical (38 / 1 / 39 / 3 / 1 / 9 / 3). The last `.text`
+bytes were linker alignment padding, fixed by definition order (above).
 
 ## Vtable: fixed
 

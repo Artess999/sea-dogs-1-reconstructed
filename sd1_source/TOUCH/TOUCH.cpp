@@ -52,19 +52,15 @@ dword TOUCH::Realize(dword delta)
 dword TOUCH::ProcessMessage(MESSAGE * message)
 {
     if (!message)
-    {
         return 0;
-    }
-    else
+
+    MESSAGE_HEAD msg = message->head;
+
+    dword type = msg.type;
+    dword command = msg.command;
+
+    if (type == 0x15)
     {
-        MESSAGE_HEAD msg = message->head;
-
-        dword type = msg.type;
-        dword command = msg.command;
-
-        if (type != 0x15)
-            return 1;
-
         switch (command)
         {
         case 1:
@@ -83,14 +79,14 @@ dword TOUCH::ProcessMessage(MESSAGE * message)
                 {
                     --m_count;
                     m_items[i] = m_items[m_count];
-                    return 1;
+                    break;
                 }
             }
             break;
         }
         }
-        return 1;
     }
+    return 1;
 }
 
 
