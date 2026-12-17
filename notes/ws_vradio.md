@@ -1,19 +1,19 @@
 # WS_VRADIO — first round record
 
-Status: **IN PROGRESS** (2026-12-13). 13 module functions, all implemented,
-Accuracy **98.48%**, Progress **98.48%**; `datacmp` 0 issues (1 variable,
+Status: **IN PROGRESS** (2026-12-17). 13 module functions, all implemented,
+Accuracy **98.77%**, Progress **98.77%**; `datacmp` 0 issues (1 variable,
 matched); both vtables 100; `.text` `0x5542`, equal to the reference; Rich set
-identical including counts (`COMPILER-MATCH`). `DrawList`, `f5` and `Layout` are
-exact. Residues: `Init` 0.9527 and `ProcessMessage` 0.8501.
+identical including counts (`COMPILER-MATCH`). `DrawList`, `f5`, `Layout` and
+`Init` are exact. The one residue is `ProcessMessage` 0.8402.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.48%**, Progress **98.48%**, Implemented 13/13 |
+| `reccmp --nolib` | Accuracy **98.77%**, Progress **98.77%**, Implemented 13/13 |
 | `datacmp --all` | 0 issues, 1 variable (`g_widget`, matched) |
 | analysis vs accepted `.text` | `0x5542` both, and `0x5542` in the reference |
-| toolchain | VS6 SP3 (`C2` 12.00.8447, `C1`/`C1XX` 12.00.8472) + RTM `VC98\LIB`, `/ML`; Rich identical including counts (39 / 1 / 45 / 3 / **2** / 9 / 3) |
+| toolchain | VS6 SP3 (`C2` 12.00.8447, `C1`/`C1XX` 12.00.8472) + RTM `VC98\LIB`, `/ML`; target flag `/Ow`; Rich identical including counts (39 / 1 / 45 / 3 / **2** / 9 / 3) |
 
 ## Inventory
 
@@ -31,10 +31,10 @@ ProcessMessage, slot 5, Layout), so the port is a diff of the two modules.
 | 0x100010b0 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
 | 0x100010c0 | `ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | 100 |
 | 0x100010d0 | `Delete` | `?Delete@Entity@@UAEKK@Z` | 100 |
-| 0x100010f0 | `Init` (545 B) | `?Init@WS_VRADIO@@UAEKPAX@Z` | 95.27 |
+| 0x100010f0 | `Init` (545 B) | `?Init@WS_VRADIO@@UAEKPAX@Z` | 100 |
 | 0x10001320 | draw list (401 B) | `?DrawList@WS_VRADIO@@QAEXXZ` | 100 |
 | 0x100014c0 | slot 4 | `?f4@WS_VRADIO@@UAEKKK@Z` | 100 |
-| 0x100014d0 | `ProcessMessage` (1228 B) | `?ProcessMessage@WS_VRADIO@@UAEKPAUMESSAGE@@@Z` | 85.01 |
+| 0x100014d0 | `ProcessMessage` (1228 B) | `?ProcessMessage@WS_VRADIO@@UAEKPAUMESSAGE@@@Z` | 84.02 |
 | 0x100019d0 | slot 5, click select (224 B) | `?f5@WS_VRADIO@@UAEKKKK@Z` | 100 |
 | 0x10001ab0 | layout of row `index` (215 B) | `?Layout@WS_VRADIO@@QAEXJ@Z` | 100 |
 
@@ -61,16 +61,19 @@ ProcessMessage, slot 5, Layout), so the port is a diff of the two modules.
 
 ## Residues
 
-1. **`WS_VRADIO::ProcessMessage` 0.8501.** Same class as `WS_VCHECK`'s: the
-   local frame sits 4 bytes low (header copy at `esp+0x0C`/`0x18`/`0x1C` where
-   the reference has `0x10`/`0x1C`/`0x20`, and `size[2]` at `0x0C` against
-   `0x10`), and `0x38B` shows the scheduler differences already documented for
-   `WS_VCHECK` (the `len >= 0x40` clamp against the `memset`, the `g_widget`
-   load, the `m_flags` byte/dword choice). Shapes tried: the string buffer
-   declared after the header copy (no change), `long len` hoisted to function
-   scope (no change). The same residue is unsolved in `WS_VCHECK`.
-2. **`WS_VRADIO::Init` 0.9527.** The three call-setup hoists documented for
-   `WS_VCHECK::Init`; the rest of the body matches.
+1. **`WS_VRADIO::ProcessMessage` 0.8402.** Same class as `WS_VCHECK`'s
+   frame/scheduler tie-breaks (local frame/header-copy slots, `size[2]` slot,
+   `0x38B` clamp/`memset`/`g_widget`/`m_flags` order). Under the reference
+   target flag `/Ow` the body is 0.8402 (98.48% target score before `/Ow` had
+   `Init` 0.9527 and `ProcessMessage` 0.8501); the same source in `WS_VCHECK`
+   closed after moving `long size[2]` before `head` and naming the `0x38F`
+   flag, which has not been ported to this variant yet.
+
+Closed by target flag `/Ow` (2026-12-17): `WS_VRADIO::Init` reaches 148/148
+instructions (was 141/148). The call-setup hoists around the `v13(0)`, `v62`
+and `v16` calls now match the reference; the target row gains `/Ow`, matching
+`WS_VCHECK`. `.text` stays `0x5542`, both vtables and the Rich count stay
+identical.
 
 ## CRT rows
 

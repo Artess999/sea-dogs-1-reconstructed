@@ -1649,7 +1649,7 @@
       "WS_VRADIO_EXPORTS"
     ],
     "libs": [],
-    "cflags": [],
+    "cflags": ["/Ow"],
     "ldflags": []
   },
   "WSPOPUP": {
