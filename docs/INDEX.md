@@ -441,6 +441,8 @@ target flag `/Ob2` (`notes/smoke.md`).
 
 `VideoCamera` had its first pass and a rework pass: 32/32 at 91.39 (rework closed `VIDEO_AVI::Open` 57.62->100, `ProcessMessage` 52.43->59.28, `Frame` 11.33->31.52, `Realize` 29.32->32.86, `f5` 65.39->66.11), `datacmp` 27 variables / 0 issues, `verexp` empty, all five vtables 100, Rich `COUNT-DIFF` (unmarked CRT closure only), module `.data` block byte-identical, audit clean. Twenty-seven rows exact; five source-shape residues (`VIDEO_AVI::Frame` 0.3152 — reference `Frame` is inline asm copied from PotC/DR8 `VideoWriter.cpp`, forbidden to reproduce; `Realize` 0.3286, `Collide` 0.3462, `ProcessMessage` 0.5928, `f5` 0.6611). Flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`, `vfw32.lib` (`notes/videocamera.md`).
 
+`CHARACTER_EDITOR` had its first pass: 44/44 at 98.80, `datacmp` 185 variables / 0 issues, `verexp` empty, all five vtables 100, Rich `LIB-DIFF` (ref-only CRT product 12/7291), audit clean in the module range. Thirty-eight rows exact; six compiler tie-breaks (`CHARACTER_TIME` ctor 0.7901, `CalcExperience` 0.9189, `SerializeData` 0.9239, `DeserializeData` 0.9279, `SaveCharacter` 0.9308, `Init` 0.9803). Flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow` (`notes/character_editor.md`).
+
 `ADDRESS_MAKER` is **closed**: 24/24, `reccmp --nolib` 100.00 / 100.00,
 `datacmp` 2 variables / 0 issues (`g_addrTypes`, `g_widget` both MATCH),
 `verexp` empty, all three vtables 100, Rich `LIB-DIFF` (module objects match;
