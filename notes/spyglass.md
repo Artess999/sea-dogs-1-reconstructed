@@ -1,18 +1,18 @@
 # SPYGLASS - spyglass ocean overlay entity
 
-Status: **IN PROGRESS** (2026-12-14). First pass done: **18/18** module bodies
+Status: **IN PROGRESS** (2026-12-17). First pass done: **18/18** module bodies
 implemented and matched, `datacmp` 0 variable / 0 issues, `verexp` empty, all
 three vtables 100, Rich set identical (`COMPILER-MATCH`), PE audit clean in the
-module range. Thirteen rows are exact; `~SPYGLASS` and `f5` are effective 100;
-the three effective open rows are compiler generation tie-breaks (`Init`
-92.34, `f4` 97.56, `BuildOcean` 85.14), with no statement, call or handler
-missing.
+module range. Sixteen rows are exact; the two open rows are compiler generation
+tie-breaks (`Init` 94.47, `BuildOcean` 85.14), with no statement, call or
+handler missing. `f4`, `f5` and `~SPYGLASS` closed to raw 100 when the target
+flags gained `/Ow`.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.61%**, Progress **98.61%**, Implemented 18/18 (raw sum 17.669798, effective sum 17.750365) |
+| `reccmp --nolib` | Accuracy **98.87%**, Progress **98.87%**, Implemented 18/18 (raw sum 17.796032, effective sum 17.796032) |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
@@ -20,7 +20,7 @@ missing.
 | `.rdata` | `0x8e1` on both sides |
 | `.data` | `0xd40` on both sides; module data blocks now in the reference order and bytes |
 | `.reloc` | ref `0x584`, ours `0x580` |
-| toolchain | VS6 **SP3** (`0x0b/8447` module objects, **two** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`; target flags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy` (see Toolchain), Rich identical including counts, `COMPILER-MATCH` |
+| toolchain | VS6 **SP3** (`0x0b/8447` module objects, **two** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`; target flags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow` (see Toolchain), Rich identical including counts, `COMPILER-MATCH` |
 | analysis parity | `.text` `0x4a92` on both accepted and analysis builds |
 
 ## Inventory
@@ -43,11 +43,11 @@ prefix `0x10001000..0x10001a4b`; `0x10001a50` is `??3` (operator delete).
 | 0x10001130 | `ret 4`, returns 0 (base Realize/ProcessMessage share one body) | `?ProcessMessage@SPYGLASS_BASE@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x10001140 | `mov eax,1; ret 8` | `?f4@SPYGLASS_BASE@@UAEKKK@Z` | 100 |
 | 0x10001150 | `CreateEntity`: `new 0xE40`, base ctor, derived vptr | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
-| 0x10001180 | SPYGLASS scalar deleting destructor (inline dtor) | `??_ESPYGLASS@@UAEPAXI@Z` | 0.9259 (effective 100) |
-| 0x100011e0 | `Init` (839 B) | `?Init@SPYGLASS@@UAEKPAX@Z` | 92.34 |
-| 0x10001530 | `f4` - draw pass (368 B) | `?f4@SPYGLASS@@UAEKKK@Z` | 97.56 |
+| 0x10001180 | SPYGLASS scalar deleting destructor (inline dtor) | `??_ESPYGLASS@@UAEPAXI@Z` | 100 |
+| 0x100011e0 | `Init` (839 B) | `?Init@SPYGLASS@@UAEKPAX@Z` | 94.47 |
+| 0x10001530 | `f4` - draw pass (368 B) | `?f4@SPYGLASS@@UAEKKK@Z` | 100 |
 | 0x100016a0 | `ProcessMessage` (60 B) | `?ProcessMessage@SPYGLASS@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x100016e0 | `f5` - key handler (629 B) | `?f5@SPYGLASS@@UAEKKKK@Z` | 0.9935 (effective 100) |
+| 0x100016e0 | `f5` - key handler (629 B) | `?f5@SPYGLASS@@UAEKKKK@Z` | 100 |
 | 0x10001960 | `BuildOcean` - 32-segment fan (236 B) | `?BuildOcean@SPYGLASS@@QAEXMMM@Z` | 85.14 |
 
 Three tables, contiguous at `0x100060a0`, `0x100060cc`, `0x100060f0`:
@@ -70,12 +70,14 @@ identical `"f"` literals inside `f5` collapse to one block and the A/D branches
 tail-merge. The reference has four separate `66 00 00 00` string blocks (one per
 event call) and unmerged branches. The target flags therefore replace `/O2` by
 resetting with `/Od` and re-enabling the same optimization set without `/Gf`:
-`/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy` (the last `/Gy` reproduces the reference's
-COMDAT folding of the base Realize/ProcessMessage pair and the exact `.text`
-layout). The compiler prints the expected D4025 override notes and the one
-C4305 note for the reference's `m_zoom -= 0.005` double literal. The Rich table
-stays `COMPILER-MATCH`, `.text`/`.rdata`/`.data` sizes equal the reference,
-and the four `"f"` literals now sit at the reference addresses
+`/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow` (`/Gy` reproduces the reference's COMDAT
+folding of the base Realize/ProcessMessage pair and the exact `.text` layout;
+`/Ow` enables the alias-free load/vtable scheduling the reference uses in `f4`
+and `f5`, closing both rows and the inline destructor to 100). The compiler
+prints the expected D4025 override notes and the one C4305 note for the
+reference's `m_zoom -= 0.005` double literal. The Rich table stays
+`COMPILER-MATCH`, `.text`/`.rdata`/`.data` sizes equal the reference, and the
+four `"f"` literals now sit at the reference addresses
 `0x1000704c..0x1000705b` after `"camera_follow"` and `"opocean2.tf"`.
 
 ## Object layout (0xE40)
@@ -190,31 +192,28 @@ integer rect at `+0x30..+0x3F`, byte flag at `+0x5C`. `SPYGLASS_CAMERA` is the
 
 ## Residues
 
-1. **`~SPYGLASS` raw 0.9259 (effective 100).** One scheduling difference: the
-   derived vptr store and `mov eax,[ecx]`/`push 0` order inside the inline
-   destructor; every instruction and call is present.
-2. **`Init` 92.34.** All statements, the 0x84-byte frame, local offsets and
-   calls match. Differences are register-role tie-breaks: the reference uses
-   `edi` for -1 and `ebx` for the screen width in the `v29` branch, ours swaps
-   them; the `camera_follow` argument-push/vtable-load ordering and the view
-   descriptor store schedule differ by a few positions.
-3. **`f5` raw 0.9935 (effective 100).** One instruction-placement difference:
-   our `m_skip = 1` store lands one instruction before `mov ecx,[eax]`, the
-   reference one instruction after it. All four string operands, branches,
-   descriptor calls, zoom math and event arguments match.
-4. **`BuildOcean` 85.14.** Same induction anchor (`record + 0x14`), same
+1. **`Init` 94.47.** All statements, the 0x84-byte frame, local offsets and
+   calls match; `/Ow` also improved this row from 92.34. Differences are
+   register-role tie-breaks: the reference uses `edi` for -1 and `ebx` for the
+   screen width in the `v29` branch, ours swaps them; the `camera_follow`
+   argument-push/vtable-load ordering and the view descriptor store schedule
+   differ by a few positions.
+2. **`BuildOcean` 85.14.** Same induction anchor (`record + 0x14`), same
    constants and trig sequence, same 32-record fan. Differences are scheduler
    placement of the `back = 0xFF000000` stores and the angle `fstp`/`fcos`
    relative to the vertex constant stores, and the reuse of `ebp` for `cx`/`cy`
    at the end of the record.
-5. **`f4` 97.56.** Flags update and service vtable load/store order in the
-   equal branch, and `m_0C &= ~0x10` load order; all render states, draws and
-   loop calls match instruction for instruction.
-6. **Folded base stubs / `.reloc`.** The five folded Entity base bodies are
+3. **Folded base stubs / `.reloc`.** The five folded Entity base bodies are
    permuted in our link order (our f5 is at 0x10001050, f4 0x10001060, scalar
    deleting destructor 0x10001070, Init 0x10001090, ProcessMessage
    0x100010a0 against the reference's destructor/Init/f4/ProcessMessage/f5
    order). `.text` size is equal; `.reloc` is `0x580` against `0x584`.
+
+Closed by target flag `/Ow` (2026-12-17): `SPYGLASS::f4` reaches 123/123
+instructions (the reference hoists the `m_service` load and the f4 equal-branch
+vtable load across the `m_0C` store and clears `m_0C` before the first `v27`
+call); `f5` reaches raw 100 and the inline scalar deleting destructor reaches
+raw 100 under the same alias assumption.
 
 ## Missed-method audit
 
