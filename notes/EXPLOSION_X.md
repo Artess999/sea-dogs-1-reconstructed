@@ -3,19 +3,19 @@
 Status: **IN PROGRESS** (2026-12-17). First pass done: **46/46** module bodies
 implemented and matched; `datacmp` **9 variables / 0 issues**; `verexp` empty;
 all seven vtables 100%; Rich set identical (`COMPILER-MATCH`, 7 module
-objects); PE structural audit clean in the module range. Forty-four rows are
-exact / effective 100; the two open rows are compiler register/schedule
-tie-breaks (`EXPLOSION_X::ProcessMessage` 0.8537, `EXPLOSION_X_MANAGER::Add`
-0.7103), with every reference statement, call, constant, branch and handler
-present. `EnsureTextures`, `EXPLOSION_X_ITEM::Realize` and
-`EXPLOSION_X_SPARK::Init` are closed to raw 100; `ProcessMessage` improved from
+objects); PE structural audit clean in the module range. Forty-five rows are
+exact / effective 100; the one open row is a compiler register/schedule
+tie-break (`EXPLOSION_X::ProcessMessage` 0.8537), with every reference
+statement, call, constant, branch and handler present. `EnsureTextures`,
+`EXPLOSION_X_ITEM::Realize`, `EXPLOSION_X_SPARK::Init` and
+`EXPLOSION_X_MANAGER::Add` are closed to raw 100; `ProcessMessage` improved from
 0.7904 to 0.8537 with a clean `for (;;)` search form.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.05%**, Progress **99.05%**, Implemented **46 / 46** (44 exact/effective; 2 non-effective rows below 1.0) |
+| `reccmp --nolib` | Accuracy **99.68%**, Progress **99.68%**, Implemented **46 / 46** (45 exact/effective; 1 non-effective row below 1.0) |
 | `datacmp --all --verbose` | **9 variables, 0 issues**: `g_texture`, `s_particle_names`, `g_particle0`, `g_particle1`, `g_particle2`, `g_particle3`, `g_particle4`, `g_manager`, `g_registry` — all MATCH |
 | `verexp` | empty (exit 0) |
 | `vtable` | **7 tables, 100%** (`0x10007098`, `0x100070c4`, `0x100070e8`, `0x100070ec`, `0x1000711c`, `0x10007158`, `0x10007160`) |
@@ -89,7 +89,7 @@ CRT `LIBRARY` markers.
 | 0x100019c0 | `EXPLOSION_X_MANAGER` ctor (16 slots, identity matrix) | `??0EXPLOSION_X_MANAGER@@QAE@XZ` | 100 |
 | 0x10001a20 | manager scalar deleting dtor | `??_EEXPLOSION_X_MANAGER@@UAEPAXI@Z` | 100 |
 | 0x10001a70 | manager plain dtor (called by CRTs atexit) | `??1EXPLOSION_X_MANAGER@@UAE@XZ` | 100 |
-| 0x10001ab0 | manager `Add` (find free slot/realloc/grow, new item, Init(api,parent)) | `?Add@EXPLOSION_X_MANAGER@@QAEXPAVVAPI@@PAX@Z` | **0.7103** |
+| 0x10001ab0 | manager `Add` (find free slot/realloc/grow, new item, Init(api,parent)) | `?Add@EXPLOSION_X_MANAGER@@QAEXPAVVAPI@@PAX@Z` | 100 |
 | 0x10001b40 | manager virtual `Remove` (null matching slot) | `?Remove@EXPLOSION_X_MANAGER@@UAEXPAVEXPLOSION_X_ITEM@@@Z` | raw 0.9545 / effective 100* |
 | 0x10001b80 | manager `Update(dt)` (each item Realize) | `?Update@EXPLOSION_X_MANAGER@@QAEXM@Z` | 100 |
 | 0x10001bb0 | manager `Render(service)` (v35 matrix, states, each item Draw, restore) | `?Render@EXPLOSION_X_MANAGER@@QAEXPAVSERVICE@@@Z` | 100 |
@@ -191,17 +191,10 @@ markers and MATCH in `datacmp`.
   `Activate` tail with `m_api` in `ecx` and `m_groups` reloaded into `edx`
   instead of reference `edx` base / `eax` api / `ecx` origin. All branches,
   stores, calls and return values are present; 82 instructions on both sides.
-- `EXPLOSION_X_MANAGER::Add` **0.7103**: identical logic (free-slot scan,
-  +16 realloc/grow with 16 zero stores, `new 0x92C`, store slot, virtual
-  `Init(api,parent)`), but VC6 assigned `this` to `esi` and the index to `ebx`
-  whereas the reference has `this` in `ebx` and the index in `esi`; after
-  loop exit the reference uses `jl` and our code `jne`, and the realloc
-  return/store/`lea edi` order is slightly different. Instruction multiset
-  and all addresses/offsets match.
 `EXPLOSION_X_GROUP::Activate` (raw 0.9730) and `EXPLOSION_X_MANAGER::Remove`
 (raw 0.9545) are **effective 100*** in reccmp (only relative branch offsets
-due layout); 44 of the 46 functions are exact/effective (the two residues
-above remain) and all seven vtables are exact.
+due layout); 45 of the 46 functions are exact/effective (the ProcessMessage
+residue above remains) and all seven vtables are exact.
 
 Closed by count-loop source (2026-12-17): `EXPLOSION_X_REGISTRY::EnsureTextures`
 reaches 57/57 instructions. Replacing the pointer-bound `while (name <
@@ -221,6 +214,14 @@ Closed by `m_api` call/receiver form and sign grouping (2026-12-17):
 register roles (`ecx`/`edi`/`ebx`); parenthesizing `(-sa) * radius` makes VC6
 emit `fchs` before `fmul` instead of after it. All constants, RNG calls,
 trigonometry, manager Add and timer stores match.
+
+Closed by field-bound loop and memset (2026-12-17):
+`EXPLOSION_X_MANAGER::Add` reaches 54/54 instructions. Removing the redundant
+local `count` (loop bound `m_count`), testing `if (index >= m_count)`, and
+replacing the manual 16-pointer zero loop with
+`memset(&m_slots[index], 0, 0x10 * sizeof(EXPLOSION_X_ITEM *))` restores the
+reference `jl` branch, the `this`/index `ebx`/`esi` callee-saved roles, the
+`mov edx,eax` post-realloc temp and the `rep stosd` fill.
 
 ## Data, vtables and build
 

@@ -27,22 +27,18 @@ EXPLOSION_X_MANAGER::~EXPLOSION_X_MANAGER()
 
 void EXPLOSION_X_MANAGER::Add(VAPI * api, void * parent)
 {
-    int count = m_count;
     int index = 0;
-    for (; index < count; ++index)
+    for (; index < m_count; ++index)
     {
         if (m_slots[index] == 0)
             break;
     }
-    if (index == count)
+    if (index >= m_count)
     {
-        count += 0x10;
-        m_count = count;
+        m_count += 0x10;
         m_slots = (EXPLOSION_X_ITEM **)realloc(m_slots,
-            count * sizeof(EXPLOSION_X_ITEM *));
-        EXPLOSION_X_ITEM ** p = m_slots + index;
-        for (int i = 0; i < 0x10; ++i)
-            *p++ = 0;
+            m_count * sizeof(EXPLOSION_X_ITEM *));
+        memset(&m_slots[index], 0, 0x10 * sizeof(EXPLOSION_X_ITEM *));
     }
 
     EXPLOSION_X_ITEM * item = new EXPLOSION_X_ITEM(this);
