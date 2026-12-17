@@ -57,7 +57,7 @@ dword DIALOG_EDITOR::Init(void * api)
     long size[2];
     m_api->v29(size);
 
-    float lineH = (float)m_fontHeight * 2.0 / size[1];
+    float lineH = ((float)m_fontHeight * 2.0f) / size[1];
 
     strcpy(m_file, "none");
     BuildMenu();
@@ -78,6 +78,8 @@ dword DIALOG_EDITOR::Init(void * api)
 
     float mid = (0.76 - lineH) * 0.5 + lineH;
 
+    m_5D4 = -1;
+
     m_rect[1].left = 0.25f;
     m_rect[1].right = 0.625f;
     m_rect[1].bottom = 0.76f;
@@ -92,8 +94,6 @@ dword DIALOG_EDITOR::Init(void * api)
     m_rect[3].right = 1.0f;
     m_rect[3].bottom = 0.76f;
     m_rect[3].top = mid;
-
-    m_5D4 = -1;
 
     return 1;
 }

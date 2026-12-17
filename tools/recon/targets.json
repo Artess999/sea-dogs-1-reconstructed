@@ -317,7 +317,7 @@
       "DIALOG_EDITOR_EXPORTS"
     ],
     "libs": [],
-    "cflags": [],
+    "cflags": ["/Ow"],
     "ldflags": []
   },
   "DIALOG_TERMINAL": {

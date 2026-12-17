@@ -1,16 +1,17 @@
 # DIALOG_EDITOR — dialog editor
 
-Status: **IN PROGRESS** (2026-12-17). First pass done: 13/13 module bodies
-implemented and matched, `datacmp` 0 issues (3 variables), `verexp` empty, both
-vtables 100, PE audit clean in the module range. Two raw rows are open:
-`Init` 88.70 and `BuildMenu` 98.02 (effective 100); both are compiler
-tie-breaks only and no statement is missing. `ProcessMessage` is raw exact.
+Status: **CLOSED** (2026-12-17). 13/13 module bodies implemented and matched,
+`reccmp --nolib` Accuracy **100.00%** / Progress **100.00%**, `datacmp` 0
+issues (3 variables), `verexp` empty, both vtables 100, PE audit clean in the
+module range. Twelve function rows are raw exact (including `ProcessMessage`
+and `Init`); `BuildMenu` is raw 98.02 / effective 100 (compiler tie-break
+only; no statement is missing).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.13%**, Progress **99.13%**, Implemented 13/13 |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 13/13 (12 raw exact; `BuildMenu` raw 0.9802 / effective 100) |
 | `datacmp --all` | 3 variables, 0 issues (`g_exit`, `g_widget`, `g_status` all MATCH) |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
@@ -18,7 +19,7 @@ tie-breaks only and no statement is missing. `ProcessMessage` is raw exact.
 | `.rdata` | ref `0x996`, analysis `0x906` (accepted `0x8e6`) |
 | `.data` | ref `0x1e18`, ours `0xef8` |
 | `.reloc` | ref `0x83e`, ours `0x598` |
-| toolchain | VS6 **SP3** (`0x0b/8447` module objects, **two** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`; `LIB-DIFF` (see below) |
+| toolchain | VS6 **SP3** (`0x0b/8447` module objects, **two** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`, target flag `/Ow`; `LIB-DIFF` (see below) |
 
 ## Inventory
 
@@ -34,7 +35,7 @@ prefix `0x10001000..0x1000191a`; `0x10001920` is `operator new`.
 | 0x10001040 | folded `ret 8` return-0 group | `?f4@Entity@@UAEKKK@Z` | 100 |
 | 0x10001050 | `ret 0C`, returns 0 | `?f5@Entity@@UAEKKKK@Z` | 100 |
 | 0x10001060 | shared scalar deleting destructor | `??_GDIALOG_EDITOR@@UAEPAXI@Z` | 100 |
-| 0x10001080 | `Init(api)` (619 B) | `?Init@DIALOG_EDITOR@@UAEKPAX@Z` | 88.70 |
+| 0x10001080 | `Init(api)` (619 B) | `?Init@DIALOG_EDITOR@@UAEKPAX@Z` | 100 |
 | 0x100012f0 | `Realize(delta)` — rebuild list flag (92 B) | `?Realize@DIALOG_EDITOR@@UAEKK@Z` | 100 |
 | 0x10001350 | `f5(msg, wparam, lparam)` — ESC closes (53 B) | `?f5@DIALOG_EDITOR@@UAEKKKK@Z` | 100 |
 | 0x10001390 | `ProcessMessage` (330 B) | `?ProcessMessage@DIALOG_EDITOR@@UAEKPAUMESSAGE@@@Z` | 100 |
@@ -145,13 +146,11 @@ buffer).
 
 ## Residues
 
-1. **`Init` 88.70.** Every statement and store is present; the row is a
-   compiler schedule/register tie-break: our prologue tests the argument in
-   `eax` before the callee-save pushes while the reference loads it into `ecx`
-   after them; `m_0C = 1` and the `v13(0)` call setup are scheduled a few
-   instructions later; `repne scasb` for `"none"` sits one slot before `fidiv`
-   instead of after it; the five rectangle stores after `BuildList` are in a
-   different store order. No missing call, field or value.
+1. **`Init` 100 (2026-12-17).** Enabling `/Ow` fixed the prologue/API load
+   order and v13 block. Parenthesizing the float height formula as
+   `((float)m_fontHeight * 2.0f) / size[1]` fixes the `repne scasb`/`fidiv`
+   scheduling, and moving `m_5D4 = -1;` ahead of the `m_rect[1..3]` assignments
+   aligns the tail store order. Every instruction matches raw 100.00.
 2. **`ProcessMessage` 100 (2026-12-17).** The remaining instruction pair was
    the `reserved == 1` test: the reference emits `mov eax, ecx; dec eax; jnz`,
    while a plain equality comparison emitted `cmp ecx, 1; jne`. Writing it as

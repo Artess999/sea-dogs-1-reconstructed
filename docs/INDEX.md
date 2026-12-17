@@ -7,7 +7,7 @@
 
 ## Current state (2026-12-17)
 
-Target count: 104 DLLs + `ENGINE.exe` = **105**. Thirty-nine targets are in progress:
+Target count: 104 DLLs + `ENGINE.exe` = **105**. Thirty-eight targets are in progress:
 `MODEL` 15/15 at 99.50%, `Linker` 16/16 at 99.44%, `FIRE` 16/16 at 96.80%, `WS_VCHECK` 13/13 at 99.64%, `WS_VRADIO` 13/13
 at 98.48%, `WS_VMENU` 13/13 at 98.39%, `WS_BACKGROUND` 19/19 at 90.75%, `WS_BUTTON` 16/16 at 97.99%, `WS_PROGRESS` 16/16 at 98.40%, `WS_HMENU` 15/15 at 98.94%, `WS_EDITSTRING` 18/18 at 97.58%, `MESSAGE_TERMINAL` 20/20 at 96.33%, `SPYGLASS` 18/18 at 98.61%, `exp_piece` 15/15 at 96.86%, `sky` 11/11 at 94.43%, `FOUNTAIN` 23/23 at 95.98%, `l_flare` 17/17 at 95.91%, `Fish` 26/26 at 97.16%, `WS_SLIDER` 19/19 at 98.73%, `WS_SPIN` 13/13 at 99.25%, `DemoLogic` 20/20 at 97.09%, `BALLISTIC` 24/24 at 96.83%, `Lightning` 20/20 at 93.21%, `EXPLOSION_X` 46/46 at 98.67%, `shelf` 13/13 at 92.56%, `FORT` 21/21 at 95.41%. The finished first passes have `datacmp` 0 issues, all vtables at 100% and a clean PE structural missed-method audit (`gap-unexplained` 0, no strong structure-only start; four documented jump-table spans, in `WS_VMENU`, `WS_BACKGROUND`, `WS_HMENU` and `WS_EDITSTRING`). `FIRE` has its first pass complete as well (16/16, `datacmp` 0, `verexp` empty, three vtables at 100%, audit clean); its open rows are residues. Per-row
 detail and residues live in `notes/`. `TOUCH` (pilot) is **closed**: 9/9, `reccmp --nolib` 100.00 / 100.00,
@@ -113,13 +113,15 @@ with 0 non-padding bytes, 0 strong structure-only starts); `.rdata` (accepted),
 `0x49e2`. Fourteen bodies are exact; `Init` is effective-only (raw 0.9861), and
 the three effective open rows are compiler tie-breaks (`f4` 70.35,
 `ProcessMessage` 43.19, `Realize` 97.06) (`notes/fireplace2.md`).
-`DIALOG_EDITOR` had its first pass: 13/13 at 99.13, `datacmp` 3 variables / 0
-issues, `verexp` empty, both vtables 100, audit clean (`gap-unexplained` 0,
-0 strong structure-only starts); `.text` is `0x49a2` against `0x49b6`, `.rdata`
-`0x906` against `0x996` and `.data` `0xef8` against `0x1e18`. Eleven bodies are
-exact, including `ProcessMessage` (closed via the `switch (reserved)` case-1
-dispatch); `Init` 88.70 and `BuildMenu` 98.02 (effective 100) are compiler
-tie-breaks (`notes/dialog_editor.md`).
+`DIALOG_EDITOR` is **closed**: 13/13, `reccmp --nolib` 100.00 / 100.00
+effective (12 rows raw exact; `BuildMenu` raw 98.02 / effective 100), `datacmp`
+3 variables / 0 issues, `verexp` empty, both vtables 100, audit clean
+(`gap-unexplained` 0, 0 strong structure-only starts); `.text` `0x49a2` against
+`0x49b6`, `.rdata` `0x906` against `0x996` and `.data` `0xef8` against `0x1e18`
+(dead-TU literals). `Init` and `ProcessMessage` are raw exact (target flag
+`/Ow`; `Init` uses the parenthesized float height and earlier `m_5D4`
+assignment; `ProcessMessage` uses the `switch (reserved)` case-1 dispatch);
+`BuildMenu` is the only effective-only row (`notes/dialog_editor.md`).
 `coordinator` is **closed**: 24/24, `reccmp --nolib` 100.00 / 100.00 effective
 (raw sum 23.991150; only `Realize` is effective-only at raw 99.12), `datacmp`
 10 variables / 0 issues, `verexp` empty, both vtables 100, audit clean
@@ -425,8 +427,8 @@ The table below is the ledger.
 | measure | value |
 |---|---|
 | targets | 105 |
-| closed | 14 (`TOUCH`, pilot, 100.00 / 100.00; `PLAYER`, empty target; `MODULE_LOADER`, 100.00 / 100.00; `Binokular`, 100.00 / 100.00; `Fakel`, 100.00 / 100.00; `Shadow`, 100.00 / 100.00; `animal`, 100.00 / 100.00; `coordinator`, 100.00 / 100.00; `ITEM`, 100.00 / 100.00; `Make_Light`, 100.00 / 100.00; `ADDRESS_MAKER`, 100.00 / 100.00; `Tornado`, 100.00 / 100.00; `Fire_Candle2`, 100.00 / 100.00; `Fire2`, 100.00 / 100.00) |
-| in progress | 39 (`MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 99.64, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.99, `WS_PROGRESS` 98.40, `WS_HMENU` 98.94, `WS_EDITSTRING` 97.58, `MESSAGE_TERMINAL` 96.33, `Marker` 98.19, `Fly` 97.74, `EXPLOSION` 92.79, `Fakel2` 98.05, `TOOLS_LAUNCHER` 97.04, `SHADER` 98.70, `CANCLOUDS` 95.87, `Fakels_Group` 97.57, `FIRE1` 97.25, `FirePlace2` 95.03, `DIALOG_EDITOR` 99.13, `sea_sector` 99.72, `Blood` 97.11, `SPYGLASS` 98.61, `exp_piece` 96.86, `sky` 94.43, `FOUNTAIN` 95.98, `l_flare` 95.91, `Fish` 97.16, `WS_SLIDER` 98.73, `WS_SPIN` 99.25, `DemoLogic` 97.09, `BALLISTIC` 96.83, `Lightning` 93.21, `EXPLOSION_X` 98.67, `shelf` 92.56, `FORT` 95.41) |
+| closed | 15 (`TOUCH`, pilot, 100.00 / 100.00; `PLAYER`, empty target; `MODULE_LOADER`, 100.00 / 100.00; `Binokular`, 100.00 / 100.00; `Fakel`, 100.00 / 100.00; `Shadow`, 100.00 / 100.00; `animal`, 100.00 / 100.00; `coordinator`, 100.00 / 100.00; `ITEM`, 100.00 / 100.00; `Make_Light`, 100.00 / 100.00; `ADDRESS_MAKER`, 100.00 / 100.00; `Tornado`, 100.00 / 100.00; `Fire_Candle2`, 100.00 / 100.00; `Fire2`, 100.00 / 100.00; `DIALOG_EDITOR`, 100.00 / 100.00) |
+| in progress | 38 (`MODEL` 99.50, `Linker` 99.44, `FIRE` 96.80, `WS_VCHECK` 99.64, `WS_VRADIO` 98.48, `WS_VMENU` 98.39, `WS_BACKGROUND` 90.75, `WS_BUTTON` 97.99, `WS_PROGRESS` 98.40, `WS_HMENU` 98.94, `WS_EDITSTRING` 97.58, `MESSAGE_TERMINAL` 96.33, `Marker` 98.19, `Fly` 97.74, `EXPLOSION` 92.79, `Fakel2` 98.05, `TOOLS_LAUNCHER` 97.04, `SHADER` 98.70, `CANCLOUDS` 95.87, `Fakels_Group` 97.57, `FIRE1` 97.25, `FirePlace2` 95.03, `sea_sector` 99.72, `Blood` 97.11, `SPYGLASS` 98.61, `exp_piece` 96.86, `sky` 94.43, `FOUNTAIN` 95.98, `l_flare` 95.91, `Fish` 97.16, `WS_SLIDER` 98.73, `WS_SPIN` 99.25, `DemoLogic` 97.09, `BALLISTIC` 96.83, `Lightning` 93.21, `EXPLOSION_X` 98.67, `shelf` 92.56, `FORT` 95.41) |
 | open | 52 |
 | pilot | `TOUCH` |
 
