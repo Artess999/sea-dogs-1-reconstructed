@@ -404,6 +404,8 @@ target flag `/Ob2` (`notes/smoke.md`).
 
 `FLAG` had its first pass: 24/24 at 91.03, `datacmp` 1 variable (`g_waveBase`) / 0 issues plus 2 STRING markers, `verexp` empty, all three vtables 100, Rich `COMPILER-MATCH`, module `.data` block byte-identical, audit clean in the module range (`gap-unexplained: 0`, 0 strong). Eighteen rows are exact; six rows are register/stack-slot/scheduling/source-shape residues (`Init` 0.7586, `RebuildMesh` 0.6644, `f4` 0.7020, `Render` 0.4341, `FLAG_AddVectors` 0.7308, `ProcessMessage` 0.5581). Flags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow` (`notes/flag.md`).
 
+`PLANE` had its first pass: 43/43 at 93.08, `datacmp` 26 variables / 0 issues, `verexp` empty, all four vtables 100, Rich `LIB-DIFF` (CRT closure), module `.data` block byte-identical, audit clean in the module range. Twenty-eight rows plus `HandleCommand2000` (effective 100) are exact; fourteen rows are compiler allocation/order/scheduling tie-breaks (`AdvanceGroupOrder` 0.4588, `IsHostile` 0.5041, `SetShipOrder` 0.5277, `UpdateFleetOrders` 0.7294, `GetGroupRatio` 0.7703, etc.). Flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow` (`notes/plane.md`).
+
 `ADDRESS_MAKER` is **closed**: 24/24, `reccmp --nolib` 100.00 / 100.00,
 `datacmp` 2 variables / 0 issues (`g_addrTypes`, `g_widget` both MATCH),
 `verexp` empty, all three vtables 100, Rich `LIB-DIFF` (module objects match;
