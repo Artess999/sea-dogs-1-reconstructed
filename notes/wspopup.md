@@ -4,23 +4,22 @@ Status: **IN PROGRESS** (2026-12-17). First pass complete: **39/39**
 catalogued module bodies implemented and matched
 (`Implemented == function_count`); `datacmp` **44 variables / 0 issues**
 (plus the `"\\"` string datum at `0x1000b030`); `verexp` empty; all four
-vtables **100%**; PE structural audit clean in the module range. 37 function
-rows are exact 100.00%; two rows are compiler
-register/scheduling/stack-colour residues with every reference operation,
-call, branch and live store present: `WSPOPUP::Init` **66.67**,
-`WSPOPUP::CheckScroll` **88.42**.
+vtables **100%**; PE structural audit clean in the module range. 38 function
+rows are exact 100.00%; one row is a compiler stack-colour residue with every
+reference operation, call, branch and live store present: `WSPOPUP::Init`
+**66.67**.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.85%**, Progress **98.85%**, Implemented **39 / 39** (`function_count` 39) |
-| exact rows | **37 / 39** function rows + **4 / 4** vtables at 100.00%; two open rows listed below |
+| `reccmp --nolib` | Accuracy **99.15%**, Progress **99.15%**, Implemented **39 / 39** (`function_count` 39) |
+| exact rows | **38 / 39** function rows + **4 / 4** vtables at 100.00%; one open row listed below |
 | `reccmp-datacmp --all --verbose` | **44 variables, 0 issues**, all 44 module GLOBAL markers MATCH; the `0x1000b030` `"\\"` datum is a STRING marker |
 | `reccmp-verexp` | empty |
 | `reccmp-vtable` | **4 tables, 100%** (`0x1000a0d8` `WSPOPUP_IDF`, `0x1000a0e0` `WSPOPUP2`, `0x1000a104` `Entity`, `0x1000a128` `WSPOPUP`) |
-| `build_debug_vc6.py` | `.text 0x8820 bytes on both sides` (accepted vs analysis) |
-| `.text` | ref **0x898c**, accepted/analysis **0x8820** (-0x16c) |
+| `build_debug_vc6.py` | `.text 0x8810 bytes on both sides` (accepted vs analysis) |
+| `.text` | ref **0x898c**, accepted/analysis **0x8810** (-0x17c) |
 | `.rdata` | ref **0xb50**, accepted **0xb60** (+0x10), analysis **0xb70** (+0x20 debug directory) |
 | `.data` | ref virtual size **0x24c18**, accepted/analysis **0x3538**; module initialized block **0x1c8 bytes byte-identical** at ref/accepted `0x1000b030..0x1000b1f7`; size difference is BSS/CRT-library closure |
 | `.reloc` | ref **0xbda**, accepted/analysis **0x84e** |
@@ -81,7 +80,7 @@ and the shared `Entity` folded bodies
 | 0x10001ca0 | 337 | `WSPOPUP::InitResources` (screen size, font object, font APIs) | `?InitResources@WSPOPUP@@QAEKXZ` | 100 |
 | 0x10001e00 | 511 | `WSPOPUP::Init` (contexts 2/1, panel texture/setup, class list) | `?Init@WSPOPUP@@UAEKPAX@Z` | 66.67 |
 | 0x10002000 | 555 | `WSPOPUP::Draw` (panel set/rect, centered shadow+text list) | `?Draw@WSPOPUP@@QAEXXZ` | 100 |
-| 0x10002230 | 157 | `WSPOPUP::CheckScroll` | `?CheckScroll@WSPOPUP@@QAEHXZ` | 88.42 |
+| 0x10002230 | 157 | `WSPOPUP::CheckScroll` | `?CheckScroll@WSPOPUP@@QAEHXZ` | 100 |
 | 0x100022d0 | 335 | `WSPOPUP::UpdateScroll` | `?UpdateScroll@WSPOPUP@@QAEXK@Z` | 100 |
 | 0x10002420 | 15 | `WSPOPUP::Realize` | `?Realize@WSPOPUP@@UAEKK@Z` | 100 |
 | 0x10002430 | 159 | `WSPOPUP::f4` (timer scroll/notify + draw) | `?f4@WSPOPUP@@UAEKKK@Z` | 100 |
@@ -155,14 +154,6 @@ member layout.
    forbidden dummy-variable hack; declaration/initializer placement variants
    scored 65.07-66.67.
 
-2. **`WSPOPUP::CheckScroll` 88.42%** (ref 157 B). Both switch arms, four
-   float/int comparisons and 0/1 results match semantically. Reference
-   tail-merges all four condition-true paths into one `return 1` block at
-   `0x10002293`; ours places the first `case 2` return inline (opposite
-   branch polarity) and shares a return block for the remaining paths, so
-   relative branch offsets differ. `result = 0/1` single-return form scored
-   58.00; swapped case order 67.37; nested block variants were worse.
-
 Closed by literal `strcat` (2026-12-17): `WSPOPUP_PATH::WSPOPUP_PATH` reaches
 100% (213 B, 88/88 instructions). Replacing the manual `strlen` plus two byte
 stores with `strcat(m_path, "\\")` makes VC6 emit the reference `repne scasb`
@@ -187,3 +178,13 @@ the reference prologue pushes `ebx/ebp/esi/edi` together before the inlined
 `WSPOPUP_IDF` ctor; every other case keeps `break;` and the shared final
 `return 0;`. The remaining call diff was the reference CRT helper at
 `0x10002e40`, now catalogued as `LIBRARY ... SYMBOL // __chkstk`.
+
+Closed by combined short-circuit conditions and case braces (2026-12-17):
+`WSPOPUP::CheckScroll` reaches 100% (157 B, 46/46 instructions and all relative
+targets exact). Merging each case's two tests into one
+`if ((state > 0 && ...) || (state < 0 && ...)) return 1;` produces the
+reference single shared `mov eax, 1; add esp, 8; ret` tail block instead of
+our earlier duplicate inline return for case 2. Wrapping the case bodies in
+`{ ... }` keeps the function out of `/Ob2` inlining into `UpdateScroll`, so
+the standalone symbol and reference `sub esp, 8` frame remain. `.text` shrinks
+from `0x8820` to `0x8810`.

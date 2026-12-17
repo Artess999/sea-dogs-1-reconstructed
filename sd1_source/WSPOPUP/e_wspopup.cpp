@@ -187,16 +187,18 @@ int WSPOPUP::CheckScroll()
     switch (mode)
     {
     case 0:
-        if (m_scrollState > 0 && topPlus >= m_rect.top)
-            return 1;
-        if (m_scrollState < 0 && bottomPlus <= 0.0f)
-            return 1;
+        {
+            if ((m_scrollState > 0 && topPlus >= m_rect.top) ||
+                (m_scrollState < 0 && bottomPlus <= 0.0f))
+                return 1;
+        }
         break;
     case 2:
-        if (m_scrollState > 0 && topPlus <= m_rect.top)
-            return 1;
-        if (m_scrollState < 0 && (float)m_screenH <= topPlus)
-            return 1;
+        {
+            if ((m_scrollState > 0 && topPlus <= m_rect.top) ||
+                (m_scrollState < 0 && (float)m_screenH <= topPlus))
+                return 1;
+        }
         break;
     }
     return 0;
