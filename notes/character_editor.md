@@ -201,6 +201,22 @@ only.
      conversion and leaves the operand on the stack home. That qualifier is
      artificial and forbidden by the repository style rules, so it is not
      applied.
+   - Compiler-source check (`MSVC6-decomp/c2`): the pseudo copy used by both
+     `result = level` and `return level` (`op 0x15b`, lowered to `mov` by
+     `lower_int_tuple`) is converted to `g_register_candidate_home` by
+     `mark_operand_register_candidate`. `compute_block_local_sets` leaves a
+     source operand on its memory home only when `operand->flags & 0x40`
+     (set by `reader_load_value` for volatile loads), for a float/machine-op
+     tuple, or for `op 0x5a/0x5b`; none applies to a plain non-volatile int
+     copy. A local bound copy (`limit = level`) is folded before the candidate
+     pass by CSE copy propagation (`number_assignment`,
+     `find_available_copy_source`, `assign_expression_owners`) and any
+     surviving copy live ranges are merged by `coalesce_copy_live_ranges`.
+   - The reference prologue (`push ebx; mov ebx,[esp+0xc]; push esi`)
+     confirms `ebx` is a non-volatile candidate reload: the scheduler can move
+     it across the callee-save push, whereas a volatile load cannot be hoisted
+     above the stack-writing push (hence the volatile-parameter variant stays
+     36/37).
    - Clean variants that all compile to the same 35/37 body include: local
      bound/original copies (`int limit = level`, `const`/`long`/`unsigned`/
      `enum`/pointer locals), different declaration orders and scopes, result
