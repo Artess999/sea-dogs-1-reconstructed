@@ -51,15 +51,22 @@ dword EXPLOSION_X::ProcessMessage(MESSAGE * message)
             return 0;
 
         dword index = 0;
-        while (index < m_groupCount && m_groups[index]->m_active != 0)
-            ++index;
-
-        if (index == m_groupCount)
+        EXPLOSION_X_GROUP ** groups = m_groups;
+        for (;;)
         {
-            ++m_groupCount;
-            m_groups = (EXPLOSION_X_GROUP **)realloc(m_groups,
-                m_groupCount * sizeof(EXPLOSION_X_GROUP *));
-            m_groups[index] = new EXPLOSION_X_GROUP;
+            if (index >= m_groupCount)
+            {
+                ++m_groupCount;
+                dword size = m_groupCount * sizeof(EXPLOSION_X_GROUP *);
+                m_groups = (EXPLOSION_X_GROUP **)realloc(m_groups, size);
+                m_groups[index] = new EXPLOSION_X_GROUP;
+                break;
+            }
+
+            if (groups[index]->m_active == 0)
+                break;
+
+            ++index;
         }
 
         m_groups[index]->Activate(m_api, &g_registry, &origin);

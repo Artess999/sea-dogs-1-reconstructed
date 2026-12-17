@@ -5,16 +5,17 @@ implemented and matched; `datacmp` **9 variables / 0 issues**; `verexp` empty;
 all seven vtables 100%; Rich set identical (`COMPILER-MATCH`, 7 module
 objects); PE structural audit clean in the module range. Forty-four rows are
 exact / effective 100; the two open rows are compiler register/schedule
-tie-breaks (`EXPLOSION_X::ProcessMessage` 0.7904, `EXPLOSION_X_MANAGER::Add`
+tie-breaks (`EXPLOSION_X::ProcessMessage` 0.8537, `EXPLOSION_X_MANAGER::Add`
 0.7103), with every reference statement, call, constant, branch and handler
 present. `EnsureTextures`, `EXPLOSION_X_ITEM::Realize` and
-`EXPLOSION_X_SPARK::Init` are closed to raw 100.
+`EXPLOSION_X_SPARK::Init` are closed to raw 100; `ProcessMessage` improved from
+0.7904 to 0.8537 with a clean `for (;;)` search form.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.91%**, Progress **98.91%**, Implemented **46 / 46** (44 exact/effective; 2 non-effective rows below 1.0) |
+| `reccmp --nolib` | Accuracy **99.05%**, Progress **99.05%**, Implemented **46 / 46** (44 exact/effective; 2 non-effective rows below 1.0) |
 | `datacmp --all --verbose` | **9 variables, 0 issues**: `g_texture`, `s_particle_names`, `g_particle0`, `g_particle1`, `g_particle2`, `g_particle3`, `g_particle4`, `g_manager`, `g_registry` — all MATCH |
 | `verexp` | empty (exit 0) |
 | `vtable` | **7 tables, 100%** (`0x10007098`, `0x100070c4`, `0x100070e8`, `0x100070ec`, `0x1000711c`, `0x10007158`, `0x10007160`) |
@@ -77,7 +78,7 @@ CRT `LIBRARY` markers.
 | 0x100012f0 | `g_manager` atexit thunk (`jmp ??1MANAGER`) | `$CRT_CPP_Initializer(4)` (`$E2`) | 100 |
 | 0x10001300 | `EXPLOSION_X` scalar deleting dtor (deletes groups + array) | `??_EEXPLOSION_X@@UAEPAXI@Z` | 100 |
 | 0x10001370 | `EXPLOSION_X::Init` (api, service context 2, registry, flags `0x11`) | `?Init@EXPLOSION_X@@UAEKPAX@Z` | 100 |
-| 0x100013e0 | `EXPLOSION_X::ProcessMessage` (msg 0x0E / reserved 0x0C -> find/add group, Activate) | `?ProcessMessage@EXPLOSION_X@@UAEKPAUMESSAGE@@@Z` | **0.7904** |
+| 0x100013e0 | `EXPLOSION_X::ProcessMessage` (msg 0x0E / reserved 0x0C -> find/add group, Activate) | `?ProcessMessage@EXPLOSION_X@@UAEKPAUMESSAGE@@@Z` | **0.8537** |
 | 0x100014e0 | `EXPLOSION_X::Realize(delta)` (group updates + `g_manager.Update(delta*0.001)`) | `?Realize@EXPLOSION_X@@UAEKK@Z` | 100 |
 | 0x10001560 | `EXPLOSION_X::f4` (group draws + `g_manager.Render(service)`) | `?f4@EXPLOSION_X@@UAEKKK@Z` | 100 |
 | 0x100015b0 | `EXPLOSION_X_ITEM` ctor (owner + parent=0) | `??0EXPLOSION_X_ITEM@@QAE@PAVEXPLOSION_X_MANAGER@@@Z` | 100 |
@@ -180,14 +181,16 @@ markers and MATCH in `datacmp`.
 
 ## Residues (compiler tie-breaks only; no missing statements/calls/handlers)
 
-- `EXPLOSION_X::ProcessMessage` **0.7904**: same message head/origin copy,
-  group search, grow/realloc/new path and `Activate` call. The group search
-  uses `mov edx,[ecx]; mov bl,[edx+0x1B04]; test bl,bl` instead of the
-  reference `mov ebx,[ecx]; cmp byte [ebx+0x1B04],0`, leaving an extra
-  `cmp edi,eax` on the break path and different register roles; the grow path
-  computes `shl eax,2; push eax; push ecx` vs `lea edx,[eax*4]; ...`, and
-  reloads `m_groups`/`m_api` in a different order before `Activate`. All
-  branches, stores, calls and return values are present.
+- `EXPLOSION_X::ProcessMessage` **0.8537**: same message head/origin copy,
+  group search, grow/realloc/new path and `Activate` call. The clean
+  `for (;;)` search with a local `groups` base alias and `size` removes the old
+  extra `cmp edi,eax` guard, but VC6 still hoists the `groups = m_groups` load
+  before the `test/jbe` guard (reference loads `edx` after it), keeps the
+  grow-path `size` in `eax` (`shl`/`push edx`) instead of reference
+  `lea edx,[eax*4]` + reload `eax=[esi+0x160]`, and orders the shared
+  `Activate` tail with `m_api` in `ecx` and `m_groups` reloaded into `edx`
+  instead of reference `edx` base / `eax` api / `ecx` origin. All branches,
+  stores, calls and return values are present; 82 instructions on both sides.
 - `EXPLOSION_X_MANAGER::Add` **0.7103**: identical logic (free-slot scan,
   +16 realloc/grow with 16 zero stores, `new 0x92C`, store slot, virtual
   `Init(api,parent)`), but VC6 assigned `this` to `esi` and the index to `ebx`
