@@ -1,0 +1,316 @@
+# SUN - sun/moon/sky weather controller
+
+Status: **IN PROGRESS** (2026-12-17). First pass done: **13/13** module bodies
+implemented and matched (`Implemented == function_count`), `datacmp` 2 variables
+/ 0 issues, `verexp` empty, both vtables 100%, module `.data`/`.rdata` blocks
+match the reference, Rich **COMPILER-MATCH** (7/7 entries identical), and the
+PE audit is clean (no strong structure-only start, `gap-unexplained: 0`).
+Eight function rows and both vtables are exact 100%. The five open rows are
+source-shape / register / stack-slot / scheduling residues listed below; every
+reference call, branch, switch arm, field update and handler has a counterpart
+in our source.
+
+## Numbers
+
+| run | value |
+|---|---|
+| `reccmp --nolib` | Accuracy **83.00%**, Progress **83.00%**, Implemented **13 / 13** (`function_count` 13) |
+| exact rows | **8 / 13** functions + **2 / 2** vtables at 100.00%; open: `f4` 41.52, `Realize` 60.55, `LoadWeatherIni` 52.33, `UpdateWeather` 89.53, `ProcessMessage` 35.08 |
+| `reccmp-datacmp --all --verbose` | **2 variables, 0 issues** (`g_funderTime`, `g_defaultTexture`, both MATCH) |
+| `reccmp-verexp` | empty (exit 0) |
+| `reccmp-vtable` | **2 tables, 100%** (`0x1000a0c0` SUN, `0x1000a0e4` Entity; IDA merged the two adjacent 9-slot tables into one 18-slot listing) |
+| `build_debug_vc6.py` | `.text 0x8690 bytes on both sides` |
+| `.text` | ref `0x8790`, accepted/analysis **`0x8690`** (-0x100) |
+| `.rdata` | ref `0xab9`, accepted **`0xab9`** (equal), analysis `0xad9` (+0x20 debug directory) |
+| `.data` | ref `0x24a0`, accepted/analysis **`0x24a0`** (equal) |
+| `.reloc` | ref `0x8c6`, accepted/analysis **`0x8c6`** (equal) |
+| toolchain | VS6 **SP3** (`0x0b/8447` module object, 1 TU) + RTM `VC98\LIB`, `/ML`, `/GX-`; flags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow` |
+| Rich | **`COMPILER-MATCH`**: all 7 entries and counts identical (module object `0x0b/8447`, CRT objects `0x0a/8168` x69, `0x0b/8168` x3, etc.) |
+
+## Inventory and catalogue
+
+`ref_inventory`: 177 bodies, **13 module**, 164 library, **0 unknown**; export
+`0x10001000` (`?CreateEntity@@YAPAVEntity@@XZ`, no arguments). One translation
+unit (`0x0b/8447` x1). `--check-catalogue` reports 13 module bodies, no missing
+body (review-only extras: 17 marked LIBRARY CRT bodies). `_strtoul` at
+`0x10003a71` is the compiler/CRT `strtoul` wrapper classified module by
+reachability; it is emitted by calling `strtoul` and matches 100%.
+
+| ref address | size | body | catalogue symbol | row |
+|---|---:|---|---|---:|
+| 0x10001000 | 93 | `CreateEntity` - `new 0x11BDC`, inlined SUN constructor | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
+| 0x10001060 | 5 | folded ret 0C / return-0 stub (slot 5) | `?f5@Entity@@UAEKKKK@Z` | 100 |
+| 0x10001070 | 5 | folded ret 8 / return-0 stub (slots 4, 8) | `?f4@Entity@@UAEKKK@Z` | 100 |
+| 0x10001080 | 32 | SUN/Entity scalar deleting destructor (ICF survivor) | `??_GEntity@@UAEPAXI@Z` | 100 |
+| 0x100010a0 | 8 | Entity `Init` (`mov eax,1; ret 4`, slot 1) | `?Init@Entity@@UAEKPAX@Z` | 100 |
+| 0x100010b0 | 5 | folded ret 4 / return-0 stub (slots 2, 3, 6, 7) | `?LoadState@Entity@@UAEKK@Z` (row displays `Entity::ProcessMessage`) | 100 |
+| 0x100010c0 | 275 | `SUN::Init` | `?Init@SUN@@UAEKPAX@Z` | 100 |
+| 0x100011e0 | 3349 | `SUN::f4` - coordinator/sky/l_flare events, sun/moon quads, debug day string | `?f4@SUN@@UAEKKK@Z` | 41.52 |
+| 0x10001f00 | 183 | `SUN::Realize` - funder timer/event, time-of-day advance | `?Realize@SUN@@UAEKK@Z` | 60.55 |
+| 0x10001fc0 | 4523 | `SUN::LoadWeatherIni` - 64x4 textures, 31-key table, ini parse | `?LoadWeatherIni@SUN@@QAEXXZ` | 52.33 |
+| 0x100031f0 | 267 | `SUN::UpdateWeather` - `sea_sector` check, coordinator flags 11 | `?UpdateWeather@SUN@@QAEXXZ` | 89.53 |
+| 0x10003300 | 768 | `SUN::ProcessMessage` - types 13/14 time/speed/flags | `?ProcessMessage@SUN@@UAEKPAUMESSAGE@@@Z` | 35.08 |
+| 0x10003a71 | 23 | CRT `strtoul` wrapper (`_strtoxl(...,1)`) | `_strtoul` | 100 |
+
+The scalar deleting destructor body is ICF-folded with `Entity`'s; our PDB
+currently keeps `??_GEntity@@UAEPAXI@Z` (and `??_EEntity@@UAEPAXI@Z`) at
+`0x100010a0`, while the reference's folded body is at `0x10001080`. The
+catalogue uses the PDB survivor name `??_GEntity`; if link/source order changes,
+re-check the survivor before trusting the row and the vtable markers.
+
+Two vtables (both 100%):
+
+- `0x1000a0c0` **SUN** (9 slots: scalar dtor, Init, folded Execute, Realize,
+  f4, folded f5, ProcessMessage, folded LoadState, folded CreateState).
+- `0x1000a0e4` **Entity** (9 slots, contiguous with the SUN table).
+
+## Object layout (0x11BDC)
+
+`SUN : public Entity`; `Entity` contributes the vptr at `+0x000`.
+
+Fixed fields:
+`+0x004..+0x083` base/padding (`m_0C=1` in Init), `+0x084 m_presetIndex`
+(initial 11, overwritten from the first ini line), `+0x088 m_dayFlag`,
+`+0x08C` unused, `+0x090 m_count`, `+0x094 m_lastDay`, `+0x098 m_presets[64]`
+(each 0x46C), `+0x11B98 m_angle` (pi/4 default), `+0x11B9C m_time` (hours,
+negative), `+0x11BA0 m_speed`, `+0x11BA4 m_flags` (default `0xFFFFFFFF`),
+`+0x11BA8 m_textureSun`, `+0x11BAC m_textureMoon`, `+0x11BB0 m_api`,
+`+0x11BB4 m_renderer` (context 2), `+0x11BB8 m_service3` (context 3),
+`+0x11BBC m_coordinator`, `+0x11BC0 m_counter`, `+0x11BC4/0x11BC8` padding,
+`+0x11BCC unk_11BCC` (`-5e-7`), `+0x11BD0 m_sunSize`, `+0x11BD4 m_moonSize`,
+`+0x11BD8 m_fade` (10.0 after a time message, cleared by f4).
+
+One preset is 0x46C bytes: `m_angle` +0x00, `m_fogColor` +0x04, `m_fogMax`
++0x08, `m_fogDensity` +0x0C, `m_ambient` +0x10, `m_ambientSpectrum` +0x14,
+`unk_18` +0x18, `m_directSpectrum` +0x1C, `m_specular` +0x20, `m_contrast`
++0x24, `m_skySpeed` +0x28, `m_skyFogNear` +0x2C, `m_skyFogFar` +0x30,
+`m_skyColor` +0x34, `m_skyTile` +0x38, `m_skySpecular` +0x3C,
+`m_skyBrightArea` +0x40, `m_seaSpeed` +0x44, `m_seaAmplitude` +0x48,
+`m_seaFrequency` +0x4C, `m_waterTransparency` +0x50, `m_seaTile` +0x54,
+`m_sunSize` +0x58, `m_moonSize` +0x5C, `m_moonAngle` +0x60, `m_flags` +0x64,
+four 256-byte texture name buffers at +0x68/+0x168/+0x268/+0x368, and
+`m_windSpeed` at +0x468 (case 0 sets it to 1.0; case 30 parses it).
+
+The constructor inlined into `CreateEntity` initialises `m_presetIndex=11`,
+`m_dayFlag=0`, `m_count=0`, `m_lastDay=1`, `m_speed=0`, `m_flags=-1` and
+`memset`s the 64 presets to zero.
+
+## Behaviour
+
+- **Init** (`0x100010c0`, exact): stores api; returns 0 if null; resolves
+  `m_renderer = v59(v50(2))` and `m_service3 = v59(v50(3))` returning 0 if
+  either is null; clears `m_coordinator`; `v42("coordinator","coordinator")`
+  then `v40` if the signed handle is >=0; sets `m_0C=1`, `m_angle=0.78539819`,
+  `m_time=0`, `unk_11BCC=-5e-7`, `m_fade=10.0`; calls `LoadWeatherIni`; sets
+  `m_time = -m_presets[m_presetIndex].m_angle` and `m_counter=0`; returns 1.
+- **f4** (`0x100011e0`, open): uses `cur = m_presets[m_presetIndex]`; builds
+  ambient/direct colour vectors from the two spectrum dwords; sets `m_dayFlag`
+  from bit 1 of the preset flags; computes the sun direction from
+  `((flags&1)*moonAngle - time + 12)*pi/12`, `m_angle` and `contrast`,
+  clamping negative Y to 0 and normalising twice; when `|m_fade| > 0.03125`:
+  if coordinator exists, pushes ambient/fog/spectrum/specular/sea/sky fields
+  according to the **object's** `m_flags` (bits 0..0x800), updates the
+  incrementing `m_counter`, sets int 1, ints 4/5/6 and float 0 (wind jitter
+  `(rand()*6.1037022e-6 + 0.9)*windSpeed`); sends sky event `0x0E` to
+  `v42("sky",0)&0xFFFF` with format `"ffllllffff"` and tile/speed/near-alpha/
+  sky-specular/far-alpha/sky-colour/dir xyz/bright-area; resolves texture
+  handles `v06` for sun/moon; writes `v06(textureSky)` to sky `+0x10` and calls
+  sea slot `+0x30` with `v06(textureSea)`; clears `m_fade`. Then calls
+  `v75(v73(b))`; sets `m_sunSize`; sends l_flare event `0x0E` with format
+  `"lfff"` and direction*99999; render states 19=10, 20=2, 27=1; draws two
+  sun triangles through renderer `v10(m_textureSun, &face, 0)` when
+  grey-shaded colour `128 - (int)(cos(light)*sin(angle)*-25499744/sunSize)` is
+  non-zero; repeats for the moon (`m_moonSize`, its own phase/size/colour) and
+  restores states 19=2, 20=1, 27=0; formats `"day:%lu, time:%f"` into a local
+  256-byte buffer; returns 1.
+- **Realize** (`0x10001f00`, open): if coordinator exists, its `GetInt(11)` is
+  odd and `GetTickCount() > g_funderTime`, computes
+  `delay = (dword)(15000*rand())/0x7FFF`, stores
+  `g_funderTime = delay + GetTickCount() + 10000` and calls
+  `m_service3->v01("funder",0,0)`. Always advances
+  `m_time -= delta * m_speed * 0.001f * 0.00027777778f` and returns 1.
+- **LoadWeatherIni** (`0x10001fc0`, open): fills all 64x4 texture buffers from
+  the empty default; builds the 31x36 local key table; opens
+  `RESOURCE\weather.ini`; reads the first CRLF line, replaces the CR with NUL
+  and stores `atoi` into `m_presetIndex`; reads keyword/value pairs character
+  by character with `ReadFile`/`SetFilePointer`, case-insensitive
+  `lstrcmpiA`, flush-to-newline/terminate handling; runs all 31 cases 0..30
+  (`angle` = `atoi*24 + atof`, packed RGB colours via three `strtoul` calls,
+  floats via `strtod`, textures via `strcat`, `wind_speed` at +0x468); sets
+  `m_count = period + 1` and closes the file. Unknown keys skip to the next
+  key without consuming the value, as in the reference.
+- **UpdateWeather** (`0x100031f0`, open): if the signed return of
+  `v42("sea_sector",0)` is > 0 and coordinator exists, reads coordinator
+  `GetInt(11)`; when `preset.m_seaAmplitude > 0.0006f` clears bit 1, then if
+  `!(rand()&1) && amplitude < 0.001f` clears bits 0/3 and stores flags, else
+  sets bit 0 and sets bit 3 unless `(rand()&7)==0 && amplitude < 0.001f`;
+  when amplitude <= 0.0006f sets `(flags & ~9) | 2`; stores with
+  `SetInt(11, flags)`.
+- **ProcessMessage** (`0x10003300`, open): null returns 0. Copies the 4-dword
+  header and switches on type 14 / 13:
+  - type 14: sets `m_fade=10`, `m_time=-payload.time`,
+    `m_speed=payload.speed`, `m_flags=payload.flags`; gets `v60(-1)`; if
+    non-null calls event slot `0xB8` with `(0xBC5,5,0,0)` and takes the
+    returned pointer (else falls back to the message pointer); if the pointer
+    is non-null overrides `m_time = -(wordE8*0.016666668f + wordEC)`; computes
+    `m_lastDay = ceil(lastPreset.angle*0.041666668f)`, normalises `m_time`
+    into range with a `new == old` guard, scans presets for
+    `preset[i].angle <= -m_time < preset[i+1].angle` (last preset if none),
+    stores `m_presetIndex`, calls `UpdateWeather()` and returns 1.
+  - type 13: same state stores and day normalisation (without the equality
+    guard), same preset scan and `m_presetIndex` store, but **does not** call
+    `UpdateWeather()` (the reference type-13 branch returns directly).
+  - other types return 1.
+- **f5 / f4 / Execute / LoadState / CreateState**: folded Entity base stubs
+  (return 0 with ret 0C / ret 8 / ret 4).
+- **`_strtoul`**: `push 1; push end; push str; push base; call _strtoxl; ret`
+  wrapper emitted from `strtoul`.
+
+## Data annotations and section match
+
+Module string literals are used directly in code (the reference keeps them in
+`.data`, not `.rdata`); all 43 occurrences are annotated with `STRING` markers
+at their reference addresses, including the 31 ini keyword strings and the two
+duplicate `"coordinator"` / `"sky"` copies. BSS data `g_funderTime`
+(`0x1000bef8`) and `g_defaultTexture` (`0x1000befc`) are annotated GLOBAL and
+compare MATCH.
+
+- Module `.data` block `0x1000b030..0x1000b24e` (coordinator .. weather.ini ..
+  sea_sector .. wind_speed) is **byte-identical** to the reference and in the
+  same order.
+- Module `.rdata` constant block `0x1000a108..0x1000a177` (float/double
+  constants) is **byte-identical** to the reference.
+- Full `.data` size `0x24a0` equal, `.rdata` accepted `0xab9` equal (analysis
+  `0xad9` has the +0x20 debug directory), `.reloc` `0x8c6` equal.
+
+## Toolchain and flags
+
+`toolchain_fingerprint --target SUN`: reference 7 Rich entries, module object
+`0x0b/8447` x1; our build with VS6 SP3 + RTM `VC98\LIB`, `/ML`, `/GX-`, one TU
+and flags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow` gives **COMPILER-MATCH** with
+no ref-only or ours-only entries. Those flags were added to the `SUN` row of
+`tools/recon/targets.json`.
+
+## Residues (no missing call, branch, arm or handler)
+
+1. **`SUN::f4` 41.52** (ref 0x1f00-0x11e0 = 0xd20 bytes incl. padding / IDA
+   3349 B; ours `0x11e0..0x1dd0` = 0xbf0 = 3056 B, -304 B; ref 913 instructions
+   vs ours 805 by capstone). All 54 call sites and all 11 virtual-dispatch
+   offsets/counts match exactly (8x+0x30, 3x+0x40, 7x+0x38, 4x+0xa8, 2x+0xb8,
+   4x+0x18, 2x+0xa0, 1x+0x124, 1x+0x12c, 6x+0x6c, 4x+0x28). Missing reference
+   instructions are:
+   - three no-op `(int)(float)` round-trips used by the reference to rebuild
+     `m_fogColor` byte-by-byte before `SetInt(2, fogColor)` (3 `__ftol` calls,
+     ~20 instructions). We use the equivalent `cur->m_fogColor & 0xFFFFFF`;
+     the pack is already a 24-bit RGB value so the result is identical on every
+     channel; a literal cast chain is forbidden by the style guide.
+   - dead reads of the **next** preset (`next = (idx == m_count-1) ? 0 : idx+1`;
+     `next->m_fogColor` and `next->m_skyColor` are loaded and immediately
+     overwritten/never used in the reference). Keeping them would require
+     unused dummy locals, forbidden by the style guide (precedent:
+     `WSPOPUP::Init` dead RECT local in `notes/wspopup.md`).
+   - The rest is stack-slot / FPU-stack scheduling / source-spelling:
+     reference frame `0x1b4` vs ours `0x1bc`; reference hoists
+     `(flags&1)+0.5` and keeps field locals in different stack slots; our
+     `SUN_VEC3 dir` and named phase/intermediate locals compile to slightly
+     fewer `fld`/`faddp`/`fxch` instructions. Every arithmetic step, edge/clamp,
+     render state, event argument order, texture lookup, face vertex/uv/colour
+     update and the final `sprintf` is present and verified against the
+     reference pseudocode/assembly.
+2. **`SUN::Realize` 60.55** (same size 0xc0 on both sides, 54 vs 55
+   instructions). The entire body matches modulo callee-saved register roles:
+   reference keeps `this` in `edi` and the timer delay in `esi`; our build
+   keeps `this` in `esi` and the delay in `edi` (the compiler swapped the two
+   equivalent registers, affecting every `[reg+off]` operand and the
+   shrink-wrapped `push/pop`). Our unsigned-division magic `0x20005`, two
+   `fmul` constants (`0.001f`, `0.00027777778f`), `GetTickCount` ordering,
+   timer global store and service call are all identical. This is a pure
+   register-allocation tie-break (the same source compiled with this VC6
+   backend cannot be steered to `edi` by declaration order, local order or
+   nested-if spelling; tried variants all produced `esi`).
+3. **`SUN::LoadWeatherIni` 52.33** (our function incl. jump table
+   `0x10001e90..0x10003110` = 0x1280 = 4736 B; ref `0x10001fc0..0x100031f0` =
+   0x1230 = 4656 B; ref 1161 instructions vs ours 1191). All 31 keyword rows,
+   all 31 cases 0..30, all 64x4 texture initialisations, the first-line parse,
+   whitespace/value/flush loops, CRLF terminating writes, all 14 reference
+   `strtoul`-wrapper calls (ours 17), all 16 `strtod` calls and `CloseHandle`
+   are present. Differences:
+   - stack layout: ref frame `0x59c` (key table at ebp-0x57c, Buffer at
+     ebp-0x120, String1 at ebp-0x100, scalar locals below `-0x57c`); ours
+     frame `0x598` (key table -0x55c, Buffer -0x57c, String1 -0x100, fewer
+     scalar bytes because `pLine` lives in `edi` and the reference spills a
+     base pointer `v39`/8-byte conversion temp). Every local-array init store
+     is therefore a displacement-shifted twin of the reference (and the
+     jump-table case addresses shift with it).
+   - the reference shares the RGB parser body between cases 2/6/8 and 13/15
+     (setup block sets a field pointer then jumps to the shared parse block;
+     IDA's pseudo-C shows `goto LABEL_42`/`LABEL_56`). Our clean switch repeats
+     the three `strtoul` calls per case; this accounts for the +3 wrapper call
+     sites, +1 `ReadFile`/`SetFilePointer` call site and +30 instructions. No
+     case or statement is missing; avoiding spaghetti `goto` is per the style
+     guide.
+   - pointer roles in the value loop (`pLine` advances vs the reference
+     `v39 = String1-1` base + index) and register roles in the switch arms.
+4. **`SUN::UpdateWeather` 89.53** (same size 0x110 = 272 B on both sides, 24
+   instructions). Logic and all three `SetInt(11, flags)` call sites match.
+   Remaining differences: reference shrink-wraps the `push edi` until after
+   the `v42`/coordinator null checks, while ours saves `edi` in the prologue;
+   register roles in the `m_presets[m_presetIndex].m_seaAmplitude` address
+   recomputation (ref `edx/eax`, ours `eax/ecx`) and the final `SetInt`
+   vtable load (`edx` vs `eax`). Signed `(long)v42(...) > 0` produces the
+   reference's `jle`; all thresholds, bit clears/sets and `rand()` calls are
+   identical.
+5. **`SUN::ProcessMessage` 35.08** (ours `0x10003220..0x10003500` = 0x2e0 =
+   736 B; ref 0x300 = 768 B; 226 ref instructions vs 214). All calls/branches
+   match: `v60(-1)` + event slot `0xB8` on the type-14 path, two `ceil` and two
+   `__ftol` calls and the two `UpdateWeather` call sites in type 14; type 13
+   returns without `UpdateWeather` (matches reference). Differences are
+   source-shape and register/schedule: reference keeps the message parameter in
+   `eax` and uses `edi` as the constant zero, ours keeps the message pointer in
+   `edi`; the reference materialises the payload pointer with `add eax,0x10;
+   add eax,4` while our typed `SUN_MESSAGE_STATE`/`SUN_TIME_SOURCE` structs use
+   direct `+0x10/+0x14/+0x18` displacements; the type-14 time field uses the
+   same `fild qword/fmul flt 0.016666668f/fiadd` sequence; the day-length
+   normalisation loop (type 14 with equality guard, type 13 without), preset
+   scans and pointer bias are present. The 12-instruction / 32-byte shortfall
+   is exactly the missing pointer-materialisation `add` instructions and
+   register-to-register moves, not missing logic.
+
+## Missed-method audit
+
+- `blindspots --module SUN`: 177 reference procedures, 30 annotated at start,
+  0 interior-only, 0 documented-unannotated, 147 blind CRT procedures (22693 B),
+  `gap-unexplained: 0` (0 non-padding bytes), Ghidra 157 same-start / 0
+  Ghidra-only, 20 IDA-only.
+- `structure_audit --module SUN`: 748 starts, 173 IDA starts reached, 171
+  confirmed, 4 outside-IDA starts (**0 strong**: `0x1000316c`, `0x100031e4`,
+  `0x10004a6c`, `0x10007db9`; the first two are the 31-entry switch jump table
+  at `0x1000316c` and the switch table entry at `0x100031e4`, i.e. data), 35
+  unexplained spans. Span classes over the whole image: padding 2266 B/20,
+  data 30 B/2, code 27 B/1 (`0x100095b5` `__seh_longjmp_unwind@4` in the CRT
+  range, outside the module range), unclassified 49 B/12 (all but one are in
+  the CRT range >= `0x10006e37`). The single unclassified byte inside the
+  module range is `0x100031d3`, size 1: the high byte (`0x10`) of entry 25
+  (`0x10002fca` at `0x100031d0`) of the LoadWeatherIni switch jump table
+  (`0x1000316c..0x100031e7`, data, not code). No module body is missed; all 13
+  module starts are catalogued.
+- `ref_inventory --check-catalogue reccmp/annotations/SUN.cpp`: 13 module
+  bodies, no missing body; review-only extras are 17 LIBRARY CRT markers.
+
+## Gotchas / review notes
+
+- **`ProcessMessage` type 13 must not call `UpdateWeather`.** The reference
+  type-14 branch contains both `UpdateWeather` call sites (found and
+  not-found); the type-13 branch stores `m_presetIndex` and returns 1 without
+  calling it. Our source mirrors this; a quick source diff previously showed
+  one merged call when type 13 also called it.
+- **`f4` uses the object's `m_flags` (set by ProcessMessage, default -1) for
+  the coordinator update bits, and the current preset's `m_flags` for
+  `m_dayFlag` and the sun phase toggle.** Both are implemented separately.
+- **ICF survivor name.** The scalar deleting destructor is currently
+  `??_GEntity@@UAEPAXI@Z` at `0x100010a0` (and `??_GSUN`/`??_EEntity` aliases
+  may move with link order). The catalogue uses `??_GEntity`; vtables are
+  100%. Re-check this if the TU/order changes.
+- **No changes to `plan.md` / `docs/INDEX.md`** (left for the lead after
+  review). `sd1_source/TOUCH/TOUCH.cpp` was already modified in the tree by
+  someone else and was not touched or staged.
