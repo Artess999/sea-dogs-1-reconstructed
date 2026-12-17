@@ -382,6 +382,8 @@ target flag `/Ob2` (`notes/smoke.md`).
 
 `ABORDAGE_LOADER` had its first pass: 50/50 at 96.62 (`CalcAngle` closed via `ratio = (y1 - y2) / dx` + `atan(ratio)`; `ResolveIni` closed as `void`, the inlined `strcpy` leaves `eax` and callers ignore it; `FindMarker` is byte-exact with the documented C4700 dead-path local `n`), `datacmp` 167 variables / 0 issues (all globals/strings including dead ones MATCH), `verexp` empty, all three vtables 100, Rich `LIB-DIFF` (LNK/CRT closure), audit clean in the module range. Forty-two rows are exact; eight rows are compiler codegen tie-breaks (`NormalizeAngle` 0.7119, `InitFace` 0.7500, `Init` 0.9833, `Realize` 0.6809, `f4` 0.9839, `ProcessMessage` 0.6667, `ExtractToken` 0.5510, path ctor 0.9663). Module data block matches ref; flags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow` (`notes/abordage_loader.md`).
 
+`SUN` had its first pass: 13/13 at 83.00, `datacmp` 2 variables / 0 issues, 43 STRING markers, `verexp` empty, both vtables 100, Rich `COMPILER-MATCH`, module `.data`/`.rdata` blocks byte-identical to ref, audit clean (`gap-unexplained: 0`, 0 strong). Eight rows are exact; five rows are source-shape / register / stack-slot residues (`f4` 0.4152, `Realize` 0.6055, `LoadWeatherIni` 0.5233, `UpdateWeather` 0.8953, `ProcessMessage` 0.3508). Flags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow` (`notes/sun.md`).
+
 `ADDRESS_MAKER` is **closed**: 24/24, `reccmp --nolib` 100.00 / 100.00,
 `datacmp` 2 variables / 0 issues (`g_addrTypes`, `g_widget` both MATCH),
 `verexp` empty, all three vtables 100, Rich `LIB-DIFF` (module objects match;

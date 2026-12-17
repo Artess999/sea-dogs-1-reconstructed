@@ -107,7 +107,7 @@ first pass is not in this table: its residue and closure live in
 Priority inside a module: the largest effective deficits first, then markers and
 data needed by the diff, then everything else. An unmatched marker is debt.
 
-Regenerated 2026-12-16 with 68 catalogues in place. The CRT-body signature set
+Regenerated 2026-12-17 with 69 catalogues in place. The CRT-body signature set
 grows with every catalogue, so an uncatalogued target's module-code estimate
 shrinks toward its true prefix: the previous table (learned from `TOUCH` and the
 `WS_*` controls only) overestimated that prefix - `Blood` read 6384 B and led the
@@ -126,7 +126,7 @@ queue, then 2696 B before its first pass. `Fire2`, `EXPLOSION`, `Fire_Candle2`,
 `notes/fountain.md`, `notes/l_flare.md`, `notes/address_maker.md`,
 `notes/fish.md`, `notes/ws_slider.md`, `notes/ws_spin.md`,
 `notes/tornado.md`, `notes/demologic.md`, `notes/BALLISTIC.md`,
-`notes/Lightning.md`, `notes/EXPLOSION_X.md`, `notes/shelf.md`, `notes/FORT.md`, `notes/smoke.md`, `notes/rain.md`, `notes/fall.md`, `notes/ws_list.md`, `notes/drunkard.md` and `notes/cinemasun.md`, `notes/wspopup.md`, `notes/cam_twn.md`, `notes/twn_fontoms.md`, `notes/island.md`, `notes/tacticlogic.md`, `notes/damage.md`, `notes/alphablender.md`, `notes/sea.md`, `notes/fort_cannon.md` and `notes/abordage_loader.md`), so `SUN` now leads it.
+`notes/Lightning.md`, `notes/EXPLOSION_X.md`, `notes/shelf.md`, `notes/FORT.md`, `notes/smoke.md`, `notes/rain.md`, `notes/fall.md`, `notes/ws_list.md`, `notes/drunkard.md` and `notes/cinemasun.md`, `notes/wspopup.md`, `notes/cam_twn.md`, `notes/twn_fontoms.md`, `notes/island.md`, `notes/tacticlogic.md`, `notes/damage.md`, `notes/alphablender.md`, `notes/sea.md`, `notes/fort_cannon.md` and `notes/abordage_loader.md`), with `notes/sun.md` added, so `FLAG` now leads it.
 The generator is the order, not a stored copy of it.
 
 | # | target | own code B | .text B | .data B | units | state |
@@ -264,6 +264,7 @@ reccmp, never assumed from the decompilation.
 
 | target | open rows |
 |---|---|
+| `SUN` | 83.00 / 83.00, 13/13: 5 source-shape/codegen residues - `f4` 0.4152, `Realize` 0.6055, `LoadWeatherIni` 0.5233 (duplicated clean switch RGB arms vs ref shared goto block), `UpdateWeather` 0.8953, `ProcessMessage` 0.3508; 8 rows + 2 vtables exact; 2 globals MATCH, 43 STRING markers, module .data/.rdata blocks byte-identical, Rich `COMPILER-MATCH`, audit clean (`notes/sun.md`) |
 | `ABORDAGE_LOADER` | 96.62 / 96.62, 50/50 (incl. IDF scalar dtor/Close, `ABORDAGE_LOADER_PATH` dtor, CRT `_srand`): 8 codegen residues - `NormalizeAngle` 0.7119, `InitFace` 0.7500, `Init` 0.9833, `Realize` 0.6809, `f4` 0.9839, `ProcessMessage` 0.6667, `ExtractToken` 0.5510, path ctor 0.9663; 42 rows + 3 vtables exact; 167 globals MATCH, module data block matches ref, Rich `LIB-DIFF` (LNK/CRT closure), audit clean (`notes/abordage_loader.md`) |
 | `FORT_CANNON` | 89.13 / 89.13, 35/35: 15 codegen residues — `Init` 0.9667, `ProcessMessage` 0.7532, `DistributeShots` 0.5455, `SpawnShot` 0.9082, `FireShot` 0.6124, `AddTarget` 0.8440, `SelectTarget` 0.4725, `ApplyDamage` 0.8418, `FindMarker` 0.5276, path ctor 0.9663, `ResolveIni` 0.6294, `GUN::Launch` 0.8545, `Update` 0.9074, `AddValue` 0.5673, `GetValue` 0.8000; 20 rows + 4 vtables exact; 45 globals MATCH, module data block matches, Rich `LIB-DIFF` (LNK/CRT closure), audit clean (`notes/fort_cannon.md`) |
 | `sea` | 96.33 / 96.33, 24/24: 7 residues — `Init` 0.9645, `f4` 0.5183 (dead `rdtsc` omitted; stack-slot/FPU scheduling and register roles; `/Ow` target flag), `Realize` 0.9684, `BuildWaveTables` 0.8203, `WaveHeight` 0.9630, `ProcessMessage` 0.8677, `SEA_MATRIX::Build` 0.9790; 17 rows + 3 vtables exact; 15 globals MATCH, `.rdata` equal, Rich `COMPILER-MATCH`, audit clean (`notes/sea.md`) |
