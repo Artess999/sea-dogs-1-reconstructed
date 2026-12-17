@@ -1,19 +1,18 @@
 # Tornado - wind-driven particle veil and smoke mesh entity
 
-Status: **IN PROGRESS** (2026-12-15). First pass done: **27/27** catalogued
+Status: **IN PROGRESS** (2026-12-17). First pass done: **27/27** catalogued
 module bodies implemented and matched, `datacmp` 2 variables / 0 issues
 (`g_tornadoTex`, `g_smokeTex`), `verexp` empty, all four vtables 100%, Rich
 `COMPILER-MATCH`, PE audit clean in the module range. Twenty-five rows are
-exact; `TORNADO::Init` is raw 98.17 / effective 100; the two open rows are
-compiler tie-breaks (`TORNADO_SMOKE::TORNADO_SMOKE` 88.37 and
-`TORNADO_SMOKE::Update` 91.23), with every reference statement, call, field
-update and branch present.
+raw exact and `TORNADO::Init` is raw 98.17 / effective 100; the only open raw
+residue is `TORNADO_SMOKE::TORNADO_SMOKE` 88.37. `TORNADO_SMOKE::Update` is
+now exact (2026-12-17).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.24%**, Progress **99.24%**, Implemented 27/27 (raw sum 26.777653, effective sum 26.796002; 3 raw / 2 effective below 100) |
+| `reccmp --nolib` | Accuracy **99.57%**, Progress **99.57%**, Implemented 27/27 (raw sum 26.865372, effective sum 26.883721; 2 raw / 1 effective below 100) |
 | `datacmp --all` | 2 variables, 0 issues (`g_tornadoTex`, `g_smokeTex` MATCH) |
 | `verexp` | empty |
 | `vtable` | 4 tables, 100% (`0x100090a0`, `0x100090cc`, `0x100090f0`, `0x100091a8`) |
@@ -54,7 +53,7 @@ module row (IDA left it as `sub_1000205B`, like `Fish`'s `_srand`).
 | 0x100011a0 | 7 | particle destructor (vptr store) | `??1TORNADO_PARTICLES@@UAE@XZ` | 100 |
 | 0x100011b0 | 545 | `TORNADO_PARTICLES::Update` - integrate/reset 256 records, emit 0x20-byte draw records | `?Update@TORNADO_PARTICLES@@QAEXMMM@Z` | 100 |
 | 0x100013e0 | 604 | `TORNADO_SMOKE::TORNADO_SMOKE` - 17 rings, 24 radials, 23x16 cell mesh, descriptor, 7 randoms | `??0TORNADO_SMOKE@@QAE@H@Z` | 88.37 |
-| 0x10001640 | 925 | `TORNADO_SMOKE::Update` - scroll/angle state, 17 ring scales, 24x17 vertices | `?Update@TORNADO_SMOKE@@QAEXM@Z` | 91.23 |
+| 0x10001640 | 925 | `TORNADO_SMOKE::Update` - scroll/angle state, 17 ring scales, 24x17 vertices | `?Update@TORNADO_SMOKE@@QAEXM@Z` | 100 |
 | 0x100019e0 | 27 | `CreateEntity`: `new 0x3D88`, null check, tail-jump to ctor | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
 | 0x10001a00 | 28 | `TORNADO::TORNADO`: base ctor, particle ctor, derived vptr | `??0TORNADO@@QAE@XZ` | 100 |
 | 0x10001a20 | 30 | Tornado scalar deleting destructor | `??_ETORNADO@@UAEPAXI@Z` | 100 |
@@ -222,17 +221,18 @@ reference one regardless.
    `f00`/`f04` stores differently, and computes `idx+17` with `inc` where the
    reference uses `lea edx,[ecx+0x11]`. All eight fields, row starts and count
    are identical.
-2. **`TORNADO_SMOKE::Update` 91.23 (925-byte reference body).** Same state
-   updates, trig constants, vertex fields, colour packing and loop bounds;
-   the reference keeps the outer vertex pointer biased to `this+0x15D4`
-   (field `back`) and spills it to `[esp+0x14]`, whereas ours uses
-   `this+0x15B0` and a different register rotation for the radial/radius
-   pointer (`eax`/`edx`/`ecx`); the `color/back` stores are scheduled after
-   `add esi,0x28` in the reference and before it in ours. The frame is 0x0C on
-   both sides and every arithmetic instruction and call is present.
-3. **`TORNADO::Init` raw 98.17 / effective 100.** One register/scheduling
+2. **`TORNADO::Init` raw 98.17 / effective 100.** One register/scheduling
    difference around the coordinator call (`m_accumMs=0` store placement and
    vtable load order); all calls, stores and values match.
+
+`TORNADO_SMOKE::Update` closed at 100.00 (2026-12-17, 925 bytes): it uses a
+flat vertex index `k` into `m_vertices` (`m_vertices[24 * 17]`, same flat
+layout pattern as `m_cells[23 * 16]`) with `k++` in the inner loop header,
+and keeps `float radius = m_radial[i].radius;` before the `z` store. That
+reproduces the reference's nested row/vertex pointer split (outer row pointer
+biased to `this+0x15D4` / field `back`, outer stride `0x2A8`, inner stride
+`0x28`), the `add ebx,0x10` / `add esi,0x28` order, and the `fld [eax];
+fmul [ebx-0x10]` operand order for `z`.
 
 ## Audit
 

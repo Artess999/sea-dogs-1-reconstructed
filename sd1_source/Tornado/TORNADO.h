@@ -178,7 +178,7 @@ public:
     TORNADO_RING m_rings[17];                 // +0x000 .. +0x10F
     TORNADO_RADIAL m_radial[24];              // +0x110 .. +0x3AF
     char m_pad3B0[0x1200];                    // +0x3B0 .. +0x15AF
-    TORNADO_SMOKE_VERTEX m_vertices[24][17];  // +0x15B0 .. +0x556F
+    TORNADO_SMOKE_VERTEX m_vertices[24 * 17]; // +0x15B0 .. +0x556F
     TORNADO_SMOKE_CELL m_cells[23 * 16];      // +0x5570 .. +0x836F
     TORNADO_SMOKE_MESH m_mesh;                // +0x8370 .. +0x838B
     float m_838C;                             // +0x838C

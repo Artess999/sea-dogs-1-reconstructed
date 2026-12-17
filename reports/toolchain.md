@@ -54,7 +54,7 @@ exist yet, so only the reference side is measured.
 | `Fire_Candle2` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `FirePlace2` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `Fish` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
-| `FLAG` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
+| `FLAG` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `Fly` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `FORT` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 45/44, 0xc1c7b 1/0, 0xe1c83 13/11, 0x131f62 5/3 |
 | `FORT_CANNON` | NO-RICH | 0x0a/8168, 0x0b/8168+8447 | 8 | 0 | 0x10000, 0x420ff, 0xa1fe8, 0xb1fe8, 0xb20ff, 0xc1c7b, 0xe1c83, 0x131f62 | - | 0x10000 49/0, 0x420ff 1/0, 0xa1fe8 70/0, 0xb1fe8 3/0, 0xb20ff 5/0, 0xc1c7b 1/0, 0xe1c83 21/0, 0x131f62 5/0 |

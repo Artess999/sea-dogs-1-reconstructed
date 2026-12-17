@@ -60,7 +60,7 @@ TORNADO_SMOKE::TORNADO_SMOKE(int texture)
     m_mesh.f18 = 0;
     m_mesh.f00 = 0;
     m_mesh.cells = m_cells;
-    m_mesh.vertices = &m_vertices[0][0];
+    m_mesh.vertices = m_vertices;
     m_mesh.vertexCount = 0x198;
 
     m_838C = (float)rand() * 0.00019175345f;
@@ -110,7 +110,7 @@ void TORNADO_SMOKE::Update(float delta)
                        * 0.1f + 1.0f;
     }
 
-    TORNADO_SMOKE_VERTEX * row = &m_vertices[0][0];
+    int k = 0;
     for (i = 0; i < 24; i++)
     {
         float offX = (float)sin(m_radial[i].t * 3.6000001f + m_8394)
@@ -124,9 +124,7 @@ void TORNADO_SMOKE::Update(float delta)
             m_83AC = offZ;
         }
 
-        TORNADO_SMOKE_VERTEX * v = row;
-        row += 17;
-        for (j = 0; j < 17; j++, v++)
+        for (j = 0; j < 17; j++, k++)
         {
             float brightness = (float)sin((m_radial[i].t * 4.3000002f
                                            + m_83A4) * m_rings[j].d);
@@ -136,13 +134,14 @@ void TORNADO_SMOKE::Update(float delta)
             int brightnessByte = (int)(sq * m_radial[i].y);
             dword c = (dword)brightnessByte;
 
-            v->color = (c << 16) | (c << 8) | c;
-            v->back = 0xFF000000;
-            v->x = m_rings[j].a * m_radial[i].radius + offX;
-            v->f04 = m_radial[i].x100;
-            v->z = m_rings[j].b * m_radial[i].radius + offZ;
-            v->tw = m_rings[j].c + m_838C;
-            v->th = m_radial[i].t * 20.0f + m_8390;
+            m_vertices[k].color = (c << 16) | (c << 8) | c;
+            m_vertices[k].back = 0xFF000000;
+            m_vertices[k].x = m_rings[j].a * m_radial[i].radius + offX;
+            m_vertices[k].f04 = m_radial[i].x100;
+            float radius = m_radial[i].radius;
+            m_vertices[k].z = radius * m_rings[j].b + offZ;
+            m_vertices[k].tw = m_rings[j].c + m_838C;
+            m_vertices[k].th = m_radial[i].t * 20.0f + m_8390;
         }
     }
 }
