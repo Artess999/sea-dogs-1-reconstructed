@@ -1,21 +1,22 @@
 # WS_BUTTON — first round record
 
-Status: **IN PROGRESS** (2026-12-14; `Realize` closed 2026-12-18; `f4`
-closed 2026-12-18). 16 rows with the CRT startup; Accuracy **98.56%**, Progress
-**98.56%**, Implemented 16/16; `datacmp` 3 variables / 0 issues, `verexp`
+Status: **IN PROGRESS** (2026-12-14; `Realize`, `f4` and `f5` closed
+2026-12-18). 16 rows with the CRT startup; Accuracy **99.23%**, Progress
+**99.23%**, Implemented 16/16; `datacmp` 3 variables / 0 issues, `verexp`
 empty, both vtables 100. The target row carries `/Ow`; it raised Accuracy
 97.70 -> 97.99 (`SetText` 97.30 -> 98.65 effective 100, `ProcessMessage`
 85.71 -> 87.62). Remaining rows are compiler tie-breaks: `Init` 96.81 effective
-100, `ProcessMessage` 87.62, `f5` 89.29, `SetText` 98.65 effective 100.
-`Realize` and `f4` are raw 100; `f4` closed by restoring the reference helper
-as a free `__fastcall SetBox(RECT_F r, WS_BOX * box)` (rectangle argument first,
-box pointer second).
+100, `ProcessMessage` 87.62, `SetText` 98.65 effective 100. `Realize`, `f4` and
+`f5` are raw 100; `f4` closed by restoring the reference helper as a free
+`__fastcall SetBox(RECT_F r, WS_BOX * box)` (rectangle argument first, box
+pointer second), and `f5` closed by routing the `0x200` hover state through a
+local assignment before storing `m_108C`.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.56%**, Progress **98.56%**, Implemented 16/16 |
+| `reccmp --nolib` | Accuracy **99.23%**, Progress **99.23%**, Implemented 16/16 |
 | toolchain | reference has **two** module objects (0x0b/8447) and **5** LNK 5.12 entries (0x13/8034) against 3 in the other WS modules; fingerprint SP3 |
 
 ## Inventory
@@ -38,7 +39,7 @@ box pointer second).
 | 0x100013f0 | slot 4, draw pass (503 B) | `?f4@WS_BUTTON@@UAEKKK@Z` | 100 |
 | 0x100015f0 | `SetText` (291 B) | `?SetText@WS_BUTTON@@QAEXXZ` | 98.65 effective 100 |
 | 0x10001720 | `ProcessMessage` (503 B) | `?ProcessMessage@WS_BUTTON@@UAEKPAUMESSAGE@@@Z` | 87.62 |
-| 0x10001940 | slot 5, mouse (383 B) | `?f5@WS_BUTTON@@UAEKKKK@Z` | 89.29 |
+| 0x10001940 | slot 5, mouse (383 B) | `?f5@WS_BUTTON@@UAEKKKK@Z` | 100 |
 
 Vtable at **0x100060a0** (Entity's at 0x100060c4): slot 0 = the deleting
 destructor (0x100011a0), 1 = `Init`, 2/7 = the folded `ret 4` body, 3 =
@@ -153,7 +154,12 @@ scores only 0.8710.)
 - **`f5`'s press case is two statements**, not a ternary: `m_10BC = 1;` then
   `if (msg == 0x204) m_10BC = 10;`. The ternary makes VC6 compute the value
   arithmetically (`sub/neg/sbb/and 0xfffffff7/add 0xa`) and the row sat at
-  0.8407; the branch form is 0.8929.
+  0.8407; the branch form raised it to 0.8929. `f5` is now raw 100: the `0x200`
+  hover arm writes the normalized value through the existing `inside` local
+  (`inside = (inside ? 1 : 0) + 1; ... else inside = inside ? 1 : 0;`) and
+  then stores `m_108C = inside;`, which makes VC6 emit the reference's extra
+  `mov eax,edx` / `mov eax,ecx` before each store. The 383-byte body,
+  pop placement and 6-entry jump table are exact.
 - Tried and **reverted** in `f4`: hoisting `long fontH = *(long *)(g_widget +
   0x1314)` to the top of the function. It was meant to fill the one dword by
   which our frame (0xE4) is smaller than the reference's (0xE8), but it drops the

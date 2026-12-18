@@ -308,9 +308,10 @@ dword WS_BUTTON::f5(dword msg, dword a, dword b)
         dword inside = m_rect.IsInside(pt.x, pt.y);
 
         if (m_10BC)
-            m_108C = (inside ? 1 : 0) + 1;
+            inside = (inside ? 1 : 0) + 1;
         else
-            m_108C = inside ? 1 : 0;
+            inside = inside ? 1 : 0;
+        m_108C = inside;
         return 0;
     }
     }
