@@ -172,11 +172,11 @@ dword ZOMBI::ProcessMessage(MESSAGE * message)
         strcpy(m_snd_238E8, m_name_23898);
         LoadSounds(m_snd_238E8);
 
-        char * fname = m_path_23828;
-        int pos = (int)strlen(m_path_23828);
-        while (pos >= 0 && m_path_23828[pos] != '\\')
+        int pos = (int)strlen(m_path_23828) + 1;
+        do
             --pos;
-        fname = &m_path_23828[pos + 1];
+        while (pos >= 0 && m_path_23828[pos] != '\\');
+        char * fname = &m_path_23828[pos + 1];
 
         m_23878 = (dword)-1;
         if (!_strcmpi(fname, "devka1.idf") ||
@@ -221,36 +221,37 @@ dword ZOMBI::ProcessMessage(MESSAGE * message)
         dword count = (dword)m_service2->v20(m_model->m_16);
         m_sab1Count = 0;
         m_sab2Count = 0;
-        if ((int)count > 0)
+        for (int n = 0; n < (int)count; ++n)
         {
-            for (int n = 0; n < (int)count; ++n)
-            {
-                ZOMBI_SEGMENT * seg = (ZOMBI_SEGMENT *)m_service2->v21(
-                    &m_2248C, &m_22490, m_model->m_16, (dword)n);
-                memcpy(m_buf_22E60, seg->m_name, 4);
-                m_buf_22E60[4] = 0;
-                m_22E1C = (dword)seg;
-                if (strcmp(m_buf_22E60, "sab1") == 0)
-                    m_sab1[m_sab1Count++] = seg;
-                if (strcmp(m_buf_22E60, "sab2") == 0)
-                    m_sab2[m_sab2Count++] = (ZOMBI_SEGMENT *)m_22E1C;
-            }
+            ZOMBI_SEGMENT * seg = (ZOMBI_SEGMENT *)m_service2->v21(
+                &m_2248C, &m_22490, m_model->m_16, (dword)n);
+            memcpy(m_buf_22E60, seg->m_name, 4);
+            m_22E1C = (dword)seg;
+            m_buf_22E60[4] = 0;
+            if (strcmp(m_buf_22E60, "sab1") == 0)
+                m_sab1[m_sab1Count++] = seg;
+            if (strcmp(m_buf_22E60, "sab2") == 0)
+                m_sab2[m_sab2Count++] = (ZOMBI_SEGMENT *)m_22E1C;
         }
 
-        m_service2->v23(m_22460, 0.0f);
         m_22D40 = m_22460;
+        m_service2->v23(m_22460, 0.0f);
 
         m_22D24 = cur.words[0];
         cur.words += 1;
-        m_model->x = cur.floats[0];
+        m_22D48 = cur.words[0];
         cur.words += 1;
-        m_model->y = cur.floats[0];
+        m_model->x = m_22D48f;
+        m_22D48 = cur.words[0];
         cur.words += 1;
-        m_model->z = cur.floats[0];
+        m_model->y = m_22D48f;
+        m_22D48 = cur.words[0];
         cur.words += 1;
-        m_model->angle = cur.floats[0];
-        m_value[4] = cur.floats[0];
+        m_model->z = m_22D48f;
+        m_22D48 = cur.words[0];
         cur.words += 1;
+        m_model->angle = m_22D48f;
+        m_value[4] = m_model->angle;
         m_22D84 = cur.words[0];
         m_7C = cur.words[0];
         cur.words += 1;
@@ -261,11 +262,13 @@ dword ZOMBI::ProcessMessage(MESSAGE * message)
         m_value[1] = m_model->y;
         m_value[2] = m_model->z;
 
-        for (int k = 0; k < 15; ++k)
+        m_22D6F = 0;
+        do
         {
-            m_points[k].x = m_value[0];
-            m_points[k].z = m_value[2];
-        }
+            m_points[(signed char)m_22D6F].x = m_value[0];
+            m_points[(signed char)m_22D6F].z = m_value[2];
+            ++m_22D6F;
+        } while ((signed char)m_22D6F < 15);
 
         m_service2->v23(m_22460, 1.0f);
         SetRingActions(1, -1, -1, -1);

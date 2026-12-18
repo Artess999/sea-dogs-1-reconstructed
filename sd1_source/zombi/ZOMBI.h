@@ -392,7 +392,11 @@ public:
     byte  pad_22D30[0x10];      // +0x22D30 .. +0x22D3F
     dword m_22D40;              // +0x22D40
     dword m_22D44;              // +0x22D44
-    dword m_22D48;              // +0x22D48
+    union
+    {
+        dword m_22D48;          // +0x22D48
+        float m_22D48f;
+    };
     float m_22D4C;              // +0x22D4C
     byte  pad_22D50[4];         // +0x22D50 .. +0x22D53
     byte  m_22D54;              // +0x22D54

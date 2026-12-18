@@ -151,15 +151,8 @@ BOOL ZOMBI::IsFacing(int id)
 
 int ZOMBI::AvoidCollisions()
 {
-    dword v65[2];
-    v65[0] = m_22D24;
-    v65[1] = (dword)-1;
-
+    dword trace[2];
     float start[3];
-    start[0] = m_model->x;
-    start[1] = 0.3f;
-    start[2] = m_model->z;
-
     float p1[3];
     float p2[3];
     float p3[3];
@@ -167,50 +160,82 @@ int ZOMBI::AvoidCollisions()
     float p5[3];
     float p6[3];
 
-    float a = m_model->angle;
-    p1[0] = m_model->x + (float)(sin(a) * 0.32499999925494194);
-    p1[1] = 0.3f;
-    p1[2] = m_model->z + (float)(cos(a) * 0.32499999925494194);
+    float v54;
+    float v56;
+    float v57;
+    float v58;
+    float v59;
+    float v60;
+    float v61;
+    float v62;
+    float v64;
+    float v72;
+    int v2 = 0;
+    int v41 = 0;
+    int v55 = 0;
+    int v63 = 0;
+    int v66 = 0;
+    int v24;
+    float v26;
+    float v27;
+    float v28;
+    float v30;
+    float v31;
+    float v32;
+    float v34;
+    float v35;
+    float v36;
+    float v37;
+    float v38;
+    float v43;
+    float v44;
+    float v45;
+    float v46;
+    float v47;
 
-    p2[0] = m_model->x - (float)(sin(a) * 0.2749999985098839);
-    p2[1] = 0.3f;
-    p2[2] = m_model->z - (float)(cos(a) * 0.2749999985098839);
-
-    p3[0] = m_model->x + (float)(sin(a + 1.5707964f) * 0.375);
-    p3[1] = 0.3f;
-    p3[2] = m_model->z + (float)(cos(a + 1.5707964f) * 0.375);
-
-    p4[0] = m_model->x + (float)(sin(a + 0.78539819f) * 0.39499999955296516);
-    p4[1] = 0.3f;
-    p4[2] = m_model->z + (float)(cos(a + 0.78539819f) * 0.39499999955296516);
-
-    p5[0] = m_model->x + (float)(sin(a - 1.5707964f) * 0.375);
-    p5[1] = 0.3f;
-    p5[2] = m_model->z + (float)(cos(a - 1.5707964f) * 0.375);
-
-    p6[0] = m_model->x + (float)(sin(a - 0.78539819f) * 0.39499999955296516);
-    p6[1] = 0.3f;
-    p6[2] = m_model->z + (float)(cos(a - 0.78539819f) * 0.39499999955296516);
+    trace[1] = (dword)-1;
+    trace[0] = m_22D24;
+    start[0] = m_model->x;
+    start[1] = 0.3f;
+    start[2] = m_model->z;
 
     m_23D0C = 0.0f;
     m_23D10 = 0.0f;
 
-    int v63 = 0;
-    int v66 = 0;
-    int v2 = 0;
-    int v41 = 0;
-    dword p55 = 0;
+    p1[0] = sin(m_model->angle) * 0.32499999925494194 + start[0];
+    p1[1] = 0.3f;
+    p1[2] = cos(m_model->angle) * 0.32499999925494194 + start[2];
 
-    float v54 = m_service2->v32(start, p3, &m_22E18, &m_22E18,
-                                &m_22E18, &m_22E0C.x, 1, v65);
-    float v57 = m_service2->v32(start, p4, &m_22E18, &m_22E18,
-                                &m_22E18, &m_22E0C.x, 1, v65);
-    float v64 = m_service2->v32(p2, p1, &m_22E18, &m_22E18,
-                                &m_22E18, &m_22E0C.x, 1, v65);
-    float v62 = m_service2->v32(start, p5, &m_22E18, &m_22E18,
-                                &m_22E18, &m_22E0C.x, 1, v65);
-    float v56 = m_service2->v32(start, p6, &m_22E18, &m_22E18,
-                                &m_22E18, &m_22E0C.x, 1, v65);
+    p2[0] = start[0] - sin(m_model->angle) * 0.2749999985098839;
+    p2[1] = 0.3f;
+    p2[2] = start[2] - cos(m_model->angle) * 0.2749999985098839;
+
+    p3[0] = sin(m_model->angle + 1.5707964f) * 0.375 + start[0];
+    p3[1] = 0.3f;
+    p3[2] = cos(m_model->angle + 1.5707964f) * 0.375 + start[2];
+
+    p4[0] = sin(m_model->angle + 0.78539819f) * 0.39499999955296516 + start[0];
+    p4[1] = 0.3f;
+    p4[2] = cos(m_model->angle + 0.78539819f) * 0.39499999955296516 + start[2];
+
+    p5[0] = sin(m_model->angle - 1.5707964f) * 0.375 + start[0];
+    p5[1] = 0.3f;
+    p5[2] = cos(m_model->angle - 1.5707964f) * 0.375 + start[2];
+
+    p6[0] = sin(m_model->angle - 0.78539819f) * 0.39499999955296516 + start[0];
+    p6[1] = 0.3f;
+    p6[2] = cos(m_model->angle - 0.78539819f) * 0.39499999955296516 + start[2];
+
+    v54 = m_service2->v32(start, p3, &m_22E18, &m_22E18,
+                          &m_22E18, &m_22E0C.x, 1, trace);
+    v57 = m_service2->v32(start, p4, &m_22E18, &m_22E18,
+                          &m_22E18, &m_22E0C.x, 1, trace);
+    v64 = m_service2->v32(p2, p1, &m_22E18, &m_22E18,
+                          &m_22E18, &m_22E0C.x, 1, trace);
+    v62 = m_service2->v32(start, p5, &m_22E18, &m_22E18,
+                          &m_22E18, &m_22E0C.x, 1, trace);
+    v56 = m_service2->v32(start, p6, &m_22E18, &m_22E18,
+                          &m_22E18, &m_22E0C.x, 1, trace);
 
     if (v64 <= 1.0f)
     {
@@ -228,11 +253,11 @@ int ZOMBI::AvoidCollisions()
         v2 = 1;
         m_22D4C = 0.0f;
         v63 = 1;
-        p55 = 1;
+        v55 = 1;
     }
 
-    int v24 = (int)(v54 <= 1.0f) + (int)(v57 <= 1.0f) +
-              (int)(v62 <= 1.0f) + (int)(v56 <= 1.0f);
+    v24 = (int)(v54 <= 1.0f) + (int)(v57 <= 1.0f) +
+          (int)(v62 <= 1.0f) + (int)(v56 <= 1.0f);
     if (v24 > 2)
         m_22D4C = 0.0f;
 
@@ -240,26 +265,26 @@ int ZOMBI::AvoidCollisions()
     {
         if (v56 <= 1.0f)
         {
-            float ang = m_model->angle + 0.78539819f;
-            float sx = (float)(sin(ang) * 0.5);
-            double cx = cos(ang) * 0.5;
-            double len = sqrt(cx * cx + sx * sx);
-            float nx = (float)(sx / len);
-            m_23D0C = nx * 0.6f;
-            m_23D10 = (float)(cx / len) * 0.6f;
+            v26 = m_model->angle + 0.78539819f;
+            v60 = sin(v26) * 0.5;
+            v27 = cos(v26) * 0.5;
+            v28 = sqrt(v27 * v27 + v60 * v60);
+            v58 = v60 / v28;
+            m_23D0C = v58 * 0.6f;
+            m_23D10 = v27 / v28 * 0.6f;
             if (m_22D4C > 0.0f)
                 m_model->angle += 0.062831856f;
-            p55 = 1;
+            v55 = 1;
         }
         if (v57 <= 1.0f)
         {
-            float ang = m_model->angle - 0.78539819f;
-            float sx = (float)(sin(ang) * 0.5);
-            double cx = cos(ang) * 0.5;
-            double len = sqrt(cx * cx + sx * sx);
-            float nx = (float)(sx / len);
-            m_23D0C = nx * 0.6f;
-            m_23D10 = (float)(cx / len) * 0.6f;
+            v30 = m_model->angle - 0.78539819f;
+            v60 = sin(v30) * 0.5;
+            v31 = cos(v30) * 0.5;
+            v32 = sqrt(v31 * v31 + v60 * v60);
+            v58 = v60 / v32;
+            m_23D0C = v58 * 0.6f;
+            m_23D10 = v31 / v32 * 0.6f;
             if (m_22D4C > 0.0f)
                 m_model->angle -= 0.062831856f;
             v2 = 1;
@@ -272,19 +297,20 @@ int ZOMBI::AvoidCollisions()
     }
     else
     {
-        float a1 = m_model->angle + 1.5707964f;
-        float d1 = v54 * 0.375f;
-        float x1 = (float)(sin(a1) * d1) + start[0];
-        float a2 = m_model->angle + 0.78539819f;
-        float d2 = v57 * 0.395f;
-        float x2 = (float)(sin(a2) * d2) + start[0];
-        float dx = x2 - x1;
-        double dz = cos(a2) * d2 + start[2] - (cos(a1) * d1 + start[2]);
-        float len = (float)sqrt(dz * dz + dx * dx);
-        float nx = dx / len;
-        float nz = (float)(dz / len);
-        m_23D0C = nx;
-        m_23D10 = nz;
+        v34 = m_model->angle + 1.5707964f;
+        v35 = v54 * 0.375f;
+        v58 = sin(v34) * v35 + start[0];
+        v36 = m_model->angle + 0.78539819f;
+        v37 = v57 * 0.395f;
+        v72 = sin(v36) * v37 + start[0];
+        v60 = v72 - v58;
+        v38 = cos(v36) * v37 + start[2] -
+             (cos(v34) * v35 + start[2]);
+        float len = sqrt(v38 * v38 + v60 * v60);
+        v54 = len;
+        v61 = v38 / len;
+        m_23D0C = v60 / len;
+        m_23D10 = v61;
         if (m_22D4C > 0.0f)
             m_model->angle -= 0.062831856f;
         v2 = 1;
@@ -293,7 +319,7 @@ int ZOMBI::AvoidCollisions()
 
     if (v62 > 1.0f || v56 > 1.0f)
     {
-        if (p55 == 0 && !v2)
+        if (v55 == 0 && !v2)
         {
             m_23D0C = (float)sin(m_model->angle);
             m_23D10 = (float)cos(m_model->angle);
@@ -301,18 +327,19 @@ int ZOMBI::AvoidCollisions()
     }
     else
     {
-        float a1 = m_model->angle - 1.5707964f;
-        float d1 = v62 * 0.375f;
-        float x1 = (float)(sin(a1) * d1) + start[0];
-        float a2 = m_model->angle - 0.78539819f;
-        float d2 = v56 * 0.395f;
-        float x2 = (float)(sin(a2) * d2) + start[0];
-        float dx = x2 - x1;
-        double dz = cos(a2) * d2 + start[2] - (cos(a1) * d1 + start[2]);
-        float len = (float)sqrt(dz * dz + dx * dx);
-        float nz = (float)(dz / len);
-        m_23D0C = dx / len;
-        m_23D10 = nz;
+        v43 = m_model->angle - 1.5707964f;
+        v44 = v62 * 0.375f;
+        v58 = sin(v43) * v44 + start[0];
+        v45 = m_model->angle - 0.78539819f;
+        v46 = v56 * 0.395f;
+        v72 = sin(v45) * v46 + start[0];
+        v58 = v72 - v58;
+        v47 = cos(v45) * v46 + start[2] -
+             (cos(v43) * v44 + start[2]);
+        float len = sqrt(v47 * v47 + v58 * v58);
+        v59 = v47 / len;
+        m_23D0C = v58 / len;
+        m_23D10 = v59;
         if (m_22D4C > 0.0f)
             m_model->angle += 0.062831856f;
         v66 = 1;
@@ -862,6 +889,14 @@ dword ZOMBI::f4(dword a2, dword a3)
     low[2] = start[2];
     low[1] = 0.03f;
 
+    probe1[0] = sin(obj->angle + 1.5707964f) * 0.25 + m_model->m_B4[0];
+    probe1[1] = 0.75f;
+    probe1[2] = cos(obj->angle + 1.5707964f) * 0.25 + m_model->m_B4[2];
+
+    probe2[0] = sin(obj->angle - 1.5707964f) * 0.25 + m_model->m_B4[0];
+    probe2[1] = 0.75f;
+    probe2[2] = cos(obj->angle - 1.5707964f) * 0.25 + m_model->m_B4[2];
+
     tmp[0] = m_model->m_B4[0];
     tmp[2] = m_model->m_B4[2];
     base_high[0] = tmp[0];
@@ -874,14 +909,6 @@ dword ZOMBI::f4(dword a2, dword a3)
     base_low[0] = tmp[0];
     base_low[1] = tmp[1];
     base_low[2] = tmp[2];
-
-    probe1[0] = sin(obj->angle + 1.5707964f) * 0.25 + m_model->m_B4[0];
-    probe1[1] = 0.75f;
-    probe1[2] = cos(obj->angle + 1.5707964f) * 0.25 + m_model->m_B4[2];
-
-    probe2[0] = sin(obj->angle - 1.5707964f) * 0.25 + m_model->m_B4[0];
-    probe2[1] = 0.75f;
-    probe2[2] = cos(obj->angle - 1.5707964f) * 0.25 + m_model->m_B4[2];
 
     r1 = m_service2->v32(start, probe1, &outA, &outA, &outA, outB, 1, trace);
     r2 = m_service2->v32(start, probe2, &outA, &outA, &outA, outB, 1, trace);
