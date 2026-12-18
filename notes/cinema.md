@@ -1,23 +1,23 @@
 # Cinema - cutscene / in-engine cinema controller
 
-Status: **IN PROGRESS** (2026-12-18). Second pass: **38/38** catalogued
+Status: **IN PROGRESS** (2026-12-18). Third pass: **38/38** catalogued
 module bodies implemented and matched, `datacmp` **104 variables / 0 issues**,
 `verexp` empty, all three module vtables **100%**, `.text` parity between
-reference, accepted and analysis builds, and the PE audit clean in the module
-range (`gap-unexplained 0`, `0 strong` structural starts). Twenty-six of the
-38 reccmp rows and all three vtable rows are exact 100.00%; Accuracy is
-**95.89%** (up from 92.65% at the first pass).
+accepted and analysis builds, and the PE audit clean in the module range
+(`gap-unexplained 0`, `0 strong` structural starts). Twenty-six of the 38
+reccmp rows and all three vtable rows are exact 100.00%; Accuracy is
+**97.58%** (up from 95.89% at the second pass and 92.65% at the first pass).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **95.89%**, Progress **95.89%**, Implemented **38 / 38** (`function_count` 38) |
-| exact rows | **26 / 38** functions + **3 / 3** vtables at 100.00%; open rows: `ApplyEvent` 88.60, `LoadModel` 68.09, `ParseRecords` 54.97, `GetRatio` 82.72, `OpenFile` 95.31, `CreateFrameA` 95.50, `Dispatch` 99.02, `Realize` 95.40, `StartEffect` 97.86, `Load` 98.57, `f5` 92.86, `??1ifstream` 75.00 |
+| `reccmp --nolib` | Accuracy **97.58%**, Progress **97.58%**, Implemented **38 / 38** (`function_count` 38) |
+| exact rows | **26 / 38** functions + **3 / 3** vtables at 100.00%; open rows: `ApplyEvent` 88.60, `LoadModel` 94.43, `ParseRecords` 92.86, `GetRatio` 82.72, `OpenFile` 95.31, `CreateFrameA` 95.50, `Dispatch` 99.02, `Realize` 95.40, `StartEffect` 97.86, `Load` 98.57, `f5` 92.86, `??1ifstream` 75.00 |
 | `reccmp-datacmp --all --verbose` | **104 variables, 0 issues** (all module `.data`/`.bss` globals and strings + `filebuf::openprot` MATCH; `g_bss_DFFC` zero and `g_bss_E000/E004` uninitialized MATCH) |
 | `reccmp-verexp` | empty |
 | `reccmp-vtable` | **3 tables, 100%** (`0x1000c0c8` CINEMA, `0x1000c0ec` Entity, `0x1000c11c` CINEMA_FRAME) |
-| `.text` | ref `0xa250`; accepted/analysis **`0xa250`** (equal); `build_debug_vc6.py` reports `.text 0xa250 bytes on both sides` |
+| `.text` | ref `0xa250`; accepted/analysis **`0xa260`** (+0x10, identical on both sides); `build_debug_vc6.py` reports `.text 0xa260 bytes on both sides` |
 | `.rdata` | ref `0xd6f`; accepted **`0xd6f`** (equal), analysis `0xd8f` (+0x20 debug directory) |
 | `.data` | ref `0x25cc`; accepted/analysis `0x25ec` (+0x20: literal/CRT tail; module initialized/global symbol block matches by datacmp) |
 | `.reloc` | ref `0xb68`; accepted/analysis `0xb60` (-0x8) |
@@ -26,7 +26,7 @@ range (`gap-unexplained 0`, `0 strong` structural starts). Twenty-six of the
 | `ref_inventory --check-catalogue` | 269 bodies, **38 module**, 222 library, 9 unknown; module bodies marked 260; no missing module body |
 | audit | `blindspots`: 268 procedures, annotated 259 at start, 0 interior-only, documented-unannotated 1 (`0x100022e8` byte table), 8 blind CRT helpers (111 B), `gap-unexplained 0`, Ghidra 232 / 231 same-start / 37 IDA-only / 0 Ghidra-only; `structure_audit`: 3 structure-only outside-IDA starts, all weak (`0x100022b8` Dispatch jump table, `0x10003df0` ApplyEvent jump table, `0x1000aad7` CRT/library), **0 strong**; code spans only library `0x1000a3d1` (`__seh_longjmp_unwind@4`) |
 
-## `.text` size investigation (first-pass -0x30)
+## `.text` size investigation
 
 The first pass linked `.text` at `0xa220` against reference `0xa250`
 (-0x30). The difference was **not** a missing CRT/library pull or a different
@@ -35,15 +35,25 @@ and the data symbols/relocations were the same set. `.text` is the aligned
 sum of the module's own code plus the pulled CRT members. Several first-pass
 module bodies were shorter than the reference because of source-shape
 differences (notably the missing `rec.size == 4` guard in `ApplyEvent` case 4
-and different local/register/source forms in the low rows). In the second
-pass, restoring the missing case guard and aligning the source shapes made
-the module code match the reference length; both accepted and analysis
-`.text` now equal `0xa250`, and `build_debug_vc6.py` confirms `.text` parity.
-The remaining per-row differences are behavioral-equivalent instruction
-selection/scheduling residues, not missing bodies.
+and different local/register/source forms in the low rows). The second pass
+restored the missing guard and aligned the source shapes, bringing `.text`
+to `0xa250`. In the third pass, the `ParseRecords` and `LoadModel` source
+shape corrections changed the module code byte count enough to cross one
+16-byte section-alignment boundary; `.text` is now `0xa260` (+0x10) in both
+accepted and analysis builds, with identical sizes on both sides. The +0x10
+is an alignment/instruction-length residual, not a missing CRT pull or body;
+Rich, imports and data remain unchanged, and `build_debug_vc6.py` confirms
+the accepted/analysis parity.
 
-## Second-pass source cleanup
+## Second/third-pass source cleanup
 
+- Third pass: `ParseRecords` now copies output record fields with `*nr =
+  *rec`, advances the destination by the record header before copying the
+  payload, splits the event-record advance into header plus event-id dword,
+  and uses the reference `if (rec->size == 0)` branch layout. `LoadModel`
+  clears the three-dword block with `memset(&model->m_128, 0,
+  sizeof(model->m_128))` (typed `CINE_DWORD3`, named fields) and keeps a
+  local `CINEMA_SERVICE *service` alias for the reference register schedule.
 - Removed all raw pointer arithmetic and `*(type *)((char *)x + off)` casts
   from `sd1_source/Cinema/CINEMA.cpp`. Record-stream traversal is now done
   through typed `CINEMA_RECORD` accessors (`AfterHeader`, `Next`,
@@ -96,11 +106,11 @@ selection/scheduling residues, not missing bodies.
 | 0x10002860 | 447 | CINEMA_FRAME::Init | 100.00 |
 | 0x10002A20 | 396 | CINEMA_FRAME::~CINEMA_FRAME | 100.00 |
 | 0x10002BB0 | 468 | CINEMA_FRAME::OpenFile | 95.31 |
-| 0x10002D90 | 444 | CINEMA_FRAME::ParseRecords | 54.97 |
+| 0x10002D90 | 444 | CINEMA_FRAME::ParseRecords | 92.86 |
 | 0x10002F50 | 266 | CINEMA_FRAME::CreateEventA | 100.00 |
 | 0x10003060 | 238 | CINEMA_FRAME::Advance | 100.00 |
 | 0x10003150 | 3229 | CINEMA_FRAME::ApplyEvent | 88.60 |
-| 0x10003E90 | 635 | CINEMA_FRAME::LoadModel | 68.09 |
+| 0x10003E90 | 635 | CINEMA_FRAME::LoadModel | 94.43 |
 | 0x10004110 | 324 | CINEMA_FRAME::Realize | 95.40 |
 | 0x10004260 | 346 | CINEMA_FRAME::UpdateModel | 100.00 |
 | 0x100043C0 | 264 | CINEMA_FRAME::GetRatio | 82.72 |
@@ -138,11 +148,14 @@ selection/scheduling residues, not missing bodies.
   Our source uses `operator new` because adding a `CINEMA_TRACK_FRAME`
   constructor with `new[]` pulls `??_H` and changes ICF survivor names/folded
   Entity stubs; allocation size/memset/record parsing/track loop match.
-- **CINEMA_FRAME::ParseRecords (54.97)** - Register allocation is now close to
-  reference (`esi=this, edi=record` match; reference `ebp=total, ebx=cursor`
-  vs ours `ebx=total, ebp=cursor`), so the two cursor/total registers are
-  swapped. Both loops, size arithmetic, payload branches, `ApplyEvent` and
-  `CreateEvent` calls, and output record layout are identical.
+- **CINEMA_FRAME::ParseRecords (92.86)** - Field-copy ordering (`*nr = *rec`
+  before advancing `dst`), inverted size-branch layout and split event-record
+  advance now match the reference loops. Residual: the compiler places the
+  first-loop count copy in the `[esp+0x10]` local slot (reference spills `data`
+  there and puts the loop counter in the dead data-arg slot `[esp+0x1c]`), and
+  merges the event-record `AfterHeader` + `Advance(4)` into `add 0x10` with
+  the `eventId` store scheduled differently. Both loops, size arithmetic,
+  payload branches, `ApplyEvent`/`CreateEvent` calls, and output layout match.
 - **CINEMA_FRAME::CreateEventA (100)** - Source declares `CreateEvent`, which
   Windows' `CreateEvent` macro expands to `CreateEventA`, matching the
   reference PDB symbol `?CreateEventA@CINEMA_FRAME@@...`.
@@ -157,11 +170,19 @@ selection/scheduling residues, not missing bodies.
   load/add/store+mov), case 25's x87-vs-GPR temp/struct copies, case 32's
   constant-zero register (`ebx`) scheduling, and vararg spill scheduling in
   cases 12/11/27. No missing handler, statement, call or branch.
-- **CINEMA_FRAME::LoadModel (68.09)** - Reference copies three model vector
-  floats through x87 `fld/fstp` stack slots before `v19`; VC6 6 emits GPR
-  moves for our local assignments and schedules the `m_128` zeroing
-  differently. Calls to `v06`, `v19`, `v21`, `v23`, `v42`, `v46`, alpha
-  event `a00`/`a07`, and suffix/path logic are all present.
+- **CINEMA_FRAME::LoadModel (94.43)** - The `memset` on typed `CINE_DWORD3
+  m_128` matches the reference zeroing block (`lea ecx,[esi+0x128]; xor
+  eax,eax` and three stores) and fixed downstream register/scheduling
+  allocation; the local `service` alias matches the reference service2 load
+  timing. Residual: the three vector-component copies still use GPR moves
+  instead of the reference x87 `fld/fstp` stack slots, `v06`'s two pointer
+  registers are swapped/scheduled one instruction earlier, and the sqrt
+  temporary `fst [esp+0x10]` is absent. Investigation confirmed that inline
+  float-returning getters plus an address-taken local vector reproduce the
+  x87 `fld/fstp` stack moves, but their call-setup scheduling differs from
+  the reference and gave a lower row score (93.37), so the clean direct
+  scalar form was retained. Calls to `v06`, `v19`, `v21`, `v23`, `v42`,
+  `v46`, alpha event `a00`/`a07`, and suffix/path logic are all present.
 - **CINEMA_FRAME::Realize (95.40)** - Fixed `m_time += delta;` source form;
   residual is only scheduling/register choice for `view.angle` around the
   `m_rect` copy and the `v23`/`v40` wrapper calls.
@@ -216,6 +237,9 @@ selection/scheduling residues, not missing bodies.
   payload `unk_14` branch.
 - `CreateFrameC` and `CreateFrameB` are exact 100%; `CreateFrameA` uses
   `m_rect.top/left/bottom/right` ordering matching reference scheduling.
+- `CINEMA_MODEL_OBJ::m_128` is typed as `CINE_DWORD3` (three named `unk_XX`
+  fields) so the reference three-dword `memset` is expressed cleanly without
+  an unnamed array.
 - `CINEMA_DISPATCH_LOCALS` groups the Dispatch locals (`size[2]`, view, Str)
   so VC6 lays them at the reference offsets `esp+0x10/0x18/0x7c`.
 - `CINEMA_TRACK_FRAME` stays a trivial struct without a user constructor (see

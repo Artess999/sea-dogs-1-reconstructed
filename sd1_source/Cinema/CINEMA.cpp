@@ -922,14 +922,14 @@ void CINEMA_FRAME::ParseRecords(void * data, int count)
     {
         rec = src;
         src = rec->AfterHeader();
-        if (rec->size)
+        if (rec->size == 0)
         {
-            payload = src->Bytes();
-            src = src->Advance(rec->size);
+            payload = 0;
         }
         else
         {
-            payload = 0;
+            payload = src->Bytes();
+            src = src->Advance(rec->size);
         }
         if (rec->time == 0)
         {
@@ -952,14 +952,14 @@ void CINEMA_FRAME::ParseRecords(void * data, int count)
     {
         rec = src;
         src = rec->AfterHeader();
-        if (rec->size)
+        if (rec->size == 0)
         {
-            payload = src->Bytes();
-            src = src->Advance(rec->size);
+            payload = 0;
         }
         else
         {
-            payload = 0;
+            payload = src->Bytes();
+            src = src->Advance(rec->size);
         }
         if (rec->time != 0)
         {
@@ -968,21 +968,18 @@ void CINEMA_FRAME::ParseRecords(void * data, int count)
                 dword id = CreateEvent(*rec, payload);
                 rec->size = 4;
                 CINEMA_EVENT_RECORD * nr = (CINEMA_EVENT_RECORD *)dst;
-                nr->record.type = rec->type;
-                nr->record.time = rec->time;
-                nr->record.size = rec->size;
+                nr->record = *rec;
+                dst = dst->AfterHeader();
                 nr->eventId = id;
-                dst = dst->Advance(sizeof(CINEMA_EVENT_RECORD));
+                dst = dst->Advance(sizeof(dword));
             }
             else
             {
                 CINEMA_RECORD * nr = dst;
-                nr->type = rec->type;
-                nr->time = rec->time;
-                nr->size = rec->size;
-                byte * out = dst->Payload();
-                memcpy(out, payload, rec->size);
-                dst = dst->AfterPayload(rec->size);
+                *nr = *rec;
+                dst = dst->AfterHeader();
+                memcpy(dst->Bytes(), payload, rec->size);
+                dst = dst->Advance(rec->size);
             }
         }
     }
@@ -1410,14 +1407,13 @@ void CINEMA_FRAME::LoadModel(void * data)
         m_modelTexB = tex;
     }
 
+    CINEMA_SERVICE * service = m_service2;
     a = model->m_110.z;
     b = model->m_110.y;
     c = model->m_110.x;
-    double d = m_service2->v19(tex, &model->m_11C.x, &model->m_110.x);
+    double d = service->v19(tex, &model->m_11C.x, &model->m_110.x);
     model->m_134 = (float)(d + sqrt(c * c + b * b + a * a)) * 15.0f;
-    model->unk_128 = 0;
-    model->unk_12C = 0;
-    model->unk_130 = 0;
+    memset(&model->m_128, 0, sizeof(model->m_128));
     model->x = record.x;
     model->y = record.y;
     model->z = record.z;

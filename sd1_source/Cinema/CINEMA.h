@@ -13,6 +13,13 @@ struct CINE_VEC3
     float z;
 };
 
+struct CINE_DWORD3
+{
+    dword unk_00;        // +0x00
+    dword unk_04;        // +0x04
+    dword unk_08;        // +0x08
+};
+
 // Record header used by the cinema/effect timeline files.
 struct CINEMA_RECORD
 {
@@ -296,9 +303,7 @@ public:
     byte  pad_E8[0x28];     // +0xE8 .. +0x10F
     CINE_VEC3 m_110;        // +0x110 .. +0x11B
     CINE_VEC3 m_11C;        // +0x11C .. +0x127
-    dword unk_128;          // +0x128
-    dword unk_12C;          // +0x12C
-    dword unk_130;          // +0x130
+    CINE_DWORD3 m_128;      // +0x128 .. +0x133
     float m_134;            // +0x134
     byte  pad_138[8];       // +0x138 .. +0x13F
     float x;                // +0x140
