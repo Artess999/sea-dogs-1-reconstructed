@@ -118,11 +118,11 @@ dword FLY::ProcessMessage(MESSAGE * message)
         return -1;
 
     MESSAGE_HEAD head = message->head;
+    FLY_MESSAGE_CURSOR cursor;
+    cursor.words = &message->reserved;
 
     if (head.type == 0x0E)
     {
-        FLY_MESSAGE_CURSOR cursor;
-        cursor.words = &message->reserved;
 
         m_pos[0] = *cursor.floats++;
         m_dir[0] = 0.0f;
@@ -147,13 +147,9 @@ dword FLY::ProcessMessage(MESSAGE * message)
             m_particles[i].c2 = phase * 0.00003051850947599719;
         }
 
-        float centre[3];
+        FLY_VEC3 centre(m_pos[0], m_pos[2], m_pos[2]);
 
-        centre[0] = m_pos[0];
-        centre[1] = m_pos[2];
-        centre[2] = m_pos[2];
-
-        m_count = m_particles_api->v01("fly", centre, 1);
+        m_count = m_particles_api->v01("fly", centre.f, 1);
     }
     return 1;
 }
@@ -181,11 +177,7 @@ dword FLY::Realize(dword delta)
     }
     else if (m_count < 0)
     {
-        FLY_VEC3 centre;
-
-        centre.x = m_pos[0];
-        centre.y = m_pos[2];
-        centre.z = m_pos[2];
+        FLY_VEC3 centre(m_pos[0], m_pos[2], m_pos[2]);
 
         m_count = m_particles_api->v01("fly", centre.f, 1);
     }
@@ -200,13 +192,14 @@ dword FLY::Realize(dword delta)
         float t = (float)m_time;
         float c = t * m_particles[i].c2;
         float b = t * m_particles[i].c1;
-
-        m_particles[i].y = (float)((sin(c * 0.5f * 0.001) + cos(b * 0.001)) * 0.1) + m_pos[1];
-
+        float y = (float)((sin(c * 0.5f * 0.001) + cos(b * 0.001)) * 0.1f) + m_pos[1];
         float a = t * m_particles[i].c0;
+        float z = (float)((sin(a * 0.6f * 0.001) + sin(c * 0.001)) * 0.1f) + m_pos[2];
+        float x = (float)((sin(b * 0.4f * 0.001) + sin(a * 0.001)) * 0.1f) + m_pos[0];
 
-        m_particles[i].z = (float)((sin(a * 0.6f * 0.001) + sin(c * 0.001)) * 0.1) + m_pos[2];
-        m_particles[i].x = (float)((sin(b * 0.4f * 0.001) + sin(a * 0.001)) * 0.1) + m_pos[0];
+        m_particles[i].x = x;
+        m_particles[i].y = y;
+        m_particles[i].z = z;
     }
     return 1;
 }

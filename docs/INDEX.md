@@ -43,10 +43,13 @@ into one body (a tail `jmp`); catalogued separately, both are exact.
 order; element `Realize` closed via a function-local `#pragma optimize("w",
 on)` (module-wide `/Ow` or `/Oa` breaks `MARKER::Init` in the other TU)
 (`notes/marker.md`).
-`Fly` had its first pass: 17/17 at 97.74, `datacmp` 0, `verexp` empty, three
-vtables 100, audit clean; `f4`, `Init` and the whole base layer are exact, and
-two rows are compiler tie-breaks (`ProcessMessage` 0.8916, `Realize` 0.7243);
-the target flag `/Ow` raised Accuracy 97.55 -> 97.74 (`notes/fly.md`).
+`Fly` is **closed**: 17/17, `reccmp --nolib` 100.00 / 100.00 (all 17 function
+rows and all 3 vtables raw exact), `datacmp` 0, `verexp` empty, audit clean,
+`.text` `0x4702`, accepted `.rdata` `0x8b9` and `.data` `0xd20` equal to the
+reference, Rich `COMPILER-MATCH`. The second pass closed `ProcessMessage`
+0.8916 -> 100 via the hoisted payload cursor and `FLY_VEC3` float constructor,
+and `Realize` 0.7243 -> 100 via the same constructor, local computed
+`y`/`z`/`x` values stored `x`/`y`/`z`, and the `0.1f` literal (`notes/fly.md`).
 `Fire2` is **closed**: 16/16, `reccmp --nolib` 100.00 / 100.00 effective
 (15 rows raw exact; `ProcessMessage` raw 0.98684 / effective 100), `datacmp` 0,
 `verexp` empty, three vtables 100, audit clean; `.text` `0x45f2` on both sides,
@@ -517,8 +520,8 @@ The table below is the ledger.
 | measure | value |
 |---|---|
 | targets | 105 |
-| closed | 27 (`TOUCH`, pilot, 100.00 / 100.00; `PLAYER`, empty target; `MODULE_LOADER`, 100.00 / 100.00; `Binokular`, 100.00 / 100.00; `Fakel`, 100.00 / 100.00; `Shadow`, 100.00 / 100.00; `animal`, 100.00 / 100.00; `coordinator`, 100.00 / 100.00; `ITEM`, 100.00 / 100.00; `Make_Light`, 100.00 / 100.00; `ADDRESS_MAKER`, 100.00 / 100.00; `Tornado`, 100.00 / 100.00; `Fire_Candle2`, 100.00 / 100.00; `Fire2`, 100.00 / 100.00; `DIALOG_EDITOR`, 100.00 / 100.00; `WS_SPIN`, 100.00 / 100.00; `SHADER`, 100.00 / 100.00; `Linker`, 100.00 / 100.00; `MODEL`, 100.00 / 100.00; `WS_VCHECK`, 100.00 / 100.00; `SPYGLASS`, 100.00 / 100.00; `WS_VRADIO`, 100.00 / 100.00; `WS_PROGRESS`, 100.00 / 100.00; `WS_VMENU`, 100.00 / 100.00; `Marker`, 100.00 / 100.00; `Fakel2`, 100.00 / 100.00; `WS_BUTTON`, 100.00 / 100.00) |
-| in progress | 26 (`FIRE` 96.80, `WS_BACKGROUND` 90.75, `WS_HMENU` 99.63, `WS_EDITSTRING` 97.58, `MESSAGE_TERMINAL` 96.33, `Fly` 97.74, `EXPLOSION` 92.79, `TOOLS_LAUNCHER` 97.04, `CANCLOUDS` 95.87, `Fakels_Group` 97.57, `FIRE1` 97.25, `FirePlace2` 95.03, `sea_sector` 99.72, `Blood` 97.11, `exp_piece` 96.86, `sky` 94.43, `FOUNTAIN` 95.98, `l_flare` 95.91, `Fish` 97.16, `WS_SLIDER` 99.22, `DemoLogic` 97.09, `BALLISTIC` 96.83, `Lightning` 93.21, `EXPLOSION_X` 99.68, `shelf` 92.56, `FORT` 95.41) |
+| closed | 28 (`TOUCH`, pilot, 100.00 / 100.00; `PLAYER`, empty target; `MODULE_LOADER`, 100.00 / 100.00; `Binokular`, 100.00 / 100.00; `Fakel`, 100.00 / 100.00; `Shadow`, 100.00 / 100.00; `animal`, 100.00 / 100.00; `coordinator`, 100.00 / 100.00; `ITEM`, 100.00 / 100.00; `Make_Light`, 100.00 / 100.00; `ADDRESS_MAKER`, 100.00 / 100.00; `Tornado`, 100.00 / 100.00; `Fire_Candle2`, 100.00 / 100.00; `Fire2`, 100.00 / 100.00; `DIALOG_EDITOR`, 100.00 / 100.00; `WS_SPIN`, 100.00 / 100.00; `SHADER`, 100.00 / 100.00; `Linker`, 100.00 / 100.00; `MODEL`, 100.00 / 100.00; `WS_VCHECK`, 100.00 / 100.00; `SPYGLASS`, 100.00 / 100.00; `WS_VRADIO`, 100.00 / 100.00; `WS_PROGRESS`, 100.00 / 100.00; `WS_VMENU`, 100.00 / 100.00; `Marker`, 100.00 / 100.00; `Fakel2`, 100.00 / 100.00; `WS_BUTTON`, 100.00 / 100.00; `Fly`, 100.00 / 100.00) |
+| in progress | 25 (`FIRE` 96.80, `WS_BACKGROUND` 90.75, `WS_HMENU` 99.63, `WS_EDITSTRING` 97.58, `MESSAGE_TERMINAL` 96.33, `EXPLOSION` 92.79, `TOOLS_LAUNCHER` 97.04, `CANCLOUDS` 95.87, `Fakels_Group` 97.57, `FIRE1` 97.25, `FirePlace2` 95.03, `sea_sector` 99.72, `Blood` 97.11, `exp_piece` 96.86, `sky` 94.43, `FOUNTAIN` 95.98, `l_flare` 95.91, `Fish` 97.16, `WS_SLIDER` 99.22, `DemoLogic` 97.09, `BALLISTIC` 96.83, `Lightning` 93.21, `EXPLOSION_X` 99.68, `shelf` 92.56, `FORT` 95.41) |
 | open | 52 |
 | pilot | `TOUCH` |
 
@@ -555,7 +558,7 @@ python tools\recon\project_totals.py
 | [`../notes/fakel.md`](../notes/fakel.md) | sixteenth target (closed): flame billboard, 0x178 object, 4x4 frame clock, 0.07f quad offset, exact section sizes |
 | [`../notes/shadow.md`](../notes/shadow.md) | seventeenth target (closed): ground shadow, 0x9C object, palette ramp shade, 4 corners / 2 draws, inlined constructor |
 | [`../notes/marker.md`](../notes/marker.md) | eighteenth target: sixteen pointer markers, 0x50C object / 0x48 elements, circle rise + fade, one-slot element vtable |
-| [`../notes/fly.md`](../notes/fly.md) | nineteenth target: 32-particle swarm, 0x47C object, 0x18-element strides, two services, phase-oscillation update |
+| [`../notes/fly.md`](../notes/fly.md) | nineteenth target (closed): 32-particle swarm, 0x47C object, 0x18-element strides, two services, phase-oscillation update, `FLY_VEC3` constructor |
 | [`../notes/fire2.md`](../notes/fire2.md) | twentieth target: candle flame, 0x184 object, 16-frame texture cycle, `memcmp` "up" frame lookup, `bool` pick polarities |
 | [`../notes/explosion.md`](../notes/explosion.md) | twenty-first target: 20-particle burst, 0x384 object, spherical launch, two services, unsigned counter/limit, cached texture global |
 | [`../notes/fire_candle2.md`](../notes/fire_candle2.md) | twenty-second target: 64 "LS" candles, 0x670 object, state byte records, own destructor, `v38`/`v39`/`v40` service slots |

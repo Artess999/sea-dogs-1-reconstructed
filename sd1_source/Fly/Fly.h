@@ -32,6 +32,14 @@ struct FLY_PARTICLE
 // centre the distance test uses.
 struct FLY_VEC3
 {
+    FLY_VEC3() {}
+    FLY_VEC3(float ax, float ay, float az)
+    {
+        x = ax;
+        y = ay;
+        z = az;
+    }
+
     union
     {
         struct { float x, y, z; };

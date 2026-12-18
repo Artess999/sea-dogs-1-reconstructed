@@ -1,34 +1,35 @@
-# Fly - first round record
+# Fly - closed record
 
-Status: **IN PROGRESS** (2026-12-13). 17 module functions, all implemented,
-`reccmp --nolib` reads Accuracy **97.74%**, Progress **97.74%**, Implemented
-**17/17**. `datacmp` 0 variables / 0 issues, `verexp` empty, three vtables 100,
-Rich set identical including counts (`COMPILER-MATCH`). PE structural audit:
-`gap-unexplained` 0, no strong structure-only start, no `code`/`unclassified`
-span in `0x10001000..0x100016a0`.
+Status: **CLOSED** (2026-12-19, second pass). 17 module functions, all
+implemented and raw exact: `reccmp --nolib` reads Accuracy **100.00%**,
+Progress **100.00%**, Implemented **17/17**; all 17 function rows and all 3
+vtables are 100.00%. `datacmp` 0 variables / 0 issues, `verexp` empty, Rich set
+identical including counts (`COMPILER-MATCH`). PE structural audit:
+`gap-unexplained` 0, no strong structure-only start, and the module code range
+`0x10001000..0x100016a0` is clean.
 
-Two rows are compiler tie-breaks: `FLY::ProcessMessage` 0.8916 and
-`FLY::Realize` 0.7243. `FLY::f4`, `FLY::Init` and the whole base layer are
-exact. The target row carries `/Ow`, which raised Accuracy 97.55 -> 97.74.
+The first pass left two compiler tie-breaks (`FLY::ProcessMessage` 0.8916 and
+`FLY::Realize` 0.7243); the second pass closed both to raw 100 by restoring the
+original source shape: the `FLY_VEC3` float constructor, the hoisted payload
+cursor, and local computed `x`/`y`/`z` values stored in `x`/`y`/`z` order.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.74%**, Progress **97.74%**, Implemented 17/17 |
-| rows below 100 | `FLY::ProcessMessage` 0.8916, `FLY::Realize` 0.7243 |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 17/17 |
+| rows below 100 | none (all 17 function rows + 3 vtables raw 100) |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
-| `.text` / `.rdata` / `.data` / `.reloc` | `0x46e2` / `0x8b9` / `0xd20` / `0x58e` against the reference `0x4702` / `0x8b9` / `0xd20` / `0x592` |
+| `.text` / `.rdata` / `.data` / `.reloc` | `0x4702` / `0x8b9` / `0xd20` / `0x58e` against the reference `0x4702` / `0x8b9` / `0xd20` / `0x592` |
+| `build_debug_vc6.py` | `.text 0x4702 bytes on both sides` |
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich identical including counts, `COMPILER-MATCH`, no ref-only/ours-only |
-| structure audit | `gap-unexplained` 0, 0 strong structure-only starts, module range all `padding`/instruction |
+| structure audit | `gap-unexplained` 0, 0 strong structure-only starts, module range clean |
 
-The `.text` size is `0x20` short: `Realize` compiles to `0x1b1` instead of
-`0x1d1` because the reference spills the phase time and two products to three
-stack slots (frame `0x14`) where ours keeps the phase in the FPU and spills
-nothing (frame `0xc`). `.rdata`, `.data` and the Rich table match exactly, so
-the constant set is the reference set.
+`.text`, accepted `.rdata` and `.data` match the reference sizes exactly.
+`.reloc` is four bytes short (`0x58e` vs `0x592`), matching the documented
+reference padding/layout tail.
 
 ## Inventory
 
@@ -53,8 +54,8 @@ the constant set is the reference set.
 | 0x10001180 | FLY scalar deleting destructor (62 B), with the dtor inlined | `??_EFLY@@UAEPAXI@Z` | 100 |
 | 0x100011c0 | `FLY::Init` (215 B) | `?Init@FLY@@UAEKPAX@Z` | 100 effective |
 | 0x100012a0 | `FLY::f4` (220 B), the draw | `?f4@FLY@@UAEKKK@Z` | 100 |
-| 0x10001380 | `FLY::ProcessMessage` (315 B) | `?ProcessMessage@FLY@@UAEKPAUMESSAGE@@@Z` | 86.75 |
-| 0x100014c0 | `FLY::Realize` (465 B), the swarm update | `?Realize@FLY@@UAEKK@Z` | 53.33 |
+| 0x10001380 | `FLY::ProcessMessage` (315 B) | `?ProcessMessage@FLY@@UAEKPAUMESSAGE@@@Z` | 100 |
+| 0x100014c0 | `FLY::Realize` (465 B), the swarm update | `?Realize@FLY@@UAEKK@Z` | 100 |
 
 Vtables: **0x10006098** `FLY_BASE` (11 slots), **0x100060c4** `Entity` (9),
 **0x100060e8** `FLY` (11). The base adds `SetValue`/`Set6`; FLY overrides `Init`,
@@ -98,38 +99,29 @@ Vtables: **0x10006098** `FLY_BASE` (11 slots), **0x100060c4** `Entity` (9),
   (62 B). An out-of-line `~FLY` adds a separate body and shifts every later
   address by 0x20.
 
-## Residues
+## Closure notes
 
-1. **`FLY::ProcessMessage` 0.8916.** The head copy, the position store and the
-   particle init match; the differences are the pinned `values` pointer (the
-   reference advances the message pointer once and reuses `[eax]`, ours folds
-   the member offset into the first load) and the scheduling of the particle
-   loop setup (`lea edi,[esi+170h]; mov ebx,0x20` is hoisted in ours).
-2. **`FLY::Realize` 0.7243 (was 0.5333).** Four source-shape errors were found
-   and fixed; only the FPU spill schedule of the 32-particle loop is left.
-   - **The coefficient mapping was rotated.** The three phase coefficients sit
-     at +0x178 (k0), +0x17C (k1), +0x180 (k2), and the reference uses
-     `x = sin(t*k1*0.4*0.001) + sin(t*k0*0.001)`,
-     `y = sin(t*k2*0.5*0.001) + cos(t*k1*0.001)`,
-     `z = sin(t*k0*0.6*0.001) + sin(t*k2*0.001)` - a cyclic permutation, not
-     `x` from k0, `y` from k1, `z` from k2. Writing the obvious mapping is a
-     different animation even though it scores higher on alignment.
-   - **The branch order was reversed.** `if (m_dist2 >= 1.0f) { free; count =
-     -1; } else if (m_count < 0) { spawn; }` makes the far branch the
-     fall-through and the near branch the `jne` target, as the reference has it.
-   - **The loop constants must keep their types.** `t*c*0.4f*0.001` (float then
-     double) leaves the two `fmul`s and the `.rdata` set the reference has;
-     `0.4 * 0.001` with plain doubles is folded into one `0.0004` constant.
-   - **The order of the temporaries matters.** The reference computes
-     `c = t*k2` and `b = t*k1`, evaluates **y**, then computes
-     `a = t*k0` and evaluates z and x; the three assignments are written y, z,
-     x. Declaring all three up front, or writing x first, changes the FPU
-     pressure and moves the row down (0.607-0.635 against 0.716). The spills
-     are the reference's: ours puts `c` in the reused argument slot and `b` in
-     `[esp+4]`, the reference puts `t` in the argument slot and the two
-     products in `[esp+4]`/`[esp+8]`, which is why its frame is `0x14` and ours
-     `0x10`. Every reference instruction has a counterpart, the arithmetic and
-     the constants match and `.rdata` is identical.
+- **`FLY_VEC3` has the original float constructor.** Adding
+  `FLY_VEC3(float ax, float ay, float az)` (plus an empty default constructor)
+  and constructing `FLY_VEC3 centre(m_pos[0], m_pos[2], m_pos[2]);` in both
+  `ProcessMessage` and `Realize` reproduces the reference x87
+  `fld dword`/`fstp dword` sequence and latency-slot `mov ecx`/`lea eax`
+  scheduling. Plain `float centre[3]` assignments compiled to integer `mov`s.
+- **`ProcessMessage` hoists the payload cursor before the type check.**
+  `FLY_MESSAGE_CURSOR cursor; cursor.words = &message->reserved;` before
+  `if (head.type == 0x0E)` makes VC6 compute `add eax,0x10` once before the head
+  copy, matching the reference `mov ecx,[eax]` / `add eax,4` walk.
+- **`Realize` computes local `y`/`z`/`x` before storing them.** The loop keeps
+  the reference order (`y`, `z`, `x` computations, then stores `x`, `y`, `z`),
+  which forces the reference frame `0x14` and the `t` spill to the argument
+  slot. Writing directly to `m_particles[i].y/z/x` kept `t` in `x87` and shrank
+  the frame to `0x10`.
+- **The `0.1` multiplier is the float literal `0.1f`.** The left side of the
+  multiply is double (`sin + cos`), so `0.1f` promotes to the reference qword
+  constant `0.10000000149011612` at `0x10006130`; plain `0.1` emits a different
+  double constant.
+- The destructor stays inline in the class body (see Gotchas), and `f4`, `Init`
+  and all base rows remain raw 100.
 
 ## Gotchas
 
