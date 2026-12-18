@@ -12,8 +12,8 @@ void __fastcall SetWidgetContext(TACTIC_API * api, dword owner)
     g_eventOwner = (int)owner;
 }
 
-int __fastcall CreateRadioControl(int id, int style, float x, float y,
-                                  float w, float h)
+int __fastcall CreateRadioControl(int id, float x, float y,
+                                  float w, float h, int style)
 {
     float rect[4];
     float sx;
@@ -43,8 +43,8 @@ int __fastcall CreateRadioControl(int id, int style, float x, float y,
     return handle;
 }
 
-int __fastcall CreateButtonControl(int id, const char * text, float x, float y,
-                                   float w, float h, int param)
+int __fastcall CreateButtonControl(int id, float x, float y,
+                                   float w, float h, const char * text, int param)
 {
     float rect[4];
     float sx;
@@ -77,8 +77,8 @@ int __fastcall CreateButtonControl(int id, const char * text, float x, float y,
     return handle;
 }
 
-int __fastcall CreateCheckControl(int id, int param, float x, float y,
-                                  float w, float h)
+int __fastcall CreateCheckControl(int id, float x, float y,
+                                  float w, float h, int param)
 {
     float rect[4];
     float sx;
@@ -108,8 +108,8 @@ int __fastcall CreateCheckControl(int id, int param, float x, float y,
     return handle;
 }
 
-int __fastcall CreateEditControl(int id, const char * text, float x, float y,
-                                 float w, float h, int param)
+int __fastcall CreateEditControl(int id, float x, float y,
+                                 float w, float h, const char * text, int param)
 {
     float rect[4];
     float sx;
@@ -142,8 +142,8 @@ int __fastcall CreateEditControl(int id, const char * text, float x, float y,
     return handle;
 }
 
-int __fastcall CreateBackgroundControl(int id, int style, float x, float y,
-                                       float w, float h)
+int __fastcall CreateBackgroundControl(int id, float x, float y,
+                                       float w, float h, int style)
 {
     float rect[4];
     float sx;

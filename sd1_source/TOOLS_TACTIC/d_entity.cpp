@@ -306,7 +306,7 @@ void TACTIC::BuildSaveBlock()
     m_save.ourX = m_ourX;
     m_save.ourY = m_ourY;
     m_save.ourAngle = m_ourAngle;
-    m_save.compassAngle = (float)(m_compassAngle + 3.141592653589793);
+    m_save.compassAngle = m_compassAngle + 3.141592653589793;
     m_save.enemyX = m_enemyX;
     m_save.enemyY = m_enemyY;
     m_save.enemyAngle = m_enemyAngle;
@@ -401,9 +401,9 @@ void TACTIC::LoadTactic(const char * name)
     (VAPI_EVENT_OF(g_api))(g_api, 0x38D, m_enemyCountSpin, (dword)-1,
                            asc_1000EB24, m_save.enemyCount);
 
-    m_compassAngle = (float)(m_save.compassAngle - 3.141592653589793);
     m_ourX = m_save.ourX;
     m_ourY = m_save.ourY;
+    m_compassAngle = m_save.compassAngle - 3.141592653589793;
     m_ourAngle = m_save.ourAngle;
     m_enemyX = m_save.enemyX;
     m_enemyY = m_save.enemyY;
@@ -521,10 +521,11 @@ dword TACTIC::ProcessMessage(MESSAGE * message)
         }
         if (head.command == (dword)m_ourMenu)
         {
+            const char * selName = m_selectedName;
             if (reserved >= 0)
             {
-                if (strlen(m_selectedName))
-                    strcpy(m_ourShipNames[reserved], m_selectedName);
+                if (strlen(selName))
+                    strcpy(m_ourShipNames[reserved], selName);
                 else
                     m_ourShipNames[reserved][0] = 0;
             }
@@ -532,10 +533,11 @@ dword TACTIC::ProcessMessage(MESSAGE * message)
         }
         if (head.command == (dword)m_enemyMenu)
         {
+            const char * selName = m_selectedName;
             if (reserved >= 0)
             {
-                if (strlen(m_selectedName))
-                    strcpy(m_enemyShipNames[reserved], m_selectedName);
+                if (strlen(selName))
+                    strcpy(m_enemyShipNames[reserved], selName);
                 else
                     m_enemyShipNames[reserved][0] = 0;
             }

@@ -5,6 +5,31 @@
 #include <math.h>
 #include "TOOLS_TACTIC.h"
 
+char aT256x256Tf_0[12] = "t256x256.tf";
+char aFogD[11] = "Fog (%d%%)";
+char aS_32[2] = "s";
+char aWindPowerD[16] = "Wind Power (%d)";
+char aS_33[2] = "s";
+char aWeatherS[13] = "Weather (%s)";
+char aS_34[2] = "s";
+char aTimeD00[13] = "Time (%d:00)";
+char aS_35[2] = "s";
+char aD[3] = "%d";
+char aS_36[2] = "s";
+char aS_37[2] = "s";
+char aS_38[2] = "s";
+char asc_1000EEB8[2] = "l";
+char asc_1000EEBC[2] = "l";
+char asc_1000EEC0[2] = "l";
+char asc_1000EEC4[2] = "l";
+char asc_1000EEC8[2] = "l";
+char asc_1000EECC[2] = "l";
+char asc_1000EED0[2] = "l";
+char asc_1000EED4[2] = "l";
+char asc_1000EED8[2] = "l";
+char asc_1000EEDC[2] = "l";
+char asc_1000EEE0[2] = "l";
+
 int TACTIC::LoadIslands()
 {
     TACTIC_IDF idf;
@@ -260,6 +285,25 @@ dword TACTIC::f4(dword, dword)
     return 0;
 }
 
+static inline int LoadNationsInto(TACTIC * self)
+{
+    TACTIC_IDF idf;
+    if (!idf.Open(aResourceWorlds))
+        return 0;
+    memset(self->m_nations, 0, sizeof(self->m_nations));
+    int i = 0;
+    while (1)
+    {
+        const char * name = idf.FindField(i, aName);
+        if (!name)
+            break;
+        strcpy(self->m_nations[i], name);
+        ++i;
+    }
+    idf.Close();
+    return i;
+}
+
 int TACTIC::BuildUI()
 {
     memset(m_ourShipNames, 0, sizeof(m_ourShipNames));
@@ -282,23 +326,7 @@ int TACTIC::BuildUI()
 
     m_fortCount = LoadIslands();
 
-    int nationCount = 0;
-    {
-        TACTIC_IDF idf;
-        if (idf.Open(aResourceWorlds))
-        {
-            memset(m_nations, 0, sizeof(m_nations));
-            while (1)
-            {
-                const char * name = idf.FindField(nationCount, aName);
-                if (!name)
-                    break;
-                strcpy(m_nations[nationCount], name);
-                ++nationCount;
-            }
-            idf.Close();
-        }
-    }
+    int nationCount = LoadNationsInto(this);
     m_nationCount = nationCount;
 
     SetWidgetContext(g_api, m_04);
@@ -309,7 +337,7 @@ int TACTIC::BuildUI()
                       aFilesList, 7);
     (VAPI_EVENT_OF(g_api))(g_api, 0x398, m_fileList, (dword)-1,
                            asc_1000EC40, 0);
-    CreateBackgroundControl(0x40, 3, 220.0f, 30.0f, 579.0f, 540.0f);
+    CreateBackgroundControl(0x40, 220.0f, 30.0f, 579.0f, 540.0f, 3);
 
     g_mapRect.left = (float)g_screenWidth * 0.47499999f;
     g_mapRect.right = (float)g_screenWidth * 0.79416668f;
@@ -354,21 +382,15 @@ int TACTIC::BuildUI()
         FindClose(find);
     }
 
-    CreateEditControl(-1, aTACTICSCREEN, 410.0f, 40.0f, 200.0f, 0.0f, 0x2080);
-    CreateEditControl(-1, aProfileName, 230.0f, 70.0f, 0.0f, 0.0f, 0x180);
-    m_profileEdit = CreateEditControl(-1, g_emptyText0, 360.0f, 65.0f,
-                                      210.0f, 30.0f, 0x882);
-    m_saveButton = CreateButtonControl(-1, aSaveTactic, 600.0f, 65.0f,
-                                       100.0f, 25.0f, 386);
+    CreateEditControl(-1, 410.0f, 40.0f, 200.0f, 0.0f, aTACTICSCREEN, 0x2080);
+    CreateEditControl(-1, 230.0f, 70.0f, 0.0f, 0.0f, aProfileName, 0x180);
+    m_profileEdit = CreateEditControl(-1, 360.0f, 65.0f, 210.0f, 30.0f, g_emptyText0, 0x882);
+    m_saveButton = CreateButtonControl(-1, 600.0f, 65.0f, 100.0f, 25.0f, aSaveTactic, 386);
 
-    m_weatherLabel = CreateEditControl(-1, g_emptyText1, 230.0f, 105.0f,
-                                       100.0f, 30.0f, 0x180);
-    m_fogLabel = CreateEditControl(-1, g_emptyText2, 230.0f, 139.0f,
-                                   100.0f, 30.0f, 0x180);
-    m_windLabel = CreateEditControl(-1, g_emptyText3, 520.0f, 105.0f,
-                                    100.0f, 30.0f, 0x180);
-    m_timeLabel = CreateEditControl(-1, g_emptyText4, 520.0f, 139.0f,
-                                    100.0f, 30.0f, 0x180);
+    m_weatherLabel = CreateEditControl(-1, 230.0f, 105.0f, 100.0f, 30.0f, g_emptyText1, 0x180);
+    m_fogLabel = CreateEditControl(-1, 230.0f, 139.0f, 100.0f, 30.0f, g_emptyText2, 0x180);
+    m_windLabel = CreateEditControl(-1, 520.0f, 105.0f, 100.0f, 30.0f, g_emptyText3, 0x180);
+    m_timeLabel = CreateEditControl(-1, 520.0f, 139.0f, 100.0f, 30.0f, g_emptyText4, 0x180);
 
     CreateSliderControl((dword *)&m_weatherSlider, 0, 0, 3, -1,
                         360.0f, 100.0f, 140.0f, 30.0f, 2);
@@ -379,10 +401,10 @@ int TACTIC::BuildUI()
     CreateSliderControl((dword *)&m_timeSlider, 12, 0, 23, -1,
                         640.0f, 132.0f, 140.0f, 30.0f, 2);
 
-    CreateEditControl(-1, aSfx, 230.0f, 170.0f, 0.0f, 0.0f, 0x180);
-    m_rainCheck = CreateCheckControl(-1, 386, 360.0f, 165.0f, 0.0f, 0.0f);
-    m_tornadoCheck = CreateCheckControl(-1, 386, 420.0f, 165.0f, 0.0f, 0.0f);
-    m_lensflareCheck = CreateCheckControl(-1, 386, 500.0f, 165.0f, 0.0f, 0.0f);
+    CreateEditControl(-1, 230.0f, 170.0f, 0.0f, 0.0f, aSfx, 0x180);
+    m_rainCheck = CreateCheckControl(-1, 360.0f, 165.0f, 0.0f, 0.0f, 386);
+    m_tornadoCheck = CreateCheckControl(-1, 420.0f, 165.0f, 0.0f, 0.0f, 386);
+    m_lensflareCheck = CreateCheckControl(-1, 500.0f, 165.0f, 0.0f, 0.0f, 386);
 
     (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_rainCheck, (dword)-1,
                            aS_14, strlen(aRain) + 1, aRain_0);
@@ -391,7 +413,7 @@ int TACTIC::BuildUI()
     (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_lensflareCheck, (dword)-1,
                            aS_16, strlen(aLensflare) + 1, aLensflare_0);
 
-    m_mapRadio = CreateRadioControl(-1, 0, 230.0f, 190.0f, 80.0f, 50.0f);
+    m_mapRadio = CreateRadioControl(-1, 230.0f, 190.0f, 80.0f, 50.0f, 0);
     (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_mapRadio, (dword)-1,
                            aS_17, strlen(aOcean) + 1, aOcean_0);
     (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_mapRadio, (dword)-1,
@@ -399,11 +421,11 @@ int TACTIC::BuildUI()
 
     CreateSpinControl((dword *)&m_fortSpin, 0, 0, m_fortCount - 1, -1,
                       320.0f, 204.0f, 180.0f, 24.0f, 29186);
-    CreateEditControl(-1, aFortNation, 520.0f, 210.0f, 0.0f, 0.0f, 0x180);
+    CreateEditControl(-1, 520.0f, 210.0f, 0.0f, 0.0f, aFortNation, 0x180);
     CreateSpinControl((dword *)&m_nationSpin1, 0, 0, m_nationCount - 1, -1,
                       620.0f, 204.0f, 160.0f, 24.0f, 29186);
-    CreateEditControl(-1, aOurShips, 265.0f, 250.0f, 0.0f, 0.0f, 0x180);
-    CreateEditControl(-1, aEnemyShips, 635.0f, 250.0f, 0.0f, 0.0f, 0x180);
+    CreateEditControl(-1, 265.0f, 250.0f, 0.0f, 0.0f, aOurShips, 0x180);
+    CreateEditControl(-1, 635.0f, 250.0f, 0.0f, 0.0f, aEnemyShips, 0x180);
     CreateSpinControl((dword *)&m_nationSpin2, 0, 0, m_nationCount - 1, -1,
                       230.0f, 270.0f, 140.0f, 24.0f, 29186);
     CreateSpinControl((dword *)&m_nationSpin3, 1, 0, m_nationCount - 1, -1,
@@ -418,12 +440,9 @@ int TACTIC::BuildUI()
     CreateVMenuControl((dword *)&m_enemyMenu, -1, 640.0f, 320.0f,
                        140.0f, 144.0f, 130);
 
-    m_windButton = CreateButtonControl(-1, aWind, 430.0f, 230.0f,
-                                       190.0f, 30.0f, 386);
-    m_ourButton = CreateButtonControl(-1, aOur, 490.0f, 230.0f,
-                                      190.0f, 30.0f, 384);
-    m_enemyButton = CreateButtonControl(-1, aEnemy, 540.0f, 230.0f,
-                                        190.0f, 30.0f, 384);
+    m_windButton = CreateButtonControl(-1, 430.0f, 230.0f, 190.0f, 30.0f, aWind, 386);
+    m_ourButton = CreateButtonControl(-1, 490.0f, 230.0f, 190.0f, 30.0f, aOur, 384);
+    m_enemyButton = CreateButtonControl(-1, 540.0f, 230.0f, 190.0f, 30.0f, aEnemy, 384);
 
     m_selectedMode = 0;
     for (int mi = 0; mi < 8; ++mi)
@@ -442,8 +461,8 @@ int TACTIC::BuildUI()
     (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_menu, (dword)-1,
                            aS_23, strlen(aExit) + 1, aExit_0);
 
-    CreateEditControl(-1, aYourTask, 230.0f, 475.0f, 0.0f, 0.0f, 0x180);
-    m_taskRadio = CreateRadioControl(-1, 128, 250.0f, 490.0f, 160.0f, 50.0f);
+    CreateEditControl(-1, 230.0f, 475.0f, 0.0f, 0.0f, aYourTask, 0x180);
+    m_taskRadio = CreateRadioControl(-1, 250.0f, 490.0f, 160.0f, 50.0f, 128);
     (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_taskRadio, (dword)-1,
                            aS_24, strlen(aKillEmAll_0) + 1, aKillEmAll);
     (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_taskRadio, (dword)-1,
@@ -454,7 +473,6 @@ int TACTIC::BuildUI()
     (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_taskRadio, (dword)-1,
                            aS_27, strlen(aAbordage) + 1, aAbordage_0);
 
-    m_startButton = CreateButtonControl(-1, aStartEngine, 650.0f, 505.0f,
-                                        100.0f, 25.0f, 386);
+    m_startButton = CreateButtonControl(-1, 650.0f, 505.0f, 100.0f, 25.0f, aStartEngine, 386);
     return 1;
 }

@@ -374,16 +374,16 @@ extern int g_formation8[6][8];
 
 // Widget builders.
 void __fastcall SetWidgetContext(TACTIC_API * api, dword owner);
-int __fastcall CreateRadioControl(int id, int style, float x, float y,
-                                  float w, float h);
-int __fastcall CreateButtonControl(int id, const char * text, float x, float y,
-                                   float w, float h, int param);
-int __fastcall CreateCheckControl(int id, int param, float x, float y,
-                                  float w, float h);
-int __fastcall CreateEditControl(int id, const char * text, float x, float y,
-                                 float w, float h, int param);
-int __fastcall CreateBackgroundControl(int id, int style, float x, float y,
-                                       float w, float h);
+int __fastcall CreateRadioControl(int id, float x, float y,
+                                  float w, float h, int style);
+int __fastcall CreateButtonControl(int id, float x, float y,
+                                   float w, float h, const char * text, int param);
+int __fastcall CreateCheckControl(int id, float x, float y,
+                                  float w, float h, int param);
+int __fastcall CreateEditControl(int id, float x, float y,
+                                 float w, float h, const char * text, int param);
+int __fastcall CreateBackgroundControl(int id, float x, float y,
+                                       float w, float h, int style);
 int __fastcall CreateSpinControl(dword * out, int value, int low, int high,
                                  int id, float x, float y, float w, float h,
                                  int param);
