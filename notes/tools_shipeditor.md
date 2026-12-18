@@ -1,0 +1,201 @@
+# TOOLS_SHIPEDITOR - first pass record
+
+Status: **IN PROGRESS** (2026-12-18). First pass done: **53/53** module
+bodies implemented and matched (`Implemented == function_count`); `datacmp`
+**326 variables / 0 issues**; `verexp` empty; all **5 vtables 100%**; PE
+missed-method audit clean in the module code range. Fifty function rows are
+exact; three rows are open compiler codegen tie-break/source-shape residues
+(register selection, scheduler placement, payload-pointer folding), with every
+reference call, branch, event, field offset and handler present.
+
+## Numbers
+
+| run | value |
+|---|---|
+| `reccmp --nolib` | Accuracy **98.92%**, Progress **98.92%**, Implemented **100.00% (53 / 53)** |
+| exact rows | **50 / 53** function rows at 1.0; **5 / 5** vtables at 100.00%; 3 open rows listed below |
+| `reccmp-datacmp --all --verbose` | **326 variables, 0 issues** |
+| `reccmp-verexp` | empty (exit 0) |
+| `reccmp-vtable` | **5 tables, 100%**: `Entity` `0x1000f0d0`, `SHIP_EDITOR_IDF` `0x1000f0fc`, `SHIP_EDITOR_TIME` `0x1000f104`, `SHIP_EDITOR_STATE` `0x1000f108`, `SHIP_EDITOR` `0x1000f12c` |
+| `.text` | ref PE virtual size **`0xd29c`**, accepted/analysis **`0xd25a`**; analysis parity `.text 0xd25a bytes on both sides` (`build_debug_vc6.py --target TOOLS_SHIPEDITOR`) |
+| `.rdata` | ref **`0xb99`**, accepted **`0xb99`** (analysis **`0xba9`** from the debug-directory shift) |
+| `.data` | ref virtual **`0x393f8`**, ours **`0x393d8`**; all **326** GLOBAL variables (315 initialized string/table/months/weather objects at `0x10010040..0x10010c4c`, the two IDF scaling constants, and BSS globals) match by name (`datacmp` 0 issues); remaining 0x20 is CRT/library data closure |
+| `.reloc` | ref **`0x1148`**, ours **`0xfdc`** |
+| toolchain | VS6 **SP3** (`C2` 12.00.8447, module objects `0x0b/8447` x6) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich **`LIB-DIFF`** (ref 8 entries / ours 7, ref-only `0x0c1c7b` product 12 build 7291 x2; count diffs `0x10000` 54/53, `0xa1fe8` 91/86, `0x131f62` 5/3; `0x0b/8447` x6 match on both) |
+| target row | `tools/recon/targets.json`: minimal one-line cflags change from `[]` to `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow` |
+| structure audit | module range `0x10001000..0x10005170` (first module `FUNCTION` through the last module body before the first `LIBRARY` marker): no unexplained span starts in the range (all 52 spans start at `0x10005429` or above, CRT/library); `structure_only_strong: 0`; the only outside-IDA structure starts are two weak starts `0x10007f13`, `0x1000af28` (0 strong) |
+| `blindspots` | 321 procedures, 321 annotated at start / 0 interior-only; documented-unannotated 0; blind 0 procedures / 0 bytes; `gap-unexplained: 2 (0 with non-padding bytes)`; Ghidra 222 procedures / 220 same-start / 101 IDA-only / 0 Ghidra-only; structure 1117 starts, 254 IDA starts reached, 256 confirmed, 2 outside-IDA (0 strong); span classes padding 3687B/28s, data 86B/3s, code 2024B/4s, unclassified 732B/17s (all outside module range) |
+| catalogue | `ref_inventory --check-catalogue`: exit 0, no missing module body; annotation has **53 FUNCTION**, **268 LIBRARY**, **326 GLOBAL**, **5 VTABLE** markers; the check lists the module bodies inventory classified `unknown`/`library` for review, accepted as marked |
+
+## Inventory and catalogue
+
+`python tools\recon\ref_inventory.py --target TOOLS_SHIPEDITOR` reports **323**
+bodies: **1 module**, **284 library**, **38 unknown**; export at `0x10003570`
+is `?CreateEntity@@YAPAVEntity@@PAD@Z`. IDA/Ghidra dumps miss the module
+vtables and most module-prefix bodies, so all 53 module bodies
+(`0x10001000..0x10005020`) are catalogued as `FUNCTION`; the first `LIBRARY`
+marker is at `0x10005170`, which ends the module code range. The four compiler
+static-init helpers at `0x10003590/0x100035b0/0x100035c0/0x100035e0` are
+catalogued without `SYMBOL` using the PDB names `$E4/$E2/$E9/$E7`.
+
+### Function map
+
+| ref address | body | catalogue symbol | row |
+|---|---|---|---:|
+| 0x10001000 | folded Entity `ret 4` stub | `?Execute@Entity@@UAEKK@Z` | 100 |
+| 0x10001010 | folded Entity `Init` stub | `?Init@Entity@@UAEKPAX@Z` | 100 |
+| 0x10001020 | folded Entity `ret 8` stub | `?f4@Entity@@UAEKKK@Z` | 100 |
+| 0x10001030 | folded Entity `f5` stub | `?f5@Entity@@UAEKKKK@Z` | 100 |
+| 0x10001040 | `SetWidgetContext` | `?SetWidgetContext@@YIXPAVVAPI@@K@Z` | 100 |
+| 0x10001050 | `CreateEditControl` | `?CreateEditControl@@YIHHPBDMMMMH@Z` | 100 |
+| 0x10001170 | `CreateBackgroundControl` | `?CreateBackgroundControl@@YIHHHMMMM@Z` | 100 |
+| 0x10001260 | `CreateSpinControl` | `?CreateSpinControl@@YIHPAKHHHHMMMMH@Z` | 100 |
+| 0x10001380 | `CreateMenuControl` | `?CreateMenuControl@@YIHPAKHMMMMH@Z` | 100 |
+| 0x10001470 | `CreateListControl` | `?CreateListControl@@YIHPAKHMMMMPBDH@Z` | 100 |
+| 0x100015a0 | `SHIP_EDITOR_IDF` ctor | `??0SHIP_EDITOR_IDF@@QAE@XZ` | 100 |
+| 0x100015f0 | `SHIP_EDITOR_IDF` scalar deleting dtor | `??_ESHIP_EDITOR_IDF@@UAEPAXI@Z` | 100 |
+| 0x10001670 | `SHIP_EDITOR_IDF` destructor body | `??1SHIP_EDITOR_IDF@@UAE@XZ` | 100 |
+| 0x100016e0 | `SHIP_EDITOR_IDF::Open` | `?Open@SHIP_EDITOR_IDF@@UAEHPBD@Z` | 100 |
+| 0x100017b0 | `SHIP_EDITOR_IDF::Close` | `?Close@SHIP_EDITOR_IDF@@QAEXXZ` | 100 |
+| 0x10001810 | `SHIP_EDITOR_IDF::LoadIndex` | `?LoadIndex@SHIP_EDITOR_IDF@@QAEHXZ` | 100 |
+| 0x100018e0 | `SHIP_EDITOR_IDF::LoadRecord` (32-entry cache) | `?LoadRecord@SHIP_EDITOR_IDF@@QAEHH@Z` | 100 |
+| 0x10001ac0 | `SHIP_EDITOR_IDF::FindField` | `?FindField@SHIP_EDITOR_IDF@@QAEPBDHPBD@Z` | 100 |
+| 0x10001b30 | `SHIP_EDITOR_TIME` ctor | `??0SHIP_EDITOR_TIME@@QAE@XZ` | 79.01 |
+| 0x10001bc0 | `SHIP_EDITOR_TIME` scalar deleting dtor | `??_GSHIP_EDITOR_TIME@@UAEPAXI@Z` | 100 |
+| 0x10001be0 | `SHIP_EDITOR_STATE` ctor | `??0SHIP_EDITOR_STATE@@QAE@XZ` | 100 |
+| 0x10001ca0 | `SHIP_EDITOR_STATE` scalar deleting dtor | `??_ESHIP_EDITOR_STATE@@UAEPAXI@Z` | 100 |
+| 0x10001cd0 | `SHIP_EDITOR_STATE::SetTables` | `?SetTables@SHIP_EDITOR_STATE@@QAEXPAX0@Z` | 100 |
+| 0x10001cf0 | `SHIP_EDITOR_STATE::GetItemCount` | `?GetItemCount@SHIP_EDITOR_STATE@@QAEHPBD@Z` | 100 |
+| 0x10001d60 | `SHIP_EDITOR_STATE::AddItemCount` | `?AddItemCount@SHIP_EDITOR_STATE@@QAEHPBDH@Z` | 100 |
+| 0x10001df0 | `SHIP_EDITOR_WORLD` ctor | `??0SHIP_EDITOR_WORLD@@QAE@XZ` | 100 |
+| 0x10001e30 | `SHIP_EDITOR_WORLD` dtor | `??1SHIP_EDITOR_WORLD@@QAE@XZ` | 100 |
+| 0x10001e40 | `SHIP_EDITOR_WORLD::LoadShips` | `?LoadShips@SHIP_EDITOR_WORLD@@QAEHXZ` | 100 |
+| 0x100025a0 | `SHIP_EDITOR_WORLD::LoadCannons` | `?LoadCannons@SHIP_EDITOR_WORLD@@QAEHXZ` | 100 |
+| 0x10002900 | `SHIP_EDITOR_WORLD::LoadNations` | `?LoadNations@SHIP_EDITOR_WORLD@@QAEHXZ` | 100 |
+| 0x10002a80 | `SHIP_EDITOR_WORLD::LoadOfficers` | `?LoadOfficers@SHIP_EDITOR_WORLD@@QAEHXZ` | 100 |
+| 0x10002e00 | `SHIP_EDITOR_WORLD::LoadItems` | `?LoadItems@SHIP_EDITOR_WORLD@@QAEHXZ` | 100 |
+| 0x10002f70 | `SHIP_EDITOR_WORLD::LoadSkills` | `?LoadSkills@SHIP_EDITOR_WORLD@@QAEHXZ` | 100 |
+| 0x100031b0 | `SHIP_EDITOR_WORLD::LoadIslands` | `?LoadIslands@SHIP_EDITOR_WORLD@@QAEHXZ` | 100 |
+| 0x100034e0 | `SHIP_EDITOR_WORLD::CheckAll` | `?CheckAll@SHIP_EDITOR_WORLD@@QAEXXZ` | 100 |
+| 0x10003570 | export `CreateEntity` | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
+| 0x10003590 | compiler static initializer | `$E4` | 100 |
+| 0x100035b0 | compiler atexit helper | `$E2` | 100 |
+| 0x100035c0 | compiler static initializer | `$E9` | 100 |
+| 0x100035e0 | compiler static initializer | `$E7` | 100 |
+| 0x10003600 | collapsed Entity scalar deleting dtor | `??_GEntity@@UAEPAXI@Z` | 100 |
+| 0x10003620 | `SHIP_EDITOR::LoadNameTables` | `?LoadNameTables@SHIP_EDITOR@@QAEHXZ` | 100 |
+| 0x10003760 | `SHIP_EDITOR::Init` | `?Init@SHIP_EDITOR@@UAEKPAX@Z` | 100 |
+| 0x10003800 | `SHIP_EDITOR::LoadGoods` | `?LoadGoods@SHIP_EDITOR@@QAEXXZ` | 100 |
+| 0x10003960 | `SHIP_EDITOR::Realize` | `?Realize@SHIP_EDITOR@@UAEKK@Z` | 100 |
+| 0x10003a40 | `SHIP_EDITOR::f5` | `?f5@SHIP_EDITOR@@UAEKKKK@Z` | 100 |
+| 0x10003a80 | `SHIP_EDITOR::f4` | `?f4@SHIP_EDITOR@@UAEKKK@Z` | 100 |
+| 0x10003a90 | `SHIP_EDITOR::BuildUI` | `?BuildUI@SHIP_EDITOR@@QAEHXZ` | 95.31 |
+| 0x10004260 | `SHIP_EDITOR::OnControlChanged` | `?OnControlChanged@SHIP_EDITOR@@QAEXKKK@Z` | 100 |
+| 0x100046b0 | `SHIP_EDITOR::UpdateFromControls` | `?UpdateFromControls@SHIP_EDITOR@@QAEXXZ` | 100 |
+| 0x10004ad0 | `SHIP_EDITOR::SaveShip` | `?SaveShip@SHIP_EDITOR@@QAEXXZ` | 100 |
+| 0x10004c40 | `SHIP_EDITOR::LoadShip` | `?LoadShip@SHIP_EDITOR@@QAEXPBD@Z` | 100 |
+| 0x10005020 | `SHIP_EDITOR::ProcessMessage` | `?ProcessMessage@SHIP_EDITOR@@UAEKPAUMESSAGE@@@Z` | 68.54 |
+
+### Catalogue quirks
+
+- The IDF and state scalar deleting destructors use our PDB's `??_E`
+  survivors (`0x100015f0`, `0x10001ca0`); the Entity and TIME destructors use
+  `??_G`. Using the wrong `??_G`/`??_E` name for the ICF-folded bodies makes
+  reccmp miss the row even though the address is right.
+- `0x100053e0` is marked `__chkstk` (our PDB name for the reference
+  `__alloca_probe`), `0x100057ad` is `_fopen`, and `0x1000578d` is `__fsopen`;
+  those names make the `LoadGoods`/`SaveShip`/`LoadShip` call symbols compare
+  equal.
+
+## Source and data layout
+
+The module is split into six translation units matching the reference Rich
+`0x0b/8447` module-object count: `a_data.cpp` (all static data in reference
+address order), `b_idf.cpp` (`SHIP_EDITOR_IDF`), `c_world.cpp`
+(`SHIP_EDITOR_WORLD` loaders), `d_state.cpp` (`SHIP_EDITOR_TIME`/`STATE` and
+BSS globals), `e_widgets.cpp` (widget-control helpers), and `f_main.cpp`
+(export, `SHIP_EDITOR` methods and `ProcessMessage`). Headers are
+`TOOLS_SHIPEDITOR.h` and the generated `TOOLS_SHIPEDITOR_strings.h`.
+
+- `a_data.cpp` reproduces the reference `.data` block
+  `0x10010040..0x10010c60`: 315 initialized objects (strings, format tables,
+  `g_months` pointer table, weather arrays, `g_eventOwner = -1`). Short
+  literals without IDA names are named `aL_*`, `aF_*`, `aDull`,
+  `aStorm`, `aHurricane`. BSS globals are `g_widgetApi`, `g_api`,
+  `g_extraApi`, `g_world`, `g_shipEditorState`, `g_goods`, `g_items`,
+  `g_emptyText1/2`.
+- Key layouts in `TOOLS_SHIPEDITOR.h`:
+  - `SHIP_EDITOR_IDF` (0x222C0 bytes): header `+0x004/+0x008/+0x00C`,
+    field count `+0x010`, 32 x 132-byte fields at `+0x014`, cache control at
+    `+0x1094/+0x1098/+0x109C`, cache ids `+0x10A0`, 32 cached blocks at
+    `+0x1120`, file handle `+0x221A0`, filename `+0x221AC`, offsets/keys at
+    `+0x222B0/+0x222B4`, last field index `+0x222BC`.
+  - `SHIP_EDITOR_WORLD` (0x33888 bytes): embedded `SHIP_EDITOR_IDF` at
+    `+0x00000`, `m_ships[64]` (0xE0 stride) at `+0x222C0`, `m_shipCount` at
+    `+0x25AC0`, `m_cannons[32]` at `+0x25B28`, `m_nations[5]` at
+    `+0x270AC`, `m_islands[48]` at `+0x275EC`, `m_officers[16]` at
+    `+0x2AB38`, `m_items[128]` at `+0x2BCBC`, `m_skills[32]` at `+0x31EC0`.
+  - `SHIP_EDITOR_STATE : Entity` (0xA60 bytes): `m_body` at `+0x178`
+    (`m_1CC` player skill, 128 item counts at `+0x1D4`), skills block at
+    `+0x4B0` (`m_4BC` soldier, `m_4C0` cannoneer, `m_4C4` sailor, derived
+    floats `m_4C8/m_4CC/m_4D0`), state data at `+0x4D4` (profile/ship
+    names, `m_518` hit points, `m_51C` hull, `m_524/m_528` crew bounds,
+    `m_554` weapon type, 128 counts at `+0x560`, `m_7C0` class), and table
+    pointers `m_A58` (goods names) / `m_A5C` (item names) at `+0xA58/+0xA5C`.
+  - `SHIP_EDITOR_TIME` (0x5C bytes): three 6-dword blocks at `+0x04/+0x1C/
+    +0x34`, float 1.0 at `+0x4C`, `-1` at `+0x50`.
+  - `SHIP_EDITOR : Entity` (0x28E18 bytes): API/context and widget handles
+    at `+0x004..+0x0E8` (list, edit and 16 spin handles, menu), current ship
+    name `m_currentShipName[0x100]` at `+0x0EC`, selected world ship at
+    `+0x1EC`, `m_nationCount` at `+0x1F0`, `m_nations[16][0x40]` at
+    `+0x1FC`, `m_goods[256]` (0x288 stride) at `+0x5FC`, `m_goodsCount` at
+    `+0x28DFC`, and padding through `+0x28E17`.
+  - `SHIP_EDITOR_MESSAGE_CURSOR` is the `dword * words` / `char * text`
+    payload cursor used for the 0x38D/0x396 `MESSAGE` payload.
+- `SHIP_EDITOR_IDF::Open` uses a standard error-exit `goto fail` so the null
+  handle and failed `ReadFile` share the reference's tail-merged return block.
+  `GetItemCount`/`AddItemCount` match 100 with the reference `index`/`offset`
+  loop split, direct `m_A58 + offset` expression, signed count fields and
+  signed-range clamps. `UpdateFromControls` matches 100 with the reference
+  x87 order `pow(1.5, skill + 21.7154) - 10000.0` (base/exponent order is
+  significant; the reversed form changes the result and the FPU stack order).
+  `LoadNameTables` caches `idf.m_recordCount` in a local before each loop;
+  `SaveShip`/`LoadShip` use the reference `strcmpi != 0` and do/while lookup
+  shapes.
+
+## Residues (compiler tie-breaks / source shape)
+
+1. **`SHIP_EDITOR_TIME::SHIP_EDITOR_TIME` 79.01**: assignment scheduling and
+   register selection (`ecx`/`eax` for constants `1`/`-1` vs zero) around the
+   three `rep stosd` clears and calendar constants. Reference keeps
+   `ecx = 1`, derives `-1` with `or ecx, 0xffffffff`, and keeps `eax = 0`
+   from the clears; ours uses `eax = 1`, re-zeroes `eax` for the zero fields
+   and derives `-1` with `or eax, 0xffffffff`. Every byte-layout field,
+   store order and value matches; same residue family as
+   `ISLAND_FORT_TIME` and `TACTIC_SHIP_TIME`.
+2. **`SHIP_EDITOR::BuildUI` 95.31**: two source-shape tie-breaks. The first is
+   the IDF `Open` failure/success block around `0x10003ae6..0x10003b6c`:
+   reference calls `SHIP_EDITOR_IDF::~SHIP_EDITOR_IDF` on the failure path
+   before `xor ebp,ebp; jmp` to the join point, while ours lets the failure
+   path merge into the shared destructor after setting `ebp=0`; the loop count
+   and `m_nationCount` store are otherwise identical. The remaining diff is
+   ~40 single-instruction scheduler swaps across the repeated
+   `CreateEditControl`/`CreateSpinControl`/`CreateBackgroundControl` calls
+   where one `push imm` float constant moves before/after an adjacent
+   `mov edx`/`lea`/`or ecx` instruction. Every widget call, string pointer,
+   coordinate immediate, flags word, control handle and field store matches.
+3. **`SHIP_EDITOR::ProcessMessage` 68.54**: register allocation and
+   payload-pointer folding, not missing work. Reference keeps `message` in
+   `eax`/`edx` and materialises the payload cursor in `edi`
+   (`lea edi,[eax+0x10]`; reads `[edi]`/`[edi+4]`; `add edi,4`, then
+   `add edi,8` for the list text, and `add edi,0xc` in the delete arm). Ours
+   keeps `message` in `edi` and folds the cursor to message-relative offsets
+   (`[edi+0x10]`/`[edi+0x14]`, `add edi,0x1c`), which shifts the prologue,
+   the sprintf/event argument setup and the epilogue pop ordering. All
+   handlers and events are present and equivalent: case `0x38D` calls
+   `OnControlChanged(head.command, payload.word0, payload.word1)` and
+   `LoadShip(payload.text)` when `head.command == m_list`; case `0x396`
+   formats `"resource\\ships\\%s.s"` into `Buffer`, calls `DeleteFileA`,
+   `FindFirstFileA(FileName, &findData)`, emits event `0x392`, and when the
+   find handle is valid loops `FindNextFileA` emitting event `0x38B` with
+   `strlen(cFileName)+1` and calls `FindClose`; both arms return 0.
