@@ -107,7 +107,7 @@ first pass is not in this table: its residue and closure live in
 Priority inside a module: the largest effective deficits first, then markers and
 data needed by the diff, then everything else. An unmatched marker is debt.
 
-Regenerated 2026-12-18 with 79 catalogues in place. The CRT-body signature set
+Regenerated 2026-12-18 with 80 catalogues in place. The CRT-body signature set
 grows with every catalogue, so an uncatalogued target's module-code estimate
 shrinks toward its true prefix: the previous table (learned from `TOUCH` and the
 `WS_*` controls only) overestimated that prefix - `Blood` read 6384 B and led the
@@ -126,36 +126,35 @@ queue, then 2696 B before its first pass. `Fire2`, `EXPLOSION`, `Fire_Candle2`,
 `notes/fountain.md`, `notes/l_flare.md`, `notes/address_maker.md`,
 `notes/fish.md`, `notes/ws_slider.md`, `notes/ws_spin.md`,
 `notes/tornado.md`, `notes/demologic.md`, `notes/BALLISTIC.md`,
-`notes/Lightning.md`, `notes/EXPLOSION_X.md`, `notes/shelf.md`, `notes/FORT.md`, `notes/smoke.md`, `notes/rain.md`, `notes/fall.md`, `notes/ws_list.md`, `notes/drunkard.md` and `notes/cinemasun.md`, `notes/wspopup.md`, `notes/cam_twn.md`, `notes/twn_fontoms.md`, `notes/island.md`, `notes/tacticlogic.md`, `notes/damage.md`, `notes/alphablender.md`, `notes/sea.md`, `notes/fort_cannon.md` and `notes/abordage_loader.md`), with `notes/sun.md`, `notes/flag.md`, `notes/plane.md`, `notes/watertrail.md`, `notes/xwindows.md`, `notes/videocamera.md`, `notes/character_editor.md`, `notes/skip_time.md`, `notes/man.md`, `notes/action_editor.md` and `notes/dialog_terminal.md` added; the next fully open module is `zombi` (executor paused after DIALOG_TERMINAL).
+`notes/Lightning.md`, `notes/EXPLOSION_X.md`, `notes/shelf.md`, `notes/FORT.md`, `notes/smoke.md`, `notes/rain.md`, `notes/fall.md`, `notes/ws_list.md`, `notes/drunkard.md` and `notes/cinemasun.md`, `notes/wspopup.md`, `notes/cam_twn.md`, `notes/twn_fontoms.md`, `notes/island.md`, `notes/tacticlogic.md`, `notes/damage.md`, `notes/alphablender.md`, `notes/sea.md`, `notes/fort_cannon.md` and `notes/abordage_loader.md`), with `notes/sun.md`, `notes/flag.md`, `notes/plane.md`, `notes/watertrail.md`, `notes/xwindows.md`, `notes/videocamera.md`, `notes/character_editor.md`, `notes/skip_time.md`, `notes/man.md`, `notes/action_editor.md`, `notes/dialog_terminal.md` and `notes/zombi.md` added; the next fully open module is `TARGET`.
 The generator is the order, not a stored copy of it.
 
 | # | target | own code B | .text B | .data B | units | state |
 |---:|---|---:|---:|---:|---:|---|
-| 1 | `zombi` | 16476 | 45056 | 9656 | 4 | open |
-| 2 | `TARGET` | 16779 | 49152 | 222936 | 8 | open |
-| 3 | `Cinema` | 16808 | 45056 | 9676 | 1 | open |
-| 4 | `FANTOMS` | 16865 | 45056 | 10680 | 5 | open |
-| 5 | `TOOLS_SHIPEDITOR` | 16908 | 57344 | 234488 | 6 | open |
-| 6 | `QUEST_EDITOR` | 17244 | 36864 | 8312 | 5 | open |
-| 7 | `TOOLS_TACTIC` | 17548 | 49152 | 12760 | 5 | open |
-| 8 | `land_sector` | 17771 | 53248 | 10552 | 5 | open |
-| 9 | `nsea` | 19500 | 36864 | 4096 | 3 | open |
-| 10 | `CAMERA_FOLLOW` | 19680 | 45056 | 9464 | 4 | open |
-| 11 | `INTRODUCTION_NEW` | 22448 | 49152 | 151896 | 14 | open |
-| 12 | `INTRODUCTION` | 23060 | 49152 | 151896 | 14 | open |
-| 13 | `SQUAD_CONTROL` | 24320 | 53248 | 11480 | 11 | open |
-| 14 | `Boarding` | 27520 | 57344 | 10424 | 11 | open |
-| 15 | `SAIL` | 28428 | 61440 | 25912 | 8 | open |
-| 16 | `CANNON` | 31100 | 65536 | 10968 | 7 | open |
-| 17 | `NAVIGATOR` | 47327 | 77824 | 16536 | 13* | open |
-| 18 | `CORE` | 56844 | 90112 | 98200 | 9 | open |
-| 19 | `RANSACK` | 57804 | 90112 | 163288 | 18* | open |
-| 20 | `SHIP` | 62463 | 106496 | 12152 | 9 | open |
-| 21 | `MAP` | 68332 | 106496 | 374664 | 17 | open |
-| 22 | `TOWN` | 70124 | 102400 | 164536 | 19 | open |
-| 23 | `MENU` | 72324 | 102400 | 165144 | 23 | open |
-| 24 | `STATUS` | 76604 | 114688 | 167096 | 20 | open |
-| 25 | `ENGINE` | 154500 | 196608 | 5711956 | 41* | open |
+| 1 | `TARGET` | 16779 | 49152 | 222936 | 8 | open |
+| 2 | `Cinema` | 16808 | 45056 | 9676 | 1 | open |
+| 3 | `FANTOMS` | 16865 | 45056 | 10680 | 5 | open |
+| 4 | `TOOLS_SHIPEDITOR` | 16908 | 57344 | 234488 | 6 | open |
+| 5 | `QUEST_EDITOR` | 17244 | 36864 | 8312 | 5 | open |
+| 6 | `TOOLS_TACTIC` | 17548 | 49152 | 12760 | 5 | open |
+| 7 | `land_sector` | 17771 | 53248 | 10552 | 5 | open |
+| 8 | `nsea` | 19500 | 36864 | 4096 | 3 | open |
+| 9 | `CAMERA_FOLLOW` | 19680 | 45056 | 9464 | 4 | open |
+| 10 | `INTRODUCTION_NEW` | 22448 | 49152 | 151896 | 14 | open |
+| 11 | `INTRODUCTION` | 23060 | 49152 | 151896 | 14 | open |
+| 12 | `SQUAD_CONTROL` | 24320 | 53248 | 11480 | 11 | open |
+| 13 | `Boarding` | 27520 | 57344 | 10424 | 11 | open |
+| 14 | `SAIL` | 28428 | 61440 | 25912 | 8 | open |
+| 15 | `CANNON` | 31100 | 65536 | 10968 | 7 | open |
+| 16 | `NAVIGATOR` | 47327 | 77824 | 16536 | 13* | open |
+| 17 | `CORE` | 56844 | 90112 | 98200 | 9 | open |
+| 18 | `RANSACK` | 57804 | 90112 | 163288 | 18* | open |
+| 19 | `SHIP` | 62463 | 106496 | 12152 | 9 | open |
+| 20 | `MAP` | 68332 | 106496 | 374664 | 17 | open |
+| 21 | `TOWN` | 70124 | 102400 | 164536 | 19 | open |
+| 22 | `MENU` | 72324 | 102400 | 165144 | 23 | open |
+| 23 | `STATUS` | 76604 | 114688 | 167096 | 20 | open |
+| 24 | `ENGINE` | 154500 | 196608 | 5711956 | 41* | open |
 
 ## Rules
 
@@ -253,6 +252,7 @@ reccmp, never assumed from the decompilation.
 
 | target | open rows |
 |---|---|
+| `zombi` | 96.13 / 96.13, 42/42: 32 rows + 5 vtables exact; 10 compiler/layout residues (`AvoidCollisions` 0.6673, `f4` 0.7228, `ScanZombies/ScanMen` 0.8216, `ProcessMessage` 0.8422, `Realize` 0.8686, `CheckPathPoint` 0.8846, `LoadActions` 0.9012, `UpdateAI` 0.9118, `Init` 0.9349); three passes 93.08 -> 95.11 -> 96.13 fixed real side effects/shape (payload scratch union, function-scope locals, probe order); 14 globals MATCH, .data byte-identical, Rich `LIB-DIFF` (CRT closure), audit clean (`notes/zombi.md`) |
 | `DIALOG_TERMINAL` | 90.14 / 90.14, 50/50: 30 rows + 4 vtables exact; 20 compiler/layout residues (`DT_TEXT::FindTag` 0.4335, `SelectRecord` 0.4734, `Render` 0.4869, `IsLinkOne` 0.5526, `Layout` 0.6106, `ResolveAt` 0.6112, `ResolveIni` 0.6431, `SelectIndex` 0.6667, `LoadDialog` 0.7586, `Realize` 0.7692, `ProcessMessage` 0.7783, `UpdateSlide` 0.8279, `f5` 0.8520, `GetString` 0.8683, `WrapText` 0.8869, `Init` 0.9327, `LoadFile` 0.9522, `DT_PATH` ctor 0.9663, `GetLink` 0.9720, `SelectLink` 0.9919); third pass fixed `v66` cdecl dispatch shape and closed `Setup`/`FindMarker` to 100; 84 globals MATCH, Rich `LIB-DIFF` (CRT closure), audit clean (`notes/dialog_terminal.md`) |
 | `ACTION_EDITOR` | 97.61 / 97.61, 47/47: 35 rows + 3 vtables exact; 12 compiler/layout residues: `LoadActionRecord` 0.6595, `ReadHeader` 0.8029, `ProcessMessage` 0.8839, `GetRecordName` 0.8904, `LoadRecord` 0.9018, `BuildActionContent` 0.9086, `FormatAction` 0.9145, `IDF::Open` 0.9444, `BuildCommands` 0.9915, `BuildItems/Goods/Links` 0.9928; second pass fixed real errors (`m_buffer` 0x4097, signed `m_fieldIndex`, `BuildActionList` return, missing `m_mode=1`, loop bounds, quest ctor order) 94.94 -> 97.61; 286 globals MATCH, Rich `LIB-DIFF` (CRT closure), audit clean (`notes/action_editor.md`) |
 | `MAN` | 95.67 / 95.67, 32/32: 24 rows raw-exact + `LoadActions` effective 1.0 (raw 0.9614) + 5 vtables exact; 7 compiler tie-break residues: `CheckCollision` 0.6292, `f5` 0.6308, `Update` 0.8092, `ProcessMessage` 0.8202, `Realize` 0.8315, `Open` 0.9444, `Init` 0.9501; second pass fixed real logic/source errors (`m_22EFC`, `m_positions[]` indices, switch shapes) 91.99 -> 95.67; 20 globals MATCH + 87 strings + 33 literal-pool constants, module `.data` byte-identical, Rich `LIB-DIFF` (CRT closure), audit clean (`notes/man.md`) |
