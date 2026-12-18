@@ -4,6 +4,7 @@
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "d_types.h"
 #include "entity.h"
 #include "message.h"
@@ -339,7 +340,7 @@ public:
     TARGET_PATH(const char * a2, const char * a3, const char * a4);
     ~TARGET_PATH();
 
-    int ResolveIni(char * source);
+    void ResolveIni(char * source);
 
     char m_dir[0x100];      // +0x000 .. +0x0FF
     char m_key[0x400];      // +0x100 .. +0x4FF
@@ -504,6 +505,14 @@ public:
     void CheckAll();
     int  FindShipClass(const char * name);
     int  FindIsland(const char * name);
+    const char * GetField(int index, const char * name)
+    {
+        strcpy(m_scratch, a0);
+        const char * value = m_idf.FindField(index, name);
+        if (!value)
+            return m_scratch;
+        return value;
+    }
 
     TARGET_IDF m_idf;               // +0x00000 .. +0x222BF
     TARGET_SHIP m_ships[64];        // +0x222C0 .. +0x25ABF

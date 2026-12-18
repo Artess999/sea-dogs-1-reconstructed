@@ -60,7 +60,6 @@ dword TARGET::Init(void * api)
     m_font = m_api->v87(aArial, 10, 2);
     g_targetData.CheckAll();
 
-    int size[2];
     char Buffer[256];
     TARGET_GAMEINFO * info = (TARGET_GAMEINFO *)m_api->v31();
     if (info)
@@ -107,9 +106,12 @@ dword TARGET::Init(void * api)
     m_handle = (long)m_api->v06(1, aPricelAniCff);
     m_scrollMax = (int)m_service->v23((dword)m_handle, 0.0f);
 
-    m_api->v29(size);
-    g_scaleX = (float)size[0] * 0.00125f;
-    g_scaleY = (float)size[1] * 0.0016666667f;
+    {
+        int size[2];
+        m_api->v29(size);
+        g_scaleX = (float)size[0] * 0.00125f;
+        g_scaleY = (float)size[1] * 0.0016666667f;
+    }
 
     m_service->v19((dword)m_handle, m_110, m_11C);
 
@@ -128,37 +130,40 @@ dword TARGET::Init(void * api)
     UpdateGeometry();
     m_showFlag = 0;
 
-    m_api->v29(size);
-
     {
-        RECT rc = {0, 0, 0x100, 0x32};
-        OffsetRect(&rc, 5, 5);
-        RECT rcB = {0, 0, 0x100, 0x40};
-        RECT rcC = {0, 1, 0x100, 0x34};
-        m_panel1.SetupTextured(m_service->v06(aIconsMessageTe), rc, m_service,
-                               rcB, rcC);
-    }
+        int size[2];
+        m_api->v29(size);
 
-    {
-        RECT rc2 = {0, 0, 0x100, 0x32};
-        OffsetRect(&rc2, size[0] - 0x105, 5);
-        RECT rcB = {0, 0, 0x100, 0x40};
-        RECT rcC = {0, 1, 0x100, 0x34};
-        m_panel2.SetupTextured(m_service->v06(aIconsMessageTe_0), rc2, m_service,
-                               rcB, rcC);
+        {
+            RECT rc = {0, 0, 0x100, 0x32};
+            OffsetRect(&rc, 5, 5);
+            RECT rcB = {0, 0, 0x100, 0x40};
+            RECT rcC = {0, 1, 0x100, 0x34};
+            m_panel1.SetupTextured(m_service->v06(aIconsMessageTe), rc, m_service,
+                                   rcB, rcC);
+        }
 
-        int width = size[0] - 0x1FA;
-        if (width < 0x40)
-            width = 0x50;
-        rc2.left = 0;
-        rc2.top = 0;
-        rc2.right = width;
-        rc2.bottom = 0x32;
-        OffsetRect(&rc2, (size[0] - width) / 2, 5);
-        RECT rcB3 = {0, 0, 0x40, 0x40};
-        RECT rcC3 = {0, 1, 0x40, 0x34};
-        m_panel3.SetupTextured(m_service->v06(aIconsMtSegment), rc2, m_service,
-                               rcB3, rcC3);
+        {
+            RECT rc2 = {0, 0, 0x100, 0x32};
+            OffsetRect(&rc2, size[0] - 0x105, 5);
+            RECT rcB = {0, 0, 0x100, 0x40};
+            RECT rcC = {0, 1, 0x100, 0x34};
+            m_panel2.SetupTextured(m_service->v06(aIconsMessageTe_0), rc2, m_service,
+                                   rcB, rcC);
+
+            int width = size[0] - 0x1FA;
+            if (width < 0x40)
+                width = 0x50;
+            rc2.left = 0;
+            rc2.top = 0;
+            rc2.right = width;
+            rc2.bottom = 0x32;
+            OffsetRect(&rc2, (size[0] - width) / 2, 5);
+            RECT rcB3 = {0, 0, 0x40, 0x40};
+            RECT rcC3 = {0, 1, 0x40, 0x34};
+            m_panel3.SetupTextured(m_service->v06(aIconsMtSegment), rc2, m_service,
+                                   rcB3, rcC3);
+        }
     }
 
     m_panelTimer = 0;
@@ -340,8 +345,8 @@ dword TARGET::Realize(dword delta)
 
     if (m_stateB != 0 || m_scroll != 0.0f)
     {
-        m_scroll = (float)(m_scrollMax * delta) * 0.005f *
-                   m_scrollSpeed + m_scroll;
+        float step = (float)(m_scrollMax * delta) * 0.005f;
+        m_scroll = step * m_scrollSpeed + m_scroll;
         float limit = (float)m_scrollMax;
         if (m_scroll >= limit - 1.0f)
         {

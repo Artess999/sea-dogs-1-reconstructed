@@ -59,14 +59,14 @@ dword TARGET_BASE::f4(dword a, dword b)
 void __fastcall SetupFace(TARGET_FACE * face, int color, float x, float y,
                           float u, float v, float a, float b, int back)
 {
-    face->color = color;
     face->x = x;
     face->y = y;
     face->u = u;
-    face->back = back;
     face->a = a;
     face->b = b;
     face->v = v;
+    face->color = color;
+    face->back = back;
 }
 
 // ---------------------------------------------------------------------------
