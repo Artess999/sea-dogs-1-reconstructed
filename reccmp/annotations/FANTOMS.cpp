@@ -1,0 +1,525 @@
+// reccmp catalogue for FANTOMS.
+// Nameref markers only; not compiled and in no project.
+
+// FUNCTION: FANTOMS 0x10001000 SYMBOL
+// ?CreateState@Entity@@UAEKKK@Z
+// FUNCTION: FANTOMS 0x10001010 SYMBOL
+// ?Init@Entity@@UAEKPAX@Z
+// FUNCTION: FANTOMS 0x10001020 SYMBOL
+// ?Realize@Entity@@UAEKK@Z
+// FUNCTION: FANTOMS 0x10001030 SYMBOL
+// ?f5@Entity@@UAEKKKK@Z
+// FUNCTION: FANTOMS 0x10001040 SYMBOL
+// ??_GEntity@@UAEPAXI@Z
+// FUNCTION: FANTOMS 0x10001060 SYMBOL
+// ?CreateEntity@@YAPAVEntity@@PAD@Z
+// FUNCTION: FANTOMS 0x100010f0 SYMBOL
+// ?Init@FANTOMS@@UAEKPAX@Z
+// FUNCTION: FANTOMS 0x10001120 SYMBOL
+// ??_EFANTOMS@@UAEPAXI@Z
+// FUNCTION: FANTOMS 0x10001160 SYMBOL
+// ?Realize@FANTOMS@@UAEKK@Z
+// FUNCTION: FANTOMS 0x10001170 SYMBOL
+// ?LoadShipNames@FANTOMS@@QAEXXZ
+// FUNCTION: FANTOMS 0x100012f0 SYMBOL
+// ?GetShipName@FANTOMS@@QAEKHPAD@Z
+// FUNCTION: FANTOMS 0x100013e0 SYMBOL
+// ?LoadGoods@FANTOMS@@QAEXXZ
+// FUNCTION: FANTOMS 0x100014d0 SYMBOL
+// ?CalcWeight@FANTOMS@@QAEHPAVFantomShip@@@Z
+// FUNCTION: FANTOMS 0x10001530 SYMBOL
+// ?ProcessMessage@FANTOMS@@UAEKPAUMESSAGE@@@Z
+// FUNCTION: FANTOMS 0x10002fa0 SYMBOL
+// ??0IDF@@QAE@XZ
+// FUNCTION: FANTOMS 0x10002ff0 SYMBOL
+// ??_GIDF@@UAEPAXI@Z
+// FUNCTION: FANTOMS 0x10003070 SYMBOL
+// ??1IDF@@UAE@XZ
+// FUNCTION: FANTOMS 0x100030e0 SYMBOL
+// ?Open@IDF@@UAEHPBD@Z
+// FUNCTION: FANTOMS 0x100031b0 SYMBOL
+// ?Close@IDF@@QAEXXZ
+// FUNCTION: FANTOMS 0x10003210 SYMBOL
+// ?LoadIndex@IDF@@QAEHXZ
+// FUNCTION: FANTOMS 0x100032e0 SYMBOL
+// ?LoadRecord@IDF@@QAEHH@Z
+// FUNCTION: FANTOMS 0x100034c0 SYMBOL
+// ?FindField@IDF@@QAEPBDHPBD@Z
+// FUNCTION: FANTOMS 0x10003530 SYMBOL
+// ??0FantomCargo@@QAE@XZ
+// FUNCTION: FANTOMS 0x100035c0 SYMBOL
+// ??_EFantomCargo@@UAEPAXI@Z
+// FUNCTION: FANTOMS 0x100035e0 SYMBOL
+// ??0FantomShip@@QAE@XZ
+// FUNCTION: FANTOMS 0x100036a0 SYMBOL
+// ??_EFantomShip@@UAEPAXI@Z
+// FUNCTION: FANTOMS 0x100036d0 SYMBOL
+// ?SetTables@FantomShip@@QAEPAXPAX0@Z
+// FUNCTION: FANTOMS 0x100036f0 SYMBOL
+// ?SetName@FantomShip@@QAEHPBD@Z
+// FUNCTION: FANTOMS 0x10003750 SYMBOL
+// ?AddGood@FantomShip@@QAEHPBDH@Z
+// FUNCTION: FANTOMS 0x100037e0 SYMBOL
+// ?RemoveGood@FantomShip@@QAEHPBDH@Z
+// FUNCTION: FANTOMS 0x10003870 SYMBOL
+// ?AddSpecial@FantomShip@@QAEHPBDH@Z
+// FUNCTION: FANTOMS 0x100038f0 SYMBOL
+// ??0FantomsData@@QAE@XZ
+// FUNCTION: FANTOMS 0x10003930 SYMBOL
+// ??1FantomsData@@QAE@XZ
+// FUNCTION: FANTOMS 0x10003940 SYMBOL
+// ?CheckShips@FantomsData@@QAEHXZ
+// FUNCTION: FANTOMS 0x100040a0 SYMBOL
+// ?CheckCannons@FantomsData@@QAEHXZ
+// FUNCTION: FANTOMS 0x10004400 SYMBOL
+// ?CheckNations@FantomsData@@QAEHXZ
+// FUNCTION: FANTOMS 0x10004580 SYMBOL
+// ?CheckOfficers@FantomsData@@QAEHXZ
+// FUNCTION: FANTOMS 0x10004900 SYMBOL
+// ?CheckItems@FantomsData@@QAEHXZ
+// FUNCTION: FANTOMS 0x10004a70 SYMBOL
+// ?CheckSkills@FantomsData@@QAEHXZ
+// FUNCTION: FANTOMS 0x10004cb0 SYMBOL
+// ?CheckIslands@FantomsData@@QAEHXZ
+// FUNCTION: FANTOMS 0x10004fe0 SYMBOL
+// ?LoadAll@FantomsData@@QAEXXZ
+
+// LIBRARY: FANTOMS 0x10005070 SYMBOL
+// ??3@YAXPAX@Z
+// LIBRARY: FANTOMS 0x100050cb SYMBOL
+// _srand
+// LIBRARY: FANTOMS 0x100050d5 SYMBOL
+// _rand
+// LIBRARY: FANTOMS 0x100050f3 SYMBOL
+// ??2@YAPAXI@Z
+// LIBRARY: FANTOMS 0x10005101 SYMBOL
+// _fclose
+// LIBRARY: FANTOMS 0x10005157 SYMBOL
+// _fgets
+// LIBRARY: FANTOMS 0x100051ae SYMBOL
+// __fsopen
+// LIBRARY: FANTOMS 0x100051ce SYMBOL
+// _fopen
+// LIBRARY: FANTOMS 0x100051e1 SYMBOL
+// _sprintf
+// LIBRARY: FANTOMS 0x10005233 SYMBOL
+// _sscanf
+// LIBRARY: FANTOMS 0x10005270 SYMBOL
+// __chkstk
+// LIBRARY: FANTOMS 0x100052a0 SYMBOL
+// __ftol
+// LIBRARY: FANTOMS 0x100052c7 SYMBOL
+// _free
+// LIBRARY: FANTOMS 0x100052f6 SYMBOL
+// _malloc
+// LIBRARY: FANTOMS 0x1000bb40 SYMBOL
+// __strcmpi
+
+// STRING: FANTOMS 0x1000d030
+// "RESOURCE\\TEXTS\\%s\\GOODS\\NATIONS\\names_%s.txt"
+// STRING: FANTOMS 0x1000d060
+// "r"
+// STRING: FANTOMS 0x1000d064
+// "resource\\worlds\\goods.idf"
+// STRING: FANTOMS 0x1000d080
+// "name"
+// STRING: FANTOMS 0x1000d088
+// "%d"
+// STRING: FANTOMS 0x1000d08c
+// "type"
+// STRING: FANTOMS 0x1000d094
+// "%d"
+// STRING: FANTOMS 0x1000d098
+// "weight"
+// STRING: FANTOMS 0x1000d0a0
+// "ERROR"
+// STRING: FANTOMS 0x1000d0a8
+// "MapEvent size dismatch in fantoms"
+// STRING: FANTOMS 0x1000d0cc
+// "fantom %d"
+// STRING: FANTOMS 0x1000d0d8
+// "HMS %s"
+// STRING: FANTOMS 0x1000d0e0
+// "Cannonballs"
+// STRING: FANTOMS 0x1000d0ec
+// "Planks"
+// STRING: FANTOMS 0x1000d0f4
+// "Sailcloth"
+// STRING: FANTOMS 0x1000d100
+// "Cannonballs"
+// STRING: FANTOMS 0x1000d10c
+// "Grapes"
+// STRING: FANTOMS 0x1000d114
+// "Knippels"
+// STRING: FANTOMS 0x1000d120
+// "Bombs"
+// STRING: FANTOMS 0x1000d128
+// "money"
+// STRING: FANTOMS 0x1000d130
+// "money"
+// STRING: FANTOMS 0x1000d138
+// "Ebony"
+// STRING: FANTOMS 0x1000d140
+// "Mahogany"
+// STRING: FANTOMS 0x1000d14c
+// "Planks"
+// STRING: FANTOMS 0x1000d154
+// "Sailcloth"
+// STRING: FANTOMS 0x1000d160
+// "Cannonballs"
+// STRING: FANTOMS 0x1000d16c
+// "Grapes"
+// STRING: FANTOMS 0x1000d174
+// "Knippels"
+// STRING: FANTOMS 0x1000d180
+// "Bombs"
+// STRING: FANTOMS 0x1000d188
+// "Chocolate"
+// STRING: FANTOMS 0x1000d194
+// "Sugar"
+// STRING: FANTOMS 0x1000d19c
+// "Linen"
+// STRING: FANTOMS 0x1000d1a4
+// "Wine"
+// STRING: FANTOMS 0x1000d1ac
+// "Tabacco"
+// STRING: FANTOMS 0x1000d1b4
+// "Coffee"
+// STRING: FANTOMS 0x1000d1bc
+// "Wheat"
+// STRING: FANTOMS 0x1000d1c4
+// "money"
+// STRING: FANTOMS 0x1000d1cc
+// "money"
+// STRING: FANTOMS 0x1000d1d4
+// "Rum"
+// STRING: FANTOMS 0x1000d1d8
+// "Superior Glass"
+// STRING: FANTOMS 0x1000d1e8
+// "Fine-crafted Glass"
+// STRING: FANTOMS 0x1000d1fc
+// "Good Glass"
+// STRING: FANTOMS 0x1000d208
+// "Ordinary Glass"
+// STRING: FANTOMS 0x1000d218
+// "l"
+// STRING: FANTOMS 0x1000d21c
+// "sea_sector"
+// STRING: FANTOMS 0x1000d258
+// "January"
+// STRING: FANTOMS 0x1000d260
+// "February"
+// STRING: FANTOMS 0x1000d26c
+// "March"
+// STRING: FANTOMS 0x1000d274
+// "April"
+// STRING: FANTOMS 0x1000d27c
+// "May"
+// STRING: FANTOMS 0x1000d280
+// "June"
+// STRING: FANTOMS 0x1000d288
+// "July"
+// STRING: FANTOMS 0x1000d290
+// "August"
+// STRING: FANTOMS 0x1000d298
+// "September"
+// STRING: FANTOMS 0x1000d2a4
+// "October"
+// STRING: FANTOMS 0x1000d2ac
+// "November"
+// STRING: FANTOMS 0x1000d2b8
+// "December"
+// STRING: FANTOMS 0x1000d2c4
+// "%s %d, %d, %d.%d"
+// STRING: FANTOMS 0x1000d2d8
+// "RESOURCE\\WORLDS\\ships.idf"
+// STRING: FANTOMS 0x1000d2f4
+// "class"
+// STRING: FANTOMS 0x1000d2fc
+// "%d"
+// STRING: FANTOMS 0x1000d300
+// "class"
+// STRING: FANTOMS 0x1000d308
+// "%d"
+// STRING: FANTOMS 0x1000d30c
+// "name"
+// STRING: FANTOMS 0x1000d314
+// "type"
+// STRING: FANTOMS 0x1000d31c
+// "%d"
+// STRING: FANTOMS 0x1000d320
+// "capacity"
+// STRING: FANTOMS 0x1000d32c
+// "%d"
+// STRING: FANTOMS 0x1000d330
+// "maxcrew"
+// STRING: FANTOMS 0x1000d338
+// "%d"
+// STRING: FANTOMS 0x1000d33c
+// "mincrew"
+// STRING: FANTOMS 0x1000d344
+// "%d"
+// STRING: FANTOMS 0x1000d348
+// "length"
+// STRING: FANTOMS 0x1000d350
+// "%f"
+// STRING: FANTOMS 0x1000d354
+// "speedrate"
+// STRING: FANTOMS 0x1000d360
+// "%f"
+// STRING: FANTOMS 0x1000d364
+// "turnrate"
+// STRING: FANTOMS 0x1000d370
+// "%d"
+// STRING: FANTOMS 0x1000d374
+// "hitpoint"
+// STRING: FANTOMS 0x1000d380
+// "%d,%d"
+// STRING: FANTOMS 0x1000d388
+// "draft"
+// STRING: FANTOMS 0x1000d390
+// "%d"
+// STRING: FANTOMS 0x1000d394
+// "damagemin"
+// STRING: FANTOMS 0x1000d3a0
+// "%d,%d,%d"
+// STRING: FANTOMS 0x1000d3ac
+// "cannonback"
+// STRING: FANTOMS 0x1000d3b8
+// "%d"
+// STRING: FANTOMS 0x1000d3bc
+// "cannonforward"
+// STRING: FANTOMS 0x1000d3cc
+// "%d"
+// STRING: FANTOMS 0x1000d3d0
+// "cannonstotal"
+// STRING: FANTOMS 0x1000d3e0
+// "%d"
+// STRING: FANTOMS 0x1000d3e4
+// "buyprice"
+// STRING: FANTOMS 0x1000d3f0
+// "%d"
+// STRING: FANTOMS 0x1000d3f4
+// "sellprice"
+// STRING: FANTOMS 0x1000d400
+// "%d"
+// STRING: FANTOMS 0x1000d404
+// "weapon_type"
+// STRING: FANTOMS 0x1000d410
+// "%d,%d,%d"
+// STRING: FANTOMS 0x1000d41c
+// "deckcannons"
+// STRING: FANTOMS 0x1000d428
+// "filename"
+// STRING: FANTOMS 0x1000d434
+// "RESOURCE\\WORLDS\\cannons.idf"
+// STRING: FANTOMS 0x1000d450
+// "name"
+// STRING: FANTOMS 0x1000d458
+// "filename"
+// STRING: FANTOMS 0x1000d464
+// "%d"
+// STRING: FANTOMS 0x1000d468
+// "firerange"
+// STRING: FANTOMS 0x1000d474
+// "%f"
+// STRING: FANTOMS 0x1000d478
+// "damage"
+// STRING: FANTOMS 0x1000d480
+// "%d"
+// STRING: FANTOMS 0x1000d484
+// "reloadtime"
+// STRING: FANTOMS 0x1000d490
+// "%d"
+// STRING: FANTOMS 0x1000d494
+// "weight"
+// STRING: FANTOMS 0x1000d49c
+// "%d"
+// STRING: FANTOMS 0x1000d4a0
+// "price"
+// STRING: FANTOMS 0x1000d4a8
+// "%d,%d,%d,%d,%d"
+// STRING: FANTOMS 0x1000d4b8
+// "params"
+// STRING: FANTOMS 0x1000d4c0
+// "filename"
+// STRING: FANTOMS 0x1000d4cc
+// "RESOURCE\\WORLDS\\shells.idf"
+// STRING: FANTOMS 0x1000d4e8
+// "shelltypes"
+// STRING: FANTOMS 0x1000d4f4
+// "%d"
+// STRING: FANTOMS 0x1000d4f8
+// "class"
+// STRING: FANTOMS 0x1000d500
+// "shell%d"
+// STRING: FANTOMS 0x1000d508
+// "%d"
+// STRING: FANTOMS 0x1000d50c
+// "hull"
+// STRING: FANTOMS 0x1000d514
+// "%d"
+// STRING: FANTOMS 0x1000d518
+// "rigging"
+// STRING: FANTOMS 0x1000d520
+// "%d"
+// STRING: FANTOMS 0x1000d524
+// "crew"
+// STRING: FANTOMS 0x1000d52c
+// "%d"
+// STRING: FANTOMS 0x1000d530
+// "weight"
+// STRING: FANTOMS 0x1000d538
+// "%d"
+// STRING: FANTOMS 0x1000d53c
+// "buy"
+// STRING: FANTOMS 0x1000d540
+// "%d"
+// STRING: FANTOMS 0x1000d544
+// "sell"
+// STRING: FANTOMS 0x1000d54c
+// "%d"
+// STRING: FANTOMS 0x1000d550
+// "rangeadjust"
+// STRING: FANTOMS 0x1000d55c
+// "filename"
+// STRING: FANTOMS 0x1000d568
+// "RESOURCE\\WORLDS\\nations.idf"
+// STRING: FANTOMS 0x1000d584
+// "name"
+// STRING: FANTOMS 0x1000d58c
+// "filename"
+// STRING: FANTOMS 0x1000d598
+// "text"
+// STRING: FANTOMS 0x1000d5a0
+// "music"
+// STRING: FANTOMS 0x1000d5a8
+// "RESOURCE\\WORLDS\\crew.idf"
+// STRING: FANTOMS 0x1000d5c4
+// "crewtypes"
+// STRING: FANTOMS 0x1000d5d0
+// "%d"
+// STRING: FANTOMS 0x1000d5d4
+// "class"
+// STRING: FANTOMS 0x1000d5dc
+// "crew%d"
+// STRING: FANTOMS 0x1000d5e4
+// "%d"
+// STRING: FANTOMS 0x1000d5e8
+// "buy"
+// STRING: FANTOMS 0x1000d5ec
+// "RESOURCE\\WORLDS\\officer.idf"
+// STRING: FANTOMS 0x1000d608
+// "name"
+// STRING: FANTOMS 0x1000d610
+// "%d"
+// STRING: FANTOMS 0x1000d614
+// "class"
+// STRING: FANTOMS 0x1000d61c
+// "%d"
+// STRING: FANTOMS 0x1000d620
+// "shipclass"
+// STRING: FANTOMS 0x1000d62c
+// "%d"
+// STRING: FANTOMS 0x1000d630
+// "gradation"
+// STRING: FANTOMS 0x1000d63c
+// "%d"
+// STRING: FANTOMS 0x1000d640
+// "min"
+// STRING: FANTOMS 0x1000d644
+// "%d"
+// STRING: FANTOMS 0x1000d648
+// "max"
+// STRING: FANTOMS 0x1000d64c
+// "%d"
+// STRING: FANTOMS 0x1000d650
+// "Salary"
+// STRING: FANTOMS 0x1000d658
+// "text"
+// STRING: FANTOMS 0x1000d660
+// "no_exits_text"
+// STRING: FANTOMS 0x1000d670
+// "%s"
+// STRING: FANTOMS 0x1000d674
+// "filename"
+// STRING: FANTOMS 0x1000d680
+// "0"
+// STRING: FANTOMS 0x1000d684
+// "RESOURCE\\WORLDS\\items.idf"
+// STRING: FANTOMS 0x1000d6a0
+// "name"
+// STRING: FANTOMS 0x1000d6a8
+// "filename"
+// STRING: FANTOMS 0x1000d6b4
+// "%s"
+// STRING: FANTOMS 0x1000d6b8
+// "description"
+// STRING: FANTOMS 0x1000d6c4
+// "%s"
+// STRING: FANTOMS 0x1000d6c8
+// "RESOURCE\\WORLDS\\skills.idf"
+// STRING: FANTOMS 0x1000d6e4
+// "name"
+// STRING: FANTOMS 0x1000d6ec
+// "%s"
+// STRING: FANTOMS 0x1000d6f0
+// "filename"
+// STRING: FANTOMS 0x1000d6fc
+// "%d"
+// STRING: FANTOMS 0x1000d700
+// "upgrade_per_point"
+// STRING: FANTOMS 0x1000d714
+// "%d"
+// STRING: FANTOMS 0x1000d718
+// "min_value"
+// STRING: FANTOMS 0x1000d724
+// "%d"
+// STRING: FANTOMS 0x1000d728
+// "max_value"
+// STRING: FANTOMS 0x1000d734
+// "%s"
+// STRING: FANTOMS 0x1000d738
+// "text"
+// STRING: FANTOMS 0x1000d740
+// "RESOURCE\\WORLDS\\islands_x.idf"
+// STRING: FANTOMS 0x1000d760
+// "name"
+// STRING: FANTOMS 0x1000d768
+// "class"
+// STRING: FANTOMS 0x1000d770
+// "%d"
+// STRING: FANTOMS 0x1000d774
+// "map_cell"
+// STRING: FANTOMS 0x1000d780
+// "%d,%d,%d"
+// STRING: FANTOMS 0x1000d78c
+// "type"
+// STRING: FANTOMS 0x1000d794
+// "trade_name"
+// STRING: FANTOMS 0x1000d7a0
+// "town"
+// STRING: FANTOMS 0x1000d7a8
+// "%d"
+// STRING: FANTOMS 0x1000d7ac
+// "nation"
+
+// GLOBAL: FANTOMS 0x1000c110
+const float g_fantoms_005;
+// GLOBAL: FANTOMS 0x1000c114
+const float g_fantoms_9;
+// GLOBAL: FANTOMS 0x1000c118
+const float g_fantoms_12;
+// GLOBAL: FANTOMS 0x1000c11c
+const float g_fantoms_1p5;
+
+// VTABLE: FANTOMS 0x1000c0c8
+// class Entity {};
+// VTABLE: FANTOMS 0x1000c0ec
+// class FANTOMS {};
+// VTABLE: FANTOMS 0x1000c120
+// class IDF {};
+// VTABLE: FANTOMS 0x1000c128
+// class FantomCargo {};
+// VTABLE: FANTOMS 0x1000c12c
+// class FantomShip {};
