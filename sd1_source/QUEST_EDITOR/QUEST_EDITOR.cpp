@@ -3,9 +3,8 @@
 #include <string.h>
 #include "QUEST_EDITOR.h"
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity * CreateEntity(char *)
 {
-    (void)name;
     return new QUEST_EDITOR;
 }
 
@@ -44,7 +43,8 @@ dword QUEST_EDITOR::Init(void * api)
     strcpy(m_name, aNone);
     BuildMenu();
 
-    m_rect0.top = m_lineHeight;
+    float lineHeight = m_lineHeight;
+    m_rect0.top = lineHeight;
     m_rect0.left = 0.0f;
     m_rect0.right = 0.25f;
     m_rect0.bottom = 1.0f;
@@ -53,14 +53,15 @@ dword QUEST_EDITOR::Init(void * api)
     m_rect1.left = 0.75f;
     m_rect1.right = 1.0f;
 
+    float middleBottom = 1.0 - (lineHeight + lineHeight);
     m_rect2.left = 0.25f;
     m_rect2.right = 0.75f;
     m_rect2.bottom = 1.0f;
-    m_rect2.top = 1.0 - m_lineHeight * 2.0;
+    m_rect2.top = middleBottom;
 
     m_rect3 = m_rect2;
-    m_rect3.bottom = m_rect2.top;
-    m_rect3.top = m_lineHeight;
+    m_rect3.bottom = middleBottom;
+    m_rect3.top = lineHeight;
 
     m_rect4 = m_rect0;
     m_rect4.bottom = 0.5f;
@@ -72,31 +73,27 @@ dword QUEST_EDITOR::Init(void * api)
     m_questList = BuildList(m_questList, m_rect4, aResourceQuests, aQl);
 
     memset(m_buffer, 0, sizeof(m_buffer));
-    memset(&g_record, 0, sizeof(g_record));
     m_used = 0;
+    memset(&g_record, 0, sizeof(g_record));
     BuildContent();
     BuildQuestTypes();
     g_questFile.SetDirectory(aResourceQuests_0);
     return 1;
 }
 
-dword QUEST_EDITOR::Realize(dword delta)
+dword QUEST_EDITOR::Realize(dword)
 {
-    (void)delta;
     m_building = 0;
     return 0;
 }
 
-dword QUEST_EDITOR::f4(dword a, dword b)
+dword QUEST_EDITOR::f4(dword, dword)
 {
-    (void)a;
-    (void)b;
     return 0;
 }
 
-dword QUEST_EDITOR::f5(dword msg, dword wparam, dword lparam)
+dword QUEST_EDITOR::f5(dword msg, dword wparam, dword)
 {
-    (void)lparam;
     if (msg == 0x100 && wparam == 0x1B)
         (VAPI_EVENT_OF(m_extra))(m_extra, 0x391, 3, m_04, 0);
     return 0;
@@ -208,7 +205,7 @@ dword QUEST_EDITOR::ProcessMessage(MESSAGE * message)
                 BuildObjects();
                 m_used = 0;
                 m_fieldIndex = 0;
-                m_buffer[m_used] = (byte)reserved;
+                m_buffer[m_used] = (char)reserved;
                 ++m_used;
                 BuildWizard();
                 break;
@@ -225,7 +222,7 @@ dword QUEST_EDITOR::ProcessMessage(MESSAGE * message)
                     return 0;
                 }
                 m_selectedType = reserved;
-                m_buffer[m_used] = (byte)reserved;
+                m_buffer[m_used] = (char)reserved;
                 ++m_used;
                 BuildWizard();
                 m_building = 1;
@@ -284,8 +281,7 @@ dword QUEST_EDITOR::ProcessMessage(MESSAGE * message)
                 break;
             case 3:
             {
-                *(dword *)(m_buffer + m_used) = reserved;
-                m_used += 4;
+                AppendDword(reserved);
                 BuildWizard();
                 if (++m_fieldIndex >= (int)strlen(g_types[m_selectedType].format))
                     BuildObjects();
@@ -294,10 +290,8 @@ dword QUEST_EDITOR::ProcessMessage(MESSAGE * message)
             case 2:
             {
                 dword len = cursor.list->length;
-                *(dword *)(m_buffer + m_used) = len;
-                m_used += 4;
-                memcpy(m_buffer + m_used, cursor.list->text, len);
-                m_used += len;
+                AppendDword(len);
+                AppendBytes(cursor.list->text, len);
                 BuildWizard();
                 if (++m_fieldIndex >= (int)strlen(g_types[m_selectedType].format))
                     BuildObjects();
@@ -347,6 +341,7 @@ dword QUEST_EDITOR::ProcessMessage(MESSAGE * message)
             strcpy(m_name, cursor.text);
             strcat(m_name, ".ql");
             g_questFile.Create(m_name);
+            // The reference copies m_name onto itself here (original no-op).
             strcpy(m_name, m_name);
             BuildMenu();
             wsprintfA(g_textBuffer, aSQl, m_name);
@@ -364,18 +359,15 @@ dword QUEST_EDITOR::ProcessMessage(MESSAGE * message)
             {
             case 4:
             {
-                int val = atol(cursor.edit->text);
-                *(dword *)(m_buffer + m_used) = val;
-                m_used += 4;
+                dword val = (dword)atol(cursor.edit->text);
+                AppendDword(val);
                 break;
             }
             case 6:
             {
                 dword len = cursor.edit->value;
-                *(dword *)(m_buffer + m_used) = len;
-                m_used += 4;
-                memcpy(m_buffer + m_used, cursor.edit->text, len);
-                m_used += len;
+                AppendDword(len);
+                AppendBytes(cursor.edit->text, len);
                 break;
             }
             default:
@@ -419,10 +411,8 @@ dword QUEST_EDITOR::ProcessMessage(MESSAGE * message)
 
     case 0x1F40:
     {
-        *(dword *)(m_buffer + m_used) = cursor.area->value;
-        m_used += 4;
-        memcpy(m_buffer + m_used, &cursor.area->info, sizeof(QUEST_AREA_INFO));
-        m_used += 0x48;
+        AppendDword(cursor.area->value);
+        AppendBytes(&cursor.area->info, sizeof(QUEST_AREA_INFO));
         break;
     }
 

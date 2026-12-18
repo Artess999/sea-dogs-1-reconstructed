@@ -247,12 +247,12 @@ char * QUEST_EDITOR::FormatContent()
 
     if (used > 0)
     {
-        wsprintfA(g_textBuffer, aS_18, g_questTypes[m_buffer[0]]);
+        wsprintfA(g_textBuffer, aS_18, g_questTypes[(byte)m_buffer[0]]);
         --used;
         pos = 1;
         if (used > 0)
         {
-            wsprintfA(buf, aS_19, g_types[m_buffer[1]].name);
+            wsprintfA(buf, aS_19, g_types[(byte)m_buffer[1]].name);
             pos = 2;
             strcat(g_textBuffer, buf);
             --used;
@@ -261,7 +261,7 @@ char * QUEST_EDITOR::FormatContent()
 
     if (used > 0)
     {
-        type = m_buffer[1];
+        type = (byte)m_buffer[1];
         do
         {
             fieldIndex = 0;
@@ -278,7 +278,7 @@ char * QUEST_EDITOR::FormatContent()
                     strcat(g_textBuffer, buf);
                     break;
                 case 'l':
-                    wsprintfA(buf, aD, *(dword *)(m_buffer + pos));
+                    wsprintfA(buf, aD, ReadDword(pos));
                     strcat(g_textBuffer, buf);
                     pos += 4;
                     used -= 4;
@@ -286,9 +286,9 @@ char * QUEST_EDITOR::FormatContent()
                 case 's':
                     if ((int)m_used > 7)
                     {
-                        len = *(dword *)(m_buffer + pos);
+                        len = ReadDword(pos);
                         pos += 4;
-                        wsprintfA(buf, aS_20, (char *)(m_buffer + pos));
+                        wsprintfA(buf, aS_20, m_buffer + pos);
                         strcat(g_textBuffer, buf);
                         pos += len;
                         used += -4 - (int)len;
@@ -299,7 +299,7 @@ char * QUEST_EDITOR::FormatContent()
             }
             if (used <= 0)
                 break;
-            type = m_buffer[pos];
+            type = (byte)m_buffer[pos];
             wsprintfA(buf, aS_21, g_types[type].name);
             strcat(g_textBuffer, buf);
             ++pos;
@@ -381,7 +381,7 @@ void QUEST_EDITOR::BuildDialogs()
     if ((int)m_used >= 3 && m_buffer[1] == 0)
     {
         char folder[256];
-        strcpy(folder, (char *)(m_buffer + 6));
+        strcpy(folder, m_buffer + 6);
         int trim = strlen(aDlg) - 1;
         char FileName[256];
         wsprintfA(FileName, aResourceDialog, folder, aD_0);

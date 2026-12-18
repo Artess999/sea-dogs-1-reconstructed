@@ -1,16 +1,16 @@
 # QUEST_EDITOR - reconstruction record
 
-Status: **IN PROGRESS** (first pass complete). All 49 module bodies are
-implemented and matched; remaining rows are compiler tie-breaks only (listed
-below). Accuracy/Progress **97.40%**, 36 / 49 function rows raw exact, 3 / 3
-vtables 100%, `datacmp` 314/0, `verexp` empty, missed-method audit clean in
-the module code range.
+Status: **IN PROGRESS** (review follow-up on `a94fac6`). All 49 module bodies
+are implemented and matched; remaining rows are compiler tie-breaks only
+(listed below). Accuracy/Progress **97.48%**, 36 / 49 function rows raw exact,
+3 / 3 vtables 100%, `datacmp` 314/0, `verexp` empty, missed-method audit clean
+in the module code range.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.40%**, Progress **97.40%**, Implemented **100.00% (49 / 49)** |
+| `reccmp --nolib` | Accuracy **97.48%**, Progress **97.48%**, Implemented **100.00% (49 / 49)** |
 | exact rows | **36 / 49** rows at 1.0; **3 / 3** vtables at 100.00%; 13 open rows below |
 | `reccmp-datacmp --all --verbose` | **314 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
@@ -72,7 +72,7 @@ annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
 | 0x10001600 | 100.00 | folded Entity `f4` |
 | 0x10001610 | 100.00 | folded Entity `f5` |
 | 0x10001620 | 100.00 | Entity scalar deleting destructor |
-| 0x10001640 | 92.63 | `QUEST_EDITOR::Init` |
+| 0x10001640 | 94.46 | `QUEST_EDITOR::Init` |
 | 0x10001900 | 100.00 | `QUEST_EDITOR::Realize` |
 | 0x10001910 | 100.00 | `QUEST_EDITOR::f5` |
 | 0x10001950 | 84.39 | `QUEST_EDITOR::ProcessMessage` |
@@ -84,7 +84,7 @@ annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
 | 0x10002d20 | 100.00 | `QUEST_EDITOR::LoadContent` |
 | 0x10003070 | 100.00 | `QUEST_EDITOR::BuildQuestTypes` |
 | 0x100031f0 | 100.00 | `QUEST_EDITOR::BuildObjects` |
-| 0x100033c0 | 91.45 | `QUEST_EDITOR::FormatContent` |
+| 0x100033c0 | 93.16 | `QUEST_EDITOR::FormatContent` |
 | 0x100036b0 | 100.00 | `QUEST_EDITOR::BuildWizard` |
 | 0x10003820 | 99.28 | `QUEST_EDITOR::BuildItems` |
 | 0x100039e0 | 100.00 | `QUEST_EDITOR::BuildDialogs` |
@@ -106,27 +106,73 @@ annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
 | 0x10005140 | 80.29 | `QUEST_FILE::ReadHeader` |
 | 0x10005200 | 89.04 | `QUEST_FILE::GetRecordName` |
 
+## Review follow-up changes
+
+1. **Raw pointer arithmetic removed from the quest buffer.** `m_buffer` is now
+   `char[0x4097]` (matching the reference's unsigned byte loads via explicit
+   `(byte)` at numeric indices). The cast-deref writes/reads were replaced by
+   inline typed helpers on `QUEST_EDITOR`: `AppendDword(dword)` /
+   `AppendBytes(const void*, dword)` (implemented with `memcpy`, advancing
+   `m_used`) and `ReadDword(dword offset)` (`memcpy` into a `dword`). All
+   `ProcessMessage` appends and every `FormatContent` dword/string read now
+   use them; no `*(type *)(m_buffer + off)` or `(char *)(m_buffer + off)`
+   casts remain. `ProcessMessage` stayed at 84.39; `FormatContent` improved
+   91.45 -> **93.16** because the `memcpy`-based 4-byte read produced the
+   reference's `mov reg,[m_buffer+pos]` sequence. `quest_file.cpp` data
+   buffers are typed `byte *` instead of `void *` with byte-cast arithmetic.
+2. **`strcpy(m_name, m_name)` is in the reference binary.** Verified in
+   `ref/rea/ida/QUEST_EDITOR/asm/10001950.asm` 0x10001a3d..0x10001a9d and
+   pseudocode line 132: both arguments resolve to `this+140` (`m_name`); the
+   original game code literally self-copies (`m_name` is the only buffer in
+   that sequence between `Create(m_name)` and `BuildMenu`). Kept with an
+   explanatory comment; removing it would change the reference codegen.
+3. **Unused parameters unnamed.** `CreateEntity(char *)`, `Realize(dword)`,
+   `f4(dword, dword)`, `f5(dword msg, dword wparam, dword)` replace the
+   `(void)x;` statements; decorated names and PDB rows are unchanged.
+4. **`Init` improved 92.63 -> 94.46.** Rectangles now use local
+   `lineHeight = m_lineHeight` and `middleBottom = 1.0 - (lineHeight +
+   lineHeight)` (double constant as in ref `fsubr qword [1.0]`), and
+   `m_used = 0` sits between the two `memset`s, matching the reference order
+   and FPU value reuse.
+5. **`QUEST_FILE` review check.** DeleteRecord/ReplaceRecord frames are
+   `0x12c` on both sides (the old 0x130 note was stale; no 4-byte frame
+   difference remains). SaveRecord frame is `0x18` on both sides; its
+   remaining difference includes the reference reusing the dead incoming
+   `record` argument slot for the final header `WriteFile` byte counter
+   (`lea eax,[esp+0x2c]`, IDA `(LPDWORD)&lpBuffer`) while ours uses the local
+   `bytesWritten` slot `0x10`. A scoped second local raises our frame to
+   `0x1c` (measured), so the clean one-variable form is kept. Delete/Replace
+   store-slot assignment is lifetime-driven (six declaration-order variants
+   compiled to identical code), and the reference has multiple inline
+   epilogues (7 in DeleteRecord) plus merged bare-return blocks; a single-exit
+   cleanup rewrite would not match the reference CFG. `ReadHeader`/`GetRecordName`
+   combined-guard form was also measured lower (79.67 / 85.94) than the
+   separate-guard form (80.29 / 89.04); kept separate.
+
 ## Residues (compiler tie-breaks only, all logic present)
 
 - **`QUEST_IDF::Open` 94.44**: identical open/read/index flow; residue is the
   shared early-return epilogue layout (reference shares one epilogue, our VC6
   emits a local epilogue plus the shared zero return). Same residue as
   `ACTION_IDF::Open` (94.44).
-- **`QUEST_EDITOR::Init` 92.63**: field stores/rect assignments match; residue
-  is FPU expression scheduling (`m_lineHeight` kept on the x87 stack across the
-  rect0/rect2/rect3 stores in the reference vs reloaded for `rect3.top`) and
-  the constant zero store for `m_used` (`xor eax,eax` reuse). All rectangle
-  values and the `m_used=0` store are present.
+- **`QUEST_EDITOR::Init` 94.46**: all rectangle values, the `lineHeight`
+  reuse and `m_used=0` order match; remaining residue is FPU stack scheduling
+  for `rect2.top` / `rect3.top` (reference spills `1-2*lineHeight` through the
+  dead incoming `api` slot with `fst [arg]` and keeps `lineHeight` in st(0)
+  for `fstp [rect3.top]`; ours keeps both values on the x87 stack and pops
+  them into `rect3.bottom`/`rect3.top`) and the `m_rect4.bottom` / `m_rect5`
+  store interleaving. All values are identical.
 - **`QUEST_EDITOR::ProcessMessage` 84.39**: every case, handler, callback and
   message cursor offset matches. Residue: jump-table/block layout for switch
   cases (the reference tail-duplicates `BuildWizard` + format lookup in one
   right-mode case), register/statement order in a few case bodies
   (`g_record.size/data/m_editMode` stores, `m_fieldIndex` increment scheduling),
   and the `m_hmenu` switch epilogue layout. No missing statements.
-- **`QUEST_EDITOR::FormatContent` 91.45**: same control flow, same output
-  strings and same `used`/`pos` arithmetic. Residue: `pos` (`ebx`) and `used`
-  stack-slot move order inside `case 'l'` / `case 's'` and the loop tail;
-  register/scheduling tie-break only.
+- **`QUEST_EDITOR::FormatContent` 93.16**: same control flow, same output
+  strings and same `used`/`pos` arithmetic. Residue: the reference keeps dead
+  `pos=0`/`pos=1` stores (`xor ebx,ebx`, `mov ebx,1`) which our optimizer
+  eliminates, and `pos`/`used` stack/register move order inside `case 'l'` /
+  `case 's'` and the loop tail. Register/scheduling tie-break only.
 - **`QUEST_EDITOR::BuildItems` / `BuildGoods` 99.28**, **`BuildRanks` 99.60**:
   same residue as ACTION_EDITOR's sibling builders (compiler `__chkstk` /
   `OFFSET1` render difference in the IDF loop).
@@ -134,12 +180,15 @@ annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
   one register assignment (`ecx`/`edx`) around the `WriteFile` arguments.
 - **`QUEST_FILE::SaveRecord` 90.63**: full read/increment/append/write-header
   path present; residue is duplicated failure epilogues vs the reference's
-  shared `CloseHandle+return 0` block and loop-local register roles.
+  shared `CloseHandle+return 0` block, register roles and the dead-argument
+  write-counter slot described above.
 - **`QUEST_FILE::DeleteRecord` 78.76** / **`ReplaceRecord` 77.76**: full
-  read-all / recreate / copy-or-replace / header-update path present. Residue:
-  duplicated early-return epilogues vs shared epilogue, register roles in the
-  record copy loop and 4-byte stack-slot ordering (frame `0x130`/`0x12c`
-  differences in the reference). No missing branch or statement.
+  read-all / recreate / copy-or-replace / header-update path present; frame
+  `0x12c` matches. Residue: duplicated early-return epilogues vs merged bare
+  return blocks, register roles in the record copy loop (`next` held in `esi`
+  vs spilled to the bytes counter slot) and internal 4-byte slot ordering
+  between `data`/`fileSize`/`header`/`bytesRead`. No missing branch or
+  statement.
 - **`QUEST_FILE::ReadHeader` 80.29** / **`GetRecordName` 89.04**: all guards,
   file open/read/close, header copy and `LoadRecord` call present. Residue:
   the reference shares early `return 0` epilogues and lays out the dead

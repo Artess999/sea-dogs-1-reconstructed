@@ -2,6 +2,7 @@
 #define _QUEST_EDITOR_H_
 
 #include <windows.h>
+#include <string.h>
 #include "d_types.h"
 #include "entity.h"
 #include "message.h"
@@ -158,6 +159,26 @@ public:
 
     int  BuildMenu();
     long BuildList(long old, RECT_F rect, char * dir, char * filter);
+
+    void AppendDword(dword value)
+    {
+        memcpy(m_buffer + m_used, &value, sizeof(value));
+        m_used += sizeof(value);
+    }
+
+    void AppendBytes(const void * data, dword length)
+    {
+        memcpy(m_buffer + m_used, data, length);
+        m_used += length;
+    }
+
+    dword ReadDword(dword offset) const
+    {
+        dword value;
+        memcpy(&value, m_buffer + offset, sizeof(value));
+        return value;
+    }
+
     int  BuildEdit();
     long BuildContent();
     long LoadContent(int index);
@@ -185,7 +206,7 @@ public:
     RECT_F m_rect3;                 // +0x1C0 .. +0x1CF
     RECT_F m_rect4;                 // +0x1D0 .. +0x1DF
     RECT_F m_rect5;                 // +0x1E0 .. +0x1EF
-    byte  m_buffer[0x4097];         // +0x1F0 .. +0x4286
+    char  m_buffer[0x4097];         // +0x1F0 .. +0x4286
     dword m_used;                   // +0x4288
     dword m_building;               // +0x428C
     dword m_selectedType;           // +0x4290

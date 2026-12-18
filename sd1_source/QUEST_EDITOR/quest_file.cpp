@@ -144,7 +144,7 @@ int QUEST_FILE::DeleteRecord(int index)
     DWORD bytesRead;
     DWORD bytesFile;
     DWORD fileSize;
-    void * data;
+    byte * data;
     QUEST_RECORD record;
     HANDLE hFile;
     byte * cursor;
@@ -181,7 +181,7 @@ int QUEST_FILE::DeleteRecord(int index)
         CloseHandle(hFile);
         return 0;
     }
-    data = malloc(fileSize);
+    data = (byte *)malloc(fileSize);
     if (!data)
     {
         CloseHandle(hFile);
@@ -218,7 +218,7 @@ int QUEST_FILE::DeleteRecord(int index)
 
     Open(m_file);
 
-    cursor = (byte *)data + 12;
+    cursor = data + 12;
     for (int i = 0; i < (int)header[1]; ++i)
     {
         memcpy(&record, cursor, sizeof(record));
@@ -259,7 +259,7 @@ int QUEST_FILE::ReplaceRecord(int index, QUEST_RECORD * newRecord)
     DWORD bytesRead;
     DWORD bytesFile;
     DWORD fileSize;
-    void * data;
+    byte * data;
     QUEST_RECORD record;
     HANDLE hFile;
     byte * cursor;
@@ -296,7 +296,7 @@ int QUEST_FILE::ReplaceRecord(int index, QUEST_RECORD * newRecord)
         CloseHandle(hFile);
         return 0;
     }
-    data = malloc(fileSize);
+    data = (byte *)malloc(fileSize);
     if (!data)
     {
         CloseHandle(hFile);
@@ -333,7 +333,7 @@ int QUEST_FILE::ReplaceRecord(int index, QUEST_RECORD * newRecord)
 
     Open(m_file);
 
-    cursor = (byte *)data + 12;
+    cursor = data + 12;
     int i = 0;
     if ((int)header[1] > 0)
     {
