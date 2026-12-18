@@ -24,16 +24,16 @@ int __cdecl _fileno(void *stream);
 int __cdecl _getdrives(void);
 int __cdecl __init_collate(void);
 int __cdecl _seterrormode(int mode);
+int __cdecl _purecall(void);
+int __cdecl _heap_abort(void);
+int __cdecl _heapused(void);
 
 extern int _fileinfo;
 extern int _fmode;
 extern int _charmax;
 extern int __lc_id;
-extern int _sys_nerr;
-extern int _tls_index;
 extern int _commode;
 extern int _days;
-extern int _tzname;
 extern int _HUGE;
 
 __declspec(dllimport) void __stdcall Sleep(unsigned long);
@@ -64,9 +64,9 @@ int ABORDAGE_Closure_CRT(const char *a, const char *b)
     total += (strchr(a, b[0]) != 0);
     total += abs(b[0]) + (int)labs(b[0]);
     total += _getpid() + _fileno(0) + _getdrives() + __init_collate();
-    total += _seterrormode(0);
-    total += _fileinfo + _fmode + _charmax + __lc_id + _sys_nerr;
-    total += _tls_index + _commode + _days + _tzname + _HUGE;
+    total += _seterrormode(0) + _purecall() + _heap_abort() + _heapused();
+    total += _fileinfo + _fmode + _charmax + __lc_id;
+    total += _commode + _days + _HUGE;
     return total;
 }
 
