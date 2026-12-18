@@ -7,11 +7,11 @@
 // 0x100019c0 f4).
 
 // FUNCTION: sea_sector 0x10001000 SYMBOL
-// ?f4@Entity@@UAEKKK@Z
+// ?CreateState@Entity@@UAEKKK@Z
 // FUNCTION: sea_sector 0x10001010 SYMBOL
 // ?Init@Entity@@UAEKPAX@Z
 // FUNCTION: sea_sector 0x10001020 SYMBOL
-// ?Realize@Entity@@UAEKK@Z
+// ?Execute@Entity@@UAEKK@Z
 // FUNCTION: sea_sector 0x10001030 SYMBOL
 // ?f5@Entity@@UAEKKKK@Z
 // FUNCTION: sea_sector 0x10001040 SYMBOL

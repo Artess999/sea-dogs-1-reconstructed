@@ -12,7 +12,7 @@
     ],
     "libs": [],
     "cflags": ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob1", "/Gs", "/Gy", "/Ow"],
-    "ldflags": []
+    "ldflags": ["/INCLUDE:_strchr"]
   },
   "ACTION_EDITOR": {
     "kind": "dll",
@@ -42,7 +42,7 @@
     ],
     "libs": [],
     "cflags": ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob2", "/Gs", "/Gy", "/Ow"],
-    "ldflags": []
+    "ldflags": ["/INCLUDE:__allmul"]
   },
   "AlphaBlender": {
     "kind": "dll",
@@ -87,7 +87,7 @@
     ],
     "libs": [],
     "cflags": ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob2", "/Gs", "/Gy", "/Ow"],
-    "ldflags": []
+    "ldflags": ["/INCLUDE:__allmul", "/INCLUDE:__stricmp"]
   },
   "Binokular": {
     "kind": "dll",
@@ -313,7 +313,7 @@
     ],
     "libs": [],
     "cflags": ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob1", "/Gs", "/Gy"],
-    "ldflags": []
+    "ldflags": ["/INCLUDE:__ftol"]
   },
   "DIALOG_EDITOR": {
     "kind": "dll",
@@ -343,7 +343,7 @@
     ],
     "libs": [],
     "cflags": ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob2", "/Gs", "/Gy", "/Ow"],
-    "ldflags": []
+    "ldflags": ["/INCLUDE:_strncmp"]
   },
   "drunkard": {
     "kind": "dll",
@@ -358,7 +358,7 @@
     ],
     "libs": [],
     "cflags": ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob2", "/Gs", "/Gy", "/Ow"],
-    "ldflags": []
+    "ldflags": ["/INCLUDE:__ftol"]
   },
   "exp_piece": {
     "kind": "dll",
@@ -651,7 +651,7 @@
     ],
     "libs": [],
     "cflags": ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob2", "/Gs", "/Gy", "/Ow"],
-    "ldflags": []
+    "ldflags": ["/INCLUDE:__stricmp", "/INCLUDE:__ftol"]
   },
   "FORT_CANNON": {
     "kind": "dll",
@@ -675,7 +675,7 @@
       "/Gs",
       "/Gy"
     ],
-    "ldflags": []
+    "ldflags": ["/INCLUDE:__allmul", "/INCLUDE:__allshl", "/INCLUDE:__stricmp"]
   },
   "FOUNTAIN": {
     "kind": "dll",
@@ -746,7 +746,7 @@
       "/Gs",
       "/Gy"
     ],
-    "ldflags": []
+    "ldflags": ["/INCLUDE:__allmul", "/INCLUDE:__allshl"]
   },
   "ITEM": {
     "kind": "dll",
@@ -883,7 +883,7 @@
     ],
     "libs": [],
     "cflags": ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob2", "/Gs", "/Gy", "/Ow"],
-    "ldflags": []
+    "ldflags": ["/INCLUDE:__ftol"]
   },
   "MAP": {
     "kind": "dll",
@@ -1034,7 +1034,7 @@
       "/Gy",
       "/Ow"
     ],
-    "ldflags": []
+    "ldflags": ["/INCLUDE:__aulldiv", "/INCLUDE:__aullrem", "/INCLUDE:__ftol"]
   },
   "PLAYER": {
     "kind": "dll",
@@ -1143,7 +1143,7 @@
     "cflags": [
       "/Ow"
     ],
-    "ldflags": []
+    "ldflags": ["/INCLUDE:__stricmp", "/INCLUDE:__ftol"]
   },
   "SHADER": {
     "kind": "dll",
@@ -1222,7 +1222,7 @@
     "cflags": [
       "/Ob2"
     ],
-    "ldflags": []
+    "ldflags": ["/INCLUDE:__aulldiv", "/INCLUDE:__aullrem"]
   },
   "sky": {
     "kind": "dll",
@@ -1359,7 +1359,7 @@
       "/Gy",
       "/Ow"
     ],
-    "ldflags": []
+    "ldflags": ["/INCLUDE:__allmul", "/INCLUDE:__ftol"]
   },
   "TARGET": {
     "kind": "dll",
@@ -1420,17 +1420,7 @@
       "TOOLS_TACTIC_EXPORTS"
     ],
     "libs": [],
-    "cflags": [
-      "/Od",
-      "/Og",
-      "/Oi",
-      "/Ot",
-      "/Oy",
-      "/Ob2",
-      "/Gs",
-      "/Gy",
-      "/Ow"
-    ],
+    "cflags": ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob2", "/Gs", "/Gy", "/Ow"],
     "ldflags": []
   },
   "Tornado": {
@@ -1715,7 +1705,7 @@
     ],
     "libs": [],
     "cflags": ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob2", "/Gs", "/Gy", "/Ow"],
-    "ldflags": []
+    "ldflags": ["/INCLUDE:_strncat"]
   },
   "XWINDOWS": {
     "kind": "dll",
