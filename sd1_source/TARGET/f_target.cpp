@@ -61,6 +61,7 @@ dword TARGET::Init(void * api)
     g_targetData.CheckAll();
 
     char Buffer[256];
+    int size[4];
     TARGET_GAMEINFO * info = (TARGET_GAMEINFO *)m_api->v31();
     if (info)
     {
@@ -107,7 +108,6 @@ dword TARGET::Init(void * api)
     m_scrollMax = (int)m_service->v23((dword)m_handle, 0.0f);
 
     {
-        int size[2];
         m_api->v29(size);
         g_scaleX = (float)size[0] * 0.00125f;
         g_scaleY = (float)size[1] * 0.0016666667f;
@@ -131,36 +131,35 @@ dword TARGET::Init(void * api)
     m_showFlag = 0;
 
     {
-        int size[2];
-        m_api->v29(size);
+        m_api->v29(size + 2);
 
         {
             RECT rc = {0, 0, 0x100, 0x32};
-            OffsetRect(&rc, 5, 5);
             RECT rcB = {0, 0, 0x100, 0x40};
             RECT rcC = {0, 1, 0x100, 0x34};
+            OffsetRect(&rc, 5, 5);
             m_panel1.SetupTextured(m_service->v06(aIconsMessageTe), rc, m_service,
                                    rcB, rcC);
         }
 
         {
-            RECT rc2 = {0, 0, 0x100, 0x32};
-            OffsetRect(&rc2, size[0] - 0x105, 5);
             RECT rcB = {0, 0, 0x100, 0x40};
             RECT rcC = {0, 1, 0x100, 0x34};
+            RECT rcB3 = {0, 0, 0x40, 0x40};
+            RECT rcC3 = {0, 1, 0x40, 0x34};
+            RECT rc2 = {0, 0, 0x100, 0x32};
+            OffsetRect(&rc2, size[2] - 0x105, 5);
             m_panel2.SetupTextured(m_service->v06(aIconsMessageTe_0), rc2, m_service,
                                    rcB, rcC);
 
-            int width = size[0] - 0x1FA;
+            int width = size[2] - 0x1FA;
             if (width < 0x40)
                 width = 0x50;
             rc2.left = 0;
             rc2.top = 0;
             rc2.right = width;
             rc2.bottom = 0x32;
-            OffsetRect(&rc2, (size[0] - width) / 2, 5);
-            RECT rcB3 = {0, 0, 0x40, 0x40};
-            RECT rcC3 = {0, 1, 0x40, 0x34};
+            OffsetRect(&rc2, (size[2] - width) / 2, 5);
             m_panel3.SetupTextured(m_service->v06(aIconsMtSegment), rc2, m_service,
                                    rcB3, rcC3);
         }
@@ -221,7 +220,7 @@ dword TARGET::Init(void * api)
 void TARGET::UpdateGeometry()
 {
     int size[2];
-    float fA, fB, fC, fD, fE, fE2, fF, fG, fH, fI, fJ;
+    float fA, fB, fC, fD, fE, fF, fG, fH, fI, fJ;
 
     m_api->v29(size);
     TARGET_VIEW * view = (TARGET_VIEW *)m_api->v75(0);
@@ -262,7 +261,6 @@ void TARGET::UpdateGeometry()
     Default.m_faces[5].a = 1.0f;
     Default.m_faces[5].b = 0.0f;
     fE = (fB - fA) * 0.77100003f;
-    fE2 = fE;
     fF = g_scaleX * 256.0f;
     Default.m_faces[5].v = 0.5f;
     Default.m_faces[0].y = fA;
@@ -285,7 +283,7 @@ void TARGET::UpdateGeometry()
     Default.m_faces[10].y = fB;
     Default.m_faces[12].x = fC;
     Default.m_faces[13].x = fG;
-    fJ = fB - fE2;
+    fJ = fB - fE;
     Default.m_faces[8].y = fJ;
     Default.m_faces[12].y = fJ;
     Default.m_faces[5].back = 0xFF000000;

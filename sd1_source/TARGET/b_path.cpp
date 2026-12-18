@@ -72,25 +72,27 @@ fail:
     return 0;
 }
 
-static const char * __fastcall ExtractToken(const char * src, char * dst,
-                                            const char * delim)
+static const char * __fastcall ExtractToken(const char * src, char * dst, const char * delim)
 {
     if (!src || !dst || !delim)
         return 0;
 
+    char d = *delim;
     int len = (int)strlen(src);
     int remaining = len - 1;
 
     if (len != 0)
     {
-        char d = *delim;
-        do
+        while (1)
         {
             if (*src == d)
                 break;
             *dst++ = *src++;
+            if (remaining)
+                --remaining;
+            else
+                break;
         }
-        while (remaining--);
     }
 
     *dst = 0;

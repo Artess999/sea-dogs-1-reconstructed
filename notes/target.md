@@ -1,20 +1,23 @@
 # TARGET - reconstruction record
 
-Status: **IN PROGRESS** (2026-12-18, third pass). First pass `0dd3fc6`:
+Status: **IN PROGRESS** (2026-12-19, fourth pass). First pass `0dd3fc6`:
 **91.90%**, 56/56 implemented, 39 exact rows. Second pass: **98.33%**, 50/56
-function rows exact, 4/4 vtables exact, 6 open rows. Third pass: **98.37%**,
-51/56 function rows exact, 4/4 vtables exact, 5 open rows (all compiler
-codegen residues). `datacmp` **206 variables / 0 issues**; `verexp` empty; all
-**4 vtables 100%**; module range clean except the documented embedded
-`TARGET::f4` jump table byte.
+function rows exact, 4/4 vtables exact, 6 open rows. Third pass: **98.43%**,
+52/56 function rows exact, 4/4 vtables exact (closed `TARGET_MATRIX::Build`
+and `TARGET_PATH::TARGET_PATH`), 4 open rows. Fourth pass: **98.75%**, the
+same 52/56 function rows exact and 4/4 vtables exact, with the four open
+rows raised (`ResolveIni` 0.7826, `f4` 0.6846, `Init` 0.8800,
+`UpdateGeometry` 0.9518). `datacmp` **205 variables / 0 issues**; `verexp`
+empty; all **4 vtables 100%**; module range clean except the documented
+embedded `TARGET::f4` jump table byte.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.37%**, Progress **98.37%**, Implemented **100.00% (56 / 56)** |
-| exact rows | **51 / 56** function rows raw 1.0 + **4 / 4** vtables 100.00%; 5 open rows listed below |
-| `reccmp-datacmp --all --verbose` | **206 variables, 0 issues** (all 16 path/format globals, 181 module strings, `Default`, `g_targetData` and 7 BSS globals MATCH) |
+| `reccmp --nolib` | Accuracy **98.75%**, Progress **98.75%**, Implemented **100.00% (56 / 56)** |
+| exact rows | **52 / 56** function rows raw 1.0 + **4 / 4** vtables 100.00%; 4 open rows listed below |
+| `reccmp-datacmp --all --verbose` | **205 variables, 0 issues** (all 16 path/format globals, 181 module strings, `Default`, `g_targetData` and 7 BSS globals MATCH; the former `g_slash` is now a `STRING` marker at `0x1000e040`) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **4 tables, 100%**: `TARGET_BASE` `0x1000d0d0`, `Entity` `0x1000d0fc`, `TARGET_IDF` `0x1000d128`, `TARGET` `0x1000d134` |
 | `.text` | ref **`0xb2fc`**, accepted/analysis **`0xb300`** (+`0x4`; analysis parity equal) |
@@ -95,7 +98,26 @@ at +0xD0, tail 0x60).
   0x22c -> 0x234, score 66.17), changing `f4` strcat to a literal (would
   alter the module `.data`/`.rdata` block; not kept).
 
-### Function map (open rows are residues; the other 50 function rows are raw 1.0)
+### Fourth-pass changes (98.43 -> 98.75)
+
+- **`TARGET::Init`** 81.73 -> 88.00: replaced the two separate `size[2]`
+  blocks with one function-scope `int size[4]` and a second `m_api->v29(size + 2)`
+  call, reproducing the reference `[esp+0x2c]` / `[esp+0x34]` size destinations,
+  and hoisted the panel RECT declarations before `OffsetRect`, improving
+  register allocation to match the reference (the remaining 16-byte `_rcC3`
+  spill is still present and the frame is `0x223fc` vs ref `0x223ec`).
+- **`TARGET::UpdateGeometry`** 94.53 -> 95.18: removed the `fE2` local/copy and
+  used `fE` directly in `fJ`; the reference duplicate `fst`/`fstp` spill for
+  `fE` remains the unresolved compiler tie-break.
+- **`TARGET_PATH::ResolveIni`** 67.14 -> 78.26: replaced the helper call with
+  the self-contained token loop (`char d = *delim; ... while (1) ... if
+  (remaining) --remaining; else break;`); the marker now lands in `edi`, the
+  frame is `0xc04`, and the prologue/checks/loop follow the reference shape,
+  with remaining register-role/scheduling differences in the loop.
+- `TARGET_PATH::TARGET_PATH` was closed in the third pass (`STRING "\\"` at
+  `0x1000e040`), `TARGET_MATRIX::Build` likewise.
+
+### Function map (open rows are residues; the other 52 function rows are raw 1.0)
 
 | ref address | body | row | note |
 |---|---|---|---:|
@@ -104,7 +126,7 @@ at +0xD0, tail 0x60).
 | 0x100010b0..0x10001140 | `TARGET_BASE` virtuals | 100 | all exact |
 | 0x10001150..0x10001420 | `TARGET_PANEL` ctor/Setup/SetupTextured/Draw | 100 | all exact |
 | 0x10001450 | `FindMarker` | 100 | exact |
-| 0x10001510..0x10001600 | `TARGET_PATH` dtor/ctor/ResolveIni | 100 / 96.63 / 67.14 | dtor exact; ctor/ResolveIni residues |
+| 0x10001510..0x10001600 | `TARGET_PATH` dtor/ctor/ResolveIni | 100 / 100 / 78.26 | dtor/ctor exact; ResolveIni residue |
 | 0x10001780..0x10001ca0 | `TARGET_IDF` ctor/dtor/Open/Close/LoadIndex/LoadRecord/FindField | 100 | all exact |
 | 0x10001d10..0x10001d90 | `TARGET_SYSTEMDATA` GetItemCount/FindTypeA/FindTypeB | 100 | exact |
 | 0x10001df0..0x10001e30 | `TARGET_DATA` ctor/dtor | 100 | exact; dtor 5-byte jmp to `TARGET_IDF` dtor |
@@ -121,8 +143,8 @@ at +0xD0, tail 0x60).
 | 0x100036e0 | `TARGET_QUAD::Setup` | 100 | exact |
 | 0x100037b0 | `SetupFace` | 100 | exact |
 | 0x100037f0 | `TARGET::~TARGET` | 100 | exact |
-| 0x10003850 | `TARGET::Init` | 81.73 | residue (4-byte local-layout + RECT/x87 scheduling) |
-| 0x10004030 | `TARGET::UpdateGeometry` | 94.53 | residue (x87 spill/operand order) |
+| 0x10003850 | `TARGET::Init` | 88.00 | residue (frame +0x10/register allocation, `_rcC3` spill) |
+| 0x10004030 | `TARGET::UpdateGeometry` | 95.18 | residue (missing duplicate `fst`/`fstp` for `fE`) |
 | 0x100043e0 | `TARGET::Realize` | 100 | exact |
 | 0x10004530 | `TARGET::f4` | 68.46 | residue (register/stack layout, x87 arg order) |
 | 0x10004fe0..0x10005060 | ProcessMessage/f5/Matrix::Build | 100 / 100 / 100 | all exact (Build closed third pass) |
@@ -134,30 +156,26 @@ All remaining rows have every reference call, branch, field offset, handler,
 string and statement present; they are VC6 register/stack/FPU scheduling
 tie-breaks:
 
-- **`TARGET_PATH::TARGET_PATH` 96.63**: same shared ctor residue as
-  `ISLAND`, `FORT_CANNON`, `DIALOG_TERMINAL` and `ABORDAGE_LOADER` (all
-  96.63): slash copy uses `mov word ptr [ecx+ebx], ax` instead of reference
-  `mov word ptr [edi-1], ax`; following `strcat` register roles differ. All
-  fields/INI path fill are identical. `memcpy`, `strcat` and `g_slash`
-  variants were tried in the first pass and by siblings; no clean 100 form.
-- **`TARGET_PATH::ResolveIni` 67.14**: the reference inlines `ExtractToken`
-  and `GetPrivateProfileStringA`, with `this` on the stack, `p` in `ebp` and
-  `marker` in `edi`; our compiler's allocator chooses `esi` for `marker`
-  (`push esi` at entry instead of lazy push inside `if (marker)`), shifting
-  loop registers and offsets. Every check (`src`/`dst`/`delim`), token scan,
-  profile lookup, `strcat` and final `strcpy` matches. Tried `GetIniString`
-  helper, direct inline extraction, declaration-order and helper
-  inline/order variants; all produced the same `esi` allocation or worse.
-- **`TARGET::UpdateGeometry` 94.53**: one partially resolved x87 scheduling
-  difference (`fst` vs `fstp`+`fld` for a preserved product, one `fsub` vs
+- **`TARGET_PATH::ResolveIni` 78.26**: the reference inlines
+  `ExtractToken`/token extraction and `GetPrivateProfileStringA`, with
+  `this` on the stack, `p` in `ebp` and `marker` in `edi`; the current source
+  now matches that prologue, frame (`0xc04`), array layout and check order,
+  but the inline scan loop still assigns registers/schedules differently
+  (`remaining`/`dst` roles) and differs around the profile-call pushes. Every
+  check (`src`/`dst`/`delim`), token scan, profile lookup, `strcat` and final
+  `strcpy` matches.
+- **`TARGET::UpdateGeometry` 95.18**: one unresolved x87 spill difference
+  (`fst` vs `fstp`+`fld` for the preserved `fE` product, one `fsub` vs
   `fsubr` order, and two float spill-slot pairings); all 187 reference
-  stores/math statements are in reference order.
-- **`TARGET::Init` 81.73**: frame `0x223f0` vs ref `0x223ec` (4-byte
-  local-slot difference); x87 float/int conversions for `g_scaleX/Y`,
-  RECT temporary/argument colors and loop-state scheduling differ. The two
-  separate scoped `size[2]` arrays match the two reference destinations;
-  all service calls, `.nme` loaders, panel setups, path resolves and goods
-  loop are present.
+  stores/math statements are in reference order and removing `fE2` raised
+  the row by ~0.7 point.
+- **`TARGET::Init` 88.00**: function-scope `int size[4]` plus the hoisted
+  panel RECT declarations fixes the two size destinations and improves
+  register allocation; frame `0x223fc` vs ref `0x223ec` remains because the
+  compiler spills one field of `rcC3` into a 16-byte local home, and x87
+  float/int conversions for `g_scaleX/Y`, RECT argument register colors and
+  loop-state scheduling still differ. All service calls, `.nme` loaders,
+  panel setups, path resolves and goods loop are present.
 - **`TARGET::f4` 68.46**: reference uses `edi` as the zero/glass-level
   temporary and `ebp` for the constant 2 (later the 2-iteration text loop),
   while our build uses `ebp` as zero and immediates; local stack layout and
@@ -202,7 +220,7 @@ tie-breaks:
 
 ## Remaining work for closure
 
-Reccmp closure is not reached yet: the 5 raw-open rows in the table above.
+Reccmp closure is not reached yet: the 4 raw-open rows in the table above.
 They are compiler register/stack/x87 scheduling residues, not missing
 bodies/statements/handlers; the target remains **IN PROGRESS** until those
 rows are closed to 100.00%.
