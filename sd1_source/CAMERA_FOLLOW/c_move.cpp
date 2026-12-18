@@ -1,6 +1,14 @@
 #include <windows.h>
 #include <math.h>
+#define CAMERA_FOLLOW_VEC_OUTOFLINE
 #include "CAMERA_FOLLOW.h"
+
+CVECTOR::CVECTOR(float _x, float _y, float _z)
+{
+    x = _x;
+    y = _y;
+    z = _z;
+}
 
 CVECTOR CAMERA_FOLLOW::Move(CVECTOR prev_pos, CVECTOR pos)
 {
@@ -42,34 +50,33 @@ CVECTOR CAMERA_FOLLOW::Move(CVECTOR prev_pos, CVECTOR pos)
             Vertex3DF *vc = &verts[tris[tri].v[2]];
 
             CVECTOR a;
-            a.x = va->x * e->matrix[0] + va->y * e->matrix[4] +
-                  va->z * e->matrix[8] + e->matrix[12];
-            a.y = va->x * e->matrix[1] + va->y * e->matrix[5] +
-                  va->z * e->matrix[9] + e->matrix[13];
-            a.z = va->x * e->matrix[2] + va->y * e->matrix[6] +
-                  va->z * e->matrix[10] + e->matrix[14];
+            a.x = va->pos.x * e->matrix[0] + va->pos.y * e->matrix[4] +
+                  va->pos.z * e->matrix[8] + e->matrix[12];
+            a.y = va->pos.x * e->matrix[1] + va->pos.y * e->matrix[5] +
+                  va->pos.z * e->matrix[9] + e->matrix[13];
+            a.z = va->pos.x * e->matrix[2] + va->pos.y * e->matrix[6] +
+                  va->pos.z * e->matrix[10] + e->matrix[14];
 
             CVECTOR b;
-            b.x = vb->x * e->matrix[0] + vb->y * e->matrix[4] +
-                  vb->z * e->matrix[8] + e->matrix[12];
-            b.y = vb->x * e->matrix[1] + vb->y * e->matrix[5] +
-                  vb->z * e->matrix[9] + e->matrix[13];
-            b.z = vb->x * e->matrix[2] + vb->y * e->matrix[6] +
-                  vb->z * e->matrix[10] + e->matrix[14];
+            b.x = vb->pos.x * e->matrix[0] + vb->pos.y * e->matrix[4] +
+                  vb->pos.z * e->matrix[8] + e->matrix[12];
+            b.y = vb->pos.x * e->matrix[1] + vb->pos.y * e->matrix[5] +
+                  vb->pos.z * e->matrix[9] + e->matrix[13];
+            b.z = vb->pos.x * e->matrix[2] + vb->pos.y * e->matrix[6] +
+                  vb->pos.z * e->matrix[10] + e->matrix[14];
 
             CVECTOR c;
-            c.x = vc->x * e->matrix[0] + vc->y * e->matrix[4] +
-                  vc->z * e->matrix[8] + e->matrix[12];
-            c.y = vc->x * e->matrix[1] + vc->y * e->matrix[5] +
-                  vc->z * e->matrix[9] + e->matrix[13];
-            c.z = vc->x * e->matrix[2] + vc->y * e->matrix[6] +
-                  vc->z * e->matrix[10] + e->matrix[14];
+            c.x = vc->pos.x * e->matrix[0] + vc->pos.y * e->matrix[4] +
+                  vc->pos.z * e->matrix[8] + e->matrix[12];
+            c.y = vc->pos.x * e->matrix[1] + vc->pos.y * e->matrix[5] +
+                  vc->pos.z * e->matrix[9] + e->matrix[13];
+            c.z = vc->pos.x * e->matrix[2] + vc->pos.y * e->matrix[6] +
+                  vc->pos.z * e->matrix[10] + e->matrix[14];
 
             CVECTOR cr = (b - a) ^ (c - a);
-            float len = (float)sqrt(cr.x * cr.x + cr.y * cr.y +
-                                    cr.z * cr.z);
+            float len = (float)sqrt(~cr);
             CVECTOR norm = CVECTOR(cr.x / len, cr.y / len, cr.z / len);
-            float plane = norm.z * a.z + norm.y * a.y + norm.x * a.x;
+            float plane = norm.x * a.x + norm.y * a.y + norm.z * a.z;
 
             CVECTOR dir = pos - prev_pos;
             CVECTOR farPos = prev_pos + dir * 99.9f;
@@ -82,18 +89,10 @@ CVECTOR CAMERA_FOLLOW::Move(CVECTOR prev_pos, CVECTOR pos)
                 CVECTOR delta = farPos - prev_pos;
                 float t = dPrev / (dPrev - dFar);
                 CVECTOR off = delta * t;
-                float offLen = (float)sqrt(off.x * off.x + off.y * off.y +
-                                           off.z * off.z);
-                float dirLen = (float)sqrt(dir.x * dir.x + dir.y * dir.y +
-                                           dir.z * dir.z);
-                CVECTOR v;
-                v.x = norm.x * dPrev + off.x;
-                v.y = norm.y * dPrev + off.y;
-                v.z = norm.z * dPrev + off.z;
-                CVECTOR cand;
-                cand.x = prev_pos.x + v.x * dirLen / offLen;
-                cand.y = prev_pos.y + v.y * dirLen / offLen;
-                cand.z = prev_pos.z + v.z * dirLen / offLen;
+                float offLen = (float)sqrt(~off);
+                float dirLen = (float)sqrt(~dir);
+                CVECTOR v = norm * dPrev + off;
+                CVECTOR cand = prev_pos + v * dirLen / offLen;
 
                 int count2;
                 CAMERA_MESH_ENTRY *hit = m_1F8->s31(

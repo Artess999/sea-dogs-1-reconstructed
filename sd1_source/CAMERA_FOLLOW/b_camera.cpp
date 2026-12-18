@@ -470,8 +470,8 @@ dword CAMERA_FOLLOW::Realize(dword delta)
                                 Vertex3DF *v1 =
                                     &meshVerts[meshIdx[t * 3 + next]];
 
-                                float ez = v1->z - v0->z;
-                                float ex = v1->x - v0->x;
+                                float ez = v1->pos.z - v0->pos.z;
+                                float ex = v1->pos.x - v0->pos.x;
                                 float nz = -ez;
                                 float nx = 0.0f;
                                 float ny = 0.0f;
@@ -479,7 +479,7 @@ dword CAMERA_FOLLOW::Realize(dword delta)
                                 nz = nz / elen;
                                 ny = 0.0f / elen;
                                 nx = ex / elen;
-                                float plane = nx * v0->z + nz * v0->x;
+                                float plane = nx * v0->pos.z + nz * v0->pos.x;
                                 float dTarget = (nz * localPos.x +
                                                  nx * localPos.z +
                                                  ny * localPos.y) - plane;
@@ -501,10 +501,10 @@ dword CAMERA_FOLLOW::Realize(dword delta)
                                     float nx2 = ex2 / len2;
                                     float plane2 = nx2 * localPos.x +
                                                    nz2 * localPos.z;
-                                    float d1 = (nx2 * v0->z + nz2 * v0->x +
-                                                ny2 * v0->y) - plane2;
-                                    float d2 = (nx2 * v1->z + nz2 * v1->x +
-                                                ny2 * v1->y) - plane2;
+                                    float d1 = (nx2 * v0->pos.z + nz2 * v0->pos.x +
+                                                ny2 * v0->pos.y) - plane2;
+                                    float d2 = (nx2 * v1->pos.z + nz2 * v1->pos.x +
+                                                ny2 * v1->pos.y) - plane2;
                                     float t2 = d1 / (d1 - d2);
                                     if (0.0f <= t2 && t2 <= 1.0f)
                                     {
@@ -728,9 +728,9 @@ dword CAMERA_FOLLOW::f5(dword Msg, dword wParam, dword lParam)
                             for (i = 0; i < 3; ++i)
                             {
                                 Vertex3DF *v = &verts[idx[i]];
-                                sx += v->x;
-                                sy += v->y;
-                                sz += v->z;
+                                sx += v->pos.x;
+                                sy += v->pos.y;
+                                sz += v->pos.z;
                             }
                             m_values.pos[0] = sx * 0.33333334f;
                             m_values.pos[1] = sy * 0.33333334f;
@@ -1013,9 +1013,9 @@ dword CAMERA_FOLLOW::ProcessMessage(MESSAGE * message)
                 for (i = 0; i < 3; ++i)
                 {
                     Vertex3DF *v = &verts[idx[i]];
-                    sx += v->x;
-                    sy += v->y;
-                    sz += v->z;
+                    sx += v->pos.x;
+                    sy += v->pos.y;
+                    sz += v->pos.z;
                 }
                 m_values.pos[0] = sx * 0.33333334f;
                 m_values.pos[1] = sy * 0.33333334f;

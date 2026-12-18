@@ -26,7 +26,14 @@ struct CVECTOR
     };
 
     CVECTOR() {}
+#ifdef CAMERA_FOLLOW_VEC_OUTOFLINE
     CVECTOR(float _x, float _y, float _z);
+#else
+    CVECTOR(float _x, float _y, float _z)
+    {
+        x = _x; y = _y; z = _z;
+    }
+#endif
 
     inline CVECTOR& operator = (const CVECTOR & v)
     {
@@ -112,7 +119,7 @@ struct CVECTOR
 // only x/y/z are used here.
 struct Vertex3DF
 {
-    float x, y, z;          // +0x00 .. +0x0B
+    CVECTOR pos;            // +0x00 .. +0x0B
     float unk_0C[7];        // +0x0C .. +0x27
 };
 

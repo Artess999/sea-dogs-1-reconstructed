@@ -2,13 +2,6 @@
 #include <math.h>
 #include "CAMERA_FOLLOW.h"
 
-CVECTOR::CVECTOR(float _x, float _y, float _z)
-{
-    x = _x;
-    y = _y;
-    z = _z;
-}
-
 int CAMERA_FOLLOW_CONTROLS::Find(int type, int code)
 {
     int i;
@@ -27,40 +20,38 @@ float CAMERA_FOLLOW::trace(long geoid, Vertex3DF ** _vrt,
 {
     try
     {
+        Triangle3DF *tris;
         Vertex3DF *verts;
-        unsigned short *rawIdx;
-        CAMERA_MESH_INFO *mesh =
-            m_1F8->s21(&verts, &rawIdx, (dword)geoid, 0);
-        Triangle3DF *tris = (Triangle3DF *)rawIdx;
-        int tri = 0;
-        for (;;)
+        int tri;
+        CAMERA_MESH_INFO *mesh;
+        mesh = m_1F8->s21(&verts, (unsigned short **)&tris,
+                          (dword)geoid, 0);
+        tri = 0;
+        while (tri < mesh->count)
         {
-            if (mesh->count <= tri)
-                return 999.9990234375f;
-
             int edge;
             for (edge = 0; edge < 3; ++edge)
             {
                 Vertex3DF *v0 = &verts[tris[tri].v[edge]];
-                Vertex3DF *v1 = (edge == 2)
-                    ? &verts[tris[tri].v[0]]
-                    : &verts[tris[tri].v[edge + 1]];
-                Vertex3DF *v2 = (edge == 0)
-                    ? &verts[tris[tri].v[2]]
-                    : &verts[tris[tri].v[edge - 1]];
-                CVECTOR d;
-                d.x = pos->x - v0->x;
-                d.y = 0.0f;
-                d.z = pos->z - v0->z;
-                CVECTOR e;
-                e.x = v1->x - v0->x;
-                e.y = 0.0f;
-                e.z = v1->z - v0->z;
-                CVECTOR f;
-                f.x = v2->x - v0->x;
-                f.y = 0.0f;
-                f.z = v2->z - v0->z;
-                if ((e ^ d).y * (e ^ f).y < 0.0f)
+                Vertex3DF *v1;
+                if (edge == 2)
+                    v1 = &verts[tris[tri].v[0]];
+                else
+                    v1 = &verts[tris[tri].v[edge + 1]];
+                Vertex3DF *v2;
+                if (edge == 0)
+                    v2 = &verts[tris[tri].v[2]];
+                else
+                    v2 = &verts[tris[tri].v[edge - 1]];
+                CVECTOR d = CVECTOR(pos->x - v0->pos.x, 0.0f,
+                                    pos->z - v0->pos.z);
+                CVECTOR e = CVECTOR(v1->pos.x - v0->pos.x, 0.0f,
+                                    v1->pos.z - v0->pos.z);
+                CVECTOR f = CVECTOR(v2->pos.x - v0->pos.x, 0.0f,
+                                    v2->pos.z - v0->pos.z);
+                CVECTOR ed = e ^ d;
+                CVECTOR ef = e ^ f;
+                if (ed.y * ef.y < 0.0)
                     break;
             }
 
@@ -68,18 +59,13 @@ float CAMERA_FOLLOW::trace(long geoid, Vertex3DF ** _vrt,
             {
                 Vertex3DF *va = &verts[tris[tri].v[0]];
                 Vertex3DF *vb = &verts[tris[tri].v[1]];
+                CVECTOR ab = vb->pos - va->pos;
                 Vertex3DF *vc = &verts[tris[tri].v[2]];
-                CVECTOR a;
-                a.x = va->x; a.y = va->y; a.z = va->z;
-                CVECTOR b;
-                b.x = vb->x; b.y = vb->y; b.z = vb->z;
-                CVECTOR c;
-                c.x = vc->x; c.y = vc->y; c.z = vc->z;
-                CVECTOR ab = b - a;
-                CVECTOR ac = c - a;
+                CVECTOR ac = vc->pos - va->pos;
                 CVECTOR n = ab ^ ac;
                 float len = (float)sqrt(~n);
                 CVECTOR norm = n / len;
+                CVECTOR a = va->pos;
                 float plane = norm | a;
                 *_vrt = verts;
                 *_trg = &tris[tri];
@@ -91,6 +77,7 @@ float CAMERA_FOLLOW::trace(long geoid, Vertex3DF ** _vrt,
             }
             ++tri;
         }
+        return 999.9990234375f;
     }
     catch (char *e)
     {
