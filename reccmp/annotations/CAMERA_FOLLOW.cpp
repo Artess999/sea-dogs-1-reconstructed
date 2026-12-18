@@ -128,6 +128,8 @@ char g_llE[4];
 void * g_log;
 // GLOBAL: CAMERA_FOLLOW 0x1000ef24
 char g_eventData[4];
+// GLOBAL: CAMERA_FOLLOW 0x1000caa8
+void * _TI2PAD;
 
 // VTABLE: CAMERA_FOLLOW 0x1000c0d0
 // class CAMERA_FOLLOW_BASE {};
