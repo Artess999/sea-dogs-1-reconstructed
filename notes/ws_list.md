@@ -1,23 +1,21 @@
 # WS_LIST — first pass record
 
-Status: **IN PROGRESS** (2026-12-16; `f5` closed 2026-12-18). 18 module
-functions implemented and matched (`Implemented 18/18`), Accuracy **98.41%**,
-Progress **98.41%**. `datacmp --all` 0 issues, 15 variables (all MATCH);
-`verexp` empty; both vtables 100%; Rich set identical including counts
-(`COMPILER-MATCH`); module PE-range audit clean. 15 rows and 2 vtables are
-exact; `Init` and `ProcessMessage` are effective 100% with one scheduling
-instruction each left raw; the remaining open residue is `LayoutArrows`
-71.34% (x87/GPR copy-materialisation tie-break).
+Status: **CLOSED** (2026-12-18). 18 module functions implemented and matched
+(`Implemented 18/18`), Accuracy **100.00%**, Progress **100.00%**.
+`datacmp --all` 0 issues, 15 variables (all MATCH); `verexp` empty; both vtables
+100%; Rich set identical including counts (`COMPILER-MATCH`); module PE-range
+audit clean. 16 rows and 2 vtables are raw exact; `Init` and `ProcessMessage`
+are effective 100% with one scheduling instruction each left raw.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.41%**, Progress **98.41%**, Implemented **18/18**, raw sum 17.705799 / 18 |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented **18/18**, raw sum 17.992423 / 18 |
 | `datacmp --all --verbose` | **15 variables, 0 issues**, all MATCH (`g_wsBackground` … `g_l397`, addresses `0x10009030..0x10009098`) |
 | `verexp` | empty |
 | `vtable` | 2 tables, **100%**: `WS_LIST` `0x100080a8`, `Entity` `0x100080cc` |
-| analysis vs accepted `.text` | `0x6302` both sides (reference `0x62f2`, +0x10) |
+| analysis vs accepted `.text` | `0x62f2`, equal to reference |
 | sections | accepted `.rdata` `0x990` (ref `0x990`; analysis `0x9b0` debug dir), `.data` `0xe80` (ref `0xea0`; module string block `0x10009030..0x1000909b` byte-identical), `.reloc` `0x628` (ref `0x630`) |
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich identical including counts (41/1/45/**2**/3/10/5), `COMPILER-MATCH`; 2 module TUs (`RECT_F.cpp`, `WS_LIST.cpp`) |
 | target flags | `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow` (stored in `tools/recon/targets.json`; `/Ow` closed the Init scheduling cluster and raised Accuracy 96.02 -> 97.93) |
@@ -63,7 +61,7 @@ trap:
 | 0x10001dd0 | 1879 | `f5` (key/mouse wheel/select) | `?f5@WS_LIST@@UAEKKKK@Z` | 100 |
 | 0x10002530 | 215 | update hover face (box A, `+0x94`) | `?UpdateHoverFace@WS_LIST@@QAEXJ@Z` | 100 |
 | 0x10002610 | 215 | update selected face (box B, `+0x154`) | `?UpdateSelectedFace@WS_LIST@@QAEXJ@Z` | 100 |
-| 0x100026f0 | 333 | arrow rect offset + face copy | `?LayoutArrows@WS_LIST@@QAEXXZ` | 71.34 |
+| 0x100026f0 | 333 | arrow rect offset + face copy | `?LayoutArrows@WS_LIST@@QAEXXZ` | 100 |
 | 0x10002840 | 200 | draw arrow faces | `?DrawArrows@WS_LIST@@QAEXXZ` | 100 |
 
 Vtables at **0x100080a8** (`WS_LIST`, 9 slots) and **0x100080cc** (`Entity`, 9
@@ -162,20 +160,15 @@ is in the `0x28434`-byte object).
      `edx`/`ecx`), and the 0x202 owner-event argument setup uses `ecx` vs
      `eax` roles;
    - one extra cold epilogue copy and small compare/scheduling differences.
-   Tried: moving `x`/`y` to function scope + pre-switch extraction (fixed y to
-   `[esp+0x14]` but lost the `mov edi,[esp+0x1c]` prologue and dropped the row
-   to 83.91%); direct `m_rowRects[i]` accesses and regrouping the wheel branch
-   raised it to 91.46%, the kept clean form. No missing handler/statement;
-   functional identity holds.
-4. **`WS_LIST::LayoutArrows` 71.34%.** Same two `RECT_F::Offset` calls and all
-   24 face-coordinate stores (6 faces x/y per box). The reference materializes
-   `m_downRect.top`/`bottom` through the x87 stack (`fld`/`fst`, with a 4-byte
-   `push ecx`/`pop ecx` spill slot) and schedules down-box y stores early;
-   our compiler copies the same floats through GPR loads/stores and reloads
-   the down-rect y fields per face (12 bytes larger, no scratch slot). Grouping
-   the assignments by coordinate scored 57.72%; the face-major clean form is
-   kept. Register-allocator/materialization/scheduling tie-break only, no
-   missing field or call.
+   Closed raw 100 (see the `f5` closure record below).
+4. **`WS_LIST::LayoutArrows` closed raw 100 (2026-12-18).** Same two
+   `RECT_F::Offset` calls and all 24 face-coordinate stores; 78 instructions /
+   332 bytes, exact. The reference keeps `m_downRect.top`/`bottom` in x87
+   through local floats (`fld`/`fst`, with a 4-byte `push ecx`/`pop ecx` spill
+   slot) and schedules down-box y stores early; using the existing sibling
+   `XWINDOWS/c_list.cpp` shape (`float downTop = m_downRect.top;` before face 0
+   and `float downBottom = m_downRect.bottom;` before face 1) reproduces it
+   exactly. `m_upRect` remains in GPR.
 
 ## Missed-method audit (2026-12-16)
 
@@ -196,9 +189,9 @@ is in the `0x28434`-byte object).
 
 ## Next
 
-Functional identity is complete; no missing bodies/handlers/data. Further
-work would be residue-only: x87 copy scheduling for `LayoutArrows` (plus the
-two one-instruction scheduler ties in `Init` / `ProcessMessage`).
+Target is **closed**: `reccmp --nolib` Accuracy 100.00% / Progress 100.00%,
+Implemented 18/18. The only non-raw-exact rows are `Init` and `ProcessMessage`
+(effective 100 with one scheduler instruction each).
 
 ## `f5` closed and target closure record (2026-12-18)
 
@@ -225,3 +218,20 @@ Verified after the changes: `reccmp --nolib` 18/18 Implemented, Accuracy
 variables / 0 issues, `verexp` empty, 2 vtables 100%, `.text` `0x6302` both
 sides, `blindspots` `gap-unexplained: 2 (0 with non-padding bytes)`, 0 strong
 outside-IDA starts.
+
+
+## `LayoutArrows` closure and target closure record (2026-12-18)
+
+`WS_LIST::LayoutArrows` closed raw 100: 332 bytes (0x14d) / 78 instructions,
+exact. Introducing the two local floats `downTop` / `downBottom` around the
+down-face assignments (the same source shape already used by
+`sd1_source/XWINDOWS/c_list.cpp`) makes VC6 keep `m_downRect.top`/`bottom` on
+the x87 stack across the down-face stores (`fld`/`fst`/`fstp`) and allocate the
+reference 4-byte `push ecx`/`pop ecx` spill slot for `downBottom`.
+
+Verified after the change: `reccmp --nolib` 18/18 Implemented, Accuracy
+**100.00%** / Progress **100.00%**, all 18 rows effective 100 (`Init` and
+`ProcessMessage` each have one raw scheduler instruction), `datacmp` 15
+variables / 0 issues, `verexp` empty, 2 vtables 100%, `.text` `0x62f2` equal
+on both sides, `blindspots` `gap-unexplained: 2 (0 with non-padding bytes)`,
+0 strong outside-IDA starts.

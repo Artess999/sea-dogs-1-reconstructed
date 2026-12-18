@@ -280,18 +280,23 @@ void WS_LIST::LayoutArrows()
     m_arrowUpFace[5].x = m_upRect.right;
     m_arrowUpFace[5].y = m_upRect.bottom;
 
+    float downTop = m_downRect.top;
+
     m_arrowDnFace[0].x = m_downRect.left;
-    m_arrowDnFace[0].y = m_downRect.top;
+    m_arrowDnFace[0].y = downTop;
+
+    float downBottom = m_downRect.bottom;
+
     m_arrowDnFace[1].x = m_downRect.left;
-    m_arrowDnFace[1].y = m_downRect.bottom;
+    m_arrowDnFace[1].y = downBottom;
     m_arrowDnFace[2].x = m_downRect.right;
-    m_arrowDnFace[2].y = m_downRect.top;
+    m_arrowDnFace[2].y = downTop;
     m_arrowDnFace[3].x = m_downRect.right;
-    m_arrowDnFace[3].y = m_downRect.top;
+    m_arrowDnFace[3].y = downTop;
     m_arrowDnFace[4].x = m_downRect.left;
-    m_arrowDnFace[4].y = m_downRect.bottom;
+    m_arrowDnFace[4].y = downBottom;
     m_arrowDnFace[5].x = m_downRect.right;
-    m_arrowDnFace[5].y = m_downRect.bottom;
+    m_arrowDnFace[5].y = downBottom;
 }
 
 void WS_LIST::DrawArrows()
