@@ -1,0 +1,24 @@
+#include <windows.h>
+#include "TARGET.h"
+
+TARGET::~TARGET()
+{
+    if (m_font > 0)
+        m_api->v89((dword)m_font);
+
+    m_api->v62(0, m_id, 0);
+
+    if (m_path)
+        delete m_path;
+}
+
+TARGET_DEFAULT Default;
+TARGET_DATA g_targetData;
+dword g_textureFill;
+float g_scaleX;
+dword g_textureTube;
+float g_scaleY;
+dword g_unk43108;
+char g_emptyA[4];
+char g_emptyB[4];
+char g_emptyC[8];
