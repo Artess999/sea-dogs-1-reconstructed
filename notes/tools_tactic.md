@@ -1,0 +1,90 @@
+# TOOLS_TACTIC - first-pass record
+
+Status: **IN PROGRESS** (first pass complete, reccmp closure pending). All 41
+module bodies and the module's `.data`/`.bss` globals are reconstructed in
+clean VC6 C++; `reccmp --nolib` reports **Implemented 100.00% (41/41)**,
+Accuracy and Progress **97.98%**. The remaining rows are compiler tie-breaks
+(scheduling/register/stack-slot choices, plus one string-literal address
+split noted below), not missing statements, handlers or bodies.
+
+## Numbers
+
+| check | result |
+|---|---|
+| `reccmp --nolib` | Implemented **100.00% (41/41)**; Accuracy **97.98%**; Progress **97.98%**; 20 functions aligned (48.78%) |
+| `reccmp-datacmp --all --verbose` | **352 variables, 0 issues** |
+| `reccmp-verexp` | empty (no version-export mismatches) |
+| `reccmp-vtable` | **3 vtables, 100% match** (`TACTIC_IDF` 0x1000d0c8, `TACTIC` 0x1000d0d0, `Entity` 0x1000d120) |
+| `build_debug_vc6.py` | `.text 0xb070 bytes on both sides` |
+| `ref_inventory --check-catalogue` | exit 0; no missing module body (207 dumped bodies: 1 module, 181 library, 25 IDA-unknown module bodies; catalogue marks all 41 module addresses) |
+| `blindspots.py` | 207 procedures: 207 at start, 0 interior-only, blind 0; gap-unexplained 1 (0 non-padding bytes); 3 outside-IDA, 0 strong |
+| `structure_audit.py` | 203 IDA starts reached and confirmed; `structure_only_strong` empty; in the module range `0x10001000..0x10004be0` the only unexplained spans are alignment padding `0x10003781` (3 B) and `0x10003786` (2 B) |
+| toolchain | VS6 SP3 (`C2` 12.00.8447, `C1`/`C1XX` 12.00.8472) + RTM `VC98\LIB`, `/ML`; Rich verdict **LIB-DIFF**: the 5 module objects `0x0b/8447` match; ref-only `0xc1c7b` x2 and expected CRT/count differences |
+
+`.text` module code range is `0x10001000..0x10004bb0` (41 bodies; first
+library body at `0x100053f0`).
+
+## Build layout
+
+Split into five translation units to match the reference's five `0x0b/8447`
+module objects:
+
+- `sd1_source/TOOLS_TACTIC/TOOLS_TACTIC.h` - interfaces, structs/class layout,
+  globals
+- `sd1_source/TOOLS_TACTIC/TOOLS_TACTIC_strings.h` - generated extern data
+  declarations
+- `sd1_source/TOOLS_TACTIC/a_data.cpp` - generated initialized module data,
+  strings/tables, BSS globals
+- `sd1_source/TOOLS_TACTIC/b_ui.cpp` - 11 widget builders, `RECT_F::IsInside`,
+  `InitQuad`, constants
+- `sd1_source/TOOLS_TACTIC/c_idf.cpp` - `TACTIC_IDF` (all rows 100%)
+- `sd1_source/TOOLS_TACTIC/d_entity.cpp` - `CreateEntity`, `Init`, `Realize`,
+  `OnMouseMove`, `f5`, `BuildSaveBlock`, `SaveTactic`, `LoadTactic`,
+  `RefreshShipMenus`, `LoadMap`, `ProcessMessage`
+- `sd1_source/TOOLS_TACTIC/e_draw.cpp` - `LoadIslands`, `DrawShips`, `f4`,
+  `BuildUI`
+
+Cflags added for `TOOLS_TACTIC` in `tools/recon/targets.json`:
+`/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`.
+
+## Rows below 100% (tie-break residues)
+
+| ref address | body | score | residue |
+|---|---|---|---|
+| 0x10003210 | `TACTIC::DrawShips` | 59.13% | FPU/x87 expression scheduling and stack-slot local layout (switches/arrays); behavior and all markers/ship quads implemented. |
+| 0x100037a0 | `TACTIC::f4` | 86.46% | FPU stack ordering in the marker transform and stack-argument setup for the final `InitQuad` call; behavior complete. |
+| 0x100021a0 | `TACTIC::Init` | 87.73% | zero-register choice (`eax`/`ebx`) for global/field initialization and pointer-base/offset choice in the vertex loop; behavior complete. |
+| 0x10002400 | `TACTIC::OnMouseMove` | 89.51% | x/y `__ftol` conversion order and `fcomp` scheduling relative to `fld1`/`fpatan`; angle math and NaN/zero paths match. |
+| 0x10003c70 | `TACTIC::BuildUI` | 97.17% | call argument push order and scheduler interleaving around widget creation; all controls/strings/coordinates implemented. |
+| 0x10004bb0 | `TACTIC::ProcessMessage` | 98.46% | scheduler hoisting of `lea`/`jl` in menu branches and resulting branch-displacement shifts; behavior complete. |
+| 0x10004a30 | `TACTIC::LoadMap` | 98.56% | reference `.data` string symbol `asc_1000EE48` (`".dlt"`) vs a `".dlt"` literal in `.rdata` for the inlined `strcat` append; same bytes, datacmp clean. |
+| 0x10002da0 | `TACTIC::LoadTactic` | 99.71% | one `fld` scheduled one instruction later in the field-copy block. |
+| 0x10002910 | `TACTIC::BuildSaveBlock` | 99.60% | one `fstp` of `m_save.compassAngle` scheduled one store earlier. |
+
+All other bodies are 100% in reccmp (`BuildSaveBlock` and `LoadTactic` show
+as `100.00%*` in the CLI rounded display; raw JSON matching is 0.9960 /
+0.9971 as listed above).
+
+## Notable contract facts
+
+- `Entity` has 9 virtual slots with slot 0 as regular virtual
+  `Entity::Delete(dword)`; empty base bodies fold under `/OPT:ICF` and the
+  catalogue uses our PDB's folded names (`Entity::f4`, `Entity::LoadState`,
+  `Entity::CreateState`, etc.).
+- `TACTIC_IDF` scalar deleting destructor is catalogued as
+  `??_ETACTIC_IDF@@UAEPAXI@Z` (the `??_G` spelling does not map in reccmp).
+- Module data layout follows the reference: initialized data/strings at the
+  reference addresses (`0x1000e030..0x1000eee0`), BSS globals live after the
+  initialized block; `g_eventOwner = -1`, `g_compassTexture = -1`,
+  `g_mapScale = 0.2f`.
+- Library-call markers include `_fsopen` 0x10005727, `_fopen` 0x10005747,
+  `__chkstk` 0x10005850.
+- `LoadTactic` strips the tactic extension by truncating at end until the last
+  character is `.`, then removes the dot; the `while` loop shape reproduces the
+  reference's repeated `strlen` code.
+- `LoadMap` appends `.dlt`, opens via `CreateFileA`, checks texture index
+  `s01`, allocates pixels `s03`, reads the 0x14-byte header into
+  `g_state_fbe0` then the pixel block, and installs it with `s04`/`s05`.
+- `BuildUI` loads nation names from `worlds.idf` inside an `idf` scope and
+  assigns `m_nationCount` after the `idf` destructor; map rectangle comes
+  directly from screen width/height constants.
