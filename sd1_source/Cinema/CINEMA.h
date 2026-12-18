@@ -19,21 +19,120 @@ struct CINEMA_RECORD
     dword type;          // +0x00
     int   time;          // +0x04
     dword size;          // +0x08
+
+    // Stream traversal helpers: a record is followed by exactly `size`
+    // payload bytes, so variable-size records are stepped by typed accessors.
+    byte * Bytes() const { return (byte *)this; }
+    byte * Payload() const { return (byte *)(this + 1); }
+    CINEMA_RECORD * AfterHeader() const { return (CINEMA_RECORD *)(this + 1); }
+    CINEMA_RECORD * Next() const { return (CINEMA_RECORD *)(Payload() + size); }
+    CINEMA_RECORD * AfterPayload(dword payloadSize) const { return (CINEMA_RECORD *)(Payload() + payloadSize); }
+    CINEMA_RECORD * Advance(dword bytes) const { return (CINEMA_RECORD *)(Bytes() + bytes); }
 };
 
-// 88-byte record payload for type 0 (path plus six placement dwords).
+// 88-byte record payload for type 0 (path plus six placement floats).
 struct CINEMA_MODEL_RECORD
 {
     char  path[0x40];    // +0x00 .. +0x3F
-    float f[6];          // +0x40 .. +0x57
+    float x;             // +0x40
+    float y;             // +0x44
+    float z;             // +0x48
+    float rotX;          // +0x4C
+    float rotY;          // +0x50
+    float rotZ;          // +0x54
 };
 
+// Timeline file header (16 bytes).
 struct CINEMA_HEADER
 {
-    dword m_field0;      // +0x00
-    int   m_field4;      // +0x04
-    dword m_field8;      // +0x08
-    int   m_fieldC;      // +0x0C
+    dword unk_00;        // +0x00: 0x10 for the track format, otherwise seek offset
+    int   recordCount;   // +0x04
+    dword dataEnd;       // +0x08
+    int   trackCount;    // +0x0C: number of frames/tracks
+};
+
+// Small typed payloads stored after CINEMA_RECORD in the timeline stream.
+struct CINEMA_INT_PAYLOAD
+{
+    int value;           // +0x00
+};
+
+struct CINEMA_FLOAT_PAYLOAD
+{
+    float value;         // +0x00
+};
+
+struct CINEMA_ID_PAYLOAD
+{
+    dword id;            // +0x00
+};
+
+struct CINEMA_SPEED_PAYLOAD
+{
+    int   value;         // +0x00
+    dword unk_04;        // +0x04
+};
+
+// 36-byte event payload used by types 10, 13 (size 36) and 14.
+struct CINEMA_PAYLOAD_36
+{
+    float unk_00;        // +0x00
+    float unk_04;        // +0x04
+    float unk_08;        // +0x08
+    float unk_0C;        // +0x0C
+    float unk_10;        // +0x10
+    float unk_14;        // +0x14
+    float unk_18;        // +0x18
+    float unk_1C;        // +0x1C
+    dword unk_20;        // +0x20
+};
+
+union CINEMA_FLOAT_DWORD
+{
+    float f;
+    dword d;
+};
+
+// Type 6 payload: flag placement, optional link target and its name.
+struct CINEMA_EVENT6_PAYLOAD
+{
+    CINE_VEC3 position;         // +0x00 .. +0x0B
+    dword     unk_0C;           // +0x0C
+    CINEMA_FLOAT_DWORD unk_10;  // +0x10
+    int       unk_14;           // +0x14
+    char      name[0x20];       // +0x18
+};
+
+// Type 20 payload: six floats.
+struct CINEMA_EVENT20_PAYLOAD
+{
+    float unk_00;        // +0x00
+    float unk_04;        // +0x04
+    float unk_08;        // +0x08
+    float unk_0C;        // +0x0C
+    float unk_10;        // +0x10
+    float unk_14;        // +0x14
+};
+
+// Type 27 payload: two strings, six floats and a model selector.
+struct CINEMA_EVENT27_PAYLOAD
+{
+    char  unk_00[4];     // +0x00 .. +0x03
+    char  unk_04[0x30];  // +0x04 .. +0x33
+    float unk_34;        // +0x34
+    float unk_38;        // +0x38
+    float unk_3C;        // +0x3C
+    float unk_40;        // +0x40
+    float unk_44;        // +0x44
+    float unk_48;        // +0x48
+    dword unk_4C;        // +0x4C
+};
+
+// Timeline event record with the id payload produced for types 10/13.
+struct CINEMA_EVENT_RECORD
+{
+    CINEMA_RECORD record;   // +0x00 .. +0x0B
+    dword         eventId;  // +0x0C
 };
 
 // The engine service object returned by CINEMA_API::v59.
@@ -195,9 +294,11 @@ public:
     byte  pad_C4[0x20];     // +0xC4 .. +0xE3
     float m_E4;             // +0xE4
     byte  pad_E8[0x28];     // +0xE8 .. +0x10F
-    float m_110[3];         // +0x110 .. +0x11B
-    float m_11C[3];         // +0x11C .. +0x127
-    dword m_128[3];         // +0x128 .. +0x133
+    CINE_VEC3 m_110;        // +0x110 .. +0x11B
+    CINE_VEC3 m_11C;        // +0x11C .. +0x127
+    dword unk_128;          // +0x128
+    dword unk_12C;          // +0x12C
+    dword unk_130;          // +0x130
     float m_134;            // +0x134
     byte  pad_138[8];       // +0x138 .. +0x13F
     float x;                // +0x140
@@ -240,7 +341,13 @@ struct CINEMA_VIEW
 
 struct CINEMA_TRACK_FRAME
 {
-    float f[7];             // +0x00 .. +0x1B
+    float x;                // +0x00
+    float y;                // +0x04
+    float z;                // +0x08
+    float rotX;             // +0x0C
+    float rotY;             // +0x10
+    float rotZ;             // +0x14
+    float unk_18;           // +0x18
 };
 
 class CINEMA;
@@ -273,7 +380,7 @@ public:
     long  m_view;           // +0x94
     int   m_trackCount;     // +0x98
     CINEMA_TRACK_FRAME * m_tracks; // +0x9C
-    byte * m_records;       // +0xA0
+    CINEMA_RECORD * m_records; // +0xA0
     int   m_time;           // +0xA4
     int   m_state;          // +0xA8
     int   m_done;           // +0xAC
@@ -283,7 +390,7 @@ public:
     dword m_modelTexB;      // +0xBC
     int   m_startTime;      // +0xC0
     int   m_nextTime;       // +0xC4
-    byte * m_cursor;        // +0xC8
+    CINEMA_RECORD * m_cursor; // +0xC8
     int   m_recordCount;    // +0xCC
     int   m_recordIndex;    // +0xD0
     long  m_unkD4;          // +0xD4
@@ -323,8 +430,8 @@ public:
     CINEMA_SERVICE * m_service3; // +0x090
     CINEMA_FRAME * m_frames[32]; // +0x094 .. +0x113
     int   m_frameCount;     // +0x114
-    byte * m_data;          // +0x118
-    byte * m_cursor;        // +0x11C
+    CINEMA_RECORD * m_data; // +0x118
+    CINEMA_RECORD * m_cursor; // +0x11C
     int   m_120;            // +0x120
     int   m_124;            // +0x124
     int   m_128;            // +0x128

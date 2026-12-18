@@ -246,7 +246,7 @@ void CINEMA::Load(const char * name)
     CINEMA_HEADER header;
     f.read((char *)&header, sizeof(header));
 
-    if (header.m_fieldC > 0)
+    if (header.trackCount > 0)
     {
         f.close();
         CreateFrameA(Str);
@@ -254,15 +254,15 @@ void CINEMA::Load(const char * name)
     }
     else
     {
-        dword size = header.m_field8 - f.tellg();
-        m_data = (byte *)operator new(size);
+        dword size = header.dataEnd - f.tellg();
+        m_data = (CINEMA_RECORD *)operator new(size);
         memset(m_data, 0, size);
         f.read((char *)m_data, size);
         m_cursor = m_data;
         m_128 = 0;
         m_124 = 0;
         m_recordIndex = 0;
-        m_recordCount = header.m_field4;
+        m_recordCount = header.recordCount;
         m_state = 1;
         f.close();
     }
@@ -362,6 +362,7 @@ void CINEMA::StartEffect(int mode)
 {
     CINEMA_API * api;
 
+    // Forward cleanup exit: both state-1 and low-ratio paths restore the view.
     if (mode == 1)
         goto finish;
 
@@ -421,18 +422,18 @@ dword CINEMA::Seek(int time)
         return 1;
     if (!m_cursor)
         return 1;
-    CINEMA_RECORD * p = (CINEMA_RECORD *)m_cursor;
+    CINEMA_RECORD * p = m_cursor;
     CINEMA_RECORD rec = *p;
     if (rec.time > time)
     {
         m_128 = rec.time;
         return 1;
     }
-    m_cursor += sizeof(CINEMA_RECORD);
+    m_cursor = m_cursor->AfterHeader();
     if ((int)rec.size > 0)
     {
-        Dispatch(rec.type, m_cursor);
-        m_cursor += rec.size;
+        Dispatch(rec.type, m_cursor->Bytes());
+        m_cursor = m_cursor->Advance(rec.size);
     }
     else
     {
@@ -444,7 +445,7 @@ dword CINEMA::Seek(int time)
         m_128 = -1;
         return 1;
     }
-    m_128 = *(int *)(m_cursor + 4);
+    m_128 = m_cursor->time;
     return 0;
 }
 
@@ -455,13 +456,12 @@ dword CINEMA::Next(int time)
         return 0;
     if (time < m_128)
         return 0;
-    CINEMA_RECORD * p = (CINEMA_RECORD *)m_cursor;
-    m_cursor += sizeof(CINEMA_RECORD);
-    CINEMA_RECORD rec = *p;
+    CINEMA_RECORD rec = *m_cursor;
+    m_cursor = m_cursor->AfterHeader();
     if ((int)rec.size > 0)
     {
-        Dispatch(rec.type, m_cursor);
-        m_cursor += rec.size;
+        Dispatch(rec.type, m_cursor->Bytes());
+        m_cursor = m_cursor->Advance(rec.size);
     }
     else
     {
@@ -473,7 +473,7 @@ dword CINEMA::Next(int time)
         m_128 = -1;
         return 1;
     }
-    m_128 = *(int *)(m_cursor + 4);
+    m_128 = m_cursor->time;
     return 1;
 }
 
@@ -526,7 +526,8 @@ void CINEMA::Dispatch(dword a2, const void * a3)
 
     case 9:
     {
-        switch (*(const int *)a3)
+        const CINEMA_INT_PAYLOAD *mode = (const CINEMA_INT_PAYLOAD *)a3;
+        switch (mode->value)
         {
         case 0:
         {
@@ -607,12 +608,9 @@ void CINEMA::Dispatch(dword a2, const void * a3)
         CINEMA_API * ev = m_api->v60((dword)-1);
         ev->v53((dword)m_ids[m_currentFrame], 1, 1, 0);
         if (idx == 0)
-        {
             ev->v53(m_api->v50(), 0, 0, 0);
-            m_currentFrame = 0;
-            break;
-        }
-        ev->v53((dword)m_ids[idx], 0, 0, 0);
+        else
+            ev->v53((dword)m_ids[idx], 0, 0, 0);
         m_currentFrame = idx;
         break;
     }
@@ -776,12 +774,6 @@ void CINEMA::CreateFrameC(const char * FileName)
 // ---------------------------------------------------------------------------
 // CINEMA_FRAME
 
-struct CINEMA_PAYLOAD_6
-{
-    float f[8];         // +0x00 .. +0x1F
-    int   d20;          // +0x20
-};
-
 CINEMA_FRAME::~CINEMA_FRAME()
 {
     if (!m_keepFlag)
@@ -850,9 +842,9 @@ dword CINEMA_FRAME::Init(void * api)
     CINEMA_MODEL_OBJ * model = (CINEMA_MODEL_OBJ *)m_api->v40(m_modelId);
     if (model)
     {
-        model->m_11C[2] = 1.0f;
-        model->m_11C[1] = 1.0f;
-        model->m_11C[0] = 1.0f;
+        model->m_11C.z = 1.0f;
+        model->m_11C.y = 1.0f;
+        model->m_11C.x = 1.0f;
     }
 
     m_api->v35(g_alpha_0e4, 0x200, 0);
@@ -872,9 +864,9 @@ void CINEMA_FRAME::OpenFile(const char * FileName)
     CINEMA_HEADER h;
     f.read((char *)&h, 16);
 
-    if (h.m_field0 == 0x10)
+    if (h.unk_00 == 0x10)
     {
-        m_trackCount = h.m_fieldC;
+        m_trackCount = h.trackCount;
         m_tracks = (CINEMA_TRACK_FRAME *)operator new(m_trackCount * sizeof(CINEMA_TRACK_FRAME));
         memset(m_tracks, 0, m_trackCount * sizeof(CINEMA_TRACK_FRAME));
         if (!m_tracks)
@@ -882,34 +874,34 @@ void CINEMA_FRAME::OpenFile(const char * FileName)
     }
     else
     {
-        h.m_field8 = 0;
-        h.m_fieldC = 0;
-        f.seekg(h.m_field0);
+        h.dataEnd = 0;
+        h.trackCount = 0;
+        f.seekg(h.unk_00);
     }
 
     long pos = f.tellg();
-    dword size = h.m_field8 - pos;
+    dword size = h.dataEnd - pos;
     byte * data = (byte *)operator new(size);
     memset(data, 0, size);
     f.read((char *)data, size);
-    ParseRecords(data, h.m_field4);
+    ParseRecords(data, h.recordCount);
     operator delete(data);
 
     if (m_trackCount > 0)
     {
-        f.seekg(h.m_field8);
+        f.seekg(h.dataEnd);
         f.read((char *)m_tracks, m_trackCount * sizeof(CINEMA_TRACK_FRAME));
     }
 
     CINEMA_MODEL_OBJ * model = (CINEMA_MODEL_OBJ *)m_api->v40(m_modelId);
     if (model)
     {
-        model->x = m_tracks[0].f[0];
-        model->y = m_tracks[0].f[1];
-        model->z = m_tracks[0].f[2];
-        model->m_14C = m_tracks[0].f[3];
-        model->m_150 = m_tracks[0].f[4];
-        model->m_154 = m_tracks[0].f[5];
+        model->x = m_tracks[0].x;
+        model->y = m_tracks[0].y;
+        model->z = m_tracks[0].z;
+        model->m_14C = m_tracks[0].rotX;
+        model->m_150 = m_tracks[0].rotY;
+        model->m_154 = m_tracks[0].rotZ;
     }
     f.close();
 }
@@ -917,93 +909,87 @@ void CINEMA_FRAME::OpenFile(const char * FileName)
 // 0x10002d90
 void CINEMA_FRAME::ParseRecords(void * data, int count)
 {
-    m_recordCount = count;
-    byte * src;
-    dword total = 0;
-    src = (byte *)data;
+    CINEMA_RECORD * rec;
+    CINEMA_RECORD * src;
+    CINEMA_RECORD * dst;
+    byte * payload;
+    int total = 0;
 
-    if (count > 0)
+    m_recordCount = count;
+    src = (CINEMA_RECORD *)data;
+
+    for (int i = count; i > 0; --i)
     {
-        int n = count;
-        do
+        rec = src;
+        src = rec->AfterHeader();
+        if (rec->size)
         {
-            CINEMA_RECORD * rec = (CINEMA_RECORD *)src;
-            src += 12;
-            byte * payload;
-            if (rec->size)
-            {
-                payload = src;
-                src += rec->size;
-            }
-            else
-            {
-                payload = 0;
-            }
-            if (rec->time == 0)
-            {
-                --m_recordCount;
-                ApplyEvent(*rec, payload);
-            }
-            total += 12;
-            if (rec->type == 10 || rec->type == 13)
-                total += 4;
-            else
-                total += rec->size;
-        } while (--n);
+            payload = src->Bytes();
+            src = src->Advance(rec->size);
+        }
+        else
+        {
+            payload = 0;
+        }
+        if (rec->time == 0)
+        {
+            --m_recordCount;
+            ApplyEvent(*rec, payload);
+        }
+        total += sizeof(CINEMA_RECORD);
+        if (rec->type == 10 || rec->type == 13)
+            total += 4;
+        else
+            total += rec->size;
     }
 
-    m_records = (byte *)operator new(total);
+    m_records = (CINEMA_RECORD *)operator new(total);
     memset(m_records, 0, total);
 
-    byte * dst = m_records;
-    src = (byte *)data;
-    if (count > 0)
+    dst = m_records;
+    src = (CINEMA_RECORD *)data;
+    for (int j = count; j > 0; --j)
     {
-        int n = count;
-        do
+        rec = src;
+        src = rec->AfterHeader();
+        if (rec->size)
         {
-            CINEMA_RECORD * rec = (CINEMA_RECORD *)src;
-            src += 12;
-            byte * payload;
-            if (rec->size)
+            payload = src->Bytes();
+            src = src->Advance(rec->size);
+        }
+        else
+        {
+            payload = 0;
+        }
+        if (rec->time != 0)
+        {
+            if (rec->type == 10 || rec->type == 13)
             {
-                payload = src;
-                src += rec->size;
+                dword id = CreateEvent(*rec, payload);
+                rec->size = 4;
+                CINEMA_EVENT_RECORD * nr = (CINEMA_EVENT_RECORD *)dst;
+                nr->record.type = rec->type;
+                nr->record.time = rec->time;
+                nr->record.size = rec->size;
+                nr->eventId = id;
+                dst = dst->Advance(sizeof(CINEMA_EVENT_RECORD));
             }
             else
             {
-                payload = 0;
+                CINEMA_RECORD * nr = dst;
+                nr->type = rec->type;
+                nr->time = rec->time;
+                nr->size = rec->size;
+                byte * out = dst->Payload();
+                memcpy(out, payload, rec->size);
+                dst = dst->AfterPayload(rec->size);
             }
-            if (rec->time != 0)
-            {
-                if (rec->type == 10 || rec->type == 13)
-                {
-                    dword id = CreateEvent(*rec, payload);
-                    rec->size = 4;
-                    CINEMA_RECORD * nr = (CINEMA_RECORD *)dst;
-                    nr->type = rec->type;
-                    nr->time = rec->time;
-                    nr->size = rec->size;
-                    *(dword *)(dst + 12) = id;
-                    dst += 16;
-                }
-                else
-                {
-                    CINEMA_RECORD * nr = (CINEMA_RECORD *)dst;
-                    nr->type = rec->type;
-                    nr->time = rec->time;
-                    nr->size = rec->size;
-                    byte * out = dst + 12;
-                    memcpy(out, payload, rec->size);
-                    dst = out + rec->size;
-                }
-            }
-        } while (--n);
+        }
     }
 
     m_recordIndex = 0;
     m_cursor = m_records;
-    int first = *(int *)(m_records + 4);
+    int first = m_records->time;
     m_nextTime = first;
     m_startTime = first;
 }
@@ -1011,7 +997,7 @@ void CINEMA_FRAME::ParseRecords(void * data, int count)
 // 0x10002f50
 dword CINEMA_FRAME::CreateEvent(CINEMA_RECORD rec, void * data)
 {
-    CINEMA_PAYLOAD_6 * p = (CINEMA_PAYLOAD_6 *)data;
+    CINEMA_PAYLOAD_36 * p = (CINEMA_PAYLOAD_36 *)data;
 
     switch (rec.type)
     {
@@ -1019,17 +1005,17 @@ dword CINEMA_FRAME::CreateEvent(CINEMA_RECORD rec, void * data)
     {
         dword id = m_api->v35(g_fireplace_138, 10, 0);
         m_api->v46(0x0E, id, 0, g_ffffff_144,
-                   (double)p->f[0], (double)p->f[1], (double)p->f[2],
-                   (double)p->f[3], (double)p->f[4], (double)p->f[5]);
+                   (double)p->unk_00, (double)p->unk_04, (double)p->unk_08,
+                   (double)p->unk_0C, (double)p->unk_10, (double)p->unk_14);
         m_api->v46(0x0D, id, 0, g_ffl_14c,
-                   (double)p->f[6], (double)p->f[7], 1000 * (int)p->d20);
+                   (double)p->unk_18, (double)p->unk_1C, 1000 * (int)p->unk_20);
         CINEMA_MODEL_OBJ * obj = (CINEMA_MODEL_OBJ *)m_api->v40(id);
         if (obj)
             obj->m_18 = 0;
         return id;
     }
     case 13:
-        return m_service3->v01(data, 0, p->d20 | 2);
+        return m_service3->v01(data, 0, p->unk_20 | 2);
     default:
         return (dword)-1;
     }
@@ -1045,39 +1031,44 @@ dword CINEMA_FRAME::Advance(float * time)
     if ((int)*time < cur)
         return 0;
 
-    CINEMA_RECORD * p = (CINEMA_RECORD *)m_cursor;
-    m_cursor += sizeof(CINEMA_RECORD);
+    CINEMA_RECORD rec = *m_cursor;
+    m_cursor = m_cursor->AfterHeader();
 
-    if (p->type == 5)
+    if (rec.type == 5)
     {
         *time = *time + 1.0f;
         m_time += 66;
     }
-    else if ((int)p->size > 0)
+    else if ((int)rec.size > 0)
     {
-        result = ApplyEvent(*p, m_cursor);
-        m_cursor += p->size;
+        result = ApplyEvent(rec, m_cursor->Bytes());
+        m_cursor = m_cursor->Advance(rec.size);
     }
     else
     {
-        result = ApplyEvent(*p, 0);
+        result = ApplyEvent(rec, 0);
     }
 
     m_recordIndex++;
     if (m_recordIndex >= m_recordCount)
         m_nextTime = -1;
     else
-        m_nextTime = *(int *)(m_cursor + 4);
+        m_nextTime = m_cursor->time;
     return result;
 }
 
 // 0x10003150
-dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD rec, void * data){
+dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD rec, void * data)
+{
+    // Case 25 copies the payload position through a typed snapshot before
+    // passing its address to the engine event dispatcher.
+    CINE_VEC3 srcPos;
+    CINE_VEC3 pos;
     switch (rec.type)
     {
     case 5:
         m_time += 66;
-        return 5;
+        break;
     case 0:
         LoadModel(data);
         return 0;
@@ -1093,7 +1084,7 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD rec, void * data){
         {
             if ((long)m_api->v42(g_coord_188, 0) < 0)
                 m_api->v35(g_coord_194, 0, 0);
-            long cinId = (long)(m_api->v42(g_cinema_1a0, 0) < 0);
+            long cinId = ((long)m_api->v42(g_cinema_1a0, 0) < 0);
             if (cinId)
                 cinId = (long)m_api->v35(g_cinema_1ac, 5, 0);
             if ((long)m_api->v42(g_sea_1b8, 0) < 0)
@@ -1108,7 +1099,10 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD rec, void * data){
         }
     case 4:
         {
-            int v = *(int *)data;
+            if (rec.size != 4)
+                return 0;
+            const CINEMA_INT_PAYLOAD * p = (const CINEMA_INT_PAYLOAD *)data;
+            int v = p->value;
             dword shaderId = m_api->v35(g_shader_1c8, 0x200, 0);
             int sign = (v > 0) ? -1 : 1;
             m_api->v46(0x0D, shaderId, 0, g_lll_1d0,
@@ -1121,30 +1115,32 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD rec, void * data){
     case 29:
         {
             dword shaderId = m_api->v35(g_shader_1e0, 0x200, 0);
-            int v = *(int *)data;
+            const CINEMA_SPEED_PAYLOAD * p = (const CINEMA_SPEED_PAYLOAD *)data;
+            int v = p->value;
             int sign = (v > 0) ? -1 : 1;
             m_api->v46(0x0D, shaderId, 0, g_lll_1e8,
-                       sign, *(dword *)((char *)data + 4), 1000 * abs(v));
+                       sign, p->unk_04, 1000 * abs(v));
             return 0;
         }
     case 31:
         {
             dword shaderId = m_api->v35(g_shader_1ec, 0x200, 0);
-            int v = *(int *)data;
+            const CINEMA_SPEED_PAYLOAD * p = (const CINEMA_SPEED_PAYLOAD *)data;
+            int v = p->value;
             int sign = (v > 0) ? -1 : 1;
             m_api->v46(0x0D, shaderId, 0, g_lll_1f4,
-                       sign, *(dword *)((char *)data + 4), abs(v));
+                       sign, p->unk_04, abs(v));
             return 0;
         }
     case 6:
         {
-            CINEMA_PAYLOAD_6 * p = (CINEMA_PAYLOAD_6 *)data;
+            CINEMA_EVENT6_PAYLOAD * p = (CINEMA_EVENT6_PAYLOAD *)data;
             dword flagId = m_api->v35(g_flag_1f8, 10, 0);
             CINEMA_MODEL_OBJ * flag =
                 (CINEMA_MODEL_OBJ *)m_api->v40(flagId);
             if (!flag)
                 return 0;
-            dword w = m_api->v06(2, (char *)data + 0x18);
+            dword w = m_api->v06(2, p->name);
             m_api->v46(0x0D, flagId, 0, g_bw_200, 75, w & 0xFFFF);
             m_api->v46(0x0D, flagId, 0, g_b_204, 79);
             long coordId = (long)m_api->v42(g_coord_214, g_coord_208);
@@ -1153,16 +1149,15 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD rec, void * data){
                 CINEMA_COORD_OBJ * coord =
                     (CINEMA_COORD_OBJ *)m_api->v40((dword)coordId);
                 if (coord)
-                    coord->s12(1, *(dword *)((char *)data + 0x10));
+                    coord->s12(1, p->unk_10.d);
             }
             m_api->v46(0x0D, flagId, 0, g_bf_220, 76,
-                       (double)*(float *)((char *)data + 0x10));
-            int d14 = *(int *)((char *)data + 0x14);
-            if (d14 < 0)
+                       (double)p->unk_10.f);
+            if (p->unk_14 < 0)
             {
-                flag->x = p->f[0];
-                flag->y = p->f[1];
-                flag->z = p->f[2];
+                flag->x = p->position.x;
+                flag->y = p->position.y;
+                flag->z = p->position.z;
                 flag->m_134 *= 10.0f;
             }
             else
@@ -1170,16 +1165,18 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD rec, void * data){
                 flag->m_134 *= 30.0f;
                 dword linkerId = m_api->v35(g_linker_224, 9, 0);
                 m_api->v46(0x0E, linkerId, 0, g_llfff_22c,
-                           m_modelIdA, (dword)d14,
-                           (double)p->f[0], (double)p->f[1], (double)p->f[2]);
+                           m_modelIdA, (dword)p->unk_14,
+                           (double)p->position.x, (double)p->position.y,
+                           (double)p->position.z);
                 m_api->v81(flagId, linkerId);
             }
             return 0;
         }
     case 10:
         {
+            const CINEMA_ID_PAYLOAD * p = (const CINEMA_ID_PAYLOAD *)data;
             CINEMA_MODEL_OBJ * obj =
-                (CINEMA_MODEL_OBJ *)m_api->v40(*(dword *)data);
+                (CINEMA_MODEL_OBJ *)m_api->v40(p->id);
             if (!obj)
                 return 0;
             obj->m_18 = 1;
@@ -1217,17 +1214,18 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD rec, void * data){
             if (m_F0 <= 19.0f && m_F0 >= 6.0f)
                 return 0;
             dword groupId = m_api->v35(g_fakels_2c4, 32, 0);
-            dword model = *(dword *)((char *)data + 0x4C) ? m_modelTexA : m_modelTexB;
+            CINEMA_EVENT27_PAYLOAD * p = (CINEMA_EVENT27_PAYLOAD *)data;
+            dword model = p->unk_4C ? m_modelTexA : m_modelTexB;
             m_api->v46(0x0E, groupId, 0, g_fmt_2d4,
-                       3, (char *)data,
-                       strlen((char *)data + 4), (char *)data + 4,
-                       (double)*(float *)((char *)data + 0x34),
-                       (double)*(float *)((char *)data + 0x38),
-                       (double)*(float *)((char *)data + 0x3C),
-                       (double)*(float *)((char *)data + 0x40),
-                       (double)*(float *)((char *)data + 0x44),
+                       3, p->unk_00,
+                       strlen(p->unk_04), p->unk_04,
+                       (double)p->unk_34,
+                       (double)p->unk_38,
+                       (double)p->unk_3C,
+                       (double)p->unk_40,
+                       (double)p->unk_44,
                        model,
-                       (double)*(float *)((char *)data + 0x48));
+                       (double)p->unk_48);
             return 0;
         }
     case 26:
@@ -1254,7 +1252,9 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD rec, void * data){
             long id = (long)m_api->v42(g_cinema_340, 0);
             if (id < 0)
                 id = (long)m_api->v35(g_cinema_34c, 5, 0);
-            float v = *(float *)data;
+            const CINEMA_FLOAT_PAYLOAD * p =
+                (const CINEMA_FLOAT_PAYLOAD *)data;
+            float v = p->value;
             m_api->v46(0x0D, (dword)id, 0, g_ffl_358, (double)v, 0.0f, -1);
             m_F0 = v;
             return 0;
@@ -1263,45 +1263,49 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD rec, void * data){
         {
             long id = (long)m_api->v42(g_cinema_35c, 0);
             CINEMA_API * ev = m_api->v60((dword)-1);
-            CINEMA_EVENT_OBJ * obj = 0;
             if (ev)
-                obj = ev->v46(0xBC5, 5, 0, 0);
-            if (obj)
             {
-                unsigned int a = *(unsigned int *)((char *)obj + 0xE8);
-                int b = *(int *)((char *)obj + 0xEC);
-                float t = (float)a * 0.016666668f + b;
-                m_F0 = t;
-                if (id < 0)
+                CINEMA_EVENT_OBJ * obj = ev->v46(0xBC5, 5, 0, 0);
+                if (obj)
+                {
+                    unsigned int a = obj->m_E8;
+                    int b = obj->m_EC;
+                    float t = (float)a * 0.016666668f + b;
+                    m_F0 = t;
+                    if (id < 0)
+                        return 0;
+                    m_api->v46(0x0D, (dword)id, 0, g_f_368, (double)t);
                     return 0;
-                m_api->v46(0x0D, (dword)id, 0, g_f_368, (double)t);
+                }
             }
-            else
-            {
-                if (id < 0)
-                    return 0;
-                m_api->v46(0x0D, (dword)id, 0, g_f_36c, 12.0f);
-            }
+            if (id < 0)
+                return 0;
+            m_api->v46(0x0D, (dword)id, 0, g_f_36c, 12.0f);
             return 0;
         }
     case 1:
-        m_E8 = *(float *)data;
+        m_E8 = ((const CINEMA_FLOAT_PAYLOAD *)data)->value;
         return 0;
     case 13:
         if ((int)rec.size == 36)
         {
-            m_service3->v01(data, 0, *(dword *)((char *)data + 0x20));
+            const CINEMA_PAYLOAD_36 * p = (const CINEMA_PAYLOAD_36 *)data;
+            m_service3->v01(data, 0, p->unk_20);
         }
         else if ((int)rec.size == 4)
         {
-            int v = *(int *)data;
+            const CINEMA_INT_PAYLOAD * p = (const CINEMA_INT_PAYLOAD *)data;
+            int v = p->value;
             if (v < 0)
                 return 0;
             m_service3->v01(0, 0, (dword)(-v));
         }
         return 0;
     case 14:
-        m_service3->v04(data, *(dword *)((char *)data + 0x20));
+        {
+            const CINEMA_PAYLOAD_36 * p = (const CINEMA_PAYLOAD_36 *)data;
+            m_service3->v04(data, p->unk_20);
+        }
         return 0;
     case 34:
         {
@@ -1311,31 +1315,34 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD rec, void * data){
         }
     case 20:
         {
+            const CINEMA_EVENT20_PAYLOAD * p =
+                (const CINEMA_EVENT20_PAYLOAD *)data;
             dword id = m_api->v35(g_canclouds_378, 40, 0);
-            float * f = (float *)data;
             m_api->v46(0x0E, id, 0, g_ffffff_384,
-                       (double)f[0], (double)f[1], (double)f[2],
-                       (double)f[3], (double)f[4], (double)f[5]);
+                       (double)p->unk_00, (double)p->unk_04,
+                       (double)p->unk_08, (double)p->unk_0C,
+                       (double)p->unk_10, (double)p->unk_14);
             return 0;
         }
     case 25:
         {
-            CINE_VEC3 pos;
-            pos.x = *(float *)data;
-            pos.y = *((float *)data + 1);
-            pos.z = *((float *)data + 2);
+            const CINE_VEC3 * src = (const CINE_VEC3 *)data;
+            srcPos.x = src->x;
+            srcPos.y = src->y;
+            srcPos.z = src->z;
+            pos = srcPos;
             dword id = m_api->v35(g_explosion_38c, 45, 0);
             m_api->v46(0x0E, id, 0, g_s_398, 12, (char *)&pos);
             return 0;
         }
     case 28:
-        m_offsetY = *(float *)data;
+        m_offsetY = ((const CINEMA_FLOAT_PAYLOAD *)data)->value;
         return 0;
     case 35:
         m_done = 1;
         return 0;
     case 36:
-        m_service2->v15(*(float *)data);
+        m_service2->v15(((const CINEMA_FLOAT_PAYLOAD *)data)->value);
         return 0;
     case 37:
         m_flicker = 1;
@@ -1346,6 +1353,7 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD rec, void * data){
     default:
         return 0;
     }
+    return rec.type;
 }
 
 
@@ -1355,7 +1363,8 @@ void CINEMA_FRAME::LoadModel(void * data)
     if (!data)
         return;
 
-    CINEMA_MODEL_RECORD record = *(CINEMA_MODEL_RECORD *)data;
+    const CINEMA_MODEL_RECORD * recordPtr = (const CINEMA_MODEL_RECORD *)data;
+    CINEMA_MODEL_RECORD record = *recordPtr;
 
     char Filename[256];
     char Ext[256];
@@ -1401,20 +1410,20 @@ void CINEMA_FRAME::LoadModel(void * data)
         m_modelTexB = tex;
     }
 
-    a = model->m_110[2];
-    b = model->m_110[1];
-    c = model->m_110[0];
-    double d = m_service2->v19(tex, model->m_11C, model->m_110);
+    a = model->m_110.z;
+    b = model->m_110.y;
+    c = model->m_110.x;
+    double d = m_service2->v19(tex, &model->m_11C.x, &model->m_110.x);
     model->m_134 = (float)(d + sqrt(c * c + b * b + a * a)) * 15.0f;
-    model->m_128[0] = 0;
-    model->m_128[1] = 0;
-    model->m_128[2] = 0;
-    model->x = record.f[0];
-    model->y = record.f[1];
-    model->z = record.f[2];
-    model->m_14C = record.f[3];
-    model->m_150 = record.f[4];
-    model->m_154 = record.f[5];
+    model->unk_128 = 0;
+    model->unk_12C = 0;
+    model->unk_130 = 0;
+    model->x = record.x;
+    model->y = record.y;
+    model->z = record.z;
+    model->m_14C = record.rotX;
+    model->m_150 = record.rotY;
+    model->m_154 = record.rotZ;
 
     if (suffix)
     {
@@ -1454,11 +1463,11 @@ void CINEMA_FRAME::UpdateModel()
     float k = (float)rem * 0.015151516f;
     float v0, v1, v2, v3, v4;
 
-    v0 = Lerp(k, m_tracks[idx].f[0], m_tracks[idx + 1].f[0]);
-    v1 = Lerp(k, m_tracks[idx].f[1], m_tracks[idx + 1].f[1]);
-    v2 = Lerp(k, m_tracks[idx].f[2], m_tracks[idx + 1].f[2]);
-    v3 = LerpAngle(k, m_tracks[idx].f[3], m_tracks[idx + 1].f[3]);
-    v4 = LerpAngle(k, m_tracks[idx].f[4], m_tracks[idx + 1].f[4]);
+    v0 = Lerp(k, m_tracks[idx].x, m_tracks[idx + 1].x);
+    v1 = Lerp(k, m_tracks[idx].y, m_tracks[idx + 1].y);
+    v2 = Lerp(k, m_tracks[idx].z, m_tracks[idx + 1].z);
+    v3 = LerpAngle(k, m_tracks[idx].rotX, m_tracks[idx + 1].rotX);
+    v4 = LerpAngle(k, m_tracks[idx].rotY, m_tracks[idx + 1].rotY);
 
     CINEMA_MODEL_OBJ * obj =
         (CINEMA_MODEL_OBJ *)m_api->v40(m_modelId);
@@ -1466,10 +1475,10 @@ void CINEMA_FRAME::UpdateModel()
         return;
 
     obj->x = v0;
+    obj->y = v1 + m_offsetY;
     obj->z = v2;
     obj->m_14C = v3;
     obj->m_150 = v4;
-    obj->y = v1 + m_offsetY;
 }
 
 // 0x100043c0
@@ -1477,21 +1486,22 @@ int CINEMA_FRAME::GetRatio(float * out)
 {
     int now = m_time / 66;
     *out = 0.0f;
-    if (!m_records)
+    CINEMA_RECORD * rec = m_records;
+    if (!rec)
         return 0;
     if (m_recordCount <= 0)
         return 0;
 
-    byte * p = m_records;
     for (int i = 0; i < m_recordCount; ++i)
     {
-        CINEMA_RECORD * rec = (CINEMA_RECORD *)p;
         if (rec->time > now)
             return 0;
+        int speed;
+        int duration;
         if (rec->type == 4)
         {
-            int speed = *(int *)(p + 12);
-            int duration = 15 * abs(speed);
+            speed = ((const CINEMA_SPEED_PAYLOAD *)rec->Payload())->value;
+            duration = 15 * abs(speed);
             if (rec->time + duration > now)
             {
                 *out = (float)(now - rec->time) / (float)duration;
@@ -1502,8 +1512,8 @@ int CINEMA_FRAME::GetRatio(float * out)
         }
         else if (rec->type == 29)
         {
-            int speed = *(int *)(p + 12);
-            int duration = 15 * abs(speed);
+            speed = ((const CINEMA_SPEED_PAYLOAD *)rec->Payload())->value;
+            duration = 15 * abs(speed);
             if (rec->time + duration > now)
             {
                 *out = (float)(now - rec->time) / (float)duration;
@@ -1513,9 +1523,9 @@ int CINEMA_FRAME::GetRatio(float * out)
             }
         }
         if ((int)rec->size > 0)
-            p += 12 + rec->size;
+            rec = rec->Next();
         else
-            p += 12;
+            rec = rec->AfterHeader();
     }
     return 0;
 }
@@ -1528,16 +1538,16 @@ void CINEMA_FRAME::Cleanup()
     if (m_recordCount <= 0)
         return;
 
-    byte * p = m_records;
+    CINEMA_RECORD * p = m_records;
     for (int i = 0; i < m_recordCount; ++i)
     {
-        CINEMA_RECORD * rec = (CINEMA_RECORD *)p;
+        CINEMA_RECORD * rec = p;
         if (rec->type == 13)
-            m_service3->v08(*(dword *)(p + 12));
+            m_service3->v08(((CINEMA_EVENT_RECORD *)rec)->eventId);
         if ((int)rec->size > 0)
-            p += 12 + rec->size;
+            p = rec->Next();
         else
-            p += 12;
+            p = rec->AfterHeader();
     }
 }
 
@@ -1574,9 +1584,8 @@ dword CINEMA_FRAME::Realize(dword delta)
         m_api->v71((dword)m_view, &view);
     }
 
-    int t = m_time + (int)delta;
-    m_time = t;
-    float ft = (float)t * 0.015151516f;
+    m_time += (int)delta;
+    float ft = (float)m_time * 0.015151516f;
     dword result = Advance(&ft);
     UpdateModel();
 
