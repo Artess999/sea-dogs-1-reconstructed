@@ -1,19 +1,19 @@
 # WS_LIST — first pass record
 
-Status: **IN PROGRESS** (2026-12-16). 18 module functions implemented and
-matched (`Implemented 18/18`), Accuracy **97.93%**, Progress **97.93%**.
-`datacmp --all` 0 issues, 15 variables (all MATCH); `verexp` empty; both
-vtables 100%; Rich set identical including counts (`COMPILER-MATCH`); module
-PE-range audit clean. 14 rows and 2 vtables are exact; `Init` and
-`ProcessMessage` are effective 100% with one scheduling instruction each left
-raw; the open residues are `f5` 91.46% and `LayoutArrows` 71.34%, both compiler
-register-allocation / scheduling tie-breaks.
+Status: **IN PROGRESS** (2026-12-16; `f5` closed 2026-12-18). 18 module
+functions implemented and matched (`Implemented 18/18`), Accuracy **98.41%**,
+Progress **98.41%**. `datacmp --all` 0 issues, 15 variables (all MATCH);
+`verexp` empty; both vtables 100%; Rich set identical including counts
+(`COMPILER-MATCH`); module PE-range audit clean. 15 rows and 2 vtables are
+exact; `Init` and `ProcessMessage` are effective 100% with one scheduling
+instruction each left raw; the remaining open residue is `LayoutArrows`
+71.34% (x87/GPR copy-materialisation tie-break).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.93%**, Progress **97.93%**, Implemented **18/18**, raw sum 17.620444 / 18 |
+| `reccmp --nolib` | Accuracy **98.41%**, Progress **98.41%**, Implemented **18/18**, raw sum 17.705799 / 18 |
 | `datacmp --all --verbose` | **15 variables, 0 issues**, all MATCH (`g_wsBackground` … `g_l397`, addresses `0x10009030..0x10009098`) |
 | `verexp` | empty |
 | `vtable` | 2 tables, **100%**: `WS_LIST` `0x100080a8`, `Entity` `0x100080cc` |
@@ -60,7 +60,7 @@ trap:
 | 0x100014c0 | 600 | `Draw` | `?Draw@WS_LIST@@QAEXXZ` | 100 |
 | 0x10001720 | 369 | `f4` (scroll repeat + draw + arrows) | `?f4@WS_LIST@@UAEKKK@Z` | 100 |
 | 0x100018a0 | 1258 | `ProcessMessage` | `?ProcessMessage@WS_LIST@@UAEKPAUMESSAGE@@@Z` | 99.75 (eff 100) |
-| 0x10001dd0 | 1879 | `f5` (key/mouse wheel/select) | `?f5@WS_LIST@@UAEKKKK@Z` | 91.46 |
+| 0x10001dd0 | 1879 | `f5` (key/mouse wheel/select) | `?f5@WS_LIST@@UAEKKKK@Z` | 100 |
 | 0x10002530 | 215 | update hover face (box A, `+0x94`) | `?UpdateHoverFace@WS_LIST@@QAEXJ@Z` | 100 |
 | 0x10002610 | 215 | update selected face (box B, `+0x154`) | `?UpdateSelectedFace@WS_LIST@@QAEXJ@Z` | 100 |
 | 0x100026f0 | 333 | arrow rect offset + face copy | `?LayoutArrows@WS_LIST@@QAEXXZ` | 71.34 |
@@ -151,7 +151,7 @@ is in the `0x28434`-byte object).
    following `fld/fsub/fld/mov al,[flags]` sequence in ours. Jump-table indices
    (9 entries at 0x10001d8c), index table bytes (0x10001db0), all strings and
    all 370+ instructions match.
-3. **`WS_LIST::f5` 91.46%.** Control flow, switch dispatch (0x202 split),
+3. **`WS_LIST::f5` closed (raw 100, 2026-12-18).** Control flow, switch dispatch (0x202 split),
    calls, comparisons, events and field offsets match; remaining diff is
    register/stack-slot coloring:
    - reference stores mouse `y` into `[esp+0x14]` (the dead `msg` home slot)
@@ -197,6 +197,31 @@ is in the `0x28434`-byte object).
 ## Next
 
 Functional identity is complete; no missing bodies/handlers/data. Further
-work would be residue-only: stack-slot/register-shape for `f5` and x87 copy
-scheduling for `LayoutArrows` (plus the two one-instruction scheduler ties in
-`Init` / `ProcessMessage`).
+work would be residue-only: x87 copy scheduling for `LayoutArrows` (plus the
+two one-instruction scheduler ties in `Init` / `ProcessMessage`).
+
+## `f5` closed and target closure record (2026-12-18)
+
+`WS_LIST::f5` is raw 100: 1879 bytes / 557 instructions, identical control flow,
+registers, stack slots, calls and field offsets. Three clean source changes
+closed it:
+
+- `long x, y;` and `long count, i;` at function scope make VC6 use the dead
+  `msg` home slot `[esp+0x14]` for `y` everywhere and the `lparam` home slot
+  `[esp+0x1c]` for `x` in every case and the shared hover scan.
+- The final `return 0;` of case 0x201 and the `return 0;` of case 0x204 use
+  `goto done;` with a shared `done: return 0;` after the hover scan, restoring
+  the reference x87-cleanup block before the common epilogue (and the 0x204
+  inline epilogue) instead of the extra cold epilogue copy.
+- In case 0x20A, `const long & visibleRows = m_visibleRows;` keeps the lvalue
+  alias for the clamp condition (`m_first + visibleRows >= m_count`) and
+  `m_count - visibleRows`, preventing C2 from canonicalizing the commutative
+  add into the one-instruction `add`; this yields the reference
+  `mov ecx,[esi+0x224]; mov ebx,[esi+0x228]; mov eax,[esi+0x21c];
+  mov edx,ecx; add edx,ebx; cmp edx,eax; jl ...` schedule.
+
+Verified after the changes: `reccmp --nolib` 18/18 Implemented, Accuracy
+**98.41%** / Progress **98.41%**, `WS_LIST::f5` 100.00%, `datacmp` 15
+variables / 0 issues, `verexp` empty, 2 vtables 100%, `.text` `0x6302` both
+sides, `blindspots` `gap-unexplained: 2 (0 with non-padding bytes)`, 0 strong
+outside-IDA starts.
