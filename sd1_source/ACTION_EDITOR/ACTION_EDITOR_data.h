@@ -2,7 +2,6 @@
 #define _ACTION_EDITOR_DATA_H_
 
 extern char * g_commands[13];
-extern dword g_unknownA064;
 extern ACTION_TYPE g_types[26];
 extern ACTION_RESOURCE g_resources[26];
 extern char aClose[6];

@@ -1,27 +1,27 @@
 # ACTION_EDITOR - reconstruction record
 
-Status: **IN PROGRESS** (2026-12-17, second pass). First pass was committed at
-`501e0ad` (Accuracy/Progress 94.94%, 47/47); the second pass is committed
-above it at **Accuracy 97.61% / Progress 97.61%**, **35 / 47** rows raw exact,
-47 / 47 implemented, all 3 vtables 100%, `datacmp` 286/0, `verexp` empty,
+Status: **IN PROGRESS** (2026-12-19, third pass). First pass was committed at
+`501e0ad` (94.94%), second pass at **97.61%**; the third pass is at
+**Accuracy 98.88% / Progress 98.88%**, **42 / 47** rows raw exact, 47 / 47
+implemented, all 3 vtables 100%, `datacmp` 285/0, `verexp` empty,
 missed-method audit clean in the module code range.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.61%**, Progress **97.61%**, Implemented **100.00% (47 / 47)** |
-| exact rows | **35 / 47** rows at 1.0; **3 / 3** vtables at 100.00%; 12 open rows below |
-| `reccmp-datacmp --all --verbose` | **286 variables, 0 issues** |
+| `reccmp --nolib` | Accuracy **98.88%**, Progress **98.88%**, Implemented **100.00% (47 / 47)** |
+| exact rows | **42 / 47** rows at 1.0; **3 / 3** vtables at 100.00%; 5 open rows below |
+| `reccmp-datacmp --all --verbose` | **285 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `ACTION_EDITOR` `0x100090c0`, `Entity` `0x100090e4`, `ACTION_IDF` `0x10009110` |
-| `.text` | ref **`0x7dbc`**, accepted/analysis **`0x7e16`** (+0x5a); `build_debug_vc6.py`: `.text 0x7e16 bytes on both sides` |
+| `.text` | ref **`0x7dbc`**, accepted/analysis **`0x7dd6`** (+0x1a); `build_debug_vc6.py`: `.text 0x7dd6 bytes on both sides` |
 | `.rdata` | ref **`0xa16`**, accepted **`0x966`** (analysis **`0x986`** from the debug-directory shift); sizes unchanged from pass 1 |
 | `.data` | ref virtual **`0x1a38`** / raw `0x2000`, ours virtual **`0x18d8`** / raw `0x2000`; module globals/strings/tables all annotated and match by name (`datacmp` 286/0); remainder is CRT/library data and literal-pool placement |
-| `.reloc` | ref **`0xa9e`**, ours **`0x91e`** (pass 1 was `0x920`) |
+| `.reloc` | ref **`0xa9e`**, ours **`0x91c`** |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, module objects `0x0b/8447` x5) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich **`LIB-DIFF`** (ref 8 entries / ours 7; 5 module `0x0b/8447` objects match; ref-only `0x0c1c7b` product 12 build 7291 x1; count diffs `0x10000` 49/48, `0xa1fe8` 48/40) |
 | target row | `tools/recon/targets.json`: `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow` (already in `501e0ad`; no target-row change in pass 2) |
-| catalogue | **47 FUNCTION**, **111 LIBRARY**, **286 GLOBAL**, **8 STRING**, **3 VTABLE** markers; `ref_inventory --check-catalogue`: exit 0, no missing module body |
+| catalogue | **47 FUNCTION**, **111 LIBRARY**, **285 GLOBAL**, **8 STRING**, **3 VTABLE** markers; `ref_inventory --check-catalogue`: exit 0, no missing module body |
 | structure audit | module range `0x10001000..0x10004c10`: only in-range unexplained span `0x10001b9d` size 3 = padding; no `code`/`unclassified`, `structure_only_strong: 0`, weak structure-only starts outside module code `0x10001ba0`, `0x10007958`; overall strong 0 |
 | `blindspots` | 158 procedures, 158 annotated at start / 0 interior-only; `gap-unexplained: 1 (0 with non-padding bytes)` (CRT); blind 0 procedures / 0 bytes; Ghidra 137 / 137 same-start / 21 IDA-only / 0 Ghidra-only |
 
@@ -40,7 +40,9 @@ of 5:
   it);
 - `action_idf.cpp` - `ACTION_IDF` (`items.idf` / `goods.idf` binary reader);
 - `action_quest.cpp` - `ACTION_QUEST_FILE` (embedded `.ql` reader);
-- `data.cpp` - all module initialized data in reference address order.
+- `0_data.cpp` - all module initialized data in reference address order. The
+  leading `0_` makes the data object link first, matching the reference `.data`
+  layout (module data starts at `0x1000a030`).
 
 Catalogue keeps the surviving PDB folded names: `0x10001040/50/60/70` folded
 Entity stubs, `0x10001080/0x100010a0/0x100041d0` scalar deleting destructors;
@@ -65,19 +67,19 @@ all 47 module markers match the current PDB (see `reccmp/annotations/ACTION_EDIT
 | 0x10001c30 | 100.00 | `ACTION_EDITOR::BuildMenu` |
 | 0x10001db0 | 100.00 | `ACTION_EDITOR::BuildActionList` |
 | 0x10002060 | 100.00 | `ACTION_EDITOR::BuildEdit` |
-| 0x10002160 | 90.86 | `ACTION_EDITOR::BuildActionContent` |
-| 0x100023b0 | 65.95 | `ACTION_EDITOR::LoadActionRecord` |
-| 0x100024c0 | 99.15 | `ACTION_EDITOR::BuildCommands` |
+| 0x10002160 | 95.63 | `ACTION_EDITOR::BuildActionContent` |
+| 0x100023b0 | 74.29 | `ACTION_EDITOR::LoadActionRecord` |
+| 0x100024c0 | 100.00 | `ACTION_EDITOR::BuildCommands` |
 | 0x10002640 | 100.00 | `ACTION_EDITOR::BuildObjects` |
-| 0x10002810 | 91.45 | `ACTION_EDITOR::FormatAction` |
+| 0x10002810 | 98.31 | `ACTION_EDITOR::FormatAction` |
 | 0x10002b00 | 100.00 | `ACTION_EDITOR::BuildWizard` |
 | 0x10002c70 | 100.00 | `ACTION_EDITOR::BuildStates` |
-| 0x10002e10 | 99.28 | `ACTION_EDITOR::BuildItems` |
+| 0x10002e10 | 100.00 | `ACTION_EDITOR::BuildItems` |
 | 0x10002fd0 | 100.00 | `ACTION_EDITOR::BuildDialogs` |
 | 0x100032d0 | 100.00 | `ACTION_EDITOR::BuildQuests` |
 | 0x100034f0 | 100.00 | `ACTION_EDITOR::BuildDialogNodes` |
-| 0x100037c0 | 99.28 | `ACTION_EDITOR::BuildDialogLinks` |
-| 0x10003b40 | 99.28 | `ACTION_EDITOR::BuildGoods` |
+| 0x100037c0 | 100.00 | `ACTION_EDITOR::BuildDialogLinks` |
+| 0x10003b40 | 100.00 | `ACTION_EDITOR::BuildGoods` |
 | 0x10003d00 | 100.00 | `ACTION_EDITOR::SaveAction` |
 | 0x10003e50 | 100.00 | `ACTION_EDITOR::DeleteActionRecord` |
 | 0x10004030 | 100.00 | `ACTION_EDITOR::CreateEdit` |
@@ -85,7 +87,7 @@ all 47 module markers match the current PDB (see `reccmp/annotations/ACTION_EDIT
 | 0x10004180 | 100.00 | `ACTION_IDF::ACTION_IDF` |
 | 0x100041d0 | 100.00 | `ACTION_IDF` scalar deleting destructor |
 | 0x10004250 | 100.00 | `ACTION_IDF::~ACTION_IDF` |
-| 0x100042c0 | 94.44 | `ACTION_IDF::Open` |
+| 0x100042c0 | 100.00 | `ACTION_IDF::Open` |
 | 0x10004390 | 100.00 | `ACTION_IDF::Close` |
 | 0x100043f0 | 100.00 | `ACTION_IDF::LoadIndex` |
 | 0x100044c0 | 100.00 | `ACTION_IDF::LoadRecord` |
@@ -94,9 +96,9 @@ all 47 module markers match the current PDB (see `reccmp/annotations/ACTION_EDIT
 | 0x10004770 | 100.00 | `ACTION_QUEST_FILE::~ACTION_QUEST_FILE` |
 | 0x100047a0 | 100.00 | `ACTION_QUEST_FILE::SetDirectory` |
 | 0x100047e0 | 100.00 | `ACTION_QUEST_FILE::Open` |
-| 0x10004890 | 90.18 | `ACTION_QUEST_FILE::LoadRecord` |
-| 0x10004a90 | 80.29 | `ACTION_QUEST_FILE::ReadHeader` |
-| 0x10004b50 | 89.04 | `ACTION_QUEST_FILE::GetRecordName` |
+| 0x10004890 | 100.00 | `ACTION_QUEST_FILE::LoadRecord` |
+| 0x10004a90 | 90.65 | `ACTION_QUEST_FILE::ReadHeader` |
+| 0x10004b50 | 100.00 | `ACTION_QUEST_FILE::GetRecordName` |
 
 ## Second-pass fixes (real structural/logic corrections)
 
@@ -196,6 +198,56 @@ all 47 module markers match the current PDB (see `reccmp/annotations/ACTION_EDIT
 - **`ACTION_EDITOR::BuildDialogLinks` 99.28**: three-instruction loop
   scheduler placement (`add esi,0x6c` / branch target) remains.
 
+## Third-pass fixes (source/annotation/layout)
+
+1. **Data object link order and alignment padding.** Renamed `data.cpp` to
+   `0_data.cpp` so the data object links first; module `.data` addresses now
+   match the reference (`g_commands` at `0x1000a030`, `g_types` at
+   `0x1000a068`, etc.). The bytes at `0x1000a064` are 8-byte alignment padding
+   before `g_types`, not a variable: removed the bogus `g_unknownA064`
+   declaration/marker (`datacmp` 285 variables / 0 issues). This closed
+   `BuildCommands` `99.15 -> 100`.
+2. **Library marker name.** Renamed the `0x10004d10` LIBRARY marker from
+   `__alloca_probe` to our PDB's `__chkstk`; closed `BuildItems` and
+   `BuildGoods` `99.28 -> 100`.
+3. **`BuildDialogLinks`** `99.28 -> 100`: moved the `entry += 108` increment
+   into the `for` increment as `++j, entry += 108`, matching the reference
+   `inc eax` then `add esi,0x6c` schedule.
+4. **`ACTION_IDF::Open`** `94.44 -> 100`: shared error-exit `goto fail` for the
+   null-handle and `ReadFile` failures lets VC6 merge their return block and
+   restore `xor eax,eax`.
+5. **`ACTION_QUEST_FILE::LoadRecord`** `90.18 -> 100`: made
+   `ACTION_QUEST_RECORD::size` and `m_dataSize` signed `int` (reference
+   `jle`), and separated the header-read `bytesRead` from the record/data
+   `recordRead` local (reference uses two `NumberOfBytesRead` slots: frame
+   `0x124`, `[esp+0x24]` first, `[esp+0x14]` later).
+6. **`ACTION_QUEST_FILE::GetRecordName`** `89.04 -> 100`: `goto fail` shared
+   error exit with `HANDLE hFile` declared before the checks.
+7. **`ACTION_QUEST_FILE::ReadHeader`** `80.29 -> 90.65`: `memcpy(m_header,
+   Buffer, 12)` restores the reference three-word copy and reload of
+   `m_header[1]`; remaining difference is return-block placement for the dead
+   `!Buffer` check and invalid handle (reference branches back to the first
+   return block; ours emits two local epilogues).
+8. **`ACTION_EDITOR::FormatAction`** `91.45 -> 98.31`: `type = m_buffer[1]`
+   before `if (used > 0)`, and `used` updated before `pos` in the `'l'`, `'s'`
+   and loop-tail cases restore the reference instruction order. Remaining 4
+   instructions are one register swap in case `'l'` (`eax`/`edx` hold
+   value/buffer in the opposite order).
+9. **`ACTION_EDITOR::BuildActionContent`** `90.86 -> 95.63`: early-return on
+   invalid `hFile`, and `dword *used = &m_used;` initialised at declaration
+   (with no inner assignment) restore the eager `push ebp` prologue/frame.
+   Remaining residue is the early `lea ebx,[esi+0x46d0]` schedule, two VAPI
+   vtable temp registers (`ebp` vs `ebx`) and branch displacements.
+10. **`ACTION_EDITOR::LoadActionRecord`** `65.95 -> 74.29`: initialising
+    `dword *used = &m_used;` at declaration moves the layout toward the
+    reference; remaining residue is shrink-wrapped `push ebp`, `current`
+    initialisation placement and precomputed `m_buffer` pointer spill.
+11. **`ACTION_EDITOR::ProcessMessage`** stays 88.39: `switch ((int)head.type)`
+    makes the upper-bound compare signed `jg` like the reference; remaining is
+    the duplicate 19-instruction mode-6/post-switch tail and associated
+    register/branch schedule. Attempts to route mode 6 through the outer tail
+    regressed the row.
+
 ## Audit notes
 
 - Module code range `0x10001000..0x10004c10`: no `code` or `unclassified`
@@ -205,7 +257,7 @@ all 47 module markers match the current PDB (see `reccmp/annotations/ACTION_EDIT
   are outside module code.
 - `ref_inventory --check-catalogue` exit 0; all 47 module bodies marked and
   all 111 library bodies marked LIBRARY in the full report.
-- `datacmp --all --verbose`: 286 variables, 0 issues (including the
+- `datacmp --all --verbose`: 285 variables, 0 issues (including the
   `m_buffer` 0x4097 layout change has the same overall class offsets).
 - All module data/string/global markers remain in `reccmp/annotations/ACTION_EDITOR.cpp`;
   no new module bodies were added (5 TUs unchanged; no new helper methods).

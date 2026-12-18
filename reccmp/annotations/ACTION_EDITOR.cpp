@@ -163,7 +163,7 @@
 // _atol
 
 // LIBRARY: ACTION_EDITOR 0x10004d10 SYMBOL
-// __alloca_probe
+// __chkstk
 
 // LIBRARY: ACTION_EDITOR 0x10004d3f SYMBOL
 // _free
@@ -481,8 +481,6 @@
 
 // GLOBAL: ACTION_EDITOR 0x1000a030
 char * g_commands[13];
-// GLOBAL: ACTION_EDITOR 0x1000a064
-dword g_unknownA064;
 // GLOBAL: ACTION_EDITOR 0x1000a068
 ACTION_TYPE g_types[26];
 // GLOBAL: ACTION_EDITOR 0x1000a138

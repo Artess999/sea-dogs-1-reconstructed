@@ -17,7 +17,6 @@ char * g_commands[13] =
     aMessageBox,
     aSet
 };
-dword g_unknownA064 = 0;
 ACTION_TYPE g_types[26] =
 {
     { aPerson, aS_16 },

@@ -59,7 +59,7 @@ struct ACTION_MESSAGE_AREA
 struct ACTION_QUEST_RECORD
 {
     dword unk_00;           // +0x000
-    dword size;             // +0x004, dynamic data length
+    int   size;             // +0x004, dynamic data length
     void * data;            // +0x008, loaded data pointer
     char  name[0x100];      // +0x00C
 };
@@ -85,7 +85,7 @@ public:
     char  m_path[0x104];            // +0x324 .. +0x427
     int   m_opened;                 // +0x428
     void *m_data;                   // +0x42C
-    dword m_dataSize;               // +0x430
+    int   m_dataSize;               // +0x430
 };
 
 // Binary IDF field and cached record layout shared by the items/goods reader.

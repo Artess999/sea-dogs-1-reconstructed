@@ -100,7 +100,7 @@ dword ACTION_EDITOR::ProcessMessage(MESSAGE * message)
     MESSAGE_HEAD head = message->head;
     byte * cursor = (byte *)&message->reserved;
 
-    switch (head.type)
+    switch ((int)head.type)
     {
     case 0x38D:
     {
@@ -445,7 +445,7 @@ long ACTION_EDITOR::BuildActionContent(char * name)
     HANDLE hFile;
     int fileSize;
     DWORD bytesRead;
-    dword * used;
+    dword * used = &m_used;
 
     if (m_contentList > 0)
         VAPI_CMD_OF(m_api)(m_api, 12, 0, m_contentList, 0);
@@ -464,30 +464,28 @@ long ACTION_EDITOR::BuildActionContent(char * name)
         strcat(FileName, ".act");
         hFile = CreateFileA(FileName, GENERIC_READ, FILE_SHARE_READ, NULL,
                             OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
-        if (hFile != INVALID_HANDLE_VALUE)
+        if (hFile == INVALID_HANDLE_VALUE)
+            return m_contentList;
+        fileSize = (int)GetFileSize(hFile, NULL);
+        if (fileSize != -1)
         {
-            fileSize = (int)GetFileSize(hFile, NULL);
-            if (fileSize != -1)
+            if (fileSize > 0)
             {
-                if (fileSize > 0)
+                do
                 {
-                    used = &m_used;
-                    do
-                    {
-                        ReadFile(hFile, used, 4, &bytesRead, NULL);
-                        ReadFile(hFile, m_buffer, *used, &bytesRead, NULL);
-                        fileSize += -4 - (int)*used;
-                        char * text = FormatAction();
-                        (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_contentList,
-                                               m_04, g_fmtS_contentItem,
-                                               strlen(text) + 1, text);
-                    }
-                    while (fileSize > 0);
+                    ReadFile(hFile, used, 4, &bytesRead, NULL);
+                    ReadFile(hFile, m_buffer, *used, &bytesRead, NULL);
+                    fileSize += -4 - (int)*used;
+                    char * text = FormatAction();
+                    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_contentList,
+                                           m_04, g_fmtS_contentItem,
+                                           strlen(text) + 1, text);
                 }
-                m_used = 0;
+                while (fileSize > 0);
             }
-            CloseHandle(hFile);
+            m_used = 0;
         }
+        CloseHandle(hFile);
     }
     return m_contentList;
 }
@@ -499,7 +497,7 @@ void ACTION_EDITOR::LoadActionRecord(char * name, int index)
     DWORD bytesRead;
     int size;
     int current = 0;
-    dword * used;
+    dword * used = &m_used;
 
     if (name)
     {
@@ -515,7 +513,6 @@ void ACTION_EDITOR::LoadActionRecord(char * name, int index)
             {
                 if (size > 0)
                 {
-                    used = &m_used;
                     while (1)
                     {
                         ReadFile(hFile, used, 4, &bytesRead, NULL);
@@ -827,14 +824,13 @@ void ACTION_EDITOR::BuildDialogLinks()
                         ReadFile(h, record, 0x894, &bytesRead, NULL);
                         if (strcmp((char *)(record + 4), linkName) == 0)
                         {
-                            char * entry = (char *)(record + 0x50);
                             for (int j = 0; j < (int)*(dword *)record; ++j)
                             {
+                                char * entry = (char *)(record + 0x50) + j * 108;
                                 (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_rightList,
                                                        m_04, aS_42,
                                                        strlen(entry) + 1,
                                                        entry);
-                                entry += 108;
                             }
                         }
                     }
@@ -907,9 +903,9 @@ char * ACTION_EDITOR::FormatAction()
         }
     }
 
+    type = m_buffer[1];
     if (used > 0)
     {
-        type = m_buffer[1];
         do
         {
             fieldIndex = 0;
@@ -928,8 +924,8 @@ char * ACTION_EDITOR::FormatAction()
                 case 'l':
                     wsprintfA(buf, aD, *(dword *)(m_buffer + pos));
                     strcat(g_fileName, buf);
-                    pos += 4;
                     used -= 4;
+                    pos += 4;
                     break;
                 case 's':
                     if ((int)m_used > 7)
@@ -938,8 +934,8 @@ char * ACTION_EDITOR::FormatAction()
                         pos += 4;
                         wsprintfA(buf, aS_14, (char *)(m_buffer + pos));
                         strcat(g_fileName, buf);
-                        pos += len;
                         used += -4 - (int)len;
+                        pos += len;
                     }
                     break;
                 }
@@ -950,8 +946,8 @@ char * ACTION_EDITOR::FormatAction()
             type = m_buffer[pos];
             wsprintfA(buf, aS_15, g_types[type].name);
             strcat(g_fileName, buf);
-            ++pos;
             --used;
+            ++pos;
         }
         while (used > 0);
     }

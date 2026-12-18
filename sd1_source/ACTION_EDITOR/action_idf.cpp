@@ -38,12 +38,12 @@ BOOL ACTION_IDF::Open(const char * filename)
     if (m_hFile == INVALID_HANDLE_VALUE)
         return 0;
     if (!m_hFile)
-        return 0;
+        goto fail;
 
     SetFilePointer(m_hFile, 0, NULL, FILE_BEGIN);
     DWORD bytesRead;
     if (!ReadFile(m_hFile, &m_header0, 12, &bytesRead, NULL))
-        return 0;
+        goto fail;
     if (!LoadIndex())
         return 0;
 
@@ -52,6 +52,8 @@ BOOL ACTION_IDF::Open(const char * filename)
     m_cacheCount = 0;
     m_cacheNext = 0;
     return 1;
+fail:
+    return 0;
 }
 
 void ACTION_IDF::Close()

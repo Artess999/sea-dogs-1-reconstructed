@@ -54,6 +54,7 @@ int ACTION_QUEST_FILE::LoadRecord(int index)
     dword header[3];
     ACTION_QUEST_RECORD record;
     DWORD bytesRead;
+    DWORD recordRead;
     HANDLE hFile;
 
     if (!m_opened)
@@ -84,7 +85,7 @@ int ACTION_QUEST_FILE::LoadRecord(int index)
     SetFilePointer(hFile, 12, NULL, FILE_BEGIN);
     for (int i = 0; i < (int)header[1]; ++i)
     {
-        if (!ReadFile(hFile, &record, 0x10C, &bytesRead, NULL))
+        if (!ReadFile(hFile, &record, 0x10C, &recordRead, NULL))
         {
             CloseHandle(hFile);
             return 0;
@@ -105,7 +106,7 @@ int ACTION_QUEST_FILE::LoadRecord(int index)
                     return 0;
                 }
             }
-            if (!ReadFile(hFile, m_data, m_record.size, &bytesRead, NULL))
+            if (!ReadFile(hFile, m_data, m_record.size, &recordRead, NULL))
             {
                 CloseHandle(hFile);
                 return 0;
@@ -140,9 +141,7 @@ int ACTION_QUEST_FILE::ReadHeader()
         return 0;
     }
     CloseHandle(hFile);
-    m_header[0] = Buffer[0];
-    m_header[1] = Buffer[1];
-    m_header[2] = Buffer[2];
+    memcpy(m_header, Buffer, 12);
     return (int)m_header[1];
 }
 
@@ -150,16 +149,17 @@ const char * ACTION_QUEST_FILE::GetRecordName(int index)
 {
     dword Buffer[3];
     DWORD bytesRead;
+    HANDLE hFile;
 
     if (!m_opened)
         return 0;
     if (!Buffer)
-        return 0;
+        goto fail;
     wsprintfA(m_path, aSS_1, m_dir, m_file);
-    HANDLE hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL,
-                               OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL,
+                        OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
-        return 0;
+        goto fail;
     if (!ReadFile(hFile, Buffer, 12, &bytesRead, NULL))
     {
         CloseHandle(hFile);
@@ -167,6 +167,8 @@ const char * ACTION_QUEST_FILE::GetRecordName(int index)
     }
     CloseHandle(hFile);
     if (!LoadRecord(index))
-        return 0;
+        goto fail;
     return m_record.name;
+fail:
+    return 0;
 }
