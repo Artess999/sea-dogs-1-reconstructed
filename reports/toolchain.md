@@ -17,7 +17,7 @@ exist yet, so only the reference side is measured.
 
 | target | verdict | ref compiler | ref entries | ours entries | ref-only | ours-only | count diffs (ref/ours) |
 |---|---|---|---:|---:|---|---|---|
-| `ABORDAGE_LOADER` | COUNT-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 8 | - | - | 0x10000 63/53, 0xe1c83 17/18, 0x131f62 7/5 |
+| `ABORDAGE_LOADER` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 8 | 8 | - | - | 0x10000 63/71, 0xe1c83 17/18 |
 | `ACTION_EDITOR` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 49/48, 0xa1fe8 48/40, 0xc1c7b 1/0 |
 | `ADDRESS_MAKER` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 43/42, 0xa1fe8 48/39, 0xc1c7b 1/0, 0xe1c83 11/10 |
 | `AlphaBlender` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |

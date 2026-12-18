@@ -35,6 +35,27 @@ extern int _commode;
 extern int _days;
 extern int _tzname;
 extern int _HUGE;
+
+__declspec(dllimport) void __stdcall Sleep(unsigned long);
+__declspec(dllimport) unsigned long __stdcall GetCurrentThreadId(void);
+__declspec(dllimport) unsigned long __stdcall GetCurrentProcessId(void);
+__declspec(dllimport) int __stdcall QueryPerformanceCounter(void *);
+__declspec(dllimport) int __stdcall QueryPerformanceFrequency(void *);
+__declspec(dllimport) void __stdcall GetSystemTime(void *);
+__declspec(dllimport) void __stdcall GetLocalTime(void *);
+__declspec(dllimport) void __stdcall GetSystemTimeAsFileTime(void *);
+__declspec(dllimport) int __stdcall SystemTimeToFileTime(void *, void *);
+__declspec(dllimport) int __stdcall FileTimeToSystemTime(void *, void *);
+__declspec(dllimport) long __stdcall InterlockedIncrement(long *);
+__declspec(dllimport) long __stdcall InterlockedDecrement(long *);
+__declspec(dllimport) long __stdcall InterlockedExchange(long *, long);
+__declspec(dllimport) unsigned long __stdcall TlsAlloc(void);
+__declspec(dllimport) int __stdcall TlsFree(unsigned long);
+__declspec(dllimport) void *__stdcall TlsGetValue(unsigned long);
+__declspec(dllimport) int __stdcall TlsSetValue(unsigned long, void *);
+
+__declspec(dllimport) int __stdcall GetDeviceCaps(void *, int);
+__declspec(dllimport) void *__stdcall GetStockObject(int);
 }
 
 int ABORDAGE_Closure_CRT(const char *a, const char *b)
@@ -46,5 +67,24 @@ int ABORDAGE_Closure_CRT(const char *a, const char *b)
     total += _seterrormode(0);
     total += _fileinfo + _fmode + _charmax + __lc_id + _sys_nerr;
     total += _tls_index + _commode + _days + _tzname + _HUGE;
+    return total;
+}
+
+int ABORDAGE_Closure_Win32(void *p, long *lp)
+{
+    Sleep(1);
+    GetSystemTime(p);
+    GetLocalTime(p);
+    GetSystemTimeAsFileTime(p);
+    SystemTimeToFileTime(p, p);
+    FileTimeToSystemTime(p, p);
+    TlsGetValue(0);
+    GetStockObject(0);
+    int total = (int)GetCurrentThreadId() + (int)GetCurrentProcessId();
+    total += QueryPerformanceCounter(p) + QueryPerformanceFrequency(p);
+    total += InterlockedIncrement(lp) + InterlockedDecrement(lp);
+    total += (int)InterlockedExchange(lp, 0);
+    total += (int)TlsAlloc() + TlsFree(0) + TlsSetValue(0, p);
+    total += GetDeviceCaps(p, 0);
     return total;
 }
