@@ -10,7 +10,7 @@
 // FUNCTION: cam_twn 0x10001050 SYMBOL
 // ?Init@Entity@@UAEKPAX@Z
 // FUNCTION: cam_twn 0x10001060 SYMBOL
-// ?CreateState@Entity@@UAEKKK@Z
+// ?f4@Entity@@UAEKKK@Z
 // FUNCTION: cam_twn 0x10001070 SYMBOL
 // ?LoadState@Entity@@UAEKK@Z
 // FUNCTION: cam_twn 0x10001080 SYMBOL

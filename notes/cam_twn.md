@@ -259,3 +259,8 @@ unclassified or padding span); all 38 spans are CRT/library at or above
   b_cam_twn RTTI descriptors and before the CRT closure as in the reference;
   `.PAD` is not a hand-written dummy string but the real compiler-generated
   type descriptor for the restored `catch (char *)` handlers.
+
+## Missing CRT code closure restored (2026-12-18)
+
+`tools/recon/targets.json` passes `/INCLUDE:` for the 15 LIBC.LIB members missing from our `.text` (dosmap, calloc, llmul, llshl, ulldiv, ullrem, close, commit, lseek, write, _file, _freebuf, closeall, fclose, fflush). Module code is unchanged; `.text` is now `0x71ca` vs ref `0x71ba`; no reference code member is absent; imports are identical to ref. ICF folded `?CreateState@Entity` at marker `0x10001060` to the PDB survivor `?f4@Entity`; row count/accuracy and vtables are restored (`reccmp` 88.12 / 21/21). Remaining Rich difference is COUNT-DIFF data-only closure counts (`0x10000` 50/48, `0xa1fe8` 66/53).
+

@@ -151,7 +151,7 @@
     ],
     "libs": [],
     "cflags": ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob1", "/Gs", "/Gy", "/Ow"],
-    "ldflags": []
+    "ldflags": ["/INCLUDE:__dosmaperr", "/INCLUDE:_calloc", "/INCLUDE:__allmul", "/INCLUDE:__allshl", "/INCLUDE:__aulldiv", "/INCLUDE:__aullrem", "/INCLUDE:__close", "/INCLUDE:__commit", "/INCLUDE:__lseek", "/INCLUDE:__write", "/INCLUDE:__iob", "/INCLUDE:__freebuf", "/INCLUDE:__fcloseall", "/INCLUDE:_fclose", "/INCLUDE:_fflush"]
   },
   "CAMERA_FOLLOW": {
     "kind": "dll",
@@ -942,12 +942,8 @@
       "MESSAGE_TERMINAL_EXPORTS"
     ],
     "libs": [],
-    "cflags": [
-      "/GX"
-    ],
-    "ldflags": [
-      "/MAP"
-    ]
+    "cflags": ["/MT", "/GX"],
+    "ldflags": ["/MAP", "/INCLUDE:__dosmaperr", "/INCLUDE:__allshl", "/INCLUDE:__close", "/INCLUDE:__commit", "/INCLUDE:__lseek", "/INCLUDE:__write", "/INCLUDE:__iob", "/INCLUDE:__freebuf", "/INCLUDE:__fcloseall", "/INCLUDE:_fclose", "/INCLUDE:_fflush"]
   },
   "MODEL": {
     "kind": "dll",
