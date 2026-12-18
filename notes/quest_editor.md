@@ -1,0 +1,149 @@
+# QUEST_EDITOR - reconstruction record
+
+Status: **IN PROGRESS** (first pass complete). All 49 module bodies are
+implemented and matched; remaining rows are compiler tie-breaks only (listed
+below). Accuracy/Progress **97.40%**, 36 / 49 function rows raw exact, 3 / 3
+vtables 100%, `datacmp` 314/0, `verexp` empty, missed-method audit clean in
+the module code range.
+
+## Numbers
+
+| run | value |
+|---|---|
+| `reccmp --nolib` | Accuracy **97.40%**, Progress **97.40%**, Implemented **100.00% (49 / 49)** |
+| exact rows | **36 / 49** rows at 1.0; **3 / 3** vtables at 100.00%; 13 open rows below |
+| `reccmp-datacmp --all --verbose` | **314 variables, 0 issues** |
+| `reccmp-verexp` | empty (exit 0) |
+| `reccmp-vtable` | **3 tables, 100%**: `QUEST_EDITOR`, `Entity`, `QUEST_IDF` |
+| `.text` | ref **`0x895c`**, accepted/analysis **`0x89e6`** (+0x8a); `build_debug_vc6.py`: `.text 0x89e6 bytes on both sides` |
+| `.rdata` | ref **`0xa25`**, accepted **`0x975`** (analysis **`0x9a5`** from debug-directory shift) |
+| `.data` | ref virtual **`0x2078`** / raw `0x2000`, ours virtual **`0x1f18`** / raw `0x2000`; 314 module globals/strings/tables annotated and match by name; remainder is CRT/library data and literal-pool placement |
+| `.reloc` | ref **`0xb00`**, ours **`0xa42`** |
+| toolchain | VS6 **SP3** (`C2` 12.00.8447, module objects `0x0b/8447` x5) + RTM `VC98\LIB`, `/ML`; Rich **`LIB-DIFF`** (ref 8 entries / ours 7; 5 module `0x0b/8447` objects match; ref-only `0x0c1c7b` product 12 build 7291 x1; count diffs `0x10000` 50/49, `0xa1fe8` 51/43) |
+| target row | `tools/recon/targets.json`: `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow` (matching ACTION_EDITOR / CHARACTER_EDITOR) |
+| catalogue | **49 FUNCTION**, **117 LIBRARY**, **314 GLOBAL**, **1 STRING**, **3 VTABLE** markers; `ref_inventory --check-catalogue`: exit 0, no missing module body |
+| structure audit | module range `0x10001000..0x100052bf`: no `code`/`unclassified` span and no strong structure-only start; all in-range unexplained spans are padding or data; `structure_only_strong: 0`, weak structure-only starts outside module code `0x10002430`, `0x100084f8` (jump tables); overall code span `0x10009609` is CRT (`__except_handler3` region) |
+| `blindspots` | 166 procedures, 166 annotated at start / 0 interior-only; `gap-unexplained: 2 (0 with non-padding bytes)` (CRT); blind 0 procedures / 0 bytes; Ghidra 140 / 140 same-start / 26 IDA-only / 0 Ghidra-only |
+
+## Inventory and catalogue
+
+`ref_inventory.py --target QUEST_EDITOR` reports **166** bodies: **49 module**,
+**151 library** (14 `unknown` by the tool's first-pass classifier; all 49
+module bodies are marked FUNCTION). Export `0x100015c0`
+(`?CreateEntity@@YAPAVEntity@@PAD@Z`). Module prefix is
+`0x10001000..0x100052bf`.
+
+Five code/data translation units, matching the reference Rich `0x0b/8447` count
+of 5:
+- `QUEST_EDITOR.cpp` - export, entity methods, `QUEST_EDITOR` init/realize/
+  message loop;
+- `quest_ui.cpp` - UI builders, quest/dialog/item/goods/rank lists,
+  `FormatContent`;
+- `quest_idf.cpp` - `QUEST_IDF` binary reader;
+- `quest_file.cpp` - `QUEST_FILE` embedded `.ql` reader/writer;
+- `data.cpp` - all module initialized data in reference address order
+  (`g_commands`, `g_types`, `g_resources`, `g_questTypes`, `g_ranks`,
+  `g_menuStrings`, `g_record`, `g_widget`, `g_textBuffer`, `g_questFile`, and
+  the reference string literals).
+
+Catalogue keeps the surviving PDB folded names for the ICF Entity stubs
+(`?Realize@Entity@@UAEKK@Z`, `?Init@Entity@@UAEKPAX@Z`,
+`?CreateState@Entity@@UAEKKK@Z`, `?f5@Entity@@UAEKKKK@Z`,
+`??_GEntity@@UAEPAXI@Z`). `BuildQuests` is `void`; `.ql` at `0x1000b6c0` is
+annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
+
+### Function map (reference address, current row)
+
+| ref address | row | body / catalogue symbol |
+|---|---:|---|
+| 0x10001000 | 100.00 | `QUEST_IDF::QUEST_IDF` |
+| 0x10001050 | 100.00 | `QUEST_IDF` scalar deleting destructor |
+| 0x100010d0 | 100.00 | `QUEST_IDF::~QUEST_IDF` |
+| 0x10001140 | 94.44 | `QUEST_IDF::Open` |
+| 0x10001210 | 100.00 | `QUEST_IDF::Close` |
+| 0x10001270 | 100.00 | `QUEST_IDF::LoadIndex` |
+| 0x10001340 | 100.00 | `QUEST_IDF::LoadRecord` |
+| 0x10001520 | 100.00 | `QUEST_IDF::GetField` |
+| 0x10001590 | 100.00 | `$CRT_CPP_Initializer(1)` |
+| 0x100015b0 | 100.00 | `$CRT_CPP_Initializer(2)` |
+| 0x100015c0 | 100.00 | `CreateEntity` |
+| 0x100015e0 | 100.00 | folded Entity `ProcessMessage` |
+| 0x100015f0 | 100.00 | folded Entity `Init` |
+| 0x10001600 | 100.00 | folded Entity `f4` |
+| 0x10001610 | 100.00 | folded Entity `f5` |
+| 0x10001620 | 100.00 | Entity scalar deleting destructor |
+| 0x10001640 | 92.63 | `QUEST_EDITOR::Init` |
+| 0x10001900 | 100.00 | `QUEST_EDITOR::Realize` |
+| 0x10001910 | 100.00 | `QUEST_EDITOR::f5` |
+| 0x10001950 | 84.39 | `QUEST_EDITOR::ProcessMessage` |
+| 0x100024c0 | 100.00 | `QUEST_EDITOR::f4` |
+| 0x100024d0 | 100.00 | `QUEST_EDITOR::BuildMenu` |
+| 0x10002650 | 100.00 | `QUEST_EDITOR::BuildList` |
+| 0x10002930 | 100.00 | `QUEST_EDITOR::BuildEdit` |
+| 0x10002a30 | 100.00 | `QUEST_EDITOR::BuildContent` |
+| 0x10002d20 | 100.00 | `QUEST_EDITOR::LoadContent` |
+| 0x10003070 | 100.00 | `QUEST_EDITOR::BuildQuestTypes` |
+| 0x100031f0 | 100.00 | `QUEST_EDITOR::BuildObjects` |
+| 0x100033c0 | 91.45 | `QUEST_EDITOR::FormatContent` |
+| 0x100036b0 | 100.00 | `QUEST_EDITOR::BuildWizard` |
+| 0x10003820 | 99.28 | `QUEST_EDITOR::BuildItems` |
+| 0x100039e0 | 100.00 | `QUEST_EDITOR::BuildDialogs` |
+| 0x10003ce0 | 99.28 | `QUEST_EDITOR::BuildGoods` |
+| 0x10003ea0 | 100.00 | `QUEST_EDITOR::CreateEdit` |
+| 0x10003f80 | 100.00 | `QUEST_EDITOR::BuildQuests` |
+| 0x10004130 | 99.60 | `QUEST_EDITOR::BuildRanks` |
+| 0x100042c0 | 100.00 | `QUEST_FILE::QUEST_FILE` |
+| 0x10004320 | 100.00 | `QUEST_FILE::~QUEST_FILE` |
+| 0x10004350 | 100.00 | `QUEST_FILE::SetDirectory` |
+| 0x10004390 | 95.24 | `QUEST_FILE::Create` |
+| 0x100044c0 | 100.00 | `QUEST_FILE::Open` |
+| 0x10004570 | 90.63 | `QUEST_FILE::SaveRecord` |
+| 0x10004760 | 78.76 | `QUEST_FILE::DeleteRecord` |
+| 0x10004b30 | 77.76 | `QUEST_FILE::ReplaceRecord` |
+| 0x10004f10 | 100.00 | `QUEST_FILE::LoadRecord` |
+| 0x10005110 | 100.00 | `QUEST_FILE::GetIndex` |
+| 0x10005120 | 100.00 | `QUEST_FILE::Load` |
+| 0x10005140 | 80.29 | `QUEST_FILE::ReadHeader` |
+| 0x10005200 | 89.04 | `QUEST_FILE::GetRecordName` |
+
+## Residues (compiler tie-breaks only, all logic present)
+
+- **`QUEST_IDF::Open` 94.44**: identical open/read/index flow; residue is the
+  shared early-return epilogue layout (reference shares one epilogue, our VC6
+  emits a local epilogue plus the shared zero return). Same residue as
+  `ACTION_IDF::Open` (94.44).
+- **`QUEST_EDITOR::Init` 92.63**: field stores/rect assignments match; residue
+  is FPU expression scheduling (`m_lineHeight` kept on the x87 stack across the
+  rect0/rect2/rect3 stores in the reference vs reloaded for `rect3.top`) and
+  the constant zero store for `m_used` (`xor eax,eax` reuse). All rectangle
+  values and the `m_used=0` store are present.
+- **`QUEST_EDITOR::ProcessMessage` 84.39**: every case, handler, callback and
+  message cursor offset matches. Residue: jump-table/block layout for switch
+  cases (the reference tail-duplicates `BuildWizard` + format lookup in one
+  right-mode case), register/statement order in a few case bodies
+  (`g_record.size/data/m_editMode` stores, `m_fieldIndex` increment scheduling),
+  and the `m_hmenu` switch epilogue layout. No missing statements.
+- **`QUEST_EDITOR::FormatContent` 91.45**: same control flow, same output
+  strings and same `used`/`pos` arithmetic. Residue: `pos` (`ebx`) and `used`
+  stack-slot move order inside `case 'l'` / `case 's'` and the loop tail;
+  register/scheduling tie-break only.
+- **`QUEST_EDITOR::BuildItems` / `BuildGoods` 99.28**, **`BuildRanks` 99.60**:
+  same residue as ACTION_EDITOR's sibling builders (compiler `__chkstk` /
+  `OFFSET1` render difference in the IDF loop).
+- **`QUEST_FILE::Create` 95.24**: same calls and WriteFile block; residue is
+  one register assignment (`ecx`/`edx`) around the `WriteFile` arguments.
+- **`QUEST_FILE::SaveRecord` 90.63**: full read/increment/append/write-header
+  path present; residue is duplicated failure epilogues vs the reference's
+  shared `CloseHandle+return 0` block and loop-local register roles.
+- **`QUEST_FILE::DeleteRecord` 78.76** / **`ReplaceRecord` 77.76**: full
+  read-all / recreate / copy-or-replace / header-update path present. Residue:
+  duplicated early-return epilogues vs shared epilogue, register roles in the
+  record copy loop and 4-byte stack-slot ordering (frame `0x130`/`0x12c`
+  differences in the reference). No missing branch or statement.
+- **`QUEST_FILE::ReadHeader` 80.29** / **`GetRecordName` 89.04**: all guards,
+  file open/read/close, header copy and `LoadRecord` call present. Residue:
+  the reference shares early `return 0` epilogues and lays out the dead
+  `if (!Buffer)` guard jump backwards; our compiler emits local epilogues.
+  Same residue as ACTION_EDITOR (80.29 / 89.04). `LoadRecord` is 100.00 in
+  QUEST (two DWORD counters + signed size compare); the remaining
+  `ReadHeader` header copy register order is part of the same tie-break.
