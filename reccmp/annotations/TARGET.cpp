@@ -463,8 +463,8 @@
 
 // Data: local path helper literals and dead format strings.
 
-// GLOBAL: TARGET 0x1000e040
-char g_slash[2];
+// STRING: TARGET 0x1000e040
+// "\\"
 // GLOBAL: TARGET 0x1000e044
 char g_interfaceFormat[36];
 // GLOBAL: TARGET 0x1000e068

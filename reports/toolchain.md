@@ -17,12 +17,12 @@ exist yet, so only the reference side is measured.
 
 | target | verdict | ref compiler | ref entries | ours entries | ref-only | ours-only | count diffs (ref/ours) |
 |---|---|---|---:|---:|---|---|---|
-| `ABORDAGE_LOADER` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 63/50, 0xa1fe8 81/65, 0xb20ff 14/6, 0xc1c7b 3/0, 0xe1c83 17/16, 0x131f62 7/5 |
+| `ABORDAGE_LOADER` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 63/50, 0xa1fe8 81/65, 0xb20ff 14/6, 0xc1c7b 3/0, 0x131f62 7/5 |
 | `ACTION_EDITOR` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 49/48, 0xa1fe8 48/40, 0xc1c7b 1/0 |
-| `ADDRESS_MAKER` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 43/42, 0xa1fe8 48/39, 0xc1c7b 1/0, 0xe1c83 11/10 |
+| `ADDRESS_MAKER` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 43/42, 0xa1fe8 48/39, 0xc1c7b 1/0 |
 | `AlphaBlender` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `animal` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
-| `BALLISTIC` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 43/39, 0xa1fe8 46/43, 0xc1c7b 1/0, 0xe1c83 11/9 |
+| `BALLISTIC` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 43/39, 0xa1fe8 46/43, 0xc1c7b 1/0 |
 | `Binokular` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `Blood` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0xc1c7b 1/0 |
 | `Boarding` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
@@ -36,10 +36,10 @@ exist yet, so only the reference side is measured.
 | `coordinator` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `CORE` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `DAMAGE` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
-| `DemoLogic` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 9 | 7 | 0x606c7, 0xc1c7b | - | 0x10000 50/49, 0x606c7 1/0, 0xc1c7b 1/0, 0xe1c83 15/14, 0x131f62 5/3 |
+| `DemoLogic` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 9 | 7 | 0x606c7, 0xc1c7b | - | 0x10000 50/49, 0x606c7 1/0, 0xc1c7b 1/0, 0x131f62 5/3 |
 | `DIALOG_EDITOR` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 48/42, 0xa1fe8 46/39, 0xc1c7b 1/0 |
-| `DIALOG_TERMINAL` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 52/50, 0xa1fe8 73/64, 0xc1c7b 1/0, 0xe1c83 18/17 |
-| `drunkard` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 48/47, 0xa1fe8 68/65, 0xc1c7b 1/0, 0xe1c83 15/14 |
+| `DIALOG_TERMINAL` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 52/50, 0xa1fe8 73/64, 0xc1c7b 1/0 |
+| `drunkard` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 48/47, 0xa1fe8 68/65, 0xc1c7b 1/0 |
 | `exp_piece` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `EXPLOSION` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `EXPLOSION_X` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
@@ -56,19 +56,19 @@ exist yet, so only the reference side is measured.
 | `Fish` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `FLAG` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `Fly` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
-| `FORT` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 45/44, 0xc1c7b 1/0, 0xe1c83 13/11, 0x131f62 5/3 |
-| `FORT_CANNON` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 49/46, 0xa1fe8 70/63, 0xc1c7b 1/0, 0xe1c83 21/18, 0x131f62 5/3 |
+| `FORT` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 45/44, 0xc1c7b 1/0, 0x131f62 5/3 |
+| `FORT_CANNON` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 49/46, 0xa1fe8 70/63, 0xc1c7b 1/0, 0x131f62 5/3 |
 | `FOUNTAIN` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `INTRODUCTION` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `INTRODUCTION_NEW` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
-| `ISLAND` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 50/48, 0xa1fe8 68/58, 0xc1c7b 1/0, 0xe1c83 16/14, 0x131f62 7/5 |
+| `ISLAND` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 50/48, 0xa1fe8 68/58, 0xc1c7b 1/0, 0x131f62 7/5 |
 | `ITEM` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `l_flare` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
-| `land_sector` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 60/56, 0xa1fe8 80/79, 0xb20ff 5/7, 0xc1c7b 1/0, 0xe1c83 18/19 |
+| `land_sector` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 60/56, 0xa1fe8 80/79, 0xb20ff 5/7, 0xc1c7b 1/0 |
 | `Lightning` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `Linker` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `Make_Light` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
-| `MAN` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 50/48, 0xa1fe8 77/74, 0xc1c7b 1/0, 0xe1c83 15/14 |
+| `MAN` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 50/48, 0xa1fe8 77/74, 0xc1c7b 1/0 |
 | `MAP` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `Marker` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `MENU` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
@@ -77,26 +77,26 @@ exist yet, so only the reference side is measured.
 | `MODULE_LOADER` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | 0xa1fe8 39/43 |
 | `NAVIGATOR` | no-build | 0x0a/8168, 0x0b/8168 | 7 |  |  |  |  |
 | `nsea` | no-build | 0x0a/8168, 0x0b/8168+8447 | 7 |  |  |  |  |
-| `PLANE` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 46/45, 0xa1fe8 68/60, 0xc1c7b 1/0, 0xe1c83 15/12, 0x131f62 5/3 |
+| `PLANE` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 46/45, 0xa1fe8 68/60, 0xc1c7b 1/0, 0x131f62 5/3 |
 | `PLAYER` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 7 | 6 | 0xc1c7b | - | 0x10000 39/38, 0xa1fe8 39/43, 0xb1fe8 2/1, 0xc1c7b 1/0, 0x131f62 5/3 |
 | `QUEST_EDITOR` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 50/49, 0xa1fe8 51/43, 0xc1c7b 1/0 |
 | `Rain` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `RANSACK` | no-build | 0x0a/8168, 0x0b/8168 | 7 |  |  |  |  |
 | `SAIL` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `sea` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
-| `sea_sector` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 47/46, 0xc1c7b 1/0, 0xe1c83 13/11, 0x131f62 5/3 |
+| `sea_sector` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 47/46, 0xc1c7b 1/0, 0x131f62 5/3 |
 | `SHADER` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `Shadow` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `shelf` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `SHIP` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
-| `SKIP_TIME` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 48/47, 0xa1fe8 69/60, 0xb20ff 4/6, 0xc1c7b 2/0, 0xe1c83 15/13, 0x131f62 5/3 |
+| `SKIP_TIME` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 48/47, 0xa1fe8 69/60, 0xb20ff 4/6, 0xc1c7b 2/0, 0x131f62 5/3 |
 | `sky` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `Smoke` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `SPYGLASS` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `SQUAD_CONTROL` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `STATUS` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `SUN` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
-| `tacticlogic` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0xa1fe8 75/71, 0xc1c7b 1/0, 0xe1c83 14/12 |
+| `tacticlogic` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0xa1fe8 75/71, 0xc1c7b 1/0 |
 | `TARGET` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 53/51, 0xa1fe8 81/76, 0xc1c7b 2/0 |
 | `TOOLS_LAUNCHER` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `TOOLS_SHIPEDITOR` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 54/53, 0xa1fe8 91/86, 0xc1c7b 2/0, 0x131f62 5/3 |
@@ -118,7 +118,7 @@ exist yet, so only the reference side is measured.
 | `WS_VCHECK` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `WS_VMENU` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `WS_VRADIO` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
-| `WSPOPUP` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 61/51, 0xa1fe8 85/70, 0xc1c7b 2/0, 0xe1c83 16/15 |
+| `WSPOPUP` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 61/51, 0xa1fe8 85/70, 0xc1c7b 2/0 |
 | `XWINDOWS` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `zombi` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 49/48, 0xa1fe8 77/74, 0xc1c7b 1/0 |
 | `ENGINE` | no-build | 0x0a/8168, 0x0b/8168 | 10 |  |  |  |  |

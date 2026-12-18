@@ -3,7 +3,6 @@
 #include <string.h>
 #include "TARGET.h"
 
-char g_slash[2] = "\\";
 char g_interfaceFormat[] =
     "RESOURCE\\TEXTS\\%s\\INI\\interface.ini";
 char g_hashA[4] = "#";
@@ -109,7 +108,7 @@ TARGET_PATH::TARGET_PATH(const char * a2, const char * a3,
                          const char * a4)
 {
     GetCurrentDirectoryA(0xFF, m_dir);
-    memcpy(&m_dir[strlen(m_dir)], g_slash, 2);
+    strcat(m_dir, "\\");
 
     if (a3)
         strcat(m_dir, a3);
