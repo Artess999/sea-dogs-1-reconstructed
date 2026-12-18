@@ -4,16 +4,16 @@ Status: **IN PROGRESS** (2026-12-19, third pass). First pass complete:
 **42/42** catalogued module bodies implemented and matched
 (`Implemented == function_count`); `datacmp` **7 variables / 0 issues**;
 `verexp` empty; all five vtables **100%**; PE structural missed-method audit
-clean in the module code range. **39 / 42** function rows are exact 100%;
-the remaining 3 rows are compiler/layout/CRT residues with every
-reference call, branch, field offset, string and store present.
+clean in the module code range. **40 / 42** function rows are exact 100%;
+the remaining 2 rows are compiler/layout residues with every reference
+call, branch, field offset, string and store present.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.38%**, Progress **99.38%**, Implemented **42 / 42** (`function_count` 42) |
-| exact rows | **39 / 42** function rows at 100%; 5 / 5 vtables 100%; 3 open rows listed below |
+| `reccmp --nolib` | Accuracy **99.41%**, Progress **99.41%**, Implemented **42 / 42** (`function_count` 42) |
+| exact rows | **40 / 42** function rows at 100%; 5 / 5 vtables 100%; 2 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **7 variables, 0 issues**, all MATCH: `g_fantoms_005` (`0.05f`), `g_fantoms_9` (`9.0f`), `g_fantoms_12` (`12.0f`), `g_fantoms_1p5` (`1.5f`), `g_zero` (`"0"`), `__adjust_fdiv`, `__pRawDllMain` |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `Entity`, `FANTOMS`, `IDF`, `FantomCargo`, `FantomShip` |
@@ -170,7 +170,20 @@ GLOBAL markers), plus `LIBRARY` markers for `__CRT_INIT@12` and
   aligns the early stack slots, but VC6 then reallocates registers and
   reccmp falls to 77.26%; reverted. The row remains a pointer-setup/stack
   layout residue (frame `0x288` vs ref `0x284`, -0x10 instructions).
-- Verification of this pass: reccmp **99.38 / 99.38**, 42/42; `datacmp`
+- **CRT startup annotation**: `__DllMainCRTStartup@12` **98.63 -> 100.00%**.
+  The `cmp dword ptr [x], 0` operand at reference `0x1000e40c` is actually
+  the dllcrt0 `.bss` static `___proc_attached`, not `__adjust_fdiv`. The
+  real reference `__adjust_fdiv` is `0x1000e408` (proved by `__fpmath` at
+  `0x10005085` writing there; `fpinit.obj` relocation `__adjust_fdiv`),
+  while our CRT `.bss` layout places `__adjust_fdiv` at `0x1000e40c` and
+  `___proc_attached` at `0x1000e410` (4-byte different CRT `.bss` order).
+  Moving the `GLOBAL __adjust_fdiv` marker from `0x1000e40c` to its real
+  reference address `0x1000e408` and leaving the unexposed static
+  `___proc_attached` unannotated makes both sides render the operand as
+  `<OFFSET1>` (the reference row is a LIBRARY row and the `--nolib` total
+  still counts it here, so this is worth +0.03 overall). `datacmp` remains
+  **7 variables / 0 issues**.
+- Verification of this pass: reccmp **99.41 / 99.41**, 42/42; `datacmp`
   **7 variables / 0 issues**; `verexp` empty; all 5 vtables **100%**;
   `build_debug_vc6.py` `.text 0xaba0` on both sides; blindspots
   `gap-unexplained: 2 (0 with non-padding bytes)`, 0 strong structure-only
@@ -222,7 +235,7 @@ GLOBAL markers), plus `LIBRARY` markers for `__CRT_INIT@12` and
 | 0x10004a70 | `FantomsData::CheckSkills` | 100 | |
 | 0x10004cb0 | `FantomsData::CheckIslands` | 100 | |
 | 0x10004fe0 | `FantomsData::LoadAll` | 100 | |
-| 0x10005422 | `__DllMainCRTStartup@12` | 98.63 | CRT data `__adjust_fdiv` placement (+4 difference in CRT data) |
+| 0x10005422 | `__DllMainCRTStartup@12` | 100 | moved `__adjust_fdiv` GLOBAL to real ref `0x1000e408`; unannotated static `___proc_attached` renders `<OFFSET1>` both sides |
 
 All non-exact rows keep the complete reference logic: every reference
 handler, branch, string, field offset and called function is represented;

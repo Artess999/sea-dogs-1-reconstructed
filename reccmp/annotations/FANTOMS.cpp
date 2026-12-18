@@ -508,7 +508,7 @@ char g_zero[2];
 // STRING: FANTOMS 0x1000d7ac
 // "nation"
 
-// GLOBAL: FANTOMS 0x1000e40c
+// GLOBAL: FANTOMS 0x1000e408
 int __adjust_fdiv;
 // GLOBAL: FANTOMS 0x1000f9b4
 void * __pRawDllMain;
