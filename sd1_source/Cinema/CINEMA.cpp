@@ -370,7 +370,7 @@ void CINEMA::StartEffect(int mode)
     {
         int cur = m_currentFrame;
         float ratio = 0.0f;
-        api = cur ? m_frames[cur]->m_api : m_api;
+        api = (cur == 0) ? m_api : m_frames[cur]->m_api;
 
         if (mode == 2)
         {
@@ -677,9 +677,9 @@ void CINEMA::CreateFrameA(const char * FileName)
     CINEMA_VIEW view;
     view.mode = 5;
     view.rect.top = size[1] - 3;
-    view.rect.left = size[1] - 3;
+    view.rect.left = view.rect.top;
     view.rect.bottom = size[1] - 1;
-    view.rect.right = size[1] - 1;
+    view.rect.right = view.rect.bottom;
     view.handle = m_frames[0]->m_modelId;
     view.flag = -1;
     m_frames[0]->m_view = m_api->v68(&view);
@@ -867,7 +867,7 @@ void CINEMA_FRAME::OpenFile(const char * FileName)
     if (h.unk_00 == 0x10)
     {
         m_trackCount = h.trackCount;
-        m_tracks = (CINEMA_TRACK_FRAME *)operator new(m_trackCount * sizeof(CINEMA_TRACK_FRAME));
+        m_tracks = new CINEMA_TRACK_FRAME[m_trackCount];
         memset(m_tracks, 0, m_trackCount * sizeof(CINEMA_TRACK_FRAME));
         if (!m_tracks)
             m_trackCount = 0;
@@ -1480,8 +1480,8 @@ void CINEMA_FRAME::UpdateModel()
 // 0x100043c0
 int CINEMA_FRAME::GetRatio(float * out)
 {
-    int now = m_time / 66;
     *out = 0.0f;
+    int now = m_time / 66;
     CINEMA_RECORD * rec = m_records;
     if (!rec)
         return 0;
@@ -1492,12 +1492,10 @@ int CINEMA_FRAME::GetRatio(float * out)
     {
         if (rec->time > now)
             return 0;
-        int speed;
-        int duration;
         if (rec->type == 4)
         {
-            speed = ((const CINEMA_SPEED_PAYLOAD *)rec->Payload())->value;
-            duration = 15 * abs(speed);
+            int speed = ((const CINEMA_SPEED_PAYLOAD *)rec->Payload())->value;
+            int duration = 15 * abs(speed);
             if (rec->time + duration > now)
             {
                 *out = (float)(now - rec->time) / (float)duration;
@@ -1508,8 +1506,8 @@ int CINEMA_FRAME::GetRatio(float * out)
         }
         else if (rec->type == 29)
         {
-            speed = ((const CINEMA_SPEED_PAYLOAD *)rec->Payload())->value;
-            duration = 15 * abs(speed);
+            int speed = ((const CINEMA_SPEED_PAYLOAD *)rec->Payload())->value;
+            int duration = 15 * abs(speed);
             if (rec->time + duration > now)
             {
                 *out = (float)(now - rec->time) / (float)duration;

@@ -1,23 +1,22 @@
 # Cinema - cutscene / in-engine cinema controller
 
-Status: **IN PROGRESS** (2026-12-18). Third pass: **38/38** catalogued
-module bodies implemented and matched, `datacmp` **104 variables / 0 issues**,
-`verexp` empty, all three module vtables **100%**, `.text` parity between
-accepted and analysis builds, and the PE audit clean in the module range
-(`gap-unexplained 0`, `0 strong` structural starts). Twenty-six of the 38
-reccmp rows and all three vtable rows are exact 100.00%; Accuracy is
-**97.58%** (up from 95.89% at the second pass and 92.65% at the first pass).
+Status: **IN PROGRESS** (2026-12-19, fourth pass). **39/39** implemented,
+`datacmp` **100 variables / 0 issues**, `verexp` empty, all **4** catalogued
+vtables **100%**, `.text` parity between accepted and analysis builds, and the
+PE audit clean in the module range (`gap-unexplained 0`, `0 strong` structural
+starts). Thirty-five of the 39 function rows and all four vtable rows are exact
+100.00%; Accuracy is **99.38%** (fourth pass 97.58 -> 99.38).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.58%**, Progress **97.58%**, Implemented **38 / 38** (`function_count` 38) |
-| exact rows | **26 / 38** functions + **3 / 3** vtables at 100.00%; open rows: `ApplyEvent` 88.60, `LoadModel` 94.43, `ParseRecords` 92.86, `GetRatio` 82.72, `OpenFile` 95.31, `CreateFrameA` 95.50, `Dispatch` 99.02, `Realize` 95.40, `StartEffect` 97.86, `Load` 98.57, `f5` 92.86, `??1ifstream` 75.00 |
-| `reccmp-datacmp --all --verbose` | **104 variables, 0 issues** (all module `.data`/`.bss` globals and strings + `filebuf::openprot` MATCH; `g_bss_DFFC` zero and `g_bss_E000/E004` uninitialized MATCH) |
+| `reccmp --nolib` | Accuracy **99.38%**, Progress **99.38%**, Implemented **39 / 39** (`function_count` 39) |
+| exact rows | **35 / 39** functions + **4 / 4** vtables at 100.00%; open rows: `ParseRecords` 92.86, `ApplyEvent` 88.60, `LoadModel` 94.43, `Realize` 95.40 |
+| `reccmp-datacmp --all --verbose` | **100 variables, 0 issues** (all module `.data`/`.bss` globals and strings + `filebuf::openprot` MATCH; `g_bss_DFFC` zero and `g_bss_E000/E004` uninitialized MATCH) |
 | `reccmp-verexp` | empty |
-| `reccmp-vtable` | **3 tables, 100%** (`0x1000c0c8` CINEMA, `0x1000c0ec` Entity, `0x1000c11c` CINEMA_FRAME) |
-| `.text` | ref `0xa250`; accepted/analysis **`0xa260`** (+0x10, identical on both sides); `build_debug_vc6.py` reports `.text 0xa260 bytes on both sides` |
+| `reccmp-vtable` | **4 tables, 100%** (`0x1000c0c8` CINEMA, `0x1000c0ec` Entity, `0x1000c11c` CINEMA_FRAME, `0x1000c188` ifstream) |
+| `.text` | ref `0xa250`; accepted/analysis **`0xa270`** (+0x20, identical on both sides); `build_debug_vc6.py` reports `.text 0xa270 bytes on both sides` |
 | `.rdata` | ref `0xd6f`; accepted **`0xd6f`** (equal), analysis `0xd8f` (+0x20 debug directory) |
 | `.data` | ref `0x25cc`; accepted/analysis `0x25ec` (+0x20: literal/CRT tail; module initialized/global symbol block matches by datacmp) |
 | `.reloc` | ref `0xb68`; accepted/analysis `0xb60` (-0x8) |
@@ -93,19 +92,19 @@ the accepted/analysis parity.
 | 0x100012E0 | 661 | CINEMA::Realize | 100.00 |
 | 0x10001580 | 8 | CINEMA::f4 | 100.00 |
 | 0x10001590 | 145 | CINEMA::ProcessMessage | 100.00 |
-| 0x10001630 | 47 | CINEMA::f5 | 92.86 |
-| 0x10001670 | 488 | CINEMA::StartEffect | 97.86 |
+| 0x10001630 | 47 | CINEMA::f5 | 100.00 |
+| 0x10001670 | 488 | CINEMA::StartEffect | 100.00 |
 | 0x10001860 | 176 | CINEMA::Next | 100.00 |
-| 0x10001910 | 472 | CINEMA::Load | 98.57 |
+| 0x10001910 | 472 | CINEMA::Load | 100.00 |
 | 0x10001AF0 | 187 | CINEMA::Seek | 100.00 |
-| 0x10001BB0 | 1797 | CINEMA::Dispatch | 99.02 |
-| 0x10002310 | 403 | CINEMA::CreateFrameA | 95.50 |
+| 0x10001BB0 | 1797 | CINEMA::Dispatch | 100.00 |
+| 0x10002310 | 403 | CINEMA::CreateFrameA | 100.00 |
 | 0x100024B0 | 30 | CINEMA_FRAME::`scalar deleting destructor' | 100.00 |
 | 0x100024D0 | 422 | CINEMA::CreateFrameB | 100.00 |
 | 0x10002680 | 472 | CINEMA::CreateFrameC | 100.00 |
 | 0x10002860 | 447 | CINEMA_FRAME::Init | 100.00 |
 | 0x10002A20 | 396 | CINEMA_FRAME::~CINEMA_FRAME | 100.00 |
-| 0x10002BB0 | 468 | CINEMA_FRAME::OpenFile | 95.31 |
+| 0x10002BB0 | 468 | CINEMA_FRAME::OpenFile | 100.00 |
 | 0x10002D90 | 444 | CINEMA_FRAME::ParseRecords | 92.86 |
 | 0x10002F50 | 266 | CINEMA_FRAME::CreateEventA | 100.00 |
 | 0x10003060 | 238 | CINEMA_FRAME::Advance | 100.00 |
@@ -113,93 +112,68 @@ the accepted/analysis parity.
 | 0x10003E90 | 635 | CINEMA_FRAME::LoadModel | 94.43 |
 | 0x10004110 | 324 | CINEMA_FRAME::Realize | 95.40 |
 | 0x10004260 | 346 | CINEMA_FRAME::UpdateModel | 100.00 |
-| 0x100043C0 | 264 | CINEMA_FRAME::GetRatio | 82.72 |
+| 0x100043C0 | 264 | CINEMA_FRAME::GetRatio | 100.00 |
 | 0x100044D0 | 82 | CINEMA_FRAME::Cleanup | 100.00 |
 | 0x10004530 | 19 | CINEMA_FRAME::Lerp | 100.00 |
 | 0x10004550 | 57 | CINEMA_FRAME::LerpAngle | 100.00 |
-| 0x10004718 | 19 | ??1ifstream@@UAE@XZ | 75.00 |
+| 0x10004718 | 19 | ??1ifstream@@UAE@XZ | 100.00 |
 | 0x1000472B | 47 | ?close@ifstream@@QAEXXZ | 100.00 |
 
-## Residues (compiler tie-breaks / instruction selection only)
+## Fourth-pass fixes and remaining residues
 
-- **CINEMA::f5 (92.86)** - The reference 47-byte row shares its trailing
-  `mov eax,1; ret 0xc` with the CRT `_DllMain@12` body at `0x1000165f`; our
-  equivalent tail is inside the 55-byte function, so those two tail
-  instructions have no separate rival in our row. Branch sequence/returns
-  match.
-- **CINEMA::StartEffect (97.86)** - Only `api = cur ? frame->m_api : m_api`
-  has opposite branch polarity (`je`/fallthrough layout vs reference `jne`);
-  the two forward cleanup gotos and all other instructions match.
-- **CINEMA::Load (98.57)** - Only the compiler-expanded `strcat(Str, ".ani")`
-  loads differ: reference address `0x1000d080` is annotated `g_ani_080` DATA
-  while our compiled literal is labelled `".ani"` STRING. Using the global
-  array disables the known-length `strcat` inline expansion and reduces the
-  score, so the literal form is kept.
-- **CINEMA::Dispatch (99.02)** - Only the three `strcat(..., ".ani")`
-  literal-vs-DATA label pairs in cases 0/8/19 differ (`g_ani_098`,
-  `g_ani_0b0`, `g_ani_0c8` vs STRING labels). Case 18 is now exact: the
-  unified `if (idx == 0) ... else ...; m_currentFrame = idx;` source keeps
-  `idx` in `edi` as the zero value.
-- **CINEMA::CreateFrameA (95.50)** - Only register choice/interleaving for the
-  `view.rect` arithmetic (`size[1]-3`/`size[1]-1`) differs; field stores and
-  call sequence match.
-- **CINEMA_FRAME::OpenFile (95.31)** - Reference has the `new[]`
-  trivial-constructor null-check/`dec` artifact around the track allocation.
-  Our source uses `operator new` because adding a `CINEMA_TRACK_FRAME`
-  constructor with `new[]` pulls `??_H` and changes ICF survivor names/folded
-  Entity stubs; allocation size/memset/record parsing/track loop match.
-- **CINEMA_FRAME::ParseRecords (92.86)** - Field-copy ordering (`*nr = *rec`
-  before advancing `dst`), inverted size-branch layout and split event-record
-  advance now match the reference loops. Residual: the compiler places the
-  first-loop count copy in the `[esp+0x10]` local slot (reference spills `data`
-  there and puts the loop counter in the dead data-arg slot `[esp+0x1c]`), and
-  merges the event-record `AfterHeader` + `Advance(4)` into `add 0x10` with
-  the `eventId` store scheduled differently. Both loops, size arithmetic,
-  payload branches, `ApplyEvent`/`CreateEvent` calls, and output layout match.
-- **CINEMA_FRAME::CreateEventA (100)** - Source declares `CreateEvent`, which
-  Windows' `CreateEvent` macro expands to `CreateEventA`, matching the
-  reference PDB symbol `?CreateEventA@CINEMA_FRAME@@...`.
-- **CINEMA_FRAME::Advance (100)** - Fixed by copying `CINEMA_RECORD rec` by
-  value before advancing `m_cursor`; matches reference exactly.
-- **CINEMA_FRAME::ApplyEvent (88.60)** - All 39 switch arms are implemented.
-  Second pass added the missing case-4 `rec.size != 4` guard, fixed case 3's
-  signed `v42(...) < 0` comparison (previously compiled as unsigned and
-  folded the `v35` call away), removed the case-6 `d14` spill, matched the
-  `0x1c` frame layout with the typed position locals, and nested case 32.
-  Residuals are case 5's `m_time += 66`/return idiom (`add [mem]` vs
-  load/add/store+mov), case 25's x87-vs-GPR temp/struct copies, case 32's
-  constant-zero register (`ebx`) scheduling, and vararg spill scheduling in
-  cases 12/11/27. No missing handler, statement, call or branch.
-- **CINEMA_FRAME::LoadModel (94.43)** - The `memset` on typed `CINE_DWORD3
-  m_128` matches the reference zeroing block (`lea ecx,[esi+0x128]; xor
-  eax,eax` and three stores) and fixed downstream register/scheduling
-  allocation; the local `service` alias matches the reference service2 load
-  timing. Residual: the three vector-component copies still use GPR moves
-  instead of the reference x87 `fld/fstp` stack slots, `v06`'s two pointer
-  registers are swapped/scheduled one instruction earlier, and the sqrt
-  temporary `fst [esp+0x10]` is absent. Investigation confirmed that inline
-  float-returning getters plus an address-taken local vector reproduce the
-  x87 `fld/fstp` stack moves, but their call-setup scheduling differs from
-  the reference and gave a lower row score (93.37), so the clean direct
-  scalar form was retained. Calls to `v06`, `v19`, `v21`, `v23`, `v42`,
-  `v46`, alpha event `a00`/`a07`, and suffix/path logic are all present.
-- **CINEMA_FRAME::Realize (95.40)** - Fixed `m_time += delta;` source form;
-  residual is only scheduling/register choice for `view.angle` around the
-  `m_rect` copy and the `v23`/`v40` wrapper calls.
-- **CINEMA_FRAME::UpdateModel (100)** - Fixed by restoring reference field
-  store order `x, y, z, m_14C, m_150`; matches exactly.
-- **CINEMA_FRAME::GetRatio (82.72)** - Pointer initialization before the
-  null/subsequent checks fixed the main register allocation (`out=ebp`,
-  `now=edi`, `rec=esi`, `speed=ebx`). Residual is stack-slot assignment for
-  the loop index/count/duration (`[esp+0x10/0x14/0x1c]` permuted) and the
-  resulting `fidiv`/branch-offset differences; logic is identical.
-- **??1ifstream@@UAE@XZ (75.00)** - Reference target `offset ??_7ifstream@@6B@`
-  resolves as an unmarked `<OFFSET1>` because the CRT ifstream vtable is a
-  library object not in the module catalogue; our inline dtor resolves to our
-  PDB `ifstream::vftable`. Marking the reference vtable as VTABLE makes this
-  row 100% but adds a fourth, non-module vtable row whose first slot differs in
-  symbol resolution (library CRT), so the three module vtables are kept 3/3
-  100% and this row is left as a residual.
+Fourth pass (2026-12-19, 97.58 -> 99.38):
+
+- **`CINEMA::f5` 92.86 -> 100.** Removed the bogus `LIBRARY` marker at
+  `0x1000165f` (`_DllMain@12_1`): those 8 bytes are f5's shared `mov eax,1;
+  ret 0xc` return block, not a separate CRT body.
+- **`CINEMA::Load` 98.57 -> 100 and `CINEMA::Dispatch` 99.02 -> 100.**
+  Converted the four `GLOBAL` `.ani` markers (`0x1000d080/098/0b0/0c8`) to
+  `STRING` markers; the source's `strcat(..., ".ani")` literals match on both
+  sides. `datacmp` is 100 variables / 0 issues.
+- **`CINEMA::StartEffect` 97.86 -> 100.** Flipped the ternary operand order to
+  `api = (cur == 0) ? m_api : m_frames[cur]->m_api;`.
+- **`CINEMA::CreateFrameA` 95.50 -> 100.** Assigned `view.rect.left` from
+  `view.rect.top` and `view.rect.right` from `view.rect.bottom` so the
+  reference `dec ecx`/register order is restored.
+- **`CINEMA_FRAME::OpenFile` 95.31 -> 100.** Added the empty
+  `CINEMA_TRACK_FRAME()` constructor and restored
+  `new CINEMA_TRACK_FRAME[m_trackCount]`; this reproduces the reference
+  trivial-constructor `dec edi` new[] null-check artifact. The extra COMDAT
+  changed the ICF survivor names of the folded Entity/CINEMA stubs, so the
+  catalogue markers at `0x10001280`/`0x100012a0` were renamed to our PDB's
+  `?Init@Entity@@UAEKPAX@Z` / `?f4@Entity@@UAEKKK@Z`; vtables remain 100%.
+- **`CINEMA_FRAME::GetRatio` 82.72 -> 100.** Moved `*out = 0.0f;` before
+  `int now = m_time / 66;`, and declared `speed`/`duration` inside each of the
+  type-4 and type-29 branches. This prevents the compiler from sharing the
+  `fidiv` across branches and restores the reference stack-slot layout.
+- **`CINEMA_VIEW` layout fixed**: added `pad10` at `+0x10`, moved `angle` to
+  `+0x14` and padded `+0x18..+0x2F`; `Realize` now stores the view angle at
+  `[esp+0x1c]` like the reference.
+
+Remaining four compiler/scheduling residues:
+
+- **`CINEMA_FRAME::ParseRecords` 92.86.** Both loops, size arithmetic, payload
+  branches, `ApplyEvent`/`CreateEvent` calls and output layout match. Residual:
+  the first-loop count/data stack slots are swapped (`[esp+0x10]`/`[esp+0x1c]`),
+  and the event-record `AfterHeader` + `Advance(4)` is merged into `add
+  ebp,0x10` with `eventId` stored at `[ebp+0xc]` instead of the reference's
+  `add ebp,0xc; add ebp,4; ... mov [ebp-4],eax`.
+- **`CINEMA_FRAME::ApplyEvent` 88.60.** All 39 switch arms and the typed
+  payload/event cases are present. Residual is codegen/scheduling: case 5's
+  `m_time += 66` load/add/store vs reference `add dword ptr [esi+0xa4],0x42`
+  plus return-value reuse, case 25's x87-vs-GPR vector copy, case 32's
+  zero-register scheduling, vararg spill scheduling in cases 12/11/27, and the
+  resulting jump-table entry offsets.
+- **`CINEMA_FRAME::LoadModel` 94.43.** Calls to `v06`, `v19`, `v21`, `v23`,
+  `v42`, `v46`, alpha events `a00`/`a07`, suffix/path logic and the
+  `CINE_DWORD3` memset all match. Residual: the three `m_110` component saves
+  before `v19` use GPR moves instead of x87 `fld/fstp` stack slots, `v06`'s
+  two pointer registers are swapped/scheduled one instruction earlier, and the
+  sqrt `fst [esp+0x10]` spill is absent.
+- **`CINEMA_FRAME::Realize` 95.40.** Residual is only instruction scheduling
+  around the `m_rect` copy and `v71` call setup: `fmul`/`fstp` for
+  `view.angle` and `mov edx,[eax+4]`/`mov eax,[ecx]` are four slots out of
+  reference order; all fields, calls and offsets match.
 
 ## Audit evidence (module range and outside)
 

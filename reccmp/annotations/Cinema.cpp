@@ -14,13 +14,13 @@
 // ??1CINEMA@@UAE@XZ
 
 // FUNCTION: Cinema 0x10001280 SYMBOL
-// ?Execute@CINEMA@@UAEKK@Z
+// ?Init@Entity@@UAEKPAX@Z
 
 // FUNCTION: Cinema 0x10001290 SYMBOL
 // ?LoadState@Entity@@UAEKK@Z
 
 // FUNCTION: Cinema 0x100012a0 SYMBOL
-// ?CreateState@Entity@@UAEKKK@Z
+// ?f4@Entity@@UAEKKK@Z
 
 // FUNCTION: Cinema 0x100012b0 SYMBOL
 // ?f5@Entity@@UAEKKKK@Z
@@ -139,9 +139,6 @@
 
 
 // CRT and library bodies.
-
-// LIBRARY: Cinema 0x1000165f SYMBOL
-// _DllMain@12_1
 
 // LIBRARY: Cinema 0x10004590 SYMBOL
 // ??0ios@@IAE@XZ
@@ -839,26 +836,26 @@ char g_lll_06c[4];
 // GLOBAL: Cinema 0x1000d070
 char g_desc_070[17];
 
-// GLOBAL: Cinema 0x1000d080
-char g_ani_080[5];
+// STRING: Cinema 0x1000d080
+// ".ani"
 
 // GLOBAL: Cinema 0x1000d088
 char g_desc_088[17];
 
-// GLOBAL: Cinema 0x1000d098
-char g_ani_098[5];
+// STRING: Cinema 0x1000d098
+// ".ani"
 
 // GLOBAL: Cinema 0x1000d0a0
 char g_desc_0a0[17];
 
-// GLOBAL: Cinema 0x1000d0b0
-char g_ani_0b0[5];
+// STRING: Cinema 0x1000d0b0
+// ".ani"
 
 // GLOBAL: Cinema 0x1000d0b8
 char g_desc_0b8[17];
 
-// GLOBAL: Cinema 0x1000d0c8
-char g_ani_0c8[5];
+// STRING: Cinema 0x1000d0c8
+// ".ani"
 
 // GLOBAL: Cinema 0x1000d0d0
 char g_shader_0d0[7];

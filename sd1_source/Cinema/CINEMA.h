@@ -338,14 +338,16 @@ struct CINEMA_VIEW
     dword pad04;            // +0x04
     dword handle;           // +0x08
     dword flag;             // +0x0C
-    float angle;            // +0x10
-    dword pad14[7];         // +0x14 .. +0x2F
+    dword pad10;            // +0x10
+    float angle;            // +0x14
+    dword pad18[6];         // +0x18 .. +0x2F
     CINEMA_RECT rect;       // +0x30 .. +0x3F
     dword pad40[9];         // +0x40 .. +0x63
 };
 
 struct CINEMA_TRACK_FRAME
 {
+    CINEMA_TRACK_FRAME() {}
     float x;                // +0x00
     float y;                // +0x04
     float z;                // +0x08
