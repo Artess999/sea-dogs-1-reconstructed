@@ -153,3 +153,13 @@ Tried and reverted (did not improve instruction match):
 | 0x100043d0 | DT_PATH::ResolveIni | 64.31% | prologue/register layout and inlined ExtractToken block order |
 | 0x10004580 | DT_PATH::ResolveAt | 61.12% | register layout and `$` expansion loop ordering |
 | 0x100047f0 | DT_PATH::GetString | 86.83% | ESI/EDI push placement and `$` expansion loop |
+
+## Missing CRT code closure restored (2026-12-18)
+
+The reference's discarded closure member(s) `_strncmp` (`strncmp.obj`) were missing from our
+`.text`. `tools/recon/targets.json` now passes the corresponding
+`/INCLUDE:` linker flag(s), so LINK pulls the exact `LIBC.LIB` members without
+changing module code. `.text` is now `0xa3e2` accepted/analysis vs ref
+`0xa45c`; the missing-member scan reports no reference code member absent from
+ours; imports are unchanged.
+

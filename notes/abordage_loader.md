@@ -298,3 +298,13 @@ python tools\recon\ref_inventory.py --target ABORDAGE_LOADER --check-catalogue r
 python tools\recon\blindspots.py --module ABORDAGE_LOADER
 python tools\recon\structure_audit.py --module ABORDAGE_LOADER
 ```
+
+## Missing CRT code closure restored (2026-12-18)
+
+The reference's discarded closure member(s) `_strchr` (`strchr.obj`) were missing from our
+`.text`. `tools/recon/targets.json` now passes the corresponding
+`/INCLUDE:` linker flag(s), so LINK pulls the exact `LIBC.LIB` members without
+changing module code. `.text` is now `0x8b22` accepted/analysis vs ref
+`0x8b3c`; the missing-member scan reports no reference code member absent from
+ours; imports are unchanged.
+

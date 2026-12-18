@@ -269,3 +269,8 @@ reference `.data` literal placement and `Init`'s exact constant/order. Baseline
   reproduce the separate `CINEMASUN::~CINEMASUN` body (ICF folded destructor
   bodies) or the `.data` literal placement.
 - **No changes to `plan.md`/`docs/INDEX.md`** (left for lead after review).
+
+## Missing Cvtres500 resources restored (2026-12-18)
+
+`sd1_source/CinemaSun/CinemaSun.rc` restores the reference dialog resource (type 5, ID 101, lang 1049, "Weather Settings"); `tools/recon/build.ps1` compiles `.rc` files with Windows SDK `rc.exe` and VC6 `cvtres.exe`. The accepted/analysis `.rsrc` section is byte-identical to the reference (1064 B), and the Rich `0x606c7` entry is present; Rich verdict is now **COMPILER-MATCH**.
+

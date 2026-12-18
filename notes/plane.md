@@ -101,3 +101,13 @@ Rows at 100 include constructors/destructors and Entity stubs, every
 `PLANE_IDF` method except `Open`, `PLANE::TickRecords`, `UpdateAmmoSelection`,
 `Realize`, `GetFleetRatio`, `AddShip`, `IsOwnShip`, `PLANE_SHIP::GetSlot`, all
 four vtables and `CreateEntity`.
+
+## Missing CRT code closure restored (2026-12-18)
+
+The reference's discarded closure member(s) `__aulldiv` (`ulldiv.obj`), `__aullrem` (`ullrem.obj`), `__ftol` (`ftol.obj`) were missing from our
+`.text`. `tools/recon/targets.json` now passes the corresponding
+`/INCLUDE:` linker flag(s), so LINK pulls the exact `LIBC.LIB` members without
+changing module code. `.text` is now `0x82a4` accepted/analysis vs ref
+`0x82bc`; the missing-member scan reports no reference code member absent from
+ours; imports are unchanged.
+

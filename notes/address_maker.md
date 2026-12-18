@@ -193,3 +193,13 @@ structure-only starts, 1 outside-IDA start (CRT, not game code).
 `0x10001000..0x10001cf8`; every unexplained span and the single outside-IDA
 start is in the CRT range. All 24 module bodies carry markers on their real
 starts.
+
+## Missing CRT code closure restored (2026-12-18)
+
+The reference's discarded closure member(s) `__allmul` (`llmul.obj`) were missing from our
+`.text`. `tools/recon/targets.json` now passes the corresponding
+`/INCLUDE:` linker flag(s), so LINK pulls the exact `LIBC.LIB` members without
+changing module code. `.text` is now `0x4e1e` accepted/analysis vs ref
+`0x4e1c`; the missing-member scan reports no reference code member absent from
+ours; imports are unchanged.
+

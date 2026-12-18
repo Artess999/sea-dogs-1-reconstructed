@@ -320,3 +320,14 @@ jump table, data/reloc), `0x1000561f` (CRT); the only `code` span is CRT
 `code=27B/1s`, `unclassified=2392B/8s` (all outside the module range). All 24
 module bodies carry markers on their real starts; `0x100018ec` is the
 ProcessMessage jump table, not a body.
+
+## Missing CRT code closure restored (2026-12-18)
+
+The reference's discarded closure member(s) `__allmul` (`llmul.obj`), `__stricmp` (`stricmp.obj`) were missing from our
+`.text`. `tools/recon/targets.json` now passes the corresponding
+`/INCLUDE:` linker flag(s), so LINK pulls the exact `LIBC.LIB` members without
+changing module code. `.text` is now `0x56e0` accepted/analysis vs ref
+`0x578c`; the missing-member scan reports no reference code member absent from
+ours; imports are unchanged.
+ICF folded survivor names shifted with the new library members; catalogue marker 0x10001070 `?ProcessMessage@Entity` -> `?LoadState@Entity`; reccmp row counts/accuracy and vtable match are restored.
+

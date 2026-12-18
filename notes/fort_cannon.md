@@ -244,3 +244,14 @@ target selection, damage, path defs), `c_path.cpp` (path/INI helper +
 (`FORT_CANNON_DATA::GetValue`/`AddValue`). `tools/recon/targets.json`
 FORT_CANNON row carries the SP3 release-equivalent flags above (no `/Ow`,
 same as ISLAND).
+
+## Missing CRT code closure restored (2026-12-18)
+
+The reference's discarded closure member(s) `__allmul` (`llmul.obj`), `__allshl` (`llshl.obj`), `__stricmp` (`stricmp.obj`) were missing from our
+`.text`. `tools/recon/targets.json` now passes the corresponding
+`/INCLUDE:` linker flag(s), so LINK pulls the exact `LIBC.LIB` members without
+changing module code. `.text` is now `0x87be` accepted/analysis vs ref
+`0x87bc`; the missing-member scan reports no reference code member absent from
+ours; imports are unchanged.
+ICF folded survivor names shifted with the new library members; catalogue markers 0x10001070 `?f4` -> `?CreateState`, 0x10001080 `?Realize` -> `?LoadState`; reccmp row counts/accuracy and vtable match are restored.
+

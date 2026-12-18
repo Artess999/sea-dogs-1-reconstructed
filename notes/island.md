@@ -214,3 +214,13 @@ stubs), `b_path.cpp` (path/INI helper + `FindMarker`), `c_island.cpp`
 (ISLAND entity, loader, fort helpers), `d_idf.cpp` (binary IDF reader),
 `e_fort.cpp` (`ISLAND_FORT_TIME`/`ISLAND_FORT_DATA`). `tools/recon/targets.json`
 ISLAND row adds `winmm.lib` and the SP3 release-equivalent cflags above.
+
+## Missing CRT code closure restored (2026-12-18)
+
+The reference's discarded closure member(s) `__allmul` (`llmul.obj`), `__allshl` (`llshl.obj`) were missing from our
+`.text`. `tools/recon/targets.json` now passes the corresponding
+`/INCLUDE:` linker flag(s), so LINK pulls the exact `LIBC.LIB` members without
+changing module code. `.text` is now `0x769a` accepted/analysis vs ref
+`0x75ec`; the missing-member scan reports no reference code member absent from
+ours; imports are unchanged.
+

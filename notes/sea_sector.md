@@ -251,3 +251,14 @@ bytes / 35 spans. Every span in the module range `0x10001000..0x100019cf` is
 padding or data and no span has class `code`/`unclassified`; the unexplained
 spans all lie in the CRT range at `0x10001a2c` and above. All 14 module bodies
 carry `FUNCTION` markers on their real starts.
+
+## Missing CRT code closure restored (2026-12-18)
+
+The reference's discarded closure member(s) `__stricmp` (`stricmp.obj`), `__ftol` (`ftol.obj`) were missing from our
+`.text`. `tools/recon/targets.json` now passes the corresponding
+`/INCLUDE:` linker flag(s), so LINK pulls the exact `LIBC.LIB` members without
+changing module code. `.text` is now `0x67b4` accepted/analysis vs ref
+`0x67dc`; the missing-member scan reports no reference code member absent from
+ours; imports are unchanged.
+ICF folded survivor names shifted with the new library members; catalogue markers 0x10001000 `?f4` -> `?CreateState`, 0x10001020 `?Realize` -> `?Execute`; reccmp row counts/accuracy and vtable match are restored.
+

@@ -264,3 +264,13 @@ vtable table is 100%.
 - `ref_inventory.py --check-catalogue reccmp\annotations\MAN.cpp`: module
   bodies 18, marked 198, no missing module body;
   `annotations_lint.py reccmp\annotations\MAN.cpp --strict` clean.
+
+## Missing CRT code closure restored (2026-12-18)
+
+The reference's discarded closure member(s) `__ftol` (`ftol.obj`) were missing from our
+`.text`. `tools/recon/targets.json` now passes the corresponding
+`/INCLUDE:` linker flag(s), so LINK pulls the exact `LIBC.LIB` members without
+changing module code. `.text` is now `0xa558` accepted/analysis vs ref
+`0xa60c`; the missing-member scan reports no reference code member absent from
+ours; imports are unchanged.
+

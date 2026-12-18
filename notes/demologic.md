@@ -385,3 +385,14 @@ their real starts. `_srand` is not a module row in this target.
 - **`vapi.h` v83 must take a dword**: Cleanup calls `v83(id)` through offset
   `0x14C`; the declaration was updated from `v83()` to `v83(dword)`, which
   changes no layout and is used only by this target.
+
+## Missing CRT code closure restored (2026-12-18)
+
+The reference's discarded closure member(s) `__ftol` (`ftol.obj`) were missing from our
+`.text`. `tools/recon/targets.json` now passes the corresponding
+`/INCLUDE:` linker flag(s), so LINK pulls the exact `LIBC.LIB` members without
+changing module code. `.text` is now `0x7bf6` accepted/analysis vs ref
+`0x7bf6`; the missing-member scan reports no reference code member absent from
+ours; imports are unchanged.
+The two missing `.rsrc` dialog resources (IDs 101, 103, 105, 106, 107, lang 1049) are now built from `sd1_source/DemoLogic/DemoLogic.rc`; `.rsrc` is byte-identical to the reference (2040 B) and the Rich `0x606c7` entry is restored. Rich verdict remains `LIB-DIFF` only for the `0xc1c7b` alias and import/LNK closure counts.
+

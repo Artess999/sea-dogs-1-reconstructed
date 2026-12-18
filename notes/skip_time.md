@@ -176,3 +176,13 @@ module body and only `_srand` in the non-module review list.
   (`padding=1013B/21`, `data=93B/3`, `code=27B/1`, `unclassified=276B/12`)
   are in the CRT/library region `0x1000690c..0x10009c8c`; 175/175 IDA
   starts reached/confirmed.
+
+## Missing CRT code closure restored (2026-12-18)
+
+The reference's discarded closure member(s) `__aulldiv` (`ulldiv.obj`), `__aullrem` (`ullrem.obj`) were missing from our
+`.text`. `tools/recon/targets.json` now passes the corresponding
+`/INCLUDE:` linker flag(s), so LINK pulls the exact `LIBC.LIB` members without
+changing module code. `.text` is now `0x8ca4` accepted/analysis vs ref
+`0x8c8c`; the missing-member scan reports no reference code member absent from
+ours; imports are unchanged.
+

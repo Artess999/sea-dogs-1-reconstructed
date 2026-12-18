@@ -170,3 +170,14 @@ or above `0x10002127` (`padding=4012B/23s`, `data=97B/3s`, `code=30B/2s`,
 metadata). The six interior catch funclets and three SEH thunks listed above
 are accounted for as EH plumbing. `FORT.dll`'s module range is structurally
 clean.
+
+## Missing CRT code closure restored (2026-12-18)
+
+The reference's discarded closure member(s) `__stricmp` (`stricmp.obj`), `__ftol` (`ftol.obj`) were missing from our
+`.text`. `tools/recon/targets.json` now passes the corresponding
+`/INCLUDE:` linker flag(s), so LINK pulls the exact `LIBC.LIB` members without
+changing module code. `.text` is now `0x602a` accepted/analysis vs ref
+`0x60ba`; the missing-member scan reports no reference code member absent from
+ours; imports are unchanged.
+ICF folded survivor names shifted with the new library members; catalogue markers 0x10001050 `?ProcessMessage` -> `?Execute`, 0x10001090 `??_GFORT_BASE` -> `??_GEntity`, 0x10001130 `?Realize@FORT_BASE` -> `?ProcessMessage@FORT_BASE`; reccmp row counts/accuracy and vtable match are restored.
+

@@ -187,3 +187,13 @@ module range at CRT/library code. The five vtable rows are 100%, all module
 globals match `datacmp`, `verexp` is empty, and `build_debug_vc6.py` confirms
 identical `.text` size between analysis and accepted builds. `plan.md` and
 `docs/INDEX.md` were not edited in this session.
+
+## Missing CRT code closure restored (2026-12-18)
+
+The reference's discarded closure member(s) `__allmul` (`llmul.obj`), `__ftol` (`ftol.obj`) were missing from our
+`.text`. `tools/recon/targets.json` now passes the corresponding
+`/INCLUDE:` linker flag(s), so LINK pulls the exact `LIBC.LIB` members without
+changing module code. `.text` is now `0x8572` accepted/analysis vs ref
+`0x858c`; the missing-member scan reports no reference code member absent from
+ours; imports are unchanged.
+

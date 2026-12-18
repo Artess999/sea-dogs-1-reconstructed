@@ -188,3 +188,13 @@ our earlier duplicate inline return for case 2. Wrapping the case bodies in
 `{ ... }` keeps the function out of `/Ob2` inlining into `UpdateScroll`, so
 the standalone symbol and reference `sub esp, 8` frame remain. `.text` shrinks
 from `0x8820` to `0x8810`.
+
+## Missing CRT code closure restored (2026-12-18)
+
+The reference's discarded closure member(s) `_strncat` (`strncat.obj`) were missing from our
+`.text`. `tools/recon/targets.json` now passes the corresponding
+`/INCLUDE:` linker flag(s), so LINK pulls the exact `LIBC.LIB` members without
+changing module code. `.text` is now `0x8940` accepted/analysis vs ref
+`0x898c`; the missing-member scan reports no reference code member absent from
+ours; imports are unchanged.
+
