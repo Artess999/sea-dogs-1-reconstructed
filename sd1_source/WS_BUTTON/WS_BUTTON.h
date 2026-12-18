@@ -29,14 +29,15 @@ struct WS_FACE
 };
 
 // The 0xC0-byte box the draw pass builds on the stack and hands to service
-// slot 0x30 twice (three faces per call). Set takes the rectangle by value:
-// the reference returns with `ret 10h`.
+// slot 0x30 twice (three faces per call). SetBox takes the rectangle by value:
+// the reference returns with `ret 10h`, with the box pointer in ecx via
+// __fastcall and the rectangle as the leading stack argument.
 struct WS_BOX
 {
     WS_FACE face[6];
-
-    void Set(RECT_F r);
 };
+
+void __fastcall SetBox(RECT_F r, WS_BOX * box);
 
 // The v1 button widget: a 0x1000-byte text buffer, one background handle and one
 // texture. Object is 0x10F4 bytes.

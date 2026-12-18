@@ -1,20 +1,21 @@
 # WS_BUTTON — first round record
 
-Status: **IN PROGRESS** (2026-12-14; `Realize` closed 2026-12-18; `f4` box
-ordering closed 2026-12-18). 16 rows with the CRT startup; Accuracy **98.26%**,
-Progress **98.26%**, Implemented 16/16; `datacmp` 3 variables / 0 issues,
-`verexp` empty, both vtables 100. The target row carries `/Ow`; it raised
-Accuracy 97.70 -> 97.99 (`SetText` 97.30 -> 98.65 effective 100,
-`ProcessMessage` 85.71 -> 87.62). Remaining rows are compiler tie-breaks:
-`Init` 96.81 effective 100, `f4` 95.24, `ProcessMessage` 87.62, `f5` 89.29,
-`SetText` 98.65 effective 100. `Realize` is raw 100; `f4` is down to the
-`WS_HMENU::f4`-style argument-copy tie-break.
+Status: **IN PROGRESS** (2026-12-14; `Realize` closed 2026-12-18; `f4`
+closed 2026-12-18). 16 rows with the CRT startup; Accuracy **98.56%**, Progress
+**98.56%**, Implemented 16/16; `datacmp` 3 variables / 0 issues, `verexp`
+empty, both vtables 100. The target row carries `/Ow`; it raised Accuracy
+97.70 -> 97.99 (`SetText` 97.30 -> 98.65 effective 100, `ProcessMessage`
+85.71 -> 87.62). Remaining rows are compiler tie-breaks: `Init` 96.81 effective
+100, `ProcessMessage` 87.62, `f5` 89.29, `SetText` 98.65 effective 100.
+`Realize` and `f4` are raw 100; `f4` closed by restoring the reference helper
+as a free `__fastcall SetBox(RECT_F r, WS_BOX * box)` (rectangle argument first,
+box pointer second).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.26%**, Progress **98.26%**, Implemented 16/16 |
+| `reccmp --nolib` | Accuracy **98.56%**, Progress **98.56%**, Implemented 16/16 |
 | toolchain | reference has **two** module objects (0x0b/8447) and **5** LNK 5.12 entries (0x13/8034) against 3 in the other WS modules; fingerprint SP3 |
 
 ## Inventory
@@ -25,7 +26,7 @@ Accuracy 97.70 -> 97.99 (`SetText` 97.30 -> 98.65 effective 100,
 |---|---|---|---|
 | 0x10001000 | `RECT_F::IsInside(long, long)` (62 B) | `?IsInside@RECT_F@@QAEKJJ@Z` | 100 |
 | 0x10001040 | `CreateEntity` (`new 0x10F4`) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
-| 0x10001070 | `WS_BOX::Set(RECT_F)` (207 B) | `?Set@WS_BOX@@QAEXURECT_F@@@Z` | 100 |
+| 0x10001070 | `SetBox(RECT_F, WS_BOX *)` (207 B) | `?SetBox@@YIXURECT_F@@PAUWS_BOX@@@Z` | 100 |
 | 0x10001140 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | unlisted (perfect LIBRARY-style row) |
 | 0x10001150 | `ret 4` (folded, kept as `Execute`) | `?Execute@Entity@@UAEKK@Z` | 100 |
 | 0x10001160 | `ret 8` | `?CreateState@Entity@@UAEKKK@Z` | 100 |
@@ -34,7 +35,7 @@ Accuracy 97.70 -> 97.99 (`SetText` 97.30 -> 98.65 effective 100,
 | 0x100011a0 | deleting destructor (73 B) | `??_GWS_BUTTON@@UAEPAXI@Z` | 100 |
 | 0x100011f0 | `Init` (318 B) | `?Init@WS_BUTTON@@UAEKPAX@Z` | 96.81 effective 100 |
 | 0x10001330 | `Realize` (191 B) | `?Realize@WS_BUTTON@@UAEKK@Z` | 100 |
-| 0x100013f0 | slot 4, draw pass (503 B) | `?f4@WS_BUTTON@@UAEKKK@Z` | 95.24 |
+| 0x100013f0 | slot 4, draw pass (503 B) | `?f4@WS_BUTTON@@UAEKKK@Z` | 100 |
 | 0x100015f0 | `SetText` (291 B) | `?SetText@WS_BUTTON@@QAEXXZ` | 98.65 effective 100 |
 | 0x10001720 | `ProcessMessage` (503 B) | `?ProcessMessage@WS_BUTTON@@UAEKPAUMESSAGE@@@Z` | 87.62 |
 | 0x10001940 | slot 5, mouse (383 B) | `?f5@WS_BUTTON@@UAEKKKK@Z` | 89.29 |
@@ -101,12 +102,12 @@ The vtable check says the reference's slot 3 is **0x10001330** and slot 5 is
 (not two invented members). The header currently declares them as plain
 `Layout()` / `Draw()`, so our slots 3 and 5 stay at the base bodies and the table
 scores 77.78%. Rename them to `Realize(dword delta)` and `f5(dword, dword, dword)`
-and both the rows and the table line up. `Update` (0x10001070) and `SetText`
-(0x100015f0) stay plain members.
+and both the rows and the table line up. `SetBox` (0x10001070) is a free `__fastcall` helper and
+`SetText` (0x100015f0) stays a plain member.
 
 ## Semantics recovered
 
-- **`WS_BOX::Set(RECT_F)`** (0x10001070, `ret 10h`) is a free-standing 0xC0-byte
+- **`SetBox(RECT_F, WS_BOX *)`** (0x10001070, `ret 10h`) is a free-standing 0xC0-byte
   box the draw pass builds on the stack: six faces with `color 0xFFFFFF`,
   `back 0xFF000000`, `u 0.99999`, `v 0.5`; then `x/y` from the rectangle
   (0 left/top, 1 left/bottom, 2 right/top, 3 right/top, 4 left/bottom,
@@ -246,16 +247,18 @@ Assigning `box.top = r.top - 1.0f;` before
 reference's pre-call sequence (`fstp [box.top]` before `fild fontHeight`; then
 `fadd [box.top]`) and raises the row 0.9252 -> 0.9524.
 
-What remains is the same 7-instruction VC6 register-allocation tie-break
-recorded for `WS_HMENU::f4` (see `notes/ws_hmenu.md`): the reference copies the
-by-value `RECT_F` argument into the call slot as `mov edx,[box.left]; sub esp,
-0x10; mov eax,esp; lea ecx,[esp+0x44]` and then all four dwords sequentially
-through `edx`. This source makes VC6 hoist the first two loads above `sub esp`
-and alternate `ecx`/`edx`, with `lea ecx` after the stores. Frame, slots,
-callee, and every other instruction match. The compiler trace there identifies
-the IL block-copy (`0x16a`) preceding the member `this` temporary (`0x15a`),
-with register rotation choosing `ecx`/`edx`; source aliases, declaration
-orders, cast/copy forms and flag variants all canonicalize to this schedule.
+The remaining 7-instruction register-allocation difference had the reference
+copy the by-value `RECT_F` argument into the call slot as `mov edx,[box.left];
+sub esp, 0x10; mov eax,esp; lea ecx,[esp+0x44]` and then all four dwords
+sequentially through `edx`, while the member call `faces.Set(box)` hoisted the
+first two loads above `sub esp`, alternated `ecx`/`edx`, and put `lea ecx` after
+the stores. Restoring the helper as a free `__fastcall SetBox(RECT_F r,
+WS_BOX * box)` called as `SetBox(box, &faces)` reverses the C1 argument
+emission order: the rectangle block-copy precedes the explicit box-pointer
+argument, the box pointer reserves `ecx`, and all four copy temporaries use
+`edx`. The 147/147 instructions of `f4` and all 58/58 instructions of the
+helper body now match exactly; only the helper's decorated symbol changed
+(`?SetBox@@YIXURECT_F@@PAUWS_BOX@@@Z`).
 
 ## CRT calls need their own LIBRARY markers
 

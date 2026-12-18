@@ -26,47 +26,47 @@ __declspec(dllexport) Entity * CreateEntity(char * name)
 
 // Slot 0 (the deleting destructor) runs this body.
 // The six faces of a box, from the rectangle the draw pass computed.
-void WS_BOX::Set(RECT_F r)
+void __fastcall SetBox(RECT_F r, WS_BOX * box)
 {
-    memset(this, 0, sizeof(WS_BOX));
+    memset(box, 0, sizeof(WS_BOX));
 
     for (int i = 0; i < 6; ++i)
     {
-        face[i].color = 0x0FFFFFF;
-        face[i].back = 0xFF000000;
-        face[i].v = 0.5f;
-        face[i].u = 0.99999f;
+        box->face[i].color = 0x0FFFFFF;
+        box->face[i].back = 0xFF000000;
+        box->face[i].v = 0.5f;
+        box->face[i].u = 0.99999f;
     }
 
-    face[0].x = r.left;
-    face[0].y = r.top;
-    face[0].a = 0;
-    face[0].b = 0;
+    box->face[0].x = r.left;
+    box->face[0].y = r.top;
+    box->face[0].a = 0;
+    box->face[0].b = 0;
 
-    face[1].x = r.left;
-    face[1].y = r.bottom;
-    face[1].a = 0;
-    face[1].b = 1.0f;
+    box->face[1].x = r.left;
+    box->face[1].y = r.bottom;
+    box->face[1].a = 0;
+    box->face[1].b = 1.0f;
 
-    face[2].x = r.right;
-    face[2].y = r.top;
-    face[2].a = 1.0f;
-    face[2].b = 0;
+    box->face[2].x = r.right;
+    box->face[2].y = r.top;
+    box->face[2].a = 1.0f;
+    box->face[2].b = 0;
 
-    face[3].x = r.right;
-    face[3].y = r.top;
-    face[3].a = 1.0f;
-    face[3].b = 0;
+    box->face[3].x = r.right;
+    box->face[3].y = r.top;
+    box->face[3].a = 1.0f;
+    box->face[3].b = 0;
 
-    face[4].x = r.left;
-    face[4].y = r.bottom;
-    face[4].a = 0;
-    face[4].b = 1.0f;
+    box->face[4].x = r.left;
+    box->face[4].y = r.bottom;
+    box->face[4].a = 0;
+    box->face[4].b = 1.0f;
 
-    face[5].x = r.right;
-    face[5].y = r.bottom;
-    face[5].a = 1.0f;
-    face[5].b = 1.0f;
+    box->face[5].x = r.right;
+    box->face[5].y = r.bottom;
+    box->face[5].a = 1.0f;
+    box->face[5].b = 1.0f;
 }
 
 dword WS_BUTTON::Init(void * api)
@@ -226,7 +226,7 @@ dword WS_BUTTON::f4(dword a, dword b)
         m_service->v27(0x17, 8);
 
         WS_BOX faces;
-        faces.Set(box);
+        SetBox(box, &faces);
 
         m_service->v12(&faces.face[0], m_texture);
         m_service->v12(&faces.face[3], m_texture);
