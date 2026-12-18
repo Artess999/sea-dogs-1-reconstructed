@@ -1,49 +1,35 @@
 #include <windows.h>
 #include <math.h>
-#define CAMERA_FOLLOW_VEC_OUTOFLINE
 #include "CAMERA_FOLLOW.h"
-
-CVECTOR::CVECTOR(float _x, float _y, float _z)
-{
-    x = _x;
-    y = _y;
-    z = _z;
-}
 
 CVECTOR CAMERA_FOLLOW::Move(CVECTOR prev_pos, CVECTOR pos)
 {
     try
     {
-        CVECTOR eps;
-        eps.x = 0.03f;
-        eps.y = 0.03f;
-        eps.z = 0.03f;
-        CVECTOR zero;
-        zero.x = 0.0f;
-        zero.y = 0.0f;
-        zero.z = 0.0f;
+        CVECTOR eps = CVECTOR(0.03f);
+        CVECTOR zero = CVECTOR(0.0f);
 
+        CAMERA_MESH_ENTRY *list;
         int count;
-        CAMERA_MESH_ENTRY *list = m_1F8->s31(&pos, &zero, &eps, &count,
-                                              24, m_targetIds);
+        int i;
+        list = m_1F8->s31(&pos, &zero, &eps, &count, 24, m_targetIds);
         if (!list)
             return pos;
 
-        int i;
         for (i = 0; i < count; ++i)
         {
             CAMERA_ENTITY *e =
                 (CAMERA_ENTITY *)m_1F4->v40(list[i].id);
             dword oldState = m_1F8->s25(e->handle, 0);
             Vertex3DF *verts;
-            unsigned short *rawIdx;
+            Triangle3DF *tris;
             CAMERA_MESH_INFO *mesh = m_1F8->s21(
-                &verts, &rawIdx, e->handle, list[i].info >> 16);
+                &verts, (unsigned short **)&tris, e->handle,
+                list[i].info >> 16);
             m_1F8->s25(e->handle, oldState);
             if (!mesh)
                 throw g_geometryError;
 
-            Triangle3DF *tris = (Triangle3DF *)rawIdx;
             int tri = (int)(list[i].info & 0xFFFF);
             Vertex3DF *va = &verts[tris[tri].v[0]];
             Vertex3DF *vb = &verts[tris[tri].v[1]];
@@ -75,10 +61,13 @@ CVECTOR CAMERA_FOLLOW::Move(CVECTOR prev_pos, CVECTOR pos)
 
             CVECTOR cr = (b - a) ^ (c - a);
             float len = (float)sqrt(~cr);
+#pragma inline_depth(0)
             CVECTOR norm = CVECTOR(cr.x / len, cr.y / len, cr.z / len);
+#pragma inline_depth()
             float plane = norm.x * a.x + norm.y * a.y + norm.z * a.z;
 
-            CVECTOR dir = pos - prev_pos;
+            CVECTOR dir = CVECTOR(pos.x - prev_pos.x, pos.y - prev_pos.y,
+                                  pos.z - prev_pos.z);
             CVECTOR farPos = prev_pos + dir * 99.9f;
             float dPrev = prev_pos.x * norm.x + prev_pos.y * norm.y +
                           prev_pos.z * norm.z - plane;
@@ -86,7 +75,9 @@ CVECTOR CAMERA_FOLLOW::Move(CVECTOR prev_pos, CVECTOR pos)
                          farPos.z * norm.z - plane;
             if (dFar * dPrev < 0.0f)
             {
-                CVECTOR delta = farPos - prev_pos;
+                CVECTOR delta = CVECTOR(farPos.x - prev_pos.x,
+                                        farPos.y - prev_pos.y,
+                                        farPos.z - prev_pos.z);
                 float t = dPrev / (dPrev - dFar);
                 CVECTOR off = delta * t;
                 float offLen = (float)sqrt(~off);

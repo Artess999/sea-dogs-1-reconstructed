@@ -14,9 +14,7 @@ class CAMERA_FOLLOW_SERVICE;
 class CAMERA_FOLLOW_COORDINATOR;
 class CAMERA_FOLLOW_CONTROLS;
 
-// The game's three-float vector. The three-argument constructor is
-// out-of-line; the operators build their result field by field so VC6 keeps
-// the reference's temporaries and stack copies.
+// The game's three-float vector.
 struct CVECTOR
 {
     union
@@ -26,20 +24,23 @@ struct CVECTOR
     };
 
     CVECTOR() {}
-#ifdef CAMERA_FOLLOW_VEC_OUTOFLINE
-    CVECTOR(float _x, float _y, float _z);
-#else
+    CVECTOR(float a)
+    {
+        x = a; y = a; z = a;
+    }
+    CVECTOR(double a)
+    {
+        x = (float)a; y = (float)a; z = (float)a;
+    }
     CVECTOR(float _x, float _y, float _z)
     {
         x = _x; y = _y; z = _z;
     }
-#endif
-
-    inline CVECTOR& operator = (const CVECTOR & v)
+    CVECTOR(double _x, double _y, double _z)
     {
-        x = v.x; y = v.y; z = v.z;
-        return *this;
+        x = (float)_x; y = (float)_y; z = (float)_z;
     }
+
     inline CVECTOR& operator += (const CVECTOR & v)
     {
         x += v.x; y += v.y; z += v.z;
@@ -50,68 +51,72 @@ struct CVECTOR
         x -= v.x; y -= v.y; z -= v.z;
         return *this;
     }
-    friend inline CVECTOR operator + (const CVECTOR & a, const CVECTOR & b)
+    inline CVECTOR& operator *= (const CVECTOR & v)
+    {
+        x *= v.x; y *= v.y; z *= v.z;
+        return *this;
+    }
+    inline CVECTOR& operator /= (const CVECTOR & v)
+    {
+        x /= v.x; y /= v.y; z /= v.z;
+        return *this;
+    }
+    friend inline float operator ~ (const CVECTOR & v)
+    {
+        return v.x * v.x + v.y * v.y + v.z * v.z;
+    }
+    friend inline CVECTOR operator ! (const CVECTOR & v)
+    {
+        float len = (float)sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+        return v / len;
+    }
+    friend inline CVECTOR operator + (const CVECTOR & v)
+    {
+        return v;
+    }
+    friend inline CVECTOR operator + (const CVECTOR & v1, const CVECTOR & v2)
+    {
+        return CVECTOR(v1.x + v2.x, v1.y + v2.y, v1.z + v2.z);
+    }
+    friend inline CVECTOR operator - (const CVECTOR & v)
+    {
+        return CVECTOR(-v.x, -v.y, -v.z);
+    }
+    friend inline CVECTOR operator - (const CVECTOR & v1, const CVECTOR & v2)
+    {
+        return CVECTOR(v1.x - v2.x, v1.y - v2.y, v1.z - v2.z);
+    }
+    friend inline CVECTOR operator * (const CVECTOR & v1, const CVECTOR & v2)
+    {
+        return CVECTOR(v1.x * v2.x, v1.y * v2.y, v1.z * v2.z);
+    }
+    friend inline CVECTOR operator * (const CVECTOR & v1, float f)
+    {
+        return CVECTOR(v1.x * f, v1.y * f, v1.z * f);
+    }
+    friend inline CVECTOR operator * (float f, const CVECTOR & v1)
+    {
+        return CVECTOR(v1.x * f, v1.y * f, v1.z * f);
+    }
+    friend inline CVECTOR operator / (const CVECTOR & v1, const CVECTOR & v2)
+    {
+        return CVECTOR(v1.x / v2.x, v1.y / v2.y, v1.z / v2.z);
+    }
+    friend inline CVECTOR operator / (const CVECTOR & v1, float f)
+    {
+        return CVECTOR(v1.x / f, v1.y / f, v1.z / f);
+    }
+    friend inline CVECTOR operator ^ (const CVECTOR & v1, const CVECTOR & v2)
     {
         CVECTOR r;
-        r.x = a.x + b.x; r.y = a.y + b.y; r.z = a.z + b.z;
+        r.x = v1.y * v2.z - v1.z * v2.y;
+        r.y = v1.z * v2.x - v1.x * v2.z;
+        r.z = v1.x * v2.y - v1.y * v2.x;
         return r;
     }
-    friend inline CVECTOR operator - (const CVECTOR & a, const CVECTOR & b)
+    friend inline float operator | (const CVECTOR & v1, const CVECTOR & v2)
     {
-        CVECTOR r;
-        r.x = a.x - b.x; r.y = a.y - b.y; r.z = a.z - b.z;
-        return r;
-    }
-    friend inline CVECTOR operator - (const CVECTOR & a)
-    {
-        CVECTOR r;
-        r.x = -a.x; r.y = -a.y; r.z = -a.z;
-        return r;
-    }
-    friend inline CVECTOR operator * (const CVECTOR & a, float f)
-    {
-        CVECTOR r;
-        r.x = a.x * f; r.y = a.y * f; r.z = a.z * f;
-        return r;
-    }
-    friend inline CVECTOR operator * (float f, const CVECTOR & a)
-    {
-        CVECTOR r;
-        r.x = a.x * f; r.y = a.y * f; r.z = a.z * f;
-        return r;
-    }
-    friend inline CVECTOR operator * (const CVECTOR & a, const CVECTOR & b)
-    {
-        CVECTOR r;
-        r.x = a.x * b.x; r.y = a.y * b.y; r.z = a.z * b.z;
-        return r;
-    }
-    friend inline CVECTOR operator / (const CVECTOR & a, float f)
-    {
-        CVECTOR r;
-        r.x = a.x / f; r.y = a.y / f; r.z = a.z / f;
-        return r;
-    }
-    friend inline float operator | (const CVECTOR & a, const CVECTOR & b)
-    {
-        return a.x * b.x + a.y * b.y + a.z * b.z;
-    }
-    friend inline CVECTOR operator ^ (const CVECTOR & a, const CVECTOR & b)
-    {
-        CVECTOR r;
-        r.x = a.y * b.z - a.z * b.y;
-        r.y = a.z * b.x - a.x * b.z;
-        r.z = a.x * b.y - a.y * b.x;
-        return r;
-    }
-    friend inline float operator ~ (const CVECTOR & a)
-    {
-        return a.x * a.x + a.y * a.y + a.z * a.z;
-    }
-    friend inline CVECTOR operator ! (const CVECTOR & a)
-    {
-        float len = (float)sqrt(a.x * a.x + a.y * a.y + a.z * a.z);
-        return a / len;
+        return v1.x * v2.x + v1.y * v2.y + v1.z * v2.z;
     }
 };
 

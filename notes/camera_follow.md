@@ -1,60 +1,67 @@
-# CAMERA_FOLLOW - follow camera entity second pass
+# CAMERA_FOLLOW - follow camera entity third pass
 
 Status: **IN PROGRESS** (2026-12-19). First pass committed as `bc610e5`
-(21/21 implemented, Accuracy/Progress 80.14/80.14). Second pass reworked the
-CVECTOR/vertex source shape and raised `trace` from 9.44% to 45.44%, but the
-target is **not** at reccmp closure or above 90%.
+(21/21 implemented, Accuracy/Progress 80.14/80.14); second pass `d8b81d2`
+(81.82/81.82). This third pass removes the per-TU `CAMERA_FOLLOW_VEC_OUTOFLINE`
+macro/ODR workaround, restores a single `CVECTOR` definition, closes `Init`,
+`Find` and nearly closes `trace`, and raises the target to **87.69%**. The
+four large source-shape residues (`Realize`, `f5`, `ProcessMessage`, `Move`)
+were intentionally not chased further in this pass.
 
 `datacmp` **27 variables / 0 issues**; `verexp` empty; all three module tables
 100%; PE structural missed-method audit has no strong structure-only start in
-the module range (one documented jump-table-edge span). Fourteen function rows
-are exact; seven rows remain source-shape / stack-slot residues.
+the module range (one documented jump-table-edge byte). Sixteen function rows
+are exact and the `CVECTOR::CVECTOR` symbol is 100%; five rows remain
+compiler/source-shape residues, none with missing logic or a missing call.
 
-## Numbers (second pass)
+## Numbers (third pass)
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **81.82%**, Progress **81.82%**, Implemented **100.00% (21 / 21)** |
-| exact rows | 14/21 functions at 1.0 + 3 vtables at 100%; open rows: `CAMERA_FOLLOW::Init` 76.32, `Realize` 22.92, `f5` 49.44, `ProcessMessage(MESSAGE*)` 39.14, `Move` 7.11, `trace` 45.44, `CAMERA_FOLLOW_CONTROLS::Find` 77.78 |
+| `reccmp --nolib` | Accuracy **87.69%**, Progress **87.69%**, Implemented **100.00% (21 / 21)** |
+| exact rows | 16/21 functions at 1.0 + `CVECTOR::CVECTOR` + 3 vtables at 100%; open rows: `CAMERA_FOLLOW::Realize` 22.74, `f5` 49.44, `ProcessMessage(MESSAGE*)` 39.14, `Move` 33.52, `trace` 96.69 |
 | `datacmp --all --verbose` | **27 variables, 0 issues**, all MATCH: 5 function-name strings, 20 `.data` strings (including dead `g_llE`), `g_log`, `g_eventData`; module `.data` block bytes and zero BSS pair match |
-| `verexp` | empty (exit 0) |
+| `verexp` | empty (0 lines, exit 0) |
 | `vtable` | **3 tables, 100%**: `CAMERA_FOLLOW_BASE` `0x1000c0d0`, `Entity` `0x1000c0fc`, `CAMERA_FOLLOW` `0x1000c218` |
-| `.text` | reference `0xae4a`; current accepted/analysis `.text` differs from the first pass because `trace` was rebuilt around `while (tri < mesh->count)`, explicit triangle-edge selections and CVECTOR expressions; see `reports/` for the generated sizes |
-| toolchain | VS6 **SP3** (`0x0b/8447` module objects x4 = **4 TUs**) + RTM `VC98\LIB`, `/ML`, `/GX-`; `CL.EXE` 12.00.8168, `C1`/`C1XX` 12.00.8472, `C2` 12.00.8447, `LINK` 6.00.8447; fingerprint `LIB-DIFF` (all module objects `0x0b20ff` 4/4 match; one ref-only library entry `0xc1c7b`, CRT closure) |
-| target flags | `tools/recon/targets.json` CAMERA_FOLLOW row remains `["/Od","/Og","/Oi","/Ot","/Oy","/Ob1","/Gs","/Gy","/Ow"]`; `/Ob2` tested earlier and gave identical row values |
+| `.text` | reference `0xae4a`; accepted and analysis builds both **`0x99ca`**; `build_debug_vc6.py --target CAMERA_FOLLOW` reports `.text 0x99ca bytes on both sides` |
+| toolchain | VS6 **SP3** (`0x0b/8447` module objects x4 = **4 TUs**) + RTM `VC98\LIB`, `/ML`, `/GX-`; `CL.EXE` 12.00.8168, `C1`/`C1XX` 12.00.8472, `C2` 12.00.8447, `LINK` 6.00.8447; fingerprint `LIB-DIFF` (all four `0x0b20ff` module objects match; one ref-only CRT closure entry `0xc1c7b`) |
+| target flags | `tools/recon/targets.json` CAMERA_FOLLOW row unchanged: `["/Od","/Og","/Oi","/Ot","/Oy","/Ob1","/Gs","/Gy","/Ow"]` |
 | annotations lint / catalogue | clean; `ref_inventory --check-catalogue`: `module bodies: 21, marked: 34`, no missing module body |
-| structure audit | module range `0x10001000..0x10005940`: no `code` span and no strong structure-only start; one 1-byte `unclassified` span `0x10003cdb` at the last byte of the `f5` key-up jump-table dword (same edge false positive class as `Cinema`); weak outside-IDA starts only `0x10003cc0`, `0x10003cdc` (switch tables) and `0x1000ab58` (CRT); `blindspots`: `gap-unexplained: 3 (1 with non-padding bytes)`, 204 blind procedures all CRT/library at/after `0x10005940` |
+| structure audit | module range `0x10001000..0x10005940`: no `code` span and no strong structure-only start; only the documented 1-byte `unclassified` edge `0x10003cdb` in the `f5` key-up jump-table dword; code spans `0x10007245`/`0x10009385` are CRT outside the module range; `structure_only_strong: []`; `blindspots`: `gap-unexplained: 3 (1 with non-padding bytes)`, 204 blind procedures all CRT/library at/after `0x10005940` |
 
-## What changed in the second pass
+## What changed in the third pass
 
-- `CVECTOR` constructors/operators were reworked in `CAMERA_FOLLOW.h`:
-  `Vertex3DF` now starts with a `CVECTOR pos` (`+0x00..+0x0B`, same 40-byte
-  vertex stride) so triangle positions are used as vectors instead of
-  manual scalar triplets.
-- `d_trace.cpp` was rebuilt around the reference structure: `while
-  (tri < mesh->count)`, edge `v1`/`v2` selection with the
-  `edge == 2` / `edge == 0` branches sharing the previous-edge path,
-  `CVECTOR d/e/f` constructed with the inline three-float constructor,
-  `ed`/`ef` cross-product locals, `CVECTOR ab/ac/n/norm/a` and
-  `norm | a`/`sqrt(~n)` vector math. The externalized three-float
-  constructor definition and the `CAMERA_FOLLOW_VEC_OUTOFLINE` guard are kept
-  in `c_move.cpp` so the reference `??0CVECTOR@@QAE@MMM@Z` symbol is emitted
-  from Move's TU, while `trace`/`b_camera` still see the inline constructor;
-  this preserves the exact Entity ICF survivor names and 100% module vtables.
-- `c_move.cpp` now uses `Vertex3DF::pos`, `CVECTOR eps/zero` constructed as
-  reference fields, `(b - a) ^ (c - a)`, `sqrt(~cr)`, `dir/farPos`,
-  `norm * dPrev + off`, and `prev_pos + v * dirLen / offLen` vector operators;
-  the reference one-argument `CVECTOR` call at `norm` remains.
-- `f5` was tested with direct `GetAsyncKeyState(0x11) != 0` tests at both
-  sites. It scored lower than the first-pass `bool ctrl` form, so the
-  first-pass form was kept. `Init` zero-vector field stores were also kept
-  because the constructor-assignment form scored lower.
-
-The target's two earlier review requests that were addressed structurally:
-1. `trace` now builds vectors through CVECTOR constructors/operators and
-   matches the reference file/control flow; its row rose **9.44 -> 45.44**.
-2. `Move` now uses CVECTOR expressions throughout instead of scalar
-   component formulas; its remaining row is stack-slot/layout limited.
+- **One legal `CVECTOR` definition.** `CAMERA_FOLLOW.h` no longer contains the
+  `CAMERA_FOLLOW_VEC_OUTOFLINE` guard or any per-TU class/constructor split.
+  `CVECTOR` has one class definition in the header with inline scalar/double/
+  three-float constructors and value-returning operators (including direct
+  `sqrt` normalization and `operator^` building a local result field by field).
+- **`Init` 76.32 -> 100.00.** `b_camera.cpp` now assigns
+  `m_1C4 = CVECTOR(0.0f); m_1B8 = CVECTOR(0.0f);` instead of six scalar field
+  stores, matching the reference inline constructor temporaries and delayed
+  stack cleanup.
+- **`Find` 77.78 -> 100.00.** `d_trace.cpp` indexes `m_entries[i]` directly
+  instead of through a local `CAMERA_CONTROL_ENTRY *e`, matching the reference
+  base pointer at `this+0x110`.
+- **`trace` 45.44 -> 96.69.** `d_trace.cpp` was rebuilt around the reference
+  source shape: declaration/layout-aligned local names (`model`, `t`, `verts`,
+  `triangles`, `vpos`, `p`, `a`, `b`, `norm`, `plane`, `dist`, `tmp`), explicit
+  `CVECTOR` construction for triangle edges `d/e/f`, edge vectors `a/b` and the
+  plane operand, local-result `operator^`, normalized `operator!`, and the
+  reference ordering of the `*_vrt`/`*_trg` stores and final ratio. Frame size,
+  instruction count and stack frame now match the reference (`0x1a8`, 385
+  instructions in the object).
+- **`Move` 7.11 -> 33.52.** `c_move.cpp` uses explicit `CVECTOR` construction for
+  `eps`/`zero`, `dir` and `delta`, names `tris` directly instead of an
+  intermediate `rawIdx` copy, and places
+  `#pragma inline_depth(0)` around the single `CVECTOR norm = CVECTOR(...)`
+  construction. That directive reproduces the reference's one non-inlined
+  call to `??0CVECTOR@@QAE@MMM@Z` without any per-TU class definition or macro;
+  the constructor symbol is now emitted and 100% matched, and all three
+  vtables are back at 100%.
+- **`Realize` / `f5` / `ProcessMessage`** were left at their second-pass
+  source shape (22.74 / 49.44 / 39.14); the small `Realize` delta from 22.92
+  is from the shared `CVECTOR`/header changes, not a logic change.
 
 ## Inventory and catalogue
 
@@ -80,57 +87,41 @@ folded ret-4 zero body is catalogued as `?Realize@CAMERA_FOLLOW_BASE@@UAEKK@Z`.
 
 ## Residues (all rows open in `reports/reccmp/CAMERA_FOLLOW.json`)
 
-All seven open rows have the same semantic call/field/constant coverage as
-the reference; remaining differences are source-level local-variable/stack
-slot shaping, constructor/operator temporary counts, and VC6 register
-allocation. No reference call or field write is missing.
+The five open rows have the same semantic call/field/constant coverage as the
+reference; remaining differences are source-shape local-variable/stack-slot
+layout, CVECTOR temporary/copy counts, and VC6 instruction/register selection.
+No reference call, handler or field write is missing.
 
-1. **`CAMERA_FOLLOW::Init` 76.32%.** Same 11 virtual calls and field stores;
-   reference materializes two zero-CVECTOR temporaries and copies them into
-   `m_1C4`/`m_1B8`, with a delayed `add esp,0x14`; ours stores the fields
-   directly because an out-of-line constructor call in this TU adds a call
-   shape absent from the reference row and scored lower (75.66).
-2. **`CAMERA_FOLLOW::Realize` 22.92% (ref frame 0x640 vs ours 0x2d4).** Same
-   call multiset (v40x9, v42x5, v50/v59 in Init only, v46/v71/v05/v78, s15,
-   s31, s37, s20, s21, 2 Move, 2 trace, 3 acos, 2 throws). The reference has
-   many CVECTOR return temporaries/copies in axis/angles/viewPos/localPos/
-   dir0/dir1/cand/bestPos and yaw/pitch calculations; our code still uses
-   scalar float expressions for most of this function. This is the largest
-   remaining source-shape gap.
-3. **`CAMERA_FOLLOW::f5` 49.44% (ref frame 0xac vs ours 0x84).** Call counts
-   match after sharing the ballistic block (Find x3, v13 x3, v35 x1,
-   GetAsyncKeyState x2, v40 x5, v42 x1, v43 x1, event x4, v78 x1, s21 x1,
-   s37 x1). Direct `GetAsyncKeyState` bool conversions and mouse/point local
-   stack slots/switch-table block layout differ; direct-test variant scored
-   47.21 and was reverted to the first-pass `bool ctrl` form.
-4. **`CAMERA_FOLLOW::ProcessMessage` 39.14% (ref frame 0x1ac/0x1c8 vs ours
-   0xc0).** Same six message cases and same call counts (3 acos, 2 throws, 5
-   v40, 2 v42, v75, v77, s21, s37). Reference keeps CVECTOR/axis copies and
-   the sea clamp use `fcom` where ours uses scalar floats and `fcomp`; not
-   yet rewritten to the reference CVECTOR-local shape.
-5. **`CAMERA_FOLLOW::Move` 7.11% (ref 662 ins / 2964 B; frame 0x310 vs ours
-   0x24c).** Same 2 s31, 2 s25, 1 s21, 1 v40, 1 CVECTOR ctor and 3 throws;
-   vector operators/source now follow the reference expression order, but the
-   inline-constructor temporaries around `(b-a)^(c-a)`/`norm` and all local
-   stack slots still differ because `c_move.cpp` must use the out-of-line
-   `CAMERA_FOLLOW_VEC_OUTOFLINE` constructor path to emit the reference
-   `??0CVECTOR@@QAE@MMM@Z` symbol. The first-pass scalar-form row was 7.94,
-   but that source did not use the requested CVECTOR expression shape.
-6. **`CAMERA_FOLLOW::trace` 45.44% (reccmp strict ref 364 ins vs ours 349;
-   ref frame 0x1a8 vs current 0x194).** Structure now follows the reference
-   while/edge branches, CVECTOR construction and operator expressions, and
-   constructor/operator copy counts follow the reference pattern; remaining
-   differences are local stack-slot placement (top pointer slots
-   `mesh/tri/tris/verts` and temporary CVECTOR slots are permuted/shifted)
-   and register selection (pos/va/vb/vc), plus the non-inlined-constructor
-   temporary layers that the reference gets in `d`/`e`/`f` and the cross
-   product because its constructor is inlined in that TU.
-7. **`CAMERA_FOLLOW_CONTROLS::Find` 77.78% (ref 47 B / 18 ins, ours 47 B / 18 ins).**
-   Functionally and size identical; reference keeps the loop pointer at
-   `this+0x110` comparing `[ecx-0xC]/[ecx]/[ecx+4]`, ours at `this+0x114`
-   comparing `[ecx-0x10]/[ecx-4]/[ecx]`. Swapping the `||` operands moves the
-   pointer to `this+0x110` but reverses the field compare order; no clean
-   source form produced both. Same residue as accepted `CAM_TWN_CONTROLS::Find`.
+1. **`CAMERA_FOLLOW::Realize` 22.74% (ref frame `0x640`, 1580 ins vs ours
+   `0x2c8`, 1235 ins).** Same call multiset (`v40`x9, `v42`x5, `v71`, `v05`,
+   `v78`, `s15`, `s31`, `s37`, `s20`, `s21`, 2 Move, 2 trace, 3 acos, 2
+   throws). The reference builds many intermediate `CVECTOR` temporaries for
+   axis/angles/viewPos/localPos/dir0/dir1/cand/bestPos and yaw/pitch
+   calculations; our source still uses scalar float expressions for most of
+   those, so stack slots and copy layers differ.
+2. **`CAMERA_FOLLOW::f5` 49.44% (ref frame `0xac`, 671 ins vs ours `0x84`, 731
+   ins).** Call counts match (Find x3, v13 x3, v35 x1, `GetAsyncKeyState` x2,
+   v40 x5, v42 x1, v43 x1, event x4, v78 x1, s21 x1, s37 x1). Remaining gaps
+   are local/stack slot layout, the `GetAsyncKeyState` result/branch shaping,
+   and key-up switch-table block layout.
+3. **`CAMERA_FOLLOW::ProcessMessage` 39.14% (ref frames `0x1ac`/`0x1c8`, 590
+   ins vs ours `0xc0`, 435 ins).** Same six message cases and call counts
+   (3 acos, 2 throws, 5 v40, 2 v42, v75, v77, s21, s37). Reference keeps
+   CVECTOR/axis temporaries and the sea clamp uses `fcom` where our scalar
+   expressions use `fcomp`; not yet rewritten to the reference CVECTOR-local
+   shape.
+4. **`CAMERA_FOLLOW::Move` 33.52% (ref frame `0x310`, 662 ins vs ours `0x2d8`,
+   641 ins).** Same calls including the single out-of-line `CVECTOR` ctor call
+   at `norm` (emitted with the scoped `inline_depth(0)` directive), same loop,
+   field and branch coverage. Remaining differences are local stack-slot/CDECL
+   temporary counts around `dir`/`farPos`/`delta`/`off`/`v`/`cand` and VC6
+   branch/register layout; not missing logic.
+5. **`CAMERA_FOLLOW::trace` 96.69% (ref 385 ins / frame `0x1a8`; ours 385 ins
+   / frame `0x1a8`).** Only a handful of instructions differ: the inlined
+   `operator!` length temp lands at `-0x17c` vs reference `-0x188`, and the
+   final `v83` addition stack order differs (`fadd st,st(1); fadd [norm.y]`
+   vs `fld norm.y; fadd st(2)`); all control flow, calls, constants and
+   temporary copy layers otherwise align.
 
 ## Audit evidence
 
@@ -138,13 +129,13 @@ allocation. No reference call or field write is missing.
   procedures, 34 annotated at start, 0 interior-only, 0
   documented-unannotated, 204 blind (all CRT/library at or after
   `0x10005940`); `gap-unexplained: 3`, 1 with non-padding bytes (`0x10003cdb`
-  jump-table edge); no strong structure-only starts; Ghidra 191 / 180
-  same-start / 58 IDA-only / 0 Ghidra-only.
+  jump-table edge); `structure_only_strong: []`; Ghidra 191 procedures,
+  180 same-start, 58 IDA-only, 0 Ghidra-only.
 - `python tools\recon\structure_audit.py --module CAMERA_FOLLOW`: module
-  range has no `code` span; only the 1-byte `unclassified` edge
-  `0x10003cdb` inside the `f5` key-up jump-table pointer dword, no strong
-  structure-only starts; code spans `0x10007245` and `0x10009385` are CRT
-  outside the module range; all other spans are CRT/library.
+  range has no `code` span; only the 1-byte `unclassified` edge `0x10003cdb`
+  inside the `f5` key-up jump-table pointer dword, no strong structure-only
+  starts; code spans `0x10007245` and `0x10009385` are CRT outside the module
+  range; all other spans are CRT/library.
 - `.data`/`.rdata` string constants and float constants remain in reference
   order; `datacmp --all --verbose` confirms 27/27 MATCH and 0 issues.
 - `tools/recon/annotations_lint.py reccmp\annotations\CAMERA_FOLLOW.cpp` is

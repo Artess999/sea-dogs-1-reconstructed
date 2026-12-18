@@ -67,12 +67,8 @@ dword CAMERA_FOLLOW::Init(void * _API)
         (VAPI_EVENT_OF((VAPI_DISPATCH_OBJECT *)sys))(sys, 0xBD4, 0, 0,
                                                      g_eventData);
 
-    m_1C4.x = 0.0f;
-    m_1C4.y = 0.0f;
-    m_1C4.z = 0.0f;
-    m_1B8.x = 0.0f;
-    m_1B8.y = 0.0f;
-    m_1B8.z = 0.0f;
+    m_1C4 = CVECTOR(0.0f);
+    m_1B8 = CVECTOR(0.0f);
 
     m_flags = 0x15;
     m_40 = 1;
