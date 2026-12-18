@@ -92,6 +92,25 @@ dword SHIP_EDITOR::Init(void * api)
     return 1;
 }
 
+static inline int LoadNationsInto(SHIP_EDITOR * self)
+{
+    SHIP_EDITOR_IDF idf;
+    if (!idf.Open(aResourceWorlds_8))
+        return 0;
+    memset(self->m_nations, 0, sizeof(self->m_nations));
+    int i = 0;
+    while (1)
+    {
+        const char * name = idf.FindField(i, aName_8);
+        if (!name)
+            break;
+        strcpy(self->m_nations[i], name);
+        ++i;
+    }
+    idf.Close();
+    return i;
+}
+
 int SHIP_EDITOR::BuildUI()
 {
     m_dirty = 1;
@@ -99,29 +118,7 @@ int SHIP_EDITOR::BuildUI()
     LoadGoods();
     SetWidgetContext(g_api, m_id);
 
-    int nationCount;
-    {
-        SHIP_EDITOR_IDF idf;
-        if (!idf.Open(aResourceWorlds_8))
-        {
-            nationCount = 0;
-        }
-        else
-        {
-            memset(m_nations, 0, sizeof(m_nations));
-            int i = 0;
-            while (1)
-            {
-                const char * name = idf.FindField(i, aName_8);
-                if (!name)
-                    break;
-                strcpy(m_nations[i], name);
-                ++i;
-            }
-            idf.Close();
-            nationCount = i;
-        }
-    }
+    int nationCount = LoadNationsInto(this);
     m_nationCount = nationCount;
 
     CreateListControl((dword *)&m_list, -1, 0.0f, 30.0f, 175.0f, 540.0f,

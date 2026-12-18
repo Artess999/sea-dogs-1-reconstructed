@@ -4,20 +4,21 @@ Status: **IN PROGRESS** (2026-12-18). First pass done: **53/53** module
 bodies implemented and matched (`Implemented == function_count`); `datacmp`
 **326 variables / 0 issues**; `verexp` empty; all **5 vtables 100%**; PE
 missed-method audit clean in the module code range. Fifty-two function rows
-are exact; one row (`SHIP_EDITOR::BuildUI` 95.51) is an open compiler
-scheduler/branch-layout residue, with every reference call, argument, branch,
-event, field offset and handler present.
+are exact; one row (`SHIP_EDITOR::BuildUI` 96.10) is an open compiler
+scheduler residue, with every reference call, argument, branch, event, field
+offset and handler present. The `BuildUI` IDF failure-path destructor layout is
+now exact; only ~19 local `mov edx`/float-push scheduler swaps remain.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.92%**, Progress **99.92%**, Implemented **100.00% (53 / 53)** |
+| `reccmp --nolib` | Accuracy **99.93%**, Progress **99.93%**, Implemented **100.00% (53 / 53)** |
 | exact rows | **52 / 53** function rows at 1.0; **5 / 5** vtables at 100.00%; 1 open row listed below |
 | `reccmp-datacmp --all --verbose` | **326 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `Entity` `0x1000f0d0`, `SHIP_EDITOR_IDF` `0x1000f0fc`, `SHIP_EDITOR_TIME` `0x1000f104`, `SHIP_EDITOR_STATE` `0x1000f108`, `SHIP_EDITOR` `0x1000f12c` |
-| `.text` | ref PE virtual size **`0xd29c`**, accepted/analysis **`0xd25a`**; analysis parity `.text 0xd25a bytes on both sides` (`build_debug_vc6.py --target TOOLS_SHIPEDITOR`) |
+| `.text` | ref PE virtual size **`0xd29c`**, accepted/analysis **`0xd26a`**; analysis parity `.text 0xd26a bytes on both sides` (`build_debug_vc6.py --target TOOLS_SHIPEDITOR`) |
 | `.rdata` | ref **`0xb99`**, accepted **`0xb99`** (analysis **`0xba9`** from the debug-directory shift) |
 | `.data` | ref virtual **`0x393f8`**, ours **`0x393d8`**; all **326** GLOBAL variables (315 initialized string/table/months/weather objects at `0x10010040..0x10010c4c`, the two IDF scaling constants, and BSS globals) match by name (`datacmp` 0 issues); remaining 0x20 is CRT/library data closure |
 | `.reloc` | ref **`0x1148`**, ours **`0xfdc`** |
@@ -89,7 +90,7 @@ catalogued without `SYMBOL` using the PDB names `$E4/$E2/$E9/$E7`.
 | 0x10003960 | `SHIP_EDITOR::Realize` | `?Realize@SHIP_EDITOR@@UAEKK@Z` | 100 |
 | 0x10003a40 | `SHIP_EDITOR::f5` | `?f5@SHIP_EDITOR@@UAEKKKK@Z` | 100 |
 | 0x10003a80 | `SHIP_EDITOR::f4` | `?f4@SHIP_EDITOR@@UAEKKK@Z` | 100 |
-| 0x10003a90 | `SHIP_EDITOR::BuildUI` | `?BuildUI@SHIP_EDITOR@@QAEHXZ` | 95.51 |
+| 0x10003a90 | `SHIP_EDITOR::BuildUI` | `?BuildUI@SHIP_EDITOR@@QAEHXZ` | 96.10 |
 | 0x10004260 | `SHIP_EDITOR::OnControlChanged` | `?OnControlChanged@SHIP_EDITOR@@QAEXKKK@Z` | 100 |
 | 0x100046b0 | `SHIP_EDITOR::UpdateFromControls` | `?UpdateFromControls@SHIP_EDITOR@@QAEXXZ` | 100 |
 | 0x10004ad0 | `SHIP_EDITOR::SaveShip` | `?SaveShip@SHIP_EDITOR@@QAEXXZ` | 100 |
@@ -181,29 +182,28 @@ BSS globals), `e_widgets.cpp` (widget-control helpers), and `f_main.cpp`
 
 ## Residue (compiler tie-break / source shape)
 
-**`SHIP_EDITOR::BuildUI` 95.51** (was 95.31). Two parts remain:
+**`SHIP_EDITOR::BuildUI` 96.10** (was 95.51). The IDF failure-path layout is
+closed; one scheduler residue remains:
 
-1. Around the outer IDF `Open` block (`0x10003ac9..0x10003b6c` in the
-   reference), the reference calls `SHIP_EDITOR_IDF::~SHIP_EDITOR_IDF` on the
-   failure path before `xor ebp,ebp; jmp` to the join point, while ours merges
-   the failure `xor ebp,ebp` into the shared destructor after the success
-   `Close`. Inverting the source condition to
-   `if (!idf.Open(...)) { nationCount = 0; } else { ... }` improved the row
-   from 95.31 to 95.51 and removed the block-ordering mismatch; the remaining
-   difference is the duplicated failure-path destructor call.
-2. ~39 single-instruction scheduler swaps across the repeated
-   `CreateEditControl`/`CreateSpinControl`/`CreateBackgroundControl` calls
-   where one `push imm` float constant moves before/after an adjacent
-   `mov edx`/`lea esi`/`or ecx` instruction. Every widget call, string
-   pointer, coordinate immediate, flags word, control handle and field store
-   matches.
-
-Tried source forms without improvement: original positive `if/else`,
-initialised `nationCount` with no `else`, single loop counter sharing
-`nationCount`, block-scoped `m_nationCount`, local `const char *` text
-temporaries, `.0` vs `.0f` and integer coordinate literals, explicit
-`(dword *)&` casts vs `dword` handle members, and `char *` vs `const char *`
-helper text parameters (the latter changes only the mangled helper name when
-not paired with catalogue update; with matching catalogue the generated code is
-unchanged). The row has no missing statement, call, branch, event, field offset
-or handler; the differences are VC6 branch layout/scheduling only.
+1. **IDF block closed (96.10).** The reference duplicates the destructor on
+   the failure path before `xor ebp,ebp; jmp` and after the success `Close`.
+   Moving the nation-table load into `static inline int
+   LoadNationsInto(SHIP_EDITOR * self)` restores that layout exactly: its two
+   `return` paths make VC6 emit the destructor on both exits, matching
+   `0x10003ac9..0x10003b6c` instruction for instruction (the inlined body
+   leaves no extra symbol or frame byte). Assigning
+   `int nationCount = LoadNationsInto(this);` closes the block that previously
+   merged the failure `xor` into a shared destructor.
+2. **Scheduler residue (~19 swaps).** The remaining difference is the
+   repeated `CreateEditControl`/`CreateBackgroundControl` call setup where the
+   reference places `mov edx,<text|style>` one or more `push imm` float
+   arguments earlier than ours. The calls, stack pushes, immediates, `or ecx`,
+   control handles, event calls and field stores are otherwise identical.
+   Source forms tried without changing this schedule: original positive
+   `if/else`, initialised `nationCount` with no `else`, single loop counter
+   sharing `nationCount`, block-scoped `m_nationCount`, local `const char *`
+   text temporaries, `.0` vs `.0f` and integer coordinate literals, explicit
+   `(dword *)&` casts vs `dword` handle members, `char *` vs `const char *`
+   helper text parameters, inlined wrappers and flag/order variations; the
+   scheduler tie-break is independent of those shapes. The row has no missing
+   statement, call, branch, event, field offset or handler.
