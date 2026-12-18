@@ -102,7 +102,11 @@ int SHIP_EDITOR::BuildUI()
     int nationCount;
     {
         SHIP_EDITOR_IDF idf;
-        if (idf.Open(aResourceWorlds_8))
+        if (!idf.Open(aResourceWorlds_8))
+        {
+            nationCount = 0;
+        }
+        else
         {
             memset(m_nations, 0, sizeof(m_nations));
             int i = 0;
@@ -116,10 +120,6 @@ int SHIP_EDITOR::BuildUI()
             }
             idf.Close();
             nationCount = i;
-        }
-        else
-        {
-            nationCount = 0;
         }
     }
     m_nationCount = nationCount;
@@ -555,15 +555,13 @@ dword SHIP_EDITOR::ProcessMessage(MESSAGE * message)
         return 0;
 
     MESSAGE_HEAD head = message->head;
-    SHIP_EDITOR_MESSAGE_CURSOR cursor;
-    cursor.words = &message->reserved;
+    SHIP_EDITOR_MESSAGE_CURSOR cursor = { &message->reserved };
     switch (head.type)
     {
     case 0x38D:
     {
-        dword reserved = *cursor.words;
-        dword argument = cursor.words[1];
-        cursor.words += 1;
+        dword reserved = *cursor.words++;
+        dword argument = *cursor.words;
         OnControlChanged(head.command, reserved, argument);
         if (head.command == (dword)m_list)
         {

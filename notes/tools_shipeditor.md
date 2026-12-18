@@ -3,17 +3,17 @@
 Status: **IN PROGRESS** (2026-12-18). First pass done: **53/53** module
 bodies implemented and matched (`Implemented == function_count`); `datacmp`
 **326 variables / 0 issues**; `verexp` empty; all **5 vtables 100%**; PE
-missed-method audit clean in the module code range. Fifty function rows are
-exact; three rows are open compiler codegen tie-break/source-shape residues
-(register selection, scheduler placement, payload-pointer folding), with every
-reference call, branch, event, field offset and handler present.
+missed-method audit clean in the module code range. Fifty-two function rows
+are exact; one row (`SHIP_EDITOR::BuildUI` 95.51) is an open compiler
+scheduler/branch-layout residue, with every reference call, argument, branch,
+event, field offset and handler present.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.92%**, Progress **98.92%**, Implemented **100.00% (53 / 53)** |
-| exact rows | **50 / 53** function rows at 1.0; **5 / 5** vtables at 100.00%; 3 open rows listed below |
+| `reccmp --nolib` | Accuracy **99.92%**, Progress **99.92%**, Implemented **100.00% (53 / 53)** |
+| exact rows | **52 / 53** function rows at 1.0; **5 / 5** vtables at 100.00%; 1 open row listed below |
 | `reccmp-datacmp --all --verbose` | **326 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `Entity` `0x1000f0d0`, `SHIP_EDITOR_IDF` `0x1000f0fc`, `SHIP_EDITOR_TIME` `0x1000f104`, `SHIP_EDITOR_STATE` `0x1000f108`, `SHIP_EDITOR` `0x1000f12c` |
@@ -60,7 +60,7 @@ catalogued without `SYMBOL` using the PDB names `$E4/$E2/$E9/$E7`.
 | 0x10001810 | `SHIP_EDITOR_IDF::LoadIndex` | `?LoadIndex@SHIP_EDITOR_IDF@@QAEHXZ` | 100 |
 | 0x100018e0 | `SHIP_EDITOR_IDF::LoadRecord` (32-entry cache) | `?LoadRecord@SHIP_EDITOR_IDF@@QAEHH@Z` | 100 |
 | 0x10001ac0 | `SHIP_EDITOR_IDF::FindField` | `?FindField@SHIP_EDITOR_IDF@@QAEPBDHPBD@Z` | 100 |
-| 0x10001b30 | `SHIP_EDITOR_TIME` ctor | `??0SHIP_EDITOR_TIME@@QAE@XZ` | 79.01 |
+| 0x10001b30 | `SHIP_EDITOR_TIME` ctor | `??0SHIP_EDITOR_TIME@@QAE@XZ` | 100 |
 | 0x10001bc0 | `SHIP_EDITOR_TIME` scalar deleting dtor | `??_GSHIP_EDITOR_TIME@@UAEPAXI@Z` | 100 |
 | 0x10001be0 | `SHIP_EDITOR_STATE` ctor | `??0SHIP_EDITOR_STATE@@QAE@XZ` | 100 |
 | 0x10001ca0 | `SHIP_EDITOR_STATE` scalar deleting dtor | `??_ESHIP_EDITOR_STATE@@UAEPAXI@Z` | 100 |
@@ -89,12 +89,12 @@ catalogued without `SYMBOL` using the PDB names `$E4/$E2/$E9/$E7`.
 | 0x10003960 | `SHIP_EDITOR::Realize` | `?Realize@SHIP_EDITOR@@UAEKK@Z` | 100 |
 | 0x10003a40 | `SHIP_EDITOR::f5` | `?f5@SHIP_EDITOR@@UAEKKKK@Z` | 100 |
 | 0x10003a80 | `SHIP_EDITOR::f4` | `?f4@SHIP_EDITOR@@UAEKKK@Z` | 100 |
-| 0x10003a90 | `SHIP_EDITOR::BuildUI` | `?BuildUI@SHIP_EDITOR@@QAEHXZ` | 95.31 |
+| 0x10003a90 | `SHIP_EDITOR::BuildUI` | `?BuildUI@SHIP_EDITOR@@QAEHXZ` | 95.51 |
 | 0x10004260 | `SHIP_EDITOR::OnControlChanged` | `?OnControlChanged@SHIP_EDITOR@@QAEXKKK@Z` | 100 |
 | 0x100046b0 | `SHIP_EDITOR::UpdateFromControls` | `?UpdateFromControls@SHIP_EDITOR@@QAEXXZ` | 100 |
 | 0x10004ad0 | `SHIP_EDITOR::SaveShip` | `?SaveShip@SHIP_EDITOR@@QAEXXZ` | 100 |
 | 0x10004c40 | `SHIP_EDITOR::LoadShip` | `?LoadShip@SHIP_EDITOR@@QAEXPBD@Z` | 100 |
-| 0x10005020 | `SHIP_EDITOR::ProcessMessage` | `?ProcessMessage@SHIP_EDITOR@@UAEKPAUMESSAGE@@@Z` | 68.54 |
+| 0x10005020 | `SHIP_EDITOR::ProcessMessage` | `?ProcessMessage@SHIP_EDITOR@@UAEKPAUMESSAGE@@@Z` | 100 |
 
 ### Catalogue quirks
 
@@ -163,39 +163,47 @@ BSS globals), `e_widgets.cpp` (widget-control helpers), and `f_main.cpp`
   `SaveShip`/`LoadShip` use the reference `strcmpi != 0` and do/while lookup
   shapes.
 
-## Residues (compiler tie-breaks / source shape)
+### Closed after the first pass
 
-1. **`SHIP_EDITOR_TIME::SHIP_EDITOR_TIME` 79.01**: assignment scheduling and
-   register selection (`ecx`/`eax` for constants `1`/`-1` vs zero) around the
-   three `rep stosd` clears and calendar constants. Reference keeps
-   `ecx = 1`, derives `-1` with `or ecx, 0xffffffff`, and keeps `eax = 0`
-   from the clears; ours uses `eax = 1`, re-zeroes `eax` for the zero fields
-   and derives `-1` with `or eax, 0xffffffff`. Every byte-layout field,
-   store order and value matches; same residue family as
-   `ISLAND_FORT_TIME` and `TACTIC_SHIP_TIME`.
-2. **`SHIP_EDITOR::BuildUI` 95.31**: two source-shape tie-breaks. The first is
-   the IDF `Open` failure/success block around `0x10003ae6..0x10003b6c`:
-   reference calls `SHIP_EDITOR_IDF::~SHIP_EDITOR_IDF` on the failure path
-   before `xor ebp,ebp; jmp` to the join point, while ours lets the failure
-   path merge into the shared destructor after setting `ebp=0`; the loop count
-   and `m_nationCount` store are otherwise identical. The remaining diff is
-   ~40 single-instruction scheduler swaps across the repeated
+- `SHIP_EDITOR_TIME::SHIP_EDITOR_TIME` closed 79.01 -> 100 by using the
+  `CHARACTER_TIME` source order: the six `m_1C` assignments interleaved in
+  ascending index order `0,1,0,1,1,0`, `m_4C = 1.0f` before the day constants,
+  `m_04[5]`/`m_50` at the end of the calendar block, and `m_54`/`m_58` last.
+  This keeps the `memset` zero live in `eax` while `1`/`-1` use `ecx`, matching
+  the reference store schedule and pop placement.
+- `SHIP_EDITOR::ProcessMessage` closed 68.54 -> 100: the payload cursor is
+  initialised with the union aggregate `{ &message->reserved }` and the first
+  arm reads `*cursor.words++` then `*cursor.words` instead of indexing
+  `cursor.words[1]` and doing `cursor.words += 1`. VC6 then keeps `message` in
+  `eax`/`edx` and materialises the cursor in `edi` (`lea edi,[eax+0x10]`,
+  reads `[edi]`/`[edi+4]`, `add edi,4`, later `add edi,8` for the list text and
+  `add edi,0xc` in the delete arm), matching the reference instruction schedule.
+
+## Residue (compiler tie-break / source shape)
+
+**`SHIP_EDITOR::BuildUI` 95.51** (was 95.31). Two parts remain:
+
+1. Around the outer IDF `Open` block (`0x10003ac9..0x10003b6c` in the
+   reference), the reference calls `SHIP_EDITOR_IDF::~SHIP_EDITOR_IDF` on the
+   failure path before `xor ebp,ebp; jmp` to the join point, while ours merges
+   the failure `xor ebp,ebp` into the shared destructor after the success
+   `Close`. Inverting the source condition to
+   `if (!idf.Open(...)) { nationCount = 0; } else { ... }` improved the row
+   from 95.31 to 95.51 and removed the block-ordering mismatch; the remaining
+   difference is the duplicated failure-path destructor call.
+2. ~39 single-instruction scheduler swaps across the repeated
    `CreateEditControl`/`CreateSpinControl`/`CreateBackgroundControl` calls
    where one `push imm` float constant moves before/after an adjacent
-   `mov edx`/`lea`/`or ecx` instruction. Every widget call, string pointer,
-   coordinate immediate, flags word, control handle and field store matches.
-3. **`SHIP_EDITOR::ProcessMessage` 68.54**: register allocation and
-   payload-pointer folding, not missing work. Reference keeps `message` in
-   `eax`/`edx` and materialises the payload cursor in `edi`
-   (`lea edi,[eax+0x10]`; reads `[edi]`/`[edi+4]`; `add edi,4`, then
-   `add edi,8` for the list text, and `add edi,0xc` in the delete arm). Ours
-   keeps `message` in `edi` and folds the cursor to message-relative offsets
-   (`[edi+0x10]`/`[edi+0x14]`, `add edi,0x1c`), which shifts the prologue,
-   the sprintf/event argument setup and the epilogue pop ordering. All
-   handlers and events are present and equivalent: case `0x38D` calls
-   `OnControlChanged(head.command, payload.word0, payload.word1)` and
-   `LoadShip(payload.text)` when `head.command == m_list`; case `0x396`
-   formats `"resource\\ships\\%s.s"` into `Buffer`, calls `DeleteFileA`,
-   `FindFirstFileA(FileName, &findData)`, emits event `0x392`, and when the
-   find handle is valid loops `FindNextFileA` emitting event `0x38B` with
-   `strlen(cFileName)+1` and calls `FindClose`; both arms return 0.
+   `mov edx`/`lea esi`/`or ecx` instruction. Every widget call, string
+   pointer, coordinate immediate, flags word, control handle and field store
+   matches.
+
+Tried source forms without improvement: original positive `if/else`,
+initialised `nationCount` with no `else`, single loop counter sharing
+`nationCount`, block-scoped `m_nationCount`, local `const char *` text
+temporaries, `.0` vs `.0f` and integer coordinate literals, explicit
+`(dword *)&` casts vs `dword` handle members, and `char *` vs `const char *`
+helper text parameters (the latter changes only the mangled helper name when
+not paired with catalogue update; with matching catalogue the generated code is
+unchanged). The row has no missing statement, call, branch, event, field offset
+or handler; the differences are VC6 branch layout/scheduling only.
