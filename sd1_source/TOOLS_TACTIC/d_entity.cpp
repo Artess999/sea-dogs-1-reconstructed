@@ -46,9 +46,9 @@ dword TACTIC::Init(void * api)
         float angle = (float)i * 0.098174773f;
         for (int j = 0; j < 3; ++j)
         {
-            cell[j].color = 0x00FFFFFF;
             cell[j].back = 0xFF000000;
             cell[j].v = 0.5f;
+            cell[j].color = 0x00FFFFFF;
             cell[j].u = 0.99999f;
         }
 

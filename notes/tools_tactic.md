@@ -1,21 +1,21 @@
 # TOOLS_TACTIC - first-pass record
 
-Status: **IN PROGRESS** (first pass complete, reccmp closure pending). All 41
-module bodies and the module's `.data`/`.bss` globals are reconstructed in
-clean VC6 C++; `reccmp --nolib` reports **Implemented 100.00% (41/41)**,
-Accuracy and Progress **98.33%**. The remaining rows are compiler tie-breaks
-(scheduling/register/stack-slot choices, plus one string-literal address
-split noted below), not missing statements, handlers or bodies.
+Status: **IN PROGRESS** (second rework pass complete, reccmp closure pending).
+All 41 module bodies and the module's `.data`/`.bss` globals are reconstructed
+in clean VC6 C++; `reccmp --nolib` reports **Implemented 100.00% (41/41)**,
+Accuracy and Progress **98.52%**. Thirty-seven rows plus three vtables are
+exact; the four remaining rows are compiler tie-breaks (scheduling/register/
+stack-slot choices), not missing statements, handlers or bodies.
 
 ## Numbers
 
 | check | result |
 |---|---|
-| `reccmp --nolib` | Implemented **100.00% (41/41)**; Accuracy **98.33%**; Progress **98.33%**; 20 functions aligned (48.78%) |
-| `reccmp-datacmp --all --verbose` | **352 variables, 0 issues** |
+| `reccmp --nolib` | Implemented **100.00% (41/41)**; Accuracy **98.52%**; Progress **98.52%** |
+| `reccmp-datacmp --all --verbose` | **351 variables, 0 issues** (`asc_1000EE48` is now a `STRING` marker for the `.dlt` literal at 0x1000ee48) |
 | `reccmp-verexp` | empty (no version-export mismatches) |
 | `reccmp-vtable` | **3 vtables, 100% match** (`TACTIC_IDF` 0x1000d0c8, `TACTIC` 0x1000d0d0, `Entity` 0x1000d120) |
-| `build_debug_vc6.py` | `.text 0xb0b0 bytes on both sides` (accepted/analysis logical parity; module `.text` vsize `0xb0b0` vs ref `0xb0fc`) |
+| `build_debug_vc6.py` | `.text 0xb0c0 bytes on both sides` (accepted/analysis logical parity; module `.text` vsize `0xb0c0` vs ref `0xb0fc`) |
 | `ref_inventory --check-catalogue` | exit 0; no missing module body (207 dumped bodies: 1 module, 181 library, 25 IDA-unknown module bodies; catalogue marks all 41 module addresses) |
 | `blindspots.py` | 207 procedures: 207 at start, 0 interior-only, blind 0; gap-unexplained 1 (0 non-padding bytes); 3 outside-IDA, 0 strong |
 | `structure_audit.py` | 203 IDA starts reached and confirmed; `structure_only_strong` empty; in the module range `0x10001000..0x10004be0` the only unexplained spans are alignment padding `0x10003781` (3 B) and `0x10003786` (2 B) |
@@ -52,14 +52,9 @@ Cflags added for `TOOLS_TACTIC` in `tools/recon/targets.json`:
 | ref address | body | score | residue |
 |---|---|---|---|
 | 0x10003210 | `TACTIC::DrawShips` | 71.35% | FPU/x87 expression scheduling and stack-slot local layout (switches/arrays); double intermediates, `qpts` array, marker array order and inline Y-first transform now match; remaining `ry`/scale/px store order and scalar slot permutation are compiler tie-breaks. |
-| 0x100037a0 | `TACTIC::f4` | 87.68% | FPU stack ordering in the marker transform and stack-argument setup for the final `InitQuad` call; array orientation/order fixed; behavior complete. |
-| 0x100021a0 | `TACTIC::Init` | 87.73% | zero-register choice (`eax`/`ebx`) for global/field initialization and pointer-base/offset choice in the vertex loop; behavior complete. |
-| 0x10002400 | `TACTIC::OnMouseMove` | 89.51% | x/y `__ftol` conversion order and `fcomp` scheduling relative to `fld1`/`fpatan`; angle math and NaN/zero paths match. |
-| 0x10003c70 | `TACTIC::BuildUI` | 97.17% | call argument push order and scheduler interleaving around widget creation; all controls/strings/coordinates implemented. |
-| 0x10004bb0 | `TACTIC::ProcessMessage` | 99.39% | `reserved == 0 || reserved == 1` now matches the reference menu branch shape; remaining scheduler hoisting of `lea`/`jl` in the two ship-menu blocks and branch-displacement shifts. |
-| 0x10004a30 | `TACTIC::LoadMap` | 98.56% | reference `.data` string symbol `asc_1000EE48` (`".dlt"`) vs a `".dlt"` literal in `.rdata` for the inlined `strcat` append; same bytes, datacmp clean. Using the external `.data` array makes the compiler emit a generic source scan (`80.56%`), so the literal form stays. |
-| 0x10002da0 | `TACTIC::LoadTactic` | 99.71% | one `fld` scheduled one instruction later in the field-copy block. |
-| 0x10002910 | `TACTIC::BuildSaveBlock` | 99.60% | one `fstp` of `m_save.compassAngle` scheduled one store earlier. |
+| 0x100037a0 | `TACTIC::f4` | 87.68% | FPU stack ordering in the marker transform and stack-argument setup for the final `InitQuad` call; local array stack-slot order (`arrA`/`arrB` vs reference) and x87 operand order remain; behavior complete. |
+| 0x100021a0 | `TACTIC::Init` | 90.71% | zero-register choice (`eax`/`ebx`) for global/field initialization and one vertex-loop store schedule; vertex-loop field order was reworked to match the reference base displacement (`ecx+0xc`); behavior complete. |
+| 0x10002400 | `TACTIC::OnMouseMove` | 89.51% | x/y `__ftol` conversion order (reference converts x first; our argument evaluation converts y first), `fcomp`/`fpatan` scheduling, and `edi` save/restore placement; angle math and NaN/zero paths match. |
 
 All other bodies are 100% in reccmp (`BuildSaveBlock` and `LoadTactic` show
 as `100.00%*` in the CLI rounded display; raw JSON matching is 0.9960 /
@@ -80,6 +75,37 @@ as `100.00%*` in the CLI rounded display; raw JSON matching is 0.9960 /
 - `LoadMap`: tried the `.data` symbol `asc_1000EE48` (direct `strcat` and
   explicit `strlen`+`memcpy` variants); both changed the inlined copy shape
   and scored below the literal form, so reverted to `strcat(FileName, ".dlt")`.
+
+## Second rework pass changes (98.33 -> 98.52)
+
+- `BuildSaveBlock` and `LoadTactic` closed to 100 by using implicit
+  double-to-float assignment for the compass angle (`m_save.compassAngle = m_compassAngle + pi`
+  / `m_compassAngle = m_save.compassAngle - pi`), which fixes the FPU store/load
+  schedule.
+- `ProcessMessage` closed to 100 by holding `m_selectedName` in a local
+  `const char * selName` in both the our-menu and enemy-menu blocks, which
+  schedules the `lea` before the `jl` test.
+- `BuildUI` closed to 100 by restoring the reference geometry-before-text/style
+  parameter order on `CreateRadioControl`, `CreateButtonControl`,
+  `CreateCheckControl`, `CreateEditControl`, and `CreateBackgroundControl`
+  (the mapped `__fastcall` register/stack homes are unchanged; PDB symbol
+  names were updated in the catalogue), and adding the inline
+  `LoadNationsInto(TACTIC *)` helper for the `TACTIC_IDF` failure-path
+  destructor layout.
+- `LoadMap` closed to 100 by relocating the string definitions after `.dlt`
+  (`aT256x256Tf_0` through `asc_1000EEE0`) from `a_data.cpp` to `e_draw.cpp`;
+  the `".dlt"` literal from `d_entity.cpp` now lands at `0x1000ee48`, matching
+  the reference `.data` symbol, and the annotation at that address became
+  `// STRING: TOOLS_TACTIC 0x1000ee48`. `datacmp` is now 351 variables / 0
+  issues.
+- `Init` raised 87.73 -> 90.71 by reordering the vertex-loop field stores to
+  `back, v, color, u`, which makes the compiler anchor the loop pointer at
+  `[ecx+0xc]` like the reference; the zero-initialization register choice and
+  one remaining store order are still residues.
+- Tried and reverted: swapping the local array declarations/roles in `f4`
+  (stack-slot permutation not resolved), local cast/alias variants for the
+  `OnMouseMove` `IsInside` call (the `__ftol` evaluation order remains
+  right-to-left), and per-flag variations.
 
 ## Notable contract facts
 
