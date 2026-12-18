@@ -84,9 +84,8 @@ dword TACTIC::Init(void * api)
     return 1;
 }
 
-dword TACTIC::Realize(dword delta)
+dword TACTIC::Realize(dword)
 {
-    (void)delta;
     if (g_started && (int)m_taskId >= 0)
     {
         g_api->v77(1, 0);
@@ -115,7 +114,6 @@ void TACTIC::OnMouseMove(float x, float y)
             }
             else
             {
-                int right = (x > cx);
                 a = atan((y - cy) / dx);
                 if (x > cx)
                     a = (float)(1.5707963267948966 - a);
@@ -523,7 +521,7 @@ dword TACTIC::ProcessMessage(MESSAGE * message)
         }
         if (head.command == (dword)m_ourMenu)
         {
-            if ((int)reserved >= 0)
+            if (reserved >= 0)
             {
                 if (strlen(m_selectedName))
                     strcpy(m_ourShipNames[reserved], m_selectedName);
@@ -534,7 +532,7 @@ dword TACTIC::ProcessMessage(MESSAGE * message)
         }
         if (head.command == (dword)m_enemyMenu)
         {
-            if ((int)reserved >= 0)
+            if (reserved >= 0)
             {
                 if (strlen(m_selectedName))
                     strcpy(m_enemyShipNames[reserved], m_selectedName);
@@ -637,7 +635,7 @@ dword TACTIC::ProcessMessage(MESSAGE * message)
         }
         if (head.command == (dword)m_menu)
         {
-            if ((dword)reserved <= 1)
+            if (reserved == 0 || reserved == 1)
             {
                 (VAPI_EVENT_OF(g_api))(
                     g_api, 0x398, m_fileList, (dword)-1,
@@ -674,7 +672,7 @@ dword TACTIC::ProcessMessage(MESSAGE * message)
         }
         if (head.command == (dword)m_ourMenu)
         {
-            if ((int)value >= 0)
+            if (value >= 0)
             {
                 if (strlen(g_emptyText5))
                     strcpy(m_ourShipNames[value], g_emptyText5);
@@ -685,7 +683,7 @@ dword TACTIC::ProcessMessage(MESSAGE * message)
         }
         if (head.command == (dword)m_enemyMenu)
         {
-            if ((int)value >= 0)
+            if (value >= 0)
             {
                 if (strlen(g_emptyText6))
                     strcpy(m_enemyShipNames[value], g_emptyText6);

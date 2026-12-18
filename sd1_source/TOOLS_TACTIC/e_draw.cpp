@@ -33,7 +33,9 @@ int TACTIC::LoadIslands()
 void TACTIC::DrawShips()
 {
     float v2 = (g_mapRect.bottom - g_mapRect.top) * 0.5f;
-    float radiusSq = v2 * v2;
+    int ourCount = 0;
+    float radiusSq;
+    radiusSq = v2 * v2;
     float centerX = (g_mapRect.right - g_mapRect.left) * 0.5f + g_mapRect.left;
     float centerY = v2 + g_mapRect.top;
 
@@ -41,14 +43,13 @@ void TACTIC::DrawShips()
         g_api, 0x38E, m_ourCountSpin, (dword)-1, 0);
     int enemyFormation = (int)(VAPI_EVENT_OF(g_api))(
         g_api, 0x38E, m_enemyCountSpin, (dword)-1, 0);
-
-    int ourCount = 0;
+    int enemyCount;
+    enemyCount = 0;
     for (int n1 = 0; n1 < 8; ++n1)
     {
         if (strlen(m_ourShipNames[n1]))
             ++ourCount;
     }
-    int enemyCount = 0;
     for (int n2 = 0; n2 < 8; ++n2)
     {
         if (strlen(m_enemyShipNames[n2]))
@@ -61,24 +62,24 @@ void TACTIC::DrawShips()
     for (int side = 0; side < 2; ++side)
     {
         int outside = 0;
-        double angle = side ? m_enemyAngle : m_ourAngle;
+        double angle = side == 0 ? m_ourAngle : m_enemyAngle;
         float cosA = (float)cos(angle);
         float sinA = (float)sin(angle);
-        int formation = side ? enemyFormation : ourFormation;
-        int count = side ? enemyCount : ourCount;
+        int formation = side == 0 ? ourFormation : enemyFormation;
+        int count = side == 0 ? ourCount : enemyCount;
         if (count > 0)
         {
-            float wx = side ? m_enemyX : m_ourX;
-            float wy = side ? m_enemyY : m_ourY;
+            float wx = side == 0 ? m_ourX : m_enemyX;
+            float wy = side == 0 ? m_ourY : m_enemyY;
             float ox = wx / g_mapScale;
             float oy = wy / g_mapScale;
-            dword texture = side ? m_enemyTexture : m_ourTexture;
+            dword texture = side == 0 ? m_ourTexture : m_enemyTexture;
 
             int column = 0;
             for (int n3 = 0; n3 < 8; ++n3)
             {
-                const char * name = side ? m_enemyShipNames[n3]
-                                         : m_ourShipNames[n3];
+                const char * name = side == 0 ? m_ourShipNames[n3]
+                                             : m_enemyShipNames[n3];
                 if (!strlen(name))
                     continue;
 
@@ -111,17 +112,22 @@ void TACTIC::DrawShips()
                     break;
                 }
 
-                float fx = (float)(cell % 9 - 4) * 3.0f;
-                float fy = (float)(cell / 9 - 4) * 3.0f;
+                double fx = (float)(cell % 9 - 4) * 3.0f;
+                double fy = (float)(cell / 9 - 4) * 3.0f;
+                float rx = fy * sinA + fx * cosA;
                 float ry = fy * cosA - fx * sinA;
                 float scale = g_mapScale / (g_drawScale * 1.25f);
-                float px = (fy * sinA + fx * cosA) / scale + ox;
+                float px = rx / scale + ox;
                 float py = ry / scale + oy;
 
+                float qpts[4];
+                qpts[0] = px + centerX;
+                qpts[1] = px + centerX + 1.0f;
+                qpts[3] = py + centerY;
+                qpts[2] = py + centerY + 1.0f;
                 if (py * py + px * px <= radiusSq)
                 {
-                    InitQuad(shipQuad, px + centerX, px + centerX + 1.0f,
-                             py + centerY + 1.0f, py + centerY);
+                    InitQuad(shipQuad, qpts[0], qpts[1], qpts[2], qpts[3]);
                     m_service->s12(&shipQuad[0], texture);
                     m_service->s12(&shipQuad[3], texture);
                     ++column;
@@ -134,9 +140,9 @@ void TACTIC::DrawShips()
 
             if (!outside)
             {
-                dword color = side ? 0x0000FF00 : 0x000000FF;
-                float valsA[4] = { 0.0f, 0.0f, 1.0f, 1.0f };
+                dword color = side == 0 ? 0x000000FF : 0x0000FF00;
                 float valsB[4] = { 0.0f, 1.0f, 1.0f, 0.0f };
+                float valsA[4] = { 0.0f, 0.0f, 1.0f, 1.0f };
                 for (int mi = 0; mi < 4; ++mi)
                 {
                     marker[mi].a = valsB[mi];
@@ -153,11 +159,11 @@ void TACTIC::DrawShips()
                 double h = (double)g_screenHeight;
                 for (int mj = 0; mj < 4; ++mj)
                 {
-                    float dx = xoff[mj] * 0.0235f;
-                    float dy = yoff[mj] * 0.0435f;
-                    float ry = dy * cosA - dx * sinA;
-                    marker[mj].x = (float)((dy * sinA + dx * cosA) * w + ox + centerX);
+                    double dx = xoff[mj] * 0.0235;
+                    double dy = yoff[mj] * 0.0435;
+                    float ry = (float)(dy * cosA - dx * sinA);
                     marker[mj].y = (float)(ry * h + oy + centerY);
+                    marker[mj].x = (float)((dy * sinA + dx * cosA) * w + ox + centerX);
                 }
                 marker[4] = marker[0];
                 m_service->s12(&marker[0], m_windTexture);
@@ -167,11 +173,8 @@ void TACTIC::DrawShips()
     }
 }
 
-dword TACTIC::f4(dword a, dword b)
+dword TACTIC::f4(dword, dword)
 {
-    (void)a;
-    (void)b;
-
     dword saved1;
     dword saved2;
     dword old1 = m_service->s28(0x17, &saved1);
@@ -183,12 +186,12 @@ dword TACTIC::f4(dword a, dword b)
     m_service->s27(0x14, 2);
 
     TACTIC_VERTEX q[5];
-    float arrA[4] = { 0.0f, 0.0f, 1.0f, 1.0f };
-    float arrB[4] = { 0.0f, 1.0f, 1.0f, 0.0f };
+    float arrB[4] = { 0.0f, 0.0f, 1.0f, 1.0f };
+    float arrA[4] = { 0.0f, 1.0f, 1.0f, 0.0f };
     for (int i = 0; i < 4; ++i)
     {
-        q[i].a = arrB[i];
-        q[i].b = arrA[i];
+        q[i].a = arrA[i];
+        q[i].b = arrB[i];
         q[i].color = 0x00FFFFFF;
         q[i].back = 0xFF000000;
         q[i].v = 0.5f;
@@ -196,13 +199,13 @@ dword TACTIC::f4(dword a, dword b)
     }
 
     arrA[0] = -1.0f;
-    arrA[1] = 1.0f;
+    arrA[1] = -1.0f;
     arrA[2] = 1.0f;
-    arrA[3] = -1.0f;
+    arrA[3] = 1.0f;
     arrB[0] = -1.0f;
-    arrB[1] = -1.0f;
+    arrB[1] = 1.0f;
     arrB[2] = 1.0f;
-    arrB[3] = 1.0f;
+    arrB[3] = -1.0f;
 
     double centerX = (g_mapRect.right - g_mapRect.left) * 0.5f + g_mapRect.left;
     double centerY = (g_mapRect.bottom - g_mapRect.top) * 0.5f + g_mapRect.top;
@@ -212,8 +215,8 @@ dword TACTIC::f4(dword a, dword b)
     float h = (float)g_screenHeight;
     for (int fi = 0; fi < 4; ++fi)
     {
-        double dx = arrA[fi] * 0.0635;
-        double dy = arrB[fi] * 0.0635;
+        double dx = arrB[fi] * 0.0635;
+        double dy = arrA[fi] * 0.0635;
         float ry = (float)(dy * cosA - dx * sinA);
         q[fi].x = (float)((dy * sinA + dx * cosA) * w + centerX);
         q[fi].y = (float)(ry * h + centerY);

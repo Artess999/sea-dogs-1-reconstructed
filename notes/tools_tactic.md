@@ -3,7 +3,7 @@
 Status: **IN PROGRESS** (first pass complete, reccmp closure pending). All 41
 module bodies and the module's `.data`/`.bss` globals are reconstructed in
 clean VC6 C++; `reccmp --nolib` reports **Implemented 100.00% (41/41)**,
-Accuracy and Progress **97.98%**. The remaining rows are compiler tie-breaks
+Accuracy and Progress **98.33%**. The remaining rows are compiler tie-breaks
 (scheduling/register/stack-slot choices, plus one string-literal address
 split noted below), not missing statements, handlers or bodies.
 
@@ -11,15 +11,15 @@ split noted below), not missing statements, handlers or bodies.
 
 | check | result |
 |---|---|
-| `reccmp --nolib` | Implemented **100.00% (41/41)**; Accuracy **97.98%**; Progress **97.98%**; 20 functions aligned (48.78%) |
+| `reccmp --nolib` | Implemented **100.00% (41/41)**; Accuracy **98.33%**; Progress **98.33%**; 20 functions aligned (48.78%) |
 | `reccmp-datacmp --all --verbose` | **352 variables, 0 issues** |
 | `reccmp-verexp` | empty (no version-export mismatches) |
 | `reccmp-vtable` | **3 vtables, 100% match** (`TACTIC_IDF` 0x1000d0c8, `TACTIC` 0x1000d0d0, `Entity` 0x1000d120) |
-| `build_debug_vc6.py` | `.text 0xb070 bytes on both sides` |
+| `build_debug_vc6.py` | `.text 0xb0b0 bytes on both sides` (accepted/analysis logical parity; module `.text` vsize `0xb0b0` vs ref `0xb0fc`) |
 | `ref_inventory --check-catalogue` | exit 0; no missing module body (207 dumped bodies: 1 module, 181 library, 25 IDA-unknown module bodies; catalogue marks all 41 module addresses) |
 | `blindspots.py` | 207 procedures: 207 at start, 0 interior-only, blind 0; gap-unexplained 1 (0 non-padding bytes); 3 outside-IDA, 0 strong |
 | `structure_audit.py` | 203 IDA starts reached and confirmed; `structure_only_strong` empty; in the module range `0x10001000..0x10004be0` the only unexplained spans are alignment padding `0x10003781` (3 B) and `0x10003786` (2 B) |
-| toolchain | VS6 SP3 (`C2` 12.00.8447, `C1`/`C1XX` 12.00.8472) + RTM `VC98\LIB`, `/ML`; Rich verdict **LIB-DIFF**: the 5 module objects `0x0b/8447` match; ref-only `0xc1c7b` x2 and expected CRT/count differences |
+| toolchain | VS6 SP3 (`C2` 12.00.8447, `C1`/`C1XX` 12.00.8472) + RTM `VC98\LIB`, `/ML`; Rich verdict **LIB-DIFF**: the 5 module objects `0x0b/8447` match; ref-only `0xc1c7b` x2 and expected CRT/count differences (`0x10000` 49/51, `0xa1fe8` 75/85) |
 
 `.text` module code range is `0x10001000..0x10004bb0` (41 bodies; first
 library body at `0x100053f0`).
@@ -51,19 +51,35 @@ Cflags added for `TOOLS_TACTIC` in `tools/recon/targets.json`:
 
 | ref address | body | score | residue |
 |---|---|---|---|
-| 0x10003210 | `TACTIC::DrawShips` | 59.13% | FPU/x87 expression scheduling and stack-slot local layout (switches/arrays); behavior and all markers/ship quads implemented. |
-| 0x100037a0 | `TACTIC::f4` | 86.46% | FPU stack ordering in the marker transform and stack-argument setup for the final `InitQuad` call; behavior complete. |
+| 0x10003210 | `TACTIC::DrawShips` | 71.35% | FPU/x87 expression scheduling and stack-slot local layout (switches/arrays); double intermediates, `qpts` array, marker array order and inline Y-first transform now match; remaining `ry`/scale/px store order and scalar slot permutation are compiler tie-breaks. |
+| 0x100037a0 | `TACTIC::f4` | 87.68% | FPU stack ordering in the marker transform and stack-argument setup for the final `InitQuad` call; array orientation/order fixed; behavior complete. |
 | 0x100021a0 | `TACTIC::Init` | 87.73% | zero-register choice (`eax`/`ebx`) for global/field initialization and pointer-base/offset choice in the vertex loop; behavior complete. |
 | 0x10002400 | `TACTIC::OnMouseMove` | 89.51% | x/y `__ftol` conversion order and `fcomp` scheduling relative to `fld1`/`fpatan`; angle math and NaN/zero paths match. |
 | 0x10003c70 | `TACTIC::BuildUI` | 97.17% | call argument push order and scheduler interleaving around widget creation; all controls/strings/coordinates implemented. |
-| 0x10004bb0 | `TACTIC::ProcessMessage` | 98.46% | scheduler hoisting of `lea`/`jl` in menu branches and resulting branch-displacement shifts; behavior complete. |
-| 0x10004a30 | `TACTIC::LoadMap` | 98.56% | reference `.data` string symbol `asc_1000EE48` (`".dlt"`) vs a `".dlt"` literal in `.rdata` for the inlined `strcat` append; same bytes, datacmp clean. |
+| 0x10004bb0 | `TACTIC::ProcessMessage` | 99.39% | `reserved == 0 || reserved == 1` now matches the reference menu branch shape; remaining scheduler hoisting of `lea`/`jl` in the two ship-menu blocks and branch-displacement shifts. |
+| 0x10004a30 | `TACTIC::LoadMap` | 98.56% | reference `.data` string symbol `asc_1000EE48` (`".dlt"`) vs a `".dlt"` literal in `.rdata` for the inlined `strcat` append; same bytes, datacmp clean. Using the external `.data` array makes the compiler emit a generic source scan (`80.56%`), so the literal form stays. |
 | 0x10002da0 | `TACTIC::LoadTactic` | 99.71% | one `fld` scheduled one instruction later in the field-copy block. |
 | 0x10002910 | `TACTIC::BuildSaveBlock` | 99.60% | one `fstp` of `m_save.compassAngle` scheduled one store earlier. |
 
 All other bodies are 100% in reccmp (`BuildSaveBlock` and `LoadTactic` show
 as `100.00%*` in the CLI rounded display; raw JSON matching is 0.9960 /
 0.9971 as listed above).
+
+## Follow-up review changes
+
+- `DrawShips`: 59.13% -> 71.35% by using double intermediates for the cell
+  transform, explicit `qpts[4]` quad coordinates, reference marker array
+  order/transform (Y before X), and reference ternary branch direction; local
+  declaration/early-zero order was aligned for the count/formation registers.
+- `f4`: 86.46% -> 87.68% by fixing the two marker corner arrays' orientation
+  and declaration/source order; `Realize`/`f4` now use unnamed parameters
+  instead of `(void)` statements (codegen and PDB symbols unchanged).
+- `ProcessMessage`: 98.46% -> 99.39% by writing the menu bounds condition as
+  `reserved == 0 || reserved == 1`; removed an unused `int right` local in
+  `OnMouseMove`.
+- `LoadMap`: tried the `.data` symbol `asc_1000EE48` (direct `strcat` and
+  explicit `strlen`+`memcpy` variants); both changed the inlined copy shape
+  and scored below the literal form, so reverted to `strcat(FileName, ".dlt")`.
 
 ## Notable contract facts
 
