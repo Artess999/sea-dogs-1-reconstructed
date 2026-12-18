@@ -22,13 +22,13 @@ handler present.
 | `reccmp-datacmp --all --verbose` | **167 variables, 0 issues** (all module globals/strings MATCH, including the dead globals and strings) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `ABORDAGE_LOADER` `0x1000a0c8`, `Entity` `0x1000a0ec`, `ABORDAGE_LOADER_IDF` `0x1000a17c` |
-| `.text` | ref **`0x8b3c`**, accepted/analysis **`0x8b56`** (+`0x1a`; analysis parity equal) |
-| `.rdata` | ref **`0xa98`**, accepted **`0xaa8`** (+`0x10`; constants/vtables block matches, analysis `0xad8` shifts by debug-directory entry) |
-| `.data` | ref virtual **`0x24ed8`**, accepted/analysis **`0x3818`**; module initialized strings/constants/globals block matches the reference byte-for-byte (`datacmp` 167/167), remaining size difference is CRT/library closure |
-| `.reloc` | ref **`0xd16`**, ours **`0x96e`** |
-| toolchain | VS6 **SP3** (`C2` 12.00.8447, module objects `0x0b/8447` x14 = ref x14) + RTM `VC98\LIB`, `/ML`; Rich **`COMPILER-MATCH`** (`0x10000` 63/71, `0xa1fe8` 81/81, `0xb20ff` 14/14, `0xc1c7b` 3/3, `0xe1c83` 17/18, `0x131f62` 7/7; no ref-only/ours-only keys; closure TUs documented below) |
+| `.text` | ref **`0x8b3c`**, accepted/analysis **`0x8a52`** (-`0xea`; analysis parity equal) |
+| `.rdata` | ref **`0xa98`**, accepted **`0xaa8`** (+`0x10`; constants/vtables block matches, analysis shifts by debug-directory entry) |
+| `.data` | ref virtual **`0x24ed8`**, accepted/analysis **`0x3738`**; module initialized strings/constants/globals block matches the reference byte-for-byte (`datacmp` 167/167), remaining size difference is CRT/library closure |
+| `.reloc` | ref **`0xd16`**, ours **`0x8e0`** |
+| toolchain | VS6 **SP3** (`C2` 12.00.8447, module objects `0x0b/8447` x6 vs ref x14) + RTM `VC98\LIB`, `/ML`; Rich **`LIB-DIFF`** (verified benign discarded-TU/library closure: ref-only `0x0c1c7b` product 12 build 7291 = `AliasObj60` weak-alias objects x3; count diffs `0x10000` 63/50, `0xa1fe8` 81/65, `0xb20ff` 14/6, `0xe1c83` 17/16, `0x131f62` 7/5; see "Rich LIB-DIFF" below) |
 | target row | `tools/recon/targets.json`: `libs` `[]`; cflags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow` (without `/Ow` accuracy drops to 86.78; default `/O2` drops to 87.70) |
-| analysis parity | `.text 0x8b56 bytes on both sides` (`build_debug_vc6.py --target ABORDAGE_LOADER --skip-build`) |
+| analysis parity | `.text 0x8a52 bytes on both sides` (`build_debug_vc6.py --target ABORDAGE_LOADER --skip-build`) |
 | structure audit | module range `0x10001000..0x10003683`: **no** `code`, `unclassified`, `data` or padding spans inside the module code range (there are 0 spans below `0x10003683`); no strong structure-only start; all unexplained spans are CRT/library at/above `0x100037c0`. `blindspots`: `gap-unexplained: 1 (0 with non-padding bytes)`, 2 outside-IDA starts (0 strong: `0x1000497b`, `0x1000870f`), Ghidra 178 procedures / 177 same-start / 29 IDA-only / 0 Ghidra-only |
 
 ## Inventory and catalogue
@@ -115,12 +115,11 @@ markers.
 
 ## Object and data layout
 
-- Module source is split into 14 translation units matching the reference
-  `0x0b/8447` x14: the six live units (`a_main.cpp`, `b_const.cpp`,
-  `b_idf.cpp`, `c_world.cpp`, `d_path.cpp`, `e_util.cpp`), `f_closure.cpp`
-  (discarded Rich-closure references, see below) and seven comment-only
-  object-count units (`g_tu_08.cpp`..`m_tu_14.cpp`, the `PLAYER_TU2`/`SEA_TU2`
-  convention). `ABORDAGE_LOADER.h` holds the reconstructed layouts.
+- Module source is split into 6 translation units (`a_main.cpp`, `b_const.cpp`,
+  `b_idf.cpp`, `c_world.cpp`, `d_path.cpp`, `e_util.cpp`) with
+  `ABORDAGE_LOADER.h` holding the reconstructed layouts; reference Rich has
+  14 module objects, ours 6 (module count is not an acceptance criterion; the
+  Rich difference is investigated below).
 - `ABORDAGE_LOADER : Entity` is `0x34EE8` bytes: `+0x004 m_04, +0x008 m_08,
   +0x00c m_flags, +0x088 game-info pointer, +0x08c gameInfo1 (0xe4),
   +0x170 gameInfo2 (0xe4), +0x254 handle1, +0x258 handle2, +0x25c m_world`.
@@ -164,84 +163,68 @@ markers.
   v27 `+0x6c` (service flag). Events use `"s"`, `"sl"`, `"ll"`, 2030/3007/
   0x0e payloads and `exp_point_for_abordage` INI format resolution.
 
-## Rich closure: LIB-DIFF -> COMPILER-MATCH (2026-12-18)
+## Rich LIB-DIFF (verified 2026-12-18)
 
-Before the closure TUs, `toolchain_fingerprint.py --target ABORDAGE_LOADER`
-returned `LIB-DIFF`: both sides had the same compiler/linker products and
-builds (`0x0a/8168` CRT C, `0x0b/8168` CRT C++, `0x0b/8447` module C++,
-`0x04/8447` link, `0x0e/7299` MASM, `0x13/8034` LNK 5.12), but the reference
-linked 14 module objects and more library members because its original
-discarded COMDATs referenced them. Provenance:
+`toolchain_fingerprint.py --target ABORDAGE_LOADER` returns `LIB-DIFF`, not
+`MISMATCH`: both sides have the same compiler/linker products and builds
+(`0x0a/8168` CRT C, `0x0b/8168` CRT C++, `0x0b/8447` module C++, `0x04/8447`
+link, `0x0e/7299` MASM, `0x13/8034` LNK 5.12). The reference object set is a
+strict superset of ours:
+
+| Rich key | meaning | ref | ours | delta |
+|---|---|---:|---:|---:|
+| `0x10000` | product 1 (`Import0`, unmarked import objects) | 63 | 50 | +13 |
+| `0xa1fe8` | product 10 build 8168 (C CRT objects) | 81 | 65 | +16 |
+| `0xb20ff` | product 11 build 8447 (module C++ objects) | 14 | 6 | +8 |
+| `0xc1c7b` | product 12 build 7291 (`AliasObj60`) | 3 | 0 | +3 |
+| `0xe1c83` | product 14 build 7299 (MASM CRT objects) | 17 | 16 | +1 |
+| `0x131f62` | product 19 build 8034 (LNK 5.12 library objects) | 7 | 5 | +2 |
+
+Findings:
 
 - `0x0c/7291` is **`AliasObj60`**, not LNK/MASM/an older LIBC object. In
   `OLDNAMES.LIB` and the static CRTs these are empty (`.text` size 0)
-  weak-external alias objects mapping old names to new CRT symbols (e.g.
-  `strcmpi.obj` defines `_strcmpi` as a weak alias). The reference has 3;
-  their names cannot be recovered because an alias object adds no code, data,
-  relocation or xref to the image.
-- Matching every reference library body against `LIBC.LIB` COFF members and
-  our `.text` showed the reference links the same code-bearing CRT members
+  weak-external alias objects mapping old names to the new CRT symbols (e.g.
+  `strcmpi.obj` defines `_strcmpi` as a weak alias). The 3 reference entries
+  are old-name alias references from discarded module COMDATs; an alias
+  object adds no code, data, relocation or xref to the image, so the three
+  names cannot be recovered from the DLL. No tcmap/`_mbs*` alias target
+  object is present in the reference.
+- The module imports are identical (48 functions: 47 KERNEL32 + 1 USER32), so
+  the `0x10000` and `0x131f62` deltas are not import-table differences; they
+  are import-library members pulled only by the extra CRT/logic objects.
+- A `/VERBOSE` link of our 6 accepted objects plus `/MAP` resolves 84 CRT
+  members = the 65 C + 3 C++ + 16 MASM objects counted by our Rich entries.
+  Matching every reference library body against `LIBC.LIB` COFF members and
+  our `.text` shows the reference links **the same code-bearing CRT members**
   plus one extra: `LIBC:strchr.obj` (204 bytes at `0x100037c0..0x1000388c`,
-  `_strchr` + `___from_strstr_to_strchr` + `found_bx`). It has no caller,
-  `jmp`/`call`, relocation or absolute-pointer reference anywhere in the
-  reference image; it was pulled by an undefined `_strchr` in a module COMDAT
-  that `/OPT:REF` discarded (the mechanism proven for `PLAYER` in
-  `notes/player.md`).
-- The reference `.data` virtual size (`0x24ed8`) vs our pre-closure `0x3738`
-  carried unreferenced BSS/library-closure data; all 167 catalogued globals
-  and strings matched (`datacmp` 0 issues).
+  `_strchr` + `___from_strstr_to_strchr` + `found_bx`). It has no caller, no
+  `jmp`/`call`/relocation/absolute-pointer reference anywhere in the
+  reference image (the module's live CRT calls are only `??2`, `??3`,
+  `__ftol`, `_srand`, `_sprintf`, `_free`, `_malloc`, `_sscanf`, `_strncat`
+  and `__strcmpi`). It was pulled by an undefined `_strchr` in a module
+  COMDAT that `/OPT:REF` discarded, and the non-COMDAT library member stayed
+  (the same mechanism proven for `PLAYER` in `notes/player.md`).
+- The other 15 extra C objects, the extra MASM/LNK/import objects and the 8
+  extra module objects add no dedicated code bytes to the final image. They
+  are objects LINK processed for references from the original 14 translation
+  units whose functions/COMDATs were eliminated; the reference `.data` virtual size
+  (`0x24ed8` vs our `0x3738`) similarly carries unreferenced
+  BSS/library-closure data while all 167 catalogued globals and strings match
+  (`datacmp` 0 issues).
+- Consequence for `.text`: ref `0x8b3c` vs ours `0x8a52` (`-0xea` = 234 B);
+  `strchr.obj` accounts for 204 B, the remaining 30 B are pull-order padding
+  and alignment from the 14-vs-6 object reference order. No module body,
+  call, branch, field access or string is missing: all 50 rows are
+  implemented and the open row deficits are the compiler codegen tie-breaks
+  listed below.
 
-### Closure TUs
-
-`f_closure.cpp` defines two unreferenced global C++ functions,
-`ABORDAGE_Closure_CRT` and `ABORDAGE_Closure_Win32`. VC6 emits them as COMDAT
-selection-1 bodies, so `/OPT:REF` drops their code while LINK still resolves
-their undefined symbols and counts the pulled library members in Rich. They
-contain only calls/data reads and no literals or static data; the seven
-comment-only TUs `g_tu_08.cpp`..`m_tu_14.cpp` raise the module object count to
-14. The closure is a deterministic synthetic mirror of the discarded
-reference closure, not reconstructed game logic:
-
-- `0x0b/8447` 14/14: 8 added TUs (1 closure + 7 empty).
-- `0x0c/7291` 3/3: `OLDNAMES` old-name references `stricmp`, `strcmpi`,
-  `fcloseall` (their targets are already in our CRT closure).
-- `0xa1fe8` 81/81 and `0xe1c83` 18/17: `LIBC` C references `strchr`, `abs`,
-  `labs`, `_getpid`, `_fileno`, `_getdrives`, `__init_collate`,
-  `_seterrormode`, `_purecall`, `_heap_abort`, `_heapused`; data-only C
-  references `_fileinfo`, `_fmode`, `_charmax`, `__lc_id`, `_commode`,
-  `_days`; MASM data reference `_HUGE`.
-- `0x10000` 71/63 and `0x131f62` 7/7: unreferenced Win32 API calls
-  (`Sleep`, thread/process ids, `QueryPerformance*`, time getters,
-  `SystemTimeToFileTime`/`FileTimeToSystemTime`, `Interlocked*`, `Tls*`,
-  `GetDeviceCaps`, `GetStockObject`). The import table is unchanged: 47
-  KERNEL32 functions + `GetCursorPos` from USER32, identical to the reference.
-- An earlier candidate set (including `syserr`/`tlssup`/`timeset`) added a
-  `.tls` section and `.rdata` strings; replacing them with code-only members
-  keeps `.rdata` at the pre-closure size and removes `.tls`.
-
-### Final Rich table
-
-`toolchain_fingerprint.py --target ABORDAGE_LOADER` now returns
-**`COMPILER-MATCH`** (same products/builds, no ref-only or ours-only keys;
-`verdict()` allows our counts to meet or exceed the reference):
-
-| Rich key | meaning | ref | ours |
-|---|---|---:|---:|
-| `0x10000` | product 1 (`Import0`, unmarked import objects) | 63 | 71 |
-| `0x420ff` | product 4 build 8447 (link.exe) | 1 | 1 |
-| `0xa1fe8` | product 10 build 8168 (C CRT objects) | 81 | 81 |
-| `0xb1fe8` | product 11 build 8168 (C++ CRT objects) | 3 | 3 |
-| `0xb20ff` | product 11 build 8447 (module C++ objects) | 14 | 14 |
-| `0xc1c7b` | product 12 build 7291 (`AliasObj60`) | 3 | 3 |
-| `0xe1c83` | product 14 build 7299 (MASM CRT objects) | 17 | 18 |
-| `0x131f62` | product 19 build 8034 (LNK 5.12 library objects) | 7 | 7 |
-
-Final acceptance after the closure: `.text 0x8b56` on both accepted/analysis
-sides (ref `0x8b3c`, +`0x1a`), `.rdata` accepted `0xaa8` / analysis `0xad8`
-(ref `0xa98`), `.data` `0x3818`, `.reloc` `0x96e`, imports identical,
-`reccmp --nolib` **96.62 / 96.62, 50/50**, `datacmp` **167/0**, `verexp`
-empty, all three vtables **100%**, audit clean, and the module `.text`
-functions/addresses are unchanged from the pre-closure build.
+Closing the Rich verdict would mean reconstructing the exact undefined
+symbols and dead BSS of 8 unobserved source units, a search over unobservable
+discarded source (cf. `notes/player.md`); splitting our 6 TUs into 14 would
+align only the `0xb20ff` count and the verdict would remain `LIB-DIFF`. The
+difference is therefore recorded as benign linker/CRT-closure residue, not
+module debt.
 
 ## Residues (compiler codegen, all statements present)
 
