@@ -109,6 +109,9 @@
 // FUNCTION: Cinema 0x10004550 SYMBOL
 // ?LerpAngle@CINEMA_FRAME@@QAEMMMM@Z
 
+// FUNCTION: Cinema 0x10004636 SYMBOL
+// ??_Eifstream@@UAEPAXI@Z
+
 // FUNCTION: Cinema 0x10004718 SYMBOL
 // ??1ifstream@@UAE@XZ
 
@@ -151,9 +154,6 @@
 
 // LIBRARY: Cinema 0x10004607 SYMBOL
 // ?init@ios@@IAEXPAVstreambuf@@@Z
-
-// LIBRARY: Cinema 0x10004636 SYMBOL
-// sub_10004636
 
 // LIBRARY: Cinema 0x10004661 SYMBOL
 // ??0ifstream@@QAE@PBDHH@Z
@@ -1129,3 +1129,6 @@ class Entity {};
 
 // VTABLE: Cinema 0x1000c11c
 class CINEMA_FRAME {};
+
+// VTABLE: Cinema 0x1000c188
+class ifstream {};
