@@ -319,23 +319,22 @@ dword WS_BUTTON::f5(dword msg, dword a, dword b)
     return 0;
 }
 
-// Slot 6: seven messages, 0x386 and 0x389 are the default.
+// Slot 6: the default (0x386/0x389/other) returns 0 without SetText.
 dword WS_BUTTON::ProcessMessage(MESSAGE * message)
 {
-    char text[0x104];
-
     if (!message)
         return (dword)-1;
 
-    WS_BUTTON_MESSAGE_CURSOR cursor = { &message->reserved };
     MESSAGE_HEAD msg = message->head;
+    WS_BUTTON_MESSAGE_CURSOR cursor = { &message->reserved };
+    char text[0x104];
 
     switch (msg.type)
     {
     case 0x38A:
         m_10E8 = cursor.words[0];
         m_10F0 = (void *)cursor.words[1];
-        return 0;
+        goto done;
 
     case 0x38B:
     {
@@ -363,7 +362,7 @@ dword WS_BUTTON::ProcessMessage(MESSAGE * message)
 
         SetText();
         m_10C4 = 1;
-        return 0;
+        goto done;
 
     case 0x388:
     {
@@ -381,8 +380,12 @@ dword WS_BUTTON::ProcessMessage(MESSAGE * message)
         m_10A8 |= 4;
         break;
     }
+
+    default:
+        goto done;
     }
 
     SetText();
+done:
     return 0;
 }

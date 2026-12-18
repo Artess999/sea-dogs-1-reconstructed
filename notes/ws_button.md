@@ -1,22 +1,23 @@
 # WS_BUTTON — first round record
 
-Status: **IN PROGRESS** (2026-12-14; `Realize`, `f4` and `f5` closed
-2026-12-18). 16 rows with the CRT startup; Accuracy **99.23%**, Progress
-**99.23%**, Implemented 16/16; `datacmp` 3 variables / 0 issues, `verexp`
-empty, both vtables 100. The target row carries `/Ow`; it raised Accuracy
-97.70 -> 97.99 (`SetText` 97.30 -> 98.65 effective 100, `ProcessMessage`
-85.71 -> 87.62). Remaining rows are compiler tie-breaks: `Init` 96.81 effective
-100, `ProcessMessage` 87.62, `SetText` 98.65 effective 100. `Realize`, `f4` and
-`f5` are raw 100; `f4` closed by restoring the reference helper as a free
-`__fastcall SetBox(RECT_F r, WS_BOX * box)` (rectangle argument first, box
-pointer second), and `f5` closed by routing the `0x200` hover state through a
-local assignment before storing `m_108C`.
+Status: **CLOSED** (first pass 2026-12-14; `Realize`, `f4`, `f5` and
+`ProcessMessage` closed 2026-12-18). 16 rows with the CRT startup; Accuracy
+**100.00%**, Progress **100.00%**, Implemented 16/16; `datacmp` 3 variables /
+0 issues, `verexp` empty, both vtables 100, audits clean. Fourteen rows are raw
+100 (`Realize`, `f4`, `f5` and `ProcessMessage` all exact); `Init` is raw
+96.81 effective 100 and `SetText` raw 98.65 effective 100. The target row
+carries `/Ow`; it raised Accuracy 97.70 -> 97.99 before the named-row closure
+passes. `f4` closed by restoring the reference helper as a free `__fastcall
+SetBox(RECT_F r, WS_BOX * box)` (rectangle argument first, box pointer
+second), `f5` closed by routing the `0x200` hover state through a local
+assignment before storing `m_108C`, and `ProcessMessage` closed by restoring
+the shared `done:` exit and the reference declaration order.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.23%**, Progress **99.23%**, Implemented 16/16 |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 16/16 (14 rows raw exact; `Init` raw 0.9681 / effective 100, `SetText` raw 0.9865 / effective 100) |
 | toolchain | reference has **two** module objects (0x0b/8447) and **5** LNK 5.12 entries (0x13/8034) against 3 in the other WS modules; fingerprint SP3 |
 
 ## Inventory
@@ -34,11 +35,11 @@ local assignment before storing `m_108C`.
 | 0x10001170 | `ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | — |
 | 0x10001180 | deleting `Delete` of `Entity` | `?Delete@Entity@@UAEKK@Z` | — |
 | 0x100011a0 | deleting destructor (73 B) | `??_GWS_BUTTON@@UAEPAXI@Z` | 100 |
-| 0x100011f0 | `Init` (318 B) | `?Init@WS_BUTTON@@UAEKPAX@Z` | 96.81 effective 100 |
+| 0x100011f0 | `Init` (318 B) | `?Init@WS_BUTTON@@UAEKPAX@Z` | 96.81 raw / effective 100 |
 | 0x10001330 | `Realize` (191 B) | `?Realize@WS_BUTTON@@UAEKK@Z` | 100 |
 | 0x100013f0 | slot 4, draw pass (503 B) | `?f4@WS_BUTTON@@UAEKKK@Z` | 100 |
-| 0x100015f0 | `SetText` (291 B) | `?SetText@WS_BUTTON@@QAEXXZ` | 98.65 effective 100 |
-| 0x10001720 | `ProcessMessage` (503 B) | `?ProcessMessage@WS_BUTTON@@UAEKPAUMESSAGE@@@Z` | 87.62 |
+| 0x100015f0 | `SetText` (291 B) | `?SetText@WS_BUTTON@@QAEXXZ` | 98.65 raw / effective 100 |
+| 0x10001720 | `ProcessMessage` (503 B) | `?ProcessMessage@WS_BUTTON@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x10001940 | slot 5, mouse (383 B) | `?f5@WS_BUTTON@@UAEKKKK@Z` | 100 |
 
 Vtable at **0x100060a0** (Entity's at 0x100060c4): slot 0 = the deleting
@@ -130,8 +131,9 @@ and both the rows and the table line up. `SetBox` (0x10001070) is a free `__fast
 - **`ProcessMessage`** answers 0x385 (flags + event), 0x387 (rect, scaled by
   `m_10C8`/`m_10CC`, then `SetText`, `m_10C4 = 1`), 0x388 (text + event, sets
   flag 4), 0x38A (`m_10E8`/`m_10F0`, the owner), 0x38B (`strncpy` into
-  `m_data`); 0x386 and 0x389 are the default. The tail of every other case is
-  `SetText()`.
+  `m_data`); 0x386 and 0x389 are the default, and the default returns 0
+  without calling `SetText`. Only 0x38B, 0x385 and 0x388 share the `SetText`
+  tail; 0x387 calls `SetText` itself before setting `m_10C4 = 1`.
 
 ## `Realize` acceleration condition (closed)
 
@@ -416,7 +418,7 @@ order, so ICF kept different names on the folded `ret 4` / `ret 8` stubs
 unresolved slot-0 row because its `??_GEntity` public is no longer emitted under
 `/GX-`; that is a catalogue item, not code.
 
-## Next
+## Next (historic; all five rows below are now closed)
 
 1. Tighten the five remaining rows: `f4` 70.31 (uniform 4-byte frame shift),
    `f5` 89.29, `SetText` 84.56, `Delete` 89.36, `ProcessMessage` 85.08.
@@ -452,3 +454,30 @@ carries both folded names on the one body and reccmp aligns the table slot by
 name, so the `??_E` spelling lines up the row **and** the table now that the body
 is the right size. Every earlier `??_G` / `??_E` observation in this file was
 taken while the body was still a 30-byte wrapper.
+
+## `ProcessMessage` closed and target closure (2026-12-18)
+
+`ProcessMessage` is raw 100: 503 bytes, 149 instructions and the 7-entry
+relative jump table exact. The reference's default arm (0x386, 0x389 and
+out-of-range types) skips `SetText` and returns 0, while 0x38B/0x385/0x388
+share the `SetText` tail and 0x387 calls `SetText` itself before `m_10C4 = 1`.
+Routing the skip arms through a shared `done:` exit (`default: goto done;`
+plus `goto done` in 0x38A/0x387) while keeping `break` in the three shared-tail
+cases restores VC6's shrink-wrapped `push esi`/`push edi` after the null check
+and the exact jump-table targets (default epilogue +0x1e9; cases
++0x94/+0xd3/+0x169/+0x52/+0x71). Declaring `MESSAGE_HEAD msg` before
+`WS_BUTTON_MESSAGE_CURSOR cursor` and `char text[0x104]` last also reproduces
+the reference head-copy order and register roles. The `goto done` is the
+shared cleanup/return exit pattern allowed by the style guide.
+
+Closure checks:
+
+| item | value |
+|---|---|
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 16/16 (14 rows raw exact; `Init` raw 96.81 / effective 100, `SetText` raw 98.65 / effective 100) |
+| `datacmp --all` | 3 variables / 0 issues |
+| `verexp` | empty |
+| `vtable` | 2 tables, 100% |
+| `.text` | `0x4b32` on both sides |
+| Rich | SP3 module objects (`0x0b/8447` x2), `LIB-DIFF` |
+| audits | `blindspots`: `gap-unexplained: 0` (0 non-padding), 0 strong structure-only; `structure_audit`: no strong structure-only start; weak outside-IDA starts are the `0x10001918` switch table and CRT helper `0x100053c8` |
