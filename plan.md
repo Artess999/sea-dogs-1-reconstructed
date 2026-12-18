@@ -126,29 +126,28 @@ queue, then 2696 B before its first pass. `Fire2`, `EXPLOSION`, `Fire_Candle2`,
 `notes/fountain.md`, `notes/l_flare.md`, `notes/address_maker.md`,
 `notes/fish.md`, `notes/ws_slider.md`, `notes/ws_spin.md`,
 `notes/tornado.md`, `notes/demologic.md`, `notes/BALLISTIC.md`,
-`notes/Lightning.md`, `notes/EXPLOSION_X.md`, `notes/shelf.md`, `notes/FORT.md`, `notes/smoke.md`, `notes/rain.md`, `notes/fall.md`, `notes/ws_list.md`, `notes/drunkard.md` and `notes/cinemasun.md`, `notes/wspopup.md`, `notes/cam_twn.md`, `notes/twn_fontoms.md`, `notes/island.md`, `notes/tacticlogic.md`, `notes/damage.md`, `notes/alphablender.md`, `notes/sea.md`, `notes/fort_cannon.md` and `notes/abordage_loader.md`), with `notes/sun.md`, `notes/flag.md`, `notes/plane.md`, `notes/watertrail.md`, `notes/xwindows.md`, `notes/videocamera.md`, `notes/character_editor.md`, `notes/skip_time.md`, `notes/man.md`, `notes/action_editor.md`, `notes/dialog_terminal.md`, `notes/zombi.md`, `notes/target.md`, `notes/cinema.md`, `notes/fantoms.md`, `notes/tools_shipeditor.md`, `notes/quest_editor.md` and `notes/tools_tactic.md` added; the next fully open module is `land_sector`.
+`notes/Lightning.md`, `notes/EXPLOSION_X.md`, `notes/shelf.md`, `notes/FORT.md`, `notes/smoke.md`, `notes/rain.md`, `notes/fall.md`, `notes/ws_list.md`, `notes/drunkard.md` and `notes/cinemasun.md`, `notes/wspopup.md`, `notes/cam_twn.md`, `notes/twn_fontoms.md`, `notes/island.md`, `notes/tacticlogic.md`, `notes/damage.md`, `notes/alphablender.md`, `notes/sea.md`, `notes/fort_cannon.md` and `notes/abordage_loader.md`), with `notes/sun.md`, `notes/flag.md`, `notes/plane.md`, `notes/watertrail.md`, `notes/xwindows.md`, `notes/videocamera.md`, `notes/character_editor.md`, `notes/skip_time.md`, `notes/man.md`, `notes/action_editor.md`, `notes/dialog_terminal.md`, `notes/zombi.md`, `notes/target.md`, `notes/cinema.md`, `notes/fantoms.md`, `notes/tools_shipeditor.md`, `notes/quest_editor.md`, `notes/tools_tactic.md` and `notes/land_sector.md` added; the next fully open module is `CAMERA_FOLLOW`.
 The generator is the order, not a stored copy of it.
 
 | # | target | own code B | .text B | .data B | units | state |
 |---:|---|---:|---:|---:|---:|---|
-| 1 | `land_sector` | 17771 | 53248 | 10552 | 5 | open |
-| 2 | `CAMERA_FOLLOW` | 18906 | 45056 | 9464 | 4 | open |
-| 3 | `nsea` | 19500 | 36864 | 4096 | 3 | open |
-| 4 | `INTRODUCTION_NEW` | 22448 | 49152 | 151896 | 14 | open |
-| 5 | `INTRODUCTION` | 23060 | 49152 | 151896 | 14 | open |
-| 6 | `SQUAD_CONTROL` | 24320 | 53248 | 11480 | 11 | open |
-| 7 | `Boarding` | 27520 | 57344 | 10424 | 11 | open |
-| 8 | `SAIL` | 28428 | 61440 | 25912 | 8 | open |
-| 9 | `CANNON` | 31100 | 65536 | 10968 | 7 | open |
-| 10 | `NAVIGATOR` | 47327 | 77824 | 16536 | 13* | open |
-| 11 | `CORE` | 56844 | 90112 | 98200 | 9 | open |
-| 12 | `RANSACK` | 57804 | 90112 | 163288 | 18* | open |
-| 13 | `SHIP` | 62463 | 106496 | 12152 | 9 | open |
-| 14 | `MAP` | 68332 | 106496 | 374664 | 17 | open |
-| 15 | `TOWN` | 70124 | 102400 | 164536 | 19 | open |
-| 16 | `MENU` | 72324 | 102400 | 165144 | 23 | open |
-| 17 | `STATUS` | 76604 | 114688 | 167096 | 20 | open |
-| 18 | `ENGINE` | 153726 | 196608 | 5711956 | 41* | open |
+| 1 | `CAMERA_FOLLOW` | 18906 | 45056 | 9464 | 4 | open |
+| 2 | `nsea` | 19500 | 36864 | 4096 | 3 | open |
+| 3 | `INTRODUCTION_NEW` | 22448 | 49152 | 151896 | 14 | open |
+| 4 | `INTRODUCTION` | 23060 | 49152 | 151896 | 14 | open |
+| 5 | `SQUAD_CONTROL` | 24320 | 53248 | 11480 | 11 | open |
+| 6 | `Boarding` | 27520 | 57344 | 10424 | 11 | open |
+| 7 | `SAIL` | 28428 | 61440 | 25912 | 8 | open |
+| 8 | `CANNON` | 31100 | 65536 | 10968 | 7 | open |
+| 9 | `NAVIGATOR` | 47327 | 77824 | 16536 | 13* | open |
+| 10 | `CORE` | 56844 | 90112 | 98200 | 9 | open |
+| 11 | `RANSACK` | 57804 | 90112 | 163288 | 18* | open |
+| 12 | `SHIP` | 62463 | 106496 | 12152 | 9 | open |
+| 13 | `MAP` | 68332 | 106496 | 374664 | 17 | open |
+| 14 | `TOWN` | 70124 | 102400 | 164536 | 19 | open |
+| 15 | `MENU` | 72324 | 102400 | 165144 | 23 | open |
+| 16 | `STATUS` | 76604 | 114688 | 167096 | 20 | open |
+| 17 | `ENGINE` | 153726 | 196608 | 5711956 | 41* | open |
 
 ## Rules
 
@@ -246,6 +245,7 @@ reccmp, never assumed from the decompilation.
 
 | target | open rows |
 |---|---|
+| `land_sector` | 97.48 / 97.48, 41/41: 27 rows + 3 vtables exact (Check_exit effective 100, raw 96.95); 11 compiler/layout residues (`ResolveIni` 0.6944, `Realize` 0.8583, `f5` 0.8621, `ProcessMessage` 0.8652, `Check_dlg` 0.8947, `setzombie` 0.9115, `LoadLocation` 0.9481, `LAND_SECTOR_PATH` ctor 0.9663, `Check_exit` 0.9695, `Init` 0.9760, `LoadGoodsWeight` 0.9884); two rework passes 90.36 -> 97.53 -> 97.48 removed raw payload cursor and dummy/dead locals (typed `LAND_MESSAGE_FULL`, `SetVector` helper), fixed LoadLocation/setzombie/Realize/ProcessMessage logic, removed `(void)` params; 199 globals MATCH, `.text` `0xc25a` (ref `0xc2ba`), Rich `LIB-DIFF` (CRT closure), audit clean with documented LoadLocation switch-table/EH span exception (`notes/land_sector.md`) |
 | `TOOLS_TACTIC` | 98.52 / 98.52, 41/41: 37 rows + 3 vtables exact; 4 compiler/layout residues (`DrawShips` 0.7135, `f4` 0.8768, `Init` 0.9071, `OnMouseMove` 0.8951); second pass closed `BuildSaveBlock`/`LoadTactic` (implicit double assignment), `ProcessMessage` (`selName` local), `BuildUI` (geometry-first widget signatures + inline `LoadNationsInto` helper), `LoadMap` (tail string block moved so `.dlt` literal is at 0x1000ee48; annotation `STRING`), and raised `Init` 0.8773 -> 0.9071 (vertex-loop field order); 351 globals MATCH (`asc_1000EE48` now `STRING`), Rich `LIB-DIFF` (CRT closure), audit clean (`notes/tools_tactic.md`) |
 | `QUEST_EDITOR` | 97.48 / 97.48, 49/49: 36 rows + 3 vtables exact; 13 compiler/layout residues (`ReplaceRecord` 0.7776, `DeleteRecord` 0.7876, `ReadHeader` 0.8029, `ProcessMessage` 0.8439, `GetRecordName` 0.8904, `SaveRecord` 0.9063, `FormatContent` 0.9316, `QUEST_IDF::Open` 0.9444, `Init` 0.9446, `Create` 0.9524, `BuildItems/Goods` 0.9928, `BuildRanks` 0.996); rework removed raw pointer arithmetic via typed `AppendDword`/`AppendBytes`/`ReadDword` helpers, confirmed ref no-op `strcpy(m_name,m_name)`, unnamed unused params; 314 globals MATCH, Rich `LIB-DIFF` (CRT closure), audit clean (`notes/quest_editor.md`) |
 | `TOOLS_SHIPEDITOR` | **closed**, 100.00 / 100.00, 53/53 (all 53 function rows + 5 vtables raw 100): final `BuildUI` closed 96.10 -> 100 via the inline `LoadNationsInto` helper (IDF failure-path destructor layout) and restoring the reference parameter order of `CreateEditControl`/`CreateBackgroundControl` (geometry before text/style; same `__fastcall` register/stack homes, callee bodies remain 100, catalogue names updated to our PDB `?CreateEditControl@@YIHHMMMMPBDH@Z` / `?CreateBackgroundControl@@YIHHMMMMH@Z`); second pass closed `ProcessMessage` 68.54 -> 100 and `SHIP_EDITOR_TIME` ctor 79.01 -> 100; `.text` `0xd26a` (ref `0xd29c`), 326 globals MATCH, Rich `LIB-DIFF` (CRT closure), audit clean (`notes/tools_shipeditor.md`) |
