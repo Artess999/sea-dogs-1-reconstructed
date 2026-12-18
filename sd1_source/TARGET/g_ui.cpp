@@ -14,7 +14,6 @@ void TARGET_MATRIX::Build(float a2, float a3, float a4, float a5, float a6,
     float c5 = (float)cos(a5);
     float s5 = (float)sin(a5);
     float c7 = (float)cos(a7);
-    float s7 = (float)sin(a7);
 
     m[3] = 0.0f;
     m[7] = 0.0f;
@@ -24,13 +23,13 @@ void TARGET_MATRIX::Build(float a2, float a3, float a4, float a5, float a6,
     m[14] = a4;
     m[15] = 1.0f;
 
-    m[0] = s7 * s5 * s6 + c7 * c6;
-    m[1] = s7 * c5;
-    m[2] = s7 * s5 * c6 - c7 * s6;
+    m[0] = (float)sin(a7) * s5 * s6 + c7 * c6;
+    m[1] = (float)sin(a7) * c5;
+    m[2] = (float)sin(a7) * s5 * c6 - c7 * s6;
 
-    m[4] = c7 * s5 * s6 - s7 * c6;
+    m[4] = c7 * s5 * s6 - (float)sin(a7) * c6;
     m[5] = c7 * c5;
-    m[6] = c7 * s5 * c6 + s7 * s6;
+    m[6] = c7 * s5 * c6 + (float)sin(a7) * s6;
 
     m[8] = c5 * s6;
     m[9] = -s5;

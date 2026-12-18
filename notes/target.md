@@ -1,9 +1,10 @@
 # TARGET - reconstruction record
 
-Status: **IN PROGRESS** (2026-12-18, second pass). First pass `0dd3fc6`:
+Status: **IN PROGRESS** (2026-12-18, third pass). First pass `0dd3fc6`:
 **91.90%**, 56/56 implemented, 39 exact rows. Second pass: **98.33%**, 50/56
-function rows exact, 4/4 vtables exact, 6 open rows (all compiler codegen
-residues). `datacmp` **206 variables / 0 issues**; `verexp` empty; all
+function rows exact, 4/4 vtables exact, 6 open rows. Third pass: **98.37%**,
+51/56 function rows exact, 4/4 vtables exact, 5 open rows (all compiler
+codegen residues). `datacmp` **206 variables / 0 issues**; `verexp` empty; all
 **4 vtables 100%**; module range clean except the documented embedded
 `TARGET::f4` jump table byte.
 
@@ -11,18 +12,18 @@ residues). `datacmp` **206 variables / 0 issues**; `verexp` empty; all
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.33%**, Progress **98.33%**, Implemented **100.00% (56 / 56)** |
-| exact rows | **50 / 56** function rows raw 1.0 + **4 / 4** vtables 100.00%; 6 open rows listed below |
+| `reccmp --nolib` | Accuracy **98.37%**, Progress **98.37%**, Implemented **100.00% (56 / 56)** |
+| exact rows | **51 / 56** function rows raw 1.0 + **4 / 4** vtables 100.00%; 5 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **206 variables, 0 issues** (all 16 path/format globals, 181 module strings, `Default`, `g_targetData` and 7 BSS globals MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **4 tables, 100%**: `TARGET_BASE` `0x1000d0d0`, `Entity` `0x1000d0fc`, `TARGET_IDF` `0x1000d128`, `TARGET` `0x1000d134` |
-| `.text` | ref **`0xb2fc`**, accepted/analysis **`0xb310`** (+`0x14`; analysis parity equal) |
+| `.text` | ref **`0xb2fc`**, accepted/analysis **`0xb300`** (+`0x4`; analysis parity equal) |
 | `.rdata` | ref **`0xaaf`**, accepted **`0xaaf`** equal; analysis **`0xacf`** (debug-directory shift) |
 | `.data` | ref virtual **`0x366d8`**, accepted/analysis **`0x365d8`** (`-0x100`; module initialized data/strings match by name, remaining difference is CRT/library closure) |
 | `.reloc` | ref **`0xe10`**, ours **`0xcec`** |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, module objects `0x0b/8447` x8 = all eight reference module objects); Rich **`LIB-DIFF`** (ref-only `0x0c1c7b` product 12 build 7291 x2; count diffs `0x10000` 53/51, `0xa1fe8` 81/76) |
 | target row | `tools/recon/targets.json`: `libs` `[]`, cflags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`. `/Ob2` keeps the IDF scalar deleting destructor inlined; `/Ow` schedules the loaders/init and closes `TARGET_IDF::LoadIndex` 97.44 -> 100.00 |
-| analysis parity | `.text 0xb310 bytes on both sides` (`build_debug_vc6.py --target TARGET --skip-build`) |
+| analysis parity | `.text 0xb300 bytes on both sides` (`build_debug_vc6.py --target TARGET --skip-build`) |
 | structure audit | module range `0x10001000..0x10005130`: spans are padding/data except `0x10004fcf` size 1 inside the embedded `TARGET::f4` switch jump table (non-game-code table, see below); `structure_only_strong: 0`, `structure_only_outside` 3 weak starts (`0x10004fac` table, `0x100064dd`, `0x1000aa07` CRT/library); `blindspots`: `gap-unexplained: 2 (0 with non-padding bytes)`, 3 outside-IDA starts (0 strong), Ghidra 193 procedures / 193 same-start / 34 IDA-only / 0 Ghidra-only |
 
 ## Inventory and catalogue
@@ -83,6 +84,10 @@ at +0xD0, tail 0x60).
   destinations `[esp+0x2c]` and `[esp+0x34]`), reducing our frame from
   `0x223f4` to `0x223f0` (reference `0x223ec`, remaining 4 bytes);
   **81.40 -> 81.73%**.
+- **`TARGET_MATRIX::Build`**: **97.90 -> 100.00%**. Removing the named
+  `s7` local and keeping `(float)sin(a7)` as an inline expression in the
+  matrix formulas lets C2 keep the temporary on x87 (`fst [esp+0x18]` instead
+  of `fstp`+`fld`), matching the reference 206 bytes / 71 instructions exactly.
 - Tried and reverted: GetIniString helper for `ResolveIni` (same codegen /
   67.14), direct inline extraction `W1-W3` and declaration-order variants for
   `ResolveIni` (marker still allocated to `esi` instead of reference `edi`),
@@ -120,7 +125,7 @@ at +0xD0, tail 0x60).
 | 0x10004030 | `TARGET::UpdateGeometry` | 94.53 | residue (x87 spill/operand order) |
 | 0x100043e0 | `TARGET::Realize` | 100 | exact |
 | 0x10004530 | `TARGET::f4` | 68.46 | residue (register/stack layout, x87 arg order) |
-| 0x10004fe0..0x10005060 | ProcessMessage/f5/Matrix::Build | 100 / 100 / 97.90 | Build one x87 spill/reload tie-break |
+| 0x10004fe0..0x10005060 | ProcessMessage/f5/Matrix::Build | 100 / 100 / 100 | all exact (Build closed third pass) |
 | 0x1000d0d0..0x1000d134 | four vtables | 100 | all exact |
 
 ## Remaining residues and why they are tie-breaks
@@ -161,9 +166,6 @@ tie-breaks:
   module globals instead of the reference 2-byte `" "` word store. All
   branches, switch cases, service calls, fort/ship format strings and tail
   concatenations are present.
-- **`TARGET_MATRIX::Build` 97.90**: all six trig values and 16 matrix stores
-  present; one x87 value is spilled/reloaded (`fstp`+`fld`) instead of kept
-  (`fst`).
 
 ## Audit evidence (non-code span in module range)
 
@@ -200,7 +202,7 @@ tie-breaks:
 
 ## Remaining work for closure
 
-Reccmp closure is not reached yet: the 6 raw-open rows in the table above.
+Reccmp closure is not reached yet: the 5 raw-open rows in the table above.
 They are compiler register/stack/x87 scheduling residues, not missing
 bodies/statements/handlers; the target remains **IN PROGRESS** until those
 rows are closed to 100.00%.
