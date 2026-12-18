@@ -150,6 +150,25 @@ public:
     virtual void * v40(dword a);
 };
 
+struct LAND_VECTOR3
+{
+    float x;
+    float y;
+    float z;
+};
+
+// A constructed vector value; assigning it to a LAND_VECTOR3 field copies
+// the three floats through a temporary.
+struct LAND_VECTOR3_VALUE : LAND_VECTOR3
+{
+    LAND_VECTOR3_VALUE(float fx, float fy, float fz)
+    {
+        x = fx;
+        y = fy;
+        z = fz;
+    }
+};
+
 // The object returned by LAND_API::v40 (a scene model/entity).
 class LAND_MODEL
 {
@@ -165,23 +184,16 @@ public:
     dword m_08;                       // +0x008
     union
     {
-        dword m_flags;                // +0x00c
-        float m_c0;
-    };
-    union
-    {
-        dword m_texHandle;            // +0x010
-        float m_c1;
-    };
-    union
-    {
-        dword m_14;                   // +0x014
-        float m_c2;
+        LAND_VECTOR3 m_color;         // +0x00c
+        struct
+        {
+            dword m_flags;            // +0x00c
+            dword m_texHandle;        // +0x010
+            dword m_14;               // +0x014
+        } m_head;
     };
     byte  pad_018[0x0C];              // +0x018 .. +0x023
-    float m_c3;                       // +0x024
-    float m_c4;                       // +0x028
-    float m_c5;                       // +0x02C
+    LAND_VECTOR3 m_scale;             // +0x024
     float m_c6;                       // +0x030
     float m_c7;                       // +0x034
     byte  pad_038[0x18];              // +0x038 .. +0x04F
@@ -295,9 +307,7 @@ struct LAND_EFFECT_STATE
     dword m_04;                       // +0x04
     dword m_08;                       // +0x08
     float m_0C;                       // +0x0C
-    float m_10;                       // +0x10
-    float m_14;                       // +0x14
-    float m_18;                       // +0x18
+    LAND_VECTOR3 m_scale;             // +0x10
 };
 
 // The localized INI path helper. 0x700 bytes.
@@ -502,9 +512,9 @@ extern const char g_funcCalcVirtualWeight[];
 
 inline LAND_SECTOR::LAND_SECTOR()
 {
-    memset(g_params, 0, sizeof(g_params));
     m_path = 0;
     g_popup = -1;
+    memset(g_params, 0, sizeof(g_params));
     g_params[1] = 1.0f;
     g_params[0] = 0.6f;
     g_params[2] = 0.01f;

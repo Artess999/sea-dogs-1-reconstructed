@@ -84,8 +84,9 @@ int LAND_SECTOR_PATH::ResolveIni(char * source)
     char destination[1024];
     char keyName[1024];
     char returned[1024];
-    const char * p;
     const char * marker;
+    const char * p;
+    char * dst;
 
     memset(destination, 0, sizeof(destination));
     p = source;
@@ -97,10 +98,10 @@ int LAND_SECTOR_PATH::ResolveIni(char * source)
     {
         strncat(destination, p, marker - p - 1);
         p = marker;
-        if (p && g_hashB && g_hashB[0])
+        if (marker && keyName && g_hashB)
         {
-            int len = (int)strlen(p);
-            char * dst = keyName;
+            int len = (int)strlen(marker);
+            dst = keyName;
             int remaining = len - 1;
             if (len != 0)
             {

@@ -5,9 +5,8 @@
 #include <math.h>
 #include "LAND_SECTOR.h"
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity * CreateEntity(char *)
 {
-    (void)name;
     return new LAND_SECTOR;
 }
 
@@ -25,9 +24,9 @@ LAND_SECTOR::~LAND_SECTOR()
 
 dword LAND_SECTOR::Init(void * api)
 {
+    g_log = (void *)((LAND_API *)api)->v12();
     try
     {
-        g_log = (void *)((LAND_API *)api)->v12();
         m_api = (LAND_API *)api;
         if (!api)
             return 0;
@@ -111,10 +110,22 @@ dword LAND_SECTOR::Execute(dword arg)
     return 1;
 }
 
+static float CalcDistance(LAND_SECTOR * self, LAND_MODEL * z)
+{
+    float zz = z->m_148;
+    float zx = z->m_140;
+    float pz = self->m_51a0->m_148;
+    float px = self->m_51a0->m_140;
+    return (float)sqrt((px - zx) * (px - zx) +
+                       (pz - zz) * (pz - zz));
+}
+
 dword LAND_SECTOR::Realize(dword DeltaTime)
 {
     try
     {
+        LAND_MODEL * obj;
+
         if (m_5818)
             return 1;
         if (!m_522c)
@@ -129,17 +140,14 @@ dword LAND_SECTOR::Realize(dword DeltaTime)
         {
             if (id == (dword)-1)
                 break;
-            LAND_MODEL * pl = m_51a0;
-            float zx = z->m_140;
-            float zz = z->m_148;
-            float px = pl->m_140;
-            float pz = pl->m_148;
-            if (sqrt((px - zx) * (px - zx) + (pz - zz) * (pz - zz)) < 0.6)
+            if (CalcDistance(this, z) < 0.6)
             {
-                float v60 = z->m_140 - pl->m_140;
-                float v59 = z->m_148 - pl->m_148;
-                float v54 = v60 * cos(pl->m_150) - v59 * sin(pl->m_150);
-                float v53 = v60 * sin(pl->m_150) + v59 * cos(pl->m_150);
+                float v60 = z->m_140 - m_51a0->m_140;
+                float v59 = z->m_148 - m_51a0->m_148;
+                float v54 = v60 * cos(m_51a0->m_150) -
+                            v59 * sin(m_51a0->m_150);
+                float v53 = v60 * sin(m_51a0->m_150) +
+                            v59 * cos(m_51a0->m_150);
                 v60 = v54;
                 v59 = v53;
                 if (v53 > 0.0f && fabs(v54) < 0.25f)
@@ -158,7 +166,7 @@ dword LAND_SECTOR::Realize(dword DeltaTime)
                                m_51a0->m_150);
         }
 
-        if (m_5234 != m_5288 && m_5234 > 0)
+        if (m_5288 != m_5234 && m_5234 > 0)
         {
             m_5288 = m_5234;
             g_popup = m_api->v35(aWspopup, 0x200, 0);
@@ -167,7 +175,7 @@ dword LAND_SECTOR::Realize(dword DeltaTime)
             m_api->v46(0x238C, m_5234, 0, g_s1, m_api->v42(aMan, 0));
             int j = 0;
             while (j < m_locationCount &&
-                   m_locations[j].entityId != m_5234)
+                   m_5234 != m_locations[j].entityId)
                 ++j;
             strcpy(m_526a, m_locations[j].player->m_178);
             wsprintfA(g_buffer, aS, m_526a);
@@ -192,13 +200,7 @@ dword LAND_SECTOR::Realize(dword DeltaTime)
         if (exitId != m_5184)
         {
             m_5184 = exitId;
-            if (exitId < 0)
-            {
-                m_5230 = 0;
-                m_api->v46(12, g_popup, 0, 0);
-                g_popup = -1;
-            }
-            else
+            if (exitId >= 0)
             {
                 char name[20];
                 strcpy(name, m_locations[exitId].name);
@@ -212,6 +214,12 @@ dword LAND_SECTOR::Realize(dword DeltaTime)
                            strlen(g_buffer) + 1, g_buffer);
                 m_api->v46(0x24, g_popup, 0, aLll_0, 0, 300, 300);
             }
+            else
+            {
+                m_5230 = 0;
+                m_api->v46(12, g_popup, 0, 0);
+                g_popup = -1;
+            }
         }
 
         if (m_53f4 == 1)
@@ -223,63 +231,53 @@ dword LAND_SECTOR::Realize(dword DeltaTime)
                     (LAND_EFFECT_STATE *)m_service2->v29();
                 state->m_00 = 0;
                 state->m_0C = 0.4f;
-                state->m_10 = 1.0f;
-                state->m_14 = 1.0f;
-                state->m_18 = 1.0f;
+                state->m_scale = LAND_VECTOR3_VALUE(1.0f, 1.0f, 1.0f);
                 state->m_08 = 0;
                 m_service2->v30();
 
                 m_53ec = m_service2->v38();
                 if (m_53ec >= 0)
                 {
-                    LAND_MODEL * obj =
-                        (LAND_MODEL *)m_service2->v40(m_53ec);
+                    obj = (LAND_MODEL *)m_service2->v40(m_53ec);
                     obj->m_08 = 1;
-                    obj->m_c0 = -0.4f;
-                    obj->m_c1 = 0.75f;
-                    obj->m_c2 = -0.6f;
-                    obj->m_c6 = 0.32f;
+                    obj->m_color = LAND_VECTOR3_VALUE(-0.4f, 0.75f, -0.6f);
                     obj->m_c7 = 1.0f;
-                    obj->m_c3 = 1.0f;
-                    obj->m_c4 = 0.8f;
-                    obj->m_c5 = 0.6f;
+                    obj->m_c6 = 0.32f;
+                    obj->m_scale = LAND_VECTOR3_VALUE(1.0f, 0.8f, 0.6f);
                 }
 
                 m_53f0 = m_service2->v38();
                 if (m_53f0 >= 0)
                 {
-                    LAND_MODEL * obj =
-                        (LAND_MODEL *)m_service2->v40(m_53f0);
+                    obj = (LAND_MODEL *)m_service2->v40(m_53f0);
                     obj->m_08 = 1;
-                    obj->m_c0 = -0.4f;
-                    obj->m_c1 = 1.3f;
-                    obj->m_c2 = 0.3f;
-                    obj->m_c6 = 2.0f;
+                    obj->m_color = LAND_VECTOR3_VALUE(-0.4f, 1.3f, 0.3f);
                     obj->m_c7 = 1.0f;
-                    obj->m_c3 = 1.0f;
-                    obj->m_c4 = 0.8f;
-                    obj->m_c5 = 0.6f;
+                    obj->m_c6 = 2.0f;
+                    obj->m_scale = LAND_VECTOR3_VALUE(1.0f, 0.8f, 0.6f);
                 }
             }
         }
 
-        int v22 = (int)DeltaTime + m_52f0;
-        m_52f0 = v22;
+        m_52f0 += (int)DeltaTime;
         if (m_msgB.type == 3)
         {
-            if (m_5400 - 1 <= 1)
+            if (m_5400 - 1 > 1)
             {
-                if (v22 > 15000)
+                if (!m_53fc)
+                {
+                    m_service3->v01(m_sound.snd_11, 0, 1);
+                    m_53fc = !m_53fc;
+                }
+            }
+            else
+            {
+                if (m_52f0 > 15000)
                 {
                     m_service3->v01(m_sound.snd_10, 0, 0);
                     srand((unsigned)GetTickCount());
                     m_52f0 = rand() % 5000;
                 }
-            }
-            else if (!m_53fc)
-            {
-                m_service3->v01(m_sound.snd_11, 0, 1);
-                m_53fc = !m_53fc;
             }
         }
         if (m_msgB.type == 2)
@@ -328,18 +326,13 @@ dword LAND_SECTOR::Realize(dword DeltaTime)
     }
 }
 
-dword LAND_SECTOR::f4(dword a, dword b)
+dword LAND_SECTOR::f4(dword, dword)
 {
-    (void)a;
-    (void)b;
     return 0;
 }
 
-dword LAND_SECTOR::f5(dword msg, dword wParam, dword lParam)
+dword LAND_SECTOR::f5(dword, dword, dword)
 {
-    (void)msg;
-    (void)wParam;
-    (void)lParam;
     try
     {
         LAND_SECTOR_IDF idf;
@@ -369,38 +362,55 @@ dword LAND_SECTOR::ProcessMessage(MESSAGE * message)
 {
     try
     {
-        LAND_SECTOR_IDF idf;
+        LAND_API * ev;
+        LAND_SECTOR_IDF idfText;
+        LAND_API * evText;
+        char musicData[268];
+        int capNum;
+        long idNode;
+        dword firstVal;
+        MESSAGE_HEAD msgHeader;
+        LAND_MODEL * objMax;
+        dword * payloadCode;
+        LAND_PLAYER * playerPtr;
+        LAND_API * evMenu;
+        int shipRec;
+        char * keyRef;
+        LAND_MODEL * fieldModel;
+        const char * fieldKey;
+
         if (!message)
             return 0;
 
-        LAND_MESSAGE_FULL * m = (LAND_MESSAGE_FULL *)message;
-        MESSAGE_HEAD head = message->head;
-        int type = (int)head.type;
+        payloadCode = (dword *)message;
+        msgHeader = *(MESSAGE_HEAD *)payloadCode;
+        payloadCode += 4;
 
-        switch (type)
+        switch ((int)msgHeader.type)
         {
         case 23:
         {
             m_service2->v15(0.2f);
             m_53fc = 0;
             m_api->v77(2, 0);
-            LAND_MODEL * obj = (LAND_MODEL *)m_api->v40(m_5198);
-            if (obj)
-                obj->v05(0x100, 0x116, 0);
+            objMax = (LAND_MODEL *)m_api->v40(m_5198);
+            if (objMax)
+                objMax->v05(0x100, 0x116, 0);
             if (m_53dc < 0)
-                return 0;
-            if (!idf.Open(FileName))
+                break;
+            if (!idfText.Open(FileName))
                 return (dword)-1;
-            const char * s = idf.FindField(m_53dc, aTownMusic);
-            char music[268];
-            if (s)
-                sscanf(s, aS_3, music);
-            idf.Close();
-            LAND_API * ev = (LAND_API *)m_api->v60((dword)-1);
+            fieldKey = idfText.FindField(m_53dc, aTownMusic);
+            if (fieldKey)
+                sscanf(fieldKey, aS_3, musicData);
+            idfText.Close();
+            ev = 0;
+            ev = (LAND_API *)m_api->v60((dword)-1);
             if (!ev)
                 return 1;
-            ev->v46(517, 5, 0, aSll, strlen(music) + 1, music, 10, 700);
-            return 0;
+            ev->v46(517, 5, 0, aSll, strlen(musicData) + 1,
+                    musicData, 10, 700);
+            break;
         }
         case 19:
             m_5188 = (dword)aZombi_0;
@@ -408,28 +418,29 @@ dword LAND_SECTOR::ProcessMessage(MESSAGE * message)
         case 2001:
         {
             if (!m_518c)
-                return 0;
+                break;
             m_5400++;
-            long pl = (long)m->first;
-            long entity_id1;
-            long id = setzombie(entity_id1, (LAND_PLAYER *)pl);
-            LAND_MODEL * obj = (LAND_MODEL *)m_api->v40((dword)id);
-            if (obj)
-                obj->m_50 = (dword)pl;
-            return (dword)id;
+            playerPtr = (LAND_PLAYER *)(*payloadCode++);
+            idNode = setzombie(idNode, playerPtr);
+            objMax = (LAND_MODEL *)m_api->v40((dword)idNode);
+            if (objMax)
+                objMax->m_50 = (dword)playerPtr;
+            return (dword)idNode;
         }
         case 2010:
             m_api->v46(0x2397, m_api->v42(aMan_2, 0), 0, g_s6, 1);
             m_api->v46(0x2397, m_api->v42(m_28d8, 0), 0, g_s7, 1);
             m_api->v46(0x77F, m_api->v42(aMan_3, 0), 0, g_s8, 0);
             m_5818 = 0;
-            return 0;
+            break;
         case 2004:
             if (m_msgB.name[strlen(m_msgB.name) - 1] == '_')
                 setfantom();
-            return 0;
+            break;
         case 2009:
-            memcpy(&m_msgA, &m->data[0], 0x48);
+            firstVal = *payloadCode++;
+            memcpy(&m_msgA, payloadCode, 0x48);
+            payloadCode += 0x12;
             switch (m_msgA.type)
             {
             case 2:
@@ -452,13 +463,16 @@ dword LAND_SECTOR::ProcessMessage(MESSAGE * message)
                 m_msgA.type = 2;
                 break;
             }
-            return 0;
+            break;
         case 3005:
-            return 0;
+            playerPtr = m_player;
+            break;
         case 3000:
         {
             m_5818 = 0;
-            memcpy(&m_msgB, &m->data[0], 0x48);
+            firstVal = *payloadCode++;
+            memcpy(&m_msgB, payloadCode, 0x48);
+            payloadCode += 0x12;
             LoadGoodsWeight();
             if (LoadLocatinFile(m_msgB.name))
                 m_518c = 0;
@@ -471,11 +485,8 @@ dword LAND_SECTOR::ProcessMessage(MESSAGE * message)
                 m_msgA.type = 2;
             }
             if (m_msgB.name[strlen(m_msgB.name) - 1] == '_')
-            {
                 m_53dc = -1;
-                return 0;
-            }
-            return 0;
+            break;
         }
         case 2944:
         {
@@ -487,8 +498,8 @@ dword LAND_SECTOR::ProcessMessage(MESSAGE * message)
                     g_popup = -1;
                 }
                 m_5818 = 1;
-                LAND_API * ev = (LAND_API *)m_api->v60((dword)-1);
-                if (ev)
+                evMenu = (LAND_API *)m_api->v60((dword)-1);
+                if (evMenu)
                 {
                     memcpy(&m_msgC, &m_msgB, 0x48);
                     if (!_strcmpi(m_526a, aTavern_0))
@@ -504,35 +515,35 @@ dword LAND_SECTOR::ProcessMessage(MESSAGE * message)
                     if (!_strcmpi(m_526a, aSea_1))
                     {
                         m_msgC.type = 1;
-                        LAND_PLAYER * pl = m_player;
-                        int cap = CalculateVirtualWeight(pl);
-                        if (idf.Open(aResourceWorlds_0))
+                        playerPtr = m_player;
+                        capNum = CalculateVirtualWeight(playerPtr);
+                        if (idfText.Open(aResourceWorlds_0))
                         {
-                            int rec = idf.FindRecord(String1, pl->m_4F8);
-                            if (rec >= 0)
+                            shipRec = idfText.FindRecord(String1,
+                                                         playerPtr->m_4F8);
+                            if (shipRec >= 0)
                             {
-                                const char * pv =
-                                    idf.FindField(rec, aCapacity);
-                                sscanf(pv, aD, &m_5810);
+                                sscanf(idfText.FindField(shipRec, aCapacity),
+                                       aD, &m_5810);
                             }
-                            if (m_5810 < cap)
+                            if (m_5810 < capNum)
                             {
                                 g_popup = m_api->v35(aWspopup_1, 0x200, 0);
                                 m_api->v46(14, g_popup, 0, aSs_1, 16,
                                            &g_params[0],
                                            strlen(aGorodCff_4) + 1,
                                            aGorodCff_3);
-                                char * k = m_path->GetKey(aTownOverload1);
+                                keyRef = m_path->GetKey(aTownOverload1);
                                 m_api->v46(13, g_popup, 0, aS_5,
-                                           strlen(k) + 1, k);
-                                k = m_path->GetKey(aTownOverload2);
+                                           strlen(keyRef) + 1, keyRef);
+                                keyRef = m_path->GetKey(aTownOverload2);
                                 m_api->v46(13, g_popup, 0, aS_6,
-                                           strlen(k) + 1, k);
+                                           strlen(keyRef) + 1, keyRef);
                                 m_api->v46(0x24, g_popup, 0, aLll_1, 0, 300,
                                            300);
-                                idf.Close();
+                                idfText.Close();
                                 m_5818 = 0;
-                                return 0;
+                                break;
                             }
                         }
                     }
@@ -541,36 +552,35 @@ dword LAND_SECTOR::ProcessMessage(MESSAGE * message)
             }
             if (m_5234 > 0)
             {
-                LAND_API * ev = (LAND_API *)m_api->v60((dword)-1);
-                if (ev)
+                evText = (LAND_API *)m_api->v60((dword)-1);
+                if (evText)
                 {
-                    LAND_MODEL * obj =
-                        (LAND_MODEL *)m_api->v40(m_5234);
-                    if (obj)
-                        ev->v46(0xBC1, 5, obj->m_50, 0);
+                    fieldModel = (LAND_MODEL *)m_api->v40(m_5234);
+                    if (fieldModel)
+                        evText->v46(0xBC1, 5, fieldModel->m_50, 0);
                     m_api->v46(0x238C, m_api->v42(m_28d8, 0), 0, g_s4,
                                m_5234);
                     m_api->v46(0x238C, m_api->v42(aMan_5, 0), 0, g_s5, 1);
                 }
             }
-            return 0;
+            break;
         }
         case 9211:
         {
             if (m_msgC.type == 1)
             {
-                int len = (int)strlen(m_msgC.name);
-                if (m_msgC.name[len - 1] == '_')
-                    m_msgC.name[len - 1] = 0;
+                if (m_msgC.name[strlen(m_msgC.name) - 1] == '_')
+                    m_msgC.name[strlen(m_msgC.name) - 1] = 0;
             }
-            LAND_API * ev = (LAND_API *)m_api->v60((dword)-1);
-            ev->v46(8000, 5, 0, aS_7, 72, m_msgC.name);
-            ev->v46(3010, 5, 0, 0, 0);
-            return 0;
+            evText = (LAND_API *)m_api->v60((dword)-1);
+            evText->v46(8000, 5, 0, aS_7, 72, m_msgC.name);
+            evText->v46(3010, 5, 0, 0);
+            break;
         }
         default:
-            return 0;
+            break;
         }
+        return 0;
     }
     catch (int e)
     {

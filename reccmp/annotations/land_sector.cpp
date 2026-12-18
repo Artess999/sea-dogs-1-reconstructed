@@ -97,7 +97,7 @@
 // LIBRARY: land_sector 0x100055c0 SYMBOL
 // _strncat
 // LIBRARY: land_sector 0x100056f0 SYMBOL
-// __alloca_probe
+// __chkstk
 // LIBRARY: land_sector 0x1000571f SYMBOL
 // _sscanf
 // LIBRARY: land_sector 0x10005754 SYMBOL
@@ -605,8 +605,8 @@ char g_s10[2];
 char aFire1[6];
 // GLOBAL: land_sector 0x10010390
 char aFfffffl[8];
-// GLOBAL: land_sector 0x10010398
-char aNull[5];
+// STRING: land_sector 0x10010398
+// "null"
 // GLOBAL: land_sector 0x100103a0
 char aModel_0[6];
 // GLOBAL: land_sector 0x100103a8
@@ -649,8 +649,8 @@ char aTown_0[5];
 char aNation[7];
 // GLOBAL: land_sector 0x10010420
 char aResourceWorlds_2[27];
-// GLOBAL: land_sector 0x1001043c
-char g_s12[5];
+// STRING: land_sector 0x1001043c
+// ".loc"
 // GLOBAL: land_sector 0x10010444
 char Mode[2];
 // GLOBAL: land_sector 0x10010448
@@ -681,8 +681,8 @@ char aSun[4];
 char aFfl[4];
 // GLOBAL: land_sector 0x10010488
 char aResourceWorlds_3[27];
-// GLOBAL: land_sector 0x100104a4
-char g_s13[5];
+// STRING: land_sector 0x100104a4
+// ".loc"
 // GLOBAL: land_sector 0x100104ac
 char aR[2];
 // GLOBAL: land_sector 0x100104b0
@@ -705,8 +705,8 @@ char aS_37[3];
 char aS_38[3];
 // GLOBAL: land_sector 0x100104d4
 char aResourceWorlds_4[31];
-// GLOBAL: land_sector 0x100104f4
-char g_s14[5];
+// STRING: land_sector 0x100104f4
+// ".snd"
 // GLOBAL: land_sector 0x100104fc
 char aR_0[2];
 // GLOBAL: land_sector 0x10010500
