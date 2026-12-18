@@ -112,7 +112,7 @@
 // LIBRARY: PLANE 0x10003a83 SYMBOL
 // _sscanf
 // LIBRARY: PLANE 0x10003ac0 SYMBOL
-// __alloca_probe
+// __chkstk
 // LIBRARY: PLANE 0x10003aef SYMBOL
 // _rand
 // LIBRARY: PLANE 0x10003b0d SYMBOL
