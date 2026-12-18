@@ -16,8 +16,10 @@ $src = Join-Path $root "sd1_source\$Target"
 if (-not (Test-Path $src)) { throw "no source directory $src" }
 $sources = @(Get-ChildItem $src -Filter *.cpp | ForEach-Object { $_.Name })
 if ($sources.Count -eq 0) { throw "no .cpp sources in $src" }
+$resources = @(Get-ChildItem $src -Filter *.rc | Sort-Object Name)
 
 $build = Join-Path $root "sd1_source\BUILD\$Target"
+$resDir = Join-Path $build 'res'
 $objAcc = Join-Path $build 'obj'
 $objAna = Join-Path $build 'obj_debug'
 $accOut = Join-Path $build "accepted\$($t.filename)"
@@ -26,7 +28,7 @@ $accPdb = Join-Path $build "accepted\$($t.filename -replace '\.(dll|exe)$', '.pd
 $anaPdb = Join-Path $build "analysis\$($t.filename -replace '\.(dll|exe)$', '.pdb')"
 $log = Join-Path $build 'build.log'
 
-foreach ($d in @($objAcc, $objAna, (Split-Path $accOut -Parent), (Split-Path $anaOut -Parent))) {
+foreach ($d in @($objAcc, $objAna, $resDir, (Split-Path $accOut -Parent), (Split-Path $anaOut -Parent))) {
     New-Item -ItemType Directory -Force -Path $d | Out-Null
 }
 Set-Content -Path $log -Value "target $Target ($($t.kind)) phase=$Phase" -Encoding ascii
@@ -50,6 +52,34 @@ function Run-Cmd([string]$body, [string]$label) {
     if ($code -ne 0) { throw "$label failed with exit code $code (see $log)" }
 }
 
+function Find-Rc {
+    $cmd = Get-Command rc.exe -ErrorAction SilentlyContinue
+    if ($cmd) { return $cmd.Source }
+    $roots = @()
+    if (${env:ProgramFiles(x86)}) { $roots += (Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\bin') }
+    $roots += 'C:\Program Files (x86)\Windows Kits\10\bin'
+    foreach ($rootDir in ($roots | Where-Object { $_ -and (Test-Path $_) })) {
+        $candidate = Get-ChildItem $rootDir -Directory -ErrorAction SilentlyContinue |
+            Sort-Object Name -Descending |
+            ForEach-Object { Join-Path $_.FullName 'x86\rc.exe' } |
+            Where-Object { Test-Path $_ } | Select-Object -First 1
+        if ($candidate) { return $candidate }
+    }
+    throw "rc.exe not found (install the Windows SDK or put rc.exe on PATH)"
+}
+
+$resObjs = @()
+if ($resources.Count -gt 0) {
+    $rcExe = Find-Rc
+    foreach ($resource in $resources) {
+        $stem = $resource.BaseName
+        $resFile = Join-Path $resDir "$stem.res"
+        $resObj = Join-Path $resDir "$stem.res.obj"
+        Run-Cmd "cd /d `"$src`" && `"$rcExe`" /nologo /fo `"$resFile`" `"$($resource.FullName)`" && cvtres /nologo /machine:ix86 /out:`"$resObj`" `"$resFile`"" "resource ($stem)"
+        $resObjs += $resObj
+    }
+}
+
 function Compile([string]$objDir, [string]$pdbName, [bool]$debug) {
     $files = ($sources -join ' ')
     $extra = if ($debug) { '/Zi' } else { '' }
@@ -59,8 +89,9 @@ function Compile([string]$objDir, [string]$pdbName, [bool]$debug) {
 function Link-Output([string]$objDir, [string]$out, [string]$pdb, [bool]$debug) {
     $objs = (Get-ChildItem $objDir -Filter *.obj | ForEach-Object { "`"$($_.FullName)`"" }) -join ' '
     if (-not $objs) { throw "no objects in $objDir" }
+    $resArgs = (($resObjs | ForEach-Object { "`"$_`"" }) -join ' ')
     $extra = if ($debug) { "/DEBUG /PDB:`"$pdb`" /OPT:REF /OPT:ICF" } else { '' }
-    Run-Cmd "link $ldflags $subsystem $extra /OUT:`"$out`" $objs $libs" "link ($out)"
+    Run-Cmd "link $ldflags $subsystem $extra /OUT:`"$out`" $objs $resArgs $libs" "link ($out)"
 }
 
 if ($Phase -in @('both', 'accepted')) {
