@@ -1,24 +1,24 @@
 # FANTOMS - world/cargo entity reconstruction
 
-Status: **IN PROGRESS** (2026-12-18, second pass). First pass complete:
+Status: **IN PROGRESS** (2026-12-19, third pass). First pass complete:
 **42/42** catalogued module bodies implemented and matched
 (`Implemented == function_count`); `datacmp` **7 variables / 0 issues**;
 `verexp` empty; all five vtables **100%**; PE structural missed-method audit
-clean in the module code range. **35 / 42** function rows are exact 100%;
-the remaining 7 rows are compiler code-generation residues with every
+clean in the module code range. **39 / 42** function rows are exact 100%;
+the remaining 3 rows are compiler/layout/CRT residues with every
 reference call, branch, field offset, string and store present.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.96%**, Progress **97.96%**, Implemented **42 / 42** (`function_count` 42) |
-| exact rows | **35 / 42** function rows at 100%; 5 / 5 vtables 100%; 7 open rows listed below |
+| `reccmp --nolib` | Accuracy **99.38%**, Progress **99.38%**, Implemented **42 / 42** (`function_count` 42) |
+| exact rows | **39 / 42** function rows at 100%; 5 / 5 vtables 100%; 3 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **7 variables, 0 issues**, all MATCH: `g_fantoms_005` (`0.05f`), `g_fantoms_9` (`9.0f`), `g_fantoms_12` (`12.0f`), `g_fantoms_1p5` (`1.5f`), `g_zero` (`"0"`), `__adjust_fdiv`, `__pRawDllMain` |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `Entity`, `FANTOMS`, `IDF`, `FantomCargo`, `FantomShip` |
-| `build_debug_vc6.py` | `.text 0xabc0 bytes on both sides` (accepted vs analysis) |
-| `.text` | ref **0xabcc**, accepted **0xabc0** (-0xc); module code range ref `0x10001000..0x10005070`; ProcessMessage is -0x10 (see residues), other rows +4 net |
+| `build_debug_vc6.py` | `.text 0xaba0 bytes on both sides` (accepted vs analysis) |
+| `.text` | ref **0xabcc**, accepted **0xaba0** (-0x2c); module code range ref `0x10001000..0x10005070`; ProcessMessage is -0x10 (see residues), GetShipName -0x1c from the removed second scan |
 | `.rdata` | ref **0xa30**, accepted **0xa30** (exact size), analysis **0xa50** (debug directory +0x20) |
 | `.data` | ref **0x29b8**, accepted/analysis **0x29b8**; module data block `0x1000d030..0x1000d86f` byte-identical; first data diff is CRT at `0x1000d870` |
 | `.reloc` | ref **0xaac**, ours **0xa50** (-0x5c) |
@@ -136,6 +136,47 @@ GLOBAL markers), plus `LIBRARY` markers for `__CRT_INIT@12` and
   CRT data `__adjust_fdiv` sits at `0x1000e410` in our CRT layout vs
   `0x1000e40c` in reference (4-byte CRT data placement difference).
 
+## Third-pass changes (dafff05 -> this commit)
+
+- **AddGood / RemoveGood / AddSpecial**: rewrote all three with explicit
+  `int i` / `int offset` counters (`while (offset < 0x1000)`) and the
+  pointer expression `(char *)m_tableA/B + offset` written directly in both
+  the null guard and `_strcmpi` argument (no `char * entry` local). VC6 CSEs
+  the pointer into `eax`, emits `mov eax,[table]; add eax,esi; test eax,eax`
+  and keeps `esi`=offset / `edi`=index; every instruction now matches the
+  reference. **AddGood 75.00 -> 100.00%**, **RemoveGood 94.34 -> 100.00%**,
+  **AddSpecial 93.48 -> 100.00%**.
+- **FantomCargo ctor**: restored the reference assignment order:
+  `m_block04.m_04 = 60000`, `m_4C = 1.0f`, `m_block04` 60/24/31/12, then
+  `m_block1C` in field order (0,1,0,1,1,0), then `m_block04.m_18 = -1`,
+  `m_50 = -1`, `m_54 = 0`, `m_58 = 0`. That interleaving makes VC6 keep
+  the 0/1/-1 constant groups in `eax`/`ecx` with the reference schedule;
+  the function is now 40 instructions, **81.48 -> 100.00%**.
+- **GetShipName**: found the reference success block is a single inlined
+  `strcpy` with the function's success path falling through (one `scasb`,
+  leaving `eax = strlen+1`), not a separate `strcpy` + `strlen` pair. The
+  source now uses the reference `if (result)` / retry loop / success
+  `strcpy` + `break` shape, 87 instructions (exact reference length),
+  **85.87 -> 89.66%**. The C4715 fall-through warning is expected: the
+  reference success path has no explicit return either and leaves the
+  inline `strcpy` length in `eax`. Remaining 8-row differential is pure VC6
+  register allocation (`cnt` temp `eax` vs `ecx`, success address/length
+  temps `eax`/`edx` swapped) and the null-path epilogue branch target (-1
+  byte from the `cmp` width trade); every call, branch, field and store
+  matches.
+- **ProcessMessage**: unchanged at **85.63%** (21 inline `CalcWeight` +
+  23 calls). Tried coalescing `hpScale`/`crewScale` into one `scale` local:
+  that does shrink the frame from `0x288` to the reference `0x284` and
+  aligns the early stack slots, but VC6 then reallocates registers and
+  reccmp falls to 77.26%; reverted. The row remains a pointer-setup/stack
+  layout residue (frame `0x288` vs ref `0x284`, -0x10 instructions).
+- Verification of this pass: reccmp **99.38 / 99.38**, 42/42; `datacmp`
+  **7 variables / 0 issues**; `verexp` empty; all 5 vtables **100%**;
+  `build_debug_vc6.py` `.text 0xaba0` on both sides; blindspots
+  `gap-unexplained: 2 (0 with non-padding bytes)`, 0 strong structure-only
+  starts; structure audit module range clean (0 unexplained spans inside
+  game code).
+
 ## Row table
 
 | ref address | row name | score | note |
@@ -150,10 +191,10 @@ GLOBAL markers), plus `LIBRARY` markers for `__CRT_INIT@12` and
 | 0x10001120 | `FANTOMS::\`scalar deleting destructor'` | 100 | |
 | 0x10001160 | `FANTOMS::Realize` | 100 | |
 | 0x10001170 | `FANTOMS::LoadShipNames` | 100 | local trim pointer only; exact |
-| 0x100012f0 | `FANTOMS::GetShipName` | 85.87 | retry temp `eax` vs `ecx`, success address register order |
+| 0x100012f0 | `FANTOMS::GetShipName` | 89.66 | single-scan fallthrough `strcpy`; register-allocation/epilogue tie-breaks |
 | 0x100013e0 | `FANTOMS::LoadGoods` | 100 | |
 | 0x100014d0 | `FANTOMS::CalcWeight` | 100 | |
-| 0x10001530 | `FANTOMS::ProcessMessage` | 85.63 | 21 inlined CalcWeight + 23 calls (ref 21/23); function 0x1a60 vs ref 0x1a70 (-0x10), pointer-setup folding residue; rest is stack/register layout |
+| 0x10001530 | `FANTOMS::ProcessMessage` | 85.63 | 21 inlined CalcWeight + 23 calls (ref 21/23); function 0x1a60 vs ref 0x1a70 (-0x10), frame 0x288 vs ref 0x284, pointer-setup folding residue; rest is stack/register layout |
 | 0x10002fa0 | `IDF::IDF` | 100 | |
 | 0x10002ff0 | `IDF::\`scalar deleting destructor'` | 100 | |
 | 0x10003070 | `IDF::~IDF` | 100 | |
@@ -162,15 +203,15 @@ GLOBAL markers), plus `LIBRARY` markers for `__CRT_INIT@12` and
 | 0x10003210 | `IDF::LoadIndex` | 100 | |
 | 0x100032e0 | `IDF::LoadRecord` | 100 | |
 | 0x100034c0 | `IDF::FindField` | 100 | |
-| 0x10003530 | `FantomCargo::FantomCargo` | 81.48 | best assignment order; constant register/schedule residue |
+| 0x10003530 | `FantomCargo::FantomCargo` | 100 | |
 | 0x100035c0 | `FantomCargo::\`scalar deleting destructor'` | 100 | |
 | 0x100035e0 | `FantomShip::FantomShip` | 100 | |
 | 0x100036a0 | `FantomShip::\`scalar deleting destructor'` | 100 | |
 | 0x100036d0 | `FantomShip::SetTables` | 100 | |
 | 0x100036f0 | `FantomShip::SetName` | 100 | |
-| 0x10003750 | `FantomShip::AddGood` | 75.00 | offset/index register swap (`esi`/`edi`) |
-| 0x100037e0 | `FantomShip::RemoveGood` | 94.34 | same offset/index register swap residue |
-| 0x10003870 | `FantomShip::AddSpecial` | 93.48 | same offset/index register swap residue |
+| 0x10003750 | `FantomShip::AddGood` | 100 | direct table+offset pointer shape; exact |
+| 0x100037e0 | `FantomShip::RemoveGood` | 100 | direct table+offset pointer shape; exact |
+| 0x10003870 | `FantomShip::AddSpecial` | 100 | direct table+offset pointer shape; exact |
 | 0x100038f0 | `FantomsData::FantomsData` | 100 | |
 | 0x10003930 | `FantomsData::~FantomsData` | 100 | |
 | 0x10003940 | `FantomsData::CheckShips` | 100 | |

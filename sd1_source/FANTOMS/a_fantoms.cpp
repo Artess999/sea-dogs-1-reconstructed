@@ -78,7 +78,6 @@ dword FANTOMS::GetShipName(int nation, char * result)
         }
 
         int tries = 1;
-        dword ret;
         while (1)
         {
             int index = rand() % m_data.m_nameCounts[nation];
@@ -92,14 +91,10 @@ dword FANTOMS::GetShipName(int nation, char * result)
                 return 0;
             }
             m_data.m_names[nation][index].used = 1;
-            char * name = m_data.m_names[nation][index].name;
-            ret = strlen(name) + 1;
-            strcpy(result, name);
+            strcpy(result, m_data.m_names[nation][index].name);
             break;
         }
-        return ret;
     }
-    return 0;
 }
 
 void FANTOMS::LoadGoods()
