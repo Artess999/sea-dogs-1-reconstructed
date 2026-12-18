@@ -448,7 +448,7 @@ public:
     dword m_23878;              // +0x23878
     dword m_2387C;              // +0x2387C
     dword m_23880;              // +0x23880
-    dword m_23884;              // +0x23884
+    int   m_23884;              // +0x23884
     dword pad_23888;            // +0x23888
     dword m_2388C;              // +0x2388C
     dword m_23890;              // +0x23890

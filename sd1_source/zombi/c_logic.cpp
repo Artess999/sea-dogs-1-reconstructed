@@ -27,9 +27,9 @@ dword ZOMBI::Init(void * api)
     if (!m_service3)
         return 0;
 
-    m_api->v29(&m_22D8C);
     m_flags = 19;
     m_40 = 4;
+    m_api->v29(&m_22D8C);
     m_api->v62(1, m_id, 2);
 
     m_22CE8 = 0;
@@ -37,8 +37,8 @@ dword ZOMBI::Init(void * api)
     m_2246C = 0;
     m_23800 = 0;
     m_22470 = 0;
-    m_frame = (float)m_actions[0].start_action;
-    m_actionEnd = (dword)m_actions[0].end_action;
+    m_frame = m_actions[0].start_action;
+    m_actionEnd = m_actions[0].end_action;
     m_22458 = 0;
     m_22464 = 1;
     m_22CF0 = 0;
@@ -93,8 +93,8 @@ dword ZOMBI::Init(void * api)
     m_2386C = 0;
     m_23880 = 0;
     m_2388C = 0;
-    m_23D04 = 1;
     m_23CF8 = 0;
+    m_23D04 = 1;
     return 1;
 }
 

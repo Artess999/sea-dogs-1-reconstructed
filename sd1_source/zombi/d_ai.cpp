@@ -17,40 +17,44 @@ dword ZOMBI::Execute(dword delta)
 
 int ZOMBI::CheckPathPoint()
 {
+    int v4 = 0;
+    int v3 = 0;
     int v2 = 0;
     if (CalcDistance(m_filtered[m_23808].x, m_filtered[m_23808].z,
                      m_model->x, m_model->z) < 2.0f)
-        return 1;
-
-    dword val = m_ring[(signed char)m_currentIndex];
-    if (val <= 1 || val >= 5)
-        return 2 * v2;
-
-    float v12 = m_filtered[m_23808].x;
-    float v14 = m_model->x;
-    float v7 = v12 - v14;
-    float v13 = m_model->z;
-    float v12z = m_filtered[m_23808].z;
-    float v8 = v12z - v13;
-    float v16 = (float)(v7 * sin(m_model->angle) +
-                        v8 * cos(m_model->angle));
-    float v15 = (float)(v7 * cos(m_model->angle) -
-                        v8 * sin(m_model->angle));
-    double v11 = v15 / CalcDistance(v14, v13, v12, v12z);
-    if (v16 < 0.0f && fabs(v11) < 0.06283185482025147)
     {
         v2 = 1;
     }
     else
     {
-        if (fabs(v11) < 0.06283185482025147)
-            return 2 * v2;
-        if (v11 > 0.062831856f)
-            v2 = 1;
+        dword val = m_ring[(signed char)m_currentIndex];
+        if (val > 1 && val < 5)
+        {
+            float v12 = m_filtered[m_23808].x;
+            float v14 = m_model->x;
+            float v7 = v12 - v14;
+            float v13 = m_model->z;
+            float v12z = m_filtered[m_23808].z;
+            float v8 = v12z - v13;
+            float v16 = v7 * sin(m_model->angle) + v8 * cos(m_model->angle);
+            float v15 = v7 * cos(m_model->angle) - v8 * sin(m_model->angle);
+            float v11 = v15 / CalcDistance(v14, v13, v12, v12z);
+            if (v16 < 0.0f && fabs(v11) < 0.06283185482025147)
+            {
+                v3 = 1;
+                if (v11 < -0.062831856f)
+                    v4 = 1;
+            }
+            else if (fabs(v11) >= 0.06283185482025147)
+            {
+                if (v11 > 0.062831856f)
+                    v3 = 1;
+                if (v11 < -0.062831856f)
+                    v4 = 1;
+            }
+        }
     }
-    if (v11 < -0.062831856f)
-        return 2 * (v2 + 2);
-    return 2 * v2;
+    return v2 + 2 * (v3 + 2 * v4);
 }
 
 int ZOMBI::ScanZombies()
@@ -59,6 +63,7 @@ int ZOMBI::ScanZombies()
     int v11 = 0;
     int v13 = 0;
     int v12 = 0;
+    float dx, dz, v14;
     for (int i = (int)m_api->v42("zombi", 0); i >= 0;
          i = (int)m_api->v43())
     {
@@ -69,17 +74,16 @@ int ZOMBI::ScanZombies()
                 v12 = 1;
             if (CalcDistance(m_value[0], m_value[2], obj->x, obj->z) < 0.7f)
             {
-                float dx = obj->x - m_value[0];
-                float dz = obj->z - m_value[2];
-                float v14 = (float)(dx * sin(m_value[4]) + dz * cos(m_value[4]));
-                float v9 = (float)(dx * cos(m_value[4]) - dz * sin(m_value[4]));
+                dx = obj->x - m_value[0];
+                dz = obj->z - m_value[2];
+                v14 = dx * sin(m_value[4]) + dz * cos(m_value[4]);
                 if (v14 > 0.0f)
                 {
-                    if (fabs(v9) >= 0.25)
+                    if (fabs(dx * cos(m_value[4]) - dz * sin(m_value[4])) >= 0.25)
                     {
-                        if (v9 < 0.0)
+                        if (dx * cos(m_value[4]) - dz * sin(m_value[4]) < 0.0f)
                             v13 = 1;
-                        if (v9 > 0.0)
+                        if (dx * cos(m_value[4]) - dz * sin(m_value[4]) > 0.0f)
                             v11 = 1;
                     }
                     else
@@ -100,6 +104,7 @@ int ZOMBI::ScanMen()
     int v11 = 0;
     int v13 = 0;
     int v12 = 0;
+    float dx, dz, v14;
     for (int i = (int)m_api->v42("man", 0); i >= 0; i = (int)m_api->v43())
     {
         if (i != (int)m_id)
@@ -109,17 +114,16 @@ int ZOMBI::ScanMen()
                 v12 = 1;
             if (CalcDistance(m_value[0], m_value[2], obj->x, obj->z) < 0.7f)
             {
-                float dx = obj->x - m_value[0];
-                float dz = obj->z - m_value[2];
-                float v14 = (float)(dx * sin(m_value[4]) + dz * cos(m_value[4]));
-                float v9 = (float)(dx * cos(m_value[4]) - dz * sin(m_value[4]));
+                dx = obj->x - m_value[0];
+                dz = obj->z - m_value[2];
+                v14 = dx * sin(m_value[4]) + dz * cos(m_value[4]);
                 if (v14 > 0.0f)
                 {
-                    if (fabs(v9) >= 0.25)
+                    if (fabs(dx * cos(m_value[4]) - dz * sin(m_value[4])) >= 0.25)
                     {
-                        if (v9 < 0.0)
+                        if (dx * cos(m_value[4]) - dz * sin(m_value[4]) < 0.0f)
                             v13 = 1;
-                        if (v9 > 0.0)
+                        if (dx * cos(m_value[4]) - dz * sin(m_value[4]) > 0.0f)
                             v11 = 1;
                     }
                     else
@@ -164,29 +168,29 @@ int ZOMBI::AvoidCollisions()
     float p6[3];
 
     float a = m_model->angle;
-    p1[0] = m_model->x + (float)(sin(a) * 0.325);
+    p1[0] = m_model->x + (float)(sin(a) * 0.32499999925494194);
     p1[1] = 0.3f;
-    p1[2] = m_model->z + (float)(cos(a) * 0.325);
+    p1[2] = m_model->z + (float)(cos(a) * 0.32499999925494194);
 
-    p2[0] = m_model->x - (float)(sin(a) * 0.275);
+    p2[0] = m_model->x - (float)(sin(a) * 0.2749999985098839);
     p2[1] = 0.3f;
-    p2[2] = m_model->z - (float)(cos(a) * 0.275);
+    p2[2] = m_model->z - (float)(cos(a) * 0.2749999985098839);
 
     p3[0] = m_model->x + (float)(sin(a + 1.5707964f) * 0.375);
     p3[1] = 0.3f;
     p3[2] = m_model->z + (float)(cos(a + 1.5707964f) * 0.375);
 
-    p4[0] = m_model->x + (float)(sin(a + 0.78539819f) * 0.395);
+    p4[0] = m_model->x + (float)(sin(a + 0.78539819f) * 0.39499999955296516);
     p4[1] = 0.3f;
-    p4[2] = m_model->z + (float)(cos(a + 0.78539819f) * 0.395);
+    p4[2] = m_model->z + (float)(cos(a + 0.78539819f) * 0.39499999955296516);
 
     p5[0] = m_model->x + (float)(sin(a - 1.5707964f) * 0.375);
     p5[1] = 0.3f;
     p5[2] = m_model->z + (float)(cos(a - 1.5707964f) * 0.375);
 
-    p6[0] = m_model->x + (float)(sin(a - 0.78539819f) * 0.395);
+    p6[0] = m_model->x + (float)(sin(a - 0.78539819f) * 0.39499999955296516);
     p6[1] = 0.3f;
-    p6[2] = m_model->z + (float)(cos(a - 0.78539819f) * 0.395);
+    p6[2] = m_model->z + (float)(cos(a - 0.78539819f) * 0.39499999955296516);
 
     m_23D0C = 0.0f;
     m_23D10 = 0.0f;
@@ -321,14 +325,13 @@ int ZOMBI::SelectPathPoint()
 {
     dword v16[2];
     v16[0] = m_22D24;
+    m_237FC = 0;
     v16[1] = (dword)-1;
 
     float start[3];
     start[0] = m_value[0];
     start[1] = 0.3f;
     start[2] = m_value[2];
-
-    m_237FC = 0;
     for (int i = 0; i < (int)m_23800; ++i)
     {
         ZOMBI_VEC3 * p = &m_points[i];
@@ -355,6 +358,9 @@ int ZOMBI::SelectPathPoint()
 
 void ZOMBI::UpdateAI(dword delta)
 {
+    int v21, v22, v10, v11, v12;
+    float v23[3];
+
     if (m_22E44)
     {
         m_23804 = 1;
@@ -369,36 +375,37 @@ void ZOMBI::UpdateAI(dword delta)
         srand(r * tick % m_id);
         int v6 = SelectPathPoint();
         m_23808 = (dword)v6;
-        if (v6 == (int)m_23884)
-            m_23808 = (m_23884 + rand() % m_237FC) % m_237FC;
-        dword v9 = m_23808;
+        if (v6 == m_23884)
+        {
+            int v8 = m_237FC;
+            m_23808 = (m_23884 + rand() % v8) % v8;
+        }
+        int v9 = (int)m_23808;
         m_23804 = 0;
         m_23884 = v9;
     }
 
-    int v20 = CheckPathPoint();
-    int v22 = ScanZombies();
-    int v21 = ScanMen();
-    int v10 = AvoidCollisions();
-    int v11 = v22 | v21 | v10;
+    v12 = CheckPathPoint();
+    v22 = ScanZombies();
+    v21 = ScanMen();
+    v10 = AvoidCollisions();
+    v11 = v22 | v21 | v10;
     m_22D6F = 1;
     m_22E40 = 0;
-    int v12;
-    if (v11)
+    if (v11 == 0)
     {
-        v12 = 0;
+        v11 = v12;
     }
     else
     {
-        v12 = v20;
-        v11 = v20;
+        v12 = 0;
     }
     if (v10)
         m_23804 = 1;
 
-    if (v11 & 1)
+    if ((v11 & 1) > 0)
     {
-        if (!v12)
+        if (v12 == 0)
         {
             m_22D6F = 0;
             m_22D4C = 0.0f;
@@ -409,12 +416,12 @@ void ZOMBI::UpdateAI(dword delta)
             m_22D6F = 0;
             m_model->angle += 0.057119869f;
         }
-        if ((v12 & 1) && !m_22E40)
+        if ((v12 & 1) > 0 && !m_22E40)
         {
             m_22E40 = 1;
             m_22D6F = 0;
         }
-        if (v22 & 1)
+        if ((v22 & 1) > 0)
         {
             if (IsFacing((int)m_2387C))
             {
@@ -423,48 +430,53 @@ void ZOMBI::UpdateAI(dword delta)
             }
             else
             {
-                float v23[3];
-                v23[0] = m_value[0];
-                v23[1] = m_value[0];
-                v23[2] = m_value[0];
+                float t0 = m_value[0];
+                v23[0] = t0;
+                float t1 = m_value[0];
+                v23[1] = t1;
+                float t2 = m_value[0];
+                v23[2] = t2;
                 m_23894 = m_service3->v01("nSpeech", v23, 0);
                 m_22E40 = 1;
             }
         }
-        if (v21 & 1)
+        if ((v21 & 1) > 0)
         {
-            if (m_2381C)
-            {
-                m_23D08 = (dword)-1;
-            }
-            else
+            if (m_2381C == 0)
             {
                 int v16 = (int)m_23D08;
-                if (v11 & 2)
+                if ((v11 & 2) == 0)
+                {
+                    if (v16 == 1 || v16 < 0)
+                    {
+                        m_23D08 = 1;
+                        m_model->angle = m_model->angle +
+                            (int)(((unsigned int)~v11 >> 1) & 1) *
+                            0.057119869f;
+                    }
+                }
+                else
                 {
                     if (v16 == 2 || v16 < 0)
                     {
                         m_23D08 = 2;
-                        m_model->angle -=
-                            (float)(((unsigned int)~v11 >> 2) & 1) *
+                        m_model->angle = m_model->angle -
+                            (int)(((unsigned int)~v11 >> 2) & 1) *
                             0.057119869f;
                     }
                 }
-                else if (v16 == 1 || v16 < 0)
-                {
-                    m_23D08 = 1;
-                    m_model->angle +=
-                        (float)(((unsigned int)~v11 >> 1) & 1) *
-                        0.057119869f;
-                }
+            }
+            else
+            {
+                m_23D08 = (dword)-1;
             }
         }
     }
     else
     {
-        if ((v11 & 2) && m_22D4C > 0.0f)
+        if ((v11 & 2) > 0 && m_22D4C > 0.0f)
             m_model->angle += 0.0668424f;
-        if ((v11 & 4) && m_22D4C > 0.0f)
+        if ((v11 & 4) > 0 && m_22D4C > 0.0f)
             m_model->angle -= 0.0668424f;
     }
 
@@ -507,9 +519,11 @@ dword ZOMBI::Realize(dword delta)
     pos[2] = m_value[2];
 
     dword period = m_23D04 + 35;
-    m_22458 = m_23D00 + delta;
-    m_22E48 += delta;
-    m_23D00 = m_22458 % period;
+    dword newTime = m_23D00 + delta;
+    dword newElapsed = m_22E48 + delta;
+    m_22458 = newTime;
+    m_22E48 = newElapsed;
+    m_23D00 = newTime % period;
 
     int actionUpdates = 0;
     if (m_22458 / period)
@@ -520,25 +534,27 @@ dword ZOMBI::Realize(dword delta)
                 m_22D71 = 0;
 
             m_22D4C = 0.0f;
-            int curAction = (int)m_ring[(signed char)m_currentIndex];
-            int speed = m_actions[curAction].speed;
 
             if (m_frame >= 0.0f && m_frame < 10.0f)
-                m_22D4C = speed * 0.0001f * m_frame;
+                m_22D4C = m_actions[(int)m_ring[(signed char)m_currentIndex]].speed *
+                          0.00010000000474974513f * m_frame;
             if (m_frame > 30.0f && m_frame < 40.0f)
-                m_22D4C = speed * 0.0001f * (40.0f - m_frame);
+                m_22D4C = m_actions[(int)m_ring[(signed char)m_currentIndex]].speed *
+                          0.00010000000474974513f * (40.0f - m_frame);
             if (m_frame >= 10.0f && m_frame <= 30.0f)
-                m_22D4C = speed * 0.001f;
+                m_22D4C = m_actions[(int)m_ring[(signed char)m_currentIndex]].speed *
+                          0.001f;
             if (m_frame >= 40.0f && m_frame <= 55.0f)
-                m_22D4C = -speed * 0.0005f;
+                m_22D4C = -m_actions[(int)m_ring[(signed char)m_currentIndex]].speed *
+                          0.0005f;
 
-            if (curAction == 0)
+            if (m_ring[(signed char)m_currentIndex] == 0)
                 m_22D4C = 0.0f;
-            if (curAction == 10)
+            if (m_ring[(signed char)m_currentIndex] == 10)
                 m_22D4C = m_actions[10].speed * 0.0005f;
-            if (curAction == 11)
+            if (m_ring[(signed char)m_currentIndex] == 11)
                 m_22D4C = -m_actions[11].speed * 0.0005f;
-            if (curAction == 0)
+            if (m_ring[(signed char)m_currentIndex] == 0)
                 m_22D4C = 0.0f;
 
             m_22D4C *= 0.5f;
@@ -565,8 +581,8 @@ dword ZOMBI::Realize(dword delta)
                     float dz = obj->z - m_model->z;
                     double c = cos(m_model->angle);
                     double s = sin(m_model->angle);
-                    float fwd = (float)(dx * s + dz * c);
-                    double side = dx * c - dz * s;
+                    float fwd = dx * s + dz * c;
+                    float side = dx * c - dz * s;
                     if (fwd < 0.0f && fabs(side) < 0.06283185482025147)
                         m_model->angle += 0.052359879f;
                     if (fabs(side) < 0.06283185482025147)
@@ -590,8 +606,8 @@ dword ZOMBI::Realize(dword delta)
                 float dz = m_23810 - m_model->z;
                 double c = cos(m_model->angle);
                 double s = sin(m_model->angle);
-                float fwd = (float)(dx * s + dz * c);
-                double side = dx * c - dz * s;
+                float fwd = dx * s + dz * c;
+                float side = dx * c - dz * s;
                 if (fwd < 0.0f && fabs(side) < 0.06283185482025147)
                     m_model->angle += 0.052359879f;
                 if (fabs(side) < 0.06283185482025147)
@@ -616,8 +632,8 @@ dword ZOMBI::Realize(dword delta)
 
             if (m_22D6F)
             {
-                int action = (int)m_ring[(signed char)m_currentIndex];
-                if (action > 1 && action <= 3)
+                if (m_ring[(signed char)m_currentIndex] > 1 &&
+                    m_ring[(signed char)m_currentIndex] <= 3)
                     SetRingActions(3, -1, -1, -1);
                 else
                     SetRingActions(2, -1, -1, -1);
@@ -628,8 +644,8 @@ dword ZOMBI::Realize(dword delta)
             }
             else
             {
-                int action = (int)m_ring[(signed char)m_currentIndex];
-                if (action >= 2 && action <= 3)
+                if (m_ring[(signed char)m_currentIndex] >= 2 &&
+                    m_ring[(signed char)m_currentIndex] <= 3)
                 {
                     SetRingActions(4, -1, -1, -1);
                 }
@@ -659,9 +675,9 @@ dword ZOMBI::Realize(dword delta)
                 }
             }
 
-            int cur = (int)m_ring[(signed char)m_currentIndex];
-            if ((float)(m_actions[cur].end_action - 1) == m_frame &&
-                (cur == 27 || cur == 28))
+            if ((float)(m_actions[(int)m_ring[(signed char)m_currentIndex]].end_action - 1) == m_frame &&
+                (m_ring[(signed char)m_currentIndex] == 27 ||
+                 m_ring[(signed char)m_currentIndex] == 28))
             {
                 m_23868 = 1;
                 m_2386C = 0;
@@ -717,25 +733,25 @@ dword ZOMBI::Realize(dword delta)
             {
                 m_ring[(signed char)m_currentIndex] = 1;
                 m_currentIndex =
-                    (char)(((signed char)m_currentIndex + 1) % 15);
+                    (char)(m_currentIndex + 1) % 15;
                 int act = (int)m_ring[(signed char)m_currentIndex];
                 m_frame = (float)m_actions[act].start_action;
                 m_actionEnd = (dword)m_actions[act].end_action;
-                dword v45 = m_22E40;
+                int v45 = (int)m_22E40;
                 if (v45 > 0)
                 {
-                    dword v46 = v45 - 1;
-                    m_22E40 = v46;
-                    if (v46)
-                    {
-                        m_22E44 = 0;
-                    }
-                    else
+                    int v46 = v45 - 1;
+                    m_22E40 = (dword)v46;
+                    if (v46 == 0)
                     {
                         m_22E44 = 1;
                         m_2381C = 0;
                         m_23880 = 1;
                         m_api->v46(0x2398, m_id, 0, 0);
+                    }
+                    else
+                    {
+                        m_22E44 = 0;
                     }
                 }
                 dword v48 = m_22D2C;
@@ -747,33 +763,35 @@ dword ZOMBI::Realize(dword delta)
                                m_ring[(signed char)m_currentIndex]);
             }
 
-            if (m_frame >= 241.0f)
+            if (m_frame < 241.0f)
             {
-                dword j;
-                for (j = 0; j < m_sab1Count; ++j)
-                    m_sab1[j]->m_flags |= 2;
-                for (j = 0; j < m_sab2Count; ++j)
-                    m_sab2[j]->m_flags &= ~2u;
+                int j;
+                for (j = 0; j < (int)m_sab2Count; ++j)
+                    m_sab2[j]->m_flags |= 2;
+                for (j = 0; j < (int)m_sab1Count; ++j)
+                    m_sab1[j]->m_flags &= ~2u;
             }
             else
             {
-                dword j;
-                for (j = 0; j < m_sab2Count; ++j)
-                    m_sab2[j]->m_flags |= 2;
-                for (j = 0; j < m_sab1Count; ++j)
-                    m_sab1[j]->m_flags &= ~2u;
+                int j;
+                for (j = 0; j < (int)m_sab1Count; ++j)
+                    m_sab1[j]->m_flags |= 2;
+                for (j = 0; j < (int)m_sab2Count; ++j)
+                    m_sab2[j]->m_flags &= ~2u;
             }
 
             m_22D40 = m_22460;
-            int act = (int)m_ring[(signed char)m_currentIndex];
-            if (m_actions[act].start_action == m_actions[act].end_action)
+            if (m_actions[(int)m_ring[(signed char)m_currentIndex]].start_action ==
+                m_actions[(int)m_ring[(signed char)m_currentIndex]].end_action)
                 m_service2->v23(m_22D40, m_frame);
-            if (m_actions[act].start_action < m_actions[act].end_action)
+            if (m_actions[(int)m_ring[(signed char)m_currentIndex]].start_action <
+                m_actions[(int)m_ring[(signed char)m_currentIndex]].end_action)
             {
                 m_frame += 0.5f;
                 m_service2->v23(m_22D40, m_frame);
             }
-            if (m_actions[act].start_action > m_actions[act].end_action)
+            if (m_actions[(int)m_ring[(signed char)m_currentIndex]].start_action >
+                m_actions[(int)m_ring[(signed char)m_currentIndex]].end_action)
             {
                 m_frame -= 0.5f;
                 m_service2->v23(m_22D40, m_frame);
@@ -802,6 +820,18 @@ dword ZOMBI::Realize(dword delta)
 
 dword ZOMBI::f4(dword a2, dword a3)
 {
+    float outA;
+    float r1, r2, r3, r4, r5;
+    dword trace[2];
+    float start[3];
+    float tmp[3];
+    float outB[3];
+    float base_low[3];
+    float low[3];
+    float probe1[3];
+    float probe2[3];
+    float base_high[3];
+
     if (!m_22E20)
         return 1;
     if (GetAsyncKeyState(0xDD) < 0)
@@ -819,56 +849,45 @@ dword ZOMBI::f4(dword a2, dword a3)
     ZOMBI_LAND_SECTOR * land =
         (ZOMBI_LAND_SECTOR *)m_api->v40((dword)landId);
 
-    dword trace[2];
     trace[0] = land->m_5228;
     trace[1] = (dword)-1;
+    tmp[1] = 1.75f;
 
-    float start[3];
-    start[0] = obj->x + (float)(sin(obj->angle) * 0.06);
+    start[0] = sin(obj->angle) * 0.06 + obj->x;
     start[1] = obj->y;
-    start[2] = obj->z + (float)(cos(obj->angle) * 0.06);
+    start[2] = cos(obj->angle) * 0.06 + obj->z;
 
-    float low[3];
     low[0] = start[0];
-    low[1] = 0.03f;
+    low[1] = start[1];
     low[2] = start[2];
+    low[1] = 0.03f;
 
-    float base_high[3];
-    base_high[0] = m_model->m_B4[0];
-    base_high[1] = 1.75f;
-    base_high[2] = m_model->m_B4[2];
+    tmp[0] = m_model->m_B4[0];
+    tmp[2] = m_model->m_B4[2];
+    base_high[0] = tmp[0];
+    base_high[1] = tmp[1];
+    base_high[2] = tmp[2];
 
-    float base_low[3];
-    base_low[0] = m_model->m_B4[0];
-    base_low[1] = 0.03f;
-    base_low[2] = m_model->m_B4[2];
+    tmp[1] = 0.03f;
+    tmp[0] = m_model->m_B4[0];
+    tmp[2] = m_model->m_B4[2];
+    base_low[0] = tmp[0];
+    base_low[1] = tmp[1];
+    base_low[2] = tmp[2];
 
-    float probe1[3];
-    probe1[0] = m_model->m_B4[0] +
-                (float)(sin(obj->angle + 1.5707964f) * 0.25);
+    probe1[0] = sin(obj->angle + 1.5707964f) * 0.25 + m_model->m_B4[0];
     probe1[1] = 0.75f;
-    probe1[2] = m_model->m_B4[2] +
-                (float)(cos(obj->angle + 1.5707964f) * 0.25);
+    probe1[2] = cos(obj->angle + 1.5707964f) * 0.25 + m_model->m_B4[2];
 
-    float probe2[3];
-    probe2[0] = m_model->m_B4[0] +
-                (float)(sin(obj->angle - 1.5707964f) * 0.25);
+    probe2[0] = sin(obj->angle - 1.5707964f) * 0.25 + m_model->m_B4[0];
     probe2[1] = 0.75f;
-    probe2[2] = m_model->m_B4[2] +
-                (float)(cos(obj->angle - 1.5707964f) * 0.25);
+    probe2[2] = cos(obj->angle - 1.5707964f) * 0.25 + m_model->m_B4[2];
 
-    float outA;
-    float outB[3];
-    float r1 = m_service2->v32(start, probe1, &outA, &outA, &outA,
-                                outB, 1, trace);
-    float r2 = m_service2->v32(start, probe2, &outA, &outA, &outA,
-                                outB, 1, trace);
-    float r3 = m_service2->v32(start, base_high, &outA, &outA, &outA,
-                                outB, 1, trace);
-    float r4 = m_service2->v32(start, base_low, &outA, &outA, &outA,
-                                outB, 1, trace);
-    float r5 = m_service2->v32(low, base_low, &outA, &outA, &outA,
-                                outB, 1, trace);
+    r1 = m_service2->v32(start, probe1, &outA, &outA, &outA, outB, 1, trace);
+    r2 = m_service2->v32(start, probe2, &outA, &outA, &outA, outB, 1, trace);
+    r3 = m_service2->v32(start, base_high, &outA, &outA, &outA, outB, 1, trace);
+    r4 = m_service2->v32(start, base_low, &outA, &outA, &outA, outB, 1, trace);
+    r5 = m_service2->v32(low, base_low, &outA, &outA, &outA, outB, 1, trace);
 
     if (r1 > 1.0f || r2 > 1.0f || r3 > 1.0f || r4 > 1.0f || r5 > 1.0f)
     {
@@ -972,31 +991,35 @@ void ZOMBI::LoadActions(const char * filename)
         {
             int record = 0;
             memset(m_actions, 0, 0x578);
-            for (;;)
+            while (strlen(m_idf.FindField(record, "name")) != 1)
             {
-                if (strlen(m_idf.FindField(record, "name")) == 1)
-                    break;
                 int index = 0;
                 char * p = names[0];
+                bool skip = false;
                 for (;;)
                 {
                     const char * nm = m_idf.FindField(record, "name");
                     if (!_strcmpi(nm, p))
                         break;
                     if (!_strcmpi(p, "0"))
-                        goto next_record;
+                    {
+                        skip = true;
+                        break;
+                    }
                     ++index;
                     p += 40;
                 }
-                sscanf(m_idf.FindField(record, "name"), "%s",
-                       m_actions[index].name);
-                sscanf(m_idf.FindField(record, "start_action"), "%d",
-                       &m_actions[index].start_action);
-                sscanf(m_idf.FindField(record, "end_action"), "%d",
-                       &m_actions[index].end_action);
-                sscanf(m_idf.FindField(record, "speed"), "%d",
-                       &m_actions[index].speed);
-            next_record:
+                if (!skip)
+                {
+                    sscanf(m_idf.FindField(record, "name"), "%s",
+                           m_actions[index].name);
+                    sscanf(m_idf.FindField(record, "start_action"), "%d",
+                           &m_actions[index].start_action);
+                    sscanf(m_idf.FindField(record, "end_action"), "%d",
+                           &m_actions[index].end_action);
+                    sscanf(m_idf.FindField(record, "speed"), "%d",
+                           &m_actions[index].speed);
+                }
                 ++record;
             }
             m_idf.Close();
