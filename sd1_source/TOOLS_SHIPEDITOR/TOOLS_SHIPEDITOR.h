@@ -391,11 +391,10 @@ extern char g_emptyText1[4];
 extern char g_emptyText2[16];
 
 void __fastcall SetWidgetContext(VAPI * api, dword owner);
-int __fastcall CreateEditControl(int id, const char * text,
-                                 float x, float y, float w, float h,
-                                 int param);
-int __fastcall CreateBackgroundControl(int id, int style,
-                                       float x, float y, float w, float h);
+int __fastcall CreateEditControl(int id, float x, float y, float w,
+                                 float h, const char * text, int param);
+int __fastcall CreateBackgroundControl(int id, float x, float y,
+                                       float w, float h, int style);
 int __fastcall CreateSpinControl(dword * out, int value, int low, int high,
                                  int id, float x, float y, float w, float h,
                                  int param);

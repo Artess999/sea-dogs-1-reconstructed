@@ -138,7 +138,7 @@ int SHIP_EDITOR::BuildUI()
         FindClose(hFind);
     }
 
-    CreateBackgroundControl(0x40, 3, 180.0f, 30.0f, 619.0f, 540.0f);
+    CreateBackgroundControl(0x40, 180.0f, 30.0f, 619.0f, 540.0f, 3);
 
     CreateMenuControl((dword *)&m_menu, -1, 0.0f, 0.0f, 799.0f, 25.0f, 3);
     (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_menu, (dword)-1,
@@ -146,64 +146,62 @@ int SHIP_EDITOR::BuildUI()
     (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_menu, (dword)-1,
                            aS_13, strlen(aExit) + 1, aExit_0);
 
-    CreateEditControl(-1, aSHIPEDITOR, 390.0f, 50.0f, 200.0f, 0.0f, 0x2080);
-    CreateEditControl(-1, aProfileName, 190.0f, 90.0f, 0.0f, 0.0f, 0x180);
-    m_nameEdit = CreateEditControl(-1, g_emptyText1, 295.0f, 85.0f, 210.0f,
-                                   30.0f, 0x882);
-    CreateEditControl(-1, aCrewNumber, 190.0f, 150.0f, 0.0f, 0.0f, 0x180);
+    CreateEditControl(-1, 390.0f, 50.0f, 200.0f, 0.0f, aSHIPEDITOR, 0x2080);
+    CreateEditControl(-1, 190.0f, 90.0f, 0.0f, 0.0f, aProfileName, 0x180);
+    m_nameEdit = CreateEditControl(-1, 295.0f, 85.0f, 210.0f, 30.0f, g_emptyText1, 0x882);
+    CreateEditControl(-1, 190.0f, 150.0f, 0.0f, 0.0f, aCrewNumber, 0x180);
 
     CreateSpinControl((dword *)&m_crewSpin, 0, 0, 200, -1,
                       295.0f, 145.0f, 140.0f, 22.0f, 0x7282);
-    CreateEditControl(-1, aShipType, 190.0f, 120.0f, 0.0f, 0.0f, 0x180);
-    CreateEditControl(-1, aPlayerSkill, 190.0f, 200.0f, 0.0f, 0.0f, 0x180);
+    CreateEditControl(-1, 190.0f, 120.0f, 0.0f, 0.0f, aShipType, 0x180);
+    CreateEditControl(-1, 190.0f, 200.0f, 0.0f, 0.0f, aPlayerSkill, 0x180);
 
     CreateSpinControl((dword *)&m_playerSkillSpin, 3, 1, 12, -1,
                       295.0f, 195.0f, 140.0f, 22.0f, 0x7282);
-    CreateEditControl(-1, aRigHp, 190.0f, 240.0f, 0.0f, 0.0f, 0x180);
+    CreateEditControl(-1, 190.0f, 240.0f, 0.0f, 0.0f, aRigHp, 0x180);
     CreateSpinControl((dword *)&m_rigSpin, 0, 0, 18, -1,
                       295.0f, 235.0f, 140.0f, 22.0f, 0x7282);
-    CreateEditControl(-1, aHullHp, 190.0f, 270.0f, 0.0f, 0.0f, 0x180);
+    CreateEditControl(-1, 190.0f, 270.0f, 0.0f, 0.0f, aHullHp, 0x180);
     CreateSpinControl((dword *)&m_hullSpin, 0, 0, 18, -1,
                       295.0f, 265.0f, 140.0f, 22.0f, 0x7282);
-    CreateEditControl(-1, aWeaponType_0, 190.0f, 300.0f, 0.0f, 0.0f, 0x180);
+    CreateEditControl(-1, 190.0f, 300.0f, 0.0f, 0.0f, aWeaponType_0, 0x180);
     CreateSpinControl((dword *)&m_weaponSpin, 0, 0, 18, -1,
                       295.0f, 295.0f, 140.0f, 22.0f, 0x7282);
 
-    CreateEditControl(-1, aCannoneerSkill, 510.0f, 90.0f, 0.0f, 0.0f, 0x180);
+    CreateEditControl(-1, 510.0f, 90.0f, 0.0f, 0.0f, aCannoneerSkill, 0x180);
     CreateSpinControl((dword *)&m_cannoneerSpin, 0, 1, 12, -1,
                       630.0f, 85.0f, 140.0f, 22.0f, 0x7282);
-    CreateEditControl(-1, aSoldierSkill, 510.0f, 120.0f, 0.0f, 0.0f, 0x180);
+    CreateEditControl(-1, 510.0f, 120.0f, 0.0f, 0.0f, aSoldierSkill, 0x180);
     CreateSpinControl((dword *)&m_soldierSpin, 0, 1, 12, -1,
                       630.0f, 115.0f, 140.0f, 22.0f, 0x7282);
-    CreateEditControl(-1, aSailorSkill, 510.0f, 150.0f, 0.0f, 0.0f, 0x180);
+    CreateEditControl(-1, 510.0f, 150.0f, 0.0f, 0.0f, aSailorSkill, 0x180);
     CreateSpinControl((dword *)&m_sailorSpin, 0, 1, 12, -1,
                       630.0f, 145.0f, 140.0f, 22.0f, 0x7282);
 
-    CreateEditControl(-1, aCannons12Lbs, 510.0f, 200.0f, 0.0f, 0.0f, 0x180);
+    CreateEditControl(-1, 510.0f, 200.0f, 0.0f, 0.0f, aCannons12Lbs, 0x180);
     CreateSpinControl((dword *)&m_cannon12Spin, 10, 0, 100, -1,
                       630.0f, 195.0f, 140.0f, 22.0f, 0x7282);
-    CreateEditControl(-1, aCannons16Lbs, 510.0f, 230.0f, 0.0f, 0.0f, 0x180);
+    CreateEditControl(-1, 510.0f, 230.0f, 0.0f, 0.0f, aCannons16Lbs, 0x180);
     CreateSpinControl((dword *)&m_cannon16Spin, 0, 0, 100, -1,
                       630.0f, 225.0f, 140.0f, 22.0f, 0x7282);
-    CreateEditControl(-1, aCannons24Lbs, 510.0f, 260.0f, 0.0f, 0.0f, 0x180);
+    CreateEditControl(-1, 510.0f, 260.0f, 0.0f, 0.0f, aCannons24Lbs, 0x180);
     CreateSpinControl((dword *)&m_cannon24Spin, 0, 0, 100, -1,
                       630.0f, 255.0f, 140.0f, 22.0f, 0x7282);
 
-    CreateEditControl(-1, aCannonballs, 510.0f, 320.0f, 0.0f, 0.0f, 0x180);
+    CreateEditControl(-1, 510.0f, 320.0f, 0.0f, 0.0f, aCannonballs, 0x180);
     CreateSpinControl((dword *)&m_ammoSpin1, 0x5DC, 0, 3000, -1,
                       630.0f, 315.0f, 140.0f, 22.0f, 0x7282);
-    CreateEditControl(-1, aKnippels, 510.0f, 350.0f, 0.0f, 0.0f, 0x180);
+    CreateEditControl(-1, 510.0f, 350.0f, 0.0f, 0.0f, aKnippels, 0x180);
     CreateSpinControl((dword *)&m_ammoSpin2, 0x5DC, 0, 3000, -1,
                       630.0f, 345.0f, 140.0f, 22.0f, 0x7282);
-    CreateEditControl(-1, aGrapes, 510.0f, 380.0f, 0.0f, 0.0f, 0x180);
+    CreateEditControl(-1, 510.0f, 380.0f, 0.0f, 0.0f, aGrapes, 0x180);
     CreateSpinControl((dword *)&m_ammoSpin3, 0x5DC, 0, 3000, -1,
                       630.0f, 375.0f, 140.0f, 22.0f, 0x7282);
-    CreateEditControl(-1, aBombs, 510.0f, 410.0f, 0.0f, 0.0f, 0x180);
+    CreateEditControl(-1, 510.0f, 410.0f, 0.0f, 0.0f, aBombs, 0x180);
     CreateSpinControl((dword *)&m_ammoSpin4, 0x5DC, 0, 3000, -1,
                       630.0f, 405.0f, 140.0f, 22.0f, 0x7282);
 
-    m_infoEdit = CreateEditControl(-1, g_emptyText2, 190.0f, 465.0f, 400.0f,
-                                   30.0f, 0x980);
+    m_infoEdit = CreateEditControl(-1, 190.0f, 465.0f, 400.0f, 30.0f, g_emptyText2, 0x980);
     CreateSpinControl((dword *)&m_shipTypeSpin, 0, 0,
                       g_world.m_shipCount - 1, -1,
                       295.0f, 115.0f, 210.0f, 22.0f, 0x7282);
