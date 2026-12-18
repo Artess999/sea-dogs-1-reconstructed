@@ -157,18 +157,6 @@ struct LAND_VECTOR3
     float z;
 };
 
-// A constructed vector value; assigning it to a LAND_VECTOR3 field copies
-// the three floats through a temporary.
-struct LAND_VECTOR3_VALUE : LAND_VECTOR3
-{
-    LAND_VECTOR3_VALUE(float fx, float fy, float fz)
-    {
-        x = fx;
-        y = fy;
-        z = fz;
-    }
-};
-
 // The object returned by LAND_API::v40 (a scene model/entity).
 class LAND_MODEL
 {

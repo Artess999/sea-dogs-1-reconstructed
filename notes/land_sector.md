@@ -2,9 +2,9 @@
 
 ## Result (refined pass)
 
-- reccmp (`--nolib`): **Accuracy 97.53%**, **Progress 97.53%**,
+- reccmp (`--nolib`): **Accuracy 97.48%**, **Progress 97.48%**,
   **Implemented 100.00% (41 / 41)**, vtables 3 / 3 **100%**
-  (`Entity`, `LAND_SECTOR_IDF`, `LAND_SECTOR`), 9 functions fully aligned.
+  (`Entity`, `LAND_SECTOR_IDF`, `LAND_SECTOR`).
 - `datacmp --all --verbose`: **199 variables, 0 issues**.
 - `verexp`: empty. `annotations_lint.py`: clean (exit 0).
 - `ref_inventory.py --target land_sector --check-catalogue
@@ -18,9 +18,11 @@
   objects are SP3 `0x0b/8447` (5 objects) with CRT objects `0x0a/8168`, one
   linker `0xc/7291` item; our build is `LIB-DIFF` (7 module objects
   `0x0b/8447`, CRT/library closure only).
-- Sections: accepted `.text` `0xc2ba` == reference `.text` `0xc2ba`
-  (analysis build also `0xc2ba`; `build_debug_vc6.py --target land_sector`
-  reports `.text 0xc2ba bytes on both sides`). `.rdata` accepted `0x1524`
+- Sections: accepted/analysis `.text` `0xc25a` vs reference `.text`
+  `0xc2ba` (the clean ProcessMessage/Realize source omits reference dead
+  stores and pointer-cursor updates); accepted and analysis `.text` are
+  identical (`build_debug_vc6.py --target land_sector` reports
+  `.text 0xc25a bytes on both sides`). `.rdata` accepted `0x1524`
   == reference `0x1524`; analysis `.rdata` `0x1544` (+0x20 debug directory).
   `.data` virtual size `0x2898` vs reference `0x2938`; raw size is `0x2000`
   on both sides. The difference is the four literal-only string globals
@@ -37,14 +39,14 @@
 ## Source layout
 
 - `sd1_source/land_sector/LAND_SECTOR.h`: object layouts, API/service/model
-  interfaces, inline `LAND_SECTOR` constructor; `LAND_VECTOR3` and
-  `LAND_VECTOR3_VALUE` for model/effect vector assignments.
+  interfaces, inline `LAND_SECTOR` constructor; `LAND_VECTOR3` for model/effect
+  vector fields.
 - `a_path.cpp`: `LAND_SECTOR_PATH` INI/path helper and `FindMarker`.
 - `b_idf.cpp`: `LAND_SECTOR_IDF` constructor/destructor/index/record/field
   reader.
 - `c_entity.cpp`: `CreateEntity`, destructor, `Init`, `Execute`, `Realize`,
-  `f4`, `f5`, `ProcessMessage`; `CalcDistance` is the inlined distance helper
-  used by `Realize`'s zombie scan.
+  `f4`, `f5`, `ProcessMessage`; `CalcDistance` and `SetVector` are the inlined
+  helpers used by `Realize`'s zombie scan and model/effect vector assignment.
 - `d_loaders.cpp`: `Check_dlg`, `Check_exit`, `setfantom`, `setzombie`,
   `LoadLocation`, `loadpoint`, `LoadLocatinFile`, `LoadLocSound`,
   `CheckModelType`, `LoadGoodsWeight`, `CalculateVirtualWeight`.
@@ -62,14 +64,23 @@ Refinements made during matching:
   (`m_path`, `g_popup`, `memset(g_params)`, then `g_params` stores).
   `CreateEntity` now 100%.
 - `Realize` uses the inlined `CalcDistance(self, z)` helper with four float
-  locals and the `LAND_VECTOR3_VALUE` constructed temporary for model/effect
-  color and scale copies (`LAND_MODEL` color/head and `m_scale` are overlays
-  in `LAND_SECTOR.h`). Model `m_c7` is stored before `m_c6` (reference order).
-- `ProcessMessage` uses payload-cursor reads, `break`-based switch exits to a
-  shared `return 0`, direct `_strcmpi`/`strcpy`/`strcat`/`strcmp` literal call
-  sites (`repe cmpsb` and inline literal copy forms), and shared locals for
-  the repeated event/player/field paths. No unused or dummy locals and no
-  self-assignments remain.
+  locals, meaningful rotation variables `deltaX`/`deltaZ`/`rotX`/`rotZ` (the
+  reference's dead reassignments to the old dx/dz slots are omitted), and the
+  inlined `SetVector` helper (a local `LAND_VECTOR3` copied by value) for
+  model/effect color and scale assignments (`LAND_MODEL` color/head and
+  `m_scale` are overlays in `LAND_SECTOR.h`). Model `m_c7` is stored before
+  `m_c6` (reference order).
+- `ProcessMessage` uses the typed `LAND_MESSAGE_FULL` overlay
+  (`head`/`reserved`/`body`) instead of a `dword *` cursor and dword-offset
+  jumps, `sizeof(m_msgA)`/`sizeof(m_msgB)` copies from `body`, and direct
+  `_strcmpi`/`strcpy`/`strcat`/`strcmp` literal call sites (`repe cmpsb` and
+  inline literal copy forms). The role locals have distinct names and real
+  roles (`trackApi`, `recordReader`, `uiApi`, `musicString`, `modelItem`,
+  `payloadInfo`, `popupInterface`, `fieldModel`). The reference-only dead
+  `firstVal` store, double `ev = 0` store and case-3005 `playerPtr` store are
+  omitted; `case 3005` returns `0` (same cleanup path as the reference's
+  break-to-common-return). No unused or dummy locals and no self-assignments
+  remain. The uninitialized `idNode` C4700 warning is preserved.
 - `Check_exit` matches reference effective 100% (`100.00%*`, raw 96.95: only
   two commutative x87 `fadd` operand-order swaps). `Check_dlg` uses the same
   literal/condition layout; its residual is frame/slot placement plus return
@@ -93,28 +104,33 @@ Refinements made during matching:
   size / IDF return-branch shape); `Init` is 97.60% (frame temp slot count).
 - `LAND_SECTOR_PATH::LAND_SECTOR_PATH` 96.63% (same constructor slot/slash
   scheduling residue as first pass).
-- `ResolveIni` 69.44%: all logic/buffers/lookup/append code is present; the
-  remaining differences are VC6 register allocation and return-tail
-  merging (reference keeps `marker` in `edi` and saves `esi`/`ebx` after the
-  early return; ours uses `esi` for marker and duplicates one epilogue).
+- `ResolveIni` 69.44%: all logic/buffers/lookup/append code is present. The
+  condition `if (marker && keyName && g_hashB)` matches the reference asm:
+  it tests the `marker` pointer, the `keyName` array address and the
+  `g_hashB` array address, but does not test `g_hashB[0]` before the branch;
+  `g_hashB[0]` is read as the delimiter only inside the branch. Thus empty
+  `g_hashB` semantics match the reference (no delimiter; copy stops at NUL).
+  Remaining differences are VC6 register allocation and return-tail merging
+  (reference keeps `marker` in `edi` and saves `esi`/`ebx` after the early
+  return; ours uses `esi` for marker and duplicates one epilogue).
 - `Check_dlg` 89.47%: logic/conditions/FPU constants match; reference has one
   extra unaccessed slot (frame `0x28` vs `0x24`) and shares the return
   epilogue (`jmp wait`) while ours duplicates it.
 - `f5` 86.21%: reference has four extra unaccessed stack slots
   (frame `0x222dc` vs `0x222cc`); our ctor/dtor/return body is instruction-
   identical apart from those offsets.
-- `Realize` 83.39%: reference has one extra unaccessed frame slot
+- `Realize` 85.83%: reference has one extra unaccessed frame slot
   (`sub esp,0xa0` vs `0x9c`) and distinct slot ordering for outer locals;
   our early-return block layout (`jne` to shared return) and a few popup
   register roles differ, while all branches, scan calls (`v42/v43/v40`),
   `Check_dlg`, `Check_exit`, popup events, effect setup, object fields,
   timers and sound calls are present in reference order.
-- `ProcessMessage` 91.04% (clean): reference has two additional stack slots
-  between `capNum` and `idNode` (one unaccessed and one containing a
-  self-copy); both are intentionally not reproduced because that would
-  require unused locals/self-assignment. All arms/handlers/arguments match;
-  the remaining diff is the resulting local-slot/frame shift and two returned
-  temp slot orderings.
+- `ProcessMessage` 86.52% (clean): the typed payload overlay, role-based
+  locals, removed dead stores and omitted dword cursor updates leave the
+  reference's extra stack slots (including the unaccessed/self-copy pair
+  between `capNum` and `idNode`) and cursor-store instructions unmatched;
+  frame is `0x22434` vs reference `0x22440`. All arms/handlers/arguments and
+  the `idNode` uninitialized-use warning match.
 
 ## Residues (all codegen / unaccessed reference slots; no missing statements)
 
@@ -126,8 +142,8 @@ Exact per-function reccmp percentages from the final analysis build:
   `loadpoint`, `LoadLocatinFile`, `LoadLocSound`, `CheckModelType`,
   `CalculateVirtualWeight`, `_srand`, vtables).
 - 98.84 `LoadGoodsWeight`; 97.60 `Init`; 96.63 path ctor; 94.81
-  `LoadLocation`; 91.15 `setzombie`; 91.04 `ProcessMessage`; 89.47
-  `Check_dlg`; 86.21 `f5`; 83.39 `Realize`; 69.44 `ResolveIni`.
+  `LoadLocation`; 91.15 `setzombie`; 89.47 `Check_dlg`; 86.52
+  `ProcessMessage`; 86.21 `f5`; 85.83 `Realize`; 69.44 `ResolveIni`.
 - `Check_exit` raw 96.95, reported `100.00%*` (effective match) because the
   only diff is the commutative x87 `fadd` load order in the two box checks.
 
@@ -204,5 +220,7 @@ event or data initializer is knowingly missing.
   `.data` layout/symbol addresses are shifted by the literal pool.
 - The remaining live difference is codegen tie-breaks (stack-slot order,
   register allocation, x87 spill temporaries, return-tail merging, and
-  reference-only unaccessed locals). No reference statement, branch, handler,
-  event or data initializer is knowingly missing.
+  reference-only unaccessed locals) plus the clean-source omissions of
+  reference-only dead stores/pointer-cursor updates in `ProcessMessage` and
+  the dead rotation-slot reassignments in `Realize`. No reference statement,
+  branch, handler, event or data initializer is knowingly missing.

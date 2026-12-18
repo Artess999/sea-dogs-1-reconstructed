@@ -120,6 +120,15 @@ static float CalcDistance(LAND_SECTOR * self, LAND_MODEL * z)
                        (pz - zz) * (pz - zz));
 }
 
+static void SetVector(LAND_VECTOR3 & dst, float x, float y, float z)
+{
+    LAND_VECTOR3 value;
+    value.x = x;
+    value.y = y;
+    value.z = z;
+    dst = value;
+}
+
 dword LAND_SECTOR::Realize(dword DeltaTime)
 {
     try
@@ -142,15 +151,13 @@ dword LAND_SECTOR::Realize(dword DeltaTime)
                 break;
             if (CalcDistance(this, z) < 0.6)
             {
-                float v60 = z->m_140 - m_51a0->m_140;
-                float v59 = z->m_148 - m_51a0->m_148;
-                float v54 = v60 * cos(m_51a0->m_150) -
-                            v59 * sin(m_51a0->m_150);
-                float v53 = v60 * sin(m_51a0->m_150) +
-                            v59 * cos(m_51a0->m_150);
-                v60 = v54;
-                v59 = v53;
-                if (v53 > 0.0f && fabs(v54) < 0.25f)
+                float deltaX = z->m_140 - m_51a0->m_140;
+                float deltaZ = z->m_148 - m_51a0->m_148;
+                float rotX = deltaX * cos(m_51a0->m_150) -
+                             deltaZ * sin(m_51a0->m_150);
+                float rotZ = deltaX * sin(m_51a0->m_150) +
+                             deltaZ * cos(m_51a0->m_150);
+                if (rotZ > 0.0f && fabs(rotX) < 0.25f)
                 {
                     m_5234 = id;
                     break;
@@ -231,7 +238,7 @@ dword LAND_SECTOR::Realize(dword DeltaTime)
                     (LAND_EFFECT_STATE *)m_service2->v29();
                 state->m_00 = 0;
                 state->m_0C = 0.4f;
-                state->m_scale = LAND_VECTOR3_VALUE(1.0f, 1.0f, 1.0f);
+                SetVector(state->m_scale, 1.0f, 1.0f, 1.0f);
                 state->m_08 = 0;
                 m_service2->v30();
 
@@ -240,10 +247,10 @@ dword LAND_SECTOR::Realize(dword DeltaTime)
                 {
                     obj = (LAND_MODEL *)m_service2->v40(m_53ec);
                     obj->m_08 = 1;
-                    obj->m_color = LAND_VECTOR3_VALUE(-0.4f, 0.75f, -0.6f);
+                    SetVector(obj->m_color, -0.4f, 0.75f, -0.6f);
                     obj->m_c7 = 1.0f;
                     obj->m_c6 = 0.32f;
-                    obj->m_scale = LAND_VECTOR3_VALUE(1.0f, 0.8f, 0.6f);
+                    SetVector(obj->m_scale, 1.0f, 0.8f, 0.6f);
                 }
 
                 m_53f0 = m_service2->v38();
@@ -251,10 +258,10 @@ dword LAND_SECTOR::Realize(dword DeltaTime)
                 {
                     obj = (LAND_MODEL *)m_service2->v40(m_53f0);
                     obj->m_08 = 1;
-                    obj->m_color = LAND_VECTOR3_VALUE(-0.4f, 1.3f, 0.3f);
+                    SetVector(obj->m_color, -0.4f, 1.3f, 0.3f);
                     obj->m_c7 = 1.0f;
                     obj->m_c6 = 2.0f;
-                    obj->m_scale = LAND_VECTOR3_VALUE(1.0f, 0.8f, 0.6f);
+                    SetVector(obj->m_scale, 1.0f, 0.8f, 0.6f);
                 }
             }
         }
@@ -354,37 +361,35 @@ dword LAND_SECTOR::f5(dword, dword, dword)
 struct LAND_MESSAGE_FULL
 {
     MESSAGE_HEAD head;       // +0x00
-    dword first;             // +0x10
-    byte  data[0x48];        // +0x14
+    dword reserved;          // +0x10
+    LAND_LOCMSG body;        // +0x14 .. +0x5B
 };
 
 dword LAND_SECTOR::ProcessMessage(MESSAGE * message)
 {
     try
     {
-        LAND_API * ev;
-        LAND_SECTOR_IDF idfText;
-        LAND_API * evText;
+        LAND_API * trackApi;
+        LAND_SECTOR_IDF recordReader;
+        LAND_API * uiApi;
         char musicData[268];
         int capNum;
         long idNode;
-        dword firstVal;
+        const char * musicString;
         MESSAGE_HEAD msgHeader;
-        LAND_MODEL * objMax;
-        dword * payloadCode;
+        LAND_MODEL * modelItem;
+        LAND_MESSAGE_FULL * payloadInfo;
         LAND_PLAYER * playerPtr;
-        LAND_API * evMenu;
+        LAND_API * popupInterface;
         int shipRec;
         char * keyRef;
         LAND_MODEL * fieldModel;
-        const char * fieldKey;
 
         if (!message)
             return 0;
 
-        payloadCode = (dword *)message;
-        msgHeader = *(MESSAGE_HEAD *)payloadCode;
-        payloadCode += 4;
+        payloadInfo = (LAND_MESSAGE_FULL *)message;
+        msgHeader = payloadInfo->head;
 
         switch ((int)msgHeader.type)
         {
@@ -393,23 +398,22 @@ dword LAND_SECTOR::ProcessMessage(MESSAGE * message)
             m_service2->v15(0.2f);
             m_53fc = 0;
             m_api->v77(2, 0);
-            objMax = (LAND_MODEL *)m_api->v40(m_5198);
-            if (objMax)
-                objMax->v05(0x100, 0x116, 0);
+            modelItem = (LAND_MODEL *)m_api->v40(m_5198);
+            if (modelItem)
+                modelItem->v05(0x100, 0x116, 0);
             if (m_53dc < 0)
                 break;
-            if (!idfText.Open(FileName))
+            if (!recordReader.Open(FileName))
                 return (dword)-1;
-            fieldKey = idfText.FindField(m_53dc, aTownMusic);
-            if (fieldKey)
-                sscanf(fieldKey, aS_3, musicData);
-            idfText.Close();
-            ev = 0;
-            ev = (LAND_API *)m_api->v60((dword)-1);
-            if (!ev)
+            musicString = recordReader.FindField(m_53dc, aTownMusic);
+            if (musicString)
+                sscanf(musicString, aS_3, musicData);
+            recordReader.Close();
+            trackApi = (LAND_API *)m_api->v60((dword)-1);
+            if (!trackApi)
                 return 1;
-            ev->v46(517, 5, 0, aSll, strlen(musicData) + 1,
-                    musicData, 10, 700);
+            trackApi->v46(517, 5, 0, aSll, strlen(musicData) + 1,
+                          musicData, 10, 700);
             break;
         }
         case 19:
@@ -420,11 +424,11 @@ dword LAND_SECTOR::ProcessMessage(MESSAGE * message)
             if (!m_518c)
                 break;
             m_5400++;
-            playerPtr = (LAND_PLAYER *)(*payloadCode++);
+            playerPtr = (LAND_PLAYER *)payloadInfo->reserved;
             idNode = setzombie(idNode, playerPtr);
-            objMax = (LAND_MODEL *)m_api->v40((dword)idNode);
-            if (objMax)
-                objMax->m_50 = (dword)playerPtr;
+            modelItem = (LAND_MODEL *)m_api->v40((dword)idNode);
+            if (modelItem)
+                modelItem->m_50 = (dword)playerPtr;
             return (dword)idNode;
         }
         case 2010:
@@ -438,9 +442,7 @@ dword LAND_SECTOR::ProcessMessage(MESSAGE * message)
                 setfantom();
             break;
         case 2009:
-            firstVal = *payloadCode++;
-            memcpy(&m_msgA, payloadCode, 0x48);
-            payloadCode += 0x12;
+            memcpy(&m_msgA, &payloadInfo->body, sizeof(m_msgA));
             switch (m_msgA.type)
             {
             case 2:
@@ -465,14 +467,11 @@ dword LAND_SECTOR::ProcessMessage(MESSAGE * message)
             }
             break;
         case 3005:
-            playerPtr = m_player;
-            break;
+            return 0;
         case 3000:
         {
             m_5818 = 0;
-            firstVal = *payloadCode++;
-            memcpy(&m_msgB, payloadCode, 0x48);
-            payloadCode += 0x12;
+            memcpy(&m_msgB, &payloadInfo->body, sizeof(m_msgB));
             LoadGoodsWeight();
             if (LoadLocatinFile(m_msgB.name))
                 m_518c = 0;
@@ -498,10 +497,10 @@ dword LAND_SECTOR::ProcessMessage(MESSAGE * message)
                     g_popup = -1;
                 }
                 m_5818 = 1;
-                evMenu = (LAND_API *)m_api->v60((dword)-1);
-                if (evMenu)
+                popupInterface = (LAND_API *)m_api->v60((dword)-1);
+                if (popupInterface)
                 {
-                    memcpy(&m_msgC, &m_msgB, 0x48);
+                    memcpy(&m_msgC, &m_msgB, sizeof(m_msgC));
                     if (!_strcmpi(m_526a, aTavern_0))
                         m_msgC.type = 3;
                     if (!_strcmpi(m_526a, aStore_0))
@@ -517,13 +516,14 @@ dword LAND_SECTOR::ProcessMessage(MESSAGE * message)
                         m_msgC.type = 1;
                         playerPtr = m_player;
                         capNum = CalculateVirtualWeight(playerPtr);
-                        if (idfText.Open(aResourceWorlds_0))
+                        if (recordReader.Open(aResourceWorlds_0))
                         {
-                            shipRec = idfText.FindRecord(String1,
-                                                         playerPtr->m_4F8);
+                            shipRec = recordReader.FindRecord(String1,
+                                                              playerPtr->m_4F8);
                             if (shipRec >= 0)
                             {
-                                sscanf(idfText.FindField(shipRec, aCapacity),
+                                sscanf(recordReader.FindField(shipRec,
+                                                              aCapacity),
                                        aD, &m_5810);
                             }
                             if (m_5810 < capNum)
@@ -541,7 +541,7 @@ dword LAND_SECTOR::ProcessMessage(MESSAGE * message)
                                            strlen(keyRef) + 1, keyRef);
                                 m_api->v46(0x24, g_popup, 0, aLll_1, 0, 300,
                                            300);
-                                idfText.Close();
+                                recordReader.Close();
                                 m_5818 = 0;
                                 break;
                             }
@@ -552,12 +552,12 @@ dword LAND_SECTOR::ProcessMessage(MESSAGE * message)
             }
             if (m_5234 > 0)
             {
-                evText = (LAND_API *)m_api->v60((dword)-1);
-                if (evText)
+                uiApi = (LAND_API *)m_api->v60((dword)-1);
+                if (uiApi)
                 {
                     fieldModel = (LAND_MODEL *)m_api->v40(m_5234);
                     if (fieldModel)
-                        evText->v46(0xBC1, 5, fieldModel->m_50, 0);
+                        uiApi->v46(0xBC1, 5, fieldModel->m_50, 0);
                     m_api->v46(0x238C, m_api->v42(m_28d8, 0), 0, g_s4,
                                m_5234);
                     m_api->v46(0x238C, m_api->v42(aMan_5, 0), 0, g_s5, 1);
@@ -572,9 +572,9 @@ dword LAND_SECTOR::ProcessMessage(MESSAGE * message)
                 if (m_msgC.name[strlen(m_msgC.name) - 1] == '_')
                     m_msgC.name[strlen(m_msgC.name) - 1] = 0;
             }
-            evText = (LAND_API *)m_api->v60((dword)-1);
-            evText->v46(8000, 5, 0, aS_7, 72, m_msgC.name);
-            evText->v46(3010, 5, 0, 0);
+            uiApi = (LAND_API *)m_api->v60((dword)-1);
+            uiApi->v46(8000, 5, 0, aS_7, 72, m_msgC.name);
+            uiApi->v46(3010, 5, 0, 0);
             break;
         }
         default:
