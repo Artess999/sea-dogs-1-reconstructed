@@ -368,10 +368,9 @@ struct FANTOMS_SHIP_SOURCE
 
 struct FANTOMS_EVENT_MESSAGE
 {
-    MESSAGE_HEAD head;          // +0x00
-    FANTOMS_SHIP_SOURCE *owner;// +0x10 (reserved)
-    dword payloadSize;          // +0x14 (argument)
-    byte  payload[1];           // +0x18
+    FANTOMS_SHIP_SOURCE *owner;// +0x00 (= MESSAGE::reserved)
+    dword payloadSize;          // +0x04 (= MESSAGE::argument)
+    byte  payload[1];
 };
 
 struct FANTOMS_WORLD
@@ -402,18 +401,18 @@ public:
     int CalcWeight(FantomShip * ship);
     void AddCargo(FantomShip * ship, const char * name, int count)
     {
-        if (ship)
+        if (!ship)
+            return;
+        ship->AddGood(name, count);
+        if (CalcWeight(ship) > m_maxWeight)
         {
-            ship->AddGood(name, count);
-            if (CalcWeight(ship) > m_maxWeight)
+            ship->RemoveGood(name, count);
+            while (count > 0)
             {
-                ship->RemoveGood(name, count);
-                for (; count > 0; --count)
-                {
-                    if (CalcWeight(ship) <= m_maxWeight)
-                        break;
-                    ship->AddGood(name, 1);
-                }
+                if (CalcWeight(ship) <= m_maxWeight)
+                    break;
+                ship->AddGood(name, 1);
+                --count;
             }
         }
     }
@@ -438,8 +437,7 @@ inline FANTOMS::FANTOMS()
     srand(GetTickCount());
     m_random20 = rand() % 20;
     memset(&m_event, 0, sizeof(m_event));
-    for (int i = 0; i < 48; ++i)
-        m_event.m_ships[i] = -1;
+    memset(m_event.m_ships, 0xFF, sizeof(m_event.m_ships));
 }
 
 #endif

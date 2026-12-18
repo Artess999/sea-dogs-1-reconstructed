@@ -8,21 +8,21 @@ FantomCargo::FantomCargo()
     memset(&m_block04, 0, sizeof(m_block04));
     memset(&m_block1C, 0, sizeof(m_block1C));
     m_block04.m_04 = 60000;
-    m_block1C.m_20 = 1;
-    m_block1C.m_28 = 1;
-    m_block1C.m_2C = 1;
-    m_block1C.m_1C = 0;
-    m_block1C.m_24 = 0;
-    m_block1C.m_30 = 0;
-    m_54 = 0;
-    m_58 = 0;
     m_4C = 1.0f;
     m_block04.m_08 = 60;
     m_block04.m_0C = 24;
     m_block04.m_10 = 31;
     m_block04.m_14 = 12;
+    m_block1C.m_20 = 1;
+    m_block1C.m_28 = 1;
+    m_block1C.m_2C = 1;
     m_block04.m_18 = -1;
     m_50 = -1;
+    m_block1C.m_1C = 0;
+    m_block1C.m_24 = 0;
+    m_block1C.m_30 = 0;
+    m_54 = 0;
+    m_58 = 0;
 }
 
 FantomShip::FantomShip()
@@ -65,24 +65,27 @@ BOOL FantomShip::SetName(const char * name)
 
 int FantomShip::AddGood(const char * name, int count)
 {
-    if (!m_tableA)
-        return 0;
-    int index = 0;
-    for (int offset = 0; offset < 0x1000; offset += 0x20)
+    if (m_tableA)
     {
-        char * entry = (char *)m_tableA + offset;
-        if (!entry)
-            return 0;
-        if (_strcmpi(name, entry) == 0)
+        int offset = 0;
+        int index = 0;
+        while (offset < 0x1000)
         {
-            if (index < 0 || index >= 0x80)
+            char * entry = (char *)m_tableA + offset;
+            if (!entry)
                 return 0;
-            m_block4D4.goods[index] += count;
-            if (m_block178.special[index] < 0)
-                m_block178.special[index] = 0;
-            return count;
+            if (_strcmpi(name, entry) == 0)
+            {
+                if (index < 0 || index >= 0x80)
+                    return 0;
+                m_block4D4.goods[index] += count;
+                if (m_block178.special[index] < 0)
+                    m_block178.special[index] = 0;
+                return count;
+            }
+            offset += 0x20;
+            ++index;
         }
-        ++index;
     }
     return 0;
 }
@@ -91,26 +94,24 @@ int FantomShip::RemoveGood(const char * name, int count)
 {
     if (!m_tableA)
         return 0;
-    int index = 0;
-    for (int offset = 0; offset < 0x1000; offset += 0x20)
+    for (int i = 0; i < 128; ++i)
     {
-        char * entry = (char *)m_tableA + offset;
+        char * entry = (char *)m_tableA + i * 0x20;
         if (!entry)
             return 0;
         if (_strcmpi(name, entry) == 0)
         {
-            if (index < 0 || index >= 0x80)
+            if (i < 0 || i >= 0x80)
                 return 0;
-            int have = m_block4D4.goods[index];
-            if (have < count)
+            int have = m_block4D4.goods[i];
+            if (have >= count)
             {
-                m_block4D4.goods[index] = 0;
-                return have;
+                m_block4D4.goods[i] = have - count;
+                return count;
             }
-            m_block4D4.goods[index] = have - count;
-            return count;
+            m_block4D4.goods[i] = 0;
+            return have;
         }
-        ++index;
     }
     return 0;
 }
@@ -119,22 +120,20 @@ int FantomShip::AddSpecial(const char * name, int count)
 {
     if (!m_tableB)
         return 0;
-    int index = 0;
-    for (int offset = 0; offset < 0x1000; offset += 0x20)
+    for (int i = 0; i < 128; ++i)
     {
-        char * entry = (char *)m_tableB + offset;
+        char * entry = (char *)m_tableB + i * 0x20;
         if (!entry)
             return 0;
         if (_strcmpi(name, entry) == 0)
         {
-            if (index < 0 || index >= 0x80)
+            if (i < 0 || i >= 0x80)
                 return 0;
-            m_block178.special[index] += count;
-            if (m_block178.special[index] < 0)
-                m_block178.special[index] = 0;
+            m_block178.special[i] += count;
+            if (m_block178.special[i] < 0)
+                m_block178.special[i] = 0;
             return count;
         }
-        ++index;
     }
     return 0;
 }

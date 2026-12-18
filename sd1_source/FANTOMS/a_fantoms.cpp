@@ -6,7 +6,6 @@
 
 __declspec(dllexport) Entity * CreateEntity(char * name)
 {
-    (void)name;
     return new FANTOMS;
 }
 
@@ -25,19 +24,19 @@ dword FANTOMS::Init(void * api)
 
 dword FANTOMS::Realize(dword delta)
 {
-    (void)delta;
     return 1;
 }
 
 void FANTOMS::LoadShipNames()
 {
     FANTOMS_WORLD * world = (FANTOMS_WORLD *)m_api->v31();
-    for (int i = 0; i < FANTOMS_NATION_LIMIT; ++i)
+    char path[256];
+    int i = 0;
+    while (i < FANTOMS_NATION_LIMIT)
     {
         m_data.m_nameCounts[i] = 0;
         if (world)
         {
-            char path[256];
             sprintf(path, "RESOURCE\\TEXTS\\%s\\GOODS\\NATIONS\\names_%s.txt",
                     world->name, m_data.m_nations[i].name);
             FILE * f = fopen(path, "r");
@@ -49,12 +48,10 @@ void FANTOMS::LoadShipNames()
                         break;
                     m_data.m_names[i][m_data.m_nameCounts[i]].name[0] = 0;
                     fgets(m_data.m_names[i][m_data.m_nameCounts[i]].name, 96, f);
-                    while (strlen(m_data.m_names[i][m_data.m_nameCounts[i]].name) > 0 &&
-                           m_data.m_names[i][m_data.m_nameCounts[i]]
-                                   .name[strlen(m_data.m_names[i][m_data.m_nameCounts[i]].name) - 1] < ' ')
+                    char * name = m_data.m_names[i][m_data.m_nameCounts[i]].name;
+                    while (strlen(name) > 0 && name[strlen(name) - 1] < ' ')
                     {
-                        m_data.m_names[i][m_data.m_nameCounts[i]]
-                            .name[strlen(m_data.m_names[i][m_data.m_nameCounts[i]].name) - 1] = 0;
+                        name[strlen(name) - 1] = 0;
                     }
                     m_data.m_names[i][m_data.m_nameCounts[i]].used = 0;
                     ++m_data.m_nameCounts[i];
@@ -65,44 +62,44 @@ void FANTOMS::LoadShipNames()
                     m_data.m_nameCounts[i] = 0;
             }
         }
+        ++i;
     }
 }
 
 dword FANTOMS::GetShipName(int nation, char * result)
 {
-    dword ret = (dword)result;
     if (result)
     {
-        if (m_data.m_nameCounts[nation] > 0)
-        {
-            int v5 = 1;
-            int v6 = 640 * nation;
-            while (1)
-            {
-                int v7 = rand() % m_data.m_nameCounts[nation];
-                if (!m_data.m_names[nation][v7].used)
-                {
-                    m_data.m_names[nation][v7].used = 1;
-                    ret = (dword)strlen(m_data.m_names[nation][v7].name) + 1;
-                    memcpy(result, m_data.m_names[nation][v7].name, ret);
-                    break;
-                }
-                int v8 = v5++;
-                if (v8 >= 1024)
-                {
-                    strcpy(result,
-                           m_data.m_names[nation][rand() % m_data.m_nameCounts[nation]].name);
-                    return 0;
-                }
-            }
-            (void)v6;
-        }
-        else
+        if (!(nation >= 0 || nation < FANTOMS_NATION_LIMIT) ||
+            m_data.m_nameCounts[nation] <= 0)
         {
             *result = 0;
+            return (dword)result;
         }
+
+        int tries = 1;
+        dword ret;
+        while (1)
+        {
+            int index = rand() % m_data.m_nameCounts[nation];
+            if (m_data.m_names[nation][index].used)
+            {
+                int count = tries++;
+                if (count < 1024)
+                    continue;
+                strcpy(result,
+                       m_data.m_names[nation][rand() % m_data.m_nameCounts[nation]].name);
+                return 0;
+            }
+            m_data.m_names[nation][index].used = 1;
+            char * name = m_data.m_names[nation][index].name;
+            ret = strlen(name) + 1;
+            strcpy(result, name);
+            break;
+        }
+        return ret;
     }
-    return ret;
+    return 0;
 }
 
 void FANTOMS::LoadGoods()
@@ -126,8 +123,9 @@ int FANTOMS::CalcWeight(FantomShip * ship)
 {
     int total = 0;
     if (!ship)
-        return 0;
-    for (int i = 0; i < 128; ++i)
+        return total;
+    int i = 0;
+    while (i < 128)
     {
         if (m_goodsType[i] != 1)
             total += m_goodsWeight[i] * ship->m_block4D4.goods[i];
@@ -135,6 +133,7 @@ int FANTOMS::CalcWeight(FantomShip * ship)
             total = (int)((float)m_goodsWeight[i] *
                           ship->m_block4D4.goods[i] *
                           g_fantoms_005 + total);
+        ++i;
     }
     return total;
 }
@@ -143,8 +142,9 @@ dword FANTOMS::ProcessMessage(MESSAGE * message)
 {
     if (!message)
         return 0;
-    FANTOMS_EVENT_MESSAGE * msg = (FANTOMS_EVENT_MESSAGE *)message;
-    if (msg->head.type != 0x0E)
+    FANTOMS_EVENT_MESSAGE * msg =
+        (FANTOMS_EVENT_MESSAGE *)&message->reserved;
+    if (message->head.type != 0x0E)
         return 1;
 
     int fantomNumber = 0;
@@ -260,14 +260,16 @@ dword FANTOMS::ProcessMessage(MESSAGE * message)
                                 v52 = 7 - shipClass;
                                 if (m_event.m_flag)
                                 {
-                                    int money = 100 * v52 +
-                                        rand() % (2101 - 300 * shipClass);
+                                    int baseMoney = 100 * v52;
+                                    int bonusMoney = rand() % (2101 - 300 * shipClass);
+                                    int money = baseMoney + bonusMoney;
                                     m_ships[m_shipIndex]->AddSpecial("money", money);
                                 }
                                 else
                                 {
-                                    int money = 200 * v52 +
-                                        rand() % (3501 - 500 * shipClass);
+                                    int baseMoney = 200 * v52;
+                                    int bonusMoney = rand() % (3501 - 500 * shipClass);
+                                    int money = baseMoney + bonusMoney;
                                     m_ships[m_shipIndex]->AddSpecial("money", money);
                                 }
                             }
@@ -312,14 +314,16 @@ dword FANTOMS::ProcessMessage(MESSAGE * message)
                                 v52 = 7 - shipClass;
                                 if (m_event.m_flag)
                                 {
-                                    int money = 400 * v52 +
-                                        rand() % (1401 - 200 * shipClass);
+                                    int baseMoney = 400 * v52;
+                                    int bonusMoney = rand() % (1401 - 200 * shipClass);
+                                    int money = baseMoney + bonusMoney;
                                     m_ships[m_shipIndex]->AddSpecial("money", money);
                                 }
                                 else
                                 {
-                                    int money = 2000 * v52 +
-                                        rand() % (14001 - 2000 * shipClass);
+                                    int baseMoney = 2000 * v52;
+                                    int bonusMoney = rand() % (14001 - 2000 * shipClass);
+                                    int money = baseMoney + bonusMoney;
                                     m_ships[m_shipIndex]->AddSpecial("money", money);
                                 }
                             }
@@ -330,24 +334,30 @@ dword FANTOMS::ProcessMessage(MESSAGE * message)
                             int hasGlass = 0;
                             if (shipClass <= 1)
                             {
-                                hasGlass = rand() % 200 > 150;
-                                m_ships[m_shipIndex]->AddSpecial("Superior Glass", hasGlass);
+                                int glassRoll = rand() % 200;
+                                BOOL gotGlass = glassRoll > 150;
+                                hasGlass = gotGlass;
+                                m_ships[m_shipIndex]->AddSpecial("Superior Glass", gotGlass);
                             }
                             if (shipClass <= 2 && !hasGlass)
                             {
-                                hasGlass = rand() % 200 > 150;
-                                m_ships[m_shipIndex]->AddSpecial("Fine-crafted Glass", hasGlass);
+                                int glassRoll = rand() % 200;
+                                BOOL gotGlass = glassRoll > 150;
+                                hasGlass = gotGlass;
+                                m_ships[m_shipIndex]->AddSpecial("Fine-crafted Glass", gotGlass);
                             }
                             if (shipClass <= 3 && !hasGlass)
                             {
-                                hasGlass = rand() % 200 > 150;
-                                m_ships[m_shipIndex]->AddSpecial("Good Glass", hasGlass);
+                                int glassRoll = rand() % 200;
+                                BOOL gotGlass = glassRoll > 150;
+                                hasGlass = gotGlass;
+                                m_ships[m_shipIndex]->AddSpecial("Good Glass", gotGlass);
                             }
                             if (shipClass <= 4 && !hasGlass)
                             {
                                 int roll = rand();
-                                m_ships[m_shipIndex]->AddSpecial("Ordinary Glass",
-                                                 roll % 200 > 150);
+                                BOOL ordinary = roll % 200 > 150;
+                                m_ships[m_shipIndex]->AddSpecial("Ordinary Glass", ordinary);
                             }
 
                             int value = 2 * v52;
