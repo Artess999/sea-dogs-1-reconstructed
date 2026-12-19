@@ -7,8 +7,9 @@ Acceptance is **reccmp closure** per target (`Accuracy 100.00%`, `Progress 100.0
 
 **Read `plan.md` before doing anything in this repository** — it is the plan of
 record (goal, rules, decisions, queue, residues) and it changes between
-sessions. `docs/INDEX.md` is the map. Current numbers/residues live there, not
-here.
+sessions. `docs/INDEX.md` is the map. Live numbers live in `reports/reccmp/`
+and `docs/INDEX.md`; per-target residue evidence lives in `notes/<target>.md`,
+not here.
 
 ## Setup (local, git-ignored)
 
@@ -113,9 +114,10 @@ python tools\reccmp\build_debug_vc6.py --target <T> # recompile analysis, check 
    A candidate is either a method to implement or is written into
    `notes/<target>.md` with the evidence that it is not game code.
 7. **Commit** `recon(<T>): Accuracy A -> B, Progress A -> B` (or `+N matched`),
-   then update `plan.md`/`docs/INDEX.md`. The hook refreshes the reports.
-   A module may be committed at functional identity; the target still counts
-   as IN PROGRESS in `plan.md` until reccmp closure (100.00 / 100.00).
+   then update only the current state in `plan.md`/`docs/INDEX.md` (replace
+   stale values; never append a pass log - see Hard rules). The hook refreshes
+   the reports. A module may be committed at functional identity; the target
+   still counts as IN PROGRESS until reccmp closure (100.00 / 100.00).
 
 ## Hard rules
 
@@ -144,6 +146,14 @@ python tools\reccmp\build_debug_vc6.py --target <T> # recompile analysis, check 
   sources are ASCII/UTF-8. Do not reintroduce the DMC encoding guard.
 - Reports are generated, never hand-edited. `reports/reccmp/` and
   `reports/inventory/` are git-ignored.
+- **`plan.md` and `docs/INDEX.md` are not history logs.** Never write round
+  logs, pass-by-pass narratives, commit hashes, score progressions or
+  closed-target retrospectives into them. Keep only current state: goal,
+  acceptance, rules, decisions, the generated work queue, the current ledger
+  and pointers to open residue evidence. Round history lives in git history;
+  per-target facts and residue evidence live in `notes/<target>.md`. When
+  something changes, replace the stale current value/row - do not append a
+  new account of what happened.
 - Never run `python tools\recon\bootstrap_targets.py --force` casually: it
   rewrites `reccmp-project.yml` and both local YAMLs.
 
