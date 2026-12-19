@@ -10,30 +10,24 @@
 
 int CORE_DIALOG::FindNextAttribute(int start, char ** out)
 {
-    if (m_origData)
+    if (!m_origData)
+        return -1;
+    int pos = start;
+    if (pos < 0)
+        return -1;
+    while (pos <= (int)m_dataSize)
     {
-        int pos = start;
-        if (pos >= 0)
-        {
-            for (;;)
-            {
-                pos = FindTag(pos, '*', out);
-                if (pos < 0)
-                    return -1;
-                char c = m_origData[pos + 1];
-                if (c == 'T')
-                    return pos;
-                if (c == 'N')
-                    return -1;
-                if (c == 'L')
-                    return -1;
-                ++pos;
-                if (pos < 0)
-                    return -1;
-                if (pos > (int)m_dataSize)
-                    return -1;
-            }
-        }
+        pos = FindTag(pos, '*', out);
+        if (pos < 0)
+            return -1;
+        char c = m_origData[pos + 1];
+        if (c == 'T')
+            return pos;
+        if (c == 'N' || c == 'L')
+            return -1;
+        ++pos;
+        if (pos < 0)
+            return -1;
     }
     return -1;
 }
@@ -392,21 +386,22 @@ const char * CORE_IDF::GetField(int index, const char * fieldName)
     if (index < 0)
         return 0;
     LoadRecord(index);
-    unsigned int i = 0;
     if (!m_fieldCount)
         return 0;
+    unsigned int i = 0;
     CORE_IDF_FIELD * field = m_fields;
-    for (;;)
+    do
     {
         if (!_strcmpi(fieldName, field->name))
-            break;
+        {
+            m_queryField = i;
+            return field->value;
+        }
         ++i;
         ++field;
-        if (i >= m_fieldCount)
-            return 0;
     }
-    m_queryField = i;
-    return field->value;
+    while (i < m_fieldCount);
+    return 0;
 }
 
 // ---------------------------------------------------------------------------

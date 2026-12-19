@@ -1484,9 +1484,10 @@ class CORE_PLAYER {};
 // the embedded jump table (`90 e2 93 00 10 ...`), table data not game code.
 // UNCOVERED: IDA coverage gap start 0x1000be0a is 8b ff (mov edi,edi NOP)
 // alignment before the SaveDialogFiles switch-table data at 0x1000be0c.
-// UNCOVERED: 0x1000c671 (3 bytes) is the high three bytes of the jump-table
-// entry at 0x1000c66c inside GetLocationText/SetPause switch-table data
-// (0x1000c66c..0x1000c68f), not missing game code.
+// UNCOVERED: 0x1000c671 (3 bytes) is the high three bytes of the 4-byte
+// GetLocationText/SetPause jump-table entry 0x1000c5c3 at 0x1000c670
+// (bytes c3 c5 00 10; low byte c3 decodes as ret for the structural walker);
+// switch-table data in 0x1000c66c..0x1000c68f, not missing game code.
 // UNCOVERED: IDA coverage gap start 0x1000cc6b is alignment padding before
 // the CORE_DIALOG scalar deleting destructor at 0x1000cc70.
 // UNCOVERED: 0x1000c859 (17 bytes) and 0x1000c8ef (4 bytes) are unreached

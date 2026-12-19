@@ -4,6 +4,24 @@
 #include <string.h>
 #include "CORE.h"
 
+static int CoreScanDelimiter(const char * p)
+{
+    int i = 0;
+    for (;;)
+    {
+        int j;
+        for (j = 0; j < 4; ++j)
+        {
+            if (p[i] == g_idfDelims[j])
+                break;
+        }
+        if (j >= 4)
+            break;
+        ++i;
+    }
+    return i;
+}
+
 CORE_DIALOG::CORE_DIALOG()
 {
     m_origData = 0;
@@ -155,9 +173,10 @@ int CORE_DIALOG::FindLinkAt(int offset)
             ++commas;
         if (commas == 2)
             break;
-        if (c != '>' && ++offset < limit)
-            continue;
-        return 0;
+        if (c == '>')
+            return 0;
+        if (++offset >= limit)
+            return 0;
     }
     return m_origData[offset + 1] == '1';
 }
@@ -190,28 +209,7 @@ int CORE_DIALOG::FindTag(int start, char tag, char ** out)
                 v6 = 1;
                 v16 = v4;
                 char * p = v8 + v4 + 2;
-                int v9;
-                if (p)
-                {
-                    int i = 0;
-                    for (;;)
-                    {
-                        int j;
-                        for (j = 0; j < 4; ++j)
-                        {
-                            if (p[i] == g_idfDelims[j])
-                                break;
-                        }
-                        if (j >= 4)
-                            break;
-                        ++i;
-                    }
-                    v9 = i;
-                }
-                else
-                {
-                    v9 = 0;
-                }
+                int v9 = p ? CoreScanDelimiter(p) : 0;
                 v4 += v9 + 2;
                 *out = m_editData + v4;
             }
@@ -220,28 +218,7 @@ int CORE_DIALOG::FindTag(int start, char tag, char ** out)
                 v6 = 1;
                 v16 = v4;
                 char * p = v8 + v4 + 2;
-                int v9;
-                if (p)
-                {
-                    int i = 0;
-                    for (;;)
-                    {
-                        int j;
-                        for (j = 0; j < 4; ++j)
-                        {
-                            if (p[i] == g_idfDelims[j])
-                                break;
-                        }
-                        if (j >= 4)
-                            break;
-                        ++i;
-                    }
-                    v9 = i;
-                }
-                else
-                {
-                    v9 = 0;
-                }
+                int v9 = p ? CoreScanDelimiter(p) : 0;
                 v4 += v9 + 2;
                 *out = m_editData + v4;
             }

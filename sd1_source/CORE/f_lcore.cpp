@@ -188,7 +188,7 @@ void LCORE::Tick(int delta)
     if (!strlen(m_message) && strlen(m_pendingMessage) &&
         (m_flag954 & 1) != 0)
     {
-        double v4 = m_audio->a1C(0);
+        float v4 = m_audio->a1C(0);
         if (v4 >= 1.0 || v4 < 0.0)
         {
             dword flags = m_flag954 & ~1;
@@ -214,7 +214,7 @@ void LCORE::Tick(int delta)
 void LCORE::SetStatusMessage(char * text, int flags, int time)
 {
     char current[256];
-    double v6 = m_audio->a1C(current);
+    float v6 = m_audio->a1C(current);
     if (_strcmpi(current, text) || v6 < 0.0)
     {
         if (flags & 1)

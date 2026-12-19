@@ -418,15 +418,14 @@ int LCORE::SaveGame(const char * file)
             m_players[m_selectedPlayer]->m_block.flags = env->flags;
     }
     char fileName[24];
-    strcpy(fileName, aResourceSavesT);
+    memcpy(fileName, aResourceSavesT, sizeof(aResourceSavesT));
     HANDLE h = CreateFileA(fileName, 0x40000000u, 1u, 0, 2u, 0x80u, 0);
     if (h == (HANDLE)-1)
         return 0;
     dword written = 0;
-    CORE_LOCATION prev = m_prevLocation;
-    int prevLen = (int)strlen(prev.name) + 1;
-    memset(prev.name + prevLen - 1, 0, 64 - (prevLen - 1));
-    WriteFile(h, &prev, 0x48, &written, 0);
+    int prevLen = (int)strlen(m_prevLocation.name) + 1;
+    memset(m_prevLocation.name + prevLen - 1, 0, 64 - (prevLen - 1));
+    WriteFile(h, &m_prevLocation, 0x48, &written, 0);
     WriteFile(h, &m_playerCount, 4, &written, 0);
     for (int i = 0; i < m_playerCount; ++i)
     {
@@ -672,13 +671,12 @@ int LCORE::SaveGame(const char * file)
     CORE_CompressFile(fileName, file);
     DeleteFileA(fileName);
     wsprintfA(NewFileName, g_eventText[1]);
-    if (m_slots[0].iface)
+    CORE_API * msgIface = m_slots[0].iface;
+    if (msgIface)
     {
-        int hnd = CORE_ApiS42_6(m_slots[0].iface,
-            aMessageTermina_3, 0, 0, aS_15,
+        CORE_ApiTable(msgIface)->event(
+            msgIface, 14, msgIface->s42(aMessageTermina_3, 0), 0, aS_15,
             (dword)strlen(NewFileName) + 1, NewFileName);
-        CORE_ApiDispatch(m_slots[0].iface)->event(
-            m_slots[0].iface, 14, hnd);
     }
     return 1;
 }
@@ -1125,9 +1123,9 @@ int LCORE::SetPause(int pause)
         CORE_API * iface = m_slots[0].iface;
         if (iface)
         {
-            int hnd = CORE_ApiS42_6(iface, aMessageTermina_4, 0, 0, aS_18,
-                                 (dword)strlen(NewFileName) + 1, NewFileName);
-            CORE_ApiDispatch(iface)->event(iface, 14, hnd);
+            CORE_ApiTable(iface)->event(
+                iface, 14, iface->s42(aMessageTermina_4, 0), 0, aS_18,
+                (dword)strlen(NewFileName) + 1, NewFileName);
         }
         m_api->s33(m_fade96C, 0);
         if (m_selectedPlayer >= 0 && m_players[m_selectedPlayer])
@@ -1139,9 +1137,9 @@ int LCORE::SetPause(int pause)
         CORE_API * iface = m_slots[0].iface;
         if (iface)
         {
-            int hnd = CORE_ApiS42_6(iface, aMessageTermina_5, 0, 0, aS_19,
-                                 (dword)strlen(NewFileName) + 1, NewFileName);
-            CORE_ApiDispatch(iface)->event(iface, 14, hnd);
+            CORE_ApiTable(iface)->event(
+                iface, 14, iface->s42(aMessageTermina_5, 0), 0, aS_19,
+                (dword)strlen(NewFileName) + 1, NewFileName);
         }
         m_fade96C = 1.0f;
         m_block978 = 0;
@@ -1161,20 +1159,20 @@ int LCORE::UpdateLoadingScreen()
     m_flag98C = 0;
     m_api->s30(2);
     char driveBuf[256];
+    char path[256];
     int len = (int)GetLogicalDriveStringsA(0x100, driveBuf);
     int pos = 0;
     while (pos < len)
     {
-        if (!driveBuf[pos])
-        {
+        while (pos < len && !driveBuf[pos])
             ++pos;
-            continue;
-        }
+        if (pos >= len)
+            break;
         if (GetDriveTypeA(&driveBuf[pos]) == 3)
         {
-            char path[256];
             strcpy(path, &driveBuf[pos]);
-            strcat(path, aSeadogsDat);
+            char * end = path + strlen(path);
+            memcpy(end, aSeadogsDat, sizeof(aSeadogsDat));
             HANDLE h = CreateFileA(path, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
             m_api->s30(4);
             m_flag98C = 1;

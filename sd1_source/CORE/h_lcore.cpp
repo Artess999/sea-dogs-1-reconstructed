@@ -165,7 +165,7 @@ dword LCORE::ProcessMessage(MESSAGE * message)
             g_flagBlock[p->m_profile.field_1C8] = 1;
             return 1;
         }
-        case 1205:
+        case 2010:
             m_api->s77(2, 0);
             return 1;
         case 2017:
@@ -208,8 +208,8 @@ dword LCORE::ProcessMessage(MESSAGE * message)
             m_api->s49(2, m_slots[0].handle, 0);
             {
                 CORE_API * iface = m_slots[0].iface;
-                int v31 = CORE_ApiS66_3(iface, 0, aStr_10019bd4, 1);
-                CORE_ApiDispatch(iface)->event(iface, 23, v31);
+                CORE_ApiTable(iface)->event(iface, 23, iface->s66(), 0,
+                                            aStr_10019bd4, 1);
                 CORE_ENV * env = m_api->s31();
                 if (env && (env->unk_000[20] & 1))
                     m_service1->f6C(2, 2);
@@ -451,8 +451,8 @@ dword LCORE::ProcessMessage(MESSAGE * message)
                     m_mode = m_var980;
                 m_api->s49(2, m_slots[m_mode].handle, 0);
                 CORE_API * iface = m_slots[m_mode].iface;
-                int v49 = CORE_ApiS66_3(iface, 0, aStr_10019bb4, 1);
-                CORE_ApiDispatch(iface)->event(iface, 23, v49);
+                CORE_ApiTable(iface)->event(iface, 23, iface->s66(), 0,
+                                            aStr_10019bb4, 1);
                 CORE_ENV * env = m_api->s31();
                 if (env && (env->unk_000[20] & 1))
                     m_service1->f6C(2, 2);

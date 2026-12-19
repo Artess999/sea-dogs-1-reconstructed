@@ -23,19 +23,6 @@ struct CORE_ENV
 
 typedef dword (__cdecl * CORE_DISPATCH_FN)(void *, ...);
 
-struct CORE_DISPATCH_TABLE
-{
-    void * unk_00[0xB4 / 4];
-    CORE_DISPATCH_FN cmd;
-    CORE_DISPATCH_FN event;
-    CORE_DISPATCH_FN eventRet;
-};
-
-struct CORE_DISPATCH_OBJECT
-{
-    CORE_DISPATCH_TABLE * table;
-};
-
 class CORE_API
 {
 public:
@@ -120,48 +107,17 @@ public:
     virtual int s78(int a);
 };
 
-union CORE_S42_SLOT
-{
-    int (__fastcall *f2)(CORE_API * self, const char * a, const char * a_stack, int b);
-    int (__fastcall *f6)(CORE_API * self, const char * a, const char * a_stack,
-                         int b, int c, const char * d, int e, const char * f);
-};
-
-union CORE_S66_SLOT
-{
-    int (__fastcall *f2)(CORE_API * self, int a, int a_stack, int b);
-    int (__fastcall *f3)(CORE_API * self, int a, int a_stack,
-                         const char * b, int c);
-    int (__fastcall *f3p)(CORE_API * self, int a, int a_stack,
-                          const char * b, CORE_PLAYER * c);
-    int (__fastcall *f4)(CORE_API * self, int a, int a_stack,
-                         const char * b, int c, void * d);
-    int (__fastcall *f7)(CORE_API * self, int a, int a_stack,
-                         const char * b, int c, int d, void * e, int f, void * g);
-};
-
 struct CORE_API_VTABLE
 {
     void * slots_00[0xA8 / 4];              // +0x000 .. +0x0A7
-    CORE_S42_SLOT s42;                      // +0x0A8
-    void * slots_AC[(0x108 - 0xAC) / 4];    // +0x0AC .. +0x107
-    CORE_S66_SLOT s66;                      // +0x108
+    void * s42;                             // +0x0A8 (CORE_API::s42 thiscall)
+    void * slots_AC[(0xB4 - 0xAC) / 4];     // +0x0AC .. +0x0B3
+    CORE_DISPATCH_FN cmd;                   // +0x0B4
+    CORE_DISPATCH_FN event;                 // +0x0B8
+    CORE_DISPATCH_FN eventRet;              // +0x0BC
+    void * slots_C0[(0x108 - 0xC0) / 4];    // +0x0C0 .. +0x107
+    void * s66;                             // +0x108 (CORE_API::s66 thiscall)
 };
-
-struct CORE_API_OBJECT
-{
-    CORE_API_VTABLE * table;                // +0x000
-};
-
-// The two printf-style interface slots pass their receiver in ECX and clean
-// their stack arguments with caller cleanup, which VC6 cannot express as a
-// variadic thiscall member.  These typed helpers are the only call boundary.
-int CORE_ApiS66_2(CORE_API * api, int a, int b);
-int CORE_ApiS66_3(CORE_API * api, int a, const char * b, int c);
-int CORE_ApiS66_3P(CORE_API * api, int a, const char * b, CORE_PLAYER * c);
-int CORE_ApiS66_4(CORE_API * api, int a, const char * b, int c, void * d);
-int CORE_ApiS66_7(CORE_API * api, int a, const char * b, int c, int d, void * e, int f, void * g);
-int CORE_ApiS42_6(CORE_API * api, const char * a, int b, int c, const char * d, int e, const char * f);
 
 class CORE_SERVICE1
 {
@@ -227,7 +183,7 @@ public:
     virtual void a10(const char * name, int a);
     virtual void a14();
     virtual void a18(int a);
-    virtual double a1C(char * out);
+    virtual float a1C(char * out);
     virtual void a20();
     virtual void a24(float value);
 };
@@ -595,7 +551,7 @@ public:
     int ParseLocation(CORE_LOCATION * out, char * text);
 
     CORE_API * m_api;                // +0x004
-    CORE_DISPATCH_OBJECT * m_dispatch; // +0x008
+    CORE_API * m_dispatch;           // +0x008
     int m_fieldC;                    // +0x00C
     int m_msgTerminal;               // +0x010
     CORE_PLAYER * m_currentPlayer;   // +0x014
@@ -645,14 +601,9 @@ extern CORE_NATION_TABLE g_nationTable;
 #define dword_10022FA8 g_nationTable.count
 #define g_nations g_nationTable.nations
 
-inline CORE_DISPATCH_TABLE * CORE_ApiDispatch(CORE_API * api)
-{
-    return reinterpret_cast<CORE_DISPATCH_OBJECT *>(api)->table;
-}
-
 inline CORE_API_VTABLE * CORE_ApiTable(CORE_API * api)
 {
-    return reinterpret_cast<CORE_API_OBJECT *>(api)->table;
+    return *reinterpret_cast<CORE_API_VTABLE **>(api);
 }
 
 // ---------------------------------------------------------------------------
