@@ -1,15 +1,54 @@
-# NAVIGATOR - twenty-second pass note (NavParseInt), reccmp IN PROGRESS
+# NAVIGATOR - twenty-third pass note (NavParseFloat), reccmp IN PROGRESS
 
 Status: **IN PROGRESS** (closure not yet at the requested 85-90% / 60%+ exact
 target). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 82.49%`, `Progress: 82.49%` (third pass was 77.61%)
-- exact rows: 62 functions, 1 effective match (`UpdateModeText`), 6/6 vtables 100%, `6 functions aligned`
-- 29 module rows remain below 70% (listed individually below)
-- `.text` accepted/analysis parity: `0x12350` bytes on both sides
+- `Accuracy: 82.85%`, `Progress: 82.85%` (third pass was 77.61%)
+- exact rows: 63 functions, 1 effective match (`UpdateModeText`), 6/6 vtables 100%, `6 functions aligned`
+- 28 module rows remain below 70% (listed individually below)
+- `.text` accepted/analysis parity: `0x12320` bytes on both sides
   (reference `.text` `0x1260c`)
 - no compiler warnings
+
+## Twenty-third pass: `NavParseFloat` 64.75 -> 100%
+
+Functional identity was checked against live REA Ghidra analysis of
+`0x100018b0` (evidence `ev_d4fd300327583394ddb075182973f827e6d6abcb77a98bb6705879572704a86b`):
+branches, 64-char cap, `atof` calls, float stores and return values already
+matched the reference. The same block-layout issue as `NavParseInt` remained:
+the old initial-space early return duplicated the parse block, and the
+loop/null/overflow tails were laid out incorrectly. Applying the same
+`for (;;)` form with the space check at the top and `(float)atof(buffer)` gives
+the reference block order and `fstp` scheduling:
+
+```cpp
+for (;;)
+{
+    if (buffer[i] == ' ')
+        break;
+    if (!*p)
+    {
+        buffer[i] = 0;
+        *out = (float)atof(buffer);
+        return 0;
+    }
+    ++i;
+    ++p;
+    if (i > 64)
+    {
+        *out = 0.0f;
+        return 0;
+    }
+    buffer[i] = *p;
+}
+buffer[i] = 0;
+*out = (float)atof(buffer);
+return text + i + 1;
+```
+
+`NavParseFloat` is **100.00%**; module measured **82.85% / 82.85%**, `.text`
+parity `0x12320`, `datacmp` 362 variables / 0 issues, `verexp` empty.
 
 ## Twenty-second pass: `NavParseInt` 64.75 -> 100%
 
@@ -577,7 +616,7 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 - `NavParseInt/Float`: retained clean duplicate-return form (65.22%); reference
   uses goto LABEL_8 to share the tail parse block; goto is not allowed here.
   `NavParseInt` later reached **100%** with the `for (;;)` form (twenty-second
-  pass); `NavParseFloat` remains 64.75%.
+  pass), and `NavParseFloat` followed in the twenty-third pass.
 - `FindNearbyPoint`: refactored to exact scalar locals matched reference frame,
   but clean struct/cast versions are required by the style rules; restored the
   clean pass-2 body (34.3%). All s31/CheckTargets calls, radii, limits and
@@ -590,7 +629,7 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   `NAV_CLOCK::NAV_CLOCK` 79.0%, `InitMapTexture` 80.7% remained unchanged
   (>70%, source/register residue only).
 
-## Remaining rows below 70% (RTM, 29 rows)
+## Remaining rows below 70% (RTM, 28 rows)
 
 | Address | Row | Score | Concrete verification / residue |
 |---|---|---:|---|
@@ -622,7 +661,6 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 | 0x100088b0 | `NAVIGATOR::CheckTargets` | 59.67 | Rewritten with pointer loops; target radius/cache update and distance test `r*r*1.1 > d2` verified identical. Register/local residue. |
 | 0x100083c0 | `NAVIGATOR::UpdateTargets` | 62.30 | Timers/flags, target lookup, a84 events, flag/CheckPoint logic present; source order/register residue. |
 | 0x10008780 | `NAVIGATOR::SendTargetEvent` | 63.54 | Typed event packet copy, friendly/current checks, a40/ProcessMessage dispatch and selected-target fallback present; pointer/local layout residue. |
-| 0x100018b0 | `NavParseFloat` | 64.75 | All branches, 64-char cap, atof, return forms present. `NavParseInt` reached **100%** in the twenty-second pass; this row remains. |
 
 ## Above-70 residues worth noting
 
