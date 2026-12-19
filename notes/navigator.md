@@ -1,11 +1,11 @@
-# NAVIGATOR - twelfth pass note (destructor, full flags, RandomShip, GetItemCount, InitMapTexture, GetSkill, IsFriendlyTarget), reccmp IN PROGRESS
+# NAVIGATOR - thirteenth pass note (destructor, full flags, RandomShip, GetItemCount, InitMapTexture, GetSkill, IsFriendlyTarget, NAV_CLOCK), reccmp IN PROGRESS
 
 Status: **IN PROGRESS** (closure not yet at the requested 85-90% / 60%+ exact
 target). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 79.50%`, `Progress: 79.50%` (third pass was 77.61%)
-- exact rows: 54 functions, 6/6 vtables 100%, `6 functions aligned`
+- `Accuracy: 79.72%`, `Progress: 79.72%` (third pass was 77.61%)
+- exact rows: 55 functions, 6/6 vtables 100%, `6 functions aligned`
 - 33 module rows remain below 70% (listed individually below)
 - `.text` accepted/analysis parity: `0x123d0` bytes on both sides
   (reference `.text` `0x1260c`)
@@ -200,6 +200,26 @@ in `esi` and reloads `m_ui.m_currentShip` after the call
 reload exactly. `NAVIGATOR::IsFriendlyTarget` is **100%** (`29/29`
 instructions).
 
+## Thirteenth pass: `NAV_CLOCK::NAV_CLOCK` 79.01 -> 100%
+
+The constructor body assigns the same constants; only the assignment order
+affected VC6's register allocation and scheduling. The reference uses
+`eax` for the zero stores (kept from the `memset` fill value),
+`ecx` for the three `1` stores and then `or ecx,-1` for the `-1` stores.
+The statement order that reproduces the reference bytes exactly is:
+
+```cpp
+m_04[0] = 60000;
+m_4C = 1.0f;
+m_04[1] = 60; m_04[2] = 24; m_04[3] = 31; m_04[4] = 12;
+m_1C[0] = 0;
+m_1C[1] = 1; m_1C[3] = 1; m_1C[4] = 1;
+m_04[5] = (dword)-1; m_50 = -1;
+m_1C[2] = 0; m_1C[5] = 0; m_54 = 0; m_58 = 0;
+```
+
+`NAV_CLOCK::NAV_CLOCK` is **100%** (`40/40` instructions).
+
 ## Third pass (kept for reference)
 
 Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
@@ -210,7 +230,7 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 - `build.ps1 -Target NAVIGATOR` (RTM): accepted + analysis built.
 - `build_debug_vc6.py --target NAVIGATOR --skip-build`: `.text 0x123d0 bytes on both sides`.
 - `reccmp --target NAVIGATOR --nolib`: `Implemented 100.00% (97/97)`,
-  `Accuracy 79.50%`, `Progress 79.50%`.
+  `Accuracy 79.72%`, `Progress 79.72%`.
 - `reccmp-datacmp --target NAVIGATOR --all --verbose`:
   `Variables: 363. Issues: 0` (`g_str_10015AF4` at 0x10015AF4 is the
   `.dlt` string literal and is now a STRING marker).
@@ -351,8 +371,8 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   `NAVIGATOR::~NAVIGATOR` **100%** (seventh pass);
   `NAVIGATOR_WORLD::RandomShip` **100%** (eighth pass);
   `NAVIGATOR_SHIP_DATA::GetItemCount` **100%** (ninth pass);
-  `NAV_CLOCK::NAV_CLOCK` 79.01%;
   `NAVIGATOR::ReduceMip` 76.84%; `NAVIGATOR::UpdateModeText` 75.11%;
   `NAVIGATOR::InitMapTexture` **100%** (tenth pass);
   `NAVIGATOR_SHIP_DATA::GetSkill` **100%** (eleventh pass);
-  `NAVIGATOR::IsFriendlyTarget` **100%** (twelfth pass).
+  `NAVIGATOR::IsFriendlyTarget` **100%** (twelfth pass);
+  `NAV_CLOCK::NAV_CLOCK` **100%** (thirteenth pass).

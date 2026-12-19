@@ -55,21 +55,21 @@ NAV_CLOCK::NAV_CLOCK()
     memset(m_04, 0, sizeof(m_04));
     memset(m_1C, 0, sizeof(m_1C));
     m_04[0] = 60000;
-    m_1C[1] = 1;
-    m_1C[3] = 1;
-    m_1C[4] = 1;
-    m_1C[0] = 0;
-    m_1C[2] = 0;
-    m_1C[5] = 0;
-    m_54 = 0;
-    m_58 = 0;
     m_4C = 1.0f;
     m_04[1] = 60;
     m_04[2] = 24;
     m_04[3] = 31;
     m_04[4] = 12;
+    m_1C[0] = 0;
+    m_1C[1] = 1;
+    m_1C[3] = 1;
+    m_1C[4] = 1;
     m_04[5] = (dword)-1;
     m_50 = -1;
+    m_1C[2] = 0;
+    m_1C[5] = 0;
+    m_54 = 0;
+    m_58 = 0;
 }
 
 NAV_CLOCK_MANAGER::NAV_CLOCK_MANAGER()
