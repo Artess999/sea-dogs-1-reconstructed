@@ -856,8 +856,8 @@ char a1f_0[5];
 char aTarget2[8];
 // GLOBAL: NAVIGATOR 0x10015A04
 char aResourceDglmap[18];
-// GLOBAL: NAVIGATOR 0x10015A18
-char g_str_10015A18[5];
+// STRING: NAVIGATOR 0x10015A18
+// ".dlm"
 // GLOBAL: NAVIGATOR 0x10015A20
 char String2[6];
 // GLOBAL: NAVIGATOR 0x10015A28

@@ -4,14 +4,14 @@ Status: **IN PROGRESS** (closure not yet at the requested 85-90% / 60%+ exact
 target). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 81.42%`, `Progress: 81.42%` (third pass was 77.61%)
+- `Accuracy: 81.43%`, `Progress: 81.43%` (third pass was 77.61%)
 - exact rows: 59 functions, 1 effective match (`UpdateModeText`), 6/6 vtables 100%, `6 functions aligned`
 - 32 module rows remain below 70% (listed individually below)
 - `.text` accepted/analysis parity: `0x123a0` bytes on both sides
   (reference `.text` `0x1260c`)
 - no compiler warnings
 
-## Nineteenth pass: `NAVIGATOR::LoadMap` 66.79 -> 97.36
+## Nineteenth pass: `NAVIGATOR::LoadMap` 66.79 -> 98.11
 
 Functional identity was checked against live REA Ghidra analysis of
 `0x10006910` (evidence `ev_3aba5099a35cb8738770c649fb01d7afa7b558abbd907dbd6a9ca5a25951778a`
@@ -32,12 +32,16 @@ assembly). That found real source errors beyond codegen:
   ternary and the `v25`/`v32` declaration order reproduce the reference frame
   (`0x48`), branch order and x87 schedules.
 
-Result: `NAVIGATOR::LoadMap` is **97.36%**. Remaining differences are compiler
-ties/symbols: the `.dlm` literal is pooled separately from the reconstruction's
-`g_str_10015A18` data marker (two operand loads), three setup store/`lea`
-scheduling moves, and two indexed byte-store operand orders (`[esi+edx]` vs
-`[edx+esi]`). All branches, calls, stack offsets and loop bodies match. Module
-measured **81.42% / 81.42%**.
+The annotation at `0x10015A18` was also corrected from `GLOBAL
+g_str_10015A18` to `STRING ".dlm"` (the reference points at the original
+literal, matching the existing `STRING ".dlt"` marker at `0x10015AF4`). Reccmp
+now matches the two suffix loads by literal content rather than by the
+extraction-time global name; datacmp remains 0 issues with 362 variables.
+
+Result: `NAVIGATOR::LoadMap` is **98.11%**. Remaining differences are compiler
+ties: three setup store/`lea` scheduling moves, and two indexed byte-store
+operand orders (`[esi+edx]` vs `[edx+esi]`). All branches, calls, stack offsets
+and loop bodies match. Module measured **81.43% / 81.43%**.
 
 ## Eighteenth pass: `NAVIGATOR_MAP::InitMap` 70.00 -> 100%
 
@@ -542,7 +546,7 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   `NAVIGATOR::CanTarget` **100%** (sixteenth pass);
   `NAVIGATOR::RemoveTarget` **100%** (seventeenth pass);
   `NAVIGATOR_MAP::InitMap` **100%** (eighteenth pass);
-  `NAVIGATOR::LoadMap` **97.36%** (nineteenth pass, compiler-tie residue).
+  `NAVIGATOR::LoadMap` **98.11%** (nineteenth pass, compiler-tie residue).
 
 ## ReduceMip investigation (source-form / loop-optimizer residue)
 
