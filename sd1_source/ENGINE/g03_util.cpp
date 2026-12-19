@@ -5,10 +5,8 @@ int dword_437960 = 1;
 dword g_traceEnabled;   // 0x7C7798 (G06 canonical name)
 
 // Empty varargs logging stub (reference 0x410B70 is a bare ret).
-void __cdecl G03_LogNoop(void *logger, const char *format, ...)
+void __cdecl G03_LogNoop(void *, const char *, ...)
 {
-    (void)logger;
-    (void)format;
 }
 
 // ---------------------------------------------------------------------------
@@ -113,9 +111,8 @@ void __fastcall G03_MatrixMultiply(float *lhs, float *rhs, float *out)
 
 // 0x4266F0
 void G03_Matrix4::SetFromAngles(float x, float y, float z, float a5, float a6,
-                                float a7, float unused)
+                                float a7, float)
 {
-    (void)unused;
     float cosA6 = cos(a6);
     m[3] = 0.0f;
     m[7] = 0.0f;

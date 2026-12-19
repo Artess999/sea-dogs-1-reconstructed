@@ -52,11 +52,9 @@ long ENGINE_CORE_API::Call426220(dword a)
     return (long)lpContext->GetTextureDesc((int)a);
 }
 
-void ENGINE_CORE_API::RenderState8(dword a, dword b, dword c, dword d,
-                                   dword e, dword f, dword g, dword h)
+void ENGINE_CORE_API::RenderState8(dword, dword, dword, dword,
+                                   dword, dword, dword, dword)
 {
-    (void)a; (void)b; (void)c; (void)d;
-    (void)e; (void)f; (void)g; (void)h;
 }
 
 void ENGINE_CORE_API::DrawSprite3D(dword a, dword b, dword c)
@@ -100,16 +98,14 @@ dword ENGINE_CORE_API::CacheCall16(dword a)
     return (dword)sub_410920((int)m_nLayerIndex, (int)a);
 }
 
-float ENGINE_CORE_API::CacheCall17(dword a, float b)
+float ENGINE_CORE_API::CacheCall17(dword a, float)
 {
-    (void)b;
     return ViewAs<G04_CACHE>(&g_geometryCache)->GetInstanceDistance(
         (int)m_nLayerIndex, (int)a);
 }
 
-long ENGINE_CORE_API::Check18(dword a, dword b, dword c)
+long ENGINE_CORE_API::Check18(dword, dword, dword)
 {
-    (void)a; (void)b; (void)c;
     return 0;
 }
 
@@ -201,16 +197,14 @@ float ENGINE_CORE_API::CacheCall32(dword a, dword b, dword c, dword d,
         (char)g, (const dword *)h);
 }
 
-void ENGINE_CORE_API::Call40C070(dword a, dword b, dword c)
+void ENGINE_CORE_API::Call40C070(dword, dword b, dword c)
 {
-    (void)a;
     lpContext->ProjectToScreen(
         (const float *)b, (float *)c);
 }
 
-void ENGINE_CORE_API::Call40C110(dword a, dword b, dword c)
+void ENGINE_CORE_API::Call40C110(dword, dword b, dword c)
 {
-    (void)a;
     lpContext->UnprojectFromScreen(
         (const float *)b, (float *)c);
 }
@@ -251,9 +245,8 @@ long ENGINE_CORE_API::ModelCall40(dword a)
         (int)m_nLayerId, (int)a);
 }
 
-void ENGINE_CORE_API::ModelCall41(dword a, dword b, dword c)
+void ENGINE_CORE_API::ModelCall41(dword a, dword, dword)
 {
-    (void)b; (void)c;
     int result = ViewAs<ENGINE_SERVER>(&g_server)->GetCoreIndex((int)m_nLayerId);
     if (result < 0)
         return;

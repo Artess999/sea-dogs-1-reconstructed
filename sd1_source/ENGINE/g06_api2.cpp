@@ -48,9 +48,8 @@ long ENGINE_2D_API::LoadSprite(const char * name)
     return -1;
 }
 
-void ENGINE_2D_API::DrawImage(dword a0, dword a1, dword a2, dword a3, dword a4, float a5)
+void ENGINE_2D_API::DrawImage(dword, dword a1, dword a2, dword a3, dword a4, float a5)
 {
-    (void)a0;
     lpContext->DrawSpriteProjected(
         (int)a1,
         reinterpret_cast<float&>(a2),
@@ -59,9 +58,8 @@ void ENGINE_2D_API::DrawImage(dword a0, dword a1, dword a2, dword a3, dword a4, 
         reinterpret_cast<int&>(a5));
 }
 
-void ENGINE_2D_API::FillRect(dword a0, dword a1, dword a2, dword a3, dword a4, dword a5)
+void ENGINE_2D_API::FillRect(dword, dword a1, dword a2, dword a3, dword a4, dword a5)
 {
-    (void)a0;
     lpContext->DrawSpriteBlend(
         (int)a1, (int)a2, (RECT *)a3, (RECT *)a4, (int)a5);
 }

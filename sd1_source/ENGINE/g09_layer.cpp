@@ -14,10 +14,8 @@ dword g_engineTickSaved;
 
 // Empty cdecl trace callback (reference 0x410B70 is a bare ret; the target
 // folds it with the empty ENGINE_INI_NAME destructor).
-extern "C" void ENGINE_TraceLog(void * server, const char * format, ...)
+extern "C" void ENGINE_TraceLog(void *, const char *, ...)
 {
-    (void)server;
-    (void)format;
 }
 
 // ---------------------------------------------------------------------------
@@ -523,9 +521,8 @@ int LAYER::SelectNextEntity()
 }
 
 int LAYER::CreateEntity(const char * name, const char * category,
-                        int configId, int unusedArg, int type, int initArg)
+                        int configId, int, int type, int initArg)
 {
-    (void)unusedArg;
     try
     {
         wsprintfA(m_errorBuffer, aLayerCreateent, name);

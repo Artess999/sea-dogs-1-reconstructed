@@ -9,12 +9,9 @@ static ENGINE_SERVER * EngineServer()
 // ---------------------------------------------------------------------------
 // WinMain 0x417b20.
 // ---------------------------------------------------------------------------
-int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
-                   LPSTR lpCmdLine, int nCmdShow)
+int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE,
+                   LPSTR, int)
 {
-    (void)hPrevInstance;
-    (void)lpCmdLine;
-    (void)nCmdShow;
 
     WNDCLASSEXA wc;
     wc.cbSize = sizeof(WNDCLASSEXA);

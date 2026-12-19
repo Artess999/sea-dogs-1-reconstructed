@@ -97,6 +97,11 @@ differences are compiler tie-breaks and implementation-detail residues.
     `TransferMessage`; `g09_layer.h` keeps `#pragma pack(push, 1)` only for
     the packed `ENGINE_CAMERA_RECORD` (byte `m_enabled` at `+0x5C`, unaligned
     float `m_param5D` at `+0x5D`), with an explanatory comment.
+  - Replaced all unused-parameter `(void)param;` statements in the module
+    with unnamed parameters in the function/method definitions (`g01_entry`,
+    `g02_server`, `g03_texture`, `g03_util`, `g05_gdi`, `g06_api1`,
+    `g06_api2`, `g06_api3`, `g06_layer`, `g09_layer`, `g11_skin`); no
+    `(void)` cast remains in the ENGINE sources, headers or annotations.
   - Audited the module for `volatile`, inline asm, `#pragma optimize`, dummy
     variables and raw typed punning casts: none remain; only the documented
     pack pragma and the standard cleanup `goto` in `g09_layer.cpp` remain.

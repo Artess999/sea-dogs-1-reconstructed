@@ -104,10 +104,9 @@ int ENGINE_CONTEXT::ReleaseTextures()
 }
 
 // 0x424C50
-int ENGINE_CONTEXT::CreateTextureResource(const char *name, int unused, int width,
+int ENGINE_CONTEXT::CreateTextureResource(const char *name, int, int width,
                                           int height, int format, int *outDataIndex)
 {
-    (void)unused;
     char uniqueName[256];
     wsprintfA(uniqueName, aSTf, name);
 

@@ -81,9 +81,8 @@ void * API_BASE_CON::v14()
     return &g_global7C87F4;
 }
 
-dword API_BASE_CON::v15(dword a)
+dword API_BASE_CON::v15(dword)
 {
-    (void)a;
     return 0;
 }
 
@@ -122,9 +121,8 @@ void API_BASE_CON::v22(dword a)
     ViewAs<FontTextureCache>(&g_dataTable)->SetPose((const dword *)a);
 }
 
-void API_BASE_CON::v23(dword a, dword b, dword c, dword d, dword e)
+void API_BASE_CON::v23(dword a, dword b, dword c, dword d, dword)
 {
-    (void)e;
     g_globalVars1[0] = a;
     g_globalVars1[1] = b;
     g_globalVars1[2] = c;
@@ -186,13 +184,10 @@ void API_BASE_CON::v33(float value, float * oldValue)
         g_sensitivity = value;
 }
 
-long API_BASE_CON::v34(long a, long b, long c)
+long API_BASE_CON::v34(long, long, long)
 {
     if (m_nLayerIndex < 0)
         return -1;
-    LAYER * layer = g_server.m_layerPtrs[m_nLayerIndex];
-    (void)layer;
-    (void)a; (void)b; (void)c;
     ThrowObsoleteCreateEntity();
     return -1;
 }
@@ -545,9 +540,8 @@ long API_BASE_CON::v53(long a, long b, long c, long d)
     return (long)ViewAs<ENGINE_SERVER>(&g_server)->SetCoreState((int)a, (int)b, (int)c, (int)d);
 }
 
-void API_BASE_CON::v54(dword a, dword b)
+void API_BASE_CON::v54(dword, dword b)
 {
-    (void)a;
     if (m_nLayerIndex < 0)
         return;
     LAYER * layer = g_server.m_layerPtrs[m_nLayerIndex];

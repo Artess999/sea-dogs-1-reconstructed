@@ -377,9 +377,8 @@ void ENGINE::RenderGeometry(int geometryIndex, int meshIndex, dword flags)
 // accumulated triangle batches.
 // ---------------------------------------------------------------------------
 
-void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword flags)
+void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
 {
-    (void)flags;
     ENGINE_MESH_VERTEX *vertexStart = 0;
     const word *indexStart = 0;
     ENGINE_GEOMETRY_DATA *geometry = G11_FindGeometry(&g_geometryCache,

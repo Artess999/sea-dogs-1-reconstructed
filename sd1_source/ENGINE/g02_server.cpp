@@ -645,10 +645,8 @@ int ENGINE_SERVER::Shutdown()
 // 0x41FDE0
 // ---------------------------------------------------------------------------
 
-int ENGINE_SERVER::OpenResourceStub(int a, dword b)
+int ENGINE_SERVER::OpenResourceStub(int, dword)
 {
-    (void)a;
-    (void)b;
     return -1;
 }
 

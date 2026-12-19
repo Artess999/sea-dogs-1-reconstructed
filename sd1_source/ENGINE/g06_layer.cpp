@@ -229,10 +229,8 @@ void __stdcall VectorConstruct(void * base, dword stride, int count,
 // ---------------------------------------------------------------------------
 // G06 varargs trace stub (reference 0x410B70 is a bare ret).
 // ---------------------------------------------------------------------------
-void __cdecl Engine_Trace(void * server, const char * fmt, ...)
+void __cdecl Engine_Trace(void *, const char *, ...)
 {
-    (void)server;
-    (void)fmt;
 }
 
 // ---------------------------------------------------------------------------

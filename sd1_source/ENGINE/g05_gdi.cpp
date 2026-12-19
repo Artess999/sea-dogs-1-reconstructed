@@ -29,13 +29,11 @@ void RECT_F::Offset(float dx, float dy)
 // ---------------------------------------------------------------------------
 // 0x40C2F0: project and submit a batch of textured sprite quads.
 // ---------------------------------------------------------------------------
-void ENGINE_CONTEXT::DrawSpriteQuads(int unused, int textureId,
+void ENGINE_CONTEXT::DrawSpriteQuads(int, int textureId,
                                            int gridWidth, int gridHeight,
                                            int count,
                                            ENGINE_SPRITE_INSTANCE * sprites)
 {
-    (void)unused;
-
     float invW = 1.0f / (float)gridWidth;
     float invH = 1.0f / (float)gridHeight;
 
