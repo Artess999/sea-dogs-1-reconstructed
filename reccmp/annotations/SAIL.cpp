@@ -1,0 +1,1143 @@
+// reccmp catalogue for SAIL.
+// Nameref markers only: not compiled and in no project.
+//
+// Documented unannotated library/fragment rows (not game code):
+// - 0x10007fda sub_10007FDA: 2-byte pop ecx; ret tail after __purecall.
+// - 0x1000f554 unknown_libname_3, 0x1000f56e sub_1000F56E,
+//   0x1000f578 sub_1000F578, 0x1000f583 sub_1000F583,
+//   0x1000f590 unknown_libname_4, 0x1000f5aa sub_1000F5AA,
+//   0x1000f5b4 unknown_libname_5, 0x1000f5bc sub_1000F5BC:
+//   CRT exception/unwind helper funclets in the library region.
+//
+// Module code-range alignment/gap starts (padding; not bodies):
+// - 0x10001372..0x1000139e padding around the SAIL scalar deleting
+//   destructor at 0x10001380.
+// - 0x10006474..0x1000647f alignment padding before SAIL_MESH_LOD0::UpdateLod
+//   at 0x10006480.
+// - 0x10007fda..0x10007fdf padding and pop/ret tail after __purecall.
+// - 0x1000f552..0x1000f5ff alignment padding and CRT exception/unwind
+//   helper funclets after the library code.
+
+// Module functions.
+
+// FUNCTION: SAIL 0x10001000 SYMBOL
+// ??0SAIL_BASE@@QAE@XZ
+
+// FUNCTION: SAIL 0x10001050 SYMBOL
+// ?Execute@Entity@@UAEKK@Z
+
+// FUNCTION: SAIL 0x10001060 SYMBOL
+// ?CreateState@Entity@@UAEKKK@Z
+
+// FUNCTION: SAIL 0x10001070 SYMBOL
+// ??_GSAIL_BASE@@UAEPAXI@Z
+
+// FUNCTION: SAIL 0x10001090 SYMBOL
+// ?Init@Entity@@UAEKPAX@Z
+
+// FUNCTION: SAIL 0x100010a0 SYMBOL
+// ?f5@Entity@@UAEKKKK@Z
+
+// FUNCTION: SAIL 0x100010b0 SYMBOL
+// ?Init@SAIL_BASE@@UAEKPAX@Z
+
+// FUNCTION: SAIL 0x100010c0 SYMBOL
+// ?Realize@SAIL_BASE@@UAEKK@Z
+
+// FUNCTION: SAIL 0x100010d0 SYMBOL
+// ?Set6@SAIL_BASE@@UAEKMMMMMM@Z
+
+// FUNCTION: SAIL 0x10001120 SYMBOL
+// ?SetValue@SAIL_BASE@@UAEKKM@Z
+
+// FUNCTION: SAIL 0x10001140 SYMBOL
+// ?f4@SAIL_BASE@@UAEKKK@Z
+
+// FUNCTION: SAIL 0x10001150 SYMBOL
+// ?FindItem@SAIL_PLAYER@@QAEHPAD@Z
+
+// FUNCTION: SAIL 0x100011c0 SYMBOL
+// ?ConsumeItem@SAIL_PLAYER@@QAEHPADH@Z
+
+// FUNCTION: SAIL 0x10001250 SYMBOL
+// ?GetStat@SAIL_PLAYER@@QAEHH@Z
+
+// FUNCTION: SAIL 0x100012b0 SYMBOL
+// ?CreateEntity@@YAPAVEntity@@XZ
+
+// FUNCTION: SAIL 0x10001380 SYMBOL
+// ??_ESAIL@@UAEPAXI@Z
+
+// FUNCTION: SAIL 0x100013a0 SYMBOL
+// ??1SAIL@@UAE@XZ
+
+// FUNCTION: SAIL 0x10001430 SYMBOL
+// ?Init@SAIL@@UAEKPAX@Z
+
+// FUNCTION: SAIL 0x10001510 SYMBOL
+// ?ProcessMessage@SAIL@@UAEKPAUMESSAGE@@@Z
+
+// FUNCTION: SAIL 0x10001ac0 SYMBOL
+// ?f4@SAIL@@UAEKKK@Z
+
+// FUNCTION: SAIL 0x10001ce0 SYMBOL
+// ?Realize@SAIL@@UAEKK@Z
+
+// FUNCTION: SAIL 0x10002520 SYMBOL
+// ?LoadResource@SAIL@@QAEHPBDH@Z
+
+// FUNCTION: SAIL 0x100029c0 SYMBOL
+// ?CreateCloth@SAIL@@QAEPAVSAIL_CLOTH@@DD@Z
+
+// FUNCTION: SAIL 0x10002a70 SYMBOL
+// ?ReleaseCloth@SAIL@@QAEXXZ
+
+// FUNCTION: SAIL 0x10002b40 SYMBOL
+// ?BlockRandom@SAIL@@QAEMH@Z
+
+// FUNCTION: SAIL 0x10002c90 SYMBOL
+// ??0SAIL_CLOTH@@QAE@PAUSAIL_DESC@@HH@Z
+
+// FUNCTION: SAIL 0x10002e80 SYMBOL
+// ?Reset@SAIL_CLOTH@@UAEXXZ
+
+// FUNCTION: SAIL 0x10002e90 SYMBOL
+// ?ApplyColors@SAIL_CLOTH@@UAEXPAM0@Z
+
+// FUNCTION: SAIL 0x10002ea0 SYMBOL
+// ?SetFlagA@SAIL_CLOTH@@UAEXE@Z
+
+// FUNCTION: SAIL 0x10002eb0 SYMBOL
+// ?UpdateLevel@SAIL_CLOTH@@QAEXI@Z
+
+// FUNCTION: SAIL 0x10002ed0 SYMBOL
+// ?InitNoise@@YAXXZ
+
+// FUNCTION: SAIL 0x10002f00 SYMBOL
+// ?RandomWind@SAIL_CLOTH@@QAEXXZ
+
+// FUNCTION: SAIL 0x10003000 SYMBOL
+// ?UpdateWind@SAIL_CLOTH@@QAEXMM@Z
+
+// FUNCTION: SAIL 0x10003100 SYMBOL
+// ?GetAngle@SAIL_CLOTH@@QAENXZ
+
+// FUNCTION: SAIL 0x10003140 SYMBOL
+// ??0SAIL_MESH@@QAE@PAUSAIL_DESC@@HH@Z
+
+// FUNCTION: SAIL 0x10003860 SYMBOL
+// ?GetFlagA@SAIL_MESH@@UAEEXZ
+
+// FUNCTION: SAIL 0x10003870 SYMBOL
+// ?BuildVertex@SAIL_MESH@@QAEXIIHPAUSAIL_DESC@@@Z
+
+// FUNCTION: SAIL 0x10003aa0 SYMBOL
+// ?UpdateLod@SAIL_MESH@@UAEXXZ
+
+// FUNCTION: SAIL 0x10003af0 SYMBOL
+// ?Block@SAIL_MESH@@UAEXI@Z
+
+// FUNCTION: SAIL 0x10003b30 SYMBOL
+// ?UpdateNeighbors@SAIL_MESH@@QAEXH@Z
+
+// FUNCTION: SAIL 0x10003c30 SYMBOL
+// ?Release@SAIL_MESH@@UAEXXZ
+
+// FUNCTION: SAIL 0x10003c80 SYMBOL
+// ?ApplyColors@SAIL_MESH@@UAEXPAM0@Z
+
+// FUNCTION: SAIL 0x10003d00 SYMBOL
+// ?SetFlagA@SAIL_MESH@@UAEXE@Z
+
+// FUNCTION: SAIL 0x10003d10 SYMBOL
+// ?ChangeColors@SAIL_MESH@@UAEXHH@Z
+
+// FUNCTION: SAIL 0x10003da0 SYMBOL
+// ??0SAIL_MESH_LOD0@@QAE@PAUSAIL_DESC@@HHD@Z
+
+// FUNCTION: SAIL 0x10003ea0 SYMBOL
+// ?GetFlagB@SAIL_MESH_LOD0@@UAEEXZ
+
+// FUNCTION: SAIL 0x10003eb0 SYMBOL
+// ?Advance@SAIL_MESH_LOD0@@UAEXH@Z
+
+// FUNCTION: SAIL 0x100059b0 SYMBOL
+// ?UpdateVertexA@SAIL_MESH_LOD0@@QAEXH@Z
+
+// FUNCTION: SAIL 0x10005ad0 SYMBOL
+// ?UpdateVertexB@SAIL_MESH_LOD0@@QAEXH@Z
+
+// FUNCTION: SAIL 0x10005c10 SYMBOL
+// ?UpdateVertexC@SAIL_MESH_LOD0@@QAEXH@Z
+
+// FUNCTION: SAIL 0x10005d50 SYMBOL
+// ?UpdateVertexD@SAIL_MESH_LOD0@@QAEXH@Z
+
+// FUNCTION: SAIL 0x10005e80 SYMBOL
+// ?UpdateVertexE@SAIL_MESH_LOD0@@QAEXHM@Z
+
+// FUNCTION: SAIL 0x10005fd0 SYMBOL
+// ?UpdateVertexF@SAIL_MESH_LOD0@@QAEXHM@Z
+
+// FUNCTION: SAIL 0x10006110 SYMBOL
+// ?UpdateVertexG@SAIL_MESH_LOD0@@QAEXHM@Z
+
+// FUNCTION: SAIL 0x10006250 SYMBOL
+// ?UpdateVertexH@SAIL_MESH_LOD0@@QAEXHM@Z
+
+// FUNCTION: SAIL 0x10006380 SYMBOL
+// ?MoveVertexToward@SAIL_MESH_LOD0@@QAEXHHM@Z
+
+// FUNCTION: SAIL 0x100063e0 SYMBOL
+// ?AddVertexPosition@SAIL_MESH_LOD0@@QAEXHH@Z
+
+// FUNCTION: SAIL 0x10006430 SYMBOL
+// ?CommitVertex@SAIL_MESH_LOD0@@QAEXHM@Z
+
+// FUNCTION: SAIL 0x10006480 SYMBOL
+// ?UpdateLod@SAIL_MESH_LOD0@@UAEXXZ
+
+// FUNCTION: SAIL 0x100064a0 SYMBOL
+// ?TransitionForward@SAIL_MESH_LOD0@@UAEXXZ
+
+// FUNCTION: SAIL 0x100064c0 SYMBOL
+// ?TransitionBackward@SAIL_MESH_LOD0@@UAEXXZ
+
+// FUNCTION: SAIL 0x100064f0 SYMBOL
+// ??0SAIL_MESH_LOD1@@QAE@PAUSAIL_DESC@@HH@Z
+
+// FUNCTION: SAIL 0x10006a00 SYMBOL
+// ?GetFlagA@SAIL_MESH_LOD1@@UAEEXZ
+
+// FUNCTION: SAIL 0x10006a10 SYMBOL
+// ?BuildVertex@SAIL_MESH_LOD1@@QAEXIIHHPAUSAIL_DESC@@@Z
+
+// FUNCTION: SAIL 0x10006c90 SYMBOL
+// ?CalcTargetPos@SAIL_MESH_LOD1@@QAEXIIHPAUSAIL_DESC@@@Z
+
+// FUNCTION: SAIL 0x10006d80 SYMBOL
+// ?UpdateLod@SAIL_MESH_LOD1@@UAEXXZ
+
+// FUNCTION: SAIL 0x10006dd0 SYMBOL
+// ?Block@SAIL_MESH_LOD1@@UAEXI@Z
+
+// FUNCTION: SAIL 0x10006e10 SYMBOL
+// ?UpdateNeighbors@SAIL_MESH_LOD1@@QAEXH@Z
+
+// FUNCTION: SAIL 0x10006ed0 SYMBOL
+// ?Release@SAIL_MESH_LOD1@@UAEXXZ
+
+// FUNCTION: SAIL 0x10006f20 SYMBOL
+// ?ApplyColors@SAIL_MESH_LOD1@@UAEXPAM0@Z
+
+// FUNCTION: SAIL 0x10006fa0 SYMBOL
+// ?ChangeColors@SAIL_MESH_LOD1@@UAEXHH@Z
+
+// FUNCTION: SAIL 0x10007020 SYMBOL
+// ??0SAIL_MESH_LOD1_LOW@@QAE@PAUSAIL_DESC@@HHD@Z
+
+// FUNCTION: SAIL 0x100070e0 SYMBOL
+// ?GetFlagB@SAIL_MESH_LOD1_LOW@@UAEEXZ
+
+// FUNCTION: SAIL 0x100070f0 SYMBOL
+// ?Advance@SAIL_MESH_LOD1_LOW@@UAEXH@Z
+
+// FUNCTION: SAIL 0x10007a20 SYMBOL
+// ?UpdateA@SAIL_MESH_LOD1_LOW@@QAEXHHH@Z
+
+// FUNCTION: SAIL 0x10007b40 SYMBOL
+// ?UpdateB@SAIL_MESH_LOD1_LOW@@QAEXHHH@Z
+
+// FUNCTION: SAIL 0x10007c60 SYMBOL
+// ?UpdateC@SAIL_MESH_LOD1_LOW@@QAEXHH@Z
+
+// FUNCTION: SAIL 0x10007d90 SYMBOL
+// ?BlendTarget@SAIL_MESH_LOD1_LOW@@QAEXH@Z
+
+// FUNCTION: SAIL 0x10007e00 SYMBOL
+// ?CommitVertex@SAIL_MESH_LOD1_LOW@@QAEXH@Z
+
+// FUNCTION: SAIL 0x10007e40 SYMBOL
+// ?UpdateLod@SAIL_MESH_LOD1_LOW@@UAEXXZ
+
+// FUNCTION: SAIL 0x10007e60 SYMBOL
+// ?TransitionForward@SAIL_MESH_LOD1_LOW@@UAEXXZ
+
+// FUNCTION: SAIL 0x10007e80 SYMBOL
+// ?TransitionBackward@SAIL_MESH_LOD1_LOW@@UAEXXZ
+
+// FUNCTION: SAIL 0x10007fd3 SYMBOL
+// __purecall
+
+// FUNCTION: SAIL 0x1000cca8 SYMBOL
+// ??1ifstream@@UAE@XZ
+
+// CRT/library bodies.
+
+// LIBRARY: SAIL 0x10007eb0 SYMBOL
+// ??3@YAXPAX@Z
+
+// LIBRARY: SAIL 0x10007ebb SYMBOL
+// __fpmath
+
+// LIBRARY: SAIL 0x10007ed2 SYMBOL
+// nullsub_4
+
+// LIBRARY: SAIL 0x10007ed3 SYMBOL
+// __cfltcvt_init
+
+// LIBRARY: SAIL 0x10007f0c SYMBOL
+// __ftol
+
+// LIBRARY: SAIL 0x10007f33 SYMBOL
+// _malloc
+
+// LIBRARY: SAIL 0x10007f45 SYMBOL
+// __nh_malloc
+
+// LIBRARY: SAIL 0x10007f71 SYMBOL
+// __heap_alloc
+
+// LIBRARY: SAIL 0x10007fa7 SYMBOL
+// ??2@YAPAXI@Z
+
+// LIBRARY: SAIL 0x10007fb5 SYMBOL
+// _rand
+
+// LIBRARY: SAIL 0x10007fe0 SYMBOL
+// __CIacos
+
+// LIBRARY: SAIL 0x10007ff4 SYMBOL
+// _acos
+
+// LIBRARY: SAIL 0x10007ffd SYMBOL
+// sub_10007FFD
+
+// LIBRARY: SAIL 0x100080ab SYMBOL
+// __CRT_INIT@12
+
+// LIBRARY: SAIL 0x10008163 SYMBOL
+// DllEntryPoint
+
+// LIBRARY: SAIL 0x10008200 SYMBOL
+// __amsg_exit
+
+// LIBRARY: SAIL 0x10008233 SYMBOL
+// _free
+
+// LIBRARY: SAIL 0x10008262 SYMBOL
+// __setdefaultprecision
+
+// LIBRARY: SAIL 0x10008274 SYMBOL
+// __ms_p5_test_fdiv
+
+// LIBRARY: SAIL 0x100082b2 SYMBOL
+// __ms_p5_mp_test_fdiv
+
+// LIBRARY: SAIL 0x100082db SYMBOL
+// __forcdecpt
+
+// LIBRARY: SAIL 0x10008335 SYMBOL
+// __cropzeros
+
+// LIBRARY: SAIL 0x10008383 SYMBOL
+// __positive
+
+// LIBRARY: SAIL 0x1000839b SYMBOL
+// __fassign
+
+// LIBRARY: SAIL 0x100083d9 SYMBOL
+// __cftoe
+
+// LIBRARY: SAIL 0x100084dd SYMBOL
+// __cftof
+
+// LIBRARY: SAIL 0x100085bb SYMBOL
+// __cftog
+
+// LIBRARY: SAIL 0x10008656 SYMBOL
+// __cftoe_g
+
+// LIBRARY: SAIL 0x1000867d SYMBOL
+// __cftof_g
+
+// LIBRARY: SAIL 0x100086a0 SYMBOL
+// __cfltcvt
+
+// LIBRARY: SAIL 0x100086f1 SYMBOL
+// __shift
+
+// LIBRARY: SAIL 0x10008716 SYMBOL
+// __callnewh
+
+// LIBRARY: SAIL 0x10008731 SYMBOL
+// __heap_init
+
+// LIBRARY: SAIL 0x1000876d SYMBOL
+// __heap_term
+
+// LIBRARY: SAIL 0x100087e2 SYMBOL
+// ___sbh_heap_init
+
+// LIBRARY: SAIL 0x10008820 SYMBOL
+// ___sbh_find_block
+
+// LIBRARY: SAIL 0x1000884b SYMBOL
+// ___sbh_free_block
+
+// LIBRARY: SAIL 0x10008b76 SYMBOL
+// ___sbh_alloc_block
+
+// LIBRARY: SAIL 0x10008e7f SYMBOL
+// ___sbh_alloc_new_region
+
+// LIBRARY: SAIL 0x10008f30 SYMBOL
+// ___sbh_alloc_new_group
+
+// LIBRARY: SAIL 0x10009030 SYMBOL
+// __trandisp1
+
+// LIBRARY: SAIL 0x10009097 SYMBOL
+// __trandisp2
+
+// LIBRARY: SAIL 0x10009123 SYMBOL
+// __rttospopde
+
+// LIBRARY: SAIL 0x1000912a SYMBOL
+// __rtnospop
+
+// LIBRARY: SAIL 0x1000912d SYMBOL
+// __rtnospopde
+
+// LIBRARY: SAIL 0x10009134 SYMBOL
+// __rtzeropop
+
+// LIBRARY: SAIL 0x1000913b SYMBOL
+// __rtonepop
+
+// LIBRARY: SAIL 0x10009142 SYMBOL
+// __tosnan1
+
+// LIBRARY: SAIL 0x1000915f SYMBOL
+// _tossnan1
+
+// LIBRARY: SAIL 0x1000916d SYMBOL
+// __nosnan2
+
+// LIBRARY: SAIL 0x1000918d SYMBOL
+// _tossnan2
+
+// LIBRARY: SAIL 0x10009197 SYMBOL
+// __nan2
+
+// LIBRARY: SAIL 0x100091cc SYMBOL
+// _snan2
+
+// LIBRARY: SAIL 0x100091d6 SYMBOL
+// __rtindfpop
+
+// LIBRARY: SAIL 0x100091e9 SYMBOL
+// __rttosnpopde
+
+// LIBRARY: SAIL 0x100091f3 SYMBOL
+// __rtchsifneg
+
+// LIBRARY: SAIL 0x100091f9 SYMBOL
+// chsifnegret
+
+// LIBRARY: SAIL 0x10009200 SYMBOL
+// __startTwoArgErrorHandling
+
+// LIBRARY: SAIL 0x10009217 SYMBOL
+// __startOneArgErrorHandling
+
+// LIBRARY: SAIL 0x10009260 SYMBOL
+// __twoToTOS
+
+// LIBRARY: SAIL 0x10009275 SYMBOL
+// __load_CW
+
+// LIBRARY: SAIL 0x1000928c SYMBOL
+// __convertTOStoQNaN
+
+// LIBRARY: SAIL 0x100092a5 SYMBOL
+// __fload_withFB
+
+// LIBRARY: SAIL 0x100092e8 SYMBOL
+// __checkTOS_withFB
+
+// LIBRARY: SAIL 0x100092fe SYMBOL
+// __fast_exit
+
+// LIBRARY: SAIL 0x1000930b SYMBOL
+// __math_exit
+
+// LIBRARY: SAIL 0x10009335 SYMBOL
+// __check_overflow_exit
+
+// LIBRARY: SAIL 0x100093ec SYMBOL
+// __cinit
+
+// LIBRARY: SAIL 0x10009419 SYMBOL
+// __exit
+
+// LIBRARY: SAIL 0x1000942a SYMBOL
+// __cexit
+
+// LIBRARY: SAIL 0x10009439 SYMBOL
+// _doexit
+
+// LIBRARY: SAIL 0x100094d2 SYMBOL
+// __initterm
+
+// LIBRARY: SAIL 0x100094ec SYMBOL
+// __ioinit
+
+// LIBRARY: SAIL 0x10009697 SYMBOL
+// __ioterm
+
+// LIBRARY: SAIL 0x100096ba SYMBOL
+// __setenvp
+
+// LIBRARY: SAIL 0x10009773 SYMBOL
+// __setargv
+
+// LIBRARY: SAIL 0x1000980c SYMBOL
+// _parse_cmdline
+
+// LIBRARY: SAIL 0x100099c0 SYMBOL
+// ___crtGetEnvironmentStringsA
+
+// LIBRARY: SAIL 0x10009af2 SYMBOL
+// _DllMain@12
+
+// LIBRARY: SAIL 0x10009b12 SYMBOL
+// __FF_MSGBANNER
+
+// LIBRARY: SAIL 0x10009b4b SYMBOL
+// __NMSG_WRITE
+
+// LIBRARY: SAIL 0x10009c9e SYMBOL
+// __control87
+
+// LIBRARY: SAIL 0x10009cd3 SYMBOL
+// __controlfp
+
+// LIBRARY: SAIL 0x10009ce9 SYMBOL
+// __abstract_cw
+
+// LIBRARY: SAIL 0x10009d7b SYMBOL
+// __hw_cw
+
+// LIBRARY: SAIL 0x10009e04 SYMBOL
+// __isctype
+
+// LIBRARY: SAIL 0x10009e79 SYMBOL
+// _tolower
+
+// LIBRARY: SAIL 0x10009f44 SYMBOL
+// __ZeroTail
+
+// LIBRARY: SAIL 0x10009f8d SYMBOL
+// __IncMan
+
+// LIBRARY: SAIL 0x10009fe3 SYMBOL
+// __RoundMan
+
+// LIBRARY: SAIL 0x1000a06f SYMBOL
+// __CopyMan
+
+// LIBRARY: SAIL 0x1000a08a SYMBOL
+// __FillZeroMan
+
+// LIBRARY: SAIL 0x1000a096 SYMBOL
+// __IsZeroMan
+
+// LIBRARY: SAIL 0x1000a0b1 SYMBOL
+// __ShrMan
+
+// LIBRARY: SAIL 0x1000a13e SYMBOL
+// __ld12cvt
+
+// LIBRARY: SAIL 0x1000a2aa SYMBOL
+// sub_1000A2AA
+
+// LIBRARY: SAIL 0x1000a2c0 SYMBOL
+// sub_1000A2C0
+
+// LIBRARY: SAIL 0x1000a2d6 SYMBOL
+// sub_1000A2D6
+
+// LIBRARY: SAIL 0x1000a303 SYMBOL
+// sub_1000A303
+
+// LIBRARY: SAIL 0x1000a330 SYMBOL
+// _strcpy
+
+// LIBRARY: SAIL 0x1000a340 SYMBOL
+// _strcat
+
+// LIBRARY: SAIL 0x1000a420 SYMBOL
+// __fptostr
+
+// LIBRARY: SAIL 0x1000a497 SYMBOL
+// __fltout
+
+// LIBRARY: SAIL 0x1000a4fb SYMBOL
+// ___dtold
+
+// LIBRARY: SAIL 0x1000a5c0 SYMBOL
+// _memset
+
+// LIBRARY: SAIL 0x1000a620 SYMBOL
+// _memcpy
+
+// LIBRARY: SAIL 0x1000a960 SYMBOL
+// _strlen
+
+// LIBRARY: SAIL 0x1000a9db SYMBOL
+// __fptrap
+
+// LIBRARY: SAIL 0x1000a9e2 SYMBOL
+// sub_1000A9E2
+
+// LIBRARY: SAIL 0x1000a9e4 SYMBOL
+// __87except
+
+// LIBRARY: SAIL 0x1000aab4 SYMBOL
+// __setmbcp
+
+// LIBRARY: SAIL 0x1000ac4d SYMBOL
+// _getSystemCP
+
+// LIBRARY: SAIL 0x1000ac97 SYMBOL
+// _CPtoLCID
+
+// LIBRARY: SAIL 0x1000acca SYMBOL
+// _setSBCS
+
+// LIBRARY: SAIL 0x1000acf3 SYMBOL
+// _setSBUpLow
+
+// LIBRARY: SAIL 0x1000ae78 SYMBOL
+// ___initmbctable
+
+// LIBRARY: SAIL 0x1000aea0 SYMBOL
+// _memcpy_0
+
+// LIBRARY: SAIL 0x1000b1d5 SYMBOL
+// ___crtMessageBoxA
+
+// LIBRARY: SAIL 0x1000b260 SYMBOL
+// _strncpy
+
+// LIBRARY: SAIL 0x1000b35e SYMBOL
+// ___crtGetStringTypeA
+
+// LIBRARY: SAIL 0x1000b4a7 SYMBOL
+// ___crtLCMapStringA
+
+// LIBRARY: SAIL 0x1000b6cb SYMBOL
+// _strncnt
+
+// LIBRARY: SAIL 0x1000b6f6 SYMBOL
+// ___addl
+
+// LIBRARY: SAIL 0x1000b717 SYMBOL
+// ___add_12
+
+// LIBRARY: SAIL 0x1000b775 SYMBOL
+// ___shl_12
+
+// LIBRARY: SAIL 0x1000b7a3 SYMBOL
+// ___shr_12
+
+// LIBRARY: SAIL 0x1000b7d0 SYMBOL
+// ___mtold12
+
+// LIBRARY: SAIL 0x1000b897 SYMBOL
+// ___strgtold12
+
+// LIBRARY: SAIL 0x1000bd68 SYMBOL
+// _$I10_OUTPUT
+
+// LIBRARY: SAIL 0x1000bffb SYMBOL
+// __raise_exc
+
+// LIBRARY: SAIL 0x1000c2ae SYMBOL
+// __handle_exc
+
+// LIBRARY: SAIL 0x1000c4c5 SYMBOL
+// __set_errno
+
+// LIBRARY: SAIL 0x1000c4eb SYMBOL
+// sub_1000C4EB
+
+// LIBRARY: SAIL 0x1000c4ee SYMBOL
+// __statfp
+
+// LIBRARY: SAIL 0x1000c4fc SYMBOL
+// __clrfp
+
+// LIBRARY: SAIL 0x1000c50b SYMBOL
+// __ctrlfp
+
+// LIBRARY: SAIL 0x1000c52e SYMBOL
+// __set_statfp
+
+// LIBRARY: SAIL 0x1000c584 SYMBOL
+// __global_unwind2
+
+// LIBRARY: SAIL 0x1000c5a4 SYMBOL
+// __unwind_handler
+
+// LIBRARY: SAIL 0x1000c5c6 SYMBOL
+// __local_unwind2
+
+// LIBRARY: SAIL 0x1000c62e SYMBOL
+// __abnormal_termination
+
+// LIBRARY: SAIL 0x1000c651 SYMBOL
+// __NLG_Notify1
+
+// LIBRARY: SAIL 0x1000c65a SYMBOL
+// __NLG_Notify
+
+// LIBRARY: SAIL 0x1000c67c SYMBOL
+// __except_handler3
+
+// LIBRARY: SAIL 0x1000c739 SYMBOL
+// __seh_longjmp_unwind@4
+
+// LIBRARY: SAIL 0x1000c760 SYMBOL
+// __alloca_probe
+
+// LIBRARY: SAIL 0x1000c78f SYMBOL
+// ___ld12mul
+
+// LIBRARY: SAIL 0x1000c9af SYMBOL
+// ___multtenpow12
+
+// LIBRARY: SAIL 0x1000ca2b SYMBOL
+// __set_exp
+
+// LIBRARY: SAIL 0x1000ca54 SYMBOL
+// __decomp
+
+// LIBRARY: SAIL 0x1000cb20 SYMBOL
+// ??0ios@@IAE@XZ
+
+// LIBRARY: SAIL 0x1000cb52 SYMBOL
+// ??_Gios@@UAEPAXI@Z
+
+// LIBRARY: SAIL 0x1000cb6e SYMBOL
+// ??1ios@@UAE@XZ
+
+// LIBRARY: SAIL 0x1000cb97 SYMBOL
+// ?init@ios@@IAEXPAVstreambuf@@@Z
+
+// LIBRARY: SAIL 0x1000cbc6 SYMBOL
+// sub_1000CBC6
+
+// LIBRARY: SAIL 0x1000cbf1 SYMBOL
+// ??0ifstream@@QAE@PBDHH@Z
+
+// LIBRARY: SAIL 0x1000ccbb SYMBOL
+// ?sputc@streambuf@@QAEHH@Z
+
+// LIBRARY: SAIL 0x1000ccdd SYMBOL
+// ?seekg@istream@@QAEAAV1@JW4seek_dir@ios@@@Z
+
+// LIBRARY: SAIL 0x1000cd11 SYMBOL
+// ?read@istream@@QAEAAV1@PADH@Z
+
+// LIBRARY: SAIL 0x1000cd52 SYMBOL
+// ??_Gistream@@UAEPAXI@Z
+
+// LIBRARY: SAIL 0x1000cd7d SYMBOL
+// ??0istream@@QAE@PAVstreambuf@@@Z
+
+// LIBRARY: SAIL 0x1000cdf3 SYMBOL
+// ??1istream@@UAE@XZ
+
+// LIBRARY: SAIL 0x1000ce02 SYMBOL
+// ?ipfx@istream@@QAEHH@Z
+
+// LIBRARY: SAIL 0x1000ce84 SYMBOL
+// ?in_avail@streambuf@@QBEHXZ
+
+// LIBRARY: SAIL 0x1000ce94 SYMBOL
+// ?peek@istream@@QAEHXZ
+
+// LIBRARY: SAIL 0x1000ceb7 SYMBOL
+// ?sputbackc@streambuf@@QAEHD@Z
+
+// LIBRARY: SAIL 0x1000cedc SYMBOL
+// ?eatwhite@istream@@QAEXXZ
+
+// LIBRARY: SAIL 0x1000cf1d SYMBOL
+// ??0filebuf@@QAE@XZ
+
+// LIBRARY: SAIL 0x1000cf37 SYMBOL
+// ??_Gfilebuf@@UAEPAXI@Z
+
+// LIBRARY: SAIL 0x1000cf53 SYMBOL
+// ??1filebuf@@UAE@XZ
+
+// LIBRARY: SAIL 0x1000cf98 SYMBOL
+// ?close@filebuf@@QAEPAV1@XZ
+
+// LIBRARY: SAIL 0x1000cfc9 SYMBOL
+// ?overflow@filebuf@@UAEHH@Z
+
+// LIBRARY: SAIL 0x1000d03a SYMBOL
+// ?underflow@filebuf@@UAEHXZ
+
+// LIBRARY: SAIL 0x1000d0ca SYMBOL
+// ?seekoff@filebuf@@UAEJJW4seek_dir@ios@@H@Z
+
+// LIBRARY: SAIL 0x1000d10e SYMBOL
+// ?sync@filebuf@@UAEHXZ
+
+// LIBRARY: SAIL 0x1000d1e6 SYMBOL
+// ?setbuf@filebuf@@UAEPAVstreambuf@@PADH@Z
+
+// LIBRARY: SAIL 0x1000d225 SYMBOL
+// ?open@filebuf@@QAEPAV1@PBDHH@Z
+
+// LIBRARY: SAIL 0x1000d36e SYMBOL
+// ?snextc@streambuf@@QAEHXZ
+
+// LIBRARY: SAIL 0x1000d3ba SYMBOL
+// ?sgetc@streambuf@@QAEHXZ
+
+// LIBRARY: SAIL 0x1000d3df SYMBOL
+// ?flush@ostream@@QAEAAV1@XZ
+
+// LIBRARY: SAIL 0x1000d407 SYMBOL
+// ??0streambuf@@IAE@XZ
+
+// LIBRARY: SAIL 0x1000d434 SYMBOL
+// ??_Gstreambuf@@UAEPAXI@Z
+
+// LIBRARY: SAIL 0x1000d450 SYMBOL
+// ??1streambuf@@UAE@XZ
+
+// LIBRARY: SAIL 0x1000d474 SYMBOL
+// ?setbuf@streambuf@@UAEPAV1@PADH@Z
+
+// LIBRARY: SAIL 0x1000d4a8 SYMBOL
+// ?xsputn@streambuf@@UAEHPBDH@Z
+
+// LIBRARY: SAIL 0x1000d4fe SYMBOL
+// ?xsgetn@streambuf@@UAEHPADH@Z
+
+// LIBRARY: SAIL 0x1000d595 SYMBOL
+// ?sync@streambuf@@UAEHXZ
+
+// LIBRARY: SAIL 0x1000d5ac SYMBOL
+// ?allocate@streambuf@@IAEHXZ
+
+// LIBRARY: SAIL 0x1000d5ca SYMBOL
+// ?doallocate@streambuf@@MAEHXZ
+
+// LIBRARY: SAIL 0x1000d5f7 SYMBOL
+// ?setb@streambuf@@IAEXPAD0H@Z
+
+// LIBRARY: SAIL 0x1000d627 SYMBOL
+// sub_1000D627
+
+// LIBRARY: SAIL 0x1000d62d SYMBOL
+// ?seekpos@streambuf@@UAEJJH@Z
+
+// LIBRARY: SAIL 0x1000d63f SYMBOL
+// ?pbackfail@streambuf@@UAEHH@Z
+
+// LIBRARY: SAIL 0x1000d69c SYMBOL
+// RtlUnwind
+
+// LIBRARY: SAIL 0x1000d6b0 SYMBOL
+// __strcmpi
+
+// LIBRARY: SAIL 0x1000d73c SYMBOL
+// ??1type_info@@UAE@XZ
+
+// LIBRARY: SAIL 0x1000d751 SYMBOL
+// ??_Gtype_info@@UAEPAXI@Z
+
+// LIBRARY: SAIL 0x1000d76d SYMBOL
+// ?_JumpToContinuation@@YGXPAXPAUEHRegistrationNode@@@Z
+
+// LIBRARY: SAIL 0x1000d79a SYMBOL
+// sub_1000D79A
+
+// LIBRARY: SAIL 0x1000d7a1 SYMBOL
+// sub_1000D7A1
+
+// LIBRARY: SAIL 0x1000d7a8 SYMBOL
+// sub_1000D7A8
+
+// LIBRARY: SAIL 0x1000d7af SYMBOL
+// ?_UnwindNestedFrames@@YGXPAUEHRegistrationNode@@PAUEHExceptionRecord@@@Z
+
+// LIBRARY: SAIL 0x1000d7fe SYMBOL
+// ___CxxFrameHandler
+
+// LIBRARY: SAIL 0x1000d834 SYMBOL
+// ?_CallCatchBlock2@@YAPAXPAUEHRegistrationNode@@PBU_s_FuncInfo@@PAXHK@Z
+
+// LIBRARY: SAIL 0x1000d888 SYMBOL
+// ?CatchGuardHandler@@YA?AW4_EXCEPTION_DISPOSITION@@PAUEHExceptionRecord@@PAUCatchGuardRN@@PAX2@Z
+
+// LIBRARY: SAIL 0x1000d8ad SYMBOL
+// ?_CallSETranslator@@YAHPAUEHExceptionRecord@@PAUEHRegistrationNode@@PAX2PBU_s_FuncInfo@@H1@Z
+
+// LIBRARY: SAIL 0x1000d961 SYMBOL
+// ?TranslatorGuardHandler@@YA?AW4_EXCEPTION_DISPOSITION@@PAUEHExceptionRecord@@PAUTranslatorGuardRN@@PAX2@Z
+
+// LIBRARY: SAIL 0x1000d9d6 SYMBOL
+// ?_GetRangeOfTrysToCheck@@YAPBU_s_TryBlockMapEntry@@PBU_s_FuncInfo@@HHPAI1@Z
+
+// LIBRARY: SAIL 0x1000da54 SYMBOL
+// __EH_prolog
+
+// LIBRARY: SAIL 0x1000da73 SYMBOL
+// _isspace
+
+// LIBRARY: SAIL 0x1000da9b SYMBOL
+// __close
+
+// LIBRARY: SAIL 0x1000db4e SYMBOL
+// __write
+
+// LIBRARY: SAIL 0x1000dcfb SYMBOL
+// __read
+
+// LIBRARY: SAIL 0x1000def1 SYMBOL
+// __lseek
+
+// LIBRARY: SAIL 0x1000df8b SYMBOL
+// __sopen
+
+// LIBRARY: SAIL 0x1000e244 SYMBOL
+// __setmode
+
+// LIBRARY: SAIL 0x1000e2ba SYMBOL
+// _fflush
+
+// LIBRARY: SAIL 0x1000e2f5 SYMBOL
+// __flush
+
+// LIBRARY: SAIL 0x1000e351 SYMBOL
+// sub_1000E351
+
+// LIBRARY: SAIL 0x1000e35a SYMBOL
+// _flsall
+
+// LIBRARY: SAIL 0x1000e3c7 SYMBOL
+// ___initstdio
+
+// LIBRARY: SAIL 0x1000e46c SYMBOL
+// ___endstdio
+
+// LIBRARY: SAIL 0x1000e480 SYMBOL
+// _strcmp
+
+// LIBRARY: SAIL 0x1000e504 SYMBOL
+// ___InternalCxxFrameHandler
+
+// LIBRARY: SAIL 0x1000e59f SYMBOL
+// ?FindHandler@@YAXPAUEHExceptionRecord@@PAUEHRegistrationNode@@PAU_CONTEXT@@PAXPBU_s_FuncInfo@@EH1@Z
+
+// LIBRARY: SAIL 0x1000e746 SYMBOL
+// ?FindHandlerForForeignException@@YAXPAUEHExceptionRecord@@PAUEHRegistrationNode@@PAU_CONTEXT@@PAXPBU_s_FuncInfo@@HH1@Z
+
+// LIBRARY: SAIL 0x1000e7ee SYMBOL
+// ?TypeMatch@@YAHPBU_s_HandlerType@@PBU_s_CatchableType@@PBU_s_ThrowInfo@@@Z
+
+// LIBRARY: SAIL 0x1000e84b SYMBOL
+// ___FrameUnwindToState
+
+// LIBRARY: SAIL 0x1000e8e9 SYMBOL
+// unknown_libname_1
+
+// LIBRARY: SAIL 0x1000e8ff SYMBOL
+// ?CatchIt@@YAXPAUEHExceptionRecord@@PAUEHRegistrationNode@@PAU_CONTEXT@@PAXPBU_s_FuncInfo@@PBU_s_HandlerType@@PBU_s_CatchableType@@PBU_s_TryBlockMapEntry@@H1E@Z
+
+// LIBRARY: SAIL 0x1000e97a SYMBOL
+// ?CallCatchBlock@@YAPAXPAUEHExceptionRecord@@PAUEHRegistrationNode@@PAU_CONTEXT@@PBU_s_FuncInfo@@PAXHK@Z
+
+// LIBRARY: SAIL 0x1000ea40 SYMBOL
+// 
+
+// LIBRARY: SAIL 0x1000ea86 SYMBOL
+// ?ExFilterRethrow@@YAHPAU_EXCEPTION_POINTERS@@@Z
+
+// LIBRARY: SAIL 0x1000eab0 SYMBOL
+// ?BuildCatchObject@@YAXPAUEHExceptionRecord@@PAUEHRegistrationNode@@PBU_s_HandlerType@@PBU_s_CatchableType@@@Z
+
+// LIBRARY: SAIL 0x1000ec74 SYMBOL
+// unknown_libname_2
+
+// LIBRARY: SAIL 0x1000ecdb SYMBOL
+// ?AdjustPointer@@YAPAXPAXABUPMD@@@Z
+
+// LIBRARY: SAIL 0x1000ed00 SYMBOL
+// __CallSettingFrame@12
+
+// LIBRARY: SAIL 0x1000ed4c SYMBOL
+// sub_1000ED4C
+
+// LIBRARY: SAIL 0x1000eda2 SYMBOL
+// sub_1000EDA2
+
+// LIBRARY: SAIL 0x1000edf8 SYMBOL
+// __dosmaperr
+
+// LIBRARY: SAIL 0x1000ee5f SYMBOL
+// __alloc_osfhnd
+
+// LIBRARY: SAIL 0x1000eef4 SYMBOL
+// __set_osfhnd
+
+// LIBRARY: SAIL 0x1000ef6b SYMBOL
+// __free_osfhnd
+
+// LIBRARY: SAIL 0x1000efe5 SYMBOL
+// __get_osfhandle
+
+// LIBRARY: SAIL 0x1000f022 SYMBOL
+// __chsize
+
+// LIBRARY: SAIL 0x1000f168 SYMBOL
+// __commit
+
+// LIBRARY: SAIL 0x1000f1bf SYMBOL
+// _calloc
+
+// LIBRARY: SAIL 0x1000f23c SYMBOL
+// __fcloseall
+
+// LIBRARY: SAIL 0x1000f294 SYMBOL
+// ?__CxxUnhandledExceptionFilter@@YGJPAU_EXCEPTION_POINTERS@@@Z
+
+// LIBRARY: SAIL 0x1000f2da SYMBOL
+// sub_1000F2DA
+
+// LIBRARY: SAIL 0x1000f2eb SYMBOL
+// sub_1000F2EB
+
+// LIBRARY: SAIL 0x1000f2f8 SYMBOL
+// ?_ValidateRead@@YAHPBXI@Z
+
+// LIBRARY: SAIL 0x1000f314 SYMBOL
+// ?_ValidateWrite@@YAHPAXI@Z
+
+// LIBRARY: SAIL 0x1000f330 SYMBOL
+// ?_ValidateExecute@@YAHP6GHXZ@Z
+
+// LIBRARY: SAIL 0x1000f348 SYMBOL
+// _abort
+
+// LIBRARY: SAIL 0x1000f35f SYMBOL
+// _fclose
+
+// LIBRARY: SAIL 0x1000f3b5 SYMBOL
+// _raise
+
+// LIBRARY: SAIL 0x1000f4e2 SYMBOL
+// _siglookup
+
+// LIBRARY: SAIL 0x1000f527 SYMBOL
+// __freebuf
+
+// Module globals (.data).
+
+// GLOBAL: SAIL 0x10012040
+char * g_months[12];
+
+// GLOBAL: SAIL 0x10012070
+char g_month_jan[8];
+
+// GLOBAL: SAIL 0x10012078
+char g_month_feb[9];
+
+// GLOBAL: SAIL 0x10012084
+char g_month_mar[6];
+
+// GLOBAL: SAIL 0x1001208c
+char g_month_apr[6];
+
+// GLOBAL: SAIL 0x10012094
+char g_month_may[4];
+
+// GLOBAL: SAIL 0x10012098
+char g_month_jun[5];
+
+// GLOBAL: SAIL 0x100120a0
+char g_month_jul[5];
+
+// GLOBAL: SAIL 0x100120a8
+char g_month_aug[7];
+
+// GLOBAL: SAIL 0x100120b0
+char g_month_sep[10];
+
+// GLOBAL: SAIL 0x100120bc
+char g_month_oct[8];
+
+// GLOBAL: SAIL 0x100120c4
+char g_month_nov[9];
+
+// GLOBAL: SAIL 0x100120d0
+char g_month_dec[9];
+
+// GLOBAL: SAIL 0x100120dc
+char g_dateFormat[17];
+
+// GLOBAL: SAIL 0x100120f0
+char g_coordinatorInit[12];
+
+// GLOBAL: SAIL 0x100120fc
+char g_coordinator[12];
+
+// GLOBAL: SAIL 0x10012108
+char g_sailInit[5];
+
+// GLOBAL: SAIL 0x10012110
+char g_sail[5];
+
+// GLOBAL: SAIL 0x10012118
+char g_sailclothInit[10];
+
+// GLOBAL: SAIL 0x10012124
+char g_sailcloth[10];
+
+// GLOBAL: SAIL 0x10012130
+char g_resourceDesc[15];
+
+// Vtables.
+
+// VTABLE: SAIL 0x100100d0
+class SAIL_BASE {};
+
+// VTABLE: SAIL 0x100100fc
+class Entity {};
+
+// VTABLE: SAIL 0x10010124
+class SAIL {};
+
+// VTABLE: SAIL 0x1001023c
+class SAIL_CLOTH {};
+
+// VTABLE: SAIL 0x100102c0
+class SAIL_MESH {};
+
+// VTABLE: SAIL 0x10010308
+class SAIL_MESH_LOD0 {};
+
+// VTABLE: SAIL 0x10010370
+class SAIL_MESH_LOD1 {};
+
+// VTABLE: SAIL 0x100103a4
+class SAIL_MESH_LOD1_LOW {};

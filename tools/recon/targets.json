@@ -1128,7 +1128,7 @@
       "SAIL_EXPORTS"
     ],
     "libs": [],
-    "cflags": [],
+    "cflags": ["/Ow"],
     "ldflags": []
   },
   "sea": {
