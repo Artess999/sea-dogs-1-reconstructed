@@ -53,7 +53,7 @@ int CANNON_IDF::Open(const char * filename)
     if (!h)
         return 0;
     SetFilePointer(h, 0, 0, FILE_BEGIN);
-    DWORD bytesRead = 0;
+    DWORD bytesRead;
     if (!ReadFile(m_hFile, &m_header0, 12, &bytesRead, 0))
         return 0;
     if (!LoadIndex())
@@ -113,7 +113,7 @@ int CANNON_IDF::LoadRecord(int index)
         return 0;
     if (!m_offsets)
         return 0;
-    if (m_cacheEnabled && m_cacheCount > 0)
+    if (m_cacheEnabled)
     {
         for (int i = 0; i < m_cacheCount; ++i)
         {
@@ -126,7 +126,7 @@ int CANNON_IDF::LoadRecord(int index)
         }
     }
     SetFilePointer(m_hFile, m_offsets[index], 0, FILE_BEGIN);
-    DWORD bytesRead = 0;
+    DWORD bytesRead;
     if (!ReadFile(m_hFile, &m_fieldCount, 4, &bytesRead, 0))
         return 0;
     if (m_fieldCount > 32)
@@ -150,20 +150,16 @@ int CANNON_IDF::LoadRecord(int index)
 int CANNON_IDF::FindRecord(const char * field, const char * value)
 {
     m_222B8 = 0;
-    if (!m_recordCount)
-        return -1;
-    for (int i = 0; i < m_recordCount; ++i)
+    for (dword i = 0; i < (dword)m_recordCount; ++i)
     {
-        LoadRecord(i);
-        if (!m_fieldCount)
-            continue;
+        LoadRecord((int)i);
         for (dword f = 0; f < m_fieldCount; ++f)
         {
             if (!_strcmpi(field, m_fields[f].name) &&
-                !_strcmpi(value, m_fields[f].value))
+                !_strcmpi(m_fields[f].value, value))
             {
-                m_222B8 = (dword)i;
-                return i;
+                m_222B8 = i;
+                return (int)i;
             }
         }
     }
@@ -177,8 +173,6 @@ const char * CANNON_IDF::GetField(int index, const char * field)
     if (index < 0)
         return 0;
     LoadRecord(index);
-    if (!m_fieldCount)
-        return 0;
     for (dword i = 0; i < m_fieldCount; ++i)
     {
         if (!_strcmpi(field, m_fields[i].name))
@@ -237,8 +231,8 @@ void CANNON_LIGHT::Launch(float x, float y, float z,
 
 CANNON_NODE * CANNON_LIGHT::Update(dword delta)
 {
-    int timer = m_timer - (int)delta;
-    m_timer = timer;
+    m_timer -= (int)delta;
+    int timer = m_timer;
     if (timer < 0 && m_handle >= 0)
     {
         m_timer = 0;

@@ -1,31 +1,43 @@
-# CANNON - first pass record
+# CANNON - reconstruction record
 
-Status: **IN PROGRESS** (2026-12-19). First pass done: **70/70** catalogued
+Status: **IN PROGRESS** (2026-12-19). Second pass complete: **70/70**
 module bodies implemented and matched (`Implemented == function_count`);
-`datacmp` **198 variables / 0 issues**; `verexp` empty; all **5 vtables
-100%**; PE structural audit clean in the module range. Twenty-nine function
-rows are raw 100%; the remaining 41 rows are compiler/source-shape residues
+`datacmp` **212 variables / 0 issues**; `verexp` empty; all **5 vtables
+100%**; PE structural audit clean in the module range. **41 / 70** function
+rows are raw 100%; the remaining 29 rows are compiler/source-shape residues
 (register allocation, stack-slot colouring, branch scheduling, x87 spill
-order, and typed-overlay vs pointer-walk locals), with every reference call,
-branch, field offset, event, format string and handler present. The target
-remains IN PROGRESS until reccmp closure.
+order, and cursor/reader local layout). The target remains IN PROGRESS until
+reccmp closure.
+
+Second pass (2026-12-19) focused on the low source-shape rows:
+- Rebuilt the `CANNON_WORLD` loaders on the recovered `GetField` inline
+  helper + guarded `SetString` shape (matching `SKIP_TIME`): `LoadShips`,
+  `LoadCannons`, `LoadNations`, `LoadOfficers`, `LoadItems`, `LoadSkills`,
+  `LoadIslands` and `LoadAll` are now raw 100%. Restored the 14 missing
+  `GLOBAL` string markers in the catalogue (198 -> 212 datacmp variables).
+- Reworked `ProcessMessage`/`Del_Object`/`AddCannon`/`UnloadCannons`/
+  `CalculateAngle*`/`GetMaximumDistance`/`isEnemy`/`isCanFire`/`AddLight`/
+  `f5`/`CalculateAllSkills` source shapes; exact fixes in `a_idf.cpp`
+  (`FindRecord`, `GetField`, `LoadRecord` now 100%; `Open`/`Update` improved).
+- Overall `reccmp --nolib` rose from **85.36%** to **91.82%** with all
+  first-pass exact rows, 5/5 vtables, `datacmp` and audit preserved.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **85.36%**, Progress **85.36%**, Implemented **100.00% (70 / 70)** |
-| exact rows | **29 / 70** functions raw 100%; **5 / 5** vtables 100.00%; 41 open rows listed below |
-| `reccmp-datacmp --all --verbose` | **198 variables, 0 issues** (all module strings, month tables, `g_log`, `g_keyTable` MATCH) |
+| `reccmp --nolib` | Accuracy **91.82%**, Progress **91.82%**, Implemented **100.00% (70 / 70)** |
+| exact rows | **41 / 70** functions raw 100%; **5 / 5** vtables 100.00%; 29 open rows listed below |
+| `reccmp-datacmp --all --verbose` | **212 variables, 0 issues** (all module strings, month tables, `g_log`, `g_keyTable` MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `CANNON_BASE` `0x100110c8` (11 slots), `Entity` `0x100110f4` (9), `CANNON` `0x10011514` (11), `CANNON_IDF` `0x10011624` (2), `CANNON_LIGHT` `0x1001162c` (1); no `CANNON_WORLD` vtable |
-| `.text` | ref `0xf18a`, accepted/analysis **`0xecda`**; analysis parity **`.text 0xecda bytes on both sides`** (`build_debug_vc6.py --target CANNON`) |
-| `.rdata` / `.data` / `.reloc` | ref `0x1aef` / `0x2ad8` / `0x1132`; accepted `0x16cf` / `0x32b8` / `0x1038`; analysis `.rdata` `0x16ef` (debug-directory shift), `.data`/`.reloc` equal accepted |
+| `.text` | ref `0xf18a`, accepted/analysis **`0xed2a`**; analysis parity **`.text 0xed2a bytes on both sides`** (`build_debug_vc6.py --target CANNON --skip-build`) |
+| `.rdata` / `.data` / `.reloc` | ref `0x1aef` / `0x2ad8` / `0x1132`; accepted `0x16bf` / `0x32b8` / `0x102c`; analysis `.rdata` debug-directory shift, `.data`/`.reloc` equal accepted |
 | toolchain | VS6 **SP3** (`C2` 12.00.**8447**, `C1`/`C1XX` 12.00.8472, `CL` 12.00.8168, `LINK` 6.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich **LIB-DIFF**: ref 8 entries / ours 7, ref-only `0xc1c7b` (product 12 build 7291 x2), count diffs `0x10000` 53/51, `0xa1fe8` 74/72, `0xb20ff` 7/6, `0xc1c7b` 2/0, `0x131f62` 5/3; ours has 6 module objects `0x0b/8447` (ref 7) |
-| target row | `tools/recon/targets.json` CANNON: `libs` `[]`; cflags `["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob2", "/Gs", "/Gy", "/Ow"]` |
-| catalogue | `reccmp/annotations/CANNON.cpp`: 70 FUNCTION, 145 LIBRARY, 198 GLOBAL, 5 VTABLE markers; `ref_inventory --check-catalogue` reports `module bodies: 70`; `annotations_lint --strict` clean |
-| structure audit | module range `0x10001000..0x10008910` (first module `FUNCTION` to first `LIBRARY` marker `??3@YAXPAX@Z` at `0x10008910`): no `span_classes`/`unexplained_spans` entries in range; all 34 audit spans start at `0x10008a1f` or later (library/CRT region); `structure_only_strong` empty; `code_span_starts` only `0x1000d815` (`__seh_longjmp_unwind@4`, library); `rtti_unmarked` empty (`type_info` at `0x10013948` is the only RTTI class) |
-| `blindspots` | 296 reference procedures; 215 annotated at start, 0 interior-only, 0 documented-unannotated; **gap-unexplained: 3 (0 with non-padding bytes)**; 2 outside-IDA starts (**0 strong**), 0 Ghidra-only; Ghidra 298 / 245 same-start / 51 IDA-only |
+| target row | `tools/recon/targets.json` CANNON: `libs` `[]`; cflags `["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob2", "/Gs", "/Gy", "/Ow"]` (unchanged from HEAD) |
+| catalogue | `reccmp/annotations/CANNON.cpp`: 70 FUNCTION, 145 LIBRARY, 212 GLOBAL, 5 VTABLE markers; `ref_inventory --check-catalogue` reports `module bodies: 70, marked: 215`; no missing module body |
+| structure audit | module range `0x10001000..0x10008910`: no `span_classes`/`unexplained_spans` entries in range; all 34 audit spans start at `0x10008a1f` or later (library/CRT region); `structure_only_strong` empty; `code_span_starts` only `0x1000d815` (`__seh_longjmp_unwind@4`, library); `rtti_unmarked` empty (`type_info` at `0x10013948`) |
+| `blindspots` | 296 reference procedures; 215 annotated at start, 0 interior-only, 0 documented-unannotated; **gap-unexplained: 3 (0 with non-padding bytes)**; 2 outside-IDA starts (**0 strong**), 0 Ghidra-only |
 
 ## Catalogue and inventory
 
@@ -38,13 +50,11 @@ The 145 LIBRARY markers are the inventory library bodies plus the explicit
 `0x1000931c __DllMainCRTStartup@12` marker; `--check-catalogue` lists only
 library/EH non-module markers in its review list.
 
-Exact rows (29): `CANNON_BASE` ctor/`Init`/`Set6`/`SetValue`/`ProcessMessage`/
-`f4`, Entity folded `ProcessMessage`/`f4`/`f5`/`Init`/scalar deleting
-destructor, `CreateEntity`, `CANNON::` scalar deleting destructor,
-`CANNON_KEYTABLE::Find`, `CANNON_IDF` ctor/scalar deleting destructor/dtor/
-`Close`/`LoadIndex`, `CANNON_LIGHT` ctor/scalar deleting destructor/dtor,
-`CANNON_SHIP::AddItem`/`FindItemIndex`/`GetItemCount`/`ConsumeItem`/`GetSkill`,
-and `CANNON_WORLD` ctor/dtor. The five vtables are exact.
+Exact rows (41): the first-pass 29 plus `CANNON_IDF::FindRecord`/`GetField`/
+`LoadRecord`, all seven `CANNON_WORLD::Load*` loaders and `LoadAll`, and
+`CANNON_WORLD::FindSkill` (with the existing `CANNON_BASE`, Entity folded,
+`CANNON_KEYTABLE`, `CANNON_IDF`, `CANNON_LIGHT`, `CANNON_SHIP` and world
+ctor/dtor rows). The five vtables are exact.
 
 ## Object, interface and data layout
 
@@ -142,106 +152,71 @@ and `CANNON_WORLD` ctor/dtor. The five vtables are exact.
   shape (`color`/`pos`, local `vel`); `Launch` rose from 48.94 to 90.91 and
   `Update` from 59.05 to 93.81. Callers ignore `Update`'s return value.
 
-## Residues (compiler codegen, all statements present)
+## Residues (compiler codegen; all statements present)
 
-1. **`CANNON_WORLD::LoadOfficers` 26.86**: `this`/record callee-saved roles
-   swap (`this` in `ebp` vs ref `ebx`, record in `ebx` vs ref `ebp`), and
-   the reference emits redundant per-destination non-null guards; all field
-   reads/sscanf calls/defaults/count logic are present.
-2. **`CANNON::isEnemy` 35.22**: reference frame `0x68` vs ours `0x3c`;
-   reference spills boolean temporaries and shares return-0/return-1
-   epilogues, ours uses fewer locals and inline comparisons. Every early
-   exit, friendship test, either-flag test, team-flag table lookup and
-   return value matches.
-3. **`CANNON::ProcessMessage` 35.27**: stack frame `0x222F8` vs ref
-   `0x22310`; typed message views vs reference message-reader cursor and
-   temporary slots. All five switch arms, local `CANNON_IDF`, events 2034/
-   2028/2029/13 and log paths match.
-4. **`CANNON::Fire` 38.19**: frame `0x3e0` vs ref `0x3f8`, local slot
-   layout and expanded
-   `BearingRaw`/`NormalizeAngle` temporaries differ from the reference's
-   repeated inline locals; every branch, call, event, filter-list slot and
-   field store is present.
-5. **`CANNON::FireSingleCannon` 45.13**: stack-frame/local slot permutation
-   and x87 operation schedule; constants, event formats, spread switch,
-   light launch, timer formula and state clears match.
-6. **`CANNON::AddLight` 53.97**: loop/stack layout and floating compare
-   schedule; both nested searches and the reference `m_flagship`/`i + 1`
-   quirks are preserved.
-7. **`CANNON::CalculateAngleForCannon` 55.86 / `CANNON::CalculateAngle`
-   55.86**: case-block ordering and inline normalization temporary slots
-   (frame `0x50` vs ref `0x4c`); all three case expressions, normalization
-   constants and `-1.0f` default match.
-8. **`CANNON_WORLD::LoadItems` 57.14**: reference pointer-walking local
-   (`i`/`v2` pair) vs indexed local and stack-slot layout; all field order,
-   fallback and `%s` formats match.
-9. **`CANNON::isCanFire` 57.60**: reference stack allocation is `0xc4`
-   (vector/temp copies for the ship and source/dest points plus normalization
-   spill slots) vs ours `0x8c`; every branch, call and final `CheckAngleX`
+Current open rows (29), `Accuracy` per row:
+
+1. `CANNON::Fire` **38.27** - frame/local layout and inline
+   `BearingRaw`/`NormalizeAngle` spill slots; every branch, event, filter
+   list and state store matches.
+2. `CANNON::isEnemy` **44.04** - nested local/boolean spill slots and
+   shared return-1/return-0 block placement (frame `0x48` vs ref `0x68`).
+3. `CANNON::ProcessMessage` **45.08** - reader cursor/local layout
+   (`CANNON_MESSAGE_CURSOR` and case-14 temporaries; frame `0x2231c` vs ref
+   `0x22310`); switch arms, local IDF, events and log paths match.
+4. `CANNON::FireSingleCannon` **45.13** - local slot permutation/frame
+   (`0x9c` vs ref `0xbc`) and x87 schedule; formulas, events, spread and
+   light calls match.
+5. `CANNON::isCanFire` **59.50** - `CANNON_VEC3` copies/`BearingRaw` inline
+   temps/stack colouring (frame `0x8c` vs ref `0xc4`); all checks/formulas
    match.
-10. **`CANNON_WORLD::LoadIslands` 60.99**, **`LoadCannons` 63.58**,
-    **`LoadNations` 66.42**, **`LoadShips` 68.29**, **`LoadSkills` 88.94**:
-    loader local/pointer register roles, stack-slot colouring and loop
-    induction; all fields, defaults, formats, zeroing and count updates
+6. `CANNON::GetMaximumDistance(void)` **62.89** / `(long)` **65.14** -
+   local slot permutation (same variable set; reference keeps angle/grav
+   dead stores and different x87 spill order); formulas/constants match.
+7. `CANNON::Realize` **63.77** - stack/local schedule and inline
+   normalization spills; all events/loops/Fire dispatch match.
+8. `CANNON::AddLight` **68.77** - inner light pointer/loop stack slots and
+   floating compare schedule; nested searches and `m_flagship`/`i+1`
+   quirks match.
+9. `CANNON::f5` **70.18** - small frame/branch block layout; `Find(0,
+   wParam)` 4/9 actions match.
+10. `CANNON::CalculateAngle` **80.00** / `CalculateAngleForCannon` **80.00**
+    - inline normalization temporary slot colouring per case; all three
+    cases and `-1.0f` default match.
+11. `CANNON::isFriend` **86.90** - loop/return register layout; checks and
+    friend scan match.
+12. `CANNON::UnloadCannons` **87.56** - loop variable/index stack slots
+    (`item`/loop index swap); timer/reclaim logic matches.
+13. `CANNON::AddCannon` **90.91** - by-value vector arg/helper temp slot
+    colouring; sector switch/bort update match.
+14. `CANNON_LIGHT::Launch` **90.91** - aggregate copy/address scheduling;
+    all node/color/velocity/timer stores match.
+15. `CANNON::CalculateAllSkills` **91.70** - temporary stack slots for skill
+    returns/min compare; formulas/clamps match.
+16. `CANNON::Init` **92.14** - register/scheduling around lookups/events/
+    loops; initializations and calls match.
+17. `CANNON_IDF::Open` **94.44** - early `!h`/`ReadFile` return block layout
+    and bytes-read temp; file/index logic matches.
+18. `CANNON::LoadWeaponTypes` **94.59** - loop `int d` temp slot/IDF frame
+    difference; direct `GetField` calls and conversions match.
+19. `CANNON_LIGHT::Update` **94.74** - timer store ordering/flag test and
+    expiry return value (reference leaves stale eax; ours returns 0,
+    ignored by callers); motion math matches.
+20. `CANNON::Del_Object` **95.24** - `this` spill slot/frame (`0x14` vs
+    `0x18`); erase/copy logic matches.
+21. `CANNON::Add_Object` **96.67** - entity/target pointer spill slots
+    swapped; guards/duplicate scan/flagship update match.
+22. `CANNON::GetFirstCannonIdxFromBort` **97.14** - loop/return register
+    layout; scan/fallback match.
+23. `CANNON::LoadCannon` **97.84** - frame/temp for ignored
+    `FindItemIndex` result; active/consume/strcmpi logic matches.
+24. `CANNON::AcceptStateChanges` **97.94** - frame/temporary return schedule
+    (loops result counter to 4 as in reference); events/bort copies match.
+25. `CANNON::CheckAngleX` **98.31** - frame/compare schedule; range tests
     match.
-11. **`CANNON::GetMaximumDistance()` 61.15 /
-    `GetMaximumDistance(long)` 63.22**: x87 evaluation order/local slot
-    permutation (reference computes `h` from z/y/x in a different slot
-    colouring and spills several temporaries); formulas, constants,
-    cos/sin(-5.8f)/`-angle`, `GetFirstCannonIdxFromBort` and double return
-    match.
-12. **`CANNON::Realize` 63.65**: stack/local schedule and x87 spill order
-    around progress/target/camera blocks; all branches, events 2029/13/2028,
-    ray scans, ammo/load handling and `Fire()` dispatch match.
-13. **`CANNON::f5` 67.83**: small function frame/register/temporary layout;
-    `Find(0, wParam)` 4/9 handling, five bort resets and `Fire()`/mode toggle
-    match.
-14. **`CANNON::Del_Object` 71.88**: local pointer/index spilling and shared
-    return layout; copy-last/erase/target-count logic matches.
-15. **`CANNON::AddCannon` 75.38**: by-value `CANNON_VEC3` argument copies,
-    register roles and base-field store schedule; sector switch, ship weapon
-    override, bort slot fields and count increment match.
-16. **`CANNON::UnloadCannons` 78.95**: loop/register/frame layout; timer
-    computation, gun activation, `AddItem` reclaim and bort reset all match.
-17. **`CANNON::LoadWeaponTypes` 83.44**: local `CANNON_IDF` frame/register
-    role differences; `strtod`/`atof`/`strtol` calls and field updates match.
-18. **`CANNON::isFriend` 86.90**: frame/loop/return register layout; early
-    null checks, flagship equality, friend scan and `!f` guard match.
-19. **`CANNON::LoadCannon` 89.36**: register/stack role layout; early active
-    return, `FindItemIndex` side-effect call, `ConsumeItem` and knippels
-    compare match.
-20. **`CANNON_LIGHT::Launch` 90.91**: instruction scheduling within the
-    aggregate `color`/`pos` copies and velocity/timer stores; all offsets,
-    node kind, constants and timer 500 match.
-21. **`CANNON_IDF::FindRecord` 92.04**, **`GetField` 93.62**,
-    **`Open` 93.79**, **`LoadRecord` 98.06**: local temp/register order;
-    all file/cache/field-loop logic and return values match.
-22. **`CANNON::CalculateAllSkills` 92.06**: temporary stack slot for the
-    minimum/int compare and loop register roles; formulas/clamps match.
-23. **`CANNON::Init` 92.14**: local/register scheduling around service
-    lookups, event registrations, target/light loops and skill lookups; all
-    initializations and `LoadAll`/`LoadWeaponTypes` calls match.
-24. **`CANNON_LIGHT::Update` 93.81**: timer local store order and expiry
-    return value (reference leaves the `v39` result in `eax`; ours returns
-    0, ignored by `Realize`); local velocity copy and segment math match.
-25. **`CANNON_WORLD::FindSkill` 94.59**: loop/register/return layout; null/
-    count guards and `_strcmpi` scan match.
-26. **`CANNON::AcceptStateChanges` 95.38**: frame/temporary and early-return
-    scheduling; ship/team flags, 2027/2034/12 events, bort counts and
-    `m_33E70` state match.
-27. **`CANNON::Add_Object` 96.67**: register/loop/stack layout; self id,
-    entity/target-count guards, duplicate scan, flagship assignment and
-    increment match.
-28. **`CANNON::GetFirstCannonIdxFromBort` 97.14**: loop/return register
-    layout; bort scan and fallback `m_cannonCount - 1` match.
-29. **`CANNON_WORLD::LoadAll` 97.92**: branch/register layout; seven loader
-    calls and error strings match.
-30. **`CANNON::CheckAngleX` 98.31**: compare/return schedule; both angular
-    ranges (0..0.35 and 5.8..2*pi) and `CalculateAngle` call match.
-31. **`CANNON::GetBortFromAngle` 98.81 /
-    `GetBortFromAngleForShip` 98.81**: small compare/branch register
-    differences; both `__stdcall` boundary tests and swapped 1/3 returns
-    match.
+26. `CANNON::GetBortFromAngle` **98.81** / `GetBortFromAngleForShip`
+    **98.81** - 4-byte frame/register compare difference; `__stdcall`
+    boundaries and swapped 1/3 results match.
 
 ## Audit
 
@@ -264,7 +239,10 @@ contains only library `0x1000d815`, and `rtti_unmarked` is empty.
 (`CANNON_WORLD` + loaders), `c_cannon.cpp` (`CreateEntity`, `CANNON::Init`,
 `ProcessMessage`, `Realize`), `d_actions.cpp` (angle/bort/cannon/target/
 skill helpers + `AddLight`), `e_fire.cpp` (`FireSingleCannon`, `Fire`).
-`tools/recon/targets.json` changes only the CANNON row. The target row uses
-`/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; `/GX` was tested and lowered Accuracy
+`tools/recon/targets.json` is unchanged from HEAD (CANNON row uses
+`/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`); `/GX` was tested and lowered Accuracy
 from ~82% to ~71.6% while changing destructor/vtable shape, so the build
 keeps `/GX-` (default) with explicit `try/catch` (warning C4530 expected).
+Second pass added `CANNON_IDF`/`CANNON_MESSAGE_CURSOR` type entries already
+in `CANNON.h`, `CANNON_WORLD::GetField` inline declaration, and the 14
+restored `GLOBAL` markers in `reccmp/annotations/CANNON.cpp`.

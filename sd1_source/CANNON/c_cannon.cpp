@@ -128,17 +128,30 @@ dword CANNON::ProcessMessage(MESSAGE * message)
 
     try
     {
-        MESSAGE_HEAD head = message->head;
-        int type = (int)head.type;
-        int command = (int)head.command;
-        switch (type)
+        CANNON_MESSAGE_CURSOR cursor;
+        cursor.words = &message->head.id;
+        dword messageId = cursor.words[0];
+        int messageType = (int)cursor.words[1];
+        dword messageSource = cursor.words[2];
+        dword command = cursor.words[3];
+        cursor.words += 4;
+        dword msgWord;
+        dword reservedWord;
+        CANNON_VEC3 v1;
+        CANNON_VEC3 v2;
+        long direction;
+        long wtype;
+        float dispers;
+        float rtime;
+        char *text;
+        long objectId;
+        switch (messageType)
         {
         case 2028:
         {
             m_ship = m_50;
-            CANNON_PAYLOAD_7EC *payload =
-                (CANNON_PAYLOAD_7EC *)&message->reserved;
-            char *text = payload->text;
+            msgWord = *cursor.words++;
+            text = cursor.chars;
             if (m_ship && strlen(text) &&
                 _strcmpi(text, m_ship->m_name))
                 UnloadCannons();
@@ -167,29 +180,49 @@ dword CANNON::ProcessMessage(MESSAGE * message)
             return 1;
         case 14:
         {
-            CANNON_MESSAGE_0E *p = (CANNON_MESSAGE_0E *)message;
-            AddCannon(p->v1, p->v2, (long)p->direction, (long)p->wtype,
-                      p->dispers, p->rtime);
+            reservedWord = *cursor.words++;
+            msgWord = *cursor.words++;
+            v1.x = cursor.floats[0];
+            v1.y = cursor.floats[1];
+            v1.z = cursor.floats[2];
+            cursor.words += 3;
+            msgWord = *cursor.words++;
+            direction = (long)msgWord;
+            v2.x = cursor.floats[0];
+            v2.y = cursor.floats[1];
+            v2.z = cursor.floats[2];
+            cursor.words += 3;
+            wtype = (long)*cursor.words++;
+            dispers = *cursor.floats++;
+            rtime = *cursor.floats++;
+            AddCannon(v1, v2, direction, wtype, dispers, rtime);
             return 1;
         }
         case 21:
         {
-            CANNON_MESSAGE_15 *p = (CANNON_MESSAGE_15 *)message;
             if (command == 1)
             {
-                Add_Object((long)p->m_14);
+                msgWord = *cursor.words++;
+                objectId = (long)*cursor.words++;
+                Add_Object(objectId);
             }
             else if (command == 2)
             {
-                Del_Object((long)p->m_14);
+                msgWord = *cursor.words++;
+                objectId = (long)*cursor.words++;
+                Del_Object(objectId);
+                msgWord = *cursor.words++;
+                return 1;
             }
+            msgWord = *cursor.words++;
             return 1;
         }
         case 515:
-            return 1;
         default:
-            return 1;
+            break;
         }
+        msgWord = *cursor.words++;
+        return 1;
     }
     catch (int e)
     {

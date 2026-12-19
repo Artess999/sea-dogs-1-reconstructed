@@ -164,6 +164,10 @@ char g_aNavigator[10];
 char g_aFortCannon[12];
 // GLOBAL: CANNON 0x10013124
 char g_aFort[5];
+// GLOBAL: CANNON 0x1001312c
+char g_l_a[2];
+// GLOBAL: CANNON 0x10013130
+char g_l_b[2];
 // GLOBAL: CANNON 0x10013134
 char g_aLl[3];
 // GLOBAL: CANNON 0x10013138
@@ -186,8 +190,18 @@ char g_aFfffff[7];
 char g_aSfire[6];
 // GLOBAL: CANNON 0x10013194
 char g_aFf[3];
+// GLOBAL: CANNON 0x10013198
+char g_FileName[26];
+// GLOBAL: CANNON 0x100131b4
+char g_String1[5];
 // GLOBAL: CANNON 0x100131bc
 char g_aFirerangeModif[22];
+// GLOBAL: CANNON 0x100131d4
+char g_f_a[2];
+// GLOBAL: CANNON 0x100131d8
+char g_l_c[2];
+// GLOBAL: CANNON 0x100131dc
+char g_f_b[2];
 // GLOBAL: CANNON 0x100131e0
 char g_aResourceWorlds_0[28];
 // GLOBAL: CANNON 0x100131fc
@@ -196,6 +210,10 @@ char g_aReloadtime[11];
 char g_aFirerange[10];
 // GLOBAL: CANNON 0x10013214
 char g_aDamage[7];
+// GLOBAL: CANNON 0x1001321c
+char g_String2[9];
+// GLOBAL: CANNON 0x10013228
+char g_s10013228[2];
 // GLOBAL: CANNON 0x1001322c
 char g_aGnr[4];
 // GLOBAL: CANNON 0x10013230
@@ -214,6 +232,8 @@ char g_aLl_1[3];
 char g_aGnr_1[4];
 // GLOBAL: CANNON 0x10013258
 char g_aGnr_2[4];
+// GLOBAL: CANNON 0x1001325c
+char g_Format[12];
 // GLOBAL: CANNON 0x10013268
 char g_aS_1[2];
 // GLOBAL: CANNON 0x1001326c
@@ -284,8 +304,12 @@ char g_aMincrew[8];
 char g_aD_4[3];
 // GLOBAL: CANNON 0x10013400
 char g_aLength[7];
+// GLOBAL: CANNON 0x10013408
+char g_s10013408[3];
 // GLOBAL: CANNON 0x1001340c
 char g_aSpeedrate[10];
+// GLOBAL: CANNON 0x10013418
+char g_s10013418[3];
 // GLOBAL: CANNON 0x1001341c
 char g_aTurnrate[9];
 // GLOBAL: CANNON 0x10013428
@@ -340,6 +364,8 @@ char g_aFilename_0[9];
 char g_aD_12[3];
 // GLOBAL: CANNON 0x10013520
 char g_aFirerange_0[10];
+// GLOBAL: CANNON 0x1001352c
+char g_s1001352C[3];
 // GLOBAL: CANNON 0x10013530
 char g_aDamage_0[7];
 // GLOBAL: CANNON 0x10013538
@@ -520,6 +546,8 @@ char g_aTown[5];
 char g_aD_24[3];
 // GLOBAL: CANNON 0x10013864
 char g_aNation[7];
+// GLOBAL: CANNON 0x1001386c
+char g_OutputString[24];
 // GLOBAL: CANNON 0x10013884
 char g_aErrorCheckCann[26];
 // GLOBAL: CANNON 0x100138a0

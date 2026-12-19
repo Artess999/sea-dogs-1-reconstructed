@@ -177,6 +177,8 @@ public:
     CANNON_WORLD();
     ~CANNON_WORLD();
 
+    inline const char * GetField(int index, const char * name);
+
     int LoadShips();
     int LoadCannons();
     int LoadNations();
@@ -525,6 +527,16 @@ struct CANNON_MESSAGE_0E
     int   wtype;                    // +0x34
     float dispers;                  // +0x38
     float rtime;                    // +0x3C
+};
+
+// Typed cursor over the message payload.
+union CANNON_MESSAGE_CURSOR
+{
+    MESSAGE *message;
+    dword *words;
+    float *floats;
+    char *chars;
+    CANNON_VEC3 *vecs;
 };
 
 // Plane engagement record returned by event 2300.
