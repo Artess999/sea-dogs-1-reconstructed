@@ -69,7 +69,7 @@ exist yet, so only the reference side is measured.
 | `Linker` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `Make_Light` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `MAN` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 50/48, 0xa1fe8 77/74, 0xc1c7b 1/0 |
-| `MAP` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
+| `MAP` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 6 | 0x420ff, 0xc1c7b | - | 0x10000 72/63, 0x420ff 1/0, 0xa1fe8 86/78, 0xb1fe8 10/3, 0xb20ff 17/10, 0xc1c7b 3/0, 0xe1c83 19/17 |
 | `Marker` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `MENU` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
 | `MESSAGE_TERMINAL` | COUNT-DIFF | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | 0x10000 76/74, 0xa1fe8 95/82 |
@@ -121,4 +121,4 @@ exist yet, so only the reference side is measured.
 | `WSPOPUP` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 61/51, 0xa1fe8 85/70, 0xc1c7b 2/0 |
 | `XWINDOWS` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `zombi` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 49/48, 0xa1fe8 77/74, 0xc1c7b 1/0 |
-| `ENGINE` | LIB-DIFF | 0x0a/8168, 0x0b/8168 | 10 | 5 | 0x0, 0x606b8, 0xc1c7b, 0x1d227e, 0x252233 | - | 0x00000 5/0, 0x10000 119/43, 0x606b8 1/0, 0xa1fe8 96/43, 0xb1fe8 44/5, 0xc1c7b 6/0, 0xe1c83 25/9, 0x131f62 11/5, 0x1d227e 1/0, 0x252233 5/0 |
+| `ENGINE` | LIB-DIFF | 0x0a/8168, 0x0b/8168 | 10 | 5 | 0x0, 0x606b8, 0xc1c7b, 0x1d227e, 0x252233 | - | 0x00000 5/0, 0x10000 119/43, 0x606b8 1/0, 0xa1fe8 96/43, 0xb1fe8 44/6, 0xc1c7b 6/0, 0xe1c83 25/9, 0x131f62 11/5, 0x1d227e 1/0, 0x252233 5/0 |

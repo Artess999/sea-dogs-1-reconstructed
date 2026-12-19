@@ -6,12 +6,12 @@
 // export root: it reports 1021 bodies / 0 module / 992 library / 29 unknown
 // and classifies the module bodies as library.  The module code range is
 // 0x401000..0x4267df (549 IDA procedures; 0x4267e0 starts the CRT/import
-// thunks).  All 549 reference bodies are marked below; 27 reconstructed
+// thunks).  All 549 reference bodies are marked below; 28 reconstructed
 // bodies (ENGINE_IDF, ENGINE_API_OBJECT/ENGINE_BASE, ENGINE_FONT_MANAGER,
-// ENGINE_CACHE, ENGINE_INI_NAME, ENGINE_MCI_VIDEO constructors/destructors)
-// use symbols that exist in our PDB.  The remaining 522 markers are debt
-// with provisional IDA names (no recompiled counterpart yet), which is why
-// the target stays IN PROGRESS.
+// ENGINE_CACHE, ENGINE_INI_NAME, ENGINE_MCI_VIDEO) use symbols that exist
+// in our PDB.  The remaining 521 markers are debt with provisional IDA
+// names (no recompiled counterpart yet), which is why the target stays
+// IN PROGRESS.
 
 // Module functions (address order).
 
@@ -1662,6 +1662,1072 @@
 // FUNCTION: ENGINE 0x004267C0 SYMBOL
 // sub_4267C0
 
+// Module global objects (logical reference addresses).
+
+// GLOBAL: ENGINE 0x00711F78
+ENGINE_FONT_MANAGER g_fontManager;
+// GLOBAL: ENGINE 0x0077E54C
+ENGINE_IDF g_engineIdf;
+// GLOBAL: ENGINE 0x007C761C
+ENGINE_API_OBJECT g_apiObject;
+// GLOBAL: ENGINE 0x007C8D30
+ENGINE_INI_NAME g_iniName;
+// GLOBAL: ENGINE 0x007C9388
+ENGINE_CACHE g_geometryCache;
+// GLOBAL: ENGINE 0x009A3C70
+ENGINE_MCI_VIDEO g_mciVideo;
+
+// Module string data (350 string globals, reference address order).
+
+// GLOBAL: ENGINE 0x00431240
+char aApiBaseConSend[96];
+
+// GLOBAL: ENGINE 0x004312E8
+char aEngineSpritelo[28];
+
+// GLOBAL: ENGINE 0x0043135C
+char aLongGeometryLo[47];
+
+// GLOBAL: ENGINE 0x004313C8
+char aDeleteentityLo[47];
+
+// GLOBAL: ENGINE 0x004313F8
+char aLayerExecutese[42];
+
+// GLOBAL: ENGINE 0x00431424
+char aLayerProcessme[25];
+
+// GLOBAL: ENGINE 0x00431440
+char aLayerExecuteDw[32];
+
+// GLOBAL: ENGINE 0x00431460
+char aLayerExecuteex[41];
+
+// GLOBAL: ENGINE 0x0043148C
+char aLayerExecuteno[38];
+
+// GLOBAL: ENGINE 0x004314B4
+char aLayerProcessev[79];
+
+// GLOBAL: ENGINE 0x00431504
+char aLayerLinkLongC[42];
+
+// GLOBAL: ENGINE 0x00431530
+char aLayerUnlinkLon[29];
+
+// GLOBAL: ENGINE 0x00431550
+char aLayerBuildChai[37];
+
+// GLOBAL: ENGINE 0x00431578
+char aLayerFindrootL[31];
+
+// GLOBAL: ENGINE 0x00431598
+char aLayerAddChainn[35];
+
+// GLOBAL: ENGINE 0x00431B0C
+char aRemovelightLon_0[38];
+
+// GLOBAL: ENGINE 0x00431B8C
+char aServerHardware[26];
+
+// GLOBAL: ENGINE 0x00431BA8
+char aServerRealize[18];
+
+// GLOBAL: ENGINE 0x00431BBC
+char aServerRealizeC[23];
+
+// GLOBAL: ENGINE 0x00431BD4
+char aServerRealizeL[25];
+
+// GLOBAL: ENGINE 0x00431BF0
+char aServerProcesss[32];
+
+// GLOBAL: ENGINE 0x00431C10
+char aServerProcessm[26];
+
+// GLOBAL: ENGINE 0x00431C2C
+char aExclusiveentit[36];
+
+// GLOBAL: ENGINE 0x00431C50
+char aServerExecuteL[34];
+
+// GLOBAL: ENGINE 0x00431C74
+char aCsoundExecuteD[26];
+
+// GLOBAL: ENGINE 0x00431CCC
+char aEngineCreatete[39];
+
+// GLOBAL: ENGINE 0x00431CF4
+char aEngineCreatete_0[35];
+
+// GLOBAL: ENGINE 0x00431E18
+char ProcName[26];
+
+// GLOBAL: ENGINE 0x00431E34
+char ModuleName[9];
+
+// GLOBAL: ENGINE 0x00431E40
+char Source[6];
+
+// GLOBAL: ENGINE 0x00434080
+char aLoadingSpriteS[19];
+
+// GLOBAL: ENGINE 0x00434094
+char aLoadingSpriteE[43];
+
+// GLOBAL: ENGINE 0x004340C0
+char aCreatingSprite[27];
+
+// GLOBAL: ENGINE 0x004340DC
+char aCreatingSprite_0[44];
+
+// GLOBAL: ENGINE 0x00434124
+char aLoadingMusicS[18];
+
+// GLOBAL: ENGINE 0x00434138
+char aLoadingMusicEr[42];
+
+// GLOBAL: ENGINE 0x00434164
+char aWindowWidth[13];
+
+// GLOBAL: ENGINE 0x00434174
+char aWindowHeight[14];
+
+// GLOBAL: ENGINE 0x00434184
+char aWindowMode[12];
+
+// GLOBAL: ENGINE 0x00434190
+char aDdrawDevice[13];
+
+// GLOBAL: ENGINE 0x004341A0
+char aAntialiasMode[15];
+
+// GLOBAL: ENGINE 0x004341B0
+char aFogMode[9];
+
+// GLOBAL: ENGINE 0x004341BC
+char aSoundOn[9];
+
+// GLOBAL: ENGINE 0x004341C8
+char aEngineIni_0[11];
+
+// GLOBAL: ENGINE 0x004341D4
+char aDxinit_0[7];
+
+// GLOBAL: ENGINE 0x004341DC
+char aD3dOk[7];
+
+// GLOBAL: ENGINE 0x004341E4
+char aD3derrBadmajor[23];
+
+// GLOBAL: ENGINE 0x004341FC
+char aD3derrBadminor[23];
+
+// GLOBAL: ENGINE 0x00434214
+char aD3derrDeviceag[24];
+
+// GLOBAL: ENGINE 0x0043422C
+char aD3derrExecuteC[30];
+
+// GLOBAL: ENGINE 0x0043424C
+char aD3derrExecuteC_0[29];
+
+// GLOBAL: ENGINE 0x0043426C
+char aD3derrExecuteD[30];
+
+// GLOBAL: ENGINE 0x0043428C
+char aD3derrExecuteF[22];
+
+// GLOBAL: ENGINE 0x004342A4
+char aD3derrExecuteL[27];
+
+// GLOBAL: ENGINE 0x004342C0
+char aD3derrExecuteL_0[22];
+
+// GLOBAL: ENGINE 0x004342D8
+char aD3derrExecuteN[26];
+
+// GLOBAL: ENGINE 0x004342F4
+char aD3derrExecuteU[29];
+
+// GLOBAL: ENGINE 0x00434314
+char aD3derrInitfail[18];
+
+// GLOBAL: ENGINE 0x00434328
+char aD3derrInbegin[15];
+
+// GLOBAL: ENGINE 0x00434338
+char aD3derrInvalidD[22];
+
+// GLOBAL: ENGINE 0x00434350
+char aD3derrInvalidc[30];
+
+// GLOBAL: ENGINE 0x00434370
+char aD3derrInvalidp[22];
+
+// GLOBAL: ENGINE 0x00434388
+char aD3derrInvalidp_0[28];
+
+// GLOBAL: ENGINE 0x004343A4
+char aD3derrInvalidr[26];
+
+// GLOBAL: ENGINE 0x004343C0
+char aD3derrInvalidv[25];
+
+// GLOBAL: ENGINE 0x004343DC
+char aD3derrLightSet[24];
+
+// GLOBAL: ENGINE 0x004343F4
+char aD3derrLighthas[24];
+
+// GLOBAL: ENGINE 0x0043440C
+char aD3derrLightnot[30];
+
+// GLOBAL: ENGINE 0x0043442C
+char aD3derrMaterial[30];
+
+// GLOBAL: ENGINE 0x0043444C
+char aD3derrMaterial_0[31];
+
+// GLOBAL: ENGINE 0x0043446C
+char aD3derrMaterial_1[31];
+
+// GLOBAL: ENGINE 0x0043448C
+char aD3derrMaterial_2[31];
+
+// GLOBAL: ENGINE 0x004344AC
+char aD3derrMatrixCr[28];
+
+// GLOBAL: ENGINE 0x004344C8
+char aD3derrMatrixDe[29];
+
+// GLOBAL: ENGINE 0x004344E8
+char aD3derrMatrixGe[29];
+
+// GLOBAL: ENGINE 0x00434508
+char aD3derrMatrixSe[29];
+
+// GLOBAL: ENGINE 0x00434528
+char aD3derrNocurren[25];
+
+// GLOBAL: ENGINE 0x00434544
+char aD3derrNotinbeg[18];
+
+// GLOBAL: ENGINE 0x00434558
+char aD3derrNoviewpo[19];
+
+// GLOBAL: ENGINE 0x0043456C
+char aD3derrSceneBeg[26];
+
+// GLOBAL: ENGINE 0x00434588
+char aD3derrSceneEnd[24];
+
+// GLOBAL: ENGINE 0x004345A0
+char aD3derrSceneInS[22];
+
+// GLOBAL: ENGINE 0x004345B8
+char aD3derrSceneNot[26];
+
+// GLOBAL: ENGINE 0x004345D4
+char aD3derrSetviewp[30];
+
+// GLOBAL: ENGINE 0x004345F4
+char aD3derrSurfacen[26];
+
+// GLOBAL: ENGINE 0x00434610
+char aD3derrTextureB[23];
+
+// GLOBAL: ENGINE 0x00434628
+char aD3derrTextureC[29];
+
+// GLOBAL: ENGINE 0x00434648
+char aD3derrTextureD[30];
+
+// GLOBAL: ENGINE 0x00434668
+char aD3derrTextureG[30];
+
+// GLOBAL: ENGINE 0x00434688
+char aD3derrTextureL[27];
+
+// GLOBAL: ENGINE 0x004346A4
+char aD3derrTextureL_0[27];
+
+// GLOBAL: ENGINE 0x004346C0
+char aD3derrTextureL_1[22];
+
+// GLOBAL: ENGINE 0x004346D8
+char aD3derrTextureN[26];
+
+// GLOBAL: ENGINE 0x004346F4
+char aD3derrTextureN_0[26];
+
+// GLOBAL: ENGINE 0x00434710
+char aD3derrTextureS[27];
+
+// GLOBAL: ENGINE 0x0043472C
+char aD3derrTextureU[29];
+
+// GLOBAL: ENGINE 0x0043474C
+char aD3derrViewport[26];
+
+// GLOBAL: ENGINE 0x00434768
+char aD3derrViewport_0[27];
+
+// GLOBAL: ENGINE 0x00434784
+char aD3derrZbuffNee[32];
+
+// GLOBAL: ENGINE 0x004347A4
+char aD3derrZbuffNee_0[31];
+
+// GLOBAL: ENGINE 0x004347C4
+char aUnknownError[14];
+
+// GLOBAL: ENGINE 0x004347D4
+char aTheRequestComp[35];
+
+// GLOBAL: ENGINE 0x004347F8
+char aTheObjectHasAl[40];
+
+// GLOBAL: ENGINE 0x00434820
+char aADirectdrawcli[130];
+
+// GLOBAL: ENGINE 0x004348A4
+char aASurfaceCannot[58];
+
+// GLOBAL: ENGINE 0x004348E0
+char aASurfaceCannot_0[60];
+
+// GLOBAL: ENGINE 0x0043491C
+char aWindowsCannotC[53];
+
+// GLOBAL: ENGINE 0x00434954
+char aPrimaryAnd3DSu[88];
+
+// GLOBAL: ENGINE 0x004349AC
+char aAccessToThisSu[110];
+
+// GLOBAL: ENGINE 0x00434A1C
+char aAnAttemptToPag_0[125];
+
+// GLOBAL: ENGINE 0x00434A9C
+char aAnAttemptToPag[129];
+
+// GLOBAL: ENGINE 0x00434B20
+char aAnAttemptWasMa_3[113];
+
+// GLOBAL: ENGINE 0x00434B94
+char aNoSourceColorK[52];
+
+// GLOBAL: ENGINE 0x00434BC8
+char aNoSupportIsCur[34];
+
+// GLOBAL: ENGINE 0x00434BEC
+char aADeviceContext[112];
+
+// GLOBAL: ENGINE 0x00434C5C
+char aSurfacesCreate[97];
+
+// GLOBAL: ENGINE 0x00434CC0
+char aADirectdrawObj[87];
+
+// GLOBAL: ENGINE 0x00434D18
+char aAnExceptionWas[70];
+
+// GLOBAL: ENGINE 0x00434D60
+char aAnAttemptWasMa_4[86];
+
+// GLOBAL: ENGINE 0x00434DB8
+char aThereIsAnUndef[38];
+
+// GLOBAL: ENGINE 0x00434DE0
+char aTheHeightOfThe[81];
+
+// GLOBAL: ENGINE 0x00434E34
+char aTheDirectdrawC[139];
+
+// GLOBAL: ENGINE 0x00434EC0
+char aDirectdrawIsPr[120];
+
+// GLOBAL: ENGINE 0x00434F38
+char aTheSurfaceCann[75];
+
+// GLOBAL: ENGINE 0x00434F84
+char aThePrimarySurf[86];
+
+// GLOBAL: ENGINE 0x00434FDC
+char aOneOrMoreOfThe_0[81];
+
+// GLOBAL: ENGINE 0x00435030
+char aDirectdrawDoes_0[53];
+
+// GLOBAL: ENGINE 0x00435068
+char aTheGloballyUni[124];
+
+// GLOBAL: ENGINE 0x004350E4
+char aDirectdrawDoes_1[49];
+
+// GLOBAL: ENGINE 0x00435118
+char aDirectdrawRece[70];
+
+// GLOBAL: ENGINE 0x00435160
+char aOneOrMoreOfThe[66];
+
+// GLOBAL: ENGINE 0x004351A4
+char aThePixelFormat[44];
+
+// GLOBAL: ENGINE 0x004351D0
+char aThePositionOfT[68];
+
+// GLOBAL: ENGINE 0x00435214
+char aTheProvidedRec[37];
+
+// GLOBAL: ENGINE 0x0043523C
+char aTheRequestedOp[91];
+
+// GLOBAL: ENGINE 0x00435298
+char aOneOrMoreSurfa[82];
+
+// GLOBAL: ENGINE 0x004352EC
+char aThereIsMoreDat[70];
+
+// GLOBAL: ENGINE 0x00435334
+char aNo3DHardwareOr[42];
+
+// GLOBAL: ENGINE 0x00435360
+char aNoAlphaAcceler[105];
+
+// GLOBAL: ENGINE 0x004353CC
+char aNoBlitterHardw[33];
+
+// GLOBAL: ENGINE 0x004353F0
+char aNoClipListIsAv[28];
+
+// GLOBAL: ENGINE 0x0043540C
+char aNoDirectdrawcl[64];
+
+// GLOBAL: ENGINE 0x0043544C
+char aTheOperationCa[99];
+
+// GLOBAL: ENGINE 0x004354B0
+char aTheSurfaceDoes[50];
+
+// GLOBAL: ENGINE 0x004354E4
+char aTheOperationCa_0[105];
+
+// GLOBAL: ENGINE 0x00435550
+char aACreateFunctio[96];
+
+// GLOBAL: ENGINE 0x004355B0
+char aNoDcHasEverBee[47];
+
+// GLOBAL: ENGINE 0x004355E0
+char aNoDirectdrawRa[61];
+
+// GLOBAL: ENGINE 0x00435620
+char aHardwareOnlyDi[101];
+
+// GLOBAL: ENGINE 0x00435688
+char aDirectdrawSupp[69];
+
+// GLOBAL: ENGINE 0x004356D0
+char aSoftwareEmulat[38];
+
+// GLOBAL: ENGINE 0x004356F8
+char aTheOperationRe[114];
+
+// GLOBAL: ENGINE 0x0043576C
+char aFlippingVisibl[45];
+
+// GLOBAL: ENGINE 0x0043579C
+char aNoGdiIsPresent[20];
+
+// GLOBAL: ENGINE 0x004357B0
+char aClipperNotific[132];
+
+// GLOBAL: ENGINE 0x00435834
+char aTheOperationCa_8[105];
+
+// GLOBAL: ENGINE 0x004358A0
+char aTheOperationCa_1[92];
+
+// GLOBAL: ENGINE 0x004358FC
+char aAnAttemptWasMa_5[115];
+
+// GLOBAL: ENGINE 0x00435970
+char aTheDeviceDoesN[48];
+
+// GLOBAL: ENGINE 0x004359A0
+char aTheIdirectdraw_0[178];
+
+// GLOBAL: ENGINE 0x00435A54
+char aTheOperationCa_2[90];
+
+// GLOBAL: ENGINE 0x00435AB0
+char aNoPaletteObjec[48];
+
+// GLOBAL: ENGINE 0x00435AE0
+char aThereIsNoHardw[61];
+
+// GLOBAL: ENGINE 0x00435B20
+char aTheOperationCa_3[111];
+
+// GLOBAL: ENGINE 0x00435B90
+char aTheOperationCa_4[91];
+
+// GLOBAL: ENGINE 0x00435BEC
+char aTheOperationCa_5[90];
+
+// GLOBAL: ENGINE 0x00435C48
+char aTheDirectdraws[125];
+
+// GLOBAL: ENGINE 0x00435CC8
+char aTheDirectdraws_0[137];
+
+// GLOBAL: ENGINE 0x00435D54
+char aTheDirectdraws_1[127];
+
+// GLOBAL: ENGINE 0x00435DD4
+char aAnOverlayCompo[59];
+
+// GLOBAL: ENGINE 0x00435E10
+char aTheOperationCa_6[98];
+
+// GLOBAL: ENGINE 0x00435E74
+char aAnAttemptHasBe[68];
+
+// GLOBAL: ENGINE 0x00435EB8
+char aTheRequestedIt[35];
+
+// GLOBAL: ENGINE 0x00435EDC
+char aAnAttemptWasMa[135];
+
+// GLOBAL: ENGINE 0x00435F64
+char aTheSurfaceIsAn[83];
+
+// GLOBAL: ENGINE 0x00435FB8
+char aAnAttemptIsMad[61];
+
+// GLOBAL: ENGINE 0x00435FF8
+char aAnAttemptIsMad_0[77];
+
+// GLOBAL: ENGINE 0x00436048
+char aTheSurfaceBein[56];
+
+// GLOBAL: ENGINE 0x00436080
+char aTheOperationCa_7[118];
+
+// GLOBAL: ENGINE 0x004360F8
+char aTheOperationTo[166];
+
+// GLOBAL: ENGINE 0x004361A0
+char aTheOverlaySurf[125];
+
+// GLOBAL: ENGINE 0x00436220
+char aTheHardwareNee[77];
+
+// GLOBAL: ENGINE 0x00436270
+char aDirectdrawDoes[66];
+
+// GLOBAL: ENGINE 0x004362B4
+char aDirectdrawDoes_2[74];
+
+// GLOBAL: ENGINE 0x00436300
+char aTheHardwareDoe[49];
+
+// GLOBAL: ENGINE 0x00436334
+char aAnAttemptWasMa_0[75];
+
+// GLOBAL: ENGINE 0x00436380
+char aTheIdirectdraw[83];
+
+// GLOBAL: ENGINE 0x004363D4
+char aAccessToThisPa[84];
+
+// GLOBAL: ENGINE 0x00436428
+char aThisProcessHas[53];
+
+// GLOBAL: ENGINE 0x00436460
+char aTheRegionPasse[79];
+
+// GLOBAL: ENGINE 0x004364B0
+char aAnAttemptWasMa_1[93];
+
+// GLOBAL: ENGINE 0x00436510
+char aAnAttemptWasMa_2[105];
+
+// GLOBAL: ENGINE 0x0043657C
+char aAccessToTheSur[83];
+
+// GLOBAL: ENGINE 0x004365D0
+char aAccessToTheSur_0[67];
+
+// GLOBAL: ENGINE 0x00436614
+char aAccessToTheSur_1[191];
+
+// GLOBAL: ENGINE 0x004366D4
+char aTheRequestedSu[40];
+
+// GLOBAL: ENGINE 0x004366FC
+char aTheHeightReque[50];
+
+// GLOBAL: ENGINE 0x00436730
+char aTheSizeRequest[97];
+
+// GLOBAL: ENGINE 0x00436794
+char aTheWidthReques[49];
+
+// GLOBAL: ENGINE 0x004367C8
+char aTheOperationIs[33];
+
+// GLOBAL: ENGINE 0x004367EC
+char aTheFourccForma[61];
+
+// GLOBAL: ENGINE 0x0043682C
+char aTheBitmaskInTh[75];
+
+// GLOBAL: ENGINE 0x00436878
+char aTheDisplayIsCu[50];
+
+// GLOBAL: ENGINE 0x004368AC
+char aAVerticalBlank[34];
+
+// GLOBAL: ENGINE 0x004368D0
+char aTheVideoPortIs[30];
+
+// GLOBAL: ENGINE 0x004368F0
+char aThePreviousBli[101];
+
+// GLOBAL: ENGINE 0x00436958
+char aThisSurfaceCan[77];
+
+// GLOBAL: ENGINE 0x004369A8
+char aTheProvidedRec_0[77];
+
+// GLOBAL: ENGINE 0x004369F8
+char aUnidentifiedEr[19];
+
+// GLOBAL: ENGINE 0x00436A0C
+char aTheRequestComp_0[35];
+
+// GLOBAL: ENGINE 0x00436A30
+char aTheRequestFail[104];
+
+// GLOBAL: ENGINE 0x00436A98
+char aTheObjectIsAlr[36];
+
+// GLOBAL: ENGINE 0x00436ABC
+char aTheSpecifiedWa[45];
+
+// GLOBAL: ENGINE 0x00436AEC
+char aTheBufferMemor[55];
+
+// GLOBAL: ENGINE 0x00436B24
+char aTheControlVolu[83];
+
+// GLOBAL: ENGINE 0x00436B78
+char aAnUndetermined[66];
+
+// GLOBAL: ENGINE 0x00436BBC
+char aThisFunctionIs[66];
+
+// GLOBAL: ENGINE 0x00436C00
+char aAnInvalidParam[60];
+
+// GLOBAL: ENGINE 0x00436C3C
+char aTheObjectDoesN[42];
+
+// GLOBAL: ENGINE 0x00436C68
+char aNoSoundDriverI[39];
+
+// GLOBAL: ENGINE 0x00436C90
+char aTheRequestedCo[47];
+
+// GLOBAL: ENGINE 0x00436CC0
+char aAnotherApplica[87];
+
+// GLOBAL: ENGINE 0x00436D18
+char aTheDirectsound[98];
+
+// GLOBAL: ENGINE 0x00436D7C
+char aTheCallerDoesN[83];
+
+// GLOBAL: ENGINE 0x00436DD0
+char aTheIdirectsoun[127];
+
+// GLOBAL: ENGINE 0x00436E50
+char aTheFunctionCal[52];
+
+// GLOBAL: ENGINE 0x00436E84
+char aUnknownDirectS[27];
+
+// GLOBAL: ENGINE 0x00436EA0
+char aSDD[7];
+
+// GLOBAL: ENGINE 0x00436EAC
+char aEngineErrorMax_0[26];
+
+// GLOBAL: ENGINE 0x00436EDC
+char aCanTOpenTgaFil[21];
+
+// GLOBAL: ENGINE 0x00436EF4
+char aFileIsNotA16Bi[22];
+
+// GLOBAL: ENGINE 0x00436F0C
+char aEngineErrorMax[26];
+
+// GLOBAL: ENGINE 0x00436F28
+char aAttemptToRelea[40];
+
+// GLOBAL: ENGINE 0x00436F50
+char aAttemptToLockS[37];
+
+// GLOBAL: ENGINE 0x00436F78
+char aResourceTextur_0[19];
+
+// GLOBAL: ENGINE 0x00436F8C
+char aCanTOpenTgaFil_0[21];
+
+// GLOBAL: ENGINE 0x00436FB0
+char aPax[5];
+
+// GLOBAL: ENGINE 0x00436FB8
+char aTga[5];
+
+// GLOBAL: ENGINE 0x00436FC0
+char aResourceImages[17];
+
+// GLOBAL: ENGINE 0x00436FD4
+char aLay[5];
+
+// GLOBAL: ENGINE 0x00436FDC
+char aResourceImages_0[17];
+
+// GLOBAL: ENGINE 0x00436FF0
+char aFls[5];
+
+// GLOBAL: ENGINE 0x0043702C
+char aSrD[6];
+
+// GLOBAL: ENGINE 0x00437034
+char aSDD_0[7];
+
+// GLOBAL: ENGINE 0x0043703C
+char aResourceTextur_1[19];
+
+// GLOBAL: ENGINE 0x00437050
+char aResourceModels[17];
+
+// GLOBAL: ENGINE 0x004370A8
+char aCoreModule[12];
+
+// GLOBAL: ENGINE 0x004370B4
+char aWindowWidth_0[13];
+
+// GLOBAL: ENGINE 0x004370C4
+char aWindowHeight_0[14];
+
+// GLOBAL: ENGINE 0x004370D4
+char aWindowMode_0[12];
+
+// GLOBAL: ENGINE 0x004370E0
+char aDdrawDevice_0[13];
+
+// GLOBAL: ENGINE 0x004370F0
+char aAntialiasMode_0[15];
+
+// GLOBAL: ENGINE 0x00437100
+char aSoundOn_0[9];
+
+// GLOBAL: ENGINE 0x0043710C
+char aMusicOn[9];
+
+// GLOBAL: ENGINE 0x0043711C
+char aGamma[6];
+
+// GLOBAL: ENGINE 0x00437124
+char aSoundVol[10];
+
+// GLOBAL: ENGINE 0x00437130
+char aMusicVol[10];
+
+// GLOBAL: ENGINE 0x0043713C
+char aTextureDetail[15];
+
+// GLOBAL: ENGINE 0x0043714C
+char aSystemMonitor[15];
+
+// GLOBAL: ENGINE 0x0043715C
+char aSleepTime[11];
+
+// GLOBAL: ENGINE 0x0043716C
+char aLanguage[9];
+
+// GLOBAL: ENGINE 0x00437178
+char aCore[5];
+
+// GLOBAL: ENGINE 0x00437180
+char aEnglish[8];
+
+// GLOBAL: ENGINE 0x00437188
+char aLayerCreateent[24];
+
+// GLOBAL: ENGINE 0x004371A0
+char aCreatingEntity[25];
+
+// GLOBAL: ENGINE 0x004371BC
+char aEntityDeletedS[41];
+
+// GLOBAL: ENGINE 0x004371E8
+char aEntityDeletedS_0[43];
+
+// GLOBAL: ENGINE 0x00437214
+char aEntityDeletedU[47];
+
+// GLOBAL: ENGINE 0x00437244
+char aLayerTransferM[45];
+
+// GLOBAL: ENGINE 0x00437274
+char aLayerTransferM_0[44];
+
+// GLOBAL: ENGINE 0x004372A0
+char aInvalidEntityP[23];
+
+// GLOBAL: ENGINE 0x004372B8
+char aSSIdDIllegalOp[45];
+
+// GLOBAL: ENGINE 0x004372E8
+char aNone_0[5];
+
+// GLOBAL: ENGINE 0x004372F0
+char aNone[5];
+
+// GLOBAL: ENGINE 0x004372F8
+char aObsoleteFuncti[53];
+
+// GLOBAL: ENGINE 0x00437330
+char aS[2];
+
+// GLOBAL: ENGINE 0x00437334
+char aS_0[2];
+
+// GLOBAL: ENGINE 0x00437338
+char aS_1[2];
+
+// GLOBAL: ENGINE 0x0043733C
+char aInfinityCycle[15];
+
+// GLOBAL: ENGINE 0x0043734C
+char aInfinityCycle_0[15];
+
+// GLOBAL: ENGINE 0x0043735C
+char aInfinityCycle_1[15];
+
+// GLOBAL: ENGINE 0x0043736C
+char aUnknown[8];
+
+// GLOBAL: ENGINE 0x00437374
+char aSEntitySS[21];
+
+// GLOBAL: ENGINE 0x0043738C
+char aSEntitySS_0[21];
+
+// GLOBAL: ENGINE 0x004373A4
+char aRemovelightLon[42];
+
+// GLOBAL: ENGINE 0x004373D8
+char WindowName[14];
+
+// GLOBAL: ENGINE 0x004373E8
+char aAvivideo[9];
+
+// GLOBAL: ENGINE 0x00437410
+char Name[13];
+
+// GLOBAL: ENGINE 0x00437448
+char aEngineIni[11];
+
+// GLOBAL: ENGINE 0x00437454
+char aEnglish_0[8];
+
+// GLOBAL: ENGINE 0x0043745C
+char aResourceWorlds_0[26];
+
+// GLOBAL: ENGINE 0x00437478
+char aResourceWorlds_1[26];
+
+// GLOBAL: ENGINE 0x00437494
+char aBeyondTheLimit[17];
+
+// GLOBAL: ENGINE 0x004374A8
+char aServerAddsyste[63];
+
+// GLOBAL: ENGINE 0x004374E8
+char aDxinit[7];
+
+// GLOBAL: ENGINE 0x004374F0
+char Caption[7];
+
+// GLOBAL: ENGINE 0x004374F8
+char aCursorClf[11];
+
+// GLOBAL: ENGINE 0x00437504
+char aChangeMode[12];
+
+// GLOBAL: ENGINE 0x00437510
+char aDxinit_1[7];
+
+// GLOBAL: ENGINE 0x00437518
+char aDxinit_2[7];
+
+// GLOBAL: ENGINE 0x00437520
+char Type[7];
+
+// GLOBAL: ENGINE 0x00437528
+char aNoCoreS[12];
+
+// GLOBAL: ENGINE 0x00437534
+char aCursorClf_0[11];
+
+// GLOBAL: ENGINE 0x00437540
+char aResourceWorlds[26];
+
+// GLOBAL: ENGINE 0x0043755C
+char aServerInit[15];
+
+// GLOBAL: ENGINE 0x0043756C
+char aLoadingGeometr[21];
+
+// GLOBAL: ENGINE 0x00437584
+char aLoadingTexture[20];
+
+// GLOBAL: ENGINE 0x00437598
+char aBadResourceSNo[28];
+
+// GLOBAL: ENGINE 0x004375B4
+char aLayersCDCloade[93];
+
+// GLOBAL: ENGINE 0x00437614
+char aTexturesTotalC[61];
+
+// GLOBAL: ENGINE 0x00437654
+char aSoundsCDCbuffe[52];
+
+// GLOBAL: ENGINE 0x00437688
+char aSCD_1[10];
+
+// GLOBAL: ENGINE 0x00437694
+char aTopDSleepers[16];
+
+// GLOBAL: ENGINE 0x004376A4
+char aExecute[10];
+
+// GLOBAL: ENGINE 0x004376B0
+char aRealize[10];
+
+// GLOBAL: ENGINE 0x004376BC
+char aSCD[10];
+
+// GLOBAL: ENGINE 0x004376C8
+char aSCD_0[10];
+
+// GLOBAL: ENGINE 0x004376D4
+char aStormEngineVDD[66];
+
+// GLOBAL: ENGINE 0x00437718
+char aCexceptionsSta[19];
+
+// GLOBAL: ENGINE 0x0043772C
+char aStormEngineV16[18];
+
+// GLOBAL: ENGINE 0x00437740
+char aStormEngineVDD_0[24];
+
+// GLOBAL: ENGINE 0x00437758
+char aServerProcesss_0[74];
+
+// GLOBAL: ENGINE 0x004377A4
+char aModules[9];
+
+// GLOBAL: ENGINE 0x004377B8
+char aSD[7];
+
+// GLOBAL: ENGINE 0x004377C0
+char aExceptionServe[41];
+
+// GLOBAL: ENGINE 0x004377EC
+char aServerExecute[18];
+
+// GLOBAL: ENGINE 0x00437800
+char aModules_0[9];
+
+// GLOBAL: ENGINE 0x0043780C
+char aDll[5];
+
+// GLOBAL: ENGINE 0x00437818
+char aLoadingSoundS[18];
+
+// GLOBAL: ENGINE 0x0043782C
+char aLoadingSoundEr[42];
+
+// GLOBAL: ENGINE 0x00437858
+char aResourceSounds[23];
+
+// GLOBAL: ENGINE 0x00437870
+char aResourceSounds_0[25];
+
+// GLOBAL: ENGINE 0x0043788C
+char aRb[3];
+
+// GLOBAL: ENGINE 0x00437890
+char aResourceSounds_1[27];
+
+// GLOBAL: ENGINE 0x004378AC
+char aRb_0[3];
+
+// GLOBAL: ENGINE 0x004378B0
+char aResourceMusicM[26];
+
+// GLOBAL: ENGINE 0x004378CC
+char aResourceMusicS[22];
+
+// GLOBAL: ENGINE 0x004378E4
+char aSTf[7];
+
+// GLOBAL: ENGINE 0x004378EC
+char aResourceTextur[19];
+
+// GLOBAL: ENGINE 0x00437904
+char Format[27];
+
+// GLOBAL: ENGINE 0x00437928
+char aResourceSystem[17];
+
+// GLOBAL: ENGINE 0x0043793C
+char aLay_0[5];
+
+// GLOBAL: ENGINE 0x00437944
+char aResourceSystem_0[17];
+
+// GLOBAL: ENGINE 0x00437958
+char aFlt[5];
+
+// GLOBAL: ENGINE 0x00437964
+char aShot0000Tga[13];
+
+// GLOBAL: ENGINE 0x0043798C
+char FileName[10];
+
+// GLOBAL: ENGINE 0x00437998
+char aTraceLog_0[10];
+
+// GLOBAL: ENGINE 0x004379A4
+char String2[2];
+
+// GLOBAL: ENGINE 0x004379B0
+char aLuK[6];
+
+// GLOBAL: ENGINE 0x004379D8
+char aAvtypeInfo[16];
 // CRT / import thunks and library bodies (>= 0x4267e0).  --nolib excludes
 // them; the entry row is auto-paired by reccmp.
 

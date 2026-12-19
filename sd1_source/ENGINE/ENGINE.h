@@ -173,7 +173,7 @@ public:
     dword m_unk_008[0x14];          // +0x008 .. +0x057
     HWND m_hwnd;                    // +0x058
     char m_errorText[0x100];        // +0x05C .. +0x15B
-    dword m_unk_15C[0x100];         // +0x15C .. (tail not used by first methods)
+    byte m_pad_15C[4];              // +0x15C .. +0x15F
 };
 
 #endif
