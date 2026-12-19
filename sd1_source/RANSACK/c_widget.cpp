@@ -73,6 +73,18 @@ RansackControl::~RansackControl()
 {
 }
 
+Ransack2D::~Ransack2D()
+{
+    for (int i = 0; i < m_widgetCount; ++i)
+    {
+        if (m_widgets[i])
+            delete m_widgets[i];
+    }
+    m_active = -1;
+    m_widgetCount = 0;
+    m_mouseDown = 0;
+}
+
 // ---------------------------------------------------------------------------
 // RansackButton
 // ---------------------------------------------------------------------------
@@ -90,13 +102,10 @@ RansackButton::RansackButton(void * owner)
 }
 
 // 0x1000AA70
-int RansackButton::Setup(int a2, int * rect, int a4, int a5, int a6, int a7)
+int RansackButton::Setup(int a2, RECT * rect, int a4, int a5, int a6, int a7)
 {
     m_1C = a2;
-    m_rect.left = rect[0];
-    m_rect.top = rect[1];
-    m_rect.right = rect[2];
-    m_rect.bottom = rect[3];
+    m_rect = *rect;
     m_28 = a5;
     m_20 = a4;
     m_44 = a7;
@@ -240,7 +249,7 @@ int RansackButton::Process(POINT * pt, int msg, int wParam, int lParam)
         m_dragging = 1;
         if (dword_1001C0AC)
         {
-            RansackSoundInterface * sound = (RansackSoundInterface *)dword_1001C0AC;
+            RansackSoundInterface * sound = reinterpret_cast<RansackSoundInterface *>(dword_1001C0AC);
             sound->Play(m_title, 0, 0);
         }
         Process(pt, 512, wParam, lParam);

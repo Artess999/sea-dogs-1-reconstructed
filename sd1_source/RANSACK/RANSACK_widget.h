@@ -59,7 +59,7 @@ class RansackButton : public RansackControl
 {
 public:
     RansackButton(void * owner);
-    int Setup(int a2, int * rect, int a4, int a5, int a6, int a7);
+    int Setup(int a2, RECT * rect, int a4, int a5, int a6, int a7);
 
     virtual void GetCallback();                           // slot 1  0x1000AAC0
     virtual int Process(POINT * pt, int a3, int a4, int a5); // slot 2 0x1000ABB0

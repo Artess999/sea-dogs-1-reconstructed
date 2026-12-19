@@ -5,12 +5,11 @@
 // 0x10002980: reads a "%d,..." layout key and queries three image handles.
 int __fastcall RansackSyncLayoutRect(const char * app, const char * key, int)
 {
-    char * text = lpFileName->GetKey(app, key);
     int id;
     int x2;
     int y2;
     int x1;
-    sscanf(text, "%d,%d,%d,%d", &id, &x1, &y2, &x2);
+    sscanf(lpFileName->GetKey(app, key), "%d,%d,%d,%d", &id, &x1, &y2, &x2);
     RECT rcA;
     RECT rcB;
     RECT rcC;

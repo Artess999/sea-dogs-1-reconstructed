@@ -80,15 +80,13 @@ int RansackEditBox::SetScrollPos(int a2)
         m_scrollPos = max;
     int page = m_pageSize;
     int range = max - min;
-    bool v7 = (range <= page);
     if (range >= page)
     {
         int limit = max - page;
         if (m_scrollPos >= limit)
             m_scrollPos = limit;
-        v7 = (range <= page);
     }
-    if (v7)
+    if (range <= page)
         m_scrollPos = min;
     if (m_scrollPos != old)
         m_dirty = 1;

@@ -153,6 +153,6 @@ public:
 
 // Reference 0x10004C80: find the world ship record whose filename matches
 // the game ship object's filename string at +0x4F8.  Uses dword_1001A894.
-int RansackFindShipIndex(const void * shipObject);
+int __fastcall RansackFindShipIndex(const void * shipObject);
 
 #endif

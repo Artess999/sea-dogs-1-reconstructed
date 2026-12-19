@@ -304,26 +304,23 @@ int RansackTransfer::Create()
 RansackFont * RansackTransfer::Render()
 {
     RansackTextPanel * panel = m_editShipTovars;
+    RECT rc = {0, 0, 0, 0};
+    int outWidth = 0;
+    int outHeight = 0;
     ArgList->m_hasAvg = 1;
     ArgList->m_avgR = 160;
     ArgList->m_avgG = 129;
     ArgList->m_avgB = 95;
-    int outWidth = 0;
-    int outHeight = 0;
     RansackMeasureText(ArgList, panel->m_fontName, panel->m_fontSize, 1,
                        aWicked_0, &outWidth, &outHeight);
-    RECT rc;
-    rc.left = 0;
-    rc.top = 0;
     rc.right = (LONG)(flt_1001BCAC * 800.0f);
     rc.bottom = (LONG)(outHeight * (m_itemCount + 1));
     if (m_titleSurface >= 0)
         dword_1001C040->v08((dword)m_titleSurface);
     m_titleSurface = (int)dword_1001C040->v02(&rc);
-    int count = m_itemCount;
-    if (count > 0)
+    if (m_itemCount > 0)
     {
-        for (int i = 0; i < count; ++i)
+        for (int i = 0; i < m_itemCount; ++i)
         {
             int rowY = outHeight * i;
             RansackDrawText(ArgList, panel->m_fontName, panel->m_fontSize,
@@ -594,10 +591,8 @@ int RansackTransfer::AdjustItem(int amount, int itemIndex)
                     for (int i = 0; i < itemCount; ++i)
                     {
                         if (m_items[i].m_type == 1)
-                            total = (int)((double)m_items[i].m_weight *
-                                              (double)ownShip->m_goods[i] *
-                                              0.050000001 +
-                                          (double)total);
+                            total = (int)((float)m_items[i].m_weight *
+                                    ownShip->m_goods[i] * 0.05f + total);
                         else
                             total = ownShip->m_goods[i] *
                                         m_items[i].m_weight +
@@ -628,10 +623,8 @@ int RansackTransfer::AdjustItem(int amount, int itemIndex)
                     for (int i = 0; i < itemCount; ++i)
                     {
                         if (m_items[i].m_type == 1)
-                            total = (int)((double)m_items[i].m_weight *
-                                              (double)shopShip->m_goods[i] *
-                                              0.050000001 +
-                                          (double)total);
+                            total = (int)((float)m_items[i].m_weight *
+                                    shopShip->m_goods[i] * 0.05f + total);
                         else
                             total = shopShip->m_goods[i] *
                                         m_items[i].m_weight +
@@ -664,9 +657,8 @@ int RansackTransfer::AdjustItem(int amount, int itemIndex)
     for (int i = 0; i < itemCount; ++i)
     {
         if (m_items[i].m_type == 1)
-            total = (int)((double)m_items[i].m_weight *
-                              (double)ownShip->m_goods[i] * 0.050000001 +
-                          (double)total);
+            total = (int)((float)m_items[i].m_weight *
+                                    ownShip->m_goods[i] * 0.05f + total);
         else
             total = ownShip->m_goods[i] * m_items[i].m_weight + total;
     }
@@ -678,9 +670,8 @@ int RansackTransfer::AdjustItem(int amount, int itemIndex)
     for (int j = 0; j < itemCount; ++j)
     {
         if (m_items[j].m_type == 1)
-            total = (int)((double)m_items[j].m_weight *
-                              (double)shopShip->m_goods[j] * 0.050000001 +
-                          (double)total);
+            total = (int)((float)m_items[j].m_weight *
+                                    shopShip->m_goods[j] * 0.05f + total);
         else
             total = shopShip->m_goods[j] * m_items[j].m_weight + total;
     }
@@ -693,15 +684,14 @@ int RansackTransfer::AdjustItem(int amount, int itemIndex)
 int __fastcall RansackTransferButtonNotify(RansackButton * button,
                                            RansackTransfer * transfer)
 {
-    int dragStep = button->m_dragStep;
     BOOL clicked = button->m_24 == 1;
+    int dragStep = button->m_dragStep;
     button->m_dragStep = 0;
     button->m_24 = 0;
-    RANSACK_BUTTON_STATE * state =
-        reinterpret_cast<RANSACK_BUTTON_STATE *>(button);
-    RansackBlitImage((int)transfer->m_008,
-                     (int)state->surfaces[button->m_20],
-                     button->m_rect.left, button->m_rect.top, 1);
+    RansackBlitImage(
+        (int)transfer->m_008,
+        (int)reinterpret_cast<RANSACK_BUTTON_STATE *>(button)->surfaces[button->m_20],
+        button->m_rect.left, button->m_rect.top, 1);
     transfer->m_hover = -1;
     if (button->m_20 == 1)
     {
@@ -715,7 +705,7 @@ int __fastcall RansackTransferButtonNotify(RansackButton * button,
         switch (button->m_1C)
         {
         case 0:
-            RansackSwitchScreen(15);
+            result = RansackSwitchScreen(15);
             break;
         case 1:
             result = transfer->AdjustItem(dragStep, transfer->m_selectedIndex);
@@ -727,7 +717,7 @@ int __fastcall RansackTransferButtonNotify(RansackButton * button,
             transfer->m_038 = 1;
             return result;
         case 5:
-            RansackSwitchScreen(15);
+            result = RansackSwitchScreen(15);
             break;
         case 7:
             result = (int)dword_10018218;
@@ -751,10 +741,8 @@ int __fastcall RansackTransferButtonNotify(RansackButton * button,
                         {
                             if (transfer->m_items[i].m_type == 1)
                                 total = (int)(
-                                    (double)transfer->m_items[i].m_weight *
-                                        (double)ownShip->m_goods[i] *
-                                        0.050000001 +
-                                    (double)total);
+                                    (float)transfer->m_items[i].m_weight *
+                                    ownShip->m_goods[i] * 0.05f + total);
                             else
                                 total =
                                     ownShip->m_goods[i] *
@@ -782,12 +770,11 @@ int __fastcall RansackTransferButtonNotify(RansackButton * button,
         case 10:
             if (dragStep > 0)
             {
-                int n = dragStep;
                 do
                 {
                     result = transfer->Input(256, 38, 0);
                 }
-                while (--n);
+                while (--dragStep);
                 transfer->m_038 = 1;
                 return result;
             }
@@ -796,12 +783,11 @@ int __fastcall RansackTransferButtonNotify(RansackButton * button,
         case 11:
             if (dragStep > 0)
             {
-                int n = dragStep;
                 do
                 {
                     result = transfer->Input(256, 40, 0);
                 }
-                while (--n);
+                while (--dragStep);
                 transfer->m_038 = 1;
                 return result;
             }
@@ -829,27 +815,33 @@ int __fastcall RansackTransferEditNotify(RansackTextPanel * panel,
     int visible = panel->m_visibleLines;
     if (lines > visible)
         lines = visible;
-    int yOffset = (int)((double)(panel->m_rect.bottom - lineHeight * lines -
-                                 top) * 0.5);
+    int yOffset = (int)((panel->m_rect.bottom - lineHeight * lines - top) *
+                        0.5f);
     int result = yOffset;
-    int startLine = panel->m_topLine;
-    int endLine = startLine + visible;
-    for (int i = startLine; i < endLine; ++i)
+    int lineIndex = panel->m_topLine;
+    if (lineIndex < panel->m_topLine + panel->m_visibleLines)
     {
-        if (i < panel->m_lineCount)
+        do
         {
-            RANSACK_LINE * line = &panel->m_lines[i];
-            char destination[256];
-            strncpy(destination, line->start, line->count);
-            destination[line->count] = 0;
-            int x = (int)((double)(panel->m_rect.left +
-                                   panel->m_rect.right) * 0.5);
-            int y = top + yOffset + lineHeight * (i - startLine);
-            RansackDrawText(ArgList, panel->m_fontName, panel->m_fontSize,
-                            (int)transfer->m_008, x, y, 1, 1,
-                            panel->m_color, aS_4, destination);
+            if (lineIndex < panel->m_lineCount)
+            {
+                RANSACK_LINE * line = &panel->m_lines[lineIndex];
+                char destination[256];
+                strncpy(destination, line->start, line->count);
+                destination[line->count] = 0;
+                int x = (int)((panel->m_rect.left + panel->m_rect.right) *
+                              0.5f);
+                int y = top + yOffset +
+                        lineHeight * (lineIndex - panel->m_topLine);
+                RansackDrawText(ArgList, panel->m_fontName,
+                                panel->m_fontSize, (int)transfer->m_008,
+                                x, y, 1, 1, panel->m_color, aS_4,
+                                destination);
+            }
+            ++lineIndex;
+            result = panel->m_topLine + panel->m_visibleLines;
         }
-        result = panel->m_topLine + panel->m_visibleLines;
+        while (lineIndex < result);
     }
     return result;
 }
@@ -869,25 +861,31 @@ int __fastcall RansackTransferShipDescNotify(RansackTextPanel * panel,
     int visible = panel->m_visibleLines;
     if (lines > visible)
         lines = visible;
-    int yOffset = (int)((double)(panel->m_rect.bottom - lineHeight * lines -
-                                 top) * 0.5);
+    int yOffset = (int)((panel->m_rect.bottom - lineHeight * lines - top) *
+                        0.5f);
     int result = yOffset;
-    int startLine = panel->m_topLine;
-    int endLine = startLine + visible;
-    for (int i = startLine; i < endLine; ++i)
+    int lineIndex = panel->m_topLine;
+    if (lineIndex < panel->m_topLine + panel->m_visibleLines)
     {
-        if (i < panel->m_lineCount)
+        do
         {
-            RANSACK_LINE * line = &panel->m_lines[i];
-            char destination[256];
-            strncpy(destination, line->start, line->count);
-            destination[line->count] = 0;
-            int y = top + yOffset + lineHeight * (i - startLine);
-            RansackDrawText(ArgList, panel->m_fontName, panel->m_fontSize,
-                            (int)transfer->m_008, panel->m_rect.left, y,
-                            0, 1, panel->m_color, aS_5, destination);
+            if (lineIndex < panel->m_lineCount)
+            {
+                RANSACK_LINE * line = &panel->m_lines[lineIndex];
+                char destination[256];
+                strncpy(destination, line->start, line->count);
+                destination[line->count] = 0;
+                int y = top + yOffset +
+                        lineHeight * (lineIndex - panel->m_topLine);
+                RansackDrawText(ArgList, panel->m_fontName,
+                                panel->m_fontSize, (int)transfer->m_008,
+                                panel->m_rect.left, y, 0, 1,
+                                panel->m_color, aS_5, destination);
+            }
+            ++lineIndex;
+            result = panel->m_topLine + panel->m_visibleLines;
         }
-        result = panel->m_topLine + panel->m_visibleLines;
+        while (lineIndex < result);
     }
     return result;
 }
@@ -907,25 +905,30 @@ int __fastcall RansackTransferShopDescNotify(RansackTextPanel * panel,
     int visible = panel->m_visibleLines;
     if (lines > visible)
         lines = visible;
-    int yOffset = (int)((double)(panel->m_rect.bottom - lineHeight * lines -
-                                 top) * 0.5);
+    int yOffset = (int)((panel->m_rect.bottom - lineHeight * lines - top) *
+                        0.5f);
     int result = panel->m_topLine + visible;
-    int startLine = panel->m_topLine;
-    int endLine = startLine + visible;
-    for (int i = startLine; i < endLine; ++i)
+    int lineIndex = panel->m_topLine;
+    if (lineIndex < panel->m_topLine + panel->m_visibleLines)
     {
-        if (i < panel->m_lineCount)
+        do
         {
-            RANSACK_LINE * line = &panel->m_lines[i];
-            char destination[256];
-            strncpy(destination, line->start, line->count);
-            destination[line->count] = 0;
-            int y = top + yOffset + lineHeight * (i - startLine);
-            result = (int)RansackDrawText(
-                ArgList, panel->m_fontName, panel->m_fontSize,
-                (int)transfer->m_008, panel->m_rect.right, y, 2, 1,
-                panel->m_color, aS_6, destination);
+            if (lineIndex < panel->m_lineCount)
+            {
+                RANSACK_LINE * line = &panel->m_lines[lineIndex];
+                char destination[256];
+                strncpy(destination, line->start, line->count);
+                destination[line->count] = 0;
+                int y = top + yOffset +
+                        lineHeight * (lineIndex - panel->m_topLine);
+                result = (int)RansackDrawText(
+                    ArgList, panel->m_fontName, panel->m_fontSize,
+                    (int)transfer->m_008, panel->m_rect.right, y, 2, 1,
+                    panel->m_color, aS_6, destination);
+            }
+            ++lineIndex;
         }
+        while (lineIndex < panel->m_topLine + panel->m_visibleLines);
     }
     return result;
 }
@@ -933,26 +936,6 @@ int __fastcall RansackTransferShopDescNotify(RansackTextPanel * panel,
 // 0x1000A7A0
 void __fastcall RansackNullSub1(void *)
 {
-}
-
-// 0x1000A7B0
-int RansackTransfer::SelectItem(int index)
-{
-    int result = m_selectionLocked;
-    if (result < 0)
-    {
-        m_selectedIndex = index;
-        RenderList();
-        m_editDesc->SetText(m_items[index].m_description);
-        char Buffer[256];
-        sprintf(Buffer, m_typeFormats[m_items[index].m_type],
-                m_items[index].m_params[0], m_items[index].m_params[1],
-                m_items[index].m_params[2], m_items[index].m_params[3],
-                m_items[index].m_params[4]);
-        result = m_editChars->SetText(Buffer);
-        m_038 = 1;
-    }
-    return result;
 }
 
 // 0x1000A870
@@ -1016,9 +999,8 @@ int RansackTransfer::Show()
     for (int i = 0; i < itemCount; ++i)
     {
         if (m_items[i].m_type == 1)
-            total = (int)((double)m_items[i].m_weight *
-                              (double)ownShip->m_goods[i] * 0.050000001 +
-                          (double)total);
+            total = (int)((float)m_items[i].m_weight *
+                                    ownShip->m_goods[i] * 0.05f + total);
         else
             total = ownShip->m_goods[i] * m_items[i].m_weight + total;
     }
@@ -1030,9 +1012,8 @@ int RansackTransfer::Show()
     for (int j = 0; j < itemCount; ++j)
     {
         if (m_items[j].m_type == 1)
-            total = (int)((double)m_items[j].m_weight *
-                              (double)shopShip->m_goods[j] * 0.050000001 +
-                          (double)total);
+            total = (int)((float)m_items[j].m_weight *
+                                    shopShip->m_goods[j] * 0.05f + total);
         else
             total = shopShip->m_goods[j] * m_items[j].m_weight + total;
     }
@@ -1067,9 +1048,8 @@ int RansackTransfer::Update()
         for (int i = 0; i < itemCount; ++i)
         {
             if (m_items[i].m_type == 1)
-                total = (int)((double)m_items[i].m_weight *
-                                  (double)ownShip->m_goods[i] * 0.050000001 +
-                              (double)total);
+                total = (int)((float)m_items[i].m_weight *
+                                    ownShip->m_goods[i] * 0.05f + total);
             else
                 total = ownShip->m_goods[i] * m_items[i].m_weight + total;
         }
@@ -1081,10 +1061,8 @@ int RansackTransfer::Update()
         for (int j = 0; j < itemCount; ++j)
         {
             if (m_items[j].m_type == 1)
-                total = (int)((double)m_items[j].m_weight *
-                                  (double)shopShip->m_goods[j] *
-                                  0.050000001 +
-                              (double)total);
+                total = (int)((float)m_items[j].m_weight *
+                                    shopShip->m_goods[j] * 0.05f + total);
             else
                 total = shopShip->m_goods[j] * m_items[j].m_weight + total;
         }

@@ -18,7 +18,7 @@ RansackFont::RansackFont(RANSACK_API * api, RANSACK_API2D *)
     rc.bottom = 5;
 
     m_api = api;
-    m_api2d = (RANSACK_API2D *)api->v59(api->v50(1));
+    m_api2d = reinterpret_cast<RANSACK_API2D *>(api->v59(api->v50(1)));
     if (m_api && m_api2d)
     {
         m_path = new RansackPath(aFontsIni, aResourceIni, byte_1001C104);
@@ -62,7 +62,8 @@ int RansackFont::GetFont(char * faceName, int size)
     char pszFaceName[256];
     strcpy(pszFaceName, faceName);
 
-    RANSACK_GAME_INFO * info = (RANSACK_GAME_INFO *)m_api->v31();
+    RANSACK_GAME_INFO * info =
+        reinterpret_cast<RANSACK_GAME_INFO *>(m_api->v31());
     if (info)
     {
         sscanf(m_path->GetKey(info->m_name, faceName), aFDDS, &v22, &cWeight,
@@ -131,13 +132,7 @@ int * RansackFont::MeasureFont(int fontId, const char * str,
     for (unsigned int i = 0; i < strlen(str); ++i)
     {
         unsigned char c = (unsigned char)str[i];
-        int cx;
-        if (c < 251)
-            cx = m_fonts[fontId].glyphs[c].cx;
-        else if (fontId < 195)
-            cx = m_fonts[fontId + 1].wrap[c - 251].cx;
-        else
-            cx = m_tail.wrap[c - 251].cx;
+        int cx = m_fonts[fontId].glyphs[c].cx;
         width += abs(cx);
     }
     if (outWidth)
@@ -158,13 +153,7 @@ int * RansackFont::MeasureText(char * faceName, int size, int,
     for (unsigned int i = 0; i < strlen(chars); ++i)
     {
         unsigned char c = (unsigned char)chars[i];
-        int cx;
-        if (c < 251)
-            cx = m_fonts[fontId].glyphs[c].cx;
-        else if (fontId < 195)
-            cx = m_fonts[fontId + 1].wrap[c - 251].cx;
-        else
-            cx = m_tail.wrap[c - 251].cx;
+        int cx = m_fonts[fontId].glyphs[c].cx;
         width += abs(cx);
     }
     if (outWidth)
@@ -378,13 +367,13 @@ long __cdecl RansackDrawText(RansackFont * font, char * face, int size,
                     v25 = flags & 1;
                     if (v25 != 0)
                     {
-                        OffsetRect(&rc, (LONG)((double)x - (double)v20.right * 0.5), 0);
+                        OffsetRect(&rc, (LONG)(x - v20.right * 0.5f), 0);
                         v16 = 1;
                     }
                     v27 = flags & 4;
                     if (v27 != 0)
                     {
-                        OffsetRect(&rc, 0, (LONG)((double)y - (double)v20.bottom * 0.5));
+                        OffsetRect(&rc, 0, (LONG)(y - v20.bottom * 0.5f));
                         h = 1;
                     }
                     v23 = flags & 2;
@@ -418,9 +407,9 @@ long __cdecl RansackDrawText(RansackFont * font, char * face, int size,
                     v15 = y;
                     v17 = x;
                     if (v25)
-                        v17 = (LONG)((double)x - (double)v20.right * 0.5);
+                        v17 = (LONG)(x - v20.right * 0.5f);
                     if (v27)
-                        v15 = (LONG)((double)y - (double)v20.bottom * 0.5);
+                        v15 = (LONG)(y - v20.bottom * 0.5f);
                     if (v23)
                         v17 -= v20.right;
                     if (v29)

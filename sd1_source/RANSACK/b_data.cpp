@@ -282,18 +282,17 @@ void RansackWorld::CheckAll()
         OutputDebugStringA(aErrorCheckIsla);
 }
 
-int RansackFindShipIndex(const void * shipObject)
+int __fastcall RansackFindShipIndex(const void * shipObject)
 {
     if (!shipObject)
         return -1;
-    RansackWorld * world = dword_1001A894;
-    if (world->m_shipCount <= 0)
+    if (dword_1001A894->m_shipCount <= 0)
         return -1;
     const RANSACK_SHIP_MODEL_REF * ship =
-        (const RANSACK_SHIP_MODEL_REF *)shipObject;
-    for (int i = 0; i < world->m_shipCount; ++i)
+        reinterpret_cast<const RANSACK_SHIP_MODEL_REF *>(shipObject);
+    for (int i = 0; i < dword_1001A894->m_shipCount; ++i)
     {
-        if (!_strcmpi(world->m_ships[i].filename, ship->filename))
+        if (!_strcmpi(dword_1001A894->m_ships[i].filename, ship->filename))
             return i;
     }
     return -1;

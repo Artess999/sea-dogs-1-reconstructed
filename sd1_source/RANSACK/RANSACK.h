@@ -150,8 +150,13 @@ struct RANSACK_DISPATCH
     RANSACK_DISPATCH_TABLE * table;
 };
 
-#define RANSACK_EVENT_OF(iface) \
-    (((RANSACK_DISPATCH *)(iface))->table->event)
+typedef dword (__cdecl *RANSACK_EVENT_FN)(void * api, dword cmd, dword a,
+                                         dword b, char * fmt, ...);
+
+inline RANSACK_EVENT_FN RansackEventOf(RANSACK_DISPATCH * iface)
+{
+    return iface->table->event;
+}
 
 // RANSACK game/player/ship objects accessed by the screens.  Only fields the
 // module touches are named; the rest is typed padding.
@@ -182,6 +187,14 @@ struct RANSACK_UI_MANAGER
 {
     RANSACK_UI_MANAGER();
     ~RANSACK_UI_MANAGER();
+    void UiAdd(void * widget);        // 0x1000EBF0
+    int  UiRemove(void * widget);     // 0x1000EC70
+    int  UiUpdate();                  // 0x1000ECF0
+    int  UiMouseMove(int a2);         // 0x1000EDD0
+    int  UiNotify(int a2);            // 0x1000EEA0
+    void UiBringToFront(int index);   // 0x1000EEE0
+    int  UiDispatch(int event, int a3, int a4); // 0x1000EF50
+
     void * widgets[16];   // +0x00 .. +0x3F
     dword field_40;       // +0x40
     int   count;          // +0x44

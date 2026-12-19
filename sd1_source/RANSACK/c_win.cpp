@@ -75,19 +75,19 @@ int RansackWindow::Create()
         (int)RansackWindowEditNotify, (int)this, m_2d);
     RansackCreateButton(aMessagebox_2, aLbYes, -1, 0, 0, 15,
                         (int)RansackWindowButtonNotify, (int)this,
-                        (char *)&m_slots[0], m_2d);
+                        reinterpret_cast<char *>(&m_slots[0]), m_2d);
     RansackCreateButton(aMessagebox_3, aLbOk, -1, 2, 0, 15,
                         (int)RansackWindowButtonNotify, (int)this,
-                        (char *)&m_slots[2], m_2d);
+                        reinterpret_cast<char *>(&m_slots[2]), m_2d);
     RansackCreateButton(aMessagebox_4, aLbNo, -1, 1, 0, 15,
                         (int)RansackWindowButtonNotify, (int)this,
-                        (char *)&m_slots[1], m_2d);
+                        reinterpret_cast<char *>(&m_slots[1]), m_2d);
     RansackCreateButton(aMessagebox_5, aLbCancel, -1, 3, 0, 15,
                         (int)RansackWindowButtonNotify, (int)this,
-                        (char *)&m_slots[3], m_2d);
+                        reinterpret_cast<char *>(&m_slots[3]), m_2d);
     int result = RansackCreateButton(aMessagebox_6, aLbRetry, -1, 4, 0, 15,
                                      (int)RansackWindowButtonNotify, (int)this,
-                                     (char *)&m_slots[4], m_2d);
+                                     reinterpret_cast<char *>(&m_slots[4]), m_2d);
     m_buttonCount = 0;
     return result;
 }
@@ -222,7 +222,7 @@ int RansackWindow::OpenDialog(int a2, char * source, int a4, int a5, int a6)
 {
     m_callbackData = (dword)a4;
     m_buttonCount = 0;
-    RansackUiAdd(&unk_1001A840, this);
+    unk_1001A840.UiAdd(this);
     m_dialogFlags = (dword)a5;
     if (m_dialogFlags & 1)
         m_buttonOrder[m_buttonCount++] = 0;
@@ -235,8 +235,8 @@ int RansackWindow::OpenDialog(int a2, char * source, int a4, int a5, int a6)
     if (m_dialogFlags & 0x10)
         m_buttonOrder[m_buttonCount++] = 4;
 
-    int x = (int)(flt_1001BCAC * 400.0 -
-                  (double)(130 * m_buttonCount - 130) * 0.5);
+    int x = (int)(flt_1001BCAC * 400.0f -
+                  (130 * m_buttonCount - 130) * 0.5f);
     m_currentButton = 0;
     RansackBlitImage(m_004, a2, 0, 0, 0);
     RansackBlitRect(m_004, m_994, &m_frameRect, 0);
@@ -251,35 +251,35 @@ int RansackWindow::OpenDialog(int a2, char * source, int a4, int a5, int a6)
     {
         RansackButton * button = m_slots[0].m_widget;
         button->SetActive(1);
-        button->OffsetPosition((int)((double)x - 65.0), button->m_rect.top);
+        button->OffsetPosition((int)(x - 65.0f), button->m_rect.top);
         x += 130;
     }
     if (m_dialogFlags & 4)
     {
         RansackButton * button = m_slots[2].m_widget;
         button->SetActive(1);
-        button->OffsetPosition((int)((double)x - 65.0), button->m_rect.top);
+        button->OffsetPosition((int)(x - 65.0f), button->m_rect.top);
         x += 130;
     }
     if (m_dialogFlags & 0x10)
     {
         RansackButton * button = m_slots[4].m_widget;
         button->SetActive(1);
-        button->OffsetPosition((int)((double)x - 65.0), button->m_rect.top);
+        button->OffsetPosition((int)(x - 65.0f), button->m_rect.top);
         x += 130;
     }
     if (m_dialogFlags & 2)
     {
         RansackButton * button = m_slots[1].m_widget;
         button->SetActive(1);
-        button->OffsetPosition((int)((double)x - 65.0), button->m_rect.top);
+        button->OffsetPosition((int)(x - 65.0f), button->m_rect.top);
         x += 130;
     }
     if (m_dialogFlags & 8)
     {
         RansackButton * button = m_slots[3].m_widget;
         button->SetActive(1);
-        button->OffsetPosition((int)((double)x - 65.0), button->m_rect.top);
+        button->OffsetPosition((int)(x - 65.0f), button->m_rect.top);
     }
 
     RansackButton * current =
@@ -311,42 +311,43 @@ int __fastcall RansackWindowButtonNotify(RansackButton * button,
             }
         }
     }
-    int id = button->m_1C;
     RansackBlitImage(win->m_008,
-                     win->m_slots[id].m_surfaces[state],
+                     win->m_slots[button->m_1C].m_surfaces[state],
                      button->m_rect.left,
                      button->m_rect.top,
                      1);
     int result = clicked;
     if (clicked)
     {
-        dword mask = 0;
         switch (button->m_1C)
         {
         case 0:
-            mask = 1;
+            if (win->m_callback)
+                win->m_callback(win->m_callbackData, 1);
+            result = unk_1001A840.UiRemove(win);
             break;
         case 1:
-            mask = 2;
+            if (win->m_callback)
+                win->m_callback(win->m_callbackData, 2);
+            result = unk_1001A840.UiRemove(win);
             break;
         case 2:
-            mask = 4;
+            if (win->m_callback)
+                win->m_callback(win->m_callbackData, 4);
+            result = unk_1001A840.UiRemove(win);
             break;
         case 3:
-            mask = 8;
+            if (win->m_callback)
+                win->m_callback(win->m_callbackData, 8);
+            result = unk_1001A840.UiRemove(win);
             break;
         case 4:
-            mask = 16;
+            if (win->m_callback)
+                win->m_callback(win->m_callbackData, 16);
+            result = unk_1001A840.UiRemove(win);
             break;
         default:
             break;
-        }
-        if (mask != 0)
-        {
-            RANSACK_WINDOW_CALLBACK callback = win->m_callback;
-            if (callback)
-                callback(win->m_callbackData, mask);
-            result = RansackUiRemove(&unk_1001A840, win);
         }
     }
     win->m_038 = 1;
@@ -363,8 +364,8 @@ int __fastcall RansackWindowEditNotify(RansackTextPanel * edit,
     int top = edit->m_rect.top;
     RansackMeasureText(ArgList, edit->m_fontName, edit->m_fontSize, 1,
                        aAbcd, 0, &lineHeight);
-    int yOffset = (int)((double)(edit->m_rect.bottom -
-                                 edit->m_lineCount * lineHeight - top) * 0.5);
+    int yOffset = (int)((edit->m_rect.bottom -
+                         edit->m_lineCount * lineHeight - top) * 0.5f);
     int result = yOffset;
     for (int lineIndex = edit->m_topLine;
          lineIndex < edit->m_topLine + edit->m_visibleLines;
@@ -376,7 +377,7 @@ int __fastcall RansackWindowEditNotify(RansackTextPanel * edit,
             char text[256];
             strncpy(text, line->start, line->count);
             text[line->count] = 0;
-            int x = (int)((double)(edit->m_rect.left + edit->m_rect.right) * 0.5);
+            int x = (int)((edit->m_rect.left + edit->m_rect.right) * 0.5f);
             int y = top + yOffset +
                     lineHeight * (lineIndex - edit->m_topLine);
             RansackDrawText(ArgList, edit->m_fontName, edit->m_fontSize,
@@ -389,55 +390,64 @@ int __fastcall RansackWindowEditNotify(RansackTextPanel * edit,
 }
 
 // 0x100021C0
-int __fastcall RansackFleetAddShip(void * fleetPtr, void * shipPtr)
+int RANSACK_FLEET_OVERLAY::AddShip(void * shipPtr)
 {
     if (!shipPtr)
         return 3;
-    RANSACK_FLEET_OVERLAY * fleet = (RANSACK_FLEET_OVERLAY *)fleetPtr;
     RANSACK_FLEET_SHIP_OVERLAY * ship =
-        (RANSACK_FLEET_SHIP_OVERLAY *)shipPtr;
-    int slot = 0;
-    while (slot < 7 && fleet->m_ships[slot])
-        ++slot;
-    if (slot >= 7)
-        return 2;
-
+        reinterpret_cast<RANSACK_FLEET_SHIP_OVERLAY *>(shipPtr);
+    int slot = 1;
+    for (int i = 0; m_ships[i]; ++i)
+    {
+        if (++slot >= 8)
+            return 2;
+    }
     RANSACK_FLEET_OVERLAY * oldFleet = ship->m_fleet;
-    fleet->m_ships[slot] = ship;
+    m_ships[slot - 1] = ship;
     if (oldFleet)
     {
-        int oldSlot = 0;
-        while (oldSlot < 7 && oldFleet->m_ships[oldSlot] != ship)
-            ++oldSlot;
-        if (oldSlot >= 7)
+        int oldSlot = 1;
+        for (int j = 0; oldFleet->m_ships[j] != ship; ++j)
         {
-            ship->m_fleet = fleet->m_leader;
-            return 0;
+            if (++oldSlot >= 8)
+            {
+                ship->m_fleet = m_leader;
+                return 0;
+            }
         }
-        if (oldSlot < 6)
+        if (oldSlot < 7)
         {
-            for (int i = oldSlot; i < 6; ++i)
-                oldFleet->m_ships[i] = oldFleet->m_ships[i + 1];
+            RANSACK_FLEET_SHIP_OVERLAY ** dst =
+                &oldFleet->m_ships[oldSlot - 1];
+            int count = 7 - oldSlot;
+            do
+            {
+                dst[0] = dst[1];
+                ++dst;
+            }
+            while (--count);
         }
         oldFleet->m_ships[6] = 0;
     }
-    ship->m_fleet = fleet->m_leader;
+    ship->m_fleet = m_leader;
     return 0;
 }
 
 // 0x10002280
-int __fastcall RansackFleetRemoveSlot(void * fleetPtr, void * shipPtr)
+int RANSACK_FLEET_OVERLAY::RemoveSlot(void * shipPtr)
 {
-    if (!shipPtr)
-        return 3;
-    RANSACK_FLEET_OVERLAY * fleet = (RANSACK_FLEET_OVERLAY *)fleetPtr;
     RANSACK_FLEET_SHIP_OVERLAY * ship =
-        (RANSACK_FLEET_SHIP_OVERLAY *)shipPtr;
+        reinterpret_cast<RANSACK_FLEET_SHIP_OVERLAY *>(shipPtr);
+    if (!ship)
+        return 3;
     int slot = 0;
-    while (slot < 6 && fleet->m_reserve[slot] != ship)
-        ++slot;
-    if (slot >= 6)
+    while (m_reserve[slot] != ship)
+    {
+        if (++slot >= 6)
+            return -1;
+    }
+    if (slot < 0)
         return -1;
-    fleet->m_reserve[slot] = 0;
+    m_reserve[slot] = 0;
     return 0;
 }

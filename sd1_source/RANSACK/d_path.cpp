@@ -12,51 +12,61 @@ char Default[4];
 // character following the token with leading spaces skipped.
 const char * __fastcall RansackFindToken(const char * text, const char * token)
 {
-    if (!text || !token)
+    const char * v2 = text;
+    if (!text)
         return 0;
-    int textLen = (int)strlen(text);
-    if (textLen == 0)
+    if (!token)
         return 0;
-    int tokenLen = (int)strlen(token);
-    const char * p = text;
-    int found = 0;
-    for (int i = 0; i < textLen; ++i, ++p)
+    const char * v13 = token;
+    if (!strlen(text))
+        return 0;
+    unsigned int v3 = (unsigned int)strlen(v2) + 1;
+    int v4 = (int)v3 - 1;
+    int v5 = (int)strlen(token);
+    int v12 = 0;
+    if (v4 > 0)
     {
-        const char * start = p;
-        if (*p == token[0])
+        do
         {
-            int j = 0;
-            const char * q = token;
-            if (tokenLen <= 0)
+            const char * v6 = v2;
+            if (*v2 == *token)
             {
-                found = 1;
-                break;
-            }
-            while (1)
-            {
-                if (*p != *q)
+                int v7 = 0;
+                if (v5 <= 0)
+                    goto LABEL_14;
+                while (1)
                 {
-                    p = start;
-                    break;
+                    char v8 = *token;
+                    char v9 = *v2;
+                    ++token;
+                    ++v2;
+                    if (v9 != v8)
+                        break;
+                    if (++v7 >= v5)
+                        goto LABEL_14;
                 }
-                ++p;
-                ++q;
-                ++j;
-                if (j >= tokenLen)
-                {
-                    found = 1;
-                    break;
-                }
+                token = v13;
+                v4 = (int)v3 - 1;
+                v2 = v6;
             }
-            if (found)
-                break;
+            ++v2;
+            ++v12;
         }
-    }
-    if (!found)
+        while (v12 < v4);
         return 0;
-    while (*p == ' ')
-        ++p;
-    return p;
+    }
+    if (v3 == 1)
+        return 0;
+LABEL_14:
+    if (*v2 == ' ')
+    {
+        do
+        {
+            ++v2;
+        }
+        while (*v2 == ' ');
+    }
+    return v2;
 }
 
 // 0x1000BB20

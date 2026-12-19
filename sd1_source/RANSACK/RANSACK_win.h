@@ -146,11 +146,12 @@ struct RANSACK_FLEET_OVERLAY
     RANSACK_FLEET_SHIP_OVERLAY * m_ships[7]; // +0x130 .. +0x148 fleet member slots
     byte pad_14C[0xA40 - 0x14C];            // +0x14C .. +0xA3F
     RANSACK_FLEET_SHIP_OVERLAY * m_reserve[6]; // +0xA40 .. +0xA54 reserve/prize slots
+
+    int AddShip(void * shipPtr);            // +0x100021C0
+    int RemoveSlot(void * shipPtr);         // +0x10002280
 };
 
 int __fastcall RansackWindowButtonNotify(RansackButton * button, RansackWindow * win);
 int __fastcall RansackWindowEditNotify(RansackTextPanel * edit, RansackWindow * win);
-int __fastcall RansackFleetAddShip(void * fleet, void * ship);      // 0x100021C0
-int __fastcall RansackFleetRemoveSlot(void * fleet, void * ship);   // 0x10002280
 
 #endif

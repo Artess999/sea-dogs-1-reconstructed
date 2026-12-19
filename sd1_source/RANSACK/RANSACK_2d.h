@@ -215,7 +215,7 @@ int   __fastcall RansackRegisterApi2D(RANSACK_API2D * api2d);   // 0x1000E0E0
 void  __fastcall RansackSetCurrentSurface(dword surface);       // 0x1000E100
 void  __stdcall  RansackSetScale(float sx, float sy);           // 0x1000E110
 int   __fastcall RansackFileExists(const char * name);          // 0x1000E130
-void  RansackBlitBackground();                                  // 0x1000E160
+int   RansackBlitBackground();                                  // 0x1000E160
 void  __fastcall RansackScaleRect(RECT * rc);                   // 0x1000E1F0
 BOOL  __fastcall RansackGetCursor(POINT * pt);                  // 0x1000E240
 int   __fastcall RansackLoadImageVariant(const char * name,
@@ -246,19 +246,5 @@ int   __fastcall RansackBlitScaled(int surface, int image, RECT * rect,
 int   __fastcall RansackBlitRects(int surface, int image,
                                   RECT * dst, RECT * src,
                                   int flag);                    // 0x1000EB90
-
-// ---------------------------------------------------------------------------
-// UI manager (global unk_1001A840) helpers.  The managed objects are
-// RansackWindow instances (see RANSACK_win.h); they are kept as void* here
-// because RANSACK_UI_MANAGER::widgets is void*[16].
-// ---------------------------------------------------------------------------
-void __fastcall RansackUiAdd(RANSACK_UI_MANAGER * ui, void * widget); // 0x1000EBF0
-int  __fastcall RansackUiRemove(RANSACK_UI_MANAGER * ui, void * widget); // 0x1000EC70
-int  __fastcall RansackUiUpdate(RANSACK_UI_MANAGER * ui);       // 0x1000ECF0
-int  __fastcall RansackUiMouseMove(RANSACK_UI_MANAGER * ui, int a2); // 0x1000EDD0
-int  __fastcall RansackUiNotify(RANSACK_UI_MANAGER * ui, int a2); // 0x1000EEA0
-void __fastcall RansackUiBringToFront(RANSACK_UI_MANAGER * ui, int index); // 0x1000EEE0
-int  __fastcall RansackUiDispatch(RANSACK_UI_MANAGER * ui, int event,
-                                  int a3, int a4);              // 0x1000EF50
 
 #endif
