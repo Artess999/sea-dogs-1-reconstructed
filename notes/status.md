@@ -1,9 +1,9 @@
 # STATUS - reconstruction record
 
 Status: **IN PROGRESS** (2026-12-19, first pass: functional identity; reccmp
-closure not reached yet). All **230/230** reccmp function rows are
+closure not reached yet). All **229/229** reccmp function rows are
 implemented/matched at row level (`Implemented 100.00%`); reccmp `--nolib`
-Accuracy/Progress is **81.07%**; `datacmp` **1078 variables / 0 issues**;
+Accuracy/Progress is **80.99%**; `datacmp` **1077 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
 The target remains IN PROGRESS until reccmp closure. Rows below 100% are
@@ -17,16 +17,16 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **81.07%**, Progress **81.07%**, Implemented **100.00% (230 / 230)** |
-| rows | 230 function rows (229 `FUNCTION` markers + reccmp's CRT entry row); 65 rows raw 100%, 165 rows below 100% |
-| `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** |
+| `reccmp --nolib` | Accuracy **80.99%**, Progress **80.99%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 228 `FUNCTION` markers + 12 vtables + CRT entry row; 76 rows raw 100%, 165 rows below 100% |
+| `reccmp-datacmp --all --verbose` | **1077 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CCustomControl` `0x1001df48` |
-| `.text` | accepted/analysis parity `.text 0x1b23a bytes on both sides` (`build_debug_vc6.py --target STATUS`) |
-| toolchain | VS6 **SP3** `C2` 12.00.**8447**, `CL` 12.00.8168, `C1`/`C1XX` 12.00.8472, `LINK` 6.00.8447 + RTM `VC98\LIB`, `/ML`; ref Rich 8 entries (module objects `0x0b/8447` x20), ours 7 entries (`0x0b/8447` x17), ref-only `0xc1c7b`, verdict **LIB-DIFF** (same library-object residue pattern as other accepted DLLs) |
-| target row | **local-only, not committed**: `tools/recon/targets.json` STATUS `cflags` = `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Ow","/GX"]`, `ldflags` = `[]`; `libs` unchanged (empty). The same file also has a teammate's untracked local MAP row change - do not stage `tools/recon/targets.json`. |
+| `.text` | accepted/analysis parity `.text 0x1b22a bytes on both sides` (`build_debug_vc6.py --target STATUS`) |
+| toolchain | VS6 **SP3** `C2` 12.00.**8447**, `CL` 12.00.8168, `C1`/`C1XX` 12.00.8472, `LINK` 6.00.8447 + RTM `VC98\LIB`, `/ML`; ref Rich 8 entries (module objects `0x0b/8447` x20), ours 7 entries (`0x0b/8447` x17), ref-only `0xc1c7b`, count diffs `0x10000 73/70`, `0xa1fe8 86/81`, `0xb20ff 20/17`, verdict **LIB-DIFF** (AliasObj/closure residue; no missing code/import/resource) |
+| target row | `tools/recon/targets.json` STATUS `cflags` = `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Ow","/GX"]`, `ldflags` = `[]`; `libs` unchanged (empty) |
 | source layout | `sd1_source/STATUS/`: `STATUS.h` (types/interfaces/layouts), `STATUS_data.h` + `0_data.cpp` (module strings/data), `0_globals.cpp` (module mutable globals), `a_idf.cpp` (STATUS_IDF methods, STATUS_DATA loaders/checks), `c_logbook.cpp` (CLogBook), `i_create.cpp` (token/rect/UI creation helpers), `p_player.cpp` (player advance/fire), `s_status.cpp` (STATUS + CreateEntity/switch/draw), `s_chest.*`, `s_goods.*`, `s_ship.*`, `s_stuff.*` (four panels + helpers), `u_control.cpp`, `u_font.cpp`, `u_misc.cpp`, `u_path.cpp`, `u_ui.cpp` (UI/control/font/path framework), `z_late.cpp` (out-of-line base methods, skill helpers, moved IDF ctor/find, CutToken, STATUS_DATA dtor) |
-| catalogue | `reccmp/annotations/STATUS.cpp`: 229 FUNCTION, 216 LIBRARY, 1078 GLOBAL, 12 VTABLE markers; `ref_inventory --check-catalogue`: 191 module bodies, all marked (445 markers total including non-module implemented bodies); lint clean (`annotations_lint.py --strict`) |
+| catalogue | `reccmp/annotations/STATUS.cpp`: 228 FUNCTION, 217 LIBRARY, 1078 GLOBAL, 12 VTABLE markers; `ref_inventory --check-catalogue`: 191 module bodies, all marked (445 markers total including non-module implemented bodies); lint clean (`annotations_lint.py --strict`) |
 | `blindspots` | 533 IDA procedures; 441 annotated at start / 2 interior-only / 6 documented-unannotated, **84 blind** (CRT/library/SEH residue), **`gap-unexplained: 0` (0 with non-padding bytes)**; Ghidra 540 procedures / 412 same-start / 121 IDA-only / 0 Ghidra-only; structure 1696 starts / 531 IDA reached / 507 confirmed / 6 outside-IDA (**0 strong**) |
 | structure audit | module range `0x10001000..0x1000e11c` (first module FUNCTION to first LIBRARY marker `0x1000e11c`): only span `0x1000e11b` (1 B, last byte of the switch pointer table `0x1000e10c..0x1000e11c`, documented); no `code` or `unclassified` game body span in range; `structure_only_strong` empty |
 | `update_html.py STATUS` | wrote `reports/reccmp/STATUS.html`, `STATUS_full.html`, refreshed `reports/reccmp/index.html` |
@@ -68,19 +68,20 @@ Catalogue/name decisions checked against the reference PE and PDB:
   (`0x10004ae0`); the remaining unmarked unknown rows are 52/25-byte EH
   funclets or CRT SEH helpers (`0x1001bd80+`). `ref_inventory` may report
   these as non-module unknown rows; no game body is missing.
-- **Folded-name notes:** `Entity::Init`/`f5` live at ret4 stubs
-  `0x10001020`/`0x10001030` and `??_GEntity` at `0x10001040`;
-  `UI_PANEL::Stop`/`Ready`/`ProcessMessage(LPBYTE)` are out-of-line at
-  `0x10001640`/`0x10001650`/`0x10002360`, `UI_PANEL::v8`/`v9` at
-  `0x10001660`/`0x10001670`; `CControl::Update`/`OnNotify` are inline `{}`
-  folded at `0x10001670` (`?Update@CControl@@UAEXXZ`); `CSShip::Stop` and
-  `CSStuff::Stop` are inline `{ return 1; }` folded at `0x1000a8f0`;
-  `CControl::SetEnabled`/`PointInRect` etc. resolve by actual PDB public name.
-  `0x100128e0`/`0x10013500` are the folded `ret 4`/`ret` helpers
-  (`CCustomControl::SetEnabled`, `CCustomControl::Update`); the empty
-  `STATUS_DrawFrame`, `STATUS_PATH`/`STATUS_UI_MANAGER` dtor stubs and
-  `CSChest::Scroll_Tovar` are extra our-side stubs not referenced by
-  reference bodies.
+- **Folded-name notes (current build after `rand.obj` restoration):**
+  `Entity` ret4/ret8 folded stubs are `0x10001000` `?Execute@Entity@@UAEKK@Z`
+  and `0x10001010` `?CreateState@Entity@@UAEKKK@Z`;
+  `0x10001020`/`0x10001030` are `Entity::Init`/`f5`, `0x10001040` is
+  `??_GEntity`; `UI_PANEL::Stop`/`Ready`/`ProcessMessage(LPBYTE)` are
+  out-of-line at `0x10001640`/`0x10001650`/`0x10002360`, `UI_PANEL::v8` at
+  `0x10001660`; `0x10001670` is the folded empty `ret` stub
+  `?v9@UI_PANEL@@UAEXXZ`; `0x1000a8f0` is the folded `{ return 1; }` stub
+  `?Stop@CSShip@@UAEKXZ`; `CControl::SetEnabled`/`PointInRect` etc. resolve
+  by actual PDB public name. `0x100128e0`/`0x10013500` are the folded
+  `ret 4`/`ret` helpers (`CCustomControl::SetEnabled`,
+  `CCustomControl::Update`); the empty `STATUS_DrawFrame`,
+  `STATUS_PATH`/`STATUS_UI_MANAGER` dtor stubs and `CSChest::Scroll_Tovar`
+  are extra our-side stubs not referenced by reference bodies.
 - **Layout:** `STATUS_PLAYER` exact flat offsets (date/profile/ship/goods/
   block/slots), `STATUS_TAVERN_INFO` + `STATUS_TAVERN_LIST` (`m_tavernList` at
   `+0x9C`), `STATUS_IDF` (`0x222C0` bytes), per-panel objects
@@ -118,3 +119,27 @@ Catalogue/name decisions checked against the reference PE and PDB:
   and `reccmp/annotations/STATUS.cpp` are new files; `tools/recon/targets.json`
   STATUS flags are local-only and were not staged (the MAP row edit in that
   file belongs to another session).
+
+## LIBC `rand.obj` closure restored (2026-12-20)
+
+The reference links `LIBC.LIB` member `rand.obj`: `_srand` at `0x100141cb`
+(10 B) and `_rand` at `0x100141d5` (30 B), called once and five times from
+`STATUS::Realize` / `STATUS::Init`. The first pass had reimplemented both as
+module helpers (`STATUS_SetSeed`/`STATUS_Rand`) over a local `g_field234F0`,
+so `rand.obj` was absent from our link. `s_status.cpp` now calls CRT `srand`/
+`rand`; the helper definitions and local seed global are removed and the
+catalogue marker at `0x100141cb` is `LIBRARY: ... _srand`. `rand.obj` brings
+its static `_holdrand` seed (reference address `0x100234f0`, 1), restoring the
+library closure. Because the CRT member changes ICF survivor selection, the
+folded stub markers were remapped to the current PDB names (`0x10001000`
+`?Execute@Entity`, `0x10001010` `?CreateState@Entity`, `0x10001670`
+`?v9@UI_PANEL`, `0x1000a8f0` `?Stop@CSShip`). Missing code-member scan is
+clean; imports and `.rsrc` are unchanged. `reccmp --nolib` is 80.99% with
+Implemented 229/229, all 12 vtables 100%, `verexp` empty; `.text` parity is
+`0x1b22a` accepted/analysis. `datacmp` reports 1077 variables / 0 issues
+(the CRT static `_holdrand` has no PDB public symbol, so its annotation
+`GLOBAL` row is not paired; the value/address itself is the reference seed).
+Remaining Rich difference is `0xc1c7b` AliasObj and closure counts
+(`0x10000 73/70`, `0xa1fe8 86/81`, `0xb20ff 20/17`); no code member,
+import or resource is missing.
+

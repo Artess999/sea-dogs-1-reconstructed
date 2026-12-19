@@ -16,7 +16,6 @@
 #include "STATUS_data.h"
 
 class STATUS_API2D;
-class STATUS_API;
 class STATUS_IDF;
 class STATUS_DATA;
 class STATUS_FONT;
@@ -34,103 +33,6 @@ class CSShip;
 class CSStuff;
 class STATUS;
 
-// ---------------------------------------------------------------------------
-// Engine interface slots (sN is at byte offset N*4).
-// ---------------------------------------------------------------------------
-class STATUS_API
-{
-public:
-    virtual ~STATUS_API();              // +0x000
-    virtual void s01();                 // +0x004
-    virtual void s02();                 // +0x008
-    virtual void s03();                 // +0x00C
-    virtual void s04();                 // +0x010
-    virtual void s05();                 // +0x014
-    virtual void s06();                 // +0x018
-    virtual void s07();                 // +0x01C
-    virtual void s08();                 // +0x020
-    virtual void s09();                 // +0x024
-    virtual void s10();                 // +0x028
-    virtual void s11();                 // +0x02C
-    virtual LOG *s12();                 // +0x030
-    virtual void s13();                 // +0x034
-    virtual void s14();                 // +0x038
-    virtual void s15();                 // +0x03C
-    virtual void s16();                 // +0x040
-    virtual void s17();                 // +0x044
-    virtual void s18();                 // +0x048
-    virtual void s19();                 // +0x04C
-    virtual void s20();                 // +0x050
-    virtual void s21();                 // +0x054
-    virtual void s22();                 // +0x058
-    virtual void s23();                 // +0x05C
-    virtual void s24();                 // +0x060
-    virtual void s25();                 // +0x064
-    virtual void s26();                 // +0x068
-    virtual void s27();                 // +0x06C
-    virtual void s28();                 // +0x070
-    virtual void s29(void * out);       // +0x074
-    virtual void s30();                 // +0x078
-    virtual void *s31();                // +0x07C
-    virtual void s32();                 // +0x080
-    virtual void s33();                 // +0x084
-    virtual void s34();                 // +0x088
-    virtual void s35();                 // +0x08C
-    virtual void s36();                 // +0x090
-    virtual void s37();                 // +0x094
-    virtual void s38();                 // +0x098
-    virtual void s39();                 // +0x09C
-    virtual void s40();                 // +0x0A0
-    virtual void s41();                 // +0x0A4
-    virtual dword s42(const char * name, dword a); // +0x0A8
-    virtual void s43();                 // +0x0AC
-    virtual void s44();                 // +0x0B0
-    virtual dword s45(dword cmd, dword a, dword b, dword c, ...); // +0x0B4
-    virtual dword s46(dword cmd, dword a, dword b, ...); // +0x0B8
-    virtual dword s47(dword cmd, dword a, dword b, ...); // +0x0BC
-    virtual void s48();                 // +0x0C0
-    virtual void s49();                 // +0x0C4
-    virtual dword s50();                // +0x0C8
-    virtual void s51();                 // +0x0CC
-    virtual void s52();                 // +0x0D0
-    virtual void s53();                 // +0x0D4
-    virtual void s54();                 // +0x0D8
-    virtual void s55();                 // +0x0DC
-    virtual void s56();                 // +0x0E0
-    virtual void s57();                 // +0x0E4
-    virtual void s58();                 // +0x0E8
-    virtual void *s59(dword a, dword b); // +0x0EC
-    virtual void *s60(dword kind);      // +0x0F0
-    virtual void s61();                 // +0x0F4
-    virtual void s62(dword a, dword b, dword c); // +0x0F8
-    virtual void s63();                 // +0x0FC
-    virtual void s64();                 // +0x100
-    virtual void s65();                 // +0x104
-    virtual void s66();                 // +0x108
-    virtual void s67();                 // +0x10C
-    virtual void s68();                 // +0x110
-    virtual void s69(dword a);          // +0x114
-    virtual void s70();                 // +0x118
-    virtual void s71(dword a, void * b); // +0x11C
-    virtual void s72(dword a);          // +0x120
-    virtual dword s73(dword a);         // +0x124
-    virtual void s74();                 // +0x128
-    virtual void s75();                 // +0x12C
-    virtual void s76();                 // +0x130
-    virtual void s77(dword a, dword b); // +0x134
-    virtual void s78();                 // +0x138
-    virtual void s79();                 // +0x13C
-    virtual void s80();                 // +0x140
-    virtual void *s81(dword a);         // +0x144
-    virtual void s82();                 // +0x148
-    virtual void s83();                 // +0x14C
-    virtual dword s84();                // +0x150
-    virtual void s85();                 // +0x154
-    virtual void s86();                 // +0x158
-    virtual void s87(dword a, dword b, dword c); // +0x15C
-    virtual void s88();                 // +0x160
-    virtual void s89();                 // +0x164
-};
 
 class STATUS_API2D
 {
@@ -405,7 +307,7 @@ struct STATUS_SIZE
 class STATUS_FONT
 {
 public:
-    STATUS_FONT(STATUS_API * api, STATUS_API2D * api2d);
+    STATUS_FONT(VAPI * api, STATUS_API2D * api2d);
     ~STATUS_FONT();
 
     int FitFont(char * faceName, int size);
@@ -418,7 +320,7 @@ public:
     void BlendSurfaces(int a2, int a3);
     void ClipBlit(dword surface, RECT * a3, RECT * a4);
 
-    STATUS_API *m_api;              // +0x000
+    VAPI *m_api;              // +0x000
     STATUS_API2D *m_api2d;          // +0x004
     dword m_surface;                // +0x008
     HDC   m_hdc;                    // +0x00C
@@ -597,7 +499,7 @@ public:
 class STATUS_UI_WRAPPER
 {
 public:
-    STATUS_UI_WRAPPER(STATUS_API * api, dword cookie);
+    STATUS_UI_WRAPPER(VAPI * api, dword cookie);
     ~STATUS_UI_WRAPPER();
 
     void SetCallback(dword a, dword b);
@@ -614,7 +516,7 @@ public:
     dword SetModal(dword modal);
     dword ProcessMessage(POINT * pt, dword msg, dword wParam, dword lParam);
 
-    STATUS_API *m_api;              // +0x000
+    VAPI *m_api;              // +0x000
     dword unk_004;                  // +0x004
     dword m_paused;                 // +0x008
     byte  pad_00C[0x10];            // +0x00C .. +0x01B
@@ -895,7 +797,7 @@ public:
 // Module global state and helpers.
 // ---------------------------------------------------------------------------
 BOOL __fastcall IsEditCharAllowed(unsigned char ch);
-extern STATUS_API *g_api;            // 0x10025EC0
+extern VAPI *g_api;            // 0x10025EC0
 extern VAPI_DISPATCH_OBJECT *g_dispatch; // 0x10025EC4
 extern STATUS_API2D *g_api2d;        // 0x10025EC8
 extern LOG *g_log;                   // 0x10025638
@@ -908,7 +810,6 @@ extern STATUS_API2D *g_api2dGlobal;  // 0x100486C4
 extern dword g_surfaces[0x400];      // 0x10045FB8
 extern int g_surfaceCount;           // 0x10046FB8
 extern char g_cacheNames[0x400][0x80]; // 0x10025FB8
-extern dword g_field234F0;           // 0x100234F0
 extern dword g_surfaceDefault;       // 0x10023460
 extern int g_defaultValueB;          // 0x10023464
 extern int g_defaultValueC;          // 0x10023468
@@ -970,7 +871,7 @@ extern char g_field25F44[4];
 extern char g_field25F48[4];
 extern char g_field25F4C[4];
 extern VAPI_DISPATCH_OBJECT *g_dispatchUi; // 0x10025F50
-extern STATUS_API *g_uiApi;           // 0x10025F54
+extern VAPI *g_uiApi;           // 0x10025F54
 extern STATUS_API2D *g_uiApi2d;      // 0x10025F58
 extern STATUS_SOUND_API *g_sound;    // 0x10025F5C
 
@@ -1033,8 +934,6 @@ int __fastcall STATUS_CreateButton(const char * app, const char * key,
 void __fastcall STATUS_DrawFrame(const char * app, const char * key, int surface);
 void __fastcall STATUS_SwitchScreen(int screen);
 int  __fastcall STATUS_FileExists(const char * name);
-void __cdecl STATUS_SetSeed(dword seed);
-int  __cdecl STATUS_Rand(void);
 void __fastcall STATUS_LoadGoods(void);
 void __fastcall STATUS_LoadShipList(void);
 

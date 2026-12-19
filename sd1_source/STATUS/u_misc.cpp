@@ -38,15 +38,3 @@ void __fastcall STATUS_LoadTextFromFile(char * fileName, void * buffer,
     }
 }
 
-// 0x100141CB
-void __cdecl STATUS_SetSeed(dword seed)
-{
-    g_field234F0 = seed;
-}
-
-// 0x100141D5 (library _rand body, kept as a module helper over the same state)
-int __cdecl STATUS_Rand()
-{
-    g_field234F0 = g_field234F0 * 0x343FD + 0x269EC3;
-    return (int)(g_field234F0 >> 16) & 0x7FFF;
-}

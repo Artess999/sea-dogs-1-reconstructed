@@ -22,7 +22,7 @@ float g_flt600 = 600.0f;               // 0x1001df6c
 float g_flt03 = 0.300000012f;          // 0x1001df70
 float g_flt800 = 800.0f;               // 0x1001df74
 
-STATUS_API *g_api = 0;                 // 0x10025EC0
+VAPI *g_api = 0;                 // 0x10025EC0
 VAPI_DISPATCH_OBJECT *g_dispatch = 0;  // 0x10025EC4
 STATUS_API2D *g_api2d = 0;             // 0x10025EC8
 LOG *g_log = 0;                        // 0x10025638
@@ -35,7 +35,6 @@ STATUS_API2D *g_api2dGlobal = 0;       // 0x100486C4
 dword g_surfaces[0x400];               // 0x10045FB8
 int g_surfaceCount = 0;                // 0x10046FB8
 char g_cacheNames[0x400][0x80];        // 0x10025FB8
-dword g_field234F0 = 1;                // 0x100234F0
 dword g_surfaceDefault = 0xFFFFFFFF;   // 0x10023460
 int g_defaultValueB = 3000;            // 0x10023464
 int g_defaultValueC = 3000;            // 0x10023468
@@ -97,7 +96,7 @@ char g_field25F44[4];
 char g_field25F48[4];
 char g_field25F4C[4];
 VAPI_DISPATCH_OBJECT *g_dispatchUi = 0;
-STATUS_API *g_uiApi = 0;
+VAPI *g_uiApi = 0;
 STATUS_API2D *g_uiApi2d = 0;
 STATUS_SOUND_API *g_sound = 0;
 char g_stateSuffixes[4][20] = { "-nor", "-hi", "-down", "-dis" };

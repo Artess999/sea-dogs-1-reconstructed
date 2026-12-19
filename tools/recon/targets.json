@@ -2293,6 +2293,6 @@
       "/Ob2",
       "/GX"
     ],
-    "ldflags": []
+    "ldflags": ["/INCLUDE:__CIsqrt"]
   }
 }

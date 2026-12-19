@@ -1,5 +1,6 @@
 #include <windows.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "STATUS.h"
 #include "s_chest.h"
@@ -81,25 +82,25 @@ STATUS::~STATUS()
 // 0x10004500
 dword STATUS::Init(void * apiPtr)
 {
-    STATUS_API * api = (STATUS_API *)apiPtr;
+    VAPI * api = (VAPI *)apiPtr;
     try
     {
-        g_log = api->s12();
+        g_log = (LOG *)api->v12();
         DeleteFileA(FileName);
         g_api = api;
         if (!api)
             return 0;
 
-        g_dispatch = (VAPI_DISPATCH_OBJECT *)api->s60((dword)-1);
+        g_dispatch = (VAPI_DISPATCH_OBJECT *)api->v60((dword)-1);
         if (!g_dispatch)
             return 0;
 
-        g_api2d = (STATUS_API2D *)api->s59(api->s50(), 1);
+        g_api2d = (STATUS_API2D *)api->v59(api->v50(), 1);
         if (!g_api2d)
             return 0;
 
         RegisterApi2D(g_api2d);
-        api->s62(1, m_id, 0);
+        api->v62(1, m_id, 0);
         m_flags = 1;
         g_field25BD4 = -1;
         m_84 = -1;
@@ -109,7 +110,7 @@ dword STATUS::Init(void * apiPtr)
             int width;
             int height;
         } size;
-        api->s29(&size);
+        api->v29(&size);
         g_screenRect.left = 0;
         g_screenRect.top = 0;
         g_screenRect.right = size.width;
@@ -125,7 +126,7 @@ dword STATUS::Init(void * apiPtr)
         SetRenderScale(g_scaleXBase, g_scaleYBase);
         SetCurrentSurface((dword)g_field25BD4);
 
-        g_localeInfo = (STATUS_GAME_INFO *)api->s31();
+        g_localeInfo = (STATUS_GAME_INFO *)api->v31();
         const char * lang = g_localeInfo ? g_localeInfo->m_name : aEnglish;
         strcpy(g_languageName, lang);
 
@@ -168,8 +169,8 @@ dword STATUS::Init(void * apiPtr)
 
         memset(g_field25D68, 0, sizeof(g_field25D68));
         STATUS_LoadGoods();
-        g_api->s77(1, 0);
-        STATUS_SetSeed(GetTickCount());
+        g_api->v77(1, 0);
+        srand(GetTickCount());
         return 1;
     }
     catch (int e)
@@ -250,19 +251,19 @@ dword STATUS::Realize(dword delta)
                     STATUS_ISLAND * island = &g_data->m_islands[islandIndex];
                     for (int d = 0; d < days; ++d)
                     {
-                        entry->m_crewAvailable += STATUS_Rand() % (island->m_type[0] + 1);
-                        entry->m_crewAvailable -= STATUS_Rand() % (island->m_type[1] + 1);
+                        entry->m_crewAvailable += rand() % (island->m_type[0] + 1);
+                        entry->m_crewAvailable -= rand() % (island->m_type[1] + 1);
                         if (entry->m_crewAvailable < 0)
                             entry->m_crewAvailable = 0;
-                        if (STATUS_Rand() % 14 == 7)
+                        if (rand() % 14 == 7)
                         {
                             int cur = entry->m_crewAvailable;
-                            entry->m_crewAvailable = cur - STATUS_Rand() % (cur + 1);
+                            entry->m_crewAvailable = cur - rand() % (cur + 1);
                         }
                         if (entry->m_crewAvailable < 0)
                             entry->m_crewAvailable = 0;
                         if (entry->m_crewAvailable > 800)
-                            entry->m_crewAvailable = 800 - STATUS_Rand() % 200;
+                            entry->m_crewAvailable = 800 - rand() % 200;
                     }
                     entry->m_year = year;
                     entry->m_day = day;
@@ -341,7 +342,7 @@ dword STATUS::f4(dword, dword viewport)
     {
         POINT pt;
         GetCursorPoint(&pt);
-        if (g_api->s73(viewport))
+        if (g_api->v73(viewport))
             return 0;
         g_ui.Realize();
         g_api2d->v05(0, 0xFFFFFFFE, (dword)g_field25BD4, &g_screenRect,
@@ -381,7 +382,7 @@ dword STATUS::ProcessMessage(MESSAGE * message)
                 UI_PANEL * panel = g_screens[prev];
                 panel->Stop();
             }
-            g_api->s77(1, 0);
+            g_api->v77(1, 0);
         }
         return 1;
     }

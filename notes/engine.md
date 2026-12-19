@@ -11,12 +11,11 @@ differences are compiler tie-breaks and implementation-detail residues.
   `0x427a3e` (`start`, CRT `WinMainCRTStartup`).
 - `toolchain_fingerprint.py --target ENGINE`: reference module objects are
   RTM `0x0b/8168` (41 module TUs + 3 C++ CRT objects), so build with
-  `SD1_TC=rtm`. Our build is RTM and `LIB-DIFF` with no ours-only entries.
-- Required local `tools/recon/targets.json` ENGINE row (not committed here;
-  lead to apply centrally):
+  `SD1_TC=rtm`. Our build is RTM; remaining Rich differences are AliasObj,
+  Cvtres/import/tool ids and closure counts (`LIB-DIFF`).
+- Current `tools/recon/targets.json` ENGINE row:
   - `cflags`: `["/Ob2", "/GX"]`
-  - `ldflags`: `[]` (i.e. keep the default `/OPT:ICF` on; remove
-    `/OPT:NOICF` from the previous first-pass configuration)
+  - `ldflags`: `["/INCLUDE:__CIsqrt"]` (pulls `LIBC.LIB sqrt.obj`)
   - `libs`: `["comctl32.lib", "ddraw.lib", "dsound.lib", "winmm.lib"]`
 - `/OPT:ICF` + `/O2` default function-level COMDAT reproduces the reference's
   folded identical virtual/default stubs and yields **12/12 vtables at 100%**.
@@ -146,11 +145,11 @@ differences are compiler tie-breaks and implementation-detail residues.
 | Check | Result |
 |---|---|
 | `reccmp --nolib` | Accuracy **77.54%**, Progress **77.54%**, Implemented **100.00% (540 / 540)**, `function_count` 540 |
-| function rows | 540 function rows; 243 of 552 total rows (540 functions + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| function rows | 540 function rows; 255 of 552 total rows (540 functions + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **12 found, 12 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 12. 100% match.`) |
 | datacmp | **529 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
-| `.text` parity | `.text 0x2afda bytes on both sides` (accepted == analysis) |
+| `.text` parity | `.text 0x2b09a bytes on both sides` (accepted == analysis) |
 | annotations lint | clean (`--strict`, exit 0) |
 | blindspots | 944 procedures, 932 annotated at start, 3 interior, 9 documented-unannotated, **blind 0**, **gap-unexplained 0 (0 non-padding)** |
 | structure audit | 2823 starts, 750 IDA starts reached, 743 confirmed, 0 outside-IDA (0 strong); 12796 unexplained bytes / 163 spans; global span classes padding 102B/21, data 3409B/71, code 1968B/12, unclassified 7317B/59 |
@@ -198,3 +197,27 @@ differences are compiler tie-breaks and implementation-detail residues.
   data. The structural walker reports `structure_only_strong` empty.
 - **No CP1251/DMC constraint**: reference code/`.rdata` contains no Cyrillic;
   sources are ASCII/UTF-8.
+
+## `sqrt.obj` and Cvtres500 resource closure restored (2026-12-20)
+
+- `tools/recon/targets.json` adds `/INCLUDE:__CIsqrt` to the ENGINE
+  `ldflags`, pulling `LIBC.LIB sqrt.obj` (`_sqrt`/`__CIsqrt`, 186 B `.text`).
+  The reference calls `__CIsqrt` from `EngineGeometry::LoadGeometry`
+  (`0x4043a3`, `0x404aef`); our `/O2 /GX` build inlines `fsqrt`, so the member
+  had been absent. Missing code-member scan is now clean; imports unchanged;
+  `reccmp --nolib` remains 77.54% / 540-540 implemented, `datacmp` 529/0,
+  all 12 vtables 100%, `verexp` empty; `.text` parity is `0x2b09a`
+  accepted/analysis (reference `0x2f8ba`).
+- `sd1_source/ENGINE/ENGINE.rc` + `ENGINE_resource_102.bin` restore the
+  reference resource tree `BINARY/102/1049` (63 041 data bytes). The built
+  `.rsrc` matches reference `vsize 0xf6b8` / `raw 0x10000`, resource tree
+  and data; the only byte difference in the raw section is the DataRVA field
+  (`0x5a7070` ref vs `0x5a6070` ours) caused by the remaining section-RVA
+  layout residue, not resource content.
+- Rich remaining `LIB-DIFF`: ours gets Cvtres500 `0x606c7` (installed
+  `cvtres` build 1735) where the reference has `0x606b8` (build 1720; not in
+  the local toolchain), plus `0xc1c7b` AliasObj and import/SDK tool ids
+  (`0x0`/`0x1d227e`/`0x252233` vs ours `0x1923fa`) and CRT/TU counts
+  (`0xa1fe8 96/94`, `0xb1fe8 44/52`, `0x10000 119/116`). No code-bearing
+  library member, import or resource content is missing.
+
