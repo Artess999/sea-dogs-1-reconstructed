@@ -71,7 +71,7 @@ exist yet, so only the reference side is measured.
 | `MAN` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 50/48, 0xa1fe8 77/74, 0xc1c7b 1/0 |
 | `MAP` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 6 | 0x420ff, 0xc1c7b | - | 0x10000 72/63, 0x420ff 1/0, 0xa1fe8 86/78, 0xb1fe8 10/3, 0xb20ff 17/10, 0xc1c7b 3/0, 0xe1c83 19/17 |
 | `Marker` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
-| `MENU` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
+| `MENU` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 72/70, 0xa1fe8 84/79, 0xb20ff 23/29, 0xc1c7b 3/0 |
 | `MESSAGE_TERMINAL` | COUNT-DIFF | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | 0x10000 76/74, 0xa1fe8 95/82 |
 | `MODEL` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `MODULE_LOADER` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | 0xa1fe8 39/43 |
@@ -94,7 +94,7 @@ exist yet, so only the reference side is measured.
 | `Smoke` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `SPYGLASS` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `SQUAD_CONTROL` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 55/54, 0xa1fe8 69/59, 0xb20ff 11/18, 0xc1c7b 1/0 |
-| `STATUS` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
+| `STATUS` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 73/70, 0xa1fe8 86/80, 0xb20ff 20/16, 0xc1c7b 3/0 |
 | `SUN` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `tacticlogic` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0xa1fe8 75/71, 0xc1c7b 1/0 |
 | `TARGET` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 53/51, 0xa1fe8 81/76, 0xc1c7b 2/0 |
@@ -103,7 +103,7 @@ exist yet, so only the reference side is measured.
 | `TOOLS_TACTIC` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 51/49, 0xa1fe8 85/75, 0xc1c7b 2/0 |
 | `Tornado` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `TOUCH` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
-| `TOWN` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
+| `TOWN` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 66/63, 0xa1fe8 85/80, 0xb20ff 19/18, 0xc1c7b 3/0 |
 | `twn_fontoms` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0xa1fe8 63/60, 0xc1c7b 1/0 |
 | `VideoCamera` | COUNT-DIFF | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | 0x10000 68/64 |
 | `WaterTrail` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
