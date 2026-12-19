@@ -592,210 +592,244 @@ dword SQUAD_CONTROL::f4(dword delta, dword code)
 {
     (void)delta;
     (void)code;
+    int v30;
+    SQC_SHIP_OBJECT * player;
+    RECT v32;
+    int i;
+    int v34[4];
+    RECT v35;
+    RECT rc;
+    int v37[8];
+    BOOL v38;
+    int v39[4];
+    RECT v40;
+    dword flags;
+    int size[2];
     try
     {
         if (m_66840)
             return 0;
 
-        int v39[4] = { 23, 27, 18, 17 };
-        int v34[4] = { 8, 0, 1, 1 };
-        int v37[8] = { 0, 0, 0, 0, 0, 0, 0, 0 };
-        for (int nix = 0; nix < 4; ++nix)
+        v39[0] = 23;
+        v39[1] = 27;
+        v39[2] = 18;
+        v39[3] = 17;
+        v34[0] = 8;
+        v34[1] = 0;
+        v34[2] = 1;
+        v34[3] = 1;
+        for (i = 0; i < 4; ++i)
         {
-            v37[nix + 4] = (int)m_service2->v28(v39[nix], (dword *)&v37[nix]);
-            m_service2->v27(v39[nix], v34[nix]);
+            v37[i + 4] = (int)m_service2->v28(v39[i], (dword *)&v37[i]);
+            m_service2->v27(v39[i], v34[i]);
         }
         m_service2->v27(23, 8);
         m_service2->v27(27, 0);
 
-        SQC_SHIP_OBJECT * player = m_playerShip;
-        dword flags = player ? player->m_94 : 0;
-        BOOL v38 = 0;
-        if ((flags & 2) != 0)
-            v38 = ((flags & 0x40) != 0);
+        player = m_playerShip;
+        flags = player->m_94;
+        v38 = 0;
+        if ((flags & 2) != 0 && (flags & 0x40) != 0)
+            v38 = 1;
         if ((flags & 4) != 0)
             v38 = 1;
         if ((flags & 0x10) != 0 && (flags & 0x40) != 0)
             v38 = 1;
 
-        int size[2];
         m_api->v29(size);
-        int screenW = size[0];
-        int screenH = size[1];
-
-        RECT v40;
         v40.left = 5;
-        v40.bottom = screenH - 5;
+        v40.bottom = size[1] - 5;
         v40.right = 69;
-        v40.top = screenH - 55;
-        RECT v35;
+        v40.top = size[1] - 55;
         v35.left = 5;
-        v35.top = screenH - 55;
+        v35.top = size[1] - 55;
         v35.right = 69;
-        v35.bottom = screenH - 5;
-        RECT rc = v35;
+        v35.bottom = size[1] - 5;
+        rc.left = 5;
+        rc.top = size[1] - 55;
+        rc.right = 69;
+        rc.bottom = size[1] - 5;
 
         if (m_65898 == 1)
         {
-            int v9 = 0;
-            for (int j = 0; j < m_shipCount; ++j)
+            v30 = 0;
+            for (i = 0; i < m_shipCount; ++i)
             {
-                if (!m_entries[j].m_state)
-                    ++v9;
+                if (!m_entries[i].m_state)
+                    ++v30;
             }
-            OffsetRect(&rc, screenW - 66 * v9 - 5, 0);
-            for (int ia = 0; ia < m_shipCount; ++ia)
+            OffsetRect(&rc, size[0] - 66 * v30 - 5, 0);
+            for (i = 0; i < m_shipCount; ++i)
             {
-                SQC_ENTRY & e = m_entries[ia];
-                if (e.m_ship == m_playerShip)
+                if (m_entries[i].m_ship == m_playerShip)
                 {
-                    RECT v32;
-                    v32.left = 0; v32.top = 0; v32.right = 64; v32.bottom = 20;
+                    memset(&v32, 0, sizeof(v32));
+                    v32.right = 64;
+                    v32.bottom = 20;
                     OffsetRect(&v32, v35.left, v35.top - 22);
-                    e.m_data.Draw(&v35);
-                    e.m_icon.SetRect(&v32);
+                    m_entries[i].m_data.Draw(&v35);
+                    m_entries[i].m_icon.SetRect(&v32);
                     OffsetRect(&v35, 66, 0);
                 }
             }
-            for (int i = 0; i < m_shipCount; ++i)
+            for (i = 0; i < m_shipCount; ++i)
             {
-                SQC_ENTRY & e = m_entries[i];
-                if (!e.m_state)
+                if (!m_entries[i].m_state)
                 {
                     if (m_66838 == 1)
                     {
-                        RECT v32;
-                        v32.left = 0; v32.top = 0; v32.right = 64; v32.bottom = 20;
+                        memset(&v32, 0, sizeof(v32));
+                        v32.right = 64;
+                        v32.bottom = 20;
                         OffsetRect(&v32, rc.left, rc.top - 22);
-                        e.m_data.Draw(&rc);
+                        m_entries[i].m_data.Draw(&rc);
                         if (m_66834)
-                            e.m_icon.SetRect(&v32);
+                            m_entries[i].m_icon.SetRect(&v32);
                         OffsetRect(&rc, 66, 0);
                     }
                     continue;
                 }
-                if (e.m_ship == m_playerShip)
+                if (m_entries[i].m_ship == m_playerShip)
                     continue;
-                RECT v32;
-                v32.left = 0; v32.top = 0; v32.right = 64; v32.bottom = 20;
+                memset(&v32, 0, sizeof(v32));
+                v32.right = 64;
+                v32.bottom = 20;
                 OffsetRect(&v32, v35.left, v35.top - 22);
-                e.m_data.Draw(&v35);
-                e.m_icon.SetRect(&v32);
+                m_entries[i].m_data.Draw(&v35);
+                m_entries[i].m_icon.SetRect(&v32);
                 OffsetRect(&v35, 66, 0);
             }
         }
         if (!m_66838)
         {
-            v40.left = 0; v40.top = 0; v40.right = 256; v40.bottom = 50;
-            OffsetRect(&v40, screenW - 261, screenH - 55);
+            memset(&v40, 0, sizeof(v40));
+            v40.right = 256;
+            v40.bottom = 50;
+            OffsetRect(&v40, size[0] - 261, size[1] - 55);
             m_shipInfo.Draw(&v40);
         }
         if (m_65898 == 4)
         {
-            RECT v32;
-            v32.left = 0; v32.top = 0; v32.right = 64; v32.bottom = 20;
-            OffsetRect(&v32, 5, screenH - 77);
+            memset(&v32, 0, sizeof(v32));
+            v32.right = 64;
+            v32.bottom = 20;
+            OffsetRect(&v32, 5, size[1] - 77);
             m_entries[m_selectedIndex].m_icon.SetRect(&v32);
-            v40.left = 0; v40.top = 0; v40.right = 64; v40.bottom = 50;
-            OffsetRect(&v40, 5, screenH - 55);
+            memset(&v40, 0, sizeof(v40));
+            v40.right = 64;
+            v40.bottom = 50;
+            OffsetRect(&v40, 5, size[1] - 55);
             m_entries[m_selectedIndex].m_data.Draw(&v40);
-            v40.left = 0; v40.top = 0; v40.right = 64; v40.bottom = 50;
-            OffsetRect(&v40, 71, screenH - 55);
-            for (int k = 0; k < 4; ++k)
+            memset(&v40, 0, sizeof(v40));
+            v40.right = 64;
+            v40.bottom = 50;
+            OffsetRect(&v40, 71, size[1] - 55);
+            for (i = 0; i < 4; ++i)
             {
-                m_actionIcons[k].Draw(&v40);
+                m_actionIcons[i].Draw(&v40);
                 OffsetRect(&v40, 66, 0);
             }
         }
         if (m_65898 == 5)
         {
-            RECT v32;
-            v32.left = 0; v32.top = 0; v32.right = 64; v32.bottom = 20;
-            OffsetRect(&v32, 5, screenH - 77);
+            memset(&v32, 0, sizeof(v32));
+            v32.right = 64;
+            v32.bottom = 20;
+            OffsetRect(&v32, 5, size[1] - 77);
             m_entries[m_selectedIndex].m_icon.SetRect(&v32);
-            v40.left = 0; v40.top = 0; v40.right = 64; v40.bottom = 50;
-            OffsetRect(&v40, 5, screenH - 55);
+            memset(&v40, 0, sizeof(v40));
+            v40.right = 64;
+            v40.bottom = 50;
+            OffsetRect(&v40, 5, size[1] - 55);
             m_entries[m_selectedIndex].m_data.Draw(&v40);
-            v40.left = 0; v40.top = 0; v40.right = 64; v40.bottom = 50;
-            OffsetRect(&v40, 71, screenH - 55);
+            memset(&v40, 0, sizeof(v40));
+            v40.right = 64;
+            v40.bottom = 50;
+            OffsetRect(&v40, 71, size[1] - 55);
             player = m_playerShip;
-            for (int m = 0; m < 5; ++m)
+            for (i = 0; i < 5; ++i)
             {
-                BOOL ok = 0;
                 if (player)
                 {
-                    dword fl = player->m_94;
-                    switch (m)
+                    v38 = 0;
+                    flags = player->m_94;
+                    switch (i)
                     {
                     case 0:
-                        ok = ((fl & 1) != 0);
+                        if (flags & 1)
+                            v38 = 1;
                         break;
                     case 1:
-                        ok = ((fl & 2) != 0 && (fl & 0x40) != 0);
+                        if ((flags & 2) && (flags & 0x40))
+                            v38 = 1;
                         break;
                     case 2:
-                        ok = ((fl & 4) != 0);
+                        if (flags & 4)
+                            v38 = 1;
                         break;
                     case 3:
-                        ok = (CountInactive() != 0);
+                        if (CountInactive())
+                            v38 = 1;
                         break;
                     case 4:
-                        ok = ((fl & 0x10) != 0 && (fl & 0x40) != 0);
+                        if ((flags & 0x10) && (flags & 0x40))
+                            v38 = 1;
                         break;
                     default:
                         break;
                     }
                 }
-                else
-                {
-                    ok = v38;
-                }
-                if (!ok)
+                if (!v38)
                     continue;
-                m_commandIcons[m].Draw(&v40);
+                m_commandIcons[i].Draw(&v40);
                 OffsetRect(&v40, 66, 0);
             }
         }
         if (m_65898 == 3)
         {
-            RECT v32;
-            v32.left = 0; v32.top = 0; v32.right = 64; v32.bottom = 20;
-            OffsetRect(&v32, 5, screenH - 77);
+            memset(&v32, 0, sizeof(v32));
+            v32.right = 64;
+            v32.bottom = 20;
+            OffsetRect(&v32, 5, size[1] - 77);
             m_entries[m_selectedIndex].m_icon.SetRect(&v32);
-            v40.left = 0; v40.top = 0; v40.right = 64; v40.bottom = 50;
-            OffsetRect(&v40, 5, screenH - 55);
+            memset(&v40, 0, sizeof(v40));
+            v40.right = 64;
+            v40.bottom = 50;
+            OffsetRect(&v40, 5, size[1] - 55);
             m_entries[m_selectedIndex].m_data.Draw(&v40);
-            v40.left = 0; v40.top = 0; v40.right = 64; v40.bottom = 50;
-            OffsetRect(&v40, 71, screenH - 55);
-            int sel = m_selectedIndex;
-            if (sel == FindPlayerIndex())
+            memset(&v40, 0, sizeof(v40));
+            v40.right = 64;
+            v40.bottom = 50;
+            OffsetRect(&v40, 71, size[1] - 55);
+            if (m_selectedIndex == FindPlayerIndex())
                 m_commandIcons[m_66828].Draw(&v40);
             else
-                m_actionIcons[m_entries[sel].m_data.m_334].Draw(&v40);
-            v40.left = 0; v40.top = 0; v40.right = 64; v40.bottom = 50;
-            OffsetRect(&v40, 140, screenH - 55);
-            for (int i = 0; i < m_shipCount; ++i)
+                m_actionIcons[m_entries[m_selectedIndex].m_data.m_334].Draw(&v40);
+            memset(&v40, 0, sizeof(v40));
+            v40.right = 64;
+            v40.bottom = 50;
+            OffsetRect(&v40, 140, size[1] - 55);
+            for (i = 0; i < m_shipCount; ++i)
             {
-                SQC_ENTRY & e = m_entries[i];
-                if (!e.m_state)
+                if (!m_entries[i].m_state)
                 {
-                    BOOL match = ((dword)e.m_ship == m_entries[m_selectedIndex].m_data.m_338);
-                    if (match)
+                    if ((dword)m_entries[i].m_ship == m_entries[m_selectedIndex].m_data.m_338)
                     {
-                        e.m_data.SetSelected(1);
-                        e.m_icon.SetState(1);
+                        m_entries[i].m_data.SetSelected(1);
+                        m_entries[i].m_icon.SetState(1);
                     }
                     else
                     {
-                        e.m_data.SetSelected(0);
-                        e.m_icon.SetState(0);
+                        m_entries[i].m_data.SetSelected(0);
+                        m_entries[i].m_icon.SetState(0);
                     }
-                    RECT v32;
-                    v32.left = 0; v32.top = 0; v32.right = 64; v32.bottom = 20;
+                    memset(&v32, 0, sizeof(v32));
+                    v32.right = 64;
+                    v32.bottom = 20;
                     OffsetRect(&v32, v40.left, v40.top - 22);
-                    e.m_data.Draw(&v40);
+                    m_entries[i].m_data.Draw(&v40);
                     if (m_66834)
-                        e.m_icon.SetRect(&v32);
+                        m_entries[i].m_icon.SetRect(&v32);
                     OffsetRect(&v40, 66, 0);
                 }
             }
@@ -804,15 +838,17 @@ dword SQUAD_CONTROL::f4(dword delta, dword code)
         {
             if (m_65898 == 5 || m_65898 == 4)
             {
-                v40.left = 0; v40.top = 0; v40.right = 130; v40.bottom = 20;
-                OffsetRect(&v40, 71, screenH - 77);
+                memset(&v40, 0, sizeof(v40));
+                v40.right = 130;
+                v40.bottom = 20;
+                OffsetRect(&v40, 71, size[1] - 77);
                 m_command.Draw(&v40);
             }
         }
-        for (int n2 = 0; n2 < 4; ++n2)
+        for (i = 0; i < 4; ++i)
         {
-            if (!v37[n2 + 4])
-                m_service2->v27(v39[n2], v37[n2]);
+            if (!v37[i + 4])
+                m_service2->v27(v39[i], v37[i]);
         }
     }
     catch (int e)

@@ -6,10 +6,7 @@ ICON_HP::ICON_HP()
 {
     m_service = 0;
     m_texNormal = 0;
-    m_rect.left = 0;
-    m_rect.top = 0;
-    m_rect.right = 0;
-    m_rect.bottom = 0;
+    memset(&m_rect, 0, sizeof(m_rect));
     m_state = 0;
     m_owner = 0;
     m_healthChecks = 0;
@@ -201,35 +198,34 @@ void ICON_HP::Update()
     if (!m_owner || !m_service)
         return;
 
-    float x0 = (float)m_rect.left + 3.0f;
     int width = m_rect.right - m_rect.left;
-    float right = (float)m_rect.right;
+    m_faces[6].x = (float)m_rect.left + 3.0f;
+    m_faces[7].x = (float)m_rect.left + 3.0f;
+    m_faces[8].x = (float)m_rect.right;
+    m_faces[9].x = (float)m_rect.right;
+    m_faces[10].x = (float)m_rect.left + 3.0f;
+    m_faces[11].x = (float)m_rect.right;
 
-    m_faces[6].x = x0;
-    m_faces[7].x = x0;
-    m_faces[8].x = right;
-    m_faces[9].x = right;
-    m_faces[10].x = x0;
-    m_faces[11].x = right;
-
-    SQC_SHIP_OBJECT * ship = (SQC_SHIP_OBJECT *)m_owner;
+    float du = 1.0f / (float)width;
     if (m_healthChecks)
     {
-        if (ship->m_7F8 < m_bars[0].m_10)
+        if (((SQC_SHIP_OBJECT *)m_owner)->m_7F8 < m_bars[0].m_10)
             Flash(1);
-        if (ship->m_530 < m_bars[1].m_10)
+        if (((SQC_SHIP_OBJECT *)m_owner)->m_530 < m_bars[1].m_10)
             Flash(1);
-        if (ship->m_520 < m_bars[2].m_10)
+        if (((SQC_SHIP_OBJECT *)m_owner)->m_520 < m_bars[2].m_10)
             Flash(1);
     }
 
-    m_bars[0].m_10 = ship->m_7F8;
-    if (ship->m_524)
-        ship->m_530 = (float)ship->m_52C / (float)ship->m_524;
-    m_bars[1].m_10 = ship->m_530;
-    m_bars[2].m_10 = ship->m_520;
+    m_bars[0].m_10 = ((SQC_SHIP_OBJECT *)m_owner)->m_7F8;
+    if (((SQC_SHIP_OBJECT *)m_owner)->m_524)
+        ((SQC_SHIP_OBJECT *)m_owner)->m_530 =
+            (float)((SQC_SHIP_OBJECT *)m_owner)->m_52C /
+            (float)((SQC_SHIP_OBJECT *)m_owner)->m_524;
+    m_bars[1].m_10 = ((SQC_SHIP_OBJECT *)m_owner)->m_530;
+    m_bars[2].m_10 = ((SQC_SHIP_OBJECT *)m_owner)->m_520;
 
-    if ((ship->m_AC & 2) == 0)
+    if ((((SQC_SHIP_OBJECT *)m_owner)->m_AC & 2) == 0)
     {
         for (int i = 0; i < 6; ++i)
         {
@@ -238,7 +234,6 @@ void ICON_HP::Update()
         }
     }
 
-    float du = 1.0f / (float)width;
     for (SQC_ICON_BAR * bar = &m_bars[0]; bar < &m_bars[3]; ++bar)
     {
         m_faces[8].x = (float)width * bar->m_10 + (float)m_rect.left;

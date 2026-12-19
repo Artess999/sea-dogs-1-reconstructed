@@ -31,11 +31,17 @@ int SQC_SHIP_DATA::Init(SQC_SHIP_OBJECT * ship, SERVICE * service, SQC_API * api
     m_ship = ship;
 
     m_class[0] = 0;
-    m_font = api->v87(aArial_1, 10, 0);
     char buf[260];
-    RECT rc = { 0, 0, 64, 50 };
-    RECT texRect = { 0, 0, 64, 64 };
-    RECT srcRect = { 0, 0, 64, 51 };
+    RECT rc = { 0 };
+    rc.right = 64;
+    rc.bottom = 50;
+    RECT texRect = { 0 };
+    texRect.right = 64;
+    texRect.bottom = 64;
+    RECT srcRect = { 0 };
+    srcRect.right = 64;
+    srcRect.bottom = 51;
+    m_font = api->v87(aArial_1, 10, 0);
 
     if (idf.Open(FileName))
     {
@@ -137,18 +143,16 @@ int SQC_SHIP_DATA::Draw(RECT * rc)
     else
         m_quad2.SetRect(rc);
 
-    RECT rcFlag;
-    rcFlag.left = 0;
-    rcFlag.top = 0;
+    RECT rcFlag = { 0 };
     rcFlag.right = 19;
     rcFlag.bottom = 17;
     OffsetRect(&rcFlag, rc->left + 2, rc->top + 2);
     m_quad3.SetRect(&rcFlag);
 
+    float x = (float)rc->left;
+    float y = (float)rc->top;
     m_api->v22(0);
-    float x = (float)rc->left + 6.0f;
-    float y = (float)rc->top + 27.0f;
-    m_api->v94((dword)(int)x, (dword)(int)y, m_class);
+    m_api->v94((dword)(int)(x + 6.0f), (dword)(int)(y + 27.0f), m_class);
     return 0;
 }
 

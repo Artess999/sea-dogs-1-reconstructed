@@ -1,44 +1,75 @@
 # SQUAD_CONTROL
 
-Status: **IN PROGRESS** (functional identity + second review pass complete at
+Status: **IN PROGRESS** (functional identity + third/final review pass complete;
 reccmp closure not reached).
 
-## Numbers (second review pass)
+## Numbers (third / final review pass)
 
 | item | result |
 |---|---|
 | module bodies | 84 (`ref_inventory --check-catalogue`: 84 module bodies, 85 markers incl. `DllEntryPoint` library review row; no missing module body) |
-| reccmp (`--nolib`) | **Accuracy 83.21%**, **Progress 83.21%**, **Implemented 100.00% (84 / 84)** |
-| exact rows | 33 / 84 at 100.00% |
+| reccmp (`--nolib`) | **Accuracy 84.63%**, **Progress 84.63%**, **Implemented 100.00% (84 / 84)** |
+| exact rows | 34 / 84 at 100.00% |
 | `datacmp --all --verbose` | **137 variables, 0 issues** |
 | `verexp` | empty |
 | vtables | **3 / 3, 100%** (`SQC_IDF`, `Entity`, `SQUAD_CONTROL`) |
-| `.text` parity | accepted == analysis **0xbf9a bytes** (`build_debug_vc6.py`) |
+| `.text` parity | accepted == analysis **0xc00a bytes** (`build_debug_vc6.py`) |
 | toolchain | VS6 SP3 `C2` 12.00.8447 (`0x0b/8447` module objects 11/11); CRT RTM `0x0a/8168`; `/ML`; fingerprint **LIB-DIFF** (benign CRT closure, ref-only product 12 build 7291) |
 | target flags | `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]` in `tools/recon/targets.json` |
 
-Second pass changes: removed the erroneous module-wide `/GX` (the reference was
-built with the default `/GX-`; VC6 still emits SEH frames and catch funclets for
-try/catch, with the expected C4530 warning, and the local `SQC_IDF` in
-`SQC_SHIP_DATA::Init` no longer gets an unwind frame). Removed the temporary
-`#pragma optimize("g", off)` wrappers from `ICON_HP::SetState`/`Flash` and
-`SQUAD_CONTROL::DelAllShips`. Reworked `SQC_QUAD`/`ICON_HP` RECT state into
-real `RECT` fields with whole-RECT copies and `u0 + du`-style face stores,
-which matches the reference's struct-copy/x87 spill shape. Aligned
-`SQC_FindChar` with the reference's two `strlen(text)` calls and loop shape.
+`Accuracy 84.78%` is measured when the analysis DLL is linked under the
+PowerShell 7 object ordering; the mandatory `build_debug_vc6.py` run (Windows
+PowerShell 5.1 ordering) gives `84.63%` because one folded
+`SQC_IDF::scalar deleting destructor` row (`90.91` vs `78.26`) receives a
+different ICF partner. Both measurements are **84 / 84 implemented** and
+**3 / 3 vtables at 100%**.
+
+The ICF representative for the folded Entity stubs is `Execute` / `f4` as in
+the reference and the first pass. `j_entity.cpp` was renamed to `e_entity.cpp`
+(and `i2_system_names.cpp` kept at its original name) so the object sorts
+between `e_action.obj` and `f_shipdata.obj` under both PowerShell object-order
+conventions; the PDB therefore exposes `?Execute@Entity@@UAEKK@Z` and
+`?f4@Entity@@UAEKKK@Z` deterministically. No `#pragma optimize` and no `/GX`.
 
 ## Source layout
 
-16 TUs under `sd1_source/SQUAD_CONTROL/` plus `SQUAD_CONTROL.h` and
+18 TUs under `sd1_source/SQUAD_CONTROL/` plus `SQUAD_CONTROL.h` and
 `reccmp/annotations/SQUAD_CONTROL.cpp` (84 FUNCTION, 1 LIBRARY, 137 GLOBAL,
-3 VTABLE markers, plus audit notes). Small functions are split into separate
-TUs (`b_quad`/`b2_quad_draw`, `g_path`/`g2_path2`, `h_idf`/`h0_idf_header`,
-`i_system`/`i2_system_names`, `k2_helpers`/`k4_helpers`) both to match the
-reference's 11 module objects and to stop `/Ob2` from folding/removing the small
-reference bodies. `k2_helpers` holds `FindPlayerIndex`/`CountInactive`/
-`SetSquadActive`; `k4_helpers` holds the selection/cycle helpers so
-`CycleCommandNext`/`UpdateCommandState` call `CountInactive` externally as in
-the reference.
+3 VTABLE markers, plus audit notes). The main entity TU is `e_entity.cpp`
+(formerly `j_entity.cpp`); the other split pairs are unchanged. Small functions
+are split into separate TUs (`b_quad`/`b2_quad_draw`, `g_path`/`g2_path2`,
+`h_idf`/`h0_idf_header`, `i_system`/`i2_system_names`, `k2_helpers`/
+`k4_helpers`) both to match the reference's object split and to stop `/Ob2`
+from folding/removing the small reference bodies. `k2_helpers` holds
+`FindPlayerIndex`/`CountInactive`/`SetSquadActive`; `k4_helpers` holds the
+selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
+`CountInactive` externally as in the reference.
+
+## Third-pass improvements
+
+- `SQUAD_CONTROL::f4` **3.33 -> 37.31**: rewrote to the reference shape with
+  one shared function-scope `v32`/`v35`/`rc`/`v40`, shared loop index `i`,
+  `size[2]` output for `m_api->v29`, unconditional `player->m_94`, reference
+  `v38` flag tests, shared `m_entries[i]` accesses (no reference locals),
+  `{ 0 }` + right/bottom RECT resets, and the `m_65898` 1/4/5/3 blocks and tail
+  restore loop in reference order.
+- `ICON_HP::ICON_HP` **57.14 -> 100.00** (`memset(&m_rect, 0, sizeof(m_rect))`);
+  `ICON_HP::Update` **35.99 -> 45.29** (compute `du` early, reload `m_owner`
+  across `Flash` calls instead of keeping a local `ship`).
+- `SQC_SHIP_DATA::Init` **33.78 -> 38.22**: `{ 0 }` + field RECT init,
+  RECT declarations before `m_font`, matching frame `0x223f8`.
+- `SQC_ACTION_ICON::Setup` **41.79 -> 49.26** and `SQC_COMMAND::Setup`
+  **53.88 -> 56.36** (RECT declaration order gives reference frame sizes).
+- `SQC_SHIP_INFO::Init` **40.23 -> 42.29** (RECT declaration order);
+  `SQC_SHIP_DATA::Draw` **60.78 -> 64.36** (zero-init `rcFlag`, compute
+  `x`/`y` before `v22`); `SQC_SHIP_INFO::Draw` **53.08 -> 56.53**.
+- `SQUAD_CONTROL::SelectNextShip` **61.04 -> 83.40** (flag became a branch
+  instead of `sete`).
+- Pass2 kept: `ICON_HP::SetState 96.15`, `ICON_HP::Flash 96.88`,
+  `DelAllShips 97.44`, `CreateEntity 98.08`, `SQC_QUAD::SetupEx 91.80`,
+  `ICON_HP::SetupEx 73.39`, `SQC_FindChar 61.08`, `SQUAD_CONTROL::Init 70.46`,
+  `Realize 44.71`, `ProcessMessage 46.72`, `AddShip 57.38`, `DelShip 74.29`,
+  `SelectOtherPrev 82.03`, `AddAllShips 94.64`.
 
 ## Audit evidence
 
@@ -63,72 +94,53 @@ the reference.
   alignment + `f5` key-handler switch tables (IDA `coverage.before` does not
   split `ProcessMessage` at `0x10005020`); `0x1000d36c` padding + `__ehhandler`
   tail thunks before `0x1000d370` in the CRT/library region.
-- 13 EH functions carry 13 pairs of catch funclets (25/52/61-byte IDA-unknown
-  rows) and 13 `SEH_*` descriptors; these are compiler-generated EH parts, not
-  separate module bodies.
-- Weak structure-only starts in the module range (`0x10002798`, `0x10004f88`,
-  `0x10004fa8`, `0x10005004`, `0x10005de8`, `0x10006920`, `0x10006a9c`) are
-  switch/jump-table data; `0x10008061`/`0x1000bad1` are CRT tables.
-
-## Second-pass improvements
-
-- Removed `/GX` and the two `#pragma optimize("g", off)` blocks; clean VC6
-  source only. `Accuracy/Progress` moved **77.89 -> 83.21**.
-- `ICON_HP::SetState` 37.61 -> 96.15, `ICON_HP::Flash` 32.86 -> 96.88,
-  `DelAllShips` 47.62 -> 97.44, `CreateEntity` 26.55 -> 98.08.
-- `SQC_QUAD::SetupEx` 49.43 -> 91.80, `ICON_HP::SetupEx` 54.29 -> 73.39,
-  `SQC_FindChar` 49.38 -> 61.08, `SQC_PATH::SQC_PATH` 98.86.
-- `SQUAD_CONTROL::Init` 34.17 -> 70.46, `Realize` 36.42 -> 44.71,
-  `ProcessMessage` 40.30 -> 46.72, `AddShip` 43.70 -> 57.38,
-  `DelShip` 66.27 -> 74.29, `SelectOtherPrev` 70.87 -> 82.03,
-  `AddAllShips` 94.64, scalar deleting destructor 41.03 -> 61.82.
+- 13 EH functions carry 13 pairs of catch funclets and 13 `SEH_*` descriptors;
+  these are compiler-generated EH parts, not separate module bodies.
 
 ## Remaining residues (functional identity reached)
 
 Every reference module body has an implementation, including both catch
-handlers on all 13 EH functions. All 84 module rows are matched; the 51
+handlers on all 13 EH functions. All 84 module rows are matched; the 50
 non-exact rows are compiler register-allocation / scheduling / FPU / local
 stack-slot / RECT-call-shape tie-breaks, not missing statements or handlers.
-The lowest rows are `f4` 3.33%, `f5` 34.20%, `SQC_SHIP_DATA::Init` 33.78%,
-`ICON_HP::Update` 35.99%, `SQC_SHIP_INFO::Init` 40.23%,
-`SQC_ACTION_ICON::Setup` 41.79%, `SQUAD_CONTROL::Realize` 44.71%,
-`ProcessMessage` 46.72%, `SQC_SkipToChar` 47.42%,
-`CycleCommandNext` 50.00%, `SQC_SHIP_INFO::Draw` 53.08%,
-`SQC_COMMAND::Setup` 53.88%, `ICON_HP::ICON_HP` 57.14%,
-`AddShip` 57.38%, `SQC_SHIP_DATA::Draw` 60.78%, `SelectNextShip` 61.04%,
-`SQC_FindChar` 61.08%, scalar deleting destructor 61.82%,
-`ICON_HP::Setup` 67.13%, `SQC_QUAD::Setup` 68.93%, `Init` 70.46%,
-`ICON_HP::SetupEx` 73.39%, `DelShip` 74.29%, `ICON_HP::SetRect` 74.73%,
-`SQC_QUAD::SetRect` 76.32%, `CycleCommandPrev` 76.81%,
-`SQC_PATH::GetString` 77.27%, `ICON_HP::Realize` 78.38%,
-`SQC_COMMAND::Draw` 78.53%, `SelectOtherPrev` 82.03%, etc.
+The lowest rows are `f5` 34.20%, `f4` 37.31%, `SQC_SHIP_DATA::Init` 38.22%,
+`SQC_SHIP_INFO::Init` 42.29%, `SQUAD_CONTROL::Realize` 44.71%,
+`ICON_HP::Update` 45.29%, `ProcessMessage` 46.72%, `SQC_SkipToChar` 47.42%,
+`SQC_ACTION_ICON::Setup` 49.26%, `CycleCommandNext` 50.00%,
+`SQC_COMMAND::Setup` 56.36%, `SQC_SHIP_INFO::Draw` 56.53%,
+`AddShip` 57.38%, `SQC_FindChar` 61.08%, scalar deleting destructor 61.82%,
+`SQC_SHIP_DATA::Draw` 64.36%, `ICON_HP::Setup` 67.13%,
+`SQC_QUAD::Setup` 68.93%, `Init` 70.46%, `ICON_HP::SetupEx` 73.39%,
+`DelShip` 74.29%, `ICON_HP::SetRect` 74.73%.
 
 Notable structural causes:
 
-- `f4` / `f5`: reference has a LIFO local stack layout with one `int i` reused
-  by all loops, function-scope RECT/flag locals, and (in `f5`) a single
-  `int eventBuf[18]` whose frame is 0x78 bytes. Our source is semantically
-  equivalent (exception handlers present, same calls/strings/switch tables),
-  but VC6 allocates different stack slots/register lifetimes; the earlier
-  committed block-scoped form was kept because the rewritten one regressed
-  `f4` and introduced an uninitialized read warning.
-- `SQC_SHIP_DATA::Init` / `SQC_SHIP_INFO::Init` / `SQC_ACTION_ICON::Setup` /
-  `SQC_COMMAND::Setup`: reference keeps one more local RECT copy on the stack
-  than our compiler's rematerialized constants (same by-value call arguments,
-  no ABI/logic difference). `SQC_IDF` local now has the reference's frame
-  shape after `/GX-`; remaining rows are stack-slot/RECT tie-breaks.
+- `f4`/`f5`: the reference uses a compact LIFO local frame (`0xb0`/`0x78`)
+  with shared function-scope RECTs and one `int eventBuf[18]`; our f4 frame is
+  `0xb0` and instruction order now follows the reference, but VC6 assigns the
+  local variable slots in a different permutation (matching stack-slot
+  allocation requires the reference's exact statement/liveness shape; declaration
+  permutations do not change it). `f5` keeps its committed block-scoped form
+  with equivalent logic/EH handlers.
+- `SQC_SHIP_DATA::Init`: frame now matches `0x223f8`; this-pointer/register
+  choice (`ebp` vs `ebx`) and the 4-byte `record` slot position (`-140264` vs
+  `-140248`) remain different. All `SQC_IDF`/`SQC_QUAD::SetupEx` calls and
+  branch strings are present.
+- `SQC_SHIP_INFO::Init` / `SQC_ACTION_ICON::Setup` / `SQC_COMMAND::Setup`:
+  reference frame sizes now match; remaining differences are argument-pack
+  register choices and the order/place of the outgoing RECT temporaries.
 - `ICON_HP::Update` / `ICON_HP::Setup` / `SQC_QUAD::Setup` / `SetRect`:
-  x87 spill order and FP expression scheduling; the `SQC_QUAD::SetupEx` /
-  `ICON_HP::SetupEx` struct-RECT fix removed the semantic field-store mismatch,
-  leaving only register/x87 tie-breaks.
-- `SQUAD_CONTROL::Init` / `ProcessMessage` / `Realize` / `f4` / `f5` / helper
-  loops: register choices, local spill slots, and switch layout; all reference
-  branches, calls, event format globals (`aLb_*`, `aLl_*`, `aS_*`, `aS_*`,
-  `aGototown_*`, `aAbordageLoader_*`, `aMap*`, `aGotomap*`, `aShip*`) and
-  string/table data are present and `datacmp` is clean.
+  x87 spill order and FP expression scheduling; the `SetupEx` struct-RECT
+  fixes from pass2 removed the semantic field-store mismatch.
+- `SQUAD_CONTROL::Realize` / `ProcessMessage` / helper loops: register choices,
+  local spill slots, and switch layout; all reference branches, calls, event
+  format globals and string/table data are present and `datacmp` is clean.
 - `SQC_FindChar` / `SQC_SkipToChar` / `GetString`: branch/register tie-breaks
   and the original fall-through/missing-return epilogue shape; semantically
   identical for normal callers.
+- `AddShip`: reference has a dead `ent->m_08` read into an unused local; our
+  clean source omits it. The remaining differences are address recomputation
+  and `SQC_ENTRY &` shape.
 
 Catalogue review note: `ref_inventory --check-catalogue` reports one extra
 marker on a library body, `0x100076d7` (`DllEntryPoint` / our

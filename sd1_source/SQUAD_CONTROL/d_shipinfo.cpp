@@ -22,8 +22,8 @@ int SQC_SHIP_INFO::Init(SQC_API * api, SERVICE * service)
 
     m_texture = service->v06(aIconsShipInfoT);
     RECT rcA = { 0, 0, 320, 50 };
-    RECT rcB = { 0, 0, 256, 256 };
     RECT rcC = { 0, 0, 256, 50 };
+    RECT rcB = { 0, 0, 256, 256 };
     m_quad.SetupEx(m_texture, rcA, service, rcB, rcC);
     m_font = api->v87(aArial, 10, 0);
     return 1;
@@ -60,8 +60,8 @@ void SQC_SHIP_INFO::Draw(RECT * rc)
         break;
     }
 
-    RECT texRect = { 0, 0, 256, 256 };
     RECT srcRect = { v3, v5, v4, v6 };
+    RECT texRect = { 0, 0, 256, 256 };
     m_quad.SetupEx(m_texture, *rc, m_service, texRect, srcRect);
     m_quad.SetRect(rc);
     m_api->v88((dword)m_font);

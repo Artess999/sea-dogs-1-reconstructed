@@ -23,8 +23,8 @@ int SQC_ACTION_ICON::Setup(SQC_API * api, SERVICE * service, const char * name)
     wsprintfA(buf, aIconsSNTf, name);
     m_texNormal = service->v06(buf);
     RECT rc = { 0, 0, 64, 50 };
-    RECT texRect = { 0, 0, 64, 64 };
     RECT srcRect = { 0, 0, 64, 50 };
+    RECT texRect = { 0, 0, 64, 64 };
     m_quad.SetupEx(m_texNormal, rc, service, texRect, srcRect);
     return 1;
 }
@@ -76,8 +76,8 @@ int SQC_COMMAND::Setup(SQC_API * api, SERVICE * service)
     strcpy(m_text, aNoCommand);
     m_texture = service->v06(aIconsCommandTe);
     RECT rc = { 0, 0, 128, 20 };
-    RECT texRect = { 0, 0, 128, 128 };
     RECT srcRect = { 0, 0, 128, 20 };
+    RECT texRect = { 0, 0, 128, 128 };
     m_quad.SetupEx(m_texture, rc, service, texRect, srcRect);
     m_font = api->v87(aArial_0, 10, 0);
     api->v88((dword)m_font);

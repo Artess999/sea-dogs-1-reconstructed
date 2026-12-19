@@ -274,7 +274,8 @@ int SQUAD_CONTROL::SelectNextShip()
                     return (int)((VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_6683C, 0,
                                                         aLb_1, m_entries[i].m_ship->m_id, 1));
                 }
-                v2 = (m_entries[m_selectedIndex].m_data.m_338 == (dword)m_entries[i].m_ship);
+                if (m_entries[m_selectedIndex].m_data.m_338 == (dword)m_entries[i].m_ship)
+                    v2 = 1;
             }
             ++i;
         }
