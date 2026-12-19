@@ -110,8 +110,7 @@ generator is the order, not a stored copy of it.
 
 | # | target | own code B | .text B | .data B | units | state |
 |---:|---|---:|---:|---:|---:|---|
-| 1 | `MAP` | 68332 | 106496 | 374664 | 17 | open |
-| 2 | `ENGINE` | 153726 | 196608 | 5711956 | 41* | open |
+| 1 | `ENGINE` | 153726 | 196608 | 5711956 | 41* | open |
 
 ## Rules
 
