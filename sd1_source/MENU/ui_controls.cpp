@@ -758,69 +758,58 @@ int MenuTextPanel::Process(POINT * pt, int event, int wParam, int lParam)
 // 0x1000EE30
 const char * __fastcall sub_1000EE30(const char * a1, const char * a2)
 {
-    const char * text;
-    int total;
-    int scanLimit;
-    int tokenLen;
-    const char * tokenStart;
-    int scanned;
-
-    text = a1;
-    if (!a1)
-        return 0;
-    if (!a2)
-        return 0;
-    tokenStart = a2;
-    if (!strlen(a1))
-        return 0;
-    total = (int)strlen(text) + 1;
-    scanLimit = total - 1;
-    tokenLen = (int)strlen(a2);
-    scanned = 0;
-    if (scanLimit > 0)
+    if (a1 && a2 && strlen(a1))
     {
-        do
+        const char * text = a1;
+        const char * tokenStart = a2;
+        int scanLimit = (int)strlen(a1);
+        int tokenLen = (int)strlen(a2);
+        int scanned = 0;
+        if (scanLimit > 0)
         {
-            const char * start = text;
-            if (*text == *a2)
+            do
             {
-                int matched = 0;
-                if (tokenLen <= 0)
-                    goto found;
-                while (1)
+                const char * start = text;
+                if (*text == *a2)
                 {
-                    char tokenChar = *a2;
-                    char textChar = *text;
-                    ++a2;
-                    ++text;
-                    if (textChar != tokenChar)
-                        break;
-                    if (++matched >= tokenLen)
+                    int matched = 0;
+                    if (tokenLen <= 0)
                         goto found;
+                    while (1)
+                    {
+                        char tokenChar = *a2;
+                        char textChar = *text;
+                        ++a2;
+                        ++text;
+                        if (textChar != tokenChar)
+                            break;
+                        if (++matched >= tokenLen)
+                            goto found;
+                    }
+                    a2 = tokenStart;
+                    text = start;
                 }
-                a2 = tokenStart;
-                scanLimit = total - 1;
-                text = start;
+                ++text;
+                ++scanned;
             }
-            ++text;
-            ++scanned;
+            while (scanned < scanLimit);
+            return 0;
         }
-        while (scanned < scanLimit);
-        return 0;
-    }
-    if (total == 1)
-        return 0;
+        if (scanLimit == 0)
+            return 0;
 found:
-    if (*text == ' ')
-    {
-        char c;
-        do
+        if (*text == ' ')
         {
-            c = *++text;
+            char c;
+            do
+            {
+                c = *++text;
+            }
+            while (c == ' ');
         }
-        while (c == ' ');
+        return text;
     }
-    return text;
+    return 0;
 }
 
 // ---------------------------------------------------------------------------

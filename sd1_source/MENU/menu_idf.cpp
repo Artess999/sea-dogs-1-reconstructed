@@ -156,22 +156,19 @@ int MenuIdf::LoadRecord(int index)
 // ref 0x10001CF0
 const char * MenuIdf::GetField(int index, const char * field)
 {
-    if (index >= m_recordCount)
-        return 0;
-    if (index < 0)
-        return 0;
-
-    LoadRecord(index);
-    if (!m_fieldCount)
-        return 0;
-
-    int i = 0;
-    while (_strcmpi(field, m_fields[i].name))
+    if (index < m_recordCount && index >= 0)
     {
-        ++i;
-        if ((dword)i >= m_fieldCount)
-            return 0;
+        LoadRecord(index);
+        int i = 0;
+        while ((dword)i < m_fieldCount)
+        {
+            if (_strcmpi(field, m_fields[i].name) == 0)
+            {
+                m_lastFieldIndex = i;
+                return m_fields[i].value;
+            }
+            ++i;
+        }
     }
-    m_lastFieldIndex = i;
-    return m_fields[i].value;
+    return 0;
 }

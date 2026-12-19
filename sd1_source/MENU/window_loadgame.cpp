@@ -271,17 +271,20 @@ int LoadGameWindow::MouseMove(int a2)
 int LoadGameWindow::Input(int a2, int a3, int a4)
 {
     POINT point;
+    char Buffer[256];
+    char Source[256];
+
     sub_10011960(&point);
 
-    if (a2 == 256)
+    switch (a2)
     {
-        char Buffer[256];
-        char Source[256];
+    case 256:
+    {
         switch (a3)
         {
         case 13:
             sprintf(Buffer, m_saveFiles[m_selected].name);
-            strcat(Buffer, aSavExt);
+            memcpy(Buffer + strlen(Buffer), aSavExt, 5);
             MenuEventOf(dword_1001F76C)(
                 dword_1001F76C, 3015, 5, 0, unk_1001B56C,
                 strlen(Buffer) + 1, Buffer);
@@ -342,8 +345,9 @@ int LoadGameWindow::Input(int a2, int a3, int a4)
         default:
             break;
         }
+        break;
     }
-    else if (a2 == 514)
+    case 514:
     {
         int firstRow = m_scrollBox->m_scrollPos;
         int endRow = firstRow + m_rows;
@@ -371,9 +375,8 @@ int LoadGameWindow::Input(int a2, int a3, int a4)
                     m_lastClickTick = GetTickCount();
                     if (m_selected == index && elapsed <= 0x190)
                     {
-                        char Buffer[256];
                         sprintf(Buffer, m_saveFiles[m_selected].name);
-                        strcat(Buffer, aSavExt);
+                        memcpy(Buffer + strlen(Buffer), aSavExt, 5);
                         MenuEventOf(dword_1001F76C)(
                             dword_1001F76C, 3015, 5, 0, unk_1001B56C,
                             strlen(Buffer) + 1, Buffer);
@@ -387,8 +390,9 @@ int LoadGameWindow::Input(int a2, int a3, int a4)
                 }
             }
         }
+        break;
     }
-    else if (a2 == 522)
+    case 522:
     {
         int steps = (int)((float)(short)(a3 >> 16) * flt_1001A14C);
         int count = abs(steps);
@@ -420,6 +424,10 @@ int LoadGameWindow::Input(int a2, int a3, int a4)
             }
         }
         RenderFiles();
+        break;
+    }
+    default:
+        break;
     }
 
     m_2d->ProcessEvent(&point, a2, a3, a4);
@@ -503,38 +511,23 @@ void LoadGameWindow::RenderFiles()
 int __fastcall LoadGameButtonNotify(MenuButton * button,
                                     LoadGameWindow * window)
 {
+    char Buffer[256];
+    char Source[256];
+
     int state = button->m_20;
     BOOL clicked = button->m_24 == 1;
-    int left = button->m_rect.left;
-    int top = button->m_rect.top;
-    int id = button->m_1C;
     button->m_24 = 0;
 
     sub_10012240(window->m_008, window->m_004, &button->m_rect, 0, 0, 0);
     sub_10012060(window->m_008,
-                 window->m_buttonSlots[id].m_surfaces[state],
-                 left, top, 1);
+                 window->m_buttonSlots[button->m_1C].m_surfaces[state],
+                 button->m_rect.left, button->m_rect.top, 1);
 
-    int result = 0;
+    int result;
     if (clicked)
     {
-        switch (id)
+        switch (button->m_1C)
         {
-        case 0:
-            result = sub_100060F0(0);
-            break;
-        case 1:
-        {
-            char Buffer[256];
-            sprintf(Buffer, window->m_saveFiles[window->m_selected].name);
-            strcat(Buffer, aSavExt);
-            MenuEventOf(dword_1001F76C)(
-                dword_1001F76C, 3015, 5, 0, unk_1001B56C,
-                strlen(Buffer) + 1, Buffer);
-            window->m_03C = 1;
-            result = sub_100060F0(0);
-            break;
-        }
         case 2:
             window->m_scrollBox->SetScrollPos(
                 window->m_scrollBox->m_scrollPos - 1);
@@ -545,16 +538,25 @@ int __fastcall LoadGameButtonNotify(MenuButton * button,
                 window->m_scrollBox->m_scrollPos + 1);
             window->RenderFiles();
             break;
+        case 1:
+            sprintf(Buffer, window->m_saveFiles[window->m_selected].name);
+            memcpy(Buffer + strlen(Buffer), aSavExt, 5);
+            MenuEventOf(dword_1001F76C)(
+                dword_1001F76C, 3015, 5, 0, unk_1001B56C,
+                strlen(Buffer) + 1, Buffer);
+            window->m_03C = 1;
+            result = sub_100060F0(0);
+            break;
+        case 0:
+            result = sub_100060F0(0);
+            break;
         case 4:
-        {
-            char Source[256];
             sprintf(Source, window->m_deleteFormat,
                     window->m_saveFiles[window->m_selected].name);
             result = dword_1001F79C->OpenDialog(window->m_008, Source,
                                                 4, 3,
                                                 (int)LoadGameDeleteConfirm);
             break;
-        }
         default:
             break;
         }
@@ -585,7 +587,7 @@ int __fastcall LoadGameEditFilesNotify(MenuTextPanel * panel,
                     dword_1001F774->v01(aClick_1, 0, 0);
                     char Buffer[256];
                     sprintf(Buffer, window->m_saveFiles[window->m_selected].name);
-                    strcat(Buffer, aSavExt);
+                    memcpy(Buffer + strlen(Buffer), aSavExt, 5);
                     MenuEventOf(dword_1001F76C)(
                         dword_1001F76C, 3015, 5, 0, unk_1001B56C,
                         strlen(Buffer) + 1, Buffer);
@@ -685,7 +687,7 @@ int __fastcall LoadGameEditFileNameNotify(MenuTextPanel * panel,
         int x = (int)((float)(panel->m_rect.left + panel->m_rect.right) *
                           flt_1001A19C +
                       (float)(cursorWidth - fullWidth / 2) -
-                      flt_1001F2DC * flt_1001A1C8);
+                      flt_1001A1C8 * flt_1001F2DC);
         MenuDrawText(ArgList, panel->m_fontName, panel->m_fontSize,
                      window->m_008, x, y, 0, 1, panel->m_color,
                      asc_1001B58C);

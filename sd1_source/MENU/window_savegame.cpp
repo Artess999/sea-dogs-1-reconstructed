@@ -302,10 +302,13 @@ BOOL SaveGameWindow::DeleteSelectedFile()
 int SaveGameWindow::Input(int a2, int a3, int a4)
 {
     POINT point;
+    char Buffer[256];
     sub_10011960(&point);
 
     bool repaint = false;
-    if (a2 == 0x100)
+    switch (a2)
+    {
+    case 0x100:
     {
         switch (a3)
         {
@@ -325,8 +328,7 @@ int SaveGameWindow::Input(int a2, int a3, int a4)
                 }
                 if (overwrite)
                 {
-                    char Buffer[256];
-                    sprintf(Buffer, m_overwriteText,
+                        sprintf(Buffer, m_overwriteText,
                             m_files[m_selected].name);
                     dword_1001F79C->OpenDialog(m_surfaceB, Buffer, 1, 3,
                                                (int)SaveGameMessageNotify);
@@ -398,7 +400,6 @@ int SaveGameWindow::Input(int a2, int a3, int a4)
 
         case 46:
         {
-            char Buffer[256];
             sprintf(Buffer, m_deleteText, m_files[m_selected].name);
             if (m_2d->m_active < 0 ||
                 m_2d->m_widgets[m_2d->m_active] != m_editDesc)
@@ -413,7 +414,8 @@ int SaveGameWindow::Input(int a2, int a3, int a4)
             break;
         }
     }
-    else if (a2 == 0x202)
+    break;
+    case 0x202:
     {
         int firstRow = m_scrollBox->m_scrollPos;
         int endRow = firstRow + m_rows;
@@ -450,8 +452,7 @@ int SaveGameWindow::Input(int a2, int a3, int a4)
                         }
                         else
                         {
-                            char Buffer[256];
-                            sprintf(Buffer, m_overwriteText,
+                                        sprintf(Buffer, m_overwriteText,
                                     m_files[m_selected].name);
                             dword_1001F79C->OpenDialog(
                                 m_surfaceB, Buffer, 1, 3,
@@ -466,7 +467,8 @@ int SaveGameWindow::Input(int a2, int a3, int a4)
             }
         }
     }
-    else if (a2 == 0x20A)
+    break;
+    case 0x20A:
     {
         int steps = (int)((float)(short)(a3 >> 16) * flt_1001A14C);
         int count = abs(steps);
@@ -495,6 +497,10 @@ int SaveGameWindow::Input(int a2, int a3, int a4)
             }
         }
         repaint = true;
+    }
+    break;
+    default:
+        break;
     }
 
     if (repaint)
@@ -766,7 +772,7 @@ void __fastcall SaveGameDescNotify(MenuTextPanel * panel,
         int x = (int)((double)(widthPrefix - widthFull / 2) +
                       (double)(panel->m_rect.left + panel->m_rect.right) *
                           flt_1001A19C -
-                      flt_1001F2DC * flt_1001A1C8);
+                      flt_1001A1C8 * flt_1001F2DC);
         MenuDrawText(ArgList, panel->m_fontName, panel->m_fontSize,
                      window->m_surfaceB, x, y, 0, 1, panel->m_color,
                      asc_1001C8A8);
@@ -812,7 +818,7 @@ void __fastcall SaveGameFileNameNotify(MenuTextPanel * panel,
         int x = (int)((double)(widthPrefix - widthFull / 2) +
                       (double)(panel->m_rect.left + panel->m_rect.right) *
                           flt_1001A19C -
-                      flt_1001F2DC * flt_1001A1C8);
+                      flt_1001A1C8 * flt_1001F2DC);
         MenuDrawText(ArgList, panel->m_fontName, panel->m_fontSize,
                      window->m_surfaceB, x, y, 0, 1, panel->m_color,
                      asc_1001C8AC);
@@ -860,20 +866,11 @@ void __fastcall SaveGameMessageNotify(int id, int button)
         {
             dword_1001F790->SaveSelectedFile();
             dword_1001F790->m_03C = 1;
+            return;
         }
-        else if (id == 4)
-        {
+        if (id == 4)
             dword_1001F790->DeleteSelectedFile();
-            dword_1001F790->m_03C = 1;
-        }
-        else
-        {
-            dword_1001F790->m_03C = 1;
-        }
     }
-    else
-    {
-        dword_1001F790->m_03C = 1;
-    }
+    dword_1001F790->m_03C = 1;
 }
 

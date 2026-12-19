@@ -207,7 +207,7 @@ int MessageBoxWindow::OpenDialog(int a2, char * source, int a4, int a5,
     if (m_dialogFlags & 0x10)
         m_buttonOrder[m_buttonCount++] = 4;
 
-    int x = (int)(flt_1001F2DC * flt_1001A284 -
+    int x = (int)(flt_1001A284 * flt_1001F2DC -
                   (float)(130 * m_buttonCount - 130) * flt_1001A19C);
     m_currentButton = 0;
     sub_10012060(m_004, a2, 0, 0, 0);

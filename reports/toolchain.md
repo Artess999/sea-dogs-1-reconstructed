@@ -69,9 +69,9 @@ exist yet, so only the reference side is measured.
 | `Linker` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `Make_Light` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `MAN` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 50/48, 0xa1fe8 77/74, 0xc1c7b 1/0 |
-| `MAP` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 6 | 0x420ff, 0xc1c7b | - | 0x10000 72/63, 0x420ff 1/0, 0xa1fe8 86/78, 0xb1fe8 10/3, 0xb20ff 17/10, 0xc1c7b 3/0, 0xe1c83 19/17 |
+| `MAP` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 72/70, 0xa1fe8 86/82, 0xb20ff 17/18, 0xc1c7b 3/0 |
 | `Marker` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
-| `MENU` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 72/70, 0xa1fe8 84/79, 0xb20ff 23/29, 0xc1c7b 3/0 |
+| `MENU` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 72/70, 0xa1fe8 84/79, 0xb20ff 23/30, 0xc1c7b 3/0 |
 | `MESSAGE_TERMINAL` | COUNT-DIFF | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | 0x10000 76/74, 0xa1fe8 95/82 |
 | `MODEL` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `MODULE_LOADER` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | 0xa1fe8 39/43 |

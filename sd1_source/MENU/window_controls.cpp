@@ -153,10 +153,10 @@ int KeyControlsWindow::BuildControls()
         RECT groupRect;
         groupRect.left = 0;
         groupRect.top = 0;
-        groupRect.right = (int)(flt_1001F2DC * flt_1001A184);
-        groupRect.bottom = (int)(maxHeight + flt_1001F320 * flt_1001A180);
+        groupRect.right = (int)(flt_1001A184 * flt_1001F2DC);
+        groupRect.bottom = (int)(maxHeight + flt_1001A180 * flt_1001F320);
         m_contentHeight = (int)(m_contentHeight + maxHeight +
-                                flt_1001F320 * flt_1001A180);
+                                flt_1001A180 * flt_1001F320);
         group->surface = sub_10011A70(&groupRect);
 
         for (int j = 0; j < group->count; ++j)
@@ -219,7 +219,7 @@ int KeyControlsWindow::Update()
                 sub_100120F0(m_008, (int)group->surface, &m_controlsRect,
                              m_controlsRect.left,
                              m_controlsRect.top + y, 1);
-                y = (int)(group->rect.bottom + flt_1001F320 * flt_1001A180 +
+                y = (int)(group->rect.bottom + flt_1001A180 * flt_1001F320 +
                           (double)y);
             }
         }
@@ -262,7 +262,7 @@ int KeyControlsWindow::SelectItem(int group, int item, int highlight)
             {
                 RECT rc;
                 rc.left = 0;
-                rc.right = (int)(flt_1001F2DC * flt_1001A188);
+                rc.right = (int)(flt_1001A188 * flt_1001F2DC);
                 rc.top = oldEntry->rect.top;
                 rc.bottom = oldEntry->rect.bottom + 1;
                 sub_100121E0((int)m_groups[oldGroup].surface,
@@ -320,7 +320,7 @@ int KeyControlsWindow::HitTest(POINT * pt)
                 }
             }
             y = (int)((double)group->rect.bottom +
-                      flt_1001F320 * flt_1001A180 + (double)y);
+                      flt_1001A180 * flt_1001F320 + (double)y);
         }
     }
     return -1;
@@ -352,8 +352,8 @@ void KeyControlsWindow::RenderItem(int group, int item)
                     m_keyFields[line->unk_10].name);
 
         RECT rc;
-        rc.left = (int)(flt_1001F2DC * flt_1001A190 + (double)entry->x);
-        rc.right = (int)(flt_1001F2DC * flt_1001A184);
+        rc.left = (int)(flt_1001A190 * flt_1001F2DC + (double)entry->x);
+        rc.right = (int)(flt_1001A184 * flt_1001F2DC);
         rc.top = entry->rect.top;
         rc.bottom = entry->rect.bottom + 1;
         sub_100121E0((int)m_groups[group].surface, (int)m_overlaySurface,
@@ -363,12 +363,12 @@ void KeyControlsWindow::RenderItem(int group, int item)
         {
             MenuDrawText(ArgList, entry->fontName, entry->fontSize,
                          (int)m_groups[group].surface,
-                         (int)(flt_1001F2DC * flt_1001A190 +
+                         (int)(flt_1001A190 * flt_1001F2DC +
                                (double)entry->x + flt_1001A18C),
                          entry->y + 1, 0, 0, 0x80808, Buffer);
             MenuDrawText(ArgList, entry->fontName, entry->fontSize,
                          (int)m_groups[group].surface,
-                         (int)(flt_1001F2DC * flt_1001A190 + (double)entry->x),
+                         (int)(flt_1001A190 * flt_1001F2DC + (double)entry->x),
                          entry->y, 0, 0, 0xFFFFFF, Buffer);
         }
     }
@@ -394,7 +394,7 @@ void KeyControlsWindow::ClampScroll()
 
                 double bottomLimit =
                     (double)(m_controlsRect.bottom - m_controlsRect.top) -
-                    flt_1001F320 * flt_1001A194;
+                    flt_1001A194 * flt_1001F320;
                 double itemBottom = (double)(item->rect.bottom + y);
                 if (itemBottom >= bottomLimit)
                     m_scrollY = (int)((double)m_scrollY -
@@ -402,7 +402,7 @@ void KeyControlsWindow::ClampScroll()
                 break;
             }
             y = (int)((double)group->rect.bottom +
-                      flt_1001F320 * flt_1001A180 + (double)y);
+                      flt_1001A180 * flt_1001F320 + (double)y);
         }
     }
 
@@ -643,7 +643,6 @@ int KeyControlsWindow::Input(int a2, int a3, int a4)
 // ref 0x100031E0
 void KeyControlsWindow::RestoreDefaults()
 {
-    MenuKeyTable * table = (MenuKeyTable *)dword_1001DB58;
     for (int g = 0; g < 6; ++g)
     {
         MENU_KEY_GROUP * group = &m_groups[g];
@@ -654,7 +653,9 @@ void KeyControlsWindow::RestoreDefaults()
                 MENU_CONTROL_ENTRY * item = &group->items[j];
                 if (item->keyIndex >= 0)
                 {
-                    MENU_KEY_LINE * line = table->GetLineAt(item->keyIndex);
+                    MENU_KEY_LINE * line =
+                        ((MenuKeyTable *)dword_1001DB58)->GetLineAt(
+                            item->keyIndex);
                     line->unk_0C = line->unk_04;
                     line->unk_10 = line->unk_08;
                     RenderItem(g, j);
@@ -730,14 +731,14 @@ int __fastcall sub_10003360(MenuButton * button, KeyControlsWindow * window)
             return 0;
         case 2:
             window->m_scrollY = (int)((double)window->m_scrollY +
-                (double)dragStep * flt_1001F320 * flt_1001A198);
+                (double)dragStep * flt_1001A198 * flt_1001F320);
             if (window->m_scrollY > 0)
                 window->m_scrollY = 0;
             window->m_03C = 1;
             break;
         case 3:
             window->m_scrollY = (int)((double)window->m_scrollY -
-                (double)dragStep * flt_1001F320 * flt_1001A198);
+                (double)dragStep * flt_1001A198 * flt_1001F320);
             {
                 int viewHeight = window->m_controlsRect.bottom -
                                  window->m_controlsRect.top - 20;
