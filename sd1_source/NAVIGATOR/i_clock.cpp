@@ -45,7 +45,7 @@ int NAVIGATOR_SHIP_DATA::GetSkill(int index)
     }
     int result = total - m_penalty;
     if (result < 0)
-        return 0;
+        result = 0;
     return result;
 }
 

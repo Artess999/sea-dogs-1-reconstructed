@@ -1,13 +1,13 @@
-# NAVIGATOR - tenth pass note (destructor, full flags, RandomShip, GetItemCount, InitMapTexture), reccmp IN PROGRESS
+# NAVIGATOR - eleventh pass note (destructor, full flags, RandomShip, GetItemCount, InitMapTexture, GetSkill), reccmp IN PROGRESS
 
 Status: **IN PROGRESS** (closure not yet at the requested 85-90% / 60%+ exact
 target). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 79.08%`, `Progress: 79.08%` (third pass was 77.61%)
-- exact rows: 52 functions, 6/6 vtables 100%, `6 functions aligned`
+- `Accuracy: 79.29%`, `Progress: 79.29%` (third pass was 77.61%)
+- exact rows: 53 functions, 6/6 vtables 100%, `6 functions aligned`
 - 33 module rows remain below 70% (listed individually below)
-- `.text` accepted/analysis parity: `0x123e0` bytes on both sides
+- `.text` accepted/analysis parity: `0x123d0` bytes on both sides
   (reference `.text` `0x1260c`)
 - no compiler warnings
 
@@ -170,6 +170,24 @@ Three source-shape issues kept `InitMapTexture` below 100%:
 `NAVIGATOR::InitMapTexture` is **100%** (`122/122` instructions including
 prologue).
 
+## Eleventh pass: `NAVIGATOR_SHIP_DATA::GetSkill` 80.00 -> 100%
+
+Our `GetSkill` ended with `if (result < 0) return 0; return result;`.
+VC6 optimized that form to a branchless clamp (`mov edi,m_penalty; mov ecx,0;
+sub eax,edi; sets cl; dec ecx; and eax,ecx`), while the reference keeps the
+branch (`mov edx,[ecx+0x860]; sub eax,edx; jns epilogue; xor eax,eax; ret 4`).
+Writing the clamp as an assignment before the single return,
+
+```cpp
+int result = total - m_penalty;
+if (result < 0)
+    result = 0;
+return result;
+```
+
+keeps the conditional return block (`jns` over `xor eax,eax`) and matches the
+reference exactly: `NAVIGATOR_SHIP_DATA::GetSkill` is **100%**.
+
 ## Third pass (kept for reference)
 
 Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
@@ -178,9 +196,9 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 ## Verification (final RTM build)
 
 - `build.ps1 -Target NAVIGATOR` (RTM): accepted + analysis built.
-- `build_debug_vc6.py --target NAVIGATOR --skip-build`: `.text 0x123e0 bytes on both sides`.
+- `build_debug_vc6.py --target NAVIGATOR --skip-build`: `.text 0x123d0 bytes on both sides`.
 - `reccmp --target NAVIGATOR --nolib`: `Implemented 100.00% (97/97)`,
-  `Accuracy 79.08%`, `Progress 79.08%`.
+  `Accuracy 79.29%`, `Progress 79.29%`.
 - `reccmp-datacmp --target NAVIGATOR --all --verbose`:
   `Variables: 363. Issues: 0` (`g_str_10015AF4` at 0x10015AF4 is the
   `.dlt` string literal and is now a STRING marker).
@@ -323,4 +341,5 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   `NAVIGATOR_SHIP_DATA::GetItemCount` **100%** (ninth pass);
   `NAV_CLOCK::NAV_CLOCK` 79.01%;
   `NAVIGATOR::ReduceMip` 76.84%; `NAVIGATOR::UpdateModeText` 75.11%;
-  `NAVIGATOR::InitMapTexture` **100%** (tenth pass); `GetSkill` 80.00%.
+  `NAVIGATOR::InitMapTexture` **100%** (tenth pass);
+  `NAVIGATOR_SHIP_DATA::GetSkill` **100%** (eleventh pass).
