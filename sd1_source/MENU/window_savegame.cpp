@@ -470,7 +470,7 @@ int SaveGameWindow::Input(int a2, int a3, int a4)
     break;
     case 0x20A:
     {
-        int steps = (int)((float)(short)(a3 >> 16) * flt_1001A14C);
+        int steps = (int)((float)(short)HIWORD(a3) * flt_1001A14C);
         int count = abs(steps);
         for (int done = 0; done < count; ++done)
         {
@@ -592,8 +592,8 @@ void __fastcall SaveGameScrollNotify(MenuEditBox * box, SaveGameWindow * window)
 void __fastcall SaveGameButtonNotify(MenuButton * button,
                                      SaveGameWindow * window)
 {
-    int state = button->m_20;
     BOOL clicked = button->m_24 == 1;
+    int state = button->m_20;
     int action = button->m_1C;
     button->m_24 = 0;
 
@@ -860,16 +860,24 @@ void __fastcall SaveGameFileTextNotify(MenuTextPanel * panel,
 // ref 0x1000C520
 void __fastcall SaveGameMessageNotify(int id, int button)
 {
-    if (button == 1)
+    switch (button)
     {
-        if (id == 1)
+    case 1:
+        switch (id)
         {
+        case 1:
             dword_1001F790->SaveSelectedFile();
             dword_1001F790->m_03C = 1;
             return;
-        }
-        if (id == 4)
+        case 4:
             dword_1001F790->DeleteSelectedFile();
+            break;
+        default:
+            break;
+        }
+        break;
+    default:
+        break;
     }
     dword_1001F790->m_03C = 1;
 }

@@ -396,8 +396,8 @@ int OptionsWindow::Input(int a2, int a3, int a4)
 // ref 0x10009CA0
 int __fastcall OptionsButtonNotify(MenuButton * button, OptionsWindow * window)
 {
-    int state = button->m_20;
     BOOL clicked = button->m_24 == 1;
+    int state = button->m_20;
     button->m_24 = 0;
     sub_10012240(window->m_008, window->m_004, &button->m_rect, 0, 0, 0);
     sub_10012060(window->m_008,

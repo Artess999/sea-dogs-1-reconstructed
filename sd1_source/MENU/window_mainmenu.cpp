@@ -175,17 +175,14 @@ int MainMenuWindow::Input(int a2, int a3, int a4)
         switch (a3)
         {
         case 13:
-        {
-            int current = m_currentButton;
-            if (current >= 0)
+            if (m_currentButton >= 0)
             {
                 MenuButton * button =
-                    (MenuButton *)m_buttonSlots[current].m_widget;
+                    (MenuButton *)m_buttonSlots[m_currentButton].m_widget;
                 button->m_24 = 1;
                 button->GetCallback();
             }
             break;
-        }
 
         case 27:
             if (MenuEventOf(dword_1001F76C)(
@@ -197,44 +194,34 @@ int MainMenuWindow::Input(int a2, int a3, int a4)
             break;
 
         case 38:
-        {
-            int current = m_currentButton;
-            if (current >= 0)
-                ((MenuButton *)m_buttonSlots[current].m_widget)->m_20 = 0;
-            MenuButton * button;
+            if (m_currentButton >= 0)
+                ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_20 = 0;
             do
             {
-                --current;
-                if (current < 0)
-                    current = 6;
-                m_currentButton = current;
-                button = (MenuButton *)m_buttonSlots[current].m_widget;
+                --m_currentButton;
+                if (m_currentButton < 0)
+                    m_currentButton = 6;
             }
-            while (!button->m_enabled || button->m_20 == 3);
+            while (!((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_enabled ||
+                   ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_20 == 3);
             m_03C = 1;
-            button->m_20 = 1;
+            ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_20 = 1;
             break;
-        }
 
         case 40:
-        {
-            int current = m_currentButton;
-            if (current >= 0)
-                ((MenuButton *)m_buttonSlots[current].m_widget)->m_20 = 0;
-            MenuButton * button;
+            if (m_currentButton >= 0)
+                ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_20 = 0;
             do
             {
-                ++current;
-                if (current >= 7)
-                    current = 0;
-                m_currentButton = current;
-                button = (MenuButton *)m_buttonSlots[current].m_widget;
+                ++m_currentButton;
+                if (m_currentButton >= 7)
+                    m_currentButton = 0;
             }
-            while (!button->m_enabled || button->m_20 == 3);
+            while (!((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_enabled ||
+                   ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_20 == 3);
             m_03C = 1;
-            button->m_20 = 1;
+            ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_20 = 1;
             break;
-        }
 
         default:
             break;
@@ -251,8 +238,8 @@ int MainMenuWindow::Input(int a2, int a3, int a4)
 int __fastcall MainMenuButtonNotify(MenuButton * button,
                                     MainMenuWindow * window)
 {
-    int state = button->m_20;
     BOOL clicked = button->m_24 == 1;
+    int state = button->m_20;
     int id = button->m_1C;
     button->m_24 = 0;
 

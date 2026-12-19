@@ -394,7 +394,7 @@ int LoadGameWindow::Input(int a2, int a3, int a4)
     }
     case 522:
     {
-        int steps = (int)((float)(short)(a3 >> 16) * flt_1001A14C);
+        int steps = (int)((float)(short)HIWORD(a3) * flt_1001A14C);
         int count = abs(steps);
         if (count > 0)
         {
@@ -514,8 +514,8 @@ int __fastcall LoadGameButtonNotify(MenuButton * button,
     char Buffer[256];
     char Source[256];
 
-    int state = button->m_20;
     BOOL clicked = button->m_24 == 1;
+    int state = button->m_20;
     button->m_24 = 0;
 
     sub_10012240(window->m_008, window->m_004, &button->m_rect, 0, 0, 0);
@@ -698,21 +698,23 @@ int __fastcall LoadGameEditFileNameNotify(MenuTextPanel * panel,
 // ref 0x10004CF0
 void __fastcall LoadGameDeleteConfirm(int data, int button)
 {
-    if (button == 1)
+    switch (button)
     {
-        if (data == 4)
+    case 1:
+        switch (data)
         {
+        case 4:
             dword_1001F794->DeleteSelectedFile();
             dword_1001F794->m_03C = 1;
             dword_1001F794->m_038 = 1;
-        }
-        else
-        {
+            break;
+        default:
             dword_1001F794->m_038 = 1;
+            break;
         }
-    }
-    else
-    {
+        break;
+    default:
         dword_1001F794->m_038 = 1;
+        break;
     }
 }
