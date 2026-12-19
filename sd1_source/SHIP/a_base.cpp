@@ -8,9 +8,7 @@
 SHIP_BASE::SHIP_BASE()
 {
     memset(&m_matrix, 0, 0x40);
-    m_104[0] = 0.0f;
-    m_104[1] = 0.0f;
-    m_104[2] = 0.0f;
+    memset(m_104, 0, sizeof(m_104));
     memset(m_value, 0, 0x18);
     m_18 = 1;
     m_10 = (void *)-1;
@@ -65,7 +63,7 @@ dword SHIP_BASE::Set6(float v0, float v1, float v2, float v3, float v4,
     return 1;
 }
 
-// 0x10003a50: slot 11 placeholder (nullsub_2)
+// 0x10003a50: slot 11 base no-op (nullsub_2)
 void SHIP_MID::OnWave(float value)
 {
     (void)value;
@@ -102,10 +100,13 @@ dword SHIP::f4(dword a, dword b)
 // 0x1000cf80: mode check
 bool SHIP::IsMode(int mode)
 {
-    int level = m_state.m_sailLevel;
-    if (!level)
+    switch (m_state.m_sailLevel)
+    {
+    case 0:
         return true;
-    if (level != 1)
+    case 1:
+        return mode == 1 || mode == 4;
+    default:
         return false;
-    return mode == 1 || mode == 4;
+    }
 }

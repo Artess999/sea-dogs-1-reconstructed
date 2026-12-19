@@ -37,7 +37,7 @@ class SHIP_LOG
 {
 public:
     virtual void s00();
-    virtual void Log(const char * text);
+    virtual void Log(void * data);
 };
 
 class SHIP_GAME_INFO
@@ -77,7 +77,7 @@ public:
     virtual void s02();
     virtual void s03();
     virtual void s04();
-    virtual void s05();
+    virtual dword s05(char * name, dword a);
     virtual dword s06(dword flag, void * value);
     virtual void s07();
     virtual void s08();
@@ -113,7 +113,7 @@ public:
     virtual void s38();
     virtual void s39();
     virtual dword s40(dword id);
-    virtual void s41();
+    virtual dword s41(dword a);
     virtual dword s42(char * name, char * a);
     virtual dword s43();
     virtual void s44();
@@ -202,7 +202,8 @@ public:
     virtual dword s28(dword a, dword * out);
     virtual void * s29();
     virtual void s30();
-    virtual void s31();
+    virtual void * s31(CVECTOR * pos, CVECTOR * ang, float * box, int * count,
+                       dword flags, dword * types);
     virtual float s32(void * a, void * b, void * c, void * d, void * e,
                       void * f, dword g, void * h);
     virtual void s33();
@@ -336,6 +337,7 @@ public:
 // ---------------------------------------------------------------------------
 struct SHIP_DATE
 {
+    byte  m_pad_00[4];      // +0x00 (vptr slot in the game object)
     dword m_unk_04;         // +0x04
     dword m_unk_08;         // +0x08
     dword m_unk_0C;         // +0x0C
@@ -396,7 +398,9 @@ struct SHIP_PLAYER_SHIP
     int   m_unk_528;        // +0x054 (player+0x528)
     int   m_crewCur;        // +0x058 (player+0x52C)
     float m_crewRatio;      // +0x05C (player+0x530)
-    char  m_name[0x2C];     // +0x060 (player+0x534 .. +0x55F)
+    char  m_name[0x20];     // +0x060 (player+0x534 .. +0x553)
+    int   m_554;            // +0x080 (player+0x554)
+    byte  m_pad_558[8];     // +0x084 .. +0x08B (player+0x558 .. +0x55F)
     int   m_goods[128];     // +0x08C (player+0x560 .. +0x75F)
     byte  m_unk_760[0x60];  // +0x28C (player+0x760 .. +0x7BF)
     int   m_field_7C0;      // +0x2EC (player+0x7C0)
@@ -568,7 +572,8 @@ struct SHIP_MESH_VERTEX
 
 struct SHIP_MESH_RESULT
 {
-    byte  m_pad[0x0C];
+    byte  m_pad[0x08];
+    dword m_vertexCount;    // +0x08
     dword m_count;          // +0x0C
 };
 
@@ -619,7 +624,9 @@ public:
     void * m_10;                // +0x010
     dword m_14;                 // +0x014
     dword m_18;                 // +0x018
-    byte  m_pad_01C[0x40 - 0x1C]; // +0x01C .. +0x03F
+    byte  m_pad_01C[0x28 - 0x1C]; // +0x01C .. +0x027
+    dword m_unk_28;             // +0x028
+    byte  m_pad_02C[0x40 - 0x2C]; // +0x02C .. +0x03F
     dword m_40;                 // +0x040
     byte  m_pad_044[0x50 - 0x44]; // +0x044 .. +0x04F
     PLAYER * m_player;          // +0x050

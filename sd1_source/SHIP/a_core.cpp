@@ -18,41 +18,71 @@
 
 const char * __fastcall SHIP_FindDelimiter(const char * a1, const char * a2)
 {
-    if (!a1 || !a2)
+    if (!a1)
         return 0;
-    const char * v2 = a1;
-    const char * matchStart = a2;
-    int len = (int)strlen(a1);
-    if (len <= 0)
+    if (!a2)
         return 0;
+    const char * p = a1;
+    const char * delim = a2;
+    if (!strlen(a1))
+        return 0;
+    int total = (int)strlen(p) + 1;
+    int len = total - 1;
     int patLen = (int)strlen(a2);
-    int found = 0;
-    for (int i = 0; i < len; ++i)
+    int pos = 0;
+    bool found = false;
+    if (len > 0)
     {
-        if (*v2 == *matchStart)
+        do
         {
-            const char * p = v2;
-            const char * q = matchStart;
-            int j = 0;
-            while (j < patLen && *p == *q)
+            const char * start = p;
+            if (*p == *a2)
             {
-                ++p;
-                ++q;
-                ++j;
+                int j = 0;
+                if (patLen <= 0)
+                {
+                    found = true;
+                    break;
+                }
+                for (;;)
+                {
+                    char c2 = *a2;
+                    char c1 = *p;
+                    ++a2;
+                    ++p;
+                    if (c1 != c2)
+                        break;
+                    ++j;
+                    if (j >= patLen)
+                    {
+                        found = true;
+                        break;
+                    }
+                }
+                if (found)
+                    break;
+                a2 = delim;
+                len = total - 1;
+                p = start;
             }
-            if (j == patLen)
-            {
-                found = 1;
-                break;
-            }
+            ++p;
+            ++pos;
         }
-        ++v2;
+        while (pos < len);
+        if (!found)
+            return 0;
     }
-    if (!found)
+    else if (total == 1)
         return 0;
-    while (*v2 == ' ')
-        ++v2;
-    return v2;
+    if (*p == ' ')
+    {
+        do
+        {
+            ++p;
+        }
+        while (*p == ' ');
+    }
+    return p;
 }
 
 SHIP_PATH::SHIP_PATH(const char * sub, const char * logic, const char * lang)
@@ -125,35 +155,19 @@ const char * SHIP_PATH::ResolveIni(char * source)
 
 const char * SHIP_PATH::ResolveText(char * buffer, const char * key)
 {
-    const char * result;
     if (buffer)
     {
-        result = key;
         if (key)
         {
             sprintf(buffer, aS_7, key);
             return ResolveIni(buffer);
         }
     }
-    return result;
 }
 
 // ---------------------------------------------------------------------------
 // IDF reader.
 // ---------------------------------------------------------------------------
-
-SHIP_IDF::SHIP_IDF()
-{
-    m_recordCount = 0;
-    m_file = 0;
-    m_header0C = 0;
-    m_recordOffsets = 0;
-    m_recordKeys = 0;
-    m_cachedRecord = -1;
-    m_cacheCount = 0;
-    m_cacheNext = 0;
-    m_cacheEnabled = 1;
-}
 
 SHIP_IDF::~SHIP_IDF()
 {
@@ -168,6 +182,19 @@ SHIP_IDF::~SHIP_IDF()
     m_file = 0;
     m_cacheCount = 0;
     m_cacheNext = 0;
+}
+
+SHIP_IDF::SHIP_IDF()
+{
+    m_recordCount = 0;
+    m_file = 0;
+    m_header0C = 0;
+    m_recordOffsets = 0;
+    m_recordKeys = 0;
+    m_cachedRecord = -1;
+    m_cacheCount = 0;
+    m_cacheNext = 0;
+    m_cacheEnabled = 1;
 }
 
 int SHIP_IDF::Open(const char * fileName)
@@ -269,10 +296,9 @@ int SHIP_IDF::LoadRecord(int index)
     m_cachedRecord = index;
     if (m_cacheEnabled)
     {
-        int slot = m_cacheNext;
-        m_cache[slot].count = m_fieldCount;
-        memcpy(m_cache[slot].fields, m_fields, 132 * m_fieldCount);
-        m_cacheIndices[slot] = (dword)index;
+        m_cache[m_cacheNext].count = m_fieldCount;
+        memcpy(m_cache[m_cacheNext].fields, m_fields, 132 * m_fieldCount);
+        m_cacheIndices[m_cacheNext] = (dword)index;
         if (m_cacheCount < 32)
             ++m_cacheCount;
         int next = m_cacheNext + 1;
@@ -286,32 +312,20 @@ int SHIP_IDF::LoadRecord(int index)
 int SHIP_IDF::FindRecord(const char * fieldName, const char * fieldValue)
 {
     m_queryRecord = 0;
-    if (!m_recordCount)
-        return -1;
-    int record = 0;
-    for (;;)
+    for (unsigned int record = 0; record < m_recordCount; ++record)
     {
         LoadRecord(record);
-        unsigned int i = 0;
-        if (m_fieldCount)
+        for (unsigned int i = 0; i < m_fieldCount; ++i)
         {
-            for (; _strcmpi(fieldName, m_fields[i].name) ||
-                   _strcmpi(fieldValue, m_fields[i].value); )
-            {
-                ++i;
-                if (i >= m_fieldCount)
-                    break;
-            }
-            if (i < m_fieldCount)
+            if (!_strcmpi(fieldName, m_fields[i].name) &&
+                !_strcmpi(m_fields[i].value, fieldValue))
             {
                 m_queryRecord = record;
                 return record;
             }
         }
-        ++record;
-        if ((unsigned int)record >= m_recordCount)
-            return -1;
     }
+    return -1;
 }
 
 const char * SHIP_IDF::GetField(int index, const char * fieldName)
@@ -321,17 +335,16 @@ const char * SHIP_IDF::GetField(int index, const char * fieldName)
     if (index < 0)
         return 0;
     LoadRecord(index);
-    if (!m_fieldCount)
-        return 0;
-    int i = 0;
-    while (_strcmpi(fieldName, m_fields[i].name))
+    unsigned int i;
+    for (i = 0; i < m_fieldCount; ++i)
     {
-        ++i;
-        if ((unsigned int)i >= m_fieldCount)
-            return 0;
+        if (!_strcmpi(fieldName, m_fields[i].name))
+        {
+            m_queryField = i;
+            return m_fields[i].value;
+        }
     }
-    m_queryField = i;
-    return m_fields[i].value;
+    return 0;
 }
 
 // ---------------------------------------------------------------------------
@@ -375,12 +388,10 @@ int PLAYER::AdvanceTime(int delta)
         int v5 = v3;
         int v6 = 1;
         int v15 = 3000;
-        int v4 = 3000;
         for (;;)
         {
-            v5 -= v4;
-            v4 = (int)((float)v15 * 1.92f);
-            v15 = v4;
+            v5 -= v15;
+            v15 = (int)((float)v15 * 1.92f);
             if (v5 <= 0)
                 break;
             ++v6;
@@ -402,9 +413,7 @@ int PLAYER::AdvanceTime(int delta)
                     if (v9)
                     {
                         if (v9 == 1)
-                        {
                             v14 = 3000;
-                        }
                         else
                         {
                             v16 = (int)((float)v16 * 1.92f);
@@ -422,11 +431,20 @@ int PLAYER::AdvanceTime(int delta)
             int v11 = cur->m_block.m_flags;
             cur->m_time = v14;
             if (v11 & 4)
+            {
                 cur->m_profile.m_reputation = 5 * v8 + cur->m_profile.m_reputation;
-            else if (v11 & 8)
-                cur->m_profile.m_reputation += 4 * v8;
+            }
             else
-                cur->m_profile.m_reputation = 3 * v8 + cur->m_profile.m_reputation;
+            {
+                if (v11 & 8)
+                {
+                    cur->m_profile.m_reputation += 4 * v8;
+                }
+                else
+                {
+                    cur->m_profile.m_reputation = 3 * v8 + cur->m_profile.m_reputation;
+                }
+            }
         }
         int half = (cur->m_profile.m_monthCount - 1) / 2;
         int result = 6 - half - cur->m_ship.m_field_7C0;
@@ -446,27 +464,27 @@ int PLAYER::ApplyDamage(int amount, int type)
 {
     if (type)
     {
-        int result = type - 2;
         if (type == 2)
         {
             int v = m_ship.m_crewCur - amount;
             m_ship.m_crewCur = v;
             if (v < 0)
                 m_ship.m_crewCur = 0;
-            result = m_ship.m_crewMax;
-            if (result)
-                m_ship.m_crewRatio = (float)m_ship.m_crewCur / (float)result;
+            int max = m_ship.m_crewMax;
+            if (max)
+                m_ship.m_crewRatio = (float)m_ship.m_crewCur / (float)max;
+            return max;
         }
-        return result;
+        return type - 2;
     }
     int v = m_ship.m_hullCur - amount;
     m_ship.m_hullCur = v;
     if (v < 0)
         m_ship.m_hullCur = 0;
-    int result = m_ship.m_hullMax;
-    if (result)
-        m_ship.m_hullRatio = (float)m_ship.m_hullCur / (float)result;
-    return result;
+    int max = m_ship.m_hullMax;
+    if (max)
+        m_ship.m_hullRatio = (float)m_ship.m_hullCur / (float)max;
+    return max;
 }
 
 int PLAYER::AdvanceTimeFor(int delta, PLAYER * other, int extra)
@@ -512,39 +530,70 @@ int PLAYER::GetStat(int index)
 }
 
 
-// ---------------------------------------------------------------------------
-// 0x100038e0: exported factory
-// ---------------------------------------------------------------------------
+// __declspec(dllexport) Entity * CreateEntity(char * name)
+// reference 0x100038e0 (355 bytes)
+// Notes:
+//  - The reference is the normal factory expansion of `new SHIP()`: operator
+//    new(0x26EA0), the SHIP_BASE/Entity base constructor (sub_10001000), the
+//    member SHIP_IDF constructor (sub_10002F80), and the inlined SHIP()
+//    initializer from SHIP.h. The inline SHIP() constructor in SHIP.h already
+//    sets every field the reference sets in the factory:
+//      m_entries=0; m_lastDate=0.0; m_state.m_1B8=0.0; m_state.m_1C0=0.0;
+//      m_4774/m_4770/m_4768/m_476C=-1; m_state.m_sailLevel=0;
+//      m_4738=m_4734=0; m_47C4=m_47C8=-1; m_mainPlayer=0; m_48BC=0;
+//      m_tailIds[32]=0xFFFFFFFF; m_state.m_1D4/m_1D8/m_1DC=0;
+//      m_48C0=0; strcpy(m_state.m_nameA, byte_1001E990);
+//      strcpy(m_state.m_nameB, byte_1001E994); m_48C9=m_48C8=0;
+//      m_path=0; m_4744=0.
+//  - No new fields, interfaces or strings are required. Keep `name` unused.
+
 __declspec(dllexport) Entity * CreateEntity(char * name)
 {
     (void)name;
     return new SHIP();
 }
 
-// ---------------------------------------------------------------------------
-// 0x10003aa0 / 0x10003a80: SHIP destructor (scalar deleting destructor is
-// generated by the compiler from the virtual destructor).
-// ---------------------------------------------------------------------------
+// SHIP::~SHIP() -- reference 0x10003aa0 (280 bytes)
+// Notes:
+//  - All SHIP/SHIP_API/SHIP_SERVICE3 fields and methods used below already
+//    exist in SHIP.h.
+//  - The reference starts by setting the SHIP vtable (compiler emits that
+//    for the virtual destructor), frees m_entries, releases the watertrail /
+//    tracking handles through s37, releases the event handle, destroys the
+//    two sound handles through service3 s03, deletes m_path, deletes m_4744,
+//    then runs the member SHIP_IDF destructor (sub_10003050) and the base
+//    destructor (vtable off_1001B10C); the member/base destruction is emitted
+//    automatically by C++ at the end of ~SHIP.
+//  - No new fields, interfaces or strings are required.
+
 SHIP::~SHIP()
 {
     if (m_entries)
         free(m_entries);
     m_entries = 0;
+
     if (m_476C != -1)
-        m_api->s37(m_476C);
+        m_api->s37((dword)m_476C);
+
     if (m_4774 >= 0)
         m_api->s46(0x10004, (dword)m_4774, m_id, aFormatL1001D334,
                    m_4778);
+
     if (m_4768 != -1)
-        m_api->s37(m_4768);
+        m_api->s37((dword)m_4768);
+
     if (m_4770 != -1)
-        m_api->s37(m_4770);
+        m_api->s37((dword)m_4770);
+
     if (m_47C0 >= 0)
-        m_service3->s03(m_47C0, 0);
+        m_service3->s03((dword)m_47C0, 0);
+
     if (m_47C4 >= 0)
-        m_service3->s03(m_47C4, 0);
+        m_service3->s03((dword)m_47C4, 0);
+
     if (m_path)
         delete m_path;
+
     if (m_4744)
         operator delete(m_4744);
 }

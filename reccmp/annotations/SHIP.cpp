@@ -29,7 +29,7 @@
 // ??0SHIP_BASE@@QAE@XZ
 
 // FUNCTION: SHIP 0x10001050 SYMBOL
-// ?CreateState@Entity@@UAEKKK@Z
+// ?f4@Entity@@UAEKKK@Z
 
 // FUNCTION: SHIP 0x10001060 SYMBOL
 // ?f5@Entity@@UAEKKKK@Z
@@ -38,7 +38,7 @@
 // ?Init@Entity@@UAEKPAX@Z
 
 // FUNCTION: SHIP 0x10001080 SYMBOL
-// ?LoadState@Entity@@UAEKK@Z
+// ?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z
 
 // FUNCTION: SHIP 0x10001090 SYMBOL
 // ?Init@SHIP_BASE@@UAEKPAX@Z
