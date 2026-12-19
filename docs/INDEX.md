@@ -23,7 +23,7 @@ Current summary (from that command, 2026-12-19):
 | in progress (first pass done, open residues) | 68 |
 | open (no first pass) | 7: `RANSACK`, `SHIP`, `MAP`, `TOWN`, `MENU`, `STATUS`, `ENGINE` |
 | canonical `--nolib` reports | 98 |
-| project Accuracy / Progress | 93.86% / 93.86% |
+| project Accuracy / Progress | 93.96% / 93.96% |
 | pilot | `TOUCH` |
 
 Per-target facts and residue evidence live in `notes/<target>.md`. The queue of
