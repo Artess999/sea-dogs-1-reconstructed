@@ -360,10 +360,10 @@ char aS_31[2] = "s";
 char aResourceDglmap[18] = "RESOURCE\\DGLMAPS\\";
 
 // Module BSS state (reference 0x1000FBB0..0x1000FC1B).
-TACTIC_API * g_widgetApi;
+VAPI * g_widgetApi;
 dword g_unused_fbb4;
-TACTIC_API * g_api;
-TACTIC_API * g_extraApi;
+VAPI * g_api;
+VAPI * g_extraApi;
 int g_started;
 dword g_unused_fbc4;
 RECT_F g_mapRect;

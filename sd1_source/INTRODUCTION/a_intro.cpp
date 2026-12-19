@@ -20,22 +20,19 @@ INTRODUCTION::~INTRODUCTION()
 
 dword INTRODUCTION::Init(void *api)
 {
-    m_api = (INTRO_API *)api;
+    m_api = (VAPI *)api;
     if (!api)
         return 0;
 
-    m_serviceA = (INTRO_API *)m_api->v60((dword)-1);
+    m_serviceA = (VAPI *)m_api->v60((dword)-1);
     if (!m_serviceA)
         return 0;
 
-    dword h2 = m_api->v50(2);
-    m_renderApi = (INTRO_RENDER_API *)m_api->v59(h2);
-    dword h1 = m_api->v50(1);
-    m_api2d = (INTRO_API2D *)m_api->v59(h1);
+    m_renderApi = (INTRO_RENDER_API *)m_api->v59(m_api->v50(), 2);
+    m_api2d = (INTRO_API2D *)m_api->v59(m_api->v50(), 1);
     RegisterApi2D(m_api2d);
     m_api->v62(1, unk_04, 0);
-    dword h3 = m_api->v50(3);
-    m_sound = (INTRO_SOUND_API *)m_api->v59(h3);
+    m_sound = (INTRO_SOUND_API *)m_api->v59(m_api->v50(), 3);
     if (!m_sound)
         return 0;
 
@@ -93,7 +90,7 @@ dword INTRODUCTION::Init(void *api)
         font->m_scale = m_scaleY;
     m_font = font;
     m_api->v77(2, 0);
-    m_serviceA->v46(0x205, 5, 0, (dword)aSll, strlen(aMain) + 1,
+    m_serviceA->v46(0x205, 5, 0, aSll, strlen(aMain) + 1,
                     (dword)aMain_0, 2, 100);
     m_textBox = 0;
     m_wrapper = new INTRO_API2D_WRAPPER(m_api, 0);
@@ -170,7 +167,7 @@ dword INTRODUCTION::Realize(dword delta)
         m_baseAlpha = m_alpha;
         if (m_state == (dword)-1)
         {
-            m_api->v45(0x11, 0, 0, (dword)aS_4, (dword)strlen(aNone), (dword)aNone_0);
+            m_api->v45(0x11, 0, 0, aS_4, (dword)strlen(aNone), (dword)aNone_0);
             m_api->v77(2, 0);
             m_serviceA->v45(0xBBE, 5, 0, 0);
             if ((gi->m_flags14 & 1) != 0)
@@ -410,7 +407,7 @@ dword INTRODUCTION::ProcessMessage(MESSAGE *message)
     }
     else if (head.type == 23)
     {
-        m_serviceA->v46(0x205, 5, 0, (dword)aSll_0,
+        m_serviceA->v46(0x205, 5, 0, aSll_0,
                         strlen(aMain_1) + 1, (dword)aMain_2, 2, 600);
         m_api->v77(2, 0);
         return 1;

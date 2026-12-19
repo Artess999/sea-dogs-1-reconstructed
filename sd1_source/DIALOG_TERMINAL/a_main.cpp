@@ -323,16 +323,16 @@ dword DIALOG_TERMINAL::Init(void * api_)
     int lh;
     int fontSizeDefault;
     int c2, c1, c0;
-    m_api = (DT_API *)api_;
+    m_api = (VAPI *)api_;
     if (!m_api)
         return 0;
-    m_service = (SERVICE *)m_api->v59((void *)m_api->v50(2));
+    m_service = (SERVICE *)m_api->v59(m_api->v50(), 2);
     if (!m_service)
         return 0;
-    m_service2 = (SERVICE *)m_api->v59((void *)m_api->v50(1));
+    m_service2 = (SERVICE *)m_api->v59(m_api->v50(), 1);
     if (!m_service2)
         return 0;
-    m_event = (DT_API *)m_api->v60((void *)-1);
+    m_event = (VAPI *)m_api->v60(-1);
     if (!m_event)
         return 0;
 

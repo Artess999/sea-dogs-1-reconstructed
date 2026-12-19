@@ -21,7 +21,7 @@ dword LIGHTNING::Init(void * api)
     if (!api)
         return 0;
 
-    m_service = (SERVICE *)m_api->v59(m_api->v50(2));
+    m_service = (SERVICE *)m_api->v59(m_api->v50(), 2);
     if (!m_service)
         return 0;
 
@@ -29,7 +29,7 @@ dword LIGHTNING::Init(void * api)
     if (!m_view)
         return 0;
 
-    m_sound = (SERVICE *)m_api->v59(m_api->v50(3));
+    m_sound = (SERVICE *)m_api->v59(m_api->v50(), 3);
     if (!m_sound)
         return 0;
 

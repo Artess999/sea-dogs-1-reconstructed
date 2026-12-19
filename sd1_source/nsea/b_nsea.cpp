@@ -134,7 +134,7 @@ dword NSEA::Init(void * api)
     m_api = (VAPI *)api;
     if (!m_api)
         return 0;
-    m_service = (SERVICE *)m_api->v59(m_api->v50(2));
+    m_service = (SERVICE *)m_api->v59(m_api->v50(), 2);
     if (!m_service)
         return 0;
     m_material = m_service->v06(g_skyEnv);

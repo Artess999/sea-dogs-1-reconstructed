@@ -62,7 +62,7 @@ __declspec(dllexport) Entity * CreateEntity(char * name)
 dword LINKER::Init(void * api)
 {
     m_170 = api;
-    m_174 = (SERVICE *)((VAPI *)m_170)->v59(((VAPI *)m_170)->v50(2));
+    m_174 = (SERVICE *)((VAPI *)m_170)->v59(((VAPI *)m_170)->v50(), 2);
 
     m_15C = -1;
     m_158 = (dword)-1;

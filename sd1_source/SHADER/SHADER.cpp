@@ -22,8 +22,8 @@ dword SHADER::Init(void * api)
     if (!api)
         return 0;
 
-    m_render = (SERVICE *)m_api->v59(m_api->v50(2));
-    m_material = (SERVICE *)m_api->v59(m_api->v50(3));
+    m_render = (SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_material = (SERVICE *)m_api->v59(m_api->v50(), 3);
 
     if (!m_render)
         return 0;

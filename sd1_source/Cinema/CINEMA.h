@@ -5,6 +5,7 @@
 #include "d_types.h"
 #include "entity.h"
 #include "message.h"
+#include "vapi.h"
 
 struct CINE_VEC3
 {
@@ -142,7 +143,7 @@ struct CINEMA_EVENT_RECORD
     dword         eventId;  // +0x0C
 };
 
-// The engine service object returned by CINEMA_API::v59.
+// The engine service object returned by VAPI::v59.
 class CINEMA_SERVICE
 {
 public:
@@ -197,97 +198,8 @@ public:
     int   m_EC;                                         // +0xEC
 };
 
-// The engine interface object. Only the slots this module calls are typed;
-// the rest preserve the reference vtable offsets.
-class CINEMA_API
-{
-public:
-    virtual void v00();                                 // +0x000
-    virtual void v01();                                 // +0x004
-    virtual void v02();                                 // +0x008
-    virtual void v03();                                 // +0x00C
-    virtual void v04();                                 // +0x010
-    virtual void v05();                                 // +0x014
-    virtual dword v06(dword flag, char * name);         // +0x018
-    virtual void v07();                                 // +0x01C
-    virtual void v08();                                 // +0x020
-    virtual void v09();                                 // +0x024
-    virtual void v10();                                 // +0x028
-    virtual void v11();                                 // +0x02C
-    virtual void v12();                                 // +0x030
-    virtual void v13();                                 // +0x034
-    virtual void v14();                                 // +0x038
-    virtual void v15();                                 // +0x03C
-    virtual void v16();                                 // +0x040
-    virtual void v17();                                 // +0x044
-    virtual void v18();                                 // +0x048
-    virtual void v19();                                 // +0x04C
-    virtual void v20();                                 // +0x050
-    virtual void v21();                                 // +0x054
-    virtual void v22();                                 // +0x058
-    virtual void v23();                                 // +0x05C
-    virtual void v24();                                 // +0x060
-    virtual void v25();                                 // +0x064
-    virtual void v26();                                 // +0x068
-    virtual void v27();                                 // +0x06C
-    virtual void v28();                                 // +0x070
-    virtual void v29(long * size);                      // +0x074
-    virtual void v30();                                 // +0x078
-    virtual void v31();                                 // +0x07C
-    virtual void v32();                                 // +0x080
-    virtual void v33();                                 // +0x084
-    virtual void v34();                                 // +0x088
-    virtual dword v35(char * name, dword a, dword b);   // +0x08C
-    virtual void v36();                                 // +0x090
-    virtual dword v37(dword id);                        // +0x094
-    virtual void v38();                                 // +0x098
-    virtual void v39();                                 // +0x09C
-    virtual void * v40(dword id);                       // +0x0A0
-    virtual void v41();                                 // +0x0A4
-    virtual dword v42(char * name, char * extra);       // +0x0A8
-    virtual void v43();                                 // +0x0AC
-    virtual void v44();                                 // +0x0B0
-    virtual void v45(dword cmd, dword a, dword b, void * data, ...); // +0x0B4
-    virtual CINEMA_EVENT_OBJ * v46(dword cmd, dword target, dword id,
-                                   char * fmt, ...);    // +0x0B8
-    virtual void v47();                                 // +0x0BC
-    virtual void v48();                                 // +0x0C0
-    virtual void v49();                                 // +0x0C4
-    virtual dword v50();                                // +0x0C8
-    virtual dword v51(dword a);                         // +0x0CC
-    virtual void v52(dword id);                         // +0x0D0
-    virtual void v53(dword target, dword a, dword b, dword c); // +0x0D4
-    virtual void v54(dword source, dword kind);         // +0x0D8
-    virtual void v55();                                 // +0x0DC
-    virtual void v56();                                 // +0x0E0
-    virtual void v57();                                 // +0x0E4
-    virtual void v58();                                 // +0x0E8
-    virtual CINEMA_SERVICE * v59(dword source, dword kind); // +0x0EC
-    virtual CINEMA_API * v60(dword a);                  // +0x0F0
-    virtual void v61();                                 // +0x0F4
-    virtual void v62();                                 // +0x0F8
-    virtual void v63();                                 // +0x0FC
-    virtual void v64();                                 // +0x100
-    virtual void v65();                                 // +0x104
-    virtual void v66();                                 // +0x108
-    virtual dword v67();                                // +0x10C
-    virtual dword v68(void * desc);                     // +0x110
-    virtual void v69(dword a);                          // +0x114
-    virtual void v70();                                 // +0x118
-    virtual void v71(dword view, void * desc);          // +0x11C
-    virtual void v72();                                 // +0x120
-    virtual void v73();                                 // +0x124
-    virtual void v74();                                 // +0x128
-    virtual void v75();                                 // +0x12C
-    virtual void v76();                                 // +0x130
-    virtual void v77();                                 // +0x134
-    virtual void v78();                                 // +0x138
-    virtual void v79();                                 // +0x13C
-    virtual void v80();                                 // +0x140
-    virtual void v81(dword a, dword b);                 // +0x144
-};
 
-// Engine model/entity object returned by CINEMA_API::v40.
+// Engine model/entity object returned by VAPI::v40.
 class CINEMA_MODEL_OBJ : public Entity
 {
 public:
@@ -380,7 +292,7 @@ public:
     float LerpAngle(float t, float a, float b);
 
     byte  pad_04[0x80];     // +0x04 .. +0x83
-    CINEMA_API * m_api;     // +0x84
+    VAPI * m_api;     // +0x84
     CINEMA_SERVICE * m_service2; // +0x88
     CINEMA_SERVICE * m_service3; // +0x8C
     dword m_modelId;        // +0x90
@@ -431,8 +343,8 @@ public:
 
     dword m_04;             // +0x004
     byte  pad_08[0x7C];     // +0x008 .. +0x083
-    CINEMA_API * m_api;     // +0x084
-    CINEMA_API * m_viewObj; // +0x088
+    VAPI * m_api;     // +0x084
+    VAPI * m_viewObj; // +0x088
     CINEMA_SERVICE * m_service2; // +0x08C
     CINEMA_SERVICE * m_service3; // +0x090
     CINEMA_FRAME * m_frames[32]; // +0x094 .. +0x113

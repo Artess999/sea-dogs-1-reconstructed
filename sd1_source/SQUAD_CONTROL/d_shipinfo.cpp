@@ -9,7 +9,7 @@ SQC_SHIP_INFO::~SQC_SHIP_INFO()
         m_api->v89((dword)m_font);
 }
 
-int SQC_SHIP_INFO::Init(SQC_API * api, SERVICE * service)
+int SQC_SHIP_INFO::Init(VAPI * api, SERVICE * service)
 {
     m_api = api;
     if (!api)

@@ -42,7 +42,7 @@ float CANNON::CalculateAngleForCannon(int bort, float angle)
     {
         float result = -1.0f;
         dword shipId = (dword)m_ship->m_1BC;
-        CANNON_ENTITY *ship = m_api->a40(shipId);
+        CANNON_ENTITY *ship = (CANNON_ENTITY *)m_api->v40(shipId);
         switch (bort)
         {
         case 1:
@@ -76,7 +76,7 @@ float CANNON::CalculateAngle(int bort, float angle)
     {
         float result = -1.0f;
         dword shipId = (dword)m_ship->m_1BC;
-        CANNON_ENTITY *ship = m_api->a40(shipId);
+        CANNON_ENTITY *ship = (CANNON_ENTITY *)m_api->v40(shipId);
         switch (bort)
         {
         case 1:
@@ -160,13 +160,13 @@ int CANNON::AcceptStateChanges()
         m_teamFlags = m_ship->m_90;
         if (m_ship && m_ship->m_1C4 == 1)
         {
-            m_api->a46(0x7EB, m_navigatorId, 0, g_l_c, m_id);
-            m_api->a46(0x7F2, m_navigatorId, m_id, g_f_b,
+            m_api->v46(0x7EB, m_navigatorId, 0, g_l_c, m_id);
+            m_api->v46(0x7F2, m_navigatorId, m_id, g_f_b,
                        GetMaximumDistance());
         }
         CalculateAllSkills();
         if (!m_ship)
-            return m_api->a45(12, 0, m_id, 0);
+            return m_api->v45(12, 0, m_id, 0);
         int result;
         for (result = 1; result < 4; ++result)
             m_ship->m_borts[result].count = m_borts[result].m_1C;
@@ -275,7 +275,7 @@ int CANNON::Add_Object(long id)
     {
         if (id == (long)m_id)
             return 0;
-        CANNON_ENTITY *e = m_api->a40((dword)id);
+        CANNON_ENTITY *e = (CANNON_ENTITY *)m_api->v40((dword)id);
         if (!e)
             return 0;
         if (m_targetCount >= 256)
@@ -439,7 +439,7 @@ int CANNON::isFriend(long id)
             return 0;
         if (!m_flagship)
             return 0;
-        CANNON_ENTITY *e = m_api->a40((dword)id);
+        CANNON_ENTITY *e = (CANNON_ENTITY *)m_api->v40((dword)id);
         if (!e)
             return 0;
         CANNON_SHIP *ship = e->m_50;
@@ -476,7 +476,7 @@ int CANNON::isEnemy(long id)
     {
         if (id >= 0 && m_ship)
         {
-            CANNON_ENTITY *e = m_api->a40((dword)id);
+            CANNON_ENTITY *e = (CANNON_ENTITY *)m_api->v40((dword)id);
             if (e)
             {
                 CANNON_SHIP *target = e->m_50;
@@ -654,7 +654,7 @@ BOOL CANNON::isCanFire(long bort, CANNON_VEC3 *v_src, CANNON_VEC3 *v_dst)
     {
         CANNON_VEC3 src = *v_src;
         CANNON_VEC3 dst = *v_dst;
-        CANNON_ENTITY *ship = m_api->a40((dword)m_ship->m_1BC);
+        CANNON_ENTITY *ship = (CANNON_ENTITY *)m_api->v40((dword)m_ship->m_1BC);
         if (!ship)
             return 0;
         float bearing = BearingRaw(dst.x, dst.z, ship->m_140, ship->m_148);

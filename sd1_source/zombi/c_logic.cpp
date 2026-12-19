@@ -15,15 +15,15 @@ ZOMBI::~ZOMBI()
 
 dword ZOMBI::Init(void * api)
 {
-    m_api = (ZOMBI_API *)api;
+    m_api = (VAPI *)api;
     if (!api)
         return 0;
 
-    m_service2 = (ZOMBI_SERVICE *)m_api->v59(m_api->v50(2));
+    m_service2 = (ZOMBI_SERVICE *)m_api->v59(m_api->v50(), 2);
     if (!m_service2)
         return 0;
 
-    m_service3 = (ZOMBI_SERVICE *)m_api->v59(m_api->v50(3));
+    m_service3 = (ZOMBI_SERVICE *)m_api->v59(m_api->v50(), 3);
     if (!m_service3)
         return 0;
 

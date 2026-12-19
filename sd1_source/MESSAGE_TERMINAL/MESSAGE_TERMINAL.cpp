@@ -34,21 +34,21 @@ dword MESSAGE_TERMINAL::Init(void * api)
 
     try
     {
-        g_log = (void *)((MT_API *)m_api)->v12();
+        g_log = (void *)((VAPI *)m_api)->v12();
 
-        m_88 = ((MT_API *)m_api)->v60(0xFFFFFFFF);
+        m_88 = ((VAPI *)m_api)->v60(0xFFFFFFFF);
 
         if (!m_88)
             return 0;
 
         g_keytable = (MT_KEYTABLE *)VAPI_EVENT_OF(m_88)(m_88, 0xBD4, 3, 0, 0);
 
-        m_serviceA = ((MT_API *)m_api)->v59(((MT_API *)m_api)->v50(), 2);
+        m_serviceA = ((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 2);
 
         if (!m_serviceA)
             return 0;
 
-        m_serviceB = ((MT_API *)m_api)->v59(((MT_API *)m_api)->v50(), 3);
+        m_serviceB = ((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 3);
 
         if (!m_serviceB)
             return 0;
@@ -61,9 +61,9 @@ dword MESSAGE_TERMINAL::Init(void * api)
         m_7A4 = 0;
 
         long size[2];
-        ((MT_API *)m_api)->v29(size);
+        ((VAPI *)m_api)->v29(size);
 
-        dword texture = ((MT_API *)m_serviceA)->v06("icons\\message_terminal.tf");
+        dword texture = ((SERVICE *)m_serviceA)->v06("icons\\message_terminal.tf");
 
         RECT rc = {0, 0, 0x100, 0x32};
         OffsetRect(&rc, 5, 5);
@@ -78,7 +78,7 @@ dword MESSAGE_TERMINAL::Init(void * api)
                                    uvB);
         }
 
-        texture = ((MT_API *)m_serviceA)->v06("icons\\message_terminal_ext.tf");
+        texture = ((SERVICE *)m_serviceA)->v06("icons\\message_terminal_ext.tf");
 
         rc.left = 0;
         rc.top = 0;
@@ -96,14 +96,14 @@ dword MESSAGE_TERMINAL::Init(void * api)
                                    uvB);
         }
 
-        m_94 = (long)((MT_API *)api)->v87("arial", 0x0A, 2);
+        m_94 = (long)((VAPI *)api)->v87("arial", 0x0A, 2);
 
         memset(m_lines, 0, 0x300);
 
         m_79C = 1;
         m_798 = 0;
 
-        ((MT_API *)api)->v62(1, m_id, 0);
+        ((VAPI *)api)->v62(1, m_id, 0);
 
         rc.left = 0;
         rc.top = 0;
@@ -111,7 +111,7 @@ dword MESSAGE_TERMINAL::Init(void * api)
         rc.bottom = 0x32;
         OffsetRect(&rc, 5, 5);
 
-        texture = ((MT_API *)m_serviceA)->v06("icons\\time_a.tf");
+        texture = ((SERVICE *)m_serviceA)->v06("icons\\time_a.tf");
 
         {
             RECT uvA = {0, 0, 0x40, 0x40};
@@ -121,7 +121,7 @@ dword MESSAGE_TERMINAL::Init(void * api)
                                    uvB);
         }
 
-        texture = ((MT_API *)m_serviceA)->v06("icons\\uskorenie_frame1.tf");
+        texture = ((SERVICE *)m_serviceA)->v06("icons\\uskorenie_frame1.tf");
 
         {
             RECT uvA = {0, 0, 0x40, 0x40};
@@ -165,7 +165,7 @@ dword MESSAGE_TERMINAL::f4(dword delta, dword code)
             return 0;
 
         float fade;
-        ((MT_API *)m_api)->v33(-1.0f, &fade);
+        ((VAPI *)m_api)->v33(-1.0f, &fade);
 
         if (!m_79C)
         {
@@ -180,11 +180,11 @@ dword MESSAGE_TERMINAL::f4(dword delta, dword code)
 
         for (int i = 0; i < 4; ++i)
         {
-            state[i] = (long)((MT_API *)m_serviceA)->v28(ids[i], &old[i]);
-            ((MT_API *)m_serviceA)->v27(ids[i], flags[i]);
+            state[i] = (long)((SERVICE *)m_serviceA)->v28(ids[i], (dword *)&old[i]);
+            ((SERVICE *)m_serviceA)->v27(ids[i], flags[i]);
         }
 
-        ((MT_API *)m_serviceA)->v27(0x17, 8);
+        ((SERVICE *)m_serviceA)->v27(0x17, 8);
 
         long shift = 0;
 
@@ -261,16 +261,16 @@ dword MESSAGE_TERMINAL::f4(dword delta, dword code)
             clip.top = (long)top;
             clip.bottom = (long)bottom;
 
-            ((MT_API *)m_api)->v22(&clip);
-            ((MT_API *)m_api)->v88(m_94);
-            ((MT_API *)m_api)->v90(0xFF, 0xFF, 0xC8);
+            ((VAPI *)m_api)->v22(&clip);
+            ((VAPI *)m_api)->v88(m_94);
+            ((VAPI *)m_api)->v90(0xFF, 0xFF, 0xC8);
 
             for (long j = 0; j < 3; ++j)
             {
-                ((MT_API *)m_api)->v94((dword)x, (long)top,
+                ((VAPI *)m_api)->v94((dword)x, (long)top,
                        &m_lines[j << 8]);
 
-                long lineHeight = (long)((MT_API *)m_api)->v92();
+                long lineHeight = (long)((VAPI *)m_api)->v92();
                 top = (float)lineHeight + top;
             }
         }
@@ -278,7 +278,7 @@ dword MESSAGE_TERMINAL::f4(dword delta, dword code)
         for (long k = 0; k < 4; ++k)
         {
             if (!state[k])
-                ((MT_API *)m_serviceA)->v27(ids[k], old[k]);
+                ((SERVICE *)m_serviceA)->v27(ids[k], old[k]);
         }
 
         return 0;
@@ -372,10 +372,10 @@ dword MESSAGE_TERMINAL::ProcessMessage(MESSAGE * message)
 
         for (long i = 0; i < m_798; ++i)
         {
-            ((MT_API *)m_api)->v17(m_94, &m_lines[i << 8]);
-            ((MT_API *)m_api)->v88(m_94);
+            ((VAPI *)m_api)->v17(m_94, &m_lines[i << 8]);
+            ((VAPI *)m_api)->v88(m_94);
 
-            long h = (long)((MT_API *)m_api)->v93(&m_lines[i << 8]) + 2;
+            long h = (long)((VAPI *)m_api)->v93(&m_lines[i << 8]) + 2;
 
             if (h > m_7A8)
                 m_7A8 = h;

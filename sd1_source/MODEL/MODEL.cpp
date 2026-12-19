@@ -65,7 +65,7 @@ dword MODEL::Init(void * api)
     if (!api)
         return 0;
 
-    if (!(m_15C = ((VAPI *)m_158)->v59(((VAPI *)m_158)->v50(2))))
+    if (!(m_15C = ((VAPI *)m_158)->v59(((VAPI *)m_158)->v50(), 2)))
         return 0;
 
     m_flags |= 0x18;

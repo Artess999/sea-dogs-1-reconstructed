@@ -20,7 +20,7 @@ dword CANCLOUDS::Init(void * api)
     if (!api)
         return 0;
 
-    m_renderer = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(2));
+    m_renderer = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 2);
     if (!m_renderer)
         return 0;
 

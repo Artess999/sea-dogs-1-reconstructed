@@ -174,7 +174,7 @@ dword TOOLS_LAUNCHER::BuildMenu()
     if ((long)m_screen[0].index < 0)
         return 0;
 
-    VAPI * view = (VAPI *)m_api->v60((void *)m_screen[0].index);
+    VAPI * view = (VAPI *)m_api->v60(m_screen[0].index);
     m_screen[0].view = view;
 
     if (!view)
@@ -244,7 +244,7 @@ void * TOOLS_LAUNCHER::Load(char * name)
     if ((long)m_screen[0].index < 0)
         return (void *)-1;
 
-    VAPI * view = (VAPI *)m_api->v60((void *)m_screen[0].index);
+    VAPI * view = (VAPI *)m_api->v60(m_screen[0].index);
     m_screen[0].view = view;
 
     if (!view)

@@ -44,10 +44,10 @@ dword TWN_FONTOMS::Init(void * api)
     m_api = (VAPI *)api;
     if (m_api)
     {
-        m_service = (TWN_SERVICE *)m_api->v59(m_api->v50(2));
+        m_service = (TWN_SERVICE *)m_api->v59(m_api->v50(), 2);
         if (m_service)
         {
-            m_service3 = (TWN_SERVICE3 *)m_api->v59(m_api->v50(3));
+            m_service3 = (TWN_SERVICE3 *)m_api->v59(m_api->v50(), 3);
             if (m_service3)
             {
                 m_flags = 0x1B;

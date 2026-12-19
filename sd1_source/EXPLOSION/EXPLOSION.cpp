@@ -22,11 +22,11 @@ dword EXPLOSION::Init(void * api)
     if (!api)
         return 0;
 
-    m_service = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(2));
+    m_service = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 2);
     if (!m_service)
         return 0;
 
-    m_service2 = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(3));
+    m_service2 = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 3);
     if (!m_service2)
         return 0;
 

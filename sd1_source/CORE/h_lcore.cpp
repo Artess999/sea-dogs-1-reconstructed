@@ -166,7 +166,7 @@ dword LCORE::ProcessMessage(MESSAGE * message)
             return 1;
         }
         case 2010:
-            m_api->s77(2, 0);
+            m_api->v77(2, 0);
             return 1;
         case 2017:
         {
@@ -205,21 +205,21 @@ dword LCORE::ProcessMessage(MESSAGE * message)
         case 3002:
             m_mode = 0;
             m_var97C = 0;
-            m_api->s49(2, m_slots[0].handle, 0);
+            m_api->v49(2, m_slots[0].handle, 0);
             {
-                CORE_API * iface = m_slots[0].iface;
-                CORE_ApiTable(iface)->event(iface, 23, iface->s66(), 0,
+                VAPI * iface = m_slots[0].iface;
+                CORE_ApiTable(iface)->event(iface, 23, iface->v66(), 0,
                                             aStr_10019bd4, 1);
-                CORE_ENV * env = m_api->s31();
+                CORE_ENV * env = (CORE_ENV *)m_api->v31();
                 if (env && (env->unk_000[20] & 1))
                     m_service1->f6C(2, 2);
             }
-            m_api->s77(m_var974, 0);
+            m_api->v77(m_var974, 0);
             {
                 CORE_VIEW view;
                 view.field_6C = 16;
                 view.field_A0 = 0;
-                m_api->s32(&view, 0);
+                m_api->v32(&view, 0);
             }
             return 1;
         case 3003:
@@ -309,7 +309,7 @@ dword LCORE::ProcessMessage(MESSAGE * message)
                     m_var988 = 0;
                 }
             }
-            m_slots[0].iface->s63(-1);
+            m_slots[0].iface->v63(-1);
             return 1;
         case 3012:
             return strlen(m_slots[0].name) != 0;
@@ -449,19 +449,19 @@ dword LCORE::ProcessMessage(MESSAGE * message)
                     m_mode = 0;
                 else
                     m_mode = m_var980;
-                m_api->s49(2, m_slots[m_mode].handle, 0);
-                CORE_API * iface = m_slots[m_mode].iface;
-                CORE_ApiTable(iface)->event(iface, 23, iface->s66(), 0,
+                m_api->v49(2, m_slots[m_mode].handle, 0);
+                VAPI * iface = m_slots[m_mode].iface;
+                CORE_ApiTable(iface)->event(iface, 23, iface->v66(), 0,
                                             aStr_10019bb4, 1);
-                CORE_ENV * env = m_api->s31();
+                CORE_ENV * env = (CORE_ENV *)m_api->v31();
                 if (env && (env->unk_000[20] & 1))
                     m_service1->f6C(2, 2);
-                m_api->s30(4);
+                m_api->v30(4);
                 {
                     CORE_VIEW view;
                     view.field_6C = 16;
                     view.field_A0 = 0;
-                    m_api->s32(&view, 0);
+                    m_api->v32(&view, 0);
                 }
                 m_var97C = 0;
                 return 1;
@@ -486,7 +486,7 @@ dword LCORE::ProcessMessage(MESSAGE * message)
             }
             unk_32C = 1;
             unk_330 = 1;
-            m_slots[0].iface->s63(1);
+            m_slots[0].iface->v63(1);
             m_slots[0].name[0] = 0;
             return 1;
         }

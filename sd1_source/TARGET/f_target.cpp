@@ -49,11 +49,11 @@ __declspec(dllexport) Entity * CreateEntity(char * name)
 
 dword TARGET::Init(void * api)
 {
-    m_api = (TARGET_API *)api;
+    m_api = (VAPI *)api;
     if (!api)
         return 0;
 
-    m_service = (TARGET_SERVICE *)m_api->v59(m_api->v50(2));
+    m_service = (TARGET_SERVICE *)m_api->v59(m_api->v50(), 2);
     if (!m_service)
         return 0;
 

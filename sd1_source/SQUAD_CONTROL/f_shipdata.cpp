@@ -15,7 +15,7 @@ SQC_SHIP_DATA::~SQC_SHIP_DATA()
         m_api->v89((dword)m_font);
 }
 
-int SQC_SHIP_DATA::Init(SQC_SHIP_OBJECT * ship, SERVICE * service, SQC_API * api)
+int SQC_SHIP_DATA::Init(SQC_SHIP_OBJECT * ship, SERVICE * service, VAPI * api)
 {
     SQC_IDF idf;
     m_api = api;

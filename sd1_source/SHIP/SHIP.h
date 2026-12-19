@@ -70,104 +70,6 @@ struct SHIP_GAME_INFO_LAYOUT
     char  language[0x34];
 };
 
-class SHIP_API
-{
-public:
-    virtual void s00();
-    virtual void s01();
-    virtual void s02();
-    virtual void s03();
-    virtual void s04();
-    virtual dword s05(char * name, dword a);
-    virtual dword s06(dword flag, void * value);
-    virtual void s07();
-    virtual void s08();
-    virtual void s09();
-    virtual void s10();
-    virtual void s11();
-    virtual SHIP_LOG * s12();
-    virtual void s13();
-    virtual void s14();
-    virtual void s15();
-    virtual void s16();
-    virtual void s17();
-    virtual void s18();
-    virtual void s19();
-    virtual void s20();
-    virtual void s21();
-    virtual void s22();
-    virtual void s23();
-    virtual void s24();
-    virtual void s25();
-    virtual void s26();
-    virtual void s27();
-    virtual void s28();
-    virtual void s29(void * out);
-    virtual void s30(dword a);
-    virtual void * s31();
-    virtual void s32(void * desc, dword flag);
-    virtual void s33();
-    virtual dword s34(char * name, dword a, dword b);
-    virtual dword s35(char * name, dword a, dword b);
-    virtual void s36();
-    virtual dword s37(dword id);
-    virtual void s38();
-    virtual void s39();
-    virtual dword s40(dword id);
-    virtual dword s41(dword a);
-    virtual dword s42(char * name, char * a);
-    virtual dword s43();
-    virtual void s44();
-    virtual void s45(dword cmd, dword a, dword b, char * fmt, ...);
-    virtual void * s46(dword cmd, dword a, dword b, char * fmt, ...);
-    virtual dword s47(dword cmd, dword a, dword b, char * fmt, ...);
-    virtual void s48();
-    virtual void s49();
-    virtual void * s50(dword kind);
-    virtual void * s51(dword kind);
-    virtual void s52(dword a);
-    virtual void s53();
-    virtual void s54(dword a);
-    virtual void s55();
-    virtual void s56();
-    virtual void s57();
-    virtual void s58();
-    virtual void * s59(void * source);
-    virtual void * s60(void * a);
-    virtual void s61();
-    virtual dword s62(dword a, dword b, dword c);
-    virtual void s63(dword a);
-    virtual dword s64(dword a, void * b, dword c, dword d, dword e);
-    virtual void s65(dword a);
-    virtual void s66();
-    virtual void s67();
-    virtual dword s68(void * view);
-    virtual void s69(dword a);
-    virtual void s70();
-    virtual void s71(dword a, void * desc);
-    virtual void s72(dword a, dword b);
-    virtual dword s73(dword a);
-    virtual void s74();
-    virtual dword s75(dword a);
-    virtual void s76();
-    virtual void s77(dword a, void * b);
-    virtual void s78(void * rect);
-    virtual void s79();
-    virtual void s80();
-    virtual dword s81(dword a, dword b);
-    virtual void s82(dword a);
-    virtual void s83(dword a);
-    virtual void s84();
-    virtual dword * s85(dword a, dword * out);
-    virtual void s86();
-    virtual void s87();
-    virtual dword s88(dword a);
-    virtual void s89(dword a);
-    virtual void s90();
-    virtual void s91();
-    virtual void s92();
-    virtual void s93(dword a);
-};
 
 class SHIP_SERVICE2
 {
@@ -794,7 +696,7 @@ public:
     float m_26DF4;                      // +0x26DF4
     float m_26DF8;                      // +0x26DF8
     float m_26DFC;                      // +0x26DFC
-    SHIP_API * m_api;                   // +0x26E00
+    VAPI * m_api;                   // +0x26E00
     SHIP_SERVICE2 * m_service2;         // +0x26E04
     SHIP_SERVICE3 * m_service3;         // +0x26E08
     SHIP_CONTROLS * m_controls;         // +0x26E0C

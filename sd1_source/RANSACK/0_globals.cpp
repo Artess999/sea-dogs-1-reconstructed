@@ -3,7 +3,7 @@
 
 RansackPath * lpFileName = 0;
 RansackFont * ArgList = 0;
-RANSACK_API * dword_1001C038 = 0;
+VAPI * dword_1001C038 = 0;
 RANSACK_DISPATCH * dword_1001C03C = 0;
 RANSACK_API2D * dword_1001C040 = 0;
 RANSACK_SOUND_API * dword_1001C044 = 0;

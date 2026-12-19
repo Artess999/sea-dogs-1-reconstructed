@@ -180,91 +180,6 @@ public:
     virtual void * s40(int id);          // +0xA0
 };
 
-// The engine API object. Slots not called by Boarding are placeholders to
-// keep the offsets exact.
-class BRD_API
-{
-public:
-    virtual ~BRD_API();                  // +0x00
-    virtual void a01();                  // +0x04
-    virtual void a02();                  // +0x08
-    virtual void a03();                  // +0x0C
-    virtual void a04();                  // +0x10
-    virtual void a05();                  // +0x14
-    virtual void a06();                  // +0x18
-    virtual void a07();                  // +0x1C
-    virtual void a08();                  // +0x20
-    virtual void a09();                  // +0x24
-    virtual void a10();                  // +0x28
-    virtual void a11();                  // +0x2C
-    virtual BRD_LOG * a12();             // +0x30
-    virtual BRD_FONT_OBJECT * a13(dword font); // +0x34
-    virtual void a14();                  // +0x38
-    virtual void a15();                  // +0x3C
-    virtual dword a16(char * name, char * work); // +0x40
-    virtual int a17(dword font, char * text); // +0x44
-    virtual void a18();                  // +0x48
-    virtual void a19();                  // +0x4C
-    virtual void a20();                  // +0x50
-    virtual dword a21(dword font, RECT_F * rect, char * text, dword flag); // +0x54
-    virtual void a22();                  // +0x58
-    virtual void a23(RECT_F rect, dword flag); // +0x5C
-    virtual void a24();                  // +0x60
-    virtual void a25();                  // +0x64
-    virtual void a26();                  // +0x68
-    virtual void a27();                  // +0x6C
-    virtual void a28();                  // +0x70
-    virtual void a29(void * out);        // +0x74
-    virtual void a30();                  // +0x78
-    virtual void a31();                  // +0x7C
-    virtual void a32();                  // +0x80
-    virtual void a33();                  // +0x84
-    virtual void a34();                  // +0x88
-    virtual dword a35(char * name, dword a, dword b); // +0x8C
-    virtual void a36();                  // +0x90
-    virtual void a37(dword id);          // +0x94
-    virtual void a38();                  // +0x98
-    virtual void a39();                  // +0x9C
-    virtual BRD_ENTITY * a40(int id);    // +0xA0
-    virtual void a41();                  // +0xA4
-    virtual void a42();                  // +0xA8
-    virtual void a43();                  // +0xAC
-    virtual void a44(dword id, dword flag); // +0xB0
-    virtual void a45();                  // +0xB4
-    virtual void a46();                  // +0xB8 (event table entry, __cdecl)
-    virtual void a47();                  // +0xBC
-    virtual void a48();                  // +0xC0
-    virtual void a49();                  // +0xC4
-    virtual dword a50(dword kind);       // +0xC8
-    virtual void a51();                  // +0xCC
-    virtual void a52();                  // +0xD0
-    virtual void a53();                  // +0xD4
-    virtual void a54(dword a);           // +0xD8
-    virtual void a55();                  // +0xDC
-    virtual void a56();                  // +0xE0
-    virtual void a57();                  // +0xE4
-    virtual void a58();                  // +0xE8
-    virtual void * a59(dword kind);      // +0xEC
-    virtual void * a60(void * arg);      // +0xF0
-    virtual void a61();                  // +0xF4
-    virtual dword a62(dword a, dword b, dword c); // +0xF8
-    virtual void a63();                  // +0xFC
-    virtual void a64();                  // +0x100
-    virtual void a65();                  // +0x104
-    virtual void a66();                  // +0x108
-    virtual void a67();                  // +0x10C
-    virtual dword a68(void * desc);      // +0x110
-    virtual void a69();                  // +0x114
-    virtual void a70();                  // +0x118
-    virtual void a71();                  // +0x11C
-    virtual void a72();                  // +0x120
-    virtual void a73();                  // +0x124
-    virtual void a74();                  // +0x128
-    virtual void a75();                  // +0x12C
-    virtual void a76();                  // +0x130
-    virtual void a77(dword a, dword b);   // +0x134
-    virtual void a78(BRD_POINT * pt);    // +0x138
-};
 
 // ---------------------------------------------------------------------------
 // Geometry and data records.
@@ -389,7 +304,7 @@ struct BRD_VIEW_STATE
 class CBOARDING_HOOK
 {
 public:
-    CBOARDING_HOOK(BRD_ENTITY * entity, BRD_API * api, BRD_SERVICE * service);
+    CBOARDING_HOOK(BRD_ENTITY * entity, VAPI * api, BRD_SERVICE * service);
     virtual void v0(float value);         // +0x00  (0x10005b20)
     virtual void v1(float a, float b, float c); // +0x04
     virtual void v2(float a, float b, float c); // +0x08
@@ -397,7 +312,7 @@ public:
     void ToggleSwords(int side);
 
     BRD_ENTITY * m_entity;           // +0x04
-    BRD_API *    m_api;              // +0x08
+    VAPI *    m_api;              // +0x08
     BRD_SERVICE *m_service;          // +0x0C
 };
 
@@ -447,12 +362,12 @@ public:
     virtual void SetAlpha(float alpha);                   // +0x08 (0x10006590)
     virtual ~CBOARDING_HUD();                             // +0x0C
 
-    byte Setup(BRD_API * api, BRD_SERVICE * service, PLAYER * player,
+    byte Setup(VAPI * api, BRD_SERVICE * service, PLAYER * player,
                float x, float y, byte left);
     void SetPosition(float x, float y);
     void Draw();
 
-    BRD_API *     m_api;             // +0x04
+    VAPI *     m_api;             // +0x04
     BRD_SERVICE * m_service;         // +0x08
     PLAYER *      m_player;          // +0x0C
     dword         m_texBg;           // +0x10
@@ -690,7 +605,7 @@ public:
     void  PlayMovie(char * actionName);
     byte  HitCheck(float a, float b, float c);
 
-    BRD_API *            m_api;          // +0x15C
+    VAPI *            m_api;          // +0x15C
     BRD_SERVICE *        m_service2;     // +0x160
     BRD_SERVICE *        m_service3;     // +0x164
     CBOARDING_KEY_TABLE *m_keyTable;     // +0x168

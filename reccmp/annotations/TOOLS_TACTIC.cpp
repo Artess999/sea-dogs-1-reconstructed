@@ -2,7 +2,7 @@
 // Nameref markers only; not compiled and in no project.
 
 // FUNCTION: TOOLS_TACTIC 0x10001000 SYMBOL
-// ?SetWidgetContext@@YIXPAVTACTIC_API@@K@Z
+// ?SetWidgetContext@@YIXPAVVAPI@@K@Z
 // FUNCTION: TOOLS_TACTIC 0x10001010 SYMBOL
 // ?CreateRadioControl@@YIHHMMMMH@Z
 // FUNCTION: TOOLS_TACTIC 0x10001100 SYMBOL

@@ -258,13 +258,13 @@ dword STATUS_UI_MANAGER::Dispatch(dword iMsg, dword wParam, dword lParam)
 // STATUS_UI_WRAPPER (0x838 bytes)
 // ---------------------------------------------------------------------------
 // 0x100110F0
-STATUS_UI_WRAPPER::STATUS_UI_WRAPPER(STATUS_API * api, dword cookie)
+STATUS_UI_WRAPPER::STATUS_UI_WRAPPER(VAPI * api, dword cookie)
 {
     g_uiApi = api;
     m_api = api;
-    g_uiApi2d = (STATUS_API2D *)api->s59(api->s50(), 1);
-    g_sound = (STATUS_SOUND_API *)api->s59(api->s50(), 3);
-    g_dispatchUi = (VAPI_DISPATCH_OBJECT *)api->s60((dword)-1);
+    g_uiApi2d = (STATUS_API2D *)api->v59(api->v50(), 1);
+    g_sound = (STATUS_SOUND_API *)api->v59(api->v50(), 3);
+    g_dispatchUi = (VAPI_DISPATCH_OBJECT *)api->v60((dword)-1);
 
     m_hover = -1;
     m_widgetCount = 0;

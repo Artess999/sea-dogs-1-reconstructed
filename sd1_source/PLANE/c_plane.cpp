@@ -38,15 +38,15 @@ __declspec(dllexport) Entity * CreateEntity(char * name)
 dword PLANE::Init(void * api)
 {
     int i, j;
-    m_api = (PLANE_API *)api;
+    m_api = (VAPI *)api;
     if (!api)
         return 0;
 
-    m_15C_service3 = (SERVICE *)m_api->v59((void *)m_api->v50(3));
+    m_15C_service3 = (SERVICE *)m_api->v59(m_api->v50(), 3);
     if (!m_15C_service3)
         return 0;
 
-    m_160_service2 = (SERVICE *)m_api->v59((void *)m_api->v50(2));
+    m_160_service2 = (SERVICE *)m_api->v59(m_api->v50(), 2);
     if (!m_160_service2)
         return 0;
 
@@ -71,7 +71,7 @@ dword PLANE::Init(void * api)
     int count = (int)m_api->v38();
     for (j = 0; j < count; ++j)
     {
-        PLANE_GAME_OBJ *obj = m_api->v39(j);
+        PLANE_GAME_OBJ *obj = (PLANE_GAME_OBJ *)m_api->v39(j);
         if (obj && (obj->m_flags40 & 4))
             AddShip((int)obj->m_id);
     }
@@ -230,8 +230,8 @@ int PLANE::EvaluateOrders()
                     {
                         if (id == m_records[j].m_id)
                         {
-                            PLANE_ENTITY * a = m_api->v40(m_records[index].m_id);
-                            PLANE_ENTITY * b = m_api->v40(id);
+                            PLANE_ENTITY * a = (PLANE_ENTITY *)m_api->v40(m_records[index].m_id);
+                            PLANE_ENTITY * b = (PLANE_ENTITY *)m_api->v40(id);
                             float dist;
                             if (a && b)
                             {
@@ -261,8 +261,8 @@ void PLANE::UpdateAmmoSelection(int index, float distance)
     int i;
     if (m_records[index].m_id != m_currentId)
     {
-        PLANE_ENTITY * ent1 = m_api->v40(m_records[index].m_id);
-        PLANE_ENTITY * ent2 = m_api->v40(m_records[index].m_orderArg);
+        PLANE_ENTITY * ent1 = (PLANE_ENTITY *)m_api->v40(m_records[index].m_id);
+        PLANE_ENTITY * ent2 = (PLANE_ENTITY *)m_api->v40(m_records[index].m_orderArg);
         PLANE_SHIP * ship1;
         PLANE_SHIP * ship2;
         if (ent1)
@@ -427,7 +427,7 @@ void PLANE::ChooseShipOrder(int index)
     }
     if (m_records[index].m_id == m_currentId)
         return;
-    PLANE_ENTITY * ent = m_api->v40(m_records[index].m_id);
+    PLANE_ENTITY * ent = (PLANE_ENTITY *)m_api->v40(m_records[index].m_id);
     if (IsOwnShip(m_records[index].m_id))
     {
         SetShipOrder(m_records[index].m_id, 2, (dword *)&m_currentId);
@@ -613,8 +613,8 @@ void PLANE::UpdateFleetOrders()
         (float)sumOther / (float)total >=
         (float)countEnemy / (float)countOther)
     {
-        PLANE_ENTITY * cur = m_api->v40(m_currentId);
-        PLANE_ENTITY * target = m_api->v40(m_records[best].m_id);
+        PLANE_ENTITY * cur = (PLANE_ENTITY *)m_api->v40(m_currentId);
+        PLANE_ENTITY * target = (PLANE_ENTITY *)m_api->v40(m_records[best].m_id);
         if (target && cur)
         {
             PLANE_ORDER_DATA data;
@@ -644,7 +644,7 @@ int PLANE::UpdateShipEffects()
     for (i = 0; i < m_count; ++i)
     {
         PLANE_RECORD & r = m_records[i];
-        PLANE_ENTITY * ent = m_api->v40(r.m_id);
+        PLANE_ENTITY * ent = (PLANE_ENTITY *)m_api->v40(r.m_id);
         if (!ent)
             continue;
         if (ent->m_flags & 2)
@@ -679,7 +679,7 @@ dword PLANE::Realize(dword delta)
         {
             if (!m_records[i].m_ship)
             {
-                PLANE_ENTITY * ent = m_api->v40(m_records[i].m_id);
+                PLANE_ENTITY * ent = (PLANE_ENTITY *)m_api->v40(m_records[i].m_id);
                 if (ent)
                     m_records[i].m_ship = ent->m_ship;
             }
@@ -757,7 +757,7 @@ void PLANE::SetShipOrder(int id, int cmd, dword * arg)
                         }
                         if (orderArg != m_currentId)
                         {
-                            PLANE_ENTITY * ent = m_api->v40(orderArg);
+                            PLANE_ENTITY * ent = (PLANE_ENTITY *)m_api->v40(orderArg);
                             PLANE_SHIP * targetShip = ent ? ent->m_ship : 0;
                             if (targetShip && m_16C_ship &&
                                 targetShip->m_side != m_16C_ship->m_side)
@@ -839,7 +839,7 @@ float PLANE::GetFleetRatio()
     for (i = 0; i < m_count; ++i)
     {
         PLANE_RECORD & r = m_records[i];
-        PLANE_ENTITY * ent = m_api->v40(r.m_id);
+        PLANE_ENTITY * ent = (PLANE_ENTITY *)m_api->v40(r.m_id);
         if (!ent)
             continue;
         PLANE_SHIP * ship = ent->m_ship;
@@ -868,7 +868,7 @@ int PLANE::UpdateTactics()
     case 8:
         for (i = 0; i < m_count; ++i)
         {
-            PLANE_ENTITY * ent = m_api->v40(m_records[i].m_id);
+            PLANE_ENTITY * ent = (PLANE_ENTITY *)m_api->v40(m_records[i].m_id);
             if (!ent)
                 continue;
             PLANE_SHIP * ship = ent->m_ship;
@@ -886,7 +886,7 @@ int PLANE::UpdateTactics()
     case 4:
         for (i = 0; i < m_count; ++i)
         {
-            PLANE_ENTITY * ent = m_api->v40(m_records[i].m_id);
+            PLANE_ENTITY * ent = (PLANE_ENTITY *)m_api->v40(m_records[i].m_id);
             if (!ent)
                 continue;
             PLANE_SHIP * ship = ent->m_ship;
@@ -899,7 +899,7 @@ int PLANE::UpdateTactics()
                 {
                     if (m_records[j].m_id == m_records[i].m_id)
                         continue;
-                    PLANE_ENTITY * ent2 = m_api->v40(m_records[j].m_id);
+                    PLANE_ENTITY * ent2 = (PLANE_ENTITY *)m_api->v40(m_records[j].m_id);
                     if (!ent2)
                         continue;
                     PLANE_SHIP * ship2 = ent2->m_ship;
@@ -941,7 +941,7 @@ int PLANE::UpdateTactics()
             if (m_records[i].m_id != m_currentId &&
                 !IsOwnShip(m_records[i].m_id))
             {
-                PLANE_ENTITY * ent = m_api->v40(m_records[i].m_id);
+                PLANE_ENTITY * ent = (PLANE_ENTITY *)m_api->v40(m_records[i].m_id);
                 if (!ent)
                     continue;
                 PLANE_SHIP * ship = ent->m_ship;
@@ -998,7 +998,7 @@ dword PLANE::ProcessMessage(MESSAGE * message)
     case 2026:
         m_currentId = (int)message->reserved;
         {
-            PLANE_ENTITY * ent = m_api->v40(message->reserved);
+            PLANE_ENTITY * ent = (PLANE_ENTITY *)m_api->v40(message->reserved);
             if (ent)
             {
                 m_16C_ship = ent->m_ship;
@@ -1056,7 +1056,7 @@ int PLANE::AddShip(int id)
     int i;
     if (id == (int)m_04)
         return 0;
-    PLANE_ENTITY * ent = m_api->v40((dword)id);
+    PLANE_ENTITY * ent = (PLANE_ENTITY *)m_api->v40((dword)id);
     if (!ent)
         return 0;
     if (m_count >= 0x30)
@@ -1082,7 +1082,7 @@ int PLANE::IsOwnShip(int id)
         return 0;
     if (!m_16C_ship)
         return 0;
-    PLANE_ENTITY * ent = m_api->v40((dword)id);
+    PLANE_ENTITY * ent = (PLANE_ENTITY *)m_api->v40((dword)id);
     if (!ent)
         return 0;
     PLANE_SHIP * ship = ent->m_ship;
@@ -1117,13 +1117,13 @@ int PLANE::IsHostile(int idA, int idB)
         return 0;
     if (idB <= 0)
         return 0;
-    entA = m_api->v40((dword)idA);
+    entA = (PLANE_ENTITY *)m_api->v40((dword)idA);
     if (!entA)
         return 0;
     shipA = entA->m_ship;
     if (!shipA)
         return 0;
-    entB = m_api->v40((dword)idB);
+    entB = (PLANE_ENTITY *)m_api->v40((dword)idB);
     if (!entB)
         return 0;
     shipB = entB->m_ship;

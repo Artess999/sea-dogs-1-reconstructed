@@ -66,7 +66,7 @@ dword FIRE_CANDLE2::Init(void * api)
     m_664 = 0;
 
     m_api = (VAPI *)api;
-    m_service = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(2));
+    m_service = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 2);
 
     m_flags = 0x13;
     m_tex[0] = m_service->v06("fire3.tf");

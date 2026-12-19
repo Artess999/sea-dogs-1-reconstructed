@@ -31,11 +31,11 @@ dword TACTICLOGIC::Init(void * api)
     if (!api)
         return 0;
 
-    m_88 = g_api->v59(g_api->v50(1));
+    m_88 = g_api->v59(g_api->v50(), 1);
     if (!m_88)
         return 0;
 
-    m_84 = (TACTIC_WORLD *)g_api->v60((void *)-1);
+    m_84 = (VAPI *)g_api->v60(-1);
     if (!m_84)
         return 0;
 
@@ -397,7 +397,7 @@ int TACTICLOGIC::StartBattle(const char * missingName, char * oceanName)
     }
 
     LoadShips();
-    m_84->v49(2, (dword)g_api->v50(30));
+    m_84->v49(2, (dword)g_api->v50(), 30);
     m_84->v30(4);
     return 1;
 }

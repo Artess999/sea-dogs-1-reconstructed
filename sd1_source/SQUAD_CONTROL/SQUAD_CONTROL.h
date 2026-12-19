@@ -49,107 +49,8 @@ public:
     SQC_KEY_ENTRY m_entries[96];// +0x104 .. +0x883
 };
 
-class SQC_API
-{
-public:
-    virtual ~SQC_API();
-    virtual void v01();
-    virtual void v02();
-    virtual void v03();
-    virtual void v04();
-    virtual dword v05(char * a, char * b);
-    virtual void v06();
-    virtual void v07();
-    virtual void v08();
-    virtual void v09();
-    virtual void v10();
-    virtual void v11();
-    virtual void *v12();
-    virtual void v13();
-    virtual void v14();
-    virtual void v15();
-    virtual void v16();
-    virtual void v17();
-    virtual void v18();
-    virtual void v19();
-    virtual void v20();
-    virtual void v21();
-    virtual void v22(dword a);
-    virtual void v23(RECT_F rect, dword flag);
-    virtual void v24();
-    virtual void v25();
-    virtual void v26();
-    virtual void v27();
-    virtual void v28();
-    virtual void v29(void * out);
-    virtual void v30();
-    virtual void *v31();
-    virtual void v32();
-    virtual void v33();
-    virtual void v34();
-    virtual dword v35(char * name, dword size, dword flags);
-    virtual void v36();
-    virtual void v37();
-    virtual void v38();
-    virtual void v39();
-    virtual void *v40(long id);
-    virtual void v41();
-    virtual dword v42(char * name, dword flag);
-    virtual dword v43();
-    virtual void v44();
-    virtual void v45();
-    virtual void v46();
-    virtual void v47();
-    virtual void v48();
-    virtual void v49();
-    virtual void *v50(dword kind);
-    virtual void v51();
-    virtual void v52();
-    virtual void v53();
-    virtual void v54();
-    virtual void v55();
-    virtual void v56();
-    virtual void v57();
-    virtual void v58();
-    virtual void *v59(void * source);
-    virtual void *v60(dword kind);
-    virtual void v61();
-    virtual dword v62(dword a, dword b, dword c);
-    virtual void v63();
-    virtual dword v64(dword a, dword b, dword c, dword d, dword e);
-    virtual void v65();
-    virtual void v66();
-    virtual void v67();
-    virtual void v68();
-    virtual void v69();
-    virtual void v70();
-    virtual void v71();
-    virtual void v72();
-    virtual void v73();
-    virtual void v74();
-    virtual void v75();
-    virtual void v76();
-    virtual void v77();
-    virtual void v78();
-    virtual void v79();
-    virtual void v80();
-    virtual void v81();
-    virtual void v82();
-    virtual void v83();
-    virtual void v84();
-    virtual void v85();
-    virtual void v86();
-    virtual dword v87(char * name, dword height, dword flags);
-    virtual void v88(dword font);
-    virtual void v89(dword font);
-    virtual void v90(dword r, dword g, dword b);
-    virtual void v91();
-    virtual void v92();
-    virtual dword v93(char * text);
-    virtual void v94(dword x, dword y, char * text);
-};
 
-// The render/log object returned by SQC_API::v60(-1): its first dword is the
+// The render/log object returned by VAPI::v60(-1): its first dword is the
 // dispatch table and the three event entries live at +0xB4/+0xB8/+0xBC.
 class SQC_DISPATCH
 {
@@ -345,12 +246,12 @@ class SQC_SHIP_INFO
 {
 public:
     ~SQC_SHIP_INFO();
-    int Init(SQC_API * api, SERVICE * service);
+    int Init(VAPI * api, SERVICE * service);
     void SetSystem(SQC_SYSTEM * system);
     void Draw(RECT * rc);
     void SetFormat(const char * text);
 
-    SQC_API *m_api;             // +0x000
+    VAPI *m_api;             // +0x000
     SERVICE *m_service;         // +0x004
     char m_format[0x100];       // +0x008 .. +0x107
     SQC_SYSTEM *m_system;       // +0x108
@@ -365,11 +266,11 @@ class SQC_ACTION_ICON
 {
 public:
     SQC_ACTION_ICON();
-    int Setup(SQC_API * api, SERVICE * service, const char * name);
+    int Setup(VAPI * api, SERVICE * service, const char * name);
     dword SetActive(dword active);
     void Draw(RECT * rc);
 
-    SQC_API *m_api;             // +0x000
+    VAPI *m_api;             // +0x000
     SERVICE *m_service;         // +0x004
     dword m_08;                 // +0x008
     SQC_QUAD m_quad;            // +0x00C .. +0x103
@@ -385,11 +286,11 @@ class SQC_COMMAND
 public:
     SQC_COMMAND();
     ~SQC_COMMAND();
-    int Setup(SQC_API * api, SERVICE * service);
+    int Setup(VAPI * api, SERVICE * service);
     dword SetText(const char * text);
     void Draw(RECT * rc);
 
-    SQC_API *m_api;             // +0x000
+    VAPI *m_api;             // +0x000
     SERVICE *m_service;         // +0x004
     dword m_08;                 // +0x008
     SQC_QUAD m_quad;            // +0x00C .. +0x103
@@ -409,12 +310,12 @@ class SQC_SHIP_DATA
 public:
     SQC_SHIP_DATA();
     ~SQC_SHIP_DATA();
-    int Init(SQC_SHIP_OBJECT * ship, SERVICE * service, SQC_API * api);
+    int Init(SQC_SHIP_OBJECT * ship, SERVICE * service, VAPI * api);
     int Draw(RECT * rc);
     dword SetSelected(dword selected);
 
     SERVICE *m_service;         // +0x000
-    SQC_API *m_api;             // +0x004
+    VAPI *m_api;             // +0x004
     SQC_SHIP_OBJECT *m_ship;    // +0x008
     SQC_QUAD m_quad1;           // +0x00C .. +0x103
     SQC_QUAD m_quad2;           // +0x104 .. +0x1FB
@@ -538,7 +439,7 @@ public:
     byte  m_pad10[0x40];                // +0x010 .. +0x04F
     SQC_SHIP_OBJECT *m_playerShip;      // +0x050
     byte  m_pad54[0x30];                // +0x054 .. +0x083
-    SQC_API *m_api;                     // +0x084
+    VAPI *m_api;                     // +0x084
     SQC_DISPATCH *m_dispatch;           // +0x088
     SERVICE *m_service2;                // +0x08C
     SERVICE *m_service3;                // +0x090

@@ -86,22 +86,22 @@ __declspec(dllexport) Entity * CreateEntity(char *)
 
 dword LCORE::Init(void * api)
 {
-    m_api = (CORE_API *)api;
+    m_api = (VAPI *)api;
     if (!api)
         return 0;
-    dword_1002050C = (LOG *)m_api->s12();
+    dword_1002050C = (LOG *)m_api->v12();
     try
     {
-    m_service1 = (CORE_SERVICE1 *)m_api->s59(-1, 2);
+    m_service1 = (CORE_SERVICE1 *)m_api->v59(-1, 2);
     if (!m_service1)
         return 0;
-    m_renderer = (CORE_RENDER *)m_api->s59(-1, 1);
+    m_renderer = (CORE_RENDER *)m_api->v59(-1, 1);
     if (!m_renderer)
         return 0;
-    m_audio = (CORE_AUDIO *)m_api->s59(-1, 3);
+    m_audio = (CORE_AUDIO *)m_api->v59(-1, 3);
     if (!m_audio)
         return 0;
-    m_service4 = m_api->s59(-1, 4);
+    m_service4 = m_api->v59(-1, 4);
     if (!m_service4)
         return 0;
     m_timer990 = 0;
@@ -115,7 +115,7 @@ dword LCORE::Init(void * api)
     m_var988 = 1;
     m_var97C = 0;
     m_ready = 1;
-    m_api->s30(2);
+    m_api->v30(2);
     m_texture74C = -1;
     dword_1001F670 = 0;
     dword_1001F678 = 0;
@@ -125,11 +125,11 @@ dword LCORE::Init(void * api)
     m_var974 = 1;
     for (int j = 0; j < 3; ++j)
     {
-        int handle = m_api->s51(0);
+        int handle = m_api->v51(0);
         m_slots[j].handle = handle;
         if (handle < 0)
             return 0;
-        CORE_API * iface = (CORE_API *)m_api->s60(handle);
+        VAPI * iface = (VAPI *)m_api->v60(handle);
         m_slots[j].iface = iface;
         if (!iface)
             return 0;
@@ -152,7 +152,7 @@ dword LCORE::Init(void * api)
         m_var988 = 0;
     }
     UpdateLoadingScreen();
-    CORE_ENV * env = m_api->s31();
+    CORE_ENV * env = (CORE_ENV *)m_api->v31();
     if (!env)
         return 0;
     CORE_PATH * path = new CORE_PATH(unk_1002F8A4, unk_1002F8A0, env->lang);
@@ -311,16 +311,16 @@ dword LCORE::Realize(dword delta)
         m_var994 = 1;
         if (m_mode == 2)
         {
-            m_api->s52(m_slots[2].handle);
-            m_slots[2].handle = m_api->s51(0);
-            m_slots[2].iface = (CORE_API *)m_api->s60(m_slots[2].handle);
+            m_api->v52(m_slots[2].handle);
+            m_slots[2].handle = m_api->v51(0);
+            m_slots[2].iface = (VAPI *)m_api->v60(m_slots[2].handle);
         }
         LoadMain(m_menuName, m_subName);
     }
     Tick(delta);
     m_state = -1;
     if (!m_block978 && m_mode)
-        m_api->s33(1.0f, 0);
+        m_api->v33(1.0f, 0);
     return 1;
     }
     catch (int e)
@@ -347,7 +347,7 @@ dword LCORE::f5(dword a2, dword a3, dword a4)
     if (a2 != 256)
     {
         if (a2 == 257 && g_controls.Find(0, a3) == 15 && !m_block978)
-            m_api->s33(1.0f, 0);
+            m_api->v33(1.0f, 0);
         return 0;
     }
     if (a3 == 19)
@@ -364,8 +364,8 @@ dword LCORE::f5(dword a2, dword a3, dword a4)
             m_timer990 = 0;
         if (!m_block968 && !m_mode)
         {
-            CORE_API * v12 = m_slots[0].iface;
-            if (!v12 || v12->s42(aDialogTerminal_1, 0) <= 0)
+            VAPI * v12 = m_slots[0].iface;
+            if (!v12 || v12->v42(aDialogTerminal_1, 0) <= 0)
             {
                 m_startup748 = 1;
                 m_state = 1;
@@ -385,7 +385,7 @@ dword LCORE::f5(dword a2, dword a3, dword a4)
     {
     case 15:
         if (!m_mode && !m_block978)
-            m_api->s33(5.0f, 0);
+            m_api->v33(5.0f, 0);
         return 0;
     case 20:
         if (m_mode == 1 || m_mode == 2)
@@ -405,13 +405,13 @@ dword LCORE::f5(dword a2, dword a3, dword a4)
         if (m_mode)
             return 0;
         if (!strlen(m_slots[0].name) ||
-            m_slots[0].iface->s42(aDialogTerminal_0, 0) > 0)
+            m_slots[0].iface->v42(aDialogTerminal_0, 0) > 0)
             return 0;
-        m_api->s52(m_slots[1].handle);
-        m_slots[1].handle = m_api->s51(0);
+        m_api->v52(m_slots[1].handle);
+        m_slots[1].handle = m_api->v51(0);
         if (m_slots[1].handle > 0)
         {
-            m_slots[1].iface = (CORE_API *)m_api->s60(m_slots[1].handle);
+            m_slots[1].iface = (VAPI *)m_api->v60(m_slots[1].handle);
             strcpy(m_slots[1].name, aEmpty);
         }
         dword_1002F898 = 0;
@@ -427,7 +427,7 @@ dword LCORE::f5(dword a2, dword a3, dword a4)
         }
         SaveGame(aResourceSavesQ);
         int v15[2];
-        m_api->s29((RECT *)v15);
+        m_api->v29((RECT *)v15);
         int v14[4];
         v14[0] = 0;
         v14[2] = v15[0];
@@ -458,11 +458,11 @@ dword LCORE::f5(dword a2, dword a3, dword a4)
         return 0;
     }
     case 23:
-        m_api->s52(m_slots[1].handle);
-        m_slots[1].handle = m_api->s51(0);
+        m_api->v52(m_slots[1].handle);
+        m_slots[1].handle = m_api->v51(0);
         if (m_slots[1].handle > 0)
         {
-            m_slots[1].iface = (CORE_API *)m_api->s60(m_slots[1].handle);
+            m_slots[1].iface = (VAPI *)m_api->v60(m_slots[1].handle);
             strcpy(m_slots[1].name, aEmpty_0);
         }
         LoadGame(aResourceSavesQ_1);
@@ -495,8 +495,8 @@ dword LCORE::f4(dword, dword)
     CORE_VIEW view;
     view.field_6C = 16;
     view.field_A0 = 1;
-    m_api->s32(&view, 0);
-    m_api->s30(2);
+    m_api->v32(&view, 0);
+    m_api->v30(2);
     int v6 = m_renderer->r0C(aMessageNocdTga);
     if (v6 >= 0)
     {
@@ -508,7 +508,7 @@ dword LCORE::f4(dword, dword)
         rc.right = src.right;
         rc.bottom = src.bottom;
         int v13[2];
-        m_api->s29(v13);
+        m_api->v29(v13);
         OffsetRect(&rc, (v13[0] - src.right) / 2,
                    (v13[1] - src.bottom) / 2);
         m_renderer->r14(0, -2, v6, &rc, &src, 0);
@@ -519,13 +519,13 @@ dword LCORE::f4(dword, dword)
 
 void LCORE::ClearGameData()
 {
-    m_api->s52(m_slots[0].handle);
-    m_slots[0].handle = m_api->s51(0);
-    m_slots[0].iface = (CORE_API *)m_api->s60(m_slots[0].handle);
+    m_api->v52(m_slots[0].handle);
+    m_slots[0].handle = m_api->v51(0);
+    m_slots[0].iface = (VAPI *)m_api->v60(m_slots[0].handle);
     m_slots[0].name[0] = 0;
-    m_api->s52(m_slots[2].handle);
-    m_slots[2].handle = m_api->s51(0);
-    m_slots[2].iface = (CORE_API *)m_api->s60(m_slots[2].handle);
+    m_api->v52(m_slots[2].handle);
+    m_slots[2].handle = m_api->v51(0);
+    m_slots[2].iface = (VAPI *)m_api->v60(m_slots[2].handle);
     m_slots[2].name[0] = 0;
     if (m_players)
     {
@@ -588,7 +588,7 @@ int LCORE::LoadCharacterFiles()
             m_selectedPlayer = v7;
             m_prevLocation = p->m_profile.location;
             m_prevLocation.type = 0;
-            CORE_ENV * env = m_api->s31();
+            CORE_ENV * env = (CORE_ENV *)m_api->v31();
             if (env)
                 p->m_block.flags = env->flags;
             if (p->m_block.flags & 4)

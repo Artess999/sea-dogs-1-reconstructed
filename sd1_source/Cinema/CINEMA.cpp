@@ -134,7 +134,7 @@ CINEMA::~CINEMA()
     if (m_data)
         operator delete(m_data);
 
-    CINEMA_API * view = m_api->v60((dword)-1);
+    VAPI * view = m_api->v60((dword)-1);
     if (m_firstId >= 0)
         view->v52((dword)m_firstId);
 
@@ -149,9 +149,9 @@ CINEMA::~CINEMA()
 
 dword CINEMA::Init(void * api)
 {
-    m_api = (CINEMA_API *)api;
-    m_service2 = m_api->v59(m_api->v50(), 2);
-    m_service3 = m_api->v59(m_api->v50(), 3);
+    m_api = (VAPI *)api;
+    m_service2 = (CINEMA_SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_service3 = (CINEMA_SERVICE *)m_api->v59(m_api->v50(), 3);
 
     memset(m_frames, 0, 0x80);
     m_frameCount = 0;
@@ -182,7 +182,7 @@ dword CINEMA::Init(void * api)
             m_api->v69(j);
     }
 
-    CINEMA_API * view = m_api->v60((dword)-1);
+    VAPI * view = m_api->v60((dword)-1);
     view->v46(3021, 5, 0, g_l_048, 1);
     return 1;
 }
@@ -229,7 +229,7 @@ dword CINEMA::ProcessMessage(MESSAGE * message)
 // 0x10001910
 void CINEMA::Load(const char * name)
 {
-    CINEMA_API * view = m_api->v60((dword)-1);
+    VAPI * view = m_api->v60((dword)-1);
     view->v53(m_api->v50(), 0, 1, 0);
 
     char Str[256];
@@ -281,7 +281,7 @@ dword CINEMA::Realize(dword delta)
         if (g_1000D044 < 0)
             g_1000D044 = 1000;
 
-        CINEMA_API * view = m_api->v60((dword)-1);
+        VAPI * view = m_api->v60((dword)-1);
         for (int i = m_currentFrame; i < m_frameCount; ++i)
         {
             CINEMA_FRAME * frame = m_frames[i];
@@ -312,7 +312,7 @@ dword CINEMA::Realize(dword delta)
     if (m_state == 2)
     {
         m_state = 3;
-        CINEMA_API * view = m_api->v60((dword)-1);
+        VAPI * view = m_api->v60((dword)-1);
         for (int i = m_currentFrame; i < m_frameCount; ++i)
         {
             CINEMA_FRAME * frame = m_frames[i];
@@ -360,7 +360,7 @@ dword CINEMA::Realize(dword delta)
 // 0x10001670
 void CINEMA::StartEffect(int mode)
 {
-    CINEMA_API * api;
+    VAPI * api;
 
     // Forward cleanup exit: both state-1 and low-ratio paths restore the view.
     if (mode == 1)
@@ -407,7 +407,7 @@ void CINEMA::StartEffect(int mode)
     }
 
 finish:
-    CINEMA_API * view = m_api->v60((dword)-1);
+    VAPI * view = m_api->v60((dword)-1);
     m_api->v69((dword)m_frames[m_currentFrame]->m_view);
     m_frames[m_currentFrame]->m_view = -1;
     view->v46(3021, 5, 0, g_l_050, 0);
@@ -533,7 +533,7 @@ void CINEMA::Dispatch(dword a2, const void * a3)
         {
             m_1B8 = 10;
             m_api->v29(local.size);
-            CINEMA_API * ev = m_api->v60((dword)-1);
+            VAPI * ev = m_api->v60((dword)-1);
             local.view.mode = 1;
             if (m_currentFrame == 0)
             {
@@ -567,7 +567,7 @@ void CINEMA::Dispatch(dword a2, const void * a3)
     case 15:
     {
         m_currentFrame = 1;
-        CINEMA_API * ev = m_api->v60((dword)-1);
+        VAPI * ev = m_api->v60((dword)-1);
         ev->v53(m_api->v50(), 0, 1, 0);
         ev->v53((dword)m_firstId, 0, 0, 0);
         break;
@@ -576,7 +576,7 @@ void CINEMA::Dispatch(dword a2, const void * a3)
     case 16:
     {
         m_currentFrame = 0;
-        CINEMA_API * ev = m_api->v60((dword)-1);
+        VAPI * ev = m_api->v60((dword)-1);
         ev->v53(m_api->v50(), 0, 0, 0);
         ev->v53((dword)m_firstId, 1, 1, 0);
         break;
@@ -587,7 +587,7 @@ void CINEMA::Dispatch(dword a2, const void * a3)
         int idx = m_currentFrame + 1;
         if (!m_frames[idx])
             break;
-        CINEMA_API * ev = m_api->v60((dword)-1);
+        VAPI * ev = m_api->v60((dword)-1);
         if (m_currentFrame == 0)
             ev->v53(m_api->v50(), 0, 1, 0);
         else
@@ -605,7 +605,7 @@ void CINEMA::Dispatch(dword a2, const void * a3)
             break;
         if (!m_frames[idx])
             break;
-        CINEMA_API * ev = m_api->v60((dword)-1);
+        VAPI * ev = m_api->v60((dword)-1);
         ev->v53((dword)m_ids[m_currentFrame], 1, 1, 0);
         if (idx == 0)
             ev->v53(m_api->v50(), 0, 0, 0);
@@ -620,7 +620,7 @@ void CINEMA::Dispatch(dword a2, const void * a3)
         int idx = m_currentFrame + 2;
         if (!m_frames[idx])
             break;
-        CINEMA_API * ev = m_api->v60((dword)-1);
+        VAPI * ev = m_api->v60((dword)-1);
         if (m_currentFrame == 0)
             ev->v53(m_api->v50(), 0, 1, 0);
         else
@@ -632,7 +632,7 @@ void CINEMA::Dispatch(dword a2, const void * a3)
 
     case 23:
     {
-        CINEMA_API * ev = m_api->v60((dword)-1);
+        VAPI * ev = m_api->v60((dword)-1);
         for (int i = 1; i < m_frameCount; ++i)
         {
             if (m_frames[i])
@@ -684,7 +684,7 @@ void CINEMA::CreateFrameA(const char * FileName)
     view.flag = -1;
     m_frames[0]->m_view = m_api->v68(&view);
 
-    CINEMA_API * ev = m_api->v60((dword)-1);
+    VAPI * ev = m_api->v60((dword)-1);
     ev->v53(m_api->v50(), 0, 1, 0);
     m_service2->v30();
     m_frameCount++;
@@ -695,7 +695,7 @@ void CINEMA::CreateFrameA(const char * FileName)
 // 0x100024d0
 void CINEMA::CreateFrameB(const char * FileName)
 {
-    CINEMA_API * ev = m_api->v60((dword)-1);
+    VAPI * ev = m_api->v60((dword)-1);
     dword id = ev->v51(0);
     m_firstId = id;
     m_ids[m_frameCount] = id;
@@ -737,13 +737,13 @@ void CINEMA::CreateFrameC(const char * FileName)
     if (m_frameCount >= 32)
         return;
 
-    CINEMA_API * ev = m_api->v60((dword)-1);
+    VAPI * ev = m_api->v60((dword)-1);
     dword id = ev->v51(0);
     m_ids[m_frameCount] = id;
     if ((long)m_ids[m_frameCount] < 0)
         return;
 
-    CINEMA_API * viewObj = ev->v60(m_ids[m_frameCount]);
+    VAPI * viewObj = ev->v60(m_ids[m_frameCount]);
     m_frames[m_frameCount] = new CINEMA_FRAME;
     m_frames[m_frameCount]->Init(viewObj);
     m_frames[m_frameCount]->OpenFile(FileName);
@@ -814,9 +814,9 @@ CINEMA_FRAME::~CINEMA_FRAME()
 
 dword CINEMA_FRAME::Init(void * api)
 {
-    m_api = (CINEMA_API *)api;
-    m_service2 = m_api->v59(m_api->v50(), 2);
-    m_service3 = m_api->v59(m_api->v50(), 3);
+    m_api = (VAPI *)api;
+    m_service2 = (CINEMA_SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_service3 = (CINEMA_SERVICE *)m_api->v59(m_api->v50(), 3);
     m_api->v54(m_api->v50(), 1);
 
     m_view = -1;
@@ -1259,10 +1259,10 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD rec, void * data)
     case 32:
         {
             long id = (long)m_api->v42(g_cinema_35c, 0);
-            CINEMA_API * ev = m_api->v60((dword)-1);
+            VAPI * ev = m_api->v60((dword)-1);
             if (ev)
             {
-                CINEMA_EVENT_OBJ * obj = ev->v46(0xBC5, 5, 0, 0);
+                CINEMA_EVENT_OBJ * obj = (CINEMA_EVENT_OBJ *)ev->v46(0xBC5, 5, 0, 0);
                 if (obj)
                 {
                     unsigned int a = obj->m_E8;
@@ -1429,7 +1429,7 @@ void CINEMA_FRAME::LoadModel(void * data)
         if (id < 0)
             return;
         CINEMA_EVENT_OBJ * alpha =
-            m_api->v46(0x10001, (dword)id, 0, g_l_3b4, 0);
+            (CINEMA_EVENT_OBJ *)m_api->v46(0x10001, (dword)id, 0, g_l_3b4, 0);
         alpha->a00(model->m_handle);
         alpha->a07(model->m_matrix);
     }
@@ -1439,7 +1439,7 @@ void CINEMA_FRAME::LoadModel(void * data)
         if (id < 0)
             return;
         CINEMA_EVENT_OBJ * alpha =
-            m_api->v46(0x10001, (dword)id, 0, g_l_3c8, 0);
+            (CINEMA_EVENT_OBJ *)m_api->v46(0x10001, (dword)id, 0, g_l_3c8, 0);
         alpha->a00(model->m_handle);
         alpha->a07(model->m_matrix);
     }

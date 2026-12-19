@@ -191,7 +191,7 @@ int CBOARDING_IDF::FindName(const char * name)
 // CBOARDING_HOOK
 // ---------------------------------------------------------------------------
 
-CBOARDING_HOOK::CBOARDING_HOOK(BRD_ENTITY * entity, BRD_API * api,
+CBOARDING_HOOK::CBOARDING_HOOK(BRD_ENTITY * entity, VAPI * api,
                                BRD_SERVICE * service)
 {
     m_entity = entity;

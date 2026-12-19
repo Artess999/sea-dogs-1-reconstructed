@@ -166,8 +166,8 @@ void SHIP::WaveMotion(float ftime)
         int i;
         float v45;
 
-        dword seaId = m_api->s42(aSea, 0);
-        v39 = (SHIP_SEA *)(dword)m_api->s40(seaId);
+        dword seaId = m_api->v42(aSea, 0);
+        v39 = (SHIP_SEA *)(dword)m_api->v40(seaId);
         if (v39)
         {
             v43 = 0.0070000002f / (m_boxZ * m_boxY * m_boxX) * 0.71428573f;

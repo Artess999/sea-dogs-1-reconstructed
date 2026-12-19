@@ -11,7 +11,7 @@ dword EXPLOSION_X_SPARK::Init(VAPI * api, long a1, long tex,
     if (!api)
         return 0;
 
-    m_service = (SERVICE *)m_api->v59(m_api->v50(2));
+    m_service = (SERVICE *)m_api->v59(m_api->v50(), 2);
     if (!m_service)
         return 0;
 

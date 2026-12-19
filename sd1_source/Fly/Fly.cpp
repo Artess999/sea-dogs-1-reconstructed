@@ -66,7 +66,7 @@ dword FLY::Init(void * api)
     if (!m_api)
         return 0;
 
-    m_service = (SERVICE *)m_api->v59(m_api->v50(2));
+    m_service = (SERVICE *)m_api->v59(m_api->v50(), 2);
     if (!m_service)
         return 0;
 
@@ -74,7 +74,7 @@ dword FLY::Init(void * api)
     if (!m_node)
         return 0;
 
-    m_particles_api = (SERVICE *)m_api->v59(m_api->v50(3));
+    m_particles_api = (SERVICE *)m_api->v59(m_api->v50(), 3);
     if (!m_particles_api)
         return 0;
 

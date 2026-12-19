@@ -92,78 +92,6 @@ struct FORT_CANNON_GAMEINFO
     dword flags;            // +0xA8
 };
 
-// The engine API vtable, laid out as the reference's 65 slots. Only slots
-// used by this module carry signatures; the rest keep the vtable spacing.
-class FORT_CANNON_API
-{
-public:
-    virtual ~FORT_CANNON_API();                 // +0x000
-    virtual void a01();                         // +0x004
-    virtual void a02();                         // +0x008
-    virtual void a03();                         // +0x00C
-    virtual void a04();                         // +0x010
-    virtual void a05();                         // +0x014
-    virtual void a06();                         // +0x018
-    virtual void a07();                         // +0x01C
-    virtual void a08();                         // +0x020
-    virtual void a09();                         // +0x024
-    virtual void a10();                         // +0x028
-    virtual void a11();                         // +0x02C
-    virtual void a12();                         // +0x030
-    virtual void a13();                         // +0x034
-    virtual void a14();                         // +0x038
-    virtual void a15();                         // +0x03C
-    virtual void a16();                         // +0x040
-    virtual void a17();                         // +0x044
-    virtual void a18();                         // +0x048
-    virtual void a19();                         // +0x04C
-    virtual void a20();                         // +0x050
-    virtual void a21();                         // +0x054
-    virtual void a22();                         // +0x058
-    virtual void a23();                         // +0x05C
-    virtual void a24();                         // +0x060
-    virtual void a25();                         // +0x064
-    virtual void a26();                         // +0x068
-    virtual void a27();                         // +0x06C
-    virtual void a28();                         // +0x070
-    virtual void a29();                         // +0x074
-    virtual void a30();                         // +0x078
-    virtual FORT_CANNON_GAMEINFO *a31();        // +0x07C
-    virtual void a32();                         // +0x080
-    virtual void a33();                         // +0x084
-    virtual void a34();                         // +0x088
-    virtual dword a35(char * name, dword a, dword b); // +0x08C
-    virtual void a36();                         // +0x090
-    virtual dword a37(dword id);                // +0x094
-    virtual int a38();                          // +0x098
-    virtual FORT_CANNON_GUN_INFO *a39(int index); // +0x09C
-    virtual FORT_CANNON_ENTITY *a40(dword id);  // +0x0A0
-    virtual void a41();                         // +0x0A4
-    virtual dword a42(char * name, char * a);   // +0x0A8
-    virtual void a43();                         // +0x0AC
-    virtual void a44();                         // +0x0B0
-    virtual void a45(dword cmd, dword a, dword b, char * fmt, ...); // +0x0B4
-    virtual void *a46(dword cmd, dword a, dword b, char * fmt, ...); // +0x0B8
-    virtual dword a47(dword cmd, dword a, dword b, char * fmt, ...); // +0x0BC
-    virtual void a48();                         // +0x0C0
-    virtual void a49();                         // +0x0C4
-    virtual void *a50(dword kind);              // +0x0C8
-    virtual void a51();                         // +0x0CC
-    virtual void a52();                         // +0x0D0
-    virtual void a53();                         // +0x0D4
-    virtual void a54();                         // +0x0D8
-    virtual void a55();                         // +0x0DC
-    virtual void a56();                         // +0x0E0
-    virtual void a57();                         // +0x0E4
-    virtual void a58();                         // +0x0E8
-    virtual void *a59(void * source);           // +0x0EC
-    virtual void a60();                         // +0x0F0
-    virtual void a61();                         // +0x0F4
-    virtual void a62();                         // +0x0F8
-    virtual void a63();                         // +0x0FC
-    virtual dword a64(dword a, void * b, dword c, dword d, dword e); // +0x100
-    virtual void a65();                         // +0x104
-};
 
 // Coordinator entity vtable (only GetFloat at +0x2C is called).
 class FORT_CANNON_COORDINATOR
@@ -356,7 +284,7 @@ public:
 
     float m_158;                // +0x158 gravity / 2
     byte  m_15C;                // +0x15C one-shot event flag
-    FORT_CANNON_API *m_api;     // +0x160
+    VAPI *m_api;     // +0x160
     SERVICE *m_service2;        // +0x164
     SERVICE *m_service3;        // +0x168
     long  m_16C;                // +0x16C explosion_x id

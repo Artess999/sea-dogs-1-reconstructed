@@ -4,7 +4,7 @@
 #include "RANSACK.h"
 
 // The engine interfaces in RANSACK.h carry the reference slot layout:
-// RANSACK_SOUND_API::v04 is slot 4 and v09 is slot 9; RANSACK_API::v73 takes
+// RANSACK_SOUND_API::v04 is slot 4 and v09 is slot 9; VAPI::v73 takes
 // one dword argument at slot 73 (+0x124).  No overlay views are needed.
 
 // ---------------------------------------------------------------------------

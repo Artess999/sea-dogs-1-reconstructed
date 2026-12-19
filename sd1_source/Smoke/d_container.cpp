@@ -20,11 +20,11 @@ dword CSmokeContainer::Init(void * api)
     if (!api)
         return 0;
 
-    m_service = (SMOKE_SERVICE *)m_api->v59(((VAPI *)api)->v50(2));
+    m_service = (SMOKE_SERVICE *)m_api->v59(((VAPI *)api)->v50(), 2);
     if (!m_service)
         return 0;
 
-    g_service3 = (SMOKE_SERVICE *)m_api->v59(((VAPI *)api)->v50(3));
+    g_service3 = (SMOKE_SERVICE *)m_api->v59(((VAPI *)api)->v50(), 3);
     dword handle = m_api->v42("coordinator", "coordinator");
     m_coord = (SMOKE_COORD *)m_api->v40(handle);
     m_flags = 0x11;

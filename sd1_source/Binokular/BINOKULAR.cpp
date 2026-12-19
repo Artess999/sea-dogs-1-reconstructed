@@ -11,7 +11,7 @@ __declspec(dllexport) Entity * CreateEntity(char * name)
 dword BINOKULAR::Init(void * api)
 {
     m_api = (VAPI *)api;
-    m_service = (SERVICE *)m_api->v59(m_api->v50(2));
+    m_service = (SERVICE *)m_api->v59(m_api->v50(), 2);
 
     m_flags |= 1;
     m_ready = 0;

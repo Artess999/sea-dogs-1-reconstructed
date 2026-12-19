@@ -18,13 +18,13 @@ static int g_fontFlag = -1;
 static void * g_fontApi2d;
 static int g_fontTable[0x400];
 
-WSPOPUP_FONT::WSPOPUP_FONT(WSPOPUP_API * api, void * api2d)
+WSPOPUP_FONT::WSPOPUP_FONT(VAPI * api, void * api2d)
 {
     (void)api2d;
     RECT rc = {0, 0, 5, 5};
 
     m_api = api;
-    m_api2d = (WSPOPUP_API2D *)m_api->v59(m_api->v50(1));
+    m_api2d = (WSPOPUP_API2D *)m_api->v59(m_api->v50(), 1);
     if (m_api && m_api2d)
     {
         m_path = new WSPOPUP_PATH(g_fontsIni, g_resourceIni, g_language);

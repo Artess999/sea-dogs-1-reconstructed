@@ -56,15 +56,15 @@ FORT_CANNON::~FORT_CANNON()
 
 dword FORT_CANNON::Init(void * api)
 {
-    m_api = (FORT_CANNON_API *)api;
+    m_api = (VAPI *)api;
     if (!api)
         return 0;
 
-    m_service2 = (SERVICE *)m_api->a59(m_api->a50(2));
+    m_service2 = (SERVICE *)m_api->v59(m_api->v50(), 2);
     if (!m_service2)
         return 0;
 
-    m_service3 = (SERVICE *)m_api->a59(m_api->a50(3));
+    m_service3 = (SERVICE *)m_api->v59(m_api->v50(), 3);
     if (!m_service3)
         return 0;
 
@@ -73,10 +73,10 @@ dword FORT_CANNON::Init(void * api)
 
     m_flags = 0x11;
 
-    dword coordId = m_api->a42(g_coordinator2, g_coordinator1);
+    dword coordId = m_api->v42(g_coordinator2, g_coordinator1);
     FORT_CANNON_ENTITY * coord = 0;
     if ((int)coordId >= 0)
-        coord = m_api->a40(coordId);
+        coord = (FORT_CANNON_ENTITY *)m_api->v40(coordId);
     if (coord)
         m_158 = ((FORT_CANNON_COORDINATOR *)coord)->GetFloat(5) * 0.5f;
     else
@@ -85,8 +85,8 @@ dword FORT_CANNON::Init(void * api)
     m_228 = 0;
     m_shotCount = 0;
     strcpy(m_name, g_cannoball);
-    m_api->a64(1, (void *)m_id, 1, 15, 4);
-    m_api->a64(1, (void *)m_id, 2, 15, 4);
+    m_api->v64(1, m_id, 1, 15, 4);
+    m_api->v64(1, m_id, 2, 15, 4);
 
     for (int j = 0; j < 256; ++j)
     {
@@ -95,10 +95,10 @@ dword FORT_CANNON::Init(void * api)
     }
 
     m_targetCount = 0;
-    int count = m_api->a38();
+    int count = m_api->v38();
     for (int k = 0; k < count; ++k)
     {
-        FORT_CANNON_GUN_INFO * info = m_api->a39(k);
+        FORT_CANNON_GUN_INFO * info = (FORT_CANNON_GUN_INFO *)m_api->v39(k);
         if (info && (info->flags & 4))
             AddTarget(info->id);
     }
@@ -114,11 +114,11 @@ dword FORT_CANNON::Init(void * api)
     m_4A58 = (int)(m_4A54 * 0.2f);
 
     m_15C = 0;
-    m_16C = (long)m_api->a42(g_explosionX1, 0);
+    m_16C = (long)m_api->v42(g_explosionX1, 0);
     if (m_16C == -1)
-        m_16C = (long)m_api->a35(g_explosionX2, 45, 0);
+        m_16C = (long)m_api->v35(g_explosionX2, 45, 0);
 
-    FORT_CANNON_GAMEINFO * game = m_api->a31();
+    FORT_CANNON_GAMEINFO * game = (FORT_CANNON_GAMEINFO *)m_api->v31();
     if (!game)
         return 0;
 
@@ -141,7 +141,7 @@ dword FORT_CANNON::Realize(dword delta)
 
     if (!m_15C && m_50)
     {
-        m_api->a46(7906, m_34, m_id, 0);
+        m_api->v46(7906, m_34, m_id, 0);
         m_15C = 1;
         m_50->m_520 = 1.0f;
     }
@@ -227,7 +227,7 @@ dword FORT_CANNON::ProcessMessage(MESSAGE * message)
         FORT_CANNON_VEC3 pos = msg->pos;
         dword a6 = msg->m_18;
         dword a7 = msg->m_14;
-        FORT_CANNON_GAMEINFO * game = m_api->a31();
+        FORT_CANNON_GAMEINFO * game = (FORT_CANNON_GAMEINFO *)m_api->v31();
         if (game)
         {
             if (game->flags & 4)
@@ -259,7 +259,7 @@ dword FORT_CANNON::ProcessMessage(MESSAGE * message)
     }
     case 0xCACC:
     {
-        FORT_CANNON_ENTITY * e = m_api->a40(head.command);
+        FORT_CANNON_ENTITY * e = (FORT_CANNON_ENTITY *)m_api->v40(head.command);
         if (e)
         {
             FORT_CANNON_DATA * logic = e->m_50;
@@ -274,7 +274,7 @@ dword FORT_CANNON::ProcessMessage(MESSAGE * message)
     }
     case 0xECEC:
     {
-        if (!m_api->a40(head.command))
+        if (!m_api->v40(head.command))
             break;
         if (!m_50)
             break;
@@ -284,7 +284,7 @@ dword FORT_CANNON::ProcessMessage(MESSAGE * message)
             m_shots[i].m_timer = m_4A54;
             m_shots[i].m_health = 1.0f;
         }
-        m_api->a46(7906, m_34, m_id, 0);
+        m_api->v46(7906, m_34, m_id, 0);
         break;
     }
     default:
@@ -300,7 +300,7 @@ dword FORT_CANNON::AddTarget(dword id)
     if (id == m_id)
         return 0;
 
-    FORT_CANNON_ENTITY * entity = m_api->a40(id);
+    FORT_CANNON_ENTITY * entity = (FORT_CANNON_ENTITY *)m_api->v40(id);
     if (!entity)
         return 0;
 
@@ -401,7 +401,7 @@ dword FORT_CANNON::SpawnShot(FORT_CANNON_VEC3 pos, FORT_CANNON_VEC3 angles,
     FORT_CANNON_VEC3 pointA = m_shots[m_shotCount].pos;
 
     dword targetPair[2];
-    targetPair[0] = (dword)m_api->a42(g_island, 0);
+    targetPair[0] = (dword)m_api->v42(g_island, 0);
     targetPair[1] = (dword)-1;
 
     FORT_CANNON_VEC3 pointB;
@@ -485,16 +485,16 @@ void FORT_CANNON::FireShot(int index, float * target)
                     ((float)(rand() + rand() - 0x8000) * 1.5258789e-5f *
                      spread + 1.0f) * aim;
 
-                dword ballisticId = m_api->a35(g_ballistic, (dword)-1, 0);
-                m_api->a46(0xBABA, ballisticId, m_id, g_fmtL, kind);
-                m_api->a46(0x0E, ballisticId, m_id, g_lFffFfFF,
+                dword ballisticId = m_api->v35(g_ballistic, (dword)-1, 0);
+                m_api->v46(0xBABA, ballisticId, m_id, g_fmtL, kind);
+                m_api->v46(0x0E, ballisticId, m_id, g_lFffFfFF,
                            m_34, sx, sy, sz, v47, v48, speed, m_4A60);
                 m_shots[index].m_timer =
                     m_4A54 - (int)((float)(m_4A58 * rand()) * 3.0518509e-5f +
                                    (float)m_4A58 * -0.5f);
 
-                dword cloudId = m_api->a35(g_canclouds, 40, 0);
-                m_api->a46(0x0E, cloudId, 0, g_ffffff,
+                dword cloudId = m_api->v35(g_canclouds, 40, 0);
+                m_api->v46(0x0E, cloudId, 0, g_ffffff,
                            sx, sy, sz, m_shots[index].m_0C,
                            m_shots[index].m_10, m_shots[index].m_14);
 
@@ -547,7 +547,7 @@ int FORT_CANNON::SelectTarget(int index, float * out)
                             if (i >= 256)
                                 break;
                             FORT_CANNON_TARGET * t = &m_targets[i];
-                            t->entity = m_api->a40(t->id);
+                            t->entity = (FORT_CANNON_ENTITY *)m_api->v40(t->id);
                             if (t->entity)
                             {
                                 FORT_CANNON_DATA * logic = t->entity->m_50;
@@ -732,9 +732,9 @@ void FORT_CANNON::ApplyDamage(float damage, FORT_CANNON_VEC3 pos,
     if (m_4A5C)
         return;
 
-    dword messageTerminalId = m_api->a42(g_messageTerminal, 0);
+    dword messageTerminalId = m_api->v42(g_messageTerminal, 0);
     const char * msg = 0;
-    FORT_CANNON_ENTITY * entity = m_api->a40(a7);
+    FORT_CANNON_ENTITY * entity = (FORT_CANNON_ENTITY *)m_api->v40(a7);
     FORT_CANNON_DATA * targetLogic = 0;
     if (entity)
         targetLogic = entity->m_50;
@@ -760,11 +760,11 @@ void FORT_CANNON::ApplyDamage(float damage, FORT_CANNON_VEC3 pos,
             if (newHealth <= 0.0f)
             {
                 m_shots[i].m_health = 0.0f;
-                m_api->a46(14, (dword)m_16C, 0, g_s1, 12,
+                m_api->v46(14, (dword)m_16C, 0, g_s1, 12,
                            (dword)&m_shots[i].pos.x);
                 float sv = (float)sin(m_shots[i].m_10);
                 float cv = (float)cos(m_shots[i].m_10);
-                m_api->a46(61610, a6, m_id, g_fffff1,
+                m_api->v46(61610, a6, m_id, g_fffff1,
                            m_shots[i].pos.x, m_shots[i].pos.y,
                            m_shots[i].pos.z, sv, cv);
                 m_service3->v01(g_fboom, &pos.x, 0);
@@ -797,13 +797,13 @@ void FORT_CANNON::ApplyDamage(float damage, FORT_CANNON_VEC3 pos,
                 {
                     const char * key =
                         m_path->GetKey(g_fortcannonDestroyed);
-                    m_api->a46(14, messageTerminalId, 0, g_s2,
+                    m_api->v46(14, messageTerminalId, 0, g_s2,
                                (dword)strlen(key) + 1, (dword)key);
                 }
                 if (targetLogic)
                     targetLogic->AddValue(1000);
                 msg = m_path->GetKey(g_fortExp1000);
-                m_api->a46(14, messageTerminalId, 0, g_s3,
+                m_api->v46(14, messageTerminalId, 0, g_s3,
                            (dword)strlen(msg) + 1, (dword)msg);
             }
             healthTotal += m_shots[i].m_health;
@@ -820,7 +820,7 @@ void FORT_CANNON::ApplyDamage(float damage, FORT_CANNON_VEC3 pos,
             targetLogic->AddValue(20000);
         for (int j = 0; j < m_shotCount; ++j)
             m_shots[j].m_health = 0.0f;
-        m_api->a46(513, m_34, m_id, 0);
+        m_api->v46(513, m_34, m_id, 0);
         if (healthTotal > 0.0f)
         {
             if (m_shotCount > 0)
@@ -828,11 +828,11 @@ void FORT_CANNON::ApplyDamage(float damage, FORT_CANNON_VEC3 pos,
                 for (int k = 0; k < 8; ++k)
                 {
                     int r = rand() % m_shotCount;
-                    m_api->a46(14, (dword)m_16C, 0, g_s4, 12,
+                    m_api->v46(14, (dword)m_16C, 0, g_s4, 12,
                                (dword)&m_shots[r].pos.x);
                     float sv = (float)sin(m_shots[k].m_10);
                     float cv = (float)cos(m_shots[k].m_10);
-                    m_api->a46(61610, a6, m_id, g_fffff2,
+                    m_api->v46(61610, a6, m_id, g_fffff2,
                                m_shots[k].pos.x, m_shots[k].pos.y,
                                m_shots[k].pos.z, sv, cv);
                 }
@@ -841,10 +841,10 @@ void FORT_CANNON::ApplyDamage(float damage, FORT_CANNON_VEC3 pos,
         }
         healthTotal = 0.0f;
         const char * key1 = m_path->GetKey(g_fortDestroyed);
-        m_api->a46(14, messageTerminalId, 0, g_s5,
+        m_api->v46(14, messageTerminalId, 0, g_s5,
                    (dword)strlen(key1) + 1, (dword)key1);
         const char * key2 = m_path->GetKey(g_fortExp20000);
-        m_api->a46(14, messageTerminalId, 0, g_s6,
+        m_api->v46(14, messageTerminalId, 0, g_s6,
                    (dword)strlen(key2) + 1, (dword)key2);
     }
 

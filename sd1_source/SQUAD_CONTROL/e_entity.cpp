@@ -12,7 +12,7 @@ __declspec(dllexport) Entity * CreateEntity(char * name)
 
 dword SQUAD_CONTROL::Init(void * apiPtr)
 {
-    m_api = (SQC_API *)apiPtr;
+    m_api = (VAPI *)apiPtr;
     if (!m_api)
         return 0;
     g_logObject = m_api->v12();
@@ -23,10 +23,10 @@ dword SQUAD_CONTROL::Init(void * apiPtr)
             return 0;
         m_66840 = 0;
         g_keyTable = (void *)((VAPI_EVENT_OF(m_dispatch))(m_dispatch, 0xBD4, 3, 0, 0));
-        m_service2 = (SERVICE *)m_api->v59(m_api->v50(2));
+        m_service2 = (SERVICE *)m_api->v59(m_api->v50(), 2);
         if (!m_service2)
             return 0;
-        m_service3 = (SERVICE *)m_api->v59(m_api->v50(3));
+        m_service3 = (SERVICE *)m_api->v59(m_api->v50(), 3);
         if (!m_service3)
             return 0;
         m_flags |= 1;

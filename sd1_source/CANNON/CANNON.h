@@ -13,7 +13,6 @@ class CANNON_SHIP;
 class CANNON_ENTITY;
 class CANNON_KEYTABLE;
 class CANNON_LIGHT;
-class CANNON_API;
 class CANNON;
 class CANNON_IDF;
 class CANNON_WORLD;
@@ -274,77 +273,6 @@ public:
 extern CANNON_LOG *g_log;
 extern CANNON_KEYTABLE *g_keyTable;
 
-// The engine API as CANNON reaches it (offsets are the reference slots).
-class CANNON_API
-{
-public:
-    virtual ~CANNON_API();
-    virtual void a01();
-    virtual void a02();
-    virtual void a03();
-    virtual void a04();
-    virtual dword a05(char * name, dword a);
-    virtual void a06();
-    virtual void a07();
-    virtual void a08();
-    virtual void a09();
-    virtual void a10();
-    virtual void a11();
-    virtual CANNON_LOG *a12();
-    virtual void a13();
-    virtual void a14();
-    virtual void a15();
-    virtual void a16();
-    virtual void a17();
-    virtual void a18();
-    virtual void a19();
-    virtual void a20();
-    virtual void a21();
-    virtual void a22();
-    virtual void a23();
-    virtual void a24();
-    virtual void a25();
-    virtual void a26();
-    virtual void a27();
-    virtual void a28();
-    virtual void a29();
-    virtual void a30();
-    virtual void a31();
-    virtual void a32();
-    virtual void a33();
-    virtual dword a34();
-    virtual dword a35(char * name, dword a, dword b);
-    virtual void a36();
-    virtual dword a37(dword a);
-    virtual int a38();
-    virtual void *a39(int index);
-    virtual CANNON_ENTITY *a40(dword id);
-    virtual void a41();
-    virtual dword a42(char * name, dword a);
-    virtual void a43();
-    virtual void a44();
-    virtual dword a45(dword cmd, dword a, dword b, char * fmt, ...);
-    virtual dword a46(dword cmd, dword a, dword b, char * fmt, ...);
-    virtual dword a47(dword cmd, dword a, dword b, char * fmt, ...);
-    virtual void a48();
-    virtual void a49();
-    virtual void *a50(dword kind);
-    virtual void a51();
-    virtual void a52();
-    virtual void a53();
-    virtual void a54();
-    virtual void a55();
-    virtual void a56();
-    virtual void a57();
-    virtual void a58();
-    virtual void *a59(void * source);
-    virtual VAPI_DISPATCH_OBJECT *a60(dword a);
-    virtual void a61();
-    virtual dword a62(dword a, dword b, dword c);
-    virtual void a63();
-    virtual dword a64(dword a, dword b, dword c, dword d, dword e);
-    virtual void a65();
-};
 
 // Interface for the kind-3 service (slot offsets 4/0C/30/34 used here).
 class CANNON_SERVICE3
@@ -373,7 +301,7 @@ struct CANNON_OFFICER_OBJ
     int   m_stats[9];               // +0x83C .. +0x85F
 };
 
-// The ship data object reached through CANNON entity +0x50 / api->a40(id)->+0x50.
+// The ship data object reached through CANNON entity +0x50 / api->v40(id)->+0x50.
 class CANNON_SHIP
 {
 public:
@@ -419,7 +347,7 @@ public:
     char *m_itemNames;              // +0xA58
 };
 
-// Engine object returned by CANNON_API::a40.
+// Engine object returned by VAPI::v40.
 class CANNON_ENTITY
 {
 public:
@@ -500,7 +428,7 @@ struct CANNON_BORT
     float m_34;                     // +0x34
 };
 
-// Engine descriptor returned by CANNON_API::a39.
+// Engine descriptor returned by VAPI::v39.
 struct CANNON_ENTITY_DESC
 {
     byte  pad_000[0x04];            // +0x00
@@ -669,7 +597,7 @@ public:
 
     CANNON_WORLD m_world;           // +0x158 .. +0x339DB
     CANNON_LIGHT m_lights[4];       // +0x339DC .. +0x33A9B
-    CANNON_API *m_api;              // +0x33A9C
+    VAPI *m_api;              // +0x33A9C
     VAPI_DISPATCH_OBJECT *m_dispatch; // +0x33AA0
     VAPI_DISPATCH_OBJECT *m_dispatch2; // +0x33AA4
     CANNON_SERVICE3 *m_service3;    // +0x33AA8

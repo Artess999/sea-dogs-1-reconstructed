@@ -6,7 +6,7 @@
 const float g_inv600 = 0.0016666667f;
 const float g_inv800 = 0.00125f;
 
-void __fastcall SetWidgetContext(TACTIC_API * api, dword owner)
+void __fastcall SetWidgetContext(VAPI * api, dword owner)
 {
     g_widgetApi = api;
     g_eventOwner = (int)owner;

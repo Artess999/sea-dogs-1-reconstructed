@@ -413,7 +413,7 @@ int LCORE::SaveGame(const char * file)
 {
     if (m_selectedPlayer >= 0)
     {
-        CORE_ENV * env = m_api->s31();
+        CORE_ENV * env = (CORE_ENV *)m_api->v31();
         if (env && m_players[m_selectedPlayer])
             m_players[m_selectedPlayer]->m_block.flags = env->flags;
     }
@@ -507,31 +507,31 @@ int LCORE::SaveGame(const char * file)
     WriteFile(h, g_flagBlock, 0x14, &written, 0);
     WriteFile(h, &g_nationTable, 0xC504, &written, 0);
     SaveDialogFiles(h);
-    CORE_API * iface = m_slots[0].iface;
+    VAPI * iface = m_slots[0].iface;
     byte marker = (byte)m_slots[0].name[0];
     WriteFile(h, &marker, 1, &written, 0);
     if (marker != 'l')
     {
         int count = 0;
-        if (marker == 's' && iface && iface->s42(aShip_0, 0) >= 0)
+        if (marker == 's' && iface && iface->v42(aShip_0, 0) >= 0)
         {
             do
                 ++count;
-            while (iface->s43() > 0);
+            while (iface->v43() > 0);
             g_coreTable.count = count;
             WriteFile(h, &count, 4, &written, 0);
             for (int j = 0; j < count; ++j)
             {
                 int hnd;
                 if (j)
-                    hnd = iface->s43();
+                    hnd = iface->v43();
                 else
-                    hnd = iface->s42(aShip_1, 0);
+                    hnd = iface->v42(aShip_1, 0);
                 int valid = 0;
                 int block[54];
                 memset(block, 0, sizeof(block));
                 CORE_UI_NODE * node =
-                    (CORE_UI_NODE *)iface->s40(hnd);
+                    (CORE_UI_NODE *)iface->v40(hnd);
                 if (node)
                 {
                     valid = 1;
@@ -543,7 +543,7 @@ int LCORE::SaveGame(const char * file)
                 if (m_slots[0].iface)
                 {
                     CORE_UI_NODE * n =
-                        (CORE_UI_NODE *)m_slots[0].iface->s40(hnd);
+                        (CORE_UI_NODE *)m_slots[0].iface->v40(hnd);
                     if (n)
                         player = n->player;
                 }
@@ -576,14 +576,14 @@ int LCORE::SaveGame(const char * file)
             }
             byte world[0x61];
             memset(world, 0, sizeof(world));
-            CORE_WORLD_STATE * ws = (CORE_WORLD_STATE *)iface->s75(0);
+            CORE_WORLD_STATE * ws = (CORE_WORLD_STATE *)iface->v75(0);
             if (ws)
                 memcpy(world, ws, sizeof(world));
             WriteFile(h, world, 0x61, &written, 0);
-            int ch = iface->s42(aCoordinator_0, 0);
+            int ch = iface->v42(aCoordinator_0, 0);
             if (ch)
             {
-                CORE_UI_NODE * cn = (CORE_UI_NODE *)iface->s40(ch);
+                CORE_UI_NODE * cn = (CORE_UI_NODE *)iface->v40(ch);
                 if (cn)
                 {
                     void * data = cn->vtable->getData(cn);
@@ -599,21 +599,21 @@ int LCORE::SaveGame(const char * file)
     else
     {
         int count = 0;
-        if (iface && iface->s42(aMan, 0) >= 0)
+        if (iface && iface->v42(aMan, 0) >= 0)
         {
             count = 1;
-            if (iface->s42(aZombi, 0) > 0)
+            if (iface->v42(aZombi, 0) > 0)
             {
                 do
                     ++count;
-                while (iface->s43() > 0);
+                while (iface->v43() > 0);
             }
             int zombieEnd = count;
-            int k = iface->s42(aDrunkard, 0);
+            int k = iface->v42(aDrunkard, 0);
             while (k > 0)
             {
                 ++count;
-                k = iface->s43();
+                k = iface->v43();
             }
             g_coreTable.count = count;
             WriteFile(h, &count, 4, &written, 0);
@@ -621,23 +621,23 @@ int LCORE::SaveGame(const char * file)
             {
                 int hnd;
                 if (j == 0)
-                    hnd = iface->s42(aMan_0, 0);
+                    hnd = iface->v42(aMan_0, 0);
                 else if (j == 1)
-                    hnd = iface->s42(aZombi_0, 0);
+                    hnd = iface->v42(aZombi_0, 0);
                 else if (j < zombieEnd)
-                    hnd = iface->s43();
+                    hnd = iface->v43();
                 else if (j == zombieEnd)
-                    hnd = iface->s42(aDrunkard_0, 0);
+                    hnd = iface->v42(aDrunkard_0, 0);
                 else
-                    hnd = iface->s43();
+                    hnd = iface->v43();
                 int valid = 0;
                 CORE_UI_NODE * node =
-                    (CORE_UI_NODE *)iface->s40(hnd);
+                    (CORE_UI_NODE *)iface->v40(hnd);
                 CORE_PLAYER * player = 0;
                 if (m_slots[0].iface)
                 {
                     CORE_UI_NODE * n =
-                        (CORE_UI_NODE *)m_slots[0].iface->s40(hnd);
+                        (CORE_UI_NODE *)m_slots[0].iface->v40(hnd);
                     if (n)
                         player = n->player;
                 }
@@ -655,7 +655,7 @@ int LCORE::SaveGame(const char * file)
             }
             byte world[0x61];
             memset(world, 0, sizeof(world));
-            CORE_WORLD_STATE * ws = (CORE_WORLD_STATE *)iface->s75(0);
+            CORE_WORLD_STATE * ws = (CORE_WORLD_STATE *)iface->v75(0);
             if (ws)
                 memcpy(world, ws, sizeof(world));
             WriteFile(h, world, 0x61, &written, 0);
@@ -671,11 +671,11 @@ int LCORE::SaveGame(const char * file)
     CORE_CompressFile(fileName, file);
     DeleteFileA(fileName);
     wsprintfA(NewFileName, g_eventText[1]);
-    CORE_API * msgIface = m_slots[0].iface;
+    VAPI * msgIface = m_slots[0].iface;
     if (msgIface)
     {
         CORE_ApiTable(msgIface)->event(
-            msgIface, 14, msgIface->s42(aMessageTermina_3, 0), 0, aS_15,
+            msgIface, 14, msgIface->v42(aMessageTermina_3, 0), 0, aS_15,
             (dword)strlen(NewFileName) + 1, NewFileName);
     }
     return 1;
@@ -770,7 +770,7 @@ int LCORE::LoadGame(const char * file)
         {
             m_selectedPlayer = i1;
             g_action.SetData(p, m_players, m_playerCount, (int)m_audio);
-            CORE_ENV * env = m_api->s31();
+            CORE_ENV * env = (CORE_ENV *)m_api->v31();
             if (env)
                 env->flags = p->m_block.flags;
         }
@@ -1049,7 +1049,7 @@ dword LCORE::GetLocationText(CORE_LOCATION * loc, char * out)
         if (len > 0 && name[len - 1] == '_')
             name[len - 1] = 0;
         wsprintfA(Buffer, aS_16, name);
-        CORE_ENV * env = m_api->s31();
+        CORE_ENV * env = (CORE_ENV *)m_api->v31();
         if (env)
         {
             wsprintfA(FileName2,
@@ -1120,30 +1120,30 @@ int LCORE::SetPause(int pause)
         m_block978 = 1;
         m_fade96C = 0.0f;
         wsprintfA(NewFileName, g_eventText[2]);
-        CORE_API * iface = m_slots[0].iface;
+        VAPI * iface = m_slots[0].iface;
         if (iface)
         {
             CORE_ApiTable(iface)->event(
-                iface, 14, iface->s42(aMessageTermina_4, 0), 0, aS_18,
+                iface, 14, iface->v42(aMessageTermina_4, 0), 0, aS_18,
                 (dword)strlen(NewFileName) + 1, NewFileName);
         }
-        m_api->s33(m_fade96C, 0);
+        m_api->v33(m_fade96C, 0);
         if (m_selectedPlayer >= 0 && m_players[m_selectedPlayer])
             m_players[m_selectedPlayer]->m_stateFlags |= 0x80;
     }
     else
     {
         wsprintfA(NewFileName, g_eventText[3]);
-        CORE_API * iface = m_slots[0].iface;
+        VAPI * iface = m_slots[0].iface;
         if (iface)
         {
             CORE_ApiTable(iface)->event(
-                iface, 14, iface->s42(aMessageTermina_5, 0), 0, aS_19,
+                iface, 14, iface->v42(aMessageTermina_5, 0), 0, aS_19,
                 (dword)strlen(NewFileName) + 1, NewFileName);
         }
         m_fade96C = 1.0f;
         m_block978 = 0;
-        m_api->s33(m_fade96C, 0);
+        m_api->v33(m_fade96C, 0);
         if (m_selectedPlayer >= 0 && m_players[m_selectedPlayer])
             m_players[m_selectedPlayer]->m_stateFlags &= ~0x80;
     }
@@ -1157,7 +1157,7 @@ int LCORE::SetPause(int pause)
 int LCORE::UpdateLoadingScreen()
 {
     m_flag98C = 0;
-    m_api->s30(2);
+    m_api->v30(2);
     char driveBuf[256];
     char path[256];
     int len = (int)GetLogicalDriveStringsA(0x100, driveBuf);
@@ -1174,7 +1174,7 @@ int LCORE::UpdateLoadingScreen()
             char * end = path + strlen(path);
             memcpy(end, aSeadogsDat, sizeof(aSeadogsDat));
             HANDLE h = CreateFileA(path, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-            m_api->s30(4);
+            m_api->v30(4);
             m_flag98C = 1;
             CloseHandle(h);
             return 1;
@@ -1192,26 +1192,26 @@ int LCORE::UpdateLoadingScreen()
 int LCORE::SaveAuto()
 {
     m_var994 = 0;
-    CORE_ENV * env = m_api->s31();
+    CORE_ENV * env = (CORE_ENV *)m_api->v31();
     if (!env)
         return 0;
     if (!(env->flags & 0x20) || m_mode)
         return 0;
     if (!strlen(m_slots[0].name))
         return 0;
-    if (m_slots[0].iface->s42(aDialogTerminal_4, 0) > 0)
+    if (m_slots[0].iface->v42(aDialogTerminal_4, 0) > 0)
         return 0;
-    m_api->s52(m_slots[1].handle);
-    int h = m_api->s51(0);
+    m_api->v52(m_slots[1].handle);
+    int h = m_api->v51(0);
     m_slots[1].handle = h;
     if (h > 0)
     {
-        m_slots[1].iface = (CORE_API *)m_api->s60(h);
+        m_slots[1].iface = (VAPI *)m_api->v60(h);
         strcpy(m_slots[1].name, aEmpty_1);
     }
     SaveGame(aResourceSavesA);
     int screen[2];
-    m_api->s29(screen);
+    m_api->v29(screen);
     int rcFull[4];
     rcFull[0] = 0;
     rcFull[2] = screen[0];

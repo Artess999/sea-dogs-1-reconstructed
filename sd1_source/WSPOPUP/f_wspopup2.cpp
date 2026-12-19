@@ -6,15 +6,15 @@ static char g_wspopup2Class[] = "wspopup";
 
 dword WSPOPUP2::Init(void * api)
 {
-    m_api = (WSPOPUP_API *)api;
+    m_api = (VAPI *)api;
     if (!api)
         return 0;
 
-    m_service = (SERVICE *)m_api->v59(m_api->v50(2));
+    m_service = (SERVICE *)m_api->v59(m_api->v50(), 2);
     if (!m_service)
         return 0;
 
-    m_api2d = (WSPOPUP_API2D *)m_api->v59(m_api->v50(1));
+    m_api2d = (WSPOPUP_API2D *)m_api->v59(m_api->v50(), 1);
     if (!m_api2d)
         return 0;
 

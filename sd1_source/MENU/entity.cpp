@@ -58,7 +58,7 @@ MenuEntity::~MenuEntity()
 // 0x10005930
 dword MenuEntity::Init(void * api)
 {
-    dword_1001F768 = reinterpret_cast<MenuAPI *>(api);
+    dword_1001F768 = reinterpret_cast<VAPI *>(api);
     if (!dword_1001F768)
         return 0;
 
@@ -68,17 +68,17 @@ dword MenuEntity::Init(void * api)
         return 0;
 
     dword_1001F770 = reinterpret_cast<MenuAPI2D *>(
-        dword_1001F768->v59(dword_1001F768->v50(1)));
+        dword_1001F768->v59(dword_1001F768->v50(), 1));
     sub_10011850(dword_1001F770);
 
     dword_1001F768->v62(1, m_id, 0);
 
     dword_1001F774 = reinterpret_cast<MenuSoundAPI *>(
-        dword_1001F768->v59(dword_1001F768->v50(3)));
+        dword_1001F768->v59(dword_1001F768->v50(), 3));
     if (!dword_1001F774)
         return 0;
 
-    dword_1001F778 = dword_1001F768->v59(dword_1001F768->v50(4));
+    dword_1001F778 = dword_1001F768->v59(dword_1001F768->v50(), 4);
     if (!dword_1001F778)
         return 0;
 

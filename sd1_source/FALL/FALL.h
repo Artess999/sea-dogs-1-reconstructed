@@ -31,98 +31,6 @@ struct FALL_SCAN_OUT
     dword unk_0C;           // +0x0C
 };
 
-// The engine API interface (same layout as VAPI). Only the slots this module
-// calls carry real signatures; the rest keep the vtable spacing.
-class FALL_API
-{
-public:
-    virtual ~FALL_API();                            // +0x000
-    virtual void s01();                             // +0x004
-    virtual void s02();                             // +0x008
-    virtual void s03();                             // +0x00C
-    virtual void s04();                             // +0x010
-    virtual dword s05(char * name, dword a);        // +0x014
-    virtual void s06();                             // +0x018
-    virtual void s07();                             // +0x01C
-    virtual void s08();                             // +0x020
-    virtual void s09();                             // +0x024
-    virtual void s10();                             // +0x028
-    virtual void s11();                             // +0x02C
-    virtual void s12();                             // +0x030
-    virtual void s13();                             // +0x034
-    virtual void s14();                             // +0x038
-    virtual void s15();                             // +0x03C
-    virtual void s16();                             // +0x040
-    virtual void s17();                             // +0x044
-    virtual void s18();                             // +0x048
-    virtual void s19();                             // +0x04C
-    virtual void s20();                             // +0x050
-    virtual void s21();                             // +0x054
-    virtual void s22();                             // +0x058
-    virtual void s23();                             // +0x05C
-    virtual void s24();                             // +0x060
-    virtual void s25();                             // +0x064
-    virtual void s26();                             // +0x068
-    virtual void s27();                             // +0x06C
-    virtual void s28();                             // +0x070
-    virtual void s29();                             // +0x074
-    virtual void s30();                             // +0x078
-    virtual void s31();                             // +0x07C
-    virtual void s32();                             // +0x080
-    virtual void s33();                             // +0x084
-    virtual void s34();                             // +0x088
-    virtual void s35();                             // +0x08C
-    virtual void s36();                             // +0x090
-    virtual void s37(dword id);                     // +0x094
-    virtual void s38();                             // +0x098
-    virtual void s39();                             // +0x09C
-    virtual void *s40(dword id);                    // +0x0A0
-    virtual void s41();                             // +0x0A4
-    virtual dword s42(char * name, char * a);       // +0x0A8
-    virtual void s43();                             // +0x0AC
-    virtual void s44();                             // +0x0B0
-    virtual void s45();                             // +0x0B4
-    virtual void s46();                             // +0x0B8
-    virtual void s47();                             // +0x0BC
-    virtual void s48();                             // +0x0C0
-    virtual void s49();                             // +0x0C4
-    virtual void *s50(dword kind);                  // +0x0C8
-    virtual void s51();                             // +0x0CC
-    virtual void s52();                             // +0x0D0
-    virtual void s53();                             // +0x0D4
-    virtual void s54();                             // +0x0D8
-    virtual void s55();                             // +0x0DC
-    virtual void s56();                             // +0x0E0
-    virtual void s57();                             // +0x0E4
-    virtual void s58();                             // +0x0E8
-    virtual void *s59(void * source);               // +0x0EC
-    virtual void s60();                             // +0x0F0
-    virtual void s61();                             // +0x0F4
-    virtual void s62();                             // +0x0F8
-    virtual void s63();                             // +0x0FC
-    virtual void s64();                             // +0x100
-    virtual void s65();                             // +0x104
-    virtual void s66();                             // +0x108
-    virtual void s67();                             // +0x10C
-    virtual void s68();                             // +0x110
-    virtual void s69();                             // +0x114
-    virtual void s70();                             // +0x118
-    virtual void s71();                             // +0x11C
-    virtual void s72();                             // +0x120
-    virtual void s73();                             // +0x124
-    virtual void s74();                             // +0x128
-    virtual void s75();                             // +0x12C
-    virtual void s76();                             // +0x130
-    virtual void s77();                             // +0x134
-    virtual void s78();                             // +0x138
-    virtual void s79();                             // +0x13C
-    virtual void s80();                             // +0x140
-    virtual void s81();                             // +0x144
-    virtual void s82();                             // +0x148
-    virtual void s83();                             // +0x14C
-    virtual void s84();                             // +0x150
-    virtual dword *s85(dword id, FALL_SCAN_OUT * out); // +0x154
-};
 
 // Context service interface (VAPI v59(v50(2))). Only called slots carry real
 // signatures; the rest keep the vtable spacing.
@@ -272,7 +180,7 @@ public:
     FALL_VEC3 m_vec1;       // +0x160
     FALL_VEC3 m_vec2;       // +0x16C
     FALL_VEC3 m_vec3;       // +0x178
-    FALL_API *m_api;        // +0x184
+    VAPI *m_api;        // +0x184
     FALL_SERVICE *m_service; // +0x188
 };
 

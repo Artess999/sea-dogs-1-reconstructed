@@ -23,11 +23,11 @@ static dword g_blendP1 = 0;
 // ---------------------------------------------------------------------------
 // Font manager (0x9FD6C bytes).
 // ---------------------------------------------------------------------------
-MAP_FONT::MAP_FONT(MAP_API * api, MAP_API2D *)
+MAP_FONT::MAP_FONT(VAPI * api, MAP_API2D *)
 {
     RECT rc = {0, 0, 5, 5};
     m_api = api;
-    m_api2d = (MAP_API2D *)api->v59(api->v50(1));
+    m_api2d = (MAP_API2D *)api->v59(api->v50(), 1);
     if (m_api && m_api2d)
     {
         m_path = new MAP_PATH(aFontsIni, aResourceIni, g_fontLang);

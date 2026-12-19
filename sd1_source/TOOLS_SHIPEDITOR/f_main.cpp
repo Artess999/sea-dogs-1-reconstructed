@@ -77,7 +77,7 @@ dword SHIP_EDITOR::Init(void * api)
         return 0;
 
     m_0C = 1;
-    g_extraApi = (VAPI *)g_api->v60((void *)-1);
+    g_extraApi = (VAPI *)g_api->v60(-1);
 
     m_nationCount = 0;
     m_currentShipName[0] = 0;

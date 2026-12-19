@@ -52,24 +52,24 @@ __declspec(dllexport) Entity * CreateEntity(char * name)
 
 dword SKIP_TIME::Init(void * api)
 {
-    m_world.api = (SKIP_TIME_API *)api;
+    m_world.api = (VAPI *)api;
     if (!api)
         return 0;
 
-    m_world.extra = m_world.api->v60((void *)-1);
+    m_world.extra = m_world.api->v60(-1);
     if (!m_world.extra)
         return 0;
 
-    m_world.service2 = (SERVICE *)m_world.api->v59(m_world.api->v50(2));
-    m_world.service3 = (SERVICE *)m_world.api->v59(m_world.api->v50(3));
+    m_world.service2 = (SERVICE *)m_world.api->v59(m_world.api->v50(), 2);
+    m_world.service3 = (SERVICE *)m_world.api->v59(m_world.api->v50(), 3);
     if (!m_world.service3)
         return 0;
 
-    m_world.nodeApi = (SKIP_NODE_SERVICE *)m_world.api->v59(m_world.api->v50(1));
+    m_world.nodeApi = (SKIP_NODE_SERVICE *)m_world.api->v59(m_world.api->v50(), 1);
 
     m_world.api->v62(1, m_04, 0);
 
-    m_world.service3 = (SERVICE *)m_world.api->v59(m_world.api->v50(3));
+    m_world.service3 = (SERVICE *)m_world.api->v59(m_world.api->v50(), 3);
     if (!m_world.service3)
         return 0;
 

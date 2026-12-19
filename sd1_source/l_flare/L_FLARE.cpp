@@ -36,7 +36,7 @@ dword L_FLARE::Init(void * api)
         return 0;
 
     m_0C = 0x11;
-    m_renderer = (SERVICE *)m_api->v59(m_api->v50(2));
+    m_renderer = (SERVICE *)m_api->v59(m_api->v50(), 2);
 
     if (!m_renderer)
         return 0;

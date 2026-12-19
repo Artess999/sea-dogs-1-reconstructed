@@ -285,7 +285,7 @@ void __fastcall DrawImageRaw(int surface, int image, RECT * src, RECT * dst,
 // STATUS_FONT (0x9FD6C bytes)
 // ---------------------------------------------------------------------------
 // 0x10011E90
-STATUS_FONT::STATUS_FONT(STATUS_API * api, STATUS_API2D * api2d)
+STATUS_FONT::STATUS_FONT(VAPI * api, STATUS_API2D * api2d)
 {
     RECT rc;
     rc.left = 0;
@@ -294,7 +294,7 @@ STATUS_FONT::STATUS_FONT(STATUS_API * api, STATUS_API2D * api2d)
     rc.bottom = 5;
 
     m_api = api;
-    m_api2d = (STATUS_API2D *)api->s59(api->s50(), 1);
+    m_api2d = (STATUS_API2D *)api->v59(api->v50(), 1);
     if (m_api && m_api2d)
     {
         m_path = new STATUS_PATH(aFontsIni, aResourceIni, g_emptyLanguage);
@@ -343,7 +343,7 @@ int STATUS_FONT::GetFont(char * faceName, int size)
     char pszFaceName[256];
     strcpy(pszFaceName, faceName);
 
-    STATUS_GAME_INFO * info = (STATUS_GAME_INFO *)m_api->s31();
+    STATUS_GAME_INFO * info = (STATUS_GAME_INFO *)m_api->v31();
     if (info)
     {
         sscanf(m_path->GetString(info->m_name, faceName), aFDDS, &v22, &cWeight,

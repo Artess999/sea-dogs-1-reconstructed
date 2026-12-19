@@ -336,7 +336,7 @@ void __stdcall BuildRotatedQuad(float a1, float a2, float a3, float a4,
 
 int NAVIGATOR::UpdateCompassUV(int id, void *, float scale)
 {
-    NAV_ENTITY_OBJ * e = m_api->a40((dword)id);
+    NAV_ENTITY_OBJ * e = (NAV_ENTITY_OBJ *)m_api->v40((dword)id);
     if (!e)
         return 0;
     float v7 = e->m_screenX / m_map.m_worldToMapScale * 0.00390625f;
@@ -359,7 +359,7 @@ int NAVIGATOR::UpdateCompassUV(int id, void *, float scale)
 
 int NAVIGATOR::RotateCompassUV(int id, void *)
 {
-    NAV_ENTITY_OBJ * e = m_api->a40((dword)id);
+    NAV_ENTITY_OBJ * e = (NAV_ENTITY_OBJ *)m_api->v40((dword)id);
     if (!e)
         return 0;
     double ang = (double)e->m_angle + 3.141592653589793;
@@ -416,11 +416,11 @@ int NAVIGATOR::UpdateModeText(int a2, int a3)
             }
             if (send)
             {
-                m_dispatch->a46( 517, 5, 0, aSll_1,
+                m_dispatch->v46( 517, 5, 0, aSll_1,
                                           strlen(String2) + 1, String2, 0, 0);
-                result = m_dispatch->a46( 517, 5, 0, aSll_2,
-                                          strlen(m_world.m_statusText) + 1,
-                                          m_world.m_statusText, 9, 0);
+                result = (int)m_dispatch->v46(
+                    517, 5, 0, aSll_2, strlen(m_world.m_statusText) + 1,
+                    m_world.m_statusText, 9, 0);
             }
         }
     }

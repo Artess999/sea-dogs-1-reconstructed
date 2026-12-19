@@ -65,7 +65,7 @@ dword FAKEL::Init(void * api)
     if (!api)
         return 0;
 
-    m_174 = (SERVICE *)((VAPI *)m_170)->v59(((VAPI *)m_170)->v50(2));
+    m_174 = (SERVICE *)((VAPI *)m_170)->v59(((VAPI *)m_170)->v50(), 2);
     if (!m_174)
         return 0;
 

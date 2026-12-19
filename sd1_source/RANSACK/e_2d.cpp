@@ -12,12 +12,12 @@ dword dword_10019C10 = 3000;
 // ---------------------------------------------------------------------------
 // Ransack2D manager (0x838 bytes).
 // ---------------------------------------------------------------------------
-Ransack2D::Ransack2D(RANSACK_API * api, void * cookie)
+Ransack2D::Ransack2D(VAPI * api, void * cookie)
 {
     dword_1001C0A4 = (dword)api;
     m_api = api;
-    dword_1001C0A8 = (dword)m_api->v59(m_api->v50(1));
-    dword_1001C0AC = (dword)m_api->v59(m_api->v50(3));
+    dword_1001C0A8 = (dword)m_api->v59(m_api->v50(), 1);
+    dword_1001C0AC = (dword)m_api->v59(m_api->v50(), 3);
     dword_1001C0A0 = (dword)m_api->v60((dword)-1);
     m_active = -1;
     m_widgetCount = 0;

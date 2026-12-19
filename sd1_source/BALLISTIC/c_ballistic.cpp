@@ -42,7 +42,7 @@ dword BALLISTIC::Init(void * api)
     if (!api)
         return 0;
 
-    m_service = (SERVICE *)m_api->v59(m_api->v50(2));
+    m_service = (SERVICE *)m_api->v59(m_api->v50(), 2);
 
     m_flags = 0x13;
     m_18 = 0;

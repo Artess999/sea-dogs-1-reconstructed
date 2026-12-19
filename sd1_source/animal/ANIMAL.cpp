@@ -71,11 +71,11 @@ dword ANIMAL::Init(void * api)
 
     m_flags = 0x12;
 
-    m_service1 = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(2));
+    m_service1 = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 2);
     if (!m_service1)
         return 0;
 
-    m_service2 = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(3));
+    m_service2 = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 3);
     if (!m_service1)
         return 0;
 

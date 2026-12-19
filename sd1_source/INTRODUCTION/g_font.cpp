@@ -7,12 +7,12 @@
 // ---------------------------------------------------------------------------
 // API2D wrapper (0x838 bytes).
 // ---------------------------------------------------------------------------
-INTRO_API2D_WRAPPER::INTRO_API2D_WRAPPER(INTRO_API *api, dword cookie)
+INTRO_API2D_WRAPPER::INTRO_API2D_WRAPPER(VAPI *api, dword cookie)
 {
     g_ptr418 = (dword)api;
     m_api = api;
-    g_ptr41c = (dword)m_api->v59(m_api->v50(1));
-    g_ptr420 = (dword)m_api->v59(m_api->v50(3));
+    g_ptr41c = (dword)m_api->v59(m_api->v50(), 1);
+    g_ptr420 = (dword)m_api->v59(m_api->v50(), 3);
     g_ptr414 = (dword)m_api->v60((dword)-1);
     m_curWidget = -1;
     m_widgetCount = 0;
@@ -51,7 +51,7 @@ INTRO_TEXTBOX *INTRO_API2D_WRAPPER::CreateText(dword a2, RECT *rect,
 // ---------------------------------------------------------------------------
 // Font manager (0x9FD6C bytes).
 // ---------------------------------------------------------------------------
-INTRO_FONT::INTRO_FONT(INTRO_API *api, INTRO_API2D *)
+INTRO_FONT::INTRO_FONT(VAPI *api, INTRO_API2D *)
 {
     RECT r;
     r.left = 0;
@@ -59,7 +59,7 @@ INTRO_FONT::INTRO_FONT(INTRO_API *api, INTRO_API2D *)
     r.right = 5;
     r.bottom = 5;
     m_api = api;
-    m_api2d = (INTRO_API2D *)api->v59(api->v50(1));
+    m_api2d = (INTRO_API2D *)api->v59(api->v50(), 1);
     if (m_api && m_api2d)
     {
         m_path = new INTRO_PATH(aFontsIni, aResourceIni, g_emptyLang);

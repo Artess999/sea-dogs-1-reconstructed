@@ -13,12 +13,12 @@ dword TOUCH::Init(void * api)
     if (!api)
         return 0;
 
-    m_service = (SERVICE *)m_api->v59(m_api->v50(2));
+    m_service = (SERVICE *)m_api->v59(m_api->v50(), 2);
     if (!m_service)
         return 0;
 
-    m_api->v64(1, (void *)m_field4, 1, 0xF, 0x10);
-    m_api->v64(1, (void *)m_field4, 2, 0xF, 0x10);
+    m_api->v64(1, m_field4, 1, 0xF, 0x10);
+    m_api->v64(1, m_field4, 2, 0xF, 0x10);
     m_count = 0;
     return 1;
 }

@@ -4,7 +4,7 @@
 
 TWN_PATH * lpFileName = 0;
 TWN_FONT * ArgList = 0;
-TOWN_API * dword_1001F508 = 0;
+VAPI * dword_1001F508 = 0;
 TOWN_DISPATCH * dword_1001F50C = 0;
 TOWN_API2D * dword_1001F510 = 0;
 TOWN_SOUND_API * dword_1001F514 = 0;

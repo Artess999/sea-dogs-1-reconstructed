@@ -37,16 +37,16 @@ int CORE_ACTION::SetData(CORE_PLAYER * current, CORE_PLAYER ** players,
 
 void CORE_ACTION::LogMessage(int unused, const char * text)
 {
-    int handle = m_api->s42(aMessageTermina_1, 0);
+    int handle = m_api->v42(aMessageTermina_1, 0);
     m_msgTerminal = handle;
     if (handle < 0)
-        m_msgTerminal = m_api->s35(aMessageTermina_2, 510, 0);
+        m_msgTerminal = m_api->v35(aMessageTermina_2, 510, 0);
     CORE_ApiTable(m_api)->event(
         m_api, 14, m_msgTerminal, 0, aS_4,
         (dword)strlen(text) + 1, text);
 }
 
-void CORE_ACTION::SetInterface(CORE_API * api, int value)
+void CORE_ACTION::SetInterface(VAPI * api, int value)
 {
     m_field12C = value;
     m_api = api;
@@ -57,7 +57,7 @@ void CORE_ACTION::SetInterface(CORE_API * api, int value)
     }
 }
 
-int CORE_ACTION::LoadAction(CORE_API * api, const char * name)
+int CORE_ACTION::LoadAction(VAPI * api, const char * name)
 {
     if (!name)
         return 0;
@@ -66,7 +66,7 @@ int CORE_ACTION::LoadAction(CORE_API * api, const char * name)
     if (!api)
         return 0;
     m_api = api;
-    m_dispatch = (CORE_API *)m_api->s60(-1);
+    m_dispatch = (VAPI *)m_api->v60(-1);
     if (!m_dispatch)
         return 0;
 
@@ -75,7 +75,7 @@ int CORE_ACTION::LoadAction(CORE_API * api, const char * name)
     rect[1] = 1.0f;
     rect[2] = 0.0f;
     rect[3] = 0.0f;
-    int win = m_api->s36(aWspopup2, aWspopup, 0, -1, 512, 0);
+    int win = m_api->v36(aWspopup2, aWspopup, 0, -1, 512, 0);
     m_window = win;
     CORE_ApiTable(m_api)->event(
         m_api, 14, win, 0, aSs, 16, rect,
@@ -86,10 +86,10 @@ int CORE_ACTION::LoadAction(CORE_API * api, const char * name)
     wsprintfA(m_text, aActionSA, name);
     if (m_field20)
     {
-        int handle = m_api->s42(aMessageTermina, 0);
+        int handle = m_api->v42(aMessageTermina, 0);
         m_msgTerminal = handle;
         if (handle < 0)
-            m_msgTerminal = m_api->s35(aMessageTermina_0, 510, 0);
+            m_msgTerminal = m_api->v35(aMessageTermina_0, 510, 0);
         CORE_ApiTable(m_api)->event(
             m_api, 14, m_msgTerminal, 0, aS,
             (dword)strlen(m_text) + 1, m_text);
@@ -106,10 +106,10 @@ int CORE_ACTION::LoadAction(CORE_API * api, const char * name)
     if (size == (DWORD)-1)
     {
         wsprintfA(m_text, aInvalidActionF, name);
-        int handle = m_api->s42(aMessageTermina, 0);
+        int handle = m_api->v42(aMessageTermina, 0);
         m_msgTerminal = handle;
         if (handle < 0)
-            m_msgTerminal = m_api->s35(aMessageTermina_0, 510, 0);
+            m_msgTerminal = m_api->v35(aMessageTermina_0, 510, 0);
         CORE_ApiTable(m_api)->event(
             m_api, 14, m_msgTerminal, 0, aS,
             (dword)strlen(m_text) + 1, m_text);
@@ -180,7 +180,7 @@ void CORE_ACTION::GetGoodsText(char * name, const char * key, char * out)
     if (!name)
         return;
     strcpy(out, key);
-    CORE_ENV * env = m_api->s31();
+    CORE_ENV * env = (CORE_ENV *)m_api->v31();
     if (!env)
         return;
 
@@ -501,7 +501,7 @@ int CORE_ACTION::RunAction(char * text)
                 LogMessage(0, s1);
                 if (m_api)
                 {
-                    int h = m_api->s42(aSquadControl, 0);
+                    int h = m_api->v42(aSquadControl, 0);
                     CORE_ApiTable(m_api)->cmd(m_api, 14, h);
                 }
             }
@@ -818,7 +818,7 @@ int CORE_ACTION::RunAction(char * text)
                           v125, v126, state);
                 if (m_field20)
                     LogMessage(0, m_text);
-                int h = m_api->s42(aDialogTerminal, 0);
+                int h = m_api->v42(aDialogTerminal, 0);
                 if (h > 0)
                     CORE_ApiTable(m_api)->event(m_api, 9001, h, 0, 0);
             }

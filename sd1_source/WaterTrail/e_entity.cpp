@@ -24,11 +24,11 @@ struct TRAIL_MESSAGE_E
 
 dword WATER_TRAIL::Init(void * _API)
 {
-    m_api = (WATER_TRAIL_API *)_API;
+    m_api = (VAPI *)_API;
     if (!m_api)
         return 0;
 
-    m_service2 = (SERVICE *)m_api->v59(m_api->v50(2));
+    m_service2 = (SERVICE *)m_api->v59(m_api->v50(), 2);
     if (!m_service2)
         return 0;
 

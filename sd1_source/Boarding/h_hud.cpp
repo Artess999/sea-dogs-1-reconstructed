@@ -17,7 +17,7 @@ CBOARDING_HUD::~CBOARDING_HUD()
 {
 }
 
-byte CBOARDING_HUD::Setup(BRD_API * api, BRD_SERVICE * service, PLAYER * player,
+byte CBOARDING_HUD::Setup(VAPI * api, BRD_SERVICE * service, PLAYER * player,
                           float x, float y, byte left)
 {
     if (!api || !service || !player)
@@ -31,7 +31,7 @@ byte CBOARDING_HUD::Setup(BRD_API * api, BRD_SERVICE * service, PLAYER * player,
     m_texBg = service->s06(left ? aBoardingBrdLef : aBoardingBrdRig);
     m_texMask = service->s06(aBoardingBrdMas);
     m_texEnergy = service->s06(aBoardingEngybr);
-    m_font = api->a16(aFontsFont10hTf_0, aFontsFont10hTf);
+    m_font = api->v16(aFontsFont10hTf_0, aFontsFont10hTf);
     if (m_font == (dword)-1 || m_texBg == (dword)-1)
         return 0;
 
@@ -92,8 +92,8 @@ byte CBOARDING_HUD::Setup(BRD_API * api, BRD_SERVICE * service, PLAYER * player,
     m_facesD[3].b = 1.0f;
 
     sprintf(m_textB, "%i", player->GetStat(6));
-    BRD_FONT_OBJECT * fontObj = api->a13(m_font);
-    int width = api->a17(m_font, m_textB);
+    BRD_FONT_OBJECT * fontObj = (BRD_FONT_OBJECT *)api->v13(m_font);
+    int width = api->v17(m_font, m_textB);
     float leftOffset = left ? 238.0f : 46.0f;
     m_maxValue = player->m_52C;
     m_rectB.left = leftOffset + x;
@@ -160,18 +160,18 @@ void CBOARDING_HUD::Draw()
     m_service->s27(7, 1);
     m_service->s27(0x16, 3);
 
-    m_api->a23(m_rectB, 0);
-    m_api->a21(m_font, &m_rectB, m_textB, 0);
+    m_api->v23(m_rectB, 0);
+    m_api->v21(m_font, &m_rectB, m_textB, 0);
 
     sprintf(m_textA, "%i", m_player->m_52C);
-    int width = m_api->a17(m_font, m_textA);
+    int width = m_api->v17(m_font, m_textA);
     float offset = m_left ? 4.0f : 227.0f;
     float left = ((25.0f - (float)width) * 0.5f + m_facesA[0].x) + offset;
     m_rectA.left = left;
     m_rectA.right = left + (float)width;
 
-    m_api->a23(m_rectA, 0);
-    m_api->a21(m_font, &m_rectA, m_textA, 0);
+    m_api->v23(m_rectA, 0);
+    m_api->v21(m_font, &m_rectA, m_textA, 0);
 }
 
 void CBOARDING_HUD::SetHealth(float value)

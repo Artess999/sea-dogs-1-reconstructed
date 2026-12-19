@@ -7,12 +7,12 @@
 // ---------------------------------------------------------------------------
 // TWN_2D manager (0x838 bytes).
 // ---------------------------------------------------------------------------
-TWN_2D::TWN_2D(TOWN_API * api, void * cookie)
+TWN_2D::TWN_2D(VAPI * api, void * cookie)
 {
     dword_1001F584 = (dword)api;
     m_api = api;
-    dword_1001F588 = (dword)m_api->v59(m_api->v50(1));
-    dword_1001F58C = (dword)m_api->v59(m_api->v50(3));
+    dword_1001F588 = (dword)m_api->v59(m_api->v50(), 1);
+    dword_1001F58C = (dword)m_api->v59(m_api->v50(), 3);
     dword_1001F580 = (dword)m_api->v60((dword)-1);
     m_active = -1;
     m_widgetCount = 0;

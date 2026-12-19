@@ -25,7 +25,7 @@ dword DIALOG_EDITOR::Init(void * api)
     m_0C = 1;
     m_api->v30(2);
 
-    m_extra = (void *)m_api->v60((void *)-1);
+    m_extra = (void *)m_api->v60(-1);
 
     if (!m_extra)
         return 0;

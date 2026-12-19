@@ -303,7 +303,7 @@ int LAND_SECTOR::LoadLocation()
         m_view.m_0c = -1;
         m_api->v68(&m_view);
 
-        LAND_SERVICE * v15 = (LAND_SERVICE *)m_api->v59(m_api->v50(2));
+        LAND_SERVICE * v15 = (LAND_SERVICE *)m_api->v59(m_api->v50(), 2);
         m_5228 = m_api->v35(aModel, 2, 0);
         LAND_MODEL * v16 = (LAND_MODEL *)m_api->v40(m_5228);
         if (v16)

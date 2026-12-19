@@ -8,7 +8,7 @@ SQC_ACTION_ICON::SQC_ACTION_ICON()
     m_active = 0;
 }
 
-int SQC_ACTION_ICON::Setup(SQC_API * api, SERVICE * service, const char * name)
+int SQC_ACTION_ICON::Setup(VAPI * api, SERVICE * service, const char * name)
 {
     m_api = api;
     if (!api)
@@ -64,7 +64,7 @@ SQC_COMMAND::~SQC_COMMAND()
         m_api->v89((dword)m_font);
 }
 
-int SQC_COMMAND::Setup(SQC_API * api, SERVICE * service)
+int SQC_COMMAND::Setup(VAPI * api, SERVICE * service)
 {
     m_api = api;
     if (!api)

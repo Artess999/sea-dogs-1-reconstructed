@@ -39,12 +39,12 @@ dword SUN::Init(void * api)
     if (!api)
         return 0;
 
-    m_renderer = (SERVICE *)m_api->v59(m_api->v50(2));
+    m_renderer = (SERVICE *)m_api->v59(m_api->v50(), 2);
 
     if (!m_renderer)
         return 0;
 
-    m_service3 = (SERVICE *)m_api->v59(m_api->v50(3));
+    m_service3 = (SERVICE *)m_api->v59(m_api->v50(), 3);
 
     if (!m_service3)
         return 0;
@@ -721,7 +721,7 @@ dword SUN::ProcessMessage(MESSAGE * message)
             m_flags = fields[1].m_dword;
 
             SUN_TIME_SOURCE * source =
-                (SUN_TIME_SOURCE *)m_api->v60((void *)-1);
+                (SUN_TIME_SOURCE *)m_api->v60(-1);
 
             if (source)
                 source = (SUN_TIME_SOURCE *)(VAPI_EVENT_OF(source))(source,

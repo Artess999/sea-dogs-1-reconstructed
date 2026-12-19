@@ -78,7 +78,7 @@ void FORT::FindTarget(float v0, float v1, float v2, float v3, float v4)
     if (m_50)
     {
         FORT_EVENT_DATA *data = (FORT_EVENT_DATA *)
-            ((VAPI *)m_api->v60((void *)-1))->v46(0xBC5, 0, (dword)-1, 0);
+            ((VAPI *)m_api->v60(-1))->v46(0xBC5, 0, (dword)-1, 0);
         key = ((data->unk_F0 + 31 * data->unk_F4 +
                 365 * data->unk_F8) % 0xFFFE) + 1;
     }
@@ -103,7 +103,7 @@ void FORT::FindTarget(float v0, float v1, float v2, float v3, float v4)
         if (m_records[slot].id >= 0)
         {
             FORT_EVENT_DATA *data = (FORT_EVENT_DATA *)
-                ((VAPI *)m_api->v60((void *)-1))->v46(0xBC5, 0, (dword)-1, 0);
+                ((VAPI *)m_api->v60(-1))->v46(0xBC5, 0, (dword)-1, 0);
             dword key2 = ((data->unk_F0 + 31 * data->unk_F4 +
                            365 * data->unk_F8) % 0xFFFE) + 1;
             if (m_records[slot].key == key2)
@@ -135,7 +135,7 @@ char FORT::UpdateTarget(dword value, int index)
     else
     {
         FORT_EVENT_DATA *data = (FORT_EVENT_DATA *)
-            ((VAPI *)m_api->v60((void *)-1))->v46(0xBC5, 0, (dword)-1, 0);
+            ((VAPI *)m_api->v60(-1))->v46(0xBC5, 0, (dword)-1, 0);
         key = (int)(((data->unk_F0 + 31 * data->unk_F4 +
                       365 * data->unk_F8) % 0xFFFE) + 1);
     }

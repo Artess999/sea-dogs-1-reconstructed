@@ -12,94 +12,6 @@
 struct CAM_TWN_ENTITY;
 class CAM_TWN_CONTROLS;
 
-// The engine interface as this module reaches it. Only the slots the module
-// calls have real signatures; the rest keep the vtable spacing. Slot 33
-// (0x84) takes a float and an out pointer; v46 is the cdecl variadic event
-// entry (member varargs pass this on the stack).
-class CAM_TWN_API
-{
-public:
-    virtual void v00();
-    virtual void v01();
-    virtual void v02();
-    virtual void v03();
-    virtual void v04();
-    virtual void v05();
-    virtual void v06();
-    virtual void v07();
-    virtual void v08();
-    virtual void v09();
-    virtual void v10();
-    virtual void v11();
-    virtual dword v12();
-    virtual void v13();
-    virtual void v14();
-    virtual void v15();
-    virtual void v16();
-    virtual void v17();
-    virtual void v18();
-    virtual void v19();
-    virtual void v20();
-    virtual void v21();
-    virtual void v22();
-    virtual void v23();
-    virtual void v24();
-    virtual void v25();
-    virtual void v26();
-    virtual void v27();
-    virtual void v28();
-    virtual void v29();
-    virtual void v30();
-    virtual void v31();
-    virtual void v32();
-    virtual void v33(float a, void * out);
-    virtual void v34();
-    virtual void v35();
-    virtual void v36();
-    virtual void v37();
-    virtual void v38();
-    virtual void v39();
-    virtual dword v40(dword argument);
-    virtual void v41();
-    virtual dword v42(char * name, char * a);
-    virtual dword v43();
-    virtual void v44();
-    virtual void v45();
-    virtual void *v46(dword cmd, dword a, dword b, char * fmt, ...);
-    virtual dword v47();
-    virtual void v48();
-    virtual void v49();
-    virtual void *v50(dword kind);
-    virtual void v51();
-    virtual void v52();
-    virtual void v53();
-    virtual void v54();
-    virtual void v55();
-    virtual void v56();
-    virtual void v57();
-    virtual void v58();
-    virtual void *v59(void * source);
-    virtual void *v60(void * a);
-    virtual void v61();
-    virtual void v62(dword a, dword b, dword c);
-    virtual void v63();
-    virtual void v64();
-    virtual void v65();
-    virtual void v66();
-    virtual void v67();
-    virtual void v68();
-    virtual void v69();
-    virtual void v70();
-    virtual void v71();
-    virtual void v72();
-    virtual void v73();
-    virtual void v74();
-    virtual void v75();
-    virtual void v76();
-    virtual void v77(dword a, void * b);
-    virtual void v78(void * a);
-};
-
 // The game's three-float vector. Normalization is the inline operator! built
 // on operator/ (the reference inlines both, including their return temporaries).
 struct CVECTOR
@@ -212,7 +124,7 @@ public:
     virtual ~CAM_TWN()
     {
         unk_3E4 = 0;
-        ((CAM_TWN_API *)m_api)->v62(0, m_id, 0);
+        ((VAPI *)m_api)->v62(0, m_id, 0);
     }
 
     virtual dword Init(void * _API);
@@ -226,7 +138,7 @@ public:
     float chaek_free_pos(int id1, int id2);
 
     byte  pad_158[0x1F4 - 0x158];   // +0x158 .. +0x1F3
-    CAM_TWN_API *m_api;             // +0x1F4
+    VAPI *m_api;             // +0x1F4
     byte  pad_1F8[0x2B8 - 0x1F8];   // +0x1F8 .. +0x2B7
     dword unk_2B8;                    // +0x2B8
     byte  pad_2BC[0x2CC - 0x2BC];   // +0x2BC .. +0x2CB

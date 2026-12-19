@@ -18,88 +18,6 @@
 // Engine interfaces.
 // ---------------------------------------------------------------------------
 
-class TOWN_API
-{
-public:
-    virtual ~TOWN_API();
-    virtual void s01();
-    virtual void s02();
-    virtual void s03();
-    virtual void s04();
-    virtual void s05();
-    virtual void s06();
-    virtual void s07();
-    virtual void s08();
-    virtual void s09();
-    virtual void s10();
-    virtual void s11();
-    virtual void s12();
-    virtual void s13();
-    virtual void s14();
-    virtual void s15();
-    virtual void s16();
-    virtual void s17();
-    virtual void s18();
-    virtual void s19();
-    virtual void s20();
-    virtual void s21();
-    virtual void s22();
-    virtual void s23();
-    virtual void s24();
-    virtual void s25();
-    virtual void s26();
-    virtual void s27();
-    virtual void s28();
-    virtual dword v29(void * out);
-    virtual void s30();
-    virtual void * v31();
-    virtual void v32();
-    virtual void v33();
-    virtual void v34();
-    virtual void s35();
-    virtual void s36();
-    virtual void s37();
-    virtual void s38();
-    virtual void s39();
-    virtual void s40();
-    virtual void s41();
-    virtual void s42();
-    virtual void s43();
-    virtual void s44();
-    virtual void s45();
-    virtual void s46();
-    virtual void s47();
-    virtual void s48();
-    virtual void s49();
-    virtual void * v50(dword kind);
-    virtual void s51();
-    virtual void s52();
-    virtual void s53();
-    virtual void s54();
-    virtual void s55();
-    virtual void s56();
-    virtual void s57();
-    virtual void s58();
-    virtual void * v59(void * source);
-    virtual void * v60(dword a);
-    virtual void s61();
-    virtual void v62(dword a, dword b, dword c);
-    virtual void s63();
-    virtual void s64();
-    virtual void s65();
-    virtual void s66();
-    virtual void s67();
-    virtual void s68();
-    virtual void v69(dword a);
-    virtual void s70();
-    virtual void s71();
-    virtual void s72();
-    virtual dword v73(dword a);
-    virtual void s74();
-    virtual void s75();
-    virtual void s76();
-    virtual void v77(dword a, dword b);
-};
 
 class TOWN_API2D
 {
@@ -648,7 +566,7 @@ public:
 class TWN_2D
 {
 public:
-    TWN_2D(TOWN_API * api, void * cookie);
+    TWN_2D(VAPI * api, void * cookie);
     ~TWN_2D();
 
     void SetViewport(int x, int y);
@@ -664,7 +582,7 @@ public:
     int SetModal(int mode);
     int ProcessEvent(POINT * pt, int event, int a4, int a5);
 
-    TOWN_API * m_api;            // +0x000
+    VAPI * m_api;            // +0x000
     void * m_owner;              // +0x004
     int m_closeFlag;             // +0x008
     int m_drawX;                 // +0x00C
@@ -727,7 +645,7 @@ class TWN_PATH;
 class TWN_FONT
 {
 public:
-    TWN_FONT(TOWN_API * api, TOWN_API2D * api2d);
+    TWN_FONT(VAPI * api, TOWN_API2D * api2d);
     ~TWN_FONT();
 
     int  GetFont(char * faceName, int size);
@@ -743,7 +661,7 @@ public:
     {
         struct
         {
-            TOWN_API *   m_api;      // +0x000
+            VAPI *   m_api;      // +0x000
             TOWN_API2D * m_api2d;    // +0x004
             dword m_surface;         // +0x008
             HDC   m_hdc;             // +0x00C
@@ -956,7 +874,7 @@ void __fastcall TWN_NullSub1(void *);
 
 extern TWN_PATH * lpFileName;
 extern TWN_FONT * ArgList;
-extern TOWN_API * dword_1001F508;
+extern VAPI * dword_1001F508;
 extern TOWN_DISPATCH * dword_1001F50C;
 extern TOWN_API2D * dword_1001F510;
 extern TOWN_SOUND_API * dword_1001F514;

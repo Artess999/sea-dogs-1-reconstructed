@@ -9,6 +9,7 @@
 #include "d_types.h"
 #include "entity.h"
 #include "message.h"
+#include "vapi.h"
 #include "log.h"
 #include "LAND_SECTOR_strings.h"
 
@@ -21,88 +22,6 @@ class LAND_SECTOR;
 // Engine interfaces used by this module.  Slot N is at vtable offset N*4.
 // ---------------------------------------------------------------------------
 
-class LAND_API
-{
-public:
-    virtual ~LAND_API();
-    virtual void v01();
-    virtual void v02();
-    virtual void v03();
-    virtual void v04();
-    virtual void v05();
-    virtual dword v06(dword a, void * b);
-    virtual void v07();
-    virtual void v08();
-    virtual void v09();
-    virtual void v10();
-    virtual void v11();
-    virtual dword v12();
-    virtual void v13();
-    virtual void v14();
-    virtual void v15();
-    virtual void v16();
-    virtual void v17();
-    virtual void v18();
-    virtual void v19();
-    virtual void v20();
-    virtual void v21();
-    virtual void v22();
-    virtual void v23();
-    virtual void v24();
-    virtual void v25();
-    virtual void v26();
-    virtual void v27();
-    virtual void v28();
-    virtual void v29(void * out);
-    virtual void v30();
-    virtual void * v31();
-    virtual void v32();
-    virtual void v33();
-    virtual void v34();
-    virtual dword v35(char * name, dword a, dword b);
-    virtual void v36();
-    virtual void v37(dword a);
-    virtual void v38();
-    virtual void v39();
-    virtual void * v40(dword a);
-    virtual void v41();
-    virtual dword v42(char * name, dword a);
-    virtual dword v43();
-    virtual void v44();
-    virtual void v45(dword cmd, dword a, dword b, char * fmt, ...);
-    virtual dword v46(dword cmd, dword a, dword b, char * fmt, ...);
-    virtual void v47();
-    virtual void v48();
-    virtual void v49();
-    virtual dword v50(dword kind);
-    virtual void v51();
-    virtual void v52();
-    virtual void v53();
-    virtual void v54(dword a);
-    virtual void v55();
-    virtual void v56();
-    virtual void v57();
-    virtual void v58();
-    virtual void * v59(dword a);
-    virtual void * v60(dword a);
-    virtual void v61();
-    virtual void v62(dword a, dword b, dword c);
-    virtual void v63();
-    virtual void v64();
-    virtual void v65();
-    virtual void v66();
-    virtual void v67();
-    virtual void v68(void * p);
-    virtual void v69();
-    virtual void v70();
-    virtual void v71();
-    virtual void v72();
-    virtual void v73();
-    virtual void v74();
-    virtual void v75();
-    virtual void v76();
-    virtual void v77(dword a, dword b);
-};
 
 class LAND_SERVICE
 {
@@ -157,7 +76,7 @@ struct LAND_VECTOR3
     float z;
 };
 
-// The object returned by LAND_API::v40 (a scene model/entity).
+// The object returned by VAPI::v40 (a scene model/entity).
 class LAND_MODEL
 {
 public:
@@ -201,7 +120,7 @@ public:
     float m_150;                      // +0x150 angle
 };
 
-// The small object returned by LAND_API::v46(0x10001, ...).
+// The small object returned by VAPI::v46(0x10001, ...).
 class LAND_ALPHA
 {
 public:
@@ -395,7 +314,7 @@ public:
     byte  pad_010[0x40];              // +0x010 .. +0x04F
     LAND_PLAYER *m_player;            // +0x050
     byte  pad_054[0x30];              // +0x054 .. +0x083
-    LAND_API *m_api;                  // +0x084
+    VAPI *m_api;                  // +0x084
     LAND_SERVICE *m_service1;         // +0x088
     LAND_SERVICE *m_service2;         // +0x08C
     LAND_SERVICE *m_service3;         // +0x090

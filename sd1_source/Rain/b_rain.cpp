@@ -48,11 +48,11 @@ dword RAIN::Init(void * api)
         return 0;
 
     m_flags = 0x51;
-    m_service = (SERVICE *)m_api->v59(m_api->v50(2));
+    m_service = (SERVICE *)m_api->v59(m_api->v50(), 2);
     if (!m_service)
         return 0;
 
-    m_sound = (SERVICE *)m_api->v59(m_api->v50(3));
+    m_sound = (SERVICE *)m_api->v59(m_api->v50(), 3);
     if (!m_service)
         return 0;
 

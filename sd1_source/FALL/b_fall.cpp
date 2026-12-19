@@ -85,11 +85,11 @@ __declspec(dllexport) Entity * CreateEntity(char * name)
 
 dword FALL::Init(void * api)
 {
-    m_api = (FALL_API *)api;
+    m_api = (VAPI *)api;
     if (!api)
         return 0;
 
-    m_service = (FALL_SERVICE *)m_api->s59(m_api->s50(2));
+    m_service = (FALL_SERVICE *)m_api->v59(m_api->v50(), 2);
     if (!m_service)
         return 0;
 
@@ -127,7 +127,7 @@ dword FALL::Realize(dword delta)
     float dt = (float)delta * 0.001f;
 
     FALL_SCAN_OUT scan;
-    dword * list = m_api->s85(m_04, &scan);
+    dword * list = m_api->v85(m_04, &scan);
     dword ids[256];
     memcpy(ids, list, scan.count * sizeof(dword));
     dword targetId = ids[1];
@@ -168,11 +168,11 @@ dword FALL::Realize(dword delta)
     m_service->s37(targetId);
     m_service->s37(m_04);
 
-    FALL_OBJECT * obj = (FALL_OBJECT *)m_api->s40(targetId);
+    FALL_OBJECT * obj = (FALL_OBJECT *)m_api->v40(targetId);
     if (!obj)
         return (dword)-1;
 
-    FALL_SEA * sea = (FALL_SEA *)m_api->s40(m_api->s42(g_sea, 0));
+    FALL_SEA * sea = (FALL_SEA *)m_api->v40(m_api->v42(g_sea, 0));
 
     if (!sea || (m_state & 4))
     {
@@ -279,14 +279,14 @@ dword FALL::Realize(dword delta)
         long targets[4];
         int n = 0;
 
-        targets[n] = m_api->s05(g_island, 0);
+        targets[n] = m_api->v05(g_island, 0);
         if (targets[n] != -1)
             n++;
-        targets[n] = m_api->s05(g_fort, 0);
+        targets[n] = m_api->v05(g_fort, 0);
         if (targets[n] != -1)
             n++;
         if (m_state & 1)
-            targets[n] = m_api->s05(g_model, 0);
+            targets[n] = m_api->v05(g_model, 0);
         if (targets[n] != -1)
             n++;
         targets[n] = -1;
@@ -407,14 +407,14 @@ dword FALL::Realize(dword delta)
 
     if (pos.y < -3.0f)
     {
-        dword alphaId = m_api->s42(g_alphablender, 0);
+        dword alphaId = m_api->v42(g_alphablender, 0);
         for (int i = 1; i < (int)scan.count; ++i)
         {
             dword id = ids[i];
-            FALL_OBJECT * otherObj = (FALL_OBJECT *)m_api->s40(id);
+            FALL_OBJECT * otherObj = (FALL_OBJECT *)m_api->v40(id);
             (VAPI_EVENT_OF(m_api))(m_api, 0x10005, alphaId, 0, g_l,
                                    otherObj->m_10);
-            m_api->s37(id);
+            m_api->v37(id);
         }
         (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, (word)m_04, 0);
     }

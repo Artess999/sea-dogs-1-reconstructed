@@ -45,7 +45,7 @@ RansackEntity::~RansackEntity()
 // 0x10002410
 dword RansackEntity::Init(void * api)
 {
-    dword_1001C038 = reinterpret_cast<RANSACK_API *>(api);
+    dword_1001C038 = reinterpret_cast<VAPI *>(api);
     if (!api)
         return 0;
 
@@ -56,7 +56,7 @@ dword RansackEntity::Init(void * api)
 
     RANSACK_API2D * api2d =
         reinterpret_cast<RANSACK_API2D *>(
-            dword_1001C038->v59(dword_1001C038->v50(1)));
+            dword_1001C038->v59(dword_1001C038->v50(), 1));
     dword_1001C040 = api2d;
     if (!api2d)
         return 0;
@@ -65,7 +65,7 @@ dword RansackEntity::Init(void * api)
 
     RANSACK_SOUND_API * sound =
         reinterpret_cast<RANSACK_SOUND_API *>(
-            dword_1001C038->v59(dword_1001C038->v50(3)));
+            dword_1001C038->v59(dword_1001C038->v50(), 3));
     dword_1001C044 = sound;
     if (!sound)
         return 0;

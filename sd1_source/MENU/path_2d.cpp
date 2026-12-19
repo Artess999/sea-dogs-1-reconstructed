@@ -549,12 +549,12 @@ void MenuPath::GetPoint(const char * app, const char * key, int * out,
 // ---------------------------------------------------------------------------
 
 // 0x1000FDC0
-Menu2D::Menu2D(MenuAPI * api, void * cookie)
+Menu2D::Menu2D(VAPI * api, void * cookie)
 {
     dword_1001F7E8 = (dword)api;
     m_api = api;
-    dword_1001F7EC = (dword)m_api->v59(m_api->v50(1));
-    dword_1001F7F0 = (dword)m_api->v59(m_api->v50(3));
+    dword_1001F7EC = (dword)m_api->v59(m_api->v50(), 1);
+    dword_1001F7F0 = (dword)m_api->v59(m_api->v50(), 3);
     dword_1001F7E4 = (dword)m_api->v60((dword)-1);
     m_active = -1;
     m_widgetCount = 0;

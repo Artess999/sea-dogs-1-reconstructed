@@ -13,91 +13,6 @@
 #include "service.h"
 #include "TOOLS_TACTIC_strings.h"
 
-// ---------------------------------------------------------------------------
-// Engine interfaces used by this module.
-// ---------------------------------------------------------------------------
-class TACTIC_API
-{
-public:
-    virtual ~TACTIC_API();                                  // +0x000
-    virtual void v01();                                     // +0x004
-    virtual void v02();                                     // +0x008
-    virtual void v03();                                     // +0x00C
-    virtual void v04();                                     // +0x010
-    virtual void v05();                                     // +0x014
-    virtual void v06();                                     // +0x018
-    virtual void v07();                                     // +0x01C
-    virtual void v08();                                     // +0x020
-    virtual void v09();                                     // +0x024
-    virtual void v10();                                     // +0x028
-    virtual void v11();                                     // +0x02C
-    virtual void v12();                                     // +0x030
-    virtual void v13();                                     // +0x034
-    virtual void v14();                                     // +0x038
-    virtual void v15();                                     // +0x03C
-    virtual void v16();                                     // +0x040
-    virtual void v17();                                     // +0x044
-    virtual void v18();                                     // +0x048
-    virtual void v19();                                     // +0x04C
-    virtual void v20();                                     // +0x050
-    virtual void v21();                                     // +0x054
-    virtual void v22();                                     // +0x058
-    virtual void v23();                                     // +0x05C
-    virtual void v24();                                     // +0x060
-    virtual void v25();                                     // +0x064
-    virtual void v26();                                     // +0x068
-    virtual void v27();                                     // +0x06C
-    virtual void v28();                                     // +0x070
-    virtual void v29(void * size);                          // +0x074
-    virtual void v30();                                     // +0x078
-    virtual void v31();                                     // +0x07C
-    virtual void v32();                                     // +0x080
-    virtual void v33();                                     // +0x084
-    virtual void v34();                                     // +0x088
-    virtual dword v35(char * name, dword id, dword flag);   // +0x08C
-    virtual void v36();                                     // +0x090
-    virtual void v37();                                     // +0x094
-    virtual void v38();                                     // +0x098
-    virtual void v39();                                     // +0x09C
-    virtual void v40();                                     // +0x0A0
-    virtual void v41();                                     // +0x0A4
-    virtual void v42();                                     // +0x0A8
-    virtual void v43();                                     // +0x0AC
-    virtual void v44();                                     // +0x0B0
-    virtual void v45();                                     // +0x0B4
-    virtual void v46();                                     // +0x0B8 (event dispatch)
-    virtual void v47();                                     // +0x0BC
-    virtual void v48();                                     // +0x0C0
-    virtual void v49(dword a, dword b);                     // +0x0C4
-    virtual void * v50(dword kind);                         // +0x0C8
-    virtual dword v51(dword a);                             // +0x0CC
-    virtual void v52(dword a);                              // +0x0D0
-    virtual void v53();                                     // +0x0D4
-    virtual void v54();                                     // +0x0D8
-    virtual void v55();                                     // +0x0DC
-    virtual void v56();                                     // +0x0E0
-    virtual void v57();                                     // +0x0E4
-    virtual void v58();                                     // +0x0E8
-    virtual void * v59(void * source);                      // +0x0EC
-    virtual TACTIC_API * v60(void * a);                     // +0x0F0
-    virtual void v61();                                     // +0x0F4
-    virtual dword v62(dword a, dword b, dword c);           // +0x0F8
-    virtual void v63();                                     // +0x0FC
-    virtual void v64();                                     // +0x100
-    virtual void v65();                                     // +0x104
-    virtual void v66();                                     // +0x108
-    virtual void v67();                                     // +0x10C
-    virtual void v68();                                     // +0x110
-    virtual void v69();                                     // +0x114
-    virtual void v70();                                     // +0x118
-    virtual void v71();                                     // +0x11C
-    virtual void v72();                                     // +0x120
-    virtual void v73();                                     // +0x124
-    virtual void v74();                                     // +0x128
-    virtual void v75();                                     // +0x12C
-    virtual void v76();                                     // +0x130
-    virtual void v77(dword a, void * b);                    // +0x134
-};
 
 struct TACTIC_VERTEX;
 
@@ -275,7 +190,7 @@ public:
     char  m_ourShipNames[8][0x100];     // +0x4DDC .. +0x55DB
     char  m_enemyShipNames[8][0x100];   // +0x55DC .. +0x5DDB
     dword m_taskId;                     // +0x5DDC
-    TACTIC_API * m_taskApi;             // +0x5DE0
+    VAPI * m_taskApi;             // +0x5DE0
     dword unk_5DE4;                     // +0x5DE4
     dword unk_5DE8;                     // +0x5DE8
     int   m_selectedMode;               // +0x5DEC
@@ -337,10 +252,10 @@ public:
 extern const float g_inv600;
 extern const float g_inv800;
 
-extern TACTIC_API * g_widgetApi;    // 0x1000FBB0
+extern VAPI * g_widgetApi;    // 0x1000FBB0
 extern dword g_unused_fbb4;         // 0x1000FBB4
-extern TACTIC_API * g_api;          // 0x1000FBB8
-extern TACTIC_API * g_extraApi;     // 0x1000FBBC
+extern VAPI * g_api;          // 0x1000FBB8
+extern VAPI * g_extraApi;     // 0x1000FBBC
 extern int g_started;               // 0x1000FBC0
 extern dword g_unused_fbc4;         // 0x1000FBC4
 extern RECT_F g_mapRect;            // 0x1000FBC8 .. 0x1000FBD7
@@ -373,7 +288,7 @@ extern int g_formation7[6][7];
 extern int g_formation8[6][8];
 
 // Widget builders.
-void __fastcall SetWidgetContext(TACTIC_API * api, dword owner);
+void __fastcall SetWidgetContext(VAPI * api, dword owner);
 int __fastcall CreateRadioControl(int id, float x, float y,
                                   float w, float h, int style);
 int __fastcall CreateButtonControl(int id, float x, float y,

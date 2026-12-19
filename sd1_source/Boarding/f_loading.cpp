@@ -211,13 +211,13 @@ byte CBoarding::LoadDecoration(PLAYER * real, PLAYER * rival,
         if (!nationName)
             nationName = aKayutaCff;
 
-        m_modelId = (int)m_api->a35(aModel, 0, 0);
+        m_modelId = (int)m_api->v35(aModel, 0, 0);
         if (m_modelId < 0)
         {
             return 0;
         }
 
-        BRD_ENTITY * ent = m_api->a40(m_modelId);
+        BRD_ENTITY * ent = (BRD_ENTITY *)m_api->v40(m_modelId);
         if (ent)
             ent->m_144 = ent->m_144 - 0.00100000005f;
 
@@ -226,7 +226,7 @@ byte CBoarding::LoadDecoration(PLAYER * real, PLAYER * rival,
             strlen(nationName) + 1, nationName);
         if (ev < 0)
         {
-            m_api->a37(m_modelId);
+            m_api->v37(m_modelId);
             return 0;
         }
 
@@ -243,7 +243,7 @@ byte CBoarding::LoadDecoration(PLAYER * real, PLAYER * rival,
         out->m_right2[1] = 0.0f;
         out->m_right2[2] = 0.0f;
 
-        m_api->a44(m_id, 1);
+        m_api->v44(m_id, 1);
 
         if (idf.Open(aResourceWorlds_0))
         {
@@ -275,7 +275,7 @@ int CBoarding::LoadMan(PLAYER * player, char * outName)
 {
     try
     {
-        int modelId = (int)m_api->a35(aModel_0, 0, 0);
+        int modelId = (int)m_api->v35(aModel_0, 0, 0);
         if (modelId < 0)
             return -1;
 
@@ -383,7 +383,7 @@ int CBoarding::LoadMan(PLAYER * player, char * outName)
                 m_api, 0x1A, modelId, m_id, aLs_1, 0,
                 strlen(outName) + 1, outName) < 0)
         {
-            m_api->a37(modelId);
+            m_api->v37(modelId);
             return -1;
         }
         return modelId;

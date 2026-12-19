@@ -154,7 +154,7 @@ struct CAMERA_OWNER
     dword state;            // +0x1C4
 };
 
-// An engine entity returned by CAMERA_FOLLOW_API::v40.
+// An engine entity returned by VAPI::v40.
 struct CAMERA_ENTITY
 {
     void **vptr;            // +0x00
@@ -177,7 +177,7 @@ struct CAMERA_ENTITY
     float roll;             // +0x154
 };
 
-// The camera view object returned by CAMERA_FOLLOW_API::v75.
+// The camera view object returned by VAPI::v75.
 struct CAMERA_VIEW
 {
     byte  pad_000[0x18];    // +0x00 .. +0x17
@@ -195,7 +195,7 @@ struct CAMERA_GAMEINFO
     dword flags;            // +0xA8
 };
 
-// The 0x64-byte view descriptor passed to CAMERA_FOLLOW_API::v71.
+// The 0x64-byte view descriptor passed to VAPI::v71.
 struct CAMERA_VIEW_DESC
 {
     dword mode;             // +0x00
@@ -224,92 +224,6 @@ public:
     virtual float GetHeight(float x, float z);
 };
 
-// The engine interface as this module reaches it. Slots follow the reference
-// layout (v00 at offset 0). The event slot at +0xB8 is invoked through the
-// cdecl dispatch macro from vapi.h, like the other v1 modules.
-class CAMERA_FOLLOW_API
-{
-public:
-    virtual void v00();
-    virtual void v01();
-    virtual void v02();
-    virtual void v03();
-    virtual void v04();
-    virtual void v05();
-    virtual void v06();
-    virtual void v07();
-    virtual void v08();
-    virtual void v09();
-    virtual void v10();
-    virtual void v11();
-    virtual void *v12();
-    virtual void v13();
-    virtual void v14();
-    virtual void v15();
-    virtual void v16();
-    virtual void v17();
-    virtual void v18();
-    virtual void v19();
-    virtual void v20();
-    virtual void v21();
-    virtual void v22();
-    virtual void v23();
-    virtual void v24();
-    virtual void v25();
-    virtual void v26();
-    virtual void v27();
-    virtual void v28();
-    virtual void v29();
-    virtual void v30();
-    virtual CAMERA_GAMEINFO *v31();
-    virtual void v32();
-    virtual void v33();
-    virtual void v34();
-    virtual dword v35(char * name, dword a, dword b);
-    virtual void v36();
-    virtual void v37();
-    virtual void v38();
-    virtual void v39();
-    virtual void *v40(dword id);
-    virtual void v41();
-    virtual dword v42(char * name, dword a);
-    virtual dword v43();
-    virtual void v44();
-    virtual void v45();
-    virtual void v46();
-    virtual void v47();
-    virtual void v48();
-    virtual void v49();
-    virtual void *v50(dword kind);
-    virtual void v51();
-    virtual void v52();
-    virtual void v53();
-    virtual void v54();
-    virtual void v55();
-    virtual void v56();
-    virtual void v57();
-    virtual void v58();
-    virtual void *v59(void * source);
-    virtual void *v60(void * a);
-    virtual void v61();
-    virtual dword v62(dword a, dword b, dword c);
-    virtual void v63();
-    virtual void v64();
-    virtual void v65();
-    virtual void v66();
-    virtual void v67();
-    virtual void v68();
-    virtual void v69();
-    virtual void v70();
-    virtual void v71(dword a, CAMERA_VIEW_DESC * desc);
-    virtual void v72();
-    virtual void v73();
-    virtual void v74();
-    virtual CAMERA_VIEW *v75(dword a);
-    virtual void v76();
-    virtual void v77(dword a, dword b);
-    virtual dword v78(void * point);
-};
 
 // Context-2 service (trace / mesh geometry).
 class CAMERA_FOLLOW_SERVICE
@@ -514,7 +428,7 @@ public:
     float m_1E8;                        // +0x1E8
     float m_1EC;                        // +0x1EC
     CAMERA_FOLLOW_COORDINATOR *m_1F0;   // +0x1F0
-    CAMERA_FOLLOW_API *m_1F4;           // +0x1F4
+    VAPI *m_1F4;           // +0x1F4
     CAMERA_FOLLOW_SERVICE *m_1F8;       // +0x1F8
     CAMERA_FOLLOW_VIEW_API *m_1FC;      // +0x1FC
     CAMERA_FOLLOW_CONTROLS *m_200;      // +0x200

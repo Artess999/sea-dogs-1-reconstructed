@@ -8,6 +8,7 @@
 #include "d_types.h"
 #include "entity.h"
 #include "message.h"
+#include "vapi.h"
 #include "TARGET_strings.h"
 
 // ---------------------------------------------------------------------------
@@ -29,106 +30,6 @@ struct TARGET_VIEW
     int   m_3C;             // +0x3C
 };
 
-// Slot N of the engine API is at vtable offset N*4.
-class TARGET_API
-{
-public:
-    virtual ~TARGET_API();
-    virtual void v01();
-    virtual void v02();
-    virtual void v03();
-    virtual void v04();
-    virtual dword v05(char * name, dword arg);
-    virtual dword v06(dword flag, char * name);
-    virtual void v07();
-    virtual void v08();
-    virtual void v09();
-    virtual void v10();
-    virtual void v11();
-    virtual void v12();
-    virtual void v13();
-    virtual void v14();
-    virtual void v15();
-    virtual void v16();
-    virtual void v17();
-    virtual void v18();
-    virtual void v19();
-    virtual void v20();
-    virtual void v21();
-    virtual void v22(void * clip);
-    virtual dword v23(RECT_F rect, dword flag);
-    virtual void v24();
-    virtual void v25();
-    virtual void v26();
-    virtual void v27();
-    virtual void v28();
-    virtual void v29(void * size);
-    virtual void v30();
-    virtual TARGET_GAMEINFO *v31();
-    virtual void v32();
-    virtual void v33();
-    virtual void v34();
-    virtual void v35();
-    virtual void v36();
-    virtual void v37();
-    virtual void v38();
-    virtual void v39();
-    virtual void *v40(dword id);
-    virtual void v41();
-    virtual long v42(char * name, dword arg);
-    virtual void v43();
-    virtual void v44();
-    virtual void v45();
-    virtual void v46();
-    virtual void v47();
-    virtual void v48();
-    virtual void v49();
-    virtual void *v50(dword kind);
-    virtual void v51();
-    virtual void v52();
-    virtual void v53();
-    virtual void v54();
-    virtual void v55();
-    virtual void v56();
-    virtual void v57();
-    virtual void v58();
-    virtual void *v59(void * source);
-    virtual void v60();
-    virtual void v61();
-    virtual void v62(dword a, dword b, dword c);
-    virtual void v63();
-    virtual void v64();
-    virtual void v65();
-    virtual void v66();
-    virtual void v67();
-    virtual void v68();
-    virtual void v69();
-    virtual void v70();
-    virtual void v71();
-    virtual void v72();
-    virtual dword v73(dword arg);
-    virtual void v74();
-    virtual void *v75(dword arg);
-    virtual void v76();
-    virtual void v77();
-    virtual void v78();
-    virtual void v79();
-    virtual void v80();
-    virtual void v81();
-    virtual void v82();
-    virtual void v83();
-    virtual void v84();
-    virtual void v85();
-    virtual void v86();
-    virtual long v87(char * name, dword height, dword flags);
-    virtual void v88(dword font);
-    virtual void v89(dword font);
-    virtual void v90(dword r, dword g, dword b);
-    virtual void v91();
-    virtual dword v92();
-    virtual dword v93(char * text);
-    virtual void v94(dword x, dword y, char * text);
-};
 
 class TARGET_SERVICE
 {
@@ -577,7 +478,7 @@ public:
 
     void UpdateGeometry();
 
-    TARGET_API *m_api;              // +0x158
+    VAPI *m_api;              // +0x158
     TARGET_SERVICE *m_service;      // +0x15C
     char m_bufs[5][0x200];          // +0x160 .. +0xB5F
     char m_goodsNames[32][0x40];    // +0xB60 .. +0x135F

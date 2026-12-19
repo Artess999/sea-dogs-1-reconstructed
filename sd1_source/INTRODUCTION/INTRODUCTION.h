@@ -8,95 +8,11 @@
 #include "d_types.h"
 #include "entity.h"
 #include "message.h"
+#include "vapi.h"
 
 class INTRO_API2D;
 #include "data_externs.h"
 
-// ---------------------------------------------------------------------------
-// Engine interface dispatch tables.  Slot N lives at vtable offset N*4.
-// ---------------------------------------------------------------------------
-class INTRO_API
-{
-public:
-    virtual ~INTRO_API();                                        // +0x00
-    virtual void v01();                                          // +0x04
-    virtual void v02();                                          // +0x08
-    virtual void v03();                                          // +0x0C
-    virtual void v04();                                          // +0x10
-    virtual void v05();                                          // +0x14
-    virtual void v06();                                          // +0x18
-    virtual void v07();                                          // +0x1C
-    virtual void v08();                                          // +0x20
-    virtual void v09();                                          // +0x24
-    virtual void v10();                                          // +0x28
-    virtual void v11();                                          // +0x2C
-    virtual void v12();                                          // +0x30
-    virtual void v13();                                          // +0x34
-    virtual void v14();                                          // +0x38
-    virtual void v15();                                          // +0x3C
-    virtual void v16();                                          // +0x40
-    virtual void v17();                                          // +0x44
-    virtual void v18();                                          // +0x48
-    virtual void v19();                                          // +0x4C
-    virtual void v20();                                          // +0x50
-    virtual void v21();                                          // +0x54
-    virtual void v22();                                          // +0x58
-    virtual void v23();                                          // +0x5C
-    virtual void v24();                                          // +0x60
-    virtual void v25();                                          // +0x64
-    virtual void v26();                                          // +0x68
-    virtual void v27();                                          // +0x6C
-    virtual void v28();                                          // +0x70
-    virtual void v29(void *out);                                 // +0x74
-    virtual void v30();                                          // +0x78
-    virtual void *v31();                                         // +0x7C
-    virtual void v32();                                          // +0x80
-    virtual void v33(float a, dword b);                          // +0x84
-    virtual void v34();                                          // +0x88
-    virtual void v35();                                          // +0x8C
-    virtual void v36();                                          // +0x90
-    virtual void v37();                                          // +0x94
-    virtual void v38();                                          // +0x98
-    virtual void v39();                                          // +0x9C
-    virtual void v40();                                          // +0xA0
-    virtual void v41();                                          // +0xA4
-    virtual dword v42(char *name, dword a);                      // +0xA8
-    virtual void v43();                                          // +0xAC
-    virtual void v44();                                          // +0xB0
-    virtual dword v45(dword cmd, dword a, dword b, dword c, ...); // +0xB4
-    virtual dword v46(dword cmd, dword a, dword b, dword c, ...); // +0xB8
-    virtual void v47();                                          // +0xBC
-    virtual void v48();                                          // +0xC0
-    virtual void v49();                                          // +0xC4
-    virtual dword v50(dword kind);                               // +0xC8
-    virtual void v51();                                          // +0xCC
-    virtual void v52();                                          // +0xD0
-    virtual void v53();                                          // +0xD4
-    virtual void v54();                                          // +0xD8
-    virtual void v55();                                          // +0xDC
-    virtual void v56();                                          // +0xE0
-    virtual void v57();                                          // +0xE4
-    virtual void v58();                                          // +0xE8
-    virtual void *v59(dword a);                                  // +0xEC
-    virtual void *v60(dword a);                                  // +0xF0
-    virtual void v61();                                          // +0xF4
-    virtual void v62(dword a, dword b, dword c);                 // +0xF8
-    virtual void v63();                                          // +0xFC
-    virtual void v64();                                          // +0x100
-    virtual void v65();                                          // +0x104
-    virtual void v66();                                          // +0x108
-    virtual void v67();                                          // +0x10C
-    virtual void v68();                                          // +0x110
-    virtual void v69();                                          // +0x114
-    virtual void v70();                                          // +0x118
-    virtual void v71(dword a, void *b);                          // +0x11C
-    virtual void v72();                                          // +0x120
-    virtual dword v73(dword a);                                  // +0x124
-    virtual void v74();                                          // +0x128
-    virtual void *v75(dword a);                                  // +0x12C
-    virtual void v76();                                          // +0x130
-    virtual void v77(dword a, dword b);                          // +0x134
-};
 
 class INTRO_API2D
 {
@@ -417,7 +333,7 @@ struct INTRO_VIEW
 class INTRO_FONT
 {
 public:
-    INTRO_FONT(INTRO_API *api, INTRO_API2D *api2d);
+    INTRO_FONT(VAPI *api, INTRO_API2D *api2d);
     ~INTRO_FONT();
 
     int FitFont(char *faceName, int size);
@@ -429,7 +345,7 @@ public:
     void BlendSurfaces(int a2, int a3);
     void ClipBlit(dword surface, RECT *a3, RECT *a4);
 
-    INTRO_API *m_api;           // +0x000
+    VAPI *m_api;           // +0x000
     INTRO_API2D *m_api2d;       // +0x004
     dword m_surface;            // +0x008
     HDC   m_hdc;                // +0x00C
@@ -551,13 +467,13 @@ public:
 class INTRO_API2D_WRAPPER
 {
 public:
-    INTRO_API2D_WRAPPER(INTRO_API *api, dword cookie);
+    INTRO_API2D_WRAPPER(VAPI *api, dword cookie);
 
     INTRO_TEXTBOX *CreateText(dword a2, RECT *rect, const char *fontName,
                               INTRO_FONT *font, int fontSize, dword surface,
                               INTRO_NOTIFY callback, void *user);
 
-    INTRO_API *m_api;           // +0x000
+    VAPI *m_api;           // +0x000
     byte  pad_004[4];           // +0x004 .. +0x007
     dword unk_08;               // +0x008
     byte  pad_00C[0x10];        // +0x00C .. +0x01B
@@ -613,8 +529,8 @@ public:
     INTRO_SIZE m_size;              // +0x33914
     INTRO_TEXTBOX *m_textBox;       // +0x3391C
     INTRO_API2D_WRAPPER *m_wrapper; // +0x33920
-    INTRO_API *m_api;               // +0x33924
-    INTRO_API *m_serviceA;          // +0x33928
+    VAPI *m_api;               // +0x33924
+    VAPI *m_serviceA;          // +0x33928
     INTRO_API2D *m_api2d;           // +0x3392C
     INTRO_RENDER_API *m_renderApi;  // +0x33930
     INTRO_SOUND_API *m_sound;       // +0x33934

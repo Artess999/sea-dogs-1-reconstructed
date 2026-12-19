@@ -12,13 +12,13 @@ __declspec(dllexport) Entity * CreateEntity(char * name)
 
 dword TACTIC::Init(void * api)
 {
-    g_api = (TACTIC_API *)api;
+    g_api = (VAPI *)api;
     if (!g_api)
         return 0;
 
-    g_extraApi = ((TACTIC_API *)api)->v60((void *)-1);
+    g_extraApi = ((VAPI *)api)->v60(-1);
 
-    m_service = (TACTIC_SERVICE *)g_api->v59(g_api->v50(2));
+    m_service = (TACTIC_SERVICE *)g_api->v59(g_api->v50(), 2);
     if (!m_service)
         return 0;
 
@@ -92,7 +92,7 @@ dword TACTIC::Realize(dword)
         g_started = 0;
         g_api->v52(m_taskId);
         m_taskId = (dword)-1;
-        g_api->v49(2, (dword)g_api->v50(30));
+        g_api->v49(2, (dword)g_api->v50(), 30);
     }
     return 0;
 }
@@ -626,7 +626,7 @@ dword TACTIC::ProcessMessage(MESSAGE * message)
             m_taskId = id;
             if ((int)id >= 0)
             {
-                m_taskApi = g_api->v60((void *)id);
+                m_taskApi = g_api->v60(id);
                 if (m_taskApi)
                 {
                     dword handle = m_taskApi->v35(aTacticlogic, 512, 0);
@@ -699,7 +699,7 @@ dword TACTIC::ProcessMessage(MESSAGE * message)
 
     case 0x391:
         g_started = 1;
-        g_api->v49(2, (dword)g_api->v50(30));
+        g_api->v49(2, (dword)g_api->v50(), 30);
         return 0;
     }
 

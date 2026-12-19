@@ -547,7 +547,7 @@ __declspec(dllexport) Entity * CreateEntity(char * name)
 
 // SHIP::~SHIP() -- reference 0x10003aa0 (280 bytes)
 // Notes:
-//  - All SHIP/SHIP_API/SHIP_SERVICE3 fields and methods used below already
+//  - All SHIP/VAPI/SHIP_SERVICE3 fields and methods used below already
 //    exist in SHIP.h.
 //  - The reference starts by setting the SHIP vtable (compiler emits that
 //    for the virtual destructor), frees m_entries, releases the watertrail /
@@ -565,17 +565,17 @@ SHIP::~SHIP()
     m_entries = 0;
 
     if (m_476C != -1)
-        m_api->s37((dword)m_476C);
+        m_api->v37((dword)m_476C);
 
     if (m_4774 >= 0)
-        m_api->s46(0x10004, (dword)m_4774, m_id, aFormatL1001D334,
+        m_api->v46(0x10004, (dword)m_4774, m_id, aFormatL1001D334,
                    m_4778);
 
     if (m_4768 != -1)
-        m_api->s37((dword)m_4768);
+        m_api->v37((dword)m_4768);
 
     if (m_4770 != -1)
-        m_api->s37((dword)m_4770);
+        m_api->v37((dword)m_4770);
 
     if (m_47C0 >= 0)
         m_service3->s03((dword)m_47C0, 0);

@@ -15,103 +15,6 @@
 #include "log.h"
 #include "MAP_data.h"
 
-// ---------------------------------------------------------------------------
-// Engine interfaces used by MAP.
-// ---------------------------------------------------------------------------
-class MAP_API
-{
-public:
-    virtual ~MAP_API();
-    virtual void v01();
-    virtual void v02();
-    virtual void v03();
-    virtual void v04();
-    virtual void v05();
-    virtual void v06();
-    virtual void v07();
-    virtual void v08();
-    virtual void v09();
-    virtual void v10();
-    virtual void v11();
-    virtual dword v12();
-    virtual void v13();
-    virtual void v14();
-    virtual void v15();
-    virtual dword v16();
-    virtual dword v17();
-    virtual void v18();
-    virtual void v19();
-    virtual void v20();
-    virtual dword v21();
-    virtual void v22();
-    virtual dword v23();
-    virtual void v24();
-    virtual void v25();
-    virtual void v26();
-    virtual dword v27();
-    virtual dword v28();
-    virtual dword v29(void * out);
-    virtual void v30();
-    virtual void *v31();
-    virtual void v32();
-    virtual void v33();
-    virtual dword v34();
-    virtual dword v35();
-    virtual void v36();
-    virtual dword v37();
-    virtual void v38();
-    virtual void v39();
-    virtual dword v40();
-    virtual void v41();
-    virtual dword v42();
-    virtual dword v43();
-    virtual void v44();
-    virtual void v45();
-    virtual void *v46();
-    virtual dword v47();
-    virtual void v48();
-    virtual void v49();
-    virtual dword v50(dword kind);
-    virtual void v51();
-    virtual void v52();
-    virtual void v53();
-    virtual void v54();
-    virtual void v55();
-    virtual void v56();
-    virtual void v57();
-    virtual void v58();
-    virtual void *v59(dword source);
-    virtual void *v60(dword a);
-    virtual void v61();
-    virtual dword v62(dword a, dword b, dword c);
-    virtual void v63();
-    virtual void v64();
-    virtual void v65();
-    virtual void v66();
-    virtual void v67();
-    virtual void v68();
-    virtual void v69();
-    virtual void v70();
-    virtual void v71();
-    virtual void v72();
-    virtual void v73();
-    virtual void v74();
-    virtual void v75();
-    virtual dword v76(dword a);
-    virtual dword v77(dword a, dword b);
-    virtual dword v78(dword a);
-    virtual void v79();
-    virtual void v80();
-    virtual void v81();
-    virtual void v82();
-    virtual void v83();
-    virtual void v84();
-    virtual void v85();
-    virtual void v86();
-    virtual void v87();
-    virtual void v88();
-    virtual dword v89(dword a);
-};
 
 class MAP_API2D
 {
@@ -394,7 +297,7 @@ union MAP_FONT_TAIL
 class MAP_FONT
 {
 public:
-    MAP_FONT(MAP_API * api, MAP_API2D * api2d);
+    MAP_FONT(VAPI * api, MAP_API2D * api2d);
     ~MAP_FONT();
 
     int GetFont(char * faceName, int size);
@@ -409,7 +312,7 @@ public:
     {
         struct
         {
-            MAP_API *   m_api;        // +0x000
+            VAPI *   m_api;        // +0x000
             MAP_API2D * m_api2d;      // +0x004
             dword m_surface;          // +0x008
             HDC   m_hdc;              // +0x00C
@@ -593,7 +496,7 @@ public:
 class MAP_2D
 {
 public:
-    MAP_2D(MAP_API * api, void * cookie);
+    MAP_2D(VAPI * api, void * cookie);
     ~MAP_2D();
 
     void SetViewport(int x, int y);
@@ -608,7 +511,7 @@ public:
     int SetModal(int mode);
     int ProcessEvent(POINT * pt, int event, int a4, int a5);
 
-    MAP_API * m_api;            // +0x000
+    VAPI * m_api;            // +0x000
     void * m_owner;             // +0x004
     int m_closeFlag;            // +0x008
     int m_drawX;                // +0x00C
@@ -1107,7 +1010,7 @@ public:
 // ---------------------------------------------------------------------------
 // Module globals.
 // ---------------------------------------------------------------------------
-extern MAP_API * g_api;            // 0x100559E0
+extern VAPI * g_api;            // 0x100559E0
 extern MAP_API2D * g_api2d;        // 0x100559E4
 extern MAP_SOUND * g_api3;          // 0x100559E8
 extern MAP_PATH * g_path;          // 0x100559DC
@@ -1116,7 +1019,7 @@ extern LOG * g_log;                // 0x10055114
 extern VAPI_DISPATCH_OBJECT * g_dispatch; // 0x10020770
 extern MAP_SOUND * g_sound;        // 0x10055A38
 extern MAP_API2D * g_blitApi2d;    // 0x100781A4
-extern MAP_API * g_uiApi;          // 0x10055A30
+extern VAPI * g_uiApi;          // 0x10055A30
 extern MAP_API2D * g_uiApi2d;      // 0x10055A34
 extern VAPI_DISPATCH_OBJECT * g_uiDispatch; // 0x10055A2C
 

@@ -32,109 +32,6 @@ public:
     virtual dword v13(dword handle);
 };
 
-// The engine interface as this module reaches it. Slots are at offset slot*4;
-// only the ones the popup calls carry a real signature, the rest keep the
-// vtable spacing. Slot 0xB4 is the cdecl command entry reached through
-// VAPI_CMD_OF in the .cpp.
-class WSPOPUP_API
-{
-public:
-    virtual void v00();
-    virtual void v01();
-    virtual void v02();
-    virtual void v03();
-    virtual void v04();
-    virtual void v05();
-    virtual void v06();
-    virtual void v07();
-    virtual void v08();
-    virtual void v09();
-    virtual void v10();
-    virtual void v11();
-    virtual void v12();
-    virtual void v13();
-    virtual void v14();
-    virtual void v15();
-    virtual void v16();
-    virtual void v17();
-    virtual void v18();
-    virtual void v19();
-    virtual void v20();
-    virtual void v21();
-    virtual void v22(void * rect);
-    virtual void v23();
-    virtual void v24();
-    virtual void v25();
-    virtual void v26();
-    virtual void v27();
-    virtual void v28();
-    virtual dword v29(void * out);
-    virtual void v30();
-    virtual void v31();
-    virtual void v32();
-    virtual void v33();
-    virtual void v34();
-    virtual void v35();
-    virtual void v36();
-    virtual void v37();
-    virtual void v38();
-    virtual void v39();
-    virtual void v40();
-    virtual void v41();
-    virtual dword v42(char * name, char * a);
-    virtual dword v43();
-    virtual void v44();
-    virtual void v45();
-    virtual void v46();
-    virtual void v47();
-    virtual void v48();
-    virtual void v49();
-    virtual dword v50(dword kind);
-    virtual void v51();
-    virtual void v52();
-    virtual void v53();
-    virtual void v54();
-    virtual void v55();
-    virtual void v56();
-    virtual void v57();
-    virtual void v58();
-    virtual void *v59(dword source);
-    virtual void v60();
-    virtual void v61();
-    virtual void v62();
-    virtual void v63();
-    virtual void v64();
-    virtual void v65();
-    virtual void v66();
-    virtual void v67();
-    virtual void v68();
-    virtual void v69();
-    virtual void v70();
-    virtual void v71();
-    virtual void v72();
-    virtual void v73();
-    virtual void v74();
-    virtual WSPOPUP_VIEW *v75(dword a);
-    virtual void v76();
-    virtual void v77();
-    virtual void v78();
-    virtual void v79();
-    virtual void v80();
-    virtual void v81();
-    virtual void v82();
-    virtual void v83();
-    virtual void v84();
-    virtual void v85();
-    virtual void v86();
-    virtual dword v87(char * name, dword height, dword weight);
-    virtual dword v88(dword font);
-    virtual void v89(dword font);
-    virtual void v90(dword a, dword b, dword c);
-    virtual void v91();
-    virtual dword v92();
-    virtual dword v93(void * text);
-    virtual void v94(dword x, dword y, void * text);
-};
 
 int  __fastcall WSPopupFontInit(void * api2d);
 void __fastcall WSPopupFontSetMode(int mode);
@@ -260,10 +157,10 @@ struct WSPOPUP_FONT_ENTRY
 class WSPOPUP_FONT
 {
 public:
-    WSPOPUP_FONT(WSPOPUP_API * api, void * api2d);
+    WSPOPUP_FONT(VAPI * api, void * api2d);
     ~WSPOPUP_FONT();
 
-    WSPOPUP_API * m_api;     // +0x00000
+    VAPI * m_api;     // +0x00000
     WSPOPUP_API2D * m_api2d; // +0x00004
     dword m_08;              // +0x00008
     dword m_0C;              // +0x0000C
@@ -352,7 +249,7 @@ public:
     dword m_08;              // +0x008
     dword m_visible;         // +0x00C
     byte  m_pad10[0x74];     // +0x010 .. +0x083
-    WSPOPUP_API * m_api;     // +0x084
+    VAPI * m_api;     // +0x084
     SERVICE * m_service;     // +0x088
     WSPOPUP_API2D * m_api2d; // +0x08C
     long  unk_90;            // +0x090

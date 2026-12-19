@@ -45,21 +45,21 @@ __declspec(dllexport) Entity * CreateEntity(char * name)
 
 dword CAMERA_FOLLOW::Init(void * _API)
 {
-    CAMERA_FOLLOW_API *api = (CAMERA_FOLLOW_API *)_API;
+    VAPI *api = (VAPI *)_API;
     g_log = api->v12();
     m_1F4 = api;
     if (!m_1F4)
         return 0;
 
-    m_1F8 = (CAMERA_FOLLOW_SERVICE *)m_1F4->v59(m_1F4->v50(2));
+    m_1F8 = (CAMERA_FOLLOW_SERVICE *)m_1F4->v59(m_1F4->v50(), 2);
     if (!m_1F8)
         return 0;
 
-    m_1FC = (CAMERA_FOLLOW_VIEW_API *)m_1F4->v59(m_1F4->v50(3));
+    m_1FC = (CAMERA_FOLLOW_VIEW_API *)m_1F4->v59(m_1F4->v50(), 3);
     if (!m_1FC)
         return 0;
 
-    void *sys = m_1F4->v60((void *)-1);
+    void *sys = m_1F4->v60(-1);
     if (!sys)
         return 0;
 
@@ -101,7 +101,7 @@ dword CAMERA_FOLLOW::Init(void * _API)
     m_1E0 = 0;
     m_1F4->v71(0, &desc);
 
-    m_158 = m_1F4->v31();
+    m_158 = (CAMERA_GAMEINFO *)m_1F4->v31();
     if (!m_158)
         return 0;
     m_1EC = 0.0f;
@@ -950,7 +950,7 @@ dword CAMERA_FOLLOW::ProcessMessage(MESSAGE * message)
                 }
             }
 
-            CAMERA_VIEW *view = m_1F4->v75(0);
+            CAMERA_VIEW *view = (CAMERA_VIEW *)m_1F4->v75(0);
             if (!view)
                 return 1;
             view->x = m_values.pos[0];

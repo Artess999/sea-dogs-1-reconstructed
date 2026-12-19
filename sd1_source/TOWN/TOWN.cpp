@@ -66,18 +66,18 @@ int TWN_SetTime(int t)
 
 dword TOWN::Init(void * apiArg)
 {
-    TOWN_API * api = reinterpret_cast<TOWN_API *>(apiArg);
+    VAPI * api = reinterpret_cast<VAPI *>(apiArg);
     dword_1001F508 = api;
     if (!api)
         return 0;
 
     dword_1001F510 = reinterpret_cast<TOWN_API2D *>(
-        api->v59(api->v50(1)));
+        api->v59(api->v50(), 1));
     if (!dword_1001F510)
         return 0;
 
     dword_1001F514 = reinterpret_cast<TOWN_SOUND_API *>(
-        api->v59(api->v50(3)));
+        api->v59(api->v50(), 3));
     if (!dword_1001F514)
         return 0;
 

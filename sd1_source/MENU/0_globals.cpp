@@ -2,7 +2,7 @@
 
 MenuPath * lpFileName = 0;
 MenuFont * ArgList = 0;
-MenuAPI * dword_1001F768 = 0;
+VAPI * dword_1001F768 = 0;
 MenuDispatch * dword_1001F76C = 0;
 MenuAPI2D * dword_1001F770 = 0;
 MenuSoundAPI * dword_1001F774 = 0;

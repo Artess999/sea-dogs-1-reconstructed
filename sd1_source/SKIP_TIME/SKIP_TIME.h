@@ -7,6 +7,7 @@
 #include "d_types.h"
 #include "entity.h"
 #include "message.h"
+#include "vapi.h"
 #include "service.h"
 
 // ---------------------------------------------------------------------------
@@ -223,91 +224,6 @@ extern char g_ls3[3];
 extern char g_f4[2];
 extern char g_ls4[3];
 
-// ---------------------------------------------------------------------------
-// Engine interface layout as reached by this module.
-// ---------------------------------------------------------------------------
-class SKIP_TIME_API
-{
-public:
-    virtual ~SKIP_TIME_API();                       // +0x000 slot 0
-    virtual void v01();
-    virtual void v02();
-    virtual void v03();
-    virtual void v04();
-    virtual void v05();
-    virtual void v06();
-    virtual void v07();
-    virtual void v08();
-    virtual void v09();
-    virtual void v10();
-    virtual void v11();
-    virtual void v12();
-    virtual void v13();
-    virtual void v14();
-    virtual void v15();
-    virtual void v16();
-    virtual void v17();
-    virtual void v18();
-    virtual void v19();
-    virtual void v20();
-    virtual void v21();
-    virtual void v22();
-    virtual void v23();
-    virtual void v24();
-    virtual void v25();
-    virtual void v26();
-    virtual void v27();
-    virtual void v28();
-    virtual dword v29(void * out);                  // +0x074 screen size
-    virtual void v30();
-    virtual void *v31();                            // +0x07C game info
-    virtual void v32(void * info, dword flag);      // +0x080 set game info
-    virtual void v33(float alpha, void * out);      // +0x084 fade
-    virtual void v34();
-    virtual void v35();
-    virtual void v36();
-    virtual void v37();
-    virtual int v38();                              // +0x098 entity count
-    virtual void *v39(dword index);                 // +0x09C entity by index
-    virtual void *v40(dword id);                    // +0x0A0 entity by id
-    virtual void v41();
-    virtual dword v42(char * name, char * a);       // +0x0A8 id lookup
-    virtual void v43();
-    virtual void v44();
-    virtual void v45(dword cmd, dword a, dword b, char * fmt, ...);
-    virtual void *v46(dword cmd, dword a, dword b, char * fmt, ...);
-    virtual void v47();
-    virtual void v48();
-    virtual void v49();
-    virtual void *v50(dword kind);                  // +0x0C8 context lookup
-    virtual void v51();
-    virtual void v52();
-    virtual void v53();
-    virtual void v54();
-    virtual void v55();
-    virtual void v56();
-    virtual void v57();
-    virtual void v58();
-    virtual void *v59(void * source);               // +0x0EC context service
-    virtual void *v60(void * a);                    // +0x0F0
-    virtual void v61();
-    virtual void v62(dword a, dword b, dword c);    // +0x0F8
-    virtual void v63();
-    virtual void v64();
-    virtual void v65();
-    virtual void v66();
-    virtual void v67();
-    virtual void v68();
-    virtual void v69();
-    virtual void v70();
-    virtual void v71(dword a, void * b);            // +0x11C node submit
-    virtual void v72();
-    virtual dword v73(dword a);                     // +0x124 state check
-    virtual void v74();
-    virtual void *v75(dword a);                     // +0x12C render node
-    virtual void v76();
-    virtual void v77(dword a, void * b);            // +0x134
-};
 
 struct SKIP_NODE_SERVICE
 {
@@ -591,7 +507,7 @@ public:
     int   shipLinkCount;              // +0x34088
     int   screenWidth;                // +0x3408C
     int   screenHeight;               // +0x34090
-    SKIP_TIME_API *api;               // +0x34094
+    VAPI *api;               // +0x34094
     void *extra;                      // +0x34098
     SKIP_NODE_SERVICE *nodeApi;       // +0x3409C
     SERVICE *service2;                // +0x340A0

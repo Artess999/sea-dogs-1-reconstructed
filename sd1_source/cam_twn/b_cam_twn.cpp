@@ -54,21 +54,21 @@ __declspec(dllexport) Entity * CreateEntity(char * name)
 
 dword CAM_TWN::Init(void * _API)
 {
-    g_log = (void *)((CAM_TWN_API *)_API)->v12();
+    g_log = (void *)((VAPI *)_API)->v12();
 
     try
     {
-        m_api = (CAM_TWN_API *)_API;
+        m_api = (VAPI *)_API;
         if (!m_api)
             return 0;
 
         m_flags = 0x15;
         m_40 = 5;
 
-        m_service2 = (SERVICE *)m_api->v59(m_api->v50(2));
-        m_view = (CAM_TWN_VIEW *)m_api->v59(m_api->v50(3));
+        m_service2 = (SERVICE *)m_api->v59(m_api->v50(), 2);
+        m_view = (CAM_TWN_VIEW *)m_api->v59(m_api->v50(), 3);
 
-        CAM_TWN_API *sys = (CAM_TWN_API *)m_api->v60((void *)-1);
+        VAPI *sys = (VAPI *)m_api->v60(-1);
         if (!sys)
             return 0;
 

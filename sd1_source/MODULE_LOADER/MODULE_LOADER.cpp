@@ -67,7 +67,7 @@ dword MODULE_LOADER::Init(void * api)
     if (!api)
         return 0;
 
-    m_world = (VAPI *)m_api->v60((void *)(m_8C = (dword)m_api->v51(0)));
+    m_world = (VAPI *)m_api->v60((m_8C = (dword)m_api->v51(0)));
 
     if (!m_world)
         return 0;

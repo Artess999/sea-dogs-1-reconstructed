@@ -177,7 +177,7 @@ MAP::~MAP()
 
 dword MAP::Init(void * api)
 {
-    MAP_API * mapApi = (MAP_API *)api;
+    VAPI * mapApi = (VAPI *)api;
     char buffer[256];
     int screen[2];
 
@@ -187,10 +187,10 @@ dword MAP::Init(void * api)
     g_api = mapApi;
     try
     {
-        g_api2d = (MAP_API2D *)g_api->v59((dword)g_api->v50(1));
+        g_api2d = (MAP_API2D *)g_api->v59((dword)g_api->v50(), 1);
         if (!g_api2d)
             return 0;
-        g_api3 = (MAP_SOUND *)g_api->v59((dword)g_api->v50(3));
+        g_api3 = (MAP_SOUND *)g_api->v59((dword)g_api->v50(), 3);
         if (!g_api3)
             return 0;
         g_dispatch = (VAPI_DISPATCH_OBJECT *)g_api->v60(0xFFFFFFFF);

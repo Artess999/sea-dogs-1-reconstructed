@@ -104,7 +104,7 @@ DEMOLOGIC::~DEMOLOGIC()
 dword DEMOLOGIC::Init(void * api)
 {
     m_api = (VAPI *)api;
-    m_service2 = (SERVICE *)m_api->v59(m_api->v50(2));
+    m_service2 = (SERVICE *)m_api->v59(m_api->v50(), 2);
     m_service2->v15(0.05f);
 
     m_api->v62(1, m_04, 0);
@@ -160,7 +160,7 @@ dword DEMOLOGIC::f5(dword a, dword b, dword c)
 
     if (a == 0x100 && b == 0x1B)
     {
-        void * ev = m_api->v60((void *)-1);
+        void * ev = m_api->v60(-1);
 
         if (ev)
         {
@@ -489,7 +489,7 @@ dword DEMOLOGIC::Realize(dword delta)
 
     if (m_26C > m_270)
     {
-        void * ev = m_api->v60((void *)-1);
+        void * ev = m_api->v60(-1);
         if (ev)
         {
             (VAPI_EVENT_OF(ev))(ev, 0xBB9, 5, 0, "ss",

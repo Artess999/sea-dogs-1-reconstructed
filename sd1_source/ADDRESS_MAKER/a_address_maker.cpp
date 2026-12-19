@@ -41,7 +41,7 @@ dword ADDRESS_MAKER::Init(void * api)
     if (!api)
         return 0;
 
-    m_extra = (void *)m_api->v60((void *)-1);
+    m_extra = (void *)m_api->v60(-1);
 
     if (!m_extra)
         return 0;

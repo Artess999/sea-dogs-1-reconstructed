@@ -23,100 +23,17 @@ struct CORE_ENV
 
 typedef dword (__cdecl * CORE_DISPATCH_FN)(void *, ...);
 
-class CORE_API
-{
-public:
-    virtual void s0();
-    virtual void s1();
-    virtual void s2();
-    virtual void s3();
-    virtual void s4();
-    virtual void s5();
-    virtual void s6();
-    virtual void s7();
-    virtual void s8();
-    virtual void s9();
-    virtual void s10();
-    virtual void s11();
-    virtual void * s12();
-    virtual void s13();
-    virtual void s14();
-    virtual void s15();
-    virtual void s16();
-    virtual void s17();
-    virtual void s18();
-    virtual void s19();
-    virtual void s20();
-    virtual void s21();
-    virtual void s22();
-    virtual void s23();
-    virtual void s24();
-    virtual void s25();
-    virtual void s26();
-    virtual void s27();
-    virtual void s28();
-    virtual void s29(void * rect);
-    virtual void s30(int a);
-    virtual CORE_ENV * s31();
-    virtual void s32(void * rect, int flag);
-    virtual void s33(float a, int b);
-    virtual void s34();
-    virtual int s35(const char * a, int b, int c);
-    virtual int s36(char * a, char * b, int c, int d, int e, int f);
-    virtual void s37();
-    virtual void s38();
-    virtual void s39();
-    virtual void * s40(int handle);
-    virtual void s41();
-    virtual int s42(const char * a, int b);
-    virtual int s43();
-    virtual void s44();
-    virtual void s45();
-    virtual void s46();
-    virtual void s47();
-    virtual void s48();
-    virtual void s49(int a, int b, int c);
-    virtual void s50();
-    virtual int s51(int a);
-    virtual void s52(int handle);
-    virtual void s53();
-    virtual void s54();
-    virtual void s55();
-    virtual void s56();
-    virtual void s57();
-    virtual void s58();
-    virtual void * s59(int a, int b);
-    virtual void * s60(int a);
-    virtual void s61();
-    virtual void s62();
-    virtual int s63(int a);
-    virtual void s64();
-    virtual void s65(int handle);
-    virtual int s66();
-    virtual void s67();
-    virtual int s68(void * data);
-    virtual void s69();
-    virtual void s70(int a, int * b, int * c);
-    virtual void s71();
-    virtual void s72();
-    virtual void s73();
-    virtual void s74();
-    virtual void * s75(int a);
-    virtual void s76();
-    virtual void s77(int a, int b);
-    virtual int s78(int a);
-};
 
 struct CORE_API_VTABLE
 {
     void * slots_00[0xA8 / 4];              // +0x000 .. +0x0A7
-    void * s42;                             // +0x0A8 (CORE_API::s42 thiscall)
+    void * s42;                             // +0x0A8 (VAPI::v42 thiscall)
     void * slots_AC[(0xB4 - 0xAC) / 4];     // +0x0AC .. +0x0B3
     CORE_DISPATCH_FN cmd;                   // +0x0B4
     CORE_DISPATCH_FN event;                 // +0x0B8
     CORE_DISPATCH_FN eventRet;              // +0x0BC
     void * slots_C0[(0x108 - 0xC0) / 4];    // +0x0C0 .. +0x107
-    void * s66;                             // +0x108 (CORE_API::s66 thiscall)
+    void * s66;                             // +0x108 (VAPI::v66 thiscall)
 };
 
 class CORE_SERVICE1
@@ -542,16 +459,16 @@ public:
     virtual ~CORE_ACTION() {}
     int SetData(CORE_PLAYER * current, CORE_PLAYER ** players, int count, int fieldC);
     void LogMessage(int unused, const char * text);
-    void SetInterface(CORE_API * api, int value);
-    int LoadAction(CORE_API * api, const char * name);
+    void SetInterface(VAPI * api, int value);
+    int LoadAction(VAPI * api, const char * name);
     int RunAction(char * text);
     void GetGoodsText(char * name, const char * key, char * out);
     int FindCommand(char * text, dword * outPos);
     int FindArgDesc(char * text, dword * outPos);
     int ParseLocation(CORE_LOCATION * out, char * text);
 
-    CORE_API * m_api;                // +0x004
-    CORE_API * m_dispatch;           // +0x008
+    VAPI * m_api;                // +0x004
+    VAPI * m_dispatch;           // +0x008
     int m_fieldC;                    // +0x00C
     int m_msgTerminal;               // +0x010
     CORE_PLAYER * m_currentPlayer;   // +0x014
@@ -601,7 +518,7 @@ extern CORE_NATION_TABLE g_nationTable;
 #define dword_10022FA8 g_nationTable.count
 #define g_nations g_nationTable.nations
 
-inline CORE_API_VTABLE * CORE_ApiTable(CORE_API * api)
+inline CORE_API_VTABLE * CORE_ApiTable(VAPI * api)
 {
     return *reinterpret_cast<CORE_API_VTABLE **>(api);
 }
@@ -701,7 +618,7 @@ struct LCORE_SLOT
 {
     int handle;              // +0x00
     int window;              // +0x04
-    CORE_API * iface;        // +0x08
+    VAPI * iface;        // +0x08
     char name[64];           // +0x0C
 };
 
@@ -752,7 +669,7 @@ public:
     byte unk_08[4];                  // +0x008 .. +0x00B
     int m_ready;                     // +0x00C
     byte unk_10[0x74];               // +0x010 .. +0x083
-    CORE_API * m_api;                // +0x084
+    VAPI * m_api;                // +0x084
     CORE_SERVICE1 * m_service1;      // +0x088
     CORE_RENDER * m_renderer;        // +0x08C
     CORE_AUDIO * m_audio;            // +0x090

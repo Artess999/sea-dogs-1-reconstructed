@@ -193,19 +193,19 @@ SAIL::~SAIL()
 
 dword SAIL::Init(void *api)
 {
-    m_api = (SAIL_API *)api;
+    m_api = (VAPI *)api;
     if (!api)
         return 0;
-    m_service2 = (SAIL_SERVICE *)m_api->s59(m_api->s50(2));
+    m_service2 = (SAIL_SERVICE *)m_api->v59(m_api->v50(), 2);
     if (!m_service2)
         return 0;
-    m_service3 = (SAIL_SERVICE *)m_api->s59(m_api->s50(3));
+    m_service3 = (SAIL_SERVICE *)m_api->v59(m_api->v50(), 3);
     if (!m_service3)
         return 0;
-    dword id = m_api->s42(g_coordinator, g_coordinatorInit);
+    dword id = m_api->v42(g_coordinator, g_coordinatorInit);
     if ((int)id >= 0)
-        m_coordinator = (SAIL_COORDINATOR *)m_api->s40(id);
-    VAPI_DISPATCH_OBJECT *dispatch = (VAPI_DISPATCH_OBJECT *)m_api->s60((dword)-1);
+        m_coordinator = (SAIL_COORDINATOR *)m_api->v40(id);
+    VAPI_DISPATCH_OBJECT *dispatch = (VAPI_DISPATCH_OBJECT *)m_api->v60((dword)-1);
     m_timeObj = (SAIL_TIME_OBJECT *)VAPI_EVENT_OF(dispatch)(dispatch, 0xBC5, 0, (dword)-1, 0);
     return 1;
 }
@@ -628,7 +628,7 @@ dword SAIL::ProcessMessage(MESSAGE *message)
 
 dword SAIL::f4(dword a2, dword a3)
 {
-    int v4 = (int)m_api->s73(a3);
+    int v4 = (int)m_api->v73(a3);
     if (m_cloth)
     {
         if (m_1E4 > 0x509)
@@ -642,7 +642,7 @@ dword SAIL::f4(dword a2, dword a3)
                 m_1DC = 0;
             if (m_1DC == 0)
             {
-                SAIL_TARGET *t = (SAIL_TARGET *)m_api->s75(0);
+                SAIL_TARGET *t = (SAIL_TARGET *)m_api->v75(0);
                 float dx = t->m_18 - m_matrix[12];
                 float dz = t->m_20 - m_matrix[14];
                 float dist = (dx * dx + dz * dz) * t->m_54 / t->m_44;
@@ -828,11 +828,11 @@ dword SAIL::Realize(dword delta)
     int handle = m_1B4;
     if (handle < 0)
     {
-        m_1B4 = (int)m_api->s86(m_04);
+        m_1B4 = (int)m_api->v86(m_04);
     }
     else
     {
-        SAIL_TARGET *obj = (SAIL_TARGET *)m_api->s40(handle);
+        SAIL_TARGET *obj = (SAIL_TARGET *)m_api->v40(handle);
         if (obj)
         {
             v68 = m_coordinator->GetFloat(1) - obj->m_108;

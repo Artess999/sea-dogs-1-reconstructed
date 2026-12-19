@@ -24,24 +24,24 @@ LAND_SECTOR::~LAND_SECTOR()
 
 dword LAND_SECTOR::Init(void * api)
 {
-    g_log = (void *)((LAND_API *)api)->v12();
+    g_log = (void *)((VAPI *)api)->v12();
     try
     {
-        m_api = (LAND_API *)api;
+        m_api = (VAPI *)api;
         if (!api)
             return 0;
 
-        m_service1 = (LAND_SERVICE *)m_api->v59(m_api->v50(1));
+        m_service1 = (LAND_SERVICE *)m_api->v59(m_api->v50(), 1);
         if (!m_service1)
             return 0;
 
-        m_service2 = (LAND_SERVICE *)m_api->v59(m_api->v50(2));
+        m_service2 = (LAND_SERVICE *)m_api->v59(m_api->v50(), 2);
         if (!m_service2)
             return 0;
         m_service2->v15(0.2f);
 
-        m_api->v54(m_api->v50(1));
-        m_service3 = (LAND_SERVICE *)m_api->v59(m_api->v50(3));
+        m_api->v54(m_api->v50(), 1);
+        m_service3 = (LAND_SERVICE *)m_api->v59(m_api->v50(), 3);
         if (!m_service3)
             return 0;
 
@@ -103,7 +103,7 @@ dword LAND_SECTOR::Init(void * api)
 
 dword LAND_SECTOR::Execute(dword arg)
 {
-    m_api = (LAND_API *)arg;
+    m_api = (VAPI *)arg;
     if (!arg)
         return 0;
     m_flags = 1;
@@ -369,9 +369,9 @@ dword LAND_SECTOR::ProcessMessage(MESSAGE * message)
 {
     try
     {
-        LAND_API * trackApi;
+        VAPI * trackApi;
         LAND_SECTOR_IDF recordReader;
-        LAND_API * uiApi;
+        VAPI * uiApi;
         char musicData[268];
         int capNum;
         long idNode;
@@ -380,7 +380,7 @@ dword LAND_SECTOR::ProcessMessage(MESSAGE * message)
         LAND_MODEL * modelItem;
         LAND_MESSAGE_FULL * payloadInfo;
         LAND_PLAYER * playerPtr;
-        LAND_API * popupInterface;
+        VAPI * popupInterface;
         int shipRec;
         char * keyRef;
         LAND_MODEL * fieldModel;
@@ -409,7 +409,7 @@ dword LAND_SECTOR::ProcessMessage(MESSAGE * message)
             if (musicString)
                 sscanf(musicString, aS_3, musicData);
             recordReader.Close();
-            trackApi = (LAND_API *)m_api->v60((dword)-1);
+            trackApi = (VAPI *)m_api->v60((dword)-1);
             if (!trackApi)
                 return 1;
             trackApi->v46(517, 5, 0, aSll, strlen(musicData) + 1,
@@ -497,7 +497,7 @@ dword LAND_SECTOR::ProcessMessage(MESSAGE * message)
                     g_popup = -1;
                 }
                 m_5818 = 1;
-                popupInterface = (LAND_API *)m_api->v60((dword)-1);
+                popupInterface = (VAPI *)m_api->v60((dword)-1);
                 if (popupInterface)
                 {
                     memcpy(&m_msgC, &m_msgB, sizeof(m_msgC));
@@ -552,7 +552,7 @@ dword LAND_SECTOR::ProcessMessage(MESSAGE * message)
             }
             if (m_5234 > 0)
             {
-                uiApi = (LAND_API *)m_api->v60((dword)-1);
+                uiApi = (VAPI *)m_api->v60((dword)-1);
                 if (uiApi)
                 {
                     fieldModel = (LAND_MODEL *)m_api->v40(m_5234);
@@ -572,7 +572,7 @@ dword LAND_SECTOR::ProcessMessage(MESSAGE * message)
                 if (m_msgC.name[strlen(m_msgC.name) - 1] == '_')
                     m_msgC.name[strlen(m_msgC.name) - 1] = 0;
             }
-            uiApi = (LAND_API *)m_api->v60((dword)-1);
+            uiApi = (VAPI *)m_api->v60((dword)-1);
             uiApi->v46(8000, 5, 0, aS_7, 72, m_msgC.name);
             uiApi->v46(3010, 5, 0, 0);
             break;

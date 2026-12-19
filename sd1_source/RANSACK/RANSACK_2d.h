@@ -12,7 +12,7 @@
 extern dword dword_10019C10;
 
 // ---------------------------------------------------------------------------
-// Engine game info passed by RANSACK_API::v31() (0x1000D5E0).
+// Engine game info passed by VAPI::v31() (0x1000D5E0).
 // ---------------------------------------------------------------------------
 struct RANSACK_GAME_INFO
 {
@@ -68,7 +68,7 @@ union RANSACK_FONT_TAIL
 class RansackFont
 {
 public:
-    RansackFont(RANSACK_API * api, RANSACK_API2D * api2d);
+    RansackFont(VAPI * api, RANSACK_API2D * api2d);
     ~RansackFont();
 
     int  GetFont(char * faceName, int size);                    // 0x1000D5E0
@@ -85,7 +85,7 @@ public:
     {
         struct
         {
-            RANSACK_API *   m_api;     // +0x000
+            VAPI *   m_api;     // +0x000
             RANSACK_API2D * m_api2d;   // +0x004
             dword m_surface;           // +0x008
             HDC   m_hdc;               // +0x00C
@@ -167,7 +167,7 @@ public:
 class Ransack2D
 {
 public:
-    Ransack2D(RANSACK_API * api, void * cookie);                // 0x1000C6B0
+    Ransack2D(VAPI * api, void * cookie);                // 0x1000C6B0
     ~Ransack2D();                                               // 0x1000C750
 
     void SetViewport(int x, int y);                             // 0x1000C7B0
@@ -187,7 +187,7 @@ public:
     int SetModal(int mode);                                     // 0x1000CB90
     int ProcessEvent(POINT * pt, int event, int a4, int a5);    // 0x1000CC50
 
-    RANSACK_API * m_api;            // +0x000
+    VAPI * m_api;            // +0x000
     void * m_owner;                 // +0x004 (passed to controls; not set by ctor)
     int m_closeFlag;                // +0x008
     int m_drawX;                    // +0x00C

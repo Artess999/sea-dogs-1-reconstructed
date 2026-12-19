@@ -10,12 +10,12 @@ static void __fastcall MapScrollNullCallback(void * sender, dword user)
     (void)user;
 }
 
-MAP_2D::MAP_2D(MAP_API * api, void * cookie)
+MAP_2D::MAP_2D(VAPI * api, void * cookie)
 {
     g_uiApi = api;
     m_api = api;
-    g_uiApi2d = (MAP_API2D *)api->v59(api->v50(1));
-    g_sound = (MAP_SOUND *)api->v59(api->v50(3));
+    g_uiApi2d = (MAP_API2D *)api->v59(api->v50(), 1);
+    g_sound = (MAP_SOUND *)api->v59(api->v50(), 3);
     g_uiDispatch = (VAPI_DISPATCH_OBJECT *)api->v60(0xFFFFFFFF);
     m_active = -1;
     m_widgetCount = 0;

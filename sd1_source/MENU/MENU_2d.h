@@ -11,7 +11,7 @@ void __fastcall nullsub_1(void *);
 class Menu2D
 {
 public:
-    Menu2D(MenuAPI * api, void * cookie);                    // 0xFDC0
+    Menu2D(VAPI * api, void * cookie);                    // 0xFDC0
     ~Menu2D();                                               // 0xFE60
 
     void SetViewport(int x, int y);                          // 0xFEC0
@@ -26,7 +26,7 @@ public:
     int SetModal(int mode);                                  // 0x10300
     int ProcessEvent(POINT * pt, int event, int a4, int a5); // 0x103C0
 
-    MenuAPI * m_api;                 // +0x000
+    VAPI * m_api;                 // +0x000
     void * m_owner;                  // +0x004
     int m_closeFlag;                 // +0x008
     int m_drawX;                     // +0x00C

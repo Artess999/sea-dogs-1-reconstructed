@@ -16,21 +16,21 @@ __declspec(dllexport) Entity *CreateEntity(char * name)
 
 dword CANNON::Init(void * api)
 {
-    m_api = (CANNON_API *)api;
+    m_api = (VAPI *)api;
     if (!api)
         return 0;
 
     try
     {
-        g_log = m_api->a12();
+        g_log = (CANNON_LOG *)m_api->v12();
 
-        m_service3 = (CANNON_SERVICE3 *)m_api->a59(m_api->a50(3));
+        m_service3 = (CANNON_SERVICE3 *)m_api->v59(m_api->v50(), 3);
         if (!m_service3)
             return 0;
-        m_service2 = (SERVICE *)m_api->a59(m_api->a50(2));
+        m_service2 = (SERVICE *)m_api->v59(m_api->v50(), 2);
         if (!m_service2)
             return 0;
-        m_dispatch = m_api->a60((dword)-1);
+        m_dispatch = (VAPI_DISPATCH_OBJECT *)m_api->v60((dword)-1);
         if (!m_dispatch)
             return 0;
         g_keyTable = (CANNON_KEYTABLE *)VAPI_EVENT_OF(m_dispatch)(
@@ -60,11 +60,11 @@ dword CANNON::Init(void * api)
         m_33BC4 = -1;
         m_messageTimer = 0;
         m_message[0] = 0;
-        m_api->a62(1, m_id, 0);
-        m_api->a64(1, m_id, 1, 15, 4);
-        m_api->a64(1, m_id, 2, 15, 4);
-        m_api->a64(1, m_id, 1, 15, 8);
-        m_api->a64(1, m_id, 2, 15, 8);
+        m_api->v62(1, m_id, 0);
+        m_api->v64(1, m_id, 1, 15, 4);
+        m_api->v64(1, m_id, 2, 15, 4);
+        m_api->v64(1, m_id, 1, 15, 8);
+        m_api->v64(1, m_id, 2, 15, 8);
         m_flagship = 0;
         memset(m_targets, 0, sizeof(m_targets));
         for (int i0 = 0; i0 < 256; ++i0)
@@ -73,10 +73,10 @@ dword CANNON::Init(void * api)
             m_targets[i0].ship = 0;
         }
         m_targetCount = 0;
-        int count = m_api->a38();
+        int count = m_api->v38();
         for (int i1 = 0; i1 < count; ++i1)
         {
-            CANNON_ENTITY_DESC *desc = (CANNON_ENTITY_DESC *)m_api->a39(i1);
+            CANNON_ENTITY_DESC *desc = (CANNON_ENTITY_DESC *)m_api->v39(i1);
             if (desc && (desc->flags & 0x0C))
                 Add_Object((long)desc->id);
         }
@@ -165,7 +165,7 @@ dword CANNON::ProcessMessage(MESSAGE * message)
                     m_fireRangeMod = (float)strtod(v, 0);
                     idf.Close();
                     if (m_ship && m_ship->m_1C4 == 1)
-                        m_api->a46(2034, m_navigatorId, m_id, g_f_a,
+                        m_api->v46(2034, m_navigatorId, m_id, g_f_a,
                                    GetMaximumDistance());
                 }
             }
@@ -301,20 +301,20 @@ dword CANNON::Realize(dword delta)
         }
 
         if (m_targetId < 0)
-            m_targetId = m_api->a42(g_aTarget, 0);
+            m_targetId = m_api->v42(g_aTarget, 0);
         if (m_cameraId < 0)
-            m_cameraId = m_api->a42(g_aCameraFollow, 0);
+            m_cameraId = m_api->v42(g_aCameraFollow, 0);
         if (m_planeId < 0)
-            m_planeId = m_api->a42(g_aPlane, 0);
+            m_planeId = m_api->v42(g_aPlane, 0);
         if (m_navigatorId < 0)
-            m_navigatorId = m_api->a42(g_aNavigator, 0);
+            m_navigatorId = m_api->v42(g_aNavigator, 0);
         if (m_fortCannonId < 0)
-            m_fortCannonId = m_api->a42(g_aFortCannon, 0);
+            m_fortCannonId = m_api->v42(g_aFortCannon, 0);
         if (m_fortId < 0)
-            m_fortId = m_api->a42(g_aFort, 0);
+            m_fortId = m_api->v42(g_aFort, 0);
         if (!m_fortShots && m_fortCannonId > 0)
         {
-            m_fortShotCount = m_api->a46(0xCA00, m_fortCannonId, 0,
+            m_fortShotCount = (dword)m_api->v46(0xCA00, m_fortCannonId, 0,
                                          g_s10013228, &m_fortShots);
         }
         m_35524 = -1;
@@ -324,7 +324,7 @@ dword CANNON::Realize(dword delta)
         if (m_354A0 && m_ship)
         {
             int camOk = 1;
-            CANNON_ENTITY *camera = m_api->a40(m_cameraId);
+            CANNON_ENTITY *camera = (CANNON_ENTITY *)m_api->v40(m_cameraId);
             if (!camera)
                 return 0;
             double d = (double)camera->m_108 - m_104[1];
@@ -344,7 +344,7 @@ dword CANNON::Realize(dword delta)
             if (!CheckAngleX(bort, camera->m_104))
                 camOk = 0;
             int ok = bort >= 0 && camOk;
-            m_api->a46(2029, m_cameraId, (dword)-1, g_l_b, ok);
+            m_api->v46(2029, m_cameraId, (dword)-1, g_l_b, ok);
             int hit = 0;
             if (camOk)
             {
@@ -369,7 +369,7 @@ dword CANNON::Realize(dword delta)
                     if (rec->id == (dword)m_ship->m_1BC ||
                         rec->id == (dword)m_fortId)
                         continue;
-                    CANNON_ENTITY *e = m_api->a40(rec->id);
+                    CANNON_ENTITY *e = (CANNON_ENTITY *)m_api->v40(rec->id);
                     if (!e)
                         continue;
                     float dx = e->m_140 - m_354A4;
@@ -386,7 +386,7 @@ dword CANNON::Realize(dword delta)
                 float cc = (float)cos(ca);
                 float ss = (float)sin(ca);
                 CANNON_ENTITY *shooter =
-                    m_api->a40((dword)m_ship->m_1BC);
+                    (CANNON_ENTITY *)m_api->v40((dword)m_ship->m_1BC);
                 if (shooter && t > 0.0f && m_fortId >= 0)
                 {
                     for (int r3 = 0; r3 < m_fortShotCount; ++r3)
@@ -418,7 +418,7 @@ dword CANNON::Realize(dword delta)
                 }
             }
             int valid = bort >= 0 && camOk;
-            m_api->a46(13, m_targetId, 0, g_aLl, valid, hit);
+            m_api->v46(13, m_targetId, 0, g_aLl, valid, hit);
         }
 
         if (!m_33E70)
@@ -493,12 +493,12 @@ dword CANNON::Realize(dword delta)
                     {
                         if (!strlen(m_ship->m_name))
                             m_33E68 = 1;
-                        m_api->a46(2028, m_navigatorId, 0, g_aS_0,
+                        m_api->v46(2028, m_navigatorId, 0, g_aS_0,
                                    strlen(name) + 1, name);
                     }
                     else
                     {
-                        m_api->a46(2028, m_id, 0, g_aS,
+                        m_api->v46(2028, m_id, 0, g_aS,
                                    strlen(name) + 1, name);
                         if (!strlen(m_ship->m_name))
                             m_33E68 = 1;

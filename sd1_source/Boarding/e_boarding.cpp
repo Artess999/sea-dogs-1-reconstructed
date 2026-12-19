@@ -61,19 +61,19 @@ dword CBoarding::Init(void * api)
 {
     try
     {
-        m_api = (BRD_API *)api;
+        m_api = (VAPI *)api;
         if (!api)
             return 0;
-        g_logObject = m_api->a12();
-        m_service2 = (BRD_SERVICE *)m_api->a59(m_api->a50(2));
+        g_logObject = (BRD_LOG *)m_api->v12();
+        m_service2 = (BRD_SERVICE *)m_api->v59(m_api->v50(), 2);
         if (!m_service2)
             return 0;
-        m_service3 = (BRD_SERVICE *)m_api->a59(m_api->a50(3));
+        m_service3 = (BRD_SERVICE *)m_api->v59(m_api->v50(), 3);
         m_flags = 0x11;
         srand(timeGetTime() ^ ((dword)this - 4));
         for (int i = timeGetTime() % 0xE7; i > 0; --i)
             rand();
-        void * dispatch = m_api->a60((void *)-1);
+        void * dispatch = m_api->v60(-1);
         m_keyTable = (CBOARDING_KEY_TABLE *)(VAPI_EVENT_OF(dispatch))(
             dispatch, 0xBD4, 5, 0, (char *)0);
         return 1;
@@ -148,7 +148,7 @@ dword CBoarding::f5(dword msg, dword wParam, dword lParam)
             if (!m_battleOn)
             {
                 BRD_POINT pt;
-                m_api->a78(&pt);
+                m_api->v78(&pt);
                 int v10 = (int)(lParam >> 16) - pt.y;
                 float v7 = (float)v10;
                 int v9 = (int)(unsigned short)lParam - pt.x;
@@ -407,7 +407,7 @@ void CBoarding::OnActorHit(CBOARDING_ACTOR * actor)
     if (m_battleOn)
         return;
     m_time2 = 1000;
-    m_texShader = m_api->a35(aShader, 0x200, 0);
+    m_texShader = m_api->v35(aShader, 0x200, 0);
     m_battleOn = 1;
     if (actor == m_actorLeft)
     {
@@ -475,7 +475,7 @@ byte CBoarding::InitPlayers(PLAYER * real, PLAYER * rival)
             return 1;
         }
 
-        m_api->a54(m_api->a50(1));
+        m_api->v54(m_api->v50(), 1);
         if (!m_api)
             return 0;
 
@@ -483,7 +483,7 @@ byte CBoarding::InitPlayers(PLAYER * real, PLAYER * rival)
         if (!LoadDecoration(real, rival, &pos))
             return 0;
 
-        BRD_ENTITY * ent = m_api->a40(m_modelId);
+        BRD_ENTITY * ent = (BRD_ENTITY *)m_api->v40(m_modelId);
         if (ent)
             ent->m_0C |= 0x400;
 
@@ -496,7 +496,7 @@ byte CBoarding::InitPlayers(PLAYER * real, PLAYER * rival)
         if (m_modelRight < 0)
             return 0;
 
-        m_api->a29(&m_screenW);
+        m_api->v29(&m_screenW);
 
         BRD_VIEW_DESC desc;
         memset(&desc, 0, sizeof(desc));
@@ -504,18 +504,18 @@ byte CBoarding::InitPlayers(PLAYER * real, PLAYER * rival)
         desc.m_08 = (dword)m_id;
         desc.m_38 = (dword)m_screenW;
         desc.m_3C = (dword)m_screenH;
-        m_viewId = (int)m_api->a68(&desc);
-        m_api->a77(2, 0);
-        m_api->a62(1, m_id, 0);
+        m_viewId = (int)m_api->v68(&desc);
+        m_api->v77(2, 0);
+        m_api->v62(1, m_id, 0);
         m_camera.SetAngles(0.7f, 2.97f);
 
-        BRD_ENTITY * leftEnt = m_api->a40(m_modelLeft);
+        BRD_ENTITY * leftEnt = (BRD_ENTITY *)m_api->v40(m_modelLeft);
         if (!leftEnt)
             return 0;
         leftEnt->m_0C |= 0x800;
         m_hookLeft = new CBOARDING_HOOK(leftEnt, m_api, m_service2);
 
-        BRD_ENTITY * rightEnt = m_api->a40(m_modelRight);
+        BRD_ENTITY * rightEnt = (BRD_ENTITY *)m_api->v40(m_modelRight);
         if (!rightEnt)
             return 0;
         rightEnt->m_0C |= 0x800;
@@ -529,9 +529,9 @@ byte CBoarding::InitPlayers(PLAYER * real, PLAYER * rival)
         m_hookRight->v1(pos.m_right1[0], pos.m_right1[1], pos.m_right1[2]);
         m_hookRight->v2(pos.m_right2[0], pos.m_right2[1], pos.m_right2[2]);
 
-        m_texShadow1 = m_api->a35(aShadow, 0, 0);
+        m_texShadow1 = m_api->v35(aShadow, 0, 0);
         (VAPI_EVENT_OF(m_api))(m_api, 14, m_texShadow1, 0, aL, m_modelLeft);
-        m_texShadow2 = m_api->a35(aShadow, 0, 0);
+        m_texShadow2 = m_api->v35(aShadow, 0, 0);
         (VAPI_EVENT_OF(m_api))(m_api, 14, m_texShadow2, 0, aL, m_modelRight);
 
         float leftX = 10.0f;
@@ -576,7 +576,7 @@ byte CBoarding::InitPlayers(PLAYER * real, PLAYER * rival)
             realPower = 1.0f;
         m_ratio = (int)((float)rival->m_518 * rivalPower / realPower);
 
-        m_texBlood = (dword)m_api->a35(aBlood, 16, 0);
+        m_texBlood = (dword)m_api->v35(aBlood, 16, 0);
 
         BRD_VIEW_STATE * view = (BRD_VIEW_STATE *)m_service2->s29();
         if (view)
@@ -616,8 +616,8 @@ byte CBoarding::InitPlayers(PLAYER * real, PLAYER * rival)
                     view->m_14 = 0x3E4CCCCD;
                     view->m_18 = 0x3E99999A;
                 }
-                m_texLight = (dword)m_api->a35(aMakeLight, 10, 0);
-                BRD_ENTITY * lightEnt = m_api->a40(m_modelId);
+                m_texLight = (dword)m_api->v35(aMakeLight, 10, 0);
+                BRD_ENTITY * lightEnt = (BRD_ENTITY *)m_api->v40(m_modelId);
                 if (lightEnt && lightEnt->m_10 >= 0)
                     (VAPI_EVENT_OF(m_api))(m_api, 14, m_texLight, 0, aL_1, lightEnt->m_10);
 
@@ -664,7 +664,7 @@ byte CBoarding::InitPlayers(PLAYER * real, PLAYER * rival)
         m_service2->s30();
         m_introTimer = -1;
         m_ended = 0;
-        m_api->a44(m_id, 1);
+        m_api->v44(m_id, 1);
         m_actorLeft->StartAction(0x3D, 0.0f, 0.4f, 0);
         m_actorRight->StartAction(0x3D, 0.0f, 0.4f, 0);
         m_hookLeft->ToggleSwords(1);
@@ -694,13 +694,13 @@ void CBoarding::Release()
     {
         if (m_api)
         {
-            m_api->a62(0, m_id, 0);
-            m_api->a37(m_modelId);
-            m_api->a37(m_modelLeft);
-            m_api->a37(m_modelRight);
-            m_api->a37(m_texBlood);
-            m_api->a37(m_texLight);
-            m_api->a37(m_texShader);
+            m_api->v62(0, m_id, 0);
+            m_api->v37(m_modelId);
+            m_api->v37(m_modelLeft);
+            m_api->v37(m_modelRight);
+            m_api->v37(m_texBlood);
+            m_api->v37(m_texLight);
+            m_api->v37(m_texShader);
             if (m_light1 >= 0)
                 m_service2->s39(m_light1);
             if (m_light2 >= 0)
@@ -780,7 +780,7 @@ void CBoarding::EndBoarding()
         m_battleOn = 1;
         if (m_ended)
             return;
-        void * dispatch = m_api->a60((void *)-1);
+        void * dispatch = m_api->v60(-1);
         if (!dispatch)
             return;
         if ((PLAYER *)m_50 && m_rival)
@@ -857,7 +857,7 @@ void CBoarding::PlayMovie(char * actionName)
     {
         if (actionName && actionName[0])
         {
-            void * dispatch = m_api->a60((void *)-1);
+            void * dispatch = m_api->v60(-1);
             (VAPI_EVENT_OF(dispatch))(dispatch, 0x323, 0, 0, aS,
                 strlen(actionName) + 1, actionName);
         }

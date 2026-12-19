@@ -15,7 +15,7 @@
 // FUNCTION: Marker 0x10001060 SYMBOL
 // ?f5@Entity@@UAEKKKK@Z
 // FUNCTION: Marker 0x10001070 SYMBOL
-// ?Execute@Entity@@UAEKK@Z
+// ?Realize@Entity@@UAEKK@Z
 // FUNCTION: Marker 0x10001080 SYMBOL
 // ?f4@Entity@@UAEKKK@Z
 // FUNCTION: Marker 0x10001090 SYMBOL

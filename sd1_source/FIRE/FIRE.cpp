@@ -66,7 +66,7 @@ dword FIRE::Init(void * api)
     if (!api)
         return 0;
 
-    m_service = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)api)->v50(2));
+    m_service = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)api)->v50(), 2);
     if (!m_service)
         return 0;
 

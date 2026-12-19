@@ -67,8 +67,8 @@ void SHIP::Move(float ftime)
         wind.y = 0.0f;
         wind.z = 0.7f;
 
-        dword coordId = m_api->s42(aCoordinator, 0);
-        SHIP_COORD * coord = (SHIP_COORD *)(dword)m_api->s40(coordId);
+        dword coordId = m_api->v42(aCoordinator, 0);
+        SHIP_COORD * coord = (SHIP_COORD *)(dword)m_api->v40(coordId);
         if (coord)
         {
             float windSpeed = (float)coord->s11(0);
@@ -105,8 +105,8 @@ void SHIP::Move(float ftime)
             backPoint.z = m_matrix.m32 - m_boxZ * m_matrix.m22;
 
             dword targetIds[3];
-            targetIds[0] = m_api->s42(aIsland, 0);
-            targetIds[1] = m_api->s42(aFort, 0);
+            targetIds[0] = m_api->v42(aIsland, 0);
+            targetIds[1] = m_api->v42(aFort, 0);
             targetIds[2] = (dword)-1;
 
             float scanRange = (m_state.m_speed.z + m_boxZ) * 10.0f;
@@ -189,7 +189,7 @@ void SHIP::Move(float ftime)
             if ((m_state.m_flags & 8u) == 0)
                 m_state.m_sailState = 1.0f;
 
-            SHIP * enemy = (SHIP *)(dword)m_api->s40(m_state.m_enemyId);
+            SHIP * enemy = (SHIP *)(dword)m_api->v40(m_state.m_enemyId);
             CVECTOR enemyTarget;
             if (enemy && (m_state.m_flags & 0x10u) == 0)
             {
@@ -558,7 +558,7 @@ void SHIP::Move(float ftime)
                     {
                         if (m_4748 == 1)
                         {
-                            dword navigatorId = m_api->s42(aNavigator, 0);
+                            dword navigatorId = m_api->v42(aNavigator, 0);
                             srand(GetTickCount());
 
                             CVECTOR navTarget;
@@ -576,7 +576,7 @@ void SHIP::Move(float ftime)
                             }
                             navTarget.y = 0.0f;
 
-                            m_api->s46(2020, navigatorId, m_id, aLss, m_id,
+                            m_api->v46(2020, navigatorId, m_id, aLss, m_id,
                                        12, &navTarget, 12, &m_state.m_pos);
                             m_4748 = 0;
                         }
@@ -591,9 +591,9 @@ void SHIP::Move(float ftime)
                                                        tz * tz);
                         if (targetDist < 3.0f)
                         {
-                            if (m_api->s40(m_state.m_enemyId))
+                            if (m_api->v40(m_state.m_enemyId))
                             {
-                                SHIP * enemyShip = (SHIP *)(dword)m_api->s40(
+                                SHIP * enemyShip = (SHIP *)(dword)m_api->v40(
                                     m_state.m_enemyId);
                                 float sx = enemyShip->m_state.m_pos.x -
                                            m_state.m_pos.x;
@@ -681,7 +681,7 @@ void SHIP::Move(float ftime)
 
             try
             {
-                SHIP * other = (SHIP *)(dword)m_api->s40(m_api->s41(m_08));
+                SHIP * other = (SHIP *)(dword)m_api->v40(m_api->v41(m_08));
                 while (other)
                 {
                     dword otherId = other->m_id;
@@ -905,7 +905,7 @@ void SHIP::Move(float ftime)
                         }
                     }
 
-                    other = (SHIP *)(dword)m_api->s40(m_api->s43());
+                    other = (SHIP *)(dword)m_api->v40(m_api->v43());
                 }
             }
             catch (int e)
@@ -920,7 +920,7 @@ void SHIP::Move(float ftime)
                 throw;
             }
 
-            SHIP * entity = (SHIP *)(dword)m_api->s40(m_state.m_entityId);
+            SHIP * entity = (SHIP *)(dword)m_api->v40(m_state.m_entityId);
             if (entity)
             {
                 float ex = m_state.m_pos.x - entity->m_state.m_pos.x;
@@ -963,7 +963,7 @@ void SHIP::Move(float ftime)
                     else
                         active = false;
 
-                    m_api->s46(21, entry->m_entityId, 0, (char *)"l",
+                    m_api->v46(21, entry->m_entityId, 0, (char *)"l",
                                4098 - (active ? 1 : 0));
                 }
             }
@@ -1284,7 +1284,7 @@ dword SHIP::ProcessMessage(MESSAGE * message)
         {
             SHIP_ENTRY * e = &m_entries[ii];
             if (e->m_type == 202)
-                m_api->s46(0x15, e->m_entityId, m_id, aLf, 4102, value);
+                m_api->v46(0x15, e->m_entityId, m_id, aLf, 4102, value);
         }
 
         if (m_player)
@@ -1323,17 +1323,17 @@ dword SHIP::ProcessMessage(MESSAGE * message)
 
         if (m_4768 != -1)
         {
-            m_api->s46(0x19, (dword)m_4768, sender, aLlFff,
+            m_api->v46(0x19, (dword)m_4768, sender, aLlFff,
                        hitParam0, hitParam4,
                        hitPos.x, hitPos.y, hitPos.z);
         }
 
-        dword explosionId = m_api->s47(0x0E, 0, 0, aSs,
+        dword explosionId = m_api->v47(0x0E, 0, 0, aSs,
                                        12, &hitPos, 12, &dirVec);
-        m_api->s35(aExplosion, 40, explosionId);
+        m_api->v35(aExplosion, 40, explosionId);
 
         SHIP_PLAYER_HOLDER * ownerHolder =
-            (SHIP_PLAYER_HOLDER *)(dword)m_api->s40(ownerEntityId);
+            (SHIP_PLAYER_HOLDER *)(dword)m_api->v40(ownerEntityId);
         PLAYER * ownerPlayer = ownerHolder->m_player;
 
         HitEffect(hitPos.x, hitPos.y, hitPos.z, 0);
@@ -1442,17 +1442,17 @@ dword SHIP::ProcessMessage(MESSAGE * message)
                 }
                 else
                 {
-                    int msgId = (int)m_api->s42(aMessageTermina_1, 0);
+                    int msgId = (int)m_api->v42(aMessageTermina_1, 0);
                     if (msgId >= 0)
                     {
-                        m_api->s46(0x0E, (dword)msgId, 0, aS_2,
+                        m_api->v46(0x0E, (dword)msgId, 0, aS_2,
                                    strlen(m_textDestroy) + 1,
                                    m_textDestroy);
                         if (ownerPlayer->m_profile.m_isPlayer == 1)
                         {
                             sprintf(m_formatBuffer, m_textExp,
                                     player->m_ship.m_hullMax);
-                            m_api->s46(0x0E, (dword)msgId, 0, aS_3,
+                            m_api->v46(0x0E, (dword)msgId, 0, aS_3,
                                        strlen(m_formatBuffer) + 1,
                                        m_formatBuffer);
                         }
@@ -1470,7 +1470,7 @@ dword SHIP::ProcessMessage(MESSAGE * message)
         {
             m_state.m_flags = 18;
             SHIP_ENTITY * enemy =
-                (SHIP_ENTITY *)(dword)m_api->s40(m_state.m_enemyId);
+                (SHIP_ENTITY *)(dword)m_api->v40(m_state.m_enemyId);
             if (enemy)
             {
                 float ex = enemy->m_matrix.m30;
@@ -1529,10 +1529,10 @@ dword SHIP::ProcessMessage(MESSAGE * message)
                 return 0;
 
             SHIP_ENTITY * target =
-                (SHIP_ENTITY *)(dword)m_api->s40(sender);
-            dword fallId = m_api->s35(aFall, 2, 0);
+                (SHIP_ENTITY *)(dword)m_api->v40(sender);
+            dword fallId = m_api->v35(aFall, 2, 0);
             SHIP_ENTITY * fall =
-                (SHIP_ENTITY *)(dword)m_api->s40(fallId);
+                (SHIP_ENTITY *)(dword)m_api->v40(fallId);
             if (!fall)
                 return 0;
 
@@ -1572,11 +1572,11 @@ dword SHIP::ProcessMessage(MESSAGE * message)
 
             float spin = (cz <= 0.0f) ? -0.001f : 0.001f;
 
-            m_api->s46(0x0E, fall->m_field_04, 0, aLfffffff, 260,
+            m_api->v46(0x0E, fall->m_field_04, 0, aLfffffff, 260,
                        (double)velX, (double)0.2f, (double)velZ,
                        0.0, 0.0, (double)spin, 0.5);
-            m_api->s82(target->m_field_04);
-            m_api->s81(target->m_field_04, fall->m_field_04);
+            m_api->v82(target->m_field_04);
+            m_api->v81(target->m_field_04, fall->m_field_04);
 
             target->m_field_0C = 0x812;
             target->m_destX = 0.0f;
@@ -1603,22 +1603,22 @@ dword SHIP::ProcessMessage(MESSAGE * message)
                 if (e->m_type == 200 && e->m_subtype == 220)
                 {
                     SHIP_ENTITY * ent =
-                        (SHIP_ENTITY *)(dword)m_api->s40(e->m_entityId);
+                        (SHIP_ENTITY *)(dword)m_api->v40(e->m_entityId);
                     if (ent)
-                        m_api->s46(0x10005, (dword)m_4774, 0,
+                        m_api->v46(0x10005, (dword)m_4774, 0,
                                    (char *)"l", ent->m_field_10);
-                    m_api->s82(e->m_entityId);
-                    m_api->s37(e->m_entityId);
+                    m_api->v82(e->m_entityId);
+                    m_api->v37(e->m_entityId);
                     e->m_entityId = -1;
                 }
             }
 
             dword groupCount = 0;
-            dword * groupIds = m_api->s85(sender, &groupCount);
+            dword * groupIds = m_api->v85(sender, &groupCount);
             for (dword mm = 0; mm < groupCount; ++mm)
             {
                 SHIP_PLAYER_HOLDER * ent =
-                    (SHIP_PLAYER_HOLDER *)(dword)m_api->s40(groupIds[mm]);
+                    (SHIP_PLAYER_HOLDER *)(dword)m_api->v40(groupIds[mm]);
                 if (ent)
                 {
                     for (int nn = 0; nn < m_entryCount; ++nn)
@@ -1627,7 +1627,7 @@ dword SHIP::ProcessMessage(MESSAGE * message)
                         if (e->m_entityId == (int)groupIds[mm])
                         {
                             if (e->m_type == 202)
-                                m_api->s46(0x15, e->m_entityId, 0,
+                                m_api->v46(0x15, e->m_entityId, 0,
                                            (char *)"l", 4099);
                             e->m_entityId = -1;
                         }
@@ -1642,7 +1642,7 @@ dword SHIP::ProcessMessage(MESSAGE * message)
                 {
                     SHIP_ENTRY * e = &m_entries[i1];
                     if (e->m_type == 202 && e->m_subtype == 5)
-                        m_api->s46(0x15, e->m_entityId, 0,
+                        m_api->v46(0x15, e->m_entityId, 0,
                                    (char *)"l", 4099);
                 }
             }
@@ -1652,7 +1652,7 @@ dword SHIP::ProcessMessage(MESSAGE * message)
                 {
                     SHIP_ENTRY * e = &m_entries[i2];
                     if (e->m_type == 202 && e->m_subtype == 7)
-                        m_api->s46(0x15, e->m_entityId, 0,
+                        m_api->v46(0x15, e->m_entityId, 0,
                                    (char *)"l", 4099);
                 }
             }
@@ -1765,7 +1765,7 @@ dword SHIP::ProcessMessage(MESSAGE * message)
         // 0x667: stop ship sound event.
         if (msgType == 0x667)
         {
-            m_api->s46(31, (dword)m_476C, 0, (char *)0);
+            m_api->v46(31, (dword)m_476C, 0, (char *)0);
             return 1;
         }
 
@@ -1793,7 +1793,7 @@ dword SHIP::ProcessMessage(MESSAGE * message)
                     {
                         SHIP_ENTRY * e = &m_entries[n];
                         if (e->m_type == 202)
-                            m_api->s46(0x15, e->m_entityId, 0, aLs_0,
+                            m_api->v46(0x15, e->m_entityId, 0, aLs_0,
                                        4101, 8, &m_lastDate);
                     }
                 }
@@ -1844,9 +1844,9 @@ dword SHIP::ProcessMessage(MESSAGE * message)
                 return 1;
             case 0:
             {
-                dword islandId = m_api->s42(aIsland_0, 0);
+                dword islandId = m_api->v42(aIsland_0, 0);
                 SHIP_ENTITY * island =
-                    (SHIP_ENTITY *)(dword)m_api->s40(islandId);
+                    (SHIP_ENTITY *)(dword)m_api->v40(islandId);
                 if (island)
                 {
                     float ix = island->m_matrix.m30;
@@ -1933,7 +1933,7 @@ dword SHIP::ProcessMessage(MESSAGE * message)
                     else
                         active = false;
 
-                    m_api->s46(0x15, e->m_entityId, 0, (char *)"l",
+                    m_api->v46(0x15, e->m_entityId, 0, (char *)"l",
                                4098 - (active ? 1 : 0));
                 }
             }
@@ -1968,7 +1968,7 @@ dword SHIP::ProcessMessage(MESSAGE * message)
             // 0xBD2: request / refresh sail state from the coordinator.
             if (msgType == 0xBD2)
             {
-                m_api->s46(0xBD2, (dword)m_4ADC, m_id, (char *)0, 0);
+                m_api->v46(0xBD2, (dword)m_4ADC, m_id, (char *)0, 0);
 
                 if (m_state.m_sailState < 0.1)
                     m_state.m_sailLevel = 0;
@@ -1992,25 +1992,25 @@ dword SHIP::ProcessMessage(MESSAGE * message)
                     else
                         active = false;
 
-                    m_api->s46(0x15, e->m_entityId, 0, (char *)"l",
+                    m_api->v46(0x15, e->m_entityId, 0, (char *)"l",
                                4098 - (active ? 1 : 0));
-                    m_api->s46(0x15, e->m_entityId, 0, (char *)"l", 4103);
+                    m_api->v46(0x15, e->m_entityId, 0, (char *)"l", 4103);
                 }
 
                 if (m_player)
                 {
-                    int id = (int)m_api->s42(aShip, 0);
+                    int id = (int)m_api->v42(aShip, 0);
                     while (id >= 0)
                     {
                         SHIP_PLAYER_HOLDER * holder =
-                            (SHIP_PLAYER_HOLDER *)(dword)m_api->s40((dword)id);
+                            (SHIP_PLAYER_HOLDER *)(dword)m_api->v40((dword)id);
                         if (!_strcmpi(m_state.m_nameA,
                                       holder->m_player->m_profile.m_name))
                             m_state.m_enemyId = (dword)id;
                         if (!_strcmpi(m_state.m_nameB,
                                       holder->m_player->m_profile.m_name))
                             m_state.m_entityId = (dword)id;
-                        id = (int)m_api->s43();
+                        id = (int)m_api->v43();
                     }
                 }
 
@@ -2044,9 +2044,9 @@ dword SHIP::ProcessMessage(MESSAGE * message)
 // Assumed existing context: SHIP.h and the module includes are already present.
 //
 // Required SHIP.h additions/signature fixes for this translation:
-//   SHIP_API::s05(char * name, dword a) -> dword                 (vtable +0x14)
-//   SHIP_API::s41(dword a) -> dword                              (vtable +0xA4)
-//   SHIP_API::s43() already returns dword                         (vtable +0xAC)
+//   VAPI::v05(char * name, dword a) -> dword                 (vtable +0x14)
+//   VAPI::v41(dword a) -> dword                              (vtable +0xA4)
+//   VAPI::v43() already returns dword                         (vtable +0xAC)
 //   SHIP_SERVICE2::s31(CVECTOR * pos, CVECTOR * ang, float * box,
 //                       int * count, dword flags, dword * types) -> void *
 //                                                                 (vtable +0x7C)
@@ -2171,12 +2171,12 @@ void SHIP::OnWave(float value)
     SHIP_BuildBoundsXZ(m_state.m_pos, m_matrix, m_boxX, m_boxZ, shipCorners);
     float savedPosY = m_state.m_pos.y;
 
-    for (int id = (int)m_api->s41(m_08); id != -1; id = (int)m_api->s43())
+    for (int id = (int)m_api->v41(m_08); id != -1; id = (int)m_api->v43())
     {
         if ((dword)id == m_id)
             continue;
 
-        SHIP * other = (SHIP *)(dword)m_api->s40((dword)id);
+        SHIP * other = (SHIP *)(dword)m_api->v40((dword)id);
 
         if (other->m_player->m_ship.m_hullCur <= 0)
             continue;
@@ -2538,8 +2538,8 @@ void SHIP::OnWave(float value)
     // Island / fort triangle collision block.
     // -----------------------------------------------------------------------
     dword typeIds[3];
-    typeIds[0] = m_api->s05(aIsland_1, 0);
-    typeIds[1] = m_api->s05(aFort_0, 0);
+    typeIds[0] = m_api->v05(aIsland_1, 0);
+    typeIds[1] = m_api->v05(aFort_0, 0);
     typeIds[2] = 0xFFFFFFFF;
 
     if (m_player && m_player->m_ship.m_hullCur)
@@ -2569,7 +2569,7 @@ void SHIP::OnWave(float value)
                 for (int i = 0; i < n; ++i)
                 {
                     SHIP_ENTITY * ent = (SHIP_ENTITY *)(dword)
-                        m_api->s40(hits[i].m_entityId);
+                        m_api->v40(hits[i].m_entityId);
 
                     void * verts = 0;
                     void * tris = 0;

@@ -2,7 +2,7 @@
 #include <windows.h>
 #include "MAP.h"
 
-MAP_API * g_api = 0;
+VAPI * g_api = 0;
 MAP_API2D * g_api2d = 0;
 MAP_SOUND * g_api3 = 0;
 MAP_PATH * g_path = 0;
@@ -11,7 +11,7 @@ LOG * g_log = 0;
 VAPI_DISPATCH_OBJECT * g_dispatch = 0;
 MAP_SOUND * g_sound = 0;
 MAP_API2D * g_blitApi2d = 0;
-MAP_API * g_uiApi = 0;
+VAPI * g_uiApi = 0;
 MAP_API2D * g_uiApi2d = 0;
 VAPI_DISPATCH_OBJECT * g_uiDispatch = 0;
 

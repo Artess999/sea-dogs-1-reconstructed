@@ -56,12 +56,12 @@ dword ISLAND::Init(void * api)
     if (!api)
         return 0;
 
-    result = (dword)m_api->v59(m_api->v50(2));
+    result = (dword)m_api->v59(m_api->v50(), 2);
     m_service2 = (SERVICE *)result;
     if (!result)
         return result;
 
-    result = (dword)m_api->v59(m_api->v50(3));
+    result = (dword)m_api->v59(m_api->v50(), 3);
     m_service3 = (SERVICE *)result;
     if (!result)
         return result;
@@ -77,7 +77,7 @@ dword ISLAND::Init(void * api)
 
     srand((unsigned int)((dword)this ^ timeGetTime()));
 
-    result = (dword)((VAPI *)m_api->v60((void *)-1))->v46(
+    result = (dword)((VAPI *)m_api->v60(-1))->v46(
         3013, 0, (dword)-1, 0);
     m_394 = (ISLAND_FORT_DATA *)result;
     m_fortIndex = -1;
@@ -225,7 +225,7 @@ void ISLAND::LoadContext(char * name)
         return;
     }
 
-    VAPI * v4 = (VAPI *)m_api->v60((void *)-1);
+    VAPI * v4 = (VAPI *)m_api->v60(-1);
     v5->m_ptrs.m_94 = (v5->m_ptrs.m_94 & ~0x10u) | 2u;
 
     dword v16[18];
@@ -596,7 +596,7 @@ void ISLAND::FortYouCanEnter()
         }
     }
 
-    VAPI * world = (VAPI *)m_api->v60((void *)-1);
+    VAPI * world = (VAPI *)m_api->v60(-1);
     ISLAND_FORT_DATA * res =
         (ISLAND_FORT_DATA *)world->v46(3013, 0, (dword)-1, 0);
     if (res)
@@ -638,7 +638,7 @@ void ISLAND::FortAssault()
         }
     }
 
-    VAPI * world = (VAPI *)m_api->v60((void *)-1);
+    VAPI * world = (VAPI *)m_api->v60(-1);
     ISLAND_FORT_DATA * res =
         (ISLAND_FORT_DATA *)world->v46(3013, 0, (dword)-1, 0);
     if (res)

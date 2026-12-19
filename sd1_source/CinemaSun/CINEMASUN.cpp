@@ -49,7 +49,7 @@ dword CINEMASUN::Init(void * api)
     g_cinemaSun = this;
     m_active = 0;
     m_api = (VAPI *)api;
-    m_renderer = (SERVICE *)m_api->v59(m_api->v50(2));
+    m_renderer = (SERVICE *)m_api->v59(m_api->v50(), 2);
     m_0C = 1;
     m_dayFlag = 1;
     m_9C = 0.0f;

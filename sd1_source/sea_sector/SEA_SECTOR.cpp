@@ -31,19 +31,19 @@ dword SEA_SECTOR::Init(void * api)
     if (!api)
         return 0;
 
-    m_extra = (void *)m_api->v60((void *)-1);
+    m_extra = (void *)m_api->v60(-1);
 
     if (!m_extra)
         return 0;
 
-    m_service2 = (SERVICE *)m_api->v59(m_api->v50(2));
+    m_service2 = (SERVICE *)m_api->v59(m_api->v50(), 2);
 
     if (!m_service2)
         return 0;
 
     m_service2->v15(0.05f);
 
-    m_service3 = (SERVICE *)m_api->v59(m_api->v50(3));
+    m_service3 = (SERVICE *)m_api->v59(m_api->v50(), 3);
 
     if (!m_service3)
         return 0;
@@ -115,7 +115,7 @@ dword SEA_SECTOR::Init(void * api)
     m_9C = 1;
     m_A0 = 1;
     m_A8 = 0;
-    m_api->v54((dword)m_api->v50(1));
+    m_api->v54((dword)m_api->v50(), 1);
 
     return 1;
 }

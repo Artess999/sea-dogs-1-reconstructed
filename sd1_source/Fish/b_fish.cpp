@@ -31,7 +31,7 @@ dword FISH::Init(void * api)
     if (!api)
         return 0;
 
-    m_renderer = (SERVICE *)m_api->v59(m_api->v50(2));
+    m_renderer = (SERVICE *)m_api->v59(m_api->v50(), 2);
     if (!m_renderer)
         return 0;
 

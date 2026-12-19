@@ -20,7 +20,6 @@ class NAVIGATOR_WORLD;
 class NAVIGATOR_MAP;
 class NAVIGATOR_UI;
 class NAVIGATOR_KEYTABLE;
-class NAVIGATOR_API;
 class NAV_SERVICE2;
 class NAV_SERVICE3;
 struct NAV_ISLAND_TOWN_LIST;
@@ -347,7 +346,7 @@ struct NAV_ISLAND_TOWN_LIST
     NAV_ISLAND_TOWN_ENTRY m_entries[1];           // +0x004
 };
 
-// View of the engine entity objects returned by NAVIGATOR_API::a40.
+// View of the engine entity objects returned by VAPI::v40.
 class NAV_ENTITY_OBJ
 {
 public:
@@ -937,65 +936,6 @@ public:
     virtual void s11(); virtual void s12(); virtual void s13(); virtual void s14();
 };
 
-class NAVIGATOR_API
-{
-public:
-    virtual ~NAVIGATOR_API();
-    virtual void a01(); virtual void a02(); virtual void a03();
-    virtual void a04();
-    virtual dword a05(const char * name, dword a);
-    virtual void a06();
-    virtual void a07(); virtual void a08(); virtual void a09();
-    virtual void a10(); virtual void a11(); virtual void a12();
-    virtual void a13(); virtual void a14(); virtual void a15();
-    virtual void a16(); virtual void a17(); virtual void a18();
-    virtual void a19(); virtual void a20(); virtual void a21();
-    virtual void a22(dword a);
-    virtual void a23(float x0, float y0, float x1, float y1, dword flags);
-    virtual void a24(); virtual void a25(); virtual void a26();
-    virtual void a27(); virtual void a28();
-    virtual dword a29(void * out);
-    virtual void a30(); virtual void a31(); virtual void a32();
-    virtual void a33(); virtual void a34();
-    virtual dword a35(const char * name, dword a, dword b);
-    virtual void a36();
-    virtual dword a37(dword id);
-    virtual dword a38();
-    virtual NAV_ENTITY_DESC *a39(dword index);
-    virtual NAV_ENTITY_OBJ *a40(dword id);
-    virtual void a41();
-    virtual dword a42(const char * name, dword a);
-    virtual void a43(); virtual void a44(); virtual void a45();
-    virtual dword a46(dword cmd, dword a, dword b, const char * fmt, ...);
-    virtual NAV_EVENT_PACKET *a47(dword cmd, dword a, dword b, const char * fmt, ...);
-    virtual void a48(); virtual void a49();
-    virtual void *a50(dword kind);
-    virtual void a51(); virtual void a52(); virtual void a53();
-    virtual void a54(); virtual void a55(); virtual void a56();
-    virtual void a57(); virtual void a58();
-    virtual void *a59(void * src);
-    virtual NAVIGATOR_API *a60(dword a);
-    virtual void a61(); virtual void a62(dword a, dword b, dword c); virtual void a63();
-    virtual dword a64(dword a, dword b, dword c, dword d, dword e);
-    virtual void a65(); virtual void a66(); virtual void a67();
-    virtual void a68(); virtual void a69(); virtual void a70();
-    virtual void a71(); virtual void a72();
-    virtual dword a73(dword a);
-    virtual void a74();
-    virtual dword a75(dword a);
-    virtual void a76();
-    virtual void a77(); virtual void a78(); virtual void a79();
-    virtual void a80(); virtual void a81(); virtual void a82();
-    virtual void a83(dword a);
-    virtual dword a84(dword id, dword a, dword b, dword c);
-    virtual void a85(); virtual void a86();
-    virtual dword a87(const char * name, dword a, dword b);
-    virtual void a88(dword font);
-    virtual void a89(dword font);
-    virtual void a90(); virtual void a91(); virtual void a92();
-    virtual dword a93(const char * text);
-    virtual void a94(dword a, dword b, const char * text);
-};
 
 // The exported entity: 11-slot vtable, 0x7F438 bytes.
 void __stdcall BuildQuad(float a1, float a2, float a3, float a4, NAV_VERTEX * v);
@@ -1047,8 +987,8 @@ public:
     int   UpdateCompassUV(int id, void * unused, float scale);
     int   RotateCompassUV(int id, void * unused);
 
-    NAVIGATOR_API *m_api;             // +0x158
-    NAVIGATOR_API *m_dispatch;        // +0x15C
+    VAPI *m_api;             // +0x158
+    VAPI *m_dispatch;        // +0x15C
     NAV_SERVICE2 *m_service2;         // +0x160
     NAV_SERVICE3 *m_service3;         // +0x164
     NAV_SERVICE1 *m_168;              // +0x168
