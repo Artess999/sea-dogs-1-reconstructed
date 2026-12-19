@@ -1,15 +1,35 @@
-# NAVIGATOR - twenty-fifth pass note (UpdateTargets), reccmp IN PROGRESS
+# NAVIGATOR - twenty-sixth pass note (CheckTargets), reccmp IN PROGRESS
 
 Status: **IN PROGRESS** (closure not yet at the requested 85-90% / 60%+ exact
 target). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 83.39%`, `Progress: 83.39%` (third pass was 77.61%)
-- exact rows: 64 functions, 1 effective match (`UpdateModeText`), 6/6 vtables 100%, `6 functions aligned`
-- 26 module rows remain below 70% (listed individually below)
+- `Accuracy: 83.81%`, `Progress: 83.81%` (third pass was 77.61%)
+- exact rows: 65 functions, 1 effective match (`UpdateModeText`), 6/6 vtables 100%, `6 functions aligned`
+- 25 module rows remain below 70% (listed individually below)
 - `.text` accepted/analysis parity: `0x12340` bytes on both sides
   (reference `.text` `0x1260c`)
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
+
+## Twenty-sixth pass: `NAVIGATOR::CheckTargets` 59.67 -> 100%
+
+Functional identity was checked against live REA Ghidra analysis of
+`0x100088b0` (evidence `ev_44ee53b2d355e5cd1c014d1f61464ed683e03f513a2d74cf774cba13437e10e7`).
+One real value bug was found: the fallback radius stored when the computed
+radius is non-positive is **`1.5f`** (`0x3fc00000`), not `3.0f`. The distance
+predicate is `r*r*1.1f > dx*dx + dz*dz` (written equivalently as
+`dx*dx + dz*dz < r*r*1.1f` to get the reference `fcompp`/`test ah,0x41`
+sequence).
+
+The rest was VC6 layout. Direct `m_map.m_targets[index]` field expressions in
+both loops (instead of record-pointer locals) reproduce the reference pointer
+bases and loop layout: first loop `lea esi,[edi+0x73148]`, second loop
+`lea ecx,[edi+0x73134]` with the reference `jl` backedge and return-1/return-0
+tails. Declaration order `count, px, pz, scale` and a `for` loop in the second
+pass give the reference startup schedule (`fmul`/`fstp` placement).
+
+`NAVIGATOR::CheckTargets` is **100.00%**; module measured **83.81% / 83.81%**,
+`.text` parity `0x12340`, `datacmp` 362 variables / 0 issues, `verexp` empty.
 
 ## Twenty-fifth pass: `NAVIGATOR::UpdateTargets` 62.30 -> 78.14%
 
@@ -659,7 +679,8 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 - `NAVIGATOR_MAP::MarkPath`: replaced by the clean direct-index loop (no
   pointer locals) 18.2% -> 30.8%; remains register-allocation residue.
 - `CheckTargets`: rewritten with pointer loops and separate px/pz/scale locals
-  matching the reference; 54.1% -> 59.7% (logic unchanged, verified).
+  matching the reference; 54.1% -> 59.7% (logic later fixed and closed to
+  **100%**, see twenty-sixth pass).
 - `NavParseInt/Float`: retained clean duplicate-return form (65.22%); reference
   uses goto LABEL_8 to share the tail parse block; goto is not allowed here.
   `NavParseInt` later reached **100%** with the `for (;;)` form (twenty-second
@@ -676,7 +697,7 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   `NAV_CLOCK::NAV_CLOCK` 79.0%, `InitMapTexture` 80.7% remained unchanged
   (>70%, source/register residue only).
 
-## Remaining rows below 70% (RTM, 26 rows)
+## Remaining rows below 70% (RTM, 25 rows)
 
 | Address | Row | Score | Concrete verification / residue |
 |---|---|---:|---|
@@ -705,7 +726,6 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 | 0x10001ad0 | `NAVIGATOR::Init` | 55.84 | Services/keytable/world load/state/texture/font/panel/command setup calls and fields present; stack/local/float form differs. Unresolved. |
 | 0x1000b920 | `NAVIGATOR_MAP::BuildPath` | 57.65 | StepDir/NextDir loop, checks, temp/path writes, 2048 cap and count present. Register assignment of start/loop vars differs. |
 | 0x10006510 | `NAVIGATOR::UpdateCompass` | 57.71 | Float angle constants/vertex init/tri draw/track scan/atan2/normalize/sound all present. Reference frame 0x220 vs ours 0x74 (large local reference block); unresolved stack/source form. |
-| 0x100088b0 | `NAVIGATOR::CheckTargets` | 59.67 | Rewritten with pointer loops; target radius/cache update and distance test `r*r*1.1 > d2` verified identical. Register/local residue. |
 
 ## Above-70 residues worth noting
 
@@ -733,6 +753,7 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   `NAVIGATOR::SelectAmmo` **100%** (twenty-first pass);
   `NAVIGATOR::SendTargetEvent` **100%** (twenty-fourth pass);
   `NAVIGATOR::UpdateTargets` **78.14%** (twenty-fifth pass, register/frame residue);
+  `NAVIGATOR::CheckTargets` **100%** (twenty-sixth pass);
   `NAVIGATOR::LoadMap` **98.11%** (nineteenth pass, compiler-tie residue).
 
 ## ReduceMip investigation (source-form / loop-optimizer residue)

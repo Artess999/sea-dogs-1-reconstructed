@@ -1408,45 +1408,35 @@ int NAVIGATOR::CheckTargets(int a2, NAV_VEC3 * pos)
     int v4 = 0;
     if (m_map.m_targetCount > 0)
     {
-        NAV_TARGET_RECORD * p = m_map.m_targets;
         do
         {
-            NAV_ENTITY_OBJ * e = m_api->a40((dword)p->id);
+            NAV_ENTITY_OBJ * e = m_api->a40((dword)m_map.m_targets[v4].id);
             if (e)
             {
-                float radius = e->m_radius + e->m_radius;
-                p->m_14 = e->m_worldX;
-                p->m_18 = e->m_worldZ;
-                p->m_74 = radius;
-                if (radius <= 0.0f)
-                    p->m_74 = 3.0f;
+                m_map.m_targets[v4].m_14 = e->m_worldX;
+                m_map.m_targets[v4].m_18 = e->m_worldZ;
+                m_map.m_targets[v4].m_74 = e->m_radius + e->m_radius;
+                if (m_map.m_targets[v4].m_74 <= 0.0f)
+                    m_map.m_targets[v4].m_74 = 1.5f;
             }
             ++v4;
-            ++p;
         }
         while (v4 < m_map.m_targetCount);
     }
     int count = m_map.m_targetCount;
-    if (count <= 0)
-        return 1;
-    float scale = flt_10015088 * 0.5f;
     float px = pos->x;
     float pz = pos->z;
-    int i = 0;
-    NAV_TARGET_RECORD * p = m_map.m_targets;
-    do
+    float scale = flt_10015088 * 0.5f;
+    for (int i = 0; i < count; ++i)
     {
-        if (p->id != a2 && p->id != m_map.m_fortId)
+        if (m_map.m_targets[i].id != a2 && m_map.m_targets[i].id != m_map.m_fortId)
         {
-            float dx = px - p->m_14;
-            float dz = pz - p->m_18;
-            float r = scale + p->m_74;
-            if (r * r * 1.1f > dx * dx + dz * dz)
+            float dz = pz - m_map.m_targets[i].m_18;
+            float dx = px - m_map.m_targets[i].m_14;
+            float r = scale + m_map.m_targets[i].m_74;
+            if (dx * dx + dz * dz < r * r * 1.1f)
                 return 0;
         }
-        ++i;
-        ++p;
     }
-    while (i < count);
     return 1;
 }
