@@ -14,13 +14,12 @@ NAVIGATOR_MAP::NAVIGATOR_MAP()
 
 int NAVIGATOR_MAP::InitMap(byte * grid, int w, int h)
 {
-    int result = (int)grid;
-    m_width = w;
     m_grid = grid;
+    m_width = w;
     m_height = h;
     if (grid)
         m_valid = 1;
-    return result;
+    return (int)grid;
 }
 
 NAV_POINT * __stdcall NextDir(NAV_POINT * out, NAV_POINT * a, NAV_POINT * b,

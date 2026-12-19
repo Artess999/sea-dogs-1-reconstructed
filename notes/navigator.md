@@ -1,15 +1,30 @@
-# NAVIGATOR - seventeenth pass note (RemoveTarget), reccmp IN PROGRESS
+# NAVIGATOR - eighteenth pass note (InitMap), reccmp IN PROGRESS
 
 Status: **IN PROGRESS** (closure not yet at the requested 85-90% / 60%+ exact
 target). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 80.79%`, `Progress: 80.79%` (third pass was 77.61%)
-- exact rows: 58 functions, 1 effective match (`UpdateModeText`), 6/6 vtables 100%, `6 functions aligned`
+- `Accuracy: 81.10%`, `Progress: 81.10%` (third pass was 77.61%)
+- exact rows: 59 functions, 1 effective match (`UpdateModeText`), 6/6 vtables 100%, `6 functions aligned`
 - 33 module rows remain below 70% (listed individually below)
 - `.text` accepted/analysis parity: `0x123d0` bytes on both sides
   (reference `.text` `0x1260c`)
 - no compiler warnings
+
+## Eighteenth pass: `NAVIGATOR_MAP::InitMap` 70.00 -> 100%
+
+Functional identity was checked against live REA Ghidra analysis of
+`0x1000b520` (evidence `ev_aa1b75c192e9da2431c8529cea1468d2243cb3150d380b3a0ccd8c421e8bbf0a`):
+the field offsets (`m_valid` at `+0`, `m_grid` at `+4`, `m_width` at `+8`,
+`m_height` at `+0xC`), conditional valid flag and return of `grid` already
+matched the reference. Only the load/store schedule and register roles
+differed.
+
+Moving the `m_grid` assignment before `m_width`/`m_height` and returning
+`(int)grid` directly instead of a local `result` reproduces the reference
+body exactly: `w` in `edx`, `grid` in `eax`, width store, height load,
+`test eax,eax`, grid/height stores, conditional `mov [ecx],1`, `ret 0xC`.
+`NAVIGATOR_MAP::InitMap` is **100.00%**; module measured **81.10% / 81.10%**.
 
 ## Seventeenth pass: `NAVIGATOR::RemoveTarget` 70.51 -> 100%
 
@@ -498,7 +513,8 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   `NAV_CLOCK::NAV_CLOCK` **100%** (thirteenth pass);
   `NAVIGATOR::BuildMapMask` **100%** (fourteenth pass);
   `NAVIGATOR::CanTarget` **100%** (sixteenth pass);
-  `NAVIGATOR::RemoveTarget` **100%** (seventeenth pass).
+  `NAVIGATOR::RemoveTarget` **100%** (seventeenth pass);
+  `NAVIGATOR_MAP::InitMap` **100%** (eighteenth pass).
 
 ## ReduceMip investigation (source-form / loop-optimizer residue)
 
