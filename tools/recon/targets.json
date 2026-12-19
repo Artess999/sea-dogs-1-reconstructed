@@ -148,7 +148,7 @@
       "/Gy",
       "/Ow"
     ],
-    "ldflags": []
+    "ldflags": ["/INCLUDE:__allshl"]
   },
   "cam_twn": {
     "kind": "dll",
@@ -178,7 +178,7 @@
     ],
     "libs": [],
     "cflags": ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob1", "/Gs", "/Gy", "/Ow"],
-    "ldflags": []
+    "ldflags": ["/INCLUDE:__iob", "/INCLUDE:__freebuf", "/INCLUDE:_calloc", "/INCLUDE:__close", "/INCLUDE:__fcloseall", "/INCLUDE:__commit", "/INCLUDE:__dosmaperr", "/INCLUDE:_fclose", "/INCLUDE:_fflush", "/INCLUDE:__ftol", "/INCLUDE:__allmul", "/INCLUDE:__allshl", "/INCLUDE:__lseek", "/INCLUDE:__stricmp", "/INCLUDE:__aulldiv", "/INCLUDE:__aullrem", "/INCLUDE:__write"]
   },
   "CANCLOUDS": {
     "kind": "dll",
@@ -1312,7 +1312,7 @@
     ],
     "libs": [],
     "cflags": ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob2", "/Gs", "/Gy", "/Ow"],
-    "ldflags": []
+    "ldflags": ["/INCLUDE:__allmul", "/INCLUDE:__allshl"]
   },
   "STATUS": {
     "kind": "dll",

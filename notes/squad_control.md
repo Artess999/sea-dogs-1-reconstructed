@@ -13,7 +13,7 @@ reccmp closure not reached).
 | `datacmp --all --verbose` | **137 variables, 0 issues** |
 | `verexp` | empty |
 | vtables | **3 / 3, 100%** (`SQC_IDF`, `Entity`, `SQUAD_CONTROL`) |
-| `.text` parity | accepted == analysis **0xc00a bytes** (`build_debug_vc6.py`) |
+| `.text` parity | accepted == analysis **0xc06a bytes** (`build_debug_vc6.py`) |
 | toolchain | VS6 SP3 `C2` 12.00.8447 (`0x0b/8447` module objects 11/11); CRT RTM `0x0a/8168`; `/ML`; fingerprint **LIB-DIFF** (benign CRT closure, ref-only product 12 build 7291) |
 | target flags | `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]` in `tools/recon/targets.json` |
 
@@ -146,3 +146,7 @@ Catalogue review note: `ref_inventory --check-catalogue` reports one extra
 marker on a library body, `0x100076d7` (`DllEntryPoint` / our
 `__DllMainCRTStartup@12`), matching the CRT startup marker convention used by
 other modules; `--nolib` excludes it, so `function_count` is the reference 84.
+
+## Missing LIBC members closed (2026-12-19)
+
+`tools/recon/targets.json` adds `/INCLUDE:__allmul` and `/INCLUDE:__allshl`, restoring the reference `LIBC.LIB` members `llmul.obj` and `llshl.obj`. The missing-code scan is clean (no ref-only or ours-only code members), imports are identical to the reference, and `.text` parity is `0xc06a` accepted/analysis (reference `.text` `0xc43a`). Metrics are unchanged: `reccmp --nolib` 84.63% (PS5.1 order; 84.78% in PS7 order) with 84/84 Implemented, `datacmp` 137 variables / 0 issues, all 3 vtables 100%, `verexp` empty. Remaining Rich differences are `0xc1c7b` AliasObj and closure counts (`0x10000 55/54`, `0xa1fe8 69/59`, `0xb20ff 11/18`); no missing library code remains.

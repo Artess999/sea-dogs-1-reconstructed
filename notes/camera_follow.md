@@ -18,12 +18,12 @@ compiler/source-shape residues, none with missing logic or a missing call.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **87.69%**, Progress **87.69%**, Implemented **100.00% (21 / 21)** |
+| `reccmp --nolib` | Accuracy **87.70%**, Progress **87.70%**, Implemented **100.00% (21 / 21)** |
 | exact rows | 16/21 functions at 1.0 + `CVECTOR::CVECTOR` + 3 vtables at 100%; open rows: `CAMERA_FOLLOW::Realize` 22.74, `f5` 49.44, `ProcessMessage(MESSAGE*)` 39.14, `Move` 33.52, `trace` 96.69 |
-| `datacmp --all --verbose` | **27 variables, 0 issues**, all MATCH: 5 function-name strings, 20 `.data` strings (including dead `g_llE`), `g_log`, `g_eventData`; module `.data` block bytes and zero BSS pair match |
+| `datacmp --all --verbose` | **28 variables, 0 issues**, all MATCH: 5 function-name strings, 20 `.data` strings (including dead `g_llE`), `g_log`, `g_eventData`; module `.data` block bytes and zero BSS pair match |
 | `verexp` | empty (0 lines, exit 0) |
 | `vtable` | **3 tables, 100%**: `CAMERA_FOLLOW_BASE` `0x1000c0d0`, `Entity` `0x1000c0fc`, `CAMERA_FOLLOW` `0x1000c218` |
-| `.text` | reference `0xae4a`; accepted and analysis builds both **`0x99ca`**; `build_debug_vc6.py --target CAMERA_FOLLOW` reports `.text 0x99ca bytes on both sides` |
+| `.text` | reference `0xae4a`; accepted and analysis builds both **`0xa35a`**; `build_debug_vc6.py --target CAMERA_FOLLOW` reports `.text 0xa35a bytes on both sides` |
 | toolchain | VS6 **SP3** (`0x0b/8447` module objects x4 = **4 TUs**) + RTM `VC98\LIB`, `/ML`, `/GX-`; `CL.EXE` 12.00.8168, `C1`/`C1XX` 12.00.8472, `C2` 12.00.8447, `LINK` 6.00.8447; fingerprint `LIB-DIFF` (all four `0x0b20ff` module objects match; one ref-only CRT closure entry `0xc1c7b`) |
 | target flags | `tools/recon/targets.json` CAMERA_FOLLOW row unchanged: `["/Od","/Og","/Oi","/Ot","/Oy","/Ob1","/Gs","/Gy","/Ow"]` |
 | annotations lint / catalogue | clean; `ref_inventory --check-catalogue`: `module bodies: 21, marked: 34`, no missing module body |
@@ -137,6 +137,10 @@ No reference call, handler or field write is missing.
   starts; code spans `0x10007245` and `0x10009385` are CRT outside the module
   range; all other spans are CRT/library.
 - `.data`/`.rdata` string constants and float constants remain in reference
-  order; `datacmp --all --verbose` confirms 27/27 MATCH and 0 issues.
+  order; `datacmp --all --verbose` confirms 28/28 MATCH and 0 issues.
 - `tools/recon/annotations_lint.py reccmp\annotations\CAMERA_FOLLOW.cpp` is
   clean.
+
+## Missing LIBC closure closed (2026-12-19)
+
+`tools/recon/targets.json` adds `/INCLUDE:` roots for the missing `LIBC.LIB` chain: `__iob`, `__freebuf`, `_calloc`, `__close`, `__fcloseall`, `__commit`, `__dosmaperr`, `_fclose`, `_fflush`, `__ftol`, `__allmul`, `__allshl`, `__lseek`, `__stricmp`, `__aulldiv`, `__aullrem`, `__write`. The restored members are `_file.obj`, `_freebuf.obj`, `calloc.obj`, `close.obj`, `closeall.obj`, `commit.obj`, `dosmap.obj`, `fclose.obj`, `fflush.obj`, `ftol.obj`, `llmul.obj`, `llshl.obj`, `lseek.obj`, `osfinfo.obj` (its referenced COMDATs pulled transitively), `stricmp.obj`, `ulldiv.obj`, `ullrem.obj`, `write.obj`. `KERNEL32` imports now match the reference (`CloseHandle`, `FlushFileBuffers`, `GetLastError`, `SetFilePointer`, `SetStdHandle` restored); the missing-code scan is clean. ICF survivor selection changed with the CRT members, so markers `0x10001070` (`Entity::ProcessMessage`) now use `?LoadState@Entity@@UAEKK@Z` and `0x10001090` (`Entity::`scalar deleting destructor'`) uses `??_GCAMERA_FOLLOW_BASE@@UAEPAXI@Z`; all 21 rows and all 3 vtables are restored. Final `.text` is `0xa35a` accepted/analysis vs reference `0xae4a`; `reccmp --nolib` 87.70% / 87.70% with 21/21 Implemented, `datacmp` 28 variables / 0 issues, vtables 3/3 100%, `verexp` empty. Remaining Rich differences are `0xc1c7b` AliasObj and closure counts (`0x10000 52/49`, `0xa1fe8 71/58`); no missing library code or imports remain.
