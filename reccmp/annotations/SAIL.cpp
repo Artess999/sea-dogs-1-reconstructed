@@ -272,6 +272,9 @@
 // FUNCTION: SAIL 0x10007fd3 SYMBOL
 // __purecall
 
+// FUNCTION: SAIL 0x1000cbc6 SYMBOL
+// ??_Eifstream@@UAEPAXI@Z
+
 // FUNCTION: SAIL 0x1000cca8 SYMBOL
 // ??1ifstream@@UAE@XZ
 
@@ -739,9 +742,6 @@
 // LIBRARY: SAIL 0x1000cb97 SYMBOL
 // ?init@ios@@IAEXPAVstreambuf@@@Z
 
-// LIBRARY: SAIL 0x1000cbc6 SYMBOL
-// sub_1000CBC6
-
 // LIBRARY: SAIL 0x1000cbf1 SYMBOL
 // ??0ifstream@@QAE@PBDHH@Z
 
@@ -1056,6 +1056,27 @@
 
 // Module globals (.data).
 
+// GLOBAL: SAIL 0x10010270
+char g_map32[32];
+
+// GLOBAL: SAIL 0x10010290
+char g_group32[32];
+
+// GLOBAL: SAIL 0x100102b0
+char g_group8Map[8];
+
+// GLOBAL: SAIL 0x100102b8
+char g_group8[8];
+
+// GLOBAL: SAIL 0x10010350
+char g_map16[16];
+
+// GLOBAL: SAIL 0x10010360
+char g_group16[16];
+
+// GLOBAL: SAIL 0x100108c8
+// filebuf::openprot
+
 // GLOBAL: SAIL 0x10012040
 char * g_months[12];
 
@@ -1119,6 +1140,24 @@ char g_sailcloth[10];
 // GLOBAL: SAIL 0x10012130
 char g_resourceDesc[15];
 
+// GLOBAL: SAIL 0x10012ec4
+char g_noise[16384];
+
+// GLOBAL: SAIL 0x10016ec4
+unsigned long g_noiseIndex;
+
+// GLOBAL: SAIL 0x10016ec8
+float g_colorScale[25];
+
+// GLOBAL: SAIL 0x10016f2c
+unsigned char g_scaleReady;
+
+// GLOBAL: SAIL 0x10016f30
+float g_colorScaleLod1[15];
+
+// GLOBAL: SAIL 0x10016f6c
+unsigned char g_scaleReadyLod1;
+
 // Vtables.
 
 // VTABLE: SAIL 0x100100d0
@@ -1144,3 +1183,6 @@ class SAIL_MESH_LOD1 {};
 
 // VTABLE: SAIL 0x100103a4
 class SAIL_MESH_LOD1_LOW {};
+
+// VTABLE: SAIL 0x100108ac
+class ifstream {};
