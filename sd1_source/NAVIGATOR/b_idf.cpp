@@ -165,22 +165,20 @@ int NAVIGATOR_IDF::FindKey(const char * key)
 {
     if (!m_keys)
         return -1;
-    int v4 = 0;
-    int v5 = 0;
-    char c = key[0];
-    for (; c; ++v5)
+
+    int hash = 0;
+    int i = 0;
+    while (key[i])
     {
-        v4 += c;
-        v4 += v4 << v5;
-        c = key[v5 + 1];
+        hash += key[i];
+        hash += hash << i;
+        ++i;
     }
-    int count = m_recordCount;
-    if (count <= 0)
-        return -1;
-    for (int result = 0; result < count; ++result)
+
+    for (int j = 0; j < m_recordCount; ++j)
     {
-        if ((dword)v4 == m_keys[result])
-            return result;
+        if (hash == (int)m_keys[j])
+            return j;
     }
     return -1;
 }

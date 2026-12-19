@@ -4,8 +4,8 @@ Status: **IN PROGRESS** (closure not yet at the requested 85-90% / 60%+ exact
 target). Current RTM measurement:
 
 - `Implemented: 100.00% (96/96)`
-- `Accuracy: 78.05%`, `Progress: 78.05%` (third pass was 77.61%)
-- exact rows: 46 functions, 6/6 vtables 100%, `6 functions aligned`
+- `Accuracy: 78.13%`, `Progress: 78.13%` (third pass was 77.61%)
+- exact rows: 47 functions, 6/6 vtables 100%, `6 functions aligned`
 - 33 module rows remain below 70% (listed individually below)
 - `.text` accepted/analysis parity: `0x12440` bytes on both sides
   (reference `.text` `0x1260c`)
@@ -52,6 +52,29 @@ shared tail comes from c2 keeping one block per source return label (see
 common-tail sinking that operates on distinct return blocks, which is why
 separate `return 0` statements do not merge once the register holds the zero).
 `NAVIGATOR_IDF::Open` is now **100%** (`71/71` instructions).
+
+## Sixth pass: `NAVIGATOR_IDF::FindKey` 92.31 -> 100%
+
+The reference body is byte-identical to `DT_IDF::FindRecord` and
+`INTRO_IDF::FindRecord` (81 bytes, both 100%). Its source shape is the plain
+string hash loop plus a single counted loop:
+
+```cpp
+if (!m_keys) return -1;
+int hash = 0;
+int i = 0;
+while (key[i]) { hash += key[i]; hash += hash << i; ++i; }
+for (int j = 0; j < m_recordCount; ++j)
+    if (hash == (int)m_keys[j]) return j;
+return -1;
+```
+
+Our earlier form carried a separate `if (count <= 0) return -1;` guard, which
+scheduled `xor eax,eax` (the loop counter) after the `test esi,esi; jle` check,
+and pre-loaded the next byte with `key[v5 + 1]` giving `[esi+ecx+1]` instead of
+the reference `[ecx+esi+1]` (the `while (key[i])` lowering in VC6 pre-loads
+`key[i+1]` with the index as base). Switching to the sibling form fixes both:
+`NAVIGATOR_IDF::FindKey` is **100%** (`38/38` instructions).
 
 ## Third pass (kept for reference)
 
@@ -199,7 +222,8 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 - `NAVIGATOR::RotateCompassUV`, `UpdateCompassUV`, `BuildQuad`, `BuildQuadColor`: 100%; `BuildQuadU`/`BuildQuadU2`/`BuildQuadRot` ~95%.
 - `NAVIGATOR_WORLD::NAVIGATOR_WORLD` and `NAVIGATOR_WORLD::~NAVIGATOR_WORLD`
   **100%** after the composition change (fourth pass);
-  `NAVIGATOR_IDF::Open` **100%** (fifth pass); `NAVIGATOR::~NAVIGATOR` 90.00%;
+  `NAVIGATOR_IDF::Open` **100%** (fifth pass); `NAVIGATOR_IDF::FindKey` **100%**
+  (sixth pass); `NAVIGATOR::~NAVIGATOR` 90.00%;
   `NAVIGATOR_WORLD::RandomShip` 89.26%; `NAV_CLOCK::NAV_CLOCK` 79.01%;
   `NAVIGATOR::ReduceMip` 76.84%; `NAVIGATOR::UpdateModeText` 75.11%;
   `NAVIGATOR::InitMapTexture` 80.68%; `GetItemCount` 84.34%; `GetSkill` 80.00%.
