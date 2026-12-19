@@ -4,8 +4,8 @@ Status: **IN PROGRESS** (closure not yet at the requested 85-90% / 60%+ exact
 target). Current RTM measurement:
 
 - `Implemented: 100.00% (96/96)`
-- `Accuracy: 77.99%`, `Progress: 77.99%` (third pass was 77.61%)
-- exact rows: 45 functions, 6/6 vtables 100%, `6 functions aligned`
+- `Accuracy: 78.05%`, `Progress: 78.05%` (third pass was 77.61%)
+- exact rows: 46 functions, 6/6 vtables 100%, `6 functions aligned`
 - 33 module rows remain below 70% (listed individually below)
 - `.text` accepted/analysis parity: `0x12440` bytes on both sides
   (reference `.text` `0x1260c`)
@@ -33,6 +33,25 @@ our PDB's names (AGENTS.md folded-name rule): `0x10001050` `?ProcessMessage@Enti
 `??_GNAVIGATOR_BASE@@UAEPAXI@Z`, and `0x10009CF0` `??1NAVIGATOR_WORLD@@UAE@XZ`
 -> `??1NAVIGATOR_WORLD@@QAE@XZ`. All 6 vtables return to 100% and all 96 rows
 match.
+
+## Fifth pass: `NAVIGATOR_IDF::Open` 94.44 -> 100%
+
+The only differing block was the second `if (!h) return 0;`: the reference has
+`test eax,eax; je <shared fail tail>` (the tail is `pop edi; xor eax,eax;
+pop ebx; ret 4` and is also the fall-through of the `ReadFile` check), while
+our source emitted a separate inline `jne +5; pop edi; pop ebx; ret 4` and
+elided the `xor` because `eax` was still the zero test operand. The reference
+shape is the standard C error-exit “goto” block: both the null-handle check
+and the `ReadFile` check jump to one `fail: return 0;` label, which VC6 keeps
+as a single shared return block with the explicit `xor eax,eax` constant
+return; the `LoadIndex` failure stays a direct `return 0` (inline epilogue, no
+`xor`), matching the reference. This is the same form already used by
+`TARGET_IDF::Open` (100%) and `WSPOPUP_IDF::Open` (100%); compiler-side, the
+shared tail comes from c2 keeping one block per source return label (see
+`postopt/sink_common_tail_pair.c` / `sink_common_tails_of_label.c` for the
+common-tail sinking that operates on distinct return blocks, which is why
+separate `return 0` statements do not merge once the register holds the zero).
+`NAVIGATOR_IDF::Open` is now **100%** (`71/71` instructions).
 
 ## Third pass (kept for reference)
 
@@ -180,7 +199,7 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 - `NAVIGATOR::RotateCompassUV`, `UpdateCompassUV`, `BuildQuad`, `BuildQuadColor`: 100%; `BuildQuadU`/`BuildQuadU2`/`BuildQuadRot` ~95%.
 - `NAVIGATOR_WORLD::NAVIGATOR_WORLD` and `NAVIGATOR_WORLD::~NAVIGATOR_WORLD`
   **100%** after the composition change (fourth pass);
-  `NAVIGATOR_IDF::Open` 94.44%; `NAVIGATOR::~NAVIGATOR` 90.00%;
+  `NAVIGATOR_IDF::Open` **100%** (fifth pass); `NAVIGATOR::~NAVIGATOR` 90.00%;
   `NAVIGATOR_WORLD::RandomShip` 89.26%; `NAV_CLOCK::NAV_CLOCK` 79.01%;
   `NAVIGATOR::ReduceMip` 76.84%; `NAVIGATOR::UpdateModeText` 75.11%;
   `NAVIGATOR::InitMapTexture` 80.68%; `GetItemCount` 84.34%; `GetSkill` 80.00%.
