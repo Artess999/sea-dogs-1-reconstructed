@@ -74,7 +74,7 @@
 // ?SHIP_FindDelimiter@@YIPBDPBD0@Z
 
 // LIBRARY: SHIP 0x10002ce0 SYMBOL
-// nullsub_1
+// ??1SHIP_PATH@@QAE@XZ
 
 // FUNCTION: SHIP 0x10002cf0 SYMBOL
 // ??0SHIP_PATH@@QAE@PBD00@Z
@@ -296,7 +296,7 @@
 // _strncat
 
 // LIBRARY: SHIP 0x10010b40 SYMBOL
-// __alloca_probe
+// __chkstk
 
 // LIBRARY: SHIP 0x10010b70 SYMBOL
 // __ftol
@@ -1703,6 +1703,9 @@ char byte_1001E99C[4];
 
 // GLOBAL: SHIP 0x1001e9a0
 char byte_1001E9A0[4];
+
+// GLOBAL: SHIP 0x1001bc70
+void * _TI2PAD;
 
 // Vtables.
 
