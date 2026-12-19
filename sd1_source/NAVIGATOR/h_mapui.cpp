@@ -7,16 +7,16 @@
 #include "NAVIGATOR_data.h"
 
 static const double NAV_TWO_PI = 6.283185307179586;
-static const double NAV_HALF_PI = 1.570796326794897;
+static const double NAV_HALF_PI = 1.5707963267948966;
 static const double NAV_3HALF_PI = 4.71238898038469;
 static const double NAV_PI = 3.141592653589793;
 
 static double NavNormalizeAngle(double a)
 {
     if (a >= NAV_TWO_PI)
-        a -= (double)(int)(2 * (__int64)(a * 0.1591549430918953)) * NAV_PI;
+        a -= (double)(int)(2 * (__int64)(a * 0.15915494309189535)) * NAV_PI;
     if (a < 0.0)
-        a = (double)(int)(-2 * (__int64)(a * 0.1591549430918953)) * NAV_PI + a + NAV_TWO_PI;
+        a = (double)(int)(-2 * (__int64)(a * 0.15915494309189535)) * NAV_PI + a + NAV_TWO_PI;
     return a;
 }
 
@@ -29,13 +29,13 @@ void NAVIGATOR::UpdateCompass()
     m_service2->s27(19, 2);
     m_service2->s27(20, 2);
 
-    NAV_VERTEX tri[3];
+    NAV_VERTEX tri[16];
     for (int i = 0; i < 3; ++i)
     {
-        tri[i].z = 0.0f;
-        tri[i].rhw = 0.5f;
         tri[i].color = 0x00FFFFFF;
         tri[i].color2 = 0xFF000000;
+        tri[i].rhw = 0.5f;
+        tri[i].z = 0.0f;
         tri[i].u = 0.0f;
         tri[i].v = 0.0f;
     }
@@ -43,22 +43,24 @@ void NAVIGATOR::UpdateCompass()
     float v28 = (float)m_map.m_compassCenterX;
     float v30 = (float)m_map.m_compassCenterY;
     float v6 = m_ui.m_compassAngle - 1.0471976f;
-    float v27 = v6 + 0.034906585f;
-    float v24 = (float)(cos(v27) * 63.0 + v28);
-    float v25 = (float)(sin(v27) * 63.0 + v30);
+    float v27;
+    float v24 = (float)(cos(v6 + 0.034906585f) * 63.0 + v28);
+    float v25 = (float)(sin(v6 + 0.034906585f) * 63.0 + v30);
     int v5 = 0;
     do
     {
-        v27 = v6 + 0.034906585f;
-        tri[0].x = v28;
-        tri[0].y = v30;
+        double v7 = v6 + 0.034906585f;
+        v27 = v7;
         tri[1].x = v24;
         tri[1].y = v25;
         int c = v5 / 30;
         int color = ((c | (c << 8)) << 8) | c;
+        tri[0].x = v28;
+        tri[0].y = v30;
+        tri[0].color = color;
         tri[1].color = color;
         tri[2].color = color;
-        v24 = (float)(cos(v27) * 63.0 + v28);
+        v24 = (float)(cos(v7) * 63.0 + v28);
         v25 = (float)(sin(v27) * 63.0 + v30);
         tri[2].x = v24;
         tri[2].y = v25;
@@ -68,61 +70,60 @@ void NAVIGATOR::UpdateCompass()
     }
     while (v5 < 7650);
 
-    double v9 = m_ui.m_compassAngle + 0.10471976;
+    float v9 = m_ui.m_compassAngle + 0.10471976f;
     if (v9 >= 6.283185307179586)
-        v9 -= (double)(int)(2 * (__int64)(v9 * 0.1591549430918953)) * 3.141592653589793;
-    if (v9 < 0.0)
-        v9 = (double)(int)(-2 * (__int64)(v9 * 0.1591549430918953)) * 3.141592653589793 + v9 + 6.283185307179586;
+        v9 -= (double)(int)(2 * (__int64)(v9 * 0.15915494309189535)) * 3.141592653589793;
+    if (v9 < 0.0f)
+        v9 = v9 + (double)(int)(-2 * (__int64)(v9 * 0.15915494309189535)) * 3.141592653589793 + 6.283185307179586;
     int currentId = m_map.m_currentId;
     m_ui.m_compassAngle = (float)v9;
     NAV_ENTITY_OBJ * ent = m_api->a40(currentId);
     if (ent)
     {
-        float v29 = ent->m_angle;
         float v26 = ent->m_screenX;
         float v31 = ent->m_screenZ;
+        float v29 = ent->m_angle;
         int v13 = 0;
         if (m_map.m_targetCount > 0)
         {
-            NAV_TARGET_RECORD * t = m_map.m_targets;
             do
             {
+                NAV_TARGET_RECORD * t = &m_map.m_targets[v13];
                 NAV_ENTITY_OBJ * e = m_api->a40((dword)t->id);
                 if (e)
                 {
-                    float v16 = e->m_screenX - v26;
-                    double v17;
-                    if (v16 == 0.0f)
+                    float v16 = e->m_screenX;
+                    float v17;
+                    if (v16 - v26 == 0.0f)
                     {
                         v17 = 0.0;
                     }
                     else
                     {
-                        double v19 = atan2((e->m_screenZ - v31) / v16, 1.0);
-                        if (v16 < 0.0f)
-                            v17 = 4.71238898038469 - v19;
+                        float v19 = atan2((e->m_screenZ - v31) / (v16 - v26), 1.0);
+                        if (v16 > v26)
+                            v17 = 1.5707963267948966 - v19;
                         else
-                            v17 = 1.570796326794897 - v19;
+                            v17 = 4.71238898038469 - v19;
                     }
-                    double v22 = v17 - 3.141592653589793;
+                    float v22 = v17 - 3.141592653589793;
                     if (v22 >= 6.283185307179586)
-                        v22 -= (double)(int)(2 * (__int64)(v22 * 0.1591549430918953)) * 3.141592653589793;
-                    if (v22 < 0.0)
-                        v22 = (double)(int)(-2 * (__int64)(v22 * 0.1591549430918953)) * 3.141592653589793 + v22 + 6.283185307179586;
-                    double v23 = v22 - v29 + 1.570796326794897;
+                        v22 -= (double)(int)(2 * (__int64)(v22 * 0.15915494309189535)) * 3.141592653589793;
+                    if (v22 < 0.0f)
+                        v22 = v22 + (double)(int)(-2 * (__int64)(v22 * 0.15915494309189535)) * 3.141592653589793 + 6.283185307179586;
+                    float v23 = v22 - v29 + 1.5707963267948966;
                     if (v23 >= 6.283185307179586)
-                        v23 -= (double)(int)(2 * (__int64)(v23 * 0.1591549430918953)) * 3.141592653589793;
-                    if (v23 < 0.0)
-                        v23 = (double)(int)(-2 * (__int64)(v23 * 0.1591549430918953)) * 3.141592653589793 + v23 + 6.283185307179586;
+                        v23 -= (double)(int)(2 * (__int64)(v23 * 0.15915494309189535)) * 3.141592653589793;
+                    if (v23 < 0.0f)
+                        v23 = v23 + (double)(int)(-2 * (__int64)(v23 * 0.15915494309189535)) * 3.141592653589793 + 6.283185307179586;
                     if (fabs(v23 - (double)m_ui.m_compassAngle) < 0.05000000074505806 &&
-                        t->m_70 < 0.2f)
+                        m_map.m_targets[v13].m_70 < 0.2f)
                     {
-                        t->m_70 = 1.0f;
+                        m_map.m_targets[v13].m_70 = 1.0f;
                         m_service3->s01(aTarget2, 0, 0);
                     }
                 }
                 ++v13;
-                ++t;
             }
             while (v13 < m_map.m_targetCount);
         }
@@ -1183,7 +1184,7 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
             if (dx < 0.0f)
                 a = 4.71238898038469 - a;
             else
-                a = 1.570796326794897 - a;
+                a = 1.5707963267948966 - a;
         }
         double norm = NavNormalizeAngle(a - NAV_PI);
         if (mode == 1)
@@ -1259,7 +1260,7 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
 
         if (IsFriendlyTarget(targetId))
         {
-            double a = -(double)angle100 - 1.570796326794897;
+            double a = -(double)angle100 - 1.5707963267948966;
             double off = (double)v117-- * flt_10015090;
             tx = (float)(cos(a) * off + tx);
             tz = (float)(sin(a) * off + tz);
@@ -1275,7 +1276,7 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
             else
                 v49 = 0.0f;
             bool isType7 = (ts->m_behaviorType == 7);
-            double v52 = (double)cosBase - ((double)angle100 + 1.570796326794897);
+            double v52 = (double)cosBase - ((double)angle100 + 1.5707963267948966);
             float v122 = (float)(cos(v52) * v49);
             float v121 = (float)(sin(v52) * v49);
             baseX = baseX + v122;
@@ -1389,7 +1390,7 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
         float v98 = (float)((double)v109 + v114 + 18.0);
         int v80 = rand();
         int v109b = v80 % 20 - 10;
-        double v82 = (double)v109b * 0.1 - angle100 + 1.570796326794897;
+        double v82 = (double)v109b * 0.1 - angle100 + 1.5707963267948966;
         NAV_VEC3 tmp;
         tmp.x = (float)(cos(v82) * v98 + pos.x);
         tmp.y = 0.0f;

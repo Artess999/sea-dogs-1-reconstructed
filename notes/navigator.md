@@ -1,15 +1,49 @@
-# NAVIGATOR - twenty-sixth pass note (CheckTargets), reccmp IN PROGRESS
+# NAVIGATOR - twenty-seventh pass note (UpdateCompass), reccmp IN PROGRESS
 
 Status: **IN PROGRESS** (closure not yet at the requested 85-90% / 60%+ exact
 target). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 83.81%`, `Progress: 83.81%` (third pass was 77.61%)
+- `Accuracy: 84.03%`, `Progress: 84.03%` (third pass was 77.61%)
 - exact rows: 65 functions, 1 effective match (`UpdateModeText`), 6/6 vtables 100%, `6 functions aligned`
-- 25 module rows remain below 70% (listed individually below)
+- 24 module rows remain below 70% (listed individually below)
 - `.text` accepted/analysis parity: `0x12340` bytes on both sides
   (reference `.text` `0x1260c`)
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
+
+## Twenty-seventh pass: `NAVIGATOR::UpdateCompass` 57.71 -> 78.34%
+
+Functional identity was checked against live REA Ghidra analysis of
+`0x10006510` (evidence `ev_cad8e661370ec16b34775351a56eed2a0f91979822dd7b071664eedd6fbef01a`,
+with IDA pseudocode/stack layout cross-check). Two real mismatches were found
+and fixed:
+
+1. The draw loop updates **all three** vertex colors in the reference
+   (`0x10006631`, `0x10006635`, `0x10006639`); the source only assigned
+   `tri[1].color`/`tri[2].color`, leaving `tri[0].color` white. Added
+   `tri[0].color = color;`.
+2. The reference computes `v7 = v6 + 0.034906585f` as a wider value, stores the
+   rounded `float v27 = v7`, uses **unrounded `v7`** for `cos` and rounded
+   `v27` for `sin` (`FST` keep before `FCOS`, then `FLD` before `FSIN`). The
+   source used one `float v27` for both; now uses `double v7`/`float v27` and
+   computes the initial `v24`/`v25` from `v6 + step` directly.
+
+The pass also aligned the remaining reference constants/forms: exact
+`1.5707963267948966`/`0.15915494309189535` doubles, `0.10471976f`, float
+`v9/v17/v19/v22/v23` and `0.0f` negative checks (dword `FCOM`), target
+`v16 = e->m_screenX` with `if (v16 - v26 == 0.0f)`/`if (v16 > v26)` to match
+the `FSUB`/`FCOM` and `FPATAN` compare branch, ordered `ent` field loads and
+the indexed `m_map.m_targets[v13]` form (reference base is `m_70`, offset
+`-0x70`). `NAV_VERTEX tri[16]` matches the reference 0x200-byte array block.
+
+Residue: reference frame is `0x220` (8 scalar stack slots) vs ours `0x214`
+(5 scalar slots). IDA shows the reference's `v24..v31` slots (`v28/v29`
+share one slot) plus one compiler spill; our compiler coalesces `v26` into the
+dead `v25` slot and `v31` into the dead `v24` slot and emits fewer old-`v24`/
+`v25` spills in the draw loop (`c2/frame/pack_stack_slots.c`,
+`c2/frame/sort_stack_slots_by_density.c`). This is a stack-slot/register
+allocation residue, not missing logic. Row measured **78.34%**; module
+**84.03% / 84.03%**.
 
 ## Twenty-sixth pass: `NAVIGATOR::CheckTargets` 59.67 -> 100%
 
@@ -697,7 +731,7 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   `NAV_CLOCK::NAV_CLOCK` 79.0%, `InitMapTexture` 80.7% remained unchanged
   (>70%, source/register residue only).
 
-## Remaining rows below 70% (RTM, 25 rows)
+## Remaining rows below 70% (RTM, 24 rows)
 
 | Address | Row | Score | Concrete verification / residue |
 |---|---|---:|---|
@@ -725,7 +759,6 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 | 0x100048e0 | `NAVIGATOR::Realize` | 55.60 | All target scan/fort/zoom/nearest/boarding/status/UpdateTargets/waypoint blocks present; first-pass expression/order differences. Unresolved. |
 | 0x10001ad0 | `NAVIGATOR::Init` | 55.84 | Services/keytable/world load/state/texture/font/panel/command setup calls and fields present; stack/local/float form differs. Unresolved. |
 | 0x1000b920 | `NAVIGATOR_MAP::BuildPath` | 57.65 | StepDir/NextDir loop, checks, temp/path writes, 2048 cap and count present. Register assignment of start/loop vars differs. |
-| 0x10006510 | `NAVIGATOR::UpdateCompass` | 57.71 | Float angle constants/vertex init/tri draw/track scan/atan2/normalize/sound all present. Reference frame 0x220 vs ours 0x74 (large local reference block); unresolved stack/source form. |
 
 ## Above-70 residues worth noting
 
@@ -754,6 +787,7 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   `NAVIGATOR::SendTargetEvent` **100%** (twenty-fourth pass);
   `NAVIGATOR::UpdateTargets` **78.14%** (twenty-fifth pass, register/frame residue);
   `NAVIGATOR::CheckTargets` **100%** (twenty-sixth pass);
+  `NAVIGATOR::UpdateCompass` **78.34%** (twenty-seventh pass, stack-slot/register residue);
   `NAVIGATOR::LoadMap` **98.11%** (nineteenth pass, compiler-tie residue).
 
 ## ReduceMip investigation (source-form / loop-optimizer residue)
