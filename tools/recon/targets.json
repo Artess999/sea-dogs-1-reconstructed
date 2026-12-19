@@ -2256,6 +2256,8 @@
       "/Ob2",
       "/GX"
     ],
-    "ldflags": []
+    "ldflags": [
+      "/OPT:NOICF"
+    ]
   }
 }
