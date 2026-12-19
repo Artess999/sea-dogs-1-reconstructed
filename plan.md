@@ -111,9 +111,8 @@ generator is the order, not a stored copy of it.
 | # | target | own code B | .text B | .data B | units | state |
 |---:|---|---:|---:|---:|---:|---|
 | 1 | `MAP` | 68332 | 106496 | 374664 | 17 | open |
-| 2 | `TOWN` | 70124 | 102400 | 164536 | 19 | open |
-| 3 | `STATUS` | 76604 | 114688 | 167096 | 20 | open |
-| 4 | `ENGINE` | 153726 | 196608 | 5711956 | 41* | open |
+| 2 | `STATUS` | 76604 | 114688 | 167096 | 20 | open |
+| 3 | `ENGINE` | 153726 | 196608 | 5711956 | 41* | open |
 
 ## Rules
 
