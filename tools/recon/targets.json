@@ -1004,7 +1004,7 @@
       "NSEA_EXPORTS"
     ],
     "libs": [],
-    "cflags": [],
+    "cflags": ["/Od", "/Og", "/Oi", "/Ot", "/Ob1", "/Oy", "/Gs", "/Gy"],
     "ldflags": []
   },
   "PLANE": {
