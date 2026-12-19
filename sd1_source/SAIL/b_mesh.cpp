@@ -353,7 +353,7 @@ void SAIL_MESH::UpdateLod()
 void SAIL_MESH::ApplyColors(float *color, float *unused)
 {
     (void)unused;
-    for (int i = 0; i < 25; ++i)
+    for (unsigned int i = 0; i < 25; ++i)
     {
         float s = g_colorScale[i];
         float r = s * color[0];
@@ -942,7 +942,7 @@ void SAIL_MESH_LOD1::UpdateLod()
 void SAIL_MESH_LOD1::ApplyColors(float *color, float *unused)
 {
     (void)unused;
-    for (int i = 0; i < 15; ++i)
+    for (unsigned int i = 0; i < 15; ++i)
     {
         float s = g_colorScaleLod1[i];
         float r = s * color[0];

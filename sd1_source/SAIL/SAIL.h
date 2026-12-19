@@ -245,11 +245,12 @@ struct SAIL_DESC
     float m_b[3];                             // +0x18 .. +0x23
     float m_c[3];                             // +0x24 .. +0x2F
     float m_d[3];                             // +0x30 .. +0x3B
-    dword m_sectionCount;                     // +0x3C
+    int   m_sectionCount;                     // +0x3C
 };
 
 struct SAIL_DESC_VERTEX
 {
+    SAIL_DESC_VERTEX() {}
     dword m_00;                               // +0x00
     dword m_04;                               // +0x04
     dword m_08;                               // +0x08
@@ -557,57 +558,61 @@ public:
     float m_value[6];                         // +0x140 .. +0x157
 };
 
-union SAIL_DOUBLE
+struct SAIL_PAYLOAD14
 {
-    double d;
-    dword w[2];
+    char *m_name;                             // +0x00 (= message +0x10)
+    int   m_key;                              // +0x04
+    dword m198;                               // +0x08
+    dword m19c;                               // +0x0C
+    dword flags;                              // +0x10
+    dword m1b8;                               // +0x14
 };
 
-struct SAIL_MSG14
+struct SAIL_PAYLOAD21
 {
-    MESSAGE_HEAD head;
-    char *name;
-    int key;
-    dword m198;
-    dword m19c;
-    dword flags;
-    dword m1b8;
+    int   sub;                                // +0x00 (= message +0x10)
 };
 
-struct SAIL_MSG21_4101
+struct SAIL_PAYLOAD21_2000
 {
-    MESSAGE_HEAD head;
-    dword reserved;
-    dword magic;
-    dword a;
-    dword b;
+    dword sub;                                // +0x00
+    dword a;                                  // +0x04
+    dword b;                                  // +0x08
 };
 
-struct SAIL_MSG21_4102
+struct SAIL_PAYLOAD21_4101
 {
-    MESSAGE_HEAD head;
-    dword reserved;
-    float value;
+    dword sub;                                // +0x00
+    dword magic;                              // +0x04
+    dword a;                                  // +0x08
+    dword b;                                  // +0x0C
 };
 
-struct SAIL_MSG21_2000
+struct SAIL_PAYLOAD21_4102
 {
-    MESSAGE_HEAD head;
-    dword reserved;
-    dword a;
-    dword b;
+    dword sub;                                // +0x00
+    float value;                              // +0x04
 };
 
-struct SAIL_MSG25
+struct SAIL_PAYLOAD25
 {
-    MESSAGE_HEAD head;
-    dword reserved;
-    float vec[3];
-    int idx;
-    dword pad_24[5];
-    int key;
-    dword pad_3C;
-    float scale;
+    dword reserved;                           // +0x00 (= message +0x10)
+    float vec[3];                             // +0x04 .. +0x0F
+    int   idx;                                // +0x10
+    dword pad_14[5];                          // +0x14 .. +0x27
+    int   key;                                // +0x28
+    dword pad_2C;                             // +0x2C
+    float scale;                              // +0x30
+};
+
+union SAIL_PAYLOAD
+{
+    SAIL_PAYLOAD14 m14;
+    SAIL_PAYLOAD21 m21;
+    SAIL_PAYLOAD21_2000 m2000;
+    SAIL_PAYLOAD21_4101 m4101;
+    SAIL_PAYLOAD21_4102 m4102;
+    SAIL_PAYLOAD25 m25;
 };
 
 #pragma pack(push, 1)
@@ -622,7 +627,7 @@ public:
     virtual dword f4(dword a, dword b);       // 0x10001AC0
     virtual dword ProcessMessage(MESSAGE *message); // 0x10001510
 
-    int LoadResource(const char *name, int key); // 0x10002520
+    char LoadResource(const char *name, int key); // 0x10002520
     SAIL_CLOTH *CreateCloth(char a2, char a3);   // 0x100029C0
     void ReleaseCloth();                      // 0x10002A70
     float BlockRandom(int index);             // 0x10002B40
@@ -641,7 +646,7 @@ public:
     float m_1C0;                              // +0x1C0
     float m_1C4;                              // +0x1C4
     double m_1C8;                             // +0x1C8
-    SAIL_DOUBLE m_1D0;                        // +0x1D0
+    double m_1D0;                             // +0x1D0
     dword m_1D8;                              // +0x1D8
     unsigned int m_1DC;                       // +0x1DC
     unsigned int m_1E0;                       // +0x1E0
@@ -656,29 +661,6 @@ public:
     byte pad_1FE[2];                          // +0x1FE .. +0x1FF
 };
 #pragma pack(pop)
-
-inline SAIL::SAIL()
-{
-    m_1B4 = -1;
-    m_1AC = -1;
-    m_1C4 = 1.0f;
-    m_1C8 = 0.0;
-    m_1D0.d = 0.0;
-    m_api = 0;
-    m_service2 = 0;
-    m_service3 = 0;
-    m_coordinator = 0;
-    m_cloth = 0;
-    m_1D8 = 0;
-    m_1E4 = 0;
-    m_18 = 0;
-    m_sections = 0;
-    m_1FC = 0;
-    m_1DC = 0;
-    m_1E0 = 20;
-    m_1BC = 0.0625f;
-    m_1C0 = 1.06666672f;
-}
 
 // ---------------------------------------------------------------------------
 // Globals in .data / .bss.
