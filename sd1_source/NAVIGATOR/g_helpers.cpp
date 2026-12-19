@@ -89,58 +89,64 @@ const char * __stdcall NavParseFloat(float * out, const char * text)
 
 static __inline int NavFloatBits(float value)
 {
-    int bits;
-    memcpy(&bits, &value, sizeof(bits));
-    return bits;
+    union
+    {
+        float f;
+        int i;
+    } bits;
+    bits.f = value;
+    return bits.i;
 }
 
-static void InitQuadVertices(NAV_VERTEX * v)
+void __stdcall BuildQuad(float a1, float a2, float a3, float a4,
+                        NAV_VERTEX * v)
 {
+    memset(v, 0, 0xC0);
     for (int i = 0; i < 6; ++i)
     {
         v[i].color = 0x00FFFFFF;
         v[i].color2 = 0xFF000000;
-        v[i].unk_0C = 0x3F000000;
-        v[i].unk_08 = 0x3F7FFF58;
+        v[i].rhw = 0.5f;
+        v[i].z = 0.99998999f;
     }
-}
-
-int __stdcall BuildQuad(float a1, float a2, float a3, float a4, NAV_VERTEX * v)
-{
-    memset(v, 0, 0xC0);
-    InitQuadVertices(v);
-    v[2].x = a2;
-    v[2].y = a4;
-    v[0].y = a4;
-    v[3].x = a2;
-    v[3].y = a4;
     v[0].x = a1;
+    v[0].y = a4;
     v[0].u = 0.0f;
     v[0].v = 0.0f;
     v[1].x = a1;
-    v[1].u = 0.0f;
-    v[2].v = 0.0f;
-    v[3].v = 0.0f;
-    v[4].u = 0.0f;
-    v[4].x = a1;
     v[1].y = a3;
-    v[5].x = a2;
+    v[1].u = 0.0f;
     v[1].v = 1.0f;
+    v[2].x = a2;
+    v[2].y = a4;
     v[2].u = 1.0f;
+    v[2].v = 0.0f;
+    v[3].x = a2;
+    v[3].y = a4;
     v[3].u = 1.0f;
+    v[3].v = 0.0f;
+    v[4].x = a1;
+    v[4].y = a3;
+    v[4].u = 0.0f;
     v[4].v = 1.0f;
+    v[5].x = a2;
     v[5].y = a3;
     v[5].u = 1.0f;
     v[5].v = 1.0f;
-    return 0x3F800000;
 }
 
-int __stdcall BuildQuadColor(float a1, float a2, float a3, float a4,
+void __stdcall BuildQuadColor(float a1, float a2, float a3, float a4,
                              float a5, float a6, float a7, float a8,
                              NAV_VERTEX * v)
 {
     memset(v, 0, 0xC0);
-    InitQuadVertices(v);
+    for (int i = 0; i < 6; ++i)
+    {
+        v[i].color = 0x00FFFFFF;
+        v[i].color2 = 0xFF000000;
+        v[i].rhw = 0.5f;
+        v[i].z = 0.99998999f;
+    }
     v[0].x = a1;
     v[0].y = a4;
     v[0].u = a5;
@@ -165,68 +171,32 @@ int __stdcall BuildQuadColor(float a1, float a2, float a3, float a4,
     v[5].y = a3;
     v[5].u = a6;
     v[5].v = a7;
-    return NavFloatBits(a6);
 }
 
-int __stdcall BuildQuadU(float a1, float a2, float a3, float a4,
-                         float a5, float a6, float a7, float a8,
-                         NAV_VERTEX * v, float a10)
-{
-    memset(v, 0, 0xC0);
-    InitQuadVertices(v);
-    double v12 = (double)a2 - a1;
-    double v13;
-    if (a1 >= (double)a10)
-        v13 = 1.0;
-    else
-        v13 = ((double)a2 - a10) / v12;
-    v[0].y = a4;
-    float v16 = (float)((double)a2 - v13 * v12);
-    v[0].x = v16;
-    v[0].v = a8;
-    v[1].x = v16;
-    v[1].y = a3;
-    v[1].v = a7;
-    v[2].x = a2;
-    v[2].y = a4;
-    v[2].u = a6;
-    v[2].v = a8;
-    v[3].x = a2;
-    v[3].y = a4;
-    v[3].u = a6;
-    v[3].v = a8;
-    v[4].x = v16;
-    v[4].y = a3;
-    v[4].v = a7;
-    double v14 = (double)a6 - v13 * ((double)a6 - a5);
-    v[0].u = (float)v14;
-    v[1].u = (float)v14;
-    v[4].u = (float)v14;
-    v[5].x = a2;
-    v[5].y = a3;
-    v[5].u = a6;
-    v[5].v = a7;
-    return NavFloatBits(a7);
-}
-
-int __stdcall BuildQuadU2(float a1, float a2, float a3, float a4,
+void __stdcall BuildQuadU(float a1, float a2, float a3, float a4,
                           float a5, float a6, float a7, float a8,
                           NAV_VERTEX * v, float a10)
 {
     memset(v, 0, 0xC0);
-    InitQuadVertices(v);
-    double v12 = (double)a1 - a2;
-    double v13;
-    if (a1 <= (double)a10)
-        v13 = 1.0;
-    else
-        v13 = ((double)a10 - a2) / v12;
+    for (int i = 0; i < 6; ++i)
+    {
+        v[i].color = 0x00FFFFFF;
+        v[i].color2 = 0xFF000000;
+        v[i].rhw = 0.5f;
+        v[i].z = 0.99998999f;
+    }
+    float width = a2 - a1;
+    float du = a6 - a5;
+    float t = (a1 < a10) ? (a2 - a10) / width : 1.0f;
+    float x0 = a2 - t * width;
+    float u0 = a6 - t * du;
+    v[0].x = x0;
     v[0].y = a4;
-    float v16 = (float)(v13 * v12 + a2);
-    v[0].x = v16;
+    v[0].u = u0;
     v[0].v = a8;
-    v[1].x = v16;
+    v[1].x = x0;
     v[1].y = a3;
+    v[1].u = u0;
     v[1].v = a7;
     v[2].x = a2;
     v[2].y = a4;
@@ -236,84 +206,124 @@ int __stdcall BuildQuadU2(float a1, float a2, float a3, float a4,
     v[3].y = a4;
     v[3].u = a6;
     v[3].v = a8;
-    v[4].x = v16;
+    v[4].x = x0;
     v[4].y = a3;
+    v[4].u = u0;
     v[4].v = a7;
-    double v14 = (double)a6 - v13 * ((double)a6 - a5);
-    v[0].u = (float)v14;
-    v[1].u = (float)v14;
-    v[4].u = (float)v14;
     v[5].x = a2;
     v[5].y = a3;
     v[5].u = a6;
     v[5].v = a7;
-    return NavFloatBits(a7);
 }
 
-int __stdcall BuildQuadRot(float a1, float a2, float a3, float a4,
+void __stdcall BuildQuadU2(float a1, float a2, float a3, float a4,
                            float a5, float a6, float a7, float a8,
-                           NAV_VERTEX * v, int a10)
+                           NAV_VERTEX * v, float a10)
 {
     memset(v, 0, 0xC0);
-    InitQuadVertices(v);
-    double v13 = (double)a3 - a4;
-    double v14 = (double)a10;
-    double v15;
-    if (a3 <= (double)a10)
-        v15 = 1.0;
-    else
-        v15 = (v14 - a4) / v13;
+    for (int i = 0; i < 6; ++i)
+    {
+        v[i].color = 0x00FFFFFF;
+        v[i].color2 = 0xFF000000;
+        v[i].rhw = 0.5f;
+        v[i].z = 0.99998999f;
+    }
+    float width = a1 - a2;
+    float du = a6 - a5;
+    float t = (a1 > a10) ? (a10 - a2) / width : 1.0f;
+    float x0 = t * width + a2;
+    float u0 = a6 - t * du;
+    v[0].x = x0;
+    v[0].y = a4;
+    v[0].u = u0;
+    v[0].v = a8;
+    v[1].x = x0;
+    v[1].y = a3;
+    v[1].u = u0;
+    v[1].v = a7;
+    v[2].x = a2;
+    v[2].y = a4;
+    v[2].u = a6;
+    v[2].v = a8;
+    v[3].x = a2;
+    v[3].y = a4;
+    v[3].u = a6;
+    v[3].v = a8;
+    v[4].x = x0;
+    v[4].y = a3;
+    v[4].u = u0;
+    v[4].v = a7;
+    v[5].x = a2;
+    v[5].y = a3;
+    v[5].u = a6;
+    v[5].v = a7;
+}
+
+void __stdcall BuildQuadRot(float a1, float a2, float a3, float a4,
+                            float a5, float a6, float a7, float a8,
+                            NAV_VERTEX * v, int a10)
+{
+    memset(v, 0, 0xC0);
+    for (int i = 0; i < 6; ++i)
+    {
+        v[i].color = 0x00FFFFFF;
+        v[i].color2 = 0xFF000000;
+        v[i].rhw = 0.5f;
+        v[i].z = 0.99998999f;
+    }
+    float height = a3 - a4;
+    float dv = a7 - a8;
+    float t = (a3 > (float)a10) ? ((float)a10 - a4) / height : 1.0f;
+    float y0 = t * height + a4;
+    float v0 = t * dv + a8;
     v[0].x = a1;
     v[0].y = a4;
     v[0].u = a5;
     v[0].v = a8;
     v[1].x = a1;
-    float v18 = (float)(v15 * v13 + a4);
+    v[1].y = y0;
     v[1].u = a5;
-    v[1].y = v18;
-    v[2].y = a4;
+    v[1].v = v0;
     v[2].x = a2;
-    v[2].v = a8;
+    v[2].y = a4;
     v[2].u = a6;
-    v[3].y = a4;
+    v[2].v = a8;
     v[3].x = a2;
-    v[3].v = a8;
+    v[3].y = a4;
     v[3].u = a6;
-    v[4].y = v18;
+    v[3].v = a8;
     v[4].x = a1;
-    v[5].x = a2;
+    v[4].y = y0;
     v[4].u = a5;
+    v[4].v = v0;
+    v[5].x = a2;
+    v[5].y = y0;
     v[5].u = a6;
-    v[5].y = v18;
-    double v17 = v15 * ((double)a7 - a8) + a8;
-    v[1].v = (float)v17;
-    v[4].v = (float)v17;
-    v[5].v = (float)v17;
-    return NavFloatBits(a6);
+    v[5].v = v0;
 }
 
-float * __stdcall BuildRotatedQuad(float a1, float a2, float a3, float a4,
-                                   float a5, float a6, float a7, float a8,
-                                   NAV_VERTEX * v)
+void __stdcall BuildRotatedQuad(float a1, float a2, float a3, float a4,
+                                float a5, float a6, float a7, float a8,
+                                NAV_VERTEX * v)
 {
-    float v17 = a2 * 0.5f;
+    float halfWidth = a2 * 0.5f;
     memset(v, 0, 0xC0);
     float xs[4];
-    xs[0] = a1 - v17;
-    xs[1] = a2 - v17;
-    xs[2] = a2 - v17;
-    xs[3] = a1 - v17;
-    float v10 = a3 * 0.5f;
+    xs[0] = a1 - halfWidth;
+    xs[1] = a2 - halfWidth;
+    xs[2] = a2 - halfWidth;
+    xs[3] = a1 - halfWidth;
+    float halfHeight = a3 * 0.5f;
     float ys[4];
-    ys[0] = a4 - v10;
-    ys[1] = ys[0];
-    ys[2] = a3 - v10;
-    ys[3] = a3 - v10;
+    ys[0] = a4 - halfHeight;
+    ys[1] = a4 - halfHeight;
+    ys[2] = a3 - halfHeight;
+    ys[3] = a3 - halfHeight;
     float us[4];
     us[0] = 0.0f;
-    us[1] = 0.0f;
+    us[1] = 1.0f;
     us[2] = 1.0f;
-    us[3] = 1.0f;
+    us[3] = 0.0f;
     float vs[4];
     vs[0] = 0.0f;
     vs[1] = 0.0f;
@@ -321,22 +331,19 @@ float * __stdcall BuildRotatedQuad(float a1, float a2, float a3, float a4,
     vs[3] = 1.0f;
     for (int i = 0; i < 4; ++i)
     {
-        NAV_VERTEX * p = &v[i];
-        p->x = xs[i];
-        p->y = ys[i];
-        p->unk_08 = 0x3F7FFF58;
-        p->unk_0C = 0x3F000000;
-        p->color = 0x00FFFFFF;
-        p->color2 = 0xFF000000;
-        p->u = us[i];
-        p->v = vs[i];
-        float nx = (float)(a7 * (double)p->y + a8 * (double)p->x);
-        float ny = (float)(a7 * (double)p->y - a8 * (double)p->x);
-        p->x = a5 + nx;
-        p->y = a6 + ny;
+        v[i].color = 0x00FFFFFF;
+        v[i].color2 = 0xFF000000;
+        v[i].rhw = 0.5f;
+        v[i].z = 0.99998999f;
+        v[i].x = xs[i];
+        v[i].y = ys[i];
+        v[i].u = us[i];
+        v[i].v = vs[i];
+        float ny = a6 + a7 * v[i].y - a8 * v[i].x;
+        v[i].x = a5 + a7 * v[i].x + a8 * v[i].y;
+        v[i].y = ny;
     }
     memcpy(&v[4], &v[0], 0x20);
-    return &v[4].y;
 }
 
 int NAVIGATOR::UpdateCompassUV(int id, void *, float scale)
@@ -344,22 +351,22 @@ int NAVIGATOR::UpdateCompassUV(int id, void *, float scale)
     NAV_ENTITY_OBJ * e = m_api->a40((dword)id);
     if (!e)
         return 0;
-    double v7 = (double)e->m_x / m_map.m_o7312C * 0.00390625;
-    double v8 = (double)e->m_y / m_map.m_o7312C * 0.00390625;
-    double ang = (double)e->m_150 + 3.141592653589793;
-    double v17 = cos(ang) * scale;
-    double v11 = sin(ang) * scale;
+    float v7 = e->m_screenX / m_map.m_worldToMapScale * 0.00390625f;
+    float v8 = e->m_screenZ / m_map.m_worldToMapScale * 0.00390625f;
+    double ang = (double)e->m_angle + 3.141592653589793;
+    float c = (float)(cos(ang) * scale);
+    float s = (float)(sin(ang) * scale);
     for (int i = 0; i < 84; ++i)
     {
-        double v12 = (double)m_map.m_compassSrc[i].u - 0.5;
-        double v13 = -v12;
-        double v14 = (double)m_map.m_compassSrc[i].v - 0.5;
-        double v15 = v14 * v11 + v13 * v17;
-        double v16 = v13 * v11 - v14 * v17;
-        m_map.m_compassA[i].u = (float)(v15 + v7 + 0.5);
-        m_map.m_compassA[i].v = (float)(v16 + 0.5 - v8);
-        m_map.m_compassB[i].u = (float)(v15 + 0.5);
-        m_map.m_compassB[i].v = (float)(v16 + 0.5);
+        float v12 = m_map.m_compassSrc[i].u - 0.5f;
+        float v13 = -v12;
+        float v14 = m_map.m_compassSrc[i].v - 0.5f;
+        float v15 = v14 * s + v13 * c;
+        float v16 = v13 * s - v14 * c + 0.5f;
+        m_map.m_compassA[i].u = v15 + v7 + 0.5f;
+        m_map.m_compassA[i].v = v16 - v8;
+        m_map.m_compassB[i].u = v15 + 0.5f;
+        m_map.m_compassB[i].v = v16;
     }
     return 1;
 }
@@ -369,16 +376,16 @@ int NAVIGATOR::RotateCompassUV(int id, void *)
     NAV_ENTITY_OBJ * e = m_api->a40((dword)id);
     if (!e)
         return 0;
-    double ang = (double)e->m_150 + 3.141592653589793;
-    double c = cos(ang);
-    double s = sin(ang);
+    double ang = (double)e->m_angle + 3.141592653589793;
+    float c = (float)cos(ang);
+    float s = (float)sin(ang);
     for (int i = 0; i < 84; ++i)
     {
-        double v9 = (double)m_map.m_compassSrc[i].u - 0.5;
-        double v10 = -v9;
-        double v11 = (double)m_map.m_compassSrc[i].v - 0.5;
-        m_map.m_compassB[i].u = (float)(v11 * s + v10 * c + 0.5);
-        m_map.m_compassB[i].v = (float)(v10 * s - v11 * c + 0.5);
+        float v9 = m_map.m_compassSrc[i].u - 0.5f;
+        float v10 = -v9;
+        float v11 = m_map.m_compassSrc[i].v - 0.5f;
+        m_map.m_compassB[i].u = v11 * s + v10 * c + 0.5f;
+        m_map.m_compassB[i].v = v10 * s - v11 * c + 0.5f;
     }
     return 1;
 }
@@ -394,7 +401,7 @@ int NAVIGATOR::UpdateModeText(int a2, int a3)
     switch (a2)
     {
     case 1:
-        v5 = m_world.m_o55DB0[a3];
+        v5 = m_world.m_musicNames[a3];
         break;
     case 2:
         v5 = aWin;
@@ -417,7 +424,7 @@ int NAVIGATOR::UpdateModeText(int a2, int a3)
             int v6 = 0;
             while (v6 < 4)
             {
-                result = _strcmpi(String1, m_world.m_o55DB0[v6]);
+                result = _strcmpi(String1, m_world.m_musicNames[v6]);
                 if (!result)
                 {
                     send = false;
@@ -431,8 +438,8 @@ int NAVIGATOR::UpdateModeText(int a2, int a3)
             m_dispatch->a46( 517, 5, 0, aSll_1,
                                       strlen(String2) + 1, String2, 0);
             return m_dispatch->a46( 517, 5, 0, aSll_2,
-                                             strlen(m_world.m_o55CB0) + 1,
-                                             m_world.m_o55CB0, 9);
+                                             strlen(m_world.m_statusText) + 1,
+                                             m_world.m_statusText, 9);
         }
     }
     return result;

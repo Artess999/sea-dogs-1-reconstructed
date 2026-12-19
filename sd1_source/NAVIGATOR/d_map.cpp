@@ -12,10 +12,10 @@ NAVIGATOR_MAP::NAVIGATOR_MAP()
     m_valid = 0;
 }
 
-int NAVIGATOR_MAP::InitMap(void * grid, int w, int h)
+int NAVIGATOR_MAP::InitMap(byte * grid, int w, int h)
 {
     m_width = w;
-    m_grid = (byte *)grid;
+    m_grid = grid;
     m_height = h;
     if (grid)
         m_valid = 1;
@@ -25,46 +25,41 @@ int NAVIGATOR_MAP::InitMap(void * grid, int w, int h)
 NAV_POINT * __stdcall NextDir(NAV_POINT * out, NAV_POINT * a, NAV_POINT * b,
                               int turn)
 {
-    int v4 = a->x;
-    int v5 = a->y;
-    int v6 = b->x;
-    int v7 = b->y;
-    int v8;
-    if (v7 >= v5)
+    int ax = a->x;
+    int ay = a->y;
+    int bx = b->x;
+    int by = b->y;
+    int dir;
+    if (by == ay)
     {
-        if (v7 <= v5)
-        {
-            v8 = (v6 >= v4) ? 3 : 7;
-        }
+        dir = (bx >= ax) ? 3 : 7;
+    }
+    else if (by > ay)
+    {
+        if (bx < ax)
+            dir = 6;
         else
-        {
-            if (v6 < v4)
-                v8 = 6;
-            else
-                v8 = (v6 <= v4) + 4;
-        }
+            dir = (bx <= ax) + 4;
     }
     else
     {
-        if (v6 < v4)
-            v8 = 0;
+        if (bx < ax)
+            dir = 0;
         else
-            v8 = (v6 > v4) + 1;
+            dir = (bx > ax) + 1;
     }
-    int v9;
     if (turn)
     {
-        int v10 = v8 + 1;
-        if (v10 >= 7)
-            v10 = 0;
-        v9 = v10;
+        ++dir;
+        if (dir >= 7)
+            dir = 0;
     }
-    else if (v8 <= 0)
-        v9 = 7;
+    else if (dir <= 0)
+        dir = 7;
     else
-        v9 = v8 - 1;
-    out->x = v4 + g_dirs[v9][0];
-    out->y = v5 + g_dirs[v9][1];
+        --dir;
+    out->x = ax + g_dirs[dir][0];
+    out->y = ay + g_dirs[dir][1];
     return out;
 }
 
@@ -256,17 +251,22 @@ int NAVIGATOR_MAP::BuildPath(int a2, int a3, int a4, int a5)
 
 int NAVIGATOR_MAP::MarkPath(char value)
 {
-    int v2 = m_width;
-    int v3 = m_tempCount;
+    int width = m_width;
+    int count = m_tempCount;
     int result = m_height / 2;
-    if (v3 > 0)
+    if (count > 0)
     {
-        for (int i = 0; i < v3; ++i)
+        byte * grid = m_grid;
+        NAV_POINT * p = m_temp;
+        do
         {
-            int v6 = m_temp[i].x;
-            int v7 = result + m_temp[i].y;
-            m_grid[v6 + v2 * v7 + v2 / 2] = (byte)value;
+            int x = p->x;
+            int y = result + p->y;
+            ++p;
+            --count;
+            grid[x + width * y + width / 2] = (byte)value;
         }
+        while (count);
     }
     return result;
 }
@@ -315,23 +315,36 @@ int NAVIGATOR_MAP::AtTarget(char a2, char a3, char a4)
 
 int NAVIGATOR_MAP::Offscreen(char target, int * out)
 {
-    int v3 = m_width;
-    int v4 = m_height;
-    if (v4 <= 0)
+    int width = m_width;
+    int height = m_height;
+    int halfW = width / 2;
+    int halfH = height / 2;
+    int row = 0;
+    int offset = 0;
+    if (height <= 0)
         return 0;
-    for (int row = 0; row < v4; ++row)
+    while (1)
     {
-        for (int col = 0; col < v3; ++col)
+        int col = 0;
+        if (width > 0)
         {
-            if (m_grid[row * v3 + col] == (byte)target)
+            do
             {
-                out[1] = row - v4 / 2;
-                *out = col - v3 / 2;
-                return 1;
+                if (m_grid[offset + col] == (byte)target)
+                {
+                    out[1] = row - halfH;
+                    *out = col - halfW;
+                    return 1;
+                }
+                ++col;
             }
+            while (col < width);
         }
+        ++row;
+        offset += width;
+        if (row >= height)
+            return 0;
     }
-    return 0;
 }
 
 int NAVIGATOR_MAP::LineClear(int a2, int a3, int a4, int a5)

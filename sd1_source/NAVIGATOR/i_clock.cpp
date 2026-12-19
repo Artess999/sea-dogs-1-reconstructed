@@ -10,14 +10,26 @@ int dword_100179A0 = 0;
 int dword_100179A4 = 0;
 void *dword_100179A8[64];
 
+
 int NAVIGATOR_SHIP_DATA::GetItemCount(const char * name)
 {
-    if (!m_itemNames)
-        return 0;
-    for (int i = 0; i < 128; ++i)
+    if (m_itemNames)
     {
-        if (!_strcmpi(name, m_itemNames + i * 32))
-            return m_itemCounts[i];
+        int i = 0;
+        int offset = 0;
+        while (m_itemNames + offset)
+        {
+            if (!_strcmpi(name, m_itemNames + offset))
+            {
+                if (i < 0 || i >= 128)
+                    return 0;
+                return m_itemCounts[i];
+            }
+            offset += 32;
+            ++i;
+            if (offset >= 4096)
+                return 0;
+        }
     }
     return 0;
 }
@@ -26,7 +38,7 @@ int NAVIGATOR_SHIP_DATA::GetSkill(int index)
 {
     if (index == 9)
         return m_penalty;
-    if (index < 0 || index > 8)
+    if (index < 0 || index >= 9)
         return 1;
     int total = m_skills[index];
     for (int i = 0; i < 6; ++i)
@@ -65,25 +77,21 @@ NAV_CLOCK::NAV_CLOCK()
 
 NAV_CLOCK_MANAGER::NAV_CLOCK_MANAGER()
 {
-    memset(pad_178, 0, sizeof(pad_178));
-    memset(m_4D4, 0, sizeof(m_4D4));
-    memset(m_4B0, 0, sizeof(m_4B0));
-    memset(m_7EC, 0, sizeof(m_7EC));
-    memset(m_83C, 0, sizeof(m_83C));
+    memset(&m_clockState, 0, sizeof(m_clockState));
+    memset(pad_4D4, 0, sizeof(pad_4D4));
+    memset(pad_4B0, 0, sizeof(pad_4B0));
+    memset(pad_7EC, 0, sizeof(pad_7EC));
+    memset(pad_83C, 0, sizeof(pad_83C));
     m_A58 = 0;
     m_A5C = 0;
-    memset(m_12C, 0, sizeof(m_12C));
-    memset(m_8C, 0, sizeof(m_8C));
+    memset(pad_12C, 0, sizeof(pad_12C));
+    memset(pad_8C, 0, sizeof(pad_8C));
     m_128 = 0;
     m_88 = 0;
     memset(&m_A3C, 0, sizeof(m_A3C));
     m_84 = 3000;
-    m_1CC = 1;
+    m_clockState.m_state = 1;
     m_A3C.value = -1;
-}
-
-NAV_CLOCK_MANAGER::~NAV_CLOCK_MANAGER()
-{
 }
 
 NAV_CLOCK_MANAGER g_clockManager;
