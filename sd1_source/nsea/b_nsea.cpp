@@ -1,9 +1,7 @@
 #include <windows.h>
 #include <math.h>
 #include <string.h>
-#pragma inline_depth(1)
 #include "NSEA.h"
-#pragma inline_depth(8)
 
 // Linker placement (see a_base.cpp): 0x1000b7e0 holds the ambient colour the
 // terrain shading uses.
@@ -35,6 +33,38 @@ void NSEA_MID::SetData(dword a, dword b, dword c, dword d, dword e)
     (void)d;
     (void)e;
 }
+
+#pragma inline_depth(1)
+inline void NSEA_InitLods(NSEA_LOD * lod)
+{
+    int count = 4;
+    do
+    {
+        lod->m_scale = 10.0f;
+        lod->m_size = 32;
+        lod->m_levels = 5;
+        lod->m_spectrum = new NSEA_COMPLEX[1024];
+        int dim = lod->m_size;
+        int levels = lod->m_levels;
+        if (levels > 0)
+        {
+            NSEA_GRID_CELL ** grid = &lod->m_grids[0];
+            int i = 0;
+            do
+            {
+                int cells = dim * dim;
+                *grid = new NSEA_GRID_CELL[cells];
+                dim >>= 1;
+                ++i;
+                ++grid;
+            }
+            while (i < levels);
+        }
+        ++lod;
+    }
+    while (--count);
+}
+#pragma inline_depth()
 
 NSEA::NSEA()
 {
@@ -87,23 +117,16 @@ NSEA::~NSEA()
 {
     delete[] m_heightMap[0];
     delete[] m_heightMap;
-    for (int n = 3; n >= 0; --n)
+    NSEA_LOD *lod = &m_lods[3] + 1;
+    int count = 4;
+    do
     {
-        NSEA_LOD *lod = &m_lods[n];
-        int levels = lod->m_levels;
-        if (levels > 0)
-        {
-            NSEA_GRID_CELL **grid = &lod->m_grids[levels - 1];
-            int count = levels;
-            do
-            {
-                delete[] *grid;
-                --grid;
-            }
-            while (--count);
-        }
+        --lod;
+        for (int n = lod->m_levels - 1; n >= 0; --n)
+            delete[] lod->m_grids[n];
         delete[] lod->m_spectrum;
     }
+    while (--count);
 }
 
 dword NSEA::Init(void * api)
@@ -115,15 +138,15 @@ dword NSEA::Init(void * api)
     if (!m_service)
         return 0;
     m_material = m_service->v06(g_skyEnv);
-    NSEA_LOD * lod = m_lods;
     int n = 3;
+    NSEA_LOD * lod = m_lods;
     do
     {
         int k = 1 << n;
         lod->GenerateSpectrum((1.0f / (float)k) * 1024.0f,
                               (float)k * 2.0e-12f, 20.0f, 1.0f, 0.0f);
-        ++lod;
         --n;
+        ++lod;
     }
     while (n > -1);
     m_flags = 1;
@@ -199,19 +222,19 @@ void NSEA::UpdateTransform(float x, float y, float z,
     m_origin[0] = (float)ix * cell256;
     m_origin[2] = (float)iz * cell256;
 
-    NSEA_VEC3 v1;
-    v1.x = 0.5f / a8;
-    v1.y = 0.5f / a9;
-    v1.z = 1.0f;
+    NSEA_VEC3 vec;
+    vec.x = 0.5f / a8;
+    vec.y = 0.5f / a9;
+    vec.z = 1.0f;
     NSEA_MAT3 tmp;
-    NSEA_MAT3 mscale = *Mat3Scale(&tmp, &v1);
+    NSEA_MAT3 work;
+    NSEA_MAT3 mscale;
+    mscale = *Mat3Scale(&tmp, &vec);
 
-    NSEA_VEC3 v2;
-    v2.x = a10;
-    v2.y = a11;
-    v2.z = 1.0f;
-    NSEA_MAT3 tmp2;
-    mscale = *Mat3MulMat(&tmp2, Mat3Scale(&tmp, &v2), &mscale);
+    vec.x = a10;
+    vec.y = a11;
+    vec.z = 1.0f;
+    mscale = *Mat3MulMat(&work, Mat3Scale(&tmp, &vec), &mscale);
 
     float c6 = (float)cos(ay);
     float s6 = (float)sin(ay);
@@ -220,16 +243,15 @@ void NSEA::UpdateTransform(float x, float y, float z,
     float c7 = (float)cos(az);
     float s7 = (float)sin(az);
 
-    float *rot = m_matrix;
-    rot[0] = c7 * c6 + s7 * s5 * s6;
-    rot[1] = s7 * c5;
-    rot[2] = s7 * s5 * c6 - c7 * s6;
-    rot[3] = c7 * s5 * s6 - s7 * c6;
-    rot[4] = c7 * c5;
-    rot[5] = s7 * s6 + c7 * s5 * c6;
-    rot[6] = c5 * s6;
-    rot[7] = -s5;
-    rot[8] = c5 * c6;
+    m_matrix[0] = c7 * c6 + s7 * s5 * s6;
+    m_matrix[1] = s7 * c5;
+    m_matrix[2] = s7 * s5 * c6 - c7 * s6;
+    m_matrix[3] = c7 * s5 * s6 - s7 * c6;
+    m_matrix[4] = c7 * c5;
+    m_matrix[5] = s7 * s6 + c7 * s5 * c6;
+    m_matrix[6] = c5 * s6;
+    m_matrix[7] = -s5;
+    m_matrix[8] = c5 * c6;
 
     NSEA_MAT3 rotCopy;
     rotCopy.m[0] = m_matrix[0];
@@ -242,41 +264,53 @@ void NSEA::UpdateTransform(float x, float y, float z,
     rotCopy.m[7] = m_matrix[5];
     rotCopy.m[8] = m_matrix[8];
 
-    NSEA_VEC3 in;
-    NSEA_VEC3 out;
-    in.x = -1.0f; in.y = 0.0f; in.z = -a8;
-    Mat3MulVec(&out, &rotCopy, &in);
-    m_planes[0] = out;
-    in.x = 1.0f; in.y = 0.0f; in.z = -a8;
-    Mat3MulVec(&out, &rotCopy, &in);
-    m_planes[1] = out;
-    in.x = 0.0f; in.y = 1.0f; in.z = -a9;
-    Mat3MulVec(&out, &rotCopy, &in);
-    m_planes[2] = out;
-    in.x = 0.0f; in.y = -1.0f; in.z = -a9;
-    Mat3MulVec(&out, &rotCopy, &in);
-    m_planes[3] = out;
-    in.x = 0.0f; in.y = 0.0f; in.z = -1.0f;
-    Mat3MulVec(&out, &rotCopy, &in);
-    m_planes[4] = out;
+    NSEA_VEC3 tmpVec;
+    vec.x = -1.0f;
+    vec.y = 0.0f;
+    vec.z = -a8;
+    Mat3MulVec(&tmpVec, &rotCopy, &vec);
+    m_planes[0] = tmpVec;
+    vec.x = 1.0f;
+    vec.y = 0.0f;
+    vec.z = -a8;
+    Mat3MulVec(&tmpVec, &rotCopy, &vec);
+    m_planes[1] = tmpVec;
+    vec.x = 0.0f;
+    vec.y = 1.0f;
+    vec.z = -a9;
+    Mat3MulVec(&tmpVec, &rotCopy, &vec);
+    m_planes[2] = tmpVec;
+    vec.x = 0.0f;
+    vec.y = -1.0f;
+    vec.z = -a9;
+    Mat3MulVec(&tmpVec, &rotCopy, &vec);
+    m_planes[3] = tmpVec;
+    vec.x = 0.0f;
+    vec.y = 0.0f;
+    vec.z = -1.0f;
+    Mat3MulVec(&tmpVec, &rotCopy, &vec);
+    m_planes[4] = tmpVec;
 
-    NSEA_MAT3 mat;
-    Mat3MulMat(&mat, &mscale, (const NSEA_MAT3 *)m_matrix);
-    memcpy(m_matrix, &mat, sizeof(mat));
+    Mat3MulMat(&work, &mscale, (const NSEA_MAT3 *)m_matrix);
+    memcpy(m_matrix, &work, sizeof(work));
 
-    NSEA_MAT3 matCopy = mat;
-
-    in.x = m_cellScale; in.y = 0.0f; in.z = 0.0f;
     NSEA_VEC3 A;
-    Mat3MulVec(&A, &matCopy, &in);
-    in.x = 0.0f; in.y = 0.0f; in.z = m_cellScale;
     NSEA_VEC3 B;
-    Mat3MulVec(&B, &matCopy, &in);
-    in.x = m_origin[0] - m_cam[0];
-    in.y = m_origin[1] - m_cam[1];
-    in.z = m_origin[2] - m_cam[2];
     NSEA_VEC3 C;
-    Mat3MulVec(&C, &matCopy, &in);
+    vec.x = m_cellScale;
+    vec.y = 0.0f;
+    vec.z = 0.0f;
+    Mat3MulVec(&tmpVec, &work, &vec);
+    A = tmpVec;
+    vec.x = 0.0f;
+    vec.y = 0.0f;
+    vec.z = m_cellScale;
+    Mat3MulVec(&tmpVec, &work, &vec);
+    B = tmpVec;
+    vec.x = m_origin[0] - m_cam[0];
+    vec.y = m_origin[1] - m_cam[1];
+    vec.z = m_origin[2] - m_cam[2];
+    Mat3MulVec(&C, &work, &vec);
 
     m_inv[0] = C.z * B.y - B.z * C.y;
     m_inv[1] = B.z * C.x - C.z * B.x;
@@ -302,16 +336,15 @@ void NSEA::UpdateTransform(float x, float y, float z,
 
 float NSEA::CalcDistanceFactor(NSEA_VEC3 point)
 {
-    NSEA_VEC3 p;
-    p.x = point.x - m_cam[0];
-    p.y = point.y - m_cam[1];
-    p.z = point.z - m_cam[2];
-    NSEA_VEC3 in = p;
-    Mat3MulVec(&p, (const NSEA_MAT3 *)m_matrix, &in);
-    float fVar7 = 1.0f / p.z;
-    float fVar1 = p.x * fVar7;
-    float fVar2 = p.y * fVar7;
-    fVar7 = fVar7 * p.z;
+    point.x = point.x - m_cam[0];
+    point.y = point.y - m_cam[1];
+    point.z = point.z - m_cam[2];
+    NSEA_VEC3 in = point;
+    Mat3MulVec(&point, (const NSEA_MAT3 *)m_matrix, &in);
+    float fVar7 = 1.0f / point.z;
+    float fVar1 = point.x * fVar7;
+    float fVar2 = point.y * fVar7;
+    fVar7 = fVar7 * point.z;
     float fVar9 = fVar1 * m_inv[6] + fVar2 * m_inv[7] + fVar7 * m_inv[8];
     float fVar8 = 1.0f / (fVar9 * fVar9);
     float fVar3 = (fVar9 * m_inv[0] -
@@ -377,28 +410,26 @@ void NSEA::UpdateLodLevels(float x0, float y0, float z0,
         m_lodMin = 0;
 }
 
+static inline float TestPlane(NSEA_VEC3 p, const NSEA_VEC3 *plane,
+                               const float *cam)
+{
+    return (p.x - cam[0]) * plane->x +
+           (p.y - cam[1]) * plane->y +
+           (p.z - cam[2]) * plane->z;
+}
+
 int NSEA::TestPoint(NSEA_VEC3 p)
 {
     int r = 0;
-    if ((p.x - m_cam[0]) * m_planes[4].x +
-        (p.y - m_cam[1]) * m_planes[4].y +
-        (p.z - m_cam[2]) * m_planes[4].z > 0.0f)
+    if (TestPlane(p, &m_planes[4], m_cam) > 0.0f)
         r = 0x10;
-    if ((p.x - m_cam[0]) * m_planes[0].x +
-        (p.y - m_cam[1]) * m_planes[0].y +
-        (p.z - m_cam[2]) * m_planes[0].z > 0.0f)
+    if (TestPlane(p, &m_planes[0], m_cam) > 0.0f)
         r |= 1;
-    if ((p.x - m_cam[0]) * m_planes[1].x +
-        (p.y - m_cam[1]) * m_planes[1].y +
-        (p.z - m_cam[2]) * m_planes[1].z > 0.0f)
+    if (TestPlane(p, &m_planes[1], m_cam) > 0.0f)
         r |= 2;
-    if ((p.x - m_cam[0]) * m_planes[2].x +
-        (p.y - m_cam[1]) * m_planes[2].y +
-        (p.z - m_cam[2]) * m_planes[2].z > 0.0f)
+    if (TestPlane(p, &m_planes[2], m_cam) > 0.0f)
         r |= 4;
-    if ((p.x - m_cam[0]) * m_planes[3].x +
-        (p.y - m_cam[1]) * m_planes[3].y +
-        (p.z - m_cam[2]) * m_planes[3].z > 0.0f)
+    if (TestPlane(p, &m_planes[3], m_cam) > 0.0f)
         r |= 8;
     return r;
 }
@@ -406,24 +437,32 @@ int NSEA::TestPoint(NSEA_VEC3 p)
 int NSEA::TestBox(float x0, float y0, float z0,
                   float x1, float y1, float z1)
 {
-    NSEA_VEC3 p = MakeVec(x0, y0, z0);
-    int a = TestPoint(p);
-    p = MakeVec(x0, y1, z0);
-    int b = TestPoint(p);
-    p = MakeVec(x1, y0, z0);
-    int c = TestPoint(p);
-    p = MakeVec(x1, y1, z0);
-    int d = TestPoint(p);
-    p = MakeVec(x0, y0, z1);
-    int e = TestPoint(p);
-    p = MakeVec(x0, y1, z1);
-    int f = TestPoint(p);
-    p = MakeVec(x1, y0, z1);
-    int g = TestPoint(p);
-    p = MakeVec(x1, y1, z1);
-    int h = TestPoint(p);
-    if ((a & 0xff & b & c & d & e & f & g & h) == 0)
-        return h | a | b | c | d | e | f | g;
+    int result = TestPoint(MakeVec(x0, y0, z0));
+    int all = result & 0xff;
+    int t;
+    t = TestPoint(MakeVec(x0, y1, z0));
+    all &= t;
+    result |= t;
+    t = TestPoint(MakeVec(x1, y0, z0));
+    all &= t;
+    result |= t;
+    t = TestPoint(MakeVec(x1, y1, z0));
+    all &= t;
+    result |= t;
+    t = TestPoint(MakeVec(x0, y0, z1));
+    all &= t;
+    result |= t;
+    t = TestPoint(MakeVec(x0, y1, z1));
+    all &= t;
+    result |= t;
+    t = TestPoint(MakeVec(x1, y0, z1));
+    all &= t;
+    result |= t;
+    t = TestPoint(MakeVec(x1, y1, z1));
+    all &= t;
+    result |= t;
+    if (all == 0)
+        return result;
     return -1;
 }
 
@@ -480,92 +519,101 @@ void NSEA::BuildQuadtree(int x, int y, int level, int visible)
 
 char NSEA::NeighborA(int x, int y, int level)
 {
-    char result = (char)m_heightMap[level][x + (y << level)];
+    char result = (char)m_heightMap[level][(y << level) + x];
     if (result == -2)
     {
-        char a = NeighborA(x * 2, y * 2, level + 1);
-        char b = NeighborA(x * 2 + 1, y * 2, level + 1);
-        return (a == b) ? a : (char)-1;
+        x <<= 1;
+        y <<= 1;
+        ++level;
+        byte a = NeighborA(x, y, level);
+        byte b = NeighborA(x + 1, y, level);
+        return (a == b) ? a : 0xff;
     }
     while (result == -1)
     {
         x >>= 1;
         y >>= 1;
         --level;
-        result = (char)m_heightMap[level][x + (y << level)];
+        result = (char)m_heightMap[level][(y << level) + x];
     }
     return result;
 }
 
 char NSEA::NeighborB(int x, int y, int level)
 {
-    char result = (char)m_heightMap[level][x + (y << level)];
+    char result = (char)m_heightMap[level][(y << level) + x];
     if (result == -2)
     {
-        int ny = y * 2 + 1;
-        char a = NeighborB(x * 2, ny, level + 1);
-        char b = NeighborB(x * 2 + 1, ny, level + 1);
-        return (a == b) ? a : (char)-1;
+        x <<= 1;
+        y <<= 1;
+        ++level;
+        byte a = NeighborB(x, y + 1, level);
+        byte b = NeighborB(x + 1, y + 1, level);
+        return (a == b) ? a : 0xff;
     }
     while (result == -1)
     {
         x >>= 1;
         y >>= 1;
         --level;
-        result = (char)m_heightMap[level][x + (y << level)];
+        result = (char)m_heightMap[level][(y << level) + x];
     }
     return result;
 }
 
 char NSEA::NeighborC(int x, int y, int level)
 {
-    char result = (char)m_heightMap[level][x + (y << level)];
+    char result = (char)m_heightMap[level][(y << level) + x];
     if (result == -2)
     {
-        int nx = x * 2 + 1;
-        char a = NeighborC(nx, y * 2, level + 1);
-        char b = NeighborC(nx, y * 2 + 1, level + 1);
-        return (a == b) ? a : (char)-1;
+        x <<= 1;
+        y <<= 1;
+        ++level;
+        byte a = NeighborC(x + 1, y, level);
+        byte b = NeighborC(x + 1, y + 1, level);
+        return (a == b) ? a : 0xff;
     }
     while (result == -1)
     {
         x >>= 1;
         y >>= 1;
         --level;
-        result = (char)m_heightMap[level][x + (y << level)];
+        result = (char)m_heightMap[level][(y << level) + x];
     }
     return result;
 }
 
 char NSEA::NeighborD(int x, int y, int level)
 {
-    char result = (char)m_heightMap[level][x + (y << level)];
+    char result = (char)m_heightMap[level][(y << level) + x];
     if (result == -2)
     {
-        int nx = x * 2;
-        char a = NeighborD(nx, y * 2, level + 1);
-        char b = NeighborD(nx, y * 2 + 1, level + 1);
-        return (a == b) ? a : (char)-1;
+        x <<= 1;
+        y <<= 1;
+        ++level;
+        byte a = NeighborD(x, y, level);
+        byte b = NeighborD(x, y + 1, level);
+        return (a == b) ? a : 0xff;
     }
     while (result == -1)
     {
         x >>= 1;
         y >>= 1;
         --level;
-        result = (char)m_heightMap[level][x + (y << level)];
+        result = (char)m_heightMap[level][(y << level) + x];
     }
     return result;
 }
 
 char NSEA::NeighborE(int x, int y, int level)
 {
-    char result = (char)m_heightMap[level][x + (y << level)];
+    char result = (char)m_heightMap[level][(y << level) + x];
     while (result == -2)
     {
-        y *= 2;
+        y <<= 1;
+        x = (x << 1) + 1;
         ++level;
-        x = 2 * x + 1;
-        result = (char)m_heightMap[level][x + (y << level)];
+        result = (char)m_heightMap[level][(y << level) + x];
     }
     if (result == -1)
     {
@@ -574,7 +622,7 @@ char NSEA::NeighborE(int x, int y, int level)
             y >>= 1;
             x >>= 1;
             --level;
-            result = (char)m_heightMap[level][x + (y << level)];
+            result = (char)m_heightMap[level][(y << level) + x];
         }
         while (result == -1);
     }
@@ -583,13 +631,13 @@ char NSEA::NeighborE(int x, int y, int level)
 
 char NSEA::NeighborF(int x, int y, int level)
 {
-    char result = (char)m_heightMap[level][x + (y << level)];
+    char result = (char)m_heightMap[level][(y << level) + x];
     while (result == -2)
     {
-        y *= 2;
-        x *= 2;
+        y <<= 1;
+        x <<= 1;
         ++level;
-        result = (char)m_heightMap[level][x + (y << level)];
+        result = (char)m_heightMap[level][(y << level) + x];
     }
     if (result == -1)
     {
@@ -598,7 +646,7 @@ char NSEA::NeighborF(int x, int y, int level)
             y >>= 1;
             x >>= 1;
             --level;
-            result = (char)m_heightMap[level][x + (y << level)];
+            result = (char)m_heightMap[level][(y << level) + x];
         }
         while (result == -1);
     }
@@ -607,13 +655,13 @@ char NSEA::NeighborF(int x, int y, int level)
 
 char NSEA::NeighborG(int x, int y, int level)
 {
-    char result = (char)m_heightMap[level][x + (y << level)];
+    char result = (char)m_heightMap[level][(y << level) + x];
     while (result == -2)
     {
-        y = 2 * y + 1;
+        y = (y << 1) + 1;
+        x = (x << 1) + 1;
         ++level;
-        x = 2 * x + 1;
-        result = (char)m_heightMap[level][x + (y << level)];
+        result = (char)m_heightMap[level][(y << level) + x];
     }
     if (result == -1)
     {
@@ -622,7 +670,7 @@ char NSEA::NeighborG(int x, int y, int level)
             y >>= 1;
             x >>= 1;
             --level;
-            result = (char)m_heightMap[level][x + (y << level)];
+            result = (char)m_heightMap[level][(y << level) + x];
         }
         while (result == -1);
     }
@@ -631,13 +679,13 @@ char NSEA::NeighborG(int x, int y, int level)
 
 char NSEA::NeighborH(int x, int y, int level)
 {
-    char result = (char)m_heightMap[level][x + (y << level)];
+    char result = (char)m_heightMap[level][(y << level) + x];
     while (result == -2)
     {
-        y = 2 * y + 1;
-        x *= 2;
+        y = (y << 1) + 1;
+        x <<= 1;
         ++level;
-        result = (char)m_heightMap[level][x + (y << level)];
+        result = (char)m_heightMap[level][(y << level) + x];
     }
     if (result == -1)
     {
@@ -646,7 +694,7 @@ char NSEA::NeighborH(int x, int y, int level)
             y >>= 1;
             x >>= 1;
             --level;
-            result = (char)m_heightMap[level][x + (y << level)];
+            result = (char)m_heightMap[level][(y << level) + x];
         }
         while (result == -1);
     }
@@ -1144,7 +1192,7 @@ void NSEA::AddRowCorrection(NSEA_VERTEX * verts, int x, int z, int cells,
                     p->nx += n->m_normal.m_re;
                     p->nz += n->m_normal.m_im;
                 }
-            }
+                        }
             else
             {
                 int idx = lod - layer;
@@ -1167,7 +1215,7 @@ void NSEA::AddRowCorrection(NSEA_VERTEX * verts, int x, int z, int cells,
                     }
                     while (col <= endX);
                 }
-            }
+                        }
         }
     }
 }
@@ -1241,7 +1289,7 @@ void NSEA::AddColumnCorrection(NSEA_VERTEX * verts, int x, int z, int cells,
                     p->nx += n->m_normal.m_re;
                     p->nz += n->m_normal.m_im;
                 }
-            }
+                        }
             else
             {
                 int idx = lod - layer;
@@ -1265,7 +1313,7 @@ void NSEA::AddColumnCorrection(NSEA_VERTEX * verts, int x, int z, int cells,
                     }
                     while (row <= endZ);
                 }
-            }
+                        }
         }
     }
 }
@@ -1287,22 +1335,23 @@ void NSEA::AddCornerVertex(NSEA_VERTEX * vert, int x, int z, int lod)
                 int dim = m_baseGrid;
                 int mask = dim - 1;
                 NSEA_GRID_CELL * grid = m_lods[layer].m_grids[0];
-                NSEA_GRID_CELL * n =
-                    &grid[(mask & (z >> shift)) * dim + (mask & (x >> shift))];
-                vert->y += n->m_height.m_re;
-                vert->nx += n->m_normal.m_re;
-                vert->nz += n->m_normal.m_im;
+                NSEA_GRID_CELL * cell =
+                    &grid[(mask & (z >> shift)) * dim +
+                          (mask & (x >> shift))];
+                vert->y += cell->m_height.m_re;
+                vert->nx += cell->m_normal.m_re;
+                vert->nz += cell->m_normal.m_im;
             }
             else
             {
                 int dim = m_baseGrid >> level;
                 int mask = dim - 1;
                 NSEA_GRID_CELL * grid = m_lods[layer].m_grids[level];
-                NSEA_GRID_CELL * n =
+                NSEA_GRID_CELL * cell =
                     &grid[(mask & z) * dim + (mask & x)];
-                vert->y += n->m_height.m_re;
-                vert->nx += n->m_normal.m_re;
-                vert->nz += n->m_normal.m_im;
+                vert->y += cell->m_height.m_re;
+                vert->nx += cell->m_normal.m_re;
+                vert->nz += cell->m_normal.m_im;
             }
         }
         ++layer;

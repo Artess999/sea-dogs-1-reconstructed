@@ -46,11 +46,11 @@ void NSEA_LOD::GenerateSpectrum(float a2, float a3, float a4, float a5,
             float e = (float)exp(-1.0f / ((v27 * v27) * r2));
             float v30 = (float)sqrt(v15 * v15 * v15 * e * a3 * 0.5 /
                                     (r2 * r2));
-            float v32 = NormalRandom();
-            float v19 = NormalRandom();
-            int idx = i + j * m_size;
-            m_spectrum[idx].m_re = v19 * v30;
-            m_spectrum[idx].m_im = v32 * v30;
+            float v32 = NormalRandom() * v30;
+            float v19 = NormalRandom() * v30;
+            int idx = j * m_size + i;
+            m_spectrum[idx].m_re = v19;
+            m_spectrum[idx].m_im = v32;
         }
     }
     m_spectrum[0].m_re = 0.0f;
@@ -240,41 +240,52 @@ void NSEA_LOD::Update(float time)
         while (row < size);
     }
 
-    int levels = m_levels;
-    int halfSize = size >> 1;
-    if (levels > 1)
+    if (1 < m_levels)
     {
-        NSEA_GRID_CELL ** dstPtr = &m_grids[1];
-        int levelCount = levels - 1;
+        NSEA_GRID_CELL **dstGrid = &m_grids[1];
+        int remaining = m_levels - 1;
+        int destDim = size >> 1;
         do
         {
-            int nextSize = halfSize >> 1;
-            if (nextSize > 0)
+            int smallDim = destDim >> 1;
+            if (0 < smallDim)
             {
-                NSEA_GRID_CELL * dst = *dstPtr;
-                NSEA_GRID_CELL * src = m_grids[0];
-                int block = halfSize;
-                int halfBlock = nextSize;
-                for (int y = 0; y < halfBlock; ++y)
+                NSEA_GRID_CELL *dst = *dstGrid;
+                NSEA_GRID_CELL *src = m_grids[0];
+                int srcRowStart = 0;
+                int srcBottomStart = (size - 1) * size;
+                int dstRowStart = 0;
+                int dstBottomStart = (destDim - 1) * destDim;
+                for (int y = 0; y < smallDim; ++y)
                 {
-                    NSEA_GRID_CELL * dstTop = &dst[y * block];
-                    NSEA_GRID_CELL * dstBot = &dst[(y + halfBlock) * block];
-                    NSEA_GRID_CELL * srcTop = &src[y * size];
-                    NSEA_GRID_CELL * srcBot = &src[(y + size - halfBlock) * size];
-                    for (int x = 0; x < halfBlock; ++x)
+                    NSEA_GRID_CELL *dstTL = dst + dstRowStart;
+                    NSEA_GRID_CELL *dstTR = dst + dstRowStart + destDim - 1;
+                    NSEA_GRID_CELL *dstBL = dst + dstBottomStart;
+                    NSEA_GRID_CELL *dstBR = dst + dstBottomStart + destDim - 1;
+                    NSEA_GRID_CELL *srcTL = src + srcRowStart;
+                    NSEA_GRID_CELL *srcTR = src + srcRowStart + size - 1;
+                    NSEA_GRID_CELL *srcBL = src + srcBottomStart;
+                    NSEA_GRID_CELL *srcBR = src + srcBottomStart + size - 1;
+                    int x = smallDim;
+                    do
                     {
-                        dstTop[x] = srcTop[x];
-                        dstTop[x + halfBlock] = srcTop[x + size - halfBlock];
-                        dstBot[x] = srcBot[x];
-                        dstBot[x + halfBlock] = srcBot[x + size - halfBlock];
+                        *dstTL++ = *srcTL++;
+                        *dstTR-- = *srcTR--;
+                        *dstBL++ = *srcBL++;
+                        *dstBR-- = *srcBR--;
                     }
+                    while (--x);
+                    srcRowStart += size;
+                    srcBottomStart -= size;
+                    dstRowStart += destDim;
+                    dstBottomStart -= destDim;
                 }
             }
-            halfSize = nextSize;
-            ++dstPtr;
-            --levelCount;
+            destDim = smallDim;
+            ++dstGrid;
+            --remaining;
         }
-        while (levelCount > 0);
+        while (remaining);
     }
 
     int result = m_levels;

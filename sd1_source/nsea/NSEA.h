@@ -90,6 +90,8 @@ struct NSEA_LOD
     void UpdateBounds();
 };
 
+inline void NSEA_InitLods(NSEA_LOD * lods);
+
 // ---------------------------------------------------------------------------
 // Mesh records submitted through SERVICE::v13.
 // ---------------------------------------------------------------------------
@@ -183,33 +185,7 @@ class NSEA_MID : public NSEA_BASE
 public:
     NSEA_MID()
     {
-        NSEA_LOD * lod = m_lods;
-        int count = 4;
-        do
-        {
-            lod->m_scale = 10.0f;
-            lod->m_size = 32;
-            lod->m_levels = 5;
-            lod->m_spectrum = new NSEA_COMPLEX[1024];
-            int dim = lod->m_size;
-            int levels = lod->m_levels;
-            if (levels > 0)
-            {
-                NSEA_GRID_CELL ** grid = &lod->m_grids[0];
-                int i = 0;
-                do
-                {
-                    int cells = dim * dim;
-                    *grid = new NSEA_GRID_CELL[cells];
-                    dim >>= 1;
-                    ++i;
-                    ++grid;
-                }
-                while (i < levels);
-            }
-            ++lod;
-        }
-        while (--count);
+        NSEA_InitLods(m_lods);
     }
 
     virtual float GetHeight(dword a, dword b);
