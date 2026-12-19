@@ -1,0 +1,732 @@
+// SD1 UI control classes (CControl, CButton, CEdit) and cursor helper.
+#include <windows.h>
+#include <stdio.h>
+#include <string.h>
+#include "MAP.h"
+
+BOOL __fastcall MapGetCursor(POINT * pt)
+{
+    return GetCursorPos(pt);
+}
+
+// ---------------------------------------------------------------------------
+// CControl
+// ---------------------------------------------------------------------------
+CControl::CControl()
+{
+    m_48 = 0;
+    m_28 = 0;
+    m_20 = 0;
+    m_44 = 0;
+    m_1C = -1;
+    m_type = -1;
+    m_enabled = 1;
+    m_50 = 1;
+    memset(m_title, 0, sizeof(m_title));
+    m_70 = 80;
+    m_color = 0xCEFFFF;
+}
+
+CControl::~CControl()
+{
+}
+
+void CControl::SetText(const char * text)
+{
+    if (text)
+        strcpy(m_title, text);
+}
+
+int CControl::Process(POINT *, int, int, int)
+{
+    return 1;
+}
+
+BOOL CControl::PointInRect(RECT * a, RECT * b)
+{
+    if (a->left >= b->left && a->left <= b->right)
+    {
+        if (a->top >= b->top && a->top <= b->bottom)
+            return 1;
+    }
+    return 0;
+}
+
+void CControl::SetActive(int v)
+{
+    m_enabled = v;
+}
+
+int CControl::SetSize(int v)
+{
+    if (v)
+        m_70 = v;
+    return v;
+}
+
+BOOL CControl::OffsetPosition(int dx, int dy)
+{
+    LONG top = m_rect.top;
+    m_rect.right -= m_rect.left;
+    m_rect.bottom -= top;
+    m_rect.top = 0;
+    m_rect.left = 0;
+    return OffsetRect(&m_rect, dx, dy);
+}
+
+// ---------------------------------------------------------------------------
+// CButton
+// ---------------------------------------------------------------------------
+int CButton::Setup(int a2, RECT * rect, int a4, int a5, MAP_NOTIFY a6, dword a7)
+{
+    m_1C = a2;
+    m_rect = *rect;
+    m_28 = a5;
+    m_20 = a4;
+    m_44 = a7;
+    m_callback = a6;
+    return 1;
+}
+
+void CButton::GetCallback()
+{
+    if (m_enabled)
+    {
+        if (m_20 == 3)
+        {
+            m_24 = 0;
+            m_dragStep = 0;
+        }
+        if (m_callback)
+            m_callback(this, m_44);
+        m_24 = 0;
+    }
+}
+
+void CButton::SetEnabledState(int enabled)
+{
+    if (enabled)
+    {
+        if (m_20 == 3)
+        {
+            m_20 = 0;
+            m_24 = 0;
+            m_dragStep = 0;
+            GetCallback();
+        }
+    }
+    else
+    {
+        if (m_20 != 3)
+        {
+            m_20 = 3;
+            m_24 = 0;
+            m_dragStep = 0;
+            m_dragging = 0;
+            GetCallback();
+        }
+    }
+}
+
+void CButton::SetActive(int v)
+{
+    m_enabled = v;
+    if (!v)
+    {
+        if (m_20 == 1 || m_20 == 2)
+            m_20 = 0;
+    }
+    m_24 = 0;
+    GetCallback();
+}
+
+BOOL CButton::PointInRect(RECT *, RECT *)
+{
+    return 0;
+}
+
+int CButton::Process(POINT * pt, int msg, int wParam, int lParam)
+{
+    if (!m_enabled)
+        return 0;
+
+    switch (msg)
+    {
+    case 275:
+        if (m_20 != 3)
+        {
+            BOOL inside = ::PtInRect(&m_rect, *pt);
+            int v19 = m_dragOffset;
+            int v20 = m_70;
+            int q = v19 / v20;
+            m_dragStep = q;
+            if (q <= 0)
+                m_dragStep = 0;
+            else
+                m_dragOffset = v19 % v20;
+            int v21 = m_dragOffset;
+            if (v21 == -300)
+                m_dragStep = 1;
+            if (inside)
+            {
+                m_48 += wParam;
+                m_dragOffset = wParam + v21;
+            }
+            GetCallback();
+            m_dragStep = 0;
+        }
+        return 0;
+
+    case 512:
+    {
+        BOOL inside = ::PtInRect(&m_rect, *pt);
+        int hover = m_dragging ? ((int)inside + 1) : (int)inside;
+        if (m_20 != 3 && hover != m_20)
+        {
+            if (hover == 1)
+                hover = (m_28 & 2) != 0;
+            m_20 = hover;
+            GetCallback();
+        }
+        if (!m_dragging)
+            return 0;
+        if (m_20 != 2 && m_20 != 1)
+            return 0;
+        GetCallback();
+        return 0;
+    }
+
+    case 513:
+        if (m_20 == 3)
+            return 0;
+        if (!::PtInRect(&m_rect, *pt))
+            return 0;
+        m_dragX = pt->x - m_rect.left;
+        m_dragY = pt->y - m_rect.top;
+        m_dragOffset = -300;
+        m_48 = -300;
+        m_dragging = 1;
+        if (g_sound)
+            g_sound->v01(m_title, 0, 0);
+        Process(pt, 512, wParam, lParam);
+        return 1;
+
+    case 514:
+        if (::PtInRect(&m_rect, *pt) && m_dragging)
+        {
+            m_24 = 1;
+            GetCallback();
+        }
+        Process(pt, 512, wParam, lParam);
+        m_dragging = 0;
+        return 0;
+
+    default:
+        return 0;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// CEdit (multi-line editable text panel)
+// ---------------------------------------------------------------------------
+int CEdit::Setup(int a2, RECT * rect, const char * fontName, int fontSize,
+                 int a6, MAP_NOTIFY a7, dword a8)
+{
+    m_17C = (dword)a2;
+    m_28 = 0x10;
+    m_rect = *rect;
+    m_maxLen = 0x1000;
+    m_redraw = 0;
+    m_cursor = 0;
+    m_topLine = 0;
+    m_callback = a7;
+    m_44 = a8;
+    m_lineCount = 0;
+    m_blinkState = 0;
+    m_clearFlag = 0;
+    m_surface = a6;
+    m_fontSize = fontSize;
+    if (fontSize <= 0)
+        return 0;
+
+    strcpy(m_fontName, fontName);
+    m_mode = 0;
+    g_font->MeasureText(m_fontName, m_fontSize, 1, aAbcd,
+                        0, &m_measuredHeight);
+    m_lineHeight = m_measuredHeight;
+    if (m_lineHeight <= 0)
+        m_lineHeight = m_fontSize;
+    m_visibleLines = (m_rect.bottom - m_rect.top) / m_lineHeight;
+    memset(m_text, 0, 0x1000);
+    memset(m_lines, 0, 0x1800);
+    m_50 = 0;
+    m_scrollOffset = 0;
+    m_maxHeight = (m_rect.right - m_rect.left) - 6;
+    m_color = 0xCEFFFF;
+    return 1;
+}
+
+void CEdit::SetLineHeight(int height)
+{
+    m_lineHeight = height;
+    m_visibleLines = (m_rect.bottom - m_rect.top) / height;
+}
+
+int CEdit::Layout(int, const char * text, int)
+{
+    const char * v4 = text;
+    char line[1024];
+    line[0] = 0;
+    if (!strlen(text))
+        return 0;
+
+    m_lines[0].start = text;
+    int fontId = g_font->GetFontId(m_fontName, m_fontSize);
+    if (fontId < 0)
+        return 0;
+
+    int maxWidth = 2 * (m_rect.right - m_rect.left) - 20;
+    MAP_FONT_ENTRY * entry = &g_font->m_fonts[fontId];
+    MAP_FONT_GLYPH * glyphs = entry->glyphs;
+    int lineIndex = 0;
+
+    while (1)
+    {
+        int v10 = 0;
+        int v11 = 0;
+        line[0] = 0;
+        for (; v10 < maxWidth; ++v11)
+        {
+            char v12 = *v4;
+            if (!*v4)
+                break;
+            if (v12 == 13 || v12 == 10)
+            {
+                ++v4;
+                break;
+            }
+            v10 += glyphs[(unsigned char)*v4++].cx;
+        }
+
+        int v13 = v11;
+        const char * v14 = v4;
+        int v22 = v11;
+        if (*v4)
+        {
+            int v15 = (v11 == 0);
+            bool lineKept = false;
+            if (v11 > 0)
+            {
+                while (1)
+                {
+                    unsigned char v16 = (unsigned char)*(v14 - 1);
+                    if (!v16)
+                        break;
+                    if ((v16 < 0x41 || v16 > 0x5A) &&
+                        (v16 < 0x61 || v16 > 0x7A) &&
+                        (v16 < 0x30 || v16 > 0x39) &&
+                        (v16 < 0xC0 || v16 > 0xDF) &&
+                        (v16 < 0xE0))
+                    {
+                        char * v17 = strchr(sz_1001f908, (unsigned char)*(v14 - 1));
+                        v13 = v22;
+                        if (!v17)
+                            break;
+                    }
+                    v10 -= glyphs[(unsigned char)*v14].cx;
+                    --v14;
+                    v22 = --v13;
+                    if (v13 <= 0)
+                        break;
+                }
+                if (v13 > 0)
+                {
+                    v4 = v14;
+                    v11 = v13;
+                    lineKept = true;
+                }
+                else
+                {
+                    v15 = (v11 == 0);
+                }
+            }
+            if (!lineKept && !v15)
+            {
+                do
+                {
+                    if (v10 <= maxWidth)
+                        break;
+                    v10 -= glyphs[(unsigned char)*v4].cx;
+                    --v11;
+                    --v4;
+                }
+                while (v11);
+            }
+        }
+        if (*v4 == ' ')
+        {
+            char v18;
+            do
+            {
+                v18 = *++v4;
+            }
+            while (v18 == ' ');
+        }
+        if (v11)
+        {
+            if (line[v11 - 1] == 13)
+                --v11;
+            if (v11 && line[v11 - 1] == 10)
+                --v11;
+        }
+        m_lines[lineIndex].count = v11;
+        m_lines[lineIndex].width = v10;
+        m_lines[lineIndex + 1].start = v4;
+        ++lineIndex;
+        if (!*v4 || lineIndex >= 511)
+            return lineIndex;
+    }
+}
+
+int CEdit::SetText(char * text)
+{
+    if (!text)
+        return 0;
+    m_relayout = 1;
+    int len = (int)strlen(text);
+    if (len >= 4096)
+        len = 4095;
+    memset(m_text, 0, 0x1000);
+    strncpy(m_text, text, len);
+    m_text[len] = 0;
+    m_topLine = 0;
+    m_cursor = 0;
+    if (m_enabled)
+        GetCallback();
+    return 0;
+}
+
+int CEdit::SetText(int value)
+{
+    char source[256];
+    m_relayout = 1;
+    memset(m_text, 0, 0x1000);
+    sprintf(source, aD_66, value);
+    if (source)
+    {
+        m_relayout = 1;
+        int len = (int)strlen(source);
+        if (len >= 4096)
+            len = 4095;
+        memset(m_text, 0, 0x1000);
+        strncpy(m_text, source, len);
+        m_text[len] = 0;
+        m_topLine = 0;
+        m_cursor = 0;
+        if (m_enabled)
+            GetCallback();
+    }
+    return 0;
+}
+
+int CEdit::SetInputEnabled(int value)
+{
+    m_50 = value;
+    m_scrollOffset = value;
+    return value;
+}
+
+void CEdit::GetCallback()
+{
+    if (m_enabled)
+    {
+        if (m_relayout)
+        {
+            int v2;
+            if (m_mode == 0)
+                v2 = Layout(21, m_text, m_maxHeight);
+            else
+            {
+                memset(m_maskedText, 0x2A, strlen(m_text));
+                m_maskedText[strlen(m_text)] = 0;
+                v2 = Layout(21, m_maskedText, m_maxHeight);
+            }
+            m_lineCount = v2;
+            m_relayout = 0;
+        }
+
+        int lineCount = m_lineCount;
+        int line = 0;
+        if (lineCount > 0)
+        {
+            int cursor = m_cursor;
+            do
+            {
+                int start = (int)(m_lines[line].start - m_lines[0].start);
+                if (cursor >= start - 1 &&
+                    cursor <= start + m_lines[line].count)
+                    break;
+                ++line;
+            }
+            while (line < lineCount);
+        }
+
+        m_activeLine = (m_50 != 0) ? line : 0;
+        if (m_50 != 0)
+        {
+            int top = m_topLine;
+            int visible = m_visibleLines;
+            int offset = line - top;
+            m_lineOffset = offset;
+            if (offset >= visible)
+                m_topLine = top + 1;
+            if (m_lineOffset < 0)
+                --m_topLine;
+            m_lineOffset = line - m_topLine;
+        }
+
+        if (m_callback)
+            m_callback(this, m_44);
+        m_redraw = 0;
+        m_24 = 0;
+        m_64 = (dword)-1;
+        m_68 = 0;
+        m_6C = 0;
+    }
+}
+
+void CEdit::SetActive(int v)
+{
+    if (m_enabled != v)
+    {
+        m_enabled = v;
+        if (v)
+            GetCallback();
+    }
+}
+
+int CEdit::InputChar(unsigned int ch)
+{
+    int result = 0;
+    if (m_mode == 2)
+    {
+        if (ch < 0x30 || ch > 0x39)
+            return 0;
+    }
+    else
+    {
+        if (ch > 0x1F)
+            result = ch < 0x7F;
+        if (!(ch >= 0xC0 && ch <= 0xFF || result))
+            return 0;
+    }
+
+    if (m_clearFlag)
+    {
+        m_text[0] = 0;
+        m_clearFlag = 0;
+        m_cursor = 0;
+        m_topLine = 0;
+    }
+    int len = (int)strlen(m_text);
+    result = m_maxLen - 1;
+    if (len < result)
+    {
+        if (m_cursor == len)
+        {
+            m_text[len] = (char)ch;
+            m_text[len + 1] = 0;
+        }
+        else
+        {
+            if (m_cursor < 4095)
+            {
+                for (int j = 4095; j > m_cursor; --j)
+                    m_text[j] = m_text[j - 1];
+            }
+            m_text[m_cursor] = (char)ch;
+        }
+        m_redraw = 1;
+        result = m_cursor + 1;
+        m_cursor = result;
+    }
+    return result;
+}
+
+int CEdit::HandleKey(int key)
+{
+    int result = key - 8;
+    switch (key)
+    {
+    case 8:
+    {
+        if (m_clearFlag)
+        {
+            m_text[0] = 0;
+            m_clearFlag = 0;
+            m_cursor = 0;
+        }
+        int len = (int)strlen(m_text);
+        if (len >= 0)
+        {
+            int cursor = m_cursor;
+            if (cursor > 0)
+            {
+                if (cursor == len)
+                    m_text[cursor - 1] = 0;
+                else
+                {
+                    for (int j = cursor; j <= 4095; ++j)
+                        m_text[j - 1] = m_text[j];
+                }
+                m_redraw = 1;
+                m_cursor = cursor - 1;
+            }
+        }
+        break;
+    }
+    case 13:
+        m_clearFlag = 0;
+        m_24 = 1;
+        m_redraw = 1;
+        return result;
+    case 35:
+    case 36:
+    case 38:
+    case 40:
+        m_clearFlag = 0;
+        m_redraw = 1;
+        return result;
+    case 37:
+        m_clearFlag = 0;
+        if (m_cursor > 0)
+        {
+            --m_cursor;
+            m_redraw = 1;
+            return result;
+        }
+        break;
+    case 39:
+        m_clearFlag = 0;
+        if ((unsigned int)m_cursor < strlen(m_text))
+        {
+            ++m_cursor;
+            m_redraw = 1;
+            return result;
+        }
+        break;
+    case 46:
+    {
+        if (m_clearFlag)
+        {
+            m_text[0] = 0;
+            m_clearFlag = 0;
+        }
+        int len = (int)strlen(m_text);
+        if (len >= 1)
+        {
+            int cursor = m_cursor;
+            if (cursor < len)
+            {
+                for (int j = cursor; j < 4095; ++j)
+                    m_text[j] = m_text[j + 1];
+                m_redraw = 1;
+                return result;
+            }
+        }
+        break;
+    }
+    default:
+        break;
+    }
+    m_redraw = 1;
+    return result;
+}
+
+void CEdit::OnEvent()
+{
+    if (m_blinkState)
+    {
+        m_blinkState = 0;
+        m_redraw = 1;
+    }
+    GetCallback();
+}
+
+int CEdit::Process(POINT * pt, int event, int wParam, int lParam)
+{
+    if (!m_enabled)
+        return 0;
+    m_64 = event;
+    m_68 = wParam;
+    m_6C = lParam;
+
+    switch ((unsigned int)event)
+    {
+    case 0x200:
+        if (PointInRect((RECT *)pt, &m_rect))
+        {
+            m_clickLine = (pt->y - m_rect.top) / m_lineHeight + m_topLine;
+        }
+        break;
+    case 0x100:
+        if (m_scrollOffset)
+        {
+            m_relayout = 1;
+            HandleKey(wParam);
+            if (m_blinkState != 1)
+            {
+                m_blinkState = 1;
+                m_redraw = 1;
+            }
+            GetCallback();
+        }
+        break;
+    case 0x102:
+        if (m_scrollOffset)
+        {
+            m_relayout = 1;
+            InputChar((unsigned int)wParam);
+            if (m_blinkState != 1)
+            {
+                m_blinkState = 1;
+                m_redraw = 1;
+            }
+        }
+        break;
+    case 0x113:
+        if (m_50)
+        {
+            dword tick = GetTickCount() % 0x1F4;
+            dword blink = tick > 0xFA ? 1 : 0;
+            if (m_blinkState != (int)blink)
+            {
+                m_blinkState = (int)blink;
+                m_redraw = 1;
+            }
+        }
+        break;
+    case 0x201:
+        if (PointInRect((RECT *)pt, &m_rect))
+        {
+            m_24 = 1;
+            GetCallback();
+            return 1;
+        }
+        break;
+    case 0x202:
+        if (PointInRect((RECT *)pt, &m_rect))
+        {
+            m_clickLine = (pt->y - m_rect.top) / m_lineHeight + m_topLine;
+            m_24 = 100;
+            GetCallback();
+            return 1;
+        }
+        break;
+    default:
+        break;
+    }
+    if (m_redraw)
+        GetCallback();
+    return 0;
+}

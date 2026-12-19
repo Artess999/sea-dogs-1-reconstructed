@@ -1,0 +1,2641 @@
+// reccmp catalogue for MAP (first pass).
+// Nameref markers only: not compiled and in no project.
+// Addresses are the reference image's.
+//
+// Audit documentation (non-marker evidence; see notes/map.md):
+// UNCOVERED: 0x1000d844 is the 252-byte switch case map/jump data of CButton::Process
+// (0x1000d5f0); table data, not a game body.
+// UNCOVERED: 0x1000e1a0..0x1000e1f0 (0x1000e19d is 3-byte alignment padding 8d 49 00;
+// 0x1000e1a0 is the CEdit::HandleKey jump table; 0x1000e1bc..0x1000e1ef is its case map)
+// are switch-table data, not game bodies.
+// UNCOVERED: 0x1000e1f6 (29 bytes) is an interior split of CEdit::OnEvent (0x1000e1f0, marked).
+// UNCOVERED: 0x1000d80e..0x1000d80f are the first two bytes of the valid
+// instruction `mov [esi+0x48], edx` (89 56 48) at 0x1000d80e inside marked
+// CButton::Process (0x1000d5f0); structure-audit boundary artefact, not a body.
+// UNCOVERED: 0x1000e1b7 is the 0x10 high byte of jump-table pointer 0x1000dff4
+// in CEdit::HandleKey's table at 0x1000e1a0; table data, not code.
+// UNCOVERED: coverage.before gap starts 0x10001093, 0x10009adb, 0x1000d34c,
+// 0x1000d830, 0x1000e19d, 0x10019e1a are alignment padding, switch-table data or
+// compiler exception funclets inside already-marked bodies; not separate game bodies.
+// UNCOVERED: 0x10019e20..0x1001a120 are 49 compiler-generated MSVC6 exception
+// handler funclets (10 bytes each); their addresses are:
+//   0x10019E20, 0x10019E30, 0x10019E40, 0x10019E50, 0x10019E60, 0x10019E70
+//   0x10019E80, 0x10019E90, 0x10019EA0, 0x10019EB0, 0x10019EC0, 0x10019ED0
+//   0x10019EE0, 0x10019EF0, 0x10019F00, 0x10019F10, 0x10019F20, 0x10019F30
+//   0x10019F40, 0x10019F50, 0x10019F60, 0x10019F70, 0x10019F80, 0x10019F90
+//   0x10019FA0, 0x10019FB0, 0x10019FC0, 0x10019FD0, 0x10019FE0, 0x10019FF0
+//   0x1001A000, 0x1001A010, 0x1001A020, 0x1001A030, 0x1001A040, 0x1001A050
+//   0x1001A060, 0x1001A070, 0x1001A080, 0x1001A090, 0x1001A0A0, 0x1001A0B0
+//   0x1001A0C0, 0x1001A0D0, 0x1001A0E0, 0x1001A0F0, 0x1001A100, 0x1001A110
+//   0x1001A120
+// They are not game bodies; the corresponding SEH frame symbols are compiler data.
+// UNCOVERED: 0x100128DC (DllEntryPoint, CRT __DllMainCRTStartup@12) is the
+// library entry point; reccmp pairs the module entry point automatically, so
+// it is deliberately not given a LIBRARY marker here.
+
+// Module data and strings (reference addresses, declarations from 0_data.cpp).
+// GLOBAL: MAP 0x1001B14C
+char aCmainmapCmainm[21] = "CMainMap::CMainMap()";
+// GLOBAL: MAP 0x1001B164
+char aVoidCmainmapSa[30] = "void CMainMap::SaveAllFiles()";
+// GLOBAL: MAP 0x1001B184
+char aCmainmapCmainm_0[22] = "CMainMap::~CMainMap()";
+// GLOBAL: MAP 0x1001B19C
+char aVoidCmainmapLo[27] = "void CMainMap::LoadFlags()";
+// GLOBAL: MAP 0x1001B1B8
+char aVoidCmainmapIn[22] = "void CMainMap::Init()";
+// GLOBAL: MAP 0x1001B1D0
+char aVoidCmainmapUp[36] = "void CMainMap::UpdateIslandsLayer()";
+// GLOBAL: MAP 0x1001B1F4
+char aVoidCmainmapLo_0[30] = "void CMainMap::LoadPatterns()";
+// GLOBAL: MAP 0x1001B214
+char aVoidCmainmapLo_1[30] = "void CMainMap::LoadMessages()";
+// GLOBAL: MAP 0x1001B234
+char aVoidCmainmapLo_2[29] = "void CMainMap::LoadSprites()";
+// GLOBAL: MAP 0x1001B254
+char aVoidCmainmapLo_3[29] = "void CMainMap::LoadIslands()";
+// GLOBAL: MAP 0x1001B274
+char aVoidCmainmapLo_4[29] = "void CMainMap::LoadAnchors()";
+// GLOBAL: MAP 0x1001B294
+char aBoolCmainmapSh[70] = "BOOL CMainMap::ShowIslandCell(long x, long y, long flag, long sprite)";
+// GLOBAL: MAP 0x1001B2DC
+char aBoolCmainmapSh_0[64] = "BOOL CMainMap::ShowCell(long x, long y, long flag, long sprite)";
+// GLOBAL: MAP 0x1001B31C
+char aVoidCmainmapSt_0[23] = "void CMainMap::Start()";
+// GLOBAL: MAP 0x1001B334
+char aBoolCmainmapSt[22] = "BOOL CMainMap::Stop()";
+// GLOBAL: MAP 0x1001B34C
+char aBoolCmainmapRe[25] = "BOOL CMainMap::Realize()";
+// GLOBAL: MAP 0x1001B368
+char aVoidCmainmapCh[36] = "void CMainMap::CheckCell(long CELL)";
+// GLOBAL: MAP 0x1001B38C
+char aVoidCmainmapWa[44] = "void CMainMap::WaitForTime(DWORD DeltaTime)";
+// GLOBAL: MAP 0x1001B3B8
+char aVoidCmainmapSt[43] = "void CMainMap::StartNewSector(long island)";
+// GLOBAL: MAP 0x1001B3E4
+char aCmainmapStartn_0[56] = "CMainMap::StartNewSector(long island);
+// GLOBAL: MAP 0x1001B41C
+char aLongCmainmapGe[95] = "long CMainMap::GetNationFromLayer(long layer, long x, long z, long near_island, long *pattern)";
+// GLOBAL: MAP 0x1001B47C
+char aLongCmainmapGe_0[74] = "long CMainMap::GetShipType(BOOL merchant, long min_class, long max_class)";
+// GLOBAL: MAP 0x1001B4C8
+char aLongCmainmapGe_1[59] = "long CMainMap::GetShipType(BOOL merchant, long class_code)";
+// GLOBAL: MAP 0x1001B504
+char aLongCmainmapPr[69] = "long CMainMap::ProcessPattern(long idx, long _nation, long _pattern)";
+// GLOBAL: MAP 0x1001B54C
+char aVoidCmainmapCa[65] = "void CMainMap::CalculateOurEnemyHP(long *our_hp, long *enemy_hp)";
+// GLOBAL: MAP 0x1001B590
+char aBoolCmainmapIs[51] = "BOOL CMainMap::isEnemy(long nation1, long nation2)";
+// GLOBAL: MAP 0x1001B5C4
+char aBoolCmainmapGe[107] = "BOOL CMainMap::GetWar(long exist_layer, long x, long y, long first_nation, long near_island, long *nation)";
+// GLOBAL: MAP 0x1001B630
+char aVoidCmainmapMa[66] = "void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)";
+// GLOBAL: MAP 0x1001B674
+char aVoidCmainmapOp[62] = "void CMainMap::OpenIsland(char *_NewIslandName,BOOL set_ship)";
+// GLOBAL: MAP 0x1001B6B4
+char aVoidCmainmapOp_0[45] = "void CMainMap::OpenIsland(long i, long cell)";
+// GLOBAL: MAP 0x1001B6E4
+char aBoolCmainmapEx[40] = "BOOL CMainMap::Execute(DWORD DeltaTime)";
+// GLOBAL: MAP 0x1001B70C
+char aBoolCmainmapPr[45] = "BOOL CMainMap::ProcessMessage(LPBYTE pMData)";
+// GLOBAL: MAP 0x1001B73C
+char aVoidCmainmapGo[24] = "void CMainMap::GoGoGo()";
+// GLOBAL: MAP 0x1001B754
+char aBoolCmainmapPr_0[68] = "BOOL CMainMap::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)";
+// GLOBAL: MAP 0x1001B798
+char aVoidCmainmapDr[29] = "void CMainMap::DrawIslands()";
+// GLOBAL: MAP 0x1001B7B8
+char aVoidCmainmapDr_0[29] = "void CMainMap::DrawAnchors()";
+// GLOBAL: MAP 0x1001B7D8
+char aVoidCmainmapDr_1[34] = "void CMainMap::DrawIslandsFlags()";
+// GLOBAL: MAP 0x1001B7FC
+char aVoidCmainmapSe[61] = "void CMainMap::SetMessages(BOOL flag,long message,char *txt)";
+// GLOBAL: MAP 0x1001B83C
+char aLongCmainmapSe[38] = "long CMainMap::SetReputationMessage()";
+// GLOBAL: MAP 0x1001B864
+char aVoidCmainmapTr[30] = "void CMainMap::TryBuntInSea()";
+// GLOBAL: MAP 0x1001B884
+char aVoidCmainmapTr_0[25] = "void CMainMap::TryBunt()";
+// GLOBAL: MAP 0x1001B8A0
+char aVoidCmainmapPr[34] = "void CMainMap::ProcessButtonYes()";
+// GLOBAL: MAP 0x1001B8C4
+char aVoidCmainmapPr_0[27] = "void CMainMap::PressExit()";
+// GLOBAL: MAP 0x1001B8E0
+char aVoidCmainmapBu[54] = "void CMainMap::ButtonCallback(CButton *b, char *Temp)";
+// GLOBAL: MAP 0x1001B918
+char aVoidCmainmapEd[50] = "void CMainMap::EditCallback(CEdit *e, char *Temp)";
+// GLOBAL: MAP 0x1001B94C
+char aVoidCmainmapEd_0[58] = "void CMainMap::EditMessagesCallback(CEdit *e, char *Temp)";
+// GLOBAL: MAP 0x1001B988
+char aVoidCmainmapEd_1[56] = "void CMainMap::EditAnchorCallback(CEdit *e, char *Temp)";
+// GLOBAL: MAP 0x1001B9C0
+char aBoolCmainmapSa[40] = "BOOL CMainMap::Sail2Island(long island)";
+// GLOBAL: MAP 0x1001B9E8
+char aVoidCmainmapEd_2[56] = "void CMainMap::EditIslandCallback(CEdit *e, char *Temp)";
+// GLOBAL: MAP 0x1001BA20
+double dbl_1001ba20 = 4.7123889803846897;
+// GLOBAL: MAP 0x1001BA28
+double dbl_1001ba28 = 1.5707963267948966;
+// GLOBAL: MAP 0x1001BA30
+double dbl_1001ba30 = 3.1415926535897931;
+// GLOBAL: MAP 0x1001BA38
+float flt_1001ba38 = 0.0f;
+// GLOBAL: MAP 0x1001BA8C
+float flt_1001ba8c = 400.0f;
+// GLOBAL: MAP 0x1001BA90
+float flt_1001ba90 = 0.5f;
+// GLOBAL: MAP 0x1001BA94
+float flt_1001ba94 = 300.0f;
+// GLOBAL: MAP 0x1001BA98
+float flt_1001ba98 = 0.00130208337f;
+// GLOBAL: MAP 0x1001BA9C
+float flt_1001ba9c = 0.0009765625f;
+// GLOBAL: MAP 0x1001BAA0
+float flt_1001baa0 = 1.5f;
+// GLOBAL: MAP 0x1001BAA4
+float flt_1001baa4 = 1.0f;
+// GLOBAL: MAP 0x1001BAA8
+float flt_1001baa8 = 0.0166666675f;
+// GLOBAL: MAP 0x1001BAAC
+float flt_1001baac = -0.0166666675f;
+// GLOBAL: MAP 0x1001BAB0
+float flt_1001bab0 = 192.0f;
+// GLOBAL: MAP 0x1001BAB4
+float flt_1001bab4 = 0.0250000004f;
+// GLOBAL: MAP 0x1001BAB8
+float flt_1001bab8 = 0.0500000007f;
+// GLOBAL: MAP 0x1001BABC
+float flt_1001babc = 0.666666687f;
+// GLOBAL: MAP 0x1001BAC0
+float flt_1001bac0 = 0.588235259f;
+// GLOBAL: MAP 0x1001BAC4
+float flt_1001bac4 = 2000.0f;
+// GLOBAL: MAP 0x1001BAC8
+float flt_1001bac8 = 0.00999999978f;
+// GLOBAL: MAP 0x1001BACC
+float flt_1001bacc = 0.400000006f;
+// GLOBAL: MAP 0x1001BAD0
+float flt_1001bad0 = 20.0f;
+// GLOBAL: MAP 0x1001BAD4
+float flt_1001bad4 = 96000.0f;
+// GLOBAL: MAP 0x1001BAD8
+char aMapInitVoidApi[24] = "MAP::Init(void * __API)";
+// GLOBAL: MAP 0x1001BB14
+float flt_1001bb14 = 0.00166666671f;
+// GLOBAL: MAP 0x1001BB18
+float flt_1001bb18 = 0.00124999997f;
+// GLOBAL: MAP 0x1001BB1C
+float flt_1001bb1c = 0.100000001f;
+// GLOBAL: MAP 0x1001BB20
+float flt_1001bb20 = 4.17232506e-08f;
+// GLOBAL: MAP 0x1001BB24
+float flt_1001bb24 = 1.89999998f;
+// GLOBAL: MAP 0x1001BB28
+float flt_1001bb28 = 22.0f;
+// GLOBAL: MAP 0x1001BBAC
+float flt_1001bbac = 40.0f;
+// GLOBAL: MAP 0x1001BBB0
+float flt_1001bbb0 = 600.0f;
+// GLOBAL: MAP 0x1001BBB4
+float flt_1001bbb4 = 0.300000012f;
+// GLOBAL: MAP 0x1001BBB8
+float flt_1001bbb8 = 800.0f;
+// GLOBAL: MAP 0x1001E040
+int g_mapWidth = 240;
+// GLOBAL: MAP 0x1001E044
+int g_mapHeight = 240;
+// GLOBAL: MAP 0x1001E048
+int g_mapCellWidth = 16;
+// GLOBAL: MAP 0x1001E04C
+int g_mapCellHeight = 16;
+// GLOBAL: MAP 0x1001E050
+int g_whiteMessagesTexture = -1;
+// GLOBAL: MAP 0x1001E054
+int g_mapMessageTexture2 = -1;
+// GLOBAL: MAP 0x1001E058
+int g_unk_1e058 = 1000;
+// GLOBAL: MAP 0x1001E05C
+int g_unk_1e05c = -1;
+// GLOBAL: MAP 0x1001E060
+int g_unk_1e060 = 0;
+// GLOBAL: MAP 0x1001E080
+char g_monthTable[12][32] = {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"};
+// GLOBAL: MAP 0x1001E200
+int g_unk_1e200 = 1;
+// GLOBAL: MAP 0x1001E204
+int g_unk_1e204 = 97;
+// GLOBAL: MAP 0x1001E208
+char g_errorPath[14] = "c:\\errors.err";
+// GLOBAL: MAP 0x1001E218
+char sz_1001e218[3] = "%s";
+// GLOBAL: MAP 0x1001E21C
+char Mode[4] = "w+b";
+// GLOBAL: MAP 0x1001E220
+char FileName[28] = "RESOURCE\\IMAGES\\MAP\\map.dat";
+// GLOBAL: MAP 0x1001E23C
+char Caption[6] = "Error";
+// GLOBAL: MAP 0x1001E244
+char Text[21] = "Destructor DST<10000";
+// GLOBAL: MAP 0x1001E25C
+char aResourceIniMap[26] = "RESOURCE\\INI\\mapparam.ini";
+// GLOBAL: MAP 0x1001E278
+char Format[6] = "%s%d,";
+// GLOBAL: MAP 0x1001E280
+char KeyName[8] = "islands";
+// GLOBAL: MAP 0x1001E288
+char aIslands_0[8] = "Islands";
+// GLOBAL: MAP 0x1001E290
+char a2f2f[10] = "%.2f,%.2f";
+// GLOBAL: MAP 0x1001E29C
+char aPnt[4] = "pnt";
+// GLOBAL: MAP 0x1001E2A0
+char aCommon[7] = "Common";
+// GLOBAL: MAP 0x1001E2A8
+char a2f2f_0[10] = "%.2f,%.2f";
+// GLOBAL: MAP 0x1001E2B4
+char aMapShift[10] = "map_shift";
+// GLOBAL: MAP 0x1001E2C0
+char aCommon_0[7] = "Common";
+// GLOBAL: MAP 0x1001E2C8
+char aD[3] = "%d";
+// GLOBAL: MAP 0x1001E2CC
+char aFirstStart[12] = "first_start";
+// GLOBAL: MAP 0x1001E2D8
+char aCommon_1[7] = "Common";
+// GLOBAL: MAP 0x1001E2E0
+char aD_0[3] = "%d";
+// GLOBAL: MAP 0x1001E2E4
+char aCrewAngryEvent[25] = "crew_angry_event_message";
+// GLOBAL: MAP 0x1001E300
+char aCommon_2[7] = "Common";
+// GLOBAL: MAP 0x1001E308
+char aSpriteD[9] = "sprite%d";
+// GLOBAL: MAP 0x1001E314
+char aSprites[8] = "Sprites";
+// GLOBAL: MAP 0x1001E31C
+char sz_1001e31c[2] = ",";
+// GLOBAL: MAP 0x1001E320
+char aDS[6] = "%d,%s";
+// GLOBAL: MAP 0x1001E328
+char aSprites_0[8] = "Sprites";
+// GLOBAL: MAP 0x1001E330
+char aFlagsGerbDDTga[20] = "flags\\gerb%d-%d.tga";
+// GLOBAL: MAP 0x1001E344
+char aBackground[11] = "background";
+// GLOBAL: MAP 0x1001E350
+char aMainmap[8] = "MainMap";
+// GLOBAL: MAP 0x1001E358
+char aTitleD[8] = "title%d";
+// GLOBAL: MAP 0x1001E360
+char aMainmap_0[8] = "MainMap";
+// GLOBAL: MAP 0x1001E368
+char aRamka0[7] = "ramka0";
+// GLOBAL: MAP 0x1001E370
+char aMainmap_1[8] = "MainMap";
+// GLOBAL: MAP 0x1001E378
+char aCursors[8] = "cursors";
+// GLOBAL: MAP 0x1001E380
+char aMainmap_2[8] = "MainMap";
+// GLOBAL: MAP 0x1001E388
+char aSDTga[9] = "%s%d.tga";
+// GLOBAL: MAP 0x1001E394
+char aYakorTga[10] = "yakor.tga";
+// GLOBAL: MAP 0x1001E3A0
+char aMapCloseTga[14] = "map_close.tga";
+// GLOBAL: MAP 0x1001E3B0
+char aSS[6] = "%s%s\\";
+// GLOBAL: MAP 0x1001E3B8
+char aMapOpenTga[13] = "map_open.tga";
+// GLOBAL: MAP 0x1001E3C8
+char aMapRect[9] = "map_rect";
+// GLOBAL: MAP 0x1001E3D4
+char aMainmap_3[8] = "MainMap";
+// GLOBAL: MAP 0x1001E3DC
+char aMapPos[8] = "map_pos";
+// GLOBAL: MAP 0x1001E3E4
+char aMainmap_4[8] = "MainMap";
+// GLOBAL: MAP 0x1001E3EC
+char aMaskBlackTga[15] = "mask_black.tga";
+// GLOBAL: MAP 0x1001E3FC
+char aMaskBlackIslan[22] = "mask_black_island.tga";
+// GLOBAL: MAP 0x1001E414
+char aDD[6] = "%d,%d";
+// GLOBAL: MAP 0x1001E41C
+char aDCell[7] = "D_CELL";
+// GLOBAL: MAP 0x1001E424
+char aMainmap_5[8] = "MainMap";
+// GLOBAL: MAP 0x1001E42C
+char aShipTga[9] = "ship.tga";
+// GLOBAL: MAP 0x1001E438
+char aLbIslandup[12] = "lb_IslandUp";
+// GLOBAL: MAP 0x1001E444
+char aMainmap_6[8] = "MainMap";
+// GLOBAL: MAP 0x1001E44C
+char aLbIslanddown[14] = "lb_IslandDown";
+// GLOBAL: MAP 0x1001E45C
+char aMainmap_7[8] = "MainMap";
+// GLOBAL: MAP 0x1001E464
+char aLbExit[8] = "lb_Exit";
+// GLOBAL: MAP 0x1001E46C
+char aMainmap_8[8] = "MainMap";
+// GLOBAL: MAP 0x1001E474
+char aLbMenu[8] = "lb_Menu";
+// GLOBAL: MAP 0x1001E47C
+char aMainmap_9[8] = "MainMap";
+// GLOBAL: MAP 0x1001E484
+char aLbNavigations[15] = "lb_Navigations";
+// GLOBAL: MAP 0x1001E494
+char aMainmap_10[8] = "MainMap";
+// GLOBAL: MAP 0x1001E49C
+char aLbSetanchor[13] = "lb_SetAnchor";
+// GLOBAL: MAP 0x1001E4AC
+char aMainmap_11[8] = "MainMap";
+// GLOBAL: MAP 0x1001E4B4
+char aEditdesc[9] = "EditDesc";
+// GLOBAL: MAP 0x1001E4C0
+char aMainmap_12[8] = "MainMap";
+// GLOBAL: MAP 0x1001E4C8
+char aEdittime[9] = "EditTime";
+// GLOBAL: MAP 0x1001E4D4
+char aMainmap_13[8] = "MainMap";
+// GLOBAL: MAP 0x1001E4DC
+char aEditisland[11] = "EditIsland";
+// GLOBAL: MAP 0x1001E4E8
+char aMainmap_14[8] = "MainMap";
+// GLOBAL: MAP 0x1001E4F0
+char aEditanchor[11] = "EditAnchor";
+// GLOBAL: MAP 0x1001E4FC
+char aMainmap_15[8] = "MainMap";
+// GLOBAL: MAP 0x1001E504
+char aScrollIslands[15] = "scroll_islands";
+// GLOBAL: MAP 0x1001E514
+char aMainmap_16[8] = "MainMap";
+// GLOBAL: MAP 0x1001E51C
+char aEditmessages[13] = "EditMessages";
+// GLOBAL: MAP 0x1001E52C
+char aMainmap_17[8] = "MainMap";
+// GLOBAL: MAP 0x1001E534
+char aLbOk[6] = "lb_Ok";
+// GLOBAL: MAP 0x1001E53C
+char aMainmap_18[8] = "MainMap";
+// GLOBAL: MAP 0x1001E544
+char aLbYes[7] = "lb_Yes";
+// GLOBAL: MAP 0x1001E54C
+char aMainmap_19[8] = "MainMap";
+// GLOBAL: MAP 0x1001E554
+char aLbNo[6] = "lb_No";
+// GLOBAL: MAP 0x1001E55C
+char aMainmap_20[8] = "MainMap";
+// GLOBAL: MAP 0x1001E564
+char aLbYes1[8] = "lb_Yes1";
+// GLOBAL: MAP 0x1001E56C
+char aMainmap_21[8] = "MainMap";
+// GLOBAL: MAP 0x1001E574
+char aLbNo1[7] = "lb_No1";
+// GLOBAL: MAP 0x1001E57C
+char aMainmap_22[8] = "MainMap";
+// GLOBAL: MAP 0x1001E584
+char aLbContinue[12] = "lb_Continue";
+// GLOBAL: MAP 0x1001E590
+char aMainmap_23[8] = "MainMap";
+// GLOBAL: MAP 0x1001E598
+char aLbSail2island[15] = "lb_Sail2Island";
+// GLOBAL: MAP 0x1001E5A8
+char aMainmap_24[8] = "MainMap";
+// GLOBAL: MAP 0x1001E5B0
+char aTMaparmada[14] = "#t_MapArmada#";
+// GLOBAL: MAP 0x1001E5C0
+char aTMapfleet[13] = "#t_MapFleet#";
+// GLOBAL: MAP 0x1001E5D0
+char aWhiteMessagesT[19] = "white_messages.tga";
+// GLOBAL: MAP 0x1001E5E4
+char aMapMessageSpri[19] = "map_message_sprite";
+// GLOBAL: MAP 0x1001E5F8
+char aMainmap_25[8] = "MainMap";
+// GLOBAL: MAP 0x1001E600
+char aRb[3] = "rb";
+// GLOBAL: MAP 0x1001E604
+char aResourceImages_0[28] = "RESOURCE\\IMAGES\\MAP\\map.dat";
+// GLOBAL: MAP 0x1001E620
+char aError_0[6] = "Error";
+// GLOBAL: MAP 0x1001E628
+char aInitDwordApi2d[58] = "Init (DWORD*)_API_2D->SpriteLock(map_open) return < 10000";
+// GLOBAL: MAP 0x1001E664
+char aTHullstarted[14] = "t_HullStarted";
+// GLOBAL: MAP 0x1001E674
+char aTRigstarted[13] = "t_RigStarted";
+// GLOBAL: MAP 0x1001E684
+char aTCantrepairpla[19] = "t_CantRepairPlanks";
+// GLOBAL: MAP 0x1001E698
+char aTCantrepairsai[22] = "t_CantRepairSailcloth";
+// GLOBAL: MAP 0x1001E6B0
+char aTCantrepairdam[20] = "t_CantRepairDamages";
+// GLOBAL: MAP 0x1001E6C4
+char aTCantrepairski[18] = "t_CantRepairSkill";
+// GLOBAL: MAP 0x1001E6D8
+char aResourceIniMap_0[26] = "RESOURCE\\INI\\mapparam.ini";
+// GLOBAL: MAP 0x1001E6F4
+char aPatternD[10] = "pattern%d";
+// GLOBAL: MAP 0x1001E700
+char aMappatterns[12] = "MapPatterns";
+// GLOBAL: MAP 0x1001E70C
+char aDDDDDD[18] = "%d,%d,%d,%d,%d,%d";
+// GLOBAL: MAP 0x1001E720
+char aPatternS[10] = "Pattern%s";
+// GLOBAL: MAP 0x1001E72C
+char aMapD[6] = "map%d";
+// GLOBAL: MAP 0x1001E734
+char sz_1001e734[2] = ",";
+// GLOBAL: MAP 0x1001E738
+char aD_1[3] = "%d";
+// GLOBAL: MAP 0x1001E73C
+char aDD_0[6] = "%d,%d";
+// GLOBAL: MAP 0x1001E744
+char aDxdy[5] = "dxdy";
+// GLOBAL: MAP 0x1001E74C
+char aPatternisland[14] = "PatternIsland";
+// GLOBAL: MAP 0x1001E75C
+char aMapD_0[6] = "map%d";
+// GLOBAL: MAP 0x1001E764
+char aPatternisland_0[14] = "PatternIsland";
+// GLOBAL: MAP 0x1001E774
+char sz_1001e774[2] = ",";
+// GLOBAL: MAP 0x1001E778
+char aD_2[3] = "%d";
+// GLOBAL: MAP 0x1001E77C
+char aResourceIniMap_1[26] = "RESOURCE\\INI\\mapparam.ini";
+// GLOBAL: MAP 0x1001E798
+char aD_3[3] = "%d";
+// GLOBAL: MAP 0x1001E79C
+char aFirstStart_0[12] = "first_start";
+// GLOBAL: MAP 0x1001E7A8
+char aCommon_3[7] = "Common";
+// GLOBAL: MAP 0x1001E7B0
+char aD_4[3] = "%d";
+// GLOBAL: MAP 0x1001E7B4
+char aNummessages[12] = "nummessages";
+// GLOBAL: MAP 0x1001E7C0
+char aMessages[9] = "Messages";
+// GLOBAL: MAP 0x1001E7CC
+char aMessageD[10] = "message%d";
+// GLOBAL: MAP 0x1001E7D8
+char aMessages_0[9] = "Messages";
+// GLOBAL: MAP 0x1001E7E4
+char aD_5[3] = "%d";
+// GLOBAL: MAP 0x1001E7E8
+char sz_1001e7e8[2] = ",";
+// GLOBAL: MAP 0x1001E7EC
+char aMonths[9] = "#months#";
+// GLOBAL: MAP 0x1001E7F8
+char sz_1001e7f8[2] = ",";
+// GLOBAL: MAP 0x1001E7FC
+char aResourceIniMap_2[26] = "RESOURCE\\INI\\mapparam.ini";
+// GLOBAL: MAP 0x1001E818
+char aFF[6] = "%f,%f";
+// GLOBAL: MAP 0x1001E820
+char aPnt_0[4] = "pnt";
+// GLOBAL: MAP 0x1001E824
+char aCommon_4[7] = "Common";
+// GLOBAL: MAP 0x1001E82C
+char aFF_0[6] = "%f,%f";
+// GLOBAL: MAP 0x1001E834
+char aMapShift_0[10] = "map_shift";
+// GLOBAL: MAP 0x1001E840
+char aCommon_5[7] = "Common";
+// GLOBAL: MAP 0x1001E848
+char aD_6[3] = "%d";
+// GLOBAL: MAP 0x1001E84C
+char aCrewAngryEvent_0[25] = "crew_angry_event_message";
+// GLOBAL: MAP 0x1001E868
+char aCommon_6[7] = "Common";
+// GLOBAL: MAP 0x1001E870
+char aResourceIniMap_3[26] = "RESOURCE\\INI\\mapparam.ini";
+// GLOBAL: MAP 0x1001E88C
+char aResourceWorlds[30] = "RESOURCE\\WORLDS\\islands_x.idf";
+// GLOBAL: MAP 0x1001E8AC
+char aIslands_1[8] = "islands";
+// GLOBAL: MAP 0x1001E8B4
+char aIslands_2[8] = "Islands";
+// GLOBAL: MAP 0x1001E8BC
+char String1[5] = "name";
+// GLOBAL: MAP 0x1001E8C4
+char aD_7[3] = "%d";
+// GLOBAL: MAP 0x1001E8C8
+char sz_1001e8c8[2] = ",";
+// GLOBAL: MAP 0x1001E8CC
+char aDDD[9] = "%d,%d,%d";
+// GLOBAL: MAP 0x1001E8D8
+char aMapCell[9] = "map_cell";
+// GLOBAL: MAP 0x1001E8E4
+char aClass[6] = "class";
+// GLOBAL: MAP 0x1001E8EC
+char aTown[5] = "town";
+// GLOBAL: MAP 0x1001E8F4
+char aD_8[3] = "%d";
+// GLOBAL: MAP 0x1001E8F8
+char aNation[7] = "nation";
+// GLOBAL: MAP 0x1001E900
+char aResourceTextsS[39] = "RESOURCE\\TEXTS\\%s\\GOODS\\ISLANDS\\%s.txt";
+// GLOBAL: MAP 0x1001E928
+char aResourceTextsS_0[39] = "RESOURCE\\TEXTS\\%s\\GOODS\\ISLANDS\\%s.nme";
+// GLOBAL: MAP 0x1001E950
+char aResourceIniMap_4[26] = "RESOURCE\\INI\\mapparam.ini";
+// GLOBAL: MAP 0x1001E96C
+char aD_9[3] = "%d";
+// GLOBAL: MAP 0x1001E970
+char aNumanchors[11] = "numanchors";
+// GLOBAL: MAP 0x1001E97C
+char aAnchors[8] = "Anchors";
+// GLOBAL: MAP 0x1001E984
+char aAnchorD[9] = "anchor%d";
+// GLOBAL: MAP 0x1001E990
+char aAnchors_0[8] = "Anchors";
+// GLOBAL: MAP 0x1001E998
+char aD_10[3] = "%d";
+// GLOBAL: MAP 0x1001E99C
+char sz_1001e99c[2] = "\"";
+// GLOBAL: MAP 0x1001E9A0
+char sz_1001e9a0[2] = "\"";
+// GLOBAL: MAP 0x1001E9A4
+char aError_1[6] = "Error";
+// GLOBAL: MAP 0x1001E9AC
+char aShowislandcell[66] = "ShowIslandCell (DWORD*)_API_2D->SpriteLock(sprite) return < 10000";
+// GLOBAL: MAP 0x1001E9F0
+char aError_2[6] = "Error";
+// GLOBAL: MAP 0x1001E9F8
+char aShowislandcell_0[68] = "ShowIslandCell (DWORD*)_API_2D->SpriteLock(map_open) return < 10000";
+// GLOBAL: MAP 0x1001EA3C
+char aError_3[6] = "Error";
+// GLOBAL: MAP 0x1001EA44
+char aShowcellDwordA[60] = "ShowCell (DWORD*)_API_2D->SpriteLock(sprite) return < 10000";
+// GLOBAL: MAP 0x1001EA80
+char aError_4[6] = "Error";
+// GLOBAL: MAP 0x1001EA88
+char aShowcellDwordA_0[62] = "ShowCell (DWORD*)_API_2D->SpriteLock(map_open) return < 10000";
+// GLOBAL: MAP 0x1001EAC8
+char aAvilia[7] = "avilia";
+// GLOBAL: MAP 0x1001EAD0
+char aBelflor[8] = "Belflor";
+// GLOBAL: MAP 0x1001EAD8
+char aHighrock[9] = "Highrock";
+// GLOBAL: MAP 0x1001EAE4
+char aMap[4] = "Map";
+// GLOBAL: MAP 0x1001EAE8
+char aMap_0[4] = "Map";
+// GLOBAL: MAP 0x1001EAEC
+char aSll[4] = "sll";
+// GLOBAL: MAP 0x1001EAF0
+char aPlanks[7] = "Planks";
+// GLOBAL: MAP 0x1001EAF8
+char aSailcloth[10] = "Sailcloth";
+// GLOBAL: MAP 0x1001EB04
+char aS[4] = "%s\x0a";
+// GLOBAL: MAP 0x1001EB08
+char aS_0[4] = "%s\x0a";
+// GLOBAL: MAP 0x1001EB0C
+char aS_1[4] = "%s\x0a";
+// GLOBAL: MAP 0x1001EB10
+char aS_2[4] = "%s\x0a";
+// GLOBAL: MAP 0x1001EB14
+char aCmainmapStartn[56] = "CMainMap::StartNewSector(long island);
+// GLOBAL: MAP 0x1001EB4C
+char aS_3[2] = "s";
+// GLOBAL: MAP 0x1001EB50
+char aS_4[2] = "s";
+// GLOBAL: MAP 0x1001EB54
+char aS_5[2] = "s";
+// GLOBAL: MAP 0x1001EB58
+char aMapS[8] = "#map%s#";
+// GLOBAL: MAP 0x1001EB60
+char aMapS_0[8] = "#map%s#";
+// GLOBAL: MAP 0x1001EB68
+char aMapattack[10] = "mapattack";
+// GLOBAL: MAP 0x1001EB74
+char aMapattack_0[10] = "mapattack";
+// GLOBAL: MAP 0x1001EB80
+char aMapenemy[9] = "mapenemy";
+// GLOBAL: MAP 0x1001EB8C
+char aMapship[8] = "mapship";
+// GLOBAL: MAP 0x1001EB94
+char aMapattack_1[10] = "mapattack";
+// GLOBAL: MAP 0x1001EBA0
+char aMapship_0[8] = "mapship";
+// GLOBAL: MAP 0x1001EBA8
+char aMapattack_2[10] = "mapattack";
+// GLOBAL: MAP 0x1001EBB4
+char aMapenemy_0[9] = "mapenemy";
+// GLOBAL: MAP 0x1001EBC0
+char aMapmessagewar[16] = "#MapMessageWAR#";
+// GLOBAL: MAP 0x1001EBD0
+char aMapS_1[8] = "#map%s#";
+// GLOBAL: MAP 0x1001EBD8
+char aMapS_2[8] = "#map%s#";
+// GLOBAL: MAP 0x1001EBE0
+char aMapS1[9] = "#map%s1#";
+// GLOBAL: MAP 0x1001EBEC
+char aMapmessageship[18] = "#MapMessageShips#";
+// GLOBAL: MAP 0x1001EC00
+char aMapshipsD[14] = "#mapships_%d#";
+// GLOBAL: MAP 0x1001EC10
+char aPatternD_0[12] = "#pattern%d#";
+// GLOBAL: MAP 0x1001EC1C
+char aMapmessageatta[19] = "#MapMessageAttack#";
+// GLOBAL: MAP 0x1001EC30
+char aAttackD[11] = "#attack%d#";
+// GLOBAL: MAP 0x1001EC3C
+char aMapS_3[8] = "#map%s#";
+// GLOBAL: MAP 0x1001EC44
+char aMapS_4[8] = "#map%s#";
+// GLOBAL: MAP 0x1001EC4C
+char aMapparamisland[25] = "#MapparamIslandNoNation#";
+// GLOBAL: MAP 0x1001EC68
+char aMapisland[10] = "mapisland";
+// GLOBAL: MAP 0x1001EC74
+char aDS_0[6] = "%d %s";
+// GLOBAL: MAP 0x1001EC7C
+char aPm[3] = "pm";
+// GLOBAL: MAP 0x1001EC80
+char aAm[3] = "am";
+// GLOBAL: MAP 0x1001EC84
+char aDSD0DS[16] = "%d %s\x0a%d:0%d %s";
+// GLOBAL: MAP 0x1001EC94
+char aPm_0[3] = "pm";
+// GLOBAL: MAP 0x1001EC98
+char aAm_0[3] = "am";
+// GLOBAL: MAP 0x1001EC9C
+char aDSDDS[15] = "%d %s\x0a%d:%d %s";
+// GLOBAL: MAP 0x1001ECAC
+char aMapweek[8] = "mapweek";
+// GLOBAL: MAP 0x1001ECB4
+char aWicked[7] = "WICKED";
+// GLOBAL: MAP 0x1001ECBC
+char aS_6[3] = "%s";
+// GLOBAL: MAP 0x1001ECC0
+char aWicked_0[7] = "WICKED";
+// GLOBAL: MAP 0x1001ECC8
+char aS_7[3] = "%s";
+// GLOBAL: MAP 0x1001ECCC
+char aClick[6] = "click";
+// GLOBAL: MAP 0x1001ECD4
+char aClick_0[6] = "click";
+// GLOBAL: MAP 0x1001ECDC
+char aClick_1[6] = "click";
+// GLOBAL: MAP 0x1001ECE4
+char aClick_2[6] = "click";
+// GLOBAL: MAP 0x1001ECEC
+char aMapevent2[10] = "mapevent2";
+// GLOBAL: MAP 0x1001ECF8
+char aPayYes[8] = "pay_yes";
+// GLOBAL: MAP 0x1001ED00
+char aPayNo[7] = "pay_no";
+// GLOBAL: MAP 0x1001ED08
+char aBuntr1[7] = "BuntR1";
+// GLOBAL: MAP 0x1001ED10
+char aS_8[2] = "s";
+// GLOBAL: MAP 0x1001ED14
+char aS_9[2] = "s";
+// GLOBAL: MAP 0x1001ED18
+char aS_10[3] = "%s";
+// GLOBAL: MAP 0x1001ED1C
+char aS_11[3] = "%s";
+// GLOBAL: MAP 0x1001ED20
+char aYakor[6] = "yakor";
+// GLOBAL: MAP 0x1001ED50
+char aPax[5] = ".PAX";
+// GLOBAL: MAP 0x1001ED58
+char g_buttonSuffixes[4][20] = { "-nor", "-hi", "-down", "-dis" };
+// GLOBAL: MAP 0x1001EDA8
+int g_unk_1eda8[2] = {-1, -1};
+// GLOBAL: MAP 0x1001EEA0
+char aResourceIniMap_5[21] = "RESOURCE\\INI\\map.ini";
+// GLOBAL: MAP 0x1001EEB8
+char aErrorNotFoundI[30] = "ERROR: Not found INI\\map.ini\x0a";
+// GLOBAL: MAP 0x1001EED8
+char aPath[5] = "PATH";
+// GLOBAL: MAP 0x1001EEE0
+char aCommon_7[7] = "Common";
+// GLOBAL: MAP 0x1001EEE8
+char aCursor[7] = "cursor";
+// GLOBAL: MAP 0x1001EEF0
+char aCommon_8[7] = "Common";
+// GLOBAL: MAP 0x1001EEF8
+char aTrans137Tga[14] = "trans_137.tga";
+// GLOBAL: MAP 0x1001EF08
+char aWhite137Tga[14] = "white_137.tga";
+// GLOBAL: MAP 0x1001EF18
+char aScrollUp[10] = "scroll_up";
+// GLOBAL: MAP 0x1001EF24
+char aCommon_9[7] = "Common";
+// GLOBAL: MAP 0x1001EF2C
+char aNorTga[9] = "-nor.tga";
+// GLOBAL: MAP 0x1001EF38
+char aHiTga[8] = "-hi.tga";
+// GLOBAL: MAP 0x1001EF40
+char aDownTga[10] = "-down.tga";
+// GLOBAL: MAP 0x1001EF4C
+char aScrollDown[12] = "scroll_down";
+// GLOBAL: MAP 0x1001EF58
+char aCommon_10[7] = "Common";
+// GLOBAL: MAP 0x1001EF60
+char aNorTga_0[9] = "-nor.tga";
+// GLOBAL: MAP 0x1001EF6C
+char aHiTga_0[8] = "-hi.tga";
+// GLOBAL: MAP 0x1001EF74
+char aDownTga_0[10] = "-down.tga";
+// GLOBAL: MAP 0x1001EF80
+char aScrollPolzunD[16] = "scroll_polzun%d";
+// GLOBAL: MAP 0x1001EF90
+char aCommon_11[7] = "Common";
+// GLOBAL: MAP 0x1001EF98
+char aFacesFaceDTga[17] = "FACES\\face%d.tga";
+// GLOBAL: MAP 0x1001EFAC
+char aColorS[9] = "Color_%s";
+// GLOBAL: MAP 0x1001EFB8
+char aCommon_12[7] = "Common";
+// GLOBAL: MAP 0x1001EFC0
+char aFramesSDTga[16] = "frames\\%s%d.tga";
+// GLOBAL: MAP 0x1001EFD0
+char aFramesDecorSDT[22] = "frames\\decor\\%s%d.tga";
+// GLOBAL: MAP 0x1001EFE8
+char aDDDD_0[12] = "%d,%d,%d,%d";
+// GLOBAL: MAP 0x1001EFF4
+char aDDDDD[15] = "%d,%d,%d,%d,%d";
+// GLOBAL: MAP 0x1001F004
+char aMap_1[4] = "map";
+// GLOBAL: MAP 0x1001F008
+char aXo[4] = "xo:";
+// GLOBAL: MAP 0x1001F00C
+char sz_1001f00c[2] = ",";
+// GLOBAL: MAP 0x1001F010
+char aD_46[3] = "%d";
+// GLOBAL: MAP 0x1001F014
+char aYo[4] = "yo:";
+// GLOBAL: MAP 0x1001F018
+char sz_1001f018[2] = ",";
+// GLOBAL: MAP 0x1001F01C
+char aD_47[3] = "%d";
+// GLOBAL: MAP 0x1001F020
+char aXl[4] = "xl:";
+// GLOBAL: MAP 0x1001F024
+char sz_1001f024[2] = ",";
+// GLOBAL: MAP 0x1001F028
+char aD_48[3] = "%d";
+// GLOBAL: MAP 0x1001F02C
+char aYl[4] = "yl:";
+// GLOBAL: MAP 0x1001F030
+char sz_1001f030[2] = ",";
+// GLOBAL: MAP 0x1001F034
+char aD_49[3] = "%d";
+// GLOBAL: MAP 0x1001F038
+char aXr[4] = "xr:";
+// GLOBAL: MAP 0x1001F03C
+char sz_1001f03c[2] = ",";
+// GLOBAL: MAP 0x1001F040
+char aD_50[3] = "%d";
+// GLOBAL: MAP 0x1001F044
+char aYr[4] = "yr:";
+// GLOBAL: MAP 0x1001F048
+char sz_1001f048[2] = ",";
+// GLOBAL: MAP 0x1001F04C
+char aD_51[3] = "%d";
+// GLOBAL: MAP 0x1001F050
+char aFont[7] = "font:\"";
+// GLOBAL: MAP 0x1001F058
+char sz_1001f058[2] = ",";
+// GLOBAL: MAP 0x1001F05C
+char aDD_1[6] = "%d,%d";
+// GLOBAL: MAP 0x1001F064
+char aFile[7] = "file:\"";
+// GLOBAL: MAP 0x1001F06C
+char sz_1001f06c[2] = "\"";
+// GLOBAL: MAP 0x1001F070
+char aRgb[6] = "rgb:\"";
+// GLOBAL: MAP 0x1001F078
+char aDDD_0[9] = "%d,%d,%d";
+// GLOBAL: MAP 0x1001F084
+char aTxt[6] = "txt:\"";
+// GLOBAL: MAP 0x1001F08C
+char sz_1001f08c[2] = "\"";
+// GLOBAL: MAP 0x1001F090
+char aRun[6] = "run:\"";
+// GLOBAL: MAP 0x1001F098
+char sz_1001f098[2] = "\"";
+// GLOBAL: MAP 0x1001F09C
+char aRgbfont[10] = "rgbfont:\"";
+// GLOBAL: MAP 0x1001F0A8
+char aDDD_1[9] = "%d,%d,%d";
+// GLOBAL: MAP 0x1001F0B4
+char aFont_0[7] = "font:\"";
+// GLOBAL: MAP 0x1001F0BC
+char sz_1001f0bc[2] = ",";
+// GLOBAL: MAP 0x1001F0C0
+char aDD_2[6] = "%d,%d";
+// GLOBAL: MAP 0x1001F0C8
+char aType[6] = "type:";
+// GLOBAL: MAP 0x1001F0D0
+char sz_1001f0d0[2] = ",";
+// GLOBAL: MAP 0x1001F0D4
+char aD_11[3] = "%d";
+// GLOBAL: MAP 0x1001F0D8
+char aShadow[8] = "shadow:";
+// GLOBAL: MAP 0x1001F0E0
+char sz_1001f0e0[2] = ",";
+// GLOBAL: MAP 0x1001F0E4
+char aD_12[3] = "%d";
+// GLOBAL: MAP 0x1001F0E8
+char aDx[4] = "dx:";
+// GLOBAL: MAP 0x1001F0EC
+char sz_1001f0ec[2] = "\"";
+// GLOBAL: MAP 0x1001F0F0
+char aD_13[3] = "%d";
+// GLOBAL: MAP 0x1001F0F4
+char aDy[4] = "dy:";
+// GLOBAL: MAP 0x1001F0F8
+char sz_1001f0f8[2] = "\"";
+// GLOBAL: MAP 0x1001F0FC
+char aD_14[3] = "%d";
+// GLOBAL: MAP 0x1001F100
+char aRgb_0[6] = "rgb:\"";
+// GLOBAL: MAP 0x1001F108
+char aDDD_2[9] = "%d,%d,%d";
+// GLOBAL: MAP 0x1001F114
+char aRgb1[7] = "rgb1:\"";
+// GLOBAL: MAP 0x1001F11C
+char aDDD_3[9] = "%d,%d,%d";
+// GLOBAL: MAP 0x1001F128
+char aFont_2[7] = "font:\"";
+// GLOBAL: MAP 0x1001F134
+char aDD_6[6] = "%d,%d";
+// GLOBAL: MAP 0x1001F13C
+char aTxt_1[6] = "txt:\"";
+// GLOBAL: MAP 0x1001F148
+char aDx_1[4] = "dx:";
+// GLOBAL: MAP 0x1001F150
+char aD_52[3] = "%d";
+// GLOBAL: MAP 0x1001F154
+char aDy_1[4] = "dy:";
+// GLOBAL: MAP 0x1001F15C
+char aD_53[3] = "%d";
+// GLOBAL: MAP 0x1001F160
+char aXo_0[4] = "xo:";
+// GLOBAL: MAP 0x1001F164
+char aYo_0[4] = "yo:";
+// GLOBAL: MAP 0x1001F168
+char aXl_0[4] = "xl:";
+// GLOBAL: MAP 0x1001F16C
+char aYl_0[4] = "yl:";
+// GLOBAL: MAP 0x1001F170
+char aXr_0[4] = "xr:";
+// GLOBAL: MAP 0x1001F174
+char aYr_0[4] = "yr:";
+// GLOBAL: MAP 0x1001F178
+char aRgb_1[6] = "rgb:\"";
+// GLOBAL: MAP 0x1001F180
+char aDDD_12[9] = "%d,%d,%d";
+// GLOBAL: MAP 0x1001F18C
+char aRgbfont_1[10] = "rgbfont:\"";
+// GLOBAL: MAP 0x1001F198
+char aDDD_13[9] = "%d,%d,%d";
+// GLOBAL: MAP 0x1001F1A4
+char aD_54[3] = "%d";
+// GLOBAL: MAP 0x1001F1A8
+char aD_55[3] = "%d";
+// GLOBAL: MAP 0x1001F1AC
+char aFont_1[7] = "font:\"";
+// GLOBAL: MAP 0x1001F1B4
+char sz_1001f1b4[2] = ",";
+// GLOBAL: MAP 0x1001F1B8
+char aDD_3[6] = "%d,%d";
+// GLOBAL: MAP 0x1001F1C0
+char aFile_0[7] = "file:\"";
+// GLOBAL: MAP 0x1001F1C8
+char sz_1001f1c8[2] = "\"";
+// GLOBAL: MAP 0x1001F1CC
+char aSSTga[9] = "%s%s.tga";
+// GLOBAL: MAP 0x1001F1D8
+char aType_0[6] = "type:";
+// GLOBAL: MAP 0x1001F1E0
+char sz_1001f1e0[2] = ",";
+// GLOBAL: MAP 0x1001F1E4
+char aD_15[3] = "%d";
+// GLOBAL: MAP 0x1001F1E8
+char aTxt1[7] = "txt1:\"";
+// GLOBAL: MAP 0x1001F1F0
+char sz_1001f1f0[2] = "\"";
+// GLOBAL: MAP 0x1001F1F4
+char aTxt_0[6] = "txt:\"";
+// GLOBAL: MAP 0x1001F1FC
+char sz_1001f1fc[2] = "\"";
+// GLOBAL: MAP 0x1001F200
+char aASa[5] = "A%sA";
+// GLOBAL: MAP 0x1001F208
+char aS_12[3] = "%s";
+// GLOBAL: MAP 0x1001F20C
+char aDx_0[4] = "dx:";
+// GLOBAL: MAP 0x1001F210
+char aD_16[3] = "%d";
+// GLOBAL: MAP 0x1001F214
+char aDy_0[4] = "dy:";
+// GLOBAL: MAP 0x1001F218
+char aD_17[3] = "%d";
+// GLOBAL: MAP 0x1001F21C
+char aRun_0[6] = "run:\"";
+// GLOBAL: MAP 0x1001F224
+char sz_1001f224[2] = "\"";
+// GLOBAL: MAP 0x1001F228
+char aRgbn[7] = "rgbn:\"";
+// GLOBAL: MAP 0x1001F230
+char aDDD_4[9] = "%d,%d,%d";
+// GLOBAL: MAP 0x1001F23C
+char aRgba[7] = "rgba:\"";
+// GLOBAL: MAP 0x1001F244
+char aDDD_5[9] = "%d,%d,%d";
+// GLOBAL: MAP 0x1001F250
+char aRgbd[7] = "rgbd:\"";
+// GLOBAL: MAP 0x1001F258
+char aDDD_6[9] = "%d,%d,%d";
+// GLOBAL: MAP 0x1001F264
+char aRgbi[7] = "rgbi:\"";
+// GLOBAL: MAP 0x1001F26C
+char aDDD_7[9] = "%d,%d,%d";
+// GLOBAL: MAP 0x1001F278
+char aRgbfont_0[10] = "rgbfont:\"";
+// GLOBAL: MAP 0x1001F284
+char aDDD_8[9] = "%d,%d,%d";
+// GLOBAL: MAP 0x1001F290
+char aS_19[3] = "%s";
+// GLOBAL: MAP 0x1001F294
+char aS_20[3] = "%s";
+// GLOBAL: MAP 0x1001F298
+char aDDDDDDDD[24] = "%d,%d,%d,%d,%d,%d,%d,%d";
+// GLOBAL: MAP 0x1001F2B0
+char *g_monthNames[12] = {aJanuary, aFebruary, aMarch, aApril, aMay, aJune, aJuly, aAugust, aSeptember, aOctober, aNovember, aDecember};
+// GLOBAL: MAP 0x1001F2E0
+char aJanuary[8] = "January";
+// GLOBAL: MAP 0x1001F2E8
+char aFebruary[9] = "February";
+// GLOBAL: MAP 0x1001F2F4
+char aMarch[6] = "March";
+// GLOBAL: MAP 0x1001F2FC
+char aApril[6] = "April";
+// GLOBAL: MAP 0x1001F304
+char aMay[4] = "May";
+// GLOBAL: MAP 0x1001F308
+char aJune[5] = "June";
+// GLOBAL: MAP 0x1001F310
+char aJuly[5] = "July";
+// GLOBAL: MAP 0x1001F318
+char aAugust[7] = "August";
+// GLOBAL: MAP 0x1001F320
+char aSeptember[10] = "September";
+// GLOBAL: MAP 0x1001F32C
+char aOctober[8] = "October";
+// GLOBAL: MAP 0x1001F334
+char aNovember[9] = "November";
+// GLOBAL: MAP 0x1001F340
+char aDecember[9] = "December";
+// GLOBAL: MAP 0x1001F34C
+char aSDDDD[17] = "%s %d, %d, %d.%d";
+// GLOBAL: MAP 0x1001F360
+char aResourceWorlds_0[26] = "RESOURCE\\WORLDS\\ships.idf";
+// GLOBAL: MAP 0x1001F37C
+char aClass_0[6] = "class";
+// GLOBAL: MAP 0x1001F384
+char aD_18[3] = "%d";
+// GLOBAL: MAP 0x1001F388
+char aClass_1[6] = "class";
+// GLOBAL: MAP 0x1001F390
+char aD_19[3] = "%d";
+// GLOBAL: MAP 0x1001F394
+char aName_0[5] = "name";
+// GLOBAL: MAP 0x1001F39C
+char aType_1[5] = "type";
+// GLOBAL: MAP 0x1001F3A4
+char aD_20[3] = "%d";
+// GLOBAL: MAP 0x1001F3A8
+char aCapacity[9] = "capacity";
+// GLOBAL: MAP 0x1001F3B4
+char aD_21[3] = "%d";
+// GLOBAL: MAP 0x1001F3B8
+char aMaxcrew[8] = "maxcrew";
+// GLOBAL: MAP 0x1001F3C0
+char aD_22[3] = "%d";
+// GLOBAL: MAP 0x1001F3C4
+char aMincrew[8] = "mincrew";
+// GLOBAL: MAP 0x1001F3CC
+char aD_23[3] = "%d";
+// GLOBAL: MAP 0x1001F3D0
+char aLength[7] = "length";
+// GLOBAL: MAP 0x1001F3D8
+char sz_1001f3d8[3] = "%f";
+// GLOBAL: MAP 0x1001F3DC
+char aSpeedrate[10] = "speedrate";
+// GLOBAL: MAP 0x1001F3E8
+char sz_1001f3e8[3] = "%f";
+// GLOBAL: MAP 0x1001F3EC
+char aTurnrate[9] = "turnrate";
+// GLOBAL: MAP 0x1001F3F8
+char aD_24[3] = "%d";
+// GLOBAL: MAP 0x1001F3FC
+char aHitpoint[9] = "hitpoint";
+// GLOBAL: MAP 0x1001F408
+char aDD_4[6] = "%d,%d";
+// GLOBAL: MAP 0x1001F410
+char aDraft[6] = "draft";
+// GLOBAL: MAP 0x1001F418
+char aD_25[3] = "%d";
+// GLOBAL: MAP 0x1001F41C
+char aDamagemin[10] = "damagemin";
+// GLOBAL: MAP 0x1001F428
+char aDDD_9[9] = "%d,%d,%d";
+// GLOBAL: MAP 0x1001F434
+char aCannonback[11] = "cannonback";
+// GLOBAL: MAP 0x1001F440
+char aD_26[3] = "%d";
+// GLOBAL: MAP 0x1001F444
+char aCannonforward[14] = "cannonforward";
+// GLOBAL: MAP 0x1001F454
+char aD_27[3] = "%d";
+// GLOBAL: MAP 0x1001F458
+char aCannonstotal[13] = "cannonstotal";
+// GLOBAL: MAP 0x1001F468
+char aD_28[3] = "%d";
+// GLOBAL: MAP 0x1001F46C
+char aBuyprice[9] = "buyprice";
+// GLOBAL: MAP 0x1001F478
+char aD_29[3] = "%d";
+// GLOBAL: MAP 0x1001F47C
+char aSellprice[10] = "sellprice";
+// GLOBAL: MAP 0x1001F488
+char aD_30[3] = "%d";
+// GLOBAL: MAP 0x1001F48C
+char aWeaponType[12] = "weapon_type";
+// GLOBAL: MAP 0x1001F498
+char aDDD_10[9] = "%d,%d,%d";
+// GLOBAL: MAP 0x1001F4A4
+char aDeckcannons[12] = "deckcannons";
+// GLOBAL: MAP 0x1001F4B0
+char aFilename[9] = "filename";
+// GLOBAL: MAP 0x1001F4BC
+char aResourceWorlds_1[28] = "RESOURCE\\WORLDS\\cannons.idf";
+// GLOBAL: MAP 0x1001F4D8
+char aName_1[5] = "name";
+// GLOBAL: MAP 0x1001F4E0
+char aFilename_0[9] = "filename";
+// GLOBAL: MAP 0x1001F4EC
+char aD_31[3] = "%d";
+// GLOBAL: MAP 0x1001F4F0
+char aFirerange[10] = "firerange";
+// GLOBAL: MAP 0x1001F4FC
+char sz_1001f4fc[3] = "%f";
+// GLOBAL: MAP 0x1001F500
+char aDamage[7] = "damage";
+// GLOBAL: MAP 0x1001F508
+char aD_32[3] = "%d";
+// GLOBAL: MAP 0x1001F50C
+char aReloadtime[11] = "reloadtime";
+// GLOBAL: MAP 0x1001F518
+char aD_33[3] = "%d";
+// GLOBAL: MAP 0x1001F51C
+char aWeight[7] = "weight";
+// GLOBAL: MAP 0x1001F524
+char aD_34[3] = "%d";
+// GLOBAL: MAP 0x1001F528
+char aPrice[6] = "price";
+// GLOBAL: MAP 0x1001F530
+char aDDDDD_0[15] = "%d,%d,%d,%d,%d";
+// GLOBAL: MAP 0x1001F540
+char aParams[7] = "params";
+// GLOBAL: MAP 0x1001F548
+char aFilename_1[9] = "filename";
+// GLOBAL: MAP 0x1001F554
+char aResourceWorlds_7[27] = "RESOURCE\\WORLDS\\shells.idf";
+// GLOBAL: MAP 0x1001F570
+char aShelltypes[11] = "shelltypes";
+// GLOBAL: MAP 0x1001F57C
+char aD_56[3] = "%d";
+// GLOBAL: MAP 0x1001F580
+char aClass_4[6] = "class";
+// GLOBAL: MAP 0x1001F588
+char aShellD[8] = "shell%d";
+// GLOBAL: MAP 0x1001F590
+char aD_57[3] = "%d";
+// GLOBAL: MAP 0x1001F594
+char aHull[5] = "hull";
+// GLOBAL: MAP 0x1001F59C
+char aD_58[3] = "%d";
+// GLOBAL: MAP 0x1001F5A0
+char aRigging[8] = "rigging";
+// GLOBAL: MAP 0x1001F5A8
+char aD_59[3] = "%d";
+// GLOBAL: MAP 0x1001F5AC
+char aCrew[5] = "crew";
+// GLOBAL: MAP 0x1001F5B4
+char aD_60[3] = "%d";
+// GLOBAL: MAP 0x1001F5B8
+char aWeight_0[7] = "weight";
+// GLOBAL: MAP 0x1001F5C0
+char aD_61[3] = "%d";
+// GLOBAL: MAP 0x1001F5C4
+char aBuy[4] = "buy";
+// GLOBAL: MAP 0x1001F5C8
+char aD_62[3] = "%d";
+// GLOBAL: MAP 0x1001F5CC
+char aSell[5] = "sell";
+// GLOBAL: MAP 0x1001F5D4
+char aD_63[3] = "%d";
+// GLOBAL: MAP 0x1001F5D8
+char aRangeadjust[12] = "rangeadjust";
+// GLOBAL: MAP 0x1001F5E4
+char aFilename_6[9] = "filename";
+// GLOBAL: MAP 0x1001F5F0
+char aResourceWorlds_2[28] = "RESOURCE\\WORLDS\\nations.idf";
+// GLOBAL: MAP 0x1001F60C
+char aName_2[5] = "name";
+// GLOBAL: MAP 0x1001F614
+char aFilename_2[9] = "filename";
+// GLOBAL: MAP 0x1001F620
+char aText[5] = "text";
+// GLOBAL: MAP 0x1001F628
+char aMusic[6] = "music";
+// GLOBAL: MAP 0x1001F630
+char aResourceWorlds_8[25] = "RESOURCE\\WORLDS\\crew.idf";
+// GLOBAL: MAP 0x1001F64C
+char aCrewtypes[10] = "crewtypes";
+// GLOBAL: MAP 0x1001F658
+char aD_64[3] = "%d";
+// GLOBAL: MAP 0x1001F65C
+char aClass_5[6] = "class";
+// GLOBAL: MAP 0x1001F664
+char aCrewD[7] = "crew%d";
+// GLOBAL: MAP 0x1001F66C
+char aD_65[3] = "%d";
+// GLOBAL: MAP 0x1001F670
+char aBuy_0[4] = "buy";
+// GLOBAL: MAP 0x1001F674
+char aResourceWorlds_3[28] = "RESOURCE\\WORLDS\\officer.idf";
+// GLOBAL: MAP 0x1001F690
+char aName_3[5] = "name";
+// GLOBAL: MAP 0x1001F698
+char aD_35[3] = "%d";
+// GLOBAL: MAP 0x1001F69C
+char aClass_2[6] = "class";
+// GLOBAL: MAP 0x1001F6A4
+char aD_36[3] = "%d";
+// GLOBAL: MAP 0x1001F6A8
+char aShipclass[10] = "shipclass";
+// GLOBAL: MAP 0x1001F6B4
+char aD_37[3] = "%d";
+// GLOBAL: MAP 0x1001F6B8
+char aGradation[10] = "gradation";
+// GLOBAL: MAP 0x1001F6C4
+char aD_38[3] = "%d";
+// GLOBAL: MAP 0x1001F6C8
+char aMin[4] = "min";
+// GLOBAL: MAP 0x1001F6CC
+char aD_44[3] = "%d";
+// GLOBAL: MAP 0x1001F6D0
+char aMax[4] = "max";
+// GLOBAL: MAP 0x1001F6D4
+char aD_45[3] = "%d";
+// GLOBAL: MAP 0x1001F6D8
+char aSalary[7] = "Salary";
+// GLOBAL: MAP 0x1001F6E0
+char aText_0[5] = "text";
+// GLOBAL: MAP 0x1001F6E8
+char aNoExitsText[14] = "no_exits_text";
+// GLOBAL: MAP 0x1001F6F8
+char aS_13[3] = "%s";
+// GLOBAL: MAP 0x1001F6FC
+char aFilename_3[9] = "filename";
+// GLOBAL: MAP 0x1001F708
+char a0[2] = "0";
+// GLOBAL: MAP 0x1001F70C
+char aResourceWorlds_4[26] = "RESOURCE\\WORLDS\\items.idf";
+// GLOBAL: MAP 0x1001F728
+char aName_4[5] = "name";
+// GLOBAL: MAP 0x1001F730
+char aFilename_4[9] = "filename";
+// GLOBAL: MAP 0x1001F73C
+char aS_14[3] = "%s";
+// GLOBAL: MAP 0x1001F740
+char aDescription[12] = "description";
+// GLOBAL: MAP 0x1001F74C
+char aS_15[3] = "%s";
+// GLOBAL: MAP 0x1001F750
+char aResourceWorlds_5[27] = "RESOURCE\\WORLDS\\skills.idf";
+// GLOBAL: MAP 0x1001F76C
+char aName_5[5] = "name";
+// GLOBAL: MAP 0x1001F774
+char aS_16[3] = "%s";
+// GLOBAL: MAP 0x1001F778
+char aFilename_5[9] = "filename";
+// GLOBAL: MAP 0x1001F784
+char aD_39[3] = "%d";
+// GLOBAL: MAP 0x1001F788
+char aUpgradePerPoin[18] = "upgrade_per_point";
+// GLOBAL: MAP 0x1001F79C
+char aD_40[3] = "%d";
+// GLOBAL: MAP 0x1001F7A0
+char aMinValue[10] = "min_value";
+// GLOBAL: MAP 0x1001F7AC
+char aD_41[3] = "%d";
+// GLOBAL: MAP 0x1001F7B0
+char aMaxValue[10] = "max_value";
+// GLOBAL: MAP 0x1001F7BC
+char aS_17[3] = "%s";
+// GLOBAL: MAP 0x1001F7C0
+char aText_1[5] = "text";
+// GLOBAL: MAP 0x1001F7C8
+char aResourceWorlds_6[30] = "RESOURCE\\WORLDS\\islands_x.idf";
+// GLOBAL: MAP 0x1001F7E8
+char aName_6[5] = "name";
+// GLOBAL: MAP 0x1001F7F0
+char aClass_3[6] = "class";
+// GLOBAL: MAP 0x1001F7F8
+char aD_42[3] = "%d";
+// GLOBAL: MAP 0x1001F7FC
+char aMapCell_0[9] = "map_cell";
+// GLOBAL: MAP 0x1001F808
+char aDDD_11[9] = "%d,%d,%d";
+// GLOBAL: MAP 0x1001F814
+char aType_2[5] = "type";
+// GLOBAL: MAP 0x1001F81C
+char aTradeName[11] = "trade_name";
+// GLOBAL: MAP 0x1001F828
+char aTown_0[5] = "town";
+// GLOBAL: MAP 0x1001F830
+char aD_43[3] = "%d";
+// GLOBAL: MAP 0x1001F834
+char aNation_0[7] = "nation";
+// GLOBAL: MAP 0x1001F83C
+char OutputString[24] = "ERROR: Check ships.idf\x0a";
+// GLOBAL: MAP 0x1001F854
+char aErrorCheckCann[26] = "ERROR: Check cannons.idf\x0a";
+// GLOBAL: MAP 0x1001F870
+char aErrorCheckNati[26] = "ERROR: Check Nations.idf\x0a";
+// GLOBAL: MAP 0x1001F88C
+char aErrorCheckOffi[27] = "ERROR: Check officers.idf\x0a";
+// GLOBAL: MAP 0x1001F8A8
+char aErrorCheckItem[24] = "ERROR: Check items.idf\x0a";
+// GLOBAL: MAP 0x1001F8C0
+char aErrorCheckSkil[25] = "ERROR: Check skills.idf\x0a";
+// GLOBAL: MAP 0x1001F8DC
+char aErrorCheckIsla[28] = "ERROR: Check islands_x.idf\x0a";
+// GLOBAL: MAP 0x1001F8F8
+char aClick_3[6] = "click";
+// GLOBAL: MAP 0x1001F900
+char aAbcd[5] = "ABCD";
+// GLOBAL: MAP 0x1001F908
+char sz_1001f908[17] = ".,;
+// GLOBAL: MAP 0x1001F91C
+char aD_66[3] = "%d";
+// GLOBAL: MAP 0x1001F920
+char sz_1001f920[2] = "\\";
+// GLOBAL: MAP 0x1001F924
+char aResourceTextsS_1[36] = "RESOURCE\\TEXTS\\%s\\INI\\interface.ini";
+// GLOBAL: MAP 0x1001F948
+char sz_1001f948[2] = "#";
+// GLOBAL: MAP 0x1001F94C
+char sz_1001f94c[2] = "#";
+// GLOBAL: MAP 0x1001F950
+char AppName[5] = "main";
+// GLOBAL: MAP 0x1001F958
+char sz_1001f958[2] = "#";
+// GLOBAL: MAP 0x1001F95C
+char aS_21[5] = "#%s#";
+// GLOBAL: MAP 0x1001F964
+char aS_18[5] = "#%s#";
+// GLOBAL: MAP 0x1001F96C
+char sz_1001f96c[2] = "@";
+// GLOBAL: MAP 0x1001F970
+char sz_1001f970[2] = "@";
+// GLOBAL: MAP 0x1001F974
+char sz_1001f974[2] = "@";
+// GLOBAL: MAP 0x1001F978
+char aDDDD[12] = "%d,%d,%d,%d";
+// GLOBAL: MAP 0x1001F984
+char aDDDDS[15] = "%d,%d,%d,%d,%s";
+// GLOBAL: MAP 0x1001F994
+char aDDDD_1[12] = "%d,%d,%d,%d";
+// GLOBAL: MAP 0x1001F9A0
+char aDDDDS_0[15] = "%d,%d,%d,%d,%s";
+// GLOBAL: MAP 0x1001F9B0
+char aDD_5[6] = "%d,%d";
+// GLOBAL: MAP 0x1001F9B8
+char aErrorNewfontAp[39] = "ERROR: Newfont - API || API2D == NULL\x0a";
+// GLOBAL: MAP 0x1001F9E0
+char aResourceIni[14] = "RESOURCE\\INI\\";
+// GLOBAL: MAP 0x1001F9F0
+char aFontsIni[10] = "fonts.ini";
+// GLOBAL: MAP 0x1001F9FC
+char aFDDS[12] = "%f,%d,%d,%s";
+// GLOBAL: MAP 0x1001FA08
+char String2[8] = "seadogs";
+// GLOBAL: MAP 0x1001FA10
+int g_bgSurface = -1;
+// GLOBAL: MAP 0x1001FA14
+int g_bgOffsetX = 3000;
+// GLOBAL: MAP 0x1001FA18
+int g_bgOffsetY = 3000;
+// GLOBAL: MAP 0x1001FA1C
+float g_scaleX = 1.0f;
+// GLOBAL: MAP 0x1001FA20
+float g_scaleY = 1.0f;
+// GLOBAL: MAP 0x1001FA24
+int g_currentSurface = -1;
+// GLOBAL: MAP 0x1001FA28
+int g_unk_1fa28 = 0x20000;
+// GLOBAL: MAP 0x1001FA2C
+int g_unk_1fa2c = 0;
+// GLOBAL: MAP 0x1001FA30
+int g_unk_1fa30 = 0;
+// GLOBAL: MAP 0x1001FA34
+int g_unk_1fa34 = 0;
+// GLOBAL: MAP 0x1001FA38
+int g_unk_1fa38 = 0x10;
+// GLOBAL: MAP 0x1001FA3C
+char aR[2] = "r";
+// GLOBAL: MAP 0x1001FA40
+char aComma_FA40[4] = ",";
+// GLOBAL: MAP 0x1001FA44
+char aSS_0[5] = "%s%s";
+// GLOBAL: MAP 0x1001FA4C
+char aSS_1[5] = "%s%s";
+// GLOBAL: MAP 0x1001FA54
+char aRb_0[3] = "rb";
+// GLOBAL: MAP 0x1001FA58
+char aWB[4] = "w+b";
+
+// Module vtables.
+// VTABLE: MAP 0x1001B120
+class Entity {};
+
+// VTABLE: MAP 0x1001B144
+class IDF {};
+
+// VTABLE: MAP 0x1001BA3C
+class CMainMap {};
+
+// VTABLE: MAP 0x1001BAF0
+class MAP {};
+
+// VTABLE: MAP 0x1001BB2C
+class CControl {};
+
+// VTABLE: MAP 0x1001BB4C
+class CButton {};
+
+// VTABLE: MAP 0x1001BB6C
+class CEdit {};
+
+// VTABLE: MAP 0x1001BB8C
+class CScrollBar {};
+
+// Module functions.
+// FUNCTION: MAP 0x10001000 SYMBOL
+// ?f4@Entity@@UAEKKK@Z
+
+// FUNCTION: MAP 0x10001010 SYMBOL
+// ?Execute@Entity@@UAEKK@Z
+
+// FUNCTION: MAP 0x10001020 SYMBOL
+// ?f5@Entity@@UAEKKKK@Z
+
+// FUNCTION: MAP 0x10001030 SYMBOL
+// ??_GEntity@@UAEPAXI@Z
+
+// FUNCTION: MAP 0x10001050 SYMBOL
+// ??0IDF@@QAE@XZ
+
+// FUNCTION: MAP 0x100010A0 SYMBOL
+// ??_GIDF@@UAEPAXI@Z
+
+// FUNCTION: MAP 0x10001120 SYMBOL
+// ??1IDF@@UAE@XZ
+
+// FUNCTION: MAP 0x10001190 SYMBOL
+// ?Open@IDF@@UAEHPAD@Z
+
+// FUNCTION: MAP 0x10001260 SYMBOL
+// ?Close@IDF@@QAEXXZ
+
+// FUNCTION: MAP 0x100012C0 SYMBOL
+// ?LoadIndex@IDF@@QAEHXZ
+
+// FUNCTION: MAP 0x10001390 SYMBOL
+// ?ReadRecord@IDF@@QAEHH@Z
+
+// FUNCTION: MAP 0x10001570 SYMBOL
+// ?FindField@IDF@@QAEPBDHPAD@Z
+
+// FUNCTION: MAP 0x100015E0 SYMBOL
+// ??0CMainMap@@QAE@XZ
+
+// FUNCTION: MAP 0x100016B0 SYMBOL
+// ?Slot12@CMainMap@@UAEHXZ
+
+// FUNCTION: MAP 0x100016C0 SYMBOL
+// ?Slot14@CMainMap@@UAEHXZ
+
+// FUNCTION: MAP 0x100016D0 SYMBOL
+// ?Init@Entity@@UAEKPAX@Z
+
+// FUNCTION: MAP 0x100016E0 SYMBOL
+// ?Slot16@CMainMap@@UAEHKKK@Z
+
+// FUNCTION: MAP 0x100016F0 SYMBOL
+// ?Slot18@CMainMap@@UAEXK@Z
+
+// FUNCTION: MAP 0x10001700 SYMBOL
+// ?SaveAllFiles@CMainMap@@QAEXXZ
+
+// FUNCTION: MAP 0x10001B60 SYMBOL
+// ??1CMainMap@@QAE@XZ
+
+// FUNCTION: MAP 0x10001C30 SYMBOL
+// ?LoadFlags@CMainMap@@QAEXXZ
+
+// FUNCTION: MAP 0x10001D30 SYMBOL
+// ?Init@CMainMap@@UAEXXZ
+
+// FUNCTION: MAP 0x10002A00 SYMBOL
+// ?UpdateIslandsLayer@CMainMap@@QAEXXZ
+
+// FUNCTION: MAP 0x10002BA0 SYMBOL
+// ?LoadPatterns@CMainMap@@QAEXXZ
+
+// FUNCTION: MAP 0x10002F90 SYMBOL
+// ?LoadMessages@CMainMap@@QAEXXZ
+
+// FUNCTION: MAP 0x10003240 SYMBOL
+// ?LoadSprites@CMainMap@@QAEXXZ
+
+// FUNCTION: MAP 0x100033B0 SYMBOL
+// ?LoadIslands@CMainMap@@QAEXXZ
+
+// FUNCTION: MAP 0x100037E0 SYMBOL
+// ?LoadAnchors@CMainMap@@QAEXXZ
+
+// FUNCTION: MAP 0x100039B0 SYMBOL
+// ?ShowIslandCell@CMainMap@@QAEHJJJJ@Z
+
+// FUNCTION: MAP 0x10003BF0 SYMBOL
+// ?ShowCell@CMainMap@@QAEHJJJJ@Z
+
+// FUNCTION: MAP 0x10003E40 SYMBOL
+// ?Start@CMainMap@@UAEXXZ
+
+// FUNCTION: MAP 0x100042C0 SYMBOL
+// ?Stop@CMainMap@@UAEHXZ
+
+// FUNCTION: MAP 0x10004350 SYMBOL
+// ?Realize@CMainMap@@UAEHXZ
+
+// FUNCTION: MAP 0x10004550 SYMBOL
+// ?CheckCell@CMainMap@@QAEXJ@Z
+
+// FUNCTION: MAP 0x10004630 SYMBOL
+// ?WaitForTime@CMainMap@@QAEXK@Z
+
+// FUNCTION: MAP 0x100048B0 SYMBOL
+// ?StartNewSector@CMainMap@@QAEXJ@Z
+
+// FUNCTION: MAP 0x10004D40 SYMBOL
+// ?GetNationFromLayer@CMainMap@@QAEJJJJJPAJ@Z
+
+// FUNCTION: MAP 0x10004E60 SYMBOL
+// ?GetShipType@CMainMap@@QAEJHJJ@Z
+
+// FUNCTION: MAP 0x10004F80 SYMBOL
+// ?GetShipType@CMainMap@@QAEJHJ@Z
+
+// FUNCTION: MAP 0x100050D0 SYMBOL
+// ?ProcessPattern@CMainMap@@QAEJJJJ@Z
+
+// FUNCTION: MAP 0x10005230 SYMBOL
+// ?CalculateOurEnemyHP@CMainMap@@QAEXPAJ0@Z
+
+// FUNCTION: MAP 0x10005360 SYMBOL
+// ?isEnemy@CMainMap@@QAEHJJ@Z
+
+// FUNCTION: MAP 0x10005480 SYMBOL
+// ?GetWar@CMainMap@@QAEHJJJJJPAJ@Z
+
+// FUNCTION: MAP 0x10005640 SYMBOL
+// ?MapSailAndEvent@CMainMap@@QAEXKMM@Z
+
+// FUNCTION: MAP 0x10006420 SYMBOL
+// ?OpenIsland@CMainMap@@QAEXPADH@Z
+
+// FUNCTION: MAP 0x100065C0 SYMBOL
+// ?OpenIsland@CMainMap@@QAEXJJ@Z
+
+// FUNCTION: MAP 0x10006770 SYMBOL
+// ?UpdatePlayerHP@CMainMap@@QAEHXZ
+
+// FUNCTION: MAP 0x100067F0 SYMBOL
+// ?Execute@CMainMap@@UAEHK@Z
+
+// FUNCTION: MAP 0x10007980 SYMBOL
+// ?ProcessMessage@CMainMap@@UAEHPAE@Z
+
+// FUNCTION: MAP 0x10007B80 SYMBOL
+// ?GoGoGo@CMainMap@@QAEXXZ
+
+// FUNCTION: MAP 0x10007CC0 SYMBOL
+// ?ProcessMessage@CMainMap@@UAEHKKK@Z
+
+// FUNCTION: MAP 0x10007FF0 SYMBOL
+// ?DrawIslands@CMainMap@@QAEXXZ
+
+// FUNCTION: MAP 0x100081F0 SYMBOL
+// ?DrawAnchors@CMainMap@@QAEXXZ
+
+// FUNCTION: MAP 0x10008390 SYMBOL
+// ?DrawIslandsFlags@CMainMap@@QAEXXZ
+
+// FUNCTION: MAP 0x10008580 SYMBOL
+// ?SetMessages@CMainMap@@QAEXHJPAD@Z
+
+// FUNCTION: MAP 0x10008A50 SYMBOL
+// ?SetReputationMessage@CMainMap@@QAEJXZ
+
+// FUNCTION: MAP 0x10008B50 SYMBOL
+// ?TryBuntInSea@CMainMap@@QAEHXZ
+
+// FUNCTION: MAP 0x10008C40 SYMBOL
+// ?TryBunt@CMainMap@@QAEXXZ
+
+// FUNCTION: MAP 0x10008D30 SYMBOL
+// ?ProcessButtonYes@CMainMap@@QAEXXZ
+
+// FUNCTION: MAP 0x10008F00 SYMBOL
+// ?PressExit@CMainMap@@QAEXXZ
+
+// FUNCTION: MAP 0x10008FE0 SYMBOL
+// ?MapButtonCallback@@YIXPAXK@Z
+
+// FUNCTION: MAP 0x10009270 SYMBOL
+// ?MapEditCallback@@YIXPAXK@Z
+
+// FUNCTION: MAP 0x10009480 SYMBOL
+// ?MapEditMessagesCallback@@YIXPAXK@Z
+
+// FUNCTION: MAP 0x10009710 SYMBOL
+// ?MapEditAnchorCallback@@YIXPAXK@Z
+
+// FUNCTION: MAP 0x100098B0 SYMBOL
+// ?Sail2Island@CMainMap@@QAEHJ@Z
+
+// FUNCTION: MAP 0x100099F0 SYMBOL
+// ?MapEditIslandCallback@@YIXPAXK@Z
+
+// FUNCTION: MAP 0x10009AC0 SYMBOL
+// ?CreateEntity@@YAPAVEntity@@PAD@Z
+
+// FUNCTION: MAP 0x10009AE0 SYMBOL
+// ??_EMAP@@UAEPAXI@Z
+
+// FUNCTION: MAP 0x10009BC0 SYMBOL
+// ?Init@MAP@@UAEKPAX@Z
+
+// FUNCTION: MAP 0x1000A140 SYMBOL
+// ?MapFillRect@@YIXHHHHHHPAUtagRECT@@@Z
+
+// FUNCTION: MAP 0x1000A1A0 SYMBOL
+// ?MapLoadLayoutRect@@YIXPBD0HHHHPAUtagRECT@@@Z
+
+// FUNCTION: MAP 0x1000A290 SYMBOL
+// ?Realize@MAP@@UAEKK@Z
+
+// FUNCTION: MAP 0x1000A3A0 SYMBOL
+// ?f4@MAP@@UAEKKK@Z
+
+// FUNCTION: MAP 0x1000A420 SYMBOL
+// ?ProcessMessage@MAP@@UAEKPAUMESSAGE@@@Z
+
+// FUNCTION: MAP 0x1000A4F0 SYMBOL
+// ?f5@MAP@@UAEKKKK@Z
+
+// FUNCTION: MAP 0x1000A570 SYMBOL
+// ?MapLayoutPositions@@YIHPBDPAUtagRECT@@PAH2@Z
+
+// FUNCTION: MAP 0x1000A7A0 SYMBOL
+// ?MapParseFormat@@YIHPBD0HPAX@Z
+
+// FUNCTION: MAP 0x1000ABB0 SYMBOL
+// ?MapCreateText@@YIPAVCEdit@@PBD0HHP6IXPAXK@ZKPAVMAP_2D@@@Z
+
+// FUNCTION: MAP 0x1000AF30 SYMBOL
+// ?MapCreateButton@@YIHPBD0HHHHP6IXPAXK@ZK1PAVMAP_2D@@@Z
+
+// FUNCTION: MAP 0x1000B700 SYMBOL
+// ?MapCreateTextBox@@YIPAVCScrollBar@@PBD0HPAVMAP_2D@@HPAXP6IX2K@ZK@Z
+
+// FUNCTION: MAP 0x1000B940 SYMBOL
+// ?TimeSet@MAP_PLAYER_TIME@@QAEHM@Z
+
+// FUNCTION: MAP 0x1000B970 SYMBOL
+// ?TimeUpdate@MAP_PLAYER_TIME@@QAEXH@Z
+
+// FUNCTION: MAP 0x1000BA20 SYMBOL
+// ?FindItem@MAP_PLAYER@@QAEHPBD@Z
+
+// FUNCTION: MAP 0x1000BA90 SYMBOL
+// ?PlayerUpdate@MAP_PLAYER@@QAEXH@Z
+
+// FUNCTION: MAP 0x1000BB20 SYMBOL
+// ?GetCount@MAP_PLAYER@@QAEHH@Z
+
+// FUNCTION: MAP 0x1000BB80 SYMBOL
+// ??0WorldData@@QAE@XZ
+
+// FUNCTION: MAP 0x1000BBC0 SYMBOL
+// ??1WorldData@@QAE@XZ
+
+// FUNCTION: MAP 0x1000BBD0 SYMBOL
+// ?LoadShips@WorldData@@QAEHXZ
+
+// FUNCTION: MAP 0x1000C330 SYMBOL
+// ?LoadCannons@WorldData@@QAEHXZ
+
+// FUNCTION: MAP 0x1000C690 SYMBOL
+// ?LoadNations@WorldData@@QAEHXZ
+
+// FUNCTION: MAP 0x1000C810 SYMBOL
+// ?LoadOfficers@WorldData@@QAEHXZ
+
+// FUNCTION: MAP 0x1000CB90 SYMBOL
+// ?LoadItems@WorldData@@QAEHXZ
+
+// FUNCTION: MAP 0x1000CD00 SYMBOL
+// ?LoadSkills@WorldData@@QAEHXZ
+
+// FUNCTION: MAP 0x1000CF40 SYMBOL
+// ?LoadIslands@WorldData@@QAEHXZ
+
+// FUNCTION: MAP 0x1000D270 SYMBOL
+// ?LoadAll@WorldData@@QAEXXZ
+
+// FUNCTION: MAP 0x1000D300 SYMBOL
+// ??0CControl@@QAE@XZ
+
+// FUNCTION: MAP 0x1000D350 SYMBOL
+// ?SetText@CControl@@UAEXPBD@Z
+
+// FUNCTION: MAP 0x1000D390 SYMBOL
+// ?Process@CControl@@UAEHPAUtagPOINT@@HHH@Z
+
+// FUNCTION: MAP 0x1000D3A0 SYMBOL
+// ?SetActive@CControl@@UAEXH@Z
+
+// FUNCTION: MAP 0x1000D3B0 SYMBOL
+// ?GetCallback@CControl@@UAEXXZ
+
+// FUNCTION: MAP 0x1000D3C0 SYMBOL
+// ?PointInRect@CControl@@UAEHPAUtagRECT@@0@Z
+
+// FUNCTION: MAP 0x1000D400 SYMBOL
+// ?SetSize@CControl@@UAEHH@Z
+
+// FUNCTION: MAP 0x1000D410 SYMBOL
+// ?OffsetPosition@CControl@@UAEHHH@Z
+
+// FUNCTION: MAP 0x1000D450 SYMBOL
+// ??0CButton@@QAE@PAX@Z
+
+// FUNCTION: MAP 0x1000D4C0 SYMBOL
+// ??1CControl@@QAE@XZ
+
+// FUNCTION: MAP 0x1000D4D0 SYMBOL
+// ?Setup@CButton@@QAEHHPAUtagRECT@@HHP6IXPAXK@ZK@Z
+
+// FUNCTION: MAP 0x1000D520 SYMBOL
+// ?GetCallback@CButton@@UAEXXZ
+
+// FUNCTION: MAP 0x1000D560 SYMBOL
+// ?SetEnabledState@CButton@@QAEXH@Z
+
+// FUNCTION: MAP 0x1000D5B0 SYMBOL
+// ?SetActive@CButton@@UAEXH@Z
+
+// FUNCTION: MAP 0x1000D5E0 SYMBOL
+// ?PointInRect@CButton@@UAEHPAUtagRECT@@0@Z
+
+// FUNCTION: MAP 0x1000D5F0 SYMBOL
+// ?Process@CButton@@UAEHPAUtagPOINT@@HHH@Z
+
+// FUNCTION: MAP 0x1000D940 SYMBOL
+// ??0CEdit@@QAE@XZ
+
+// FUNCTION: MAP 0x1000D970 SYMBOL
+// ?Setup@CEdit@@QAEHHPAUtagRECT@@PBDHHP6IXPAXK@ZK@Z
+
+// FUNCTION: MAP 0x1000DAC0 SYMBOL
+// ?SetLineHeight@CEdit@@QAEXH@Z
+
+// FUNCTION: MAP 0x1000DAE0 SYMBOL
+// ?Layout@CEdit@@QAEHHPBDH@Z
+
+// FUNCTION: MAP 0x1000DCD0 SYMBOL
+// ?SetText@CEdit@@QAEHPAD@Z
+
+// FUNCTION: MAP 0x1000DD50 SYMBOL
+// ?SetInputEnabled@CEdit@@QAEHH@Z
+
+// FUNCTION: MAP 0x1000DD60 SYMBOL
+// ?GetCallback@CEdit@@UAEXXZ
+
+// FUNCTION: MAP 0x1000DEB0 SYMBOL
+// ?SetActive@CEdit@@UAEXH@Z
+
+// FUNCTION: MAP 0x1000DED0 SYMBOL
+// ?InputChar@CEdit@@QAEHI@Z
+
+// FUNCTION: MAP 0x1000DFD0 SYMBOL
+// ?HandleKey@CEdit@@QAEHH@Z
+
+// FUNCTION: MAP 0x1000E1F0 SYMBOL
+// ?OnEvent@CEdit@@UAEXXZ
+
+// FUNCTION: MAP 0x1000E220 SYMBOL
+// ?Process@CEdit@@UAEHPAUtagPOINT@@HHH@Z
+
+// FUNCTION: MAP 0x1000E3F0 SYMBOL
+// ??0MAP_PATH@@QAE@PBD00@Z
+
+// FUNCTION: MAP 0x1000E4D0 SYMBOL
+// ?ResolveTemplate@MAP_PATH@@QAEXPAD@Z
+
+// FUNCTION: MAP 0x1000E650 SYMBOL
+// ?GetLocalized@MAP_PATH@@QAEXPAD0@Z
+
+// FUNCTION: MAP 0x1000E680 SYMBOL
+// ?ResolveApp@MAP_PATH@@QAEXPBDPAD@Z
+
+// FUNCTION: MAP 0x1000E8F0 SYMBOL
+// ?GetKey@MAP_PATH@@QAEXPBD0PAD@Z
+
+// FUNCTION: MAP 0x1000EA00 SYMBOL
+// ?GetKey@MAP_PATH@@QAEPADPBD0@Z
+
+// FUNCTION: MAP 0x1000EB20 SYMBOL
+// ?GetText@MAP_PATH@@QAEXPAD@Z
+
+// FUNCTION: MAP 0x1000EBB0 SYMBOL
+// ?WriteKey@MAP_PATH@@QAEXPBD00@Z
+
+// FUNCTION: MAP 0x1000EBE0 SYMBOL
+// ?GetRectKey@MAP_PATH@@QAEXPBD0PAHMM@Z
+
+// FUNCTION: MAP 0x1000ED50 SYMBOL
+// ?GetPointKey@MAP_PATH@@QAEXPBD0PAHMM@Z
+
+// FUNCTION: MAP 0x1000EE90 SYMBOL
+// ??0MAP_2D@@QAE@PAVMAP_API@@PAX@Z
+
+// FUNCTION: MAP 0x1000EF30 SYMBOL
+// ??1MAP_2D@@QAE@XZ
+
+// FUNCTION: MAP 0x1000EF90 SYMBOL
+// ?SetViewport@MAP_2D@@QAEXHH@Z
+
+// FUNCTION: MAP 0x1000EFB0 SYMBOL
+// ?CreateButton@MAP_2D@@QAEPAVCButton@@HPAUtagRECT@@HHP6IXPAXK@ZK@Z
+
+// FUNCTION: MAP 0x1000F050 SYMBOL
+// ?CreateTextPanel@MAP_2D@@QAEPAVCEdit@@HPAUtagRECT@@PAVMAP_FONT@@PBDHHP6IXPAXK@ZK@Z
+
+// FUNCTION: MAP 0x1000F0F0 SYMBOL
+// ?CreateEditBox@MAP_2D@@QAEPAVCScrollBar@@HPAUtagRECT@@HP6IXPAXK@ZK@Z
+
+// FUNCTION: MAP 0x1000F190 SYMBOL
+// ?AttachEditBoxButtons@MAP_2D@@QAEXPAVCScrollBar@@PAUtagRECT@@1HH@Z
+
+// FUNCTION: MAP 0x1000F310 SYMBOL
+// ?Reset@MAP_2D@@QAEHXZ
+
+// FUNCTION: MAP 0x1000F370 SYMBOL
+// ?SetModal@MAP_2D@@QAEHH@Z
+
+// FUNCTION: MAP 0x1000F430 SYMBOL
+// ?ProcessEvent@MAP_2D@@QAEHPAUtagPOINT@@HHH@Z
+
+// FUNCTION: MAP 0x1000F870 SYMBOL
+// ?BlendSurfaces@MAP_FONT@@QAEXHH@Z
+
+// FUNCTION: MAP 0x1000FB10 SYMBOL
+// ?ClipBlit@MAP_FONT@@QAEXHPAUtagRECT@@0@Z
+
+// FUNCTION: MAP 0x1000FC50 SYMBOL
+// ??0MAP_FONT@@QAE@PAVMAP_API@@PAVMAP_API2D@@@Z
+
+// FUNCTION: MAP 0x1000FD40 SYMBOL
+// ??1MAP_FONT@@QAE@XZ
+
+// FUNCTION: MAP 0x1000FDC0 SYMBOL
+// ?GetFont@MAP_FONT@@QAEHPADH@Z
+
+// FUNCTION: MAP 0x10010020 SYMBOL
+// ?MapDrawText@@YAJPAVMAP_FONT@@PADHHHHHHKPBDZZ
+
+// FUNCTION: MAP 0x10010420 SYMBOL
+// ?MeasureText@MAP_FONT@@QAEPAHPADHHPBDPAH2@Z
+
+// FUNCTION: MAP 0x100104E0 SYMBOL
+// ?GetFontId@MAP_FONT@@QAEHPBDH@Z
+
+// FUNCTION: MAP 0x10010500 SYMBOL
+// ?MeasureFont@MAP_FONT@@QAEPAHHPBDPAH1@Z
+
+// FUNCTION: MAP 0x100105B0 SYMBOL
+// ?Reset@CScrollBar@@QAEHXZ
+
+// FUNCTION: MAP 0x100105D0 SYMBOL
+// ??0CScrollBar@@QAE@XZ
+
+// FUNCTION: MAP 0x100105F0 SYMBOL
+// ?Setup@CScrollBar@@QAEHHPAUtagRECT@@HP6IXPAXK@ZK@Z
+
+// FUNCTION: MAP 0x10010680 SYMBOL
+// ?GetCallback@CScrollBar@@UAEXXZ
+
+// FUNCTION: MAP 0x10010690 SYMBOL
+// ?SetActive@CScrollBar@@UAEXH@Z
+
+// FUNCTION: MAP 0x100106A0 SYMBOL
+// ?UpdateScrollBar@CScrollBar@@QAEXXZ
+
+// FUNCTION: MAP 0x100107C0 SYMBOL
+// ?SetPageSize@CScrollBar@@QAEXH@Z
+
+// FUNCTION: MAP 0x100107E0 SYMBOL
+// ?SetScrollPos@CScrollBar@@QAEXH@Z
+
+// FUNCTION: MAP 0x10010860 SYMBOL
+// ?SetScrollRange@CScrollBar@@QAEXHHH@Z
+
+// FUNCTION: MAP 0x100108C0 SYMBOL
+// ?Process@CScrollBar@@UAEHPAUtagPOINT@@HHH@Z
+
+// FUNCTION: MAP 0x100108D0 SYMBOL
+// ?MapRegisterApi2D@@YIXPAVMAP_API2D@@@Z
+
+// FUNCTION: MAP 0x100108F0 SYMBOL
+// ?MapSetCurrentSurface@@YIXK@Z
+
+// FUNCTION: MAP 0x10010900 SYMBOL
+// ?MapSetScale@@YGXMM@Z
+
+// FUNCTION: MAP 0x10010920 SYMBOL
+// ?MapFileExists@@YIHPBD@Z
+
+// FUNCTION: MAP 0x10010950 SYMBOL
+// ?MapBlitBackground@@YAXXZ
+
+// FUNCTION: MAP 0x100109E0 SYMBOL
+// ?MapGetCursor@@YIHPAUtagPOINT@@@Z
+
+// FUNCTION: MAP 0x100109F0 SYMBOL
+// ?MapLoadImageVariant@@YIHPBD00@Z
+
+// FUNCTION: MAP 0x10010A90 SYMBOL
+// ?MapReleaseSurfaces@@YIXXZ
+
+// FUNCTION: MAP 0x10010AF0 SYMBOL
+// ?MapCreateSurface@@YIHPAUtagRECT@@@Z
+
+// FUNCTION: MAP 0x10010B20 SYMBOL
+// ?MapLoadImage@@YIHPBD0@Z
+
+// FUNCTION: MAP 0x10010C70 SYMBOL
+// ?MapFindToken@@YIPADPBD0@Z
+
+// FUNCTION: MAP 0x10010D30 SYMBOL
+// ?MapReadFile@@YIXPBDPAXI@Z
+
+// FUNCTION: MAP 0x10010D80 SYMBOL
+// ?MapSplitToken@@YIPADPBDPAD0@Z
+
+// FUNCTION: MAP 0x10010DE0 SYMBOL
+// ?MapClipScreenRects@@YIXPAUtagRECT@@0@Z
+
+// FUNCTION: MAP 0x10010F30 SYMBOL
+// ?MapClipRects@@YIXPAUtagRECT@@00@Z
+
+// FUNCTION: MAP 0x100110B0 SYMBOL
+// ?MapBlit@@YIXHHHH@Z
+
+// FUNCTION: MAP 0x10011140 SYMBOL
+// ?MapBlitImage@@YIXHHHHH@Z
+
+// FUNCTION: MAP 0x100111D0 SYMBOL
+// ?MapBlitImageRaw@@YIXHHHHH@Z
+
+// FUNCTION: MAP 0x10011250 SYMBOL
+// ?MapBlitClipped@@YIXHHPAUtagRECT@@HHH@Z
+
+// FUNCTION: MAP 0x100112E0 SYMBOL
+// ?MapBlitRect@@YIXHHPAUtagRECT@@H@Z
+
+// FUNCTION: MAP 0x10011340 SYMBOL
+// ?MapBlitRectAt@@YIXHHPAUtagRECT@@HHH@Z
+
+// FUNCTION: MAP 0x100113C0 SYMBOL
+// ?MapBlitScaled@@YIXHHPAUtagRECT@@HHH@Z
+
+// FUNCTION: MAP 0x10011460 SYMBOL
+// ?MapBlitRects@@YIXHHPAUtagRECT@@0H@Z
+
+// FUNCTION: MAP 0x100114A0 SYMBOL
+// ??0MAP_UI_MANAGER@@QAE@XZ
+
+// FUNCTION: MAP 0x100114C0 SYMBOL
+// ?UiAdd@MAP_UI_MANAGER@@QAEXPAX@Z
+
+// FUNCTION: MAP 0x10011540 SYMBOL
+// ?UiRemove@MAP_UI_MANAGER@@QAEHPAX@Z
+
+// FUNCTION: MAP 0x100115C0 SYMBOL
+// ?UiUpdate@MAP_UI_MANAGER@@QAEHXZ
+
+// FUNCTION: MAP 0x100116A0 SYMBOL
+// ?UiMouseMove@MAP_UI_MANAGER@@QAEHH@Z
+
+// FUNCTION: MAP 0x10011770 SYMBOL
+// ?UiNotify@MAP_UI_MANAGER@@QAEHPAX@Z
+
+// FUNCTION: MAP 0x100117B0 SYMBOL
+// ?UiBringToFront@MAP_UI_MANAGER@@QAEXH@Z
+
+// FUNCTION: MAP 0x10011820 SYMBOL
+// ?UiDispatch@MAP_UI_MANAGER@@QAEHHHH@Z
+
+// FUNCTION: MAP 0x100124FF SYMBOL
+// _srand
+
+// Generated global init/atexit thunks (PDB local symbols).
+// Zero-initialized BSS globals referenced by the CRT initializers.
+// GLOBAL: MAP 0x10020778
+MAP_UI_MANAGER g_uiManager;
+// GLOBAL: MAP 0x10020810
+WorldData g_worldData;
+
+// FUNCTION: MAP 0x10009B60
+// $E4
+// FUNCTION: MAP 0x10009B80
+// $E2
+// FUNCTION: MAP 0x10009B90
+// $E9
+// FUNCTION: MAP 0x10009BB0
+// $E7
+// CRT/library and other non-module code.
+// LIBRARY: MAP 0x10011A50 SYMBOL
+// ??3@YAXPAX@Z
+
+// LIBRARY: MAP 0x10011A5B SYMBOL
+// __fpmath
+
+// LIBRARY: MAP 0x10011A72 SYMBOL
+// nullsub_5
+
+// LIBRARY: MAP 0x10011A73 SYMBOL
+// __cfltcvt_init
+
+// LIBRARY: MAP 0x10011AAB SYMBOL
+// _free
+
+// LIBRARY: MAP 0x10011ADA SYMBOL
+// _malloc
+
+// LIBRARY: MAP 0x10011AEC SYMBOL
+// __nh_malloc
+
+// LIBRARY: MAP 0x10011B18 SYMBOL
+// __heap_alloc
+
+// LIBRARY: MAP 0x10011B4E SYMBOL
+// ??1type_info@@UAE@XZ
+
+// LIBRARY: MAP 0x10011B63 SYMBOL
+// ??_Gtype_info@@UAEPAXI@Z
+
+// LIBRARY: MAP 0x10011B7F SYMBOL
+// ?_JumpToContinuation@@YGXPAXPAUEHRegistrationNode@@@Z
+
+// LIBRARY: MAP 0x10011BAC SYMBOL
+// sub_10011BAC
+
+// LIBRARY: MAP 0x10011BB3 SYMBOL
+// sub_10011BB3
+
+// LIBRARY: MAP 0x10011BBA SYMBOL
+// sub_10011BBA
+
+// LIBRARY: MAP 0x10011BC1 SYMBOL
+// ?_UnwindNestedFrames@@YGXPAUEHRegistrationNode@@PAUEHExceptionRecord@@@Z
+
+// LIBRARY: MAP 0x10011C10 SYMBOL
+// ___CxxFrameHandler
+
+// LIBRARY: MAP 0x10011C46 SYMBOL
+// ?_CallCatchBlock2@@YAPAXPAUEHRegistrationNode@@PBU_s_FuncInfo@@PAXHK@Z
+
+// LIBRARY: MAP 0x10011C9A SYMBOL
+// ?CatchGuardHandler@@YA?AW4_EXCEPTION_DISPOSITION@@PAUEHExceptionRecord@@PAUCatchGuardRN@@PAX2@Z
+
+// LIBRARY: MAP 0x10011CBF SYMBOL
+// ?_CallSETranslator@@YAHPAUEHExceptionRecord@@PAUEHRegistrationNode@@PAX2PBU_s_FuncInfo@@H1@Z
+
+// LIBRARY: MAP 0x10011D73 SYMBOL
+// ?TranslatorGuardHandler@@YA?AW4_EXCEPTION_DISPOSITION@@PAUEHExceptionRecord@@PAUTranslatorGuardRN@@PAX2@Z
+
+// LIBRARY: MAP 0x10011DE8 SYMBOL
+// ?_GetRangeOfTrysToCheck@@YAPBU_s_TryBlockMapEntry@@PBU_s_FuncInfo@@HHPAI1@Z
+
+// LIBRARY: MAP 0x10011E64 SYMBOL
+// __global_unwind2
+
+// LIBRARY: MAP 0x10011E84 SYMBOL
+// __unwind_handler
+
+// LIBRARY: MAP 0x10011EA6 SYMBOL
+// __local_unwind2
+
+// LIBRARY: MAP 0x10011F0E SYMBOL
+// __abnormal_termination
+
+// LIBRARY: MAP 0x10011F31 SYMBOL
+// __NLG_Notify1
+
+// LIBRARY: MAP 0x10011F3A SYMBOL
+// __NLG_Notify
+
+// LIBRARY: MAP 0x10011F52 SYMBOL
+// __CxxThrowException@8
+
+// LIBRARY: MAP 0x10011F8C SYMBOL
+// _fflush
+
+// LIBRARY: MAP 0x10011FC7 SYMBOL
+// __flush
+
+// LIBRARY: MAP 0x10012023 SYMBOL
+// __flushall
+
+// LIBRARY: MAP 0x1001202C SYMBOL
+// _flsall
+
+// LIBRARY: MAP 0x10012099 SYMBOL
+// _sprintf
+
+// LIBRARY: MAP 0x100120EB SYMBOL
+// ??2@YAPAXI@Z
+
+// LIBRARY: MAP 0x100120F9 SYMBOL
+// _fclose
+
+// LIBRARY: MAP 0x1001214F SYMBOL
+// _fwrite
+
+// LIBRARY: MAP 0x10012259 SYMBOL
+// __fsopen
+
+// LIBRARY: MAP 0x10012279 SYMBOL
+// _fopen
+
+// LIBRARY: MAP 0x1001228C SYMBOL
+// _fread
+
+// LIBRARY: MAP 0x10012374 SYMBOL
+// _sscanf
+
+// LIBRARY: MAP 0x100123A8 SYMBOL
+// __ftol
+
+// LIBRARY: MAP 0x100123D0 SYMBOL
+// _strncpy
+
+// LIBRARY: MAP 0x100124D0 SYMBOL
+// __alloca_probe
+
+// LIBRARY: MAP 0x10012509 SYMBOL
+// _rand
+
+// LIBRARY: MAP 0x10012527 SYMBOL
+// __onexit
+
+// LIBRARY: MAP 0x10012594 SYMBOL
+// _atexit
+
+// LIBRARY: MAP 0x100125A6 SYMBOL
+// ___onexitinit
+
+// LIBRARY: MAP 0x100125E0 SYMBOL
+// found_bx
+
+// LIBRARY: MAP 0x100125F0 SYMBOL
+// _strchr
+
+// LIBRARY: MAP 0x100125F6 SYMBOL
+// ___from_strstr_to_strchr
+
+// LIBRARY: MAP 0x100126B0 SYMBOL
+// _strncat
+
+// LIBRARY: MAP 0x100127D3 SYMBOL
+// _vsprintf
+
+// LIBRARY: MAP 0x10012824 SYMBOL
+// __CRT_INIT@12
+
+// LIBRARY: MAP 0x10012979 SYMBOL
+// __amsg_exit
+
+// LIBRARY: MAP 0x100129AC SYMBOL
+// __setdefaultprecision
+
+// LIBRARY: MAP 0x100129BE SYMBOL
+// __ms_p5_test_fdiv
+
+// LIBRARY: MAP 0x100129FC SYMBOL
+// __ms_p5_mp_test_fdiv
+
+// LIBRARY: MAP 0x10012A25 SYMBOL
+// __forcdecpt
+
+// LIBRARY: MAP 0x10012A7F SYMBOL
+// __cropzeros
+
+// LIBRARY: MAP 0x10012ACD SYMBOL
+// __positive
+
+// LIBRARY: MAP 0x10012AE5 SYMBOL
+// __fassign
+
+// LIBRARY: MAP 0x10012B23 SYMBOL
+// __cftoe
+
+// LIBRARY: MAP 0x10012C27 SYMBOL
+// __cftof
+
+// LIBRARY: MAP 0x10012D05 SYMBOL
+// __cftog
+
+// LIBRARY: MAP 0x10012DA0 SYMBOL
+// __cftoe_g
+
+// LIBRARY: MAP 0x10012DC7 SYMBOL
+// __cftof_g
+
+// LIBRARY: MAP 0x10012DEA SYMBOL
+// __cfltcvt
+
+// LIBRARY: MAP 0x10012E3B SYMBOL
+// __shift
+
+// LIBRARY: MAP 0x10012E60 SYMBOL
+// __heap_init
+
+// LIBRARY: MAP 0x10012E9C SYMBOL
+// __heap_term
+
+// LIBRARY: MAP 0x10012F11 SYMBOL
+// ___sbh_heap_init
+
+// LIBRARY: MAP 0x10012F4F SYMBOL
+// ___sbh_find_block
+
+// LIBRARY: MAP 0x10012F7A SYMBOL
+// ___sbh_free_block
+
+// LIBRARY: MAP 0x100132A5 SYMBOL
+// ___sbh_alloc_block
+
+// LIBRARY: MAP 0x100135AE SYMBOL
+// ___sbh_alloc_new_region
+
+// LIBRARY: MAP 0x1001365F SYMBOL
+// ___sbh_alloc_new_group
+
+// LIBRARY: MAP 0x1001375A SYMBOL
+// ___sbh_resize_block
+
+// LIBRARY: MAP 0x10013A50 SYMBOL
+// __callnewh
+
+// LIBRARY: MAP 0x10013A6B SYMBOL
+// __isctype
+
+// LIBRARY: MAP 0x10013AE0 SYMBOL
+// __allmul
+
+// LIBRARY: MAP 0x10013B20 SYMBOL
+// _strlen
+
+// LIBRARY: MAP 0x10013BA0 SYMBOL
+// _strcmp
+
+// LIBRARY: MAP 0x10013C24 SYMBOL
+// ___InternalCxxFrameHandler
+
+// LIBRARY: MAP 0x10013CBF SYMBOL
+// ?FindHandler@@YAXPAUEHExceptionRecord@@PAUEHRegistrationNode@@PAU_CONTEXT@@PAXPBU_s_FuncInfo@@EH1@Z
+
+// LIBRARY: MAP 0x10013E66 SYMBOL
+// ?FindHandlerForForeignException@@YAXPAUEHExceptionRecord@@PAUEHRegistrationNode@@PAU_CONTEXT@@PAXPBU_s_FuncInfo@@HH1@Z
+
+// LIBRARY: MAP 0x10013F0E SYMBOL
+// ?TypeMatch@@YAHPBU_s_HandlerType@@PBU_s_CatchableType@@PBU_s_ThrowInfo@@@Z
+
+// LIBRARY: MAP 0x10013F6B SYMBOL
+// ___FrameUnwindToState
+
+// LIBRARY: MAP 0x10014009 SYMBOL
+// unknown_libname_3
+
+// LIBRARY: MAP 0x1001401F SYMBOL
+// ?CatchIt@@YAXPAUEHExceptionRecord@@PAUEHRegistrationNode@@PAU_CONTEXT@@PAXPBU_s_FuncInfo@@PBU_s_HandlerType@@PBU_s_CatchableType@@PBU_s_TryBlockMapEntry@@H1E@Z
+
+// LIBRARY: MAP 0x1001409A SYMBOL
+// ?CallCatchBlock@@YAPAXPAUEHExceptionRecord@@PAUEHRegistrationNode@@PAU_CONTEXT@@PBU_s_FuncInfo@@PAXHK@Z
+
+// LIBRARY: MAP 0x100141A6 SYMBOL
+// ?ExFilterRethrow@@YAHPAU_EXCEPTION_POINTERS@@@Z
+
+// LIBRARY: MAP 0x100141D0 SYMBOL
+// ?BuildCatchObject@@YAXPAUEHExceptionRecord@@PAUEHRegistrationNode@@PBU_s_HandlerType@@PBU_s_CatchableType@@@Z
+
+// LIBRARY: MAP 0x10014394 SYMBOL
+// unknown_libname_4
+
+// LIBRARY: MAP 0x100143FB SYMBOL
+// ?AdjustPointer@@YAPAXPAXABUPMD@@@Z
+
+// LIBRARY: MAP 0x10014420 SYMBOL
+// __CallSettingFrame@12
+
+// LIBRARY: MAP 0x1001446C SYMBOL
+// sub_1001446C
+
+// LIBRARY: MAP 0x100144C2 SYMBOL
+// sub_100144C2
+
+// LIBRARY: MAP 0x10014518 SYMBOL
+// ?__CxxUnhandledExceptionFilter@@YGJPAU_EXCEPTION_POINTERS@@@Z
+
+// LIBRARY: MAP 0x1001455E SYMBOL
+// sub_1001455E
+
+// LIBRARY: MAP 0x1001456F SYMBOL
+// sub_1001456F
+
+// LIBRARY: MAP 0x1001457C SYMBOL
+// __commit
+
+// LIBRARY: MAP 0x100145D3 SYMBOL
+// __write
+
+// LIBRARY: MAP 0x10014780 SYMBOL
+// ___initstdio
+
+// LIBRARY: MAP 0x10014825 SYMBOL
+// ___endstdio
+
+// LIBRARY: MAP 0x10014839 SYMBOL
+// __flsbuf
+
+// LIBRARY: MAP 0x1001494E SYMBOL
+// __output
+
+// LIBRARY: MAP 0x1001508F SYMBOL
+// _write_char
+
+// LIBRARY: MAP 0x100150C4 SYMBOL
+// _write_multi_char
+
+// LIBRARY: MAP 0x100150F5 SYMBOL
+// _write_string
+
+// LIBRARY: MAP 0x1001512D SYMBOL
+// _get_int_arg
+
+// LIBRARY: MAP 0x1001513A SYMBOL
+// _get_int64_arg
+
+// LIBRARY: MAP 0x1001514A SYMBOL
+// _get_short_arg
+
+// LIBRARY: MAP 0x10015158 SYMBOL
+// __close
+
+// LIBRARY: MAP 0x1001520B SYMBOL
+// __freebuf
+
+// LIBRARY: MAP 0x10015240 SYMBOL
+// _memcpy
+
+// LIBRARY: MAP 0x10015575 SYMBOL
+// __openfile
+
+// LIBRARY: MAP 0x100156E5 SYMBOL
+// __getstream
+
+// LIBRARY: MAP 0x1001575D SYMBOL
+// __filbuf
+
+// LIBRARY: MAP 0x10015836 SYMBOL
+// __read
+
+// LIBRARY: MAP 0x10015A2C SYMBOL
+// __input
+
+// LIBRARY: MAP 0x10016451 SYMBOL
+// __hextodec
+
+// LIBRARY: MAP 0x10016488 SYMBOL
+// _fgetc
+
+// LIBRARY: MAP 0x100164A2 SYMBOL
+// __un_inc
+
+// LIBRARY: MAP 0x100164B9 SYMBOL
+// __whiteout
+
+// LIBRARY: MAP 0x100164DD SYMBOL
+// _realloc
+
+// LIBRARY: MAP 0x100165FD SYMBOL
+// __cinit
+
+// LIBRARY: MAP 0x1001662A SYMBOL
+// __exit
+
+// LIBRARY: MAP 0x1001663B SYMBOL
+// __cexit
+
+// LIBRARY: MAP 0x1001664A SYMBOL
+// _doexit
+
+// LIBRARY: MAP 0x100166E3 SYMBOL
+// __initterm
+
+// LIBRARY: MAP 0x100166FD SYMBOL
+// __msize
+
+// LIBRARY: MAP 0x10016726 SYMBOL
+// __ioinit
+
+// LIBRARY: MAP 0x100168D1 SYMBOL
+// __ioterm
+
+// LIBRARY: MAP 0x100168F4 SYMBOL
+// __setenvp
+
+// LIBRARY: MAP 0x100169AD SYMBOL
+// __setargv
+
+// LIBRARY: MAP 0x10016A46 SYMBOL
+// _parse_cmdline
+
+// LIBRARY: MAP 0x10016BFA SYMBOL
+// ___crtGetEnvironmentStringsA
+
+// LIBRARY: MAP 0x10016D2C SYMBOL
+// _DllMain@12
+
+// LIBRARY: MAP 0x10016D4C SYMBOL
+// __FF_MSGBANNER
+
+// LIBRARY: MAP 0x10016D85 SYMBOL
+// __NMSG_WRITE
+
+// LIBRARY: MAP 0x10016ED8 SYMBOL
+// __control87
+
+// LIBRARY: MAP 0x10016F0D SYMBOL
+// __controlfp
+
+// LIBRARY: MAP 0x10016F23 SYMBOL
+// __abstract_cw
+
+// LIBRARY: MAP 0x10016FB5 SYMBOL
+// __hw_cw
+
+// LIBRARY: MAP 0x1001703E SYMBOL
+// _tolower
+
+// LIBRARY: MAP 0x10017109 SYMBOL
+// __ZeroTail
+
+// LIBRARY: MAP 0x10017152 SYMBOL
+// __IncMan
+
+// LIBRARY: MAP 0x100171A8 SYMBOL
+// __RoundMan
+
+// LIBRARY: MAP 0x10017234 SYMBOL
+// __CopyMan
+
+// LIBRARY: MAP 0x1001724F SYMBOL
+// __FillZeroMan
+
+// LIBRARY: MAP 0x1001725B SYMBOL
+// __IsZeroMan
+
+// LIBRARY: MAP 0x10017276 SYMBOL
+// __ShrMan
+
+// LIBRARY: MAP 0x10017303 SYMBOL
+// __ld12cvt
+
+// LIBRARY: MAP 0x1001746F SYMBOL
+// sub_1001746F
+
+// LIBRARY: MAP 0x10017485 SYMBOL
+// sub_10017485
+
+// LIBRARY: MAP 0x1001749B SYMBOL
+// sub_1001749B
+
+// LIBRARY: MAP 0x100174C8 SYMBOL
+// sub_100174C8
+
+// LIBRARY: MAP 0x10017500 SYMBOL
+// _strcpy
+
+// LIBRARY: MAP 0x10017510 SYMBOL
+// _strcat
+
+// LIBRARY: MAP 0x100175F0 SYMBOL
+// __fptostr
+
+// LIBRARY: MAP 0x10017667 SYMBOL
+// __fltout
+
+// LIBRARY: MAP 0x100176CB SYMBOL
+// ___dtold
+
+// LIBRARY: MAP 0x10017790 SYMBOL
+// _memset
+
+// LIBRARY: MAP 0x100177F0 SYMBOL
+// _memcpy_0
+
+// LIBRARY: MAP 0x10017B25 SYMBOL
+// __fptrap
+
+// LIBRARY: MAP 0x10017B2C SYMBOL
+// sub_10017B2C
+
+// LIBRARY: MAP 0x10017B2E SYMBOL
+// ___crtGetStringTypeA
+
+// LIBRARY: MAP 0x10017C77 SYMBOL
+// ___strgtold12
+
+// LIBRARY: MAP 0x10018148 SYMBOL
+// ?_ValidateRead@@YAHPBXI@Z
+
+// LIBRARY: MAP 0x10018164 SYMBOL
+// ?_ValidateWrite@@YAHPAXI@Z
+
+// LIBRARY: MAP 0x10018180 SYMBOL
+// ?_ValidateExecute@@YAHP6GHXZ@Z
+
+// LIBRARY: MAP 0x100181A0 SYMBOL
+// __except_handler3
+
+// LIBRARY: MAP 0x1001825D SYMBOL
+// __seh_longjmp_unwind@4
+
+// LIBRARY: MAP 0x10018278 SYMBOL
+// _abort
+
+// LIBRARY: MAP 0x1001828F SYMBOL
+// __alloc_osfhnd
+
+// LIBRARY: MAP 0x10018324 SYMBOL
+// __set_osfhnd
+
+// LIBRARY: MAP 0x1001839B SYMBOL
+// __free_osfhnd
+
+// LIBRARY: MAP 0x10018415 SYMBOL
+// __get_osfhandle
+
+// LIBRARY: MAP 0x10018452 SYMBOL
+// __dosmaperr
+
+// LIBRARY: MAP 0x100184B9 SYMBOL
+// __lseek
+
+// LIBRARY: MAP 0x10018553 SYMBOL
+// _calloc
+
+// LIBRARY: MAP 0x100185D0 SYMBOL
+// __fcloseall
+
+// LIBRARY: MAP 0x10018628 SYMBOL
+// __getbuf
+
+// LIBRARY: MAP 0x1001866C SYMBOL
+// __isatty
+
+// LIBRARY: MAP 0x10018692 SYMBOL
+// _wctomb
+
+// LIBRARY: MAP 0x10018700 SYMBOL
+// __aulldiv
+
+// LIBRARY: MAP 0x10018770 SYMBOL
+// __aullrem
+
+// LIBRARY: MAP 0x100187E5 SYMBOL
+// __sopen
+
+// LIBRARY: MAP 0x10018A9E SYMBOL
+// _mbtowc
+
+// LIBRARY: MAP 0x10018B66 SYMBOL
+// _isspace
+
+// LIBRARY: MAP 0x10018B90 SYMBOL
+// __allshl
+
+// LIBRARY: MAP 0x10018BAF SYMBOL
+// _ungetc
+
+// LIBRARY: MAP 0x10018C1D SYMBOL
+// __setmbcp
+
+// LIBRARY: MAP 0x10018DB6 SYMBOL
+// _getSystemCP
+
+// LIBRARY: MAP 0x10018E00 SYMBOL
+// _CPtoLCID
+
+// LIBRARY: MAP 0x10018E33 SYMBOL
+// _setSBCS
+
+// LIBRARY: MAP 0x10018E5C SYMBOL
+// _setSBUpLow
+
+// LIBRARY: MAP 0x10018FE1 SYMBOL
+// ___initmbctable
+
+// LIBRARY: MAP 0x10018FFD SYMBOL
+// ___crtMessageBoxA
+
+// LIBRARY: MAP 0x10019086 SYMBOL
+// ___crtLCMapStringA
+
+// LIBRARY: MAP 0x100192AA SYMBOL
+// _strncnt
+
+// LIBRARY: MAP 0x100192D5 SYMBOL
+// ___addl
+
+// LIBRARY: MAP 0x100192F6 SYMBOL
+// ___add_12
+
+// LIBRARY: MAP 0x10019354 SYMBOL
+// ___shl_12
+
+// LIBRARY: MAP 0x10019382 SYMBOL
+// ___shr_12
+
+// LIBRARY: MAP 0x100193AF SYMBOL
+// ___mtold12
+
+// LIBRARY: MAP 0x10019476 SYMBOL
+// _$I10_OUTPUT
+
+// LIBRARY: MAP 0x10019709 SYMBOL
+// ___ld12mul
+
+// LIBRARY: MAP 0x10019929 SYMBOL
+// ___multtenpow12
+
+// LIBRARY: MAP 0x100199A5 SYMBOL
+// _raise
+
+// LIBRARY: MAP 0x10019AD2 SYMBOL
+// _siglookup
+
+// LIBRARY: MAP 0x10019B17 SYMBOL
+// __chsize
+
+// LIBRARY: MAP 0x10019C5D SYMBOL
+// __setmode
+
+// LIBRARY: MAP 0x10019CE0 SYMBOL
+// RtlUnwind
+
+// LIBRARY: MAP 0x10019CF0 SYMBOL
+// __strcmpi
+
+// LIBRARY: MAP 0x10019D7C SYMBOL
+// __strlwr
+

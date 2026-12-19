@@ -1,0 +1,23 @@
+// Derived control constructors (separate TU so base constructor stays out-of-line).
+#include <windows.h>
+#include <stdio.h>
+#include <string.h>
+#include "MAP.h"
+
+CButton::CButton(void * owner)
+{
+    m_owner = owner;
+    m_dragging = 0;
+    m_dragStep = 0;
+    unk_17C = 0;
+    m_24 = 0;
+    m_callback = 0;
+    strcpy(m_title, aClick_3);
+}
+
+CEdit::CEdit()
+{
+    m_callback = 0;
+    m_maxLen = 0x1000;
+    m_relayout = 1;
+}
