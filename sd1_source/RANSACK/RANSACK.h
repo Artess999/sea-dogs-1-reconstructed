@@ -8,6 +8,9 @@
 #include <math.h>
 #include <stdarg.h>
 #include "d_types.h"
+#include "game_data.h"
+#include "sound_api.h"
+#include "api2d.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -18,62 +21,17 @@
 // ---------------------------------------------------------------------------
 
 
-class RANSACK_API2D
-{
-public:
-    virtual ~RANSACK_API2D();
-    virtual void v01();
-    virtual dword v02(RECT * rect);
-    virtual dword v03(const char * name);
-    virtual void v04();
-    virtual dword v05(dword a, dword b, dword c, RECT * r1, RECT * r2, dword flag);
-    virtual void v06();
-    virtual dword v07(dword surface, RECT * rect);
-    virtual dword v08(dword surface);
-    virtual void v09(dword surface, void * data);
-    virtual void v10();
-    virtual void * v11(dword surface);
-    virtual void v12(dword surface, HDC hdc);
-    virtual HDC v13(dword surface);
-    virtual dword v14();
-};
 
-class RANSACK_SOUND_API
-{
-public:
-    virtual ~RANSACK_SOUND_API();
-    virtual void s01();
-    virtual void s02();
-    virtual void s03();
-    virtual void v04(char * name, dword flag);
-    virtual void s05();
-    virtual void s06();
-    virtual void s07();
-    virtual void s08();
-    virtual void v09(float volume);
-};
+
+
 
 // The command/event dispatcher interface (main API v60(-1)): its table has
 // the cdecl event entry at +0xB8.
-struct RANSACK_DISPATCH_TABLE
-{
-    void * slots[0xB8 / 4];
-    dword (__cdecl * event)(void * api, dword cmd, dword a, dword b,
-                            char * fmt, ...);
-};
 
-struct RANSACK_DISPATCH
-{
-    RANSACK_DISPATCH_TABLE * table;
-};
 
-typedef dword (__cdecl *RANSACK_EVENT_FN)(void * api, dword cmd, dword a,
-                                         dword b, char * fmt, ...);
 
-inline RANSACK_EVENT_FN RansackEventOf(RANSACK_DISPATCH * iface)
-{
-    return iface->table->event;
-}
+
+
 
 // RANSACK game/player/ship objects accessed by the screens.  Only fields the
 // module touches are named; the rest is typed padding.
@@ -126,10 +84,10 @@ extern RANSACK_UI_MANAGER unk_1001A840;
 extern RansackPath * lpFileName;
 extern RansackFont * ArgList;
 extern VAPI * dword_1001C038;
-extern RANSACK_DISPATCH * dword_1001C03C;
-extern RANSACK_API2D * dword_1001C040;
-extern RANSACK_SOUND_API * dword_1001C044;
-extern RANSACK_API2D * dword_1003E814;
+extern VAPI_DISPATCH_OBJECT * dword_1001C03C;
+extern API2D * dword_1001C040;
+extern SOUND_API * dword_1001C044;
+extern API2D * dword_1003E814;
 
 extern dword dword_10018210;
 extern dword dword_10018218;

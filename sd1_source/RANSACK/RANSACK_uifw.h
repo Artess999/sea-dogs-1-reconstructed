@@ -50,53 +50,20 @@ struct RANSACK_UI_FORMAT
 // ---------------------------------------------------------------------------
 // 372-byte (0x174) extended text layout descriptor used by 0x10003970.
 // ---------------------------------------------------------------------------
-struct RANSACK_UI_FORMAT_EX
-{
-    char  text[0x100];          // +0x000 .. +0x0FF
-    RECT  rect;                 // +0x100 size / final rectangle
-    int   x;                    // +0x110 scaled X position (before alignment)
-    int   y;                    // +0x114 scaled Y position (before alignment)
-    char  fontName[0x40];       // +0x118 .. +0x157
-    int   fontSize;             // +0x158
-    int   flags;                // +0x15C bit0 xo, bit1 xr, bit2 yo, bit3 yr
-    int   unk_160[4];           // +0x160 .. +0x16F
-    dword color;                // +0x170 default 0x63CEFF
-};
+
 
 // ---------------------------------------------------------------------------
 // Output descriptor written by 0x100049E0 (RansackCreateTextBox).
 // ---------------------------------------------------------------------------
-struct RANSACK_EDITBOX_LAYOUT
-{
-    int  unk_00;                // +0x00
-    int  unk_04;                // +0x04 scaled X (a6[1])
-    int  unk_08;                // +0x08 scaled Y (a6[2])
-    int  unk_0C;                // +0x0C scaled X (a6[3])
-    int  unk_10;                // +0x10 scaled bottom (a6[4])
-    int  unk_14;                // +0x14 scaled X (a6[5])
-    int  unk_18;                // +0x18 edit box top (a6[6])
-    int  unk_1C[12];            // +0x1C .. +0x4B
-    int  unk_4C;                // +0x4C edit box height (a6[19])
-};
+
 
 // ---------------------------------------------------------------------------
 // Typed views for state fields in RansackControl/RansackTextPanel and
 // RansackButton that are not named by RANSACK_widget.h.
 // ---------------------------------------------------------------------------
-struct RANSACK_TEXT_PANEL_STATE
-{
-    byte  pad_000[0x2C];        // +0x000 .. +0x02B
-    dword color;                // +0x02C RansackControl::m_color
-    dword shadowColor;          // +0x030 second text color (rgb1)
-};
 
-struct RANSACK_BUTTON_STATE
-{
-    byte  pad_000[0x34];        // +0x000 .. +0x033
-    dword colors[4];            // +0x034 .. +0x043 normal/active/disabled/inactive
-    byte  pad_044[0x10];        // +0x044 .. +0x053
-    dword surfaces[4];          // +0x054 .. +0x063 matching state surfaces
-};
+
+
 
 // "-nor", "-hi", "-down", "-dis" (20-byte rows as in the reference .data
 // block at 0x100181C0; only aNor is exported by RANSACK_strings.h).

@@ -4,6 +4,8 @@
 #include <windows.h>
 #include <string.h>
 #include "d_types.h"
+#include "engine_views.h"
+#include "vec3.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -12,15 +14,6 @@
 // SUN.dll: sun/moon/sky controller.  The object holds 64 weather presets,
 // each 0x46C bytes, and the current time-of-day state used by f4 to drive the
 // coordinator, the sky/l_flare events and the sun/moon billboards.
-
-struct SUN_VEC3
-{
-    float x;                // +0x00
-    float y;                // +0x04
-    float z;                // +0x08
-};
-
-// One weather preset (0x46C bytes).  The texture buffers are at +0x68..+0x467
 // and wind_speed closes the record at +0x468.
 struct SUN_PRESET
 {
@@ -65,19 +58,6 @@ struct SUN_PRESET
 };
 
 // One vertex of the three-vertex face SERVICE::v10 draws (0x20 bytes).
-struct SUN_FACE
-{
-    float x;                // +0x00
-    float y;                // +0x04
-    float z;                // +0x08
-    float u;                // +0x0C (not written by SUN)
-    dword color;            // +0x10
-    dword back;             // +0x14
-    float tw;               // +0x18
-    float th;               // +0x1C
-};
-
-// One dword of the time/speed/flags payload carried by message types 0x0D
 // and 0x0E: floats for time and speed, a dword for the flags.
 union SUN_MESSAGE_FIELD
 {
@@ -104,47 +84,11 @@ struct SUN_TIME_SOURCE
 };
 
 // The coordinator entity interface reached through VAPI v42/v40.
-class SUN_COORD
-{
-public:
-    virtual void c00();
-    virtual void c01();
-    virtual void c02();
-    virtual void c03();
-    virtual void c04();
-    virtual void c05();
-    virtual void c06();
-    virtual void c07();
-    virtual void c08();
-    virtual void c09();
-    virtual void c10();
-    virtual float GetFloat(int index);              // +0x2C
-    virtual dword SetFloat(int index, float value); // +0x30
-    virtual int GetInt(int index);                  // +0x34
-    virtual dword SetInt(int index, dword value);   // +0x38
-    virtual dword GetVec3(int index, SUN_VEC3 * out); // +0x3C
-    virtual dword SetVec3(int index, const SUN_VEC3 * in); // +0x40
-};
+
 
 // The "sea" interface reached through VAPI v42/v40: slot +0x30 sets a
 // texture handle.
-class SUN_SEA
-{
-public:
-    virtual void s00();
-    virtual void s01();
-    virtual void s02();
-    virtual void s03();
-    virtual void s04();
-    virtual void s05();
-    virtual void s06();
-    virtual void s07();
-    virtual void s08();
-    virtual void s09();
-    virtual void s10();
-    virtual void s11();
-    virtual dword s12(dword handle);                // +0x30
-};
+
 
 // The sky entity reached through VAPI v42/v40: texture handle at +0x10.
 struct SUN_SKY
@@ -197,7 +141,7 @@ public:
     VAPI *m_api;            // +0x11BB0
     SERVICE *m_renderer;    // +0x11BB4
     SERVICE *m_service3;    // +0x11BB8
-    SUN_COORD *m_coordinator; // +0x11BBC
+    COORDINATOR_API *m_coordinator; // +0x11BBC
     dword m_counter;        // +0x11BC0
     dword unk_11BC4;        // +0x11BC4
     dword unk_11BC8;        // +0x11BC8

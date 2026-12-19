@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "ui_types.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -139,8 +140,8 @@ int OptionsWindow::Create()
     ((MenuButton *)m_slots[10].m_widget)->SetText(unk_1001F7DC);
 
     RECT sliderSurfaceRect;
-    MENU_BUTTON_STATE * soundButtonState =
-        (MENU_BUTTON_STATE *)m_slots[8].m_widget;
+    UI_BUTTON_STATE * soundButtonState =
+        (UI_BUTTON_STATE *)m_slots[8].m_widget;
     dword_1001F770->v07(soundButtonState->surfaces[0], &sliderSurfaceRect);
     m_sliderWidth = sliderSurfaceRect.right - sliderSurfaceRect.left;
     lpFileName->GetInt(aOptions_13, aRectPolsunLeft,
@@ -289,14 +290,14 @@ int OptionsWindow::Create()
         ((MenuButton *)m_slots[27 + langIdx].m_widget)->SetText(aChange_7);
     }
 
-    m_deviceCount = MenuEventOf(dword_1001F76C)(dword_1001F76C, 44, 2,
+    m_deviceCount = VAPI_EVENT_OF(dword_1001F76C)(dword_1001F76C, 44, 2,
                                                 0, 0);
     if (m_deviceCount > 0)
     {
         for (int i = 0; i < m_deviceCount; ++i)
         {
             const char * deviceName = (const char *)
-                MenuEventOf(dword_1001F76C)(dword_1001F76C, 43, 2, 0,
+                VAPI_EVENT_OF(dword_1001F76C)(dword_1001F76C, 43, 2, 0,
                                             asc_1001C2DC, i);
             strcpy(m_slots[60 + i].m_text1, deviceName);
             sub_100072E0(aOptions_28, aLbDevices, m_004, i + 60,
@@ -414,7 +415,7 @@ int __fastcall OptionsButtonNotify(MenuButton * button, OptionsWindow * window)
             dword_1001EE04 = 16;
             break;
         case 13:
-            if (MenuEventOf(dword_1001F76C)(dword_1001F76C, 3012, 5, 0, 0))
+            if (VAPI_EVENT_OF(dword_1001F76C)(dword_1001F76C, 3012, 5, 0, 0))
             {
                 dword_1001F79C->OpenDialog(window->m_008,
                                            window->m_applyText,
@@ -722,7 +723,7 @@ int __fastcall OptionsEditNotify(MenuTextPanel * edit, OptionsWindow * window)
     {
         if (i < edit->m_lineCount)
         {
-            MENU_LINE * line = &edit->m_lines[i];
+            TEXT_LINE * line = &edit->m_lines[i];
             strncpy(Destination, line->start, line->count);
             Destination[line->count] = 0;
             int y = top + yOffset +

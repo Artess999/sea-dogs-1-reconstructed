@@ -1,4 +1,7 @@
 #include <windows.h>
+#include "engine_views.h"
+#include "face.h"
+#include "vec3.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -11,9 +14,9 @@ static char g_defaultTexture[] = "";
 
 
 
-static inline SUN_VEC3 ColorToVec(long color)
+static inline VEC3 ColorToVec(long color)
 {
-    SUN_VEC3 out;
+    VEC3 out;
     out.x = (float)((color >> 16) & 0xFF) * 0.0039215689f;
     out.y = (float)((color >> 8) & 0xFF) * 0.0039215689f;
     out.z = (float)(color & 0xFF) * 0.0039215689f;
@@ -54,7 +57,7 @@ dword SUN::Init(void * api)
     long link = (long)m_api->v42("coordinator", "coordinator");
 
     if (link >= 0)
-        m_coordinator = (SUN_COORD *)m_api->v40((dword)link);
+        m_coordinator = (COORDINATOR_API *)m_api->v40((dword)link);
 
     m_0C = 1;
     m_angle = 0.78539819f;
@@ -81,9 +84,9 @@ dword SUN::f4(dword a, dword b)
     float contrast = cur->m_contrast;
     float ambient = cur->m_ambient;
     float fogDensity = cur->m_fogDensity;
-    SUN_VEC3 colorAmbient = ColorToVec(cur->m_ambientSpectrum);
+    VEC3 colorAmbient = ColorToVec(cur->m_ambientSpectrum);
     float specular = cur->m_specular;
-    SUN_VEC3 colorDirect = ColorToVec(cur->m_directSpectrum);
+    VEC3 colorDirect = ColorToVec(cur->m_directSpectrum);
     int presetFlags = cur->m_flags;
     float moonAngle = cur->m_moonAngle;
 
@@ -105,7 +108,7 @@ dword SUN::f4(dword a, dword b)
     float v15 = phaseCos * cosAngle;
     float scale = contrast / (float)sqrt(v15 * v15 + v14 * v14 +
                                         phaseNegSin * phaseNegSin);
-    SUN_VEC3 dir;
+    VEC3 dir;
     dir.x = scale * phaseNegSin;
     dir.z = scale * v15;
     dir.y = scale * v14;
@@ -115,7 +118,7 @@ dword SUN::f4(dword a, dword b)
     dir.y = inv * dir.y;
     dir.z = inv * dir.z;
 
-    SUN_FACE face[3];
+    TEXTURED_VERTEX3 face[3];
     char Buffer[256];
 
     if (fabs(-m_fade) > 0.03125)
@@ -185,7 +188,7 @@ dword SUN::f4(dword a, dword b)
         if (sky)
             sky->m_texture = m_renderer->v06(cur->m_textureSky);
 
-        SUN_SEA * sea = (SUN_SEA *)m_api->v40(
+        SEA_SURFACE_API * sea = (SEA_SURFACE_API *)m_api->v40(
             m_api->v42("sea", 0));
 
         if (sea)

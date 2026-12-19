@@ -33,20 +33,7 @@ struct SEA_SECTOR_SHIP
 // The destructor tears the children down by name; ProcessMessage forwards the
 // sea/ship events between the navigator, camera and plane handles.
 
-struct SEA_SECTOR_VIEW
-{
-    dword mode;        // +0x00
-    dword pad0;        // +0x04
-    dword handle;      // +0x08
-    dword flag;        // +0x0C
-    float scale;       // +0x10
-    dword pad1[7];     // +0x14 .. +0x2F
-    long  left;        // +0x30
-    long  top;         // +0x34
-    long  right;       // +0x38
-    long  bottom;      // +0x3C
-    dword pad2[9];     // +0x40 .. +0x63
-};
+
 
 class SEA_SECTOR : public Entity
 {

@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "game_data.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -183,7 +184,7 @@ int STATUS_DATA::LoadShips()
 
     while (1)
     {
-        STATUS_SHIP * ship = &m_ships[m_shipCount];
+        GAME_SHIP * ship = &m_ships[m_shipCount];
 
         if (!m_idf.FindField(m_shipCount, String1))
             break;
@@ -245,7 +246,7 @@ int STATUS_DATA::LoadCannons()
 
     while (1)
     {
-        STATUS_CANNON * cannon = &m_cannons[m_cannonCount];
+        GAME_CANNON * cannon = &m_cannons[m_cannonCount];
 
         const char * name = m_idf.FindField(m_cannonCount, aName_0);
         if (!name)
@@ -284,7 +285,7 @@ int STATUS_DATA::LoadNations()
 
     while (1)
     {
-        STATUS_NATION * nation = &m_nations[m_nationCount];
+        GAME_NATION * nation = &m_nations[m_nationCount];
         const char * name = m_idf.FindField(m_nationCount, aName_1);
         if (!name || !strlen(name))
             break;
@@ -311,9 +312,9 @@ int STATUS_DATA::LoadOfficers()
 
     while (1)
     {
-        STATUS_OFFICER * officer = &m_officers[m_officerCount];
+        GAME_OFFICER * officer = &m_officers[m_officerCount];
 
-        memset(officer, 0, sizeof(STATUS_OFFICER));
+        memset(officer, 0, sizeof(GAME_OFFICER));
 
         const char * name = m_idf.FindField(m_officerCount, aName_2);
         if (!name)
@@ -357,7 +358,7 @@ int STATUS_DATA::LoadItems()
         if (!name)
             break;
 
-        STATUS_ITEM * item = &m_items[i];
+        GAME_ITEM * item = &m_items[i];
         SetString(item->m_name, name);
 
         const char * filename = GetField(i, aFilename_4);
@@ -393,7 +394,7 @@ int STATUS_DATA::LoadSkills()
         if (!name)
             break;
 
-        STATUS_SKILL * skill = &m_skills[i];
+        GAME_SKILL * skill = &m_skills[i];
         SetString(skill->m_name, name);
         sscanf(GetField(i, aFilename_5), aS_3, skill->m_filename);
         sscanf(GetField(i, aUpgradePerPoin), aD_20,
@@ -426,7 +427,7 @@ int STATUS_DATA::LoadIslands()
         if (!name)
             break;
 
-        STATUS_ISLAND * island = &m_islands[i];
+        GAME_ISLAND_DATA * island = &m_islands[i];
         SetString(island->m_name, name);
         SetString(island->m_class, GetField(i, aClass_2));
         sscanf(GetField(i, aMapCell), aD_23, &island->m_mapCell);

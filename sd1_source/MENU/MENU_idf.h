@@ -2,21 +2,7 @@
 #define _MENU_IDF_H_
 
 #include "MENU.h"
-
-struct MENU_FIELD
-{
-    dword unk_00;           // +0x00
-    char  name[0x40];       // +0x04
-    char  value[0x40];      // +0x44
-};
-
-struct MENU_CACHE_ENTRY
-{
-    dword fieldCount;
-    MENU_FIELD fields[32];
-};
-
-// IDF binary reader: 0x222C0 bytes, also the base of MenuWorld.
+#include "idf.h"
 class MenuIdf
 {
 public:
@@ -34,12 +20,12 @@ public:
     int   m_recordCount;             // +0x008
     dword m_header2;                 // +0x00C
     dword m_fieldCount;              // +0x010
-    MENU_FIELD m_fields[32];         // +0x014 .. +0x1093
+    IDF_FIELD m_fields[32];         // +0x014 .. +0x1093
     dword m_cacheEnabled;            // +0x1094
     int   m_cacheCount;              // +0x1098
     int   m_cacheNext;               // +0x109C
     dword m_cacheIds[32];            // +0x10A0 .. +0x111F
-    MENU_CACHE_ENTRY m_cache[32];    // +0x1120 .. +0x2219F
+    IDF_CACHE_ENTRY m_cache[32];    // +0x1120 .. +0x2219F
     HANDLE m_hFile;                  // +0x221A0
     dword m_currentRecord;           // +0x221A4
     dword unk_221A8;                 // +0x221A8

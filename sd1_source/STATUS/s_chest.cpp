@@ -1,4 +1,6 @@
 #include <windows.h>
+#include "ui_types.h"
+#include "game_data.h"
 #include <stdio.h>
 #include <string.h>
 #include "s_chest.h"
@@ -36,7 +38,7 @@ void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel)
         if (lineIndex >= edit->m_lineCount)
             continue;
 
-        STATUS_LINE *ln = &edit->m_lines[lineIndex];
+        TEXT_LINE *ln = &edit->m_lines[lineIndex];
         strncpy(line, ln->start, ln->count);
         line[ln->count] = 0;
 
@@ -611,7 +613,7 @@ void CSChest::NewInventorySelect(long clickstr)
             m_selectedItem = clickstr;
             m_editInvText->SetText(g_chest_emptyString);
             int itemIndex = m_inventoryItems[m_selectedItem];
-            STATUS_ITEM *item = &g_data->m_items[itemIndex];
+            GAME_ITEM *item = &g_data->m_items[itemIndex];
             if (strlen(item->m_filename))
             {
                 sprintf(buffer, aGoodsItemsSTga, item->m_filename);
@@ -734,7 +736,7 @@ void CSChest::DrawInventory()
                               &m_inventoryPictRect, 0);
             }
             int itemIndex = m_inventoryItems[i];
-            STATUS_ITEM * item = &g_data->m_items[itemIndex];
+            GAME_ITEM * item = &g_data->m_items[itemIndex];
             sprintf(buffer, aResourceTextsS, g_localeInfo->m_name,
                     item->m_description);
             STATUS_LoadTextFromFile(buffer, source, 0x100);

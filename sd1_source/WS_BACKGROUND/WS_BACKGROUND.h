@@ -2,6 +2,7 @@
 #define _WS_BACKGROUND_H_
 
 #include "d_types.h"
+#include "face.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -17,19 +18,6 @@ union WS_BACKGROUND_MESSAGE_CURSOR
 // One face of a six-face box. Same field order as WS_VMENU: the colour loop
 // writes u at +0x08 and v at +0x0C, the layout writes x/y at +0x00/+0x04 and
 // the band helper writes a/b at +0x18/+0x1C.
-struct WS_FACE
-{
-    float x;         // +0x00
-    float y;         // +0x04
-    float u;         // +0x08
-    float v;         // +0x0C
-    dword color;     // +0x10
-    dword back;      // +0x14
-    float a;         // +0x18
-    float b;         // +0x1C
-};
-
-// One quad of the eight-band backdrop (48 of them, six per band). u/v/color/back
 // are constant; +0x00/+0x04 and +0x18/+0x1C are the two corner pairs the layout
 // passes write.
 struct WS_QUAD
@@ -75,9 +63,9 @@ public:
     dword m_texture1;        // +0x098
     dword m_texture2;        // +0x09C
     RECT_F m_area;           // +0x0A0
-    WS_FACE m_face[6];       // +0x0B0 .. +0x16F
-    WS_FACE m_face2[6];      // +0x170 .. +0x22F
-    WS_FACE m_face3[6];      // +0x230 .. +0x2EF
+    TEXTURED_FACE m_face[6];       // +0x0B0 .. +0x16F
+    TEXTURED_FACE m_face2[6];      // +0x170 .. +0x22F
+    TEXTURED_FACE m_face3[6];      // +0x230 .. +0x2EF
     dword m_font;            // +0x2F0
     char  m_text[0x104];     // +0x2F4 .. +0x3F7
     dword m_border;          // +0x3F8

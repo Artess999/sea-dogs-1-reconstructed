@@ -1,4 +1,6 @@
 #include <windows.h>
+#include "engine_views.h"
+#include "vec3.h"
 #include <stdlib.h>
 #include <math.h>
 #include <string.h>
@@ -78,7 +80,7 @@ dword FORT_CANNON::Init(void * api)
     if ((int)coordId >= 0)
         coord = (FORT_CANNON_ENTITY *)m_api->v40(coordId);
     if (coord)
-        m_158 = ((FORT_CANNON_COORDINATOR *)coord)->GetFloat(5) * 0.5f;
+        m_158 = ((COORDINATOR_VIEW *)coord)->GetFloat(5) * 0.5f;
     else
         m_158 = 4.9f;
 
@@ -174,9 +176,9 @@ dword FORT_CANNON::ProcessMessage(MESSAGE * message)
     case 0x0E:
     {
         FORT_CANNON_PAYLOAD_0E * msg = &payload->m0E;
-        FORT_CANNON_VEC3 pos = msg->pos;
+        VEC3 pos = msg->pos;
         dword extra = msg->m_14;
-        FORT_CANNON_VEC3 angles = msg->angles;
+        VEC3 angles = msg->angles;
         if (!m_50)
             m_4A5C = 1;
         SpawnShot(pos, angles, extra);
@@ -224,7 +226,7 @@ dword FORT_CANNON::ProcessMessage(MESSAGE * message)
     {
         FORT_CANNON_PAYLOAD_200 * msg = &payload->m200;
         float damage = msg->damage;
-        FORT_CANNON_VEC3 pos = msg->pos;
+        VEC3 pos = msg->pos;
         dword a6 = msg->m_18;
         dword a7 = msg->m_14;
         FORT_CANNON_GAMEINFO * game = (FORT_CANNON_GAMEINFO *)m_api->v31();
@@ -361,7 +363,7 @@ void FORT_CANNON::DistributeShots()
     }
 }
 
-dword FORT_CANNON::SpawnShot(FORT_CANNON_VEC3 pos, FORT_CANNON_VEC3 angles,
+dword FORT_CANNON::SpawnShot(VEC3 pos, VEC3 angles,
                              dword extra)
 {
     (void)extra;
@@ -398,13 +400,13 @@ dword FORT_CANNON::SpawnShot(FORT_CANNON_VEC3 pos, FORT_CANNON_VEC3 angles,
         m_shots[m_shotCount].m_health = 0.0f;
     }
 
-    FORT_CANNON_VEC3 pointA = m_shots[m_shotCount].pos;
+    VEC3 pointA = m_shots[m_shotCount].pos;
 
     dword targetPair[2];
     targetPair[0] = (dword)m_api->v42(g_island, 0);
     targetPair[1] = (dword)-1;
 
-    FORT_CANNON_VEC3 pointB;
+    VEC3 pointB;
     float normal[3];
     float angle = m_shots[m_shotCount].m_10 - 0.6f;
     for (int i = 0; i < 16; ++i)
@@ -536,7 +538,7 @@ int FORT_CANNON::SelectTarget(int index, float * out)
             {
                 if (m_50->m_1C8 != -1)
                 {
-                    FORT_CANNON_VEC3 shotPos = m_shots[index].pos;
+                    VEC3 shotPos = m_shots[index].pos;
                     int candidateCount = 0;
                     if (m_targetCount > 0)
                     {
@@ -726,7 +728,7 @@ int FORT_CANNON::SelectTarget(int index, float * out)
     return 0;
 }
 
-void FORT_CANNON::ApplyDamage(float damage, FORT_CANNON_VEC3 pos,
+void FORT_CANNON::ApplyDamage(float damage, VEC3 pos,
                               dword a6, dword a7)
 {
     if (m_4A5C)

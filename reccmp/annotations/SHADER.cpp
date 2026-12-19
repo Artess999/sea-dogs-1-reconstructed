@@ -60,7 +60,7 @@
 // _DllMain@12
 
 // GLOBAL: SHADER 0x100077d0
-SHADER_FACE g_face[5];
+TEXTURED_FACE g_face[5];
 // GLOBAL: SHADER 0x10007878
 char g_interface[0xE4];
 // GLOBAL: SHADER 0x1000795c

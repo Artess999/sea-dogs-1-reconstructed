@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "log.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -339,13 +340,13 @@ int SQUAD_CONTROL::SelectOtherPrev()
     }
     catch (int e)
     {
-        ((SQC_LOG *)g_logObject)->v01(&e);
-        ((SQC_LOG *)g_logObject)->v01((void *)"SQUAD_CONTROL::SelectOtherPrev()");
+        ((LOG *)g_logObject)->v01(&e);
+        ((LOG *)g_logObject)->v01((void *)"SQUAD_CONTROL::SelectOtherPrev()");
         throw;
     }
     catch (...)
     {
-        ((SQC_LOG *)g_logObject)->v01((void *)"SQUAD_CONTROL::SelectOtherPrev()");
+        ((LOG *)g_logObject)->v01((void *)"SQUAD_CONTROL::SelectOtherPrev()");
         throw;
     }
 }

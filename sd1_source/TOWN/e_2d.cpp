@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "api2d.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -350,7 +351,7 @@ int TWN_2D::ProcessEvent(POINT * pt, int event, int a4, int a5)
 // ---------------------------------------------------------------------------
 // 2D / file helpers.
 // ---------------------------------------------------------------------------
-int __fastcall TWN_RegisterApi2D(TOWN_API2D * api2d)
+int __fastcall TWN_RegisterApi2D(API2D * api2d)
 {
     dword_10041CF4 = api2d;
     for (int i = 0; i < 0x400; ++i)

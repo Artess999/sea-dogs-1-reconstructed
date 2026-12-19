@@ -2,6 +2,7 @@
 #define _LIGHTNING_H_
 
 #include "d_types.h"
+#include "vec3.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -11,15 +12,6 @@
 // bytes: the standard 0x158 base, the view/api/service pointers, the storm
 // counters, and the two geometry buffers (1024 40-byte vertices and 512
 // 16-byte texture triangles) plus 128 3D path points.
-
-struct LIGHTNING_VEC3
-{
-    float x;
-    float y;
-    float z;
-};
-
-// VAPI::v75(0) view descriptor: camera position at +0x18, direction at +0x24
 // and the screen/viewport integers at +0x30..+0x3F.
 struct LIGHTNING_VIEW
 {
@@ -72,26 +64,16 @@ struct LIGHTNING_MESH
 };
 
 // Screen-space triangle vertex used by the flash pass (32 bytes).
-struct LIGHTNING_FLASH_VERTEX
-{
-    float x;             // +0x00
-    float y;             // +0x04
-    float z;             // +0x08 (0.001f)
-    float rhw;           // +0x0C (0.5f)
-    dword color;         // +0x10 (0x00808080)
-    dword color2;        // +0x14 (0xFF000000)
-    float u;             // +0x18
-    float v;             // +0x1C
-};
+
 
 // Sprite/quad record SERVICE::v40 returns and the draw pass fills.
 struct LIGHTNING_QUAD
 {
     char  pad0[0x08];    // +0x00 .. +0x07
     int   m_08;          // +0x08 (2)
-    LIGHTNING_VEC3 pos;  // +0x0C .. +0x14
+    VEC3 pos;  // +0x0C .. +0x14
     char  pad1[0x0C];    // +0x18 .. +0x23
-    LIGHTNING_VEC3 scale; // +0x24 .. +0x2C (1.0, 0.8, 0.8)
+    VEC3 scale; // +0x24 .. +0x2C (1.0, 0.8, 0.8)
     float m_30;          // +0x30 (3.0f)
     int   m_34;          // +0x34 (0)
 };
@@ -141,7 +123,7 @@ public:
     virtual dword f4(dword a, dword b);
 
     void GenerateStrike();
-    void AddSegment(LIGHTNING_VEC3 a, LIGHTNING_VEC3 b);
+    void AddSegment(VEC3 a, VEC3 b);
     dword DrawThunder(dword mode);
 
     dword m_timer;          // +0x158
@@ -158,7 +140,7 @@ public:
     byte  m_thunder;        // +0x17E
     byte  pad_17F;          // +0x17F
 
-    LIGHTNING_VEC3 m_points[128];            // +0x180 .. +0x77F
+    VEC3 m_points[128];            // +0x180 .. +0x77F
     LIGHTNING_VERTEX m_vertices[1024];       // +0x780 .. +0xA77F
     LIGHTNING_TRIANGLE m_triangles[512];     // +0xA780 .. +0xC77F
     LIGHTNING_MESH m_mesh;                   // +0xC780 .. +0xC79B

@@ -1,4 +1,6 @@
 #include <windows.h>
+#include "face.h"
+#include "vec3.h"
 #include <stdlib.h>
 #include <math.h>
 #include <string.h>
@@ -147,7 +149,7 @@ dword LIGHTNING::f4(dword delta, dword b)
         q->m_34 = 0;
         q->m_30 = 3.0f;
         q->pos = m_points[m_progress + 2];
-        LIGHTNING_VEC3 scale;
+        VEC3 scale;
         scale.x = 1.0f;
         scale.y = 0.8f;
         scale.z = 0.8f;
@@ -166,8 +168,8 @@ dword LIGHTNING::f4(dword delta, dword b)
 
 void LIGHTNING::GenerateStrike()
 {
-    LIGHTNING_VEC3 p0;
-    LIGHTNING_VEC3 p1;
+    VEC3 p0;
+    VEC3 p1;
 
     float angle = 0.6f - (float)rand() * 0.000036622212f + m_view->m_28;
     float radius = (float)rand() * 0.0045777764f + 50.0f;
@@ -239,7 +241,7 @@ void LIGHTNING::GenerateStrike()
     m_mesh.m_vertices = m_vertices;
 }
 
-void LIGHTNING::AddSegment(LIGHTNING_VEC3 a, LIGHTNING_VEC3 b)
+void LIGHTNING::AddSegment(VEC3 a, VEC3 b)
 {
     if (m_vertexCursor < 1024 && m_triangleCursor < 512)
     {
@@ -345,8 +347,8 @@ dword LIGHTNING::DrawThunder(dword mode)
     m_service->v27(0x13, 2);
     m_service->v27(0x14, 2);
 
-    LIGHTNING_FLASH_VERTEX t1[3];
-    LIGHTNING_FLASH_VERTEX t2[3];
+    D3D_TLVERTEX t1[3];
+    D3D_TLVERTEX t2[3];
 
     t1[0].x = (float)m_view->m_30;
     t1[0].y = (float)m_view->m_34;

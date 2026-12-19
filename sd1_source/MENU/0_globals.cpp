@@ -1,11 +1,13 @@
 #include "MENU.h"
+#include "sound_api.h"
+#include "api2d.h"
 
 MenuPath * lpFileName = 0;
 MenuFont * ArgList = 0;
 VAPI * dword_1001F768 = 0;
-MenuDispatch * dword_1001F76C = 0;
-MenuAPI2D * dword_1001F770 = 0;
-MenuSoundAPI * dword_1001F774 = 0;
+VAPI_DISPATCH_OBJECT * dword_1001F76C = 0;
+API2D * dword_1001F770 = 0;
+SOUND_API * dword_1001F774 = 0;
 void * dword_1001F778 = 0;
 
 CreditsWindow * dword_1001F7A4 = 0;
@@ -99,7 +101,7 @@ float flt_1001EE20 = 0.0f;
 char unk_1001F850[1024][128];
 dword dword_1003F850[1024];
 dword dword_10040850 = 0;
-MenuAPI2D * dword_10041F5C = 0;
+API2D * dword_10041F5C = 0;
 word word_10041F60 = 0;
 word word_10041F64 = 0;
 word unk_10040A5C[0xA80];

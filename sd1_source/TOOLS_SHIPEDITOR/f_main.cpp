@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "game_data.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -262,7 +263,7 @@ void SHIP_EDITOR::OnControlChanged(dword control, dword value, dword arg)
     if (control == (dword)m_shipTypeSpin)
     {
         m_selectedShipIndex = (int)value;
-        SHIP_EDITOR_SHIP * ship = &g_world.m_ships[value];
+        GAME_EDITOR_SHIP * ship = &g_world.m_ships[value];
         sprintf(Buffer, aS_15, ship->m_type);
         (VAPI_EVENT_OF(g_api))(g_api, 0x38B, control, (dword)-1,
                                aS_16, strlen(Buffer) + 1, Buffer);
@@ -487,7 +488,7 @@ void SHIP_EDITOR::LoadShip(const char * name)
     int i = 0;
     if (g_world.m_shipCount > 0)
     {
-        SHIP_EDITOR_SHIP * ship = g_world.m_ships;
+        GAME_EDITOR_SHIP * ship = g_world.m_ships;
         while (1)
         {
             if (_strcmpi(ship->m_filename,

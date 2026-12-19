@@ -2,6 +2,7 @@
 #define _MENU_UI_H_
 
 #include "MENU.h"
+#include "ui_types.h"
 
 typedef void * (__fastcall *MENU_NOTIFY)(void * widget, dword user);
 
@@ -89,7 +90,7 @@ public:
     virtual void OnEvent();                                 // slot 5 0xEC30
 
     dword  m_17C;
-    MENU_LINE m_lines[512];     // +0x180
+    TEXT_LINE m_lines[512];     // +0x180
     int    m_lineCount;         // +0x1980
     int    m_cursor;            // +0x1984
     int    m_topLine;           // +0x1988

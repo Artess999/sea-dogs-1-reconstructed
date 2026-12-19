@@ -1,10 +1,11 @@
 #include <windows.h>
+#include "engine_views.h"
 #include <string.h>
 #include "NAVIGATOR.h"
 
 int g_babaTopTexture = 0;
 int g_babaBottomTexture = 0;
-NAVIGATOR_KEYTABLE * g_keyTable = 0;
+KEY_TABLE * g_keyTable = 0;
 int g_fantomId = 0;
 int dword_100179A0 = 0;
 int dword_100179A4 = 0;

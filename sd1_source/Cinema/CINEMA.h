@@ -3,17 +3,10 @@
 
 #include <windows.h>
 #include "d_types.h"
+#include "vec3.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
-
-struct CINE_VEC3
-{
-    float x;
-    float y;
-    float z;
-};
-
 struct CINE_DWORD3
 {
     dword unk_00;        // +0x00
@@ -104,7 +97,7 @@ union CINEMA_FLOAT_DWORD
 // Type 6 payload: flag placement, optional link target and its name.
 struct CINEMA_EVENT6_PAYLOAD
 {
-    CINE_VEC3 position;         // +0x00 .. +0x0B
+    VEC3 position;         // +0x00 .. +0x0B
     dword     unk_0C;           // +0x0C
     CINEMA_FLOAT_DWORD unk_10;  // +0x10
     int       unk_14;           // +0x14
@@ -152,7 +145,7 @@ public:
     virtual void v02();                                 // +0x08
     virtual void v03();                                 // +0x0C
     virtual void v04(void * data, dword a);             // +0x10
-    virtual void v05(CINE_VEC3 a, CINE_VEC3 b);         // +0x14
+    virtual void v05(VEC3 a, VEC3 b);         // +0x14
     virtual void v06();                                 // +0x18
     virtual void v07();                                 // +0x1C
     virtual void v08(dword a);                          // +0x20
@@ -213,8 +206,8 @@ public:
     byte  pad_C4[0x20];     // +0xC4 .. +0xE3
     float m_E4;             // +0xE4
     byte  pad_E8[0x28];     // +0xE8 .. +0x10F
-    CINE_VEC3 m_110;        // +0x110 .. +0x11B
-    CINE_VEC3 m_11C;        // +0x11C .. +0x127
+    VEC3 m_110;        // +0x110 .. +0x11B
+    VEC3 m_11C;        // +0x11C .. +0x127
     CINE_DWORD3 m_128;      // +0x128 .. +0x133
     float m_134;            // +0x134
     byte  pad_138[8];       // +0x138 .. +0x13F

@@ -1,10 +1,12 @@
 #include <windows.h>
+#include "engine_views.h"
+#include "vec3.h"
 #include <stdlib.h>
 #include <string.h>
 #include "CANNON.h"
 
 // Key table lookup (96 entries of 0x14 bytes at +0x104).
-dword CANNON_KEYTABLE::Find(dword a, dword b)
+dword KEY_TABLE::Find(dword a, dword b)
 {
     for (int i = 0; i < 96; ++i)
     {
@@ -206,11 +208,11 @@ void CANNON_LIGHT::Launch(float x, float y, float z,
         m_handle = m_service->v38();
         if (m_handle < 0)
             return;
-        CANNON_NODE *node =
-            (CANNON_NODE *)m_service->v40((dword)m_handle);
+        RENDER_NODE *node =
+            (RENDER_NODE *)m_service->v40((dword)m_handle);
         node->kind = 2;
         m_velocity.x = vx * 0.001f;
-        CANNON_VEC3 color;
+        VEC3 color;
         color.x = 1.0f;
         color.y = 0.7f;
         color.z = 0.5f;
@@ -219,7 +221,7 @@ void CANNON_LIGHT::Launch(float x, float y, float z,
         m_velocity.y = vy * 0.001f;
         node->m_30 = 0.1f;
         node->m_34 = 2.0f;
-        CANNON_VEC3 pos;
+        VEC3 pos;
         pos.x = x;
         pos.y = y;
         pos.z = z;
@@ -229,7 +231,7 @@ void CANNON_LIGHT::Launch(float x, float y, float z,
     m_timer = 500;
 }
 
-CANNON_NODE * CANNON_LIGHT::Update(dword delta)
+RENDER_NODE * CANNON_LIGHT::Update(dword delta)
 {
     m_timer -= (int)delta;
     int timer = m_timer;
@@ -241,10 +243,10 @@ CANNON_NODE * CANNON_LIGHT::Update(dword delta)
         m_node = 0;
         return 0;
     }
-    CANNON_NODE *node = m_node;
+    RENDER_NODE *node = m_node;
     if (node)
     {
-        CANNON_VEC3 vel = m_velocity;
+        VEC3 vel = m_velocity;
         float step = (float)delta;
         vel.x = vel.x * step;
         vel.y = vel.y * step;

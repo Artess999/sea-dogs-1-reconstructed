@@ -1,4 +1,6 @@
 #include <windows.h>
+#include "engine_views.h"
+#include "vec3.h"
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
@@ -16,7 +18,7 @@ static char g_modelFormat[] = "ffff_ll_fff_f";
 static char g_weatherIni[] = "RESOURCE\\weather.ini";
 static char g_defaultTexture[] = "";
 
-static inline void ColorToVec(long color, CINEMASUN_VEC3 * out)
+static inline void ColorToVec(long color, VEC3 * out)
 {
     out->x = (float)((color >> 16) & 0xFF) * 0.0039215689f;
     out->y = (float)((color >> 8) & 0xFF) * 0.0039215689f;
@@ -192,7 +194,7 @@ dword CINEMASUN::ProcessMessage(MESSAGE * message)
 
 void CINEMASUN::Apply()
 {
-    CINEMASUN_COORD * coord = (CINEMASUN_COORD *)m_api->v40(
+    COORDINATOR_API * coord = (COORDINATOR_API *)m_api->v40(
         m_api->v42(g_coordinatorType, g_coordinatorClass));
     if (!coord)
         return;
@@ -201,7 +203,7 @@ void CINEMASUN::Apply()
         !m_current.m_textureSky[0] || !m_current.m_textureSea[0])
         return;
 
-    CINEMASUN_VEC3 vec;
+    VEC3 vec;
     ColorToVec(m_current.m_directSpectrum, &vec);
     coord->SetVec3(0, &vec);
 
@@ -218,7 +220,7 @@ void CINEMASUN::Apply()
 
     float len = (float)sqrt(x * x + y * y + z * z);
     float inv = 1.0f / len;
-    CINEMASUN_VEC3 dir;
+    VEC3 dir;
     dir.x = x * inv;
     dir.y = y * inv;
     dir.z = z * inv;
@@ -267,7 +269,7 @@ void CINEMASUN::Apply()
     }
 
     long seaHandle = (long)m_api->v42(g_sea, 0);
-    CINEMASUN_SEA * sea = (CINEMASUN_SEA *)m_api->v40(seaHandle);
+    SEA_SURFACE_API * sea = (SEA_SURFACE_API *)m_api->v40(seaHandle);
     if (sea)
     {
         long handle = (long)m_renderer->v06(m_current.m_textureSea);

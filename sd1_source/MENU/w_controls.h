@@ -2,6 +2,7 @@
 #define _MENU_W_CONTROLS_H_
 
 #include "MENU.h"
+#include "idf.h"
 #include "MENU_idf.h"
 
 // One key-control row descriptor loaded from [KeyControls] control%d.
@@ -53,7 +54,7 @@ public:
     int      m_editing;             // +0x868C key capture active
     dword    unk_8690[2];           // +0x8690 .. +0x8697
     MENU_KEY_GROUP m_groups[6];     // +0x8698 .. +0x220A7 six control groups
-    MENU_FIELD m_keyFields[256];    // +0x220A8 .. +0x2A4A7 #Key_%d# names
+    IDF_FIELD m_keyFields[256];    // +0x220A8 .. +0x2A4A7 #Key_%d# names
     RECT     m_controlsRect;        // +0x2A4A8 "rect_controls"
     dword    unk_2A4B8[2];          // +0x2A4B8 .. +0x2A4BF
     int      m_captureGroup;        // +0x2A4C0 group being rebound

@@ -6,6 +6,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include "d_types.h"
+#include "face.h"
+#include "idf.h"
+#include "log.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -22,12 +25,7 @@ struct CVECTOR
 };
 
 // A text/logging interface returned by API slot 0x30.
-class BRD_LOG
-{
-public:
-    virtual void v00();          // +0x00
-    virtual void v01(void * arg); // +0x04
-};
+
 
 // The font/UI control object returned by API slot 0x34. Only the height
 // at +0x1314 is read.
@@ -184,19 +182,6 @@ public:
 // ---------------------------------------------------------------------------
 // Geometry and data records.
 // ---------------------------------------------------------------------------
-
-struct BRD_FACE
-{
-    float x;                     // +0x00
-    float y;                     // +0x04
-    float u;                     // +0x08
-    float v;                     // +0x0C
-    dword color;                 // +0x10
-    dword back;                  // +0x14
-    float a;                     // +0x18
-    float b;                     // +0x1C
-};
-
 struct BRD_ACTION_ENTRY
 {
     dword id;                    // +0x00
@@ -214,20 +199,6 @@ struct BRD_ACTION_DEF
 };
 
 // One field of an IDF record (132 bytes).
-struct BRD_FIELD
-{
-    dword unk_00;                // +0x00
-    char  name[0x40];            // +0x04
-    char  value[0x40];           // +0x44
-};
-
-struct BRD_CACHE_ENTRY
-{
-    dword fieldCount;            // +0x00
-    BRD_FIELD fields[32];        // +0x04 .. +0x1083
-};
-
-// The binary IDF reader (0x222C0 bytes).
 class CBOARDING_IDF
 {
 public:
@@ -247,12 +218,12 @@ public:
     int   m_recordCount;             // +0x0008
     dword m_header2;                 // +0x000C
     dword m_fieldCount;              // +0x0010
-    BRD_FIELD m_fields[32];          // +0x0014 .. +0x1093
+    IDF_FIELD m_fields[32];          // +0x0014 .. +0x1093
     dword m_cacheEnabled;            // +0x1094
     int   m_cacheCount;              // +0x1098
     int   m_cacheNext;               // +0x109C
     dword m_cacheIds[32];            // +0x10A0 .. +0x111F
-    BRD_CACHE_ENTRY m_cache[32];     // +0x1120 .. +0x2219F
+    IDF_CACHE_ENTRY m_cache[32];     // +0x1120 .. +0x2219F
     HANDLE m_hFile;                  // +0x221A0
     dword m_currentRecord;           // +0x221A4
     dword unk_221A8;                 // +0x221A8
@@ -374,11 +345,11 @@ public:
     dword         m_texMask;         // +0x14
     dword         m_font;            // +0x18
     dword         m_texEnergy;       // +0x1C
-    BRD_FACE      m_facesA[4];       // +0x20 .. +0x9F
-    BRD_FACE      m_facesB[4];       // +0xA0 .. +0x11F
-    BRD_FACE      m_facesC[4];       // +0x120 .. +0x19F
-    BRD_FACE      m_facesD[4];       // +0x1A0 .. +0x21F
-    BRD_FACE      m_facesE[4];       // +0x220 .. +0x29F
+    TEXTURED_FACE      m_facesA[4];       // +0x20 .. +0x9F
+    TEXTURED_FACE      m_facesB[4];       // +0xA0 .. +0x11F
+    TEXTURED_FACE      m_facesC[4];       // +0x120 .. +0x19F
+    TEXTURED_FACE      m_facesD[4];       // +0x1A0 .. +0x21F
+    TEXTURED_FACE      m_facesE[4];       // +0x220 .. +0x29F
     char          m_textA[0x10];     // +0x2A0 .. +0x2AF
     RECT_F        m_rectA;           // +0x2B0 .. +0x2BF
     char          m_textB[0x10];     // +0x2C0 .. +0x2CF
@@ -672,7 +643,7 @@ void AdjustWeights(float * weights, int index, float factor);
 void ClampWeights(float * weights, float upper, float lower);
 
 extern CBoarding * g_boarding;
-extern BRD_LOG * g_logObject;
+extern LOG * g_logObject;
 extern byte g_blockKey;
 extern byte g_attackKey;
 

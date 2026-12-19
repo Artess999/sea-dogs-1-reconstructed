@@ -1,4 +1,6 @@
 #include <windows.h>
+#include "face.h"
+#include "engine_views.h"
 #include <stdlib.h>
 #include <string.h>
 #include "NAVIGATOR.h"
@@ -33,7 +35,7 @@ dword NAVIGATOR::Init(void * api)
     m_dispatch = m_api->v60((dword)-1);
     if (!m_dispatch)
         return 0;
-    g_keyTable = (NAVIGATOR_KEYTABLE *)m_dispatch->v46(3028, 5, 0, 0);
+    g_keyTable = (KEY_TABLE *)m_dispatch->v46(3028, 5, 0, 0);
     m_world.LoadAll();
 
     m_flags = 1;
@@ -223,7 +225,7 @@ dword NAVIGATOR::Init(void * api)
         const float vs[4] = { 0.0f, 0.0f, 1.0f, 1.0f };
         for (i = 0; i < 4; ++i)
         {
-            NAV_VERTEX * v = &m_map.m_compassVerts[i];
+            D3D_TLVERTEX * v = &m_map.m_compassVerts[i];
             v->u = us[i];
             v->v = vs[i];
             v->color = 0x00FFFFFF;
@@ -236,7 +238,7 @@ dword NAVIGATOR::Init(void * api)
     m_map.m_compassCenterY = 69;
     for (i = 0; i < 84; ++i)
     {
-        NAV_VERTEX * v = &m_map.m_compassA[i];
+        D3D_TLVERTEX * v = &m_map.m_compassA[i];
         v->x += (float)m_map.m_compassCenterX;
         v->y += (float)m_map.m_compassCenterY;
         v->u += 0.5f;

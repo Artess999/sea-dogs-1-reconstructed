@@ -1,4 +1,5 @@
 #include "MENU.h"
+#include "sound_api.h"
 #include "MENU_ui.h"
 #include "MENU_font.h"
 
@@ -221,7 +222,7 @@ int MenuButton::Process(POINT * pt, int msg, int wParam, int lParam)
         m_dragging = 1;
         if (dword_1001F7F0)
         {
-            MenuSoundAPI * sound = (MenuSoundAPI *)dword_1001F7F0;
+            SOUND_API * sound = (SOUND_API *)dword_1001F7F0;
             sound->v01(m_title, 0, 0);
         }
         Process(pt, 512, wParam, lParam);

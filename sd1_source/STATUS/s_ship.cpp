@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "game_data.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -293,7 +294,7 @@ dword CSShip::Start()
         if (shipIndex >= 0)
         {
             char buffer[256];
-            STATUS_SHIP * ship = &g_data->m_ships[shipIndex];
+            GAME_SHIP * ship = &g_data->m_ships[shipIndex];
             sprintf(buffer, aGoodsShipsSLgT, ship->m_filename);
             int image = LoadCachedImage(buffer, g_shipScreen_empty1C);
             BlitImageRect(m_surface4, image, &m_shipSpriteRect, 0);
@@ -364,7 +365,7 @@ void CSShip::DrawInfo()
         if (g_field25EFC < 0)
             return;
 
-        STATUS_SHIP * ship = &g_data->m_ships[g_field25EFC];
+        GAME_SHIP * ship = &g_data->m_ships[g_field25EFC];
         char buffer[256];
 
         STATUS_DrawText(ArgList, m_editChar->m_fontName,

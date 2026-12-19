@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "vec3.h"
 #include <math.h>
 #include <stdlib.h>
 #include "FIRE.h"
@@ -141,7 +142,7 @@ dword FIRE::f4(dword a, dword b)
     float py = m_pos.y;
     float pz = m_pos.z;
     dword out[3] = { 0, 0, 0 };
-    FIRE_VEC3 pos;
+    VEC3_UNION pos;
 
     pos.x = px;
     pos.y = py;
@@ -178,7 +179,7 @@ dword FIRE::Realize(dword delta)
     float py = m_pos.y;
     float pz = m_pos.z;
     dword out[3] = { 0, 0, 0 };
-    FIRE_VEC3 pos;
+    VEC3_UNION pos;
 
     pos.x = px;
     pos.y = py;

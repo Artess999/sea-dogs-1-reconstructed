@@ -3,6 +3,9 @@
 
 #include <windows.h>
 #include "d_types.h"
+#include "face.h"
+#include "idf.h"
+#include "api2d.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -13,24 +16,7 @@
 // real signatures.
 struct WSPOPUP_VIEW;
 
-class WSPOPUP_API2D
-{
-public:
-    virtual void v00();
-    virtual void v01();
-    virtual dword v02(void * rect);
-    virtual void v03();
-    virtual void v04();
-    virtual void v05();
-    virtual void v06();
-    virtual void v07();
-    virtual void v08(dword handle);
-    virtual void v09();
-    virtual void v10();
-    virtual void v11();
-    virtual void v12(dword handle, dword hdc);
-    virtual dword v13(dword handle);
-};
+
 
 
 int  __fastcall WSPopupFontInit(void * api2d);
@@ -50,19 +36,6 @@ struct WSPOPUP_VIEW
 
 // One vertex of the six-vertex panel quads (same shape as the other WS
 // controls' WS_FACE).
-struct WSPOPUP_FACE
-{
-    float x;                // +0x00
-    float y;                // +0x04
-    float u;                // +0x08
-    float v;                // +0x0C
-    dword color;            // +0x10
-    dword back;             // +0x14
-    float a;                // +0x18
-    float b;                // +0x1C
-};
-
-// The textured panel: owner service, two triangles (six faces), texture
 // handle and three rectangles. 0xF8 bytes.
 class WSPOPUP_PANEL
 {
@@ -75,7 +48,7 @@ public:
     void SetRect(RECT * rc);
 
     SERVICE * m_owner;      // +0x000
-    WSPOPUP_FACE m_face[6]; // +0x004 .. +0x0C3
+    TEXTURED_FACE m_face[6]; // +0x004 .. +0x0C3
     long m_handle;          // +0x0C4
     RECT m_rectA;           // +0x0C8 .. +0x0D7
     RECT m_rectB;           // +0x0D8 .. +0x0E7
@@ -97,21 +70,6 @@ public:
 };
 
 // One field of an IDF record (132 bytes).
-struct WSPOPUP_FIELD
-{
-    dword unk_00;            // +0x00
-    char  name[64];          // +0x04
-    char  value[64];         // +0x44
-};
-
-// One cached IDF record: field count followed by the raw field array.
-struct WSPOPUP_CACHE_ENTRY
-{
-    dword fieldCount;        // +0x00
-    WSPOPUP_FIELD fields[32];// +0x04 .. +0x1083
-};
-
-// The binary IDF record reader. 0x222C0 bytes.
 class WSPOPUP_IDF
 {
 public:
@@ -129,12 +87,12 @@ public:
     int   m_recordCount;     // +0x0008
     dword m_header2;         // +0x000C
     dword m_fieldCount;      // +0x0010
-    WSPOPUP_FIELD m_fields[32]; // +0x0014 .. +0x1093
+    IDF_FIELD m_fields[32]; // +0x0014 .. +0x1093
     dword m_cacheEnabled;    // +0x1094
     int   m_cacheCount;      // +0x1098
     int   m_cacheNext;       // +0x109C
     dword m_cacheIds[32];    // +0x10A0 .. +0x111F
-    WSPOPUP_CACHE_ENTRY m_cache[32]; // +0x1120 .. +0x2219F
+    IDF_CACHE_ENTRY m_cache[32]; // +0x1120 .. +0x2219F
     HANDLE m_hFile;          // +0x221A0
     dword m_currentRecord;   // +0x221A4
     dword unk_221A8;         // +0x221A8
@@ -161,7 +119,7 @@ public:
     ~WSPOPUP_FONT();
 
     VAPI * m_api;     // +0x00000
-    WSPOPUP_API2D * m_api2d; // +0x00004
+    API2D * m_api2d; // +0x00004
     dword m_08;              // +0x00008
     dword m_0C;              // +0x0000C
     long  unk_10;            // +0x00010
@@ -251,7 +209,7 @@ public:
     byte  m_pad10[0x74];     // +0x010 .. +0x083
     VAPI * m_api;     // +0x084
     SERVICE * m_service;     // +0x088
-    WSPOPUP_API2D * m_api2d; // +0x08C
+    API2D * m_api2d; // +0x08C
     long  unk_90;            // +0x090
     long  m_ready;           // +0x094
     long  unk_98;            // +0x098

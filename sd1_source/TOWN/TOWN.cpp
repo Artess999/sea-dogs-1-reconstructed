@@ -1,4 +1,6 @@
 #include <windows.h>
+#include "sound_api.h"
+#include "api2d.h"
 #include <stdio.h>
 #include <string.h>
 #include "TOWN.h"
@@ -64,17 +66,17 @@ dword TOWN::Init(void * apiArg)
     if (!api)
         return 0;
 
-    dword_1001F510 = reinterpret_cast<TOWN_API2D *>(
+    dword_1001F510 = reinterpret_cast<API2D *>(
         api->v59(api->v50(), 1));
     if (!dword_1001F510)
         return 0;
 
-    dword_1001F514 = reinterpret_cast<TOWN_SOUND_API *>(
+    dword_1001F514 = reinterpret_cast<SOUND_API *>(
         api->v59(api->v50(), 3));
     if (!dword_1001F514)
         return 0;
 
-    dword_1001F50C = reinterpret_cast<TOWN_DISPATCH *>(
+    dword_1001F50C = reinterpret_cast<VAPI_DISPATCH_OBJECT *>(
         api->v60((dword)-1));
     if (!dword_1001F50C)
         return 0;
@@ -379,7 +381,7 @@ dword TOWN::ProcessMessage(MESSAGE * message)
     {
         if (dword_1001ED90 == 15)
         {
-            TownEventOf(dword_1001F50C)(dword_1001F50C, 3002, 5, 0, 0);
+            VAPI_EVENT_OF(dword_1001F50C)(dword_1001F50C, 3002, 5, 0, 0);
         }
         else
         {
@@ -407,7 +409,7 @@ int __fastcall TWN_SwitchScreen(int index)
     {
         if (index == 15)
         {
-            return (int)TownEventOf(dword_1001F50C)(
+            return (int)VAPI_EVENT_OF(dword_1001F50C)(
                 dword_1001F50C, 3002, 5, 0, 0);
         }
         result = (int)dword_1001ED90;

@@ -1,5 +1,8 @@
 // MAP entity (the exported game object) and player-state helpers.
 #include <windows.h>
+#include "log.h"
+#include "sound_api.h"
+#include "api2d.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -187,10 +190,10 @@ dword MAP::Init(void * api)
     g_api = mapApi;
     try
     {
-        g_api2d = (MAP_API2D *)g_api->v59((dword)g_api->v50(), 1);
+        g_api2d = (API2D *)g_api->v59((dword)g_api->v50(), 1);
         if (!g_api2d)
             return 0;
-        g_api3 = (MAP_SOUND *)g_api->v59((dword)g_api->v50(), 3);
+        g_api3 = (SOUND_API *)g_api->v59((dword)g_api->v50(), 3);
         if (!g_api3)
             return 0;
         g_dispatch = (VAPI_DISPATCH_OBJECT *)g_api->v60(0xFFFFFFFF);

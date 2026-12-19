@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "engine_views.h"
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
@@ -483,7 +484,7 @@ dword VideoCamera::Realize(dword delta)
             }
         }
         int seaId = (int)m_api->v42(g_sea, 0);
-        VIDEO_SEA * sea = (VIDEO_SEA *)m_api->v40((dword)seaId);
+        SEA_HEIGHT_API * sea = (SEA_HEIGHT_API *)m_api->v40((dword)seaId);
         if (sea) {
             float h = sea->GetHeight(local_10, local_8) + 0.1f;
             if (local_c < h)
@@ -889,7 +890,7 @@ dword VideoCamera::ProcessMessage(MESSAGE * message)
             m_values.pos[2] = obj->matrix[14] - m_168 * m_matrix[10];
 
             int seaId = (int)m_api->v42(g_seaMsg, 0);
-            VIDEO_SEA * sea = (VIDEO_SEA *)m_api->v40((dword)seaId);
+            SEA_HEIGHT_API * sea = (SEA_HEIGHT_API *)m_api->v40((dword)seaId);
             if (sea) {
                 float h = sea->GetHeight(m_values.pos[0],
                                          m_values.pos[2]) + 0.1f;

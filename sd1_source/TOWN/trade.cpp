@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "ui_types.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -742,7 +743,7 @@ void TWN_TRADE::DrawGoodsRows()
             if (ship->cargo[row])
                 color = shipPanel->m_color;
             else
-                color = reinterpret_cast<TWN_TEXT_PANEL_STATE *>(
+                color = reinterpret_cast<UI_TEXT_PANEL_STATE *>(
                     shipPanel)->shadowColor;
             TWN_DrawText(ArgList, faceName, fontSize, static_cast<int>(m_008),
                          m_pShipTovarName, y, 0, 1, color, good->name);

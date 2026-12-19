@@ -2,6 +2,7 @@
 #define _TRADE_H_
 
 #include "TOWN.h"
+#include "ui_types.h"
 
 // Engine ship object view used by the trade screen (offset-compatible with
 // the ship object stored in dword_1001F53C / dword_1001F540 / dword_1001DBE8).
@@ -89,13 +90,13 @@ public:
     TWN_UI_FORMAT m_slotReserved;    // +0x2100
     TWN_UI_FORMAT m_titleSlots[64];  // +0x22D0 .. +0x96CF
 
-    TWN_UI_FORMAT_EX m_fmtQuant;     // +0x96D0
-    TWN_UI_FORMAT_EX m_fmtSum;       // +0x9844
-    TWN_UI_FORMAT_EX m_fmtCost;      // +0x99B8
-    TWN_UI_FORMAT_EX m_fmtQuantity;  // +0x9B2C
-    TWN_UI_FORMAT_EX m_fmtMoney;     // +0x9CA0
-    TWN_UI_FORMAT_EX m_fmtWeight;    // +0x9E14
-    TWN_UI_FORMAT_EX m_fmtCapacity;  // +0x9F88
+    UI_FORMAT m_fmtQuant;     // +0x96D0
+    UI_FORMAT m_fmtSum;       // +0x9844
+    UI_FORMAT m_fmtCost;      // +0x99B8
+    UI_FORMAT m_fmtQuantity;  // +0x9B2C
+    UI_FORMAT m_fmtMoney;     // +0x9CA0
+    UI_FORMAT m_fmtWeight;    // +0x9E14
+    UI_FORMAT m_fmtCapacity;  // +0x9F88
 
     RECT  m_rect0;                  // +0xA0FC
     RECT  m_rect1;                  // +0xA10C
@@ -126,7 +127,7 @@ public:
     int   m_fleetShipIndex;         // +0xF688
     char  m_titleTxt[256];          // +0xF68C
     char  m_tradeText[10][256];     // +0xF78C .. +0x1018B
-    TWN_EDITBOX_LAYOUT m_editBoxLayout; // +0x1018C
+    UI_EDITBOX_LAYOUT m_editBoxLayout; // +0x1018C
     byte  pad_101DC[4];             // +0x101DC
     TWN_EDITBOX * m_scrollEdit;     // +0x101E0
     TWN_TEXTPANEL * m_editHelp;     // +0x101E4

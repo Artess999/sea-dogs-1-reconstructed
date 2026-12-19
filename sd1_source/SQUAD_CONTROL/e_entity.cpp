@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "log.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -127,13 +128,13 @@ dword SQUAD_CONTROL::Init(void * apiPtr)
     }
     catch (int e)
     {
-        ((SQC_LOG *)g_logObject)->v01(&e);
-        ((SQC_LOG *)g_logObject)->v01((void *)"SQUAD_CONTROL::Init(void * _API)");
+        ((LOG *)g_logObject)->v01(&e);
+        ((LOG *)g_logObject)->v01((void *)"SQUAD_CONTROL::Init(void * _API)");
         throw;
     }
     catch (...)
     {
-        ((SQC_LOG *)g_logObject)->v01((void *)"SQUAD_CONTROL::Init(void * _API)");
+        ((LOG *)g_logObject)->v01((void *)"SQUAD_CONTROL::Init(void * _API)");
         throw;
     }
 }
@@ -168,13 +169,13 @@ dword SQUAD_CONTROL::ProcessMessage(MESSAGE * message)
     }
     catch (int e)
     {
-        ((SQC_LOG *)g_logObject)->v01(&e);
-        ((SQC_LOG *)g_logObject)->v01((void *)"SQUAD_CONTROL::ProcessMessage(LPBYTE pMData)");
+        ((LOG *)g_logObject)->v01(&e);
+        ((LOG *)g_logObject)->v01((void *)"SQUAD_CONTROL::ProcessMessage(LPBYTE pMData)");
         throw;
     }
     catch (...)
     {
-        ((SQC_LOG *)g_logObject)->v01((void *)"SQUAD_CONTROL::ProcessMessage(LPBYTE pMData)");
+        ((LOG *)g_logObject)->v01((void *)"SQUAD_CONTROL::ProcessMessage(LPBYTE pMData)");
         throw;
     }
     return 0;
@@ -253,13 +254,13 @@ dword SQUAD_CONTROL::Realize(dword delta)
     }
     catch (int e)
     {
-        ((SQC_LOG *)g_logObject)->v01(&e);
-        ((SQC_LOG *)g_logObject)->v01((void *)"SQUAD_CONTROL::Execute(DWORD DeltaTime)");
+        ((LOG *)g_logObject)->v01(&e);
+        ((LOG *)g_logObject)->v01((void *)"SQUAD_CONTROL::Execute(DWORD DeltaTime)");
         throw;
     }
     catch (...)
     {
-        ((SQC_LOG *)g_logObject)->v01((void *)"SQUAD_CONTROL::Execute(DWORD DeltaTime)");
+        ((LOG *)g_logObject)->v01((void *)"SQUAD_CONTROL::Execute(DWORD DeltaTime)");
         throw;
     }
     return 0;
@@ -576,13 +577,13 @@ dword SQUAD_CONTROL::f5(dword iMsg, dword wParam, dword lParam)
     }
     catch (int e)
     {
-        ((SQC_LOG *)g_logObject)->v01(&e);
-        ((SQC_LOG *)g_logObject)->v01((void *)"SQUAD_CONTROL::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)");
+        ((LOG *)g_logObject)->v01(&e);
+        ((LOG *)g_logObject)->v01((void *)"SQUAD_CONTROL::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)");
         throw;
     }
     catch (...)
     {
-        ((SQC_LOG *)g_logObject)->v01((void *)"SQUAD_CONTROL::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)");
+        ((LOG *)g_logObject)->v01((void *)"SQUAD_CONTROL::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)");
         throw;
     }
     return 0;
@@ -853,13 +854,13 @@ dword SQUAD_CONTROL::f4(dword delta, dword code)
     }
     catch (int e)
     {
-        ((SQC_LOG *)g_logObject)->v01(&e);
-        ((SQC_LOG *)g_logObject)->v01((void *)"SQUAD_CONTROL::Realize(DWORD DeltaTime,long viewport_code)");
+        ((LOG *)g_logObject)->v01(&e);
+        ((LOG *)g_logObject)->v01((void *)"SQUAD_CONTROL::Realize(DWORD DeltaTime,long viewport_code)");
         throw;
     }
     catch (...)
     {
-        ((SQC_LOG *)g_logObject)->v01((void *)"SQUAD_CONTROL::Realize(DWORD DeltaTime,long viewport_code)");
+        ((LOG *)g_logObject)->v01((void *)"SQUAD_CONTROL::Realize(DWORD DeltaTime,long viewport_code)");
         throw;
     }
     return 0;

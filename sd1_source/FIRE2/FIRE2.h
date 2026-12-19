@@ -2,6 +2,7 @@
 #define _FIRE2_H_
 
 #include "d_types.h"
+#include "vec3.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -19,17 +20,6 @@ union FIRE2_MESSAGE_CURSOR
 // uses (position at +0x140, direction at +0x14C), then the two flame textures,
 // the frame counters and the api/service pair at +0x17C/+0x180. The factory
 // takes no argument here too: the export is ?CreateEntity@@YAPAVEntity@@XZ.
-struct FIRE2_VEC3
-{
-    union
-    {
-        struct { float x; float y; float z; };
-        float f[3];
-        dword bits[3];
-    };
-};
-
-// The engine frame record SERVICE::v21 fills: a float at +0x18, the frame name
 // at +0x24 (the message pass looks for "up").
 struct FIRE2_FRAME
 {
@@ -72,8 +62,8 @@ public:
     float m_134;           // +0x134
     dword m_138;           // +0x138
     dword m_13C;           // +0x13C
-    FIRE2_VEC3 m_pos;      // +0x140 .. +0x14B
-    FIRE2_VEC3 m_dir;      // +0x14C .. +0x157
+    VEC3_UNION m_pos;      // +0x140 .. +0x14B
+    VEC3_UNION m_dir;      // +0x14C .. +0x157
 };
 
 class FIRE2 : public FIRE2_BASE

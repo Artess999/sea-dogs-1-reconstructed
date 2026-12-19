@@ -2,16 +2,12 @@
 #define _RANSACK_WIDGET_H_
 
 #include "RANSACK.h"
+#include "ui_types.h"
 
 typedef void * (__fastcall *RANSACK_NOTIFY)(void * widget, dword user);
 
-// Layout of one wrapped line (same layout as INTRODUCTION INTRO_LINE).
-struct RANSACK_LINE
-{
-    const char * start;     // +0x00 start of the line in the text buffer
-    int          count;     // +0x04 number of characters in the line
-    int          width;     // +0x08 pixel width of the line
-};
+// Layout of one wrapped line (same layout as INTRODUCTION TEXT_LINE).
+
 
 // Base UI control (vtable 0x10017218, object 0x17C bytes before derived
 // fields; 8 virtual slots).
@@ -100,7 +96,7 @@ public:
     virtual void OnEvent();                               // slot 5  0x1000B860
 
     dword  m_17C;             // +0x17C
-    RANSACK_LINE m_lines[512];// +0x180 .. +0x197F
+    TEXT_LINE m_lines[512];// +0x180 .. +0x197F
     int    m_lineCount;       // +0x1980
     int    m_cursor;          // +0x1984
     int    m_topLine;         // +0x1988

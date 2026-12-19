@@ -7,6 +7,11 @@
 #include <string.h>
 #include <math.h>
 #include "d_types.h"
+#include "face.h"
+#include "engine_views.h"
+#include "game_data.h"
+#include "vec3.h"
+#include "idf.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -19,7 +24,6 @@ class NAVIGATOR_IDF;
 class NAVIGATOR_WORLD;
 class NAVIGATOR_MAP;
 class NAVIGATOR_UI;
-class NAVIGATOR_KEYTABLE;
 class NAV_SERVICE2;
 class NAV_SERVICE3;
 struct NAV_ISLAND_TOWN_LIST;
@@ -29,31 +33,13 @@ struct NAV_VEC2
     float x;
     float y;
 };
-
-struct NAV_VEC3
-{
-    float x;
-    float y;
-    float z;
-};
-
 struct NAV_POINT
 {
     int x;
     int y;
 };
 
-struct NAV_VERTEX
-{
-    float x;        // +0x00
-    float y;        // +0x04
-    float z;        // +0x08
-    float rhw;      // +0x0C
-    dword color;    // +0x10
-    dword color2;   // +0x14
-    float u;        // +0x18
-    float v;        // +0x1C
-};
+
 
 struct NAV_ROUTE_POINT
 {
@@ -63,126 +49,22 @@ struct NAV_ROUTE_POINT
 };
 
 // One IDF field record (0x84 bytes).
-struct NAV_FIELD
-{
-    dword unk_00;           // +0x00
-    char  name[0x40];       // +0x04
-    char  value[0x40];      // +0x44
-};
 
-struct NAV_CACHE_ENTRY
-{
-    dword fieldCount;       // +0x000
-    NAV_FIELD fields[32];   // +0x004
-};
-
-// Key table returned by event 0xBD4.
-class NAVIGATOR_KEYTABLE
-{
-public:
-    dword Find(dword a, dword b);
-
-    byte  pad_000[0x104];   // +0x000 .. +0x103
-    struct KEY_ENTRY
-    {
-        dword unk_00;       // +0x00
-        dword unk_04;       // +0x04
-        dword unk_08;       // +0x08
-        dword key;          // +0x0C
-        dword desc;         // +0x10
-    } m_entries[96];        // +0x104 .. +0x883
-};
 
 // Record layouts shared by NAVIGATOR_WORLD.
-struct NAV_SHIP_RECORD
-{
-    int   shipClass;              // +0x000
-    char  type[0x40];             // +0x004
-    int   capacity;               // +0x044
-    int   maxCrew;                // +0x048
-    int   minCrew;                // +0x04C
-    int   length;                 // +0x050
-    float speedRate;              // +0x054
-    float turnRate;               // +0x058
-    int   hitPoint;               // +0x05C
-    int   draft[2];               // +0x060
-    int   damageMin;              // +0x068
-    int   cannonForward;          // +0x06C
-    int   cannonBack[3];          // +0x070
-    int   deckCannons[3];         // +0x07C
-    int   deckCannonCount;        // +0x088
-    int   cannonsTotal;           // +0x08C
-    int   buyPrice;               // +0x090
-    int   sellPrice;              // +0x094
-    char  filename[0x40];         // +0x098
-    int   name;                   // +0x0D8
-    int   weaponType;             // +0x0DC
-};
 
-struct NAV_WEAPON_RECORD
-{
-    char  name[0x40];             // +0x00
-    int   fireRange;              // +0x40
-    float damage;                 // +0x44
-    int   reloadTime;             // +0x48
-    int   weight;                 // +0x4C
-    int   price;                  // +0x50
-    int   pad_54;                 // +0x54
-    int   params[5];              // +0x58
-    char  filename[0x40];         // +0x6C
-};
 
-struct NAV_NATION_RECORD
-{
-    char  name[0x40];             // +0x00
-    char  filename[0x40];         // +0x40
-    char  text[0x40];             // +0x80
-    char  music[0x40];            // +0xC0
-    byte  pad_100[0x0C];          // +0x100
-};
 
-struct NAV_ISLAND_RECORD
-{
-    char  className[0x40];        // +0x000
-    char  name[0x40];             // +0x040
-    char  town[0x40];             // +0x080
-    char  tradeName[0x40];        // +0x0C0
-    int   nation;                 // +0x100
-    int   mapCell;                // +0x104
-    int   type[3];                // +0x108
-    int   pad_114[2];             // +0x114
-};
 
-struct NAV_OFFICER_RECORD
-{
-    char  name[0x40];             // +0x00
-    int   officerClass;           // +0x40
-    int   shipClass;              // +0x44
-    int   gradation;              // +0x48
-    int   minValue;               // +0x4C
-    int   maxValue;               // +0x50
-    char  text[0x40];             // +0x54
-    char  noExitsText[0x40];      // +0x94
-    char  filename[0x40];         // +0xD4
-    int   salary;                 // +0x114
-};
 
-struct NAV_ITEM_RECORD
-{
-    char  name[0x44];             // +0x00
-    char  filename[0x40];         // +0x44
-    char  description[0x40];      // +0x84
-};
 
-struct NAV_SKILL_RECORD
-{
-    char  name[0x40];             // +0x00
-    int   upgradePerPoint;        // +0x40
-    char  filename[0x40];         // +0x44
-    int   minValue;               // +0x84
-    int   maxValue;               // +0x88
-    char  text[0x40];             // +0x8C
-};
+
+
+
+
+
+
+
 
 // IDF file reader: 0x222C0 bytes, also the base of NAVIGATOR_WORLD.
 class NAVIGATOR_IDF
@@ -205,12 +87,12 @@ public:
     int   m_recordCount;          // +0x008
     dword m_header2;              // +0x00C
     dword m_fieldCount;           // +0x010
-    NAV_FIELD m_fields[32];       // +0x014 .. +0x1093
+    IDF_FIELD m_fields[32];       // +0x014 .. +0x1093
     dword m_cacheEnabled;         // +0x1094
     int   m_cacheCount;           // +0x1098
     int   m_cacheNext;            // +0x109C
     dword m_cacheIds[32];         // +0x10A0 .. +0x111F
-    NAV_CACHE_ENTRY m_cache[32];  // +0x1120 .. +0x2219F
+    IDF_CACHE_ENTRY m_cache[32];  // +0x1120 .. +0x2219F
     HANDLE m_hFile;               // +0x221A0
     dword m_currentRecord;        // +0x221A4
     dword m_221A8;                // +0x221A8
@@ -240,24 +122,24 @@ public:
     void LoadAll();
 
     NAVIGATOR_IDF m_idf;              // +0x000 .. +0x222BF
-    NAV_SHIP_RECORD m_ships[64];      // +0x222C0 .. +0x25ABF
+    GAME_SHIP_RECORD m_ships[64];      // +0x222C0 .. +0x25ABF
     int   m_shipCount;                // +0x25AC0
     int   m_maxShipClass;             // +0x25AC4
     byte  pad_25AC8[0x5C];            // +0x25AC8 .. +0x25B23
     int   m_25B24;                    // +0x25B24
-    NAV_WEAPON_RECORD m_cannons[32];  // +0x25B28 .. +0x270A7
+    GAME_CANNON_RECORD m_cannons[32];  // +0x25B28 .. +0x270A7
     int   m_cannonCount;              // +0x270A8
-    NAV_NATION_RECORD m_nations[5];   // +0x270AC .. +0x275E7
+    GAME_NATION_RECORD m_nations[5];   // +0x270AC .. +0x275E7
     int   m_nationCount;              // +0x275E8
-    NAV_ISLAND_RECORD m_islands[48];  // +0x275EC .. +0x2AB2B
+    GAME_ISLAND_RECORD m_islands[48];  // +0x275EC .. +0x2AB2B
     int   m_islandCount;              // +0x2AB2C
     int   m_2AB30;                    // +0x2AB30
     int   m_2AB34;                    // +0x2AB34
-    NAV_OFFICER_RECORD m_officers[16];// +0x2AB38 .. +0x2BCB7
+    GAME_OFFICER_RECORD m_officers[16];// +0x2AB38 .. +0x2BCB7
     int   m_officerCount;             // +0x2BCB8
-    NAV_ITEM_RECORD m_items[128];     // +0x2BCBC .. +0x31EBB
+    GAME_ITEM_RECORD m_items[128];     // +0x2BCBC .. +0x31EBB
     int   m_itemCount;                // +0x31EBC
-    NAV_SKILL_RECORD m_skills[32];    // +0x31EC0 .. +0x3383F
+    GAME_SKILL_RECORD m_skills[32];    // +0x31EC0 .. +0x3383F
     int   m_skillCount;               // +0x33840
     char  m_default[0x40];            // +0x33844 .. +0x33883
     char  m_statusText[0x100];            // outer 0x55CB0
@@ -543,9 +425,9 @@ struct NAV_MSG_WAYPOINT
     MESSAGE_HEAD head;          // +0x00
     int   m_id;                 // +0x10
     int   m_reserved;           // +0x14
-    NAV_VEC3 m_to;              // +0x18
+    VEC3 m_to;              // +0x18
     int   m_pad;                // +0x24
-    NAV_VEC3 m_from;            // +0x28
+    VEC3 m_from;            // +0x28
 };
 
 struct NAV_MSG_CAMERA
@@ -596,7 +478,7 @@ struct NAV_MSG_TARGET_POS
     MESSAGE_HEAD head;          // +0x00
     int   m_id;                 // +0x10
     dword m_reserved;           // +0x14
-    NAV_VEC3 m_pos;             // +0x18
+    VEC3 m_pos;             // +0x18
 };
 
 struct NAV_MSG_FLOAT
@@ -668,7 +550,7 @@ public:
     NAV_WAYPOINT m_waypoints[32]; // outer 0x0728A8 rel +0x0C1A0
     int m_waypointCount; // outer 0x072C28 rel +0x0C520
     NAV_ROUTE_POINT m_routes[64]; // outer 0x072C2C rel +0x0C524
-    NAV_VEC3 m_waypointTarget; // outer 0x072F2C .. 0x072F37
+    VEC3 m_waypointTarget; // outer 0x072F2C .. 0x072F37
     NAV_ENTITY_OBJ *m_coordinator; // outer 0x072F38 rel +0x0C830
     int m_viewportId; // outer 0x072F3C rel +0x0C834
     int m_viewParam; // outer 0x072F40 rel +0x0C838
@@ -691,7 +573,7 @@ public:
     float m_viewVelW; // outer 0x072F84 rel +0x0C87C
     int m_compassCenterX; // outer 0x072F88 rel +0x0C880
     int m_compassCenterY; // outer 0x072F8C rel +0x0C884
-    NAV_VERTEX m_verts[12]; // outer 0x072F90 rel +0x0C888
+    D3D_TLVERTEX m_verts[12]; // outer 0x072F90 rel +0x0C888
     int m_compassFanTexture; // outer 0x073110 rel +0x0CA08
     int m_targetMarkerTexture; // outer 0x073114 rel +0x0CA0C
     int m_mapTextureId; // outer 0x073118 rel +0x0CA10
@@ -707,7 +589,7 @@ public:
     int m_currentIndex; // outer 0x07B53C rel +0x14E34
     int m_showCompass; // outer 0x07B540 rel +0x14E38
     int m_abordageTriggered; // outer 0x07B544 rel +0x14E3C
-    NAV_VERTEX m_compassVerts[5]; // outer 0x07B548 rel +0x14E40
+    D3D_TLVERTEX m_compassVerts[5]; // outer 0x07B548 rel +0x14E40
     int m_windTexture; // outer 0x07B5E8 rel +0x14EE0
     int m_enemySelectTexture; // outer 0x07B5EC rel +0x14EE4
     byte pad_7B5F0[0x550]; // outer 0x07B5F0: zeroed in Init, no other access
@@ -720,9 +602,9 @@ public:
     NAV_PANEL_BAR m_panelBars[4]; // outer 0x07BF48 .. 0x07C067
     int m_compassGearTextureA; // outer 0x07C068 rel +0x15960
     int m_compassGearTextureB; // outer 0x07C06C rel +0x15964
-    NAV_VERTEX m_compassA[84]; // outer 0x07C070 rel +0x15968
-    NAV_VERTEX m_compassB[84]; // outer 0x07CAF0 rel +0x163E8
-    NAV_VERTEX m_compassSrc[84]; // outer 0x07D570 rel +0x16E68
+    D3D_TLVERTEX m_compassA[84]; // outer 0x07C070 rel +0x15968
+    D3D_TLVERTEX m_compassB[84]; // outer 0x07CAF0 rel +0x163E8
+    D3D_TLVERTEX m_compassSrc[84]; // outer 0x07D570 rel +0x16E68
     byte pad_7DFF0[0x4]; // outer 0x07DFF0 rel +0x178E8
     float m_cannonSideX0; // outer 0x07DFF4 rel +0x178EC
     float m_cannonSideX1; // outer 0x07DFF8 rel +0x178F0
@@ -938,22 +820,22 @@ public:
 
 
 // The exported entity: 11-slot vtable, 0x7F438 bytes.
-void __stdcall BuildQuad(float a1, float a2, float a3, float a4, NAV_VERTEX * v);
+void __stdcall BuildQuad(float a1, float a2, float a3, float a4, D3D_TLVERTEX * v);
 void __stdcall BuildQuadColor(float a1, float a2, float a3, float a4,
                              float a5, float a6, float a7, float a8,
-                             NAV_VERTEX * v);
+                             D3D_TLVERTEX * v);
 void __stdcall BuildQuadU(float a1, float a2, float a3, float a4,
                          float a5, float a6, float a7, float a8,
-                         NAV_VERTEX * v, float a10);
+                         D3D_TLVERTEX * v, float a10);
 void __stdcall BuildQuadU2(float a1, float a2, float a3, float a4,
                           float a5, float a6, float a7, float a8,
-                          NAV_VERTEX * v, float a10);
+                          D3D_TLVERTEX * v, float a10);
 void __stdcall BuildQuadRot(float a1, float a2, float a3, float a4,
                            float a5, float a6, float a7, float a8,
-                           NAV_VERTEX * v, int a10);
+                           D3D_TLVERTEX * v, int a10);
 void __stdcall BuildRotatedQuad(float a1, float a2, float a3, float a4,
                                    float a5, float a6, float a7, float a8,
-                                   NAV_VERTEX * v);
+                                   D3D_TLVERTEX * v);
 
 class NAVIGATOR : public NAVIGATOR_BASE
 {
@@ -980,9 +862,9 @@ public:
     int   CanTarget(int id);
     int   IsFriendlyTarget(int id);
     int   SendTargetEvent(NAV_EVENT_PACKET * data, int a3, int a4);
-    int   CheckTargets(int a2, NAV_VEC3 * pos);
+    int   CheckTargets(int a2, VEC3 * pos);
     int   ReduceMip(unsigned short * pixels);
-    NAV_VEC3 * FindNearbyPoint(NAV_VEC3 * out, int id, NAV_VEC3 * pos);
+    VEC3 * FindNearbyPoint(VEC3 * out, int id, VEC3 * pos);
     int   UpdateGame(float a3, int a4, int a5);
     int   UpdateCompassUV(int id, void * unused, float scale);
     int   RotateCompassUV(int id, void * unused);
@@ -1001,7 +883,7 @@ public:
 // Module globals shared by the drawing code.
 extern int g_babaTopTexture;     // ref 0x10016F2C
 extern int g_babaBottomTexture;  // ref 0x10016F28
-extern NAVIGATOR_KEYTABLE * g_keyTable; // ref 0x10017AA8
+extern KEY_TABLE * g_keyTable; // ref 0x10017AA8
 extern int g_fantomId;           // ref 0x10016F30
 extern int dword_100179A0;       // ref 0x100179A0
 extern int dword_100179A4;       // ref 0x100179A4

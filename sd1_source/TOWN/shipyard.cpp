@@ -1,4 +1,6 @@
 #include <windows.h>
+#include "ui_types.h"
+#include "game_data.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -247,7 +249,7 @@ int TWN_SHIPYARD::Activate()
 int TWN_SHIPYARD::Create()
 {
     char Buffer[256];
-    TWN_UI_FORMAT_EX parseBuffer;
+    UI_FORMAT parseBuffer;
 
     m_2d = new TWN_2D(dword_1001F508, 0);
     m_004 = static_cast<dword>(
@@ -527,7 +529,7 @@ int TWN_SHIPYARD::Create()
             lpFileName->ResolveTemplate(m_weapons[i].m_name);
             lpFileName->ResolveText(m_weapons[i].m_name);
 
-            TOWN_WEAPON_RECORD & cannon = dword_1001DC78->m_cannons[i];
+            GAME_CANNON_RECORD & cannon = dword_1001DC78->m_cannons[i];
             strcpy(m_weapons[i].m_filename, cannon.filename);
             m_weapons[i].m_price = cannon.price;
             m_weapons[i].m_param0 = cannon.params[0];
@@ -764,7 +766,7 @@ void TWN_SHIPYARD::Show()
 int TWN_SHIPYARD::UpdateCost()
 {
     char buffer[256];
-    TOWN_SHIP_RECORD * record =
+    GAME_SHIP_RECORD * record =
         &dword_1001DC78->m_ships[static_cast<int>(dword_1001C168)];
 
     int buyPrice = record->buyPrice;
@@ -955,7 +957,7 @@ int TWN_SHIPYARD::UpdateMode(int a2)
         sprintf(buffer, m_statDescs[19].text, m_buyPrice);
         if (static_cast<int>(dword_1001C168) < 0)
         {
-            TOWN_SHIP_RECORD * record =
+            GAME_SHIP_RECORD * record =
                 &dword_1001DC78->m_ships[m_selectedShip];
             if (m_minClass <= record->shipClass)
             {
@@ -1038,7 +1040,7 @@ void TWN_SHIPYARD::SelectItem(int index)
 
     m_selectedWeaponChoice = 0;
     m_weaponChoiceCount = 0;
-    TOWN_SHIP_RECORD * record =
+    GAME_SHIP_RECORD * record =
         &dword_1001DC78->m_ships[m_selectedShip];
     int weaponType = record->weaponType;
     if (weaponType & 1)
@@ -1234,7 +1236,7 @@ int TWN_SHIPYARD::UpdateInfo()
     TWN_BlitScaled(static_cast<int>(m_008), static_cast<int>(m_004),
                    &m_editChar->m_rect, 0, 0, 0);
 
-    TOWN_SHIP_RECORD * record =
+    GAME_SHIP_RECORD * record =
         &dword_1001DC78->m_ships[m_selectedShip];
 
     TWN_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize,
@@ -1576,7 +1578,7 @@ int TWN_SHIPYARD::SelectShip(int index)
     SelectItem(0);
     UpdateCost();
 
-    TOWN_SHIP_RECORD * record =
+    GAME_SHIP_RECORD * record =
         &dword_1001DC78->m_ships[static_cast<int>(dword_1001C168)];
     TWN_GAME_SHIP * ship =
         reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F540);
@@ -1735,7 +1737,7 @@ void __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON * button,
                     if (dword_1001F50C && player->field_A40[0])
                     {
                         sprintf(buffer, aS_8, target->title);
-                        TownEventOf(dword_1001F50C)(
+                        VAPI_EVENT_OF(dword_1001F50C)(
                             dword_1001F50C, 803, 5, 0, aS_19,
                             static_cast<int>(strlen(buffer)) + 1, buffer);
                     }
@@ -1905,7 +1907,7 @@ void __fastcall TWN_ShipyardEditNotify(TWN_TEXTPANEL * edit,
     {
         if (i < edit->m_lineCount)
         {
-            TWN_LINE * line = &edit->m_lines[i];
+            TEXT_LINE * line = &edit->m_lines[i];
             strncpy(text, line->start, line->count);
             text[line->count] = 0;
             int x = static_cast<int>(
@@ -1939,7 +1941,7 @@ void __fastcall TWN_ShipyardEditBuyNotify(TWN_TEXTPANEL * edit,
     {
         if (i < edit->m_lineCount)
         {
-            TWN_LINE * line = &edit->m_lines[i];
+            TEXT_LINE * line = &edit->m_lines[i];
             strncpy(text, line->start, line->count);
             text[line->count] = 0;
             int x = static_cast<int>(
@@ -1993,7 +1995,7 @@ void __fastcall TWN_ShipyardSumNotify(TWN_TEXTPANEL * edit,
     {
         if (i < edit->m_lineCount)
         {
-            TWN_LINE * line = &edit->m_lines[i];
+            TEXT_LINE * line = &edit->m_lines[i];
             strncpy(text, line->start, line->count);
             text[line->count] = 0;
             int y = rectTop + lineHeight * (i - edit->m_topLine);

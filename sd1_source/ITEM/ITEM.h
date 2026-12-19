@@ -2,6 +2,7 @@
 #define _ITEM_H_
 
 #include "d_types.h"
+#include "vec3.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -12,18 +13,6 @@ union ITEM_MESSAGE_CURSOR
 {
     dword *words;
 };
-
-struct ITEM_VEC3
-{
-    union
-    {
-        struct { float x; float y; float z; };
-        float f[3];
-        dword bits[3];
-    };
-};
-
-// The engine object VAPI::v40 resolves a handle to: a dword target at +0x04,
 // the two 3-float blocks at +0x110/+0x11C and the 3-dword position block at
 // +0x140 that ProcessMessage writes.
 struct ITEM_NODE
@@ -31,8 +20,8 @@ struct ITEM_NODE
     char  pad0[0x04];    // +0x00 .. +0x03
     dword m_04;          // +0x04
     char  pad1[0x108];   // +0x08 .. +0x10F
-    ITEM_VEC3 m_110;     // +0x110 .. +0x11B
-    ITEM_VEC3 m_11C;     // +0x11C .. +0x127
+    VEC3_UNION m_110;     // +0x110 .. +0x11B
+    VEC3_UNION m_11C;     // +0x11C .. +0x127
     char  pad2[0x18];    // +0x128 .. +0x13F
     dword m_140[3];      // +0x140 .. +0x14B
 };
@@ -68,14 +57,14 @@ public:
     char  m_C0[4];         // +0x0C0 .. +0x0C3
     char  pad3[0x40];      // +0x0C4 .. +0x103
     dword m_104[3];        // +0x104 .. +0x10F
-    ITEM_VEC3 m_110;       // +0x110 .. +0x11B
-    ITEM_VEC3 m_11C;       // +0x11C .. +0x127
+    VEC3_UNION m_110;       // +0x110 .. +0x11B
+    VEC3_UNION m_11C;       // +0x11C .. +0x127
     float m_128[3];        // +0x128 .. +0x133
     float m_134;           // +0x134
     dword m_138;           // +0x138
     dword m_13C;           // +0x13C
-    ITEM_VEC3 m_pos;       // +0x140 .. +0x14B
-    ITEM_VEC3 m_dir;       // +0x14C .. +0x157
+    VEC3_UNION m_pos;       // +0x140 .. +0x14B
+    VEC3_UNION m_dir;       // +0x14C .. +0x157
 };
 
 class ITEM : public ITEM_BASE

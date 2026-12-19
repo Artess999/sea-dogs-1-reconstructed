@@ -1,4 +1,6 @@
 #include <windows.h>
+#include "face.h"
+#include "log.h"
 #include <stdlib.h>
 #include <math.h>
 #include <string.h>
@@ -349,7 +351,7 @@ void DAMAGE::SetStain(long geoID, long sobj, long trg, float x, float y, float z
         if (stain < 0)
             return;
 
-        Vertex3DF * verts = 0;
+        MESH_VERTEX * verts = 0;
         word * indices = 0;
         DAMAGE_SEGMENT * seg = 0;
         int i = 0;
@@ -571,7 +573,7 @@ void DAMAGE::RestoreStain(long geoID, dword state)
         if (!DecodeDamageState(state, trg, tx, ty))
             return;
 
-        Vertex3DF * verts = 0;
+        MESH_VERTEX * verts = 0;
         word * indices = 0;
         DAMAGE_SEGMENT * seg = 0;
         int total = 0;
@@ -719,7 +721,7 @@ void DAMAGE::MoveByNormal(UINT iTrg)
     }
 }
 
-void DAMAGE::CopyVertex(TSET_VERTEX & vd, Vertex3DF & vs)
+void DAMAGE::CopyVertex(TSET_VERTEX & vd, MESH_VERTEX & vs)
 {
     try
     {

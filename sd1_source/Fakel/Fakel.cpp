@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "vec3.h"
 #include <stdlib.h>
 #include "Fakel.h"
 
@@ -96,7 +97,7 @@ dword FAKEL::f4(dword a, dword b)
     if (!m_160)
         return -1;
 
-    FAKEL_VEC3 pos;
+    VEC3_UNION pos;
 
     pos.x = m_pos.x;
     pos.y = m_pos.y + m_16C;

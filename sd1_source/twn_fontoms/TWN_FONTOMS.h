@@ -4,6 +4,8 @@
 #include <windows.h>
 #include <math.h>
 #include "d_types.h"
+#include "game_data.h"
+#include "idf.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -24,21 +26,6 @@ struct TWN_VECTOR
 
 // One field of an IDF record (132 bytes): a leading dword, 64-byte name,
 // 64-byte value.
-struct TWN_IDF_FIELD
-{
-    dword unk_00;           // +0x00
-    char  name[0x40];       // +0x04
-    char  value[0x40];      // +0x44
-};
-
-// A cached IDF record: field count followed by the raw field array.
-struct TWN_IDF_CACHE_ENTRY
-{
-    dword         fieldCount;                   // +0x00
-    TWN_IDF_FIELD fields[TWN_IDF_MAX_FIELDS];   // +0x04 .. +0x1083
-};
-
-// The binary IDF record reader embedded at +0x158 of TWN_FONTOMS. 12-byte
 // file header, 32-field record buffer, 32-entry cache, offset/size indexes.
 class TWN_IDF
 {
@@ -57,12 +44,12 @@ public:
     int   m_recordCount;    // +0x0008
     dword m_header2;        // +0x000C
     dword m_fieldCount;     // +0x0010
-    TWN_IDF_FIELD m_fields[TWN_IDF_MAX_FIELDS];     // +0x0014 .. +0x1093
+    IDF_FIELD m_fields[TWN_IDF_MAX_FIELDS];     // +0x0014 .. +0x1093
     dword m_cacheEnabled;   // +0x1094
     int   m_cacheCount;     // +0x1098
     int   m_cacheNext;      // +0x109C
     dword m_cacheIds[TWN_IDF_CACHE_SIZE];           // +0x10A0 .. +0x111F
-    TWN_IDF_CACHE_ENTRY m_cache[TWN_IDF_CACHE_SIZE];// +0x1120 .. +0x2219F
+    IDF_CACHE_ENTRY m_cache[TWN_IDF_CACHE_SIZE];// +0x1120 .. +0x2219F
     HANDLE m_hFile;         // +0x221A0
     dword m_currentRecord;  // +0x221A4
     dword unk_221A8;        // +0x221A8
@@ -181,25 +168,7 @@ public:
 };
 
 // The model/entity object returned by VAPI::v40.
-struct TWN_TARGET
-{
-    byte  unk_000[0x0C];    // +0x000 .. +0x00B
-    dword flags;            // +0x00C
-    dword m_010;            // +0x010
-    byte  unk_014[0xD0];    // +0x014 .. +0x0E3
-    float m_E4;             // +0x0E4
-    byte  unk_0E8[0x28];    // +0x0E8 .. +0x10F
-    float m_110[3];         // +0x110 .. +0x11B
-    float m_11C[3];         // +0x11C .. +0x127
-    float m_128[3];         // +0x128 .. +0x133
-    float m_134;            // +0x134
-    byte  unk_138[8];       // +0x138 .. +0x13F
-    float m_140;            // +0x140
-    float m_144;            // +0x144
-    float m_148;            // +0x148
-    float m_14C;            // +0x14C
-    float m_150;            // +0x150
-};
+
 
 class TWN_FONTOMS : public TWN_FONTOMS_BASE
 {
@@ -223,7 +192,7 @@ public:
     TWN_IDF m_file;             // +0x158 .. +0x22417
     VAPI *m_api;                // +0x22418
     TWN_SERVICE *m_service;     // +0x2241C
-    TWN_TARGET *m_target;       // +0x22420
+    GAME_TARGET *m_target;       // +0x22420
     TWN_SERVICE3 *m_service3;   // +0x22424
     TWN_ACTION m_actions[TWN_FONTOMS_ACTIONS]; // +0x22428 .. +0x2299F
     dword m_accum;              // +0x229A0

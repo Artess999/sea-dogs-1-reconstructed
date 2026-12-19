@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "engine_views.h"
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
@@ -39,20 +40,7 @@ float MODULE_LOADER_TextValue(char * text)
 // The world's view descriptor (slot 0x110): a mode dword, then an integer
 // rectangle at +0x30. The reference frame is 0x6C: the eight-byte screen size
 // at +0x04 and this 0x64-byte object at +0x0C.
-struct LOADER_VIEW
-{
-    dword mode;         // +0x00
-    dword pad0;         // +0x04
-    dword handle;       // +0x08 camera_follow
-    dword flag;         // +0x0C
-    float scale;        // +0x10
-    dword pad1[7];      // +0x14 .. +0x2F
-    long  left;         // +0x30
-    long  top;          // +0x34
-    long  right;        // +0x38
-    long  bottom;       // +0x3C
-    dword pad2[9];      // +0x40 .. +0x63
-};
+
 
 __declspec(dllexport) Entity * CreateEntity(char * name)
 {
@@ -75,7 +63,7 @@ dword MODULE_LOADER::Init(void * api)
     long size[2];
     m_world->v29(size);
 
-    LOADER_VIEW view;
+    VIEW_STATE view;
     view.mode = 1;
     memset(&view.left, 0, 0x10);
     view.right = size[0];
@@ -112,7 +100,7 @@ dword MODULE_LOADER::Realize(dword delta)
 
         (VAPI_EVENT_OF(m_world))(m_world, 0x0E, sun, 0, "ffl", 0, 0x40160000, 0, 0, -1);
 
-        LOADER_VIEW * camera = (LOADER_VIEW *)m_world->v75(0);
+        VIEW_STATE * camera = (VIEW_STATE *)m_world->v75(0);
 
         if (camera)
             camera->handle = m_world->v35("camera_follow", 0x200, 0);

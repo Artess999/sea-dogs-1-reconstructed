@@ -669,13 +669,13 @@ void SHIP::Move(float ftime)
             }
             catch (int e)
             {
-                dword_1001E984->Log((void *)e);
-                dword_1001E984->Log((void *)"SHIP::request_route");
+                dword_1001E984->v01((void *)e);
+                dword_1001E984->v01((void *)"SHIP::request_route");
                 throw 0;
             }
             catch (...)
             {
-                dword_1001E984->Log((void *)"SHIP::request_route");
+                dword_1001E984->v01((void *)"SHIP::request_route");
                 throw;
             }
 
@@ -910,13 +910,13 @@ void SHIP::Move(float ftime)
             }
             catch (int e)
             {
-                dword_1001E984->Log((void *)e);
-                dword_1001E984->Log((void *)"SHIP::ship-ship_move");
+                dword_1001E984->v01((void *)e);
+                dword_1001E984->v01((void *)"SHIP::ship-ship_move");
                 throw 0;
             }
             catch (...)
             {
-                dword_1001E984->Log((void *)"SHIP::ship-ship_move");
+                dword_1001E984->v01((void *)"SHIP::ship-ship_move");
                 throw;
             }
 
@@ -985,13 +985,13 @@ void SHIP::Move(float ftime)
     }
     catch (int e)
     {
-        dword_1001E984->Log((void *)e);
-        dword_1001E984->Log((void *)"SHIP::Move(float ftime)");
+        dword_1001E984->v01((void *)e);
+        dword_1001E984->v01((void *)"SHIP::Move(float ftime)");
         throw 0;
     }
     catch (...)
     {
-        dword_1001E984->Log((void *)"SHIP::Move(float ftime)");
+        dword_1001E984->v01((void *)"SHIP::Move(float ftime)");
         throw;
     }
 }
@@ -1241,13 +1241,13 @@ void SHIP::PointMove()
     }
     catch (int e)
     {
-        dword_1001E984->Log((void *)e);
-        dword_1001E984->Log((void *)"SHIP::PointMove()");
+        dword_1001E984->v01((void *)e);
+        dword_1001E984->v01((void *)"SHIP::PointMove()");
         throw 0;
     }
     catch (...)
     {
-        dword_1001E984->Log((void *)"SHIP::PointMove()");
+        dword_1001E984->v01((void *)"SHIP::PointMove()");
         throw;
     }
 }
@@ -2028,13 +2028,13 @@ dword SHIP::ProcessMessage(MESSAGE * message)
     }
     catch (int e)
     {
-        dword_1001E984->Log((void *)e);
-        dword_1001E984->Log((void *)"SHIP::ProcessMessage(BYTE* pData)");
+        dword_1001E984->v01((void *)e);
+        dword_1001E984->v01((void *)"SHIP::ProcessMessage(BYTE* pData)");
         throw 0;
     }
     catch (...)
     {
-        dword_1001E984->Log((void *)"SHIP::ProcessMessage(BYTE* pData)");
+        dword_1001E984->v01((void *)"SHIP::ProcessMessage(BYTE* pData)");
         throw;
     }
 }

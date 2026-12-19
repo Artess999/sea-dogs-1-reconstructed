@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "idf.h"
 #include <stdlib.h>
 #include <string.h>
 #include "CHARACTER_EDITOR.h"
@@ -151,7 +152,7 @@ int CHARACTER_IDF::FindRecord(const char * fieldName, const char * fieldValue)
     for (dword record = 0; record < (dword)m_recordCount; ++record)
     {
         LoadRecord((int)record);
-        CHARACTER_IDF_FIELD * field = m_fields;
+        IDF_FIELD * field = m_fields;
         for (dword i = 0; i < m_fieldCount; ++i, ++field)
         {
             if (_strcmpi(fieldName, field->name) == 0 &&

@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "ui_types.h"
 #include <stdio.h>
 #include <string.h>
 #include "RANSACK.h"
@@ -349,7 +350,7 @@ int __fastcall RansackWindowEditNotify(RansackTextPanel * edit,
     {
         if (lineIndex < edit->m_lineCount)
         {
-            RANSACK_LINE * line = &edit->m_lines[lineIndex];
+            TEXT_LINE * line = &edit->m_lines[lineIndex];
             char text[256];
             strncpy(text, line->start, line->count);
             text[line->count] = 0;

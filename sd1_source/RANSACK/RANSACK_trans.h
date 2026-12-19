@@ -2,6 +2,7 @@
 #define _RANSACK_TRANS_H_
 
 #include "RANSACK.h"
+#include "ui_types.h"
 #include "RANSACK_win.h"
 #include "RANSACK_uifw.h"
 
@@ -120,7 +121,7 @@ public:
     char m_moreItemFormat[0x200];       // +0xECA8 "#RansackMoreItemFound#" template
     byte m_unkEEA8[0x100];              // +0xEEA8 .. +0xEFA7 unused padding
     char m_typeFormats[10][0x100];      // +0xEFA8 .. +0xF9A7 t_%d templates
-    RANSACK_EDITBOX_LAYOUT m_scrollLayout; // +0xF9A8 .. +0xF9F7
+    UI_EDITBOX_LAYOUT m_scrollLayout; // +0xF9A8 .. +0xF9F7
     int  m_unkF9F8;                     // +0xF9F8
     RansackEditBox * m_scrollBox;       // +0xF9FC scrollbar/edit widget
     int  m_unkFA00;                     // +0xFA00

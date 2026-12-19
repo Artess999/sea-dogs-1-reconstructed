@@ -2,6 +2,7 @@
 #define _RANSACK_2D_H_
 
 #include <windows.h>
+#include "api2d.h"
 #include <stdio.h>
 #include <stdarg.h>
 #include "RANSACK.h"
@@ -68,7 +69,7 @@ union RANSACK_FONT_TAIL
 class RansackFont
 {
 public:
-    RansackFont(VAPI * api, RANSACK_API2D * api2d);
+    RansackFont(VAPI * api, API2D * api2d);
     ~RansackFont();
 
     int  GetFont(char * faceName, int size);                    // 0x1000D5E0
@@ -86,7 +87,7 @@ public:
         struct
         {
             VAPI *   m_api;     // +0x000
-            RANSACK_API2D * m_api2d;   // +0x004
+            API2D * m_api2d;   // +0x004
             dword m_surface;           // +0x008
             HDC   m_hdc;               // +0x00C
             dword unk_10;              // +0x010
@@ -212,7 +213,7 @@ public:
 // 2D / file helpers.
 // ---------------------------------------------------------------------------
 void  __fastcall RansackNullSub1(void *);                       // 0x1000A7A0
-int   __fastcall RansackRegisterApi2D(RANSACK_API2D * api2d);   // 0x1000E0E0
+int   __fastcall RansackRegisterApi2D(API2D * api2d);   // 0x1000E0E0
 void  __fastcall RansackSetCurrentSurface(dword surface);       // 0x1000E100
 void  __stdcall  RansackSetScale(float sx, float sy);           // 0x1000E110
 int   __fastcall RansackFileExists(const char * name);          // 0x1000E130

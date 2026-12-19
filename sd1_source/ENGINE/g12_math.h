@@ -3,18 +3,12 @@
 
 #include <windows.h>
 #include "d_types.h"
+#include "vec3.h"
 #include "g11_skin.h"
 
 // ---------------------------------------------------------------------------
 // Shared vertex and geometry helpers used by the projection/clipping routines.
 // ---------------------------------------------------------------------------
-struct ENGINE_G12_VEC3
-{
-    float x;                // +0x00
-    float y;                // +0x04
-    float z;                // +0x08
-};
-
 struct ENGINE_G12_VERTEX
 {
     float x;                // +0x00 screen / clip x
@@ -146,7 +140,7 @@ public:
     dword m_unk_9C3B4;                      // +0x9C3B4
     dword m_unk_9C3B8;                      // +0x9C3B8
     int m_statVertices;                     // +0x9C3BC
-    ENGINE_G12_VEC3 m_frustum[4];           // +0x9C3C0 .. +0x9C3EC
+    VEC3 m_frustum[4];           // +0x9C3C0 .. +0x9C3EC
     int m_screenWidth;                      // +0x9C3F0
     int m_screenHeight;                     // +0x9C3F4
     int m_unk_9C3F8;                        // +0x9C3F8

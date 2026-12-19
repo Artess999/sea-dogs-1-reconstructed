@@ -1,10 +1,11 @@
 #include <windows.h>
+#include "vec3.h"
 #include <stdlib.h>
 #include <math.h>
 #include "EXPLOSION_X.h"
 
 dword EXPLOSION_X_SPARK::Init(VAPI * api, long a1, long tex,
-                              EXPLOSION_X_VEC3 * origin, dword handle)
+                              VEC3 * origin, dword handle)
 {
     m_40 = handle;
     m_api = api;

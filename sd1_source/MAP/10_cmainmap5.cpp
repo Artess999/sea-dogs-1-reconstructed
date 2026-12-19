@@ -1,5 +1,6 @@
 // CMainMap messages, callbacks, and event helpers.
 #include <windows.h>
+#include "ui_types.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -434,7 +435,7 @@ void __fastcall MapEditCallback(void * sender_, dword user)
         {
             if (i >= lineCount)
                 continue;
-            MAP_LINE * line = &edit->m_lines[i];
+            TEXT_LINE * line = &edit->m_lines[i];
             size_t count = (size_t)line->count;
             strncpy(text, line->start, count);
             text[count] = 0;
@@ -480,7 +481,7 @@ void __fastcall MapEditMessagesCallback(void * sender_, dword user)
         {
             if (i >= lineCount)
                 continue;
-            MAP_LINE * line = &edit->m_lines[i];
+            TEXT_LINE * line = &edit->m_lines[i];
             size_t count = (size_t)line->count;
             strncpy(text, line->start, count);
             text[count] = 0;

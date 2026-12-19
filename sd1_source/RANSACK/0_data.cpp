@@ -1,5 +1,6 @@
 // Module string data for RANSACK (extracted from ref .data layout).
 #include "RANSACK.h"
+#include "api2d.h"
 
 // ref 0x10018040
 char aBackground[11] = "background";

@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "ui_types.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -285,7 +286,7 @@ int LoadGameWindow::Input(int a2, int a3, int a4)
         case 13:
             sprintf(Buffer, m_saveFiles[m_selected].name);
             memcpy(Buffer + strlen(Buffer), aSavExt, 5);
-            MenuEventOf(dword_1001F76C)(
+            VAPI_EVENT_OF(dword_1001F76C)(
                 dword_1001F76C, 3015, 5, 0, unk_1001B56C,
                 strlen(Buffer) + 1, Buffer);
             m_03C = 1;
@@ -377,7 +378,7 @@ int LoadGameWindow::Input(int a2, int a3, int a4)
                     {
                         sprintf(Buffer, m_saveFiles[m_selected].name);
                         memcpy(Buffer + strlen(Buffer), aSavExt, 5);
-                        MenuEventOf(dword_1001F76C)(
+                        VAPI_EVENT_OF(dword_1001F76C)(
                             dword_1001F76C, 3015, 5, 0, unk_1001B56C,
                             strlen(Buffer) + 1, Buffer);
                         m_03C = 1;
@@ -541,7 +542,7 @@ int __fastcall LoadGameButtonNotify(MenuButton * button,
         case 1:
             sprintf(Buffer, window->m_saveFiles[window->m_selected].name);
             memcpy(Buffer + strlen(Buffer), aSavExt, 5);
-            MenuEventOf(dword_1001F76C)(
+            VAPI_EVENT_OF(dword_1001F76C)(
                 dword_1001F76C, 3015, 5, 0, unk_1001B56C,
                 strlen(Buffer) + 1, Buffer);
             window->m_03C = 1;
@@ -588,7 +589,7 @@ int __fastcall LoadGameEditFilesNotify(MenuTextPanel * panel,
                     char Buffer[256];
                     sprintf(Buffer, window->m_saveFiles[window->m_selected].name);
                     memcpy(Buffer + strlen(Buffer), aSavExt, 5);
-                    MenuEventOf(dword_1001F76C)(
+                    VAPI_EVENT_OF(dword_1001F76C)(
                         dword_1001F76C, 3015, 5, 0, unk_1001B56C,
                         strlen(Buffer) + 1, Buffer);
                     window->m_03C = 1;
@@ -626,7 +627,7 @@ int __fastcall LoadGameEditTextNotify(MenuTextPanel * panel,
         {
             if (lineIndex < panel->m_lineCount)
             {
-                MENU_LINE * line = &panel->m_lines[lineIndex];
+                TEXT_LINE * line = &panel->m_lines[lineIndex];
                 char Destination[256];
                 strncpy(Destination, line->start, line->count);
                 Destination[line->count] = 0;
@@ -656,7 +657,7 @@ int __fastcall LoadGameEditFileNameNotify(MenuTextPanel * panel,
          lineIndex <= panel->m_topLine;
          ++lineIndex)
     {
-        MENU_LINE * line = &panel->m_lines[lineIndex];
+        TEXT_LINE * line = &panel->m_lines[lineIndex];
         char Destination[256];
         strncpy(Destination, line->start, line->count);
         Destination[line->count] = 0;
@@ -670,7 +671,7 @@ int __fastcall LoadGameEditFileNameNotify(MenuTextPanel * panel,
 
     if (panel->m_blinkState != 0)
     {
-        MENU_LINE * activeLine = &panel->m_lines[panel->m_activeLine];
+        TEXT_LINE * activeLine = &panel->m_lines[panel->m_activeLine];
         char Destination[256];
         strncpy(Destination, activeLine->start, activeLine->count);
         int fullWidth = 0;

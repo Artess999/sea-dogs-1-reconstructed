@@ -1,4 +1,6 @@
 #include <windows.h>
+#include "engine_views.h"
+#include "vec3.h"
 #include <string.h>
 #include <math.h>
 #include "FLAG.h"
@@ -78,7 +80,7 @@ dword FLAG::Init(void * api)
     m_coordinator = 0;
     long link = (long)m_api->v42("coordinator", "coordinator");
     if (link >= 0)
-        m_coordinator = (FLAG_COORD *)m_api->v40((dword)link);
+        m_coordinator = (COORDINATOR_API *)m_api->v40((dword)link);
 
     m_180 = 0.05f;
     m_11C[0] = 0.05f;
@@ -360,7 +362,7 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
     if (!view)
         return 0;
 
-    FLAG_VEC3 pos = view->pos;
+    VEC3 pos = view->pos;
     float dz = pos.z - m_matrix[14];
     float dy = pos.y - m_matrix[13];
     float dx = pos.x - m_matrix[12];
@@ -413,7 +415,7 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
         if (coordInt != m_lastCoord || !m_ready)
         {
             m_lastCoord = coordInt;
-            FLAG_VEC3 color;
+            VEC3 color;
             m_coordinator->GetVec3(2, &color);
             float scale = m_coordinator->GetFloat(2);
             float avg = (color.z * 0.2f + color.y * 0.5f +
@@ -427,7 +429,7 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
                 color.y = 1.0f;
             if (color.z > 1.0f)
                 color.z = 1.0f;
-            FLAG_VEC3 secondColor;
+            VEC3 secondColor;
             m_coordinator->GetVec3(1, &secondColor);
             dword packed = ((dword)(int)(color.x * 255.0f) << 16) |
                            ((dword)(int)(color.y * 255.0f) << 8) |

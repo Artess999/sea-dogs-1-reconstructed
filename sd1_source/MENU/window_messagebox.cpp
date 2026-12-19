@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "ui_types.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -349,7 +350,7 @@ int __fastcall MessageBoxEditNotify(MenuTextPanel * edit,
     {
         if (i < edit->m_lineCount)
         {
-            MENU_LINE * line = &edit->m_lines[i];
+            TEXT_LINE * line = &edit->m_lines[i];
             strncpy(Destination, line->start, line->count);
             Destination[line->count] = 0;
             int x = (int)((edit->m_rect.left +

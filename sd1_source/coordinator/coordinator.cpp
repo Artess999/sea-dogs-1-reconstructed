@@ -1,4 +1,6 @@
 #include <windows.h>
+#include "engine_views.h"
+#include "vec3.h"
 #include <math.h>
 #include <string.h>
 #include "coordinator.h"
@@ -133,9 +135,9 @@ dword COORDINATOR::Realize(dword delta)
 
         if (m_314 >= 0)
         {
-            COORDINATOR_NODE * node =
-                (COORDINATOR_NODE *)m_service->v40(m_314);
-            COORDINATOR_VEC3 pos;
+            RENDER_NODE_UNION * node =
+                (RENDER_NODE_UNION *)m_service->v40(m_314);
+            VEC3_UNION pos;
 
             node->m_kind = 1;
             node->m_34 = 0;
@@ -348,7 +350,7 @@ dword COORDINATOR::SetInt(int index, dword value)
     return 1;
 }
 
-dword COORDINATOR::GetVec3(int index, COORDINATOR_VEC3 * out)
+dword COORDINATOR::GetVec3(int index, VEC3_UNION * out)
 {
     if (index < 0 || index >= 0x20)
         return 0;
@@ -357,7 +359,7 @@ dword COORDINATOR::GetVec3(int index, COORDINATOR_VEC3 * out)
     return 1;
 }
 
-dword COORDINATOR::SetVec3(int index, const COORDINATOR_VEC3 * in)
+dword COORDINATOR::SetVec3(int index, const VEC3_UNION * in)
 {
     if (index < 0 || index >= 0x20)
         return 0;

@@ -2,6 +2,7 @@
 #define _FAKEL_H_
 
 #include "d_types.h"
+#include "vec3.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -20,16 +21,6 @@ union FAKEL_MESSAGE_CURSOR
 // instance the factory returns (overrides Init, Realize, f4 and ProcessMessage,
 // object 0x178). The flame is a single textured quad at the base position, the
 // frame index stepping through a 4x4 texture grid.
-struct FAKEL_VEC3
-{
-    union
-    {
-        struct { float x; float y; float z; };
-        float f[3];
-        dword bits[3];
-    };
-};
-
 class FAKEL_BASE : public Entity
 {
 public:
@@ -59,8 +50,8 @@ public:
     float m_134;           // +0x134
     dword m_138;           // +0x138
     dword m_13C;           // +0x13C
-    FAKEL_VEC3 m_pos;      // +0x140 .. +0x14B
-    FAKEL_VEC3 m_dir;      // +0x14C .. +0x157
+    VEC3_UNION m_pos;      // +0x140 .. +0x14B
+    VEC3_UNION m_dir;      // +0x14C .. +0x157
 };
 
 class FAKEL : public FAKEL_BASE

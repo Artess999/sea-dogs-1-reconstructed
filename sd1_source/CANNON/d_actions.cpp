@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "vec3.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -217,7 +218,7 @@ void CANNON::LoadWeaponTypes()
     }
 }
 
-dword CANNON::AddCannon(CANNON_VEC3 v1, CANNON_VEC3 v2, long direction,
+dword CANNON::AddCannon(VEC3 v1, VEC3 v2, long direction,
                         long wtype, float dispers, float rtime)
 {
     try
@@ -594,7 +595,7 @@ double CANNON::GetMaximumDistance()
         float range = m_fireRangeMod * m_borts[1].m_2C;
         float cs = (float)cos(-angle);
         float sn = (float)sin(-angle);
-        CANNON_VEC3 v = m_guns[GetFirstCannonIdxFromBort(1)].v1;
+        VEC3 v = m_guns[GetFirstCannonIdxFromBort(1)].v1;
         float grav = -4.9f;
         float h = v.x * m_matrix[1] + v.y * m_matrix[5] +
                   v.z * m_matrix[9] + m_matrix[13];
@@ -625,7 +626,7 @@ double CANNON::GetMaximumDistance(long bort)
         float range = m_borts[bort].m_2C * m_fireRangeMod;
         float cs = (float)cos(-a);
         float sn = (float)sin(-a);
-        CANNON_VEC3 v = m_guns[GetFirstCannonIdxFromBort(bort)].v1;
+        VEC3 v = m_guns[GetFirstCannonIdxFromBort(bort)].v1;
         float grav = -4.9f;
         float h = v.x * m_matrix[1] + v.y * m_matrix[5] +
                   v.z * m_matrix[9] + m_matrix[13];
@@ -648,12 +649,12 @@ double CANNON::GetMaximumDistance(long bort)
     }
 }
 
-BOOL CANNON::isCanFire(long bort, CANNON_VEC3 *v_src, CANNON_VEC3 *v_dst)
+BOOL CANNON::isCanFire(long bort, VEC3 *v_src, VEC3 *v_dst)
 {
     try
     {
-        CANNON_VEC3 src = *v_src;
-        CANNON_VEC3 dst = *v_dst;
+        VEC3 src = *v_src;
+        VEC3 dst = *v_dst;
         CANNON_ENTITY *ship = (CANNON_ENTITY *)m_api->v40((dword)m_ship->m_1BC);
         if (!ship)
             return 0;
@@ -668,7 +669,7 @@ BOOL CANNON::isCanFire(long bort, CANNON_VEC3 *v_src, CANNON_VEC3 *v_dst)
         if (dist == 0.0f)
             return 0;
         int gi = GetFirstCannonIdxFromBort(bort);
-        CANNON_VEC3 v = m_guns[gi].v1;
+        VEC3 v = m_guns[gi].v1;
         float gy = v.z * m_matrix[9] + v.y * m_matrix[5] +
                    v.x * m_matrix[1] + m_matrix[13];
         float targetY = dst.y;

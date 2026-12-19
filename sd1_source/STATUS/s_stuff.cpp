@@ -1,4 +1,6 @@
 #include <windows.h>
+#include "ui_types.h"
+#include "game_data.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1003,7 +1005,7 @@ void CSStuff::DrawCrew()
 int CSStuff::CalculateVirtualMoney()
 {
     m_crewValue = 0;
-    STATUS_SHIP * ship = &g_data->m_ships[g_field25EFC];
+    GAME_SHIP * ship = &g_data->m_ships[g_field25EFC];
     if (m_crewMode == 8)
     {
         int currentCrew = *g_field2563C;
@@ -1238,7 +1240,7 @@ void __fastcall CSStuff::EditHelpCallback(CEdit * e, char * Temp)
         {
             if (lineIndex < e->m_lineCount)
             {
-                STATUS_LINE * line = &e->m_lines[lineIndex];
+                TEXT_LINE * line = &e->m_lines[lineIndex];
                 strncpy(destination, line->start, line->count);
                 destination[line->count] = 0;
                 int y = top + offset +
@@ -1285,7 +1287,7 @@ void __fastcall CSStuff::CrewEditCallback(CEdit * e, char * Temp)
     {
         if (lineIndex < e->m_lineCount)
         {
-            STATUS_LINE * line = &e->m_lines[lineIndex];
+            TEXT_LINE * line = &e->m_lines[lineIndex];
             strncpy(destination, line->start, line->count);
             destination[line->count] = 0;
             int y = top + offset +
@@ -1318,7 +1320,7 @@ void __fastcall CSStuff::OfficerEditCallback(CEdit * e, char * Temp)
     {
         if (lineIndex < e->m_lineCount)
         {
-            STATUS_LINE * line = &e->m_lines[lineIndex];
+            TEXT_LINE * line = &e->m_lines[lineIndex];
             strncpy(destination, line->start, line->count);
             destination[line->count] = 0;
             int y = top + offset +

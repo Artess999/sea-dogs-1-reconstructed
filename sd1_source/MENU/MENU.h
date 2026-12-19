@@ -8,64 +8,22 @@
 #include <math.h>
 #include <stdarg.h>
 #include "d_types.h"
+#include "sound_api.h"
+#include "api2d.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
 
 
-class MenuAPI2D
-{
-public:
-    virtual ~MenuAPI2D();
-    virtual void v01();
-    virtual dword v02(RECT * rect);                        // +0x08 create surface
-    virtual dword v03(const char * name);                  // +0x0C load image
-    virtual void v04();
-    virtual dword v05(dword a, dword b, dword c, RECT * r1, RECT * r2, dword flag); // +0x14 blit
-    virtual void v06();
-    virtual dword v07(dword surface, RECT * rect);         // +0x1C get rect
-    virtual dword v08(dword surface);                      // +0x20 release surface
-    virtual void v09(dword surface, void * data);          // +0x24 upload data
-    virtual void v10();
-    virtual void * v11(dword surface);                     // +0x2C lock data
-    virtual void v12(dword surface, HDC hdc);              // +0x30
-    virtual HDC v13(dword surface);                        // +0x34 get hdc
-    virtual dword v14();                                   // +0x38
-};
 
-class MenuSoundAPI
-{
-public:
-    virtual ~MenuSoundAPI();
-    virtual int v01(const char * name, dword a, dword b);  // +0x04
-    virtual void s02();
-    virtual void v03(dword a, dword b);                    // +0x0C
-    virtual void s04();
-    virtual void s05();
-    virtual void v06(dword a);                             // +0x18
-    virtual void s07();
-    virtual void s08();
-    virtual void v09(float volume);                        // +0x24
-};
 
-typedef dword (__cdecl *MENU_EVENT_FN)(void * api, dword cmd, dword target,
-                                       dword id, const char * fmt, ...);
 
-struct MENU_DISPATCH_TABLE
-{
-    void * slots[0xB8 / 4];
-    MENU_EVENT_FN event;
-};
 
-struct MenuDispatch
-{
-    MENU_DISPATCH_TABLE * table;
-};
 
-inline MENU_EVENT_FN MenuEventOf(MenuDispatch * d)
-{
-    return d->table->event;
-}
+
+
+
+
 
 struct MENU_GAME_INFO
 {
@@ -191,25 +149,9 @@ public:
     Menu2D * m_2d;                  // +0x8680
 };
 
-struct MENU_UI_FORMAT
-{
-    char  text[0x100];          // +0x000
-    RECT  rect;                 // +0x100
-    int   x;                    // +0x110
-    int   y;                    // +0x114
-    char  fontName[0x40];       // +0x118
-    int   fontSize;             // +0x158
-    int   flags;                // +0x15C
-    int   unk_160[4];           // +0x160
-    dword color;                // +0x170
-};
 
-struct MENU_LINE
-{
-    const char * start;
-    int          count;
-    int          width;
-};
+
+
 
 class MenuPath;
 class MenuIdf;
@@ -255,9 +197,9 @@ struct MenuUiManager
 extern MenuPath * lpFileName;
 extern MenuFont * ArgList;
 extern VAPI * dword_1001F768;
-extern MenuDispatch * dword_1001F76C;
-extern MenuAPI2D * dword_1001F770;
-extern MenuSoundAPI * dword_1001F774;
+extern VAPI_DISPATCH_OBJECT * dword_1001F76C;
+extern API2D * dword_1001F770;
+extern SOUND_API * dword_1001F774;
 extern void * dword_1001F778;
 extern CreditsWindow * dword_1001F7A4;
 extern KeyControlsWindow * dword_1001F7A0;
@@ -355,7 +297,7 @@ extern float flt_1001EE20;
 extern char unk_1001F850[1024][128];
 extern dword dword_1003F850[1024];
 extern dword dword_10040850;
-extern MenuAPI2D * dword_10041F5C;
+extern API2D * dword_10041F5C;
 extern word word_10041F60;
 extern word word_10041F64;
 extern word unk_10040A5C[0xA80];

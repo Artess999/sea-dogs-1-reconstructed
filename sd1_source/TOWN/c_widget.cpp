@@ -1,16 +1,12 @@
 #include <windows.h>
+#include "sound_api.h"
 #include <stdio.h>
 #include <string.h>
 #include "TOWN.h"
 
 // Minimal typed view of the engine interface stored in dword_1001F58C.
 // Only the virtual slot at +4 is used (play a UI sound by name).
-class TWN_SOUND_INTERFACE
-{
-public:
-    virtual void Release();
-    virtual void Play(const char * name, int a2, int a3);
-};
+
 
 // ---------------------------------------------------------------------------
 // TWN_CONTROL
@@ -244,8 +240,8 @@ int TWN_BUTTON::Process(POINT * pt, int msg, int wParam, int lParam)
         m_dragging = 1;
         if (dword_1001F58C)
         {
-            TWN_SOUND_INTERFACE * sound = reinterpret_cast<TWN_SOUND_INTERFACE *>(dword_1001F58C);
-            sound->Play(m_title, 0, 0);
+            SOUND_API * sound = reinterpret_cast<SOUND_API *>(dword_1001F58C);
+            sound->v01(m_title, 0, 0);
         }
         Process(pt, 512, wParam, lParam);
         return 1;

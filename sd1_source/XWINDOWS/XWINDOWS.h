@@ -3,6 +3,7 @@
 
 #include <windows.h>
 #include "d_types.h"
+#include "face.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -11,19 +12,6 @@
 // One textured face of a background/list box. Same layout as the standalone
 // WS_BACKGROUND/WS_LIST versions: the colour loop writes u/v/color/back, the
 // layout helpers write x/y and the face expansion writes a/b.
-struct XW_FACE
-{
-    float x;         // +0x00
-    float y;         // +0x04
-    float u;         // +0x08
-    float v;         // +0x0C
-    dword color;     // +0x10
-    dword back;      // +0x14
-    float a;         // +0x18
-    float b;         // +0x1C
-};
-
-// One band quad: x/y are the live corners written by QuadBand, x2/y2 the
 // initial texture corners written by QuadInit.
 struct XW_QUAD
 {
@@ -78,9 +66,9 @@ public:
     dword m_texture1;        // +0x098
     dword m_texture2;        // +0x09C
     RECT_F m_area;           // +0x0A0
-    XW_FACE m_face[6];       // +0x0B0 .. +0x16F
-    XW_FACE m_face2[6];      // +0x170 .. +0x22F
-    XW_FACE m_face3[6];      // +0x230 .. +0x2EF
+    TEXTURED_FACE m_face[6];       // +0x0B0 .. +0x16F
+    TEXTURED_FACE m_face2[6];      // +0x170 .. +0x22F
+    TEXTURED_FACE m_face3[6];      // +0x230 .. +0x2EF
     dword m_font;            // +0x2F0
     char  m_text[0x104];     // +0x2F4 .. +0x3F7
     dword m_border;          // +0x3F8
@@ -121,8 +109,8 @@ public:
     SERVICE * m_service;        // +0x088
     dword m_texGray;            // +0x08C
     long  m_selected;           // +0x090
-    XW_FACE m_faceNormal[6];    // +0x094 .. +0x153
-    XW_FACE m_faceSelected[6];  // +0x154 .. +0x213
+    TEXTURED_FACE m_faceNormal[6];    // +0x094 .. +0x153
+    TEXTURED_FACE m_faceSelected[6];  // +0x154 .. +0x213
     dword m_font;               // +0x214
     dword m_fontDim;            // +0x218
     long  m_count;              // +0x21C
@@ -144,8 +132,8 @@ public:
     dword m_texArrowDn;         // +0x526C
     RECT_F m_upRect;            // +0x5270 .. +0x527F
     RECT_F m_downRect;          // +0x5280 .. +0x528F
-    XW_FACE m_arrowUpFace[6];   // +0x5290 .. +0x534F
-    XW_FACE m_arrowDnFace[6];   // +0x5350 .. +0x540F
+    TEXTURED_FACE m_arrowUpFace[6];   // +0x5290 .. +0x534F
+    TEXTURED_FACE m_arrowDnFace[6];   // +0x5350 .. +0x540F
     long  m_scrollUpPressed;    // +0x5410
     long  m_scrollDnPressed;    // +0x5414
     long  m_repeatCounter;      // +0x5418

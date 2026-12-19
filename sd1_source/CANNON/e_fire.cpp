@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "vec3.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -46,7 +47,7 @@ void CANNON::FireSingleCannon(long idx)
         if (!gun->m_active)
             return;
 
-        CANNON_VEC3 p;
+        VEC3 p;
         p.x = gun->v1.z * m_matrix[8] + gun->v1.y * m_matrix[4] +
               gun->v1.x * m_matrix[0] + m_matrix[12];
         p.y = gun->v1.z * m_matrix[9] + gun->v1.y * m_matrix[5] +
@@ -59,7 +60,7 @@ void CANNON::FireSingleCannon(long idx)
 
         int bort = gun->m_bort;
         CANNON_BORT *bortPtr = &m_borts[bort];
-        CANNON_VEC3 aim = bortPtr->aim;
+        VEC3 aim = bortPtr->aim;
         float range = m_fireRangeMod * bortPtr->m_2C;
         float dist = (float)sqrt((p.z - aim.z) * (p.z - aim.z) +
                                  (p.x - aim.x) * (p.x - aim.x));
@@ -220,7 +221,7 @@ void CANNON::Fire()
                 if (bp->m_18 > 0 && ammo != 0)
                     continue;
 
-                CANNON_VEC3 src, dst;
+                VEC3 src, dst;
                 src.x = shooter->m_140;
                 src.y = shooter->m_144;
                 src.z = shooter->m_148;
@@ -328,12 +329,12 @@ void CANNON::Fire()
                             continue;
                         if (GetMaximumDistance(bort) < dist2)
                             continue;
-                        CANNON_VEC3 src;
+                        VEC3 src;
                         src.x = shooter->m_140;
                         src.y = shooter->m_144;
                         src.z = shooter->m_148;
                         if (!isCanFire(bort, &src,
-                                       (CANNON_VEC3 *)shot))
+                                       (VEC3 *)shot))
                             continue;
                         bp->m_24 = dist2;
                         bp->aim.x = shot->x;

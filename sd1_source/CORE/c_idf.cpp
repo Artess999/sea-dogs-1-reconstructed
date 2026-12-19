@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "idf.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -389,7 +390,7 @@ const char * CORE_IDF::GetField(int index, const char * fieldName)
     if (!m_fieldCount)
         return 0;
     unsigned int i = 0;
-    CORE_IDF_FIELD * field = m_fields;
+    IDF_FIELD * field = m_fields;
     do
     {
         if (!_strcmpi(fieldName, field->name))

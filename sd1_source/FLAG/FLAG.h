@@ -3,6 +3,8 @@
 
 #include <windows.h>
 #include "d_types.h"
+#include "engine_views.h"
+#include "vec3.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -95,14 +97,6 @@ inline FLAG_DIRECTION FLAG_DirNeg(const FLAG_VEC4 & v)
 {
     return FLAG_DIRECTION(-v.x, -v.y, -v.z);
 }
-
-struct FLAG_VEC3
-{
-    float x;                // +0x00
-    float y;                // +0x04
-    float z;                // +0x08
-};
-
 #pragma pack(push, 1)
 struct FLAG_PACKED_MESSAGE
 {
@@ -137,33 +131,13 @@ struct FLAG_SHIP
 extern float g_waveBase;
 
 // The coordinator entity reached through VAPI::v42("coordinator") / v40.
-class FLAG_COORD
-{
-public:
-    virtual void c00();
-    virtual void c01();
-    virtual void c02();
-    virtual void c03();
-    virtual void c04();
-    virtual void c05();
-    virtual void c06();
-    virtual void c07();
-    virtual void c08();
-    virtual void c09();
-    virtual void c10();
-    virtual float GetFloat(int index);              // +0x2C
-    virtual dword SetFloat(int index, float value); // +0x30
-    virtual int GetInt(int index);                  // +0x34
-    virtual dword SetInt(int index, dword value);   // +0x38
-    virtual dword GetVec3(int index, FLAG_VEC3 * out); // +0x3C
-    virtual dword SetVec3(int index, const FLAG_VEC3 * in); // +0x40
-};
+
 
 // Camera/view record returned by VAPI::v75(VAPI::v73(index)).
 struct FLAG_VIEW
 {
     byte      pad_000[0x18]; // +0x00 .. +0x17
-    FLAG_VEC3 pos;           // +0x18 .. +0x20
+    VEC3 pos;           // +0x18 .. +0x20
     byte      pad_024[0x20]; // +0x24 .. +0x43
     float     m_44;          // +0x44
     byte      pad_048[0x0C]; // +0x48 .. +0x53
@@ -269,7 +243,7 @@ public:
     void UpdateWave(dword delta);
 
     SERVICE *m_service;         // +0x158 context 2 service (rendering)
-    FLAG_COORD *m_coordinator;  // +0x15C coordinator entity
+    COORDINATOR_API *m_coordinator;  // +0x15C coordinator entity
     int   m_lastCoord;          // +0x160 last coordinator GetInt(1)
     byte  m_ready;              // +0x164 timer expired / LOD enabled
     byte  pad_165[3];           // +0x165 .. +0x167

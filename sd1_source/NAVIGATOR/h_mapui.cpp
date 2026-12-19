@@ -1,4 +1,6 @@
 #include <windows.h>
+#include "face.h"
+#include "vec3.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -29,7 +31,7 @@ void NAVIGATOR::UpdateCompass()
     m_service2->s27(19, 2);
     m_service2->s27(20, 2);
 
-    NAV_VERTEX tri[16];
+    D3D_TLVERTEX tri[16];
     for (int i = 0; i < 3; ++i)
     {
         tri[i].color = 0x00FFFFFF;
@@ -227,7 +229,7 @@ int NAVIGATOR::LoadMap()
             v25[1] = -1;
             int v32[3];
             memset(v32, 0, sizeof(v32));
-            NAV_VEC3 dir;
+            VEC3 dir;
             dir.x = v12;
             dir.z = v12;
             dir.y = e->m_turnRate * 0.07692308f;
@@ -243,7 +245,7 @@ int NAVIGATOR::LoadMap()
                     for (int v15 = 13; v15 > -13; --v15)
                     {
                         float v16 = (m_world.m_worldScale - m_world.m_worldScale * 256.0f) * 0.5;
-                        NAV_VEC3 pos;
+                        VEC3 pos;
                         pos.x = (float)x * m_world.m_worldScale + v16;
                         pos.z = fy * m_world.m_worldScale + v16;
                         pos.y = (float)v15 * dir.y + e->m_waterLevel;
@@ -739,7 +741,7 @@ int NAVIGATOR::DrawMap()
     m_service2->s27(19, 2);
     m_service2->s27(20, 2);
 
-    NAV_VERTEX quad[6];
+    D3D_TLVERTEX quad[6];
     float cx = 0.0f;
     float cy = 0.0f;
     double angle = 0.0;
@@ -950,7 +952,7 @@ int NAVIGATOR::DrawMap()
                 (float)(y * 800.0 + (double)m_map.m_compassCenterY);
         }
         memcpy(&m_map.m_compassVerts[4], &m_map.m_compassVerts[0],
-               sizeof(NAV_VERTEX));
+               sizeof(D3D_TLVERTEX));
         m_service2->s12(&m_map.m_compassVerts[0], (dword)m_map.m_windTexture);
         m_service2->s12(&m_map.m_compassVerts[2], (dword)m_map.m_windTexture);
     }
@@ -1007,7 +1009,7 @@ static bool NavIsBadFloat(float v)
     return !(v >= -3.402823466e38f && v <= 3.402823466e38f);
 }
 
-NAV_VEC3 * NAVIGATOR::FindNearbyPoint(NAV_VEC3 * out, int id, NAV_VEC3 * locate)
+VEC3 * NAVIGATOR::FindNearbyPoint(VEC3 * out, int id, VEC3 * locate)
 {
     float lx = locate->x;
     float ly = locate->y;
@@ -1037,9 +1039,9 @@ NAV_VEC3 * NAVIGATOR::FindNearbyPoint(NAV_VEC3 * out, int id, NAV_VEC3 * locate)
     int v11 = 1;
     int v23 = 1;
     int v12 = 0;
-    NAV_VEC3 pos;
+    VEC3 pos;
     dword v33[3];
-    NAV_VEC3 ray;
+    VEC3 ray;
     int v22 = 0;
     float half = flt_10015088 * 0.5f - 0.0099999998f;
     ray.x = half;
@@ -1122,7 +1124,7 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
         return 0;
 
     float shipAngle0 = ship->m_speed;
-    NAV_VEC3 pos;
+    VEC3 pos;
     pos.x = 0.0f;
     pos.y = 0.0f;
     pos.z = 0.0f;
@@ -1162,7 +1164,7 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
     if (flt_10015088 <= 0.0f)
         flt_10015088 = 3.0f;
 
-    NAV_VEC3 out;
+    VEC3 out;
     FindNearbyPoint(&out, m_map.m_currentId, &pos);
     pos = out;
     flt_10015088 = 3.0f;
@@ -1343,11 +1345,11 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
             flt_10015088 = te2->m_radius * 4.0f;
         if (flt_10015088 <= 0.0f)
             flt_10015088 = 3.0f;
-        NAV_VEC3 tgtPos;
+        VEC3 tgtPos;
         tgtPos.x = tx;
         tgtPos.y = ty;
         tgtPos.z = tz;
-        NAV_VEC3 outTarget;
+        VEC3 outTarget;
         FindNearbyPoint(&outTarget, targetId, &tgtPos);
         flt_10015088 = 3.0f;
         te->m_worldX = outTarget.x;
@@ -1391,7 +1393,7 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
         int v80 = rand();
         int v109b = v80 % 20 - 10;
         double v82 = (double)v109b * 0.1 - angle100 + 1.5707963267948966;
-        NAV_VEC3 tmp;
+        VEC3 tmp;
         tmp.x = (float)(cos(v82) * v98 + pos.x);
         tmp.y = 0.0f;
         tmp.z = (float)(sin(v82) * v98 + pos.z);
@@ -1404,7 +1406,7 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
     return 0;
 }
 
-int NAVIGATOR::CheckTargets(int a2, NAV_VEC3 * pos)
+int NAVIGATOR::CheckTargets(int a2, VEC3 * pos)
 {
     int v4 = 0;
     if (m_map.m_targetCount > 0)

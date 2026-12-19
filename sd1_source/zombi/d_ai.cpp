@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "vec3.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -361,7 +362,7 @@ int ZOMBI::SelectPathPoint()
     start[2] = m_value[2];
     for (int i = 0; i < (int)m_23800; ++i)
     {
-        ZOMBI_VEC3 * p = &m_points[i];
+        VEC3 * p = &m_points[i];
         if (m_service2->v32(start, &p->x, &m_22E18, &m_22E18,
                             &m_22E18, &m_22E0C.x, 1, v16) > 1.0f)
         {

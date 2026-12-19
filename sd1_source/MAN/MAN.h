@@ -7,6 +7,7 @@
 #include <string.h>
 #include <math.h>
 #include "d_types.h"
+#include "idf.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -103,20 +104,6 @@ public:
     byte pad_000[0x104];                    // +0x000 .. +0x103
     MAN_CONTROL_ENTRY m_entries[0x60];      // +0x104..
 };
-
-struct MAN_IDF_FIELD
-{
-    dword id;                   // +0x00
-    char  name[0x40];           // +0x04 .. +0x43
-    char  value[0x40];          // +0x44 .. +0x83
-};
-
-struct MAN_IDF_CACHE_ENTRY
-{
-    dword fieldCount;           // +0x00
-    MAN_IDF_FIELD fields[32];   // +0x04 .. +0x1083
-};
-
 class MAN_IDF
 {
 public:
@@ -133,12 +120,12 @@ public:
     int   m_recordCount;                 // +0x0008
     dword m_header2;                     // +0x000C
     dword m_fieldCount;                  // +0x0010
-    MAN_IDF_FIELD m_fields[32];          // +0x0014 .. +0x1093
+    IDF_FIELD m_fields[32];          // +0x0014 .. +0x1093
     dword m_cacheEnabled;                // +0x1094
     int   m_cacheCount;                  // +0x1098
     int   m_cacheNext;                   // +0x109C
     dword m_cacheIds[32];                // +0x10A0 .. +0x111F
-    MAN_IDF_CACHE_ENTRY m_cache[32];     // +0x1120 .. +0x2219F
+    IDF_CACHE_ENTRY m_cache[32];     // +0x1120 .. +0x2219F
     HANDLE m_hFile;                      // +0x221A0
     dword m_currentRecord;               // +0x221A4
     dword unk_221A8;                     // +0x221A8

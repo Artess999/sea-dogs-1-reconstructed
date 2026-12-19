@@ -1,5 +1,6 @@
 // Module data for CORE (extracted from ref .data layout).
 #include <windows.h>
+#include "log.h"
 #include "CORE.h"
 
 // ref 0x10019178

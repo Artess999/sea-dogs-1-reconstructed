@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "log.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -24,7 +25,7 @@ dword SHIP::Init(void * apiPtr)
 {
     VAPI * api = (VAPI *)apiPtr;
 
-    dword_1001E984 = (SHIP_LOG *)api->v12();
+    dword_1001E984 = (LOG *)api->v12();
     m_api = api;
     if (!api)
         return 0;
@@ -167,14 +168,14 @@ dword SHIP::Realize(dword delta)
     }
     catch (int e)
     {
-        dword_1001E984->Log((void *)e);
-        dword_1001E984->Log(
+        dword_1001E984->v01((void *)e);
+        dword_1001E984->v01(
             (void *)"SHIP::Execute(...)state.enemy_id:zero logic pointer");
         throw 0;
     }
     catch (...)
     {
-        dword_1001E984->Log(
+        dword_1001E984->v01(
             (void *)"SHIP::Execute(...)state.enemy_id:zero logic pointer");
         throw;
     }
@@ -583,13 +584,13 @@ int SHIP::AdvancedExecute(dword dtime)
     }
     catch (int e)
     {
-        dword_1001E984->Log((void *)e);
-        dword_1001E984->Log((void *)"SHIP::AdvancedExecute(DWORD dtime)");
+        dword_1001E984->v01((void *)e);
+        dword_1001E984->v01((void *)"SHIP::AdvancedExecute(DWORD dtime)");
         throw 0;
     }
     catch (...)
     {
-        dword_1001E984->Log((void *)"SHIP::AdvancedExecute(DWORD dtime)");
+        dword_1001E984->v01((void *)"SHIP::AdvancedExecute(DWORD dtime)");
         throw;
     }
 }
@@ -843,14 +844,14 @@ int SHIP::CriticalHit(PLAYER * iam, PLAYER * enemy, CVECTOR pnt)
     }
     catch (int e)
     {
-        dword_1001E984->Log((void *)e);
-        dword_1001E984->Log(
+        dword_1001E984->v01((void *)e);
+        dword_1001E984->v01(
             (void *)"SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)");
         throw 0;
     }
     catch (...)
     {
-        dword_1001E984->Log(
+        dword_1001E984->v01(
             (void *)"SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)");
         throw;
     }

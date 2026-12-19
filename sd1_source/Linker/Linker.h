@@ -2,6 +2,7 @@
 #define _LINKER_H_
 
 #include "d_types.h"
+#include "vec3.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -11,17 +12,6 @@
 // Two classes, as in MODEL: the default base (the 9 Entity slots plus the two
 // value setters, object prefix 0x158) and the instance the factory returns
 // (overrides Init, Realize and ProcessMessage, object 0x178).
-struct LINKER_VEC3
-{
-    union
-    {
-        struct { float x; float y; float z; };
-        float f[3];
-        dword bits[3];
-    };
-};
-
-// The matrix the service returns from slot 0x54: a 3x3 at +0x54 (row stride
 // 0x10) and the translation at +0x84.
 struct LINKER_MATRIX
 {
@@ -79,8 +69,8 @@ public:
     float m_134;           // +0x134
     dword m_138;           // +0x138
     dword m_13C;           // +0x13C
-    LINKER_VEC3 m_pos;     // +0x140 .. +0x14B
-    LINKER_VEC3 m_dir;     // +0x14C .. +0x157
+    VEC3_UNION m_pos;     // +0x140 .. +0x14B
+    VEC3_UNION m_dir;     // +0x14C .. +0x157
 };
 
 class LINKER : public LINKER_BASE
@@ -95,7 +85,7 @@ public:
     dword m_158;           // +0x158
     long  m_15C;           // +0x15C
     dword m_160;           // +0x160
-    LINKER_VEC3 m_164;     // +0x164 .. +0x16F
+    VEC3_UNION m_164;     // +0x164 .. +0x16F
     void * m_170;          // +0x170
     SERVICE * m_174;       // +0x174
 };

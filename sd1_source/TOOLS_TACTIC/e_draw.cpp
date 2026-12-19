@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "face.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -81,8 +82,8 @@ void TACTIC::DrawShips()
             ++enemyCount;
     }
 
-    TACTIC_VERTEX shipQuad[6];
-    TACTIC_VERTEX marker[5];
+    TEXTURED_FACE shipQuad[6];
+    TEXTURED_FACE marker[5];
 
     for (int side = 0; side < 2; ++side)
     {
@@ -210,7 +211,7 @@ dword TACTIC::f4(dword, dword)
     m_service->s27(0x13, 2);
     m_service->s27(0x14, 2);
 
-    TACTIC_VERTEX q[5];
+    TEXTURED_FACE q[5];
     float arrB[4] = { 0.0f, 0.0f, 1.0f, 1.0f };
     float arrA[4] = { 0.0f, 1.0f, 1.0f, 0.0f };
     for (int i = 0; i < 4; ++i)
@@ -260,7 +261,7 @@ dword TACTIC::f4(dword, dword)
             m_sectors[gi].b = ((m_screen[gi].b - 0.5f) * g_mapScale) / factor + 0.5f;
         }
         m_service->s27(3, 3);
-        TACTIC_VERTEX * p = m_sectors;
+        TEXTURED_FACE * p = m_sectors;
         for (int gk = 0; gk < 64; ++gk)
         {
             m_service->s12(p, m_mapTexture);
@@ -272,7 +273,7 @@ dword TACTIC::f4(dword, dword)
     DrawShips();
     m_service->s27(0x1B, 0);
 
-    TACTIC_VERTEX border[6];
+    TEXTURED_FACE border[6];
     InitQuad(border, g_mapRect.left, g_mapRect.right,
              g_mapRect.bottom, g_mapRect.top);
     m_service->s12(&border[0], g_compassTexture);

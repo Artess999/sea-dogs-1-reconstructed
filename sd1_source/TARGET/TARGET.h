@@ -6,6 +6,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include "d_types.h"
+#include "game_data.h"
+#include "face.h"
+#include "idf.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -15,11 +18,7 @@
 // Engine interfaces used by this module.
 // ---------------------------------------------------------------------------
 
-struct TARGET_GAMEINFO
-{
-    byte unk_00[0x74];      // +0x00 .. +0x73
-    char name[1];           // +0x74 language token
-};
+
 
 struct TARGET_VIEW
 {
@@ -77,27 +76,14 @@ public:
 // ---------------------------------------------------------------------------
 // Faces, quads and the 0xF8 panel helper.
 // ---------------------------------------------------------------------------
-
-struct TARGET_FACE
-{
-    float x;        // +0x00
-    float y;        // +0x04
-    float u;        // +0x08
-    float v;        // +0x0C
-    dword color;    // +0x10
-    dword back;     // +0x14
-    float a;        // +0x18
-    float b;        // +0x1C
-};
-
 struct TARGET_QUAD
 {
-    TARGET_FACE face[6];    // +0x00 .. +0xBF
+    TEXTURED_FACE face[6];    // +0x00 .. +0xBF
 
     void Setup(float left, float right, float bottom, float top);
 };
 
-void __fastcall SetupFace(TARGET_FACE * face, int color, float x, float y,
+void __fastcall SetupFace(TEXTURED_FACE * face, int color, float x, float y,
                           float u, float v, float a, float b, int back);
 
 // The textured panel: owner, six faces, texture handle and three rects.
@@ -112,7 +98,7 @@ public:
     void Draw();
 
     TARGET_SERVICE *m_owner;     // +0x000
-    TARGET_FACE m_face[6];       // +0x004 .. +0x0C3
+    TEXTURED_FACE m_face[6];       // +0x004 .. +0x0C3
     long m_handle;               // +0x0C4
     RECT m_rectA;                // +0x0C8
     RECT m_rectB;                // +0x0D8
@@ -250,19 +236,6 @@ public:
 };
 
 // Binary IDF reader, identical to the ISLAND-family layout (0x222C0 bytes).
-struct TARGET_FIELD
-{
-    dword unk_00;           // +0x00
-    char  name[0x40];       // +0x04 .. +0x43
-    char  value[0x40];      // +0x44 .. +0x83
-};
-
-struct TARGET_CACHE_ENTRY
-{
-    dword fieldCount;       // +0x00
-    TARGET_FIELD fields[32];// +0x04 .. +0x1083
-};
-
 class TARGET_IDF
 {
 public:
@@ -279,12 +252,12 @@ public:
     int   m_recordCount;                // +0x0008
     dword m_header2;                    // +0x000C
     dword m_fieldCount;                 // +0x0010
-    TARGET_FIELD m_fields[32];          // +0x0014 .. +0x1093
+    IDF_FIELD m_fields[32];          // +0x0014 .. +0x1093
     dword m_cacheEnabled;               // +0x1094
     int   m_cacheCount;                 // +0x1098
     int   m_cacheNext;                  // +0x109C
     dword m_cacheIds[32];               // +0x10A0 .. +0x111F
-    TARGET_CACHE_ENTRY m_cache[32];     // +0x1120 .. +0x2219F
+    IDF_CACHE_ENTRY m_cache[32];     // +0x1120 .. +0x2219F
     HANDLE m_hFile;                     // +0x221A0
     dword m_currentRecord;              // +0x221A4
     dword unk_221A8;                    // +0x221A8
@@ -324,71 +297,17 @@ struct TARGET_SHIP
     int   m_weaponType;     // +0x0DC
 };
 
-struct TARGET_CANNON
-{
-    char  m_name[0x40];     // +0x000
-    int   m_firerange;      // +0x040
-    float m_damage;         // +0x044
-    int   m_reloadtime;     // +0x048
-    int   m_weight;         // +0x04C
-    int   m_price;          // +0x050
-    int   m_54;             // +0x054
-    int   m_params[5];      // +0x058 .. +0x06B
-    char  m_filename[0x40]; // +0x06C .. +0x0AB
-};
 
-struct TARGET_NATION
-{
-    char  m_name[0x40];     // +0x000
-    char  m_filename[0x40]; // +0x040
-    char  m_text[0x40];     // +0x080
-    char  m_music[0x4C];    // +0x0C0 .. +0x10B
-};
 
-struct TARGET_ISLAND
-{
-    char  m_00[0x40];       // +0x000 (class, then the loaded .nme string)
-    char  m_40[0x40];       // +0x040 (name / file base)
-    char  m_80[0x40];       // +0x080 (town)
-    char  m_C0[0x40];       // +0x0C0 (trade name)
-    int   m_nation;         // +0x100
-    int   m_mapCell;        // +0x104
-    int   m_type[3];        // +0x108 .. +0x113
-    int   m_114;            // +0x114
-    int   m_118;            // +0x118
-};
 
-struct TARGET_OFFICER
-{
-    char  m_name[0x40];         // +0x000
-    int   m_class;              // +0x040
-    int   m_shipclass;          // +0x044
-    int   m_gradation;          // +0x048
-    int   m_min;                // +0x04C
-    int   m_max;                // +0x050
-    char  m_text[0x40];         // +0x054
-    char  m_noExitsText[0x40];  // +0x094
-    char  m_filename[0x40];     // +0x0D4
-    int   m_salary;             // +0x114
-};
 
-struct TARGET_ITEM
-{
-    char  m_name[0x40];     // +0x000
-    dword m_40;             // +0x040
-    char  m_filename[0x40]; // +0x044
-    char  m_description[0x40]; // +0x084
-};
 
-struct TARGET_SKILL
-{
-    char  m_name[0x40];     // +0x000
-    int   m_upgradePerPoint; // +0x040
-    char  m_filename[0x40]; // +0x044
-    int   m_minValue;       // +0x084
-    int   m_maxValue;       // +0x088
-    char  m_text[0x40];     // +0x08C
-};
+
+
+
+
+
+
 
 class TARGET_DATA
 {
@@ -421,19 +340,19 @@ public:
     int   m_maxShipClass;           // +0x25AC4
     byte  unk_25AC8[0x5C];          // +0x25AC8 .. +0x25B23
     dword m_25B24;                  // +0x25B24
-    TARGET_CANNON m_cannons[32];    // +0x25B28 .. +0x270A7
+    GAME_CANNON m_cannons[32];    // +0x25B28 .. +0x270A7
     int   m_cannonCount;            // +0x270A8
-    TARGET_NATION m_nations[5];     // +0x270AC .. +0x275E7
+    GAME_NATION m_nations[5];     // +0x270AC .. +0x275E7
     int   m_nationCount;            // +0x275E8
-    TARGET_ISLAND m_islands[48];    // +0x275EC .. +0x2AB2B
+    GAME_ISLAND_VIEW m_islands[48];    // +0x275EC .. +0x2AB2B
     int   m_islandCount;            // +0x2AB2C
     dword unk_2AB30;                // +0x2AB30
     dword unk_2AB34;                // +0x2AB34
-    TARGET_OFFICER m_officers[16];  // +0x2AB38 .. +0x2BCB7
+    GAME_OFFICER m_officers[16];  // +0x2AB38 .. +0x2BCB7
     int   m_officerCount;           // +0x2BCB8
-    TARGET_ITEM m_items[128];       // +0x2BCBC .. +0x31EBB
+    GAME_ITEM m_items[128];       // +0x2BCBC .. +0x31EBB
     int   m_itemCount;              // +0x31EBC
-    TARGET_SKILL m_skills[32];      // +0x31EC0 .. +0x3383F
+    GAME_SKILL m_skills[32];      // +0x31EC0 .. +0x3383F
     int   m_skillCount;             // +0x33840
     char  m_scratch[0x44];          // +0x33844 .. +0x33887
 };
@@ -442,7 +361,7 @@ public:
 struct TARGET_DEFAULT
 {
     char m_iniDefault[0xD0];        // +0x000 .. +0x0CF
-    TARGET_FACE m_faces[16];        // +0x0D0 .. +0x2CF
+    TEXTURED_FACE m_faces[16];        // +0x0D0 .. +0x2CF
     byte m_tail[0x60];              // +0x2D0 .. +0x32F
 };
 

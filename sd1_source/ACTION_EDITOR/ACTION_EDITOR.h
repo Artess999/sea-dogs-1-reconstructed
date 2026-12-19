@@ -3,6 +3,7 @@
 
 #include <windows.h>
 #include "d_types.h"
+#include "idf.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -39,12 +40,7 @@ struct ACTION_MESSAGE_STRING
 };
 
 // 0x393 edit-string payload: length at +0x10 and text at +0x14.
-struct ACTION_MESSAGE_EDIT
-{
-    MESSAGE_HEAD head;      // +0x00 .. +0x0F
-    dword length;           // +0x10
-    char  text[1];          // +0x14
-};
+
 
 // 0x1F40 payload: a dword followed by the 0x48-byte area block at +0x14.
 struct ACTION_MESSAGE_AREA
@@ -89,20 +85,6 @@ public:
 };
 
 // Binary IDF field and cached record layout shared by the items/goods reader.
-struct ACTION_IDF_FIELD
-{
-    dword unk_00;                   // +0x00
-    char  name[0x40];               // +0x04 .. +0x43
-    char  value[0x40];              // +0x44 .. +0x83
-};
-
-struct ACTION_IDF_CACHE
-{
-    dword fieldCount;               // +0x00
-    ACTION_IDF_FIELD fields[32];    // +0x04 .. +0x1083
-};
-
-// 0x222C0-byte binary IDF reader used for items.idf and goods.idf.
 class ACTION_IDF
 {
 public:
@@ -119,12 +101,12 @@ public:
     int   m_recordCount;            // +0x008
     dword m_header2;                // +0x00C
     dword m_fieldCount;             // +0x010
-    ACTION_IDF_FIELD m_fields[32];  // +0x014 .. +0x1093
+    IDF_FIELD m_fields[32];  // +0x014 .. +0x1093
     dword m_cacheEnabled;           // +0x1094
     int   m_cacheCount;             // +0x1098
     int   m_cacheNext;              // +0x109C
     dword m_cacheIds[32];           // +0x10A0 .. +0x111F
-    ACTION_IDF_CACHE m_cache[32];   // +0x1120 .. +0x2219F
+    IDF_CACHE_ENTRY m_cache[32];   // +0x1120 .. +0x2219F
     HANDLE m_hFile;                 // +0x221A0
     dword m_currentRecord;          // +0x221A4
     dword m_221A8;                  // +0x221A8

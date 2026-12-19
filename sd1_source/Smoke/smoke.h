@@ -2,6 +2,7 @@
 #define _SMOKE_H_
 
 #include "d_types.h"
+#include "face.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -70,19 +71,6 @@ public:
 };
 
 // One vertex of the 32-byte face record SERVICE::v10 draws.
-struct SMOKE_FACE
-{
-    float x;        // +0x00
-    float y;        // +0x04
-    float z;        // +0x08
-    float u;        // +0x0C
-    dword color;    // +0x10
-    dword back;     // +0x14
-    float tw;       // +0x18
-    float th;       // +0x1C
-};
-
-// The shared 0x158 base prefix of the Smoke entity family.
 class SMOKE_BASE : public Entity
 {
 public:
@@ -140,7 +128,7 @@ public:
     SMOKE_TIME m_duration;      // +0x008
     float m_invDuration;        // +0x00C
     float m_phase[4];           // +0x010 .. +0x01F
-    SMOKE_FACE m_faces[16];     // +0x020 .. +0x21F
+    TEXTURED_VERTEX3 m_faces[16];     // +0x020 .. +0x21F
     float m_220;                // +0x220
     float m_224;                // +0x224
     long  m_flags;              // +0x228

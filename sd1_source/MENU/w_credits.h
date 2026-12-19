@@ -2,6 +2,7 @@
 #define _MENU_W_CREDITS_H_
 
 #include "MENU.h"
+#include "ui_types.h"
 
 // ---------------------------------------------------------------------------
 // Engine-owned key binding table (dword_1001DB58).
@@ -42,7 +43,7 @@ public:
     virtual int Update();                       // slot 4  0x100014A0
     virtual int MouseMove(int a2);              // slot 5  0x10001500
     virtual int Input(int a2, int a3, int a4);  // slot 6  0x10001670
-    MENU_UI_FORMAT m_lines[0x200];      // +0x060 .. +0x2E85F line descriptors
+    UI_FORMAT m_lines[0x200];      // +0x060 .. +0x2E85F line descriptors
     MENU_UI_SLOT m_buttonSlots[10];     // +0x2E860 .. +0x2FA7F ([0] exit button)
     MENU_UI_SLOT m_titles[0x40];        // +0x2FA80 .. +0x36E7F title descriptors
     Menu2D * m_2d;                      // +0x36E80 overlay manager

@@ -4,25 +4,14 @@
 #include <windows.h>
 #include <stdlib.h>
 #include "d_types.h"
+#include "face.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
 #include "log.h"
 
 // One vertex of the triangle mesh the stain is painted on (0x28 bytes).
-struct Vertex3DF
-{
-    float x;        // +0x00
-    float y;        // +0x04
-    float z;        // +0x08
-    float u;        // +0x0C
-    float v;        // +0x10
-    float unk_14;   // +0x14
-    float unk_18;   // +0x18
-    float nx;       // +0x1C
-    float ny;       // +0x20
-    float nz;       // +0x24
-};
+
 
 // One output vertex of the stain geometry (0x28 bytes).
 struct TSET_VERTEX
@@ -208,7 +197,7 @@ public:
     virtual void s18();                 // +0x48
     virtual void s19();                 // +0x4C
     virtual void s20();                 // +0x50
-    virtual DAMAGE_SEGMENT * s21(Vertex3DF ** vertices, word ** indices,
+    virtual DAMAGE_SEGMENT * s21(MESH_VERTEX ** vertices, word ** indices,
                                  long geoID, dword index); // +0x54
     virtual void s22();                 // +0x58
     virtual void s23();                 // +0x5C
@@ -276,7 +265,7 @@ public:
     int  FindFreeStain();
     void RestoreStain(long geoID, dword state);
     void MoveByNormal(UINT iTrg);
-    void CopyVertex(TSET_VERTEX & vd, Vertex3DF & vs);
+    void CopyVertex(TSET_VERTEX & vd, MESH_VERTEX & vs);
 
     static dword __fastcall CodeDamageState(int trg, float tx, float ty);
     static bool __fastcall DecodeDamageState(dword data, int & trg, float & tx,

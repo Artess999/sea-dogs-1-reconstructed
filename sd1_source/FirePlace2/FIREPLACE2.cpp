@@ -1,4 +1,7 @@
 #include <windows.h>
+#include "engine_views.h"
+#include "face.h"
+#include "vec3.h"
 #include <math.h>
 #include <stdlib.h>
 #include "FIREPLACE2.h"
@@ -129,7 +132,7 @@ dword FIREPLACE2::f4(dword a, dword b)
             m_188 = 0.0f;
     }
 
-    FIREPLACE2_VEC3 pos;
+    VEC3_UNION pos;
     pos.x = m_pos.x;
     pos.y = m_pos.y;
     pos.z = m_pos.z;
@@ -143,7 +146,7 @@ dword FIREPLACE2::f4(dword a, dword b)
     m_renderer->v27(0x14, 2);
     m_renderer->v27(0x0E, 0);
 
-    FIREPLACE2_FACE face[3];
+    TEXTURED_VERTEX3 face[3];
     float d = m_18C * -0.5f;
 
     face[0].x = d * ca + pos.x;
@@ -204,7 +207,7 @@ dword FIREPLACE2::ProcessMessage(MESSAGE * message)
     MESSAGE_HEAD head = message->head;
     FIREPLACE2_MESSAGE_CURSOR cursor;
     cursor.words = &message->reserved;
-    FIREPLACE2_VEC3 colour;
+    VEC3_UNION colour;
     float px, py, pz;
 
     if (head.type == 0x0D)
@@ -247,7 +250,7 @@ dword FIREPLACE2::ProcessMessage(MESSAGE * message)
         if (m_168 >= 0)
         {
             float pz2 = pz + 0.7f;
-            FIREPLACE2_NODE * node = (FIREPLACE2_NODE *)m_renderer->v40((dword)m_168);
+            RENDER_NODE_UNION * node = (RENDER_NODE_UNION *)m_renderer->v40((dword)m_168);
 
             node->m_kind = 2;
             m_194 = node;

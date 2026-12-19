@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "engine_views.h"
 #include <string.h>
 #include "NAVIGATOR.h"
 
@@ -50,7 +51,7 @@ dword NAVIGATOR_BASE::Set6(float v0, float v1, float v2, float v3, float v4,
     return 1;
 }
 
-dword NAVIGATOR_KEYTABLE::Find(dword a, dword b)
+dword KEY_TABLE::Find(dword a, dword b)
 {
     for (int i = 0; i < 96; ++i)
     {

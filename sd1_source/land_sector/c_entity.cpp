@@ -1,4 +1,6 @@
 #include <windows.h>
+#include "game_data.h"
+#include "log.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -79,7 +81,7 @@ dword LAND_SECTOR::Init(void * api)
         m_5408 = 0;
         m_5818 = 0;
 
-        LAND_GAMEINFO * info = (LAND_GAMEINFO *)m_api->v31();
+        GAME_INFO * info = (GAME_INFO *)m_api->v31();
         if (!info)
             return 0;
 

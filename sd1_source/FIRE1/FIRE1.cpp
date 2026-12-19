@@ -1,4 +1,7 @@
 #include <windows.h>
+#include "engine_views.h"
+#include "face.h"
+#include "vec3.h"
 #include <math.h>
 #include <stdlib.h>
 #include "FIRE1.h"
@@ -116,7 +119,7 @@ dword FIRE1::f4(dword a, dword b)
             m_180 = 0.0f;
     }
 
-    FIRE1_VEC3 pos;
+    VEC3_UNION pos;
     pos.x = m_pos.x;
     pos.y = m_pos.y;
     pos.z = m_pos.z;
@@ -127,7 +130,7 @@ dword FIRE1::f4(dword a, dword b)
     m_renderer->v27(0x14, 2);
     m_renderer->v27(0x0E, 0);
 
-    FIRE1_FACE face[3];
+    TEXTURED_VERTEX3 face[3];
 
     face[0].x = pos.x;
     face[0].y = pos.y + m_184;
@@ -197,7 +200,7 @@ dword FIRE1::ProcessMessage(MESSAGE * message)
     if (!message)
         return (dword)-1;
 
-    FIRE1_VEC3 pos;
+    VEC3_UNION pos;
     FIRE1_MESSAGE_CURSOR cursor;
     MESSAGE_HEAD head = message->head;
 
@@ -228,7 +231,7 @@ dword FIRE1::ProcessMessage(MESSAGE * message)
         pos.y = py;
         pos.z = pz;
 
-        FIRE1_VEC3 colour;
+        VEC3_UNION colour;
         colour.x = 1.0f;
         colour.y = 1.0f;
         colour.z = 1.0f;
@@ -245,7 +248,7 @@ dword FIRE1::ProcessMessage(MESSAGE * message)
         m_164 = (long)m_renderer->v38();
         if (m_164 >= 0)
         {
-            FIRE1_NODE * node = (FIRE1_NODE *)m_renderer->v40((dword)m_164);
+            RENDER_NODE_UNION * node = (RENDER_NODE_UNION *)m_renderer->v40((dword)m_164);
 
             node->m_kind = 1;
             node->pos = pos;
@@ -261,7 +264,7 @@ dword FIRE1::ProcessMessage(MESSAGE * message)
         if (m_168 >= 0)
         {
             pos.z += 0.7f;
-            FIRE1_NODE * node = (FIRE1_NODE *)m_renderer->v40((dword)m_168);
+            RENDER_NODE_UNION * node = (RENDER_NODE_UNION *)m_renderer->v40((dword)m_168);
 
             m_190 = node;
             node->m_kind = 2;

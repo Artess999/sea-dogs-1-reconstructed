@@ -6,6 +6,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include "d_types.h"
+#include "face.h"
+#include "idf.h"
+#include "log.h"
 #include "entity.h"
 #include "message.h"
 #include "service.h"
@@ -15,12 +18,7 @@
 // Engine interfaces used by SQUAD_CONTROL.
 // ---------------------------------------------------------------------------
 
-class SQC_LOG
-{
-public:
-    virtual void v00();
-    virtual void v01(void * arg);
-};
+
 
 struct SQC_ICON_BAR
 {
@@ -83,20 +81,6 @@ public:
 // ---------------------------------------------------------------------------
 // Geometry / face helpers.
 // ---------------------------------------------------------------------------
-
-struct SQC_FACE
-{
-    float x;        // +0x00
-    float y;        // +0x04
-    float u;        // +0x08
-    float v;        // +0x0C
-    dword color;    // +0x10
-    dword back;     // +0x14
-    float a;        // +0x18
-    float b;        // +0x1C
-};
-
-// A small two-triangle textured quad (0xF8 bytes).
 class SQC_QUAD
 {
 public:
@@ -109,7 +93,7 @@ public:
     void Draw();
 
     SERVICE *m_service;         // +0x00
-    SQC_FACE m_faces[6];        // +0x04 .. +0xC3
+    TEXTURED_FACE m_faces[6];        // +0x04 .. +0xC3
     int m_texture;              // +0xC4
     RECT m_rect;                // +0xC8 .. +0xD7
     RECT m_texRect;             // +0xD8 .. +0xE7
@@ -144,7 +128,7 @@ public:
     dword m_flashOn;            // +0x004
     dword m_healthChecks;       // +0x008
     dword m_flashTimer;         // +0x00C
-    SQC_FACE m_faces[12];       // +0x010 .. +0x18F
+    TEXTURED_FACE m_faces[12];       // +0x010 .. +0x18F
     int m_texNormal;            // +0x190
     int m_texDisabled;          // +0x194
     RECT m_rect;                // +0x198 .. +0x1A7
@@ -355,20 +339,6 @@ public:
     char m_iniPath[0x100];      // +0x500 .. +0x5FF
     char m_language[0x100];     // +0x600 .. +0x6FF
 };
-
-struct SQC_IDF_FIELD
-{
-    dword unk_00;               // +0x00
-    char  name[0x40];           // +0x04 .. +0x43
-    char  value[0x40];          // +0x44 .. +0x83
-};
-
-struct SQC_IDF_CACHE
-{
-    dword fieldCount;               // +0x00
-    SQC_IDF_FIELD fields[32];       // +0x04 .. +0x1083
-};
-
 class SQC_IDF
 {
 public:
@@ -387,12 +357,12 @@ public:
     int   m_recordCount;                // +0x0008
     dword m_header2;                    // +0x000C
     dword m_fieldCount;                 // +0x0010
-    SQC_IDF_FIELD m_fields[32];         // +0x0014 .. +0x1093
+    IDF_FIELD m_fields[32];         // +0x0014 .. +0x1093
     dword m_cacheEnabled;               // +0x1094
     int   m_cacheCount;                 // +0x1098
     int   m_cacheNext;                  // +0x109C
     dword m_cacheIds[32];               // +0x10A0 .. +0x111F
-    SQC_IDF_CACHE m_cache[32];          // +0x1120 .. +0x2219F
+    IDF_CACHE_ENTRY m_cache[32];          // +0x1120 .. +0x2219F
     HANDLE m_hFile;                     // +0x221A0
     dword m_currentRecord;              // +0x221A4
     dword unk_221A8;                    // +0x221A8

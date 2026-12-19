@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "api2d.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdarg.h>
@@ -11,7 +12,7 @@
 // tail that holds glyphs 251..255 of the last entry and the font count.
 // ---------------------------------------------------------------------------
 
-MenuFont::MenuFont(VAPI * api, MenuAPI2D *)
+MenuFont::MenuFont(VAPI * api, API2D *)
 {
     RECT rc;
     rc.left = 0;
@@ -20,7 +21,7 @@ MenuFont::MenuFont(VAPI * api, MenuAPI2D *)
     rc.bottom = 5;
 
     m_api = api;
-    m_api2d = reinterpret_cast<MenuAPI2D *>(api->v59(api->v50(), 1));
+    m_api2d = reinterpret_cast<API2D *>(api->v59(api->v50(), 1));
     if (m_api && m_api2d)
     {
         m_path = new MenuPath(aFontsIni, aResourceIni_1,

@@ -1,4 +1,6 @@
 #include <windows.h>
+#include "message.h"
+#include "game_data.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -87,7 +89,7 @@ dword ISLAND::Init(void * api)
         return 0;
 
     m_path = new ISLAND_PATH(&g_default[20], &g_default[16],
-                             ((ISLAND_GAMEINFO *)info)->name);
+                             ((GAME_INFO *)info)->name);
     return m_path != 0;
 }
 
@@ -163,7 +165,7 @@ dword ISLAND::ProcessMessage(MESSAGE * message)
     }
     case 14:
     {
-        ISLAND_MESSAGE_14 * msg = (ISLAND_MESSAGE_14 *)message;
+        MESSAGE_EDIT * msg = (MESSAGE_EDIT *)message;
         memset(m_modelsID, 0, 0x104);
         memcpy(m_modelsID, msg->text, msg->length);
         m_384 = 0;

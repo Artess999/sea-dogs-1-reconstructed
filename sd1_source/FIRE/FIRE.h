@@ -2,6 +2,7 @@
 #define _FIRE_H_
 
 #include "d_types.h"
+#include "vec3.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -22,25 +23,14 @@ union FIRE_MESSAGE_CURSOR
 // 50-entry emitter array at +0x170 (stride 0x24), the api at +0x878 and the
 // service at +0x87C. The factory takes no argument (the export is
 // ?CreateEntity@@YAPAVEntity@@XZ, not the PAD form the other modules use).
-struct FIRE_VEC3
-{
-    union
-    {
-        struct { float x; float y; float z; };
-        float f[3];
-        dword bits[3];
-    };
-};
-
-// One emitter (0x24 bytes): position, the life limit/counter, the ratio the
 // draw and update passes test (below 1.0 means alive) and the velocity.
 struct FIRE_PARTICLE
 {
-    FIRE_VEC3 pos;     // +0x00 .. +0x0B
+    VEC3_UNION pos;     // +0x00 .. +0x0B
     dword limit;       // +0x0C (init 1)
     dword counter;     // +0x10 (init 2, zeroed on spawn)
     float ratio;       // +0x14 (init 2.0f, zeroed on spawn)
-    FIRE_VEC3 vel;     // +0x18 .. +0x23
+    VEC3_UNION vel;     // +0x18 .. +0x23
 };
 
 // The engine node a fire is attached to: the angles at +0x104 and the
@@ -86,8 +76,8 @@ public:
     float m_134;           // +0x134
     dword m_138;           // +0x138
     dword m_13C;           // +0x13C
-    FIRE_VEC3 m_pos;       // +0x140 .. +0x14B
-    FIRE_VEC3 m_dir;       // +0x14C .. +0x157
+    VEC3_UNION m_pos;       // +0x140 .. +0x14B
+    VEC3_UNION m_dir;       // +0x14C .. +0x157
 };
 
 class FIRE : public FIRE_BASE

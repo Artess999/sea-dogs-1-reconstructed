@@ -6,6 +6,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include "d_types.h"
+#include "game_data.h"
+#include "idf.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -24,20 +26,6 @@
 
 // One field of an IDF record (132 bytes): a leading dword, 64-byte name,
 // 64-byte value.
-struct FANTOMS_IDF_FIELD
-{
-    dword unk_00;           // +0x00
-    char  name[0x40];       // +0x04
-    char  value[0x40];      // +0x44
-};
-
-struct FANTOMS_IDF_CACHE_ENTRY
-{
-    dword                 fieldCount;                  // +0x00
-    FANTOMS_IDF_FIELD     fields[FANTOMS_IDF_MAX_FIELDS]; // +0x04
-};
-
-// The binary IDF record reader shared with twn_fontoms (0x222C0 bytes).
 class IDF
 {
 public:
@@ -54,12 +42,12 @@ public:
     int   m_recordCount;    // +0x0008
     dword m_header2;        // +0x000C
     dword m_fieldCount;     // +0x0010
-    FANTOMS_IDF_FIELD m_fields[FANTOMS_IDF_MAX_FIELDS]; // +0x0014
+    IDF_FIELD m_fields[FANTOMS_IDF_MAX_FIELDS]; // +0x0014
     dword m_cacheEnabled;   // +0x1094
     int   m_cacheCount;     // +0x1098
     int   m_cacheNext;      // +0x109C
     dword m_cacheIds[FANTOMS_IDF_CACHE_SIZE];           // +0x10A0
-    FANTOMS_IDF_CACHE_ENTRY m_cache[FANTOMS_IDF_CACHE_SIZE]; // +0x1120
+    IDF_CACHE_ENTRY m_cache[FANTOMS_IDF_CACHE_SIZE]; // +0x1120
     HANDLE m_hFile;         // +0x221A0
     dword m_currentRecord;  // +0x221A4
     dword unk_221A8;        // +0x221A8
@@ -151,15 +139,7 @@ struct FANTOMS_ITEM_RECORD
     char  description[0x40];    // +0x84
 };
 
-struct FANTOMS_SKILL_RECORD
-{
-    char  name[0x40];           // +0x00
-    int   upgradePerPoint;      // +0x40
-    char  filename[0x40];       // +0x44
-    int   minValue;             // +0x84
-    int   maxValue;             // +0x88
-    char  text[0x40];           // +0x8C
-};
+
 
 struct FANTOMS_NAME_ROW
 {
@@ -211,7 +191,7 @@ public:
     int m_officerCount;                                         // +0x2BCB8
     FANTOMS_ITEM_RECORD m_items[FANTOMS_ITEM_LIMIT];            // +0x2BCBC
     int m_itemCount;                                            // +0x31EBC
-    FANTOMS_SKILL_RECORD m_skills[FANTOMS_SKILL_LIMIT];         // +0x31EC0
+    GAME_SKILL_RECORD m_skills[FANTOMS_SKILL_LIMIT];         // +0x31EC0
     int m_skillCount;                                           // +0x33840
     char m_scratch[0x40];                                       // +0x33844
     FANTOMS_NAME_ROW m_names[FANTOMS_NATION_LIMIT][FANTOMS_NAME_ROWS]; // +0x33884

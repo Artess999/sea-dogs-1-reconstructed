@@ -2,6 +2,8 @@
 #define _RAIN_H_
 
 #include "d_types.h"
+#include "engine_views.h"
+#include "vec3.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -10,14 +12,6 @@
 // Rain.dll: falling rain drops with a splash ring on the sea surface.
 // The object is 0x60D4 bytes: the standard 0x158 entity base, the two texture
 // handles, the drop and splash pools, and the view/service pointers.
-
-struct RAIN_VEC3
-{
-    float x;                // +0x00
-    float y;                // +0x04
-    float z;                // +0x08
-};
-
 struct RAIN_DROP
 {
     float x;                // +0x00
@@ -36,7 +30,7 @@ struct RAIN_SPLASH
 // One billboard vertex submitted through the mesh descriptor.
 struct RAIN_VERTEX
 {
-    RAIN_VEC3 pos;          // +0x00 .. +0x08
+    VEC3 pos;          // +0x00 .. +0x08
     float pad0;             // +0x0C
     float pad1;             // +0x10
     float pad2;             // +0x14
@@ -67,28 +61,13 @@ struct RAIN_MESH
 
 // The "sea" interface reached through VAPI v40(v42("sea", 0)): slot 0x2C
 // returns the water height at (x, z).
-class RAIN_SEA
-{
-public:
-    virtual void s00();
-    virtual void s01();
-    virtual void s02();
-    virtual void s03();
-    virtual void s04();
-    virtual void s05();
-    virtual void s06();
-    virtual void s07();
-    virtual void s08();
-    virtual void s09();
-    virtual void s10();
-    virtual float GetHeight(float x, float z);
-};
+
 
 // View/camera descriptor returned by VAPI v75(0): camera position at +0x18.
 struct RAIN_VIEW
 {
     char  pad[0x18];        // +0x00 .. +0x17
-    RAIN_VEC3 pos;          // +0x18 .. +0x23
+    VEC3 pos;          // +0x18 .. +0x23
 };
 
 // The 0x158 base prefix shared with the other effect entities.
@@ -154,7 +133,7 @@ public:
     RAIN_VIEW *m_view;      // +0x60B8
     long  m_handle;         // +0x60BC (sound handle, ctor -1)
     float m_60C0;           // +0x60C0 (ctor 1.0f)
-    RAIN_SEA *m_sea;        // +0x60C4
+    SEA_HEIGHT_API *m_sea;        // +0x60C4
     VAPI  *m_api;           // +0x60C8
     SERVICE *m_service;     // +0x60CC (context 2)
     SERVICE *m_sound;       // +0x60D0 (context 3)

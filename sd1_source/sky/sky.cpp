@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "vec3.h"
 #include <stdlib.h>
 #include <math.h>
 #include "sky.h"
@@ -34,7 +35,7 @@ SKY::SKY()
     m_A0 = 0.0f;
     m_A4 = 1.0f;
 
-    SKY_VEC3 light = { 0.0f, 0.0f, 1.0f };
+    VEC3 light = { 0.0f, 0.0f, 1.0f };
     m_light = light;
 
     m_88 = 0.0f;
@@ -100,7 +101,7 @@ dword SKY::f4(dword a, dword b)
     SKY_VIEWBUF viewbuf;
     m_service->v28(0x17, viewbuf.d);
 
-    SKY_VEC3 camPos;
+    VEC3 camPos;
     SKY_VIEW * view = (SKY_VIEW *)((VAPI *)m_api)->v75(0);
     if (view)
     {

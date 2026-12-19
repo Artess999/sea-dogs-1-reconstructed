@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "api2d.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -65,7 +66,7 @@ CControl::~CControl()
 }
 
 // 0x1000EE00
-CButton::CButton(STATUS_API2D * api2d)
+CButton::CButton(API2D * api2d)
 {
     m_api2d_04 = api2d;
     m_18C = 0;

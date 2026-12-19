@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "face.h"
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
@@ -7,7 +8,7 @@
 ALPHABLENDER_SERVICE *g_service = 0;
 
 static __inline void CopyRecordVertex(ALPHABLENDER_RECORD_VERTEX *dst,
-                                      const ALPHABLENDER_VERTEX_SOURCE *src)
+                                      const MESH_VERTEX *src)
 {
     dst->unk_20 = src->unk_14;
     dst->unk_24 = src->unk_18;
@@ -102,15 +103,15 @@ void ALPHABLENDER_ITEM::AddSegment(dword geoID, dword index, char checkGeometry)
         {
             CopyRecordVertex(
                 &m_records[m_count + i].m_vertex[0],
-                &((ALPHABLENDER_VERTEX_SOURCE *)vertices)
+                &((MESH_VERTEX *)vertices)
                      [((word *)indices)[3 * i + 0]]);
             CopyRecordVertex(
                 &m_records[m_count + i].m_vertex[1],
-                &((ALPHABLENDER_VERTEX_SOURCE *)vertices)
+                &((MESH_VERTEX *)vertices)
                      [((word *)indices)[3 * i + 1]]);
             CopyRecordVertex(
                 &m_records[m_count + i].m_vertex[2],
-                &((ALPHABLENDER_VERTEX_SOURCE *)vertices)
+                &((MESH_VERTEX *)vertices)
                      [((word *)indices)[3 * i + 2]]);
 
             memcpy(&m_records[m_count + i].m_origin[0],

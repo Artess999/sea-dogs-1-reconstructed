@@ -1,4 +1,5 @@
 #include "MENU_world.h"
+#include "game_data.h"
 
 static __inline void SetString(char * dst, const char * src)
 {
@@ -34,7 +35,7 @@ int MenuWorld::LoadShips()
     memset(m_ships, 0, sizeof(m_ships));
     while (1)
     {
-        MENU_SHIP_RECORD * r = &m_ships[m_shipCount];
+        GAME_SHIP_RECORD * r = &m_ships[m_shipCount];
         if (!m_idf.GetField(m_shipCount, aClass))
             break;
         sscanf(GetField(m_shipCount, aClass_0), aD_22, &r->shipClass);
@@ -81,7 +82,7 @@ int MenuWorld::LoadCannons()
     m_cannonCount = 0;
     while (1)
     {
-        MENU_CANNON_RECORD * r = &m_cannons[m_cannonCount];
+        GAME_CANNON_RECORD * r = &m_cannons[m_cannonCount];
         const char * name = m_idf.GetField(m_cannonCount, aName_0);
         if (!name)
         {
@@ -110,7 +111,7 @@ int MenuWorld::LoadNations()
     m_nationCount = 0;
     while (1)
     {
-        MENU_NATION_RECORD * r = &m_nations[m_nationCount];
+        GAME_NATION_RECORD * r = &m_nations[m_nationCount];
         const char * name = m_idf.GetField(m_nationCount, aName_1);
         if (!name || !strlen(name))
         {
@@ -132,7 +133,7 @@ int MenuWorld::LoadOfficers()
     m_officerCount = 0;
     while (1)
     {
-        MENU_OFFICER_RECORD * r = &m_officers[m_officerCount];
+        GAME_OFFICER_RECORD * r = &m_officers[m_officerCount];
         memset(r, 0, sizeof(*r));
         const char * name = m_idf.GetField(m_officerCount, aName_2);
         if (!name)
@@ -165,7 +166,7 @@ int MenuWorld::LoadItems()
         const char * name = m_idf.GetField(index, aName_3);
         if (!name)
             break;
-        MENU_ITEM_RECORD * r = &m_items[index];
+        GAME_ITEM_RECORD * r = &m_items[index];
         SetString(r->name, name);
         sscanf(GetField(index, aFilename_4), aS_8, r->filename);
         sscanf(GetField(index, aDescription), aS_9, r->description);
@@ -200,7 +201,7 @@ int MenuWorld::LoadSkills()
         const char * name = m_idf.GetField(index, aName_4);
         if (!name)
             break;
-        MENU_SKILL_RECORD * r = &m_skills[index];
+        GAME_SKILL_RECORD * r = &m_skills[index];
         SetString(r->name, name);
         sscanf(GetField(index, aFilename_5), aS_10, r->filename);
         sscanf(GetField(index, aUpgradePerPoin), aD_43,
@@ -227,7 +228,7 @@ int MenuWorld::LoadIslands()
         const char * name = m_idf.GetField(index, aName_5);
         if (!name)
             break;
-        MENU_ISLAND_RECORD * r = &m_islands[index];
+        GAME_ISLAND_RECORD * r = &m_islands[index];
         SetString(r->name, name);
         SetString(r->className, GetField(index, aClass_2));
         sscanf(GetField(index, aMapCell), aD_46, &r->mapCell);

@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "face.h"
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
@@ -192,7 +193,7 @@ void L_FLARE::DrawQuad(long x, long y, long size, dword color, dword texture)
     float cx = (float)x;
     float cy = (float)y;
 
-    LFLARE_FACE q[4];
+    TEXTURED_SPRITE_FACE q[4];
 
     q[0].u = 0.5f; q[0].v = 0.5f;
     q[1].u = 0.5f; q[1].v = 0.5f;
@@ -263,7 +264,7 @@ void L_FLARE::DrawQuad(long x, long y, long size, dword color, dword texture)
         q[2].tw = q[1].tw;
     }
 
-    LFLARE_FACE tri[3];
+    TEXTURED_SPRITE_FACE tri[3];
 
     tri[0] = q[0];
     tri[1] = q[2];

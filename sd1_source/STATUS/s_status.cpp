@@ -1,4 +1,7 @@
 #include <windows.h>
+#include "log.h"
+#include "api2d.h"
+#include "game_data.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -95,7 +98,7 @@ dword STATUS::Init(void * apiPtr)
         if (!g_dispatch)
             return 0;
 
-        g_api2d = (STATUS_API2D *)api->v59(api->v50(), 1);
+        g_api2d = (API2D *)api->v59(api->v50(), 1);
         if (!g_api2d)
             return 0;
 
@@ -126,7 +129,7 @@ dword STATUS::Init(void * apiPtr)
         SetRenderScale(g_scaleXBase, g_scaleYBase);
         SetCurrentSurface((dword)g_field25BD4);
 
-        g_localeInfo = (STATUS_GAME_INFO *)api->v31();
+        g_localeInfo = (GAME_INFO *)api->v31();
         const char * lang = g_localeInfo ? g_localeInfo->m_name : aEnglish;
         strcpy(g_languageName, lang);
 
@@ -248,7 +251,7 @@ dword STATUS::Realize(dword delta)
                     int days = months * 31 +
                         (year - entry->m_year) * 367 -
                         entry->m_day + day;
-                    STATUS_ISLAND * island = &g_data->m_islands[islandIndex];
+                    GAME_ISLAND_DATA * island = &g_data->m_islands[islandIndex];
                     for (int d = 0; d < days; ++d)
                     {
                         entry->m_crewAvailable += rand() % (island->m_type[0] + 1);

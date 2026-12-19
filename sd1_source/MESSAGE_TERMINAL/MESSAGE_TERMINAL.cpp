@@ -3,6 +3,7 @@
 // target builds with /GX (targets.json cflags) while the other modules keep
 // /GX-.
 #include <windows.h>
+#include "log.h"
 #include <string.h>
 #include "MESSAGE_TERMINAL.h"
 

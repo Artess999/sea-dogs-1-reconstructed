@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "log.h"
 #include "Boarding.h"
 
 // The action definition table (0x10011040). The final entry is the null
@@ -153,6 +154,6 @@ char aWoodstepr[] = "woodstepr";
 
 // BSS block: module state and cross-reference pointer.
 CBoarding * g_boarding;
-BRD_LOG * g_logObject;
+LOG * g_logObject;
 byte g_blockKey;
 byte g_attackKey;

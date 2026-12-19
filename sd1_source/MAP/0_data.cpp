@@ -1,5 +1,6 @@
 // Module data for MAP, extracted from the reference image.
 #include <windows.h>
+#include "api2d.h"
 #include "MAP.h"
 #include "MAP_data.h"
 

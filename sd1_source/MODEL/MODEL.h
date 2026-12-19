@@ -2,6 +2,7 @@
 #define _MODEL_H_
 
 #include "d_types.h"
+#include "vec3.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -11,17 +12,6 @@
 // default base (the same 9 Entity slots plus two value setters) and the
 // instance the factory returns, which overrides Init, ProcessMessage and
 // CreateState. Object size is 0x160.
-struct MODEL_VEC3
-{
-    union
-    {
-        struct { float x; float y; float z; };
-        float f[3];
-        dword bits[3];
-    };
-};
-
-// Typed cursor over the model payload starting at message->reserved: the
 // reserved word at +0x10, three floats at +0x14, one gap word and three more
 // floats at +0x24. Type 0x1A hands the caller the second float (pos.y); type
 // 0x1B copies the two three-float blocks.
@@ -60,8 +50,8 @@ public:
     float m_134;          // +0x134
     dword m_138;          // +0x138
     dword m_13C;          // +0x13C
-    MODEL_VEC3 m_pos;       // +0x140 .. +0x14B
-    MODEL_VEC3 m_dir;       // +0x14C .. +0x157
+    VEC3_UNION m_pos;       // +0x140 .. +0x14B
+    VEC3_UNION m_dir;       // +0x14C .. +0x157
     void * m_158;         // +0x158
     void * m_15C;         // +0x15C
 };

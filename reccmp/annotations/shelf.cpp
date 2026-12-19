@@ -55,7 +55,7 @@
 // _DllMain@12
 
 // GLOBAL: shelf 0x100087d0
-SHELF_VEC3 g_zero;
+VEC3 g_zero;
 // GLOBAL: shelf 0x100087e0
 byte * g_height;
 

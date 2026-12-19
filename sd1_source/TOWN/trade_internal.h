@@ -2,15 +2,12 @@
 #define _TRADE_INTERNAL_H_
 
 #include "TOWN.h"
+#include "ui_types.h"
+#include "sound_api.h"
 #include "trade.h"
 
 // Sound API view: reference slot 1 plays a UI sound by name.
-class TWN_TRADE_SOUND_API
-{
-public:
-    virtual void slot0() = 0;
-    virtual void Play(const char * name, dword a, dword b) = 0;
-};
+
 
 static TWN_TRADE_SHIP_VIEW * TradeShip53C()
 {
@@ -39,7 +36,7 @@ static const char * TradeGameLanguage()
 
 static void PlayTradeSound(const char * name)
 {
-    reinterpret_cast<TWN_TRADE_SOUND_API *>(dword_1001F514)->Play(name, 0, 0);
+    reinterpret_cast<SOUND_API *>(dword_1001F514)->v01(name, 0, 0);
 }
 
 static void TriggerTradeButton(TWN_BUTTON * button)
@@ -50,8 +47,8 @@ static void TriggerTradeButton(TWN_BUTTON * button)
 
 static void ClearTradeButtonSurfaces(TWN_BUTTON * button)
 {
-    TWN_BUTTON_STATE * state =
-        reinterpret_cast<TWN_BUTTON_STATE *>(button);
+    UI_BUTTON_STATE * state =
+        reinterpret_cast<UI_BUTTON_STATE *>(button);
     for (int i = 0; i < 4; ++i)
         state->surfaces[i] = static_cast<dword>(-1);
 }

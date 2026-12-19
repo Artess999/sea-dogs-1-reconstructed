@@ -4,6 +4,7 @@
 #include <windows.h>
 #include <stdlib.h>
 #include "d_types.h"
+#include "idf.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -71,21 +72,6 @@ public:
 };
 
 // One field of a binary IDF record (132 bytes).
-struct ISLAND_FIELD
-{
-    dword unk_00;            // +0x00
-    char  name[0x40];        // +0x04 .. +0x43
-    char  value[0x40];       // +0x44 .. +0x83
-};
-
-// One cached IDF block record.
-struct ISLAND_CACHE_ENTRY
-{
-    dword fieldCount;        // +0x00
-    ISLAND_FIELD fields[32]; // +0x04 .. +0x1083
-};
-
-// Binary IDF record reader. 0x222C0 bytes.
 class ISLAND_IDF
 {
 public:
@@ -102,12 +88,12 @@ public:
     int   m_recordCount;              // +0x0008
     dword m_header2;                  // +0x000C
     dword m_fieldCount;               // +0x0010
-    ISLAND_FIELD m_fields[32];        // +0x0014 .. +0x1093
+    IDF_FIELD m_fields[32];        // +0x0014 .. +0x1093
     dword m_cacheEnabled;             // +0x1094
     int   m_cacheCount;               // +0x1098
     int   m_cacheNext;                // +0x109C
     dword m_cacheIds[32];             // +0x10A0 .. +0x111F
-    ISLAND_CACHE_ENTRY m_cache[32];   // +0x1120 .. +0x2219F
+    IDF_CACHE_ENTRY m_cache[32];   // +0x1120 .. +0x2219F
     HANDLE m_hFile;                   // +0x221A0
     dword m_currentRecord;            // +0x221A4
     dword unk_221A8;                  // +0x221A8
@@ -250,11 +236,7 @@ struct ISLAND_ENTITY
 
 // The engine information object returned by VAPI::v31; the language name
 // starts at +0x74.
-struct ISLAND_GAMEINFO
-{
-    byte unk_00[0x74];      // +0x00 .. +0x73
-    char name[1];           // +0x74
-};
+
 
 // One 296-byte record of an island .def file.
 struct ISLAND_DEF_RECORD
@@ -322,12 +304,7 @@ struct ISLAND_MESSAGE_19
     dword m_34;               // +0x34
 };
 
-struct ISLAND_MESSAGE_14
-{
-    MESSAGE_HEAD head;        // +0x00
-    dword length;             // +0x10
-    char  text[1];            // +0x14
-};
+
 
 // The island entity. 0x3A0 bytes.
 class ISLAND : public ISLAND_BASE

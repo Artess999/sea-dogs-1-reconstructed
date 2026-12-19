@@ -6,6 +6,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include "d_types.h"
+#include "log.h"
+#include "idf.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -150,19 +152,6 @@ void __cdecl CORE_Trace(void * self, const char * fmt, ...);
 // ---------------------------------------------------------------------------
 // IDF record reader (0x1000D770..0x1000DD70).
 // ---------------------------------------------------------------------------
-struct CORE_IDF_FIELD
-{
-    dword id;                // +0x00
-    char  name[64];          // +0x04
-    char  value[64];         // +0x44
-};
-
-struct CORE_IDF_CACHE_ENTRY
-{
-    dword count;             // +0x00
-    CORE_IDF_FIELD fields[32]; // +0x04
-};
-
 class CORE_IDF
 {
 public:
@@ -181,12 +170,12 @@ public:
     dword m_recordCount;                    // +0x0008
     dword m_header0C;                       // +0x000C
     dword m_fieldCount;                     // +0x0010
-    CORE_IDF_FIELD m_fields[32];            // +0x0014
+    IDF_FIELD m_fields[32];            // +0x0014
     int m_cacheEnabled;                     // +0x1094 (0x4244)
     int m_cacheCount;                       // +0x1098
     int m_cacheNext;                        // +0x109C
     dword m_cacheIndices[32];               // +0x10A0
-    CORE_IDF_CACHE_ENTRY m_cache[32];       // +0x1120
+    IDF_CACHE_ENTRY m_cache[32];       // +0x1120
     HANDLE m_file;                          // +0x221A0 (139680)
     int m_cachedRecord;                     // +0x221A4
     dword m_unk_221A8;                      // +0x221A8

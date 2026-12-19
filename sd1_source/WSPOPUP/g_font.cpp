@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "api2d.h"
 #include <string.h>
 #include "WSPOPUP.h"
 
@@ -24,14 +25,14 @@ WSPOPUP_FONT::WSPOPUP_FONT(VAPI * api, void * api2d)
     RECT rc = {0, 0, 5, 5};
 
     m_api = api;
-    m_api2d = (WSPOPUP_API2D *)m_api->v59(m_api->v50(), 1);
+    m_api2d = (API2D *)m_api->v59(m_api->v50(), 1);
     if (m_api && m_api2d)
     {
         m_path = new WSPOPUP_PATH(g_fontsIni, g_resourceIni, g_language);
         m_count = 0;
         m_scale = 1.0f;
         m_08 = m_api2d->v02(&rc);
-        m_0C = m_api2d->v13(m_08);
+        m_0C = (dword)m_api2d->v13(m_08);
         SetMapMode((HDC)m_0C, MM_TEXT);
         unk_18 = 0x74;
         unk_1C = 0x45;
@@ -52,7 +53,7 @@ WSPOPUP_FONT::~WSPOPUP_FONT()
         DeleteObject(m_entries[i].handle);
         ++i;
     }
-    m_api2d->v12(m_08, m_0C);
+    m_api2d->v12(m_08, (HDC)m_0C);
     m_api2d->v08(m_08);
     delete m_path;
     m_count = 0;

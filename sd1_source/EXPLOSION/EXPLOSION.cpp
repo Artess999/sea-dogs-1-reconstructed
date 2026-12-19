@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "vec3.h"
 #include <math.h>
 #include <stdlib.h>
 #include "EXPLOSION.h"
@@ -52,7 +53,7 @@ dword EXPLOSION::Init(void * api)
     for (i = 0; i < 20; ++i)
     {
         EXPLOSION_PARTICLE * p = &m_particle[i];
-        EXPLOSION_VEC3 vel;
+        VEC3_UNION vel;
         float radius;
         float a1;
         float a2;
@@ -111,7 +112,7 @@ dword EXPLOSION::f4(dword a, dword b)
 
         if (p->ratio < 1.0f)
         {
-            EXPLOSION_VEC3 pos;
+            VEC3_UNION pos;
             float weight;
             long frame;
             float t;
@@ -153,7 +154,7 @@ dword EXPLOSION::f4(dword a, dword b)
 dword EXPLOSION::ProcessMessage(MESSAGE * message)
 {
     EXPLOSION_MSG * m;
-    EXPLOSION_VEC3 d;
+    VEC3_UNION d;
 
     if (!message)
         return 0;

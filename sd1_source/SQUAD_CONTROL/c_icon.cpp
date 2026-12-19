@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "log.h"
 #include <string.h>
 #include "SQUAD_CONTROL.h"
 
@@ -182,13 +183,13 @@ void ICON_HP::Realize()
     }
     catch (int e)
     {
-        ((SQC_LOG *)g_logObject)->v01(&e);
-        ((SQC_LOG *)g_logObject)->v01((void *)"ICON_HP::Realize()");
+        ((LOG *)g_logObject)->v01(&e);
+        ((LOG *)g_logObject)->v01((void *)"ICON_HP::Realize()");
         throw;
     }
     catch (...)
     {
-        ((SQC_LOG *)g_logObject)->v01((void *)"ICON_HP::Realize()");
+        ((LOG *)g_logObject)->v01((void *)"ICON_HP::Realize()");
         throw;
     }
 }
@@ -271,13 +272,13 @@ void ICON_HP::SetState(BOOL state)
     }
     catch (int e)
     {
-        ((SQC_LOG *)g_logObject)->v01(&e);
-        ((SQC_LOG *)g_logObject)->v01((void *)"ICON_HP::SetState(BOOL _state)");
+        ((LOG *)g_logObject)->v01(&e);
+        ((LOG *)g_logObject)->v01((void *)"ICON_HP::SetState(BOOL _state)");
         throw;
     }
     catch (...)
     {
-        ((SQC_LOG *)g_logObject)->v01((void *)"ICON_HP::SetState(BOOL _state)");
+        ((LOG *)g_logObject)->v01((void *)"ICON_HP::SetState(BOOL _state)");
         throw;
     }
 }
@@ -312,13 +313,13 @@ void ICON_HP::Flash(BOOL set_new)
     }
     catch (int e)
     {
-        ((SQC_LOG *)g_logObject)->v01(&e);
-        ((SQC_LOG *)g_logObject)->v01((void *)"ICON_HP::Flash(BOOL set_new)");
+        ((LOG *)g_logObject)->v01(&e);
+        ((LOG *)g_logObject)->v01((void *)"ICON_HP::Flash(BOOL set_new)");
         throw;
     }
     catch (...)
     {
-        ((SQC_LOG *)g_logObject)->v01((void *)"ICON_HP::Flash(BOOL set_new)");
+        ((LOG *)g_logObject)->v01((void *)"ICON_HP::Flash(BOOL set_new)");
         throw;
     }
 }

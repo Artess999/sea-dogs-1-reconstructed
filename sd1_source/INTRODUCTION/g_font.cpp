@@ -1,4 +1,6 @@
 #include <windows.h>
+#include "game_data.h"
+#include "api2d.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -51,7 +53,7 @@ INTRO_TEXTBOX *INTRO_API2D_WRAPPER::CreateText(dword a2, RECT *rect,
 // ---------------------------------------------------------------------------
 // Font manager (0x9FD6C bytes).
 // ---------------------------------------------------------------------------
-INTRO_FONT::INTRO_FONT(VAPI *api, INTRO_API2D *)
+INTRO_FONT::INTRO_FONT(VAPI *api, API2D *)
 {
     RECT r;
     r.left = 0;
@@ -59,7 +61,7 @@ INTRO_FONT::INTRO_FONT(VAPI *api, INTRO_API2D *)
     r.right = 5;
     r.bottom = 5;
     m_api = api;
-    m_api2d = (INTRO_API2D *)api->v59(api->v50(), 1);
+    m_api2d = (API2D *)api->v59(api->v50(), 1);
     if (m_api && m_api2d)
     {
         m_path = new INTRO_PATH(aFontsIni, aResourceIni, g_emptyLang);
@@ -108,7 +110,7 @@ int INTRO_FONT::GetFont(char *faceName, int size)
     char pszFaceName[256];
     strcpy(pszFaceName, faceName);
 
-    INTRO_GAME_INFO *info = (INTRO_GAME_INFO *)m_api->v31();
+    GAME_INFO *info = (GAME_INFO *)m_api->v31();
     if (info)
     {
         sscanf(m_path->GetString(info->m_name, faceName), aFDDS, &v22, &cWeight,

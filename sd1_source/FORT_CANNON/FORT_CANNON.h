@@ -2,6 +2,8 @@
 #define _FORT_CANNON_H_
 
 #include "d_types.h"
+#include "engine_views.h"
+#include "vec3.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -9,23 +11,13 @@
 
 class FORT_CANNON_DATA;
 struct FORT_CANNON_ENTITY;
-struct FORT_CANNON_NODE;
 struct FORT_CANNON_GUN_INFO;
 struct FORT_CANNON_GAMEINFO;
 class FORT_CANNON_GUN;
 class FORT_CANNON_PATH;
-
-struct FORT_CANNON_VEC3
-{
-    float x;
-    float y;
-    float z;
-};
-
-// One 0x68-byte cannonball / shot record at +0x22C.
 struct FORT_CANNON_SHOT
 {
-    FORT_CANNON_VEC3 pos;   // +0x00 .. +0x0B
+    VEC3 pos;   // +0x00 .. +0x0B
     float m_0C;             // +0x0C
     float m_10;             // +0x10 (aim yaw)
     float m_14;             // +0x14
@@ -46,16 +38,7 @@ struct FORT_CANNON_TARGET
 };
 
 // Render node returned by the context-2 service (v38/v40).
-struct FORT_CANNON_NODE
-{
-    byte  unk_00[0x08];     // +0x00 .. +0x07
-    dword kind;             // +0x08
-    FORT_CANNON_VEC3 pos;   // +0x0C .. +0x17
-    byte  unk_18[0x0C];     // +0x18 .. +0x23
-    FORT_CANNON_VEC3 color; // +0x24 .. +0x2F
-    float m_30;             // +0x30
-    float m_34;             // +0x34
-};
+
 
 // Entity returned by the engine API (v40). Only touched fields are named.
 struct FORT_CANNON_ENTITY
@@ -94,22 +77,7 @@ struct FORT_CANNON_GAMEINFO
 
 
 // Coordinator entity vtable (only GetFloat at +0x2C is called).
-class FORT_CANNON_COORDINATOR
-{
-public:
-    virtual void c00();                 // +0x00
-    virtual void c01();                 // +0x04
-    virtual void c02();                 // +0x08
-    virtual void c03();                 // +0x0C
-    virtual void c04();                 // +0x10
-    virtual void c05();                 // +0x14
-    virtual void c06();                 // +0x18
-    virtual void c07();                 // +0x1C
-    virtual void c08();                 // +0x20
-    virtual void c09();                 // +0x24
-    virtual void c10();                 // +0x28
-    virtual float GetFloat(int index);  // +0x2C
-};
+
 
 // The fort logic/state object at entity +0x50. Layout matches the shared
 // 0xA60-byte fort struct; only methods/fields touched here are named.
@@ -172,10 +140,10 @@ public:
     dword unk_04;               // +0x04
     dword unk_08;               // +0x08
     dword unk_0C;               // +0x0C
-    FORT_CANNON_VEC3 m_velocity; // +0x10 .. +0x1B
+    VEC3 m_velocity; // +0x10 .. +0x1B
     long  m_handle;             // +0x1C
     int   m_timer;              // +0x20
-    FORT_CANNON_NODE *m_node;   // +0x24
+    RENDER_NODE *m_node;   // +0x24
     SERVICE *m_service;         // +0x28
 };
 
@@ -201,16 +169,16 @@ struct FORT_CANNON_PAYLOAD_0E
 {
     dword reserved;             // +0x00 (= message +0x10)
     dword argument;             // +0x04 (= message +0x14)
-    FORT_CANNON_VEC3 pos;       // +0x08 .. +0x13 (= message +0x18)
+    VEC3 pos;       // +0x08 .. +0x13 (= message +0x18)
     dword m_14;                 // +0x14 (= message +0x24)
-    FORT_CANNON_VEC3 angles;    // +0x18 .. +0x23 (= message +0x28)
+    VEC3 angles;    // +0x18 .. +0x23 (= message +0x28)
 };
 
 struct FORT_CANNON_PAYLOAD_200
 {
     float damage;               // +0x00 (= message +0x10)
     dword m_04;                 // +0x04 (= message +0x14)
-    FORT_CANNON_VEC3 pos;       // +0x08 .. +0x13 (= message +0x18)
+    VEC3 pos;       // +0x08 .. +0x13 (= message +0x18)
     dword m_14;                 // +0x14 (= message +0x24)
     dword m_18;                 // +0x18 (= message +0x28)
 };
@@ -273,11 +241,11 @@ public:
     virtual dword Realize(dword delta);
     virtual dword ProcessMessage(MESSAGE * message);
 
-    dword SpawnShot(FORT_CANNON_VEC3 pos, FORT_CANNON_VEC3 angles,
+    dword SpawnShot(VEC3 pos, VEC3 angles,
                     dword extra);
     void FireShot(int index, float * target);
     int  SelectTarget(int index, float * out);
-    void ApplyDamage(float damage, FORT_CANNON_VEC3 pos,
+    void ApplyDamage(float damage, VEC3 pos,
                      dword a6, dword a7);
     void DistributeShots();
     dword AddTarget(dword id);

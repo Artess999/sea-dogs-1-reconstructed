@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "face.h"
 #include <stdlib.h>
 #include <math.h>
 #include <string.h>
@@ -87,7 +88,7 @@ static __inline int NavFloatBits(float value)
 }
 
 void __stdcall BuildQuad(float a1, float a2, float a3, float a4,
-                        NAV_VERTEX * v)
+                        D3D_TLVERTEX * v)
 {
     memset(v, 0, 0xC0);
     for (int i = 0; i < 6; ++i)
@@ -125,7 +126,7 @@ void __stdcall BuildQuad(float a1, float a2, float a3, float a4,
 
 void __stdcall BuildQuadColor(float a1, float a2, float a3, float a4,
                              float a5, float a6, float a7, float a8,
-                             NAV_VERTEX * v)
+                             D3D_TLVERTEX * v)
 {
     memset(v, 0, 0xC0);
     for (int i = 0; i < 6; ++i)
@@ -163,7 +164,7 @@ void __stdcall BuildQuadColor(float a1, float a2, float a3, float a4,
 
 void __stdcall BuildQuadU(float a1, float a2, float a3, float a4,
                           float a5, float a6, float a7, float a8,
-                          NAV_VERTEX * v, float a10)
+                          D3D_TLVERTEX * v, float a10)
 {
     memset(v, 0, 0xC0);
     for (int i = 0; i < 6; ++i)
@@ -206,7 +207,7 @@ void __stdcall BuildQuadU(float a1, float a2, float a3, float a4,
 
 void __stdcall BuildQuadU2(float a1, float a2, float a3, float a4,
                            float a5, float a6, float a7, float a8,
-                           NAV_VERTEX * v, float a10)
+                           D3D_TLVERTEX * v, float a10)
 {
     memset(v, 0, 0xC0);
     for (int i = 0; i < 6; ++i)
@@ -249,7 +250,7 @@ void __stdcall BuildQuadU2(float a1, float a2, float a3, float a4,
 
 void __stdcall BuildQuadRot(float a1, float a2, float a3, float a4,
                             float a5, float a6, float a7, float a8,
-                            NAV_VERTEX * v, int a10)
+                            D3D_TLVERTEX * v, int a10)
 {
     memset(v, 0, 0xC0);
     for (int i = 0; i < 6; ++i)
@@ -292,7 +293,7 @@ void __stdcall BuildQuadRot(float a1, float a2, float a3, float a4,
 
 void __stdcall BuildRotatedQuad(float a1, float a2, float a3, float a4,
                                 float a5, float a6, float a7, float a8,
-                                NAV_VERTEX * v)
+                                D3D_TLVERTEX * v)
 {
     float halfWidth = a2 * 0.5f;
     memset(v, 0, 0xC0);

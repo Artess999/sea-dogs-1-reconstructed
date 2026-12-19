@@ -1681,7 +1681,7 @@ char Default[12];
 float flt_1001E844[16];
 
 // GLOBAL: SHIP 0x1001e984
-SHIP_LOG * dword_1001E984;
+LOG * dword_1001E984;
 
 // GLOBAL: SHIP 0x1001e834
 int dword_1001E834;

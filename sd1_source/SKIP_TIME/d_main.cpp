@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "face.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -30,7 +31,7 @@ static __inline double CalcAngle(float x1, float y1, float x2, float y2)
     return result;
 }
 
-static __inline void InitFace(SKIP_FACE * face, dword color, float x,
+static __inline void InitFace(TEXTURED_SPRITE_FACE * face, dword color, float x,
                               float y, float u, float v, float tw, float th,
                               dword back)
 {
@@ -93,7 +94,7 @@ dword SKIP_TIME::Init(void * api)
     InitFace(&m_world.faces[3], 0x00FFFFFF, 0.0f,
              (float)m_world.screenHeight, 0.0f, 0.5f, 0.0f, 0.0f,
              0xFF000000);
-    memcpy(&m_world.faces[4], &m_world.faces[0], sizeof(SKIP_FACE));
+    memcpy(&m_world.faces[4], &m_world.faces[0], sizeof(TEXTURED_SPRITE_FACE));
 
     memset(&m_world.nodeDesc, 0, sizeof(m_world.nodeDesc));
     m_world.nodeDesc.width = size2[0];

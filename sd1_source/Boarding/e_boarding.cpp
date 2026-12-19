@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "log.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -64,7 +65,7 @@ dword CBoarding::Init(void * api)
         m_api = (VAPI *)api;
         if (!api)
             return 0;
-        g_logObject = (BRD_LOG *)m_api->v12();
+        g_logObject = (LOG *)m_api->v12();
         m_service2 = (BRD_SERVICE *)m_api->v59(m_api->v50(), 2);
         if (!m_service2)
             return 0;

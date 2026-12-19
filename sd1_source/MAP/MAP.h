@@ -8,6 +8,11 @@
 #include <math.h>
 #include <stdarg.h>
 #include "d_types.h"
+#include "ui_types.h"
+#include "game_data.h"
+#include "idf.h"
+#include "sound_api.h"
+#include "api2d.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -16,32 +21,9 @@
 #include "MAP_data.h"
 
 
-class MAP_API2D
-{
-public:
-    virtual ~MAP_API2D();
-    virtual void v01();
-    virtual dword v02(RECT * rect);
-    virtual dword v03(const char * name);
-    virtual void v04();
-    virtual dword v05(dword a, dword b, dword c, RECT * dst, RECT * src, dword flag);
-    virtual void v06();
-    virtual dword v07(dword surface, RECT * rect);
-    virtual dword v08(dword surface);
-    virtual void v09(dword surface, void * data);
-    virtual void v10();
-    virtual void *v11(dword surface);
-    virtual void v12(dword surface, HDC hdc);
-    virtual HDC v13(dword surface);
-    virtual dword v14();
-};
 
-class MAP_SOUND
-{
-public:
-    virtual void v00();
-    virtual void v01(char * name, dword a, dword b);
-};
+
+
 
 struct MAP_GAME_INFO
 {
@@ -53,108 +35,19 @@ struct MAP_GAME_INFO
 // ---------------------------------------------------------------------------
 // IDF record file (0x222B8 bytes).
 // ---------------------------------------------------------------------------
-struct MAP_FIELD
-{
-    dword unk_00;       // +0x00
-    char  name[0x40];   // +0x04
-    char  value[0x40];  // +0x44
-};
 
-struct MAP_IDF_CACHE
-{
-    int       count;            // +0x000
-    MAP_FIELD fields[32];       // +0x004
-};
 
-struct MAP_SHIP_RECORD
-{
-    int   shipClass;              // +0x000
-    char  type[0x40];             // +0x004
-    int   capacity;               // +0x044
-    int   maxCrew;                // +0x048
-    int   minCrew;                // +0x04C
-    int   length;                 // +0x050
-    float speedRate;              // +0x054
-    float turnRate;               // +0x058
-    int   hitPoint;               // +0x05C
-    int   draft[2];               // +0x060
-    int   damageMin;              // +0x068
-    int   cannonForward;          // +0x06C
-    int   cannonBack[3];          // +0x070
-    int   deckCannons[3];         // +0x07C
-    int   deckCannonCount;        // +0x088
-    int   cannonsTotal;           // +0x08C
-    int   buyPrice;               // +0x090
-    int   sellPrice;              // +0x094
-    char  filename[0x40];         // +0x098
-    int   name;                   // +0x0D8
-    int   weaponType;             // +0x0DC
-};
 
-struct MAP_WEAPON_RECORD
-{
-    char  name[0x40];             // +0x00
-    int   fireRange;              // +0x40
-    float damage;                 // +0x44
-    int   reloadTime;             // +0x48
-    int   weight;                 // +0x4C
-    int   price;                  // +0x50
-    int   pad_54;                 // +0x54
-    int   params[5];              // +0x58
-    char  filename[0x40];         // +0x6C
-};
 
-struct MAP_NATION_RECORD
-{
-    char  name[0x40];             // +0x00
-    char  filename[0x40];         // +0x40
-    char  text[0x40];             // +0x80
-    char  music[0x40];            // +0xC0
-    byte  pad_100[0x0C];          // +0x100
-};
 
-struct MAP_ISLAND_RECORD
-{
-    char  className[0x40];        // +0x000
-    char  name[0x40];             // +0x040
-    char  town[0x40];             // +0x080
-    char  tradeName[0x40];        // +0x0C0
-    int   nation;                 // +0x100
-    int   mapCell;                // +0x104
-    int   type[3];                // +0x108
-    int   pad_114[2];             // +0x114
-};
 
-struct MAP_OFFICER_RECORD
-{
-    char  name[0x40];             // +0x00
-    int   officerClass;           // +0x40
-    int   shipClass;              // +0x44
-    int   gradation;              // +0x48
-    int   minValue;               // +0x4C
-    int   maxValue;               // +0x50
-    char  text[0x40];             // +0x54
-    char  noExitsText[0x40];      // +0x94
-    char  filename[0x40];         // +0xD4
-    int   salary;                 // +0x114
-};
 
-struct MAP_ITEM_RECORD
-{
-    char  name[0x44];             // +0x00
-    char  filename[0x40];         // +0x44
-    char  description[0x40];      // +0x84
-};
 
-struct MAP_SKILL_RECORD
-{
-    char  name[0x40];             // +0x00
-    int   upgradePerPoint;        // +0x40
-    char  filename[0x40];         // +0x44
-    int   minValue;               // +0x84
-    int   maxValue;               // +0x88
-    char  text[0x40];             // +0x8C
-};
+
+
+
+
+
 
 class IDF
 {
@@ -172,12 +65,12 @@ public:
     int   m_recordCount;            // +0x008
     dword m_header2;                // +0x00C
     dword m_fieldCount;             // +0x010
-    MAP_FIELD m_fields[32];         // +0x014 .. +0x1093
+    IDF_FIELD m_fields[32];         // +0x014 .. +0x1093
     dword m_cacheEnabled;           // +0x1094
     int   m_cacheCount;             // +0x1098
     int   m_cacheNext;              // +0x109C
     dword m_cacheKeys[32];          // +0x10A0 .. +0x111F
-    MAP_IDF_CACHE m_cache[32];      // +0x1120 .. +0x2219F
+    IDF_CACHE_ENTRY m_cache[32];      // +0x1120 .. +0x2219F
     HANDLE m_hFile;                 // +0x221A0
     dword m_currentIndex;           // +0x221A4
     dword m_221A8;                  // +0x221A8
@@ -206,24 +99,24 @@ public:
     void LoadAll();
     const char * GetField(int index, const char * name);
 
-    MAP_SHIP_RECORD    m_ships[64];       // +0x222C0 .. +0x25ABF
+    GAME_SHIP_RECORD    m_ships[64];       // +0x222C0 .. +0x25ABF
     int                m_shipCount;       // +0x25AC0
     int                m_maxShipClass;    // +0x25AC4
     byte               pad_25AC8[0x5C];   // +0x25AC8 .. +0x25B23
     int                m_25B24;           // +0x25B24
-    MAP_WEAPON_RECORD  m_cannons[32];     // +0x25B28 .. +0x270A7
+    GAME_CANNON_RECORD  m_cannons[32];     // +0x25B28 .. +0x270A7
     int                m_cannonCount;     // +0x270A8
-    MAP_NATION_RECORD  m_nations[5];      // +0x270AC .. +0x275E7
+    GAME_NATION_RECORD  m_nations[5];      // +0x270AC .. +0x275E7
     int                m_nationCount;     // +0x275E8
-    MAP_ISLAND_RECORD  m_islands[48];     // +0x275EC .. +0x2AB2B
+    GAME_ISLAND_RECORD  m_islands[48];     // +0x275EC .. +0x2AB2B
     int                m_islandCount;     // +0x2AB2C
     int                m_2AB30;           // +0x2AB30
     int                m_2AB34;           // +0x2AB34
-    MAP_OFFICER_RECORD m_officers[16];    // +0x2AB38 .. +0x2BCB7
+    GAME_OFFICER_RECORD m_officers[16];    // +0x2AB38 .. +0x2BCB7
     int                m_officerCount;    // +0x2BCB8
-    MAP_ITEM_RECORD    m_items[128];      // +0x2BCBC .. +0x31EBB
+    GAME_ITEM_RECORD    m_items[128];      // +0x2BCBC .. +0x31EBB
     int                m_itemCount;       // +0x31EBC
-    MAP_SKILL_RECORD   m_skills[32];      // +0x31EC0 .. +0x3383F
+    GAME_SKILL_RECORD   m_skills[32];      // +0x31EC0 .. +0x3383F
     int                m_skillCount;      // +0x33840
     char               m_default[0x40];   // +0x33844 .. +0x33883
 };
@@ -297,7 +190,7 @@ union MAP_FONT_TAIL
 class MAP_FONT
 {
 public:
-    MAP_FONT(VAPI * api, MAP_API2D * api2d);
+    MAP_FONT(VAPI * api, API2D * api2d);
     ~MAP_FONT();
 
     int GetFont(char * faceName, int size);
@@ -313,7 +206,7 @@ public:
         struct
         {
             VAPI *   m_api;        // +0x000
-            MAP_API2D * m_api2d;      // +0x004
+            API2D * m_api2d;      // +0x004
             dword m_surface;          // +0x008
             HDC   m_hdc;              // +0x00C
             dword unk_10;             // +0x010
@@ -402,12 +295,7 @@ public:
     int    m_dragStep;        // +0x194
 };
 
-struct MAP_LINE
-{
-    const char * start; // +0x00
-    int count;          // +0x04
-    int width;          // +0x08
-};
+
 
 class CEdit : public CControl
 {
@@ -431,7 +319,7 @@ public:
     virtual void OnEvent();
 
     dword  m_17C;             // +0x17C
-    MAP_LINE m_lines[512];    // +0x180
+    TEXT_LINE m_lines[512];    // +0x180
     int    m_lineCount;       // +0x1980
     int    m_cursor;          // +0x1984
     int    m_topLine;         // +0x1988
@@ -535,26 +423,7 @@ public:
 // ---------------------------------------------------------------------------
 // UI format structs.
 // ---------------------------------------------------------------------------
-struct MAP_UI_FORMAT
-{
-    union
-    {
-        char text[0x100];
-        struct
-        {
-            char caption[0x80];
-            char caption2[0x80];
-        } button;
-    } head;
-    char  run[0x80];            // +0x100
-    int   x;                    // +0x180
-    int   y;                    // +0x184
-    int   unk_188[2];           // +0x188
-    int   type;                 // +0x190
-    dword surfaces[4];          // +0x194
-    byte  unk_1A4[0x28];        // +0x1A4
-    void * widget;              // +0x1CC
-};
+
 
 struct MAP_EDITBOX_LAYOUT
 {
@@ -569,20 +438,9 @@ struct MAP_EDITBOX_LAYOUT
     int height;
 };
 
-struct MAP_TEXT_PANEL_STATE
-{
-    byte  pad_000[0x2C];
-    dword color;                // +0x02C
-    dword shadowColor;          // +0x030
-};
 
-struct MAP_BUTTON_STATE
-{
-    byte  pad_000[0x34];
-    dword colors[4];            // +0x034
-    byte  pad_044[0x10];
-    dword surfaces[4];          // +0x054
-};
+
+
 
 // ---------------------------------------------------------------------------
 // Window base used by the UI manager (0x60-byte prefix).
@@ -954,8 +812,8 @@ public:
     float  m_56878;
     float  m_5687C;
     byte   m_cells[1200][900];
-    MAP_UI_FORMAT m_buttons[20];
-    MAP_UI_FORMAT m_titles[64];
+    UI_FORMAT_BLOCK m_buttons[20];
+    UI_FORMAT_BLOCK m_titles[64];
     MAP_2D * m_2d;
     int    m_167B84;
     int    m_167B88;
@@ -1011,16 +869,16 @@ public:
 // Module globals.
 // ---------------------------------------------------------------------------
 extern VAPI * g_api;            // 0x100559E0
-extern MAP_API2D * g_api2d;        // 0x100559E4
-extern MAP_SOUND * g_api3;          // 0x100559E8
+extern API2D * g_api2d;        // 0x100559E4
+extern SOUND_API * g_api3;          // 0x100559E8
 extern MAP_PATH * g_path;          // 0x100559DC
 extern MAP_FONT * g_font;          // 0x10055A08
 extern LOG * g_log;                // 0x10055114
 extern VAPI_DISPATCH_OBJECT * g_dispatch; // 0x10020770
-extern MAP_SOUND * g_sound;        // 0x10055A38
-extern MAP_API2D * g_blitApi2d;    // 0x100781A4
+extern SOUND_API * g_sound;        // 0x10055A38
+extern API2D * g_blitApi2d;    // 0x100781A4
 extern VAPI * g_uiApi;          // 0x10055A30
-extern MAP_API2D * g_uiApi2d;      // 0x10055A34
+extern API2D * g_uiApi2d;      // 0x10055A34
 extern VAPI_DISPATCH_OBJECT * g_uiDispatch; // 0x10055A2C
 
 extern float g_uiScaleX;            // 0x10055548
@@ -1108,7 +966,7 @@ char * __fastcall MapFindToken(const char * text, const char * token);
 char * __fastcall MapSplitToken(const char * s, char * out, const char * delim);
 int   __fastcall MapFileExists(const char * name);
 void  __fastcall MapReadFile(const char * name, void * buf, size_t size);
-void  __fastcall MapRegisterApi2D(MAP_API2D * api2d);
+void  __fastcall MapRegisterApi2D(API2D * api2d);
 void  __fastcall MapSetCurrentSurface(dword surface);
 void  __stdcall  MapSetScale(float sx, float sy);
 void  MapBlitBackground();

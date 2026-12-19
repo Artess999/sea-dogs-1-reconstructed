@@ -7,15 +7,13 @@
 #include <string.h>
 #include <math.h>
 #include "d_types.h"
+#include "face.h"
+#include "idf.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
 #include "TOOLS_TACTIC_strings.h"
-
-
-struct TACTIC_VERTEX;
-
 class TACTIC_SERVICE
 {
 public:
@@ -32,7 +30,7 @@ public:
     virtual void s09();                                     // +0x024
     virtual void s10();                                     // +0x028
     virtual void s11();                                     // +0x02C
-    virtual dword s12(TACTIC_VERTEX * face, dword texture); // +0x030
+    virtual dword s12(TEXTURED_FACE * face, dword texture); // +0x030
     virtual void s13();                                     // +0x034
     virtual void s14();                                     // +0x038
     virtual void s15();                                     // +0x03C
@@ -54,19 +52,6 @@ public:
 // ---------------------------------------------------------------------------
 // Binary IDF reader (0x222C0 bytes, same format as the other tools).
 // ---------------------------------------------------------------------------
-struct TACTIC_IDF_FIELD
-{
-    dword id;               // +0x00
-    char  name[0x40];       // +0x04 .. +0x43
-    char  value[0x40];      // +0x44 .. +0x83
-};
-
-struct TACTIC_IDF_CACHE
-{
-    dword fieldCount;                 // +0x00
-    TACTIC_IDF_FIELD fields[32];      // +0x04 .. +0x1083
-};
-
 class TACTIC_IDF
 {
 public:
@@ -83,12 +68,12 @@ public:
     int   m_recordCount;              // +0x0008
     dword m_header2;                  // +0x000C
     dword m_fieldCount;               // +0x0010
-    TACTIC_IDF_FIELD m_fields[32];    // +0x0014 .. +0x1093
+    IDF_FIELD m_fields[32];    // +0x0014 .. +0x1093
     dword m_cacheEnabled;             // +0x1094
     int   m_cacheCount;               // +0x1098
     int   m_cacheNext;                // +0x109C
     dword m_cacheIds[32];             // +0x10A0 .. +0x111F
-    TACTIC_IDF_CACHE m_cache[32];     // +0x1120 .. +0x2219F
+    IDF_CACHE_ENTRY m_cache[32];     // +0x1120 .. +0x2219F
     HANDLE m_hFile;                   // +0x221A0
     dword m_currentRecord;            // +0x221A4
     dword unk_221A8;                  // +0x221A8
@@ -103,19 +88,6 @@ public:
 // TACTIC data structures.
 // ---------------------------------------------------------------------------
 // One textured vertex (0x20 bytes), three per drawn face/sector.
-struct TACTIC_VERTEX
-{
-    float x;        // +0x00
-    float y;        // +0x04
-    float u;        // +0x08
-    float v;        // +0x0C
-    dword color;    // +0x10
-    dword back;     // +0x14
-    float a;        // +0x18
-    float b;        // +0x1C
-};
-
-// One island record loaded from islands.idf (132 bytes).
 struct TACTIC_FORT
 {
     char name[0x40];      // +0x00 .. +0x3F
@@ -183,9 +155,9 @@ public:
     dword m_visible;                    // +0x000C
     byte  unk_10[0x78];                 // +0x0010 .. +0x0087
     TACTIC_SERVICE * m_service;         // +0x0088
-    TACTIC_VERTEX m_sectors[192];       // +0x008C .. +0x188B
+    TEXTURED_FACE m_sectors[192];       // +0x008C .. +0x188B
     byte  unk_188C[0x1800];             // +0x188C .. +0x308B
-    TACTIC_VERTEX m_screen[192];        // +0x308C .. +0x488B
+    TEXTURED_FACE m_screen[192];        // +0x308C .. +0x488B
     TACTIC_SAVE_BLOCK m_save;           // +0x488C .. +0x4DDB
     char  m_ourShipNames[8][0x100];     // +0x4DDC .. +0x55DB
     char  m_enemyShipNames[8][0x100];   // +0x55DC .. +0x5DDB
@@ -311,7 +283,7 @@ int __fastcall CreateSliderControl(dword * out, int value, int low, int high,
                                    int param);
 int __fastcall CreateListControl(dword * out, int id, float x, float y,
                                  float w, float h, const char * text, int rows);
-void __fastcall InitQuad(TACTIC_VERTEX * faces, float x0, float x1,
+void __fastcall InitQuad(TEXTURED_FACE * faces, float x0, float x1,
                          float y0, float y1);
 
 #endif

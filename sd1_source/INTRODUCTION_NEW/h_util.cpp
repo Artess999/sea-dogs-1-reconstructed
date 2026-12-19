@@ -1,8 +1,9 @@
 #include <windows.h>
+#include "api2d.h"
 #include <string.h>
 #include "INTRODUCTION_NEW.h"
 
-void __fastcall RegisterApi2D(INTRO_API2D *api2d)
+void __fastcall RegisterApi2D(API2D *api2d)
 {
     g_api2dGlobal = api2d;
     for (int i = 0; i < 0x400; ++i)

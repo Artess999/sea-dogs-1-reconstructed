@@ -2,6 +2,7 @@
 #define _SHIPYARD_H_
 
 #include "TOWN.h"
+#include "ui_types.h"
 
 // ---------------------------------------------------------------------------
 // Game ship / region overlays used by the Shipyard screen.
@@ -169,7 +170,7 @@ public:
     TWN_UI_FORMAT m_buttonSlots[17];            // +0x9B6C .. +0xBA3B
     TWN_UI_FORMAT m_titleDescs[64];             // +0xBA3C .. +0x12E3B
     char  m_shipNames[64][0x44];                // +0x12E3C .. +0x13F3B
-    TWN_EDITBOX_LAYOUT m_editLayout;            // +0x13F3C .. +0x13F8B
+    UI_EDITBOX_LAYOUT m_editLayout;            // +0x13F3C .. +0x13F8B
     byte  pad_13F8C[4];                         // +0x13F8C .. +0x13F8F
     TWN_EDITBOX * m_scroll;                     // +0x13F90
     RECT  m_shipSpriteRect;                     // +0x13F94 .. +0x13FA3
@@ -202,7 +203,7 @@ public:
     int   m_actionMode;                         // +0x1400C
     int   m_itemCount;                          // +0x14010
     int   unk_14014;                            // +0x14014
-    TWN_UI_FORMAT_EX m_statDescs[36];           // +0x14018 .. +0x17467
+    UI_FORMAT m_statDescs[36];           // +0x14018 .. +0x17467
     RECT  m_shipRect;                           // +0x17468 .. +0x17477
     RECT  unk_17478;                            // +0x17478 .. +0x17487
     RECT  m_rCannonRect;                        // +0x17488 .. +0x17497

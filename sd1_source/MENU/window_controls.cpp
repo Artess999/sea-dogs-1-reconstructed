@@ -40,7 +40,7 @@ KeyControlsWindow::~KeyControlsWindow()
 int KeyControlsWindow::Create()
 {
     m_2d = new Menu2D(dword_1001F768, 0);
-    dword_1001DB58 = MenuEventOf(dword_1001F76C)(dword_1001F76C, 0xBD4, 5, 0, 0);
+    dword_1001DB58 = VAPI_EVENT_OF(dword_1001F76C)(dword_1001F76C, 0xBD4, 5, 0, 0);
     m_004 = sub_10011AA0(lpFileName->GetKey(aKeycontrols, aBackground_0),
                          ReturnedString);
     m_018 = 0;

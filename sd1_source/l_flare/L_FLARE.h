@@ -55,19 +55,6 @@ static inline LFLARE_VEC3 operator * (const LFLARE_VEC3 & a, float f)
 }
 
 // The engine face record SERVICE::v12 draws (three vertices per triangle).
-struct LFLARE_FACE
-{
-    float x;        // +0x00
-    float y;        // +0x04
-    float u;        // +0x08
-    float v;        // +0x0C
-    dword color;    // +0x10
-    dword back;     // +0x14
-    float tw;       // +0x18
-    float th;       // +0x1C
-};
-
-// The view descriptor VAPI::v75(0) returns: camera position at +0x18, camera
 // angles at +0x24, the screen rect at +0x30..+0x3F and the projection factor
 // at +0x44.
 struct LFLARE_VIEW

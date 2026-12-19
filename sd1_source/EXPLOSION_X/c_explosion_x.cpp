@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "vec3.h"
 #include <stdlib.h>
 #include <string.h>
 #include "EXPLOSION_X.h"
@@ -45,7 +46,7 @@ dword EXPLOSION_X::ProcessMessage(MESSAGE * message)
     if (head.type == 0x0E)
     {
         EXPLOSION_X_MSG * msg = (EXPLOSION_X_MSG *)message;
-        EXPLOSION_X_VEC3 origin = msg->pos;
+        VEC3 origin = msg->pos;
 
         if (message->reserved != 0x0C)
             return 0;

@@ -2,25 +2,13 @@
 #define _WS_VRADIO_H_
 
 #include "d_types.h"
+#include "face.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
 
 // One face of the six-face box a row is drawn from. Same shape as WS_VCHECK.
-struct WS_FACE
-{
-    float x;         // +0x00
-    float y;         // +0x04
-    float u;         // +0x08
-    float v;         // +0x0C
-    dword color;     // +0x10
-    dword back;      // +0x14
-    float a;         // +0x18
-    float b;         // +0x1C
-};
-
-// One row's computed box on screen; same fields as RECT_F.
 typedef RECT_F WS_POS;
 
 // Typed cursor over the message payload starting at message->reserved.
@@ -51,7 +39,7 @@ public:
     char  m_pad[0x74];       // +0x010 .. +0x083
     VAPI * m_api;            // +0x084
     SERVICE * m_service;     // +0x088
-    WS_FACE m_face[6];       // +0x08C .. +0x14B
+    TEXTURED_FACE m_face[6];       // +0x08C .. +0x14B
     dword m_font;            // +0x14C
     dword m_fontDim;         // +0x150
     long  m_count;           // +0x154

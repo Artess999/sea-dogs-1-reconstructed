@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "vec3.h"
 #include <stdlib.h>
 #include <math.h>
 #include <string.h>
@@ -253,12 +254,12 @@ dword BALLISTIC::Realize(dword delta)
         m_180 = v4 / m_170;
     }
 
-    BALLISTIC_VEC3 oldPos;
+    VEC3_UNION oldPos;
     oldPos.x = m_value[0];
     oldPos.y = m_value[1];
     oldPos.z = m_value[2];
 
-    BALLISTIC_VEC3 pos;
+    VEC3_UNION pos;
     pos.x = v4 * m_17C + m_188;
     float v8 = m_184 * m_180;
     float v9 = v8 + m_174;
@@ -377,7 +378,7 @@ dword BALLISTIC::f4(dword a, dword b)
         float alpha = 0.028f;
         for (int i = 0; i < 4; ++i)
         {
-            BALLISTIC_VEC3 * p = &m_trail.m_points[i];
+            VEC3_UNION * p = &m_trail.m_points[i];
             m_service->v11(p->x, p->y, p->z, alpha, m_160, 1.0f, 4, 4,
                            m_trail.m_frameParity + i + 5);
             alpha -= 0.0056000003f;

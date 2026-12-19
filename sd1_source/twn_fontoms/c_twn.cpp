@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "game_data.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -54,7 +55,7 @@ dword TWN_FONTOMS::Init(void * api)
                 LoadActions("RESOURCE\\WORLDS\\CHARACTERS\\Chicken.idf");
 
                 dword model = m_api->v35("model", 2, 0);
-                m_target = (TWN_TARGET *)m_api->v40(model);
+                m_target = (GAME_TARGET *)m_api->v40(model);
                 if (m_target)
                 {
                     m_api->v08(m_target->m_010);
@@ -102,7 +103,7 @@ dword TWN_FONTOMS::ProcessMessage(MESSAGE * message)
         m_contextId = *p++;
         m_flag = 1;
         dword x = *p++;
-        TWN_TARGET * target = m_target;
+        GAME_TARGET * target = m_target;
         m_active = 1;
         target->m_140 = *(float *)&x;
         target->m_144 = *(float *)p++;
@@ -131,7 +132,7 @@ int TWN_FONTOMS::CheckZombi()
     {
         if (id != (int)m_04)
         {
-            TWN_TARGET * target = (TWN_TARGET *)m_api->v40((dword)id);
+            GAME_TARGET * target = (GAME_TARGET *)m_api->v40((dword)id);
             if (TwnDist(pos.x, pos.z, target->m_140, target->m_148) < g_farDist)
                 nearby = 1;
             if (TwnDist(pos.x, pos.z, target->m_140, target->m_148) < g_nearDist)
@@ -176,7 +177,7 @@ int TWN_FONTOMS::CheckMan()
     {
         if (id != (int)m_04)
         {
-            TWN_TARGET * target = (TWN_TARGET *)m_api->v40((dword)id);
+            GAME_TARGET * target = (GAME_TARGET *)m_api->v40((dword)id);
             if (TwnDist(pos.x, pos.z, target->m_140, target->m_148) < g_farDist)
                 nearby = 1;
             if (TwnDist(pos.x, pos.z, target->m_140, target->m_148) < g_nearDist)
@@ -215,7 +216,7 @@ int TWN_FONTOMS::CheckTrace()
     context[0] = m_contextId;
     context[1] = (dword)-1;
 
-    TWN_TARGET * target = m_target;
+    GAME_TARGET * target = m_target;
 
     m_tracePoints[0].x = target->m_140;
     m_tracePoints[0].y = 0.5f;

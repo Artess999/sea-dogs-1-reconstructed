@@ -920,7 +920,7 @@ char aWoodstepr[10];
 // GLOBAL: Boarding 0x100122d0
 CBoarding * g_boarding;
 // GLOBAL: Boarding 0x100122d4
-BRD_LOG * g_logObject;
+LOG * g_logObject;
 // GLOBAL: Boarding 0x100122dc
 byte g_blockKey;
 // GLOBAL: Boarding 0x100122dd

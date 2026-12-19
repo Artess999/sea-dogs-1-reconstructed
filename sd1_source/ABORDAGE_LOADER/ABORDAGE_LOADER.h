@@ -4,6 +4,9 @@
 #include <windows.h>
 #include <stdlib.h>
 #include "d_types.h"
+#include "game_data.h"
+#include "face.h"
+#include "idf.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -52,19 +55,6 @@ struct ABORDAGE_GAMEINFO
 };                        // 0xE4 bytes
 
 // One 0x20-byte textured face/vertex passed to SERVICE::v12.
-struct ABORDAGE_FACE
-{
-    float x;              // +0x00
-    float y;              // +0x04
-    float u;              // +0x08
-    float v;              // +0x0C
-    dword color;          // +0x10
-    dword back;           // +0x14
-    float tw;             // +0x18
-    float th;             // +0x1C
-};
-
-// The render node returned by VAPI::v75(0).
 struct ABORDAGE_NODE
 {
     dword kind;           // +0x00
@@ -157,18 +147,6 @@ public:
 // ---------------------------------------------------------------------------
 // Binary IDF reader (0x222C0 bytes).
 // ---------------------------------------------------------------------------
-struct ABORDAGE_IDF_FIELD
-{
-    dword id;             // +0x00
-    char  name[0x40];     // +0x04 .. +0x43
-    char  value[0x40];    // +0x44 .. +0x83
-};                        // 0x84 bytes
-
-struct ABORDAGE_IDF_CACHE_ENTRY
-{
-    dword fieldCount;                 // +0x00
-    ABORDAGE_IDF_FIELD fields[32];    // +0x04 .. +0x1083
-};                                    // 0x1084 bytes
 
 class ABORDAGE_LOADER_IDF
 {
@@ -187,12 +165,12 @@ public:
     int   m_count;                               // +0x008
     dword m_0C;                                  // +0x00C
     dword m_fieldCount;                          // +0x010
-    ABORDAGE_IDF_FIELD m_fields[32];             // +0x014 .. +0x1093
+    IDF_FIELD m_fields[32];             // +0x014 .. +0x1093
     dword m_cacheEnabled;                        // +0x1094
     int   m_cacheCount;                          // +0x1098
     int   m_cacheNext;                           // +0x109C
     dword m_cacheIndex[32];                      // +0x10A0 .. +0x111F
-    ABORDAGE_IDF_CACHE_ENTRY m_cache[32];        // +0x1120 .. +0x2219F
+    IDF_CACHE_ENTRY m_cache[32];        // +0x1120 .. +0x2219F
     HANDLE m_file;                               // +0x221A0
     long  m_current;                             // +0x221A4
     dword m_221A8;                               // +0x221A8
@@ -207,96 +185,19 @@ public:
 // World data loader (0x34C8C bytes): an IDF reader followed by the loaded
 // ship/cannon/nation/officer/item/skill/island tables and UI state.
 // ---------------------------------------------------------------------------
-struct ABORDAGE_SHIP
-{
-    int   m_class;             // +0x00
-    char  m_type[0x40];        // +0x04 .. +0x43
-    int   m_capacity;          // +0x44
-    int   m_maxCrew;           // +0x48
-    int   m_minCrew;           // +0x4C
-    int   m_length;            // +0x50
-    float m_speedRate;         // +0x54
-    float m_turnRate;          // +0x58
-    int   m_hitPoint;          // +0x5C
-    int   m_draft[2];          // +0x60 .. +0x67
-    int   m_damageMin;         // +0x68
-    int   m_cannonForward;     // +0x6C
-    int   m_cannonBack[3];     // +0x70 .. +0x7B
-    int   m_deckCannons[3];    // +0x7C .. +0x87
-    int   m_cannonCount;       // +0x88
-    int   m_cannonTotal;       // +0x8C
-    int   m_buyPrice;          // +0x90
-    int   m_sellPrice;         // +0x94
-    char  m_filename[0x40];    // +0x98 .. +0xD7
-    int   m_nameId;            // +0xD8
-    int   m_weaponType;        // +0xDC
-};                             // 0xE0 bytes
+                             // 0xE0 bytes
 
-struct ABORDAGE_CANNON
-{
-    char  m_name[0x40];        // +0x00 .. +0x3F
-    int   m_fireRange;         // +0x40
-    float m_damage;            // +0x44
-    int   m_reloadTime;        // +0x48
-    int   m_weight;            // +0x4C
-    int   m_price;             // +0x50
-    int   unk_54;              // +0x54
-    int   m_params[5];         // +0x58 .. +0x6B
-    char  m_filename[0x40];    // +0x6C .. +0xAB
-};                             // 0xAC bytes
+                             // 0xAC bytes
 
-struct ABORDAGE_NATION
-{
-    char  m_name[0x40];        // +0x00 .. +0x3F
-    char  m_filename[0x40];    // +0x40 .. +0x7F
-    char  m_text[0x40];        // +0x80 .. +0xBF
-    char  m_music[0x40];       // +0xC0 .. +0xFF
-    byte  unk_100[0x0C];       // +0x100 .. +0x10B
-};                             // 0x10C bytes
+                             // 0x10C bytes
 
-struct ABORDAGE_OFFICER
-{
-    char  m_name[0x40];        // +0x00 .. +0x3F
-    int   m_class;             // +0x40
-    int   m_shipClass;         // +0x44
-    int   m_gradation;         // +0x48
-    int   m_min;               // +0x4C
-    int   m_max;               // +0x50
-    char  m_text[0x40];        // +0x54 .. +0x93
-    char  m_noExitsText[0x40]; // +0x94 .. +0xD3
-    char  m_filename[0x40];    // +0xD4 .. +0x113
-    int   m_salary;            // +0x114
-};                             // 0x118 bytes
+                             // 0x118 bytes
 
-struct ABORDAGE_ITEM
-{
-    char  m_name[0x40];        // +0x00 .. +0x3F
-    dword unk_40;              // +0x40
-    char  m_filename[0x40];    // +0x44 .. +0x83
-    char  m_description[0x40]; // +0x84 .. +0xC3
-};                             // 0xC4 bytes
+                             // 0xC4 bytes
 
-struct ABORDAGE_SKILL
-{
-    char  m_name[0x40];        // +0x00 .. +0x3F
-    int   m_upgradePerPoint;   // +0x40
-    char  m_filename[0x40];    // +0x44 .. +0x83
-    int   m_minValue;          // +0x84
-    int   m_maxValue;          // +0x88
-    char  m_text[0x40];        // +0x8C .. +0xCB
-};                             // 0xCC bytes
+                             // 0xCC bytes
 
-struct ABORDAGE_ISLAND
-{
-    char  m_class[0x40];       // +0x00 .. +0x3F
-    char  m_name[0x40];        // +0x40 .. +0x7F
-    char  m_town[0x40];        // +0x80 .. +0xBF
-    char  m_tradeName[0x40];   // +0xC0 .. +0xFF
-    int   m_nation;            // +0x100
-    int   m_mapCell;           // +0x104
-    int   m_type[3];           // +0x108 .. +0x113
-    byte  unk_114[0x08];       // +0x114 .. +0x11B
-};                             // 0x11C bytes
+                             // 0x11C bytes
 
 class ABORDAGE_LOADER_WORLD
 {
@@ -315,24 +216,24 @@ public:
     const char * GetField(int index, const char * name);
 
     ABORDAGE_LOADER_IDF m_idf;             // +0x000 .. +0x222BF
-    ABORDAGE_SHIP ships[64];               // +0x222C0 .. +0x25ABF
+    GAME_EDITOR_SHIP ships[64];               // +0x222C0 .. +0x25ABF
     int   shipCount;                       // +0x25AC0
     int   shipMaxClass;                    // +0x25AC4
     byte  unk_25AC8[0x5C];                 // +0x25AC8 .. +0x25B23
     dword unk_25B24;                       // +0x25B24
-    ABORDAGE_CANNON cannons[32];           // +0x25B28 .. +0x270A7
+    GAME_EDITOR_CANNON cannons[32];           // +0x25B28 .. +0x270A7
     int   cannonCount;                     // +0x270A8
-    ABORDAGE_NATION nations[5];            // +0x270AC .. +0x275E7
+    GAME_EDITOR_NATION nations[5];            // +0x270AC .. +0x275E7
     int   nationCount;                     // +0x275E8
-    ABORDAGE_ISLAND islands[48];           // +0x275EC .. +0x2AB2B
+    GAME_EDITOR_ISLAND islands[48];           // +0x275EC .. +0x2AB2B
     int   islandCount;                     // +0x2AB2C
     byte  unk_2AB30[0x04];                 // +0x2AB30 .. +0x2AB33
     dword unk_2AB34;                       // +0x2AB34
-    ABORDAGE_OFFICER officers[16];         // +0x2AB38 .. +0x2BCB7
+    GAME_EDITOR_OFFICER officers[16];         // +0x2AB38 .. +0x2BCB7
     int   officerCount;                    // +0x2BCB8
-    ABORDAGE_ITEM items[128];              // +0x2BCBC .. +0x31EBB
+    GAME_EDITOR_ITEM items[128];              // +0x2BCBC .. +0x31EBB
     int   itemCount;                       // +0x31EBC
-    ABORDAGE_SKILL skills[32];             // +0x31EC0 .. +0x3383F
+    GAME_SKILL skills[32];             // +0x31EC0 .. +0x3383F
     int   skillCount;                      // +0x33840
     char  defaultField[0x40];              // +0x33844 .. +0x33883
     int   screenW;                         // +0x33884
@@ -377,7 +278,7 @@ public:
     dword tickDelta;                       // +0x34A64
     dword tickNow;                         // +0x34A68
     dword shade;                           // +0x34A6C
-    ABORDAGE_FACE faces[5];                // +0x34A70 .. +0x34B0F
+    TEXTURED_SPRITE_FACE faces[5];                // +0x34A70 .. +0x34B0F
     byte  unk_34B10[0x20];                 // +0x34B10 .. +0x34B2F
     float m_34B30;                         // +0x34B30
     float m_34B34;                         // +0x34B34

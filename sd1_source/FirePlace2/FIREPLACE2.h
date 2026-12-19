@@ -2,6 +2,8 @@
 #define _FIREPLACE2_H_
 
 #include "d_types.h"
+#include "engine_views.h"
+#include "vec3.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -19,51 +21,18 @@ union FIREPLACE2_MESSAGE_CURSOR
 // shared 0x158 base prefix, then the texture/frame/handles clock, the fade
 // fields, the texture offsets, radius/height, the node pointer and the
 // api/renderer/service2 triple at +0x198..+0x1A3.
-struct FIREPLACE2_VEC3
-{
-    union
-    {
-        struct { float x; float y; float z; };
-        float f[3];
-        dword bits[3];
-    };
-};
-
-// One vertex of the three-vertex face SERVICE::v10 draws (0x20 bytes).
-struct FIREPLACE2_FACE
-{
-    float x;        // +0x00
-    float y;        // +0x04
-    float z;        // +0x08
-    float u;        // +0x0C
-    dword color;    // +0x10
-    dword back;     // +0x14
-    float tw;       // +0x18
-    float th;       // +0x1C
-};
-
-// The renderer state SERVICE::v29 returns and v30 commits.
 struct FIREPLACE2_STATE
 {
     dword m_00;            // +0x00
     dword m_04;            // +0x04
     dword m_08;            // +0x08
     float m_0C;            // +0x0C
-    FIREPLACE2_VEC3 colour; // +0x10 .. +0x1B
+    VEC3_UNION colour; // +0x10 .. +0x1B
 };
 
 // The engine node VAPI/SERVICE v40 resolves a handle to: kind at +0x08,
 // position at +0x0C, colour at +0x24..+0x2C and two floats at +0x30/+0x34.
-struct FIREPLACE2_NODE
-{
-    char  pad0[0x08];    // +0x00 .. +0x07
-    dword m_kind;        // +0x08
-    FIREPLACE2_VEC3 pos; // +0x0C .. +0x17
-    char  pad1[0x0C];    // +0x18 .. +0x23
-    FIREPLACE2_VEC3 colour; // +0x24 .. +0x2F
-    float m_30;          // +0x30
-    float m_34;          // +0x34
-};
+
 
 class FIREPLACE2_BASE : public Entity
 {
@@ -98,8 +67,8 @@ public:
     float m_134;           // +0x134
     dword m_138;           // +0x138
     dword m_13C;           // +0x13C
-    FIREPLACE2_VEC3 m_pos; // +0x140 .. +0x14B
-    FIREPLACE2_VEC3 m_dir; // +0x14C .. +0x157 (y at +0x150 is the angle)
+    VEC3_UNION m_pos; // +0x140 .. +0x14B
+    VEC3_UNION m_dir; // +0x14C .. +0x157 (y at +0x150 is the angle)
 };
 
 class FIREPLACE2 : public FIREPLACE2_BASE
@@ -128,7 +97,7 @@ public:
     float m_188;           // +0x188 vertical texture offset
     float m_18C;           // +0x18C radius
     float m_190;           // +0x190 height
-    FIREPLACE2_NODE * m_194; // +0x194 node pointer
+    RENDER_NODE_UNION * m_194; // +0x194 node pointer
     VAPI    *m_api;        // +0x198
     SERVICE *m_renderer;   // +0x19C context 2
     SERVICE *m_service2;   // +0x1A0 context 3

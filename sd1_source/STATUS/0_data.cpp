@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "api2d.h"
 #include "STATUS.h"
 
 // Module string data, in reference order.

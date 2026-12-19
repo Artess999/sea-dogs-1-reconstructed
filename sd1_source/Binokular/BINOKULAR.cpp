@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "face.h"
 #include <string.h>
 #include "BINOKULAR.h"
 
@@ -65,7 +66,7 @@ dword BINOKULAR::f4(dword a, dword b)
     return 1;
 }
 
-void BINOKULAR::SetQuad(BINOKULAR_FACE * q, float x, float y, float u, float v,
+void BINOKULAR::SetQuad(TEXTURED_SPRITE_FACE * q, float x, float y, float u, float v,
                         float w, float h, dword color, dword back)
 {
     q->x = x;

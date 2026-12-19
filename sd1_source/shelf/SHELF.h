@@ -2,6 +2,7 @@
 #define _SHELF_H_
 
 #include "d_types.h"
+#include "vec3.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -18,20 +19,11 @@ struct SHELF_MESSAGE_0D
 // owns a 256x256 height texture, a 17x17 vertex grid plus four boundary
 // skirts (357 vertices, 640 triangles) and the mesh descriptor submitted to
 // the renderer through SERVICE::v13.
-
-struct SHELF_VEC3
-{
-    float x;
-    float y;
-    float z;
-};
-
-// Camera descriptor returned by VAPI::v75(0): camera position at +0x18 and
 // the yaw used by the distant billboard plane at +0x28.
 struct SHELF_VIEW
 {
     char  pad0[0x18];    // +0x00 .. +0x17
-    SHELF_VEC3 pos;      // +0x18
+    VEC3 pos;      // +0x18
     char  pad1[0x04];    // +0x24 .. +0x27
     float angle;         // +0x28
 };
@@ -60,7 +52,7 @@ struct SHELF_VERTEX
             float y;     // +0x04
             float z;     // +0x08
         };
-        SHELF_VEC3 pos;  // +0x00 .. +0x0B
+        VEC3 pos;  // +0x00 .. +0x0B
     };
     float pad[3];        // +0x0C .. +0x17
     float u;             // +0x18
@@ -90,18 +82,6 @@ struct SHELF_MESH
 
 // One vertex of the 32-byte face record SERVICE::v10 draws. The u field at
 // +0x0C is deliberately not written by this module.
-struct SHELF_FACE
-{
-    float x;             // +0x00
-    float y;             // +0x04
-    float z;             // +0x08
-    float u;             // +0x0C
-    dword color;         // +0x10
-    dword back;          // +0x14
-    float tw;            // +0x18
-    float th;            // +0x1C
-};
-
 extern byte * g_height;
 
 class SHELF : public Entity

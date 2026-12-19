@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "game_data.h"
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
@@ -62,7 +63,7 @@ dword TARGET::Init(void * api)
 
     char Buffer[256];
     int size[4];
-    TARGET_GAMEINFO * info = (TARGET_GAMEINFO *)m_api->v31();
+    GAME_INFO * info = (GAME_INFO *)m_api->v31();
     if (info)
     {
         int i = 0;
@@ -85,7 +86,7 @@ dword TARGET::Init(void * api)
 
         i = 0;
         {
-            TARGET_ISLAND * island = g_targetData.m_islands;
+            GAME_ISLAND_VIEW * island = g_targetData.m_islands;
             while (i < g_targetData.m_islandCount)
             {
                 sprintf(Buffer, aResourceTextsS_0, info->name, island->m_40);

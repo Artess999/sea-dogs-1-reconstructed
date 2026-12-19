@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "game_data.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -339,7 +340,7 @@ dword DIALOG_TERMINAL::Init(void * api_)
     m_0C = 1;
     m_6ADA0 = m_api->v78(0);
     m_api->v29(&m_screenW);
-    DT_GAMEINFO * info = (DT_GAMEINFO *)m_api->v31();
+    GAME_INFO * info = (GAME_INFO *)m_api->v31();
     if (!info)
         return 0;
 

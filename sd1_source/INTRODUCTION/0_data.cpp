@@ -1,6 +1,7 @@
 // Module initialized data and strings, reference address order.
 // Generated from the reference .data block (module entries).
 #include "INTRODUCTION.h"
+#include "api2d.h"
 
 char aToolbarWhiteZa[28] = "toolbar\\white-zapolnenie.tf";
 char aMain_0[5] = "Main";
@@ -231,5 +232,5 @@ char g_emptyLang[4];
 char g_cacheNames[1024][128];
 dword g_surfaces[1024];
 dword g_surfaceCount = 0;
-INTRO_API2D *g_api2dGlobal = 0;
+API2D *g_api2dGlobal = 0;
 short g_cacheTag = 0;

@@ -3,23 +3,11 @@
 
 #include <windows.h>
 #include "d_types.h"
+#include "face.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
-
-struct WS_FACE
-{
-    float x;         // +0x00
-    float y;         // +0x04
-    float u;         // +0x08
-    float v;         // +0x0C
-    dword color;     // +0x10
-    dword back;      // +0x14
-    float a;         // +0x18
-    float b;         // +0x1C
-};
-
 class WS_LIST : public Entity
 {
 public:
@@ -48,8 +36,8 @@ public:
     SERVICE * m_service;     // +0x088
     dword m_texGray;         // +0x08C
     long  m_selected;        // +0x090
-    WS_FACE m_faceNormal[6]; // +0x094 .. +0x153
-    WS_FACE m_faceSelected[6]; // +0x154 .. +0x213
+    TEXTURED_FACE m_faceNormal[6]; // +0x094 .. +0x153
+    TEXTURED_FACE m_faceSelected[6]; // +0x154 .. +0x213
     dword m_font;            // +0x214
     dword m_fontDim;         // +0x218
     long  m_count;           // +0x21C
@@ -73,8 +61,8 @@ public:
     dword m_texArrowDn;      // +0x28274
     RECT_F m_upRect;         // +0x28278 .. +0x28287
     RECT_F m_downRect;       // +0x28288 .. +0x28297
-    WS_FACE m_arrowUpFace[6];   // +0x28298 .. +0x28357
-    WS_FACE m_arrowDnFace[6];   // +0x28358 .. +0x28417
+    TEXTURED_FACE m_arrowUpFace[6];   // +0x28298 .. +0x28357
+    TEXTURED_FACE m_arrowDnFace[6];   // +0x28358 .. +0x28417
     long  m_scrollUpPressed; // +0x28418
     long  m_scrollDnPressed; // +0x2841C
     long  m_repeatCounter;   // +0x28420

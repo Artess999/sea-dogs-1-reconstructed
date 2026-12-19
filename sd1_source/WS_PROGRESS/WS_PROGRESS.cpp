@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "face.h"
 #include <string.h>
 #include "WS_PROGRESS.h"
 

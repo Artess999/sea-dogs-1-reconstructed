@@ -1397,7 +1397,7 @@ class CScrollBar {};
 // ?f4@Entity@@UAEKKK@Z
 
 // FUNCTION: MAP 0x10001010 SYMBOL
-// ?Execute@Entity@@UAEKK@Z
+// ?Realize@Entity@@UAEKK@Z
 
 // FUNCTION: MAP 0x10001020 SYMBOL
 // ?f5@Entity@@UAEKKKK@Z
@@ -1691,7 +1691,7 @@ class CScrollBar {};
 // ?SetActive@CControl@@UAEXH@Z
 
 // FUNCTION: MAP 0x1000D3B0 SYMBOL
-// ?GetCallback@CControl@@UAEXXZ
+// ?Slot11@CMainMap@@UAEXXZ
 
 // FUNCTION: MAP 0x1000D3C0 SYMBOL
 // ?PointInRect@CControl@@UAEHPAUtagRECT@@0@Z
@@ -1829,7 +1829,7 @@ class CScrollBar {};
 // ?ClipBlit@MAP_FONT@@QAEXHPAUtagRECT@@0@Z
 
 // FUNCTION: MAP 0x1000FC50 SYMBOL
-// ??0MAP_FONT@@QAE@PAVVAPI@@PAVMAP_API2D@@@Z
+// ??0MAP_FONT@@QAE@PAVVAPI@@PAVAPI2D@@@Z
 
 // FUNCTION: MAP 0x1000FD40 SYMBOL
 // ??1MAP_FONT@@QAE@XZ
@@ -1880,7 +1880,7 @@ class CScrollBar {};
 // ?Process@CScrollBar@@UAEHPAUtagPOINT@@HHH@Z
 
 // FUNCTION: MAP 0x100108D0 SYMBOL
-// ?MapRegisterApi2D@@YIXPAVMAP_API2D@@@Z
+// ?MapRegisterApi2D@@YIXPAVAPI2D@@@Z
 
 // FUNCTION: MAP 0x100108F0 SYMBOL
 // ?MapSetCurrentSurface@@YIXK@Z

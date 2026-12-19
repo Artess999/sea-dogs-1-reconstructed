@@ -1,5 +1,6 @@
 // WorldData tables, record loaders, and IDF field access helpers.
 #include <windows.h>
+#include "game_data.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -42,7 +43,7 @@ int WorldData::LoadShips()
     memset(m_ships, 0, sizeof(m_ships));
     while (1)
     {
-        MAP_SHIP_RECORD * r = &m_ships[m_shipCount];
+        GAME_SHIP_RECORD * r = &m_ships[m_shipCount];
         if (!m_idf.FindField(m_shipCount, aClass_0))
         {
             m_idf.Close();
@@ -88,7 +89,7 @@ int WorldData::LoadCannons()
     m_cannonCount = 0;
     while (1)
     {
-        MAP_WEAPON_RECORD * r = &m_cannons[m_cannonCount];
+        GAME_CANNON_RECORD * r = &m_cannons[m_cannonCount];
         const char * name = m_idf.FindField(m_cannonCount, aName_1);
         if (!name)
         {
@@ -117,7 +118,7 @@ int WorldData::LoadNations()
     m_nationCount = 0;
     while (1)
     {
-        MAP_NATION_RECORD * r = &m_nations[m_nationCount];
+        GAME_NATION_RECORD * r = &m_nations[m_nationCount];
         const char * v = m_idf.FindField(m_nationCount, aName_2);
         if (!v || !strlen(v))
         {
@@ -139,7 +140,7 @@ int WorldData::LoadOfficers()
     m_officerCount = 0;
     while (1)
     {
-        MAP_OFFICER_RECORD * r = &m_officers[m_officerCount];
+        GAME_OFFICER_RECORD * r = &m_officers[m_officerCount];
         memset(r, 0, sizeof(*r));
         const char * v = m_idf.FindField(m_officerCount, aName_3);
         if (!v)
@@ -177,7 +178,7 @@ int WorldData::LoadItems()
             m_idf.Close();
             return index;
         }
-        MAP_ITEM_RECORD * item = &m_items[index];
+        GAME_ITEM_RECORD * item = &m_items[index];
         MapSetString(item->name, name);
         sscanf(GetField(index, aFilename_4), aS_14, item->filename);
         sscanf(GetField(index, aDescription), aS_15, item->description);
@@ -201,7 +202,7 @@ int WorldData::LoadSkills()
             m_idf.Close();
             return index;
         }
-        MAP_SKILL_RECORD * skill = &m_skills[index];
+        GAME_SKILL_RECORD * skill = &m_skills[index];
         MapSetString(skill->name, name);
         sscanf(GetField(index, aFilename_5), aS_16, skill->filename);
         sscanf(GetField(index, aUpgradePerPoin), aD_39, &skill->upgradePerPoint);
@@ -228,7 +229,7 @@ int WorldData::LoadIslands()
             m_idf.Close();
             return index;
         }
-        MAP_ISLAND_RECORD * island = &m_islands[index];
+        GAME_ISLAND_RECORD * island = &m_islands[index];
         MapSetString(island->name, name);
         MapSetString(island->className, GetField(index, aClass_3));
         sscanf(GetField(index, aMapCell_0), aD_42, &island->mapCell);

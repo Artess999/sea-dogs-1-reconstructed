@@ -3,6 +3,7 @@
 
 #include <windows.h>
 #include "d_types.h"
+#include "face.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -17,23 +18,7 @@ union WS_SLIDER_MESSAGE_CURSOR
 };
 
 // One face of a six-face box, same field order as the other WS modules.
-struct WS_FACE
-{
-    float x;         // +0x00
-    float y;         // +0x04
-    float u;         // +0x08
-    float v;         // +0x0C
-    dword color;     // +0x10
-    dword back;      // +0x14
-    float a;         // +0x18
-    float b;         // +0x1C
-};
 
-// The 0xC0-byte box the visible pass builds on the stack.
-struct WS_BOX
-{
-    WS_FACE face[6];
-};
 
 // The v1 slider: a horizontal track box and a vertical knob box over the
 // rectangle the layout message normalised. Object is 0x10C bytes.

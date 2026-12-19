@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "vec3.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -848,8 +849,8 @@ dword CINEMA_FRAME::Init(void * api)
     }
 
     m_api->v35(g_alpha_0e4, 0x200, 0);
-    CINE_VEC3 a = { 5.0f, 5.0f, 5.0f };
-    CINE_VEC3 b = { 0.0f, 0.0f, 0.0f };
+    VEC3 a = { 5.0f, 5.0f, 5.0f };
+    VEC3 b = { 0.0f, 0.0f, 0.0f };
     m_service3->v05(a, b);
     return 1;
 }
@@ -1059,8 +1060,8 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD rec, void * data)
 {
     // Case 25 copies the payload position through a typed snapshot before
     // passing its address to the engine event dispatcher.
-    CINE_VEC3 srcPos;
-    CINE_VEC3 pos;
+    VEC3 srcPos;
+    VEC3 pos;
     switch (rec.type)
     {
     case 5:
@@ -1323,7 +1324,7 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD rec, void * data)
         }
     case 25:
         {
-            const CINE_VEC3 * src = (const CINE_VEC3 *)data;
+            const VEC3 * src = (const VEC3 *)data;
             srcPos.x = src->x;
             srcPos.y = src->y;
             srcPos.z = src->z;

@@ -2,6 +2,7 @@
 #define _SPYGLASS_H_
 
 #include "d_types.h"
+#include "face.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -9,19 +10,6 @@
 
 // The engine face record the draw call (SERVICE slot 0x30) reads: position,
 // the texture corners, the colour pair and two trailing values.
-struct SPYGLASS_FACE
-{
-    float x;        // +0x00
-    float y;        // +0x04
-    float u;        // +0x08
-    float v;        // +0x0C
-    dword color;    // +0x10
-    dword back;     // +0x14
-    float tw;       // +0x18
-    float th;       // +0x1C
-};
-
-// The 0x60-byte descriptor the api view calls take: mode at +0x00, handle at
 // +0x08, flag at +0x0C, scale at +0x10, the integer rect at +0x30..+0x3F and
 // a byte flag at +0x5C.
 struct SPYGLASS_DESC
@@ -113,8 +101,8 @@ public:
     float    m_zoom;         // +0x174
     float    m_min;          // +0x178
     float    m_max;          // +0x17C
-    SPYGLASS_FACE m_face[6];        // +0x180 .. +0x23F
-    SPYGLASS_FACE m_ocean[32][3];   // +0x240 .. +0xE3F
+    TEXTURED_SPRITE_FACE m_face[6];        // +0x180 .. +0x23F
+    TEXTURED_SPRITE_FACE m_ocean[32][3];   // +0x240 .. +0xE3F
 };
 
 #endif

@@ -1,4 +1,8 @@
 #include <windows.h>
+#include "message.h"
+#include "game_data.h"
+#include "sound_api.h"
+#include "api2d.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -29,10 +33,10 @@ dword INTRODUCTION::Init(void *api)
         return 0;
 
     m_renderApi = (INTRO_RENDER_API *)m_api->v59(m_api->v50(), 2);
-    m_api2d = (INTRO_API2D *)m_api->v59(m_api->v50(), 1);
+    m_api2d = (API2D *)m_api->v59(m_api->v50(), 1);
     RegisterApi2D(m_api2d);
     m_api->v62(1, unk_04, 0);
-    m_sound = (INTRO_SOUND_API *)m_api->v59(m_api->v50(), 3);
+    m_sound = (SOUND_API *)m_api->v59(m_api->v50(), 3);
     if (!m_sound)
         return 0;
 
@@ -120,7 +124,7 @@ dword INTRODUCTION::Realize(dword delta)
     m_delta = now - m_lastTime;
     m_34AAC = now;
     m_lastTime = now;
-    INTRO_GAME_INFO *gi = (INTRO_GAME_INFO *)m_api->v31();
+    GAME_INFO *gi = (GAME_INFO *)m_api->v31();
     INTRO_VIEW *view = (INTRO_VIEW *)m_api->v75(0);
 
     if (m_state)
@@ -388,12 +392,7 @@ void INTRODUCTION::LoadRecord(const char *name)
     }
 }
 
-struct INTRO_MESSAGE_TEXT
-{
-    MESSAGE_HEAD head;      // +0x00 .. +0x0F
-    dword length;           // +0x10
-    char  text[1];          // +0x14
-};
+
 
 dword INTRODUCTION::ProcessMessage(MESSAGE *message)
 {
@@ -402,7 +401,7 @@ dword INTRODUCTION::ProcessMessage(MESSAGE *message)
     MESSAGE_HEAD head = message->head;
     if (head.type == 14)
     {
-        INTRO_MESSAGE_TEXT *m = (INTRO_MESSAGE_TEXT *)message;
+        MESSAGE_EDIT *m = (MESSAGE_EDIT *)message;
         memcpy(m_recordName, m->text, m->length);
     }
     else if (head.type == 23)
@@ -445,7 +444,7 @@ dword INTRODUCTION::f5(dword a, dword b, dword c)
 
 char * INTRODUCTION::LoadTextResource(const char *name)
 {
-    INTRO_GAME_INFO *gi = (INTRO_GAME_INFO *)m_api->v31();
+    GAME_INFO *gi = (GAME_INFO *)m_api->v31();
     if (!gi)
         return 0;
 

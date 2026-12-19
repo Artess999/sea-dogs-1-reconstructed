@@ -7,6 +7,8 @@
 #include <string.h>
 #include <math.h>
 #include "d_types.h"
+#include "game_data.h"
+#include "idf.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -15,19 +17,6 @@
 // ---------------------------------------------------------------------------
 // Binary IDF reader (0x222C0 bytes).
 // ---------------------------------------------------------------------------
-struct SHIP_EDITOR_IDF_FIELD
-{
-    dword id;               // +0x00
-    char  name[0x40];       // +0x04 .. +0x43
-    char  value[0x40];      // +0x44 .. +0x83
-};
-
-struct SHIP_EDITOR_IDF_CACHE
-{
-    dword fieldCount;                  // +0x00
-    SHIP_EDITOR_IDF_FIELD fields[32];  // +0x04 .. +0x1083
-};
-
 class SHIP_EDITOR_IDF
 {
 public:
@@ -44,12 +33,12 @@ public:
     int   m_recordCount;                    // +0x0008
     dword m_header2;                        // +0x000C
     dword m_fieldCount;                     // +0x0010
-    SHIP_EDITOR_IDF_FIELD m_fields[32];     // +0x0014 .. +0x1093
+    IDF_FIELD m_fields[32];     // +0x0014 .. +0x1093
     dword m_cacheEnabled;                   // +0x1094
     int   m_cacheCount;                     // +0x1098
     int   m_cacheNext;                      // +0x109C
     dword m_cacheIds[32];                   // +0x10A0 .. +0x111F
-    SHIP_EDITOR_IDF_CACHE m_cache[32];      // +0x1120 .. +0x2219F
+    IDF_CACHE_ENTRY m_cache[32];      // +0x1120 .. +0x2219F
     HANDLE m_hFile;                         // +0x221A0
     dword m_currentRecord;                  // +0x221A4
     dword unk_221A8;                        // +0x221A8
@@ -63,96 +52,19 @@ public:
 // ---------------------------------------------------------------------------
 // World data tables.
 // ---------------------------------------------------------------------------
-struct SHIP_EDITOR_SHIP
-{
-    int   m_class;              // +0x000
-    char  m_type[0x40];         // +0x004 .. +0x043
-    int   m_capacity;           // +0x044
-    int   m_maxCrew;            // +0x048
-    int   m_minCrew;            // +0x04C
-    int   m_length;             // +0x050
-    float m_speedRate;          // +0x054
-    float m_turnRate;           // +0x058
-    int   m_hitPoint;           // +0x05C
-    int   m_draft[2];           // +0x060 .. +0x067
-    int   m_damageMin;          // +0x068
-    int   m_cannonForward;      // +0x06C
-    int   m_cannonBack[3];      // +0x070 .. +0x07B
-    int   m_deckCannons[3];     // +0x07C .. +0x087
-    int   m_cannonCount;        // +0x088
-    int   m_cannonTotal;        // +0x08C
-    int   m_buyPrice;           // +0x090
-    int   m_sellPrice;          // +0x094
-    char  m_filename[0x40];     // +0x098 .. +0x0D7
-    int   m_nameId;             // +0x0D8
-    int   m_weaponType;         // +0x0DC
-};
 
-struct SHIP_EDITOR_CANNON
-{
-    char  m_name[0x40];         // +0x000 .. +0x03F
-    int   m_fireRange;          // +0x040
-    float m_damage;             // +0x044
-    int   m_reloadTime;         // +0x048
-    int   m_weight;             // +0x04C
-    int   m_price;              // +0x050
-    int   unk_54;               // +0x054
-    int   m_params[5];          // +0x058 .. +0x06B
-    char  m_filename[0x40];     // +0x06C .. +0x0AB
-};
 
-struct SHIP_EDITOR_NATION
-{
-    char  m_name[0x40];         // +0x000 .. +0x03F
-    char  m_filename[0x40];     // +0x040 .. +0x07F
-    char  m_text[0x40];         // +0x080 .. +0x0BF
-    char  m_music[0x4C];        // +0x0C0 .. +0x10B
-};
 
-struct SHIP_EDITOR_ISLAND
-{
-    char  m_class[0x40];        // +0x000 .. +0x03F
-    char  m_name[0x40];         // +0x040 .. +0x07F
-    char  m_town[0x40];         // +0x080 .. +0x0BF
-    char  m_tradeName[0x40];    // +0x0C0 .. +0x0FF
-    int   m_nation;             // +0x100
-    int   m_mapCell;            // +0x104
-    int   m_type[3];            // +0x108 .. +0x113
-    int   m_114;                // +0x114
-    int   m_118;                // +0x118
-};
 
-struct SHIP_EDITOR_OFFICER
-{
-    char  m_name[0x40];         // +0x000 .. +0x03F
-    int   m_class;              // +0x040
-    int   m_shipclass;          // +0x044
-    int   m_gradation;          // +0x048
-    int   m_min;                // +0x04C
-    int   m_max;                // +0x050
-    char  m_text[0x40];         // +0x054 .. +0x093
-    char  m_noExitsText[0x40];  // +0x094 .. +0x0D3
-    char  m_filename[0x40];     // +0x0D4 .. +0x113
-    int   m_salary;             // +0x114
-};
 
-struct SHIP_EDITOR_ITEM
-{
-    char  m_name[0x40];         // +0x000 .. +0x03F
-    dword unk_40;               // +0x040
-    char  m_filename[0x40];     // +0x044 .. +0x083
-    char  m_description[0x40];  // +0x084 .. +0x0C3
-};
 
-struct SHIP_EDITOR_SKILL
-{
-    char  m_name[0x40];         // +0x000 .. +0x03F
-    int   m_upgradePerPoint;    // +0x040
-    char  m_filename[0x40];     // +0x044 .. +0x083
-    int   m_minValue;           // +0x084
-    int   m_maxValue;           // +0x088
-    char  m_text[0x40];         // +0x08C .. +0x0CB
-};
+
+
+
+
+
+
+
 
 class SHIP_EDITOR_WORLD
 {
@@ -179,24 +91,24 @@ public:
     }
 
     SHIP_EDITOR_IDF m_idf;                  // +0x00000 .. +0x222BF
-    SHIP_EDITOR_SHIP m_ships[64];           // +0x222C0 .. +0x25ABF
+    GAME_EDITOR_SHIP m_ships[64];           // +0x222C0 .. +0x25ABF
     int   m_shipCount;                      // +0x25AC0
     int   m_shipMaxClass;                   // +0x25AC4
     byte  unk_25AC8[0x5C];                  // +0x25AC8 .. +0x25B23
     dword m_25B24;                          // +0x25B24
-    SHIP_EDITOR_CANNON m_cannons[32];       // +0x25B28 .. +0x270A7
+    GAME_EDITOR_CANNON m_cannons[32];       // +0x25B28 .. +0x270A7
     int   m_cannonCount;                    // +0x270A8
-    SHIP_EDITOR_NATION m_nations[5];        // +0x270AC .. +0x275E7
+    GAME_NATION m_nations[5];        // +0x270AC .. +0x275E7
     int   m_nationCount;                    // +0x275E8
-    SHIP_EDITOR_ISLAND m_islands[48];       // +0x275EC .. +0x2AB2B
+    GAME_ISLAND_DATA m_islands[48];       // +0x275EC .. +0x2AB2B
     int   m_islandCount;                    // +0x2AB2C
     dword unk_2AB30;                        // +0x2AB30
     dword unk_2AB34;                        // +0x2AB34
-    SHIP_EDITOR_OFFICER m_officers[16];     // +0x2AB38 .. +0x2BCB7
+    GAME_OFFICER m_officers[16];     // +0x2AB38 .. +0x2BCB7
     int   m_officerCount;                   // +0x2BCB8
-    SHIP_EDITOR_ITEM m_items[128];          // +0x2BCBC .. +0x31EBB
+    GAME_EDITOR_ITEM m_items[128];          // +0x2BCBC .. +0x31EBB
     int   m_itemCount;                      // +0x31EBC
-    SHIP_EDITOR_SKILL m_skills[32];         // +0x31EC0 .. +0x3383F
+    GAME_SKILL m_skills[32];         // +0x31EC0 .. +0x3383F
     int   m_skillCount;                     // +0x33840
     char  m_scratch[0x44];                  // +0x33844 .. +0x33887
 };

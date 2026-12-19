@@ -3,6 +3,7 @@
 
 #include <string.h>
 #include "d_types.h"
+#include "vec3.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -18,18 +19,6 @@ union FOUNTAIN_MESSAGE_CURSOR
 // spawns 44-byte particle records on message type 0x0E and draws them as
 // two textured meshes (8 splash triangles + 8 fan triangles) through a
 // module-global geometry object.
-
-struct FOUNTAIN_VEC3
-{
-    union
-    {
-        struct { float x; float y; float z; };
-        float f[3];
-        dword bits[3];
-    };
-};
-
-// The coordinator entity interface, as reached through VAPI v42/v40:
 // +0x2C GetFloat(index), +0x34 GetInt(index), +0x3C GetVec3(index, out).
 class FOUNTAIN_COORD
 {
@@ -49,7 +38,7 @@ public:
     virtual void c12();
     virtual int GetInt(int index);                  // +0x34
     virtual void c14();
-    virtual void GetVec3(int index, FOUNTAIN_VEC3 * out); // +0x3C
+    virtual void GetVec3(int index, VEC3_UNION * out); // +0x3C
 };
 
 // The "sea" interface, as reached through VAPI v42/v40: +0x2C returns the
@@ -91,7 +80,7 @@ struct FOUNTAIN_PARTICLE
             float g;    // +0x24
             float b;    // +0x28
         };
-        FOUNTAIN_VEC3 colour; // +0x20 .. +0x2B
+        VEC3_UNION colour; // +0x20 .. +0x2B
     };
 
     void Setup(float px, float py, int ptype, FOUNTAIN_COORD * coord);

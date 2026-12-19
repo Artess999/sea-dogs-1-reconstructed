@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "face.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -40,7 +41,7 @@ dword TACTIC::Init(void * api)
     radius = radius * 13.25f;
     radius = radius * 0.01f;
 
-    TACTIC_VERTEX * cell = m_sectors;
+    TEXTURED_FACE * cell = m_sectors;
     for (int i = 0; i < 64; ++i)
     {
         float angle = (float)i * 0.098174773f;

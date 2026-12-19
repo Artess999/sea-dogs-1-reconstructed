@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "log.h"
 #include "SHIP.h"
 
 // Module data block 0x1001D040..0x1001D7FF.
@@ -162,7 +163,7 @@ char aFort_0[5] = "fort";
 char aShip2island[12] = "ship2island";
 
 // Module BSS / mutable data.
-SHIP_LOG * dword_1001E984;
+LOG * dword_1001E984;
 int dword_1001E834;
 char byte_1001E734[256];
 char byte_1001E990[4];

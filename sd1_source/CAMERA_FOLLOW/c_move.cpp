@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "log.h"
 #include <math.h>
 #include "CAMERA_FOLLOW.h"
 

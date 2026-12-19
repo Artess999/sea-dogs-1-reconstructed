@@ -4,6 +4,7 @@
 #include <windows.h>
 #include <stdlib.h>
 #include "d_types.h"
+#include "idf.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -64,18 +65,9 @@ public:
 
 // One field of an islands_x.idf record: a 32-bit id, a 64-byte name and a
 // 64-byte value (132 bytes total).
-struct IDF_FIELD
-{
-    dword id;              // +0x00
-    char  name[0x40];      // +0x04
-    char  value[0x40];     // +0x44
-};
 
-struct IDF_CACHE_ENTRY
-{
-    dword     count;       // +0x00
-    IDF_FIELD fields[32];  // +0x04
-};
+
+
 
 // The islands_x.idf reader used by LoadIslands: a local 0x222C0-byte object
 // with a 32-record read cache and an offset/id index.

@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "face.h"
 #include <string.h>
 #include "TARGET.h"
 
@@ -56,7 +57,7 @@ dword TARGET_BASE::f4(dword a, dword b)
 }
 
 // 0x100037B0: fills one face record (color arrives in edx).
-void __fastcall SetupFace(TARGET_FACE * face, int color, float x, float y,
+void __fastcall SetupFace(TEXTURED_FACE * face, int color, float x, float y,
                           float u, float v, float a, float b, int back)
 {
     face->x = x;

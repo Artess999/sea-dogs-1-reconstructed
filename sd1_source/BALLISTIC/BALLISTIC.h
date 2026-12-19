@@ -2,6 +2,7 @@
 #define _BALLISTIC_H_
 
 #include "d_types.h"
+#include "vec3.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -16,18 +17,6 @@ union BALLISTIC_MESSAGE_CURSOR
 // BALLISTIC.dll: cannonball projectile entity. The object is 0x2B8 bytes:
 // the standard 0x158 base, the projectile fields, an embedded 0x58 trail
 // object and a 0xC0 four-record cloud block.
-
-
-struct BALLISTIC_VEC3
-{
-    union
-    {
-        struct { float x; float y; float z; };
-        float f[3];
-        dword bits[3];
-    };
-};
-
 class BALLISTIC_COORD
 {
 public:
@@ -99,7 +88,7 @@ public:
     float m_dx;             // +0x18
     float m_dy;             // +0x1C
     float m_dz;             // +0x20
-    BALLISTIC_VEC3 m_points[4]; // +0x24 .. +0x53
+    VEC3_UNION m_points[4]; // +0x24 .. +0x53
     int m_frameParity;      // +0x54
 };
 

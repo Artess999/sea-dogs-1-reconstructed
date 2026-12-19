@@ -1,5 +1,6 @@
 // UI format / control creation helpers.
 #include <windows.h>
+#include "ui_types.h"
 #include <stdio.h>
 #include <string.h>
 #include "MAP.h"
@@ -122,11 +123,11 @@ int __fastcall MapParseFormat(const char * app, const char * key,
     const char * found;
     const char * rest;
     dword oldSurface;
-    MAP_UI_FORMAT * Format;
+    UI_FORMAT_BLOCK * Format;
 
     if (!out)
         return 0;
-    Format = (MAP_UI_FORMAT *)out;
+    Format = (UI_FORMAT_BLOCK *)out;
     memset(Format, 0, 0x1D0);
     Format->surfaces[0] = (dword)-1234;
 
@@ -252,7 +253,7 @@ CEdit * __fastcall MapCreateText(const char * app, const char * key,
     const char * found;
     const char * rest;
     CEdit * panel;
-    MAP_TEXT_PANEL_STATE * state;
+    UI_TEXT_PANEL_STATE * state;
 
     layout = g_path->GetKey(app, key);
     if (!strlen(layout))
@@ -333,7 +334,7 @@ CEdit * __fastcall MapCreateText(const char * app, const char * key,
 
     panel = r2d->CreateTextPanel(a4, &rc, g_font, fontName, fontSize,
                                  surface, callback, owner);
-    state = (MAP_TEXT_PANEL_STATE *)panel;
+    state = (UI_TEXT_PANEL_STATE *)panel;
     state->shadowColor = (dword)color2;
     state->color = (dword)color;
     return panel;
@@ -372,12 +373,12 @@ int __fastcall MapCreateButton(const char * app, const char * key,
     int count;
     int i;
     CButton * widget;
-    MAP_BUTTON_STATE * buttonState;
-    MAP_UI_FORMAT * Format;
+    UI_BUTTON_STATE * buttonState;
+    UI_FORMAT_BLOCK * Format;
 
     if (!slot)
         return 0;
-    Format = (MAP_UI_FORMAT *)slot;
+    Format = (UI_FORMAT_BLOCK *)slot;
     copyCaption2 = a5 & 0x80000;
     if (copyCaption2)
         strcpy(savedCaption, Format->head.button.caption2);
@@ -567,7 +568,7 @@ int __fastcall MapCreateButton(const char * app, const char * key,
 
     widget = r2d->CreateButton(a4, &rc, styleFlags, a6, callback, owner);
     Format->widget = widget;
-    buttonState = (MAP_BUTTON_STATE *)widget;
+    buttonState = (UI_BUTTON_STATE *)widget;
     for (i = 0; i < 4; ++i)
     {
         buttonState->surfaces[i] = Format->surfaces[i];

@@ -1,4 +1,5 @@
 #include <math.h>
+#include "vec3.h"
 #include "FOUNTAIN.h"
 
 // FOUNTAIN.dll: particle record methods (one translation unit).
@@ -13,7 +14,7 @@ void FOUNTAIN_PARTICLE::Setup(float px, float py, int ptype,
         coord->GetVec3(2, &colour);
 
         float scale = coord->GetFloat(2);
-        FOUNTAIN_VEC3 * color = &colour;
+        VEC3_UNION * color = &colour;
         color->x = scale * color->x;
         color->y = scale * color->y;
         color->z = scale * color->z;
@@ -23,7 +24,7 @@ void FOUNTAIN_PARTICLE::Setup(float px, float py, int ptype,
     }
     else
     {
-        FOUNTAIN_VEC3 white = { 255.0f, 255.0f, 255.0f };
+        VEC3_UNION white = { 255.0f, 255.0f, 255.0f };
         colour = white;
         field18 = 0.0f;
         field1C = 0.0f;

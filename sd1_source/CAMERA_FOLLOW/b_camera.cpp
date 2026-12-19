@@ -1,4 +1,6 @@
 #include <windows.h>
+#include "engine_views.h"
+#include "log.h"
 #include <math.h>
 #include "CAMERA_FOLLOW.h"
 
@@ -273,8 +275,8 @@ dword CAMERA_FOLLOW::Realize(dword delta)
                 }
 
                 int seaId = (int)m_1F4->v42(g_sea, 0);
-                CAMERA_FOLLOW_SEA *sea =
-                    (CAMERA_FOLLOW_SEA *)m_1F4->v40((dword)seaId);
+                SEA_HEIGHT_API *sea =
+                    (SEA_HEIGHT_API *)m_1F4->v40((dword)seaId);
                 if (sea)
                 {
                     float h = sea->GetHeight(localPos.x, localPos.z) + 0.1f;
@@ -939,8 +941,8 @@ dword CAMERA_FOLLOW::ProcessMessage(MESSAGE * message)
                 m_values.pos[2] = obj->matrix[14] - m_16C * m_matrix[10];
 
                 int seaId = (int)m_1F4->v42(g_seaMsg, 0);
-                CAMERA_FOLLOW_SEA *sea =
-                    (CAMERA_FOLLOW_SEA *)m_1F4->v40((dword)seaId);
+                SEA_HEIGHT_API *sea =
+                    (SEA_HEIGHT_API *)m_1F4->v40((dword)seaId);
                 if (sea)
                 {
                     float h = sea->GetHeight(m_values.pos[0],

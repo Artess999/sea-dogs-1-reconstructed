@@ -1,4 +1,6 @@
 #include <windows.h>
+#include "face.h"
+#include "vec3.h"
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
@@ -65,32 +67,32 @@ SHELF::SHELF()
 
 // Module-global zero vector, initialised through an inline helper so the
 // compiler emits its dynamic initializer beside the module functions.
-inline SHELF_VEC3 MakeZeroVec()
+inline VEC3 MakeZeroVec()
 {
-    SHELF_VEC3 v;
+    VEC3 v;
     v.x = 0.0f;
     v.y = 0.0f;
     v.z = 0.0f;
     return v;
 }
 
-static SHELF_VEC3 g_zero = MakeZeroVec();
+static VEC3 g_zero = MakeZeroVec();
 
 byte * g_height;
 
-static inline SHELF_VEC3 operator + (const SHELF_VEC3 & a,
-                                     const SHELF_VEC3 & b)
+static inline VEC3 operator + (const VEC3 & a,
+                                     const VEC3 & b)
 {
-    SHELF_VEC3 r;
+    VEC3 r;
     r.x = a.x + b.x;
     r.y = a.y + b.y;
     r.z = a.z + b.z;
     return r;
 }
 
-static inline SHELF_VEC3 operator * (const SHELF_VEC3 & a, float f)
+static inline VEC3 operator * (const VEC3 & a, float f)
 {
-    SHELF_VEC3 r;
+    VEC3 r;
     r.x = a.x * f;
     r.y = a.y * f;
     r.z = a.z * f;
@@ -98,9 +100,9 @@ static inline SHELF_VEC3 operator * (const SHELF_VEC3 & a, float f)
 }
 
 static inline void MakeEdgeVertex(SHELF_VERTEX *dst, SHELF_VERTEX *src,
-                                  SHELF_VEC3 cam, SHELF * self)
+                                  VEC3 cam, SHELF * self)
 {
-    SHELF_VEC3 pos = src->pos;
+    VEC3 pos = src->pos;
     dst->color = 0;
     dst->color2 = 0xFF000000;
     float dx = pos.x - cam.x;
@@ -108,16 +110,16 @@ static inline void MakeEdgeVertex(SHELF_VERTEX *dst, SHELF_VERTEX *src,
     float dz = pos.z - cam.z;
     float len = (float)sqrt(dx * dx + dy * dy + dz * dz);
 
-    SHELF_VEC3 norm;
+    VEC3 norm;
     norm.x = dx / len;
     norm.y = dy / len;
     norm.z = dz / len;
 
-    SHELF_VEC3 off;
+    VEC3 off;
     off.x = cam.x;
     off.y = pos.y;
     off.z = cam.z;
-    SHELF_VEC3 out = norm * 1000.0f + off;
+    VEC3 out = norm * 1000.0f + off;
     dst->pos = out;
 
     dst->u = self->m_9C * dst->x;
@@ -130,7 +132,7 @@ dword SHELF::f4(dword a, dword b)
     (void)b;
 
     SHELF_VIEW * view = (SHELF_VIEW *)m_api->v75(0);
-    SHELF_VEC3 cam = view->pos;
+    VEC3 cam = view->pos;
 
     float matrix[16];
     memset(matrix, 0, sizeof(matrix));
@@ -153,7 +155,7 @@ dword SHELF::f4(dword a, dword b)
 
     if (quads)
     {
-        SHELF_FACE faces[3];
+        TEXTURED_VERTEX3 faces[3];
         faces[0].y = -5.5f;
         faces[0].color = 0;
         faces[0].back = 0xFF000000;
@@ -215,7 +217,7 @@ dword SHELF::f4(dword a, dword b)
             float fx = (float)x * m_AC;
             int h = g_height[rowBase + (x & 0xFF)];
 
-            SHELF_VEC3 pos;
+            VEC3 pos;
             pos.x = fx;
             pos.y = (float)(-(h * 0.005 + 0.2));
             pos.z = fz;

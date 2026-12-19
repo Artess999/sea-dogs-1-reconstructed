@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "engine_views.h"
 #include <stdio.h>
 #include <string.h>
 #include "SEA_SECTOR.h"
@@ -65,7 +66,7 @@ dword SEA_SECTOR::Init(void * api)
     data[4] = 0;
     data[5] = 0;
 
-    SEA_SECTOR_VIEW z_view;
+    VIEW_STATE z_view;
     z_view.left = 0;
     z_view.right = data[0];
     z_view.mode = 0x0D;

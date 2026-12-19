@@ -2,23 +2,14 @@
 #define _BLOOD_ITEM_H_
 
 #include "d_types.h"
+#include "face.h"
 #include "service.h"
 
 // The 0x20-byte vertex record the blood item keeps in its 32-entry array.
 // The reference places the first record at item+5 (immediately after the
 // one-byte flag), so the record is byte-aligned.
 #pragma pack(push, 1)
-struct BLOOD_VERTEX
-{
-    dword m_00;    // +0x00
-    float x;       // +0x04
-    float y;       // +0x08
-    float z;       // +0x0C
-    float u;       // +0x10
-    dword m_14;    // +0x14
-    dword color;   // +0x18
-    dword m_1C;    // +0x1C
-};
+
 #pragma pack(pop)
 
 // One frame of the model SERVICE::v21 returns: name at +0x24 and the 4x4
@@ -53,7 +44,7 @@ public:
     char Update(SERVICE * service, dword delta);
 
     byte  m_04;                  // +0x004
-    BLOOD_VERTEX m_vertex[32];   // +0x005 .. +0x404
+    SPRITE_TRAIL_VERTEX m_vertex[32];   // +0x005 .. +0x404
     float m_vel[32][3];          // +0x408 .. +0x587
 };
 

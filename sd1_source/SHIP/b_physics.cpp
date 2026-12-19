@@ -126,13 +126,13 @@ int SHIP::UpdateState(SHIP_STATE * state, CVECTOR * wind, float dtime)
     }
     catch (int e)
     {
-        dword_1001E984->Log((void *)e);
-        dword_1001E984->Log((void *)"SHIP::Update(SHIP_STATE *state, CVECTOR *wind, float dtime)");
+        dword_1001E984->v01((void *)e);
+        dword_1001E984->v01((void *)"SHIP::Update(SHIP_STATE *state, CVECTOR *wind, float dtime)");
         throw 0;
     }
     catch (...)
     {
-        dword_1001E984->Log((void *)"SHIP::Update(SHIP_STATE *state, CVECTOR *wind, float dtime)");
+        dword_1001E984->v01((void *)"SHIP::Update(SHIP_STATE *state, CVECTOR *wind, float dtime)");
         throw;
     }
 }
@@ -262,13 +262,13 @@ void SHIP::WaveMotion(float ftime)
     }
     catch (int e)
     {
-        dword_1001E984->Log((void *)e);
-        dword_1001E984->Log((void *)"SHIP::WaveMotion(float ftime)");
+        dword_1001E984->v01((void *)e);
+        dword_1001E984->v01((void *)"SHIP::WaveMotion(float ftime)");
         throw 0;
     }
     catch (...)
     {
-        dword_1001E984->Log((void *)"SHIP::WaveMotion(float ftime)");
+        dword_1001E984->v01((void *)"SHIP::WaveMotion(float ftime)");
         throw;
     }
 }

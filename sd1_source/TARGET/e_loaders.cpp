@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "game_data.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -102,7 +103,7 @@ int TARGET_DATA::LoadCannons()
 
     while (1)
     {
-        TARGET_CANNON * cannon = &m_cannons[m_cannonCount];
+        GAME_CANNON * cannon = &m_cannons[m_cannonCount];
 
         const char * name = m_idf.FindField(m_cannonCount, aName_0);
         if (!name)
@@ -139,7 +140,7 @@ int TARGET_DATA::LoadNations()
 
     while (1)
     {
-        TARGET_NATION * nation = &m_nations[m_nationCount];
+        GAME_NATION * nation = &m_nations[m_nationCount];
         const char * name = m_idf.FindField(m_nationCount, aName_1);
         if (!name || !strlen(name))
             break;
@@ -165,9 +166,9 @@ int TARGET_DATA::LoadOfficers()
 
     while (1)
     {
-        TARGET_OFFICER * officer = &m_officers[m_officerCount];
+        GAME_OFFICER * officer = &m_officers[m_officerCount];
 
-        memset(officer, 0, sizeof(TARGET_OFFICER));
+        memset(officer, 0, sizeof(GAME_OFFICER));
 
         const char * name = m_idf.FindField(m_officerCount, aName_2);
         if (!name)
@@ -209,7 +210,7 @@ int TARGET_DATA::LoadItems()
         if (!name)
             break;
 
-        TARGET_ITEM * item = &m_items[i];
+        GAME_ITEM * item = &m_items[i];
         SetString(item->m_name, name);
 
         const char * filename = GetField(i, aFilename_4);
@@ -244,7 +245,7 @@ int TARGET_DATA::LoadSkills()
         if (!name)
             break;
 
-        TARGET_SKILL * skill = &m_skills[i];
+        GAME_SKILL * skill = &m_skills[i];
         SetString(skill->m_name, name);
         sscanf(GetField(i, aFilename_5), aS_2, skill->m_filename);
         sscanf(GetField(i, aUpgradePerPoin), aD_21,
@@ -276,7 +277,7 @@ int TARGET_DATA::LoadIslands()
         if (!name)
             break;
 
-        TARGET_ISLAND * island = &m_islands[i];
+        GAME_ISLAND_VIEW * island = &m_islands[i];
         SetString(island->m_40, name);
         SetString(island->m_00, GetField(i, aClass_2));
         sscanf(GetField(i, aMapCell), aD_24, &island->m_mapCell);

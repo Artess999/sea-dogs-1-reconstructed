@@ -2,6 +2,7 @@
 #define _SKY_H_
 
 #include "d_types.h"
+#include "vec3.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -10,15 +11,6 @@
 // sky.dll: a procedural sky dome. One class (0xD8 bytes) drawing a radial
 // grid of textured quads with Service::v10, coloured by a directional
 // light/exponent pair supplied by message type 0x0E.
-
-struct SKY_VEC3
-{
-    float x;
-    float y;
-    float z;
-};
-
-// One vertex of the three-vertex face SERVICE::v10 draws. The +0x0C field is
 // never written by this module.
 struct SKY_FACE
 {
@@ -41,7 +33,7 @@ struct SKY_MESSAGE_PAYLOAD
     dword v3;          // +0x0C (message +0x1C)
     dword v4;          // +0x10 (message +0x20)
     dword m_B4;        // +0x14 (message +0x24)
-    SKY_VEC3 light;    // +0x18 (message +0x28)
+    VEC3 light;    // +0x18 (message +0x28)
     float m_A4;        // +0x24 (message +0x34)
 };
 
@@ -50,8 +42,8 @@ struct SKY_MESSAGE_PAYLOAD
 struct SKY_VIEW
 {
     char pad0[0x18];
-    SKY_VEC3 pos;   // +0x18
-    SKY_VEC3 dir;   // +0x24
+    VEC3 pos;   // +0x18
+    VEC3 dir;   // +0x24
 };
 
 class SKY : public Entity
@@ -83,7 +75,7 @@ public:
     dword m_B4;             // +0x0B4 colour
     long  m_B8;             // +0x0B8 timer
     long  m_BC;             // +0x0BC randomize enable
-    SKY_VEC3 m_light;       // +0x0C0 light x/y/z
+    VEC3 m_light;       // +0x0C0 light x/y/z
     long  m_CC;             // +0x0CC red scale
     long  m_D0;             // +0x0D0 green scale
     long  m_D4;             // +0x0D4 blue scale

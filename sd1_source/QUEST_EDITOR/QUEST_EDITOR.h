@@ -4,6 +4,7 @@
 #include <windows.h>
 #include <string.h>
 #include "d_types.h"
+#include "idf.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -41,20 +42,6 @@ struct QUEST_RECORD
 };
 
 // Binary IDF field and cached record layout shared by the items/goods reader.
-struct QUEST_IDF_FIELD
-{
-    dword unk_00;           // +0x00
-    char  name[0x40];       // +0x04 .. +0x43
-    char  value[0x40];      // +0x44 .. +0x83
-};
-
-struct QUEST_IDF_CACHE
-{
-    dword fieldCount;               // +0x00
-    QUEST_IDF_FIELD fields[32];     // +0x04 .. +0x1083
-};
-
-// The 0x222C0-byte binary IDF reader used for items.idf and goods.idf.
 class QUEST_IDF
 {
 public:
@@ -71,12 +58,12 @@ public:
     int   m_recordCount;            // +0x0008
     dword m_header2;                // +0x000C
     dword m_fieldCount;             // +0x0010
-    QUEST_IDF_FIELD m_fields[32];   // +0x0014 .. +0x1093
+    IDF_FIELD m_fields[32];   // +0x0014 .. +0x1093
     dword m_cacheEnabled;           // +0x1094
     int   m_cacheCount;             // +0x1098
     int   m_cacheNext;              // +0x109C
     dword m_cacheIds[32];           // +0x10A0 .. +0x111F
-    QUEST_IDF_CACHE m_cache[32];    // +0x1120 .. +0x2219F
+    IDF_CACHE_ENTRY m_cache[32];    // +0x1120 .. +0x2219F
     HANDLE m_hFile;                 // +0x221A0
     dword m_currentRecord;          // +0x221A4
     dword m_221A8;                  // +0x221A8

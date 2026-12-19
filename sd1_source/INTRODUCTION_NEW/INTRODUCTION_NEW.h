@@ -6,34 +6,20 @@
 #include <stdlib.h>
 #include <string.h>
 #include "d_types.h"
+#include "ui_types.h"
+#include "game_data.h"
+#include "face.h"
+#include "idf.h"
+#include "sound_api.h"
+#include "api2d.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
 
-class INTRO_API2D;
 #include "data_externs.h"
 
 
-class INTRO_API2D
-{
-public:
-    virtual ~INTRO_API2D();                                      // +0x00
-    virtual void v01();                                          // +0x04
-    virtual dword v02(RECT *rect);                               // +0x08
-    virtual void v03();                                          // +0x0C
-    virtual void v04();                                          // +0x10
-    virtual dword v05(dword a, dword b, dword c, RECT *r1, RECT *r2,
-                      dword flag);                               // +0x14
-    virtual void v06();                                          // +0x18
-    virtual dword v07(dword surface, RECT *rect);                // +0x1C
-    virtual dword v08(dword surface);                            // +0x20
-    virtual void v09(dword surface, void *data);                 // +0x24
-    virtual void v10();                                          // +0x28
-    virtual void *v11(dword surface);                            // +0x2C
-    virtual void v12(dword surface, HDC hdc);                    // +0x30
-    virtual HDC v13(dword surface);                              // +0x34
-    virtual dword v14();                                         // +0x38
-};
+
 
 class INTRO_RENDER_API
 {
@@ -68,32 +54,11 @@ public:
     virtual void v27(dword a, dword b);                          // +0x6C
 };
 
-class INTRO_SOUND_API
-{
-public:
-    virtual ~INTRO_SOUND_API();                                  // +0x00
-    virtual void v01();
-    virtual void v02();
-    virtual void v03();
-    virtual void v04(char *name, dword flag);                    // +0x10
-};
+
 
 // ---------------------------------------------------------------------------
 // Binary IDF reader (identical to the TARGET/DIALOG_TERMINAL layout).
 // ---------------------------------------------------------------------------
-struct INTRO_IDF_FIELD
-{
-    dword unk_00;           // +0x00
-    char  name[0x40];       // +0x04 .. +0x43
-    char  value[0x40];      // +0x44 .. +0x83
-};
-
-struct INTRO_IDF_CACHE_ENTRY
-{
-    dword fieldCount;               // +0x00
-    INTRO_IDF_FIELD fields[32];     // +0x04 .. +0x1083
-};
-
 class INTRO_IDF
 {
 public:
@@ -111,12 +76,12 @@ public:
     int   m_recordCount;                // +0x0008
     dword m_header2;                    // +0x000C
     dword m_fieldCount;                 // +0x0010
-    INTRO_IDF_FIELD m_fields[32];       // +0x0014 .. +0x1093
+    IDF_FIELD m_fields[32];       // +0x0014 .. +0x1093
     dword m_cacheEnabled;               // +0x1094
     int   m_cacheCount;                 // +0x1098
     int   m_cacheNext;                  // +0x109C
     dword m_cacheIds[32];               // +0x10A0 .. +0x111F
-    INTRO_IDF_CACHE_ENTRY m_cache[32];  // +0x1120 .. +0x2219F
+    IDF_CACHE_ENTRY m_cache[32];  // +0x1120 .. +0x2219F
     HANDLE m_hFile;                     // +0x221A0
     dword m_currentRecord;              // +0x221A4
     dword unk_221A8;                    // +0x221A8
@@ -130,96 +95,19 @@ public:
 // ---------------------------------------------------------------------------
 // World data tables loaded from the resource IDF files.
 // ---------------------------------------------------------------------------
-struct INTRO_SHIP
-{
-    int   m_class;              // +0x000
-    char  m_type[0x40];         // +0x004
-    int   m_capacity;           // +0x044
-    int   m_maxcrew;            // +0x048
-    int   m_mincrew;            // +0x04C
-    int   m_length;             // +0x050
-    float m_speedrate;          // +0x054
-    float m_turnrate;           // +0x058
-    int   m_hitpoint;           // +0x05C
-    int   m_draft[2];           // +0x060
-    int   m_damagemin;          // +0x068
-    int   m_cannonforward;      // +0x06C
-    int   m_cannonback[3];      // +0x070
-    int   m_deckcannons[3];     // +0x07C
-    int   m_cannons;            // +0x088
-    int   m_cannonstotal;       // +0x08C
-    int   m_buyprice;           // +0x090
-    int   m_sellprice;          // +0x094
-    char  m_filename[0x40];     // +0x098
-    int   m_nameId;             // +0x0D8
-    int   m_weaponType;         // +0x0DC
-};
 
-struct INTRO_CANNON
-{
-    char  m_name[0x40];         // +0x000
-    int   m_firerange;          // +0x040
-    float m_damage;             // +0x044
-    int   m_reloadtime;         // +0x048
-    int   m_weight;             // +0x04C
-    int   m_price;              // +0x050
-    int   m_54;                 // +0x054
-    int   m_params[5];          // +0x058 .. +0x06B
-    char  m_filename[0x40];     // +0x06C .. +0x0AB
-};
 
-struct INTRO_NATION
-{
-    char  m_name[0x40];         // +0x000
-    char  m_filename[0x40];     // +0x040
-    char  m_text[0x40];         // +0x080
-    char  m_music[0x4C];        // +0x0C0 .. +0x10B
-};
 
-struct INTRO_ISLAND
-{
-    char  m_00[0x40];           // +0x000
-    char  m_40[0x40];           // +0x040
-    char  m_80[0x40];           // +0x080
-    char  m_C0[0x40];           // +0x0C0
-    int   m_nation;             // +0x100
-    int   m_mapCell;            // +0x104
-    int   m_type[3];            // +0x108 .. +0x113
-    int   m_114;                // +0x114
-    int   m_118;                // +0x118
-};
 
-struct INTRO_OFFICER
-{
-    char  m_name[0x40];         // +0x000
-    int   m_class;              // +0x040
-    int   m_shipclass;          // +0x044
-    int   m_gradation;          // +0x048
-    int   m_min;                // +0x04C
-    int   m_max;                // +0x050
-    char  m_text[0x40];         // +0x054
-    char  m_noExitsText[0x40];  // +0x094
-    char  m_filename[0x40];     // +0x0D4
-    int   m_salary;             // +0x114
-};
 
-struct INTRO_ITEM
-{
-    char  m_name[0x40];         // +0x000
-    dword m_40;                 // +0x040
-    char  m_filename[0x40];     // +0x044
-    char  m_description[0x40];  // +0x084
-};
 
-struct INTRO_SKILL
-{
-    char  m_name[0x40];         // +0x000
-    int   m_upgradePerPoint;    // +0x040
-    char  m_filename[0x40];     // +0x044
-    int   m_minValue;           // +0x084
-    int   m_maxValue;           // +0x088
-    char  m_text[0x40];         // +0x08C
-};
+
+
+
+
+
+
+
 
 class INTRO_DATA
 {
@@ -245,24 +133,24 @@ public:
     }
 
     INTRO_IDF m_idf;                // +0x00000 .. +0x222BF
-    INTRO_SHIP m_ships[64];         // +0x222C0 .. +0x25ABF
+    GAME_SHIP m_ships[64];         // +0x222C0 .. +0x25ABF
     int   m_shipCount;              // +0x25AC0
     int   m_maxShipClass;           // +0x25AC4
     byte  unk_25AC8[0x5C];          // +0x25AC8 .. +0x25B23
     dword m_25B24;                  // +0x25B24
-    INTRO_CANNON m_cannons[32];     // +0x25B28 .. +0x270A7
+    GAME_CANNON m_cannons[32];     // +0x25B28 .. +0x270A7
     int   m_cannonCount;            // +0x270A8
-    INTRO_NATION m_nations[5];      // +0x270AC .. +0x275E7
+    GAME_NATION m_nations[5];      // +0x270AC .. +0x275E7
     int   m_nationCount;            // +0x275E8
-    INTRO_ISLAND m_islands[48];     // +0x275EC .. +0x2AB2B
+    GAME_ISLAND_VIEW m_islands[48];     // +0x275EC .. +0x2AB2B
     int   m_islandCount;            // +0x2AB2C
     dword unk_2AB30;                // +0x2AB30
     dword unk_2AB34;                // +0x2AB34
-    INTRO_OFFICER m_officers[16];   // +0x2AB38 .. +0x2BCB7
+    GAME_OFFICER m_officers[16];   // +0x2AB38 .. +0x2BCB7
     int   m_officerCount;           // +0x2BCB8
-    INTRO_ITEM m_items[128];        // +0x2BCBC .. +0x31EBB
+    GAME_ITEM m_items[128];        // +0x2BCBC .. +0x31EBB
     int   m_itemCount;              // +0x31EBC
-    INTRO_SKILL m_skills[32];       // +0x31EC0 .. +0x3383F
+    GAME_SKILL m_skills[32];       // +0x31EC0 .. +0x3383F
     int   m_skillCount;             // +0x33840
     char  m_scratch[0x40];          // +0x33844 .. +0x33883
 };
@@ -305,13 +193,7 @@ struct INTRO_FONT_ENTRY
     INTRO_GLYPH glyphs[256];        // +0x10C .. +0xD0B
 };
 
-struct INTRO_GAME_INFO
-{
-    byte  unk_00[0x14];     // +0x00 .. +0x13
-    dword m_flags14;        // +0x14
-    byte  unk_18[0x5C];     // +0x18 .. +0x73
-    char  m_name[1];        // +0x74
-};
+
 
 struct INTRO_SIZE
 {
@@ -333,7 +215,7 @@ struct INTRO_VIEW
 class INTRO_FONT
 {
 public:
-    INTRO_FONT(VAPI *api, INTRO_API2D *api2d);
+    INTRO_FONT(VAPI *api, API2D *api2d);
     ~INTRO_FONT();
 
     int FitFont(char *faceName, int size);
@@ -346,7 +228,7 @@ public:
     void ClipBlit(dword surface, RECT *a3, RECT *a4);
 
     VAPI *m_api;           // +0x000
-    INTRO_API2D *m_api2d;       // +0x004
+    API2D *m_api2d;       // +0x004
     dword m_surface;            // +0x008
     HDC   m_hdc;                // +0x00C
     dword unk_10;               // +0x010
@@ -366,12 +248,7 @@ public:
 // ---------------------------------------------------------------------------
 // UI element base (0x17C bytes) and the wrapped text widget (0x39D4 bytes).
 // ---------------------------------------------------------------------------
-struct INTRO_LINE
-{
-    const char *  start;    // +0x00
-    int           count;    // +0x04
-    int           width;    // +0x08
-};
+
 
 class INTRO_ELEMENT
 {
@@ -389,7 +266,7 @@ public:
     virtual dword SetWidth(dword width);                     // slot 6
     virtual dword OffsetRect(int dx, int dy);                // slot 7
 
-    INTRO_API2D *m_api2d_04;    // +0x004 (unused in this module)
+    API2D *m_api2d_04;    // +0x004 (unused in this module)
     int   m_type;               // +0x008
     RECT  m_rect;               // +0x00C
     int   m_1C;                 // +0x01C
@@ -435,7 +312,7 @@ public:
     void HandleKey(int key);
 
     dword m_17C;                // +0x17C
-    INTRO_LINE m_lines[512];    // +0x180 .. +0x197F
+    TEXT_LINE m_lines[512];    // +0x180 .. +0x197F
     int   m_lineCount;          // +0x1980
     int   m_cursor;             // +0x1984
     int   m_topLine;            // +0x1988
@@ -490,18 +367,6 @@ public:
 // ---------------------------------------------------------------------------
 // The intro entity (0x34CCC bytes).
 // ---------------------------------------------------------------------------
-struct INTRO_FACE
-{
-    float x;                    // +0x00
-    float y;                    // +0x04
-    float u;                    // +0x08
-    float v;                    // +0x0C
-    dword color;                // +0x10
-    dword back;                 // +0x14
-    float a;                    // +0x18
-    float b;                    // +0x1C
-};
-
 class INTRODUCTION : public Entity
 {
 public:
@@ -531,9 +396,9 @@ public:
     INTRO_API2D_WRAPPER *m_wrapper; // +0x33920
     VAPI *m_api;               // +0x33924
     VAPI *m_serviceA;          // +0x33928
-    INTRO_API2D *m_api2d;           // +0x3392C
+    API2D *m_api2d;           // +0x3392C
     INTRO_RENDER_API *m_renderApi;  // +0x33930
-    INTRO_SOUND_API *m_sound;       // +0x33934
+    SOUND_API *m_sound;       // +0x33934
     dword unk_33938;                // +0x33938
     int   m_time2Shade;             // +0x3393C
     dword unk_33940;                // +0x33940
@@ -555,7 +420,7 @@ public:
     dword m_delta;                  // +0x34AA8
     dword m_34AAC;                  // +0x34AAC
     dword m_shade;                  // +0x34AB0
-    INTRO_FACE m_faces[5];          // +0x34AB4 .. +0x34B53
+    TEXTURED_FACE m_faces[5];          // +0x34AB4 .. +0x34B53
     byte  pad_34B54[0x20];          // +0x34B54 .. +0x34B73
     float m_fade;                   // +0x34B74
     float m_alpha;                  // +0x34B78
@@ -591,7 +456,7 @@ public:
 // ---------------------------------------------------------------------------
 const char * __fastcall FindMarker(const char *a1, const char *a2);
 
-void __fastcall RegisterApi2D(INTRO_API2D *api2d);
+void __fastcall RegisterApi2D(API2D *api2d);
 void __fastcall SetCurrentSurface(dword surface);
 void __stdcall SetRenderScale(float sx, float sy);
 BOOL __fastcall GetCursorPoint(LPPOINT pt);

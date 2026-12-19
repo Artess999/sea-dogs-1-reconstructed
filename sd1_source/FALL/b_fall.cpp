@@ -1,4 +1,6 @@
 #include <windows.h>
+#include "engine_views.h"
+#include "vec3.h"
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
@@ -11,53 +13,53 @@ static char g_model[] = "model";
 static char g_alphablender[] = "alphablender";
 static char g_l[] = "l";
 
-static inline FALL_VEC3 MakeVec3(float x, float y, float z)
+static inline VEC3_UNION MakeVec3(float x, float y, float z)
 {
-    FALL_VEC3 v;
+    VEC3_UNION v;
     v.x = x;
     v.y = y;
     v.z = z;
     return v;
 }
 
-static inline FALL_VEC3 operator + (const FALL_VEC3 & a,
-                                    const FALL_VEC3 & b)
+static inline VEC3_UNION operator + (const VEC3_UNION & a,
+                                    const VEC3_UNION & b)
 {
     return MakeVec3(a.x + b.x, a.y + b.y, a.z + b.z);
 }
 
-static inline FALL_VEC3 operator - (const FALL_VEC3 & a,
-                                    const FALL_VEC3 & b)
+static inline VEC3_UNION operator - (const VEC3_UNION & a,
+                                    const VEC3_UNION & b)
 {
     return MakeVec3(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
-static inline FALL_VEC3 operator - (const FALL_VEC3 & a)
+static inline VEC3_UNION operator - (const VEC3_UNION & a)
 {
     return MakeVec3(-a.x, -a.y, -a.z);
 }
 
-static inline FALL_VEC3 operator * (const FALL_VEC3 & a, float s)
+static inline VEC3_UNION operator * (const VEC3_UNION & a, float s)
 {
     return MakeVec3(a.x * s, a.y * s, a.z * s);
 }
 
-static inline FALL_VEC3 operator * (float s, const FALL_VEC3 & a)
+static inline VEC3_UNION operator * (float s, const VEC3_UNION & a)
 {
     return MakeVec3(s * a.x, s * a.y, s * a.z);
 }
 
-static inline FALL_VEC3 operator / (const FALL_VEC3 & a, float s)
+static inline VEC3_UNION operator / (const VEC3_UNION & a, float s)
 {
     return MakeVec3(a.x / s, a.y / s, a.z / s);
 }
 
-static inline float Dot(const FALL_VEC3 & a, const FALL_VEC3 & b)
+static inline float Dot(const VEC3_UNION & a, const VEC3_UNION & b)
 {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
-static inline FALL_VEC3 Cross(const FALL_VEC3 & a, const FALL_VEC3 & b)
+static inline VEC3_UNION Cross(const VEC3_UNION & a, const VEC3_UNION & b)
 {
     return MakeVec3(a.y * b.z - a.z * b.y,
                     a.z * b.x - a.x * b.z,
@@ -94,7 +96,7 @@ dword FALL::Init(void * api)
         return 0;
 
     m_flags = 0x11;
-    FALL_VEC3 zero;
+    VEC3_UNION zero;
     zero.x = 0.0f;
     zero.y = 0.0f;
     zero.z = 0.0f;
@@ -132,9 +134,9 @@ dword FALL::Realize(dword delta)
     memcpy(ids, list, scan.count * sizeof(dword));
     dword targetId = ids[1];
 
-    FALL_VEC3 d2 = dt * m_vec2;
+    VEC3_UNION d2 = dt * m_vec2;
 
-    FALL_VEC3 v1 = dt * m_vec1;
+    VEC3_UNION v1 = dt * m_vec1;
     float dx = v1.x;
     float dy = v1.y;
     float dz = v1.z;
@@ -154,7 +156,7 @@ dword FALL::Realize(dword delta)
             m_vec2.z = ((float)pow(1.2f, dt) - 1.0f) + m_vec2.z;
     }
 
-    FALL_VEC3 pos;
+    VEC3_UNION pos;
     pos.x = m_values.pos.x + dx;
     pos.y = m_values.pos.y + dy;
     pos.z = m_values.pos.z + dz;
@@ -172,7 +174,7 @@ dword FALL::Realize(dword delta)
     if (!obj)
         return (dword)-1;
 
-    FALL_SEA * sea = (FALL_SEA *)m_api->v40(m_api->v42(g_sea, 0));
+    SEA_HEIGHT_API * sea = (SEA_HEIGHT_API *)m_api->v40(m_api->v42(g_sea, 0));
 
     if (!sea || (m_state & 4))
     {
@@ -180,9 +182,9 @@ dword FALL::Realize(dword delta)
     }
     else
     {
-        FALL_VEC3 accel = MakeVec3(0.0f, 0.0f, 0.0f);
-        FALL_VEC3 torque = MakeVec3(0.0f, 0.0f, 0.0f);
-        FALL_VEC3 pt;
+        VEC3_UNION accel = MakeVec3(0.0f, 0.0f, 0.0f);
+        VEC3_UNION torque = MakeVec3(0.0f, 0.0f, 0.0f);
+        VEC3_UNION pt;
 
         for (int i = 0; i < 4; ++i)
         {
@@ -196,7 +198,7 @@ dword FALL::Realize(dword delta)
                 {
                     pt.y = (float)k * m_120 * 0.6666667f - m_120;
 
-                    FALL_VEC3 own;
+                    VEC3_UNION own;
                     own.x = pt.x * m_matrix[0] + pt.y * m_matrix[4] +
                             pt.z * m_matrix[8] + m_matrix[12];
                     own.y = pt.y * m_matrix[5] + pt.z * m_matrix[9] +
@@ -204,7 +206,7 @@ dword FALL::Realize(dword delta)
                     own.z = pt.x * m_matrix[2] + pt.y * m_matrix[6] +
                             pt.z * m_matrix[10] + m_matrix[14];
 
-                    FALL_VEC3 other;
+                    VEC3_UNION other;
                     other.x = pt.y * obj->matrix[4] +
                               pt.z * obj->matrix[8] +
                               pt.x * obj->matrix[0] + obj->matrix[12];
@@ -223,7 +225,7 @@ dword FALL::Realize(dword delta)
                     else
                     {
                         float v27 = 1.0f / m_15C + accel.y;
-                        FALL_VEC3 v28 = m_vec1 * 3.0f;
+                        VEC3_UNION v28 = m_vec1 * 3.0f;
                         accel.x = accel.x - v28.x;
                         v29 = v27 - v28.y;
                         accel.z = accel.z - v28.z;
@@ -231,14 +233,14 @@ dword FALL::Realize(dword delta)
                         float length = (float)sqrt(m_11C * m_11C +
                                                    m_120 * m_120 +
                                                    m_124 * m_124);
-                        FALL_VEC3 axis;
+                        VEC3_UNION axis;
                         axis.x = m_matrix[1] / m_15C;
                         axis.y = m_matrix[5] / m_15C;
                         axis.z = m_matrix[9] / m_15C;
                         torque = torque + Cross(pt, axis) * 10.0f / length;
 
-                        FALL_VEC3 diff = other - own;
-                        FALL_VEC3 local;
+                        VEC3_UNION diff = other - own;
+                        VEC3_UNION local;
                         local.x = diff.y * m_matrix[1] +
                                   diff.z * m_matrix[2] +
                                   diff.x * m_matrix[0];
@@ -257,7 +259,7 @@ dword FALL::Realize(dword delta)
 
                     accel.y = v29 - 1.0f;
 
-                    FALL_VEC3 axis2 = MakeVec3(m_matrix[1], m_matrix[5],
+                    VEC3_UNION axis2 = MakeVec3(m_matrix[1], m_matrix[5],
                                                m_matrix[9]);
                     torque = torque + Cross(pt, -axis2) * 10.0f /
                                       (float)sqrt(m_11C * m_11C +
@@ -291,8 +293,8 @@ dword FALL::Realize(dword delta)
             n++;
         targets[n] = -1;
 
-        FALL_VEC3 scanVel = m_values.vel;
-        FALL_VEC3 scanExtent = MakeVec3(m_11C * 8.0f, m_120 * 8.0f,
+        VEC3_UNION scanVel = m_values.vel;
+        VEC3_UNION scanExtent = MakeVec3(m_11C * 8.0f, m_120 * 8.0f,
                                         m_124 * 8.0f);
 
         dword scanResult = 0;
@@ -300,10 +302,10 @@ dword FALL::Realize(dword delta)
         if (m_service->s31(&pos, &scanVel, &scanExtent, &scanResult, 4,
                            (dword *)targets))
         {
-            FALL_VEC3 hitPos = pos;
+            VEC3_UNION hitPos = pos;
             float bestFrac = 1.0f;
-            FALL_VEC3 vec1 = m_vec1;
-            FALL_VEC3 vec2 = m_vec2;
+            VEC3_UNION vec1 = m_vec1;
+            VEC3_UNION vec2 = m_vec2;
 
             dword handle = obj->m_10;
             int groups = (int)m_service->s20(handle);
@@ -321,7 +323,7 @@ dword FALL::Realize(dword delta)
                 {
                     FALL_POINT * pt = points + pi;
 
-                    FALL_VEC3 other;
+                    VEC3_UNION other;
                     other.x = pt->z * obj->matrix[8] +
                               pt->y * obj->matrix[4] +
                               pt->x * obj->matrix[0] + obj->matrix[12];
@@ -332,7 +334,7 @@ dword FALL::Realize(dword delta)
                               pt->y * obj->matrix[6] +
                               pt->x * obj->matrix[2] + obj->matrix[14];
 
-                    FALL_VEC3 own;
+                    VEC3_UNION own;
                     own.x = pt->z * m_matrix[8] +
                             pt->y * m_matrix[4] +
                             pt->x * m_matrix[0] + m_matrix[12];
@@ -343,8 +345,8 @@ dword FALL::Realize(dword delta)
                             pt->y * m_matrix[6] +
                             pt->x * m_matrix[2] + m_matrix[14];
 
-                    FALL_VEC3 hitPoint;
-                    FALL_VEC3 normal;
+                    VEC3_UNION hitPoint;
+                    VEC3_UNION normal;
                     dword hitFlag;
                     dword hitParam;
 
@@ -358,10 +360,10 @@ dword FALL::Realize(dword delta)
                         float k = 1.0f - frac + 0.03f;
                         hitPos = pos + (other - own) * k;
 
-                        FALL_VEC3 v = m_vec1;
+                        VEC3_UNION v = m_vec1;
                         float dot = normal.x * v.x + v.y * normal.y +
                                     v.z * normal.z;
-                        FALL_VEC3 refl = v - normal * (dot + dot);
+                        VEC3_UNION refl = v - normal * (dot + dot);
                         float lenV = (float)sqrt(v.x * v.x + v.z * v.z +
                                                  v.y * v.y);
                         float lenR = (float)sqrt(refl.x * refl.x +
@@ -376,9 +378,9 @@ dword FALL::Realize(dword delta)
                                        rny * vny + 1.0f) * 0.5f;
                         vec1 = refl * scale;
 
-                        FALL_VEC3 ptVec = MakeVec3(pt->x, pt->y, pt->z);
-                        FALL_VEC3 impulse = hitPos - pos;
-                        FALL_VEC3 local;
+                        VEC3_UNION ptVec = MakeVec3(pt->x, pt->y, pt->z);
+                        VEC3_UNION impulse = hitPos - pos;
+                        VEC3_UNION local;
                         local.x = impulse.y * m_matrix[1] +
                                   impulse.z * m_matrix[2] +
                                   impulse.x * m_matrix[0];

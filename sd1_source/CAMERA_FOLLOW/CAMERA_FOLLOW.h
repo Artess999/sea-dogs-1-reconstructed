@@ -128,6 +128,8 @@ struct Vertex3DF
     float unk_0C[7];        // +0x0C .. +0x27
 };
 
+
+
 // Triangle slot descriptor (three vertex indices).
 struct Triangle3DF
 {
@@ -207,22 +209,7 @@ struct CAMERA_VIEW_DESC
 };
 
 // The sea object reached through v40("sea"); slot 0x2C is WaveXZ.
-class CAMERA_FOLLOW_SEA
-{
-public:
-    virtual void s00();
-    virtual void s01();
-    virtual void s02();
-    virtual void s03();
-    virtual void s04();
-    virtual void s05();
-    virtual void s06();
-    virtual void s07();
-    virtual void s08();
-    virtual void s09();
-    virtual void s10();
-    virtual float GetHeight(float x, float z);
-};
+
 
 
 // Context-2 service (trace / mesh geometry).

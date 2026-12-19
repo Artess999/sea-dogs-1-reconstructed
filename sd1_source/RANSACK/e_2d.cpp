@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "api2d.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -355,7 +356,7 @@ int Ransack2D::ProcessEvent(POINT * pt, int event, int a4, int a5)
 // ---------------------------------------------------------------------------
 // 2D / file helpers.
 // ---------------------------------------------------------------------------
-int __fastcall RansackRegisterApi2D(RANSACK_API2D * api2d)
+int __fastcall RansackRegisterApi2D(API2D * api2d)
 {
     dword_1003E814 = api2d;
     for (int i = 0; i < 0x400; ++i)

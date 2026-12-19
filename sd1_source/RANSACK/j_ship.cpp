@@ -1,4 +1,6 @@
 #include "RANSACK.h"
+#include "ui_types.h"
+#include "game_data.h"
 #include "RANSACK_win.h"
 #include "RANSACK_uifw.h"
 #include "RANSACK_2d.h"
@@ -56,7 +58,7 @@ int RansackShipExchange::Create()
 
     m_2d = new Ransack2D(dword_1001C038, 0);
     m_host = reinterpret_cast<RANSACK_SHIP_HOST *>(
-        RansackEventOf(dword_1001C03C)(dword_1001C03C, 3018, 5, 0, 0));
+        VAPI_EVENT_OF(dword_1001C03C)(dword_1001C03C, 3018, 5, 0, 0));
 
     m_004 = RansackLoadImage(lpFileName->GetKey(aShipexchange, aBackground_0),
                              ReturnedString);
@@ -329,7 +331,7 @@ int RansackShipExchange::UpdateShipInfo(void * shipPtr, int side)
     if (shipIndex < 0)
         return shipIndex;
 
-    RANSACK_SHIP_RECORD * record = &dword_1001A894->m_ships[shipIndex];
+    GAME_SHIP_RECORD * record = &dword_1001A894->m_ships[shipIndex];
     int xOffset = (int)(flt_1001BCAC * 520.0f * side);
     char buffer[256];
     char source[256];
@@ -649,7 +651,7 @@ int __fastcall RansackShipExchangeEditNotify(RansackTextPanel * edit,
     {
         if (lineIndex < edit->m_lineCount)
         {
-            RANSACK_LINE * line = &edit->m_lines[lineIndex];
+            TEXT_LINE * line = &edit->m_lines[lineIndex];
             strncpy(text, line->start, line->count);
             text[line->count] = 0;
             int x = (int)((edit->m_rect.left + edit->m_rect.right) * 0.5f);

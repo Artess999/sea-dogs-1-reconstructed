@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "vec3.h"
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
@@ -51,7 +52,7 @@ dword FOUNTAIN::ProcessMessage(MESSAGE * message)
 
     if (message->head.type == 0x0E)
     {
-        FOUNTAIN_VEC3 vec;
+        VEC3_UNION vec;
         vec.x = *(float *)&cursor.words[0];
         vec.y = 0.0f;
         vec.z = *(float *)&cursor.words[1];

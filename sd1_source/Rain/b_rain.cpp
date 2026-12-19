@@ -1,4 +1,6 @@
 #include <windows.h>
+#include "engine_views.h"
+#include "vec3.h"
 #include <stdlib.h>
 #include <string.h>
 #include "RAIN.h"
@@ -6,21 +8,21 @@
 #define RAIN_MAX_DROPS    700
 #define RAIN_MAX_SPLASHES 1000
 
-static inline RAIN_VEC3 MakeVec3(float x, float y, float z)
+static inline VEC3 MakeVec3(float x, float y, float z)
 {
-    RAIN_VEC3 r;
+    VEC3 r;
     r.x = x;
     r.y = y;
     r.z = z;
     return r;
 }
 
-static inline RAIN_VEC3 operator + (const RAIN_VEC3 &a, const RAIN_VEC3 &b)
+static inline VEC3 operator + (const VEC3 &a, const VEC3 &b)
 {
     return MakeVec3(a.x + b.x, a.y + b.y, a.z + b.z);
 }
 
-static inline RAIN_VEC3 operator + (const RAIN_DROP &a, const RAIN_VEC3 &b)
+static inline VEC3 operator + (const RAIN_DROP &a, const VEC3 &b)
 {
     return MakeVec3(a.x + b.x, a.y + b.y, a.z + b.z);
 }
@@ -64,7 +66,7 @@ dword RAIN::Init(void * api)
     if (seaId == -1)
         return -1;
 
-    m_sea = (RAIN_SEA *)m_api->v40(seaId);
+    m_sea = (SEA_HEIGHT_API *)m_api->v40(seaId);
 
     m_texture15C = (long)m_service->v06((char *)"spl_rain.tf");
     if (m_texture15C < 0)
@@ -114,7 +116,7 @@ void RAIN::DrawDrops()
 {
     static RAIN_DRAW_BUFFER buffer;
 
-    RAIN_VEC3 view = m_view->pos;
+    VEC3 view = m_view->pos;
 
     RAIN_VERTEX verts[8];
     RAIN_TRI tris[4];
@@ -127,56 +129,56 @@ void RAIN::DrawDrops()
         {
             RAIN_DROP drop = m_drops[i];
 
-            RAIN_VEC3 p0 = drop + view + MakeVec3(0.0f, 0.007f, -0.0003f);
+            VEC3 p0 = drop + view + MakeVec3(0.0f, 0.007f, -0.0003f);
             verts[0].pos = p0;
             verts[0].u = 0.0f;
             verts[0].v = 0.0f;
             verts[0].color = 0x00555555;
             verts[0].color2 = 0xFF000000;
 
-            RAIN_VEC3 p1 = drop + view + MakeVec3(0.0f, 0.007f, 0.0003f);
+            VEC3 p1 = drop + view + MakeVec3(0.0f, 0.007f, 0.0003f);
             verts[1].pos = p1;
             verts[1].u = 1.0f;
             verts[1].v = 0.0f;
             verts[1].color = 0x00555555;
             verts[1].color2 = 0xFF000000;
 
-            RAIN_VEC3 p2 = drop + view + MakeVec3(0.0f, -0.007f, 0.0003f);
+            VEC3 p2 = drop + view + MakeVec3(0.0f, -0.007f, 0.0003f);
             verts[2].pos = p2;
             verts[2].u = 1.0f;
             verts[2].v = 1.0f;
             verts[2].color = 0x00555555;
             verts[2].color2 = 0xFF000000;
 
-            RAIN_VEC3 p3 = drop + view + MakeVec3(0.0f, -0.007f, -0.0003f);
+            VEC3 p3 = drop + view + MakeVec3(0.0f, -0.007f, -0.0003f);
             verts[3].pos = p3;
             verts[3].u = 0.0f;
             verts[3].v = 1.0f;
             verts[3].color = 0x00555555;
             verts[3].color2 = 0xFF000000;
 
-            RAIN_VEC3 p4 = drop + view + MakeVec3(-0.0003f, 0.007f, 0.0f);
+            VEC3 p4 = drop + view + MakeVec3(-0.0003f, 0.007f, 0.0f);
             verts[4].pos = p4;
             verts[4].u = 0.0f;
             verts[4].v = 0.0f;
             verts[4].color = 0x00555555;
             verts[4].color2 = 0xFF000000;
 
-            RAIN_VEC3 p5 = drop + view + MakeVec3(0.0003f, 0.007f, 0.0f);
+            VEC3 p5 = drop + view + MakeVec3(0.0003f, 0.007f, 0.0f);
             verts[5].pos = p5;
             verts[5].u = 1.0f;
             verts[5].v = 0.0f;
             verts[5].color = 0x00555555;
             verts[5].color2 = 0xFF000000;
 
-            RAIN_VEC3 p6 = drop + view + MakeVec3(0.0003f, -0.007f, 0.0f);
+            VEC3 p6 = drop + view + MakeVec3(0.0003f, -0.007f, 0.0f);
             verts[6].pos = p6;
             verts[6].u = 1.0f;
             verts[6].v = 1.0f;
             verts[6].color = 0x00555555;
             verts[6].color2 = 0xFF000000;
 
-            RAIN_VEC3 p7 = drop + view + MakeVec3(-0.0003f, -0.007f, 0.0f);
+            VEC3 p7 = drop + view + MakeVec3(-0.0003f, -0.007f, 0.0f);
             verts[7].pos = p7;
             verts[7].u = 0.0f;
             verts[7].v = 1.0f;
@@ -224,7 +226,7 @@ void RAIN::DrawDrops()
 
 dword RAIN::Realize(dword delta)
 {
-    RAIN_VEC3 view = m_view->pos;
+    VEC3 view = m_view->pos;
     float dt = (float)delta * 0.001f;
 
     for (int i = 0; i < m_splashCount; ++i)

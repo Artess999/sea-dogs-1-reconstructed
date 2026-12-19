@@ -2,6 +2,7 @@
 #define _EXPLOSION_X_H_
 
 #include "d_types.h"
+#include "vec3.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -12,16 +13,6 @@
 //
 // The vapi event entries (0xB4/0xB8/0xBC) take the interface pointer as their
 // first stack argument and a printf-style format string.
-
-
-struct EXPLOSION_X_VEC3
-{
-    float x;
-    float y;
-    float z;
-};
-
-// The six floats starting at a spark's x field (object +0x4C): the
 // position and the three angle/offset values the spark draws with.
 struct EXPLOSION_X_SPARK_STATE
 {
@@ -37,7 +28,7 @@ struct EXPLOSION_X_MSG
 {
     MESSAGE_HEAD head;      // +0x00
     dword reserved;         // +0x10
-    EXPLOSION_X_VEC3 pos;   // +0x14
+    VEC3 pos;   // +0x14
 };
 
 class EXPLOSION_X_BASE : public Entity
@@ -72,7 +63,7 @@ public:
 // One of the 64 sparks inside a group (0x6C bytes).
 struct EXPLOSION_X_SPARK
 {
-    dword Init(VAPI * api, long a1, long tex, EXPLOSION_X_VEC3 * origin,
+    dword Init(VAPI * api, long a1, long tex, VEC3 * origin,
                dword handle);
     void Update(float dt);
     void Draw();
@@ -115,7 +106,7 @@ public:
     virtual ~EXPLOSION_X_GROUP() {}
 
     void Activate(VAPI * api, EXPLOSION_X_REGISTRY * reg,
-                  EXPLOSION_X_VEC3 * origin);
+                  VEC3 * origin);
     void Update(float dt);
     void Draw();
 

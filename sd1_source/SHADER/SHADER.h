@@ -9,19 +9,6 @@
 
 // One vertex of the full-screen overlay the module draws: the WS_FACE shape,
 // four texture coordinates then the colour pair and two spare floats.
-struct SHADER_FACE
-{
-    float x;        // +0x00
-    float y;        // +0x04
-    float u;        // +0x08
-    float v;        // +0x0C
-    dword color;    // +0x10
-    dword back;     // +0x14
-    float a;        // +0x18
-    float b;        // +0x1C
-};
-
-// Typed cursor over the message payload starting at message->reserved.
 union SHADER_MESSAGE_CURSOR
 {
     dword *words;

@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "face.h"
 #include <string.h>
 #include "TOOLS_TACTIC.h"
 
@@ -348,7 +349,7 @@ dword RECT_F::IsInside(long x, long y)
     return 0;
 }
 
-void __fastcall InitQuad(TACTIC_VERTEX * faces, float x0, float x1,
+void __fastcall InitQuad(TEXTURED_FACE * faces, float x0, float x1,
                          float y0, float y1)
 {
     memset(faces, 0, 0xC0);

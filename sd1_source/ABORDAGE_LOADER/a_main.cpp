@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "face.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -53,7 +54,7 @@ static double __stdcall CalcAngle(float x1, float y1, float x2, float y2)
     return NormalizeAngle((float)result);
 }
 
-static void __fastcall InitFace(ABORDAGE_FACE * face, dword color,
+static void __fastcall InitFace(TEXTURED_SPRITE_FACE * face, dword color,
                                 float x, float y, float u, float v,
                                 float tw, float th, dword back)
 {

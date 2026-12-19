@@ -3,6 +3,7 @@
 
 #include <windows.h>
 #include "d_types.h"
+#include "vec3.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -11,14 +12,6 @@
 // CinemaSun.dll: weather preset holder and sun/moon sky controller.
 // The object is 0x7354 bytes: 25 weather presets (0x468 bytes each),
 // a current-preset copy, texture handles and the active flag.
-
-struct CINEMASUN_VEC3
-{
-    float x;                // +0x00
-    float y;                // +0x04
-    float z;                // +0x08
-};
-
 struct CINEMASUN_PRESET
 {
     float m_angle;             // +0x00
@@ -93,47 +86,11 @@ struct CINEMASUN_COMPACT_STATE
 };
 
 // The coordinator entity interface reached through VAPI v42/v40.
-class CINEMASUN_COORD
-{
-public:
-    virtual void c00();
-    virtual void c01();
-    virtual void c02();
-    virtual void c03();
-    virtual void c04();
-    virtual void c05();
-    virtual void c06();
-    virtual void c07();
-    virtual void c08();
-    virtual void c09();
-    virtual void c10();
-    virtual float GetFloat(int index);              // +0x2C
-    virtual dword SetFloat(int index, float value); // +0x30
-    virtual int GetInt(int index);                  // +0x34
-    virtual dword SetInt(int index, dword value);   // +0x38
-    virtual dword GetVec3(int index, CINEMASUN_VEC3 * out); // +0x3C
-    virtual dword SetVec3(int index, const CINEMASUN_VEC3 * in); // +0x40
-};
+
 
 // The "sea" interface reached through VAPI v42/v40: slot +0x30 sets a
 // texture handle.
-class CINEMASUN_SEA
-{
-public:
-    virtual void s00();
-    virtual void s01();
-    virtual void s02();
-    virtual void s03();
-    virtual void s04();
-    virtual void s05();
-    virtual void s06();
-    virtual void s07();
-    virtual void s08();
-    virtual void s09();
-    virtual void s10();
-    virtual void s11();
-    virtual dword s12(dword handle);                // +0x30
-};
+
 
 // The sky entity reached through VAPI v42/v40: texture handle at +0x10.
 struct CINEMASUN_SKY

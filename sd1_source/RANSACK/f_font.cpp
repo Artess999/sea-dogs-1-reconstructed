@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "api2d.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdarg.h>
@@ -9,7 +10,7 @@
 // ---------------------------------------------------------------------------
 // Font manager (0x9FD6C bytes).
 // ---------------------------------------------------------------------------
-RansackFont::RansackFont(VAPI * api, RANSACK_API2D *)
+RansackFont::RansackFont(VAPI * api, API2D *)
 {
     RECT rc;
     rc.left = 0;
@@ -18,7 +19,7 @@ RansackFont::RansackFont(VAPI * api, RANSACK_API2D *)
     rc.bottom = 5;
 
     m_api = api;
-    m_api2d = reinterpret_cast<RANSACK_API2D *>(api->v59(api->v50(), 1));
+    m_api2d = reinterpret_cast<API2D *>(api->v59(api->v50(), 1));
     if (m_api && m_api2d)
     {
         m_path = new RansackPath(aFontsIni, aResourceIni, byte_1001C104);

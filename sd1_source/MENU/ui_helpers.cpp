@@ -1,8 +1,9 @@
 // MENU.dll 2D helpers and UI window manager (reference 0x10011840..0x10012A50).
 #include "MENU_helpers.h"
+#include "api2d.h"
 
 // 0x10011850
-int __fastcall sub_10011850(MenuAPI2D * api2d)
+int __fastcall sub_10011850(API2D * api2d)
 {
     dword_10041F5C = api2d;
     for (int i = 0; i < 0x400; ++i)
@@ -423,7 +424,7 @@ void __fastcall sub_10012320(int surface, const char * filename)
 }
 
 // 0x10012490
-int __fastcall sub_10012490(MenuAPI2D * api2d)
+int __fastcall sub_10012490(API2D * api2d)
 {
     return (int)api2d->v14();
 }

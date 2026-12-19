@@ -1,5 +1,6 @@
 // CMainMap selection, movement and generation helpers.
 #include <windows.h>
+#include "game_data.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -383,7 +384,7 @@ long CMainMap::GetShipType(BOOL merchant, long classCode)
         {
             for (int i = 0; i < g_worldData.m_shipCount; ++i)
             {
-                MAP_SHIP_RECORD * ship = &g_worldData.m_ships[i];
+                GAME_SHIP_RECORD * ship = &g_worldData.m_ships[i];
                 if (ship->shipClass == classCode && (ship->name & 2) != 0)
                     matches[count++] = i;
             }
@@ -392,7 +393,7 @@ long CMainMap::GetShipType(BOOL merchant, long classCode)
         {
             for (int i = 0; i < g_worldData.m_shipCount; ++i)
             {
-                MAP_SHIP_RECORD * ship = &g_worldData.m_ships[i];
+                GAME_SHIP_RECORD * ship = &g_worldData.m_ships[i];
                 if (ship->shipClass == classCode && (ship->name & 1) != 0)
                     matches[count++] = i;
             }

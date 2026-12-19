@@ -209,7 +209,7 @@ BOOL SaveGameWindow::RefreshFileList()
     sprintf(Buffer, aDS, info->year, byte_1001C3DC[info->month]);
     strcat(entry->description, Buffer);
 
-    int shot = (int)MenuEventOf(dword_1001F76C)(dword_1001F76C, 3017, 5, 0, 0);
+    int shot = (int)VAPI_EVENT_OF(dword_1001F76C)(dword_1001F76C, 3017, 5, 0, 0);
     if (shot >= 0)
     {
         m_screenshotSurface = sub_10011A70(&m_screenshotRect);
@@ -698,7 +698,7 @@ int SaveGameWindow::SaveSelectedFile()
     }
 
     sprintf(Buffer, aSSav, m_editDesc->m_text);
-    MenuEventOf(dword_1001F76C)(dword_1001F76C, 3016, 5, 0, aS_5,
+    VAPI_EVENT_OF(dword_1001F76C)(dword_1001F76C, 3016, 5, 0, aS_5,
                                 strlen(Buffer) + 1, Buffer);
 
     sprintf(Buffer, aResourceSavesS_3, m_editDesc->m_text);

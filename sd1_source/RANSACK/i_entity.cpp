@@ -1,4 +1,6 @@
 #include <windows.h>
+#include "sound_api.h"
+#include "api2d.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -49,13 +51,13 @@ dword RansackEntity::Init(void * api)
     if (!api)
         return 0;
 
-    dword_1001C03C = reinterpret_cast<RANSACK_DISPATCH *>(
+    dword_1001C03C = reinterpret_cast<VAPI_DISPATCH_OBJECT *>(
         dword_1001C038->v60((dword)-1));
     if (!dword_1001C03C)
         return 0;
 
-    RANSACK_API2D * api2d =
-        reinterpret_cast<RANSACK_API2D *>(
+    API2D * api2d =
+        reinterpret_cast<API2D *>(
             dword_1001C038->v59(dword_1001C038->v50(), 1));
     dword_1001C040 = api2d;
     if (!api2d)
@@ -63,8 +65,8 @@ dword RansackEntity::Init(void * api)
     RansackRegisterApi2D(api2d);
     dword_1001C038->v62(1, m_id, 0);
 
-    RANSACK_SOUND_API * sound =
-        reinterpret_cast<RANSACK_SOUND_API *>(
+    SOUND_API * sound =
+        reinterpret_cast<SOUND_API *>(
             dword_1001C038->v59(dword_1001C038->v50(), 3));
     dword_1001C044 = sound;
     if (!sound)
@@ -259,7 +261,7 @@ dword RansackEntity::Realize(dword delta)
     {
         if (dword_1001C068 && dword_10018CCC)
             (reinterpret_cast<RANSACK_PLAYER *>(dword_1001C068))->m_ship.hullCur = 0;
-        RansackEventOf(dword_1001C03C)(dword_1001C03C, 3002, 5, 0, 0);
+        VAPI_EVENT_OF(dword_1001C03C)(dword_1001C03C, 3002, 5, 0, 0);
         return 1;
     }
 
@@ -351,7 +353,7 @@ dword RansackEntity::ProcessMessage(MESSAGE * message)
     target->m_state &= ~2u;
     if (dword_1001C03C && target->m_profile.isPlayer != 2)
     {
-        RansackEventOf(dword_1001C03C)(dword_1001C03C, 21, 5, 0,
+        VAPI_EVENT_OF(dword_1001C03C)(dword_1001C03C, 21, 5, 0,
                                          aLl_1, 2011, target);
         target = reinterpret_cast<RANSACK_PLAYER *>(dword_1001C068);
     }

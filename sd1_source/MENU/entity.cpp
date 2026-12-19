@@ -1,4 +1,6 @@
 #include <windows.h>
+#include "sound_api.h"
+#include "api2d.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -58,18 +60,18 @@ dword MenuEntity::Init(void * api)
     if (!dword_1001F768)
         return 0;
 
-    dword_1001F76C = reinterpret_cast<MenuDispatch *>(
+    dword_1001F76C = reinterpret_cast<VAPI_DISPATCH_OBJECT *>(
         dword_1001F768->v60((dword)-1));
     if (!dword_1001F76C)
         return 0;
 
-    dword_1001F770 = reinterpret_cast<MenuAPI2D *>(
+    dword_1001F770 = reinterpret_cast<API2D *>(
         dword_1001F768->v59(dword_1001F768->v50(), 1));
     sub_10011850(dword_1001F770);
 
     dword_1001F768->v62(1, m_id, 0);
 
-    dword_1001F774 = reinterpret_cast<MenuSoundAPI *>(
+    dword_1001F774 = reinterpret_cast<SOUND_API *>(
         dword_1001F768->v59(dword_1001F768->v50(), 3));
     if (!dword_1001F774)
         return 0;
@@ -180,7 +182,7 @@ dword MenuEntity::Realize(dword delta)
     if (!dword_1001F7A8)
     {
         dword_1001F7A8 = reinterpret_cast<void *>(
-            MenuEventOf(dword_1001F76C)(dword_1001F76C, 3013, 5, 0, 0));
+            VAPI_EVENT_OF(dword_1001F76C)(dword_1001F76C, 3013, 5, 0, 0));
         if (!dword_1001F7A8)
             return 0;
 
@@ -266,7 +268,7 @@ dword MenuEntity::ProcessMessage(MESSAGE * message)
     {
         dword_1001F774->v09(1.0f);
         dword_1001F7A8 = 0;
-        MenuEventOf(dword_1001F76C)(
+        VAPI_EVENT_OF(dword_1001F76C)(
             dword_1001F76C, 517, 5, 0, aSll,
             strlen(aMain) + 1, aMain_0, 10, 600);
         if ((int)dword_1001B7B0 >= 0)

@@ -97,22 +97,7 @@ struct VIDEO_VIEW
 };
 
 // The sea object reached through VAPI::v40; slot 0x2C is GetHeight.
-class VIDEO_SEA
-{
-public:
-    virtual void s00();
-    virtual void s01();
-    virtual void s02();
-    virtual void s03();
-    virtual void s04();
-    virtual void s05();
-    virtual void s06();
-    virtual void s07();
-    virtual void s08();
-    virtual void s09();
-    virtual void s10();
-    virtual float GetHeight(float x, float z);
-};
+
 
 // The mesh descriptor returned by VIDEO_SERVICE::s21.
 struct VIDEO_MESH_INFO

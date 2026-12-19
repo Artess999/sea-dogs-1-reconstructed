@@ -1,4 +1,5 @@
 #include "RANSACK.h"
+#include "ui_types.h"
 #include "RANSACK_win.h"
 #include "RANSACK_uifw.h"
 #include "RANSACK_2d.h"
@@ -80,8 +81,8 @@ int RansackTransfer::Create()
     RansackCreateButton(aTransfer_4, aLbWonboard, (int)m_004, 3, 0, 15,
                         (int)RansackTransferButtonNotify, (int)this,
                         &m_slots[3], m_2d);
-    RANSACK_BUTTON_STATE * buttonState =
-        reinterpret_cast<RANSACK_BUTTON_STATE *>(m_slots[3].widget);
+    UI_BUTTON_STATE * buttonState =
+        reinterpret_cast<UI_BUTTON_STATE *>(m_slots[3].widget);
     buttonState->surfaces[0] = (dword)-1;
     buttonState->surfaces[1] = (dword)-1;
     buttonState->surfaces[2] = (dword)-1;
@@ -90,7 +91,7 @@ int RansackTransfer::Create()
                         (int)RansackTransferButtonNotify, (int)this,
                         &m_slots[4], m_2d);
     buttonState =
-        reinterpret_cast<RANSACK_BUTTON_STATE *>(m_slots[4].widget);
+        reinterpret_cast<UI_BUTTON_STATE *>(m_slots[4].widget);
     buttonState->surfaces[0] = (dword)-1;
     buttonState->surfaces[1] = (dword)-1;
     buttonState->surfaces[2] = (dword)-1;
@@ -392,8 +393,8 @@ int RansackTransfer::RenderList()
     int outHeight = 0;
     RansackMeasureText(ArgList, fontName, fontSize, 1, aWicked,
                        &outWidth, &outHeight);
-    RANSACK_TEXT_PANEL_STATE * panelState =
-        reinterpret_cast<RANSACK_TEXT_PANEL_STATE *>(panel);
+    UI_TEXT_PANEL_STATE * panelState =
+        reinterpret_cast<UI_TEXT_PANEL_STATE *>(panel);
     int row = m_scrollBox->m_scrollPos;
     while (row < m_scrollBox->m_scrollPos + panel->m_visibleLines)
     {
@@ -417,8 +418,8 @@ int RansackTransfer::RenderList()
                 RansackBlitRect((int)m_008, (int)dword_1001A838,
                                 &highlight, 0);
             }
-            RANSACK_TEXT_PANEL_STATE * shipPanel =
-                reinterpret_cast<RANSACK_TEXT_PANEL_STATE *>(m_editShipTovars);
+            UI_TEXT_PANEL_STATE * shipPanel =
+                reinterpret_cast<UI_TEXT_PANEL_STATE *>(m_editShipTovars);
             COLORREF color =
                 reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(
                     dword_1001C064)->m_goods[row] ?
@@ -676,7 +677,7 @@ int __fastcall RansackTransferButtonNotify(RansackButton * button,
     button->m_24 = 0;
     RansackBlitImage(
         (int)transfer->m_008,
-        (int)reinterpret_cast<RANSACK_BUTTON_STATE *>(button)->surfaces[button->m_20],
+        (int)reinterpret_cast<UI_BUTTON_STATE *>(button)->surfaces[button->m_20],
         button->m_rect.left, button->m_rect.top, 1);
     int result = button->m_20;
     transfer->m_hover = -1;
@@ -811,7 +812,7 @@ int __fastcall RansackTransferEditNotify(RansackTextPanel * panel,
         {
             if (lineIndex < panel->m_lineCount)
             {
-                RANSACK_LINE * line = &panel->m_lines[lineIndex];
+                TEXT_LINE * line = &panel->m_lines[lineIndex];
                 char destination[256];
                 strncpy(destination, line->start, line->count);
                 destination[line->count] = 0;
@@ -857,7 +858,7 @@ int __fastcall RansackTransferShipDescNotify(RansackTextPanel * panel,
         {
             if (lineIndex < panel->m_lineCount)
             {
-                RANSACK_LINE * line = &panel->m_lines[lineIndex];
+                TEXT_LINE * line = &panel->m_lines[lineIndex];
                 char destination[256];
                 strncpy(destination, line->start, line->count);
                 destination[line->count] = 0;
@@ -901,7 +902,7 @@ int __fastcall RansackTransferShopDescNotify(RansackTextPanel * panel,
         {
             if (lineIndex < panel->m_lineCount)
             {
-                RANSACK_LINE * line = &panel->m_lines[lineIndex];
+                TEXT_LINE * line = &panel->m_lines[lineIndex];
                 char destination[256];
                 strncpy(destination, line->start, line->count);
                 destination[line->count] = 0;

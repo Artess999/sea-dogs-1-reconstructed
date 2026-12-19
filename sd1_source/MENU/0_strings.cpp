@@ -1,4 +1,5 @@
 #include "MENU.h"
+#include "api2d.h"
 
 char aResourceIniCon[26] = "RESOURCE\\INI\\controls.ini";
 char aControlD_1[10] = "control%d";

@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "d_types.h"
+#include "engine_views.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -17,41 +18,11 @@
 
 // The "sea" interface reached through VAPI v40(v42("sea", 0)): slot 0x2C
 // returns the water height at (x, z).
-class FISH_SEA
-{
-public:
-    virtual void s00();
-    virtual void s01();
-    virtual void s02();
-    virtual void s03();
-    virtual void s04();
-    virtual void s05();
-    virtual void s06();
-    virtual void s07();
-    virtual void s08();
-    virtual void s09();
-    virtual void s10();
-    virtual float GetHeight(float x, float z);
-};
+
 
 // The "coordinator" interface reached through VAPI v40(v42("coordinator", 0)):
 // slot 0x2C returns a parameter float by index.
-class FISH_COORD
-{
-public:
-    virtual void c00();
-    virtual void c01();
-    virtual void c02();
-    virtual void c03();
-    virtual void c04();
-    virtual void c05();
-    virtual void c06();
-    virtual void c07();
-    virtual void c08();
-    virtual void c09();
-    virtual void c10();
-    virtual float GetFloat(int index);
-};
+
 
 // The view/camera descriptor returned by VAPI v75(0): camera position at +0x18.
 struct FISH_VIEW
@@ -127,7 +98,7 @@ public:
     char  m_pad10[0x74];        // +0x010 .. +0x083
     VAPI * m_api;               // +0x084
     SERVICE * m_renderer;       // +0x088
-    FISH_SEA * m_sea;           // +0x08C
+    SEA_HEIGHT_API * m_sea;           // +0x08C
     long  m_handle;             // +0x090
     dword m_94;                 // +0x094
     byte  m_98;                 // +0x098

@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "vec3.h"
 #include <stdlib.h>
 #include <math.h>
 #include "EXPLOSION_X.h"
@@ -9,7 +10,7 @@ EXPLOSION_X_GROUP::EXPLOSION_X_GROUP()
 }
 
 void EXPLOSION_X_GROUP::Activate(VAPI * api, EXPLOSION_X_REGISTRY * reg,
-                                 EXPLOSION_X_VEC3 * origin)
+                                 VEC3 * origin)
 {
     m_active = 1;
     dword handle = api->v42((char *)"fountain", (char *)0);

@@ -3,6 +3,10 @@
 
 #include <windows.h>
 #include "d_types.h"
+#include "engine_views.h"
+#include "game_data.h"
+#include "vec3.h"
+#include "idf.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -11,129 +15,29 @@
 
 class CANNON_SHIP;
 class CANNON_ENTITY;
-class CANNON_KEYTABLE;
 class CANNON_LIGHT;
 class CANNON;
 class CANNON_IDF;
 class CANNON_WORLD;
 
-struct CANNON_VEC3
-{
-    float x;
-    float y;
-    float z;
-};
-
-// One IDF field record (0x84 bytes).
-struct CANNON_FIELD
-{
-    dword unk_00;           // +0x00
-    char  name[0x40];       // +0x04
-    char  value[0x40];      // +0x44
-};
-
-struct CANNON_CACHE_ENTRY
-{
-    dword fieldCount;             // +0x000
-    CANNON_FIELD fields[32];      // +0x004
-};
-
-// One ship record of ships.idf (0xE0 bytes).
-struct CANNON_SHIP_RECORD
-{
-    int   shipClass;              // +0x000
-    char  type[0x40];             // +0x004
-    int   capacity;               // +0x044
-    int   maxCrew;                // +0x048
-    int   minCrew;                // +0x04C
-    int   length;                 // +0x050
-    float speedRate;              // +0x054
-    float turnRate;               // +0x058
-    int   hitPoint;               // +0x05C
-    int   draft[2];               // +0x060
-    int   damageMin;              // +0x068
-    int   cannonForward;          // +0x06C
-    int   cannonBack[3];          // +0x070
-    int   deckCannons[3];         // +0x07C
-    int   deckCannonCount;        // +0x088
-    int   cannonsTotal;           // +0x08C
-    int   buyPrice;               // +0x090
-    int   sellPrice;              // +0x094
-    char  filename[0x40];         // +0x098
-    int   name;                   // +0x0D8
-    int   weaponType;             // +0x0DC
-};
 
 // One cannon record of cannons.idf (0xAC bytes).
-struct CANNON_WEAPON_RECORD
-{
-    char  name[0x40];             // +0x00
-    int   fireRange;              // +0x40
-    float damage;                 // +0x44
-    int   reloadTime;             // +0x48
-    int   weight;                 // +0x4C
-    int   price;                  // +0x50
-    int   pad_54;                 // +0x54
-    int   params[5];              // +0x58
-    char  filename[0x40];         // +0x6C
-};
+
 
 // One nation record of nations.idf (0x10C bytes).
-struct CANNON_NATION_RECORD
-{
-    char  name[0x40];             // +0x00
-    char  filename[0x40];         // +0x40
-    char  text[0x40];             // +0x80
-    char  music[0x40];            // +0xC0
-    byte  pad_100[0x0C];          // +0x100
-};
+
 
 // One island record of islands_x.idf (0x11C bytes).
-struct CANNON_ISLAND_RECORD
-{
-    char  className[0x40];        // +0x000
-    char  name[0x40];             // +0x040
-    char  town[0x40];             // +0x080
-    char  tradeName[0x40];        // +0x0C0
-    int   nation;                 // +0x100
-    int   mapCell;                // +0x104
-    int   type[3];                // +0x108
-    int   pad_114[2];             // +0x114
-};
+
 
 // One officer record of officer.idf (0x118 bytes).
-struct CANNON_OFFICER_RECORD
-{
-    char  name[0x40];             // +0x00
-    int   officerClass;           // +0x40
-    int   shipClass;              // +0x44
-    int   gradation;              // +0x48
-    int   minValue;               // +0x4C
-    int   maxValue;               // +0x50
-    char  text[0x40];             // +0x54
-    char  noExitsText[0x40];      // +0x94
-    char  filename[0x40];         // +0xD4
-    int   salary;                 // +0x114
-};
+
 
 // One item record of items.idf (0xC4 bytes).
-struct CANNON_ITEM_RECORD
-{
-    char  name[0x44];             // +0x00
-    char  filename[0x40];         // +0x44
-    char  description[0x40];      // +0x84
-};
+
 
 // One skill record of skills.idf (0xCC bytes).
-struct CANNON_SKILL_RECORD
-{
-    char  name[0x40];             // +0x00
-    int   upgradePerPoint;        // +0x40
-    char  filename[0x40];         // +0x44
-    int   minValue;               // +0x84
-    int   maxValue;               // +0x88
-    char  text[0x40];             // +0x8C
-};
+
 
 // The large embedded IDF / world data object at CANNON + 0x158.
 class CANNON_IDF
@@ -153,12 +57,12 @@ public:
     int   m_recordCount;          // +0x008
     dword m_header2;              // +0x00C
     dword m_fieldCount;           // +0x010
-    CANNON_FIELD m_fields[32];    // +0x014 .. +0x1093
+    IDF_FIELD m_fields[32];    // +0x014 .. +0x1093
     dword m_cacheEnabled;         // +0x1094
     int   m_cacheCount;           // +0x1098
     int   m_cacheNext;            // +0x109C
     dword m_cacheIds[32];         // +0x10A0 .. +0x111F
-    CANNON_CACHE_ENTRY m_cache[32]; // +0x1120 .. +0x2219F
+    IDF_CACHE_ENTRY m_cache[32]; // +0x1120 .. +0x2219F
     HANDLE m_hFile;               // +0x221A0
     dword m_currentRecord;        // +0x221A4
     dword m_221A8;                // +0x221A8
@@ -189,56 +93,33 @@ public:
     void LoadAll();
 
     CANNON_IDF m_idf;                    // +0x000 .. +0x222BF
-    CANNON_SHIP_RECORD m_ships[64];      // +0x222C0 .. +0x25ABF
+    GAME_SHIP_RECORD m_ships[64];      // +0x222C0 .. +0x25ABF
     int   m_shipCount;                   // +0x25AC0
     int   m_maxShipClass;                // +0x25AC4
     byte  pad_25AC8[0x5C];               // +0x25AC8 .. +0x25B23
     int   m_25B24;                       // +0x25B24
-    CANNON_WEAPON_RECORD m_cannons[32];  // +0x25B28 .. +0x270A7
+    GAME_CANNON_RECORD m_cannons[32];  // +0x25B28 .. +0x270A7
     int   m_cannonCount;                 // +0x270A8
-    CANNON_NATION_RECORD m_nations[5];   // +0x270AC .. +0x275E7
+    GAME_NATION_RECORD m_nations[5];   // +0x270AC .. +0x275E7
     int   m_nationCount;                 // +0x275E8
-    CANNON_ISLAND_RECORD m_islands[48];  // +0x275EC .. +0x2AB2B
+    GAME_ISLAND_RECORD m_islands[48];  // +0x275EC .. +0x2AB2B
     int   m_islandCount;                 // +0x2AB2C
     int   m_2AB30;                       // +0x2AB30
     int   m_2AB34;                       // +0x2AB34
-    CANNON_OFFICER_RECORD m_officers[16];// +0x2AB38 .. +0x2BCB7
+    GAME_OFFICER_RECORD m_officers[16];// +0x2AB38 .. +0x2BCB7
     int   m_officerCount;                // +0x2BCB8
-    CANNON_ITEM_RECORD m_items[128];     // +0x2BCBC .. +0x31EBB
+    GAME_ITEM_RECORD m_items[128];     // +0x2BCBC .. +0x31EBB
     int   m_itemCount;                   // +0x31EBC
-    CANNON_SKILL_RECORD m_skills[32];    // +0x31EC0 .. +0x3383F
+    GAME_SKILL_RECORD m_skills[32];    // +0x31EC0 .. +0x3383F
     int   m_skillCount;                  // +0x33840
     char  m_default[0x40];               // +0x33844 .. +0x33883
 };
 
 // The key table returned by event 0xBD4.
-class CANNON_KEYTABLE
-{
-public:
-    dword Find(dword a, dword b);
 
-    byte  pad_000[0x104];           // +0x000 .. +0x103
-    struct KEY_ENTRY
-    {
-        dword unk_00;               // +0x00
-        dword unk_04;               // +0x04
-        dword unk_08;               // +0x08
-        dword key;                  // +0x0C
-        dword desc;                 // +0x10
-    } m_entries[96];                // +0x104 .. +0x883
-};
 
 // Render node returned by the context-2 service.
-struct CANNON_NODE
-{
-    byte  unk_00[0x08];             // +0x00 .. +0x07
-    dword kind;                     // +0x08
-    CANNON_VEC3 pos;                // +0x0C .. +0x17
-    byte  unk_18[0x0C];             // +0x18 .. +0x23
-    CANNON_VEC3 color;              // +0x24 .. +0x2F
-    float m_30;                     // +0x30
-    float m_34;                     // +0x34
-};
+
 
 // One light node attached to a cannonball (0x30 bytes).
 class CANNON_LIGHT
@@ -249,29 +130,24 @@ public:
 
     void Launch(float x, float y, float z,
                 float vx, float vy, float vz);
-    CANNON_NODE * Update(dword delta);
+    RENDER_NODE * Update(dword delta);
 
     float m_04;                     // +0x04
     float m_08;                     // +0x08
     float m_0C;                     // +0x0C
-    CANNON_VEC3 m_velocity;         // +0x10 .. +0x1B
+    VEC3 m_velocity;         // +0x10 .. +0x1B
     long  m_handle;                 // +0x1C
     int   m_timer;                  // +0x20
-    CANNON_NODE *m_node;            // +0x24
+    RENDER_NODE *m_node;            // +0x24
     SERVICE *m_service;             // +0x28
     float m_angle;                  // +0x2C
 };
 
 // The log object returned by VAPI slot 12.
-class CANNON_LOG
-{
-public:
-    virtual void v00();
-    virtual void v01(void * text);
-};
 
-extern CANNON_LOG *g_log;
-extern CANNON_KEYTABLE *g_keyTable;
+
+extern LOG *g_log;
+extern KEY_TABLE *g_keyTable;
 
 
 // Interface for the kind-3 service (slot offsets 4/0C/30/34 used here).
@@ -402,8 +278,8 @@ struct CANNON_FORT_SHOT
 // One gun record (0x2C bytes) at CANNON + 0x33E74.
 struct CANNON_GUN
 {
-    CANNON_VEC3 v1;                 // +0x00 .. +0x0B
-    CANNON_VEC3 v2;                 // +0x0C .. +0x17
+    VEC3 v1;                 // +0x00 .. +0x0B
+    VEC3 v2;                 // +0x0C .. +0x17
     int   m_18;                     // +0x18
     int   m_active;                 // +0x1C
     int   m_bort;                   // +0x20
@@ -414,7 +290,7 @@ struct CANNON_GUN
 // One bort slot (0x38 bytes) at CANNON + 0x33D50.
 struct CANNON_BORT
 {
-    CANNON_VEC3 aim;                // +0x00 .. +0x0B
+    VEC3 aim;                // +0x00 .. +0x0B
     float m_0C;                     // +0x0C
     float m_10;                     // +0x10
     float m_14;                     // +0x14
@@ -449,9 +325,9 @@ struct CANNON_MESSAGE_0E
     MESSAGE_HEAD head;              // +0x00 .. +0x0F
     dword pad_10;                   // +0x10
     dword pad_14;                   // +0x14
-    CANNON_VEC3 v1;                 // +0x18 .. +0x23
+    VEC3 v1;                 // +0x18 .. +0x23
     dword direction;                // +0x24
-    CANNON_VEC3 v2;                 // +0x28 .. +0x33
+    VEC3 v2;                 // +0x28 .. +0x33
     int   wtype;                    // +0x34
     float dispers;                  // +0x38
     float rtime;                    // +0x3C
@@ -464,7 +340,7 @@ union CANNON_MESSAGE_CURSOR
     dword *words;
     float *floats;
     char *chars;
-    CANNON_VEC3 *vecs;
+    VEC3 *vecs;
 };
 
 // Plane engagement record returned by event 2300.
@@ -487,9 +363,9 @@ struct CANNON_PAYLOAD_0E
 {
     dword word0;                    // +0x00 (= message +0x10)
     dword word1;                    // +0x04 (= message +0x14)
-    CANNON_VEC3 v1;                 // +0x08 (= message +0x18)
+    VEC3 v1;                 // +0x08 (= message +0x18)
     dword direction;                // +0x14 (= message +0x24)
-    CANNON_VEC3 v2;                 // +0x18 (= message +0x28)
+    VEC3 v2;                 // +0x18 (= message +0x28)
     int   wtype;                    // +0x24 (= message +0x34)
     float dispers;                  // +0x28 (= message +0x38)
     float rtime;                    // +0x2C (= message +0x3C)
@@ -577,7 +453,7 @@ public:
     void   FireSingleCannon(long idx);
     int    AcceptStateChanges();
     void   LoadWeaponTypes();
-    dword  AddCannon(CANNON_VEC3 v1, CANNON_VEC3 v2, long direction,
+    dword  AddCannon(VEC3 v1, VEC3 v2, long direction,
                      long wtype, float dispers, float rtime);
     int    Add_Object(long id);
     int    Del_Object(long id);
@@ -589,7 +465,7 @@ public:
     static int __stdcall GetBortFromAngleForShip(float angle);
     double GetMaximumDistance();
     double GetMaximumDistance(long bort);
-    BOOL   isCanFire(long bort, CANNON_VEC3 *v_src, CANNON_VEC3 *v_dst);
+    BOOL   isCanFire(long bort, VEC3 *v_src, VEC3 *v_dst);
     void   CalculateAllSkills();
     void   Fire();
     void   AddLight(float x, float y, float z,

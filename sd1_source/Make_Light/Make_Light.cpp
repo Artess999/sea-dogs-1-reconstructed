@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "vec3.h"
 #include <string.h>
 #include "Make_Light.h"
 
@@ -80,7 +81,7 @@ dword MAKE_LIGHT::ProcessMessage(MESSAGE * message)
                         node->m_30 = 0.3f;
                         node->pos = frame->pos;
 
-                        MAKE_LIGHT_VEC3 colour;
+                        VEC3_UNION colour;
                         colour.x = 0.9f;
                         colour.y = 0.36f;
                         colour.z = 0.1f;

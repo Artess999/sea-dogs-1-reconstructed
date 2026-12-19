@@ -1,4 +1,8 @@
 #include <windows.h>
+#include "game_data.h"
+#include "log.h"
+#include "sound_api.h"
+#include "api2d.h"
 #include "STATUS.h"
 
 // Mutable module state and read-only constants (reference .rdata/.data/.bss).
@@ -24,14 +28,14 @@ float g_flt800 = 800.0f;               // 0x1001df74
 
 VAPI *g_api = 0;                 // 0x10025EC0
 VAPI_DISPATCH_OBJECT *g_dispatch = 0;  // 0x10025EC4
-STATUS_API2D *g_api2d = 0;             // 0x10025EC8
+API2D *g_api2d = 0;             // 0x10025EC8
 LOG *g_log = 0;                        // 0x10025638
 STATUS_FONT *ArgList = 0;              // 0x10025EDC
 STATUS_PATH *lpFileName = 0;           // 0x10025EBC
 STATUS_DATA *g_data = 0;               // 0x1002451C
 STATUS_PLAYER *g_player = 0;           // 0x10025EF4
 STATUS_UI_MANAGER g_ui;                // 0x100242C8
-STATUS_API2D *g_api2dGlobal = 0;       // 0x100486C4
+API2D *g_api2dGlobal = 0;       // 0x100486C4
 dword g_surfaces[0x400];               // 0x10045FB8
 int g_surfaceCount = 0;                // 0x10046FB8
 char g_cacheNames[0x400][0x80];        // 0x10025FB8
@@ -52,7 +56,7 @@ CSStuff *g_stuff = 0;                  // 0x10025EE0
 RECT g_screenRect = { 0, 0, 0, 0 };    // 0x100242B0
 int g_textureTrans = 0;                // 0x100242C0
 int g_textureWhite = 0;                // 0x10024318
-STATUS_GAME_INFO *g_localeInfo = 0;     // 0x10025C14
+GAME_INFO *g_localeInfo = 0;     // 0x10025C14
 char g_languageName[0x100];            // 0x10025C68
 byte g_field25D68[0x154];              // 0x10025D68 .. 0x10025EBB
 float g_scaleXBase = 0.0f;             // 0x10025A48
@@ -97,8 +101,8 @@ char g_field25F48[4];
 char g_field25F4C[4];
 VAPI_DISPATCH_OBJECT *g_dispatchUi = 0;
 VAPI *g_uiApi = 0;
-STATUS_API2D *g_uiApi2d = 0;
-STATUS_SOUND_API *g_sound = 0;
+API2D *g_uiApi2d = 0;
+SOUND_API *g_sound = 0;
 char g_stateSuffixes[4][20] = { "-nor", "-hi", "-down", "-dis" };
 char g_defaultStrings[12];
 char g_emptyLanguage[8];

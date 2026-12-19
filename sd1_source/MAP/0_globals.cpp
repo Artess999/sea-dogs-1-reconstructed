@@ -1,18 +1,21 @@
 // Module globals and BSS data for MAP.
 #include <windows.h>
+#include "log.h"
+#include "sound_api.h"
+#include "api2d.h"
 #include "MAP.h"
 
 VAPI * g_api = 0;
-MAP_API2D * g_api2d = 0;
-MAP_SOUND * g_api3 = 0;
+API2D * g_api2d = 0;
+SOUND_API * g_api3 = 0;
 MAP_PATH * g_path = 0;
 MAP_FONT * g_font = 0;
 LOG * g_log = 0;
 VAPI_DISPATCH_OBJECT * g_dispatch = 0;
-MAP_SOUND * g_sound = 0;
-MAP_API2D * g_blitApi2d = 0;
+SOUND_API * g_sound = 0;
+API2D * g_blitApi2d = 0;
 VAPI * g_uiApi = 0;
-MAP_API2D * g_uiApi2d = 0;
+API2D * g_uiApi2d = 0;
 VAPI_DISPATCH_OBJECT * g_uiDispatch = 0;
 
 float g_uiScaleX = 1.0f;

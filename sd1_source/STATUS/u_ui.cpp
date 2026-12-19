@@ -1,4 +1,6 @@
 #include <windows.h>
+#include "sound_api.h"
+#include "api2d.h"
 #include <stdio.h>
 #include <string.h>
 #include "STATUS.h"
@@ -262,8 +264,8 @@ STATUS_UI_WRAPPER::STATUS_UI_WRAPPER(VAPI * api, dword cookie)
 {
     g_uiApi = api;
     m_api = api;
-    g_uiApi2d = (STATUS_API2D *)api->v59(api->v50(), 1);
-    g_sound = (STATUS_SOUND_API *)api->v59(api->v50(), 3);
+    g_uiApi2d = (API2D *)api->v59(api->v50(), 1);
+    g_sound = (SOUND_API *)api->v59(api->v50(), 3);
     g_dispatchUi = (VAPI_DISPATCH_OBJECT *)api->v60((dword)-1);
 
     m_hover = -1;
@@ -302,7 +304,7 @@ void STATUS_UI_WRAPPER::ReleaseWidgets()
 CButton * STATUS_UI_WRAPPER::CreateButton(dword id, RECT * rect, int a4, int a5,
                                           dword callback, dword user)
 {
-    CButton * b = new CButton((STATUS_API2D *)unk_004);
+    CButton * b = new CButton((API2D *)unk_004);
     if (!b)
         return 0;
     if (!b->Setup(id, rect, a4, a5, callback, user))

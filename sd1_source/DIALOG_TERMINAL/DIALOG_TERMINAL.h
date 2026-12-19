@@ -3,6 +3,8 @@
 
 #include <windows.h>
 #include "d_types.h"
+#include "face.h"
+#include "idf.h"
 #include "entity.h"
 #include "message.h"
 #include "service.h"
@@ -29,31 +31,13 @@ struct DT_DISPATCH_OBJECT
 #define DT_EVENT_OF(iface) \
     (((DT_DISPATCH_OBJECT *)(iface))->table->event)
 
-struct DT_GAMEINFO
-{
-    byte unk_00[0x74];      // +0x00 .. +0x73
-    char name[1];           // +0x74
-};
 
-struct DT_FACE
-{
-    float x;                // +0x00
-    float y;                // +0x04
-    float u;                // +0x08
-    float v;                // +0x0C
-    dword color;            // +0x10
-    dword back;             // +0x14
-    float a;                // +0x18
-    float b;                // +0x1C
-};
-
-// The stack quad of six faces built by Render. 0xC0 bytes.
 class DT_QUAD
 {
 public:
     void Setup(float left, float right, float bottom, float top);
 
-    DT_FACE m_face[6];      // +0x00 .. +0xBF
+    TEXTURED_FACE m_face[6];      // +0x00 .. +0xBF
 };
 
 // One text line block: a 4-byte line count followed by 25 lines of 0x180
@@ -131,21 +115,6 @@ public:
     char m_ini[0x100];      // +0x500 .. +0x5FF
     char m_language[0x100]; // +0x600 .. +0x6FF
 };
-
-struct DT_FIELD
-{
-    dword unk_00;           // +0x00
-    char  name[0x40];       // +0x04 .. +0x43
-    char  value[0x40];      // +0x44 .. +0x83
-};
-
-struct DT_CACHE_ENTRY
-{
-    dword fieldCount;       // +0x00
-    DT_FIELD fields[32];    // +0x04 .. +0x1083
-};
-
-// The binary IDF record reader. 0x222C0 bytes.
 class DT_IDF
 {
 public:
@@ -163,12 +132,12 @@ public:
     int   m_recordCount;    // +0x0008
     dword m_header2;        // +0x000C
     dword m_fieldCount;     // +0x0010
-    DT_FIELD m_fields[32];  // +0x0014 .. +0x1093
+    IDF_FIELD m_fields[32];  // +0x0014 .. +0x1093
     dword m_cacheEnabled;   // +0x1094
     int   m_cacheCount;     // +0x1098
     int   m_cacheNext;      // +0x109C
     dword m_cacheIds[32];   // +0x10A0 .. +0x111F
-    DT_CACHE_ENTRY m_cache[32]; // +0x1120 .. +0x2219F
+    IDF_CACHE_ENTRY m_cache[32]; // +0x1120 .. +0x2219F
     HANDLE m_hFile;         // +0x221A0
     dword m_currentRecord;  // +0x221A4
     dword unk_221A8;        // +0x221A8
@@ -281,7 +250,7 @@ public:
     long  m_slideDuration;  // +0x69850
     long  m_textures[4];    // +0x69854 .. +0x69863
     long  m_buttonTexture;  // +0x69864
-    DT_FACE m_faces[12];    // +0x69868 .. +0x699E7
+    TEXTURED_FACE m_faces[12];    // +0x69868 .. +0x699E7
     char  m_bgTextureName[0x100]; // +0x699E8 .. +0x69AE7
     char  m_borderTextureName[0x100]; // +0x69AE8 .. +0x69BE7
     int   m_contentHeight;  // +0x69BE8

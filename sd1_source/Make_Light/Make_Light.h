@@ -2,6 +2,7 @@
 #define _MAKE_LIGHT_H_
 
 #include "d_types.h"
+#include "vec3.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -11,23 +12,11 @@
 // creates "fakel" and "fly" effects (and optionally a renderer light node)
 // for every frame named "lm". Two classes as in FAKEL: the default base
 // (object prefix 0x158) and the instance the factory returns (0x380).
-
-struct MAKE_LIGHT_VEC3
-{
-    union
-    {
-        struct { float x; float y; float z; };
-        float f[3];
-        dword bits[3];
-    };
-};
-
-// The frame record SERVICE::v21 returns: position at +0x14, flags at +0x20,
 // the frame name/type bytes at +0x24.
 struct MAKE_LIGHT_FRAME
 {
     char           pad0[0x14]; // +0x00 .. +0x13
-    MAKE_LIGHT_VEC3 pos;       // +0x14 .. +0x1F
+    VEC3_UNION pos;       // +0x14 .. +0x1F
     byte           flags;      // +0x20
     char           pad1[3];    // +0x21 .. +0x23
     char           name[0x30]; // +0x24 .. +0x53
@@ -37,9 +26,9 @@ struct MAKE_LIGHT_FRAME
 struct MAKE_LIGHT_NODE
 {
     char           pad0[0x0C];  // +0x00 .. +0x0B
-    MAKE_LIGHT_VEC3 pos;        // +0x0C .. +0x17
+    VEC3_UNION pos;        // +0x0C .. +0x17
     char           pad1[0x0C];  // +0x18 .. +0x23
-    MAKE_LIGHT_VEC3 colour;     // +0x24 .. +0x2F
+    VEC3_UNION colour;     // +0x24 .. +0x2F
     float          m_30;        // +0x30
     float          m_34;        // +0x34
 };
@@ -85,8 +74,8 @@ public:
     float m_134;           // +0x134
     dword m_138;           // +0x138
     dword m_13C;           // +0x13C
-    MAKE_LIGHT_VEC3 m_pos; // +0x140 .. +0x14B
-    MAKE_LIGHT_VEC3 m_dir; // +0x14C .. +0x157
+    VEC3_UNION m_pos; // +0x140 .. +0x14B
+    VEC3_UNION m_dir; // +0x14C .. +0x157
 };
 
 class MAKE_LIGHT : public MAKE_LIGHT_BASE

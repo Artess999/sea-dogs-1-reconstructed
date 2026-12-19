@@ -2,6 +2,7 @@
 #define _MENU_HELPERS_H_
 
 #include "MENU.h"
+#include "api2d.h"
 #include "MENU_ui.h"
 
 // 18-byte TGA header at 0x1001CF88. The reference also names its width and
@@ -26,7 +27,7 @@ extern MENU_TGA_HEADER unk_1001CF88;
 #define word_1001CF96 unk_1001CF88.height
 
 // 0x10011850 .. 0x10012490 free helpers (reference calling conventions).
-int __fastcall sub_10011850(MenuAPI2D * api2d);
+int __fastcall sub_10011850(API2D * api2d);
 void __fastcall sub_10011870(dword surface);
 void __stdcall sub_10011880(float sx, float sy);
 int __fastcall sub_100118A0(const char * name);
@@ -54,6 +55,6 @@ void __fastcall sub_10012240(int surface, int image, RECT * rect,
 void __fastcall sub_100122E0(int surface, int image, RECT * dst, RECT * src,
                              int flag);
 void __fastcall sub_10012320(int surface, const char * filename);
-int __fastcall sub_10012490(MenuAPI2D * api2d);
+int __fastcall sub_10012490(API2D * api2d);
 
 #endif

@@ -122,7 +122,7 @@ void MainMenuWindow::Show()
         m_010 = 1;
     }
     sub_10012060(m_008, m_004, 0, 0, 0);
-    int state = MenuEventOf(dword_1001F76C)(
+    int state = VAPI_EVENT_OF(dword_1001F76C)(
         dword_1001F76C, 3012, 5, 0, 0) ? 0 : 3;
     ((MenuButton *)m_buttonSlots[3].m_widget)->SetState(state);
     ((MenuButton *)m_buttonSlots[2].m_widget)->SetState(state);
@@ -157,7 +157,7 @@ BOOL MainMenuWindow::OnNotify(void * p)
     MESSAGE_HEAD head = ((MESSAGE *)p)->head;
     if (head.type == 23)
     {
-        int state = MenuEventOf(dword_1001F76C)(
+        int state = VAPI_EVENT_OF(dword_1001F76C)(
             dword_1001F76C, 3012, 5, 0, 0) ? 0 : 3;
         ((MenuButton *)m_buttonSlots[3].m_widget)->SetState(state);
     }
@@ -185,10 +185,10 @@ int MainMenuWindow::Input(int a2, int a3, int a4)
             break;
 
         case 27:
-            if (MenuEventOf(dword_1001F76C)(
+            if (VAPI_EVENT_OF(dword_1001F76C)(
                     dword_1001F76C, 3012, 5, 0, 0))
             {
-                MenuEventOf(dword_1001F76C)(
+                VAPI_EVENT_OF(dword_1001F76C)(
                     dword_1001F76C, 3002, 5, 0, 0);
             }
             break;
@@ -275,7 +275,7 @@ int __fastcall MainMenuButtonNotify(MenuButton * button,
         switch (button->m_1C)
         {
         case 0:
-            if (MenuEventOf(dword_1001F76C)(
+            if (VAPI_EVENT_OF(dword_1001F76C)(
                     dword_1001F76C, 3012, 5, 0, 0))
             {
                 result = dword_1001F79C->OpenDialog(
@@ -299,7 +299,7 @@ int __fastcall MainMenuButtonNotify(MenuButton * button,
                     ship->unk_530 = 0x3F800000;
                     memset(&ship->m_rigBlock, 0, 0x50);
                 }
-                result = MenuEventOf(dword_1001F76C)(
+                result = VAPI_EVENT_OF(dword_1001F76C)(
                     dword_1001F76C, 3014, 5, 0, 0);
             }
             break;
@@ -313,7 +313,7 @@ int __fastcall MainMenuButtonNotify(MenuButton * button,
             break;
 
         case 3:
-            result = MenuEventOf(dword_1001F76C)(
+            result = VAPI_EVENT_OF(dword_1001F76C)(
                 dword_1001F76C, 3002, 5, 0, 0);
             break;
 
@@ -348,7 +348,7 @@ void __fastcall MainMenuConfirmNotify(int data, int button)
         {
             if (data == 6)
             {
-                MenuEventOf(dword_1001F76C)(
+                VAPI_EVENT_OF(dword_1001F76C)(
                     dword_1001F76C, 11, 2, 0, 0);
             }
             dword_1001F788->m_03C = 1;
@@ -370,7 +370,7 @@ void __fastcall MainMenuConfirmNotify(int data, int button)
                 ship->unk_530 = 0x3F800000;
                 memset(&ship->m_rigBlock, 0, 0x50);
             }
-            MenuEventOf(dword_1001F76C)(
+            VAPI_EVENT_OF(dword_1001F76C)(
                 dword_1001F76C, 3014, 5, 0, 0);
             dword_1001F788->m_03C = 1;
         }

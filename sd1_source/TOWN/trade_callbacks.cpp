@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "ui_types.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -18,7 +19,7 @@ void __fastcall TwnTradeButtonNotify(TWN_BUTTON * button, TWN_TRADE * trade)
 
     TWN_BlitImage(static_cast<int>(trade->m_008),
                   static_cast<int>(
-                      reinterpret_cast<TWN_BUTTON_STATE *>(button)->surfaces[
+                      reinterpret_cast<UI_BUTTON_STATE *>(button)->surfaces[
                           button->m_20]),
                   button->m_rect.left, button->m_rect.top, 1);
 
@@ -231,7 +232,7 @@ void __fastcall TwnTradeTextDraw(TWN_TEXTPANEL * panel, TWN_TRADE * trade)
         {
             if (lineIndex < panel->m_lineCount)
             {
-                TWN_LINE * line = &panel->m_lines[lineIndex];
+                TEXT_LINE * line = &panel->m_lines[lineIndex];
                 char Destination[256];
                 strncpy(Destination, line->start, line->count);
                 Destination[line->count] = 0;

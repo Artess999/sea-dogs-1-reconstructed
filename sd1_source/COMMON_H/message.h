@@ -22,6 +22,14 @@ struct MESSAGE
 
 // List-selection messages (0x38D) carry a dword at +0x18 before the
 // zero-terminated string payload at +0x1C.
+// Edit/message payload with a text buffer at +0x14 (message reserved+4).
+struct MESSAGE_EDIT
+{
+    MESSAGE_HEAD head;   // +0x00 .. +0x0F
+    dword length;        // +0x10
+    char  text[1];       // +0x14
+};
+
 struct MESSAGE_STRING_1C
 {
     MESSAGE base;        // +0x00 .. +0x17

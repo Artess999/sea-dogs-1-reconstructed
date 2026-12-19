@@ -2,6 +2,7 @@
 #define _MENU_MENU_H_
 
 #include "MENU.h"
+#include "ui_types.h"
 
 // ---------------------------------------------------------------------------
 // 0x1D0-byte UI descriptor shared by 0x10006630 (parse text format) and
@@ -9,26 +10,7 @@
 // splits the first 0x180 bytes as m_text[0x80]/m_text1[0x100]; the parser
 // uses text[0x100] (or caption/caption2 for buttons) followed by run[0x80].
 // ---------------------------------------------------------------------------
-struct MENU_UI_FORMAT_BLOCK
-{
-    union
-    {
-        char text[0x100];           // +0x000 .. +0x0FF
-        struct
-        {
-            char caption[0x80];     // +0x000 .. +0x07F
-            char caption2[0x80];    // +0x080 .. +0x0FF
-        } button;
-    } head;
-    char  run[0x80];                // +0x100 .. +0x17F
-    int   x;                        // +0x180 layout X offset
-    int   y;                        // +0x184 layout Y offset
-    int   unk_188[2];               // +0x188 .. +0x18F
-    int   type;                     // +0x190 button/icon type
-    dword surfaces[4];              // +0x194 .. +0x1A3 state surfaces
-    byte  unk_1A4[0x28];            // +0x1A4 .. +0x1CB
-    void * widget;                  // +0x1CC created MenuButton
-};                                  // size 0x1D0
+                                  // size 0x1D0
 
 // ---------------------------------------------------------------------------
 // 0x16C-byte key-control row descriptor filled by 0x10007AB0.
@@ -65,20 +47,9 @@ struct MENU_EDITBOX_LAYOUT
 };                                  // size 0x50
 
 // Typed views for control state fields not named by MENU_ui.h.
-struct MENU_TEXT_PANEL_STATE
-{
-    byte  pad_000[0x2C];            // +0x000 .. +0x02B
-    dword color;                    // +0x02C MenuControl::m_color
-    dword shadowColor;              // +0x030 second text color
-};
 
-struct MENU_BUTTON_STATE
-{
-    byte  pad_000[0x34];            // +0x000 .. +0x033
-    dword colors[4];                // +0x034 .. +0x043
-    byte  pad_044[0x10];            // +0x044 .. +0x053
-    dword surfaces[4];              // +0x054 .. +0x063
-};
+
+
 
 // ---------------------------------------------------------------------------
 // Module globals owned by menu_ui.cpp (defined in data_menu_ui.cpp).
@@ -130,10 +101,10 @@ int __fastcall sub_10006A40(const char * app, const char * key, int surface,
                             int a4, int a5, int owner, Menu2D * menu2d);
 int __fastcall sub_10006DC0(MenuPath * path, const char * app,
                             const char * key, int surface,
-                            MENU_UI_FORMAT * format, int x, int y,
+                            UI_FORMAT * format, int x, int y,
                             int flags, int draw);
 int __fastcall sub_10006E10(const char * lpAppName, const char * lpKeyName,
-                            int surface, MENU_UI_FORMAT * format,
+                            int surface, UI_FORMAT * format,
                             int a5, int a6, int a7, int a8);
 int __fastcall sub_100072E0(const char * app, const char * key, int surface,
                             int a4, int a5, int a6, int callback, int owner,

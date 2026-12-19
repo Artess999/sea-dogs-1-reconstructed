@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "api2d.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdarg.h>
@@ -8,7 +9,7 @@
 // ---------------------------------------------------------------------------
 // Font manager (0x9FD6C bytes).
 // ---------------------------------------------------------------------------
-TWN_FONT::TWN_FONT(VAPI * api, TOWN_API2D *)
+TWN_FONT::TWN_FONT(VAPI * api, API2D *)
 {
     RECT rc;
     rc.left = 0;
@@ -17,7 +18,7 @@ TWN_FONT::TWN_FONT(VAPI * api, TOWN_API2D *)
     rc.bottom = 5;
 
     m_api = api;
-    m_api2d = reinterpret_cast<TOWN_API2D *>(api->v59(api->v50(), 1));
+    m_api2d = reinterpret_cast<API2D *>(api->v59(api->v50(), 1));
     if (m_api && m_api2d)
     {
         m_path = new TWN_PATH(aFontsIni, aResourceIni, byte_1001F5E4);

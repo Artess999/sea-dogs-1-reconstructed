@@ -1,10 +1,11 @@
 // 2D / file helpers and UI manager.
 #include <windows.h>
+#include "api2d.h"
 #include <stdio.h>
 #include <string.h>
 #include "MAP.h"
 
-void __fastcall MapRegisterApi2D(MAP_API2D * api2d)
+void __fastcall MapRegisterApi2D(API2D * api2d)
 {
     g_blitApi2d = api2d;
     for (int i = 0; i < 0x400; ++i)

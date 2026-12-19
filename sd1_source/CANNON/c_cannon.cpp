@@ -1,12 +1,15 @@
 #include <windows.h>
+#include "engine_views.h"
+#include "log.h"
+#include "vec3.h"
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
 #include "CANNON.h"
 #include "CANNON_data.h"
 
-CANNON_LOG *g_log = 0;
-CANNON_KEYTABLE *g_keyTable = 0;
+LOG *g_log = 0;
+KEY_TABLE *g_keyTable = 0;
 
 __declspec(dllexport) Entity *CreateEntity(char * name)
 {
@@ -22,7 +25,7 @@ dword CANNON::Init(void * api)
 
     try
     {
-        g_log = (CANNON_LOG *)m_api->v12();
+        g_log = (LOG *)m_api->v12();
 
         m_service3 = (CANNON_SERVICE3 *)m_api->v59(m_api->v50(), 3);
         if (!m_service3)
@@ -33,7 +36,7 @@ dword CANNON::Init(void * api)
         m_dispatch = (VAPI_DISPATCH_OBJECT *)m_api->v60((dword)-1);
         if (!m_dispatch)
             return 0;
-        g_keyTable = (CANNON_KEYTABLE *)VAPI_EVENT_OF(m_dispatch)(
+        g_keyTable = (KEY_TABLE *)VAPI_EVENT_OF(m_dispatch)(
             m_dispatch, 0xBD4, 5, 0, 0);
         m_dispatch2 = (VAPI_DISPATCH_OBJECT *)VAPI_EVENT_OF(m_dispatch)(
             m_dispatch, 0xBCA, 5, 0, 0);
@@ -137,8 +140,8 @@ dword CANNON::ProcessMessage(MESSAGE * message)
         cursor.words += 4;
         dword msgWord;
         dword reservedWord;
-        CANNON_VEC3 v1;
-        CANNON_VEC3 v2;
+        VEC3 v1;
+        VEC3 v2;
         long direction;
         long wtype;
         float dispers;

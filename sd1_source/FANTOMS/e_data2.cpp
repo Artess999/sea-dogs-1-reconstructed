@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "game_data.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -68,7 +69,7 @@ int FantomsData::CheckSkills()
         if (!name)
             break;
 
-        FANTOMS_SKILL_RECORD * skill = &m_skills[i];
+        GAME_SKILL_RECORD * skill = &m_skills[i];
         SetString(skill->name, name);
         sscanf(Field(i, "filename"), "%s", skill->filename);
         sscanf(Field(i, "upgrade_per_point"), "%d",

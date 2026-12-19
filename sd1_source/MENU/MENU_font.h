@@ -2,6 +2,7 @@
 #define _MENU_FONT_H_
 
 #include "MENU.h"
+#include "api2d.h"
 #include "MENU_path.h"
 
 struct MENU_FONT_GLYPH
@@ -44,7 +45,7 @@ union MENU_FONT_TAIL
 class MenuFont
 {
 public:
-    MenuFont(VAPI * api, MenuAPI2D * api2d);              // 0x10BE0
+    MenuFont(VAPI * api, API2D * api2d);              // 0x10BE0
     ~MenuFont();                                             // 0x10CD0
 
     int GetFont(char * faceName, int size);                  // 0x10D50
@@ -60,7 +61,7 @@ public:
         struct
         {
             VAPI *   m_api;     // +0x000
-            MenuAPI2D * m_api2d;   // +0x004
+            API2D * m_api2d;   // +0x004
             dword m_surface;       // +0x008
             HDC   m_hdc;           // +0x00C
             dword unk_10;          // +0x010

@@ -1,4 +1,5 @@
 #include "RANSACK_uifw.h"
+#include "ui_types.h"
 #include "RANSACK_win.h"
 
 // Suffix rows used by 0x10003E40; reference layout is four 20-byte records
@@ -253,7 +254,7 @@ int __fastcall RansackCreateText(const char * app, const char * key,
     const char * found;
     const char * rest;
     RansackTextPanel * panel;
-    RANSACK_TEXT_PANEL_STATE * state;
+    UI_TEXT_PANEL_STATE * state;
 
     layout = lpFileName->GetKey(app, key);
     if (!strlen(layout))
@@ -333,7 +334,7 @@ int __fastcall RansackCreateText(const char * app, const char * key,
 
     panel = r2d->CreateTextPanel(a4, &rc, ArgList, fontName, fontSize,
                                  surface, callback, owner);
-    state = reinterpret_cast<RANSACK_TEXT_PANEL_STATE *>(panel);
+    state = reinterpret_cast<UI_TEXT_PANEL_STATE *>(panel);
     state->shadowColor = (dword)color2;
     state->color = (dword)color;
     return (int)panel;
@@ -366,11 +367,11 @@ int __fastcall RansackParseFormatEx(const char * app, const char * key,
     const char * yToken = 0;
     const char * found;
     const char * rest;
-    RANSACK_UI_FORMAT_EX * Format;
+    UI_FORMAT * Format;
 
     if (!out)
         return 0;
-    Format = reinterpret_cast<RANSACK_UI_FORMAT_EX *>(out);
+    Format = reinterpret_cast<UI_FORMAT *>(out);
     memset(Format, 0, 0x174);
     Format->color = 6541055;
 
@@ -538,7 +539,7 @@ int __fastcall RansackCreateButton(const char * app, const char * key,
     int count;
     int i;
     RansackButton * widget;
-    RANSACK_BUTTON_STATE * buttonState;
+    UI_BUTTON_STATE * buttonState;
     RANSACK_UI_FORMAT * Format;
 
     if (!slot)
@@ -736,7 +737,7 @@ int __fastcall RansackCreateButton(const char * app, const char * key,
 
     widget = r2d->CreateButton(a4, &rc, styleFlags, a6, callback, owner);
     Format->widget = widget;
-    buttonState = reinterpret_cast<RANSACK_BUTTON_STATE *>(widget);
+    buttonState = reinterpret_cast<UI_BUTTON_STATE *>(widget);
     for (i = 0; i < 4; ++i)
     {
         buttonState->surfaces[i] = Format->surfaces[i];
@@ -776,7 +777,7 @@ int __fastcall RansackDrawTextBlock(RansackTextPanel * panel,
     const char * cursor;
     char ch;
     char * out;
-    RANSACK_LINE * line;
+    TEXT_LINE * line;
 
     window->m_038 = 1;
     RansackBlitScaled((int)window->m_surfaceB, (int)window->m_flags,
@@ -928,9 +929,9 @@ int __fastcall RansackCreateTextBox(const char * app, const char * key,
     RECT r38;
     const char * text;
     RansackEditBox * edit;
-    RANSACK_EDITBOX_LAYOUT * layout;
+    UI_EDITBOX_LAYOUT * layout;
 
-    layout = reinterpret_cast<RANSACK_EDITBOX_LAYOUT *>(desc);
+    layout = reinterpret_cast<UI_EDITBOX_LAYOUT *>(desc);
     text = lpFileName->GetKey(app, key);
     sscanf(text, aDDDD_1, &selector, &v30, &v32, &v31);
     dword_1001C040->v07(dword_1001BE4C, &rectA);

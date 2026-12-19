@@ -7,6 +7,8 @@
 #include <string.h>
 #include <math.h>
 #include "d_types.h"
+#include "vec3.h"
+#include "idf.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -98,15 +100,6 @@ union ZOMBI_VALUE
     dword w;
     float f;
 };
-
-struct ZOMBI_VEC3
-{
-    float x;                    // +0x00
-    float y;                    // +0x04
-    float z;                    // +0x08
-};
-
-// Segment descriptor returned by ZOMBI_SERVICE::v21.
 struct ZOMBI_SEGMENT
 {
     byte  pad_00[0x20];         // +0x00 .. +0x1F
@@ -123,20 +116,6 @@ struct ZOMBI_CONTROL_ENTRY
     dword m_0C;                 // +0x0C
     dword m_10;                 // +0x10
 };
-
-struct ZOMBI_IDF_FIELD
-{
-    dword id;                   // +0x00
-    char  name[0x40];           // +0x04 .. +0x43
-    char  value[0x40];          // +0x44 .. +0x83
-};
-
-struct ZOMBI_IDF_CACHE_ENTRY
-{
-    dword fieldCount;           // +0x00
-    ZOMBI_IDF_FIELD fields[32]; // +0x04 .. +0x1083
-};
-
 class ZOMBI_IDF
 {
 public:
@@ -154,12 +133,12 @@ public:
     int   m_recordCount;                 // +0x0008
     dword m_header2;                     // +0x000C
     dword m_fieldCount;                  // +0x0010
-    ZOMBI_IDF_FIELD m_fields[32];        // +0x0014 .. +0x1093
+    IDF_FIELD m_fields[32];        // +0x0014 .. +0x1093
     dword m_cacheEnabled;                // +0x1094
     int   m_cacheCount;                  // +0x1098
     int   m_cacheNext;                   // +0x109C
     dword m_cacheIds[32];                // +0x10A0 .. +0x111F
-    ZOMBI_IDF_CACHE_ENTRY m_cache[32];   // +0x1120 .. +0x2219F
+    IDF_CACHE_ENTRY m_cache[32];   // +0x1120 .. +0x2219F
     HANDLE m_hFile;                      // +0x221A0
     dword m_currentRecord;               // +0x221A4
     dword unk_221A8;                     // +0x221A8
@@ -333,7 +312,7 @@ public:
     dword m_22D8C;              // +0x22D8C
     dword m_22D90;              // +0x22D90
     byte  pad_22D94[0x78];      // +0x22D94 .. +0x22E0B
-    ZOMBI_VEC3 m_22E0C;         // +0x22E0C .. +0x22E17
+    VEC3 m_22E0C;         // +0x22E0C .. +0x22E17
     float m_22E18;              // +0x22E18
     dword m_22E1C;              // +0x22E1C
     dword m_22E20;              // +0x22E20
@@ -346,8 +325,8 @@ public:
     dword m_22E58;              // +0x22E58
     dword m_22E5C;              // +0x22E5C
     char  m_buf_22E60[0x3C];    // +0x22E60 .. +0x22E9B
-    ZOMBI_VEC3 m_points[100];   // +0x22E9C .. +0x2334B
-    ZOMBI_VEC3 m_filtered[100]; // +0x2334C .. +0x237FB
+    VEC3 m_points[100];   // +0x22E9C .. +0x2334B
+    VEC3 m_filtered[100]; // +0x2334C .. +0x237FB
     int   m_237FC;              // +0x237FC
     dword m_23800;              // +0x23800
     dword m_23804;              // +0x23804

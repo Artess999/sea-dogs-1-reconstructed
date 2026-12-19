@@ -1,13 +1,15 @@
 // Module globals for RANSACK (ref .data layout).
 #include "RANSACK.h"
+#include "sound_api.h"
+#include "api2d.h"
 
 RansackPath * lpFileName = 0;
 RansackFont * ArgList = 0;
 VAPI * dword_1001C038 = 0;
-RANSACK_DISPATCH * dword_1001C03C = 0;
-RANSACK_API2D * dword_1001C040 = 0;
-RANSACK_SOUND_API * dword_1001C044 = 0;
-RANSACK_API2D * dword_1003E814 = 0;
+VAPI_DISPATCH_OBJECT * dword_1001C03C = 0;
+API2D * dword_1001C040 = 0;
+SOUND_API * dword_1001C044 = 0;
+API2D * dword_1003E814 = 0;
 
 dword dword_10018210 = 0xFFFFFFFF;
 dword dword_10018218 = 0xFFFFFFFF;

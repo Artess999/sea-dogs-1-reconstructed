@@ -2,6 +2,7 @@
 #define _WS_HMENU_H_
 
 #include "d_types.h"
+#include "face.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -19,24 +20,11 @@ union WS_HMENU_MESSAGE_CURSOR
 // One vertex of the six-vertex textured box a horizontal-menu row is drawn
 // from: position, texture coordinate, colours and the two gradient factors.
 // Same field order as the vertical menu's face (x, y, u, v, color, back, a, b).
-struct WS_FACE
-{
-    float x;         // +0x00
-    float y;         // +0x04
-    float u;         // +0x08
-    float v;         // +0x0C
-    dword color;     // +0x10
-    dword back;      // +0x14
-    float a;         // +0x18
-    float b;         // +0x1C
-};
-
-// Six faces, built from a row rectangle. Setup zeroes the 0xC0 bytes and
 // fills the six vertices; DrawList hands the first three and then the last
 // three to the service as two triangles.
 struct WS_QUAD
 {
-    WS_FACE face[6];
+    TEXTURED_FACE face[6];
 
     void Setup(RECT_F rect);
 };

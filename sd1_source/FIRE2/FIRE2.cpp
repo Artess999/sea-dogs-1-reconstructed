@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "vec3.h"
 #include <math.h>
 #include <stdlib.h>
 #include "FIRE2.h"
@@ -110,7 +111,7 @@ dword FIRE2::f4(dword a, dword b)
     (void)a;
     (void)b;
 
-    FIRE2_VEC3 pos;
+    VEC3_UNION pos;
 
     pos.x = m_pos.x;
     pos.y = m_pos.y + m_178;

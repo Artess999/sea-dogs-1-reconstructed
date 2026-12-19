@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "api2d.h"
 #include "WSPOPUP.h"
 
 static char g_wspopup2Name[] = "wspopup2";
@@ -14,7 +15,7 @@ dword WSPOPUP2::Init(void * api)
     if (!m_service)
         return 0;
 
-    m_api2d = (WSPOPUP_API2D *)m_api->v59(m_api->v50(), 1);
+    m_api2d = (API2D *)m_api->v59(m_api->v50(), 1);
     if (!m_api2d)
         return 0;
 

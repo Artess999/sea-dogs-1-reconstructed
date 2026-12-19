@@ -3,6 +3,7 @@
 
 #include <string.h>
 #include "d_types.h"
+#include "vec3.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -10,18 +11,6 @@
 // FALL.dll: sea-current / falling-water physics entity. The 0x18C-byte
 // object owns a 4x4 transform matrix, a 3-axis extent, position and velocity
 // pairs, and a few simulation vectors driven by message 0x0E.
-
-struct FALL_VEC3
-{
-    union
-    {
-        struct { float x; float y; float z; };
-        float f[3];
-        dword bits[3];
-    };
-};
-
-// Result of the neighborhood query (VAPI slot 0x154): count is the first
 // dword and the returned pointer is the id array.
 struct FALL_SCAN_OUT
 {
@@ -69,8 +58,8 @@ public:
     virtual void s28();
     virtual void s29();
     virtual void s30();
-    virtual dword s31(FALL_VEC3 * pos, FALL_VEC3 * velocity,
-                      FALL_VEC3 * extent, void * out, dword count,
+    virtual dword s31(VEC3_UNION * pos, VEC3_UNION * velocity,
+                      VEC3_UNION * extent, void * out, dword count,
                       dword * targets);              // +0x7C
     virtual float s32(float * a, float * b, void * c, void * d, void * e,
                       float * f, dword g, void * h); // +0x80
@@ -83,22 +72,7 @@ public:
 
 // The "sea" object reached through VAPI s40(s42("sea", 0)). Slot 0x2C
 // returns the water height at (x, z).
-class FALL_SEA
-{
-public:
-    virtual void s00();
-    virtual void s01();
-    virtual void s02();
-    virtual void s03();
-    virtual void s04();
-    virtual void s05();
-    virtual void s06();
-    virtual void s07();
-    virtual void s08();
-    virtual void s09();
-    virtual void s10();
-    virtual float GetHeight(float x, float z);      // +0x2C
-};
+
 
 // Target object returned by VAPI s40(id): flags at +0x0C, handle at +0x10,
 // 4x4 transform matrix at +0x84.
@@ -162,8 +136,8 @@ public:
         dword u[6];
         struct
         {
-            FALL_VEC3 pos;  // +0x140 .. +0x14B
-            FALL_VEC3 vel;  // +0x14C .. +0x157
+            VEC3_UNION pos;  // +0x140 .. +0x14B
+            VEC3_UNION vel;  // +0x14C .. +0x157
         };
     } m_values;             // +0x140 .. +0x157
 };
@@ -177,9 +151,9 @@ public:
 
     dword m_state;          // +0x158
     float m_15C;            // +0x15C
-    FALL_VEC3 m_vec1;       // +0x160
-    FALL_VEC3 m_vec2;       // +0x16C
-    FALL_VEC3 m_vec3;       // +0x178
+    VEC3_UNION m_vec1;       // +0x160
+    VEC3_UNION m_vec2;       // +0x16C
+    VEC3_UNION m_vec3;       // +0x178
     VAPI *m_api;        // +0x184
     FALL_SERVICE *m_service; // +0x188
 };

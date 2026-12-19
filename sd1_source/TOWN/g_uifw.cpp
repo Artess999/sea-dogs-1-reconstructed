@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "ui_types.h"
 #include "TOWN.h"
 
 struct TOWN_WORD_BUFFER
@@ -243,7 +244,7 @@ int __fastcall TWN_CreateText(const char * app, const char * key,
     const char * found;
     const char * rest;
     TWN_TEXTPANEL * panel;
-    TWN_TEXT_PANEL_STATE * state;
+    UI_TEXT_PANEL_STATE * state;
 
     layout = lpFileName->GetKey(app, key);
     if (!strlen(layout))
@@ -323,7 +324,7 @@ int __fastcall TWN_CreateText(const char * app, const char * key,
 
     panel = r2d->CreateTextPanel(a4, &rc, ArgList, fontName, fontSize,
                                  surface, callback, owner);
-    state = reinterpret_cast<TWN_TEXT_PANEL_STATE *>(panel);
+    state = reinterpret_cast<UI_TEXT_PANEL_STATE *>(panel);
     state->shadowColor = (dword)color2;
     state->color = (dword)color;
     return (int)panel;
@@ -356,11 +357,11 @@ int __fastcall TWN_ParseFormatEx(const char * app, const char * key,
     const char * yToken = 0;
     const char * found;
     const char * rest;
-    TWN_UI_FORMAT_EX * Format;
+    UI_FORMAT * Format;
 
     if (!out)
         return 0;
-    Format = reinterpret_cast<TWN_UI_FORMAT_EX *>(out);
+    Format = reinterpret_cast<UI_FORMAT *>(out);
     memset(Format, 0, 0x174);
     Format->color = 6541055;
 
@@ -528,7 +529,7 @@ int __fastcall TWN_CreateButton(const char * app, const char * key,
     int count;
     int i;
     TWN_BUTTON * widget;
-    TWN_BUTTON_STATE * buttonState;
+    UI_BUTTON_STATE * buttonState;
     TWN_UI_FORMAT * Format;
 
     if (!slot)
@@ -726,7 +727,7 @@ int __fastcall TWN_CreateButton(const char * app, const char * key,
 
     widget = r2d->CreateButton(a4, &rc, styleFlags, a6, callback, owner);
     Format->widget = widget;
-    buttonState = reinterpret_cast<TWN_BUTTON_STATE *>(widget);
+    buttonState = reinterpret_cast<UI_BUTTON_STATE *>(widget);
     for (i = 0; i < 4; ++i)
     {
         buttonState->surfaces[i] = Format->surfaces[i];
@@ -766,7 +767,7 @@ int __fastcall TWN_DrawTextBlock(TWN_TEXTPANEL * panel,
     const char * cursor;
     char ch;
     char * out;
-    TWN_LINE * line;
+    TEXT_LINE * line;
 
     window->m_038 = 1;
     TWN_BlitScaled((int)window->m_surfaceB, (int)window->m_flags,
@@ -917,9 +918,9 @@ int __fastcall TWN_CreateTextBox(const char * app, const char * key,
     RECT r38;
     const char * text;
     TWN_EDITBOX * edit;
-    TWN_EDITBOX_LAYOUT * layout;
+    UI_EDITBOX_LAYOUT * layout;
 
-    layout = reinterpret_cast<TWN_EDITBOX_LAYOUT *>(desc);
+    layout = reinterpret_cast<UI_EDITBOX_LAYOUT *>(desc);
     text = lpFileName->GetKey(app, key);
     sscanf(text, aDDDDDDDD, &selector, &v30, &v32, &v31);
     dword_1001F510->v07(dword_1001F334, &rectA);

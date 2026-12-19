@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "ui_types.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -17,7 +18,7 @@ int __fastcall sub_10006630(const char * app, const char * key, int surface,
                             MENU_UI_SLOT * slot);
 int __fastcall sub_10006DC0(MenuPath * path, const char * app,
                             const char * key, int surface,
-                            MENU_UI_FORMAT * format, int x, int y,
+                            UI_FORMAT * format, int x, int y,
                             int flags, int draw);
 int __fastcall sub_100072E0(const char * app, const char * key, int surface,
                             int a4, int a5, int a6, int callback, int owner,
@@ -117,7 +118,7 @@ int CreditsWindow::Create()
     m_totalHeight = totalHeight;
     m_contentSurface = sub_10011A70(&contentRect);
 
-    MENU_UI_FORMAT temporaryLine;
+    UI_FORMAT temporaryLine;
     int lineY = 0;
     for (i = 0; i < 0x200; ++i)
     {

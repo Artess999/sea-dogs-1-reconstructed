@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "game_data.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -105,8 +106,8 @@ dword DRUNKARD::ProcessMessage(MESSAGE * message)
             LoadAnimSet(m_modelPath);
 
             m_modelHandle = m_api->v35(g_model, 2, 0);
-            DRUNKARD_TARGET * target =
-                (DRUNKARD_TARGET *)m_api->v40(m_modelHandle);
+            GAME_TARGET * target =
+                (GAME_TARGET *)m_api->v40(m_modelHandle);
             m_target = target;
 
             if (target)
@@ -155,7 +156,7 @@ dword DRUNKARD::ProcessMessage(MESSAGE * message)
             m_2316C = m_animObject;
             m_service->v23(m_animObject, 0.0f);
 
-            DRUNKARD_TARGET * t = m_target;
+            GAME_TARGET * t = m_target;
             dword value5;
 
             unk_23150 = *cursor.words++;

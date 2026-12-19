@@ -1,14 +1,16 @@
 // Module globals (TOWN reference .data layout).
 #include <windows.h>
+#include "sound_api.h"
+#include "api2d.h"
 #include "TOWN.h"
 
 TWN_PATH * lpFileName = 0;
 TWN_FONT * ArgList = 0;
 VAPI * dword_1001F508 = 0;
-TOWN_DISPATCH * dword_1001F50C = 0;
-TOWN_API2D * dword_1001F510 = 0;
-TOWN_SOUND_API * dword_1001F514 = 0;
-TOWN_API2D * dword_10041CF4 = 0;
+VAPI_DISPATCH_OBJECT * dword_1001F50C = 0;
+API2D * dword_1001F510 = 0;
+SOUND_API * dword_1001F514 = 0;
+API2D * dword_10041CF4 = 0;
 TWN_DATA * dword_1001DC78 = 0;
 
 dword dword_1001C160 = 0xFFFFFFFF;

@@ -1,4 +1,5 @@
 #include "MENU.h"
+#include "ui_types.h"
 #include "MENU_menu.h"
 #include "MENU_2d.h"
 #include "MENU_font.h"
@@ -151,7 +152,7 @@ int __fastcall sub_10006400(const char * layout, RECT * rect,
 int __fastcall sub_10006630(const char * app, const char * key, int surface,
                             MENU_UI_SLOT * slot)
 {
-    MENU_UI_FORMAT_BLOCK * Format = (MENU_UI_FORMAT_BLOCK *)slot;
+    UI_FORMAT_BLOCK * Format = (UI_FORMAT_BLOCK *)slot;
     int scaleFlag = 1;
     int hasImage = 0;
     int fontSize;
@@ -304,7 +305,7 @@ int __fastcall sub_10006A40(const char * app, const char * key, int surface,
     const char * found;
     const char * rest;
     MenuTextPanel * panel;
-    MENU_TEXT_PANEL_STATE * state;
+    UI_TEXT_PANEL_STATE * state;
 
     layout = lpFileName->GetKey(app, key);
     if (!strlen(layout))
@@ -388,7 +389,7 @@ int __fastcall sub_10006A40(const char * app, const char * key, int surface,
 
     panel = menu2d->CreateTextPanel(a4, &rc, ArgList, fontName, fontSize,
                                     surface, a5, owner);
-    state = (MENU_TEXT_PANEL_STATE *)panel;
+    state = (UI_TEXT_PANEL_STATE *)panel;
     state->shadowColor = (dword)color2;
     state->color = (dword)color;
     return (int)panel;
@@ -397,7 +398,7 @@ int __fastcall sub_10006A40(const char * app, const char * key, int surface,
 // 0x10006DC0: run 0x10006E10 with a temporary replacement for lpFileName.
 int __fastcall sub_10006DC0(MenuPath * path, const char * app,
                             const char * key, int surface,
-                            MENU_UI_FORMAT * format, int x, int y,
+                            UI_FORMAT * format, int x, int y,
                             int flags, int draw)
 {
     MenuPath * oldPath;
@@ -412,7 +413,7 @@ int __fastcall sub_10006DC0(MenuPath * path, const char * app,
 
 // 0x10006E10: parse an extended text format descriptor.
 int __fastcall sub_10006E10(const char * lpAppName, const char * lpKeyName,
-                            int surface, MENU_UI_FORMAT * Format,
+                            int surface, UI_FORMAT * Format,
                             int a5, int a6, int a7, int a8)
 {
     int scaleFlag = 1;
@@ -577,7 +578,7 @@ int __fastcall sub_100072E0(const char * app, const char * key, int surface,
                             int a4, int a5, int a6, int callback, int owner,
                             MENU_UI_SLOT * slot, Menu2D * menu2d)
 {
-    MENU_UI_FORMAT_BLOCK * Format = (MENU_UI_FORMAT_BLOCK *)slot;
+    UI_FORMAT_BLOCK * Format = (UI_FORMAT_BLOCK *)slot;
     int scaleFlag = 1;
     int fontSize;
     int copyCaption2;
@@ -609,7 +610,7 @@ int __fastcall sub_100072E0(const char * app, const char * key, int surface,
     COLORREF * colorPtr;
     dword * surfacePtr;
     MenuButton * widget;
-    MENU_BUTTON_STATE * state;
+    UI_BUTTON_STATE * state;
 
     if (!Format)
         return 0;
@@ -806,7 +807,7 @@ int __fastcall sub_100072E0(const char * app, const char * key, int surface,
 
     widget = menu2d->CreateButton(a4, &rc, styleFlags, a6, callback, owner);
     Format->widget = widget;
-    state = (MENU_BUTTON_STATE *)widget;
+    state = (UI_BUTTON_STATE *)widget;
     for (int i = 0; i < 4; ++i)
     {
         state->surfaces[i] = Format->surfaces[i];
