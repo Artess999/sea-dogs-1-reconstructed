@@ -3,12 +3,6 @@
 #include "NAVIGATOR.h"
 #include "NAVIGATOR_data.h"
 
-// ref 0x10016318 (module direction table, 8 pairs)
-int g_dirs[8][2] = {
-    {-1, -1}, {0, -1}, {1, -1}, {1, 0},
-    {1, 1}, {0, 1}, {-1, 1}, {-1, 0}
-};
-
 // ref 0x10015040
 char aResourceIniCon[26] = "RESOURCE\\INI\\controls.ini";
 // ref 0x1001505c
@@ -719,3 +713,9 @@ char aLay[5] = ".lay";
 char aResourceSystem_0[17] = "RESOURCE\\SYSTEM\\";
 // ref 0x1001630c
 char aFlt[5] = ".flt";
+
+// ref 0x10016318 (module direction table, 8 pairs)
+int g_dirs[8][2] = {
+    {-1, -1}, {0, -1}, {1, -1}, {1, 0},
+    {1, 1}, {0, 1}, {-1, 1}, {-1, 0}
+};

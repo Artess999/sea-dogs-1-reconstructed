@@ -359,7 +359,7 @@ dword NAVIGATOR::ProcessMessage(MESSAGE * message)
                                 {
                                     const char * v66 =
                                         idf2.GetField(v83, aNation_0);
-                                    sscanf(v66, "%d", &dword_10015148[0]);
+                                    sscanf(v66, aD_31, &dword_10015148[0]);
                                 }
                                 {
                                     const char * v67 =

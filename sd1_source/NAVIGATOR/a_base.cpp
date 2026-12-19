@@ -11,29 +11,24 @@ NAVIGATOR_BASE::NAVIGATOR_BASE()
     m_handle = -1;
 }
 
-dword NAVIGATOR_BASE::Init(void * api)
+dword NAVIGATOR_BASE::Init(void *)
 {
-    (void)api;
     m_flags = 0x10;
     return 1;
 }
 
-dword NAVIGATOR_BASE::Realize(dword delta)
+dword NAVIGATOR_BASE::Realize(dword)
 {
-    (void)delta;
     return 0;
 }
 
-dword NAVIGATOR_BASE::f4(dword a, dword b)
+dword NAVIGATOR_BASE::f4(dword, dword)
 {
-    (void)a;
-    (void)b;
     return 1;
 }
 
-dword NAVIGATOR_BASE::ProcessMessage(MESSAGE * message)
+dword NAVIGATOR_BASE::ProcessMessage(MESSAGE *)
 {
-    (void)message;
     return 0;
 }
 

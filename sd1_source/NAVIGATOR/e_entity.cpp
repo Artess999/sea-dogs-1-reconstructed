@@ -4,10 +4,6 @@
 #include "NAVIGATOR.h"
 #include "NAVIGATOR_data.h"
 
-NAVIGATOR::NAVIGATOR()
-{
-}
-
 NAVIGATOR::~NAVIGATOR()
 {
     m_api->a62(0, m_id, 0);
@@ -16,13 +12,11 @@ NAVIGATOR::~NAVIGATOR()
     m_api->a89((dword)m_map.m_o7E070);
 }
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity * CreateEntity(char *)
 {
-    (void)name;
     return new NAVIGATOR;
 }
 
-// Temporary placeholders, replaced by their real translation units.
 dword NAVIGATOR::Init(void * api)
 {
     int i, j;
@@ -172,13 +166,13 @@ dword NAVIGATOR::Init(void * api)
         {
             const char * value = m_idf.GetField(record, aUpgradePerPoin);
             if (value)
-                sscanf(value, "%d", &m_ui.m_o7F42C);
+                sscanf(value, aD_31, &m_ui.m_o7F42C);
             value = m_idf.GetField(record, aMinValue);
             if (value)
-                sscanf(value, "%d", &m_ui.m_o7F430);
+                sscanf(value, aD_31, &m_ui.m_o7F430);
             value = m_idf.GetField(record, aMaxValue);
             if (value)
-                sscanf(value, "%d", &m_ui.m_o7F434);
+                sscanf(value, aD_31, &m_ui.m_o7F434);
         }
         m_idf.Close();
     }
@@ -268,18 +262,18 @@ dword NAVIGATOR::Init(void * api)
         float left = 0.0f;
         float right = 0.0f;
         float dheight = 0.0f;
-        char * text = (char *)m_idf.GetField(record, aLeft);
+        const char * text = m_idf.GetField(record, aLeft);
         if (text)
             NavParseFloat(&left, text);
-        text = (char *)m_idf.GetField(record, aRight);
+        text = m_idf.GetField(record, aRight);
         if (text)
             NavParseFloat(&right, text);
-        text = (char *)m_idf.GetField(record, aCenter);
+        text = m_idf.GetField(record, aCenter);
         if (text)
-            sscanf(text, "%d,%d", &m_map.m_o7E05C, &m_map.m_o7E060);
+            sscanf(text, aDD, &m_map.m_o7E05C, &m_map.m_o7E060);
         float quarter = (float)((double)m_ui.m_width * 0.25);
         float heightStep = (float)((double)m_ui.m_height * 17.0 * 0.0099999998);
-        text = (char *)m_idf.GetField(record, aDheight);
+        text = m_idf.GetField(record, aDheight);
         if (text)
             NavParseFloat(&dheight, text);
         float leftPix = quarter * left;
@@ -297,7 +291,7 @@ dword NAVIGATOR::Init(void * api)
         m_map.m_o7E0F8 = left;
         m_map.m_o7E0FC = right;
         float d = 0.0f;
-        text = (char *)m_idf.GetField(record, aD1);
+        text = m_idf.GetField(record, aD1);
         if (text)
             NavParseFloat(&d, text);
         float y1 = (float)((double)m_ui.m_height - d * heightStep);
@@ -307,7 +301,7 @@ dword NAVIGATOR::Init(void * api)
         m_map.m_o7E0B0 = dheight * heightStep + y1;
         m_map.m_o7E0C0 = v1 + dheight;
 
-        text = (char *)m_idf.GetField(record, aD2);
+        text = m_idf.GetField(record, aD2);
         if (text)
             NavParseFloat(&d, text);
         float y2 = (float)((double)m_ui.m_height - d * heightStep);
@@ -317,7 +311,7 @@ dword NAVIGATOR::Init(void * api)
         m_map.m_o7E0C8 = dheight * heightStep + y2;
         m_map.m_o7E0D8 = v2 + dheight;
 
-        text = (char *)m_idf.GetField(record, aD3);
+        text = m_idf.GetField(record, aD3);
         if (text)
             NavParseFloat(&d, text);
         float y3 = (float)((double)m_ui.m_height - d * heightStep);
@@ -332,7 +326,7 @@ dword NAVIGATOR::Init(void * api)
         int record = m_idf.FindKey(aCannonSide);
         const char * text = m_idf.GetField(record, aCoordinates);
         if (text)
-            sscanf(text, "%f,%f,%f,%f,%f,%f",
+            sscanf(text, aFFFFFF,
                    &m_map.m_o7DFF4, &m_map.m_o7E000,
                    &m_map.m_o7DFF8, &m_map.m_o7E004,
                    &m_map.m_o7DFFC, &m_map.m_o7E008);
@@ -341,10 +335,10 @@ dword NAVIGATOR::Init(void * api)
         int record = m_idf.FindKey(aSpecialForOrze);
         const char * text = m_idf.GetField(record, aMinDistanceToE);
         if (text)
-            sscanf(text, "%f", &flt_1001508c);
+            sscanf(text, g_str_10015704, &flt_1001508c);
         text = m_idf.GetField(record, aDistanceBetwee);
         if (text)
-            sscanf(text, "%f", &flt_10015090);
+            sscanf(text, g_str_10015720, &flt_10015090);
     }
     {
         char leftName[256];
@@ -353,16 +347,16 @@ dword NAVIGATOR::Init(void * api)
         memset(leftName, 0, sizeof(leftName));
         memset(backName, 0, sizeof(backName));
         memset(rightName, 0, sizeof(rightName));
-        strcpy(leftName, "left_charge");
-        strcpy(backName, "back_charge");
-        strcpy(rightName, "right_charge");
+        strcpy(leftName, g_str_10015724);
+        strcpy(backName, g_str_10015730);
+        strcpy(rightName, g_str_1001573C);
         int record = m_idf.FindKey(aChargeIndicato);
         char * names[3] = { leftName, backName, rightName };
         for (i = 0; i < 3; ++i)
         {
             const char * text = m_idf.GetField(record, names[i]);
             if (text)
-                sscanf(text, "%f,%f,%f,%f",
+                sscanf(text, aFFFF,
                        &m_map.m_o7E01C[i][0], &m_map.m_o7E01C[i][3],
                        &m_map.m_o7E01C[i][1], &m_map.m_o7E01C[i][2]);
         }
@@ -398,12 +392,12 @@ dword NAVIGATOR::Init(void * api)
         char number[16];
         for (i = 0; i < 4; ++i)
         {
-            wsprintfA(number, "%d", i + 1);
+            wsprintfA(number, aD_31, i + 1);
             const char * text = m_idf.GetField(record, number);
             if (text)
             {
                 int value = 0;
-                char * rest = NavParseInt(&value, (char *)text);
+                const char * rest = NavParseInt(&value, text);
                 float u = (float)((double)value * 0.00390625);
                 m_map.m_chargeBars[i].m_x0 =
                     (float)((double)m_ui.m_width * 0.25 * u +
@@ -426,7 +420,7 @@ dword NAVIGATOR::Init(void * api)
         m_idf.GetField(record, aOurAct);
         m_idf.GetField(record, aPartyPas);
         m_idf.GetField(record, aPartyAct);
-        char * lineHeightText = (char *)m_idf.GetField(record, aLineHeight);
+        const char * lineHeightText = m_idf.GetField(record, aLineHeight);
         NavParseInt(&m_ui.m_o7F2AC, lineHeightText);
         m_ui.m_o7F194 = 0;
         m_ui.m_o7F1A0 = 0;
@@ -438,10 +432,10 @@ dword NAVIGATOR::Init(void * api)
         m_ui.m_o7F190 = m_map.m_panelBars[0].m_y1;
         float left = 0.0f;
         float topDelta = 0.0f;
-        char * text = (char *)m_idf.GetField(record, aLeft_0);
+        const char * text = m_idf.GetField(record, aLeft_0);
         if (text)
             NavParseFloat(&left, text);
-        text = (char *)m_idf.GetField(record, aTopDelta);
+        text = m_idf.GetField(record, aTopDelta);
         if (text)
             NavParseFloat(&topDelta, text);
         float leftPix = (float)((double)m_ui.m_width * left);
@@ -484,7 +478,7 @@ dword NAVIGATOR::Init(void * api)
         m_ui.m_o7F308 = 0.0f;
         m_ui.m_o7F304 = 1.0f;
         float left = 0.0f;
-        char * value = (char *)m_idf.GetField(record, aLeft_1);
+        const char * value = m_idf.GetField(record, aLeft_1);
         if (value)
             NavParseFloat(&left, value);
         float leftPix = (float)((double)m_ui.m_width * left);
@@ -493,7 +487,7 @@ dword NAVIGATOR::Init(void * api)
         m_ui.m_o7F2F4 = m_map.m_panelBars[0].m_y0;
         m_ui.m_o7F2F8 = m_map.m_panelBars[0].m_y1;
         m_ui.m_o7F2EC = leftPix;
-        value = (char *)m_idf.GetField(record, aRight_0);
+        value = m_idf.GetField(record, aRight_0);
         if (value)
             NavParseFloat(&left, value);
         m_ui.m_o7F2F0 = (float)((double)m_ui.m_width * left);
@@ -509,7 +503,7 @@ dword NAVIGATOR::Init(void * api)
     {
         int record = m_idf.FindKey(aZoom);
         float size = 0.0f;
-        char * value = (char *)m_idf.GetField(record, aSize);
+        const char * value = m_idf.GetField(record, aSize);
         if (value)
             NavParseFloat(&size, value);
         float sizePix = (float)((double)m_ui.m_width * size);
@@ -519,10 +513,10 @@ dword NAVIGATOR::Init(void * api)
         m_ui.m_o7F3DC = sizePix;
         float x = 0.0f;
         float y = 0.0f;
-        value = (char *)m_idf.GetField(record, aZoomIn);
+        value = m_idf.GetField(record, aZoomIn);
         if (value)
         {
-            char * rest = NavParseFloat(&x, value);
+            const char * rest = NavParseFloat(&x, value);
             if (rest)
                 NavParseFloat(&y, rest);
         }
@@ -532,10 +526,10 @@ dword NAVIGATOR::Init(void * api)
         m_ui.m_o7F3C8 += xin;
         m_ui.m_o7F3D0 += yin;
         m_ui.m_o7F3CC += yin;
-        value = (char *)m_idf.GetField(record, aZoomOut);
+        value = m_idf.GetField(record, aZoomOut);
         if (value)
         {
-            char * rest = NavParseFloat(&x, value);
+            const char * rest = NavParseFloat(&x, value);
             if (rest)
                 NavParseFloat(&y, rest);
         }
@@ -554,10 +548,10 @@ dword NAVIGATOR::Init(void * api)
         m_ui.m_o7F408 = 0.0f;
         float x = 0.0f;
         float y = 0.0f;
-        char * value = (char *)m_idf.GetField(record, aPos);
+        const char * value = m_idf.GetField(record, aPos);
         if (value)
         {
-            char * rest = NavParseFloat(&x, value);
+            const char * rest = NavParseFloat(&x, value);
             if (rest)
                 NavParseFloat(&y, rest);
         }
@@ -780,8 +774,8 @@ dword NAVIGATOR::Realize(dword delta)
             NAV_ENTITY_OBJ * cur = m_api->a40((dword)m_map.m_currentId);
             if (cur)
             {
-                float v125 = cos(cur->m_150) * cur->m_19C;
-                float v126 = sin(cur->m_150) * cur->m_19C;
+                float v125 = (float)(cos(cur->m_150) * cur->m_19C);
+                float v126 = (float)(sin(cur->m_150) * cur->m_19C);
                 for (i = 0; i < m_map.m_targetCount; ++i)
                 {
                     NAV_TARGET_RECORD * t = &m_map.m_targets[i];
@@ -850,8 +844,8 @@ dword NAVIGATOR::Realize(dword delta)
                                         e->m_11C + 0.14 > dist &&
                                         (e->m_flags40 & 4))
                                     {
-                                        float v56 = cos(e->m_150) * e->m_19C;
-                                        float v127 = sin(e->m_150) * e->m_19C;
+                                        float v56 = (float)(cos(e->m_150) * e->m_19C);
+                                        float v127 = (float)(sin(e->m_150) * e->m_19C);
                                         float v119 = v125 - v56;
                                         float v115 = v126 - v127;
                                         float len = (float)sqrt((double)v126 * v126 +
@@ -1017,9 +1011,8 @@ dword NAVIGATOR::Realize(dword delta)
     return 0;
 }
 
-dword NAVIGATOR::f4(dword a, dword b)
+dword NAVIGATOR::f4(dword, dword b)
 {
-    (void)a;
     int i;
     int k;
 
@@ -1139,7 +1132,7 @@ dword NAVIGATOR::f4(dword a, dword b)
                         for (i = 0; i < 3; ++i)
                         {
                             m_api->a88((dword)m_map.m_o7E070);
-                            sprintf(buffer, "%d",
+                            sprintf(buffer, aD_31,
                                     m_ui.m_currentShip->m_gauges[i + 1].m_value);
                             float x = panelLeft + xoff[i] + 2.0f;
                             int textWidth = (int)m_api->a93(buffer);
@@ -1263,8 +1256,8 @@ dword NAVIGATOR::f4(dword a, dword b)
                 m_api->a88((dword)m_map.m_o7E070);
                 double heading = m_map.m_o72F38->GetValue(0);
                 double speed = current ? (double)current->m_19C * 33.0 : -1.0;
-                sprintf(m_map.m_o7BB48, "%.1f", speed);
-                sprintf(m_map.m_o7BC48, "%.1f", heading * 12.0);
+                sprintf(m_map.m_o7BB48, a1f, speed);
+                sprintf(m_map.m_o7BC48, a1f_0, heading * 12.0);
                 int w1 = (int)m_api->a93(m_map.m_o7BB48);
                 int x1 = (int)((double)(m_map.m_o72F88 - 46) -
                                (double)w1 * 0.5);

@@ -5,7 +5,7 @@
 #include "NAVIGATOR.h"
 #include "NAVIGATOR_data.h"
 
-char * __stdcall NavParseInt(int * out, char * text)
+const char * __stdcall NavParseInt(int * out, const char * text)
 {
     if (!text)
     {
@@ -13,7 +13,7 @@ char * __stdcall NavParseInt(int * out, char * text)
         return 0;
     }
     char buffer[256];
-    buffer[0] = *text;
+    buffer[0] = text[0];
     if (buffer[0] == ' ')
     {
         buffer[0] = 0;
@@ -21,7 +21,7 @@ char * __stdcall NavParseInt(int * out, char * text)
         return text + 1;
     }
     int i = 0;
-    char * p = text;
+    const char * p = text;
     for (;;)
     {
         if (!*p)
@@ -34,20 +34,19 @@ char * __stdcall NavParseInt(int * out, char * text)
         ++p;
         if (i > 64)
             break;
-        bool space = (*p == ' ');
         buffer[i] = *p;
-        if (space)
+        if (*p == ' ')
         {
             buffer[i] = 0;
             *out = atoi(buffer);
-            return p + 1;
+            return text + i + 1;
         }
     }
     *out = 0;
     return 0;
 }
 
-char * __stdcall NavParseFloat(float * out, char * text)
+const char * __stdcall NavParseFloat(float * out, const char * text)
 {
     if (!text)
     {
@@ -55,7 +54,7 @@ char * __stdcall NavParseFloat(float * out, char * text)
         return 0;
     }
     char buffer[256];
-    buffer[0] = *text;
+    buffer[0] = text[0];
     if (buffer[0] == ' ')
     {
         buffer[0] = 0;
@@ -63,7 +62,7 @@ char * __stdcall NavParseFloat(float * out, char * text)
         return text + 1;
     }
     int i = 0;
-    char * p = text;
+    const char * p = text;
     for (;;)
     {
         if (!*p)
@@ -76,27 +75,33 @@ char * __stdcall NavParseFloat(float * out, char * text)
         ++p;
         if (i > 64)
             break;
-        bool space = (*p == ' ');
         buffer[i] = *p;
-        if (space)
+        if (*p == ' ')
         {
             buffer[i] = 0;
             *out = (float)atof(buffer);
-            return p + 1;
+            return text + i + 1;
         }
     }
     *out = 0.0f;
     return 0;
 }
 
+static __inline int NavFloatBits(float value)
+{
+    int bits;
+    memcpy(&bits, &value, sizeof(bits));
+    return bits;
+}
+
 static void InitQuadVertices(NAV_VERTEX * v)
 {
     for (int i = 0; i < 6; ++i)
     {
-        v[i].unk_08 = 0x3F7FFF58;
-        v[i].unk_0C = 0x3F000000;
         v[i].color = 0x00FFFFFF;
         v[i].color2 = 0xFF000000;
+        v[i].unk_0C = 0x3F000000;
+        v[i].unk_08 = 0x3F7FFF58;
     }
 }
 
@@ -104,12 +109,29 @@ int __stdcall BuildQuad(float a1, float a2, float a3, float a4, NAV_VERTEX * v)
 {
     memset(v, 0, 0xC0);
     InitQuadVertices(v);
-    v[0].x = a1; v[0].y = a4; v[0].u = 0.0f; v[0].v = 0.0f;
-    v[1].x = a1; v[1].y = a3; v[1].u = 0.0f; v[1].v = 1.0f;
-    v[2].x = a2; v[2].y = a4; v[2].u = 1.0f; v[2].v = 0.0f;
-    v[3].x = a2; v[3].y = a4; v[3].u = 1.0f; v[3].v = 0.0f;
-    v[4].x = a1; v[4].y = a3; v[4].u = 0.0f; v[4].v = 1.0f;
-    v[5].x = a2; v[5].y = a3; v[5].u = 1.0f; v[5].v = 1.0f;
+    v[2].x = a2;
+    v[2].y = a4;
+    v[0].y = a4;
+    v[3].x = a2;
+    v[3].y = a4;
+    v[0].x = a1;
+    v[0].u = 0.0f;
+    v[0].v = 0.0f;
+    v[1].x = a1;
+    v[1].u = 0.0f;
+    v[2].v = 0.0f;
+    v[3].v = 0.0f;
+    v[4].u = 0.0f;
+    v[4].x = a1;
+    v[1].y = a3;
+    v[5].x = a2;
+    v[1].v = 1.0f;
+    v[2].u = 1.0f;
+    v[3].u = 1.0f;
+    v[4].v = 1.0f;
+    v[5].y = a3;
+    v[5].u = 1.0f;
+    v[5].v = 1.0f;
     return 0x3F800000;
 }
 
@@ -119,13 +141,31 @@ int __stdcall BuildQuadColor(float a1, float a2, float a3, float a4,
 {
     memset(v, 0, 0xC0);
     InitQuadVertices(v);
-    v[0].x = a1; v[0].y = a4; v[0].u = a5; v[0].v = a8;
-    v[1].x = a1; v[1].y = a3; v[1].u = a5; v[1].v = a7;
-    v[2].x = a2; v[2].y = a4; v[2].u = a6; v[2].v = a8;
-    v[3].x = a2; v[3].y = a4; v[3].u = a6; v[3].v = a8;
-    v[4].x = a1; v[4].y = a3; v[4].u = a5; v[4].v = a7;
-    v[5].x = a2; v[5].y = a3; v[5].u = a6; v[5].v = a7;
-    return (int)a6;
+    v[0].x = a1;
+    v[0].y = a4;
+    v[0].u = a5;
+    v[0].v = a8;
+    v[1].x = a1;
+    v[1].y = a3;
+    v[1].u = a5;
+    v[1].v = a7;
+    v[2].x = a2;
+    v[2].y = a4;
+    v[2].u = a6;
+    v[2].v = a8;
+    v[3].x = a2;
+    v[3].y = a4;
+    v[3].u = a6;
+    v[3].v = a8;
+    v[4].x = a1;
+    v[4].y = a3;
+    v[4].u = a5;
+    v[4].v = a7;
+    v[5].x = a2;
+    v[5].y = a3;
+    v[5].u = a6;
+    v[5].v = a7;
+    return NavFloatBits(a6);
 }
 
 int __stdcall BuildQuadU(float a1, float a2, float a3, float a4,
@@ -140,18 +180,33 @@ int __stdcall BuildQuadU(float a1, float a2, float a3, float a4,
         v13 = 1.0;
     else
         v13 = ((double)a2 - a10) / v12;
+    v[0].y = a4;
     float v16 = (float)((double)a2 - v13 * v12);
-    v[0].x = v16; v[0].y = a4; v[0].u = a5; v[0].v = a8;
-    v[1].x = v16; v[1].y = a3; v[1].u = a5; v[1].v = a7;
-    v[2].x = a2; v[2].y = a4; v[2].u = a6; v[2].v = a8;
-    v[3].x = a2; v[3].y = a4; v[3].u = a6; v[3].v = a8;
-    v[4].x = v16; v[4].y = a3; v[4].u = a5; v[4].v = a7;
-    v[5].x = a2; v[5].y = a3; v[5].u = a6; v[5].v = a7;
-    float v14 = (float)((double)a6 - v13 * ((double)a6 - a5));
-    v[0].u = v14;
-    v[1].u = v14;
-    v[4].u = v14;
-    return (int)a7;
+    v[0].x = v16;
+    v[0].v = a8;
+    v[1].x = v16;
+    v[1].y = a3;
+    v[1].v = a7;
+    v[2].x = a2;
+    v[2].y = a4;
+    v[2].u = a6;
+    v[2].v = a8;
+    v[3].x = a2;
+    v[3].y = a4;
+    v[3].u = a6;
+    v[3].v = a8;
+    v[4].x = v16;
+    v[4].y = a3;
+    v[4].v = a7;
+    double v14 = (double)a6 - v13 * ((double)a6 - a5);
+    v[0].u = (float)v14;
+    v[1].u = (float)v14;
+    v[4].u = (float)v14;
+    v[5].x = a2;
+    v[5].y = a3;
+    v[5].u = a6;
+    v[5].v = a7;
+    return NavFloatBits(a7);
 }
 
 int __stdcall BuildQuadU2(float a1, float a2, float a3, float a4,
@@ -166,18 +221,33 @@ int __stdcall BuildQuadU2(float a1, float a2, float a3, float a4,
         v13 = 1.0;
     else
         v13 = ((double)a10 - a2) / v12;
+    v[0].y = a4;
     float v16 = (float)(v13 * v12 + a2);
-    v[0].x = v16; v[0].y = a4; v[0].u = a5; v[0].v = a8;
-    v[1].x = v16; v[1].y = a3; v[1].u = a5; v[1].v = a7;
-    v[2].x = a2; v[2].y = a4; v[2].u = a6; v[2].v = a8;
-    v[3].x = a2; v[3].y = a4; v[3].u = a6; v[3].v = a8;
-    v[4].x = v16; v[4].y = a3; v[4].u = a5; v[4].v = a7;
-    v[5].x = a2; v[5].y = a3; v[5].u = a6; v[5].v = a7;
-    float v14 = (float)((double)a6 - v13 * ((double)a6 - a5));
-    v[0].u = v14;
-    v[1].u = v14;
-    v[4].u = v14;
-    return (int)a7;
+    v[0].x = v16;
+    v[0].v = a8;
+    v[1].x = v16;
+    v[1].y = a3;
+    v[1].v = a7;
+    v[2].x = a2;
+    v[2].y = a4;
+    v[2].u = a6;
+    v[2].v = a8;
+    v[3].x = a2;
+    v[3].y = a4;
+    v[3].u = a6;
+    v[3].v = a8;
+    v[4].x = v16;
+    v[4].y = a3;
+    v[4].v = a7;
+    double v14 = (double)a6 - v13 * ((double)a6 - a5);
+    v[0].u = (float)v14;
+    v[1].u = (float)v14;
+    v[4].u = (float)v14;
+    v[5].x = a2;
+    v[5].y = a3;
+    v[5].u = a6;
+    v[5].v = a7;
+    return NavFloatBits(a7);
 }
 
 int __stdcall BuildQuadRot(float a1, float a2, float a3, float a4,
@@ -189,22 +259,37 @@ int __stdcall BuildQuadRot(float a1, float a2, float a3, float a4,
     double v13 = (double)a3 - a4;
     double v14 = (double)a10;
     double v15;
-    if (a3 <= v14)
+    if (a3 <= (double)a10)
         v15 = 1.0;
     else
         v15 = (v14 - a4) / v13;
+    v[0].x = a1;
+    v[0].y = a4;
+    v[0].u = a5;
+    v[0].v = a8;
+    v[1].x = a1;
     float v18 = (float)(v15 * v13 + a4);
-    v[0].x = a1; v[0].y = a4; v[0].u = a5; v[0].v = a8;
-    v[1].x = a1; v[1].y = v18; v[1].u = a5;
-    v[2].x = a2; v[2].y = a4; v[2].u = a6; v[2].v = a8;
-    v[3].x = a2; v[3].y = a4; v[3].u = a6; v[3].v = a8;
-    v[4].x = a1; v[4].y = v18; v[4].u = a5;
-    v[5].x = a2; v[5].y = v18; v[5].u = a6;
-    float v17 = (float)(v15 * ((double)a7 - a8) + a8);
-    v[1].v = v17;
-    v[4].v = v17;
-    v[5].v = v17;
-    return (int)a6;
+    v[1].u = a5;
+    v[1].y = v18;
+    v[2].y = a4;
+    v[2].x = a2;
+    v[2].v = a8;
+    v[2].u = a6;
+    v[3].y = a4;
+    v[3].x = a2;
+    v[3].v = a8;
+    v[3].u = a6;
+    v[4].y = v18;
+    v[4].x = a1;
+    v[5].x = a2;
+    v[4].u = a5;
+    v[5].u = a6;
+    v[5].y = v18;
+    double v17 = v15 * ((double)a7 - a8) + a8;
+    v[1].v = (float)v17;
+    v[4].v = (float)v17;
+    v[5].v = (float)v17;
+    return NavFloatBits(a6);
 }
 
 float * __stdcall BuildRotatedQuad(float a1, float a2, float a3, float a4,
@@ -218,16 +303,22 @@ float * __stdcall BuildRotatedQuad(float a1, float a2, float a3, float a4,
     xs[1] = a2 - v17;
     xs[2] = a2 - v17;
     xs[3] = a1 - v17;
-    float v19 = a4 - a3 * 0.5f;
+    float v10 = a3 * 0.5f;
     float ys[4];
-    ys[0] = v19;
-    ys[1] = v19;
-    ys[2] = a3 - a3 * 0.5f;
-    ys[3] = a3 - a3 * 0.5f;
+    ys[0] = a4 - v10;
+    ys[1] = ys[0];
+    ys[2] = a3 - v10;
+    ys[3] = a3 - v10;
     float us[4];
-    us[0] = 0.0f; us[1] = 1.0f; us[2] = 1.0f; us[3] = 0.0f;
+    us[0] = 0.0f;
+    us[1] = 0.0f;
+    us[2] = 1.0f;
+    us[3] = 1.0f;
     float vs[4];
-    vs[0] = 0.0f; vs[1] = 0.0f; vs[2] = 1.0f; vs[3] = 1.0f;
+    vs[0] = 0.0f;
+    vs[1] = 0.0f;
+    vs[2] = 1.0f;
+    vs[3] = 1.0f;
     for (int i = 0; i < 4; ++i)
     {
         NAV_VERTEX * p = &v[i];
@@ -239,13 +330,13 @@ float * __stdcall BuildRotatedQuad(float a1, float a2, float a3, float a4,
         p->color2 = 0xFF000000;
         p->u = us[i];
         p->v = vs[i];
-        float nx = a7 * p->y + a8 * p->x + a5;
-        float ny = a7 * p->y - a8 * p->x + a6;
-        p->x = nx;
-        p->y = ny;
+        float nx = (float)(a7 * (double)p->y + a8 * (double)p->x);
+        float ny = (float)(a7 * (double)p->y - a8 * (double)p->x);
+        p->x = a5 + nx;
+        p->y = a6 + ny;
     }
-    v[4] = v[0];
-    return (float *)v;
+    memcpy(&v[4], &v[0], 0x20);
+    return &v[4].y;
 }
 
 int NAVIGATOR::UpdateCompassUV(int id, void *, float scale)

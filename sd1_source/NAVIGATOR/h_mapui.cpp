@@ -1387,7 +1387,7 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
         int v109 = 2 * ship->GetSkill(0);
         float v114 = (float)v109;
         v109 = rand() % 15;
-        float v98 = (double)v109 + v114 + 18.0;
+        float v98 = (float)((double)v109 + v114 + 18.0);
         int v80 = rand();
         int v109b = v80 % 20 - 10;
         double v82 = (double)v109b * 0.1 - angle100 + 1.570796326794897;

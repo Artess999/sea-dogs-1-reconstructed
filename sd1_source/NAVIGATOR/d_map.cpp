@@ -261,12 +261,10 @@ int NAVIGATOR_MAP::MarkPath(char value)
     int result = m_height / 2;
     if (v3 > 0)
     {
-        int v8 = 0;
         for (int i = 0; i < v3; ++i)
         {
             int v6 = m_temp[i].x;
             int v7 = result + m_temp[i].y;
-            (void)v8;
             m_grid[v6 + v2 * v7 + v2 / 2] = (byte)value;
         }
     }
@@ -319,30 +317,21 @@ int NAVIGATOR_MAP::Offscreen(char target, int * out)
 {
     int v3 = m_width;
     int v4 = m_height;
-    int v5 = 0;
     if (v4 <= 0)
         return 0;
-    int v8 = 0;
-    while (1)
+    for (int row = 0; row < v4; ++row)
     {
-        int v6 = 0;
-        if (v3 > 0)
+        for (int col = 0; col < v3; ++col)
         {
-            while (m_grid[v8 + v6] != (byte)target)
+            if (m_grid[row * v3 + col] == (byte)target)
             {
-                if (++v6 >= v3)
-                    goto LABEL_6;
+                out[1] = row - v4 / 2;
+                *out = col - v3 / 2;
+                return 1;
             }
-            out[1] = v5 - v4 / 2;
-            *out = v6 - v3 / 2;
-            return 1;
         }
-LABEL_6:
-        ++v5;
-        v8 += v3;
-        if (v5 >= v4)
-            return 0;
     }
+    return 0;
 }
 
 int NAVIGATOR_MAP::LineClear(int a2, int a3, int a4, int a5)

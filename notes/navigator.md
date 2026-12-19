@@ -1,77 +1,122 @@
-# NAVIGATOR — WIP (unfinished first pass)
+# NAVIGATOR - first pass complete, reccmp IN PROGRESS
 
-Status: **IN PROGRESS**. Not at functional identity, not measured with reccmp.
-Partial reconstruction committed at `1cb34ca` (`wip(NAVIGATOR): partial first-pass
-reconstruction (unfinished)`); no reccmp closure, no catalogue, no report update.
+Status: **IN PROGRESS**. All reference module bodies now have recompiled
+counterparts and the structural/data checks pass, but reccmp is **not closed**
+(`Accuracy 67.22%`, `Progress 67.22%`, `Implemented 100.00% (96/96)`). The
+remaining difference is not limited to instruction scheduling: several large
+bodies still use rough source shapes/approximations and must be brought to
+logical/instruction identity before this target can be considered finished.
+Previous committed WIP baseline: `1cb34ca` / `7d6f7d1`; current work is the
+post-WIP fill of `Init`, `Realize`, `f4`, `ProcessMessage`, the map helpers and
+the clock globals, in the final `recon(NAVIGATOR)` commit.
 
-## Build
+## Build and toolchain
 
-* Reference module objects are RTM Rich `0x0b/8168`; build with
+* Reference module objects are RTM Rich `0x0a/0x0b/8168`; build with
   `$env:SD1_TC='rtm'; .\tools\recon\build.ps1 -Target NAVIGATOR`.
-* `tools/recon/targets.json` is unmodified; the temporary `/OPT:NOREF` was
-  reverted.
-* Current source set compiles and links cleanly (7 TUs):
-  `0_data.cpp`, `a_base.cpp`, `b_idf.cpp`, `c_world.cpp`, `d_map.cpp`,
-  `e_entity.cpp`, `g_helpers.cpp`, `z_misc.cpp`.
-* Toolchain fingerprint is `LIB-DIFF` only (link 8447 vs ref 8168; CRT product
-  12/7291 missing); compiler product matches (`0x0a/0x0b/8168`).
+* `tools/recon/targets.json` is unmodified. Accepted and analysis builds both
+  produce `.text 0x12360` bytes; no compiler warnings.
+* Toolchain fingerprint: `LIB-DIFF` only (link 8447 vs reference 8168; CRT
+  product 12/7291 missing); compiler products match (`0x0a/0x0b/8168`).
 
-## Implemented so far
+## Current verification (from the final RTM build)
 
-* Ref `.data` blob (`0x10015040..0x10016314`) reproduced byte-for-byte in
-  `0_data.cpp`; `g_dirs[8][2]` at `0x10016318`.
-* `NAVIGATOR_BASE` (ctor/Init/Realize/f4/ProcessMessage/SetValue/Set6,
-  `KEYTABLE::Find`), `NAVIGATOR_IDF` (all methods), `NAVIGATOR_WORLD`
-  (ctor/dtor, Load* methods, RandomShip, LoadAll), `NAVIGATOR_MAP` constructor
-  and pathfinding methods (rough translation; needs verification against
-  pseudocode/asm), `NAVIGATOR_UI` ctor + empty out-of-line dtor,
-  `NAVIGATOR` ctor/dtor and `CreateEntity`.
-* `g_helpers.cpp`: quad builders (`0x10002F60..0x10003740`), compass UV
-  helpers, `UpdateModeText` (rough; needs verification). These were written
-  immediately before the context limit and have NOT yet been matched.
+* `reccmp --target NAVIGATOR --nolib`: `Implemented 100.00% (96/96)`,
+  `Accuracy 67.22%`, `Progress 67.22%`, 5 functions aligned. The 96 rows are
+  91 module bodies (including `_atoi`/`_srand`), the three clock
+  constructor/destructor helper rows, and the two compiler static-initializer
+  rows.
+* `datacmp --target NAVIGATOR --all --verbose`: `Variables: 363. Issues: 0`.
+* `verexp --target NAVIGATOR`: empty, exit 0.
+* `vtable --target NAVIGATOR`: `Vtables found: 6`, `100% match`.
+* `ref_inventory.py --check-catalogue`: 91 module bodies all marked.
+* `annotations_lint.py --strict --refs ref/MODULES`: clean.
+* `blindspots.py --module NAVIGATOR`: `blind: 0 procedures, 0 bytes`,
+  `gap-unexplained: 0 (0 with non-padding bytes)`, `0 strong` outside-IDA.
+* `structure_audit.py --module NAVIGATOR`: in the module code range
+  (`0x10001000..0x1000c84f`) the only unexplained span is the 3-byte padding
+  `0x100076d1`; outside-IDA starts 5, **strong 0**; unmarked RTTI none.
 
-## Placeholders / known wrong or unverified code
+## Implemented / repaired in this pass
 
-* `e_entity.cpp`: `NAVIGATOR::Init`, `Realize`, `f4`, `f5`,
-  `ProcessMessage` are temporary return-0 placeholders. Because they do not
-  reference most methods, the linker currently strips many COMDAT bodies from
-  the analysis PDB. Replace them before judging PDB symbols or writing the
-  catalogue.
-* `d_map.cpp` (`StepDir`, `FindPath3`, `PrunePath`, etc.) and
-  `g_helpers.cpp` need line-by-line comparison with
-  `ref/rea/ida/NAVIGATOR/pseudocode/functions/*.c` and `.asm`. Several shapes
-  there were approximated; do not treat them as verified.
-* `g_helpers.cpp` `UpdateModeText` is speculative and references service/API
-  slots that may still have wrong signatures.
-* Global clock object (0x10009A60/0x10009AF0/0x10009BB0/0x10001970/0x10001990)
-  and CRT wrappers `0x1000CA5F`/`0x1000CB73` are not implemented.
-* `NAVIGATOR.h` API/service declarations were partially adjusted from
-  pseudo-code; verify each slot/arg count while implementing callers.
+* `e_entity.cpp`: real `NAVIGATOR::Init`, `Realize`, `f4`, `f5`,
+  `ProcessMessage` (in `j_process.cpp`), destructor, and implicit
+  construction of the full `NAVIGATOR` object in `CreateEntity`; all
+  placeholders removed.
+* `h_mapui.cpp`: `UpdateCompass`, `DrawMap`, `LoadMap`, `BuildMapData`,
+  `BuildMapMask`, `SelectAmmo`, `ReduceMip`, `InitMapTexture`, target helpers,
+  `FindNearbyPoint`, `UpdateGame`, `CheckTargets`.
+* `g_helpers.cpp`: exact-intent parse/quad/compass helpers reworked from the
+  pseudocode; `UpdateModeText` cleanup.
+* `d_map.cpp`: pathfinding bodies wired so all 16 reference map bodies are
+  linked; `Offscreen` rewritten without `goto`; `BuildPath` used by
+  `BuildMapMask`; `FindPath2` used by `Realize`.
+* `i_clock.cpp`: `NAV_CLOCK` / `NAV_CLOCK_MANAGER` constructors and global
+  `g_clockManager`; `NAVIGATOR_SHIP_DATA::GetItemCount`/`GetSkill`.
+* `b_idf.cpp`, `c_world.cpp`, `a_base.cpp`, `z_misc.cpp`, `0_data.cpp`:
+  existing WIP bodies audited, typed, and linked; `.data` definition order
+  corrected so `aResourceIniCon` starts at `0x10015040` and the string block
+  matches the reference through `0x10015c4c`; the 0x50-byte compiler-generated
+  RTTI/exception block at reference `0x10015c58..0x10015cc0` is not emitted in
+  our `.data`, so later globals are name-matched by datacmp (363 variables,
+  0 issues) rather than laid out at identical absolute addresses.
+* `reccmp/annotations/NAVIGATOR.cpp`: catalogue with all 91 module bodies,
+  181 library bodies (`FUNCTION` for `_atoi`/`_srand`), 6 vtables, 363
+  globals and the switch-table/unknown helper rows. `0x10007755` is the real
+  `InitMapTexture` body (IDA mis-split its 0x10007750 start; 0x100076fc is the
+  embedded switch table).
 
-## Remaining work (all reference bodies)
+## Style audit of all NAVIGATOR sources (including WIP `1cb34ca`)
 
-Not implemented: `0x10001AD0` Init, `0x100037E0` ProcessMessage, `0x100048E0`
-Realize, `0x10005700` f4, `0x10006510`, `0x10006910`, `0x10006D80`,
-`0x100072D0`, `0x10007470` f5, `0x10007750`, `0x100078D0`, `0x100081B0`,
-`0x10008260`, `0x10008330`, `0x100083C0`, `0x10008650`, `0x10008710`,
-`0x10008780`, `0x100088B0`, `0x100089D0`, `0x10008E20`, `0x10009BE0`,
-`0x10009C50`, plus the global clock object and CRT wrappers above.
+Violations found and fixed:
 
-Then:
+* `d_map.cpp::Offscreen`: non-standard `goto LABEL_6` loop -> clean nested
+  `for` loops.
+* `d_map.cpp::MarkPath`: dummy `v8` local plus `(void)v8;` -> removed.
+* `a_base.cpp`, `e_entity.cpp`: placeholder `(void)param;` in trivial stubs
+  and in `f4` -> unnamed parameters in definitions, no discarded-value casts.
+* `e_entity.cpp`: temporary placeholder comment and placeholder
+  `NAVIGATOR::NAVIGATOR()` body -> removed; `CreateEntity(char *)` uses
+  unnamed parameter and compiler-generated construction.
+* `NAVIGATOR.h`: `NAV_API_CALL` "stub placeholder" struct removed; raw offset
+  padding replaced with typed `NAV_PANEL_BAR`, `NAV_CHARGE_BAR`, `NAV_UI_ROW`
+  and named UI fields; `NAV_API_CALL` and placeholder comments gone.
+* `g_helpers.cpp`: WIP raw `NAV_ENTITY_OBJ` float-offset indexing and parse
+  gotos rewritten to typed fields and structured loops; old speculative code
+  removed.
+* `e_entity.cpp` / `j_process.cpp`: source string literals replaced with the
+  module's existing `.data` string globals, so no duplicate literals/strings
+  are emitted and the reference bytes are used.
+* `h_mapui.cpp` line 1390 and `e_entity.cpp` cos/sin expressions: explicit
+  `float` casts remove all C4244 warnings.
+* `h_mapui.cpp::FindNearbyPoint` retains only the standard `goto found`
+  cleanup/search label (allowed by the matching rules); no other `goto`,
+  `(void)`, `volatile`, inline asm, `#pragma optimize` or placeholders remain
+  in the NAVIGATOR sources.
 
-1. Rebuild, run `build_debug_vc6.py --target NAVIGATOR`, dump the analysis PDB
-   and create `reccmp/annotations/NAVIGATOR.cpp` using exact PDB decorated names
-   (watch `/OPT:ICF` folded stubs), `LIBRARY` markers for CRT/third-party,
-   `VTABLE` markers for the 5 vtables (`0x100140D8`, `0x10014104`, `0x10014128`,
-   `0x10014130`, `0x10014134`), and `GLOBAL` markers for all `.data` objects.
-2. `ref_inventory.py --target NAVIGATOR --check-catalogue`, annotation lint,
-   reccmp/datacmp/verexp/vtable, `update_html.py NAVIGATOR`.
-3. Fix rows with real logic/missing bodies; leave only genuine VC6
-   tie-breaks as documented residues.
-4. Run `blindspots.py --module NAVIGATOR` and `structure_audit.py --module
-   NAVIGATOR`.
-5. Replace this WIP note with final numbers/evidence and commit
-   `recon(NAVIGATOR): Accuracy A -> B, Progress A -> B`.
+## Remaining work (reccmp closure)
+
+* Low rows that still need faithful source reconstruction / verification:
+  `NAVIGATOR::Init` (52.6%), `ProcessMessage` (41.9%), `f4` (37.2%),
+  `UpdateGame` (44.4%), `Realize` (55.2%), `DrawMap` (45.4%),
+  `BuildMapData` (42.8%), `FindNearbyPoint` (37.5%), `UpdateCompass` (37.6%),
+  `f5` (17.9%), `LoadMap` (46.4%), `FindPath3` (14.5%), pathfinding helpers
+  (`Offscreen` 28.8%, `StepDir` 28.8%, `CheckPoint` 21.1%, `FindPath2`
+  36.8%, etc.), and the `BuildQuad*` family (8-24%). Some are expected VC6
+  schedule/register tie-breaks; several (`UpdateGame`, `FindNearbyPoint`,
+  `DrawMap`, map paths, `Init`/`f4`/`ProcessMessage`) still contain
+  approximations that need line-by-line checking against the pseudocode/asm.
+* `NAVIGATOR_IDF::`scalar deleting destructor`` is 37.5% because our separate
+  out-of-line destructor makes the scalar deleting wrapper call it; reference
+  inlines the destructor body. Needs source-shape/definition change.
+* `$CRT_CPP_Initializer` rows are 60% / 0%: compiler static initializer for
+  `g_clockManager` differs in shape; clock constructor itself is 79% and
+  manager ctor 97.8%, so this is compiler/layout residue plus ctor ordering.
+* `FindKey` (47.1%) and `NavParseInt`/`NavParseFloat` (65.2%) still have
+  source-shape differences versus reference; `BuildQuad*` need matching source
+  form rather than only semantic equivalence.
+* No `plan.md` / `docs/INDEX.md` edits were made; only this target's notes,
+  sources and catalogue are staged.
 
 ## Layout notes
 

@@ -440,11 +440,6 @@ struct NAV_TARGET_RECORD
     byte  pad_78[0x0C]; // +0x78 .. +0x83
 };
 
-struct NAV_API_CALL
-{
-    // stub placeholder
-};
-
 // 2D map/pathfinding and UI state block at NAVIGATOR + 0x66708.
 NAV_POINT * __stdcall NextDir(NAV_POINT * out, NAV_POINT * a, NAV_POINT * b,
                               int turn);
@@ -918,8 +913,6 @@ float * __stdcall BuildRotatedQuad(float a1, float a2, float a3, float a4,
 class NAVIGATOR : public NAVIGATOR_BASE
 {
 public:
-    NAVIGATOR();
-
     virtual ~NAVIGATOR();
 
     virtual dword Init(void * api);
@@ -961,8 +954,8 @@ public:
 };
 
 // Helpers compiled into the module object sequence.
-char * __stdcall NavParseInt(int * out, char * text);
-char * __stdcall NavParseFloat(float * out, char * text);
+const char * __stdcall NavParseInt(int * out, const char * text);
+const char * __stdcall NavParseFloat(float * out, const char * text);
 
 // Module globals shared by the drawing code.
 extern int g_babaTopTexture;     // ref 0x10016F2C
