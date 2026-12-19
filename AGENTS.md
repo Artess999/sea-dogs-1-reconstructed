@@ -181,6 +181,12 @@ Strictly forbidden (do not use to force a match):
    wrappers.
 5. **No `goto` spaghetti.** Use standard `if`/`else`, `for`, `while`, and
    `switch`. Only use `goto` for standard C cleanup/error-exit patterns.
+6. **Semantic names.** Entity names (variables, parameters, classes, structs,
+   functions, methods, fields, enum values, constants) must be semantic and
+   readable, describing what the entity represents or does. The only
+   exceptions are `unk_*` placeholders for not-yet-understood data (as above)
+   and real names recovered from the reference DLL/EXE (exports, symbols,
+   RTTI, debug names).
 
 Required workflow:
 
