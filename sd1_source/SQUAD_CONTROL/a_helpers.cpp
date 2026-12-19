@@ -17,24 +17,23 @@ const char * __fastcall SQC_FindChar(const char * text, const char * ch)
 {
     if (!text || !ch)
         return 0;
-
-    int textLen = (int)strlen(text);
-    if (!textLen)
+    if (!strlen(text))
         return 0;
 
+    int textLen = (int)strlen(text);
     int chLen = (int)strlen(ch);
-    int pos = 0;
     const char * p = text;
     const char * q = ch;
+    int pos = 0;
 
     if (textLen > 0)
     {
         do
         {
+            const char * p0 = p;
             if (*p == *q)
             {
                 int i = 0;
-                const char * p0 = p;
                 if (chLen <= 0)
                     goto found;
                 while (1)
@@ -76,7 +75,7 @@ const char * __fastcall SQC_SkipToChar(const char * text, char * out,
     char * d = out;
     int len = (int)strlen(text);
     int remain = len - 1;
-    if (len + 1 != 1)
+    if (len != 0)
     {
         char delim = *stop;
         do

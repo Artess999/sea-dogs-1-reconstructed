@@ -122,7 +122,6 @@ void SQUAD_CONTROL::AddAllShips()
 }
 
 
-#pragma optimize("g", off)
 void SQUAD_CONTROL::DelAllShips()
 {
     try
@@ -146,4 +145,3 @@ void SQUAD_CONTROL::DelAllShips()
         throw;
     }
 }
-#pragma optimize("", on)

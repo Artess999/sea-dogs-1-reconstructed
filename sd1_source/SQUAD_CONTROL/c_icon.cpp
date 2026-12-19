@@ -101,39 +101,28 @@ int ICON_HP::SetupEx(SQC_SHIP_OBJECT * ship, int texture, RECT rcA,
         return 0;
 
     int width = m_rect.right - m_rect.left;
-    m_1A8 = rcB.left;
-    m_1AC = rcB.top;
-    m_1B0 = rcB.right;
-    m_1B4 = rcB.bottom;
-    m_1B8 = rcC.left;
-    m_1BC = rcC.top;
-    m_1C0 = rcC.right;
-    m_1C4 = rcC.bottom;
+    m_rcB = rcB;
+    m_rcC = rcC;
     m_owner = ship;
 
     float w = 1.0f / (float)width;
-    float u0 = (float)m_1B8 / (float)m_1B0;
-    float u1 = (float)m_1C0 / (float)m_1B0;
-    float v0 = (float)m_1BC / (float)m_1B4;
-    float v1 = (float)m_1C4 / (float)m_1B4;
+    float u0 = (float)m_rcC.left / (float)m_rcB.right;
+    float u1 = (float)m_rcC.right / (float)m_rcB.right;
+    float v0 = (float)m_rcC.top / (float)m_rcB.bottom;
+    float v1 = (float)m_rcC.bottom / (float)m_rcB.bottom;
 
-    u0 += w;
-    v0 += w;
-    u1 += w;
-    v1 += w;
-
-    m_faces[0].a = u0;
-    m_faces[0].b = v0;
-    m_faces[1].a = u0;
-    m_faces[1].b = v1;
-    m_faces[4].b = v1;
-    m_faces[5].b = v1;
-    m_faces[2].a = u1;
-    m_faces[2].b = v0;
-    m_faces[5].a = u1;
-    m_faces[3].a = u1;
-    m_faces[3].b = v0;
-    m_faces[4].a = u0;
+    m_faces[0].a = u0 + w;
+    m_faces[0].b = v0 + w;
+    m_faces[1].a = u0 + w;
+    m_faces[1].b = v1 + w;
+    m_faces[4].b = v1 + w;
+    m_faces[5].b = v1 + w;
+    m_faces[2].a = u1 + w;
+    m_faces[2].b = v0 + w;
+    m_faces[5].a = u1 + w;
+    m_faces[3].a = u1 + w;
+    m_faces[3].b = v0 + w;
+    m_faces[4].a = u0 + w;
     return 1;
 }
 
@@ -275,7 +264,6 @@ void ICON_HP::Update()
     }
 }
 
-#pragma optimize("g", off)
 void ICON_HP::SetState(BOOL state)
 {
     try
@@ -339,4 +327,3 @@ void ICON_HP::Flash(BOOL set_new)
         throw;
     }
 }
-#pragma optimize("", on)

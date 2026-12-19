@@ -211,14 +211,8 @@ public:
     SQC_FACE m_faces[6];        // +0x04 .. +0xC3
     int m_texture;              // +0xC4
     RECT m_rect;                // +0xC8 .. +0xD7
-    int m_D8;                   // +0xD8
-    int m_DC;                   // +0xDC
-    int m_texW;                 // +0xE0
-    int m_texH;                 // +0xE4
-    int m_srcLeft;              // +0xE8
-    int m_srcTop;               // +0xEC
-    int m_srcRight;             // +0xF0
-    int m_srcBottom;            // +0xF4
+    RECT m_texRect;             // +0xD8 .. +0xE7
+    RECT m_srcRect;             // +0xE8 .. +0xF7
 };
 
 struct SQC_SHIP_OBJECT;
@@ -253,14 +247,8 @@ public:
     int m_texNormal;            // +0x190
     int m_texDisabled;          // +0x194
     RECT m_rect;                // +0x198 .. +0x1A7
-    int m_1A8;                  // +0x1A8
-    int m_1AC;                  // +0x1AC
-    int m_1B0;                  // +0x1B0
-    int m_1B4;                  // +0x1B4
-    int m_1B8;                  // +0x1B8
-    int m_1BC;                  // +0x1BC
-    int m_1C0;                  // +0x1C0
-    int m_1C4;                  // +0x1C4
+    RECT m_rcB;                 // +0x1A8 .. +0x1B7
+    RECT m_rcC;                 // +0x1B8 .. +0x1C7
     void *m_owner;              // +0x1C8 (engine ship object)
     SQC_ICON_BAR m_bars[3];     // +0x1CC .. +0x207
     dword m_state;              // +0x208
