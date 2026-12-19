@@ -131,7 +131,7 @@ void API_BASE_CON::v23(dword a, dword b, dword c, dword d, dword)
 
 dword API_BASE_CON::v24()
 {
-    return g_controlFlags;
+    return (dword)g_server.m_hwnd;
 }
 
 long API_BASE_CON::v25(long a)
@@ -167,7 +167,7 @@ void API_BASE_CON::v30(dword a)
 
 void * API_BASE_CON::v31()
 {
-    return &g_global7C54F8;
+    return &g_server.m_env[0];
 }
 
 long API_BASE_CON::v32(long a, long b)
@@ -179,9 +179,9 @@ long API_BASE_CON::v32(long a, long b)
 void API_BASE_CON::v33(float value, float * oldValue)
 {
     if (oldValue)
-        *oldValue = g_sensitivity;
+        *oldValue = g_server.m_timeScale;
     if (value >= 0.0f)
-        g_sensitivity = value;
+        g_server.m_timeScale = value;
 }
 
 long API_BASE_CON::v34(long, long, long)
@@ -282,7 +282,7 @@ void __cdecl API_BASE_CON::v45(long a, long b, long c, char * fmt, ...)
 {
     ENGINE_MESSAGE_BUFFER * msg;
     if (m_nLayerIndex < 0)
-        msg = &g_defaultMessage;
+        msg = &g_server.m_defaultMessage;
     else
         msg = &g_server.m_layerPtrs[m_nLayerIndex]->m_message;
 
@@ -357,7 +357,7 @@ long __cdecl API_BASE_CON::v46(long a, long b, long c, char * fmt, ...)
 {
     ENGINE_MESSAGE_BUFFER * msg;
     if (m_nLayerIndex < 0)
-        msg = &g_defaultMessage;
+        msg = &g_server.m_defaultMessage;
     else
         msg = &g_server.m_layerPtrs[m_nLayerIndex]->m_message;
 
@@ -443,7 +443,7 @@ void * __cdecl API_BASE_CON::v47(long a, long b, long c, char * fmt, ...)
 {
     ENGINE_MESSAGE_BUFFER * msg;
     if (m_nLayerIndex < 0)
-        msg = &g_defaultMessage;
+        msg = &g_server.m_defaultMessage;
     else
         msg = &g_server.m_layerPtrs[m_nLayerIndex]->m_message;
 
@@ -575,10 +575,10 @@ void * API_BASE_CON::v59(long a, long b)
         switch (b)
         {
         case 0: return ViewAs<ENGINE_SERVER>(&g_server)->GetCoreVisual((int)a);
-        case 1: return &g_global7C54C0;
-        case 2: return &g_global7C54B4;
-        case 3: return &g_global7C54CC;
-        case 4: return &g_global7C54D8;
+        case 1: return &g_server.m_api2;
+        case 2: return &g_server.m_api1;
+        case 3: return &g_server.m_api3;
+        case 4: return &g_server.m_api4[0];
         default: return 0;
         }
     }
@@ -603,7 +603,7 @@ void * API_BASE_CON::v59(long a, long b)
         return &layer->m_api4;
     }
     case 4:
-        return &g_global7C54D8;
+        return &g_server.m_api4[0];
     default:
         return 0;
     }
@@ -637,7 +637,7 @@ void API_BASE_CON::v63(dword a)
     if (m_nLayerIndex < 0)
         return;
     if ((long)a < 0)
-        g_activeEntityId = 0;
+        g_server.m_messageCount = 0;
     LAYER * layer = g_server.m_layerPtrs[m_nLayerIndex];
     layer->SetWatcherLimit((int)a);
 }
@@ -754,18 +754,18 @@ long API_BASE_CON::v78(dword * out)
 {
     if (out)
     {
-        if (g_7C75F0 == 1)
+        if (g_server.m_cursorMode == 1)
         {
-            out[0] = g_displaySizeA;
-            out[1] = g_displaySizeB;
+            out[0] = (dword)g_server.m_cursorPos.x;
+            out[1] = (dword)g_server.m_cursorPos.y;
         }
         else
         {
-            out[0] = g_displayOtherA;
-            out[1] = g_displayOtherB;
+            out[0] = (dword)g_server.m_cursorCenter.x;
+            out[1] = (dword)g_server.m_cursorCenter.y;
         }
     }
-    return (long)g_7C75F0;
+    return (long)g_server.m_cursorMode;
 }
 
 long API_BASE_CON::v79()

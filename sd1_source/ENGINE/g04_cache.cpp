@@ -172,7 +172,7 @@ int __stdcall sub_410920(int modelHandle, int coreItemId)
     if (idx < 0)
         return 0;
     G04_TEXTURE_INSTANCE * inst =
-        ViewAs<G04_TEXTURE_INSTANCE>(g_layerList[idx]->GetEntity(coreItemId));
+        ViewAs<G04_TEXTURE_INSTANCE>(g_server.m_layerPtrs[idx]->GetEntity(coreItemId));
     if (inst == 0)
         return 0;
 
@@ -204,7 +204,7 @@ int G04_CACHE::DrawInstance(int modelHandle, int coreItemId)
         return 0;
 
     G04_TEXTURE_INSTANCE * inst =
-        ViewAs<G04_TEXTURE_INSTANCE>(g_layerList[idx]->GetEntity(coreItemId));
+        ViewAs<G04_TEXTURE_INSTANCE>(g_server.m_layerPtrs[idx]->GetEntity(coreItemId));
     int recordIndex = inst->m_recordIndex;
     if (recordIndex == -1)
         return 0;
@@ -303,7 +303,7 @@ float G04_CACHE::GetInstanceDistance(int modelHandle, int coreItemId)
     if (idx < 0)
         return 0.0f;
     G04_TEXTURE_INSTANCE * inst =
-        ViewAs<G04_TEXTURE_INSTANCE>(g_layerList[idx]->GetEntity(coreItemId));
+        ViewAs<G04_TEXTURE_INSTANCE>(g_server.m_layerPtrs[idx]->GetEntity(coreItemId));
     float radius = inst->m_radius;
     if (radius < 15.0f)
         radius = 15.0f;

@@ -145,7 +145,13 @@ struct GeometryObject
 // global decorated names match the owning groups' definitions).
 // ---------------------------------------------------------------------------
 
-class SERVER;
+class LAYER;
+class SERVER
+{
+public:
+    byte m_unk_0000[0x478B4];
+    LAYER *m_layerPtrs[0x400];
+};
 extern SERVER g_server;                                 // 0x77dd28 (G01)
 
 class ENGINE_SERVER

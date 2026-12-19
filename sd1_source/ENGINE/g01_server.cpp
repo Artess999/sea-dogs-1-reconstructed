@@ -391,7 +391,7 @@ int SERVER::Execute()
                 LAYER * layer = m_layerPtrs[i];
                 if (layer)
                 {
-                    LAYER * globalLayer = g_layerList[i];
+                    LAYER * globalLayer = g_server.m_layerPtrs[i];
                     dword kind = globalLayer->m_kind;
                     if (kind != 1 && kind != 3)
                         layer->Execute(m_deltaTime);

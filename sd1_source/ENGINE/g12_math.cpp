@@ -205,31 +205,31 @@ void ENGINE_G12_RENDERER::UpdateCamera(float posX, float posY, float posZ,
     float dz = posZ - m_posZ;
 
     float c00 = r00 * m_view[0] + r12 * m_view[1] + r02 * m_view[2];
-    m_worldToClip[0][0] = c00;
+    m_cameraRotation[0][0] = c00;
     float c01 = r01 * m_view[0] + r22 * m_view[1] + r13 * m_view[2];
-    m_worldToClip[0][1] = c01;
+    m_cameraRotation[0][1] = c01;
     float c02 = r11 * m_view[0] + r21 * m_view[1] + r23 * m_view[2];
-    m_worldToClip[0][2] = c02;
+    m_cameraRotation[0][2] = c02;
     float c03 = dy * m_view[1] + dx * m_view[0] + dz * m_view[2];
-    m_worldToClip[0][3] = c03;
+    m_cameraPosition[0] = c03;
 
     float c10 = r12 * m_view[3] + r02 * m_view[4] + r00 * m_view[5];
-    m_worldToClip[1][0] = c10;
+    m_cameraRotation[1][0] = c10;
     float c11 = r22 * m_view[3] + r13 * m_view[4] + r01 * m_view[5];
-    m_worldToClip[1][1] = c11;
+    m_cameraRotation[1][1] = c11;
     float c12 = r21 * m_view[3] + r23 * m_view[4] + r11 * m_view[5];
-    m_worldToClip[1][2] = c12;
+    m_cameraRotation[1][2] = c12;
     float c13 = dy * m_view[3] + dz * m_view[4] + dx * m_view[5];
-    m_worldToClip[1][3] = c13;
+    m_cameraPosition[1] = c13;
 
     float c20 = r02 * m_view[8] + r00 * m_view[6] + r12 * m_view[7];
-    m_worldToClip[2][0] = c20;
+    m_cameraRotation[2][0] = c20;
     float c21 = r13 * m_view[8] + r01 * m_view[6] + r22 * m_view[7];
-    m_worldToClip[2][1] = c21;
+    m_cameraRotation[2][1] = c21;
     float c22 = r23 * m_view[8] + r11 * m_view[6] + r21 * m_view[7];
-    m_worldToClip[2][2] = c22;
+    m_cameraRotation[2][2] = c22;
     float c23 = dz * m_view[8] + dx * m_view[6] + dy * m_view[7];
-    m_worldToClip[2][3] = c23;
+    m_cameraPosition[2] = c23;
 
     g_clipM01 = c01;
     g_clipM02 = c02;
@@ -346,31 +346,31 @@ void ENGINE_G12_RENDERER::ApplyCamera(float posX, float posY, float posZ,
     float O8 = m_orient[8];
 
     float c00 = m_view[2] * O6 + O0 * m_view[0] + m_view[1] * O3;
-    m_worldToClip[0][0] = c00;
+    m_cameraRotation[0][0] = c00;
     float c01 = m_view[1] * O4 + O7 * m_view[2] + O1 * m_view[0];
-    m_worldToClip[0][1] = c01;
+    m_cameraRotation[0][1] = c01;
     float c02 = O2 * m_view[0] + O8 * m_view[2] + m_view[1] * O5;
-    m_worldToClip[0][2] = c02;
+    m_cameraRotation[0][2] = c02;
     float c03 = dy * m_view[1] + dz * m_view[2] + dx * m_view[0];
-    m_worldToClip[0][3] = c03;
+    m_cameraPosition[0] = c03;
 
     float c10 = O0 * m_view[3] + m_view[5] * O6 + m_view[4] * O3;
-    m_worldToClip[1][0] = c10;
+    m_cameraRotation[1][0] = c10;
     float c11 = m_view[4] * O4 + O7 * m_view[5] + m_view[3] * O1;
-    m_worldToClip[1][1] = c11;
+    m_cameraRotation[1][1] = c11;
     float c12 = O2 * m_view[3] + m_view[5] * O8 + m_view[4] * O5;
-    m_worldToClip[1][2] = c12;
+    m_cameraRotation[1][2] = c12;
     float c13 = dy * m_view[4] + dz * m_view[5] + dx * m_view[3];
-    m_worldToClip[1][3] = c13;
+    m_cameraPosition[1] = c13;
 
     float c20 = m_view[8] * O6 + O0 * m_view[6] + O3 * m_view[7];
-    m_worldToClip[2][0] = c20;
+    m_cameraRotation[2][0] = c20;
     float c21 = m_view[6] * O1 + m_view[8] * O7 + m_view[7] * O4;
-    m_worldToClip[2][1] = c21;
+    m_cameraRotation[2][1] = c21;
     float c22 = m_view[8] * O8 + m_view[7] * O5 + m_view[6] * O2;
-    m_worldToClip[2][2] = c22;
+    m_cameraRotation[2][2] = c22;
     float c23 = dx * m_view[6] + dy * m_view[7] + dz * m_view[8];
-    m_worldToClip[2][3] = c23;
+    m_cameraPosition[2] = c23;
 
     g_clipM01 = c01;
     g_clipM02 = c02;
@@ -1082,55 +1082,55 @@ void ENGINE_G12_RENDERER::ApplyTransform(const ENGINE_G12_MATRIX4 * matrix)
     float v3 = matrix->m[0][1] * m_view[1] +
                matrix->m[0][0] * m_view[0] +
                matrix->m[0][2] * m_view[2];
-    m_worldToClip[0][0] = v3;
+    m_cameraRotation[0][0] = v3;
     float v22 = m_view[2] * matrix->m[1][2] +
                 matrix->m[1][0] * m_view[0] +
                 matrix->m[1][1] * m_view[1];
-    m_worldToClip[0][1] = v22;
+    m_cameraRotation[0][1] = v22;
     float v23 = m_view[2] * matrix->m[2][2] +
                 matrix->m[2][0] * m_view[0] +
                 matrix->m[2][1] * m_view[1];
-    m_worldToClip[0][2] = v23;
+    m_cameraRotation[0][2] = v23;
     float v24 = v20 * m_view[2] + v21 * m_view[1] + v32 * m_view[0];
-    m_worldToClip[0][3] = v24;
+    m_cameraPosition[0] = v24;
 
     float v25 = m_view[3] * matrix->m[0][0] +
                 matrix->m[0][2] * m_view[5] +
                 matrix->m[0][1] * m_view[4];
-    m_worldToClip[1][0] = v25;
+    m_cameraRotation[1][0] = v25;
     float v26 = matrix->m[1][2] * m_view[5] +
                 matrix->m[1][1] * m_view[4] +
                 matrix->m[1][0] * m_view[3];
-    m_worldToClip[1][1] = v26;
+    m_cameraRotation[1][1] = v26;
     float v27 = matrix->m[2][2] * m_view[5] +
                 matrix->m[2][1] * m_view[4] +
                 matrix->m[2][0] * m_view[3];
-    m_worldToClip[1][2] = v27;
+    m_cameraRotation[1][2] = v27;
     float v4 = v32 * m_view[3];
     float v5 = v20 * m_view[5];
     float v6 = v4 + v5;
     float v7 = v21 * m_view[4];
     float v28 = v6 + v7;
-    m_worldToClip[1][3] = v28;
+    m_cameraPosition[1] = v28;
 
     float v29 = m_view[7] * matrix->m[0][1] +
                 matrix->m[0][2] * m_view[8] +
                 m_view[6] * matrix->m[0][0];
-    m_worldToClip[2][0] = v29;
+    m_cameraRotation[2][0] = v29;
     float v30 = matrix->m[1][1] * m_view[7] +
                 matrix->m[1][2] * m_view[8] +
                 matrix->m[1][0] * m_view[6];
-    m_worldToClip[2][1] = v30;
+    m_cameraRotation[2][1] = v30;
     float v31 = matrix->m[2][1] * m_view[7] +
                 matrix->m[2][2] * m_view[8] +
                 matrix->m[2][0] * m_view[6];
-    m_worldToClip[2][2] = v31;
+    m_cameraRotation[2][2] = v31;
     float v12 = v32 * m_view[6];
     float v13 = v20 * m_view[8];
     float v14 = v12 + v13;
     float v15 = v21 * m_view[7];
     float v33 = v14 + v15;
-    m_worldToClip[2][3] = v33;
+    m_cameraPosition[2] = v33;
 
     g_clipM02 = v23;
     g_clipM10 = v25;

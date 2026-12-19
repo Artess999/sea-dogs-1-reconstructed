@@ -291,25 +291,6 @@ public:
     virtual long Hook(long a) { return -1; }
 };
 
-// G01 SERVER object at 0x77DD28 (layout matches G01 SERVER).
-class SERVER
-{
-public:
-    dword PlayMovie(const char * fileName);
-    dword SetFrameFlags(dword flags);
-    dword SetCursorValue(dword value);
-    void  SetupCursor(dword mode, POINT * pos);
-    dword GetCursorValue();
-    POINT * GetCursorPosPtr();
-
-    byte  m_unk_0000[0x478B4];          // +0x000000 .. +0x0478B3
-    LAYER * m_layerPtrs[0x400];         // +0x0478B4 .. +0x0488B3
-    dword m_layerFlags[0x400];          // +0x0488B4 .. +0x0498B3
-    dword m_layerCount;                 // +0x0498B4
-    byte  m_unk_498B8[0x49A50 - 0x498B8]; // +0x0498B8 .. +0x049A4F
-    dword m_unk_49A50;                  // +0x049A50 (sound enabled)
-};
-
 // G02 server runtime methods (called on g_server via cast).
 class ENGINE_SERVER
 {
@@ -833,6 +814,44 @@ public:
     dword IsSoundFlag11();
     dword SoundMethod12(dword a);
     dword SoundMethod13(char * name);
+};
+
+// G01 SERVER object at 0x77DD28 (layout matches G01 SERVER).
+class SERVER
+{
+public:
+    dword PlayMovie(const char * fileName);
+    dword SetFrameFlags(dword flags);
+    dword SetCursorValue(dword value);
+    void  SetupCursor(dword mode, POINT * pos);
+    dword GetCursorValue();
+    POINT * GetCursorPosPtr();
+
+    byte  m_unk_0000[0x36B18];          // +0x000000 .. +0x036B17
+    HWND  m_hwnd;                       // +0x036B18
+    byte  m_unk_36B1C[0x36B74 - 0x36B1C]; // +0x036B1C .. +0x036B73
+    float m_timeScale;                  // +0x036B74
+    byte  m_unk_36B78[0x37780 - 0x36B78]; // +0x036B78 .. +0x03777F
+    dword m_messageCount;               // +0x037780
+    ENGINE_MESSAGE_BUFFER m_defaultMessage; // +0x037784 .. +0x03B783
+    byte  m_unk_3B784[0x4778C - 0x3B784]; // +0x03B784 .. +0x04778B
+    ENGINE_CORE_API m_api1;             // +0x04778C .. +0x047797
+    ENGINE_2D_API m_api2;               // +0x047798 .. +0x0477A3
+    ENGINE_SOUND_API m_api3;            // +0x0477A4 .. +0x0477AF
+    dword m_api4[3];                    // +0x0477B0 .. +0x0477BB (PlayMovie interface)
+    byte  m_unk_477BC[0x477D0 - 0x477BC]; // +0x0477BC .. +0x0477CF
+    byte  m_env[0xE4];                  // +0x0477D0 .. +0x0478B3 (ENGINE_CONFIG)
+    LAYER * m_layerPtrs[0x400];         // +0x0478B4 .. +0x0488B3
+    dword m_layerFlags[0x400];          // +0x0488B4 .. +0x0498B3
+    dword m_layerCount;                 // +0x0498B4
+    byte  m_unk_498B8[0x498C0 - 0x498B8]; // +0x0498B8 .. +0x0498BF
+    dword m_frameFlags;                 // +0x0498C0
+    dword m_cursorMode;                 // +0x0498C8
+    POINT m_cursorPos;                  // +0x0498CC
+    POINT m_cursorCenter;               // +0x0498D4
+    POINT m_cursorSaved;                // +0x0498DC
+    byte  m_unk_498E4[0x49A50 - 0x498E4]; // +0x0498E4 .. +0x049A4F
+    dword m_unk_49A50;                  // +0x049A50 (sound enabled)
 };
 
 // ---------------------------------------------------------------------------

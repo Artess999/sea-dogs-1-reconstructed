@@ -18,9 +18,13 @@ public:
     dword * m_handleMap;          // +0x3D30
 };
 
-class SERVER;
+class SERVER
+{
+public:
+    byte m_unk_0000[0x478B4];
+    LAYER * m_layerPtrs[0x400];
+};
 extern SERVER g_server;                  // 0x77DD28 (G01)
-extern LAYER * g_layerList[0x400];       // 0x7C55DC (G01)
 
 class ENGINE_SERVER
 {
@@ -401,7 +405,7 @@ void * CollisionWorld::Query(int layerHandle, float * origin,
     {
         for (int * p = handles; *p != -1; ++p)
         {
-            LAYER * layer = g_layerList[layerIndex];
+            LAYER * layer = g_server.m_layerPtrs[layerIndex];
             ENGINE_ENTITY * entity = layer->GetEntity(*p);
             CollisionObject * obj = (CollisionObject *)entity;
             if (obj)
@@ -421,7 +425,7 @@ void * CollisionWorld::Query(int layerHandle, float * origin,
     }
     else
     {
-        LAYER * layer = g_layerList[layerIndex];
+        LAYER * layer = g_server.m_layerPtrs[layerIndex];
         for (int objIndex = 0; objIndex < layer->m_objectCount; ++objIndex)
         {
             CollisionObject * obj = layer->m_objects[objIndex];

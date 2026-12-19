@@ -79,7 +79,7 @@ public:
     int unk_90174;                              // +0x90174
     G03_TEXTURE_DATA m_textureData[2048];       // +0x90178 .. +0x98178
     byte unk_98178[0x1000];                     // +0x98178 .. +0x99178
-    byte unk_99178[0x30004];                    // +0x99178 .. +0x9C17C
+    byte unk_99178[0x3004];                     // +0x99178 .. +0x9C17C
     IDirect3DDevice3 *m_device;                 // +0x9C17C
     byte unk_9C180[0x1EC];                      // +0x9C180 .. +0x9C36B
     void *m_lockedSurface;                      // +0x9C36C

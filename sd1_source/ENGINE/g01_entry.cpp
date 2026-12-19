@@ -68,8 +68,8 @@ LRESULT CALLBACK EngineWndProc(HWND hWnd, UINT Msg, WPARAM wParam,
     case WM_CREATE:
         if (!EngineServer()->Init(hWnd))
             return -1;
-        g_7C77A4 = g_7C75F0;
-        g_44D708 = g_7C75E8;
+        g_server.m_unk_49A7C = g_server.m_cursorMode;
+        g_44D708 = g_server.m_frameFlags;
         ShowCursor(0);
         g_44D70C = 1;
         return 0;
@@ -87,21 +87,21 @@ LRESULT CALLBACK EngineWndProc(HWND hWnd, UINT Msg, WPARAM wParam,
         g_44D6FC = (word)wParam;
         if (g_44D6FC == 1 || g_44D6FC == 2)
         {
-            g_7C75F0 = g_7C77A4;
+            g_server.m_cursorMode = g_server.m_unk_49A7C;
             g_server.SetFrameFlags(g_44D708);
             g_server.SetSoundEnabled(1);
             Rect.left = 0;
             Rect.top = 0;
-            Rect.right = g_7C54FC;
-            Rect.bottom = g_7C5500;
+            Rect.right = g_server.m_displayWidth;
+            Rect.bottom = g_server.m_displayHeight;
             ClipCursor(&Rect);
         }
         if (g_44D6FC == 0)
         {
-            g_44D708 = g_7C75E8;
+            g_44D708 = g_server.m_frameFlags;
             g_server.SetFrameFlags(0);
-            g_7C77A4 = g_7C75F0;
-            g_7C75F0 = 1;
+            g_server.m_unk_49A7C = g_server.m_cursorMode;
+            g_server.m_cursorMode = 1;
             g_server.SetSoundEnabled(0);
         }
         EngineServer()->PushEvent(Msg, wParam, lParam);

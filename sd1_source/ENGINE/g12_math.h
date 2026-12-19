@@ -168,7 +168,8 @@ public:
     float m_projInvTan;                     // +0x9C450
     float m_projInvAspect;                  // +0x9C454
     float m_view[9];                        // +0x9C458
-    float m_worldToClip[3][4];              // +0x9C47C .. +0x9C4A8
+    float m_cameraRotation[3][3];           // +0x9C47C .. +0x9C49B
+    float m_cameraPosition[3];              // +0x9C4A0 .. +0x9C4AB
 };
 
 // ---------------------------------------------------------------------------

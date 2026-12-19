@@ -54,7 +54,7 @@ LAYER::LAYER()
         m_slots[i].m_index = -1;
 
     for (i = 0; i < 0x20; ++i)
-        m_unk2C7C[i] = 0;
+        m_unk2C7C[i] = 0xFFFFFFFF;
 
     m_unkBDAC = -1;
     m_unkBDB0 = -1;
@@ -131,7 +131,7 @@ long LAYER::Reset()
     m_unk3D34 = 10;
 
     for (i = 0; i < 0x20; ++i)
-        m_unk2C7C[i] = 0;
+        m_unk2C7C[i] = 0xFFFFFFFF;
 
     m_unk3D40 = 0;
     return 1;

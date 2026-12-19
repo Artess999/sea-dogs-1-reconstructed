@@ -418,7 +418,7 @@ double EngineGeometry::TraceModel(int model, const float *start, const float *en
     int filterMode = flags & 3;
     if (filterMode != 1)
     {
-        LAYER *modelResource = g_layerList[modelSlot];
+        LAYER *modelResource = g_server.m_layerPtrs[modelSlot];
         for (int objIndex = 0; objIndex < modelResource->m_objectCount; ++objIndex)
         {
             GeometryObject *object = modelResource->m_objects[objIndex];
@@ -566,7 +566,7 @@ double EngineGeometry::TraceModel(int model, const float *start, const float *en
     }
     else if (idList[0] != 0xffffffffu)
     {
-        LAYER *modelResource = g_layerList[modelSlot];
+        LAYER *modelResource = g_server.m_layerPtrs[modelSlot];
         const dword *idPtr = idList;
         while (*idPtr != 0xffffffffu)
         {

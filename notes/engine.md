@@ -59,14 +59,16 @@ differences are compiler tie-breaks and implementation-detail residues.
   29 unknown because an EXE has no export root. By IDA layout the module
   range is `0x401000..0x4267df` with 944 IDA procedures; three hidden
   vtable-target bodies (`0x401810`, `0x4025b0`, `0x402710`) are added as real
-  `FUNCTION` markers, giving **540 FUNCTION markers**.
+  `FUNCTION` markers, giving **541 FUNCTION markers**.
 - `annotations/ENGINE.cpp` documents the 12 data/artifact rows (not
   `FUNCTION` markers): `0x401808`, `0x401814`, `0x402048`, `0x402360`,
   `0x402570`, `0x4026d8`, `0x402715`, `0x4083cc`, `0x40eb74`, `0x4135ac`,
   `0x41eac0`, `0x421bf0` (switch/index tables, alignment, tail fragments).
-- **529 GLOBAL markers** cover all module data. `g_clipScaleB` at `0x711f70`
-  is the single storage written by `SetGlobal711F70`; `g_alphaRamp` owns
-  `0x44d710` and points at `g_gammaRamp`.
+- **503 GLOBAL markers** cover all module data. The 26 former GLOBAL
+  aliases inside `SERVER` (`0x7B4840`..`0x7C77A4`) are removed so references
+  resolve as `g_server+offset`, matching the reconstructed field accesses.
+  `g_clipScaleB` at `0x711f70` is the single storage written by
+  `SetGlobal711F70`; `g_alphaRamp` owns `0x44d710` and points at `g_gammaRamp`.
 - **12 VTABLE markers**: `ENGINE_API_OBJECT`, `ENGINE_BASE`,
   `ENGINE_FONT_MANAGER`, `ENGINE_IDF`, `ENGINE_SOUND_API`, `ENGINE_CORE_API`,
   `ENGINE_2D_API`, `API_BASE_CON`, `IEngineApi`, `IRenderApi`, `ICoreApi`,
@@ -144,10 +146,10 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **77.54%**, Progress **77.54%**, Implemented **100.00% (540 / 540)**, `function_count` 540 |
-| function rows | 540 function rows; 255 of 552 total rows (540 functions + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| `reccmp --nolib` | Accuracy **77.87%**, Progress **77.87%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| function rows | 541 function rows; 263 of 553 total rows (541 functions + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **12 found, 12 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 12. 100% match.`) |
-| datacmp | **529 variables, 0 issues** |
+| datacmp | **503 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
 | `.text` parity | `.text 0x2b09a bytes on both sides` (accepted == analysis) |
 | annotations lint | clean (`--strict`, exit 0) |
@@ -157,7 +159,7 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 ## Residues and open work
 
-- **Function accuracy 77.54%**: every body has a recompiled counterpart and
+- **Function accuracy 77.87%**: every body has a recompiled counterpart and
   no known missing statement/handler, but VC6 scheduling, register allocation,
   and factored helper layout differ on many rows. Lowest rows to revisit first
   (compiler/idiom closure only): `0x4191a0` `ENGINE::ClipPolygon` (3.70%),
@@ -205,7 +207,7 @@ differences are compiler tie-breaks and implementation-detail residues.
   The reference calls `__CIsqrt` from `EngineGeometry::LoadGeometry`
   (`0x4043a3`, `0x404aef`); our `/O2 /GX` build inlines `fsqrt`, so the member
   had been absent. Missing code-member scan is now clean; imports unchanged;
-  `reccmp --nolib` remains 77.54% / 540-540 implemented, `datacmp` 529/0,
+  `reccmp --nolib` is 77.87% / 541-541 implemented, `datacmp` 503/0,
   all 12 vtables 100%, `verexp` empty; `.text` parity is `0x2b09a`
   accepted/analysis (reference `0x2f8ba`).
 - `sd1_source/ENGINE/ENGINE.rc` + `ENGINE_resource_102.bin` restore the

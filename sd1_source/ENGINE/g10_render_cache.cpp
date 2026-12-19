@@ -38,7 +38,7 @@ void ENGINE_LIGHT_CACHE::ResetLayer(int layerSlot)
     for (int i = cluster->count - 1; i >= 0; --i)
         cluster->items[i]->FreeData();
 
-    ENGINE_LAYER* layer = ViewAs<ENGINE_LAYER>(g_layerList[layerIndex]);
+    ENGINE_LAYER* layer = ViewAs<ENGINE_LAYER>(g_server.m_layerPtrs[layerIndex]);
     if (!layer)
         return;
     if ((layer->flagsBD98 & 1) == 0)
@@ -54,7 +54,7 @@ void ENGINE_LIGHT_CACHE::ResetLayer(int layerSlot)
             node->oldMatrix[2][1] = 0.0f;
             node->oldMatrix[2][0] = 100.0f;
             InitLight(node, layerSlot);
-            layer = ViewAs<ENGINE_LAYER>(g_layerList[layerIndex]);
+            layer = ViewAs<ENGINE_LAYER>(g_server.m_layerPtrs[layerIndex]);
         }
     }
 }
@@ -67,7 +67,7 @@ void ENGINE_LIGHT_CACHE::RealizeNode(G10_LAYER_NODE* node, int unused, int layer
         return;
 
     int i;
-    ENGINE_LAYER* layer = ViewAs<ENGINE_LAYER>(g_layerList[layerIndex]);
+    ENGINE_LAYER* layer = ViewAs<ENGINE_LAYER>(g_server.m_layerPtrs[layerIndex]);
     int r = (int)(layer->m_lightR * layer->m_lightScale * 255.0f);
     int g = (int)(layer->m_lightG * layer->m_lightScale * 255.0f);
     int b = (int)(layer->m_lightB * layer->m_lightScale * 255.0f);
@@ -194,7 +194,7 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
         dynamicStart = i;
     }
 
-    ENGINE_LAYER* layer = ViewAs<ENGINE_LAYER>(g_layerList[layerIndex]);
+    ENGINE_LAYER* layer = ViewAs<ENGINE_LAYER>(g_server.m_layerPtrs[layerIndex]);
     int nodeCount = layer->nodeCount;
     for (n = 0; n < nodeCount; ++n)
     {
@@ -267,7 +267,7 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
     }
 
     // Refresh the remaining dynamic items and snapshot their state.
-    layer = ViewAs<ENGINE_LAYER>(g_layerList[layerIndex]);
+    layer = ViewAs<ENGINE_LAYER>(g_server.m_layerPtrs[layerIndex]);
     nodeCount = layer->nodeCount;
     for (n = 0; n < nodeCount; ++n)
     {
@@ -403,7 +403,7 @@ void ENGINE_LIGHT_CACHE::InitLight(G10_LAYER_NODE* node, int layerSlot)
     if (layerIndex < 0)
         return;
 
-    ENGINE_LAYER* layer = ViewAs<ENGINE_LAYER>(g_layerList[layerIndex]);
+    ENGINE_LAYER* layer = ViewAs<ENGINE_LAYER>(g_server.m_layerPtrs[layerIndex]);
     int r = (int)(layer->m_lightR * layer->m_lightScale * 255.0f);
     int g = (int)(layer->m_lightG * layer->m_lightScale * 255.0f);
     int b = (int)(layer->m_lightB * layer->m_lightScale * 255.0f);

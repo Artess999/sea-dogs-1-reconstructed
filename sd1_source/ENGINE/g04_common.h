@@ -150,6 +150,7 @@ struct G04_TEXTURE_INSTANCE
 struct ENGINE_G12_MESH;
 struct G10_LAYER_NODE;
 class ENGINE_ENTITY;
+class LAYER;
 
 class LOG_OBJECT
 {
@@ -162,6 +163,9 @@ class SERVER
 {
 public:
     void NotifyExclusiveLayer(); // G01 0x422B90
+
+    byte m_unk_0000[0x478B4];
+    LAYER *m_layerPtrs[0x400];
 };
 
 class ENGINE_SERVER

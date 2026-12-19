@@ -513,7 +513,11 @@ public:
     SERVER_API_4 m_api4;            // +0x477B0 .. +0x477BB (vtable 0x431ca8)
     dword m_unk_477BC;              // +0x477BC
     dword m_unk_477C0;              // +0x477C0
-    byte m_unk_477C4[0x28];         // +0x477C4 .. +0x477EB
+    byte m_unk_477C4[0x0C];         // +0x477C4 .. +0x477CF
+    dword m_configUnk00;            // +0x477D0
+    int m_displayWidth;             // +0x477D4
+    int m_displayHeight;            // +0x477D8
+    byte m_unk_477DC[0x477EC - 0x477DC]; // +0x477DC .. +0x477EB
     dword m_unk_477EC;              // +0x477EC
     dword m_unk_477F0;              // +0x477F0
     byte m_unk_477F4[0x50];         // +0x477F4 .. +0x47843
