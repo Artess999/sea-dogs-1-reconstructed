@@ -1021,7 +1021,9 @@
       "NAVIGATOR_EXPORTS"
     ],
     "libs": [],
-    "cflags": [],
+    "cflags": [
+      "/Ob2"
+    ],
     "ldflags": []
   },
   "nsea": {

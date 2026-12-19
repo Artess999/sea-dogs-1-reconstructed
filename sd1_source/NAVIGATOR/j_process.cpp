@@ -8,6 +8,16 @@
 
 dword NAVIGATOR::ProcessMessage(MESSAGE * message)
 {
+    NAV_SCREEN_COORD screen;
+    float viewX0;
+    float viewX1;
+    float viewY0;
+    float viewY1;
+    int viewportId;
+    NAV_VEC3 locate;
+    NAV_VEC3 nearbyOut;
+    int combatArg0;
+    int combatArg1;
     NAVIGATOR_IDF idf;
     if (!message)
         return (dword)-1;
@@ -110,30 +120,29 @@ dword NAVIGATOR::ProcessMessage(MESSAGE * message)
                 case 19:
                 {
                     NAV_MSG_ID * msg = reinterpret_cast<NAV_MSG_ID *>(message);
-                    int viewId = msg->m_id;
-                    m_map.m_viewportId = viewId;
-                    int v9 = (int)m_api->a75((dword)viewId);
-                    NAV_SCREEN_COORD screen;
+                    viewportId = msg->m_id;
+                    m_map.m_viewportId = viewportId;
+                    int v9 = (int)m_api->a75((dword)viewportId);
                     m_api->a29(&screen);
-                    float x0 = m_map.m_viewBaseX0;
-                    float x1 = m_map.m_viewBaseX1;
-                    float y0 = m_map.m_viewBaseY0;
-                    float y1 = m_map.m_viewBaseY1;
+                    viewX0 = m_map.m_viewBaseX0;
+                    viewX1 = m_map.m_viewBaseX1;
+                    viewY0 = m_map.m_viewBaseY0;
+                    viewY1 = m_map.m_viewBaseY1;
                     if (v9)
                     {
                         double dy = (double)screen.m_y - m_map.m_viewBaseY0 -
                                     (double)(2 * screen.m_y / 100);
                         double dx = (double)screen.m_x - m_map.m_viewBaseX1 -
                                     (double)(2 * screen.m_x / 100);
-                        x0 = (float)(x0 + dx);
-                        x1 = (float)(x1 + dx);
-                        y1 = (float)(y1 + dy);
-                        y0 = (float)(y0 + dy);
+                        viewX0 = (float)(viewX0 + dx);
+                        viewX1 = (float)(viewX1 + dx);
+                        viewY1 = (float)(viewY1 + dy);
+                        viewY0 = (float)(viewY0 + dy);
                     }
-                    m_map.m_viewX0 = x0;
-                    m_map.m_viewX1 = x1;
-                    m_map.m_viewY0 = y0;
-                    m_map.m_viewY1 = y1;
+                    m_map.m_viewX0 = viewX0;
+                    m_map.m_viewX1 = viewX1;
+                    m_map.m_viewY0 = viewY0;
+                    m_map.m_viewY1 = viewY1;
                     m_map.m_compassFanTexture =
                         (int)m_service2->s06(aToolbarT256x25);
                     strcpy(m_world.m_mapPath, m_world.m_mapName);
@@ -211,8 +220,8 @@ dword NAVIGATOR::ProcessMessage(MESSAGE * message)
             float angle = msg->m_angle;
             m_map.m_combatState = 2004;
             m_ui.m_fantomCount = 0;
-            int v84 = msg->m_arg0;
-            int v85 = msg->m_arg1;
+            combatArg0 = msg->m_arg0;
+            combatArg1 = msg->m_arg1;
             g_fantomId = (int)m_api->a35(aFantoms, 512, 0);
             if (_strcmpi(m_world.m_mapPath, aOcean_4) &&
                 !m_ui.m_cameraActive && dword_10015148[0] >= 0)
@@ -264,7 +273,7 @@ dword NAVIGATOR::ProcessMessage(MESSAGE * message)
                 m_api->a46(14, (dword)g_fantomId, (dword)-1, aLs,
                            (dword)m_ui.m_currentShip, 232,
                            &m_map.m_skyEvent);
-            UpdateGame(angle, v84, v85);
+            UpdateGame(angle, combatArg0, combatArg1);
             if (m_ui.m_currentShip)
             {
                 float v80 = (float)(dword)m_ui.m_currentShip->m_shipState;
@@ -380,11 +389,11 @@ dword NAVIGATOR::ProcessMessage(MESSAGE * message)
                     {
                         ship->m_statusFlags &= 0xFFFFFFEDu;
                     }
-                    m_ui.m_ammoCannonballs =
+                    m_ui.m_ammoCounts[NAV_AMMO_CANNONBALLS] =
                         ship->GetItemCount(aCannonballs);
-                    m_ui.m_ammoGrapes = ship->GetItemCount(aGrapes);
-                    m_ui.m_ammoKnippels = ship->GetItemCount(aKnippels);
-                    m_ui.m_ammoBombs = ship->GetItemCount(aBombs);
+                    m_ui.m_ammoCounts[NAV_AMMO_GRAPES] = ship->GetItemCount(aGrapes);
+                    m_ui.m_ammoCounts[NAV_AMMO_KNIPPELS] = ship->GetItemCount(aKnippels);
+                    m_ui.m_ammoCounts[NAV_AMMO_BOMBS] = ship->GetItemCount(aBombs);
                     SelectAmmo(ship->m_name);
                 }
             }
@@ -412,20 +421,19 @@ dword NAVIGATOR::ProcessMessage(MESSAGE * message)
         {
             NAV_MSG_TARGET_POS * msg = reinterpret_cast<NAV_MSG_TARGET_POS *>(message);
             int id = msg->m_id;
-            NAV_VEC3 locate = msg->m_pos;
+            locate = msg->m_pos;
             NAV_ENTITY_OBJ * e = m_api->a40((dword)id);
             if (e)
                 flt_10015088 = e->m_radius * 4.0f;
             if (flt_10015088 <= 0.0f)
                 flt_10015088 = 3.0f;
-            NAV_VEC3 out;
-            FindNearbyPoint(&out, id, &locate);
+            FindNearbyPoint(&nearbyOut, id, &locate);
             flt_10015088 = 3.0f;
             if (e)
             {
-                e->m_worldX = out.x;
-                e->m_worldY = out.y;
-                e->m_worldZ = out.z;
+                e->m_worldX = nearbyOut.x;
+                e->m_worldY = nearbyOut.y;
+                e->m_worldZ = nearbyOut.z;
                 m_api->a46(1639, (dword)id, 0, 0);
                 if (id == m_map.m_currentId)
                     m_api->a46(2033, (dword)id, 0, 0);

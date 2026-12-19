@@ -354,19 +354,17 @@ int NAVIGATOR::UpdateCompassUV(int id, void *, float scale)
     float v7 = e->m_screenX / m_map.m_worldToMapScale * 0.00390625f;
     float v8 = e->m_screenZ / m_map.m_worldToMapScale * 0.00390625f;
     double ang = (double)e->m_angle + 3.141592653589793;
-    float c = (float)(cos(ang) * scale);
-    float s = (float)(sin(ang) * scale);
+    float v17 = (float)(cos(ang) * scale);
+    float v11 = (float)(sin(ang) * scale);
     for (int i = 0; i < 84; ++i)
     {
         float v12 = m_map.m_compassSrc[i].u - 0.5f;
         float v13 = -v12;
         float v14 = m_map.m_compassSrc[i].v - 0.5f;
-        float v15 = v14 * s + v13 * c;
-        float v16 = v13 * s - v14 * c + 0.5f;
-        m_map.m_compassA[i].u = v15 + v7 + 0.5f;
-        m_map.m_compassA[i].v = v16 - v8;
-        m_map.m_compassB[i].u = v15 + 0.5f;
-        m_map.m_compassB[i].v = v16;
+        m_map.m_compassA[i].u = v14 * v11 + v13 * v17 + v7 + 0.5f;
+        m_map.m_compassA[i].v = v13 * v11 - v14 * v17 + 0.5f - v8;
+        m_map.m_compassB[i].u = v14 * v11 + v13 * v17 + 0.5f;
+        m_map.m_compassB[i].v = v13 * v11 - v14 * v17 + 0.5f;
     }
     return 1;
 }

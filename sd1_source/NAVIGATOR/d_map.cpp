@@ -14,12 +14,13 @@ NAVIGATOR_MAP::NAVIGATOR_MAP()
 
 int NAVIGATOR_MAP::InitMap(byte * grid, int w, int h)
 {
+    int result = (int)grid;
     m_width = w;
     m_grid = grid;
     m_height = h;
     if (grid)
         m_valid = 1;
-    return (int)grid;
+    return result;
 }
 
 NAV_POINT * __stdcall NextDir(NAV_POINT * out, NAV_POINT * a, NAV_POINT * b,
@@ -251,22 +252,11 @@ int NAVIGATOR_MAP::BuildPath(int a2, int a3, int a4, int a5)
 
 int NAVIGATOR_MAP::MarkPath(char value)
 {
-    int width = m_width;
-    int count = m_tempCount;
     int result = m_height / 2;
-    if (count > 0)
+    int count = m_tempCount;
+    for (int i = 0; i < count; ++i)
     {
-        byte * grid = m_grid;
-        NAV_POINT * p = m_temp;
-        do
-        {
-            int x = p->x;
-            int y = result + p->y;
-            ++p;
-            --count;
-            grid[x + width * y + width / 2] = (byte)value;
-        }
-        while (count);
+        m_grid[m_temp[i].x + m_width * (result + m_temp[i].y) + m_width / 2] = (byte)value;
     }
     return result;
 }

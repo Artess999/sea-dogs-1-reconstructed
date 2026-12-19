@@ -447,24 +447,21 @@ void NAVIGATOR::SelectAmmo(char * name)
     NAVIGATOR_SHIP_DATA * ship = m_ui.m_currentShip;
     if (!ship)
         return;
-    m_ui.m_ammoCannonballs = ship->GetItemCount(aCannonballs);
-    m_ui.m_ammoGrapes = ship->GetItemCount(aGrapes);
-    m_ui.m_ammoKnippels = ship->GetItemCount(aKnippels);
-    m_ui.m_ammoBombs = ship->GetItemCount(aBombs);
+    m_ui.m_ammoCounts[NAV_AMMO_CANNONBALLS] = ship->GetItemCount(aCannonballs);
+    m_ui.m_ammoCounts[NAV_AMMO_GRAPES] = ship->GetItemCount(aGrapes);
+    m_ui.m_ammoCounts[NAV_AMMO_KNIPPELS] = ship->GetItemCount(aKnippels);
+    m_ui.m_ammoCounts[NAV_AMMO_BOMBS] = ship->GetItemCount(aBombs);
 
     int index = 0;
-    while (_strcmpi(name, aCannonballs_0[index]))
-    {
+    while (index < 4 && _strcmpi(name, aCannonballs_0[index]))
         ++index;
-        if (index >= 4)
-            return;
-    }
-    if (index < 4 && m_map.m_selectedAmmo != index &&
-        m_ui.m_ammoCannonballs + index * 4 > 0)
+    if (index >= 4)
+        return;
+    if (m_map.m_selectedAmmo != index && m_ui.m_ammoCounts[index] > 0)
     {
         m_map.m_selectedAmmo = index;
-        m_dispatch->a46( 2028, m_ui.m_selectedAmmoType, 0,
-                                  aS_7, strlen(name) + 1, name);
+        m_dispatch->a46(2028, (dword)m_ui.m_selectedAmmoType, 0,
+                        aS_7, (dword)strlen(name) + 1, name);
         strcpy(ship->m_name, aCannonballs_0[index]);
         NAVIGATOR_IDF idf;
         idf.Open(aResourceWorlds_10);
@@ -512,30 +509,30 @@ int NAVIGATOR::AddTarget(int id)
 {
     if (!m_api->a40((dword)id))
         return 0;
-    int count = m_map.m_targetCount;
-    if (count >= 256)
+    int v4 = m_map.m_targetCount;
+    if (v4 >= 256)
         return 0;
-    int index = 0;
-    if (count > 0)
+    int v5 = 0;
+    if (v4 > 0)
     {
-        NAV_TARGET_RECORD * t = m_map.m_targets;
-        while (t->id != id)
+        NAV_TARGET_RECORD * v6 = m_map.m_targets;
+        while (v6->id != id)
         {
-            ++index;
-            ++t;
-            if (index >= count)
+            ++v5;
+            ++v6;
+            if (v5 >= v4)
                 break;
         }
-        if (index < count)
+        if (v5 < v4)
             return 1;
     }
-    m_map.m_targets[count].id = id;
-    m_map.m_targets[count].color = -1;
-    m_map.m_targets[count].timer8 = 0;
-    m_map.m_targets[count].timerC = 0;
-    m_map.m_targets[count].flag64 = 0;
-    m_map.m_targets[count].flag68 = 0;
-    m_map.m_targets[count].timer10 = 0;
+    m_map.m_targets[v4].id = id;
+    m_map.m_targets[v4].color = -1;
+    m_map.m_targets[v5].timer8 = 0;
+    m_map.m_targets[v5].timerC = 0;
+    m_map.m_targets[v5].flag64 = 0;
+    m_map.m_targets[v5].flag68 = 0;
+    m_map.m_targets[v5].timer10 = 0;
     ++m_map.m_targetCount;
     return 1;
 }
@@ -545,20 +542,18 @@ int NAVIGATOR::RemoveTarget(int id)
     int count = m_map.m_targetCount;
     if (count <= 0)
         return 0;
-    int i;
-    bool cleared = false;
-    for (i = 0; i < count && !cleared; ++i)
+    int i = 0;
+    while (i < count)
     {
-        int j;
-        for (j = 0; j < 16; ++j)
+        int j = 0;
+        while (j < 16 && m_map.m_targets[i].links[j] != id)
+            ++j;
+        if (j < 16)
         {
-            if (m_map.m_targets[i].links[j] == id)
-            {
-                m_map.m_targets[i].links[j] = 0;
-                cleared = true;
-                break;
-            }
+            m_map.m_targets[i].links[j] = 0;
+            break;
         }
+        ++i;
     }
     count = m_map.m_targetCount;
     if (count <= 0)
@@ -580,26 +575,29 @@ int NAVIGATOR::RemoveTarget(int id)
 
 int NAVIGATOR::BuildMapMask()
 {
+    byte * cell = &m_world.m_mapGrid[0][0];
     for (int y = 0; y < 256; ++y)
     {
         for (int x = 0; x < 256; ++x)
         {
-            byte & cell = m_world.m_mapGrid[y][x];
-            if (cell)
-                cell = 0xFE;
+            if (*cell)
+                *cell = 0xFE;
+            ++cell;
         }
     }
+    int result = 0;
     for (int i = 1; i < 254; ++i)
     {
         int pt[2];
-        if (!m_map.Offscreen((char)254, pt))
+        result = m_map.Offscreen((char)254, pt);
+        if (!result)
             break;
         m_map.BuildPath(pt[0] - 1, pt[1], pt[0], pt[1]);
         m_map.MarkPath((char)255);
         m_map.AtTarget((char)i, (char)255, (char)254);
-        m_map.MarkPath((char)0);
+        result = m_map.MarkPath((char)0);
     }
-    return 0;
+    return result;
 }
 
 int NAVIGATOR::UpdateTargets(int delta)
@@ -697,30 +695,32 @@ int NAVIGATOR::CanTarget(int id)
 {
     if (id < 0)
         return 0;
-    NAVIGATOR_SHIP_DATA * current = m_ui.m_currentShip;
-    if (!current)
+    if (!m_ui.m_currentShip)
         return 0;
     NAV_ENTITY_OBJ * e = m_api->a40((dword)id);
     if (!e)
         return 0;
     NAVIGATOR_SHIP_DATA * sd = e->m_shipData;
-    if (!sd || IsFriendlyTarget(id) || sd->m_shipCategory > 2)
+    if (!sd || IsFriendlyTarget(id))
         return 0;
-
-    int v5 = (int)sd->m_nation;
-    int friendly;
-    if (v5 == 1 || (int)current->m_nation == 1)
-        friendly = 1;
+    dword cat = sd->m_shipCategory;
+    if (cat != 2 && cat != 0 && cat != 1)
+        return 0;
+    int v5 = sd->m_nation;
+    int v6;
+    int v7;
+    if (v5 == 1 || (v6 = m_ui.m_currentShip->m_nation) == 1)
+        v7 = 1;
     else
     {
-        friendly = 0;
-        if (v5 == (int)current->m_nation)
+        v7 = 0;
+        if (v5 == v6)
             return 0;
     }
     if (sd->m_boardingFlags & 2)
     {
-        dword * arr = current->m_abordageResults;
-        if (friendly || !arr || arr[v5] == 2)
+        dword * v8 = m_ui.m_currentShip->m_abordageResults;
+        if (v7 || !v8 || v8[v5] == 2)
             return 1;
     }
     return 0;
@@ -1443,34 +1443,48 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
 
 int NAVIGATOR::CheckTargets(int a2, NAV_VEC3 * pos)
 {
-    for (int i = 0; i < m_map.m_targetCount; ++i)
+    int v4 = 0;
+    if (m_map.m_targetCount > 0)
     {
-        NAV_TARGET_RECORD * t = &m_map.m_targets[i];
-        NAV_ENTITY_OBJ * e = m_api->a40((dword)t->id);
-        if (e)
+        NAV_TARGET_RECORD * p = m_map.m_targets;
+        do
         {
-            float radius = e->m_radius + e->m_radius;
-            t->m_14 = e->m_worldX;
-            t->m_18 = e->m_worldZ;
-            t->m_74 = radius;
-            if (radius <= 0.0f)
-                t->m_74 = 3.0f;
+            NAV_ENTITY_OBJ * e = m_api->a40((dword)p->id);
+            if (e)
+            {
+                float radius = e->m_radius + e->m_radius;
+                p->m_14 = e->m_worldX;
+                p->m_18 = e->m_worldZ;
+                p->m_74 = radius;
+                if (radius <= 0.0f)
+                    p->m_74 = 3.0f;
+            }
+            ++v4;
+            ++p;
         }
+        while (v4 < m_map.m_targetCount);
     }
-    if (m_map.m_targetCount <= 0)
+    int count = m_map.m_targetCount;
+    if (count <= 0)
         return 1;
     float scale = flt_10015088 * 0.5f;
-    for (i = 0; i < m_map.m_targetCount; ++i)
+    float px = pos->x;
+    float pz = pos->z;
+    int i = 0;
+    NAV_TARGET_RECORD * p = m_map.m_targets;
+    do
     {
-        NAV_TARGET_RECORD * t = &m_map.m_targets[i];
-        if (t->id == a2 || t->id == m_map.m_fortId)
-            continue;
-        float dx = pos->x - t->m_14;
-        float dz = pos->z - t->m_18;
-        float r = scale + t->m_74;
-        if (r * r * 1.1f > dx * dx + dz * dz)
-            return 0;
+        if (p->id != a2 && p->id != m_map.m_fortId)
+        {
+            float dx = px - p->m_14;
+            float dz = pz - p->m_18;
+            float r = scale + p->m_74;
+            if (r * r * 1.1f > dx * dx + dz * dz)
+                return 0;
+        }
+        ++i;
+        ++p;
     }
+    while (i < count);
     return 1;
 }
-

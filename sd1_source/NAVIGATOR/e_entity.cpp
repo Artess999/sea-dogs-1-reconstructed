@@ -4,14 +4,6 @@
 #include "NAVIGATOR.h"
 #include "NAVIGATOR_data.h"
 
-NAVIGATOR::~NAVIGATOR()
-{
-    m_api->a62(0, m_id, 0);
-    if (m_map.m_mapTextureId >= 0)
-        m_service2->s02((dword)m_map.m_mapTextureId);
-    m_api->a89((dword)m_map.m_font);
-}
-
 __declspec(dllexport) Entity * CreateEntity(char *)
 {
     return new NAVIGATOR;
@@ -1159,10 +1151,10 @@ dword NAVIGATOR::f4(dword, dword b)
         m_service2->s27(20, 3);
         if (m_map.m_currentId > 0 && m_ui.m_currentShip)
         {
-            m_ui.m_ammoCannonballs = m_ui.m_currentShip->GetItemCount(aCannonballs);
-            m_ui.m_ammoGrapes = m_ui.m_currentShip->GetItemCount(aGrapes);
-            m_ui.m_ammoKnippels = m_ui.m_currentShip->GetItemCount(aKnippels);
-            m_ui.m_ammoBombs = m_ui.m_currentShip->GetItemCount(aBombs);
+            m_ui.m_ammoCounts[NAV_AMMO_CANNONBALLS] = m_ui.m_currentShip->GetItemCount(aCannonballs);
+            m_ui.m_ammoCounts[NAV_AMMO_GRAPES] = m_ui.m_currentShip->GetItemCount(aGrapes);
+            m_ui.m_ammoCounts[NAV_AMMO_KNIPPELS] = m_ui.m_currentShip->GetItemCount(aKnippels);
+            m_ui.m_ammoCounts[NAV_AMMO_BOMBS] = m_ui.m_currentShip->GetItemCount(aBombs);
         }
         float buttonX = 5.0f;
         if (!m_ui.m_interfaceActive)

@@ -750,6 +750,14 @@ public:
     int m_selectedAmmo; // outer 0x07E194 rel +0x17A8C
 };
 
+enum
+{
+    NAV_AMMO_CANNONBALLS = 0,
+    NAV_AMMO_GRAPES = 1,
+    NAV_AMMO_KNIPPELS = 2,
+    NAV_AMMO_BOMBS = 3
+};
+
 // Second state block at NAVIGATOR + 0x7E198.
 class NAVIGATOR_UI
 {
@@ -819,10 +827,7 @@ public:
     float m_zoomOutY0; // outer 0x07F3E0 rel +0x01248
     int m_zoomOutHeld; // outer 0x07F3E4 rel +0x0124C
     int m_zoomInHeld; // outer 0x07F3E8 rel +0x01250
-    int m_ammoCannonballs; // outer 0x07F3EC rel +0x01254
-    int m_ammoGrapes; // outer 0x07F3F0 rel +0x01258
-    int m_ammoKnippels; // outer 0x07F3F4 rel +0x0125C
-    int m_ammoBombs; // outer 0x07F3F8 rel +0x01260
+    int m_ammoCounts[4]; // outer 0x07F3EC .. 0x07F3FB (cannonballs/grapes/knippels/bombs)
     float m_chargePosX0; // outer 0x07F3FC rel +0x01264
     float m_chargePosX1; // outer 0x07F400 rel +0x01268
     float m_chargePosY0; // outer 0x07F404 rel +0x0126C
