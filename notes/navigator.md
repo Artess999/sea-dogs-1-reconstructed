@@ -411,3 +411,41 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   `NAVIGATOR::IsFriendlyTarget` **100%** (twelfth pass);
   `NAV_CLOCK::NAV_CLOCK` **100%** (thirteenth pass);
   `NAVIGATOR::BuildMapMask` **100%** (fourteenth pass).
+
+## ReduceMip investigation (source-form / loop-optimizer residue)
+
+Best measured row for `NAVIGATOR::ReduceMip` (`0x10006C80`): **90.91%**,
+achieved with the direct-index source form plus a temporary `/d2Loop12`
+cflag. That flag is **not** a valid target setting: applying it module-wide
+drops `NAVIGATOR_WORLD::LoadIslands` from 100% to 64.08%. Best source-only
+result under normal target flags is **76.84%** (old `result`/`v1` form,
+module 79.94%); the clean source form is 73.03% under normal flags.
+
+Probe result with `/d2Loop4` on the 88-instruction reference body: 88
+instructions and 75/88 exact normalized matches; the entire body matches
+except the backedge-carried `j` temp is `eax` instead of the reference
+`ecx` (changing the top pointer schedule and tail reload/store order).
+Reference compiler decomp (`c2/globopt`) confirms the reference skips
+induction-variable optimization for these nested loops (`g_opt_loop` gate
+or an equivalent IV-exclusion path; the raw loops remain `i`/`j` stack
+slots). Attempts that did not reach closure:
+
+- Plain `void`/`int` return variants; `void` matches the reference prologue
+  (`mov [esp+10],0`), while `int` return carries `i` in `eax` and changes
+  the prologue/top, though it does put `j` in `ecx`.
+- Declaration/scope reorderings, for/while/do loop forms, increment and
+  condition rewrites, pointer-expression and byte-cast forms, const
+  references/aliases, inline helpers, dead code, goto/while forms,
+  block2d/explicit pointer variants: all canonicalize to the same 89-insn
+  default shape or the same 75/88 `/d2Loop4` shape.
+- Local struct/array aggregate wrappers for `i`/`j` naturally skip IV
+  optimization under default flags (88 instructions), but force a
+  different frame layout (`i`/`j` contiguous) and still select `eax` for
+  `j` in the `void` form.
+- Toolchain mixes (CL 8168 vs 8804, RTM vs SP3 C1/C1XX/C2) and flag
+  sweeps (`/G3-6`, `/Oa`, `/Os`, `/Ox`, `/Oy-`, `/Ob0/1`, `/Zi`, etc.)
+  produced identical code; no standard flag combination matches.
+- Remaining work: find a plain-scalar source construct that skips IV
+  optimization while keeping the reference frame layout, and causes the
+  backedge `j` temp to use `ecx` (or a valid compiler configuration
+  reproducing both without the global `/d2Loop` regression).
