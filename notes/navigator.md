@@ -1,15 +1,41 @@
-# NAVIGATOR - nineteenth pass note (LoadMap), reccmp IN PROGRESS
+# NAVIGATOR - twentieth pass note (AddTarget), reccmp IN PROGRESS
 
 Status: **IN PROGRESS** (closure not yet at the requested 85-90% / 60%+ exact
 target). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 81.43%`, `Progress: 81.43%` (third pass was 77.61%)
-- exact rows: 59 functions, 1 effective match (`UpdateModeText`), 6/6 vtables 100%, `6 functions aligned`
-- 32 module rows remain below 70% (listed individually below)
-- `.text` accepted/analysis parity: `0x123a0` bytes on both sides
+- `Accuracy: 81.77%`, `Progress: 81.77%` (third pass was 77.61%)
+- exact rows: 60 functions, 1 effective match (`UpdateModeText`), 6/6 vtables 100%, `6 functions aligned`
+- 31 module rows remain below 70% (listed individually below)
+- `.text` accepted/analysis parity: `0x12380` bytes on both sides
   (reference `.text` `0x1260c`)
 - no compiler warnings
+
+## Twentieth pass: `NAVIGATOR::AddTarget` 66.67 -> 100%
+
+Functional identity was checked against live REA Ghidra analysis of
+`0x100081b0` (evidence `ev_3fc90513fafa93af13f5eaf5f1742aae66eac1b6aaf5b07abdca64d6f317cd00`):
+the reference scans an existing target with an index loop and returns `1`
+immediately on an id match, then appends the new record using the count for
+`id`/`color` and the search index for the five zeroed fields.
+
+The remaining difference was the loop form. A `while` loop with a trailing
+`if (v5 < v4) return 1;` forced VC6 to peel the first comparison through a
+`ebp` pointer and swapped the zero-register role. Replacing it with the
+reference index loop:
+
+```cpp
+int v5 = 0;
+for (; v5 < v4; ++v5)
+{
+    if (m_map.m_targets[v5].id == id)
+        return 1;
+}
+```
+
+reproduces the exact prologue, `eax` search index, `edi` zero register,
+`edx` target pointer walk and every field store/return path.
+`NAVIGATOR::AddTarget` is **100.00%**; module measured **81.77% / 81.77%**.
 
 ## Nineteenth pass: `NAVIGATOR::LoadMap` 66.79 -> 98.11
 
@@ -450,7 +476,7 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 - `NAVIGATOR::AddTarget`: restored reference flow: existing target returns 1
   immediately without resetting fields; newly appended target initializes in
   reference order (`timer8`, `timerC`, `flag64`, `flag68`, `timer10`) using the
-  index variable. 48.7% -> 66.7%.
+  index variable. 48.7% -> 66.7% (later 100%, see twentieth pass).
 - `NAVIGATOR::RemoveTarget`: rewrote the 16-link scan as an index/break loop
   matching the reference (no extra `bool cleared` branch). 40.5% -> 70.5%
   (later 100%, see seventeenth pass).
@@ -488,7 +514,7 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   `NAV_CLOCK::NAV_CLOCK` 79.0%, `InitMapTexture` 80.7% remained unchanged
   (>70%, source/register residue only).
 
-## Remaining rows below 70% (RTM, 32 rows)
+## Remaining rows below 70% (RTM, 31 rows)
 
 | Address | Row | Score | Concrete verification / residue |
 |---|---|---:|---|
@@ -522,7 +548,6 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 | 0x10008780 | `NAVIGATOR::SendTargetEvent` | 63.54 | Typed event packet copy, friendly/current checks, a40/ProcessMessage dispatch and selected-target fallback present; pointer/local layout residue. |
 | 0x100017f0 / 0x100018b0 | `NavParseInt` / `NavParseFloat` | 64.75 | All branches, 64-char cap, atoi/atof, return forms present. Reference shares tail parse via goto; clean no-goto form differs. |
 | 0x100072d0 | `NAVIGATOR::SelectAmmo` | 65.52 | Fixed ammo-count array indexing bug; counts, name scan, selected index guard, 2028 event, name copy, islands_x parse/close present. Source-form residue. |
-| 0x100081b0 | `NAVIGATOR::AddTarget` | 66.67 | Existing-target early return and new-target zero ordering fixed; register/prologue layout residue. |
 
 ## Above-70 residues worth noting
 
@@ -546,6 +571,7 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   `NAVIGATOR::CanTarget` **100%** (sixteenth pass);
   `NAVIGATOR::RemoveTarget` **100%** (seventeenth pass);
   `NAVIGATOR_MAP::InitMap` **100%** (eighteenth pass);
+  `NAVIGATOR::AddTarget` **100%** (twentieth pass);
   `NAVIGATOR::LoadMap` **98.11%** (nineteenth pass, compiler-tie residue).
 
 ## ReduceMip investigation (source-form / loop-optimizer residue)

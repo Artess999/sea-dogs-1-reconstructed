@@ -498,17 +498,9 @@ int NAVIGATOR::AddTarget(int id)
     if (v4 >= 256)
         return 0;
     int v5 = 0;
-    if (v4 > 0)
+    for (; v5 < v4; ++v5)
     {
-        NAV_TARGET_RECORD * v6 = m_map.m_targets;
-        while (v6->id != id)
-        {
-            ++v5;
-            ++v6;
-            if (v5 >= v4)
-                break;
-        }
-        if (v5 < v4)
+        if (m_map.m_targets[v5].id == id)
             return 1;
     }
     m_map.m_targets[v4].id = id;
