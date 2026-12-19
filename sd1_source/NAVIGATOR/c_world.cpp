@@ -255,8 +255,6 @@ int NAVIGATOR_WORLD::RandomShip(int a, int flag)
     int count = 0;
     if (flag)
     {
-        if (m_shipCount <= 0)
-            return -1;
         for (int i = 0; i < m_shipCount; ++i)
         {
             if (m_ships[i].name & 2)
@@ -265,8 +263,6 @@ int NAVIGATOR_WORLD::RandomShip(int a, int flag)
     }
     else
     {
-        if (m_shipCount <= 0)
-            return -1;
         for (int j = 0; j < m_shipCount; ++j)
         {
             if (m_ships[j].shipClass == a && (m_ships[j].name & 1))

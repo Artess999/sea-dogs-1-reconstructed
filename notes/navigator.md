@@ -1,11 +1,11 @@
-# NAVIGATOR - seventh pass note (destructor, full flags), reccmp IN PROGRESS
+# NAVIGATOR - eighth pass note (destructor, full flags, RandomShip), reccmp IN PROGRESS
 
 Status: **IN PROGRESS** (closure not yet at the requested 85-90% / 60%+ exact
 target). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 78.62%`, `Progress: 78.62%` (third pass was 77.61%)
-- exact rows: 49 functions, 6/6 vtables 100%, `6 functions aligned`
+- `Accuracy: 78.73%`, `Progress: 78.73%` (third pass was 77.61%)
+- exact rows: 50 functions, 6/6 vtables 100%, `6 functions aligned`
 - 33 module rows remain below 70% (listed individually below)
 - `.text` accepted/analysis parity: `0x12400` bytes on both sides
   (reference `.text` `0x1260c`)
@@ -105,6 +105,17 @@ The destructor had two remaining differences from the reference:
    /Gs /Gy /Ow` (previously only `/Ob2`). `NAVIGATOR::~NAVIGATOR` is **100%**
    (`31/31` instructions).
 
+## Eighth pass: `NAVIGATOR_WORLD::RandomShip` 89.26 -> 100%
+
+Our `RandomShip` duplicated an explicit `if (m_shipCount <= 0) return -1;`
+before each `for` loop in addition to the loop's own guard. The reference
+emits only the loop guard per branch (`mov esi,[ecx+0x25ac0]; xor eax,eax;
+test esi,esi; jle fail`), not a separate pre-check, and does not hoist the
+common `m_shipCount` load above `test eax,eax` (the explicit pre-check made
+VC6 emit a second `test esi,esi` and hoist the load). Removing both explicit
+pre-checks leaves the clean `for` loops; the compiler then reproduces the
+reference body exactly: `NAVIGATOR_WORLD::RandomShip` is **100%**.
+
 ## Third pass (kept for reference)
 
 Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
@@ -115,7 +126,7 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 - `build.ps1 -Target NAVIGATOR` (RTM): accepted + analysis built.
 - `build_debug_vc6.py --target NAVIGATOR --skip-build`: `.text 0x12400 bytes on both sides`.
 - `reccmp --target NAVIGATOR --nolib`: `Implemented 100.00% (97/97)`,
-  `Accuracy 78.62%`, `Progress 78.62%`.
+  `Accuracy 78.73%`, `Progress 78.73%`.
 - `reccmp-datacmp --target NAVIGATOR --all --verbose`:
   `Variables: 364. Issues: 0` (g_clockManager now has a GLOBAL marker matching
   the reference object at 0x10016F38; the prior 363 count omitted it).
@@ -254,6 +265,6 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   `NAVIGATOR_IDF::Open` **100%** (fifth pass); `NAVIGATOR_IDF::FindKey` **100%**
   (sixth pass); `NAVIGATOR_UI::~NAVIGATOR_UI` **100%** (new row, seventh pass);
   `NAVIGATOR::~NAVIGATOR` **100%** (seventh pass);
-  `NAVIGATOR_WORLD::RandomShip` 89.26%; `NAV_CLOCK::NAV_CLOCK` 79.01%;
+  `NAVIGATOR_WORLD::RandomShip` **100%** (eighth pass); `NAV_CLOCK::NAV_CLOCK` 79.01%;
   `NAVIGATOR::ReduceMip` 76.84%; `NAVIGATOR::UpdateModeText` 75.11%;
   `NAVIGATOR::InitMapTexture` 81.36%; `GetItemCount` 84.34%; `GetSkill` 80.00%.
