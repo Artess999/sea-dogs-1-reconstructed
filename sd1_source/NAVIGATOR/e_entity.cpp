@@ -12,6 +12,11 @@ __declspec(dllexport) Entity * CreateEntity(char *)
 dword NAVIGATOR::Init(void * api)
 {
     int i, j;
+    char number[16];
+    float left, right, dheight;
+    float d;
+    int value;
+    float x, y;
     m_api = (NAVIGATOR_API *)api;
     if (!api)
         return 0;
@@ -34,7 +39,7 @@ dword NAVIGATOR::Init(void * api)
     m_flags = 1;
     memset(m_value, 0, sizeof(m_value));
     memset(m_map.pad_7B5F0, 0, sizeof(m_map.pad_7B5F0));
-    m_map.m_showCompass = 0;
+    m_map.m_previousTargetId = 0;
     m_ui.m_showFriendlyNames = 0;
     m_world.m_targetScanTimer = 700;
     m_map.m_combatStarted = 0;
@@ -80,18 +85,18 @@ dword NAVIGATOR::Init(void * api)
             m_map.m_coordinator = m_api->a40(id);
     }
     m_api->a29(&m_ui.m_width);
-    m_map.m_viewBaseX0 = 0.0f;
+    memset(&m_map.m_viewBaseX0, 0, sizeof(float) * 4);
     m_map.m_viewBaseX1 = 64.0f;
     m_map.m_viewBaseY0 = 64.0f;
-    m_ui.m_uiScale = (float)((double)m_ui.m_width * 0.0009765625);
+    m_ui.m_uiScale = (float)m_ui.m_width * 0.0009765625f;
     srand(GetTickCount());
-    m_map.m_scale = (float)(256.0 / (double)m_map.m_viewBaseX1);
-    m_map.m_viewVelX = 0.0f;
-    m_map.m_viewVelY = 0.0f;
-    m_map.m_viewVelZ = 0.0f;
-    m_map.m_viewVelW = 0.0f;
-    m_map.m_viewVelY = (float)((double)m_map.m_viewBaseX1 * 5.0 * 0.0099999998);
-    m_map.m_viewVelZ = (float)((double)m_map.m_viewBaseY0 * 5.0 * 0.0099999998);
+    m_map.m_scale = 256.0f / m_map.m_viewBaseX1;
+    memset(&m_map.m_viewVelX, 0, sizeof(float) * 4);
+    m_map.m_worldToMapScaleY = 0.0f;
+    float viewVelY = m_map.m_viewBaseX1 * 5.0f;
+    m_map.m_viewVelY = viewVelY * 0.01f;
+    float viewVelZ = m_map.m_viewBaseY0 * 5.0f;
+    m_map.m_viewVelZ = viewVelZ * 0.01f;
     m_api->a64(1, m_id, 1, 15, 4);
     m_api->a64(1, m_id, 2, 15, 4);
     m_api->a64(1, m_id, 1, 15, 8);
@@ -100,9 +105,9 @@ dword NAVIGATOR::Init(void * api)
     m_map.m_targetCount = 0;
     for (i = 0; i < 256; ++i)
     {
+        m_map.m_targets[i].flag6C = 0;
         m_map.m_targets[i].id = 0;
         m_map.m_targets[i].timer8 = 0;
-        m_map.m_targets[i].flag6C = 0;
         memset(m_map.m_targets[i].name, 0, sizeof(m_map.m_targets[i].name));
     }
     memset(m_map.m_mapScratch, 0, sizeof(m_map.m_mapScratch));
@@ -124,12 +129,10 @@ dword NAVIGATOR::Init(void * api)
     m_map.InitMap(&m_world.m_mapGrid[0][0], 256, 256);
     m_map.m_waypointCount = 0;
     m_map.m_classCount = 0;
-    if (m_idf.Open(aResourceWorlds))
-    {
-        m_map.m_classCount = m_idf.m_recordCount;
-        if (m_map.m_classCount >= 32)
-            m_map.m_classCount = 32;
-    }
+    m_idf.Open(aResourceWorlds);
+    m_map.m_classCount = m_idf.m_recordCount;
+    if (m_map.m_classCount >= 32)
+        m_map.m_classCount = 32;
     m_map.m_gunsStatusTexture = (int)m_service2->s06(aToolbarGunsSta);
     m_map.m_gunsInfoTexture = (int)m_service2->s06(aToolbarGunsInf);
     m_map.m_selectTexture = (int)m_service2->s06(aToolbarSelecti);
@@ -158,64 +161,59 @@ dword NAVIGATOR::Init(void * api)
         {
             const char * value = m_idf.GetField(record, aUpgradePerPoin);
             if (value)
-                sscanf(value, aD_31, &m_ui.m_boardingUpgradePerPoint);
+                sscanf(value, Format, &m_ui.m_boardingUpgradePerPoint);
             value = m_idf.GetField(record, aMinValue);
             if (value)
-                sscanf(value, aD_31, &m_ui.m_boardingUpgradeMin);
+                sscanf(value, aD_0, &m_ui.m_boardingUpgradeMin);
             value = m_idf.GetField(record, aMaxValue);
             if (value)
-                sscanf(value, aD_31, &m_ui.m_boardingUpgradeMax);
+                sscanf(value, aD_1, &m_ui.m_boardingUpgradeMax);
         }
         m_idf.Close();
     }
     for (i = 0; i < 4; ++i)
     {
-        NAV_PANEL_BAR * bar = &m_map.m_panelBars[i];
-        float x = (float)((double)m_ui.m_width * (double)i * 0.25);
-        bar->m_u0 = 0.0f;
-        bar->m_v0 = 1.0f;
-        bar->m_u1 = 1.0f;
-        bar->m_v1 = 0.0f;
-        bar->m_x0 = x;
-        bar->m_x1 = (float)((double)m_ui.m_width * 0.25 + x);
-        bar->m_y0 = (float)m_ui.m_height;
-        bar->m_y1 = (float)((double)m_ui.m_height -
-                            (double)m_ui.m_height * 17.0 * 0.0099999998);
+        float x = (float)m_ui.m_width * (float)i * 0.25f;
+        m_map.m_panelBars[i].m_x0 = x;
+        m_map.m_panelBars[i].m_x1 = (float)m_ui.m_width * 0.25f + x;
+        m_map.m_panelBars[i].m_y0 = (float)m_ui.m_height;
+        float step = (float)m_ui.m_height * 17.0f;
+        m_map.m_panelBars[i].m_y1 = (float)m_ui.m_height - step * 0.01f;
+        m_map.m_panelBars[i].m_u0 = 0.0f;
+        m_map.m_panelBars[i].m_v0 = 1.0f;
+        m_map.m_panelBars[i].m_v1 = 0.0f;
+        m_map.m_panelBars[i].m_u1 = 1.0f;
     }
     m_map.m_compassGearTextureA = (int)m_service2->s06(aToolbarCompasN);
     m_map.m_compassGearTextureB = (int)m_service2->s06(aToolbarObrooch);
     m_map.m_compassRadius = 63.0f;
     for (i = 0; i < 28; ++i)
     {
+        float angle = (float)i * 0.22439948f;
         for (j = 0; j < 3; ++j)
         {
-            NAV_VERTEX * v = &m_map.m_compassA[i * 3 + j];
-            v->z = 0.99998999f;
-            v->rhw = 0.5f;
-            v->color = 0x00FFFFFF;
-            v->color2 = 0xFF000000;
+            m_map.m_compassA[i * 3 + j].color = 0x00FFFFFF;
+            m_map.m_compassA[i * 3 + j].color2 = 0xFF000000;
+            m_map.m_compassA[i * 3 + j].rhw = 0.5f;
+            m_map.m_compassA[i * 3 + j].z = 0.99998999f;
         }
-        double angle = (double)i * 0.22439948;
-        NAV_VERTEX * v0 = &m_map.m_compassA[i * 3 + 0];
-        NAV_VERTEX * v1 = &m_map.m_compassA[i * 3 + 1];
-        NAV_VERTEX * v2 = &m_map.m_compassA[i * 3 + 2];
-        v0->x = 0.0f;
-        v0->y = 0.0f;
-        v0->u = 0.0f;
-        v0->v = 0.0f;
-        double c = cos(angle);
-        double s = sin(angle);
-        v1->x = (float)(c * 63.0);
-        v1->y = (float)(s * 63.0);
-        v1->u = (float)(c * 0.5);
-        v1->v = (float)(s * 0.5);
-        double a2 = angle + 0.22439948;
-        double c2 = cos(a2);
-        double s2 = sin(a2);
-        v2->x = (float)(c2 * 63.0);
-        v2->y = (float)(s2 * 63.0);
-        v2->u = (float)(c2 * 0.5);
-        v2->v = (float)(s2 * 0.5);
+        m_map.m_compassA[i * 3 + 0].x = 0.0f;
+        m_map.m_compassA[i * 3 + 0].y = 0.0f;
+        m_map.m_compassA[i * 3 + 0].u = 0.0f;
+        m_map.m_compassA[i * 3 + 0].v = 0.0f;
+        float c = (float)cos(angle);
+        m_map.m_compassA[i * 3 + 1].x = c * 63.0f;
+        float s = (float)sin(angle);
+        m_map.m_compassA[i * 3 + 1].y = s * 63.0f;
+        m_map.m_compassA[i * 3 + 1].u = c * 0.5f;
+        m_map.m_compassA[i * 3 + 1].v = s * 0.5f;
+        float a2 = angle + 0.22439948f;
+        float c2 = (float)cos(a2);
+        m_map.m_compassA[i * 3 + 2].x = c2 * 63.0f;
+        float s2 = (float)sin(a2);
+        m_map.m_compassA[i * 3 + 2].y = s2 * 63.0f;
+        m_map.m_compassA[i * 3 + 2].u = c2 * 0.5f;
+        m_map.m_compassA[i * 3 + 2].v = s2 * 0.5f;
     }
     g_babaTopTexture = (int)m_service2->s06(aToolbarBabaTf);
     g_babaBottomTexture = (int)m_service2->s06(aToolbarBabaNiz);
@@ -226,15 +224,15 @@ dword NAVIGATOR::Init(void * api)
         for (i = 0; i < 4; ++i)
         {
             NAV_VERTEX * v = &m_map.m_compassVerts[i];
-            v->z = 0.99998999f;
-            v->rhw = 0.5f;
-            v->color = 0x00FFFFFF;
-            v->color2 = 0xFF000000;
             v->u = us[i];
             v->v = vs[i];
+            v->color = 0x00FFFFFF;
+            v->color2 = 0xFF000000;
+            v->rhw = 0.5f;
+            v->z = 0.99998999f;
         }
     }
-    m_map.m_compassCenterX = m_ui.m_width - 64 - 5;
+    m_map.m_compassCenterX = (int)((float)m_ui.m_width - 64.0f - 5.0f);
     m_map.m_compassCenterY = 69;
     for (i = 0; i < 84; ++i)
     {
@@ -251,67 +249,59 @@ dword NAVIGATOR::Init(void * api)
         int record = m_idf.FindKey(aDamagePanel);
         m_idf.GetField(record, aEmpty);
         m_idf.GetField(record, aFull);
-        float left = 0.0f;
-        float right = 0.0f;
-        float dheight = 0.0f;
         const char * text = m_idf.GetField(record, aLeft);
         if (text)
-            NavParseFloat(&left, text);
+            m_idf.NavParseFloat(&left, text);
         text = m_idf.GetField(record, aRight);
         if (text)
-            NavParseFloat(&right, text);
+            m_idf.NavParseFloat(&right, text);
         text = m_idf.GetField(record, aCenter);
         if (text)
             sscanf(text, aDD, &m_map.m_damagePanelCenterX, &m_map.m_damagePanelCenterY);
-        float quarter = (float)((double)m_ui.m_width * 0.25);
-        float heightStep = (float)((double)m_ui.m_height * 17.0 * 0.0099999998);
+        float quarter = (float)m_ui.m_width * 0.25f;
+        float heightStep = (float)m_ui.m_height * 17.0f;
+        heightStep = heightStep * 0.01f;
         text = m_idf.GetField(record, aDheight);
         if (text)
-            NavParseFloat(&dheight, text);
+            m_idf.NavParseFloat(&dheight, text);
         float leftPix = quarter * left;
         float rightPix = quarter * right;
-        m_map.m_damageLayout.m_bar0Left = leftPix;
-        m_map.m_damageLayout.m_bar0Right = rightPix;
-        m_map.m_damageLayout.m_bar0AlphaLeft = left;
-        m_map.m_damageLayout.m_bar0AlphaRight = right;
-        m_map.m_damageLayout.m_bar1Top = leftPix;
-        m_map.m_damageLayout.m_bar1Bottom = rightPix;
-        m_map.m_damageLayout.m_bar1UVLeft = left;
-        m_map.m_damageLayout.m_bar1UVRight = right;
-        m_map.m_damageLayout.m_bar2Left = leftPix;
-        m_map.m_damageLayout.m_bar2Right = rightPix;
-        m_map.m_damageLayout.m_bar2AlphaLeft = left;
-        m_map.m_damageLayout.m_bar2AlphaRight = right;
-        float d = 0.0f;
+        for (i = 0; i < 3; ++i)
+        {
+            m_map.m_damageLayout.m_levels[i].m_left = leftPix;
+            m_map.m_damageLayout.m_levels[i].m_alphaLeft = left;
+            m_map.m_damageLayout.m_levels[i].m_right = rightPix;
+            m_map.m_damageLayout.m_levels[i].m_alphaRight = right;
+        }
         text = m_idf.GetField(record, aD1);
         if (text)
-            NavParseFloat(&d, text);
-        float y1 = (float)((double)m_ui.m_height - d * heightStep);
-        m_map.m_damageLayout.m_bar0Bottom = y1;
-        float v1 = 1.0f - d;
-        m_map.m_damageLayout.m_bar0UVRight = v1;
-        m_map.m_damageLayout.m_bar0Top = dheight * heightStep + y1;
-        m_map.m_damageLayout.m_bar0UVLeft = v1 + dheight;
+            m_idf.NavParseFloat(&d, text);
+        float y1 = (float)m_ui.m_height - d * heightStep;
+        m_map.m_damageLayout.m_levels[0].m_bottom = y1;
+        float v1 = (float)(1.0 - d);
+        m_map.m_damageLayout.m_levels[0].m_uvRight = v1;
+        m_map.m_damageLayout.m_levels[0].m_top = dheight * heightStep + y1;
+        m_map.m_damageLayout.m_levels[0].m_uvLeft = v1 + dheight;
 
         text = m_idf.GetField(record, aD2);
         if (text)
-            NavParseFloat(&d, text);
-        float y2 = (float)((double)m_ui.m_height - d * heightStep);
-        m_map.m_damageLayout.m_bar1Bottom = y2;
-        float v2 = 1.0f - d;
-        m_map.m_damageLayout.m_bar1UVRight = v2;
-        m_map.m_damageLayout.m_bar1Top = dheight * heightStep + y2;
-        m_map.m_damageLayout.m_bar1UVLeft = v2 + dheight;
+            m_idf.NavParseFloat(&d, text);
+        float y2 = (float)m_ui.m_height - d * heightStep;
+        m_map.m_damageLayout.m_levels[1].m_bottom = y2;
+        float v2 = (float)(1.0 - d);
+        m_map.m_damageLayout.m_levels[1].m_uvRight = v2;
+        m_map.m_damageLayout.m_levels[1].m_top = dheight * heightStep + y2;
+        m_map.m_damageLayout.m_levels[1].m_uvLeft = v2 + dheight;
 
         text = m_idf.GetField(record, aD3);
         if (text)
-            NavParseFloat(&d, text);
-        float y3 = (float)((double)m_ui.m_height - d * heightStep);
-        m_map.m_damageLayout.m_bar2Bottom = y3;
-        float v3 = 1.0f - d;
-        m_map.m_damageLayout.m_bar2UVRight = v3;
-        m_map.m_damageLayout.m_bar2Top = dheight * heightStep + y3;
-        m_map.m_damageLayout.m_bar2UVLeft = v3 + dheight;
+            m_idf.NavParseFloat(&d, text);
+        float y3 = (float)m_ui.m_height - d * heightStep;
+        m_map.m_damageLayout.m_levels[2].m_bottom = y3;
+        float v3 = (float)(1.0 - d);
+        m_map.m_damageLayout.m_levels[2].m_uvRight = v3;
+        m_map.m_damageLayout.m_levels[2].m_top = dheight * heightStep + y3;
+        m_map.m_damageLayout.m_levels[2].m_uvLeft = v3 + dheight;
     }
     m_map.m_whiteTexture = (int)m_service2->s06(aToolbarWhiteZa);
     {
@@ -333,17 +323,17 @@ dword NAVIGATOR::Init(void * api)
             sscanf(text, g_str_10015720, &flt_10015090);
     }
     {
-        char leftName[256];
-        char backName[256];
-        char rightName[256];
-        memset(leftName, 0, sizeof(leftName));
-        memset(backName, 0, sizeof(backName));
-        memset(rightName, 0, sizeof(rightName));
-        strcpy(leftName, g_str_10015724);
-        strcpy(backName, g_str_10015730);
-        strcpy(rightName, g_str_1001573C);
+        char names[3][256];
+        memcpy(names[0], g_str_10015724, sizeof(g_str_10015724));
+        memset(&names[0][sizeof(g_str_10015724)], 0,
+               sizeof(names[0]) - sizeof(g_str_10015724));
+        memcpy(names[1], g_str_10015730, sizeof(g_str_10015730));
+        memset(&names[1][sizeof(g_str_10015730)], 0,
+               sizeof(names[1]) - sizeof(g_str_10015730));
+        memcpy(names[2], g_str_1001573C, sizeof(g_str_1001573C));
+        memset(&names[2][sizeof(g_str_1001573C)], 0,
+               sizeof(names[2]) - sizeof(g_str_1001573C));
         int record = m_idf.FindKey(aChargeIndicato);
-        char * names[3] = { leftName, backName, rightName };
         for (i = 0; i < 3; ++i)
         {
             const char * text = m_idf.GetField(record, names[i]);
@@ -368,40 +358,38 @@ dword NAVIGATOR::Init(void * api)
     m_map.m_selectedAmmo = -1;
     {
         int record = m_idf.FindKey(aCharges);
-        for (i = 0; i < 4; ++i)
+        NAV_CHARGE_BAR * bar = &m_map.m_chargeBars[0];
+        NAV_PANEL_BAR * panel = &m_map.m_panelBars[1];
+        for (i = 0; i < 4; ++i, ++bar)
         {
-            NAV_CHARGE_BAR * bar = &m_map.m_chargeBars[i];
-            bar->m_x0 = m_map.m_panelBars[1].m_x0;
-            bar->m_x1 = m_map.m_panelBars[1].m_x1;
-            bar->m_y0 = m_map.m_panelBars[1].m_y0;
-            bar->m_y1 = m_map.m_panelBars[1].m_y1;
-            bar->m_y1 = (float)((double)m_ui.m_height -
-                ((double)m_map.m_panelBars[1].m_y0 -
-                 (double)m_map.m_panelBars[1].m_y1) * 0.5);
-            bar->m_u0 = m_map.m_panelBars[1].m_u0;
-            bar->m_v0 = m_map.m_panelBars[1].m_v0;
-            bar->m_u1 = m_map.m_panelBars[1].m_u1;
-            bar->m_v1 = m_map.m_panelBars[1].m_v1;
+            bar->m_x0 = panel->m_x0;
+            bar->m_x1 = panel->m_x1;
+            bar->m_y0 = panel->m_y0;
+            bar->m_y1 = panel->m_y1;
+            bar->m_y1 = (float)m_ui.m_height -
+                (panel->m_y0 - panel->m_y1) * 0.5f;
+            bar->m_u0 = panel->m_u0;
+            bar->m_v0 = panel->m_v0;
+            bar->m_u1 = panel->m_u1;
+            bar->m_v1 = panel->m_v1;
         }
-        char number[16];
         for (i = 0; i < 4; ++i)
         {
-            wsprintfA(number, aD_31, i + 1);
+            wsprintfA(number, aD_2, i + 1);
             const char * text = m_idf.GetField(record, number);
             if (text)
             {
-                int value = 0;
-                const char * rest = NavParseInt(&value, text);
-                float u = (float)((double)value * 0.00390625);
+                const char * rest = m_idf.NavParseInt(&value, text);
+                float u = (float)value * 0.00390625f;
                 m_map.m_chargeBars[i].m_x0 =
-                    (float)((double)m_ui.m_width * 0.25 * u +
-                            m_map.m_panelBars[1].m_x0);
+                    (float)m_ui.m_width * 0.25f * u +
+                    m_map.m_panelBars[1].m_x0;
                 m_map.m_chargeBars[i].m_u0 = u;
-                NavParseInt(&value, rest);
-                float v = (float)((double)value * 0.00390625);
+                m_idf.NavParseInt(&value, rest);
+                float v = (float)value * 0.00390625f;
                 m_map.m_chargeBars[i].m_x1 =
-                    (float)((double)m_ui.m_width * 0.25 * v +
-                            m_map.m_panelBars[1].m_x0);
+                    (float)m_ui.m_width * 0.25f * v +
+                    m_map.m_panelBars[1].m_x0;
                 m_map.m_chargeBars[i].m_v0 = v;
             }
         }
@@ -415,7 +403,7 @@ dword NAVIGATOR::Init(void * api)
         m_idf.GetField(record, aPartyPas);
         m_idf.GetField(record, aPartyAct);
         const char * lineHeightText = m_idf.GetField(record, aLineHeight);
-        NavParseInt(&m_ui.m_commandLineHeight, lineHeightText);
+        m_idf.NavParseInt(&m_ui.m_commandLineHeight, lineHeightText);
         m_ui.m_commandState = 0;
         m_ui.m_commandUVRight = 0;
         m_ui.m_commandUVLeft = 1.0f;
@@ -424,35 +412,33 @@ dword NAVIGATOR::Init(void * api)
         m_ui.m_commandRight = m_map.m_panelBars[0].m_x1;
         m_ui.m_commandTop = m_map.m_panelBars[0].m_y0;
         m_ui.m_commandBottom = m_map.m_panelBars[0].m_y1;
-        float left = 0.0f;
-        float topDelta = 0.0f;
+        float left;
+        float topDelta;
         const char * text = m_idf.GetField(record, aLeft_0);
         if (text)
-            NavParseFloat(&left, text);
+            m_idf.NavParseFloat(&left, text);
         text = m_idf.GetField(record, aTopDelta);
         if (text)
-            NavParseFloat(&topDelta, text);
-        float leftPix = (float)((double)m_ui.m_width * left);
+            m_idf.NavParseFloat(&topDelta, text);
+        float leftPix = (float)m_ui.m_width * left;
+        m_ui.m_scrollTop = 1;
         m_ui.m_commandLeft = leftPix;
-        m_ui.m_commandRight = (float)((double)m_ui.m_width * 128.0 * 0.0009765625 + leftPix);
+        float rightWidth = (float)m_ui.m_width * 128.0f;
+        m_ui.m_commandRight = rightWidth * 0.0009765625f + leftPix;
         for (i = 0; i < 6; ++i)
         {
-            NAV_UI_ROW * row = &m_ui.m_rows[i];
-            double lh = (double)m_ui.m_commandLineHeight;
-            row->m_u0 = 0.0f;
-            row->m_v0 = 1.0f;
-            row->m_x0 = m_ui.m_commandLeft;
-            row->m_x1 = m_ui.m_commandRight;
-            row->m_y0 = (float)((lh * (double)i + topDelta) *
-                                (double)m_ui.m_uiScale +
-                                (double)m_map.m_panelBars[0].m_y1);
-            row->m_y1 = (float)((lh * (double)(i + 1) + topDelta) *
-                                (double)m_ui.m_uiScale +
-                                (double)m_map.m_panelBars[0].m_y1);
-            row->m_v0Next = (float)(((lh - 0.28999999) * (double)i + topDelta) *
-                                0.0078125);
-            row->m_v1 = (float)(((lh - 0.28999999) * (double)(i + 1) + topDelta) *
-                                0.0078125);
+            m_ui.m_rows[i].m_u0 = 0.0f;
+            m_ui.m_rows[i].m_v0 = 1.0f;
+            m_ui.m_rows[i].m_v0Next = (((float)m_ui.m_commandLineHeight - 0.28999999f) *
+                                       (float)i + topDelta) * 0.0078125f;
+            m_ui.m_rows[i].m_v1 = (((float)m_ui.m_commandLineHeight - 0.28999999f) *
+                                   (float)(i + 1) + topDelta) * 0.0078125f;
+            m_ui.m_rows[i].m_x0 = m_ui.m_commandLeft;
+            m_ui.m_rows[i].m_x1 = m_ui.m_commandRight;
+            m_ui.m_rows[i].m_y0 = ((float)m_ui.m_commandLineHeight * (float)i + topDelta) *
+                                  m_ui.m_uiScale + m_map.m_panelBars[0].m_y1;
+            m_ui.m_rows[i].m_y1 = ((float)m_ui.m_commandLineHeight * (float)(i + 1) + topDelta) *
+                                  m_ui.m_uiScale + m_map.m_panelBars[0].m_y1;
         }
     }
     {
@@ -471,11 +457,11 @@ dword NAVIGATOR::Init(void * api)
         m_ui.m_mainButtonU1 = 1.0f;
         m_ui.m_mainButtonV1 = 0.0f;
         m_ui.m_mainButtonV0 = 1.0f;
-        float left = 0.0f;
+        float left;
         const char * value = m_idf.GetField(record, aLeft_1);
         if (value)
-            NavParseFloat(&left, value);
-        float leftPix = (float)((double)m_ui.m_width * left);
+            m_idf.NavParseFloat(&left, value);
+        float leftPix = (float)m_ui.m_width * left;
         m_ui.m_mainButtonX0 = m_map.m_panelBars[0].m_x0;
         m_ui.m_mainButtonX1 = m_map.m_panelBars[0].m_x1;
         m_ui.m_mainButtonY0 = m_map.m_panelBars[0].m_y0;
@@ -483,78 +469,79 @@ dword NAVIGATOR::Init(void * api)
         m_ui.m_mainButtonX0 = leftPix;
         value = m_idf.GetField(record, aRight_0);
         if (value)
-            NavParseFloat(&left, value);
-        m_ui.m_mainButtonX1 = (float)((double)m_ui.m_width * left);
-        m_ui.m_zoomInX0 = 0.0f;
-        m_ui.m_zoomInX1 = 0.0f;
-        m_ui.m_zoomInY1 = 0.0f;
-        m_ui.m_zoomInY0 = 0.0f;
-        m_ui.m_zoomOutX0 = 0.0f;
-        m_ui.m_zoomOutX1 = 0.0f;
-        m_ui.m_zoomOutY1 = 0.0f;
-        m_ui.m_zoomOutY0 = 0.0f;
+            m_idf.NavParseFloat(&left, value);
+        m_ui.m_mainButtonX1 = (float)m_ui.m_width * left;
     }
     {
+        NAV_ZOOM_RECT * zoomIn = &m_ui.m_zoomIn;
+        NAV_ZOOM_RECT * zoomOut = &m_ui.m_zoomOut;
+        zoomIn->m_x0 = 0.0f;
+        zoomIn->m_x1 = 0.0f;
+        zoomIn->m_y1 = 0.0f;
+        zoomIn->m_y0 = 0.0f;
+        zoomOut->m_x0 = 0.0f;
+        zoomOut->m_x1 = 0.0f;
+        zoomOut->m_y1 = 0.0f;
+        zoomOut->m_y0 = 0.0f;
         int record = m_idf.FindKey(aZoom);
-        float size = 0.0f;
+        float size;
         const char * value = m_idf.GetField(record, aSize);
         if (value)
-            NavParseFloat(&size, value);
-        float sizePix = (float)((double)m_ui.m_width * size);
-        m_ui.m_zoomInX1 = sizePix;
-        m_ui.m_zoomInY1 = sizePix;
-        m_ui.m_zoomOutX1 = sizePix;
-        m_ui.m_zoomOutY1 = sizePix;
-        float x = 0.0f;
-        float y = 0.0f;
+            m_idf.NavParseFloat(&size, value);
+        float sizePix = (float)m_ui.m_width * size;
+        zoomIn->m_x1 = sizePix;
+        zoomIn->m_y1 = sizePix;
+        zoomOut->m_x1 = sizePix;
+        zoomOut->m_y1 = sizePix;
         value = m_idf.GetField(record, aZoomIn);
         if (value)
         {
-            const char * rest = NavParseFloat(&x, value);
+            const char * rest = m_idf.NavParseFloat(&x, value);
             if (rest)
-                NavParseFloat(&y, rest);
+                m_idf.NavParseFloat(&y, rest);
         }
-        float xin = (float)((double)m_ui.m_width * x);
-        float yin = (float)((double)m_ui.m_height * y);
-        m_ui.m_zoomInX0 += xin;
-        m_ui.m_zoomInX1 += xin;
-        m_ui.m_zoomInY0 += yin;
-        m_ui.m_zoomInY1 += yin;
+        float yin = (float)m_ui.m_height * y;
+        float xin = (float)m_ui.m_width * x;
+        zoomIn->m_x0 += xin;
+        zoomIn->m_x1 += xin;
+        zoomIn->m_y0 += yin;
+        zoomIn->m_y1 += yin;
         value = m_idf.GetField(record, aZoomOut);
         if (value)
         {
-            const char * rest = NavParseFloat(&x, value);
+            const char * rest = m_idf.NavParseFloat(&x, value);
             if (rest)
-                NavParseFloat(&y, rest);
+                m_idf.NavParseFloat(&y, rest);
         }
-        float xo = (float)((double)m_ui.m_width * x);
-        float yo = (float)((double)m_ui.m_height * y);
-        m_ui.m_zoomOutX0 += xo;
-        m_ui.m_zoomOutX1 += xo;
-        m_ui.m_zoomOutY0 += yo;
-        m_ui.m_zoomOutY1 += yo;
+        float yo = (float)m_ui.m_height * y;
+        float xo = (float)m_ui.m_width * x;
+        zoomOut->m_x0 += xo;
+        zoomOut->m_x1 += xo;
+        zoomOut->m_y0 += yo;
+        zoomOut->m_y1 += yo;
     }
     {
+        NAV_CHARGE_POS * pos = &m_ui.m_chargePos;
         int record = m_idf.FindKey(aChargesQuant);
-        m_ui.m_chargePosX0 = 0.0f;
-        m_ui.m_chargePosX1 = 0.0f;
-        m_ui.m_chargePosY0 = 0.0f;
-        m_ui.m_chargePosY1 = 0.0f;
-        float x = 0.0f;
-        float y = 0.0f;
+        pos->m_x0 = 0.0f;
+        pos->m_x1 = 0.0f;
+        pos->m_y0 = 0.0f;
+        pos->m_y1 = 0.0f;
+        float x;
+        float y;
         const char * value = m_idf.GetField(record, aPos);
         if (value)
         {
-            const char * rest = NavParseFloat(&x, value);
+            const char * rest = m_idf.NavParseFloat(&x, value);
             if (rest)
-                NavParseFloat(&y, rest);
+                m_idf.NavParseFloat(&y, rest);
         }
-        float xp = (float)((double)m_ui.m_width * x);
-        float yp = (float)((double)m_ui.m_height * y);
-        m_ui.m_chargePosX0 = xp;
-        m_ui.m_chargePosX1 = xp;
-        m_ui.m_chargePosY1 = yp;
-        m_ui.m_chargePosY0 = yp;
+        float yp = (float)m_ui.m_height * y;
+        float xp = (float)m_ui.m_width * x;
+        pos->m_x0 += xp;
+        pos->m_x1 += xp;
+        pos->m_y1 += yp;
+        pos->m_y0 += yp;
     }
     m_idf.Close();
 

@@ -5,7 +5,7 @@
 #include "NAVIGATOR.h"
 #include "NAVIGATOR_data.h"
 
-const char * __stdcall NavParseInt(int * out, const char * text)
+const char * NAVIGATOR_IDF::NavParseInt(int * out, const char * text)
 {
     if (!text)
     {
@@ -40,7 +40,7 @@ const char * __stdcall NavParseInt(int * out, const char * text)
     return text + i + 1;
 }
 
-const char * __stdcall NavParseFloat(float * out, const char * text)
+const char * NAVIGATOR_IDF::NavParseFloat(float * out, const char * text)
 {
     if (!text)
     {

@@ -1,15 +1,52 @@
-# NAVIGATOR - twenty-eighth pass note (BuildPath), reccmp IN PROGRESS
+# NAVIGATOR - twenty-ninth pass note (Init), reccmp IN PROGRESS
 
 Status: **IN PROGRESS** (closure not yet at the requested 85-90% / 60%+ exact
 target). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 84.46%`, `Progress: 84.46%` (third pass was 77.61%)
+- `Accuracy: 84.75%`, `Progress: 84.75%` (third pass was 77.61%)
 - exact rows: 66 functions, 1 effective match (`UpdateModeText`), 6/6 vtables 100%, `6 functions aligned`
-- 23 module rows remain below 70% (listed individually below)
-- `.text` accepted/analysis parity: `0x12330` bytes on both sides
+- 22 module rows remain below 70% (listed individually below)
+- `.text` accepted/analysis parity: `0x122c0` bytes on both sides
   (reference `.text` `0x1260c`)
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
+
+## Twenty-ninth pass: `NAVIGATOR::Init` 55.84 -> 83.76%
+
+Functional identity was checked against live REA Ghidra pseudocode for
+`0x10001ad0` (evidence
+`ev_137170a288cd3fc85fa3134cb30ff380263eb338c6ca66ee9969f3040c2a5614`)
+and the IDA assembly at `ref/rea/ida/NAVIGATOR/asm/10001AD0.asm`. Real
+source/layout mismatches fixed without byte patching:
+
+1. Initial field writes: the early slot is `m_previousTargetId`, not
+   `m_map.m_showCompass`; added the missing `m_worldToMapScaleY` and
+   `m_ui.m_scrollTop = 1` initialisation.
+2. `NAV_DAMAGE_LAYOUT`/`NAV_DAMAGE_LEVEL`: corrected the field mapping into
+   three `NAV_DAMAGE_LEVEL` records (`left/right/top/bottom/alpha/uv`) and
+   split the zoom/charge position fields into `NAV_ZOOM_RECT` and
+   `NAV_CHARGE_POS` at the reference outer offsets.
+3. `NavParseInt`/`NavParseFloat` are `NAVIGATOR_IDF` member methods (call
+   sites pass `m_idf` in ECX), not `__stdcall` free functions; moved the
+   declarations/definitions and updated the catalogue symbols to
+   `?NavParseInt@NAVIGATOR_IDF@@QAEPBDPAHPBD@Z` and
+   `?NavParseFloat@NAVIGATOR_IDF@@QAEPBDPAMPBD@Z`.
+4. `Open()` result handling, IDF format-string symbols, target/panel/damage/
+   charge write order, and float-vs-double precision now follow the
+   reference. `left`/`right`/`dheight`/`d`/`value` and selected other locals
+   are intentionally left uninitialised where the reference has no zero
+   store; hoisting the `number[16]` and damage/zoom locals to function scope
+   matches the reference frame size `0x358`.
+5. The three annotation names for the shared folded base/Entity stubs stay on
+   the names present in the RTM PDB (`?Realize@Entity@@UAEKK@Z`,
+   `?Realize@NAVIGATOR_BASE@@UAEKK@Z`, `??_GNAVIGATOR_BASE@@UAEPAXI@Z`).
+
+Residue: remaining differences are stack-slot ordering, register allocation/
+pointer-base choices in the zoom/main-button/final sections, and loop/charge
+store ordering; no missing reference logic is known. `NAVIGATOR::Init` is
+**83.76%**; module measured **84.75% / 84.75%**, `.text` parity `0x122c0`,
+`datacmp` 362 variables / 0 issues, `verexp` empty, 6/6 vtables 100%,
+annotation lint and `ref_inventory --check-catalogue` clean.
 
 ## Twenty-eighth pass: `NAVIGATOR_MAP::BuildPath` 57.65 -> 100%
 
@@ -764,7 +801,7 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   `NAV_CLOCK::NAV_CLOCK` 79.0%, `InitMapTexture` 80.7% remained unchanged
   (>70%, source/register residue only).
 
-## Remaining rows below 70% (RTM, 23 rows)
+## Remaining rows below 70% (RTM, 22 rows)
 
 | Address | Row | Score | Concrete verification / residue |
 |---|---|---:|---|
@@ -790,7 +827,6 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 | 0x100037e0 | `NAVIGATOR::ProcessMessage` | 48.87 | All message cases (14/19/21/23/256-258/514/516/2004/2009/2020/2026-2028/2031-2034/3019-3020), calls, payloads and returns present. Reference has a larger stack local area (two IDF objects and locals) and different source order; frame remains 8 bytes short and body layout differs. Unresolved. |
 | 0x10008e20 | `NAVIGATOR::UpdateGame` | 48.32 | Calls/constants/events/ship/camera/boarding blocks present; expression/precision/source-order differences remain. Unresolved. |
 | 0x100048e0 | `NAVIGATOR::Realize` | 55.60 | All target scan/fort/zoom/nearest/boarding/status/UpdateTargets/waypoint blocks present; first-pass expression/order differences. Unresolved. |
-| 0x10001ad0 | `NAVIGATOR::Init` | 55.84 | Services/keytable/world load/state/texture/font/panel/command setup calls and fields present; stack/local/float form differs. Unresolved. |
 
 ## Above-70 residues worth noting
 
@@ -821,6 +857,7 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   `NAVIGATOR::CheckTargets` **100%** (twenty-sixth pass);
   `NAVIGATOR::UpdateCompass` **78.34%** (twenty-seventh pass, stack-slot/register residue);
   `NAVIGATOR_MAP::BuildPath` **100%** (twenty-eighth pass);
+  `NAVIGATOR::Init` **83.76%** (twenty-ninth pass, stack-slot/register residue);
   `NAVIGATOR::LoadMap` **98.11%** (nineteenth pass, compiler-tie residue).
 
 ## ReduceMip investigation (source-form / loop-optimizer residue)

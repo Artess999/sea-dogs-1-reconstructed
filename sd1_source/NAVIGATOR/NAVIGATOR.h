@@ -199,6 +199,8 @@ public:
     int   FindRecord(const char * field, const char * value);
     const char * GetField(int index, const char * field);
     int   FindKey(const char * key);
+    const char * NavParseInt(int * out, const char * text);
+    const char * NavParseFloat(float * out, const char * text);
 
     dword m_header0;              // +0x004
     int   m_recordCount;          // +0x008
@@ -469,6 +471,22 @@ struct NAV_CHARGE_BAR
     float m_v1;         // +0x1C
 };
 
+struct NAV_ZOOM_RECT
+{
+    float m_x0;         // +0x00
+    float m_x1;         // +0x04
+    float m_y1;         // +0x08
+    float m_y0;         // +0x0C
+};
+
+struct NAV_CHARGE_POS
+{
+    float m_x0;         // +0x00
+    float m_x1;         // +0x04
+    float m_y0;         // +0x08
+    float m_y1;         // +0x0C
+};
+
 struct NAV_UI_ROW
 {
     float m_x0;         // +0x00
@@ -499,34 +517,23 @@ struct NAV_SKY_EVENT
     int   m_extra;              // +0xE4
 };
 
+struct NAV_DAMAGE_LEVEL
+{
+    float m_left;               // +0x00
+    float m_right;              // +0x04
+    float m_top;                // +0x08
+    float m_bottom;             // +0x0C
+    float m_alphaLeft;          // +0x10
+    float m_alphaRight;         // +0x14
+    float m_uvLeft;             // +0x18
+    float m_uvRight;            // +0x1C
+};
+
 struct NAV_DAMAGE_LAYOUT
 {
     float m_unused0;            // +0x00
     float m_unused1;            // +0x04
-    float m_bar0Left;           // +0x08
-    float m_bar0Right;          // +0x0C
-    float m_bar0Top;            // +0x10
-    float m_bar0Bottom;         // +0x14
-    float m_bar0AlphaLeft;      // +0x18
-    float m_bar0AlphaRight;     // +0x1C
-    float m_bar0UVLeft;         // +0x20
-    float m_bar0UVRight;        // +0x24
-    float m_bar1Top;            // +0x28
-    float m_bar1Bottom;         // +0x2C
-    float m_unused2;            // +0x30
-    float m_unused3;            // +0x34
-    float m_bar1UVLeft;         // +0x38
-    float m_bar1UVRight;        // +0x3C
-    float m_bar2Top;            // +0x40
-    float m_bar2Bottom;         // +0x44
-    float m_bar2Left;           // +0x48
-    float m_bar2Right;          // +0x4C
-    float m_bar2UVLeft;         // +0x50
-    float m_bar2UVRight;        // +0x54
-    float m_bar2AlphaLeft;      // +0x58
-    float m_bar2AlphaRight;     // +0x5C
-    float m_unused4;            // +0x60
-    float m_unused5;            // +0x64
+    NAV_DAMAGE_LEVEL m_levels[3]; // +0x08 .. +0x67
     int   m_extraInt0;          // +0x68
     int   m_extraInt1;          // +0x6C
     int   m_extraInt2;          // +0x70
@@ -817,21 +824,12 @@ public:
     int m_showLabels; // outer 0x07F3B8 rel +0x01220
     int m_interfaceActive; // outer 0x07F3BC rel +0x01224
     float m_zoom; // outer 0x07F3C0 rel +0x01228
-    float m_zoomInX0; // outer 0x07F3C4 rel +0x0122C
-    float m_zoomInX1; // outer 0x07F3C8 rel +0x01230
-    float m_zoomInY1; // outer 0x07F3CC rel +0x01234
-    float m_zoomInY0; // outer 0x07F3D0 rel +0x01238
-    float m_zoomOutX0; // outer 0x07F3D4 rel +0x0123C
-    float m_zoomOutX1; // outer 0x07F3D8 rel +0x01240
-    float m_zoomOutY1; // outer 0x07F3DC rel +0x01244
-    float m_zoomOutY0; // outer 0x07F3E0 rel +0x01248
+    NAV_ZOOM_RECT m_zoomIn; // outer 0x07F3C4 rel +0x0122C
+    NAV_ZOOM_RECT m_zoomOut; // outer 0x07F3D4 rel +0x0123C
     int m_zoomOutHeld; // outer 0x07F3E4 rel +0x0124C
     int m_zoomInHeld; // outer 0x07F3E8 rel +0x01250
     int m_ammoCounts[4]; // outer 0x07F3EC .. 0x07F3FB (cannonballs/grapes/knippels/bombs)
-    float m_chargePosX0; // outer 0x07F3FC rel +0x01264
-    float m_chargePosX1; // outer 0x07F400 rel +0x01268
-    float m_chargePosY0; // outer 0x07F404 rel +0x0126C
-    float m_chargePosY1; // outer 0x07F408 rel +0x01270
+    NAV_CHARGE_POS m_chargePos; // outer 0x07F3FC rel +0x01264
     NAVIGATOR_SHIP_DATA *m_currentShip; // outer 0x07F40C rel +0x01274
     NAVIGATOR_SHIP_DATA *m_selectedTargetShip; // outer 0x07F410 rel +0x01278
     float m_compassScale; // outer 0x07F414 rel +0x0127C
@@ -1059,10 +1057,6 @@ public:
     NAVIGATOR_MAP m_map;              // +0x66708
     NAVIGATOR_UI m_ui;                // +0x7E198
 };
-
-// Helpers compiled into the module object sequence.
-const char * __stdcall NavParseInt(int * out, const char * text);
-const char * __stdcall NavParseFloat(float * out, const char * text);
 
 // Module globals shared by the drawing code.
 extern int g_babaTopTexture;     // ref 0x10016F2C
