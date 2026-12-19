@@ -216,17 +216,17 @@ int CORE_PLAYER::RemoveChild(CORE_PLAYER * child)
     return 0;
 }
 
-void * CORE_PLAYER::SaveToBuffer(dword * size)
+CORE_PLAYER_SAVE * CORE_PLAYER::SaveToBuffer(dword * size)
 {
     return SaveRecord(size);
 }
 
-int CORE_PLAYER::LoadFromBuffer(dword * size)
+int CORE_PLAYER::LoadFromBuffer(CORE_PLAYER_SAVE * buffer)
 {
-    return LoadRecord(size);
+    return LoadRecord(buffer);
 }
 
-void * CORE_PLAYER::SaveRecord(dword * size)
+CORE_PLAYER_SAVE * CORE_PLAYER::SaveRecord(dword * size)
 {
     if (!size)
         return 0;
@@ -237,42 +237,41 @@ void * CORE_PLAYER::SaveRecord(dword * size)
     rec->state = m_state;
     rec->parent = m_parent;
     *size = 2384;
-    memcpy(rec->children, m_children, 0x20);
+    memcpy(rec->children, m_children, sizeof(rec->children));
     memcpy(rec->unk_14C, m_unk_14C, 0x2C);
-    memcpy(&rec->profile, &m_profile, 0x338);
-    memcpy(rec->unk_4B0, m_unk_4B0, 0x24);
-    memcpy(&rec->ship, &m_ship, 0x2F0);
-    memcpy(rec->unk_7C4, m_unk_7C4, 0x28);
-    memcpy(rec->unk_7EC, m_unk_7EC, 0x50);
-    memcpy(rec->date, &m_date.m_unk_34, 0x18);
-    memcpy(&rec->block, &m_block, 0x200);
+    memcpy(&rec->profile, &m_profile, sizeof(rec->profile));
+    memcpy(rec->unk_4B0, m_unk_4B0, sizeof(rec->unk_4B0));
+    memcpy(&rec->ship, &m_ship, sizeof(rec->ship));
+    memcpy(rec->unk_7C4, m_unk_7C4, sizeof(rec->unk_7C4));
+    memcpy(rec->unk_7EC, m_unk_7EC, sizeof(rec->unk_7EC));
+    memcpy(rec->date, &m_date.m_unk_34, sizeof(rec->date));
+    memcpy(&rec->block, &m_block, sizeof(rec->block));
     rec->slot = m_slot;
-    memcpy(rec->slots, m_slots, 0x1C - 4);
+    memcpy(rec->slots, m_slots, sizeof(m_slots));
     return rec;
 }
 
-int CORE_PLAYER::LoadRecord(dword * buffer)
+int CORE_PLAYER::LoadRecord(CORE_PLAYER_SAVE * rec)
 {
-    if (!buffer)
+    if (!rec)
         return -1;
-    if (*buffer != 2384)
+    if (rec->size != 2384)
         return -1;
-    CORE_PLAYER_SAVE * rec = (CORE_PLAYER_SAVE *)buffer;
     m_state = rec->state;
-    memcpy(m_children, rec->children, 0x20);
+    memcpy(m_children, rec->children, sizeof(m_children));
     m_parent = rec->parent;
     memcpy(m_unk_14C, rec->unk_14C, 0x24);
     m_unk_14C[9] = rec->unk_14C[9];
     m_unk_14C[10] = rec->unk_14C[10];
-    memcpy(&m_profile, &rec->profile, 0x338);
-    memcpy(m_unk_4B0, rec->unk_4B0, 0x24);
-    memcpy(&m_ship, &rec->ship, 0x2F0);
-    memcpy(m_unk_7C4, rec->unk_7C4, 0x28);
-    memcpy(m_unk_7EC, rec->unk_7EC, 0x50);
-    memcpy(&m_date.m_unk_34, rec->date, 0x18);
-    memcpy(&m_block, &rec->block, 0x200);
+    memcpy(&m_profile, &rec->profile, sizeof(m_profile));
+    memcpy(m_unk_4B0, rec->unk_4B0, sizeof(m_unk_4B0));
+    memcpy(&m_ship, &rec->ship, sizeof(m_ship));
+    memcpy(m_unk_7C4, rec->unk_7C4, sizeof(m_unk_7C4));
+    memcpy(m_unk_7EC, rec->unk_7EC, sizeof(m_unk_7EC));
+    memcpy(&m_date.m_unk_34, rec->date, sizeof(rec->date));
+    memcpy(&m_block, &rec->block, sizeof(m_block));
     m_slot = rec->slot;
-    memcpy(m_slots, rec->slots, 0x1C - 4);
+    memcpy(m_slots, rec->slots, sizeof(m_slots));
 
     int v11 = 3000;
     int v7 = 3000;
@@ -395,16 +394,14 @@ int CORE_PLAYER::SetChildSlot(CORE_PLAYER * other)
     {
         int v5 = 0;
         CORE_PLAYER ** v6 = m_slots;
-        for (; *v6 != v4; ++v6)
+        while (v5 < 6 && *v6 != v4)
         {
+            ++v6;
             ++v5;
-            if (v5 >= 6)
-                goto LABEL_11;
         }
-        if (v5 >= 0)
+        if (v5 < 6)
             m_slots[v5] = 0;
     }
-LABEL_11:
     m_slots[v3] = other;
     other->m_profile.location.type = 0;
     return 0;
@@ -415,7 +412,7 @@ int CORE_PLAYER::RemoveChildSlot(CORE_PLAYER * other)
     if (!other)
         return 3;
     int idx = 0;
-    while (idx < 6 && (dword)m_slots[idx] != (dword)other)
+    while (idx < 6 && m_slots[idx] != other)
         ++idx;
     if (idx >= 6)
         return -1;
@@ -426,7 +423,7 @@ int CORE_PLAYER::RemoveChildSlot(CORE_PLAYER * other)
 int CORE_PLAYER::FindChildSlot(CORE_PLAYER * other)
 {
     int idx = 0;
-    while (idx < 6 && (dword)m_slots[idx] != (dword)other)
+    while (idx < 6 && m_slots[idx] != other)
         ++idx;
     if (idx >= 6)
         return -1;

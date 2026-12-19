@@ -10,6 +10,10 @@
 #include "message.h"
 #include "vapi.h"
 
+class LOG;
+class CORE_PLAYER;
+struct CORE_PLAYER_SAVE;
+
 struct CORE_ENV
 {
     byte unk_000[0x74];      // +0x000
@@ -101,7 +105,7 @@ public:
     virtual int s63(int a);
     virtual void s64();
     virtual void s65(int handle);
-    virtual int s66(int a, const char * fmt, ...);
+    virtual int s66();
     virtual void s67();
     virtual int s68(void * data);
     virtual void s69();
@@ -116,173 +120,48 @@ public:
     virtual int s78(int a);
 };
 
-class CORE_PLAYER;
-class CORE_FAKE_BASE66
+union CORE_S42_SLOT
 {
-public:
-    virtual void d00();
-    virtual void d01();
-    virtual void d02();
-    virtual void d03();
-    virtual void d04();
-    virtual void d05();
-    virtual void d06();
-    virtual void d07();
-    virtual void d08();
-    virtual void d09();
-    virtual void d10();
-    virtual void d11();
-    virtual void d12();
-    virtual void d13();
-    virtual void d14();
-    virtual void d15();
-    virtual void d16();
-    virtual void d17();
-    virtual void d18();
-    virtual void d19();
-    virtual void d20();
-    virtual void d21();
-    virtual void d22();
-    virtual void d23();
-    virtual void d24();
-    virtual void d25();
-    virtual void d26();
-    virtual void d27();
-    virtual void d28();
-    virtual void d29();
-    virtual void d30();
-    virtual void d31();
-    virtual void d32();
-    virtual void d33();
-    virtual void d34();
-    virtual void d35();
-    virtual void d36();
-    virtual void d37();
-    virtual void d38();
-    virtual void d39();
-    virtual void d40();
-    virtual void d41();
-    virtual void d42();
-    virtual void d43();
-    virtual void d44();
-    virtual void d45();
-    virtual void d46();
-    virtual void d47();
-    virtual void d48();
-    virtual void d49();
-    virtual void d50();
-    virtual void d51();
-    virtual void d52();
-    virtual void d53();
-    virtual void d54();
-    virtual void d55();
-    virtual void d56();
-    virtual void d57();
-    virtual void d58();
-    virtual void d59();
-    virtual void d60();
-    virtual void d61();
-    virtual void d62();
-    virtual void d63();
-    virtual void d64();
-    virtual void d65();
+    int (__fastcall *f2)(CORE_API * self, const char * a, const char * a_stack, int b);
+    int (__fastcall *f6)(CORE_API * self, const char * a, const char * a_stack,
+                         int b, int c, const char * d, int e, const char * f);
 };
 
-class CORE_S66_2 : public CORE_FAKE_BASE66
+union CORE_S66_SLOT
 {
-public:
-    virtual int s66(int a, int b);
+    int (__fastcall *f2)(CORE_API * self, int a, int a_stack, int b);
+    int (__fastcall *f3)(CORE_API * self, int a, int a_stack,
+                         const char * b, int c);
+    int (__fastcall *f3p)(CORE_API * self, int a, int a_stack,
+                          const char * b, CORE_PLAYER * c);
+    int (__fastcall *f4)(CORE_API * self, int a, int a_stack,
+                         const char * b, int c, void * d);
+    int (__fastcall *f7)(CORE_API * self, int a, int a_stack,
+                         const char * b, int c, int d, void * e, int f, void * g);
 };
 
-class CORE_S66_3 : public CORE_FAKE_BASE66
+struct CORE_API_VTABLE
 {
-public:
-    virtual int s66(int a, const char * b, int c);
+    void * slots_00[0xA8 / 4];              // +0x000 .. +0x0A7
+    CORE_S42_SLOT s42;                      // +0x0A8
+    void * slots_AC[(0x108 - 0xAC) / 4];    // +0x0AC .. +0x107
+    CORE_S66_SLOT s66;                      // +0x108
 };
 
-class CORE_S66_3P : public CORE_FAKE_BASE66
+struct CORE_API_OBJECT
 {
-public:
-    virtual int s66(int a, const char * b, CORE_PLAYER * c);
+    CORE_API_VTABLE * table;                // +0x000
 };
 
-class CORE_S66_4 : public CORE_FAKE_BASE66
-{
-public:
-    virtual int s66(int a, const char * b, int c, void * d);
-};
-
-class CORE_S66_7 : public CORE_FAKE_BASE66
-{
-public:
-    virtual int s66(int a, const char * b, int c, int d, void * e, int f, void * g);
-};
-
-class CORE_FAKE_BASE42
-{
-public:
-    virtual void e00();
-    virtual void e01();
-    virtual void e02();
-    virtual void e03();
-    virtual void e04();
-    virtual void e05();
-    virtual void e06();
-    virtual void e07();
-    virtual void e08();
-    virtual void e09();
-    virtual void e10();
-    virtual void e11();
-    virtual void e12();
-    virtual void e13();
-    virtual void e14();
-    virtual void e15();
-    virtual void e16();
-    virtual void e17();
-    virtual void e18();
-    virtual void e19();
-    virtual void e20();
-    virtual void e21();
-    virtual void e22();
-    virtual void e23();
-    virtual void e24();
-    virtual void e25();
-    virtual void e26();
-    virtual void e27();
-    virtual void e28();
-    virtual void e29();
-    virtual void e30();
-    virtual void e31();
-    virtual void e32();
-    virtual void e33();
-    virtual void e34();
-    virtual void e35();
-    virtual void e36();
-    virtual void e37();
-    virtual void e38();
-    virtual void e39();
-    virtual void e40();
-    virtual void e41();
-};
-
-class CORE_S42_6 : public CORE_FAKE_BASE42
-{
-public:
-    virtual int s42(const char * a, int b, int c, const char * d, int e, const char * f);
-};
-
-// Non-virtual thunks used to isolate the variable-argument virtual API calls.
-// The real API methods use caller-clean varargs, which VC6 cannot declare for a
-// thiscall member; the thunks restore the stack on return.
-struct CORE_API_CALL
-{
-    int S66_2(int a, int b);
-    int S66_3(int a, const char * b, int c);
-    int S66_3P(int a, const char * b, CORE_PLAYER * c);
-    int S66_4(int a, const char * b, int c, void * d);
-    int S66_7(int a, const char * b, int c, int d, void * e, int f, void * g);
-    int S42_6(const char * a, int b, int c, const char * d, int e, const char * f);
-};
+// The two printf-style interface slots pass their receiver in ECX and clean
+// their stack arguments with caller cleanup, which VC6 cannot express as a
+// variadic thiscall member.  These typed helpers are the only call boundary.
+int CORE_ApiS66_2(CORE_API * api, int a, int b);
+int CORE_ApiS66_3(CORE_API * api, int a, const char * b, int c);
+int CORE_ApiS66_3P(CORE_API * api, int a, const char * b, CORE_PLAYER * c);
+int CORE_ApiS66_4(CORE_API * api, int a, const char * b, int c, void * d);
+int CORE_ApiS66_7(CORE_API * api, int a, const char * b, int c, int d, void * e, int f, void * g);
+int CORE_ApiS42_6(CORE_API * api, const char * a, int b, int c, const char * d, int e, const char * f);
 
 class CORE_SERVICE1
 {
@@ -519,6 +398,12 @@ struct CORE_SHIP_DATA
     int field_2EC;           // +0x2EC (player+0x7C0)
 };
 
+struct CORE_PLAYER_HEADER
+{
+    CORE_PLAYER * pointer;   // +0x00
+    char name[32];           // +0x04
+};
+
 struct CORE_PLAYER_BLOCK
 {
     int unk_000[9];          // +0x000
@@ -597,10 +482,10 @@ public:
     int FindChild(CORE_PLAYER * child);
     int AddChild(CORE_PLAYER * child);
     int RemoveChild(CORE_PLAYER * child);
-    void * SaveToBuffer(dword * size);
-    int LoadFromBuffer(dword * size);
-    void * SaveRecord(dword * size);
-    int LoadRecord(dword * buffer);
+    CORE_PLAYER_SAVE * SaveToBuffer(dword * size);
+    int LoadFromBuffer(CORE_PLAYER_SAVE * buffer);
+    CORE_PLAYER_SAVE * SaveRecord(dword * size);
+    int LoadRecord(CORE_PLAYER_SAVE * buffer);
     int AdvanceTime(int delta);
     int SetChildSlot(CORE_PLAYER * other);
     int RemoveChildSlot(CORE_PLAYER * other);
@@ -656,7 +541,9 @@ public:
     dword m_recUnk0;         // +0x00C
     dword m_recLength;       // +0x010
     void * m_recData;        // +0x014
-    char m_recName[256];     // +0x018 .. +0x117
+    char m_recName[0x40];    // +0x018 .. +0x057
+    char m_recCommand[0x40]; // +0x058 .. +0x097
+    char m_recNext[0x80];    // +0x098 .. +0x117
     int m_currentRecord;     // +0x118
     char m_basePath[260];    // +0x11C
     char m_fileName[260];    // +0x220
@@ -740,7 +627,7 @@ extern dword g_flagBlock[5];
 #define dword_1001F680 g_flagBlock[4]
 extern char g_goodsNames[128][32];
 extern char g_itemNames[128][32];
-extern dword dword_1002050C;
+extern LOG * dword_1002050C;
 extern char ExistingFileName[256];
 extern char NewFileName[260];
 struct CORE_NATION_RECORD
@@ -758,7 +645,15 @@ extern CORE_NATION_TABLE g_nationTable;
 #define dword_10022FA8 g_nationTable.count
 #define g_nations g_nationTable.nations
 
-#define CORE_ApiDispatch(api) ((CORE_DISPATCH_OBJECT *)(api))
+inline CORE_DISPATCH_TABLE * CORE_ApiDispatch(CORE_API * api)
+{
+    return reinterpret_cast<CORE_DISPATCH_OBJECT *>(api)->table;
+}
+
+inline CORE_API_VTABLE * CORE_ApiTable(CORE_API * api)
+{
+    return reinterpret_cast<CORE_API_OBJECT *>(api)->table;
+}
 
 // ---------------------------------------------------------------------------
 // LCORE: main game logic entity (vtable 0x100172F8, size 0x998).
@@ -768,9 +663,14 @@ struct CORE_PACKET
     dword field0;            // +0x00
     dword command;           // +0x04
     dword field2;            // +0x08
-    dword field3;            // +0x0C
+    CORE_PLAYER * field3;    // +0x0C
     dword argument;          // +0x10
-    byte  data[1];           // +0x14
+    union
+    {
+        byte data[1];        // +0x14
+        CORE_PLAYER * player;
+        CORE_LOCATION location;
+    };
 };
 
 struct CORE_UI_NODE;

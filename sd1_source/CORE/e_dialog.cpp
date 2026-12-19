@@ -85,20 +85,19 @@ int CORE_DIALOG::Load(const char * fileName)
 int CORE_DIALOG::Parse(char * nodeName)
 {
     const char * wanted = nodeName;
-    char * out = 0;
     int pos = -1;
     do
     {
-        pos = FindTag(pos + 1, 'N', &out);
+        pos = FindTag(pos + 1, 'N', &nodeName);
         if (pos < 0)
             return 0;
     }
-    while (_strcmpi(wanted, out));
+    while (_strcmpi(wanted, nodeName));
 
-    m_currentName = out;
+    m_currentName = nodeName;
     m_currentOffset = pos;
-    if (FindTag(pos, 'T', &out) >= 0)
-        m_currentValue = out;
+    if (FindTag(pos, 'T', &nodeName) >= 0)
+        m_currentValue = nodeName;
     else
         m_currentValue = 0;
     m_linkCount = 0;
@@ -110,7 +109,7 @@ int CORE_DIALOG::Parse(char * nodeName)
             return 1;
         for (;;)
         {
-            pos = FindTag(start, '*', &out);
+            pos = FindTag(start, '*', &nodeName);
             if (pos < 0)
                 return 1;
             char c = m_origData[pos + 1];
@@ -120,11 +119,10 @@ int CORE_DIALOG::Parse(char * nodeName)
                     return 1;
                 if (FindLinkAt(pos))
                 {
-                    int idx = m_linkCount;
-                    m_links[idx].name = out;
-                    m_links[idx].offset = pos;
-                    if (FindNextAttribute(pos + 1, &out) >= 0)
-                        m_links[idx].value = out;
+                    m_links[m_linkCount].name = nodeName;
+                    m_links[m_linkCount].offset = pos;
+                    if (FindNextAttribute(pos + 1, &nodeName) >= 0)
+                        m_links[m_linkCount].value = nodeName;
                     ++m_linkCount;
                 }
                 break;
@@ -157,56 +155,27 @@ int CORE_DIALOG::FindLinkAt(int offset)
             ++commas;
         if (commas == 2)
             break;
-        if (c == '>')
-            return 0;
-        ++offset;
-        if (offset >= limit)
-            return 0;
+        if (c != '>' && ++offset < limit)
+            continue;
+        return 0;
     }
     return m_origData[offset + 1] == '1';
-}
-
-int CORE_DIALOG::FindNextAttribute(int start, char ** out)
-{
-    if (m_origData)
-    {
-        int pos = start;
-        if (start >= 0)
-        {
-            do
-            {
-                int result = FindTag(pos, '*', out);
-                if (result < 0)
-                    break;
-                char c = m_origData[result + 1];
-                if (c == 'T')
-                    return result;
-                if (c == 'N' || c == 'L')
-                    break;
-                pos = result + 1;
-                if (pos < 0)
-                    break;
-            }
-            while (pos <= (int)m_dataSize);
-        }
-    }
-    return -1;
 }
 
 int CORE_DIALOG::FindTag(int start, char tag, char ** out)
 {
     int v4 = start;
     int v6 = 0;
-    if (start < 0)
+    int v16 = -1;
+    if (v4 < 0)
         return -1;
     int v7 = (int)m_dataSize;
     int v15 = v7;
-    if (start >= v7)
+    if (v4 >= v7)
         return -1;
     char * v8 = m_origData;
     if (!v8)
         return -1;
-    int v16 = -1;
     int star = (tag == '*');
     for (;;)
     {
@@ -216,48 +185,19 @@ int CORE_DIALOG::FindTag(int start, char tag, char ** out)
         {
             if (v4 >= v15 - 1)
                 return -1;
-            int v9;
-            char * p = v8 + v4 + 2;
             if (star)
             {
                 v6 = 1;
                 v16 = v4;
+                char * p = v8 + v4 + 2;
+                int v9;
                 if (p)
                 {
                     int i = 0;
                     for (;;)
                     {
-                        char ch = p[i];
-                        int j = 0;
-                        while (ch != g_idfDelims[j])
-                        {
-                            if (++j >= 4)
-                                break;
-                        }
-                        if (j >= 4)
-                            break;
-                        ++i;
-                    }
-                    v9 = i;
-                }
-                else
-                {
-                    v9 = 0;
-                }
-            }
-            else
-            {
-                if (v8[v4 + 1] != tag)
-                    goto next;
-                v6 = 1;
-                v16 = v4;
-                if (p)
-                {
-                    int i = 0;
-                    for (;;)
-                    {
-                        int j = 0;
-                        for (; j < 4; ++j)
+                        int j;
+                        for (j = 0; j < 4; ++j)
                         {
                             if (p[i] == g_idfDelims[j])
                                 break;
@@ -272,11 +212,40 @@ int CORE_DIALOG::FindTag(int start, char tag, char ** out)
                 {
                     v9 = 0;
                 }
+                v4 += v9 + 2;
+                *out = m_editData + v4;
             }
-            v4 += v9 + 2;
-            *out = m_editData + v4;
+            else if (v8[v4 + 1] == tag)
+            {
+                v6 = 1;
+                v16 = v4;
+                char * p = v8 + v4 + 2;
+                int v9;
+                if (p)
+                {
+                    int i = 0;
+                    for (;;)
+                    {
+                        int j;
+                        for (j = 0; j < 4; ++j)
+                        {
+                            if (p[i] == g_idfDelims[j])
+                                break;
+                        }
+                        if (j >= 4)
+                            break;
+                        ++i;
+                    }
+                    v9 = i;
+                }
+                else
+                {
+                    v9 = 0;
+                }
+                v4 += v9 + 2;
+                *out = m_editData + v4;
+            }
         }
-    next:
         ++v4;
         if (v4 >= v15)
             return -1;
@@ -290,6 +259,7 @@ int CORE_DIALOG::SetState(char * pathName, const char * nodeName, int state)
     if (!Parse(pathName))
         return 0;
     int start = m_currentOffset;
+    char * linkName;
     for (;;)
     {
         int scan = start + 1;
@@ -297,7 +267,6 @@ int CORE_DIALOG::SetState(char * pathName, const char * nodeName, int state)
             return 1;
         for (;;)
         {
-            char * linkName = 0;
             int pos = FindTag(scan, '*', &linkName);
             if (pos < 0)
                 return 1;

@@ -7,29 +7,37 @@ static bool ParseQuotedValue(char ** cursor, int * remain, char * out)
     if (*v11 != '"')
     {
         char v12 = *v11;
+        bool found = false;
         while (v12)
         {
             v12 = v11[++v13];
             if (v12 == '"')
-                goto found1;
+            {
+                found = true;
+                break;
+            }
         }
-        return false;
+        if (!found)
+            return false;
     }
-found1:
     int v14 = v13 + 1;
     char * v16 = &v11[v14];
     if (*v16 != '"')
     {
         char v15 = *v16;
+        bool found = false;
         while (v15)
         {
             v15 = v11[++v14];
             if (v15 == '"')
-                goto found2;
+            {
+                found = true;
+                break;
+            }
         }
-        return false;
+        if (!found)
+            return false;
     }
-found2:
     v11[v14] = 0;
     *cursor = &v11[v14 + 1];
     strcpy(out, v16);

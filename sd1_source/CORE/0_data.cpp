@@ -948,7 +948,7 @@ char g_eventText[27][128];
 dword g_flagBlock[5];
 char g_goodsNames[128][32];
 char g_itemNames[128][32];
-dword dword_1002050C;
+LOG * dword_1002050C;
 char ExistingFileName[256];
 char NewFileName[260];
 CORE_NATION_TABLE g_nationTable;

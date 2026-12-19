@@ -38,7 +38,7 @@
 // FUNCTION: CORE 0x10003c60 SYMBOL
 // ?Execute@Entity@@UAEKK@Z
 // FUNCTION: CORE 0x10003c70 SYMBOL
-// ?CreateState@Entity@@UAEKKK@Z
+// ?f4@Entity@@UAEKKK@Z
 // FUNCTION: CORE 0x10003c80 SYMBOL
 // ?f5@Entity@@UAEKKKK@Z
 // FUNCTION: CORE 0x10003c90 SYMBOL
@@ -194,15 +194,15 @@
 // FUNCTION: CORE 0x1000e390 SYMBOL
 // ?RemoveChild@CORE_PLAYER@@QAEHPAV1@@Z
 // FUNCTION: CORE 0x1000e3f0 SYMBOL
-// ?SaveToBuffer@CORE_PLAYER@@QAEPAXPAK@Z
+// ?SaveToBuffer@CORE_PLAYER@@QAEPAUCORE_PLAYER_SAVE@@PAK@Z
 // FUNCTION: CORE 0x1000e400 SYMBOL
-// ?LoadFromBuffer@CORE_PLAYER@@QAEHPAK@Z
+// ?LoadFromBuffer@CORE_PLAYER@@QAEHPAUCORE_PLAYER_SAVE@@@Z
 // FUNCTION: CORE 0x1000e410 SYMBOL
 // ?AdvanceTime@CORE_PLAYER@@QAEHH@Z
 // FUNCTION: CORE 0x1000e570 SYMBOL
-// ?SaveRecord@CORE_PLAYER@@QAEPAXPAK@Z
+// ?SaveRecord@CORE_PLAYER@@QAEPAUCORE_PLAYER_SAVE@@PAK@Z
 // FUNCTION: CORE 0x1000e6a0 SYMBOL
-// ?LoadRecord@CORE_PLAYER@@QAEHPAK@Z
+// ?LoadRecord@CORE_PLAYER@@QAEHPAUCORE_PLAYER_SAVE@@@Z
 // FUNCTION: CORE 0x1000e810 SYMBOL
 // ?SetChildSlot@CORE_PLAYER@@QAEHPAV1@@Z
 // FUNCTION: CORE 0x1000e890 SYMBOL
@@ -1415,7 +1415,7 @@ dword g_flagBlock[5];
 // GLOBAL: CORE 0x1001f684
 char g_eventText[27][128];
 // GLOBAL: CORE 0x1002050c
-dword dword_1002050C;
+LOG * dword_1002050C;
 // GLOBAL: CORE 0x10020510
 char ExistingFileName[256];
 // GLOBAL: CORE 0x10020610
@@ -1461,3 +1461,43 @@ class CORE_IDF {};
 class CORE_DATE {};
 // VTABLE: CORE 0x10017354
 class CORE_PLAYER {};
+
+// Audit documentation (non-marker evidence; see notes/core.md).
+// UNCOVERED: IDA coverage gap start 0x10001035 is alignment fill (NOPs)
+// before the CORE_ACTION scalar deleting destructor at 0x10001040; not a
+// missing game body.
+// UNCOVERED: IDA coverage gap start 0x10003491 is the 3-byte alignment NOP
+// (8d 49 00) before the embedded RunAction switch table at 0x10003494.
+// UNCOVERED: 0x100034b3 is the high byte of the 4-byte RunAction jump-table
+// entry 0x10002ec2 at 0x100034b0 (the low three bytes c2 2e 00 decode as
+// ret 2Eh for the structural walker); table data, not game code.
+// UNCOVERED: 0x10004d33 is the high byte of the 4-byte ProcessMessage
+// jump-table entry 0x10004ac2 at 0x10004d30 (low three bytes decode as
+// ret 4Ah); table data at 0x10004d10..0x10004d3f, not game code.
+// UNCOVERED: 0x10006781 (8 bytes) is the first 8 bytes of the real
+// instruction `mov dword ptr [esp+0xd0],1` at 0x10006781 in LCORE::f4; the
+// structural walker seeds a false split at 0x10006789 inside its immediate
+// and leaves the truncated 8-byte tail undecodable; covered by IDA function
+// 0x10006750, not missing code.
+// UNCOVERED: IDA coverage gap start 0x100099ef is the padding/switch-table
+// block before CheckQuests (0x100092d0..0x100099ee); bytes 0x100099f0.. are
+// the embedded jump table (`90 e2 93 00 10 ...`), table data not game code.
+// UNCOVERED: IDA coverage gap start 0x1000be0a is 8b ff (mov edi,edi NOP)
+// alignment before the SaveDialogFiles switch-table data at 0x1000be0c.
+// UNCOVERED: 0x1000c671 (3 bytes) is the high three bytes of the jump-table
+// entry at 0x1000c66c inside GetLocationText/SetPause switch-table data
+// (0x1000c66c..0x1000c68f), not missing game code.
+// UNCOVERED: IDA coverage gap start 0x1000cc6b is alignment padding before
+// the CORE_DIALOG scalar deleting destructor at 0x1000cc70.
+// UNCOVERED: 0x1000c859 (17 bytes) and 0x1000c8ef (4 bytes) are unreached
+// byte tails of the real UpdateLoadingScreen loop (IDA 0x1000c810..0x1000c94d);
+// the neutral structural walker mis-seeds inside the loop, and these are not
+// missing bodies.
+// UNCOVERED: IDA coverage gap start 0x1000d7b3 is alignment padding before
+// the CORE_IDF destructor/scalar deleting destructor at 0x1000d7c0.
+// UNCOVERED: IDA coverage gap start 0x100166bc..0x10017000 is the CRT/linker
+// import-jump thunk and 0xCC fill region after the last module body; non-game
+// runtime tail (b8 e0 78 01 10 e9 ... thunk stubs).
+// UNCOVERED: 0x10014a9d (27 bytes) is a CRT-region function fragment/body
+// (0x10014a9d..0x10014ab7, `push ebp; mov ...` after 0x10014a80 tail); outside
+// the CORE module range (0x10001000..0x1000edc0), CRT library code.

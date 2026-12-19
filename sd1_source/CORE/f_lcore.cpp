@@ -89,7 +89,7 @@ dword LCORE::Init(void * api)
     m_api = (CORE_API *)api;
     if (!api)
         return 0;
-    dword_1002050C = (dword)m_api->s12();
+    dword_1002050C = (LOG *)m_api->s12();
     try
     {
     m_service1 = (CORE_SERVICE1 *)m_api->s59(-1, 2);
@@ -107,7 +107,7 @@ dword LCORE::Init(void * api)
     m_timer990 = 0;
     for (int i = 0; i < 3; ++i)
     {
-        wsprintfA(NewFileName, "loading%d.tga", i);
+        wsprintfA(NewFileName, aLoadingDTga, i);
         dword_10022610[i] = m_renderer->r0C(NewFileName);
     }
     m_fade96C = 1.0f;
@@ -143,16 +143,13 @@ dword LCORE::Init(void * api)
         m_location = m_players[m_selectedPlayer]->m_profile.location;
     m_startup748 = 1;
     m_state = 1;
-    if (aMenu)
+    strcpy(m_menuName, aMenu);
+    strcpy(m_subName, byte_1002F8A8);
+    if (!_strcmpi(m_menuName, aCinema_1))
     {
-        strcpy(m_menuName, aMenu);
-        strcpy(m_subName, byte_1002F8A8);
-        if (!_strcmpi(m_menuName, aCinema_1))
-        {
-            m_var970 = 1;
-            m_var97C = 1;
-            m_var988 = 0;
-        }
+        m_var970 = 1;
+        m_var97C = 1;
+        m_var988 = 0;
     }
     UpdateLoadingScreen();
     CORE_ENV * env = m_api->s31();
@@ -171,13 +168,13 @@ dword LCORE::Init(void * api)
     }
     catch (int e)
     {
-        ((LOG *)dword_1002050C)->v01((void *)e);
-        ((LOG *)dword_1002050C)->v01((void *)aLcoreInitVoidA);
+        dword_1002050C->v01((void *)e);
+        dword_1002050C->v01((void *)aLcoreInitVoidA);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)dword_1002050C)->v01((void *)aLcoreInitVoidA);
+        dword_1002050C->v01((void *)aLcoreInitVoidA);
         throw;
     }
 }
@@ -328,13 +325,13 @@ dword LCORE::Realize(dword delta)
     }
     catch (int e)
     {
-        ((LOG *)dword_1002050C)->v01((void *)e);
-        ((LOG *)dword_1002050C)->v01((void *)aLcoreExecuteDw);
+        dword_1002050C->v01((void *)e);
+        dword_1002050C->v01((void *)aLcoreExecuteDw);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)dword_1002050C)->v01((void *)aLcoreExecuteDw);
+        dword_1002050C->v01((void *)aLcoreExecuteDw);
         throw;
     }
 }
@@ -372,16 +369,13 @@ dword LCORE::f5(dword a2, dword a3, dword a4)
             {
                 m_startup748 = 1;
                 m_state = 1;
-                if (aMenu_0)
+                strcpy(m_menuName, aMenu_0);
+                strcpy(m_subName, byte_1002F8A8);
+                if (!_strcmpi(m_menuName, aCinema_1))
                 {
-                    strcpy(m_menuName, aMenu_0);
-                    strcpy(m_subName, byte_1002F8A8);
-                    if (!_strcmpi(m_menuName, aCinema_1))
-                    {
-                        m_var970 = 1;
-                        m_var97C = 1;
-                        m_var988 = 0;
-                    }
+                    m_var970 = 1;
+                    m_var97C = 1;
+                    m_var988 = 0;
                 }
             }
         }
@@ -398,8 +392,6 @@ dword LCORE::f5(dword a2, dword a3, dword a4)
             return 0;
         m_startup748 = 1;
         m_state = 1;
-        if (!aStatus)
-            return 0;
         strcpy(m_menuName, aStatus);
         strcpy(m_subName, byte_1002F8A8);
         if (_strcmpi(m_menuName, aCinema_1))
@@ -423,18 +415,15 @@ dword LCORE::f5(dword a2, dword a3, dword a4)
             strcpy(m_slots[1].name, aEmpty);
         }
         dword_1002F898 = 0;
-        if (aQuickSaveTga)
+        int tex = m_renderer->r0C(aQuickSaveTga);
+        if (tex >= 0)
         {
-            int tex = m_renderer->r0C(aQuickSaveTga);
-            if (tex >= 0)
-            {
-                RECT src;
-                m_renderer->r1C(tex, &src);
-                RECT rc = src;
-                OffsetRect(&rc, 5, 5);
-                m_renderer->r14(0, -1, tex, &rc, &src, 0);
-                m_renderer->r20(tex);
-            }
+            RECT src;
+            m_renderer->r1C(tex, &src);
+            RECT rc = src;
+            OffsetRect(&rc, 5, 5);
+            m_renderer->r14(0, -1, tex, &rc, &src, 0);
+            m_renderer->r20(tex);
         }
         SaveGame(aResourceSavesQ);
         int v15[2];
@@ -484,13 +473,13 @@ dword LCORE::f5(dword a2, dword a3, dword a4)
     }
     catch (int e)
     {
-        ((LOG *)dword_1002050C)->v01((void *)e);
-        ((LOG *)dword_1002050C)->v01((void *)aLcoreProcessme);
+        dword_1002050C->v01((void *)e);
+        dword_1002050C->v01((void *)aLcoreProcessme);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)dword_1002050C)->v01((void *)aLcoreProcessme);
+        dword_1002050C->v01((void *)aLcoreProcessme);
         throw;
     }
 }
@@ -508,25 +497,22 @@ dword LCORE::f4(dword, dword)
     view.field_A0 = 1;
     m_api->s32(&view, 0);
     m_api->s30(2);
-    if (aMessageNocdTga)
+    int v6 = m_renderer->r0C(aMessageNocdTga);
+    if (v6 >= 0)
     {
-        int v6 = m_renderer->r0C(aMessageNocdTga);
-        if (v6 >= 0)
-        {
-            RECT src;
-            m_renderer->r1C(v6, &src);
-            RECT rc;
-            rc.left = src.left;
-            rc.top = src.top;
-            rc.right = src.right;
-            rc.bottom = src.bottom;
-            int v13[2];
-            m_api->s29(v13);
-            OffsetRect(&rc, (v13[0] - src.right) / 2,
-                       (v13[1] - src.bottom) / 2);
-            m_renderer->r14(0, -2, v6, &rc, &src, 0);
-            m_renderer->r20(v6);
-        }
+        RECT src;
+        m_renderer->r1C(v6, &src);
+        RECT rc;
+        rc.left = src.left;
+        rc.top = src.top;
+        rc.right = src.right;
+        rc.bottom = src.bottom;
+        int v13[2];
+        m_api->s29(v13);
+        OffsetRect(&rc, (v13[0] - src.right) / 2,
+                   (v13[1] - src.bottom) / 2);
+        m_renderer->r14(0, -2, v6, &rc, &src, 0);
+        m_renderer->r20(v6);
     }
     return 0;
 }
@@ -564,7 +550,7 @@ int LCORE::LoadCharacterFiles()
     HANDLE first = FindFirstFileA(fileName, &findData);
     if (first == (HANDLE)-1)
         return 0;
-    wsprintfA(fileName, "RESOURCE\\CHARACTERS\\%s", findData.cFileName);
+    wsprintfA(fileName, aResourceCharac_0, findData.cFileName);
     HANDLE h = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
     DWORD fileSize = GetFileSize(h, 0);
     CloseHandle(h);
@@ -572,7 +558,7 @@ int LCORE::LoadCharacterFiles()
     while (FindNextFileA(first, &findData))
         ++m_playerCount;
     FindClose(first);
-    void * buf = malloc(fileSize);
+    CORE_PLAYER_SAVE * buf = (CORE_PLAYER_SAVE *)malloc(fileSize);
     if (!buf)
         return 0;
     m_players = (CORE_PLAYER **)malloc(4 * m_playerCount);
@@ -591,12 +577,12 @@ int LCORE::LoadCharacterFiles()
         m_players[v7] = p;
         if (!p)
             break;
-        wsprintfA(fileName, "RESOURCE\\CHARACTERS\\%s", findData.cFileName);
+        wsprintfA(fileName, aResourceCharac_2, findData.cFileName);
         HANDLE f = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
         DWORD read = 0;
         ReadFile(f, buf, fileSize, &read, 0);
         CloseHandle(f);
-        p->LoadFromBuffer((dword *)buf);
+        p->LoadFromBuffer(buf);
         if (p->m_profile.isPlayer == 1)
         {
             m_selectedPlayer = v7;
@@ -620,7 +606,7 @@ int LCORE::LoadCharacterFiles()
             len = 32;
         memcpy(p->m_profile.name, findData.cFileName, len);
         p->m_profile.name[len - 1] = 0;
-        wsprintfA(fileName, "RESOURCE\\SHIPS\\%s", p->m_profile.shipName);
+        wsprintfA(fileName, aResourceShipsS_0, p->m_profile.shipName);
         HANDLE ship = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
         if (ship != (HANDLE)-1)
         {

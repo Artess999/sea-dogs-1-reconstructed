@@ -8,6 +8,36 @@
 // 0x1000D4E0 . 0x1000D740: path and interface.ini helpers.
 // ---------------------------------------------------------------------------
 
+int CORE_DIALOG::FindNextAttribute(int start, char ** out)
+{
+    if (m_origData)
+    {
+        int pos = start;
+        if (pos >= 0)
+        {
+            for (;;)
+            {
+                pos = FindTag(pos, '*', out);
+                if (pos < 0)
+                    return -1;
+                char c = m_origData[pos + 1];
+                if (c == 'T')
+                    return pos;
+                if (c == 'N')
+                    return -1;
+                if (c == 'L')
+                    return -1;
+                ++pos;
+                if (pos < 0)
+                    return -1;
+                if (pos > (int)m_dataSize)
+                    return -1;
+            }
+        }
+    }
+    return -1;
+}
+
 CORE_PATH::CORE_PATH(const char * sub, const char * logic, const char * lang)
 {
     GetCurrentDirectoryA(0xFFu, m_path);
@@ -304,23 +334,25 @@ int CORE_IDF::FindRecord(const char * fieldName, const char * fieldValue)
     if (!m_recordCount)
         return -1;
     int record = 0;
-    while (1)
+    for (;;)
     {
         LoadRecord(record);
         unsigned int i = 0;
         if (m_fieldCount)
         {
-            while (_strcmpi(fieldName, m_fields[i].name) ||
-                   _strcmpi(fieldValue, m_fields[i].value))
+            for (; _strcmpi(fieldName, m_fields[i].name) ||
+                   _strcmpi(fieldValue, m_fields[i].value); )
             {
                 ++i;
                 if (i >= m_fieldCount)
-                    goto next_record;
+                    break;
             }
-            m_queryRecord = record;
-            return record;
+            if (i < m_fieldCount)
+            {
+                m_queryRecord = record;
+                return record;
+            }
         }
-    next_record:
         ++record;
         if ((unsigned int)record >= m_recordCount)
             return -1;
@@ -332,12 +364,12 @@ int CORE_IDF::FindKey(const char * key)
     if (!m_recordKeys)
         return -1;
     int hash = 0;
-    signed char c = (signed char)*key;
-    int i = 0;
-    for (; c; ++i)
+    char c = *key;
+    for (int i = 0; c; ++i)
     {
-        hash += ((c + hash) << i) + c;
-        c = (signed char)key[i + 1];
+        hash += c;
+        hash += hash << i;
+        c = key[i + 1];
     }
     int count = (int)m_recordCount;
     if (count <= 0)
@@ -363,14 +395,18 @@ const char * CORE_IDF::GetField(int index, const char * fieldName)
     unsigned int i = 0;
     if (!m_fieldCount)
         return 0;
-    while (_strcmpi(fieldName, m_fields[i].name))
+    CORE_IDF_FIELD * field = m_fields;
+    for (;;)
     {
+        if (!_strcmpi(fieldName, field->name))
+            break;
         ++i;
+        ++field;
         if (i >= m_fieldCount)
             return 0;
     }
     m_queryField = i;
-    return m_fields[i].value;
+    return field->value;
 }
 
 // ---------------------------------------------------------------------------

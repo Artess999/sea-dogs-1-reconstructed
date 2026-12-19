@@ -41,7 +41,7 @@ void CORE_ACTION::LogMessage(int unused, const char * text)
     m_msgTerminal = handle;
     if (handle < 0)
         m_msgTerminal = m_api->s35(aMessageTermina_2, 510, 0);
-    CORE_ApiDispatch(m_api)->table->event(
+    CORE_ApiDispatch(m_api)->event(
         m_api, 14, m_msgTerminal, 0, aS_4,
         (dword)strlen(text) + 1, text);
 }
@@ -52,7 +52,7 @@ void CORE_ACTION::SetInterface(CORE_API * api, int value)
     m_api = api;
     if (api)
     {
-        CORE_ApiDispatch(api)->table->event(
+        CORE_ApiDispatch(api)->event(
             api, 28, m_window, 0, aStr_100193e4, value);
     }
 }
@@ -77,10 +77,10 @@ int CORE_ACTION::LoadAction(CORE_API * api, const char * name)
     rect[3] = 0.0f;
     int win = m_api->s36(aWspopup2, aWspopup, 0, -1, 512, 0);
     m_window = win;
-    CORE_ApiDispatch(m_api)->table->event(
+    CORE_ApiDispatch(m_api)->event(
         m_api, 14, win, 0, aSs, 16, rect,
         (dword)strlen(aGorodCff1) + 1, aGorodCff1_0);
-    CORE_ApiDispatch(m_api)->table->event(
+    CORE_ApiDispatch(m_api)->event(
         m_api, 28, m_window, 0, aStr_10019418, 5000);
 
     wsprintfA(m_text, aActionSA, name);
@@ -90,7 +90,7 @@ int CORE_ACTION::LoadAction(CORE_API * api, const char * name)
         m_msgTerminal = handle;
         if (handle < 0)
             m_msgTerminal = m_api->s35(aMessageTermina_0, 510, 0);
-        CORE_ApiDispatch(m_api)->table->event(
+        CORE_ApiDispatch(m_api)->event(
             m_api, 14, m_msgTerminal, 0, aS,
             (dword)strlen(m_text) + 1, m_text);
     }
@@ -110,7 +110,7 @@ int CORE_ACTION::LoadAction(CORE_API * api, const char * name)
         m_msgTerminal = handle;
         if (handle < 0)
             m_msgTerminal = m_api->s35(aMessageTermina_0, 510, 0);
-        CORE_ApiDispatch(m_api)->table->event(
+        CORE_ApiDispatch(m_api)->event(
             m_api, 14, m_msgTerminal, 0, aS,
             (dword)strlen(m_text) + 1, m_text);
         CloseHandle(h);
@@ -453,7 +453,7 @@ int CORE_ACTION::RunAction(char * text)
         case 27:
         {
             int amount = atol(g_scriptArgs[0].text);
-            wsprintfA(m_text, "%d hull points repaired", amount);
+            wsprintfA(m_text, aDHullPointsRep, amount);
             LogMessage(0, m_text);
             CORE_PLAYER * p = m_currentPlayer;
             int v = amount + p->m_ship.hullCur;
@@ -468,7 +468,7 @@ int CORE_ACTION::RunAction(char * text)
         case 28:
         {
             int amount = atol(g_scriptArgs[0].text);
-            wsprintfA(m_text, "+ %d team members", amount);
+            wsprintfA(m_text, aDTeamMembers, amount);
             LogMessage(0, m_text);
             CORE_PLAYER * p = m_currentPlayer;
             int v = amount + p->m_ship.crewCur;
@@ -502,7 +502,7 @@ int CORE_ACTION::RunAction(char * text)
                 if (m_api)
                 {
                     int h = m_api->s42(aSquadControl, 0);
-                    CORE_ApiDispatch(m_api)->table->cmd(m_api, 14, h);
+                    CORE_ApiDispatch(m_api)->cmd(m_api, 14, h);
                 }
             }
             break;
@@ -541,7 +541,7 @@ int CORE_ACTION::RunAction(char * text)
         case 8:
         {
             int amount = atol(g_scriptArgs[0].text);
-            wsprintfA(m_text, "%d exp points removed", amount);
+            wsprintfA(m_text, aDExpPointsRemo, amount);
             LogMessage(0, m_text);
             m_currentPlayer->AdvanceTime(-amount);
             break;
@@ -601,7 +601,7 @@ int CORE_ACTION::RunAction(char * text)
                         m_dispatch, 9002, 5, -1, aSs_2,
                         (dword)strlen(s1) + 1, s1,
                         (dword)strlen(s2) + 1, s2);
-                    wsprintfA(m_text, "Quest %s assigned for line %s", s2, s1);
+                    wsprintfA(m_text, aQuestSAssigned, s2, s1);
                     if (m_field20)
                         LogMessage(0, m_text);
                 }
@@ -619,7 +619,7 @@ int CORE_ACTION::RunAction(char * text)
                 case 2:
                 {
                     strcpy(s2, g_scriptArgs[1].text);
-                    wsprintfA(m_text, "RESOURCE\\SHIPS\\%s.shp", s2);
+                    wsprintfA(m_text, aResourceShipsS, s2);
                     HANDLE h = CreateFileA(m_text, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
                     if (h == (HANDLE)-1)
                         break;
@@ -638,7 +638,7 @@ int CORE_ACTION::RunAction(char * text)
                     strcpy(s2, g_scriptArgs[1].text);
                     int amount = atol(g_scriptArgs[2].text);
                     m_currentPlayer->AddItem(s2, amount);
-                    wsprintfA(m_text, "Item %s (%d) transfered to %s",
+                    wsprintfA(m_text, aItemSDTransfer,
                               s2, amount, s1);
                     if (m_field20)
                         LogMessage(0, m_text);
@@ -649,7 +649,7 @@ int CORE_ACTION::RunAction(char * text)
                     ParseLocation(&loc, g_scriptArgs[1].text);
                     m_dispatch->table->event(
                         m_dispatch, 804, 5, -1, aLs, idx, 72, &loc);
-                    wsprintfA(m_text, "%s teleporting to A%d on %s",
+                    wsprintfA(m_text, aSTeleportingTo,
                               s1, loc.type, loc.name);
                     if (m_field20)
                         LogMessage(0, m_text);
@@ -660,7 +660,7 @@ int CORE_ACTION::RunAction(char * text)
                     strcpy(s2, g_scriptArgs[1].text);
                     strcat(s2, aDlgText);
                     strcpy(p->m_profile.dialog, s2);
-                    wsprintfA(m_text, "Dialog %s assigned for %s", s2, s1);
+                    wsprintfA(m_text, aDialogSAssigne, s2, s1);
                     if (m_field20)
                         LogMessage(0, m_text);
                     break;
@@ -685,7 +685,7 @@ int CORE_ACTION::RunAction(char * text)
                         if (p2->m_children[k])
                             p2->m_children[k]->m_profile.field_1C8 = newNation;
                     }
-                    wsprintfA(m_text, "Nation %s assigned for %s", s2, s1);
+                    wsprintfA(m_text, aNationSAssigne, s2, s1);
                     if (m_field20)
                         LogMessage(0, m_text);
                     m_dispatch->table->event(
@@ -695,9 +695,9 @@ int CORE_ACTION::RunAction(char * text)
                 case 19:
                 {
                     strcpy(s2, g_scriptArgs[1].text);
-                    wsprintfA(m_text, "characters\\%s.cff", s2);
+                    wsprintfA(m_text, aCharactersSCff, s2);
                     strcpy(p->m_profile.model, m_text);
-                    wsprintfA(m_text, "Model %s assigned for %s", s2, s1);
+                    wsprintfA(m_text, aModelSAssigned, s2, s1);
                     if (m_field20)
                         LogMessage(0, m_text);
                     break;
@@ -727,7 +727,7 @@ int CORE_ACTION::RunAction(char * text)
             m_dispatch->table->cmd(
                 m_dispatch, 9003, 5, -1, aS_2,
                 (dword)strlen(s1) + 1, s1);
-            wsprintfA(m_text, "Story line '%s' opened", s1);
+            wsprintfA(m_text, aStoryLineSOpen, s1);
             if (m_field20)
                 LogMessage(0, m_text);
         }
@@ -749,7 +749,7 @@ int CORE_ACTION::RunAction(char * text)
             m_dispatch->table->cmd(
                 m_dispatch, 9001, 5, -1, aS_3,
                 (dword)strlen(s1) + 1, s1);
-            wsprintfA(m_text, "Story line '%s' advanced", s1);
+            wsprintfA(m_text, aStoryLineSAdva, s1);
             if (m_field20)
                 LogMessage(0, m_text);
         }
@@ -773,7 +773,7 @@ int CORE_ACTION::RunAction(char * text)
         if (g_scriptArgs[0].type == 7)
         {
             memcpy(&loc, &m_currentPlayer->m_profile.location, sizeof(loc));
-            wsprintfA(m_text, "Location: A%d on %s", loc.type, loc.name);
+            wsprintfA(m_text, aLocationADOnS, loc.type, loc.name);
             LogMessage(0, m_text);
         }
         else if (g_scriptArgs[0].type == 16)
@@ -808,19 +808,19 @@ int CORE_ACTION::RunAction(char * text)
                 s[c2] = 0;
                 strcpy(v125, seg);
                 strcpy(v126, &s[c2 + 1]);
-                wsprintfA(m_text, "resource\\dialogs\\%s.d", v124);
+                wsprintfA(m_text, aResourceDialog, v124);
                 m_dialog.Load(m_text);
                 m_dialog.SetState(v125, v126, state);
-                wsprintfA(m_text, "Set DL State: %s.d", v124);
+                wsprintfA(m_text, aSetDlStateSD, v124);
                 if (m_field20)
                     LogMessage(0, m_text);
-                wsprintfA(m_text, "Node:link(state) - %s:%s(%d)",
+                wsprintfA(m_text, aNodeLinkStateS,
                           v125, v126, state);
                 if (m_field20)
                     LogMessage(0, m_text);
                 int h = m_api->s42(aDialogTerminal, 0);
                 if (h > 0)
-                    CORE_ApiDispatch(m_api)->table->event(m_api, 9001, h, 0, 0);
+                    CORE_ApiDispatch(m_api)->event(m_api, 9001, h, 0, 0);
             }
         }
         break;
