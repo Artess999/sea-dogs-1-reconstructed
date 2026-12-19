@@ -575,40 +575,39 @@ int NAVIGATOR::BuildMapMask()
     return result;
 }
 
-int NAVIGATOR::UpdateTargets(int delta)
+void NAVIGATOR::UpdateTargets(int delta)
 {
     if (!_strcmpi(m_world.m_mapName, aOcean_6))
-        return 0;
+        return;
 
-    int idx = 0;
+    int idx;
     if (!m_ui.m_filterEnemies)
     {
+        idx = 0;
         if (m_map.m_targetCount > 0)
         {
-            NAV_TARGET_RECORD * t = m_map.m_targets;
             do
             {
-                if (t->id != m_map.m_currentId)
+                if (m_map.m_targets[idx].id != m_map.m_currentId)
                 {
-                    NAV_ENTITY_OBJ * e = m_api->a40((dword)t->id);
+                    NAV_ENTITY_OBJ * e = m_api->a40((dword)m_map.m_targets[idx].id);
                     if (e && !(e->m_flags & 0x48))
                     {
-                        t->timerC += delta;
-                        if (t->timerC >= 4000)
-                            t->timerC = 4000;
-                        t->timer8 += delta;
-                        if (t->timer8 >= 4000)
+                        m_map.m_targets[idx].timerC += delta;
+                        if (m_map.m_targets[idx].timerC >= 4000)
+                            m_map.m_targets[idx].timerC = 4000;
+                        m_map.m_targets[idx].timer8 += delta;
+                        if (m_map.m_targets[idx].timer8 >= 4000)
                         {
-                            t->timer8 = 4000;
-                            if (t->flag64)
-                                m_api->a84((dword)t->id, 2, 4096, 1);
-                            t->flag64 = 1;
-                            t->flag68 = 1;
+                            m_map.m_targets[idx].timer8 = 4000;
+                            if (m_map.m_targets[idx].flag64)
+                                m_api->a84((dword)m_map.m_targets[idx].id, 2, 4096, 1);
+                            m_map.m_targets[idx].flag64 = 1;
+                            m_map.m_targets[idx].flag68 = 1;
                         }
                     }
                 }
                 ++idx;
-                ++t;
             }
             while (idx < m_map.m_targetCount);
         }
@@ -616,26 +615,24 @@ int NAVIGATOR::UpdateTargets(int delta)
 
     NAV_ENTITY_OBJ * cur = m_api->a40((dword)m_map.m_currentId);
     if (!cur)
-        return 0;
+        return;
 
-    NAV_TARGET_RECORD * curTarget = &m_map.m_targets[idx];
-    if (curTarget->flag64 || m_ui.m_filterEnemies)
-        m_api->a84((dword)curTarget->id, 2, -4097, 2);
-    curTarget->flag64 = 0;
+    if (m_map.m_targets[idx].flag64 || m_ui.m_filterEnemies)
+        m_api->a84((dword)m_map.m_targets[idx].id, 2, -4097, 2);
+    m_map.m_targets[idx].flag64 = 0;
+    int i = 0;
     if (m_map.m_targetCount > 0)
     {
-        int i = 0;
-        NAV_TARGET_RECORD * t = m_map.m_targets;
         do
         {
             if (i != idx)
             {
-                NAV_ENTITY_OBJ * e = m_api->a40((dword)t->id);
+                NAV_ENTITY_OBJ * e = m_api->a40((dword)m_map.m_targets[i].id);
                 if (e)
                 {
                     if (e->m_flags & 8)
                     {
-                        t->timerC = 0;
+                        m_map.m_targets[i].timerC = 0;
                     }
                     else
                     {
@@ -647,23 +644,22 @@ int NAVIGATOR::UpdateTargets(int delta)
                         out[1] = x1;
                         if (!m_map.CheckPoint(x0, y0, x1, y1, 32, 24, out))
                         {
-                            if (t->flag64)
-                                m_api->a84((dword)t->id, 2, -4097, 2);
-                            t->flag64 = 0;
-                            t->flag68 = 0;
-                            t->timer8 = 0;
+                            if (m_map.m_targets[i].flag64)
+                                m_api->a84((dword)m_map.m_targets[i].id, 2, -4097, 2);
+                            m_map.m_targets[i].flag64 = 0;
+                            m_map.m_targets[i].flag68 = 0;
+                            m_map.m_targets[i].timer8 = 0;
                         }
                         if (out[0])
-                            t->timerC = 0;
+                            m_map.m_targets[i].timerC = 0;
                     }
                 }
             }
             ++i;
-            ++t;
         }
         while (i < m_map.m_targetCount);
     }
-    return 0;
+    return;
 }
 
 int NAVIGATOR::CanTarget(int id)

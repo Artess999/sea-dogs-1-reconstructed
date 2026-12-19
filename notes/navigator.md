@@ -1,15 +1,41 @@
-# NAVIGATOR - twenty-fourth pass note (SendTargetEvent), reccmp IN PROGRESS
+# NAVIGATOR - twenty-fifth pass note (UpdateTargets), reccmp IN PROGRESS
 
 Status: **IN PROGRESS** (closure not yet at the requested 85-90% / 60%+ exact
 target). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 83.23%`, `Progress: 83.23%` (third pass was 77.61%)
+- `Accuracy: 83.39%`, `Progress: 83.39%` (third pass was 77.61%)
 - exact rows: 64 functions, 1 effective match (`UpdateModeText`), 6/6 vtables 100%, `6 functions aligned`
-- 27 module rows remain below 70% (listed individually below)
+- 26 module rows remain below 70% (listed individually below)
 - `.text` accepted/analysis parity: `0x12340` bytes on both sides
   (reference `.text` `0x1260c`)
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
+
+## Twenty-fifth pass: `NAVIGATOR::UpdateTargets` 62.30 -> 78.14%
+
+Functional identity was checked against live REA Ghidra analysis of
+`0x100083c0` (evidence `ev_b943b6cc9e5b048527b68f67ee7f95e417be9c0bc03baa5cecbf557db4b79759`)
+and the IDA pseudocode dump: timer accumulation/clamps, `a40`/`a84` event
+payloads, target-index skip, flag reset and `CheckPoint` result handling all
+match; only code-generation shape differed. Two real source fixes:
+
+1. The function is `void`, not `int`: the reference epilogue has no
+   `xor eax,eax` and leaves EAX from the loop exit. Updated the header and the
+   catalogue symbol (`?UpdateTargets@NAVIGATOR@@QAEXH@Z`).
+2. The loops and the pre-loop current-target event use direct
+   `m_map.m_targets[idx]` / `m_map.m_targets[i]` indexing instead of record
+   pointer locals. This reproduces the reference bases: first loop
+   `lea edi,[esi+0x7313c]` (`&timer8`), second loop base `this+0x73198`
+   (`&flag64`), and the current-target `lea edi,[esi+eax*4]` with
+   `+0x73134`/`+0x73198` field offsets.
+
+Residue: **78.14%**. The source is functionally identical, but VC6 colours
+`cur` in `ebp` and spills `idx`/the synthetic target base, whereas the
+reference spills `cur` to `[esp+0x30]`, keeps `idx` in `ebx` and gives `ebp` to
+the second-loop target base. The frame is therefore `sub esp,0x20` vs `0x1c`
+and `out[4]` lands at `[esp+0x20]` vs `[esp+0x18]`; all calls, field accesses
+and branches are present. Module measured **83.39% / 83.39%**, `.text` parity
+`0x12340`, `datacmp` 362 variables / 0 issues, `verexp` empty.
 
 ## Twenty-fourth pass: `NAVIGATOR::SendTargetEvent` 63.54 -> 100%
 
@@ -650,7 +676,7 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   `NAV_CLOCK::NAV_CLOCK` 79.0%, `InitMapTexture` 80.7% remained unchanged
   (>70%, source/register residue only).
 
-## Remaining rows below 70% (RTM, 27 rows)
+## Remaining rows below 70% (RTM, 26 rows)
 
 | Address | Row | Score | Concrete verification / residue |
 |---|---|---:|---|
@@ -680,7 +706,6 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 | 0x1000b920 | `NAVIGATOR_MAP::BuildPath` | 57.65 | StepDir/NextDir loop, checks, temp/path writes, 2048 cap and count present. Register assignment of start/loop vars differs. |
 | 0x10006510 | `NAVIGATOR::UpdateCompass` | 57.71 | Float angle constants/vertex init/tri draw/track scan/atan2/normalize/sound all present. Reference frame 0x220 vs ours 0x74 (large local reference block); unresolved stack/source form. |
 | 0x100088b0 | `NAVIGATOR::CheckTargets` | 59.67 | Rewritten with pointer loops; target radius/cache update and distance test `r*r*1.1 > d2` verified identical. Register/local residue. |
-| 0x100083c0 | `NAVIGATOR::UpdateTargets` | 62.30 | Timers/flags, target lookup, a84 events, flag/CheckPoint logic present; source order/register residue. |
 
 ## Above-70 residues worth noting
 
@@ -707,6 +732,7 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   `NAVIGATOR::AddTarget` **100%** (twentieth pass);
   `NAVIGATOR::SelectAmmo` **100%** (twenty-first pass);
   `NAVIGATOR::SendTargetEvent` **100%** (twenty-fourth pass);
+  `NAVIGATOR::UpdateTargets` **78.14%** (twenty-fifth pass, register/frame residue);
   `NAVIGATOR::LoadMap` **98.11%** (nineteenth pass, compiler-tie residue).
 
 ## ReduceMip investigation (source-form / loop-optimizer residue)

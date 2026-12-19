@@ -1039,7 +1039,7 @@ public:
     int   AddTarget(int id);
     int   RemoveTarget(int id);
     int   BuildMapData();
-    int   UpdateTargets(int delta);
+    void  UpdateTargets(int delta);
     int   CanTarget(int id);
     int   IsFriendlyTarget(int id);
     int   SendTargetEvent(NAV_EVENT_PACKET * data, int a3, int a4);
