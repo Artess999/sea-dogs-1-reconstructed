@@ -630,9 +630,9 @@ public:
     NAV_POINT * StepDir(NAV_POINT * out, NAV_POINT * a, NAV_POINT * b, int turn);
     NAV_POINT * StepToClear(NAV_POINT * out, NAV_POINT * a);
     int  BuildPath(int a2, int a3, int a4, int a5);
-    int  MarkPath(char value);
-    int  AtTarget(char a2, char a3, char a4);
-    int  Offscreen(char target, int * out);
+    int  MarkPath(int value);
+    int  AtTarget(int a2, int a3, int a4);
+    int  Offscreen(int target, int * out);
     int  LineClear(int a2, int a3, int a4, int a5);
     int  LineClearTarget(int target, int x0, int y0, int x1, int y1);
     int  CheckPoint(int x0, int y0, int x1, int y1, int a6, int a7, int * out);

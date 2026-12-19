@@ -1,15 +1,49 @@
-# NAVIGATOR - thirteenth pass note (destructor, full flags, RandomShip, GetItemCount, InitMapTexture, GetSkill, IsFriendlyTarget, NAV_CLOCK), reccmp IN PROGRESS
+# NAVIGATOR - fourteenth pass note (destructor, full flags, RandomShip, GetItemCount, InitMapTexture, GetSkill, IsFriendlyTarget, NAV_CLOCK, BuildMapMask), reccmp IN PROGRESS
 
 Status: **IN PROGRESS** (closure not yet at the requested 85-90% / 60%+ exact
 target). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 79.72%`, `Progress: 79.72%` (third pass was 77.61%)
-- exact rows: 55 functions, 6/6 vtables 100%, `6 functions aligned`
+- `Accuracy: 79.94%`, `Progress: 79.94%` (third pass was 77.61%)
+- exact rows: 56 functions, 6/6 vtables 100%, `6 functions aligned`
 - 33 module rows remain below 70% (listed individually below)
 - `.text` accepted/analysis parity: `0x123d0` bytes on both sides
   (reference `.text` `0x1260c`)
 - no compiler warnings
+
+## Fourteenth pass: `NAVIGATOR::BuildMapMask` 78.00 -> 100%
+
+`BuildMapMask` had two separate issues:
+
+1. **Character constants sign-extended.** The reconstruction had typed
+   `MarkPath(char)`, `AtTarget(char,char,char)` and `Offscreen(char,int*)`,
+   so the calls from `BuildMapMask` emitted `push -2`/`push -1` (`6a FE`/`6a FF`)
+   while the reference pushes zero-extended `0xFE`/`0xFF` as dwords
+   (`68 FE 00 00 00`/`68 FF 00 00 00`). The reference bodies only use the low
+   byte of these parameters, so the original methods take `int` (or another
+   32-bit type); changing the three parameter types to `int` and dropping
+   the `(char)` casts fixes all five pushes in `BuildMapMask`. The catalogue
+   decorated names were updated to match our PDB: `?MarkPath@NAVIGATOR_MAP@@QAEHH@Z`,
+   `?AtTarget@NAVIGATOR_MAP@@QAEHHHH@Z`, `?Offscreen@NAVIGATOR_MAP@@QAEHHPAH@Z`
+   (the earlier `D` char names made the `0x1000836b` call target show as
+   `<OFFSET1>`; with the `HHPAH` name it resolves to
+   `NAVIGATOR_MAP::Offscreen` and `Implemented` returns to 97/97).
+
+2. **Argument register/allocation form.** Our output emitted
+   `mov eax,[esp+0xc]; mov ecx,[esp+8]; push eax; push ecx; dec ecx; push eax; push ecx`
+   (`dec` reuses the `pt[0]` live range after its last push). The reference
+   emits `mov eax,[esp+8]; mov edx,[esp+0xc]; push edx; push eax;
+   lea ecx,[eax-1]; push edx; push ecx`: the `pt[0]-1` temp is a separate
+   live range from `pt[0]` (`enforce_two_address_form` /
+   `tie_dest_to_source_temp` cannot tie the destination to a source that is
+   still live for the arg-3 `push eax`), so instruction selection picks
+   `lea ecx,[eax-1]` instead of the in-place `dec`. Forward propagation of a
+   plain `int x = pt[0] - 1;` or `const int x = ...` collapses back to the
+   `dec` form. Keeping the start-X value as its own named temp with a
+   reference binding (`const int & startX = pt[0] - 1;`) keeps the temp
+   definition ahead of the call-argument pushes and reproduces the exact
+   reference instruction sequence. `NAVIGATOR::BuildMapMask` is **100%**
+   (`50/50` instructions including prologue).
 
 ## Fourth pass: `NAVIGATOR_WORLD` composition
 
@@ -230,7 +264,7 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 - `build.ps1 -Target NAVIGATOR` (RTM): accepted + analysis built.
 - `build_debug_vc6.py --target NAVIGATOR --skip-build`: `.text 0x123d0 bytes on both sides`.
 - `reccmp --target NAVIGATOR --nolib`: `Implemented 100.00% (97/97)`,
-  `Accuracy 79.72%`, `Progress 79.72%`.
+  `Accuracy 79.94%`, `Progress 79.94%`.
 - `reccmp-datacmp --target NAVIGATOR --all --verbose`:
   `Variables: 363. Issues: 0` (`g_str_10015AF4` at 0x10015AF4 is the
   `.dlt` string literal and is now a STRING marker).
@@ -375,4 +409,5 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   `NAVIGATOR::InitMapTexture` **100%** (tenth pass);
   `NAVIGATOR_SHIP_DATA::GetSkill` **100%** (eleventh pass);
   `NAVIGATOR::IsFriendlyTarget` **100%** (twelfth pass);
-  `NAV_CLOCK::NAV_CLOCK` **100%** (thirteenth pass).
+  `NAV_CLOCK::NAV_CLOCK` **100%** (thirteenth pass);
+  `NAVIGATOR::BuildMapMask` **100%** (fourteenth pass).

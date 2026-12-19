@@ -250,7 +250,7 @@ int NAVIGATOR_MAP::BuildPath(int a2, int a3, int a4, int a5)
     return 1;
 }
 
-int NAVIGATOR_MAP::MarkPath(char value)
+int NAVIGATOR_MAP::MarkPath(int value)
 {
     int result = m_height / 2;
     int count = m_tempCount;
@@ -261,7 +261,7 @@ int NAVIGATOR_MAP::MarkPath(char value)
     return result;
 }
 
-int NAVIGATOR_MAP::AtTarget(char a2, char a3, char a4)
+int NAVIGATOR_MAP::AtTarget(int a2, int a3, int a4)
 {
     int result = m_height;
     if (result > 0)
@@ -303,7 +303,7 @@ int NAVIGATOR_MAP::AtTarget(char a2, char a3, char a4)
     return result;
 }
 
-int NAVIGATOR_MAP::Offscreen(char target, int * out)
+int NAVIGATOR_MAP::Offscreen(int target, int * out)
 {
     int width = m_width;
     int height = m_height;

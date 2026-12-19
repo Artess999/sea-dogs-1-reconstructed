@@ -589,13 +589,14 @@ int NAVIGATOR::BuildMapMask()
     for (int i = 1; i < 254; ++i)
     {
         int pt[2];
-        result = m_map.Offscreen((char)254, pt);
+        result = m_map.Offscreen(254, pt);
         if (!result)
             break;
-        m_map.BuildPath(pt[0] - 1, pt[1], pt[0], pt[1]);
-        m_map.MarkPath((char)255);
-        m_map.AtTarget((char)i, (char)255, (char)254);
-        result = m_map.MarkPath((char)0);
+        const int & startX = pt[0] - 1;
+        m_map.BuildPath(startX, pt[1], pt[0], pt[1]);
+        m_map.MarkPath(255);
+        m_map.AtTarget(i, 255, 254);
+        result = m_map.MarkPath(0);
     }
     return result;
 }
