@@ -1,15 +1,37 @@
-# NAVIGATOR - sixteenth pass note (CanTarget), reccmp IN PROGRESS
+# NAVIGATOR - seventeenth pass note (RemoveTarget), reccmp IN PROGRESS
 
 Status: **IN PROGRESS** (closure not yet at the requested 85-90% / 60%+ exact
 target). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 80.49%`, `Progress: 80.49%` (third pass was 77.61%)
-- exact rows: 57 functions, 1 effective match (`UpdateModeText`), 6/6 vtables 100%, `6 functions aligned`
+- `Accuracy: 80.79%`, `Progress: 80.79%` (third pass was 77.61%)
+- exact rows: 58 functions, 1 effective match (`UpdateModeText`), 6/6 vtables 100%, `6 functions aligned`
 - 33 module rows remain below 70% (listed individually below)
-- `.text` accepted/analysis parity: `0x123e0` bytes on both sides
+- `.text` accepted/analysis parity: `0x123d0` bytes on both sides
   (reference `.text` `0x1260c`)
 - no compiler warnings
+
+## Seventeenth pass: `NAVIGATOR::RemoveTarget` 70.51 -> 100%
+
+Functional identity was checked against live REA Ghidra analysis of
+`0x10008260` (evidence `ev_b1525e153939891b6e9ef94cb6d6c6e13f6ebf8b0a6e5e72b808603ab789d25b`):
+the checks, link clearing, target copy and trailing `id = -1` already matched
+the reference; the remaining difference was VC6 block/loop layout.
+
+Restored the reference loop structure:
+
+- first scan: `for (i...) for (j...)` with `links[j] == id`, clearing the link
+  and leaving both loops through `goto links_done` (the reference itself has
+  `goto LAB_100082b2`; this matches the existing search-loop `goto` style in
+  `h_mapui.cpp`);
+- second scan: `for (found = 0; found < count; ++found)` with `id == id` operand
+  order, then a shared `int last = count - 1;` used for both `memcpy` and the
+  final `found == last` test. This reproduces the single `lea edx,[ecx-1]` and
+  avoids the extra `dec`/displacement form;
+- kept the early `if (count <= 0) return 0;` so VC6 keeps the reference
+  prologue, delayed `id` load and shared failure epilogue.
+
+`NAVIGATOR::RemoveTarget` is **100.00%**; module measured **80.79% / 80.79%**.
 
 ## Sixteenth pass: `NAVIGATOR::CanTarget` 72.00 -> 100%
 
@@ -383,7 +405,8 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   reference order (`timer8`, `timerC`, `flag64`, `flag68`, `timer10`) using the
   index variable. 48.7% -> 66.7%.
 - `NAVIGATOR::RemoveTarget`: rewrote the 16-link scan as an index/break loop
-  matching the reference (no extra `bool cleared` branch). 40.5% -> 70.5%.
+  matching the reference (no extra `bool cleared` branch). 40.5% -> 70.5%
+  (later 100%, see seventeenth pass).
 - `NAVIGATOR::CanTarget`: direct field reloads instead of a long-lived
   `current` local; category guard rewritten as `cat != 2 && cat != 0 && cat != 1`
   in reference compare order. 39.0% -> 72.0% (later 100%, see sixteenth pass).
@@ -474,7 +497,8 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   `NAVIGATOR::IsFriendlyTarget` **100%** (twelfth pass);
   `NAV_CLOCK::NAV_CLOCK` **100%** (thirteenth pass);
   `NAVIGATOR::BuildMapMask` **100%** (fourteenth pass);
-  `NAVIGATOR::CanTarget` **100%** (sixteenth pass).
+  `NAVIGATOR::CanTarget` **100%** (sixteenth pass);
+  `NAVIGATOR::RemoveTarget` **100%** (seventeenth pass).
 
 ## ReduceMip investigation (source-form / loop-optimizer residue)
 

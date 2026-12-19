@@ -542,35 +542,33 @@ int NAVIGATOR::RemoveTarget(int id)
     int count = m_map.m_targetCount;
     if (count <= 0)
         return 0;
-    int i = 0;
-    while (i < count)
+    for (int i = 0; i < count; ++i)
     {
-        int j = 0;
-        while (j < 16 && m_map.m_targets[i].links[j] != id)
-            ++j;
-        if (j < 16)
+        for (int j = 0; j < 16; ++j)
         {
-            m_map.m_targets[i].links[j] = 0;
-            break;
+            if (m_map.m_targets[i].links[j] == id)
+            {
+                m_map.m_targets[i].links[j] = 0;
+                goto links_done;
+            }
         }
-        ++i;
     }
+links_done:
     count = m_map.m_targetCount;
-    if (count <= 0)
-        return 0;
-    int found = 0;
-    while (m_map.m_targets[found].id != id)
+    for (int found = 0; found < count; ++found)
     {
-        ++found;
-        if (found >= count)
-            return 0;
+        if (id == m_map.m_targets[found].id)
+        {
+            int last = count - 1;
+            memcpy(&m_map.m_targets[found], &m_map.m_targets[last],
+                   sizeof(NAV_TARGET_RECORD));
+            if (found == last)
+                m_map.m_targets[found].id = -1;
+            --m_map.m_targetCount;
+            return 1;
+        }
     }
-    memcpy(&m_map.m_targets[found], &m_map.m_targets[count - 1],
-           sizeof(NAV_TARGET_RECORD));
-    if (found == count - 1)
-        m_map.m_targets[found].id = -1;
-    --m_map.m_targetCount;
-    return 1;
+    return 0;
 }
 
 int NAVIGATOR::BuildMapMask()
