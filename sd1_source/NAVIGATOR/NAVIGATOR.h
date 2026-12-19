@@ -443,8 +443,6 @@ struct NAV_TARGET_RECORD
 };
 
 // 2D map/pathfinding and UI state block at NAVIGATOR + 0x66708.
-NAV_POINT * __stdcall NextDir(NAV_POINT * out, NAV_POINT * a, NAV_POINT * b,
-                              int turn);
 
 struct NAV_PANEL_BAR
 {
@@ -627,6 +625,7 @@ class NAVIGATOR_MAP
 public:
     NAVIGATOR_MAP();
     int  InitMap(byte * grid, int w, int h);
+    NAV_POINT * NextDir(NAV_POINT * out, NAV_POINT * a, NAV_POINT * b, int turn);
     NAV_POINT * StepDir(NAV_POINT * out, NAV_POINT * a, NAV_POINT * b, int turn);
     NAV_POINT * StepToClear(NAV_POINT * out, NAV_POINT * a);
     int  BuildPath(int a2, int a3, int a4, int a5);

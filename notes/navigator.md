@@ -1,15 +1,48 @@
-# NAVIGATOR - twenty-seventh pass note (UpdateCompass), reccmp IN PROGRESS
+# NAVIGATOR - twenty-eighth pass note (BuildPath), reccmp IN PROGRESS
 
 Status: **IN PROGRESS** (closure not yet at the requested 85-90% / 60%+ exact
 target). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 84.03%`, `Progress: 84.03%` (third pass was 77.61%)
-- exact rows: 65 functions, 1 effective match (`UpdateModeText`), 6/6 vtables 100%, `6 functions aligned`
-- 24 module rows remain below 70% (listed individually below)
-- `.text` accepted/analysis parity: `0x12340` bytes on both sides
+- `Accuracy: 84.46%`, `Progress: 84.46%` (third pass was 77.61%)
+- exact rows: 66 functions, 1 effective match (`UpdateModeText`), 6/6 vtables 100%, `6 functions aligned`
+- 23 module rows remain below 70% (listed individually below)
+- `.text` accepted/analysis parity: `0x12330` bytes on both sides
   (reference `.text` `0x1260c`)
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
+
+## Twenty-eighth pass: `NAVIGATOR_MAP::BuildPath` 57.65 -> 100%
+
+Functional identity was checked against live REA Ghidra analysis of
+`0x1000b920` (evidence `ev_7736a5311be3753c887b7ebc52f25e8eb0b5134eea3811781e99c9949aaadb1a`):
+the loop logic, limits, writes and returns already matched. The remaining
+differences were ABI/layout, resolved from the reference call sites and the
+VC6 backend sources:
+
+1. `NextDir` is a **member of `NAVIGATOR_MAP`**, not a global `__stdcall`
+   function. Both callers (`BuildPath` here and `FindPath3` at `0x1000c445` /
+   `0x1000c594`) load `ECX = this` before calling `0x1000b550`. Its body never
+   uses `this`, so the old global declaration produced the same function body
+   but omitted `mov ecx, edi` at the call sites. Moving the declaration and
+   definition into `NAVIGATOR_MAP` adds the reference call sequence; the
+   catalogue symbol is now
+   `?NextDir@NAVIGATOR_MAP@@QAEPAUNAV_POINT@@PAU2@00H@Z`.
+2. The reference reuses the incoming `a4`/`a5` argument stack slots as
+   `NAV_POINT target` (`&target == &a4`, no separate frame slot); the local
+   variable form added an extra slot and changed register assignment. Bind a
+   local reference to those contiguous argument slots:
+   `NAV_POINT & target = *(NAV_POINT *)&a4;`.
+3. The reference frame is `0x20`: `cur` at `+0x10`, `nxt` at `+0x18`,
+   `StepDir` output temp at `+0x20`, and `NextDir` output temp at `+0x28`.
+   Using `NAV_POINT cur; cur.x = a2; cur.y = a3; m_temp[0] = cur;`, a distinct
+   `step` output coerced through `*StepDir(...)`, a single `count`, an explicit
+   `NAV_POINT * dst = &m_temp[1]` walk, and
+   `target = *NextDir(...)` reproduces the reference frame and register roles
+   (`EDI=this`, `ESI=dst`, `EBP=a2`, `EBX=count`).
+
+`NAVIGATOR_MAP::BuildPath` is **100.00%**; module measured
+**84.46% / 84.46%**, `.text` parity `0x12330`, `datacmp` 362 variables /
+0 issues, `verexp` empty.
 
 ## Twenty-seventh pass: `NAVIGATOR::UpdateCompass` 57.71 -> 78.34%
 
@@ -731,11 +764,11 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   `NAV_CLOCK::NAV_CLOCK` 79.0%, `InitMapTexture` 80.7% remained unchanged
   (>70%, source/register residue only).
 
-## Remaining rows below 70% (RTM, 24 rows)
+## Remaining rows below 70% (RTM, 23 rows)
 
 | Address | Row | Score | Concrete verification / residue |
 |---|---|---:|---|
-| 0x1000c3b0 | `FindPath3` | 14.14 | Present: both search halves, `StepDir` dirs 0/1, `NextDir`, `LineClearTarget`, 2048 temp limit, distance/path copies, `a10` flags. Large control-flow/stack layout rewrite; unresolved source form. |
+| 0x1000c3b0 | `FindPath3` | 14.09 | Present: both search halves, `StepDir` dirs 0/1, `NextDir`, `LineClearTarget`, 2048 temp limit, distance/path copies, `a10` flags. Large control-flow/stack layout rewrite; unresolved source form. |
 | 0x1000ba70 | `AtTarget` | 26.45 | Present: height loop, row offsets, `a3`/`a4` tests, flag toggle, write `a2`. Reference goto structure differs; unresolved source form. |
 | 0x1000be40 | `CheckPoint` | 21.12 | Present: Bresenham init/clamp 2048, bounds zero sample, `*a8` flag/run test, return 0/1. Source-form/register residue. |
 | 0x1000b750 | `StepDir` | 40.38 | Present: both turn directions, 8 steps, center/bounds/grid tests, final/8th-step return. Reference goto loop differs. |
@@ -749,7 +782,7 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 | 0x10005700 | `NAVIGATOR::f4` | 37.71 | All calls/fields/quad panels/overlays/coordinator present; v76 zeroing, locals and x87 temporary/stack layout still differ from reference. Unresolved source form. |
 | 0x1000bce0 | `LineClearTarget` | 37.74 | Present: bounds-safe sample, target compare, Bresenham accumulators/clamp, return values. Source-form residue. |
 | 0x1000bba0 | `LineClear` | 38.40 | Present: Bresenham setup, center sampling, nonzero obstacle break, 2048 limit and returns. Source-form residue. |
-| 0x1000b550 | `NextDir` | 39.66 | Present: all direction branches, +x/+y/equal cases, turn wrap 7, g_dirs lookup and return. Branch/code layout differs from reference goto. |
+| 0x1000b550 | `NextDir` | 39.66 | Member of `NAVIGATOR_MAP` (callers pass `this` in ECX); all direction branches, +x/+y/equal cases, turn wrap 7, g_dirs lookup and return. Branch/code layout differs from reference goto. |
 | 0x1000bb10 | `Offscreen` | 42.62 | Present: width/height/halfs, row offset, target test, centered output and returns. Source-form residue. |
 | 0x10006d80 | `NAVIGATOR::BuildMapData` | 43.01 | Header/level-size, texture/no-texture conversion branches, border masks, ReduceMip, mip averaging, writes/cleanup all present. Source-form/register residue. |
 | 0x10007470 | `NAVIGATOR::f5` | 46.06 | Fixed wParam use in 522 branch and float zoom math; all key cases/releases/clamps present. Reference late-EBX prologue/epilogue layout differs. |
@@ -758,7 +791,6 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 | 0x10008e20 | `NAVIGATOR::UpdateGame` | 48.32 | Calls/constants/events/ship/camera/boarding blocks present; expression/precision/source-order differences remain. Unresolved. |
 | 0x100048e0 | `NAVIGATOR::Realize` | 55.60 | All target scan/fort/zoom/nearest/boarding/status/UpdateTargets/waypoint blocks present; first-pass expression/order differences. Unresolved. |
 | 0x10001ad0 | `NAVIGATOR::Init` | 55.84 | Services/keytable/world load/state/texture/font/panel/command setup calls and fields present; stack/local/float form differs. Unresolved. |
-| 0x1000b920 | `NAVIGATOR_MAP::BuildPath` | 57.65 | StepDir/NextDir loop, checks, temp/path writes, 2048 cap and count present. Register assignment of start/loop vars differs. |
 
 ## Above-70 residues worth noting
 
@@ -788,6 +820,7 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   `NAVIGATOR::UpdateTargets` **78.14%** (twenty-fifth pass, register/frame residue);
   `NAVIGATOR::CheckTargets` **100%** (twenty-sixth pass);
   `NAVIGATOR::UpdateCompass` **78.34%** (twenty-seventh pass, stack-slot/register residue);
+  `NAVIGATOR_MAP::BuildPath` **100%** (twenty-eighth pass);
   `NAVIGATOR::LoadMap` **98.11%** (nineteenth pass, compiler-tie residue).
 
 ## ReduceMip investigation (source-form / loop-optimizer residue)

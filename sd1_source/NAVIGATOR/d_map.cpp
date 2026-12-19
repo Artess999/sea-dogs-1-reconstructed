@@ -22,8 +22,8 @@ int NAVIGATOR_MAP::InitMap(byte * grid, int w, int h)
     return (int)grid;
 }
 
-NAV_POINT * __stdcall NextDir(NAV_POINT * out, NAV_POINT * a, NAV_POINT * b,
-                              int turn)
+NAV_POINT * NAVIGATOR_MAP::NextDir(NAV_POINT * out, NAV_POINT * a,
+                                   NAV_POINT * b, int turn)
 {
     int ax = a->x;
     int ay = a->y;
@@ -213,39 +213,36 @@ int NAVIGATOR_MAP::BuildPath(int a2, int a3, int a4, int a5)
 {
     if (!m_valid)
         return 0;
-    m_temp[0].x = a2;
-    m_temp[0].y = a3;
     NAV_POINT cur;
     cur.x = a2;
     cur.y = a3;
-    NAV_POINT target;
-    target.x = a4;
-    target.y = a5;
-    int v7 = 1;
-    int index = 1;
+    m_temp[0] = cur;
+    int count = 1;
+    NAV_POINT * dst = &m_temp[1];
+    // The reference reuses the incoming a4/a5 stack slots for the target.
+    NAV_POINT & target = *(NAV_POINT *)&a4;
     while (1)
     {
-        NAV_POINT nxt;
-        StepDir(&nxt, &cur, &target, 1);
+        NAV_POINT step;
+        NAV_POINT nxt = *StepDir(&step, &cur, &target, 1);
         if (nxt.x == cur.x && nxt.y == cur.y)
             return 0;
-        m_temp[index].x = nxt.x;
-        m_temp[index].y = nxt.y;
+        dst->x = nxt.x;
+        dst->y = nxt.y;
         NAV_POINT nt;
-        NextDir(&nt, &cur, &nxt, 0);
-        target = nt;
-        ++v7;
-        ++index;
+        target = *NextDir(&nt, &cur, &nxt, 0);
+        ++count;
+        ++dst;
         cur = nxt;
         if (nxt.x == a2 && nxt.y == a3)
             break;
-        if (v7 >= 2048)
+        if (count >= 2048)
         {
             m_tempCount = 2048;
             return 0;
         }
     }
-    m_tempCount = v7;
+    m_tempCount = count;
     return 1;
 }
 
