@@ -1,0 +1,182 @@
+# INTRODUCTION - first-pass reconstruction
+
+Status: **IN PROGRESS** (2026-12-19). All module bodies are implemented and
+matched (`Implemented == function_count`, **82/82**), module data is annotated
+and `datacmp` reports **228 variables / 0 issues**, `verexp` is empty, all
+**5/5 vtables are 100%**, missed-method audit is clean/documented, and
+`.text` accepted == analysis (`0xc030`). `reccmp --nolib` reports Accuracy
+**89.43%**, Progress **89.43%**; **49 of 82** function rows are exact
+(100.00%), the remaining 33 rows are compiler register/scheduling/FP
+tie-breaks (no missing statements, handlers or bodies).
+
+## Numbers
+
+| run | value |
+|---|---|
+| `reccmp --nolib` | Accuracy **89.43%**, Progress **89.43%**, Implemented **82/82** (49 exact function rows + 5/5 vtables 100%) |
+| `datacmp --all` | 228 variables, 0 issues, all MATCH |
+| `verexp` | empty |
+| `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
+| `.text` | accepted == analysis `0xc030` (`build_debug_vc6.py`; reference `.text` virtual size is `0xbfda`; size is not an acceptance gate) |
+| toolchain | VS6 **SP3** `C2` 12.00.8447 (`0x0b/8447` module objects x14 in ref; our 10 TUs), RTM `VC98\LIB` CRT (`0x0a/8168`); `/ML`, target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; fingerprint **LIB-DIFF** (ref-only product 12 build 7291 x3, ref has 4 more module objects) |
+| audit | `blindspots`: 0 blind, documented-unannotated 1 (`0x10004ba6`), `gap-unexplained` 0 (0 with non-padding bytes), outside-IDA 3 weak / **0 strong**; `structure_audit`: no `code`/`unclassified`/strong span in the module code range `0x10001000..0x100069f3` (only the 3-byte `0x10004b4d` padding span); code/unclassified spans are all in the CRT region `>= 0x10006ca5` |
+
+## Source layout
+
+Ten translation units under `sd1_source/INTRODUCTION/`:
+
+- `0_data.cpp` + `data_externs.h` - 198 reference-order strings/arrays
+  (including OLD-only `aImage` at `0x1000e138`, the four unnamed `%f`
+  literal arrays, slash/hash/at/dead-format literals), plus initialized and
+  BSS module state (`g_surfaceDefault`, `g_unkE834`, `g_unkE838`, `g_scaleX`,
+  `g_scaleY`, `g_curSurface`, `g_timeValue`, `g_imageCachePrefix`,
+  `g_ptr414..420`, `g_defaultStrings`, `g_conv434..474`, `g_emptyLang`,
+  `g_cacheNames[1024][128]`, `g_surfaces[1024]`, `g_surfaceCount`,
+  `g_api2dGlobal`, `g_cacheTag`). `g_unkE834`/`g_unkE838` are the two
+  unreferenced `3000` initialized dwords in the reference `.data`; they are
+  included so the raw module data matches.
+- `a_intro.cpp` - `CreateEntity`, `INTRODUCTION` scalar deleting dtor,
+  `Init`, `Realize`, `f4`, `LoadConfig`, `LoadRecord`, `ProcessMessage`,
+  `f5`, `LoadTextResource`.
+- `b_idf.cpp` - `INTRO_IDF` ctor/dtor/scalar deleting dtor, `Open`, `Close`,
+  `LoadIndex`, `LoadRecord`, `FindRecord`, `FindField`.
+- `c_loader.cpp` - `INTRO_DATA` ctor/dtor and all resource loaders.
+- `d_element.cpp` - `INTRO_ELEMENT` methods.
+- `e_textbox.cpp` - `INTRO_TEXTBOX` methods (including `OnNotify`).
+- `f_path.cpp` - `FindMarker`, `INTRO_PATH` ctor/dtor, `ResolveIni`,
+  `ResolveAt`, `GetString`, `NullSub1`.
+- `g_font.cpp` - wrapper/font methods and text drawing helpers.
+- `h_util.cpp` - API2D/surface globals, `ClipRects`, `BlitSurface`,
+  `BlitRect`, `SetTimeValue`, plus the three OLD-only functions
+  `LoadCachedImage`, `ClipScreenRects`, `BlitImage`.
+- `i_drawtext.cpp` - varargs `IntroDrawText`.
+
+## INTRODUCTION vs INTRODUCTION_NEW (all verified against OLD ref)
+
+- Strings/data: OLD has no `aNavigator`, `aLl`, `aLl_0`; it has OLD-only
+  `aImage` at `0x1000e138` and OLD-specific `.data` layout/addresses
+  (`g_surfaceDefault` `0x1000e830`, `g_scaleX` `0x1000e83c`, `g_conv434`
+  `0x1000f448`, `g_surfaceCount` `0x10030490`, `g_api2dGlobal` `0x10031b9c`,
+  etc.).
+- Scalar deleting dtor `0x100010a0`: no `free(m_textBuffer)` call; implicit
+  `INTRO_DATA::~INTRO_DATA` only.
+- `Init`: initial `m_elapsed = 1500.0f` (0x44BB8000), no `m_shade = 255`, no
+  `m_navId`/`m_surfaceId` (`v42`/`v46 0x7EE` absent). Tail stores
+  `m_fadeA=0`, `m_fadeB=1`, `m_colB=0`, `m_colA=1`, `m_state=1`,
+  `m_elapsed=1500`, `m_fade=1`, `m_baseAlpha=1.2`, then
+  `SetTimeValue(GetTickCount())`, `m_lastTime=GetTickCount()`,
+  `m_scroll=0`, `m_scrollDelay=0`.
+- `Realize`: state `-1` uses `m_serviceA->v45(0xBBE,5,0,0)` (not v46/0xBC3)
+  and has no `v46(2030,...)`; state `1` has no `g_api2dGlobal->v05` clearing
+  calls and no `v46(34,0,1,0)`, calls `m_api->v77(2,0)` then uses
+  `m_api2d->v13(m_surfaceB)` / `m_api2d->v12(m_surfaceB,hdc)` directly;
+  scroll end sets `m_state=-1`, `m_elapsed=1500.0f`, `m_api->v77(2,0)` (no
+  `v46(34,0,2,0)`); pending stop uses `m_serviceA->v46(3002,5,0,0)`.
+- `LoadRecord`: after music lookup looks up `aImage`, calls
+  `LoadCachedImage(field, g_imageCachePrefix)` and blits the image into
+  `m_surfaceA` and `m_surfaceB` via `BlitImage(..., &m_clientRect, 0,0,0)`
+  before the text block. The local `int image;` is loaded uninitialized on
+  the no-image path in the reference (`mov ebx,[esp+10h]`); the source keeps
+  this exact reference shape (original UB/bug) to reproduce the body.
+- `f5`: `0x100` accepts `13`, `27`, `32` (CR/LF, ESC, space); `0x100`/`0x202`
+  set `m_elapsed=1500.0f` and call only `m_api->v77(2,0)` (no
+  `v46(0x22,0,2,0)`); `0x20A` scroll formula unchanged.
+- New OLD-only bodies:
+  - `LoadCachedImage` `0x10006300` (`int __fastcall(const char*,const char*)`):
+    copies 2-byte `g_cacheTag`, zeroes 253 bytes, `strcat` prefix then name;
+    empty key returns `-1`; scans `g_cacheNames[0..g_surfaceCount)` with
+    `FindMarker(g_cacheNames[i], key)`; cache miss calls API2D `v03(key)`,
+    returns `-1234` if `<0`, otherwise appends handle to `g_surfaces`,
+    copies key to `g_cacheNames[index]`, increments `g_surfaceCount`.
+  - `ClipScreenRects` `0x10006510`: fixed screen bounds from `g_scaleX*800+0.3`
+    / `g_scaleY*600+0.3`, scales/clamps destination rect and adjusts source
+    rect by left/top/right/bottom edge cases.
+  - `BlitImage` `0x10006870`: if `surface >= -2 && image >= 0`, reads source
+    rect with API2D `v07(image,&src)`, offsets destination rect, calls
+    `ClipScreenRects(&src,rect)`, then API2D `v05(0,surface,image,rect,&src,flag)`.
+- `0x10004ba0` `INTRO_TEXTBOX::OnNotify` real body (IDA split its tail as
+  `sub_10004BA6`) is marked at `0x10004ba0`. The folded
+  `INTRO_ELEMENT::Update`/`OnNotify`/`NullSub1` 1-byte `ret` body is
+  catalogued at `0x10004250` with the PDB's current source-level name
+  `INTRO_ELEMENT::OnNotify` (matching `reccmp-vtable`'s resolved slot name);
+  see review note below.
+
+## Residues (compiler tie-breaks, not unfinished bodies)
+
+All 82 module bodies are implemented and matched. The 33 non-exact rows:
+
+- `BlendSurfaces` 25.64% - short 16-bit mask/branchless arithmetic and typed
+  row-pointer/pitch register allocation differ; formula/masks/behavior match.
+- `Layout` 40.73% - pointer/base register roles, 1024-byte stack buffer slot
+  and spills differ.
+- `IntroDrawText` 41.32% - local RECT/var stack slot order and x87 constant
+  materialization differ; call order/args match.
+- `ClipScreenRects` 44.76% - x87 spill/slot order and register assignment
+  differ (reference keeps scaleX in an x87 register and spills scaleY; the
+  typed RECT source recomputes in a different order). Logic/math matches the
+  reference branches.
+- `ClipRects` 48.85% - x87 spill order/register choice.
+- `ResolveAt` 56.57%, `ResolveIni` 61.54% - stack buffer slot layout and key
+  extraction loop register allocation.
+- `ProcessMessage` 66.18% - equal logic with `je/jne` branch layout and
+  shrink-wrapping around type 14/23.
+- `INTRO_ELEMENT::INTRO_ELEMENT` 69.57% - constructor scheduler emits vtable
+  store / `rep stosd` at different spots from same field order.
+- `GetFont` 69.83% - local stack slot order and loop register allocation.
+- `LoadConfig` 69.83% - stack frame 4 bytes larger from local temp layout.
+- `INTRO_FONT::INTRO_FONT` 70.27%, `f4` 70.36%, `Init` 70.50%,
+  `ClipBlit` 70.53%, `LoadRecord` 72.02%, `Realize` 72.28%, `f5` 74.07%,
+  `HandleKey` 74.57%, `InputChar` 76.19%, `Update` 80.18%,
+  `Setup` 83.84%, `~INTRO_FONT` 86.32%, `GetString` 86.83%,
+  `INTRO_PATH::INTRO_PATH` 88.77%, `LoadTextResource` 90.99%,
+  `CreateText` 91.07%, `LoadCachedImage` 93.75%, `SetText` 94.38%,
+  `INTRO_IDF::Open` 94.44%, `BlitImage` 98.82%, `BlitSurface` 99.03%,
+  `BlitRect` 99.08% - minor instruction scheduling / register allocation /
+  stack-slot differences; all calls, branches, field offsets and data
+  references match the reference.
+- No missing statements/handlers/bodies were found in `reccmp --verbose`.
+  The target remains **IN PROGRESS** until reccmp closure.
+
+## Missed-method / structure audit evidence
+
+- `blindspots.py --module INTRODUCTION`: `annotated 244 at start, 1 interior
+  only`, `documented-unannotated: 1` (`0x10004ba6` IDA split tail of
+  `OnNotify`, documented in catalogue), `blind: 0`, `gap-unexplained: 0`,
+  Ghidra 210 procedures / 209 same start / 37 IDA-only / 0 Ghidra-only;
+  structural outside-IDA 3 weak (`0x10004b50` switch/jump table,
+  `0x100091f6`/`0x1000bcbf` CRT-library region), **0 strong**.
+- `structure_audit.py --module INTRODUCTION`: module code range
+  `0x10001000..0x100069f3` contains only `0x10004b4d` (3-byte alignment NOP
+  after `HandleKey`), no `code`, `unclassified` or strong start. The
+  remaining spans (`0x10006ca5` onward) are in the CRT/library region.
+  `0x10004b50..0x10004b6b` is the `HandleKey` jump table;
+  `0x10004b6c..0x10004b92` is its switch byte table; `0x10004ba0` is
+  `INTRO_TEXTBOX::OnNotify`; `0x10004ba6` is its IDA split tail.
+- `0x100022fe` (`_DllMain@12_1`) is the shared epilogue (`mov eax,1;
+  ret 0Ch`) of `INTRODUCTION::f5`, not a separate function; documented in
+  catalogue.
+- ICF / folded names in the catalogue: `0x10001050`
+  `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z`, `0x10001060`
+  `?f5@Entity@@UAEKKKK@Z`, `0x10001070`
+  `?CreateState@Entity@@UAEKKK@Z`, `0x10001080`
+  `??_GEntity@@UAEPAXI@Z`, `0x100010a0`
+  `??_EINTRODUCTION@@UAEPAXI@Z`, `0x10004250`
+  `INTRO_ELEMENT::OnNotify` (source-level name because our PDB's folded
+  1-byte `ret` body has public `@NullSub1@8` but friendly
+  `INTRO_ELEMENT::OnNotify`; this is the one row where the catalogue uses a
+  non-decorated marker name; review requested).
+- Catalogue lint: `tools/reccmp/annotations_lint.py --strict --refs
+  ref/MODULES reccmp/annotations/INTRODUCTION.cpp` passes;
+  `ref_inventory --check-catalogue` reports `module bodies: 81, marked: 245`
+  with no missing module body.
+
+## Toolchain
+
+VS6 SP3 command-line toolchain (C2 12.00.8447 module objects, RTM `VC98\LIB`
+CRT objects), `/ML`, flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow` (set in
+`tools/recon/targets.json` only for `INTRODUCTION`). `toolchain_fingerprint.py
+--target INTRODUCTION` reports **LIB-DIFF**: all required `0x0b/8447` entries
+are present (10 module objects for our 10 TUs vs 14 in ref) and the only
+ref-only Rich entry is product 12 build 7291 x3; CRT object multiplicity
+differs because the reference has 14 module TUs. No byte patches or toolchain
+workarounds were used.
