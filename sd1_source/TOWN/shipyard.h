@@ -124,7 +124,7 @@ struct TWN_SHIPYARD_NOTIFY
 };
 
 // 0x10005270: average rig condition percentage of dword_1001F540.
-double TWN_GetRigPercent();
+float TWN_GetRigPercent();
 
 // ---------------------------------------------------------------------------
 // Shipyard window (reference object size 0x177C8, vtable 0x1001A168).
@@ -223,16 +223,16 @@ public:
     int   m_buyPrice;                           // +0x177C4
 };
 
-int __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON * button,
-                                        TWN_SHIPYARD * self);     // 0x10006FA0
-int __fastcall TWN_ShipyardEditNotify(TWN_TEXTPANEL * edit,
-                                      TWN_SHIPYARD * self);       // 0x10007710
-int __fastcall TWN_ShipyardEditBuyNotify(TWN_TEXTPANEL * edit,
-                                         TWN_SHIPYARD * self);    // 0x10007860
+void __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON * button,
+                                         TWN_SHIPYARD * self);     // 0x10006FA0
+void __fastcall TWN_ShipyardEditNotify(TWN_TEXTPANEL * edit,
+                                       TWN_SHIPYARD * self);       // 0x10007710
+void __fastcall TWN_ShipyardEditBuyNotify(TWN_TEXTPANEL * edit,
+                                          TWN_SHIPYARD * self);    // 0x10007860
 void __fastcall TWN_ShipyardShipSelectNotify(TWN_TEXTPANEL * edit,
                                              TWN_SHIPYARD * self); // 0x100079A0
-int __fastcall TWN_ShipyardSumNotify(TWN_TEXTPANEL * edit,
-                                     TWN_SHIPYARD * self);        // 0x10007A00
+void __fastcall TWN_ShipyardSumNotify(TWN_TEXTPANEL * edit,
+                                      TWN_SHIPYARD * self);        // 0x10007A00
 int __fastcall TWN_ShipyardDialogCallback(int arg, int button);   // 0x10007B00
 
 #endif

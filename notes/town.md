@@ -1,4 +1,4 @@
-# TOWN.dll - reconstruction notes (first pass)
+# TOWN.dll - reconstruction notes
 
 ## Target / build configuration
 
@@ -6,8 +6,8 @@
 - Toolchain: default SP3 path (`SD1_TC` unset); reference module objects carry
   `0x0b/8447` (19 module objects). `toolchain_fingerprint.py --target TOWN`
   reports **LIB-DIFF**, not `MISMATCH`: reference has 19 module objects and
-  three `0x0c/7291` library entries; our tree has 18 module objects and no
-  `0x0c/7291` object (source split difference). Compiler/back-end is the same
+  three `0x0c/7291` library entries; our tree has 19 module objects and no
+  `0x0c/7291` object. Compiler/back-end is the same
   SP3 8447 set and CRT is RTM 8168.
 - `tools/recon/targets.json` TOWN entry needed during reconstruction:
   `"libs": []`, `"cflags": ["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Ow"]`.
@@ -29,7 +29,9 @@
   - `g_uifw.cpp` - format/layout parsing and text/button factories.
   - `shipyard.h/.cpp` - `TWN_SHIPYARD`, `TWN_GAME_SHIP` field methods and
     shipyard callbacks.
-  - `trade.h/.cpp` - `TWN_TRADE` and trade callbacks.
+  - `trade.h/.cpp`, `trade_internal.h`, `trade_callbacks.cpp` - `TWN_TRADE`
+    and its callbacks (split so VC6 does not inline the callbacks into the
+    trade methods).
   - `TOWN.h`, `TOWN_strings.h`, `z_strings.cpp`, `z_extra.cpp`,
     `z_globals.cpp` - module interfaces, all 720 named reference strings,
     unnamed punctuation/format strings, and all module globals/initial values.
@@ -56,12 +58,12 @@ Results:
 
 | Check | Result |
 |---|---|
-| `build_debug_vc6.py` `.text` parity | `0x1891a bytes on both sides` |
-| reccmp Accuracy | **83.12%** |
-| reccmp Progress | **83.12%** |
+| `build_debug_vc6.py` `.text` parity | `0x1868a bytes on both sides` |
+| reccmp Accuracy | **85.99%** |
+| reccmp Progress | **85.99%** |
 | reccmp Implemented | **100.00% (211 / 211)** |
 | `function_count` | 211 (210 `FUNCTION` markers + automatically paired DLL entry point) |
-| perfect function rows | 103 of 211 (108 rows below 100%) |
+| perfect function rows | 107 of 211 (104 rows below 100%) |
 | vtables | 10/10, **100% match** (`Entity`, `TWN_IDF`, `TWN_WINDOW`, `TWN_SHIPYARD`, `TOWN`, `TWN_TRADE`, `TWN_CONTROL`, `TWN_BUTTON`, `TWN_TEXTPANEL`, `TWN_EDITBOX`) |
 | datacmp | **860 variables, 0 issues** |
 | verexp | empty (no export mismatches) |
@@ -153,11 +155,11 @@ documented `UNCOVERED`. The five documented-unannotated inventory bodies are
 the four switch-table blocks and the `0x1000e716` interior split above.
 `--check-catalogue` reports no missing module body.
 
-## Remaining residues (first pass)
+## Remaining residues
 
 All 211 reference functions are implemented and paired (`Implemented 211/211`);
-the remaining accuracy gap is instruction-level codegen (103 rows exact, 56
-rows below 70%, 52 between 70% and 100%). No row is missing a body, handler or
+the remaining accuracy gap is instruction-level codegen (107 rows exact, 47
+rows below 70%, 57 between 70% and 100%). No row is missing a body, handler or
 statement: every low row was checked against its reference diff. The residue
 classes are:
 
@@ -174,84 +176,81 @@ classes are:
    `TWN_TEXTPANEL::Layout`, `TWN_PATH` helpers, and the `TWN_UI_MANAGER`
    dispatch methods. Diffs show the same branches/handlers with reordered
    blocks/registers.
-3. **Helper inlining / float transcription in the new trade and shipyard
-   code**: `TwnTradeEditNotify` expands the complete `SelectGoodsRow` body
-   (reference calls 0x1000D720); `TwnTradeButtonNotify` expands
-   `ResetTradeMode`/`DrawRowAdjust`/`ChangeQuantity`/sound helpers;
-   `TWN_TRADE::CalcShipWeight` uses double casts transcribed from IDA where
-   the reference uses single-precision x87 sequences (behaviorally identical
-   for the integer/fixed-point ranges); shipyard callbacks similarly inline
-   small accessors. No missing branches or handlers.
+3. **Trade/shipyard source shape and x87 codegen**: trade callbacks now live
+   in `trade_callbacks.cpp` (`TwnTradeEditNotify` 100%, `TwnTradeTextDraw`
+   100%, `TwnTradeButtonNotify` 65.11%); shipyard callbacks were rewritten to
+   match the reference switch-case order and cached-rect loop shape
+   (`TwnShipyardEditNotify` 93.95%, `TwnShipyardEditBuyNotify` 96.41%,
+   `TwnShipyardSumNotify` 100%, `TwnShipyardButtonNotify` 68.55%).
+   `TWN_TRADE::BuildGoodsOverlay` 90.75%, `DrawTradeInfo` 100%,
+   `ResetTradeMode` 95.30%, `SelectGoodsRow` 96.63%. Remaining float/scheduling
+   residues are in `ApplyRepair`, `SelectShip`, `UpdateCost`, `UpdateInfo`,
+   `TWN_GAME_SHIP::UpdateCrew`, `CalcShipWeight`, `GenerateGoods`, `Input`,
+   `ChangeQuantity`, `DrawGoodsRows`, `DrawRowAdjust` and `MouseMove`; their
+   diffs are x87 register/constant selection and local-slot/register-role
+   swaps, with all statements and branches present.
 4. **Folded empty destructor thunk**: `$E2` at 0x10007BF0 jumps to the
    reference's shared `nullsub_1`; our no-`/Gy` build jumps to the separate
    empty `TWN_UI_MANAGER::~TWN_UI_MANAGER` symbol (same `ret` body), hence
    50.00% on that 10-byte row. A `/Gy` probe folded the empties and reduced
-   `.text` (0x186fa vs 0x1857a), but broke vtable/function pairing because
-   ICF retained different public names; `/Gy` is therefore not used.
-5. **Reference `MESSAGE_HEAD` local copies**: `TWN_SHIPYARD::OnNotify` was
-   changed to copy the header like the reference (raising it from 46.67% to
-   100.00%); other message handlers keep their copied-head shape.
+   `.text`, but broke vtable/function pairing because ICF retained different
+   public names; `/Gy` is therefore not used.
+5. **Reference `MESSAGE_HEAD` local copies**: `TWN_SHIPYARD::OnNotify` copies
+   the header like the reference (100.00%); other message handlers keep their
+   copied-head shape.
 
 Rows below 70% (all verified as above):
 
 | Address | Function | Match |
 |---|---:|---:|
-| 0x10001f50 | `TWN_WindowButtonNotify` | 60.44% |
-| 0x10002220 | `TWN_GAME_SHIP::UpdateCrew` | 51.46% |
-| 0x10002380 | `TWN_GAME_SHIP::FleetAssign` | 57.50% |
-| 0x10002400 | `TWN_GAME_SHIP::TWN_ShipCalc` | 55.88% |
-| 0x10004cc0 | `TWN_SHIPYARD::Show` | 60.23% |
-| 0x10005270 | `TWN_GetRigPercent` | 60.00% |
-| 0x10005310 | `TWN_SHIPYARD::UpdateCost` | 58.71% |
-| 0x100056c0 | `TWN_SHIPYARD::UpdateMode` | 60.78% |
-| 0x10005c00 | `TWN_SHIPYARD::SelectItem` | 64.27% |
-| 0x10006830 | `TWN_SHIPYARD::MouseMove` | 51.49% |
-| 0x10006940 | `TWN_SHIPYARD::Input` | 56.92% |
-| 0x10006ba0 | `TWN_SHIPYARD::ApplyRepair` | 42.14% |
-| 0x10006e10 | `TWN_SHIPYARD::SelectShip` | 40.00% |
-| 0x10006fa0 | `TWN_ShipyardButtonNotify` | 33.77% |
-| 0x10007710 | `TWN_ShipyardEditNotify` | 46.30% |
-| 0x10007860 | `TWN_ShipyardEditBuyNotify` | 37.11% |
-| 0x10007a00 | `TWN_ShipyardSumNotify` | 37.21% |
-| 0x10007b00 | `TWN_ShipyardDialogCallback` | 60.32% |
-| 0x10007bf0 | `$E2` (`$CRT_CPP_Initializer(2)`) | 50.00% |
-| 0x10008410 | `TWN_SwitchScreen` | 56.60% |
-| 0x10008460 | `TOWN::Realize` | 46.00% |
-| 0x10008850 | `TOWN::ProcessMessage` | 37.44% |
-| 0x1000a050 | `TWN_DrawTextBlock` | 45.26% |
-| 0x1000a420 | `TWN_CreateTextBox` | 60.50% |
-| 0x1000b2e0 | `TWN_TRADE::GenerateGoods` | 60.55% |
-| 0x1000be20 | `TWN_TRADE::BuildGoodsOverlay` | 43.15% |
-| 0x1000c070 | `TWN_TRADE::DrawRowAdjust` | 44.95% |
-| 0x1000c270 | `TWN_TRADE::CalcShipWeight` | 14.93% |
-| 0x1000c350 | `TWN_TRADE::DrawGoodsRows` | 42.94% |
-| 0x1000c7f0 | `TWN_TRADE::MouseMove` | 69.04% |
-| 0x1000c9b0 | `TWN_TRADE::Input` | 45.01% |
-| 0x1000cdb0 | `TWN_TRADE::ChangeQuantity` | 53.85% |
-| 0x1000cfc0 | `TwnTradeButtonNotify` | 10.36% |
-| 0x1000d5c0 | `TwnTradeTextDraw` | 44.76% |
-| 0x1000d7d0 | `TwnTradeEditNotify` | 24.72% |
-| 0x1000d820 | `TWN_CONTROL::TWN_CONTROL` | 69.57% |
-| 0x1000d9d0 | `TWN_BUTTON::Setup` | 66.67% |
-| 0x1000db10 | `TWN_BUTTON::Process` | 66.44% |
-| 0x1000e010 | `TWN_TEXTPANEL::Layout` | 38.12% |
-| 0x1000e4f0 | `TWN_TEXTPANEL::HandleKey` | 68.51% |
-| 0x1000e910 | `TWN_FindToken` | 50.00% |
-| 0x1000eac0 | `TWN_PATH::ResolveTemplate` | 58.06% |
-| 0x1000ec70 | `TWN_PATH::ResolveApp` | 59.91% |
-| 0x1000f4a0 | `TWN_PATH::GetIntList` | 69.57% |
-| 0x1000f900 | `TWN_2D::AttachEditBoxButtons` | 42.74% |
+| 0x1000ffe0 | `TWN_FONT::BlendSurfaces` | 29.76% |
 | 0x1000fba0 | `TWN_2D::ProcessEvent` | 31.42% |
-| 0x1000ffe0 | `TWN_FONT::BlendSurfaces` | 32.06% |
-| 0x10010280 | `TWN_FONT::ClipBlit` | 69.57% |
-| 0x10010530 | `TWN_FONT::GetFont` | 69.78% |
-| 0x10010790 | `TWN_DrawText` | 66.77% |
-| 0x100111a0 | `TWN_LoadImageVariant` | 50.47% |
-| 0x10011580 | `TWN_ClipScreenRects` | 44.76% |
-| 0x100116d0 | `TWN_ClipRects` | 49.62% |
 | 0x10011a40 | `TWN_BlitImageRect` | 36.73% |
-| 0x10011ba0 | `TWN_UI_MANAGER::TWN_UI_MANAGER` | 62.50% |
+| 0x10008850 | `TOWN::ProcessMessage` | 37.44% |
+| 0x1000e010 | `TWN_TEXTPANEL::Layout` | 38.12% |
+| 0x1000c270 | `TWN_TRADE::CalcShipWeight` | 39.69% |
+| 0x10006e10 | `TWN_SHIPYARD::SelectShip` | 40.00% |
+| 0x1000f900 | `TWN_2D::AttachEditBoxButtons` | 42.74% |
+| 0x1000c350 | `TWN_TRADE::DrawGoodsRows` | 43.06% |
+| 0x10006ba0 | `TWN_SHIPYARD::ApplyRepair` | 43.66% |
+| 0x10011580 | `TWN_ClipScreenRects` | 44.76% |
+| 0x1000a050 | `TWN_DrawTextBlock` | 45.26% |
+| 0x10008460 | `TOWN::Realize` | 46.00% |
+| 0x100116d0 | `TWN_ClipRects` | 49.62% |
+| 0x10007bf0 | `$CRT_CPP_Initializer(2)` | 50.00% |
+| 0x1000c070 | `TWN_TRADE::DrawRowAdjust` | 50.00% |
+| 0x1000e910 | `TWN_FindToken` | 50.00% |
+| 0x100111a0 | `TWN_LoadImageVariant` | 50.47% |
+| 0x10006830 | `TWN_SHIPYARD::MouseMove` | 51.49% |
+| 0x1000c9b0 | `TWN_TRADE::Input` | 52.93% |
+| 0x10002220 | `TWN_GAME_SHIP::UpdateCrew` | 53.40% |
+| 0x10002400 | `TWN_GAME_SHIP::TWN_ShipCalc` | 55.88% |
+| 0x1000cdb0 | `TWN_TRADE::ChangeQuantity` | 55.94% |
+| 0x10008410 | `TWN_SwitchScreen` | 56.60% |
+| 0x10006940 | `TWN_SHIPYARD::Input` | 56.92% |
+| 0x10002380 | `TWN_GAME_SHIP::FleetAssign` | 57.50% |
+| 0x1000eac0 | `TWN_PATH::ResolveTemplate` | 58.06% |
+| 0x1000b2e0 | `TWN_TRADE::GenerateGoods` | 60.02% |
+| 0x10004cc0 | `TWN_SHIPYARD::Show` | 60.23% |
+| 0x10007b00 | `TWN_ShipyardDialogCallback` | 60.32% |
+| 0x1000ec70 | `TWN_PATH::ResolveApp` | 60.36% |
+| 0x1000a420 | `TWN_CreateTextBox` | 60.50% |
+| 0x100056c0 | `TWN_SHIPYARD::UpdateMode` | 60.78% |
+| 0x10005310 | `TWN_SHIPYARD::UpdateCost` | 61.81% |
 | 0x10011f20 | `TWN_UI_MANAGER::UiDispatch` | 61.99% |
+| 0x10011ba0 | `TWN_UI_MANAGER::TWN_UI_MANAGER` | 62.50% |
+| 0x10005c00 | `TWN_SHIPYARD::SelectItem` | 64.27% |
+| 0x1000cfc0 | `TwnTradeButtonNotify` | 65.11% |
+| 0x1000db10 | `TWN_BUTTON::Process` | 66.44% |
+| 0x1000d9d0 | `TWN_BUTTON::Setup` | 66.67% |
+| 0x10010790 | `TWN_DrawText` | 66.77% |
+| 0x1000e4f0 | `TWN_TEXTPANEL::HandleKey` | 68.51% |
+| 0x10006fa0 | `TWN_ShipyardButtonNotify` | 68.55% |
+| 0x1000c7f0 | `TWN_TRADE::MouseMove` | 69.04% |
+| 0x1000d820 | `TWN_CONTROL::TWN_CONTROL` | 69.57% |
+| 0x10010280 | `TWN_FONT::ClipBlit` | 69.57% |
+| 0x1000f4a0 | `TWN_PATH::GetIntList` | 69.57% |
+| 0x10010530 | `TWN_FONT::GetFont` | 69.78% |
 
-This is a first-pass functional-identity state; the target remains IN
-PROGRESS until reccmp closure (Accuracy/Progress 100.00%).
+This is the functional-identity state; the target remains IN PROGRESS until
+reccmp closure (Accuracy/Progress 100.00%).

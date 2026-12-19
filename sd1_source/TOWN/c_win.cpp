@@ -246,7 +246,7 @@ int TWN_WINDOW::OpenDialog(int a2, char * source, int a4, int a5, int a6)
     return result;
 }
 
-int __fastcall TWN_WindowButtonNotify(TWN_BUTTON * button, TWN_WINDOW * win)
+void __fastcall TWN_WindowButtonNotify(TWN_BUTTON * button, TWN_WINDOW * win)
 {
     int state = button->m_20;
     BOOL clicked = button->m_24 == 1;
@@ -269,7 +269,6 @@ int __fastcall TWN_WindowButtonNotify(TWN_BUTTON * button, TWN_WINDOW * win)
                   button->m_rect.left,
                   button->m_rect.top,
                   1);
-    int result = clicked;
     if (clicked)
     {
         switch (button->m_1C)
@@ -277,37 +276,36 @@ int __fastcall TWN_WindowButtonNotify(TWN_BUTTON * button, TWN_WINDOW * win)
         case 0:
             if (win->m_callback)
                 win->m_callback(win->m_callbackData, 1);
-            result = unk_1001DC20.UiRemove(win);
+            unk_1001DC20.UiRemove(win);
             break;
         case 1:
             if (win->m_callback)
                 win->m_callback(win->m_callbackData, 2);
-            result = unk_1001DC20.UiRemove(win);
+            unk_1001DC20.UiRemove(win);
             break;
         case 2:
             if (win->m_callback)
                 win->m_callback(win->m_callbackData, 4);
-            result = unk_1001DC20.UiRemove(win);
+            unk_1001DC20.UiRemove(win);
             break;
         case 3:
             if (win->m_callback)
                 win->m_callback(win->m_callbackData, 8);
-            result = unk_1001DC20.UiRemove(win);
+            unk_1001DC20.UiRemove(win);
             break;
         case 4:
             if (win->m_callback)
                 win->m_callback(win->m_callbackData, 16);
-            result = unk_1001DC20.UiRemove(win);
+            unk_1001DC20.UiRemove(win);
             break;
         default:
             break;
         }
     }
     win->m_038 = 1;
-    return result;
 }
 
-int __fastcall TWN_WindowEditNotify(TWN_TEXTPANEL * edit, TWN_WINDOW * win)
+void __fastcall TWN_WindowEditNotify(TWN_TEXTPANEL * edit, TWN_WINDOW * win)
 {
     win->m_038 = 1;
     TWN_BlitScaled(win->m_008, win->m_004, &edit->m_rect, 0, 0, 0);
@@ -317,7 +315,6 @@ int __fastcall TWN_WindowEditNotify(TWN_TEXTPANEL * edit, TWN_WINDOW * win)
                          aAbcd, 0, &lineHeight);
     int yOffset = (int)((edit->m_rect.bottom -
                          edit->m_lineCount * lineHeight - top) * 0.5f);
-    int result = yOffset;
     for (int lineIndex = edit->m_topLine;
          lineIndex < edit->m_topLine + edit->m_visibleLines;
          ++lineIndex)
@@ -335,7 +332,5 @@ int __fastcall TWN_WindowEditNotify(TWN_TEXTPANEL * edit, TWN_WINDOW * win)
                          win->m_008, x, y, 1, 1, edit->m_color,
                          aS, text);
         }
-        result = edit->m_topLine + edit->m_visibleLines;
     }
-    return result;
 }

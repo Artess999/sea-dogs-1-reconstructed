@@ -61,8 +61,7 @@ int TWN_GAME_SHIP::UpdateCrew(int amount)
         for (;;)
         {
             remaining -= threshold;
-            nextThreshold = static_cast<int>(
-                static_cast<double>(nextThreshold) * 1.92);
+            nextThreshold = static_cast<int>(nextThreshold * 1.92f);
             threshold = nextThreshold;
             if (remaining <= 0)
                 break;
@@ -92,7 +91,7 @@ int TWN_GAME_SHIP::UpdateCrew(int amount)
                         else
                         {
                             stepThreshold = static_cast<int>(
-                                static_cast<double>(stepThreshold) * 1.92);
+                                stepThreshold * 1.92f);
                             accumulatedThreshold += stepThreshold;
                         }
                     }
@@ -184,14 +183,14 @@ int TWN_GAME_SHIP::TWN_ShipCalc(unsigned int index)
 }
 
 // 0x10005270
-double TWN_GetRigPercent()
+float TWN_GetRigPercent()
 {
     TWN_GAME_SHIP * ship =
         reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F540);
     if (ship->field_7F0 <= 0)
         ship->field_7F0 = 16;
 
-    double total = 0.0;
+    float total = 0.0f;
     int count = ship->field_7F0;
     if (count > 0)
     {
@@ -199,22 +198,22 @@ double TWN_GetRigPercent()
         int rows = ship->field_7F0;
         do
         {
-            double cleared = 0.0;
+            float cleared = 0.0f;
             for (int i = 0; i < 32; ++i)
             {
                 if (((*mask >> i) & 1) == 0)
-                    cleared += 1.0;
+                    cleared += 1.0f;
             }
-            double value = (cleared * 0.03125 - 0.0625) * 1.0666667;
-            if (value < 0.0)
-                value = 0.0;
+            float value = (cleared * 0.03125f - 0.0625f) * 1.0666667f;
+            if (value < 0.0f)
+                value = 0.0f;
             ++mask;
             --rows;
             total += value;
         }
         while (rows);
     }
-    return total / static_cast<double>(count) * 100.0;
+    return total / static_cast<float>(count) * 100.0f;
 }
 
 // ---------------------------------------------------------------------------
@@ -772,20 +771,20 @@ int TWN_SHIPYARD::UpdateCost()
     int sellPrice = record->sellPrice;
     double spread = fabs(static_cast<double>(buyPrice - sellPrice)) *
                     0.5 *
-                    static_cast<double>(static_cast<int>(dword_1001DC18) +
-                                        static_cast<int>(dword_1001DC74)) *
-                    0.0099999998;
-    int lowPrice = static_cast<int>(static_cast<double>(sellPrice) + spread);
-    int highPrice = static_cast<int>(static_cast<double>(buyPrice) - spread);
+                    (static_cast<int>(dword_1001DC18) +
+                     static_cast<int>(dword_1001DC74)) *
+                    0.01f;
+    int lowPrice = static_cast<int>(sellPrice + spread);
+    int highPrice = static_cast<int>(buyPrice - spread);
     if (lowPrice > highPrice)
         lowPrice = highPrice;
 
     int rigBase = m_rigBase;
     int hullBase = m_hullBase;
-    double roundedPrice = static_cast<double>(100 * (lowPrice / 100));
+    int roundedPrice = 100 * (lowPrice / 100);
     m_shipValue = static_cast<int>(
-        (static_cast<double>(hullBase) * 0.0099999998 * 0.375 +
-         static_cast<double>(rigBase) * 0.0099999998 * 0.125 + 0.5) *
+        (hullBase * 0.01f * 0.375f +
+         rigBase * 0.01f * 0.125f + 0.5f) *
         roundedPrice);
 
     int hullModifier = 0;
@@ -794,27 +793,27 @@ int TWN_SHIPYARD::UpdateCost()
         hullModifier = 7 - record->shipClass;
     if (dword_1001F51C & 4)
         rigModifier = static_cast<int>(
-            static_cast<double>(7 - record->shipClass) * 0.5);
+            (7 - record->shipClass) * 0.5f);
 
     int hullCost = static_cast<int>(
-        static_cast<double>(m_hullTarget - hullBase) * 0.0099999998 *
-        roundedPrice * 0.25 -
-        static_cast<double>(hullModifier * (m_hullTarget - hullBase)));
+        static_cast<float>(m_hullTarget - hullBase) * 0.01f *
+        roundedPrice * 0.25f -
+        (m_hullTarget - hullBase) * hullModifier);
     m_hullRepairCost = hullCost;
     int rigCost = static_cast<int>(
-        static_cast<double>(m_rigTarget - rigBase) * 0.0099999998 *
-        roundedPrice * 0.125 -
-        static_cast<double>(rigModifier * (m_rigTarget - rigBase)));
+        static_cast<float>(m_rigTarget - rigBase) * 0.01f *
+        roundedPrice * 0.125f -
+        (m_rigTarget - rigBase) * rigModifier);
     m_rigRepairCost = rigCost;
     int hullAllCost = static_cast<int>(
-        static_cast<double>(100 - hullBase) * 0.0099999998 *
-        roundedPrice * 0.25 -
-        static_cast<double>(hullModifier * (100 - hullBase)));
+        static_cast<float>(100 - hullBase) * 0.01f *
+        roundedPrice * 0.25f -
+        (100 - hullBase) * hullModifier);
     m_hullRepairAllCost = hullAllCost;
     int rigAllCost = static_cast<int>(
-        static_cast<double>(100 - rigBase) * 0.0099999998 *
-        roundedPrice * 0.125 -
-        static_cast<double>(rigModifier * (100 - rigBase)));
+        static_cast<float>(100 - rigBase) * 0.01f *
+        roundedPrice * 0.125f -
+        (100 - rigBase) * rigModifier);
     m_rigRepairAllCost = rigAllCost;
 
     if (hullCost < 0)
@@ -1488,17 +1487,13 @@ int TWN_SHIPYARD::ApplyRepair()
     {
         m_hullBase = m_hullTarget;
         int hullValue = static_cast<int>(
-            static_cast<double>(m_hullTarget) *
-            static_cast<double>(ship->hullMax) * 0.0099999998);
+            static_cast<float>(m_hullTarget) * ship->hullMax * 0.01f);
         ship->hullCur = hullValue;
-        ship->hullRatio = static_cast<float>(
-            static_cast<double>(hullValue) /
-            static_cast<double>(ship->hullMax));
+        ship->hullRatio = static_cast<float>(hullValue) / ship->hullMax;
         if (m_hullTarget == 100)
             ship->hullCur = ship->hullMax;
 
-        int limit = static_cast<int>(
-            (1.0 - static_cast<double>(ship->hullRatio)) * 16.0);
+        int limit = static_cast<int>((1.0f - ship->hullRatio) * 16.0f);
         int count = 0;
         for (int i = 0; i < 16; ++i)
         {
@@ -1523,38 +1518,25 @@ int TWN_SHIPYARD::ApplyRepair()
     if (m_rigBase != m_rigTarget)
     {
         m_rigBase = m_rigTarget;
-        ship->field_7F8 = static_cast<float>(
-            static_cast<double>(m_rigTarget) * 0.0099999998);
+        ship->field_7F8 = static_cast<float>(m_rigTarget) * 0.01f;
         if (ship->field_7F0 <= 0)
             ship->field_7F0 = 16;
 
-        int row = 0;
-        if (ship->field_7F0 > 0)
+        for (int row = 0; row < ship->field_7F0; ++row)
         {
-            int * mask = ship->field_7FC;
-            for (;;)
+            for (int bit = 0; bit < 32; ++bit)
             {
-                for (int bit = 0; bit < 32; ++bit)
+                if ((ship->field_7FC[row] >> bit) & 1)
                 {
-                    if (((*mask >> bit) & 1) != 0)
-                    {
-                        *mask &= ~(1 << bit);
-                        if (static_cast<double>(m_rigTarget) <=
-                            TWN_GetRigPercent())
-                            break;
-                    }
+                    ship->field_7FC[row] &= ~(1 << bit);
+                    if (static_cast<float>(m_rigTarget) <= TWN_GetRigPercent())
+                        break;
                 }
-                if (static_cast<double>(m_rigTarget) <=
-                    TWN_GetRigPercent())
-                    break;
-                ++mask;
-                ++row;
-                if (row >= ship->field_7F0)
-                    break;
             }
+            if (static_cast<float>(m_rigTarget) <= TWN_GetRigPercent())
+                break;
         }
-        ship->field_7F8 = static_cast<float>(
-            static_cast<double>(m_rigTarget) * 0.0099999998);
+        ship->field_7F8 = static_cast<float>(m_rigTarget) * 0.01f;
     }
 
     *TwnShipyardGold() -= m_hullRepairCost + m_rigRepairCost;
@@ -1587,10 +1569,10 @@ int TWN_SHIPYARD::SelectShip(int index)
         *gold = 0;
 
     UpdateMode(0);
-    m_hullTarget = 100;
     m_hullBase = 100;
-    m_rigTarget = 100;
+    m_hullTarget = 100;
     m_rigBase = 100;
+    m_rigTarget = 100;
     SelectItem(0);
     UpdateCost();
 
@@ -1614,9 +1596,7 @@ int TWN_SHIPYARD::SelectShip(int index)
     ship->crewMax = record->maxCrew;
     ship->unk_528 = record->minCrew;
     ship->field_554 = 0;
-    ship->crewRatio = static_cast<float>(
-        static_cast<double>(ship->crewCur) /
-        static_cast<double>(ship->crewMax));
+    ship->crewRatio = static_cast<float>(ship->crewCur) / ship->crewMax;
     ship->field_7F8 = 1.0f;
     memset(ship->field_7FC, 0, 0x40);
     memset(ship->field_780, 0, 0x40);
@@ -1632,12 +1612,12 @@ int TWN_SHIPYARD::SelectShip(int index)
 // ---------------------------------------------------------------------------
 
 // 0x10006FA0
-int __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON * button,
-                                        TWN_SHIPYARD * self)
+void __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON * button,
+                                         TWN_SHIPYARD * self)
 {
     char buffer[256];
-    int dragStep = button->m_dragStep;
     BOOL clicked = (button->m_24 == 1);
+    int dragStep = button->m_dragStep;
     int step = 1;
     if (GetAsyncKeyState(16) < 0)
         step = 10;
@@ -1649,31 +1629,89 @@ int __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON * button,
                       self->m_buttonSlots[button->m_1C].surfaces[button->m_20]),
                   button->m_rect.left, button->m_rect.top, 1);
 
-    int result = 1;
     if (clicked || dragStep)
     {
         switch (button->m_1C)
         {
-        case 0:
+        case 12:
+            if (dragStep > 0)
             {
-                TWN_GAME_SHIP * player =
-                    reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F53C);
-                if (strlen(player->filename))
+                do
                 {
-                    TWN_SwitchScreen(15);
+                    self->Input(256, 38, 0);
+                    --dragStep;
                 }
-                else
-                {
-                    TWN_WINDOW * window =
-                        reinterpret_cast<TWN_WINDOW *>(dword_1001F538);
-                    window->OpenDialog(
-                        static_cast<int>(self->m_008),
-                        self->m_boatWelcome, 0, 3,
-                        reinterpret_cast<int>(TWN_ShipyardDialogCallback));
-                }
-                self->m_038 = 1;
-                return result;
+                while (dragStep);
             }
+            self->m_038 = 1;
+            return;
+        case 11:
+            if (dragStep > 0)
+            {
+                do
+                {
+                    self->Input(256, 40, 0);
+                    --dragStep;
+                }
+                while (dragStep);
+            }
+            self->m_038 = 1;
+            return;
+        case 10:
+            {
+                int index = self->m_fleetIndex - 1;
+                self->m_fleetIndex = index;
+                dword_1001F540 = dword_1001DBE8[index];
+                dword_1001C168 = static_cast<dword>(
+                    TWN_FindShipIndex(dword_1001F540));
+                if (self->m_fleetIndex == 0)
+                    button->SetActive(0);
+                TWN_SwitchScreen(2);
+                self->m_buttonSlots[9].widget->SetActive(1);
+                self->m_038 = 1;
+                return;
+            }
+        case 9:
+            {
+                int index = self->m_fleetIndex + 1;
+                self->m_fleetIndex = index;
+                dword_1001F540 = dword_1001DBE8[index];
+                dword_1001C168 = static_cast<dword>(
+                    TWN_FindShipIndex(dword_1001F540));
+                TWN_SwitchScreen(2);
+                if (self->m_fleetIndex >=
+                    static_cast<int>(dword_1001EC7C) - 1)
+                    button->SetActive(0);
+                self->m_buttonSlots[10].widget->SetActive(1);
+                self->m_038 = 1;
+                return;
+            }
+        case 16:
+            self->m_hullTarget = 100;
+            self->UpdateCost();
+            while (*TwnShipyardGold() - self->m_rigRepairCost -
+                       self->m_hullRepairCost < 0)
+            {
+                if (self->m_hullTarget <= self->m_hullBase)
+                    break;
+                --self->m_hullTarget;
+                self->UpdateCost();
+            }
+            self->m_rigTarget = 100;
+            self->UpdateCost();
+            while (*TwnShipyardGold() - self->m_rigRepairCost -
+                       self->m_hullRepairCost < 0)
+            {
+                if (self->m_rigTarget <= self->m_rigBase)
+                    break;
+                --self->m_rigTarget;
+                self->UpdateCost();
+            }
+            /* fall through */
+        case 2:
+            self->ApplyRepair();
+            self->m_038 = 1;
+            return;
         case 1:
             {
                 int shipValue = self->m_shipValue;
@@ -1726,39 +1764,33 @@ int __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON * button,
                 }
                 self->m_03C = 1;
                 self->m_038 = 1;
-                return result;
+                return;
             }
-        case 16:
-            self->m_hullTarget = 100;
-            self->UpdateCost();
-            while (*TwnShipyardGold() - self->m_rigRepairCost -
-                       self->m_hullRepairCost < 0)
-            {
-                if (self->m_hullTarget <= self->m_hullBase)
-                    break;
-                --self->m_hullTarget;
-                self->UpdateCost();
-            }
-            self->m_rigTarget = 100;
-            self->UpdateCost();
-            while (*TwnShipyardGold() - self->m_rigRepairCost -
-                       self->m_hullRepairCost < 0)
-            {
-                if (self->m_rigTarget <= self->m_rigBase)
-                    break;
-                --self->m_rigTarget;
-                self->UpdateCost();
-            }
-            /* fall through */
-        case 2:
-            self->ApplyRepair();
-            self->m_038 = 1;
-            return result;
         case 3:
             self->SelectShip(self->m_selectedShip);
             TWN_SwitchScreen(2);
             self->m_038 = 1;
-            return result;
+            return;
+        case 0:
+            {
+                TWN_GAME_SHIP * player =
+                    reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F53C);
+                if (strlen(player->filename))
+                {
+                    TWN_SwitchScreen(15);
+                }
+                else
+                {
+                    TWN_WINDOW * window =
+                        reinterpret_cast<TWN_WINDOW *>(dword_1001F538);
+                    window->OpenDialog(
+                        static_cast<int>(self->m_008),
+                        self->m_boatWelcome, 0, 3,
+                        reinterpret_cast<int>(TWN_ShipyardDialogCallback));
+                }
+                self->m_038 = 1;
+                return;
+            }
         case 5:
             if (dragStep)
                 self->m_hullTarget -= step;
@@ -1766,7 +1798,7 @@ int __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON * button,
                 self->m_hullTarget = self->m_hullBase;
             self->UpdateCost();
             self->m_038 = 1;
-            return result;
+            return;
         case 6:
             if (dragStep)
                 self->m_hullTarget += step;
@@ -1782,84 +1814,23 @@ int __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON * button,
                 self->UpdateCost();
             }
             self->m_038 = 1;
-            return result;
-        case 7:
+            return;
+        case 14:
             if (dragStep)
-                self->m_rigTarget -= step;
-            if (self->m_rigTarget < self->m_rigBase)
-                self->m_rigTarget = self->m_rigBase;
-            self->UpdateCost();
+            {
+                --self->m_editDesc->m_topLine;
+                self->m_editDesc->GetCallback();
+            }
             self->m_038 = 1;
-            return result;
-        case 8:
+            return;
+        case 15:
             if (dragStep)
-                self->m_rigTarget += step;
-            if (self->m_rigTarget > 100)
-                self->m_rigTarget = 100;
-            self->UpdateCost();
-            while (*TwnShipyardGold() - self->m_rigRepairCost -
-                       self->m_hullRepairCost < 0)
             {
-                if (self->m_rigTarget <= self->m_rigBase)
-                    break;
-                --self->m_rigTarget;
-                self->UpdateCost();
+                ++self->m_editDesc->m_topLine;
+                self->m_editDesc->GetCallback();
             }
             self->m_038 = 1;
-            return result;
-        case 9:
-            {
-                int index = self->m_fleetIndex + 1;
-                self->m_fleetIndex = index;
-                dword_1001F540 = dword_1001DBE8[index];
-                dword_1001C168 = static_cast<dword>(
-                    TWN_FindShipIndex(dword_1001F540));
-                TWN_SwitchScreen(2);
-                if (self->m_fleetIndex >=
-                    static_cast<int>(dword_1001EC7C) - 1)
-                    button->SetActive(0);
-                self->m_buttonSlots[10].widget->SetActive(1);
-                self->m_038 = 1;
-                return result;
-            }
-        case 10:
-            {
-                int index = self->m_fleetIndex - 1;
-                self->m_fleetIndex = index;
-                dword_1001F540 = dword_1001DBE8[index];
-                dword_1001C168 = static_cast<dword>(
-                    TWN_FindShipIndex(dword_1001F540));
-                if (self->m_fleetIndex == 0)
-                    button->SetActive(0);
-                TWN_SwitchScreen(2);
-                self->m_buttonSlots[9].widget->SetActive(1);
-                self->m_038 = 1;
-                return result;
-            }
-        case 11:
-            if (dragStep > 0)
-            {
-                do
-                {
-                    self->Input(256, 40, 0);
-                    --dragStep;
-                }
-                while (dragStep);
-            }
-            self->m_038 = 1;
-            return result;
-        case 12:
-            if (dragStep > 0)
-            {
-                do
-                {
-                    self->Input(256, 38, 0);
-                    --dragStep;
-                }
-                while (dragStep);
-            }
-            self->m_038 = 1;
-            return result;
+            return;
         case 13:
             {
                 int choice = self->m_selectedWeaponChoice;
@@ -1875,43 +1846,52 @@ int __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON * button,
                 self->SelectItem(selectedRow);
                 TWN_SwitchScreen(2);
                 self->m_038 = 1;
-                return result;
+                return;
             }
-        case 14:
+        case 7:
             if (dragStep)
+                self->m_rigTarget -= step;
+            if (self->m_rigTarget < self->m_rigBase)
+                self->m_rigTarget = self->m_rigBase;
+            self->UpdateCost();
+            self->m_038 = 1;
+            return;
+        case 8:
+            if (dragStep)
+                self->m_rigTarget += step;
+            if (self->m_rigTarget > 100)
+                self->m_rigTarget = 100;
+            self->UpdateCost();
+            while (*TwnShipyardGold() - self->m_rigRepairCost -
+                       self->m_hullRepairCost < 0)
             {
-                --self->m_editDesc->m_topLine;
-                self->m_editDesc->GetCallback();
+                if (self->m_rigTarget <= self->m_rigBase)
+                    break;
+                --self->m_rigTarget;
+                self->UpdateCost();
             }
             self->m_038 = 1;
-            return result;
-        case 15:
-            if (dragStep)
-            {
-                ++self->m_editDesc->m_topLine;
-                self->m_editDesc->GetCallback();
-            }
-            self->m_038 = 1;
-            return result;
+            return;
         default:
             break;
-        }
+        
+}
     }
 
     self->m_038 = 1;
-    return result;
 }
 
 // 0x10007710
-int __fastcall TWN_ShipyardEditNotify(TWN_TEXTPANEL * edit,
-                                      TWN_SHIPYARD * self)
+void __fastcall TWN_ShipyardEditNotify(TWN_TEXTPANEL * edit,
+                                       TWN_SHIPYARD * self)
 {
     char text[256];
-    int lineHeight = 0;
+    int lineHeight;
 
     self->m_038 = 1;
     TWN_BlitScaled(static_cast<int>(self->m_008), static_cast<int>(self->m_004),
                    &edit->m_rect, 0, 0, 0);
+    int rectTop = edit->m_rect.top;
     ArgList->MeasureText(edit->m_fontName, edit->m_fontSize, 0, aAbcd_1,
                          0, &lineHeight);
 
@@ -1919,67 +1899,58 @@ int __fastcall TWN_ShipyardEditNotify(TWN_TEXTPANEL * edit,
     if (lineCount > edit->m_visibleLines)
         lineCount = edit->m_visibleLines;
     int yOffset = static_cast<int>(
-        static_cast<double>(edit->m_rect.bottom - edit->m_rect.top -
-                            lineCount * lineHeight) * 0.5);
-    int top = edit->m_topLine;
-    int end = top + edit->m_visibleLines;
-    TWN_LINE * line = &edit->m_lines[top];
-    for (int i = top; i < end; ++i)
+        (edit->m_rect.bottom - rectTop - lineCount * lineHeight) * 0.5f);
+    for (int i = edit->m_topLine;
+         i < edit->m_visibleLines + edit->m_topLine; ++i)
     {
         if (i < edit->m_lineCount)
         {
+            TWN_LINE * line = &edit->m_lines[i];
             strncpy(text, line->start, line->count);
             text[line->count] = 0;
             int x = static_cast<int>(
-                static_cast<double>(edit->m_rect.left +
-                                    edit->m_rect.right) * 0.5);
-            int y = edit->m_rect.top + yOffset +
+                (edit->m_rect.left + edit->m_rect.right) * 0.5f);
+            int y = rectTop + yOffset +
                     lineHeight * (i - edit->m_topLine);
             TWN_DrawText(ArgList, edit->m_fontName, edit->m_fontSize,
                          static_cast<int>(self->m_008), x, y, 1, 0,
                          edit->m_color, aS_3, text);
         }
-        ++line;
     }
-    return 0;
 }
 
 // 0x10007860
-int __fastcall TWN_ShipyardEditBuyNotify(TWN_TEXTPANEL * edit,
+void __fastcall TWN_ShipyardEditBuyNotify(TWN_TEXTPANEL * edit,
                                          TWN_SHIPYARD * self)
 {
     char text[256];
-    int lineHeight = 0;
+    int lineHeight;
 
     self->m_038 = 1;
+    int rectTop = edit->m_rect.top;
     ArgList->MeasureText(edit->m_fontName, edit->m_fontSize, 0, aAbcd_2,
                          0, &lineHeight);
 
     int yOffset = static_cast<int>(
-        static_cast<double>(edit->m_rect.bottom -
-                            edit->m_lineCount * lineHeight -
-                            edit->m_rect.top) * 0.5);
-    int top = edit->m_topLine;
-    int end = top + edit->m_visibleLines;
-    TWN_LINE * line = &edit->m_lines[top];
-    for (int i = top; i < end; ++i)
+        (edit->m_rect.bottom -
+         edit->m_lineCount * lineHeight - rectTop) * 0.5f);
+    for (int i = edit->m_topLine;
+         i < edit->m_visibleLines + edit->m_topLine; ++i)
     {
         if (i < edit->m_lineCount)
         {
+            TWN_LINE * line = &edit->m_lines[i];
             strncpy(text, line->start, line->count);
             text[line->count] = 0;
             int x = static_cast<int>(
-                static_cast<double>(edit->m_rect.left +
-                                    edit->m_rect.right) * 0.5);
-            int y = edit->m_rect.top + yOffset +
+                (edit->m_rect.left + edit->m_rect.right) * 0.5f);
+            int y = rectTop + yOffset +
                     lineHeight * (i - edit->m_topLine);
             TWN_DrawText(ArgList, edit->m_fontName, edit->m_fontSize,
                          static_cast<int>(self->m_008), x, y, 1, 0,
                          edit->m_color, aS_4, text);
         }
-        ++line;
     }
-    return 0;
 }
 
 // 0x100079A0
@@ -2004,36 +1975,34 @@ void __fastcall TWN_ShipyardShipSelectNotify(TWN_TEXTPANEL * edit,
 }
 
 // 0x10007A00
-int __fastcall TWN_ShipyardSumNotify(TWN_TEXTPANEL * edit,
-                                     TWN_SHIPYARD * self)
+void __fastcall TWN_ShipyardSumNotify(TWN_TEXTPANEL * edit,
+                                      TWN_SHIPYARD * self)
 {
     char text[256];
-    int lineHeight = 0;
+    int lineHeight;
 
     self->m_038 = 1;
     TWN_BlitScaled(static_cast<int>(self->m_008), static_cast<int>(self->m_004),
                    &edit->m_rect, 0, 0, 0);
+    int rectTop = edit->m_rect.top;
     ArgList->MeasureText(edit->m_fontName, edit->m_fontSize, 1, aAbcd_3,
                          0, &lineHeight);
 
-    int top = edit->m_topLine;
-    int end = top + edit->m_visibleLines;
-    TWN_LINE * line = &edit->m_lines[top];
-    for (int i = top; i < end; ++i)
+    for (int i = edit->m_topLine;
+         i < edit->m_visibleLines + edit->m_topLine; ++i)
     {
         if (i < edit->m_lineCount)
         {
+            TWN_LINE * line = &edit->m_lines[i];
             strncpy(text, line->start, line->count);
             text[line->count] = 0;
-            int y = edit->m_rect.top + lineHeight * (i - edit->m_topLine);
+            int y = rectTop + lineHeight * (i - edit->m_topLine);
             TWN_DrawText(ArgList, edit->m_fontName, edit->m_fontSize,
                          static_cast<int>(self->m_008),
                          edit->m_rect.left, y, 0, 1,
                          edit->m_color, aS_5, text);
         }
-        ++line;
     }
-    return 0;
 }
 
 // 0x10007B00

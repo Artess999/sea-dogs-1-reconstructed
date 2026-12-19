@@ -5,58 +5,7 @@
 #include <math.h>
 #include "TOWN.h"
 #include "trade.h"
-
-// Sound API view: reference slot 1 plays a UI sound by name.
-class TWN_TRADE_SOUND_API
-{
-public:
-    virtual void slot0() = 0;
-    virtual void Play(const char * name, dword a, dword b) = 0;
-};
-
-static TWN_TRADE_SHIP_VIEW * TradeShip53C()
-{
-    return reinterpret_cast<TWN_TRADE_SHIP_VIEW *>(dword_1001F53C);
-}
-
-static TWN_TRADE_SHIP_VIEW * TradeShip540()
-{
-    return reinterpret_cast<TWN_TRADE_SHIP_VIEW *>(dword_1001F540);
-}
-
-static TWN_TRADE_REGION_VIEW * TradeRegion528()
-{
-    return reinterpret_cast<TWN_TRADE_REGION_VIEW *>(dword_1001F528);
-}
-
-static int * TradeGoldPtr()
-{
-    return reinterpret_cast<int *>(dword_1001F544);
-}
-
-static const char * TradeGameLanguage()
-{
-    return reinterpret_cast<TOWN_GAME_INFO *>(dword_1001F35C)->m_name;
-}
-
-static void PlayTradeSound(const char * name)
-{
-    reinterpret_cast<TWN_TRADE_SOUND_API *>(dword_1001F514)->Play(name, 0, 0);
-}
-
-static void TriggerTradeButton(TWN_BUTTON * button)
-{
-    button->m_24 = 1;
-    button->GetCallback();
-}
-
-static void ClearTradeButtonSurfaces(TWN_BUTTON * button)
-{
-    TWN_BUTTON_STATE * state =
-        reinterpret_cast<TWN_BUTTON_STATE *>(button);
-    for (int i = 0; i < 4; ++i)
-        state->surfaces[i] = static_cast<dword>(-1);
-}
+#include "trade_internal.h"
 
 // 0x1000A720
 TWN_TRADE::TWN_TRADE() : TWN_WINDOW_BASE()
@@ -201,28 +150,22 @@ int TWN_TRADE::Create()
 
     sscanf(lpFileName->GetKey(aTrade_30, aPShiptovarname), aD_12,
            &m_pShipTovarName);
-    m_pShipTovarName = static_cast<int>(
-        static_cast<double>(m_pShipTovarName) * flt_1001F194);
+    m_pShipTovarName = static_cast<int>(m_pShipTovarName * flt_1001F194);
     sscanf(lpFileName->GetKey(aTrade_31, aPShipprice), aD_13,
            &m_pShipPrice);
-    m_pShipPrice = static_cast<int>(
-        static_cast<double>(m_pShipPrice) * flt_1001F194);
+    m_pShipPrice = static_cast<int>(m_pShipPrice * flt_1001F194);
     sscanf(lpFileName->GetKey(aTrade_32, aPShiponboard), aD_14,
            &m_pShipOnBoard);
-    m_pShipOnBoard = static_cast<int>(
-        static_cast<double>(m_pShipOnBoard) * flt_1001F194);
+    m_pShipOnBoard = static_cast<int>(m_pShipOnBoard * flt_1001F194);
     sscanf(lpFileName->GetKey(aTrade_33, aPShopstore), aD_15,
            &m_pShopStore);
-    m_pShopStore = static_cast<int>(
-        static_cast<double>(m_pShopStore) * flt_1001F194);
+    m_pShopStore = static_cast<int>(m_pShopStore * flt_1001F194);
     sscanf(lpFileName->GetKey(aTrade_34, aPShopbuyprice), aD_16,
            &m_pShopBuyPrice);
-    m_pShopBuyPrice = static_cast<int>(
-        static_cast<double>(m_pShopBuyPrice) * flt_1001F194);
+    m_pShopBuyPrice = static_cast<int>(m_pShopBuyPrice * flt_1001F194);
     sscanf(lpFileName->GetKey(aTrade_35, aPShopbalance), aD_17,
            &m_pShopBalance);
-    m_pShopBalance = static_cast<int>(
-        static_cast<double>(m_pShopBalance) * flt_1001F194);
+    m_pShopBalance = static_cast<int>(m_pShopBalance * flt_1001F194);
 
     strcpy(m_moneyFmt, aTTrademoney);
     lpFileName->ResolveTemplate(m_moneyFmt);
@@ -418,9 +361,9 @@ void TWN_TRADE::GenerateGoods(int a2, int a3, int a4, int a5)
             if (islandIndex >= 0)
             {
                 price = static_cast<int>(
-                    static_cast<double>(
+                    static_cast<float>(
                         dword_1001DC78->m_islands[islandIndex].type[2]) *
-                    0.01f * static_cast<double>(price));
+                    0.01f * price);
             }
 
             int baseQuantity = 0;
@@ -431,14 +374,14 @@ void TWN_TRADE::GenerateGoods(int a2, int a3, int a4, int a5)
                 int r = rand();
                 baseQuantity = r % 250 + 300;
                 priceFactor = static_cast<float>(basePrice /
-                    (static_cast<double>(rand() % 17) * 0.028571429f + 1.3f));
+                    (static_cast<float>(rand() % 17) * 0.028571429f + 1.3f));
             }
             if (foundMinus)
             {
                 baseQuantity = rand() % 50 + 80;
                 priceFactor = static_cast<float>(
-                    (static_cast<double>(rand() % 35) * 0.028571429f + 2.0f) *
-                    static_cast<double>(price));
+                    (static_cast<float>(rand() % 35) * 0.028571429f + 2.0f) *
+                    price);
             }
             if (!foundPlus && !foundMinus)
             {
@@ -446,8 +389,8 @@ void TWN_TRADE::GenerateGoods(int a2, int a3, int a4, int a5)
                 if (foundBang)
                     baseQuantity = 0;
                 priceFactor = static_cast<float>(
-                    (static_cast<double>(rand() % 28 - 14) * 0.028571429f +
-                     1.0f) * static_cast<double>(price));
+                    (static_cast<float>(rand() % 28 - 14) * 0.028571429f +
+                     1.0f) * price);
             }
 
             int type = m_goods[goodIndex].type;
@@ -475,7 +418,7 @@ void TWN_TRADE::GenerateGoods(int a2, int a3, int a4, int a5)
                         float roundedFloat = static_cast<float>(rounded);
                         int sell = static_cast<int>(
                             roundedFloat /
-                            (static_cast<double>(rand() % 10) * 0.04f + 1.4f));
+                            (static_cast<float>(rand() % 10) * 0.04f + 1.4f));
                         m_goods[goodIndex].sellPrice = sell;
                         signed char buyByte =
                             static_cast<signed char>(rounded);
@@ -515,18 +458,17 @@ void TWN_TRADE::GenerateGoods(int a2, int a3, int a4, int a5)
                         baseStock - rand() % (baseStock / 3 + 1));
             }
 
-            double priceDelta =
-                static_cast<double>(static_cast<int>(dword_1001DC18 +
-                                                     dword_1001DC74));
+            float priceDelta = static_cast<float>(
+                static_cast<int>(dword_1001DC18 + dword_1001DC74));
             int buy = m_goods[goodIndex].buyPrice;
             int newBuy = static_cast<int>(
-                static_cast<double>(buy) -
-                static_cast<double>(price - buy) * priceDelta * 0.01f);
+                static_cast<float>(buy) -
+                static_cast<float>(price - buy) * priceDelta * 0.01f);
             m_goods[goodIndex].buyPrice = newBuy;
             int sellOld = m_goods[goodIndex].sellPrice;
             int newSell = static_cast<int>(
-                static_cast<double>(newBuy - sellOld) * priceDelta * 0.01f +
-                static_cast<double>(sellOld));
+                static_cast<float>(newBuy - sellOld) * priceDelta * 0.01f +
+                sellOld);
             m_goods[goodIndex].sellPrice = newSell;
 
             if (m_goods[goodIndex].buyPrice < 1)
@@ -628,13 +570,13 @@ int TWN_TRADE::Update()
 }
 
 // 0x1000BE20
-void * TWN_TRADE::BuildGoodsOverlay()
+void TWN_TRADE::BuildGoodsOverlay()
 {
-    RECT rect;
+    RECT rect = { 0, 0, 0, 0 };
     int width;
     int height;
-    int fontSize = m_editShipTovars->m_fontSize;
     char * faceName = m_editShipTovars->m_fontName;
+    int fontSize = m_editShipTovars->m_fontSize;
 
     ArgList->m_hasAvg = 1;
     ArgList->m_avgR = 160;
@@ -645,49 +587,44 @@ void * TWN_TRADE::BuildGoodsOverlay()
                          &width, &height);
     rect.left = 0;
     rect.top = 0;
-    rect.right = static_cast<int>(
-        static_cast<double>(flt_1001F194) * 800.0f);
+    rect.right = static_cast<int>(flt_1001F194 * 800.0f);
     rect.bottom = height * (m_goodsCount + 1);
 
     if (m_goodsSurface >= 0)
         dword_1001F510->v08(static_cast<dword>(m_goodsSurface));
     m_goodsSurface = static_cast<int>(dword_1001F510->v02(&rect));
 
-    TWN_TRADE_SHIP_VIEW * ship = TradeShip540();
-    TWN_TRADE_REGION_VIEW * region = TradeRegion528();
+    fontSize += 2;
     for (int i = 0; i < m_goodsCount; ++i)
     {
         int y = height * i;
-        COLORREF color = m_editShipTovars->m_color;
-        TWN_DrawText(ArgList, faceName, fontSize + 2, m_goodsSurface,
-                     m_pShipPrice, y, 2, 1, color, aD_67,
-                     m_goods[i].sellPrice);
-        TWN_DrawText(ArgList, faceName, fontSize + 2, m_goodsSurface,
-                     m_pShipOnBoard, y, 2, 1, color, aD_68,
-                     ship->cargo[i]);
-        TWN_DrawText(ArgList, faceName, fontSize + 2, m_goodsSurface,
-                     m_pShopStore, y, 2, 1, color, aD_69,
-                     static_cast<int>(region->stock[i]));
-        TWN_DrawText(ArgList, faceName, fontSize + 2, m_goodsSurface,
-                     m_pShopBuyPrice, y, 2, 1, color, aD_70,
-                     m_goods[i].buyPrice);
+        TWN_DrawText(ArgList, faceName, fontSize, m_goodsSurface,
+                     m_pShipPrice, y, 2, 1, m_editShipTovars->m_color,
+                     aD_67, m_goods[i].sellPrice);
+        TWN_DrawText(ArgList, faceName, fontSize, m_goodsSurface,
+                     m_pShipOnBoard, y, 2, 1, m_editShipTovars->m_color,
+                     aD_68, TradeShip540()->cargo[i]);
+        TWN_DrawText(ArgList, faceName, fontSize, m_goodsSurface,
+                     m_pShopStore, y, 2, 1, m_editShipTovars->m_color,
+                     aD_69, static_cast<int>(TradeRegion528()->stock[i]));
+        TWN_DrawText(ArgList, faceName, fontSize, m_goodsSurface,
+                     m_pShopBuyPrice, y, 2, 1, m_editShipTovars->m_color,
+                     aD_70, m_goods[i].buyPrice);
     }
 
     m_editDesc->SetText(m_goods[m_selectedRow].description);
     ArgList->m_hasAvg = 0;
-    return ArgList;
 }
 
 // 0x1000C070
-int TWN_TRADE::DrawRowAdjust(int row, int delta)
+void TWN_TRADE::DrawRowAdjust(int row, int delta)
 {
-    if (m_unitPrice < 0)
-        delta = -delta;
-
     ArgList->m_hasAvg = 1;
     ArgList->m_avgR = 160;
     ArgList->m_avgG = 129;
     ArgList->m_avgB = 95;
+    if (m_unitPrice < 0)
+        delta = -delta;
 
     int fontSize = m_editShipTovars->m_fontSize;
     char * faceName = m_editShipTovars->m_fontName;
@@ -704,68 +641,65 @@ int TWN_TRADE::DrawRowAdjust(int row, int delta)
     rc.right = width;
     rc.bottom = height;
     OffsetRect(&rc, m_pShipOnBoard - width, height * row);
-    dword_1001F510->v05(0, static_cast<dword>(m_goodsSurface), static_cast<dword>(m_pixelSurface),
-                        &rc, &sourceRect, 0);
+    dword_1001F510->v05(0, static_cast<dword>(m_goodsSurface),
+                        static_cast<dword>(m_pixelSurface), &rc,
+                        &sourceRect, 0);
     rc.left = 0;
     rc.top = 0;
     rc.right = width;
     rc.bottom = height;
     OffsetRect(&rc, m_pShopStore - width, height * row);
-    dword_1001F510->v05(0, static_cast<dword>(m_goodsSurface), static_cast<dword>(m_pixelSurface),
-                        &rc, &sourceRect, 0);
+    dword_1001F510->v05(0, static_cast<dword>(m_goodsSurface),
+                        static_cast<dword>(m_pixelSurface), &rc,
+                        &sourceRect, 0);
 
     fontSize += 2;
     TWN_DrawText(ArgList, faceName, fontSize, m_goodsSurface,
                  m_pShipOnBoard, height * row, 2, 1,
                  m_editShipTovars->m_color, aD_18,
                  TradeShip540()->cargo[row] - delta);
-    int result = static_cast<int>(TWN_DrawText(
-        ArgList, faceName, fontSize, m_goodsSurface,
-        m_pShopStore, height * row, 2, 1,
-        m_editShipTovars->m_color, aD_19,
-        static_cast<int>(TradeRegion528()->stock[row]) + delta));
+    TWN_DrawText(ArgList, faceName, fontSize, m_goodsSurface,
+                 m_pShopStore, height * row, 2, 1,
+                 m_editShipTovars->m_color, aD_19,
+                 static_cast<int>(TradeRegion528()->stock[row]) + delta);
     ArgList->m_hasAvg = 0;
-    return result;
 }
 
 // 0x1000C270
 int TWN_TRADE::CalcShipWeight()
 {
-    int sign = (m_tradeMode == 1) ? -1 : 1;
     int total = 0;
+    int sign = 1;
+    if (m_tradeMode == 1)
+        sign = -1;
     int count = m_goodsCount2;
     if (count > 0)
     {
         TWN_TRADE_SHIP_VIEW * ship = TradeShip540();
         for (int i = 0; i < count; ++i)
         {
-            if (m_goods[i].type == 1)
+            if (m_goods[i].type != 1)
             {
-                total = static_cast<int>(
-                    static_cast<double>(m_goods[i].weight) *
-                    static_cast<double>(ship->cargo[i]) * 0.05f +
-                    static_cast<double>(total));
+                total = m_goods[i].weight * ship->cargo[i] + total;
             }
             else
             {
-                total = ship->cargo[i] * m_goods[i].weight + total;
+                total = static_cast<int>(
+                    static_cast<float>(m_goods[i].weight) *
+                    ship->cargo[i] * 0.05f + total);
             }
         }
     }
     TWN_TRADE_GOOD * good = &m_goods[m_selectedRow];
-    if (good->type == 1)
-    {
-        return static_cast<int>(
-            static_cast<double>(m_quantity) *
-            static_cast<double>(good->weight) *
-            static_cast<double>(sign) * 0.05f +
-            static_cast<double>(total));
-    }
-    return m_quantity * good->weight * sign + total;
+    if (good->type != 1)
+        return m_quantity * good->weight * sign + total;
+    return static_cast<int>(
+        static_cast<float>(m_quantity) * good->weight * sign * 0.05f +
+        total);
 }
 
 // 0x1000C350
-int TWN_TRADE::DrawGoodsRows()
+void TWN_TRADE::DrawGoodsRows()
 {
     TWN_TEXTPANEL * shipPanel = m_editShipTovars;
     int fontSize = shipPanel->m_fontSize;
@@ -828,11 +762,10 @@ int TWN_TRADE::DrawGoodsRows()
                            &m_rectTovar, 0, 0, 0);
     }
     m_038 = 1;
-    return 0;
 }
 
 // 0x1000C5B0
-int TWN_TRADE::DrawTradeInfo()
+void TWN_TRADE::DrawTradeInfo()
 {
     TWN_BlitScaled(static_cast<int>(m_008), static_cast<int>(m_004), &m_rect0, 0, 0, 0);
     TWN_BlitScaled(static_cast<int>(m_008), static_cast<int>(m_004), &m_rect1, 0, 0, 0);
@@ -863,13 +796,11 @@ int TWN_TRADE::DrawTradeInfo()
                  m_fmtCost.flags, 1, m_fmtCost.color, m_fmtCost.text,
                  abs(m_unitPrice));
 
-    int result = m_tradeMode;
-    if (result >= 0)
+    if (m_tradeMode >= 0)
     {
         m_slotLeft.widget->GetCallback();
         m_slotRight.widget->GetCallback();
     }
-    return result;
 }
 
 // 0x1000C7F0
@@ -1002,8 +933,7 @@ int TWN_TRADE::Input(int a2, int a3, int a4)
     else if (a2 == 522)
     {
         int wheel = static_cast<int>(
-            static_cast<double>(static_cast<short>(a3 >> 16)) *
-            0.0083333338f);
+            static_cast<short>(a3 >> 16) * 0.0083333338f);
         if (m_tradeMode == -1)
         {
             int steps = abs(wheel);
@@ -1025,7 +955,7 @@ int TWN_TRADE::Input(int a2, int a3, int a4)
 }
 
 // 0x1000CCB0
-int TWN_TRADE::ResetTradeMode(int active)
+void TWN_TRADE::ResetTradeMode(int active)
 {
     m_slotLeft.widget->SetActive(active);
     m_slotRight.widget->SetActive(active);
@@ -1041,14 +971,12 @@ int TWN_TRADE::ResetTradeMode(int active)
     const char * sellTitle = (mode == 1) ? aMoney : aClick_0;
     strcpy(m_slotSell.widget->m_title, sellTitle);
     const char * buyTitle = (mode == 0) ? aMoney_0 : aClick_1;
-    int length = static_cast<int>(strlen(buyTitle)) + 1;
     strcpy(m_slotBuy.widget->m_title, buyTitle);
     m_03C = 1;
-    return length;
 }
 
 // 0x1000CDB0
-int TWN_TRADE::ChangeQuantity(int delta)
+void TWN_TRADE::ChangeQuantity(int delta)
 {
     int scaled = (GetAsyncKeyState(16) >= 0) ? delta : 10 * delta;
     int row = m_selectedRow;
@@ -1080,11 +1008,10 @@ int TWN_TRADE::ChangeQuantity(int delta)
             weight = CalcShipWeight();
         }
 
-        double qtyFactor = static_cast<double>(m_quantity);
+        float qtyFactor = static_cast<float>(m_quantity);
         if (good->type == 1)
             qtyFactor *= 0.05f;
-        m_totalSum = static_cast<int>(
-            static_cast<double>(m_unitPrice) * qtyFactor);
+        m_totalSum = static_cast<int>(m_unitPrice * qtyFactor);
 
         int gold = *TradeGoldPtr();
         if (gold + m_totalSum <= 0)
@@ -1095,11 +1022,10 @@ int TWN_TRADE::ChangeQuantity(int delta)
                     break;
                 int dec = (good->type == 1) ? 20 : 1;
                 m_quantity -= dec;
-                double factor = static_cast<double>(m_quantity);
+                float factor = static_cast<float>(m_quantity);
                 if (good->type == 1)
                     factor *= 0.05f;
-                m_totalSum = static_cast<int>(
-                    static_cast<double>(m_unitPrice) * factor);
+                m_totalSum = static_cast<int>(m_unitPrice * factor);
             }
             while (gold + m_totalSum <= 0);
         }
@@ -1107,258 +1033,12 @@ int TWN_TRADE::ChangeQuantity(int delta)
 
     if (m_quantity < 0)
         m_quantity = 0;
-    double finalFactor = static_cast<double>(m_quantity);
+    float finalFactor = static_cast<float>(m_quantity);
     if (good->type == 1)
         finalFactor *= 0.05f;
-    m_totalSum = static_cast<int>(
-        static_cast<double>(m_unitPrice) * finalFactor);
-    int result = DrawTradeInfo();
+    m_totalSum = static_cast<int>(m_unitPrice * finalFactor);
+    DrawTradeInfo();
     m_03C = 1;
-    return result;
-}
-
-// 0x1000CFC0
-int __fastcall TwnTradeButtonNotify(TWN_BUTTON * button, TWN_TRADE * trade)
-{
-    char Buffer[256];
-    int clicked = (button->m_24 == 1);
-    int dragStep = button->m_dragStep;
-    button->m_dragStep = 0;
-    button->m_24 = 0;
-
-    int state = button->m_20;
-    TWN_BUTTON_STATE * buttonState =
-        reinterpret_cast<TWN_BUTTON_STATE *>(button);
-    TWN_BlitImage(static_cast<int>(trade->m_008), static_cast<int>(buttonState->surfaces[state]),
-                  button->m_rect.left, button->m_rect.top, 1);
-
-    if (state == 1)
-    {
-        if (button->m_1C == 1)
-        {
-            const char * fmt = (trade->m_tradeMode == 1)
-                ? trade->m_slotSell.head.button.caption2
-                : trade->m_slotSell.run;
-            sprintf(Buffer, fmt, trade->m_goods[trade->m_selectedRow].name);
-        }
-        else if (button->m_1C == 2)
-        {
-            const char * fmt = (trade->m_tradeMode == 0)
-                ? trade->m_slotBuy.head.button.caption2
-                : trade->m_slotBuy.run;
-            sprintf(Buffer, fmt, trade->m_goods[trade->m_selectedRow].name);
-        }
-    }
-
-    int result = 0;
-    if (!clicked && dragStep == 0)
-    {
-        trade->m_038 = 1;
-        return result;
-    }
-
-    switch (button->m_1C)
-    {
-    case 0:
-        result = TWN_SwitchScreen(15);
-        break;
-    case 1:
-        if (trade->m_tradeMode >= 0)
-        {
-            trade->m_slotBCancel.widget->SetActive(0);
-            trade->m_slotBuy.widget->SetActive(1);
-            trade->m_slotAll.widget->SetActive(0);
-            int row = trade->m_selectedRow;
-            int quantity = trade->m_quantity;
-            int totalSum = trade->m_totalSum;
-            trade->m_tradeMode = -1;
-            trade->DrawRowAdjust(row, quantity);
-            TradeShip540()->cargo[row] -= quantity;
-            *TradeGoldPtr() += totalSum;
-            trade->m_totalSum = 0;
-            trade->m_unitPrice = 0;
-            unsigned short wordQuantity =
-                static_cast<unsigned short>(quantity);
-            trade->m_quantity = 0;
-            TradeRegion528()->stock[row] =
-                static_cast<unsigned short>(
-                    TradeRegion528()->stock[row] + wordQuantity);
-            PlayTradeSound(aSell);
-            result = trade->ResetTradeMode(0);
-        }
-        else
-        {
-            trade->m_slotBuy.widget->SetActive(0);
-            trade->m_slotBCancel.widget->SetActive(1);
-            trade->m_slotAll.widget->SetActive(1);
-            trade->m_tradeMode = 1;
-            result = trade->ResetTradeMode(1);
-        }
-        break;
-    case 2:
-        if (trade->m_tradeMode >= 0)
-        {
-            trade->m_slotSCancel.widget->SetActive(0);
-            trade->m_slotSell.widget->SetActive(1);
-            trade->m_slotAll.widget->SetActive(0);
-            int row = trade->m_selectedRow;
-            int quantity = trade->m_quantity;
-            int totalSum = trade->m_totalSum;
-            trade->m_tradeMode = -1;
-            trade->DrawRowAdjust(row, quantity);
-            TradeShip540()->cargo[row] += quantity;
-            *TradeGoldPtr() += totalSum;
-            trade->m_totalSum = 0;
-            trade->m_unitPrice = 0;
-            unsigned short wordQuantity =
-                static_cast<unsigned short>(quantity);
-            trade->m_quantity = 0;
-            TradeRegion528()->stock[row] =
-                static_cast<unsigned short>(
-                    TradeRegion528()->stock[row] - wordQuantity);
-            PlayTradeSound(aBuy);
-            result = trade->ResetTradeMode(0);
-        }
-        else
-        {
-            trade->m_slotSell.widget->SetActive(0);
-            trade->m_slotAll.widget->SetActive(1);
-            trade->m_slotSCancel.widget->SetActive(1);
-            trade->m_tradeMode = 0;
-            result = trade->ResetTradeMode(1);
-        }
-        break;
-    case 3:
-        trade->m_slotAll.widget->SetActive(0);
-        trade->m_slotSCancel.widget->SetActive(0);
-        trade->m_slotSell.widget->SetActive(1);
-        trade->m_tradeMode = -1;
-        result = trade->ResetTradeMode(0);
-        result = trade->DrawRowAdjust(trade->m_selectedRow, 0);
-        break;
-    case 4:
-        trade->m_slotAll.widget->SetActive(0);
-        trade->m_slotBCancel.widget->SetActive(0);
-        trade->m_slotBuy.widget->SetActive(1);
-        trade->m_tradeMode = -1;
-        result = trade->ResetTradeMode(0);
-        result = trade->DrawRowAdjust(trade->m_selectedRow, 0);
-        break;
-    case 5:
-        result = trade->ChangeQuantity(-dragStep);
-        break;
-    case 6:
-        result = trade->ChangeQuantity(dragStep);
-        break;
-    case 9:
-        --trade->m_fleetShipIndex;
-        dword_1001F540 = dword_1001DBE8[trade->m_fleetShipIndex];
-        dword_1001C168 = static_cast<dword>(TWN_FindShipIndex(dword_1001F540));
-        if (trade->m_fleetShipIndex == 0)
-            button->SetActive(0);
-        TWN_SwitchScreen(1);
-        trade->m_slotNextShip.widget->SetActive(1);
-        break;
-    case 10:
-        ++trade->m_fleetShipIndex;
-        dword_1001F540 = dword_1001DBE8[trade->m_fleetShipIndex];
-        dword_1001C168 = static_cast<dword>(TWN_FindShipIndex(dword_1001F540));
-        TWN_SwitchScreen(1);
-        if (trade->m_fleetShipIndex >= static_cast<int>(dword_1001EC7C) - 1)
-            button->SetActive(0);
-        trade->m_slotPrevShip.widget->SetActive(1);
-        break;
-    case 11:
-    case 13:
-        if (trade->m_tradeMode == -1 && dragStep > 0)
-        {
-            for (int i = 0; i < dragStep; ++i)
-                trade->Input(256, 38, 0);
-            result = 0;
-        }
-        break;
-    case 12:
-    case 14:
-        if (trade->m_tradeMode == -1 && dragStep > 0)
-        {
-            for (int i = 0; i < dragStep; ++i)
-                trade->Input(256, 40, 0);
-            result = 0;
-        }
-        break;
-    case 15:
-        result = trade->ChangeQuantity(5000);
-        break;
-    case 16:
-        if (dragStep)
-        {
-            --trade->m_editDesc->m_topLine;
-            trade->m_editDesc->GetCallback();
-        }
-        break;
-    case 17:
-        if (dragStep)
-        {
-            ++trade->m_editDesc->m_topLine;
-            trade->m_editDesc->GetCallback();
-        }
-        break;
-    default:
-        break;
-    }
-    trade->m_038 = 1;
-    return result;
-}
-
-// 0x1000D5C0
-int __fastcall TwnTradeTextDraw(TWN_TEXTPANEL * panel, TWN_TRADE * trade)
-{
-    trade->m_038 = 1;
-    TWN_BlitScaled(static_cast<int>(trade->m_008), static_cast<int>(trade->m_004),
-                   &panel->m_rect, 0, 0, 0);
-    if (panel->m_17C == 1234)
-    {
-        trade->m_slotPrevShip.widget->GetCallback();
-        trade->m_slotNextShip.widget->GetCallback();
-    }
-
-    int lineCount = panel->m_lineCount;
-    int visibleLines = panel->m_visibleLines;
-    int minLines = lineCount;
-    if (minLines > visibleLines)
-        minLines = visibleLines;
-    int center = static_cast<int>(
-        static_cast<double>(panel->m_rect.bottom -
-                            minLines * panel->m_lineHeight -
-                            panel->m_rect.top) * 0.5f);
-    int topLine = panel->m_topLine;
-    if (topLine < topLine + visibleLines)
-    {
-        int lineIndex = topLine;
-        do
-        {
-            if (lineIndex < panel->m_lineCount)
-            {
-                TWN_LINE * line = &panel->m_lines[lineIndex];
-                char Destination[256];
-                strncpy(Destination, line->start, line->count);
-                Destination[line->count] = 0;
-                int x = static_cast<int>(
-                    static_cast<double>(panel->m_rect.left +
-                                        panel->m_rect.right) * 0.5f);
-                int y = panel->m_rect.top + center +
-                        panel->m_lineHeight *
-                        (lineIndex - panel->m_topLine);
-                TWN_DrawText(ArgList, panel->m_fontName,
-                             panel->m_fontSize, static_cast<int>(trade->m_008),
-                             x, y, 1, 1, panel->m_color, aS_7,
-                             Destination);
-            }
-            ++lineIndex;
-        }
-        while (lineIndex < panel->m_topLine + visibleLines);
-    }
-    return 0;
 }
 
 // 0x1000D720
@@ -1368,31 +1048,13 @@ int TWN_TRADE::SelectGoodsRow(int row)
         return m_tradeMode;
     m_selectedRow = row;
     m_03C = 1;
-    TWN_TRADE_GOOD * good = &m_goods[row];
-    m_editDesc->SetText(good->description);
+    m_editDesc->SetText(m_goods[row].description);
     char Buffer[256];
-    sprintf(Buffer, m_tradeText[good->type],
-            good->params[0], good->params[1], good->params[2],
-            good->params[3], good->params[4]);
+    sprintf(Buffer, m_tradeText[m_goods[row].type],
+            m_goods[row].params[0], m_goods[row].params[1],
+            m_goods[row].params[2], m_goods[row].params[3],
+            m_goods[row].params[4]);
     m_editChars->SetText(Buffer);
     m_038 = 1;
     return 0;
-}
-
-// 0x1000D7D0
-int __fastcall TwnTradeEditNotify(TWN_TEXTPANEL * panel, TWN_TRADE * trade)
-{
-    int result = panel->m_24;
-    if (result == 100)
-    {
-        int row = trade->m_scrollEdit->m_scrollPos + panel->m_clickLine;
-        result = row;
-        if (row < trade->m_goodsCount && row >= 0 &&
-            panel->m_clickLine < trade->m_scrollEdit->m_pageSize &&
-            trade->m_selectedRow != row)
-        {
-            return trade->SelectGoodsRow(row);
-        }
-    }
-    return result;
 }

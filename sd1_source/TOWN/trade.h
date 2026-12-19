@@ -59,13 +59,13 @@ public:
 
     void GenerateGoods(int a2, int a3, int a4, int a5);
 
-    void * BuildGoodsOverlay();
-    int    DrawRowAdjust(int row, int delta);
+    void   BuildGoodsOverlay();
+    void   DrawRowAdjust(int row, int delta);
     int    CalcShipWeight();
-    int    DrawGoodsRows();
-    int    DrawTradeInfo();
-    int    ResetTradeMode(int active);
-    int    ChangeQuantity(int delta);
+    void   DrawGoodsRows();
+    void   DrawTradeInfo();
+    void   ResetTradeMode(int active);
+    void   ChangeQuantity(int delta);
     int    SelectGoodsRow(int row);
 
     TWN_UI_FORMAT m_slotExit;        // +0x060
@@ -142,8 +142,8 @@ public:
     TWN_2D * m_2d;                  // +0x10214
 };
 
-int __fastcall TwnTradeButtonNotify(TWN_BUTTON * button, TWN_TRADE * trade);
-int __fastcall TwnTradeTextDraw(TWN_TEXTPANEL * panel, TWN_TRADE * trade);
+void __fastcall TwnTradeButtonNotify(TWN_BUTTON * button, TWN_TRADE * trade);
+void __fastcall TwnTradeTextDraw(TWN_TEXTPANEL * panel, TWN_TRADE * trade);
 int __fastcall TwnTradeEditNotify(TWN_TEXTPANEL * panel, TWN_TRADE * trade);
 
 #endif

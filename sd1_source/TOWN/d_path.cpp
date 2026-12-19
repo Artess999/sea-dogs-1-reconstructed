@@ -219,7 +219,7 @@ const char * TWN_PATH::ResolveApp(const char * app, char * source)
             ResolveApp(app, returned);
             expanded[0] = 0;
             unsigned int out = 0;
-            if (strlen(returned) != (unsigned int)-1)
+            if (strlen(returned) + 1 != 0)
             {
                 unsigned int in = 0;
                 do
@@ -267,7 +267,7 @@ const char * TWN_PATH::ReadKey(const char * app, const char * key,
     if (out)
     {
         unsigned int in = 0;
-        if (strlen(out) != (unsigned int)-1)
+        if (strlen(out) + 1 != 0)
         {
             do
             {
@@ -304,7 +304,7 @@ char * TWN_PATH::GetKey(const char * app, const char * key)
     if (m_value)
     {
         unsigned int in = 0;
-        if (strlen(m_value) != (unsigned int)-1)
+        if (strlen(m_value) + 1 != 0)
         {
             do
             {
@@ -341,7 +341,7 @@ const char * TWN_PATH::GetKeyInto(const char * app, const char * key,
     if (m_value)
     {
         unsigned int in = 0;
-        if (strlen(m_value) != (unsigned int)-1)
+        if (strlen(m_value) + 1 != 0)
         {
             do
             {
@@ -398,7 +398,7 @@ void TWN_PATH::GetRectKey(const char * app, const char * key, int * out,
     if (m_value)
     {
         unsigned int in = 0;
-        if (strlen(m_value) != (unsigned int)-1)
+        if (strlen(m_value) + 1 != 0)
         {
             do
             {
@@ -443,7 +443,7 @@ void TWN_PATH::GetIntList(const char * app, const char * key, int * out,
     if (m_value)
     {
         unsigned int in = 0;
-        if (strlen(m_value) != (unsigned int)-1)
+        if (strlen(m_value) + 1 != 0)
         {
             do
             {

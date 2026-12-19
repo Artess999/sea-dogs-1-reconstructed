@@ -197,8 +197,6 @@ void TWN_FONT::BlendSurfaces(int a2, int a3)
     dword_1001F5D0 = info.bottom;
     dword_1001F5DC = 0;
 
-    dword srcPitch = dword_1001F5A4 / sizeof(dword);
-    dword dstPitch = dword_1001F5AC / sizeof(WORD);
     dword * srcRow = src;
     WORD * dstRow = dst;
     do
@@ -209,26 +207,24 @@ void TWN_FONT::BlendSurfaces(int a2, int a3)
         do
         {
             dword p0 = row[0];
-            dword p1 = row[srcPitch];
+            dword p1 = row[dword_1001F5A4];
             dword value = p1 | p0;
             if (value)
             {
-                dword v20 = p0;
-                if ((v20 & 0xFFFF0000) == 0)
-                    v20 |= ((dword)(unsigned short)dword_1001F5E0) << 16;
-                if ((v20 & 0xFFFF) == 0)
-                    v20 |= (dword)(unsigned short)dword_1001F5E0;
-                dword v21 = p1;
-                if ((v21 & 0xFFFF0000) == 0)
-                    v21 |= ((dword)(unsigned short)dword_1001F5E0) << 16;
-                if ((v21 & 0xFFFF) == 0)
-                    v21 |= (dword)(unsigned short)dword_1001F5E0;
-                dword_1001F5A0 = v20;
-                dword_1001F5C8 = v21;
-
-                unsigned int lo = (dword_1001F5A0 & 0x1F001F) +
-                                  (dword_1001F5C8 & 0x1F001F);
-                unsigned int ch = ((lo & 0xFF) + ((lo >> 16) & 0xFF)) >> 2;
+                if ((p0 & 0xFFFF0000) == 0)
+                    p0 |= dword_1001F5E0 << 16;
+                if ((p0 & 0xFFFF) == 0)
+                    p0 |= dword_1001F5E0;
+                if ((p1 & 0xFFFF0000) == 0)
+                    p1 |= dword_1001F5E0 << 16;
+                if ((p1 & 0xFFFF) == 0)
+                    p1 |= dword_1001F5E0;
+                dword_1001F5A0 = p0;
+                dword_1001F5C8 = p1;
+                unsigned int ch = ((((dword_1001F5A0 & 0x1F001F) +
+                    (dword_1001F5C8 & 0x1F001F)) & 0xFF) +
+                    ((((dword_1001F5A0 & 0x1F001F) +
+                    (dword_1001F5C8 & 0x1F001F)) >> 16) & 0xFF)) >> 2;
                 unsigned int sh =
                     ((dword_1001F5A0 >> byte_1001F5D8[0]) & 0x1F001F) +
                     ((dword_1001F5C8 >> byte_1001F5D8[0]) & 0x1F001F);
@@ -237,17 +233,16 @@ void TWN_FONT::BlendSurfaces(int a2, int a3)
                 unsigned int gs =
                     ((dword_1001F5A0 >> 5) & dword_1001F5A8) +
                     ((dword_1001F5C8 >> 5) & dword_1001F5A8);
-                unsigned int gv = ((gs + (gs >> 16)) >> 2) & dword_1001F5A8;
-                value |= gv << 5;
+                value |= (((gs + (gs >> 16)) >> 2) & dword_1001F5A8) << 5;
             }
             ++row;
             *drow++ = (WORD)value;
             ++dword_1001F5D4;
         }
         while (dword_1001F5B0 > dword_1001F5D4);
-        dstRow += dstPitch;
+        dstRow += dword_1001F5AC;
         ++dword_1001F5DC;
-        srcRow += srcPitch * 2;
+        srcRow += dword_1001F5A4 * 2;
     }
     while (dword_1001F5D0 > dword_1001F5DC);
 

@@ -944,8 +944,8 @@ void  __fastcall TWN_BlitRects(int surface, int image, RECT * dst,
 void  __fastcall TWN_BlitImageRect(int surface, int image, RECT * rect,
                                    int dx, int dy, int flag);
 
-int  __fastcall TWN_WindowButtonNotify(TWN_BUTTON * button, TWN_WINDOW * win);
-int  __fastcall TWN_WindowEditNotify(TWN_TEXTPANEL * edit, TWN_WINDOW * win);
+void __fastcall TWN_WindowButtonNotify(TWN_BUTTON * button, TWN_WINDOW * win);
+void __fastcall TWN_WindowEditNotify(TWN_TEXTPANEL * edit, TWN_WINDOW * win);
 int  TWN_FindShipIndex(const void * shipObject);
 int  __fastcall TWN_SwitchScreen(int index);
 void __fastcall TWN_NullSub1(void *);
