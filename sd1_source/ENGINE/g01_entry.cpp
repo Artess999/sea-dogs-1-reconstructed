@@ -1,0 +1,204 @@
+#include "g01_types.h"
+
+static ENGINE_SERVER * EngineServer()
+{
+    return reinterpret_cast<ENGINE_SERVER *>(&g_server);
+}
+
+// ---------------------------------------------------------------------------
+// WinMain 0x417b20.
+// ---------------------------------------------------------------------------
+int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
+                   LPSTR lpCmdLine, int nCmdShow)
+{
+    (void)hPrevInstance;
+    (void)lpCmdLine;
+    (void)nCmdShow;
+
+    WNDCLASSEXA wc;
+    wc.cbSize = sizeof(WNDCLASSEXA);
+    wc.style = CS_HREDRAW | CS_VREDRAW;
+    wc.lpfnWndProc = EngineWndProc;
+    wc.cbClsExtra = 0;
+    wc.cbWndExtra = 2;
+    wc.hInstance = hInstance;
+    wc.hIcon = LoadIconA(NULL, (LPCSTR)0x7F00);
+    wc.hCursor = LoadCursorA(NULL, (LPCSTR)0x7F00);
+    wc.hbrBackground = (HBRUSH)GetStockObject(4);
+    wc.lpszMenuName = NULL;
+    wc.lpszClassName = WindowName;
+    wc.hIconSm = LoadIconA(NULL, (LPCSTR)0x7F00);
+
+    g_hInstance = hInstance;
+    RegisterClassExA(&wc);
+
+    HWND hWnd = CreateWindowExA(0, WindowName, WindowName, 0x80000000,
+                                0, 0, 800, 600, NULL, NULL, hInstance, NULL);
+    g_hWnd = hWnd;
+    ShowWindow(hWnd, 1);
+    UpdateWindow(hWnd);
+
+    MSG Msg;
+    for (;;)
+    {
+        if (PeekMessageA(&Msg, NULL, 0, 0, 1))
+        {
+            if (Msg.message == WM_QUIT)
+                break;
+            TranslateMessage(&Msg);
+            DispatchMessageA(&Msg);
+        }
+        else if (g_44D70C && g_server.Execute() < 0)
+        {
+            SendMessageA(hWnd, WM_CLOSE, 0, 0);
+        }
+    }
+    ClipCursor(NULL);
+    return Msg.wParam;
+}
+
+// ---------------------------------------------------------------------------
+// Engine window procedure 0x417c80.
+// ---------------------------------------------------------------------------
+LRESULT CALLBACK EngineWndProc(HWND hWnd, UINT Msg, WPARAM wParam,
+                               LPARAM lParam)
+{
+    RECT Rect;
+
+    switch (Msg)
+    {
+    case WM_CREATE:
+        if (!EngineServer()->Init(hWnd))
+            return -1;
+        g_7C77A4 = g_7C75F0;
+        g_44D708 = g_7C75E8;
+        ShowCursor(0);
+        g_44D70C = 1;
+        return 0;
+
+    case WM_DESTROY:
+        EngineServer()->Shutdown();
+        PostQuitMessage(0);
+        return 0;
+
+    case WM_CLOSE:
+        DestroyWindow(hWnd);
+        return 0;
+
+    case WM_ACTIVATE:
+        g_44D6FC = (word)wParam;
+        if (g_44D6FC == 1 || g_44D6FC == 2)
+        {
+            g_7C75F0 = g_7C77A4;
+            g_server.SetFrameFlags(g_44D708);
+            g_server.SetSoundEnabled(1);
+            Rect.left = 0;
+            Rect.top = 0;
+            Rect.right = g_7C54FC;
+            Rect.bottom = g_7C5500;
+            ClipCursor(&Rect);
+        }
+        if (g_44D6FC == 0)
+        {
+            g_44D708 = g_7C75E8;
+            g_server.SetFrameFlags(0);
+            g_7C77A4 = g_7C75F0;
+            g_7C75F0 = 1;
+            g_server.SetSoundEnabled(0);
+        }
+        EngineServer()->PushEvent(Msg, wParam, lParam);
+        return DefWindowProcA(hWnd, Msg, wParam, lParam);
+
+    default:
+        break;
+    }
+
+    // Mouse buttons are also delivered as virtual key down/up messages with
+    // the button number (1/2/4) as key code.
+    if (Msg == WM_LBUTTONDOWN)
+        EngineServer()->PushEvent(WM_KEYDOWN, 1, lParam);
+    else if (Msg == WM_LBUTTONUP)
+        EngineServer()->PushEvent(WM_KEYUP, 1, lParam);
+    else if (Msg == WM_RBUTTONDOWN)
+        EngineServer()->PushEvent(WM_KEYDOWN, 2, lParam);
+    else if (Msg == WM_RBUTTONUP)
+        EngineServer()->PushEvent(WM_KEYUP, 2, lParam);
+    else if (Msg == WM_MBUTTONDOWN)
+        EngineServer()->PushEvent(WM_KEYDOWN, 4, lParam);
+    else if (Msg == WM_MBUTTONUP)
+        EngineServer()->PushEvent(WM_KEYUP, 4, lParam);
+
+    if (Msg == WM_KEYDOWN || Msg == WM_KEYUP || Msg == WM_CHAR ||
+        Msg == WM_MOUSEMOVE || Msg == WM_LBUTTONDOWN || Msg == WM_LBUTTONUP ||
+        Msg == WM_LBUTTONDBLCLK || Msg == WM_RBUTTONDOWN ||
+        Msg == WM_RBUTTONUP || Msg == WM_RBUTTONDBLCLK ||
+        Msg == WM_MBUTTONDOWN || Msg == WM_MBUTTONUP ||
+        Msg == WM_MBUTTONDBLCLK || Msg == 0x20A || Msg == 0x3B9)
+    {
+        EngineServer()->PushEvent(Msg, wParam, lParam);
+    }
+
+    return DefWindowProcA(hWnd, Msg, wParam, lParam);
+}
+
+// ---------------------------------------------------------------------------
+// MCI AVI player: 0x417f30 Play, 0x418060 Stop.
+// (0x417f20 SetWnd is already implemented in b_small_classes.cpp.)
+// ---------------------------------------------------------------------------
+MCIERROR ENGINE_MCI_VIDEO::Play(const char * fileName)
+{
+    if (m_device)
+    {
+        mciSendCommandA(m_device, MCI_STOP, 0, 0);
+        mciSendCommandA(m_device, MCI_CLOSE, MCI_WAIT, (DWORD_PTR)&m_closeParms);
+        m_device = 0;
+    }
+
+    m_open.lpstrDeviceType = aAvivideo;
+    m_open.lpstrElementName = fileName;
+    MCIERROR err = mciSendCommandA(0, MCI_OPEN,
+                                   MCI_OPEN_TYPE | MCI_OPEN_ELEMENT,
+                                   (DWORD_PTR)&m_open);
+    mciGetErrorStringA(err, m_errorText, 0x100);
+
+    m_device = m_open.wDeviceID;
+    m_break.nVirtKey = 0x1B;
+    m_break.hwndBreak = m_hwnd;
+    mciSendCommandA(m_device, MCI_BREAK, MCI_WAIT, (DWORD_PTR)&m_break);
+
+    m_window.hWnd = m_hwnd;
+    err = mciSendCommandA(m_device, MCI_WINDOW, MCI_ANIM_WINDOW_HWND,
+                          (DWORD_PTR)&m_window);
+    mciGetErrorStringA(err, m_errorText, 0x100);
+
+    GetWindowRect(m_hwnd, &m_rect.rc);
+    err = mciSendCommandA(m_device, MCI_PUT,
+                          MCI_ANIM_RECT | MCI_ANIM_PUT_DESTINATION |
+                          MCI_WAIT,
+                          (DWORD_PTR)&m_rect);
+    mciGetErrorStringA(err, m_errorText, 0x100);
+
+    m_play.dwCallback = (DWORD_PTR)m_hwnd;
+    err = mciSendCommandA(m_device, MCI_PLAY, MCI_NOTIFY,
+                          (DWORD_PTR)&m_play);
+    mciGetErrorStringA(err, m_errorText, 0x100);
+    return err;
+}
+
+MCIERROR ENGINE_MCI_VIDEO::Stop()
+{
+    mciSendCommandA(m_device, MCI_STOP, 0, 0);
+    MCIERROR err = mciSendCommandA(m_device, MCI_CLOSE, MCI_WAIT,
+                                   (DWORD_PTR)&m_closeParms);
+    m_device = 0;
+    return err;
+}
+
+// ---------------------------------------------------------------------------
+// 0x418100: store a global dword and return it.
+// ---------------------------------------------------------------------------
+dword __stdcall SetGlobal711F70(dword value)
+{
+    memcpy(&g_clipScaleB, &value, sizeof(g_clipScaleB));
+    return value;
+}

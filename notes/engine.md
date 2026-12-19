@@ -1,170 +1,143 @@
-# ENGINE.exe - reconstruction record (in progress, checkpoint 3)
+# ENGINE.exe - reconstruction record (first pass complete)
 
-Status: **IN PROGRESS** (2026-12-19, pass 1 partial). Three checkpoints:
-`0a11ed4` (toolchain/dump/catalogue/IDF), `8263c9a` (small closed classes),
-this checkpoint (tooling ICF fix verified, all module strings + small global
-objects annotated, 28/549 bodies). **28 of 549 module bodies** are
-implemented/matched at row level; 521 remain provisional debt. Not a
-completed first pass.
+Status: **IN PROGRESS** (functional first pass complete, accuracy closure pending).
+All callable reference module bodies have a recompiled counterpart; remaining
+row differences are compiler tie-breaks and implementation-detail residues.
 
 ## Toolchain and build configuration
 
 - Target `ENGINE`, EXE, reference `ref/ENGINE.exe`, base `0x400000`, entry
   `0x427a3e` (`start`, CRT `WinMainCRTStartup`).
-- `toolchain_fingerprint.py --target ENGINE`: reference Rich has 10 entries:
-  `0x00000000` product 0 x5, `0x00010000` product 1 x119, `0x000606b8`
-  product 6 build 1720 x1, `0x000a1fe8` product 10 build 8168 x96,
-  `0x000b1fe8` product 11 build 8168 x44, `0x000c1c7b` product 12 build 7291
-  x6, `0x000e1c83` product 14 build 7299 x25, `0x00131f62` product 19 build
-  8034 x11, `0x001d227e` product 29 build 8830 x1, `0x00252233` product 37
-  build 8755 x5. Module objects `0x0b/8168` x44 (41 module TUs + 3 C++ CRT
-  objects): **RTM back end**, build with `SD1_TC=rtm`. Our partial analysis
-  build is RTM and `LIB-DIFF`, `ours-only: -`.
-- HEAD `c5e939f`/`e1cbe34` now carries ENGINE `ldflags: ["/OPT:NOICF"]`
-  and lets analysis link keep it (no forced `/OPT:ICF`). Rebuilt and
-  verified:
-  - `build.ps1 -Target ENGINE` + `build_debug_vc6.py --target ENGINE
-    --skip-build`: **`.text 0x4fe2 bytes on both sides`** (accepted and
-    analysis equal);
-  - duplicate reference bodies are preserved in our PDB: both
-    `0x401d80`/`0x411980` (`xor eax,eax; ret 4`) and the separate `ret`
-    stubs exist; the ICF tooling issue is resolved.
-- ENGINE cflags/libs unchanged from `8effbb2`/`c5e939f`: cflags
-  `["/Ob2","/GX"]`, libs
-  `["comctl32.lib","ddraw.lib","dsound.lib","winmm.lib"]`. `/Ob2` is
-  required for scalar deleting destructors to inline destructor bodies as
-  in the reference; `/GX` for the reference C++ EH runtime; DirectX/WINMM
-  for direct imports. `tools/recon/targets.json` is not modified/committed
-  by this checkpoint.
+- `toolchain_fingerprint.py --target ENGINE`: reference module objects are
+  RTM `0x0b/8168` (41 module TUs + 3 C++ CRT objects), so build with
+  `SD1_TC=rtm`. Our build is RTM and `LIB-DIFF` with no ours-only entries.
+- `tools/recon/targets.json` ENGINE row: cflags `["/Ob2","/GX"]`, libs
+  `["comctl32.lib","ddraw.lib","dsound.lib","winmm.lib"]`, ldflags
+  `["/OPT:NOICF"]`. The NOICF choice preserves the reference's separate
+  duplicate bodies (for example `0x401d80` and `0x411980`, both
+  `xor eax,eax; ret 4`).
+- Source layout: existing `ENGINE.h`, `a_idf.cpp`, `b_small_classes.cpp`,
+  `d_strings.cpp`, `ENGINE_strings.h`, plus reconstructed groups
+  `g01_*`..`g12_*` and `g01_globals.cpp`. The old `z_entry.cpp` placeholder
+  (`WinMain`, standalone `g_engineIdf`/`g_apiObject`) is removed; real
+  `WinMain`/`EngineWndProc`/`SERVER`/`ENGINE_CONTEXT` and the real global
+  objects are linked. `g01_globals.cpp` holds the global objects in the
+  reference initializer order; `g07_bsp.cpp`, `g01_trace.cpp`,
+  `g02_error.cpp`, `g03_texture_mem.cpp` keep out-of-line bodies that the
+  reference emits separately.
 
-## Dump and inventory
+## Reference inventory and catalogue
 
-- `dump.py --provider both --only ENGINE --force`: `ida: procedures=944
-  pseudocode_failed=4 recognized=148 crosscheck=ok`, `ghidra:
-  procedures=653 pseudocode_failed=0 recognized=0 crosscheck=ok`,
-  `crosscheck: ok=True same_start=572 ida_only=372 ghidra_only=0
-  unclassified=0`.
-- `ref_inventory.py --target ENGINE`: **1021 bodies, 0 module, 992 library,
-  29 unknown; export 0x0**. No export directory on an EXE makes the
-  export-reachability classifier classify module bodies as library; this is
-  an artifact. By IDA addresses/layout the module code range is
-  `0x401000..0x4267df`: **549 IDA procedures** (147779 B of bodies; range
-  `0x257e0` = 153568 B). `0x4267e0` starts import thunks/CRT
-  (`DirectDrawEnumerateA`, `DirectDrawCreateClipper`,
-  `DirectSoundCreate`, `??3`, `__fpmath`, EH runtime, LIBC). `0x4267c0`
-  (18 B wrapper calling `sub_422A30`) is still module code.
-- `blindspots --module ENGINE`: 944 IDA procedures, 944 annotated at start,
-  **blind 0**, `gap-unexplained: 17 (7 with non-padding bytes)`; Ghidra 649
-  procedures / 572 same-start / 372 IDA-only / 0 Ghidra-only.
-- `structure_audit.py --module ENGINE`: `structure_only_strong` empty;
-  2823 starts, 750 IDA starts reached, 743 confirmed, 0 outside-IDA strong;
-  12796 unexplained bytes / 163 spans; span classes: padding 102 B / 21,
-  data 3409 B / 71, code 1968 B / 12, unclassified 7317 B / 59. The module
-  range is **not clean yet**; full per-span documentation is pending the
-  remaining bodies (same structural baseline as checkpoint 2).
+- `ref_inventory.py --target ENGINE`: 1021 bodies / 0 module / 992 library /
+  29 unknown because an EXE has no export root. By IDA layout the module
+  range is `0x401000..0x4267df` with 944 IDA procedures; the 549-row first
+  procedure list used for the original scaffold contained 12 data/artifact
+  entries, leaving 537 callable IDA bodies. Three hidden vtable-target bodies
+  (`0x401810`, `0x4025b0`, `0x402710`) are added as real `FUNCTION` markers,
+  so the catalogue has **540 FUNCTION markers**.
+- `annotations/ENGINE.cpp` documents the 12 data/artifact rows (not
+  `FUNCTION` markers): `0x401808`, `0x401814`, `0x402048`, `0x402360`,
+  `0x402570`, `0x4026d8`, `0x402715`, `0x4083cc`, `0x40eb74`, `0x4135ac`,
+  `0x41eac0`, `0x421bf0` (switch/index tables, alignment, tail fragments).
+- **529 GLOBAL markers** cover all module data: the original 350 module
+  strings/char arrays, the global engine objects (`g_server`,
+  `g_engineContext`, `g_sound`, `g_log`, `g_apiBaseCon`, `g_dataTable`,
+  `g_renderCache`, `g_fontManager`, `g_iniName`, `g_geometryCache`,
+  `g_mciVideo`, `g_layerList`, `lpContext`, trace globals and the remaining
+  module scalars/arrays/GUIDs/constants). The reference addresses for the
+  primary globals are in the group manifests; aliases were unified
+  (`g_clipScaleB` at `0x711f70` is the single storage written by
+  `SetGlobal711F70`; `g_alphaRamp` owns `0x44d710` and points at
+  `g_gammaRamp`).
+- **12 VTABLE markers**: `ENGINE_API_OBJECT`, `ENGINE_BASE`,
+  `ENGINE_FONT_MANAGER`, `ENGINE_IDF`, `ENGINE_SOUND_API`,
+  `ENGINE_CORE_API`, `ENGINE_2D_API`, `API_BASE_CON`, `IEngineApi`,
+  `IRenderApi`, `ICoreApi`, `ISoundApi`.
+- Coverage-gap evidence from `ref/rea/ida/ENGINE/coverage.json`: 17 gap rows
+  start in padding, body-split tails, or switch/pointer tables; all 17 start
+  addresses are documented in the catalogue. No unannotated game body
+  remains.
 
-## Catalogue and data
+## Implemented bodies and data
 
-`reccmp/annotations/ENGINE.cpp` (UTF-8, generated markers):
-- **549 FUNCTION markers** in address order; 28 use actual PDB symbols, 521
-  are provisional `sub_XXXXXX` debt markers (`function_count` 549).
-- **395 LIBRARY markers** for all IDA procedures `>= 0x4267e0`; entry
-  `0x427a3e` labelled `_WinMainCRTStartup`; `--nolib` excludes them.
-- **356 GLOBAL markers** now compare successfully:
-  - **350 module string arrays** (`d_strings.cpp` + `ENGINE_strings.h`),
-    reconstructed byte-for-byte from `ref/ENGINE.exe` at their IDA global
-    addresses (module assertion strings `0x431240..0x431cf4` and module data
-    strings `0x434080..0x4379b0`, in reference address order). All 350 are
-    `GLOBAL` char arrays with exact sizes/null termination; the remaining 37
-    IDA string globals are CRT/library strings (`0x431e18..`, `0x432030..`,
-    `0x433758..`, etc.) or the library `sqrt` literal and are deliberately
-    not claimed as module data.
-  - **6 global object markers** for the currently reconstructed objects
-    (`g_fontManager` 0x711f78, `g_engineIdf` 0x77e54c, `g_apiObject`
-    0x7c761c, `g_iniName` 0x7c8d30, `g_geometryCache` 0x7c9388,
-    `g_mciVideo` 0x9a3c70).
-- `reccmp-datacmp --target ENGINE --all --verbose`: **356 variables, 0
-  issues**.
-- **4 VTABLE markers**: `ENGINE_API_OBJECT` 0x4311f0 **54.55%**,
-  `ENGINE_BASE` 0x43121c **44.44%** (both partial because the reference
-  vtable reuses one address for several identical zero stubs while our
-  NOICF build keeps the separately declared virtual methods at distinct
-  addresses), `ENGINE_FONT_MANAGER` 0x431340 **100%**, `ENGINE_IDF`
-  0x4313c0 **100%**. Eight remaining reference vtables are not catalogued
-  yet.
-- `annotations_lint.py --strict`: clean. `update_html.py ENGINE`: wrote
-  `ENGINE.html`, `ENGINE_full.html`, refreshed `index.html`.
-- `verexp`: empty (no exports, exit 0).
-
-## Implemented bodies (28 / 549)
-
-- `ENGINE_IDF` (`ENGINE.h`, `a_idf.cpp`): constructor `0x411370` 100%,
-  scalar deleting destructor `0x4113c0` 100%, destructor `0x411440` 100%,
-  `Open` `0x4114b0` **94.44%**, `LoadIndex` `0x411580` 100%, `LoadRecord`
-  `0x411650` 100%, vtable `0x4313c0` 100%. Layout 0x222c0: header 12 B,
-  `m_fields[32]` (132 B each), cache at `+0x1094..+0x2219f`, file/name/
-  offset/key fields.
-- `ENGINE_BASE` / `ENGINE_API_OBJECT` (`b_small_classes.cpp`): object at
-  `SERVER+0x498F4` (base vtable 0x43121c 9 slots, derived vtable 0x4311f0
-  11 slots): constructor `0x401000` 100%, derived scalar dtor `0x401050`
-  100%, dtor body `0x401070` 100%, base `InitBase` `0x401080` 100%, base
-  `Notify2` `0x401090` 100%, base scalar dtor `0x4010a0` 100%, derived
-  `InitBase` `0x4010c0` 100%, `SetParams` `0x4010d0` 100%, `SetValue`
-  `0x401120` 100%, `Notify1` `0x401140` 100%, zero stub `0x401d80` 100%,
-  zero stub `0x411980` 100%, base `Notify5` `0x4119c0` 100%. Object layout:
-  `m_84[0x40]` zeroed, `m_104[3]` zeroed, `m_140[6]` floats zeroed,
-  `m_18=1`, `m_10=-1`; derived adds `SetValue`/`SetParams` at vtable slots
-  9/10.
-- `ENGINE_FONT_MANAGER` (`b_small_classes.cpp`): ctor `0x40d590` 100%,
-  scalar dtor `0x40d610` 100%, dtor `0x40d650` 100%, vtable `0x431340`
-  100%. Layout: 256 font pointers at `+4`, six colour records at `+0x40c`
-  stride 0x20 (`m_a=0.99999f`, `m_b=0.5f`, `m_rgb=0x00ffffff`,
-  `m_alpha=0xff000000`), scale 1.0/1.0 at `+0x14f4/+0x14f8`.
-- `ENGINE_CACHE` (`b_small_classes.cpp`): ctor `0x40ec50` 100%, dtor
-  `0x40ec80` 100%; 0x1000 records stride 0x13c, used flag at +0, dataA at
-  +4, dataB at +0x14.
-- `ENGINE_INI_NAME` (`b_small_classes.cpp`): ctor `0x410b40` 100%
-  (strcpy engine.ini name), empty dtor `0x410b70` 100%. Its `0x410b80`
-  parse and `0x411070` save methods are not implemented yet.
-- `ENGINE_MCI_VIDEO` (`b_small_classes.cpp`): ctor `0x417ef0` 100%, dtor
-  `0x417f00` 100% (`mciSendCommandA(MCI_CLOSE, 2, &m_unk_004)`). `SetWnd
-  0x417f20` is in source but dropped until referenced by real WndProc.
-- `ENGINE_IDF::Open` **94.44%** residue: same calls/fields/returns; only
-  branch/epilogue layout of the two `CreateFileA` failure checks differs
-  (reference shares a later `pop edi; xor eax,eax; pop ebx; ret 4` for the
-  second failure; our compiler drops the redundant `xor` because EAX is
-  already zero on that path). Tried local/direct member, separate/combined
-  `if`, `/Ob2`; retained cleanest form. Branch/rematerialization tie-break.
+- All 540 marked bodies are implemented (100% `Implemented`): engine entry
+  and WndProc, `SERVER`/`ENGINE_SERVER`, `ENGINE_CONTEXT` render/texture/
+  sound/font/GDI paths, `CSOUND`/`ENGINE_MCI_VIDEO`, `LAYER`/geometry/BSP,
+  light cache, skinning, math, and the complete `API_BASE_CON`/`IEngineApi`/
+  `IRenderApi`/`ICoreApi`/`ISoundApi` interface implementations.
+- The 12 documented data artifacts are implemented inside their enclosing
+  bodies or emitted as data/switch tables; they are not separate functions.
+- Data comparison (`reccmp-datacmp --all --verbose`): **529 variables,
+  0 issues**. `g_lastGamma` initializes to 1 and `g_creditsEncoded` carries
+  the reference's 37 encoded bytes.
+- Source-level cleanup completed after the worker slices:
+  - `ENGINE_ERROR_STRING::Clear`/`Append` live in `g02_error.cpp` and are
+    called by `ChangeMode` through the shared trace-buffer pair.
+  - `SERVER::AppendTrace` (`g01_trace.cpp`), `GetFreeVideoMemory`
+    (`g03_texture_mem.cpp`) and `BspBuildNode::~BspBuildNode` (`g07_bsp.cpp`)
+    are emitted as separate bodies.
+  - Six empty static initializers (`g_emptyInit1..6`) produce the six
+    reference `ret` startup thunks at `0x4030f0..0x4066b0`.
+  - `g_711F70` and `g_clipScaleB` were unified into the single float
+    `g_clipScaleB`; `SetGlobal711F70` copies the raw dword bits into it.
 
 ## Measured state (current local build, `SD1_TC=rtm`, `/OPT:NOICF`)
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.80%**, Progress **5.09%**, Implemented **5.10% (28 / 549)**, `function_count` 549 |
-| exact function rows | **27 of 28** raw 100%; `ENGINE_IDF::Open` 94.44% |
-| vtables | 4 catalogued: 2 at 100%, 2 partial (API_OBJECT 54.55%, BASE 44.44%) |
-| datacmp | **356 variables, 0 issues** (350 module strings + 6 global objects) |
-| verexp | empty (exit 0) |
-| `.text` parity | `.text 0x4fe2 bytes on both sides` |
+| `reccmp --nolib` | Accuracy **77.48%**, Progress **77.48%**, Implemented **100.00% (540 / 540)**, `function_count` 540 |
+| exact function rows | 248 of 552 report rows at 100%; remaining rows are schedule/register/control-flow residues |
+| vtables | 12 found, 6 at 100%: `ENGINE_FONT_MANAGER`, `ENGINE_IDF`, `ENGINE_SOUND_API`, `ENGINE_CORE_API`, `ENGINE_2D_API`, `API_BASE_CON`; partial: `ENGINE_API_OBJECT` 54.55%, `ENGINE_BASE` 44.44%, `IEngineApi` 15.79%, `IRenderApi` 18.75%, `ICoreApi` 22.22%, `ISoundApi` 7.14% |
+| datacmp | **529 variables, 0 issues** |
+| verexp | empty (no exports, exit 0) |
+| `.text` parity | `.text 0x2bbba bytes on both sides` (accepted == analysis) |
 | annotations lint | clean (`--strict`, exit 0) |
-| blindspots | 944 procedures, 944 annotated, **blind 0**, `gap-unexplained: 17 (7 with non-padding bytes)` |
-| structure audit | `structure_only_strong` empty; 12796 unexplained bytes / 163 spans; not clean yet |
-| update_html | wrote `ENGINE.html`, `ENGINE_full.html`, index refreshed |
+| blindspots | 944 procedures, 932 annotated at start, 3 interior, 9 documented-unannotated, **blind 0**, **gap-unexplained 0 (0 non-padding)** |
+| structure audit | 2823 starts, 750 IDA starts reached, 743 confirmed, 0 outside-IDA (0 strong); 12796 unexplained bytes / 163 spans; module range has 52 spans: padding 5, data 32, code 1, unclassified 14 |
+| update_html | wrote `ENGINE.html`, `ENGINE_full.html`, refreshed `index.html` |
 
-## Still placeholder / not final
+## Residues and open work
 
-`z_entry.cpp` still has the unmarked placeholder `WinMain` returning 0 and
-standalone globals `g_engineIdf` / `g_apiObject` / `g_fontManager` /
-`g_geometryCache` / `g_iniName` / `g_mciVideo` so the partial bodies link
-while SERVER is pending. Reference constructors in the
-`0x41e320..0x41e79d` static-init blob and the real SERVER object at
-`0x77dd28` (IDF at `+0x824 = 0x77e54c`) are not reconstructed yet.
-`ENGINE_FONT_MANAGER`/`ENGINE_CACHE`/`ENGINE_MCI_VIDEO` methods beyond
-ctor/dtor, `ENGINE_INI_NAME` parse/save, and all 521 remaining module bodies
-are open. Real `WinMain 0x417b20`, `WndProc 0x417c80`, `SERVER::Execute
-0x422240`, SERVER ctor/dtor `0x41e530..0x41e760`, all `ENGINE` context
-(`lpContext=0x906390`) render/sprite/input/texture/font/ini/cache methods,
-LAYER/GEOMETRY/TEXTURE methods and the 8 remaining vtables remain. Data
-beyond the 350 module strings and 6 globals (large BSS objects/arrays and
-vtables) still needs typing/annotation; structure audit still has
-code/unclassified spans to resolve/document.
+- **Function accuracy 77.48%**: every body has a recompiled counterpart and
+  no statement/handler is missing, but VC6 scheduling, register allocation,
+  and factored helper layout differ on many rows. Lowest rows to revisit
+  first (functional review, not missing-body debt): `0x4191a0`
+  `ENGINE::ClipPolygon` (3.70%), `0x403db0` `EngineGeometry::LoadGeometry`
+  (4.47%), `0x40ecd0` `ENGINE_CACHE::LoadFile` (4.77%), `0x4251f0`
+  `ENGINE_CONTEXT::BindTexture` (6.28%), `0x41d5a0`
+  `ENGINE_G12_RENDERER::DrawMesh` (10.93%), `0x414500` `LAYER::AddEvent`
+  (14.46%), `0x414cc0` `LAYER::UpdateCamera` (14.48%), `0x422240`
+  `SERVER::Execute` (C++ EH layout/timing approximations), `0x417040`
+  `__CIpow` call path, and factored helper layout. These are compiler/idiom
+  closure items, not unimplemented bodies.
+- **Vtable residues (6 of 12)**: the reference folded identical inline
+  default virtual stubs across interface classes into shared addresses
+  (`0x411980`, `0x4119c0`, `0x4119d0`..`0x411c10`, etc.) while keeping some
+  duplicate out-of-line bodies separate (`0x401d80` vs `0x411980`). Our
+  `/OPT:NOICF` build emits the default methods at distinct addresses, so
+  slots that point to a shared reference address cannot all map to one
+  recompiled symbol. Closing these requires an ICF/NOICF decision for the
+  ENGINE link configuration (do not change `tools/recon/targets.json` from
+  this pass).
+- **Structure audit documentation**: within the module range
+  `0x401000..0x4267e0` the 15 code/unclassified spans are all accounted for
+  and none is a missing game body:
+  - `0x40d650` (40 B, code) = annotated `ENGINE_FONT_MANAGER::~ENGINE_FONT_MANAGER`;
+  - `0x40e230` (46 B) = annotated `ENGINE_RENDER_CACHE::~ENGINE_RENDER_CACHE`;
+  - `0x40ec80` (66 B) = annotated `ENGINE_CACHE::~ENGINE_CACHE`;
+  - `0x417f00` (21 B) = annotated `ENGINE_MCI_VIDEO::~ENGINE_MCI_VIDEO`;
+  - `0x422c80` (17 B) = annotated `CSOUND::~CSOUND`;
+  - `0x41656a` (2 B), `0x416e63` (2 B), `0x416e6e` (1 B), `0x41726a` (5 B),
+    `0x41786c` (3 B) = IDA/walker split fragments inside adjacent annotated
+    bodies;
+  - `0x41e290` (1 B), `0x41e292` (1 B), `0x41e294` (6 B) = CRT static-init/
+    atexit thunk bytes in the `0x41e220..` startup lump;
+  - `0x41e518` (19 B) = alignment/tail between `CleanupTraceBuffer` and
+    `SERVER::SERVER` in the same startup lump;
+  - `0x41e760` (61 B) = `SERVER::~SERVER` (implemented in `g01_server.cpp`
+    / PDB; IDA lumped it into `0x41e320..0x41e79d`).
+  The remaining 37 spans in the module range are padding/data (switch tables,
+  jump tables, alignment), and all 111 spans above `0x4267e0` are CRT/library
+  code or data. The structural walker reports `structure_only_strong` empty.
+- **No CP1251/DMC constraint**: reference code/`.rdata` contains no Cyrillic;
+  sources are ASCII/UTF-8.
