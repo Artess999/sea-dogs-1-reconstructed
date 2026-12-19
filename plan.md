@@ -126,25 +126,24 @@ queue, then 2696 B before its first pass. `Fire2`, `EXPLOSION`, `Fire_Candle2`,
 `notes/fountain.md`, `notes/l_flare.md`, `notes/address_maker.md`,
 `notes/fish.md`, `notes/ws_slider.md`, `notes/ws_spin.md`,
 `notes/tornado.md`, `notes/demologic.md`, `notes/BALLISTIC.md`,
-`notes/Lightning.md`, `notes/EXPLOSION_X.md`, `notes/shelf.md`, `notes/FORT.md`, `notes/smoke.md`, `notes/rain.md`, `notes/fall.md`, `notes/ws_list.md`, `notes/drunkard.md` and `notes/cinemasun.md`, `notes/wspopup.md`, `notes/cam_twn.md`, `notes/twn_fontoms.md`, `notes/island.md`, `notes/tacticlogic.md`, `notes/damage.md`, `notes/alphablender.md`, `notes/sea.md`, `notes/fort_cannon.md` and `notes/abordage_loader.md`), with `notes/sun.md`, `notes/flag.md`, `notes/plane.md`, `notes/watertrail.md`, `notes/xwindows.md`, `notes/videocamera.md`, `notes/character_editor.md`, `notes/skip_time.md`, `notes/man.md`, `notes/action_editor.md`, `notes/dialog_terminal.md`, `notes/zombi.md`, `notes/target.md`, `notes/cinema.md`, `notes/fantoms.md`, `notes/tools_shipeditor.md`, `notes/quest_editor.md`, `notes/tools_tactic.md`, `notes/land_sector.md`, `notes/camera_follow.md`, `notes/nsea.md` and `notes/introduction_new.md` added; the next fully open module is `INTRODUCTION`.
+`notes/Lightning.md`, `notes/EXPLOSION_X.md`, `notes/shelf.md`, `notes/FORT.md`, `notes/smoke.md`, `notes/rain.md`, `notes/fall.md`, `notes/ws_list.md`, `notes/drunkard.md` and `notes/cinemasun.md`, `notes/wspopup.md`, `notes/cam_twn.md`, `notes/twn_fontoms.md`, `notes/island.md`, `notes/tacticlogic.md`, `notes/damage.md`, `notes/alphablender.md`, `notes/sea.md`, `notes/fort_cannon.md` and `notes/abordage_loader.md`), with `notes/sun.md`, `notes/flag.md`, `notes/plane.md`, `notes/watertrail.md`, `notes/xwindows.md`, `notes/videocamera.md`, `notes/character_editor.md`, `notes/skip_time.md`, `notes/man.md`, `notes/action_editor.md`, `notes/dialog_terminal.md`, `notes/zombi.md`, `notes/target.md`, `notes/cinema.md`, `notes/fantoms.md`, `notes/tools_shipeditor.md`, `notes/quest_editor.md`, `notes/tools_tactic.md`, `notes/land_sector.md`, `notes/camera_follow.md`, `notes/nsea.md`, `notes/introduction_new.md` and `notes/introduction.md` added; the next fully open module is `SQUAD_CONTROL`.
 The generator is the order, not a stored copy of it.
 
 | # | target | own code B | .text B | .data B | units | state |
 |---:|---|---:|---:|---:|---:|---|
-| 1 | `INTRODUCTION` | 23060 | 49152 | 151896 | 14 | open |
-| 2 | `SQUAD_CONTROL` | 24320 | 53248 | 11480 | 11 | open |
-| 3 | `Boarding` | 27520 | 57344 | 10424 | 11 | open |
-| 4 | `SAIL` | 28428 | 61440 | 25912 | 8 | open |
-| 5 | `CANNON` | 31100 | 65536 | 10968 | 7 | open |
-| 6 | `NAVIGATOR` | 47327 | 77824 | 16536 | 13* | open |
-| 7 | `CORE` | 56844 | 90112 | 98200 | 9 | open |
-| 8 | `RANSACK` | 57804 | 90112 | 163288 | 18* | open |
-| 9 | `SHIP` | 62463 | 106496 | 12152 | 9 | open |
-| 10 | `MAP` | 68332 | 106496 | 374664 | 17 | open |
-| 11 | `TOWN` | 70124 | 102400 | 164536 | 19 | open |
-| 12 | `MENU` | 72324 | 102400 | 165144 | 23 | open |
-| 13 | `STATUS` | 76604 | 114688 | 167096 | 20 | open |
-| 14 | `ENGINE` | 153726 | 196608 | 5711956 | 41* | open |
+| 1 | `SQUAD_CONTROL` | 24320 | 53248 | 11480 | 11 | open |
+| 2 | `Boarding` | 27520 | 57344 | 10424 | 11 | open |
+| 3 | `SAIL` | 28428 | 61440 | 25912 | 8 | open |
+| 4 | `CANNON` | 31100 | 65536 | 10968 | 7 | open |
+| 5 | `NAVIGATOR` | 47327 | 77824 | 16536 | 13* | open |
+| 6 | `CORE` | 56844 | 90112 | 98200 | 9 | open |
+| 7 | `RANSACK` | 57804 | 90112 | 163288 | 18* | open |
+| 8 | `SHIP` | 62463 | 106496 | 12152 | 9 | open |
+| 9 | `MAP` | 68332 | 106496 | 374664 | 17 | open |
+| 10 | `TOWN` | 70124 | 102400 | 164536 | 19 | open |
+| 11 | `MENU` | 72324 | 102400 | 165144 | 23 | open |
+| 12 | `STATUS` | 76604 | 114688 | 167096 | 20 | open |
+| 13 | `ENGINE` | 153726 | 196608 | 5711956 | 41* | open |
 
 ## Rules
 
@@ -242,6 +241,7 @@ reccmp, never assumed from the decompilation.
 
 | target | open rows |
 |---|---|
+| `INTRODUCTION` | 89.43 / 89.43, 82/82: 49 function rows + 5 vtables exact; 33 compiler/source-shape residues (`BlendSurfaces` 0.2564, `Layout` 0.4073, `IntroDrawText` 0.4132, `ClipScreenRects` 0.4476, `ClipRects` 0.4885, `ResolveAt` 0.5657, `ResolveIni` 0.6154, `ProcessMessage` 0.6618, `INTRO_ELEMENT` ctor 0.6957, `GetFont`/`LoadConfig` 0.6983, `Init` 0.7050, plus 22 higher rows); first pass clean (no raw pointer arithmetic/goto spaghetti): OLD-only `LoadCachedImage`/`ClipScreenRects`/`BlitImage`, `aImage`/data layout verified against OLD ref, `LoadRecord` keeps the reference's uninitialized `image` read (original UB, documented), folded `0x10004250` catalogued as `INTRO_ELEMENT::OnNotify`; 228 globals MATCH, `.text` `0xc030` accepted/analysis (ref `0xbfda`), Rich `LIB-DIFF` (10 TUs vs 14 reference module objects), audit clean (`notes/introduction.md`) |
 | `INTRODUCTION_NEW` | 90.07 / 90.07, 79/79: 50 function rows + 5 vtables exact; 29 compiler/source-shape residues (`BlendSurfaces` 0.2564, `Layout` 0.4073, `IntroDrawText` 0.4132, `ClipRects` 0.4885, `ResolveAt` 0.5657, `LoadRecord` 0.5863, `ResolveIni` 0.6154, `ProcessMessage` 0.6618, `Init` 0.7107, `LoadConfig` 0.6983, `f4` 0.7036, `INTRO_ELEMENT` ctor 0.6957, `GetFont` 0.6983, `INTRO_FONT` ctor 0.7027, `ClipBlit` 0.7053 and 15 others); two passes 90.03 (`829d5cd`) -> 90.07 (`84028dc`): second pass removed raw pointer arithmetic (`INTRO_SIZE`/`INTRO_VIEW` typed structs, BlendSurfaces pitches in elements) and Layout/InputChar goto flow, independent audit clean; 225 globals MATCH, `.text` `0xbde0` accepted/analysis (ref `0xbd5a`), Rich `LIB-DIFF` (10 TUs vs 14 reference module objects, accepted class), accepted under the 2-3-pass rule (`notes/introduction_new.md`) |
 | `nsea` | 85.19 / 85.19, 69/69: 48 function rows + 4 vtables exact; 21 source-shape/stack-slot residues (`BuildPatch` 0.1567, `AddRowCorrection` 0.1934, `AddCornerVertex` 0.2308, `FFT1D` 0.2330, `AddColumnCorrection` 0.2350, `NSEA_LOD::Update` 0.2395, `UpdateTransform` 0.2584, `FillPatchVertices` 0.2895, `GeneratePatch` 0.3680, `BuildQuadtree` 0.4589, `CalcDistanceFactor` 0.4706, `ColorizeVertices` 0.4975, `GenerateSpectrum` 0.6080, `NSEA::NSEA` 0.6438, `TestPoint` 0.6705, `NeighborG` 0.7174, `NeighborF` 0.7609, `UpdateLodLevels` 0.8222, `NSEA_COMPLEX::Copy` 0.8571, `NSEA_VEC3::Copy` 0.8889, `TestBox` 0.9259); three passes 79.61 (`e74299b`) -> 84.61 (`dcbb0ec`) -> 85.19 (`751e895`): pointed `NSEA_InitLods` helper with scoped `inline_depth(1)` fixed `NSEA_MID::vftable` to 100%, pragma removed from header include, `~NSEA`/`Init`/`NeighborA-E/H` closed, BuildPatch/GeneratePatch/AddColumn/AddCorner/FFT1D/Update raised; 6 globals MATCH, `.text` `0x87d2` accepted/analysis, Rich `COMPILER-MATCH`, audit clean; accepted under the 2-3-pass rule (`notes/nsea.md`) |
 | `CAMERA_FOLLOW` | 87.69 / 87.69, 21/21: 16 rows + 3 vtables exact (`Init`, `Find` closed to 100, `trace` 96.69); 5 source-shape/stack-slot residues (`Realize` 0.2274, `Move` 0.3352, `ProcessMessage` 0.3914, `f5` 0.4944, `trace` 0.9669); three passes 80.14 (`bc610e5`) -> 81.82 (`d8b81d2`) -> 87.69 (`6cb4564`): CVECTOR single clean definition (no ODR macro), trace rewritten with CVECTOR operators/vertex pos, CVECTOR ctor exact (scoped `inline_depth(0)` at Move norm), Init zero temps and Find closed; 27 globals MATCH, `.text` `0x99ca` accepted/analysis (ref `0xae4a`), Rich `LIB-DIFF` (CRT closure), audit clean; accepted under the 2-3-pass rule (`notes/camera_follow.md`) |
