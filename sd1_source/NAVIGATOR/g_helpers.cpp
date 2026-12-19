@@ -391,53 +391,49 @@ int NAVIGATOR::RotateCompassUV(int id, void *)
 int NAVIGATOR::UpdateModeText(int a2, int a3)
 {
     int result = m_service3->s10();
-    if (!result)
-        return result;
-    const char * v5 = 0;
-    char String2[256];
-    char String1[256];
-    switch (a2)
-    {
-    case 1:
-        v5 = m_world.m_musicNames[a3];
-        break;
-    case 2:
-        v5 = aWin;
-        break;
-    case 3:
-        v5 = aDie;
-        break;
-    default:
-        break;
-    }
-    if (v5)
-        strcpy(String2, v5);
-    m_service3->s07(String1);
-    result = _strcmpi(String1, String2);
     if (result)
     {
-        bool send = true;
-        if (a2 == 1)
+        char String2[256];
+        char String1[256];
+        switch (a2)
         {
-            int v6 = 0;
-            while (v6 < 4)
-            {
-                result = _strcmpi(String1, m_world.m_musicNames[v6]);
-                if (!result)
-                {
-                    send = false;
-                    break;
-                }
-                ++v6;
-            }
+        case 1:
+            strcpy(String2, m_world.m_musicNames[a3]);
+            break;
+        case 2:
+            strcpy(String2, aWin);
+            break;
+        case 3:
+            strcpy(String2, aDie);
+            break;
+        default:
+            break;
         }
-        if (send)
+        m_service3->s07(String1);
+        result = _strcmpi(String1, String2);
+        if (result)
         {
-            m_dispatch->a46( 517, 5, 0, aSll_1,
-                                      strlen(String2) + 1, String2, 0);
-            return m_dispatch->a46( 517, 5, 0, aSll_2,
-                                             strlen(m_world.m_statusText) + 1,
-                                             m_world.m_statusText, 9);
+            bool send = true;
+            if (a2 == 1)
+            {
+                for (int v6 = 0; v6 < 4; ++v6)
+                {
+                    result = _strcmpi(String1, m_world.m_musicNames[v6]);
+                    if (!result)
+                    {
+                        send = false;
+                        break;
+                    }
+                }
+            }
+            if (send)
+            {
+                m_dispatch->a46( 517, 5, 0, aSll_1,
+                                          strlen(String2) + 1, String2, 0, 0);
+                result = m_dispatch->a46( 517, 5, 0, aSll_2,
+                                          strlen(m_world.m_statusText) + 1,
+                                          m_world.m_statusText, 9, 0);
+            }
         }
     }
     return result;

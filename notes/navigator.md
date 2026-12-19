@@ -1,15 +1,50 @@
-# NAVIGATOR - fourteenth pass note (destructor, full flags, RandomShip, GetItemCount, InitMapTexture, GetSkill, IsFriendlyTarget, NAV_CLOCK, BuildMapMask), reccmp IN PROGRESS
+# NAVIGATOR - fifteenth pass note (UpdateModeText), reccmp IN PROGRESS
 
 Status: **IN PROGRESS** (closure not yet at the requested 85-90% / 60%+ exact
 target). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 79.94%`, `Progress: 79.94%` (third pass was 77.61%)
-- exact rows: 56 functions, 6/6 vtables 100%, `6 functions aligned`
+- `Accuracy: 80.20%`, `Progress: 80.20%` (third pass was 77.61%)
+- exact rows: 56 functions, 1 effective match (`UpdateModeText`), 6/6 vtables 100%, `6 functions aligned`
 - 33 module rows remain below 70% (listed individually below)
 - `.text` accepted/analysis parity: `0x123d0` bytes on both sides
   (reference `.text` `0x1260c`)
 - no compiler warnings
+
+## Fifteenth pass: `NAVIGATOR::UpdateModeText` 75.11 -> 100% effective
+
+Functional identity was checked against the REA dumps (`ref/rea/ida/asm/10004790.asm`,
+`ref/rea/ida/pseudocode/functions/10004790.c`; live IDA REA analysis of
+`0x10004790` also reports 113 instructions). Three real source differences were
+fixed:
+
+1. `NAV_SERVICE3::s07(char *)` returns `float` (ST0), not `void`; the discarded
+   call result is `fstp st(0)` before `_strcmpi`. `CORE_AUDIO::a1C(char *)`
+   (`sd1_source/CORE/CORE.h`, same vtable slot) already carries the same
+   signature.
+2. Both `m_dispatch->a46(517, 5, 0, "sll", ...)` calls have eight arguments
+   after `this`: the missing trailing `0` was restored for both
+   (`..., String2, 0, 0` and `..., m_statusText, 9, 0`).
+3. The switch performs `strcpy` in each case instead of assigning a shared
+   `v5` and testing it afterwards. VC6 lowers each `strcpy` inline
+   (`c2/lower/lower_strcpy_or_strset.c`) and tail-merges the common copy body,
+   giving the reference per-case `lea edx,String2` plus `mov edi,source` and
+   the shared `repne scasb` copy block.
+
+The reference also keeps one shared epilogue; wrapping the body in `if (result)`
+with a single final `return result` and using the `send` flag around the loop
+matches the CFG. `c2/flowgraph/duplicate_exit_block_into_predecessors.c`
+explains the earlier duplicated epilogue: under `/Ot` (`g_opt_favor_speed`) a
+small exit block is copied into predecessors, so a separate early `return`
+produced its own inline epilogue.
+
+Result: `NAVIGATOR::UpdateModeText` is **100.00% effective** (`94.69%` raw).
+The only remaining difference is a register-colouring tie-break in the
+`a2 == 1` loop: the reference keeps the index in `esi` and the row pointer in
+`edi`; ours swaps those two roles (`xor esi,esi; lea edi,...` vs
+`xor edi,edi; lea esi,...`), while every instruction and data flow is
+otherwise identical. This is an effective match in reccmp
+(`c2/regalloc/choose_register_for_live_range.c` colour tie).
 
 ## Fourteenth pass: `NAVIGATOR::BuildMapMask` 78.00 -> 100%
 
@@ -264,7 +299,7 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 - `build.ps1 -Target NAVIGATOR` (RTM): accepted + analysis built.
 - `build_debug_vc6.py --target NAVIGATOR --skip-build`: `.text 0x123d0 bytes on both sides`.
 - `reccmp --target NAVIGATOR --nolib`: `Implemented 100.00% (97/97)`,
-  `Accuracy 79.94%`, `Progress 79.94%`.
+  `Accuracy 80.20%`, `Progress 80.20%`.
 - `reccmp-datacmp --target NAVIGATOR --all --verbose`:
   `Variables: 363. Issues: 0` (`g_str_10015AF4` at 0x10015AF4 is the
   `.dlt` string literal and is now a STRING marker).
@@ -275,8 +310,9 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 - `structure_audit.py --module NAVIGATOR`: module code range still only the
   3-byte padding at `0x100076d1`; `structure_only_strong: []`;
   `rtti_unmarked: []`.
-- `annotations_lint.py --strict --refs ref/MODULES`: exit 0.
-- `ref_inventory.py --check-catalogue reccmp/annotations/NAVIGATOR.cpp --target NAVIGATOR`: clean.
+- `tools/reccmp/annotations_lint.py --strict --refs ref/MODULES`: exit 0.
+- `ref_inventory.py --check-catalogue reccmp/annotations/NAVIGATOR.cpp --target NAVIGATOR`: clean
+  (inventory reports 91 module bodies marked / 278 total).
 
 ## Third-pass changes
 
@@ -405,7 +441,8 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   `NAVIGATOR::~NAVIGATOR` **100%** (seventh pass);
   `NAVIGATOR_WORLD::RandomShip` **100%** (eighth pass);
   `NAVIGATOR_SHIP_DATA::GetItemCount` **100%** (ninth pass);
-  `NAVIGATOR::ReduceMip` 76.84%; `NAVIGATOR::UpdateModeText` 75.11%;
+  `NAVIGATOR::UpdateModeText` **100% effective** (raw 94.69%, register-role tie; fifteenth pass);
+  `NAVIGATOR::ReduceMip` 76.84%;
   `NAVIGATOR::InitMapTexture` **100%** (tenth pass);
   `NAVIGATOR_SHIP_DATA::GetSkill` **100%** (eleventh pass);
   `NAVIGATOR::IsFriendlyTarget` **100%** (twelfth pass);
