@@ -34,6 +34,7 @@ void MAP_PLAYER_TIME::TimeUpdate(int arg)
             unk_5C = 0;
         if (unk_58 != 0)
         {
+            bool updateState = true;
             if (savedParts != 0)
             {
                 int i = 5;
@@ -45,7 +46,7 @@ void MAP_PLAYER_TIME::TimeUpdate(int arg)
                     if (diff != 0)
                     {
                         if (diff > 0)
-                            goto afterCompare;
+                            updateState = false;
                         break;
                     }
                     --i;
@@ -53,11 +54,13 @@ void MAP_PLAYER_TIME::TimeUpdate(int arg)
                     --date;
                 } while (i >= 0);
             }
-            unk_5C = 1;
-            unk_58 = 0;
+            if (updateState)
+            {
+                unk_5C = 1;
+                unk_58 = 0;
+            }
         }
     }
-afterCompare:
     int elapsed = (int)((float)arg * rate);
     unk_54 = 0;
     dateParts[0] += elapsed;

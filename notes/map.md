@@ -13,7 +13,7 @@
   bodies and EH frames; `/GX` builds drop trivial try/catch and score lower.
 - Link flags are the build script defaults (`/OPT:REF`, `/OPT:ICF`); no target
   ldflags override is used.
-- Build warning kept intentionally: `9_mapentity.cpp(186): warning C4530`
+- Build warning kept intentionally: `9_mapentity.cpp(189): warning C4530`
   (C++ exception handler used without unwind semantics) on `MAP::Init`; this is
   the expected consequence of the reference-matching no-`/GX` configuration.
   Existing C4101/C4244 warnings are also non-errors.
@@ -133,7 +133,8 @@ folded empty-body symbol naming. Key groups:
   folded nullsub; all cleanup calls are present.
 - `MAP_PLAYER_TIME::TimeUpdate` (22.54%), `MAP_PLAYER::PlayerUpdate` (26.32%),
   `MAP_PLAYER::GetCount` (68.57%): loop/register/struct-offset shape; logic and
-  counts match.
+  counts match. `TimeUpdate` uses structured `updateState` flag + `break` (no
+  `goto`/labels); the compiled bytes still match the previous 22.54% row.
 - `MAP_2D::~MAP_2D` (23.33%): our compiler emits `call CControl::~CControl`;
   reference inlines the empty base destructor/vptr store. Same destructor chain.
 - `MAP_FONT::BlendSurfaces` (26.32%): x87 blend temporaries and EBP/stack frame
