@@ -726,7 +726,6 @@ extern char byte_1001E9A0[4];
 extern char aDefExt[5];
 extern char aFormatL1001D334[4];
 extern char byte_1001D330;
-extern int dword_1001D854;
 extern char Default[12];
 
 #endif

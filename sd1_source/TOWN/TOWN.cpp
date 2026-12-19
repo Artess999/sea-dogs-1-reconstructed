@@ -53,15 +53,8 @@ TOWN::~TOWN()
         delete static_cast<TWN_DATA *>(dword_1001DC78);
 }
 
-int TWN_SetTime(int t);
 void __fastcall TWN_NullSub1(void *)
 {
-}
-
-int TWN_SetTime(int t)
-{
-    dword_1001D030 = (dword)t;
-    return t;
 }
 
 dword TOWN::Init(void * apiArg)
@@ -192,7 +185,7 @@ dword TOWN::Init(void * apiArg)
 
     dword_1001F508->v77(1, 0);
     DWORD tick = GetTickCount();
-    TWN_SetTime((int)tick);
+    srand((unsigned)tick);
     dword_1001F514->v09(1.0f);
     return 1;
 }

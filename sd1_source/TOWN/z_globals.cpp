@@ -98,7 +98,6 @@ dword dword_1001DC14 = 0;
 dword dword_1001DC1C = 0;
 TWN_UI_MANAGER unk_1001DC20;
 
-dword dword_1001D030 = 1;
 char unk_1001DBC0[4];
 char byte_1001DBC4[4];
 char unk_1001DBC8[4];

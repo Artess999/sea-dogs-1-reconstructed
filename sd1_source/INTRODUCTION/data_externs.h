@@ -206,7 +206,6 @@ extern int g_unkE838;
 extern float g_scaleX;
 extern float g_scaleY;
 extern dword g_curSurface;
-extern dword g_timeValue;
 extern char g_imageCachePrefix[4];
 extern dword g_ptr414;
 extern dword g_ptr418;

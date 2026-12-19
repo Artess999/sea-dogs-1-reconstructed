@@ -4,7 +4,7 @@ Status: **IN PROGRESS** (2026-12-19, third pass: source-shape refinements
 on top of the pass-2 full branch/field/call reconstruction; reccmp closure
 not reached yet). All **58/58** reccmp function rows are implemented/matched
 at row level (`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is
-**81.01%**; `datacmp` **171 variables / 0 issues**; empty `verexp`; all
+**81.06%**; `datacmp` **170 variables / 0 issues**; empty `verexp`; all
 **5 vtables 100%**; annotations lint clean and PE missed-method audit clean.
 The target remains IN PROGRESS until reccmp closure. The rows below 100% are
 compiler shape/scheduling residues, not unfinished branches: every module
@@ -15,9 +15,9 @@ placeholder comments, no simplified paths).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **81.01%**, Progress **81.01%**, Implemented **100.00% (58 / 58)** |
+| `reccmp --nolib` | Accuracy **81.06%**, Progress **81.06%**, Implemented **100.00% (58 / 58)** |
 | exact/inspected rows | 31 function rows raw 100% + all 5 vtable rows raw 100% (36 rows total); exact rows include the Entity/SHIP_BASE stubs, controls lookup, CVECTOR ctor/LengthSq, SHIP_IDF lifecycle/load record, VecDivide, SHIP Execute/f4, `SHIP::IsMode`, Entity/SHIP destructors, CRT `_fopen`/`__fsopen` |
-| `reccmp-datacmp --all --verbose` | **171 variables, 0 issues** (all module strings, mutable globals, BSS buffers and `flt_1001E844[16]`) |
+| `reccmp-datacmp --all --verbose` | **170 variables, 0 issues** (all module strings, mutable globals, BSS buffers and `flt_1001E844[16]`) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `SHIP_BASE` `0x1001b0e0`, `Entity` `0x1001b10c`, `SHIP_IDF` `0x1001b21c`, `SHIP` `0x1001b338`, `SHIP_MID` `0x1001b378` |
 | `.text` | accepted/analysis parity `.text 0x164ba bytes on both sides` (`build_debug_vc6.py --target SHIP`) |
@@ -230,9 +230,14 @@ as an excuse to omit logic.
 | 0x1000d290 | SHIP::CriticalHit | 71.71% | full random/crew/hull/exp/fall/cleanup/events + SEH present; nested `s42`/`s46` call shape matches, remaining local-spill/register shape differs |
 | 0x1000d7e0 | SHIP::UpdateSails | 56.59% | full flag/sail texture/entry events present; register/field local shape differs |
 | 0x1000d990 | SHIP::OnWave | 23.66% | full OBB SAT/response and island mesh collision logic present; reference inlines geometry/allocations into one large body, our non-inline helpers/stack shape differ |
-| 0x10010de5 | _srand | 66.67% | CRT static helper; relocation target differs (`<OFFSET1>` vs module seed global), not game logic |
+| 0x10010de5 | _srand | 66.67% | CRT static helper; absolute CRT `_holdrand` seed address still differs from reference layout (`0x1001a964` vs `0x1001d854`), not game logic |
 
 No byte patches, dummy variables, artificial volatility, inline assembly,
 pragmas or raw pointer arithmetic were used. All source files compile with
 the SP3 toolchain and the accepted/analysis `.text` sizes are identical
 (`0x164ba`).
+
+## Duplicate CRT seed global removed (2026-12-20)
+
+The source already called the real CRT `srand`/`rand`, but also defined an unused module `dword_1001D854 = 1` at the reference's CRT `_holdrand` address. The declaration/definition were removed (`SHIP.h`, `0_data.cpp`); `datacmp` is 170 variables / 0 issues and `verexp` empty. `reccmp` is 58/58 Implemented, Accuracy/Progress 81.06%, 5/5 vtables 100%, `.text` parity `0x164ba`; `_srand` remains 66.67% only because the linked CRT seed address still differs from the reference data layout. Rich residue is `0xc1c7b`/closure counts (`0x10000 57/56`, `0xa1fe8 92/90`, `0xb20ff 9/7`).
+

@@ -1,11 +1,11 @@
 # INTRODUCTION - first-pass reconstruction
 
 Status: **IN PROGRESS** (2026-12-19). All module bodies are implemented and
-matched (`Implemented == function_count`, **82/82**), module data is annotated
-and `datacmp` reports **228 variables / 0 issues**, `verexp` is empty, all
+matched (`Implemented == function_count`, **81/81**), module data is annotated
+and `datacmp` reports **227 variables / 0 issues**, `verexp` is empty, all
 **5/5 vtables are 100%**, missed-method audit is clean/documented, and
-`.text` accepted == analysis (`0xc030`). `reccmp --nolib` reports Accuracy
-**89.43%**, Progress **89.43%**; **49 of 82** function rows are exact
+`.text` accepted == analysis (`0xc010`). `reccmp --nolib` reports Accuracy
+**89.43%**, Progress **89.43%**; **48 of 81** function rows are exact
 (100.00%), the remaining 33 rows are compiler register/scheduling/FP
 tie-breaks (no missing statements, handlers or bodies).
 
@@ -13,11 +13,11 @@ tie-breaks (no missing statements, handlers or bodies).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **89.43%**, Progress **89.43%**, Implemented **82/82** (49 exact function rows + 5/5 vtables 100%) |
-| `datacmp --all` | 228 variables, 0 issues, all MATCH |
+| `reccmp --nolib` | Accuracy **89.43%**, Progress **89.43%**, Implemented **81/81** (48 exact function rows + 5/5 vtables 100%) |
+| `datacmp --all` | 227 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
-| `.text` | accepted == analysis `0xc030` (`build_debug_vc6.py`; reference `.text` virtual size is `0xbfda`; size is not an acceptance gate) |
+| `.text` | accepted == analysis `0xc010` (`build_debug_vc6.py`; reference `.text` virtual size is `0xbfda`; size is not an acceptance gate) |
 | toolchain | VS6 **SP3** `C2` 12.00.8447 (`0x0b/8447` module objects x14 in ref; our 10 TUs), RTM `VC98\LIB` CRT (`0x0a/8168`); `/ML`, target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; fingerprint **LIB-DIFF** (ref-only product 12 build 7291 x3, ref has 4 more module objects) |
 | audit | `blindspots`: 0 blind, documented-unannotated 1 (`0x10004ba6`), `gap-unexplained` 0 (0 with non-padding bytes), outside-IDA 3 weak / **0 strong**; `structure_audit`: no `code`/`unclassified`/strong span in the module code range `0x10001000..0x100069f3` (only the 3-byte `0x10004b4d` padding span); code/unclassified spans are all in the CRT region `>= 0x10006ca5` |
 
@@ -29,7 +29,7 @@ Ten translation units under `sd1_source/INTRODUCTION/`:
   (including OLD-only `aImage` at `0x1000e138`, the four unnamed `%f`
   literal arrays, slash/hash/at/dead-format literals), plus initialized and
   BSS module state (`g_surfaceDefault`, `g_unkE834`, `g_unkE838`, `g_scaleX`,
-  `g_scaleY`, `g_curSurface`, `g_timeValue`, `g_imageCachePrefix`,
+  `g_scaleY`, `g_curSurface`, `g_imageCachePrefix`,
   `g_ptr414..420`, `g_defaultStrings`, `g_conv434..474`, `g_emptyLang`,
   `g_cacheNames[1024][128]`, `g_surfaces[1024]`, `g_surfaceCount`,
   `g_api2dGlobal`, `g_cacheTag`). `g_unkE834`/`g_unkE838` are the two
@@ -47,7 +47,7 @@ Ten translation units under `sd1_source/INTRODUCTION/`:
   `ResolveAt`, `GetString`, `NullSub1`.
 - `g_font.cpp` - wrapper/font methods and text drawing helpers.
 - `h_util.cpp` - API2D/surface globals, `ClipRects`, `BlitSurface`,
-  `BlitRect`, `SetTimeValue`, plus the three OLD-only functions
+  `BlitRect`, plus the three OLD-only functions
   `LoadCachedImage`, `ClipScreenRects`, `BlitImage`.
 - `i_drawtext.cpp` - varargs `IntroDrawText`.
 
@@ -64,7 +64,7 @@ Ten translation units under `sd1_source/INTRODUCTION/`:
   `m_navId`/`m_surfaceId` (`v42`/`v46 0x7EE` absent). Tail stores
   `m_fadeA=0`, `m_fadeB=1`, `m_colB=0`, `m_colA=1`, `m_state=1`,
   `m_elapsed=1500`, `m_fade=1`, `m_baseAlpha=1.2`, then
-  `SetTimeValue(GetTickCount())`, `m_lastTime=GetTickCount()`,
+  `srand(GetTickCount())`, `m_lastTime=GetTickCount()`,
   `m_scroll=0`, `m_scrollDelay=0`.
 - `Realize`: state `-1` uses `m_serviceA->v45(0xBBE,5,0,0)` (not v46/0xBC3)
   and has no `v46(2030,...)`; state `1` has no `g_api2dGlobal->v05` clearing
@@ -180,3 +180,7 @@ are present (10 module objects for our 10 TUs vs 14 in ref) and the only
 ref-only Rich entry is product 12 build 7291 x3; CRT object multiplicity
 differs because the reference has 14 module TUs. No byte patches or toolchain
 workarounds were used.
+
+## LIBC `_srand` closure restored (2026-12-20)
+
+`0x100069e9` is the reference's `LIBC.LIB` `_srand` body (10 B), not a module `SetTimeValue`: it and `_rand` at `0x100069f3` share the CRT `_holdrand` seed at `0x1000e890`. The source now calls CRT `srand(GetTickCount())`; the local `SetTimeValue` helper and module `g_timeValue` duplicate are removed and the marker is `LIBRARY _srand`. Folded 0x10001050 marker remapped to PDB survivor `?LoadState@Entity`; missing-member scan clean, imports unchanged. Verified: `reccmp` 81/81 Implemented, Accuracy/Progress 89.43%, 5/5 vtables 100%, `datacmp` 227/0, `verexp` empty, `.text` parity `0xc010`. Remaining Rich diff is `0xc1c7b`/closure counts (`0x10000 65/61`, `0xa1fe8 81/67`, `0xb20ff 14/10`).

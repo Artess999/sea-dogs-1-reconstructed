@@ -1005,7 +1005,6 @@ extern dword dword_1001DC14;
 extern dword dword_1001DC1C;
 extern TWN_UI_MANAGER unk_1001DC20;
 
-extern dword dword_1001D030;
 extern char  unk_1001DBC0[4];
 extern char  byte_1001DBC4[4];
 extern char  unk_1001DBC8[4];

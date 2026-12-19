@@ -1,10 +1,10 @@
 # INTRODUCTION_NEW - first-pass reconstruction
 
-Status: **IN PROGRESS** (2026-12-19). Second pass cleanup complete: **79/79**
+Status: **IN PROGRESS** (2026-12-19). Second pass cleanup complete: **78/78**
 function rows implemented and matched (`Implemented == function_count`), all
-module bodies present in the catalogue, `datacmp` 225 variables / 0 issues,
+module bodies present in the catalogue, `datacmp` 224 variables / 0 issues,
 `verexp` empty, all **5/5 vtables 100%**, missed-method audit clean/documented,
-`.text` accepted == analysis (`0xbde0`). **50 of 79** function rows are exact
+`.text` accepted == analysis (`0xbdc0`). **49 of 78** function rows are exact
 (100.00%); 29 rows remain compiler register/scheduling/FP tie-breaks. Raw
 pointer arithmetic in game code and goto flow in `Layout`/`InputChar` were
 removed in the second pass; `FindMarker` keeps its standard search
@@ -14,11 +14,11 @@ removed in the second pass; `FindMarker` keeps its standard search
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **90.07%**, Progress **90.07%**, Implemented **79/79** (50 exact function rows + 5/5 vtables 100%) |
-| `datacmp --all` | 225 variables, 0 issues, all MATCH |
+| `reccmp --nolib` | Accuracy **90.07%**, Progress **90.07%**, Implemented **78/78** (49 exact function rows + 5/5 vtables 100%) |
+| `datacmp --all` | 224 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
-| `.text` | accepted == analysis `0xbde0` (`build_debug_vc6.py --skip-build`); reference `.text` virtual size is `0xbd5a` (size is not an acceptance gate) |
+| `.text` | accepted == analysis `0xbdc0` (`build_debug_vc6.py --skip-build`); reference `.text` virtual size is `0xbd5a` (size is not an acceptance gate) |
 | toolchain | VS6 **SP3** `C2` 12.00.8447 (`0x0b/8447` module objects x10) + RTM `VC98\LIB` (`0x0a/8168` CRT); `/ML`, target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; fingerprint **LIB-DIFF** (ref-only product 12 build 7291 x3; ref has 14 module objects vs our 10 TUs) |
 | audit | `blindspots`: 0 blind, 0 strong outside-IDA, `gap-unexplained` 2 (0 with non-padding bytes); `structure_audit`: no `code` or strong outside start in module range; module range has only padding + one documented 1-byte switch-table span |
 
@@ -38,7 +38,7 @@ Ten translation units under `sd1_source/INTRODUCTION_NEW/`:
   (including IDA-unnamed `%f` literals at `0x1000e11c/e200/e210/e324`, slash at
   `0x1000e748`, hash/at formats at `0x1000e770..0x1000e79c`, dead formats
   `0x1000e7a0..0x1000e7dd`) and BSS globals (`g_surfaceDefault`, `g_scaleX/Y`,
-  `g_curSurface`, `g_timeValue`, `g_ptr414..420`, `g_defaultStrings[12]`,
+  `g_curSurface`, `g_ptr414..420`, `g_defaultStrings[12]`,
   `g_conv434..474`, `g_emptyLang`, `g_surfaces[1024]`, `g_surfaceCount`,
   `g_api2dGlobal`).
 - `a_intro.cpp` - `CreateEntity`, `INTRODUCTION` ctor/dtor/`Init`/`Realize`/
@@ -62,7 +62,7 @@ Ten translation units under `sd1_source/INTRODUCTION_NEW/`:
 - `h_util.cpp` - API2D globals (`RegisterApi2D`, `SetCurrentSurface`,
   `SetRenderScale`, `GetCursorPoint`, `ReleaseSurfaces`,
   `CreateManagedSurface`), `ClipRects`, `BlitSurface`, `BlitRect`,
-  `SetTimeValue`.
+  CRT `srand`/`rand` (the former `SetTimeValue` helper was removed in the closure pass).
 - `i_drawtext.cpp` - varargs `IntroDrawText` (split out so VC6 does not inline
   `MeasureFont`/font helpers into it; keeps the reference call shape).
 
@@ -272,3 +272,7 @@ only ref-only Rich entry is product 12 build 7291 x3; CRT `0x0a/8168` entries
 differ in multiplicity due to the reference's separate module objects. This is
 the accepted LIB-DIFF class (same compiler/backend generation, different TU
 count); no byte patches or toolchain workarounds were used.
+
+## LIBC `_srand` closure restored (2026-12-20)
+
+`0x10006788` is the reference's 10-byte `LIBC.LIB` `_srand` body; `_rand` at `0x10006792` reads the same CRT `_holdrand` seed at `0x1000e898`. Source now calls CRT `srand(GetTickCount())`; the custom `SetTimeValue` helper and duplicate `g_timeValue` module global were removed. Folded markers remapped (`0x10001070` -> `?LoadState@Entity`, `0x100042d0` -> `??1INTRO_PATH@@QAE@XZ`). Verified: `reccmp` 78/78 Implemented, Accuracy/Progress 90.07%, 5/5 vtables 100%, `datacmp` 224/0, `verexp` empty, `.text` parity `0xbdc0`. Remaining Rich diff is `0xc1c7b`/closure counts (`0x10000 65/61`, `0xa1fe8 81/67`, `0xb20ff 14/10`).

@@ -208,7 +208,6 @@ dword g_surfaceDefault = 0xFFFFFFFF;
 float g_scaleX = 1.0f;
 float g_scaleY = 1.0f;
 dword g_curSurface = 0xFFFFFFFF;
-dword g_timeValue = 1;
 
 dword g_ptr414 = 0;
 dword g_ptr418 = 0;

@@ -104,7 +104,7 @@ dword INTRODUCTION::Init(void *api)
     m_elapsed = 1500.0f;
     m_fade = 1.0f;
     m_baseAlpha = 1.2f;
-    SetTimeValue(GetTickCount());
+    srand(GetTickCount());
     m_lastTime = GetTickCount();
     m_scroll = 0.0f;
     m_scrollDelay = 0.0f;

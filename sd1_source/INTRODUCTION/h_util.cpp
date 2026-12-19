@@ -128,12 +128,6 @@ int __fastcall BlitRect(int a1, int a2, RECT *a3, dword, dword, dword a6)
     return result;
 }
 
-dword __cdecl SetTimeValue(dword value)
-{
-    g_timeValue = value;
-    return value;
-}
-
 int __fastcall LoadCachedImage(const char *name, const char *prefix)
 {
     char key[255];

@@ -17,10 +17,6 @@
 #include "w_savegame.h"
 #include "w_entity.h"
 
-// Reference 0x1001CFD0: timestamp global written by sub_10012F2D.
-extern dword dword_1001CFD0;
-int __cdecl sub_10012F2D(int ticks);
-
 // 0x10005740
 __declspec(dllexport) Entity * CreateEntity(char *)
 {
@@ -174,7 +170,7 @@ dword MenuEntity::Init(void * api)
 
     dword_1001F768->v77(1, 0);
     dword_1001F774->v09(1.0f);
-    sub_10012F2D((int)GetTickCount());
+    srand(GetTickCount());
     return 1;
 }
 
@@ -291,9 +287,3 @@ dword MenuEntity::f5(dword a, dword b, dword c)
     return 1;
 }
 
-// 0x10012F2D
-int __cdecl sub_10012F2D(int ticks)
-{
-    dword_1001CFD0 = ticks;
-    return ticks;
-}

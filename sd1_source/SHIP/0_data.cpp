@@ -174,5 +174,4 @@ char aDefExt[5] = ".def";
 char aFormatL1001D334[4] = "l";
 char byte_1001D330 = 1;
 float flt_1001E844[16];
-int dword_1001D854 = 1;
 char Default[12];

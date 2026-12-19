@@ -15,7 +15,7 @@
   TOWN cflags entry.
 - Source split in `sd1_source/TOWN/`:
   - `TOWN.cpp` - `CreateEntity`, `TOWN` entity (`Init`, `Realize`, `f4`,
-    `ProcessMessage`, `f5`, destructor), `TWN_SwitchScreen`, `TWN_SetTime`,
+    `ProcessMessage`, `f5`, destructor), `TWN_SwitchScreen`,
     `TWN_NullSub1`.
   - `a_idf.cpp` - `TWN_IDF`.
   - `b_data.cpp` - `TWN_DATA` constructors/destructor, all IDF loaders,
@@ -59,13 +59,13 @@ Results:
 | Check | Result |
 |---|---|
 | `build_debug_vc6.py` `.text` parity | `0x1868a bytes on both sides` |
-| reccmp Accuracy | **85.99%** |
+| reccmp Accuracy | **85.93%** |
 | reccmp Progress | **85.99%** |
 | reccmp Implemented | **100.00% (211 / 211)** |
 | `function_count` | 211 (210 `FUNCTION` markers + automatically paired DLL entry point) |
 | perfect function rows | 107 of 211 (104 rows below 100%) |
 | vtables | 10/10, **100% match** (`Entity`, `TWN_IDF`, `TWN_WINDOW`, `TWN_SHIPYARD`, `TOWN`, `TWN_TRADE`, `TWN_CONTROL`, `TWN_BUTTON`, `TWN_TEXTPANEL`, `TWN_EDITBOX`) |
-| datacmp | **860 variables, 0 issues** |
+| datacmp | **859 variables, 0 issues** |
 | verexp | empty (no export mismatches) |
 | annotation lint `--strict` | clean (exit 0) |
 | blindspots | inventory 392, annotated 386 at start + 1 interior, documented-unannotated 5, **blind 0 procedures / 0 bytes**, **gap-unexplained 0 (0 non-padding)**, Ghidra 314 procedures / 314 same-start / 78 IDA-only / 0 Ghidra-only, outside-IDA 7 starts **0 strong** |
@@ -109,17 +109,17 @@ Build warnings (expected, matching reference shapes):
   and `TWN_EDITBOX::SetActive` respectively (as in the RANSACK catalogue).
 - `0x10007BD0` and `0x10007BF0` are the compiler-generated `$E4` / `$E2`
   initializer/atexit thunks for the global `unk_1001DC20` UI manager.
-- `TWN_SetTime` (0x10012414) is a module body that lands inside the reference
-  CRT address range between `_sprintf` and `_rand`; it is catalogued at its
-  own address as `?TWN_SetTime@@YAHH@Z`.
-- The reference `dword_1001D030` has static initial value 1 (not 0); datacmp
-  initially flagged this and it is fixed in `z_globals.cpp`.
+- `0x10012414` is the reference CRT `LIBC.LIB` `_srand` body (between `_sprintf`
+  and `_rand`), not a module `TWN_SetTime`; it writes the CRT seed at
+  `0x1001d030` shared with `_rand` at `0x1001241e`.
+- The former module duplicate `dword_1001D030` was removed; the CRT
+  `_holdrand` provides the seed data.
 
 ## Non-game spans and audit evidence
 
 The reference module code range is `0x10001000..0x10012150` (first module
-marker to first CRT `LIBRARY` marker); `TWN_SetTime` at 0x10012414 is the lone
-module body after that boundary.
+marker to first CRT `LIBRARY` marker); `0x10012414` (`_srand`) is a CRT
+library body after that boundary, not module code.
 
 | Address | Byte evidence / reason |
 |---|---|
@@ -254,3 +254,7 @@ Rows below 70% (all verified as above):
 
 This is the functional-identity state; the target remains IN PROGRESS until
 reccmp closure (Accuracy/Progress 100.00%).
+
+## LIBC `_srand` closure restored (2026-12-20)
+
+The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TWN_SetTime` helper and module `dword_1001D030` duplicate were removed, and marker `0x10012414` is `LIBRARY _srand`. `reccmp` remains 210/210 Implemented, Accuracy/Progress 85.93%, 10/10 vtables 100%, `datacmp` 859/0, `verexp` empty; `.text` parity 0x1867a. Missing-member scan and imports are clean; Rich residue is `0xc1c7b`/closure counts (`0x10000 66/63`, `0xa1fe8 85/80`).

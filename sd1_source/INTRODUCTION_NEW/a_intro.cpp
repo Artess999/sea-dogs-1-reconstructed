@@ -105,7 +105,7 @@ dword INTRODUCTION::Init(void *api)
     m_fadeB = 1.0f;
     m_colA = 1.0f;
     m_colB = 0.0f;
-    SetTimeValue(GetTickCount());
+    srand(GetTickCount());
     m_lastTime = GetTickCount();
     m_navId = m_api->v42(aNavigator, 0);
     m_surfaceId = (dword)m_api->v46(0x7EE, m_navId, 0, (void *)aLl, 1, 0x384);

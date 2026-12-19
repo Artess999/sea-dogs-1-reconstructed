@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-19, first pass). All module bodies are
 implemented and matched (`Implemented == function_count`, **241/241**),
-module data is annotated (`datacmp`: **820 variables, 0 issues**),
+module data is annotated (`datacmp`: **819 variables, 0 issues**),
 `verexp` is empty, all **14/14 vtables are 100%**, and the missed-method
 audit has blind 0 / gap-unexplained 0 / 0 strong structure-only starts.
 `reccmp --nolib` reports Accuracy **85.43%**, Progress **85.43%**:
@@ -15,7 +15,7 @@ are open codegen/source-form residues (50 rows below 70%), listed below.
 |---|---|
 | `reccmp --nolib` | Accuracy **85.43%**, Progress **85.43%**, Implemented **100.00% (241 / 241)**; function_count 241 |
 | exact function rows | **113 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
-| `reccmp-datacmp --all --verbose` | **820 variables, 0 issues**, all MATCH |
+| `reccmp-datacmp --all --verbose` | **819 variables, 0 issues**, all MATCH |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **14 tables, 100% match**: `CreditsWindow`, `MenuIdf`, `KeyControlsWindow`, `LoadGameWindow`, `MainMenuWindow`, `MenuEntity`, `Entity`, `MessageBoxWindow`, `OptionsWindow`, `SaveGameWindow`, `MenuControl`, `MenuButton`, `MenuTextPanel`, `MenuEditBox` |
 | `build_debug_vc6.py --target MENU` | `.text` **0x18fb2** bytes on both sides (accepted == analysis); ref `.text` virtual size 0x18eea / raw 0x19000 |
@@ -132,4 +132,8 @@ Remaining evidence notes for the hard low rows:
 - `MenuButton::Setup` (66.67): only statement/store order of the four field assignments differs; all fields assigned exactly as reference args.
 - Float operand-order residues reduced by swapping constant products; remaining float-heavy rows (`sub_10011D00` 69.86, `SaveGameDescNotify` 47.91, `LoadGameEditFileNameNotify` 69.38) differ mainly in local stack-slot ordering/register allocation and remaining expression order.
 
-Warnings kept from reference-shaped code: `menu_ui.cpp` uninitialized `center` fallback (reference has same uninitialized fallback), unreferenced `valueX/valueY` locals; `ui_helpers.cpp` C4551 for the reference non-null function-address test `if (sub_10012490)`; `font_text.cpp` C4806 mirrors the reference DrawText flag expression; `window_credits.cpp` C4244 double->float assignments match type conversions in the reference. Notes/caveats: (1) `MenuEditBox::Reset` reference writes base vptr `off_1001A2E4` before returning 0, not expressible as a clean C++ body store; fields/return implemented. (2) `sub_10012F2D` is implemented in `entity.cpp` for the Init call but `/Ob2` inlines it in our build; reference keeps a 10-byte body at 0x10012f2d in the CRT region (inventory classes it library, not part of the 241 module rows). (3) Options settings overlays: `dword_1001EDF8` is one 0xE4-byte struct matching reference block 0x1001EDF8..0x1001EEDB; individual shared symbols from `0_globals.cpp` overlay that block in source (macros in `window_options.cpp`), datacmp uses the single struct marker for the block and still reports 0 issues/820 variables. (4) `MenuButtonSuffixes` (4x20 bytes) matches reference 0x1001B760 including `-nor/-hi/-down/-dis`; IDA string `aNor` is a subset and is not separately annotated to avoid duplicate reference address.
+Warnings kept from reference-shaped code: `menu_ui.cpp` uninitialized `center` fallback (reference has same uninitialized fallback), unreferenced `valueX/valueY` locals; `ui_helpers.cpp` C4551 for the reference non-null function-address test `if (sub_10012490)`; `font_text.cpp` C4806 mirrors the reference DrawText flag expression; `window_credits.cpp` C4244 double->float assignments match type conversions in the reference. Notes/caveats: (1) `MenuEditBox::Reset` reference writes base vptr `off_1001A2E4` before returning 0, not expressible as a clean C++ body store; fields/return implemented. (2) `0x10012f2d` is the CRT `LIBC.LIB` `_srand` body (10 B); the earlier `sub_10012F2D` source helper and module `dword_1001CFD0` duplicate were removed, and `MenuEntity::Init` now calls CRT `srand(GetTickCount())`. (3) Options settings overlays: `dword_1001EDF8` is one 0xE4-byte struct matching reference block 0x1001EDF8..0x1001EEDB; individual shared symbols from `0_globals.cpp` overlay that block in source (macros in `window_options.cpp`), datacmp uses the single struct marker for the block and still reports 0 issues/819 variables. (4) `MenuButtonSuffixes` (4x20 bytes) matches reference 0x1001B760 including `-nor/-hi/-down/-dis`; IDA string `aNor` is a subset and is not separately annotated to avoid duplicate reference address.
+
+## LIBC `_srand` closure restored (2026-12-20)
+
+`0x10012f2d` is now the linked CRT `_srand` body (marker `LIBRARY ... SYMBOL _srand`); the custom `sub_10012F2D` helper and module `dword_1001CFD0` seed duplicate were removed from `entity.cpp`/`data_entity.cpp`. Folded markers refreshed (`0x10001080` -> `?Noop@MenuWindowBase@@UAEXXZ`, `0x10005760` -> `?Execute@Entity@@UAEKK@Z`). Verified: `reccmp` 241/241 Implemented, Accuracy/Progress 85.43%, 14/14 vtables 100%, `datacmp` 819/0, `verexp` empty, `.text` parity `0x18fb2`. Remaining Rich diff is `0xc1c7b`/closure counts (`0x10000 72/70`, `0xa1fe8 84/80`, `0xb20ff 23/30`).

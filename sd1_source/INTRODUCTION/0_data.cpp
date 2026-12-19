@@ -208,7 +208,6 @@ int g_unkE838 = 3000;
 float g_scaleX = 1.0f;
 float g_scaleY = 1.0f;
 dword g_curSurface = 0xFFFFFFFF;
-dword g_timeValue = 1;
 
 // Image cache/state and API2D globals.
 char g_imageCachePrefix[4];

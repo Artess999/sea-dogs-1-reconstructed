@@ -607,7 +607,6 @@ int __fastcall BlitRect(int a1, int a2, RECT *rect, dword a4, dword a5,
 long __cdecl IntroDrawText(INTRO_FONT *font, char *face, int size, int surface,
                            int x, int y, char flags, char flags2, COLORREF color,
                            char *fmt, ...);
-dword __cdecl SetTimeValue(dword value);
 void __fastcall NullPathDtor(INTRO_PATH *path);
 extern "C" void __fastcall NullSub1(void *widget, dword user);
 

@@ -206,7 +206,6 @@ extern dword g_surfaceDefault;
 extern float g_scaleX;
 extern float g_scaleY;
 extern dword g_curSurface;
-extern dword g_timeValue;
 extern dword g_ptr414;
 extern dword g_ptr418;
 extern dword g_ptr41c;
