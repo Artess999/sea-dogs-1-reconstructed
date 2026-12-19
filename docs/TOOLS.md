@@ -9,7 +9,8 @@
 | Tool | Role |
 |---|---|
 | `reccmp-reccmp --target <T> --nolib` | **the measurement**: instruction diff, `Accuracy`, `Progress`; metadata is `reccmp/annotations/<T>.cpp`. |
-| `tools/recon/build.ps1 -Target <T>` | accepted + analysis builds from the same sources (`sd1_source/BUILD/<T>/`); the analysis compile uses `/Zi` so the PDB has friendly names. |
+| `tools/recon/build.ps1 -Target <T>` | accepted + analysis builds from the same sources (`sd1_source/BUILD/<T>/`); the analysis compile uses `/Zi` so the PDB has friendly names. Accepted outputs are also staged into the game-ready overlay `sd1_source/BUILD/game/` (`ENGINE.exe` + `MODULES/*.dll`). |
+| `tools/recon/build_all.ps1` | builds accepted outputs for every target (or `-Target <list>`) and stages the overlay; copy the contents of `sd1_source/BUILD/game/` into the game directory. |
 | `tools/reccmp/build_debug_vc6.py --target <T>` | VC6 analysis relink with `/DEBUG` (PDB for reccmp). |
 | `reccmp-datacmp --target <T> --all --verbose` | data acceptance. |
 | `reccmp-verexp --target <T>` | export names/ordinals; EXE has none. |

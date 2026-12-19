@@ -10,6 +10,9 @@ The goal is reccmp closure per target, not byte identity:
 # build the accepted + analysis outputs of one target
 .\tools\recon\build.ps1 -Target TOUCH
 
+# build all accepted targets into the game-ready overlay
+.\tools\recon\build_all.ps1
+
 # measure it
 .\.venv-reccmp\Scripts\reccmp-reccmp.exe --target TOUCH --nolib `
     --json reports\reccmp\TOUCH.json --html reports\reccmp\TOUCH.html

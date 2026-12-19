@@ -28,7 +28,16 @@ $accPdb = Join-Path $build "accepted\$($t.filename -replace '\.(dll|exe)$', '.pd
 $anaPdb = Join-Path $build "analysis\$($t.filename -replace '\.(dll|exe)$', '.pdb')"
 $log = Join-Path $build 'build.log'
 
-foreach ($d in @($objAcc, $objAna, $resDir, (Split-Path $accOut -Parent), (Split-Path $anaOut -Parent))) {
+# Game-ready overlay: sd1_source/BUILD/game/ENGINE.exe + MODULES/*.dll.
+# The per-target accepted/analysis directories stay unchanged for reccmp.
+$gameRoot = Join-Path $root 'sd1_source\BUILD\game'
+if ($t.kind -eq 'exe') {
+    $stageOut = Join-Path $gameRoot $t.filename
+} else {
+    $stageOut = Join-Path $gameRoot "MODULES\$($t.filename)"
+}
+
+foreach ($d in @($objAcc, $objAna, $resDir, (Split-Path $accOut -Parent), (Split-Path $anaOut -Parent), (Split-Path $stageOut -Parent))) {
     New-Item -ItemType Directory -Force -Path $d | Out-Null
 }
 Set-Content -Path $log -Value "target $Target ($($t.kind)) phase=$Phase" -Encoding ascii
@@ -97,6 +106,8 @@ function Link-Output([string]$objDir, [string]$out, [string]$pdb, [bool]$debug) 
 if ($Phase -in @('both', 'accepted')) {
     Compile $objAcc (Join-Path $build 'accepted\vc60.pdb') $false
     Link-Output $objAcc $accOut $accPdb $false
+    Copy-Item -LiteralPath $accOut -Destination $stageOut -Force
+    Write-Host "staged $stageOut"
 }
 if ($Phase -in @('both', 'analysis')) {
     Compile $objAna (Join-Path $build 'analysis\vc60.pdb') $true
