@@ -1,0 +1,420 @@
+#include <windows.h>
+#include <stdio.h>
+#include <string.h>
+#include "STATUS.h"
+#include "s_chest.h"
+#include "s_goods.h"
+#include "s_ship.h"
+#include "s_stuff.h"
+
+// 0x100128E0 (empty helper folded with CCustomControl::SetEnabled)
+void __fastcall STATUS_DrawFrame(const char * app, const char * key, int surface)
+{
+}
+
+// 0x10004AB0
+void __fastcall STATUS_SwitchScreen(int screen)
+{
+    if (screen < 0)
+        return;
+    int prev = g_prevScreen;
+    g_screenChanged = 1;
+    g_currentScreen = screen;
+    if (prev < 0)
+        return;
+    UI_PANEL * panel = g_screens[prev];
+    panel->Stop();
+}
+
+// 0x10004360
+__declspec(dllexport) Entity * CreateEntity(char *)
+{
+    return new STATUS;
+}
+
+// 0x100043D0
+STATUS::~STATUS()
+{
+    ReleaseSurfaces();
+    if (lpFileName)
+    {
+        lpFileName->~STATUS_PATH();
+        ::operator delete(lpFileName);
+    }
+    if (ArgList)
+    {
+        ArgList->~STATUS_FONT();
+        ::operator delete(ArgList);
+    }
+    if (g_stuff)
+    {
+        g_stuff->~CSStuff();
+        ::operator delete(g_stuff);
+    }
+    if (g_chest)
+    {
+        g_chest->~CSChest();
+        ::operator delete(g_chest);
+    }
+    if (g_ship)
+    {
+        g_ship->~CSShip();
+        ::operator delete(g_ship);
+    }
+    if (g_goods)
+    {
+        g_goods->~CSGoods();
+        ::operator delete(g_goods);
+    }
+    if (g_logBook)
+    {
+        g_logBook->~CLogBook();
+        ::operator delete(g_logBook);
+    }
+    if (g_data)
+    {
+        g_data->~STATUS_DATA();
+        ::operator delete(g_data);
+    }
+}
+
+// 0x10004500
+dword STATUS::Init(void * apiPtr)
+{
+    STATUS_API * api = (STATUS_API *)apiPtr;
+    try
+    {
+        g_log = api->s12();
+        DeleteFileA(FileName);
+        g_api = api;
+        if (!api)
+            return 0;
+
+        g_dispatch = (VAPI_DISPATCH_OBJECT *)api->s60((dword)-1);
+        if (!g_dispatch)
+            return 0;
+
+        g_api2d = (STATUS_API2D *)api->s59(api->s50(), 1);
+        if (!g_api2d)
+            return 0;
+
+        RegisterApi2D(g_api2d);
+        api->s62(1, m_id, 0);
+        m_flags = 1;
+        g_field25BD4 = -1;
+        m_84 = -1;
+
+        struct
+        {
+            int width;
+            int height;
+        } size;
+        api->s29(&size);
+        g_screenRect.left = 0;
+        g_screenRect.top = 0;
+        g_screenRect.right = size.width;
+        g_screenRect.bottom = size.height;
+
+        g_field25BD4 = (int)CreateSurface(&g_screenRect);
+        if (g_field25BD4 < 0)
+            return 0;
+
+        g_scaleXBase = (float)size.width * g_flt00125;
+        g_scaleYBase = (float)size.height * g_flt001666;
+        SetCurrentSurface((dword)g_field25BD4);
+        SetRenderScale(g_scaleXBase, g_scaleYBase);
+        SetCurrentSurface((dword)g_field25BD4);
+
+        g_localeInfo = (STATUS_GAME_INFO *)api->s31();
+        const char * lang = g_localeInfo ? g_localeInfo->m_name : aEnglish;
+        strcpy(g_languageName, lang);
+
+        char buffer[256];
+        sprintf(buffer, aResourceIniSta);
+        if (!STATUS_FileExists(buffer))
+        {
+            OutputDebugStringA(aErrorNotFoundI);
+            return 0;
+        }
+
+        lpFileName = new STATUS_PATH(buffer, g_field25F00, lang);
+        lpFileName->GetValue(aCommon_0, aPath, ReturnedString);
+        const char * cursor = lpFileName->GetString(aCommon_1, aCursor);
+        m_84 = LoadCachedImage(cursor, ReturnedString);
+
+        g_data = new STATUS_DATA();
+        g_data->CheckAll();
+
+        ArgList = new STATUS_FONT(g_api, g_api2d);
+        ArgList->m_scale = g_scaleYBase;
+
+        g_stuff = new CSStuff();
+        g_goods = new CSGoods();
+        g_ship = new CSShip();
+        g_chest = new CSChest();
+        g_logBook = new CLogBook();
+
+        g_screens[0] = g_stuff;
+        g_screens[1] = g_goods;
+        g_screens[2] = g_ship;
+        g_screens[3] = g_chest;
+        g_screens[4] = g_logBook;
+        g_prevScreen = -1;
+        g_screenChanged = 1;
+        g_currentScreen = 0;
+
+        g_textureTrans = LoadCachedImage(aTrans137Tga, ReturnedString);
+        g_textureWhite = LoadCachedImage(aWhite137Tga, ReturnedString);
+
+        memset(g_field25D68, 0, sizeof(g_field25D68));
+        STATUS_LoadGoods();
+        g_api->s77(1, 0);
+        STATUS_SetSeed(GetTickCount());
+        return 1;
+    }
+    catch (int e)
+    {
+        g_log->v01(&e);
+        g_log->v01(aBoolStatusInit);
+        throw;
+    }
+    catch (...)
+    {
+        g_log->v01(aBoolStatusInit);
+        throw;
+    }
+}
+
+// 0x10004AE0 (slot 3: Execute/Realize in the reference source)
+dword STATUS::Realize(dword delta)
+{
+    try
+    {
+        if (!g_player)
+        {
+            g_player = (STATUS_PLAYER *)g_dispatch->table->event(
+                g_dispatch, 0xBC5, 5, 0, 0);
+            if (!g_player)
+                return 0;
+
+            g_field25EF8 = g_player;
+            g_fontScale = 0.0f;
+            g_field21934 = LoadCachedImage(aOurfaceTga, aFaces);
+            STATUS_PLAYER * p = g_player;
+            g_field24088 = &p->m_items[0];
+            strcpy(aJonhGorynuch, p->m_title);
+            g_field2563C = &p->m_crewCur;
+            g_field25644 = &p->m_monthCount;
+
+            int shipIndex = -1;
+            if (g_data)
+            {
+                for (int i = 0; i < g_data->m_shipCount; ++i)
+                {
+                    if (!_strcmpi(p->m_model, g_data->m_ships[i].m_filename))
+                    {
+                        shipIndex = i;
+                        break;
+                    }
+                }
+            }
+            g_field25EFC = shipIndex;
+
+            STATUS_TAVERN_LIST * list = p->m_tavernList;
+            if (list)
+            {
+                for (int i = 0; i < list->m_count; ++i)
+                {
+                    STATUS_TAVERN_INFO * entry = &list->m_entries[i];
+                    if (_strcmpi(p->m_locationName, entry->m_name))
+                        continue;
+
+                    int islandIndex = g_data->FindIsland(p->m_locationName);
+                    if (islandIndex < 0)
+                        break;
+                    g_stuff_tavern = entry;
+
+                    int day = (int)p->m_date.m_day;
+                    int month = (int)p->m_date.m_month;
+                    int year = (int)p->m_date.m_year;
+                    if (!entry->m_year)
+                    {
+                        entry->m_year = year;
+                        entry->m_month = month - 1;
+                        entry->m_day = day;
+                    }
+                    int months = month - entry->m_month;
+                    int days = months * 31 +
+                        (year - entry->m_year) * 367 -
+                        entry->m_day + day;
+                    STATUS_ISLAND * island = &g_data->m_islands[islandIndex];
+                    for (int d = 0; d < days; ++d)
+                    {
+                        entry->m_crewAvailable += STATUS_Rand() % (island->m_type[0] + 1);
+                        entry->m_crewAvailable -= STATUS_Rand() % (island->m_type[1] + 1);
+                        if (entry->m_crewAvailable < 0)
+                            entry->m_crewAvailable = 0;
+                        if (STATUS_Rand() % 14 == 7)
+                        {
+                            int cur = entry->m_crewAvailable;
+                            entry->m_crewAvailable = cur - STATUS_Rand() % (cur + 1);
+                        }
+                        if (entry->m_crewAvailable < 0)
+                            entry->m_crewAvailable = 0;
+                        if (entry->m_crewAvailable > 800)
+                            entry->m_crewAvailable = 800 - STATUS_Rand() % 200;
+                    }
+                    entry->m_year = year;
+                    entry->m_day = day;
+                    entry->m_month = month;
+                    break;
+                }
+            }
+            if (g_stuff_tavern && g_stuff_tavern->m_crewAvailable < 0)
+                g_stuff_tavern->m_crewAvailable = 0;
+
+            g_party[0] = g_player;
+            g_field25528 = 1;
+            g_field24520 = 0;
+            int count = 1;
+            for (int i = 1; i < 8; ++i)
+            {
+                STATUS_PLAYER * child = g_player->m_children[i];
+                if (!child)
+                    continue;
+                if (!strlen(child->m_model))
+                    continue;
+                g_party[count++] = child;
+                g_field25528 = count;
+            }
+        }
+
+        if (g_currentScreen == 0x0A)
+        {
+            g_dispatch->table->event(g_dispatch, 0xBBA, 5, 0, 0);
+            return 1;
+        }
+
+        if (g_screenChanged)
+        {
+            int prev = g_prevScreen;
+            bool doSwitch = true;
+            if (prev >= 0)
+            {
+                UI_PANEL * oldPanel = g_screens[prev];
+                if (!oldPanel->m_flag14)
+                    doSwitch = false;
+                else
+                    g_ui.Remove(oldPanel);
+            }
+            if (doSwitch)
+            {
+                g_ui.Add(g_screens[g_currentScreen]);
+                g_screenChanged = 0;
+                g_prevScreen = g_currentScreen;
+            }
+        }
+
+        POINT pt;
+        GetCursorPoint(&pt);
+        g_ui.Execute(delta);
+        g_screenFlag = (int)delta;
+        return 1;
+    }
+    catch (int e)
+    {
+        g_log->v01(&e);
+        g_log->v01(aStatusExecuteD);
+        throw;
+    }
+    catch (...)
+    {
+        g_log->v01(aStatusExecuteD);
+        throw;
+    }
+}
+
+// 0x10005000 (slot 4: Realize in the reference source)
+dword STATUS::f4(dword, dword viewport)
+{
+    try
+    {
+        POINT pt;
+        GetCursorPoint(&pt);
+        if (g_api->s73(viewport))
+            return 0;
+        g_ui.Realize();
+        g_api2d->v05(0, 0xFFFFFFFE, (dword)g_field25BD4, &g_screenRect,
+                     &g_screenRect, 0);
+        return 1;
+    }
+    catch (int e)
+    {
+        g_log->v01(&e);
+        g_log->v01(aStatusRealizeD);
+        throw;
+    }
+    catch (...)
+    {
+        g_log->v01(aStatusRealizeD);
+        throw;
+    }
+}
+
+// 0x100050F0 (slot 6: ProcessMessage(LPBYTE pMData))
+dword STATUS::ProcessMessage(MESSAGE * message)
+{
+    try
+    {
+        if (!message)
+            return 0;
+        dword type = message->head.type;
+        g_ui.Broadcast((dword)message);
+        if (type == 0x17)
+        {
+            int prev = g_prevScreen;
+            g_player = 0;
+            if (prev >= 0)
+            {
+                g_currentScreen = prev;
+                g_screenChanged = 1;
+                UI_PANEL * panel = g_screens[prev];
+                panel->Stop();
+            }
+            g_api->s77(1, 0);
+        }
+        return 1;
+    }
+    catch (int e)
+    {
+        g_log->v01(&e);
+        g_log->v01(aStatusProcessm);
+        throw;
+    }
+    catch (...)
+    {
+        g_log->v01(aStatusProcessm);
+        throw;
+    }
+}
+
+// 0x10005200 (slot 5: ProcessMessage(DWORD,DWORD,DWORD))
+dword STATUS::f5(dword a, dword b, dword c)
+{
+    try
+    {
+        g_ui.Dispatch(a, b, c);
+        return 1;
+    }
+    catch (int e)
+    {
+        g_log->v01(&e);
+        g_log->v01(aStatusProcessm_0);
+        throw;
+    }
+    catch (...)
+    {
+        g_log->v01(aStatusProcessm_0);
+        throw;
+    }
+}

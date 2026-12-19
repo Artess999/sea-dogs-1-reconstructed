@@ -1,0 +1,120 @@
+# STATUS - reconstruction record
+
+Status: **IN PROGRESS** (2026-12-19, first pass: functional identity; reccmp
+closure not reached yet). All **230/230** reccmp function rows are
+implemented/matched at row level (`Implemented 100.00%`); reccmp `--nolib`
+Accuracy/Progress is **81.07%**; `datacmp` **1078 variables / 0 issues**;
+empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
+missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
+The target remains IN PROGRESS until reccmp closure. Rows below 100% are
+source-shape/scheduling/register-allocation residues, not missing branches or
+handlers: every module body has its calls, fields, events, SEH catch blocks and
+branches reconstructed (no placeholder comments, no simplified paths; the
+CLogBook catch/log/rethrow handlers and all reference SEH cleanup wrappers are
+present).
+
+## Numbers
+
+| run | value |
+|---|---|
+| `reccmp --nolib` | Accuracy **81.07%**, Progress **81.07%**, Implemented **100.00% (230 / 230)** |
+| rows | 230 function rows (229 `FUNCTION` markers + reccmp's CRT entry row); 65 rows raw 100%, 165 rows below 100% |
+| `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** |
+| `reccmp-verexp` | empty (exit 0) |
+| `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CCustomControl` `0x1001df48` |
+| `.text` | accepted/analysis parity `.text 0x1b23a bytes on both sides` (`build_debug_vc6.py --target STATUS`) |
+| toolchain | VS6 **SP3** `C2` 12.00.**8447**, `CL` 12.00.8168, `C1`/`C1XX` 12.00.8472, `LINK` 6.00.8447 + RTM `VC98\LIB`, `/ML`; ref Rich 8 entries (module objects `0x0b/8447` x20), ours 7 entries (`0x0b/8447` x17), ref-only `0xc1c7b`, verdict **LIB-DIFF** (same library-object residue pattern as other accepted DLLs) |
+| target row | **local-only, not committed**: `tools/recon/targets.json` STATUS `cflags` = `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Ow","/GX"]`, `ldflags` = `[]`; `libs` unchanged (empty). The same file also has a teammate's untracked local MAP row change - do not stage `tools/recon/targets.json`. |
+| source layout | `sd1_source/STATUS/`: `STATUS.h` (types/interfaces/layouts), `STATUS_data.h` + `0_data.cpp` (module strings/data), `0_globals.cpp` (module mutable globals), `a_idf.cpp` (STATUS_IDF methods, STATUS_DATA loaders/checks), `c_logbook.cpp` (CLogBook), `i_create.cpp` (token/rect/UI creation helpers), `p_player.cpp` (player advance/fire), `s_status.cpp` (STATUS + CreateEntity/switch/draw), `s_chest.*`, `s_goods.*`, `s_ship.*`, `s_stuff.*` (four panels + helpers), `u_control.cpp`, `u_font.cpp`, `u_misc.cpp`, `u_path.cpp`, `u_ui.cpp` (UI/control/font/path framework), `z_late.cpp` (out-of-line base methods, skill helpers, moved IDF ctor/find, CutToken, STATUS_DATA dtor) |
+| catalogue | `reccmp/annotations/STATUS.cpp`: 229 FUNCTION, 216 LIBRARY, 1078 GLOBAL, 12 VTABLE markers; `ref_inventory --check-catalogue`: 191 module bodies, all marked (445 markers total including non-module implemented bodies); lint clean (`annotations_lint.py --strict`) |
+| `blindspots` | 533 IDA procedures; 441 annotated at start / 2 interior-only / 6 documented-unannotated, **84 blind** (CRT/library/SEH residue), **`gap-unexplained: 0` (0 with non-padding bytes)**; Ghidra 540 procedures / 412 same-start / 121 IDA-only / 0 Ghidra-only; structure 1696 starts / 531 IDA reached / 507 confirmed / 6 outside-IDA (**0 strong**) |
+| structure audit | module range `0x10001000..0x1000e11c` (first module FUNCTION to first LIBRARY marker `0x1000e11c`): only span `0x1000e11b` (1 B, last byte of the switch pointer table `0x1000e10c..0x1000e11c`, documented); no `code` or `unclassified` game body span in range; `structure_only_strong` empty |
+| `update_html.py STATUS` | wrote `reports/reccmp/STATUS.html`, `STATUS_full.html`, refreshed `reports/reccmp/index.html` |
+
+## Inventory, catalogue and audit notes
+
+`python tools\recon\ref_inventory.py --target STATUS`: **661 bodies, 191
+module, 220 library, 250 unknown**; export `0x10004360` is
+`?CreateEntity@@YAPAVEntity@@PAD@Z`. The 191 module bodies are marked 1:1;
+the 39 extra FUNCTION markers cover non-module reference bodies that are
+real game code / folded helpers (missing from `ref_inventory`'s `module`
+class because IDA split or misnamed them).
+
+Catalogue/name decisions checked against the reference PE and PDB:
+
+- **0x100043d0 is `STATUS::~STATUS`**, not a C++ locale library body (the
+  inventory name is wrong): it writes the STATUS vtable `0x1001d45c`, destroys
+  the global panels with their real deletes and restores the Entity vtable
+  `0x1001d120`. Marked FUNCTION, not LIBRARY, and gives the real module code
+  boundary `0x1000e11c`.
+- **0x10006f20 is `CSChest::~CSChest`** (EH-wrapped destructor; calls
+  ReleaseWidgets plus the log/rethrow catch `CSChest::~CSChest()`); 0x100043a0
+  is the `$E1` global initializer thunk for `g_ui`, 0x100043c0 the matching
+  `_atexit` destructor thunk. Both are startup glue and are documented as
+  UNCOVERED, not game bodies.
+- **Switches in `.text`:** `0x100093dc` jump pointer table + `0x100093f8` byte
+  table for `CSGoods::ButtonCallback` (real body starts `0x10009420`);
+  `0x1000e10c` jump table + `0x1000e11c` byte table for
+  `CSStuff::ProcessMessage` (last byte of the pointer table is the 1-byte
+  unclassified span `0x1000e11b` in the audit range); `0x1000f1e0`/`0x1000f1f4`
+  CEdit switch tables; `0x1000fc9d`/`0x1000fcbc` for CEdit::HandleKey. All are
+  documented UNCOVERED in the catalogue header, with padding addresses
+  `0x100010a3`, `0x100093db`, `0x1000e10b`, `0x1000ed0c`, `0x1000fcb5`,
+  `0x1000f1e7`, `0x100142a1`, `0x1001bd7a`.
+- **IDA overlaps/splits:** `0x1000e170` is `CSStuff::DrawCrew` (0x1000e173 is
+  an IDA entry 3 bytes into the prologue); `0x1000fcf0` is
+  `CEdit::OnNotify` (0x1000fcf6 is the second half after the `test/jz`);
+  `0x10004c21` is an interior IDA fragment inside `STATUS::Realize`
+  (`0x10004ae0`); the remaining unmarked unknown rows are 52/25-byte EH
+  funclets or CRT SEH helpers (`0x1001bd80+`). `ref_inventory` may report
+  these as non-module unknown rows; no game body is missing.
+- **Folded-name notes:** `Entity::Init`/`f5` live at ret4 stubs
+  `0x10001020`/`0x10001030` and `??_GEntity` at `0x10001040`;
+  `UI_PANEL::Stop`/`Ready`/`ProcessMessage(LPBYTE)` are out-of-line at
+  `0x10001640`/`0x10001650`/`0x10002360`, `UI_PANEL::v8`/`v9` at
+  `0x10001660`/`0x10001670`; `CControl::Update`/`OnNotify` are inline `{}`
+  folded at `0x10001670` (`?Update@CControl@@UAEXXZ`); `CSShip::Stop` and
+  `CSStuff::Stop` are inline `{ return 1; }` folded at `0x1000a8f0`;
+  `CControl::SetEnabled`/`PointInRect` etc. resolve by actual PDB public name.
+  `0x100128e0`/`0x10013500` are the folded `ret 4`/`ret` helpers
+  (`CCustomControl::SetEnabled`, `CCustomControl::Update`); the empty
+  `STATUS_DrawFrame`, `STATUS_PATH`/`STATUS_UI_MANAGER` dtor stubs and
+  `CSChest::Scroll_Tovar` are extra our-side stubs not referenced by
+  reference bodies.
+- **Layout:** `STATUS_PLAYER` exact flat offsets (date/profile/ship/goods/
+  block/slots), `STATUS_TAVERN_INFO` + `STATUS_TAVERN_LIST` (`m_tavernList` at
+  `+0x9C`), `STATUS_IDF` (`0x222C0` bytes), per-panel objects
+  (`CLogBook` `0x19EB0`, `CSChest`, `CSGoods`, `CSShip` `0x1AB44`,
+  `CSStuff`), control classes (`CControl`/`CButton`/`CEdit`/
+  `CCustomControl`), `STATUS_UI_WRAPPER` (`0x838`), `STATUS_UI_MANAGER`
+  (`0x50`), engine API slot tables. `g_field24088`/`g_field2563C`/
+  `g_field25644` are typed `int *` pointers into the player record;
+  `g_field25F28..4C` are 4-byte string buffers.
+- **Source-shape refinements in this pass:** `STATUS_IDF` ctor initializes
+  only the reference-initialized fields; `STATUS_DATA::~STATUS_DATA` is a
+  tail jump to `STATUS_IDF::~STATUS_IDF` (moved to `z_late.cpp`);
+  `STATUS_IDF::FindField`, `STATUS_IDF::STATUS_IDF`, `STATUS_CutToken` are
+  out-of-line in a different TU so callers emit the reference calls instead of
+  inlining; `CLogBook::Init/Start/SetCurrentQuest/ListPages/Realize/Execute/
+  ProcessMessage/NewPage/ButtonCallback/EditHelpCallback` have the reference
+  `try`/`catch (int e)` (`g_log->v01(&e)` + string) / `catch (...)` rethrow
+  handlers. `CCustomControl::UpdateThumb` calls the virtual `SetEnabled`
+  normally (no raw vtable cast); all raw pointer-in-int/cast hacks were
+  removed (`(void)` casts, `*(int *)` global hacks, `const_cast` only for
+  CutToken's const source return).
+- **Low-row residue evidence:** top low rows are
+  `STATUS_UI_WRAPPER::ProcessMessage` 21.5%, `CSStuff::ProcessMessage` 22.7%,
+  `STATUS_FONT::BlendSurfaces` 24.7%, `STATUS_UI_MANAGER::Execute` 25.6%,
+  `STATUS_UI_MANAGER::Dispatch` 25.9%, `STATUS_DrawText` 30.6%,
+  `CSGoods::Scroll_Tovar` 33.9%, `STATUS_UI_WRAPPER::ReleaseWidgets` 40.0%,
+  `ClipScreenRects` 41.0%, `STATUS::~STATUS` 42.2%, `STATUS::Realize` 43.1%.
+  These retain the full branch/call/field set; their differences are
+  register allocation, branch layout and jump-table ordering. In particular
+  `CSStuff::ProcessMessage` reference switch table has only cases
+  27, 46, 61/107 (all four handled; 77 in-range default entries); its diff
+  is branch-shape only.
+- **Accepted first-pass bar:** functional identity + audit passed; reccmp
+  accuracy closure (100.00%) is still open. Worktree note: `sd1_source/STATUS/`
+  and `reccmp/annotations/STATUS.cpp` are new files; `tools/recon/targets.json`
+  STATUS flags are local-only and were not staged (the MAP row edit in that
+  file belongs to another session).
