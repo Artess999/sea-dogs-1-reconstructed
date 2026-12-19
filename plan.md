@@ -110,7 +110,6 @@ generator is the order, not a stored copy of it.
 
 | # | target | own code B | .text B | .data B | units | state |
 |---:|---|---:|---:|---:|---:|---|
-| 1 | `ENGINE` | 153726 | 196608 | 5711956 | 41* | open |
 
 ## Rules
 

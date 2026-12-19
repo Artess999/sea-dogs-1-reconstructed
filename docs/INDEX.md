@@ -20,10 +20,10 @@ Current summary (from that command, 2026-12-19):
 |---|---|
 | targets | 105 |
 | closed | 30 |
-| in progress (first pass done, open residues) | 74 |
-| open (no first pass) | 1: `ENGINE` |
+| in progress (first pass done, open residues) | 75 |
+| open (no first pass) | 0 |
 | canonical `--nolib` reports | 104 |
-| project Accuracy / Progress | 91.24% / 80.98% |
+| project Accuracy / Progress | 89.59% / 89.59% |
 | pilot | `TOUCH` |
 
 Per-target facts and residue evidence live in `notes/<target>.md`. The queue of
