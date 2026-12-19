@@ -109,7 +109,7 @@ int CBOARDING_ACTOR::FindAction(int id)
 }
 
 byte CBOARDING_ACTOR::StartAction(int id, float a3, float a4,
-                                  unsigned short flags)
+                                  dword flags)
 {
     int index = FindAction(id);
     if (index != -1)
@@ -285,139 +285,138 @@ void CBOARDING_ACTOR::Advance(float delta)
     }
 
     float dt = delta - m_2C;
-    unsigned short flags = m_34;
+    dword flags = m_34;
     m_2C = 0.0f;
-    BRD_ACTION_ENTRY * entry = &m_14[index];
 
-    if (flags & 2)
+    if ((flags & 2) == 0)
     {
-        if (flags & 1)
+        if ((flags & 1) == 0)
         {
-            if (!(flags & 0x10000))
-            {
-                m_20 = m_20 - dt * entry->speed;
-                m_38 = m_38 - entry->power * entry->speed * dt;
-                if (m_38 < 0.0f)
-                    m_38 = 0.0f;
-                if (m_20 <= m_24)
-                {
-                    m_34 = flags | 0x10000;
-                    m_20 = m_24;
-                    UpdateHud();
-                    return;
-                }
-                UpdateHud();
-                return;
-            }
-            if (m_20 < m_28)
-            {
-                BRD_ACTION_ENTRY * e = &m_14[index];
-                m_20 = dt * e->speed + m_20;
-                m_38 = m_38 - e->power * e->speed * dt;
-                if (m_38 < 0.0f)
-                    m_38 = 0.0f;
-                if (m_20 > m_28)
-                    m_20 = m_28;
-                UpdateHud();
-                return;
-            }
-        }
-        else if (m_20 > m_24)
-        {
-            BRD_ACTION_ENTRY * e = &m_14[index];
-            float move = dt * e->speed;
-            m_20 = m_20 - move;
-            m_38 = m_38 - e->power * e->speed * dt;
-            if (m_38 < 0.0f)
-                m_38 = 0.0f;
-            if (m_20 < m_24)
-                m_20 = m_24;
-            if ((flags & 4) && !(flags & 0x20000) && m_20 <= m_30)
-            {
-                m_34 = flags | 0x20000;
-                OnEvent(6, (int)e->id, 0);
-            }
-            if (m_20 <= m_58)
-            {
-                OnEvent(7, (int)m_14[index].id, 0);
-                m_58 = 1000000.0f;
-                UpdateHud();
-                return;
-            }
-            UpdateHud();
-            return;
-        }
-        StopAction();
-        UpdateHud();
-        return;
-    }
-
-    if (flags & 1)
-    {
-        if (flags & 0x10000)
-        {
-            if (m_20 <= m_24)
+            if (m_20 >= m_28)
             {
                 StopAction();
                 UpdateHud();
                 return;
             }
             BRD_ACTION_ENTRY * e = &m_14[index];
-            m_20 = m_20 - dt * e->speed;
+            m_20 = dt * e->speed + m_20;
             m_38 = m_38 - e->power * e->speed * dt;
             if (m_38 < 0.0f)
                 m_38 = 0.0f;
-            if (m_20 < m_24)
+            if (m_20 > m_28)
+                m_20 = m_28;
+            if ((flags & 4) && !(flags & 0x20000) && m_20 >= m_30)
             {
-                m_20 = m_24;
+                m_34 = flags | 0x20000;
+                OnEvent(6, (int)e->id, 0);
+            }
+            if (m_20 >= m_58)
+            {
+                OnEvent(7, (int)m_14[index].id, 0);
+                m_58 = 1000000.0f;
                 UpdateHud();
                 return;
             }
         }
         else
         {
+            if (flags & 0x10000)
+            {
+                if (m_20 <= m_24)
+                {
+                    StopAction();
+                    UpdateHud();
+                    return;
+                }
+                BRD_ACTION_ENTRY * e = &m_14[index];
+                m_20 = m_20 - dt * e->speed;
+                m_38 = m_38 - e->power * e->speed * dt;
+                if (m_38 < 0.0f)
+                    m_38 = 0.0f;
+                if (m_20 < m_24)
+                {
+                    m_20 = m_24;
+                    UpdateHud();
+                    return;
+                }
+            }
+            else
+            {
+                BRD_ACTION_ENTRY * e = &m_14[index];
+                m_20 = dt * e->speed + m_20;
+                m_38 = m_38 - e->power * e->speed * dt;
+                if (m_38 < 0.0f)
+                    m_38 = 0.0f;
+                if (m_20 >= m_28)
+                {
+                    m_34 = flags | 0x10000;
+                    m_20 = m_28;
+                    UpdateHud();
+                    return;
+                }
+            }
+        }
+        UpdateHud();
+        return;
+    }
+
+    if (flags & 1)
+    {
+        if (!(flags & 0x10000))
+        {
+            BRD_ACTION_ENTRY * e = &m_14[index];
+            m_20 = m_20 - dt * e->speed;
+            m_38 = m_38 - e->power * e->speed * dt;
+            if (m_38 < 0.0f)
+                m_38 = 0.0f;
+            if (m_20 <= m_24)
+            {
+                m_34 = flags | 0x10000;
+                m_20 = m_24;
+                UpdateHud();
+                return;
+            }
+            UpdateHud();
+            return;
+        }
+        if (m_20 < m_28)
+        {
             BRD_ACTION_ENTRY * e = &m_14[index];
             m_20 = dt * e->speed + m_20;
             m_38 = m_38 - e->power * e->speed * dt;
             if (m_38 < 0.0f)
                 m_38 = 0.0f;
-            if (m_20 >= m_28)
-            {
-                m_34 = flags | 0x10000;
+            if (m_20 > m_28)
                 m_20 = m_28;
-                UpdateHud();
-                return;
-            }
-        }
-    }
-    else
-    {
-        if (m_20 >= m_28)
-        {
-            StopAction();
             UpdateHud();
             return;
         }
+    }
+    else if (m_20 > m_24)
+    {
         BRD_ACTION_ENTRY * e = &m_14[index];
-        m_20 = dt * e->speed + m_20;
+        m_20 = m_20 - dt * e->speed;
         m_38 = m_38 - e->power * e->speed * dt;
         if (m_38 < 0.0f)
             m_38 = 0.0f;
-        if (m_20 > m_28)
-            m_20 = m_28;
-        if ((flags & 4) && !(flags & 0x20000) && m_20 >= m_30)
+        if (m_20 < m_24)
+            m_20 = m_24;
+        if ((flags & 4) && !(flags & 0x20000) && m_20 <= m_30)
         {
             m_34 = flags | 0x20000;
             OnEvent(6, (int)e->id, 0);
         }
-        if (m_20 >= m_58)
+        if (m_20 <= m_58)
         {
             OnEvent(7, (int)m_14[index].id, 0);
             m_58 = 1000000.0f;
             UpdateHud();
             return;
         }
+        UpdateHud();
+        return;
     }
+    StopAction();
     UpdateHud();
 }
 
@@ -477,55 +476,55 @@ void CBOARDING_ACTOR::OnEvent(int type, int id, char flag)
         else if (rand() & 1)
         {
             StartAction(0x3D, 0.0f, 1.0f, 0);
+            return;
         }
         else if (rand() & 7)
         {
             StartAction(0x3E, 0.0f, 1.0f, 0);
+            return;
         }
         else
         {
             StartAction(0x3F, 0.0f, 1.0f, 0);
+            return;
         }
         break;
 
     case 6:
         switch (id)
         {
-        case 0x65:
-        case 0x68:
-        case 0x66:
-        case 0x67:
-        {
-            if (id == 0x66 || id == 0x67)
-                g_boarding->OnInvoke((void *)m_04);
-            CBOARDING_ACTOR * opponent = m_0C;
-            if (opponent)
-            {
-                float pos = opponent->GetActionPos();
-                float dur = opponent->GetActionDuration();
-                float ratio = pos / dur;
-                int oppId = opponent->GetCurrentActionId();
-                if (oppId == id + 8 && ratio > 0.1f && ratio < 0.5f)
-                {
-                    g_boarding->OnInvoke((void *)aBlock);
-                    opponent->OnHit(1);
-                }
-                else
-                {
-                    if (opponent->GetCurrentActionId() < 0x65)
-                        opponent->StartAction(id + 4, 0.0f, 0.699999988f, 8);
-                    opponent->OnHit(0);
-                    g_boarding->OnInvoke((void *)aPain);
-                }
-            }
-            break;
-        }
         case 0x82:
             if (m_34 & 2)
                 g_boarding->OnActorSide(0, this);
             else
                 g_boarding->OnActorSide(1, this);
-            break;
+            return;
+        case 0x66:
+        case 0x67:
+            g_boarding->OnInvoke((void *)m_04);
+            // fall through
+        case 0x65:
+        case 0x68:
+        {
+            CBOARDING_ACTOR * opponent = m_0C;
+            if (opponent)
+            {
+                float ratio = opponent->GetActionPos() /
+                              opponent->GetActionDuration();
+                if (opponent->GetCurrentActionId() == id + 8 &&
+                    ratio > 0.1f && ratio < 0.5f)
+                {
+                    g_boarding->OnInvoke((void *)aBlock);
+                    opponent->OnHit(1);
+                    return;
+                }
+                if (opponent->GetCurrentActionId() < 0x65)
+                    opponent->StartAction(id + 4, 0.0f, 0.699999988f, 8);
+                opponent->OnHit(0);
+                g_boarding->OnInvoke((void *)aPain);
+            }
+            return;
+        }
         default:
             break;
         }
@@ -538,7 +537,7 @@ void CBOARDING_ACTOR::OnEvent(int type, int id, char flag)
             g_boarding->OnInvoke((void *)aFinch);
         if (id >= 0x29 && id <= 0x2A)
             g_boarding->OnInvoke((void *)aBfall);
-        break;
+        return;
     }
 }
 

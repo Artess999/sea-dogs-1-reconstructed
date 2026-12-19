@@ -8,8 +8,8 @@
 | toolchain | VS6 SP3 (`C2` 12.00.8447, module objects `0x0b/8447`; 10 module TUs) + RTM `VC98\LIB` (`0x0a/8168`); `/ML`, `/GX-` |
 | target flags | `libs: ["winmm.lib"]`, `cflags: ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob1", "/Gs", "/Gy", "/Ow"]` |
 | fingerprint | `LIB-DIFF`: module objects match `0x000b20ff x10` (reference has 11 module objects); reference-only `0x000c1c7b x1` (product 12 build 7291); CRT count diffs `0x10000 55/53`, `0xa1fe8 82/74`, `0xe1c83 17/16`. No compiler mismatch. |
-| reccmp (`--nolib`) | **87.88% Accuracy / 87.88% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
-| `.text` | `0xd7ba` accepted/analysis on both sides; reference `.text` `0xdbfa` |
+| reccmp (`--nolib`) | **89.53% Accuracy / 89.53% Progress**, **115 / 115 Implemented** (100.00%); 7 rows aligned |
+| `.text` | `0xd89a` accepted/analysis on both sides; reference `.text` `0xdbfa` |
 | datacmp | **129 variables, 0 issues** (all `MATCH`) |
 | vtables | **12 found, 100% match** |
 | verexp | **empty (0 differences)** |
@@ -18,11 +18,50 @@
 | source | `sd1_source/Boarding/{Boarding.h,0_data.cpp,a_base.cpp,b_actor.cpp,c_player.cpp,d_fighter.cpp,e_boarding.cpp,f_loading.cpp,g_idf.cpp,h_hud.cpp,j_player.cpp}` (10 TUs; reference Rich has 11 module objects) |
 | catalogue | `reccmp/annotations/Boarding.cpp` |
 
-The first pass reaches functional identity: every reference module body has a
-recompiled counterpart, all vtables and data match, and the blind-spot audit is
-clean. Accuracy is not 100% closure; remaining rows are compiler/source-shape
-residues (no missing statement, handler, or body). The target remains IN
-PROGRESS in `plan.md`.
+The second pass removed the review-flagged style violations and improved the
+low source-shape rows without losing functional identity: every reference
+module body still has a recompiled counterpart, all vtables and data match,
+and the blind-spot audit is clean. Accuracy is not 100% closure; remaining
+rows are compiler/source-shape residues (no missing statement, handler, or
+body). The target remains IN PROGRESS in `plan.md`.
+
+### Second-pass changes
+
+- `CreateEntity` now uses the clean secondary-base conversion
+  `static_cast<Entity *>(obj)` instead of `(char *)obj + 4`; it reaches 100%
+  and produces the reference `add eax,4` conversion.
+- `f_loading.cpp` no longer type-puns strings through `dword *`: the three
+  `"none"` tests use `memcmp(s, "none", 4)`, preserving the 4-byte prefix
+  semantics of the reference's `cmp dword ptr [s], 656E6F6Eh`.
+- `LoadMan` no longer uses `goto useOriginal` / `goto done`. It is a structured
+  `useOriginal` branch with a single event/return path; the row rose from
+  43.47% to 71.27%, and its stack frame shrank from `0x22310` to `0x2230c`
+  (reference `0x222fc`).
+- `CBOARDING_ACTOR::m_34` was corrected from a 16-bit field to `dword`
+  (reference reads/writes `[esi+34h]` as a dword), `StartAction`'s `flags`
+  parameter is `dword`, and the unused `entry` local in `Advance` was removed.
+  `StartAction` rose from 58.20% to 74.40%; `Advance` was restructured in the
+  reference branch order (non-`&2` first) to 52.43%.
+- `CBOARDING_PLAYER::OnKeyDown` switch cases were ordered like the reference
+  layout (32, 30, 31, 33, 34, 28, 29), raising it from 26.55% to 57.23%.
+  `CBOARDING_PLAYER::OnKeyUp` cases were reordered to 30..33, 34, 28, 29 and
+  now match 100%.
+- `CBOARDING_ACTOR::OnEvent` now has the reference switch fall-through for ids
+  102/103 into 101/104, with case 130 first; it rose from 51.24% to 65.95%.
+  Case 7 uses `return` exits matching the reference epilogues.
+- `CBoarding::EndBoarding` now computes `strlen(aRansack) + 1` /
+  `strlen(aRansack_0) + 1` instead of hard-coded 8, matching the reference
+  event argument evaluation; it rose from 55.02% to 74.55%.
+- `CBOARDING_ACTOR::LoadActionFile` builds the filename from the reference
+  string literals (`"resource\\worlds\\characters\\"`, `"_b.idf"`), raising it
+  from 52.20% to 54.38%; `CBOARDING_FIGHTER::Update` selects the maximum
+  weight through pointer iteration (55.44% -> 57.55%).
+- Style audit: no raw pointer arithmetic, no `*(type *)ptr` type-punning, no
+  `goto`, no `#pragma`, no `volatile`, no inline asm and no dummy locals remain
+  in `sd1_source/Boarding`. The only remaining `(char *)` cast is the string
+  pointer `nationName = (char *)s` in `LoadDecoration`; event null pointers
+  and log-string casts are unchanged. `mi.obj` was the old MI probe object and
+  was deleted.
 
 ## Structure and layout
 
@@ -140,78 +179,59 @@ markers were invented:
 
 ## Residues (compiler/source-shape, not missing logic)
 
-The rows below remain below 100% but are functionally implemented. The
-dominant causes are source-shape/tie-break differences rather than absent
-statements or bodies:
+Current lowest rows after the second pass:
 
-- `CBOARDING_PLAYER::OnKeyDown` `26.55%`: reference keeps the `can` flag in
-  `al` with a different jump-table block order; our `/Od /Ow` register choice
-  puts it in `bl` and lays the switch blocks in a different order. Behavior
-  (block/attack key handling, `g_attackKey`/`g_blockKey`, `m_74..m_7B`) is
-  identical.
-- `CBoarding::LoadMan` `42.02%`: reference constructs the IDF local in a
-  0x14-byte smaller stack frame and keeps the cleanup at the common label;
-  our version explicitly removes extra `Close` calls (leaving the automatic
-  destructor) but local ordering and the duplicated literal `.cff`/model
-  scans still shift the frame and block layout.
-- `CBOARDING_ACTOR::Advance` `49.45%`: the full four-way flag state machine
-  (`m_34` bits 1/2/4/0x10000/0x20000, action position/power/hit events 6/7)
-  is reconstructed; the remaining delta is the reference's single-action
-  pointer reuse and branch block placement. Earlier passes corrected the
-  `flags&2 && flags&1 && !0x10000` stop-at-start branch and the `rand()&7`
-  pause selection (tests `!= 0` chooses action 62).
-- `CBOARDING_ACTOR::OnEvent` `51.24%`: behavior matches the switch cases 3/6/7
-  (including the merged 101..104 body and 130 side call); source shape uses
-  a combined case with an `if (id == 102 || id == 103)` instead of IDA's
-  fall-through labels, and the `end`/`block` event order differs in block
-  layout.
-- `CBOARDING_HUD::SetPosition` `52.46%`: exact field assignment order follows
-  the reference pseudocode, but VC6 scheduled the `x+64`/`y+50` FP stack
-  differently around the `facesE` stores; all 16 field writes are present.
-- `CBOARDING_PLAYER::OnKeyUp` `53.33%`: all switch cases are present; the
-  compiler emits the zeroing through a different register/order.
-- `CBoarding::EndBoarding` `55.02%`: event strings now use the per-branch
-  globals (`aS_0`/`aS_1`, `aLl`/`aLl_0`/`aLl_1`/`aLl_2`,
-  `aUnderscore`/`aUnderscore_0`, `aRansack`/`aRansack_0`) and the literal
-  `"_"` strcat; remaining differences are register roles (`ebx`/`esi` swap
-  for `this` vs dispatch) and local pointer spills.
-- `CBOARDING_FIGHTER::Update` `55.44%`: formula/weights/attack selection are
-  reconstructed (including maximum-weight choice for `m_94` and the
-  `m_D0` cooldown); source has an added `if (m_95)` wrapper and `float*`
-  walk instead of the reference's exact loop shape.
-- `CBoarding::Realize` `57.06%`: all branches and constants match the
-  pseudocode (including the 0.005 timed-substep actor advance, hit check and
-  camera update); frame is `0x5c` vs reference `0x70` because reference keeps
-  additional dead/live temporaries from the original scalar/vector
-  expressions, changing local ordering.
-- `CBOARDING_ACTOR::StartAction` `58.20%`, `CBoarding::InitPlayers` `59.01%`,
-  `CBOARDING_ACTOR::CalcDamage` `62.37%`, `PLAYER::XpForLevel` `62.86%`,
-  `CBoarding::f5` `63.81%`, `CBoarding::OnActorHit` `64.75%`,
-  `CBOARDING_HOOK::ToggleSwords` `66.12%`, `CBOARDING_CAMERA::SetAngles`
-  `66.67%`, `CBOARDING_PLAYER::CheckAction` `66.67%`, `PLAYER::GetStat`
-  `67.65%`, `CBOARDING_HUD::SetPower` `68.53%`,
-  `CBOARDING_CAMERA::UpdateOrbit` `69.09%`, `CreateEntity` `69.23%`,
-  `PLAYER::CalcLevel` `70.00%`, `CBOARDING_CAMERA::Update` `70.79%`,
-  `CBOARDING_HUD::Setup` `73.63%`, `CBoarding::CBoarding` `75.00%`,
-  `CBoarding::LoadDecoration` `75.36%`, `CBOARDING_BASE::CBOARDING_BASE`
-  `75.68%`, `CBOARDING_PLAYER::CBOARDING_PLAYER` `75.76%`,
-  `CBOARDING_ACTOR::GetActionPos` `76.92%`,
-  `CBoarding::ProcessMessage` `78.43%`: mostly identical logic with
-  register/local/branch-layout tie-breaks. Most other rows are >= 80%,
-  including 100% rows such as `Init`, `ProcessMessage` base stubs,
-  `OnInvoke`, `IsFort`, `CreateLight` (96%), `Release` (99.24%),
-  `LoadActions` (94.02%), camera `AddDelta` 100%, hook ctor/v0 100%,
-  HUD ctor/dtor 100%, `AdjustWeights`/`ClampWeights` 100%,
-  `CBOARDING_FIGHTER::OnHit` 100%, `_srand` 100%, and all 12 vtables 100%.
+- `CBOARDING_ACTOR::Advance` 52.43%: full four-way flag state machine is
+  present and now uses the dword flag field and the reference branch order
+  (bits 1/2/4/0x10000/0x20000, positions, power, hit events 6/7); remaining
+  differences are VC6's block placement and duplicate `UpdateHud` epilogues.
+- `CBOARDING_HUD::SetPosition` 52.46%: all 16 field writes match the reference
+  pseudocode, but VC6 schedules/saves the `x+64` and `y+50` FP temporaries
+  differently around the `facesE` stores.
+- `CBOARDING_ACTOR::LoadActionFile` 54.38%: filename literals now inline like
+  the reference; the remaining gap is the 8-byte larger stack frame and
+  load-order/register allocation around the action table loop.
+- `CBoarding::Realize` 57.06%: every branch, constant, timed-substep actor
+  advance, hit-check and camera update matches the pseudocode; frame is
+  `0x5c` vs reference `0x70` because the original expression temporaries are
+  not kept as separate locals.
+- `CBOARDING_PLAYER::OnKeyDown` 57.23%: case order now matches; the `can`
+  flag still lands in `bl` vs reference `al`, and the zero constant is not
+  kept in `bl`, so the boolean branches use different registers.
+- `CBOARDING_FIGHTER::Update` 57.55%: formulas, weights, maximum-weight
+  selection, attack/special choices and `m_D0` cooldown are reconstructed;
+  loop/register layout and branch duplication differ.
+- `CBoarding::InitPlayers` 59.01%: all hooks, HUDs, actors, lights, view
+  state and view restore are present; remaining deltas are the local
+  variable/block layout around the large load sequence.
+- `CBOARDING_ACTOR::CalcDamage` 62.37%, `PLAYER::XpForLevel` 62.86%,
+  `CBoarding::f5` 63.81%, `CBoarding::OnActorHit` 64.75%,
+  `CBOARDING_ACTOR::OnEvent` 65.95%, `CBOARDING_HOOK::ToggleSwords` 66.12%,
+  `CBOARDING_CAMERA::SetAngles` 66.67%, `CBOARDING_PLAYER::CheckAction`
+  66.67%, `PLAYER::GetStat` 67.65%, `CBOARDING_HUD::SetPower` 68.53%,
+  `CBOARDING_CAMERA::UpdateOrbit` 69.09%, `PLAYER::CalcLevel` 70.00%,
+  `CBOARDING_CAMERA::Update` 70.79%, `CBoarding::LoadMan` 71.27%,
+  `CBOARDING_HUD::Setup` 73.63%, `CBoarding::LoadDecoration` 73.84%,
+  `CBOARDING_ACTOR::StartAction` 74.40%, `CBoarding::EndBoarding` 74.55%,
+  `CBoarding::CBoarding` 75.00%, `CBOARDING_IDF::FindName` 75.00%,
+  `CBOARDING_BASE::CBOARDING_BASE` 75.68%,
+  `CBOARDING_PLAYER::CBOARDING_PLAYER` 75.76%,
+  `CBOARDING_ACTOR::GetActionPos` 76.92%: register/local/branch-layout
+  tie-breaks; no missing bodies or handlers. Rows at 100% now include
+  `CreateEntity`, `CBOARDING_ACTOR::OnKeyUp`, `CBOARDING_PLAYER::OnKeyUp`,
+  base `Init`/`ProcessMessage` stubs, `OnInvoke`, `IsFort`, hook
+  ctor/v0, HUD ctor/dtor, `OnActorEvent`, `AdjustWeights`, `ClampWeights`,
+  `CBOARDING_FIGHTER::OnHit`, `_srand`, and all 12 vtables. Other high rows
+  include `Release` 99.24%, `CreateLight` 96.00%, `LoadActions` 94.02%,
+  `CBOARDING_CAMERA::AddDelta` 100%, `CBOARDING_ACTOR::CBOARDING_ACTOR` 98%+,
+  `CBOARDING_ACTOR::SetActionPos`/`StopAction`/`GetCurrentActionId`/`FindAction`/
+  `PlayHook` 100%, and `CBOARDING_ACTOR::GetActionPos2` ~80%.
 
-One important honest note: `CBoarding::f5` and several functions use a
-switch/branch order that produces a valid recompilation but a different basic
-block layout under `/Ow`; the screen-picked `CBoarding::Realize` and
-`EndBoarding` rows still contain every reference call and branch. No
-`goto` is used outside the small shared-body cleanup in `LoadMan` (the two
-`goto useOriginal` labels are standard single-return cleanup exits); no pointer
-arithmetic, no dummy variables, no inline asm, no compiler pragmas and no
-per-TU ODR macros were used.
+The remaining rows are honest VC6 source-shape/register-allocation residues,
+not missing statements, handlers, or bodies. No `goto` is used; the old
+`LoadMan` fallback labels were replaced by the structured `useOriginal`
+branch. `m_34` is the dword flag word as in the reference; `StartAction` takes
+a dword flags argument (symbol `?StartAction@...QAEEHMMK@Z` is annotated).
 
 ## Review concerns
 
@@ -235,10 +255,11 @@ per-TU ODR macros were used.
 4. **String arrays vs literals**: `0_data.cpp` declares named `char[]`
    arrays for every reference string (needed for the PDB/data markers); some
    reference functions used literal folding (`strcat(..., "_")`,
-   `strcat(..., ".cff")`). Replacing only the calls with literals would alter
-   data addresses, so only `strcat(..., "_")` in `EndBoarding` was switched to
-   the literal; the remaining DATA-vs-STRING label differences are part of
-   the residue.
+   `strcat(..., ".cff")`, `sprintf(..., "%i", ...)`, filename construction in
+   `LoadActionFile`). `0_data.cpp` arrays remain so the data catalogue and
+   datacmp stay address/content matched; `EndBoarding`, `LoadMan` and
+   `LoadActionFile` use literals where that improved the reference code shape,
+   leaving only minor DATA-vs-STRING label differences as residue.
 5. **Unknown camera scalar dtor**: `0x100051c0` is marked as `FUNCTION`
    despite inventory class `unknown`; it is the compiler-generated scalar
    deleting destructor for `CBOARDING_CAMERA` and matches our PDB

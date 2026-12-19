@@ -171,14 +171,14 @@ void CBOARDING_FIGHTER::Update(float delta)
                     {
                         int v7 = 0;
                         int v8 = 1;
-                        int v9 = 0;
                         float * v10 = &m_w1[1];
+                        float * best = &m_w1[0];
                         do
                         {
-                            if (m_w1[v9 / 4] < *v10)
+                            if (*best < *v10)
                             {
                                 v7 = v8;
-                                v9 = 4 * v8;
+                                best = v10;
                             }
                             ++v8;
                             ++v10;

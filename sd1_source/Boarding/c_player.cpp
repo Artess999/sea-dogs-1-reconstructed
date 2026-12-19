@@ -136,51 +136,30 @@ byte CBOARDING_PLAYER::CheckAction(int id)
 
 void CBOARDING_PLAYER::OnKeyDown(int key)
 {
-    byte can = 0;
-    if (!g_blockKey)
+    bool can = false;
+    if (g_blockKey == 0)
     {
-        can = 1;
+        can = true;
         if (GetCurrentActionId() >= 0x65)
         {
             float pos = GetActionPos();
             float duration = GetActionDuration();
             if (pos / duration < 0.800000012f)
-                can = 0;
+                can = false;
         }
     }
 
     switch (key)
     {
-    case 28:
-        m_79 = 1;
-        if (!g_attackKey && GetCurrentActionId() < 0x65)
+    case 32:
+        if (can)
         {
-            if (m_0C)
-            {
-                int index = m_0C->GetCurrentActionId() - 0x65;
-                int oppId = m_0C->GetCurrentActionId();
-                if (oppId < 0x65 || oppId > 0x6C)
-                    index = rand();
-                StartAction((index & 1) + 0x6D, 0.0f, 1.0f, 0);
-                SetActionPos(0.400000006f);
-            }
-            g_attackKey = 1;
-        }
-        break;
-    case 29:
-        m_7A = 1;
-        if (!g_attackKey && GetCurrentActionId() < 0x65)
-        {
-            if (m_0C)
-            {
-                int index = m_0C->GetCurrentActionId() - 0x65;
-                int oppId = m_0C->GetCurrentActionId();
-                if (oppId < 0x65 || oppId > 0x6C)
-                    index = rand();
-                StartAction((index & 1 | 2) + 0x6D, 0.0f, 1.0f, 0);
-                SetActionPos(0.400000006f);
-            }
-            g_attackKey = 1;
+            m_76 = 0;
+            m_75 = 0;
+            m_74 = 0;
+            m_77 = 1;
+            m_78 = m_7B;
+            g_blockKey = 1;
         }
         break;
     case 30:
@@ -205,17 +184,6 @@ void CBOARDING_PLAYER::OnKeyDown(int key)
             g_blockKey = 1;
         }
         break;
-    case 32:
-        if (can)
-        {
-            m_76 = 0;
-            m_75 = 0;
-            m_74 = 0;
-            m_77 = 1;
-            m_78 = m_7B;
-            g_blockKey = 1;
-        }
-        break;
     case 33:
         if (can)
         {
@@ -230,6 +198,38 @@ void CBOARDING_PLAYER::OnKeyDown(int key)
     case 34:
         m_7B = 1;
         break;
+    case 28:
+        m_79 = 1;
+        if (g_attackKey == 0 && GetCurrentActionId() < 0x65)
+        {
+            if (m_0C)
+            {
+                int index = m_0C->GetCurrentActionId() - 0x65;
+                int oppId = m_0C->GetCurrentActionId();
+                if (oppId < 0x65 || oppId > 0x6C)
+                    index = rand();
+                StartAction((index & 1) + 0x6D, 0.0f, 1.0f, 0);
+                SetActionPos(0.400000006f);
+            }
+            g_attackKey = 1;
+        }
+        break;
+    case 29:
+        m_7A = 1;
+        if (g_attackKey == 0 && GetCurrentActionId() < 0x65)
+        {
+            if (m_0C)
+            {
+                int index = m_0C->GetCurrentActionId() - 0x65;
+                int oppId = m_0C->GetCurrentActionId();
+                if (oppId < 0x65 || oppId > 0x6C)
+                    index = rand();
+                StartAction((index & 1 | 2) + 0x6D, 0.0f, 1.0f, 0);
+                SetActionPos(0.400000006f);
+            }
+            g_attackKey = 1;
+        }
+        break;
     default:
         break;
     }
@@ -239,14 +239,6 @@ void CBOARDING_PLAYER::OnKeyUp(int key)
 {
     switch (key)
     {
-    case 28:
-        g_attackKey = 0;
-        m_79 = 0;
-        break;
-    case 29:
-        g_attackKey = 0;
-        m_7A = 0;
-        break;
     case 30:
     case 31:
     case 32:
@@ -259,6 +251,14 @@ void CBOARDING_PLAYER::OnKeyUp(int key)
         break;
     case 34:
         m_7B = 0;
+        break;
+    case 28:
+        g_attackKey = 0;
+        m_79 = 0;
+        break;
+    case 29:
+        g_attackKey = 0;
+        m_7A = 0;
         break;
     default:
         break;

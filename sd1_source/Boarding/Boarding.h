@@ -492,7 +492,7 @@ public:
     virtual void OnHit(char flag);
 
     int   FindAction(int id);
-    byte  StartAction(int id, float a3, float a4, unsigned short flags);
+    byte  StartAction(int id, float a3, float a4, dword flags);
     void  SetActionPos(float t);
     void  StopAction();
     int   GetCurrentActionId();
@@ -519,8 +519,7 @@ public:
     float             m_28;          // +0x28
     float             m_2C;          // +0x2C
     float             m_30;          // +0x30
-    word              m_34;          // +0x34
-    word              pad_36;        // +0x36
+    dword             m_34;          // +0x34
     float             m_38;          // +0x38
     float             m_3C;          // +0x3C
     float             m_40;          // +0x40

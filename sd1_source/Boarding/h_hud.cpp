@@ -112,20 +112,18 @@ byte CBOARDING_HUD::Setup(BRD_API * api, BRD_SERVICE * service, PLAYER * player,
 
 void CBOARDING_HUD::SetPosition(float x, float y)
 {
-    float v3 = x + 64.0f;
     m_facesE[0].x = x;
-    m_facesE[1].x = v3;
+    m_facesE[1].x = x + 64.0f;
     m_facesE[2].x = x;
     m_facesE[0].y = y;
     m_facesE[0].a = 0.0f;
     m_facesE[0].b = 0.0f;
     m_facesE[1].y = y;
     m_facesE[1].b = 0.0f;
-    float v5 = y + 50.0f;
-    m_facesE[2].y = v5;
+    m_facesE[2].y = y + 50.0f;
     m_facesE[2].a = 0.0f;
-    m_facesE[3].x = v3;
-    m_facesE[3].y = v5;
+    m_facesE[3].x = x + 64.0f;
+    m_facesE[3].y = y + 50.0f;
     m_facesE[1].a = 1.0f;
     m_facesE[2].b = 0.78125f;
     m_facesE[3].a = 1.0f;

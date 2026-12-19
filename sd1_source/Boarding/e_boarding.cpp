@@ -805,7 +805,8 @@ void CBoarding::EndBoarding()
                 }
                 (VAPI_EVENT_OF(dispatch))(dispatch, 21, 5, 0, aLl, 2018, m_rival);
                 (VAPI_EVENT_OF(dispatch))(dispatch, 0xBB9, 5, 0, aSs,
-                    8, aRansack, 8, aRansack);
+                    strlen(aRansack) + 1, aRansack,
+                    strlen(aRansack) + 1, aRansack);
                 m_ended = 1;
                 return;
             }
@@ -828,7 +829,8 @@ void CBoarding::EndBoarding()
             }
             (VAPI_EVENT_OF(dispatch))(dispatch, 21, 5, 0, aLl_1, 2018, m_rival);
             (VAPI_EVENT_OF(dispatch))(dispatch, 0xBB9, 5, 0, aSs_0,
-                8, aRansack_0, 8, aRansack_0);
+                strlen(aRansack_0) + 1, aRansack_0,
+                strlen(aRansack_0) + 1, aRansack_0);
             m_ended = 1;
             return;
         }
@@ -899,7 +901,7 @@ byte CBoarding::HitCheck(float a, float b, float c)
 __declspec(dllexport) Entity * CreateEntity()
 {
     CBoarding * obj = new CBoarding();
-    if (!obj)
-        return 0;
-    return (Entity *)((char *)obj + 4);
+    if (obj)
+        return static_cast<Entity *>(obj);
+    return 0;
 }

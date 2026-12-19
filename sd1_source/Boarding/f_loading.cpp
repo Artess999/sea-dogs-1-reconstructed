@@ -8,9 +8,9 @@
 void CBOARDING_ACTOR::LoadActionFile(const char * name)
 {
     char filename[MAX_PATH];
-    strcpy(filename, aResourceWorlds_2);
+    strcpy(filename, "resource\\worlds\\characters\\");
     strcat(filename, name);
-    strcat(filename, aBIdf);
+    strcat(filename, "_b.idf");
 
     CBOARDING_IDF idf;
     FILE * log = 0;
@@ -177,7 +177,7 @@ byte CBoarding::LoadDecoration(PLAYER * real, PLAYER * rival,
                     rec = idf.FindName(aToAll);
                 const char * s = idf.FindField(rec, nationName);
                 nationName = (char *)s;
-                if (s && *(dword *)s == 0x656E6F6E)
+                if (s && memcmp(s, "none", 4) == 0)
                     nationName = 0;
             }
             idf.Close();
@@ -249,11 +249,11 @@ byte CBoarding::LoadDecoration(PLAYER * real, PLAYER * rival,
         {
             int rec = idf.FindName(bName);
             const char * s = idf.FindField(rec, aClass);
-            if (s && *(dword *)s != 0x656E6F6E)
+            if (s && memcmp(s, "none", 4) != 0)
                 strcpy(m_movieAction, s);
             rec = idf.FindName(eName);
             s = idf.FindField(rec, aClass_0);
-            if (s && *(dword *)s != 0x656E6F6E)
+            if (s && memcmp(s, "none", 4) != 0)
                 strcpy(m_endAction, s);
         }
         return 1;
@@ -283,10 +283,10 @@ int CBoarding::LoadMan(PLAYER * player, char * outName)
         if (!idf.Open(aResourceWorlds_1))
             return -1;
 
-        char * playerName = player->m_3E8;
-        if (playerName[0])
+        bool useOriginal = false;
+        if (player->m_3E8[0])
         {
-            strcpy(outName, playerName);
+            strcpy(outName, player->m_3E8);
             int len = (int)strlen(outName);
             if (len > 5)
             {
@@ -298,29 +298,49 @@ int CBoarding::LoadMan(PLAYER * player, char * outName)
                 int rec = idf.FindName(aEngl);
                 const char * m = idf.FindField(rec, aModel_1);
                 if (m && !_strcmpi(m, outName))
-                    goto useOriginal;
-                rec = idf.FindName(aFrnc);
-                m = idf.FindField(rec, aModel_2);
-                if (m && !_strcmpi(m, outName))
-                    goto useOriginal;
-                rec = idf.FindName(aSpan);
-                m = idf.FindField(rec, aModel_3);
-                if (m && !_strcmpi(m, outName))
-                    goto useOriginal;
-                rec = idf.FindName(aPira);
-                m = idf.FindField(rec, aModel_4);
-                if (m && !_strcmpi(m, outName))
-                    goto useOriginal;
-                rec = idf.FindName(aOthe);
-                for (m = idf.FindField(rec, aModel_5); m;
-                     m = idf.NextField(rec, aModel_6))
+                    useOriginal = true;
+                if (!useOriginal)
                 {
-                    if (!_strcmpi(m, outName))
-                        goto useOriginal;
+                    rec = idf.FindName(aFrnc);
+                    m = idf.FindField(rec, aModel_2);
+                    if (m && !_strcmpi(m, outName))
+                        useOriginal = true;
+                }
+                if (!useOriginal)
+                {
+                    rec = idf.FindName(aSpan);
+                    m = idf.FindField(rec, aModel_3);
+                    if (m && !_strcmpi(m, outName))
+                        useOriginal = true;
+                }
+                if (!useOriginal)
+                {
+                    rec = idf.FindName(aPira);
+                    m = idf.FindField(rec, aModel_4);
+                    if (m && !_strcmpi(m, outName))
+                        useOriginal = true;
+                }
+                if (!useOriginal)
+                {
+                    rec = idf.FindName(aOthe);
+                    for (m = idf.FindField(rec, aModel_5); m;
+                         m = idf.NextField(rec, aModel_6))
+                    {
+                        if (!_strcmpi(m, outName))
+                        {
+                            useOriginal = true;
+                            break;
+                        }
+                    }
                 }
             }
         }
 
+        if (useOriginal)
+        {
+            strcpy(outName, player->m_3E8);
+        }
+        else
         {
             int rec;
             switch (player->m_1C8)
@@ -343,9 +363,7 @@ int CBoarding::LoadMan(PLAYER * player, char * outName)
 
             const char * model = idf.FindField(rec, aModel_7);
             if (!model)
-            {
                 return -1;
-            }
             strcpy(outName, model);
             const char * models = idf.FindField(rec, aModels);
             if (models)
@@ -355,21 +373,15 @@ int CBoarding::LoadMan(PLAYER * player, char * outName)
                 {
                     int r = rand() % n;
                     if (r != 0)
-                        sprintf(outName + strlen(outName), aFormat, r);
+                        sprintf(outName + strlen(outName), "%i", r);
                 }
             }
-            strcat(outName, aCff);
-            goto done;
+            strcat(outName, ".cff");
         }
 
-    useOriginal:
-        strcpy(outName, playerName);
-
-    done:
-        int ev = (int)(VAPI_EVENT_OF(m_api))(
-            m_api, 0x1A, modelId, m_id, aLs_1, 0,
-            strlen(outName) + 1, outName);
-        if (ev < 0)
+        if ((int)(VAPI_EVENT_OF(m_api))(
+                m_api, 0x1A, modelId, m_id, aLs_1, 0,
+                strlen(outName) + 1, outName) < 0)
         {
             m_api->a37(modelId);
             return -1;
