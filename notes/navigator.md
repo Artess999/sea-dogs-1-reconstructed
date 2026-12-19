@@ -1,15 +1,43 @@
-# NAVIGATOR - eighteenth pass note (InitMap), reccmp IN PROGRESS
+# NAVIGATOR - nineteenth pass note (LoadMap), reccmp IN PROGRESS
 
 Status: **IN PROGRESS** (closure not yet at the requested 85-90% / 60%+ exact
 target). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 81.10%`, `Progress: 81.10%` (third pass was 77.61%)
+- `Accuracy: 81.42%`, `Progress: 81.42%` (third pass was 77.61%)
 - exact rows: 59 functions, 1 effective match (`UpdateModeText`), 6/6 vtables 100%, `6 functions aligned`
-- 33 module rows remain below 70% (listed individually below)
-- `.text` accepted/analysis parity: `0x123d0` bytes on both sides
+- 32 module rows remain below 70% (listed individually below)
+- `.text` accepted/analysis parity: `0x123a0` bytes on both sides
   (reference `.text` `0x1260c`)
 - no compiler warnings
+
+## Nineteenth pass: `NAVIGATOR::LoadMap` 66.79 -> 97.36
+
+Functional identity was checked against live REA Ghidra analysis of
+`0x10006910` (evidence `ev_3aba5099a35cb8738770c649fb01d7afa7b558abbd907dbd6a9ca5a25951778a`
+pseudocode and `ev_af4b7cd9c1e87e7eb17ac556f1b26b9931251a054285b33e390e716205cecb5c`
+assembly). That found real source errors beyond codegen:
+
+- The generated-map row loop incremented `y` twice (`++y` in the body plus the
+  `for` increment), so only alternating rows were generated. The reference
+  walks `y = 0..255` once (`for (; y < 256; ++y, row += 256)`).
+- `v14`/`v22`/`v23` float counters were not the reference form; the reference
+  converts the integer `x`/`y` counters (`fild`) and computes
+  `pos.x = (float)x * scale + v16`, `pos.z = (float)y * scale + v16`.
+- The height loop is `for (int v15 = 13; v15 > -13; --v15)` with the success
+  `break`; `dir.y` is reused for the vertical step (no separate `v27`), `v24`
+  is left uninitialized like the reference (no store), and one function-scope
+  `bytesRead` buffer serves every `ReadFile`/`WriteFile` call.
+- `strcat(..., ".dlm")`, double constants `0.5`/`0.05`, the `widthRadius > radius`
+  ternary and the `v25`/`v32` declaration order reproduce the reference frame
+  (`0x48`), branch order and x87 schedules.
+
+Result: `NAVIGATOR::LoadMap` is **97.36%**. Remaining differences are compiler
+ties/symbols: the `.dlm` literal is pooled separately from the reconstruction's
+`g_str_10015A18` data marker (two operand loads), three setup store/`lea`
+scheduling moves, and two indexed byte-store operand orders (`[esi+edx]` vs
+`[edx+esi]`). All branches, calls, stack offsets and loop bodies match. Module
+measured **81.42% / 81.42%**.
 
 ## Eighteenth pass: `NAVIGATOR_MAP::InitMap` 70.00 -> 100%
 
@@ -456,7 +484,7 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   `NAV_CLOCK::NAV_CLOCK` 79.0%, `InitMapTexture` 80.7% remained unchanged
   (>70%, source/register residue only).
 
-## Remaining rows below 70% (RTM, 33 rows)
+## Remaining rows below 70% (RTM, 32 rows)
 
 | Address | Row | Score | Concrete verification / residue |
 |---|---|---:|---|
@@ -491,7 +519,6 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 | 0x100017f0 / 0x100018b0 | `NavParseInt` / `NavParseFloat` | 64.75 | All branches, 64-char cap, atoi/atof, return forms present. Reference shares tail parse via goto; clean no-goto form differs. |
 | 0x100072d0 | `NAVIGATOR::SelectAmmo` | 65.52 | Fixed ammo-count array indexing bug; counts, name scan, selected index guard, 2028 event, name copy, islands_x parse/close present. Source-form residue. |
 | 0x100081b0 | `NAVIGATOR::AddTarget` | 66.67 | Existing-target early return and new-target zero ordering fixed; register/prologue layout residue. |
-| 0x10006910 | `NAVIGATOR::LoadMap` | 66.79 | Branch order inverted to reference read/create layout, extension append via memcpy, non-ocean entity/scale/grid generation and BuildMapData/BuildMapMask calls verified. Remaining frame/loop alias form. |
 
 ## Above-70 residues worth noting
 
@@ -514,7 +541,8 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   `NAVIGATOR::BuildMapMask` **100%** (fourteenth pass);
   `NAVIGATOR::CanTarget` **100%** (sixteenth pass);
   `NAVIGATOR::RemoveTarget` **100%** (seventeenth pass);
-  `NAVIGATOR_MAP::InitMap` **100%** (eighteenth pass).
+  `NAVIGATOR_MAP::InitMap` **100%** (eighteenth pass);
+  `NAVIGATOR::LoadMap` **97.36%** (nineteenth pass, compiler-tie residue).
 
 ## ReduceMip investigation (source-form / loop-optimizer residue)
 

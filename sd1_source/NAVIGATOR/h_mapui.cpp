@@ -174,10 +174,10 @@ int NAVIGATOR::ReduceMip(unsigned short * pixels)
 
 int NAVIGATOR::LoadMap()
 {
+    DWORD bytesRead;
     strcpy(m_world.m_mapPath, aResourceDglmap);
     strcat(m_world.m_mapPath, m_world.m_mapName);
-    memcpy(m_world.m_mapPath + strlen(m_world.m_mapPath), g_str_10015A18,
-           sizeof(g_str_10015A18));
+    strcat(m_world.m_mapPath, ".dlm");
 
     if (!_strcmpi(m_world.m_mapName, String2))
     {
@@ -186,7 +186,6 @@ int NAVIGATOR::LoadMap()
                                   FILE_ATTRIBUTE_NORMAL, 0);
         if (file != INVALID_HANDLE_VALUE)
         {
-            DWORD bytesRead;
             ReadFile(file, &m_world.m_mapGrid[0][0], sizeof(m_world.m_mapGrid), &bytesRead, 0);
             CloseHandle(file);
         }
@@ -198,8 +197,7 @@ int NAVIGATOR::LoadMap()
                                      FILE_ATTRIBUTE_NORMAL, 0);
             if (out != INVALID_HANDLE_VALUE)
             {
-                DWORD written;
-                WriteFile(out, &m_world.m_mapGrid[0][0], sizeof(m_world.m_mapGrid), &written, 0);
+                WriteFile(out, &m_world.m_mapGrid[0][0], sizeof(m_world.m_mapGrid), &bytesRead, 0);
                 CloseHandle(out);
             }
         }
@@ -210,73 +208,60 @@ int NAVIGATOR::LoadMap()
         if (!e)
             return 0;
 
-        float v9 = e->m_widthRadius <= e->m_radius ? e->m_radius : e->m_widthRadius;
+        float v9 = e->m_widthRadius > e->m_radius ? e->m_widthRadius : e->m_radius;
         m_world.m_worldScale = (v9 + v9) * 0.0041666669f;
         HANDLE file = CreateFileA(m_world.m_mapPath, GENERIC_READ,
                                   FILE_SHARE_READ, 0, OPEN_EXISTING,
                                   FILE_ATTRIBUTE_NORMAL, 0);
         if (file != INVALID_HANDLE_VALUE)
         {
-            DWORD bytesRead;
             ReadFile(file, &m_world.m_mapGrid[0][0], sizeof(m_world.m_mapGrid), &bytesRead, 0);
             CloseHandle(file);
         }
         else
         {
-            float v12 = m_world.m_worldScale * 0.5f;
-            int v32[3];
-            memset(v32, 0, sizeof(v32));
+            float v12 = m_world.m_worldScale * 0.5;
             int v25[2];
             v25[0] = e->m_shipClassId;
             v25[1] = -1;
+            int v32[3];
+            memset(v32, 0, sizeof(v32));
             NAV_VEC3 dir;
             dir.x = v12;
-            dir.y = e->m_turnRate * 0.07692308f;
             dir.z = v12;
-            int v24 = 0;
-            float v27 = e->m_turnRate * 0.07692308f;
-            float v22 = 0.0f;
-            float v23 = 0.0f;
+            dir.y = e->m_turnRate * 0.07692308f;
+            int v24;
+            int y = 0;
             byte * row = &m_world.m_mapGrid[0][0];
-            for (int y = 0; y < 256; ++y)
+            for (; y < 256; ++y, row += 256)
             {
-                float v14 = 0.0f;
+                float fy = (float)y;
                 for (int x = 0; x < 256; ++x)
                 {
                     row[x] = 0;
-                    int v15 = 13;
-                    for (;;)
+                    for (int v15 = 13; v15 > -13; --v15)
                     {
-                        float v16 = (m_world.m_worldScale - m_world.m_worldScale * 256.0f) * 0.5f;
+                        float v16 = (m_world.m_worldScale - m_world.m_worldScale * 256.0f) * 0.5;
                         NAV_VEC3 pos;
-                        pos.x = v22 * m_world.m_worldScale + v16;
-                        pos.z = v23 * m_world.m_worldScale + v16;
-                        pos.y = (float)v15 * v27 + e->m_waterLevel;
+                        pos.x = (float)x * m_world.m_worldScale + v16;
+                        pos.z = fy * m_world.m_worldScale + v16;
+                        pos.y = (float)v15 * dir.y + e->m_waterLevel;
                         if (v15 == -12)
-                            pos.y = e->m_waterLevel - v27 * 12.0f + 0.05f;
+                            pos.y = e->m_waterLevel - dir.y * 12.0f + 0.05;
                         if (m_service2->s31(&pos, v32, &dir, &v24, 4, v25))
                         {
                             row[x] = (byte)(v15 + 17);
                             break;
                         }
-                        --v15;
-                        if (v15 <= -13)
-                            break;
                     }
-                    v14 += 1.0f;
-                    v22 = v14;
                 }
-                ++y;
-                v23 = (float)y;
-                row += 256;
             }
             HANDLE out = CreateFileA(m_world.m_mapPath, GENERIC_WRITE,
                                      FILE_SHARE_READ, 0, CREATE_ALWAYS,
                                      FILE_ATTRIBUTE_NORMAL, 0);
             if (out != INVALID_HANDLE_VALUE)
             {
-                DWORD written;
-                WriteFile(out, &m_world.m_mapGrid[0][0], sizeof(m_world.m_mapGrid), &written, 0);
+                WriteFile(out, &m_world.m_mapGrid[0][0], sizeof(m_world.m_mapGrid), &bytesRead, 0);
                 CloseHandle(out);
             }
         }
