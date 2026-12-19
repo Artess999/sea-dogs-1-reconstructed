@@ -65,7 +65,7 @@ RansackTextPanel * Ransack2D::CreateTextPanel(int a2, RECT * rc,
     if (!w)
         return 0;
     w->m_font = font;
-    if (!w->Setup(a2, (int *)rc, fontName, fontSize, surface, callback, user))
+    if (!w->Setup(a2, rc, fontName, fontSize, surface, callback, user))
     {
         static_cast<RansackControl *>(w)->~RansackControl();
         operator delete(w);
@@ -105,69 +105,58 @@ void Ransack2D::AttachEditBoxButtons(RansackEditBox * edit, RECT * rc1,
 {
     if (!edit)
         return;
+
     int count = m_widgetCount;
-    int found = 0;
     int i;
     for (i = 0; i < count; ++i)
     {
         if (m_widgets[i] == edit)
-        {
-            found = 1;
             break;
-        }
     }
-    if (!found)
+    if (i == count)
         return;
 
     int flags = a6 | 0x10;
-    RansackButton * up = 0;
-    RansackButton * down = 0;
 
-    RansackButton * b1 = new RansackButton(m_owner);
-    if (b1)
+    RansackButton * up = new RansackButton(m_owner);
+    if (up)
     {
-        if (b1->Setup(0, rc1, a5, flags, 0, (int)edit))
+        if (!up->Setup(0, rc1, a5, flags, (int)RansackNullSub1, (int)edit))
         {
-            up = b1;
-            int idx = m_widgetCount;
-            m_widgets[idx] = b1;
-            RansackControl * slot = m_widgets[idx];
-            m_widgetCount = idx + 1;
-            slot->m_type = 0;
-            edit->m_scrollUp = b1;
-            b1->SetSize(60);
+            static_cast<RansackControl *>(up)->~RansackControl();
+            operator delete(up);
+            up = 0;
         }
         else
         {
-            static_cast<RansackControl *>(b1)->~RansackControl();
-            operator delete(b1);
+            m_widgets[m_widgetCount] = up;
+            RansackControl * slot = m_widgets[m_widgetCount];
+            ++m_widgetCount;
+            slot->m_type = 0;
         }
     }
-    if (!up)
-        edit->m_scrollUp = 0;
+    edit->m_scrollUp = up;
+    up->SetSize(60);
 
-    RansackButton * b2 = new RansackButton(m_owner);
-    if (b2)
+    RansackButton * down = new RansackButton(m_owner);
+    if (down)
     {
-        if (b2->Setup(1, rc2, a5, flags, 0, (int)edit))
+        if (!down->Setup(1, rc2, a5, flags, (int)RansackNullSub1, (int)edit))
         {
-            down = b2;
-            int idx = m_widgetCount;
-            m_widgets[idx] = b2;
-            RansackControl * slot = m_widgets[idx];
-            m_widgetCount = idx + 1;
-            slot->m_type = 0;
-            edit->m_scrollDown = b2;
-            b2->SetSize(60);
+            static_cast<RansackControl *>(down)->~RansackControl();
+            operator delete(down);
+            down = 0;
         }
         else
         {
-            static_cast<RansackControl *>(b2)->~RansackControl();
-            operator delete(b2);
+            m_widgets[m_widgetCount] = down;
+            RansackControl * slot = m_widgets[m_widgetCount];
+            ++m_widgetCount;
+            slot->m_type = 0;
         }
     }
-    if (!down)
-        edit->m_scrollDown = 0;
+    edit->m_scrollDown = down;
+    down->SetSize(60);
 }
 
 int Ransack2D::Reset()
@@ -183,9 +172,8 @@ int Ransack2D::Reset()
     int count = m_widgetCount;
     for (int i = 0; i < count; ++i)
     {
-        RansackControl * w = m_widgets[i];
-        w->m_24 = 0;
-        w->GetCallback();
+        m_widgets[i]->m_24 = 0;
+        m_widgets[i]->GetCallback();
         count = m_widgetCount;
     }
     m_closeFlag = 0;
@@ -213,9 +201,8 @@ int Ransack2D::SetModal(int mode)
             int count = m_widgetCount;
             for (int i = 0; i < count; ++i)
             {
-                RansackControl * w = m_widgets[i];
-                w->m_24 = 0;
-                w->GetCallback();
+                m_widgets[i]->m_24 = 0;
+                m_widgets[i]->GetCallback();
                 count = m_widgetCount;
             }
             m_closeFlag = 0;
@@ -390,10 +377,12 @@ void __stdcall RansackSetScale(float sx, float sy)
 int __fastcall RansackFileExists(const char * name)
 {
     FILE * f = fopen(name, aR);
-    if (!f)
-        return 0;
-    fclose(f);
-    return 1;
+    if (f)
+    {
+        fclose(f);
+        return 1;
+    }
+    return 0;
 }
 
 int RansackBlitBackground()
@@ -416,10 +405,10 @@ int RansackBlitBackground()
 
 void __fastcall RansackScaleRect(RECT * rc)
 {
-    rc->left = (int)((double)rc->left * (double)flt_10019C14);
-    rc->right = (int)((double)rc->right * (double)flt_10019C14);
-    rc->top = (int)((double)rc->top * (double)flt_10019C18);
-    rc->bottom = (int)((double)rc->bottom * (double)flt_10019C18);
+    rc->left = (int)(rc->left * flt_10019C14);
+    rc->right = (int)(rc->right * flt_10019C14);
+    rc->top = (int)(rc->top * flt_10019C18);
+    rc->bottom = (int)(rc->bottom * flt_10019C18);
 }
 
 int __fastcall RansackLoadImageVariant(const char * name, const char * suffix,
@@ -429,10 +418,12 @@ int __fastcall RansackLoadImageVariant(const char * name, const char * suffix,
     char buffer[256];
     if (name)
     {
-        char * dst = base;
         const char * src = name;
+        char * dst = base;
+        unsigned int length = (unsigned int)strlen(name) + 1;
+        int remaining = (int)length - 2;
         char delim = byte_10019C38;
-        if (*src)
+        if (length != 1)
         {
             do
             {
@@ -442,7 +433,7 @@ int __fastcall RansackLoadImageVariant(const char * name, const char * suffix,
                 *dst++ = c;
                 ++src;
             }
-            while (*src);
+            while (remaining--);
         }
         *dst = 0;
     }
@@ -485,9 +476,9 @@ int __fastcall RansackCreateImage(const char * name, const char * prefix)
     memset(path + 2, 0, 0xFD);
     strcat(path, prefix);
     strcat(path, name);
-    if (strlen(path))
-        return (int)dword_1003E814->v03(path);
-    return -1;
+    if (!strlen(path))
+        return -1;
+    return (int)dword_1003E814->v03(path);
 }
 
 int __fastcall RansackLoadImage(const char * name, const char * prefix)
@@ -516,7 +507,7 @@ int __fastcall RansackLoadImage(const char * name, const char * prefix)
     return result;
 }
 
-FILE * __fastcall RansackReadFile(const char * name, void * buf, size_t size)
+void __fastcall RansackReadFile(const char * name, void * buf, size_t size)
 {
     memset(buf, 0, size);
     FILE * f = fopen(name, Mode);
@@ -524,9 +515,7 @@ FILE * __fastcall RansackReadFile(const char * name, void * buf, size_t size)
     {
         fread(buf, size, 1, f);
         fclose(f);
-        return 0;
     }
-    return 0;
 }
 
 const char * __fastcall RansackSplitToken(const char * s, char * out,
@@ -534,25 +523,23 @@ const char * __fastcall RansackSplitToken(const char * s, char * out,
 {
     if (!s || !out || !delim)
         return 0;
-    const char * src = s;
     char * dst = out;
-    unsigned int length = (unsigned int)strlen(s) + 1;
-    int remaining = (int)length - 2;
-    if (length != 1)
+    int remaining = (int)strlen(s) - 1;
+    if (remaining >= 0)
     {
         char d = *delim;
         do
         {
-            if (*src == d)
+            if (*s == d)
                 break;
-            *dst++ = *src++;
+            *dst++ = *s++;
         }
         while (remaining-- != 0);
     }
     *dst = 0;
-    const char * result = src + 1;
+    const char * result = s + 1;
     if (remaining <= 0)
-        return src;
+        return s;
     return result;
 }
 
@@ -644,9 +631,8 @@ void __fastcall RansackClipRects(RECT * src, RECT * dst, RECT * bounds)
     }
 }
 
-int __fastcall RansackBlit(int surface, int x, int y, int flag)
+void __fastcall RansackBlit(int surface, int x, int y, int flag)
 {
-    int result = 0;
     if (surface >= 0)
     {
         RECT src;
@@ -655,16 +641,14 @@ int __fastcall RansackBlit(int surface, int x, int y, int flag)
         dst = src;
         OffsetRect(&dst, x, y);
         RansackClipScreenRects(&src, &dst);
-        result = (int)dword_1003E814->v05(0, dword_10019C1C, surface,
+        dword_1003E814->v05(0, dword_10019C1C, surface,
                                           &dst, &src, flag);
     }
-    return result;
 }
 
-int __fastcall RansackBlitImage(int surface, int image, int x, int y,
+void __fastcall RansackBlitImage(int surface, int image, int x, int y,
                                 int flag)
 {
-    int result = 0;
     if (surface >= -2 && image >= 0)
     {
         RECT src;
@@ -673,43 +657,37 @@ int __fastcall RansackBlitImage(int surface, int image, int x, int y,
         dst = src;
         OffsetRect(&dst, x, y);
         RansackClipScreenRects(&src, &dst);
-        result = (int)dword_1003E814->v05(0, surface, image, &dst, &src, flag);
+        dword_1003E814->v05(0, surface, image, &dst, &src, flag);
     }
-    return result;
 }
 
-int __fastcall RansackBlitRect(int surface, int image, RECT * rect, int flag)
+void __fastcall RansackBlitRect(int surface, int image, RECT * rect, int flag)
 {
-    int result = 0;
     if (surface >= -2 && image >= 0)
     {
         RECT src;
         dword_1003E814->v07(image, &src);
         RansackClipScreenRects(&src, rect);
-        result = (int)dword_1003E814->v05(0, surface, image, rect, &src, flag);
+        dword_1003E814->v05(0, surface, image, rect, &src, flag);
     }
-    return result;
 }
 
-int __fastcall RansackBlitRectOffset(int surface, int image, RECT * rect,
+void __fastcall RansackBlitRectOffset(int surface, int image, RECT * rect,
                                      int dx, int dy, int flag)
 {
-    int result = 0;
     if (surface >= -2 && image >= 0)
     {
         RECT src;
         dword_1003E814->v07(image, &src);
         OffsetRect(rect, dx, dy);
         RansackClipScreenRects(&src, rect);
-        result = (int)dword_1003E814->v05(0, surface, image, rect, &src, flag);
+        dword_1003E814->v05(0, surface, image, rect, &src, flag);
     }
-    return result;
 }
 
-int __fastcall RansackBlitScaled(int surface, int image, RECT * rect,
+void __fastcall RansackBlitScaled(int surface, int image, RECT * rect,
                                  int, int, int flag)
 {
-    int result = 0;
     if (surface >= -2 && image >= 0)
     {
         RECT src = *rect;
@@ -717,21 +695,18 @@ int __fastcall RansackBlitScaled(int surface, int image, RECT * rect,
         RECT bounds;
         dword_1003E814->v07(surface, &bounds);
         RansackClipRects(&src, &dst, &bounds);
-        result = (int)dword_1003E814->v05(0, surface, image, &dst, &src, flag);
+        dword_1003E814->v05(0, surface, image, &dst, &src, flag);
     }
-    return result;
 }
 
-int __fastcall RansackBlitRects(int surface, int image, RECT * dst,
+void __fastcall RansackBlitRects(int surface, int image, RECT * dst,
                                 RECT * src, int flag)
 {
-    int result = 0;
     if (surface >= -2 && image >= 0)
     {
         RansackClipScreenRects(src, dst);
-        result = (int)dword_1003E814->v05(0, surface, image, dst, src, flag);
+        dword_1003E814->v05(0, surface, image, dst, src, flag);
     }
-    return result;
 }
 
 // ---------------------------------------------------------------------------
@@ -753,16 +728,13 @@ void RANSACK_UI_MANAGER::UiAdd(void * widget)
 {
     if (!widget)
         return;
-    int found = -1;
-    for (int i = 0; i < this->count; ++i)
+    int i;
+    for (i = 0; i < this->count; ++i)
     {
         if (this->widgets[i] == widget)
-        {
-            found = i;
             break;
-        }
     }
-    if (found < 0)
+    if (i == this->count)
     {
         for (int j = this->count - 1; j >= 0; --j)
             this->widgets[j + 1] = this->widgets[j];
@@ -775,7 +747,7 @@ void RANSACK_UI_MANAGER::UiAdd(void * widget)
     }
     else
     {
-        for (int j = found - 1; j >= 0; --j)
+        for (int j = i - 1; j >= 0; --j)
             this->widgets[j + 1] = this->widgets[j];
         this->widgets[0] = widget;
         this->active = 0;

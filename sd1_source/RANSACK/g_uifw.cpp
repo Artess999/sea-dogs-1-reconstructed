@@ -544,7 +544,7 @@ int __fastcall RansackCreateButton(const char * app, const char * key,
     if (!slot)
         return 0;
     Format = reinterpret_cast<RANSACK_UI_FORMAT *>(slot);
-    copyCaption2 = (a5 & 0x80000) != 0;
+    copyCaption2 = a5 & 0x80000;
     if (copyCaption2)
         strcpy(savedCaption, Format->head.button.caption2);
     memset(Format, 0, 0x1D0);
@@ -917,7 +917,7 @@ int __fastcall RansackCreateTextBox(const char * app, const char * key,
     int yPos;
     int bottom;
     int top;
-    double offset;
+    float offset;
     RECT rectA;
     RECT rectB;
     RECT box;
@@ -939,12 +939,11 @@ int __fastcall RansackCreateTextBox(const char * app, const char * key,
     if (selector == -2)
         offset = -0.6f;
     else
-        offset = (double)rectA.right + 0.6f;
+        offset = rectA.right + 0.6f;
 
-    xPos = (int)((double)v30 * flt_1001BCAC - offset);
-    yPos = (int)((double)v32 * flt_1001BCF0);
-    bottom = (int)((double)v31 * flt_1001BCF0 - 0.6f -
-                   (double)rectB.bottom);
+    xPos = (int)(v30 * flt_1001BCAC - offset);
+    yPos = (int)(v32 * flt_1001BCF0);
+    bottom = (int)(v31 * flt_1001BCF0 - 0.6f - rectB.bottom);
     top = yPos + rectA.bottom + 1;
 
     layout->unk_04 = xPos;

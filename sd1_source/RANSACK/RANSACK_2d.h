@@ -134,14 +134,14 @@ public:
     RansackEditBox();                                           // 0x1000DDF0
     int Setup(int a2, RECT * rc, int a4, int a5, int a6);       // 0x1000DE10
     int Reset();                                                // 0x1000DDD0
-    int UpdateScrollBar();                                      // 0x1000DEB0
-    int SetPageSize(int a2);                                    // 0x1000DFD0
-    int SetScrollPos(int a2);                                   // 0x1000DFF0
-    int SetScrollRange(int a2, int a3, int a4);                 // 0x1000E070
+    void UpdateScrollBar();                                     // 0x1000DEB0
+    void SetPageSize(int a2);                                   // 0x1000DFD0
+    void SetScrollPos(int a2);                                  // 0x1000DFF0
+    void SetScrollRange(int a2, int a3, int a4);                // 0x1000E070
 
     virtual void GetCallback();                                 // slot 1 0x1000A7A0
     virtual int Process(POINT * pt, int a3, int a4, int a5);    // slot 2 0x1000E0D0
-    virtual int SetActive(int v);                               // slot 4 0x1000DEA0
+    virtual void SetActive(int v);                               // slot 4 0x1000DEA0
 
     int unk_17C;                // +0x17C
     int unk_180;                // +0x180
@@ -211,6 +211,7 @@ public:
 // ---------------------------------------------------------------------------
 // 2D / file helpers.
 // ---------------------------------------------------------------------------
+void  __fastcall RansackNullSub1(void *);                       // 0x1000A7A0
 int   __fastcall RansackRegisterApi2D(RANSACK_API2D * api2d);   // 0x1000E0E0
 void  __fastcall RansackSetCurrentSurface(dword surface);       // 0x1000E100
 void  __stdcall  RansackSetScale(float sx, float sy);           // 0x1000E110
@@ -227,23 +228,23 @@ int   __fastcall RansackCreateImage(const char * name,
                                     const char * prefix);       // 0x1000E380
 int   __fastcall RansackLoadImage(const char * name,
                                   const char * prefix);         // 0x1000E430
-FILE * __fastcall RansackReadFile(const char * name, void * buf,
+void  __fastcall RansackReadFile(const char * name, void * buf,
                                   size_t size);                 // 0x1000E580
 const char * __fastcall RansackSplitToken(const char * s, char * out,
                                           const char * delim);  // 0x1000E5D0
 void  __fastcall RansackClipScreenRects(RECT * src, RECT * dst); // 0x1000E630
 void  __fastcall RansackClipRects(RECT * src, RECT * dst,
                                   RECT * bounds);               // 0x1000E780
-int   __fastcall RansackBlit(int surface, int x, int y, int flag); // 0x1000E900
-int   __fastcall RansackBlitImage(int surface, int image, int x, int y,
+void  __fastcall RansackBlit(int surface, int x, int y, int flag); // 0x1000E900
+void  __fastcall RansackBlitImage(int surface, int image, int x, int y,
                                   int flag);                    // 0x1000E990
-int   __fastcall RansackBlitRect(int surface, int image, RECT * rect,
+void  __fastcall RansackBlitRect(int surface, int image, RECT * rect,
                                  int flag);                     // 0x1000EA20
-int   __fastcall RansackBlitRectOffset(int surface, int image, RECT * rect,
+void  __fastcall RansackBlitRectOffset(int surface, int image, RECT * rect,
                                        int dx, int dy, int flag); // 0x1000EA80
-int   __fastcall RansackBlitScaled(int surface, int image, RECT * rect,
+void  __fastcall RansackBlitScaled(int surface, int image, RECT * rect,
                                    int a4, int a5, int flag);   // 0x1000EAF0
-int   __fastcall RansackBlitRects(int surface, int image,
+void  __fastcall RansackBlitRects(int surface, int image,
                                   RECT * dst, RECT * src,
                                   int flag);                    // 0x1000EB90
 

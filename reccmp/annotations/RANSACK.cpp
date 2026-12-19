@@ -44,8 +44,6 @@ dword dword_10018CCC;
 word word_10019A8C;
 // GLOBAL: RANSACK 0x10019a90
 word word_10019A90;
-// GLOBAL: RANSACK 0x10019b10
-word word_10019B10;
 // GLOBAL: RANSACK 0x10019b3c
 char byte_10019B3C;
 // GLOBAL: RANSACK 0x10019b60
@@ -79,19 +77,19 @@ dword dword_1001A890;
 // GLOBAL: RANSACK 0x1001a894
 RansackWorld * dword_1001A894;
 // GLOBAL: RANSACK 0x1001a898
-char ReturnedString [4112];
+char ReturnedString[4112];
 // GLOBAL: RANSACK 0x1001b8a8
 dword dword_1001B8A8;
 // GLOBAL: RANSACK 0x1001b8ac
-dword unk_1001B8AC [32][8];
+dword unk_1001B8AC[32][8];
 // GLOBAL: RANSACK 0x1001b8bc
-dword dword_1001B8BC [0x800];
+dword dword_1001B8BC[0x800];
 // GLOBAL: RANSACK 0x1001bcac
 float flt_1001BCAC;
 // GLOBAL: RANSACK 0x1001bcf0
 float flt_1001BCF0;
 // GLOBAL: RANSACK 0x1001bcf4
-dword dword_1001BCF4 [10][8];
+dword dword_1001BCF4[10][8];
 // GLOBAL: RANSACK 0x1001bd24
 dword dword_1001BD24;
 // GLOBAL: RANSACK 0x1001bd28
@@ -107,7 +105,7 @@ dword dword_1001BD4C;
 // GLOBAL: RANSACK 0x1001be34
 dword dword_1001BE34;
 // GLOBAL: RANSACK 0x1001be38
-dword unk_1001BE38 [3];
+dword unk_1001BE38[3];
 // GLOBAL: RANSACK 0x1001be44
 dword dword_1001BE44;
 // GLOBAL: RANSACK 0x1001be4c
@@ -125,7 +123,7 @@ dword dword_1001BE68;
 // GLOBAL: RANSACK 0x1001be74
 dword dword_1001BE74;
 // GLOBAL: RANSACK 0x1001be8c
-void * dword_1001BE8C [32];
+void * dword_1001BE8C[32];
 // GLOBAL: RANSACK 0x1001c034
 RansackPath * lpFileName;
 // GLOBAL: RANSACK 0x1001c038
@@ -163,21 +161,21 @@ dword dword_1001C078;
 // GLOBAL: RANSACK 0x1001c07c
 dword dword_1001C07C;
 // GLOBAL: RANSACK 0x1001c080
-char unk_1001C080 [4];
+char unk_1001C080[4];
 // GLOBAL: RANSACK 0x1001c084
-char unk_1001C084 [4];
+char unk_1001C084[4];
 // GLOBAL: RANSACK 0x1001c088
-char unk_1001C088 [4];
+char unk_1001C088[4];
 // GLOBAL: RANSACK 0x1001c08c
-char unk_1001C08C [4];
+char unk_1001C08C[4];
 // GLOBAL: RANSACK 0x1001c090
-char unk_1001C090 [4];
+char unk_1001C090[4];
 // GLOBAL: RANSACK 0x1001c094
-char unk_1001C094 [4];
+char unk_1001C094[4];
 // GLOBAL: RANSACK 0x1001c098
-char byte_1001C098 [4];
+char byte_1001C098[4];
 // GLOBAL: RANSACK 0x1001c09c
-char byte_1001C09C [4];
+char byte_1001C09C[4];
 // GLOBAL: RANSACK 0x1001c0a0
 dword dword_1001C0A0;
 // GLOBAL: RANSACK 0x1001c0a4
@@ -187,9 +185,9 @@ dword dword_1001C0A8;
 // GLOBAL: RANSACK 0x1001c0ac
 dword dword_1001C0AC;
 // GLOBAL: RANSACK 0x1001c0b8
-char byte_1001C0B8 [4];
+char byte_1001C0B8[4];
 // GLOBAL: RANSACK 0x1001c0bc
-char byte_1001C0BC [4];
+char byte_1001C0BC[4];
 // GLOBAL: RANSACK 0x1001c0c0
 dword dword_1001C0C0;
 // GLOBAL: RANSACK 0x1001c0c4
@@ -207,17 +205,17 @@ dword dword_1001C0F0;
 // GLOBAL: RANSACK 0x1001c0f4
 dword dword_1001C0F4;
 // GLOBAL: RANSACK 0x1001c0f8
-char byte_1001C0F8 [4];
+char byte_1001C0F8[4];
 // GLOBAL: RANSACK 0x1001c0fc
 dword dword_1001C0FC;
 // GLOBAL: RANSACK 0x1001c100
 dword dword_1001C100;
 // GLOBAL: RANSACK 0x1001c104
-char byte_1001C104 [4];
+char byte_1001C104[4];
 // GLOBAL: RANSACK 0x1001c108
-char unk_1001C108 [0x400][128];
+char unk_1001C108[0x400][128];
 // GLOBAL: RANSACK 0x1003c108
-dword dword_1003C108 [0x400];
+dword dword_1003C108[0x400];
 // GLOBAL: RANSACK 0x1003d108
 dword dword_1003D108;
 // GLOBAL: RANSACK 0x1003e814
@@ -1507,7 +1505,7 @@ char aWB[4];
 // ?Create@RansackWindow@@UAEHXZ
 
 // FUNCTION: RANSACK 0x100018c0 SYMBOL
-// ?Show@RansackWindow@@UAEHXZ
+// ?Show@RansackWindow@@UAEXXZ
 
 // FUNCTION: RANSACK 0x10001920 SYMBOL
 // ?Activate@RansackWindow@@UAEHXZ
@@ -1579,7 +1577,7 @@ char aWB[4];
 // ?RansackFillRect@@YIXHHHHHHPAUtagRECT@@@Z
 
 // FUNCTION: RANSACK 0x10002a80 SYMBOL
-// ?RansackLoadLayoutRect@@YIHPBD0HHHHPAUtagRECT@@@Z
+// ?RansackLoadLayoutRect@@YIXPBD0HHHHPAUtagRECT@@@Z
 
 // FUNCTION: RANSACK 0x10002b70 SYMBOL
 // ?RansackSwitchScreen@@YIHH@Z
@@ -1669,7 +1667,7 @@ char aWB[4];
 // ?Activate@RansackShipExchange@@UAEHXZ
 
 // FUNCTION: RANSACK 0x10006fe0 SYMBOL
-// ?Show@RansackShipExchange@@UAEHXZ
+// ?Show@RansackShipExchange@@UAEXXZ
 
 // FUNCTION: RANSACK 0x10007100 SYMBOL
 // ?UpdateShipInfo@RansackShipExchange@@QAEHPAXH@Z
@@ -1690,7 +1688,7 @@ char aWB[4];
 // ?SwapShips@RansackShipExchange@@QAEHXZ
 
 // FUNCTION: RANSACK 0x10007bc0 SYMBOL
-// ?RansackShipExchangeButtonNotify@@YIHPAVRansackButton@@PAVRansackShipExchange@@@Z
+// ?RansackShipExchangeButtonNotify@@YIXPAVRansackButton@@PAVRansackShipExchange@@@Z
 
 // FUNCTION: RANSACK 0x10007f60 SYMBOL
 // ?RansackShipExchangeEditNotify@@YIHPAVRansackTextPanel@@PAVRansackShipExchange@@@Z
@@ -1711,7 +1709,7 @@ char aWB[4];
 // ?Create@RansackTransfer@@UAEHXZ
 
 // FUNCTION: RANSACK 0x10008df0 SYMBOL
-// ?Show@RansackTransfer@@UAEHXZ
+// ?Show@RansackTransfer@@UAEXXZ
 
 // FUNCTION: RANSACK 0x100090e0 SYMBOL
 // ?Update@RansackTransfer@@UAEHXZ
@@ -1768,7 +1766,7 @@ char aWB[4];
 // ?Process@RansackControl@@UAEHPAUtagPOINT@@HHH@Z
 
 // FUNCTION: RANSACK 0x1000a960 SYMBOL
-// ?SetActive@RansackControl@@UAEHH@Z
+// ?SetActive@RansackControl@@UAEXH@Z
 
 // FUNCTION: RANSACK 0x1000a970 SYMBOL
 // ?PointInRect@RansackControl@@UAEHPAUtagRECT@@0@Z
@@ -1789,13 +1787,13 @@ char aWB[4];
 // ?GetCallback@RansackButton@@UAEXXZ
 
 // FUNCTION: RANSACK 0x1000ab00 SYMBOL
-// ?SetState@RansackButton@@QAEHH@Z
+// ?SetState@RansackButton@@QAEXH@Z
 
 // FUNCTION: RANSACK 0x1000ab20 SYMBOL
-// ?SetEnabledState@RansackButton@@QAEHH@Z
+// ?SetEnabledState@RansackButton@@QAEXH@Z
 
 // FUNCTION: RANSACK 0x1000ab70 SYMBOL
-// ?SetActive@RansackButton@@UAEHH@Z
+// ?SetActive@RansackButton@@UAEXH@Z
 
 // FUNCTION: RANSACK 0x1000aba0 SYMBOL
 // ?PointInRect@RansackButton@@UAEHPAUtagRECT@@0@Z
@@ -1810,7 +1808,7 @@ char aWB[4];
 // ??1RansackControl@@QAE@XZ
 
 // FUNCTION: RANSACK 0x1000af40 SYMBOL
-// ?Setup@RansackTextPanel@@QAEHHPAHPBDHHHH@Z
+// ?Setup@RansackTextPanel@@QAEHHPAUtagRECT@@PBDHHHH@Z
 
 // FUNCTION: RANSACK 0x1000b090 SYMBOL
 // ?Layout@RansackTextPanel@@QAEHHPBDH@Z
@@ -1828,7 +1826,7 @@ char aWB[4];
 // ?GetCallback@RansackTextPanel@@UAEXXZ
 
 // FUNCTION: RANSACK 0x1000b520 SYMBOL
-// ?SetActive@RansackTextPanel@@UAEHH@Z
+// ?SetActive@RansackTextPanel@@UAEXH@Z
 
 // FUNCTION: RANSACK 0x1000b540 SYMBOL
 // ?InputChar@RansackTextPanel@@QAEHI@Z
@@ -1852,7 +1850,7 @@ char aWB[4];
 // ?ResolveTemplate@RansackPath@@QAEPBDPAD@Z
 
 // FUNCTION: RANSACK 0x1000bd80 SYMBOL
-// ?ResolveKey@RansackPath@@QAEPBDPADPBD@Z
+// ?ResolveKey@RansackPath@@QAEXPADPBD@Z
 
 // FUNCTION: RANSACK 0x1000bdb0 SYMBOL
 // ?ResolveApp@RansackPath@@QAEPBDPBDPAD@Z
@@ -1939,19 +1937,19 @@ char aWB[4];
 // ?Setup@RansackEditBox@@QAEHHPAUtagRECT@@HHH@Z
 
 // FUNCTION: RANSACK 0x1000dea0 SYMBOL
-// ?SetActive@RansackEditBox@@UAEHH@Z
+// ?SetActive@RansackEditBox@@UAEXH@Z
 
 // FUNCTION: RANSACK 0x1000deb0 SYMBOL
-// ?UpdateScrollBar@RansackEditBox@@QAEHXZ
+// ?UpdateScrollBar@RansackEditBox@@QAEXXZ
 
 // FUNCTION: RANSACK 0x1000dfd0 SYMBOL
-// ?SetPageSize@RansackEditBox@@QAEHH@Z
+// ?SetPageSize@RansackEditBox@@QAEXH@Z
 
 // FUNCTION: RANSACK 0x1000dff0 SYMBOL
-// ?SetScrollPos@RansackEditBox@@QAEHH@Z
+// ?SetScrollPos@RansackEditBox@@QAEXH@Z
 
 // FUNCTION: RANSACK 0x1000e070 SYMBOL
-// ?SetScrollRange@RansackEditBox@@QAEHHHH@Z
+// ?SetScrollRange@RansackEditBox@@QAEXHHH@Z
 
 // FUNCTION: RANSACK 0x1000e0d0 SYMBOL
 // ?Process@RansackEditBox@@UAEHPAUtagPOINT@@HHH@Z
@@ -1993,7 +1991,7 @@ char aWB[4];
 // ?RansackLoadImage@@YIHPBD0@Z
 
 // FUNCTION: RANSACK 0x1000e580 SYMBOL
-// ?RansackReadFile@@YIPAU_iobuf@@PBDPAXI@Z
+// ?RansackReadFile@@YIXPBDPAXI@Z
 
 // FUNCTION: RANSACK 0x1000e5d0 SYMBOL
 // ?RansackSplitToken@@YIPBDPBDPAD0@Z
@@ -2005,22 +2003,22 @@ char aWB[4];
 // ?RansackClipRects@@YIXPAUtagRECT@@00@Z
 
 // FUNCTION: RANSACK 0x1000e900 SYMBOL
-// ?RansackBlit@@YIHHHHH@Z
+// ?RansackBlit@@YIXHHHH@Z
 
 // FUNCTION: RANSACK 0x1000e990 SYMBOL
-// ?RansackBlitImage@@YIHHHHHH@Z
+// ?RansackBlitImage@@YIXHHHHH@Z
 
 // FUNCTION: RANSACK 0x1000ea20 SYMBOL
-// ?RansackBlitRect@@YIHHHPAUtagRECT@@H@Z
+// ?RansackBlitRect@@YIXHHPAUtagRECT@@H@Z
 
 // FUNCTION: RANSACK 0x1000ea80 SYMBOL
-// ?RansackBlitRectOffset@@YIHHHPAUtagRECT@@HHH@Z
+// ?RansackBlitRectOffset@@YIXHHPAUtagRECT@@HHH@Z
 
 // FUNCTION: RANSACK 0x1000eaf0 SYMBOL
-// ?RansackBlitScaled@@YIHHHPAUtagRECT@@HHH@Z
+// ?RansackBlitScaled@@YIXHHPAUtagRECT@@HHH@Z
 
 // FUNCTION: RANSACK 0x1000eb90 SYMBOL
-// ?RansackBlitRects@@YIHHHPAUtagRECT@@0H@Z
+// ?RansackBlitRects@@YIXHHPAUtagRECT@@0H@Z
 
 // FUNCTION: RANSACK 0x1000ebd0 SYMBOL
 // ??0RANSACK_UI_MANAGER@@QAE@XZ

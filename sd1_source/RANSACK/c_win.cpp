@@ -15,16 +15,6 @@
 // 0x10001610
 RansackWindow::RansackWindow()
 {
-    m_014 = 1;
-    m_010 = 0;
-    m_004 = (dword)-1;
-    m_008 = (dword)-1;
-    m_038 = 1;
-    m_040 = 0;
-    m_054 = 0;
-    m_058 = 0;
-    m_05C = 0;
-    m_03C = 1;
     m_994 = (dword)-1;
     m_2d = 0;
 }
@@ -43,10 +33,11 @@ void RansackWindowBase::NoopArg(int)
 // 0x10001690
 RansackWindow::~RansackWindow()
 {
-    if (m_2d)
+    Ransack2D * d = m_2d;
+    if (d)
     {
-        m_2d->~Ransack2D();
-        operator delete(m_2d);
+        d->~Ransack2D();
+        operator delete(d);
     }
     if ((int)m_994 >= 0)
         dword_1001C040->v08(m_994);
@@ -93,7 +84,7 @@ int RansackWindow::Create()
 }
 
 // 0x100018C0 (slot 1)
-int RansackWindow::Show()
+void RansackWindow::Show()
 {
     if (!m_010)
     {
@@ -103,9 +94,8 @@ int RansackWindow::Show()
     m_dialogFlags = 0;
     RansackBlitImage(m_008, m_004, 0, 0, 0);
     m_2d->SetModal(0);
-    int result = m_2d->Reset();
+    m_2d->Reset();
     m_038 = 1;
-    return result;
 }
 
 // 0x10001920 (slot 2)
@@ -160,56 +150,42 @@ int RansackWindow::Input(int a2, int a3, int a4)
     {
         switch (a3)
         {
-        case 13:
-            if (m_currentButton >= 0)
-            {
-                RansackButton * button =
-                    m_slots[m_buttonOrder[m_currentButton]].m_widget;
-                button->m_24 = 1;
-                button->GetCallback();
-            }
+        default:
             break;
         case 27:
             if (m_dialogFlags & 8)
             {
-                RansackButton * button = m_slots[3].m_widget;
-                button->m_24 = 1;
-                button->GetCallback();
+                m_slots[3].m_widget->m_24 = 1;
+                m_slots[3].m_widget->GetCallback();
             }
             if (m_dialogFlags & 2)
             {
-                RansackButton * button = m_slots[1].m_widget;
-                button->m_24 = 1;
-                button->GetCallback();
+                m_slots[1].m_widget->m_24 = 1;
+                m_slots[1].m_widget->GetCallback();
             }
             break;
         case 37:
-        {
-            RansackButton * button =
-                m_slots[m_buttonOrder[m_currentButton]].m_widget;
-            button->SetState(0);
-            if (m_currentButton <= 0)
-                m_currentButton = m_buttonCount - 1;
-            else
+            m_slots[m_buttonOrder[m_currentButton]].m_widget->SetState(0);
+            if (m_currentButton > 0)
                 m_currentButton = m_currentButton - 1;
-            button = m_slots[m_buttonOrder[m_currentButton]].m_widget;
-            button->SetState(1);
-            break;
-        }
-        case 39:
-        {
-            RansackButton * button =
-                m_slots[m_buttonOrder[m_currentButton]].m_widget;
-            button->SetState(0);
-            if (m_currentButton >= m_buttonCount - 1)
-                m_currentButton = 0;
             else
-                m_currentButton = m_currentButton + 1;
-            button = m_slots[m_buttonOrder[m_currentButton]].m_widget;
-            button->SetState(1);
+                m_currentButton = m_buttonCount - 1;
+            m_slots[m_buttonOrder[m_currentButton]].m_widget->SetState(1);
             break;
-        }
-        default:
+        case 39:
+            m_slots[m_buttonOrder[m_currentButton]].m_widget->SetState(0);
+            if (m_currentButton < m_buttonCount - 1)
+                m_currentButton = m_currentButton + 1;
+            else
+                m_currentButton = 0;
+            m_slots[m_buttonOrder[m_currentButton]].m_widget->SetState(1);
+            break;
+        case 13:
+            if (m_currentButton >= 0)
+            {
+                m_slots[m_buttonOrder[m_currentButton]].m_widget->m_24 = 1;
+                m_slots[m_buttonOrder[m_currentButton]].m_widget->GetCallback();
+            }
             break;
         }
     }
@@ -249,37 +225,37 @@ int RansackWindow::OpenDialog(int a2, char * source, int a4, int a5, int a6)
 
     if (m_dialogFlags & 1)
     {
-        RansackButton * button = m_slots[0].m_widget;
-        button->SetActive(1);
-        button->OffsetPosition((int)(x - 65.0f), button->m_rect.top);
+        m_slots[0].m_widget->SetActive(1);
+        m_slots[0].m_widget->OffsetPosition(
+            (int)(x - 65.0f), m_slots[0].m_widget->m_rect.top);
         x += 130;
     }
     if (m_dialogFlags & 4)
     {
-        RansackButton * button = m_slots[2].m_widget;
-        button->SetActive(1);
-        button->OffsetPosition((int)(x - 65.0f), button->m_rect.top);
+        m_slots[2].m_widget->SetActive(1);
+        m_slots[2].m_widget->OffsetPosition(
+            (int)(x - 65.0f), m_slots[2].m_widget->m_rect.top);
         x += 130;
     }
     if (m_dialogFlags & 0x10)
     {
-        RansackButton * button = m_slots[4].m_widget;
-        button->SetActive(1);
-        button->OffsetPosition((int)(x - 65.0f), button->m_rect.top);
+        m_slots[4].m_widget->SetActive(1);
+        m_slots[4].m_widget->OffsetPosition(
+            (int)(x - 65.0f), m_slots[4].m_widget->m_rect.top);
         x += 130;
     }
     if (m_dialogFlags & 2)
     {
-        RansackButton * button = m_slots[1].m_widget;
-        button->SetActive(1);
-        button->OffsetPosition((int)(x - 65.0f), button->m_rect.top);
+        m_slots[1].m_widget->SetActive(1);
+        m_slots[1].m_widget->OffsetPosition(
+            (int)(x - 65.0f), m_slots[1].m_widget->m_rect.top);
         x += 130;
     }
     if (m_dialogFlags & 8)
     {
-        RansackButton * button = m_slots[3].m_widget;
-        button->SetActive(1);
-        button->OffsetPosition((int)(x - 65.0f), button->m_rect.top);
+        m_slots[3].m_widget->SetActive(1);
+        m_slots[3].m_widget->OffsetPosition(
+            (int)(x - 65.0f), m_slots[3].m_widget->m_rect.top);
     }
 
     RansackButton * current =
@@ -360,8 +336,8 @@ int __fastcall RansackWindowEditNotify(RansackTextPanel * edit,
 {
     win->m_038 = 1;
     RansackBlitScaled(win->m_008, win->m_004, &edit->m_rect, 0, 0, 0);
-    int lineHeight = 0;
     int top = edit->m_rect.top;
+    int lineHeight = 0;
     RansackMeasureText(ArgList, edit->m_fontName, edit->m_fontSize, 1,
                        aAbcd, 0, &lineHeight);
     int yOffset = (int)((edit->m_rect.bottom -

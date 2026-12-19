@@ -25,7 +25,7 @@ public:
     virtual void GetCallback() {}                         // slot 1  0x10001680
     virtual int Process(POINT * pt, int a3, int a4, int a5); // slot 2 0x1000A950
     virtual BOOL PointInRect(RECT * a, RECT * b);         // slot 3  0x1000A970
-    virtual int SetActive(int v);                         // slot 4  0x1000A960
+    virtual void SetActive(int v);                         // slot 4  0x1000A960
     virtual void OnEvent() {}                             // slot 5  0x10001680
     virtual int SetSize(int v);                           // slot 6  0x1000A9B0
     virtual BOOL OffsetPosition(int dx, int dy);          // slot 7  0x1000A9C0
@@ -64,10 +64,10 @@ public:
     virtual void GetCallback();                           // slot 1  0x1000AAC0
     virtual int Process(POINT * pt, int a3, int a4, int a5); // slot 2 0x1000ABB0
     virtual BOOL PointInRect(RECT * a, RECT * b);         // slot 3  0x1000ABA0
-    virtual int SetActive(int v);                         // slot 4  0x1000AB70
+    virtual void SetActive(int v);                         // slot 4  0x1000AB70
 
-    int SetState(int state);                              // 0x1000AB00
-    int SetEnabledState(int enabled);                     // 0x1000AB20
+    void SetState(int state);                              // 0x1000AB00
+    void SetEnabledState(int enabled);                     // 0x1000AB20
 
     int    unk_17C;           // +0x17C zeroed by ctor
     RANSACK_NOTIFY m_callback;// +0x180 callback invoked by GetCallback
@@ -83,7 +83,7 @@ class RansackTextPanel : public RansackControl
 {
 public:
     RansackTextPanel();
-    int Setup(int a2, int * rect, const char * fontName, int fontSize,
+    int Setup(int a2, RECT * rect, const char * fontName, int fontSize,
               int a6, int a7, int a8);
     int Layout(int mode, const char * text, int maxWidth);
 
@@ -96,7 +96,7 @@ public:
 
     virtual void GetCallback();                           // slot 1  0x1000B3D0
     virtual int Process(POINT * pt, int a3, int a4, int a5); // slot 2 0x1000B890
-    virtual int SetActive(int v);                         // slot 4  0x1000B520
+    virtual void SetActive(int v);                         // slot 4  0x1000B520
     virtual void OnEvent();                               // slot 5  0x1000B860
 
     dword  m_17C;             // +0x17C

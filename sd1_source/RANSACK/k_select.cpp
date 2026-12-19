@@ -7,14 +7,13 @@ int RansackTransfer::SelectItem(int index)
     if (result < 0)
     {
         m_selectedIndex = index;
-        RANSACK_TRANSFER_ITEM * item = &m_items[index];
-        RenderList();
-        m_editDesc->SetText(item->m_description);
         char Buffer[256];
+        RANSACK_TRANSFER_ITEM * item = &m_items[m_selectedIndex];
+        RenderList();
+        m_editDesc->SetText(m_items[m_selectedIndex].m_description);
         sprintf(Buffer, m_typeFormats[item->m_type],
-                item->m_params[0], item->m_params[1],
-                item->m_params[2], item->m_params[3],
-                item->m_params[4]);
+                item->m_params[0], item->m_params[1], item->m_params[2],
+                item->m_params[3], item->m_params[4]);
         result = m_editChars->SetText(Buffer);
         m_038 = 1;
     }

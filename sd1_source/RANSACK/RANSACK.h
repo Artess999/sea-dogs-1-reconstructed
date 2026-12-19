@@ -93,7 +93,7 @@ public:
     virtual void s70();
     virtual void s71();
     virtual void s72();
-    virtual void v73(dword a, dword b);
+    virtual dword v73(dword a);
     virtual void s74();
     virtual void s75();
     virtual void s76();
@@ -127,7 +127,6 @@ public:
     virtual void s01();
     virtual void s02();
     virtual void s03();
-    virtual void s04();
     virtual void v04(char * name, dword flag);
     virtual void s05();
     virtual void s06();

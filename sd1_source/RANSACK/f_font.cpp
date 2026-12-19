@@ -40,8 +40,7 @@ RansackFont::RansackFont(RANSACK_API * api, RANSACK_API2D *)
 
 RansackFont::~RansackFont()
 {
-    int count = m_tail.fontCount;
-    for (int i = 0; i < count; ++i)
+    for (int i = 0; i < m_tail.fontCount; ++i)
         DeleteObject(m_fonts[i].font);
     m_api2d->v12(m_surface, m_hdc);
     m_api2d->v08(m_surface);

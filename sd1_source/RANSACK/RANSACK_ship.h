@@ -71,6 +71,7 @@ struct RANSACK_GAME_SHIP
     byte unk_0B0[0x1BC - 0x0B0];// +0x0B0 .. +0x1BB
     int m_shipId;               // +0x1BC engine object id
     int unk_1C0;                // +0x1C0
+    int unk_1C4;                // +0x1C4
     int m_1C8;                  // +0x1C8 copied to the prize ship
     byte unk_1CC[0x4D4 - 0x1CC];// +0x1CC .. +0x4D3
     RANSACK_SHIP_BLOCK_4D4 m_stats; // +0x4D4 .. +0x7C3
@@ -224,7 +225,7 @@ public:
     ~RansackShipExchange();
 
     virtual int Create();                       // slot 0  0x10006530
-    virtual int Show();                         // slot 1  0x10006FE0
+    virtual void Show();                         // slot 1  0x10006FE0
     virtual int Activate();                     // slot 2  0x10006FD0
     virtual int Update();                       // slot 4  0x10007640
     virtual int MouseMove(int a2);              // slot 5  0x100076D0
@@ -279,7 +280,7 @@ public:
     byte unk_14070[0x14];                   // +0x14070 .. +0x14083
 };
 
-int __fastcall RansackShipExchangeButtonNotify(RansackButton * button,
+void __fastcall RansackShipExchangeButtonNotify(RansackButton * button,
                                                RansackShipExchange * self); // 0x10007BC0
 int __fastcall RansackShipExchangeEditNotify(RansackTextPanel * edit,
                                              RansackShipExchange * self); // 0x10007F60

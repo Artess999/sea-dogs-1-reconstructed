@@ -69,8 +69,8 @@ dword RansackEntity::Init(void * api)
     dword_1001C044 = sound;
     if (!sound)
         return 0;
-    (reinterpret_cast<RANSACK_SOUND_API_VIEW *>(sound))->v09(1.0f);
-    (reinterpret_cast<RANSACK_SOUND_API_VIEW *>(sound))->v04(aMain, 1);
+    sound->v09(1.0f);
+    sound->v04(aMain, 1);
 
     m_flags = 1;
     dword_1001BE34 = (dword)-1;
@@ -311,7 +311,7 @@ dword RansackEntity::f4(dword, dword b)
     RansackGetCursor(&Point);
     if (!dword_1001C068)
         return 0;
-    if ((reinterpret_cast<RANSACK_API_V73_VIEW *>(dword_1001C038))->v73(b))
+    if (dword_1001C038->v73(b))
         return 0;
     unk_1001A840.UiUpdate();
     dword_1001C040->v05(0, (dword)-2, dword_1001BE34,
@@ -330,7 +330,7 @@ dword RansackEntity::ProcessMessage(MESSAGE * message)
     unk_1001A840.UiNotify((int)message);
     if (head.type == 23)
     {
-        (reinterpret_cast<RANSACK_SOUND_API_VIEW *>(dword_1001C044))->v09(1.0f);
+        dword_1001C044->v09(1.0f);
         dword_1001C038->v77(1, 0);
         dword_1001C048 = 1;
         dword_10018210 = 0;

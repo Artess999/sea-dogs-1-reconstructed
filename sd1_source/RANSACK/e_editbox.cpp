@@ -26,8 +26,8 @@ int RansackEditBox::Setup(int a2, RECT * rc, int a4, int a5, int a6)
     m_scrollPos = 0;
     m_scrollMin = 0;
     m_scrollMax = 0;
-    m_scrollUp = 0;
     m_scrollDown = 0;
+    m_scrollUp = 0;
     m_visible = 1;
     unk_1AC = 0;
     m_dirty = 0;
@@ -35,40 +35,40 @@ int RansackEditBox::Setup(int a2, RECT * rc, int a4, int a5, int a6)
     return 1;
 }
 
-int RansackEditBox::UpdateScrollBar()
+void RansackEditBox::UpdateScrollBar()
 {
+    int range = m_scrollMax - m_scrollMin;
     int start = m_scrollMin;
-    int range = m_scrollMax - start;
     int top = m_rect.top;
-    double v3 = (double)(m_rect.bottom - top);
-    double v4 = (double)range;
-    float v13 = (float)v4;
-    double v5 = (v4 == 0.0) ? 1.0 : (double)v13;
+    float height = (float)(m_rect.bottom - top);
+    float rangeF = (float)range;
+    float denom = (rangeF != 0.0f) ? rangeF : 1.0f;
     int page = m_pageSize;
-    float v14 = (float)page;
-    float v12 = (float)(v3 - 40.0);
-    int thumb = (int)((v3 - 40.0) * (double)v14 / v5);
+    float pageF = (float)page;
+    float avail = height - 40.0f;
+    int thumb = (int)((height - 40.0f) * pageF / denom);
     m_thumbSize = thumb;
     if (m_thumbSize < 0)
         m_thumbSize = 1;
-    if ((double)m_thumbSize > (double)v12)
-        m_thumbSize = (int)v12;
-    double v8 = v3 - (double)m_thumbSize - 40.0;
-    double v9 = (double)v13 - (double)v14;
-    if (v9 == 0.0)
-        v9 = 1.0;
-    int pos = (int)((double)(m_scrollPos - start) * v8 / v9 + (double)top);
+    if ((float)m_thumbSize > avail)
+        m_thumbSize = (int)avail;
+    float track = height - (float)m_thumbSize - 40.0f;
+    float scrollRange = rangeF - pageF;
+    if (scrollRange == 0.0f)
+        scrollRange = 1.0f;
+    int pos = (int)((float)(m_scrollPos - start) * track / scrollRange +
+                    (float)top);
     m_thumbPos = pos;
-    return SetActive(range >= page);
+    SetActive(range >= page);
 }
 
-int RansackEditBox::SetPageSize(int a2)
+void RansackEditBox::SetPageSize(int a2)
 {
     m_pageSize = a2;
-    return UpdateScrollBar();
+    UpdateScrollBar();
 }
 
-int RansackEditBox::SetScrollPos(int a2)
+void RansackEditBox::SetScrollPos(int a2)
 {
     int old = m_scrollPos;
     int min = m_scrollMin;
@@ -78,8 +78,8 @@ int RansackEditBox::SetScrollPos(int a2)
     int max = m_scrollMax;
     if (a2 > max)
         m_scrollPos = max;
-    int page = m_pageSize;
     int range = max - min;
+    int page = m_pageSize;
     if (range >= page)
     {
         int limit = max - page;
@@ -90,10 +90,10 @@ int RansackEditBox::SetScrollPos(int a2)
         m_scrollPos = min;
     if (m_scrollPos != old)
         m_dirty = 1;
-    return UpdateScrollBar();
+    UpdateScrollBar();
 }
 
-int RansackEditBox::SetScrollRange(int a2, int a3, int a4)
+void RansackEditBox::SetScrollRange(int a2, int a3, int a4)
 {
     m_scrollPos = a2;
     m_scrollMin = a3;
@@ -105,7 +105,7 @@ int RansackEditBox::SetScrollRange(int a2, int a3, int a4)
     int page = m_pageSize;
     if (a4 - a3 >= page && m_scrollPos >= a4 - page)
         m_scrollPos = a4 - page;
-    return UpdateScrollBar();
+    UpdateScrollBar();
 }
 
 void RansackEditBox::GetCallback()
@@ -117,7 +117,6 @@ int RansackEditBox::Process(POINT *, int, int, int)
     return 0;
 }
 
-int RansackEditBox::SetActive(int)
+void RansackEditBox::SetActive(int)
 {
-    return 0;
 }

@@ -1,14 +1,13 @@
-# RANSACK.dll — reconstruction notes (pass 2)
+# RANSACK.dll — reconstruction notes (pass 3)
 
 ## Target / build configuration
 
 - Target `RANSACK`, DLL, reference `ref/MODULES/RANSACK.dll`.
 - Toolchain: `SD1_TC=rtm` (reference module objects carry `0x0b/8168`; RTM `c1/c2`).
-- `tools/recon/targets.json` RANSACK cflags (unchanged from pass 1):
+- `tools/recon/targets.json` RANSACK cflags (unchanged from pass 2):
   `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Ow"]`.
-  This keeps reference's non-COMDAT distinct bodies (notably the shared `ret`
-  slots at `0x10001680` and `0x1000a7a0` stay distinct in our build) and uses
-  `/Ob2` inline policy as in the reference. No `/Gy`, `/GF`.
+  This keeps reference's non-COMDAT distinct bodies and uses `/Ob2` inline
+  policy as in the reference. No `/Gy`, `/GF`.
 - Source split for matching reference call/inline shape:
   - `c_control.cpp`: `RansackControl::RansackControl` and `RansackGetCursor`.
   - `b_fill.cpp`: `RansackFillRect` (out-of-line from `RansackLoadLayoutRect`).
@@ -36,84 +35,115 @@ $env:SD1_TC='rtm'
 python tools\reccmp\annotations_lint.py --strict
 python tools\recon\blindspots.py --module RANSACK
 python tools\recon\structure_audit.py --module RANSACK
+.\.venv-reccmp\Scripts\python.exe tools\reccmp\update_html.py RANSACK
 ```
 
 Results:
 
 | Check | Result |
 |---|---|
-| `build_debug_vc6.py` `.text` parity | `0x1568a bytes on both sides` |
-| reccmp Accuracy | **82.88%** (pass 1: 77.49%) |
-| reccmp Progress | **82.88%** (pass 1: 77.49%) |
+| `build_debug_vc6.py` `.text` parity | `0x1565a bytes on both sides` |
+| reccmp Accuracy | **87.81%** (pass 2: 82.88%) |
+| reccmp Progress | **87.81%** (pass 2: 82.88%) |
 | reccmp Implemented | **100.00% (196 / 196)** |
 | `function_count` | 196 (195 FUNCTION markers + automatically paired DLL entry point) |
-| perfect function rows | 66 of 196 (pass 1: 60) |
+| perfect function rows | 108 of 196 (pass 2: 66) |
 | vtables | 10/10, **100% match** (`RansackIdf`, `RansackWindow`, `Entity`, `RansackEntity`, `RansackShipExchange`, `RansackTransfer`, `RansackControl`, `RansackButton`, `RansackTextPanel`, `RansackEditBox`) |
-| datacmp | **692 variables, 0 issues** |
-| verexp | empty (no export mismatches) |
+| datacmp | **711 variables, 0 issues** |
+| verexp | empty (no export mismatches; `nolib ok`, `full ok`) |
 | annotation lint `--strict` | clean |
 | blindspots | inventory 378, annotated 371 at start + 1 interior, documented-unannotated 6, **blind 0 procedures / 0 bytes**, **gap-unexplained 0**, Ghidra 300 same_start / 0 Ghidra-only |
 | structure audit | **0 strong** structure-only starts; module range has only alignment padding plus two 1-byte trailing table bytes documented below |
 
 Build warnings: `g_uifw.cpp(43) C4700 local 'center' used uninitialized` (the
 reference function also has the uninitialized `center` fallback; kept to match
-and documented) and `f_font.cpp(412) C4806` (mirrors reference's
+and documented) and `f_font.cpp(400) C4806` (mirrors reference's
 `((flags2 & 1) == 0) | 4` DrawText flag expression). Neither warning is an error
 or a functional divergence.
 
-## Pass 2 changes (key rebuilt source shapes)
+## Pass 3 changes (rebuilt source shapes and cleanup)
 
-- `RANSACK_UI_MANAGER` functions are now real member functions (`UiAdd`,
-  `UiRemove`, `UiUpdate`, `UiMouseMove`, `UiNotify`, `UiBringToFront`,
-  `UiDispatch`) with `thiscall` ABI matching the reference; loops were reshaped
-  to reload `count`, and window rect queries now copy `RECT rc = w->m_screenRect`.
-  Results: `UiAdd` 92.44%, `UiRemove` 81.19%, `UiUpdate` 96.47%, `UiMouseMove`
-  85.00%, `UiNotify` 100%, `UiBringToFront` 82.61%, `UiDispatch` 61.99%
-  (from 53/42/44/32/76/64/16%).
-- `RANSACK_FLEET_OVERLAY::AddShip` / `RemoveSlot` are member functions matching
-  the reference `thiscall` ABI; `RansackFleetAddShip`/`RansackFleetRemoveSlot`
-  free-function prototypes were removed. `AddShip` 58.91%, `RemoveSlot` 62.07%.
-- `RansackButton::Setup` now takes `RECT *` and assigns `m_rect = *rect`;
-  66.67% (from 22.22%; remaining diff is the compiler's load/store schedule for
-  the four trailing scalar fields).
-- `RansackFindShipIndex` is `__fastcall` (argument in ECX) matching the
-  reference; now 100%.
-- The transfer notify callbacks use reference-style loop-bound locals and
-  single-precision float constants (`0.5f`, `0.05f`) and no extra pointer
-  temporaries: `RansackTransferEditNotify` 87.04% (from 43.84%),
-  `RansackTransferShipDescNotify` 93.14% (from 44.23%), and
-  `RansackTransferShopDescNotify` 67.32% (from 36.89%).
-- `RansackTransfer::SelectItem` moved to its own TU and keeps the item pointer
-  across `RenderList`; `RansackTransferListNotify` is back to 100% (it had
-  been inlined accidentally).
-- `Ransack2D::ProcessEvent` was reshaped to use direct `m_widgets[...]` /
-  `m_active` expressions and the reference do/while event loop: 31.42%
-  (from 19.29%).
-- `Ransack2D::Ransack2D` (100%), `Ransack2D::~Ransack2D` (100%),
-  `RansackWindowButtonNotify` (60.44%, from 24.71%),
-  `RansackLoadImage` (91.41%, from 48.06%),
-  `RansackBlitBackground` (74.23%, from 36.56%),
-  `RansackCreateImage` (94.29%),
-  `RansackFindToken` (42.21%), `RansackSplitToken` (45.36%),
-  `RansackSyncLayoutRect` (91.30%, from 28.26%),
-  `RansackEditBox::SetScrollPos` (84.21%, from 30.77%),
-  `RansackWindow::OpenDialog` (86.87%),
-  `RansackWindowEditNotify` (86.67%),
-  `RansackTransfer::Render` (35.47%).
-- `RansackFont::MeasureFont` and `MeasureText` now index the contiguous glyph
-  table directly (`glyphs[c].cx`, c is unsigned char); the header documents
-  that glyphs 251..255 of entry N live in the 0x3C-byte header of entry N+1.
-  Both rows are 100%.
-- `RansackTransferButtonNotify` case 0/5 now returns the result of
-  `RansackSwitchScreen(15)` rather than the initial `button->m_20` (reference
-  `result` is overwritten by the call); case 8/10/9/11 loops decrement the local
-  `dragStep` directly. Row 44.62%.
-- Style fixes: removed the `RANSACK_EVENT_OF` C-style cast/field macro and
-  replaced it with the typed inline `RansackEventOf(RANSACK_DISPATCH *)` helper
-  (same `RANSACK_EVENT_FN` call signature); converted many C-style pointer casts
-  to `reinterpret_cast` in the touched implementation files. Legacy callback
-  slots still take `int` function addresses (`(int)Ransack...`) as in the
-  surrounding module code.
+- `RansackTextPanel::Setup`: reordered field assignments to the reference
+  store order and removed the redundant `m_measuredHeight = 0` before
+  `RansackMeasureText` (the call writes it). **100%** (pass 2: 80.81%).
+- `RansackTransfer::SelectItem`: kept the item index in `m_selectedIndex`,
+  formed the item pointer from `m_items[m_selectedIndex]` across `RenderList`,
+  and used the indexed item for the description string. **100%** (pass 2:
+  21.98%).
+- `RansackPath::RansackPath`: removed the stale `word_10019B10` data marker so
+  the `"\\"` string literal pairs with the reference string constant. **100%**
+  (pass 2: 98.86%).
+- `RansackTransfer::Render`: removed the unnecessary local `fontSize` to free
+  EBP. **61.59%** (pass 2: 35.47%).
+- `RansackTransfer::Show`: inlined the global/overlay accesses and removed the
+  extra local aliases. **97.40%** (pass 2: 60.94%).
+- `RansackTransfer::UpdateRow`: removed the `panel` local alias and accesses
+  `m_editShipTovars` directly. **60.14%** (pass 2: 41.01%).
+- `RansackShipExchangeButtonNotify`: changed to a `void` callback, reordered
+  the switch cases, and fixed the `RANSACK_GAME_SHIP` layout field (`unk_1C4`)
+  used by ship exchange stats. **51.40%** (pass 2: 21.21%).
+- `RansackShipExchange::SwapShips`: inlined the globals and reference order.
+  **66.54%** (pass 2: 35.03%).
+- `RansackWindow::Input`: structured switch rewrite with direct slot accesses.
+  **85.07%** (pass 2: 60.87%).
+- `RansackTransfer::MouseMove`: reference-shaped enabled-state conditionals;
+  **100%** (pass 2: 67.33%).
+- `RansackTransfer::Update` / `AdjustItem` / `RenderList`: restored the best
+  source shapes after operand-order experiments; **82.82%** / **78.02%** /
+  **52.76%** (pass 2: 46.62% / 68.64% / 52.76%).
+- `RansackSplitToken`: rewrote the token scan with the reference `strlen` /
+  remaining-count loop; **76.00%** (pass 2: 45.36%).
+- `RansackFindToken`: replaced every `goto`/`LABEL_*` with structured loops
+  while keeping the reference match behaviour; **50.00%** (pass 2: 42.21%).
+- `RansackEditBox::UpdateScrollBar`: restored single-precision float
+  arithmetic (`height`, `range`, `page`, scroll range), matching the reference
+  x87 dword operations. **82.93%** (pass 2: 73.05%).
+- `RansackCreateTextBox`: corrected `offset` and position arithmetic from
+  double to float, matching the reference dword x87 sequence. **60.50%**
+  (pass 2: 56.00%).
+- `RANSACK_GAME_SHIP` gained the missing `unk_1C4` field, fixing the 4-byte
+  shift for `m_stats`, `m_block7C4`, `m_block7EC`, `m_1C8`, and `m_prizeShip`;
+  this fixed `RansackShipExchange::Show` and improved swap/notify code.
+- Added an inline `RansackWindowBase()` constructor and removed duplicate
+  base-field initialization from derived constructors; this fixed the derived
+  vtable-store placement.
+- Return types changed to `void` where the reference leaves no return
+  materialization and callers ignore/do not use a valid result: `RansackBlit*`,
+  `RansackReadFile`, `RansackPath::ResolveKey`, `RansackLoadLayoutRect`,
+  `RansackShipExchangeButtonNotify`, `RansackWindowBase/Window/ShipExchange/
+  Transfer::Show`, `SetActive` virtuals, `RansackButton::SetState/
+  SetEnabledState`, and various `RansackEditBox` scroll methods. Catalogue
+  symbol names were updated to the resulting PDB decorated names.
+- `RansackTextPanel::SetText(char *)` / `SetText(int)` remain `int` because
+  callers use the returned result; the extra `xor eax, eax` remains a known
+  residue.
+- Removed the unnecessary `RANSACK_SOUND_API_VIEW` / `RANSACK_API_V73_VIEW`
+  overlays; typed the base interfaces (`RANSACK_SOUND_API::v04/v09`,
+  `RANSACK_API::v73`) instead. Vtable rows stayed 100%.
+- Replaced the `RANSACK_EVENT_OF` cast macro with the typed inline
+  `RansackEventOf(RANSACK_DISPATCH *)` helper and converted touched C-style
+  pointer casts to `reinterpret_cast` where appropriate.
+- Fixed annotation global array declarations (removed whitespace before `[]`)
+  so reccmp resolves the reference global offsets correctly; datacmp now sees
+  711 variables with 0 issues.
+- Additional rows brought to **100.00%** in pass 3:
+  `RansackWindow::OpenDialog`, `RansackCreateImage`, `RansackFileExists`,
+  `RansackLoadLayoutRect`, `RansackSyncLayoutRect`,
+  `RansackShipExchangeSwapCallback`, `RansackScaleRect`,
+  `RansackFindShipIndex`, `RansackWorld::FindShip`, `RansackWorld::LoadSkills`,
+  `RansackWorld::LoadIslands`, `RansackBlit/BlitImage/BlitRect/
+  BlitRectOffset/BlitScaled/BlitRects`, `RansackReadFile`,
+  `RansackTextPanel::Process`, `RansackPath::ResolveKey`, `Ransack2D::Reset`,
+  `Ransack2D::SetModal`, `RansackShipExchange::Input`,
+  `RansackShipExchange::Show`, `RansackShipExchange::UpdateShipDisplay`,
+  `RansackWindow::~RansackWindow`, `RansackTransfer::~RansackTransfer`,
+  `RansackWindow/RansackShipExchange/RansackTransfer` constructors,
+  `RansackTextPanel::Setup`, `RansackTransfer::MouseMove`.
+  Near-100 rows improved but still below 100 include
+  `RansackTextPanel::GetCallback` (97.25), `RansackEditBox::Setup` (94.29),
+  `RansackTransfer::Show` (97.40).
+- Style: no `goto` or `LABEL_*` remains in module source; legacy callback
+  slots still take `int` function addresses as in surrounding module code.
 
 ## Inventory classification note
 
@@ -124,11 +154,11 @@ inside IDA's merged vtable range at `0x10017140`; only `CreateEntity` gets the
 - `0x10001000 .. 0x1000f180`: 200 inventory bodies (all game code; the first
   CRT body is `??3@YAXPAX@Z` at `0x1000f180`).
 - `0x1000f180 ..`: 178 CRT/library procedures (all marked `LIBRARY` in the
-  catalogue with their reference names; the DLL entry point
-  `0x1000f9bd` is deliberately left as an automatic reccmp pair and
-  documented in the catalogue as `UNCOVERED`).
-The tools were not modified. All 200 module-range inventory bodies are either
-marked `FUNCTION` or documented as non-bodies below.
+  catalogue with their reference names; the DLL entry point `0x1000f9bd` is
+  deliberately left as an automatic reccmp pair and documented in the
+  catalogue as `UNCOVERED`).
+All 200 module-range inventory bodies are either marked `FUNCTION` or
+documented as non-bodies below.
 
 ## Non-body / artefact addresses in the module range
 
@@ -155,219 +185,196 @@ marked `FUNCTION` or documented as non-bodies below.
   `0x1000b80d` (3 bytes, padding), `0x1000b82b` (1 byte, unclassified table
   high byte).
 - `structure_only_strong: []`; weak/outside-IDA candidates are only the four
-  switch-table starts listed above plus two CRT-region starts
-  (`0x100116fe`, `0x100142eb`), none strong.
+  switch-table starts plus two CRT-region starts (`0x100116fe`, `0x100142eb`),
+  none strong.
 - Whole-binary residue (`unexplained_bytes 3044`, `unclassified 40B/9s`) is
   almost entirely CRT fallthrough/padding spans after the module range; the
-  tool's single `code` span is `0x10015835` in the CRT/library region, not
-  module code.
+  single `code` span is `0x10015835` in the CRT/library region, not module code.
 
-## Remaining residues (pass 2)
+## Remaining residues (pass 3)
 
-All 196 reccmp function rows are implemented and paired; `Implemented` is
-196/196. The remaining Accuracy gap is instruction-level codegen in function
-bodies. 66 rows are perfect; the remaining 130 are listed below (sorted worst
-first). No row is missing a body; the differences checked are block layout,
-register allocation, stack-frame/temporary layout, local variable/struct-copy
-shape, float/double promotion choices, or symbol naming for shared empty/virtual
+All 196 reccmp rows are implemented and paired; `Implemented` is 196/196.
+The remaining Accuracy gap is instruction-level codegen in function bodies.
+108 rows are perfect; the remaining 88 are listed below (sorted worst first).
+No row is missing a body; checked differences are block layout, register
+allocation, stack-frame/temporary layout, local variable/struct-copy shape,
+float/double promotion choices, or symbol naming for shared empty/virtual
 slots. Largest remaining causes:
 
-- `RansackShipExchangeButtonNotify` 21.21%: all switch cases and guard paths
-  present; compiler uses a 12-byte spill frame and different register roles
-  (self/dragStep/clicked) versus reference's single 4-byte frame; case 6 locals
-  (`host`, `ids`, `prize`, `component`, `targetId`) spill differently. Still no
-  missing calls or branches.
-- `RansackTransfer::SelectItem` 21.98%: reference uses ESI for `this` and EDI
-  for the item pointer; our compiler swaps those callee-saved roles.
-- `RansackFont::BlendSurfaces` 31.18%: reference uses an EBP frame (x87 blend
-  loop with `RECT info` and register-heavy inner loop); our compiler emits a
-  frame-pointer-free body and different stack temporaries. Logic verified
-  against the reference asm.
-- `Ransack2D::ProcessEvent` 31.42%: same do/while event switch and call paths
-  as reference; still a register/stack-slot allocation residue in the long
-  event dispatch (EDI vs EBP for zero/state, temporary lifetimes).
-- `RansackLoadImageVariant` 32.61%: reference compiler emits redundant
-  non-null checks around the stack buffer/`byte_10019C38` and uses a different
-  copy loop (pointer-difference register). Kept the clean null-safe source
-  version and documented the residue rather than adding fake conditions.
-- `RansackClipScreenRects` 44.76% / `RansackClipRects` 49.62%: x87 intermediate
-  placement and large stack-temporary layout; the 4 clip branches and float/
-  double ratios are implemented. `RansackLoadImage` 91.41%, `CreateImage` 94.29%
-  differ only in the cache-hit/new-image register flow.
-- `RansackTransferButtonNotify` 44.62%: button vs transfer parameter register
-  roles are swapped by the allocator; case 0/5 return-value bug fixed, float
-  weight loops use single-precision `0.05f`, and both scroll loops mutate
-  `dragStep` directly. Remaining diff is register/block layout.
-- `RansackTransfer::Render` 35.47%, `UpdateRow` 41.01%, `Update` 46.62%: render
-  and item-update loops are implemented; difference is local/register layout
-  and inline string copies. `RansackTransfer::MouseMove` 67.33%.
-- `RansackTextPanel::Layout` 38.64% and `RansackFindToken` 42.21% /
-  `RansackSplitToken` 45.36%: word-wrap/scan loops match the reference
-  pseudocode; the remaining diff is local-variable/register allocation and
-  loop layout around `line[]`/token pointers.
-- `RansackWindow::Input` 60.87%, `RansackWindowButtonNotify` 60.44%,
-  `RansackWindow::~RansackWindow` 61.90%: switch/block layout and callee-saved
+- `Ransack2D::ProcessEvent` 31.42%: same event switch and call paths; long
+  dispatch still differs in branch tree layout and register/stack allocation.
+- `RansackFont::BlendSurfaces` 32.13%: reference uses an EBP frame with x87
+  blend temporaries; our compiler emits a frame-pointer-free body and different
+  stack temporaries. Logic verified against reference asm.
+- `RansackTextPanel::Layout` 38.64%: word-wrap scan/line state matches the
+  reference pseudocode; local/stack/register allocation around `line[]` differs.
+- `Ransack2D::AttachEditBoxButtons` 42.74%: reference keeps `this` in ESI and
+  the new button in EDI; our compiler swaps them. The callback pointer is the
+  folded empty `GetCallback` address; no missing handler/body.
+- `RansackTransferButtonNotify` 44.62%: button/transfer parameter register
+  roles are swapped by the allocator; case 0/5 return-value, float weight loop,
+  and both scroll loops match reference behavior. Remaining diff is
+  register/block layout.
+- `RansackClipScreenRects` 44.76% / `RansackClipRects` 49.62%: x87
+  intermediate placement and stack-temporary layout; all four clip branches and
+  float/double ratios are implemented.
+- `RansackDrawTextBlock` 45.26%: text layout loop is present; local/register
+  allocation and string-copy schedule differ.
+- `RansackSwitchScreen` 50.00%: differs by one `xor eax,eax` (`return 0` versus
+  the reference's undefined-EAX fallthrough) and register order for the tail
+  virtual call.
+- `RansackFindToken` 50.00%: goto-free structured rewrite; reference uses
+  stored loop counters/`tokenBase` on a 12-byte frame while our version keeps
+  extra state on a 16-byte frame.
+- `RansackEntity::Realize` 50.30%: large body with many locals; all paths and
+  calls present, remaining diff is stack-frame/local layout and register order.
+- `RansackLoadImageVariant` 50.47%: reference emits redundant non-null checks
+  around the stack buffer/delimiter and a pointer-difference copy loop; kept
+  the clean null-safe source shape.
+- `RansackShipExchangeButtonNotify` 51.40%: all switch cases and guards present;
+  compiler swaps self/dragStep/clicked register roles and uses an 8-byte spill
+  frame versus the reference's 4-byte frame; case 6 locals spill differently.
+- `RansackTransfer::RenderList` 52.76%: reference keeps row/top values in
+  ebx/ecx and uses a 0x3c frame; our version has extra temporaries and a 0x40
+  frame. No missing calls or branches.
+- `RansackPath::ResolveTemplate` 58.06% / `ResolveApp` 59.46%: token expansion
+  and recursive app substitution are implemented; loop/register shapes around
+  the local 4 KiB buffers differ (and `ResolveApp` uses the global `@` string).
+- `RANSACK_FLEET_OVERLAY::AddShip` 58.91% / `RemoveSlot` 62.07%: pointer-loop
+  variants were tested and reverted (they scored lower); current indexed loops
+  keep the reference behavior but the compiler hoists the first array element.
+- `RansackTransfer::UpdateRow` 60.14%: row update and text measure/blit calls
+  present; stack-frame/local layout differs.
+- `RansackWindowButtonNotify` 60.44%: switch/dispatch layout and callee-saved
   register assignment residues.
-- `RansackButton::SetState` 40.00%, `SetEnabledState` 50.00%, `SetActive`
-  72.73%, `RansackTextPanel::SetActive` 43.48%: the shared `ret` virtual slot
-  is declared `void` to match `0x10001680`; reference callers leave EAX from the
-  void callback / do not materialize an explicit return value. `RansackButton::Setup`
-  66.67% differs only in store scheduling of the trailing scalar fields.
-- `$CRT_CPP_Initializer(2)` 50.00%, `RansackFont::~RansackFont` 62.07%,
-  `RansackEntity::~RansackEntity` 91.80%: reference names the folded shared
-  `ret`/`nullsub_1` at `0x1000a7a0`; our build keeps distinct `ret` symbols
-  because `/Gy` COMDAT folding is off. `RansackSwitchScreen` 50.00% differs by
-  one `xor eax,eax` (`return 0` vs reference's undefined-EAX fallthrough) and
-  register order for the tail virtual call.
-- `RansackEntity::Realize` 49.70%, `RansackShipExchange::SwapShips` 35.03%,
-  `RansackTransfer::Update` 46.62%: large bodies with many locals; all paths and
-  calls are present, remaining diff is stack-frame/local layout and register
-  allocation.
-- `Ransack2D::AttachEditBoxButtons` 42.23%: the button `Setup` callback argument
-  is a no-op function pointer in the reference (`offset nullsub_1`, mapped to
-  our `RansackEditBox::GetCallback` address) while our source keeps the safer
-  null/skip checks and separate `up`/`down` locals; loop/register layout also
-  differs. No missing handler or body.
-- `RansackDrawTextBlock` 45.26%, `RansackCreateTextBox` 56.00%,
-  `RansackFleetOverlay::AddShip` 58.91%, `RemoveSlot` 62.07%,
-  `RansackPath::ResolveTemplate` 58.06%, `ResolveApp` 59.01%,
-  `RansackTransfer::Show` 60.94% (partly stack-frame size), and the rest of the
-  table are source-shape/register/temporary residues verified against the
-  reference asm; none is an unimplemented body or missing call.
+- `RansackCreateTextBox` 60.50%: float arithmetic now matches; remaining diff
+  is argument/temporary register order and stack local scheduling.
+- `RansackTransfer::Render` 61.59%: text drawing loop implemented; local and
+  x87 temporaries differ.
+- `RANSACK_UI_MANAGER::UiDispatch` 61.99% / `RANSACK_UI_MANAGER` constructor
+  62.50% / `UiRemove` 81.19% / `UiBringToFront` 82.61% / `UiMouseMove` 85.00% /
+  `UiUpdate` 96.47%: tiled UI manager paths match; remaining diffs are loop
+  register allocation and branch layout.
+- `RansackEntity::ProcessMessage` 63.22%, `RansackShipExchange::Create` 64.56%,
+  `RansackTransfer::Create` 65.44%, `RansackButton::Process` 66.44%,
+  `RansackShipExchange::SwapShips` 66.54%, `RansackButton::Setup` 66.67%,
+  `RansackDrawText` 66.77%, `RansackTransferShopDescNotify` 67.32%: body logic
+  verified; remaining diff is register/temporary scheduling.
+- `RansackPath` getters `GetIntList` 69.57%, `GetKeyInto` 71.04%,
+  `GetRectKey` 72.20%, `ReadKey` 79.60%, `GetKey` 82.08%: loop counter hoisting
+  and call-order experiments are at their best observed shapes; remaining diff
+  is register/stack order.
+- `RansackEditBox::SetScrollPos` 84.21%, `Reset` 90.91%: `SetScrollPos` has the
+  range/page register swap; `Reset` misses one vtable-store instruction.
+- `RansackFont` destructor 77.78% and `RansackEntity` destructor 91.80%: the
+  reference calls the empty `RansackPath` destructor folded to shared
+  `nullsub_1`; our build keeps the call symbol/empty body distinct.
+- `__DllMainCRTStartup@12` 97.26%: paired CRT entry, two `__pRawDllMain`
+  operand-name mismatches; left as the automatic CRT entry row.
+- `RansackTextPanel::SetText(char *)` 98.88% / `SetText(int)` 99.17%: extra
+  `xor eax, eax` on the return path versus reference's fallthrough return.
+- `RansackIdf::FindRecord` 99.10%, `RansackParseFormat` 99.69%: single
+  instruction-order / store-order residues.
+- Remaining sub-75 rows (`RansackTextPanel::InputChar` 76.19%,
+  `RansackShipExchange::UpdateShipInfo` 76.26%, `RansackWorld::LoadItems`
+  76.52%, `RansackEntity::f4` 77.33%, `RansackTransfer::AdjustItem` 78.02%,
+  `RansackControl::SetSize` 80.00%, `RansackEntity::Init` 81.22%,
+  `RansackWorld::LoadCannons` 82.76%, `RansackTransfer::Update` 82.82%,
+  `RansackCreateText` 83.33%, `RansackWindow::Create` 75.46%,
+  `Ransack2D::CreateButton` 75.93%, etc.) are verified source-shape/register
+  residues; none is an unimplemented body or missing call.
 
 <details>
-<summary>All 130 rows below 100% matching (final pass 2 report)</summary>
+<summary>All 88 rows below 100% matching (final pass 3 report)</summary>
 
 | Matching | Address | Function |
 |---:|---|---|
-| 21.21% | 0x10007bc0 | RansackShipExchangeButtonNotify |
-| 21.98% | 0x1000a7b0 | RansackTransfer::SelectItem |
-| 31.18% | 0x1000d090 | RansackFont::BlendSurfaces |
 | 31.42% | 0x1000cc50 | Ransack2D::ProcessEvent |
-| 32.61% | 0x1000e250 | RansackLoadImageVariant |
-| 35.03% | 0x10007800 | RansackShipExchange::SwapShips |
-| 35.47% | 0x100093e0 | RansackTransfer::Render |
+| 32.13% | 0x1000d090 | RansackFont::BlendSurfaces |
 | 38.64% | 0x1000b090 | RansackTextPanel::Layout |
-| 40.00% | 0x1000ab00 | RansackButton::SetState |
-| 41.01% | 0x10009610 | RansackTransfer::UpdateRow |
-| 42.21% | 0x1000ba60 | RansackFindToken |
-| 42.23% | 0x1000c9b0 | Ransack2D::AttachEditBoxButtons |
-| 43.48% | 0x1000b520 | RansackTextPanel::SetActive |
+| 42.74% | 0x1000c9b0 | Ransack2D::AttachEditBoxButtons |
 | 44.62% | 0x1000a170 | RansackTransferButtonNotify |
 | 44.76% | 0x1000e630 | RansackClipScreenRects |
 | 45.26% | 0x10004610 | RansackDrawTextBlock |
-| 45.36% | 0x1000e5d0 | RansackSplitToken |
-| 46.62% | 0x100090e0 | RansackTransfer::Update |
 | 49.62% | 0x1000e780 | RansackClipRects |
-| 49.70% | 0x10002ba0 | RansackEntity::Realize |
 | 50.00% | 0x10002330 | $CRT_CPP_Initializer(2) |
 | 50.00% | 0x10002b70 | RansackSwitchScreen |
-| 50.00% | 0x1000ab20 | RansackButton::SetEnabledState |
+| 50.00% | 0x1000ba60 | RansackFindToken |
+| 50.30% | 0x10002ba0 | RansackEntity::Realize |
+| 50.47% | 0x1000e250 | RansackLoadImageVariant |
+| 51.40% | 0x10007bc0 | RansackShipExchangeButtonNotify |
 | 52.76% | 0x100097d0 | RansackTransfer::RenderList |
-| 56.00% | 0x100049e0 | RansackCreateTextBox |
 | 58.06% | 0x1000bc00 | RansackPath::ResolveTemplate |
 | 58.91% | 0x100021c0 | RANSACK_FLEET_OVERLAY::AddShip |
-| 59.01% | 0x1000bdb0 | RansackPath::ResolveApp |
+| 59.46% | 0x1000bdb0 | RansackPath::ResolveApp |
+| 60.14% | 0x10009610 | RansackTransfer::UpdateRow |
 | 60.44% | 0x10001ef0 | RansackWindowButtonNotify |
-| 60.87% | 0x10001a10 | RansackWindow::Input |
-| 60.94% | 0x10008df0 | RansackTransfer::Show |
-| 61.90% | 0x10001690 | RansackWindow::~RansackWindow |
+| 60.50% | 0x100049e0 | RansackCreateTextBox |
+| 61.59% | 0x100093e0 | RansackTransfer::Render |
 | 61.99% | 0x1000ef50 | RANSACK_UI_MANAGER::UiDispatch |
 | 62.07% | 0x10002280 | RANSACK_FLEET_OVERLAY::RemoveSlot |
-| 62.07% | 0x1000d560 | RansackFont::~RansackFont |
 | 62.50% | 0x1000ebd0 | RANSACK_UI_MANAGER::RANSACK_UI_MANAGER |
 | 63.22% | 0x10002e50 | RansackEntity::ProcessMessage |
-| 64.43% | 0x10006530 | RansackShipExchange::Create |
-| 65.33% | 0x10008160 | RansackTransfer::Create |
+| 64.56% | 0x10006530 | RansackShipExchange::Create |
+| 65.44% | 0x10008160 | RansackTransfer::Create |
 | 66.44% | 0x1000abb0 | RansackButton::Process |
+| 66.54% | 0x10007800 | RansackShipExchange::SwapShips |
 | 66.67% | 0x1000aa70 | RansackButton::Setup |
-| 66.67% | 0x1000dea0 | RansackEditBox::SetActive |
 | 66.77% | 0x1000d840 | RansackDrawText |
 | 67.32% | 0x1000a660 | RansackTransferShopDescNotify |
-| 67.33% | 0x10009b00 | RansackTransfer::MouseMove |
-| 67.72% | 0x1000c550 | RansackPath::GetIntList |
 | 68.51% | 0x1000b640 | RansackTextPanel::HandleKey |
-| 68.64% | 0x10009dc0 | RansackTransfer::AdjustItem |
-| 68.92% | 0x1000d470 | RansackFont::RansackFont |
 | 69.57% | 0x1000a8c0 | RansackControl::RansackControl |
+| 69.57% | 0x1000c550 | RansackPath::GetIntList |
 | 69.57% | 0x1000d330 | RansackFont::ClipBlit |
 | 69.78% | 0x1000d5e0 | RansackFont::GetFont |
-| 70.50% | 0x1000c3b0 | RansackPath::GetRectKey |
-| 72.73% | 0x1000ab70 | RansackButton::SetActive |
-| 73.05% | 0x1000deb0 | RansackEditBox::UpdateScrollBar |
+| 70.27% | 0x1000d470 | RansackFont::RansackFont |
+| 71.04% | 0x1000c250 | RansackPath::GetKeyInto |
+| 72.20% | 0x1000c3b0 | RansackPath::GetRectKey |
 | 73.13% | 0x10009c20 | RansackTransfer::Input |
 | 74.01% | 0x10002fb0 | RansackLayoutPositions |
 | 74.23% | 0x1000e160 | RansackBlitBackground |
-| 74.73% | 0x100016d0 | RansackWindow::Create |
-| 75.00% | 0x10008120 | RansackTransfer::~RansackTransfer |
 | 75.25% | 0x10003970 | RansackParseFormatEx |
-| 75.49% | 0x10007100 | RansackShipExchange::UpdateShipInfo |
+| 75.46% | 0x100016d0 | RansackWindow::Create |
 | 75.93% | 0x1000c7d0 | Ransack2D::CreateButton |
+| 76.00% | 0x1000e5d0 | RansackSplitToken |
 | 76.19% | 0x1000b540 | RansackTextPanel::InputChar |
-| 76.24% | 0x1000c020 | RansackPath::ReadKey |
+| 76.26% | 0x10007100 | RansackShipExchange::UpdateShipInfo |
 | 76.52% | 0x10005cf0 | RansackWorld::LoadItems |
-| 77.25% | 0x10002410 | RansackEntity::Init |
 | 77.33% | 0x10002dd0 | RansackEntity::f4 |
-| 77.52% | 0x1000c250 | RansackPath::GetKeyInto |
-| 78.87% | 0x1000c130 | RansackPath::GetKey |
-| 80.00% | 0x100080b0 | RansackShipExchangeSwapCallback |
+| 77.78% | 0x1000d560 | RansackFont::~RansackFont |
+| 78.02% | 0x10009dc0 | RansackTransfer::AdjustItem |
+| 79.60% | 0x1000c020 | RansackPath::ReadKey |
 | 80.00% | 0x1000a9b0 | RansackControl::SetSize |
-| 80.00% | 0x1000e130 | RansackFileExists |
-| 80.18% | 0x1000b3d0 | RansackTextPanel::GetCallback |
-| 80.81% | 0x1000af40 | RansackTextPanel::Setup |
 | 81.19% | 0x1000ec70 | RANSACK_UI_MANAGER::UiRemove |
-| 81.82% | 0x1000bd80 | RansackPath::ResolveKey |
-| 81.97% | 0x1000eb90 | RansackBlitRects |
+| 81.22% | 0x10002410 | RansackEntity::Init |
+| 82.08% | 0x1000c130 | RansackPath::GetKey |
 | 82.61% | 0x1000eee0 | RANSACK_UI_MANAGER::UiBringToFront |
 | 82.76% | 0x10005490 | RansackWorld::LoadCannons |
-| 82.96% | 0x100035f0 | RansackCreateText |
-| 83.33% | 0x10002a80 | RansackLoadLayoutRect |
-| 83.33% | 0x10006fe0 | RansackShipExchange::Show |
+| 82.82% | 0x100090e0 | RansackTransfer::Update |
+| 82.93% | 0x1000deb0 | RansackEditBox::UpdateScrollBar |
+| 83.33% | 0x100035f0 | RansackCreateText |
 | 84.21% | 0x1000dff0 | RansackEditBox::SetScrollPos |
-| 84.89% | 0x10003e40 | RansackCreateButton |
 | 85.00% | 0x1000edd0 | RANSACK_UI_MANAGER::UiMouseMove |
+| 85.07% | 0x10001a10 | RansackWindow::Input |
+| 85.47% | 0x10003e40 | RansackCreateButton |
 | 86.67% | 0x10002010 | RansackWindowEditNotify |
 | 87.04% | 0x1000a3d0 | RansackTransferEditNotify |
-| 87.37% | 0x10001be0 | RansackWindow::OpenDialog |
-| 87.50% | 0x1000e0e0 | RansackRegisterApi2D |
-| 90.00% | 0x1000e1f0 | RansackScaleRect |
-| 90.32% | 0x10006ef0 | RansackShipExchange::UpdateShipDisplay |
 | 90.32% | 0x10007f60 | RansackShipExchangeEditNotify |
 | 90.91% | 0x1000ddd0 | RansackEditBox::Reset |
-| 91.30% | 0x10002980 | RansackSyncLayoutRect |
-| 91.41% | 0x1000e430 | RansackLoadImage |
-| 91.43% | 0x10004c80 | RansackFindShipIndex |
-| 91.43% | 0x1000de10 | RansackEditBox::Setup |
-| 91.67% | 0x1000e350 | RansackCreateSurface |
+| 91.53% | 0x1000ebf0 | RANSACK_UI_MANAGER::UiAdd |
 | 91.80% | 0x10002340 | RansackEntity::~RansackEntity |
-| 92.44% | 0x1000ebf0 | RANSACK_UI_MANAGER::UiAdd |
 | 93.14% | 0x1000a520 | RansackTransferShipDescNotify |
-| 93.75% | 0x100064c0 | RansackShipExchange::RansackShipExchange |
-| 94.12% | 0x10001610 | RansackWindow::RansackWindow |
-| 94.29% | 0x1000e380 | RansackCreateImage |
+| 93.75% | 0x1000e430 | RansackLoadImage |
+| 94.29% | 0x1000de10 | RansackEditBox::Setup |
 | 94.34% | 0x1000c910 | Ransack2D::CreateEditBox |
 | 94.44% | 0x10001140 | RansackIdf::Open |
-| 94.59% | 0x10005e60 | RansackWorld::FindShip |
 | 94.64% | 0x1000c870 | Ransack2D::CreateTextPanel |
-| 94.74% | 0x100080c0 | RansackTransfer::RansackTransfer |
-| 96.42% | 0x10005ec0 | RansackWorld::LoadSkills |
 | 96.47% | 0x1000ecf0 | RANSACK_UI_MANAGER::UiUpdate |
-| 96.67% | 0x1000e2f0 | RansackReleaseSurfaces |
-| 96.77% | 0x100077a0 | RansackShipExchange::Input |
-| 97.14% | 0x1000cb30 | Ransack2D::Reset |
+| 97.25% | 0x1000b3d0 | RansackTextPanel::GetCallback |
 | 97.26% | 0x1000f9bd | __DllMainCRTStartup@12 |
-| 97.46% | 0x10006100 | RansackWorld::LoadIslands |
-| 98.41% | 0x1000cb90 | Ransack2D::SetModal |
-| 98.63% | 0x1000e580 | RansackReadFile |
-| 98.63% | 0x1000ea20 | RansackBlitRect |
-| 98.82% | 0x1000ea80 | RansackBlitRectOffset |
-| 98.86% | 0x1000bb20 | RansackPath::RansackPath |
+| 97.40% | 0x10008df0 | RansackTransfer::Show |
 | 98.88% | 0x1000b280 | RansackTextPanel::SetText(char *) |
-| 98.95% | 0x1000e900 | RansackBlit |
-| 98.99% | 0x1000e990 | RansackBlitImage |
-| 99.08% | 0x1000eaf0 | RansackBlitScaled |
 | 99.10% | 0x10001520 | RansackIdf::FindRecord |
 | 99.17% | 0x1000b300 | RansackTextPanel::SetText(int) |
-| 99.29% | 0x1000b890 | RansackTextPanel::Process |
-| 99.37% | 0x100031e0 | RansackParseFormat |
+| 99.69% | 0x100031e0 | RansackParseFormat |
 </details>

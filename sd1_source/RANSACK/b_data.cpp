@@ -193,10 +193,10 @@ int RansackWorld::LoadItems()
 
 int RansackWorld::LoadSkills()
 {
+    int index = 0;
     if (!m_idf.Open(aResourceWorlds_6))
         return 0;
     m_skillCount = 0;
-    int index = 0;
     while (1)
     {
         const char * name = m_idf.GetField(index, aName_6);
@@ -220,10 +220,10 @@ int RansackWorld::LoadSkills()
 
 int RansackWorld::LoadIslands()
 {
+    int index = 0;
     if (!m_idf.Open(aResourceWorlds_7))
         return 0;
     m_islandCount = 0;
-    int index = 0;
     while (1)
     {
         const char * name = m_idf.GetField(index, aName_7);
@@ -254,8 +254,6 @@ int RansackWorld::FindShip(const char * filename)
 {
     if (!filename)
         return -1;
-    if (m_shipCount <= 0)
-        return -1;
     for (int i = 0; i < m_shipCount; ++i)
     {
         if (!_strcmpi(m_ships[i].filename, filename))
@@ -285,8 +283,6 @@ void RansackWorld::CheckAll()
 int __fastcall RansackFindShipIndex(const void * shipObject)
 {
     if (!shipObject)
-        return -1;
-    if (dword_1001A894->m_shipCount <= 0)
         return -1;
     const RANSACK_SHIP_MODEL_REF * ship =
         reinterpret_cast<const RANSACK_SHIP_MODEL_REF *>(shipObject);

@@ -14,8 +14,22 @@ typedef void (__fastcall *RANSACK_WINDOW_CALLBACK)(dword arg, dword button);
 class RansackWindowBase
 {
 public:
+    RansackWindowBase()
+    {
+        m_014 = 1;
+        m_010 = 0;
+        m_004 = (dword)-1;
+        m_008 = (dword)-1;
+        m_038 = 1;
+        m_040 = 0;
+        m_054 = 0;
+        m_058 = 0;
+        m_05C = 0;
+        m_03C = 1;
+    }
+
     virtual int Create() = 0;                       // slot 0
-    virtual int Show() = 0;                         // slot 1
+    virtual void Show() = 0;                         // slot 1
     virtual int Activate() = 0;                     // slot 2
     virtual int AlwaysOne();                        // slot 3  0x10001660
     virtual int Update() = 0;                       // slot 4
@@ -101,7 +115,7 @@ public:
     ~RansackWindow();                           // 0x10001690
 
     virtual int Create();                       // slot 0  0x100016D0
-    virtual int Show();                         // slot 1  0x100018C0
+    virtual void Show();                         // slot 1  0x100018C0
     virtual int Activate();                     // slot 2  0x10001920
     virtual int Update();                       // slot 4  0x10001930
     virtual int MouseMove(int a2);              // slot 5  0x100019C0

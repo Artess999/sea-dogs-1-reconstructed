@@ -57,7 +57,7 @@ public:
     ~RansackTransfer();
 
     virtual int Create();
-    virtual int Show();
+    virtual void Show();
     virtual int Activate();
     virtual int Update();
     virtual int MouseMove(int a2);

@@ -12,7 +12,7 @@
 // They are not declared in a shared header yet.
 extern int __fastcall RansackSyncLayoutRect(const char * app, const char * key,
                                             int surface);
-extern int __fastcall RansackLoadLayoutRect(const char * app, const char * key,
+extern void __fastcall RansackLoadLayoutRect(const char * app, const char * key,
                                             int id, int dx, int dy, int image,
                                             RECT * out);
 
@@ -26,16 +26,6 @@ int __fastcall RansackSwitchScreen(int index);
 // 0x100064C0
 RansackShipExchange::RansackShipExchange()
 {
-    m_014 = 1;
-    m_010 = 0;
-    m_004 = (dword)-1;
-    m_008 = (dword)-1;
-    m_038 = 1;
-    m_040 = 0;
-    m_054 = 0;
-    m_058 = 0;
-    m_05C = 0;
-    m_03C = 1;
     m_2d = 0;
 }
 
@@ -277,7 +267,7 @@ void RansackShipExchange::UpdateShipDisplay(void * shipPtr)
     m_editCenterSName->SetText(ship->m_stats.m_typeName);
 
     int index = dword_1001A894->FindShip(ship->m_stats.m_filename);
-    char * name = (index < 0) ? unk_1001C090 : m_shipNames[index];
+    char * name = (index >= 0) ? m_shipNames[index] : unk_1001C090;
     m_editCenterSType->SetText(name);
 
     int shipIndex = RansackFindShipIndex(ship);
@@ -287,7 +277,7 @@ void RansackShipExchange::UpdateShipDisplay(void * shipPtr)
 // ---------------------------------------------------------------------------
 // 0x10006FE0 (slot 1)
 // ---------------------------------------------------------------------------
-int RansackShipExchange::Show()
+void RansackShipExchange::Show()
 {
     if (!m_010)
     {
@@ -306,12 +296,15 @@ int RansackShipExchange::Show()
     m_takePrizeFlag = 0;
     RANSACK_GAME_SHIP * current =
         static_cast<RANSACK_GAME_SHIP *>(dword_1001C064);
-    RANSACK_GAME_SHIP * target =
-        static_cast<RANSACK_GAME_SHIP *>(dword_1001C068);
-
-    BOOL enablePrize = (current->m_prizeShip != 0);
-    if (current->m_stats.m_528 + target->m_stats.m_52C >
-        current->m_stats.m_52C + target->m_stats.m_528)
+    BOOL enablePrize = 1;
+    if (!current->m_prizeShip)
+        enablePrize = 0;
+    if (current->m_stats.m_528 +
+            static_cast<RANSACK_GAME_SHIP *>(
+                dword_1001C068)->m_stats.m_528 >
+        current->m_stats.m_52C +
+            static_cast<RANSACK_GAME_SHIP *>(
+                dword_1001C068)->m_stats.m_52C)
     {
         m_takePrizeFlag = 1;
     }
@@ -323,9 +316,8 @@ int RansackShipExchange::Show()
     sprintf(buffer, m_actionFormat, lines);
     m_editHelp->SetText(buffer);
 
-    int result = m_buttonSlots[6].m_widget->SetEnabledState(enablePrize);
+    m_buttonSlots[6].m_widget->SetEnabledState(enablePrize);
     m_03C = 1;
-    return result;
 }
 
 // ---------------------------------------------------------------------------
@@ -337,9 +329,8 @@ int RansackShipExchange::UpdateShipInfo(void * shipPtr, int side)
     if (shipIndex < 0)
         return shipIndex;
 
-    RANSACK_GAME_SHIP * ship = static_cast<RANSACK_GAME_SHIP *>(shipPtr);
     RANSACK_SHIP_RECORD * record = &dword_1001A894->m_ships[shipIndex];
-    int xOffset = (int)(flt_1001BCAC * 520.0 * (double)side);
+    int xOffset = (int)(flt_1001BCAC * 520.0f * side);
     char buffer[256];
     char source[256];
 
@@ -361,7 +352,7 @@ int RansackShipExchange::UpdateShipInfo(void * shipPtr, int side)
                     xOffset + m_statTexts[1].m_x, m_statTexts[1].m_y,
                     (int)m_statTexts[1].m_flags, 1,
                     m_statTexts[1].m_color, aD_61,
-                    ship->m_stats.m_hitPoints);
+                    static_cast<RANSACK_GAME_SHIP *>(shipPtr)->m_stats.m_hitPoints);
 
     RansackDrawText(ArgList, m_editChar->m_fontName,
                     m_editChar->m_fontSize, (int)m_008,
@@ -404,29 +395,29 @@ int RansackShipExchange::UpdateShipInfo(void * shipPtr, int side)
                     xOffset + m_statTexts[14].m_x, m_statTexts[14].m_y,
                     (int)m_statTexts[14].m_flags, 1,
                     m_statTexts[14].m_color, aS_15,
-                    ship->m_stats.m_typeName);
+                    static_cast<RANSACK_GAME_SHIP *>(shipPtr)->m_stats.m_typeName);
 
     strcpy(source, aRanshiphp);
     lpFileName->ResolveTemplate(source);
 
-    ship->m_block7EC.m_rigRatio = (float)(ship->m_block7EC.m_curRig /
-        (double)ship->m_block7EC.m_maxRig);
+    static_cast<RANSACK_GAME_SHIP *>(shipPtr)->m_block7EC.m_rigRatio = (float)(static_cast<RANSACK_GAME_SHIP *>(shipPtr)->m_block7EC.m_curRig /
+        (double)static_cast<RANSACK_GAME_SHIP *>(shipPtr)->m_block7EC.m_maxRig);
 
-    sprintf(buffer, a0f, ship->m_stats.m_hullRatio * 100.0);
+    sprintf(buffer, a0f, static_cast<RANSACK_GAME_SHIP *>(shipPtr)->m_stats.m_hullRatio * 100.0);
     m_editHullPercent[side]->SetText(buffer);
-    sprintf(buffer, a0f_0, ship->m_block7EC.m_rigRatio * 100.0);
+    sprintf(buffer, a0f_0, static_cast<RANSACK_GAME_SHIP *>(shipPtr)->m_block7EC.m_rigRatio * 100.0);
     m_editRigPercent[side]->SetText(buffer);
 
     sprintf(buffer, aDDS,
-            (int)((double)ship->m_stats.m_hitPoints *
-                  ship->m_stats.m_hullRatio),
-            ship->m_stats.m_hitPoints, source);
+            (int)((double)static_cast<RANSACK_GAME_SHIP *>(shipPtr)->m_stats.m_hitPoints *
+                  static_cast<RANSACK_GAME_SHIP *>(shipPtr)->m_stats.m_hullRatio),
+            static_cast<RANSACK_GAME_SHIP *>(shipPtr)->m_stats.m_hitPoints, source);
     m_editHullHP[side]->SetText(buffer);
 
     sprintf(buffer, aDDS_0,
-            (int)((double)ship->m_block7EC.m_maxRig *
-                  ship->m_block7EC.m_rigRatio * 100.0),
-            (int)((double)ship->m_block7EC.m_maxRig * 100.0),
+            (int)((double)static_cast<RANSACK_GAME_SHIP *>(shipPtr)->m_block7EC.m_maxRig *
+                  static_cast<RANSACK_GAME_SHIP *>(shipPtr)->m_block7EC.m_rigRatio * 100.0),
+            (int)((double)static_cast<RANSACK_GAME_SHIP *>(shipPtr)->m_block7EC.m_maxRig * 100.0),
             source);
     m_editRigHP[side]->SetText(buffer);
 
@@ -489,9 +480,8 @@ int RansackShipExchange::Input(int a2, int a3, int a4)
 
     if (a2 == 256 && a3 == 27)
     {
-        RansackButton * button = m_buttonSlots[0].m_widget;
-        button->m_dragStep = 1;
-        button->GetCallback();
+        m_buttonSlots[0].m_widget->m_dragStep = 1;
+        m_buttonSlots[0].m_widget->GetCallback();
     }
     m_2d->ProcessEvent(&pt, a2, a3, a4);
     return 1;
@@ -516,106 +506,120 @@ BOOL RansackShipExchange::OnNotify(void * p)
 // ---------------------------------------------------------------------------
 int RansackShipExchange::SwapShips()
 {
-    RANSACK_GAME_SHIP * current =
-        static_cast<RANSACK_GAME_SHIP *>(dword_1001C064);
-    RANSACK_GAME_SHIP * target =
-        static_cast<RANSACK_GAME_SHIP *>(dword_1001C068);
-
-    int currentCount = current->m_stats.m_52C;
-    int targetCount = target->m_stats.m_52C;
-    int remainingCurrent;
-    if (currentCount > target->m_stats.m_524)
+    int currentCount =
+        static_cast<RANSACK_GAME_SHIP *>(dword_1001C064)->m_stats.m_52C;
+    int targetCount =
+        static_cast<RANSACK_GAME_SHIP *>(dword_1001C068)->m_stats.m_52C;
+    int remainingCurrent = currentCount;
+    if (currentCount >
+        static_cast<RANSACK_GAME_SHIP *>(dword_1001C068)->m_stats.m_524)
     {
-        remainingCurrent = target->m_stats.m_524;
-        targetCount += currentCount - target->m_stats.m_524;
-    }
-    else
-    {
-        remainingCurrent = currentCount;
+        remainingCurrent =
+            static_cast<RANSACK_GAME_SHIP *>(dword_1001C068)->m_stats.m_524;
+        targetCount += currentCount - remainingCurrent;
     }
 
-    RANSACK_SHIP_BLOCK_7C4 temp7C4 = current->m_block7C4;
-    current->m_block7C4 = target->m_block7C4;
-    target->m_block7C4 = temp7C4;
+    RANSACK_SHIP_BLOCK_7C4 temp7C4 =
+        static_cast<RANSACK_GAME_SHIP *>(dword_1001C064)->m_block7C4;
+    static_cast<RANSACK_GAME_SHIP *>(dword_1001C064)->m_block7C4 =
+        static_cast<RANSACK_GAME_SHIP *>(dword_1001C068)->m_block7C4;
+    static_cast<RANSACK_GAME_SHIP *>(dword_1001C068)->m_block7C4 = temp7C4;
 
-    RANSACK_SHIP_BLOCK_4D4 temp4D4 = current->m_stats;
-    current->m_stats = target->m_stats;
-    target->m_stats = temp4D4;
+    RANSACK_SHIP_BLOCK_4D4 temp4D4 =
+        static_cast<RANSACK_GAME_SHIP *>(dword_1001C064)->m_stats;
+    static_cast<RANSACK_GAME_SHIP *>(dword_1001C064)->m_stats =
+        static_cast<RANSACK_GAME_SHIP *>(dword_1001C068)->m_stats;
+    static_cast<RANSACK_GAME_SHIP *>(dword_1001C068)->m_stats = temp4D4;
 
-    int oldTargetId = target->m_shipId;
-    target->m_shipId = current->m_shipId;
-    current->m_shipId = oldTargetId;
+    int oldTargetId =
+        static_cast<RANSACK_GAME_SHIP *>(dword_1001C068)->m_shipId;
+    static_cast<RANSACK_GAME_SHIP *>(dword_1001C068)->m_shipId =
+        static_cast<RANSACK_GAME_SHIP *>(dword_1001C064)->m_shipId;
+    static_cast<RANSACK_GAME_SHIP *>(dword_1001C064)->m_shipId = oldTargetId;
 
-    RANSACK_SHIP_HOST * host = m_host;
-    RANSACK_GAME_SHIP * targetObject =
-        static_cast<RANSACK_GAME_SHIP *>(host->GetObject(oldTargetId));
-    host->GetObject(target->m_shipId);
+    RANSACK_GAME_SHIP * targetObject = static_cast<RANSACK_GAME_SHIP *>(
+        m_host->GetObject(oldTargetId));
+    m_host->GetObject(
+        static_cast<RANSACK_GAME_SHIP *>(dword_1001C068)->m_shipId);
 
-    RANSACK_SHIP_BLOCK_7EC temp7EC = current->m_block7EC;
-    current->m_block7EC = target->m_block7EC;
-    target->m_block7EC = temp7EC;
+    RANSACK_SHIP_BLOCK_7EC temp7EC =
+        static_cast<RANSACK_GAME_SHIP *>(dword_1001C064)->m_block7EC;
+    static_cast<RANSACK_GAME_SHIP *>(dword_1001C064)->m_block7EC =
+        static_cast<RANSACK_GAME_SHIP *>(dword_1001C068)->m_block7EC;
+    static_cast<RANSACK_GAME_SHIP *>(dword_1001C068)->m_block7EC = temp7EC;
 
     int count = 0;
-    int * ids = host->GetCompartments(current->m_shipId, &count);
+    int * ids = m_host->GetCompartments(
+        static_cast<RANSACK_GAME_SHIP *>(dword_1001C064)->m_shipId, &count);
     if (ids && count > 0)
     {
         for (int i = 0; i < count; ++i)
         {
             RANSACK_SHIP_COMPONENT * component =
                 static_cast<RANSACK_SHIP_COMPONENT *>(
-                    host->GetObject(ids[i]));
+                    m_host->GetObject(ids[i]));
             if (component)
-                component->m_owner = current;
+                component->m_owner =
+                    static_cast<RANSACK_GAME_SHIP *>(dword_1001C064);
         }
     }
 
-    host->Event(0x7EB, host->Invoke(aNavigator, 0), 0, asc_10019440,
-                targetObject->m_navHandle);
-    host->Event(0x7EC, targetObject->m_navHandle, 0, aS_1,
-                (dword)(strlen(current->m_stats.m_name) + 1),
-                current->m_stats.m_name);
+    m_host->Event(0x7EB, m_host->Invoke(aNavigator, 0), 0, asc_10019440,
+                  targetObject->m_navHandle);
+    m_host->Event(0x7EC, targetObject->m_navHandle, 0, aS_1,
+                  (dword)(strlen(static_cast<RANSACK_GAME_SHIP *>(
+                      dword_1001C064)->m_stats.m_name) + 1),
+                  static_cast<RANSACK_GAME_SHIP *>(
+                      dword_1001C064)->m_stats.m_name);
 
-    host->Event(0x7EA, host->Invoke(aCameraFollow, 0), 0, aLl, 0,
-                current->m_shipId);
+    m_host->Event(0x7EA, m_host->Invoke(aCameraFollow, 0), 0, aLl, 0,
+                  static_cast<RANSACK_GAME_SHIP *>(dword_1001C064)->m_shipId);
 
-    RANSACK_GAME_SHIP * currentObject =
-        static_cast<RANSACK_GAME_SHIP *>(
-            host->GetObject(current->m_shipId));
+    RANSACK_GAME_SHIP * currentObject = static_cast<RANSACK_GAME_SHIP *>(
+        m_host->GetObject(
+            static_cast<RANSACK_GAME_SHIP *>(dword_1001C064)->m_shipId));
     if (currentObject)
     {
-        host->Event(0x7EA, host->Invoke(aCameraFollow_0, 0), 0, aLl_0, 1,
-                    currentObject->m_cameraHandle);
+        m_host->Event(0x7EA, m_host->Invoke(aCameraFollow_0, 0), 0, aLl_0,
+                      1, currentObject->m_cameraHandle);
     }
 
-    current->m_stats.m_52C = remainingCurrent;
-    target->m_stats.m_52C = targetCount;
+    static_cast<RANSACK_GAME_SHIP *>(dword_1001C064)->m_stats.m_52C =
+        remainingCurrent;
+    static_cast<RANSACK_GAME_SHIP *>(dword_1001C068)->m_stats.m_52C =
+        targetCount;
 
-    dword_10018218 =
-        (dword)RansackFindShipIndex(
-            static_cast<RANSACK_GAME_SHIP *>(dword_1001C064));
-    dword_1001821C =
-        (dword)RansackFindShipIndex(
-            static_cast<RANSACK_GAME_SHIP *>(dword_1001C068));
+    dword_10018218 = (dword)RansackFindShipIndex(
+        static_cast<RANSACK_GAME_SHIP *>(dword_1001C064));
+    dword_1001821C = (dword)RansackFindShipIndex(
+        static_cast<RANSACK_GAME_SHIP *>(dword_1001C068));
 
-    if (current->m_shipId >= 0)
-        host->Event(0x669, current->m_shipId, 0, 0);
-    if (target->m_shipId >= 0)
-        host->Event(0x669, target->m_shipId, 0, 0);
+    if (static_cast<RANSACK_GAME_SHIP *>(dword_1001C064)->m_shipId >= 0)
+    {
+        m_host->Event(0x669,
+                      static_cast<RANSACK_GAME_SHIP *>(dword_1001C064)->m_shipId,
+                      0, 0);
+    }
+    if (static_cast<RANSACK_GAME_SHIP *>(dword_1001C068)->m_shipId >= 0)
+    {
+        m_host->Event(0x669,
+                      static_cast<RANSACK_GAME_SHIP *>(dword_1001C068)->m_shipId,
+                      0, 0);
+    }
 
-    host->Event(0x0E, host->Invoke(aSquadControl_0, 0), 0, 0);
+    m_host->Event(0x0E, m_host->Invoke(aSquadControl_0, 0), 0, 0);
 
     int result = 6 - ((int)dword_10018240 - 1) / 2;
     if (result < 1)
         result = 1;
-    result -= current->m_stats.m_7C0;
-    current->m_860 = result;
+    result -= static_cast<RANSACK_GAME_SHIP *>(dword_1001C064)->m_stats.m_7C0;
+    static_cast<RANSACK_GAME_SHIP *>(dword_1001C064)->m_860 = result;
     if (result < 0)
-        current->m_860 = 0;
+        static_cast<RANSACK_GAME_SHIP *>(dword_1001C064)->m_860 = 0;
 
     m_03C = 1;
     return result;
 }
-
 // ---------------------------------------------------------------------------
 // 0x10007F60: text panel layout/redraw callback.
 // ---------------------------------------------------------------------------
@@ -663,11 +667,11 @@ int __fastcall RansackShipExchangeEditNotify(RansackTextPanel * edit,
 // ---------------------------------------------------------------------------
 // 0x10007BC0: button widget callback.
 // ---------------------------------------------------------------------------
-int __fastcall RansackShipExchangeButtonNotify(RansackButton * button,
-                                               RansackShipExchange * self)
+void __fastcall RansackShipExchangeButtonNotify(RansackButton * button,
+                                                RansackShipExchange * self)
 {
-    BOOL clicked = (button->m_24 == 1);
     int dragStep = button->m_dragStep;
+    BOOL clicked = (button->m_24 == 1);
     button->m_dragStep = 0;
     button->m_24 = 0;
 
@@ -679,18 +683,38 @@ int __fastcall RansackShipExchangeButtonNotify(RansackButton * button,
     {
         switch (button->m_1C)
         {
-        case 0:
-            if ((int)dword_10018218 == -1)
-                self->m_editHelp->SetText(self->m_buttonSlots[0].m_text1);
-            else
-                RansackSwitchScreen(15);
-            self->m_038 = 1;
-            return 0;
+        default:
+            break;
 
-        case 2:
-            RansackSwitchScreen(0);
+        case 7:
+            if (dragStep)
+            {
+                self->m_editDesc->m_topLine--;
+                self->m_editDesc->GetCallback();
+                self->m_038 = 1;
+                return;
+            }
+            break;
+
+        case 8:
+            if (dragStep)
+            {
+                self->m_editDesc->m_topLine++;
+                self->m_editDesc->GetCallback();
+                self->m_038 = 1;
+                return;
+            }
+            break;
+
+        case 4:
+            self->UpdateShipDisplay(dword_1001C064);
             self->m_038 = 1;
-            return 0;
+            return;
+
+        case 5:
+            self->UpdateShipDisplay(dword_1001C068);
+            self->m_038 = 1;
+            return;
 
         case 3:
         {
@@ -709,18 +733,21 @@ int __fastcall RansackShipExchangeButtonNotify(RansackButton * button,
                 self->SwapShips();
             }
             self->m_038 = 1;
-            return 0;
+            return;
         }
 
-        case 4:
-            self->UpdateShipDisplay(dword_1001C064);
+        case 0:
+            if ((int)dword_10018218 == -1)
+                self->m_editHelp->SetText(self->m_buttonSlots[0].m_text1);
+            else
+                RansackSwitchScreen(15);
             self->m_038 = 1;
-            return 0;
+            return;
 
-        case 5:
-            self->UpdateShipDisplay(dword_1001C068);
+        case 2:
+            RansackSwitchScreen(0);
             self->m_038 = 1;
-            return 0;
+            return;
 
         case 6:
         {
@@ -729,23 +756,22 @@ int __fastcall RansackShipExchangeButtonNotify(RansackButton * button,
                 static_cast<RansackWindow *>(dword_1001C060)->OpenDialog(
                     (int)self->m_008, self->m_prizeButtonText, 0, 4, 0);
                 self->m_038 = 1;
-                return 0;
+                return;
             }
 
-            RANSACK_SHIP_HOST * host = self->m_host;
-            if (host)
+            if (self->m_host)
             {
                 int targetId = static_cast<RANSACK_GAME_SHIP *>(
                     dword_1001C068)->m_shipId;
                 int count = 0;
-                int * ids = host->GetCompartments(targetId, &count);
+                int * ids = self->m_host->GetCompartments(targetId, &count);
                 if (ids && count > 0)
                 {
                     for (int i = 0; i < count; ++i)
                     {
                         RANSACK_SHIP_COMPONENT * component =
                             static_cast<RANSACK_SHIP_COMPONENT *>(
-                                host->GetObject(ids[i]));
+                                self->m_host->GetObject(ids[i]));
                         if (component)
                             component->m_owner =
                                 static_cast<RANSACK_GAME_SHIP *>(
@@ -766,8 +792,7 @@ int __fastcall RansackShipExchangeButtonNotify(RansackButton * button,
                 prize->m_block7C4 =
                     static_cast<RANSACK_GAME_SHIP *>(dword_1001C068)->m_block7C4;
 
-                static_cast<RansackButton *>(
-                    self->m_buttonSlots[6].m_widget)->SetEnabledState(0);
+                self->m_buttonSlots[6].m_widget->SetEnabledState(0);
 
                 dword_1001C068 = prize;
                 prize->m_shipId = targetId;
@@ -790,40 +815,18 @@ int __fastcall RansackShipExchangeButtonNotify(RansackButton * button,
 
                 prize->m_1C8 =
                     static_cast<RANSACK_GAME_SHIP *>(dword_1001C064)->m_1C8;
-                host->Event(0x669, prize->m_shipId, 0, 0);
-                host->Event(0x0E, host->Invoke(aSquadControl, 0), 0, 0);
+                self->m_host->Event(0x669, prize->m_shipId, 0, 0);
+                self->m_host->Event(0x0E,
+                                    self->m_host->Invoke(aSquadControl, 0),
+                                    0, 0);
             }
             self->m_038 = 1;
-            return 0;
+            return;
         }
-
-        case 7:
-            if (dragStep)
-            {
-                self->m_editDesc->m_topLine--;
-                self->m_editDesc->GetCallback();
-                self->m_038 = 1;
-                return 0;
-            }
-            break;
-
-        case 8:
-            if (dragStep)
-            {
-                self->m_editDesc->m_topLine++;
-                self->m_editDesc->GetCallback();
-                self->m_038 = 1;
-                return 0;
-            }
-            break;
-
-        default:
-            break;
         }
     }
 
     self->m_038 = 1;
-    return 0;
 }
 
 // ---------------------------------------------------------------------------
@@ -831,6 +834,10 @@ int __fastcall RansackShipExchangeButtonNotify(RansackButton * button,
 // ---------------------------------------------------------------------------
 void __fastcall RansackShipExchangeSwapCallback(dword, dword button)
 {
-    if (button == 1)
+    switch (button)
+    {
+    case 1:
         static_cast<RansackShipExchange *>(dword_1001C05C)->SwapShips();
+        break;
+    }
 }

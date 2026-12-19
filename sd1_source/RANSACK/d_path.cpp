@@ -12,61 +12,54 @@ char Default[4];
 // character following the token with leading spaces skipped.
 const char * __fastcall RansackFindToken(const char * text, const char * token)
 {
-    const char * v2 = text;
-    if (!text)
+    if (!text || !token)
         return 0;
-    if (!token)
-        return 0;
-    const char * v13 = token;
     if (!strlen(text))
         return 0;
-    unsigned int v3 = (unsigned int)strlen(v2) + 1;
-    int v4 = (int)v3 - 1;
-    int v5 = (int)strlen(token);
-    int v12 = 0;
-    if (v4 > 0)
+
+    const char * search = text;
+    const char * tokenBase = token;
+    unsigned int textSize = (unsigned int)strlen(text) + 1;
+    int scanLimit = (int)textSize - 1;
+    int tokenLength = (int)strlen(token);
+    bool matched = false;
+
+    for (int scanned = 0; scanned < scanLimit; ++scanned, ++search)
     {
-        do
+        const char * start = search;
+        token = tokenBase;
+        if (*search == *token)
         {
-            const char * v6 = v2;
-            if (*v2 == *token)
+            int matchedChars = 0;
+            bool stop = false;
+            while (matchedChars < tokenLength)
             {
-                int v7 = 0;
-                if (v5 <= 0)
-                    goto LABEL_14;
-                while (1)
+                char tokenChar = *token;
+                char textChar = *search;
+                ++token;
+                ++search;
+                if (textChar != tokenChar)
                 {
-                    char v8 = *token;
-                    char v9 = *v2;
-                    ++token;
-                    ++v2;
-                    if (v9 != v8)
-                        break;
-                    if (++v7 >= v5)
-                        goto LABEL_14;
+                    stop = true;
+                    break;
                 }
-                token = v13;
-                v4 = (int)v3 - 1;
-                v2 = v6;
+                ++matchedChars;
             }
-            ++v2;
-            ++v12;
+            if (!stop && matchedChars >= tokenLength)
+            {
+                matched = true;
+                break;
+            }
+            token = tokenBase;
+            search = start;
         }
-        while (v12 < v4);
-        return 0;
     }
-    if (v3 == 1)
+    if (!matched)
         return 0;
-LABEL_14:
-    if (*v2 == ' ')
-    {
-        do
-        {
-            ++v2;
-        }
-        while (*v2 == ' ');
-    }
-    return v2;
+
+    while (*search == ' ')
+        ++search;
+    return search;
 }
 
 // 0x1000BB20
@@ -139,14 +132,13 @@ const char * RansackPath::ResolveTemplate(char * source)
 }
 
 // 0x1000BD80
-const char * RansackPath::ResolveKey(char * buffer, const char * token)
+void RansackPath::ResolveKey(char * buffer, const char * token)
 {
     if (buffer && token)
     {
         sprintf(buffer, aS_3, token);
-        return ResolveTemplate(buffer);
+        ResolveTemplate(buffer);
     }
-    return 0;
 }
 
 // 0x1000BDB0
@@ -242,11 +234,11 @@ const char * RansackPath::ReadKey(const char * app, const char * key,
     GetPrivateProfileStringA(app, key, byte_1001C0B8, out, 0x400, m_dir);
     ResolveTemplate(out);
     const char * result = ResolveApp(app, out);
+    unsigned int outCount = 0;
     expanded[0] = 0;
     if (out)
     {
         unsigned int in = 0;
-        unsigned int outCount = 0;
         if (strlen(out) != (unsigned int)-1)
         {
             do
@@ -261,10 +253,10 @@ const char * RansackPath::ReadKey(const char * app, const char * key,
                 {
                     expanded[outCount++] = c;
                 }
-                ++in;
                 expanded[outCount] = 0;
+                ++in;
             }
-            while (in <= strlen(out));
+            while (in < strlen(out) + 1);
         }
         result = (const char *)(strlen(expanded) + 1);
         memcpy(out, expanded, (size_t)result);
@@ -279,11 +271,11 @@ char * RansackPath::GetKey(const char * app, const char * key)
     GetPrivateProfileStringA(app, key, byte_1001C0BC, m_value, 0x1000, m_dir);
     ResolveTemplate(m_value);
     ResolveApp(app, m_value);
+    unsigned int out = 0;
     expanded[0] = 0;
     if (m_value)
     {
         unsigned int in = 0;
-        unsigned int out = 0;
         if (strlen(m_value) != (unsigned int)-1)
         {
             do
@@ -298,10 +290,10 @@ char * RansackPath::GetKey(const char * app, const char * key)
                 {
                     expanded[out++] = c;
                 }
-                ++in;
                 expanded[out] = 0;
+                ++in;
             }
-            while (in <= strlen(m_value));
+            while (in < strlen(m_value) + 1);
         }
         strcpy(m_value, expanded);
     }
@@ -316,11 +308,11 @@ const char * RansackPath::GetKeyInto(const char * app, const char * key,
     GetPrivateProfileStringA(app, key, byte_1001C0BC, m_value, 0x1000, m_dir);
     ResolveTemplate(m_value);
     ResolveApp(app, m_value);
+    unsigned int outCount = 0;
     expanded[0] = 0;
     if (m_value)
     {
         unsigned int in = 0;
-        unsigned int out = 0;
         if (strlen(m_value) != (unsigned int)-1)
         {
             do
@@ -329,16 +321,16 @@ const char * RansackPath::GetKeyInto(const char * app, const char * key,
                 if (c == '$')
                 {
                     strcat(expanded, m_language);
-                    out = (unsigned int)strlen(expanded);
+                    outCount = (unsigned int)strlen(expanded);
                 }
                 else
                 {
-                    expanded[out++] = c;
+                    expanded[outCount++] = c;
                 }
+                expanded[outCount] = 0;
                 ++in;
-                expanded[out] = 0;
             }
-            while (in <= strlen(m_value));
+            while (in < strlen(m_value) + 1);
         }
         strcpy(m_value, expanded);
     }
@@ -373,11 +365,11 @@ void RansackPath::GetRectKey(const char * app, const char * key, int * out,
     GetPrivateProfileStringA(app, key, byte_1001C0BC, m_value, 0x1000, m_dir);
     ResolveTemplate(m_value);
     ResolveApp(app, m_value);
+    unsigned int outCount = 0;
     expanded[0] = 0;
     if (m_value)
     {
         unsigned int in = 0;
-        unsigned int outCount = 0;
         if (strlen(m_value) != (unsigned int)-1)
         {
             do
@@ -392,10 +384,10 @@ void RansackPath::GetRectKey(const char * app, const char * key, int * out,
                 {
                     expanded[outCount++] = c;
                 }
-                ++in;
                 expanded[outCount] = 0;
+                ++in;
             }
-            while (in <= strlen(m_value));
+            while (in < strlen(m_value) + 1);
         }
         strcpy(m_value, expanded);
     }
@@ -418,11 +410,11 @@ void RansackPath::GetIntList(const char * app, const char * key, int * out,
     GetPrivateProfileStringA(app, key, byte_1001C0BC, m_value, 0x1000, m_dir);
     ResolveTemplate(m_value);
     ResolveApp(app, m_value);
+    unsigned int outCount = 0;
     expanded[0] = 0;
     if (m_value)
     {
         unsigned int in = 0;
-        unsigned int outCount = 0;
         if (strlen(m_value) != (unsigned int)-1)
         {
             do
@@ -437,10 +429,10 @@ void RansackPath::GetIntList(const char * app, const char * key, int * out,
                 {
                     expanded[outCount++] = c;
                 }
-                ++in;
                 expanded[outCount] = 0;
+                ++in;
             }
-            while (in <= strlen(m_value));
+            while (in < strlen(m_value) + 1);
         }
         strcpy(m_value, expanded);
     }

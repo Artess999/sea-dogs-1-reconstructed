@@ -9,23 +9,13 @@
 #include "RANSACK_trans.h"
 
 // Implemented in b_layout.cpp and the entity translation unit.
-int __fastcall RansackLoadLayoutRect(const char * app, const char * key, int id,
+void __fastcall RansackLoadLayoutRect(const char * app, const char * key, int id,
                                      int dx, int dy, int image, RECT * out);
 int __fastcall RansackSwitchScreen(int index);
 
 // 0x100080C0
 RansackTransfer::RansackTransfer()
 {
-    m_014 = 1;
-    m_010 = 0;
-    m_004 = (dword)-1;
-    m_008 = (dword)-1;
-    m_038 = 1;
-    m_040 = 0;
-    m_054 = 0;
-    m_058 = 0;
-    m_05C = 0;
-    m_03C = 1;
     m_2d = 0;
     m_prevHover = 0;
     m_hover = -1;
@@ -44,10 +34,11 @@ RansackTransfer::~RansackTransfer()
 {
     if (m_titleSurface >= 0)
         dword_1001C040->v08((dword)m_titleSurface);
-    if (m_2d)
+    Ransack2D * d = m_2d;
+    if (d)
     {
-        m_2d->~Ransack2D();
-        operator delete(m_2d);
+        d->~Ransack2D();
+        operator delete(d);
     }
 }
 
@@ -303,16 +294,16 @@ int RansackTransfer::Create()
 // 0x100093E0
 RansackFont * RansackTransfer::Render()
 {
-    RansackTextPanel * panel = m_editShipTovars;
-    RECT rc = {0, 0, 0, 0};
+    char * fontName = m_editShipTovars->m_fontName;
     int outWidth = 0;
     int outHeight = 0;
+    RECT rc = {0, 0, 0, 0};
     ArgList->m_hasAvg = 1;
     ArgList->m_avgR = 160;
     ArgList->m_avgG = 129;
     ArgList->m_avgB = 95;
-    RansackMeasureText(ArgList, panel->m_fontName, panel->m_fontSize, 1,
-                       aWicked_0, &outWidth, &outHeight);
+    RansackMeasureText(ArgList, fontName, m_editShipTovars->m_fontSize, 1, aWicked_0,
+                       &outWidth, &outHeight);
     rc.right = (LONG)(flt_1001BCAC * 800.0f);
     rc.bottom = (LONG)(outHeight * (m_itemCount + 1));
     if (m_titleSurface >= 0)
@@ -323,20 +314,20 @@ RansackFont * RansackTransfer::Render()
         for (int i = 0; i < m_itemCount; ++i)
         {
             int rowY = outHeight * i;
-            RansackDrawText(ArgList, panel->m_fontName, panel->m_fontSize,
-                            m_titleSurface, m_xShipTovarName, rowY, 0, 1,
-                            panel->m_color, m_items[i].m_name);
-            RansackDrawText(ArgList, panel->m_fontName, panel->m_fontSize,
-                            m_titleSurface, m_xShipTovarName1, rowY, 2, 1,
-                            panel->m_color, m_items[i].m_name);
-            RansackDrawText(ArgList, panel->m_fontName, panel->m_fontSize,
-                            m_titleSurface, m_xShipOnBoard, rowY, 2, 1,
-                            panel->m_color, aD_66,
+            RansackDrawText(ArgList, fontName, m_editShipTovars->m_fontSize, m_titleSurface,
+                            m_xShipTovarName, rowY, 0, 1,
+                            m_editShipTovars->m_color, m_items[i].m_name);
+            RansackDrawText(ArgList, fontName, m_editShipTovars->m_fontSize, m_titleSurface,
+                            m_xShipTovarName1, rowY, 2, 1,
+                            m_editShipTovars->m_color, m_items[i].m_name);
+            RansackDrawText(ArgList, fontName, m_editShipTovars->m_fontSize, m_titleSurface,
+                            m_xShipOnBoard, rowY, 2, 1,
+                            m_editShipTovars->m_color, aD_66,
                             reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(
                                 dword_1001C064)->m_goods[i]);
-            RansackDrawText(ArgList, panel->m_fontName, panel->m_fontSize,
-                            m_titleSurface, m_xShopStore, rowY, 2, 1,
-                            panel->m_color, aD_67,
+            RansackDrawText(ArgList, fontName, m_editShipTovars->m_fontSize + 2, m_titleSurface,
+                            m_xShopStore, rowY, 2, 1,
+                            m_editShipTovars->m_color, aD_67,
                             reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(
                                 dword_1001C068)->m_goods[i]);
         }
@@ -349,9 +340,8 @@ RansackFont * RansackTransfer::Render()
 // 0x10009610
 int RansackTransfer::UpdateRow(int itemIndex, int)
 {
-    RansackTextPanel * panel = m_editShipTovars;
-    int fontSize = panel->m_fontSize;
-    char * fontName = panel->m_fontName;
+    int fontSize = m_editShipTovars->m_fontSize;
+    char * fontName = m_editShipTovars->m_fontName;
     int outWidth = 0;
     int outHeight = 0;
     RansackMeasureText(ArgList, fontName, fontSize, 1, a012345,
@@ -376,12 +366,12 @@ int RansackTransfer::UpdateRow(int itemIndex, int)
     int textSize = fontSize + 2;
     RansackDrawText(ArgList, fontName, textSize, m_titleSurface,
                     m_xShipOnBoard, itemIndex * outHeight, 2, 1,
-                    panel->m_color, aD_21,
+                    m_editShipTovars->m_color, aD_21,
                     reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(
                         dword_1001C064)->m_goods[itemIndex]);
     return (int)RansackDrawText(
         ArgList, fontName, textSize, m_titleSurface, m_xShopStore,
-        itemIndex * outHeight, 2, 1, panel->m_color, aD_22,
+        itemIndex * outHeight, 2, 1, m_editShipTovars->m_color, aD_22,
         reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(
             dword_1001C068)->m_goods[itemIndex]);
 }
@@ -471,10 +461,14 @@ int RansackTransfer::MouseMove(int a2)
     RansackGetCursor(&pt);
     if (m_prevHover != m_hover)
         m_prevHover = m_hover;
-    BOOL upEnabled = m_selectedIndex != m_scrollBox->m_scrollMin;
+    BOOL upEnabled = 1;
+    if (m_selectedIndex == m_scrollBox->m_scrollMin)
+        upEnabled = 0;
     m_slots[8].widget->SetEnabledState(upEnabled);
     m_slots[10].widget->SetEnabledState(upEnabled);
-    BOOL downEnabled = m_selectedIndex != m_scrollBox->m_scrollMax - 1;
+    BOOL downEnabled = 1;
+    if (m_selectedIndex == m_scrollBox->m_scrollMax - 1)
+        downEnabled = 0;
     m_slots[9].widget->SetEnabledState(downEnabled);
     m_slots[11].widget->SetEnabledState(downEnabled);
     m_2d->ProcessEvent(&pt, 275, a2, 0);
@@ -578,64 +572,58 @@ int RansackTransfer::AdjustItem(int amount, int itemIndex)
         {
             if (delta > 0)
             {
-                int available = shopShip->m_goods[itemIndex];
+                int available = reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(dword_1001C068)->m_goods[itemIndex];
                 if (available > 0)
                 {
                     int remaining = available - 1;
-                    shopShip->m_goods[itemIndex] = remaining;
-                    ownShip->m_goods[itemIndex] =
-                        ownShip->m_goods[itemIndex] + 1;
+                    reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(dword_1001C068)->m_goods[itemIndex] = remaining;
+                    reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(dword_1001C064)->m_goods[itemIndex] =
+                        reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(dword_1001C064)->m_goods[itemIndex] + 1;
                     ++moved;
                     int total = 0;
                     int itemCount = m_weightItemCount;
                     for (int i = 0; i < itemCount; ++i)
                     {
-                        if (m_items[i].m_type == 1)
-                            total = (int)((float)m_items[i].m_weight *
-                                    ownShip->m_goods[i] * 0.05f + total);
+                        if (m_items[i].m_type != 1)
+                            total = m_items[i].m_weight * reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(dword_1001C064)->m_goods[i] + total;
                         else
-                            total = ownShip->m_goods[i] *
-                                        m_items[i].m_weight +
-                                    total;
+                            total = (int)(reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(dword_1001C064)->m_goods[i] * (float)m_items[i].m_weight * 0.05f + total);
                     }
                     if (total >
                         dword_1001A894->m_ships[(int)dword_10018218].capacity)
                     {
-                        shopShip->m_goods[itemIndex] =
-                            shopShip->m_goods[itemIndex] + 1;
-                        ownShip->m_goods[itemIndex] =
-                            ownShip->m_goods[itemIndex] - 1;
+                        reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(dword_1001C068)->m_goods[itemIndex] =
+                            reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(dword_1001C068)->m_goods[itemIndex] + 1;
+                        reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(dword_1001C064)->m_goods[itemIndex] =
+                            reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(dword_1001C064)->m_goods[itemIndex] - 1;
                     }
                 }
             }
             else if (delta < 0)
             {
-                int available = ownShip->m_goods[itemIndex];
+                int available = reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(dword_1001C064)->m_goods[itemIndex];
                 if (available > 0)
                 {
                     int remaining = available - 1;
-                    ownShip->m_goods[itemIndex] = remaining;
-                    shopShip->m_goods[itemIndex] =
-                        shopShip->m_goods[itemIndex] + 1;
+                    reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(dword_1001C064)->m_goods[itemIndex] = remaining;
+                    reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(dword_1001C068)->m_goods[itemIndex] =
+                        reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(dword_1001C068)->m_goods[itemIndex] + 1;
                     --moved;
                     int total = 0;
                     int itemCount = m_weightItemCount;
                     for (int i = 0; i < itemCount; ++i)
                     {
-                        if (m_items[i].m_type == 1)
-                            total = (int)((float)m_items[i].m_weight *
-                                    shopShip->m_goods[i] * 0.05f + total);
+                        if (m_items[i].m_type != 1)
+                            total = m_items[i].m_weight * reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(dword_1001C068)->m_goods[i] + total;
                         else
-                            total = shopShip->m_goods[i] *
-                                        m_items[i].m_weight +
-                                    total;
+                            total = (int)(reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(dword_1001C068)->m_goods[i] * (float)m_items[i].m_weight * 0.05f + total);
                     }
                     if (total >
                         dword_1001A894->m_ships[(int)dword_1001821C].capacity)
                     {
-                        shopShip->m_goods[itemIndex] =
-                            shopShip->m_goods[itemIndex] - 1;
-                        ownShip->m_goods[itemIndex] = remaining + 1;
+                        reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(dword_1001C068)->m_goods[itemIndex] =
+                            reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(dword_1001C068)->m_goods[itemIndex] - 1;
+                        reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(dword_1001C064)->m_goods[itemIndex] = remaining + 1;
                     }
                 }
             }
@@ -656,11 +644,10 @@ int RansackTransfer::AdjustItem(int amount, int itemIndex)
     int itemCount = m_weightItemCount;
     for (int i = 0; i < itemCount; ++i)
     {
-        if (m_items[i].m_type == 1)
-            total = (int)((float)m_items[i].m_weight *
-                                    ownShip->m_goods[i] * 0.05f + total);
+        if (m_items[i].m_type != 1)
+            total = m_items[i].m_weight * reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(dword_1001C064)->m_goods[i] + total;
         else
-            total = ownShip->m_goods[i] * m_items[i].m_weight + total;
+            total = (int)(reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(dword_1001C064)->m_goods[i] * (float)m_items[i].m_weight * 0.05f + total);
     }
     m_editOurWeight->SetText(total);
     m_editOurCapacity->SetText(
@@ -669,11 +656,10 @@ int RansackTransfer::AdjustItem(int amount, int itemIndex)
     itemCount = m_weightItemCount;
     for (int j = 0; j < itemCount; ++j)
     {
-        if (m_items[j].m_type == 1)
-            total = (int)((float)m_items[j].m_weight *
-                                    shopShip->m_goods[j] * 0.05f + total);
+        if (m_items[j].m_type != 1)
+            total = m_items[j].m_weight * reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(dword_1001C068)->m_goods[j] + total;
         else
-            total = shopShip->m_goods[j] * m_items[j].m_weight + total;
+            total = (int)(reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(dword_1001C068)->m_goods[j] * (float)m_items[j].m_weight * 0.05f + total);
     }
     m_editEnemyWeight->SetText(total);
     return m_editEnemyCapacity->SetText(
@@ -692,14 +678,14 @@ int __fastcall RansackTransferButtonNotify(RansackButton * button,
         (int)transfer->m_008,
         (int)reinterpret_cast<RANSACK_BUTTON_STATE *>(button)->surfaces[button->m_20],
         button->m_rect.left, button->m_rect.top, 1);
+    int result = button->m_20;
     transfer->m_hover = -1;
-    if (button->m_20 == 1)
+    if (result == 1)
     {
         int id = button->m_1C;
         if (id == 0 || (id > 2 && id <= 4))
             transfer->m_hover = id;
     }
-    int result = button->m_20;
     if (clicked || dragStep != 0)
     {
         switch (button->m_1C)
@@ -955,7 +941,7 @@ int __fastcall RansackTransferListNotify(RansackTextPanel * panel,
 }
 
 // 0x10008DF0 (slot 1)
-int RansackTransfer::Show()
+void RansackTransfer::Show()
 {
     RansackIdf idf;
     if (!m_010)
@@ -966,26 +952,28 @@ int RansackTransfer::Show()
     RansackBlitImage((int)m_008, (int)m_004, 0, 0, 0);
     m_editShipName->SetText(byte_1001C098);
     m_editShopName->SetText(byte_1001C09C);
-    RANSACK_TRANSFER_SHIP_OVERLAY * ownShip =
-        reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(dword_1001C064);
-    m_editShipName->SetText(ownShip->m_displayName);
+    m_editShipName->SetText(
+        reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(
+            dword_1001C064)->m_displayName);
     char Buffer[256];
     char Source[256];
-    RANSACK_TRANSFER_LOCALE_OVERLAY * locale =
-        reinterpret_cast<RANSACK_TRANSFER_LOCALE_OVERLAY *>(dword_1001BE74);
     if ((int)dword_10018218 >= 0)
     {
-        sprintf(Buffer, aResourceTextsS_4, locale->m_language,
+        sprintf(Buffer, aResourceTextsS_4,
+                reinterpret_cast<RANSACK_TRANSFER_LOCALE_OVERLAY *>(
+                    dword_1001BE74)->m_language,
                 dword_1001A894->m_ships[(int)dword_10018218].filename);
         RansackReadFile(Buffer, Source, 0x100);
         m_editShipDesc->SetText(Source);
     }
-    RANSACK_TRANSFER_SHIP_OVERLAY * shopShip =
-        reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(dword_1001C068);
-    m_editShopName->SetText(shopShip->m_displayName);
+    m_editShopName->SetText(
+        reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(
+            dword_1001C068)->m_displayName);
     if ((int)dword_1001821C >= 0)
     {
-        sprintf(Buffer, aResourceTextsS_5, locale->m_language,
+        sprintf(Buffer, aResourceTextsS_5,
+                reinterpret_cast<RANSACK_TRANSFER_LOCALE_OVERLAY *>(
+                    dword_1001BE74)->m_language,
                 dword_1001A894->m_ships[(int)dword_1001821C].filename);
         RansackReadFile(Buffer, Source, 0x100);
         m_editShopDesc->SetText(Source);
@@ -994,28 +982,28 @@ int RansackTransfer::Show()
     m_editOurMoney->SetText(
         reinterpret_cast<RANSACK_TRANSFER_INT_OVERLAY *>(
             dword_1001C06C)->m_value);
+    RANSACK_TRANSFER_SHIP_OVERLAY * ownShip = reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(dword_1001C064);
     int total = 0;
     int itemCount = m_weightItemCount;
     for (int i = 0; i < itemCount; ++i)
     {
-        if (m_items[i].m_type == 1)
-            total = (int)((float)m_items[i].m_weight *
-                                    ownShip->m_goods[i] * 0.05f + total);
+        if (m_items[i].m_type != 1)
+            total = m_items[i].m_weight * reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(dword_1001C064)->m_goods[i] + total;
         else
-            total = ownShip->m_goods[i] * m_items[i].m_weight + total;
+            total = (int)(reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(dword_1001C064)->m_goods[i] * (float)m_items[i].m_weight * 0.05f + total);
     }
     m_editOurWeight->SetText(total);
     m_editOurCapacity->SetText(
         dword_1001A894->m_ships[(int)dword_10018218].capacity);
+    RANSACK_TRANSFER_SHIP_OVERLAY * shopShip = reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(dword_1001C068);
     total = 0;
     itemCount = m_weightItemCount;
     for (int j = 0; j < itemCount; ++j)
     {
-        if (m_items[j].m_type == 1)
-            total = (int)((float)m_items[j].m_weight *
-                                    shopShip->m_goods[j] * 0.05f + total);
+        if (m_items[j].m_type != 1)
+            total = m_items[j].m_weight * reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(dword_1001C068)->m_goods[j] + total;
         else
-            total = shopShip->m_goods[j] * m_items[j].m_weight + total;
+            total = (int)(reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(dword_1001C068)->m_goods[j] * (float)m_items[j].m_weight * 0.05f + total);
     }
     m_editEnemyWeight->SetText(total);
     m_editEnemyCapacity->SetText(
@@ -1026,7 +1014,6 @@ int RansackTransfer::Show()
     m_2d->SetModal(0);
     m_2d->Reset();
     m_038 = 1;
-    return 0;
 }
 
 // 0x100090E0 (slot 4)
@@ -1039,32 +1026,26 @@ int RansackTransfer::Update()
         m_editOurMoney->SetText(
             reinterpret_cast<RANSACK_TRANSFER_INT_OVERLAY *>(
                 dword_1001C06C)->m_value);
-        RANSACK_TRANSFER_SHIP_OVERLAY * ownShip =
-            reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(dword_1001C064);
-        RANSACK_TRANSFER_SHIP_OVERLAY * shopShip =
-            reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(dword_1001C068);
-        int total = 0;
+    int total = 0;
         int itemCount = m_weightItemCount;
         for (int i = 0; i < itemCount; ++i)
         {
             if (m_items[i].m_type == 1)
-                total = (int)((float)m_items[i].m_weight *
-                                    ownShip->m_goods[i] * 0.05f + total);
+                total = (int)((float)m_items[i].m_weight * reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(dword_1001C064)->m_goods[i] * 0.05f + total);
             else
-                total = ownShip->m_goods[i] * m_items[i].m_weight + total;
+                total = reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(dword_1001C064)->m_goods[i] * m_items[i].m_weight + total;
         }
         m_editOurWeight->SetText(total);
         m_editOurCapacity->SetText(
             dword_1001A894->m_ships[(int)dword_10018218].capacity);
-        total = 0;
+    total = 0;
         itemCount = m_weightItemCount;
         for (int j = 0; j < itemCount; ++j)
         {
             if (m_items[j].m_type == 1)
-                total = (int)((float)m_items[j].m_weight *
-                                    shopShip->m_goods[j] * 0.05f + total);
+                total = (int)((float)m_items[j].m_weight * reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(dword_1001C068)->m_goods[j] * 0.05f + total);
             else
-                total = shopShip->m_goods[j] * m_items[j].m_weight + total;
+                total = reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(dword_1001C068)->m_goods[j] * m_items[j].m_weight + total;
         }
         m_editEnemyWeight->SetText(total);
         m_editEnemyCapacity->SetText(
@@ -1077,24 +1058,26 @@ int RansackTransfer::Update()
     {
         if (dword_1001C068)
         {
-            RANSACK_TRANSFER_SHIP_OVERLAY * ownShip =
-                reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(
-                    dword_1001C064);
-            RANSACK_TRANSFER_SHIP_OVERLAY * shopShip =
-                reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(
-                    dword_1001C068);
             char Buffer[512];
             char foundText[256];
-            sprintf(Buffer, m_moneyFormat, shopShip->m_money);
-            int ownMoney = ownShip->m_money;
-            int shopMoney = shopShip->m_money;
-            shopShip->m_money = 0;
-            ownShip->m_money = shopMoney + ownMoney;
+            sprintf(Buffer, m_moneyFormat,
+                    reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(
+                        dword_1001C068)->m_money);
+            int ownMoney = reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(
+                dword_1001C064)->m_money;
+            int shopMoney = reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(
+                dword_1001C068)->m_money;
+            reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(
+                dword_1001C068)->m_money = 0;
+            reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(
+                dword_1001C064)->m_money = shopMoney + ownMoney;
             int first = 1;
             for (int i = 0; i < 127; ++i)
             {
-                if (shopShip->m_itemFlags[i] != 0 &&
-                    ownShip->m_itemFlags[i] <= 0)
+                if (reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(
+                        dword_1001C068)->m_itemFlags[i] != 0 &&
+                    reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(
+                        dword_1001C064)->m_itemFlags[i] <= 0)
                 {
                     memcpy(&Buffer[strlen(Buffer)], &word_10019A8C,
                            sizeof(word));
@@ -1104,8 +1087,10 @@ int RansackTransfer::Update()
                             dword_1001A894->m_items[i + 1].name);
                     strcat(Buffer, foundText);
                     first = 0;
-                    ownShip->m_itemFlags[i] = 1;
-                    shopShip->m_itemFlags[i] = 0;
+                    reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(
+                        dword_1001C064)->m_itemFlags[i] = 1;
+                    reinterpret_cast<RANSACK_TRANSFER_SHIP_OVERLAY *>(
+                        dword_1001C068)->m_itemFlags[i] = 0;
                 }
             }
             memcpy(&Buffer[strlen(Buffer)], &word_10019A90, sizeof(word));

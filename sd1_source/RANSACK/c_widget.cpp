@@ -43,16 +43,15 @@ BOOL RansackControl::PointInRect(RECT * a, RECT * b)
 }
 
 // 0x1000A960
-int RansackControl::SetActive(int v)
+void RansackControl::SetActive(int v)
 {
     m_enabled = v;
-    return v;
 }
 
 // 0x1000A9B0
 int RansackControl::SetSize(int v)
 {
-    if (v)
+    if (v != 0)
         m_70 = v;
     return v;
 }
@@ -130,19 +129,28 @@ void RansackButton::GetCallback()
 }
 
 // 0x1000AB00
-int RansackButton::SetState(int state)
+void RansackButton::SetState(int state)
 {
     m_20 = state;
     m_24 = 0;
     m_dragStep = 0;
     GetCallback();
-    return (int)m_enabled;
 }
 
 // 0x1000AB20
-int RansackButton::SetEnabledState(int enabled)
+void RansackButton::SetEnabledState(int enabled)
 {
-    if (!enabled)
+    if (enabled)
+    {
+        if (m_20 == 3)
+        {
+            m_20 = 0;
+            m_24 = 0;
+            m_dragStep = 0;
+            GetCallback();
+        }
+    }
+    else
     {
         if (m_20 != 3)
         {
@@ -151,22 +159,12 @@ int RansackButton::SetEnabledState(int enabled)
             m_dragStep = 0;
             m_dragging = 0;
             GetCallback();
-            return 0;
         }
     }
-    else if (m_20 == 3)
-    {
-        m_20 = 0;
-        m_24 = 0;
-        m_dragStep = 0;
-        GetCallback();
-        return 0;
-    }
-    return 0;
 }
 
 // 0x1000AB70 (slot 4)
-int RansackButton::SetActive(int v)
+void RansackButton::SetActive(int v)
 {
     m_enabled = v;
     if (!v)
@@ -176,7 +174,6 @@ int RansackButton::SetActive(int v)
     }
     m_24 = 0;
     GetCallback();
-    return v;
 }
 
 // 0x1000ABA0 (slot 3)
@@ -283,24 +280,21 @@ RansackTextPanel::RansackTextPanel()
 }
 
 // 0x1000AF40
-int RansackTextPanel::Setup(int a2, int * rect, const char * fontName,
+int RansackTextPanel::Setup(int a2, RECT * rect, const char * fontName,
                             int fontSize, int a6, int a7, int a8)
 {
     m_17C = (dword)a2;
     m_28 = 0x10;
-    m_rect.left = rect[0];
-    m_rect.top = rect[1];
-    m_rect.right = rect[2];
-    m_rect.bottom = rect[3];
+    m_rect = *rect;
     m_maxLen = 0x1000;
     m_redraw = 0;
     m_cursor = 0;
     m_topLine = 0;
-    m_clearFlag = 0;
-    m_lineCount = 0;
-    m_blinkState = 0;
     m_callback = (RANSACK_NOTIFY)a7;
     m_44 = a8;
+    m_lineCount = 0;
+    m_blinkState = 0;
+    m_clearFlag = 0;
     m_surface = a6;
     m_fontSize = fontSize;
     if (fontSize <= 0)
@@ -308,7 +302,6 @@ int RansackTextPanel::Setup(int a2, int * rect, const char * fontName,
 
     strcpy(m_fontName, fontName);
     m_mode = 0;
-    m_measuredHeight = 0;
     RansackMeasureText(m_font, m_fontName, m_fontSize, 1, aAbcd_0,
                        0, &m_measuredHeight);
     m_lineHeight = m_measuredHeight;
@@ -493,7 +486,7 @@ int RansackTextPanel::SetInputEnabled(int value)
 }
 
 // 0x1000B520 (slot 4)
-int RansackTextPanel::SetActive(int v)
+void RansackTextPanel::SetActive(int v)
 {
     if (m_enabled != v)
     {
@@ -501,7 +494,6 @@ int RansackTextPanel::SetActive(int v)
         if (v)
             GetCallback();
     }
-    return v;
 }
 
 // 0x1000B540
@@ -688,16 +680,15 @@ void RansackTextPanel::GetCallback()
         if (lineCount > 0)
         {
             int cursor = m_cursor;
-            for (int i = 0; i < lineCount; ++i)
+            do
             {
-                int start = (int)(m_lines[i].start - m_lines[0].start);
+                int start = (int)(m_lines[line].start - m_lines[0].start);
                 if (cursor >= start - 1 &&
-                    cursor <= start + m_lines[i].count)
-                {
-                    line = i;
+                    cursor <= start + m_lines[line].count)
                     break;
-                }
+                ++line;
             }
+            while (line < lineCount);
         }
 
         m_activeLine = (m_50 != 0) ? line : 0;
@@ -733,7 +724,7 @@ int RansackTextPanel::Process(POINT * pt, int event, int wParam, int lParam)
     m_68 = wParam;
     m_6C = lParam;
 
-    switch (event)
+    switch ((unsigned int)event)
     {
     case 0x200:
         if (PointInRect((RECT *)pt, &m_rect))
