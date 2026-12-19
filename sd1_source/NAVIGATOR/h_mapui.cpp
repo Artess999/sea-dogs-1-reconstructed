@@ -974,37 +974,35 @@ int NAVIGATOR::SendTargetEvent(NAV_EVENT_PACKET * data, int, int)
         dword   m_words[(0x800 - sizeof(MESSAGE)) / sizeof(dword)];
     };
     int id = (int)m_api->a42(aPlane_0, 0);
-    if (id <= 0)
-        return id;
-
-    NAV_EVENT_BUFFER packet;
-    dword size = data->m_message.head.id;
-    memcpy(&packet, data, size);
-    if (m_ui.m_showFriendlyNames)
+    if (id > 0)
     {
-        int count = m_map.m_targetCount;
-        for (int i = 0; i < count; ++i)
+        MESSAGE_HEAD header = data->m_message.head;
+        NAV_EVENT_BUFFER packet;
+        dword size = header.id;
+        memcpy(&packet, data, size);
+        if (m_ui.m_showFriendlyNames)
         {
-            NAV_TARGET_RECORD * t = &m_map.m_targets[i];
-            if (IsFriendlyTarget(t->id) && m_ui.m_showFriendlyNames &&
-                t->id != m_map.m_currentId)
+            for (int i = 0; i < m_map.m_targetCount; ++i)
             {
-                NAV_ENTITY_OBJ * e = m_api->a40((dword)id);
-                packet.m_message.head.source = (dword)t->id;
-                if (e)
-                    e->ProcessMessage(&packet.m_message);
+                NAV_TARGET_RECORD * t = &m_map.m_targets[i];
+                if (IsFriendlyTarget(t->id) && m_ui.m_showFriendlyNames &&
+                    t->id != m_map.m_currentId)
+                {
+                    NAV_ENTITY_OBJ * e = m_api->a40((dword)id);
+                    packet.m_message.head.source = (dword)t->id;
+                    if (e)
+                        e->ProcessMessage(&packet.m_message);
+                }
             }
         }
-        return 0;
+        else if (m_map.m_selectedTargetId >= 0)
+        {
+            NAV_ENTITY_OBJ * e = m_api->a40((dword)id);
+            packet.m_message.head.source = (dword)m_map.m_selectedTargetId;
+            if (e)
+                return (int)e->ProcessMessage(&packet.m_message);
+        }
     }
-    if (m_map.m_selectedTargetId >= 0)
-    {
-        NAV_ENTITY_OBJ * e = m_api->a40((dword)id);
-        packet.m_message.head.source = (dword)m_map.m_selectedTargetId;
-        if (e)
-            return (int)e->ProcessMessage(&packet.m_message);
-    }
-    return 0;
 }
 
 static bool NavIsBadFloat(float v)

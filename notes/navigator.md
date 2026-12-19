@@ -1,15 +1,36 @@
-# NAVIGATOR - twenty-third pass note (NavParseFloat), reccmp IN PROGRESS
+# NAVIGATOR - twenty-fourth pass note (SendTargetEvent), reccmp IN PROGRESS
 
 Status: **IN PROGRESS** (closure not yet at the requested 85-90% / 60%+ exact
 target). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 82.85%`, `Progress: 82.85%` (third pass was 77.61%)
-- exact rows: 63 functions, 1 effective match (`UpdateModeText`), 6/6 vtables 100%, `6 functions aligned`
-- 28 module rows remain below 70% (listed individually below)
-- `.text` accepted/analysis parity: `0x12320` bytes on both sides
+- `Accuracy: 83.23%`, `Progress: 83.23%` (third pass was 77.61%)
+- exact rows: 64 functions, 1 effective match (`UpdateModeText`), 6/6 vtables 100%, `6 functions aligned`
+- 27 module rows remain below 70% (listed individually below)
+- `.text` accepted/analysis parity: `0x12340` bytes on both sides
   (reference `.text` `0x1260c`)
-- no compiler warnings
+- C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
+
+## Twenty-fourth pass: `NAVIGATOR::SendTargetEvent` 63.54 -> 100%
+
+Functional identity was checked against live REA Ghidra analysis of
+`0x10008780` (evidence `ev_88b3a51fdcad8131f8d1a1869b86c98308b9679f432306ae06667483a0dc65cc`).
+Three real source differences remained:
+
+1. The reference frame is `0x810`: a 0x10-byte `MESSAGE_HEAD` local at
+   `[esp+0x10]` copies `data->m_message.head` before the 0x800-byte packet
+   buffer at `[esp+0x20]`; `memcpy` uses `header.id`. Restored the local header.
+2. The loop tests `i < m_map.m_targetCount` directly (reloading the field each
+   iteration); the old cached `count` local produced a decrement loop.
+3. The reference has no explicit return value on fall-through paths (C4715):
+   the body is under `if (id > 0)`, and EAX is left from the last operation
+   (friendly loop returns `m_map.m_targetCount`, negative `selectedTargetId`
+   returns itself, a null entity selector returns 0); only `ProcessMessage`
+   returns explicitly. Restored that shape.
+
+`NAVIGATOR::SendTargetEvent` is **100.00%**; module measured
+**83.23% / 83.23%**, `.text` parity `0x12340`, `datacmp` 362 variables / 0
+issues, `verexp` empty.
 
 ## Twenty-third pass: `NavParseFloat` 64.75 -> 100%
 
@@ -629,7 +650,7 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   `NAV_CLOCK::NAV_CLOCK` 79.0%, `InitMapTexture` 80.7% remained unchanged
   (>70%, source/register residue only).
 
-## Remaining rows below 70% (RTM, 28 rows)
+## Remaining rows below 70% (RTM, 27 rows)
 
 | Address | Row | Score | Concrete verification / residue |
 |---|---|---:|---|
@@ -660,7 +681,6 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 | 0x10006510 | `NAVIGATOR::UpdateCompass` | 57.71 | Float angle constants/vertex init/tri draw/track scan/atan2/normalize/sound all present. Reference frame 0x220 vs ours 0x74 (large local reference block); unresolved stack/source form. |
 | 0x100088b0 | `NAVIGATOR::CheckTargets` | 59.67 | Rewritten with pointer loops; target radius/cache update and distance test `r*r*1.1 > d2` verified identical. Register/local residue. |
 | 0x100083c0 | `NAVIGATOR::UpdateTargets` | 62.30 | Timers/flags, target lookup, a84 events, flag/CheckPoint logic present; source order/register residue. |
-| 0x10008780 | `NAVIGATOR::SendTargetEvent` | 63.54 | Typed event packet copy, friendly/current checks, a40/ProcessMessage dispatch and selected-target fallback present; pointer/local layout residue. |
 
 ## Above-70 residues worth noting
 
@@ -686,6 +706,7 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   `NAVIGATOR_MAP::InitMap` **100%** (eighteenth pass);
   `NAVIGATOR::AddTarget` **100%** (twentieth pass);
   `NAVIGATOR::SelectAmmo` **100%** (twenty-first pass);
+  `NAVIGATOR::SendTargetEvent` **100%** (twenty-fourth pass);
   `NAVIGATOR::LoadMap` **98.11%** (nineteenth pass, compiler-tie residue).
 
 ## ReduceMip investigation (source-form / loop-optimizer residue)
