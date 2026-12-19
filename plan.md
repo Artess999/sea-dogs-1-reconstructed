@@ -126,21 +126,20 @@ queue, then 2696 B before its first pass. `Fire2`, `EXPLOSION`, `Fire_Candle2`,
 `notes/fountain.md`, `notes/l_flare.md`, `notes/address_maker.md`,
 `notes/fish.md`, `notes/ws_slider.md`, `notes/ws_spin.md`,
 `notes/tornado.md`, `notes/demologic.md`, `notes/BALLISTIC.md`,
-`notes/Lightning.md`, `notes/EXPLOSION_X.md`, `notes/shelf.md`, `notes/FORT.md`, `notes/smoke.md`, `notes/rain.md`, `notes/fall.md`, `notes/ws_list.md`, `notes/drunkard.md` and `notes/cinemasun.md`, `notes/wspopup.md`, `notes/cam_twn.md`, `notes/twn_fontoms.md`, `notes/island.md`, `notes/tacticlogic.md`, `notes/damage.md`, `notes/alphablender.md`, `notes/sea.md`, `notes/fort_cannon.md` and `notes/abordage_loader.md`), with `notes/sun.md`, `notes/flag.md`, `notes/plane.md`, `notes/watertrail.md`, `notes/xwindows.md`, `notes/videocamera.md`, `notes/character_editor.md`, `notes/skip_time.md`, `notes/man.md`, `notes/action_editor.md`, `notes/dialog_terminal.md`, `notes/zombi.md`, `notes/target.md`, `notes/cinema.md`, `notes/fantoms.md`, `notes/tools_shipeditor.md`, `notes/quest_editor.md`, `notes/tools_tactic.md`, `notes/land_sector.md`, `notes/camera_follow.md`, `notes/nsea.md`, `notes/introduction_new.md`, `notes/introduction.md`, `notes/squad_control.md`, `notes/boarding.md` and `notes/sail.md` added; the next fully open module is `CANNON`.
+`notes/Lightning.md`, `notes/EXPLOSION_X.md`, `notes/shelf.md`, `notes/FORT.md`, `notes/smoke.md`, `notes/rain.md`, `notes/fall.md`, `notes/ws_list.md`, `notes/drunkard.md` and `notes/cinemasun.md`, `notes/wspopup.md`, `notes/cam_twn.md`, `notes/twn_fontoms.md`, `notes/island.md`, `notes/tacticlogic.md`, `notes/damage.md`, `notes/alphablender.md`, `notes/sea.md`, `notes/fort_cannon.md` and `notes/abordage_loader.md`), with `notes/sun.md`, `notes/flag.md`, `notes/plane.md`, `notes/watertrail.md`, `notes/xwindows.md`, `notes/videocamera.md`, `notes/character_editor.md`, `notes/skip_time.md`, `notes/man.md`, `notes/action_editor.md`, `notes/dialog_terminal.md`, `notes/zombi.md`, `notes/target.md`, `notes/cinema.md`, `notes/fantoms.md`, `notes/tools_shipeditor.md`, `notes/quest_editor.md`, `notes/tools_tactic.md`, `notes/land_sector.md`, `notes/camera_follow.md`, `notes/nsea.md`, `notes/introduction_new.md`, `notes/introduction.md`, `notes/squad_control.md`, `notes/boarding.md`, `notes/sail.md` and `notes/cannon.md` added; the next fully open module is `NAVIGATOR`.
 The generator is the order, not a stored copy of it.
 
 | # | target | own code B | .text B | .data B | units | state |
 |---:|---|---:|---:|---:|---:|---|
-| 1 | `CANNON` | 31100 | 65536 | 10968 | 7 | open |
-| 2 | `NAVIGATOR` | 47327 | 77824 | 16536 | 13* | open |
-| 3 | `CORE` | 56844 | 90112 | 98200 | 9 | open |
-| 4 | `RANSACK` | 57804 | 90112 | 163288 | 18* | open |
-| 5 | `SHIP` | 62463 | 106496 | 12152 | 9 | open |
-| 6 | `MAP` | 68332 | 106496 | 374664 | 17 | open |
-| 7 | `TOWN` | 70124 | 102400 | 164536 | 19 | open |
-| 8 | `MENU` | 72324 | 102400 | 165144 | 23 | open |
-| 9 | `STATUS` | 76604 | 114688 | 167096 | 20 | open |
-| 10 | `ENGINE` | 153726 | 196608 | 5711956 | 41* | open |
+| 1 | `NAVIGATOR` | 47327 | 77824 | 16536 | 13* | open |
+| 2 | `CORE` | 56844 | 90112 | 98200 | 9 | open |
+| 3 | `RANSACK` | 57804 | 90112 | 163288 | 18* | open |
+| 4 | `SHIP` | 62463 | 106496 | 12152 | 9 | open |
+| 5 | `MAP` | 68332 | 106496 | 374664 | 17 | open |
+| 6 | `TOWN` | 70124 | 102400 | 164536 | 19 | open |
+| 7 | `MENU` | 72324 | 102400 | 165144 | 23 | open |
+| 8 | `STATUS` | 76604 | 114688 | 167096 | 20 | open |
+| 9 | `ENGINE` | 153726 | 196608 | 5711956 | 41* | open |
 
 ## Rules
 
@@ -238,6 +237,7 @@ reccmp, never assumed from the decompilation.
 
 | target | open rows |
 |---|---|
+| `CANNON` | 91.82 / 91.82, 70/70: 41 rows + 5 vtables exact; 29 compiler/source-shape residues (`Fire` 0.3827, `isEnemy` 0.4404, `ProcessMessage` 0.4508, `FireSingleCannon` 0.4513, `isCanFire` 0.5950, `GetMaximumDistance` 0.6289/0.6514, `Realize` 0.6377, `AddLight` 0.6877, `f5` 0.7018, `CalculateAngle*` 0.80, `Init` 0.9214 and higher); two passes 85.36 (`300d2ef`) -> 91.82 (`8201744`): all `CANNON_WORLD` loaders/`LoadAll` rebuilt on `GetField`/`SetString` helper pattern to 100% (14 missing GLOBAL string markers restored, datacmp 198 -> 212), `CANNON_IDF` FindRecord/GetField/LoadRecord 100%, CalculateAngle*/del/add/unload/load rows raised; `/GX-` reference (no pragmas), 212 globals MATCH, `.text` `0xed2a` accepted/analysis (ref `0xf18a`), Rich `LIB-DIFF` (6 TUs vs 7 module objects), audit clean (`notes/cannon.md`) |
 | `SAIL` | 93.76 / 93.76, 85/85 (84 inventory module bodies + documented split of IDA-merged `CreateEntity` at constructor entry `0x100012d0`): 56 rows + 8 vtables exact; 29 compiler/source-shape residues (`BuildVertex` 0.5933 / LOD1 `0.5501`, `ApplyColors` 0.6579, `LOD1_LOW::Advance` 0.6369, `LOD0::Advance` 0.7268, `MoveVertexToward` 0.7407, `CommitVertex` 0.72, `Realize` 0.7131, `f4` 0.8765 and higher); two passes 91.60 (`b0318ff`) -> 93.76 (`7ef960c`): `CreateEntity` 36.14 -> 100 via split out-of-line ctor (`SAIL::SAIL` 93.33), `LoadResource` 34.60 -> 99.69 (stack frame 0x1ac, `memcpy` path build, peek loop, typed new[]), `ProcessMessage` 33.37 -> 79.25 (payload overlay, signed subcommand, case order), ICF names refreshed; `cflags: ["/Ow"]`, 21 globals MATCH, `.text` `0xe30e` accepted/analysis, Rich `LIB-DIFF` (8 ref module objects vs 3 TUs), audit clean (`notes/sail.md`) |
 | `Boarding` | 89.53 / 89.53, 115/115: 61 rows + 12 vtables exact; 54 compiler/source-shape residues (`CBOARDING_ACTOR::Advance` 0.5243, `HUD::SetPosition` 0.5246, `LoadActionFile` 0.5438, `Realize` 0.5706, `Fighter::Update` 0.5755, `Player::OnKeyDown` 0.5723, `InitPlayers` 0.5901, `CalcDamage` 0.6237, `f5` 0.6381, `OnActorHit` 0.6475, `OnEvent` 0.6595, `Camera::SetAngles` 0.6667, `CheckAction` 0.6667, `ToggleSwords` 0.6612 and 40 higher rows); two passes 87.88 (`d55ddc0`) -> 89.53 (`20e033e`): `CreateEntity` clean static_cast (100%), string checks via `memcmp` (no dword type-puns), `LoadMan` structured without goto (71.27), OnKeyDown/OnKeyUp/OnEvent/EndBoarding/StartAction raised; MI CBoarding : CBOARDING_IFACE + CBOARDING_BASE (Entity at +4), 10 TUs vs 11 reference module objects; 129 globals MATCH, `.text` `0xd89a` accepted/analysis (ref `0xdbfa`), Rich `LIB-DIFF`, audit clean (0 blind, 0 gap-unexplained, 0 strong); accepted (`notes/boarding.md`) |
 | `SQUAD_CONTROL` | 84.63 / 84.63 (84.78 under PowerShell 7 object ordering), 84/84: 34 rows + 3 vtables exact; 50 compiler/source-shape residues (`f5` 0.3420, `f4` 0.3731, `SQC_SHIP_DATA::Init` 0.3822, `SQC_SHIP_INFO::Init` 0.4229, `Realize` 0.4471, `ICON_HP::Update` 0.4529, `ProcessMessage` 0.4672, `SQC_SkipToChar` 0.4742, `CycleCommandNext` 0.50 and 41 higher rows); three passes 77.89 (`a50aec1`) -> 83.21 (`cc1dfc7`, report mismatched build: 82/84, broken Entity/SQUAD_CONTROL vtables) -> 84.63 (`996d297`): reference is `/GX-` (removed erroneous `/GX` and both `#pragma optimize`), 13 try/catch EH functions emit SEH frames/funclets under C4530, restored PDB ICF names `Execute`/`f4` and deterministic TU rename `e_entity.cpp`, `f4` 3.33 -> 37.31, `ICON_HP::ICON_HP` -> 100; 137 globals MATCH, `.text` `0xc00a` accepted/analysis, Rich `LIB-DIFF` (11/11 module objects, CRT closure), audit clean; accepted under the 2-3-pass rule (`notes/squad_control.md`) |
