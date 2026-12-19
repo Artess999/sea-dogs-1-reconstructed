@@ -1,13 +1,13 @@
-# NAVIGATOR - fourth pass note (WORLD composition), reccmp IN PROGRESS
+# NAVIGATOR - seventh pass note (destructor, full flags), reccmp IN PROGRESS
 
 Status: **IN PROGRESS** (closure not yet at the requested 85-90% / 60%+ exact
 target). Current RTM measurement:
 
-- `Implemented: 100.00% (96/96)`
-- `Accuracy: 78.13%`, `Progress: 78.13%` (third pass was 77.61%)
-- exact rows: 47 functions, 6/6 vtables 100%, `6 functions aligned`
+- `Implemented: 100.00% (97/97)`
+- `Accuracy: 78.62%`, `Progress: 78.62%` (third pass was 77.61%)
+- exact rows: 49 functions, 6/6 vtables 100%, `6 functions aligned`
 - 33 module rows remain below 70% (listed individually below)
-- `.text` accepted/analysis parity: `0x12440` bytes on both sides
+- `.text` accepted/analysis parity: `0x12400` bytes on both sides
   (reference `.text` `0x1260c`)
 - no compiler warnings
 
@@ -76,6 +76,35 @@ the reference `[ecx+esi+1]` (the `while (key[i])` lowering in VC6 pre-loads
 `key[i+1]` with the index as base). Switching to the sibling form fixes both:
 `NAVIGATOR_IDF::FindKey` is **100%** (`38/38` instructions).
 
+## Seventh pass: `NAVIGATOR::~NAVIGATOR` 90.32 -> 100%, 97 rows
+
+The destructor had two remaining differences from the reference:
+
+1. **Missing member call.** The reference body ends with
+   `lea ecx,[esi+0x7e198]; call nullsub_1` (the one-byte `NAVIGATOR_UI::~`
+   body at reference `0x1000b500`) before the WORLD/IDF destructor calls.
+   Our `NAVIGATOR_UI::~NAVIGATOR_UI()` lived in the same TU as
+   `NAVIGATOR::~NAVIGATOR()`, so `/Ob2` inlined the empty destructor and the
+   call vanished. Moving the UI destructor definition to its own TU
+   (`sd1_source/NAVIGATOR/zz_ui.cpp`) keeps it out-of-line, reproducing the
+   call. Reference `0x1000b500` was annotated `LIBRARY nullsub_1`; it is the
+   module's empty UI destructor inside the module code range, so the marker is
+   now `FUNCTION 0x1000B500 ??1NAVIGATOR_UI@@QAE@XZ` (an extra exact row; the
+   reference inventory still classifies the 1-byte body as `library`, listed
+   for review by `ref_inventory.py`, exit 0).
+2. **Scheduler order of the vptr store.** The reference writes the derived
+   vtable after the first virtual call's vptr load:
+   `push 0; mov ecx,[esi+158]; mov edx,[esi+4]; push edx; push 0;
+   mov eax,[ecx]; mov [esi],vftable; call [eax+0xF8]`.
+   Our build with only `/Ob2` emitted the vtable store two slots earlier.
+   A VC6 RTM compile probe showed the reference order appears with `/Ow`
+   (assume no aliasing); the store/load alias dependence disappears and the
+   scheduler reproduces the exact reference order.
+   `tools/recon/targets.json` `NAVIGATOR.cflags` now carries the same full
+   reference flag list as its sibling modules: `/Od /Og /Oi /Ot /Oy /Ob2
+   /Gs /Gy /Ow` (previously only `/Ob2`). `NAVIGATOR::~NAVIGATOR` is **100%**
+   (`31/31` instructions).
+
 ## Third pass (kept for reference)
 
 Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
@@ -84,9 +113,9 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 ## Verification (final RTM build)
 
 - `build.ps1 -Target NAVIGATOR` (RTM): accepted + analysis built.
-- `build_debug_vc6.py --target NAVIGATOR --skip-build`: `.text 0x12470 bytes on both sides`.
-- `reccmp --target NAVIGATOR --nolib`: `Implemented 100.00% (96/96)`,
-  `Accuracy 77.61%`, `Progress 77.61%`.
+- `build_debug_vc6.py --target NAVIGATOR --skip-build`: `.text 0x12400 bytes on both sides`.
+- `reccmp --target NAVIGATOR --nolib`: `Implemented 100.00% (97/97)`,
+  `Accuracy 78.62%`, `Progress 78.62%`.
 - `reccmp-datacmp --target NAVIGATOR --all --verbose`:
   `Variables: 364. Issues: 0` (g_clockManager now has a GLOBAL marker matching
   the reference object at 0x10016F38; the prior 363 count omitted it).
@@ -182,10 +211,10 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 
 | Address | Row | Score | Concrete verification / residue |
 |---|---|---:|---|
-| 0x1000c3b0 | `FindPath3` | 14.48 | Present: both search halves, `StepDir` dirs 0/1, `NextDir`, `LineClearTarget`, 2048 temp limit, distance/path copies, `a10` flags. Large control-flow/stack layout rewrite; unresolved source form. |
-| 0x1000ba70 | `AtTarget` | 20.63 | Present: height loop, row offsets, `a3`/`a4` tests, flag toggle, write `a2`. Reference goto structure differs; unresolved source form. |
+| 0x1000c3b0 | `FindPath3` | 14.14 | Present: both search halves, `StepDir` dirs 0/1, `NextDir`, `LineClearTarget`, 2048 temp limit, distance/path copies, `a10` flags. Large control-flow/stack layout rewrite; unresolved source form. |
+| 0x1000ba70 | `AtTarget` | 26.45 | Present: height loop, row offsets, `a3`/`a4` tests, flag toggle, write `a2`. Reference goto structure differs; unresolved source form. |
 | 0x1000be40 | `CheckPoint` | 21.12 | Present: Bresenham init/clamp 2048, bounds zero sample, `*a8` flag/run test, return 0/1. Source-form/register residue. |
-| 0x1000b750 | `StepDir` | 28.75 | Present: both turn directions, 8 steps, center/bounds/grid tests, final/8th-step return. Reference goto loop differs. |
+| 0x1000b750 | `StepDir` | 40.38 | Present: both turn directions, 8 steps, center/bounds/grid tests, final/8th-step return. Reference goto loop differs. |
 | 0x1000c760 | `PrunePath` | 28.77 | Present: all LineClear pairs, farthest index `v3`, path rewrite, final copy and count update. Source-form residue. |
 | 0x1000ba10 | `MarkPath` | 30.77 | Present: width/count/height-half, temp pointer walk and exact `grid[x + width*y + width/2]` store. Still register allocation/stack slot difference. |
 | 0x1000bfe0 | `ScanBlock` | 31.97 | Present: 2048 clamp, boundary zero load, x/y Bresenham accumulators, block outputs and `a6/a7/a8`. Source-form residue. |
@@ -201,16 +230,16 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 | 0x10006d80 | `NAVIGATOR::BuildMapData` | 43.01 | Header/level-size, texture/no-texture conversion branches, border masks, ReduceMip, mip averaging, writes/cleanup all present. Source-form/register residue. |
 | 0x10007470 | `NAVIGATOR::f5` | 46.06 | Fixed wParam use in 522 branch and float zoom math; all key cases/releases/clamps present. Reference late-EBX prologue/epilogue layout differs. |
 | 0x100078d0 | `NAVIGATOR::DrawMap` | 46.44 | All tool/quad/compass/map-grid/target marker blocks present; first-pass local/temporary layout still differs. Unresolved. |
-| 0x100037e0 | `NAVIGATOR::ProcessMessage` | 48.16 | All message cases (14/19/21/23/256-258/514/516/2004/2009/2020/2026-2028/2031-2034/3019-3020), calls, payloads and returns present. Reference has a larger stack local area (two IDF objects and locals) and different source order; frame remains 8 bytes short and body layout differs. Unresolved. |
-| 0x10008e20 | `NAVIGATOR::UpdateGame` | 48.16 | Calls/constants/events/ship/camera/boarding blocks present; expression/precision/source-order differences remain. Unresolved. |
-| 0x100048e0 | `NAVIGATOR::Realize` | 56.45 | All target scan/fort/zoom/nearest/boarding/status/UpdateTargets/waypoint blocks present; first-pass expression/order differences. Unresolved. |
-| 0x10001ad0 | `NAVIGATOR::Init` | 57.09 | Services/keytable/world load/state/texture/font/panel/command setup calls and fields present; stack/local/float form differs. Unresolved. |
+| 0x100037e0 | `NAVIGATOR::ProcessMessage` | 48.87 | All message cases (14/19/21/23/256-258/514/516/2004/2009/2020/2026-2028/2031-2034/3019-3020), calls, payloads and returns present. Reference has a larger stack local area (two IDF objects and locals) and different source order; frame remains 8 bytes short and body layout differs. Unresolved. |
+| 0x10008e20 | `NAVIGATOR::UpdateGame` | 48.32 | Calls/constants/events/ship/camera/boarding blocks present; expression/precision/source-order differences remain. Unresolved. |
+| 0x100048e0 | `NAVIGATOR::Realize` | 55.60 | All target scan/fort/zoom/nearest/boarding/status/UpdateTargets/waypoint blocks present; first-pass expression/order differences. Unresolved. |
+| 0x10001ad0 | `NAVIGATOR::Init` | 55.84 | Services/keytable/world load/state/texture/font/panel/command setup calls and fields present; stack/local/float form differs. Unresolved. |
 | 0x1000b920 | `NAVIGATOR_MAP::BuildPath` | 57.65 | StepDir/NextDir loop, checks, temp/path writes, 2048 cap and count present. Register assignment of start/loop vars differs. |
 | 0x10006510 | `NAVIGATOR::UpdateCompass` | 57.71 | Float angle constants/vertex init/tri draw/track scan/atan2/normalize/sound all present. Reference frame 0x220 vs ours 0x74 (large local reference block); unresolved stack/source form. |
 | 0x100088b0 | `NAVIGATOR::CheckTargets` | 59.67 | Rewritten with pointer loops; target radius/cache update and distance test `r*r*1.1 > d2` verified identical. Register/local residue. |
 | 0x100083c0 | `NAVIGATOR::UpdateTargets` | 62.30 | Timers/flags, target lookup, a84 events, flag/CheckPoint logic present; source order/register residue. |
 | 0x10008780 | `NAVIGATOR::SendTargetEvent` | 63.54 | Typed event packet copy, friendly/current checks, a40/ProcessMessage dispatch and selected-target fallback present; pointer/local layout residue. |
-| 0x100017f0 / 0x100018b0 | `NavParseInt` / `NavParseFloat` | 65.22 | All branches, 64-char cap, atoi/atof, return forms present. Reference shares tail parse via goto; clean no-goto form differs. |
+| 0x100017f0 / 0x100018b0 | `NavParseInt` / `NavParseFloat` | 64.75 | All branches, 64-char cap, atoi/atof, return forms present. Reference shares tail parse via goto; clean no-goto form differs. |
 | 0x100072d0 | `NAVIGATOR::SelectAmmo` | 65.52 | Fixed ammo-count array indexing bug; counts, name scan, selected index guard, 2028 event, name copy, islands_x parse/close present. Source-form residue. |
 | 0x100081b0 | `NAVIGATOR::AddTarget` | 66.67 | Existing-target early return and new-target zero ordering fixed; register/prologue layout residue. |
 | 0x10006910 | `NAVIGATOR::LoadMap` | 66.79 | Branch order inverted to reference read/create layout, extension append via memcpy, non-ocean entity/scale/grid generation and BuildMapData/BuildMapMask calls verified. Remaining frame/loop alias form. |
@@ -223,7 +252,8 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 - `NAVIGATOR_WORLD::NAVIGATOR_WORLD` and `NAVIGATOR_WORLD::~NAVIGATOR_WORLD`
   **100%** after the composition change (fourth pass);
   `NAVIGATOR_IDF::Open` **100%** (fifth pass); `NAVIGATOR_IDF::FindKey` **100%**
-  (sixth pass); `NAVIGATOR::~NAVIGATOR` 90.00%;
+  (sixth pass); `NAVIGATOR_UI::~NAVIGATOR_UI` **100%** (new row, seventh pass);
+  `NAVIGATOR::~NAVIGATOR` **100%** (seventh pass);
   `NAVIGATOR_WORLD::RandomShip` 89.26%; `NAV_CLOCK::NAV_CLOCK` 79.01%;
   `NAVIGATOR::ReduceMip` 76.84%; `NAVIGATOR::UpdateModeText` 75.11%;
-  `NAVIGATOR::InitMapTexture` 80.68%; `GetItemCount` 84.34%; `GetSkill` 80.00%.
+  `NAVIGATOR::InitMapTexture` 81.36%; `GetItemCount` 84.34%; `GetSkill` 80.00%.
