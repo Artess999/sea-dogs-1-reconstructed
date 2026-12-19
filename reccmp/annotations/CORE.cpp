@@ -137,6 +137,8 @@
 // ?SetState@CORE_DIALOG@@QAEHPADPBDH@Z
 // FUNCTION: CORE 0x1000d410 SYMBOL
 // ?CORE_FindDelimiter@@YIPBDPBD0@Z
+// FUNCTION: CORE 0x1000d4d0 SYMBOL
+// ?CORE_Trace@@YAXPAXPBDZZ
 // FUNCTION: CORE 0x1000d4e0 SYMBOL
 // ??0CORE_PATH@@QAE@PBD00@Z
 // FUNCTION: CORE 0x1000d5c0 SYMBOL
@@ -248,7 +250,7 @@
 // LIBRARY: CORE 0x1000ef49 SYMBOL
 // _atoi
 // LIBRARY: CORE 0x1000ef60 SYMBOL
-// __alloca_probe
+// __chkstk
 // LIBRARY: CORE 0x1000ef8f SYMBOL
 // _sscanf
 // LIBRARY: CORE 0x1000efc3 SYMBOL
@@ -1402,6 +1404,8 @@ char aSS_7[6] = "%s\\%s";
 char aSS_8[6] = "%s\\%s";
 // GLOBAL: CORE 0x1001a754
 char aSS_2[6] = "%s\\%s";
+// GLOBAL: CORE 0x1001b320
+SCRIPT_ARG_SLOT g_scriptArgs[16];
 // GLOBAL: CORE 0x1002f9b0
 char Default[16];
 // GLOBAL: CORE 0x1001c3a0
@@ -1446,6 +1450,8 @@ char unk_1002F8A0[4];
 char unk_1002F8A4[4];
 // GLOBAL: CORE 0x1002f8a8
 char byte_1002F8A8[64];
+// GLOBAL: CORE 0x10030f94
+void * __pRawDllMain;
 
 // VTABLE: CORE 0x10017108
 class CORE_ACTION {};
