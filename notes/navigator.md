@@ -1,11 +1,11 @@
-# NAVIGATOR - eleventh pass note (destructor, full flags, RandomShip, GetItemCount, InitMapTexture, GetSkill), reccmp IN PROGRESS
+# NAVIGATOR - twelfth pass note (destructor, full flags, RandomShip, GetItemCount, InitMapTexture, GetSkill, IsFriendlyTarget), reccmp IN PROGRESS
 
 Status: **IN PROGRESS** (closure not yet at the requested 85-90% / 60%+ exact
 target). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 79.29%`, `Progress: 79.29%` (third pass was 77.61%)
-- exact rows: 53 functions, 6/6 vtables 100%, `6 functions aligned`
+- `Accuracy: 79.50%`, `Progress: 79.50%` (third pass was 77.61%)
+- exact rows: 54 functions, 6/6 vtables 100%, `6 functions aligned`
 - 33 module rows remain below 70% (listed individually below)
 - `.text` accepted/analysis parity: `0x123d0` bytes on both sides
   (reference `.text` `0x1260c`)
@@ -188,6 +188,18 @@ return result;
 keeps the conditional return block (`jns` over `xor eax,eax`) and matches the
 reference exactly: `NAVIGATOR_SHIP_DATA::GetSkill` is **100%**.
 
+## Twelfth pass: `NAVIGATOR::IsFriendlyTarget` 79.49 -> 100%
+
+Our `IsFriendlyTarget` kept the current ship in a local variable:
+`NAVIGATOR_SHIP_DATA * current = m_ui.m_currentShip;`. VC6 then kept
+`current` in `esi` across the `a40` call, whereas the reference keeps `this`
+in `esi` and reloads `m_ui.m_currentShip` after the call
+(`mov esi,[esi+0x7f40c]`). Removing the local and reading
+`m_ui.m_currentShip` directly (for the null check, the identity test and the
+`m_abordageShips[i]` loop) reproduces the reference register allocation and
+reload exactly. `NAVIGATOR::IsFriendlyTarget` is **100%** (`29/29`
+instructions).
+
 ## Third pass (kept for reference)
 
 Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
@@ -198,7 +210,7 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 - `build.ps1 -Target NAVIGATOR` (RTM): accepted + analysis built.
 - `build_debug_vc6.py --target NAVIGATOR --skip-build`: `.text 0x123d0 bytes on both sides`.
 - `reccmp --target NAVIGATOR --nolib`: `Implemented 100.00% (97/97)`,
-  `Accuracy 79.29%`, `Progress 79.29%`.
+  `Accuracy 79.50%`, `Progress 79.50%`.
 - `reccmp-datacmp --target NAVIGATOR --all --verbose`:
   `Variables: 363. Issues: 0` (`g_str_10015AF4` at 0x10015AF4 is the
   `.dlt` string literal and is now a STRING marker).
@@ -342,4 +354,5 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   `NAV_CLOCK::NAV_CLOCK` 79.01%;
   `NAVIGATOR::ReduceMip` 76.84%; `NAVIGATOR::UpdateModeText` 75.11%;
   `NAVIGATOR::InitMapTexture` **100%** (tenth pass);
-  `NAVIGATOR_SHIP_DATA::GetSkill` **100%** (eleventh pass).
+  `NAVIGATOR_SHIP_DATA::GetSkill` **100%** (eleventh pass);
+  `NAVIGATOR::IsFriendlyTarget` **100%** (twelfth pass).

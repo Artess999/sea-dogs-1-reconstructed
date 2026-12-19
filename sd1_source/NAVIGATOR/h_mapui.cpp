@@ -730,8 +730,7 @@ int NAVIGATOR::IsFriendlyTarget(int id)
 {
     if (id < 0)
         return 0;
-    NAVIGATOR_SHIP_DATA * current = m_ui.m_currentShip;
-    if (!current)
+    if (!m_ui.m_currentShip)
         return 0;
     NAV_ENTITY_OBJ * e = m_api->a40((dword)id);
     if (!e)
@@ -739,13 +738,13 @@ int NAVIGATOR::IsFriendlyTarget(int id)
     NAVIGATOR_SHIP_DATA * sd = e->m_shipData;
     if (!sd)
         return 0;
-    if (sd == current)
+    if (sd == m_ui.m_currentShip)
         return 1;
     for (int i = 1; i < 8; ++i)
     {
-        if (sd == current->m_abordageShips[i])
+        if (sd == m_ui.m_currentShip->m_abordageShips[i])
             return 1;
-        if (!current->m_abordageShips[i])
+        if (!m_ui.m_currentShip->m_abordageShips[i])
             return 0;
     }
     return 0;
