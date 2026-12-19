@@ -14,16 +14,12 @@ const char * __stdcall NavParseInt(int * out, const char * text)
     }
     char buffer[256];
     buffer[0] = text[0];
-    if (buffer[0] == ' ')
-    {
-        buffer[0] = 0;
-        *out = atoi(buffer);
-        return text + 1;
-    }
     int i = 0;
     const char * p = text;
     for (;;)
     {
+        if (buffer[i] == ' ')
+            break;
         if (!*p)
         {
             buffer[i] = 0;
@@ -33,17 +29,15 @@ const char * __stdcall NavParseInt(int * out, const char * text)
         ++i;
         ++p;
         if (i > 64)
-            break;
-        buffer[i] = *p;
-        if (*p == ' ')
         {
-            buffer[i] = 0;
-            *out = atoi(buffer);
-            return text + i + 1;
+            *out = 0;
+            return 0;
         }
+        buffer[i] = *p;
     }
-    *out = 0;
-    return 0;
+    buffer[i] = 0;
+    *out = atoi(buffer);
+    return text + i + 1;
 }
 
 const char * __stdcall NavParseFloat(float * out, const char * text)

@@ -1,15 +1,61 @@
-# NAVIGATOR - twenty-first pass note (SelectAmmo), reccmp IN PROGRESS
+# NAVIGATOR - twenty-second pass note (NavParseInt), reccmp IN PROGRESS
 
 Status: **IN PROGRESS** (closure not yet at the requested 85-90% / 60%+ exact
 target). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 82.13%`, `Progress: 82.13%` (third pass was 77.61%)
-- exact rows: 61 functions, 1 effective match (`UpdateModeText`), 6/6 vtables 100%, `6 functions aligned`
-- 30 module rows remain below 70% (listed individually below)
-- `.text` accepted/analysis parity: `0x12380` bytes on both sides
+- `Accuracy: 82.49%`, `Progress: 82.49%` (third pass was 77.61%)
+- exact rows: 62 functions, 1 effective match (`UpdateModeText`), 6/6 vtables 100%, `6 functions aligned`
+- 29 module rows remain below 70% (listed individually below)
+- `.text` accepted/analysis parity: `0x12350` bytes on both sides
   (reference `.text` `0x1260c`)
 - no compiler warnings
+
+## Twenty-second pass: `NavParseInt` 64.75 -> 100%
+
+Functional identity was checked against live REA Ghidra analysis of
+`0x100017f0` (evidence `ev_085f6d188920cda388ddea9dec50742d47aef93fc0229c6129594277ab610acb`):
+the branches, 64-char cap, `atoi` calls and return forms already matched the
+reference; only the block layout differed. The reference shares the space-parse
+tail between the initial-space path and the loop-space path and keeps the early
+null-text block separate from the overflow block.
+
+The earlier wrapper/`while` forms either duplicated the space-parse block,
+placed the early null and overflow `return 0` tails into one shared block, or
+left an extra post-loop cap check. The matching source form uses a `for (;;)`
+loop with the space exit at the top and the overflow return inside the loop:
+
+```cpp
+for (;;)
+{
+    if (buffer[i] == ' ')
+        break;
+    if (!*p)
+    {
+        buffer[i] = 0;
+        *out = atoi(buffer);
+        return 0;
+    }
+    ++i;
+    ++p;
+    if (i > 64)
+    {
+        *out = 0;
+        return 0;
+    }
+    buffer[i] = *p;
+}
+buffer[i] = 0;
+*out = atoi(buffer);
+return text + i + 1;
+```
+
+`c2/flowgraph/cfg_relayout_rpo.c`, `c2/postopt/block_mover.c` and the
+return-tail/cross-jump passes explain the difference: this form rotates the
+loop check to the reference bottom compare, keeps the early null-text block
+separate, and places the overflow return last without a post-loop check.
+`NavParseInt` is **100.00%**; module measured **82.49% / 82.49%**, `.text`
+parity `0x12350`, `datacmp` 362 variables / 0 issues, `verexp` empty.
 
 ## Twenty-first pass: `NAVIGATOR::SelectAmmo` 65.52 -> 100%
 
@@ -530,6 +576,8 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   matching the reference; 54.1% -> 59.7% (logic unchanged, verified).
 - `NavParseInt/Float`: retained clean duplicate-return form (65.22%); reference
   uses goto LABEL_8 to share the tail parse block; goto is not allowed here.
+  `NavParseInt` later reached **100%** with the `for (;;)` form (twenty-second
+  pass); `NavParseFloat` remains 64.75%.
 - `FindNearbyPoint`: refactored to exact scalar locals matched reference frame,
   but clean struct/cast versions are required by the style rules; restored the
   clean pass-2 body (34.3%). All s31/CheckTargets calls, radii, limits and
@@ -542,7 +590,7 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   `NAV_CLOCK::NAV_CLOCK` 79.0%, `InitMapTexture` 80.7% remained unchanged
   (>70%, source/register residue only).
 
-## Remaining rows below 70% (RTM, 30 rows)
+## Remaining rows below 70% (RTM, 29 rows)
 
 | Address | Row | Score | Concrete verification / residue |
 |---|---|---:|---|
@@ -574,7 +622,7 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 | 0x100088b0 | `NAVIGATOR::CheckTargets` | 59.67 | Rewritten with pointer loops; target radius/cache update and distance test `r*r*1.1 > d2` verified identical. Register/local residue. |
 | 0x100083c0 | `NAVIGATOR::UpdateTargets` | 62.30 | Timers/flags, target lookup, a84 events, flag/CheckPoint logic present; source order/register residue. |
 | 0x10008780 | `NAVIGATOR::SendTargetEvent` | 63.54 | Typed event packet copy, friendly/current checks, a40/ProcessMessage dispatch and selected-target fallback present; pointer/local layout residue. |
-| 0x100017f0 / 0x100018b0 | `NavParseInt` / `NavParseFloat` | 64.75 | All branches, 64-char cap, atoi/atof, return forms present. Reference shares tail parse via goto; clean no-goto form differs. |
+| 0x100018b0 | `NavParseFloat` | 64.75 | All branches, 64-char cap, atof, return forms present. `NavParseInt` reached **100%** in the twenty-second pass; this row remains. |
 
 ## Above-70 residues worth noting
 
