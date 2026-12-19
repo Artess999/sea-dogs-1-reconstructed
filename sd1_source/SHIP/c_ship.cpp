@@ -29,37 +29,27 @@ dword SHIP::Init(void * apiPtr)
     if (!api)
         return 0;
 
-    void * key2 = api->s50(2);
-    m_service2 = (SHIP_SERVICE2 *)api->s59(key2);
+    void * key2 = m_api->s50(2);
+    m_service2 = (SHIP_SERVICE2 *)m_api->s59(key2);
     if (!m_service2)
         return 0;
 
-    void * key3 = api->s50(3);
-    m_service3 = (SHIP_SERVICE3 *)api->s59(key3);
+    void * key3 = m_api->s50(3);
+    m_service3 = (SHIP_SERVICE3 *)m_api->s59(key3);
     if (!m_service3)
         return 0;
 
-    void * dispatch = api->s60((void *)-1);
+    void * dispatch = m_api->s60((void *)-1);
     if (!dispatch)
         return 0;
     m_controls = (SHIP_CONTROLS *)((SHIP_API *)dispatch)->s46(
         3028, 0, 0, (char *)unk_1001E998);
 
-    m_state.m_speed.x = 0.0f;
-    m_state.m_speed.y = 0.0f;
-    m_state.m_speed.z = 0.0f;
-    m_state.m_angSpeed.x = 0.0f;
-    m_state.m_angSpeed.y = 0.0f;
-    m_state.m_angSpeed.z = 0.0f;
-    m_waveA.x = 0.0f;
-    m_waveA.y = 0.0f;
-    m_waveA.z = 0.0f;
-    m_waveB.x = 0.0f;
-    m_waveB.y = 0.0f;
-    m_waveB.z = 0.0f;
-    m_waveC.x = 0.0f;
-    m_waveC.y = 0.0f;
-    m_waveC.z = 0.0f;
+    m_state.m_speed = CVECTOR(0.0f);
+    m_state.m_angSpeed = CVECTOR(0.0f);
+    m_waveA = CVECTOR(0.0f);
+    m_waveB = CVECTOR(0.0f);
+    m_waveC = CVECTOR(0.0f);
 
     m_flags = 0x11;
     m_40 = 20;
@@ -87,22 +77,22 @@ dword SHIP::Init(void * apiPtr)
     m_entries = 0;
     m_entryCount = 0;
 
-    m_4774 = (int)api->s42(aAlphablender, 0);
+    m_4774 = (int)m_api->s42(aAlphablender, 0);
 
-    void * mainDispatch = api->s60((void *)-1);
+    void * mainDispatch = m_api->s60((void *)-1);
     m_mainPlayer = (PLAYER *)((SHIP_API *)mainDispatch)->s46(
         0xBC5, 0, (dword)-1, 0);
 
-    m_477C = (int)api->s42(aExplosionX, 0);
+    m_477C = (int)m_api->s42(aExplosionX, 0);
     if (m_477C == -1)
-        m_477C = (int)api->s35(aExplosionX_0, 34, 0);
+        m_477C = (int)m_api->s35(aExplosionX_0, 34, 0);
 
-    dword coordId = api->s42(aCoordinator_0, 0);
-    m_coordinator = (SHIP_COORD *)(dword)api->s40(coordId);
+    dword coordId = m_api->s42(aCoordinator_0, 0);
+    m_coordinator = (SHIP_COORD *)(dword)m_api->s40(coordId);
     m_48CC = 0;
 
     SHIP_GAME_INFO_LAYOUT * env =
-        (SHIP_GAME_INFO_LAYOUT *)api->s31();
+        (SHIP_GAME_INFO_LAYOUT *)m_api->s31();
     if (!env)
         return 0;
 
@@ -619,19 +609,26 @@ int SHIP::AdvancedExecute(dword dtime)
 dword SHIP::f5(dword msg, dword key, dword flags)
 {
     (void)flags;
-
-    if (msg == 256)
+    switch (msg)
+    {
+    case 257:
     {
         switch (m_controls->FindControl(0, key))
         {
-        case 0:
-            m_48C9 = 1;
-            return 1;
-
         case 1:
-            m_48C8 = 1;
+            m_48C8 = 0;
             return 1;
-
+        case 0:
+            m_48C9 = 0;
+            return 1;
+        default:
+            return 1;
+        }
+    }
+    case 256:
+    {
+        switch (m_controls->FindControl(0, key))
+        {
         case 2:
         {
             if (m_state.m_sailLevel < 2 &&
@@ -639,35 +636,25 @@ dword SHIP::f5(dword msg, dword key, dword flags)
             {
                 m_service3->s01(aSetsail_0, 0, 0);
             }
-
             m_state.m_sailLevel++;
             if (m_state.m_sailLevel >= 3)
                 m_state.m_sailLevel = 2;
             m_state.m_flags &= ~0xEu;
             m_state.m_sailState = (float)m_state.m_sailLevel * 0.5f;
-
             for (int i = 0; i < m_entryCount; ++i)
             {
                 SHIP_ENTRY * entry = &m_entries[i];
                 if (entry->m_type == 202)
                 {
-                    int level = m_state.m_sailLevel;
-                    bool active;
-                    if (level == 0)
-                        active = true;
-                    else if (level == 1)
-                        active = (entry->m_subtype == 1 ||
-                                  entry->m_subtype == 4);
-                    else
-                        active = false;
-
                     m_api->s46(21, entry->m_entityId, 0, (char *)"l",
-                               4098 - (active ? 1 : 0));
+                               4098 - (m_state.m_sailLevel == 0 ||
+                                       (m_state.m_sailLevel == 1 &&
+                                        (entry->m_subtype == 1 ||
+                                         entry->m_subtype == 4))));
                 }
             }
             return 1;
         }
-
         case 3:
         {
             if (m_state.m_sailLevel > 0 &&
@@ -675,56 +662,38 @@ dword SHIP::f5(dword msg, dword key, dword flags)
             {
                 m_service3->s01(aBreaksail_0, 0, 0);
             }
-
             m_state.m_sailLevel--;
             if (m_state.m_sailLevel < 0)
                 m_state.m_sailLevel = 0;
             m_state.m_flags &= ~0xEu;
             m_state.m_sailState = (float)m_state.m_sailLevel * 0.5f;
-
             for (int i = 0; i < m_entryCount; ++i)
             {
                 SHIP_ENTRY * entry = &m_entries[i];
                 if (entry->m_type == 202)
                 {
-                    int level = m_state.m_sailLevel;
-                    bool active;
-                    if (level == 0)
-                        active = true;
-                    else if (level == 1)
-                        active = (entry->m_subtype == 1 ||
-                                  entry->m_subtype == 4);
-                    else
-                        active = false;
-
                     m_api->s46(21, entry->m_entityId, 0, (char *)"l",
-                               4098 - (active ? 1 : 0));
+                               4098 - (m_state.m_sailLevel == 0 ||
+                                       (m_state.m_sailLevel == 1 &&
+                                        (entry->m_subtype == 1 ||
+                                         entry->m_subtype == 4))));
                 }
             }
             return 1;
         }
-
+        case 0:
+            m_48C9 = 1;
+            return 1;
+        case 1:
+            m_48C8 = 1;
+            return 1;
         default:
             return 1;
         }
     }
-
-    if (msg == 257)
-    {
-        int control = m_controls->FindControl(0, key);
-        if (control == 0)
-        {
-            m_48C9 = 0;
-            return 1;
-        }
-        if (control == 1)
-        {
-            m_48C8 = 0;
-            return 1;
-        }
+    default:
+        return 1;
     }
-
-    return 1;
 }
 
 // SHIP::CriticalHit(PLAYER * iam, PLAYER * enemy, CVECTOR pnt)
@@ -764,8 +733,7 @@ int SHIP::CriticalHit(PLAYER * iam, PLAYER * enemy, CVECTOR pnt)
             (iam->m_profile.m_isPlayer == 1 ||
              enemy->m_profile.m_isPlayer == 1))
         {
-            int msg = (int)m_api->s42(aMessageTermina_2, 0);
-            m_api->s46(0x0E, (dword)msg, 0, aS_4,
+            m_api->s46(0x0E, m_api->s42(aMessageTermina_2, 0), 0, aS_4,
                        strlen(m_textCritical) + 1, m_textCritical);
         }
 
@@ -785,8 +753,7 @@ int SHIP::CriticalHit(PLAYER * iam, PLAYER * enemy, CVECTOR pnt)
         if (enemy->m_profile.m_isPlayer == 1)
         {
             sprintf(m_formatBuffer, m_textExp, exp);
-            int msg = (int)m_api->s42(aMessageTermina_3, 0);
-            m_api->s46(0x0E, (dword)msg, 0, aS_6,
+            m_api->s46(0x0E, m_api->s42(aMessageTermina_3, 0), 0, aS_6,
                        strlen(m_formatBuffer) + 1, m_formatBuffer);
         }
 
@@ -1098,28 +1065,31 @@ void SHIP::HitEffect(float x, float y, float z, int flag)
 
 int SHIP::UpdateSails()
 {
-    int opened = m_idf.Open(aResourceWorlds_3);
-    const char * flagName = aCheckerTf_0;
-    PLAYER * player = m_player;
+    int i;
+    word flagTex;
+    int opened;
+    char buffer[64];
 
+    const char * flagName = aCheckerTf_0;
+    opened = m_idf.Open(aResourceWorlds_3);
+    PLAYER * player = m_player;
     if (player && opened)
         flagName = m_idf.GetField(player->m_profile.m_shipIndex, aFlag_1);
 
-    word flagTex = (word)m_service2->s06(flagName);
+    flagTex = (word)m_service2->s06(flagName);
 
     int result = m_entryCount;
     if (result > 0)
     {
-        for (int i = 0; i < m_entryCount; ++i)
+        i = 0;
+        do
         {
             SHIP_ENTRY * entry = &m_entries[i];
-
             if (entry->m_type == 204)
             {
                 m_api->s46(13, entry->m_entityId, 0, aBw_0, 75,
                            (dword)flagTex);
             }
-
             if (entry->m_type == 202 && opened)
             {
                 const char * base;
@@ -1134,25 +1104,21 @@ int SHIP::UpdateSails()
                     base = m_idf.GetField(m_player->m_profile.m_shipIndex,
                                           aSail_1);
                 }
-
-                char buffer[64];
                 sprintf(buffer, aSDirkFt_0, base);
                 int texA = (int)m_service2->s06(buffer);
                 sprintf(buffer, aSFt_0, base);
                 int texB = (int)m_service2->s06(buffer);
-
                 m_api->s46(21, entry->m_entityId, 0, aLll, 0x2000,
                            (dword)texB, (dword)texA);
             }
-
             result = i + 1;
+            ++i;
         }
+        while (i < m_entryCount);
     }
     return result;
 }
 
-// ---------------------------------------------------------------------------
-// 0x10001e60: SHIP::LoadDef()
 // ---------------------------------------------------------------------------
 // SHIP::LoadDef()  (0x10001E60, 3449 bytes)
 //
@@ -1372,35 +1338,41 @@ int SHIP::LoadDef()
 
         switch (rec->m_type)
         {
-        case 200:
-        case 201:
+        case 203:
             if (entity)
             {
-                entity->m_field_10 = m_api->s06(1, rec->m_name);
-                entity->m_field_0C = 0x812;
-                if (rec->m_subtype != 220 && rec->m_subtype != 224)
-                    entity->m_field_0C = 0x81A;
-
-                if (m_4774 >= 0)
-                {
-                    SHIP_REG_IFACE * iface = (SHIP_REG_IFACE *)m_api->s46(
-                        0x10002, (dword)m_4774, m_id, (char *)"l",
-                        (dword)m_4778);
-                    iface->s00(entity->m_field_10);
-                    if (iface->s05())
-                    {
-                        iface->s07(&entity->m_matrix);
-                        iface->s08();
-                    }
-                }
+                entity->m_field_0C |= 1;
+                entity->m_field_10 = (dword)-1;
                 entity->m_134 = (float)m_service2->s19(
-                    entity->m_field_10, &entity->m_f11C, &entity->m_f110);
+                    (dword)-1, &entity->m_f11C, &entity->m_f110);
                 entity->m_128 = 0;
                 entity->m_12C = 0;
                 entity->m_130 = 0;
             }
             break;
 
+        case 206:
+            if (entity)
+            {
+                entity->m_field_10 = m_api->s06(1, rec->m_name);
+                entity->m_field_0C = 27;
+                entity->m_134 = (float)m_service2->s19(
+                    entity->m_field_10, &entity->m_f11C, &entity->m_f110);
+                entity->m_128 = 0;
+                entity->m_12C = 0;
+                entity->m_130 = 0;
+                m_modelId = entry->m_entityId;
+            }
+            if (player->m_profile.m_isPlayer == 1)
+            {
+                m_api->s62(1, m_id, 2);
+                m_state.m_flags = 1;
+                dword camId = m_api->s42(aCameraFollow, 0);
+                m_api->s46(2026, camId, m_id, aLl, 1, (dword)m_modelId);
+            }
+            break;
+
+        case 200:
         case 202:
             player->m_rig.m_maxRig++;
             if (entity)
@@ -1432,19 +1404,6 @@ int SHIP::LoadDef()
             ++sailCounter;
             break;
 
-        case 203:
-            if (entity)
-            {
-                entity->m_field_0C |= 1;
-                entity->m_field_10 = (dword)-1;
-                entity->m_134 = (float)m_service2->s19(
-                    (dword)-1, &entity->m_f11C, &entity->m_f110);
-                entity->m_128 = 0;
-                entity->m_12C = 0;
-                entity->m_130 = 0;
-            }
-            break;
-
         case 204:
             if (entity)
             {
@@ -1463,27 +1422,6 @@ int SHIP::LoadDef()
                 else if (rec->m_subtype == 1)
                     m_api->s46(13, entity->m_field_04, m_id, aB_0, 79);
                 m_api->s46(13, entity->m_field_04, 0, aBf, 76, 4.5f);
-            }
-            break;
-
-        case 206:
-            if (entity)
-            {
-                entity->m_field_10 = m_api->s06(1, rec->m_name);
-                entity->m_field_0C = 27;
-                entity->m_134 = (float)m_service2->s19(
-                    entity->m_field_10, &entity->m_f11C, &entity->m_f110);
-                entity->m_128 = 0;
-                entity->m_12C = 0;
-                entity->m_130 = 0;
-                m_modelId = entry->m_entityId;
-            }
-            if (player->m_profile.m_isPlayer == 1)
-            {
-                m_api->s62(1, m_id, 2);
-                m_state.m_flags = 1;
-                dword camId = m_api->s42(aCameraFollow, 0);
-                m_api->s46(2026, camId, m_id, aLl, 1, (dword)m_modelId);
             }
             break;
 

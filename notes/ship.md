@@ -1,26 +1,26 @@
 # SHIP - reconstruction record
 
-Status: **IN PROGRESS** (2026-12-19, second pass: full branch/field/call
-reconstruction of the large routines; reccmp closure not reached yet).
-All **58/58** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **77.54%**;
-`datacmp` **171 variables / 0 issues**; empty `verexp`; all **5 vtables
-100%**; annotations lint clean and PE missed-method audit clean. The target
-remains IN PROGRESS until reccmp closure. The rows below 100% are compiler
-shape/scheduling residues, not unfinished branches: every module body has its
-calls, fields, events and branches reconstructed (no placeholder comments,
-no simplified paths).
+Status: **IN PROGRESS** (2026-12-19, third pass: source-shape refinements
+on top of the pass-2 full branch/field/call reconstruction; reccmp closure
+not reached yet). All **58/58** reccmp function rows are implemented/matched
+at row level (`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is
+**81.01%**; `datacmp` **171 variables / 0 issues**; empty `verexp`; all
+**5 vtables 100%**; annotations lint clean and PE missed-method audit clean.
+The target remains IN PROGRESS until reccmp closure. The rows below 100% are
+compiler shape/scheduling residues, not unfinished branches: every module
+body has its calls, fields, events and branches reconstructed (no
+placeholder comments, no simplified paths).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **77.54%**, Progress **77.54%**, Implemented **100.00% (58 / 58)** |
-| exact/inspected rows | 29 function rows raw 100% + all 5 vtable rows raw 100% (34 rows total); exact rows include the Entity/SHIP_BASE stubs, controls lookup, CVECTOR ctor/LengthSq, SHIP_IDF lifecycle/load index, SHIP Execute/f4, `SHIP::IsMode`, Entity/SHIP destructors, CRT `_fopen`/`__fsopen` |
+| `reccmp --nolib` | Accuracy **81.01%**, Progress **81.01%**, Implemented **100.00% (58 / 58)** |
+| exact/inspected rows | 31 function rows raw 100% + all 5 vtable rows raw 100% (36 rows total); exact rows include the Entity/SHIP_BASE stubs, controls lookup, CVECTOR ctor/LengthSq, SHIP_IDF lifecycle/load record, VecDivide, SHIP Execute/f4, `SHIP::IsMode`, Entity/SHIP destructors, CRT `_fopen`/`__fsopen` |
 | `reccmp-datacmp --all --verbose` | **171 variables, 0 issues** (all module strings, mutable globals, BSS buffers and `flt_1001E844[16]`) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `SHIP_BASE` `0x1001b0e0`, `Entity` `0x1001b10c`, `SHIP_IDF` `0x1001b21c`, `SHIP` `0x1001b338`, `SHIP_MID` `0x1001b378` |
-| `.text` | accepted/analysis parity `.text 0x1658a bytes on both sides` (`build_debug_vc6.py --target SHIP`) |
+| `.text` | accepted/analysis parity `.text 0x164ba bytes on both sides` (`build_debug_vc6.py --target SHIP`) |
 | toolchain | VS6 **SP3** `C2` 12.00.**8447**, `CL` 12.00.8168, `C1`/`C1XX` 12.00.8472, `LINK` 6.00.8447 + RTM `VC98\LIB`, `/ML`; ref Rich 8 entries (module objects `0x0b/8447` x9), ours 7 entries (`0x0b/8447` x7); verdict **LIB-DIFF** (ref-only `0xc1c7b`, count diffs `0x10000` 57/56, `0xa1fe8` 92/90, `0xb20ff` 9/7, `0xc1c7b` 2/0) |
 | target row | `tools/recon/targets.json` SHIP unchanged (`kind:dll`, standard `SHIP_EXPORTS`, empty cflags/libs/ldflags) |
 | source layout | `sd1_source/SHIP/`: `SHIP.h` (types/interfaces/layouts), `SHIP_data.h` + `0_data.cpp` (157 module strings + BSS/mutable globals and `flt_1001E844[16]`), `a_core.cpp` (path/IDF, PLAYER helpers, factory/destructor), `a_base.cpp` (SHIP_BASE/controls/f5 helpers), `b_physics.cpp` (UpdateState/WaveMotion), `c_ship.cpp` (Init, Realize, AdvancedExecute, f5, CriticalHit, Sink, HitEffect, UpdateSails, LoadDef), `e_giants.cpp` (Move, PointMove, ProcessMessage, OnWave), `z_vec.cpp` (CVECTOR, VecDivide) |
@@ -52,12 +52,16 @@ Reverse-engineered layout:
   `0x1001b338` (16 slots: destructor, Init, Execute, Realize, f4, f5,
   ProcessMessage, base LoadState/CreateState/SetValue/Set6, Move, PointMove,
   WaveMotion, Sink, slot 11 `OnWave`). Object size `0x26EA0`.
-- Folded-name catalogue note: after the header/type fixes, our PDB keeps
-  `Entity::f4` at the zero-ret8 stub and `Entity::ProcessMessage` at the
-  zero-ret4 stub; catalogue markers `0x10001050` and `0x10001080` therefore
-  use those actual PDB names (the reference addresses/bodies are still the
-  ret8/ret4 stubs). Do not "fix" ICF names in `entity.h`: the linker picks
-  one public name per folded COMDAT body.
+- Folded-name catalogue note: current PDB keeps `?CreateState@Entity` at the
+  ret8 stub (`0x10001050`), `?f5@Entity` at `0x10001060`, `?Init@Entity` at
+  `0x10001070`, `?Execute@Entity` at the zero-ret4 stub (`0x10001080`),
+  `?Realize@SHIP_BASE` at the second zero-ret4 stub (`0x100010a0`) and
+  `??_GEntity` for the shared scalar deleting destructor (`0x10003a60`).
+  Catalogue markers use those actual PDB names; the reference addresses and
+  bodies are still the ret8/ret4 zero stubs. Do not "fix" ICF names in
+  `entity.h`: the linker picks one public name per folded COMDAT body and the
+  selection shifts with header/source changes; re-check PDB publics after a
+  rebuild.
 - `SHIP_IDF` vtable `0x1001b21c` (2 slots: scalar deleting destructor,
   `Open`), size `0x222C0` (header at `SHIP+0x4AE0`; 32-field inline record
   + 32-entry cache + file name/offsets/query fields).
@@ -161,6 +165,35 @@ Reverse-engineered layout:
   to 100%; TakeGoods/AdvanceTime/ApplyDamage/AdvanceTimeFor retained with
   their implemented logic; FindDelimiter structured without goto/LABEL_*.
 
+## Pass 3 source-shape refinements (current)
+
+- **SHIP::ProcessMessage**: source block order now follows the reference
+  linear layout (`0x100`, `0x19`, `0x0E`, `0x666`, `>0x666`, `0x669`,
+  `>0x669`), with the `>0x669` sub-block order `0x7D0/0x7D7`, `0x7E0`,
+  `>0x7E0` and the switch case layout `10,4,0,5,1/2,9,default`; row rose
+  from `6.88%` to `42.68%`.
+- **SHIP::OnWave**: kept the geometry helpers out of line (inlining them
+  dropped the row), and restored targeted `CVECTOR::LengthSq`/explicit
+  `CVECTOR(...)` call shape; row `22.65% -> 23.66%`.
+- **SHIP::Init**: uses the `m_api` member after the initial assignment and
+  `CVECTOR(0.0f)` zeroing; row `59.50% -> 93.29%`. `VecDivide` now copies
+  through a local `CVECTOR` as in the reference, `33.33% -> 100%`.
+- **SHIP_PATH / SHIP_IDF / PLAYER helpers**: `SHIP_PATH::~SHIP_PATH` moved
+  out of line so `delete m_path` emits the reference destructor call
+  (`SHIP::~SHIP` `87.80% -> 98.80%`); `SHIP_PATH::SHIP_PATH` manual
+  backslash append `88.77% -> 94.92%`; `SHIP_IDF::LoadRecord`
+  `97.48% -> 100%`; `PLAYER::TakeGoods` `81.13% -> 94.34%`;
+  `PLAYER::AdvanceTimeFor` `90.67% -> 94.87%`; `ResolveIni` pseudocode
+  shape `52.14% -> 53.38%`; `UpdateState` wind-clamp branch order
+  `34.98% -> 35.67%`.
+- **c_ship / e_giants loops and calls**: `f5` switch/active-expression shape
+  `45.25% -> 54.80%`; `CriticalHit` now evaluates the `s42` message-id call
+  inside the `s46` argument expression as the reference does, `64.15% ->
+  71.71%`; `LoadDef` second switch case order `49.77%`, `WaveMotion` local
+  declaration shape `52.77%`, `UpdateSails` loop/local order `56.59%`.
+- `annotations/SHIP.cpp` folded markers were remapped to the final PDB
+  symbol names above, restoring `Implemented 58/58` and `5/5` vtables 100%.
+
 ## Residues (compiler shape/scheduling, not missing logic)
 
 All calls, virtual slots, event arguments, fields and branches above are
@@ -171,37 +204,35 @@ as an excuse to omit logic.
 
 | ref address | row | similarity | residue evidence |
 |---|---:|---:|---|
-| 0x10001160 | SHIP::UpdateState | 34.98% | all formulas/calls/fields match asm; reference keeps a 0x1F0-byte frame of inlined vector/temp copies while our clean expression form uses fewer temporaries, so stack offsets/order differ |
-| 0x10001990 | SHIP::WaveMotion | 52.65% | full 11x11 grid/physics; local temp/stack layout and some x87 spill order differ |
-| 0x10001e60 | SHIP::LoadDef | 48.75% | all record types/branches/events/fields present; reference's inlined IDF/entity locals and register layout differ |
-| 0x10002c20 | SHIP_FindDelimiter | 42.36% | semantics complete; reference uses a goto/LABEL match path and mutates search pointers; our structured flag-based loops differ in branch/register shape |
-| 0x10002dd0 | SHIP_PATH::ResolveIni | 52.14% | full substitution/INI loop/copy logic; reference inlines helper null checks/stack locals; branch/stack shape differs |
-| 0x10002fd0 | SHIP_IDF scalar deleting destructor | 37.50% | body matches destructor semantics, but compiler emits a call to out-of-line `~SHIP_IDF` instead of duplicating it; inline header destructor makes this row 100% but drops `~SHIP` from 87.80% to 58.51% because ~SHIP should call the out-of-line destructor (`0x10003050`), so out-of-line was kept |
-| 0x10003620 | PLAYER::AdvanceTime | 53.40% | calendar/rank/reputation logic present; VC6 peeled/constant-folded the first 3000*1.92 loop step and reordered the reputation branch layout vs reference |
-| 0x10003780 | PLAYER::ApplyDamage | 62.34% | all hull/crew/type-2/clamp/ratio/return branches present; source-shape/register/order differ |
-| 0x100038e0 | CreateEntity | 39.15% | `new SHIP()` expands all constructor fields; inlined constructor store order/register allocation differs from reference's `operator new`/ctor sequence |
-| 0x10003bc0 | SHIP::Init | 59.50% | all service/path/goods/field/event logic present; inlined API calls/object init ordering and stack shape differ |
+| 0x10001160 | SHIP::UpdateState | 35.67% | all formulas/calls/fields present; reference expands vector temporaries into a 0x1F0-byte frame and evaluates in a different x87/local order |
+| 0x10001990 | SHIP::WaveMotion | 52.77% | full 11x11 grid/physics; local temp/stack layout and x87 spill order still differ |
+| 0x10001e60 | SHIP::LoadDef | 49.77% | all record types/branches/events/fields present; inlined IDF/entity locals and register layout differ |
+| 0x10002c20 | SHIP_FindDelimiter | 45.45% | semantics complete; reference uses a pointer-mutating single-exit match loop, our clean structured loops differ in branch/local shape |
+| 0x10002cf0 | SHIP_PATH::SHIP_PATH | 94.92% | full path append/strcpy/sprintf logic; reference writes the literal backslash with a 16-bit store while our manual append emits two byte stores |
+| 0x10002dd0 | SHIP_PATH::ResolveIni | 53.38% | full substitution/INI loop/copy logic present; reference spills `this` and uses a different key-copy register/branch layout |
+| 0x10002fd0 | SHIP_IDF::`scalar deleting destructor' | 37.50% | body matches destructor semantics, but VC6 emits a call to out-of-line `~SHIP_IDF` (100%) instead of duplicating it; inline header destructor made this row 100% but eliminated the standalone destructor row and altered `SHIP::~SHIP`, so out-of-line is kept |
+| 0x100030c0 | SHIP_IDF::Open | 94.44% | full handle/read/index/name/cache logic; compiler branch layout around the null-handle return differs |
+| 0x10003590 | PLAYER::TakeGoods | 94.34% | loop/null/range/goods branches present; register/loop shape differs |
+| 0x10003620 | PLAYER::AdvanceTime | 53.40% | calendar/rank/reputation logic present; VC6 peeled/constant-folded the first step and reordered the reputation branch layout |
+| 0x10003780 | PLAYER::ApplyDamage | 62.34% | all hull/crew/type-2/clamp/ratio/return branches present; source-shape/register order differs |
+| 0x10003810 | PLAYER::AdvanceTimeFor | 94.87% | child-search loop/branch layout differs; logic complete |
+| 0x100038e0 | CreateEntity | 39.15% | `new SHIP()` expands all constructor fields; inlined constructor register/stack setup differs from the reference's `operator new`/ctor sequence |
+| 0x10003aa0 | SHIP::~SHIP | 98.80% | full free/s37/event/s03/delete/member/base order; remaining minor zero-register (`ebx` vs immediate/test) and branch layout differences |
+| 0x10003bc0 | SHIP::Init | 93.29% | service/path/goods/field/event logic present; remaining inlined API-call stack/local ordering differs |
 | 0x100040d0 | SHIP::Realize | 65.60% | all coordinator/repair/loop/SEH logic present; x87/local temp/register layout differs |
 | 0x10004810 | SHIP::AdvancedExecute | 38.58% | all player/item/IDF/Move/storm logic + SEH present; reference manual ctor/dtor and stack/register shape differ |
-| 0x100051a0 | SHIP::Move | 28.85% | full normal path + sinking branch + nested SEH present; inlined geometry/raycast locals and stack/register scheduling differ (row size 16.8KB vs our clean structured form) |
-| 0x10009400 | SHIP::ProcessMessage | 6.88% | complete dispatch/event/combat/load tree + SEH present; reference uses a sequential payload pointer, a ~0x44A3C stack frame and many copied temporaries; our typed payload indexing/source shape produces a different 0x445B8-frame sequence. No missing message cases |
-| 0x1000b6f0 | SHIP::f5 | 44.39% | full control/sail/break/entry loops and event arguments present; loop/local stack shape differs |
+| 0x100051a0 | SHIP::Move | 28.85% | full normal path + sinking branch + nested SEH present; inlined geometry/raycast locals and stack/register scheduling differ |
+| 0x10009400 | SHIP::ProcessMessage | 42.68% | complete dispatch/event/combat/load tree + SEH present; reference uses sequential payload pointer and a `0x44a3c` frame, ours uses typed payload indexing and a `0x447c4` frame (diff `0x278`) |
+| 0x1000b6f0 | SHIP::f5 | 54.80% | full control/sail/break/entry loops and event arguments present; loop/local stack and jump-table layout still differ |
 | 0x1000b990 | SHIP::PointMove | 32.60% | full repeated vector/dot/heading/cleanup branches + SEH present; local arithmetic/scheduling differs |
-| 0x1000cb70 | SHIP::HitEffect | 51.43% | full mesh search/triangle nearest/event payload present; float stack scheduling/arithmetic order differs |
-| 0x1000cfc0 | SHIP::Sink | 65.45% | goods keep/spawn/item/event loops present; stack/loop layout differs |
-| 0x1000d290 | SHIP::CriticalHit | 64.15% | full random/crew/hull/exp/fall/cleanup/events + SEH present; rand argument evaluation/x87 spill/register shape differs |
-| 0x1000d7e0 | SHIP::UpdateSails | 53.70% | full flag/sail texture/entry events present; register/field shape differs |
-| 0x1000d990 | SHIP::OnWave | 22.65% | full OBB SAT/response and island mesh collision logic present; reference inlines all geometry/allocations into one 10.6KB body, our structured helpers/stack shape differ |
-| 0x10010330 | VecDivide | 33.33% | exact three-division math; reference copies via a stack CVECTOR temp, our direct component stores use different stack/register shape |
+| 0x1000cb70 | SHIP::HitEffect | 51.43% | full mesh search/triangle nearest/event payload present; x87 matrix-transform scheduling/stack layout differs |
+| 0x1000cfc0 | SHIP::Sink | 65.45% | goods keep/spawn/item/event loops present; stack/register layout differs |
+| 0x1000d290 | SHIP::CriticalHit | 71.71% | full random/crew/hull/exp/fall/cleanup/events + SEH present; nested `s42`/`s46` call shape matches, remaining local-spill/register shape differs |
+| 0x1000d7e0 | SHIP::UpdateSails | 56.59% | full flag/sail texture/entry events present; register/field local shape differs |
+| 0x1000d990 | SHIP::OnWave | 23.66% | full OBB SAT/response and island mesh collision logic present; reference inlines geometry/allocations into one large body, our non-inline helpers/stack shape differ |
 | 0x10010de5 | _srand | 66.67% | CRT static helper; relocation target differs (`<OFFSET1>` vs module seed global), not game logic |
-| 0x10002cf0 | SHIP_PATH::SHIP_PATH | 88.77% | full strcat/strcpy/sprintf logic; reference optimizes literal backslash append differently |
-| 0x100030c0 | SHIP_IDF::Open | 94.44% | full handle/read/index/name/cache logic; compiler branch layout around null-handle return differs |
-| 0x100032c0 | SHIP_IDF::LoadRecord | 97.48% | full cache/read logic; cache-slot register/order differs |
-| 0x10003590 | PLAYER::TakeGoods | 81.13% | loop/null/range/goods branches present; register/loop shape differs |
-| 0x10003810 | PLAYER::AdvanceTimeFor | 90.67% | child-search loop/branch layout differs; logic complete |
-| 0x10003aa0 | SHIP::~SHIP | 87.80% | full free/s37/event/s03/delete/member/base order; branch/register layout minor difference |
 
 No byte patches, dummy variables, artificial volatility, inline assembly,
 pragmas or raw pointer arithmetic were used. All source files compile with
 the SP3 toolchain and the accepted/analysis `.text` sizes are identical
-(`0x1658a`).
+(`0x164ba`).

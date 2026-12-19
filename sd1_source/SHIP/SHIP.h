@@ -23,6 +23,7 @@ struct CVECTOR
     float z;
 
     CVECTOR() {}
+    CVECTOR(float v) : x(v), y(v), z(v) {}
     CVECTOR(float vx, float vy, float vz);
     float LengthSq() const;
 };
@@ -274,7 +275,7 @@ class SHIP_PATH
 {
 public:
     SHIP_PATH(const char * sub, const char * logic, const char * lang);
-    ~SHIP_PATH() {}
+    ~SHIP_PATH();
     const char * ResolveIni(char * source);
     const char * ResolveText(char * buffer, const char * key);
 

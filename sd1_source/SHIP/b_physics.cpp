@@ -15,15 +15,10 @@ int SHIP::UpdateState(SHIP_STATE * state, CVECTOR * wind, float dtime)
         if (player)
         {
             windFactor = player->m_ship.m_crewRatio;
-            if (windFactor >= 0.0f)
-            {
-                if (windFactor > 0.5f)
-                    windFactor = 0.5f;
-            }
-            else
-            {
+            if (windFactor < 0.0f)
                 windFactor = 0.0f;
-            }
+            else if (windFactor > 0.5f)
+                windFactor = 0.5f;
             windFactor = windFactor * 1.2f + 0.40000001f;
             int stat = player->GetStat(0);
             windFactor = (float)stat * windFactor;
@@ -147,29 +142,55 @@ void SHIP::WaveMotion(float ftime)
 {
     try
     {
+        int v23;
+        int v24;
+        int v25;
+        int v26;
+        float v27;
+        float v28;
+        float v29;
+        int v30;
+        float v31;
+        float v32;
+        float v33;
+        float v34;
+        float v35;
+        float v36;
+        float v37;
+        float v38;
+        SHIP_SEA * v39;
+        float v40;
+        int v41;
+        float v42;
+        float v43;
+        int i;
+        float v45;
+
         dword seaId = m_api->s42(aSea, 0);
-        SHIP_SEA * sea = (SHIP_SEA *)(dword)m_api->s40(seaId);
-        if (sea)
+        v39 = (SHIP_SEA *)(dword)m_api->s40(seaId);
+        if (v39)
         {
-            float waveScale = 0.0070000002f / (m_boxZ * m_boxY * m_boxX) *
-                              0.71428573f;
-            (void)waveScale;
-            float v40 = 0.0f;
-            float v42 = 0.0f;
-            float v34 = 0.0f;
-            for (int i = 0; i < 11; ++i)
+            v43 = 0.0070000002f / (m_boxZ * m_boxY * m_boxX) * 0.71428573f;
+            v40 = 0.0f;
+            v41 = 0;
+            v42 = 0.0f;
+            v34 = 0.0f;
+            for (i = 0; i < 11; ++i)
             {
-                float v29 = (float)i * m_boxX * 0.1f - m_boxX * 0.5f;
-                for (int j = 0; j < 11; ++j)
+                v29 = (float)i * m_boxX * 0.1f - m_boxX * 0.5f;
+                for (int j = 0; ; ++j)
                 {
-                    float v27 = (float)j * m_boxZ * 0.1f - m_boxZ * 0.5f;
-                    float v31 = v27 * m_matrix.m20 + v29 * m_matrix.m00 +
-                                m_state.m_pos.x;
-                    float v32 = v27 * m_matrix.m21 + v29 * m_matrix.m01 +
-                                m_state.m_pos.y;
-                    float v33 = v27 * m_matrix.m22 + v29 * m_matrix.m02 +
-                                m_state.m_pos.z;
-                    float v28 = (float)(sea->WaveXZ(v31, v33) - v32) - m_47D0;
+                    v30 = j;
+                    if (j >= 11)
+                        break;
+                    v27 = (float)v30 * m_boxZ * 0.1f - m_boxZ * 0.5f;
+                    v31 = v27 * m_matrix.m20 + v29 * m_matrix.m00 +
+                          m_state.m_pos.x;
+                    v32 = v27 * m_matrix.m21 + v29 * m_matrix.m01 +
+                          m_state.m_pos.y;
+                    v33 = v27 * m_matrix.m22 + v29 * m_matrix.m02 +
+                          m_state.m_pos.z;
+                    v28 = (float)(v39->WaveXZ(v31, v33) - v32 - m_47D0);
                     if (m_boxY * 0.5f < v28)
                         v28 = m_boxY * 1.5f;
                     if (m_boxY * -0.5f > v28)
@@ -179,12 +200,12 @@ void SHIP::WaveMotion(float ftime)
                     v42 = v28 * v29 + v42;
                 }
             }
-            float v10 = v34 * 0.0082644625f;
-            v34 = v10;
-            float v35 = v34 * m_matrix.m10 * 0.1f;
-            float v36 = v34 * m_matrix.m11;
-            float v37 = v34 * m_matrix.m12 * 0.1f;
-            float v12 = v36 + m_waveA.y + m_state.m_speed.y;
+            v34 = v34 * 0.0082644625f;
+            v35 = v34 * m_matrix.m10 * 0.1f;
+            v36 = v34 * m_matrix.m11;
+            v37 = v34 * m_matrix.m12 * 0.1f;
+            v45 = v36 + m_waveA.y;
+            float v12 = v45 + m_state.m_speed.y;
             m_state.m_speed.y = v12;
             m_waveA.y = v12 * -0.15000001f;
             m_state.m_pos.y = v12 * ftime + m_state.m_pos.y;
@@ -194,21 +215,22 @@ void SHIP::WaveMotion(float ftime)
                 v37 = v37 * -0.1f;
             }
             float v13 = v35 * 10.0f + m_waveA.x;
+            v45 = v13;
             float v14 = v13 + m_waveC.x;
             m_waveC.x = v14;
             m_waveA.x = v14 * -0.1f;
             m_state.m_pos.x = v14 * ftime + m_state.m_pos.x;
             float v15 = v37 * 10.0f + m_waveA.z;
+            v45 = v15;
             float v16 = v15 + m_waveC.z;
             m_waveC.z = v16;
             m_waveA.z = v16 * -0.1f;
             m_state.m_pos.z = v16 * ftime + m_state.m_pos.z;
-
-            float v43 = (float)sqrt(m_boxX * m_boxX + m_boxY * m_boxY +
-                                    m_boxZ * m_boxZ);
+            v43 = (float)sqrt(m_boxX * m_boxX + m_boxY * m_boxY +
+                              m_boxZ * m_boxZ);
             float v17 = v43 - 0.15409f;
-            float v38 = 0.5f - v17 * 0.28237516f;
-            float v45 = v38 * v40 + m_waveB.x;
+            v38 = 0.5f - v17 * 0.28237516f;
+            v45 = v38 * v40 + m_waveB.x;
             float v18 = v45 + m_state.m_angSpeed.x;
             m_state.m_angSpeed.x = v18;
             v38 = (m_boxZ - 0.142359f) * 0.69566083f + 0.2f;
@@ -223,12 +245,15 @@ void SHIP::WaveMotion(float ftime)
             v38 = (m_boxX - 0.037032001f) * 3.0909405f + 0.02f;
             m_waveB.z = -(v21 * v38);
             m_state.m_ang.z = v21 * ftime + m_state.m_ang.z;
-            if (fabs(m_state.m_angSpeed.x) > 1.0 ||
-                fabs(v21) > 1.0)
+            if (fabs(m_state.m_angSpeed.x) > 1.0 || fabs(v21) > 1.0)
             {
+                v23 = 0;
+                v24 = 0;
                 m_waveB.x = 0.0f;
                 m_waveB.y = 0.0f;
                 m_waveB.z = 0.0f;
+                v25 = 0;
+                v26 = 0;
                 m_state.m_angSpeed.x = 0.0f;
                 m_state.m_angSpeed.y = 0.0f;
                 m_state.m_angSpeed.z = 0.0f;

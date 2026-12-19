@@ -22,73 +22,77 @@ const char * __fastcall SHIP_FindDelimiter(const char * a1, const char * a2)
         return 0;
     if (!a2)
         return 0;
-    const char * p = a1;
-    const char * delim = a2;
+    const char * v2 = a1;
+    const char * v13 = a2;
     if (!strlen(a1))
         return 0;
-    int total = (int)strlen(p) + 1;
-    int len = total - 1;
+    int len = (int)strlen(a1);
     int patLen = (int)strlen(a2);
     int pos = 0;
-    bool found = false;
     if (len > 0)
     {
         do
         {
-            const char * start = p;
-            if (*p == *a2)
+            const char * v6 = v2;
+            if (*v2 == *a2)
             {
                 int j = 0;
                 if (patLen <= 0)
-                {
-                    found = true;
                     break;
-                }
-                for (;;)
+                while (1)
                 {
-                    char c2 = *a2;
-                    char c1 = *p;
+                    char v8 = *a2;
+                    char v9 = *v2;
                     ++a2;
-                    ++p;
-                    if (c1 != c2)
+                    ++v2;
+                    if (v9 != v8)
                         break;
                     ++j;
                     if (j >= patLen)
                     {
-                        found = true;
-                        break;
+                        if (*v2 == ' ')
+                        {
+                            do
+                            {
+                                ++v2;
+                            }
+                            while (*v2 == ' ');
+                        }
+                        return v2;
                     }
                 }
-                if (found)
-                    break;
-                a2 = delim;
-                len = total - 1;
-                p = start;
+                a2 = v13;
+                v2 = v6;
             }
-            ++p;
+            ++v2;
             ++pos;
         }
         while (pos < len);
-        if (!found)
-            return 0;
-    }
-    else if (total == 1)
         return 0;
-    if (*p == ' ')
+    }
+    if (len == 0)
+        return 0;
+    if (*v2 == ' ')
     {
         do
         {
-            ++p;
+            ++v2;
         }
-        while (*p == ' ');
+        while (*v2 == ' ');
     }
-    return p;
+    return v2;
+}
+
+SHIP_PATH::~SHIP_PATH()
+{
 }
 
 SHIP_PATH::SHIP_PATH(const char * sub, const char * logic, const char * lang)
 {
     GetCurrentDirectoryA(0xFFu, m_path);
-    strcat(m_path, "\\");
+    int pathLen = (int)strlen(m_path);
+    m_path[pathLen] = '\\';
+    m_path[pathLen + 1] = '\0';
     if (logic)
         strcat(m_path, logic);
     if (sub)
@@ -107,50 +111,52 @@ const char * SHIP_PATH::ResolveIni(char * source)
     char keyName[1024];
     char returnedString[1024];
     memset(destination, 0, sizeof(destination));
-    const char * p = source;
-    const char * found = SHIP_FindDelimiter(source, "#");
-    if (!found)
-        return 0;
-    do
+    const char * v2 = source;
+    const char * v4 = SHIP_FindDelimiter(source, "#");
+    if (v4)
     {
-        strncat(destination, p, found - p - 1);
-        p = found;
-        if (found)
+        do
         {
-            int len = (int)strlen(found) + 1;
-            char * key = keyName;
-            int remain = len - 2;
-            if (len != 1)
+            strncat(destination, v2, v4 - v2 - 1);
+            v2 = v4;
+            if (v4)
             {
-                char stop = '#';
-                do
+                int v5 = (int)strlen(v4) + 1;
+                char * v6 = keyName;
+                int v7 = v5 - 2;
+                if (v5 != 1)
                 {
-                    if (*p == stop)
-                        break;
-                    *key++ = *p++;
+                    char v8 = '#';
+                    do
+                    {
+                        if (*v2 == v8)
+                            break;
+                        *v6++ = *v2++;
+                    }
+                    while (v7--);
                 }
-                while (remain--);
+                *v6 = 0;
+                if (v7 > 0)
+                    ++v2;
             }
-            *key = 0;
-            if (remain > 0)
-                ++p;
+            else
+            {
+                v2 = 0;
+            }
+            returnedString[0] = 0;
+            GetPrivateProfileStringA(AppName, keyName, Default, returnedString,
+                                     0x400u, m_iniFile);
+            strcat(destination, returnedString);
+            v4 = SHIP_FindDelimiter(v2, "#");
         }
-        else
-        {
-            p = 0;
-        }
-        returnedString[0] = 0;
-        GetPrivateProfileStringA(AppName, keyName, Default, returnedString,
-                                 0x400u, m_iniFile);
-        strcat(destination, returnedString);
-        found = SHIP_FindDelimiter(p, "#");
+        while (v4);
+        if (v2)
+            strcat(destination, v2);
+        int len = (int)strlen(destination) + 1;
+        memcpy(source, destination, len);
+        return (const char *)len;
     }
-    while (found);
-    if (p)
-        strcat(destination, p);
-    int len = (int)strlen(destination) + 1;
-    memcpy(source, destination, len);
-    return (const char *)len;
+    return 0;
 }
 
 const char * SHIP_PATH::ResolveText(char * buffer, const char * key)
@@ -168,21 +174,6 @@ const char * SHIP_PATH::ResolveText(char * buffer, const char * key)
 // ---------------------------------------------------------------------------
 // IDF reader.
 // ---------------------------------------------------------------------------
-
-SHIP_IDF::~SHIP_IDF()
-{
-    if (m_file)
-        CloseHandle(m_file);
-    if (m_recordOffsets)
-        free(m_recordOffsets);
-    if (m_recordKeys)
-        free(m_recordKeys);
-    m_recordOffsets = 0;
-    m_recordKeys = 0;
-    m_file = 0;
-    m_cacheCount = 0;
-    m_cacheNext = 0;
-}
 
 SHIP_IDF::SHIP_IDF()
 {
@@ -301,8 +292,7 @@ int SHIP_IDF::LoadRecord(int index)
         m_cacheIndices[m_cacheNext] = (dword)index;
         if (m_cacheCount < 32)
             ++m_cacheCount;
-        int next = m_cacheNext + 1;
-        m_cacheNext = next;
+        int next = ++m_cacheNext;
         if (next >= 32)
             m_cacheNext = 0;
     }
@@ -365,13 +355,13 @@ int PLAYER::TakeGoods(const char * name, int count)
                 if (i < 0 || i >= 0x80)
                     return 0;
                 int have = m_ship.m_goods[i];
-                if (have < count)
+                if (have >= count)
                 {
-                    m_ship.m_goods[i] = 0;
-                    return have;
+                    m_ship.m_goods[i] = have - count;
+                    return count;
                 }
-                m_ship.m_goods[i] = have - count;
-                return count;
+                m_ship.m_goods[i] = 0;
+                return have;
             }
         }
     }
@@ -494,12 +484,14 @@ int PLAYER::AdvanceTimeFor(int delta, PLAYER * other, int extra)
         return AdvanceTime(delta);
     int result = 0;
     PLAYER ** p = m_children;
-    for (;;)
+    while (*p || !result)
     {
-        if (!*p && result)
-            break;
         if (other == *p)
-            return result;
+        {
+            if (result >= 0)
+                return result;
+            break;
+        }
         ++result;
         ++p;
         if (result >= 8)
@@ -596,4 +588,19 @@ SHIP::~SHIP()
 
     if (m_4744)
         operator delete(m_4744);
+}
+
+SHIP_IDF::~SHIP_IDF()
+{
+    if (m_file)
+        CloseHandle(m_file);
+    if (m_recordOffsets)
+        free(m_recordOffsets);
+    if (m_recordKeys)
+        free(m_recordKeys);
+    m_recordOffsets = 0;
+    m_recordKeys = 0;
+    m_file = 0;
+    m_cacheCount = 0;
+    m_cacheNext = 0;
 }

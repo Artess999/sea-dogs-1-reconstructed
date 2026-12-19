@@ -13,8 +13,10 @@ float CVECTOR::LengthSq() const
 
 CVECTOR * __fastcall VecDivide(CVECTOR * out, const CVECTOR * in, float scale)
 {
-    out->x = in->x / scale;
-    out->y = in->y / scale;
-    out->z = in->z / scale;
+    CVECTOR result;
+    result.x = in->x / scale;
+    result.y = in->y / scale;
+    result.z = in->z / scale;
+    *out = result;
     return out;
 }
