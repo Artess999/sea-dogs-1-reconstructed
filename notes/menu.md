@@ -1,0 +1,130 @@
+# MENU - first-pass reconstruction
+
+Status: **IN PROGRESS** (2026-12-19, first pass). All module bodies are
+implemented and matched (`Implemented == function_count`, **241/241**),
+module data is annotated (`datacmp`: **820 variables, 0 issues**),
+`verexp` is empty, all **14/14 vtables are 100%**, and the missed-method
+audit has blind 0 / gap-unexplained 0 / 0 strong structure-only starts.
+`reccmp --nolib` reports Accuracy **83.21%**, Progress **83.21%**:
+**110 of 241** function rows are exact (100.00%); the remaining 131 rows
+are open codegen/source-form residues (59 rows below 70%), listed below.
+
+## Numbers (final analysis build)
+
+| run | value |
+|---|---|
+| `reccmp --nolib` | Accuracy **83.21%**, Progress **83.21%**, Implemented **100.00% (241 / 241)**; function_count 241 |
+| exact function rows | **110 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
+| `reccmp-datacmp --all --verbose` | **820 variables, 0 issues**, all MATCH |
+| `reccmp-verexp` | empty (exit 0) |
+| `reccmp-vtable` | **14 tables, 100% match**: `CreditsWindow`, `MenuIdf`, `KeyControlsWindow`, `LoadGameWindow`, `MainMenuWindow`, `MenuEntity`, `Entity`, `MessageBoxWindow`, `OptionsWindow`, `SaveGameWindow`, `MenuControl`, `MenuButton`, `MenuTextPanel`, `MenuEditBox` |
+| `build_debug_vc6.py --skip-build` | `.text` **0x19032** bytes on both sides (accepted == analysis); ref `.text` virtual size 0x18eea / raw 0x19000 |
+| sections | ref `.text` 0x18eea/0x19000, `.rdata` 0xe2d/0x1000, `.data` 0x28518/0x3000, `.reloc` 0x1be8/0x2000; ours accepted `.text` 0x19032/0x1a000, `.rdata` 0xdcd/0x1000, `.data` 0x281f8/0x3000, `.reloc` 0x1874/0x2000 |
+| toolchain | VS6 **SP3** per fingerprint: ref module objects `0x0b/8447` x23 (C2 12.00.8447); RTM `VC98\LIB` CRT `0x0a/8168`; verdict **LIB-DIFF** (ref-only `0xc1c7b` product 12 build 7291 x3; count diffs `0x10000` 72/70, `0xa1fe8` 84/79, `0xb20ff` 23/29; our 29 TUs including data TUs) |
+| target row needed | `targets.json` MENU cflags must be `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Ow"]` (NO `/Gy`); libs/ldflags empty. This edit was made locally in `tools/recon/targets.json` only and NOT committed (lead to centralize). `/Gy` was tried and rejected: ICF collapsed distinct reference stubs/empty virtuals and broke vtables. |
+| catalogue | **241 FUNCTION**, **178 LIBRARY**, **14 VTABLE**, **820 GLOBAL** markers; `annotations_lint.py --strict` exit 0; `ref_inventory.py --check-catalogue` exit 0 (see inventory quirk below) |
+| audit | `blindspots`: blind **0** procedures / 0 bytes, gap-unexplained **0 (0 non-padding)**, documented-unannotated 6, Ghidra 327 same_start / 98 IDA-only / 0 Ghidra-only, structure 1503 starts / 422 IDA reached / 415 confirmed / 11 outside-IDA (**0 strong**) |
+| structure_audit | unexplained 535 B / 44 spans; class totals padding 434 B/31, data 31 B/1, code 27 B/1, unclassified 43 B/11; module code range 0x10001000..0x10012a49 has only padding plus four 1-3 byte switch-table tail spans (documented below); code 27 B is CRT `0x10019939` (`__seh_longjmp_unwind@4`), data 31 B is CRT `0x10016131`; no code span inside module range |
+
+## Source layout
+
+`sd1_source/MENU/` (29 TUs; own code prefix reaches 0x10012a4c):
+
+- `0_strings.cpp` / `MENU_strings.h` - all **698** reference module string arrays extracted from the reference `.data` bytes (654 IDA string labels + 44 `asc_` literals; generated exact bytes).
+- `0_globals.cpp` / `0_constants.cpp` - shared module globals, 24 float constants from `.rdata`, `.sav`/`s` literal blocks, `word_1001CE7C`.
+- `MENU.h` + `window_base.cpp` - engine API/API2D/sound/dispatch interfaces, `MenuWindowBase` (10-slot screen base), `MenuScreenBase` shared prefix for KeyControls/MainMenu, module data declarations.
+- `MENU_ui.h` + `ui_control_base.cpp` / `ui_controls.cpp` - `MenuControl`, `MenuButton`, `MenuTextPanel`, `MenuEditBox` and `sub_1000EE30`.
+- `MENU_path.h` / `MENU_2d.h` + `path_2d.cpp` - `MenuPath` (13 methods, 0x700-byte path/INI resolver) and `Menu2D` (ctor/dtor, widget creation, event dispatch); `menu_rect.cpp` isolates `sub_10005FA0` so `/Ob2` does not inline it.
+- `MENU_font.h` + `font_text.cpp` - `MenuFont` (0x9FD6C bytes, 196-entry stride 3340 glyph table), `BlendSurfaces`, `ClipBlit`, `GetFont`, `MeasureText`, `MenuDrawText`.
+- `MENU_helpers.h` + `ui_helpers.cpp` - 2D/rect/blit helpers (`sub_10011850..sub_10012490`), `MenuUiManager` (Add/Remove/Update/MouseMove/Notify/BringToFront/Dispatch) and `sub_10012320` TGA screenshot writer; `data_helpers.cpp` holds the 18-byte TGA header `unk_1001CF88`.
+- `MENU_menu.h` + `menu_ui.cpp` / `data_menu_ui.cpp` - UI layout parsers/drawers `sub_10005F00..sub_10007EF0`, icon/surface record tables `dword_1001F324`/`dword_1001F354`, `dbl_1001A248`, `MenuButtonSuffixes`.
+- `MENU_idf.h` + `menu_idf.cpp` - `MenuIdf` binary IDF reader (Open/Close/LoadIndex/LoadRecord/GetField).
+- `MENU_world.h` + `world.cpp` - `MenuWorld` (0x33884 bytes) world data loaders for ships/cannons/nations/officers/items/skills/islands + `FindIsland`/`CheckAll`.
+- Screens: `w_credits.h`/`window_credits.cpp` (`CreditsWindow`, including `MenuKeyTable::GetLineAt`), `w_controls.h`/`window_controls.cpp` (`KeyControlsWindow`), `w_loadgame.h`/`window_loadgame.cpp`, `w_mainmenu.h`/`window_mainmenu.cpp`, `w_messagebox.h`/`window_messagebox.cpp`, `w_options.h`/`window_options.cpp`, `w_savegame.h`/`window_savegame.cpp`, `w_entity.h`/`entity.cpp` (main `MenuEntity` + `CreateEntity`), plus per-cluster data TUs `data_*.cpp` / `data_options.cpp` / `data_savegame.cpp` / `data_entity.cpp`.
+- Note: `MenuWindowBase` default slots `AlwaysOne`/`NoopArg`/`Noop`/`Activate`/`OnNotify` are defined once and inherited; `MenuScreenBase::MouseMove` is the shared 0x100024a0 body of KeyControls/MainMenu. `MenuControl::GetCallback`/`OnEvent` are inline empty (folded to the same empty stub as `MenuWindowBase::Noop`), while `MenuEditBox::GetCallback` (`0x1000eef0`), `MenuEditBox::SetActive` (`0x10011610`) and `MenuWindowBase::NoopArg` (`0x10001070`) are out-of-line distinct bodies; `/Gy` removal keeps those distinct groups matching the reference vtables.
+
+## Inventory / catalogue note
+
+`ref_inventory.py --target MENU` reports 425 bodies / **1 module** / 355 library / 69 unknown because IDA gives all module C++ bodies `sub_xxxx` names and the contiguous library-run fill marks the module prefix above the export as library; the reachability walk only sees the export. The TRUE module prefix is **0x10001000..0x10012a4c** (72 KB own code, 240 real IDA bodies + real `MenuTextPanel::OnEvent` start 0x1000ec30, which IDA split at 0x1000ec36 after a jump table). All 241 bodies are FUNCTION-marked and matched; 178 CRT bodies >=0x10012a50 are LIBRARY-marked. `--check-catalogue` exits 0 and reports the expected non-module extras (module markers seen as library/unknown). Data artifacts documented as UNCOVERED in the catalogue and not marked FUNCTION: `0x100043ac`, `0x100053a8`, `0x100086e8`, `0x1000b924`, `0x1000e2a4`, `0x1000ebfc`, `0x1000ec36` (plus table-tail addresses listed in audit).
+
+## Audit evidence (actual `structure_audit --module MENU` JSON)
+
+Non-padding spans inside module code range 0x10001000..0x10012a49:
+
+| span | size | class | actual bytes in ref | evidence |
+|---|---:|---|---|---|
+| `0x100086e3` | 1 | unclassified | `10` | last byte of the 0x100085ff pointer in MessageBoxWindow::Input jump table 0x100086d4..0x100086e7; case map at 0x100086e8 |
+| `0x1000b921` | 3 | unclassified | `b8 00 10` | tail of the last pointer in SaveGameWindow::Input jump table 0x1000b904..0x1000b923; case map at 0x1000b924 |
+| `0x1000e29f` | 1 | unclassified | `10` | last byte of jump-table pointer in MenuButton::Process table 0x1000e290..0x1000e2a3; case map at 0x1000e2a4 |
+| `0x1000ebeb` | 1 | unclassified | `10` | last byte of jump-table pointer in MenuTextPanel::HandleKey table 0x1000ebdc..0x1000ebf7; case map at 0x1000ebfc |
+
+Other non-padding/module-range spans are `padding` (8 spans listed by JSON: 0x1000488a 2B, 0x100086d1 3B, 0x10009fc2 2B, 0x1000be52 2B, 0x1000ebdd 3B, plus other padding spans) or outside module range: data `0x10016131` 31B (7/7 dwords pointer-table-like, CRT region), code `0x10019939` 27B (`__seh_longjmp_unwind@4`, CRT region, already LIBRARY-marked), and CRT-region unclassified spans 0x10015f1c, 0x10015f50, 0x100160a4, 0x10017d8c, 0x10017f14, 0x10017fbf, 0x10019874. All 11 `structure_only_weak` starts are documented in the catalogue UNCOVERED comments: module switch-table entries 0x1000438c, 0x10005394, 0x100086d4, 0x1000b904, 0x1000e290, 0x1000ebe0/3/7/eb, plus CRT 0x100147b1 and 0x10018658; `structure_only_strong` is 0.
+
+## Open residues / review notes
+
+All 240 module bodies are implemented from their pseudocode+asm, including every branch, string, call and field found in the reference; no body is a stub or placeholder. Accuracy is 83.21% because many rows still differ in source form/codegen (local ordering, switch/loop shape, x87/float expression ordering, inline vs call). These are open residues for review, not claimed irreducible. The largest/simplest ones already fixed in this pass: all seven screen destructors and Menu2D::~Menu2D now 100% (local pointer + inline trivial base destructor); destructors were 48% before the fix. Remaining 59 rows below 70% are listed exactly as reported by `reports/reccmp/MENU.json`:
+
+| address | row | % |
+|---|---|---:|
+| `0x100024e0` | KeyControlsWindow::SelectItem | 20.12 |
+| `0x10002c50` | KeyControlsWindow::Input | 24.76 |
+| `0x100046c0` | LoadGameButtonNotify | 26.20 |
+| `0x10003ef0` | LoadGameWindow::Input | 26.23 |
+| `0x10005f00` | sub_10005F00 | 28.26 |
+| `0x10012820` | MenuUiManager::Dispatch | 30.88 |
+| `0x1000c520` | SaveGameMessageNotify | 31.11 |
+| `0x100103c0` | Menu2D::ProcessEvent | 31.42 |
+| `0x10010800` | MenuFont::BlendSurfaces | 34.93 |
+| `0x100048a0` | LoadGameEditFilesNotify | 35.07 |
+| `0x100100c0` | Menu2D::AttachEditBoxButtons | 36.36 |
+| `0x10009fe0` | OptionsCheckNotify | 38.42 |
+| `0x1000e520` | MenuTextPanel::Layout | 39.69 |
+| `0x10001cf0` | MenuIdf::GetField | 41.82 |
+| `0x10004cf0` | LoadGameDeleteConfirm | 42.11 |
+| `0x1000ee30` | sub_1000EE30 | 42.21 |
+| `0x1000bc50` | SaveGameButtonNotify | 42.53 |
+| `0x100049e0` | LoadGameEditTextNotify | 42.64 |
+| `0x100060f0` | sub_100060F0 | 42.86 |
+| `0x1000b350` | SaveGameWindow::Input | 44.02 |
+| `0x100051b0` | MainMenuWindow::Input | 44.03 |
+| `0x10011ca0` | sub_10011CA0 | 45.36 |
+| `0x1000bf70` | SaveGameFilesNotify | 45.57 |
+| `0x10012320` | sub_10012320 | 46.33 |
+| `0x10009ca0` | OptionsButtonNotify | 46.53 |
+| `0x10012540` | MenuUiManager::Remove | 46.60 |
+| `0x1000bff0` | SaveGameDescNotify | 46.80 |
+| `0x100039a0` | LoadGameWindow::RefreshFiles | 48.42 |
+| `0x100028d0` | KeyControlsWindow::RenderItem | 48.70 |
+| `0x100057c0` | $CRT_CPP_Initializer(2) | 50.00 |
+| `0x1000a250` | OptionsSliderNotify | 50.12 |
+| `0x10011e50` | sub_10011E50 | 50.76 |
+| `0x100053d0` | MainMenuButtonNotify | 51.30 |
+| `0x10001500` | CreditsWindow::MouseMove | 51.34 |
+| `0x10011970` | sub_10011970 | 51.43 |
+| `0x10009b40` | OptionsWindow::MouseMove | 53.52 |
+| `0x100126a0` | MenuUiManager::MouseMove | 53.75 |
+| `0x1000b250` | SaveGameWindow::DeleteSelectedFile | 54.17 |
+| `0x1000f1a0` | MenuPath::ResolveApp | 55.16 |
+| `0x100031e0` | KeyControlsWindow::RestoreDefaults | 55.32 |
+| `0x10001670` | CreditsWindow::Input | 55.38 |
+| `0x10005050` | MainMenuWindow::Show | 56.18 |
+| `0x10007ef0` | sub_10007EF0 | 56.50 |
+| `0x10008a20` | MessageBoxButtonNotify | 59.67 |
+| `0x1000efe0` | MenuPath::ResolveTemplate | 59.86 |
+| `0x10010d50` | MenuFont::GetFont | 62.80 |
+| `0x10008540` | MessageBoxWindow::Input | 63.04 |
+| `0x10002050` | KeyControlsWindow::BuildControls | 63.50 |
+| `0x100043d0` | LoadGameWindow::RenderFiles | 63.59 |
+| `0x1000b950` | SaveGameWindow::RenderFileList | 63.59 |
+| `0x1000ac90` | SaveGameWindow::RefreshFileList | 65.02 |
+| `0x10011d00` | sub_10011D00 | 66.03 |
+| `0x1000df10` | MenuButton::Setup | 66.67 |
+| `0x10010fb0` | MenuDrawText | 66.77 |
+| `0x10004b20` | LoadGameEditFileNameNotify | 68.12 |
+| `0x1000ea10` | MenuTextPanel::HandleKey | 68.51 |
+| `0x10002b00` | KeyControlsWindow::ClampScroll | 69.43 |
+| `0x10010aa0` | MenuFont::ClipBlit | 69.57 |
+| `0x10003360` | sub_10003360 | 69.60 |
+
+Warnings kept from reference-shaped code: `menu_ui.cpp` uninitialized `center` fallback (reference has same uninitialized fallback), unreferenced `valueX/valueY` locals; `ui_helpers.cpp` C4551 for the reference non-null function-address test `if (sub_10012490)`; `font_text.cpp` C4806 mirrors the reference DrawText flag expression; `window_credits.cpp` C4244 double->float assignments match type conversions in the reference. Notes/caveats: (1) `MenuEditBox::Reset` reference writes base vptr `off_1001A2E4` before returning 0, not expressible as a clean C++ body store; fields/return implemented. (2) `sub_10012F2D` is implemented in `entity.cpp` for the Init call but `/Ob2` inlines it in our build; reference keeps a 10-byte body at 0x10012F2D in the CRT region (inventory classes it library, not part of the 241 module rows). (3) Options settings overlays: `dword_1001EDF8` is one 0xE4-byte struct matching reference block 0x1001EDF8..0x1001EEDB; individual shared symbols from `0_globals.cpp` overlay that block in source (macros in `window_options.cpp`), datacmp uses the single struct marker for the block and still reports 0 issues/820 variables. (4) `MenuButtonSuffixes` (4x20 bytes) matches reference 0x1001B760 including `-nor/-hi/-down/-dis`; IDA string `aNor` is a subset and is not separately annotated to avoid duplicate reference address.
+
