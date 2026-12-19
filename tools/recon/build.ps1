@@ -90,7 +90,7 @@ function Link-Output([string]$objDir, [string]$out, [string]$pdb, [bool]$debug) 
     $objs = (Get-ChildItem $objDir -Filter *.obj | ForEach-Object { "`"$($_.FullName)`"" }) -join ' '
     if (-not $objs) { throw "no objects in $objDir" }
     $resArgs = (($resObjs | ForEach-Object { "`"$_`"" }) -join ' ')
-    $extra = if ($debug) { "/DEBUG /PDB:`"$pdb`" /OPT:REF /OPT:ICF" } else { '' }
+    $extra = if ($debug) { "/DEBUG /PDB:`"$pdb`" /OPT:REF" } else { '' }
     Run-Cmd "link $ldflags $subsystem $extra /OUT:`"$out`" $objs $resArgs $libs" "link ($out)"
 }
 
