@@ -709,15 +709,9 @@ int NAVIGATOR::CanTarget(int id)
         return 0;
     int v5 = sd->m_nation;
     int v6;
-    int v7;
-    if (v5 == 1 || (v6 = m_ui.m_currentShip->m_nation) == 1)
-        v7 = 1;
-    else
-    {
-        v7 = 0;
-        if (v5 == v6)
-            return 0;
-    }
+    int v7 = (v5 == 1 || (v6 = m_ui.m_currentShip->m_nation) == 1);
+    if (!v7 && v5 == v6)
+        return 0;
     if (sd->m_boardingFlags & 2)
     {
         dword * v8 = m_ui.m_currentShip->m_abordageResults;

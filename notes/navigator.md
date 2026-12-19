@@ -1,15 +1,41 @@
-# NAVIGATOR - fifteenth pass note (UpdateModeText), reccmp IN PROGRESS
+# NAVIGATOR - sixteenth pass note (CanTarget), reccmp IN PROGRESS
 
 Status: **IN PROGRESS** (closure not yet at the requested 85-90% / 60%+ exact
 target). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 80.20%`, `Progress: 80.20%` (third pass was 77.61%)
-- exact rows: 56 functions, 1 effective match (`UpdateModeText`), 6/6 vtables 100%, `6 functions aligned`
+- `Accuracy: 80.49%`, `Progress: 80.49%` (third pass was 77.61%)
+- exact rows: 57 functions, 1 effective match (`UpdateModeText`), 6/6 vtables 100%, `6 functions aligned`
 - 33 module rows remain below 70% (listed individually below)
-- `.text` accepted/analysis parity: `0x123d0` bytes on both sides
+- `.text` accepted/analysis parity: `0x123e0` bytes on both sides
   (reference `.text` `0x1260c`)
 - no compiler warnings
+
+## Sixteenth pass: `NAVIGATOR::CanTarget` 72.00 -> 100%
+
+Functional identity was checked against live REA Ghidra analysis of
+`0x10008650` (evidence `ev_072f3ab569d8970e690025dd68c05df216ae765a75e203a1575dd668d8d43715`):
+the previous source already had the same checks, nation/boarding branches and
+`abordageResults[nation]` indexing as the reference; only block layout
+differed.
+
+The mismatch was the `v7` assignment form. The nested `if/else` made VC6 keep
+`v7 = 0` in the else branch and lay out the `v7 = 1` block before the boarding
+checks, shifting the `je` targets and the shared return tail. The compiler
+decompilation (`c2/flowgraph/cfg_relayout_rpo.c`, `c2/postopt/block_mover.c`,
+`c2/lower/pass_merge_return_tails.c`) shows the layout comes from branch/block
+ordering, not the checks. Writing the value as a short-circuit expression:
+
+```cpp
+int v7 = (v5 == 1 || (v6 = m_ui.m_currentShip->m_nation) == 1);
+if (!v7 && v5 == v6)
+    return 0;
+```
+
+produces the reference layout: `xor ecx, ecx; cmp edx, eax; je` to the fail
+tail, the `mov ecx, 1; jmp` block after the success return, and the shared fail
+epilogue last. `NAVIGATOR::CanTarget` is **100.00%**; module measured
+**80.49% / 80.49%**.
 
 ## Fifteenth pass: `NAVIGATOR::UpdateModeText` 75.11 -> 100% effective
 
@@ -360,7 +386,7 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   matching the reference (no extra `bool cleared` branch). 40.5% -> 70.5%.
 - `NAVIGATOR::CanTarget`: direct field reloads instead of a long-lived
   `current` local; category guard rewritten as `cat != 2 && cat != 0 && cat != 1`
-  in reference compare order. 39.0% -> 72.0%.
+  in reference compare order. 39.0% -> 72.0% (later 100%, see sixteenth pass).
 - `NAVIGATOR::UpdateCompassUV`: removed temp locals and used direct reference
   expressions; 69.2% -> **100%**.
 - `NAVIGATOR::BuildRotatedQuad`: investigated all variants (pointer loop,
@@ -447,7 +473,8 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   `NAVIGATOR_SHIP_DATA::GetSkill` **100%** (eleventh pass);
   `NAVIGATOR::IsFriendlyTarget` **100%** (twelfth pass);
   `NAV_CLOCK::NAV_CLOCK` **100%** (thirteenth pass);
-  `NAVIGATOR::BuildMapMask` **100%** (fourteenth pass).
+  `NAVIGATOR::BuildMapMask` **100%** (fourteenth pass);
+  `NAVIGATOR::CanTarget` **100%** (sixteenth pass).
 
 ## ReduceMip investigation (source-form / loop-optimizer residue)
 
