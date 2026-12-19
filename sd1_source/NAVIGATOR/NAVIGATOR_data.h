@@ -326,7 +326,6 @@ extern char aBombs_0[6];
 // ref 0x10015ae0
 extern char aResourceDglmap_1[18];
 // ref 0x10015af4
-extern char g_str_10015AF4[5];
 // ref 0x10015afc
 extern char aT256x256Tf[12];
 // ref 0x10015b08

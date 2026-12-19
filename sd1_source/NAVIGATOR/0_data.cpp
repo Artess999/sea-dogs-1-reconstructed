@@ -326,7 +326,6 @@ char aBombs_0[6] = "Bombs";
 // ref 0x10015ae0
 char aResourceDglmap_1[18] = "RESOURCE\\DGLMAPS\\";
 // ref 0x10015af4
-char g_str_10015AF4[5] = ".dlt";
 // ref 0x10015afc
 char aT256x256Tf[12] = "t256x256.tf";
 // ref 0x10015b08

@@ -1,13 +1,13 @@
-# NAVIGATOR - ninth pass note (destructor, full flags, RandomShip, GetItemCount), reccmp IN PROGRESS
+# NAVIGATOR - tenth pass note (destructor, full flags, RandomShip, GetItemCount, InitMapTexture), reccmp IN PROGRESS
 
 Status: **IN PROGRESS** (closure not yet at the requested 85-90% / 60%+ exact
 target). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 78.89%`, `Progress: 78.89%` (third pass was 77.61%)
-- exact rows: 51 functions, 6/6 vtables 100%, `6 functions aligned`
+- `Accuracy: 79.08%`, `Progress: 79.08%` (third pass was 77.61%)
+- exact rows: 52 functions, 6/6 vtables 100%, `6 functions aligned`
 - 33 module rows remain below 70% (listed individually below)
-- `.text` accepted/analysis parity: `0x12400` bytes on both sides
+- `.text` accepted/analysis parity: `0x123e0` bytes on both sides
   (reference `.text` `0x1260c`)
 - no compiler warnings
 
@@ -143,6 +143,33 @@ top (`mov eax,[ebx+0xa58]; add eax,esi; test eax,eax; jz return`), the match
 tail stays at `i < 0 || i >= 128`, and the `cmp esi,0x1000; jl` back-edge sits
 at the bottom. `NAVIGATOR_SHIP_DATA::GetItemCount` is **100%**.
 
+## Tenth pass: `NAVIGATOR::InitMapTexture` 81.36 -> 100%
+
+Three source-shape issues kept `InitMapTexture` below 100%:
+
+1. The function marker was at `0x10007755`, skipping the real prologue at
+   `0x10007750` (`sub esp,0x14; xor eax,eax`), so the prologue looked extra.
+   The marker is now at `0x10007750` (the IDA mis-split start).
+2. `strcat(m_world.m_mapPath, g_str_10015AF4)` referenced the reconstructed
+   `char g_str_10015AF4[5]` global, which VC6 expands as a generic
+   `scan-length + rep movsd/rep movsb` copy and keeps a separate copy from the
+   reference `.dlt`. The reference line used the string literal `".dlt"`, which
+   VC6 inlines as a fixed 5-byte copy (`mov ecx,[src]; mov al,[src+4];
+   mov [edi],ecx; mov [edi+4],al`), reading the literal from `.data`. The
+   function now uses `".dlt"`; the fake global `g_str_10015AF4` was removed from
+   `0_data.cpp`/`NAVIGATOR_data.h`, and the reference slot `0x10015AF4` is
+   catalogued as `STRING: ".dlt"` (same as other modules whose `.data` holds
+   compiler string literals; datacmp 363 variables / 0 issues).
+3. `int v19 = 0; int v18 = 0; void * lpBuffer = 0;` zeroed three out-parameter
+   slots before the `s03` call, which kept `ebp` live as a zero and turned the
+   `m_mapTextureId < 0` test into `cmp eax,ebp` instead of the reference
+   `test eax,eax`. Removing the initializers (`int v19; int v18; void *lpBuffer;`,
+   all written by `s03`) removes the stores and restores the reference stack
+   offsets and `test eax,eax`.
+
+`NAVIGATOR::InitMapTexture` is **100%** (`122/122` instructions including
+prologue).
+
 ## Third pass (kept for reference)
 
 Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
@@ -151,12 +178,12 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 ## Verification (final RTM build)
 
 - `build.ps1 -Target NAVIGATOR` (RTM): accepted + analysis built.
-- `build_debug_vc6.py --target NAVIGATOR --skip-build`: `.text 0x12400 bytes on both sides`.
+- `build_debug_vc6.py --target NAVIGATOR --skip-build`: `.text 0x123e0 bytes on both sides`.
 - `reccmp --target NAVIGATOR --nolib`: `Implemented 100.00% (97/97)`,
-  `Accuracy 78.89%`, `Progress 78.89%`.
+  `Accuracy 79.08%`, `Progress 79.08%`.
 - `reccmp-datacmp --target NAVIGATOR --all --verbose`:
-  `Variables: 364. Issues: 0` (g_clockManager now has a GLOBAL marker matching
-  the reference object at 0x10016F38; the prior 363 count omitted it).
+  `Variables: 363. Issues: 0` (`g_str_10015AF4` at 0x10015AF4 is the
+  `.dlt` string literal and is now a STRING marker).
 - `reccmp-verexp --target NAVIGATOR`: empty, exit 0.
 - `reccmp-vtable --target NAVIGATOR`: `Vtables found: 6`, `100% match`.
 - `blindspots.py --module NAVIGATOR`: `blind: 0 procedures, 0 bytes`,
@@ -296,4 +323,4 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   `NAVIGATOR_SHIP_DATA::GetItemCount` **100%** (ninth pass);
   `NAV_CLOCK::NAV_CLOCK` 79.01%;
   `NAVIGATOR::ReduceMip` 76.84%; `NAVIGATOR::UpdateModeText` 75.11%;
-  `NAVIGATOR::InitMapTexture` 81.36%; `GetSkill` 80.00%.
+  `NAVIGATOR::InitMapTexture` **100%** (tenth pass); `GetSkill` 80.00%.

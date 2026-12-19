@@ -476,7 +476,7 @@ int NAVIGATOR::InitMapTexture(char *)
 {
     strcpy(m_world.m_mapPath, aResourceDglmap_1);
     strcat(m_world.m_mapPath, m_world.m_mapName);
-    strcat(m_world.m_mapPath, g_str_10015AF4);
+    strcat(m_world.m_mapPath, ".dlt");
 
     HANDLE file = CreateFileA(m_world.m_mapPath, GENERIC_READ,
                               FILE_SHARE_READ, 0, OPEN_EXISTING,
@@ -488,9 +488,9 @@ int NAVIGATOR::InitMapTexture(char *)
     if (m_map.m_mapTextureId < 0)
         return 0;
 
-    int v19 = 0;
-    int v18 = 0;
-    void * lpBuffer = 0;
+    int v19;
+    int v18;
+    void * lpBuffer;
     void * buf = m_service2->s03((dword)m_map.m_mapTextureId, &v19, &v18, &lpBuffer);
     if (!buf)
         return 0;

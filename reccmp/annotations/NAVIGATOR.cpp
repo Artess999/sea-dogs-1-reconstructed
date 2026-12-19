@@ -4,7 +4,8 @@
 // the destructor body; 0x10001a25 is padding before the destructor thunk;
 // 0x1000f7c3 is padding before a CRT procedure; 0x100076d1..0x100078d0 is
 // padding followed by the 84-byte + 3-byte switch table at 0x100076fc, the
-// InitMapTexture body at 0x10007755 (IDA mis-split its 0x10007750 start) and
+// InitMapTexture starts at 0x10007750 (IDA mis-split its prologue into the
+// 0x10007755 body) and
 // alignment before DrawMap at 0x100078d0.
 
 // FUNCTION: NAVIGATOR 0x10001000 SYMBOL
@@ -103,7 +104,7 @@
 // ?f5@NAVIGATOR@@UAEKKKK@Z
 // LIBRARY: NAVIGATOR 0x100076FC SYMBOL
 // embedded_switch_table
-// FUNCTION: NAVIGATOR 0x10007755 SYMBOL
+// FUNCTION: NAVIGATOR 0x10007750 SYMBOL
 // ?InitMapTexture@NAVIGATOR@@QAEHPAD@Z
 // FUNCTION: NAVIGATOR 0x100078D0 SYMBOL
 // ?DrawMap@NAVIGATOR@@QAEHXZ
@@ -891,8 +892,8 @@ char aKnippels_0[9];
 char aBombs_0[6];
 // GLOBAL: NAVIGATOR 0x10015AE0
 char aResourceDglmap_1[18];
-// GLOBAL: NAVIGATOR 0x10015AF4
-char g_str_10015AF4[5];
+// STRING: NAVIGATOR 0x10015AF4
+// ".dlt"
 // GLOBAL: NAVIGATOR 0x10015AFC
 char aT256x256Tf[12];
 // GLOBAL: NAVIGATOR 0x10015B08
