@@ -280,10 +280,33 @@ struct NAVIGATOR_OFFICER_OBJ
 class NAVIGATOR_SHIP_DATA
 {
 public:
-    dword GetItemCount(const char * name);
+    int   GetItemCount(const char * name);
     int   GetSkill(int index);
 
-    byte  pad_000[0x528];           // +0x000
+    byte  pad_000[0x8C];            // +0x000 .. +0x08B
+    NAVIGATOR_SHIP_DATA *m_8C;      // +0x08C
+    dword *m_90;                    // +0x090
+    dword m_94;                     // +0x094
+    dword m_98;                     // +0x098
+    void *m_9C;                     // +0x09C
+    byte  pad_A0[0x0C];             // +0x0A0 .. +0x0AB
+    byte  m_AC;                     // +0x0AC
+    byte  pad_AD[0x3F];             // +0x0AD .. +0x0EB
+    dword m_EC;                     // +0x0EC
+    byte  pad_F0[0x3C];             // +0x0F0 .. +0x12B
+    NAVIGATOR_SHIP_DATA *m_12C[8];  // +0x12C .. +0x14B
+    byte  pad_14C[0x04];            // +0x14C .. +0x14F
+    byte  pad_150[0x20];            // +0x150 .. +0x16F
+    float m_170;                    // +0x170
+    byte  pad_174[0x48];            // +0x174 .. +0x1BB
+    dword m_1BC;                    // +0x1BC
+    byte  pad_1C0[0x04];            // +0x1C0 .. +0x1C3
+    dword m_1C4;                    // +0x1C4
+    dword m_1C8;                    // +0x1C8
+    int   m_1CC;                    // +0x1CC
+    byte  pad_1D0[0x2E8];           // +0x1D0 .. +0x4B7
+    dword m_4B8;                    // +0x4B8
+    byte  pad_4BC[0x6C];            // +0x4BC .. +0x527
     int   m_528;                    // +0x528
     int   m_52C;                    // +0x52C
     dword m_530;                    // +0x530
@@ -291,12 +314,88 @@ public:
     int   m_554;                    // +0x554
     byte  pad_558[0x8];             // +0x558
     int   m_itemCounts[128];        // +0x560
-    byte  pad_760[0xDC];            // +0x760 .. +0x83B
+    byte  pad_760[0x60];            // +0x760 .. +0x7BF
+    dword m_7C0;                    // +0x7C0
+    struct NAV_SHIP_GAUGE
+    {
+        int   m_value;              // +0x00
+        float m_ratio;              // +0x04
+    } m_gauges[4];                  // +0x7C4 .. +0x7E3
+    byte  pad_7E4[0x58];            // +0x7E4 .. +0x83B
     int   m_skills[9];              // +0x83C
     int   m_penalty;                // +0x860
     byte  pad_864[0x1DC];           // +0x864 .. +0xA3F
     NAVIGATOR_OFFICER_OBJ *m_officers[6]; // +0xA40
     char *m_itemNames;              // +0xA58
+};
+
+// View of the island-town table returned by NAVIGATOR_SHIP_DATA::m_9C.
+struct NAV_ISLAND_TOWN_ENTRY
+{
+    char  m_name[68];       // +0x000
+    int   m_nation;         // +0x044
+    byte  m_rest[716];      // +0x048 .. +0x313
+};
+
+struct NAV_ISLAND_TOWN_LIST
+{
+    int m_count;                                  // +0x000
+    NAV_ISLAND_TOWN_ENTRY m_entries[1];           // +0x004
+};
+
+// View of the engine entity objects returned by NAVIGATOR_API::a40.
+class NAV_ENTITY_OBJ
+{
+public:
+    virtual ~NAV_ENTITY_OBJ();
+    virtual dword Init(void * api);
+    virtual dword Execute(dword delta);
+    virtual dword Realize(dword delta);
+    virtual dword f4(dword a, dword b);
+    virtual dword f5(dword a, dword b, dword c);
+    virtual dword ProcessMessage(MESSAGE * message);
+    virtual dword LoadState(dword state);
+    virtual dword CreateState(dword state, dword mode);
+    virtual dword SetValue(dword index, float value);
+    virtual dword Set6(float v0, float v1, float v2, float v3, float v4,
+                       float v5);
+    virtual double GetValue(dword a);
+    virtual void c12(dword a, float v);
+    virtual dword c13(dword a);
+    virtual dword c14(dword a, dword b);
+    virtual void c15(dword a, float * v);
+    virtual void c16(dword a, void * v);
+
+    byte  pad_004[0x04];            // +0x004 .. +0x007
+    int   m_08;                     // +0x008
+    byte  pad_00C[0x34];            // +0x00C .. +0x03F
+    dword m_flags40;                // +0x040
+    byte  pad_044[0x0C];            // +0x044 .. +0x04F
+    NAVIGATOR_SHIP_DATA *m_ship;    // +0x050
+    byte  pad_054[0x60];            // +0x054 .. +0x0B3
+    float m_x;                      // +0x0B4
+    float m_B8;                     // +0x0B8
+    float m_y;                      // +0x0BC
+    byte  pad_0C0[0x2C];            // +0x0C0 .. +0x0EB
+    dword m_EC;                     // +0x0EC
+    byte  pad_0F0[0x24];            // +0x0F0 .. +0x113
+    float m_114;                    // +0x114
+    byte  pad_118[0x04];            // +0x118 .. +0x11B
+    float m_11C;                    // +0x11C
+    float m_120;                    // +0x120
+    float m_124;                    // +0x124
+    byte  pad_128[0x18];            // +0x128 .. +0x13F
+    float m_140;                    // +0x140
+    float m_144;                    // +0x144
+    float m_148;                    // +0x148
+    float m_14C;                    // +0x14C
+    float m_150;                    // +0x150
+    float m_154;                    // +0x154
+    byte  pad_158[0x44];            // +0x158 .. +0x19B
+    float m_19C;                    // +0x19C
+    byte  pad_1A0[0x1C];            // +0x1A0 .. +0x1BB
+    void *m_1BC;                    // +0x1BC
+    byte  pad_1C0[0x10];            // +0x1C0 .. +0x1CF
 };
 
 struct NAV_ENTITY_DESC
@@ -321,16 +420,24 @@ struct NAV_WAYPOINT
 struct NAV_TARGET_RECORD
 {
     int   id;           // +0x00
-    int   prevId;       // +0x04
+    int   color;        // +0x04
     int   timer8;       // +0x08
     int   timerC;       // +0x0C
     int   timer10;      // +0x10
-    byte  pad_14[0x10]; // +0x14 .. +0x23
-    char  name[0x40];   // +0x24 .. +0x63
+    float m_14;         // +0x14
+    float m_18;         // +0x18
+    byte  pad_1C[0x08]; // +0x1C .. +0x23
+    union
+    {
+        char  name[0x40]; // +0x24 .. +0x63
+        int   links[16];  // +0x24 .. +0x63
+    };
     int   flag64;       // +0x64
     int   flag68;       // +0x68
     int   flag6C;       // +0x6C
-    byte  pad_70[0x14]; // +0x70 .. +0x83
+    float m_70;         // +0x70
+    float m_74;         // +0x74
+    byte  pad_78[0x0C]; // +0x78 .. +0x83
 };
 
 struct NAV_API_CALL
@@ -341,6 +448,43 @@ struct NAV_API_CALL
 // 2D map/pathfinding and UI state block at NAVIGATOR + 0x66708.
 NAV_POINT * __stdcall NextDir(NAV_POINT * out, NAV_POINT * a, NAV_POINT * b,
                               int turn);
+
+struct NAV_PANEL_BAR
+{
+    float m_f0;         // +0x00
+    float m_f1;         // +0x04
+    float m_f2;         // +0x08
+    float m_f3;         // +0x0C
+    float m_x0;         // +0x10
+    float m_x1;         // +0x14
+    float m_y0;         // +0x18
+    float m_y1;         // +0x1C
+    byte  pad_20[0x28]; // +0x20 .. +0x47
+};
+
+struct NAV_CHARGE_BAR
+{
+    float m_x0;         // +0x00
+    float m_x1;         // +0x04
+    float m_y0;         // +0x08
+    float m_y1;         // +0x0C
+    float m_u0;         // +0x10
+    float m_v0;         // +0x14
+    float m_u1;         // +0x18
+    float m_v1;         // +0x1C
+};
+
+struct NAV_UI_ROW
+{
+    float m_f0;         // +0x00
+    float m_f1;         // +0x04
+    float m_f2;         // +0x08
+    float m_f3;         // +0x0C
+    float m_f4;         // +0x10
+    float m_f5;         // +0x14
+    float m_f6;         // +0x18
+    float m_f7;         // +0x1C
+};
 
 class NAVIGATOR_MAP
 {
@@ -392,7 +536,7 @@ public:
     float m_o72F2C; // outer 0x072F2C rel +0x0C824
     float m_o72F30; // outer 0x072F30 rel +0x0C828
     float m_o72F34; // outer 0x072F34 rel +0x0C82C
-    void *m_o72F38; // outer 0x072F38 rel +0x0C830
+    NAV_ENTITY_OBJ *m_o72F38; // outer 0x072F38 rel +0x0C830
     int m_o72F3C; // outer 0x072F3C rel +0x0C834
     int m_o72F40; // outer 0x072F40 rel +0x0C838
     int m_o72F44; // outer 0x072F44 rel +0x0C83C
@@ -440,23 +584,18 @@ public:
     char m_o7BC48[0x100]; // outer 0x07BC48 rel +0x15540
     char m_o7BD48[0x100]; // outer 0x07BD48 rel +0x15640
     char m_o7BE48[0x100]; // outer 0x07BE48 rel +0x15740
-    byte pad_7BF48[0x10]; // outer 0x07BF48 rel +0x15840
-    float m_o7BF58[4]; // outer 0x07BF58 rel +0x15850
-    byte pad_7BF68[0x28]; // outer 0x07BF68 rel +0x15860
-    float m_o7BF90[4]; // outer 0x07BF90 rel +0x15888
-    float m_o7BFA0[4]; // outer 0x07BFA0 rel +0x15898
-    byte pad_7BFB0[0xB8]; // outer 0x07BFB0 rel +0x158A8
+    NAV_PANEL_BAR m_panelBars[4]; // outer 0x07BF48 .. 0x07C067
     int m_o7C068; // outer 0x07C068 rel +0x15960
     int m_o7C06C; // outer 0x07C06C rel +0x15964
     NAV_VERTEX m_compassA[84]; // outer 0x07C070 rel +0x15968
     NAV_VERTEX m_compassB[84]; // outer 0x07CAF0 rel +0x163E8
     NAV_VERTEX m_compassSrc[84]; // outer 0x07D570 rel +0x16E68
     byte pad_7DFF0[0x4]; // outer 0x07DFF0 rel +0x178E8
-    int m_o7DFF4; // outer 0x07DFF4 rel +0x178EC
-    int m_o7DFF8; // outer 0x07DFF8 rel +0x178F0
-    int m_o7DFFC; // outer 0x07DFFC rel +0x178F4
-    int m_o7E000; // outer 0x07E000 rel +0x178F8
-    int m_o7E004; // outer 0x07E004 rel +0x178FC
+    float m_o7DFF4; // outer 0x07DFF4 rel +0x178EC
+    float m_o7DFF8; // outer 0x07DFF8 rel +0x178F0
+    float m_o7DFFC; // outer 0x07DFFC rel +0x178F4
+    float m_o7E000; // outer 0x07E000 rel +0x178F8
+    float m_o7E004; // outer 0x07E004 rel +0x178FC
     float m_o7E008; // outer 0x07E008 rel +0x17900
     int m_o7E00C; // outer 0x07E00C rel +0x17904
     byte pad_7E010[0xC]; // outer 0x07E010 .. 0x07E01B
@@ -479,7 +618,10 @@ public:
     int m_o7E094; // outer 0x07E094 rel +0x1798C
     int m_o7E098; // outer 0x07E098 rel +0x17990
     int m_o7E09C; // outer 0x07E09C rel +0x17994
-    int m_o7E0A0[4]; // outer 0x07E0A0 rel +0x17998
+    float m_o7E0A0; // outer 0x07E0A0 rel +0x17998
+    float m_o7E0A4; // outer 0x07E0A4 rel +0x1799C
+    float m_o7E0A8; // outer 0x07E0A8 rel +0x179A0
+    float m_o7E0AC; // outer 0x07E0AC rel +0x179A4
     float m_o7E0B0; // outer 0x07E0B0 rel +0x179A8
     float m_o7E0B4; // outer 0x07E0B4 rel +0x179AC
     float m_o7E0B8; // outer 0x07E0B8 rel +0x179B0
@@ -505,12 +647,7 @@ public:
     int m_o7E108; // outer 0x07E108 rel +0x17A00
     int m_o7E10C; // outer 0x07E10C rel +0x17A04
     int m_o7E110; // outer 0x07E110 rel +0x17A08
-    int m_o7E114; // outer 0x07E114 rel +0x17A0C
-    int m_o7E118; // outer 0x07E118 rel +0x17A10
-    int m_o7E11C; // outer 0x07E11C rel +0x17A14
-    int m_o7E120; // outer 0x07E120 rel +0x17A18
-    int m_o7E124; // outer 0x07E124 rel +0x17A1C
-    byte pad_7E128[0x6C]; // outer 0x07E128 rel +0x17A20
+    NAV_CHARGE_BAR m_chargeBars[4]; // outer 0x07E114 .. 0x07E193
     int m_o7E194; // outer 0x07E194 rel +0x17A8C
 };
 
@@ -533,7 +670,7 @@ public:
     float m_o7F198; // outer 0x07F198 rel +0x01000
     float m_o7F19C; // outer 0x07F19C rel +0x01004
     int m_o7F1A0; // outer 0x07F1A0 rel +0x01008
-    NAV_VERTEX m_o7F1A4[6]; // outer 0x07F1A4 rel +0x0100C
+    NAV_UI_ROW m_rows[6]; // outer 0x07F1A4 .. 0x07F263
     byte pad_ui_1264[0x40]; // outer 0x07F264 rel +0x010CC
     int m_o7F2A4; // outer 0x07F2A4 rel +0x0110C
     int m_o7F2A8; // outer 0x07F2A8 rel +0x01110
@@ -555,14 +692,13 @@ public:
     int m_o7F2E8; // outer 0x07F2E8 rel +0x01150
     float m_o7F2EC; // outer 0x07F2EC rel +0x01154
     float m_o7F2F0; // outer 0x07F2F0 rel +0x01158
-    int m_o7F2F4; // outer 0x07F2F4 rel +0x0115C
-    int m_o7F2F8; // outer 0x07F2F8 rel +0x01160
-    int m_o7F2FC; // outer 0x07F2FC rel +0x01164
-    int m_o7F300; // outer 0x07F300 rel +0x01168
-    int m_o7F304; // outer 0x07F304 rel +0x0116C
-    int m_o7F308; // outer 0x07F308 rel +0x01170
-    char m_o7F30C[0x44]; // outer 0x07F30C rel +0x01174
-    int m_o7F350; // outer 0x07F350 rel +0x011B8
+    float m_o7F2F4; // outer 0x07F2F4 rel +0x0115C
+    float m_o7F2F8; // outer 0x07F2F8 rel +0x01160
+    float m_o7F2FC; // outer 0x07F2FC rel +0x01164
+    float m_o7F300; // outer 0x07F300 rel +0x01168
+    float m_o7F304; // outer 0x07F304 rel +0x0116C
+    float m_o7F308; // outer 0x07F308 rel +0x01170
+    char m_o7F30C[0x48]; // outer 0x07F30C .. 0x07F353
     byte m_o7F354[0x40]; // outer 0x07F354 .. 0x07F393
     int m_o7F394; // outer 0x07F394 rel +0x011FC
     int m_o7F398; // outer 0x07F398 rel +0x01200
@@ -594,14 +730,16 @@ public:
     float m_o7F400; // outer 0x07F400 rel +0x01268
     float m_o7F404; // outer 0x07F404 rel +0x0126C
     float m_o7F408; // outer 0x07F408 rel +0x01270
-    void *m_currentShip; // outer 0x07F40C rel +0x01274
-    int m_o7F410; // outer 0x07F410 rel +0x01278
+    NAVIGATOR_SHIP_DATA *m_currentShip; // outer 0x07F40C rel +0x01274
+    NAVIGATOR_SHIP_DATA *m_o7F410; // outer 0x07F410 rel +0x01278
     float m_o7F414; // outer 0x07F414 rel +0x0127C
     int m_o7F418; // outer 0x07F418 rel +0x01280
     float m_o7F41C; // outer 0x07F41C rel +0x01284
     int m_o7F420; // outer 0x07F420 rel +0x01288
     int m_o7F424; // outer 0x07F424 rel +0x0128C
-    int m_o7F428[3]; // outer 0x07F428 rel +0x01290
+    int m_o7F428; // outer 0x07F428 rel +0x01290
+    int m_o7F42C; // outer 0x07F42C rel +0x01294
+    int m_o7F430; // outer 0x07F430 rel +0x01298
     int m_o7F434; // outer 0x07F434 rel +0x0129C
 };
 
@@ -639,13 +777,30 @@ public:
 };
 
 // Forward declarations for helper interfaces.
+class NAV_SERVICE1
+{
+public:
+    virtual ~NAV_SERVICE1();
+    virtual void s01();                    // +0x04
+    virtual void s02();                    // +0x08
+    virtual dword s03(const char * file);  // +0x0C
+    virtual void s04();                    // +0x10
+    virtual void s05();                    // +0x14
+    virtual void s06();                    // +0x18
+    virtual void s07();                    // +0x1C
+    virtual void s08(dword id);            // +0x20
+    virtual void s09(dword id, dword h);   // +0x24
+    virtual void s10();                    // +0x28
+    virtual void *s11(dword id);           // +0x2C
+};
+
 class NAV_SERVICE2
 {
 public:
     virtual ~NAV_SERVICE2();
-    virtual dword s01(const char * name, dword * out);
+    virtual dword s01(const char * name, int * out);
     virtual void s02(dword handle);
-    virtual void *s03(dword handle, dword * a, dword * b, dword * c);
+    virtual void *s03(dword handle, int * a, int * b, void ** out);
     virtual void s04(dword handle);
     virtual void s05(dword a, dword b);
     virtual dword s06(const char * name);
@@ -657,7 +812,7 @@ public:
     virtual void s19(); virtual void s20(); virtual void s21();
     virtual void s22(); virtual void s23(); virtual void s24();
     virtual void s25(); virtual void s26();
-    virtual void s27(dword a, dword b);
+    virtual dword s27(dword a, dword b);
     virtual dword s28(dword a, void * out);
     virtual void s29(); virtual void s30();
     virtual dword s31(void * a, void * b, void * c, void * d, dword e, void * f);
@@ -687,13 +842,15 @@ class NAVIGATOR_API
 public:
     virtual ~NAVIGATOR_API();
     virtual void a01(); virtual void a02(); virtual void a03();
-    virtual void a04(); virtual void a05(); virtual void a06();
+    virtual void a04();
+    virtual dword a05(const char * name, dword a);
+    virtual void a06();
     virtual void a07(); virtual void a08(); virtual void a09();
     virtual void a10(); virtual void a11(); virtual void a12();
     virtual void a13(); virtual void a14(); virtual void a15();
     virtual void a16(); virtual void a17(); virtual void a18();
     virtual void a19(); virtual void a20(); virtual void a21();
-    virtual void a22();
+    virtual void a22(dword a);
     virtual void a23(float x0, float y0, float x1, float y1, dword flags);
     virtual void a24(); virtual void a25(); virtual void a26();
     virtual void a27(); virtual void a28();
@@ -704,26 +861,29 @@ public:
     virtual void a36();
     virtual dword a37(dword id);
     virtual dword a38();
-    virtual void *a39(dword index);
-    virtual void *a40(dword id);
+    virtual NAV_ENTITY_DESC *a39(dword index);
+    virtual NAV_ENTITY_OBJ *a40(dword id);
     virtual void a41();
     virtual dword a42(const char * name, dword a);
     virtual void a43(); virtual void a44(); virtual void a45();
     virtual dword a46(dword cmd, dword a, dword b, const char * fmt, ...);
-    virtual void a47(); virtual void a48(); virtual void a49();
+    virtual void *a47(dword cmd, dword a, dword b, const char * fmt, ...);
+    virtual void a48(); virtual void a49();
     virtual void *a50(dword kind);
     virtual void a51(); virtual void a52(); virtual void a53();
     virtual void a54(); virtual void a55(); virtual void a56();
     virtual void a57(); virtual void a58();
     virtual void *a59(void * src);
-    virtual VAPI_DISPATCH_OBJECT *a60(dword a);
+    virtual NAVIGATOR_API *a60(dword a);
     virtual void a61(); virtual void a62(dword a, dword b, dword c); virtual void a63();
     virtual dword a64(dword a, dword b, dword c, dword d, dword e);
     virtual void a65(); virtual void a66(); virtual void a67();
     virtual void a68(); virtual void a69(); virtual void a70();
     virtual void a71(); virtual void a72();
     virtual dword a73(dword a);
-    virtual void a74(); virtual void a75(); virtual void a76();
+    virtual void a74();
+    virtual dword a75(dword a);
+    virtual void a76();
     virtual void a77(); virtual void a78(); virtual void a79();
     virtual void a80(); virtual void a81(); virtual void a82();
     virtual void a83(dword a);
@@ -734,7 +894,7 @@ public:
     virtual void a89(dword font);
     virtual void a90(); virtual void a91(); virtual void a92();
     virtual dword a93(const char * text);
-    virtual void a94(dword a, dword b, dword c, const char * text);
+    virtual void a94(dword a, dword b, const char * text);
 };
 
 // The exported entity: 11-slot vtable, 0x7F438 bytes.
@@ -750,7 +910,7 @@ int __stdcall BuildQuadU2(float a1, float a2, float a3, float a4,
                           NAV_VERTEX * v, float a10);
 int __stdcall BuildQuadRot(float a1, float a2, float a3, float a4,
                            float a5, float a6, float a7, float a8,
-                           NAV_VERTEX * v, float a10);
+                           NAV_VERTEX * v, int a10);
 float * __stdcall BuildRotatedQuad(float a1, float a2, float a3, float a4,
                                    float a5, float a6, float a7, float a8,
                                    NAV_VERTEX * v);
@@ -770,33 +930,99 @@ public:
 
     int   UpdateModeText(int a2, int a3);
     void  UpdateCompass();
-    void  LoadMap();
+    int   LoadMap();
     int   BuildMapMask();
     void  SelectAmmo(char * name);
     int   InitMapTexture(char * path);
-    void  DrawMap();
+    int   DrawMap();
     int   AddTarget(int id);
     int   RemoveTarget(int id);
-    void  BuildMapData();
+    int   BuildMapData();
     int   UpdateTargets(int delta);
     int   CanTarget(int id);
     int   IsFriendlyTarget(int id);
     int   SendTargetEvent(int * data, int a3, int a4);
-    int   CheckTargets(int a2, int a3);
-    int   FindNearbyPoint(int * out, int id, NAV_VEC3 * pos);
-    int   UpdateGame(int a3, int a4, int a5);
-    int   UpdateCompassUV(int id, int unused, float scale);
-    int   RotateCompassUV(int id, int unused);
+    int   CheckTargets(int a2, NAV_VEC3 * pos);
+    int   ReduceMip(unsigned short * pixels);
+    NAV_VEC3 * FindNearbyPoint(NAV_VEC3 * out, int id, NAV_VEC3 * pos);
+    int   UpdateGame(float a3, int a4, int a5);
+    int   UpdateCompassUV(int id, void * unused, float scale);
+    int   RotateCompassUV(int id, void * unused);
 
     NAVIGATOR_API *m_api;             // +0x158
-    VAPI_DISPATCH_OBJECT *m_dispatch; // +0x15C
+    NAVIGATOR_API *m_dispatch;        // +0x15C
     NAV_SERVICE2 *m_service2;         // +0x160
     NAV_SERVICE3 *m_service3;         // +0x164
-    void *m_168;                      // +0x168
+    NAV_SERVICE1 *m_168;              // +0x168
     NAVIGATOR_IDF m_idf;              // +0x16C
     NAVIGATOR_WORLD m_world;          // +0x2242C
     NAVIGATOR_MAP m_map;              // +0x66708
     NAVIGATOR_UI m_ui;                // +0x7E198
 };
+
+// Helpers compiled into the module object sequence.
+char * __stdcall NavParseInt(int * out, char * text);
+char * __stdcall NavParseFloat(float * out, char * text);
+
+// Module globals shared by the drawing code.
+extern int g_babaTopTexture;     // ref 0x10016F2C
+extern int g_babaBottomTexture;  // ref 0x10016F28
+extern NAVIGATOR_KEYTABLE * g_keyTable; // ref 0x10017AA8
+extern int g_fantomId;           // ref 0x10016F30
+extern int dword_100179A0;       // ref 0x100179A0
+extern int dword_100179A4;       // ref 0x100179A4
+extern void *dword_100179A8[64]; // ref 0x100179A8
+
+// Standalone clock object embedded in the static manager.
+class NAV_CLOCK
+{
+public:
+    NAV_CLOCK();
+    virtual ~NAV_CLOCK() {}
+
+    dword m_04[6];       // +0x04 .. +0x1B
+    dword m_1C[6];       // +0x1C .. +0x33
+    dword m_34[6];       // +0x34 .. +0x4B
+    float m_4C;          // +0x4C
+    int   m_50;          // +0x50
+    int   m_54;          // +0x54
+    int   m_58;          // +0x58
+    byte  pad_5C[0x1C];  // +0x5C .. +0x77
+};
+
+// Static manager object in the module .data (vtable 0x10014320).
+class NAV_CLOCK_MANAGER : public Entity
+{
+public:
+    NAV_CLOCK_MANAGER();
+    virtual ~NAV_CLOCK_MANAGER();
+
+    byte  pad_04[0x80];      // +0x004 .. +0x083
+    int   m_84;              // +0x084
+    int   m_88;              // +0x088
+    byte  m_8C[0x20];        // +0x08C .. +0x0AB
+    byte  pad_AC[0x04];      // +0x0AC .. +0x0AF
+    NAV_CLOCK m_clock;       // +0x0B0 .. +0x127
+    int   m_128;             // +0x128
+    byte  m_12C[0x20];       // +0x12C .. +0x14B
+    byte  pad_14C[0x2C];     // +0x14C .. +0x177
+    byte  pad_178[0x54];     // +0x178 .. +0x1CB
+    int   m_1CC;             // +0x1CC
+    byte  pad_1D0[0x2E0];    // +0x1D0 .. +0x4AF
+    byte  m_4B0[0x24];       // +0x4B0 .. +0x4D3
+    byte  m_4D4[0x2F0];      // +0x4D4 .. +0x7C3
+    byte  pad_7C4[0x28];     // +0x7C4 .. +0x7EB
+    byte  m_7EC[0x50];       // +0x7EC .. +0x83B
+    byte  m_83C[0x200];      // +0x83C .. +0xA3B
+    struct
+    {
+        int  value;          // +0xA3C
+        byte pad[0x18];      // +0xA40 .. +0xA57
+    } m_A3C;                 // +0xA3C .. +0xA57
+    int   m_A58;             // +0xA58
+    int   m_A5C;             // +0xA5C
+};
+
+extern NAV_CLOCK_MANAGER g_clockManager;
 
 #endif
