@@ -18,7 +18,13 @@ static int g_lastGamma = 1;                     // 0x436EA8
 // RECT_F::Offset (0x40EC20): add (dx, dy) to the rectangle.
 // The reference adds dy to top (+0x0C) before bottom (+0x08).
 // ---------------------------------------------------------------------------
-#include "rect_f_offset.inl"
+void RECT_F::Offset(float dx, float dy)
+{
+    left = left + dx;
+    right = right + dx;
+    top = top + dy;
+    bottom = bottom + dy;
+}
 
 // ---------------------------------------------------------------------------
 // 0x40C2F0: project and submit a batch of textured sprite quads.

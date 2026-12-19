@@ -4,7 +4,13 @@
 #include <stdio.h>
 #include "DIALOG_TERMINAL.h"
 
-#include "rect_f_offset.inl"
+void RECT_F::Offset(float dx, float dy)
+{
+    left = left + dx;
+    right = right + dx;
+    top = top + dy;
+    bottom = bottom + dy;
+}
 
 DT_TEXT::DT_TEXT()
 {
