@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "g_view.h"
 #include <math.h>
 #include "g07_geometry.h"
 
@@ -13,7 +14,7 @@ struct GeometryFileHeader
 
 static G04_CACHE *GetGlobalG04Cache()
 {
-    return reinterpret_cast<G04_CACHE *>(&g_geometryCache);
+    return ViewAs<G04_CACHE>(&g_geometryCache);
 }
 
 static __inline double PointPlaneDistance(const GeometryVertexKey &key,

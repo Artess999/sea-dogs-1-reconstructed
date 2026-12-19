@@ -1,8 +1,9 @@
 #include "g01_types.h"
+#include "g_view.h"
 
 static ENGINE_SERVER * EngineServer()
 {
-    return reinterpret_cast<ENGINE_SERVER *>(&g_server);
+    return ViewAs<ENGINE_SERVER>(&g_server);
 }
 
 // ---------------------------------------------------------------------------

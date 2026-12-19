@@ -18,41 +18,6 @@ dword ENGINE_BASE::InitBase(void * api)
     return 1;
 }
 
-dword ENGINE_BASE::Notify0(void * a)
-{
-    return 0;
-}
-
-dword ENGINE_BASE::Notify0b(void * a)
-{
-    return 0;
-}
-
-dword ENGINE_BASE::Notify1(void * a, dword b)
-{
-    return 0;
-}
-
-dword ENGINE_BASE::Notify2(void * a, dword b, dword c)
-{
-    return 0;
-}
-
-dword ENGINE_BASE::Notify3(void * a)
-{
-    return 0;
-}
-
-dword ENGINE_BASE::Notify4(void * a)
-{
-    return 0;
-}
-
-dword ENGINE_BASE::Notify5(void * a, dword b)
-{
-    return 0;
-}
-
 ENGINE_API_OBJECT::ENGINE_API_OBJECT()
 {
     memset(m_84, 0, sizeof(m_84));

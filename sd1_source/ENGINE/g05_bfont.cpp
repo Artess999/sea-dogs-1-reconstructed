@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "g_view.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
@@ -35,7 +36,7 @@ ENGINE_RENDER_CACHE::ENGINE_RENDER_CACHE()
 ENGINE_RENDER_CACHE::~ENGINE_RENDER_CACHE()
 {
     int count = m_colorCount;
-    ENGINE_CONTEXT * g04 = (ENGINE_CONTEXT *)lpContext;
+    ENGINE_CONTEXT * g04 = ViewAs<ENGINE_CONTEXT>(lpContext);
     for (int i = 0; i < count; ++i)
         g04->ReleaseSprite(m_entries[i].GetHandle());
 }
@@ -103,8 +104,8 @@ int ENGINE_RENDER_CACHE::AddColor(unsigned char r, unsigned char g,
     size[2] = m_header[2];
     size[3] = m_header[3];
 
-    ENGINE_CONTEXT * g04 = (ENGINE_CONTEXT *)lpContext;
-    ENGINE_CONTEXT * g03 = (ENGINE_CONTEXT *)lpContext;
+    ENGINE_CONTEXT * g04 = ViewAs<ENGINE_CONTEXT>(lpContext);
+    ENGINE_CONTEXT * g03 = ViewAs<ENGINE_CONTEXT>(lpContext);
     char * error = g04->CreateSprite(&m_currentHandle, (const RECT *)size);
     if (error)
         return -1;
@@ -161,7 +162,7 @@ int ENGINE_RENDER_CACHE::AddColor(unsigned char r, unsigned char g,
                             int rr = (int)((float)p[0] * rScale * maxTo31);
                             int gg = (int)((float)p[1] * gScale * maxTo31);
                             int bb = (int)((float)p[2] * bScale * maxTo31);
-                            word value = (word)((((rr << 5) | gg) << 6) | bb);
+                            word value = (word)((((rr << 5) | gg) << 5) | bb);
                             if (value == 0)
                             {
                                 int fr = (int)(aScale * fallbackScale);
@@ -193,13 +194,13 @@ int ENGINE_RENDER_CACHE::AddColor(unsigned char r, unsigned char g,
                             int rr = (int)((float)p[0] * rScale * maxTo31);
                             int gg = (int)((float)p[1] * gScale * maxTo31);
                             int bb = (int)((float)p[2] * bScale * maxTo31);
-                            word value = (word)((((rr << 5) | gg) << 5) | bb);
+                            word value = (word)((((rr << 5) | gg) << 6) | bb);
                             if (value == 0)
                             {
                                 int fr = (int)(aScale * fallbackScale);
                                 int fg = (int)(cScale * fallbackScale);
                                 int fb = (int)(dScale * fallbackScale);
-                                value = (word)((((fr << 5) | fg) << 5) | fb);
+                                value = (word)((((fr << 5) | fg) << 6) | fb);
                             }
                             *dest++ = value;
                             p += 3;
@@ -235,7 +236,7 @@ int ENGINE_RENDER_CACHE::ResetColors()
     int count = m_colorCount;
     m_targetLayer = -2;
 
-    ENGINE_CONTEXT * g04 = (ENGINE_CONTEXT *)lpContext;
+    ENGINE_CONTEXT * g04 = ViewAs<ENGINE_CONTEXT>(lpContext);
     int i;
     for (i = 0; i < count; ++i)
     {
@@ -270,7 +271,7 @@ static void ENGINE_DrawFontGlyph(ENGINE_RENDER_CACHE * font, int * x, int y,
     RECT rc = *glyphRect;
     int width = rc.right - rc.left;
     OffsetRect(&rc, *x - rc.left, y - rc.top);
-    ((ENGINE_CONTEXT *)lpContext)->DrawSpriteBlend(
+    lpContext->DrawSpriteBlend(
         font->m_targetLayer, font->m_currentHandle, &rc, glyphRect, 1);
     *x += width;
 }

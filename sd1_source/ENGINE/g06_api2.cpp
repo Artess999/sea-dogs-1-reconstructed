@@ -11,7 +11,7 @@
 
 void ENGINE_2D_API::BeginFrame()
 {
-    ((ENGINE_CONTEXT *)lpContext)->FlipFrameSimple();
+    lpContext->FlipFrameSimple();
 }
 
 long ENGINE_2D_API::CreateSprite(RECT * rect)
@@ -26,8 +26,8 @@ long ENGINE_2D_API::CreateSprite(RECT * rect)
             Engine_Trace(&g_server, aCreatingSprite_0);
     }
 
-    dword id = (dword)rect;
-    if (((ENGINE_CONTEXT *)lpContext)->CreateSprite((int *)&id, rect) == 0)
+    int id = 0;
+    if (lpContext->CreateSprite(&id, rect) == 0)
         return (long)id;
     return -1;
 }
@@ -42,8 +42,8 @@ long ENGINE_2D_API::LoadSprite(const char * name)
             Engine_Trace(&g_server, aLoadingSpriteE);
     }
 
-    dword id = (dword)name;
-    if (((ENGINE_CONTEXT *)lpContext)->LoadSprite((int *)&id, name) == 0)
+    int id = 0;
+    if (lpContext->LoadSprite(&id, name) == 0)
         return (long)id;
     return -1;
 }
@@ -51,7 +51,7 @@ long ENGINE_2D_API::LoadSprite(const char * name)
 void ENGINE_2D_API::DrawImage(dword a0, dword a1, dword a2, dword a3, dword a4, float a5)
 {
     (void)a0;
-    ((ENGINE_CONTEXT *)lpContext)->DrawSpriteProjected(
+    lpContext->DrawSpriteProjected(
         (int)a1,
         reinterpret_cast<float&>(a2),
         reinterpret_cast<float&>(a3),
@@ -62,7 +62,7 @@ void ENGINE_2D_API::DrawImage(dword a0, dword a1, dword a2, dword a3, dword a4, 
 void ENGINE_2D_API::FillRect(dword a0, dword a1, dword a2, dword a3, dword a4, dword a5)
 {
     (void)a0;
-    ((ENGINE_CONTEXT *)lpContext)->DrawSpriteBlend(
+    lpContext->DrawSpriteBlend(
         (int)a1, (int)a2, (RECT *)a3, (RECT *)a4, (int)a5);
 }
 
@@ -77,52 +77,52 @@ void ENGINE_2D_API::DrawSprite(dword a, dword b, RECT * rc, dword d, dword e)
     RECT drawRect;
     memcpy(&drawRect, layer->m_draw[index].m_rect, sizeof(RECT));
     OffsetRect(&out, drawRect.left, drawRect.top);
-    ((ENGINE_CONTEXT *)lpContext)->DrawSpriteClipped(
+    lpContext->DrawSpriteClipped(
         (int)b, &out, (RECT *)d, (dword)e);
 }
 
 long ENGINE_2D_API::GetSpriteRect(long id, RECT * out)
 {
     RECT rc;
-    ((ENGINE_CONTEXT *)lpContext)->GetSpriteRect((int)id, &rc);
+    lpContext->GetSpriteRect((int)id, &rc);
     if (out)
         *out = rc;
-    return (long)((ENGINE_CONTEXT *)lpContext)->GetSpriteLineSize((int)id);
+    return (long)lpContext->GetSpriteLineSize((int)id);
 }
 
 void ENGINE_2D_API::SetException(void * exception)
 {
-    ((ENGINE_CONTEXT *)lpContext)->ReleaseSprite((int)exception);
+    lpContext->ReleaseSprite((int)exception);
 }
 
 void ENGINE_2D_API::UnlockSurface(dword a, void * b)
 {
-    ((ENGINE_CONTEXT *)lpContext)->UnlockSprite((int)a, (int)b);
+    lpContext->UnlockSprite((int)a, (int)b);
 }
 
 void ENGINE_2D_API::LockSurfaceRect(dword a, dword b)
 {
-    ((ENGINE_CONTEXT *)lpContext)->FillSprite((int)a, (dword)b);
+    lpContext->FillSprite((int)a, (dword)b);
 }
 
 byte * ENGINE_2D_API::LockSurface(dword a)
 {
-    return (byte *)((ENGINE_CONTEXT *)lpContext)->LockSprite((int)a);
+    return (byte *)lpContext->LockSprite((int)a);
 }
 
 void ENGINE_2D_API::DrawLine(dword a, dword b)
 {
-    ((ENGINE_CONTEXT *)lpContext)->ReleaseSpriteDC((int)a, (HDC)b);
+    lpContext->ReleaseSpriteDC((int)a, (HDC)b);
 }
 
 dword ENGINE_2D_API::SetClip(dword a)
 {
-    return (dword)((ENGINE_CONTEXT *)lpContext)->GetSpriteDC((int)a);
+    return (dword)lpContext->GetSpriteDC((int)a);
 }
 
 dword ENGINE_2D_API::GetFrame()
 {
-    return (dword)((ENGINE_CONTEXT *)lpContext)->IsScreenFlipped();
+    return (dword)lpContext->IsScreenFlipped();
 }
 
 long ENGINE_2D_API::SaveScreenTga(long id, const char * fileName)
@@ -132,22 +132,35 @@ long ENGINE_2D_API::SaveScreenTga(long id, const char * fileName)
     if (!fileName)
         return -1;
 
-    byte header[18];
-    header[0] = 0;
-    header[1] = 0;
-    header[2] = 2;
-    memset(&header[3], 0, 9);
-    *(word *)&header[12] = 0;
-    *(word *)&header[14] = 0;
-    header[16] = 16;
-    header[17] = 0;
+    struct TgaFileHeader
+    {
+        byte m_idLength;
+        byte m_colorMapType;
+        byte m_imageType;
+        byte m_colorMapOrigin[2];
+        byte m_colorMapLength[2];
+        byte m_colorMapDepth;
+        byte m_xOrigin[2];
+        byte m_yOrigin[2];
+        byte m_width[2];
+        byte m_height[2];
+        byte m_bitsPerPixel;
+        byte m_descriptor;
+    };
+
+    TgaFileHeader header;
+    memset(&header, 0, sizeof(header));
+    header.m_imageType = 2;
+    header.m_bitsPerPixel = 16;
 
     RECT rect;
-    ((ENGINE_CONTEXT *)lpContext)->GetSpriteRect((int)id, &rect);
+    lpContext->GetSpriteRect((int)id, &rect);
     dword width = (dword)rect.right;
     dword height = (dword)rect.bottom;
-    *(word *)&header[12] = (word)width;
-    *(word *)&header[14] = (word)height;
+    header.m_width[0] = (byte)(width & 0xFF);
+    header.m_width[1] = (byte)((width >> 8) & 0xFF);
+    header.m_height[0] = (byte)(height & 0xFF);
+    header.m_height[1] = (byte)((height >> 8) & 0xFF);
 
     HANDLE hFile = CreateFileA(fileName, GENERIC_WRITE, FILE_SHARE_READ, 0,
                                CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
@@ -155,13 +168,13 @@ long ENGINE_2D_API::SaveScreenTga(long id, const char * fileName)
         return -1;
 
     DWORD written;
-    WriteFile(hFile, header, 18, &written, 0);
+    WriteFile(hFile, &header, sizeof(header), &written, 0);
 
-    byte * surface = (byte *)((ENGINE_CONTEXT *)lpContext)->LockSprite((int)id);
+    byte * surface = (byte *)lpContext->LockSprite((int)id);
     if (!surface)
         return -1;
 
-    dword stride = (dword)((ENGINE_CONTEXT *)lpContext)->GetSpriteLineSize((int)id);
+    dword stride = (dword)lpContext->GetSpriteLineSize((int)id);
     byte * row = surface + 2 * ((height * stride) >> 1);
     dword rowStep = 2 * (stride >> 1);
     dword lineBytes = 2 * width;
@@ -183,7 +196,7 @@ long ENGINE_2D_API::SaveScreenTga(long id, const char * fileName)
             --y;
         } while (y);
     }
-    ((ENGINE_CONTEXT *)lpContext)->UnlockSprite((int)id, (int)row);
+    lpContext->UnlockSprite((int)id, (int)row);
     CloseHandle(hFile);
     return 0;
 }

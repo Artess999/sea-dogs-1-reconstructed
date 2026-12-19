@@ -1,4 +1,5 @@
 #include "g01_types.h"
+#include "g_view.h"
 
 // ---------------------------------------------------------------------------
 // CSOUND (global 0x713488).
@@ -49,12 +50,6 @@ LOG_OBJECT::~LOG_OBJECT()                             // 0x41e3e0
 {
 }
 
-// Base stub slot (reference 0x4119f0, ret 4).
-void LOG_BASE::v01(const char * text)
-{
-    (void)text;
-}
-
 // Log sink slot 1 (reference 0x4267c0): forward to the server trace buffer.
 void LOG_OBJECT::v01(const char * text)
 {
@@ -98,7 +93,7 @@ const char * ENGINE_CONTEXT::SetDisplayMode(int mode, int width, int height,
 dword ENGINE_CONTEXT::SendEntityCommand(dword a2, int a3, dword a4)
 {
     m_renderCounter += (dword)(a3 / 3);
-    reinterpret_cast<ENGINE_CONTEXT *>(this)->BindTexture((int)a4, 0);
+    ViewAs<ENGINE_CONTEXT>(this)->BindTexture((int)a4, 0);
 
     RENDER_DEVICE * dev = m_renderDevice;
     return dev->m_vtable->m_slot70(dev, 4, 0x1C4, a2, (dword)a3, 0x1C);
@@ -172,7 +167,7 @@ MCIERROR SERVER::PlayMovie(const char * fileName)
     g_sound.ReleaseStreams();
     MCIERROR err = g_mciVideo.Play(fileName);
     m_unk_49A74 = 0;
-    reinterpret_cast<EngineRenderDevice *>(lpContext)->FlipToGDISurface();
+    ViewAs<EngineRenderDevice>(lpContext)->FlipToGDISurface();
     g_9A3DDC = 1;
     return err;
 }
@@ -233,7 +228,7 @@ dword SERVER::ProcessSystemMessageDirect(dword msg, dword wParam,
                 g_sound.ReleaseStreams();
                 g_mciVideo.Play(aResourceWorlds_1);
                 m_unk_49A74 = 0;
-                reinterpret_cast<EngineRenderDevice *>(lpContext)->FlipToGDISurface();
+                ViewAs<EngineRenderDevice>(lpContext)->FlipToGDISurface();
                 g_9A3DDC = 1;
                 return 1;
             }
@@ -299,7 +294,7 @@ dword SERVER::ProcessSystemMessageDirect(dword msg, dword wParam,
         g_sound.ReleaseStreams();
         g_mciVideo.Play(aResourceWorlds_0);
         m_unk_49A74 = 0;
-        reinterpret_cast<EngineRenderDevice *>(lpContext)->FlipToGDISurface();
+        ViewAs<EngineRenderDevice>(lpContext)->FlipToGDISurface();
         g_9A3DDC = 1;
         return 1;
     }
@@ -318,7 +313,7 @@ int SERVER::Execute()
 
         if (m_unk_49A54)
         {
-            reinterpret_cast<ENGINE_SERVER *>(this)->HardwareRestart();
+            ViewAs<ENGINE_SERVER>(this)->HardwareRestart();
             return 0;
         }
 
@@ -332,7 +327,7 @@ int SERVER::Execute()
                                            m_messages[i].wParam,
                                            m_messages[i].lParam);
             m_messageCount = 0;
-            reinterpret_cast<ENGINE_SERVER *>(this)->Realize_Core();
+            ViewAs<ENGINE_SERVER>(this)->Realize_Core();
             return 0;
         }
 
@@ -374,9 +369,15 @@ int SERVER::Execute()
             {
                 m_exclusiveEntity->Execute(m_deltaTime);
             }
+            catch (char * text)
+            {
+                g_logPointer->v01(text);
+                g_logPointer->v01(aExclusiveentit);
+                throw;
+            }
             catch (...)
             {
-                AppendTrace(aExclusiveentit);
+                g_logPointer->v01(aExclusiveentit);
                 throw;
             }
         }
@@ -396,9 +397,15 @@ int SERVER::Execute()
                 }
             }
         }
+        catch (char * text)
+        {
+            g_logPointer->v01(text);
+            g_logPointer->v01(aServerExecuteL);
+            throw;
+        }
         catch (...)
         {
-            AppendTrace(aServerExecuteL);
+            g_logPointer->v01(aServerExecuteL);
             throw;
         }
 
@@ -412,9 +419,15 @@ int SERVER::Execute()
         {
             g_sound.Execute(m_deltaTime);
         }
+        catch (char * text)
+        {
+            g_logPointer->v01(text);
+            g_logPointer->v01(aCsoundExecuteD);
+            throw;
+        }
         catch (...)
         {
-            AppendTrace(aCsoundExecuteD);
+            g_logPointer->v01(aCsoundExecuteD);
             throw;
         }
 
@@ -424,9 +437,24 @@ int SERVER::Execute()
         owner->ProcessMessages();
         return 0;
     }
+    catch (char * text)
+    {
+        AppendTrace(text);
+        WriteTraceLog(g_traceBuffer);
+        if (m_unk_4786C)
+        {
+            m_unk_477BC = m_frameFlags;
+            m_api4.m_unk_08 = 0;
+            m_frameFlags = 1;
+            m_unk_49A74 = 1;
+            m_unk_36B7C = 1;
+        }
+        return 0;
+    }
     catch (...)
     {
         AppendTrace(aServerExecute);
+        WriteTraceLog(g_traceBuffer);
         if (m_unk_4786C)
         {
             m_unk_477BC = m_frameFlags;

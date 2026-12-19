@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "g_view.h"
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
@@ -109,7 +110,7 @@ int ENGINE_CACHE::LoadFile(const char * fileName, long pos)
         texName[cut] = 'f';
         texName[cut + 1] = 0;
 
-        ENGINE_CONTEXT * g03 = (ENGINE_CONTEXT *)lpContext;
+        ENGINE_CONTEXT * g03 = ViewAs<ENGINE_CONTEXT>(lpContext);
         textureHandles[t] = g03->LoadTextureResource(texName);
         g03->BindTexture(textureHandles[t], 0);
         g_server.NotifyExclusiveLayer();
@@ -162,6 +163,7 @@ int ENGINE_CACHE::LoadFile(const char * fileName, long pos)
 
             ENGINE_GEOM_SUBHDR hdr;
             ReadFile(file, &hdr, 0x2C, &read, 0);
+            totalSize += 4;
             int v81 = 28 * (int)hdr.m_skinCount;
             int skip = ((6 * (int)hdr.m_indexCount) >> 1) +
                        13 * (int)hdr.m_vertexCount + 28 * (int)hdr.m_skinCount;
@@ -341,7 +343,7 @@ int ENGINE_CACHE::LoadFile(const char * fileName, long pos)
     if (record->m_extra.m_offset)
     {
         SetFilePointer(file, record->m_extra.m_offset, 0, FILE_BEGIN);
-        record->m_extra.m_pointer = ((EngineGeometry *)this)->LoadGeometry(index, file);
+        record->m_extra.m_pointer = ViewAs<EngineGeometry>(this)->LoadGeometry(index, file);
     }
 
     CloseHandle(file);
@@ -375,7 +377,7 @@ int ENGINE_CACHE::LoadFile(const char * fileName, long pos)
         }
     }
 
-    ((G04_CACHE *)this)->ComputeAnimation(index, 0.0f);
+    ViewAs<G04_CACHE>(this)->ComputeAnimation(index, 0.0f);
     g_server.NotifyExclusiveLayer();
     return index;
 }

@@ -93,6 +93,7 @@ public:
                           dword * outC);
     void  TextureSlotUnused(int x);
     int   BindTexture(int slot, int textureIndex);
+    int   BindTextureSlot(int slot, int textureIndex);
     void  BlendRawSprite(int destId, int srcId, RECT * srcRect,
                          RECT * destRect);
     char * SetRenderState(int state, dword value);

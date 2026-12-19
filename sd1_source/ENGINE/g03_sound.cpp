@@ -275,7 +275,10 @@ int CSOUND::AllocateStreamBuffer()
         DWORD status = 0;
         buf->GetStatus(&status);
         if (!(status & DSBSTATUS_PLAYING))
-            goto done;
+        {
+            m_currentSub = idx;
+            return 1;
+        }
         ++idx;
         if (idx >= 16)
         {
@@ -289,7 +292,6 @@ int CSOUND::AllocateStreamBuffer()
                                        &m_sounds[m_currentSound].m_buffers[idx]) != DS_OK)
         return 0;
     m_sounds[m_currentSound].m_buffers[0]->AddRef();
-done:
     m_currentSub = idx;
     return 1;
 }
@@ -711,6 +713,7 @@ int __stdcall G03_ReadIniLine(FILE *stream, char *buffer)
     for (;;)
     {
         int count = 0;
+        int endOfLine = 0;
         char *p = buffer;
         for (;;)
         {
@@ -719,19 +722,21 @@ int __stdcall G03_ReadIniLine(FILE *stream, char *buffer)
                 if (*p == ',')
                     *p = 0;
                 if (*p == '\n' && buffer[count - 1] == '\r')
+                {
+                    endOfLine = 1;
                     break;
+                }
             }
             ++count;
             ++p;
             if (count >= 256)
-                goto nextLine;
+                break;
         }
-        if (*buffer != ';' && count >= 6)
+        if (endOfLine && *buffer != ';' && count >= 6)
         {
             buffer[count - 1] = 0;
             return 1;
         }
-nextLine:
         if ((stream->_flag & 0x10) == 0)
             continue;
         return 0;
@@ -891,8 +896,8 @@ int CSOUND::ControlMusic(int value)
         {
             int scaled = m_musicFadeRemaining / value;
             float fscaled = (float)scaled;
-            int volume = 0;
-            m_basicAudio->get_Volume((long *)&volume);
+            long volume = 0;
+            m_basicAudio->get_Volume(&volume);
             int delta = (int)(-8000.0f / fscaled);
             volume += delta;
             m_basicAudio->put_Volume(volume);

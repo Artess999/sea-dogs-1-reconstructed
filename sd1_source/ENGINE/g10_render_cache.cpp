@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "g_view.h"
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
@@ -16,7 +17,7 @@ int g_lightPassCounterB = 0;
 ENGINE_LIGHT_CACHE::ENGINE_LIGHT_CACHE(void* contextPtr, void* cachePtr)
 {
     context = contextPtr;
-    cache = (G04_CACHE *)cachePtr;
+    cache = ViewAs<G04_CACHE>(cachePtr);
     for (int i = 0; i < 64; ++i)
     {
         clusters[i].count = 0;
@@ -37,7 +38,7 @@ void ENGINE_LIGHT_CACHE::ResetLayer(int layerSlot)
     for (int i = cluster->count - 1; i >= 0; --i)
         cluster->items[i]->FreeData();
 
-    ENGINE_LAYER* layer = (ENGINE_LAYER *)g_layerList[layerIndex];
+    ENGINE_LAYER* layer = ViewAs<ENGINE_LAYER>(g_layerList[layerIndex]);
     if (!layer)
         return;
     if ((layer->flagsBD98 & 1) == 0)
@@ -53,7 +54,7 @@ void ENGINE_LIGHT_CACHE::ResetLayer(int layerSlot)
             node->oldMatrix[2][1] = 0.0f;
             node->oldMatrix[2][0] = 100.0f;
             InitLight(node, layerSlot);
-            layer = (ENGINE_LAYER *)g_layerList[layerIndex];
+            layer = ViewAs<ENGINE_LAYER>(g_layerList[layerIndex]);
         }
     }
 }
@@ -66,7 +67,7 @@ void ENGINE_LIGHT_CACHE::RealizeNode(G10_LAYER_NODE* node, int unused, int layer
         return;
 
     int i;
-    ENGINE_LAYER* layer = (ENGINE_LAYER *)g_layerList[layerIndex];
+    ENGINE_LAYER* layer = ViewAs<ENGINE_LAYER>(g_layerList[layerIndex]);
     int r = (int)(layer->m_lightR * layer->m_lightScale * 255.0f);
     int g = (int)(layer->m_lightG * layer->m_lightScale * 255.0f);
     int b = (int)(layer->m_lightB * layer->m_lightScale * 255.0f);
@@ -193,7 +194,7 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
         dynamicStart = i;
     }
 
-    ENGINE_LAYER* layer = (ENGINE_LAYER *)g_layerList[layerIndex];
+    ENGINE_LAYER* layer = ViewAs<ENGINE_LAYER>(g_layerList[layerIndex]);
     int nodeCount = layer->nodeCount;
     for (n = 0; n < nodeCount; ++n)
     {
@@ -266,7 +267,7 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
     }
 
     // Refresh the remaining dynamic items and snapshot their state.
-    layer = (ENGINE_LAYER *)g_layerList[layerIndex];
+    layer = ViewAs<ENGINE_LAYER>(g_layerList[layerIndex]);
     nodeCount = layer->nodeCount;
     for (n = 0; n < nodeCount; ++n)
     {
@@ -402,7 +403,7 @@ void ENGINE_LIGHT_CACHE::InitLight(G10_LAYER_NODE* node, int layerSlot)
     if (layerIndex < 0)
         return;
 
-    ENGINE_LAYER* layer = (ENGINE_LAYER *)g_layerList[layerIndex];
+    ENGINE_LAYER* layer = ViewAs<ENGINE_LAYER>(g_layerList[layerIndex]);
     int r = (int)(layer->m_lightR * layer->m_lightScale * 255.0f);
     int g = (int)(layer->m_lightG * layer->m_lightScale * 255.0f);
     int b = (int)(layer->m_lightB * layer->m_lightScale * 255.0f);
@@ -429,7 +430,7 @@ void ENGINE_LIGHT_CACHE::InitLight(G10_LAYER_NODE* node, int layerSlot)
             G04_TRACK* sub = cache->GetTrack(&keyBase, &keyBase2, meshId, j);
             if ((sub->m_flags & 0x10) == 0 && sub->m_frameBase > 0)
             {
-                G10_GEOM_VERTEX* vertices = (G10_GEOM_VERTEX *)keyBase;
+                G10_GEOM_VERTEX* vertices = ViewAs<G10_GEOM_VERTEX>(keyBase);
                 for (int k = 0; k < sub->m_frameBase; ++k)
                 {
                     if ((vertices[k].color2 & 0x1000000) == 0)

@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "g_view.h"
 #include <math.h>
 #include "g08_geometry.h"
 
@@ -318,7 +319,7 @@ void * CollisionWorld::Query(int layerHandle, float * origin,
                              float * angles, float * extents,
                              int * outCount, int flags, int * handles)
 {
-    ENGINE_SERVER * server = (ENGINE_SERVER *)&g_server;
+    ENGINE_SERVER * server = ViewAs<ENGINE_SERVER>(&g_server);
     int layerIndex = server->GetCoreIndex(layerHandle);
     if (layerIndex < 0)
         return 0;

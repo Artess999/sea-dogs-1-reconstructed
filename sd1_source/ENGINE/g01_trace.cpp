@@ -30,12 +30,11 @@ static void AppendTracePart(const char * text)
     }
 }
 
-// 0x422a30: append one line to the global trace buffer and flush it.
+// 0x422a30: append one line to the global trace buffer.
 void SERVER::AppendTrace(const char * text)
 {
     if (!text)
         return;
     AppendTracePart(text);
     AppendTracePart("\n");
-    WriteTraceLog(g_traceBuffer);
 }

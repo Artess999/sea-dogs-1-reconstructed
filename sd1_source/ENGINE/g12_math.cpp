@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "g_view.h"
 #include <math.h>
 #include <string.h>
 #include "g12_math.h"
@@ -617,7 +618,7 @@ void ENGINE_G12_RENDERER::DrawClippedPolygon(int textureId,
                        g_clipCounts.plane3 == 0);
         if (!allZero)
         {
-            if (!reinterpret_cast<ENGINE *>(this)->ClipPolygon())
+            if (!ViewAs<ENGINE>(this)->ClipPolygon())
                 return;
         }
 
@@ -675,7 +676,7 @@ void ENGINE_G12_RENDERER::DrawClippedPolygon(int textureId,
         }
         int drawCount = 3 * result - 6;
         m_statVertices += drawCount / 3;
-        reinterpret_cast<ENGINE_CONTEXT *>(this)->BindTexture(textureId, 0);
+        ViewAs<ENGINE_CONTEXT>(this)->BindTexture(textureId, 0);
         m_device->DrawPrimitive(4, 452, g_screenVertices, drawCount, 28);
     }
 }
@@ -785,7 +786,7 @@ void ENGINE_G12_RENDERER::DrawGridSprite(float x, float y, float z,
                 area < g_f_minTriangleArea)
             {
                 m_statVertices += 2;
-                reinterpret_cast<ENGINE_CONTEXT *>(this)->BindTexture(sheetLayer, 0);
+                ViewAs<ENGINE_CONTEXT>(this)->BindTexture(sheetLayer, 0);
                 m_device->DrawPrimitive(4, 452, g_screenVertices, 6, 28);
                 dword_44D5CC += area;
             }
@@ -851,7 +852,7 @@ void ENGINE_G12_RENDERER::DrawProjectedTriangles(const ENGINE_G12_VERTEX * verts
                 clipped[k].z = g_f_depthMask - clipped[k].z;
             }
             ++m_statVertices;
-            reinterpret_cast<ENGINE_CONTEXT *>(this)->BindTexture(textureId, 0);
+            ViewAs<ENGINE_CONTEXT>(this)->BindTexture(textureId, 0);
             m_device->DrawPrimitive(4, 452, clipped, 3, 28);
             if (count > 3)
             {
@@ -863,7 +864,7 @@ void ENGINE_G12_RENDERER::DrawProjectedTriangles(const ENGINE_G12_VERTEX * verts
                     clipped[2] = buf[k + 3];
                     clipped[2].z = g_f_depthMask - clipped[2].z;
                     ++m_statVertices;
-                    reinterpret_cast<ENGINE_CONTEXT *>(this)->BindTexture(textureId, 0);
+                    ViewAs<ENGINE_CONTEXT>(this)->BindTexture(textureId, 0);
                     m_device->DrawPrimitive(4, 452, clipped, 3, 28);
                 }
             }
@@ -874,7 +875,7 @@ void ENGINE_G12_RENDERER::DrawProjectedTriangles(const ENGINE_G12_VERTEX * verts
         for (int k = 0; k < 3; ++k)
             buf[k].z = g_f_depthMask - buf[k].z;
         ++m_statVertices;
-        reinterpret_cast<ENGINE_CONTEXT *>(this)->BindTexture(textureId, 0);
+        ViewAs<ENGINE_CONTEXT>(this)->BindTexture(textureId, 0);
         m_device->DrawPrimitive(4, 452, buf, 3, 28);
     }
 }
@@ -999,7 +1000,7 @@ void ENGINE_G12_RENDERER::DrawMesh(ENGINE_G12_MESH * mesh)
                             m_polyU[j] = mv->u;
                             m_polyV[j] = mv->v;
                         }
-                        if (reinterpret_cast<ENGINE *>(this)->ClipPolygon())
+                        if (ViewAs<ENGINE>(this)->ClipPolygon())
                         {
                             int inserted = 0;
                             int rejectCount = 0;
@@ -1064,7 +1065,7 @@ void ENGINE_G12_RENDERER::DrawMesh(ENGINE_G12_MESH * mesh)
         }
         if (outCount > 0)
         {
-            reinterpret_cast<ENGINE_CONTEXT *>(this)->SendEntityCommand((dword)g_screenVertices, outCount, group);
+            ViewAs<ENGINE_CONTEXT>(this)->SendEntityCommand((dword)g_screenVertices, outCount, group);
             outCount = 0;
         }
     }

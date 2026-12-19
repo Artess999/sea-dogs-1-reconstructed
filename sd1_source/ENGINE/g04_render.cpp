@@ -1,4 +1,5 @@
 #include <math.h>
+#include "g_view.h"
 #include "g04_common.h"
 
 // ---------------------------------------------------------------------------
@@ -19,7 +20,7 @@ static dword G04_ReadU32(const byte * p)
 BOOL CALLBACK G04_DDrawEnumCallback(GUID * lpGUID, LPSTR lpDescription,
                                            LPSTR lpDriverName, LPVOID lpContext)
 {
-    ENGINE_CONTEXT * ctx = (ENGINE_CONTEXT *)lpContext;
+    ENGINE_CONTEXT * ctx = ViewAs<ENGINE_CONTEXT>(lpContext);
     if (ctx->m_deviceCount != 0)
     {
         GUID * dst = &ctx->m_deviceGuids[ctx->m_deviceCount];
@@ -90,7 +91,7 @@ char * ENGINE_CONTEXT::BeginFrame()
 
     if (m_device->BeginScene() == 0)
     {
-        ((ENGINE_CONTEXT *)this)->ReleaseLostTextures();
+        ViewAs<ENGINE_CONTEXT>(this)->ReleaseLostTextures();
         m_unk_9C3BC = 0;
         dword_44D5CC = 0.0f;
     }
@@ -107,7 +108,7 @@ void ENGINE_CONTEXT::FlipFrame()
     if (m_device->EndScene() != 0)
         return;
 
-    ((ENGINE_CONTEXT *)this)->UpdateTextureCache();
+    ViewAs<ENGINE_CONTEXT>(this)->UpdateTextureCache();
     flt_437404 = m_unk_9C4AC;
     if ((m_flags & 1) == 0)
     {

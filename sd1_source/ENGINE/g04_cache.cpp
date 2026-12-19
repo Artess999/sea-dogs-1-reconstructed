@@ -1,4 +1,5 @@
 #include <math.h>
+#include "g_view.h"
 #include "g04_common.h"
 
 // ---------------------------------------------------------------------------
@@ -10,7 +11,7 @@ void G04_CACHE::DeleteRecord(int index)
     if (index < 0 || index >= m_records[0].m_headerMax)
         return;
 
-    ((ENGINE_LIGHT_CACHE *)(dword)g_77DD20)->RemoveMeshLights(index);
+    ViewAddress<ENGINE_LIGHT_CACHE>(g_77DD20)->RemoveMeshLights(index);
     G04_CACHE_RECORD * record = &m_records[index];
     if (record->m_count != 0)
         operator delete(record->m_frames[0]);
@@ -167,11 +168,11 @@ float G04_CACHE::GetBounds(int index, float * outA, float * outB)
 
 int __stdcall sub_410920(int modelHandle, int coreItemId)
 {
-    int idx = ((ENGINE_SERVER *)&g_server)->GetCoreIndex(modelHandle);
+    int idx = ViewAs<ENGINE_SERVER>(&g_server)->GetCoreIndex(modelHandle);
     if (idx < 0)
         return 0;
     G04_TEXTURE_INSTANCE * inst =
-        (G04_TEXTURE_INSTANCE *)g_layerList[idx]->GetEntity(coreItemId);
+        ViewAs<G04_TEXTURE_INSTANCE>(g_layerList[idx]->GetEntity(coreItemId));
     if (inst == 0)
         return 0;
 
@@ -198,12 +199,12 @@ int __stdcall sub_410920(int modelHandle, int coreItemId)
 
 int G04_CACHE::DrawInstance(int modelHandle, int coreItemId)
 {
-    int idx = ((ENGINE_SERVER *)&g_server)->GetCoreIndex(modelHandle);
+    int idx = ViewAs<ENGINE_SERVER>(&g_server)->GetCoreIndex(modelHandle);
     if (idx < 0)
         return 0;
 
     G04_TEXTURE_INSTANCE * inst =
-        (G04_TEXTURE_INSTANCE *)g_layerList[idx]->GetEntity(coreItemId);
+        ViewAs<G04_TEXTURE_INSTANCE>(g_layerList[idx]->GetEntity(coreItemId));
     int recordIndex = inst->m_recordIndex;
     if (recordIndex == -1)
         return 0;
@@ -223,8 +224,8 @@ int G04_CACHE::DrawInstance(int modelHandle, int coreItemId)
     if ((flags & 2) == 0)
     {
         if ((flags & 0x40) != 0)
-            ((ENGINE_G12_RENDERER *)lpContext)->DrawMesh(
-                (ENGINE_G12_MESH *)recordIndex);
+            ViewAs<ENGINE_G12_RENDERER>(lpContext)->DrawMesh(
+                reinterpret_cast<ENGINE_G12_MESH *>(recordIndex));
         return 1;
     }
 
@@ -244,8 +245,8 @@ int G04_CACHE::DrawInstance(int modelHandle, int coreItemId)
             if (frame >= 0 && frame < frameCount)
                 record->m_animIndex = frame;
             if (frame != oldFrame)
-                ((ENGINE_LIGHT_CACHE *)(dword)g_77DD20)->RealizeNode(
-                    (G10_LAYER_NODE *)inst, 0, modelHandle);
+                ViewAddress<ENGINE_LIGHT_CACHE>(g_77DD20)->RealizeNode(
+                    ViewAs<G10_LAYER_NODE>(inst), 0, modelHandle);
         }
         G04_ANIM_SET * set = record->m_frames[record->m_animIndex];
         drawCount = set->m_count;
@@ -255,7 +256,7 @@ int G04_CACHE::DrawInstance(int modelHandle, int coreItemId)
     if (drawCount > 0)
     {
         for (int i = 0; i < drawCount; ++i)
-            ((ENGINE *)lpContext)->RenderGeometry(recordIndex, i, flag);
+            ViewAs<ENGINE>(lpContext)->RenderGeometry(recordIndex, i, flag);
     }
     return 1;
 }
@@ -273,8 +274,8 @@ int G04_CACHE::DrawInstanceSimple(G04_TEXTURE_INSTANCE * instance)
     if ((flags & 2) == 0)
     {
         if ((flags & 0x40) != 0)
-            ((ENGINE_G12_RENDERER *)lpContext)->DrawMesh(
-                (ENGINE_G12_MESH *)recordIndex);
+            ViewAs<ENGINE_G12_RENDERER>(lpContext)->DrawMesh(
+                reinterpret_cast<ENGINE_G12_MESH *>(recordIndex));
         return 1;
     }
 
@@ -291,18 +292,18 @@ int G04_CACHE::DrawInstanceSimple(G04_TEXTURE_INSTANCE * instance)
     if (drawCount > 0)
     {
         for (int i = 0; i < drawCount; ++i)
-            ((ENGINE *)lpContext)->RenderGeometry(recordIndex, i, 1);
+            ViewAs<ENGINE>(lpContext)->RenderGeometry(recordIndex, i, 1);
     }
     return 1;
 }
 
 float G04_CACHE::GetInstanceDistance(int modelHandle, int coreItemId)
 {
-    int idx = ((ENGINE_SERVER *)&g_server)->GetCoreIndex(modelHandle);
+    int idx = ViewAs<ENGINE_SERVER>(&g_server)->GetCoreIndex(modelHandle);
     if (idx < 0)
         return 0.0f;
     G04_TEXTURE_INSTANCE * inst =
-        (G04_TEXTURE_INSTANCE *)g_layerList[idx]->GetEntity(coreItemId);
+        ViewAs<G04_TEXTURE_INSTANCE>(g_layerList[idx]->GetEntity(coreItemId));
     float radius = inst->m_radius;
     if (radius < 15.0f)
         radius = 15.0f;
@@ -312,7 +313,7 @@ float G04_CACHE::GetInstanceDistance(int modelHandle, int coreItemId)
 
 int G04_CACHE::AnimateInstance(int modelHandle, int index)
 {
-    int idx = ((ENGINE_SERVER *)&g_server)->GetCoreIndex(modelHandle);
+    int idx = ViewAs<ENGINE_SERVER>(&g_server)->GetCoreIndex(modelHandle);
     if (idx < 0)
         return 0;
     if (index == -1)
@@ -329,7 +330,7 @@ int G04_CACHE::AnimateInstance(int modelHandle, int index)
     if (drawCount > 0)
     {
         for (int i = 0; i < drawCount; ++i)
-            ((ENGINE *)lpContext)->RenderGeometry(index, i, 0);
+            ViewAs<ENGINE>(lpContext)->RenderGeometry(index, i, 0);
     }
     return 1;
 }

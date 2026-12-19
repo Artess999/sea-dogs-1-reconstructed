@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include "g_view.h"
 #include "g10_render3d.h"
 
 // ---------------------------------------------------------------------------
@@ -81,7 +82,7 @@ void ENGINE_LIGHT_ITEM::ApplyDiffuse(int mode, int layerSlot, G10_LAYER_NODE* no
         void* keyBase;
         void* keyBase2;
         G04_TRACK* sub = G10_GeomCache()->GetTrack(&keyBase, &keyBase2, meshId, si);
-        G10_GEOM_VERTEX* verts = (G10_GEOM_VERTEX *)keyBase;
+        G10_GEOM_VERTEX* verts = ViewAs<G10_GEOM_VERTEX>(keyBase);
         if (sub->m_flags & 0x10)
             continue;
 
@@ -238,7 +239,7 @@ void ENGINE_LIGHT_ITEM::ApplySpecular(int layerSlot, G10_LAYER_NODE* node)
         void* keyBase;
         void* keyBase2;
         G04_TRACK* sub = G10_GeomCache()->GetTrack(&keyBase, &keyBase2, meshId, si);
-        G10_GEOM_VERTEX* verts = (G10_GEOM_VERTEX *)keyBase;
+        G10_GEOM_VERTEX* verts = ViewAs<G10_GEOM_VERTEX>(keyBase);
         if (sub->m_flags & 0x10)
             continue;
 
@@ -437,7 +438,7 @@ void ENGINE_LIGHT_ITEM::RemoveMesh(int meshId)
         void* keyBase;
         void* keyBase2;
         G10_GeomCache()->GetTrack(&keyBase, &keyBase2, grp->meshId, rec->submeshIndex);
-        G10_GEOM_VERTEX* verts = (G10_GEOM_VERTEX *)keyBase;
+        G10_GEOM_VERTEX* verts = ViewAs<G10_GEOM_VERTEX>(keyBase);
         verts[rec->vertexIndex].color1 = rec->color1;
         verts[rec->vertexIndex].color2 = rec->color2;
     }
@@ -477,7 +478,7 @@ void ENGINE_LIGHT_ITEM::FreeData()
             void* keyBase;
             void* keyBase2;
             G10_GeomCache()->GetTrack(&keyBase, &keyBase2, meshId, rec->submeshIndex);
-            G10_GEOM_VERTEX* verts = (G10_GEOM_VERTEX *)keyBase;
+            G10_GEOM_VERTEX* verts = ViewAs<G10_GEOM_VERTEX>(keyBase);
             verts[rec->vertexIndex].color1 = rec->color1;
             verts[rec->vertexIndex].color2 = rec->color2;
         }

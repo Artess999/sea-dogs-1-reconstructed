@@ -165,6 +165,8 @@ struct ENGINE_EVENT_ENTRY
     int m_mask;                 // +0x0C
 };
 
+// The reference camera descriptor is 0x61 bytes: byte m_enabled at +0x5C is
+// followed by the unaligned float m_param5D at +0x5D, so packing is required.
 #pragma pack(push, 1)
 struct ENGINE_CAMERA_RECORD
 {

@@ -373,22 +373,22 @@ extern int g_lightPassCounterB;
 
 inline G04_CACHE * G10_GeomCache()
 {
-    return (G04_CACHE *)&g_geometryCache;
+    return reinterpret_cast<G04_CACHE *>(&g_geometryCache);
 }
 
 inline EngineGeometry * G10_Geometry()
 {
-    return (EngineGeometry *)&g_geometryCache;
+    return reinterpret_cast<EngineGeometry *>(&g_geometryCache);
 }
 
 inline ENGINE_SERVER * G10_Server()
 {
-    return (ENGINE_SERVER *)&g_server;
+    return reinterpret_cast<ENGINE_SERVER *>(&g_server);
 }
 
 inline LAYER * G10_Layer(ENGINE_LAYER * layer)
 {
-    return (LAYER *)layer;
+    return reinterpret_cast<LAYER *>(layer);
 }
 
 #endif

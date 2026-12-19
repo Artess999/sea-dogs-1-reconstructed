@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "g_view.h"
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
@@ -38,7 +39,7 @@ void ENGINE_CONTEXT::DrawSpriteQuads(int unused, int textureId,
     float invW = 1.0f / (float)gridWidth;
     float invH = 1.0f / (float)gridHeight;
 
-    ((ENGINE_CONTEXT *)lpContext)->BindTexture(textureId, 0);
+    lpContext->BindTexture(textureId, 0);
 
     ENGINE_RENDERER * renderer = m_renderer;
     renderer->m_vtable->m_setRenderState(renderer, 0x16, 1);
@@ -191,14 +192,14 @@ FontTexturePage::~FontTexturePage()
     for (int i = 0; i < 4; ++i)
     {
         if (m_textureBuffer[i] >= 0)
-            ((ENGINE_CONTEXT *)lpContext)->FreeTexture(m_textureBuffer[i]);
+            lpContext->FreeTexture(m_textureBuffer[i]);
     }
 }
 
 // 0x40C8D0
 void FontTexturePage::AttachDevice(void * device)
 {
-    ENGINE_RENDERER * renderer = (ENGINE_RENDERER *)device;
+    ENGINE_RENDERER * renderer = ViewAs<ENGINE_RENDERER>(device);
     m_device = renderer;
 
     memset(m_glyphs, 0, 0x2800);
@@ -242,8 +243,8 @@ int FontTexturePage::CreatePageTexture(int slot, int width, int height,
     char name[256];
     wsprintfA(name, aSrD, m_faceKey, slot);
 
-    ENGINE_CONTEXT * g03 = (ENGINE_CONTEXT *)lpContext;
-    ENGINE_CONTEXT * g04 = (ENGINE_CONTEXT *)lpContext;
+    ENGINE_CONTEXT * g03 = ViewAs<ENGINE_CONTEXT>(lpContext);
+    ENGINE_CONTEXT * g04 = ViewAs<ENGINE_CONTEXT>(lpContext);
     int result = g03->CreateTextureResource(name, 1, width, height, 2,
                                              &m_textureBuffer[slot]);
     m_textureHandle[slot] = (dword)result;
@@ -533,7 +534,7 @@ int FontTexturePage::Load(const char * faceName, int pointSize, int flags)
 // 0x40D0B0: draw a text string with the GDI atlas font.
 int FontTexturePage::Draw(int a2, int dy, byte * a4)
 {
-    ENGINE_CONTEXT * g03 = (ENGINE_CONTEXT *)lpContext;
+    ENGINE_CONTEXT * g03 = ViewAs<ENGINE_CONTEXT>(lpContext);
     g03->BindTexture((int)m_textureHandle[0], 0);
     m_currentTextureHandle = m_textureHandle[0];
 
@@ -542,15 +543,15 @@ int FontTexturePage::Draw(int a2, int dy, byte * a4)
     static const dword s_stageStates[7] =
         { 0x01, 0x02, 0x03, 0x04, 0x05, 0x11, 0x10 };
 
-    dword oldRenderStates[6];
-    dword oldStageStates[7];
+    int oldRenderStates[6];
+    int oldStageStates[7];
 
     ENGINE_RENDERER * renderer = m_device;
     int i;
     for (i = 0; i < 6; ++i)
     {
         renderer->m_vtable->m_getRenderState(renderer, (int)s_renderStates[i],
-                                             (int *)&oldRenderStates[i]);
+                                             &oldRenderStates[i]);
     }
 
     renderer->m_vtable->m_setRenderState(renderer, 0x16, 1);
@@ -562,7 +563,7 @@ int FontTexturePage::Draw(int a2, int dy, byte * a4)
     {
         renderer->m_vtable->m_getTextureStageState(renderer, 0,
                                                    (int)s_stageStates[i],
-                                                   (int *)&oldStageStates[i]);
+                                                   &oldStageStates[i]);
     }
 
     renderer->m_vtable->m_setTextureStageState(renderer, 0, 1, 4);
@@ -583,12 +584,12 @@ int FontTexturePage::Draw(int a2, int dy, byte * a4)
     {
         renderer->m_vtable->m_setTextureStageState(renderer, 0,
                                                    (int)s_stageStates[i],
-                                                   (int)oldStageStates[i]);
+                                                   oldStageStates[i]);
     }
     for (i = 0; i < 6; ++i)
     {
         renderer->m_vtable->m_setRenderState(renderer, (int)s_renderStates[i],
-                                             (int)oldRenderStates[i]);
+                                             oldRenderStates[i]);
     }
     return advance;
 }
@@ -602,7 +603,7 @@ int FontTexturePage::DrawGlyph(unsigned char ch, int x, int y)
     ENGINE_GDIFONT_GLYPH * glyph = &m_glyphs[ch];
     if (m_currentTextureHandle != glyph->m_textureHandle)
     {
-        ((ENGINE_CONTEXT *)lpContext)->BindTexture((int)glyph->m_textureHandle, 0);
+        lpContext->BindTexture((int)glyph->m_textureHandle, 0);
         m_currentTextureHandle = glyph->m_textureHandle;
     }
 

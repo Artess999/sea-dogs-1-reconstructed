@@ -334,7 +334,7 @@ class LOG_BASE
 {
 public:
     virtual ~LOG_BASE();
-    virtual void v01(const char * text);
+    virtual void v01(const char * text) {}
 };
 
 class LOG_OBJECT : public LOG_BASE

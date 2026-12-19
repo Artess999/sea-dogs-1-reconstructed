@@ -57,13 +57,13 @@ class ENGINE_BASE
 public:
     virtual ~ENGINE_BASE();
     virtual dword InitBase(void * api);
-    virtual dword Notify0(void * a);
-    virtual dword Notify0b(void * a);
-    virtual dword Notify1(void * a, dword b);
-    virtual dword Notify2(void * a, dword b, dword c);
-    virtual dword Notify3(void * a);
-    virtual dword Notify4(void * a);
-    virtual dword Notify5(void * a, dword b);
+    virtual dword Notify0(void * a) { return 0; }
+    virtual dword Notify0b(void * a) { return 0; }
+    virtual dword Notify1(void * a, dword b) { return 0; }
+    virtual dword Notify2(void * a, dword b, dword c) { return 0; }
+    virtual dword Notify3(void * a) { return 0; }
+    virtual dword Notify4(void * a) { return 0; }
+    virtual dword Notify5(void * a, dword b) { return 0; }
 };
 
 class ENGINE_API_OBJECT : public ENGINE_BASE

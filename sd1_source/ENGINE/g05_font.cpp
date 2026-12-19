@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "g_view.h"
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
@@ -49,7 +50,7 @@ int ENGINE_FONT_MANAGER::LoadFont(const char * name, const char * fileName)
     strcpy(font->m_fontName, name);
     strcpy(font->m_fileName, fileName);
 
-    int handle = ((ENGINE_CONTEXT *)lpContext)->LoadTextureResource(font->m_fontName);
+    int handle = lpContext->LoadTextureResource(font->m_fontName);
     font->m_textureHandle = handle;
     if (handle < 0)
     {
@@ -187,7 +188,7 @@ int ENGINE_FONT_MANAGER::DrawGlyphQuad(int fontIndex, float * position,
     m_vertices[5].m_x = right; m_vertices[5].m_y = bottom;
     m_vertices[5].m_u = u1;    m_vertices[5].m_v = v1;
 
-    ENGINE_G12_RENDERER * g12 = (ENGINE_G12_RENDERER *)lpContext;
+    ENGINE_G12_RENDERER * g12 = ViewAs<ENGINE_G12_RENDERER>(lpContext);
     g12->DrawProjectedTriangles((const ENGINE_G12_VERTEX *)m_vertices,
                                 font->m_textureHandle);
     g12->DrawProjectedTriangles((const ENGINE_G12_VERTEX *)&m_vertices[3],
@@ -295,7 +296,7 @@ void ENGINE_FONT_MANAGER::DrawText(int fontIndex, float * rect,
     static const int s_states[3] = { 23, 18, 17 };
     static const int s_values[3] = { 8, 1, 1 };
 
-    ENGINE_CONTEXT * g04 = (ENGINE_CONTEXT *)lpContext;
+    ENGINE_CONTEXT * g04 = ViewAs<ENGINE_CONTEXT>(lpContext);
     int results[3];
     dword oldValues[3];
     int i;

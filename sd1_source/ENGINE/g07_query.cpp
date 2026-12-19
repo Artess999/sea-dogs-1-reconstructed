@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "g_view.h"
 #include <math.h>
 #include "g07_geometry.h"
 
@@ -393,7 +394,7 @@ double EngineGeometry::TraceModel(int model, const float *start, const float *en
                                   dword *triangleOut, float *normalOut,
                                   char flags, const dword *idList)
 {
-    int modelSlot = ((ENGINE_SERVER *)&g_server)->GetCoreIndex(model);
+    int modelSlot = ViewAs<ENGINE_SERVER>(&g_server)->GetCoreIndex(model);
     if (modelSlot < 0)
         return 999.9990234375f;
 

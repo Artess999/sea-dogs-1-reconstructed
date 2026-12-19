@@ -1,4 +1,5 @@
 #include "g03_texture.h"
+#include "g_view.h"
 
 void *__cdecl operator new(unsigned int size);
 
@@ -195,7 +196,7 @@ int ENGINE_CONTEXT::LoadTextureResource(const char *fileName)
     {
         char message[256];
         sprintf(message, Format, entry->m_name);
-        reinterpret_cast<ENGINE_SERVER *>(&g_server)->SetErrorText(message);
+        ViewAs<ENGINE_SERVER>(&g_server)->SetErrorText(message);
         strcpy(entry->m_name, asc_437920);
         return -1;
     }
@@ -284,7 +285,7 @@ int ENGINE_CONTEXT::BindTexture(int texIndex, int stage)
 
     entry->m_lastUsedFrame = m_frameCounter;
     if (m_textureStages[stage] == texIndex)
-        return m_device->SetTexture(stage, entry->m_texture);
+        return 0;
     m_textureStages[stage] = texIndex;
 
     if (!entry->m_surface)
@@ -328,14 +329,8 @@ int ENGINE_CONTEXT::BindTexture(int texIndex, int stage)
             if (m_lowDetail == 1 && mipCount > 1)
             {
                 --mipCount;
-                if (!entry->m_data)
-                {
-                    SetFilePointer(hFile, 2 * height * width, NULL, FILE_CURRENT);
-                }
-                else
-                {
-                    sourcePixels += 2 * height * width;
-                }
+                SetFilePointer(hFile, 2 * height * width, NULL, FILE_CURRENT);
+                sourcePixels += 2 * height * width;
                 width >>= 1;
                 height >>= 1;
             }

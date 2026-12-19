@@ -671,13 +671,7 @@ int LAYER::TransferMessage(ENGINE_SERVER_MESSAGE * message)
 {
     try
     {
-        dword header0 = message->m_id;
-        dword header1 = message->m_event;
         int type = (int)message->m_param8;
-        dword header3 = message->m_paramC;
-        (void)header0;
-        (void)header1;
-        (void)header3;
 
         ENGINE_ENTITY * entity = FindEntityInline(type);
         if (entity != 0)
@@ -802,12 +796,6 @@ signed int LAYER::ProcessMessages()
                 ENGINE_STREAM_PACKET * packet =
                     (ENGINE_STREAM_PACKET *)(m_streamBuffer + pos);
                 int size = packet->m_size;
-                dword header1 = packet->m_data[0];
-                dword header2 = packet->m_data[1];
-                dword header3 = packet->m_data[2];
-                (void)header1;
-                (void)header2;
-                (void)header3;
                 int next = pos + size;
                 TransferMessage((ENGINE_SERVER_MESSAGE *)packet);
                 result = m_processAbort;
