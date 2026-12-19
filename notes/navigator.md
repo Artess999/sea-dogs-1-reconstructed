@@ -1,11 +1,11 @@
-# NAVIGATOR - eighth pass note (destructor, full flags, RandomShip), reccmp IN PROGRESS
+# NAVIGATOR - ninth pass note (destructor, full flags, RandomShip, GetItemCount), reccmp IN PROGRESS
 
 Status: **IN PROGRESS** (closure not yet at the requested 85-90% / 60%+ exact
 target). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 78.73%`, `Progress: 78.73%` (third pass was 77.61%)
-- exact rows: 50 functions, 6/6 vtables 100%, `6 functions aligned`
+- `Accuracy: 78.89%`, `Progress: 78.89%` (third pass was 77.61%)
+- exact rows: 51 functions, 6/6 vtables 100%, `6 functions aligned`
 - 33 module rows remain below 70% (listed individually below)
 - `.text` accepted/analysis parity: `0x12400` bytes on both sides
   (reference `.text` `0x1260c`)
@@ -116,6 +116,33 @@ VC6 emit a second `test esi,esi` and hoist the load). Removing both explicit
 pre-checks leaves the clean `for` loops; the compiler then reproduces the
 reference body exactly: `NAVIGATOR_WORLD::RandomShip` is **100%**.
 
+## Ninth pass: `NAVIGATOR_SHIP_DATA::GetItemCount` 84.34 -> 100%
+
+Our `GetItemCount` had `while (m_itemNames + offset)` (always true) plus a
+separate `if (offset >= 4096) return 0;` after the increment. VC6 rotated that
+into a bottom test of `m_itemNames + offset` and placed the offset bound as an
+early `jge return`, giving extra blocks and register moves. Rewriting it as a
+clean bounded loop
+
+```cpp
+for (int offset = 0; offset < 4096; offset += 32, ++i)
+{
+    if (!(m_itemNames + offset))
+        return 0;
+    if (!_strcmpi(name, m_itemNames + offset))
+    {
+        if (i < 0 || i >= 128)
+            return 0;
+        return m_itemCounts[i];
+    }
+}
+```
+
+reproduces the reference exactly: each iteration reloads `m_itemNames` at the
+top (`mov eax,[ebx+0xa58]; add eax,esi; test eax,eax; jz return`), the match
+tail stays at `i < 0 || i >= 128`, and the `cmp esi,0x1000; jl` back-edge sits
+at the bottom. `NAVIGATOR_SHIP_DATA::GetItemCount` is **100%**.
+
 ## Third pass (kept for reference)
 
 Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
@@ -126,7 +153,7 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 - `build.ps1 -Target NAVIGATOR` (RTM): accepted + analysis built.
 - `build_debug_vc6.py --target NAVIGATOR --skip-build`: `.text 0x12400 bytes on both sides`.
 - `reccmp --target NAVIGATOR --nolib`: `Implemented 100.00% (97/97)`,
-  `Accuracy 78.73%`, `Progress 78.73%`.
+  `Accuracy 78.89%`, `Progress 78.89%`.
 - `reccmp-datacmp --target NAVIGATOR --all --verbose`:
   `Variables: 364. Issues: 0` (g_clockManager now has a GLOBAL marker matching
   the reference object at 0x10016F38; the prior 363 count omitted it).
@@ -265,6 +292,8 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   `NAVIGATOR_IDF::Open` **100%** (fifth pass); `NAVIGATOR_IDF::FindKey` **100%**
   (sixth pass); `NAVIGATOR_UI::~NAVIGATOR_UI` **100%** (new row, seventh pass);
   `NAVIGATOR::~NAVIGATOR` **100%** (seventh pass);
-  `NAVIGATOR_WORLD::RandomShip` **100%** (eighth pass); `NAV_CLOCK::NAV_CLOCK` 79.01%;
+  `NAVIGATOR_WORLD::RandomShip` **100%** (eighth pass);
+  `NAVIGATOR_SHIP_DATA::GetItemCount` **100%** (ninth pass);
+  `NAV_CLOCK::NAV_CLOCK` 79.01%;
   `NAVIGATOR::ReduceMip` 76.84%; `NAVIGATOR::UpdateModeText` 75.11%;
-  `NAVIGATOR::InitMapTexture` 81.36%; `GetItemCount` 84.34%; `GetSkill` 80.00%.
+  `NAVIGATOR::InitMapTexture` 81.36%; `GetSkill` 80.00%.

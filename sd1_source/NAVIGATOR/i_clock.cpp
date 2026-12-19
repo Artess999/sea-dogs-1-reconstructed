@@ -16,19 +16,16 @@ int NAVIGATOR_SHIP_DATA::GetItemCount(const char * name)
     if (m_itemNames)
     {
         int i = 0;
-        int offset = 0;
-        while (m_itemNames + offset)
+        for (int offset = 0; offset < 4096; offset += 32, ++i)
         {
+            if (!(m_itemNames + offset))
+                return 0;
             if (!_strcmpi(name, m_itemNames + offset))
             {
                 if (i < 0 || i >= 128)
                     return 0;
                 return m_itemCounts[i];
             }
-            offset += 32;
-            ++i;
-            if (offset >= 4096)
-                return 0;
         }
     }
     return 0;
