@@ -1,9 +1,9 @@
 # NSEA - ocean / terrain entity
 
-Status: **IN PROGRESS** (2026-12-19). Second pass: **69/69** catalogued
+Status: **IN PROGRESS** (2026-12-19). Third pass: **69/69** catalogued
 module bodies implemented and matched, `Implemented == function_count`,
 `datacmp` 6 variables / 0 issues, `verexp` empty, PE audit clean in the module
-range, `.text` parity accepted == analysis (`0x8752`), and **all 4/4 vtables
+range, `.text` parity accepted == analysis (`0x87d2`), and **all 4/4 vtables
 100%**. 48 of 69 function rows are instruction-exact (100.00%); 21 rows remain
 compiler stack/scheduling/register tie-breaks.
 
@@ -11,11 +11,11 @@ compiler stack/scheduling/register tie-breaks.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **84.61%**, Progress **84.61%**, Implemented 69/69 (48 function rows 100.00% + 4/4 vtables 100%) |
+| `reccmp --nolib` | Accuracy **85.19%**, Progress **85.19%**, Implemented 69/69 (48 function rows 100.00% + 4/4 vtables 100%) |
 | `datacmp --all` | 6 variables, 0 issues, all MATCH (`g_skyEnv`, `g_ambientColor`, `g_deadVecA`, `g_deadVecC`, `g_deadVecB`, `g_nseaTime`) |
 | `verexp` | empty (exit 0, 0 lines) |
 | `vtable` | **4/4 tables 100%** (`NSEA_BASE`, `Entity`, `NSEA`, `NSEA_MID`) |
-| `.text` | accepted == analysis `0x8752` (`build_debug_vc6.py --skip-build`); module body layout matches reference pull order |
+| `.text` | accepted == analysis `0x87d2` (`build_debug_vc6.py --skip-build`); module body layout matches reference pull order |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, three module objects `0x0b/8447`) + RTM `VC98\LIB`, `/ML`, target flags `/Od /Og /Oi /Ot /Ob1 /Oy /Gs /Gy`; fingerprint **COMPILER-MATCH** (7/7 Rich entries, no ref/ours-only) |
 | audit | `blindspots`: 0 blind, 0 strong outside-IDA, `gap-unexplained` 1 (0 with non-padding bytes); `structure_audit`: all spans in module range `0x10001000..0x10005bb0` are padding/data; no `code`/`unclassified` span or strong outside start in range |
 
@@ -49,7 +49,7 @@ Key layout facts verified against `ref`:
   inherited positions); `NSEA_MID` adds `GetHeight`/`GetFlags`/`SetData`.
   The reference `NSEA_MID` table's first 11 slots are identical to
   `NSEA_BASE` and its slot 0 is the folded `Entity::scalar deleting
-  destructor`. All four tables now match 100%.
+  destructor`. All four tables match 100%.
 - `NSEA_VEC3` globals are declared in `a_base.cpp` in order
   `g_deadVecC`, `g_deadVecB`, `g_deadVecA`, `g_ambientColor`, `g_nseaTime`;
   `MakeVec` copy-initialization reproduces the four reference dynamic
@@ -73,10 +73,30 @@ Key layout facts verified against `ref`:
     reference also uses the X-normal derivative for that `nz` step and has no
     separate `dnz0`).
   - `GeneratePatch` follows the reference's B/A/C/D edge-neighbour order,
-    `G/H/E/F` corner order and inline fourth-child loop; `NeighborE/F/G/H`
-    map to reference functions `10002d80`, `10002df0`, `10002e60`, `10002ed0`.
-  - `BuildPatch` reproduces the interior quad split, all eight edge/inner
-    bands and the four skirts in the reference's order and index formulas.
+    `G/H/E/F` corner order and child order. It mutates its `x`/`y`/`level`
+    parameters directly, computes `size`, `dim`, `px`, `py` before the
+    neighbour checks and uses the reference's odd-child `oddX` loop. Result:
+    **36.80%** (up from 22.66%).
+  - `BuildPatch` writes triangles through an incrementing `NSEA_TRI * t`
+    (`t->a/b/c/texture` + `++t`) with direct `m_material` stores, in the
+    reference's interior/top/right/bottom/left band order, then emits the four
+    skirts and calls `ColorizeVertices()`/`v13`. Result: **15.67%** (up from
+    8.69%).
+  - `AddColumnCorrection` uses typed pointer walks over `m_lods` grid arrays
+    (`gridBase += sizeof(NSEA_LOD) / sizeof(NSEA_GRID_CELL *)`,
+    `gridLevel += sizeof(NSEA_LOD) / sizeof(NSEA_GRID_CELL *) - 1`), a
+    `NSEA_VERTEX * p` walking rows with `stride = cells * 4 + 2`, and stores
+    the pre-multiplied slopes (`h/nx/nz` plus `dh/dnx/dnz`) across the factor
+    sub-rows. Result: **23.50%** (up from 16.19%).
+  - `AddCornerVertex` uses the same typed grid-array pointer walk (reference
+    layer `m_lods` offset `0x30`, grid pointer slot `0x2c`) and sums the four
+    layer cells into `y/nx/nz`. Result: **23.08%** (up from 15.30%).
+  - `FFT1D` follows the Ghidra/reference expression order for the bit-reversal
+    loop, butterfly products (`tRe/tIm/uRe/uIm`), and twiddle update
+    (`sinA*wRe + wIm*cosA`). Result: **23.30%** (up from 20.57%).
+  - `NSEA_LOD::Update` uses running `specRow`/`gridRow`/`cell` pointers in the
+    phase loop, typed quadrant pointer inductions for the downsample copy, and
+    a direct `m_grids[lvl]` FFT2D loop. Result: **23.95%** (up from 22.93%).
   - `NeighborA-H` use explicit `x`/`y`/`level` mutation and `byte` child
     locals returning `(a == b) ? a : 0xff`; `NeighborA-E` and `NeighborH` are
     instruction-exact. `NeighborF`/`NeighborG` keep the reference instruction
@@ -86,14 +106,12 @@ Key layout facts verified against `ref`:
     plane tests; `TestBox` accumulates `result`/`all` across the eight
     `TestPoint(MakeVec(...))` calls.
   - `NSEA::~NSEA` uses a one-past-end `NSEA_LOD *` walk (`--lod` before each
-    iteration) with an index-decrement inner grid loop, matching the reference
-    loop exactly. `NSEA::Init` decrements its counter before advancing the
-    `NSEA_LOD *` and is instruction-exact.
-  - `NSEA_LOD::Update` downsample is a four-quadrant pointer copy (left half
-    forward, right half reverse); `CalcDistanceFactor` keeps the reference
-    repeated inverse-dot subexpressions; `GenerateSpectrum` multiplies the
-    scaling into the two `NormalRandom()` temporaries and indexes
-    `j * m_size + i`.
+    iteration) with an index-decrement inner grid loop; `NSEA::Init`
+    decrements its counter before advancing `NSEA_LOD *`; both are
+    instruction-exact.
+  - `CalcDistanceFactor` keeps the reference repeated inverse-dot
+    subexpressions; `GenerateSpectrum` multiplies the scaling into the two
+    `NormalRandom()` temporaries and indexes `j * m_size + i`.
 
 ## Audit evidence
 
@@ -109,7 +127,7 @@ Key layout facts verified against `ref`:
   unclassified=40 B/8 (all in CRT/library range `>=0x10007b97`). In the
   module's own code range `0x10001000..0x10005bb0` there are no
   `code`/`unclassified` spans and no non-padding unexplained spans.
-- `build_debug_vc6.py --target nsea --skip-build`: `.text 0x8752 bytes on both
+- `build_debug_vc6.py --target nsea --skip-build`: `.text 0x87d2 bytes on both
   sides`.
 
 ## Residues (remaining compiler tie-breaks)
@@ -120,21 +138,21 @@ loop-pointer vs index addressing, x87 scheduling, or CSE decisions.
 
 | address | row | function | observed difference |
 |---|---:|---|---|
-| 0x10004220 | 8.69 | `NSEA::BuildPatch` | Large function; reference keeps many index/intermediate locals in stack slots and writes triangle fields via pointer increments. Ours uses indexed locals/struct writes and a different local declaration order; all triangle bands, skirts, counts and `ColorizeVertices`/`v13` calls match. |
-| 0x10003da0 | 15.30 | `NSEA::AddCornerVertex` | Reference walks `m_grids[lod-layer]` with pointer increments; ours uses clean `m_lods[layer].m_grids[...]` indexing (a typed cross-array pointer walk raised this row to 20.88 but was rejected as raw pointer arithmetic). Same four layer additions/masks. |
-| 0x10003b10 | 16.19 | `NSEA::AddColumnCorrection` | Reference pointer walks rows/columns and stores via pointer increments; ours uses row/col indices with the same masks, factor/inverse interpolation and final edge node. |
-| 0x100038b0 | 19.34 | `NSEA::AddRowCorrection` | Same row/column index form; reference keeps loop/pointer temporaries in stack slots and reloads grid pointers per layer. Same masks/interpolation/edge node. |
-| 0x100053e0 | 20.57 | `FFT1D` | Same bit-reversal and butterfly math; reference tracks raw cell pointers/offsets and computes `w` update in a different order, ours steps `pA`/`pB` pointers and uses named temporary complex parts. |
-| 0x10002f40 | 22.66 | `NSEA::GeneratePatch` | Reference uses `goto` labels (`LAB_10003000/31b8/30c3`) and recomputes pointers; ours uses structured loops/early returns. Neighbour order, flag bits, subdivision and child order are identical. |
-| 0x10005700 | 22.93 | `NSEA_LOD::Update` | First grid update/phase/normal math matches and the four-quadrant downsample mapping is correct; reference keeps more pointer/offset temporaries in stack slots and schedules the copy slightly differently. |
-| 0x10001ad0 | 25.84 | `NSEA::UpdateTransform` | Reference interleaves rotation-entry stores with the transposed 3x3 stack copy and computes some values twice; ours uses named trig terms and explicit local temporaries. All matrix/plane/inverse math matches. |
+| 0x10004220 | 15.67 | `NSEA::BuildPatch` | Large function; pointer-walk triangles and skirts are in place, but reference keeps many more explicit stack temporaries (bands and skirt float/vector locals), and local declaration ordering differs. All triangle bands, skirts, counts and `ColorizeVertices`/`v13` calls match. |
+| 0x100038b0 | 19.34 | `NSEA::AddRowCorrection` | Reference pointer walks rows/columns with stack temporaries; ours uses indexed `m_lods` accesses and factor interpolation. A first pointer rewrite regressed to 15.38 and was reverted to the cleaner first-pass form. Same masks/interpolation/edge node. |
+| 0x10003da0 | 23.08 | `NSEA::AddCornerVertex` | Typed pointer walk over `m_lods[].m_grids[]` is in place; remaining differences are branch layout/prologue register allocation and stack slot reuse. |
+| 0x100053e0 | 23.30 | `FFT1D` | Expression order and loop variables aligned; reference keeps extra float/pointer locals (and a `+4` biased field pointer) in stack slots, so x87 scheduling/register allocation still differs. |
+| 0x10003b10 | 23.50 | `NSEA::AddColumnCorrection` | Typed grid/vertex pointer walks and slopes are in place; reference prologue/register assignment and stack temporary ordering still differ. |
+| 0x10005700 | 23.95 | `NSEA_LOD::Update` | Running row/cell pointers and quadrant downsample pointer walks are in place; reference uses explicit temporary offsets and dword-wise quadrant copies with different stack slots. |
+| 0x10001ad0 | 25.84 | `NSEA::UpdateTransform` | Reference interleaves rotation-entry stores with the transposed 3x3 stack copy and keeps extra locals; ours computes named trig terms and explicit `rotCopy`/`work`. All matrix/plane/inverse math matches. |
 | 0x10003320 | 28.95 | `NSEA::FillPatchVertices` | Reference keeps many pointer/offset temporaries and interleaves copies; ours uses array indexing/local increments. Same base-grid layer loop, 4-quadrant interpolation, right/bottom edges and layer>=branch. |
+| 0x10002f40 | 36.80 | `NSEA::GeneratePatch` | Parameter mutation, early `size/dim/px/py` and `oddX` loop are aligned; remaining differences are local stack slots and the reference's short-circuit neighbour flag jumps. |
 | 0x100028d0 | 45.89 | `NSEA::BuildQuadtree` | Reference tests the combined `cells` termination condition via short-circuit labels and loops with a pointer; ours uses nested `if`/`for` with the same condition. TestBox/UpdateLodLevels/recursion order identical. |
 | 0x100021b0 | 47.06 | `NSEA::CalcDistanceFactor` | Expression order aligned; remaining difference is stack-slot placement and x87 scheduling of the repeated inverse-dot subexpression. |
 | 0x10003ed0 | 49.75 | `NSEA::ColorizeVertices` | Reference keeps vector/color locals in explicit stack temporaries and unrolls the `exp` fog packing via x87; ours names temporaries and writes through the vertex pointer. All colour/lighting/fog/gray/specular/u/v math matches. |
-| 0x10005270 | 60.80 | `NSEA_LOD::GenerateSpectrum` | Expression order aligned; remaining difference is loop variable representation (reference uses FP loop/stack temporaries) and x87/pow scheduling. |
+| 0x10005270 | 60.80 | `NSEA_LOD::GenerateSpectrum` | Expression order aligned; remaining difference is loop variable representation and x87/pow scheduling. |
 | 0x10001560 | 64.38 | `NSEA::NSEA` | Reference keeps `NSEA_MID` ctor stack slots in a different order and calls `new` in a slightly different sequence; all grid/spectrum/mesh/height-map allocation sizes and field stores match. |
-| 0x10002540 | 67.05 | `NSEA::TestPoint` | `TestPlane` helper prevents CSE; remaining difference is stack-slot/register layout of the by-value `NSEA_VEC3` parameter and plane tests. All five plane comparisons/order identical. |
+| 0x10002540 | 67.05 | `NSEA::TestPoint` | `TestPlane` helper prevents CSE; remaining difference is stack-slot/register layout of the by-value `NSEA_VEC3` parameter and plane tests. |
 | 0x10002e60 | 71.74 | `NSEA::NeighborG` | Same diagonal recursion and parent walk; VC6 swaps the `x`/`y` register roles (`edx`/`esi`) relative to reference. |
 | 0x10002df0 | 76.09 | `NSEA::NeighborF` | Same diagonal recursion and parent walk; VC6 swaps the `x`/`y` register roles (`edx`/`esi`) relative to reference. |
 | 0x10002370 | 82.22 | `NSEA::UpdateLodLevels` | Four `CalcDistanceFactor` calls and min/max/log2 math match; FP compare branch scheduling and stack locals differ (`<=` form retained; `<` regressed to 79.55). |
@@ -148,7 +166,7 @@ Rows at 100.00% include all `a_base` methods, `NSEA_BASE`/`Entity` stubs,
 `ProcessMessage`/`GetHeight`, `NSEA::~NSEA`, `NeighborA-E`, `NeighborH`,
 `NSEA_LOD::UpdateBounds`, `FFT2D`, `NormalRandom`, and all 4 vtables.
 
-## Removed blocker: ``NSEA_MID::`vftable'`` is now 100%
+## Removed blocker: ``NSEA_MID::`vftable'`` is 100%
 
 The first-pass vtable blocker (slot 0 not folding onto `Entity::scalar deleting
 destructor`) is resolved by the helper architecture: `NSEA.h` is parsed at the

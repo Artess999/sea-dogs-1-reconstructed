@@ -62,100 +62,101 @@ void NSEA_LOD::GenerateSpectrum(float a2, float a3, float a4, float a5,
 void __fastcall FFT1D(int n, NSEA_GRID_CELL * data, int stride)
 {
     int j = 0;
-    for (int i = 0; i < n; ++i)
+    int i = 0;
+    NSEA_GRID_CELL * pData = data;
+    int halfN = n >> 1;
+    if (n > 0)
     {
-        if (j > i)
+        do
         {
-            NSEA_GRID_CELL * pj = &data[j * stride];
-            NSEA_GRID_CELL * pi = &data[i * stride];
-            NSEA_COMPLEX ta;
-            NSEA_COMPLEX tb;
-            ta.Copy(&pj->m_height);
-            tb.Copy(&pj->m_normal);
-            pj->m_height.Copy(&pi->m_height);
-            pj->m_normal.Copy(&pi->m_normal);
-            pi->m_height.Copy(&ta);
-            pi->m_normal.Copy(&tb);
+            if (j > i)
+            {
+                NSEA_GRID_CELL * pj = &data[j * stride];
+                NSEA_COMPLEX ta;
+                NSEA_COMPLEX tb;
+                ta.Copy(&pj->m_height);
+                tb.Copy(&pj->m_normal);
+                pj->m_height.Copy(&pData->m_height);
+                pj->m_normal.Copy(&pData->m_normal);
+                pData->m_height.Copy(&ta);
+                pData->m_normal.Copy(&tb);
+            }
+            int k = halfN;
+            while (k >= 1 && j >= k)
+            {
+                j -= k;
+                k >>= 1;
+            }
+            j += k;
+            ++i;
+            pData += stride;
         }
-        int k;
-        for (k = n >> 1; k >= 1; k >>= 1)
-        {
-            if (j < k)
-                break;
-            j -= k;
-        }
-        j += k;
+        while (i < n);
     }
 
     float angle = -3.1415927f;
     int half = 1;
-    int full = half;
-    while (n > full)
+    if (n > 1)
     {
-        full = 2 * half;
-        int off = 0;
-        float wIm = 0.0f;
-        int prevOff = 0;
-        float stepRe = (float)cos((double)angle);
-        float stepIm = (float)sin((double)angle);
-        float wRe = 1.0f;
-        int i = 0;
-        if (half > 0)
+        do
         {
-            NSEA_GRID_CELL * pA = data;
-            int cellStep = stride;
-            NSEA_GRID_CELL * pB = data + stride * half;
-            do
+            float cosA = (float)cos((double)angle);
+            int full = half * 2;
+            float wIm = 0.0f;
+            int offset = 0;
+            float sinA = (float)sin((double)angle);
+            if (half > 0)
             {
-                if (i < n)
+                NSEA_GRID_CELL * pA = data;
+                NSEA_GRID_CELL * pB = data + half * stride;
+                float wRe = 1.0f;
+                int cellStep = stride;
+                do
                 {
-                    NSEA_GRID_CELL * a = pA;
-                    NSEA_GRID_CELL * b = pB;
-                    int stepCells = stride * full;
-                    do
+                    if (offset < n)
                     {
-                        i += full;
-                        float bRe = b->m_height.m_re;
-                        float bIm = b->m_height.m_im;
-                        float tRe = wRe * bRe - wIm * bIm;
-                        float tIm = wIm * bRe + wRe * bIm;
-                        float bnRe = b->m_normal.m_re;
-                        float bnIm = b->m_normal.m_im;
-                        float uIm = wIm * bnRe + wRe * bnIm;
-                        float uRe = wRe * bnRe - wIm * bnIm;
-                        float aRe = a->m_height.m_re;
-                        float aIm = a->m_height.m_im;
-                        float v34 = aIm - tIm;
-                        b->m_height.m_re = aRe - tRe;
-                        float aNx = a->m_normal.m_re;
-                        b->m_height.m_im = v34;
-                        float v35 = a->m_normal.m_im - uIm;
-                        b->m_normal.m_re = aNx - uRe;
-                        b->m_normal.m_im = v35;
-                        b += stepCells;
-                        float v36 = tIm + aIm;
-                        a->m_height.m_re = tRe + aRe;
-                        a->m_height.m_im = v36;
-                        float v37 = uIm + a->m_normal.m_im;
-                        a->m_normal.m_re = uRe + aNx;
-                        a->m_normal.m_im = v37;
-                        a += stepCells;
+                        NSEA_GRID_CELL * a = pA;
+                        NSEA_GRID_CELL * b = pB;
+                        int step = full * stride;
+                        int idx = offset;
+                        do
+                        {
+                            idx += full;
+                            float bRe = b->m_height.m_re;
+                            float bIm = b->m_height.m_im;
+                            float tRe = wRe * bRe - wIm * bIm;
+                            float tIm = wRe * bIm + wIm * bRe;
+                            float bnRe = b->m_normal.m_re;
+                            float bnIm = b->m_normal.m_im;
+                            float uRe = wRe * bnRe - wIm * bnIm;
+                            float uIm = wRe * bnIm + wIm * bnRe;
+                            b->m_height.m_re = a->m_height.m_re - tRe;
+                            b->m_height.m_im = a->m_height.m_im - tIm;
+                            b->m_normal.m_re = a->m_normal.m_re - uRe;
+                            b->m_normal.m_im = a->m_normal.m_im - uIm;
+                            b += step;
+                            a->m_height.m_re = tRe + a->m_height.m_re;
+                            a->m_height.m_im = tIm + a->m_height.m_im;
+                            a->m_normal.m_re = uRe + a->m_normal.m_re;
+                            a->m_normal.m_im = uIm + a->m_normal.m_im;
+                            a += step;
+                        }
+                        while (idx < n);
                     }
-                    while (i < n);
-                    i = prevOff;
+                    float oldIm = wIm * sinA;
+                    ++offset;
+                    pB += cellStep;
+                    float newIm = sinA * wRe + wIm * cosA;
+                    pA += cellStep;
+                    wIm = newIm;
+                    wRe = wRe * cosA - oldIm;
                 }
-                prevOff = ++i;
-                float newRe = wRe * stepRe - wIm * stepIm;
-                pB += cellStep;
-                float newIm = wIm * stepRe + stepIm * wRe;
-                wIm = newIm;
-                wRe = newRe;
-                pA += cellStep;
+                while (offset < half);
             }
-            while (i < half);
+            angle *= 0.5f;
+            half = full;
         }
-        angle *= 0.5f;
-        half = full;
+        while (half < n);
     }
 }
 
@@ -183,58 +184,61 @@ void NSEA_LOD::Update(float time)
     int row = 0;
     if (size > 0)
     {
+        NSEA_COMPLEX *specRow = m_spectrum;
+        NSEA_GRID_CELL *gridRow = m_grids[0];
         do
         {
             int col = 0;
             if (size > 0)
             {
                 int half = size / 2;
-                NSEA_GRID_CELL * gridRow = &m_grids[0][row * size];
-                NSEA_COMPLEX * spec = &m_spectrum[row * size];
+                NSEA_COMPLEX *spec = specRow;
+                NSEA_GRID_CELL *cell = gridRow;
                 do
                 {
                     int cw = col;
-                    int rw = row;
                     if (col >= half)
                         cw = col - size;
+                    int rw = row;
                     if (row >= half)
                         rw = row - size;
                     int negC = -cw;
-                    int negR = -rw;
                     float kx = (float)cw * m_angleStep;
                     float ky = (float)rw * m_angleStep;
                     float phase = (float)sqrt((float)sqrt(kx * kx + ky * ky) *
                                               m_scale) * time;
                     float c = (float)cos(phase);
                     float s = (float)sin(phase);
-                    float re = c * spec->m_re - s * spec->m_im;
-                    float im = c * spec->m_im + s * spec->m_re;
-                    NSEA_GRID_CELL * cell = &gridRow[col];
-                    cell->m_height.m_re = re;
-                    cell->m_height.m_im = im;
+                    float specRe = spec->m_re;
+                    float specIm = spec->m_im;
+                    cell->m_height.m_re = c * specRe - s * specIm;
+                    cell->m_height.m_im = s * specRe + c * specIm;
                     if (negC < 0)
                         negC += size;
+                    int negR = -rw;
                     if (negR < 0)
                         negR += size;
                     float c2 = (float)cos(-phase);
                     float s2 = (float)sin(-phase);
-                    NSEA_COMPLEX * opp = &m_spectrum[negC + negR * size];
-                    float oi = -opp->m_im;
-                    float tRe = opp->m_re * c2 - oi * s2;
-                    float tIm = oi * c2 + s2 * opp->m_re +
-                                cell->m_height.m_im;
-                    cell->m_height.m_re = tRe + cell->m_height.m_re;
-                    cell->m_height.m_im = tIm;
-                    float nz = kx * cell->m_height.m_re -
-                               ky * cell->m_height.m_im;
+                    ++spec;
+                    NSEA_COMPLEX *opp = &m_spectrum[size * negR + negC];
+                    float oppRe = opp->m_re;
+                    float oppIm = -opp->m_im;
+                    cell->m_height.m_re =
+                        oppRe * c2 - oppIm * s2 + cell->m_height.m_re;
+                    cell->m_height.m_im =
+                        oppIm * c2 + s2 * oppRe + cell->m_height.m_im;
                     cell->m_normal.m_re = -ky * cell->m_height.m_re -
                                           kx * cell->m_height.m_im;
-                    cell->m_normal.m_im = nz;
-                    ++spec;
+                    cell->m_normal.m_im = kx * cell->m_height.m_re +
+                                          -ky * cell->m_height.m_im;
+                    ++cell;
                     ++col;
                 }
                 while (col < size);
             }
+            specRow += size;
+            gridRow += size;
             ++row;
         }
         while (row < size);
@@ -242,7 +246,7 @@ void NSEA_LOD::Update(float time)
 
     if (1 < m_levels)
     {
-        NSEA_GRID_CELL **dstGrid = &m_grids[1];
+        NSEA_GRID_CELL ** dstGrid = &m_grids[1];
         int remaining = m_levels - 1;
         int destDim = size >> 1;
         do
@@ -250,23 +254,28 @@ void NSEA_LOD::Update(float time)
             int smallDim = destDim >> 1;
             if (0 < smallDim)
             {
-                NSEA_GRID_CELL *dst = *dstGrid;
-                NSEA_GRID_CELL *src = m_grids[0];
-                int srcRowStart = 0;
-                int srcBottomStart = (size - 1) * size;
-                int dstRowStart = 0;
-                int dstBottomStart = (destDim - 1) * destDim;
-                for (int y = 0; y < smallDim; ++y)
+                NSEA_GRID_CELL * dst = *dstGrid;
+                NSEA_GRID_CELL * src = m_grids[0];
+                NSEA_GRID_CELL * dstTop = dst;
+                NSEA_GRID_CELL * dstTopEnd = dst + destDim;
+                NSEA_GRID_CELL * dstBottom = dst + (destDim - 1) * destDim;
+                NSEA_GRID_CELL * dstBottomEnd = dst + destDim * destDim;
+                NSEA_GRID_CELL * srcTop = src;
+                NSEA_GRID_CELL * srcTopEnd = src + size;
+                NSEA_GRID_CELL * srcBottom = src + (size - 1) * size;
+                NSEA_GRID_CELL * srcBottomEnd = src + size * size;
+                int rows = smallDim;
+                do
                 {
-                    NSEA_GRID_CELL *dstTL = dst + dstRowStart;
-                    NSEA_GRID_CELL *dstTR = dst + dstRowStart + destDim - 1;
-                    NSEA_GRID_CELL *dstBL = dst + dstBottomStart;
-                    NSEA_GRID_CELL *dstBR = dst + dstBottomStart + destDim - 1;
-                    NSEA_GRID_CELL *srcTL = src + srcRowStart;
-                    NSEA_GRID_CELL *srcTR = src + srcRowStart + size - 1;
-                    NSEA_GRID_CELL *srcBL = src + srcBottomStart;
-                    NSEA_GRID_CELL *srcBR = src + srcBottomStart + size - 1;
-                    int x = smallDim;
+                    NSEA_GRID_CELL * dstTL = dstTop;
+                    NSEA_GRID_CELL * dstTR = dstTopEnd - 1;
+                    NSEA_GRID_CELL * dstBL = dstBottom;
+                    NSEA_GRID_CELL * dstBR = dstBottomEnd - 1;
+                    NSEA_GRID_CELL * srcTL = srcTop;
+                    NSEA_GRID_CELL * srcTR = srcTopEnd - 1;
+                    NSEA_GRID_CELL * srcBL = srcBottom;
+                    NSEA_GRID_CELL * srcBR = srcBottomEnd - 1;
+                    int cols = smallDim;
                     do
                     {
                         *dstTL++ = *srcTL++;
@@ -274,34 +283,27 @@ void NSEA_LOD::Update(float time)
                         *dstBL++ = *srcBL++;
                         *dstBR-- = *srcBR--;
                     }
-                    while (--x);
-                    srcRowStart += size;
-                    srcBottomStart -= size;
-                    dstRowStart += destDim;
-                    dstBottomStart -= destDim;
+                    while (--cols);
+                    dstTop += destDim;
+                    dstTopEnd += destDim;
+                    dstBottom -= destDim;
+                    dstBottomEnd -= destDim;
+                    srcTop += size;
+                    srcTopEnd += size;
+                    srcBottom -= size;
+                    srcBottomEnd -= size;
                 }
+                while (--rows);
             }
-            destDim = smallDim;
             ++dstGrid;
             --remaining;
+            destDim = smallDim;
         }
         while (remaining);
     }
 
-    int result = m_levels;
-    int lvl = 0;
-    if (result > 0)
-    {
-        NSEA_GRID_CELL ** grid = &m_grids[0];
-        do
-        {
-            FFT2D(m_size >> lvl, *grid);
-            result = m_levels;
-            ++lvl;
-            ++grid;
-        }
-        while (lvl < result);
-    }
+    for (int lvl = 0; lvl < m_levels; ++lvl)
+        FFT2D(m_size >> lvl, m_grids[lvl]);
 }
 
 void NSEA_LOD::UpdateBounds()
