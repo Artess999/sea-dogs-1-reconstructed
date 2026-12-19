@@ -1,15 +1,42 @@
-# NAVIGATOR - twentieth pass note (AddTarget), reccmp IN PROGRESS
+# NAVIGATOR - twenty-first pass note (SelectAmmo), reccmp IN PROGRESS
 
 Status: **IN PROGRESS** (closure not yet at the requested 85-90% / 60%+ exact
 target). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 81.77%`, `Progress: 81.77%` (third pass was 77.61%)
-- exact rows: 60 functions, 1 effective match (`UpdateModeText`), 6/6 vtables 100%, `6 functions aligned`
-- 31 module rows remain below 70% (listed individually below)
+- `Accuracy: 82.13%`, `Progress: 82.13%` (third pass was 77.61%)
+- exact rows: 61 functions, 1 effective match (`UpdateModeText`), 6/6 vtables 100%, `6 functions aligned`
+- 30 module rows remain below 70% (listed individually below)
 - `.text` accepted/analysis parity: `0x12380` bytes on both sides
   (reference `.text` `0x1260c`)
 - no compiler warnings
+
+## Twenty-first pass: `NAVIGATOR::SelectAmmo` 65.52 -> 100%
+
+Functional identity was checked against live REA Ghidra analysis of
+`0x100072d0` (evidence `ev_ca2c5900e8358ed137fcf5aefd40587ad6fb33ecbe84bd4fcbb40746314adba8`)
+and `0x1000cbff` (`_strtod`, evidence
+`ev_dcc82120dd652c7e03d3e1f7f5be9306798f87c95e8406f9e6b7ab3ad12541a2`).
+The rows differed in real fields/expression form, not logic:
+
+1. Removed the cached `ship` local and used `m_ui.m_currentShip` directly in
+   the four `GetItemCount` calls, `strcpy` and the guard. The reference
+   reloads `[esi+0x7f40c]` before every call; the old cache added a spill at
+   `[esp+0x10]`, giving frame `0x222c4` instead of the reference `0x222c0`.
+2. The 2028 event is dispatched through `m_api` (`+0x158`), not `m_dispatch`
+   (`+0x15c`); the reference loads `[esi+0x158]` before `a46`.
+3. `strcpy` indexes `aCannonballs_0[m_map.m_selectedAmmo]` (reload after the
+   event call), not the local `index`; keeping `index` live across the call
+   caused the register-role swap and (with `ship`) the vtable spill.
+4. Kept `rec = idf.FindRecord(String1, name)` as a local but nested
+   `strtod(idf.GetField(rec, aFirerangeModif), 0)` in the assignment so the
+   `push 0` for `strtod` is scheduled after `FindRecord` and before
+   `GetField`, matching the reference call order.
+5. Catalogue LIBRARY marker at `0x1000CBD0` renamed from `__alloca_probe` to
+   our PDB's `__chkstk`, closing the `<OFFSET1>` vs `__chkstk` row diff.
+
+`NAVIGATOR::SelectAmmo` is **100.00%**; module measured **82.13% / 82.13%**,
+`.text` parity `0x12380`, `datacmp` 362 variables / 0 issues, `verexp` empty.
 
 ## Twentieth pass: `NAVIGATOR::AddTarget` 66.67 -> 100%
 
@@ -469,7 +496,8 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   `m_ui.m_ammoCounts[index]` (`this+0x7F3EC + 4*index`); our old code tested
   `m_ammoCannonballs + index*4`. Replaced the four ammo fields with typed
   `int m_ammoCounts[4]` plus `NAV_AMMO_*` enum, matching `0x7F3EC..0x7F3FB`.
-  Also restored the reference name-table search. 58.7% -> 65.5% (logic fixed).
+  Also restored the reference name-table search. 58.7% -> 65.5% (later 100%,
+  see twenty-first pass).
 - `NAVIGATOR::BuildMapMask`: fixed return value: reference returns the result
   of the last `MarkPath(0)` (or `Offscreen` result on failure), not constant 0;
   rewrote the grid mask pass as the reference pointer walk. 60.8% -> 78.0%.
@@ -514,7 +542,7 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   `NAV_CLOCK::NAV_CLOCK` 79.0%, `InitMapTexture` 80.7% remained unchanged
   (>70%, source/register residue only).
 
-## Remaining rows below 70% (RTM, 31 rows)
+## Remaining rows below 70% (RTM, 30 rows)
 
 | Address | Row | Score | Concrete verification / residue |
 |---|---|---:|---|
@@ -547,7 +575,6 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 | 0x100083c0 | `NAVIGATOR::UpdateTargets` | 62.30 | Timers/flags, target lookup, a84 events, flag/CheckPoint logic present; source order/register residue. |
 | 0x10008780 | `NAVIGATOR::SendTargetEvent` | 63.54 | Typed event packet copy, friendly/current checks, a40/ProcessMessage dispatch and selected-target fallback present; pointer/local layout residue. |
 | 0x100017f0 / 0x100018b0 | `NavParseInt` / `NavParseFloat` | 64.75 | All branches, 64-char cap, atoi/atof, return forms present. Reference shares tail parse via goto; clean no-goto form differs. |
-| 0x100072d0 | `NAVIGATOR::SelectAmmo` | 65.52 | Fixed ammo-count array indexing bug; counts, name scan, selected index guard, 2028 event, name copy, islands_x parse/close present. Source-form residue. |
 
 ## Above-70 residues worth noting
 
@@ -572,6 +599,7 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   `NAVIGATOR::RemoveTarget` **100%** (seventeenth pass);
   `NAVIGATOR_MAP::InitMap` **100%** (eighteenth pass);
   `NAVIGATOR::AddTarget` **100%** (twentieth pass);
+  `NAVIGATOR::SelectAmmo` **100%** (twenty-first pass);
   `NAVIGATOR::LoadMap` **98.11%** (nineteenth pass, compiler-tie residue).
 
 ## ReduceMip investigation (source-form / loop-optimizer residue)

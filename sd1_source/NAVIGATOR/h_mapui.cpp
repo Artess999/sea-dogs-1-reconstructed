@@ -429,13 +429,12 @@ int NAVIGATOR::BuildMapData()
 
 void NAVIGATOR::SelectAmmo(char * name)
 {
-    NAVIGATOR_SHIP_DATA * ship = m_ui.m_currentShip;
-    if (!ship)
+    if (!m_ui.m_currentShip)
         return;
-    m_ui.m_ammoCounts[NAV_AMMO_CANNONBALLS] = ship->GetItemCount(aCannonballs);
-    m_ui.m_ammoCounts[NAV_AMMO_GRAPES] = ship->GetItemCount(aGrapes);
-    m_ui.m_ammoCounts[NAV_AMMO_KNIPPELS] = ship->GetItemCount(aKnippels);
-    m_ui.m_ammoCounts[NAV_AMMO_BOMBS] = ship->GetItemCount(aBombs);
+    m_ui.m_ammoCounts[NAV_AMMO_CANNONBALLS] = m_ui.m_currentShip->GetItemCount(aCannonballs);
+    m_ui.m_ammoCounts[NAV_AMMO_GRAPES] = m_ui.m_currentShip->GetItemCount(aGrapes);
+    m_ui.m_ammoCounts[NAV_AMMO_KNIPPELS] = m_ui.m_currentShip->GetItemCount(aKnippels);
+    m_ui.m_ammoCounts[NAV_AMMO_BOMBS] = m_ui.m_currentShip->GetItemCount(aBombs);
 
     int index = 0;
     while (index < 4 && _strcmpi(name, aCannonballs_0[index]))
@@ -445,14 +444,14 @@ void NAVIGATOR::SelectAmmo(char * name)
     if (m_map.m_selectedAmmo != index && m_ui.m_ammoCounts[index] > 0)
     {
         m_map.m_selectedAmmo = index;
-        m_dispatch->a46(2028, (dword)m_ui.m_selectedAmmoType, 0,
-                        aS_7, (dword)strlen(name) + 1, name);
-        strcpy(ship->m_name, aCannonballs_0[index]);
+        m_api->a46(2028, (dword)m_ui.m_selectedAmmoType, 0,
+                   aS_7, (dword)strlen(name) + 1, name);
+        strcpy(m_ui.m_currentShip->m_name, aCannonballs_0[m_map.m_selectedAmmo]);
         NAVIGATOR_IDF idf;
         idf.Open(aResourceWorlds_10);
         int rec = idf.FindRecord(String1, name);
-        const char * value = idf.GetField(rec, aFirerangeModif);
-        flt_10015094 = (float)strtod(value, 0);
+        flt_10015094 = (float)strtod(
+            idf.GetField(rec, aFirerangeModif), 0);
         idf.Close();
     }
 }
