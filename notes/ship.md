@@ -4,7 +4,7 @@ Status: **IN PROGRESS** (2026-12-19, third pass: source-shape refinements
 on top of the pass-2 full branch/field/call reconstruction; reccmp closure
 not reached yet). All **58/58** reccmp function rows are implemented/matched
 at row level (`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is
-**81.06%**; `datacmp` **170 variables / 0 issues**; empty `verexp`; all
+**81.64%**; `datacmp` **170 variables / 0 issues**; empty `verexp`; all
 **5 vtables 100%**; annotations lint clean and PE missed-method audit clean.
 The target remains IN PROGRESS until reccmp closure. The rows below 100% are
 compiler shape/scheduling residues, not unfinished branches: every module
@@ -15,8 +15,8 @@ placeholder comments, no simplified paths).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **81.06%**, Progress **81.06%**, Implemented **100.00% (58 / 58)** |
-| exact/inspected rows | 31 function rows raw 100% + all 5 vtable rows raw 100% (36 rows total); exact rows include the Entity/SHIP_BASE stubs, controls lookup, CVECTOR ctor/LengthSq, SHIP_IDF lifecycle/load record, VecDivide, SHIP Execute/f4, `SHIP::IsMode`, Entity/SHIP destructors, CRT `_fopen`/`__fsopen` |
+| `reccmp --nolib` | Accuracy **81.64%**, Progress **81.64%**, Implemented **100.00% (58 / 58)** |
+| exact/inspected rows | 32 function rows raw 100% + all 5 vtable rows raw 100% (37 rows total); exact rows include the Entity/SHIP_BASE stubs, controls lookup, CVECTOR ctor/LengthSq, SHIP_IDF lifecycle/load record, VecDivide, SHIP Execute/f4, `SHIP::IsMode`, Entity/SHIP destructors, CRT `_fopen`/`__fsopen`/`_srand` |
 | `reccmp-datacmp --all --verbose` | **170 variables, 0 issues** (all module strings, mutable globals, BSS buffers and `flt_1001E844[16]`) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `SHIP_BASE` `0x1001b0e0`, `Entity` `0x1001b10c`, `SHIP_IDF` `0x1001b21c`, `SHIP` `0x1001b338`, `SHIP_MID` `0x1001b378` |
@@ -24,7 +24,7 @@ placeholder comments, no simplified paths).
 | toolchain | VS6 **SP3** `C2` 12.00.**8447**, `CL` 12.00.8168, `C1`/`C1XX` 12.00.8472, `LINK` 6.00.8447 + RTM `VC98\LIB`, `/ML`; ref Rich 8 entries (module objects `0x0b/8447` x9), ours 7 entries (`0x0b/8447` x7); verdict **LIB-DIFF** (ref-only `0xc1c7b`, count diffs `0x10000` 57/56, `0xa1fe8` 92/90, `0xb20ff` 9/7, `0xc1c7b` 2/0) |
 | target row | `tools/recon/targets.json` SHIP unchanged (`kind:dll`, standard `SHIP_EXPORTS`, empty cflags/libs/ldflags) |
 | source layout | `sd1_source/SHIP/`: `SHIP.h` (types/interfaces/layouts), `SHIP_data.h` + `0_data.cpp` (157 module strings + BSS/mutable globals and `flt_1001E844[16]`), `a_core.cpp` (path/IDF, PLAYER helpers, factory/destructor), `a_base.cpp` (SHIP_BASE/controls/f5 helpers), `b_physics.cpp` (UpdateState/WaveMotion), `c_ship.cpp` (Init, Realize, AdvancedExecute, f5, CriticalHit, Sink, HitEffect, UpdateSails, LoadDef), `e_giants.cpp` (Move, PointMove, ProcessMessage, OnWave), `z_vec.cpp` (CVECTOR, VecDivide) |
-| catalogue | `reccmp/annotations/SHIP.cpp`: 58 FUNCTION, 330 LIBRARY, 171 GLOBAL, 5 VTABLE markers; `ref_inventory --check-catalogue`: 58 module bodies, no missing module body |
+| catalogue | `reccmp/annotations/SHIP.cpp`: 58 FUNCTION, 330 LIBRARY, 170 GLOBAL, 5 VTABLE markers; `ref_inventory --check-catalogue`: 58 module bodies, no missing module body |
 | annotations lint | `tools\reccmp\annotations_lint.py reccmp\annotations\SHIP.cpp --strict` clean (exit 0) |
 | `blindspots` | 396 IDA procedures; 387 annotated at start / 0 interior-only / 9 documented-unannotated, **0 blind**, **`gap-unexplained: 0` (0 with non-padding bytes)**; Ghidra 296 procedures / 275 same-start / 121 IDA-only / 0 Ghidra-only |
 | structure audit | module code range `0x10001000..0x10002ce0` (first module FUNCTION to first LIBRARY `nullsub_1`): only span `0x10002bd9` (3 B padding); no `code` or `unclassified` span in range; `structure_only_strong` empty |
@@ -230,7 +230,6 @@ as an excuse to omit logic.
 | 0x1000d290 | SHIP::CriticalHit | 71.71% | full random/crew/hull/exp/fall/cleanup/events + SEH present; nested `s42`/`s46` call shape matches, remaining local-spill/register shape differs |
 | 0x1000d7e0 | SHIP::UpdateSails | 56.59% | full flag/sail texture/entry events present; register/field local shape differs |
 | 0x1000d990 | SHIP::OnWave | 23.66% | full OBB SAT/response and island mesh collision logic present; reference inlines geometry/allocations into one large body, our non-inline helpers/stack shape differ |
-| 0x10010de5 | _srand | 66.67% | CRT static helper; absolute CRT `_holdrand` seed address still differs from reference layout (`0x1001a964` vs `0x1001d854`), not game logic |
 
 No byte patches, dummy variables, artificial volatility, inline assembly,
 pragmas or raw pointer arithmetic were used. All source files compile with
@@ -239,5 +238,5 @@ the SP3 toolchain and the accepted/analysis `.text` sizes are identical
 
 ## Duplicate CRT seed global removed (2026-12-20)
 
-The source already called the real CRT `srand`/`rand`, but also defined an unused module `dword_1001D854 = 1` at the reference's CRT `_holdrand` address. The declaration/definition were removed (`SHIP.h`, `0_data.cpp`); `datacmp` is 170 variables / 0 issues and `verexp` empty. `reccmp` is 58/58 Implemented, Accuracy/Progress 81.06%, 5/5 vtables 100%, `.text` parity `0x164ba`; `_srand` remains 66.67% only because the linked CRT seed address still differs from the reference data layout. Rich residue is `0xc1c7b`/closure counts (`0x10000 57/56`, `0xa1fe8 92/90`, `0xb20ff 9/7`).
+The source already called the real CRT `srand`/`rand`, but also defined an unused module `dword_1001D854 = 1` at the reference's CRT `_holdrand` address. The declaration/definition were removed (`SHIP.h`, `0_data.cpp`), and the stale `GLOBAL: SHIP 0x1001d854` marker was removed because `0x1001d854` is CRT `_holdrand`, not a module symbol; with both sides resolving the operand as `<OFFSET1>`, `_srand` is now 100%. `datacmp` is 170 variables / 0 issues and `verexp` empty. `reccmp` is 58/58 Implemented, Accuracy/Progress **81.64%**, 5/5 vtables 100%, `.text` parity `0x164ba`. Rich residue is `0xc1c7b`/closure counts (`0x10000 57/56`, `0xa1fe8 92/90`, `0xb20ff 9/7`).
 

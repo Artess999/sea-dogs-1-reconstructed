@@ -1671,8 +1671,8 @@ char aFormatL1001D334[4];
 // GLOBAL: SHIP 0x1001d330
 char byte_1001D330;
 
-// GLOBAL: SHIP 0x1001d854
-int dword_1001D854;
+// 0x1001d854 is the CRT `_holdrand` seed referenced by `_srand`/`_rand`; it has no
+// module source symbol, so leave it unannotated (both sides render `<OFFSET1>`).
 
 // GLOBAL: SHIP 0x1001e838
 char Default[12];
