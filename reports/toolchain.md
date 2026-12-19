@@ -34,7 +34,7 @@ exist yet, so only the reference side is measured.
 | `Cinema` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `CinemaSun` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 8 | 8 | - | - | - |
 | `coordinator` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
-| `CORE` | no-build | 0x0a/8168, 0x0b/8168+8447 | 8 |  |  |  |  |
+| `CORE` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 6 | 0x420ff, 0xc1c7b | - | 0x10000 66/48, 0x420ff 1/0, 0xa1fe8 72/57, 0xb1fe8 10/2, 0xb20ff 9/3, 0xc1c7b 1/0, 0xe1c83 18/14 |
 | `DAMAGE` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `DemoLogic` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 9 | 8 | 0xc1c7b | - | 0x10000 50/49, 0xc1c7b 1/0, 0x131f62 5/3 |
 | `DIALOG_EDITOR` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 48/42, 0xa1fe8 46/39, 0xc1c7b 1/0 |
@@ -75,7 +75,7 @@ exist yet, so only the reference side is measured.
 | `MESSAGE_TERMINAL` | COUNT-DIFF | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | 0x10000 76/74, 0xa1fe8 95/82 |
 | `MODEL` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `MODULE_LOADER` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | 0xa1fe8 39/43 |
-| `NAVIGATOR` | LIB-DIFF | 0x0a/8168, 0x0b/8168 | 7 | 6 | 0x41fe8, 0xc1c7b | 0x420ff | 0x10000 58/55, 0x41fe8 1/0, 0x420ff 0/1, 0xa1fe8 87/74, 0xb1fe8 16/19, 0xc1c7b 4/0 |
+| `NAVIGATOR` | LIB-DIFF | 0x0a/8168, 0x0b/8168 | 7 | 7 | 0x41fe8, 0xc1c7b | 0x420ff, 0xb20ff | 0x10000 58/55, 0x41fe8 1/0, 0x420ff 0/1, 0xa1fe8 87/74, 0xb1fe8 16/8, 0xb20ff 0/11, 0xc1c7b 4/0 |
 | `nsea` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `PLANE` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 46/45, 0xa1fe8 68/60, 0xc1c7b 1/0, 0x131f62 5/3 |
 | `PLAYER` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 7 | 6 | 0xc1c7b | - | 0x10000 39/38, 0xa1fe8 39/43, 0xb1fe8 2/1, 0xc1c7b 1/0, 0x131f62 5/3 |

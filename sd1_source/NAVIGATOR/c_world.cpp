@@ -8,7 +8,7 @@
 inline const char * NAVIGATOR_WORLD::GetField(int index, const char * name)
 {
     strcpy(m_default, a0);
-    const char * value = NAVIGATOR_IDF::GetField(index, name);
+    const char * value = m_idf.GetField(index, name);
     if (!value)
         return m_default;
     return value;
@@ -42,18 +42,18 @@ NAVIGATOR_WORLD::~NAVIGATOR_WORLD()
 int NAVIGATOR_WORLD::LoadShips()
 {
     m_maxShipClass = -1;
-    if (!Open(aResourceWorlds_2))
+    if (!m_idf.Open(aResourceWorlds_2))
         return 0;
     m_shipCount = 0;
     memset(m_ships, 0, sizeof(m_ships));
     while (1)
     {
         NAV_SHIP_RECORD *r = &m_ships[m_shipCount];
-        if (!NAVIGATOR_IDF::GetField(m_shipCount, aClass))
+        if (!m_idf.GetField(m_shipCount, aClass))
             break;
         sscanf(GetField(m_shipCount, aClass_0), aD_3, &r->shipClass);
         sscanf(GetField(m_shipCount, aName), aD_4, &r->name);
-        SetString(r->type, NAVIGATOR_IDF::GetField(m_shipCount, aType));
+        SetString(r->type, m_idf.GetField(m_shipCount, aType));
         sscanf(GetField(m_shipCount, aCapacity), aD_5, &r->capacity);
         sscanf(GetField(m_shipCount, aMaxcrew), aD_6, &r->maxCrew);
         sscanf(GetField(m_shipCount, aMincrew), aD_7, &r->minCrew);
@@ -72,7 +72,7 @@ int NAVIGATOR_WORLD::LoadShips()
         sscanf(GetField(m_shipCount, aWeaponType), aD_15, &r->weaponType);
         sscanf(GetField(m_shipCount, aDeckcannons), aDDD_0,
                &r->deckCannons[0], &r->deckCannons[1], &r->deckCannons[2]);
-        SetString(r->filename, NAVIGATOR_IDF::GetField(m_shipCount, aFilename));
+        SetString(r->filename, m_idf.GetField(m_shipCount, aFilename));
         for (int i = 0; i < 3; ++i)
         {
             if (r->deckCannons[i])
@@ -82,19 +82,19 @@ int NAVIGATOR_WORLD::LoadShips()
             m_maxShipClass = r->shipClass;
         ++m_shipCount;
     }
-    Close();
+    m_idf.Close();
     return m_shipCount;
 }
 
 int NAVIGATOR_WORLD::LoadCannons()
 {
-    if (!Open(aResourceWorlds_3))
+    if (!m_idf.Open(aResourceWorlds_3))
         return 0;
     m_cannonCount = 0;
     while (1)
     {
         NAV_WEAPON_RECORD *r = &m_cannons[m_cannonCount];
-        const char * name = NAVIGATOR_IDF::GetField(m_cannonCount, aName_0);
+        const char * name = m_idf.GetField(m_cannonCount, aName_0);
         if (!name)
             break;
         SetString(r->name, name);
@@ -107,44 +107,44 @@ int NAVIGATOR_WORLD::LoadCannons()
         sscanf(GetField(m_cannonCount, aParams), aDDDDD,
                &r->params[0], &r->params[1], &r->params[2],
                &r->params[3], &r->params[4]);
-        SetString(r->filename, NAVIGATOR_IDF::GetField(m_cannonCount, aFilename_1));
+        SetString(r->filename, m_idf.GetField(m_cannonCount, aFilename_1));
         ++m_cannonCount;
     }
-    Close();
+    m_idf.Close();
     return m_cannonCount;
 }
 
 int NAVIGATOR_WORLD::LoadNations()
 {
-    if (!Open(aResourceWorlds_4))
+    if (!m_idf.Open(aResourceWorlds_4))
         return 0;
     m_nationCount = 0;
     while (1)
     {
         NAV_NATION_RECORD *r = &m_nations[m_nationCount];
-        const char * v = NAVIGATOR_IDF::GetField(m_nationCount, aName_1);
+        const char * v = m_idf.GetField(m_nationCount, aName_1);
         if (!v || !strlen(v))
             break;
         SetString(r->name, v);
-        SetString(r->filename, NAVIGATOR_IDF::GetField(m_nationCount, aFilename_2));
-        SetString(r->text, NAVIGATOR_IDF::GetField(m_nationCount, aText));
-        SetString(r->music, NAVIGATOR_IDF::GetField(m_nationCount, aMusic_0));
+        SetString(r->filename, m_idf.GetField(m_nationCount, aFilename_2));
+        SetString(r->text, m_idf.GetField(m_nationCount, aText));
+        SetString(r->music, m_idf.GetField(m_nationCount, aMusic_0));
         ++m_nationCount;
     }
-    Close();
+    m_idf.Close();
     return m_nationCount;
 }
 
 int NAVIGATOR_WORLD::LoadOfficers()
 {
-    if (!Open(aResourceWorlds_5))
+    if (!m_idf.Open(aResourceWorlds_5))
         return 0;
     m_officerCount = 0;
     while (1)
     {
         NAV_OFFICER_RECORD *r = &m_officers[m_officerCount];
         memset(r, 0, sizeof(*r));
-        const char * v = NAVIGATOR_IDF::GetField(m_officerCount, aName_2);
+        const char * v = m_idf.GetField(m_officerCount, aName_2);
         if (!v)
             break;
         SetString(r->name, v);
@@ -154,12 +154,12 @@ int NAVIGATOR_WORLD::LoadOfficers()
         sscanf(GetField(m_officerCount, aMin), aD_23, &r->minValue);
         sscanf(GetField(m_officerCount, aMax), aD_29, &r->maxValue);
         sscanf(GetField(m_officerCount, aSalary), aD_30, &r->salary);
-        SetString(r->text, NAVIGATOR_IDF::GetField(m_officerCount, aText_0));
-        SetString(r->noExitsText, NAVIGATOR_IDF::GetField(m_officerCount, aNoExitsText));
+        SetString(r->text, m_idf.GetField(m_officerCount, aText_0));
+        SetString(r->noExitsText, m_idf.GetField(m_officerCount, aNoExitsText));
         sscanf(GetField(m_officerCount, aFilename_3), aS, r->filename);
         ++m_officerCount;
     }
-    Close();
+    m_idf.Close();
     return m_officerCount;
 }
 
@@ -167,12 +167,12 @@ int NAVIGATOR_WORLD::LoadItems()
 {
     int index = 0;
     memset(m_items, 0, sizeof(m_items));
-    if (!Open(aResourceWorlds_6))
+    if (!m_idf.Open(aResourceWorlds_6))
         return 0;
     m_itemCount = 0;
     while (1)
     {
-        const char * name = NAVIGATOR_IDF::GetField(index, aName_3);
+        const char * name = m_idf.GetField(index, aName_3);
         if (!name)
             break;
         NAV_ITEM_RECORD * item = &m_items[index];
@@ -187,19 +187,19 @@ int NAVIGATOR_WORLD::LoadItems()
         ++m_itemCount;
     }
     m_itemCount = index;
-    Close();
+    m_idf.Close();
     return index;
 }
 
 int NAVIGATOR_WORLD::LoadSkills()
 {
     int index = 0;
-    if (!Open(aResourceWorlds_7))
+    if (!m_idf.Open(aResourceWorlds_7))
         return 0;
     m_skillCount = 0;
     while (1)
     {
-        const char * name = NAVIGATOR_IDF::GetField(index, aName_4);
+        const char * name = m_idf.GetField(index, aName_4);
         if (!name)
             break;
         NAV_SKILL_RECORD * skill = &m_skills[index];
@@ -213,19 +213,19 @@ int NAVIGATOR_WORLD::LoadSkills()
         ++m_skillCount;
     }
     m_skillCount = index;
-    Close();
+    m_idf.Close();
     return index;
 }
 
 int NAVIGATOR_WORLD::LoadIslands()
 {
     int index = 0;
-    if (!Open(aResourceWorlds_8))
+    if (!m_idf.Open(aResourceWorlds_8))
         return 0;
     m_islandCount = 0;
     while (1)
     {
-        const char * name = NAVIGATOR_IDF::GetField(index, aName_5);
+        const char * name = m_idf.GetField(index, aName_5);
         if (!name)
             break;
         NAV_ISLAND_RECORD * island = &m_islands[index];
@@ -245,7 +245,7 @@ int NAVIGATOR_WORLD::LoadIslands()
         ++m_islandCount;
     }
     m_islandCount = index;
-    Close();
+    m_idf.Close();
     return index;
 }
 

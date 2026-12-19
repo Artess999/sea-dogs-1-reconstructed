@@ -220,7 +220,7 @@ public:
     int   m_lastFieldIndex;       // +0x222BC
 };
 
-class NAVIGATOR_WORLD : public NAVIGATOR_IDF
+class NAVIGATOR_WORLD
 {
 public:
     NAVIGATOR_WORLD();
@@ -238,6 +238,7 @@ public:
     int RandomShip(int a, int flag);
     void LoadAll();
 
+    NAVIGATOR_IDF m_idf;              // +0x000 .. +0x222BF
     NAV_SHIP_RECORD m_ships[64];      // +0x222C0 .. +0x25ABF
     int   m_shipCount;                // +0x25AC0
     int   m_maxShipClass;             // +0x25AC4

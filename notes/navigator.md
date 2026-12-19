@@ -1,14 +1,40 @@
-# NAVIGATOR - third pass complete, reccmp IN PROGRESS
+# NAVIGATOR - fourth pass note (WORLD composition), reccmp IN PROGRESS
 
-Status: **IN PROGRESS** (second/third-pass closure not yet at the requested
-85-90% / 60%+ exact target). Final RTM measurement for this third pass:
+Status: **IN PROGRESS** (closure not yet at the requested 85-90% / 60%+ exact
+target). Current RTM measurement:
 
 - `Implemented: 100.00% (96/96)`
-- `Accuracy: 77.61%`, `Progress: 77.61%`
-- exact rows: 43 functions, 6/6 vtables 100%, `8 functions aligned`
-- 34 module rows remain below 70% (listed individually below)
-- `.text` accepted/analysis parity: `0x12470` bytes on both sides
+- `Accuracy: 77.99%`, `Progress: 77.99%` (third pass was 77.61%)
+- exact rows: 45 functions, 6/6 vtables 100%, `6 functions aligned`
+- 33 module rows remain below 70% (listed individually below)
+- `.text` accepted/analysis parity: `0x12440` bytes on both sides
+  (reference `.text` `0x1260c`)
 - no compiler warnings
+
+## Fourth pass: `NAVIGATOR_WORLD` composition
+
+`NAVIGATOR_WORLD` is a **composition** of `NAVIGATOR_IDF m_idf` at `+0x000`
+(same shape as `ABORDAGE_LOADER_WORLD`), not a public derived class. The
+reference has no `NAVIGATOR_WORLD` vtable and no scalar deleting destructor:
+`??1NAVIGATOR_WORLD` is a plain 5-byte `jmp NAVIGATOR_IDF::~NAVIGATOR_IDF`
+thunk, and the constructor has no vptr store (the `m_idf` constructor stores
+`NAVIGATOR_IDF::vftable` at `+0x000`). With inheritance VC6 emitted a spurious
+`NAVIGATOR_WORLD` vtable + `??_G` and a vptr store in both the ctor (`96.30%`)
+and dtor (`66.67%`). Converting the class to composition (`m_idf.Open` /
+`m_idf.Close` / `m_idf.GetField` in `c_world.cpp`) reproduces the reference
+bytes: `NAVIGATOR_WORLD::NAVIGATOR_WORLD` 96.30 -> **100%** and
+`NAVIGATOR_WORLD::~NAVIGATOR_WORLD` 66.67 -> **100%**; `NAVIGATOR::~NAVIGATOR`
+rises 86.67 -> 90.00 once its member-dtor call resolves.
+
+The removed COMDATs changed the `/OPT:ICF` survivor-name permutation of the
+folded `Entity` stubs, so the catalogue's folded-body names were re-pointed to
+our PDB's names (AGENTS.md folded-name rule): `0x10001050` `?ProcessMessage@Entity`
+-> `?Realize@Entity@@UAEKK@Z`, `0x10001090` `??_GEntity` ->
+`??_GNAVIGATOR_BASE@@UAEPAXI@Z`, and `0x10009CF0` `??1NAVIGATOR_WORLD@@UAE@XZ`
+-> `??1NAVIGATOR_WORLD@@QAE@XZ`. All 6 vtables return to 100% and all 96 rows
+match.
+
+## Third pass (kept for reference)
 
 Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 41 rows below 70). This third pass gained +3.67 points and +4 exact rows.
@@ -110,7 +136,7 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   `NAV_CLOCK::NAV_CLOCK` 79.0%, `InitMapTexture` 80.7% remained unchanged
   (>70%, source/register residue only).
 
-## Remaining rows below 70% (final RTM, 34 rows)
+## Remaining rows below 70% (RTM, 33 rows)
 
 | Address | Row | Score | Concrete verification / residue |
 |---|---|---:|---|
@@ -145,7 +171,6 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 | 0x100017f0 / 0x100018b0 | `NavParseInt` / `NavParseFloat` | 65.22 | All branches, 64-char cap, atoi/atof, return forms present. Reference shares tail parse via goto; clean no-goto form differs. |
 | 0x100072d0 | `NAVIGATOR::SelectAmmo` | 65.52 | Fixed ammo-count array indexing bug; counts, name scan, selected index guard, 2028 event, name copy, islands_x parse/close present. Source-form residue. |
 | 0x100081b0 | `NAVIGATOR::AddTarget` | 66.67 | Existing-target early return and new-target zero ordering fixed; register/prologue layout residue. |
-| 0x10009cf0 | `NAVIGATOR_WORLD::~NAVIGATOR_WORLD` | 66.67 | Reference is bare jmp IDF dtor thunk; our explicit dtor emits WORLD vtable store. Removing declaration drops symbol (95/96); inline declaration emits no symbol. Compiler-shape residue. |
 | 0x10006910 | `NAVIGATOR::LoadMap` | 66.79 | Branch order inverted to reference read/create layout, extension append via memcpy, non-ocean entity/scale/grid generation and BuildMapData/BuildMapMask calls verified. Remaining frame/loop alias form. |
 
 ## Above-70 residues worth noting
@@ -153,8 +178,9 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 - `$CRT_CPP_Initializer(1)`/`(2)`: **100% / 100%** after `/Ob2` and g_clockManager marker.
 - `NAVIGATOR_IDF::`scalar deleting destructor``: **100%** after `/Ob2`.
 - `NAVIGATOR::RotateCompassUV`, `UpdateCompassUV`, `BuildQuad`, `BuildQuadColor`: 100%; `BuildQuadU`/`BuildQuadU2`/`BuildQuadRot` ~95%.
-- `NAVIGATOR_WORLD::NAVIGATOR_WORLD` 96.30% (WORLD vtable store residue);
-  `NAVIGATOR_IDF::Open` 94.44%; `NAVIGATOR::~NAVIGATOR` 90.32%;
+- `NAVIGATOR_WORLD::NAVIGATOR_WORLD` and `NAVIGATOR_WORLD::~NAVIGATOR_WORLD`
+  **100%** after the composition change (fourth pass);
+  `NAVIGATOR_IDF::Open` 94.44%; `NAVIGATOR::~NAVIGATOR` 90.00%;
   `NAVIGATOR_WORLD::RandomShip` 89.26%; `NAV_CLOCK::NAV_CLOCK` 79.01%;
   `NAVIGATOR::ReduceMip` 76.84%; `NAVIGATOR::UpdateModeText` 75.11%;
   `NAVIGATOR::InitMapTexture` 80.68%; `GetItemCount` 84.34%; `GetSkill` 80.00%.
