@@ -1,21 +1,24 @@
 # INTRODUCTION_NEW - first-pass reconstruction
 
-Status: **IN PROGRESS** (2026-12-19). First pass complete: **79/79** function
-rows implemented and matched (`Implemented == function_count`), all module
-bodies present in the catalogue, `datacmp` 225 variables / 0 issues, `verexp`
-empty, all **5/5 vtables 100%**, missed-method audit clean/documented, `.text`
-accepted == analysis (`0xbdc0`). **50 of 79** function rows are exact
-(100.00%); 29 rows remain compiler register/scheduling/FP tie-breaks.
+Status: **IN PROGRESS** (2026-12-19). Second pass cleanup complete: **79/79**
+function rows implemented and matched (`Implemented == function_count`), all
+module bodies present in the catalogue, `datacmp` 225 variables / 0 issues,
+`verexp` empty, all **5/5 vtables 100%**, missed-method audit clean/documented,
+`.text` accepted == analysis (`0xbde0`). **50 of 79** function rows are exact
+(100.00%); 29 rows remain compiler register/scheduling/FP tie-breaks. Raw
+pointer arithmetic in game code and goto flow in `Layout`/`InputChar` were
+removed in the second pass; `FindMarker` keeps its standard search
+`goto fail/found` return labels.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **90.03%**, Progress **90.03%**, Implemented **79/79** (50 exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **90.07%**, Progress **90.07%**, Implemented **79/79** (50 exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 225 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
-| `.text` | accepted == analysis `0xbdc0` (`build_debug_vc6.py --skip-build`) |
+| `.text` | accepted == analysis `0xbde0` (`build_debug_vc6.py --skip-build`); reference `.text` virtual size is `0xbd5a` (size is not an acceptance gate) |
 | toolchain | VS6 **SP3** `C2` 12.00.8447 (`0x0b/8447` module objects x10) + RTM `VC98\LIB` (`0x0a/8168` CRT); `/ML`, target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; fingerprint **LIB-DIFF** (ref-only product 12 build 7291 x3; ref has 14 module objects vs our 10 TUs) |
 | audit | `blindspots`: 0 blind, 0 strong outside-IDA, `gap-unexplained` 2 (0 with non-padding bytes); `structure_audit`: no `code` or strong outside start in module range; module range has only padding + one documented 1-byte switch-table span |
 
@@ -141,16 +144,61 @@ Key layout facts verified against `ref`:
   in `ResolveAt`, and return value `strlen(destination)+1` after the inlined
   copy.
 
+## Second pass cleanup (style review)
+
+- **Raw pointer arithmetic removed**:
+  - `INTRODUCTION` now stores `INTRO_SIZE m_size` (`int width; int height;`) at
+    the old `m_width`/`m_height` offsets `+0x33914/+0x33918`; both `v29` calls
+    take `INTRO_SIZE *`, and `Init` reads `m_size.width/.height` and
+    `clientSize.width/.height` instead of reading the adjacent stack int via
+    `*(int *)((char *)&scrW + 4)`.
+  - `Realize` describes the `v75(0)` view descriptor as `INTRO_VIEW`
+    (`unk_00`, `unk_10`, `unk_34`, `unk_3C` with named padding fields covering
+    the full `0x40` bytes), casts once to `INTRO_VIEW *view`, and writes
+    `view->unk_00/unk_10/unk_34/unk_3C` with no `(char *)` offset arithmetic.
+  - `INTRO_FONT::BlendSurfaces` keeps the reference byte-pitch globals
+    `g_conv438/g_conv440` (data comparison unchanged) but computes local
+    element pitches `srcPitch = g_conv438 / sizeof(dword)` and
+    `dstPitch = g_conv440 / sizeof(WORD)`; row reads use
+    `dword *rowNext = row + srcPitch; *rowNext`, and outer row advances use
+    `dst += dstPitch`, `src += srcPitch * 2`. Behavior is identical, pitch is
+    in typed elements, and the row-start advance bug from the first pass was
+    already corrected (`dst` advances from the saved row start).
+  - Remaining `(char *)` uses are benign string/API conversions
+    (`(char *)music`, `(char *)faceName`/`str`, `malloc` result) and not
+    pointer arithmetic or raw offset writes.
+- **Goto flow removed**:
+  - `INTRO_TEXTBOX::Layout`: `goto LABEL_30` / `goto LABEL_34` replaced by a
+    `lineKept` flag; the same three paths (trim-to-word -> skip fallback,
+    trim exhaustion -> fallback, empty line -> skip fallback) and the
+    `do/while` fallback order are preserved.
+  - `INTRO_TEXTBOX::InputChar`: `goto accepted` replaced by `if (m_mode == 2)
+    { validate digits } else { validate printable/0xC0..0xFF }` before the
+    common insertion tail. Scores unchanged (Layout 40.73%, InputChar 76.19%).
+  - `e_textbox.cpp` unsigned-byte casts cleaned from pointer-deref form to
+    `(unsigned char)*(ptr)` for the same byte reads.
+  - `FindMarker` retains its standard search `goto fail/found` return labels as
+    allowed by the review; it remains exact (100.00%).
+- **After cleanup**: rebuild + reccmp/datacmp/verexp/vtable/blindspots/
+  structure_audit/annotations_lint/`--check-catalogue` rerun; Implemented
+  79/79, Accuracy/Progress **90.07%**, exact rows **50/79** (Init improves
+  67.38% -> 71.07%; BlendSurfaces changes 26.35% -> 25.64% due to typed pitch
+  conversion), vtable 5/5 100%, datacmp 225/0, verexp empty, audit unchanged
+  (0 blind, 0 strong, same two documented non-padding gaps). No
+  `targets.json` edit was needed on this pass.
+
 ## Residues (compiler tie-breaks, not unfinished bodies)
 
 All module bodies are implemented and all functional controls/calls/field
 accesses are present; `Implemented 79/79`. The remaining rows mismatch on VC6
 instruction/register/stack placement. The 29 non-exact rows:
 
-- `BlendSurfaces` 26.35% - branchless 16-bit `setz/neg/and` masks compiled as
-  conditional branches from the ternary fill source; register roles for the
-  source/destination walkers and FP/color temporaries differ. Formula/masks/
-  row pitch were corrected to the reference behavior.
+- `BlendSurfaces` 25.64% - the reference's short 16-bit `setz/neg/and` masks
+  compile to a longer branchless mask sequence from the typed source; register
+  roles for the typed row pointers, pitch conversions and FP/color temporaries
+  differ. Formula/masks/row pitch match the reference behavior; typed pitch
+  conversion (from byte pitch globals to `dword *`/`WORD *` elements) accounts
+  for the small second-pass drop from 26.35%.
 - `Layout` 40.73% - pointer/base variable register roles (`v4`/line width),
   local 1024-byte stack buffer slot offsets and compiler spills differ.
 - `IntroDrawText` 41.32% - local RECT/variable stack-slot order differs
@@ -164,8 +212,9 @@ instruction/register/stack placement. The 29 non-exact rows:
   extra compiled temp, register roles and FP cast order differ.
 - `ProcessMessage` 66.18% - equal code with `je`/`jne` branch layout swapped
   around type 14/23 and esi/edi push shrink-wrapping; all three paths match.
-- `Init` 67.38% - local stack frame and register allocation around API setup;
-  frame size is 4 bytes larger than ref.
+- `Init` 71.07% - local stack frame and register allocation around API setup;
+  typed `INTRO_SIZE` cleanup improved the row from 67.38% while keeping the
+  reference two-int `v29` writes.
 - `INTRO_ELEMENT::INTRO_ELEMENT` 69.57% - constructor scheduler emits vtable
   store/rep stosd at different spots from the same field order.
 - `GetFont` 69.83% - local stack slot order and loop register allocation; logic

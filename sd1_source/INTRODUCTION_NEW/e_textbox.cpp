@@ -96,11 +96,12 @@ int INTRO_TEXTBOX::Layout(int, const char *a3, int)
         if (*v4)
         {
             int v15 = (v11 == 0);
+            bool lineKept = false;
             if (v11 > 0)
             {
                 while (1)
                 {
-                    unsigned char v16 = *(unsigned char *)(v14 - 1);
+                    unsigned char v16 = (unsigned char)*(v14 - 1);
                     if (!v16)
                         break;
                     if ((v16 < 0x41 || v16 > 0x5A) &&
@@ -109,26 +110,29 @@ int INTRO_TEXTBOX::Layout(int, const char *a3, int)
                         (v16 < 0xC0 || v16 > 0xDF) &&
                         (v16 < 0xE0))
                     {
-                        char *v17 = strchr(Str, *((unsigned char *)v14 - 1));
+                        char *v17 = strchr(Str, (unsigned char)*(v14 - 1));
                         v13 = v22;
                         if (!v17)
                             break;
                     }
-                    v10 -= glyphs[(unsigned char)*v14--].cx;
+                    v10 -= glyphs[(unsigned char)*v14].cx;
+                    --v14;
                     v22 = --v13;
                     if (v13 <= 0)
-                        goto LABEL_30;
+                        break;
                 }
                 if (v13 > 0)
                 {
                     v4 = v14;
                     v11 = v13;
-                    goto LABEL_34;
+                    lineKept = true;
                 }
-LABEL_30:
-                v15 = (v11 == 0);
+                else
+                {
+                    v15 = (v11 == 0);
+                }
             }
-            if (!v15)
+            if (!lineKept && !v15)
             {
                 do
                 {
@@ -141,7 +145,6 @@ LABEL_30:
                 while (v11);
             }
         }
-LABEL_34:
         if (*v4 == ' ')
         {
             char v18;
@@ -253,14 +256,15 @@ int INTRO_TEXTBOX::InputChar(unsigned int ch)
     {
         if (ch < 0x30 || ch > 0x39)
             return 0;
-        goto accepted;
     }
-    if (ch > 0x1F)
-        result = ch < 0x7F;
-    if (!(ch >= 0xC0 && ch <= 0xFF || result))
-        return 0;
+    else
+    {
+        if (ch > 0x1F)
+            result = ch < 0x7F;
+        if (!(ch >= 0xC0 && ch <= 0xFF || result))
+            return 0;
+    }
 
-accepted:
     if (m_clearFlag)
     {
         m_text[0] = 0;

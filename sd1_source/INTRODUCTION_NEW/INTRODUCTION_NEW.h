@@ -397,6 +397,23 @@ struct INTRO_GAME_INFO
     char  m_name[1];        // +0x74
 };
 
+struct INTRO_SIZE
+{
+    int width;              // +0x00
+    int height;             // +0x04
+};
+
+struct INTRO_VIEW
+{
+    dword unk_00;           // +0x00
+    byte  unk_04[0x0C];     // +0x04 .. +0x0F
+    float unk_10;           // +0x10
+    byte  unk_14[0x20];     // +0x14 .. +0x33
+    dword unk_34;           // +0x34
+    byte  unk_38[4];        // +0x38 .. +0x3B
+    dword unk_3C;           // +0x3C
+};
+
 class INTRO_FONT
 {
 public:
@@ -593,8 +610,7 @@ public:
     dword m_surfaceA;               // +0x088
     dword m_surfaceB;               // +0x08C
     INTRO_DATA m_data;              // +0x090 .. +0x33913
-    int   m_width;                  // +0x33914
-    int   m_height;                 // +0x33918
+    INTRO_SIZE m_size;              // +0x33914
     INTRO_TEXTBOX *m_textBox;       // +0x3391C
     INTRO_API2D_WRAPPER *m_wrapper; // +0x33920
     INTRO_API *m_api;               // +0x33924

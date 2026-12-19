@@ -45,15 +45,15 @@ dword INTRODUCTION::Init(void *api)
     m_3394C = 0;
     m_pendingStop = 0;
     m_surfaceA = (dword)-1;
-    m_api->v29(&m_width);
-    int scrW = 0;
-    int scrH = 0;
-    m_api->v29(&scrW);
-    scrH = *(int *)((char *)&scrW + 4);
+    m_api->v29(&m_size);
+    INTRO_SIZE clientSize;
+    clientSize.width = 0;
+    clientSize.height = 0;
+    m_api->v29(&clientSize);
     m_texture = m_renderApi->v06(aToolbarWhiteZa);
 
-    float w = (float)m_width;
-    float h = (float)m_height;
+    float w = (float)m_size.width;
+    float h = (float)m_size.height;
     for (int i = 0; i < 5; ++i)
     {
         m_faces[i].x = 0;
@@ -73,14 +73,14 @@ dword INTRODUCTION::Init(void *api)
 
     m_clientRect.left = 0;
     m_clientRect.top = 0;
-    m_clientRect.right = scrW;
-    m_clientRect.bottom = scrH;
+    m_clientRect.right = clientSize.width;
+    m_clientRect.bottom = clientSize.height;
     m_surfaceA = CreateManagedSurface(&m_clientRect);
     m_surfaceB = CreateManagedSurface(&m_clientRect);
     if ((int)m_surfaceA < 0)
         return 0;
-    m_scaleX = (float)scrW * 0.00125f;
-    m_scaleY = (float)scrH * 0.0016666667f;
+    m_scaleX = (float)clientSize.width * 0.00125f;
+    m_scaleY = (float)clientSize.height * 0.0016666667f;
     SetCurrentSurface(m_surfaceA);
     SetRenderScale(m_scaleX, m_scaleY);
     SetCurrentSurface(m_surfaceA);
@@ -128,7 +128,7 @@ dword INTRODUCTION::Realize(dword delta)
     m_34AAC = now;
     m_lastTime = now;
     INTRO_GAME_INFO *gi = (INTRO_GAME_INFO *)m_api->v31();
-    void *v8 = m_api->v75(0);
+    INTRO_VIEW *view = (INTRO_VIEW *)m_api->v75(0);
 
     if (m_state)
     {
@@ -156,18 +156,18 @@ dword INTRODUCTION::Realize(dword delta)
             m_colA = v14 * 0.15000001f + 0.85000002f;
         }
         m_fadeA = 0.0f;
-        m_fadeB = (float)m_width;
-        float hdca = (float)m_height * m_colB;
+        m_fadeB = (float)m_size.width;
+        float hdca = (float)m_size.height * m_colB;
         m_colB = hdca;
-        float v18 = (float)m_height * m_colA;
+        float v18 = (float)m_size.height * m_colA;
         m_colA = v18;
-        *(dword *)((char *)v8 + 52) = (dword)(long)hdca;
-        *(dword *)((char *)v8 + 60) = (dword)(long)v18;
-        *((dword *)v8) = 1;
+        view->unk_34 = (dword)(long)hdca;
+        view->unk_3C = (dword)(long)v18;
+        view->unk_00 = 1;
         float v21 = v14 * 0.2f * (float)m_state + m_baseAlpha;
         m_alpha = v21;
-        *(float *)((char *)v8 + 16) = v21;
-        m_api->v71(0, v8);
+        view->unk_10 = v21;
+        m_api->v71(0, view);
         if (m_elapsed < 1500.0f)
             return 1;
 
@@ -322,10 +322,10 @@ int INTRODUCTION::LoadConfig(int a2)
     if (v)
         sscanf(v, g_fmtF_a, &m_lineSpeed);
 
-    m_rectA.left = (long)((double)m_width * m_fracLeft);
-    m_rectA.top = (long)((double)m_height * m_fracTop);
-    m_rectA.right = (long)((double)m_width * m_fracRight);
-    m_rectA.bottom = (long)((double)m_height * m_fracBottom);
+    m_rectA.left = (long)((double)m_size.width * m_fracLeft);
+    m_rectA.top = (long)((double)m_size.height * m_fracTop);
+    m_rectA.right = (long)((double)m_size.width * m_fracRight);
+    m_rectA.bottom = (long)((double)m_size.height * m_fracBottom);
 
     m_rectB = m_rectA;
     m_rectC = m_rectA;

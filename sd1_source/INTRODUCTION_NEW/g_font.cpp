@@ -243,7 +243,8 @@ void INTRO_FONT::BlendSurfaces(int a2, int a3)
     g_conv470 = 0;
     dword *src = v32;
     WORD *dst = v33;
-    dword stride = g_conv438;
+    dword srcPitch = g_conv438 / sizeof(dword);
+    dword dstPitch = g_conv440 / sizeof(WORD);
     do
     {
         dword *row = src;
@@ -252,7 +253,8 @@ void INTRO_FONT::BlendSurfaces(int a2, int a3)
         do
         {
             dword p0 = row[0];
-            dword p1 = *(dword *)((char *)row + stride);
+            dword *rowNext = row + srcPitch;
+            dword p1 = *rowNext;
             dword v19 = p1 | p0;
             if (v19)
             {
@@ -278,9 +280,9 @@ void INTRO_FONT::BlendSurfaces(int a2, int a3)
             ++g_conv468;
         }
         while (g_conv444 > (unsigned int)g_conv468);
-        dst = (WORD *)((char *)dst + g_conv440);
+        dst += dstPitch;
         ++g_conv470;
-        src = (dword *)((char *)src + stride + stride);
+        src += srcPitch * 2;
     }
     while (g_conv464 > (unsigned int)g_conv470);
 
