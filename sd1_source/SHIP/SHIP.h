@@ -161,7 +161,7 @@ struct SHIP_ENTITY
     dword m_entityId;  // +0x04 entity handle used for messages and parent links
     byte unk_008[0x04];
     dword m_flags;         // +0x0C
-    dword m_meshHandle;    // +0x10 mesh/model handle for service2 queries
+    dword m_meshHandle;    // +0x10 mesh/model handle for render service queries
     byte unk_014[0x0C];    // +0x14 .. +0x1F
     dword m_ownerEntityId;  // +0x20 parent/owner entity id
     byte unk_024[0x04];     // +0x24 .. +0x27
