@@ -804,313 +804,313 @@
 // Module data globals and strings.
 
 // GLOBAL: Cinema 0x1000d040
-int g_1000D040;
+int g_previousFrameIndex;
 
 // GLOBAL: Cinema 0x1000d044
-int g_1000D044;
+int g_transitionTimer;
 
 // GLOBAL: Cinema 0x1000d048
-char g_l_048[2];
+char g_strL[2];
 
 // GLOBAL: Cinema 0x1000d04c
-char g_l_04c[2];
+char g_strL_2[2];
 
 // GLOBAL: Cinema 0x1000d050
-char g_l_050[2];
+char g_strL_3[2];
 
 // GLOBAL: Cinema 0x1000d054
-char g_shader_054[7];
+char g_strShader[7];
 
 // GLOBAL: Cinema 0x1000d05c
-char g_lll_05c[4];
+char g_strLll[4];
 
 // GLOBAL: Cinema 0x1000d060
-char g_l_060[2];
+char g_strL_4[2];
 
 // GLOBAL: Cinema 0x1000d064
-char g_shader_064[7];
+char g_strShader_2[7];
 
 // GLOBAL: Cinema 0x1000d06c
-char g_lll_06c[4];
+char g_strLll_2[4];
 
 // GLOBAL: Cinema 0x1000d070
-char g_desc_070[17];
+char g_strResourceDesc[17];
 
 // STRING: Cinema 0x1000d080
 // ".ani"
 
 // GLOBAL: Cinema 0x1000d088
-char g_desc_088[17];
+char g_strResourceDesc_2[17];
 
 // STRING: Cinema 0x1000d098
 // ".ani"
 
 // GLOBAL: Cinema 0x1000d0a0
-char g_desc_0a0[17];
+char g_strResourceDesc_3[17];
 
 // STRING: Cinema 0x1000d0b0
 // ".ani"
 
 // GLOBAL: Cinema 0x1000d0b8
-char g_desc_0b8[17];
+char g_strResourceDesc_4[17];
 
 // STRING: Cinema 0x1000d0c8
 // ".ani"
 
 // GLOBAL: Cinema 0x1000d0d0
-char g_shader_0d0[7];
+char g_strShader_3[7];
 
 // GLOBAL: Cinema 0x1000d0d8
-char g_lll_0d8[4];
+char g_strLll_3[4];
 
 // GLOBAL: Cinema 0x1000d0dc
-char g_model_0dc[6];
+char g_strModel[6];
 
 // GLOBAL: Cinema 0x1000d0e4
-char g_alpha_0e4[13];
+char g_strAlphaBlender[13];
 
 // GLOBAL: Cinema 0x1000d0f4
-char g_sky_0f4[4];
+char g_strSky[4];
 
 // GLOBAL: Cinema 0x1000d0f8
-char g_cinema_0f8[10];
+char g_strCinemaSun[10];
 
 // GLOBAL: Cinema 0x1000d104
-char g_sea_104[4];
+char g_strSea[4];
 
 // GLOBAL: Cinema 0x1000d108
-char g_coord_108[12];
+char g_strCoordinator[12];
 
 // GLOBAL: Cinema 0x1000d114
-char g_bino_114[10];
+char g_strBinokular[10];
 
 // GLOBAL: Cinema 0x1000d120
-char g_shader_120[7];
+char g_strShader_4[7];
 
 // GLOBAL: Cinema 0x1000d128
-char g_alpha_128[13];
+char g_strAlphaBlender_2[13];
 
 // GLOBAL: Cinema 0x1000d138
-char g_fireplace_138[11];
+char g_strFirePlace2[11];
 
 // GLOBAL: Cinema 0x1000d144
-char g_ffffff_144[7];
+char g_strColorWhite[7];
 
 // GLOBAL: Cinema 0x1000d14c
-char g_ffl_14c[4];
+char g_strFfl[4];
 
 // GLOBAL: Cinema 0x1000d150
-char g_coord_150[12];
+char g_strCoordinator_2[12];
 
 // GLOBAL: Cinema 0x1000d15c
-char g_coord_15c[12];
+char g_strCoordinator_3[12];
 
 // GLOBAL: Cinema 0x1000d168
-char g_sky_168[4];
+char g_strSky_2[4];
 
 // GLOBAL: Cinema 0x1000d16c
-char g_sky_16c[4];
+char g_strSky_3[4];
 
 // GLOBAL: Cinema 0x1000d170
-char g_cinema_170[10];
+char g_strCinemaSun_2[10];
 
 // GLOBAL: Cinema 0x1000d17c
-char g_cinema_17c[10];
+char g_strCinemaSun_3[10];
 
 // GLOBAL: Cinema 0x1000d188
-char g_coord_188[12];
+char g_strCoordinator_4[12];
 
 // GLOBAL: Cinema 0x1000d194
-char g_coord_194[12];
+char g_strCoordinator_5[12];
 
 // GLOBAL: Cinema 0x1000d1a0
-char g_cinema_1a0[10];
+char g_strCinemaSun_4[10];
 
 // GLOBAL: Cinema 0x1000d1ac
-char g_cinema_1ac[10];
+char g_strCinemaSun_5[10];
 
 // GLOBAL: Cinema 0x1000d1b8
-char g_sea_1b8[4];
+char g_strSea_2[4];
 
 // GLOBAL: Cinema 0x1000d1bc
-char g_sea_1bc[4];
+char g_strSea_3[4];
 
 // GLOBAL: Cinema 0x1000d1c0
-char g_sky_1c0[4];
+char g_strSky_4[4];
 
 // GLOBAL: Cinema 0x1000d1c4
-char g_sky_1c4[4];
+char g_strSky_5[4];
 
 // GLOBAL: Cinema 0x1000d1c8
-char g_shader_1c8[7];
+char g_strShader_5[7];
 
 // GLOBAL: Cinema 0x1000d1d0
-char g_lll_1d0[4];
+char g_strLll_4[4];
 
 // GLOBAL: Cinema 0x1000d1d4
-char g_bino_1d4[10];
+char g_strBinokular_2[10];
 
 // GLOBAL: Cinema 0x1000d1e0
-char g_shader_1e0[7];
+char g_strShader_6[7];
 
 // GLOBAL: Cinema 0x1000d1e8
-char g_lll_1e8[4];
+char g_strLll_5[4];
 
 // GLOBAL: Cinema 0x1000d1ec
-char g_shader_1ec[7];
+char g_strShader_7[7];
 
 // GLOBAL: Cinema 0x1000d1f4
-char g_lll_1f4[4];
+char g_strLll_6[4];
 
 // GLOBAL: Cinema 0x1000d1f8
-char g_flag_1f8[5];
+char g_strFlag[5];
 
 // GLOBAL: Cinema 0x1000d200
-char g_bw_200[3];
+char g_strBw[3];
 
 // GLOBAL: Cinema 0x1000d204
-char g_b_204[2];
+char g_strB[2];
 
 // GLOBAL: Cinema 0x1000d208
-char g_coord_208[12];
+char g_strCoordinator_6[12];
 
 // GLOBAL: Cinema 0x1000d214
-char g_coord_214[12];
+char g_strCoordinator_7[12];
 
 // GLOBAL: Cinema 0x1000d220
-char g_bf_220[3];
+char g_strBf[3];
 
 // GLOBAL: Cinema 0x1000d224
-char g_linker_224[7];
+char g_strLinker[7];
 
 // GLOBAL: Cinema 0x1000d22c
-char g_llfff_22c[6];
+char g_strLlfff[6];
 
 // GLOBAL: Cinema 0x1000d234
-char g_fakels_234[13];
+char g_strFakelsGroup[13];
 
 // GLOBAL: Cinema 0x1000d244
-char g_fire1_244[10];
+char g_strFireTexture[10];
 
 // GLOBAL: Cinema 0x1000d250
-char g_fire1_250[10];
+char g_strFireTexture_2[10];
 
 // GLOBAL: Cinema 0x1000d25c
-char g_lml_25c[4];
+char g_strLml[4];
 
 // GLOBAL: Cinema 0x1000d260
-char g_fmt_260[14];
+char g_strEffectFormat[14];
 
 // GLOBAL: Cinema 0x1000d270
-char g_firecandle_270[13];
+char g_strFireCandle2[13];
 
 // GLOBAL: Cinema 0x1000d280
-char g_fffl_280[5];
+char g_strFffl[5];
 
 // GLOBAL: Cinema 0x1000d288
-char g_fakels_288[13];
+char g_strFakelsGroup_2[13];
 
 // GLOBAL: Cinema 0x1000d298
-char g_fire1_298[10];
+char g_strFireTexture_3[10];
 
 // GLOBAL: Cinema 0x1000d2a4
-char g_fire1_2a4[10];
+char g_strFireTexture_4[10];
 
 // GLOBAL: Cinema 0x1000d2b0
-char g_fkl_2b0[4];
+char g_strFkl[4];
 
 // GLOBAL: Cinema 0x1000d2b4
-char g_fmt_2b4[14];
+char g_strEffectFormat_2[14];
 
 // GLOBAL: Cinema 0x1000d2c4
-char g_fakels_2c4[13];
+char g_strFakelsGroup_3[13];
 
 // GLOBAL: Cinema 0x1000d2d4
-char g_fmt_2d4[14];
+char g_strEffectFormat_3[14];
 
 // GLOBAL: Cinema 0x1000d2e4
-char g_coord_2e4[12];
+char g_strCoordinator_8[12];
 
 // GLOBAL: Cinema 0x1000d2f0
-char g_coord_2f0[12];
+char g_strCoordinator_9[12];
 
 // GLOBAL: Cinema 0x1000d2fc
-char g_cinema_2fc[10];
+char g_strCinemaSun_6[10];
 
 // GLOBAL: Cinema 0x1000d308
-char g_cinema_308[10];
+char g_strCinemaSun_7[10];
 
 // GLOBAL: Cinema 0x1000d314
-char g_s_314[2];
+char g_strS[2];
 
 // GLOBAL: Cinema 0x1000d318
-char g_cinema_318[10];
+char g_strCinemaSun_8[10];
 
 // GLOBAL: Cinema 0x1000d324
-char g_s_324[2];
+char g_strS_2[2];
 
 // GLOBAL: Cinema 0x1000d328
-char g_coord_328[12];
+char g_strCoordinator_10[12];
 
 // GLOBAL: Cinema 0x1000d334
-char g_coord_334[12];
+char g_strCoordinator_11[12];
 
 // GLOBAL: Cinema 0x1000d340
-char g_cinema_340[10];
+char g_strCinemaSun_9[10];
 
 // GLOBAL: Cinema 0x1000d34c
-char g_cinema_34c[10];
+char g_strCinemaSun_10[10];
 
 // GLOBAL: Cinema 0x1000d358
-char g_ffl_358[4];
+char g_strFfl_2[4];
 
 // GLOBAL: Cinema 0x1000d35c
-char g_cinema_35c[10];
+char g_strCinemaSun_11[10];
 
 // GLOBAL: Cinema 0x1000d368
-char g_f_368[2];
+char g_strF[2];
 
 // GLOBAL: Cinema 0x1000d36c
-char g_f_36c[2];
+char g_strF_2[2];
 
 // GLOBAL: Cinema 0x1000d370
-char g_blood_370[6];
+char g_strBlood[6];
 
 // GLOBAL: Cinema 0x1000d378
-char g_canclouds_378[10];
+char g_strCanClouds[10];
 
 // GLOBAL: Cinema 0x1000d384
-char g_ffffff_384[7];
+char g_strColorWhite_2[7];
 
 // GLOBAL: Cinema 0x1000d38c
-char g_explosion_38c[12];
+char g_strExplosionX[12];
 
 // GLOBAL: Cinema 0x1000d398
-char g_s_398[2];
+char g_strS_3[2];
 
 // GLOBAL: Cinema 0x1000d39c
-char g_model_39c[6];
+char g_strModel_2[6];
 
 // GLOBAL: Cinema 0x1000d3a4
-char g_alpha_3a4[13];
+char g_strAlphaBlender_3[13];
 
 // GLOBAL: Cinema 0x1000d3b4
-char g_l_3b4[2];
+char g_strL_5[2];
 
 // GLOBAL: Cinema 0x1000d3b8
-char g_alpha_3b8[13];
+char g_strAlphaBlender_4[13];
 
 // GLOBAL: Cinema 0x1000d3c8
-char g_l_3c8[2];
+char g_strL_6[2];
 
 // GLOBAL: Cinema 0x1000dffc
-unsigned long g_bss_DFFC;
+unsigned long g_unk_DFFC;
 
 // GLOBAL: Cinema 0x1000e000
-unsigned long g_bss_E000;
+unsigned long g_emptyFormat;
 
 // GLOBAL: Cinema 0x1000e004
-unsigned long g_bss_E004;
+unsigned long g_emptyFormat_2;
 
 // GLOBAL: Cinema 0x1000c194
 // filebuf::openprot
