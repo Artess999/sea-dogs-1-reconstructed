@@ -8,8 +8,8 @@
 TORNADO_PARTICLES::TORNADO_PARTICLES()
 {
     for (int i = 0; i < 256; i++)
-        m_states[i].g = 3.0f;
-    m_timer = 16.0f;
+        m_states[i].age = 3.0f;
+    m_spawnTimer = 16.0f;
 }
 
 TORNADO_PARTICLES::~TORNADO_PARTICLES()
@@ -18,44 +18,44 @@ TORNADO_PARTICLES::~TORNADO_PARTICLES()
 
 void TORNADO_PARTICLES::Update(float delta, float x, float z)
 {
-    m_timer += delta * 3.0f;
-    m_count = 0;
+    m_spawnTimer += delta * 3.0f;
+    m_vertexCount = 0;
 
     for (int i = 0; i < 256; i++)
     {
-        TORNADO_PARTICLE_STATE *s = &m_states[i];
+        TORNADO_PARTICLE_STATE *state = &m_states[i];
 
-        if (s->g < 3.0f)
+        if (state->age < 3.0f)
         {
-            s->a += delta * s->b;
-            s->c += delta * s->d;
-            s->e += delta * s->f;
-            s->g += delta;
+            state->radius += delta * state->radialVelocity;
+            state->angle += delta * state->angularVelocity;
+            state->height += delta * state->verticalVelocity;
+            state->age += delta;
         }
-        else if (m_timer >= 1.0f)
+        else if (m_spawnTimer >= 1.0f)
         {
-            s->g = (float)rand() * 0.000045777764f;
-            s->a = (float)rand() * 0.000027466658f + 0.5f;
-            s->b = ((float)rand() * 0.000015259255f + 0.5f) * 0.8f;
-            s->c = (float)rand() * 0.00019175345f;
-            s->d = ((float)rand() * 0.000015259255f + 0.5f) * 1.5f;
-            s->e = (float)rand() * 0.0000030518511f;
-            float t = (float)rand() * 0.000024414809f + 0.2f;
-            s->f = t * t + t * t;
+            state->age = (float)rand() * 0.000045777764f;
+            state->radius = (float)rand() * 0.000027466658f + 0.5f;
+            state->radialVelocity = ((float)rand() * 0.000015259255f + 0.5f) * 0.8f;
+            state->angle = (float)rand() * 0.00019175345f;
+            state->angularVelocity = ((float)rand() * 0.000015259255f + 0.5f) * 1.5f;
+            state->height = (float)rand() * 0.0000030518511f;
+            float verticalFactor = (float)rand() * 0.000024414809f + 0.2f;
+            state->verticalVelocity = verticalFactor * verticalFactor + verticalFactor * verticalFactor;
         }
 
-        if (s->g < 3.0f)
+        if (state->age < 3.0f)
         {
-            float v = s->g * 0.33333334f;
-            m_vertices[m_count].f00 = 0;
-            m_vertices[m_count].x = (float)sin(s->c) * s->a + x;
-            m_vertices[m_count].f08 = s->e;
-            m_vertices[m_count].z = (float)cos(s->c) * s->a + z;
-            m_vertices[m_count].f14 = 0;
-            m_vertices[m_count].size = (float)sqrt(v) + (float)sqrt(v);
-            m_vertices[m_count].index = (int)(v * 15.0f);
-            m_vertices[m_count].color = 0xFFFFFF;
-            m_count++;
+            float ageFraction = state->age * 0.33333334f;
+            m_vertices[m_vertexCount].unk_00 = 0;
+            m_vertices[m_vertexCount].x = (float)sin(state->angle) * state->radius + x;
+            m_vertices[m_vertexCount].y = state->height;
+            m_vertices[m_vertexCount].z = (float)cos(state->angle) * state->radius + z;
+            m_vertices[m_vertexCount].unk_14 = 0;
+            m_vertices[m_vertexCount].size = (float)sqrt(ageFraction) + (float)sqrt(ageFraction);
+            m_vertices[m_vertexCount].frame = (int)(ageFraction * 15.0f);
+            m_vertices[m_vertexCount].color = 0xFFFFFF;
+            m_vertexCount++;
         }
     }
 }
