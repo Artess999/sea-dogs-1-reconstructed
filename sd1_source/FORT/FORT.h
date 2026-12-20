@@ -6,6 +6,7 @@
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
+#include "sound_api.h"
 #include "log.h"
 
 struct FORT_EVENT_DATA;
@@ -164,7 +165,7 @@ public:
 
     VAPI *m_api;                // +0x158
     SERVICE *m_meshService;     // +0x15C context-2 model/group service
-    SERVICE *m_soundService;    // +0x160 context-3 sound service
+    SOUND_API *m_soundService;  // +0x160 context-3 sound service
     long m_damageHandle;        // +0x164 "damage" entity handle
     long m_smokeHandle;         // +0x168 "smoke" entity handle
     FORT_RECORD m_records[16];  // +0x16C .. +0x422B

@@ -70,14 +70,15 @@ dword ANIMAL::Init(void *api)
     if (!m_renderService)
         return 0;
 
-    m_secondaryService = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 3);
+    m_secondaryService = (SOUND_API *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 3);
     if (!m_renderService)
         return 0;
 
     m_handle = (long)((VAPI *)m_api)->v06(1, "albatros.cff");
     if (m_handle >= 0)
     {
-        m_radius = (float)m_renderService->v19(m_handle, m_boundsB, m_boundsA);
+        m_radius = (float)m_renderService->GetBounds(reinterpret_cast<const float &>(m_handle),
+                                                     PointerBitsToFloat(m_boundsB), PointerBitsToFloat(m_boundsA));
         memset(unk_128, 0, 0x0C);
     }
 
@@ -127,7 +128,7 @@ dword ANIMAL::Execute(dword delta)
         ANIMAL_VEC3 spawnOrigin(m_spawnOrigin[0], m_spawnOrigin[1], m_spawnOrigin[2]);
         ANIMAL_VEC3 spawnPosition = spawnOrigin;
 
-        m_secondaryService->v01("seal", spawnPosition.asFloat, 0);
+        m_secondaryService->PlaySoundByName("seal", (dword)spawnPosition.asFloat, 0);
     }
 
     m_driftTimer += delta;

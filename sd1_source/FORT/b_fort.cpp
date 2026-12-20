@@ -43,7 +43,7 @@ dword FORT::Init(void *_API)
         if (!m_meshService)
             return 0;
 
-        m_soundService = (SERVICE *)m_api->v59(m_api->v50(), 3);
+        m_soundService = (SOUND_API *)m_api->v59(m_api->v50(), 3);
         if (!m_soundService)
             return 0;
 
@@ -191,7 +191,7 @@ dword FORT::ProcessMessage(LPBYTE pData)
                                pos[2]);
                 }
 
-                m_soundService->v01(g_fhit, pos, 0);
+                m_soundService->PlaySoundByName(g_fhit, (dword)pos, 0);
                 return 0;
             }
             case 0xF0AA:
@@ -230,7 +230,7 @@ dword FORT::Realize(dword delta, dword viewIndex)
             ReleaseTargets(itemIndex);
     }
 
-    m_meshService->v26(m_id);
+    m_meshService->RenderCoreItem(m_id);
     return 0;
 }
 

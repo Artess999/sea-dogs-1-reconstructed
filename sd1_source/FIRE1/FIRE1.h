@@ -8,6 +8,7 @@
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
+#include "sound_api.h"
 
 // Typed cursor over the type 0x0E payload starting at message->reserved:
 // position, radius, height and angle.
@@ -79,11 +80,11 @@ public:
     virtual ~FIRE1()
     {
         if (m_soundHandle >= 0)
-            m_service2->v03(m_soundHandle, 0);
+            m_service2->ControlSound(m_soundHandle, 0);
         if (m_firstNodeHandle >= 0)
-            m_renderer->v39(m_firstNodeHandle);
+            m_renderer->RemoveLight(m_firstNodeHandle);
         if (m_secondNodeHandle >= 0)
-            m_renderer->v39(m_secondNodeHandle);
+            m_renderer->RemoveLight(m_secondNodeHandle);
     }
 
     virtual dword Init(void *api);
@@ -109,7 +110,7 @@ public:
     RENDER_NODE_UNION *m_secondNode;  // +0x190 second node pointer
     VAPI *m_api;               // +0x194
     SERVICE *m_renderer;       // +0x198 context 2
-    SERVICE *m_service2;       // +0x19C context 3
+    SOUND_API *m_service2;     // +0x19C context 3
 };
 
 #endif

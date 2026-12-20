@@ -118,8 +118,8 @@ dword FISH::Realize(dword, dword)
     {
         m_units[i].MakeMatrix(matrix);
         matrix[13] += m_sea->GetHeight(matrix[12], matrix[14]);
-        m_renderer->v35(matrix);
-        m_renderer->v14(m_handle);
+        m_renderer->ApplyTransform((dword)matrix);
+        m_renderer->AnimateInstance(m_handle);
     }
     return 0;
 }

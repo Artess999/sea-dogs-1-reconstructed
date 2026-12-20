@@ -42,7 +42,7 @@ struct FALL_OBJECT
     float matrix[16];    // +0x84 .. +0xC3
 };
 
-// Group descriptor returned by SERVICE::v21; point count is at +0x08.
+// Group descriptor returned by SERVICE::GetTrack; point count is at +0x08.
 struct FALL_GROUP
 {
     dword unk_00;  // +0x00

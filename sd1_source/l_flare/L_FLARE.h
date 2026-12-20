@@ -62,7 +62,7 @@ static inline LFLARE_VEC3 operator*(const LFLARE_VEC3 &vec, float scale)
     return LFLARE_VEC3(vec.x * scale, vec.y * scale, vec.z * scale);
 }
 
-// The engine face record SERVICE::v12 draws (three vertices per triangle).
+// The engine face record SERVICE::DrawProjectedTriangles draws (three vertices per triangle).
 // angles at +0x24, the screen rect at +0x30..+0x3F and the projection factor
 // at +0x44.
 struct LFLARE_VIEW

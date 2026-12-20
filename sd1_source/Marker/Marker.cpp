@@ -86,19 +86,19 @@ dword MARKER::Realize(dword deltaMs, dword mode)
 
     float step = (float)deltaMs * 0.001f;
 
-    m_service->v27(0x15, 4);
-    m_service->v27(0x0F, 0);
-    m_service->v27(0x13, 5);
-    m_service->v27(0x14, 6);
-    m_service->v27(0x1B, 1);
-    m_service->v27(0x0E, 0);
+    m_service->SetRenderState(0x15, 4);
+    m_service->SetRenderState(0x0F, 0);
+    m_service->SetRenderState(0x13, 5);
+    m_service->SetRenderState(0x14, 6);
+    m_service->SetRenderState(0x1B, 1);
+    m_service->SetRenderState(0x0E, 0);
 
     for (dword entryIndex = 0; entryIndex < 16; ++entryIndex)
         m_entries[entryIndex].Realize(step);
 
-    m_service->v27(0x1B, 0);
-    m_service->v27(0x0E, 1);
-    m_service->v27(0x15, 2);
+    m_service->SetRenderState(0x1B, 0);
+    m_service->SetRenderState(0x0E, 1);
+    m_service->SetRenderState(0x15, 2);
     return 0;
 }
 

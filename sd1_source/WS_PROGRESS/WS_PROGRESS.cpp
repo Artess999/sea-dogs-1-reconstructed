@@ -102,7 +102,7 @@ dword WS_PROGRESS::Init(void *api)
 
     memset(m_text, 0, sizeof(m_text));
 
-    m_texture = m_service->v06("toolbar\\white-zapolnenie.tf");
+    m_texture = m_service->LoadTextureResource((dword) "toolbar\\white-zapolnenie.tf");
 
     m_child = m_api->v35("ws_editstring", 0x40, 0);
     unk_8C = (dword)-1;
@@ -146,14 +146,14 @@ void WS_PROGRESS::Draw()
     WS_BOX box;
     BuildBox(fillRect, &box);
 
-    m_service->v27(0x0F, 0);
-    m_service->v27(0x17, 8);
-    m_service->v27(0x1B, 0);
+    m_service->SetRenderState(0x0F, 0);
+    m_service->SetRenderState(0x17, 8);
+    m_service->SetRenderState(0x1B, 0);
 
-    m_service->v12(&box.face[0], m_texture);
-    m_service->v12(&box.face[3], m_texture);
+    m_service->DrawProjectedTriangles((dword)&box.face[0], m_texture);
+    m_service->DrawProjectedTriangles((dword)&box.face[3], m_texture);
 
-    m_service->v27(0x1B, 0);
+    m_service->SetRenderState(0x1B, 0);
 
     char text[0x100];
     strcpy(text, m_text);
@@ -177,7 +177,7 @@ void WS_PROGRESS::Draw()
 
     m_api->v21(0, &captionRect, text, 0);
 
-    m_service->v27(0x17, 7);
+    m_service->SetRenderState(0x17, 7);
 }
 
 dword WS_PROGRESS::Realize(dword, dword)

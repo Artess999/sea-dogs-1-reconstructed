@@ -34,7 +34,7 @@ dword EXPLOSION_X_ITEM::Init(void *api, void *parent)
     }
 
     if (g_fireTexture == -1)
-        g_fireTexture = (long)m_service->v06((char *)"fire.tf");
+        g_fireTexture = (long)m_service->LoadTextureResource((dword) "fire.tf");
 
     m_sparkState = (EXPLOSION_X_SPARK_STATE *)parent;
     return 1;
@@ -48,7 +48,8 @@ dword EXPLOSION_X_ITEM::Draw()
         if (p->lifeFraction < 1.0f)
         {
             int frame = (int)(p->lifeFraction * 12.0f);
-            m_service->v11(p->x, p->y, p->z, 0.07f, (dword)g_fireTexture, 1.0f, 4, 4, frame);
+            m_service->DrawGridSprite(p->x, reinterpret_cast<dword &>(p->y), p->z, 0.07f, (dword)g_fireTexture, 1.0f, 4,
+                                      4, frame);
         }
     }
     return 1;

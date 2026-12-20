@@ -192,7 +192,7 @@ struct ALPHABLENDER_INDEX_ENTRY
     dword m_recordId;  // +0x0C (record id)
 };
 
-// Render descriptor submitted through service slot 0x34.
+// Render descriptor submitted through SERVICE::DrawMesh.
 struct ALPHABLENDER_RENDER_INFO
 {
     dword unk_00;                            // +0x00

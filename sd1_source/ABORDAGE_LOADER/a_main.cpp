@@ -98,7 +98,7 @@ dword ABORDAGE_LOADER::Init(void *api)
 
     m_world.api->v62(1, m_ownShipId, 0);
 
-    m_world.service3 = (SERVICE *)m_world.api->v59(m_world.api->v50(), 3);
+    m_world.service3 = (SOUND_API *)m_world.api->v59(m_world.api->v50(), 3);
 
     if (!m_world.service3)
         return 0;
@@ -120,7 +120,7 @@ dword ABORDAGE_LOADER::Init(void *api)
     int nodeSize[2];
     m_world.api->v29(nodeSize);
 
-    m_world.texture = m_world.service->v06(g_toolbarWhiteTexture);
+    m_world.texture = m_world.service->LoadTextureResource((dword)g_toolbarWhiteTexture);
 
     InitFace(&m_world.faces[0], 0x00FFFFFF, 0.0f, 0.0f, 0.0f, 0.5f, 0.0f, 0.0f, 0xFF000000);
     InitFace(&m_world.faces[1], 0x00FFFFFF, (float)m_world.screenW, 0.0f, 0.0f, 0.5f, 0.0f, 0.0f, 0xFF000000);
@@ -323,10 +323,10 @@ dword ABORDAGE_LOADER::Realize(dword, dword eventId)
     if (m_world.api->v73(eventId) != 0)
         return 0;
 
-    m_world.service->v27(0x0F, 0);
-    m_world.service->v27(0x1B, 1);
-    m_world.service->v27(0x13, 1);
-    m_world.service->v27(0x14, 3);
+    m_world.service->SetRenderState(0x0F, 0);
+    m_world.service->SetRenderState(0x1B, 1);
+    m_world.service->SetRenderState(0x13, 1);
+    m_world.service->SetRenderState(0x14, 3);
 
     for (int faceIndex = 0; faceIndex < 5; ++faceIndex)
     {
@@ -334,9 +334,9 @@ dword ABORDAGE_LOADER::Realize(dword, dword eventId)
         m_world.faces[faceIndex].color = (shadeValue << 16) | (shadeValue << 8) | shadeValue;
     }
 
-    m_world.service->v12(&m_world.faces[0], m_world.texture);
-    m_world.service->v12(&m_world.faces[2], m_world.texture);
-    m_world.service->v27(0x1B, 0);
+    m_world.service->DrawProjectedTriangles((dword)&m_world.faces[0], m_world.texture);
+    m_world.service->DrawProjectedTriangles((dword)&m_world.faces[2], m_world.texture);
+    m_world.service->SetRenderState(0x1B, 0);
 
     if (m_world.fadeTimer >= g_fadeTime)
     {

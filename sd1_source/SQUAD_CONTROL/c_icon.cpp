@@ -19,8 +19,8 @@ int ICON_HP::Setup(int texture, RECT rc, RECT texRect, SERVICE *service)
     if (!service)
         return 0;
 
-    m_texNormal = service->v06(g_strIconsShipStatusTf);
-    m_texDisabled = service->v06(g_strIconsShipStatusDisabledTf);
+    m_texNormal = service->LoadTextureResource((dword)g_strIconsShipStatusTf);
+    m_texDisabled = service->LoadTextureResource((dword)g_strIconsShipStatusDisabledTf);
     m_rect = rc;
 
     memset(&m_faces[0], 0, 0xC0);
@@ -168,15 +168,15 @@ void ICON_HP::Realize()
             int tex;
             if (m_state)
             {
-                m_service->v12(&m_faces[0], m_texNormal);
+                m_service->DrawProjectedTriangles((dword)&m_faces[0], m_texNormal);
                 tex = m_texNormal;
             }
             else
             {
-                m_service->v12(&m_faces[0], m_texDisabled);
+                m_service->DrawProjectedTriangles((dword)&m_faces[0], m_texDisabled);
                 tex = m_texDisabled;
             }
-            m_service->v12(&m_faces[3], tex);
+            m_service->DrawProjectedTriangles((dword)&m_faces[3], tex);
         }
     }
     catch (int errorCode)
@@ -252,8 +252,8 @@ void ICON_HP::Update()
         m_faces[8].a = du + bar->m_value;
         m_faces[9].a = du + bar->m_value;
         m_faces[11].a = du + bar->m_value;
-        m_service->v12(&m_faces[6], m_texNormal);
-        m_service->v12(&m_faces[9], m_texNormal);
+        m_service->DrawProjectedTriangles((dword)&m_faces[6], m_texNormal);
+        m_service->DrawProjectedTriangles((dword)&m_faces[9], m_texNormal);
     }
 }
 

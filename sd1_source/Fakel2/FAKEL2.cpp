@@ -66,13 +66,13 @@ dword FAKEL2::Init(void *api)
     if (!m_renderService)
         return 0;
 
-    m_effectService = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 3);
+    m_effectService = (SOUND_API *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 3);
     if (!m_effectService)
         return 0;
 
     m_flags = 0x19;
 
-    m_texture = (long)m_renderService->v06("fire1.tf");
+    m_texture = (long)m_renderService->LoadTextureResource((dword) "fire1.tf");
     if (m_texture <= 0)
         return 0;
 
@@ -116,16 +116,17 @@ dword FAKEL2::Realize(dword, dword)
     pos.z = m_pos.z;
 
     if (m_fireHandle >= 0)
-        m_effectService->v02(m_fireHandle, 0, pos.f);
+        m_effectService->SetSoundParam(m_fireHandle, 0, (dword)pos.f);
 
-    m_renderService->v27(0x0F, 0);
-    m_renderService->v27(0x1B, 1);
-    m_renderService->v27(0x13, 0x0A);
-    m_renderService->v27(0x14, 2);
-    m_renderService->v27(0x0E, 0);
-    m_renderService->v11(pos.x, pos.y, pos.z, 0.25f, m_texture, 1.0f, 4, 4, m_frame);
-    m_renderService->v27(0x0E, 1);
-    m_renderService->v27(0x1B, 0);
+    m_renderService->SetRenderState(0x0F, 0);
+    m_renderService->SetRenderState(0x1B, 1);
+    m_renderService->SetRenderState(0x13, 0x0A);
+    m_renderService->SetRenderState(0x14, 2);
+    m_renderService->SetRenderState(0x0E, 0);
+    m_renderService->DrawGridSprite(pos.x, reinterpret_cast<dword &>(pos.y), pos.z, 0.25f, m_texture, 1.0f, 4, 4,
+                                    m_frame);
+    m_renderService->SetRenderState(0x0E, 1);
+    m_renderService->SetRenderState(0x1B, 0);
     return 1;
 }
 
@@ -150,12 +151,13 @@ dword FAKEL2::ProcessMessage(LPBYTE pData)
         unk_170 = 0.25f;
         unk_174 = 0.25f;
         m_target = (FAKEL2_TARGET *)((VAPI *)m_api)->v40(((MESSAGE_CURSOR *)pData)->payload.word.word0);
-        frameCount = m_renderService->v20(m_target->m_texture);
+        frameCount = m_renderService->GetFrameCount(m_target->m_texture);
 
         bool found = false;
         for (i = 0; i < frameCount; ++i)
         {
-            frame = (FAKEL2_FRAME *)m_renderService->v21(&m_scale, &frameAux, m_target->m_texture, i);
+            frame =
+                (FAKEL2_FRAME *)m_renderService->GetTrack((dword)&m_scale, (dword)&frameAux, m_target->m_texture, i);
 
             if (!strcmp(frame->name, "fkl"))
             {
@@ -174,10 +176,10 @@ dword FAKEL2::ProcessMessage(LPBYTE pData)
 
             pos = FAKEL2_VEC3(m_pos.x, m_pos.y, m_pos.z);
 
-            m_spawnHandle = m_renderService->v38();
+            m_spawnHandle = m_renderService->AddLight();
             if (m_spawnHandle >= 0)
             {
-                m_node = (FAKEL2_NODE *)m_renderService->v40(m_spawnHandle);
+                m_node = (FAKEL2_NODE *)m_renderService->GetLight(m_spawnHandle);
                 m_node->m_kind = 2;
                 m_node->m_pos = pos;
                 m_node->m_exponent = 2.0f;
@@ -193,7 +195,7 @@ dword FAKEL2::ProcessMessage(LPBYTE pData)
     m_angle.x = 0.0f;
     m_angle.z = 0.0f;
     m_angle.y = 1.0f;
-    m_fireHandle = m_effectService->v01("fire_fkl", pos.f, 1);
+    m_fireHandle = m_effectService->PlaySoundByName("fire_fkl", (dword)pos.f, 1);
     m_alive = 1;
     return 1;
 }

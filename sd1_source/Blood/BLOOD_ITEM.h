@@ -12,7 +12,7 @@
 
 #pragma pack(pop)
 
-// One frame of the model SERVICE::v21 returns: name at +0x24 and the 4x4
+// One frame of the model SERVICE::GetTrack returns: name at +0x24 and the 4x4
 // affine matrix (15 stored floats, row stride 4) at +0x54.
 struct BLOOD_FRAME
 {

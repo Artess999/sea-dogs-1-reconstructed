@@ -148,7 +148,7 @@ public:
     long m_effectTexture;     // +0x160 trail/shrapnel/cloud texture
     long m_spriteTexture;     // +0x164 base sprite texture
     byte m_drawSprite;        // +0x168 draw the base sprite
-    byte m_drawKnippel;       // +0x169 call SERVICE::v26(m_id)
+    byte m_drawKnippel;       // +0x169 call SERVICE::RenderCoreItem(m_id)
     byte m_drawCloud;         // +0x16A draw the four cloud records
     byte m_drawTrail;         // +0x16B draw the trail and advance it
     dword m_projectileKind;   // +0x16C projectile kind 0..3 (or 0xBABA raw)

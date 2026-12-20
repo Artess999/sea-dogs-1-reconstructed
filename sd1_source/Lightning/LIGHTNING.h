@@ -7,6 +7,7 @@
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
+#include "sound_api.h"
 
 // Lightning.dll: procedural lightning/strike entity. The object is 0xC7AC
 // bytes: the standard 0x158 base, the view/api/service pointers, the storm
@@ -51,7 +52,7 @@ struct LIGHTNING_TRIANGLE
     long texture;   // +0x0C
 };
 
-// Descriptor passed to SERVICE::v13 (+0xC780 in the object).
+// Descriptor passed to SERVICE::DrawMesh (+0xC780 in the object).
 struct LIGHTNING_MESH
 {
     dword unk_00;                     // +0x00
@@ -65,7 +66,7 @@ struct LIGHTNING_MESH
 
 // Screen-space triangle vertex used by the flash pass (32 bytes).
 
-// Sprite/quad record SERVICE::v40 returns and the draw pass fills.
+// Sprite/quad record SERVICE::GetLight returns and the draw pass fills.
 struct LIGHTNING_QUAD
 {
     char pad_00[0x08];  // +0x00 .. +0x07
@@ -145,7 +146,7 @@ public:
     LIGHTNING_VIEW *m_view;               // +0xC79C
     VAPI *m_api;                          // +0xC7A0
     SERVICE *m_service;                   // +0xC7A4
-    SERVICE *m_sound;                     // +0xC7A8
+    SOUND_API *m_sound;                   // +0xC7A8
 };
 
 #endif

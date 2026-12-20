@@ -177,7 +177,8 @@ dword EXP_PIECE::Execute(dword delta)
 
     float probe;
     float out[6];
-    float frac = m_service->v32(oldPos.f, pos.f, &probe, &probe, &probe, out, 0x18, info);
+    float frac = m_service->TraceModel((dword)oldPos.f, (dword)pos.f, (dword)&probe, (dword)&probe, (dword)&probe,
+                                       (dword)out, 0x18, (dword)info);
     float fraction = frac;
 
     if (frac <= 1.0f)

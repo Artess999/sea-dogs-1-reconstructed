@@ -101,7 +101,7 @@ dword DEMOLOGIC::Init(void *api)
 {
     m_api = (VAPI *)api;
     m_renderService = (SERVICE *)m_api->v59(m_api->v50(), 2);
-    m_renderService->v15(0.05f);
+    m_renderService->SetGamma(0.05f);
 
     m_api->v62(1, m_id, 0);
     unk_0C = 1;
@@ -353,7 +353,9 @@ dword DEMOLOGIC::Load(const char *name)
 
                         model->flags |= 0x402;
                         model->texture = handle;
-                        model->meshRadius = (float)m_renderService->v19(handle, model->boundsB, model->boundsA);
+                        model->meshRadius = (float)m_renderService->GetBounds(reinterpret_cast<const float &>(handle),
+                                                                              PointerBitsToFloat(model->boundsB),
+                                                                              PointerBitsToFloat(model->boundsA));
                         model->unk_128[0] = 0;
                         model->unk_128[1] = 0;
                         model->unk_128[2] = 0;

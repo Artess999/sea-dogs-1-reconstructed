@@ -67,7 +67,7 @@ dword FAKEL::Init(void *api)
         return 0;
 
     m_flags = 0x11;
-    m_texture = m_service->v06("fire1.tf");
+    m_texture = m_service->LoadTextureResource((dword) "fire1.tf");
     if (m_texture == -1)
         return 0;
 
@@ -97,14 +97,15 @@ dword FAKEL::Realize(dword, dword)
     pos.y = m_pos.y + m_verticalOffset;
     pos.z = m_pos.z;
 
-    m_service->v27(0x0F, 0);
-    m_service->v27(0x1B, 1);
-    m_service->v27(0x13, 0x0A);
-    m_service->v27(0x14, 2);
-    m_service->v27(0x0E, 0);
-    m_service->v11(pos.x, pos.y, pos.z, 0.2f, (dword)m_texture, 1.0f, 4, 4, (dword)m_frame);
-    m_service->v27(0x0E, 1);
-    m_service->v27(0x1B, 0);
+    m_service->SetRenderState(0x0F, 0);
+    m_service->SetRenderState(0x1B, 1);
+    m_service->SetRenderState(0x13, 0x0A);
+    m_service->SetRenderState(0x14, 2);
+    m_service->SetRenderState(0x0E, 0);
+    m_service->DrawGridSprite(pos.x, reinterpret_cast<dword &>(pos.y), pos.z, 0.2f, (dword)m_texture, 1.0f, 4, 4,
+                              (dword)m_frame);
+    m_service->SetRenderState(0x0E, 1);
+    m_service->SetRenderState(0x1B, 0);
     return 1;
 }
 

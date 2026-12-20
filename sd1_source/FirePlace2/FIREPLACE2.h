@@ -8,6 +8,7 @@
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
+#include "sound_api.h"
 
 // Typed cursor over the type 0x0D / 0x0E payloads starting at message->reserved.
 union FIREPLACE2_MESSAGE_CURSOR
@@ -99,7 +100,7 @@ public:
     RENDER_NODE_UNION *m_node;  // +0x194 node pointer
     VAPI *m_api;               // +0x198
     SERVICE *m_renderer;       // +0x19C context 2
-    SERVICE *m_service2;       // +0x1A0 context 3
+    SOUND_API *m_service2;     // +0x1A0 context 3
 };
 
 #endif

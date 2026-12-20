@@ -18,7 +18,7 @@ struct SHELF_MESSAGE_0D
 // shelf.dll: procedural sea-shelf terrain mesh entity. The 0xD0-byte object
 // owns a 256x256 height texture, a 17x17 vertex grid plus four boundary
 // skirts (357 vertices, 640 triangles) and the mesh descriptor submitted to
-// the renderer through SERVICE::v13.
+// the renderer through SERVICE::DrawMesh.
 // the yaw used by the distant billboard plane at +0x28.
 struct SHELF_VIEW
 {
@@ -70,7 +70,7 @@ struct SHELF_TRIANGLE
     long texture;  // +0x0C
 };
 
-// Mesh descriptor passed to SERVICE::v13 (at +0xB4 in the object).
+// Mesh descriptor passed to SERVICE::DrawMesh (at +0xB4 in the object).
 struct SHELF_MESH
 {
     dword mode;                 // +0x00
@@ -82,7 +82,7 @@ struct SHELF_MESH
     int unk_18;                 // +0x18
 };
 
-// One vertex of the 32-byte face record SERVICE::v10 draws. The u field at
+// One vertex of the 32-byte face record SERVICE::DrawClippedPolygon draws. The u field at
 // +0x0C is deliberately not written by this module.
 extern byte *g_height;
 

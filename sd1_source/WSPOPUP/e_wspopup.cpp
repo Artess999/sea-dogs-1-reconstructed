@@ -98,7 +98,7 @@ dword WSPOPUP::Init(void *api)
     long screenSize[2];
     m_api->v29(screenSize);
 
-    m_panelTexture = (long)m_service->v06(g_panelTexture);
+    m_panelTexture = (long)m_service->LoadTextureResource((dword)g_panelTexture);
 
     m_panelRect.left = 0;
     m_panelRect.top = 0;
@@ -144,9 +144,9 @@ void WSPOPUP::Draw()
     RECT panelRect = m_panelRect;
     OffsetRect(&panelRect, 0, (long)m_scrollY);
 
-    m_service->v27(0x17, 8);
+    m_service->SetRenderState(0x17, 8);
     m_panel.SetRect(&panelRect);
-    m_service->v27(0x17, 7);
+    m_service->SetRenderState(0x17, 7);
 
     m_api->v88((dword)m_font);
     m_api->v22(&cameraView->left);

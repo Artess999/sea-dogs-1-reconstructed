@@ -55,7 +55,7 @@ struct FIRE_CANDLE2_FRAME
     char name[4];          // +0x24
 };
 
-// The object SERVICE::v40 returns: the position at +0x0C, the scale vector at
+// The object SERVICE::GetLight returns: the position at +0x0C, the scale vector at
 // +0x24 and two floats at +0x30/+0x34.
 struct FIRE_CANDLE2_OBJ
 {

@@ -14,7 +14,7 @@ __declspec(dllexport) Entity *CreateEntity()
 LIGHTNING::~LIGHTNING()
 {
     if (m_handle >= 0)
-        m_service->v39((dword)m_handle);
+        m_service->RemoveLight((dword)m_handle);
 }
 
 dword LIGHTNING::Init(void *api)
@@ -31,12 +31,12 @@ dword LIGHTNING::Init(void *api)
     if (!m_view)
         return 0;
 
-    m_sound = (SERVICE *)m_api->v59(m_api->v50(), 3);
+    m_sound = (SOUND_API *)m_api->v59(m_api->v50(), 3);
     if (!m_sound)
         return 0;
 
     m_flags = 9;
-    m_texture = (long)m_service->v06((char *)"lightning.tf");
+    m_texture = (long)m_service->LoadTextureResource((dword) "lightning.tf");
     if (m_texture <= 0)
         return 0;
 
@@ -99,7 +99,7 @@ dword LIGHTNING::Realize(dword delta, dword)
         m_timer += delta;
         if (m_timer >= (dword)rand() * 3000 / 32767 + 5000)
         {
-            m_sound->v01((char *)"thunder", (float *)0, 0);
+            m_sound->PlaySoundByName("thunder", 0, 0);
             m_quadVisible = 0;
             m_thunder = 0;
             m_active = 0;
@@ -128,7 +128,7 @@ dword LIGHTNING::Realize(dword delta, dword)
             if (m_life <= 0)
             {
                 if (m_handle >= 0)
-                    m_service->v39((dword)m_handle);
+                    m_service->RemoveLight((dword)m_handle);
                 m_handle = -1;
                 m_thunder = 1;
             }
@@ -139,11 +139,11 @@ dword LIGHTNING::Realize(dword delta, dword)
     m_mesh.m_vertexCount = m_progress * 8;
 
     if (m_handle == -1)
-        m_handle = m_service->v38();
+        m_handle = m_service->AddLight();
 
     if (m_handle >= 0 && !m_quadVisible)
     {
-        LIGHTNING_QUAD *quad = (LIGHTNING_QUAD *)m_service->v40((dword)m_handle);
+        LIGHTNING_QUAD *quad = (LIGHTNING_QUAD *)m_service->GetLight((dword)m_handle);
         quad->unk_08 = 2;
         quad->m_exponent = 0;
         quad->m_scale = 3.0f;
@@ -156,12 +156,12 @@ dword LIGHTNING::Realize(dword delta, dword)
         m_quadVisible = 1;
     }
 
-    m_service->v35(m_matrix);
-    m_service->v27(0x0E, 0);
-    m_service->v27(0x0F, 0);
-    m_service->v27(0x1B, 0);
-    m_service->v13(&m_mesh);
-    m_service->v27(0x0E, 1);
+    m_service->ApplyTransform((dword)m_matrix);
+    m_service->SetRenderState(0x0E, 0);
+    m_service->SetRenderState(0x0F, 0);
+    m_service->SetRenderState(0x1B, 0);
+    m_service->DrawMesh((dword)&m_mesh);
+    m_service->SetRenderState(0x0E, 1);
     return 0;
 }
 
@@ -337,10 +337,10 @@ void LIGHTNING::AddSegment(VEC3 start, VEC3 end)
 dword LIGHTNING::DrawThunder(dword mode)
 {
 
-    m_service->v27(0x0F, 0);
-    m_service->v27(0x1B, 1);
-    m_service->v27(0x13, 2);
-    m_service->v27(0x14, 2);
+    m_service->SetRenderState(0x0F, 0);
+    m_service->SetRenderState(0x1B, 1);
+    m_service->SetRenderState(0x13, 2);
+    m_service->SetRenderState(0x14, 2);
 
     D3D_TLVERTEX firstTriangle[3];
     D3D_TLVERTEX secondTriangle[3];
@@ -372,7 +372,7 @@ dword LIGHTNING::DrawThunder(dword mode)
     firstTriangle[2].u = 1.0f;
     firstTriangle[2].v = 1.0f;
 
-    m_service->v12(firstTriangle, (dword)m_texture);
+    m_service->DrawProjectedTriangles((dword)firstTriangle, (dword)m_texture);
 
     secondTriangle[0].x = (float)m_view->m_screenRight;
     secondTriangle[0].y = (float)m_view->m_screenBottom;
@@ -401,8 +401,9 @@ dword LIGHTNING::DrawThunder(dword mode)
     secondTriangle[2].u = 0.0f;
     secondTriangle[2].v = 0.0f;
 
-    m_service->v12(secondTriangle, (dword)m_texture);
+    m_service->DrawProjectedTriangles((dword)secondTriangle, (dword)m_texture);
 
-    m_service->v27(0x0E, 1);
-    return m_service->v27(0x1B, 0);
+    m_service->SetRenderState(0x0E, 1);
+    m_service->SetRenderState(0x1B, 0);
+    return 0;
 }

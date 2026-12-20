@@ -80,7 +80,7 @@ FAKELS_GROUP::~FAKELS_GROUP()
     for (long i = 0; i < 64; ++i)
     {
         if (m_handles[i] >= 0)
-            m_renderer->v39(m_handles[i]);
+            m_renderer->RemoveLight(m_handles[i]);
     }
 }
 
@@ -125,15 +125,15 @@ dword FAKELS_GROUP::ProcessMessage(LPBYTE pData)
         m_model = tail->model;
         m_verticalOffset = tail->m_verticalOffset;
 
-        m_texture = m_renderer->v06(textureName);
+        m_texture = m_renderer->LoadTextureResource((dword)textureName);
         if (m_texture < 0)
             return 0;
 
-        frameCount = m_renderer->v20(m_model);
+        frameCount = m_renderer->GetFrameCount(m_model);
         FGROUP_FRAME *frame;
         for (long i = 0; i < frameCount; ++i)
         {
-            frame = (FGROUP_FRAME *)m_renderer->v21(&frameScale, &frameAux, m_model, i);
+            frame = (FGROUP_FRAME *)m_renderer->GetTrack((dword)&frameScale, (dword)&frameAux, m_model, i);
             if (strncmp(frame->name, tag, 3) != 0)
                 continue;
 
@@ -172,10 +172,10 @@ dword FAKELS_GROUP::ProcessMessage(LPBYTE pData)
                 m_animated = 1;
             }
 
-            m_handles[m_pointCount] = m_renderer->v38();
+            m_handles[m_pointCount] = m_renderer->AddLight();
             if (m_handles[m_pointCount] >= 0)
             {
-                FGROUP_NODE *node = (FGROUP_NODE *)m_renderer->v40(m_handles[m_pointCount]);
+                FGROUP_NODE *node = (FGROUP_NODE *)m_renderer->GetLight(m_handles[m_pointCount]);
 
                 node->pos = m_points[m_pointCount];
                 node->m_exponent = unkA;
@@ -215,8 +215,8 @@ dword FAKELS_GROUP::Execute(dword delta)
         {
             if (m_pointFrames[i])
             {
-                FGROUP_FRAME *frame =
-                    (FGROUP_FRAME *)m_renderer->v21(&frameScale, &frameAux, m_model, m_pointFrames[i]);
+                FGROUP_FRAME *frame = (FGROUP_FRAME *)m_renderer->GetTrack((dword)&frameScale, (dword)&frameAux,
+                                                                           m_model, m_pointFrames[i]);
                 float *matrix = frame->matrix;
                 float *scale = frameScale;
                 FGROUP_POINT pt;
@@ -239,7 +239,7 @@ dword FAKELS_GROUP::Execute(dword delta)
 
                 m_points[i] = pt;
 
-                FGROUP_NODE *node = (FGROUP_NODE *)m_renderer->v40(m_handles[i]);
+                FGROUP_NODE *node = (FGROUP_NODE *)m_renderer->GetLight(m_handles[i]);
                 node->pos = m_points[i];
             }
         }
@@ -255,18 +255,19 @@ dword FAKELS_GROUP::Realize(dword, dword)
     if (!m_points)
         return 0;
 
-    m_renderer->v27(0x0F, 0);
-    m_renderer->v27(0x1B, 1);
-    m_renderer->v27(0x13, 0x0A);
-    m_renderer->v27(0x14, 2);
-    m_renderer->v27(0x0E, 0);
+    m_renderer->SetRenderState(0x0F, 0);
+    m_renderer->SetRenderState(0x1B, 1);
+    m_renderer->SetRenderState(0x13, 0x0A);
+    m_renderer->SetRenderState(0x14, 2);
+    m_renderer->SetRenderState(0x0E, 0);
 
     for (long i = 0; i < m_pointCount; ++i)
     {
-        m_renderer->v11(m_points[i].x, m_points[i].y, m_points[i].z, m_verticalOffset, m_texture, 1.0f, 4, 4, m_frame);
+        m_renderer->DrawGridSprite(m_points[i].x, reinterpret_cast<dword &>(m_points[i].y), m_points[i].z,
+                                   m_verticalOffset, m_texture, 1.0f, 4, 4, m_frame);
     }
 
-    m_renderer->v27(0x0E, 1);
-    m_renderer->v27(0x1B, 0);
+    m_renderer->SetRenderState(0x0E, 1);
+    m_renderer->SetRenderState(0x1B, 0);
     return 1;
 }

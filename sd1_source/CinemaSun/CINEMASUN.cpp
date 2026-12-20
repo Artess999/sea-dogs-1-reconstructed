@@ -79,16 +79,17 @@ dword CINEMASUN::Realize(dword, dword)
     if (!m_active)
         return 0;
 
-    m_renderer->v27(0x13, 0x0A);
-    m_renderer->v27(0x14, 2);
-    m_renderer->v27(0x1B, 1);
+    m_renderer->SetRenderState(0x13, 0x0A);
+    m_renderer->SetRenderState(0x14, 2);
+    m_renderer->SetRenderState(0x1B, 1);
 
     long selectedTexture = m_dayFlag ? m_textureSun : m_textureMoon;
-    m_renderer->v11(m_sunX, m_sunY, m_sunZ, m_sunSize, (dword)selectedTexture, 0.0f, 1, 1, 0);
+    m_renderer->DrawGridSprite(m_sunX, reinterpret_cast<dword &>(m_sunY), m_sunZ, m_sunSize, (dword)selectedTexture,
+                               0.0f, 1, 1, 0);
 
-    m_renderer->v27(0x13, 2);
-    m_renderer->v27(0x14, 1);
-    m_renderer->v27(0x1B, 0);
+    m_renderer->SetRenderState(0x13, 2);
+    m_renderer->SetRenderState(0x14, 1);
+    m_renderer->SetRenderState(0x1B, 0);
     return 1;
 }
 
@@ -238,14 +239,14 @@ void CINEMASUN::Apply()
                                sunDirection.y, sunDirection.z, m_current.m_skyBrightArea);
     }
 
-    m_textureSun = (long)m_renderer->v06(m_current.m_textureSun);
-    m_textureMoon = (long)m_renderer->v06(m_current.m_textureMoon);
+    m_textureSun = (long)m_renderer->LoadTextureResource((dword)m_current.m_textureSun);
+    m_textureMoon = (long)m_renderer->LoadTextureResource((dword)m_current.m_textureMoon);
 
     long skyHandle = (long)m_api->v42(g_skyAgain, 0);
     CINEMASUN_SKY *sky = (CINEMASUN_SKY *)m_api->v40(skyHandle);
     if (sky)
     {
-        long skyTexture = (long)m_renderer->v06(m_current.m_textureSky);
+        long skyTexture = (long)m_renderer->LoadTextureResource((dword)m_current.m_textureSky);
         if (skyTexture >= 0)
             sky->m_texture = skyTexture;
     }
@@ -254,7 +255,7 @@ void CINEMASUN::Apply()
     SEA_SURFACE_API *sea = (SEA_SURFACE_API *)m_api->v40(seaHandle);
     if (sea)
     {
-        long seaTexture = (long)m_renderer->v06(m_current.m_textureSea);
+        long seaTexture = (long)m_renderer->LoadTextureResource((dword)m_current.m_textureSea);
         if (seaTexture >= 0)
             sea->s12((dword)seaTexture);
     }

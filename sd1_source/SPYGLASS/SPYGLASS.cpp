@@ -96,7 +96,7 @@ dword SPYGLASS::Init(void *api)
 
     BuildOcean(centerX, centerY, radius);
 
-    m_oceanTexture = m_service->v06("opocean2.tf");
+    m_oceanTexture = m_service->LoadTextureResource((dword) "opocean2.tf");
 
     m_viewId = m_api->v68(&desc);
     m_api->v72(m_viewId, 0);
@@ -121,28 +121,28 @@ dword SPYGLASS::Realize(dword, dword viewIndex)
     {
         m_api->v75(viewId);
         m_flags |= 0x10;
-        m_service->v37(m_id);
+        m_service->UpdateEntityTransform(m_id);
         return 0;
     }
 
     m_flags &= ~0x10;
 
-    m_service->v27(0x1B, 1);
-    m_service->v27(0x13, 1);
-    m_service->v27(0x14, 2);
-    m_service->v27(0x0E, 1);
-    m_service->v27(0x17, 8);
-    m_service->v12(&m_screenFaces[0], 1);
-    m_service->v12(&m_screenFaces[3], 2);
-    m_service->v27(0x17, 7);
-    m_service->v27(0x1B, 1);
-    m_service->v27(0x13, 2);
-    m_service->v27(0x14, 2);
+    m_service->SetRenderState(0x1B, 1);
+    m_service->SetRenderState(0x13, 1);
+    m_service->SetRenderState(0x14, 2);
+    m_service->SetRenderState(0x0E, 1);
+    m_service->SetRenderState(0x17, 8);
+    m_service->DrawProjectedTriangles((dword)&m_screenFaces[0], 1);
+    m_service->DrawProjectedTriangles((dword)&m_screenFaces[3], 2);
+    m_service->SetRenderState(0x17, 7);
+    m_service->SetRenderState(0x1B, 1);
+    m_service->SetRenderState(0x13, 2);
+    m_service->SetRenderState(0x14, 2);
 
     for (int i = 0; i < 32; i++)
-        m_service->v12(&m_ocean[i][0], m_oceanTexture);
+        m_service->DrawProjectedTriangles((dword)&m_ocean[i][0], m_oceanTexture);
 
-    m_service->v27(0x1B, 0);
+    m_service->SetRenderState(0x1B, 0);
     return 0;
 }
 
@@ -202,7 +202,7 @@ dword SPYGLASS::ProcessMessage(dword msg, dword wparam, dword lparam)
 
             if (m_active)
             {
-                m_service->v37(m_id);
+                m_service->UpdateEntityTransform(m_id);
                 m_skipFrame = 1;
                 m_zoom = m_maxZoom;
                 (VAPI_EVENT_OF(m_api))(m_api, 0x14, m_cameraId, m_id, "f", m_zoom * 0.002f);

@@ -20,7 +20,7 @@ int SQC_SHIP_INFO::Init(VAPI *api, SERVICE *service)
     if (!service)
         return 0;
 
-    m_texture = service->v06(g_strIconsShipInfoTf);
+    m_texture = service->LoadTextureResource((dword)g_strIconsShipInfoTf);
     RECT rc = {0, 0, 320, 50};
     RECT srcRect = {0, 0, 256, 50};
     RECT texRect = {0, 0, 256, 256};

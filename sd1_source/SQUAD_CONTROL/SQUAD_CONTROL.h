@@ -12,6 +12,7 @@
 #include "entity.h"
 #include "message.h"
 #include "service.h"
+#include "sound_api.h"
 #include "vapi.h"
 
 // ---------------------------------------------------------------------------
@@ -414,7 +415,7 @@ public:
     VAPI *m_api;                        // +0x084
     SQC_DISPATCH *m_dispatch;           // +0x088
     SERVICE *m_service2;                // +0x08C
-    SERVICE *m_service3;                // +0x090
+    SOUND_API *m_service3;              // +0x090
     int m_shipCount;                    // +0x094
     SQC_ENTRY m_entries[256];           // +0x098 .. +0x65897
     int m_uiMode;                       // +0x65898 1=normal 3=select ship 4=select action 5=select command

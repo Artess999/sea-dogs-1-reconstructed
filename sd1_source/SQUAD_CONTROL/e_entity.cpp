@@ -27,7 +27,7 @@ dword SQUAD_CONTROL::Init(void *apiPtr)
         m_service2 = (SERVICE *)m_api->v59(m_api->v50(), 2);
         if (!m_service2)
             return 0;
-        m_service3 = (SERVICE *)m_api->v59(m_api->v50(), 3);
+        m_service3 = (SOUND_API *)m_api->v59(m_api->v50(), 3);
         if (!m_service3)
             return 0;
         m_flags |= 1;
@@ -74,7 +74,7 @@ dword SQUAD_CONTROL::Init(void *apiPtr)
         srcRect.top = 0;
         srcRect.right = 64;
         srcRect.bottom = 50;
-        int tex = m_service2->v06(g_strIconsTimeActiveTf);
+        int tex = m_service2->LoadTextureResource((dword)g_strIconsTimeActiveTf);
         m_quadTime.SetupEx(tex, rc, m_service2, texRect, srcRect);
 
         rc.left = 0;
@@ -221,7 +221,7 @@ dword SQUAD_CONTROL::Execute(dword DeltaTime)
             imageSourceRegion.top = 0;
             imageSourceRegion.right = 64;
             imageSourceRegion.bottom = 20;
-            int tex = m_service2->v06(g_strIconsShipStatusTf_2);
+            int tex = m_service2->LoadTextureResource((dword)g_strIconsShipStatusTf_2);
             m_entries[idx].m_icon.SetupEx(m_entries[idx].m_ship, tex, targetRect, m_service2, imageRegion,
                                           imageSourceRegion);
 
@@ -441,7 +441,7 @@ dword SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                                                                g_strAbordageLoader_3);
                                         (VAPI_EVENT_OF(m_api))(m_api, 14, 3, 0, g_strFormatLl_3, ship->m_id,
                                                                target ? target->m_id : 0);
-                                        m_service3->v01(g_strGotoBoard_2, 0, 0);
+                                        m_service3->PlaySoundByName(g_strGotoBoard_2, 0, 0);
                                         break;
                                     }
                                     case 3:
@@ -498,7 +498,7 @@ dword SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                                                        g_strAbordageLoader);
                                 (VAPI_EVENT_OF(m_api))(m_api, 14, 3, 0, g_strFormatLl_2, ship->m_id,
                                                        target ? target->m_id : 0);
-                                m_service3->v01(g_strGotoBoard, 0, 0);
+                                m_service3->PlaySoundByName(g_strGotoBoard, 0, 0);
                             }
                             else if ((flags & 2) && (flags & 0x40))
                             {
@@ -622,11 +622,11 @@ dword SQUAD_CONTROL::Realize(dword DeltaTime, dword viewport_code)
         stateSettings[3] = 1;
         for (i = 0; i < 4; ++i)
         {
-            stateHistory[i + 4] = (int)m_service2->v28(renderStateIndices[i], (dword *)&stateHistory[i]);
-            m_service2->v27(renderStateIndices[i], stateSettings[i]);
+            stateHistory[i + 4] = (int)m_service2->GetRenderState(renderStateIndices[i], (dword)&stateHistory[i]);
+            m_service2->SetRenderState(renderStateIndices[i], stateSettings[i]);
         }
-        m_service2->v27(23, 8);
-        m_service2->v27(27, 0);
+        m_service2->SetRenderState(23, 8);
+        m_service2->SetRenderState(27, 0);
 
         player = m_playerShip;
         flags = player->m_stateFlags;
@@ -850,7 +850,7 @@ dword SQUAD_CONTROL::Realize(dword DeltaTime, dword viewport_code)
         for (i = 0; i < 4; ++i)
         {
             if (!stateHistory[i + 4])
-                m_service2->v27(renderStateIndices[i], stateHistory[i]);
+                m_service2->SetRenderState(renderStateIndices[i], stateHistory[i]);
         }
     }
     catch (int errorCode)

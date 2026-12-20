@@ -44,12 +44,12 @@ dword MESSAGE_TERMINAL::Init(void *api)
 
         g_keytable = (MT_KEYTABLE *)VAPI_EVENT_OF(m_event)(m_event, 0xBD4, 3, 0, 0);
 
-        m_renderService = ((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 2);
+        m_renderService = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 2);
 
         if (!m_renderService)
             return 0;
 
-        m_secondaryService = ((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 3);
+        m_secondaryService = (SOUND_API *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 3);
 
         if (!m_secondaryService)
             return 0;
@@ -64,7 +64,7 @@ dword MESSAGE_TERMINAL::Init(void *api)
         long size[2];
         ((VAPI *)m_api)->v29(size);
 
-        dword texture = ((SERVICE *)m_renderService)->v06("icons\\message_terminal.tf");
+        dword texture = m_renderService->LoadTextureResource((dword) "icons\\message_terminal.tf");
 
         RECT rc = {0, 0, 0x100, 0x32};
         OffsetRect(&rc, 5, 5);
@@ -75,10 +75,10 @@ dword MESSAGE_TERMINAL::Init(void *api)
             RECT uvA = {0, 1, 0x100, 0x40};
             RECT uvB = {0, 1, 0x100, 0x34};
 
-            m_panel0.SetupTextured((long)texture, rc, (SERVICE *)m_renderService, uvA, uvB);
+            m_panel0.SetupTextured((long)texture, rc, m_renderService, uvA, uvB);
         }
 
-        texture = ((SERVICE *)m_renderService)->v06("icons\\message_terminal_ext.tf");
+        texture = m_renderService->LoadTextureResource((dword) "icons\\message_terminal_ext.tf");
 
         rc.left = 0;
         rc.top = 0;
@@ -92,7 +92,7 @@ dword MESSAGE_TERMINAL::Init(void *api)
             RECT uvA = {0, 1, 0x80, 0x40};
             RECT uvB = {0, 1, 0x80, 0x34};
 
-            m_panel1.SetupTextured((long)texture, rc, (SERVICE *)m_renderService, uvA, uvB);
+            m_panel1.SetupTextured((long)texture, rc, m_renderService, uvA, uvB);
         }
 
         m_font = (long)((VAPI *)api)->v87("arial", 0x0A, 2);
@@ -110,22 +110,22 @@ dword MESSAGE_TERMINAL::Init(void *api)
         rc.bottom = 0x32;
         OffsetRect(&rc, 5, 5);
 
-        texture = ((SERVICE *)m_renderService)->v06("icons\\time_a.tf");
+        texture = m_renderService->LoadTextureResource((dword) "icons\\time_a.tf");
 
         {
             RECT uvA = {0, 0, 0x40, 0x40};
             RECT uvB = {0, 0, 0x40, 0x33};
 
-            m_panel2.SetupTextured((long)texture, rc, (SERVICE *)m_renderService, uvA, uvB);
+            m_panel2.SetupTextured((long)texture, rc, m_renderService, uvA, uvB);
         }
 
-        texture = ((SERVICE *)m_renderService)->v06("icons\\uskorenie_frame1.tf");
+        texture = m_renderService->LoadTextureResource((dword) "icons\\uskorenie_frame1.tf");
 
         {
             RECT uvA = {0, 0, 0x40, 0x40};
             RECT uvB = {0, 0, 0x40, 0x34};
 
-            m_panel3.SetupTextured((long)texture, rc, (SERVICE *)m_renderService, uvA, uvB);
+            m_panel3.SetupTextured((long)texture, rc, m_renderService, uvA, uvB);
         }
 
         return 1;
@@ -174,11 +174,11 @@ dword MESSAGE_TERMINAL::Realize(dword DeltaTime, dword viewport_code)
 
         for (int i = 0; i < 4; ++i)
         {
-            state[i] = (long)((SERVICE *)m_renderService)->v28(ids[i], (dword *)&old[i]);
-            ((SERVICE *)m_renderService)->v27(ids[i], flags[i]);
+            state[i] = (long)m_renderService->GetRenderState(ids[i], (dword)&old[i]);
+            m_renderService->SetRenderState(ids[i], flags[i]);
         }
 
-        ((SERVICE *)m_renderService)->v27(0x17, 8);
+        m_renderService->SetRenderState(0x17, 8);
 
         long shift = 0;
 
@@ -271,7 +271,7 @@ dword MESSAGE_TERMINAL::Realize(dword DeltaTime, dword viewport_code)
         for (long k = 0; k < 4; ++k)
         {
             if (!state[k])
-                ((SERVICE *)m_renderService)->v27(ids[k], old[k]);
+                m_renderService->SetRenderState(ids[k], old[k]);
         }
 
         return 0;

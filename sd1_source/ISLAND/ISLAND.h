@@ -9,6 +9,7 @@
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
+#include "sound_api.h"
 
 class ISLAND_FORT_TIME;
 class ISLAND_FORT_DATA;
@@ -340,7 +341,7 @@ public:
 
     VAPI *m_api;                   // +0x158
     SERVICE *m_service2;           // +0x15C
-    SERVICE *m_service3;           // +0x160
+    SOUND_API *m_service3;         // +0x160
     dword unk_164;                 // +0x164
     long m_islandId;               // +0x168
     ISLAND_PATH *m_path;           // +0x16C

@@ -115,7 +115,7 @@ struct DAMAGE_SEGMENT
     int m_vertexCount;  // +0x0C
 };
 
-// Object returned by service slot 0x74; its +0x04 field is the ramp table.
+// Object returned by SERVICE::GetLayerData; its +0x04 field is the ramp table.
 struct DAMAGE_RAMP
 {
     dword unk_00;   // +0x00

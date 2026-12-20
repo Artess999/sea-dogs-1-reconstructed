@@ -42,9 +42,9 @@ dword SEA_SECTOR::Init(void *api)
     if (!m_renderService)
         return 0;
 
-    m_renderService->v15(0.05f);
+    m_renderService->SetGamma(0.05f);
 
-    m_secondaryService = (SERVICE *)m_api->v59(m_api->v50(), 3);
+    m_secondaryService = (SOUND_API *)m_api->v59(m_api->v50(), 3);
 
     if (!m_secondaryService)
         return 0;
@@ -136,7 +136,7 @@ dword SEA_SECTOR::Execute(dword delta)
 {
     if (m_seaReleasePending)
     {
-        m_secondaryService->v01("sea", 0, 1);
+        m_secondaryService->PlaySoundByName("sea", 0, 1);
         m_seaReleasePending = 0;
     }
 
@@ -165,7 +165,7 @@ dword SEA_SECTOR::ProcessMessage(LPBYTE pData)
     {
         case 0x17:
         {
-            m_renderService->v15(0.05f);
+            m_renderService->SetGamma(0.05f);
 
             dword reserved = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
 

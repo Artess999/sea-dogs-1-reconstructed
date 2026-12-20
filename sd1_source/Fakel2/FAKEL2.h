@@ -6,6 +6,7 @@
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
+#include "sound_api.h"
 
 // Fakel2.dll: the barrel flash that fires from a ship's gun ("fkl" frames of
 // the fire1.tf texture). Object 0x194 - the 0x158 base prefix FIRE2 uses,
@@ -39,7 +40,7 @@ struct FAKEL2_VEC3
     };
 };
 
-// The frame record SERVICE::v21 fills: the position at +0x14, the frame name
+// The frame record SERVICE::GetTrack fills: the position at +0x14, the frame name
 // at +0x24 and the 4x4 matrix at +0x54.
 struct FAKEL2_FRAME
 {
@@ -124,15 +125,15 @@ public:
     virtual ~FAKEL2()
     {
         if (m_fireHandle >= 0)
-            m_effectService->v03(m_fireHandle, 0);
+            m_effectService->ControlSound(m_fireHandle, 0);
         if (m_spawnHandle >= 0)
-            m_renderService->v39(m_spawnHandle);
+            m_renderService->RemoveLight(m_spawnHandle);
     }
 
     long m_texture;           // +0x158 "fire1.tf" handle
     long m_frame;             // +0x15C texture frame, 0..15
-    long m_spawnHandle;       // +0x160 SERVICE::v38 handle
-    long m_fireHandle;        // +0x164 SERVICE::v01 "fire_fkl" handle
+    long m_spawnHandle;       // +0x160 SERVICE::AddLight handle
+    long m_fireHandle;        // +0x164 SOUND_API::PlaySoundByName "fire_fkl" handle
     long m_clock;             // +0x168 100 ms clock
     byte m_alive;             // +0x16C gates f4
     char pad_16D[3];          // +0x16D .. +0x16F
@@ -140,11 +141,11 @@ public:
     float unk_174;            // +0x174 (fixed 0.25)
     FAKEL2_NODE *m_node;      // +0x178
     FAKEL2_TARGET *m_target;  // +0x17C
-    float *m_matrix;          // +0x180 frame matrix SERVICE::v21 returns
+    float *m_matrix;          // +0x180 frame matrix SERVICE::GetTrack returns
     float *m_scale;           // +0x184 first v21 output
     VAPI *m_api;              // +0x188
     SERVICE *m_renderService;  // +0x18C context 2 renderer service
-    SERVICE *m_effectService;  // +0x190 context 3 effect service
+    SOUND_API *m_effectService;  // +0x190 context 3 effect service
 };
 
 #endif

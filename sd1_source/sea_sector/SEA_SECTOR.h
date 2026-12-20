@@ -5,6 +5,7 @@
 #include "entity.h"
 #include "message.h"
 #include "service.h"
+#include "sound_api.h"
 #include "vapi.h"
 
 // Child object linked through its +0x50 field (navigator, sun, ship).
@@ -55,7 +56,7 @@ public:
     void *m_event;                // +0x088 api->v60(-1)
     char pad_08C[4];              // +0x08C
     SERVICE *m_renderService;     // +0x090 v59(v50(2)), renderer
-    SERVICE *m_secondaryService;  // +0x094 v59(v50(3))
+    SOUND_API *m_secondaryService;  // +0x094 v59(v50(3))
     char pad_098[4];              // +0x098
     dword m_seaReleasePending;    // +0x09C "sea" release pending
     dword m_timerActive;          // +0x0A0 timer active

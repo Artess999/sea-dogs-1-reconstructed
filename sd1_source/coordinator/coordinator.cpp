@@ -67,7 +67,7 @@ dword COORDINATOR::Init(void *api)
 
     unk_0C = 1;
     m_dirty = 0;
-    m_nodeHandle = m_service->v38();
+    m_nodeHandle = m_service->AddLight();
     m_api->v62(1, m_entityId, 0);
     return 1;
 }
@@ -96,7 +96,7 @@ dword COORDINATOR::Execute(dword delta)
 
     if (m_dirty)
     {
-        COORDINATOR_STATE *paletteState = (COORDINATOR_STATE *)m_service->v29();
+        COORDINATOR_STATE *paletteState = (COORDINATOR_STATE *)m_service->GetLayerData();
         byte *paletteBytes = m_texbuf;
         double level = 255.0;
         double decay;
@@ -121,11 +121,11 @@ dword COORDINATOR::Execute(dword delta)
 
         paletteState->unk_0C = m_floats[2].asFloat;
         paletteState->unk_10 = m_vecs[2];
-        m_service->v30();
+        m_service->ResetLayerLights();
 
         if (m_nodeHandle >= 0)
         {
-            RENDER_NODE_UNION *node = (RENDER_NODE_UNION *)m_service->v40(m_nodeHandle);
+            RENDER_NODE_UNION *node = (RENDER_NODE_UNION *)m_service->GetLight(m_nodeHandle);
             VEC3_UNION nodePos;
 
             node->m_kind = 1;

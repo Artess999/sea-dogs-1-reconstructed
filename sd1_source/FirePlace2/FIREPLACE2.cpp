@@ -62,11 +62,11 @@ __declspec(dllexport) Entity *CreateEntity()
 FIREPLACE2::~FIREPLACE2()
 {
     if (m_soundHandle >= 0)
-        m_service2->v03(m_soundHandle, 0);
+        m_service2->ControlSound(m_soundHandle, 0);
     if (m_firstNodeHandle >= 0)
-        m_renderer->v39(m_firstNodeHandle);
+        m_renderer->RemoveLight(m_firstNodeHandle);
     if (m_secondNodeHandle >= 0)
-        m_renderer->v39(m_secondNodeHandle);
+        m_renderer->RemoveLight(m_secondNodeHandle);
 }
 
 dword FIREPLACE2::Init(void *api)
@@ -79,12 +79,12 @@ dword FIREPLACE2::Init(void *api)
     if (!m_renderer)
         return 0;
 
-    m_service2 = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 3);
+    m_service2 = (SOUND_API *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 3);
     if (!m_service2)
         return 0;
 
     m_flags = 0x19;
-    m_textureHandle = (long)m_renderer->v06("fire2.tf");
+    m_textureHandle = (long)m_renderer->LoadTextureResource((dword) "fire2.tf");
     if (m_textureHandle <= 0)
         return 0;
 
@@ -135,11 +135,11 @@ dword FIREPLACE2::Realize(dword delta, dword)
     float cosAngle = (float)cos(m_dir.y);
     float sinAngle = (float)sin(m_dir.y);
 
-    m_renderer->v27(0x0F, 0);
-    m_renderer->v27(0x1B, 1);
-    m_renderer->v27(0x13, 0x0A);
-    m_renderer->v27(0x14, 2);
-    m_renderer->v27(0x0E, 0);
+    m_renderer->SetRenderState(0x0F, 0);
+    m_renderer->SetRenderState(0x1B, 1);
+    m_renderer->SetRenderState(0x13, 0x0A);
+    m_renderer->SetRenderState(0x14, 2);
+    m_renderer->SetRenderState(0x0E, 0);
 
     TEXTURED_VERTEX3 face[3];
     float leftHalfExtent = m_radius * -0.5f;
@@ -172,7 +172,7 @@ dword FIREPLACE2::Realize(dword delta, dword)
     face[2].tw = m_textureOffsetX + 0.25f;
     face[2].th = m_textureOffsetY + 0.25f;
 
-    m_renderer->v10((dword)m_textureHandle, &face[0], 0);
+    m_renderer->DrawClippedPolygon((dword)m_textureHandle, (dword)&face[0], 0);
 
     float rightHalfExtentRepeat = m_radius * 0.5f;
     face[1].x = rightHalfExtentRepeat * cosAngle + pos.x;
@@ -187,10 +187,10 @@ dword FIREPLACE2::Realize(dword delta, dword)
     face[2].tw = m_textureOffsetX + 0.25f;
     face[2].th = m_textureOffsetY;
 
-    m_renderer->v10((dword)m_textureHandle, &face[0], 0);
+    m_renderer->DrawClippedPolygon((dword)m_textureHandle, (dword)&face[0], 0);
 
-    m_renderer->v27(0x0E, 1);
-    m_renderer->v27(0x1B, 0);
+    m_renderer->SetRenderState(0x0E, 1);
+    m_renderer->SetRenderState(0x1B, 0);
     return 1;
 }
 
@@ -231,7 +231,7 @@ dword FIREPLACE2::ProcessMessage(LPBYTE pData)
         nodeY = m_height * 0.5f + m_pos.y + 0.09f;
         nodeZ = m_pos.z - 0.15f;
 
-        FIREPLACE2_STATE *state = (FIREPLACE2_STATE *)m_renderer->v29();
+        FIREPLACE2_STATE *state = (FIREPLACE2_STATE *)m_renderer->GetLayerData();
         state->unk_00 = 0;
         state->unk_08 = 0;
         state->unk_0C = 0.33f;
@@ -239,13 +239,13 @@ dword FIREPLACE2::ProcessMessage(LPBYTE pData)
         colour.y = 1.0f;
         colour.z = 1.0f;
         state->colour = colour;
-        m_renderer->v30();
+        m_renderer->ResetLayerLights();
 
-        m_secondNodeHandle = (long)m_renderer->v38();
+        m_secondNodeHandle = (long)m_renderer->AddLight();
         if (m_secondNodeHandle >= 0)
         {
             float farNodeZ = nodeZ + 0.7f;
-            RENDER_NODE_UNION *node = (RENDER_NODE_UNION *)m_renderer->v40((dword)m_secondNodeHandle);
+            RENDER_NODE_UNION *node = (RENDER_NODE_UNION *)m_renderer->GetLight((dword)m_secondNodeHandle);
 
             node->m_kind = 2;
             m_node = node;

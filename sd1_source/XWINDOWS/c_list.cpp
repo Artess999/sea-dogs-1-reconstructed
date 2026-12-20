@@ -143,10 +143,10 @@ dword WS_LIST::Init(void *api)
     m_arrowDnFace[5].a = 1.0f;
     m_arrowDnFace[5].b = 1.0f;
 
-    m_texNormal = m_service->v06(g_slineTf);
-    m_texGray = m_service->v06(g_slineGrayTf);
-    m_texArrowUp = m_service->v06(g_arrowUpTf);
-    m_texArrowDn = m_service->v06(g_arrowDnTf);
+    m_texNormal = m_service->LoadTextureResource((dword)g_slineTf);
+    m_texGray = m_service->LoadTextureResource((dword)g_slineGrayTf);
+    m_texArrowUp = m_service->LoadTextureResource((dword)g_arrowUpTf);
+    m_texArrowDn = m_service->LoadTextureResource((dword)g_arrowDnTf);
 
     return 1;
 }
@@ -176,26 +176,26 @@ void WS_LIST::Draw()
             UpdateSelectedFace(m_selected - m_first);
 
             dword old;
-            dword state = m_service->v28(0x17, &old);
-            m_service->v27(0x17, 8);
+            dword state = m_service->GetRenderState(0x17, (dword)&old);
+            m_service->SetRenderState(0x17, 8);
 
-            m_service->v12(&m_faceSelected[0], m_texGray);
-            m_service->v12(&m_faceSelected[3], m_texGray);
+            m_service->DrawProjectedTriangles((dword)&m_faceSelected[0], m_texGray);
+            m_service->DrawProjectedTriangles((dword)&m_faceSelected[3], m_texGray);
 
             if (!state)
-                m_service->v27(0x17, old);
+                m_service->SetRenderState(0x17, old);
         }
         if (i == m_hover)
         {
             dword old;
-            dword state = m_service->v28(0x17, &old);
-            m_service->v27(0x17, 8);
+            dword state = m_service->GetRenderState(0x17, (dword)&old);
+            m_service->SetRenderState(0x17, 8);
 
-            m_service->v12(&m_faceNormal[0], m_texNormal);
-            m_service->v12(&m_faceNormal[3], m_texNormal);
+            m_service->DrawProjectedTriangles((dword)&m_faceNormal[0], m_texNormal);
+            m_service->DrawProjectedTriangles((dword)&m_faceNormal[3], m_texNormal);
 
             if (!state)
-                m_service->v27(0x17, old);
+                m_service->SetRenderState(0x17, old);
 
             m_api->v21(m_font, &rect, m_items[i], 0);
         }
@@ -663,21 +663,21 @@ void WS_LIST::LayoutArrows()
 void WS_LIST::DrawArrows()
 {
     dword old;
-    dword state = m_service->v28(0x17, &old);
-    m_service->v27(0x17, 8);
+    dword state = m_service->GetRenderState(0x17, (dword)&old);
+    m_service->SetRenderState(0x17, 8);
 
     if (m_first > 0)
     {
-        m_service->v12(&m_arrowUpFace[0], m_texArrowUp);
-        m_service->v12(&m_arrowUpFace[3], m_texArrowUp);
+        m_service->DrawProjectedTriangles((dword)&m_arrowUpFace[0], m_texArrowUp);
+        m_service->DrawProjectedTriangles((dword)&m_arrowUpFace[3], m_texArrowUp);
     }
 
     if (m_first + m_visibleRows < m_count)
     {
-        m_service->v12(&m_arrowDnFace[0], m_texArrowDn);
-        m_service->v12(&m_arrowDnFace[3], m_texArrowDn);
+        m_service->DrawProjectedTriangles((dword)&m_arrowDnFace[0], m_texArrowDn);
+        m_service->DrawProjectedTriangles((dword)&m_arrowDnFace[3], m_texArrowDn);
     }
 
     if (!state)
-        m_service->v27(0x17, old);
+        m_service->SetRenderState(0x17, old);
 }

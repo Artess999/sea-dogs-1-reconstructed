@@ -19,7 +19,7 @@ struct FGROUP_POINT
     float z;  // +0x08
 };
 
-// One frame of the animated model SERVICE::v21 returns: the static/animated
+// One frame of the animated model SERVICE::GetTrack returns: the static/animated
 // flag at +0x00, the fixed position at +0x14, the 3-char name at +0x24 and
 // the 3x4 transform matrix at +0x54.
 struct FGROUP_FRAME

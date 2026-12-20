@@ -9,6 +9,7 @@
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
+#include "sound_api.h"
 
 // PLANE.dll: fleet/ship AI controller. The object (0x34A4 bytes) owns a
 // 48-entry ship record table, three cannon descriptors and four ammunition
@@ -214,7 +215,7 @@ public:
     virtual dword ProcessMessage(LPBYTE pData);
 
     VAPI *m_api;                    // +0x158
-    SERVICE *m_secondaryService;    // +0x15C
+    SOUND_API *m_secondaryService;  // +0x15C
     SERVICE *m_renderService;       // +0x160
     int m_mode;                     // +0x164
     int m_targetCursor;             // +0x168

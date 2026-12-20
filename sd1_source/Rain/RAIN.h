@@ -8,6 +8,7 @@
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
+#include "sound_api.h"
 
 // Rain.dll: falling rain drops with a splash ring on the sea surface.
 // The object is 0x60D4 bytes: the standard 0x158 entity base, the two texture
@@ -49,7 +50,7 @@ struct RAIN_TRI
     dword texture;  // +0x0C
 };
 
-// Descriptor passed to SERVICE::v13.
+// Descriptor passed to SERVICE::DrawMesh.
 struct RAIN_MESH
 {
     dword unk_00;             // +0x00
@@ -115,7 +116,7 @@ public:
     virtual ~RAIN()
     {
         if (m_handle != -1)
-            m_sound->v03((dword)m_handle, 0);
+            m_sound->ControlSound((dword)m_handle, 0);
     }
 
     virtual dword Init(void *api);
@@ -136,7 +137,7 @@ public:
     SEA_HEIGHT_API *m_sea;         // +0x60C4
     VAPI *m_api;                   // +0x60C8
     SERVICE *m_service;            // +0x60CC (context 2)
-    SERVICE *m_sound;              // +0x60D0 (context 3)
+    SOUND_API *m_sound;            // +0x60D0 (context 3)
 };
 
 #endif

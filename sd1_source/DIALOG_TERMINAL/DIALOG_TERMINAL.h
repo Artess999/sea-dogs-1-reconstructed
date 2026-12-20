@@ -8,6 +8,7 @@
 #include "entity.h"
 #include "message.h"
 #include "service.h"
+#include "api2d.h"
 #include "vapi.h"
 
 struct DT_DISPATCH_TABLE
@@ -199,7 +200,7 @@ public:
     VAPI *m_api;                // +0x25CD0
     VAPI *m_event;              // +0x25CD4
     SERVICE *m_service;         // +0x25CD8
-    SERVICE *m_service2;        // +0x25CDC
+    API2D *m_service2;          // +0x25CDC
     dword unk_25CE0;            // +0x25CE0
     long unk_25CE4;             // +0x25CE4
     long unk_25CE8;             // +0x25CE8

@@ -142,12 +142,12 @@ dword FIRE::Realize(dword, dword)
     pos.y = py;
     pos.z = pz;
 
-    m_service->v36(&pos, transformOut);
+    m_service->UpdateCamera((const ENGINE_FLOAT3 *)&pos, (const ENGINE_FLOAT3 *)transformOut);
 
-    m_service->v27(0x1B, 1);
-    m_service->v27(0x13, 0x0A);
-    m_service->v27(0x14, 2);
-    m_service->v27(0x0E, 0);
+    m_service->SetRenderState(0x1B, 1);
+    m_service->SetRenderState(0x13, 0x0A);
+    m_service->SetRenderState(0x14, 2);
+    m_service->SetRenderState(0x0E, 0);
 
     for (long i = 49; i >= 0; --i)
     {
@@ -157,12 +157,13 @@ dword FIRE::Realize(dword, dword)
         {
             int frameIndex = (int)(p->lifeRatio * 12.0f);
 
-            m_service->v11(p->pos.x, p->pos.y, p->pos.z, 0.07f, m_handle, 1.0f, 4, 4, frameIndex);
+            m_service->DrawGridSprite(p->pos.x, reinterpret_cast<dword &>(p->pos.y), p->pos.z, 0.07f, m_handle, 1.0f, 4,
+                                      4, frameIndex);
         }
     }
 
-    m_service->v27(0x0E, 1);
-    m_service->v27(0x1B, 0);
+    m_service->SetRenderState(0x0E, 1);
+    m_service->SetRenderState(0x1B, 0);
     return 1;
 }
 
@@ -179,7 +180,7 @@ dword FIRE::Execute(dword delta)
     pos.y = py;
     pos.z = pz;
 
-    m_service->v36(&pos, transformOut);
+    m_service->UpdateCamera((const ENGINE_FLOAT3 *)&pos, (const ENGINE_FLOAT3 *)transformOut);
 
     m_timer -= (long)delta;
     if (m_timer > 0)

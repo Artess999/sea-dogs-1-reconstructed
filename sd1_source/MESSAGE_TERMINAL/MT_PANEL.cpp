@@ -13,14 +13,14 @@ MT_PANEL::MT_PANEL()
     memset(&m_screenRect, 0, sizeof(m_screenRect));
 }
 
-// Draw the panel's two triangles through the owner's service slot 0x30.
+// Draw the panel's two triangles through the owner's SERVICE::DrawProjectedTriangles.
 void MT_PANEL::Draw()
 {
     if (!m_owner)
         return;
 
-    m_owner->v12(&m_face[0], (dword)m_handle);
-    m_owner->v12(&m_face[3], (dword)m_handle);
+    m_owner->DrawProjectedTriangles((dword)&m_face[0], (dword)m_handle);
+    m_owner->DrawProjectedTriangles((dword)&m_face[3], (dword)m_handle);
 }
 
 // Place the panel on a rectangle and fill in its vertices. Returns 0 when the

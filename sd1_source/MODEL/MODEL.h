@@ -53,7 +53,7 @@ public:
     VEC3_UNION m_pos;    // +0x140 .. +0x14B
     VEC3_UNION m_dir;    // +0x14C .. +0x157
     void *m_api;         // +0x158
-    void *m_service;     // +0x15C
+    SERVICE *m_service;  // +0x15C
 };
 
 class MODEL : public MODEL_BASE

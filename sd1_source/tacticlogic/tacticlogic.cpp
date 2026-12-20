@@ -31,7 +31,7 @@ dword TACTICLOGIC::Init(void *api)
     if (!api)
         return 0;
 
-    m_service = g_api->v59(g_api->v50(), 1);
+    m_service = (API2D *)g_api->v59(g_api->v50(), 1);
     if (!m_service)
         return 0;
 

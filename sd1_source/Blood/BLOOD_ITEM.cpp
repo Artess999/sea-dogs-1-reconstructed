@@ -50,7 +50,7 @@ char BLOOD_ITEM::Update(SERVICE *service, dword delta)
     if (!result)
     {
         if (s_texture == -1)
-            s_texture = service->v06("blood.tf");
+            s_texture = service->LoadTextureResource((dword) "blood.tf");
 
         float gravity = (float)delta * 0.009800001f;
         float step = (float)delta * 0.001f;
@@ -75,14 +75,15 @@ char BLOOD_ITEM::Update(SERVICE *service, dword delta)
             m_vertex[vertexIndex].color = (dword)((shade << 16) | (shade << 8) | shade);
         }
 
-        service->v27(0x0E, 0);
-        service->v27(0x0F, 0);
-        service->v27(0x1B, 1);
-        service->v27(0x13, 2);
-        service->v27(0x14, 2);
-        service->v44(0, (dword)s_texture, 1, 1, 32, &m_vertex[0]);
-        service->v27(0x1B, 0);
-        return service->v27(0x0E, 1);
+        service->SetRenderState(0x0E, 0);
+        service->SetRenderState(0x0F, 0);
+        service->SetRenderState(0x1B, 1);
+        service->SetRenderState(0x13, 2);
+        service->SetRenderState(0x14, 2);
+        service->DrawSpriteQuads(0, (dword)s_texture, 1, 1, 32, (dword)&m_vertex[0]);
+        service->SetRenderState(0x1B, 0);
+        service->SetRenderState(0x0E, 1);
+        return 0;
     }
 
     return result;

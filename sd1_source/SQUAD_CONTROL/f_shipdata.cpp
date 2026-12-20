@@ -58,31 +58,31 @@ int SQC_SHIP_DATA::Init(SQC_SHIP_OBJECT *ship, SERVICE *service, VAPI *api)
             if (icon)
             {
                 wsprintfA(buf, g_strIconsShipSelectedTfFormat, icon);
-                int texSelected = service->v06(buf);
+                int texSelected = service->LoadTextureResource((dword)buf);
                 if (texSelected >= 0)
                 {
                     m_quad1.SetupEx(texSelected, rc, service, texRect, srcRect);
                 }
                 else
                 {
-                    int fallbackTex = service->v06(g_strIconsUnknown1Tf_3);
+                    int fallbackTex = service->LoadTextureResource((dword)g_strIconsUnknown1Tf_3);
                     m_quad1.SetupEx(fallbackTex, rc, service, texRect, srcRect);
                 }
                 wsprintfA(buf, g_strIconsShipNormalTfFormat, icon);
-                int texNormal = service->v06(buf);
+                int texNormal = service->LoadTextureResource((dword)buf);
                 if (texNormal < 0)
-                    texNormal = service->v06(g_strIconsUnknown2Tf);
+                    texNormal = service->LoadTextureResource((dword)g_strIconsUnknown2Tf);
                 m_quad2.SetupEx(texNormal, rc, service, texRect, srcRect);
             }
             else
             {
-                int fallbackTex = service->v06(g_strIconsUnknown1Tf_2);
+                int fallbackTex = service->LoadTextureResource((dword)g_strIconsUnknown1Tf_2);
                 m_quad1.SetupEx(fallbackTex, rc, service, texRect, srcRect);
             }
         }
         else
         {
-            int fallbackTex = service->v06(g_strIconsUnknown1Tf);
+            int fallbackTex = service->LoadTextureResource((dword)g_strIconsUnknown1Tf);
             m_quad1.SetupEx(fallbackTex, rc, service, texRect, srcRect);
         }
 
@@ -91,14 +91,14 @@ int SQC_SHIP_DATA::Init(SQC_SHIP_OBJECT *ship, SERVICE *service, VAPI *api)
         if (flagIcon < 0)
             flagIcon = 0;
         wsprintfA(buf, g_strIconsFlagTfFormat, flagIcon);
-        int flagTex = service->v06(buf);
+        int flagTex = service->LoadTextureResource((dword)buf);
         RECT rcFlag = {0, 0, 19, 17};
         RECT texFlag = {0, 0, 32, 32};
         m_quad3.SetupEx(flagTex, rcFlag, service, texFlag, rcFlag);
     }
     else
     {
-        int fallbackTex = service->v06(g_strIconsItemUnknownTf);
+        int fallbackTex = service->LoadTextureResource((dword)g_strIconsItemUnknownTf);
         m_quad1.SetupEx(fallbackTex, rc, service, texRect, srcRect);
     }
     return 1;

@@ -43,7 +43,7 @@ dword PLANE::Init(void *api)
     if (!api)
         return 0;
 
-    m_secondaryService = (SERVICE *)m_api->v59(m_api->v50(), 3);
+    m_secondaryService = (SOUND_API *)m_api->v59(m_api->v50(), 3);
     if (!m_secondaryService)
         return 0;
 

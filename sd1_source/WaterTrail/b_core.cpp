@@ -148,11 +148,11 @@ void WATER_TRAIL_CORE::Update(dword delta, float *pointA, float *pointB, float s
 void WATER_TRAIL_CORE::Render(SERVICE *renderer, float alpha, float *color)
 {
     if (g_frothTexture == -1)
-        g_frothTexture = (int)renderer->v06(g_frothTextureName);
+        g_frothTexture = (int)renderer->LoadTextureResource((dword)g_frothTextureName);
     int count = 0;
     for (int i = 0; i < 128; ++i)
         m_points[i].Append(m_vertices, &count, alpha, color);
-    renderer->v27(19, 2);
-    renderer->v27(20, 2);
-    renderer->v44(0, (dword)g_frothTexture, 1, 1, (dword)count, m_vertices);
+    renderer->SetRenderState(19, 2);
+    renderer->SetRenderState(20, 2);
+    renderer->DrawSpriteQuads(0, (dword)g_frothTexture, 1, 1, (dword)count, (dword)m_vertices);
 }

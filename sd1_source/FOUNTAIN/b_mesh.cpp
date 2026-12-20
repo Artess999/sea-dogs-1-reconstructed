@@ -115,10 +115,12 @@ void FOUNTAIN_MESH::LoadTextures(SERVICE *renderer)
     for (int groupIndex = 0; groupIndex < 3; groupIndex++)
     {
         for (int tex1Variant = 0; tex1Variant < g_tex1[groupIndex].variantCount; tex1Variant++)
-            g_tex1[groupIndex].handles[tex1Variant] = renderer->v06(g_tex1[groupIndex].names[tex1Variant]);
+            g_tex1[groupIndex].handles[tex1Variant] =
+                renderer->LoadTextureResource((dword)g_tex1[groupIndex].names[tex1Variant]);
 
         for (int tex2Variant = 0; tex2Variant < g_tex2[groupIndex].variantCount; tex2Variant++)
-            g_tex2[groupIndex].handles[tex2Variant] = renderer->v06(g_tex2[groupIndex].names[tex2Variant]);
+            g_tex2[groupIndex].handles[tex2Variant] =
+                renderer->LoadTextureResource((dword)g_tex2[groupIndex].names[tex2Variant]);
     }
 }
 
@@ -171,5 +173,5 @@ void FOUNTAIN_MESH::Render(FOUNTAIN_PARTICLE *particle, FOUNTAIN_SEA *sea)
 
 void FOUNTAIN_MESH::Submit(SERVICE *renderer)
 {
-    renderer->v13(this);
+    renderer->DrawMesh((dword)this);
 }

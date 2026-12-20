@@ -8,7 +8,7 @@
 #include "vapi.h"
 #include "service.h"
 
-// The engine's quad descriptor the draw call (SERVICE slot 0x30) reads: the
+// The engine's quad descriptor the draw call (SERVICE::DrawProjectedTriangles) reads: the
 // position at +0x00, the texture corner at +0x08, the color/back pair at
 // +0x10/+0x14 and two more values at +0x18/+0x1C.
 struct BINOKULAR_CAMERA

@@ -7,6 +7,7 @@
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
+#include "sound_api.h"
 
 // Make_Light.dll: a light spawner that walks the frames of a map target and
 // creates "fakel" and "fly" effects (and optionally a renderer light node)
@@ -22,7 +23,7 @@ struct MAKE_LIGHT_FRAME
     char name[0x30];  // +0x24 .. +0x53
 };
 
-// The light node SERVICE::v40 resolves a v38 handle to.
+// The light node SERVICE::GetLight resolves a AddLight handle to.
 struct MAKE_LIGHT_NODE
 {
     char pad_000[0x0C];  // +0x00 .. +0x0B
@@ -85,7 +86,7 @@ public:
         for (int i = 0; i < 64; ++i)
         {
             if (m_entries[i].light >= 0)
-                m_renderService->v39(m_entries[i].light);
+                m_renderService->RemoveLight(m_entries[i].light);
             if (m_entries[i].effect >= 0)
                 VAPI_EVENT_OF(m_api)(m_api, 0x0C, 0, m_entries[i].effect, (char *)&g_eventData);
         }
@@ -101,7 +102,7 @@ public:
     MAKE_LIGHT_ENTRY m_entries[64];  // +0x174 .. +0x373
     VAPI *m_api;                     // +0x374
     SERVICE *m_renderService;        // +0x378 context 2
-    SERVICE *m_secondaryService;     // +0x37C context 3
+    SOUND_API *m_secondaryService;   // +0x37C context 3
 };
 
 #endif

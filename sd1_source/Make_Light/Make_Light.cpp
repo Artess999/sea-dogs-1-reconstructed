@@ -16,7 +16,7 @@ dword MAKE_LIGHT::Init(void *api)
     if (!m_renderService)
         return 0;
 
-    m_secondaryService = (SERVICE *)m_api->v59(m_api->v50(), 3);
+    m_secondaryService = (SOUND_API *)m_api->v59(m_api->v50(), 3);
     if (!m_secondaryService)
         return 0;
 
@@ -51,11 +51,11 @@ dword MAKE_LIGHT::ProcessMessage(LPBYTE pData)
         target = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
 
         m_active = 1;
-        count = m_renderService->v20(target);
+        count = m_renderService->GetFrameCount(target);
 
         for (i = 0; i < count; ++i)
         {
-            frame = (MAKE_LIGHT_FRAME *)m_renderService->v21(&frameScale, &frameParam, target, i);
+            frame = (MAKE_LIGHT_FRAME *)m_renderService->GetTrack((dword)&frameScale, (dword)&frameParam, target, i);
 
             if (frame->flags & 0x40)
                 continue;
@@ -71,10 +71,11 @@ dword MAKE_LIGHT::ProcessMessage(LPBYTE pData)
 
                 if (frame->name[2] == 'l')
                 {
-                    m_entries[m_entryIndex].light = m_renderService->v38();
+                    m_entries[m_entryIndex].light = m_renderService->AddLight();
                     if (m_entries[m_entryIndex].light >= 0)
                     {
-                        MAKE_LIGHT_NODE *node = (MAKE_LIGHT_NODE *)m_renderService->v40(m_entries[m_entryIndex].light);
+                        MAKE_LIGHT_NODE *node =
+                            (MAKE_LIGHT_NODE *)m_renderService->GetLight(m_entries[m_entryIndex].light);
 
                         node->m_exponent = 1.8f;
                         node->m_scale = 0.3f;

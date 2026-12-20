@@ -70,12 +70,12 @@ dword FLY::Init(void *api)
     if (!m_node)
         return 0;
 
-    m_particleService = (SERVICE *)m_api->v59(m_api->v50(), 3);
+    m_particleService = (SOUND_API *)m_api->v59(m_api->v50(), 3);
     if (!m_particleService)
         return 0;
 
     m_flags = 0x11;
-    m_texture = m_service->v06("fly.tf");
+    m_texture = m_service->LoadTextureResource((dword) "fly.tf");
     if (m_texture == -1)
         return 0;
 
@@ -91,18 +91,18 @@ dword FLY::Realize(dword, dword)
     if (!m_count || !m_drawAllowed)
         return -1;
 
-    m_service->v27(0x0F, 0);
-    m_service->v27(0x1B, 1);
-    m_service->v27(0x13, 0x0A);
-    m_service->v27(0x14, 2);
-    m_service->v27(0x0E, 0);
+    m_service->SetRenderState(0x0F, 0);
+    m_service->SetRenderState(0x1B, 1);
+    m_service->SetRenderState(0x13, 0x0A);
+    m_service->SetRenderState(0x14, 2);
+    m_service->SetRenderState(0x0E, 0);
 
     for (dword particleIndex = 0; particleIndex < 32; ++particleIndex)
-        m_service->v11(m_particles[particleIndex].x, m_particles[particleIndex].y, m_particles[particleIndex].z, 0.02f,
-                       (dword)m_texture, 1.0f, 1, 1, 0);
+        m_service->DrawGridSprite(m_particles[particleIndex].x, reinterpret_cast<dword &>(m_particles[particleIndex].y),
+                                  m_particles[particleIndex].z, 0.02f, (dword)m_texture, 1.0f, 1, 1, 0);
 
-    m_service->v27(0x0E, 1);
-    m_service->v27(0x1B, 0);
+    m_service->SetRenderState(0x0E, 1);
+    m_service->SetRenderState(0x1B, 0);
     return 1;
 }
 
@@ -143,7 +143,7 @@ dword FLY::ProcessMessage(LPBYTE pData)
 
         FLY_VEC3 centre(m_pos[0], m_pos[2], m_pos[2]);
 
-        m_count = m_particleService->v01("fly", centre.f, 1);
+        m_count = m_particleService->PlaySoundByName("fly", (dword)centre.f, 1);
     }
     return 1;
 }
@@ -165,7 +165,7 @@ dword FLY::Execute(dword delta)
     if (m_distanceSquared >= 1.0f)
     {
         if (m_count > 0)
-            m_particleService->v03((dword)m_count, 0);
+            m_particleService->ControlSound((dword)m_count, 0);
 
         m_count = -1;
     }
@@ -173,7 +173,7 @@ dword FLY::Execute(dword delta)
     {
         FLY_VEC3 centre(m_pos[0], m_pos[2], m_pos[2]);
 
-        m_count = m_particleService->v01("fly", centre.f, 1);
+        m_count = m_particleService->PlaySoundByName("fly", (dword)centre.f, 1);
     }
 
     if (m_count == 0)

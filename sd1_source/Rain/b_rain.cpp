@@ -57,7 +57,7 @@ dword RAIN::Init(void *api)
     if (!m_service)
         return 0;
 
-    m_sound = (SERVICE *)m_api->v59(m_api->v50(), 3);
+    m_sound = (SOUND_API *)m_api->v59(m_api->v50(), 3);
     if (!m_service)
         return 0;
 
@@ -71,11 +71,11 @@ dword RAIN::Init(void *api)
 
     m_sea = (SEA_HEIGHT_API *)m_api->v40(seaId);
 
-    m_splashTexture = (long)m_service->v06((char *)"spl_rain.tf");
+    m_splashTexture = (long)m_service->LoadTextureResource((dword) "spl_rain.tf");
     if (m_splashTexture < 0)
         return 0;
 
-    m_dropTexture = (long)m_service->v06((char *)"cloud.tf");
+    m_dropTexture = (long)m_service->LoadTextureResource((dword) "cloud.tf");
     if (m_dropTexture < 0)
         return 0;
 
@@ -84,7 +84,7 @@ dword RAIN::Init(void *api)
     for (int dropIndex = 0; dropIndex < m_dropCount; ++dropIndex)
         m_drops[dropIndex] = originDrop;
 
-    m_handle = (long)m_sound->v01((char *)"rain", 0, 1);
+    m_handle = (long)m_sound->PlaySoundByName("rain", 0, 1);
     return 1;
 }
 
@@ -93,23 +93,23 @@ dword RAIN::Realize(dword, dword)
 
     DrawDrops();
 
-    m_service->v27(0x0F, 1);
-    m_service->v27(0x1B, 1);
-    m_service->v27(0x13, 2);
-    m_service->v27(0x14, 2);
-    m_service->v27(0x0E, 0);
+    m_service->SetRenderState(0x0F, 1);
+    m_service->SetRenderState(0x1B, 1);
+    m_service->SetRenderState(0x13, 2);
+    m_service->SetRenderState(0x14, 2);
+    m_service->SetRenderState(0x0E, 0);
 
     for (int splashIndex = 0; splashIndex < m_splashCount; ++splashIndex)
     {
         int splashFrame = (m_splashes[splashIndex].timer * 15) / 400;
         if (splashFrame > 15)
             splashFrame = 15;
-        m_service->v11(m_splashes[splashIndex].x, m_splashes[splashIndex].y + 0.01, m_splashes[splashIndex].z, 0.015f,
-                       (dword)m_splashTexture, 0.0f, 4, 4, splashFrame);
+        m_service->DrawGridSprite(m_splashes[splashIndex].x, FloatBitsToDword(m_splashes[splashIndex].y + 0.01),
+                                  m_splashes[splashIndex].z, 0.015f, (dword)m_splashTexture, 0.0f, 4, 4, splashFrame);
     }
 
-    m_service->v27(0x1B, 0);
-    m_service->v27(0x0E, 1);
+    m_service->SetRenderState(0x1B, 0);
+    m_service->SetRenderState(0x0E, 1);
     return 1;
 }
 
@@ -216,13 +216,13 @@ void RAIN::DrawDrops()
     mesh.m_vertexCount = m_dropCount * 8;
     mesh.m_triangleCount = m_dropCount * 4;
 
-    m_service->v27(0x0F, 1);
-    m_service->v27(0x1B, 1);
-    m_service->v27(0x13, 2);
-    m_service->v27(0x14, 2);
-    m_service->v13(&mesh);
-    m_service->v27(0x1B, 0);
-    m_service->v27(0x0E, 1);
+    m_service->SetRenderState(0x0F, 1);
+    m_service->SetRenderState(0x1B, 1);
+    m_service->SetRenderState(0x13, 2);
+    m_service->SetRenderState(0x14, 2);
+    m_service->DrawMesh((dword)&mesh);
+    m_service->SetRenderState(0x1B, 0);
+    m_service->SetRenderState(0x0E, 1);
 }
 
 dword RAIN::Execute(dword delta)

@@ -68,18 +68,18 @@ void EXPLOSION_X_MANAGER::Update(float dt)
 
 void EXPLOSION_X_MANAGER::Render(SERVICE *service)
 {
-    service->v35(m_matrix);
-    service->v27(0x1B, 1);
-    service->v27(0x13, 0x0A);
-    service->v27(0x14, 2);
-    service->v27(0x0E, 0);
+    service->ApplyTransform((dword)m_matrix);
+    service->SetRenderState(0x1B, 1);
+    service->SetRenderState(0x13, 0x0A);
+    service->SetRenderState(0x14, 2);
+    service->SetRenderState(0x0E, 0);
     for (int i = 0; i < m_capacity; ++i)
     {
         if (m_slots[i])
             m_slots[i]->Draw();
     }
-    service->v27(0x0E, 1);
-    service->v27(0x1B, 0);
+    service->SetRenderState(0x0E, 1);
+    service->SetRenderState(0x1B, 0);
 }
 
 void EXPLOSION_X_MANAGER::RemoveByParent(void *sparkState)

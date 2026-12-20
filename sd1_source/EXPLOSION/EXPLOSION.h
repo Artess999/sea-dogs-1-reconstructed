@@ -8,6 +8,7 @@
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
+#include "sound_api.h"
 
 // The vapi command table: slot 0xB4 is called cdecl with the api as its first
 // argument, the shape FIRE uses too.
@@ -69,7 +70,7 @@ public:
     EXPLOSION_PARTICLE m_particle[20];  // +0x0A8 .. +0x377
     VAPI *m_api;                        // +0x378
     SERVICE *m_service;                 // +0x37C
-    SERVICE *m_service2;                // +0x380
+    SOUND_API *m_service2;              // +0x380
 };
 
 #endif

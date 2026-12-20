@@ -34,7 +34,7 @@ dword TORNADO::Init(void *api)
     if (!m_renderer)
         return 0;
 
-    m_service3 = (SERVICE *)m_api->v59(m_api->v50(), 3);
+    m_service3 = (SOUND_API *)m_api->v59(m_api->v50(), 3);
     if (!m_service3)
         return 0;
 
@@ -43,10 +43,10 @@ dword TORNADO::Init(void *api)
         return 0;
 
     if (g_tornadoTex == -1)
-        g_tornadoTex = (long)m_renderer->v06("tornado.tf");
+        g_tornadoTex = (long)m_renderer->LoadTextureResource((dword) "tornado.tf");
 
     if (g_smokeTex == -1)
-        g_smokeTex = (long)m_renderer->v06("smoke.tf");
+        g_smokeTex = (long)m_renderer->LoadTextureResource((dword) "smoke.tf");
 
     m_smoke = new TORNADO_SMOKE(g_tornadoTex);
     ResetWind();
@@ -145,17 +145,17 @@ dword TORNADO::Execute(dword delta)
 dword TORNADO::Realize(dword, dword)
 {
 
-    m_renderer->v35(m_matrix);
-    m_renderer->v27(0x16, 1);
-    m_renderer->v27(0x0E, 0);
-    m_renderer->v27(0x1B, 1);
-    m_renderer->v27(0x13, 2);
-    m_renderer->v27(0x14, 2);
-    m_renderer->v13(&m_smoke->m_mesh);
-    m_renderer->v44(0, (dword)g_smokeTex, 4, 4, m_particles.m_vertexCount, m_particles.m_vertices);
-    m_renderer->v27(0x1B, 0);
-    m_renderer->v27(0x16, 3);
-    m_renderer->v27(0x0E, 1);
+    m_renderer->ApplyTransform((dword)m_matrix);
+    m_renderer->SetRenderState(0x16, 1);
+    m_renderer->SetRenderState(0x0E, 0);
+    m_renderer->SetRenderState(0x1B, 1);
+    m_renderer->SetRenderState(0x13, 2);
+    m_renderer->SetRenderState(0x14, 2);
+    m_renderer->DrawMesh((dword)&m_smoke->m_mesh);
+    m_renderer->DrawSpriteQuads(0, (dword)g_smokeTex, 4, 4, m_particles.m_vertexCount, (dword)m_particles.m_vertices);
+    m_renderer->SetRenderState(0x1B, 0);
+    m_renderer->SetRenderState(0x16, 3);
+    m_renderer->SetRenderState(0x0E, 1);
 
     return 0;
 }

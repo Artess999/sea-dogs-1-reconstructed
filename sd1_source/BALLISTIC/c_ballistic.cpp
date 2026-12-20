@@ -51,20 +51,20 @@ dword BALLISTIC::Init(void *api)
     m_projectileKind = 0;
 
     if (g_textures[0] == -1)
-        g_textures[0] = (long)m_service->v06((char *)"cannonball.tf");
+        g_textures[0] = (long)m_service->LoadTextureResource((dword) "cannonball.tf");
     if (g_textures[1] == -1)
-        g_textures[1] = (long)m_service->v06((char *)"bl_plsm.tf");
+        g_textures[1] = (long)m_service->LoadTextureResource((dword) "bl_plsm.tf");
     if (g_textures[2] == -1)
-        g_textures[2] = (long)m_service->v06((char *)"shrapnel.tf");
+        g_textures[2] = (long)m_service->LoadTextureResource((dword) "shrapnel.tf");
     if (g_textures[3] == -1)
-        g_textures[3] = (long)m_service->v06((char *)"bl_shrp.tf");
+        g_textures[3] = (long)m_service->LoadTextureResource((dword) "bl_shrp.tf");
     if (g_textures[4] == -1)
     {
         g_textures[4] = (long)m_api->v06(1, (char *)"gantel.cff");
         g_resource.m_api = m_api;
     }
     if (g_textures[5] == -1)
-        g_textures[5] = (long)m_service->v06((char *)"fire.tf");
+        g_textures[5] = (long)m_service->LoadTextureResource((dword) "fire.tf");
 
     return 1;
 }
@@ -198,7 +198,7 @@ dword BALLISTIC::ProcessMessage(LPBYTE pData)
                 if (m_specialShot)
                 {
                     m_damage *= 100.0f;
-                    m_spriteTexture = (long)m_service->v06((char *)"bl_plsm.tf");
+                    m_spriteTexture = (long)m_service->LoadTextureResource((dword) "bl_plsm.tf");
                     m_specialShot = 1;
                 }
                 else
@@ -213,7 +213,8 @@ dword BALLISTIC::ProcessMessage(LPBYTE pData)
         }
 
         if (m_handle != -1)
-            m_radius = (float)m_service->v19(m_handle, m_boundsB, m_boundsA);
+            m_radius = (float)m_service->GetBounds(reinterpret_cast<const float &>(m_handle),
+                                                   PointerBitsToFloat(m_boundsB), PointerBitsToFloat(m_boundsA));
         else
             m_radius = 0.4f;
 
@@ -272,7 +273,8 @@ dword BALLISTIC::Execute(dword delta)
     info[0] = m_traceFilter;
     info[1] = 0xFFFFFFFF;
 
-    float traceFraction = m_service->v32(oldPos.f, pos.f, &hitId, &hitFlag, &hitParam, out, 0x1B, info);
+    float traceFraction = m_service->TraceModel((dword)oldPos.f, (dword)pos.f, (dword)&hitId, (dword)&hitFlag,
+                                                (dword)&hitParam, (dword)out, 0x1B, (dword)info);
     if (traceFraction <= 1.0f)
     {
         BALLISTIC_ENTITY *hit = (BALLISTIC_ENTITY *)m_api->v40(hitId);
@@ -335,79 +337,80 @@ dword BALLISTIC::Realize(dword, dword)
     {
         if (!m_specialShot)
         {
-            m_service->v27(0x0F, 1);
-            m_service->v27(0x1B, 0);
+            m_service->SetRenderState(0x0F, 1);
+            m_service->SetRenderState(0x1B, 0);
         }
         else
         {
-            m_service->v27(0x0F, 0);
-            m_service->v27(0x1B, 1);
-            m_service->v27(0x13, 2);
-            m_service->v27(0x14, 4);
+            m_service->SetRenderState(0x0F, 0);
+            m_service->SetRenderState(0x1B, 1);
+            m_service->SetRenderState(0x13, 2);
+            m_service->SetRenderState(0x14, 4);
         }
-        m_service->v27(0x0E, 0);
-        m_service->v27(0x07, 1);
-        m_service->v11(m_value[0], m_value[1], m_value[2], 0.015f, m_spriteTexture, 1.0f, 1, 1, 0);
-        m_service->v27(0x0F, 0);
-        m_service->v27(0x1B, 0);
-        m_service->v27(0x0E, 1);
-        m_service->v27(0x07, 1);
+        m_service->SetRenderState(0x0E, 0);
+        m_service->SetRenderState(0x07, 1);
+        m_service->DrawGridSprite(m_value[0], reinterpret_cast<dword &>(m_value[1]), m_value[2], 0.015f,
+                                  m_spriteTexture, 1.0f, 1, 1, 0);
+        m_service->SetRenderState(0x0F, 0);
+        m_service->SetRenderState(0x1B, 0);
+        m_service->SetRenderState(0x0E, 1);
+        m_service->SetRenderState(0x07, 1);
     }
 
     if (m_drawKnippel)
-        m_service->v26(m_id);
+        m_service->RenderCoreItem(m_id);
 
     if (m_drawTrail)
     {
-        m_service->v27(0x0F, 0);
-        m_service->v27(0x1B, 1);
-        m_service->v27(0x13, 5);
-        m_service->v27(0x14, 2);
-        m_service->v27(0x0E, 0);
-        m_service->v27(0x07, 1);
+        m_service->SetRenderState(0x0F, 0);
+        m_service->SetRenderState(0x1B, 1);
+        m_service->SetRenderState(0x13, 5);
+        m_service->SetRenderState(0x14, 2);
+        m_service->SetRenderState(0x0E, 0);
+        m_service->SetRenderState(0x07, 1);
 
         float alpha = 0.028f;
         for (int i = 0; i < 4; ++i)
         {
             VEC3_UNION *point = &m_trail.m_points[i];
-            m_service->v11(point->x, point->y, point->z, alpha, m_effectTexture, 1.0f, 4, 4,
-                           m_trail.m_frameParity + i + 5);
+            m_service->DrawGridSprite(point->x, reinterpret_cast<dword &>(point->y), point->z, alpha, m_effectTexture,
+                                      1.0f, 4, 4, m_trail.m_frameParity + i + 5);
             alpha -= 0.0056000003f;
         }
 
-        m_service->v27(0x1B, 0);
-        m_service->v27(0x0E, 1);
-        m_service->v27(0x07, 1);
+        m_service->SetRenderState(0x1B, 0);
+        m_service->SetRenderState(0x0E, 1);
+        m_service->SetRenderState(0x07, 1);
     }
 
     if (m_drawCloud)
     {
         if (!m_specialShot)
         {
-            m_service->v27(0x0F, 1);
-            m_service->v27(0x1B, 0);
+            m_service->SetRenderState(0x0F, 1);
+            m_service->SetRenderState(0x1B, 0);
         }
         else
         {
-            m_service->v27(0x0F, 0);
-            m_service->v27(0x1B, 1);
-            m_service->v27(0x13, 2);
-            m_service->v27(0x14, 4);
+            m_service->SetRenderState(0x0F, 0);
+            m_service->SetRenderState(0x1B, 1);
+            m_service->SetRenderState(0x13, 2);
+            m_service->SetRenderState(0x14, 4);
         }
-        m_service->v27(0x0E, 0);
-        m_service->v27(0x07, 1);
+        m_service->SetRenderState(0x0E, 0);
+        m_service->SetRenderState(0x07, 1);
 
         for (int i = 0; i < 4; ++i)
         {
             BALLISTIC_CLOUD_RECORD *record = &m_cloud.m_records[i];
-            m_service->v11(m_value[0] + record->pos[0], m_value[1] + record->pos[1], m_value[2] + record->pos[2], 0.03f,
-                           m_effectTexture, 1.0f, 1, 1, 0);
+            m_service->DrawGridSprite(m_value[0] + record->pos[0], FloatBitsToDword(m_value[1] + record->pos[1]),
+                                      m_value[2] + record->pos[2], 0.03f, m_effectTexture, 1.0f, 1, 1, 0);
         }
 
-        m_service->v27(0x0F, 0);
-        m_service->v27(0x1B, 0);
-        m_service->v27(0x0E, 1);
-        m_service->v27(0x07, 1);
+        m_service->SetRenderState(0x0F, 0);
+        m_service->SetRenderState(0x1B, 0);
+        m_service->SetRenderState(0x0E, 1);
+        m_service->SetRenderState(0x07, 1);
     }
 
     return 0;

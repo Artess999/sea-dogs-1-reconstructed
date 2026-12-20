@@ -9,6 +9,7 @@
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
+#include "sound_api.h"
 
 // Typed cursor over the 0x0E payload starting at message->reserved.
 union FOUNTAIN_MESSAGE_CURSOR
@@ -180,7 +181,7 @@ public:
     dword m_flags;                   // +0x00C
     char pad_010[0x74];              // +0x010 .. +0x083
     VAPI *m_api;                     // +0x084
-    SERVICE *m_service3;             // +0x088 context 3
+    SOUND_API *m_service3;           // +0x088 context 3
     SERVICE *m_renderer;             // +0x08C context 2
     FOUNTAIN_COORD *m_coord;         // +0x090
     FOUNTAIN_SEA *m_sea;             // +0x094

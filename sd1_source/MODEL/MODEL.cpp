@@ -60,7 +60,7 @@ dword MODEL::Init(void *api)
     if (!api)
         return 0;
 
-    if (!(m_service = ((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 2)))
+    if (!(m_service = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 2)))
         return 0;
 
     m_flags |= 0x18;
@@ -91,7 +91,8 @@ dword MODEL::ProcessMessage(LPBYTE pData)
             if ((m_handle = ((VAPI *)m_api)->v06(1, cursor.words)) >= 0)
             {
                 m_flags |= 2;
-                m_radius = (float)((SERVICE *)m_service)->v19(m_handle, m_boundsB, m_boundsA);
+                m_radius = (float)m_service->GetBounds(reinterpret_cast<const float &>(m_handle),
+                                                       PointerBitsToFloat(m_boundsB), PointerBitsToFloat(m_boundsA));
                 memset(unk_128, 0, 0x0C);
                 return 0;
             }

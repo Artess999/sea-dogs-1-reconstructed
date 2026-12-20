@@ -138,20 +138,20 @@ dword WATER_TRAIL::Realize(dword delta, dword viewIndex)
     }
 
     float alpha = 1.0f - distanceFactor * 0.0000125f;
-    m_service2->v27(22, 1);
-    m_service2->v27(19, 2);
-    m_service2->v27(20, 2);
-    m_service2->v27(27, 1);
-    m_service2->v27(14, 0);
+    m_service2->SetRenderState(22, 1);
+    m_service2->SetRenderState(19, 2);
+    m_service2->SetRenderState(20, 2);
+    m_service2->SetRenderState(27, 1);
+    m_service2->SetRenderState(14, 0);
     float scale = shipEntity->speed * 10.0f;
     if (scale > 1.0f)
         scale = 1.0f;
     m_particles[0].Render(m_service2, alpha, color);
     if (enabled)
         m_core.Render(m_service2, scale * alpha, color);
-    m_service2->v27(14, 1);
-    m_service2->v27(27, 0);
-    m_service2->v27(22, 3);
+    m_service2->SetRenderState(14, 1);
+    m_service2->SetRenderState(27, 0);
+    m_service2->SetRenderState(22, 3);
     return 0;
 }
 

@@ -24,7 +24,7 @@ struct SHADOW_FACE
     float texV;       // +0x1C
 };
 
-// The descriptor SERVICE slot 0x74 returns: the 0..255 shade ramp is at +0x04.
+// The descriptor SERVICE::GetLayerData returns: the 0..255 shade ramp is at +0x04.
 struct SHADOW_PALETTE
 {
     dword unk_00;

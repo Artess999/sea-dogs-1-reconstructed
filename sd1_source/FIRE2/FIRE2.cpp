@@ -81,15 +81,16 @@ dword FIRE2::Init(void *api)
     m_handle = ((VAPI *)m_api)->v06(1, textureName);
     if (m_handle >= 0)
     {
-        m_radius = (float)m_service->v19(m_handle, m_boundsB, m_boundsA);
+        m_radius = (float)m_service->GetBounds(reinterpret_cast<const float &>(m_handle), PointerBitsToFloat(m_boundsB),
+                                               PointerBitsToFloat(m_boundsA));
         memset(unk_128, 0, 0x0C);
     }
 
-    m_texture[0] = m_service->v06("fire3.tf");
+    m_texture[0] = m_service->LoadTextureResource((dword) "fire3.tf");
     if (m_texture[0] == -1)
         return 0;
 
-    m_texture[1] = m_service->v06("fire4.tf");
+    m_texture[1] = m_service->LoadTextureResource((dword) "fire4.tf");
     if (m_texture[1] == -1)
         return 0;
 
@@ -111,21 +112,22 @@ dword FIRE2::Realize(dword, dword)
     pos.y = m_pos.y + m_height;
     pos.z = m_pos.z;
 
-    m_service->v26(m_id);
+    m_service->RenderCoreItem(m_id);
 
     if (!m_ready)
         return -1;
 
-    m_service->v27(0x0F, 0);
-    m_service->v27(0x1B, 1);
-    m_service->v27(0x13, 0x0A);
-    m_service->v27(0x14, 2);
-    m_service->v27(0x0E, 0);
+    m_service->SetRenderState(0x0F, 0);
+    m_service->SetRenderState(0x1B, 1);
+    m_service->SetRenderState(0x13, 0x0A);
+    m_service->SetRenderState(0x14, 2);
+    m_service->SetRenderState(0x0E, 0);
 
-    m_service->v11(pos.x, pos.y, pos.z, 0.05f, m_texture[m_textureSelector], 1.0f, 4, 4, m_frame);
+    m_service->DrawGridSprite(pos.x, reinterpret_cast<dword &>(pos.y), pos.z, 0.05f, m_texture[m_textureSelector], 1.0f,
+                              4, 4, m_frame);
 
-    m_service->v27(0x0E, 1);
-    m_service->v27(0x1B, 0);
+    m_service->SetRenderState(0x0E, 1);
+    m_service->SetRenderState(0x1B, 0);
     return 1;
 }
 
@@ -147,13 +149,13 @@ dword FIRE2::ProcessMessage(LPBYTE pData)
         m_dir.y = 1.0f;
         m_dir.z = 0.0f;
 
-        long frameCount = m_service->v20(m_handle);
+        long frameCount = m_service->GetFrameCount(m_handle);
 
         for (long i = 0; i < frameCount; ++i)
         {
             float frameScale;
             float frameAux;
-            FIRE2_FRAME *frame = (FIRE2_FRAME *)m_service->v21(&frameScale, &frameAux, m_handle, i);
+            FIRE2_FRAME *frame = (FIRE2_FRAME *)m_service->GetTrack((dword)&frameScale, (dword)&frameAux, m_handle, i);
 
             if (!memcmp(frame->name, "up", 3))
             {

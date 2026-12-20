@@ -7,6 +7,7 @@
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
+#include "sound_api.h"
 #include "log.h"
 
 // One vertex of the six-vertex quads the panels draw from: position, texture
@@ -83,8 +84,8 @@ public:
     char pad_054[0x30];        // +0x054 .. +0x083
     VAPI *m_api;               // +0x084
     void *m_event;             // +0x088
-    void *m_renderService;     // +0x08C
-    void *m_secondaryService;  // +0x090
+    SERVICE *m_renderService;  // +0x08C
+    SOUND_API *m_secondaryService;  // +0x090
     long m_font;               // +0x094
     MT_PANEL m_panel0;         // +0x098 .. +0x18F
     MT_PANEL m_panel1;         // +0x190 .. +0x287

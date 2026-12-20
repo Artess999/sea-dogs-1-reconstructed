@@ -46,7 +46,7 @@ dword SUN::Init(void *api)
     if (!m_renderer)
         return 0;
 
-    m_service3 = (SERVICE *)m_api->v59(m_api->v50(), 3);
+    m_service3 = (SOUND_API *)m_api->v59(m_api->v50(), 3);
 
     if (!m_service3)
         return 0;
@@ -167,18 +167,18 @@ dword SUN::Realize(dword, dword viewIndex)
                                    preset->m_skyColor & 0xFFFFFF, dir.x, dir.y, dir.z, preset->m_skyBrightArea);
         }
 
-        m_textureSun = m_renderer->v06(preset->m_textureSun);
-        m_textureMoon = m_renderer->v06(preset->m_textureMoon);
+        m_textureSun = m_renderer->LoadTextureResource((dword)preset->m_textureSun);
+        m_textureMoon = m_renderer->LoadTextureResource((dword)preset->m_textureMoon);
 
         SUN_SKY *sky = (SUN_SKY *)m_api->v40(m_api->v42("sky", 0));
 
         if (sky)
-            sky->m_texture = m_renderer->v06(preset->m_textureSky);
+            sky->m_texture = m_renderer->LoadTextureResource((dword)preset->m_textureSky);
 
         SEA_SURFACE_API *sea = (SEA_SURFACE_API *)m_api->v40(m_api->v42("sea", 0));
 
         if (sea)
-            sea->s12((dword)m_renderer->v06(preset->m_textureSea));
+            sea->s12((dword)m_renderer->LoadTextureResource((dword)preset->m_textureSea));
 
         m_fade = 0.0f;
     }
@@ -205,9 +205,9 @@ dword SUN::Realize(dword, dword viewIndex)
                                lightYC * 99999.0f, lightXC * 99999.0f);
     }
 
-    m_renderer->v27(0x13, 0x0A);
-    m_renderer->v27(0x14, 2);
-    m_renderer->v27(0x1B, 1);
+    m_renderer->SetRenderState(0x13, 0x0A);
+    m_renderer->SetRenderState(0x14, 2);
+    m_renderer->SetRenderState(0x1B, 1);
 
     int sunShade = 128 - (int)(lightYC * -25499744.0f / m_sunSize);
 
@@ -257,7 +257,7 @@ dword SUN::Realize(dword, dword viewIndex)
         billboardFaces[2].y = negSize * cosAngle + negSize * lightYS + offsetY;
         billboardFaces[2].z = negSize * lightNegSinA + negSize * lightXS + offsetZ;
 
-        m_renderer->v10((dword)m_textureSun, &billboardFaces[0], 0);
+        m_renderer->DrawClippedPolygon((dword)m_textureSun, (dword)&billboardFaces[0], 0);
 
         float size2 = m_sunSize;
         billboardFaces[0].color = sunColor;
@@ -268,7 +268,7 @@ dword SUN::Realize(dword, dword viewIndex)
         billboardFaces[0].y = -size2 * cosAngle + size2 * lightYS + offsetY;
         billboardFaces[0].z = -size2 * lightNegSinA + size2 * lightXS + offsetZ;
 
-        m_renderer->v10((dword)m_textureSun, &billboardFaces[0], 0);
+        m_renderer->DrawClippedPolygon((dword)m_textureSun, (dword)&billboardFaces[0], 0);
     }
 
     double moonPhase = (moonAngle - m_time + 12.0) * 0.2617993950843811;
@@ -333,7 +333,7 @@ dword SUN::Realize(dword, dword viewIndex)
         billboardFaces[2].y = negSize2 * moonCosAngle + negSize2 * moonLat + offsetY;
         billboardFaces[2].z = negSize2 * moonNegSin + negSize2 * moonLon + offsetZ;
 
-        m_renderer->v10((dword)m_textureMoon, &billboardFaces[0], 0);
+        m_renderer->DrawClippedPolygon((dword)m_textureMoon, (dword)&billboardFaces[0], 0);
 
         float size2 = m_moonSize;
         billboardFaces[0].tw = 1.0f;
@@ -344,12 +344,12 @@ dword SUN::Realize(dword, dword viewIndex)
         billboardFaces[0].y = -size2 * moonCosAngle + size2 * moonLat + offsetY;
         billboardFaces[0].z = -size2 * moonNegSin + size2 * moonLon + offsetZ;
 
-        m_renderer->v10((dword)m_textureMoon, &billboardFaces[0], 0);
+        m_renderer->DrawClippedPolygon((dword)m_textureMoon, (dword)&billboardFaces[0], 0);
     }
 
-    m_renderer->v27(0x13, 2);
-    m_renderer->v27(0x14, 1);
-    m_renderer->v27(0x1B, 0);
+    m_renderer->SetRenderState(0x13, 2);
+    m_renderer->SetRenderState(0x14, 1);
+    m_renderer->SetRenderState(0x1B, 0);
 
     long day = (long)floor(m_time * -0.041666668f);
     sprintf(debugText, "day:%lu, time:%f", day, -m_time - day * 24.0f);
@@ -365,7 +365,7 @@ dword SUN::Execute(dword delta)
     {
         randomDelay = (dword)(15000 * rand()) / 0x7FFF;
         g_funderTime = randomDelay + GetTickCount() + 10000;
-        m_service3->v01("funder", 0, 0);
+        m_service3->PlaySoundByName("funder", 0, 0);
     }
 
     timeStep = delta * m_speed;

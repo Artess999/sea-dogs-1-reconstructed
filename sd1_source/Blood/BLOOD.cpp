@@ -107,7 +107,7 @@ dword BLOOD::Spawn(dword index, dword targetId)
         {
             frameScale = 0;
             frameParam = 0.0f;
-            apiResult = m_service->v20(modelId);
+            apiResult = m_service->GetFrameCount(modelId);
 
             if ((long)apiResult > 0)
             {
@@ -116,7 +116,8 @@ dword BLOOD::Spawn(dword index, dword targetId)
 
                 for (;;)
                 {
-                    frameRecord = (BLOOD_FRAME *)m_service->v21(&frameScale, &frameParam, modelId, frameIndex);
+                    frameRecord =
+                        (BLOOD_FRAME *)m_service->GetTrack((dword)&frameScale, (dword)&frameParam, modelId, frameIndex);
                     if (frameRecord)
                     {
                         if (_strcmpi(frameRecord->name, "sab2") == 0)

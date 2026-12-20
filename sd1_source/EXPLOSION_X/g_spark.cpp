@@ -93,6 +93,6 @@ void EXPLOSION_X_SPARK::Draw()
 {
     if (!m_active)
         return;
-    m_service->v36(&x, out);
-    m_service->v14(m_texture);
+    m_service->UpdateCamera((const ENGINE_FLOAT3 *)&x, (const ENGINE_FLOAT3 *)out);
+    m_service->AnimateInstance(m_texture);
 }

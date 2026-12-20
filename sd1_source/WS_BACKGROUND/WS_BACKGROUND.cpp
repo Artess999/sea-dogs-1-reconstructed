@@ -115,10 +115,10 @@ dword WS_BACKGROUND::Init(void *api)
     m_face3[5].a = 0.25f;
     m_face3[5].b = 0.25f;
 
-    m_texture0 = m_service->v06("sle\\tan105.tf");
-    m_texture1 = m_service->v06("cloud843.tf");
-    m_texture2 = m_service->v06("gold429.tf");
-    m_border = m_service->v06("sle\\border.tf");
+    m_texture0 = m_service->LoadTextureResource((dword) "sle\\tan105.tf");
+    m_texture1 = m_service->LoadTextureResource((dword) "cloud843.tf");
+    m_texture2 = m_service->LoadTextureResource((dword) "gold429.tf");
+    m_border = m_service->LoadTextureResource((dword) "sle\\border.tf");
 
     m_font = m_api->v16("fonts\\_font12h.tf", "fonts\\_font12.tff");
     m_widget = (WIDGET_OBJECT *)m_api->v13(0);
@@ -139,27 +139,27 @@ void WS_BACKGROUND::DrawBorders()
     dword old;
     dword old1B;
 
-    dword state = m_service->v28(0x17, &old);
-    dword state1B = m_service->v28(0x1B, &old1B);
+    dword state = m_service->GetRenderState(0x17, (dword)&old);
+    dword state1B = m_service->GetRenderState(0x1B, (dword)&old1B);
 
-    m_service->v27(0x17, 8);
+    m_service->SetRenderState(0x17, 8);
 
     if (m_flags & 8)
     {
-        m_service->v27(0x1B, 1);
-        m_service->v27(0x15, 2);
-        m_service->v27(0x13, 2);
-        m_service->v27(0x14, 3);
+        m_service->SetRenderState(0x1B, 1);
+        m_service->SetRenderState(0x15, 2);
+        m_service->SetRenderState(0x13, 2);
+        m_service->SetRenderState(0x14, 3);
     }
 
-    m_service->v12(&m_face[0], m_texture0);
-    m_service->v12(&m_face[3], m_texture0);
+    m_service->DrawProjectedTriangles((dword)&m_face[0], m_texture0);
+    m_service->DrawProjectedTriangles((dword)&m_face[3], m_texture0);
 
     if (!state)
-        m_service->v27(0x17, old);
+        m_service->SetRenderState(0x17, old);
 
     if (!state1B)
-        m_service->v27(0x1B, old1B);
+        m_service->SetRenderState(0x1B, old1B);
 }
 
 // 0x100014E0: the panel body, its border and the one-line text.
@@ -167,25 +167,25 @@ void WS_BACKGROUND::DrawFrame()
 {
     dword old;
 
-    dword state = m_service->v28(0x17, &old);
-    m_service->v27(0x17, 8);
+    dword state = m_service->GetRenderState(0x17, (dword)&old);
+    m_service->SetRenderState(0x17, 8);
 
     if (m_altTexture)
     {
-        m_service->v12(&m_face2[0], m_texture2);
-        m_service->v12(&m_face2[3], m_texture2);
+        m_service->DrawProjectedTriangles((dword)&m_face2[0], m_texture2);
+        m_service->DrawProjectedTriangles((dword)&m_face2[3], m_texture2);
     }
     else
     {
-        m_service->v12(&m_face2[0], m_texture1);
-        m_service->v12(&m_face2[3], m_texture1);
+        m_service->DrawProjectedTriangles((dword)&m_face2[0], m_texture1);
+        m_service->DrawProjectedTriangles((dword)&m_face2[3], m_texture1);
     }
 
-    m_service->v12(&m_face3[0], m_border);
-    m_service->v12(&m_face3[3], m_border);
+    m_service->DrawProjectedTriangles((dword)&m_face3[0], m_border);
+    m_service->DrawProjectedTriangles((dword)&m_face3[3], m_border);
 
     if (!state)
-        m_service->v27(0x17, old);
+        m_service->SetRenderState(0x17, old);
 
     if (m_textOn && m_widget)
     {
@@ -298,12 +298,12 @@ dword WS_BACKGROUND::ProcessMessage(LPBYTE pData)
 
         case 0x389:
             if ((long)*cursor.words > 0)
-                m_texture0 = m_service->v06(cursor.text + 4);
+                m_texture0 = m_service->LoadTextureResource((dword)cursor.text + 4);
             return 0;
 
         case 0x39A:
             if ((long)*cursor.words > 0)
-                m_border = m_service->v06(cursor.text + 4);
+                m_border = m_service->LoadTextureResource((dword)cursor.text + 4);
             return 0;
 
         case 0x38A:
@@ -559,36 +559,36 @@ void WS_BACKGROUND::DrawQuads()
     dword old12, out12;
     dword old11, out11;
 
-    old17 = m_service->v28(0x17, &out17);
-    old1B = m_service->v28(0x1B, &out1B);
-    old03 = m_service->v28(3, &out03);
-    old12 = m_service->v28(0x12, &out12);
-    old11 = m_service->v28(0x11, &out11);
+    old17 = m_service->GetRenderState(0x17, (dword)&out17);
+    old1B = m_service->GetRenderState(0x1B, (dword)&out1B);
+    old03 = m_service->GetRenderState(3, (dword)&out03);
+    old12 = m_service->GetRenderState(0x12, (dword)&out12);
+    old11 = m_service->GetRenderState(0x11, (dword)&out11);
 
-    m_service->v27(0x17, 8);
-    m_service->v27(0x1B, 0);
-    m_service->v27(3, 3);
-    m_service->v27(0x12, 1);
-    m_service->v27(0x11, 1);
+    m_service->SetRenderState(0x17, 8);
+    m_service->SetRenderState(0x1B, 0);
+    m_service->SetRenderState(3, 3);
+    m_service->SetRenderState(0x12, 1);
+    m_service->SetRenderState(0x11, 1);
 
     for (int band = 0; band < 8; ++band)
     {
-        m_service->v12(&m_quad[band * 6], m_border);
-        m_service->v12(&m_quad[band * 6 + 3], m_border);
+        m_service->DrawProjectedTriangles((dword)&m_quad[band * 6], m_border);
+        m_service->DrawProjectedTriangles((dword)&m_quad[band * 6 + 3], m_border);
     }
 
     if (!old17)
-        m_service->v27(0x17, out17);
+        m_service->SetRenderState(0x17, out17);
 
     if (!old1B)
-        m_service->v27(0x1B, out1B);
+        m_service->SetRenderState(0x1B, out1B);
 
     if (!old03)
-        m_service->v27(3, out03);
+        m_service->SetRenderState(3, out03);
 
     if (!old12)
-        m_service->v27(0x12, out12);
+        m_service->SetRenderState(0x12, out12);
 
     if (!old11)
-        m_service->v27(0x11, out11);
+        m_service->SetRenderState(0x11, out11);
 }

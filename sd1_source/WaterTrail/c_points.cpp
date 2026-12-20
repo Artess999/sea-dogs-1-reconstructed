@@ -258,7 +258,7 @@ void TRAIL_PARTICLE::Render(SERVICE *renderer, float alpha, float *color)
 
     if (g_trailTexture == -1)
     {
-        g_trailTexture = (int)renderer->v06(g_trailTextureName);
+        g_trailTexture = (int)renderer->LoadTextureResource((dword)g_trailTextureName);
         for (int i = 0; i < 2048; ++i)
         {
             g_indices[i].i0 = 3 * i;
@@ -279,7 +279,7 @@ void TRAIL_PARTICLE::Render(SERVICE *renderer, float alpha, float *color)
         g_renderDesc.matrix[10] = 1.0f;
         g_renderDesc.matrix[15] = 1.0f;
     }
-    renderer->v35(g_renderDesc.matrix);
+    renderer->ApplyTransform((dword)g_renderDesc.matrix);
 
     TRAIL_PARTICLE *current = tail;
     while (current->prev)
@@ -290,7 +290,7 @@ void TRAIL_PARTICLE::Render(SERVICE *renderer, float alpha, float *color)
         {
             g_renderDesc.triangleCount = stripCount;
             g_renderDesc.vertexCount = stripCount * 3;
-            renderer->v13(&g_renderDesc);
+            renderer->DrawMesh((dword)&g_renderDesc);
         }
         current = previous;
     }

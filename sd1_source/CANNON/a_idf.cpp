@@ -195,17 +195,17 @@ CANNON_LIGHT::CANNON_LIGHT()
 CANNON_LIGHT::~CANNON_LIGHT()
 {
     if (m_handle != -1)
-        m_service->v39((dword)m_handle);
+        m_service->RemoveLight((dword)m_handle);
 }
 
 void CANNON_LIGHT::Launch(float x, float y, float z, float vx, float vy, float vz)
 {
     if (m_handle == -1)
     {
-        m_handle = m_service->v38();
+        m_handle = m_service->AddLight();
         if (m_handle < 0)
             return;
-        RENDER_NODE *node = (RENDER_NODE *)m_service->v40((dword)m_handle);
+        RENDER_NODE *node = (RENDER_NODE *)m_service->GetLight((dword)m_handle);
         node->kind = 2;
         m_velocity.x = vx * 0.001f;
         VEC3 color;
@@ -234,7 +234,7 @@ RENDER_NODE *CANNON_LIGHT::Update(dword delta)
     if (timer < 0 && m_handle >= 0)
     {
         m_timer = 0;
-        m_service->v39((dword)m_handle);
+        m_service->RemoveLight((dword)m_handle);
         m_handle = -1;
         m_node = 0;
         return 0;

@@ -28,7 +28,7 @@ dword EXPLOSION::Init(void *api)
     if (!m_service)
         return 0;
 
-    m_service2 = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 3);
+    m_service2 = (SOUND_API *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 3);
     if (!m_service2)
         return 0;
 
@@ -44,7 +44,7 @@ dword EXPLOSION::Init(void *api)
 
     if (textureHandle == -1)
     {
-        textureHandle = m_service->v06("fire.tf");
+        textureHandle = m_service->LoadTextureResource((dword) "fire.tf");
         s_texture = textureHandle;
     }
     m_handle = textureHandle;
@@ -99,10 +99,10 @@ dword EXPLOSION::Realize(dword, dword)
 {
     long particleIndex;
 
-    m_service->v27(0x1B, 1);
-    m_service->v27(0x13, 5);
-    m_service->v27(0x14, 4);
-    m_service->v27(0x0E, 0);
+    m_service->SetRenderState(0x1B, 1);
+    m_service->SetRenderState(0x13, 5);
+    m_service->SetRenderState(0x14, 4);
+    m_service->SetRenderState(0x0E, 0);
 
     for (particleIndex = 19; particleIndex >= 0; --particleIndex)
     {
@@ -138,13 +138,13 @@ dword EXPLOSION::Realize(dword, dword)
 
             scale = (1.0f - particle->ratio) * 0.15f;
 
-            m_service->v11(particle->pos.x + m_origin.x, particle->pos.y + m_origin.y, particle->pos.z + m_origin.z,
-                           scale, m_handle, weight, 4, 4, animationFrame);
+            m_service->DrawGridSprite(particle->pos.x + m_origin.x, FloatBitsToDword(particle->pos.y + m_origin.y),
+                                      particle->pos.z + m_origin.z, scale, m_handle, weight, 4, 4, animationFrame);
         }
     }
 
-    m_service->v27(0x0E, 1);
-    m_service->v27(0x1B, 0);
+    m_service->SetRenderState(0x0E, 1);
+    m_service->SetRenderState(0x1B, 0);
     return 1;
 }
 
@@ -169,7 +169,7 @@ dword EXPLOSION::ProcessMessage(LPBYTE pData)
         m_origin.y += direction.y * 0.1f;
         m_origin.z += direction.z * 0.1f;
 
-        m_service2->v01("eboom", m_origin.f, 0);
+        m_service2->PlaySoundByName("eboom", (dword)m_origin.f, 0);
     }
     return 1;
 }

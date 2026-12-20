@@ -25,7 +25,7 @@ dword SHADOW::Init(void *api)
 
     if (g_texture == -1)
     {
-        g_texture = m_service->v06("shadow.tf");
+        g_texture = m_service->LoadTextureResource((dword) "shadow.tf");
         if (g_texture == -1)
             return 0;
     }
@@ -57,7 +57,7 @@ dword SHADOW::ProcessMessage(LPBYTE pData)
 dword SHADOW::Realize(dword, dword viewContext)
 {
 
-    m_palette = ((SHADOW_PALETTE *)m_service->v29())->m_table;
+    m_palette = ((SHADOW_PALETTE *)m_service->GetLayerData())->m_table;
 
     SHADOW_NODE *node = (SHADOW_NODE *)((VAPI *)m_api)->v40(m_target);
     if (!node)
@@ -118,18 +118,18 @@ dword SHADOW::Realize(dword, dword viewContext)
     corners[3].texU = 1.0f;
     corners[3].texV = 1.0f;
 
-    m_service->v27(0x0E, 0);
-    m_service->v27(0x16, 1);
-    m_service->v27(0x0F, 0);
-    m_service->v27(0x1B, 1);
-    m_service->v27(0x15, 2);
-    m_service->v27(0x13, 1);
-    m_service->v27(0x14, 4);
-    m_service->v10((dword)g_texture, &corners[0], 0);
-    m_service->v10((dword)g_texture, &corners[1], 0);
-    m_service->v27(0x1B, 0);
-    m_service->v27(0x16, 3);
-    m_service->v27(0x0E, 1);
+    m_service->SetRenderState(0x0E, 0);
+    m_service->SetRenderState(0x16, 1);
+    m_service->SetRenderState(0x0F, 0);
+    m_service->SetRenderState(0x1B, 1);
+    m_service->SetRenderState(0x15, 2);
+    m_service->SetRenderState(0x13, 1);
+    m_service->SetRenderState(0x14, 4);
+    m_service->DrawClippedPolygon((dword)g_texture, (dword)&corners[0], 0);
+    m_service->DrawClippedPolygon((dword)g_texture, (dword)&corners[1], 0);
+    m_service->SetRenderState(0x1B, 0);
+    m_service->SetRenderState(0x16, 3);
+    m_service->SetRenderState(0x0E, 1);
     return 1;
 }
 

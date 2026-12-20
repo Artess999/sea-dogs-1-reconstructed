@@ -99,7 +99,8 @@ void LINKER::Update()
     float x = m_offset.x;
     float y = m_offset.y;
     float z = m_offset.z;
-    LINKER_MATRIX *matrix = (LINKER_MATRIX *)m_service->v21(&frameScale, &frameParam, (dword)m_texture, m_frameIndex);
+    LINKER_MATRIX *matrix =
+        (LINKER_MATRIX *)m_service->GetTrack((dword)&frameScale, (dword)&frameParam, (dword)m_texture, m_frameIndex);
 
     if (!matrix)
         return;
@@ -123,7 +124,8 @@ dword LINKER::Execute(dword delta)
 
     float frameScale;
     float frameParam;
-    LINKER_MATRIX *matrix = (LINKER_MATRIX *)m_service->v21(&frameScale, &frameParam, (dword)m_texture, m_frameIndex);
+    LINKER_MATRIX *matrix =
+        (LINKER_MATRIX *)m_service->GetTrack((dword)&frameScale, (dword)&frameParam, (dword)m_texture, m_frameIndex);
 
     if (!matrix)
         return 0;

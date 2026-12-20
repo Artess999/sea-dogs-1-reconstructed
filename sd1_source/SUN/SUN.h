@@ -10,6 +10,7 @@
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
+#include "sound_api.h"
 
 // SUN.dll: sun/moon/sky controller.  The object holds 64 weather presets,
 // each 0x46C bytes, and the current time-of-day state used by f4 to drive the
@@ -60,7 +61,7 @@ struct SUN_PRESET
     float m_windSpeed;  // +0x468
 };
 
-// One vertex of the three-vertex face SERVICE::v10 draws (0x20 bytes).
+// One vertex of the three-vertex face SERVICE::DrawClippedPolygon draws (0x20 bytes).
 // and 0x0E: floats for time and speed, a dword for the flags.
 union SUN_MESSAGE_FIELD
 {
@@ -141,7 +142,7 @@ public:
     long m_textureMoon;              // +0x11BAC
     VAPI *m_api;                     // +0x11BB0
     SERVICE *m_renderer;             // +0x11BB4
-    SERVICE *m_service3;             // +0x11BB8
+    SOUND_API *m_service3;           // +0x11BB8
     COORDINATOR_API *m_coordinator;  // +0x11BBC
     dword m_counter;                 // +0x11BC0
     dword unk_11BC4;                 // +0x11BC4

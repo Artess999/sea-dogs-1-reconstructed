@@ -72,7 +72,7 @@ dword WS_VMENU::Init(void *api)
     m_face[3].b = 0;
     m_face[4].a = 0;
 
-    m_texture = m_service->v06("sline.tf");
+    m_texture = m_service->LoadTextureResource((dword) "sline.tf");
 
     return 1;
 }
@@ -118,14 +118,14 @@ void WS_VMENU::DrawList()
         if (i == m_current)
         {
             dword old;
-            dword state = m_service->v28(0x17, &old);
-            m_service->v27(0x17, 8);
+            dword state = m_service->GetRenderState(0x17, (dword)&old);
+            m_service->SetRenderState(0x17, 8);
 
-            m_service->v12(&m_face[0], m_texture);
-            m_service->v12(&m_face[3], m_texture);
+            m_service->DrawProjectedTriangles((dword)&m_face[0], m_texture);
+            m_service->DrawProjectedTriangles((dword)&m_face[3], m_texture);
 
             if (!state)
-                m_service->v27(0x17, old);
+                m_service->SetRenderState(0x17, old);
 
             m_api->v21(m_font, &rect, &m_data[i], 0);
         }

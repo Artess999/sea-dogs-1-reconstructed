@@ -329,7 +329,7 @@ dword DIALOG_TERMINAL::Init(void *api_)
     m_service = (SERVICE *)m_api->v59(m_api->v50(), 2);
     if (!m_service)
         return 0;
-    m_service2 = (SERVICE *)m_api->v59(m_api->v50(), 1);
+    m_service2 = (API2D *)m_api->v59(m_api->v50(), 1);
     if (!m_service2)
         return 0;
     m_event = (VAPI *)m_api->v60(-1);
@@ -441,7 +441,7 @@ dword DIALOG_TERMINAL::Init(void *api_)
         m_charWidths[i] = m_api->v93(glyphText);
     }
 
-    m_buttonTexture = (long)m_service->v06(g_buttonTexture);
+    m_buttonTexture = (long)m_service->LoadTextureResource((dword)g_buttonTexture);
     unk_25CE8 = 0;
     unk_25D70 = -1;
     Layout(0.0f);
@@ -454,7 +454,7 @@ dword DIALOG_TERMINAL::Init(void *api_)
     for (int textureIndex = 0; textureIndex < 4; ++textureIndex)
     {
         sprintf(texturePath, g_fmtDialogTexture, textureIndex);
-        m_textures[textureIndex] = (long)m_service->v06(texturePath);
+        m_textures[textureIndex] = (long)m_service->LoadTextureResource((dword)texturePath);
     }
 
     m_api->v62(1, m_id, 0);
@@ -585,9 +585,9 @@ void DIALOG_TERMINAL::PushStates()
     m_stateFlags[1] = 1;
     m_stateFlags[2] = 1;
     for (int i = 0; i < 3; ++i)
-        m_stateStatus[i] = m_service->v28(m_stateIds[i], &m_oldStates[i]);
+        m_stateStatus[i] = m_service->GetRenderState(m_stateIds[i], (dword)&m_oldStates[i]);
     for (int j = 0; j < 3; ++j)
-        m_service->v27(m_stateIds[j], m_stateFlags[j]);
+        m_service->SetRenderState(m_stateIds[j], m_stateFlags[j]);
 }
 
 dword DIALOG_TERMINAL::Render(long a, long b)
@@ -608,8 +608,8 @@ dword DIALOG_TERMINAL::Render(long a, long b)
         rect.bottom = (float)m_screenH * rect.bottom;
         DT_QUAD quad;
         quad.Setup(rect.left, rect.right, rect.bottom, rect.top);
-        m_service->v12(&quad.m_face[0], (dword)m_textures[i]);
-        m_service->v12(&quad.m_face[3], (dword)m_textures[i]);
+        m_service->DrawProjectedTriangles((dword)&quad.m_face[0], (dword)m_textures[i]);
+        m_service->DrawProjectedTriangles((dword)&quad.m_face[3], (dword)m_textures[i]);
     }
 
     float overflow = (float)m_contentHeight - (m_textRect.bottom - m_textRect.top);
@@ -834,7 +834,7 @@ dword DIALOG_TERMINAL::Realize(dword, dword)
     for (int i = 0; i < 3; ++i)
     {
         if (!m_stateStatus[i])
-            m_service->v27(m_stateIds[i], m_oldStates[i]);
+            m_service->SetRenderState(m_stateIds[i], m_oldStates[i]);
     }
     return 0;
 }

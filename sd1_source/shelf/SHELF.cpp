@@ -24,7 +24,7 @@ dword SHELF::Init(void *api)
     if (!m_service)
         return 0;
 
-    m_texture = (long)m_service->v06((char *)"shelf.tf");
+    m_texture = (long)m_service->LoadTextureResource((dword) "shelf.tf");
     m_flags = 0x41;
     return 1;
 }
@@ -135,7 +135,7 @@ dword SHELF::Realize(dword, dword)
     float viewMatrix[16];
     memset(viewMatrix, 0, sizeof(viewMatrix));
     viewMatrix[0] = viewMatrix[5] = viewMatrix[10] = 1.0f;
-    m_service->v35(viewMatrix);
+    m_service->ApplyTransform((dword)viewMatrix);
 
     SHELF_ISLAND *island = (SHELF_ISLAND *)m_api->v40(m_api->v42((char *)"ISLAND", 0));
 
@@ -185,7 +185,7 @@ dword SHELF::Realize(dword, dword)
         billboardFaces[2].tw = billboardFaces[2].x;
         billboardFaces[2].th = billboardFaces[2].z;
 
-        m_service->v10((dword)m_texture, &billboardFaces[0], 1);
+        m_service->DrawClippedPolygon((dword)m_texture, (dword)&billboardFaces[0], 1);
 
         billboardFaces[1] = billboardFaces[2];
         billboardFaces[2].x = negCosOffset - posSinOffset + cameraPos.x;
@@ -196,7 +196,7 @@ dword SHELF::Realize(dword, dword)
         billboardFaces[2].color = 0;
         billboardFaces[2].back = 0xFF000000;
 
-        m_service->v10((dword)m_texture, &billboardFaces[0], 1);
+        m_service->DrawClippedPolygon((dword)m_texture, (dword)&billboardFaces[0], 1);
         return 1;
     }
 
@@ -389,7 +389,7 @@ dword SHELF::Realize(dword, dword)
         }
     }
 
-    m_service->v13(&m_mesh);
+    m_service->DrawMesh((dword)&m_mesh);
     return 1;
 }
 
@@ -402,7 +402,7 @@ dword SHELF::ProcessMessage(LPBYTE pData)
     if (messageHead.type == 0x0D)
     {
         SHELF_MESSAGE_0D *payload = (SHELF_MESSAGE_0D *)&((MESSAGE_CURSOR *)pData)->payload.word.word0;
-        m_texture = (long)m_service->v06(payload->name);
+        m_texture = (long)m_service->LoadTextureResource((dword)payload->name);
     }
 
     return 0;

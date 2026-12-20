@@ -42,7 +42,7 @@ dword CANCLOUDS::Init(void *api)
     unk_A4 = 0.0f;
 
     if (texture == -1)
-        g_texture = m_renderer->v06("smoke.tf");
+        g_texture = m_renderer->LoadTextureResource((dword) "smoke.tf");
 
     for (long i = 0; i < 20; ++i)
         m_particle[i].flags = 0;
@@ -52,13 +52,13 @@ dword CANCLOUDS::Init(void *api)
 dword CANCLOUDS::Realize(dword, dword)
 {
 
-    m_renderer->v27(0x1B, 1);
-    m_renderer->v27(0x13, 5);
-    m_renderer->v27(0x14, 2);
-    m_renderer->v27(0x0E, 0);
-    m_renderer->v27(0x07, 1);
-    m_renderer->v27(0x1A, 0);
-    m_renderer->v27(0x0F, 0);
+    m_renderer->SetRenderState(0x1B, 1);
+    m_renderer->SetRenderState(0x13, 5);
+    m_renderer->SetRenderState(0x14, 2);
+    m_renderer->SetRenderState(0x0E, 0);
+    m_renderer->SetRenderState(0x07, 1);
+    m_renderer->SetRenderState(0x1A, 0);
+    m_renderer->SetRenderState(0x0F, 0);
 
     for (long i = 19; i >= 0; --i)
     {
@@ -68,15 +68,15 @@ dword CANCLOUDS::Realize(dword, dword)
         {
             long frame = (long)((1.0f - particle->ratio) * 15.0f);
 
-            m_renderer->v11(particle->x + m_offsetX, particle->y + m_offsetY, particle->z + m_offsetZ, particle->scale,
-                            g_texture, 1.0f, 4, 4, frame);
+            m_renderer->DrawGridSprite(particle->x + m_offsetX, FloatBitsToDword(particle->y + m_offsetY),
+                                       particle->z + m_offsetZ, particle->scale, g_texture, 1.0f, 4, 4, frame);
         }
     }
 
-    m_renderer->v27(0x0E, 1);
-    m_renderer->v27(0x07, 1);
-    m_renderer->v27(0x1A, 1);
-    m_renderer->v27(0x1B, 0);
+    m_renderer->SetRenderState(0x0E, 1);
+    m_renderer->SetRenderState(0x07, 1);
+    m_renderer->SetRenderState(0x1A, 1);
+    m_renderer->SetRenderState(0x1B, 0);
     return 1;
 }
 

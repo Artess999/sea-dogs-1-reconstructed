@@ -70,7 +70,7 @@ public:
     virtual float v11(dword index);
 };
 
-// One vertex of the 32-byte face record SERVICE::v10 draws.
+// One vertex of the 32-byte face record SERVICE::DrawClippedPolygon draws.
 class SMOKE_BASE : public Entity
 {
 public:

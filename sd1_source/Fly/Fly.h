@@ -6,6 +6,7 @@
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
+#include "sound_api.h"
 
 // Typed cursor over the 0x0E payload starting at message->reserved: the fly
 // position.
@@ -112,7 +113,7 @@ public:
     virtual ~FLY()
     {
         if (m_count > 0)
-            m_particleService->v03((dword)m_count, 0);
+            m_particleService->ControlSound((dword)m_count, 0);
     }
 
     virtual dword Init(void *api);
@@ -128,7 +129,7 @@ public:
     FLY_PARTICLE m_particles[32];  // +0x16C .. +0x46B
     VAPI *m_api;                   // +0x46C
     SERVICE *m_service;            // +0x470 the drawing service
-    SERVICE *m_particleService;    // +0x474 the particle service
+    SOUND_API *m_particleService;  // +0x474 the particle service
     FLY_NODE *m_node;              // +0x478
 };
 

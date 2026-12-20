@@ -8,7 +8,7 @@
 
 // One of the sixteen markers MARKER.dll keeps: a rising pointer sprite that
 // fades out. Object 0x48 bytes; the only virtual function is the destructor
-// (its vtable is one slot). The vertex block at +0x28 is what SERVICE slot 0xB0
+// (its vtable is one slot). The vertex block at +0x28 is what SERVICE::DrawSpriteQuads
 // draws.
 
 // The node the target id resolves to: the radius field the marker offset scales

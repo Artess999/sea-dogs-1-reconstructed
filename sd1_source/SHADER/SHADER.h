@@ -6,6 +6,7 @@
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
+#include "sound_api.h"
 
 // Cursor over the MESSAGE reserved payload words.
 union SHADER_MESSAGE_CURSOR
@@ -56,7 +57,7 @@ class SHADER : public SHADER_BASE
 public:
     virtual ~SHADER()
     {
-        m_material->v09(1.0f);
+        m_material->SetMasterVolume(1.0f);
     }
 
     virtual dword Init(void *api);
@@ -77,7 +78,7 @@ public:
     char pad_180[0x0C];   // +0x180 .. +0x18B
     VAPI *m_api;          // +0x18C
     SERVICE *m_render;    // +0x190, context 2
-    SERVICE *m_material;  // +0x194, context 3
+    SOUND_API *m_material;  // +0x194, context 3
 };
 
 #endif

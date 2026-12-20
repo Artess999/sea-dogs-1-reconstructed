@@ -244,8 +244,9 @@ void CANNON::Fire()
 
                 byte bufferHitA[16];
                 char bufferHitB[12];
-                float fraction = m_service2->v32(&sourceAnchor.x, &endPoint.x, rayResult, bufferHitA, bufferHitA,
-                                                 (float *)bufferHitB, 24, filterList);
+                float fraction = m_service2->TraceModel((dword)&sourceAnchor.x, (dword)&endPoint.x, (dword)rayResult,
+                                                        (dword)bufferHitA, (dword)bufferHitA, (dword)bufferHitB, 24,
+                                                        (dword)filterList);
                 if (fraction <= 1.0f)
                 {
                     CANNON_SHIP *struckObject = ((CANNON_ENTITY *)m_api->v40(rayResult[0]))->m_ship;

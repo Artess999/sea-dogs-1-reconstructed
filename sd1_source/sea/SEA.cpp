@@ -604,7 +604,9 @@ dword SEA::Realize(dword, dword viewIndex)
                             finish = start + m_sunDir;
                             float probe;
                             float traceOut[6];
-                            float hit = m_service->v32(start.v, finish.v, &probe, &probe, &probe, traceOut, 1, info);
+                            float hit =
+                                m_service->TraceModel((dword)start.v, (dword)finish.v, (dword)&probe, (dword)&probe,
+                                                      (dword)&probe, (dword)traceOut, 1, (dword)info);
                             if (hit <= 1.0f)
                                 m_pMap[row * m_mapWidth + col] = 0;
                             else
@@ -979,16 +981,16 @@ dword SEA::Realize(dword, dword viewIndex)
     }
 
     m_meshBlockCount = m_blockCount;
-    m_service->v27(22, 1);
-    m_service->v27(21, 2);
-    m_service->v27(27, 1);
-    m_service->v27(15, 0);
-    m_service->v27(19, 2);
-    m_service->v27(20, 6);
-    m_service->v27(28, 1);
-    m_service->v13(&unk_38180);
-    m_service->v27(27, 0);
-    m_service->v27(22, 3);
+    m_service->SetRenderState(22, 1);
+    m_service->SetRenderState(21, 2);
+    m_service->SetRenderState(27, 1);
+    m_service->SetRenderState(15, 0);
+    m_service->SetRenderState(19, 2);
+    m_service->SetRenderState(20, 6);
+    m_service->SetRenderState(28, 1);
+    m_service->DrawMesh((dword)&unk_38180);
+    m_service->SetRenderState(27, 0);
+    m_service->SetRenderState(22, 3);
     return 1;
 }
 

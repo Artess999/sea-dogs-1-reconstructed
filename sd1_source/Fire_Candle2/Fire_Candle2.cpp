@@ -65,8 +65,8 @@ dword FIRE_CANDLE2::Init(void *api)
     m_renderer = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 2);
 
     m_flags = 0x13;
-    m_textureHandles[0] = m_renderer->v06("fire3.tf");
-    m_textureHandles[1] = m_renderer->v06("fire4.tf");
+    m_textureHandles[0] = m_renderer->LoadTextureResource((dword) "fire3.tf");
+    m_textureHandles[1] = m_renderer->LoadTextureResource((dword) "fire4.tf");
 
     if (m_textureHandles[0] < 0 || m_textureHandles[1] < 0)
         return 0;
@@ -84,7 +84,7 @@ FIRE_CANDLE2::~FIRE_CANDLE2()
     for (handleIndex = 0; handleIndex < 64; ++handleIndex)
     {
         if (m_nodeHandles[handleIndex] >= 0)
-            m_renderer->v39(m_nodeHandles[handleIndex]);
+            m_renderer->RemoveLight(m_nodeHandles[handleIndex]);
     }
 }
 
@@ -109,7 +109,7 @@ dword FIRE_CANDLE2::ProcessMessage(LPBYTE pData)
 
         frameSetId = *cursor.words;
 
-        frameCount = m_renderer->v20(frameSetId);
+        frameCount = m_renderer->GetFrameCount(frameSetId);
 
         for (frameIndex = 0; frameIndex < frameCount; ++frameIndex)
         {
@@ -117,7 +117,8 @@ dword FIRE_CANDLE2::ProcessMessage(LPBYTE pData)
             float paramB;
             FIRE_CANDLE2_FRAME *frameRecord;
 
-            frameRecord = (FIRE_CANDLE2_FRAME *)m_renderer->v21(&paramA, &paramB, frameSetId, frameIndex);
+            frameRecord =
+                (FIRE_CANDLE2_FRAME *)m_renderer->GetTrack((dword)&paramA, (dword)&paramB, frameSetId, frameIndex);
 
             if (strncmp(frameRecord->name, "LS", 2) == 0)
             {
@@ -136,11 +137,11 @@ dword FIRE_CANDLE2::ProcessMessage(LPBYTE pData)
                     m_state[m_spawnedCount].generation = rand() % 16;
                     m_state[m_spawnedCount].accumulator = rand() % 100;
 
-                    m_nodeHandles[m_spawnedCount] = m_renderer->v38();
+                    m_nodeHandles[m_spawnedCount] = m_renderer->AddLight();
 
                     if (m_nodeHandles[m_spawnedCount] >= 0)
                     {
-                        nodeObject = (FIRE_CANDLE2_OBJ *)m_renderer->v40(m_nodeHandles[m_spawnedCount]);
+                        nodeObject = (FIRE_CANDLE2_OBJ *)m_renderer->GetLight(m_nodeHandles[m_spawnedCount]);
 
                         nodeScale.x = 0.6f;
                         nodeScale.y = 0.36f;
@@ -208,20 +209,20 @@ dword FIRE_CANDLE2::Realize(dword delta, dword)
     if (!m_points)
         return 0;
 
-    m_renderer->v27(0x0F, 0);
-    m_renderer->v27(0x1B, 1);
-    m_renderer->v27(0x13, 0x0A);
-    m_renderer->v27(0x14, 2);
-    m_renderer->v27(0x0E, 0);
+    m_renderer->SetRenderState(0x0F, 0);
+    m_renderer->SetRenderState(0x1B, 1);
+    m_renderer->SetRenderState(0x13, 0x0A);
+    m_renderer->SetRenderState(0x14, 2);
+    m_renderer->SetRenderState(0x0E, 0);
 
     for (particleIndex = 0; particleIndex < (long)m_spawnedCount; ++particleIndex)
     {
-        m_renderer->v11(m_points[particleIndex].x, m_points[particleIndex].y, m_points[particleIndex].z, 0.15f,
-                        m_textureHandles[m_state[particleIndex].textureIndex], 1.0f, 4, 4,
-                        m_state[particleIndex].frame);
+        m_renderer->DrawGridSprite(
+            m_points[particleIndex].x, reinterpret_cast<dword &>(m_points[particleIndex].y), m_points[particleIndex].z,
+            0.15f, m_textureHandles[m_state[particleIndex].textureIndex], 1.0f, 4, 4, m_state[particleIndex].frame);
     }
 
-    m_renderer->v27(0x0E, 1);
-    m_renderer->v27(0x1B, 0);
+    m_renderer->SetRenderState(0x0E, 1);
+    m_renderer->SetRenderState(0x1B, 0);
     return 1;
 }

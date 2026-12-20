@@ -192,6 +192,44 @@ __inline int PointerToInt(void *pointer)
     return DwordToInt((dword)pointer);
 }
 
+// Bit-preserving conversions for interface slots whose ABI carries pointers
+// or FP scalars in a generic 32-bit slot.
+__inline dword FloatBitsToDword(float value)
+{
+    union
+    {
+        float f;
+        dword d;
+    } bits;
+
+    bits.f = value;
+    return bits.d;
+}
+
+__inline float PointerBitsToFloat(const void *value)
+{
+    union
+    {
+        const void *p;
+        float f;
+    } bits;
+
+    bits.p = value;
+    return bits.f;
+}
+
+__inline float DwordBitsToFloat(dword value)
+{
+    union
+    {
+        dword d;
+        float f;
+    } bits;
+
+    bits.d = value;
+    return bits.f;
+}
+
 // A screen rectangle as the v1 engine passes it: two x bounds, then the lower
 // and the upper y bound. The reference floors [0], [4], [C], [8] in that order,
 // scales [0]/[4] by the screen width and [8]/[C] by its height.

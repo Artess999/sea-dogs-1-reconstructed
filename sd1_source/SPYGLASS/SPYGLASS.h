@@ -8,7 +8,7 @@
 #include "vapi.h"
 #include "service.h"
 
-// The engine face record the draw call (SERVICE slot 0x30) reads: position,
+// The engine face record the draw call (SERVICE::DrawProjectedTriangles) reads: position,
 // the texture corners, the colour pair and two trailing values.
 // +0x08, flag at +0x0C, scale at +0x10, the integer rect at +0x30..+0x3F and
 // a byte flag at +0x5C.

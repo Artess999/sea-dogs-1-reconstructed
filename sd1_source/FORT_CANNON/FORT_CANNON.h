@@ -8,6 +8,7 @@
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
+#include "sound_api.h"
 
 class FORT_CANNON_DATA;
 struct FORT_CANNON_ENTITY;
@@ -249,7 +250,7 @@ public:
     byte m_startEventSent;                  // +0x15C one-shot event flag
     VAPI *m_api;                            // +0x160
     SERVICE *m_service2;                    // +0x164
-    SERVICE *m_service3;                    // +0x168
+    SOUND_API *m_service3;                  // +0x168
     long m_explosionId;                     // +0x16C explosion_x id
     FORT_CANNON_DATA *m_worldFort;          // +0x170
     FORT_CANNON_GUN m_guns[4];              // +0x174 .. +0x223

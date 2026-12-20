@@ -337,10 +337,10 @@ dword FLAG::Realize(dword deltaTime, dword viewIndex)
     if (!mesh->faceCount)
         return 0;
 
-    m_service->v27(22, 1);
-    m_service->v27(28, 1);
-    m_service->v26(m_id);
-    m_service->v27(22, 3);
+    m_service->SetRenderState(22, 1);
+    m_service->SetRenderState(28, 1);
+    m_service->RenderCoreItem(m_id);
+    m_service->SetRenderState(22, 3);
     return 1;
 }
 

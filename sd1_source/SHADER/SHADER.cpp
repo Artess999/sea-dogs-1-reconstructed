@@ -25,7 +25,7 @@ dword SHADER::Init(void *api)
         return 0;
 
     m_render = (SERVICE *)m_api->v59(m_api->v50(), 2);
-    m_material = (SERVICE *)m_api->v59(m_api->v50(), 3);
+    m_material = (SOUND_API *)m_api->v59(m_api->v50(), 3);
 
     if (!m_render)
         return 0;
@@ -79,7 +79,7 @@ dword SHADER::Init(void *api)
     m_alpha = 1.0f;
     m_alphaBase = 1.0f;
 
-    g_texture = m_render->v06("toolbar\\white-zapolnenie.tf");
+    g_texture = m_render->LoadTextureResource((dword) "toolbar\\white-zapolnenie.tf");
 
     memcpy(g_interface, m_api->v31(), sizeof(g_interface));
 
@@ -106,10 +106,10 @@ dword SHADER::Realize(dword frameDelta, dword)
 
     if (m_currentFrame < m_endFrame)
     {
-        m_render->v27(15, 0);
-        m_render->v27(0x1B, 1);
-        m_render->v27(0x13, 1);
-        m_render->v27(0x14, 3);
+        m_render->SetRenderState(15, 0);
+        m_render->SetRenderState(0x1B, 1);
+        m_render->SetRenderState(0x13, 1);
+        m_render->SetRenderState(0x14, 3);
 
         long currentFrame = (long)m_currentFrame;
         float endFrame = (float)m_endFrame;
@@ -140,17 +140,17 @@ dword SHADER::Realize(dword frameDelta, dword)
             if (m_alpha > 1.0)
                 m_alpha = 1.0f;
 
-            m_material->v09(m_alpha);
+            m_material->SetMasterVolume(m_alpha);
         }
 
-        m_render->v12(g_face, g_texture);
-        m_render->v12(&g_face[2], g_texture);
-        m_render->v27(0x1B, 0);
+        m_render->DrawProjectedTriangles((dword)g_face, g_texture);
+        m_render->DrawProjectedTriangles((dword)&g_face[2], g_texture);
+        m_render->SetRenderState(0x1B, 0);
         return 0;
     }
 
     if (m_applyAlpha)
-        m_material->v09(1.0f);
+        m_material->SetMasterVolume(1.0f);
 
     (VAPI_CMD_OF(m_api))(m_api, 12, 0, m_id, 0);
     return 0;
@@ -184,7 +184,7 @@ dword SHADER::ProcessMessage(LPBYTE pData)
                 m_alphaBase = 0.0f;
 
                 if (m_applyAlpha)
-                    m_material->v09(0.0f);
+                    m_material->SetMasterVolume(0.0f);
 
                 m_levelScale = 1.0f - m_levelBase;
                 m_alphaScale = 1.0f - m_alphaBase;
@@ -196,7 +196,7 @@ dword SHADER::ProcessMessage(LPBYTE pData)
                 m_alphaBase = 1.0f;
 
                 if (m_applyAlpha)
-                    m_material->v09(1.0f);
+                    m_material->SetMasterVolume(1.0f);
 
                 m_levelScale = -m_levelBase;
                 m_alphaScale = -m_alphaBase;

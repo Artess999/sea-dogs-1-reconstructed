@@ -105,7 +105,7 @@ dword WS_BUTTON::Init(void *api)
 
     (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_bg, (dword)-1, "l", 0);
 
-    m_texture = m_service->v06("sline.tf");
+    m_texture = m_service->LoadTextureResource((dword) "sline.tf");
 
     m_api->v62(1, m_id, 2);
 
@@ -219,17 +219,17 @@ dword WS_BUTTON::Realize(dword a, dword b)
         box.top = r.top - 1.0f;
         box.bottom = (float)g_widget->fontHeight + box.top + 1.0f;
 
-        dword state = m_service->v28(0x17, &old);
-        m_service->v27(0x17, 8);
+        dword state = m_service->GetRenderState(0x17, (dword)&old);
+        m_service->SetRenderState(0x17, 8);
 
         WS_BOX faces;
         SetBox(box, &faces);
 
-        m_service->v12(&faces.face[0], m_texture);
-        m_service->v12(&faces.face[3], m_texture);
+        m_service->DrawProjectedTriangles((dword)&faces.face[0], m_texture);
+        m_service->DrawProjectedTriangles((dword)&faces.face[3], m_texture);
 
         if (!state)
-            m_service->v27(0x17, old);
+            m_service->SetRenderState(0x17, old);
     }
 
     long width = (long)m_api->v17(0, m_data);

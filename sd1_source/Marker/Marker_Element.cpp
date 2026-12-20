@@ -24,7 +24,7 @@ MARKER_ELEMENT::~MARKER_ELEMENT()
 void MARKER_ELEMENT::Spawn(dword targetId)
 {
     if (g_texture == -1)
-        g_texture = m_service->v06("pointer.tf");
+        g_texture = m_service->LoadTextureResource((dword) "pointer.tf");
 
     m_target = targetId;
     m_offset = GetOffset();
@@ -67,7 +67,7 @@ void MARKER_ELEMENT::Realize(float delta)
     dword color = ((dword)(m_life * 255.0f) << 24) | 0xFFFFFF;
 
     m_vertex.color = color;
-    m_service->v44(0, (dword)g_texture, 1, 1, 1, &m_vertex);
+    m_service->DrawSpriteQuads(0, (dword)g_texture, 1, 1, 1, (dword)&m_vertex);
 }
 
 #pragma optimize("w", off)

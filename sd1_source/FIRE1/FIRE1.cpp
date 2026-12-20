@@ -69,12 +69,12 @@ dword FIRE1::Init(void *api)
     if (!m_renderer)
         return 0;
 
-    m_service2 = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 3);
+    m_service2 = (SOUND_API *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 3);
     if (!m_service2)
         return 0;
 
     m_flags = 0x19;
-    m_textureHandle = (long)m_renderer->v06("fire2.tf");
+    m_textureHandle = (long)m_renderer->LoadTextureResource((dword) "fire2.tf");
     if (m_textureHandle <= 0)
         return 0;
 
@@ -119,11 +119,11 @@ dword FIRE1::Realize(dword delta, dword)
     pos.y = m_pos.y;
     pos.z = m_pos.z;
 
-    m_renderer->v27(0x0F, 0);
-    m_renderer->v27(0x1B, 1);
-    m_renderer->v27(0x13, 0x0A);
-    m_renderer->v27(0x14, 2);
-    m_renderer->v27(0x0E, 0);
+    m_renderer->SetRenderState(0x0F, 0);
+    m_renderer->SetRenderState(0x1B, 1);
+    m_renderer->SetRenderState(0x13, 0x0A);
+    m_renderer->SetRenderState(0x14, 2);
+    m_renderer->SetRenderState(0x0E, 0);
 
     TEXTURED_VERTEX3 face[3];
 
@@ -154,7 +154,7 @@ dword FIRE1::Realize(dword delta, dword)
     face[2].tw = m_textureOffsetX + 0.25f;
     face[2].th = m_textureOffsetY + 0.25f;
 
-    m_renderer->v10((dword)m_textureHandle, &face[0], 0);
+    m_renderer->DrawClippedPolygon((dword)m_textureHandle, (dword)&face[0], 0);
 
     face[0].x = pos.x;
     face[0].y = pos.y + m_height;
@@ -183,10 +183,10 @@ dword FIRE1::Realize(dword delta, dword)
     face[2].tw = m_textureOffsetX + 0.25f;
     face[2].th = m_textureOffsetY;
 
-    m_renderer->v10((dword)m_textureHandle, &face[0], 0);
+    m_renderer->DrawClippedPolygon((dword)m_textureHandle, (dword)&face[0], 0);
 
-    m_renderer->v27(0x0E, 1);
-    m_renderer->v27(0x1B, 0);
+    m_renderer->SetRenderState(0x0E, 1);
+    m_renderer->SetRenderState(0x1B, 0);
     return 1;
 }
 
@@ -231,19 +231,19 @@ dword FIRE1::ProcessMessage(LPBYTE pData)
         colour.y = 1.0f;
         colour.z = 1.0f;
 
-        FIRE1_STATE *state = (FIRE1_STATE *)m_renderer->v29();
+        FIRE1_STATE *state = (FIRE1_STATE *)m_renderer->GetLayerData();
         state->unk_00 = 0;
         state->unk_08 = 0;
         state->unk_0C = 0.33f;
         state->m_colourX = colour.x;
         state->m_colourY = colour.y;
         state->m_colourZ = colour.z;
-        m_renderer->v30();
+        m_renderer->ResetLayerLights();
 
-        m_firstNodeHandle = (long)m_renderer->v38();
+        m_firstNodeHandle = (long)m_renderer->AddLight();
         if (m_firstNodeHandle >= 0)
         {
-            RENDER_NODE_UNION *node = (RENDER_NODE_UNION *)m_renderer->v40((dword)m_firstNodeHandle);
+            RENDER_NODE_UNION *node = (RENDER_NODE_UNION *)m_renderer->GetLight((dword)m_firstNodeHandle);
 
             node->m_kind = 1;
             node->pos = pos;
@@ -255,11 +255,11 @@ dword FIRE1::ProcessMessage(LPBYTE pData)
             node->colour = colour;
         }
 
-        m_secondNodeHandle = (long)m_renderer->v38();
+        m_secondNodeHandle = (long)m_renderer->AddLight();
         if (m_secondNodeHandle >= 0)
         {
             pos.z += 0.7f;
-            RENDER_NODE_UNION *node = (RENDER_NODE_UNION *)m_renderer->v40((dword)m_secondNodeHandle);
+            RENDER_NODE_UNION *node = (RENDER_NODE_UNION *)m_renderer->GetLight((dword)m_secondNodeHandle);
 
             m_secondNode = node;
             node->m_kind = 2;
@@ -277,7 +277,7 @@ dword FIRE1::ProcessMessage(LPBYTE pData)
     m_dir.y = 1.0f;
     m_dir.z = 0.0f;
 
-    m_soundHandle = (long)m_service2->v01("fire_tn", pos.f, 1);
+    m_soundHandle = (long)m_service2->PlaySoundByName("fire_tn", (dword)pos.f, 1);
     m_ready = 1;
     return 1;
 }

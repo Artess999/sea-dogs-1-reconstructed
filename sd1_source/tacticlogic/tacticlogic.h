@@ -8,6 +8,7 @@
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
+#include "api2d.h"
 
 #include "tactic_idf.h"
 
@@ -159,7 +160,7 @@ public:
     dword m_flags;                   // +0x00C
     byte pad_010[0x74];              // +0x010 .. +0x083
     VAPI *m_uiApi;                   // +0x084
-    void *m_service;                 // +0x088
+    API2D *m_service;                // +0x088
     VAPI *m_overlayApi;              // +0x08C
     TACTIC_IDF m_idf;                // +0x090 .. +0x2234F
     TACTIC_RESULT_MESSAGE m_result;  // +0x22350 .. +0x2289F

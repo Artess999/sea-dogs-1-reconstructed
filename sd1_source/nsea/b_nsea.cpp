@@ -127,7 +127,7 @@ dword NSEA::Init(void *api)
     m_service = (SERVICE *)m_api->v59(m_api->v50(), 2);
     if (!m_service)
         return 0;
-    m_material = m_service->v06(g_skyEnv);
+    m_material = m_service->LoadTextureResource((dword)g_skyEnv);
     int n = 3;
     NSEA_LOD *lod = m_lods;
     do
@@ -173,13 +173,13 @@ dword NSEA::Realize(dword, dword)
     matrix[10] = 1.0f;
     matrix[5] = 1.0f;
     matrix[0] = 1.0f;
-    m_service->v35(matrix);
-    m_service->v27(0x1c, 1);
-    m_service->v27(0x22, 0x77aa);
-    m_service->v27(0x16, 1);
-    m_service->v27(7, 1);
-    m_service->v27(0x0f, 0);
-    m_service->v27(0x1b, 0);
+    m_service->ApplyTransform((dword)matrix);
+    m_service->SetRenderState(0x1c, 1);
+    m_service->SetRenderState(0x22, 0x77aa);
+    m_service->SetRenderState(0x16, 1);
+    m_service->SetRenderState(7, 1);
+    m_service->SetRenderState(0x0f, 0);
+    m_service->SetRenderState(0x1b, 0);
 
     memset(m_heightMap[0], 0xff, m_heightTotalBytes);
     BuildQuadtree(0, 0, 0, 1);
@@ -1329,7 +1329,7 @@ void NSEA::AddCornerVertex(NSEA_VERTEX *vert, int x, int z, int lod)
 
 // ---------------------------------------------------------------------------
 // One render patch: vertices, boundary corrections, triangle list, colours
-// and submission to SERVICE::v13.
+// and submission to SERVICE::DrawMesh.
 // ---------------------------------------------------------------------------
 
 void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
@@ -1922,5 +1922,5 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
     m_mesh.m_vertexCount = vertexCount;
     m_mesh.m_triangleCount = (int)(t - m_mesh.m_triangles);
     ColorizeVertices();
-    m_service->v13(&m_mesh);
+    m_service->DrawMesh((dword)&m_mesh);
 }

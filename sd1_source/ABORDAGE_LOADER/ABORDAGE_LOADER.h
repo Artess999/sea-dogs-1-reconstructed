@@ -12,6 +12,7 @@
 #include "vapi.h"
 #include "api2d.h"
 #include "service.h"
+#include "sound_api.h"
 
 // ---------------------------------------------------------------------------
 // Module-local floating constants, in reference .rdata order.
@@ -55,7 +56,7 @@ struct ABORDAGE_GAMEINFO
     byte unk_A4[0x40];  // +0xA4 .. +0xE3
 };  // 0xE4 bytes
 
-// One 0x20-byte textured face/vertex passed to SERVICE::v12.
+// One 0x20-byte textured face/vertex passed to SERVICE::DrawProjectedTriangles.
 struct ABORDAGE_NODE
 {
     dword kind;         // +0x00
@@ -245,7 +246,7 @@ public:
     VAPI *extra;                       // +0x338D8
     API2D *nodeApi;                    // +0x338DC
     SERVICE *service;                  // +0x338E0
-    SERVICE *service3;                 // +0x338E4
+    SOUND_API *service3;               // +0x338E4
     byte unk_338E8[0x10];              // +0x338E8 .. +0x338F7
     dword active;                      // +0x338F8
     ABORDAGE_LOADER_PATH *path;        // +0x338FC

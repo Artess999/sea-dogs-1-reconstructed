@@ -316,7 +316,9 @@ int CHARACTER_EDITOR::BuildFields(int update)
             model->m_rotX = 0.0f;
             model->m_rotY = 3.1415927f;
             model->m_rotZ = 0.0f;
-            model->m_radius = (float)m_world->v19(anim, model->m_max, model->m_min);
+            model->m_radius =
+                (float)m_world->GetBounds(reinterpret_cast<const float &>(anim), PointerBitsToFloat(model->m_max),
+                                          PointerBitsToFloat(model->m_min));
             memset(model->unk_128, 0, sizeof(model->unk_128));
         }
     }

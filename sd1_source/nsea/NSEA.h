@@ -101,7 +101,7 @@ struct NSEA_LOD
 inline void NSEA_InitLods(NSEA_LOD *lods);
 
 // ---------------------------------------------------------------------------
-// Mesh records submitted through SERVICE::v13.
+// Mesh records submitted through SERVICE::DrawMesh.
 // ---------------------------------------------------------------------------
 
 struct NSEA_VERTEX

@@ -26,7 +26,7 @@ void FORT::FindTarget(float shellPosX, float shellPosY, float shellPosZ, float d
 
     int total = 0;
     int best = -1;
-    int groups = (int)m_meshService->v20(m_handle);
+    int groups = (int)m_meshService->GetFrameCount(m_handle);
     float bestDist = 1000000.0f;
     float bestX;
     float bestY;
@@ -36,7 +36,8 @@ void FORT::FindTarget(float shellPosX, float shellPosY, float shellPosZ, float d
 
     for (int gi = 0; gi < groups; ++gi)
     {
-        FORT_TARGET_GROUP *obj = (FORT_TARGET_GROUP *)m_meshService->v21(&points, &other, m_handle, gi);
+        FORT_TARGET_GROUP *obj =
+            (FORT_TARGET_GROUP *)m_meshService->GetTrack((dword)&points, (dword)&other, m_handle, gi);
         if (!obj || !points || !other)
             return;
 
@@ -132,13 +133,14 @@ char FORT::UpdateTarget(dword packedTarget, int index)
     dword targetKey = packedTarget >> 16;
     if (abs((short)targetKey - (short)currentKey) <= 6)
     {
-        int groups = (int)m_meshService->v20(m_handle);
+        int groups = (int)m_meshService->GetFrameCount(m_handle);
         int total = 0;
         FORT_POINT *points = 0;
         void *other = 0;
         for (int gi = 0; gi < groups; ++gi)
         {
-            FORT_TARGET_GROUP *obj = (FORT_TARGET_GROUP *)m_meshService->v21(&points, &other, m_handle, gi);
+            FORT_TARGET_GROUP *obj =
+                (FORT_TARGET_GROUP *)m_meshService->GetTrack((dword)&points, (dword)&other, m_handle, gi);
             if (!obj || !points || !other)
                 return 0;
 
@@ -168,7 +170,7 @@ char FORT::UpdateTarget(dword packedTarget, int index)
 
 void FORT::CollectTargets(int index, float x, float y, float z)
 {
-    int groups = (int)m_meshService->v20(m_handle);
+    int groups = (int)m_meshService->GetFrameCount(m_handle);
     FORT_POINT *points = 0;
     void *other = 0;
     m_records[index].count = 0;
@@ -180,7 +182,8 @@ void FORT::CollectTargets(int index, float x, float y, float z)
 
     for (int gi = 0; gi < groups; ++gi)
     {
-        FORT_TARGET_GROUP *obj = (FORT_TARGET_GROUP *)m_meshService->v21(&points, &other, m_handle, gi);
+        FORT_TARGET_GROUP *obj =
+            (FORT_TARGET_GROUP *)m_meshService->GetTrack((dword)&points, (dword)&other, m_handle, gi);
         if (!obj || !points || !other)
             return;
 
@@ -243,7 +246,8 @@ void FORT::ReleaseTargets(int index)
     {
         if (hit->group != prevGroup)
         {
-            FORT_TARGET_GROUP *obj = (FORT_TARGET_GROUP *)m_meshService->v21(&points, &other, m_handle, hit->group);
+            FORT_TARGET_GROUP *obj =
+                (FORT_TARGET_GROUP *)m_meshService->GetTrack((dword)&points, (dword)&other, m_handle, hit->group);
             prevGroup = hit->group;
             if (!obj || !points || !other)
                 break;

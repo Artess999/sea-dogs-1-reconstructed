@@ -54,7 +54,7 @@ dword WS_SLIDER::Init(void *api)
     if (!g_widget)
         return 0;
 
-    m_texture = m_service->v06("gold.tf");
+    m_texture = m_service->LoadTextureResource((dword) "gold.tf");
     m_handleW = (long)(g_height * 8.0f);
     float margin = (float)m_handleW * 0.5f * g_height;
     m_margin = (long)margin;
@@ -150,8 +150,8 @@ void WS_SLIDER::Draw()
     WS_BOX box;
     BuildBox(bar, SliderUV(), &box);
 
-    m_service->v12(&box, m_texture);
-    m_service->v12(&box.face[3], m_texture);
+    m_service->DrawProjectedTriangles((dword)&box, m_texture);
+    m_service->DrawProjectedTriangles((dword)&box.face[3], m_texture);
 
     RECT_F knob = rect;
     knob.left = (float)m_knobX;
@@ -159,8 +159,8 @@ void WS_SLIDER::Draw()
 
     BuildBox(knob, SliderUV(), &box);
 
-    m_service->v12(&box, m_texture);
-    m_service->v12(&box.face[3], m_texture);
+    m_service->DrawProjectedTriangles((dword)&box, m_texture);
+    m_service->DrawProjectedTriangles((dword)&box.face[3], m_texture);
 }
 
 dword WS_SLIDER::Execute(dword delta)

@@ -64,7 +64,7 @@ dword ISLAND::Init(void *api)
         return result;
 
     result = (dword)m_api->v59(m_api->v50(), 3);
-    m_service3 = (SERVICE *)result;
+    m_service3 = (SOUND_API *)result;
     if (!result)
         return result;
 
@@ -152,7 +152,7 @@ dword ISLAND::ProcessMessage(LPBYTE pData)
             payloadB[1] = msg->m_blockB1;
             dword eventHandle = m_api->v47(14, 0, 0, g_strFormatSs, 12, payloadA, 12, payloadB);
             m_api->v35(g_strExplosion, 40, eventHandle);
-            m_service3->v01(g_strIslandHit, (float *)payloadA, 0);
+            m_service3->PlaySoundByName(g_strIslandHit, (dword)payloadA, 0);
             return 0;
         }
         case 14:
@@ -497,8 +497,9 @@ int ISLAND::LoadModels()
                         if (i < 2 && (int)tex < 0 && rec->name[0])
                             resultFlag = 0;
                         setupEntity->m_flags |= 0x402;
-                        setupEntity->m_radius =
-                            (float)m_service2->v19(tex, setupEntity->m_boundsB, setupEntity->m_boundsA);
+                        setupEntity->m_radius = (float)m_service2->GetBounds(
+                            reinterpret_cast<const float &>(tex), PointerBitsToFloat(setupEntity->m_boundsB),
+                            PointerBitsToFloat(setupEntity->m_boundsA));
                         setupEntity->unk_128 = 0;
                         setupEntity->unk_12C = 0;
                         setupEntity->unk_130 = 0;
@@ -514,8 +515,9 @@ int ISLAND::LoadModels()
                     {
                         setupEntity->m_flags |= 1;
                         setupEntity->m_texHandle = (dword)-1;
-                        setupEntity->m_radius =
-                            (float)m_service2->v19((dword)-1, setupEntity->m_boundsB, setupEntity->m_boundsA);
+                        setupEntity->m_radius = (float)m_service2->GetBounds(
+                            DwordBitsToFloat((dword)-1), PointerBitsToFloat(setupEntity->m_boundsB),
+                            PointerBitsToFloat(setupEntity->m_boundsA));
                         setupEntity->unk_128 = 0;
                         setupEntity->unk_12C = 0;
                         setupEntity->unk_130 = 0;
@@ -539,7 +541,7 @@ int ISLAND::LoadModels()
                                 if (!texName)
                                     texName = g_strWhiteflag;
                             }
-                            tex = m_service2->v06((char *)texName);
+                            tex = m_service2->LoadTextureResource((dword)texName);
                         }
                         m_api->v46(13, setupEntity->m_id, m_id, g_strFormatBw, 75, tex & 0xFFFF);
                         m_api->v46(13, setupEntity->m_id, m_id, g_strFormatB, 79);
@@ -579,7 +581,7 @@ void ISLAND::FortYouCanEnter()
         m_api->v46(14, (dword)terminalId, 0, g_strFormatS_5, strlen(messageText) + 1, messageText);
     }
 
-    dword whiteflagTexture = m_service2->v06(g_strWhiteflag_2);
+    dword whiteflagTexture = m_service2->LoadTextureResource((dword)g_strWhiteflag_2);
     for (int i = 0; i < m_modelCount; ++i)
     {
         if (m_models[i].type == 204)

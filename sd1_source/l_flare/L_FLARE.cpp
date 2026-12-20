@@ -42,7 +42,7 @@ dword L_FLARE::Init(void *api)
     for (int i = 0; i < 4; i++)
     {
         wsprintfA(textureName, "lensflare%d.tf", i);
-        m_tex[i] = (long)m_renderer->v06(textureName);
+        m_tex[i] = (long)m_renderer->LoadTextureResource((dword)textureName);
         if (m_tex[i] < 0)
             return 0;
     }
@@ -111,7 +111,9 @@ dword L_FLARE::Realize(dword, dword)
 
     if (m_sun.y < 0.0f || viewDepth < 0.0f || projected.x < 0.0f || projected.x > widthFloat || projected.y < 0.0f
         || height < projected.y
-        || m_renderer->v32(start.f, rayEnd.f, &hitParam, &hitParam, &hitParam, traceResult, 3, 0) <= 1.0f)
+        || m_renderer->TraceModel((dword)start.f, (dword)rayEnd.f, (dword)&hitParam, (dword)&hitParam, (dword)&hitParam,
+                                  (dword)traceResult, 3, (dword)0)
+               <= 1.0f)
     {
         m_fade = m_fade - m_deltaSeconds * 3.0f;
         if (m_fade < 0.0f)
@@ -149,10 +151,10 @@ dword L_FLARE::Realize(dword, dword)
             color.y = record->g * m_alpha;
             color.z = record->b * m_alpha;
 
-            m_renderer->v27(0x1B, 1);
-            m_renderer->v27(0x13, 2);
-            m_renderer->v27(0x14, 2);
-            m_renderer->v27(0x0E, 0);
+            m_renderer->SetRenderState(0x1B, 1);
+            m_renderer->SetRenderState(0x13, 2);
+            m_renderer->SetRenderState(0x14, 2);
+            m_renderer->SetRenderState(0x0E, 0);
 
             long colorR = (long)color.x;
             long colorG = (long)color.y;
@@ -162,8 +164,8 @@ dword L_FLARE::Realize(dword, dword)
             dword textureIndex = (dword)record->texture;
             DrawQuad((long)screenX, (long)screenY, (long)quadSize, packedColor, m_tex[textureIndex]);
 
-            m_renderer->v27(0x1B, 0);
-            m_renderer->v27(0x0E, 1);
+            m_renderer->SetRenderState(0x1B, 0);
+            m_renderer->SetRenderState(0x0E, 1);
         }
     }
 
@@ -260,12 +262,12 @@ void L_FLARE::DrawQuad(long x, long y, long size, dword color, dword texture)
     triangle[0] = corners[0];
     triangle[1] = corners[2];
     triangle[2] = corners[3];
-    m_renderer->v12(triangle, texture);
+    m_renderer->DrawProjectedTriangles((dword)triangle, texture);
 
     triangle[0] = corners[0];
     triangle[1] = corners[1];
     triangle[2] = corners[2];
-    m_renderer->v12(triangle, texture);
+    m_renderer->DrawProjectedTriangles((dword)triangle, texture);
 }
 
 dword L_FLARE::ProcessMessage(LPBYTE pData)

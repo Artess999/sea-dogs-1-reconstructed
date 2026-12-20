@@ -25,7 +25,7 @@ dword FOUNTAIN::Init(void *api)
     if (!m_renderer)
         return 0;
 
-    m_service3 = (SERVICE *)m_api->v59(m_api->v50(), 3);
+    m_service3 = (SOUND_API *)m_api->v59(m_api->v50(), 3);
     if (!m_service3)
         return 0;
 
@@ -57,7 +57,7 @@ dword FOUNTAIN::ProcessMessage(LPBYTE pData)
         position.y = 0.0f;
         position.z = cursor.floats[1];
 
-        m_service3->v01((char *)"fountain", position.f, 0);
+        m_service3->PlaySoundByName("fountain", (dword)position.f, 0);
         Spawn(position.x, position.z);
     }
     return 0;
@@ -89,15 +89,15 @@ dword FOUNTAIN::Execute(dword delta)
 
 dword FOUNTAIN::Realize(dword delta, dword viewIndex)
 {
-    m_renderer->v27(0x16, 1);
-    m_renderer->v27(0x2D, 4);
-    m_renderer->v27(0x07, 1);
-    m_renderer->v27(0x0E, 0);
-    m_renderer->v27(0x0F, 0);
-    m_renderer->v27(0x1B, 1);
-    m_renderer->v27(0x13, 2);
-    m_renderer->v27(0x14, 2);
-    m_renderer->v35(m_matrix);
+    m_renderer->SetRenderState(0x16, 1);
+    m_renderer->SetRenderState(0x2D, 4);
+    m_renderer->SetRenderState(0x07, 1);
+    m_renderer->SetRenderState(0x0E, 0);
+    m_renderer->SetRenderState(0x0F, 0);
+    m_renderer->SetRenderState(0x1B, 1);
+    m_renderer->SetRenderState(0x13, 2);
+    m_renderer->SetRenderState(0x14, 2);
+    m_renderer->ApplyTransform((dword)m_matrix);
 
     // The engine view descriptor: camera position at +0x18, look at +0x24.
     struct FOUNTAIN_VIEW
@@ -120,9 +120,9 @@ dword FOUNTAIN::Realize(dword delta, dword viewIndex)
         }
     }
 
-    m_renderer->v27(0x1B, 0);
-    m_renderer->v27(0x0E, 1);
-    m_renderer->v27(0x2D, 1);
-    m_renderer->v27(0x16, 3);
+    m_renderer->SetRenderState(0x1B, 0);
+    m_renderer->SetRenderState(0x0E, 1);
+    m_renderer->SetRenderState(0x2D, 1);
+    m_renderer->SetRenderState(0x16, 3);
     return 0;
 }

@@ -15,7 +15,7 @@ dword BINOKULAR::Init(void *api)
 
     m_flags |= 1;
     m_ready = 0;
-    m_texture = m_service->v06("Binokular2.tf");
+    m_texture = m_service->LoadTextureResource((dword) "Binokular2.tf");
     return 1;
 }
 
@@ -46,16 +46,16 @@ dword BINOKULAR::Realize(dword a, dword b)
         m_ready = 1;
     }
 
-    m_service->v27(0x0F, 0);
-    m_service->v27(0x1B, 1);
-    m_service->v27(0x13, 1);
-    m_service->v27(0x14, 3);
-    m_service->v27(3, 3);
-    m_service->v12(&m_face[0], m_texture);
-    m_service->v12(&m_face[2], m_texture);
-    m_service->v27(0x1B, 0);
-    m_service->v27(3, 1);
-    m_service->v27(7, 1);
+    m_service->SetRenderState(0x0F, 0);
+    m_service->SetRenderState(0x1B, 1);
+    m_service->SetRenderState(0x13, 1);
+    m_service->SetRenderState(0x14, 3);
+    m_service->SetRenderState(3, 3);
+    m_service->DrawProjectedTriangles((dword)&m_face[0], m_texture);
+    m_service->DrawProjectedTriangles((dword)&m_face[2], m_texture);
+    m_service->SetRenderState(0x1B, 0);
+    m_service->SetRenderState(3, 1);
+    m_service->SetRenderState(7, 1);
     return 1;
 }
 

@@ -113,7 +113,7 @@ void WSPOPUP_PANEL::SetRect(RECT *rect)
 
     if (m_owner)
     {
-        m_owner->v12(&m_face[0], (dword)m_handle);
-        m_owner->v12(&m_face[3], (dword)m_handle);
+        m_owner->DrawProjectedTriangles((dword)&m_face[0], (dword)m_handle);
+        m_owner->DrawProjectedTriangles((dword)&m_face[3], (dword)m_handle);
     }
 }

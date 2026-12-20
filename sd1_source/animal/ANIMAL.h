@@ -6,6 +6,7 @@
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
+#include "sound_api.h"
 
 // Type 0x0E payload (message +0x10): home x and home z.
 struct ANIMAL_MESSAGE_0E
@@ -118,7 +119,7 @@ public:
     float m_turnRate;       // +0x1B0 turn rate
     VAPI *m_api;          // +0x1B4
     SERVICE *m_renderService;     // +0x1B8
-    SERVICE *m_secondaryService;  // +0x1BC
+    SOUND_API *m_secondaryService;  // +0x1BC
 };
 
 #endif

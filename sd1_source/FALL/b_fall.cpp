@@ -77,46 +77,6 @@ struct FALL_MESSAGE_0E
     float mass;              // +0x2C
 };
 
-// Call-compatible view for SERVICE slot +0x7C: the shared SERVICE header leaves
-// v31 without its parameter list.
-class SERVICE_QUERY_COLLISION
-{
-public:
-    virtual ~SERVICE_QUERY_COLLISION();
-    virtual void unkSlot04();
-    virtual void unkSlot08();
-    virtual void unkSlot0C();
-    virtual void unkSlot10();
-    virtual void unkSlot14();
-    virtual void unkSlot18();
-    virtual void unkSlot1C();
-    virtual void unkSlot20();
-    virtual void unkSlot24();
-    virtual void unkSlot28();
-    virtual void unkSlot2C();
-    virtual void unkSlot30();
-    virtual void unkSlot34();
-    virtual void unkSlot38();
-    virtual void unkSlot3C();
-    virtual void unkSlot40();
-    virtual void unkSlot44();
-    virtual void unkSlot48();
-    virtual void unkSlot4C();
-    virtual void unkSlot50();
-    virtual void unkSlot54();
-    virtual void unkSlot58();
-    virtual void unkSlot5C();
-    virtual void unkSlot60();
-    virtual void unkSlot64();
-    virtual void unkSlot68();
-    virtual void unkSlot6C();
-    virtual void unkSlot70();
-    virtual void unkSlot74();
-    virtual void unkSlot78();
-    virtual dword QueryCollision(VEC3_UNION *pos, VEC3_UNION *velocity, VEC3_UNION *extent, void *out, dword count,
-                                 dword *targets);
-};
-
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
     return new FALL;
@@ -205,8 +165,8 @@ dword FALL::Execute(dword delta)
 
     m_values.vel = m_values.vel + angularStep;
 
-    m_service->v37(targetId);
-    m_service->v37(m_id);
+    m_service->UpdateEntityTransform(targetId);
+    m_service->UpdateEntityTransform(m_id);
 
     FALL_OBJECT *obj = (FALL_OBJECT *)m_api->v40(targetId);
     if (!obj)
@@ -319,8 +279,8 @@ dword FALL::Execute(dword delta)
 
         dword scanResult = 0;
         obj->flags = obj->flags & ~8;
-        if (((SERVICE_QUERY_COLLISION *)m_service)
-                ->QueryCollision(&pos, &scanVelocity, &scanExtent, &scanResult, 4, (dword *)targets))
+        if (m_service->QueryCollision((dword)&pos, (dword)&scanVelocity, (dword)&scanExtent, (dword)&scanResult, 4,
+                                      (dword)targets))
         {
             VEC3_UNION hitPos = pos;
             float bestFrac = 1.0f;
@@ -328,13 +288,13 @@ dword FALL::Execute(dword delta)
             VEC3_UNION nextAngularVelocity = m_angularVelocity;
 
             dword handle = obj->m_handle;
-            int groups = (int)m_service->v20(handle);
+            int groups = (int)m_service->GetFrameCount(handle);
 
             for (int gi = 0; gi < groups; ++gi)
             {
                 FALL_POINT *points = 0;
                 void *otherInfo = 0;
-                FALL_GROUP *group = (FALL_GROUP *)m_service->v21(&points, &otherInfo, handle, gi);
+                FALL_GROUP *group = (FALL_GROUP *)m_service->GetTrack((dword)&points, (dword)&otherInfo, handle, gi);
                 int count = group->count;
 
                 for (int pi = 0; pi < count; ++pi)
@@ -359,7 +319,8 @@ dword FALL::Execute(dword delta)
                     dword hitFlag;
                     dword hitParam;
 
-                    float frac = m_service->v32(other.f, own.f, &hitPoint, &hitFlag, &hitParam, normal.f, 0, targets);
+                    float frac = m_service->TraceModel((dword)other.f, (dword)own.f, (dword)&hitPoint, (dword)&hitFlag,
+                                                       (dword)&hitParam, (dword)normal.f, 0, (dword)targets);
 
                     if (frac <= bestFrac)
                     {

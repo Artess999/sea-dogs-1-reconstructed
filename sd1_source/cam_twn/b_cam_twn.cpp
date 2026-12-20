@@ -263,8 +263,8 @@ dword CAM_TWN::Execute(dword time)
 
                         CVECTOR outVec;
                         float outScalar;
-                        float hit = m_service2->v32((float *)&p1, (float *)&p2, &outScalar, &outScalar, &outScalar,
-                                                    (float *)&outVec, 1, context);
+                        float hit = m_service2->TraceModel((dword)&p1, (dword)&p2, (dword)&outScalar, (dword)&outScalar,
+                                                           (dword)&outScalar, (dword)&outVec, 1, (dword)context);
                         if (hit > 1.0f)
                             dist = 2.0f;
                         else
@@ -307,8 +307,8 @@ dword CAM_TWN::Execute(dword time)
 
                     CVECTOR outVec;
                     float outScalar;
-                    float hit = m_service2->v32((float *)&p1, (float *)&p2, &outScalar, &outScalar, &outScalar,
-                                                (float *)&outVec, 1, context);
+                    float hit = m_service2->TraceModel((dword)&p1, (dword)&p2, (dword)&outScalar, (dword)&outScalar,
+                                                       (dword)&outScalar, (dword)&outVec, 1, (dword)context);
                     if (hit <= 1.0f)
                     {
                         m_value[1] = m_value[1] - (p2.y - p1.y) * (1.0f - hit) * 0.14285715f;
@@ -505,12 +505,15 @@ float CAM_TWN::chaek_free_pos(int entityId1, int entityId2)
             probePoint.y = midPoint.y;
             probePoint.z = (float)(cos(baseAngle + probeAngles[probeIndex]) * radius + midPoint.z);
 
-            float midHit = m_service2->v32((float *)&probePoint, (float *)&midPoint, &hitScalar, &hitScalar, &hitScalar,
-                                           (float *)&hitPoint, 1, context);
-            float point1Hit = m_service2->v32((float *)&probePoint, (float *)&point1, &hitScalar, &hitScalar,
-                                              &hitScalar, (float *)&hitPoint, 1, context);
-            float point2Hit = m_service2->v32((float *)&probePoint, (float *)&point2, &hitScalar, &hitScalar,
-                                              &hitScalar, (float *)&hitPoint, 1, context);
+            float midHit =
+                m_service2->TraceModel((dword)&probePoint, (dword)&midPoint, (dword)&hitScalar, (dword)&hitScalar,
+                                       (dword)&hitScalar, (dword)&hitPoint, 1, (dword)context);
+            float point1Hit =
+                m_service2->TraceModel((dword)&probePoint, (dword)&point1, (dword)&hitScalar, (dword)&hitScalar,
+                                       (dword)&hitScalar, (dword)&hitPoint, 1, (dword)context);
+            float point2Hit =
+                m_service2->TraceModel((dword)&probePoint, (dword)&point2, (dword)&hitScalar, (dword)&hitScalar,
+                                       (dword)&hitScalar, (dword)&hitPoint, 1, (dword)context);
             if (midHit > 0.8f)
                 midHit = 999.0f;
             if (point1Hit > 0.8f)

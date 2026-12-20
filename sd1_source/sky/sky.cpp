@@ -91,7 +91,7 @@ dword SKY::Realize(dword, dword)
         }
     }
 
-    m_service->v27(0x0E, 0);
+    m_service->SetRenderState(0x0E, 0);
 
     union SKY_VIEW_BUFFER
     {
@@ -100,7 +100,7 @@ dword SKY::Realize(dword, dword)
     };
 
     SKY_VIEW_BUFFER viewBuffer;
-    m_service->v28(0x17, viewBuffer.d);
+    m_service->GetRenderState(0x17, (dword)viewBuffer.d);
 
     VEC3 camPos;
     SKY_VIEW *view = (SKY_VIEW *)((VAPI *)m_api)->v75(0);
@@ -173,7 +173,7 @@ dword SKY::Realize(dword, dword)
                 face[2].th = face[2].z * m_texelScale + m_phase;
                 SKY_SET_SHADE(face[2], radius1);
 
-                m_service->v10((dword)m_handle, &face[0], 0);
+                m_service->DrawClippedPolygon((dword)m_handle, (dword)&face[0], 0);
 
                 face[0].y = 125.0f - radius1 * 0.1f;
                 face[0].x = offsetX1 - sin1;
@@ -182,7 +182,7 @@ dword SKY::Realize(dword, dword)
                 face[0].th = face[0].z * m_texelScale + m_phase;
                 SKY_SET_SHADE(face[0], radius1);
 
-                m_service->v10((dword)m_handle, &face[0], 0);
+                m_service->DrawClippedPolygon((dword)m_handle, (dword)&face[0], 0);
 
                 ++column;
             } while (column < columnCount);
@@ -193,8 +193,8 @@ dword SKY::Realize(dword, dword)
         columnCount += 2;
     } while (step < 0x28);
 
-    m_service->v27(0x0E, 1);
-    m_service->v27(0x17, viewBuffer.d[0]);
+    m_service->SetRenderState(0x0E, 1);
+    m_service->SetRenderState(0x17, viewBuffer.d[0]);
     return 1;
 }
 
