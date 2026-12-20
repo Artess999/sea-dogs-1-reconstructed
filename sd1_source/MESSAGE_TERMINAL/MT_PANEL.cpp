@@ -10,7 +10,7 @@ MT_PANEL::MT_PANEL()
 {
     m_owner = 0;
     m_handle = 0;
-    memset(&m_rectA, 0, sizeof(m_rectA));
+    memset(&m_screenRect, 0, sizeof(m_screenRect));
 }
 
 // Draw the panel's two triangles through the owner's service slot 0x30.
@@ -25,7 +25,7 @@ void MT_PANEL::Draw()
 
 // Place the panel on a rectangle and fill in its vertices. Returns 0 when the
 // owner or the handle is missing.
-dword MT_PANEL::Setup(long handle, RECT rc, SERVICE *owner)
+dword MT_PANEL::Setup(long handle, RECT screenRect, SERVICE *owner)
 {
     m_owner = owner;
 
@@ -37,7 +37,7 @@ dword MT_PANEL::Setup(long handle, RECT rc, SERVICE *owner)
     if (handle < 0)
         return 0;
 
-    m_rectA = rc;
+    m_screenRect = screenRect;
 
     memset(&m_face[0], 0, sizeof(m_face));
 
@@ -49,86 +49,86 @@ dword MT_PANEL::Setup(long handle, RECT rc, SERVICE *owner)
         m_face[i].u = 0.99999f;
     }
 
-    m_face[0].x = (float)m_rectA.left;
-    m_face[0].y = (float)m_rectA.top;
-    m_face[1].x = (float)m_rectA.left;
-    m_face[1].y = (float)m_rectA.bottom;
-    m_face[2].x = (float)m_rectA.right;
-    m_face[2].y = (float)m_rectA.top;
-    m_face[3].x = (float)m_rectA.right;
-    m_face[3].y = (float)m_rectA.top;
-    m_face[4].x = (float)m_rectA.left;
-    m_face[4].y = (float)m_rectA.bottom;
-    m_face[5].x = (float)m_rectA.right;
-    m_face[5].y = (float)m_rectA.bottom;
+    m_face[0].x = (float)m_screenRect.left;
+    m_face[0].y = (float)m_screenRect.top;
+    m_face[1].x = (float)m_screenRect.left;
+    m_face[1].y = (float)m_screenRect.bottom;
+    m_face[2].x = (float)m_screenRect.right;
+    m_face[2].y = (float)m_screenRect.top;
+    m_face[3].x = (float)m_screenRect.right;
+    m_face[3].y = (float)m_screenRect.top;
+    m_face[4].x = (float)m_screenRect.left;
+    m_face[4].y = (float)m_screenRect.bottom;
+    m_face[5].x = (float)m_screenRect.right;
+    m_face[5].y = (float)m_screenRect.bottom;
 
-    float k = 0.4f / (float)(m_rectA.right - m_rectA.left);
+    float gradientStep = 0.4f / (float)(m_screenRect.right - m_screenRect.left);
 
-    m_face[0].a = k;
-    m_face[0].b = k;
-    m_face[1].a = k;
-    m_face[1].b = k + 1.0f;
-    m_face[2].a = k + 1.0f;
-    m_face[2].b = k;
-    m_face[3].a = k + 1.0f;
-    m_face[3].b = k;
-    m_face[4].a = k;
-    m_face[4].b = k + 1.0f;
-    m_face[5].a = k + 1.0f;
-    m_face[5].b = k + 1.0f;
+    m_face[0].a = gradientStep;
+    m_face[0].b = gradientStep;
+    m_face[1].a = gradientStep;
+    m_face[1].b = gradientStep + 1.0f;
+    m_face[2].a = gradientStep + 1.0f;
+    m_face[2].b = gradientStep;
+    m_face[3].a = gradientStep + 1.0f;
+    m_face[3].b = gradientStep;
+    m_face[4].a = gradientStep;
+    m_face[4].b = gradientStep + 1.0f;
+    m_face[5].a = gradientStep + 1.0f;
+    m_face[5].b = gradientStep + 1.0f;
 
     return 1;
 }
 
 // Place the panel on a rectangle with two texture sub-rectangles and recompute
 // the gradient ends.
-dword MT_PANEL::SetupTextured(long texture, RECT rcA, SERVICE *owner, RECT rcB, RECT rcC)
+dword MT_PANEL::SetupTextured(long texture, RECT screenRect, SERVICE *owner, RECT textureRect, RECT uvRect)
 {
-    if (!Setup(texture, rcA, owner))
+    if (!Setup(texture, screenRect, owner))
         return 0;
 
-    float k = 0.4f / (float)(m_rectA.right - m_rectA.left);
+    float gradientStep = 0.4f / (float)(m_screenRect.right - m_screenRect.left);
 
-    m_rectB = rcB;
-    m_rectC = rcC;
-    float u1 = (float)m_rectC.left / (float)m_rectB.right;
-    float u2 = (float)m_rectC.right / (float)m_rectB.right;
-    float v1 = (float)m_rectC.top / (float)m_rectB.bottom;
-    float v2 = (float)m_rectC.bottom / (float)m_rectB.bottom;
+    m_textureRect = textureRect;
+    m_uvRect = uvRect;
+    float u1 = (float)m_uvRect.left / (float)m_textureRect.right;
+    float u2 = (float)m_uvRect.right / (float)m_textureRect.right;
+    float v1 = (float)m_uvRect.top / (float)m_textureRect.bottom;
+    float v2 = (float)m_uvRect.bottom / (float)m_textureRect.bottom;
 
-    m_face[0].a = k + u1;
-    m_face[0].b = k + v1;
-    m_face[1].a = k + u1;
-    m_face[1].b = k + v2;
-    m_face[2].a = k + u2;
-    m_face[2].b = k + v1;
-    m_face[3].a = k + u2;
-    m_face[3].b = k + v1;
-    m_face[4].a = k + u1;
-    m_face[4].b = k + v2;
-    m_face[5].a = k + u2;
-    m_face[5].b = k + v2;
+    m_face[0].a = gradientStep + u1;
+    m_face[0].b = gradientStep + v1;
+    m_face[1].a = gradientStep + u1;
+    m_face[1].b = gradientStep + v2;
+    m_face[2].a = gradientStep + u2;
+    m_face[2].b = gradientStep + v1;
+    m_face[3].a = gradientStep + u2;
+    m_face[3].b = gradientStep + v1;
+    m_face[4].a = gradientStep + u1;
+    m_face[4].b = gradientStep + v2;
+    m_face[5].a = gradientStep + u2;
+    m_face[5].b = gradientStep + v2;
 
     return 1;
 }
 
 // Move the panel to a rectangle and redraw it.
-void MT_PANEL::SetRect(RECT *rc)
+void MT_PANEL::SetRect(RECT *screenRect)
 {
-    m_rectA = *rc;
+    m_screenRect = *screenRect;
 
-    m_face[0].x = (float)m_rectA.left;
-    m_face[0].y = (float)m_rectA.top;
-    m_face[1].x = (float)m_rectA.left;
-    m_face[1].y = (float)m_rectA.bottom;
-    m_face[2].x = (float)m_rectA.right;
-    m_face[2].y = (float)m_rectA.top;
-    m_face[3].x = (float)m_rectA.right;
-    m_face[3].y = (float)m_rectA.top;
-    m_face[4].x = (float)m_rectA.left;
-    m_face[4].y = (float)m_rectA.bottom;
-    m_face[5].x = (float)m_rectA.right;
-    m_face[5].y = (float)m_rectA.bottom;
+    m_face[0].x = (float)m_screenRect.left;
+    m_face[0].y = (float)m_screenRect.top;
+    m_face[1].x = (float)m_screenRect.left;
+    m_face[1].y = (float)m_screenRect.bottom;
+    m_face[2].x = (float)m_screenRect.right;
+    m_face[2].y = (float)m_screenRect.top;
+    m_face[3].x = (float)m_screenRect.right;
+    m_face[3].y = (float)m_screenRect.top;
+    m_face[4].x = (float)m_screenRect.left;
+    m_face[4].y = (float)m_screenRect.bottom;
+    m_face[5].x = (float)m_screenRect.right;
+    m_face[5].y = (float)m_screenRect.bottom;
 
     Draw();
 }
