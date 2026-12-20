@@ -3,10 +3,10 @@
 
 LINKER_BASE::LINKER_BASE()
 {
-    memset(m_84, 0, 0x40);
-    memset(m_104, 0, 0x0C);
+    memset(m_matrix, 0, 0x40);
+    memset(unk_104, 0, 0x0C);
     memset(&m_pos, 0, 0x18);
-    m_18 = 1;
+    unk_18 = 1;
     m_handle = -1;
 }
 
@@ -26,14 +26,14 @@ dword LINKER_BASE::ProcessMessage(MESSAGE *message)
     return 0;
 }
 
-dword LINKER_BASE::Set6(dword a, dword b, dword c, dword d, dword e, dword f)
+dword LINKER_BASE::SetAllValues(dword value0, dword value1, dword value2, dword value3, dword value4, dword value5)
 {
-    m_pos.bits[0] = a;
-    m_pos.bits[1] = b;
-    m_pos.bits[2] = c;
-    m_dir.bits[0] = d;
-    m_dir.bits[1] = e;
-    m_dir.bits[2] = f;
+    m_pos.bits[0] = value0;
+    m_pos.bits[1] = value1;
+    m_pos.bits[2] = value2;
+    m_dir.bits[0] = value3;
+    m_dir.bits[1] = value4;
+    m_dir.bits[2] = value5;
     return 1;
 }
 
@@ -43,7 +43,7 @@ dword LINKER_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword LINKER_BASE::f4(dword a, dword b)
+dword LINKER_BASE::f4(dword, dword)
 {
     return 1;
 }
@@ -55,16 +55,16 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
 
 dword LINKER::Init(void *api)
 {
-    m_170 = api;
-    m_174 = (SERVICE *)((VAPI *)m_170)->v59(((VAPI *)m_170)->v50(), 2);
+    m_api = api;
+    m_service = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 2);
 
-    m_15C = -1;
-    m_158 = (dword)-1;
-    m_160 = (dword)-1;
+    m_texture = -1;
+    m_nodeId = (dword)-1;
+    m_frameIndex = (dword)-1;
     m_flags = 0x11;
-    m_164.z = 0.0f;
-    m_164.y = 0.0f;
-    m_164.x = 0.0f;
+    m_offset.z = 0.0f;
+    m_offset.y = 0.0f;
+    m_offset.x = 0.0f;
     return 1;
 }
 
@@ -75,16 +75,16 @@ dword LINKER::ProcessMessage(MESSAGE *message)
 
     if (head.type == 0x0E)
     {
-        m_158 = *cursor.words++;
-        m_160 = *cursor.words++;
-        m_164.x = *cursor.floats++;
-        m_164.y = *cursor.floats++;
-        m_164.z = *cursor.floats;
+        m_nodeId = *cursor.words++;
+        m_frameIndex = *cursor.words++;
+        m_offset.x = *cursor.floats++;
+        m_offset.y = *cursor.floats++;
+        m_offset.z = *cursor.floats;
 
-        LINKER_NODE *node = (LINKER_NODE *)((VAPI *)m_170)->v40(m_158);
+        LINKER_NODE *node = (LINKER_NODE *)((VAPI *)m_api)->v40(m_nodeId);
 
         if (node)
-            m_15C = node->m_10;
+            m_texture = node->m_texture;
 
         Update();
     }
@@ -93,12 +93,12 @@ dword LINKER::ProcessMessage(MESSAGE *message)
 
 void LINKER::Update()
 {
-    float a;
-    float b;
-    float x = m_164.x;
-    float y = m_164.y;
-    float z = m_164.z;
-    LINKER_MATRIX *matrix = (LINKER_MATRIX *)m_174->v21(&a, &b, (dword)m_15C, m_160);
+    float frameScale;
+    float frameParam;
+    float x = m_offset.x;
+    float y = m_offset.y;
+    float z = m_offset.z;
+    LINKER_MATRIX *matrix = (LINKER_MATRIX *)m_service->v21(&frameScale, &frameParam, (dword)m_texture, m_frameIndex);
 
     if (!matrix)
         return;
@@ -107,28 +107,28 @@ void LINKER::Update()
     y -= matrix->y;
     z -= matrix->z;
 
-    m_164.x = x * matrix->m00 + y * matrix->m01 + z * matrix->m02;
-    m_164.y = x * matrix->m10 + y * matrix->m11 + z * matrix->m12;
-    m_164.z = x * matrix->m20 + y * matrix->m21 + z * matrix->m22;
+    m_offset.x = x * matrix->m00 + y * matrix->m01 + z * matrix->m02;
+    m_offset.y = x * matrix->m10 + y * matrix->m11 + z * matrix->m12;
+    m_offset.z = x * matrix->m20 + y * matrix->m21 + z * matrix->m22;
 }
 
 dword LINKER::Realize(dword delta)
 {
 
-    if (m_15C < 0)
+    if (m_texture < 0)
         return 0;
-    if ((long)m_160 < 0)
+    if ((long)m_frameIndex < 0)
         return 0;
 
-    float a;
-    float b;
-    LINKER_MATRIX *matrix = (LINKER_MATRIX *)m_174->v21(&a, &b, (dword)m_15C, m_160);
+    float frameScale;
+    float frameParam;
+    LINKER_MATRIX *matrix = (LINKER_MATRIX *)m_service->v21(&frameScale, &frameParam, (dword)m_texture, m_frameIndex);
 
     if (!matrix)
         return 0;
 
-    m_pos.x = m_164.x * matrix->m00 + m_164.y * matrix->m10 + m_164.z * matrix->m20 + matrix->x;
-    m_pos.y = m_164.x * matrix->m01 + m_164.y * matrix->m11 + m_164.z * matrix->m21 + matrix->y;
-    m_pos.z = m_164.x * matrix->m02 + m_164.y * matrix->m12 + m_164.z * matrix->m22 + matrix->z;
+    m_pos.x = m_offset.x * matrix->m00 + m_offset.y * matrix->m10 + m_offset.z * matrix->m20 + matrix->x;
+    m_pos.y = m_offset.x * matrix->m01 + m_offset.y * matrix->m11 + m_offset.z * matrix->m21 + matrix->y;
+    m_pos.z = m_offset.x * matrix->m02 + m_offset.y * matrix->m12 + m_offset.z * matrix->m22 + matrix->z;
     return 1;
 }
