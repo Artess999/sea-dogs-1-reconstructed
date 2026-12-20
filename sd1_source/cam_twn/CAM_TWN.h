@@ -8,6 +8,7 @@
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
+#include "sound_api.h"
 #include "log.h"
 
 struct CAM_TWN_ENTITY;
@@ -15,18 +16,6 @@ class CAM_TWN_CONTROLS;
 
 // The game's three-float vector. Normalization is the inline operator! built
 // on operator/ (the reference inlines both, including their return temporaries).
-
-// The context-3 service object reached through VAPI v59(v50(3)).
-class CAM_TWN_VIEW
-{
-public:
-    virtual void v00();
-    virtual void v01();
-    virtual void v02();
-    virtual void v03();
-    virtual void v04();
-    virtual void v05(CVECTOR pos, CVECTOR angles);
-};
 
 // An engine entity looked up through VAPI v40; the camera reads its position
 // at +0x140..+0x148 and its facing angle at +0x150.
@@ -142,7 +131,7 @@ public:
     dword unk_374;                // +0x374
     float unk_378;                // +0x378
     dword unk_37C;                // +0x37C
-    SERVICE *m_service2;          // +0x380
+    SERVICE *m_renderService;     // +0x380
     dword unk_384;                // +0x384
     dword m_cameraLocked;         // +0x388
     byte pad_38C[0x3A0 - 0x38C];  // +0x38C .. +0x39F
@@ -167,7 +156,7 @@ public:
     float unk_3E8;                // +0x3E8
     float m_cameraHeight;         // +0x3EC
     dword unk_3F0;                // +0x3F0
-    CAM_TWN_VIEW *m_view;         // +0x3F4
+    SOUND_API *m_soundService;    // +0x3F4
     dword unk_3F8;                // +0x3F8
     dword unk_3FC;                // +0x3FC
     dword m_positionInitialized;  // +0x400

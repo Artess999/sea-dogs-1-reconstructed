@@ -61,8 +61,8 @@ dword CAM_TWN::Init(void *api)
         m_flags = 0x15;
         unk_40 = 5;
 
-        m_service2 = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
-        m_view = (CAM_TWN_VIEW *)m_api->GetService(m_api->GetLayerId(), 3);
+        m_renderService = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
+        m_soundService = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
 
         VAPI *systemApi = (VAPI *)m_api->GetCoreInterface(-1);
         if (!systemApi)
@@ -263,8 +263,9 @@ dword CAM_TWN::Execute(dword time)
 
                         CVECTOR outVec;
                         float outScalar;
-                        float hit = m_service2->TraceModel((dword)&p1, (dword)&p2, (dword)&outScalar, (dword)&outScalar,
-                                                           (dword)&outScalar, (dword)&outVec, 1, (dword)context);
+                        float hit =
+                            m_renderService->TraceModel((dword)&p1, (dword)&p2, (dword)&outScalar, (dword)&outScalar,
+                                                        (dword)&outScalar, (dword)&outVec, 1, (dword)context);
                         if (hit > 1.0f)
                             dist = 2.0f;
                         else
@@ -307,8 +308,9 @@ dword CAM_TWN::Execute(dword time)
 
                     CVECTOR outVec;
                     float outScalar;
-                    float hit = m_service2->TraceModel((dword)&p1, (dword)&p2, (dword)&outScalar, (dword)&outScalar,
-                                                       (dword)&outScalar, (dword)&outVec, 1, (dword)context);
+                    float hit =
+                        m_renderService->TraceModel((dword)&p1, (dword)&p2, (dword)&outScalar, (dword)&outScalar,
+                                                    (dword)&outScalar, (dword)&outVec, 1, (dword)context);
                     if (hit <= 1.0f)
                     {
                         m_value[1] = m_value[1] - (p2.y - p1.y) * (1.0f - hit) * 0.14285715f;
@@ -336,7 +338,9 @@ dword CAM_TWN::Execute(dword time)
                     }
                 }
 
-                m_view->v05(pos, angles);
+                m_soundService->SetSoundParams(FloatBitsToDword(pos.x), FloatBitsToDword(pos.y),
+                                               FloatBitsToDword(pos.z), FloatBitsToDword(angles.x),
+                                               FloatBitsToDword(angles.y), FloatBitsToDword(angles.z));
             }
         }
 
@@ -506,14 +510,14 @@ float CAM_TWN::chaek_free_pos(int entityId1, int entityId2)
             probePoint.z = (float)(cos(baseAngle + probeAngles[probeIndex]) * radius + midPoint.z);
 
             float midHit =
-                m_service2->TraceModel((dword)&probePoint, (dword)&midPoint, (dword)&hitScalar, (dword)&hitScalar,
-                                       (dword)&hitScalar, (dword)&hitPoint, 1, (dword)context);
+                m_renderService->TraceModel((dword)&probePoint, (dword)&midPoint, (dword)&hitScalar, (dword)&hitScalar,
+                                            (dword)&hitScalar, (dword)&hitPoint, 1, (dword)context);
             float point1Hit =
-                m_service2->TraceModel((dword)&probePoint, (dword)&point1, (dword)&hitScalar, (dword)&hitScalar,
-                                       (dword)&hitScalar, (dword)&hitPoint, 1, (dword)context);
+                m_renderService->TraceModel((dword)&probePoint, (dword)&point1, (dword)&hitScalar, (dword)&hitScalar,
+                                            (dword)&hitScalar, (dword)&hitPoint, 1, (dword)context);
             float point2Hit =
-                m_service2->TraceModel((dword)&probePoint, (dword)&point2, (dword)&hitScalar, (dword)&hitScalar,
-                                       (dword)&hitScalar, (dword)&hitPoint, 1, (dword)context);
+                m_renderService->TraceModel((dword)&probePoint, (dword)&point2, (dword)&hitScalar, (dword)&hitScalar,
+                                            (dword)&hitScalar, (dword)&hitPoint, 1, (dword)context);
             if (midHit > 0.8f)
                 midHit = 999.0f;
             if (point1Hit > 0.8f)
