@@ -133,7 +133,7 @@ void ENGINE_SERVER::ChangeMode(const ENGINE_CONFIG *config, int directCopy)
                     dword state = m_state;
                     if (state != 1)
                         m_savedState = state;
-                    m_api4.m_unk_08 = 0;
+                    m_movieApi.m_unk_08 = 0;
                     m_state = 1;
                     m_frameActive = 1;
                     m_quitFlag = 1;
@@ -438,7 +438,7 @@ int ENGINE_SERVER::Init(HWND hwnd)
             {
                 if (m_state != 1)
                     m_savedState = m_state;
-                m_api4.m_unk_08 = 0;
+                m_movieApi.m_unk_08 = 0;
                 m_state = 1;
                 m_frameActive = 1;
                 m_quitFlag = 1;
@@ -517,7 +517,7 @@ int ENGINE_SERVER::Init(HWND hwnd)
         {
             if (m_state != 1)
                 m_savedState = m_state;
-            m_api4.m_unk_08 = 0;
+            m_movieApi.m_unk_08 = 0;
             m_state = 1;
             m_frameActive = 1;
             m_quitFlag = 1;
@@ -548,7 +548,7 @@ int ENGINE_SERVER::Init(HWND hwnd)
         {
             if (m_state != 1)
                 m_savedState = m_state;
-            m_api4.m_unk_08 = 0;
+            m_movieApi.m_unk_08 = 0;
             m_state = 1;
             m_frameActive = 1;
             m_quitFlag = 1;
@@ -692,7 +692,7 @@ int ENGINE_SERVER::LoadResourceByName(int type, const char *name)
             dword state = m_state;
             if (state != 1)
                 m_savedState = state;
-            m_api4.m_unk_08 = 0;
+            m_movieApi.m_unk_08 = 0;
             m_state = 1;
             m_frameActive = 1;
             m_quitFlag = 1;
@@ -770,7 +770,7 @@ int ENGINE_SERVER::SetErrorText(const char *text)
         result = m_state;
         if (result != 1)
             m_savedState = result;
-        m_api4.m_unk_08 = 0;
+        m_movieApi.m_unk_08 = 0;
         m_state = 1;
         m_frameActive = 1;
         m_quitFlag = 1;
@@ -831,7 +831,7 @@ void ENGINE_SERVER::Realize_Core()
         }
         lpContext->ClearViewport();
 
-        int mode = m_api4.m_unk_08;
+        int mode = m_movieApi.m_unk_08;
         if (mode == 0)
         {
             if (!g_traceBuffer)
@@ -1597,7 +1597,7 @@ void *ENGINE_SERVER::TransferMessage(MESSAGE *message)
             dword state = m_state;
             if (state != 1)
                 m_savedState = state;
-            m_api4.m_unk_08 = 0;
+            m_movieApi.m_unk_08 = 0;
             m_state = 1;
             m_frameActive = 1;
             m_quitFlag = 1;
@@ -1879,7 +1879,7 @@ void *ENGINE_SERVER::GetCoreVisual(int handle)
     LAYER *core = m_cores[index];
     if (!core)
         return 0;
-    return &core->m_api1;
+    return &core->m_coreApi;
 }
 
 // ---------------------------------------------------------------------------
