@@ -10,11 +10,11 @@ static float g_scaleY = 1.0f;
 static long g_currentNode = -1;
 
 // Module BSS.
-static ABORDAGE_NODE_SERVICE *g_nodeApi;
+static API2D *g_nodeApi;
 static long g_handles[0x400];
 static int g_handleCount;
 
-int __fastcall InitNodes(ABORDAGE_NODE_SERVICE *service)
+int __fastcall InitNodes(API2D *service)
 {
     g_nodeApi = service;
     for (int i = 0; i < 0x400; ++i)
@@ -43,16 +43,16 @@ void ReleaseNodes()
     for (int i = 0; i < g_handleCount; ++i)
     {
         if (g_handles[i] >= 0)
-            g_nodeApi->ReleaseNode(g_handles[i]);
+            g_nodeApi->v08((dword)g_handles[i]);
     }
     if (g_extraHandle >= 0)
-        g_nodeApi->ReleaseNode(g_extraHandle);
+        g_nodeApi->v08((dword)g_extraHandle);
     g_handleCount = 0;
 }
 
 long __fastcall AllocateNode(void *desc)
 {
-    long handle = g_nodeApi->CreateNode(desc);
+    long handle = g_nodeApi->v02((RECT *)desc);
     if (handle >= 0)
     {
         g_handles[g_handleCount] = handle;

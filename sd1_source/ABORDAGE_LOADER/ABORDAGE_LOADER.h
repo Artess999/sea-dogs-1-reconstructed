@@ -10,6 +10,7 @@
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
+#include "api2d.h"
 #include "service.h"
 
 // ---------------------------------------------------------------------------
@@ -73,21 +74,6 @@ struct ABORDAGE_NODE
     int m_34;           // +0x34
     byte unk_38[0x04];  // +0x38 .. +0x3B
     int m_3C;           // +0x3C
-};
-
-// The context-1 node service (VAPI::v59(v50(1))).
-class ABORDAGE_NODE_SERVICE
-{
-public:
-    virtual ~ABORDAGE_NODE_SERVICE();     // +0x00
-    virtual void n01();                   // +0x04
-    virtual long CreateNode(void *desc);  // +0x08
-    virtual void n03();                   // +0x0C
-    virtual void n04();                   // +0x10
-    virtual void n05();                   // +0x14
-    virtual void n06();                   // +0x18
-    virtual void n07();                   // +0x1C
-    virtual void ReleaseNode(long id);    // +0x20
 };
 
 // The node descriptor filled in Init and passed to CreateNode.
@@ -257,7 +243,7 @@ public:
     float travelDen;                   // +0x338D0
     VAPI *api;                         // +0x338D4
     VAPI *extra;                       // +0x338D8
-    ABORDAGE_NODE_SERVICE *nodeApi;    // +0x338DC
+    API2D *nodeApi;                    // +0x338DC
     SERVICE *service;                  // +0x338E0
     SERVICE *service3;                 // +0x338E4
     byte unk_338E8[0x10];              // +0x338E8 .. +0x338F7
@@ -327,7 +313,7 @@ public:
 // ---------------------------------------------------------------------------
 // Module helpers in e_util.cpp.
 // ---------------------------------------------------------------------------
-int __fastcall InitNodes(ABORDAGE_NODE_SERVICE *service);
+int __fastcall InitNodes(API2D *service);
 void __fastcall SetCurrentNode(long handle);
 void __stdcall SetScale(float sx, float sy);
 BOOL __fastcall GetCursorPoint(LPPOINT pt);

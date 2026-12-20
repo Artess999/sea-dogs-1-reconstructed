@@ -92,7 +92,7 @@ dword ABORDAGE_LOADER::Init(void *api)
         return 0;
 
     m_world.service = (SERVICE *)m_world.api->v59(m_world.api->v50(), 2);
-    m_world.nodeApi = (ABORDAGE_NODE_SERVICE *)m_world.api->v59(m_world.api->v50(), 1);
+    m_world.nodeApi = (API2D *)m_world.api->v59(m_world.api->v50(), 1);
     InitNodes(m_world.nodeApi);
 
     m_world.api->v62(1, m_04, 0);
