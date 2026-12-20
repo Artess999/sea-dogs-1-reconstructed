@@ -4,86 +4,86 @@
 
 FantomCargo::FantomCargo()
 {
-    memset(&m_block34, 0, sizeof(m_block34));
-    memset(&m_block04, 0, sizeof(m_block04));
-    memset(&m_block1C, 0, sizeof(m_block1C));
-    m_block04.m_04 = 60000;
-    m_4C = 1.0f;
-    m_block04.m_08 = 60;
-    m_block04.m_0C = 24;
-    m_block04.m_10 = 31;
-    m_block04.m_14 = 12;
-    m_block1C.m_1C = 0;
-    m_block1C.m_20 = 1;
-    m_block1C.m_24 = 0;
-    m_block1C.m_28 = 1;
-    m_block1C.m_2C = 1;
-    m_block1C.m_30 = 0;
-    m_block04.m_18 = -1;
-    m_50 = -1;
-    m_54 = 0;
-    m_58 = 0;
+    memset(&unk_block34, 0, sizeof(unk_block34));
+    memset(&unk_block04, 0, sizeof(unk_block04));
+    memset(&unk_block1C, 0, sizeof(unk_block1C));
+    unk_block04.unk_04 = 60000;
+    unk_4C = 1.0f;
+    unk_block04.unk_08 = 60;
+    unk_block04.unk_0C = 24;
+    unk_block04.unk_10 = 31;
+    unk_block04.unk_14 = 12;
+    unk_block1C.unk_1C = 0;
+    unk_block1C.unk_20 = 1;
+    unk_block1C.unk_24 = 0;
+    unk_block1C.unk_28 = 1;
+    unk_block1C.unk_2C = 1;
+    unk_block1C.unk_30 = 0;
+    unk_block04.unk_18 = -1;
+    unk_50 = -1;
+    unk_54 = 0;
+    unk_58 = 0;
 }
 
 FantomShip::FantomShip()
 {
-    memset(&m_block178, 0, sizeof(m_block178));
-    memset(&m_block4D4, 0, sizeof(m_block4D4));
+    memset(&m_shipInfo, 0, sizeof(m_shipInfo));
+    memset(&m_stats, 0, sizeof(m_stats));
     memset(unk_4B0, 0, sizeof(unk_4B0));
     memset(unk_7EC, 0, sizeof(unk_7EC));
-    memset(&m_block83C, 0, sizeof(m_block83C));
-    m_tableA = 0;
-    m_tableB = 0;
+    memset(&m_traits, 0, sizeof(m_traits));
+    m_goodsTable = 0;
+    m_specialTable = 0;
     memset(unk_12C, 0, sizeof(unk_12C));
-    memset(&m_block08C, 0, sizeof(m_block08C));
-    m_128 = 0;
-    m_088 = 0;
-    memset(&m_blockA3C, 0, sizeof(m_blockA3C));
-    m_084 = 3000;
-    m_block178.m_1CC = 1;
-    m_blockA3C.m_A3C = -1;
+    memset(&unk_block08C, 0, sizeof(unk_block08C));
+    unk_128 = 0;
+    unk_088 = 0;
+    memset(&unk_blockA3C, 0, sizeof(unk_blockA3C));
+    unk_084 = 3000;
+    m_shipInfo.unk_1CC = 1;
+    unk_blockA3C.unk_A3C = -1;
 }
 
-char *FantomShip::SetTables(char *tableA, char *tableB)
+char *FantomShip::SetTables(char *goodsTable, char *specialTable)
 {
-    m_tableA = tableA;
-    m_tableB = tableB;
-    return tableA;
+    m_goodsTable = goodsTable;
+    m_specialTable = specialTable;
+    return goodsTable;
 }
 
 BOOL FantomShip::SetName(const char *name)
 {
     if (!name)
         return 0;
-    int len = (int)strlen(name);
-    if (len >= 0x20)
+    int nameLength = (int)strlen(name);
+    if (nameLength >= 0x20)
         return 0;
-    memset(m_block178.name, 0, sizeof(m_block178.name));
-    memcpy(m_block178.name, name, len);
+    memset(m_shipInfo.name, 0, sizeof(m_shipInfo.name));
+    memcpy(m_shipInfo.name, name, nameLength);
     return 1;
 }
 
 int FantomShip::AddGood(const char *name, int count)
 {
-    if (m_tableA)
+    if (m_goodsTable)
     {
-        int i = 0;
-        int offset = 0;
-        while (offset < 0x1000)
+        int itemIndex = 0;
+        int nameOffset = 0;
+        while (nameOffset < 0x1000)
         {
-            if (!(m_tableA + offset))
+            if (!(m_goodsTable + nameOffset))
                 return 0;
-            if (_strcmpi(name, m_tableA + offset) == 0)
+            if (_strcmpi(name, m_goodsTable + nameOffset) == 0)
             {
-                if (i < 0 || i >= 0x80)
+                if (itemIndex < 0 || itemIndex >= 0x80)
                     return 0;
-                m_block4D4.goods[i] += count;
-                if (m_block178.special[i] < 0)
-                    m_block178.special[i] = 0;
+                m_stats.goods[itemIndex] += count;
+                if (m_shipInfo.specialItems[itemIndex] < 0)
+                    m_shipInfo.specialItems[itemIndex] = 0;
                 return count;
             }
-            offset += 0x20;
-            ++i;
+            nameOffset += 0x20;
+            ++itemIndex;
         }
     }
     return 0;
@@ -91,54 +91,54 @@ int FantomShip::AddGood(const char *name, int count)
 
 int FantomShip::RemoveGood(const char *name, int count)
 {
-    if (!m_tableA)
+    if (!m_goodsTable)
         return 0;
-    int i = 0;
-    int offset = 0;
-    while (offset < 0x1000)
+    int itemIndex = 0;
+    int nameOffset = 0;
+    while (nameOffset < 0x1000)
     {
-        if (!(m_tableA + offset))
+        if (!(m_goodsTable + nameOffset))
             return 0;
-        if (_strcmpi(name, m_tableA + offset) == 0)
+        if (_strcmpi(name, m_goodsTable + nameOffset) == 0)
         {
-            if (i < 0 || i >= 0x80)
+            if (itemIndex < 0 || itemIndex >= 0x80)
                 return 0;
-            int have = m_block4D4.goods[i];
-            if (have >= count)
+            int available = m_stats.goods[itemIndex];
+            if (available >= count)
             {
-                m_block4D4.goods[i] = have - count;
+                m_stats.goods[itemIndex] = available - count;
                 return count;
             }
-            m_block4D4.goods[i] = 0;
-            return have;
+            m_stats.goods[itemIndex] = 0;
+            return available;
         }
-        offset += 0x20;
-        ++i;
+        nameOffset += 0x20;
+        ++itemIndex;
     }
     return 0;
 }
 
 int FantomShip::AddSpecial(const char *name, int count)
 {
-    if (!m_tableB)
+    if (!m_specialTable)
         return 0;
-    int i = 0;
-    int offset = 0;
-    while (offset < 0x1000)
+    int itemIndex = 0;
+    int nameOffset = 0;
+    while (nameOffset < 0x1000)
     {
-        if (!(m_tableB + offset))
+        if (!(m_specialTable + nameOffset))
             return 0;
-        if (_strcmpi(name, m_tableB + offset) == 0)
+        if (_strcmpi(name, m_specialTable + nameOffset) == 0)
         {
-            if (i < 0 || i >= 0x80)
+            if (itemIndex < 0 || itemIndex >= 0x80)
                 return 0;
-            m_block178.special[i] += count;
-            if (m_block178.special[i] < 0)
-                m_block178.special[i] = 0;
+            m_shipInfo.specialItems[itemIndex] += count;
+            if (m_shipInfo.specialItems[itemIndex] < 0)
+                m_shipInfo.specialItems[itemIndex] = 0;
             return count;
         }
-        offset += 0x20;
-        ++i;
+        nameOffset += 0x20;
+        ++itemIndex;
     }
     return 0;
 }

@@ -4,10 +4,10 @@
 #include <stdio.h>
 #include "FANTOMS.h"
 
-extern const float g_fantoms_005 = 0.05f;
-extern const float g_fantoms_9 = 9.0f;
-extern const float g_fantoms_12 = 12.0f;
-extern const float g_fantoms_1p5 = 1.5f;
+extern const float g_lightGoodsWeightFactor = 0.05f;
+extern const float g_maxTraitValue = 9.0f;
+extern const float g_baseTraitValue = 12.0f;
+extern const float g_traitClassFactor = 1.5f;
 
 IDF::IDF()
 {
@@ -82,14 +82,14 @@ BOOL IDF::LoadIndex()
         return 0;
 
     SetFilePointer(m_hFile, 12, NULL, FILE_BEGIN);
-    dword pos = 12;
-    for (int i = 0; i < m_recordCount; ++i)
+    dword recordOffset = 12;
+    for (int recordIndex = 0; recordIndex < m_recordCount; ++recordIndex)
     {
-        m_offsets[i] = pos;
-        LoadRecord(i);
-        m_sizes[i] = m_fields[0].unk_00;
-        pos += FANTOMS_IDF_FIELD_SIZE * m_fieldCount + 4;
-        SetFilePointer(m_hFile, pos, NULL, FILE_BEGIN);
+        m_offsets[recordIndex] = recordOffset;
+        LoadRecord(recordIndex);
+        m_sizes[recordIndex] = m_fields[0].unk_00;
+        recordOffset += FANTOMS_IDF_FIELD_SIZE * m_fieldCount + 4;
+        SetFilePointer(m_hFile, recordOffset, NULL, FILE_BEGIN);
     }
     return 1;
 }
@@ -105,12 +105,12 @@ BOOL IDF::LoadRecord(int index)
 
     if (m_cacheEnabled)
     {
-        for (int i = 0; i < m_cacheCount; ++i)
+        for (int cacheIndex = 0; cacheIndex < m_cacheCount; ++cacheIndex)
         {
-            if ((int)m_cacheIds[i] == index)
+            if ((int)m_cacheIds[cacheIndex] == index)
             {
-                m_fieldCount = m_cache[i].fieldCount;
-                memcpy(m_fields, m_cache[i].fields, FANTOMS_IDF_FIELD_SIZE * m_fieldCount);
+                m_fieldCount = m_cache[cacheIndex].fieldCount;
+                memcpy(m_fields, m_cache[cacheIndex].fields, FANTOMS_IDF_FIELD_SIZE * m_fieldCount);
                 return 1;
             }
         }
@@ -148,12 +148,12 @@ const char *IDF::FindField(int record, const char *fieldName)
         return 0;
 
     LoadRecord(record);
-    for (dword i = 0; i < m_fieldCount; ++i)
+    for (dword fieldIndex = 0; fieldIndex < m_fieldCount; ++fieldIndex)
     {
-        if (_strcmpi(fieldName, m_fields[i].name) == 0)
+        if (_strcmpi(fieldName, m_fields[fieldIndex].name) == 0)
         {
-            m_lastFieldIndex = (int)i;
-            return m_fields[i].value;
+            m_lastFieldIndex = (int)fieldIndex;
+            return m_fields[fieldIndex].value;
         }
     }
     return 0;
@@ -162,7 +162,7 @@ const char *IDF::FindField(int record, const char *fieldName)
 static char *g_monthNames[12] = {"January", "February", "March",     "April",   "May",      "June",
                                  "July",    "August",   "September", "October", "November", "December"};
 
-void FormatFantomsDate(char *buffer, int month, int day, int year, int value)
+void FormatFantomsDate(char *buffer, int month, int day, int year, int timeValue)
 {
-    sprintf(buffer, "%s %d, %d, %d.%d", g_monthNames[month], day, year, value, value);
+    sprintf(buffer, "%s %d, %d, %d.%d", g_monthNames[month], day, year, timeValue, timeValue);
 }
