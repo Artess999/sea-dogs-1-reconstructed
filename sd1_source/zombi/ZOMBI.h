@@ -35,37 +35,38 @@ public:
     virtual void v16();
     virtual void v17();
     virtual void v18();
-    virtual double v19(dword handle, float *a, float *b);
+    virtual double v19(dword handle, float *boundsA, float *boundsB);
     virtual long v20(dword handle);
-    virtual void *v21(void *a, void *b, dword c, dword d);
+    virtual void *v21(void *points, void *other, dword handle, dword groupIndex);
     virtual void v22();
     virtual float v23(dword handle, float value);
     virtual void v24();
     virtual void v25();
-    virtual dword v26(dword arg);
+    virtual dword v26(dword id);
     virtual void v27();
     virtual void v28();
     virtual void v29();
     virtual void v30();
     virtual void v31();
-    virtual float v32(float *a, float *b, void *c, void *d, void *e, float *f, dword g, void *h);
+    virtual float v32(float *start, float *end, void *hitId, void *hitFlag, void *hitParam, float *out, dword flag,
+                      void *filterList);
 };
 
 // An engine entity/model looked up through VAPI::v40.
 struct ZOMBI_ENTITY_OBJ
 {
     byte pad_000[4];     // +0x000
-    dword m_04;          // +0x004
+    dword m_id;          // +0x004 object id
     byte pad_008[4];     // +0x008 .. +0x00B
     dword m_flags;       // +0x00C
-    dword m_16;          // +0x010 (engine handle)
+    dword m_handle;      // +0x010 (engine handle)
     byte pad_014[0xA0];  // +0x014 .. +0x0B3
-    float m_B4[3];       // +0x0B4 .. +0x0BF
+    float m_origin[3];   // +0x0B4 .. +0x0BF collision probe origin
     byte pad_0C0[0x50];  // +0x0C0 .. +0x10F
-    float m_110[3];      // +0x110 .. +0x11B
-    float m_11C[3];      // +0x11C .. +0x127
-    float m_128[3];      // +0x128 .. +0x133
-    float m_134;         // +0x134
+    float unk_110[3];    // +0x110 .. +0x11B
+    float unk_11C[3];    // +0x11C .. +0x127
+    float unk_128[3];    // +0x128 .. +0x133
+    float unk_134;       // +0x134
     byte pad_138[8];     // +0x138 .. +0x13F
     float x;             // +0x140
     float y;             // +0x144
@@ -90,7 +91,7 @@ struct ZOMBI_SCENE_OBJ
 struct ZOMBI_LAND_SECTOR
 {
     byte pad_0000[0x5228];  // +0x0000 .. +0x5227
-    dword m_5228;           // +0x5228
+    dword m_collisionId;    // +0x5228 collision filter id
 };
 
 union ZOMBI_VALUE
@@ -110,10 +111,10 @@ struct ZOMBI_SEGMENT
 // module's own code but kept for layout parity with the shared v1 frame).
 struct ZOMBI_CONTROL_ENTRY
 {
-    dword m_00;      // +0x00
+    dword unk_00;    // +0x00
     byte pad_04[8];  // +0x04 .. +0x0B
-    dword m_0C;      // +0x0C
-    dword m_10;      // +0x10
+    dword unk_0C;    // +0x0C
+    dword unk_10;    // +0x10
 };
 
 class ZOMBI_IDF
@@ -157,21 +158,21 @@ public:
 
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
+    virtual dword f4(dword delta, dword viewIndex);
     virtual dword ProcessMessage(MESSAGE *message);
     virtual dword SetValue(dword index, float value);
-    virtual dword Set6(float v0, float v1, float v2, float v3, float v4, float v5);
+    virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
 
     dword m_id;          // +0x004
-    dword m_08;          // +0x008
+    dword unk_08;        // +0x008
     dword m_flags;       // +0x00C
     long m_handle;       // +0x010
-    dword m_14;          // +0x014
-    dword m_18;          // +0x018
+    dword unk_14;        // +0x014
+    dword unk_18;        // +0x018
     byte pad_01C[0x24];  // +0x01C .. +0x03F
-    dword m_40;          // +0x040
+    dword unk_40;        // +0x040
     byte pad_044[0x38];  // +0x044 .. +0x07B
-    dword m_7C;          // +0x07C
+    dword unk_7C;        // +0x07C
     byte pad_080[4];     // +0x080 .. +0x083
     float m_matrix[16];  // +0x084 .. +0x0C3
     byte pad_0C4[0x40];  // +0x0C4 .. +0x103
@@ -181,14 +182,14 @@ public:
 };
 
 // Intermediate base class: same vtable as ZOMBI_BASE, adds the cached model
-// position/action fields at +0x158..+0x16B.
+// position, angle and path point fields at +0x158..+0x16B.
 class ZOMBI_CORE : public ZOMBI_BASE
 {
 public:
-    float m_158;    // +0x158
-    float m_15C;    // +0x15C
-    float m_160;    // +0x160
-    dword m_164;    // +0x164
+    float m_cachedX;          // +0x158
+    float m_cachedZ;          // +0x15C
+    float m_cachedAngle;      // +0x160
+    dword m_cachedPathPoint;  // +0x164
     dword unk_168;  // +0x168
 };
 
@@ -215,7 +216,7 @@ public:
     virtual dword Init(void *api);
     virtual dword Execute(dword delta);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
+    virtual dword f4(dword delta, dword viewIndex);
     virtual dword f5(dword msg, dword wParam, dword lParam);
     virtual dword ProcessMessage(MESSAGE *message);
 
@@ -226,7 +227,7 @@ public:
     int AvoidCollisions();
     int SelectPathPoint();
     void UpdateAI(dword delta);
-    void SetRingActions(int a, int b, int c, int d);
+    void SetRingActions(int action1, int action2, int action3, int action4);
     void LoadActions(const char *filename);
     void LoadSounds(const char *name);
     void AddTrajectoryPoint(float x, float z);
@@ -237,131 +238,131 @@ public:
     byte pad_22434[0x1C];  // +0x22434 .. +0x2244F
 
     VAPI *m_api;                 // +0x22450
-    ZOMBI_SERVICE *m_service2;   // +0x22454
-    dword m_22458;               // +0x22458
+    ZOMBI_SERVICE *m_meshService;  // +0x22454
+    dword m_accumulatedTime;       // +0x22458
     dword m_modelId;             // +0x2245C
-    dword m_22460;               // +0x22460
-    dword m_22464;               // +0x22464
+    dword m_modelHandle;         // +0x22460
+    dword unk_22464;             // +0x22464
     dword m_actionEnd;           // +0x22468
-    dword m_2246C;               // +0x2246C
-    dword m_22470;               // +0x22470
+    dword unk_2246C;             // +0x2246C
+    dword unk_22470;             // +0x22470
     float m_frame;               // +0x22474
     byte pad_22478[4];           // +0x22478 .. +0x2247B
     ZOMBI_ENTITY_OBJ *m_model;   // +0x2247C
     byte pad_22480[0x0C];        // +0x22480 .. +0x2248B
-    dword m_2248C;               // +0x2248C
-    dword m_22490;               // +0x22490
+    dword m_segmentPoints;       // +0x2248C
+    dword m_segmentOther;        // +0x22490
     ZOMBI_SEGMENT *m_sab1[2];    // +0x22494 .. +0x2249B
     ZOMBI_SEGMENT *m_sab2[2];    // +0x2249C .. +0x224A3
     dword m_sab1Count;           // +0x224A4
     dword m_sab2Count;           // +0x224A8
-    ZOMBI_SERVICE *m_service3;   // +0x224AC
+    ZOMBI_SERVICE *m_soundService;  // +0x224AC
     byte pad_224B0[0x0C];        // +0x224B0 .. +0x224BB
-    dword m_224BC;               // +0x224BC
+    dword unk_224BC;             // +0x224BC
     byte pad_224C0[8];           // +0x224C0 .. +0x224C7
     ZOMBI_ACTION m_actions[39];  // +0x224C8 .. +0x22ADF
     byte pad_22AE0[0x1B8];       // +0x22AE0 .. +0x22C97
 
-    dword m_ring[17];      // +0x22C98 .. +0x22CDB
-    char m_currentIndex;   // +0x22CDC
+    dword m_actionRing[17];  // +0x22C98 .. +0x22CDB
+    char m_actionRingIndex;  // +0x22CDC
     byte pad_22CDD[7];     // +0x22CDD .. +0x22CE3
-    dword m_22CE4;         // +0x22CE4
-    dword m_22CE8;         // +0x22CE8
-    dword m_22CEC;         // +0x22CEC
-    dword m_22CF0;         // +0x22CF0
-    dword m_22CF4;         // +0x22CF4
-    dword m_22CF8;         // +0x22CF8
-    dword m_22CFC;         // +0x22CFC
-    dword m_22D00;         // +0x22D00
-    dword m_22D04;         // +0x22D04
-    dword m_22D08;         // +0x22D08
-    dword m_22D0C;         // +0x22D0C
-    dword m_22D10;         // +0x22D10
-    dword m_22D14;         // +0x22D14
+    dword unk_22CE4;       // +0x22CE4
+    dword unk_22CE8;       // +0x22CE8
+    dword unk_22CEC;       // +0x22CEC
+    dword m_turnRight;     // +0x22CF0
+    dword m_turnLeft;      // +0x22CF4
+    dword unk_22CF8;       // +0x22CF8
+    dword unk_22CFC;       // +0x22CFC
+    dword unk_22D00;       // +0x22D00
+    dword unk_22D04;       // +0x22D04
+    dword unk_22D08;       // +0x22D08
+    dword unk_22D0C;       // +0x22D0C
+    dword unk_22D10;       // +0x22D10
+    dword unk_22D14;       // +0x22D14
     byte pad_22D18[0x0C];  // +0x22D18 .. +0x22D23
-    dword m_22D24;         // +0x22D24
+    dword m_collisionTargetId;  // +0x22D24
     byte pad_22D28[4];     // +0x22D28 .. +0x22D2B
-    dword m_22D2C;         // +0x22D2C
+    dword unk_22D2C;       // +0x22D2C
     byte pad_22D30[0x10];  // +0x22D30 .. +0x22D3F
-    dword m_22D40;         // +0x22D40
-    dword m_22D44;         // +0x22D44
+    dword m_animationHandle;  // +0x22D40
+    dword unk_22D44;          // +0x22D44
 
     union
     {
-        dword m_22D48;  // +0x22D48
-        float m_22D48f;
+        dword m_payloadWord;  // +0x22D48
+        float m_payloadFloat;
     };
 
-    float m_22D4C;              // +0x22D4C
+    float m_moveSpeed;          // +0x22D4C
     byte pad_22D50[4];          // +0x22D50 .. +0x22D53
-    byte m_22D54;               // +0x22D54
+    byte unk_22D54;             // +0x22D54
     byte pad_22D55[0x13];       // +0x22D55 .. +0x22D67
-    dword m_22D68;              // +0x22D68
-    byte m_22D6C;               // +0x22D6C
-    byte m_22D6D;               // +0x22D6D
-    byte m_22D6E;               // +0x22D6E
-    byte m_22D6F;               // +0x22D6F
-    byte m_22D70;               // +0x22D70
-    byte m_22D71;               // +0x22D71
-    byte m_22D72;               // +0x22D72
-    byte m_22D73;               // +0x22D73
-    byte m_22D74;               // +0x22D74
+    dword unk_22D68;            // +0x22D68
+    byte unk_22D6C;             // +0x22D6C
+    byte unk_22D6D;             // +0x22D6D
+    byte unk_22D6E;             // +0x22D6E
+    byte m_canMove;             // +0x22D6F movement flag; scratch point index during model load
+    byte unk_22D70;             // +0x22D70
+    byte unk_22D71;             // +0x22D71
+    byte unk_22D72;             // +0x22D72
+    byte unk_22D73;             // +0x22D73
+    byte unk_22D74;             // +0x22D74
     byte pad_22D75[0x0B];       // +0x22D75 .. +0x22D7F
-    dword m_22D80;              // +0x22D80
-    dword m_22D84;              // +0x22D84
+    dword unk_22D80;            // +0x22D80
+    dword m_scriptMode;         // +0x22D84 0 = free AI, non-zero = scripted
     byte pad_22D88[4];          // +0x22D88 .. +0x22D8B
-    dword m_22D8C;              // +0x22D8C
-    dword m_22D90;              // +0x22D90
+    dword m_screenWidth;        // +0x22D8C
+    dword unk_22D90;            // +0x22D90
     byte pad_22D94[0x78];       // +0x22D94 .. +0x22E0B
-    VEC3 m_22E0C;               // +0x22E0C .. +0x22E17
-    float m_22E18;              // +0x22E18
-    dword m_22E1C;              // +0x22E1C
-    dword m_22E20;              // +0x22E20
+    VEC3 m_hitOut;              // +0x22E0C .. +0x22E17
+    float m_hitScratch;         // +0x22E18
+    dword m_segmentPtr;         // +0x22E1C
+    dword m_modelReady;         // +0x22E20
     byte pad_22E24[0x18];       // +0x22E24 .. +0x22E3B
-    dword m_22E3C;              // +0x22E3C
-    dword m_22E40;              // +0x22E40
-    dword m_22E44;              // +0x22E44
-    dword m_22E48;              // +0x22E48
+    dword unk_22E3C;            // +0x22E3C
+    dword m_remainingActions;   // +0x22E40
+    dword m_stepTrigger;        // +0x22E44 one-shot turn and path reselect
+    dword m_elapsedTime;        // +0x22E48
     byte pad_22E4C[0x0C];       // +0x22E4C .. +0x22E57
-    dword m_22E58;              // +0x22E58
-    dword m_22E5C;              // +0x22E5C
-    char m_buf_22E60[0x3C];     // +0x22E60 .. +0x22E9B
+    dword unk_22E58;            // +0x22E58
+    dword unk_22E5C;            // +0x22E5C
+    char m_modelFileName[0x3C];  // +0x22E60 .. +0x22E9B
     VEC3 m_points[100];         // +0x22E9C .. +0x2334B
     VEC3 m_filtered[100];       // +0x2334C .. +0x237FB
-    int m_237FC;                // +0x237FC
-    dword m_23800;              // +0x23800
-    dword m_23804;              // +0x23804
-    dword m_23808;              // +0x23808
-    float m_2380C;              // +0x2380C
-    float m_23810;              // +0x23810
-    dword m_23814;              // +0x23814
-    dword m_23818;              // +0x23818
-    dword m_2381C;              // +0x2381C
-    dword m_23820;              // +0x23820
-    dword m_23824;              // +0x23824
-    char m_path_23828[0x3C];    // +0x23828 .. +0x23863
-    dword m_23864;              // +0x23864
-    dword m_23868;              // +0x23868
-    dword m_2386C;              // +0x2386C
+    int m_filteredCount;        // +0x237FC
+    dword m_pointCount;         // +0x23800
+    dword m_needPathPoint;      // +0x23804
+    dword m_pathPointIndex;     // +0x23808
+    float m_targetX;            // +0x2380C
+    float m_targetZ;            // +0x23810
+    dword m_trackingEntity;     // +0x23814
+    dword m_hasPointTarget;     // +0x23818
+    dword m_talking;            // +0x2381C
+    dword m_targetEntityId;     // +0x23820
+    dword m_eventEntityId;      // +0x23824
+    char m_actionsPath[0x3C];   // +0x23828 .. +0x23863
+    dword unk_23864;            // +0x23864
+    dword m_actionState;        // +0x23868
+    dword m_attackPending;      // +0x2386C
     dword pad_23870[2];         // +0x23870 .. +0x23877
-    dword m_23878;              // +0x23878
-    dword m_2387C;              // +0x2387C
-    dword m_23880;              // +0x23880
-    int m_23884;                // +0x23884
+    dword m_voiceType;          // +0x23878 0 citizen, 1 devka, 3 chicken
+    dword m_nearbyEntityId;     // +0x2387C
+    dword unk_23880;            // +0x23880
+    int m_lastPathPointIndex;   // +0x23884
     dword pad_23888;            // +0x23888
-    dword m_2388C;              // +0x2388C
-    dword m_23890;              // +0x23890
-    dword m_23894;              // +0x23894
-    char m_name_23898[0x50];    // +0x23898 .. +0x238E7
-    char m_snd_238E8[0x50];     // +0x238E8 .. +0x23937
+    dword unk_2388C;            // +0x2388C
+    dword m_entityMode;         // +0x23890 payload mode, 0x0B skips social events
+    dword m_speechHandle;       // +0x23894
+    char m_soundName[0x50];     // +0x23898 .. +0x238E7
+    char m_soundFileName[0x50];  // +0x238E8 .. +0x23937
     char m_sndNames[12][0x50];  // +0x23938 .. +0x23CF7
-    dword m_23CF8;              // +0x23CF8
-    dword m_23CFC;              // +0x23CFC
-    dword m_23D00;              // +0x23D00
-    dword m_23D04;              // +0x23D04
-    dword m_23D08;              // +0x23D08
-    float m_23D0C;              // +0x23D0C
-    float m_23D10;              // +0x23D10
+    dword m_noIdleSound;        // +0x23CF8 traktir_man/null model has no idle sound
+    dword m_collisionTimer;     // +0x23CFC
+    dword m_stepRemainder;      // +0x23D00
+    dword m_stepPeriodOffset;   // +0x23D04 added to the 35-tick step period
+    dword m_avoidDirection;     // +0x23D08 -1 reset, 1/2 man avoidance state
+    float m_moveDirX;           // +0x23D0C
+    float m_moveDirZ;           // +0x23D10
 };
 
 float __stdcall CalcDistance(float x1, float y1, float x2, float y2);

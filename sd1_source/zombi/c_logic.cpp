@@ -19,82 +19,82 @@ dword ZOMBI::Init(void *api)
     if (!api)
         return 0;
 
-    m_service2 = (ZOMBI_SERVICE *)m_api->v59(m_api->v50(), 2);
-    if (!m_service2)
+    m_meshService = (ZOMBI_SERVICE *)m_api->v59(m_api->v50(), 2);
+    if (!m_meshService)
         return 0;
 
-    m_service3 = (ZOMBI_SERVICE *)m_api->v59(m_api->v50(), 3);
-    if (!m_service3)
+    m_soundService = (ZOMBI_SERVICE *)m_api->v59(m_api->v50(), 3);
+    if (!m_soundService)
         return 0;
 
     m_flags = 19;
-    m_40 = 4;
-    m_api->v29(&m_22D8C);
+    unk_40 = 4;
+    m_api->v29(&m_screenWidth);
     m_api->v62(1, m_id, 2);
 
-    m_22CE8 = 0;
-    m_23808 = 0;
-    m_2246C = 0;
-    m_23800 = 0;
-    m_22470 = 0;
+    unk_22CE8 = 0;
+    m_pathPointIndex = 0;
+    unk_2246C = 0;
+    m_pointCount = 0;
+    unk_22470 = 0;
     m_frame = m_actions[0].start_action;
     m_actionEnd = m_actions[0].end_action;
-    m_22458 = 0;
-    m_22464 = 1;
-    m_22CF0 = 0;
-    m_22CF4 = 0;
-    m_22CF8 = 0;
-    m_22CFC = 0;
-    m_22D00 = 0;
-    m_22D04 = 0;
-    m_22D08 = 0;
-    m_22D0C = 0;
-    m_22D10 = 0;
-    m_22D44 = 0;
-    m_22D14 = 0;
-    m_22CE4 = 0;
-    m_22D74 = 0;
-    m_23D00 = 0;
-    m_23CFC = 0;
-    m_23894 = 0;
-    m_23890 = 0;
+    m_accumulatedTime = 0;
+    unk_22464 = 1;
+    m_turnRight = 0;
+    m_turnLeft = 0;
+    unk_22CF8 = 0;
+    unk_22CFC = 0;
+    unk_22D00 = 0;
+    unk_22D04 = 0;
+    unk_22D08 = 0;
+    unk_22D0C = 0;
+    unk_22D10 = 0;
+    unk_22D44 = 0;
+    unk_22D14 = 0;
+    unk_22CE4 = 0;
+    unk_22D74 = 0;
+    m_stepRemainder = 0;
+    m_collisionTimer = 0;
+    m_speechHandle = 0;
+    m_entityMode = 0;
 
-    for (int i = 0; i < 17; ++i)
-        m_ring[i] = 1;
+    for (int ringIndex = 0; ringIndex < 17; ++ringIndex)
+        m_actionRing[ringIndex] = 1;
 
-    m_currentIndex = 0;
-    m_224BC = (dword)-1;
-    m_22D54 = 0;
-    m_22CEC = 0;
-    m_22D68 = 0;
-    m_22D6E = 0;
-    m_22D6F = 0;
-    m_22D6D = 1;
-    m_22D70 = 0;
-    m_22D71 = 0;
-    m_22D72 = 0;
-    m_22D73 = 0;
-    m_22E40 = 0;
-    m_22D6C = 0;
-    m_22E44 = 1;
-    m_22E20 = 0;
-    m_22D80 = 0;
-    m_22E3C = 0;
-    m_22E48 = 0;
-    m_22E58 = (dword)-2;
-    m_22E5C = (dword)-2;
-    m_23800 = 1;
-    m_23804 = 0;
-    m_23814 = 0;
-    m_23818 = 0;
-    m_2381C = 0;
-    m_23864 = 0;
-    m_23868 = 0;
-    m_2386C = 0;
-    m_23880 = 0;
-    m_2388C = 0;
-    m_23CF8 = 0;
-    m_23D04 = 1;
+    m_actionRingIndex = 0;
+    unk_224BC = (dword)-1;
+    unk_22D54 = 0;
+    unk_22CEC = 0;
+    unk_22D68 = 0;
+    unk_22D6E = 0;
+    m_canMove = 0;
+    unk_22D6D = 1;
+    unk_22D70 = 0;
+    unk_22D71 = 0;
+    unk_22D72 = 0;
+    unk_22D73 = 0;
+    m_remainingActions = 0;
+    unk_22D6C = 0;
+    m_stepTrigger = 1;
+    m_modelReady = 0;
+    unk_22D80 = 0;
+    unk_22E3C = 0;
+    m_elapsedTime = 0;
+    unk_22E58 = (dword)-2;
+    unk_22E5C = (dword)-2;
+    m_pointCount = 1;
+    m_needPathPoint = 0;
+    m_trackingEntity = 0;
+    m_hasPointTarget = 0;
+    m_talking = 0;
+    unk_23864 = 0;
+    m_actionState = 0;
+    m_attackPending = 0;
+    unk_23880 = 0;
+    unk_2388C = 0;
+    m_noIdleSound = 0;
+    m_stepPeriodOffset = 1;
     return 1;
 }
 
@@ -110,201 +110,204 @@ dword ZOMBI::ProcessMessage(MESSAGE *message)
     if (!message)
         return 0;
 
-    ZOMBI_PAYLOAD_CURSOR cur;
-    cur.words = &message->reserved;
-    MESSAGE_HEAD head = message->head;
+    ZOMBI_PAYLOAD_CURSOR payloadCursor;
+    payloadCursor.words = &message->reserved;
+    MESSAGE_HEAD messageHead = message->head;
 
-    switch (head.type)
+    switch (messageHead.type)
     {
         case 0x2398:
         {
-            int id = (int)m_api->v42("zombi", 0);
-            while (id >= 0)
+            int zombieId = (int)m_api->v42("zombi", 0);
+            while (zombieId >= 0)
             {
-                if (id != (int)m_id)
+                if (zombieId != (int)m_id)
                 {
-                    ZOMBI_ENTITY_OBJ *obj = (ZOMBI_ENTITY_OBJ *)m_api->v40(id);
-                    if (CalcDistance(m_value[0], m_value[2], obj->x, obj->z) < 1.7f)
-                        m_api->v46(0x2396, id, 0, 0);
+                    ZOMBI_ENTITY_OBJ *zombie = (ZOMBI_ENTITY_OBJ *)m_api->v40(zombieId);
+                    if (CalcDistance(m_value[0], m_value[2], zombie->x, zombie->z) < 1.7f)
+                        m_api->v46(0x2396, zombieId, 0, 0);
                 }
-                id = (int)m_api->v43();
+                zombieId = (int)m_api->v43();
             }
             return 1;
         }
 
         case 0x238C:
         {
-            if (m_23890 == 0x0B)
+            if (m_entityMode == 0x0B)
                 return 1;
-            m_23824 = cur.words[0];
-            if (m_23824 != m_api->v42("man", 0))
+            m_eventEntityId = payloadCursor.words[0];
+            if (m_eventEntityId != m_api->v42("man", 0))
             {
-                if (m_2381C)
+                if (m_talking)
                 {
-                    if (m_23824 != m_api->v42("man", 0))
-                        m_api->v46(0x2396, m_23824, 0, "l", 0);
+                    if (m_eventEntityId != m_api->v42("man", 0))
+                        m_api->v46(0x2396, m_eventEntityId, 0, "l", 0);
                 }
             }
-            m_23814 = 1;
-            m_2381C = 1;
-            m_23820 = m_23824;
-            m_2380C = (float)(sin(m_model->angle) * 0.5) + m_model->x;
-            m_23810 = (float)(cos(m_model->angle) * 0.5) + m_model->z;
+            m_trackingEntity = 1;
+            m_talking = 1;
+            m_targetEntityId = m_eventEntityId;
+            m_targetX = (float)(sin(m_model->angle) * 0.5) + m_model->x;
+            m_targetZ = (float)(cos(m_model->angle) * 0.5) + m_model->z;
             return 1;
         }
 
         case 0x7E9:
         {
-            m_23D04 = (dword)(rand() % 5 - 5);
-            dword len = cur.words[0];
-            cur.words += 1;
-            memcpy(m_buf_22E60, cur.bytes, len);
-            cur.bytes += len;
+            m_stepPeriodOffset = (dword)(rand() % 5 - 5);
+            dword payloadLength = payloadCursor.words[0];
+            payloadCursor.words += 1;
+            memcpy(m_modelFileName, payloadCursor.bytes, payloadLength);
+            payloadCursor.bytes += payloadLength;
 
-            sprintf(m_path_23828, "RESOURCE\\WORLDS\\%s", m_buf_22E60);
-            LoadActions(m_path_23828);
+            sprintf(m_actionsPath, "RESOURCE\\WORLDS\\%s", m_modelFileName);
+            LoadActions(m_actionsPath);
 
-            len = cur.words[0];
-            cur.words += 1;
-            memcpy(m_name_23898, cur.bytes, len);
-            cur.bytes += len;
-            strcpy(m_snd_238E8, m_name_23898);
-            LoadSounds(m_snd_238E8);
+            payloadLength = payloadCursor.words[0];
+            payloadCursor.words += 1;
+            memcpy(m_soundName, payloadCursor.bytes, payloadLength);
+            payloadCursor.bytes += payloadLength;
+            strcpy(m_soundFileName, m_soundName);
+            LoadSounds(m_soundFileName);
 
-            int pos = (int)strlen(m_path_23828) + 1;
+            int separatorIndex = (int)strlen(m_actionsPath) + 1;
             do
-                --pos;
-            while (pos >= 0 && m_path_23828[pos] != '\\');
-            char *fname = &m_path_23828[pos + 1];
+                --separatorIndex;
+            while (separatorIndex >= 0 && m_actionsPath[separatorIndex] != '\\');
+            char *fileName = &m_actionsPath[separatorIndex + 1];
 
-            m_23878 = (dword)-1;
-            if (!_strcmpi(fname, "devka1.idf") || !_strcmpi(fname, "devka2.idf") || !_strcmpi(fname, "devka3.idf"))
-                m_23878 = 1;
-            if (!_strcmpi(fname, "citizen1.idf") || !_strcmpi(fname, "citizen2.idf") || !_strcmpi(fname, "citizen3.idf")
-                || !_strcmpi(fname, "citizen4.idf") || !_strcmpi(fname, "doc.idf"))
-                m_23878 = 0;
-            if (!_strcmpi(fname, "chicken.idf"))
-                m_23878 = 3;
+            m_voiceType = (dword)-1;
+            if (!_strcmpi(fileName, "devka1.idf") || !_strcmpi(fileName, "devka2.idf")
+                || !_strcmpi(fileName, "devka3.idf"))
+                m_voiceType = 1;
+            if (!_strcmpi(fileName, "citizen1.idf") || !_strcmpi(fileName, "citizen2.idf")
+                || !_strcmpi(fileName, "citizen3.idf") || !_strcmpi(fileName, "citizen4.idf")
+                || !_strcmpi(fileName, "doc.idf"))
+                m_voiceType = 0;
+            if (!_strcmpi(fileName, "chicken.idf"))
+                m_voiceType = 3;
 
             m_modelId = m_api->v35("model", 2, 0);
             m_model = (ZOMBI_ENTITY_OBJ *)m_api->v40(m_modelId);
             if (m_model)
             {
-                m_api->v08(m_model->m_16);
-                m_22460 = m_api->v06(1, m_buf_22E60);
-                m_model->m_16 = m_22460;
+                m_api->v08(m_model->m_handle);
+                m_modelHandle = m_api->v06(1, m_modelFileName);
+                m_model->m_handle = m_modelHandle;
                 m_model->m_flags = 0x813;
-                m_model->m_134 = (float)m_service2->v19(m_model->m_16, m_model->m_11C, m_model->m_110);
-                m_model->m_128[0] = 0.0f;
-                m_model->m_128[1] = 0.0f;
-                m_model->m_128[2] = 0.0f;
+                m_model->unk_134 = (float)m_meshService->v19(m_model->m_handle, m_model->unk_11C, m_model->unk_110);
+                m_model->unk_128[0] = 0.0f;
+                m_model->unk_128[1] = 0.0f;
+                m_model->unk_128[2] = 0.0f;
                 m_model->x = 0.0f;
                 m_model->y = 0.0f;
                 m_model->z = 4.0f;
             }
 
-            if (!_strcmpi(m_buf_22E60 + strlen(m_buf_22E60) - 7, "_fk.cff"))
+            if (!_strcmpi(m_modelFileName + strlen(m_modelFileName) - 7, "_fk.cff"))
             {
-                dword id = m_api->v35("fakel2", 2, 0);
-                if ((int)id >= 0)
-                    m_api->v46(0x0E, id, (dword)-1, "l", m_modelId);
+                dword fakel2Id = m_api->v35("fakel2", 2, 0);
+                if ((int)fakel2Id >= 0)
+                    m_api->v46(0x0E, fakel2Id, (dword)-1, "l", m_modelId);
             }
 
-            dword count = (dword)m_service2->v20(m_model->m_16);
+            dword segmentCount = (dword)m_meshService->v20(m_model->m_handle);
             m_sab1Count = 0;
             m_sab2Count = 0;
-            for (int n = 0; n < (int)count; ++n)
+            for (int segmentIndex = 0; segmentIndex < (int)segmentCount; ++segmentIndex)
             {
-                ZOMBI_SEGMENT *seg = (ZOMBI_SEGMENT *)m_service2->v21(&m_2248C, &m_22490, m_model->m_16, (dword)n);
-                memcpy(m_buf_22E60, seg->m_name, 4);
-                m_22E1C = (dword)seg;
-                m_buf_22E60[4] = 0;
-                if (strcmp(m_buf_22E60, "sab1") == 0)
-                    m_sab1[m_sab1Count++] = seg;
-                if (strcmp(m_buf_22E60, "sab2") == 0)
-                    m_sab2[m_sab2Count++] = (ZOMBI_SEGMENT *)m_22E1C;
+                ZOMBI_SEGMENT *segment = (ZOMBI_SEGMENT *)m_meshService->v21(&m_segmentPoints, &m_segmentOther,
+                                                                             m_model->m_handle, (dword)segmentIndex);
+                memcpy(m_modelFileName, segment->m_name, 4);
+                m_segmentPtr = (dword)segment;
+                m_modelFileName[4] = 0;
+                if (strcmp(m_modelFileName, "sab1") == 0)
+                    m_sab1[m_sab1Count++] = segment;
+                if (strcmp(m_modelFileName, "sab2") == 0)
+                    m_sab2[m_sab2Count++] = (ZOMBI_SEGMENT *)m_segmentPtr;
             }
 
-            m_22D40 = m_22460;
-            m_service2->v23(m_22460, 0.0f);
+            m_animationHandle = m_modelHandle;
+            m_meshService->v23(m_modelHandle, 0.0f);
 
-            m_22D24 = cur.words[0];
-            cur.words += 1;
-            m_22D48 = cur.words[0];
-            cur.words += 1;
-            m_model->x = m_22D48f;
-            m_22D48 = cur.words[0];
-            cur.words += 1;
-            m_model->y = m_22D48f;
-            m_22D48 = cur.words[0];
-            cur.words += 1;
-            m_model->z = m_22D48f;
-            m_22D48 = cur.words[0];
-            cur.words += 1;
-            m_model->angle = m_22D48f;
+            m_collisionTargetId = payloadCursor.words[0];
+            payloadCursor.words += 1;
+            m_payloadWord = payloadCursor.words[0];
+            payloadCursor.words += 1;
+            m_model->x = m_payloadFloat;
+            m_payloadWord = payloadCursor.words[0];
+            payloadCursor.words += 1;
+            m_model->y = m_payloadFloat;
+            m_payloadWord = payloadCursor.words[0];
+            payloadCursor.words += 1;
+            m_model->z = m_payloadFloat;
+            m_payloadWord = payloadCursor.words[0];
+            payloadCursor.words += 1;
+            m_model->angle = m_payloadFloat;
             m_value[4] = m_model->angle;
-            m_22D84 = cur.words[0];
-            m_7C = cur.words[0];
-            cur.words += 1;
-            m_23890 = cur.words[0];
-            cur.words += 1;
+            m_scriptMode = payloadCursor.words[0];
+            unk_7C = payloadCursor.words[0];
+            payloadCursor.words += 1;
+            m_entityMode = payloadCursor.words[0];
+            payloadCursor.words += 1;
 
             m_value[0] = m_model->x;
             m_value[1] = m_model->y;
             m_value[2] = m_model->z;
 
-            m_22D6F = 0;
+            m_canMove = 0;
             do
             {
-                m_points[(signed char)m_22D6F].x = m_value[0];
-                m_points[(signed char)m_22D6F].z = m_value[2];
-                ++m_22D6F;
-            } while ((signed char)m_22D6F < 15);
+                m_points[(signed char)m_canMove].x = m_value[0];
+                m_points[(signed char)m_canMove].z = m_value[2];
+                ++m_canMove;
+            } while ((signed char)m_canMove < 15);
 
-            m_service2->v23(m_22460, 1.0f);
+            m_meshService->v23(m_modelHandle, 1.0f);
             SetRingActions(1, -1, -1, -1);
 
-            m_22D6F = 1;
-            m_22E20 = 1;
+            m_canMove = 1;
+            m_modelReady = 1;
             m_frame = 0.0f;
             m_actionEnd = 0;
 
-            m_api->v46(0x0E, m_api->v35("shadow", 4, 0), m_id, "ll", m_modelId, m_22D24);
-            m_22458 = 0;
+            m_api->v46(0x0E, m_api->v35("shadow", 4, 0), m_id, "ll", m_modelId, m_collisionTargetId);
+            m_accumulatedTime = 0;
             return 1;
         }
 
         case 0x0BD2:
-            m_model->x = m_158;
-            m_model->z = m_15C;
-            m_23808 = m_164;
-            m_model->angle = m_160;
+            m_model->x = m_cachedX;
+            m_model->z = m_cachedZ;
+            m_pathPointIndex = m_cachedPathPoint;
+            m_model->angle = m_cachedAngle;
             return 1;
 
         case 0x2381:
         {
-            ZOMBI_VALUE v1;
-            ZOMBI_VALUE v2;
-            v1.w = message->reserved;
-            v2.w = message->argument;
-            AddTrajectoryPoint(v1.f, v2.f);
+            ZOMBI_VALUE pointXValue;
+            ZOMBI_VALUE pointZValue;
+            pointXValue.w = message->reserved;
+            pointZValue.w = message->argument;
+            AddTrajectoryPoint(pointXValue.f, pointZValue.f);
             return 1;
         }
 
         case 0x2396:
-            m_23880 = 1;
+            unk_23880 = 1;
             return 1;
 
         case 0x2397:
-            if (m_23890 == 0x0B)
+            if (m_entityMode == 0x0B)
                 return 1;
-            if (m_22D84 == 0)
+            if (m_scriptMode == 0)
             {
-                m_23818 = 1;
-                m_2381C = 0;
+                m_hasPointTarget = 1;
+                m_talking = 0;
             }
-            m_2381C = 0;
-            m_23880 = 1;
+            m_talking = 0;
+            unk_23880 = 1;
             return 1;
 
         case 3:
