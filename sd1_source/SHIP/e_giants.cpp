@@ -1210,7 +1210,7 @@ dword SHIP::ProcessMessage(BYTE *pData)
                 if ((float)player->m_ship.m_crewMax * 0.1f < (float)player->m_ship.m_crewCur)
                 {
                     if (ownerPlayer)
-                        ownerPlayer->AdvanceTimeFor((int)((float)factor * damageScale * 0.5f), player, 2);
+                        ownerPlayer->UpdateExperienceFor((int)((float)factor * damageScale * 0.5f), player, 2);
                     player->ApplyDamage((int)((float)factor * statFactor * damageScale * 0.25f), 2);
                 }
                 return 0;
@@ -1252,7 +1252,7 @@ dword SHIP::ProcessMessage(BYTE *pData)
                 {
                     if (oldHull <= 0 || player->m_ship.m_hullCur != 0)
                     {
-                        ownerPlayer->AdvanceTimeFor((int)(damage * 0.5f), player, 2);
+                        ownerPlayer->UpdateExperienceFor((int)(damage * 0.5f), player, 2);
                     }
                     else
                     {
@@ -1268,7 +1268,7 @@ dword SHIP::ProcessMessage(BYTE *pData)
                                                     strlen(m_formatBuffer) + 1, m_formatBuffer);
                             }
                         }
-                        ownerPlayer->AdvanceTimeFor(2 * player->m_ship.m_hullMax, player, 2);
+                        ownerPlayer->UpdateExperienceFor(2 * player->m_ship.m_hullMax, player, 2);
                     }
                 }
             }
@@ -1538,7 +1538,7 @@ dword SHIP::ProcessMessage(BYTE *pData)
             if ((m_player->m_unk_4B0[1] & 3) != 0)
                 crewStat += 4.0f;
 
-            float crewFactor = (float)m_player->m_profile.m_monthCount * 0.3f + crewStat * 0.7f;
+            float crewFactor = (float)m_player->m_profile.m_rankNum * 0.3f + crewStat * 0.7f;
             float divisor = (crewFactor - 1.0f) * 0.02173913f + 0.8f;
             m_baseSpeedDrag = m_state.m_forwardDrag / divisor;
             m_baseSecondaryDrag = m_state.m_secondaryDrag / divisor;
