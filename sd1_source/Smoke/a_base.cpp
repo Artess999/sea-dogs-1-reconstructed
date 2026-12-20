@@ -44,7 +44,7 @@ dword SMOKE_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword SMOKE_BASE::Realize(dword delta, dword viewIndex)
+long SMOKE_BASE::Realize(dword delta, long viewIndex)
 {
     return 1;
 }

@@ -61,7 +61,7 @@ dword TARGET::ProcessMessage(dword msg, dword wParam, dword lParam)
     return 1;
 }
 
-dword TARGET::Realize(dword delta, dword viewIndex)
+long TARGET::Realize(dword delta, long viewIndex)
 {
     int glassLevel = 0;
 

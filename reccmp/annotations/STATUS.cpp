@@ -2350,7 +2350,7 @@ char g_crewAmountEmptyText[4];
 // ?Execute@STATUS@@UAEKK@Z
 
 // FUNCTION: STATUS 0x10005000 SYMBOL
-// ?Realize@STATUS@@UAEKKK@Z
+// ?Realize@STATUS@@UAEJKJ@Z
 
 // FUNCTION: STATUS 0x100050f0 SYMBOL
 // ?ProcessMessage@STATUS@@UAEKPAE@Z

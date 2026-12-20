@@ -143,7 +143,7 @@ public:
 
     virtual dword Init(void *api);
     virtual dword Execute(dword delta);
-    virtual dword Realize(dword delta, dword viewIndex);
+    virtual long Realize(dword delta, long viewIndex);
     virtual dword ProcessMessage(LPBYTE pData);
     virtual dword SetValue(dword index, float value);
     virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
@@ -331,7 +331,7 @@ public:
 
     virtual dword Init(void *api);
     virtual dword Execute(dword delta);
-    virtual dword Realize(dword delta, dword viewIndex);
+    virtual long Realize(dword delta, long viewIndex);
     virtual dword ProcessMessage(dword msg, dword wParam, dword lParam);
     virtual dword ProcessMessage(LPBYTE pData);
     virtual ~TARGET();

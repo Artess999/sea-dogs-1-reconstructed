@@ -98,7 +98,7 @@ dword WATER_TRAIL::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-dword WATER_TRAIL::Realize(dword delta, dword viewIndex)
+long WATER_TRAIL::Realize(dword delta, long viewIndex)
 {
     if (!emitterEntity)
         return 0;

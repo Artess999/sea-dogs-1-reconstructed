@@ -46,7 +46,7 @@ dword FAKELS_GROUP_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword FAKELS_GROUP_BASE::Realize(dword, dword)
+long FAKELS_GROUP_BASE::Realize(dword, long)
 {
     return 1;
 }
@@ -247,7 +247,7 @@ dword FAKELS_GROUP::Execute(dword delta)
     return 1;
 }
 
-dword FAKELS_GROUP::Realize(dword, dword)
+long FAKELS_GROUP::Realize(dword, long)
 {
 
     if (!m_alive)

@@ -79,7 +79,7 @@ dword MARKER::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-dword MARKER::Realize(dword deltaMs, dword mode)
+long MARKER::Realize(dword deltaMs, long mode)
 {
     if (mode != 0)
         return 0;

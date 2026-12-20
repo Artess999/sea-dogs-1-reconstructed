@@ -279,7 +279,7 @@ dword TACTICLOGIC::Execute(dword delta)
     return 1;
 }
 
-dword TACTICLOGIC::Realize(dword, dword)
+long TACTICLOGIC::Realize(dword, long)
 {
     return 0;
 }

@@ -48,7 +48,7 @@ dword MAKE_LIGHT_BASE::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-dword MAKE_LIGHT_BASE::Realize(dword, dword)
+long MAKE_LIGHT_BASE::Realize(dword, long)
 {
     return 1;
 }

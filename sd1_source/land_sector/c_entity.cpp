@@ -335,7 +335,7 @@ dword LAND_SECTOR::Execute(dword DeltaTime)
     }
 }
 
-dword LAND_SECTOR::Realize(dword, dword)
+long LAND_SECTOR::Realize(dword, long)
 {
     return 0;
 }

@@ -340,7 +340,7 @@ dword MAP::Execute(dword delta)
     return 1;
 }
 
-dword MAP::Realize(dword, dword)
+long MAP::Realize(dword, long)
 {
     POINT pt;
     MapGetCursor(&pt);

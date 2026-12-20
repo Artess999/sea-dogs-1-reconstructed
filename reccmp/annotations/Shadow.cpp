@@ -9,7 +9,7 @@
 // FUNCTION: Shadow 0x10001030 SYMBOL
 // ?ProcessMessage@Entity@@UAEKKKK@Z
 // FUNCTION: Shadow 0x10001040 SYMBOL
-// ?Realize@Entity@@UAEKKK@Z
+// ?Realize@Entity@@UAEJKJ@Z
 // FUNCTION: Shadow 0x10001050 SYMBOL
 // ?Init@Entity@@UAEKPAX@Z
 // FUNCTION: Shadow 0x10001060 SYMBOL
@@ -21,7 +21,7 @@
 // FUNCTION: Shadow 0x10001160 SYMBOL
 // ?ProcessMessage@SHADOW@@UAEKPAE@Z
 // FUNCTION: Shadow 0x100011c0 SYMBOL
-// ?Realize@SHADOW@@UAEKKK@Z
+// ?Realize@SHADOW@@UAEJKJ@Z
 // FUNCTION: Shadow 0x100014b0 SYMBOL
 // ?Execute@SHADOW@@UAEKK@Z
 

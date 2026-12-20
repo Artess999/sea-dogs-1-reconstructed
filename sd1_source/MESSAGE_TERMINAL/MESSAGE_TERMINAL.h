@@ -72,7 +72,7 @@ public:
 
     virtual dword Init(void *_API);
     virtual dword Execute(dword delta);
-    virtual dword Realize(dword DeltaTime, dword viewport_code);
+    virtual long Realize(dword DeltaTime, long viewport_code);
     virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam);
     virtual dword ProcessMessage(LPBYTE pMData);
 

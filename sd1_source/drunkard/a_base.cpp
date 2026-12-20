@@ -44,7 +44,7 @@ dword DRUNKARD_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword DRUNKARD_BASE::Realize(dword, dword)
+long DRUNKARD_BASE::Realize(dword, long)
 {
     return 1;
 }

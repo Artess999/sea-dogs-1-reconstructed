@@ -192,7 +192,7 @@ dword DAMAGE::Execute(dword DeltaTime)
     }
 }
 
-dword DAMAGE::Realize(dword DeltaTime, dword vp_ind)
+long DAMAGE::Realize(dword DeltaTime, long vp_ind)
 {
     try
     {

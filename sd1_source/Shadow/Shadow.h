@@ -56,7 +56,7 @@ public:
 
     virtual dword Init(void *api);
     virtual dword Execute(dword delta);
-    virtual dword Realize(dword, dword viewContext);
+    virtual long Realize(dword, long viewContext);
     virtual dword ProcessMessage(LPBYTE pData);
 
     dword unk_04;              // +0x004

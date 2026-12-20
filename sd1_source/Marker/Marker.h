@@ -20,7 +20,7 @@ public:
 
     virtual dword Init(void *api);
     virtual dword Execute(dword delta);
-    virtual dword Realize(dword deltaMs, dword mode);
+    virtual long Realize(dword deltaMs, long mode);
     virtual dword ProcessMessage(LPBYTE pData);
 
     dword unk_04;                  // +0x004

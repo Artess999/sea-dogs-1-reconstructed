@@ -15,7 +15,7 @@
 // FUNCTION: Lightning 0x10001080 SYMBOL
 // ?Init@Entity@@UAEKPAX@Z
 // FUNCTION: Lightning 0x10001090 SYMBOL
-// ?Realize@Entity@@UAEKKK@Z
+// ?Realize@Entity@@UAEJKJ@Z
 // FUNCTION: Lightning 0x100010a0 SYMBOL
 // ?ProcessMessage@Entity@@UAEKKKK@Z
 // FUNCTION: Lightning 0x100010b0 SYMBOL
@@ -27,7 +27,7 @@
 // FUNCTION: Lightning 0x10001120 SYMBOL
 // ?SetValue@LIGHTNING_BASE@@UAEKKM@Z
 // FUNCTION: Lightning 0x10001140 SYMBOL
-// ?Realize@LIGHTNING_BASE@@UAEKKK@Z
+// ?Realize@LIGHTNING_BASE@@UAEJKJ@Z
 // FUNCTION: Lightning 0x10001150 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@XZ
 // FUNCTION: Lightning 0x10001180 SYMBOL
@@ -39,7 +39,7 @@
 // FUNCTION: Lightning 0x10001320 SYMBOL
 // ?Execute@LIGHTNING@@UAEKK@Z
 // FUNCTION: Lightning 0x10001400 SYMBOL
-// ?Realize@LIGHTNING@@UAEKKK@Z
+// ?Realize@LIGHTNING@@UAEJKJ@Z
 // FUNCTION: Lightning 0x10001660 SYMBOL
 // ?GenerateStrike@LIGHTNING@@QAEXXZ
 // FUNCTION: Lightning 0x100019e0 SYMBOL

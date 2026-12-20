@@ -246,7 +246,7 @@ fail:
     return 0;
 }
 
-dword COORDINATOR::Realize(dword, dword)
+long COORDINATOR::Realize(dword, long)
 {
     return 0;
 }

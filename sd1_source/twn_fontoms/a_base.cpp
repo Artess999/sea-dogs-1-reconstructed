@@ -23,7 +23,7 @@ dword TWN_FONTOMS_BASE::Execute(dword delta)
     return 0;
 }
 
-dword TWN_FONTOMS_BASE::Realize(dword, dword)
+long TWN_FONTOMS_BASE::Realize(dword, long)
 {
     return 1;
 }

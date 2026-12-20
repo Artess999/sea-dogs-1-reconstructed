@@ -107,7 +107,7 @@ dword FISH::Execute(dword delta)
     return 0;
 }
 
-dword FISH::Realize(dword, dword)
+long FISH::Realize(dword, long)
 {
 
     if (!m_schoolActive || m_handle == -1)

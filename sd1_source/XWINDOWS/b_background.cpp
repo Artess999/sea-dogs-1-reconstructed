@@ -192,7 +192,7 @@ void WS_BACKGROUND::DrawFrame()
     }
 }
 
-dword WS_BACKGROUND::Realize(dword a, dword b)
+long WS_BACKGROUND::Realize(dword a, long b)
 {
 
     if (m_enabled)

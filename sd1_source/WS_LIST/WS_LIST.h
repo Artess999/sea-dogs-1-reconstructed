@@ -28,7 +28,7 @@ public:
     }
 
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta, dword b);
+    virtual long Realize(dword delta, long b);
     virtual dword ProcessMessage(dword msg, dword wparam, dword lparam);
     virtual dword ProcessMessage(LPBYTE pData);
 

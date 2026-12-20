@@ -16,7 +16,7 @@ class MODULE_LOADER : public Entity
 public:
     virtual dword Init(void *api);
     virtual dword Execute(dword delta);
-    virtual dword Realize(dword, dword);
+    virtual long Realize(dword, long);
     virtual dword ProcessMessage(dword, dword, dword);
     virtual dword ProcessMessage(LPBYTE pData);
 

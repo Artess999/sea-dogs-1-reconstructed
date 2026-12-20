@@ -126,7 +126,7 @@ dword XWINDOWS::ProcessMessage(LPBYTE pData)
     }
 }
 
-dword XWINDOWS::Realize(dword a, dword b)
+long XWINDOWS::Realize(dword a, long b)
 {
     for (int i = 0; i < m_count; ++i)
         m_items[i]->Realize(a, b);

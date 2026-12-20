@@ -52,7 +52,7 @@ dword BLOOD::Execute(dword delta)
     return 0;
 }
 
-dword BLOOD::Realize(dword delta, dword)
+long BLOOD::Realize(dword delta, long)
 {
 
     for (dword itemIndex = 0; itemIndex < m_count; ++itemIndex)

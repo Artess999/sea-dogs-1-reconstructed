@@ -128,7 +128,7 @@ dword TOOLS_LAUNCHER::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-dword TOOLS_LAUNCHER::Realize(dword, dword)
+long TOOLS_LAUNCHER::Realize(dword, long)
 {
     return 0;
 }

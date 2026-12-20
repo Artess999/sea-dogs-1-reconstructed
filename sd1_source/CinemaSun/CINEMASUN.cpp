@@ -73,7 +73,7 @@ dword CINEMASUN::ProcessMessage(dword, dword, dword)
     return 1;
 }
 
-dword CINEMASUN::Realize(dword, dword)
+long CINEMASUN::Realize(dword, long)
 {
 
     if (!m_active)

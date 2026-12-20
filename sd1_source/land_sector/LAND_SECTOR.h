@@ -168,7 +168,7 @@ public:
     virtual dword Init(void *_API);
     virtual dword f2(dword apiValue);
     virtual dword Execute(dword DeltaTime);
-    virtual dword Realize(dword a, dword b);
+    virtual long Realize(dword a, long b);
     virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam);
     virtual dword ProcessMessage(LPBYTE pData);
 

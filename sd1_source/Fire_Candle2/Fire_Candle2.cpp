@@ -46,7 +46,7 @@ dword FIRE_CANDLE2_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword FIRE_CANDLE2_BASE::Realize(dword, dword)
+long FIRE_CANDLE2_BASE::Realize(dword, long)
 {
     return 1;
 }
@@ -199,7 +199,7 @@ dword FIRE_CANDLE2::Execute(dword delta)
     return 1;
 }
 
-dword FIRE_CANDLE2::Realize(dword delta, dword)
+long FIRE_CANDLE2::Realize(dword delta, long)
 {
     long particleIndex;
 

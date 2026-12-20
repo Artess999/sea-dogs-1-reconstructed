@@ -318,7 +318,7 @@ dword ABORDAGE_LOADER::Execute(dword)
     return 1;
 }
 
-dword ABORDAGE_LOADER::Realize(dword, dword eventId)
+long ABORDAGE_LOADER::Realize(dword, long eventId)
 {
 
     if (m_world.api->GetCameraSlotByIndex(eventId) != 0)

@@ -33,7 +33,7 @@
 // FUNCTION: sea_sector 0x100015b0 SYMBOL
 // ?ProcessMessage@SEA_SECTOR@@UAEKPAE@Z
 // FUNCTION: sea_sector 0x100019c0 SYMBOL
-// ?Realize@SEA_SECTOR@@UAEKKK@Z
+// ?Realize@SEA_SECTOR@@UAEJKJ@Z
 
 // LIBRARY: sea_sector 0x100019d0 SYMBOL
 // ??3@YAXPAX@Z

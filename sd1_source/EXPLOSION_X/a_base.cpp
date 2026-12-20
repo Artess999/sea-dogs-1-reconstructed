@@ -44,7 +44,7 @@ dword EXPLOSION_X_BASE::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-dword EXPLOSION_X_BASE::Realize(dword, dword)
+long EXPLOSION_X_BASE::Realize(dword, long)
 {
     return 1;
 }

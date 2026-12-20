@@ -231,7 +231,7 @@ dword INTRODUCTION::Execute(dword delta)
     return 1;
 }
 
-dword INTRODUCTION::Realize(dword delta, dword viewIndex)
+long INTRODUCTION::Realize(dword delta, long viewIndex)
 {
     if (m_api->GetCameraSlotByIndex(viewIndex))
         return 0;

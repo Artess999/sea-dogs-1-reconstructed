@@ -19,7 +19,7 @@
 // FUNCTION: shelf 0x10001280 SYMBOL
 // ?Init@Entity@@UAEKPAX@Z
 // FUNCTION: shelf 0x10001290 SYMBOL
-// ?Realize@Entity@@UAEKKK@Z
+// ?Realize@Entity@@UAEJKJ@Z
 // FUNCTION: shelf 0x100012a0 SYMBOL
 // ?Execute@Entity@@UAEKK@Z
 // FUNCTION: shelf 0x100012b0 SYMBOL
@@ -27,7 +27,7 @@
 // FUNCTION: shelf 0x100012d0
 // $E2
 // FUNCTION: shelf 0x10001310 SYMBOL
-// ?Realize@SHELF@@UAEKKK@Z
+// ?Realize@SHELF@@UAEJKJ@Z
 // FUNCTION: shelf 0x10001f80 SYMBOL
 // ?ProcessMessage@SHELF@@UAEKPAE@Z
 // FUNCTION: shelf 0x10001fd0

@@ -166,7 +166,7 @@ void ADDRESS_MAKER::UpdateAddress()
     (VAPI_SEND_COMMAND_OF(m_api))(m_api, 0x0C, 0, m_id, 0);
 }
 
-dword ADDRESS_MAKER::Realize(dword, dword)
+long ADDRESS_MAKER::Realize(dword, long)
 {
     return 0;
 }

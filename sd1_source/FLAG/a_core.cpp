@@ -45,7 +45,7 @@ dword FLAG_BASE::Execute(dword delta)
     return 0;
 }
 
-dword FLAG_BASE::Realize(dword, dword)
+long FLAG_BASE::Realize(dword, long)
 {
     return 1;
 }
@@ -298,7 +298,7 @@ void FLAG::RebuildMesh()
 
 // Virtual f4 (0x10001800): accumulates delta, renders once the interval
 // threshold is exceeded, and sets the two render states.
-dword FLAG::Realize(dword deltaTime, dword viewIndex)
+long FLAG::Realize(dword deltaTime, long viewIndex)
 {
     if (m_stopped)
         return 0;

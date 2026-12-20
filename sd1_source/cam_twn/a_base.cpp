@@ -44,7 +44,7 @@ dword CAM_TWN_BASE::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-dword CAM_TWN_BASE::Realize(dword, dword)
+long CAM_TWN_BASE::Realize(dword, long)
 {
     return 1;
 }

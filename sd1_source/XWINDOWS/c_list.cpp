@@ -206,7 +206,7 @@ void WS_LIST::Draw()
     }
 }
 
-dword WS_LIST::Realize(dword delta, dword b)
+long WS_LIST::Realize(dword delta, long b)
 {
 
     if (!m_enabled)

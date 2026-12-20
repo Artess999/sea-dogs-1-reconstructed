@@ -102,7 +102,7 @@ dword SHADER::Execute(dword delta)
 // level, written into every face's colour, the alpha is pushed to the material
 // and the same texture is drawn over the two halves of the screen. When the
 // fade has run its course the engine gets event 12 and the veil stops drawing.
-dword SHADER::Realize(dword frameDelta, dword)
+long SHADER::Realize(dword frameDelta, long)
 {
 
     if (m_currentFrame < m_endFrame)

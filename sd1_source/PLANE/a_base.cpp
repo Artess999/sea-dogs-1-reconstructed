@@ -22,7 +22,7 @@ dword PLANE_BASE::Execute(dword delta)
     return 0;
 }
 
-dword PLANE_BASE::Realize(dword, dword)
+long PLANE_BASE::Realize(dword, long)
 {
     return 1;
 }

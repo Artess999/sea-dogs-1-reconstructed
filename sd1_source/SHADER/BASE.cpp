@@ -49,7 +49,7 @@ dword SHADER_BASE::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-dword SHADER_BASE::Realize(dword, dword)
+long SHADER_BASE::Realize(dword, long)
 {
     return 1;
 }

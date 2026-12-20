@@ -5,7 +5,7 @@
 // FUNCTION: tacticlogic 0x10001000 SYMBOL
 // ?ProcessMessage@Entity@@UAEKPAE@Z
 // FUNCTION: tacticlogic 0x10001010 SYMBOL
-// ?Realize@Entity@@UAEKKK@Z
+// ?Realize@Entity@@UAEJKJ@Z
 // FUNCTION: tacticlogic 0x10001020 SYMBOL
 // ?Init@Entity@@UAEKPAX@Z
 // FUNCTION: tacticlogic 0x10001030 SYMBOL
@@ -71,7 +71,7 @@
 // FUNCTION: tacticlogic 0x10002790 SYMBOL
 // ?ProcessMessage@TACTICLOGIC@@UAEKPAE@Z
 // FUNCTION: tacticlogic 0x10002870 SYMBOL
-// ?Realize@TACTICLOGIC@@UAEKKK@Z
+// ?Realize@TACTICLOGIC@@UAEJKJ@Z
 // FUNCTION: tacticlogic 0x10002880 SYMBOL
 // ?StartBattle@TACTICLOGIC@@QAEHPBDPAD@Z
 // FUNCTION: tacticlogic 0x10002c30 SYMBOL

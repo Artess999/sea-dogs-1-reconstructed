@@ -12,8 +12,11 @@
 // Slot 0 is the scalar deleting destructor: a virtual destructor puts exactly one
 // entry there in VC6 (the vector deleting destructor folds into it), which is the
 // reference's `mov [esi], <table>; test al, 1; call ??3; ret 4` body. The
-// reference bodies show the return widths: dword returns, and the argument counts
-// of the ret 4/8/0C stubs.
+// reference bodies show the argument counts of the ret 4/8/0C stubs; the
+// reference signature strings spell Realize's return and second parameter as
+// `long` (DAMAGE: `long DAMAGE::Realize(DWORD DeltaTime, long vp_ind)`), so
+// that slot's mangled name is ...UAEJKJ@Z while the other dword-returning
+// slots keep the ...K... mangling.
 class Entity
 {
 public:
@@ -42,7 +45,7 @@ public:
         return 0;
     }
 
-    virtual dword Realize(dword DeltaTime, dword viewportCode)
+    virtual long Realize(dword DeltaTime, long viewportCode)
     {
         return 0;
     }

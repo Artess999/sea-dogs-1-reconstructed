@@ -68,7 +68,7 @@ public:
     virtual dword Init(API_BASE_CON *service);    // +0x04
     virtual dword f2(dword value);                // +0x08
     virtual dword Execute(dword DeltaTime);       // +0x0C
-    virtual dword Realize(dword DeltaTime, dword viewportCode);  // +0x10
+    virtual long Realize(dword DeltaTime, long viewportCode);  // +0x10
     // VC6 emits overloaded virtuals in reverse declaration order: slot 5
     // (+0x14) is ProcessMessage(DWORD,DWORD,DWORD), slot 6 (+0x18) is LPBYTE.
     virtual dword ProcessMessage(LPBYTE pData);                            // +0x18

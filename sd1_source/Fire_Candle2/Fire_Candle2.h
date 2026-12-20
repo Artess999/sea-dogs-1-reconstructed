@@ -73,7 +73,7 @@ public:
     FIRE_CANDLE2_BASE();
     virtual dword Init(void *api);
     virtual dword Execute(dword delta);
-    virtual dword Realize(dword, dword);
+    virtual long Realize(dword, long);
     virtual dword ProcessMessage(LPBYTE pData);
     virtual dword SetValue(dword index, float value);
     virtual dword SetAllValues(dword posX, dword posY, dword posZ, dword dirX, dword dirY, dword dirZ);
@@ -110,7 +110,7 @@ public:
     virtual ~FIRE_CANDLE2();
     virtual dword Init(void *api);
     virtual dword Execute(dword delta);
-    virtual dword Realize(dword delta, dword);
+    virtual long Realize(dword delta, long);
     virtual dword ProcessMessage(LPBYTE pData);
 
     VAPI *m_api;                     // +0x158

@@ -44,7 +44,7 @@ dword LIGHTNING_BASE::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-dword LIGHTNING_BASE::Realize(dword, dword)
+long LIGHTNING_BASE::Realize(dword, long)
 {
     return 1;
 }

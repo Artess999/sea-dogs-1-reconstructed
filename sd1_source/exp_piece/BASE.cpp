@@ -44,7 +44,7 @@ dword EXP_PIECE_BASE::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-dword EXP_PIECE_BASE::Realize(dword, dword)
+long EXP_PIECE_BASE::Realize(dword, long)
 {
     return 1;
 }

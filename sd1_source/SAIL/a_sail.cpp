@@ -108,7 +108,7 @@ dword SAIL_BASE::Execute(dword delta)
     return 0;
 }
 
-dword SAIL_BASE::Realize(dword delta, dword viewIndex)
+long SAIL_BASE::Realize(dword delta, long viewIndex)
 {
     return 1;
 }
@@ -625,7 +625,7 @@ dword SAIL::ProcessMessage(LPBYTE pData)
 // SAIL::f4
 // ---------------------------------------------------------------------------
 
-dword SAIL::Realize(dword delta, dword viewIndex)
+long SAIL::Realize(dword delta, long viewIndex)
 {
     int viewportId = (int)m_api->GetCameraSlotByIndex(viewIndex);
     if (m_cloth)

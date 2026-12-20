@@ -14,7 +14,7 @@
 // FUNCTION: twn_fontoms 0x10001080 SYMBOL
 // ?Init@Entity@@UAEKPAX@Z
 // FUNCTION: twn_fontoms 0x10001090 SYMBOL
-// ?Realize@Entity@@UAEKKK@Z
+// ?Realize@Entity@@UAEJKJ@Z
 // FUNCTION: twn_fontoms 0x100010a0 SYMBOL
 // ?ProcessMessage@Entity@@UAEKKKK@Z
 // FUNCTION: twn_fontoms 0x100010b0 SYMBOL
@@ -26,7 +26,7 @@
 // FUNCTION: twn_fontoms 0x10001120 SYMBOL
 // ?SetValue@TWN_FONTOMS_BASE@@UAEKKM@Z
 // FUNCTION: twn_fontoms 0x10001140 SYMBOL
-// ?Realize@TWN_FONTOMS_BASE@@UAEKKK@Z
+// ?Realize@TWN_FONTOMS_BASE@@UAEJKJ@Z
 // FUNCTION: twn_fontoms 0x10001150 SYMBOL
 // ??0TWN_IDF@@QAE@XZ
 // FUNCTION: twn_fontoms 0x100011a0 SYMBOL

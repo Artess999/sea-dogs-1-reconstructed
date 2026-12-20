@@ -49,7 +49,7 @@ dword FIRE1_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword FIRE1_BASE::Realize(dword, dword)
+long FIRE1_BASE::Realize(dword, long)
 {
     return 1;
 }
@@ -88,7 +88,7 @@ dword FIRE1::Init(void *api)
     return 1;
 }
 
-dword FIRE1::Realize(dword delta, dword)
+long FIRE1::Realize(dword delta, long)
 {
 
     if (!m_ready)

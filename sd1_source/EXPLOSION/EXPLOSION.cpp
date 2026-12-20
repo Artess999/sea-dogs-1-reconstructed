@@ -95,7 +95,7 @@ dword EXPLOSION::Init(void *api)
     return 1;
 }
 
-dword EXPLOSION::Realize(dword, dword)
+long EXPLOSION::Realize(dword, long)
 {
     long particleIndex;
 

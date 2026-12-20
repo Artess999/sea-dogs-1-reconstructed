@@ -495,7 +495,7 @@ dword SKIP_TIME::Execute(dword)
     return 1;
 }
 
-dword SKIP_TIME::Realize(dword, dword eventId)
+long SKIP_TIME::Realize(dword, long eventId)
 {
 
     if (m_world.api->GetCameraSlotByIndex(eventId) != 0)

@@ -103,7 +103,7 @@ dword SPYGLASS::Init(void *api)
     return 1;
 }
 
-dword SPYGLASS::Realize(dword, dword viewIndex)
+long SPYGLASS::Realize(dword, long viewIndex)
 {
 
     if (!m_active)

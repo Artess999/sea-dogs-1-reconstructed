@@ -170,7 +170,7 @@ dword DIALOG_EDITOR::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-dword DIALOG_EDITOR::Realize(dword, dword)
+long DIALOG_EDITOR::Realize(dword, long)
 {
     return 0;
 }

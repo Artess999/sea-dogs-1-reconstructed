@@ -46,7 +46,7 @@ dword FAKEL_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword FAKEL_BASE::Realize(dword, dword)
+long FAKEL_BASE::Realize(dword, long)
 {
     return 1;
 }
@@ -85,7 +85,7 @@ dword FAKEL::Init(void *api)
     return 1;
 }
 
-dword FAKEL::Realize(dword, dword)
+long FAKEL::Realize(dword, long)
 {
 
     if (!m_active)

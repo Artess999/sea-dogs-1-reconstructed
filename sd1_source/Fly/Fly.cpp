@@ -46,7 +46,7 @@ dword FLY_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword FLY_BASE::Realize(dword, dword)
+long FLY_BASE::Realize(dword, long)
 {
     return 1;
 }
@@ -85,7 +85,7 @@ dword FLY::Init(void *api)
     return 1;
 }
 
-dword FLY::Realize(dword, dword)
+long FLY::Realize(dword, long)
 {
 
     if (!m_count || !m_drawAllowed)

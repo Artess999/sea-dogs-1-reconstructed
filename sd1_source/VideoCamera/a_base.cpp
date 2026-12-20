@@ -27,7 +27,7 @@ dword VIDEO_BASE::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-dword VIDEO_BASE::Realize(dword, dword)
+long VIDEO_BASE::Realize(dword, long)
 {
     return 1;
 }

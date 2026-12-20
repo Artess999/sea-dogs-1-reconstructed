@@ -55,7 +55,7 @@ dword NSEA_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword NSEA_BASE::Realize(dword, dword)
+long NSEA_BASE::Realize(dword, long)
 {
     return 1;
 }

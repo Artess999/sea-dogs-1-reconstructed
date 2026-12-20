@@ -48,7 +48,7 @@ dword SPYGLASS_BASE::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-dword SPYGLASS_BASE::Realize(dword, dword)
+long SPYGLASS_BASE::Realize(dword, long)
 {
     return 1;
 }

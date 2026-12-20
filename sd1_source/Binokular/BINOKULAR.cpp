@@ -19,7 +19,7 @@ dword BINOKULAR::Init(void *api)
     return 1;
 }
 
-dword BINOKULAR::Realize(dword a, dword b)
+long BINOKULAR::Realize(dword a, long b)
 {
 
     if (!m_ready)

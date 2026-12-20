@@ -47,7 +47,7 @@ dword FIRE2_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword FIRE2_BASE::Realize(dword, dword)
+long FIRE2_BASE::Realize(dword, long)
 {
     return 1;
 }
@@ -103,7 +103,7 @@ dword FIRE2::Init(void *api)
     return 1;
 }
 
-dword FIRE2::Realize(dword, dword)
+long FIRE2::Realize(dword, long)
 {
 
     VEC3_UNION pos;

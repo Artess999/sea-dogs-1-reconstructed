@@ -532,7 +532,7 @@ public:
     virtual ~STATUS();
     virtual dword Init(void *__api);
     virtual dword Execute(dword DeltaTime);
-    virtual dword Realize(dword DeltaTime, dword viewport_index);
+    virtual long Realize(dword DeltaTime, long viewport_index);
     virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam);
     virtual dword ProcessMessage(LPBYTE pMData);
 

@@ -71,7 +71,7 @@ dword SUN::Init(void *api)
     return 1;
 }
 
-dword SUN::Realize(dword, dword viewIndex)
+long SUN::Realize(dword, long viewIndex)
 {
 
     int presetIndex = m_presetIndex;

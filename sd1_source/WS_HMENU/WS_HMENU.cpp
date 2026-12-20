@@ -131,7 +131,7 @@ dword WS_HMENU::Execute(dword delta)
 
 // Draw the bar: the background quad for the whole rectangle, then every row,
 // the selected one with its own highlight box.
-dword WS_HMENU::Realize(dword a, dword b)
+long WS_HMENU::Realize(dword a, long b)
 {
 
     if (!m_ready)

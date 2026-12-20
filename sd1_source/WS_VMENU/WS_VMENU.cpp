@@ -137,7 +137,7 @@ void WS_VMENU::DrawList()
 }
 
 // Slot 4.
-dword WS_VMENU::Realize(dword a, dword b)
+long WS_VMENU::Realize(dword a, long b)
 {
 
     DrawList();

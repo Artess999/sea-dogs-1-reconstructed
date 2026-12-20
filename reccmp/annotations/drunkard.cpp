@@ -12,7 +12,7 @@
 // FUNCTION: drunkard 0x10001060 SYMBOL
 // ?ProcessMessage@Entity@@UAEKPAE@Z
 // FUNCTION: drunkard 0x10001070 SYMBOL
-// ?Realize@Entity@@UAEKKK@Z
+// ?Realize@Entity@@UAEJKJ@Z
 // FUNCTION: drunkard 0x10001080 SYMBOL
 // ?ProcessMessage@Entity@@UAEKKKK@Z
 // FUNCTION: drunkard 0x10001090 SYMBOL
@@ -26,7 +26,7 @@
 // FUNCTION: drunkard 0x10001120 SYMBOL
 // ?SetValue@DRUNKARD_BASE@@UAEKKM@Z
 // FUNCTION: drunkard 0x10001140 SYMBOL
-// ?Realize@DRUNKARD_BASE@@UAEKKK@Z
+// ?Realize@DRUNKARD_BASE@@UAEJKJ@Z
 // FUNCTION: drunkard 0x10001150 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@PAD@Z
 // FUNCTION: drunkard 0x10001190 SYMBOL

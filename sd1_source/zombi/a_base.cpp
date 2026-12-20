@@ -57,7 +57,7 @@ dword ZOMBI_BASE::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-dword ZOMBI_BASE::Realize(dword delta, dword viewIndex)
+long ZOMBI_BASE::Realize(dword delta, long viewIndex)
 {
     return 1;
 }

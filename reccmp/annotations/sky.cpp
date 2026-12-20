@@ -20,7 +20,7 @@
 // FUNCTION: sky 0x10001180 SYMBOL
 // ?CreateState@Entity@@UAEKKK@Z
 // FUNCTION: sky 0x10001190 SYMBOL
-// ?Realize@SKY@@UAEKKK@Z
+// ?Realize@SKY@@UAEJKJ@Z
 // FUNCTION: sky 0x100019d0 SYMBOL
 // ?Execute@SKY@@UAEKK@Z
 // FUNCTION: sky 0x10001a20 SYMBOL

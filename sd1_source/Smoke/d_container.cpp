@@ -87,7 +87,7 @@ dword CSmokeContainer::ProcessMessage(LPBYTE data)
     return 0;
 }
 
-dword CSmokeContainer::Realize(dword delta, dword viewIndex)
+long CSmokeContainer::Realize(dword delta, long viewIndex)
 {
 
     for (int smokeIndex = 0; smokeIndex < 32; ++smokeIndex)

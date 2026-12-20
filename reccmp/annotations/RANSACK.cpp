@@ -1586,7 +1586,7 @@ char g_strWriteBinaryMode[4];
 // ?Execute@RansackEntity@@UAEKK@Z
 
 // FUNCTION: RANSACK 0x10002dd0 SYMBOL
-// ?Realize@RansackEntity@@UAEKKK@Z
+// ?Realize@RansackEntity@@UAEJKJ@Z
 
 // FUNCTION: RANSACK 0x10002e50 SYMBOL
 // ?ProcessMessage@RansackEntity@@UAEKPAE@Z

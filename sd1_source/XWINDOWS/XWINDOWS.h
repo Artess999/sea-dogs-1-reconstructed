@@ -35,7 +35,7 @@ public:
     }
 
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta, dword b);
+    virtual long Realize(dword delta, long b);
     virtual dword ProcessMessage(dword msg, dword wparam, dword lparam);
     virtual dword ProcessMessage(LPBYTE pData);
 
@@ -92,7 +92,7 @@ class XWINDOWS : public XW_WIDGET
 public:
     virtual dword Init(void *api);
     virtual dword Execute(dword delta);
-    virtual dword Realize(dword a, dword b);
+    virtual long Realize(dword a, long b);
     virtual dword ProcessMessage(dword a, dword b, dword c);
     virtual dword ProcessMessage(LPBYTE pData);
 

@@ -53,7 +53,7 @@ dword SEA_BASE::Execute(dword delta)
     return 0;
 }
 
-dword SEA_BASE::Realize(dword, dword)
+long SEA_BASE::Realize(dword, long)
 {
     return 1;
 }
@@ -569,7 +569,7 @@ dword SEA::ProcessMessage(LPBYTE pData)
 // used inline rdtsc, which is omitted; see notes/sea.md).
 #pragma optimize("y", off)
 
-dword SEA::Realize(dword, dword viewIndex)
+long SEA::Realize(dword, long viewIndex)
 {
     dword viewportId = m_api->GetCameraSlotByIndex(viewIndex);
     memset(m_value, 0, sizeof(m_value));

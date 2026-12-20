@@ -172,7 +172,7 @@ dword CBoarding::ProcessMessage(dword Msg, dword wParam, dword lParam)
     }
 }
 
-dword CBoarding::Realize(dword DeltaTime, dword viewport_code)
+long CBoarding::Realize(dword DeltaTime, long viewport_code)
 {
     try
     {

@@ -376,7 +376,7 @@ dword CANNON_BASE::Execute(dword delta)
     return 0;
 }
 
-dword CANNON_BASE::Realize(dword, dword)
+long CANNON_BASE::Realize(dword, long)
 {
     return 1;
 }

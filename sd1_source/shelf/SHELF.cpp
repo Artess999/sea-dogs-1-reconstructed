@@ -126,7 +126,7 @@ static inline void MakeEdgeVertex(SHELF_VERTEX *dstVertex, SHELF_VERTEX *srcVert
     dstVertex->v = dstVertex->z * shelf->m_uvScale;
 }
 
-dword SHELF::Realize(dword, dword)
+long SHELF::Realize(dword, long)
 {
 
     SHELF_VIEW *cameraView = (SHELF_VIEW *)m_api->GetCamera(0);

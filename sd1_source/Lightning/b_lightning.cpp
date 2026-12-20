@@ -88,7 +88,7 @@ dword LIGHTNING::Execute(dword delta)
     return 0;
 }
 
-dword LIGHTNING::Realize(dword delta, dword)
+long LIGHTNING::Realize(dword delta, long)
 {
 
     if (!m_active)

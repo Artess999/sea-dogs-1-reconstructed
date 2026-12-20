@@ -594,7 +594,7 @@ dword SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
     return 0;
 }
 
-dword SQUAD_CONTROL::Realize(dword DeltaTime, dword viewport_code)
+long SQUAD_CONTROL::Realize(dword DeltaTime, long viewport_code)
 {
     int inactiveShipsTotal;
     SQC_SHIP_OBJECT *player;

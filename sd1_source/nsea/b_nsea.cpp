@@ -160,7 +160,7 @@ __declspec(dllexport) Entity *CreateEntity()
     return new NSEA;
 }
 
-dword NSEA::Realize(dword, dword)
+long NSEA::Realize(dword, long)
 {
     NSEA_VIEW *view = (NSEA_VIEW *)m_api->GetCamera(0);
     float height = (float)view->m_height;

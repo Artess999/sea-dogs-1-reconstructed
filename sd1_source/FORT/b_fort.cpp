@@ -221,7 +221,7 @@ dword FORT::ProcessMessage(LPBYTE pData)
     }
 }
 
-dword FORT::Realize(dword delta, dword viewIndex)
+long FORT::Realize(dword delta, long viewIndex)
 {
 
     for (int itemIndex = 0; itemIndex < 16; ++itemIndex)

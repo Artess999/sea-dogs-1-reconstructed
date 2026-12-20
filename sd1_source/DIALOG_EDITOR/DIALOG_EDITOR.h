@@ -16,7 +16,7 @@ class DIALOG_EDITOR : public Entity
 public:
     virtual dword Init(void *api);
     virtual dword Execute(dword delta);
-    virtual dword Realize(dword, dword);
+    virtual long Realize(dword, long);
     virtual dword ProcessMessage(dword msg, dword wparam, dword lparam);
     virtual dword ProcessMessage(LPBYTE pData);
 
