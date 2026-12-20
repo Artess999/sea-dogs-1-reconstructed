@@ -82,23 +82,23 @@ int SQC_QUAD::SetupEx(int texture, RECT rc, SERVICE *service, RECT texRect, RECT
     m_texRect = texRect;
     m_srcRect = srcRect;
 
-    float u0 = (float)m_srcRect.left / (float)m_texRect.right;
-    float u1 = (float)m_srcRect.right / (float)m_texRect.right;
-    float v0 = (float)m_srcRect.top / (float)m_texRect.bottom;
-    float v1 = (float)m_srcRect.bottom / (float)m_texRect.bottom;
+    float uStart = (float)m_srcRect.left / (float)m_texRect.right;
+    float uEnd = (float)m_srcRect.right / (float)m_texRect.right;
+    float vStart = (float)m_srcRect.top / (float)m_texRect.bottom;
+    float vEnd = (float)m_srcRect.bottom / (float)m_texRect.bottom;
 
-    m_faces[0].a = u0 + du;
-    m_faces[0].b = v0 + du;
-    m_faces[1].a = u0 + du;
-    m_faces[1].b = v1 + du;
-    m_faces[4].b = v1 + du;
-    m_faces[5].b = v1 + du;
-    m_faces[2].a = u1 + du;
-    m_faces[2].b = v0 + du;
-    m_faces[5].a = u1 + du;
-    m_faces[3].a = u1 + du;
-    m_faces[3].b = v0 + du;
-    m_faces[4].a = u0 + du;
+    m_faces[0].a = uStart + du;
+    m_faces[0].b = vStart + du;
+    m_faces[1].a = uStart + du;
+    m_faces[1].b = vEnd + du;
+    m_faces[4].b = vEnd + du;
+    m_faces[5].b = vEnd + du;
+    m_faces[2].a = uEnd + du;
+    m_faces[2].b = vStart + du;
+    m_faces[5].a = uEnd + du;
+    m_faces[3].a = uEnd + du;
+    m_faces[3].b = vStart + du;
+    m_faces[4].a = uStart + du;
     return 1;
 }
 

@@ -13,15 +13,15 @@ ICON_HP::ICON_HP()
     m_healthChecks = 0;
 }
 
-int ICON_HP::Setup(int a2, RECT rcA, RECT rcB, SERVICE *service)
+int ICON_HP::Setup(int texture, RECT rc, RECT texRect, SERVICE *service)
 {
     m_service = service;
     if (!service)
         return 0;
 
-    m_texNormal = service->v06(aIconsShipStatu_0);
-    m_texDisabled = service->v06(aIconsShipStatu_1);
-    m_rect = rcA;
+    m_texNormal = service->v06(g_strIconsShipStatusTf);
+    m_texDisabled = service->v06(g_strIconsShipStatusDisabledTf);
+    m_rect = rc;
 
     memset(&m_faces[0], 0, 0xC0);
     for (int i = 0; i < 6; ++i)
@@ -37,12 +37,12 @@ int ICON_HP::Setup(int a2, RECT rcA, RECT rcB, SERVICE *service)
     }
 
     int width = m_rect.right - m_rect.left;
-    m_bars[0].m_00 = 3;
-    m_bars[0].m_04 = 7;
-    m_bars[1].m_00 = 8;
+    m_bars[0].m_topOffset = 3;
+    m_bars[0].m_bottomOffset = 7;
+    m_bars[1].m_topOffset = 8;
     m_faces[0].x = (float)m_rect.left;
     m_faces[0].y = (float)m_rect.top;
-    m_bars[1].m_04 = 12;
+    m_bars[1].m_bottomOffset = 12;
     m_faces[1].x = (float)m_rect.left;
     m_faces[1].y = (float)m_rect.bottom;
     m_faces[4].y = (float)m_rect.bottom;
@@ -53,8 +53,8 @@ int ICON_HP::Setup(int a2, RECT rcA, RECT rcB, SERVICE *service)
     m_faces[5].y = (float)m_rect.bottom;
     m_faces[3].y = (float)m_rect.top;
     m_faces[4].x = (float)m_rect.left;
-    m_bars[2].m_00 = 13;
-    m_bars[2].m_04 = 17;
+    m_bars[2].m_topOffset = 13;
+    m_bars[2].m_bottomOffset = 17;
 
     float du = 0.4f / (float)width;
     m_faces[0].a = du;
@@ -79,46 +79,46 @@ int ICON_HP::Setup(int a2, RECT rcA, RECT rcB, SERVICE *service)
     m_faces[7].a = barDu;
     m_faces[10].a = barDu;
 
-    float atlas = (float)rcB.bottom;
-    m_bars[0].m_08 = 23.0f / atlas;
-    m_bars[0].m_0C = 27.0f / atlas;
-    m_bars[1].m_08 = 28.0f / atlas;
-    m_bars[1].m_0C = 32.0f / atlas;
-    m_bars[2].m_08 = 33.0f / atlas;
-    m_bars[2].m_0C = 37.0f / atlas;
+    float atlasHeight = (float)texRect.bottom;
+    m_bars[0].m_uvTop = 23.0f / atlasHeight;
+    m_bars[0].m_uvBottom = 27.0f / atlasHeight;
+    m_bars[1].m_uvTop = 28.0f / atlasHeight;
+    m_bars[1].m_uvBottom = 32.0f / atlasHeight;
+    m_bars[2].m_uvTop = 33.0f / atlasHeight;
+    m_bars[2].m_uvBottom = 37.0f / atlasHeight;
 
     SetState(0);
     return 1;
 }
 
-int ICON_HP::SetupEx(SQC_SHIP_OBJECT *ship, int texture, RECT rcA, SERVICE *service, RECT rcB, RECT rcC)
+int ICON_HP::SetupEx(SQC_SHIP_OBJECT *ship, int texture, RECT rc, SERVICE *service, RECT texRect, RECT srcRect)
 {
-    if (!Setup(texture, rcA, rcB, service))
+    if (!Setup(texture, rc, texRect, service))
         return 0;
 
     int width = m_rect.right - m_rect.left;
-    m_rcB = rcB;
-    m_rcC = rcC;
+    m_texRect = texRect;
+    m_srcRect = srcRect;
     m_owner = ship;
 
     float w = 1.0f / (float)width;
-    float u0 = (float)m_rcC.left / (float)m_rcB.right;
-    float u1 = (float)m_rcC.right / (float)m_rcB.right;
-    float v0 = (float)m_rcC.top / (float)m_rcB.bottom;
-    float v1 = (float)m_rcC.bottom / (float)m_rcB.bottom;
+    float uStart = (float)m_srcRect.left / (float)m_texRect.right;
+    float uEnd = (float)m_srcRect.right / (float)m_texRect.right;
+    float vStart = (float)m_srcRect.top / (float)m_texRect.bottom;
+    float vEnd = (float)m_srcRect.bottom / (float)m_texRect.bottom;
 
-    m_faces[0].a = u0 + w;
-    m_faces[0].b = v0 + w;
-    m_faces[1].a = u0 + w;
-    m_faces[1].b = v1 + w;
-    m_faces[4].b = v1 + w;
-    m_faces[5].b = v1 + w;
-    m_faces[2].a = u1 + w;
-    m_faces[2].b = v0 + w;
-    m_faces[5].a = u1 + w;
-    m_faces[3].a = u1 + w;
-    m_faces[3].b = v0 + w;
-    m_faces[4].a = u0 + w;
+    m_faces[0].a = uStart + w;
+    m_faces[0].b = vStart + w;
+    m_faces[1].a = uStart + w;
+    m_faces[1].b = vEnd + w;
+    m_faces[4].b = vEnd + w;
+    m_faces[5].b = vEnd + w;
+    m_faces[2].a = uEnd + w;
+    m_faces[2].b = vStart + w;
+    m_faces[5].a = uEnd + w;
+    m_faces[3].a = uEnd + w;
+    m_faces[3].b = vStart + w;
+    m_faces[4].a = uStart + w;
     return 1;
 }
 
@@ -156,7 +156,7 @@ void ICON_HP::Realize()
         {
             Flash(0);
             SQC_SHIP_OBJECT *ship = (SQC_SHIP_OBJECT *)m_owner;
-            dword flags = ship->m_AC;
+            dword flags = ship->m_state;
             if ((flags & 2) == 0)
             {
                 for (int i = 0; i < 6; ++i)
@@ -179,9 +179,9 @@ void ICON_HP::Realize()
             m_service->v12(&m_faces[3], tex);
         }
     }
-    catch (int e)
+    catch (int errorCode)
     {
-        ((LOG *)g_logObject)->v01(&e);
+        ((LOG *)g_logObject)->v01(&errorCode);
         ((LOG *)g_logObject)->v01((void *)"ICON_HP::Realize()");
         throw;
     }
@@ -208,22 +208,22 @@ void ICON_HP::Update()
     float du = 1.0f / (float)width;
     if (m_healthChecks)
     {
-        if (((SQC_SHIP_OBJECT *)m_owner)->m_7F8 < m_bars[0].m_10)
+        if (((SQC_SHIP_OBJECT *)m_owner)->m_rigRatio < m_bars[0].m_value)
             Flash(1);
-        if (((SQC_SHIP_OBJECT *)m_owner)->m_530 < m_bars[1].m_10)
+        if (((SQC_SHIP_OBJECT *)m_owner)->m_crewRatio < m_bars[1].m_value)
             Flash(1);
-        if (((SQC_SHIP_OBJECT *)m_owner)->m_520 < m_bars[2].m_10)
+        if (((SQC_SHIP_OBJECT *)m_owner)->m_hullRatio < m_bars[2].m_value)
             Flash(1);
     }
 
-    m_bars[0].m_10 = ((SQC_SHIP_OBJECT *)m_owner)->m_7F8;
-    if (((SQC_SHIP_OBJECT *)m_owner)->m_524)
-        ((SQC_SHIP_OBJECT *)m_owner)->m_530 =
-            (float)((SQC_SHIP_OBJECT *)m_owner)->m_52C / (float)((SQC_SHIP_OBJECT *)m_owner)->m_524;
-    m_bars[1].m_10 = ((SQC_SHIP_OBJECT *)m_owner)->m_530;
-    m_bars[2].m_10 = ((SQC_SHIP_OBJECT *)m_owner)->m_520;
+    m_bars[0].m_value = ((SQC_SHIP_OBJECT *)m_owner)->m_rigRatio;
+    if (((SQC_SHIP_OBJECT *)m_owner)->m_crewMax)
+        ((SQC_SHIP_OBJECT *)m_owner)->m_crewRatio =
+            (float)((SQC_SHIP_OBJECT *)m_owner)->m_crewCur / (float)((SQC_SHIP_OBJECT *)m_owner)->m_crewMax;
+    m_bars[1].m_value = ((SQC_SHIP_OBJECT *)m_owner)->m_crewRatio;
+    m_bars[2].m_value = ((SQC_SHIP_OBJECT *)m_owner)->m_hullRatio;
 
-    if ((((SQC_SHIP_OBJECT *)m_owner)->m_AC & 2) == 0)
+    if ((((SQC_SHIP_OBJECT *)m_owner)->m_state & 2) == 0)
     {
         for (int i = 0; i < 6; ++i)
         {
@@ -234,24 +234,24 @@ void ICON_HP::Update()
 
     for (SQC_ICON_BAR *bar = &m_bars[0]; bar < &m_bars[3]; ++bar)
     {
-        m_faces[8].x = (float)width * bar->m_10 + (float)m_rect.left;
+        m_faces[8].x = (float)width * bar->m_value + (float)m_rect.left;
         m_faces[9].x = m_faces[8].x;
         m_faces[11].x = m_faces[8].x;
-        m_faces[6].y = (float)bar->m_00 + (float)m_rect.top;
-        m_faces[7].y = (float)bar->m_04 + (float)m_rect.top;
-        m_faces[8].y = (float)bar->m_00 + (float)m_rect.top;
-        m_faces[9].y = (float)bar->m_00 + (float)m_rect.top;
-        m_faces[10].y = (float)bar->m_04 + (float)m_rect.top;
-        m_faces[11].y = (float)bar->m_04 + (float)m_rect.top;
-        m_faces[6].b = du + bar->m_08;
-        m_faces[7].b = du + bar->m_0C;
-        m_faces[8].b = du + bar->m_08;
-        m_faces[9].b = du + bar->m_08;
-        m_faces[10].b = du + bar->m_0C;
-        m_faces[11].b = du + bar->m_0C;
-        m_faces[8].a = du + bar->m_10;
-        m_faces[9].a = du + bar->m_10;
-        m_faces[11].a = du + bar->m_10;
+        m_faces[6].y = (float)bar->m_topOffset + (float)m_rect.top;
+        m_faces[7].y = (float)bar->m_bottomOffset + (float)m_rect.top;
+        m_faces[8].y = (float)bar->m_topOffset + (float)m_rect.top;
+        m_faces[9].y = (float)bar->m_topOffset + (float)m_rect.top;
+        m_faces[10].y = (float)bar->m_bottomOffset + (float)m_rect.top;
+        m_faces[11].y = (float)bar->m_bottomOffset + (float)m_rect.top;
+        m_faces[6].b = du + bar->m_uvTop;
+        m_faces[7].b = du + bar->m_uvBottom;
+        m_faces[8].b = du + bar->m_uvTop;
+        m_faces[9].b = du + bar->m_uvTop;
+        m_faces[10].b = du + bar->m_uvBottom;
+        m_faces[11].b = du + bar->m_uvBottom;
+        m_faces[8].a = du + bar->m_value;
+        m_faces[9].a = du + bar->m_value;
+        m_faces[11].a = du + bar->m_value;
         m_service->v12(&m_faces[6], m_texNormal);
         m_service->v12(&m_faces[9], m_texNormal);
     }
@@ -267,9 +267,9 @@ void ICON_HP::SetState(BOOL state)
         else
             ApplyFaceColor(0x008F8F8F);
     }
-    catch (int e)
+    catch (int errorCode)
     {
-        ((LOG *)g_logObject)->v01(&e);
+        ((LOG *)g_logObject)->v01(&errorCode);
         ((LOG *)g_logObject)->v01((void *)"ICON_HP::SetState(BOOL _state)");
         throw;
     }
@@ -280,12 +280,12 @@ void ICON_HP::SetState(BOOL state)
     }
 }
 
-void ICON_HP::Flash(BOOL set_new)
+void ICON_HP::Flash(BOOL startFlash)
 {
     try
     {
         dword color;
-        if (set_new)
+        if (startFlash)
         {
             color = 0x00FF1F1F;
             m_flashOn = 1;
@@ -308,9 +308,9 @@ void ICON_HP::Flash(BOOL set_new)
                 m_flashOn = 0;
         }
     }
-    catch (int e)
+    catch (int errorCode)
     {
-        ((LOG *)g_logObject)->v01(&e);
+        ((LOG *)g_logObject)->v01(&errorCode);
         ((LOG *)g_logObject)->v01((void *)"ICON_HP::Flash(BOOL set_new)");
         throw;
     }

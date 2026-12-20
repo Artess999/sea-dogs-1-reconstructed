@@ -9,26 +9,26 @@ int SQUAD_CONTROL::AddShip(long engineId)
 {
     try
     {
-        SQC_ENTITY *ent = (SQC_ENTITY *)m_api->v40(engineId);
-        int result = m_shipCount;
-        if (result < 256)
+        SQC_ENTITY *shipEntity = (SQC_ENTITY *)m_api->v40(engineId);
+        int entryIndex = m_shipCount;
+        if (entryIndex < 256)
         {
-            SQC_ENTRY &e = m_entries[result];
-            e.m_shipId = engineId;
-            e.m_ship = 0;
-            e.m_data.m_338 = 0;
-            e.m_data.m_334 = 0;
-            e.m_00C[0] = 0;
-            e.m_00C[1] = 0;
-            e.m_00C[2] = 0;
+            SQC_ENTRY &entry = m_entries[entryIndex];
+            entry.m_shipId = engineId;
+            entry.m_ship = 0;
+            entry.m_data.m_target = 0;
+            entry.m_data.m_actionIndex = 0;
+            entry.unk_00C[0] = 0;
+            entry.unk_00C[1] = 0;
+            entry.unk_00C[2] = 0;
             m_shipCount++;
             m_rebuildList = 1;
         }
-        return result;
+        return entryIndex;
     }
-    catch (int e)
+    catch (int errorCode)
     {
-        ((LOG *)g_logObject)->v01(&e);
+        ((LOG *)g_logObject)->v01(&errorCode);
         ((LOG *)g_logObject)->v01((void *)"SQUAD_CONTROL::ADD_sco(long engine_id)");
         throw;
     }
@@ -43,10 +43,10 @@ int SQUAD_CONTROL::DelShip(long engineId)
 {
     try
     {
-        SQC_SHIP_OBJECT *old = 0;
-        int sel = m_selectedIndex;
-        if (sel >= 0 && sel < m_shipCount)
-            old = m_entries[sel].m_ship;
+        SQC_SHIP_OBJECT *oldShip = 0;
+        int selected = m_selectedIndex;
+        if (selected >= 0 && selected < m_shipCount)
+            oldShip = m_entries[selected].m_ship;
         int i;
         for (i = 0; i < m_shipCount; ++i)
         {
@@ -58,23 +58,23 @@ int SQUAD_CONTROL::DelShip(long engineId)
                     ++i;
                 }
                 --m_shipCount;
-                int result;
-                for (result = 0; result < m_shipCount; ++result)
+                int newSelectedIndex;
+                for (newSelectedIndex = 0; newSelectedIndex < m_shipCount; ++newSelectedIndex)
                 {
-                    if (m_entries[result].m_ship == old)
+                    if (m_entries[newSelectedIndex].m_ship == oldShip)
                         break;
                 }
-                if (result >= m_shipCount)
-                    result = FindPlayerIndex();
-                m_selectedIndex = result;
-                return result;
+                if (newSelectedIndex >= m_shipCount)
+                    newSelectedIndex = FindPlayerIndex();
+                m_selectedIndex = newSelectedIndex;
+                return newSelectedIndex;
             }
         }
         return i;
     }
-    catch (int e)
+    catch (int errorCode)
     {
-        ((LOG *)g_logObject)->v01(&e);
+        ((LOG *)g_logObject)->v01(&errorCode);
         ((LOG *)g_logObject)->v01((void *)"SQUAD_CONTROL::DEL_sco(long engine_id)");
         throw;
     }
@@ -89,24 +89,24 @@ void SQUAD_CONTROL::AddAllShips()
 {
     try
     {
-        int id = (int)m_api->v42(aShip_1, 0);
-        if (id >= 0)
+        int entityId = (int)m_api->v42(g_strShip_3, 0);
+        if (entityId >= 0)
         {
             do
             {
-                AddShip(id);
-                id = (int)m_api->v43();
-            } while (id > 0);
-            m_66820 = (dword)m_playerShip;
+                AddShip(entityId);
+                entityId = (int)m_api->v43();
+            } while (entityId > 0);
+            m_currentShip = (dword)m_playerShip;
             m_shipInfo.SetSystem((SQC_SYSTEM *)m_playerShip);
-            id = (int)m_api->v42(aFort, 0);
-            if (id >= 0)
-                AddShip(id);
+            entityId = (int)m_api->v42(g_strFort, 0);
+            if (entityId >= 0)
+                AddShip(entityId);
         }
     }
-    catch (int e)
+    catch (int errorCode)
     {
-        ((LOG *)g_logObject)->v01(&e);
+        ((LOG *)g_logObject)->v01(&errorCode);
         ((LOG *)g_logObject)->v01((void *)"SQUAD_CONTROL::ADDALL_sco()");
         throw;
     }
@@ -128,9 +128,9 @@ void SQUAD_CONTROL::DelAllShips()
         }
         m_shipCount = 0;
     }
-    catch (int e)
+    catch (int errorCode)
     {
-        ((LOG *)g_logObject)->v01(&e);
+        ((LOG *)g_logObject)->v01(&errorCode);
         ((LOG *)g_logObject)->v01((void *)"SQUAD_CONTROL::DELALL_sco()");
         throw;
     }

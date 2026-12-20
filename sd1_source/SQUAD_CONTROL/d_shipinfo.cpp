@@ -20,12 +20,12 @@ int SQC_SHIP_INFO::Init(VAPI *api, SERVICE *service)
     if (!service)
         return 0;
 
-    m_texture = service->v06(aIconsShipInfoT);
-    RECT rcA = {0, 0, 320, 50};
-    RECT rcC = {0, 0, 256, 50};
-    RECT rcB = {0, 0, 256, 256};
-    m_quad.SetupEx(m_texture, rcA, service, rcB, rcC);
-    m_font = api->v87(aArial, 10, 0);
+    m_texture = service->v06(g_strIconsShipInfoTf);
+    RECT rc = {0, 0, 320, 50};
+    RECT srcRect = {0, 0, 256, 50};
+    RECT texRect = {0, 0, 256, 256};
+    m_quad.SetupEx(m_texture, rc, service, texRect, srcRect);
+    m_font = api->v87(g_strArial_2, 10, 0);
     return 1;
 }
 
@@ -36,46 +36,46 @@ void SQC_SHIP_INFO::SetSystem(SQC_SYSTEM *system)
 
 void SQC_SHIP_INFO::Draw(RECT *rc)
 {
-    unsigned char weapon = (unsigned char)m_system->m_534;
-    int v3 = 0;
-    int v4 = 0;
-    int v5 = 0;
-    int v6 = 0;
+    unsigned char weapon = (unsigned char)m_system->m_cannonType;
+    int srcLeft = 0;
+    int srcRight = 0;
+    int srcTop = 0;
+    int srcBottom = 0;
     switch (weapon)
     {
         case 'C':
-            v3 = 0;
-            v4 = 256;
-            v5 = 0;
-            v6 = 50;
+            srcLeft = 0;
+            srcRight = 256;
+            srcTop = 0;
+            srcBottom = 50;
             break;
         case 'G':
-            v3 = 0;
-            v4 = 256;
-            v5 = 50;
-            v6 = 100;
+            srcLeft = 0;
+            srcRight = 256;
+            srcTop = 50;
+            srcBottom = 100;
             break;
         case 'K':
-            v3 = 0;
-            v4 = 256;
-            v5 = 100;
-            v6 = 150;
+            srcLeft = 0;
+            srcRight = 256;
+            srcTop = 100;
+            srcBottom = 150;
             break;
         case 'B':
-            v3 = 0;
-            v4 = 256;
-            v5 = 150;
-            v6 = 200;
+            srcLeft = 0;
+            srcRight = 256;
+            srcTop = 150;
+            srcBottom = 200;
             break;
         default:
-            v3 = 0;
-            v4 = 0;
-            v5 = 0;
-            v6 = 0;
+            srcLeft = 0;
+            srcRight = 0;
+            srcTop = 0;
+            srcBottom = 0;
             break;
     }
 
-    RECT srcRect = {v3, v5, v4, v6};
+    RECT srcRect = {srcLeft, srcTop, srcRight, srcBottom};
     RECT texRect = {0, 0, 256, 256};
     m_quad.SetupEx(m_texture, *rc, m_service, texRect, srcRect);
     m_quad.SetRect(rc);
@@ -90,50 +90,50 @@ void SQC_SHIP_INFO::Draw(RECT *rc)
 
     float x = (float)rc->left + 15.0f;
     float y = (float)rc->top + 6.0f;
-    wsprintfA(g_sqzTextBuffer, m_format, (int)(m_system->m_7F4 * 100.0f), m_system->m_52C, m_system->m_51C);
+    wsprintfA(g_textBuffer, m_format, (int)(m_system->m_curRig * 100.0f), m_system->m_crewCur, m_system->m_hullCur);
     m_api->v22(0);
     m_api->v90(255, 255, 255);
-    m_api->v94(TruncToDword(x), TruncToDword(y), g_sqzTextBuffer);
+    m_api->v94(TruncToDword(x), TruncToDword(y), g_textBuffer);
 
-    dword count = m_system->GetByNameA(aCannonballs);
-    wsprintfA(g_sqzTextBuffer, aD, count);
+    dword count = m_system->GetGoodCountByName(g_strCannonballs);
+    wsprintfA(g_textBuffer, g_strFormatInt, count);
     x = (float)(rc->left + 30);
     y = (float)(rc->top + 28);
     if (weapon == 'C')
         m_api->v90(0, 0, 0);
     else
         m_api->v90(255, 255, 255);
-    m_api->v94(TruncToDword(x), TruncToDword(y), g_sqzTextBuffer);
+    m_api->v94(TruncToDword(x), TruncToDword(y), g_textBuffer);
 
-    count = m_system->GetByNameA(aGrapes);
-    wsprintfA(g_sqzTextBuffer, aD_0, count);
+    count = m_system->GetGoodCountByName(g_strGrapes);
+    wsprintfA(g_textBuffer, g_strFormatInt_2, count);
     x = (float)(rc->left + 92);
     y = (float)(rc->top + 28);
     if (weapon == 'G')
         m_api->v90(0, 0, 0);
     else
         m_api->v90(255, 255, 255);
-    m_api->v94(TruncToDword(x), TruncToDword(y), g_sqzTextBuffer);
+    m_api->v94(TruncToDword(x), TruncToDword(y), g_textBuffer);
 
-    count = m_system->GetByNameA(aKnippels);
-    wsprintfA(g_sqzTextBuffer, aD_1, count);
+    count = m_system->GetGoodCountByName(g_strKnippels);
+    wsprintfA(g_textBuffer, g_strFormatInt_3, count);
     x = (float)(rc->left + 154);
     y = (float)(rc->top + 28);
     if (weapon == 'K')
         m_api->v90(0, 0, 0);
     else
         m_api->v90(255, 255, 255);
-    m_api->v94(TruncToDword(x), TruncToDword(y), g_sqzTextBuffer);
+    m_api->v94(TruncToDword(x), TruncToDword(y), g_textBuffer);
 
-    count = m_system->GetByNameA(aBombs);
-    wsprintfA(g_sqzTextBuffer, aD_2, count);
+    count = m_system->GetGoodCountByName(g_strBombs);
+    wsprintfA(g_textBuffer, g_strFormatInt_4, count);
     x = (float)(rc->left + 216);
     y = (float)(rc->top + 28);
     if (weapon == 'B')
         m_api->v90(0, 0, 0);
     else
         m_api->v90(255, 255, 255);
-    m_api->v94(TruncToDword(x), TruncToDword(y), g_sqzTextBuffer);
+    m_api->v94(TruncToDword(x), TruncToDword(y), g_textBuffer);
 }
 
 void SQC_SHIP_INFO::SetFormat(const char *text)

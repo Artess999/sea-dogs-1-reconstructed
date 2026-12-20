@@ -22,7 +22,7 @@ int SQC_SHIP_DATA::Init(SQC_SHIP_OBJECT *ship, SERVICE *service, VAPI *api)
     if (!api)
         return 0;
 
-    m_330 = 0;
+    unk_330 = 0;
     if (!service)
         return 0;
     m_service = service;
@@ -41,65 +41,65 @@ int SQC_SHIP_DATA::Init(SQC_SHIP_OBJECT *ship, SERVICE *service, VAPI *api)
     RECT srcRect = {0};
     srcRect.right = 64;
     srcRect.bottom = 51;
-    m_font = api->v87(aArial_1, 10, 0);
+    m_font = api->v87(g_strArial_3, 10, 0);
 
-    if (idf.Open(FileName))
+    if (idf.Open(g_strResourceWorldsShipsIdf))
     {
-        int record = idf.FindRecord(String1, ship->m_4F8);
+        int record = idf.FindRecord(g_strFieldFilename, ship->m_model);
         if (record >= 0)
         {
-            const char *cls = idf.FindField(record, aClass);
+            const char *cls = idf.FindField(record, g_strFieldClass);
             if (cls)
                 strcpy(m_class, cls);
             else
-                strcpy(m_class, a0);
+                strcpy(m_class, g_strZero);
 
-            const char *icon = idf.FindField(record, aIcon);
+            const char *icon = idf.FindField(record, g_strFieldIcon);
             if (icon)
             {
-                wsprintfA(buf, aIconsS1Tf, icon);
-                int tex = service->v06(buf);
-                if (tex >= 0)
+                wsprintfA(buf, g_strIconsShipSelectedTfFormat, icon);
+                int texSelected = service->v06(buf);
+                if (texSelected >= 0)
                 {
-                    m_quad1.SetupEx(tex, rc, service, texRect, srcRect);
+                    m_quad1.SetupEx(texSelected, rc, service, texRect, srcRect);
                 }
                 else
                 {
-                    int t = service->v06(aIconsUnk1Tf_1);
-                    m_quad1.SetupEx(t, rc, service, texRect, srcRect);
+                    int fallbackTex = service->v06(g_strIconsUnknown1Tf_3);
+                    m_quad1.SetupEx(fallbackTex, rc, service, texRect, srcRect);
                 }
-                wsprintfA(buf, aIconsS2Tf, icon);
-                int tex2 = service->v06(buf);
-                if (tex2 < 0)
-                    tex2 = service->v06(aIconsUnk2Tf);
-                m_quad2.SetupEx(tex2, rc, service, texRect, srcRect);
+                wsprintfA(buf, g_strIconsShipNormalTfFormat, icon);
+                int texNormal = service->v06(buf);
+                if (texNormal < 0)
+                    texNormal = service->v06(g_strIconsUnknown2Tf);
+                m_quad2.SetupEx(texNormal, rc, service, texRect, srcRect);
             }
             else
             {
-                int t = service->v06(aIconsUnk1Tf_0);
-                m_quad1.SetupEx(t, rc, service, texRect, srcRect);
+                int fallbackTex = service->v06(g_strIconsUnknown1Tf_2);
+                m_quad1.SetupEx(fallbackTex, rc, service, texRect, srcRect);
             }
         }
         else
         {
-            int t = service->v06(aIconsUnk1Tf);
-            m_quad1.SetupEx(t, rc, service, texRect, srcRect);
+            int fallbackTex = service->v06(g_strIconsUnknown1Tf);
+            m_quad1.SetupEx(fallbackTex, rc, service, texRect, srcRect);
         }
 
         idf.Close();
-        int flag = ship->m_iconIndex;
-        if (flag < 0)
-            flag = 0;
-        wsprintfA(buf, aIconsTflagDTf, flag);
-        int tex = service->v06(buf);
+        int flagIcon = ship->m_iconIndex;
+        if (flagIcon < 0)
+            flagIcon = 0;
+        wsprintfA(buf, g_strIconsFlagTfFormat, flagIcon);
+        int flagTex = service->v06(buf);
         RECT rcFlag = {0, 0, 19, 17};
         RECT texFlag = {0, 0, 32, 32};
-        m_quad3.SetupEx(tex, rcFlag, service, texFlag, rcFlag);
+        m_quad3.SetupEx(flagTex, rcFlag, service, texFlag, rcFlag);
     }
     else
     {
-        int t = service->v06(aIconsItUnkTf);
-        m_quad1.SetupEx(t, rc, service, texRect, srcRect);
+        int fallbackTex = service->v06(g_strIconsItemUnknownTf);
+        m_quad1.SetupEx(fallbackTex, rc, service, texRect, srcRect);
     }
     return 1;
 }
@@ -110,7 +110,7 @@ int SQC_SHIP_DATA::Draw(RECT *rc)
     if (!m_ship)
         return 0;
 
-    if (m_330)
+    if (unk_330)
     {
         m_quad2.SetColor(0x00FF1F1F);
         m_quad1.SetColor(0x00FF1F1F);
@@ -131,7 +131,7 @@ int SQC_SHIP_DATA::Draw(RECT *rc)
         m_api->v90(0, 0, 0);
     }
 
-    if ((m_ship->m_AC & 2) == 0)
+    if ((m_ship->m_state & 2) == 0)
     {
         m_quad1.SetColor(0x000000FF);
         m_quad2.SetColor(0x000000FF);

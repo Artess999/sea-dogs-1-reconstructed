@@ -1,18 +1,18 @@
 #include <windows.h>
 #include "SQUAD_CONTROL.h"
 
-dword SQC_SHIP_OBJECT::GetByNameA(const char *name)
+dword SQC_SHIP_OBJECT::GetGoodCountByName(const char *name)
 {
-    int index = FindNameA(name);
+    int index = FindGoodIndex(name);
     if (index < 0)
         return 0;
-    return GetB(index);
+    return GetGoodCount(index);
 }
 
-dword SQC_SHIP_OBJECT::GetByNameB(const char *name)
+dword SQC_SHIP_OBJECT::GetItemCountByName(const char *name)
 {
-    int index = FindNameB(name);
+    int index = FindItemIndex(name);
     if (index < 0)
         return 0;
-    return GetA(index);
+    return GetItemCount(index);
 }
