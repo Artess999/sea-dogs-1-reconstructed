@@ -99,15 +99,15 @@ void CMainMap::SetMessages(BOOL flag, long message, char *text)
     {
         if (g_log)
         {
-            g_log->v01(&e);
-            g_log->v01(g_logSetMessages);
+            g_log->AppendTrace(&e);
+            g_log->AppendTrace(g_logSetMessages);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(g_logSetMessages);
+            g_log->AppendTrace(g_logSetMessages);
         throw;
     }
 }
@@ -130,15 +130,15 @@ void CMainMap::PressExit()
     {
         if (g_log)
         {
-            g_log->v01(&e);
-            g_log->v01(g_logPressExit);
+            g_log->AppendTrace(&e);
+            g_log->AppendTrace(g_logPressExit);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(g_logPressExit);
+            g_log->AppendTrace(g_logPressExit);
         throw;
     }
 }
@@ -163,15 +163,15 @@ BOOL CMainMap::Sail2Island(long visibleIndex)
     {
         if (g_log)
         {
-            g_log->v01(&e);
-            g_log->v01(g_logSail2Island);
+            g_log->AppendTrace(&e);
+            g_log->AppendTrace(g_logSail2Island);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(g_logSail2Island);
+            g_log->AppendTrace(g_logSail2Island);
         throw;
     }
 }
@@ -201,15 +201,15 @@ BOOL CMainMap::TryBuntInSea()
     {
         if (g_log)
         {
-            g_log->v01(&e);
-            g_log->v01(g_logTryBuntInSea);
+            g_log->AppendTrace(&e);
+            g_log->AppendTrace(g_logTryBuntInSea);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(g_logTryBuntInSea);
+            g_log->AppendTrace(g_logTryBuntInSea);
         throw;
     }
     return 0;
@@ -239,15 +239,15 @@ void CMainMap::TryBunt()
     {
         if (g_log)
         {
-            g_log->v01(&e);
-            g_log->v01(g_logTryBunt);
+            g_log->AppendTrace(&e);
+            g_log->AppendTrace(g_logTryBunt);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(g_logTryBunt);
+            g_log->AppendTrace(g_logTryBunt);
         throw;
     }
 }
@@ -301,15 +301,15 @@ void CMainMap::ProcessButtonYes()
     {
         if (g_log)
         {
-            g_log->v01(&e);
-            g_log->v01(g_logProcessButtonYes);
+            g_log->AppendTrace(&e);
+            g_log->AppendTrace(g_logProcessButtonYes);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(g_logProcessButtonYes);
+            g_log->AppendTrace(g_logProcessButtonYes);
         throw;
     }
 }
@@ -335,15 +335,15 @@ long CMainMap::SetReputationMessage()
     {
         if (g_log)
         {
-            g_log->v01(&e);
-            g_log->v01(g_logSetReputationMessage);
+            g_log->AppendTrace(&e);
+            g_log->AppendTrace(g_logSetReputationMessage);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(g_logSetReputationMessage);
+            g_log->AppendTrace(g_logSetReputationMessage);
         throw;
     }
 }
@@ -439,15 +439,15 @@ void __fastcall MapButtonCallback(void *sender, dword user)
     {
         if (g_log)
         {
-            g_log->v01(&e);
-            g_log->v01(g_logButtonCallback);
+            g_log->AppendTrace(&e);
+            g_log->AppendTrace(g_logButtonCallback);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(g_logButtonCallback);
+            g_log->AppendTrace(g_logButtonCallback);
         throw;
     }
 }
@@ -488,15 +488,15 @@ void __fastcall MapEditCallback(void *sender, dword user)
     {
         if (g_log)
         {
-            g_log->v01(&e);
-            g_log->v01(g_logEditCallback);
+            g_log->AppendTrace(&e);
+            g_log->AppendTrace(g_logEditCallback);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(g_logEditCallback);
+            g_log->AppendTrace(g_logEditCallback);
         throw;
     }
 }
@@ -546,15 +546,15 @@ void __fastcall MapEditMessagesCallback(void *sender, dword user)
     {
         if (g_log)
         {
-            g_log->v01(&e);
-            g_log->v01(g_logEditMessagesCallback);
+            g_log->AppendTrace(&e);
+            g_log->AppendTrace(g_logEditMessagesCallback);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(g_logEditMessagesCallback);
+            g_log->AppendTrace(g_logEditMessagesCallback);
         throw;
     }
 }
@@ -598,15 +598,15 @@ void __fastcall MapEditAnchorCallback(void *sender, dword user)
     {
         if (g_log)
         {
-            g_log->v01(&e);
-            g_log->v01(g_logEditAnchorCallback);
+            g_log->AppendTrace(&e);
+            g_log->AppendTrace(g_logEditAnchorCallback);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(g_logEditAnchorCallback);
+            g_log->AppendTrace(g_logEditAnchorCallback);
         throw;
     }
 }
@@ -631,15 +631,15 @@ void __fastcall MapEditIslandCallback(void *sender, dword user)
     {
         if (g_log)
         {
-            g_log->v01(&e);
-            g_log->v01(g_logEditIslandCallback);
+            g_log->AppendTrace(&e);
+            g_log->AppendTrace(g_logEditIslandCallback);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(g_logEditIslandCallback);
+            g_log->AppendTrace(g_logEditIslandCallback);
         throw;
     }
 }

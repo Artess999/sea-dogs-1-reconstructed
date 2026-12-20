@@ -134,13 +134,13 @@ dword CAM_TWN::Init(void *api)
     }
     catch (char *errorText)
     {
-        ((LOG *)g_log)->v01((void *)errorText);
-        ((LOG *)g_log)->v01((void *)g_funcInitName);
+        ((LOG *)g_log)->AppendTrace((void *)errorText);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcInitName);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->v01((void *)g_funcInitName);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcInitName);
         throw;
     }
 }
@@ -180,13 +180,13 @@ int CAM_TWN::CheckZombi()
     }
     catch (char *errorText)
     {
-        ((LOG *)g_log)->v01((void *)errorText);
-        ((LOG *)g_log)->v01((void *)g_funcCheckName);
+        ((LOG *)g_log)->AppendTrace((void *)errorText);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcCheckName);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->v01((void *)g_funcCheckName);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcCheckName);
         throw;
     }
 }
@@ -344,13 +344,13 @@ dword CAM_TWN::Realize(dword time)
     }
     catch (char *errorText)
     {
-        ((LOG *)g_log)->v01((void *)errorText);
-        ((LOG *)g_log)->v01((void *)g_funcExecuteName);
+        ((LOG *)g_log)->AppendTrace((void *)errorText);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcExecuteName);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->v01((void *)g_funcExecuteName);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcExecuteName);
         throw;
     }
 }
@@ -371,13 +371,13 @@ void CAM_TWN::xyztoaxay(float posX, float posY, float posZ, float targetX, float
     }
     catch (char *errorText)
     {
-        ((LOG *)g_log)->v01((void *)errorText);
-        ((LOG *)g_log)->v01((void *)g_funcXyzName);
+        ((LOG *)g_log)->AppendTrace((void *)errorText);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcXyzName);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->v01((void *)g_funcXyzName);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcXyzName);
         throw;
     }
 }
@@ -448,13 +448,13 @@ dword CAM_TWN::f5(dword Msg, dword wParam, dword lParam)
     }
     catch (char *errorText)
     {
-        ((LOG *)g_log)->v01((void *)errorText);
-        ((LOG *)g_log)->v01((void *)g_funcProcessName);
+        ((LOG *)g_log)->AppendTrace((void *)errorText);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcProcessName);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->v01((void *)g_funcProcessName);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcProcessName);
         throw;
     }
 }
@@ -529,13 +529,13 @@ float CAM_TWN::chaek_free_pos(int entityId1, int entityId2)
     }
     catch (char *errorText)
     {
-        ((LOG *)g_log)->v01((void *)errorText);
-        ((LOG *)g_log)->v01((void *)g_funcFreePosName);
+        ((LOG *)g_log)->AppendTrace((void *)errorText);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcFreePosName);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->v01((void *)g_funcFreePosName);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcFreePosName);
         throw;
     }
 }
@@ -621,13 +621,13 @@ dword CAM_TWN::ProcessMessage(MESSAGE *message)
     }
     catch (char *errorText)
     {
-        ((LOG *)g_log)->v01((void *)errorText);
-        ((LOG *)g_log)->v01((void *)g_funcProcessDataName);
+        ((LOG *)g_log)->AppendTrace((void *)errorText);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcProcessDataName);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->v01((void *)g_funcProcessDataName);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcProcessDataName);
         throw;
     }
 }

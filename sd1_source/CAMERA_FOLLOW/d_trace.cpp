@@ -77,13 +77,13 @@ float CAMERA_FOLLOW::trace(long geoid, Vertex3DF **outVertices, Triangle3DF **ou
     }
     catch (char *error)
     {
-        ((LOG *)g_log)->v01((void *)error);
-        ((LOG *)g_log)->v01((void *)g_funcTraceName);
+        ((LOG *)g_log)->AppendTrace((void *)error);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcTraceName);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->v01((void *)g_funcTraceName);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcTraceName);
         throw;
     }
 }

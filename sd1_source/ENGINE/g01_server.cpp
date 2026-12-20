@@ -51,7 +51,7 @@ LOG_OBJECT::~LOG_OBJECT()  // 0x41e3e0
 }
 
 // Log sink slot 1 (reference 0x4267c0): forward to the server trace buffer.
-void LOG_OBJECT::v01(const char *text)
+void LOG_OBJECT::AppendTrace(const char *text)
 {
     g_server.AppendTrace(text);
 }
@@ -355,13 +355,13 @@ int SERVER::Execute()
             }
             catch (char *text)
             {
-                g_logPointer->v01(text);
-                g_logPointer->v01(g_strTraceExclusiveEntityExecute);
+                g_logPointer->AppendTrace(text);
+                g_logPointer->AppendTrace(g_strTraceExclusiveEntityExecute);
                 throw;
             }
             catch (...)
             {
-                g_logPointer->v01(g_strTraceExclusiveEntityExecute);
+                g_logPointer->AppendTrace(g_strTraceExclusiveEntityExecute);
                 throw;
             }
         }
@@ -383,13 +383,13 @@ int SERVER::Execute()
         }
         catch (char *text)
         {
-            g_logPointer->v01(text);
-            g_logPointer->v01(g_strTraceServerExecuteLayers);
+            g_logPointer->AppendTrace(text);
+            g_logPointer->AppendTrace(g_strTraceServerExecuteLayers);
             throw;
         }
         catch (...)
         {
-            g_logPointer->v01(g_strTraceServerExecuteLayers);
+            g_logPointer->AppendTrace(g_strTraceServerExecuteLayers);
             throw;
         }
 
@@ -405,13 +405,13 @@ int SERVER::Execute()
         }
         catch (char *text)
         {
-            g_logPointer->v01(text);
-            g_logPointer->v01(g_strTraceSoundExecute);
+            g_logPointer->AppendTrace(text);
+            g_logPointer->AppendTrace(g_strTraceSoundExecute);
             throw;
         }
         catch (...)
         {
-            g_logPointer->v01(g_strTraceSoundExecute);
+            g_logPointer->AppendTrace(g_strTraceSoundExecute);
             throw;
         }
 

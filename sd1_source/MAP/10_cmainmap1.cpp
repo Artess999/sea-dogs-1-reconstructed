@@ -30,15 +30,15 @@ CMainMap::CMainMap()
     {
         if (g_log)
         {
-            g_log->v01(&e);
-            g_log->v01(g_logCMainMapCtor);
+            g_log->AppendTrace(&e);
+            g_log->AppendTrace(g_logCMainMapCtor);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(g_logCMainMapCtor);
+            g_log->AppendTrace(g_logCMainMapCtor);
         throw;
     }
 }
@@ -59,15 +59,15 @@ CMainMap::~CMainMap()
     {
         if (g_log)
         {
-            g_log->v01(&e);
-            g_log->v01(g_logCMainMapDtor);
+            g_log->AppendTrace(&e);
+            g_log->AppendTrace(g_logCMainMapDtor);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(g_logCMainMapDtor);
+            g_log->AppendTrace(g_logCMainMapDtor);
         throw;
     }
 }
@@ -138,15 +138,15 @@ void CMainMap::SaveAllFiles()
     {
         if (g_log)
         {
-            g_log->v01(&e);
-            g_log->v01(g_logSaveAllFiles);
+            g_log->AppendTrace(&e);
+            g_log->AppendTrace(g_logSaveAllFiles);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(g_logSaveAllFiles);
+            g_log->AppendTrace(g_logSaveAllFiles);
         throw;
     }
 }
@@ -176,15 +176,15 @@ void CMainMap::LoadFlags()
     {
         if (g_log)
         {
-            g_log->v01(&e);
-            g_log->v01(g_logLoadFlags);
+            g_log->AppendTrace(&e);
+            g_log->AppendTrace(g_logLoadFlags);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(g_logLoadFlags);
+            g_log->AppendTrace(g_logLoadFlags);
         throw;
     }
 }
@@ -219,15 +219,15 @@ void CMainMap::UpdateIslandsLayer()
     {
         if (g_log)
         {
-            g_log->v01(&e);
-            g_log->v01(g_logUpdateIslandsLayer);
+            g_log->AppendTrace(&e);
+            g_log->AppendTrace(g_logUpdateIslandsLayer);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(g_logUpdateIslandsLayer);
+            g_log->AppendTrace(g_logUpdateIslandsLayer);
         throw;
     }
 }
@@ -308,15 +308,15 @@ void CMainMap::LoadPatterns()
     {
         if (g_log)
         {
-            g_log->v01(&e);
-            g_log->v01(g_logLoadPatterns);
+            g_log->AppendTrace(&e);
+            g_log->AppendTrace(g_logLoadPatterns);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(g_logLoadPatterns);
+            g_log->AppendTrace(g_logLoadPatterns);
         throw;
     }
 }
@@ -365,15 +365,15 @@ void CMainMap::LoadMessages()
     {
         if (g_log)
         {
-            g_log->v01(&e);
-            g_log->v01(g_logLoadMessages);
+            g_log->AppendTrace(&e);
+            g_log->AppendTrace(g_logLoadMessages);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(g_logLoadMessages);
+            g_log->AppendTrace(g_logLoadMessages);
         throw;
     }
 }
@@ -395,15 +395,15 @@ void CMainMap::LoadSprites()
     {
         if (g_log)
         {
-            g_log->v01(&e);
-            g_log->v01(g_logLoadSprites);
+            g_log->AppendTrace(&e);
+            g_log->AppendTrace(g_logLoadSprites);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(g_logLoadSprites);
+            g_log->AppendTrace(g_logLoadSprites);
         throw;
     }
 }
@@ -486,15 +486,15 @@ void CMainMap::LoadIslands()
     {
         if (g_log)
         {
-            g_log->v01(&e);
-            g_log->v01(g_logLoadIslands);
+            g_log->AppendTrace(&e);
+            g_log->AppendTrace(g_logLoadIslands);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(g_logLoadIslands);
+            g_log->AppendTrace(g_logLoadIslands);
         throw;
     }
 }
@@ -524,15 +524,15 @@ void CMainMap::LoadAnchors()
     {
         if (g_log)
         {
-            g_log->v01(&e);
-            g_log->v01(g_logLoadAnchors);
+            g_log->AppendTrace(&e);
+            g_log->AppendTrace(g_logLoadAnchors);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(g_logLoadAnchors);
+            g_log->AppendTrace(g_logLoadAnchors);
         throw;
     }
 }

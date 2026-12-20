@@ -144,13 +144,13 @@ void CANNON::FireSingleCannon(long gunIndex)
     }
     catch (int exceptionCode)
     {
-        g_log->v01(&exceptionCode);
-        g_log->v01("CANNON::FireSingleCannon(long idx)");
+        g_log->AppendTrace(&exceptionCode);
+        g_log->AppendTrace("CANNON::FireSingleCannon(long idx)");
         throw;
     }
     catch (...)
     {
-        g_log->v01("CANNON::FireSingleCannon(long idx)");
+        g_log->AppendTrace("CANNON::FireSingleCannon(long idx)");
         throw;
     }
 }
@@ -438,13 +438,13 @@ void CANNON::Fire()
     }
     catch (int exceptionCode)
     {
-        g_log->v01(&exceptionCode);
-        g_log->v01("CANNON::Fire()");
+        g_log->AppendTrace(&exceptionCode);
+        g_log->AppendTrace("CANNON::Fire()");
         throw;
     }
     catch (...)
     {
-        g_log->v01("CANNON::Fire()");
+        g_log->AppendTrace("CANNON::Fire()");
         throw;
     }
 }

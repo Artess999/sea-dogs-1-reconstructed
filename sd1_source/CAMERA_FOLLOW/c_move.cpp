@@ -92,13 +92,13 @@ CVECTOR CAMERA_FOLLOW::Move(CVECTOR prev_pos, CVECTOR pos)
     }
     catch (char *error)
     {
-        ((LOG *)g_log)->v01((void *)error);
-        ((LOG *)g_log)->v01((void *)g_funcMoveName);
+        ((LOG *)g_log)->AppendTrace((void *)error);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcMoveName);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->v01((void *)g_funcMoveName);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcMoveName);
         throw;
     }
 }

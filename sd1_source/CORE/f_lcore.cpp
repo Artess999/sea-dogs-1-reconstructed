@@ -168,13 +168,13 @@ dword LCORE::Init(void *api)
     }
     catch (int e)
     {
-        g_log->v01((void *)e);
-        g_log->v01((void *)g_lcoreInitName);
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)g_lcoreInitName);
         throw 0;
     }
     catch (...)
     {
-        g_log->v01((void *)g_lcoreInitName);
+        g_log->AppendTrace((void *)g_lcoreInitName);
         throw;
     }
 }
@@ -324,13 +324,13 @@ dword LCORE::Realize(dword delta)
     }
     catch (int e)
     {
-        g_log->v01((void *)e);
-        g_log->v01((void *)g_lcoreExecuteName);
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)g_lcoreExecuteName);
         throw 0;
     }
     catch (...)
     {
-        g_log->v01((void *)g_lcoreExecuteName);
+        g_log->AppendTrace((void *)g_lcoreExecuteName);
         throw;
     }
 }
@@ -471,13 +471,13 @@ dword LCORE::f5(dword msg, dword wParam, dword lParam)
     }
     catch (int e)
     {
-        g_log->v01((void *)e);
-        g_log->v01((void *)g_lcoreProcessMessageArgsName);
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)g_lcoreProcessMessageArgsName);
         throw 0;
     }
     catch (...)
     {
-        g_log->v01((void *)g_lcoreProcessMessageArgsName);
+        g_log->AppendTrace((void *)g_lcoreProcessMessageArgsName);
         throw;
     }
 }

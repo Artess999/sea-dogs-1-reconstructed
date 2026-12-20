@@ -537,13 +537,13 @@ dword LCORE::ProcessMessage(MESSAGE *message)
     }
     catch (int e)
     {
-        g_log->v01((void *)e);
-        g_log->v01((void *)g_lcoreProcessMessageName);
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)g_lcoreProcessMessageName);
         throw 0;
     }
     catch (...)
     {
-        g_log->v01((void *)g_lcoreProcessMessageName);
+        g_log->AppendTrace((void *)g_lcoreProcessMessageName);
         throw;
     }
 }

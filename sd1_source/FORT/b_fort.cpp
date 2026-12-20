@@ -61,13 +61,13 @@ dword FORT::Init(void *_API)
     }
     catch (int errorValue)
     {
-        ((LOG *)g_log)->v01((void *)errorValue);
-        ((LOG *)g_log)->v01((void *)g_funcInitName);
+        ((LOG *)g_log)->AppendTrace((void *)errorValue);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcInitName);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->v01((void *)g_funcInitName);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcInitName);
         throw;
     }
 }
@@ -209,13 +209,13 @@ dword FORT::ProcessMessage(MESSAGE *message)
     }
     catch (int errorValue)
     {
-        ((LOG *)g_log)->v01((void *)errorValue);
-        ((LOG *)g_log)->v01((void *)g_funcProcessName);
+        ((LOG *)g_log)->AppendTrace((void *)errorValue);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcProcessName);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->v01((void *)g_funcProcessName);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcProcessName);
         throw;
     }
 }
@@ -249,13 +249,13 @@ dword FORT::Realize(dword delta)
     }
     catch (int errorValue)
     {
-        ((LOG *)g_log)->v01((void *)errorValue);
-        ((LOG *)g_log)->v01((void *)g_funcExecuteName);
+        ((LOG *)g_log)->AppendTrace((void *)errorValue);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcExecuteName);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->v01((void *)g_funcExecuteName);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcExecuteName);
         throw;
     }
 

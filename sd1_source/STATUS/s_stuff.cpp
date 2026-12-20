@@ -245,13 +245,13 @@ dword CSStuff::Init()
     }
     catch (int errorCode)
     {
-        g_log->v01(&errorCode);
-        g_log->v01(g_strLogCSStuffInit);
+        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace(g_strLogCSStuffInit);
         throw;
     }
     catch (...)
     {
-        g_log->v01(g_strLogCSStuffInit);
+        g_log->AppendTrace(g_strLogCSStuffInit);
         throw;
     }
 }
@@ -296,13 +296,13 @@ dword CSStuff::Start()
     }
     catch (int errorCode)
     {
-        g_log->v01(&errorCode);
-        g_log->v01(g_strLogCSStuffStart);
+        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace(g_strLogCSStuffStart);
         throw;
     }
     catch (...)
     {
-        g_log->v01(g_strLogCSStuffStart);
+        g_log->AppendTrace(g_strLogCSStuffStart);
         throw;
     }
 }
@@ -397,13 +397,13 @@ void CSStuff::DrawSkills()
     }
     catch (int errorCode)
     {
-        g_log->v01(&errorCode);
-        g_log->v01(g_strLogCSStuffDrawSkills);
+        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace(g_strLogCSStuffDrawSkills);
         throw;
     }
     catch (...)
     {
-        g_log->v01(g_strLogCSStuffDrawSkills);
+        g_log->AppendTrace(g_strLogCSStuffDrawSkills);
         throw;
     }
 }
@@ -644,13 +644,13 @@ dword CSStuff::Realize()
     }
     catch (int errorCode)
     {
-        g_log->v01(&errorCode);
-        g_log->v01(g_strLogCSStuffRealize);
+        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace(g_strLogCSStuffRealize);
         throw;
     }
     catch (...)
     {
-        g_log->v01(g_strLogCSStuffRealize);
+        g_log->AppendTrace(g_strLogCSStuffRealize);
         throw;
     }
 }
@@ -669,13 +669,13 @@ dword CSStuff::Execute(dword delta)
     }
     catch (int errorCode)
     {
-        g_log->v01(&errorCode);
-        g_log->v01(g_strLogCSStuffExecute);
+        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace(g_strLogCSStuffExecute);
         throw;
     }
     catch (...)
     {
-        g_log->v01(g_strLogCSStuffExecute);
+        g_log->AppendTrace(g_strLogCSStuffExecute);
         throw;
     }
 }
@@ -700,13 +700,13 @@ void CSStuff::FireCurrentOfficer()
     }
     catch (int errorCode)
     {
-        g_log->v01(&errorCode);
-        g_log->v01(g_strLogCSStuffFireCurrentOfficer);
+        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace(g_strLogCSStuffFireCurrentOfficer);
         throw;
     }
     catch (...)
     {
-        g_log->v01(g_strLogCSStuffFireCurrentOfficer);
+        g_log->AppendTrace(g_strLogCSStuffFireCurrentOfficer);
         throw;
     }
 }
@@ -795,13 +795,13 @@ dword CSStuff::ProcessMessage(dword iMsg, dword wParam, dword lParam)
     }
     catch (int errorCode)
     {
-        g_log->v01(&errorCode);
-        g_log->v01(g_strLogCSStuffProcessMessage);
+        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace(g_strLogCSStuffProcessMessage);
         throw;
     }
     catch (...)
     {
-        g_log->v01(g_strLogCSStuffProcessMessage);
+        g_log->AppendTrace(g_strLogCSStuffProcessMessage);
         throw;
     }
 }
@@ -841,13 +841,13 @@ void CSStuff::DrawCrew()
     }
     catch (int errorCode)
     {
-        g_log->v01(&errorCode);
-        g_log->v01(g_strLogCSStuffDrawCrew);
+        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace(g_strLogCSStuffDrawCrew);
         throw;
     }
     catch (...)
     {
-        g_log->v01(g_strLogCSStuffDrawCrew);
+        g_log->AppendTrace(g_strLogCSStuffDrawCrew);
         throw;
     }
 }
@@ -1054,13 +1054,13 @@ void __fastcall CSStuff::ButtonCallback(CButton *button, char *userData)
     }
     catch (int errorCode)
     {
-        g_log->v01(&errorCode);
-        g_log->v01(g_strLogCSStuffButtonCallback);
+        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace(g_strLogCSStuffButtonCallback);
         throw;
     }
     catch (...)
     {
-        g_log->v01(g_strLogCSStuffButtonCallback);
+        g_log->AppendTrace(g_strLogCSStuffButtonCallback);
         throw;
     }
 }
@@ -1098,13 +1098,13 @@ void __fastcall CSStuff::EditHelpCallback(CEdit *edit, char *userData)
     }
     catch (int errorCode)
     {
-        g_log->v01(&errorCode);
-        g_log->v01(g_strLogCSStuffEditHelpCallback);
+        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace(g_strLogCSStuffEditHelpCallback);
         throw;
     }
     catch (...)
     {
-        g_log->v01(g_strLogCSStuffEditHelpCallback);
+        g_log->AppendTrace(g_strLogCSStuffEditHelpCallback);
         throw;
     }
 }

@@ -123,13 +123,13 @@ int SHIP::UpdateState(SHIP_STATE *state, CVECTOR *wind, float dtime)
     }
     catch (int exceptionCode)
     {
-        g_log->v01((void *)exceptionCode);
-        g_log->v01((void *)"SHIP::Update(SHIP_STATE *state, CVECTOR *wind, float dtime)");
+        g_log->AppendTrace((void *)exceptionCode);
+        g_log->AppendTrace((void *)"SHIP::Update(SHIP_STATE *state, CVECTOR *wind, float dtime)");
         throw 0;
     }
     catch (...)
     {
-        g_log->v01((void *)"SHIP::Update(SHIP_STATE *state, CVECTOR *wind, float dtime)");
+        g_log->AppendTrace((void *)"SHIP::Update(SHIP_STATE *state, CVECTOR *wind, float dtime)");
         throw;
     }
 }
@@ -257,13 +257,13 @@ void SHIP::WaveMotion(float ftime)
     }
     catch (int errorCode)
     {
-        g_log->v01((void *)errorCode);
-        g_log->v01((void *)"SHIP::WaveMotion(float ftime)");
+        g_log->AppendTrace((void *)errorCode);
+        g_log->AppendTrace((void *)"SHIP::WaveMotion(float ftime)");
         throw 0;
     }
     catch (...)
     {
-        g_log->v01((void *)"SHIP::WaveMotion(float ftime)");
+        g_log->AppendTrace((void *)"SHIP::WaveMotion(float ftime)");
         throw;
     }
 }

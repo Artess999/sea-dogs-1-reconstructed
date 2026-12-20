@@ -91,13 +91,13 @@ dword LAND_SECTOR::Init(void *api)
     }
     catch (int e)
     {
-        ((LOG *)g_logger)->v01((void *)e);
-        ((LOG *)g_logger)->v01((void *)g_funcInit);
+        ((LOG *)g_logger)->AppendTrace((void *)e);
+        ((LOG *)g_logger)->AppendTrace((void *)g_funcInit);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_logger)->v01((void *)g_funcInit);
+        ((LOG *)g_logger)->AppendTrace((void *)g_funcInit);
         throw;
     }
 }
@@ -312,13 +312,13 @@ dword LAND_SECTOR::Realize(dword DeltaTime)
     }
     catch (int e)
     {
-        ((LOG *)g_logger)->v01((void *)e);
-        ((LOG *)g_logger)->v01((void *)g_funcExecute);
+        ((LOG *)g_logger)->AppendTrace((void *)e);
+        ((LOG *)g_logger)->AppendTrace((void *)g_funcExecute);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_logger)->v01((void *)g_funcExecute);
+        ((LOG *)g_logger)->AppendTrace((void *)g_funcExecute);
         throw;
     }
 }
@@ -336,13 +336,13 @@ dword LAND_SECTOR::f5(dword, dword, dword)
     }
     catch (int e)
     {
-        ((LOG *)g_logger)->v01((void *)e);
-        ((LOG *)g_logger)->v01((void *)g_funcProcDword);
+        ((LOG *)g_logger)->AppendTrace((void *)e);
+        ((LOG *)g_logger)->AppendTrace((void *)g_funcProcDword);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_logger)->v01((void *)g_funcProcDword);
+        ((LOG *)g_logger)->AppendTrace((void *)g_funcProcDword);
         throw;
     }
 }
@@ -564,13 +564,13 @@ dword LAND_SECTOR::ProcessMessage(MESSAGE *message)
     }
     catch (int e)
     {
-        ((LOG *)g_logger)->v01((void *)e);
-        ((LOG *)g_logger)->v01((void *)g_funcProcDword2);
+        ((LOG *)g_logger)->AppendTrace((void *)e);
+        ((LOG *)g_logger)->AppendTrace((void *)g_funcProcDword2);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_logger)->v01((void *)g_funcProcDword2);
+        ((LOG *)g_logger)->AppendTrace((void *)g_funcProcDword2);
         throw;
     }
 }

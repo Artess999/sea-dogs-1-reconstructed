@@ -447,8 +447,8 @@ BOOL LAYER::DeleteEntity(int handle, int freeEntity)
     }
     catch (char *errorText)
     {
-        g_logPointer->v01(errorText);
-        g_logPointer->v01(g_strTraceDeleteEntity);
+        g_logPointer->AppendTrace(errorText);
+        g_logPointer->AppendTrace(g_strTraceDeleteEntity);
         throw 0;
     }
 }
@@ -626,8 +626,8 @@ int LAYER::CreateEntity(const char *name, const char *category, int configId, in
     }
     catch (char *errorText)
     {
-        g_logPointer->v01(errorText);
-        g_logPointer->v01(m_errorBuffer);
+        g_logPointer->AppendTrace(errorText);
+        g_logPointer->AppendTrace(m_errorBuffer);
         throw 0;
     }
 }
@@ -693,8 +693,8 @@ int LAYER::TransferMessage(ENGINE_SERVER_MESSAGE *message)
     }
     catch (char *errorText)
     {
-        g_logPointer->v01(errorText);
-        g_logPointer->v01(m_errorBuffer);
+        g_logPointer->AppendTrace(errorText);
+        g_logPointer->AppendTrace(m_errorBuffer);
         throw 0;
     }
 }
@@ -760,8 +760,8 @@ int LAYER::ExecuteServerMessage(ENGINE_SERVER_MESSAGE *message)
     }
     catch (char *errorText)
     {
-        g_logPointer->v01(errorText);
-        g_logPointer->v01(g_strTraceLayerExecuteServerMessage);
+        g_logPointer->AppendTrace(errorText);
+        g_logPointer->AppendTrace(g_strTraceLayerExecuteServerMessage);
         throw 0;
     }
 }
@@ -805,8 +805,8 @@ cleanup:
     }
     catch (char *errorText)
     {
-        g_logPointer->v01(errorText);
-        g_logPointer->v01(g_strTraceLayerProcessMessages);
+        g_logPointer->AppendTrace(errorText);
+        g_logPointer->AppendTrace(g_strTraceLayerProcessMessages);
         throw;
     }
 }
@@ -855,8 +855,8 @@ dword LAYER::Execute(dword deltaTime)
     }
     catch (char *errorText)
     {
-        g_logPointer->v01(errorText);
-        g_logPointer->v01(g_strTraceLayerExecute);
+        g_logPointer->AppendTrace(errorText);
+        g_logPointer->AppendTrace(g_strTraceLayerExecute);
         throw;
     }
 }
@@ -872,8 +872,8 @@ int LAYER::ExecuteExclusive(dword deltaTime)
     }
     catch (char *errorText)
     {
-        g_logPointer->v01(errorText);
-        g_logPointer->v01(g_strTraceLayerExecuteExclusive);
+        g_logPointer->AppendTrace(errorText);
+        g_logPointer->AppendTrace(g_strTraceLayerExecuteExclusive);
         throw 0;
     }
 }
@@ -943,8 +943,8 @@ int LAYER::ExecuteNormal(dword deltaTime)
     }
     catch (char *errorText)
     {
-        g_logPointer->v01(errorText);
-        g_logPointer->v01(g_strTraceLayerExecuteNormal);
+        g_logPointer->AppendTrace(errorText);
+        g_logPointer->AppendTrace(g_strTraceLayerExecuteNormal);
         throw 0;
     }
 }
@@ -1261,8 +1261,8 @@ void LAYER::ProcessEvent(long eventCode, long lParam, int *data)
     }
     catch (char *errorText)
     {
-        g_logPointer->v01(errorText);
-        g_logPointer->v01(g_strTraceLayerProcessEvent);
+        g_logPointer->AppendTrace(errorText);
+        g_logPointer->AppendTrace(g_strTraceLayerProcessEvent);
         throw 0;
     }
 }

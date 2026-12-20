@@ -28,13 +28,13 @@ int SQUAD_CONTROL::AddShip(long engineId)
     }
     catch (int errorCode)
     {
-        ((LOG *)g_logObject)->v01(&errorCode);
-        ((LOG *)g_logObject)->v01((void *)"SQUAD_CONTROL::ADD_sco(long engine_id)");
+        ((LOG *)g_logObject)->AppendTrace(&errorCode);
+        ((LOG *)g_logObject)->AppendTrace((void *)"SQUAD_CONTROL::ADD_sco(long engine_id)");
         throw;
     }
     catch (...)
     {
-        ((LOG *)g_logObject)->v01((void *)"SQUAD_CONTROL::ADD_sco(long engine_id)");
+        ((LOG *)g_logObject)->AppendTrace((void *)"SQUAD_CONTROL::ADD_sco(long engine_id)");
         throw;
     }
 }
@@ -74,13 +74,13 @@ int SQUAD_CONTROL::DelShip(long engineId)
     }
     catch (int errorCode)
     {
-        ((LOG *)g_logObject)->v01(&errorCode);
-        ((LOG *)g_logObject)->v01((void *)"SQUAD_CONTROL::DEL_sco(long engine_id)");
+        ((LOG *)g_logObject)->AppendTrace(&errorCode);
+        ((LOG *)g_logObject)->AppendTrace((void *)"SQUAD_CONTROL::DEL_sco(long engine_id)");
         throw;
     }
     catch (...)
     {
-        ((LOG *)g_logObject)->v01((void *)"SQUAD_CONTROL::DEL_sco(long engine_id)");
+        ((LOG *)g_logObject)->AppendTrace((void *)"SQUAD_CONTROL::DEL_sco(long engine_id)");
         throw;
     }
 }
@@ -106,13 +106,13 @@ void SQUAD_CONTROL::AddAllShips()
     }
     catch (int errorCode)
     {
-        ((LOG *)g_logObject)->v01(&errorCode);
-        ((LOG *)g_logObject)->v01((void *)"SQUAD_CONTROL::ADDALL_sco()");
+        ((LOG *)g_logObject)->AppendTrace(&errorCode);
+        ((LOG *)g_logObject)->AppendTrace((void *)"SQUAD_CONTROL::ADDALL_sco()");
         throw;
     }
     catch (...)
     {
-        ((LOG *)g_logObject)->v01((void *)"SQUAD_CONTROL::ADDALL_sco()");
+        ((LOG *)g_logObject)->AppendTrace((void *)"SQUAD_CONTROL::ADDALL_sco()");
         throw;
     }
 }
@@ -130,13 +130,13 @@ void SQUAD_CONTROL::DelAllShips()
     }
     catch (int errorCode)
     {
-        ((LOG *)g_logObject)->v01(&errorCode);
-        ((LOG *)g_logObject)->v01((void *)"SQUAD_CONTROL::DELALL_sco()");
+        ((LOG *)g_logObject)->AppendTrace(&errorCode);
+        ((LOG *)g_logObject)->AppendTrace((void *)"SQUAD_CONTROL::DELALL_sco()");
         throw;
     }
     catch (...)
     {
-        ((LOG *)g_logObject)->v01((void *)"SQUAD_CONTROL::DELALL_sco()");
+        ((LOG *)g_logObject)->AppendTrace((void *)"SQUAD_CONTROL::DELALL_sco()");
         throw;
     }
 }

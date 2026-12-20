@@ -283,15 +283,15 @@ dword MAP::Init(void *api)
     {
         if (g_log)
         {
-            g_log->v01(&e);
-            g_log->v01(g_logMapInit);
+            g_log->AppendTrace(&e);
+            g_log->AppendTrace(g_logMapInit);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(g_logMapInit);
+            g_log->AppendTrace(g_logMapInit);
         throw;
     }
     return 0;

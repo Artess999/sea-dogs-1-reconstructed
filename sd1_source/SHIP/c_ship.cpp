@@ -164,13 +164,13 @@ dword SHIP::Realize(dword delta)
     }
     catch (int errorCode)
     {
-        g_log->v01((void *)errorCode);
-        g_log->v01((void *)"SHIP::Execute(...)state.enemy_id:zero logic pointer");
+        g_log->AppendTrace((void *)errorCode);
+        g_log->AppendTrace((void *)"SHIP::Execute(...)state.enemy_id:zero logic pointer");
         throw 0;
     }
     catch (...)
     {
-        g_log->v01((void *)"SHIP::Execute(...)state.enemy_id:zero logic pointer");
+        g_log->AppendTrace((void *)"SHIP::Execute(...)state.enemy_id:zero logic pointer");
         throw;
     }
 
@@ -557,13 +557,13 @@ int SHIP::AdvancedExecute(dword dtime)
     }
     catch (int exceptionCode)
     {
-        g_log->v01((void *)exceptionCode);
-        g_log->v01((void *)"SHIP::AdvancedExecute(DWORD dtime)");
+        g_log->AppendTrace((void *)exceptionCode);
+        g_log->AppendTrace((void *)"SHIP::AdvancedExecute(DWORD dtime)");
         throw 0;
     }
     catch (...)
     {
-        g_log->v01((void *)"SHIP::AdvancedExecute(DWORD dtime)");
+        g_log->AppendTrace((void *)"SHIP::AdvancedExecute(DWORD dtime)");
         throw;
     }
 }
@@ -795,13 +795,13 @@ int SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)
     }
     catch (int errorCode)
     {
-        g_log->v01((void *)errorCode);
-        g_log->v01((void *)"SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)");
+        g_log->AppendTrace((void *)errorCode);
+        g_log->AppendTrace((void *)"SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)");
         throw 0;
     }
     catch (...)
     {
-        g_log->v01((void *)"SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)");
+        g_log->AppendTrace((void *)"SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)");
         throw;
     }
 }

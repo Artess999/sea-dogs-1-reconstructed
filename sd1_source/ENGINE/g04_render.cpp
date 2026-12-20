@@ -755,13 +755,13 @@ void *ENGINE_CONTEXT::LockSprite(int index)
     }
     catch (char *message)
     {
-        g_logPointer->v01(message);
-        g_logPointer->v01(g_strTraceEngineSpriteLock);
+        g_logPointer->AppendTrace(message);
+        g_logPointer->AppendTrace(g_strTraceEngineSpriteLock);
         throw 0;
     }
     catch (...)
     {
-        g_logPointer->v01(g_strTraceEngineSpriteLock);
+        g_logPointer->AppendTrace(g_strTraceEngineSpriteLock);
         throw;
     }
 }

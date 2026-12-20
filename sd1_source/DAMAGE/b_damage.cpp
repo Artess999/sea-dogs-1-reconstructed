@@ -84,13 +84,13 @@ dword DAMAGE::Init(void *api)
     }
     catch (int e)
     {
-        ((LOG *)g_log)->v01((void *)e);
-        ((LOG *)g_log)->v01((void *)g_funcInit);
+        ((LOG *)g_log)->AppendTrace((void *)e);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcInit);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->v01((void *)g_funcInit);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcInit);
         throw;
     }
 }
@@ -152,13 +152,13 @@ dword DAMAGE::ProcessMessage(MESSAGE *message)
     }
     catch (int e)
     {
-        ((LOG *)g_log)->v01((void *)e);
-        ((LOG *)g_log)->v01((void *)g_funcProcess);
+        ((LOG *)g_log)->AppendTrace((void *)e);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcProcess);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->v01((void *)g_funcProcess);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcProcess);
         throw;
     }
 }
@@ -180,13 +180,13 @@ dword DAMAGE::Realize(dword delta)
     }
     catch (int e)
     {
-        ((LOG *)g_log)->v01((void *)e);
-        ((LOG *)g_log)->v01((void *)g_funcExecute);
+        ((LOG *)g_log)->AppendTrace((void *)e);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcExecute);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->v01((void *)g_funcExecute);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcExecute);
         throw;
     }
 }
@@ -261,13 +261,13 @@ dword DAMAGE::f4(dword delta, dword viewportIndex)
     }
     catch (int e)
     {
-        ((LOG *)g_log)->v01((void *)e);
-        ((LOG *)g_log)->v01((void *)g_funcRealize);
+        ((LOG *)g_log)->AppendTrace((void *)e);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcRealize);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->v01((void *)g_funcRealize);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcRealize);
         throw;
     }
 }
@@ -293,13 +293,13 @@ dword DAMAGE::CodeDamageState(int targetIndex, float tx, float ty)
     }
     catch (int e)
     {
-        ((LOG *)g_log)->v01((void *)e);
-        ((LOG *)g_log)->v01((void *)g_funcCode);
+        ((LOG *)g_log)->AppendTrace((void *)e);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcCode);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->v01((void *)g_funcCode);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcCode);
         throw;
     }
 }
@@ -318,13 +318,13 @@ bool DAMAGE::DecodeDamageState(dword data, int &targetIndex, float &tx, float &t
     }
     catch (int e)
     {
-        ((LOG *)g_log)->v01((void *)e);
-        ((LOG *)g_log)->v01((void *)g_funcDecode);
+        ((LOG *)g_log)->AppendTrace((void *)e);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcDecode);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->v01((void *)g_funcDecode);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcDecode);
         throw;
     }
 }
@@ -447,13 +447,13 @@ void DAMAGE::SetStain(long geoID, long sobj, long trg, float x, float y, float z
     }
     catch (int e)
     {
-        ((LOG *)g_log)->v01((void *)e);
-        ((LOG *)g_log)->v01((void *)g_funcSetStain);
+        ((LOG *)g_log)->AppendTrace((void *)e);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcSetStain);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->v01((void *)g_funcSetStain);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcSetStain);
         throw;
     }
 }
@@ -488,13 +488,13 @@ void DAMAGE::FreeStain(UINT i)
     }
     catch (int e)
     {
-        ((LOG *)g_log)->v01((void *)e);
-        ((LOG *)g_log)->v01((void *)g_funcFreeStain);
+        ((LOG *)g_log)->AppendTrace((void *)e);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcFreeStain);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->v01((void *)g_funcFreeStain);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcFreeStain);
         throw;
     }
 }
@@ -533,13 +533,13 @@ int DAMAGE::FindFreeStain()
     }
     catch (int e)
     {
-        ((LOG *)g_log)->v01((void *)e);
-        ((LOG *)g_log)->v01((void *)g_funcFindFree);
+        ((LOG *)g_log)->AppendTrace((void *)e);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcFindFree);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->v01((void *)g_funcFindFree);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcFindFree);
         throw;
     }
 }
@@ -627,13 +627,13 @@ void DAMAGE::RestoreStain(long geoID, dword state)
     }
     catch (int e)
     {
-        ((LOG *)g_log)->v01((void *)e);
-        ((LOG *)g_log)->v01((void *)g_funcRestore);
+        ((LOG *)g_log)->AppendTrace((void *)e);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcRestore);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->v01((void *)g_funcRestore);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcRestore);
         throw;
     }
 }
@@ -683,13 +683,13 @@ void DAMAGE::MoveByNormal(UINT groupIndex)
     }
     catch (int e)
     {
-        ((LOG *)g_log)->v01((void *)e);
-        ((LOG *)g_log)->v01((void *)g_funcMoveByNormal);
+        ((LOG *)g_log)->AppendTrace((void *)e);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcMoveByNormal);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->v01((void *)g_funcMoveByNormal);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcMoveByNormal);
         throw;
     }
 }
@@ -711,13 +711,13 @@ void DAMAGE::CopyVertex(TSET_VERTEX &destination, MESH_VERTEX &source)
     }
     catch (int e)
     {
-        ((LOG *)g_log)->v01((void *)e);
-        ((LOG *)g_log)->v01((void *)g_funcCopyVertex);
+        ((LOG *)g_log)->AppendTrace((void *)e);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcCopyVertex);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->v01((void *)g_funcCopyVertex);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcCopyVertex);
         throw;
     }
 }

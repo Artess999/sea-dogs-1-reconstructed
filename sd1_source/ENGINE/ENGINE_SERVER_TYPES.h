@@ -590,7 +590,7 @@ public:
     {
     }
 
-    virtual void v01(const char *text)
+    virtual void AppendTrace(const char *text)
     {
     }
 };
@@ -600,7 +600,7 @@ class LOG_OBJECT : public LOG_BASE
 public:
     LOG_OBJECT();
     virtual ~LOG_OBJECT();
-    virtual void v01(const char *text);
+    virtual void AppendTrace(const char *text);
 
     byte m_unk_004[0x1004];  // +0x004 .. +0x1007
 };

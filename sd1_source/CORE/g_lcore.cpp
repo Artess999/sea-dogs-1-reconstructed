@@ -162,13 +162,13 @@ int LCORE::LoadInterface(char *logic, char *sub)
     }
     catch (int e)
     {
-        g_log->v01((void *)e);
-        g_log->v01((void *)g_lcoreLoadInterfaceName);
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)g_lcoreLoadInterfaceName);
         throw 0;
     }
     catch (...)
     {
-        g_log->v01((void *)g_lcoreLoadInterfaceName);
+        g_log->AppendTrace((void *)g_lcoreLoadInterfaceName);
         throw;
     }
 }
@@ -276,13 +276,13 @@ int LCORE::LoadMain(char *logic, char *sub)
     }
     catch (int e)
     {
-        g_log->v01((void *)e);
-        g_log->v01((void *)g_lcoreLoadMainName);
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)g_lcoreLoadMainName);
         throw 0;
     }
     catch (...)
     {
-        g_log->v01((void *)g_lcoreLoadMainName);
+        g_log->AppendTrace((void *)g_lcoreLoadMainName);
         throw;
     }
 }
@@ -354,13 +354,13 @@ int LCORE::LoadSublevel(char *logic, int sub)
     }
     catch (int e)
     {
-        g_log->v01((void *)e);
-        g_log->v01((void *)g_lcoreLoadSublevelName);
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)g_lcoreLoadSublevelName);
         throw 0;
     }
     catch (...)
     {
-        g_log->v01((void *)g_lcoreLoadSublevelName);
+        g_log->AppendTrace((void *)g_lcoreLoadSublevelName);
         throw;
     }
 }
@@ -546,13 +546,13 @@ int LCORE::LoadCharacters()
     }
     catch (int e)
     {
-        g_log->v01((void *)e);
-        g_log->v01((void *)g_lcoreLoadCharactersName);
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)g_lcoreLoadCharactersName);
         throw 0;
     }
     catch (...)
     {
-        g_log->v01((void *)g_lcoreLoadCharactersName);
+        g_log->AppendTrace((void *)g_lcoreLoadCharactersName);
         throw;
     }
 }
@@ -682,13 +682,13 @@ int LCORE::AdvanceStoryLine(int index)
     }
     catch (int e)
     {
-        g_log->v01((void *)e);
-        g_log->v01((void *)g_lcoreAdvanceStoryLineName);
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)g_lcoreAdvanceStoryLineName);
         throw 0;
     }
     catch (...)
     {
-        g_log->v01((void *)g_lcoreAdvanceStoryLineName);
+        g_log->AppendTrace((void *)g_lcoreAdvanceStoryLineName);
         throw;
     }
 }
@@ -737,13 +737,13 @@ int LCORE::SetStoryLineQuest(const char *story, char *quest)
     }
     catch (int e)
     {
-        g_log->v01((void *)e);
-        g_log->v01((void *)g_lcoreSetStoryLineQuestName);
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace((void *)g_lcoreSetStoryLineQuestName);
         throw 0;
     }
     catch (...)
     {
-        g_log->v01((void *)g_lcoreSetStoryLineQuestName);
+        g_log->AppendTrace((void *)g_lcoreSetStoryLineQuestName);
         throw;
     }
 }

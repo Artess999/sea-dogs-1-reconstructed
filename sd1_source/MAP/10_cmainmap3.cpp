@@ -100,15 +100,15 @@ BOOL CMainMap::Stop()
     {
         if (g_log)
         {
-            g_log->v01(&e);
-            g_log->v01(g_logStop);
+            g_log->AppendTrace(&e);
+            g_log->AppendTrace(g_logStop);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(g_logStop);
+            g_log->AppendTrace(g_logStop);
         throw;
     }
 }
@@ -158,15 +158,15 @@ BOOL CMainMap::Realize()
     {
         if (g_log)
         {
-            g_log->v01(&e);
-            g_log->v01(g_logRealize);
+            g_log->AppendTrace(&e);
+            g_log->AppendTrace(g_logRealize);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(g_logRealize);
+            g_log->AppendTrace(g_logRealize);
         throw;
     }
     return 1;
@@ -194,15 +194,15 @@ void CMainMap::CheckCell(long cell)
     {
         if (g_log)
         {
-            g_log->v01(&e);
-            g_log->v01(g_logCheckCell);
+            g_log->AppendTrace(&e);
+            g_log->AppendTrace(g_logCheckCell);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(g_logCheckCell);
+            g_log->AppendTrace(g_logCheckCell);
         throw;
     }
 }
@@ -253,15 +253,15 @@ void CMainMap::WaitForTime(DWORD deltaTime)
     {
         if (g_log)
         {
-            g_log->v01(&e);
-            g_log->v01(g_logWaitForTime);
+            g_log->AppendTrace(&e);
+            g_log->AppendTrace(g_logWaitForTime);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(g_logWaitForTime);
+            g_log->AppendTrace(g_logWaitForTime);
         throw;
     }
 }
@@ -281,15 +281,15 @@ void CMainMap::StartNewSector(long island)
             {
                 if (g_log)
                 {
-                    g_log->v01(&e);
-                    g_log->v01(g_logStartNewSectorNoApi);
+                    g_log->AppendTrace(&e);
+                    g_log->AppendTrace(g_logStartNewSectorNoApi);
                 }
                 throw;
             }
             catch (...)
             {
                 if (g_log)
-                    g_log->v01(g_logStartNewSectorNoApi);
+                    g_log->AppendTrace(g_logStartNewSectorNoApi);
                 throw;
             }
         }
@@ -356,15 +356,15 @@ void CMainMap::StartNewSector(long island)
     {
         if (g_log)
         {
-            g_log->v01(&e);
-            g_log->v01(g_logStartNewSector);
+            g_log->AppendTrace(&e);
+            g_log->AppendTrace(g_logStartNewSector);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(g_logStartNewSector);
+            g_log->AppendTrace(g_logStartNewSector);
         throw;
     }
 }
@@ -394,15 +394,15 @@ long CMainMap::GetNationFromLayer(long layer, long x, long z, long nearIsland, l
     {
         if (g_log)
         {
-            g_log->v01(&e);
-            g_log->v01(g_logGetNationFromLayer);
+            g_log->AppendTrace(&e);
+            g_log->AppendTrace(g_logGetNationFromLayer);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(g_logGetNationFromLayer);
+            g_log->AppendTrace(g_logGetNationFromLayer);
         throw;
     }
 }
@@ -439,15 +439,15 @@ long CMainMap::GetShipType(BOOL merchant, long classCode)
     {
         if (g_log)
         {
-            g_log->v01(&e);
-            g_log->v01(g_logGetShipTypeByClass);
+            g_log->AppendTrace(&e);
+            g_log->AppendTrace(g_logGetShipTypeByClass);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(g_logGetShipTypeByClass);
+            g_log->AppendTrace(g_logGetShipTypeByClass);
         throw;
     }
 }
@@ -488,15 +488,15 @@ long CMainMap::GetShipType(BOOL merchant, long minClass, long maxClass)
     {
         if (g_log)
         {
-            g_log->v01(&e);
-            g_log->v01(g_logGetShipTypeByClassRange);
+            g_log->AppendTrace(&e);
+            g_log->AppendTrace(g_logGetShipTypeByClassRange);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(g_logGetShipTypeByClassRange);
+            g_log->AppendTrace(g_logGetShipTypeByClassRange);
         throw;
     }
 }
@@ -527,15 +527,15 @@ long CMainMap::ProcessPattern(long idx, long nation, long pattern)
     {
         if (g_log)
         {
-            g_log->v01(&e);
-            g_log->v01(g_logProcessPattern);
+            g_log->AppendTrace(&e);
+            g_log->AppendTrace(g_logProcessPattern);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(g_logProcessPattern);
+            g_log->AppendTrace(g_logProcessPattern);
         throw;
     }
 }
@@ -573,15 +573,15 @@ void CMainMap::CalculateOurEnemyHP(long *ourHp, long *enemyHp)
     {
         if (g_log)
         {
-            g_log->v01(&e);
-            g_log->v01(g_logCalculateOurEnemyHP);
+            g_log->AppendTrace(&e);
+            g_log->AppendTrace(g_logCalculateOurEnemyHP);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(g_logCalculateOurEnemyHP);
+            g_log->AppendTrace(g_logCalculateOurEnemyHP);
         throw;
     }
 }
@@ -610,15 +610,15 @@ BOOL CMainMap::isEnemy(long nation1, long nation2)
     {
         if (g_log)
         {
-            g_log->v01(&e);
-            g_log->v01(g_logIsEnemy);
+            g_log->AppendTrace(&e);
+            g_log->AppendTrace(g_logIsEnemy);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(g_logIsEnemy);
+            g_log->AppendTrace(g_logIsEnemy);
         throw;
     }
 }
@@ -677,15 +677,15 @@ BOOL CMainMap::GetWar(long existLayer, long x, long y, long firstNation, long ne
     {
         if (g_log)
         {
-            g_log->v01(&e);
-            g_log->v01(g_logGetWar);
+            g_log->AppendTrace(&e);
+            g_log->AppendTrace(g_logGetWar);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(g_logGetWar);
+            g_log->AppendTrace(g_logGetWar);
         throw;
     }
 }

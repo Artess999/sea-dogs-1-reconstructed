@@ -97,13 +97,13 @@ int ENGINE_LAYER::Link(long childId, long parentId)
     }
     catch (char *errorText)
     {
-        g_logPointer->v01(errorText);
-        g_logPointer->v01(g_strTraceLayerLink);
+        g_logPointer->AppendTrace(errorText);
+        g_logPointer->AppendTrace(g_strTraceLayerLink);
         throw 0;
     }
     catch (...)
     {
-        g_logPointer->v01(g_strTraceLayerLink);
+        g_logPointer->AppendTrace(g_strTraceLayerLink);
         throw;
     }
 }
@@ -189,13 +189,13 @@ int ENGINE_LAYER::Unlink(long childId)
     }
     catch (char *errorText)
     {
-        g_logPointer->v01(errorText);
-        g_logPointer->v01(g_strTraceLayerUnlink);
+        g_logPointer->AppendTrace(errorText);
+        g_logPointer->AppendTrace(g_strTraceLayerUnlink);
         throw 0;
     }
     catch (...)
     {
-        g_logPointer->v01(g_strTraceLayerUnlink);
+        g_logPointer->AppendTrace(g_strTraceLayerUnlink);
         throw;
     }
 }
@@ -211,13 +211,13 @@ int ENGINE_LAYER::BuildChainList(long rootId)
     }
     catch (char *errorText)
     {
-        g_logPointer->v01(errorText);
-        g_logPointer->v01(g_strTraceLayerBuildChainList);
+        g_logPointer->AppendTrace(errorText);
+        g_logPointer->AppendTrace(g_strTraceLayerBuildChainList);
         throw 0;
     }
     catch (...)
     {
-        g_logPointer->v01(g_strTraceLayerBuildChainList);
+        g_logPointer->AppendTrace(g_strTraceLayerBuildChainList);
         throw;
     }
 }
@@ -287,13 +287,13 @@ int ENGINE_LAYER::FindRoot(long childId)
     }
     catch (char *errorText)
     {
-        g_logPointer->v01(errorText);
-        g_logPointer->v01(g_strTraceLayerFindRoot);
+        g_logPointer->AppendTrace(errorText);
+        g_logPointer->AppendTrace(g_strTraceLayerFindRoot);
         throw 0;
     }
     catch (...)
     {
-        g_logPointer->v01(g_strTraceLayerFindRoot);
+        g_logPointer->AppendTrace(g_strTraceLayerFindRoot);
         throw;
     }
 }
@@ -362,13 +362,13 @@ int ENGINE_LAYER::AddChainNode(long rootId)
     }
     catch (char *errorText)
     {
-        g_logPointer->v01(errorText);
-        g_logPointer->v01(g_strTraceLayerAddChainNode);
+        g_logPointer->AppendTrace(errorText);
+        g_logPointer->AppendTrace(g_strTraceLayerAddChainNode);
         throw 0;
     }
     catch (...)
     {
-        g_logPointer->v01(g_strTraceLayerAddChainNode);
+        g_logPointer->AppendTrace(g_strTraceLayerAddChainNode);
         throw;
     }
 }

@@ -79,13 +79,13 @@ dword CBoarding::Init(void *api)
     }
     catch (int e)
     {
-        g_logObject->v01(&e);
-        g_logObject->v01((void *)"CBoarding::Init(void * _api)");
+        g_logObject->AppendTrace(&e);
+        g_logObject->AppendTrace((void *)"CBoarding::Init(void * _api)");
         throw;
     }
     catch (...)
     {
-        g_logObject->v01((void *)"CBoarding::Init(void * _api)");
+        g_logObject->AppendTrace((void *)"CBoarding::Init(void * _api)");
         throw;
     }
 }
@@ -105,13 +105,13 @@ dword CBoarding::ProcessMessage(MESSAGE *message)
     }
     catch (int e)
     {
-        g_logObject->v01(&e);
-        g_logObject->v01((void *)"CBoarding::ProcessMessage(LPBYTE data)");
+        g_logObject->AppendTrace(&e);
+        g_logObject->AppendTrace((void *)"CBoarding::ProcessMessage(LPBYTE data)");
         throw;
     }
     catch (...)
     {
-        g_logObject->v01((void *)"CBoarding::ProcessMessage(LPBYTE data)");
+        g_logObject->AppendTrace((void *)"CBoarding::ProcessMessage(LPBYTE data)");
         throw;
     }
 }
@@ -160,13 +160,13 @@ dword CBoarding::f5(dword msg, dword wParam, dword lParam)
     }
     catch (int e)
     {
-        g_logObject->v01(&e);
-        g_logObject->v01((void *)"CBoarding::ProcessMessage(DWORD Msg,DWORD wParam,DWORD lParam)");
+        g_logObject->AppendTrace(&e);
+        g_logObject->AppendTrace((void *)"CBoarding::ProcessMessage(DWORD Msg,DWORD wParam,DWORD lParam)");
         throw;
     }
     catch (...)
     {
-        g_logObject->v01((void *)"CBoarding::ProcessMessage(DWORD Msg,DWORD wParam,DWORD lParam)");
+        g_logObject->AppendTrace((void *)"CBoarding::ProcessMessage(DWORD Msg,DWORD wParam,DWORD lParam)");
         throw;
     }
 }
@@ -184,13 +184,13 @@ dword CBoarding::f4(dword delta, dword code)
     }
     catch (int e)
     {
-        g_logObject->v01(&e);
-        g_logObject->v01((void *)"CBoarding::Realize(DWORD DeltaTime,long viewport_code)");
+        g_logObject->AppendTrace(&e);
+        g_logObject->AppendTrace((void *)"CBoarding::Realize(DWORD DeltaTime,long viewport_code)");
         throw;
     }
     catch (...)
     {
-        g_logObject->v01((void *)"CBoarding::Realize(DWORD DeltaTime,long viewport_code)");
+        g_logObject->AppendTrace((void *)"CBoarding::Realize(DWORD DeltaTime,long viewport_code)");
         throw;
     }
 }
@@ -363,13 +363,13 @@ dword CBoarding::Realize(dword delta)
     }
     catch (int e)
     {
-        g_logObject->v01(&e);
-        g_logObject->v01((void *)"CBoarding::Execute(DWORD DeltaTime)");
+        g_logObject->AppendTrace(&e);
+        g_logObject->AppendTrace((void *)"CBoarding::Execute(DWORD DeltaTime)");
         throw;
     }
     catch (...)
     {
-        g_logObject->v01((void *)"CBoarding::Execute(DWORD DeltaTime)");
+        g_logObject->AppendTrace((void *)"CBoarding::Execute(DWORD DeltaTime)");
         throw;
     }
 }
@@ -674,13 +674,13 @@ byte CBoarding::InitPlayers(PLAYER *real, PLAYER *rival)
     }
     catch (int e)
     {
-        g_logObject->v01(&e);
-        g_logObject->v01((void *)"CBoarding::Init(PLAYER * RealPlayer, PLAYER * RivalPlayer)");
+        g_logObject->AppendTrace(&e);
+        g_logObject->AppendTrace((void *)"CBoarding::Init(PLAYER * RealPlayer, PLAYER * RivalPlayer)");
         throw;
     }
     catch (...)
     {
-        g_logObject->v01((void *)"CBoarding::Init(PLAYER * RealPlayer, PLAYER * RivalPlayer)");
+        g_logObject->AppendTrace((void *)"CBoarding::Init(PLAYER * RealPlayer, PLAYER * RivalPlayer)");
         throw;
     }
 }
@@ -725,13 +725,13 @@ void CBoarding::Release()
     }
     catch (int e)
     {
-        g_logObject->v01(&e);
-        g_logObject->v01((void *)"CBoarding::Release()");
+        g_logObject->AppendTrace(&e);
+        g_logObject->AppendTrace((void *)"CBoarding::Release()");
         throw;
     }
     catch (...)
     {
-        g_logObject->v01((void *)"CBoarding::Release()");
+        g_logObject->AppendTrace((void *)"CBoarding::Release()");
         throw;
     }
 }
@@ -758,15 +758,15 @@ int CBoarding::CreateLight(CVECTOR &pos, CVECTOR &color, long flags, float inten
     }
     catch (int e)
     {
-        g_logObject->v01(&e);
-        g_logObject->v01((
+        g_logObject->AppendTrace(&e);
+        g_logObject->AppendTrace((
             void
                 *)"CBoarding::CreateLight(CVECTOR & pos, CVECTOR & spect, long flags, float intensity, float attenuation)");
         throw;
     }
     catch (...)
     {
-        g_logObject->v01((
+        g_logObject->AppendTrace((
             void
                 *)"CBoarding::CreateLight(CVECTOR & pos, CVECTOR & spect, long flags, float intensity, float attenuation)");
         throw;
@@ -835,13 +835,13 @@ void CBoarding::EndBoarding()
     }
     catch (int e)
     {
-        g_logObject->v01(&e);
-        g_logObject->v01((void *)"CBoarding::EndBoarding()");
+        g_logObject->AppendTrace(&e);
+        g_logObject->AppendTrace((void *)"CBoarding::EndBoarding()");
         throw;
     }
     catch (...)
     {
-        g_logObject->v01((void *)"CBoarding::EndBoarding()");
+        g_logObject->AppendTrace((void *)"CBoarding::EndBoarding()");
         throw;
     }
 }
@@ -858,13 +858,13 @@ void CBoarding::PlayMovie(char *actionName)
     }
     catch (int e)
     {
-        g_logObject->v01(&e);
-        g_logObject->v01((void *)"CBoarding::PlayMovie(char * actionName)");
+        g_logObject->AppendTrace(&e);
+        g_logObject->AppendTrace((void *)"CBoarding::PlayMovie(char * actionName)");
         throw;
     }
     catch (...)
     {
-        g_logObject->v01((void *)"CBoarding::PlayMovie(char * actionName)");
+        g_logObject->AppendTrace((void *)"CBoarding::PlayMovie(char * actionName)");
         throw;
     }
 }

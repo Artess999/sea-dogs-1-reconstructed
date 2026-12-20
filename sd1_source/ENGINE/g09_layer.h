@@ -5,7 +5,7 @@
 #include "d_types.h"
 #include "ENGINE_SERVER_TYPES.h"
 
-// Canonical engine log object type from G01 (vtable slot 1 is v01).  Only the
+// Canonical engine log object type from G01 (vtable slot 1 is AppendTrace).  Only the
 // virtual layout is needed here; the object lives at 0x9A2C68 and the pointer
 // global g_logPointer lives at 0x77DD24.
 

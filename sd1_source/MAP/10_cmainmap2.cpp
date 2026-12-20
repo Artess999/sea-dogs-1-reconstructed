@@ -226,15 +226,15 @@ void CMainMap::Init()
     {
         if (g_log)
         {
-            g_log->v01(&e);
-            g_log->v01(g_logInit);
+            g_log->AppendTrace(&e);
+            g_log->AppendTrace(g_logInit);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(g_logInit);
+            g_log->AppendTrace(g_logInit);
         throw;
     }
 }

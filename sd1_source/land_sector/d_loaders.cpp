@@ -40,13 +40,13 @@ int LAND_SECTOR::Check_dlg(float x, float z, float yaw)
     }
     catch (int e)
     {
-        ((LOG *)g_logger)->v01((void *)e);
-        ((LOG *)g_logger)->v01((void *)g_funcCheckDlg);
+        ((LOG *)g_logger)->AppendTrace((void *)e);
+        ((LOG *)g_logger)->AppendTrace((void *)g_funcCheckDlg);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_logger)->v01((void *)g_funcCheckDlg);
+        ((LOG *)g_logger)->AppendTrace((void *)g_funcCheckDlg);
         throw;
     }
 }
@@ -90,13 +90,13 @@ int LAND_SECTOR::Check_exit(float x, float z, float yaw, int mode)
     }
     catch (int e)
     {
-        ((LOG *)g_logger)->v01((void *)e);
-        ((LOG *)g_logger)->v01((void *)g_funcCheckExit);
+        ((LOG *)g_logger)->AppendTrace((void *)e);
+        ((LOG *)g_logger)->AppendTrace((void *)g_funcCheckExit);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_logger)->v01((void *)g_funcCheckExit);
+        ((LOG *)g_logger)->AppendTrace((void *)g_funcCheckExit);
         throw;
     }
 }
@@ -129,13 +129,13 @@ void LAND_SECTOR::setfantom()
     }
     catch (int e)
     {
-        ((LOG *)g_logger)->v01((void *)e);
-        ((LOG *)g_logger)->v01((void *)g_funcSetFantom);
+        ((LOG *)g_logger)->AppendTrace((void *)e);
+        ((LOG *)g_logger)->AppendTrace((void *)g_funcSetFantom);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_logger)->v01((void *)g_funcSetFantom);
+        ((LOG *)g_logger)->AppendTrace((void *)g_funcSetFantom);
         throw;
     }
 }
@@ -257,13 +257,13 @@ int LAND_SECTOR::setzombie(long entityIdArg, LAND_PLAYER *player)
     }
     catch (int e)
     {
-        ((LOG *)g_logger)->v01((void *)e);
-        ((LOG *)g_logger)->v01((void *)g_funcSetZombie);
+        ((LOG *)g_logger)->AppendTrace((void *)e);
+        ((LOG *)g_logger)->AppendTrace((void *)g_funcSetZombie);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_logger)->v01((void *)g_funcSetZombie);
+        ((LOG *)g_logger)->AppendTrace((void *)g_funcSetZombie);
         throw;
     }
 }
@@ -365,13 +365,13 @@ int LAND_SECTOR::LoadLocation()
     }
     catch (int e)
     {
-        ((LOG *)g_logger)->v01((void *)e);
-        ((LOG *)g_logger)->v01((void *)g_funcLoadLocation);
+        ((LOG *)g_logger)->AppendTrace((void *)e);
+        ((LOG *)g_logger)->AppendTrace((void *)g_funcLoadLocation);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_logger)->v01((void *)g_funcLoadLocation);
+        ((LOG *)g_logger)->AppendTrace((void *)g_funcLoadLocation);
         throw;
     }
 }
@@ -428,13 +428,13 @@ void LAND_SECTOR::loadpoint(FILE *file, int locationIndex)
     }
     catch (int e)
     {
-        ((LOG *)g_logger)->v01((void *)e);
-        ((LOG *)g_logger)->v01((void *)g_funcLoadPoint);
+        ((LOG *)g_logger)->AppendTrace((void *)e);
+        ((LOG *)g_logger)->AppendTrace((void *)g_funcLoadPoint);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_logger)->v01((void *)g_funcLoadPoint);
+        ((LOG *)g_logger)->AppendTrace((void *)g_funcLoadPoint);
         throw;
     }
 }
@@ -565,13 +565,13 @@ int LAND_SECTOR::LoadLocatinFile(char *)
     }
     catch (int e)
     {
-        ((LOG *)g_logger)->v01((void *)e);
-        ((LOG *)g_logger)->v01((void *)g_funcLoadLocFile);
+        ((LOG *)g_logger)->AppendTrace((void *)e);
+        ((LOG *)g_logger)->AppendTrace((void *)g_funcLoadLocFile);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_logger)->v01((void *)g_funcLoadLocFile);
+        ((LOG *)g_logger)->AppendTrace((void *)g_funcLoadLocFile);
         throw;
     }
 }
@@ -606,13 +606,13 @@ void LAND_SECTOR::LoadLocSound(char *filename)
     }
     catch (int e)
     {
-        ((LOG *)g_logger)->v01((void *)e);
-        ((LOG *)g_logger)->v01((void *)g_funcLoadLocSound);
+        ((LOG *)g_logger)->AppendTrace((void *)e);
+        ((LOG *)g_logger)->AppendTrace((void *)g_funcLoadLocSound);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_logger)->v01((void *)g_funcLoadLocSound);
+        ((LOG *)g_logger)->AppendTrace((void *)g_funcLoadLocSound);
         throw;
     }
 }
@@ -656,13 +656,13 @@ int LAND_SECTOR::CheckModelType(char *name)
     }
     catch (int e)
     {
-        ((LOG *)g_logger)->v01((void *)e);
-        ((LOG *)g_logger)->v01((void *)g_funcCheckModelType);
+        ((LOG *)g_logger)->AppendTrace((void *)e);
+        ((LOG *)g_logger)->AppendTrace((void *)g_funcCheckModelType);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_logger)->v01((void *)g_funcCheckModelType);
+        ((LOG *)g_logger)->AppendTrace((void *)g_funcCheckModelType);
         throw;
     }
 }
@@ -694,13 +694,13 @@ void LAND_SECTOR::LoadGoodsWeight()
     }
     catch (int e)
     {
-        ((LOG *)g_logger)->v01((void *)e);
-        ((LOG *)g_logger)->v01((void *)g_funcLoadGoodsWeight);
+        ((LOG *)g_logger)->AppendTrace((void *)e);
+        ((LOG *)g_logger)->AppendTrace((void *)g_funcLoadGoodsWeight);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_logger)->v01((void *)g_funcLoadGoodsWeight);
+        ((LOG *)g_logger)->AppendTrace((void *)g_funcLoadGoodsWeight);
         throw;
     }
 }
@@ -728,13 +728,13 @@ long LAND_SECTOR::CalculateVirtualWeight(LAND_PLAYER *player)
     }
     catch (int e)
     {
-        ((LOG *)g_logger)->v01((void *)e);
-        ((LOG *)g_logger)->v01((void *)g_funcCalcVirtualWeight);
+        ((LOG *)g_logger)->AppendTrace((void *)e);
+        ((LOG *)g_logger)->AppendTrace((void *)g_funcCalcVirtualWeight);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_logger)->v01((void *)g_funcCalcVirtualWeight);
+        ((LOG *)g_logger)->AppendTrace((void *)g_funcCalcVirtualWeight);
         throw;
     }
 }

@@ -110,13 +110,13 @@ dword CANNON::Init(void *api)
     }
     catch (int exceptionCode)
     {
-        g_log->v01(&exceptionCode);
-        g_log->v01("Cannon Init");
+        g_log->AppendTrace(&exceptionCode);
+        g_log->AppendTrace("Cannon Init");
         throw;
     }
     catch (...)
     {
-        g_log->v01("Cannon Init");
+        g_log->AppendTrace("Cannon Init");
         throw;
     }
 }
@@ -222,13 +222,13 @@ dword CANNON::ProcessMessage(MESSAGE *message)
     }
     catch (int exceptionCode)
     {
-        g_log->v01(&exceptionCode);
-        g_log->v01("CANNON::ProcessMessage(LPBYTE pMData)");
+        g_log->AppendTrace(&exceptionCode);
+        g_log->AppendTrace("CANNON::ProcessMessage(LPBYTE pMData)");
         throw;
     }
     catch (...)
     {
-        g_log->v01("CANNON::ProcessMessage(LPBYTE pMData)");
+        g_log->AppendTrace("CANNON::ProcessMessage(LPBYTE pMData)");
         throw;
     }
 }
@@ -512,13 +512,13 @@ dword CANNON::Realize(dword delta)
     }
     catch (int exceptionCode)
     {
-        g_log->v01(&exceptionCode);
-        g_log->v01("CANNON::Execute(DWORD dtime)");
+        g_log->AppendTrace(&exceptionCode);
+        g_log->AppendTrace("CANNON::Execute(DWORD dtime)");
         throw;
     }
     catch (...)
     {
-        g_log->v01("CANNON::Execute(DWORD dtime)");
+        g_log->AppendTrace("CANNON::Execute(DWORD dtime)");
         throw;
     }
 }

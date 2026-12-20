@@ -360,13 +360,13 @@ int ENGINE_LIGHT_CACHE::RemoveLight(int layerSlot, int slot)
     }
     catch (char *errorText)
     {
-        g_logPointer->v01(errorText);
-        g_logPointer->v01(g_strTraceRemoveLight);
+        g_logPointer->AppendTrace(errorText);
+        g_logPointer->AppendTrace(g_strTraceRemoveLight);
         throw 0;
     }
     catch (...)
     {
-        g_logPointer->v01(g_strTraceRemoveLight);
+        g_logPointer->AppendTrace(g_strTraceRemoveLight);
         throw;
     }
 }

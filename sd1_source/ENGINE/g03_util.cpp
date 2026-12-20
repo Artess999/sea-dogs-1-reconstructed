@@ -10,7 +10,7 @@ void __cdecl G03_LogNoop(void *, const char *, ...)
 }
 
 // ---------------------------------------------------------------------------
-// 0x4267C0: LOG_OBJECT::v01 (G01/G09 virtual slot; forwards to SERVER trace).
+// 0x4267C0: LOG_OBJECT::AppendTrace (G01/G09 virtual slot; forwards to SERVER trace).
 // Kept as a local class definition so g03_util.h does not clash with the
 // owner headers that also declare LOG_OBJECT.
 // ---------------------------------------------------------------------------

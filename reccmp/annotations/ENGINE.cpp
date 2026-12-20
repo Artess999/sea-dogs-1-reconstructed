@@ -1003,7 +1003,7 @@
 // ?v16@IEngineApi@@UAEJJJ@Z
 
 // FUNCTION: ENGINE 0x004119F0 SYMBOL
-// ?v01@LOG_BASE@@UAEXPBD@Z
+// ?AppendTrace@LOG_BASE@@UAEXPBD@Z
 
 // FUNCTION: ENGINE 0x00411A00 SYMBOL
 // ?v20@IEngineApi@@UAEJJJJ@Z
@@ -1654,7 +1654,7 @@
 // ?SetFromAngles@G03_Matrix4@@QAEXMMMMMMM@Z
 
 // FUNCTION: ENGINE 0x004267C0 SYMBOL
-// ?v01@LOG_OBJECT@@UAEXPBD@Z
+// ?AppendTrace@LOG_OBJECT@@UAEXPBD@Z
 
 // Data/switch-table artifacts from the IDA procedure inventory (not
 // callable function bodies; implemented inside the enclosing function):

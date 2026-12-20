@@ -543,13 +543,13 @@ dword CAMERA_FOLLOW::Realize(dword delta)
     }
     catch (char *error)
     {
-        ((LOG *)g_log)->v01((void *)error);
-        ((LOG *)g_log)->v01((void *)g_funcExecuteName);
+        ((LOG *)g_log)->AppendTrace((void *)error);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcExecuteName);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->v01((void *)g_funcExecuteName);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcExecuteName);
         throw;
     }
 }
@@ -823,13 +823,13 @@ dword CAMERA_FOLLOW::f5(dword msg, dword wParam, dword lParam)
     }
     catch (char *error)
     {
-        ((LOG *)g_log)->v01((void *)error);
-        ((LOG *)g_log)->v01((void *)g_funcProcessName);
+        ((LOG *)g_log)->AppendTrace((void *)error);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcProcessName);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->v01((void *)g_funcProcessName);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcProcessName);
         throw;
     }
 }
@@ -1007,13 +1007,13 @@ dword CAMERA_FOLLOW::ProcessMessage(MESSAGE *message)
     }
     catch (char *error)
     {
-        ((LOG *)g_log)->v01((void *)error);
-        ((LOG *)g_log)->v01((void *)g_funcProcessDataName);
+        ((LOG *)g_log)->AppendTrace((void *)error);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcProcessDataName);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->v01((void *)g_funcProcessDataName);
+        ((LOG *)g_log)->AppendTrace((void *)g_funcProcessDataName);
         throw;
     }
 }

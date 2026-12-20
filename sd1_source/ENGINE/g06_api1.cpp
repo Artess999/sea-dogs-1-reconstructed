@@ -433,8 +433,8 @@ long __cdecl API_BASE_CON::v46(long message, long destination, long source, char
     }
     catch (...)
     {
-        g_logPointer->v01(fmt);
-        g_logPointer->v01(g_strTraceApiBaseConSend);
+        g_logPointer->AppendTrace(fmt);
+        g_logPointer->AppendTrace(g_strTraceApiBaseConSend);
         throw;
     }
     return result;

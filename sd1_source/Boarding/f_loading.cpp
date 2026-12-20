@@ -121,13 +121,13 @@ void CBoarding::LoadActions(char *name, CBOARDING_ACTOR *actor)
     }
     catch (int e)
     {
-        g_logObject->v01(&e);
-        g_logObject->v01((void *)"CBoarding::LoadActions(char * name, CActorController * ac)");
+        g_logObject->AppendTrace(&e);
+        g_logObject->AppendTrace((void *)"CBoarding::LoadActions(char * name, CActorController * ac)");
         throw;
     }
     catch (...)
     {
-        g_logObject->v01((void *)"CBoarding::LoadActions(char * name, CActorController * ac)");
+        g_logObject->AppendTrace((void *)"CBoarding::LoadActions(char * name, CActorController * ac)");
         throw;
     }
 }
@@ -257,15 +257,15 @@ byte CBoarding::LoadDecoration(PLAYER *real, PLAYER *rival, BRD_PREDEF_MANS_POSI
     }
     catch (int e)
     {
-        g_logObject->v01(&e);
-        g_logObject->v01((
+        g_logObject->AppendTrace(&e);
+        g_logObject->AppendTrace((
             void
                 *)"CBoarding::LoadDecoration(PLAYER * RealPlayer, PLAYER * RivalPlayer, BRD_PREDEF_MANS_POSITION * pdef)");
         throw;
     }
     catch (...)
     {
-        g_logObject->v01((
+        g_logObject->AppendTrace((
             void
                 *)"CBoarding::LoadDecoration(PLAYER * RealPlayer, PLAYER * RivalPlayer, BRD_PREDEF_MANS_POSITION * pdef)");
         throw;
@@ -389,13 +389,13 @@ int CBoarding::LoadMan(PLAYER *player, char *outName)
     }
     catch (int e)
     {
-        g_logObject->v01(&e);
-        g_logObject->v01((void *)"CBoarding::LoadMan(PLAYER * player, char * name)");
+        g_logObject->AppendTrace(&e);
+        g_logObject->AppendTrace((void *)"CBoarding::LoadMan(PLAYER * player, char * name)");
         throw;
     }
     catch (...)
     {
-        g_logObject->v01((void *)"CBoarding::LoadMan(PLAYER * player, char * name)");
+        g_logObject->AppendTrace((void *)"CBoarding::LoadMan(PLAYER * player, char * name)");
         throw;
     }
 }

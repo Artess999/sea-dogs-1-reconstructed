@@ -40,13 +40,13 @@ CSShip::~CSShip()
     }
     catch (int errorCode)
     {
-        g_log->v01(&errorCode);
-        g_log->v01(g_strLogCSShipDestructor);
+        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace(g_strLogCSShipDestructor);
         throw;
     }
     catch (...)
     {
-        g_log->v01(g_strLogCSShipDestructor);
+        g_log->AppendTrace(g_strLogCSShipDestructor);
         throw;
     }
 }
@@ -207,13 +207,13 @@ dword CSShip::Init()
     }
     catch (int errorCode)
     {
-        g_log->v01(&errorCode);
-        g_log->v01(g_strLogCSShipInit);
+        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace(g_strLogCSShipInit);
         throw;
     }
     catch (...)
     {
-        g_log->v01(g_strLogCSShipInit);
+        g_log->AppendTrace(g_strLogCSShipInit);
         throw;
     }
 }
@@ -284,13 +284,13 @@ dword CSShip::Start()
     }
     catch (int errorCode)
     {
-        g_log->v01(&errorCode);
-        g_log->v01(g_strLogCSShipStart);
+        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace(g_strLogCSShipStart);
         throw;
     }
     catch (...)
     {
-        g_log->v01(g_strLogCSShipStart);
+        g_log->AppendTrace(g_strLogCSShipStart);
         throw;
     }
 }
@@ -402,13 +402,13 @@ void CSShip::DrawInfo()
     }
     catch (int errorCode)
     {
-        g_log->v01(&errorCode);
-        g_log->v01(g_strLogCSShipDrawInfo);
+        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace(g_strLogCSShipDrawInfo);
         throw;
     }
     catch (...)
     {
-        g_log->v01(g_strLogCSShipDrawInfo);
+        g_log->AppendTrace(g_strLogCSShipDrawInfo);
         throw;
     }
 }
@@ -433,13 +433,13 @@ dword CSShip::Realize()
     }
     catch (int errorCode)
     {
-        g_log->v01(&errorCode);
-        g_log->v01(g_strLogCSShipRealize);
+        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace(g_strLogCSShipRealize);
         throw;
     }
     catch (...)
     {
-        g_log->v01(g_strLogCSShipRealize);
+        g_log->AppendTrace(g_strLogCSShipRealize);
         throw;
     }
 }
@@ -456,13 +456,13 @@ dword CSShip::Execute(dword delta)
     }
     catch (int errorCode)
     {
-        g_log->v01(&errorCode);
-        g_log->v01(g_strLogCSShipExecute);
+        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace(g_strLogCSShipExecute);
         throw;
     }
     catch (...)
     {
-        g_log->v01(g_strLogCSShipExecute);
+        g_log->AppendTrace(g_strLogCSShipExecute);
         throw;
     }
 }
@@ -481,13 +481,13 @@ dword CSShip::ProcessMessage(dword iMsg, dword wParam, dword lParam)
     }
     catch (int errorCode)
     {
-        g_log->v01(&errorCode);
-        g_log->v01(g_strLogCSShipProcessMessage);
+        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace(g_strLogCSShipProcessMessage);
         throw;
     }
     catch (...)
     {
-        g_log->v01(g_strLogCSShipProcessMessage);
+        g_log->AppendTrace(g_strLogCSShipProcessMessage);
         throw;
     }
 }
@@ -548,13 +548,13 @@ void __fastcall CSShip::ButtonCallback(CButton *button, CSShip *self)
     }
     catch (int errorCode)
     {
-        g_log->v01(&errorCode);
-        g_log->v01(g_strLogCSShipButtonCallback);
+        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace(g_strLogCSShipButtonCallback);
         throw;
     }
     catch (...)
     {
-        g_log->v01(g_strLogCSShipButtonCallback);
+        g_log->AppendTrace(g_strLogCSShipButtonCallback);
         throw;
     }
 }
@@ -589,13 +589,13 @@ void __fastcall CSShip::EditHelpCallback(CEdit *edit, CSShip *self)
     }
     catch (int errorCode)
     {
-        g_log->v01(&errorCode);
-        g_log->v01(g_strLogCSShipEditHelpCallback);
+        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace(g_strLogCSShipEditHelpCallback);
         throw;
     }
     catch (...)
     {
-        g_log->v01(g_strLogCSShipEditHelpCallback);
+        g_log->AppendTrace(g_strLogCSShipEditHelpCallback);
         throw;
     }
 }
@@ -658,13 +658,13 @@ void __fastcall CSShip::EditShipNameCallback(CEdit *edit, CSShip *self)
     }
     catch (int errorCode)
     {
-        g_log->v01(&errorCode);
-        g_log->v01(g_strLogCSShipEditShipNameCallback);
+        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace(g_strLogCSShipEditShipNameCallback);
         throw;
     }
     catch (...)
     {
-        g_log->v01(g_strLogCSShipEditShipNameCallback);
+        g_log->AppendTrace(g_strLogCSShipEditShipNameCallback);
         throw;
     }
 }

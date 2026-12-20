@@ -75,13 +75,13 @@ dword CSmokeContainer::ProcessMessage(MESSAGE *message)
     }
     catch (char *errorMessage)
     {
-        g_log->v01(errorMessage);
-        g_log->v01((void *)s_processMessageName);
+        g_log->AppendTrace(errorMessage);
+        g_log->AppendTrace((void *)s_processMessageName);
         throw;
     }
     catch (...)
     {
-        g_log->v01((void *)s_processMessageName);
+        g_log->AppendTrace((void *)s_processMessageName);
         throw;
     }
     return 0;

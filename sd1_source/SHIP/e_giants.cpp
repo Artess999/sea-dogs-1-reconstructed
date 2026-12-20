@@ -575,13 +575,13 @@ void SHIP::Move(float ftime)
             }
             catch (int exceptionCode)
             {
-                g_log->v01((void *)exceptionCode);
-                g_log->v01((void *)"SHIP::request_route");
+                g_log->AppendTrace((void *)exceptionCode);
+                g_log->AppendTrace((void *)"SHIP::request_route");
                 throw 0;
             }
             catch (...)
             {
-                g_log->v01((void *)"SHIP::request_route");
+                g_log->AppendTrace((void *)"SHIP::request_route");
                 throw;
             }
 
@@ -741,13 +741,13 @@ void SHIP::Move(float ftime)
             }
             catch (int exceptionCode)
             {
-                g_log->v01((void *)exceptionCode);
-                g_log->v01((void *)"SHIP::ship-ship_move");
+                g_log->AppendTrace((void *)exceptionCode);
+                g_log->AppendTrace((void *)"SHIP::ship-ship_move");
                 throw 0;
             }
             catch (...)
             {
-                g_log->v01((void *)"SHIP::ship-ship_move");
+                g_log->AppendTrace((void *)"SHIP::ship-ship_move");
                 throw;
             }
 
@@ -814,13 +814,13 @@ void SHIP::Move(float ftime)
     }
     catch (int exceptionCode)
     {
-        g_log->v01((void *)exceptionCode);
-        g_log->v01((void *)"SHIP::Move(float ftime)");
+        g_log->AppendTrace((void *)exceptionCode);
+        g_log->AppendTrace((void *)"SHIP::Move(float ftime)");
         throw 0;
     }
     catch (...)
     {
-        g_log->v01((void *)"SHIP::Move(float ftime)");
+        g_log->AppendTrace((void *)"SHIP::Move(float ftime)");
         throw;
     }
 }
@@ -1059,13 +1059,13 @@ void SHIP::PointMove()
     }
     catch (int errorValue)
     {
-        g_log->v01((void *)errorValue);
-        g_log->v01((void *)"SHIP::PointMove()");
+        g_log->AppendTrace((void *)errorValue);
+        g_log->AppendTrace((void *)"SHIP::PointMove()");
         throw 0;
     }
     catch (...)
     {
-        g_log->v01((void *)"SHIP::PointMove()");
+        g_log->AppendTrace((void *)"SHIP::PointMove()");
         throw;
     }
 }
@@ -1802,13 +1802,13 @@ dword SHIP::ProcessMessage(MESSAGE *message)
     }
     catch (int exceptionCode)
     {
-        g_log->v01((void *)exceptionCode);
-        g_log->v01((void *)"SHIP::ProcessMessage(BYTE* pData)");
+        g_log->AppendTrace((void *)exceptionCode);
+        g_log->AppendTrace((void *)"SHIP::ProcessMessage(BYTE* pData)");
         throw 0;
     }
     catch (...)
     {
-        g_log->v01((void *)"SHIP::ProcessMessage(BYTE* pData)");
+        g_log->AppendTrace((void *)"SHIP::ProcessMessage(BYTE* pData)");
         throw;
     }
 }

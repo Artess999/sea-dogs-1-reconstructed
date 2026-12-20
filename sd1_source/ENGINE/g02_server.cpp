@@ -303,13 +303,13 @@ int ENGINE_SERVER::HardwareRestart()
     }
     catch (char *text)
     {
-        g_logPointer->v01(text);
-        g_logPointer->v01(g_strTraceServerHardwareRestart);
+        g_logPointer->AppendTrace(text);
+        g_logPointer->AppendTrace(g_strTraceServerHardwareRestart);
         throw;
     }
     catch (...)
     {
-        g_logPointer->v01(g_strTraceServerHardwareRestart);
+        g_logPointer->AppendTrace(g_strTraceServerHardwareRestart);
         throw;
     }
 }
@@ -805,13 +805,13 @@ void ENGINE_SERVER::Realize()
     }
     catch (char *text)
     {
-        g_logPointer->v01(text);
-        g_logPointer->v01(g_strTraceServerRealize);
+        g_logPointer->AppendTrace(text);
+        g_logPointer->AppendTrace(g_strTraceServerRealize);
         throw;
     }
     catch (...)
     {
-        g_logPointer->v01(g_strTraceServerRealize);
+        g_logPointer->AppendTrace(g_strTraceServerRealize);
         throw;
     }
 }
@@ -908,13 +908,13 @@ void ENGINE_SERVER::Realize_Core()
     }
     catch (char *text)
     {
-        g_logPointer->v01(text);
-        g_logPointer->v01(g_strTraceServerRealizeCore);
+        g_logPointer->AppendTrace(text);
+        g_logPointer->AppendTrace(g_strTraceServerRealizeCore);
         throw;
     }
     catch (...)
     {
-        g_logPointer->v01(g_strTraceServerRealizeCore);
+        g_logPointer->AppendTrace(g_strTraceServerRealizeCore);
         throw;
     }
 }
@@ -1092,13 +1092,13 @@ void ENGINE_SERVER::Realize_Layers()
     }
     catch (char *text)
     {
-        g_logPointer->v01(text);
-        g_logPointer->v01(g_strTraceServerRealizeLayers);
+        g_logPointer->AppendTrace(text);
+        g_logPointer->AppendTrace(g_strTraceServerRealizeLayers);
         throw;
     }
     catch (...)
     {
-        g_logPointer->v01(g_strTraceServerRealizeLayers);
+        g_logPointer->AppendTrace(g_strTraceServerRealizeLayers);
         throw;
     }
 }
@@ -1178,13 +1178,13 @@ void ENGINE_SERVER::ProcessSystemMessages()
     }
     catch (char *text)
     {
-        g_logPointer->v01(text);
-        g_logPointer->v01(g_strTraceServerProcessSystemMessages);
+        g_logPointer->AppendTrace(text);
+        g_logPointer->AppendTrace(g_strTraceServerProcessSystemMessages);
         throw;
     }
     catch (...)
     {
-        g_logPointer->v01(g_strTraceServerProcessSystemMessages);
+        g_logPointer->AppendTrace(g_strTraceServerProcessSystemMessages);
         throw;
     }
 }
@@ -1638,13 +1638,13 @@ int ENGINE_SERVER::ProcessMessages()
     }
     catch (char *text)
     {
-        g_logPointer->v01(text);
-        g_logPointer->v01(g_strTraceServerProcessMessages);
+        g_logPointer->AppendTrace(text);
+        g_logPointer->AppendTrace(g_strTraceServerProcessMessages);
         throw;
     }
     catch (...)
     {
-        g_logPointer->v01(g_strTraceServerProcessMessages);
+        g_logPointer->AppendTrace(g_strTraceServerProcessMessages);
         throw;
     }
 }

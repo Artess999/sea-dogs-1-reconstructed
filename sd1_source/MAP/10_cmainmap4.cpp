@@ -50,15 +50,15 @@ void CMainMap::OpenIsland(char *newIslandName, BOOL setShip)
     {
         if (g_log)
         {
-            g_log->v01(&e);
-            g_log->v01(g_logOpenIslandByName);
+            g_log->AppendTrace(&e);
+            g_log->AppendTrace(g_logOpenIslandByName);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(g_logOpenIslandByName);
+            g_log->AppendTrace(g_logOpenIslandByName);
         throw;
     }
 }
@@ -89,15 +89,15 @@ void CMainMap::OpenIsland(long islandIndex, long cell)
     {
         if (g_log)
         {
-            g_log->v01(&e);
-            g_log->v01(g_logOpenIslandByIndex);
+            g_log->AppendTrace(&e);
+            g_log->AppendTrace(g_logOpenIslandByIndex);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(g_logOpenIslandByIndex);
+            g_log->AppendTrace(g_logOpenIslandByIndex);
         throw;
     }
 }
@@ -179,15 +179,15 @@ BOOL CMainMap::ProcessMessage(LPBYTE data)
     {
         if (g_log)
         {
-            g_log->v01(&e);
-            g_log->v01(g_logProcessMessageData);
+            g_log->AppendTrace(&e);
+            g_log->AppendTrace(g_logProcessMessageData);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(g_logProcessMessageData);
+            g_log->AppendTrace(g_logProcessMessageData);
         throw;
     }
 }
@@ -298,15 +298,15 @@ BOOL CMainMap::ProcessMessage(DWORD msg, DWORD wParam, DWORD lParam)
     {
         if (g_log)
         {
-            g_log->v01(&e);
-            g_log->v01(g_logProcessMessage);
+            g_log->AppendTrace(&e);
+            g_log->AppendTrace(g_logProcessMessage);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(g_logProcessMessage);
+            g_log->AppendTrace(g_logProcessMessage);
         throw;
     }
     return 1;
@@ -355,15 +355,15 @@ void CMainMap::DrawIslands()
     {
         if (g_log)
         {
-            g_log->v01(&e);
-            g_log->v01(g_logDrawIslands);
+            g_log->AppendTrace(&e);
+            g_log->AppendTrace(g_logDrawIslands);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(g_logDrawIslands);
+            g_log->AppendTrace(g_logDrawIslands);
         throw;
     }
 }
@@ -404,15 +404,15 @@ void CMainMap::DrawAnchors()
     {
         if (g_log)
         {
-            g_log->v01(&e);
-            g_log->v01(g_logDrawAnchors);
+            g_log->AppendTrace(&e);
+            g_log->AppendTrace(g_logDrawAnchors);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(g_logDrawAnchors);
+            g_log->AppendTrace(g_logDrawAnchors);
         throw;
     }
 }
@@ -447,15 +447,15 @@ void CMainMap::DrawIslandsFlags()
     {
         if (g_log)
         {
-            g_log->v01(&e);
-            g_log->v01(g_logDrawIslandsFlags);
+            g_log->AppendTrace(&e);
+            g_log->AppendTrace(g_logDrawIslandsFlags);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(g_logDrawIslandsFlags);
+            g_log->AppendTrace(g_logDrawIslandsFlags);
         throw;
     }
 }
