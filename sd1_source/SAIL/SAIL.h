@@ -11,75 +11,9 @@
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
-
-// ---------------------------------------------------------------------------
-// Engine interfaces used by the module. Slot numbers follow the vtable
-// offsets read by the reference code.
-// ---------------------------------------------------------------------------
-
-class SAIL_SERVICE
-{
-public:
-    virtual void s00();
-    virtual void s01(char *name, void *data, dword flag);  // +0x04
-    virtual void s02();
-    virtual void s03();
-    virtual void s04();
-    virtual void s05();
-    virtual dword s06(void *record);  // +0x18
-    virtual void s07();
-    virtual void s08();
-    virtual void s09();
-    virtual void s10();
-    virtual void s11();
-    virtual void s12();
-    virtual void s13();
-    virtual void s14();
-    virtual void s15();
-    virtual void s16();
-    virtual void s17();
-    virtual void s18();
-    virtual void s19();
-    virtual void s20();
-    virtual void s21();
-    virtual void s22();
-    virtual void s23();
-    virtual void s24();
-    virtual void s25();
-    virtual void s26(dword id);                  // +0x68
-    virtual void s27(dword state, dword value);  // +0x6C
-    virtual void s28();
-    virtual void s29();
-    virtual void s30();
-    virtual void s31();
-    virtual void s32();
-    virtual void s33();
-    virtual void s34();
-    virtual void s35();
-    virtual void s36();
-    virtual void s37(dword id);  // +0x94
-};
-
-class SAIL_COORDINATOR
-{
-public:
-    virtual void c00();
-    virtual void c01();
-    virtual void c02();
-    virtual void c03();
-    virtual void c04();
-    virtual void c05();
-    virtual void c06();
-    virtual void c07();
-    virtual void c08();
-    virtual void c09();
-    virtual void c10();
-    virtual float GetFloat(dword id);  // +0x2C
-    virtual void c12();
-    virtual int GetInt(dword id);  // +0x34
-    virtual void c14();
-    virtual void GetVector(dword id, float *out);  // +0x3C
-};
+#include "service.h"
+#include "sound_api.h"
+#include "engine_views.h"
 
 struct SAIL_TIME_OBJECT
 {
@@ -564,9 +498,9 @@ public:
     unsigned int m_colorRefreshTimer;  // +0x1E0
     unsigned int m_windTimer;          // +0x1E4
     VAPI *m_api;                       // +0x1E8
-    SAIL_SERVICE *m_service2;          // +0x1EC
-    SAIL_SERVICE *m_service3;          // +0x1F0
-    SAIL_COORDINATOR *m_coordinator;   // +0x1F4
+    SERVICE *m_renderService;          // +0x1EC
+    SOUND_API *m_soundService;         // +0x1F0
+    COORDINATOR_API *m_coordinator;    // +0x1F4
     SAIL_TIME_OBJECT *m_timeObj;       // +0x1F8
     byte m_clothReleased;              // +0x1FC
     byte m_advanceRequested;           // +0x1FD
