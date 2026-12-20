@@ -333,8 +333,8 @@ dword SEA::Init(void *api)
     Execute(1);
 
     unk_381A0 = 0;
-    SEA_COORDINATOR *coordinator =
-        (SEA_COORDINATOR *)m_api->GetEntity(m_api->FindEntityByName(g_strCoordinatorInit, 0));
+    COORDINATOR_API *coordinator =
+        (COORDINATOR_API *)m_api->GetEntity(m_api->FindEntityByName(g_strCoordinatorInit, 0));
     if (coordinator)
         coordinator->SetInt(12, m_time);
 
@@ -343,7 +343,7 @@ dword SEA::Init(void *api)
 
 dword SEA::Execute(dword delta)
 {
-    SEA_COORDINATOR *coordinator = (SEA_COORDINATOR *)m_api->GetEntity(m_api->FindEntityByName(g_strCoordinator, 0));
+    COORDINATOR_API *coordinator = (COORDINATOR_API *)m_api->GetEntity(m_api->FindEntityByName(g_strCoordinator, 0));
     if (coordinator)
     {
         m_time = coordinator->GetInt(12);
@@ -363,7 +363,7 @@ dword SEA::Execute(dword delta)
         m_skySpecular =
             SEA_VEC3((float)(skySpecular >> 16), (float)((skySpecular >> 8) & 0xFF), (float)(skySpecular & 0xFF));
 
-        coordinator->GetVector(0, m_directColor.v);
+        coordinator->GetVec3(0, (VEC3 *)m_directColor.v);
 
         int frequency = coordinator->GetInt(3);
         if (m_seaFrequency != (dword)frequency)
@@ -411,7 +411,7 @@ dword SEA::Execute(dword delta)
         }
 
         SEA_VEC3 sunDir;
-        coordinator->GetVector(1, sunDir.v);
+        coordinator->GetVec3(1, (VEC3 *)sunDir.v);
 
         float length = (float)sqrt(m_sunDir.x * m_sunDir.x + m_sunDir.y * m_sunDir.y + m_sunDir.z * m_sunDir.z);
         float dirX = m_sunDir.x / length;

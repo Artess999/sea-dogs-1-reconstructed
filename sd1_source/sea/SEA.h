@@ -6,6 +6,7 @@
 #include "message.h"
 #include "service.h"
 #include "vapi.h"
+#include "engine_views.h"
 
 // Three-float vector helper matching the engine CVECTOR value type.
 struct SEA_VEC3
@@ -94,29 +95,6 @@ struct SEA_ISLAND
     float m_halfWidth;   // +0x11C half width
     float pad_120;       // +0x120
     float m_halfHeight;  // +0x124 half height
-};
-
-// The coordinator service object. Only slots +0x2C, +0x34, +0x38 and +0x3C
-// are called by this module.
-class SEA_COORDINATOR
-{
-public:
-    virtual void unkSlot00();
-    virtual void unkSlot04();
-    virtual void unkSlot08();
-    virtual void unkSlot0C();
-    virtual void unkSlot10();
-    virtual void unkSlot14();
-    virtual void unkSlot18();
-    virtual void unkSlot1C();
-    virtual void unkSlot20();
-    virtual void unkSlot24();
-    virtual void unkSlot28();
-    virtual float GetFloat(dword id);              // +0x2C
-    virtual void unkSlot30();                      // +0x30
-    virtual int GetInt(dword id);                  // +0x34
-    virtual void SetInt(dword id, dword value);    // +0x38
-    virtual void GetVector(dword id, float *out);  // +0x3C
 };
 
 // One output triangle record (16 bytes) in the quad block array at +0x180.
