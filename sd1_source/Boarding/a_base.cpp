@@ -7,11 +7,11 @@
 CBOARDING_BASE::CBOARDING_BASE()
 {
     memset(m_matrix, 0, sizeof(m_matrix));
-    m_104[0] = 0;
-    m_104[1] = 0;
-    m_104[2] = 0;
+    unk_104[0] = 0;
+    unk_104[1] = 0;
+    unk_104[2] = 0;
     memset(&m_values, 0, sizeof(m_values));
-    m_18 = 1;
+    unk_18 = 1;
     m_handle = -1;
 }
 
@@ -31,14 +31,14 @@ dword CBOARDING_BASE::ProcessMessage(MESSAGE *message)
     return 0;
 }
 
-dword CBOARDING_BASE::Set6(float v0, float v1, float v2, float v3, float v4, float v5)
+dword CBOARDING_BASE::SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5)
 {
-    m_values.m_value[0] = v0;
-    m_values.m_value[1] = v1;
-    m_values.m_value[2] = v2;
-    m_values.m_value[3] = v3;
-    m_values.m_value[4] = v4;
-    m_values.m_value[5] = v5;
+    m_values.m_value[0] = value0;
+    m_values.m_value[1] = value1;
+    m_values.m_value[2] = value2;
+    m_values.m_value[3] = value3;
+    m_values.m_value[4] = value4;
+    m_values.m_value[5] = value5;
     return 1;
 }
 
@@ -48,7 +48,7 @@ dword CBOARDING_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword CBOARDING_BASE::f4(dword a, dword b)
+dword CBOARDING_BASE::f4(dword delta, dword code)
 {
     return 1;
 }
