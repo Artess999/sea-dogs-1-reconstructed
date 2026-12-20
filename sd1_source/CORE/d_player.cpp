@@ -229,48 +229,48 @@ CORE_PLAYER_SAVE *CORE_PLAYER::SaveRecord(dword *size)
 {
     if (!size)
         return 0;
-    CORE_PLAYER_SAVE *rec = (CORE_PLAYER_SAVE *)malloc(sizeof(CORE_PLAYER_SAVE));
-    if (!rec)
+    CORE_PLAYER_SAVE *saveData = (CORE_PLAYER_SAVE *)malloc(sizeof(CORE_PLAYER_SAVE));
+    if (!saveData)
         return 0;
-    rec->size = 2384;
-    rec->state = m_state;
-    rec->parent = m_parent;
+    saveData->size = 2384;
+    saveData->state = m_state;
+    saveData->parent = m_parent;
     *size = 2384;
-    memcpy(rec->children, m_children, sizeof(rec->children));
-    memcpy(rec->unk_14C, unk_14C, 0x2C);
-    memcpy(&rec->profile, &m_profile, sizeof(rec->profile));
-    memcpy(rec->unk_4B0, unk_4B0, sizeof(rec->unk_4B0));
-    memcpy(&rec->ship, &m_ship, sizeof(rec->ship));
-    memcpy(rec->unk_7C4, unk_7C4, sizeof(rec->unk_7C4));
-    memcpy(rec->unk_7EC, unk_7EC, sizeof(rec->unk_7EC));
-    memcpy(rec->date, &m_date.unk_34, sizeof(rec->date));
-    memcpy(&rec->block, &m_block, sizeof(rec->block));
-    rec->slot = m_slot;
-    memcpy(rec->slots, m_slots, sizeof(m_slots));
-    return rec;
+    memcpy(saveData->children, m_children, sizeof(saveData->children));
+    memcpy(saveData->unk_14C, unk_14C, 0x2C);
+    memcpy(&saveData->profile, &m_profile, sizeof(saveData->profile));
+    memcpy(saveData->unk_4B0, unk_4B0, sizeof(saveData->unk_4B0));
+    memcpy(&saveData->ship, &m_ship, sizeof(saveData->ship));
+    memcpy(saveData->unk_7C4, unk_7C4, sizeof(saveData->unk_7C4));
+    memcpy(saveData->unk_7EC, unk_7EC, sizeof(saveData->unk_7EC));
+    memcpy(saveData->date, &m_date.unk_34, sizeof(saveData->date));
+    memcpy(&saveData->block, &m_block, sizeof(saveData->block));
+    saveData->slot = m_slot;
+    memcpy(saveData->slots, m_slots, sizeof(m_slots));
+    return saveData;
 }
 
-int CORE_PLAYER::LoadRecord(CORE_PLAYER_SAVE *rec)
+int CORE_PLAYER::LoadRecord(CORE_PLAYER_SAVE *saveData)
 {
-    if (!rec)
+    if (!saveData)
         return -1;
-    if (rec->size != 2384)
+    if (saveData->size != 2384)
         return -1;
-    m_state = rec->state;
-    memcpy(m_children, rec->children, sizeof(m_children));
-    m_parent = rec->parent;
-    memcpy(unk_14C, rec->unk_14C, 0x24);
-    unk_14C[9] = rec->unk_14C[9];
-    unk_14C[10] = rec->unk_14C[10];
-    memcpy(&m_profile, &rec->profile, sizeof(m_profile));
-    memcpy(unk_4B0, rec->unk_4B0, sizeof(unk_4B0));
-    memcpy(&m_ship, &rec->ship, sizeof(m_ship));
-    memcpy(unk_7C4, rec->unk_7C4, sizeof(unk_7C4));
-    memcpy(unk_7EC, rec->unk_7EC, sizeof(unk_7EC));
-    memcpy(&m_date.unk_34, rec->date, sizeof(rec->date));
-    memcpy(&m_block, &rec->block, sizeof(m_block));
-    m_slot = rec->slot;
-    memcpy(m_slots, rec->slots, sizeof(m_slots));
+    m_state = saveData->state;
+    memcpy(m_children, saveData->children, sizeof(m_children));
+    m_parent = saveData->parent;
+    memcpy(unk_14C, saveData->unk_14C, 0x24);
+    unk_14C[9] = saveData->unk_14C[9];
+    unk_14C[10] = saveData->unk_14C[10];
+    memcpy(&m_profile, &saveData->profile, sizeof(m_profile));
+    memcpy(unk_4B0, saveData->unk_4B0, sizeof(unk_4B0));
+    memcpy(&m_ship, &saveData->ship, sizeof(m_ship));
+    memcpy(unk_7C4, saveData->unk_7C4, sizeof(unk_7C4));
+    memcpy(unk_7EC, saveData->unk_7EC, sizeof(unk_7EC));
+    memcpy(&m_date.unk_34, saveData->date, sizeof(saveData->date));
+    memcpy(&m_block, &saveData->block, sizeof(m_block));
+    m_slot = saveData->slot;
+    memcpy(m_slots, saveData->slots, sizeof(m_slots));
 
     int monthDurationSeed = 3000;
     int elapsedTime = 3000;
@@ -464,7 +464,7 @@ int CORE_SCRIPT::SetBasePath(const char *path)
 int CORE_SCRIPT::Open(const char *fileName)
 {
     strcpy(m_fileName, fileName);
-    wsprintfA(m_fullPath, aSS_0, m_basePath, m_fileName);
+    wsprintfA(m_fullPath, g_scriptOpenPathFormat, m_basePath, m_fileName);
     HANDLE h = CreateFileA(m_fullPath, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
     if (h == (HANDLE)-1)
         return 0;
@@ -483,7 +483,7 @@ BOOL CORE_SCRIPT::LoadRecordAt(int index)
 {
     if (!m_isOpen)
         return 0;
-    wsprintfA(m_fullPath, aSS_1, m_basePath, m_fileName);
+    wsprintfA(m_fullPath, g_scriptRecordPathFormat, m_basePath, m_fileName);
     HANDLE h = CreateFileA(m_fullPath, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
     if (h == (HANDLE)-1)
         return 0;
@@ -499,20 +499,20 @@ BOOL CORE_SCRIPT::LoadRecordAt(int index)
     if (count <= 0)
         return 0;
 
-    wsprintfA(m_fullPath, aSS_1, m_basePath, m_fileName);
+    wsprintfA(m_fullPath, g_scriptRecordPathFormat, m_basePath, m_fileName);
     HANDLE f = CreateFileA(m_fullPath, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
     if (f == (HANDLE)-1)
         return 0;
     SetFilePointer(f, 12, 0, 0);
     {
-        dword rec[67];
+        dword saveData[67];
         DWORD got;
         int current = 0;
-        while (ReadFile(f, rec, 0x10Cu, &got, 0))
+        while (ReadFile(f, saveData, 0x10Cu, &got, 0))
         {
             if (current == index)
             {
-                memcpy(&unk_rec0, rec, 0x10C);
+                memcpy(&unk_rec0, saveData, 0x10C);
                 if (m_recLength > m_bufferCap)
                 {
                     if (m_buffer)
@@ -531,7 +531,7 @@ BOOL CORE_SCRIPT::LoadRecordAt(int index)
                 CloseHandle(f);
                 return 1;
             }
-            SetFilePointer(f, rec[1], 0, 1);
+            SetFilePointer(f, saveData[1], 0, 1);
             if (++current >= count)
                 break;
         }
@@ -555,7 +555,7 @@ int CORE_SCRIPT::LoadRecordByName(char *name)
     int saved = m_currentRecord;
     if (!m_isOpen)
         return 0;
-    wsprintfA(m_fullPath, aSS_1, m_basePath, m_fileName);
+    wsprintfA(m_fullPath, g_scriptRecordPathFormat, m_basePath, m_fileName);
     HANDLE h = CreateFileA(m_fullPath, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
     if (h == (HANDLE)-1)
         return 0;

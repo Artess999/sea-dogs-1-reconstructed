@@ -36,11 +36,11 @@ int CORE_ACTION::SetData(CORE_PLAYER *current, CORE_PLAYER **players, int count,
 
 void CORE_ACTION::LogMessage(int, const char *text)
 {
-    int handle = m_api->v42(aMessageTermina_1, 0);
+    int handle = m_api->v42(g_logTerminalLookup, 0);
     m_msgTerminal = handle;
     if (handle < 0)
-        m_msgTerminal = m_api->v35(aMessageTermina_2, 510, 0);
-    CORE_ApiTable(m_api)->event(m_api, 14, m_msgTerminal, 0, aS_4, (dword)strlen(text) + 1, text);
+        m_msgTerminal = m_api->v35(g_logTerminalCreate, 510, 0);
+    CORE_ApiTable(m_api)->event(m_api, 14, m_msgTerminal, 0, g_logArgType, (dword)strlen(text) + 1, text);
 }
 
 void CORE_ACTION::SetInterface(VAPI *api, int interfaceValue)
@@ -49,7 +49,7 @@ void CORE_ACTION::SetInterface(VAPI *api, int interfaceValue)
     m_api = api;
     if (api)
     {
-        CORE_ApiTable(api)->event(api, 28, m_window, 0, aEventArgInt_SetInterface, interfaceValue);
+        CORE_ApiTable(api)->event(api, 28, m_window, 0, g_argTypeSetInterface, interfaceValue);
     }
 }
 
@@ -71,37 +71,38 @@ int CORE_ACTION::LoadAction(VAPI *api, const char *name)
     rect[1] = 1.0f;
     rect[2] = 0.0f;
     rect[3] = 0.0f;
-    int win = m_api->v36(aWspopup2, aWspopup, 0, -1, 512, 0);
-    m_window = win;
-    CORE_ApiTable(m_api)->event(m_api, 14, win, 0, aSs, 16, rect, (dword)strlen(aGorodCff1) + 1, aGorodCff1_0);
-    CORE_ApiTable(m_api)->event(m_api, 28, m_window, 0, aEventArgInt_ActionWindow, 5000);
+    int window = m_api->v36(g_actionWindowClassName, g_actionWindowName, 0, -1, 512, 0);
+    m_window = window;
+    CORE_ApiTable(m_api)->event(m_api, 14, window, 0, g_actionRectArgType, 16, rect,
+                                (dword)strlen(g_actionLayoutName) + 1, g_actionLayoutValue);
+    CORE_ApiTable(m_api)->event(m_api, 28, m_window, 0, g_argTypeActionWindow, 5000);
 
-    wsprintfA(m_text, aActionSA, name);
+    wsprintfA(m_text, g_actionLogTitleFormat, name);
     if (m_logEnabled)
     {
-        int handle = m_api->v42(aMessageTermina, 0);
+        int handle = m_api->v42(g_actionLogTerminalLookup, 0);
         m_msgTerminal = handle;
         if (handle < 0)
-            m_msgTerminal = m_api->v35(aMessageTermina_0, 510, 0);
-        CORE_ApiTable(m_api)->event(m_api, 14, m_msgTerminal, 0, aS, (dword)strlen(m_text) + 1, m_text);
+            m_msgTerminal = m_api->v35(g_actionLogTerminalCreate, 510, 0);
+        CORE_ApiTable(m_api)->event(m_api, 14, m_msgTerminal, 0, g_actionLogArgType, (dword)strlen(m_text) + 1, m_text);
     }
 
-    wsprintfA(m_text, aResourceAction, name);
+    wsprintfA(m_text, g_actionFilePathFormat, name);
     HANDLE h = CreateFileA(m_text, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
     if (h == (HANDLE)-1)
     {
-        wsprintfA(m_text, aMissingActionF, name);
+        wsprintfA(m_text, g_missingActionFileFormat, name);
         return 0;
     }
     DWORD size = GetFileSize(h, 0);
     if (size == (DWORD)-1)
     {
-        wsprintfA(m_text, aInvalidActionF, name);
-        int handle = m_api->v42(aMessageTermina, 0);
+        wsprintfA(m_text, g_invalidActionFileFormat, name);
+        int handle = m_api->v42(g_actionLogTerminalLookup, 0);
         m_msgTerminal = handle;
         if (handle < 0)
-            m_msgTerminal = m_api->v35(aMessageTermina_0, 510, 0);
-        CORE_ApiTable(m_api)->event(m_api, 14, m_msgTerminal, 0, aS, (dword)strlen(m_text) + 1, m_text);
+            m_msgTerminal = m_api->v35(g_actionLogTerminalCreate, 510, 0);
+        CORE_ApiTable(m_api)->event(m_api, 14, m_msgTerminal, 0, g_actionLogArgType, (dword)strlen(m_text) + 1, m_text);
         CloseHandle(h);
         return 0;
     }
@@ -174,20 +175,20 @@ void CORE_ACTION::GetGoodsText(char *name, const char *key, char *out)
         return;
 
     char fileName[260];
-    if (_strcmpi(name, aItems))
+    if (_strcmpi(name, g_goodsItems))
     {
-        wsprintfA(fileName, aResourceTextsS_0, env->lang, name, key);
+        wsprintfA(fileName, g_goodsTextFormatAlt, env->lang, name, key);
     }
     else
     {
-        wsprintfA(fileName, aResourceWorlds_1, name);
+        wsprintfA(fileName, g_worldIdfPathFormat, name);
         if (!idf.Open(fileName))
             return;
         int idx = idf.FindKey(key);
-        const char *desc = idf.GetField(idx, aDescription);
+        const char *desc = idf.GetField(idx, g_idfDescriptionField);
         if (!desc)
             return;
-        wsprintfA(fileName, aResourceTextsS, env->lang, name, desc);
+        wsprintfA(fileName, g_goodsTextFormat, env->lang, name, desc);
     }
     HANDLE h = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
     if (h != (HANDLE)-1)
@@ -212,8 +213,8 @@ void CORE_ACTION::GetGoodsText(char *name, const char *key, char *out)
 int CORE_ACTION::RunAction(char *text)
 {
     CORE_IDF idf;
-    char s1[260];
-    char s2[260];
+    char firstArg[260];
+    char secondArg[260];
     char goodsText[260];
     char dialogName[260];
     char nodeName[260];
@@ -243,7 +244,7 @@ int CORE_ACTION::RunAction(char *text)
                 moved = 0;
                 for (int i = 0; i < 5; ++i)
                 {
-                    if (*cur == aTokenDelims[i])
+                    if (*cur == g_tokenDelimiters[i])
                     {
                         ++cur;
                         --remain;
@@ -288,7 +289,7 @@ int CORE_ACTION::RunAction(char *text)
             if (g_scriptArgs[0].type == 1)
             {
                 CORE_ApiTable(m_dispatch)
-                    ->event(m_dispatch, 3027, 5, -1, aS_0, (dword)strlen(g_scriptArgs[0].text) + 1,
+                    ->event(m_dispatch, 3027, 5, -1, g_addCharacterArgType, (dword)strlen(g_scriptArgs[0].text) + 1,
                             g_scriptArgs[0].text);
             }
             break;
@@ -306,19 +307,19 @@ int CORE_ACTION::RunAction(char *text)
                         int saved = m_currentPlayer->m_profile.nation;
                         p->m_profile.originalNation = p->m_profile.nation;
                         p->m_profile.nation = saved;
-                        wsprintfA(s1, g_eventText[15], p->m_profile.title);
-                        LogMessage(0, s1);
-                        CORE_ApiTable(m_dispatch)->event(m_dispatch, 21, 5, -1, aEventArgInt_AddChild, 2014);
+                        wsprintfA(firstArg, g_eventText[15], p->m_profile.title);
+                        LogMessage(0, firstArg);
+                        CORE_ApiTable(m_dispatch)->event(m_dispatch, 21, 5, -1, g_argTypeAddChild, 2014);
                     }
                     break;
                 }
                 case 3:
                 {
-                    strcpy(s1, g_scriptArgs[0].text);
+                    strcpy(firstArg, g_scriptArgs[0].text);
                     int amount = atol(g_scriptArgs[1].text);
-                    if (_strcmpi(s1, aMoney))
+                    if (_strcmpi(firstArg, g_goodsMoney))
                     {
-                        GetGoodsText(aItems, s1, goodsText);
+                        GetGoodsText(g_goodsItems, firstArg, goodsText);
                         wsprintfA(m_text, g_eventText[6], goodsText);
                     }
                     else
@@ -326,33 +327,33 @@ int CORE_ACTION::RunAction(char *text)
                         wsprintfA(m_text, g_eventText[8], amount);
                     }
                     LogMessage(0, m_text);
-                    m_currentPlayer->AddItem(s1, amount);
-                    CORE_ApiTable(m_dispatch)->event(m_dispatch, 21, 5, -1, aEventArgInt_AddItem, 2012);
+                    m_currentPlayer->AddItem(firstArg, amount);
+                    CORE_ApiTable(m_dispatch)->event(m_dispatch, 21, 5, -1, g_argTypeAddItem, 2012);
                     break;
                 }
                 case 4:
                 {
-                    strcpy(s1, g_scriptArgs[0].text);
+                    strcpy(firstArg, g_scriptArgs[0].text);
                     int amount = atol(g_scriptArgs[1].text);
-                    GetGoodsText(aGoods, s1, goodsText);
+                    GetGoodsText(g_goodsGoods, firstArg, goodsText);
                     wsprintfA(m_text, g_eventText[10], amount, goodsText);
                     LogMessage(0, m_text);
-                    m_currentPlayer->AddGoods(s1, amount);
-                    CORE_ApiTable(m_dispatch)->event(m_dispatch, 21, 5, -1, aEventArgInt_AddGoods, 2013);
+                    m_currentPlayer->AddGoods(firstArg, amount);
+                    CORE_ApiTable(m_dispatch)->event(m_dispatch, 21, 5, -1, g_argTypeAddGoods, 2013);
                     break;
                 }
                 case 5:
                 {
-                    strcpy(s1, g_scriptArgs[0].text);
+                    strcpy(firstArg, g_scriptArgs[0].text);
                     dword marker = 168626701;
-                    wsprintfA(m_text, aResourceTextsR, s1);
+                    wsprintfA(m_text, g_recordFilePathFormat, firstArg);
                     HANDLE h = CreateFileA(m_text, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
                     if (h != (HANDLE)-1)
                     {
                         DWORD size = GetFileSize(h, 0);
                         if (size == (DWORD)-1)
                         {
-                            wsprintfA(m_text, aInvalidRecordF, s1);
+                            wsprintfA(m_text, g_invalidRecordFileFormat, firstArg);
                             LogMessage(0, m_text);
                         }
                         else
@@ -360,7 +361,7 @@ int CORE_ACTION::RunAction(char *text)
                             char *data = (char *)malloc(size + 1);
                             if (!data)
                             {
-                                wsprintfA(m_text, aApErrorOnFileS, s1);
+                                wsprintfA(m_text, g_apErrorOnFileFormat, firstArg);
                                 LogMessage(0, m_text);
                                 return 1;
                             }
@@ -368,13 +369,13 @@ int CORE_ACTION::RunAction(char *text)
                             ReadFile(h, data, size, &got, 0);
                             data[size] = 0;
                             CloseHandle(h);
-                            wsprintfA(m_text, aResourceQuests);
+                            wsprintfA(m_text, g_defaultQuestFilePath);
                             HANDLE out = CreateFileA(m_text, 0x40000000u, 1u, 0, 4u, 0x80u, 0);
                             SetFilePointer(out, 0, 0, 2);
                             if (m_currentPlayer)
                                 m_currentPlayer->m_date.Format(m_text);
                             else
-                                wsprintfA(m_text, aMissingPlayerP);
+                                wsprintfA(m_text, g_missingPlayerMessage);
                             DWORD written = 0;
                             WriteFile(out, m_text, (dword)strlen(m_text), &written, 0);
                             WriteFile(out, &marker, 2u, &written, 0);
@@ -388,7 +389,7 @@ int CORE_ACTION::RunAction(char *text)
                     }
                     else
                     {
-                        wsprintfA(m_text, aMissingRecordF, s1);
+                        wsprintfA(m_text, g_missingRecordFileFormat, firstArg);
                         LogMessage(0, m_text);
                     }
                     return 1;
@@ -422,21 +423,21 @@ int CORE_ACTION::RunAction(char *text)
                             if (old)
                             {
                                 CORE_ApiTable(m_dispatch)
-                                    ->cmd(m_dispatch, 803, 5, -1, aS_1, (dword)strlen(old->m_profile.name) + 1,
-                                          old->m_profile.name);
+                                    ->cmd(m_dispatch, 803, 5, -1, g_removeOfficerArgType,
+                                          (dword)strlen(old->m_profile.name) + 1, old->m_profile.name);
                                 m_currentPlayer->RemoveChildSlot(m_currentPlayer->m_slots[slotIdx]);
                             }
                         }
                         m_currentPlayer->SetChildSlot(p);
-                        wsprintfA(s1, g_eventText[13], p->m_profile.title);
-                        LogMessage(0, s1);
+                        wsprintfA(firstArg, g_eventText[13], p->m_profile.title);
+                        LogMessage(0, firstArg);
                     }
                     break;
                 }
                 case 27:
                 {
                     int amount = atol(g_scriptArgs[0].text);
-                    wsprintfA(m_text, aDHullPointsRep, amount);
+                    wsprintfA(m_text, g_hullRepairedFormat, amount);
                     LogMessage(0, m_text);
                     CORE_PLAYER *p = m_currentPlayer;
                     int newHull = amount + p->m_ship.hullCur;
@@ -450,7 +451,7 @@ int CORE_ACTION::RunAction(char *text)
                 case 28:
                 {
                     int amount = atol(g_scriptArgs[0].text);
-                    wsprintfA(m_text, aDTeamMembers, amount);
+                    wsprintfA(m_text, g_teamMembersAddedFormat, amount);
                     LogMessage(0, m_text);
                     CORE_PLAYER *p = m_currentPlayer;
                     int newCrew = amount + p->m_ship.crewCur;
@@ -478,11 +479,11 @@ int CORE_ACTION::RunAction(char *text)
                         CORE_PLAYER *p = m_players[idx];
                         m_currentPlayer->RemoveChild(p);
                         p->m_profile.nation = p->m_profile.originalNation;
-                        wsprintfA(s1, g_eventText[16], p->m_profile.title);
-                        LogMessage(0, s1);
+                        wsprintfA(firstArg, g_eventText[16], p->m_profile.title);
+                        LogMessage(0, firstArg);
                         if (m_api)
                         {
-                            int h = m_api->v42(aSquadControl, 0);
+                            int h = m_api->v42(g_squadControlWindowName, 0);
                             CORE_ApiTable(m_api)->cmd(m_api, 14, h);
                         }
                     }
@@ -490,11 +491,11 @@ int CORE_ACTION::RunAction(char *text)
                 }
                 case 3:
                 {
-                    strcpy(s1, g_scriptArgs[0].text);
+                    strcpy(firstArg, g_scriptArgs[0].text);
                     int amount = atol(g_scriptArgs[1].text);
-                    if (_strcmpi(s1, aMoney_0))
+                    if (_strcmpi(firstArg, g_goodsMoneyRemove))
                     {
-                        GetGoodsText(aItems_0, s1, goodsText);
+                        GetGoodsText(g_goodsItemsRemove, firstArg, goodsText);
                         wsprintfA(m_text, g_eventText[7], goodsText);
                     }
                     else
@@ -502,25 +503,25 @@ int CORE_ACTION::RunAction(char *text)
                         wsprintfA(m_text, g_eventText[9], amount);
                     }
                     LogMessage(0, m_text);
-                    m_currentPlayer->AddItem(s1, -amount);
-                    CORE_ApiTable(m_dispatch)->event(m_dispatch, 21, 5, -1, aEventArgInt_RemoveItem, 2012);
+                    m_currentPlayer->AddItem(firstArg, -amount);
+                    CORE_ApiTable(m_dispatch)->event(m_dispatch, 21, 5, -1, g_argTypeRemoveItem, 2012);
                     break;
                 }
                 case 4:
                 {
-                    strcpy(s1, g_scriptArgs[0].text);
+                    strcpy(firstArg, g_scriptArgs[0].text);
                     int amount = atol(g_scriptArgs[1].text);
-                    GetGoodsText(aGoods_0, s1, goodsText);
+                    GetGoodsText(g_goodsGoodsRemove, firstArg, goodsText);
                     wsprintfA(m_text, g_eventText[11], amount, goodsText);
                     LogMessage(0, m_text);
-                    m_currentPlayer->AddGoods(s1, -amount);
-                    CORE_ApiTable(m_dispatch)->event(m_dispatch, 21, 5, -1, aEventArgInt_RemoveGoods, 2013);
+                    m_currentPlayer->AddGoods(firstArg, -amount);
+                    CORE_ApiTable(m_dispatch)->event(m_dispatch, 21, 5, -1, g_argTypeRemoveGoods, 2013);
                     break;
                 }
                 case 8:
                 {
                     int amount = atol(g_scriptArgs[0].text);
-                    wsprintfA(m_text, aDExpPointsRemo, amount);
+                    wsprintfA(m_text, g_expPointsRemovedFormat, amount);
                     LogMessage(0, m_text);
                     m_currentPlayer->AdvanceTime(-amount);
                     break;
@@ -541,8 +542,8 @@ int CORE_ACTION::RunAction(char *text)
                     {
                         CORE_PLAYER *p = m_players[idx];
                         m_currentPlayer->RemoveChildSlot(p);
-                        wsprintfA(s1, g_eventText[14], p->m_profile.title);
-                        LogMessage(0, s1);
+                        wsprintfA(firstArg, g_eventText[14], p->m_profile.title);
+                        LogMessage(0, firstArg);
                     }
                     break;
                 }
@@ -559,25 +560,27 @@ int CORE_ACTION::RunAction(char *text)
                     ParseLocation(&loc, g_scriptArgs[0].text);
                     if (g_scriptArgs[1].type == 18)
                     {
-                        strcpy(s2, g_scriptArgs[1].text);
-                        idf.Open(aResourceWorlds);
-                        int idx = idf.FindRecord(String1, s2);
+                        strcpy(secondArg, g_scriptArgs[1].text);
+                        idf.Open(g_nationsIdfPath);
+                        int idx = idf.FindRecord(g_idfNameField, secondArg);
                         idf.Close();
                         if (idx >= 0)
                         {
-                            CORE_ApiTable(m_dispatch)->event(m_dispatch, 2017, 5, -1, aSl, 72, &loc, idx);
+                            CORE_ApiTable(m_dispatch)
+                                ->event(m_dispatch, 2017, 5, -1, g_teleportTargetArgType, 72, &loc, idx);
                         }
                     }
                 }
                 else if (g_scriptArgs[0].type == 15)
                 {
-                    strcpy(s1, g_scriptArgs[0].text);
+                    strcpy(firstArg, g_scriptArgs[0].text);
                     if (g_scriptArgs[1].type == 6)
                     {
-                        strcpy(s2, g_scriptArgs[1].text);
+                        strcpy(secondArg, g_scriptArgs[1].text);
                         CORE_ApiTable(m_dispatch)
-                            ->cmd(m_dispatch, 9002, 5, -1, aSs_2, (dword)strlen(s1) + 1, s1, (dword)strlen(s2) + 1, s2);
-                        wsprintfA(m_text, aQuestSAssigned, s2, s1);
+                            ->cmd(m_dispatch, 9002, 5, -1, g_storyQuestArgTypes, (dword)strlen(firstArg) + 1, firstArg,
+                                  (dword)strlen(secondArg) + 1, secondArg);
+                        wsprintfA(m_text, g_questAssignedFormat, secondArg, firstArg);
                         if (m_logEnabled)
                             LogMessage(0, m_text);
                     }
@@ -585,8 +588,8 @@ int CORE_ACTION::RunAction(char *text)
             }
             else
             {
-                strcpy(s1, g_scriptArgs[0].text);
-                int idx = FindPlayerByName(this, s1);
+                strcpy(firstArg, g_scriptArgs[0].text);
+                int idx = FindPlayerByName(this, firstArg);
                 if (idx >= 0)
                 {
                     CORE_PLAYER *p = m_players[idx];
@@ -594,27 +597,27 @@ int CORE_ACTION::RunAction(char *text)
                     {
                         case 2:
                         {
-                            strcpy(s2, g_scriptArgs[1].text);
-                            wsprintfA(m_text, aResourceShipsS, s2);
+                            strcpy(secondArg, g_scriptArgs[1].text);
+                            wsprintfA(m_text, g_shipFilePathFormat, secondArg);
                             HANDLE h = CreateFileA(m_text, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
                             if (h == (HANDLE)-1)
                                 break;
-                            dword hdr = 0;
+                            dword shipHeader = 0;
                             DWORD got = 0;
-                            ReadFile(h, &hdr, 4u, &got, 0);
+                            ReadFile(h, &shipHeader, 4u, &got, 0);
                             ReadFile(h, &p->m_ship, 0x2F0u, &got, 0);
                             ReadFile(h, p->unk_4B0, 0x24u, &got, 0);
                             CloseHandle(h);
-                            wsprintfA(m_text, g_eventText[19], s2);
+                            wsprintfA(m_text, g_eventText[19], secondArg);
                             LogMessage(0, m_text);
                             break;
                         }
                         case 3:
                         {
-                            strcpy(s2, g_scriptArgs[1].text);
+                            strcpy(secondArg, g_scriptArgs[1].text);
                             int amount = atol(g_scriptArgs[2].text);
-                            m_currentPlayer->AddItem(s2, amount);
-                            wsprintfA(m_text, aItemSDTransfer, s2, amount, s1);
+                            m_currentPlayer->AddItem(secondArg, amount);
+                            wsprintfA(m_text, g_itemTransferredFormat, secondArg, amount, firstArg);
                             if (m_logEnabled)
                                 LogMessage(0, m_text);
                             break;
@@ -622,27 +625,27 @@ int CORE_ACTION::RunAction(char *text)
                         case 7:
                         {
                             ParseLocation(&loc, g_scriptArgs[1].text);
-                            CORE_ApiTable(m_dispatch)->event(m_dispatch, 804, 5, -1, aLs, idx, 72, &loc);
-                            wsprintfA(m_text, aSTeleportingTo, s1, loc.type, loc.name);
+                            CORE_ApiTable(m_dispatch)->event(m_dispatch, 804, 5, -1, g_teleportArgTypes, idx, 72, &loc);
+                            wsprintfA(m_text, g_teleportingToFormat, firstArg, loc.type, loc.name);
                             if (m_logEnabled)
                                 LogMessage(0, m_text);
                             break;
                         }
                         case 13:
                         {
-                            strcpy(s2, g_scriptArgs[1].text);
-                            strcat(s2, aDlgText);
-                            strcpy(p->m_profile.dialog, s2);
-                            wsprintfA(m_text, aDialogSAssigne, s2, s1);
+                            strcpy(secondArg, g_scriptArgs[1].text);
+                            strcat(secondArg, g_dialogExtension);
+                            strcpy(p->m_profile.dialog, secondArg);
+                            wsprintfA(m_text, g_dialogAssignedFormat, secondArg, firstArg);
                             if (m_logEnabled)
                                 LogMessage(0, m_text);
                             break;
                         }
                         case 18:
                         {
-                            strcpy(s2, g_scriptArgs[1].text);
-                            idf.Open(aResourceWorlds_0);
-                            int newNation = idf.FindRecord(aName_0, s2);
+                            strcpy(secondArg, g_scriptArgs[1].text);
+                            idf.Open(g_nationsIdfPathAction);
+                            int newNation = idf.FindRecord(g_idfNameFieldNation, secondArg);
                             idf.Close();
                             int oldNation;
                             if (newNation < 0)
@@ -658,18 +661,19 @@ int CORE_ACTION::RunAction(char *text)
                                 if (otherPlayer->m_children[k])
                                     otherPlayer->m_children[k]->m_profile.nation = newNation;
                             }
-                            wsprintfA(m_text, aNationSAssigne, s2, s1);
+                            wsprintfA(m_text, g_nationAssignedFormat, secondArg, firstArg);
                             if (m_logEnabled)
                                 LogMessage(0, m_text);
-                            CORE_ApiTable(m_dispatch)->event(m_dispatch, 805, 5, -1, aLl, idx, oldNation);
+                            CORE_ApiTable(m_dispatch)
+                                ->event(m_dispatch, 805, 5, -1, g_nationChangeArgTypes, idx, oldNation);
                             break;
                         }
                         case 19:
                         {
-                            strcpy(s2, g_scriptArgs[1].text);
-                            wsprintfA(m_text, aCharactersSCff, s2);
+                            strcpy(secondArg, g_scriptArgs[1].text);
+                            wsprintfA(m_text, g_characterModelPathFormat, secondArg);
                             strcpy(p->m_profile.model, m_text);
-                            wsprintfA(m_text, aModelSAssigned, s2, s1);
+                            wsprintfA(m_text, g_modelAssignedFormat, secondArg, firstArg);
                             if (m_logEnabled)
                                 LogMessage(0, m_text);
                             break;
@@ -684,37 +688,40 @@ int CORE_ACTION::RunAction(char *text)
         case 6:
             if (g_scriptArgs[0].type == 25)
             {
-                strcpy(s1, g_scriptArgs[0].text);
+                strcpy(firstArg, g_scriptArgs[0].text);
                 CORE_ApiTable(m_dispatch)
-                    ->event(m_dispatch, 3001, 5, 0, aSs_0, (dword)strlen(aCinema) + 1, aCinema_0, (dword)strlen(s1) + 1,
-                            s1);
+                    ->event(m_dispatch, 3001, 5, 0, g_cinemaArgTypes, (dword)strlen(g_cinemaKey) + 1, g_cinemaKeyData,
+                            (dword)strlen(firstArg) + 1, firstArg);
             }
             break;
 
         case 7:
             if (g_scriptArgs[0].type == 15)
             {
-                strcpy(s1, g_scriptArgs[0].text);
-                CORE_ApiTable(m_dispatch)->cmd(m_dispatch, 9003, 5, -1, aS_2, (dword)strlen(s1) + 1, s1);
-                wsprintfA(m_text, aStoryLineSOpen, s1);
+                strcpy(firstArg, g_scriptArgs[0].text);
+                CORE_ApiTable(m_dispatch)
+                    ->cmd(m_dispatch, 9003, 5, -1, g_storyLineOpenArgType, (dword)strlen(firstArg) + 1, firstArg);
+                wsprintfA(m_text, g_storyLineOpenedFormat, firstArg);
                 if (m_logEnabled)
                     LogMessage(0, m_text);
             }
             else if (g_scriptArgs[0].type == 17)
             {
-                strcpy(s1, g_scriptArgs[0].text);
-                strcpy(s2, g_scriptArgs[1].text);
+                strcpy(firstArg, g_scriptArgs[0].text);
+                strcpy(secondArg, g_scriptArgs[1].text);
                 CORE_ApiTable(m_dispatch)
-                    ->event(m_dispatch, 3001, 5, 0, aSs_1, (dword)strlen(s1) + 1, s1, (dword)strlen(s2) + 1, s2);
+                    ->event(m_dispatch, 3001, 5, 0, g_storyLineArgTypes, (dword)strlen(firstArg) + 1, firstArg,
+                            (dword)strlen(secondArg) + 1, secondArg);
             }
             break;
 
         case 9:
             if (g_scriptArgs[0].type == 15)
             {
-                strcpy(s1, g_scriptArgs[0].text);
-                CORE_ApiTable(m_dispatch)->cmd(m_dispatch, 9001, 5, -1, aS_3, (dword)strlen(s1) + 1, s1);
-                wsprintfA(m_text, aStoryLineSAdva, s1);
+                strcpy(firstArg, g_scriptArgs[0].text);
+                CORE_ApiTable(m_dispatch)
+                    ->cmd(m_dispatch, 9001, 5, -1, g_storyLineAdvanceArgType, (dword)strlen(firstArg) + 1, firstArg);
+                wsprintfA(m_text, g_storyLineAdvancedFormat, firstArg);
                 if (m_logEnabled)
                     LogMessage(0, m_text);
             }
@@ -725,9 +732,9 @@ int CORE_ACTION::RunAction(char *text)
             {
                 ParseLocation(&loc, g_scriptArgs[0].text);
                 CORE_ApiTable(m_dispatch)
-                    ->event(m_dispatch, 3001, 5, 0, aSs_3, (dword)strlen(aMap_0) + 1, aMap, (dword)strlen(loc.name) + 1,
-                            loc.name);
-                GetGoodsText(aIslands, loc.name, goodsText);
+                    ->event(m_dispatch, 3001, 5, 0, g_mapArgTypes, (dword)strlen(g_mapNameData) + 1, g_mapName,
+                            (dword)strlen(loc.name) + 1, loc.name);
+                GetGoodsText(g_goodsIslands, loc.name, goodsText);
                 wsprintfA(m_text, g_eventText[12], goodsText);
                 LogMessage(0, m_text);
             }
@@ -737,13 +744,13 @@ int CORE_ACTION::RunAction(char *text)
             if (g_scriptArgs[0].type == 7)
             {
                 memcpy(&loc, &m_currentPlayer->m_profile.location, sizeof(loc));
-                wsprintfA(m_text, aLocationADOnS, loc.type, loc.name);
+                wsprintfA(m_text, g_locationFormat, loc.type, loc.name);
                 LogMessage(0, m_text);
             }
             else if (g_scriptArgs[0].type == 16)
             {
-                strcpy(s1, g_scriptArgs[0].text);
-                LogMessage(0, s1);
+                strcpy(firstArg, g_scriptArgs[0].text);
+                LogMessage(0, firstArg);
             }
             break;
 
@@ -771,16 +778,16 @@ int CORE_ACTION::RunAction(char *text)
                     dialogSpec[secondColon] = 0;
                     strcpy(nodeName, seg);
                     strcpy(linkName, &dialogSpec[secondColon + 1]);
-                    wsprintfA(m_text, aResourceDialog, dialogName);
+                    wsprintfA(m_text, g_dialogFilePathFormat, dialogName);
                     m_dialog.Load(m_text);
                     m_dialog.SetState(nodeName, linkName, state);
-                    wsprintfA(m_text, aSetDlStateSD, dialogName);
+                    wsprintfA(m_text, g_setDialogStateLogFormat, dialogName);
                     if (m_logEnabled)
                         LogMessage(0, m_text);
-                    wsprintfA(m_text, aNodeLinkStateS, nodeName, linkName, state);
+                    wsprintfA(m_text, g_nodeLinkStateLogFormat, nodeName, linkName, state);
                     if (m_logEnabled)
                         LogMessage(0, m_text);
-                    int h = m_api->v42(aDialogTerminal, 0);
+                    int h = m_api->v42(g_dialogTerminalWindowName, 0);
                     if (h > 0)
                         CORE_ApiTable(m_api)->event(m_api, 9001, h, 0, 0);
                 }
@@ -805,7 +812,7 @@ int CORE_ACTION::FindCommand(char *text, dword *outPos)
         int i;
         for (i = 0; i < 5; ++i)
         {
-            if (text[start] == aTokenDelims[i])
+            if (text[start] == g_tokenDelimiters[i])
                 break;
         }
         if (i >= 5)
@@ -816,7 +823,7 @@ int CORE_ACTION::FindCommand(char *text, dword *outPos)
     for (;;)
     {
         int i = 0;
-        while (text[end] != aTokenDelims[i])
+        while (text[end] != g_tokenDelimiters[i])
         {
             if (++i >= 5)
                 break;
@@ -843,7 +850,7 @@ int CORE_ACTION::FindArgDesc(char *text, dword *outPos)
         int i;
         for (i = 0; i < 5; ++i)
         {
-            if (text[start] == aTokenDelims[i])
+            if (text[start] == g_tokenDelimiters[i])
                 break;
         }
         if (i >= 5)
@@ -854,7 +861,7 @@ int CORE_ACTION::FindArgDesc(char *text, dword *outPos)
     for (;;)
     {
         int i = 0;
-        while (text[end] != aTokenDelims[i])
+        while (text[end] != g_tokenDelimiters[i])
         {
             if (++i >= 5)
                 break;
@@ -886,23 +893,23 @@ int CORE_ACTION::ParseLocation(CORE_LOCATION *out, char *text)
     text[dot] = 0;
     char *tail = &text[dot + 1];
     strcpy(out->name, text);
-    if (!_strcmpi(tail, aVoid))
+    if (!_strcmpi(tail, g_locationVoid))
         out->type = 0;
-    if (!_strcmpi(tail, aShip))
+    if (!_strcmpi(tail, g_locationShip))
         out->type = 1;
-    if (!_strcmpi(tail, aStreet))
+    if (!_strcmpi(tail, g_locationStreet))
         out->type = 2;
-    if (!_strcmpi(tail, aTavern))
+    if (!_strcmpi(tail, g_locationTavern))
         out->type = 3;
-    if (!_strcmpi(tail, aStore))
+    if (!_strcmpi(tail, g_locationStore))
         out->type = 4;
-    if (!_strcmpi(tail, aShipyard))
+    if (!_strcmpi(tail, g_locationShipyard))
         out->type = 5;
-    if (!_strcmpi(tail, aTownhall))
+    if (!_strcmpi(tail, g_locationTownhall))
         out->type = 6;
-    if (!_strcmpi(tail, aReflection))
+    if (!_strcmpi(tail, g_locationReflection))
         out->type = 7;
-    if (!_strcmpi(tail, aFort))
+    if (!_strcmpi(tail, g_locationFort))
         out->type = 8;
     return 1;
 }
@@ -914,7 +921,7 @@ int CORE_ACTION::ParseLocation(CORE_LOCATION *out, char *text)
 CORE_CONTROLS::CORE_CONTROLS()
 {
     memset(m_controls, 0xFF, sizeof(m_controls));
-    strcpy(m_fileName, aResourceIniCon);
+    strcpy(m_fileName, g_controlsIniPath);
     Load();
 }
 
@@ -925,11 +932,11 @@ int CORE_CONTROLS::Load()
     char value[256];
     for (int i = 0; i < 96; ++i)
     {
-        sprintf(key, aControlD, i);
+        sprintf(key, g_controlEntryFormat, i);
         value[0] = 0;
-        GetPrivateProfileStringA(aControls, key, g_emptyProfileDefault, value, 0x400u, m_fileName);
+        GetPrivateProfileStringA(g_controlsSection, key, g_emptyProfileDefault, value, 0x400u, m_fileName);
         if (strlen(value))
-            sscanf(value, aDDDDD, &m_controls[i].key, &m_controls[i].unk_04, &m_controls[i].unk_08,
+            sscanf(value, g_controlEntryScanFormat, &m_controls[i].key, &m_controls[i].unk_04, &m_controls[i].unk_08,
                    &m_controls[i].code1, &m_controls[i].code2);
     }
     return 1;
