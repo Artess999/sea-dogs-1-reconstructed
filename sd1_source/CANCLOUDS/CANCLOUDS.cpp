@@ -28,19 +28,19 @@ dword CANCLOUDS::Init(void *api)
     if (id >= 0)
         m_node = (CANCLOUDS_NODE *)((VAPI *)m_api)->v40(id);
 
-    long tex = g_texture;
-    m_0C = 1;
-    m_A8 = 100;
-    m_8C = 0.0f;
-    m_90 = 0.0f;
-    m_94 = 0.0f;
-    m_98 = 1.0f;
-    m_9C = 0.0f;
-    m_A0 = 0.0f;
-    m_AC = 0.0f;
-    m_A4 = 0.0f;
+    long texture = g_texture;
+    m_flags = 1;
+    m_lifetimeBudget = 100;
+    m_offsetX = 0.0f;
+    m_offsetY = 0.0f;
+    m_offsetZ = 0.0f;
+    m_directionX = 1.0f;
+    m_directionY = 0.0f;
+    m_directionZ = 0.0f;
+    m_spawnAccumulator = 0.0f;
+    unk_A4 = 0.0f;
 
-    if (tex == -1)
+    if (texture == -1)
         g_texture = m_renderer->v06("smoke.tf");
 
     for (long i = 0; i < 20; ++i)
@@ -48,7 +48,7 @@ dword CANCLOUDS::Init(void *api)
     return 1;
 }
 
-dword CANCLOUDS::f4(dword a, dword b)
+dword CANCLOUDS::f4(dword, dword)
 {
 
     m_renderer->v27(0x1B, 1);
@@ -61,13 +61,14 @@ dword CANCLOUDS::f4(dword a, dword b)
 
     for (long i = 19; i >= 0; --i)
     {
-        CANCLOUDS_PARTICLE *p = &m_particle[i];
+        CANCLOUDS_PARTICLE *particle = &m_particle[i];
 
-        if (p->flags)
+        if (particle->flags)
         {
-            long frame = (long)((1.0f - p->ratio) * 15.0f);
+            long frame = (long)((1.0f - particle->ratio) * 15.0f);
 
-            m_renderer->v11(p->x + m_8C, p->y + m_90, p->z + m_94, p->scale, g_texture, 1.0f, 4, 4, frame);
+            m_renderer->v11(particle->x + m_offsetX, particle->y + m_offsetY, particle->z + m_offsetZ, particle->scale,
+                            g_texture, 1.0f, 4, 4, frame);
         }
     }
 
@@ -90,24 +91,24 @@ dword CANCLOUDS::ProcessMessage(MESSAGE *message)
     {
         cursor.words = &message->reserved;
 
-        m_8C = *cursor.floats++;
-        m_90 = *cursor.floats++;
-        m_94 = *cursor.floats++;
+        m_offsetX = *cursor.floats++;
+        m_offsetY = *cursor.floats++;
+        m_offsetZ = *cursor.floats++;
 
         float angle = cursor.floats[1];
         float radius = cursor.floats[0];
 
-        m_98 = (float)sin(angle) * (float)cos(radius);
-        m_9C = -(float)sin(radius);
-        m_A0 = (float)cos(angle) * (float)cos(radius);
+        m_directionX = (float)sin(angle) * (float)cos(radius);
+        m_directionY = -(float)sin(radius);
+        m_directionZ = (float)cos(angle) * (float)cos(radius);
 
         if (m_node)
         {
-            float a = m_node->n0B(1);
-            float b = m_node->n0B(0) * 0.08f;
+            float windAngle = m_node->n0B(1);
+            float windStrength = m_node->n0B(0) * 0.08f;
 
-            m_84 = (float)cos(a) * b;
-            m_88 = (float)sin(a) * b;
+            m_windX = (float)cos(windAngle) * windStrength;
+            m_windZ = (float)sin(windAngle) * windStrength;
         }
     }
     return 1;
@@ -120,100 +121,102 @@ dword CANCLOUDS::Realize(dword delta)
 
     float dt = (float)delta * 0.001f;
 
-    if (m_A8 > 0)
+    if (m_lifetimeBudget > 0)
     {
-        float t = dt * 100.0f + m_AC;
-        long target = (long)t;
+        float spawnTotal = dt * 100.0f + m_spawnAccumulator;
+        long spawnTarget = (long)spawnTotal;
         long spawned = 0;
 
-        m_AC = t - (float)target;
+        m_spawnAccumulator = spawnTotal - (float)spawnTarget;
 
         for (long i = 0; i < 20; ++i)
         {
-            CANCLOUDS_PARTICLE *p = &m_particle[i];
+            CANCLOUDS_PARTICLE *particle = &m_particle[i];
 
-            if (!p->flags)
+            if (!particle->flags)
             {
-                p->x = 0.0f;
-                p->y = 0.0f;
-                p->z = 0.0f;
+                particle->x = 0.0f;
+                particle->y = 0.0f;
+                particle->z = 0.0f;
 
-                float speed =
-                    (float)fabs((float)rand() * s_rand_scale / (float)sqrt(m_98 * m_98 + m_9C * m_9C + m_A0 * m_A0))
-                        * 4.5f
-                    + 4.0f;
+                float speed = (float)fabs((float)rand() * s_rand_scale
+                                          / (float)sqrt(m_directionX * m_directionX + m_directionY * m_directionY
+                                                        + m_directionZ * m_directionZ))
+                                  * 4.5f
+                              + 4.0f;
 
-                p->vx = ((float)(rand() + rand() - 0x7FFE) * s_rand_scale * 0.5f + 0.1f) * m_98 * speed;
-                p->vy = ((float)(rand() + rand() - 0x7FFE) * s_rand_scale * 0.5f + 0.1f) * m_9C * speed;
-                p->vz = ((float)(rand() - 0x3FFF) * s_rand_scale + 0.1f) * m_A0 * speed;
+                particle->vx = ((float)(rand() + rand() - 0x7FFE) * s_rand_scale * 0.5f + 0.1f) * m_directionX * speed;
+                particle->vy = ((float)(rand() + rand() - 0x7FFE) * s_rand_scale * 0.5f + 0.1f) * m_directionY * speed;
+                particle->vz = ((float)(rand() - 0x3FFF) * s_rand_scale + 0.1f) * m_directionZ * speed;
 
                 float lifetime = (float)((rand() - 0x3FFF) * 1000) * s_rand_scale;
-                p->limit = (long)lifetime + 8000;
-                p->counter = 0;
-                p->flags = 0x80000000;
-                p->scale = 0.2f;
-                p->grow = (float)(rand() - 0x3FFF) * s_rand_scale * 0.0005f + (float)fabs(p->vz) * 0.001f + 0.0008f;
-                p->ratio = 1.0f;
+                particle->limit = (long)lifetime + 8000;
+                particle->counter = 0;
+                particle->flags = 0x80000000;
+                particle->scale = 0.2f;
+                particle->grow =
+                    (float)(rand() - 0x3FFF) * s_rand_scale * 0.0005f + (float)fabs(particle->vz) * 0.001f + 0.0008f;
+                particle->ratio = 1.0f;
 
-                if (spawned >= target)
+                if (spawned >= spawnTarget)
                     break;
                 ++spawned;
             }
         }
     }
 
-    m_A8 -= delta;
+    m_lifetimeBudget -= delta;
 
     long alive = 0;
 
     for (long i = 19; i >= 0; --i)
     {
-        CANCLOUDS_PARTICLE *p = &m_particle[i];
+        CANCLOUDS_PARTICLE *particle = &m_particle[i];
 
-        if (p->flags)
+        if (particle->flags)
         {
-            if (p->flags & 1)
+            if (particle->flags & 1)
             {
-                p->scale += dt * p->grow;
+                particle->scale += dt * particle->grow;
 
-                if (fabs(p->vx) > 0.1f)
-                    p->vx *= 0.7f;
-                if (fabs(p->vy) > 0.1f)
-                    p->vy *= 0.7f;
-                if (fabs(p->vz) > 0.15f)
-                    p->vz *= 0.5f;
+                if (fabs(particle->vx) > 0.1f)
+                    particle->vx *= 0.7f;
+                if (fabs(particle->vy) > 0.1f)
+                    particle->vy *= 0.7f;
+                if (fabs(particle->vz) > 0.15f)
+                    particle->vz *= 0.5f;
             }
             else
             {
-                float f = 1.0f - dt * 2.8f;
+                float horizontalDecay = 1.0f - dt * 2.8f;
 
-                p->vx *= (f < 0.0f) ? 0.0f : f;
-                p->vy *= (f < 0.0f) ? 0.0f : f;
+                particle->vx *= (horizontalDecay < 0.0f) ? 0.0f : horizontalDecay;
+                particle->vy *= (horizontalDecay < 0.0f) ? 0.0f : horizontalDecay;
 
-                float f2 = 1.0f - dt * 3.4f;
+                float verticalDecay = 1.0f - dt * 3.4f;
 
-                if (f2 < 0.0f)
-                    f2 = 0.0f;
-                p->vz = f2 * p->vz * 0.3f;
+                if (verticalDecay < 0.0f)
+                    verticalDecay = 0.0f;
+                particle->vz = verticalDecay * particle->vz * 0.3f;
 
-                if (fabs(p->vz) < 0.4f)
-                    p->flags |= 1;
+                if (fabs(particle->vz) < 0.4f)
+                    particle->flags |= 1;
             }
 
-            p->x += (m_84 + p->vx) * dt * 0.5f;
-            p->y += (p->vy + 0.06f) * dt * 0.5f;
-            p->z += (m_88 + p->vz) * dt * 0.5f;
-            p->counter += delta;
-            p->ratio = 1.0f - (float)p->counter / p->limit;
+            particle->x += (m_windX + particle->vx) * dt * 0.5f;
+            particle->y += (particle->vy + 0.06f) * dt * 0.5f;
+            particle->z += (m_windZ + particle->vz) * dt * 0.5f;
+            particle->counter += delta;
+            particle->ratio = 1.0f - (float)particle->counter / particle->limit;
 
-            if (p->counter < (dword)p->limit)
+            if (particle->counter < (dword)particle->limit)
                 ++alive;
             else
-                p->flags = 0;
+                particle->flags = 0;
         }
     }
 
-    if (alive == 0 && m_A8 < 0)
-        (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, (word)m_04, (dword)&g_eventData);
+    if (alive == 0 && m_lifetimeBudget < 0)
+        (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, (word)m_id, (dword)&g_eventData);
     return 0;
 }

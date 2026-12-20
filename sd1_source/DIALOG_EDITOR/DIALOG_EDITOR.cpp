@@ -21,29 +21,29 @@ dword DIALOG_EDITOR::Init(void *api)
     if (!api)
         return 0;
 
-    m_0C = 1;
+    m_flags = 1;
     m_api->v30(2);
 
-    m_extra = (void *)m_api->v60(-1);
+    m_eventApi = (void *)m_api->v60(-1);
 
-    if (!m_extra)
+    if (!m_eventApi)
         return 0;
 
-    strcpy(m_name1, "Capitan Jack");
-    strcpy(m_name2, "Overlord");
-    m_name2[0] = 0;
+    strcpy(m_captainName, "Capitan Jack");
+    strcpy(m_overlordName, "Overlord");
+    m_overlordName[0] = 0;
 
     m_hmenu = -1;
     m_list = -1;
-    m_94 = -1;
-    m_98 = -1;
-    m_9C = -1;
-    m_A8 = -1;
+    unk_94 = -1;
+    unk_98 = -1;
+    unk_9C = -1;
+    unk_A8 = -1;
     m_terminal = -1;
-    m_A4 = -1;
-    m_5DC = 0;
-    m_5E0 = 0;
-    m_5E4 = 0;
+    unk_A4 = -1;
+    unk_5DC = 0;
+    unk_5E0 = 0;
+    unk_5E4 = 0;
     m_rebuild = 0;
 
     g_widget = (WIDGET_OBJECT *)m_api->v13(0);
@@ -53,10 +53,10 @@ dword DIALOG_EDITOR::Init(void *api)
 
     m_fontHeight = g_widget->fontHeight;
 
-    long size[2];
-    m_api->v29(size);
+    long screenSize[2];
+    m_api->v29(screenSize);
 
-    float lineH = ((float)m_fontHeight * 2.0f) / size[1];
+    float lineH = ((float)m_fontHeight * 2.0f) / screenSize[1];
 
     strcpy(m_file, "none");
     BuildMenu();
@@ -71,13 +71,13 @@ dword DIALOG_EDITOR::Init(void *api)
     m_rect[4].bottom = 1.0f;
     m_rect[4].top = 0.76f;
 
-    m_638 = 0;
+    unk_638 = 0;
 
     m_list = BuildList(m_list, m_rect[0], "DIALOGS", "*.d");
 
     float mid = (0.76 - lineH) * 0.5 + lineH;
 
-    m_5D4 = -1;
+    unk_5D4 = -1;
 
     m_rect[1].left = 0.25f;
     m_rect[1].right = 0.625f;
@@ -113,7 +113,7 @@ dword DIALOG_EDITOR::f5(dword msg, dword wparam, dword lparam)
 {
 
     if (msg == 0x100 && wparam == 0x1B)
-        (VAPI_EVENT_OF(m_extra))(m_extra, 0x391, 3, m_04, 0);
+        (VAPI_EVENT_OF(m_eventApi))(m_eventApi, 0x391, 3, m_id, 0);
 
     return 0;
 }
@@ -143,7 +143,7 @@ dword DIALOG_EDITOR::ProcessMessage(MESSAGE *message)
 
                 wsprintfA(path, "resource\\ini\\dialogs\\%s", m_file);
 
-                (VAPI_EVENT_OF(m_api))(m_api, 8, m_terminal, m_04, "s", strlen(path) + 1, path);
+                (VAPI_EVENT_OF(m_api))(m_api, 8, m_terminal, m_id, "s", strlen(path) + 1, path);
 
                 BuildMenu();
                 return 0;
@@ -154,7 +154,7 @@ dword DIALOG_EDITOR::ProcessMessage(MESSAGE *message)
                 switch (reserved)
                 {
                     case 1:
-                        (VAPI_EVENT_OF(m_extra))(m_extra, 0x391, 3, m_04, 0);
+                        (VAPI_EVENT_OF(m_eventApi))(m_eventApi, 0x391, 3, m_id, 0);
                         break;
                 }
             }
@@ -169,7 +169,7 @@ dword DIALOG_EDITOR::ProcessMessage(MESSAGE *message)
     return 0;
 }
 
-dword DIALOG_EDITOR::f4(dword a, dword b)
+dword DIALOG_EDITOR::f4(dword, dword)
 {
     return 0;
 }
@@ -189,7 +189,7 @@ int DIALOG_EDITOR::BuildMenu()
 
     (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_hmenu, (dword)-1, "l", 0x83);
     (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_hmenu, (dword)-1, "s", 0x10, rect);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_hmenu, (dword)-1, "ll", m_04, m_api);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_hmenu, (dword)-1, "ll", m_id, m_api);
 
     wsprintfA(g_status, " [ %s ] ", m_file);
 
@@ -201,7 +201,7 @@ int DIALOG_EDITOR::BuildMenu()
 
 long DIALOG_EDITOR::BuildList(long old, RECT_F rect, char *group, char *filter)
 {
-    char FileName[256];
+    char fileName[256];
     WIN32_FIND_DATAA findData;
     char path[260];
 
@@ -212,31 +212,31 @@ long DIALOG_EDITOR::BuildList(long old, RECT_F rect, char *group, char *filter)
 
     long list = m_api->v35("ws_list", 0x80, 0);
 
-    (VAPI_EVENT_OF(m_api))(m_api, 0x385, list, m_04, "l", 7);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x387, list, m_04, "s", 0x10, &local);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x385, list, m_id, "l", 7);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x387, list, m_id, "s", 0x10, &local);
 
     wsprintfA(path, "%s\\%s", group, filter);
 
-    (VAPI_EVENT_OF(m_api))(m_api, 0x388, list, m_04, "s", strlen(path) + 1, path);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, list, m_04, "ll", m_04, m_api);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x388, list, m_id, "s", strlen(path) + 1, path);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, list, m_id, "ll", m_id, m_api);
 
     long trim = strlen(filter) - 1;
-    wsprintfA(FileName, "RESOURCE\\ini\\%s\\%s", group, filter);
-    HANDLE hFind = FindFirstFileA(FileName, &findData);
+    wsprintfA(fileName, "RESOURCE\\ini\\%s\\%s", group, filter);
+    HANDLE hFind = FindFirstFileA(fileName, &findData);
 
     if (hFind != INVALID_HANDLE_VALUE)
     {
-        strcpy(FileName, findData.cFileName);
-        FileName[strlen(FileName) - trim] = 0;
+        strcpy(fileName, findData.cFileName);
+        fileName[strlen(fileName) - trim] = 0;
 
-        (VAPI_EVENT_OF(m_api))(m_api, 0x38B, list, m_04, "s", strlen(FileName) + 1, FileName);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x38B, list, m_id, "s", strlen(fileName) + 1, fileName);
 
         while (FindNextFileA(hFind, &findData))
         {
-            strcpy(FileName, findData.cFileName);
-            FileName[strlen(FileName) - trim] = 0;
+            strcpy(fileName, findData.cFileName);
+            fileName[strlen(fileName) - trim] = 0;
 
-            (VAPI_EVENT_OF(m_api))(m_api, 0x38B, list, m_04, "s", strlen(FileName) + 1, FileName);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x38B, list, m_id, "s", strlen(fileName) + 1, fileName);
         }
 
         FindClose(hFind);

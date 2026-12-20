@@ -12,15 +12,15 @@ static WIDGET_OBJECT *g_widget = 0;
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
 
-    ADDRESS_MAKER *item = new ADDRESS_MAKER;
+    ADDRESS_MAKER *addressMaker = new ADDRESS_MAKER;
 
-    if (!item)
+    if (!addressMaker)
         return 0;
 
-    item->m_A4 = (dword)-1;
-    item->m_AC = -1;
+    addressMaker->m_addressType = (dword)-1;
+    addressMaker->m_xwindowsHandle = -1;
 
-    return item;
+    return addressMaker;
 }
 
 dword ADDRESS_MAKER::Init(void *api)
@@ -30,12 +30,12 @@ dword ADDRESS_MAKER::Init(void *api)
     if (!api)
         return 0;
 
-    m_extra = (void *)m_api->v60(-1);
+    m_specialApi = (void *)m_api->v60(-1);
 
-    if (!m_extra)
+    if (!m_specialApi)
         return 0;
 
-    m_0C = 1;
+    m_flags = 1;
     m_data.text[0] = 0;
     m_data.index = 0;
     m_data.spare = 0;
@@ -43,40 +43,41 @@ dword ADDRESS_MAKER::Init(void *api)
     m_api->v16("fonts\\_font12h.tf", "fonts\\_font12.tff");
     m_api->v16("fonts\\_font12.tf", "fonts\\_font12.tff");
 
-    m_B0 = 0;
+    m_echoEnabled = 0;
     g_widget = (WIDGET_OBJECT *)m_api->v13(0);
 
     if (!g_widget)
         return 0;
 
-    long size[2];
-    m_api->v29(size);
+    long screenSize[2];
+    m_api->v29(screenSize);
 
     long fontHeight = g_widget->fontHeight;
     long height = 11 * (fontHeight + 4);
-    float lineH = (float)height / size[1];
+    float lineH = (float)height / screenSize[1];
 
     memset(&m_rect, 0, sizeof(m_rect));
     m_rect.right = 0.4f;
     m_rect.bottom = lineH;
     m_rect.Offset(0.3f, (1.0f - lineH) * 0.5f);
 
-    m_api->v62(1, m_04, 0);
+    m_api->v62(1, m_id, 0);
     m_api->v63(1);
     m_api->v77(1, 0);
 
-    m_A0 = -1;
-    m_A0 = CreateList("Specify address");
+    m_listHandle = -1;
+    m_listHandle = CreateList("Specify address");
 
-    char **p = g_addrTypes;
+    char **typeName = g_addrTypes;
 
-    while ((long)p < (long)(g_addrTypes + 9))
+    while ((long)typeName < (long)(g_addrTypes + 9))
     {
-        (VAPI_EVENT_OF(m_api))(m_api, 0x38B, (dword)m_AC, (dword)m_A0, "s", strlen(*p) + 1, *p);
-        ++p;
+        (VAPI_EVENT_OF(m_api))(m_api, 0x38B, (dword)m_xwindowsHandle, (dword)m_listHandle, "s", strlen(*typeName) + 1,
+                               *typeName);
+        ++typeName;
     }
 
-    m_9C = 0;
+    m_listState = 0;
     return 1;
 }
 
@@ -100,18 +101,18 @@ dword ADDRESS_MAKER::ProcessMessage(MESSAGE *message)
     switch (head.type)
     {
         case 0x0E:
-            m_A4 = message->reserved;
+            m_addressType = message->reserved;
             return 0;
 
         case 0xBC2:
-            m_B0 = 1;
+            m_echoEnabled = 1;
             return 0;
 
         case 0x38D:
         {
             dword index = message->reserved;
 
-            switch (m_9C)
+            switch (m_listState)
             {
                 case 0:
                     m_data.index = index;
@@ -122,11 +123,12 @@ dword ADDRESS_MAKER::ProcessMessage(MESSAGE *message)
                         return 0;
                     }
 
-                    if ((long)m_A0 >= 0)
-                        (VAPI_EVENT_OF(m_api))(m_api, 0x0C, (dword)m_AC, (dword)m_A0, "l", m_A0);
+                    if ((long)m_listHandle >= 0)
+                        (VAPI_EVENT_OF(m_api))(m_api, 0x0C, (dword)m_xwindowsHandle, (dword)m_listHandle, "l",
+                                               m_listHandle);
 
                     LoadIslands();
-                    m_9C = 1;
+                    m_listState = 1;
                     break;
 
                 case 1:
@@ -135,7 +137,7 @@ dword ADDRESS_MAKER::ProcessMessage(MESSAGE *message)
                     return 0;
             }
 
-            (VAPI_EVENT_OF(m_api))(m_api, 0x20, 0, m_04, 0);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x20, 0, m_id, 0);
             return 0;
         }
     }
@@ -145,52 +147,53 @@ dword ADDRESS_MAKER::ProcessMessage(MESSAGE *message)
 
 void ADDRESS_MAKER::UpdateAddress()
 {
-    if (m_A4 == 5)
+    if (m_addressType == 5)
     {
-        (VAPI_EVENT_OF(m_extra))(m_extra, 0x1F40, 5, m_04, "s", 0x48, m_data.text);
+        (VAPI_EVENT_OF(m_specialApi))(m_specialApi, 0x1F40, 5, m_id, "s", 0x48, m_data.text);
 
-        if (m_B0)
-            (VAPI_EVENT_OF(m_extra))(m_extra, 0xBC2, m_A4, m_04, 0);
+        if (m_echoEnabled)
+            (VAPI_EVENT_OF(m_specialApi))(m_specialApi, 0xBC2, m_addressType, m_id, 0);
     }
     else
     {
-        (VAPI_EVENT_OF(m_api))(m_api, 0x1F40, m_A4, m_04, "s", 0x48, m_data.text);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x1F40, m_addressType, m_id, "s", 0x48, m_data.text);
 
-        if (m_B0)
-            (VAPI_EVENT_OF(m_api))(m_api, 0xBC2, m_A4, m_04, 0);
+        if (m_echoEnabled)
+            (VAPI_EVENT_OF(m_api))(m_api, 0xBC2, m_addressType, m_id, 0);
     }
 
-    (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, m_04, 0);
+    (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, m_id, 0);
 }
 
-dword ADDRESS_MAKER::f4(dword a, dword b)
+dword ADDRESS_MAKER::f4(dword, dword)
 {
     return 0;
 }
 
 long ADDRESS_MAKER::CreateList(char *title)
 {
-    m_AC = (long)m_api->v42("xwindows", 0);
+    m_xwindowsHandle = (long)m_api->v42("xwindows", 0);
 
-    if (m_AC < 0)
-        m_AC = (long)m_api->v35("xwindows", 0x200, 0);
+    if (m_xwindowsHandle < 0)
+        m_xwindowsHandle = (long)m_api->v35("xwindows", 0x200, 0);
 
-    if (m_AC < 0)
+    if (m_xwindowsHandle < 0)
         return -1;
 
-    long list = (long)(VAPI_EVENT_OF(m_api))(m_api, 0x21, (dword)m_AC, m_04, "s", strlen("ws_list") + 1, "ws_list");
+    long listHandle =
+        (long)(VAPI_EVENT_OF(m_api))(m_api, 0x21, (dword)m_xwindowsHandle, m_id, "s", strlen("ws_list") + 1, "ws_list");
 
-    (VAPI_EVENT_OF(m_api))(m_api, 0x385, (dword)m_AC, (dword)list, "l", 7);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x387, (dword)m_AC, (dword)list, "s", 0x10, &m_rect);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x388, (dword)m_AC, (dword)list, "s", strlen(title) + 1, title);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, (dword)m_AC, (dword)list, "ll", m_04, m_api);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x385, (dword)m_xwindowsHandle, (dword)listHandle, "l", 7);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x387, (dword)m_xwindowsHandle, (dword)listHandle, "s", 0x10, &m_rect);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x388, (dword)m_xwindowsHandle, (dword)listHandle, "s", strlen(title) + 1, title);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, (dword)m_xwindowsHandle, (dword)listHandle, "ll", m_id, m_api);
 
-    return list;
+    return listHandle;
 }
 
 dword ADDRESS_MAKER::LoadIslands()
 {
-    m_A0 = CreateList("At Island:");
+    m_listHandle = CreateList("At Island:");
 
     IDF_FILE file;
 
@@ -208,7 +211,8 @@ dword ADDRESS_MAKER::LoadIslands()
             const char *value = file.GetField(i, "name");
 
             if (value)
-                (VAPI_EVENT_OF(m_api))(m_api, 0x38B, (dword)m_AC, (dword)m_A0, "s", strlen(value) + 1, (char *)value);
+                (VAPI_EVENT_OF(m_api))(m_api, 0x38B, (dword)m_xwindowsHandle, (dword)m_listHandle, "s",
+                                       strlen(value) + 1, (char *)value);
         }
 
         file.Close();

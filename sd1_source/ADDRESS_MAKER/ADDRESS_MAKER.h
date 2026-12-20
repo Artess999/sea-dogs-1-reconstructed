@@ -31,15 +31,15 @@ class ADDRESS_MAKER : public Entity
 public:
     virtual ~ADDRESS_MAKER()
     {
-        if ((long)m_A0 >= 0)
-            (VAPI_EVENT_OF(m_api))(m_api, 0x0C, (dword)m_AC, (dword)m_A0, "l", m_A0);
+        if ((long)m_listHandle >= 0)
+            (VAPI_EVENT_OF(m_api))(m_api, 0x0C, (dword)m_xwindowsHandle, (dword)m_listHandle, "l", m_listHandle);
 
         m_api->v63((dword)-1);
     }
 
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
+    virtual dword f4(dword, dword);
     virtual dword f5(dword msg, dword wparam, dword lparam);
     virtual dword ProcessMessage(MESSAGE *message);
 
@@ -47,19 +47,19 @@ public:
     long CreateList(char *title);
     dword LoadIslands();
 
-    dword m_04;                 // +0x004
-    dword m_08;                 // +0x008
-    dword m_0C;                 // +0x00C
-    char m_pad10[0x74];         // +0x010 .. +0x083
+    dword m_id;                 // +0x004 entity id passed to the API events
+    dword unk_08;               // +0x008
+    dword m_flags;              // +0x00C set to 1 by Init
+    char pad_010[0x74];         // +0x010 .. +0x083
     VAPI *m_api;                // +0x084
-    void *m_extra;              // +0x088 api->v60(-1)
+    void *m_specialApi;         // +0x088 api->v60(-1), used for address type 5
     RECT_F m_rect;              // +0x08C .. +0x09B
-    dword m_9C;                 // +0x09C 0 = address types, 1 = islands
-    long m_A0;                  // +0x0A0 ws_list handle
-    dword m_A4;                 // +0x0A4 event 0x0E value / target type
-    char m_padA8[4];            // +0x0A8
-    long m_AC;                  // +0x0AC xwindows handle
-    dword m_B0;                 // +0x0B0 echo 3010 flag
+    dword m_listState;          // +0x09C 0 = address types, 1 = islands
+    long m_listHandle;          // +0x0A0 ws_list handle
+    dword m_addressType;        // +0x0A4 event 0x0E value / target type
+    char pad_0A8[4];            // +0x0A8
+    long m_xwindowsHandle;      // +0x0AC xwindows handle
+    dword m_echoEnabled;        // +0x0B0 echo 3010 flag
     ADDRESS_MAKER_DATA m_data;  // +0x0B4 .. +0x0FB
 };
 
@@ -80,9 +80,9 @@ public:
     BOOL ReadRecord(int index);
     const char *GetField(int index, char *name);
 
-    dword m_04;                   // +0x004 header dword 0
+    dword unk_04;                 // +0x004 header dword 0
     int m_count;                  // +0x008 record count
-    dword m_0C;                   // +0x00C header dword 2
+    dword unk_0C;                 // +0x00C header dword 2
     dword m_fieldCount;           // +0x010 current record field count
     IDF_FIELD m_fields[32];       // +0x014 .. +0x1093 current record
     dword m_cacheEnabled;         // +0x1094
@@ -92,11 +92,11 @@ public:
     IDF_CACHE_ENTRY m_cache[32];  // +0x1120 .. +0x2219F
     HANDLE m_file;                // +0x221A0
     long m_current;               // +0x221A4
-    dword m_221A8;                // +0x221A8 (unused)
+    dword unk_221A8;              // +0x221A8 (unused)
     char m_filename[0x104];       // +0x221AC .. +0x222AF
     dword *m_offsets;             // +0x222B0
     dword *m_ids;                 // +0x222B4
-    dword m_222B8;                // +0x222B8 (unused)
+    dword unk_222B8;              // +0x222B8 (unused)
     dword m_fieldIndex;           // +0x222BC last GetField match
 };
 

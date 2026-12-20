@@ -8,10 +8,10 @@
 
 MAKE_LIGHT_BASE::MAKE_LIGHT_BASE()
 {
-    memset(m_84, 0, 0x40);
-    memset(m_104, 0, 0x0C);
+    memset(m_matrix, 0, 0x40);
+    memset(unk_104, 0, 0x0C);
     memset(&m_pos, 0, 0x18);
-    m_18 = 1;
+    unk_18 = 1;
     m_handle = -1;
 }
 
@@ -21,14 +21,14 @@ dword MAKE_LIGHT_BASE::Init(void *api)
     return 1;
 }
 
-dword MAKE_LIGHT_BASE::Set6(dword a, dword b, dword c, dword d, dword e, dword f)
+dword MAKE_LIGHT_BASE::SetAllValues(dword value0, dword value1, dword value2, dword value3, dword value4, dword value5)
 {
-    m_pos.bits[0] = a;
-    m_pos.bits[1] = b;
-    m_pos.bits[2] = c;
-    m_dir.bits[0] = d;
-    m_dir.bits[1] = e;
-    m_dir.bits[2] = f;
+    m_pos.bits[0] = value0;
+    m_pos.bits[1] = value1;
+    m_pos.bits[2] = value2;
+    m_dir.bits[0] = value3;
+    m_dir.bits[1] = value4;
+    m_dir.bits[2] = value5;
     return 1;
 }
 
@@ -48,7 +48,7 @@ dword MAKE_LIGHT_BASE::ProcessMessage(MESSAGE *message)
     return 0;
 }
 
-dword MAKE_LIGHT_BASE::f4(dword a, dword b)
+dword MAKE_LIGHT_BASE::f4(dword, dword)
 {
     return 1;
 }
