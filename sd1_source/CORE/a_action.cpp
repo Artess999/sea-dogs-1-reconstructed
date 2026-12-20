@@ -406,7 +406,7 @@ int CORE_ACTION::RunAction(char *text)
                     int amount = atol(g_scriptArgs[0].text);
                     wsprintfA(m_text, g_eventText[17], amount);
                     LogMessage(0, m_text);
-                    m_currentPlayer->m_profile.experience += amount;
+                    m_currentPlayer->m_profile.reputation += amount;
                     break;
                 }
                 case 23:
@@ -530,7 +530,7 @@ int CORE_ACTION::RunAction(char *text)
                     int amount = atol(g_scriptArgs[0].text);
                     wsprintfA(m_text, g_eventText[18], amount);
                     LogMessage(0, m_text);
-                    m_currentPlayer->m_profile.experience -= amount;
+                    m_currentPlayer->m_profile.reputation -= amount;
                     break;
                 }
                 case 23:

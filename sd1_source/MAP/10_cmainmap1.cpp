@@ -446,7 +446,7 @@ void CMainMap::LoadIslands()
                 if (town)
                     strcpy(island->town, town);
                 island->nation = -1;
-                MAP_PLAYER_ISLAND_ENTRY *plist = g_player ? g_player->unk_9C : 0;
+                MAP_PLAYER_ISLAND_ENTRY *plist = g_player ? g_player->m_pWorldTable : 0;
                 if (plist)
                 {
                     int plistCount = plist[0].count;

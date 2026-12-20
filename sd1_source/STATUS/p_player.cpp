@@ -57,17 +57,17 @@ int STATUS_PLAYER::AdvanceTime(int delta)
             cur->m_time = newTime;
             if (blockFlags & 4)
             {
-                cur->m_reputation = 5 * monthDelta + cur->m_reputation;
+                cur->m_freeSkillPoints = 5 * monthDelta + cur->m_freeSkillPoints;
             }
             else
             {
                 if (blockFlags & 8)
                 {
-                    cur->m_reputation += 4 * monthDelta;
+                    cur->m_freeSkillPoints += 4 * monthDelta;
                 }
                 else
                 {
-                    cur->m_reputation = 3 * monthDelta + cur->m_reputation;
+                    cur->m_freeSkillPoints = 3 * monthDelta + cur->m_freeSkillPoints;
                 }
             }
         }

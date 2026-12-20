@@ -101,8 +101,8 @@ dword LCORE::Init(void *api)
         m_audio = (SOUND_API *)m_api->GetService(-1, 3);
         if (!m_audio)
             return 0;
-        m_service4 = m_api->GetService(-1, 4);
-        if (!m_service4)
+        m_movieApi = m_api->GetService(-1, 4);
+        if (!m_movieApi)
             return 0;
         m_sequenceTimer = 0;
         for (int i = 0; i < 3; ++i)
@@ -590,15 +590,15 @@ int LCORE::LoadCharacterFiles()
             if (env)
                 p->m_block.flags = env->flags;
             if (p->m_block.flags & 4)
-                p->m_profile.reputation = 5;
+                p->m_profile.freeSkillPoints = 5;
             else if (p->m_block.flags & 8)
-                p->m_profile.reputation = 4;
+                p->m_profile.freeSkillPoints = 4;
             else
-                p->m_profile.reputation = 3;
+                p->m_profile.freeSkillPoints = 3;
         }
         p->SetNameTables(&g_goodsNames[0][0], &g_itemNames[0][0]);
         p->m_pMarqueStates = &g_marqueStates[0];
-        p->m_pNationCount = &g_nationTable.count;
+        p->m_pWorldTable = &g_nationTable.count;
         int len = (int)strlen(findData.cFileName) + 1;
         if (len > 32)
             len = 32;

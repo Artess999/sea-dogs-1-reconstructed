@@ -355,15 +355,15 @@ int CORE_PLAYER::AdvanceTime(int delta)
             cur->m_elapsedTime = elapsedTime;
             if (blockFlags & 4)
             {
-                cur->m_profile.reputation = 5 * monthsAdvanced + cur->m_profile.reputation;
+                cur->m_profile.freeSkillPoints = 5 * monthsAdvanced + cur->m_profile.freeSkillPoints;
             }
             else if (blockFlags & 8)
             {
-                cur->m_profile.reputation += 4 * monthsAdvanced;
+                cur->m_profile.freeSkillPoints += 4 * monthsAdvanced;
             }
             else
             {
-                cur->m_profile.reputation = 3 * monthsAdvanced + cur->m_profile.reputation;
+                cur->m_profile.freeSkillPoints = 3 * monthsAdvanced + cur->m_profile.freeSkillPoints;
             }
         }
         int half = (cur->m_profile.monthCount - 1) / 2;

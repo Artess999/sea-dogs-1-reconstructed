@@ -83,6 +83,11 @@ public:
     virtual long FindEntityByName(const char *moduleName, const char *dataName);
     virtual long SelectNextEntity();
     virtual long MoveEntityToEdge(long id, long down);
+    // Module-facing declaration keeps the dword result: module callers consume
+    // it (e.g. CANNON AcceptStateChanges returns it directly). ENGINE's
+    // IEngineApi/API_BASE_CON declaration is deliberately void (reference base
+    // stub is a bare `ret`; the implementation leaves EAX as the queue/append
+    // status). Vtable layout is unaffected by the return type.
     virtual dword __cdecl Send_Command(long message, long destination, long source, char *fmt, ...);
     virtual long __cdecl Send_Message(long message, long destination, long source, char *fmt, ...);
     virtual void *__cdecl Send_Event_For_Reply(long message, long destination, long source, char *fmt, ...);
@@ -101,7 +106,8 @@ public:
     virtual void *GetCoreInterface(long handle);
     virtual long GetLayerMode();
     virtual long SetWatcher(long add, long handle, long limit);
-    virtual dword SetWatcherLimit(dword limit);
+    // Matches IEngineApi::SetWatcherLimit (void); module callers ignore the result.
+    virtual void SetWatcherLimit(dword limit);
     virtual long SetEvent(long add, long handle, long eventCode, long fieldIndex, long mask);
     virtual long SetControlledEntity(long handle);
     virtual long GetSelectedEntityId();

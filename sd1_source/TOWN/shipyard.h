@@ -33,7 +33,7 @@ struct TWN_GAME_SHIP
     int m_levelThreshold;         // +0x084
     int m_timeUpdated;            // +0x088
     byte pad_08C[0x10];           // +0x08C .. +0x09B
-    TWN_REGION_TABLE *regions;    // +0x09C
+    TWN_REGION_TABLE *regions;    // +0x09C shared world/island table (player+0x09C)
     byte pad_0A0[0x50];           // +0x0A0 .. +0x0EF
     dword m_day;                  // +0x0F0
     dword m_month;                // +0x0F4
@@ -51,9 +51,9 @@ struct TWN_GAME_SHIP
     int timeAccum;                // +0x1D0
     int items[128];               // +0x1D4 .. +0x3D3
     int pad_3D4;                  // +0x3D4
-    int unk_3D8;                  // +0x3D8
+    int m_reputationScore;        // +0x3D8
     byte pad_3DC[4];              // +0x3DC .. +0x3DF
-    int m_reputation;             // +0x3E0
+    int m_freeSkillPoints;        // +0x3E0
     byte pad_3E4[0x84];           // +0x3E4 .. +0x467
     char islandName[0x40];        // +0x468 .. +0x4A7
     int m_locationType;           // +0x4A8

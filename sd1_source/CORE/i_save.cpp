@@ -760,7 +760,7 @@ int LCORE::LoadGame(const char *file)
         }
         p->SetNameTables(&g_goodsNames[0][0], &g_itemNames[0][0]);
         p->m_pMarqueStates = &g_marqueStates[0];
-        p->m_pNationCount = &g_nationTable.count;
+        p->m_pWorldTable = &g_nationTable.count;
     }
     if (saveBuffer)
         free(saveBuffer);

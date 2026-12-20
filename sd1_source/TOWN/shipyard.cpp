@@ -107,15 +107,15 @@ int TWN_GAME_SHIP::UpdateCrew(int amount)
             int flags = ship->m_blockFlags;
             if (flags & 4)
             {
-                ship->m_reputation += 5 * diff;
+                ship->m_freeSkillPoints += 5 * diff;
             }
             else if (flags & 8)
             {
-                ship->m_reputation += 4 * diff;
+                ship->m_freeSkillPoints += 4 * diff;
             }
             else
             {
-                ship->m_reputation += 3 * diff;
+                ship->m_freeSkillPoints += 3 * diff;
             }
         }
 
