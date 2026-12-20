@@ -75,9 +75,9 @@ public:
     ACTION_QUEST_FILE();
     ~ACTION_QUEST_FILE();
 
-    int SetDirectory(char *dir);
-    int Open(char *filename);
-    int LoadRecord(int index);
+    int SetDirectory(char *directory);
+    int Open(char *fileName);
+    int LoadRecord(int recordIndex);
     int ReadHeader();
     const char *GetRecordName(int index);
 
@@ -102,12 +102,12 @@ public:
 
     void Close();
     BOOL LoadIndex();
-    BOOL LoadRecord(int index);
-    const char *GetField(int record, const char *fieldName);
+    BOOL LoadRecord(int recordIndex);
+    const char *GetField(int recordIndex, const char *fieldName);
 
-    dword m_header0;              // +0x004
+    dword unk_04;                 // +0x004
     int m_recordCount;            // +0x008
-    dword m_header2;              // +0x00C
+    dword unk_0C;                 // +0x00C
     dword m_fieldCount;           // +0x010
     IDF_FIELD m_fields[32];       // +0x014 .. +0x1093
     dword m_cacheEnabled;         // +0x1094
@@ -117,11 +117,11 @@ public:
     IDF_CACHE_ENTRY m_cache[32];  // +0x1120 .. +0x2219F
     HANDLE m_hFile;               // +0x221A0
     dword m_currentRecord;        // +0x221A4
-    dword m_221A8;                // +0x221A8
+    dword unk_221A8;              // +0x221A8
     char m_filename[MAX_PATH];    // +0x221AC .. +0x222AF
     dword *m_offsets;             // +0x222B0
     dword *m_keys;                // +0x222B4
-    dword m_222B8;                // +0x222B8
+    dword unk_222B8;              // +0x222B8
     int m_lastFieldIndex;         // +0x222BC
 };
 
@@ -135,15 +135,15 @@ public:
 
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
+    virtual dword f4(dword, dword);
     virtual dword f5(dword msg, dword wparam, dword lparam);
     virtual dword ProcessMessage(MESSAGE *message);
 
     int BuildMenu();
-    long BuildActionList(long old, RECT_F rect, char *dir, char *filter);
+    long BuildActionList(long oldHandle, RECT_F listRect, char *directory, char *fileFilter);
     int BuildEdit();
     long BuildActionContent(char *name);
-    void LoadActionRecord(char *name, int index);
+    void LoadActionRecord(char *name, int recordIndex);
     int BuildWizard();
     int BuildCommands();
     int BuildObjects();
@@ -156,16 +156,16 @@ public:
     void BuildDialogLinks();
     void BuildGoods();
     int SaveAction();
-    int DeleteActionRecord(int index);
-    long CreateEdit(long old, RECT_F rect);
-    int FindFieldOffset(char *buffer, int len, byte target);
+    int DeleteActionRecord(int recordIndex);
+    long CreateEdit(long oldHandle, RECT_F editRect);
+    int FindFieldOffset(char *buffer, int bufferLength, byte targetType);
 
-    dword m_04;                 // +0x004
-    dword m_08;                 // +0x008
-    dword m_0C;                 // +0x00C
-    byte m_pad10[0x74];         // +0x010 .. +0x083
+    dword m_id;                 // +0x004
+    dword unk_08;               // +0x008
+    dword m_flags;              // +0x00C
+    byte pad_010[0x74];         // +0x010 .. +0x083
     VAPI *m_api;                // +0x084
-    void *m_extra;              // +0x088
+    void *m_eventApi;           // +0x088
     ACTION_QUEST_FILE m_quest;  // +0x08C .. +0x4BF
     long m_hmenu;               // +0x4C0
     long m_actionList;          // +0x4C4
@@ -174,17 +174,17 @@ public:
     long m_rightList;           // +0x4D0
     long m_wizardEdit;          // +0x4D4
     char m_name[0x104];         // +0x4D8 .. +0x5DB
-    RECT_F m_rect0;             // +0x5DC
-    RECT_F m_rect1;             // +0x5EC
-    RECT_F m_rect2;             // +0x5FC
-    RECT_F m_rect3;             // +0x60C
+    RECT_F m_actionListRect;    // +0x5DC
+    RECT_F m_contentListRect;   // +0x5EC
+    RECT_F m_rightListRect;     // +0x5FC
+    RECT_F m_wizardRect;        // +0x60C
     long m_fontHeight;          // +0x61C
     float m_lineHeight;         // +0x620
-    long m_624;                 // +0x624
-    long m_628;                 // +0x628
+    long unk_624;               // +0x624
+    long unk_628;               // +0x628
     long m_mode;                // +0x62C
-    long m_630;                 // +0x630
-    long m_634;                 // +0x634
+    long unk_630;               // +0x630
+    long unk_634;               // +0x634
     char m_buffer[0x4097];      // +0x638 .. +0x46CE (dword-aligned to +0x46D0)
     dword m_used;               // +0x46D0
     dword m_building;           // +0x46D4

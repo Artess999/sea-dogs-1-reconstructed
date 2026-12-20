@@ -2,37 +2,37 @@
 #include <string.h>
 #include "ACTION_EDITOR.h"
 
-int ACTION_EDITOR::FindFieldOffset(char *buffer, int len, byte target)
+int ACTION_EDITOR::FindFieldOffset(char *buffer, int bufferLength, byte targetType)
 {
-    int result = 1;
-    if (len <= 1)
+    int offset = 1;
+    if (bufferLength <= 1)
         return -1;
-    while (result < len)
+    while (offset < bufferLength)
     {
-        int type = (byte)m_buffer[result];
-        if (type == target)
-            return result;
-        char *fmt = g_types[type].format;
-        ++result;
-        while (*fmt)
+        int typeIndex = (byte)m_buffer[offset];
+        if (typeIndex == targetType)
+            return offset;
+        char *format = g_types[typeIndex].format;
+        ++offset;
+        while (*format)
         {
-            switch (*fmt)
+            switch (*format)
             {
                 case 'a':
-                    result += 76;
+                    offset += 76;
                     break;
                 case 'l':
-                    result += 4;
+                    offset += 4;
                     break;
                 case 's':
                 {
-                    dword length;
-                    memcpy(&length, m_buffer + result, sizeof(length));
-                    result += (int)length + 4;
+                    dword textLength;
+                    memcpy(&textLength, m_buffer + offset, sizeof(textLength));
+                    offset += (int)textLength + 4;
                     break;
                 }
             }
-            ++fmt;
+            ++format;
         }
     }
     return -1;
