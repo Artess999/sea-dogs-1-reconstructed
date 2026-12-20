@@ -24,13 +24,13 @@ NSEA_COMPLEX *NSEA_COMPLEX::Copy(const NSEA_COMPLEX *src)
     return result;
 }
 
-void NSEA_LOD::GenerateSpectrum(float a2, float a3, float a4, float a5, float a6)
+void NSEA_LOD::GenerateSpectrum(float angleCount, float amplitudeScale, float windSpeed, float windDirX, float windDirZ)
 {
-    float v27 = a4 * a4 / m_scale;
-    float len = (float)sqrt(a6 * a6 + a5 * a5);
-    float v24 = a5 / len;
-    float v25 = a6 / len;
-    m_angleStep = (float)(6.28318530717959 / (double)a2);
+    float windScale = windSpeed * windSpeed / m_scale;
+    float len = (float)sqrt(windDirZ * windDirZ + windDirX * windDirX);
+    float dirX = windDirX / len;
+    float dirZ = windDirZ / len;
+    m_angleStep = (float)(6.28318530717959 / (double)angleCount);
     for (int j = 0; j < m_size; ++j)
     {
         for (int i = 0; i < m_size; ++i)
@@ -40,15 +40,15 @@ void NSEA_LOD::GenerateSpectrum(float a2, float a3, float a4, float a5, float a6
             float x = (float)ic * m_angleStep;
             float y = (float)jc * m_angleStep;
             float r2 = x * x + y * y;
-            float dot = v24 * x + y * v25;
-            float v15 = dot * dot / r2;
-            float e = (float)exp(-1.0f / ((v27 * v27) * r2));
-            float v30 = (float)sqrt(v15 * v15 * v15 * e * a3 * 0.5 / (r2 * r2));
-            float v32 = NormalRandom() * v30;
-            float v19 = NormalRandom() * v30;
+            float dot = dirX * x + y * dirZ;
+            float cosSq = dot * dot / r2;
+            float expFactor = (float)exp(-1.0f / ((windScale * windScale) * r2));
+            float amplitude = (float)sqrt(cosSq * cosSq * cosSq * expFactor * amplitudeScale * 0.5 / (r2 * r2));
+            float specIm = NormalRandom() * amplitude;
+            float specRe = NormalRandom() * amplitude;
             int idx = j * m_size + i;
-            m_spectrum[idx].m_re = v19;
-            m_spectrum[idx].m_im = v32;
+            m_spectrum[idx].m_re = specRe;
+            m_spectrum[idx].m_im = specIm;
         }
     }
     m_spectrum[0].m_re = 0.0f;
@@ -313,7 +313,7 @@ void NSEA_LOD::UpdateBounds()
     }
 }
 
-float NSEA::GetHeight(dword a, dword b)
+float NSEA::GetHeight(dword x, dword z)
 {
     return m_origin[1];
 }

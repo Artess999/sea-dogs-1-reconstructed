@@ -13,7 +13,7 @@ static char g_skyEnv[] = "\\sky\\sky_env.tf";
 // Entity base / intermediate / NSEA methods.
 // ---------------------------------------------------------------------------
 
-float NSEA_MID::GetHeight(dword a, dword b)
+float NSEA_MID::GetHeight(dword x, dword z)
 {
     return 0.0f;
 }
@@ -23,7 +23,7 @@ dword NSEA_MID::GetFlags()
     return 0;
 }
 
-void NSEA_MID::SetData(dword a, dword b, dword c, dword d, dword e)
+void NSEA_MID::SetData(dword, dword, dword, dword, dword)
 {
 }
 
@@ -66,9 +66,9 @@ NSEA::NSEA()
     m_lodLimit = 0x40;
     m_baseGrid = 0x20;
     m_cellScale = 0.01f;
-    m_mesh.m_00 = 0;
-    m_unk234 = 0;
-    m_unk238 = -1;
+    m_mesh.unk_00 = 0;
+    unk_234 = 0;
+    unk_238 = -1;
     m_mesh.m_vertexCount = 0x1185;
     m_mesh.m_triangleCount = 0x2200;
     m_mesh.m_vertices = new NSEA_VERTEX[0x1185];
@@ -160,13 +160,13 @@ __declspec(dllexport) Entity *CreateEntity()
     return new NSEA;
 }
 
-dword NSEA::f4(dword a, dword b)
+dword NSEA::f4(dword, dword)
 {
     NSEA_VIEW *view = (NSEA_VIEW *)m_api->v75(0);
-    float w = (float)view->m_58;
-    float h = (float)view->m_54;
-    UpdateTransform(view->m_x, view->m_y, view->m_z, view->m_ax, view->m_ay, view->m_az, 1.0f / view->m_44,
-                    w / (h * view->m_44), h, w);
+    float height = (float)view->m_height;
+    float width = (float)view->m_width;
+    UpdateTransform(view->m_x, view->m_y, view->m_z, view->m_ax, view->m_ay, view->m_az, 1.0f / view->m_tan,
+                    height / (width * view->m_tan), width, height);
 
     float matrix[16];
     memset(matrix, 0, sizeof(matrix));
@@ -191,8 +191,8 @@ dword NSEA::f4(dword a, dword b)
 // Camera / terrain transform.
 // ---------------------------------------------------------------------------
 
-void NSEA::UpdateTransform(float x, float y, float z, float ax, float ay, float az, float a8, float a9, float a10,
-                           float a11)
+void NSEA::UpdateTransform(float x, float y, float z, float ax, float ay, float az, float invTan, float aspect,
+                           float viewWidth, float viewHeight)
 {
     float cell256 = m_cellScale * 256.0f;
     m_cam[0] = x;
@@ -206,35 +206,35 @@ void NSEA::UpdateTransform(float x, float y, float z, float ax, float ay, float 
     m_origin[2] = (float)iz * cell256;
 
     NSEA_VEC3 vec;
-    vec.x = 0.5f / a8;
-    vec.y = 0.5f / a9;
+    vec.x = 0.5f / invTan;
+    vec.y = 0.5f / aspect;
     vec.z = 1.0f;
     NSEA_MAT3 tmp;
     NSEA_MAT3 work;
     NSEA_MAT3 mscale;
     mscale = *Mat3Scale(&tmp, &vec);
 
-    vec.x = a10;
-    vec.y = a11;
+    vec.x = viewWidth;
+    vec.y = viewHeight;
     vec.z = 1.0f;
     mscale = *Mat3MulMat(&work, Mat3Scale(&tmp, &vec), &mscale);
 
-    float c6 = (float)cos(ay);
-    float s6 = (float)sin(ay);
-    float c5 = (float)cos(ax);
-    float s5 = (float)sin(ax);
-    float c7 = (float)cos(az);
-    float s7 = (float)sin(az);
+    float cosY = (float)cos(ay);
+    float sinY = (float)sin(ay);
+    float cosX = (float)cos(ax);
+    float sinX = (float)sin(ax);
+    float cosZ = (float)cos(az);
+    float sinZ = (float)sin(az);
 
-    m_matrix[0] = c7 * c6 + s7 * s5 * s6;
-    m_matrix[1] = s7 * c5;
-    m_matrix[2] = s7 * s5 * c6 - c7 * s6;
-    m_matrix[3] = c7 * s5 * s6 - s7 * c6;
-    m_matrix[4] = c7 * c5;
-    m_matrix[5] = s7 * s6 + c7 * s5 * c6;
-    m_matrix[6] = c5 * s6;
-    m_matrix[7] = -s5;
-    m_matrix[8] = c5 * c6;
+    m_matrix[0] = cosZ * cosY + sinZ * sinX * sinY;
+    m_matrix[1] = sinZ * cosX;
+    m_matrix[2] = sinZ * sinX * cosY - cosZ * sinY;
+    m_matrix[3] = cosZ * sinX * sinY - sinZ * cosY;
+    m_matrix[4] = cosZ * cosX;
+    m_matrix[5] = sinZ * sinY + cosZ * sinX * cosY;
+    m_matrix[6] = cosX * sinY;
+    m_matrix[7] = -sinX;
+    m_matrix[8] = cosX * cosY;
 
     NSEA_MAT3 rotCopy;
     rotCopy.m[0] = m_matrix[0];
@@ -250,22 +250,22 @@ void NSEA::UpdateTransform(float x, float y, float z, float ax, float ay, float 
     NSEA_VEC3 tmpVec;
     vec.x = -1.0f;
     vec.y = 0.0f;
-    vec.z = -a8;
+    vec.z = -invTan;
     Mat3MulVec(&tmpVec, &rotCopy, &vec);
     m_planes[0] = tmpVec;
     vec.x = 1.0f;
     vec.y = 0.0f;
-    vec.z = -a8;
+    vec.z = -invTan;
     Mat3MulVec(&tmpVec, &rotCopy, &vec);
     m_planes[1] = tmpVec;
     vec.x = 0.0f;
     vec.y = 1.0f;
-    vec.z = -a9;
+    vec.z = -aspect;
     Mat3MulVec(&tmpVec, &rotCopy, &vec);
     m_planes[2] = tmpVec;
     vec.x = 0.0f;
     vec.y = -1.0f;
-    vec.z = -a9;
+    vec.z = -aspect;
     Mat3MulVec(&tmpVec, &rotCopy, &vec);
     m_planes[3] = tmpVec;
     vec.x = 0.0f;
@@ -277,44 +277,44 @@ void NSEA::UpdateTransform(float x, float y, float z, float ax, float ay, float 
     Mat3MulMat(&work, &mscale, (const NSEA_MAT3 *)m_matrix);
     memcpy(m_matrix, &work, sizeof(work));
 
-    NSEA_VEC3 A;
-    NSEA_VEC3 B;
-    NSEA_VEC3 C;
+    NSEA_VEC3 cellAxisX;
+    NSEA_VEC3 cellAxisZ;
+    NSEA_VEC3 originDelta;
     vec.x = m_cellScale;
     vec.y = 0.0f;
     vec.z = 0.0f;
     Mat3MulVec(&tmpVec, &work, &vec);
-    A = tmpVec;
+    cellAxisX = tmpVec;
     vec.x = 0.0f;
     vec.y = 0.0f;
     vec.z = m_cellScale;
     Mat3MulVec(&tmpVec, &work, &vec);
-    B = tmpVec;
+    cellAxisZ = tmpVec;
     vec.x = m_origin[0] - m_cam[0];
     vec.y = m_origin[1] - m_cam[1];
     vec.z = m_origin[2] - m_cam[2];
-    Mat3MulVec(&C, &work, &vec);
+    Mat3MulVec(&originDelta, &work, &vec);
 
-    m_inv[0] = C.z * B.y - B.z * C.y;
-    m_inv[1] = B.z * C.x - C.z * B.x;
-    m_inv[2] = C.y * B.x - B.y * C.x;
-    m_inv[3] = A.z * C.y - A.y * C.z;
-    m_inv[4] = C.z * A.x - A.z * C.x;
-    m_inv[5] = A.y * C.x - C.y * A.x;
-    m_inv[6] = A.y * B.z - A.z * B.y;
-    m_inv[7] = A.z * B.x - B.z * A.x;
-    m_inv[8] = B.y * A.x - A.y * B.x;
+    m_inv[0] = originDelta.z * cellAxisZ.y - cellAxisZ.z * originDelta.y;
+    m_inv[1] = cellAxisZ.z * originDelta.x - originDelta.z * cellAxisZ.x;
+    m_inv[2] = originDelta.y * cellAxisZ.x - cellAxisZ.y * originDelta.x;
+    m_inv[3] = cellAxisX.z * originDelta.y - cellAxisX.y * originDelta.z;
+    m_inv[4] = originDelta.z * cellAxisX.x - cellAxisX.z * originDelta.x;
+    m_inv[5] = cellAxisX.y * originDelta.x - originDelta.y * cellAxisX.x;
+    m_inv[6] = cellAxisX.y * cellAxisZ.z - cellAxisX.z * cellAxisZ.y;
+    m_inv[7] = cellAxisX.z * cellAxisZ.x - cellAxisZ.z * cellAxisX.x;
+    m_inv[8] = cellAxisZ.y * cellAxisX.x - cellAxisX.y * cellAxisZ.x;
 
-    float det = 1.0f / (C.x * m_inv[6] + C.y * m_inv[7] + C.z * m_inv[8]);
-    m_inv[0] = det * m_inv[0];
-    m_inv[1] = det * m_inv[1];
-    m_inv[2] = det * m_inv[2];
-    m_inv[3] = det * m_inv[3];
-    m_inv[4] = det * m_inv[4];
-    m_inv[5] = det * m_inv[5];
-    m_inv[6] = det * m_inv[6];
-    m_inv[7] = det * m_inv[7];
-    m_inv[8] = det * m_inv[8];
+    float invDet = 1.0f / (originDelta.x * m_inv[6] + originDelta.y * m_inv[7] + originDelta.z * m_inv[8]);
+    m_inv[0] = invDet * m_inv[0];
+    m_inv[1] = invDet * m_inv[1];
+    m_inv[2] = invDet * m_inv[2];
+    m_inv[3] = invDet * m_inv[3];
+    m_inv[4] = invDet * m_inv[4];
+    m_inv[5] = invDet * m_inv[5];
+    m_inv[6] = invDet * m_inv[6];
+    m_inv[7] = invDet * m_inv[7];
+    m_inv[8] = invDet * m_inv[8];
 }
 
 float NSEA::CalcDistanceFactor(NSEA_VEC3 point)
@@ -324,111 +324,115 @@ float NSEA::CalcDistanceFactor(NSEA_VEC3 point)
     point.z = point.z - m_cam[2];
     NSEA_VEC3 in = point;
     Mat3MulVec(&point, (const NSEA_MAT3 *)m_matrix, &in);
-    float fVar7 = 1.0f / point.z;
-    float fVar1 = point.x * fVar7;
-    float fVar2 = point.y * fVar7;
-    fVar7 = fVar7 * point.z;
-    float fVar9 = fVar1 * m_inv[6] + fVar2 * m_inv[7] + fVar7 * m_inv[8];
-    float fVar8 = 1.0f / (fVar9 * fVar9);
-    float fVar3 = (fVar9 * m_inv[0] - (fVar1 * m_inv[0] + fVar2 * m_inv[1] + fVar7 * m_inv[2]) * m_inv[6]) * fVar8;
-    float fVar4 = (fVar9 * m_inv[1] - (fVar1 * m_inv[0] + fVar2 * m_inv[1] + fVar7 * m_inv[2]) * m_inv[7]) * fVar8;
-    float fVar5 = (fVar9 * m_inv[3] - (fVar1 * m_inv[3] + fVar2 * m_inv[4] + fVar7 * m_inv[5]) * m_inv[6]) * fVar8;
-    float fVar6 = (fVar9 * m_inv[4] - (fVar1 * m_inv[3] + fVar2 * m_inv[4] + fVar7 * m_inv[5]) * m_inv[7]) * fVar8;
-    return fVar3 * fVar3 + fVar4 * fVar4 + fVar5 * fVar5 + fVar6 * fVar6;
+    float invW = 1.0f / point.z;
+    float projX = point.x * invW;
+    float projY = point.y * invW;
+    invW = invW * point.z;
+    float denom = projX * m_inv[6] + projY * m_inv[7] + invW * m_inv[8];
+    float invDenomSq = 1.0f / (denom * denom);
+    float jacobian00 =
+        (denom * m_inv[0] - (projX * m_inv[0] + projY * m_inv[1] + invW * m_inv[2]) * m_inv[6]) * invDenomSq;
+    float jacobian01 =
+        (denom * m_inv[1] - (projX * m_inv[0] + projY * m_inv[1] + invW * m_inv[2]) * m_inv[7]) * invDenomSq;
+    float jacobian10 =
+        (denom * m_inv[3] - (projX * m_inv[3] + projY * m_inv[4] + invW * m_inv[5]) * m_inv[6]) * invDenomSq;
+    float jacobian11 =
+        (denom * m_inv[4] - (projX * m_inv[3] + projY * m_inv[4] + invW * m_inv[5]) * m_inv[7]) * invDenomSq;
+    return jacobian00 * jacobian00 + jacobian01 * jacobian01 + jacobian10 * jacobian10 + jacobian11 * jacobian11;
 }
 
 void NSEA::UpdateLodLevels(float x0, float y0, float z0, float x1, float y1, float z1)
 {
-    float mn = CalcDistanceFactor(MakeVec(x0, m_origin[1], z0));
-    float mx = mn;
-    float d = CalcDistanceFactor(MakeVec(x1, m_origin[1], z0));
-    if (d <= mx)
+    float minFactor = CalcDistanceFactor(MakeVec(x0, m_origin[1], z0));
+    float maxFactor = minFactor;
+    float factor = CalcDistanceFactor(MakeVec(x1, m_origin[1], z0));
+    if (factor <= maxFactor)
     {
-        if (d < mn)
-            mn = d;
+        if (factor < minFactor)
+            minFactor = factor;
     }
     else
     {
-        mx = d;
+        maxFactor = factor;
     }
-    d = CalcDistanceFactor(MakeVec(x0, m_origin[1], z1));
-    if (d <= mx)
+    factor = CalcDistanceFactor(MakeVec(x0, m_origin[1], z1));
+    if (factor <= maxFactor)
     {
-        if (d < mn)
-            mn = d;
+        if (factor < minFactor)
+            minFactor = factor;
     }
     else
     {
-        mx = d;
+        maxFactor = factor;
     }
-    d = CalcDistanceFactor(MakeVec(x1, m_origin[1], z1));
-    if (d <= mx)
+    factor = CalcDistanceFactor(MakeVec(x1, m_origin[1], z1));
+    if (factor <= maxFactor)
     {
-        if (d < mn)
-            mn = d;
+        if (factor < minFactor)
+            minFactor = factor;
     }
     else
     {
-        mx = d;
+        maxFactor = factor;
     }
-    double den = log(2.0);
-    int lmax = (int)(log(mx * 100.0f) * 0.5 / den);
-    m_lodMax = lmax;
-    if (lmax < 0)
+    double ln2 = log(2.0);
+    int maxLevel = (int)(log(maxFactor * 100.0f) * 0.5 / ln2);
+    m_lodMax = maxLevel;
+    if (maxLevel < 0)
         m_lodMax = 0;
-    int lmin = (int)(log(mn * 100.0f) * 0.5 / den);
-    m_lodMin = lmin;
-    if (lmin < 0)
+    int minLevel = (int)(log(minFactor * 100.0f) * 0.5 / ln2);
+    m_lodMin = minLevel;
+    if (minLevel < 0)
         m_lodMin = 0;
 }
 
-static inline float TestPlane(NSEA_VEC3 p, const NSEA_VEC3 *plane, const float *cam)
+static inline float TestPlane(NSEA_VEC3 point, const NSEA_VEC3 *plane, const float *cam)
 {
-    return (p.x - cam[0]) * plane->x + (p.y - cam[1]) * plane->y + (p.z - cam[2]) * plane->z;
+    return (point.x - cam[0]) * plane->x + (point.y - cam[1]) * plane->y + (point.z - cam[2]) * plane->z;
 }
 
 int NSEA::TestPoint(NSEA_VEC3 p)
 {
-    int r = 0;
+    int flags = 0;
     if (TestPlane(p, &m_planes[4], m_cam) > 0.0f)
-        r = 0x10;
+        flags = 0x10;
     if (TestPlane(p, &m_planes[0], m_cam) > 0.0f)
-        r |= 1;
+        flags |= 1;
     if (TestPlane(p, &m_planes[1], m_cam) > 0.0f)
-        r |= 2;
+        flags |= 2;
     if (TestPlane(p, &m_planes[2], m_cam) > 0.0f)
-        r |= 4;
+        flags |= 4;
     if (TestPlane(p, &m_planes[3], m_cam) > 0.0f)
-        r |= 8;
-    return r;
+        flags |= 8;
+    return flags;
 }
 
 int NSEA::TestBox(float x0, float y0, float z0, float x1, float y1, float z1)
 {
     int result = TestPoint(MakeVec(x0, y0, z0));
     int all = result & 0xff;
-    int t;
-    t = TestPoint(MakeVec(x0, y1, z0));
-    all &= t;
-    result |= t;
-    t = TestPoint(MakeVec(x1, y0, z0));
-    all &= t;
-    result |= t;
-    t = TestPoint(MakeVec(x1, y1, z0));
-    all &= t;
-    result |= t;
-    t = TestPoint(MakeVec(x0, y0, z1));
-    all &= t;
-    result |= t;
-    t = TestPoint(MakeVec(x0, y1, z1));
-    all &= t;
-    result |= t;
-    t = TestPoint(MakeVec(x1, y0, z1));
-    all &= t;
-    result |= t;
-    t = TestPoint(MakeVec(x1, y1, z1));
-    all &= t;
-    result |= t;
+    int corner;
+    corner = TestPoint(MakeVec(x0, y1, z0));
+    all &= corner;
+    result |= corner;
+    corner = TestPoint(MakeVec(x1, y0, z0));
+    all &= corner;
+    result |= corner;
+    corner = TestPoint(MakeVec(x1, y1, z0));
+    all &= corner;
+    result |= corner;
+    corner = TestPoint(MakeVec(x0, y0, z1));
+    all &= corner;
+    result |= corner;
+    corner = TestPoint(MakeVec(x0, y1, z1));
+    all &= corner;
+    result |= corner;
+    corner = TestPoint(MakeVec(x1, y0, z1));
+    all &= corner;
+    result |= corner;
+    corner = TestPoint(MakeVec(x1, y1, z1));
+    all &= corner;
+    result |= corner;
     if (all == 0)
         return result;
     return -1;
@@ -485,7 +489,7 @@ void NSEA::BuildQuadtree(int x, int y, int level, int visible)
     m_heightMap[level][x + (y << level)] = (byte)m_lodMin;
 }
 
-char NSEA::NeighborA(int x, int y, int level)
+char NSEA::NeighborBottom(int x, int y, int level)
 {
     char result = (char)m_heightMap[level][(y << level) + x];
     if (result == -2)
@@ -493,9 +497,9 @@ char NSEA::NeighborA(int x, int y, int level)
         x <<= 1;
         y <<= 1;
         ++level;
-        byte a = NeighborA(x, y, level);
-        byte b = NeighborA(x + 1, y, level);
-        return (a == b) ? a : 0xff;
+        byte firstChild = NeighborBottom(x, y, level);
+        byte secondChild = NeighborBottom(x + 1, y, level);
+        return (firstChild == secondChild) ? firstChild : 0xff;
     }
     while (result == -1)
     {
@@ -507,7 +511,7 @@ char NSEA::NeighborA(int x, int y, int level)
     return result;
 }
 
-char NSEA::NeighborB(int x, int y, int level)
+char NSEA::NeighborTop(int x, int y, int level)
 {
     char result = (char)m_heightMap[level][(y << level) + x];
     if (result == -2)
@@ -515,9 +519,9 @@ char NSEA::NeighborB(int x, int y, int level)
         x <<= 1;
         y <<= 1;
         ++level;
-        byte a = NeighborB(x, y + 1, level);
-        byte b = NeighborB(x + 1, y + 1, level);
-        return (a == b) ? a : 0xff;
+        byte firstChild = NeighborTop(x, y + 1, level);
+        byte secondChild = NeighborTop(x + 1, y + 1, level);
+        return (firstChild == secondChild) ? firstChild : 0xff;
     }
     while (result == -1)
     {
@@ -529,7 +533,7 @@ char NSEA::NeighborB(int x, int y, int level)
     return result;
 }
 
-char NSEA::NeighborC(int x, int y, int level)
+char NSEA::NeighborLeft(int x, int y, int level)
 {
     char result = (char)m_heightMap[level][(y << level) + x];
     if (result == -2)
@@ -537,9 +541,9 @@ char NSEA::NeighborC(int x, int y, int level)
         x <<= 1;
         y <<= 1;
         ++level;
-        byte a = NeighborC(x + 1, y, level);
-        byte b = NeighborC(x + 1, y + 1, level);
-        return (a == b) ? a : 0xff;
+        byte firstChild = NeighborLeft(x + 1, y, level);
+        byte secondChild = NeighborLeft(x + 1, y + 1, level);
+        return (firstChild == secondChild) ? firstChild : 0xff;
     }
     while (result == -1)
     {
@@ -551,7 +555,7 @@ char NSEA::NeighborC(int x, int y, int level)
     return result;
 }
 
-char NSEA::NeighborD(int x, int y, int level)
+char NSEA::NeighborRight(int x, int y, int level)
 {
     char result = (char)m_heightMap[level][(y << level) + x];
     if (result == -2)
@@ -559,9 +563,9 @@ char NSEA::NeighborD(int x, int y, int level)
         x <<= 1;
         y <<= 1;
         ++level;
-        byte a = NeighborD(x, y, level);
-        byte b = NeighborD(x, y + 1, level);
-        return (a == b) ? a : 0xff;
+        byte firstChild = NeighborRight(x, y, level);
+        byte secondChild = NeighborRight(x, y + 1, level);
+        return (firstChild == secondChild) ? firstChild : 0xff;
     }
     while (result == -1)
     {
@@ -573,7 +577,7 @@ char NSEA::NeighborD(int x, int y, int level)
     return result;
 }
 
-char NSEA::NeighborE(int x, int y, int level)
+char NSEA::NeighborBottomLeft(int x, int y, int level)
 {
     char result = (char)m_heightMap[level][(y << level) + x];
     while (result == -2)
@@ -596,7 +600,7 @@ char NSEA::NeighborE(int x, int y, int level)
     return result;
 }
 
-char NSEA::NeighborF(int x, int y, int level)
+char NSEA::NeighborBottomRight(int x, int y, int level)
 {
     char result = (char)m_heightMap[level][(y << level) + x];
     while (result == -2)
@@ -619,7 +623,7 @@ char NSEA::NeighborF(int x, int y, int level)
     return result;
 }
 
-char NSEA::NeighborG(int x, int y, int level)
+char NSEA::NeighborTopLeft(int x, int y, int level)
 {
     char result = (char)m_heightMap[level][(y << level) + x];
     while (result == -2)
@@ -642,7 +646,7 @@ char NSEA::NeighborG(int x, int y, int level)
     return result;
 }
 
-char NSEA::NeighborH(int x, int y, int level)
+char NSEA::NeighborTopRight(int x, int y, int level)
 {
     char result = (char)m_heightMap[level][(y << level) + x];
     while (result == -2)
@@ -695,10 +699,10 @@ void NSEA::GeneratePatch(int x, int y, int level)
             bool subdivide = false;
             if (y > 0)
             {
-                unsigned char v = (unsigned char)NeighborB(x, y - 1, level);
-                if (v == 0xff)
+                unsigned char neighbor = (unsigned char)NeighborTop(x, y - 1, level);
+                if (neighbor == 0xff)
                     subdivide = true;
-                else if (v != 0xfd && cell < v)
+                else if (neighbor != 0xfd && cell < neighbor)
                     flags = 0x200;
             }
             else
@@ -709,10 +713,10 @@ void NSEA::GeneratePatch(int x, int y, int level)
             {
                 if (y < dim - 1)
                 {
-                    unsigned char v = (unsigned char)NeighborA(x, y + 1, level);
-                    if (v == 0xff)
+                    unsigned char neighbor = (unsigned char)NeighborBottom(x, y + 1, level);
+                    if (neighbor == 0xff)
                         subdivide = true;
-                    else if (v != 0xfd && cell < v)
+                    else if (neighbor != 0xfd && cell < neighbor)
                         flags |= 0x100;
                 }
                 else
@@ -724,10 +728,10 @@ void NSEA::GeneratePatch(int x, int y, int level)
             {
                 if (x > 0)
                 {
-                    unsigned char v = (unsigned char)NeighborC(x - 1, y, level);
-                    if (v == 0xff)
+                    unsigned char neighbor = (unsigned char)NeighborLeft(x - 1, y, level);
+                    if (neighbor == 0xff)
                         subdivide = true;
-                    else if (v != 0xfd && cell < v)
+                    else if (neighbor != 0xfd && cell < neighbor)
                         flags |= 0x400;
                 }
                 else
@@ -739,10 +743,10 @@ void NSEA::GeneratePatch(int x, int y, int level)
             {
                 if (x < dim - 1)
                 {
-                    unsigned char v = (unsigned char)NeighborD(x + 1, y, level);
-                    if (v == 0xff)
+                    unsigned char neighbor = (unsigned char)NeighborRight(x + 1, y, level);
+                    if (neighbor == 0xff)
                         subdivide = true;
-                    else if (v != 0xfd && cell < v)
+                    else if (neighbor != 0xfd && cell < neighbor)
                         flags |= 0x800;
                 }
                 else
@@ -752,10 +756,10 @@ void NSEA::GeneratePatch(int x, int y, int level)
             }
             if (!subdivide && x > 0 && y > 0)
             {
-                unsigned char v = (unsigned char)NeighborG(x - 1, y - 1, level);
-                if (v != 0xfd)
+                unsigned char neighbor = (unsigned char)NeighborTopLeft(x - 1, y - 1, level);
+                if (neighbor != 0xfd)
                 {
-                    int diff = (int)v - cell;
+                    int diff = (int)neighbor - cell;
                     if (diff > 1)
                         flags |= 2;
                     if (diff > 0)
@@ -764,10 +768,10 @@ void NSEA::GeneratePatch(int x, int y, int level)
             }
             if (!subdivide && x < dim - 1 && y > 0)
             {
-                unsigned char v = (unsigned char)NeighborH(x + 1, y - 1, level);
-                if (v != 0xfd)
+                unsigned char neighbor = (unsigned char)NeighborTopRight(x + 1, y - 1, level);
+                if (neighbor != 0xfd)
                 {
-                    int diff = (int)v - cell;
+                    int diff = (int)neighbor - cell;
                     if (diff > 1)
                         flags |= 8;
                     if (diff > 0)
@@ -776,10 +780,10 @@ void NSEA::GeneratePatch(int x, int y, int level)
             }
             if (!subdivide && x > 0 && y < dim - 1)
             {
-                unsigned char v = (unsigned char)NeighborE(x - 1, y + 1, level);
-                if (v != 0xfd)
+                unsigned char neighbor = (unsigned char)NeighborBottomLeft(x - 1, y + 1, level);
+                if (neighbor != 0xfd)
                 {
-                    int diff = (int)v - cell;
+                    int diff = (int)neighbor - cell;
                     if (diff > 1)
                         flags |= 1;
                     if (diff > 0)
@@ -788,10 +792,10 @@ void NSEA::GeneratePatch(int x, int y, int level)
             }
             if (!subdivide && x < dim - 1 && y < dim - 1)
             {
-                unsigned char v = (unsigned char)NeighborF(x + 1, y + 1, level);
-                if (v != 0xfd)
+                unsigned char neighbor = (unsigned char)NeighborBottomRight(x + 1, y + 1, level);
+                if (neighbor != 0xfd)
                 {
-                    int diff = (int)v - cell;
+                    int diff = (int)neighbor - cell;
                     if (diff > 1)
                         flags |= 4;
                     if (diff > 0)
@@ -859,25 +863,26 @@ void NSEA::ColorizeVertices()
         float rx = nn.x * two + vdir.x;
         float ry = nn.y * two + vdir.y;
         float rz = nn.z * two + vdir.z;
-        float v28 = (float)sqrt((nd * nd - 1.0f) * 0.5625f + 1.0f);
-        float v26 = (nd - v28 * 0.75f) / (v28 * 0.75f - (nn.z * vdir.z + nn.y * vdir.y + nn.x * vdir.x));
-        float v9 = (nd * 0.75f - v28) / (nd * 0.75f + v28);
-        float v10 = (v9 * v9 + v26 * v26) * 0.25f;
-        int gray = (int)(v10 * 255.0f);
+        float refractedCos = (float)sqrt((nd * nd - 1.0f) * 0.5625f + 1.0f);
+        float fresnelP =
+            (nd - refractedCos * 0.75f) / (refractedCos * 0.75f - (nn.z * vdir.z + nn.y * vdir.y + nn.x * vdir.x));
+        float fresnelS = (nd * 0.75f - refractedCos) / (nd * 0.75f + refractedCos);
+        float reflectance = (fresnelS * fresnelS + fresnelP * fresnelP) * 0.25f;
+        int gray = (int)(reflectance * 255.0f);
         v->diffuse = (dword)(gray | ((gray | (gray << 8)) << 8));
-        float f = 1.0f - v10;
+        float ambientScale = 1.0f - reflectance;
         NSEA_VEC3 tmp;
-        Vec3Set(&tmp, f * g_deadVecA.x, f * g_deadVecA.y, f * g_deadVecA.z);
+        Vec3Set(&tmp, ambientScale * g_deadVecA.x, ambientScale * g_deadVecA.y, ambientScale * g_deadVecA.z);
         NSEA_VEC3 color;
         color.Copy(&tmp);
         int fog = (int)(exp(-0.01f * dist) * 255.0);
-        int r = (int)(color.x * 255.0f);
-        int g = (int)(color.y * 255.0f);
-        int b = (int)(color.z * 255.0f);
-        v->specular = ((dword)fog << 24) | ((dword)r << 16) | ((dword)g << 8) | (dword)b;
-        float den = ry + 1.0f;
-        v->u = (rx / den + 1.0f) * 0.5f;
-        v->v = (rz / den + 1.0f) * 0.5f;
+        int red = (int)(color.x * 255.0f);
+        int green = (int)(color.y * 255.0f);
+        int blue = (int)(color.z * 255.0f);
+        v->specular = ((dword)fog << 24) | ((dword)red << 16) | ((dword)green << 8) | (dword)blue;
+        float reflectDenom = ry + 1.0f;
+        v->u = (rx / reflectDenom + 1.0f) * 0.5f;
+        v->v = (rz / reflectDenom + 1.0f) * 0.5f;
         ++v;
     }
 }
@@ -931,9 +936,9 @@ void NSEA::FillPatchVertices(NSEA_VERTEX *verts, int x0, int z0, int cells, int 
             float inv = 1.0f / (float)factor;
             int endZ = startZ + count;
             int endX = startX + count;
-            float v89 = 0.0f;
-            float v90 = 0.0f;
-            float v91 = 0.0f;
+            float heightStep = 0.0f;
+            float normalXStep = 0.0f;
+            float normalZStep = 0.0f;
             int colEnd = startX;
 
             p = verts;
@@ -965,9 +970,9 @@ void NSEA::FillPatchVertices(NSEA_VERTEX *verts, int x0, int z0, int cells, int 
                             float dh1 = (grid[nextBase + c1].m_height.m_re - h1) * inv;
                             float dnx1 = (grid[nextBase + c1].m_normal.m_re - nx1) * inv;
                             float dnz1 = (grid[nextBase + c1].m_normal.m_im - nz1) * inv;
-                            v89 = dh1;
-                            v90 = dnx1;
-                            v91 = dnz1;
+                            heightStep = dh1;
+                            normalXStep = dnx1;
+                            normalZStep = dnz1;
                             if (factor > 0)
                             {
                                 for (int rr = 0; rr < factor; ++rr)
@@ -1014,9 +1019,9 @@ void NSEA::FillPatchVertices(NSEA_VERTEX *verts, int x0, int z0, int cells, int 
                                 p->y += h;
                                 p->nx += nx;
                                 p->nz += nz;
-                                h += v89;
-                                nx += v90;
-                                nz += v91;
+                                h += heightStep;
+                                nx += normalXStep;
+                                nz += normalZStep;
                                 p += rowLen;
                             }
                         }
@@ -1375,30 +1380,30 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
             {
                 if ((((c + x0) ^ (r + z0)) & 1) == 0)
                 {
-                    int nb = base + rowLen;
+                    int nextRowBase = base + rowLen;
                     t->a = c + base;
                     t->b = c + 1 + base;
-                    t->c = nb + 1 + c;
+                    t->c = nextRowBase + 1 + c;
                     t->texture = m_material;
                     ++t;
-                    t->a = nb + 1 + c;
-                    t->b = nb + c;
+                    t->a = nextRowBase + 1 + c;
+                    t->b = nextRowBase + c;
                     t->c = c + base;
                     t->texture = m_material;
                     ++t;
                 }
                 else
                 {
-                    int v16 = c + 1 + base;
+                    int topRight = c + 1 + base;
                     t->b = c + base;
-                    int v23 = base + rowLen + c;
-                    t->a = v16;
-                    t->c = v23;
+                    int bottomLeft = base + rowLen + c;
+                    t->a = topRight;
+                    t->c = bottomLeft;
                     t->texture = m_material;
                     ++t;
-                    t->a = v23;
+                    t->a = bottomLeft;
                     t->b = base + rowLen + 1 + c;
-                    t->c = v16;
+                    t->c = topRight;
                     t->texture = m_material;
                     ++t;
                 }
@@ -1416,40 +1421,40 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
     {
         if (half > 0)
         {
-            int v15 = 1;
-            int v16 = cells;
+            int topOdd = 1;
+            int innerOdd = cells;
             int cnt = half;
             do
             {
-                v16 += 2;
-                int v23 = (1 - rowLen) + v16;
-                t->a = v16;
-                t->c = v15;
-                t->b = v23 - 2;
+                innerOdd += 2;
+                int topEven = (1 - rowLen) + innerOdd;
+                t->a = innerOdd;
+                t->c = topOdd;
+                t->b = topEven - 2;
                 t->texture = m_material;
                 ++t;
-                t->b = v23;
-                t->a = v15;
-                t->c = v16;
+                t->b = topEven;
+                t->a = topOdd;
+                t->c = innerOdd;
                 t->texture = m_material;
                 ++t;
-                v15 += 2;
+                topOdd += 2;
                 --cnt;
             } while (cnt);
         }
     }
     else if (half > 0)
     {
-        int v15 = 2;
+        int topEven = 2;
         int cnt = half;
         do
         {
-            t->c = v15;
-            t->a = cells + v15;
-            t->b = v15 - 2;
+            t->c = topEven;
+            t->a = cells + topEven;
+            t->b = topEven - 2;
             t->texture = m_material;
             ++t;
-            v15 += 2;
+            topEven += 2;
             --cnt;
         } while (cnt);
     }
@@ -1459,66 +1464,66 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
     // Top inner band.
     if (hm1 > 0)
     {
-        int v15 = 2;
-        int v16 = cells + 3;
+        int topEven = 2;
+        int innerEven = cells + 3;
         int cnt = hm1;
         do
         {
-            t->a = v16;
-            t->b = v16 - 1;
-            t->c = v15;
+            t->a = innerEven;
+            t->b = innerEven - 1;
+            t->c = topEven;
             t->texture = m_material;
             ++t;
-            t->b = v16 + 1;
+            t->b = innerEven + 1;
             t->texture = m_material;
-            t->a = v15;
-            t->c = v16;
+            t->a = topEven;
+            t->c = innerEven;
             ++t;
-            v15 += 2;
-            v16 += 2;
+            topEven += 2;
+            innerEven += 2;
             --cnt;
         } while (cnt);
     }
 
     // Right / left edge bands.
     int stepRows = rowLen * 2;
-    int v74 = stepRows - 1;
+    int sideEdgeVertex = stepRows - 1;
     int cnt = half;
     if ((flags & 0x800) == 0)
     {
         if (half > 0)
         {
-            int v16 = stepRows - 2;
+            int neighborVertex = stepRows - 2;
             do
             {
-                t->a = v16;
-                t->c = v74;
-                t->b = v74 - rowLen;
+                t->a = neighborVertex;
+                t->c = sideEdgeVertex;
+                t->b = sideEdgeVertex - rowLen;
                 t->texture = m_material;
                 ++t;
-                t->b = v74 + rowLen;
+                t->b = sideEdgeVertex + rowLen;
                 t->texture = m_material;
-                t->a = v74;
-                t->c = v16;
+                t->a = sideEdgeVertex;
+                t->c = neighborVertex;
                 ++t;
-                v74 += stepRows;
-                v16 += stepRows;
+                sideEdgeVertex += stepRows;
+                neighborVertex += stepRows;
                 --cnt;
             } while (cnt);
         }
     }
     else if (half > 0)
     {
-        int v16 = v74 + rowLen;
+        int neighborVertex = sideEdgeVertex + rowLen;
         do
         {
-            t->c = v16;
-            int v23 = (-1 - rowLen) + v16;
-            v16 += stepRows;
-            t->a = v23;
-            t->b = v74 - rowLen;
+            t->c = neighborVertex;
+            int offsetVertex = (-1 - rowLen) + neighborVertex;
+            neighborVertex += stepRows;
+            t->a = offsetVertex;
+            t->b = sideEdgeVertex - rowLen;
             t->texture = m_material;
-            v74 += stepRows;
+            sideEdgeVertex += stepRows;
             ++t;
             --cnt;
         } while (cnt);
@@ -1526,26 +1531,26 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
 
     // Bottom inner band.
     {
-        int v16 = cells + rowLen * 2;
+        int innerVertex = cells + rowLen * 2;
         if (hm1 > 0)
         {
-            int v23 = v16 - 1;
+            int adjacentVertex = innerVertex - 1;
             int n = hm1;
             do
             {
-                t->a = v23;
-                t->c = v16;
-                t->b = (v16 - rowLen) - 1;
+                t->a = adjacentVertex;
+                t->c = innerVertex;
+                t->b = (innerVertex - rowLen) - 1;
                 t->texture = m_material;
                 ++t;
-                int v21 = cells + v16;
-                v16 += stepRows;
-                t->a = (v16 - stepRows);
-                t->b = v21;
-                t->c = v23;
+                int offsetVertex = cells + innerVertex;
+                innerVertex += stepRows;
+                t->a = (innerVertex - stepRows);
+                t->b = offsetVertex;
+                t->c = adjacentVertex;
                 t->texture = m_material;
                 ++t;
-                v23 += stepRows;
+                adjacentVertex += stepRows;
                 --n;
             } while (n);
         }
@@ -1556,62 +1561,62 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
     {
         if (half > 0)
         {
-            int v15 = rowLen * rowLen;
+            int edgeVertex = rowLen * rowLen;
             int n = half;
             do
             {
-                int v23 = v15 - 2;
-                t->b = v15 - 1;
-                t->c = v23;
-                t->a = v23 - rowLen;
+                int nextEdgeVertex = edgeVertex - 2;
+                t->b = edgeVertex - 1;
+                t->c = nextEdgeVertex;
+                t->a = nextEdgeVertex - rowLen;
                 t->texture = m_material;
                 ++t;
-                t->c = v23 - rowLen;
+                t->c = nextEdgeVertex - rowLen;
                 t->texture = m_material;
-                t->a = v23;
-                t->b = v15 - 3;
+                t->a = nextEdgeVertex;
+                t->b = edgeVertex - 3;
                 ++t;
                 --n;
-                v15 = v23;
+                edgeVertex = nextEdgeVertex;
             } while (n);
         }
     }
     else if (half > 0)
     {
-        int v15 = rowLen * rowLen;
+        int edgeVertex = rowLen * rowLen;
         int n = half;
         do
         {
-            t->a = (v15 - 2) - rowLen;
-            t->b = v15 - 1;
-            t->c = v15 - 3;
+            t->a = (edgeVertex - 2) - rowLen;
+            t->b = edgeVertex - 1;
+            t->c = edgeVertex - 3;
             t->texture = m_material;
             ++t;
             --n;
-            v15 -= 2;
+            edgeVertex -= 2;
         } while (n);
     }
 
     // Bottom inner band.
     {
-        int v15 = rowLen * rowLen - 3;
+        int edgeVertex = rowLen * rowLen - 3;
         if (hm1 > 0)
         {
             int n = hm1;
             do
             {
-                t->c = v15;
-                int v16 = v15 - rowLen;
-                t->a = v16;
-                t->b = v16 + 1;
+                t->c = edgeVertex;
+                int innerVertex = edgeVertex - rowLen;
+                t->a = innerVertex;
+                t->b = innerVertex + 1;
                 t->texture = m_material;
                 ++t;
-                t->c = v16;
+                t->c = innerVertex;
                 t->texture = m_material;
-                t->a = v15;
-                t->b = v16 - 1;
+                t->a = edgeVertex;
+                t->b = innerVertex - 1;
                 ++t;
-                v15 -= 2;
+                edgeVertex -= 2;
                 --n;
             } while (n);
         }
@@ -1620,45 +1625,45 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
     // Left / right inner bands (lower half).
     if ((flags & 0x400) == 0)
     {
-        int v15 = (cells - 1) * rowLen;
+        int edgeVertex = (cells - 1) * rowLen;
         if (half > 0)
         {
-            int v16 = v15 + 1;
+            int innerVertex = edgeVertex + 1;
             int n = half;
             do
             {
-                t->a = v16;
-                t->b = v16 - 1 + rowLen;
+                t->a = innerVertex;
+                t->b = innerVertex - 1 + rowLen;
                 t->texture = m_material;
-                t->c = v15;
+                t->c = edgeVertex;
                 ++t;
-                t->b = v15 - rowLen;
+                t->b = edgeVertex - rowLen;
                 t->texture = m_material;
-                t->a = v15;
-                t->c = v16;
+                t->a = edgeVertex;
+                t->c = innerVertex;
                 ++t;
-                v15 -= 2 * rowLen;
-                v16 -= 2 * rowLen;
+                edgeVertex -= 2 * rowLen;
+                innerVertex -= 2 * rowLen;
                 --n;
             } while (n);
         }
     }
     else
     {
-        int v15 = (cells - 1) * rowLen;
+        int edgeVertex = (cells - 1) * rowLen;
         if (half > 0)
         {
-            int v16 = v15 + rowLen;
+            int innerVertex = edgeVertex + rowLen;
             int n = half;
             do
             {
-                t->b = v16;
-                int v23 = (1 - rowLen) + v16;
-                v16 -= 2 * rowLen;
-                t->a = v23;
-                v23 = v15 - rowLen;
-                v15 -= 2 * rowLen;
-                t->c = v23;
+                t->b = innerVertex;
+                int adjacentVertex = (1 - rowLen) + innerVertex;
+                innerVertex -= 2 * rowLen;
+                t->a = adjacentVertex;
+                adjacentVertex = edgeVertex - rowLen;
+                edgeVertex -= 2 * rowLen;
+                t->c = adjacentVertex;
                 t->texture = m_material;
                 ++t;
                 --n;
@@ -1668,25 +1673,25 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
 
     // Left inner band (lower half).
     {
-        int v15 = (cells - 2) * rowLen;
+        int edgeVertex = (cells - 2) * rowLen;
         if (hm1 > 0)
         {
-            int v16 = v15 + 1;
+            int innerVertex = edgeVertex + 1;
             int n = hm1;
             do
             {
-                t->a = v16;
-                t->b = v16 + rowLen;
+                t->a = innerVertex;
+                t->b = innerVertex + rowLen;
                 t->texture = m_material;
-                t->c = v15;
+                t->c = edgeVertex;
                 ++t;
-                t->b = (v15 - rowLen) + 1;
+                t->b = (edgeVertex - rowLen) + 1;
                 t->texture = m_material;
-                t->a = v15;
-                t->c = v16;
+                t->a = edgeVertex;
+                t->c = innerVertex;
                 ++t;
-                v15 -= 2 * rowLen;
-                v16 -= 2 * rowLen;
+                edgeVertex -= 2 * rowLen;
+                innerVertex -= 2 * rowLen;
                 --n;
             } while (n);
         }
@@ -1780,25 +1785,25 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
                 --n;
             } while (n);
         }
-        int v102 = last;
+        int edgeVertex = last;
         if (cells > 0)
         {
             int run = vertexCount - rowLen;
-            int k = last - 1;
+            int previousEdgeVertex = last - 1;
             for (;;)
             {
                 t->a = run;
                 t->b = run + 1;
-                t->c = k;
+                t->c = previousEdgeVertex;
                 t->texture = m_material;
                 ++t;
-                t->a = k;
-                t->b = v102;
+                t->a = previousEdgeVertex;
+                t->b = edgeVertex;
                 t->c = run;
                 t->texture = m_material;
                 ++run;
-                --v102;
-                --k;
+                --edgeVertex;
+                --previousEdgeVertex;
                 ++t;
                 if (run + rowLen - vertexCount >= cells)
                     break;
@@ -1834,25 +1839,25 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
                 --n;
             } while (n);
         }
-        int v103 = cells;
+        int edgeVertex = cells;
         if (cells > 0)
         {
             int run = vertexCount - rowLen;
-            int m = cells + cells + 1;
+            int nextEdgeVertex = cells + cells + 1;
             for (;;)
             {
                 t->a = run;
                 t->b = run + 1;
-                t->c = m;
+                t->c = nextEdgeVertex;
                 t->texture = m_material;
                 ++t;
-                t->a = m;
-                t->b = v103;
+                t->a = nextEdgeVertex;
+                t->b = edgeVertex;
                 t->c = run;
                 t->texture = m_material;
                 ++run;
-                v103 += rowLen;
-                m += rowLen;
+                edgeVertex += rowLen;
+                nextEdgeVertex += rowLen;
                 ++t;
                 if (run + rowLen - vertexCount >= cells)
                     break;
@@ -1863,10 +1868,10 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
     // Left skirt.
     if (flags & 0x4000)
     {
-        int v87 = (cells + 1) * cells;
+        int edgeStart = (cells + 1) * cells;
         if (rowLen > 0)
         {
-            NSEA_VERTEX *src = &m_mesh.m_vertices[v87];
+            NSEA_VERTEX *src = &m_mesh.m_vertices[edgeStart];
             NSEA_VERTEX *dst = &m_mesh.m_vertices[vertexCount];
             int n = rowLen;
             vertexCount += rowLen;
@@ -1889,21 +1894,21 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
                 --n;
             } while (n);
         }
-        int v104 = v87;
+        int edgeVertex = edgeStart;
         if (cells > 0)
         {
             int run = vertexCount - rowLen;
             for (;;)
             {
-                int old = v104;
+                int previousVertex = edgeVertex;
                 t->a = run;
                 t->b = run + 1;
-                t->c = old - rowLen;
+                t->c = previousVertex - rowLen;
                 t->texture = m_material;
-                v104 -= rowLen;
+                edgeVertex -= rowLen;
                 ++t;
-                t->a = v104;
-                t->b = old;
+                t->a = edgeVertex;
+                t->b = previousVertex;
                 t->c = run;
                 t->texture = m_material;
                 ++run;
