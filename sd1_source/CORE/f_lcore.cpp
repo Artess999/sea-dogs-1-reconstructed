@@ -84,10 +84,10 @@ __declspec(dllexport) Entity *CreateEntity(char *)
     return new LCORE;
 }
 
-dword LCORE::Init(void *api)
+dword LCORE::Init(void *_API)
 {
-    m_api = (VAPI *)api;
-    if (!api)
+    m_api = (VAPI *)_API;
+    if (!_API)
         return 0;
     g_log = (LOG *)m_api->GetLog();
     try

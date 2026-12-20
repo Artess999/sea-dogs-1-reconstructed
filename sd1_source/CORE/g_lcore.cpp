@@ -51,7 +51,7 @@ static const char *CoreReadScriptString(const unsigned char **cursor, char *out)
 // 0x10007150: LoadInterface.
 // ---------------------------------------------------------------------------
 
-int LCORE::LoadInterface(char *logic, char *sub)
+int LCORE::LoadInterface(char *logic_name, char *sub_name)
 {
     try
     {
@@ -66,7 +66,7 @@ int LCORE::LoadInterface(char *logic, char *sub)
         m_previousMode = m_mode;
         m_previousViewMode = m_api->GetCursorState(0);
         m_mode = 1;
-        if (_strcmpi(logic, g_logicCinema))
+        if (_strcmpi(logic_name, g_logicCinema))
             m_api->SetupCursor(3, 0);
         else
         {
@@ -89,16 +89,16 @@ int LCORE::LoadInterface(char *logic, char *sub)
         m_screenTexture = m_renderer->CreateSprite((RECT *)fullRect);
         if (m_screenTexture >= 0)
             m_renderer->DrawSpriteBlend(0, m_screenTexture, -2, (RECT *)fullRect, (RECT *)fullRect, 0);
-        if (!m_forceInterfaceReload && !strcmp(m_slots[m_mode].name, logic))
+        if (!m_forceInterfaceReload && !strcmp(m_slots[m_mode].name, logic_name))
         {
             m_service->SetRenderState(2, 0);
             VAPI_SEND_MESSAGE_OF(iface)(iface, 2001, iface->GetSelectedEntityId(), 0, g_argTypeReuseInterface,
                                         m_sublevel);
             VAPI_SEND_MESSAGE_OF(iface)(iface, 23, iface->GetSelectedEntityId(), 0, g_argTypeReuseInterfaceReady, 1);
-            if (sub)
+            if (sub_name)
             {
                 VAPI_SEND_MESSAGE_OF(iface)(iface, 14, iface->GetSelectedEntityId(), 0, g_interfaceSubArgTypeReuse,
-                                            CoreStrLen(sub) + 1, sub);
+                                            CoreStrLen(sub_name) + 1, sub_name);
             }
             m_api->SetWorldState(2, m_slots[m_mode].handle, 0);
             m_api->SetFrameFlags(4);
@@ -127,7 +127,7 @@ int LCORE::LoadInterface(char *logic, char *sub)
         VAPI *newIface = m_slots[m_mode].iface;
         if (!newIface)
             return 0;
-        strcpy(m_slots[m_mode].name, logic);
+        strcpy(m_slots[m_mode].name, logic_name);
         int newScreen[2];
         m_api->GetScreenSize(newScreen);
         m_service->SetRenderState(2, 0);
@@ -152,9 +152,9 @@ int LCORE::LoadInterface(char *logic, char *sub)
                                        windowId);
         VAPI_SEND_MESSAGE_OF(newIface)(newIface, 2001, newIface->GetSelectedEntityId(), 0, g_argTypeInterfaceData,
                                        m_sublevel);
-        if (sub)
+        if (sub_name)
             VAPI_SEND_MESSAGE_OF(newIface)(newIface, 14, m_slots[m_mode].window, 0, g_interfaceSubArgType,
-                                           CoreStrLen(sub) + 1, sub);
+                                           CoreStrLen(sub_name) + 1, sub_name);
         VAPI_SEND_MESSAGE_OF(newIface)(newIface, 23, newIface->GetSelectedEntityId(), 0, g_argTypeNewInterfaceReady, 1);
         m_api->SetWorldState(2, m_slots[m_mode].handle, 0);
         m_api->SetFrameFlags(4);
@@ -179,7 +179,7 @@ int LCORE::LoadInterface(char *logic, char *sub)
 // 0x100078B0: LoadMain.
 // ---------------------------------------------------------------------------
 
-int LCORE::LoadMain(char *logic, char *sub)
+int LCORE::LoadMain(char *logic_name, char *sub_name)
 {
     try
     {
@@ -238,7 +238,7 @@ int LCORE::LoadMain(char *logic, char *sub)
         VAPI_SEND_MESSAGE_OF(iface)(iface, 13, shader, 0, g_shaderEventArgTypes, 1, 1, 2000);
         if (m_selectedPlayer >= 0)
             m_location = m_players[m_selectedPlayer]->m_profile.location;
-        strcpy(m_slots[0].name, logic);
+        strcpy(m_slots[0].name, logic_name);
         m_slots[0].window = iface->CreateEntityDefault(m_slots[0].name, 0, 0);
         iface->SetControlledEntity(m_slots[0].window);
         CORE_UI_NODE *node = (CORE_UI_NODE *)iface->GetEntity(m_slots[0].window);
@@ -293,7 +293,7 @@ int LCORE::LoadMain(char *logic, char *sub)
 // 0x10007F00: LoadSublevel.
 // ---------------------------------------------------------------------------
 
-int LCORE::LoadSublevel(char *logic, int sub)
+int LCORE::LoadSublevel(char *logic_name, int sub)
 {
     try
     {
@@ -336,7 +336,7 @@ int LCORE::LoadSublevel(char *logic, int sub)
         if (!m_slots[2].iface)
             return 0;
         iface = m_slots[2].iface;
-        strcpy(m_slots[2].name, logic);
+        strcpy(m_slots[2].name, logic_name);
         int shader = iface->CreateEntityDefault(g_sublevelShaderWidgetType, 512, 0);
         VAPI_SEND_MESSAGE_OF(iface)(iface, 13, shader, 0, g_sublevelShaderEventArgTypes, 1, 1, 5000);
         m_slots[2].window = iface->CreateEntityDefault(m_slots[2].name, 0, 0);
@@ -655,35 +655,35 @@ int LCORE::LoadQuest(const char *name, int loadAction)
 // 0x10008F00: AdvanceStoryLine.
 // ---------------------------------------------------------------------------
 
-int LCORE::AdvanceStoryLine(int index)
+int LCORE::AdvanceStoryLine(long sl_index)
 {
     try
     {
-        if (index < 0)
+        if (sl_index < 0)
             return 0;
-        if (index >= m_scriptCount)
+        if (sl_index >= m_scriptCount)
             return 0;
-        if (!m_scripts[index]->m_isOpen)
+        if (!m_scripts[sl_index]->m_isOpen)
             return 0;
         CORE_Trace(this, g_checkOkTrace);
-        int cur = m_scripts[index]->GetCurrentRecord();
+        int cur = m_scripts[sl_index]->GetCurrentRecord();
         char name[256];
         name[0] = 0;
-        if (cur < (int)m_scripts[index]->m_recordCount)
-            strcpy(name, m_scripts[index]->m_recNext);
+        if (cur < (int)m_scripts[sl_index]->m_recordCount)
+            strcpy(name, m_scripts[sl_index]->m_recNext);
         int next = cur + 1;
-        if (next < (int)m_scripts[index]->m_recordCount)
+        if (next < (int)m_scripts[sl_index]->m_recordCount)
         {
-            m_scripts[index]->LoadRecord(next);
+            m_scripts[sl_index]->LoadRecord(next);
             g_action.LoadAction(m_slots[0].iface, name);
-            g_action.LoadAction(m_slots[0].iface, m_scripts[index]->m_recCommand);
+            g_action.LoadAction(m_slots[0].iface, m_scripts[sl_index]->m_recCommand);
             m_questAdvanced = 1;
-            CORE_Trace(this, g_storyAdvancedFormat, m_scripts[index]->m_fileName, m_scripts[index]->m_recName);
+            CORE_Trace(this, g_storyAdvancedFormat, m_scripts[sl_index]->m_fileName, m_scripts[sl_index]->m_recName);
         }
         else
         {
-            m_scripts[index]->m_currentRecord = (int)m_scripts[index]->m_recordCount - 1;
-            m_scripts[index]->LoadRecord((int)m_scripts[index]->m_recordCount - 1);
+            m_scripts[sl_index]->m_currentRecord = (int)m_scripts[sl_index]->m_recordCount - 1;
+            m_scripts[sl_index]->LoadRecord((int)m_scripts[sl_index]->m_recordCount - 1);
             g_action.LoadAction(m_slots[0].iface, name);
         }
         return 1;
@@ -705,13 +705,13 @@ int LCORE::AdvanceStoryLine(int index)
 // 0x100090F0: SetStoryLineQuest.
 // ---------------------------------------------------------------------------
 
-int LCORE::SetStoryLineQuest(const char *story, char *quest)
+int LCORE::SetStoryLineQuest(const char *story_name, char *quest_name)
 {
     try
     {
         m_questCheckPending = 1;
         char fileName[256];
-        wsprintfA(fileName, g_storyFileNameFormat, story);
+        wsprintfA(fileName, g_storyFileNameFormat, story_name);
         int i;
         for (i = 0; i < m_scriptCount; ++i)
         {
@@ -720,7 +720,7 @@ int LCORE::SetStoryLineQuest(const char *story, char *quest)
         }
         if (i >= m_scriptCount)
             return 0;
-        m_scripts[i]->LoadRecordByName(quest);
+        m_scripts[i]->LoadRecordByName(quest_name);
         int cur = m_scripts[i]->GetCurrentRecord();
         if (cur < (int)m_scripts[i]->m_recordCount)
         {

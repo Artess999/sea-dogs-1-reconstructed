@@ -545,7 +545,7 @@ class LCORE : public Entity
 public:
     LCORE();
     virtual ~LCORE();
-    virtual dword Init(void *api);
+    virtual dword Init(void *_API);
     virtual dword Execute(dword DeltaTime);
     virtual dword Realize(dword delta, dword viewIndex);
     virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam);
@@ -559,14 +559,14 @@ public:
     int LoadCharacterFiles();                                // 0x10006960
     int SyncLocationToPlayers();                             // 0x10006E20
     int LoadWorldTables();                                   // 0x10006F30
-    int LoadInterface(char *logic, char *sub);               // 0x10007150
-    int LoadMain(char *logic, char *sub);                    // 0x100078B0
-    int LoadSublevel(char *logic, int sub);                  // 0x10007F00
+    int LoadInterface(char *logic_name, char *sub_name);     // 0x10007150
+    int LoadMain(char *logic_name, char *sub_name);          // 0x100078B0
+    int LoadSublevel(char *logic_name, int sub);             // 0x10007F00
     int LoadCharacters();                                    // 0x100083C0
     int OpenDialogTerminal(CORE_PLAYER *player);             // 0x10008C00
     int LoadQuest(const char *name, int loadAction);         // 0x10008DC0
-    int AdvanceStoryLine(int index);                         // 0x10008F00
-    int SetStoryLineQuest(const char *story, char *quest);   // 0x100090F0
+    int AdvanceStoryLine(long sl_index);                     // 0x10008F00
+    int SetStoryLineQuest(const char *story_name, char *quest_name);  // 0x100090F0
     int CheckQuests();                                       // 0x100092D0
     void HandlePlayerDeath(CORE_PACKET *packet);             // 0x10009A30
     int RestoreGameState();                                  // 0x10009FF0
