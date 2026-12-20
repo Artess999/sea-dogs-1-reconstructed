@@ -9,31 +9,31 @@
 
 static inline float NormalizeAngleF(float angle)
 {
-    int k;
+    int fullCycles;
     if (angle >= 6.283185307179586)
     {
-        k = (int)(angle * 0.15915494309189535);
-        angle = (float)(angle - (double)(2 * k) * 3.141592653589793);
+        fullCycles = (int)(angle * 0.15915494309189535);
+        angle = (float)(angle - (double)(2 * fullCycles) * 3.141592653589793);
     }
     if (angle < 0.0f)
     {
-        k = (int)-(angle * 0.15915494309189535);
-        angle = (float)((double)(2 * k) * 3.141592653589793 + angle + 6.283185307179586);
+        fullCycles = (int)-(angle * 0.15915494309189535);
+        angle = (float)((double)(2 * fullCycles) * 3.141592653589793 + angle + 6.283185307179586);
     }
     return angle;
 }
 
-static inline float BearingRaw(float ax, float az, float bx, float bz)
+static inline float BearingRaw(float fromX, float fromZ, float toX, float toZ)
 {
-    float dx = bx - ax;
-    if (dx == 0.0f)
+    float xShift = toX - fromX;
+    if (xShift == 0.0f)
         return 0.0f;
-    float dz = bz - az;
-    float slope = dz / dx;
-    double a = atan2(slope, 1.0);
-    if (bx <= ax)
-        return (float)(4.71238898038469 - a);
-    return (float)(1.570796326794897 - a);
+    float zShift = toZ - fromZ;
+    float slope = zShift / xShift;
+    double lineDirection = atan2(slope, 1.0);
+    if (toX <= fromX)
+        return (float)(4.71238898038469 - lineDirection);
+    return (float)(1.570796326794897 - lineDirection);
 }
 
 float CANNON::CalculateAngleForCannon(int bort, float angle)
@@ -41,25 +41,25 @@ float CANNON::CalculateAngleForCannon(int bort, float angle)
     try
     {
         float result = -1.0f;
-        dword shipId = (dword)m_ship->m_1BC;
+        dword shipId = (dword)m_ship->m_entityId;
         CANNON_ENTITY *ship = (CANNON_ENTITY *)m_api->v40(shipId);
         switch (bort)
         {
             case 1:
-                result = NormalizeAngleF(angle + ship->m_154);
+                result = NormalizeAngleF(angle + ship->m_roll);
                 break;
             case 2:
-                result = NormalizeAngleF(angle - ship->m_14C);
+                result = NormalizeAngleF(angle - ship->m_pitch);
                 break;
             case 3:
-                result = NormalizeAngleF(angle - ship->m_154);
+                result = NormalizeAngleF(angle - ship->m_roll);
                 break;
         }
         return result;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&exceptionCode);
         g_log->v01("Cannon CalculateAngleForCannon");
         throw;
     }
@@ -75,25 +75,25 @@ float CANNON::CalculateAngle(int bort, float angle)
     try
     {
         float result = -1.0f;
-        dword shipId = (dword)m_ship->m_1BC;
+        dword shipId = (dword)m_ship->m_entityId;
         CANNON_ENTITY *ship = (CANNON_ENTITY *)m_api->v40(shipId);
         switch (bort)
         {
             case 1:
-                result = NormalizeAngleF(angle - ship->m_154);
+                result = NormalizeAngleF(angle - ship->m_roll);
                 break;
             case 2:
-                result = NormalizeAngleF(angle + ship->m_14C);
+                result = NormalizeAngleF(angle + ship->m_pitch);
                 break;
             case 3:
-                result = NormalizeAngleF(angle + ship->m_154);
+                result = NormalizeAngleF(angle + ship->m_roll);
                 break;
         }
         return result;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&exceptionCode);
         g_log->v01("Cannon CalculateAngle");
         throw;
     }
@@ -108,12 +108,13 @@ BOOL CANNON::CheckAngleX(long bort, float angle)
 {
     try
     {
-        float v = CalculateAngle((int)bort, angle);
-        return (v >= 0.0f && v <= 0.35f) || (v >= 5.8f && v <= 6.283185307179586);
+        float adjustedAngle = CalculateAngle((int)bort, angle);
+        return (adjustedAngle >= 0.0f && adjustedAngle <= 0.35f)
+               || (adjustedAngle >= 5.8f && adjustedAngle <= 6.283185307179586);
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&exceptionCode);
         g_log->v01("CANNON::CheckAngleX(long bort,float angle_x)");
         throw;
     }
@@ -128,18 +129,18 @@ int CANNON::GetFirstCannonIdxFromBort(long bort)
 {
     try
     {
-        int result = 0;
-        while (result < m_cannonCount)
+        int resultIndex = 0;
+        while (resultIndex < m_cannonCount)
         {
-            if (m_guns[result].m_bort == bort)
-                return result;
-            ++result;
+            if (m_guns[resultIndex].m_bort == bort)
+                return resultIndex;
+            ++resultIndex;
         }
         return m_cannonCount - 1;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&exceptionCode);
         g_log->v01("CANNON::GetFirstCannonIdxFromBort(long bort)");
         throw;
     }
@@ -154,26 +155,26 @@ int CANNON::AcceptStateChanges()
 {
     try
     {
-        m_ship = (CANNON_SHIP *)m_50;
+        m_ship = (CANNON_SHIP *)m_shipData;
         CalculateAllSkills();
-        m_teamFlags = m_ship->m_90;
-        if (m_ship && m_ship->m_1C4 == 1)
+        m_teamFlags = m_ship->m_teamFlags;
+        if (m_ship && m_ship->m_isPlayer == 1)
         {
-            m_api->v46(0x7EB, m_navigatorId, 0, g_l_c, m_id);
-            m_api->v46(0x7F2, m_navigatorId, m_id, g_f_b, GetMaximumDistance());
+            m_api->v46(0x7EB, m_navigatorId, 0, g_strFormatL_3, m_id);
+            m_api->v46(0x7F2, m_navigatorId, m_id, g_strFormatF_2, GetMaximumDistance());
         }
         CalculateAllSkills();
         if (!m_ship)
             return m_api->v45(12, 0, m_id, 0);
-        int result;
-        for (result = 1; result < 4; ++result)
-            m_ship->m_borts[result].count = m_borts[result].m_1C;
-        m_33E70 = 1;
-        return result;
+        int portIndex;
+        for (portIndex = 1; portIndex < 4; ++portIndex)
+            m_ship->m_borts[portIndex].count = m_borts[portIndex].m_gunCount;
+        m_ready = 1;
+        return portIndex;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&exceptionCode);
         g_log->v01("CANNON::AcceptStateChanges()");
         throw;
     }
@@ -189,19 +190,19 @@ void CANNON::LoadWeaponTypes()
     try
     {
         CANNON_IDF idf;
-        idf.Open(g_aResourceWorlds_0);
+        idf.Open(g_strResourceWorldsCannonsIdf);
         for (int i = 0; i < idf.m_recordCount; ++i)
         {
-            m_weaponTypes[i].reloadTime = (float)strtod(idf.GetField(i, g_aReloadtime), 0) * 1000.0f;
-            m_weaponTypes[i].fireRange = (float)atof(idf.GetField(i, g_aFirerange));
-            int d = (int)strtol(idf.GetField(i, g_aDamage), 0, 0);
-            m_weaponTypes[i].damage = (float)d;
+            m_weaponTypes[i].reloadTime = (float)strtod(idf.GetField(i, g_strReloadtime), 0) * 1000.0f;
+            m_weaponTypes[i].fireRange = (float)atof(idf.GetField(i, g_strFirerange));
+            int damageTotal = (int)strtol(idf.GetField(i, g_strDamage), 0, 0);
+            m_weaponTypes[i].damage = (float)damageTotal;
         }
         idf.Close();
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&exceptionCode);
         g_log->v01("CANNON::LoadWeaponTypes()");
         throw;
     }
@@ -212,7 +213,8 @@ void CANNON::LoadWeaponTypes()
     }
 }
 
-dword CANNON::AddCannon(VEC3 v1, VEC3 v2, long direction, long wtype, float dispers, float rtime)
+dword CANNON::AddCannon(VEC3 localPosition, VEC3 localRotation, long direction, long weaponType, float dispersion,
+                        float reloadTime)
 {
     try
     {
@@ -220,13 +222,13 @@ dword CANNON::AddCannon(VEC3 v1, VEC3 v2, long direction, long wtype, float disp
             return 0;
         if (direction < 0 || direction >= 5)
             direction = 0;
-        m_guns[m_cannonCount].v1 = v1;
-        m_guns[m_cannonCount].v2 = v2;
-        m_guns[m_cannonCount].m_18 = 0;
+        m_guns[m_cannonCount].m_localPosition = localPosition;
+        m_guns[m_cannonCount].m_localRotation = localRotation;
+        m_guns[m_cannonCount].unk_18 = 0;
         m_guns[m_cannonCount].m_active = 0;
         m_guns[m_cannonCount].m_timer = 0;
         m_guns[m_cannonCount].m_firing = 0;
-        float angle = NormalizeAngleF(v2.y);
+        float angle = NormalizeAngleF(localRotation.y);
         switch ((int)(angle * 0.6366197723675814 + 0.1f))
         {
             case 1:
@@ -239,20 +241,20 @@ dword CANNON::AddCannon(VEC3 v1, VEC3 v2, long direction, long wtype, float disp
                 direction = 1;
                 break;
         }
-        if (m_50)
-            wtype = ((CANNON_SHIP *)m_50)->m_554;
-        m_borts[direction].m_28 = (int)m_weaponTypes[wtype].reloadTime;
-        m_borts[direction].m_2C = m_weaponTypes[wtype].fireRange;
-        m_borts[direction].m_30 = m_weaponTypes[wtype].damage;
-        m_borts[direction].m_34 = 0.3f;
+        if (m_shipData)
+            weaponType = ((CANNON_SHIP *)m_shipData)->m_weaponIndex;
+        m_borts[direction].m_reloadTime = (int)m_weaponTypes[weaponType].reloadTime;
+        m_borts[direction].m_fireRange = m_weaponTypes[weaponType].fireRange;
+        m_borts[direction].m_damage = m_weaponTypes[weaponType].damage;
+        m_borts[direction].m_dispersion = 0.3f;
         m_guns[m_cannonCount].m_bort = (int)direction;
         ++m_cannonCount;
-        ++m_borts[direction].m_1C;
+        ++m_borts[direction].m_gunCount;
         return 1;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&exceptionCode);
         g_log->v01("CANNON::AddCannon(CVECTOR v1,CVECTOR v2,long direction, long wtype, float dispers, float rtime)");
         throw;
     }
@@ -269,8 +271,8 @@ int CANNON::Add_Object(long id)
     {
         if (id == (long)m_id)
             return 0;
-        CANNON_ENTITY *e = (CANNON_ENTITY *)m_api->v40((dword)id);
-        if (!e)
+        CANNON_ENTITY *cannonEntity = (CANNON_ENTITY *)m_api->v40((dword)id);
+        if (!cannonEntity)
             return 0;
         if (m_targetCount >= 256)
             return 0;
@@ -280,17 +282,17 @@ int CANNON::Add_Object(long id)
                 return 1;
         }
         CANNON_SHIP *ship;
-        ship = e->m_50;
+        ship = cannonEntity->m_ship;
         m_targets[m_targetCount].id = (dword)id;
         m_targets[m_targetCount].ship = ship;
-        if (ship && ship->m_1C4 == 1)
+        if (ship && ship->m_isPlayer == 1)
             m_flagship = ship;
         ++m_targetCount;
         return 1;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&exceptionCode);
         g_log->v01("CANNON::Add_Object(long id)");
         throw;
     }
@@ -307,15 +309,15 @@ int CANNON::Del_Object(long id)
     {
         if (m_targetCount <= 0)
             return 0;
-        int last;
+        int endPosition;
         int index = 0;
         while (index < m_targetCount)
         {
             if (id == (long)m_targets[index].id)
             {
-                last = m_targetCount - 1;
-                m_targets[index] = m_targets[last];
-                if (index == last)
+                endPosition = m_targetCount - 1;
+                m_targets[index] = m_targets[endPosition];
+                if (index == endPosition)
                     m_targets[index].id = (dword)-1;
                 --m_targetCount;
                 return 1;
@@ -324,9 +326,9 @@ int CANNON::Del_Object(long id)
         }
         return 0;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&exceptionCode);
         g_log->v01("CANNON::Del_Object(long id)");
         throw;
     }
@@ -346,15 +348,15 @@ void CANNON::UnloadCannons()
             CalculateAllSkills();
             int item = m_ship->FindItemIndex(m_lastShipName);
             int i;
-            if (m_33E68)
+            if (m_bortsLoaded)
             {
                 for (i = 0; i < 5; ++i)
                 {
-                    if (m_354AC)
+                    if (m_preserveReload)
                     {
-                        m_borts[i].m_18 =
-                            (int)((1.0f - m_ship->m_borts[i].progress) * ((float)m_borts[i].m_28 - m_35530));
-                        if (m_borts[i].m_18 <= 0)
+                        m_borts[i].m_reloadTimer = (int)((1.0f - m_ship->m_borts[i].progress)
+                                                         * ((float)m_borts[i].m_reloadTime - m_reloadReduction));
+                        if (m_borts[i].m_reloadTimer <= 0)
                         {
                             int j;
                             for (j = 0; j < m_cannonCount; ++j)
@@ -366,11 +368,11 @@ void CANNON::UnloadCannons()
                     }
                     else
                     {
-                        m_borts[i].m_18 = 10;
+                        m_borts[i].m_reloadTimer = 10;
                     }
                 }
             }
-            m_33E68 = 0;
+            m_bortsLoaded = 0;
             if (item >= 0)
             {
                 for (i = 0; i < m_cannonCount; ++i)
@@ -380,13 +382,13 @@ void CANNON::UnloadCannons()
                     m_guns[i].m_active = 0;
                 }
                 for (i = 0; i < 5; ++i)
-                    m_borts[i].m_18 = (int)((float)m_borts[i].m_28 - m_35530);
+                    m_borts[i].m_reloadTimer = (int)((float)m_borts[i].m_reloadTime - m_reloadReduction);
             }
         }
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&exceptionCode);
         g_log->v01("CANNON::UnloadCannons()");
         throw;
     }
@@ -397,22 +399,22 @@ void CANNON::UnloadCannons()
     }
 }
 
-int CANNON::LoadCannon(long idx)
+int CANNON::LoadCannon(long gunIndex)
 {
     try
     {
         if (!m_ship)
             return 0;
-        if (m_guns[idx].m_active > 0)
+        if (m_guns[gunIndex].m_active > 0)
             return 1;
         m_ship->FindItemIndex(m_ship->m_name);
-        m_guns[idx].m_active = m_ship->ConsumeItem(m_ship->m_name, 1);
-        m_354F8 = !_strcmpi(m_ship->m_name, g_String2);
-        return m_guns[idx].m_active;
+        m_guns[gunIndex].m_active = m_ship->ConsumeItem(m_ship->m_name, 1);
+        m_usingKnippels = !_strcmpi(m_ship->m_name, g_strKnippels);
+        return m_guns[gunIndex].m_active;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&exceptionCode);
         g_log->v01("CANNON::LoadCannon(long idx)");
         throw;
     }
@@ -431,27 +433,27 @@ int CANNON::isFriend(long id)
             return 0;
         if (!m_flagship)
             return 0;
-        CANNON_ENTITY *e = (CANNON_ENTITY *)m_api->v40((dword)id);
-        if (!e)
+        CANNON_ENTITY *cannonEntity = (CANNON_ENTITY *)m_api->v40((dword)id);
+        if (!cannonEntity)
             return 0;
-        CANNON_SHIP *ship = e->m_50;
+        CANNON_SHIP *ship = cannonEntity->m_ship;
         if (!ship)
             return 0;
         if (ship == m_flagship)
             return 1;
         for (int i = 1; i < 8; ++i)
         {
-            CANNON_SHIP *f = m_flagship->m_friends[i];
-            if (ship == f)
+            CANNON_SHIP *friendVessel = m_flagship->m_friends[i];
+            if (ship == friendVessel)
                 return 1;
-            if (!f)
+            if (!friendVessel)
                 return 0;
         }
         return 0;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&exceptionCode);
         g_log->v01("CANNON::isFriend(long id)");
         throw;
     }
@@ -468,29 +470,29 @@ int CANNON::isEnemy(long id)
     {
         if (id >= 0 && m_ship)
         {
-            CANNON_ENTITY *e = (CANNON_ENTITY *)m_api->v40((dword)id);
-            if (e)
+            CANNON_ENTITY *cannonEntity = (CANNON_ENTITY *)m_api->v40((dword)id);
+            if (cannonEntity)
             {
-                CANNON_SHIP *target = e->m_50;
-                if (target && target->m_7C0 != 7 && m_ship->m_7C0 != 7)
+                CANNON_SHIP *target = cannonEntity->m_ship;
+                if (target && target->m_shipClass != 7 && m_ship->m_shipClass != 7)
                 {
-                    int targetNation = target->m_1C8;
+                    int targetNation = target->m_nation;
                     BOOL targetIs1 = (targetNation == 1);
-                    int shipNation = m_ship->m_1C8;
+                    int shipNation = m_ship->m_nation;
                     BOOL shipIs1 = (shipNation == 1);
                     BOOL eitherIs1 = (targetNation == 1 || shipNation == 1);
                     if (targetIs1 && shipIs1)
                     {
-                        int shipFlagId = m_ship->m_1BC;
+                        int shipFlagId = m_ship->m_entityId;
                         int shipFriend = isFriend(shipFlagId);
-                        int targetFlagId = target->m_1BC;
+                        int targetFlagId = target->m_entityId;
                         int targetFriend = isFriend(targetFlagId);
                         if (shipFriend != targetFriend)
                             return 1;
                     }
-                    int targetNation2 = target->m_1C8;
-                    int shipNation2 = m_ship->m_1C8;
-                    if (targetNation2 != shipNation2 && (target->m_AC & 2))
+                    int targetNationData = target->m_nation;
+                    int shipNationCopy = m_ship->m_nation;
+                    if (targetNationData != shipNationCopy && (target->m_flags & 2))
                     {
                         if (eitherIs1)
                             return 1;
@@ -499,21 +501,21 @@ int CANNON::isEnemy(long id)
                         CANNON_SHIP *flagship = m_flagship;
                         if (!flagship)
                             return 1;
-                        int flagshipNation = flagship->m_1C8;
-                        if (shipNation2 == flagshipNation || flagship == m_ship)
-                            return m_teamFlags[targetNation2] == 2;
-                        if (targetNation2 != flagshipNation)
+                        int flagshipNation = flagship->m_nation;
+                        if (shipNationCopy == flagshipNation || flagship == m_ship)
+                            return m_teamFlags[targetNationData] == 2;
+                        if (targetNationData != flagshipNation)
                             return 1;
-                        return m_teamFlags[shipNation2] == 2;
+                        return m_teamFlags[shipNationCopy] == 2;
                     }
                 }
             }
         }
         return 0;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&exceptionCode);
         g_log->v01("CANNON::isEnemy(long id)");
         throw;
     }
@@ -536,9 +538,9 @@ int CANNON::GetBortFromAngle(float angle)
             return -1;
         return 1;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&exceptionCode);
         g_log->v01("CANNON::GetBortFromAngle(float angle)");
         throw;
     }
@@ -561,9 +563,9 @@ int CANNON::GetBortFromAngleForShip(float angle)
             return -1;
         return 3;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&exceptionCode);
         g_log->v01("CANNON::GetBortFromAngleForShip(float angle)");
         throw;
     }
@@ -579,19 +581,22 @@ double CANNON::GetMaximumDistance()
     try
     {
         float angle = 5.8f;
-        float range = m_fireRangeMod * m_borts[1].m_2C;
-        float cs = (float)cos(-angle);
-        float sn = (float)sin(-angle);
-        VEC3 v = m_guns[GetFirstCannonIdxFromBort(1)].v1;
-        float grav = -4.9f;
-        float h = v.x * m_matrix[1] + v.y * m_matrix[5] + v.z * m_matrix[9] + m_matrix[13];
-        float t = (sqrt(h * cs * cs * (-4.0f * grav) / (range * range) + sn * cs * (sn * cs)) + sn * cs)
-                  / (-2.0f * grav / (range * range));
-        return t * t;
+        float shotRange = m_fireRangeMod * m_borts[1].m_fireRange;
+        float cosineX = (float)cos(-angle);
+        float sineValue = (float)sin(-angle);
+        VEC3 muzzleLocation = m_guns[GetFirstCannonIdxFromBort(1)].m_localPosition;
+        float gravityAccel = -4.9f;
+        float gunHeight = muzzleLocation.x * m_matrix[1] + muzzleLocation.y * m_matrix[5]
+                          + muzzleLocation.z * m_matrix[9] + m_matrix[13];
+        float trajectoryTerm = (sqrt(gunHeight * cosineX * cosineX * (-4.0f * gravityAccel) / (shotRange * shotRange)
+                                     + sineValue * cosineX * (sineValue * cosineX))
+                                + sineValue * cosineX)
+                               / (-2.0f * gravityAccel / (shotRange * shotRange));
+        return trajectoryTerm * trajectoryTerm;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&exceptionCode);
         g_log->v01("CANNON::GetMaximumDistance()");
         throw;
     }
@@ -606,20 +611,23 @@ double CANNON::GetMaximumDistance(long bort)
 {
     try
     {
-        float a = CalculateAngle((int)bort, 5.8f);
-        float range = m_borts[bort].m_2C * m_fireRangeMod;
-        float cs = (float)cos(-a);
-        float sn = (float)sin(-a);
-        VEC3 v = m_guns[GetFirstCannonIdxFromBort(bort)].v1;
-        float grav = -4.9f;
-        float h = v.x * m_matrix[1] + v.y * m_matrix[5] + v.z * m_matrix[9] + m_matrix[13];
-        float t = (sqrt(h * cs * cs * (-4.0f * grav) / (range * range) + sn * cs * (sn * cs)) + sn * cs)
-                  / (-2.0f * grav / (range * range));
-        return t * t;
+        float elevationAngle = CalculateAngle((int)bort, 5.8f);
+        float shotRange = m_borts[bort].m_fireRange * m_fireRangeMod;
+        float cosineX = (float)cos(-elevationAngle);
+        float sineValue = (float)sin(-elevationAngle);
+        VEC3 muzzleLocation = m_guns[GetFirstCannonIdxFromBort(bort)].m_localPosition;
+        float gravityAccel = -4.9f;
+        float gunHeight = muzzleLocation.x * m_matrix[1] + muzzleLocation.y * m_matrix[5]
+                          + muzzleLocation.z * m_matrix[9] + m_matrix[13];
+        float trajectoryTerm = (sqrt(gunHeight * cosineX * cosineX * (-4.0f * gravityAccel) / (shotRange * shotRange)
+                                     + sineValue * cosineX * (sineValue * cosineX))
+                                + sineValue * cosineX)
+                               / (-2.0f * gravityAccel / (shotRange * shotRange));
+        return trajectoryTerm * trajectoryTerm;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&exceptionCode);
         g_log->v01("CANNON::GetMaximumDistance(long bort)");
         throw;
     }
@@ -630,39 +638,41 @@ double CANNON::GetMaximumDistance(long bort)
     }
 }
 
-BOOL CANNON::isCanFire(long bort, VEC3 *v_src, VEC3 *v_dst)
+BOOL CANNON::isCanFire(long bort, VEC3 *source, VEC3 *destination)
 {
     try
     {
-        VEC3 src = *v_src;
-        VEC3 dst = *v_dst;
-        CANNON_ENTITY *ship = (CANNON_ENTITY *)m_api->v40((dword)m_ship->m_1BC);
+        VEC3 sourceAnchor = *source;
+        VEC3 endPoint = *destination;
+        CANNON_ENTITY *ship = (CANNON_ENTITY *)m_api->v40((dword)m_ship->m_entityId);
         if (!ship)
             return 0;
-        float bearing = BearingRaw(dst.x, dst.z, ship->m_140, ship->m_148);
+        float bearing = BearingRaw(endPoint.x, endPoint.z, ship->m_posX, ship->m_posZ);
         bearing = (float)(bearing - 3.141592653589793);
-        float relative = NormalizeAngleF(ship->m_150 - bearing);
+        float relative = NormalizeAngleF(ship->m_yaw - bearing);
         if ((int)bort != GetBortFromAngleForShip(relative))
             return 0;
-        float range = m_borts[bort].m_2C * m_fireRangeMod;
-        float dist = (float)sqrt((src.z - dst.z) * (src.z - dst.z) + (src.x - dst.x) * (src.x - dst.x));
-        if (dist == 0.0f)
+        float shotRange = m_borts[bort].m_fireRange * m_fireRangeMod;
+        float distanceSpan = (float)sqrt((sourceAnchor.z - endPoint.z) * (sourceAnchor.z - endPoint.z)
+                                         + (sourceAnchor.x - endPoint.x) * (sourceAnchor.x - endPoint.x));
+        if (distanceSpan == 0.0f)
             return 0;
-        int gi = GetFirstCannonIdxFromBort(bort);
-        VEC3 v = m_guns[gi].v1;
-        float gy = v.z * m_matrix[9] + v.y * m_matrix[5] + v.x * m_matrix[1] + m_matrix[13];
-        float targetY = dst.y;
-        float slope = (targetY - gy) / dist;
-        float t = dist * 4.9050002f / (range * range);
-        float d = 1.0f - (t + slope) * t * 4.0f;
-        if (d < 0.0f)
+        int barrelIndex = GetFirstCannonIdxFromBort(bort);
+        VEC3 muzzleLocation = m_guns[barrelIndex].m_localPosition;
+        float gunLevel = muzzleLocation.z * m_matrix[9] + muzzleLocation.y * m_matrix[5]
+                         + muzzleLocation.x * m_matrix[1] + m_matrix[13];
+        float targetY = endPoint.y;
+        float slope = (targetY - gunLevel) / distanceSpan;
+        float trajectoryTerm = distanceSpan * 4.9050002f / (shotRange * shotRange);
+        float underRoot = 1.0f - (trajectoryTerm + slope) * trajectoryTerm * 4.0f;
+        if (underRoot < 0.0f)
             return 0;
-        float ang = (float)atan2((1.0f - (float)sqrt(d)) / (t + t), 1.0);
-        return CheckAngleX(bort, ang);
+        float shotArc = (float)atan2((1.0f - (float)sqrt(underRoot)) / (trajectoryTerm + trajectoryTerm), 1.0);
+        return CheckAngleX(bort, shotArc);
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&exceptionCode);
         g_log->v01("CANNON::isCanFire(long bort, CVECTOR *v_src, CVECTOR *v_dst)");
         throw;
     }
@@ -677,44 +687,45 @@ void CANNON::CalculateAllSkills()
 {
     try
     {
-        m_3552C = 1.0f;
-        m_35530 = 0.0f;
-        m_35528 = 3000;
+        m_accuracyFactor = 1.0f;
+        m_reloadReduction = 0.0f;
+        m_fireDelayMax = 3000;
         if (!m_ship)
             return;
         int accuracy = m_ship->GetSkill(3);
-        m_3552C = (float)accuracy;
+        m_accuracyFactor = (float)accuracy;
         int reload = m_ship->GetSkill(4);
-        m_35530 = (float)reload;
+        m_reloadReduction = (float)reload;
         int coordination = m_ship->GetSkill(5);
-        m_35528 = coordination;
-        if (m_3552C > 9.0f)
-            m_3552C = 9.0f;
-        if (m_35530 > 9.0f)
-            m_35530 = 9.0f;
+        m_fireDelayMax = coordination;
+        if (m_accuracyFactor > 9.0f)
+            m_accuracyFactor = 9.0f;
+        if (m_reloadReduction > 9.0f)
+            m_reloadReduction = 9.0f;
         if (coordination > 9)
-            m_35528 = 9;
-        if (m_3552C < 0.0f)
-            m_3552C = 0.0f;
-        if (m_35530 < 0.0f)
-            m_35530 = 0.0f;
-        if (m_35528 < 0)
-            m_35528 = 0;
-        m_3552C = (float)m_35538 * m_3552C * 0.0099999998f;
-        if (m_3552C > 1.0f)
-            m_3552C = 1.0f;
-        m_35530 = (float)m_3553C * m_weaponTypes[m_ship->m_554].reloadTime * m_35530 * 0.0099999998f;
-        float minReload = (float)m_35540;
-        if (m_35530 < minReload)
-            m_35530 = minReload;
-        int penalty = m_35534 * m_35528;
-        m_35528 = (int)((1.0f - (float)penalty * 0.0099999998f) * m_35548);
-        if (m_35528 < m_35544)
-            m_35528 = m_35544;
+            m_fireDelayMax = 9;
+        if (m_accuracyFactor < 0.0f)
+            m_accuracyFactor = 0.0f;
+        if (m_reloadReduction < 0.0f)
+            m_reloadReduction = 0.0f;
+        if (m_fireDelayMax < 0)
+            m_fireDelayMax = 0;
+        m_accuracyFactor = (float)m_accuracyUpgrade * m_accuracyFactor * 0.0099999998f;
+        if (m_accuracyFactor > 1.0f)
+            m_accuracyFactor = 1.0f;
+        m_reloadReduction = (float)m_reloadUpgrade * m_weaponTypes[m_ship->m_weaponIndex].reloadTime * m_reloadReduction
+                            * 0.0099999998f;
+        float minReload = (float)m_reloadMin;
+        if (m_reloadReduction < minReload)
+            m_reloadReduction = minReload;
+        int penalty = m_coordinationUpgrade * m_fireDelayMax;
+        m_fireDelayMax = (int)((1.0f - (float)penalty * 0.0099999998f) * m_coordinationMax);
+        if (m_fireDelayMax < m_coordinationMin)
+            m_fireDelayMax = m_coordinationMin;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&exceptionCode);
         g_log->v01("CANNON::CalculateAllSkills()");
         throw;
     }
@@ -730,7 +741,7 @@ dword CANNON::f5(dword iMsg, dword wParam, dword lParam)
     try
     {
         int i;
-        if (m_ship && m_ship->m_1C4 == 1 && iMsg == 0x100)
+        if (m_ship && m_ship->m_isPlayer == 1 && iMsg == 0x100)
         {
             switch (g_keyTable->Find(0, wParam))
             {
@@ -738,21 +749,21 @@ dword CANNON::f5(dword iMsg, dword wParam, dword lParam)
                     i = 0;
                     while (i < 5)
                     {
-                        m_borts[i].m_24 = 100000.0f;
+                        m_borts[i].m_targetDistance = 100000.0f;
                         ++i;
                     }
                     Fire();
                     break;
                 case 9:
-                    m_354A0 ^= 1;
+                    m_manualAim ^= 1;
                     break;
             }
         }
         return 0;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&exceptionCode);
         g_log->v01("CANNON::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)");
         throw;
     }
@@ -779,9 +790,9 @@ void CANNON::AddLight(float x, float y, float z, float vx, float vy, float vz, f
                 int i = 0;
                 while (i < 4)
                 {
-                    if ((m_lights[i].m_04 - x) * (m_lights[i].m_04 - x)
-                            + (m_lights[i].m_08 - y) * (m_lights[i].m_08 - y)
-                            + (m_lights[i].m_0C - z) * (m_lights[i].m_0C - z)
+                    if ((m_lights[i].m_posX - x) * (m_lights[i].m_posX - x)
+                            + (m_lights[i].m_posY - y) * (m_lights[i].m_posY - y)
+                            + (m_lights[i].m_posZ - z) * (m_lights[i].m_posZ - z)
                         < ((m_lights[i].m_angle == angle) ? 0.3f : 0.1f))
                         return;
                     ++i;
@@ -793,9 +804,9 @@ void CANNON::AddLight(float x, float y, float z, float vx, float vy, float vz, f
                 int i = 0;
                 while (i < 4)
                 {
-                    if ((m_lights[i].m_04 - x) * (m_lights[i].m_04 - x)
-                            + (m_lights[i].m_08 - y) * (m_lights[i].m_08 - y)
-                            + (m_lights[i].m_0C - z) * (m_lights[i].m_0C - z)
+                    if ((m_lights[i].m_posX - x) * (m_lights[i].m_posX - x)
+                            + (m_lights[i].m_posY - y) * (m_lights[i].m_posY - y)
+                            + (m_lights[i].m_posZ - z) * (m_lights[i].m_posZ - z)
                         < ((m_lights[i].m_angle == angle) ? 0.3f : 0.1f))
                         break;
                     ++i;
@@ -818,9 +829,9 @@ void CANNON::AddLight(float x, float y, float z, float vx, float vy, float vz, f
             m_lights[selected].m_angle = angle;
         }
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&exceptionCode);
         g_log->v01("CANNON::AddLight(float x, float y, float z, float vx, float vy, float vz, float angle)");
         throw;
     }

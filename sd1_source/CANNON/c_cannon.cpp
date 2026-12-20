@@ -42,13 +42,13 @@ dword CANNON::Init(void *api)
 
         m_flags = 0x10;
         m_gunReadyTimer = 0;
-        m_33E70 = 0;
+        m_ready = 0;
         m_ship = 0;
         m_cannonCount = 0;
         m_fortShotCount = 0;
         m_fortShots = 0;
-        m_354AC = 0;
-        strcpy(m_lastShipName, g_aN);
+        m_preserveReload = 0;
+        strcpy(m_lastShipName, g_strDefaultShipName);
         memset(m_borts, 0, sizeof(m_borts));
         m_fortId = -1;
         m_fortCannonId = -1;
@@ -56,8 +56,8 @@ dword CANNON::Init(void *api)
         m_targetId = -1;
         m_navigatorId = -1;
         m_planeId = -1;
-        m_354A0 = 0;
-        m_33BC4 = -1;
+        m_manualAim = 0;
+        m_service3Handle = -1;
         m_messageTimer = 0;
         m_message[0] = 0;
         m_api->v62(1, m_id, 0);
@@ -67,50 +67,50 @@ dword CANNON::Init(void *api)
         m_api->v64(1, m_id, 2, 15, 8);
         m_flagship = 0;
         memset(m_targets, 0, sizeof(m_targets));
-        for (int i0 = 0; i0 < 256; ++i0)
+        for (int targetIndex = 0; targetIndex < 256; ++targetIndex)
         {
-            m_targets[i0].id = (dword)-1;
-            m_targets[i0].ship = 0;
+            m_targets[targetIndex].id = (dword)-1;
+            m_targets[targetIndex].ship = 0;
         }
         m_targetCount = 0;
-        int count = m_api->v38();
-        for (int i1 = 0; i1 < count; ++i1)
+        int countTotal = m_api->v38();
+        for (int entityNumber = 0; entityNumber < countTotal; ++entityNumber)
         {
-            CANNON_ENTITY_DESC *desc = (CANNON_ENTITY_DESC *)m_api->v39(i1);
-            if (desc && (desc->flags & 0x0C))
-                Add_Object((long)desc->id);
+            CANNON_ENTITY_DESC *entityDescriptorValue = (CANNON_ENTITY_DESC *)m_api->v39(entityNumber);
+            if (entityDescriptorValue && (entityDescriptorValue->flags & 0x0C))
+                Add_Object((long)entityDescriptorValue->id);
         }
-        m_354F8 = 0;
+        m_usingKnippels = 0;
         m_planeId = -1;
-        m_35518 = rand() % 1000 + 700;
-        m_33E68 = 1;
-        m_33E6C = 1;
-        for (int i2 = 0; i2 < 4; ++i2)
-            m_lights[i2].m_service = m_service2;
+        m_autoFireTimer = rand() % 1000 + 700;
+        m_bortsLoaded = 1;
+        m_initialReloadPending = 1;
+        for (int lightLoopIndex = 0; lightLoopIndex < 4; ++lightLoopIndex)
+            m_lights[lightLoopIndex].m_service = m_service2;
         m_world.LoadAll();
 
-        int idx = m_world.FindSkill(g_aReloadspeed);
-        if (idx >= 0)
+        int skillKeyIndex = m_world.FindSkill(g_strReloadspeed);
+        if (skillKeyIndex >= 0)
         {
-            m_3553C = m_world.m_skills[idx].upgradePerPoint;
-            m_35540 = m_world.m_skills[idx].minValue;
+            m_reloadUpgrade = m_world.m_skills[skillKeyIndex].upgradePerPoint;
+            m_reloadMin = m_world.m_skills[skillKeyIndex].minValue;
         }
-        idx = m_world.FindSkill(g_aAccuracy);
-        if (idx >= 0)
-            m_35538 = m_world.m_skills[idx].upgradePerPoint;
-        idx = m_world.FindSkill(g_aCoordination);
-        if (idx >= 0)
+        skillKeyIndex = m_world.FindSkill(g_strAccuracy);
+        if (skillKeyIndex >= 0)
+            m_accuracyUpgrade = m_world.m_skills[skillKeyIndex].upgradePerPoint;
+        skillKeyIndex = m_world.FindSkill(g_strCoordination);
+        if (skillKeyIndex >= 0)
         {
-            m_35534 = m_world.m_skills[idx].upgradePerPoint;
-            m_35544 = m_world.m_skills[idx].minValue;
-            m_35548 = m_world.m_skills[idx].maxValue;
+            m_coordinationUpgrade = m_world.m_skills[skillKeyIndex].upgradePerPoint;
+            m_coordinationMin = m_world.m_skills[skillKeyIndex].minValue;
+            m_coordinationMax = m_world.m_skills[skillKeyIndex].maxValue;
         }
         LoadWeaponTypes();
         return 1;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&exceptionCode);
         g_log->v01("Cannon Init");
         throw;
     }
@@ -135,63 +135,63 @@ dword CANNON::ProcessMessage(MESSAGE *message)
         cursor.words += 4;
         dword msgWord;
         dword reservedWord;
-        VEC3 v1;
-        VEC3 v2;
+        VEC3 shotPosition;
+        VEC3 aimDirection;
         long direction;
-        long wtype;
-        float dispers;
-        float rtime;
-        char *text;
+        long cannonType;
+        float dispersion;
+        float fireInterval;
+        char *nameString;
         long objectId;
         switch (messageType)
         {
             case 2028:
             {
-                m_ship = m_50;
+                m_ship = m_shipData;
                 msgWord = *cursor.words++;
-                text = cursor.chars;
-                if (m_ship && strlen(text) && _strcmpi(text, m_ship->m_name))
+                nameString = cursor.chars;
+                if (m_ship && strlen(nameString) && _strcmpi(nameString, m_ship->m_name))
                     UnloadCannons();
-                if (strlen(text))
+                if (strlen(nameString))
                 {
                     CANNON_IDF idf;
-                    if (idf.Open(g_FileName))
+                    if (idf.Open(g_strResourceWorldsGoodsIdf))
                     {
-                        int rec = idf.FindRecord(g_String1, text);
-                        const char *v = idf.GetField(rec, g_aFirerangeModif);
-                        m_fireRangeMod = (float)strtod(v, 0);
+                        int recordIndex = idf.FindRecord(g_strName, nameString);
+                        const char *rangeModificator = idf.GetField(recordIndex, g_strFirerangeModificator);
+                        m_fireRangeMod = (float)strtod(rangeModificator, 0);
                         idf.Close();
-                        if (m_ship && m_ship->m_1C4 == 1)
-                            m_api->v46(2034, m_navigatorId, m_id, g_f_a, GetMaximumDistance());
+                        if (m_ship && m_ship->m_isPlayer == 1)
+                            m_api->v46(2034, m_navigatorId, m_id, g_strFormatF, GetMaximumDistance());
                     }
                 }
                 return 1;
             }
             case 3026:
-                m_354AC = 1;
+                m_preserveReload = 1;
                 return 1;
             case 2003:
-                m_33E70 = 0;
+                m_ready = 0;
                 AcceptStateChanges();
                 return 1;
             case 14:
             {
                 reservedWord = *cursor.words++;
                 msgWord = *cursor.words++;
-                v1.x = cursor.floats[0];
-                v1.y = cursor.floats[1];
-                v1.z = cursor.floats[2];
+                shotPosition.x = cursor.floats[0];
+                shotPosition.y = cursor.floats[1];
+                shotPosition.z = cursor.floats[2];
                 cursor.words += 3;
                 msgWord = *cursor.words++;
                 direction = (long)msgWord;
-                v2.x = cursor.floats[0];
-                v2.y = cursor.floats[1];
-                v2.z = cursor.floats[2];
+                aimDirection.x = cursor.floats[0];
+                aimDirection.y = cursor.floats[1];
+                aimDirection.z = cursor.floats[2];
                 cursor.words += 3;
-                wtype = (long)*cursor.words++;
-                dispers = *cursor.floats++;
-                rtime = *cursor.floats++;
-                AddCannon(v1, v2, direction, wtype, dispers, rtime);
+                cannonType = (long)*cursor.words++;
+                dispersion = *cursor.floats++;
+                fireInterval = *cursor.floats++;
+                AddCannon(shotPosition, aimDirection, direction, cannonType, dispersion, fireInterval);
                 return 1;
             }
             case 21:
@@ -220,9 +220,9 @@ dword CANNON::ProcessMessage(MESSAGE *message)
         msgWord = *cursor.words++;
         return 1;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&exceptionCode);
         g_log->v01("CANNON::ProcessMessage(LPBYTE pMData)");
         throw;
     }
@@ -240,27 +240,29 @@ dword CANNON::Realize(dword delta)
         m_gunReadyTimer -= (int)delta;
         if (m_gunReadyTimer <= 0)
             m_gunReadyTimer = 0;
-        if (m_33E70 && m_ship)
-            m_ship = m_50;
+        if (m_ready && m_ship)
+            m_ship = m_shipData;
         if (!m_flagship)
             m_flagship = (CANNON_SHIP *)VAPI_EVENT_OF(m_dispatch)(m_dispatch, 0xBC5, 5, 0, 0);
 
         if (m_ship)
         {
-            int cur = m_ship->m_52C;
-            int max = m_ship->m_528;
-            if (cur < max && max)
+            int menCount = m_ship->m_crewCount;
+            int requiredMen = m_ship->m_minCrew;
+            if (menCount < requiredMen && requiredMen)
             {
-                float ratio = 1.0 - (double)cur / (double)max + 1.0 - (double)cur / (double)max + 1.0;
-                int reload = (int)(ratio * m_weaponTypes[m_ship->m_554].reloadTime);
+                float reloadFactor =
+                    1.0 - (double)menCount / (double)requiredMen + 1.0 - (double)menCount / (double)requiredMen + 1.0;
+                int reloadDelay = (int)(reloadFactor * m_weaponTypes[m_ship->m_weaponIndex].reloadTime);
                 int changed = 0;
-                for (int r0 = 0; r0 < 5; ++r0)
+                for (int sideIndex = 0; sideIndex < 5; ++sideIndex)
                 {
-                    if (reload != m_borts[r0].m_28)
+                    if (reloadDelay != m_borts[sideIndex].m_reloadTime)
                     {
                         changed = 1;
-                        m_borts[r0].m_28 = reload;
-                        m_borts[r0].m_18 = (int)((1.0f - m_ship->m_borts[r0].progress) * ((float)reload - m_35530));
+                        m_borts[sideIndex].m_reloadTime = reloadDelay;
+                        m_borts[sideIndex].m_reloadTimer = (int)((1.0f - m_ship->m_borts[sideIndex].progress)
+                                                                 * ((float)reloadDelay - m_reloadReduction));
                     }
                 }
                 if (changed)
@@ -274,11 +276,11 @@ dword CANNON::Realize(dword delta)
             {
                 UnloadCannons();
                 strcpy(m_lastShipName, m_ship->m_name);
-                if (m_ship->m_1C4 == 1)
+                if (m_ship->m_isPlayer == 1)
                 {
-                    if (m_33BC4 >= 0 && m_service3->v12(m_33BC4))
-                        m_service3->v03(m_33BC4, 0);
-                    m_33BC4 = m_service3->v01(m_lastShipName, 0, 0);
+                    if (m_service3Handle >= 0 && m_service3->v12(m_service3Handle))
+                        m_service3->v03(m_service3Handle, 0);
+                    m_service3Handle = m_service3->v01(m_lastShipName, 0, 0);
                 }
             }
         }
@@ -292,120 +294,123 @@ dword CANNON::Realize(dword delta)
         }
 
         if (m_targetId < 0)
-            m_targetId = m_api->v42(g_aTarget, 0);
+            m_targetId = m_api->v42(g_strTarget, 0);
         if (m_cameraId < 0)
-            m_cameraId = m_api->v42(g_aCameraFollow, 0);
+            m_cameraId = m_api->v42(g_strCameraFollow, 0);
         if (m_planeId < 0)
-            m_planeId = m_api->v42(g_aPlane, 0);
+            m_planeId = m_api->v42(g_strPlane, 0);
         if (m_navigatorId < 0)
-            m_navigatorId = m_api->v42(g_aNavigator, 0);
+            m_navigatorId = m_api->v42(g_strNavigator, 0);
         if (m_fortCannonId < 0)
-            m_fortCannonId = m_api->v42(g_aFortCannon, 0);
+            m_fortCannonId = m_api->v42(g_strFortCannon, 0);
         if (m_fortId < 0)
-            m_fortId = m_api->v42(g_aFort, 0);
+            m_fortId = m_api->v42(g_strFort, 0);
         if (!m_fortShots && m_fortCannonId > 0)
         {
-            m_fortShotCount = (dword)m_api->v46(0xCA00, m_fortCannonId, 0, g_s10013228, &m_fortShots);
+            m_fortShotCount = (dword)m_api->v46(0xCA00, m_fortCannonId, 0, g_strFormatL_4, &m_fortShots);
         }
-        m_35524 = -1;
-        for (int r1 = 0; r1 < 4; ++r1)
-            m_lights[r1].Update(delta);
+        m_aimTargetId = -1;
+        for (int lampId = 0; lampId < 4; ++lampId)
+            m_lights[lampId].Update(delta);
 
-        if (m_354A0 && m_ship)
+        if (m_manualAim && m_ship)
         {
-            int camOk = 1;
+            int cameraUsable = 1;
             CANNON_ENTITY *camera = (CANNON_ENTITY *)m_api->v40(m_cameraId);
             if (!camera)
                 return 0;
-            double d = (double)camera->m_108 - m_104[1];
-            float angle = (float)d;
+            double headingDelta = (double)camera->m_axisY - m_axes[1];
+            float angle = (float)headingDelta;
             if (angle >= 6.283185307179586)
             {
-                int k = (int)(angle * 0.15915494309189535);
-                angle = (float)(angle - (double)(2 * k) * 3.141592653589793);
+                int fullCycles = (int)(angle * 0.15915494309189535);
+                angle = (float)(angle - (double)(2 * fullCycles) * 3.141592653589793);
             }
             if (angle < 0.0)
             {
-                int k = (int)-(angle * 0.15915494309189535);
-                angle = (float)((double)(2 * k) * 3.141592653589793 + angle + 6.283185307179586);
+                int fullCycles = (int)-(angle * 0.15915494309189535);
+                angle = (float)((double)(2 * fullCycles) * 3.141592653589793 + angle + 6.283185307179586);
             }
             int bort = GetBortFromAngle(angle);
-            if (!CheckAngleX(bort, camera->m_104))
-                camOk = 0;
-            int ok = bort >= 0 && camOk;
-            m_api->v46(2029, m_cameraId, (dword)-1, g_l_b, ok);
+            if (!CheckAngleX(bort, camera->m_axisX))
+                cameraUsable = 0;
+            int bortUsable = bort >= 0 && cameraUsable;
+            m_api->v46(2029, m_cameraId, (dword)-1, g_strFormatL_2, bortUsable);
             int hit = 0;
-            if (camOk)
+            if (cameraUsable)
             {
-                float ang = CalculateAngleForCannon(bort, camera->m_104);
-                float range = m_borts[bort].m_2C * m_fireRangeMod;
-                float cs = (float)cos(-ang);
-                float sn = (float)sin(-ang);
+                float shotArc = CalculateAngleForCannon(bort, camera->m_axisX);
+                float shotRange = m_borts[bort].m_fireRange * m_fireRangeMod;
+                float cosineX = (float)cos(-shotArc);
+                float sineValue = (float)sin(-shotArc);
                 CANNON_GUN *gun = &m_guns[GetFirstCannonIdxFromBort(bort)];
-                float y = gun->v1.z * m_matrix[9] + gun->v1.y * m_matrix[5] + gun->v1.x * m_matrix[1] + m_matrix[13];
-                float t = (float)((sqrt(y * cs * cs * 19.6 / (range * range) + sn * cs * (sn * cs)) + sn * cs)
-                                  / (9.8000002f / (range * range)))
-                          + 0.1f;
-                float a = 1.570796326794897 - camera->m_108;
-                m_354A4 = (float)(cos(a) * t + m_matrix[12]);
-                m_354A8 = (float)(sin(a) * t + m_matrix[14]);
-                for (int r2 = 0; r2 < m_targetCount; ++r2)
+                float gunPosHeight = gun->m_localPosition.z * m_matrix[9] + gun->m_localPosition.y * m_matrix[5]
+                                     + gun->m_localPosition.x * m_matrix[1] + m_matrix[13];
+                float trajectoryTerm = (float)((sqrt(gunPosHeight * cosineX * cosineX * 19.6 / (shotRange * shotRange)
+                                                     + sineValue * cosineX * (sineValue * cosineX))
+                                                + sineValue * cosineX)
+                                               / (9.8000002f / (shotRange * shotRange)))
+                                       + 0.1f;
+                float lookAzimuth = 1.570796326794897 - camera->m_axisY;
+                m_aimPointX = (float)(cos(lookAzimuth) * trajectoryTerm + m_matrix[12]);
+                m_aimPointZ = (float)(sin(lookAzimuth) * trajectoryTerm + m_matrix[14]);
+                for (int aimNumber = 0; aimNumber < m_targetCount; ++aimNumber)
                 {
-                    CANNON_TARGET_RECORD *rec = &m_targets[r2];
-                    if (rec->id == (dword)m_ship->m_1BC || rec->id == (dword)m_fortId)
+                    CANNON_TARGET_RECORD *record = &m_targets[aimNumber];
+                    if (record->id == (dword)m_ship->m_entityId || record->id == (dword)m_fortId)
                         continue;
-                    CANNON_ENTITY *e = (CANNON_ENTITY *)m_api->v40(rec->id);
-                    if (!e)
+                    CANNON_ENTITY *cannonEntity = (CANNON_ENTITY *)m_api->v40(record->id);
+                    if (!cannonEntity)
                         continue;
-                    float dx = e->m_140 - m_354A4;
-                    float dz = e->m_148 - m_354A8;
+                    float dx = cannonEntity->m_posX - m_aimPointX;
+                    float dz = cannonEntity->m_posZ - m_aimPointZ;
                     float dist2 = dz * dz + dx * dx;
                     if (dist2 <= 1.0f)
                     {
-                        m_35524 = (int)rec->id;
+                        m_aimTargetId = (int)record->id;
                         hit = 1;
                         break;
                     }
                 }
-                float ca = 1.570796326794897 - camera->m_108;
-                float cc = (float)cos(ca);
-                float ss = (float)sin(ca);
-                CANNON_ENTITY *shooter = (CANNON_ENTITY *)m_api->v40((dword)m_ship->m_1BC);
-                if (shooter && t > 0.0f && m_fortId >= 0)
+                float sightAngle = 1.570796326794897 - camera->m_axisY;
+                float rayCosine = (float)cos(sightAngle);
+                float sinZ = (float)sin(sightAngle);
+                CANNON_ENTITY *shooter = (CANNON_ENTITY *)m_api->v40((dword)m_ship->m_entityId);
+                if (shooter && trajectoryTerm > 0.0f && m_fortId >= 0)
                 {
-                    for (int r3 = 0; r3 < m_fortShotCount; ++r3)
+                    for (int fortIteration = 0; fortIteration < m_fortShotCount; ++fortIteration)
                     {
-                        CANNON_FORT_SHOT *shot = &m_fortShots[r3];
+                        CANNON_FORT_SHOT *shot = &m_fortShots[fortIteration];
                         if (shot->health <= 0.0f)
                             continue;
-                        float ray = t;
-                        while (ray >= 0.0f)
+                        float shotDist = trajectoryTerm;
+                        while (shotDist >= 0.0f)
                         {
-                            float px = ray * cc + m_matrix[12];
-                            float pz = ray * ss + m_matrix[14];
-                            float dx = shot->x - px;
-                            float dz = shot->z - pz;
+                            float raySampleX = shotDist * rayCosine + m_matrix[12];
+                            float probeZ = shotDist * sinZ + m_matrix[14];
+                            float dx = shot->x - raySampleX;
+                            float dz = shot->z - probeZ;
                             float dist2 = dz * dz + dx * dx;
                             if (dist2 <= 0.6f)
                             {
-                                m_35524 = m_fortId;
+                                m_aimTargetId = m_fortId;
                                 hit = 1;
                                 break;
                             }
-                            ray -= 0.2f;
-                            if (ray > -0.2f && ray < 0.0f)
-                                ray = 0.0f;
+                            shotDist -= 0.2f;
+                            if (shotDist > -0.2f && shotDist < 0.0f)
+                                shotDist = 0.0f;
                         }
                         if (hit)
                             break;
                     }
                 }
             }
-            int valid = bort >= 0 && camOk;
-            m_api->v46(13, m_targetId, 0, g_aLl, valid, hit);
+            int valid = bort >= 0 && cameraUsable;
+            m_api->v46(13, m_targetId, 0, g_strFormatLl, valid, hit);
         }
 
-        if (!m_33E70)
+        if (!m_ready)
         {
             AcceptStateChanges();
             return 0;
@@ -413,41 +418,42 @@ dword CANNON::Realize(dword delta)
 
         int ammo = m_ship->GetItemCount(m_ship->m_name);
         int finished = 0;
-        for (int r4 = 0; r4 < 5; ++r4)
+        for (int gunportIndex = 0; gunportIndex < 5; ++gunportIndex)
         {
-            CANNON_BORT *b = &m_borts[r4];
-            int old = b->m_18;
-            m_ship->m_borts[r4].progress = 1.0f - (float)old / ((float)b->m_28 - m_35530);
+            CANNON_BORT *gunportPtr = &m_borts[gunportIndex];
+            int previousReloadTimer = gunportPtr->m_reloadTimer;
+            m_ship->m_borts[gunportIndex].progress =
+                1.0f - (float)previousReloadTimer / ((float)gunportPtr->m_reloadTime - m_reloadReduction);
             if (ammo > 0)
             {
-                b->m_18 = old - (int)delta;
-                if (b->m_18 <= 0)
+                gunportPtr->m_reloadTimer = previousReloadTimer - (int)delta;
+                if (gunportPtr->m_reloadTimer <= 0)
                 {
                     finished = 1;
-                    b->m_18 = 0;
+                    gunportPtr->m_reloadTimer = 0;
                     for (int j = 0; j < m_cannonCount; ++j)
                     {
-                        if (m_guns[j].m_bort == r4)
+                        if (m_guns[j].m_bort == gunportIndex)
                             LoadCannon(j);
                     }
-                    if (!m_33E6C && old > 0 && m_ship->m_1C4 == 1)
+                    if (!m_initialReloadPending && previousReloadTimer > 0 && m_ship->m_isPlayer == 1)
                     {
-                        if (r4 == 1)
-                            strcpy(m_message, g_aGunreadyleft);
-                        else if (r4 == 3)
-                            strcpy(m_message, g_aGunreadyright);
+                        if (gunportIndex == 1)
+                            strcpy(m_message, g_strGunReadyLeft);
+                        else if (gunportIndex == 3)
+                            strcpy(m_message, g_strGunReadyRight);
                     }
                 }
             }
         }
         if (finished)
-            m_33E6C = 0;
+            m_initialReloadPending = 0;
 
         int inactiveNoAmmo = 0;
         int inactive = 0;
-        for (int r5 = 0; r5 < m_cannonCount; ++r5)
+        for (int gunSlot = 0; gunSlot < m_cannonCount; ++gunSlot)
         {
-            CANNON_GUN *gun = &m_guns[r5];
+            CANNON_GUN *gun = &m_guns[gunSlot];
             if (ammo <= 0 && !gun->m_active)
                 ++inactiveNoAmmo;
             if (!gun->m_active)
@@ -458,55 +464,55 @@ dword CANNON::Realize(dword delta)
                 if (gun->m_timer <= 0)
                 {
                     gun->m_firing = 0;
-                    FireSingleCannon(r5);
+                    FireSingleCannon(gunSlot);
                 }
             }
         }
-        if (m_ship->m_1C4 != 1 && ammo < inactive)
+        if (m_ship->m_isPlayer != 1 && ammo < inactive)
             inactiveNoAmmo = m_cannonCount;
 
         if (inactiveNoAmmo == m_cannonCount)
         {
-            for (int r6 = 0; r6 < 4; ++r6)
+            for (int ammoIndex = 0; ammoIndex < 4; ++ammoIndex)
             {
-                char *name = g_cannonballs[r6];
-                if (m_ship->GetItemCount(name) >= m_cannonCount)
+                char *ammoName = g_cannonballs[ammoIndex];
+                if (m_ship->GetItemCount(ammoName) >= m_cannonCount)
                 {
-                    if (m_ship->m_1C4 == 1)
+                    if (m_ship->m_isPlayer == 1)
                     {
                         if (!strlen(m_ship->m_name))
-                            m_33E68 = 1;
-                        m_api->v46(2028, m_navigatorId, 0, g_aS_0, strlen(name) + 1, name);
+                            m_bortsLoaded = 1;
+                        m_api->v46(2028, m_navigatorId, 0, g_strFormatS_2, strlen(ammoName) + 1, ammoName);
                     }
                     else
                     {
-                        m_api->v46(2028, m_id, 0, g_aS, strlen(name) + 1, name);
+                        m_api->v46(2028, m_id, 0, g_strFormatS, strlen(ammoName) + 1, ammoName);
                         if (!strlen(m_ship->m_name))
-                            m_33E68 = 1;
-                        strcpy(m_ship->m_name, name);
+                            m_bortsLoaded = 1;
+                        strcpy(m_ship->m_name, ammoName);
                     }
                     break;
                 }
             }
         }
 
-        int type = m_ship->m_1C4;
-        if ((type == 0 || type == 2) && (m_ship->m_AC & 2))
+        int type = m_ship->m_isPlayer;
+        if ((type == 0 || type == 2) && (m_ship->m_flags & 2))
         {
-            m_35518 -= (int)delta;
-            if (m_35518 < 0)
+            m_autoFireTimer -= (int)delta;
+            if (m_autoFireTimer < 0)
             {
-                m_35518 = rand() % 1000 + 700;
-                for (int r7 = 0; r7 < 5; ++r7)
-                    m_borts[r7].m_24 = 100000.0f;
+                m_autoFireTimer = rand() % 1000 + 700;
+                for (int portPos = 0; portPos < 5; ++portPos)
+                    m_borts[portPos].m_targetDistance = 100000.0f;
                 Fire();
             }
         }
         return 0;
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&exceptionCode);
         g_log->v01("CANNON::Execute(DWORD dtime)");
         throw;
     }

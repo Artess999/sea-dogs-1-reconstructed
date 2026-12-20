@@ -9,132 +9,142 @@
 
 static float NormalizeAngle(double angle)
 {
-    float a = (float)angle;
-    if (a >= 6.283185307179586)
+    float normalizedRadians = (float)angle;
+    if (normalizedRadians >= 6.283185307179586)
     {
-        int k = (int)(a * 0.15915494309189535);
-        a = (float)(a - (double)(2 * k) * 3.141592653589793);
+        int fullCycles = (int)(normalizedRadians * 0.15915494309189535);
+        normalizedRadians = (float)(normalizedRadians - (double)(2 * fullCycles) * 3.141592653589793);
     }
-    if (a < 0.0f)
+    if (normalizedRadians < 0.0f)
     {
-        int k = (int)-(a * 0.15915494309189535);
-        a = (float)((double)(2 * k) * 3.141592653589793 + a + 6.283185307179586);
+        int fullCycles = (int)-(normalizedRadians * 0.15915494309189535);
+        normalizedRadians =
+            (float)((double)(2 * fullCycles) * 3.141592653589793 + normalizedRadians + 6.283185307179586);
     }
-    return a;
+    return normalizedRadians;
 }
 
-static float BearingRaw(float ax, float az, float bx, float bz)
+static float BearingRaw(float fromX, float fromZ, float toX, float toZ)
 {
-    float dx = bx - ax;
-    if (dx == 0.0f)
+    float xShift = toX - fromX;
+    if (xShift == 0.0f)
         return 0.0f;
-    float dz = bz - az;
-    float slope = dz / dx;
-    double a = atan2(slope, 1.0);
-    if (bx <= ax)
-        return (float)(4.71238898038469 - a);
-    return (float)(1.570796326794897 - a);
+    float zShift = toZ - fromZ;
+    float slope = zShift / xShift;
+    double lineDirection = atan2(slope, 1.0);
+    if (toX <= fromX)
+        return (float)(4.71238898038469 - lineDirection);
+    return (float)(1.570796326794897 - lineDirection);
 }
 
-void CANNON::FireSingleCannon(long idx)
+void CANNON::FireSingleCannon(long gunIndex)
 {
     try
     {
-        if (idx < 0 || idx >= 128)
+        if (gunIndex < 0 || gunIndex >= 128)
             return;
-        CANNON_GUN *gun = &m_guns[idx];
+        CANNON_GUN *gun = &m_guns[gunIndex];
         if (!gun->m_active)
             return;
 
-        VEC3 p;
-        p.x = gun->v1.z * m_matrix[8] + gun->v1.y * m_matrix[4] + gun->v1.x * m_matrix[0] + m_matrix[12];
-        p.y = gun->v1.z * m_matrix[9] + gun->v1.y * m_matrix[5] + gun->v1.x * m_matrix[1] + m_matrix[13];
-        p.z = gun->v1.z * m_matrix[10] + gun->v1.y * m_matrix[6] + gun->v1.x * m_matrix[2] + m_matrix[14];
+        VEC3 shotPosition;
+        shotPosition.x = gun->m_localPosition.z * m_matrix[8] + gun->m_localPosition.y * m_matrix[4]
+                         + gun->m_localPosition.x * m_matrix[0] + m_matrix[12];
+        shotPosition.y = gun->m_localPosition.z * m_matrix[9] + gun->m_localPosition.y * m_matrix[5]
+                         + gun->m_localPosition.x * m_matrix[1] + m_matrix[13];
+        shotPosition.z = gun->m_localPosition.z * m_matrix[10] + gun->m_localPosition.y * m_matrix[6]
+                         + gun->m_localPosition.x * m_matrix[2] + m_matrix[14];
 
-        float angle1 = gun->v2.x + m_104[0];
-        float angle2 = gun->v2.y + m_104[1];
+        float firePitch = gun->m_localRotation.x + m_axes[0];
+        float shotYaw = gun->m_localRotation.y + m_axes[1];
 
         int bort = gun->m_bort;
         CANNON_BORT *bortPtr = &m_borts[bort];
         VEC3 aim = bortPtr->aim;
-        float range = m_fireRangeMod * bortPtr->m_2C;
-        float dist = (float)sqrt((p.z - aim.z) * (p.z - aim.z) + (p.x - aim.x) * (p.x - aim.x));
-        if (dist <= 0.0f)
+        float shotRange = m_fireRangeMod * bortPtr->m_fireRange;
+        float distanceSpan = (float)sqrt((shotPosition.z - aim.z) * (shotPosition.z - aim.z)
+                                         + (shotPosition.x - aim.x) * (shotPosition.x - aim.x));
+        if (distanceSpan <= 0.0f)
             return;
 
         float pitch;
-        if (m_354A0)
+        if (m_manualAim)
         {
-            pitch = bortPtr->m_0C;
+            pitch = bortPtr->m_pitch;
             if (!CheckAngleX(bort, pitch))
                 return;
             pitch = -pitch;
         }
         else
         {
-            float slope = (aim.y - p.y) / dist;
-            float t = dist * 4.9050002f / (range * range);
-            float d = 1.0f - (t + slope) * t * 4.0f;
-            if (d < 0.0f)
+            float slope = (aim.y - shotPosition.y) / distanceSpan;
+            float trajectoryTerm = distanceSpan * 4.9050002f / (shotRange * shotRange);
+            float underRoot = 1.0f - (trajectoryTerm + slope) * trajectoryTerm * 4.0f;
+            if (underRoot < 0.0f)
                 return;
-            pitch = (float)atan2((1.0f - (float)sqrt(d)) / (t + t), 1.0);
+            pitch = (float)atan2((1.0f - (float)sqrt(underRoot)) / (trajectoryTerm + trajectoryTerm), 1.0);
         }
 
-        float spread = bortPtr->m_10;
-        float factor = m_3552C * 0.62f - 0.44f;
-        float df;
-        if (dist <= 0.8f)
+        float spread = bortPtr->m_yaw;
+        float factor = m_accuracyFactor * 0.62f - 0.44f;
+        float falloffMultiplier;
+        if (distanceSpan <= 0.8f)
         {
-            df = dist * 0.12500003f + 1.0f;
+            falloffMultiplier = distanceSpan * 0.12500003f + 1.0f;
         }
         else
         {
-            df = 1.0f - (dist - 0.8f) * 0.099009901f;
-            if (df < 0.0f)
-                df = 0.0f;
+            falloffMultiplier = 1.0f - (distanceSpan - 0.8f) * 0.099009901f;
+            if (falloffMultiplier < 0.0f)
+                falloffMultiplier = 0.0f;
         }
-        factor *= df;
+        factor *= falloffMultiplier;
         switch (bort)
         {
             case 1:
-                spread -= factor * gun->v1.z;
+                spread -= factor * gun->m_localPosition.z;
                 break;
             case 2:
-                spread += factor * gun->v1.x;
+                spread += factor * gun->m_localPosition.x;
                 break;
             case 3:
-                spread += factor * gun->v1.z;
+                spread += factor * gun->m_localPosition.z;
                 break;
         }
 
-        float scatter = (1.1f - m_3552C) * bortPtr->m_34;
-        float f1 = (float)(rand() + rand() - 0x8000) * 1.5258789e-5f * scatter + pitch;
-        float f2 = (float)(rand() + rand() - 0x8000) * 1.5258789e-5f * scatter + spread;
+        float scatter = (1.1f - m_accuracyFactor) * bortPtr->m_dispersion;
+        float shotPitchAngle = (float)(rand() + rand() - 0x8000) * 1.5258789e-5f * scatter + pitch;
+        float shotHeading = (float)(rand() + rand() - 0x8000) * 1.5258789e-5f * scatter + spread;
 
-        int ballisticId = (int)m_api->v35(g_aBallistic, 33, 0);
-        float rndR = ((float)(rand() + rand() - 0x8000) * 1.5258789e-5f * 0.05f + 1.0f) * range;
-        m_api->v46(14, ballisticId, m_id, g_aLFffFfFf, m_34, p.x, p.y, p.z, f1, f2, rndR, bortPtr->m_30);
+        int ballisticId = (int)m_api->v35(g_strBallistic, 33, 0);
+        float launchRange = ((float)(rand() + rand() - 0x8000) * 1.5258789e-5f * 0.05f + 1.0f) * shotRange;
+        m_api->v46(14, ballisticId, m_id, g_strFormatLFffFfFf, unk_34, shotPosition.x, shotPosition.y, shotPosition.z,
+                   shotPitchAngle, shotHeading, launchRange, bortPtr->m_damage);
 
-        int cloudId = (int)m_api->v35(g_aCanclouds, 40, 0);
-        m_api->v46(14, cloudId, 0, g_aFfffff, p.x, p.y, p.z, angle1, f2, 0.0);
+        int cloudId = (int)m_api->v35(g_strCanclouds, 40, 0);
+        m_api->v46(14, cloudId, 0, g_strFormatFfffff, shotPosition.x, shotPosition.y, shotPosition.z, firePitch,
+                   shotHeading, 0.0);
 
-        float c1 = (float)cos(angle1);
-        float s1 = (float)sin(angle1);
-        float c2 = (float)cos(angle2);
-        float s2 = (float)sin(angle2);
-        AddLight(p.x, p.y, p.z, c1 * s2, s1, c1 * c2, gun->v2.y);
+        float cosTilt = (float)cos(firePitch);
+        float sineElevation = (float)sin(firePitch);
+        float horizontalCosine = (float)cos(shotYaw);
+        float sineAim = (float)sin(shotYaw);
+        AddLight(shotPosition.x, shotPosition.y, shotPosition.z, cosTilt * sineAim, sineElevation,
+                 cosTilt * horizontalCosine, gun->m_localRotation.y);
 
-        m_service3->v01(g_aSfire, &p, 0);
-        if (m_354A0)
-            m_api->v46(0x666, m_ship->m_1BC, m_id, g_aFf, 0.3f, 0.02f);
+        m_service3->v01(g_strSfire, &shotPosition, 0);
+        if (m_manualAim)
+            m_api->v46(0x666, m_ship->m_entityId, m_id, g_strFormatFf, 0.3f, 0.02f);
 
         gun->m_active = 0;
-        CANNON_BORT *bp = &m_borts[gun->m_bort];
-        bp->m_18 = (int)(((float)bp->m_28 - m_35530) / (float)bp->m_1C + (float)bp->m_18);
+        CANNON_BORT *gunportData = &m_borts[gun->m_bort];
+        gunportData->m_reloadTimer =
+            (int)(((float)gunportData->m_reloadTime - m_reloadReduction) / (float)gunportData->m_gunCount
+                  + (float)gunportData->m_reloadTimer);
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&exceptionCode);
         g_log->v01("CANNON::FireSingleCannon(long idx)");
         throw;
     }
@@ -150,9 +160,9 @@ void CANNON::Fire()
     try
     {
         dword rayResult[2];
-        if (m_planeId > 0 && m_ship->m_1C4 != 1)
+        if (m_planeId > 0 && m_ship->m_isPlayer != 1)
         {
-            rayResult[1] = (dword)m_api->v46(2300, m_planeId, m_id, g_s10013228, m_ship->m_1BC);
+            rayResult[1] = (dword)m_api->v46(2300, m_planeId, m_id, g_strFormatL_4, m_ship->m_entityId);
             if (!rayResult[1] || (((CANNON_HIT_RECORD *)rayResult[1])->m_flags & 6))
                 return;
         }
@@ -163,110 +173,112 @@ void CANNON::Fire()
         if (!camera)
             return;
 
-        if (!m_354A0)
+        if (!m_manualAim)
         {
             GetMaximumDistance();
-            CANNON_ENTITY *shooter = (CANNON_ENTITY *)m_api->v40((dword)m_ship->m_1BC);
+            CANNON_ENTITY *shooter = (CANNON_ENTITY *)m_api->v40((dword)m_ship->m_entityId);
             if (!shooter)
                 return;
-            for (int ti = 0; ti < m_targetCount; ++ti)
+            for (int targetSlot = 0; targetSlot < m_targetCount; ++targetSlot)
             {
-                CANNON_TARGET_RECORD *rec = &m_targets[ti];
-                if ((dword)m_ship->m_1BC == rec->id)
+                CANNON_TARGET_RECORD *record = &m_targets[targetSlot];
+                if ((dword)m_ship->m_entityId == record->id)
                     continue;
-                CANNON_ENTITY *target = (CANNON_ENTITY *)m_api->v40(rec->id);
+                CANNON_ENTITY *target = (CANNON_ENTITY *)m_api->v40(record->id);
                 if (!target)
                     continue;
-                if (target->m_40 & 8)
+                if (target->m_flags & 8)
                     continue;
-                if (!isEnemy((long)rec->id))
+                if (!isEnemy((long)record->id))
                     continue;
 
-                float dx = target->m_140 - shooter->m_140;
-                float dz = target->m_148 - shooter->m_148;
+                float dx = target->m_posX - shooter->m_posX;
+                float dz = target->m_posZ - shooter->m_posZ;
                 float dist2 = dz * dz + dx * dx;
 
-                float raw = BearingRaw(target->m_140, target->m_148, shooter->m_140, shooter->m_148);
-                float bearing = raw - 3.141592653589793;
-                float rel = NormalizeAngle(shooter->m_150 - bearing);
-                int bort = GetBortFromAngle(rel);
+                float rawBearingAngle = BearingRaw(target->m_posX, target->m_posZ, shooter->m_posX, shooter->m_posZ);
+                float bearing = rawBearingAngle - 3.141592653589793;
+                float aimAngle = NormalizeAngle(shooter->m_yaw - bearing);
+                int bort = GetBortFromAngle(aimAngle);
                 if (bort < 0)
                     continue;
                 if (GetMaximumDistance(bort) < dist2)
                     continue;
 
-                if (m_gunReadyTimer <= 0 && !fired && m_ship->m_1C4 == 1 && m_borts[bort].m_18 > 0
-                    && !m_service3->v13(g_aGnr))
+                if (m_gunReadyTimer <= 0 && !fired && m_ship->m_isPlayer == 1 && m_borts[bort].m_reloadTimer > 0
+                    && !m_service3->v13(g_strGnr))
                 {
                     m_gunReadyTimer = 4000;
-                    m_service3->v01(g_aGnr_0, 0, 0);
+                    m_service3->v01(g_strGnr_2, 0, 0);
                 }
 
-                CANNON_BORT *bp = &m_borts[bort];
-                if (bp->m_18 > 0 && ammo != 0)
+                CANNON_BORT *gunportData = &m_borts[bort];
+                if (gunportData->m_reloadTimer > 0 && ammo != 0)
                     continue;
 
-                VEC3 src, dst;
-                src.x = shooter->m_140;
-                src.y = shooter->m_144;
-                src.z = shooter->m_148;
-                dst.x = target->m_140;
-                dst.y = target->m_144;
-                dst.z = target->m_148;
+                VEC3 sourceAnchor, endPoint;
+                sourceAnchor.x = shooter->m_posX;
+                sourceAnchor.y = shooter->m_posY;
+                sourceAnchor.z = shooter->m_posZ;
+                endPoint.x = target->m_posX;
+                endPoint.y = target->m_posY;
+                endPoint.z = target->m_posZ;
 
                 dword filterList[8];
-                int n = 0;
-                dword modelId = m_api->v05(g_aModel, 0);
-                filterList[n] = modelId;
+                int filterSize = 0;
+                dword modelId = m_api->v05(g_strModel, 0);
+                filterList[filterSize] = modelId;
                 if (modelId != (dword)-1)
-                    ++n;
-                dword fortId = m_api->v05(g_aFort_0, 0);
-                filterList[n] = fortId;
+                    ++filterSize;
+                dword fortId = m_api->v05(g_strFort_2, 0);
+                filterList[filterSize] = fortId;
                 if (fortId != (dword)-1)
-                    ++n;
-                dword islandId = m_api->v05(g_aIsland, 0);
-                filterList[n] = islandId;
+                    ++filterSize;
+                dword islandId = m_api->v05(g_strIsland, 0);
+                filterList[filterSize] = islandId;
                 if (islandId != (dword)-1)
-                    ++n;
-                filterList[n++] = (dword)-1;
-                filterList[n++] = (dword)m_ship->m_1BC;
-                filterList[n++] = (dword)-1;
+                    ++filterSize;
+                filterList[filterSize++] = (dword)-1;
+                filterList[filterSize++] = (dword)m_ship->m_entityId;
+                filterList[filterSize++] = (dword)-1;
 
-                byte bufA[16];
-                char bufB[12];
-                float fraction = m_service2->v32(&src.x, &dst.x, rayResult, bufA, bufA, (float *)bufB, 24, filterList);
+                byte bufferHitA[16];
+                char bufferHitB[12];
+                float fraction = m_service2->v32(&sourceAnchor.x, &endPoint.x, rayResult, bufferHitA, bufferHitA,
+                                                 (float *)bufferHitB, 24, filterList);
                 if (fraction <= 1.0f)
                 {
-                    CANNON_SHIP *sd = ((CANNON_ENTITY *)m_api->v40(rayResult[0]))->m_50;
-                    if (sd && isEnemy((long)sd->m_1BC))
+                    CANNON_SHIP *struckObject = ((CANNON_ENTITY *)m_api->v40(rayResult[0]))->m_ship;
+                    if (struckObject && isEnemy((long)struckObject->m_entityId))
                     {
-                        if (dist2 <= bp->m_24)
+                        if (dist2 <= gunportData->m_targetDistance)
                         {
-                            bp->m_24 = dist2;
-                            bp->aim.x = target->m_140;
-                            float h = target->m_120 * 0.2f;
-                            if (m_354F8)
-                                h += 0.2f;
-                            bp->aim.y = target->m_144 + h;
-                            bp->aim.z = target->m_148;
-                            while (bp->aim.y > 0.0f && !isCanFire(bort, &src, &bp->aim))
-                                bp->aim.y -= 0.02f;
-                            if (bp->aim.y < 0.0f)
-                                bp->aim.y = 0.0f;
+                            gunportData->m_targetDistance = dist2;
+                            gunportData->aim.x = target->m_posX;
+                            float shotLift = target->m_maxY * 0.2f;
+                            if (m_usingKnippels)
+                                shotLift += 0.2f;
+                            gunportData->aim.y = target->m_posY + shotLift;
+                            gunportData->aim.z = target->m_posZ;
+                            while (gunportData->aim.y > 0.0f && !isCanFire(bort, &sourceAnchor, &gunportData->aim))
+                                gunportData->aim.y -= 0.02f;
+                            if (gunportData->aim.y < 0.0f)
+                                gunportData->aim.y = 0.0f;
 
-                            float raw2 = BearingRaw(target->m_140, target->m_148, shooter->m_140, shooter->m_148);
-                            bp->m_10 = NormalizeAngle(raw2 - 3.141592653589793);
-                            for (int gi = 0; gi < m_cannonCount; ++gi)
+                            float bearingLine =
+                                BearingRaw(target->m_posX, target->m_posZ, shooter->m_posX, shooter->m_posZ);
+                            gunportData->m_yaw = NormalizeAngle(bearingLine - 3.141592653589793);
+                            for (int barrelIndex = 0; barrelIndex < m_cannonCount; ++barrelIndex)
                             {
-                                CANNON_GUN *g = &m_guns[gi];
-                                if (g->m_bort == bort)
+                                CANNON_GUN *barrelNode = &m_guns[barrelIndex];
+                                if (barrelNode->m_bort == bort)
                                 {
                                     fired = 1;
-                                    g->m_firing = 1;
-                                    g->m_timer = rand() % m_35528;
+                                    barrelNode->m_firing = 1;
+                                    barrelNode->m_timer = rand() % m_fireDelayMax;
                                 }
                             }
-                            dword msg = m_api->v47(2007, m_ship->m_1BC, 0, g_aLl_0, 5, rec->id);
+                            dword msg = m_api->v47(2007, m_ship->m_entityId, 0, g_strFormatLl_2, 5, record->id);
                             CANNON_ENTITY *plane = (CANNON_ENTITY *)m_api->v40((dword)m_planeId);
                             if (plane)
                                 plane->ProcessMessage((MESSAGE *)msg);
@@ -280,48 +292,48 @@ void CANNON::Fire()
                 CANNON_ENTITY *fortCannon = (CANNON_ENTITY *)m_api->v40((dword)m_fortCannonId);
                 if (fortCannon && isEnemy((long)m_fortId))
                 {
-                    for (int si = 0; si < m_fortShotCount; ++si)
+                    for (int shotSlot = 0; shotSlot < m_fortShotCount; ++shotSlot)
                     {
-                        CANNON_FORT_SHOT *shot = &m_fortShots[si];
+                        CANNON_FORT_SHOT *shot = &m_fortShots[shotSlot];
                         if (shot->health <= 0.0f)
                             continue;
-                        float dx = shot->x - shooter->m_140;
-                        float dz = shot->z - shooter->m_148;
+                        float dx = shot->x - shooter->m_posX;
+                        float dz = shot->z - shooter->m_posZ;
                         float dist2 = dz * dz + dx * dx;
-                        float raw = BearingRaw(shot->x, shot->z, shooter->m_140, shooter->m_148);
-                        float bearing = raw - 3.141592653589793;
-                        float rel = NormalizeAngle(shooter->m_150 - bearing);
-                        int bort = GetBortFromAngle(rel);
+                        float rawBearingAngle = BearingRaw(shot->x, shot->z, shooter->m_posX, shooter->m_posZ);
+                        float bearing = rawBearingAngle - 3.141592653589793;
+                        float aimAngle = NormalizeAngle(shooter->m_yaw - bearing);
+                        int bort = GetBortFromAngle(aimAngle);
                         if (bort < 0)
                             continue;
-                        CANNON_BORT *bp = &m_borts[bort];
-                        if (bp->m_24 < dist2 || bp->m_18 > 0)
+                        CANNON_BORT *gunportData = &m_borts[bort];
+                        if (gunportData->m_targetDistance < dist2 || gunportData->m_reloadTimer > 0)
                             continue;
                         if (GetMaximumDistance(bort) < dist2)
                             continue;
-                        VEC3 src;
-                        src.x = shooter->m_140;
-                        src.y = shooter->m_144;
-                        src.z = shooter->m_148;
-                        if (!isCanFire(bort, &src, (VEC3 *)shot))
+                        VEC3 sourceAnchor;
+                        sourceAnchor.x = shooter->m_posX;
+                        sourceAnchor.y = shooter->m_posY;
+                        sourceAnchor.z = shooter->m_posZ;
+                        if (!isCanFire(bort, &sourceAnchor, (VEC3 *)shot))
                             continue;
-                        bp->m_24 = dist2;
-                        bp->aim.x = shot->x;
-                        bp->aim.y = shot->y + 0.05f;
-                        bp->aim.z = shot->z;
-                        float raw2 = BearingRaw(shot->x, shot->z, shooter->m_140, shooter->m_148);
-                        bp->m_10 = NormalizeAngle(raw2 - 3.141592653589793);
+                        gunportData->m_targetDistance = dist2;
+                        gunportData->aim.x = shot->x;
+                        gunportData->aim.y = shot->y + 0.05f;
+                        gunportData->aim.z = shot->z;
+                        float bearingLine = BearingRaw(shot->x, shot->z, shooter->m_posX, shooter->m_posZ);
+                        gunportData->m_yaw = NormalizeAngle(bearingLine - 3.141592653589793);
                         fired = 1;
-                        for (int gi = 0; gi < m_cannonCount; ++gi)
+                        for (int barrelIndex = 0; barrelIndex < m_cannonCount; ++barrelIndex)
                         {
-                            CANNON_GUN *g = &m_guns[gi];
-                            if (g->m_bort == bort)
+                            CANNON_GUN *barrelNode = &m_guns[barrelIndex];
+                            if (barrelNode->m_bort == bort)
                             {
-                                g->m_firing = 1;
-                                g->m_timer = rand() % m_35528;
+                                barrelNode->m_firing = 1;
+                                barrelNode->m_timer = rand() % m_fireDelayMax;
                             }
                         }
-                        dword msg = m_api->v47(2007, m_ship->m_1BC, 0, g_aLl_1, 5, m_fortCannonId);
+                        dword msg = m_api->v47(2007, m_ship->m_entityId, 0, g_strFormatLl_3, 5, m_fortCannonId);
                         CANNON_ENTITY *plane = (CANNON_ENTITY *)m_api->v40((dword)m_planeId);
                         if (plane)
                             plane->ProcessMessage((MESSAGE *)msg);
@@ -330,91 +342,92 @@ void CANNON::Fire()
             }
         }
 
-        if (m_ship->m_1C4 == 1 && !fired && m_354A0)
+        if (m_ship->m_isPlayer == 1 && !fired && m_manualAim)
         {
-            float raw = BearingRaw(m_matrix[12], m_matrix[14], m_354A4, m_354A8);
-            float bearing = raw - 3.141592653589793;
-            float yaw = NormalizeAngle(camera->m_108 - m_104[1]);
+            float rawBearingAngle = BearingRaw(m_matrix[12], m_matrix[14], m_aimPointX, m_aimPointZ);
+            float bearing = rawBearingAngle - 3.141592653589793;
+            float yaw = NormalizeAngle(camera->m_axisY - m_axes[1]);
             int bort = GetBortFromAngle(yaw);
-            if (m_gunReadyTimer <= 0 && bort >= 0 && m_borts[bort].m_18 > 0 && !m_service3->v13(g_aGnr_1))
+            if (m_gunReadyTimer <= 0 && bort >= 0 && m_borts[bort].m_reloadTimer > 0 && !m_service3->v13(g_strGnr_3))
             {
                 m_gunReadyTimer = 4000;
-                m_service3->v01(g_aGnr_2, 0, 0);
+                m_service3->v01(g_strGnr_4, 0, 0);
             }
             if (bort < 0)
             {
                 CalculateAllSkills();
                 return;
             }
-            CANNON_BORT *bp = &m_borts[bort];
-            if (bp->m_18 > 0 && ammo != 0)
+            CANNON_BORT *gunportData = &m_borts[bort];
+            if (gunportData->m_reloadTimer > 0 && ammo != 0)
             {
                 CalculateAllSkills();
                 return;
             }
             float radius = (float)(sqrt(GetMaximumDistance()) * 0.5);
-            double a = 1.570796326794897 - camera->m_108;
-            bp->aim.x = (float)(cos(a) * radius + m_matrix[12]);
-            bp->aim.y = 0.1f;
-            bp->aim.z = (float)(sin(a) * radius + m_matrix[14]);
-            bp->m_0C = NormalizeAngle(camera->m_104);
-            if (m_354A0)
-                bp->m_10 = NormalizeAngle(raw);
+            double lookAzimuth = 1.570796326794897 - camera->m_axisY;
+            gunportData->aim.x = (float)(cos(lookAzimuth) * radius + m_matrix[12]);
+            gunportData->aim.y = 0.1f;
+            gunportData->aim.z = (float)(sin(lookAzimuth) * radius + m_matrix[14]);
+            gunportData->m_pitch = NormalizeAngle(camera->m_axisX);
+            if (m_manualAim)
+                gunportData->m_yaw = NormalizeAngle(rawBearingAngle);
             else
-                bp->m_10 = NormalizeAngle(camera->m_108);
-            bp->m_14 = NormalizeAngle(camera->m_10C);
-            for (int gi = 0; gi < m_cannonCount; ++gi)
+                gunportData->m_yaw = NormalizeAngle(camera->m_axisY);
+            gunportData->m_roll = NormalizeAngle(camera->m_axisZ);
+            for (int barrelIndex = 0; barrelIndex < m_cannonCount; ++barrelIndex)
             {
-                CANNON_GUN *g = &m_guns[gi];
-                if (g->m_bort == bort)
+                CANNON_GUN *barrelNode = &m_guns[barrelIndex];
+                if (barrelNode->m_bort == bort)
                 {
                     fired = 1;
-                    g->m_firing = 1;
-                    g->m_timer = rand() % m_35528;
+                    barrelNode->m_firing = 1;
+                    barrelNode->m_timer = rand() % m_fireDelayMax;
                 }
             }
-            if (m_35524 >= 0)
+            if (m_aimTargetId >= 0)
             {
-                CANNON_ENTITY *target = (CANNON_ENTITY *)m_api->v40((dword)m_35524);
+                CANNON_ENTITY *target = (CANNON_ENTITY *)m_api->v40((dword)m_aimTargetId);
                 if (target)
                 {
-                    CANNON_SHIP *td = target->m_50;
-                    if (m_teamFlags && td)
-                        m_teamFlags[td->m_1C8] = 2;
-                    int myNation = m_ship->m_1C8;
+                    CANNON_SHIP *targetShipData = target->m_ship;
+                    if (m_teamFlags && targetShipData)
+                        m_teamFlags[targetShipData->m_nation] = 2;
+                    int myNation = m_ship->m_nation;
                     if (myNation != 1)
                     {
-                        int tn = td->m_1C8;
-                        if (tn == myNation)
+                        int targetSide = targetShipData->m_nation;
+                        if (targetSide == myNation)
                         {
-                            int tid = td->m_1BC;
-                            if (!isFriend((long)tid))
+                            int shipIdentifier = targetShipData->m_entityId;
+                            if (!isFriend((long)shipIdentifier))
                             {
                                 char buffer[256];
-                                sprintf(buffer, g_Format, m_world.m_nations[tn].name);
-                                VAPI_EVENT_OF(m_dispatch)(m_dispatch, 0x323, 5, 0, g_aS_1, strlen(buffer) + 1, buffer);
-                                m_ship->m_1C8 = 1;
-                                int shipId = m_ship->m_1BC;
+                                sprintf(buffer, g_strFormatFlagShipStr, m_world.m_nations[targetSide].name);
+                                VAPI_EVENT_OF(m_dispatch)(m_dispatch, 0x323, 5, 0, g_strFormatS_3, strlen(buffer) + 1,
+                                                          buffer);
+                                m_ship->m_nation = 1;
+                                int shipId = m_ship->m_entityId;
                                 if (shipId >= 0)
                                     VAPI_EVENT_OF(m_dispatch2)(m_dispatch2, 0x669, shipId, 0, 0);
-                                for (int m = 1; m < 8; ++m)
+                                for (int allyNumber = 1; allyNumber < 8; ++allyNumber)
                                 {
-                                    CANNON_SHIP *fr = m_ship->m_friends[m];
-                                    if (fr)
+                                    CANNON_SHIP *allyVessel = m_ship->m_friends[allyNumber];
+                                    if (allyVessel)
                                     {
-                                        fr->m_1C8 = 1;
-                                        int fid = fr->m_1BC;
-                                        if (fid >= 0)
-                                            VAPI_EVENT_OF(m_dispatch2)(m_dispatch2, 0x669, fid, 0, 0);
+                                        allyVessel->m_nation = 1;
+                                        int friendlyObjectId = allyVessel->m_entityId;
+                                        if (friendlyObjectId >= 0)
+                                            VAPI_EVENT_OF(m_dispatch2)(m_dispatch2, 0x669, friendlyObjectId, 0, 0);
                                     }
                                 }
-                                int squadId = (int)m_api->v42(g_aSquadControl, 0);
+                                int squadId = (int)m_api->v42(g_strSquadControl, 0);
                                 m_api->v46(14, squadId, 0, 0);
                             }
                         }
                     }
                 }
-                dword msg = m_api->v47(2007, m_ship->m_1BC, 0, g_aLl_2, 5, m_35524);
+                dword msg = m_api->v47(2007, m_ship->m_entityId, 0, g_strFormatLl_4, 5, m_aimTargetId);
                 CANNON_ENTITY *plane = (CANNON_ENTITY *)m_api->v40((dword)m_planeId);
                 if (plane)
                     plane->ProcessMessage((MESSAGE *)msg);
@@ -423,9 +436,9 @@ void CANNON::Fire()
 
         CalculateAllSkills();
     }
-    catch (int e)
+    catch (int exceptionCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&exceptionCode);
         g_log->v01("CANNON::Fire()");
         throw;
     }

@@ -58,11 +58,11 @@ public:
     IDF_CACHE_ENTRY m_cache[32];  // +0x1120 .. +0x2219F
     HANDLE m_hFile;               // +0x221A0
     dword m_currentRecord;        // +0x221A4
-    dword m_221A8;                // +0x221A8
+    dword unk_221A8;              // +0x221A8
     char m_filename[MAX_PATH];    // +0x221AC .. +0x222AF
     dword *m_offsets;             // +0x222B0
     dword *m_keys;                // +0x222B4
-    dword m_222B8;                // +0x222B8
+    dword m_queryRecord;          // +0x222B8
     int m_lastFieldIndex;         // +0x222BC
 };
 
@@ -90,15 +90,15 @@ public:
     int m_shipCount;                     // +0x25AC0
     int m_maxShipClass;                  // +0x25AC4
     byte pad_25AC8[0x5C];                // +0x25AC8 .. +0x25B23
-    int m_25B24;                         // +0x25B24
+    int unk_25B24;                       // +0x25B24
     GAME_CANNON_RECORD m_cannons[32];    // +0x25B28 .. +0x270A7
     int m_cannonCount;                   // +0x270A8
     GAME_NATION_RECORD m_nations[5];     // +0x270AC .. +0x275E7
     int m_nationCount;                   // +0x275E8
     GAME_ISLAND_RECORD m_islands[48];    // +0x275EC .. +0x2AB2B
     int m_islandCount;                   // +0x2AB2C
-    int m_2AB30;                         // +0x2AB30
-    int m_2AB34;                         // +0x2AB34
+    int unk_2AB30;                       // +0x2AB30
+    int unk_2AB34;                       // +0x2AB34
     GAME_OFFICER_RECORD m_officers[16];  // +0x2AB38 .. +0x2BCB7
     int m_officerCount;                  // +0x2BCB8
     GAME_ITEM_RECORD m_items[128];       // +0x2BCBC .. +0x31EBB
@@ -122,9 +122,9 @@ public:
     void Launch(float x, float y, float z, float vx, float vy, float vz);
     RENDER_NODE *Update(dword delta);
 
-    float m_04;           // +0x04
-    float m_08;           // +0x08
-    float m_0C;           // +0x0C
+    float m_posX;         // +0x04
+    float m_posY;         // +0x08
+    float m_posZ;         // +0x0C
     VEC3 m_velocity;      // +0x10 .. +0x1B
     long m_handle;        // +0x1C
     int m_timer;          // +0x20
@@ -143,9 +143,9 @@ class CANNON_SERVICE3
 {
 public:
     virtual ~CANNON_SERVICE3();
-    virtual dword v01(char *name, void *data, dword a);
+    virtual dword v01(char *name, void *data, dword flags);
     virtual void v02();
-    virtual void v03(dword id, dword b);
+    virtual void v03(dword id, dword flags);
     virtual void v04();
     virtual void v05();
     virtual void v06();
@@ -176,28 +176,28 @@ public:
     int GetSkill(int index);
 
     byte pad_000[0x90];         // +0x000 .. +0x08F
-    int *m_90;                  // +0x090
+    int *m_teamFlags;           // +0x090
     byte pad_094[0x18];         // +0x094 .. +0x0AB
-    byte m_AC;                  // +0x0AC
+    byte m_flags;               // +0x0AC
     byte pad_0AD[0x7F];         // +0x0AD .. +0x12B
     CANNON_SHIP *m_friends[8];  // +0x12C .. +0x14B
     byte pad_14C[0x70];         // +0x14C .. +0x1BB
-    int m_1BC;                  // +0x1BC
-    int m_1C0;                  // +0x1C0
-    int m_1C4;                  // +0x1C4
-    int m_1C8;                  // +0x1C8
+    int m_entityId;             // +0x1BC
+    int unk_1C0;                // +0x1C0
+    int m_isPlayer;             // +0x1C4
+    int m_nation;               // +0x1C8
     byte pad_1CC[0x08];         // +0x1CC .. +0x1D3
-    int m_1D4[128];             // +0x1D4 .. +0x3D3
+    int m_specialItems[128];    // +0x1D4 .. +0x3D3
     byte pad_3D4[0x154];        // +0x3D4 .. +0x527
-    int m_528;                  // +0x528
-    int m_52C;                  // +0x52C
-    dword m_530;                // +0x530
+    int m_minCrew;              // +0x528
+    int m_crewCount;            // +0x52C
+    dword unk_530;              // +0x530
     char m_name[0x20];          // +0x534 .. +0x553
-    int m_554;                  // +0x554
+    int m_weaponIndex;          // +0x554
     byte pad_558[0x08];         // +0x558 .. +0x55F
     int m_itemCounts[128];      // +0x560 .. +0x75F
     byte pad_760[0x60];         // +0x760 .. +0x7BF
-    int m_7C0;                  // +0x7C0
+    int m_shipClass;            // +0x7C0
 
     struct BORT_STATE
     {
@@ -221,29 +221,29 @@ public:
     virtual dword Init(void *api);
     virtual dword Execute(dword delta);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
-    virtual dword f5(dword a, dword b, dword c);
+    virtual dword f4(dword, dword);
+    virtual dword f5(dword, dword, dword);
     virtual dword ProcessMessage(MESSAGE *message);
     virtual dword LoadState(dword state);
     virtual dword CreateState(dword state, dword mode);
 
     byte pad_004[0x3C];  // +0x004 .. +0x03F
-    byte m_40;           // +0x040 flags
+    byte m_flags;        // +0x040 flags
     byte pad_041[0x0F];  // +0x041 .. +0x04F
-    CANNON_SHIP *m_50;   // +0x050
+    CANNON_SHIP *m_ship;  // +0x050
     byte pad_054[0xB0];  // +0x054 .. +0x103
-    float m_104;         // +0x104
-    float m_108;         // +0x108
-    float m_10C;         // +0x10C
+    float m_axisX;       // +0x104
+    float m_axisY;       // +0x108
+    float m_axisZ;       // +0x10C
     byte pad_110[0x10];  // +0x110 .. +0x11F
-    float m_120;         // +0x120
+    float m_maxY;        // +0x120
     byte pad_124[0x1C];  // +0x124 .. +0x13F
-    float m_140;         // +0x140
-    float m_144;         // +0x144
-    float m_148;         // +0x148
-    float m_14C;         // +0x14C
-    float m_150;         // +0x150
-    float m_154;         // +0x154
+    float m_posX;        // +0x140
+    float m_posY;        // +0x144
+    float m_posZ;        // +0x148
+    float m_pitch;       // +0x14C
+    float m_yaw;         // +0x150
+    float m_roll;        // +0x154
 };
 
 // One target record (0x108 bytes) in the target table.
@@ -268,9 +268,9 @@ struct CANNON_FORT_SHOT
 // One gun record (0x2C bytes) at CANNON + 0x33E74.
 struct CANNON_GUN
 {
-    VEC3 v1;       // +0x00 .. +0x0B
-    VEC3 v2;       // +0x0C .. +0x17
-    int m_18;      // +0x18
+    VEC3 m_localPosition;  // +0x00 .. +0x0B
+    VEC3 m_localRotation;  // +0x0C .. +0x17
+    int unk_18;            // +0x18
     int m_active;  // +0x1C
     int m_bort;    // +0x20
     int m_timer;   // +0x24
@@ -281,17 +281,17 @@ struct CANNON_GUN
 struct CANNON_BORT
 {
     VEC3 aim;    // +0x00 .. +0x0B
-    float m_0C;  // +0x0C
-    float m_10;  // +0x10
-    float m_14;  // +0x14
-    int m_18;    // +0x18
-    int m_1C;    // +0x1C
-    int m_20;    // +0x20
-    float m_24;  // +0x24
-    int m_28;    // +0x28
-    float m_2C;  // +0x2C
-    float m_30;  // +0x30
-    float m_34;  // +0x34
+    float m_pitch;           // +0x0C
+    float m_yaw;             // +0x10
+    float m_roll;            // +0x14
+    int m_reloadTimer;       // +0x18
+    int m_gunCount;          // +0x1C
+    int unk_20;              // +0x20
+    float m_targetDistance;  // +0x24
+    int m_reloadTime;        // +0x28
+    float m_fireRange;       // +0x2C
+    float m_damage;          // +0x30
+    float m_dispersion;      // +0x34
 };
 
 // Engine descriptor returned by VAPI::v39.
@@ -306,7 +306,7 @@ struct CANNON_ENTITY_DESC
 // Message payloads (message + 0x10 onward).
 struct CANNON_MESSAGE_7EC
 {
-    dword m_10;    // +0x10
+    dword unk_10;  // +0x10
     char text[1];  // +0x14
 };
 
@@ -315,12 +315,12 @@ struct CANNON_MESSAGE_0E
     MESSAGE_HEAD head;  // +0x00 .. +0x0F
     dword pad_10;       // +0x10
     dword pad_14;       // +0x14
-    VEC3 v1;            // +0x18 .. +0x23
+    VEC3 localPosition;  // +0x18 .. +0x23
     dword direction;    // +0x24
-    VEC3 v2;            // +0x28 .. +0x33
-    int wtype;          // +0x34
-    float dispers;      // +0x38
-    float rtime;        // +0x3C
+    VEC3 localRotation;  // +0x28 .. +0x33
+    int weaponType;      // +0x34
+    float dispersion;    // +0x38
+    float reloadTime;    // +0x3C
 };
 
 // Typed cursor over the message payload.
@@ -338,53 +338,53 @@ struct CANNON_HIT_RECORD
 {
     dword m_id;     // +0x00
     void *m_ship;   // +0x04
-    dword m_08;     // +0x08
+    dword unk_08;   // +0x08
     dword m_flags;  // +0x0C
 };
 
 // Payload views relative to MESSAGE::reserved (+0x10).
 struct CANNON_PAYLOAD_7EC
 {
-    dword word0;   // +0x00 (= message +0x10)
+    dword unk_00;  // +0x00 (= message +0x10)
     char text[1];  // +0x04 (= message +0x14)
 };
 
 struct CANNON_PAYLOAD_0E
 {
-    dword word0;      // +0x00 (= message +0x10)
-    dword word1;      // +0x04 (= message +0x14)
-    VEC3 v1;          // +0x08 (= message +0x18)
+    dword unk_00;        // +0x00 (= message +0x10)
+    dword unk_04;        // +0x04 (= message +0x14)
+    VEC3 localPosition;  // +0x08 (= message +0x18)
     dword direction;  // +0x14 (= message +0x24)
-    VEC3 v2;          // +0x18 (= message +0x28)
-    int wtype;        // +0x24 (= message +0x34)
-    float dispers;    // +0x28 (= message +0x38)
-    float rtime;      // +0x2C (= message +0x3C)
+    VEC3 localRotation;  // +0x18 (= message +0x28)
+    int weaponType;      // +0x24 (= message +0x34)
+    float dispersion;    // +0x28 (= message +0x38)
+    float reloadTime;    // +0x2C (= message +0x3C)
 };
 
 struct CANNON_PAYLOAD_15
 {
-    dword word0;  // +0x00 (= message +0x10)
-    dword word1;  // +0x04 (= message +0x14)
-    dword word2;  // +0x08 (= message +0x18)
+    dword unk_00;  // +0x00 (= message +0x10)
+    dword unk_04;  // +0x04 (= message +0x14)
+    dword unk_08;  // +0x08 (= message +0x18)
 };
 
 struct CANNON_PAYLOAD_203
 {
-    dword word0;  // +0x00 (= message +0x10)
+    dword unk_00;  // +0x00 (= message +0x10)
 };
 
 struct CANNON_MESSAGE_15
 {
     MESSAGE_HEAD head;  // +0x00 .. +0x0F
-    dword m_10;         // +0x10
-    dword m_14;         // +0x14
-    dword m_18;         // +0x18
+    dword unk_10;       // +0x10
+    dword unk_14;       // +0x14
+    dword unk_18;       // +0x18
 };
 
 struct CANNON_MESSAGE_203
 {
     MESSAGE_HEAD head;  // +0x00 .. +0x0F
-    dword m_10;         // +0x10
+    dword unk_10;       // +0x10
 };
 
 struct CANNON_WEAPON_TYPE
@@ -405,25 +405,25 @@ public:
 
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
+    virtual dword f4(dword, dword);
     virtual dword ProcessMessage(MESSAGE *message);
     virtual dword SetValue(dword index, float value);
-    virtual dword Set6(float v0, float v1, float v2, float v3, float v4, float v5);
+    virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
 
     dword m_id;          // +0x004
-    dword m_08;          // +0x008
+    dword unk_08;        // +0x008
     dword m_flags;       // +0x00C
     long m_handle;       // +0x010
     byte pad_014[0x04];  // +0x014 .. +0x017
-    dword m_18;          // +0x018
+    dword unk_18;        // +0x018
     byte pad_01C[0x18];  // +0x01C .. +0x033
-    dword m_34;          // +0x034
+    dword unk_34;        // +0x034
     byte pad_038[0x18];  // +0x038 .. +0x04F
-    CANNON_SHIP *m_50;   // +0x050
+    CANNON_SHIP *m_shipData;  // +0x050
     byte pad_054[0x30];  // +0x054 .. +0x083
     float m_matrix[16];  // +0x084 .. +0x0C3
     byte pad_0C4[0x40];  // +0x0C4 .. +0x103
-    float m_104[3];      // +0x104 .. +0x10F
+    float m_axes[3];     // +0x104 .. +0x10F
     byte pad_110[0x30];  // +0x110 .. +0x13F
     float m_value[6];    // +0x140 .. +0x157
 };
@@ -445,21 +445,22 @@ public:
     float CalculateAngle(int bort, float angle);
     BOOL CheckAngleX(long bort, float angle);
     int GetFirstCannonIdxFromBort(long bort);
-    void FireSingleCannon(long idx);
+    void FireSingleCannon(long gunIndex);
     int AcceptStateChanges();
     void LoadWeaponTypes();
-    dword AddCannon(VEC3 v1, VEC3 v2, long direction, long wtype, float dispers, float rtime);
+    dword AddCannon(VEC3 localPosition, VEC3 localRotation, long direction, long weaponType, float dispersion,
+                    float reloadTime);
     int Add_Object(long id);
     int Del_Object(long id);
     void UnloadCannons();
-    int LoadCannon(long idx);
+    int LoadCannon(long gunIndex);
     int isFriend(long id);
     int isEnemy(long id);
     static int __stdcall GetBortFromAngle(float angle);
     static int __stdcall GetBortFromAngleForShip(float angle);
     double GetMaximumDistance();
     double GetMaximumDistance(long bort);
-    BOOL isCanFire(long bort, VEC3 *v_src, VEC3 *v_dst);
+    BOOL isCanFire(long bort, VEC3 *source, VEC3 *destination);
     void CalculateAllSkills();
     void Fire();
     void AddLight(float x, float y, float z, float vx, float vy, float vz, float angle);
@@ -476,46 +477,46 @@ public:
     CANNON_SHIP *m_flagship;               // +0x33ABC
     char m_message[0x100];                 // +0x33AC0 .. +0x33BBF
     int m_messageTimer;                    // +0x33BC0
-    int m_33BC4;                           // +0x33BC4
-    int m_33BC8;                           // +0x33BC8
+    int m_service3Handle;                  // +0x33BC4
+    int unk_33BC8;                         // +0x33BC8
     int m_fortId;                          // +0x33BCC
     CANNON_WEAPON_TYPE m_weaponTypes[32];  // +0x33BD0 .. +0x33D4F
     CANNON_BORT m_borts[5];                // +0x33D50 .. +0x33E67
-    int m_33E68;                           // +0x33E68
-    int m_33E6C;                           // +0x33E6C
-    int m_33E70;                           // +0x33E70
+    int m_bortsLoaded;                     // +0x33E68
+    int m_initialReloadPending;            // +0x33E6C
+    int m_ready;                           // +0x33E70
     CANNON_GUN m_guns[128];                // +0x33E74 .. +0x35473
     CANNON_FORT_SHOT *m_fortShots;         // +0x35474
     int m_fortShotCount;                   // +0x35478
     int m_cannonCount;                     // +0x3547C
     char m_lastShipName[0x20];             // +0x35480 .. +0x3549F
-    int m_354A0;                           // +0x354A0
-    float m_354A4;                         // +0x354A4
-    float m_354A8;                         // +0x354A8
-    int m_354AC;                           // +0x354AC
+    int m_manualAim;                       // +0x354A0
+    float m_aimPointX;                     // +0x354A4
+    float m_aimPointZ;                     // +0x354A8
+    int m_preserveReload;                  // +0x354AC
     byte pad_354B0[0x38];                  // +0x354B0 .. +0x354E7
     float m_fireRangeMod;                  // +0x354E8
     byte pad_354EC[0x0C];                  // +0x354EC .. +0x354F7
-    int m_354F8;                           // +0x354F8
+    int m_usingKnippels;                   // +0x354F8
     int m_planeId;                         // +0x354FC
     int m_cameraId;                        // +0x35500
     int m_targetId;                        // +0x35504
     int m_navigatorId;                     // +0x35508
     int m_fortCannonId;                    // +0x3550C
     byte pad_35510[0x08];                  // +0x35510 .. +0x35517
-    int m_35518;                           // +0x35518
+    int m_autoFireTimer;                   // +0x35518
     int m_gunReadyTimer;                   // +0x3551C
     int *m_teamFlags;                      // +0x35520
-    int m_35524;                           // +0x35524
-    int m_35528;                           // +0x35528
-    float m_3552C;                         // +0x3552C
-    float m_35530;                         // +0x35530
-    int m_35534;                           // +0x35534
-    int m_35538;                           // +0x35538
-    int m_3553C;                           // +0x3553C
-    int m_35540;                           // +0x35540
-    int m_35544;                           // +0x35544
-    int m_35548;                           // +0x35548
+    int m_aimTargetId;                     // +0x35524
+    int m_fireDelayMax;                    // +0x35528
+    float m_accuracyFactor;                // +0x3552C
+    float m_reloadReduction;               // +0x35530
+    int m_coordinationUpgrade;             // +0x35534
+    int m_accuracyUpgrade;                 // +0x35538
+    int m_reloadUpgrade;                   // +0x3553C
+    int m_reloadMin;                       // +0x35540
+    int m_coordinationMin;                 // +0x35544
+    int m_coordinationMax;                 // +0x35548
     CANNON_TARGET_RECORD m_targets[256];   // +0x3554C .. +0x45D4B
     int m_targetCount;                     // +0x45D4C
     byte pad_45D50[0x14];                  // +0x45D50 .. +0x45D63

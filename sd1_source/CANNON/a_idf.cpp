@@ -6,11 +6,11 @@
 #include "CANNON.h"
 
 // Key table lookup (96 entries of 0x14 bytes at +0x104).
-dword KEY_TABLE::Find(dword a, dword b)
+dword KEY_TABLE::Find(dword type, dword code)
 {
     for (int i = 0; i < 96; ++i)
     {
-        if (m_entries[i].unk_00 == a && (m_entries[i].key == b || m_entries[i].desc == b))
+        if (m_entries[i].unk_00 == type && (m_entries[i].key == code || m_entries[i].desc == code))
             return (dword)i;
     }
     return (dword)-1;
@@ -46,13 +46,14 @@ CANNON_IDF::~CANNON_IDF()
 
 int CANNON_IDF::Open(const char *filename)
 {
-    HANDLE h = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
-    m_hFile = h;
-    if (h == INVALID_HANDLE_VALUE)
+    HANDLE fileHandle =
+        CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
+    m_hFile = fileHandle;
+    if (fileHandle == INVALID_HANDLE_VALUE)
         return 0;
-    if (!h)
+    if (!fileHandle)
         return 0;
-    SetFilePointer(h, 0, 0, FILE_BEGIN);
+    SetFilePointer(fileHandle, 0, 0, FILE_BEGIN);
     DWORD bytesRead;
     if (!ReadFile(m_hFile, &m_header0, 12, &bytesRead, 0))
         return 0;
@@ -93,14 +94,14 @@ int CANNON_IDF::LoadIndex()
     if (!m_keys)
         return 0;
     SetFilePointer(m_hFile, 12, 0, FILE_BEGIN);
-    LONG offset = 12;
+    LONG fileOffset = 12;
     for (int i = 0; i < m_recordCount; ++i)
     {
-        m_offsets[i] = (dword)offset;
+        m_offsets[i] = (dword)fileOffset;
         LoadRecord(i);
         m_keys[i] = m_fields[0].unk_00;
-        offset += 132 * m_fieldCount + 4;
-        SetFilePointer(m_hFile, offset, 0, FILE_BEGIN);
+        fileOffset += 132 * m_fieldCount + 4;
+        SetFilePointer(m_hFile, fileOffset, 0, FILE_BEGIN);
     }
     return 1;
 }
@@ -149,15 +150,15 @@ int CANNON_IDF::LoadRecord(int index)
 
 int CANNON_IDF::FindRecord(const char *field, const char *value)
 {
-    m_222B8 = 0;
+    m_queryRecord = 0;
     for (dword i = 0; i < (dword)m_recordCount; ++i)
     {
         LoadRecord((int)i);
-        for (dword f = 0; f < m_fieldCount; ++f)
+        for (dword fieldIndex = 0; fieldIndex < m_fieldCount; ++fieldIndex)
         {
-            if (!_strcmpi(field, m_fields[f].name) && !_strcmpi(m_fields[f].value, value))
+            if (!_strcmpi(field, m_fields[fieldIndex].name) && !_strcmpi(m_fields[fieldIndex].value, value))
             {
-                m_222B8 = i;
+                m_queryRecord = i;
                 return (int)i;
             }
         }
@@ -216,11 +217,11 @@ void CANNON_LIGHT::Launch(float x, float y, float z, float vx, float vy, float v
         m_velocity.y = vy * 0.001f;
         node->m_30 = 0.1f;
         node->m_34 = 2.0f;
-        VEC3 pos;
-        pos.x = x;
-        pos.y = y;
-        pos.z = z;
-        node->pos = pos;
+        VEC3 position;
+        position.x = x;
+        position.y = y;
+        position.z = z;
+        node->pos = position;
         m_velocity.z = vz * 0.001f;
     }
     m_timer = 500;
@@ -241,14 +242,14 @@ RENDER_NODE *CANNON_LIGHT::Update(dword delta)
     RENDER_NODE *node = m_node;
     if (node)
     {
-        VEC3 vel = m_velocity;
+        VEC3 velocity = m_velocity;
         float step = (float)delta;
-        vel.x = vel.x * step;
-        vel.y = vel.y * step;
-        vel.z = vel.z * step;
-        node->pos.x = node->pos.x + vel.x;
-        node->pos.y = node->pos.y + vel.y;
-        node->pos.z = node->pos.z + vel.z;
+        velocity.x = velocity.x * step;
+        velocity.y = velocity.y * step;
+        velocity.z = velocity.z * step;
+        node->pos.x = node->pos.x + velocity.x;
+        node->pos.y = node->pos.y + velocity.y;
+        node->pos.z = node->pos.z + velocity.z;
         node->m_30 = (float)timer * 0.00020000000949949026f;
     }
     return node;
@@ -259,8 +260,8 @@ int CANNON_SHIP::AddItem(int index, int amount)
     if (index < 0 || index >= 128)
         return 0;
     m_itemCounts[index] += amount;
-    if (m_1D4[index] < 0)
-        m_1D4[index] = 0;
+    if (m_specialItems[index] < 0)
+        m_specialItems[index] = 0;
     return amount;
 }
 
@@ -358,9 +359,9 @@ int CANNON_SHIP::GetSkill(int index)
 CANNON_BASE::CANNON_BASE()
 {
     memset(m_matrix, 0, sizeof(m_matrix));
-    memset(m_104, 0, sizeof(m_104));
+    memset(m_axes, 0, sizeof(m_axes));
     memset(m_value, 0, sizeof(m_value));
-    m_18 = 1;
+    unk_18 = 1;
     m_handle = -1;
 }
 
@@ -375,7 +376,7 @@ dword CANNON_BASE::Realize(dword delta)
     return 0;
 }
 
-dword CANNON_BASE::f4(dword a, dword b)
+dword CANNON_BASE::f4(dword, dword)
 {
     return 1;
 }
@@ -391,13 +392,13 @@ dword CANNON_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword CANNON_BASE::Set6(float v0, float v1, float v2, float v3, float v4, float v5)
+dword CANNON_BASE::SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5)
 {
-    m_value[0] = v0;
-    m_value[1] = v1;
-    m_value[2] = v2;
-    m_value[3] = v3;
-    m_value[4] = v4;
-    m_value[5] = v5;
+    m_value[0] = value0;
+    m_value[1] = value1;
+    m_value[2] = value2;
+    m_value[3] = value3;
+    m_value[4] = value4;
+    m_value[5] = value5;
     return 1;
 }

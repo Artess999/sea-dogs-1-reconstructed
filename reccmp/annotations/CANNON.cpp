@@ -16,7 +16,7 @@
 // FUNCTION: CANNON 0x100010b0 SYMBOL
 // ?Init@CANNON_BASE@@UAEKPAX@Z
 // FUNCTION: CANNON 0x100010c0 SYMBOL
-// ?Set6@CANNON_BASE@@UAEKMMMMMM@Z
+// ?SetAllValues@CANNON_BASE@@UAEKMMMMMM@Z
 // FUNCTION: CANNON 0x10001110 SYMBOL
 // ?SetValue@CANNON_BASE@@UAEKKM@Z
 // FUNCTION: CANNON 0x10001130 SYMBOL
@@ -145,421 +145,421 @@
 // GLOBAL: CANNON 0x10013040
 char g_cannonballs[4][32];
 // GLOBAL: CANNON 0x100130c0
-char g_aN[2];
+char g_strDefaultShipName[2];
 // GLOBAL: CANNON 0x100130c4
-char g_aReloadspeed[12];
+char g_strReloadspeed[12];
 // GLOBAL: CANNON 0x100130d0
-char g_aAccuracy[9];
+char g_strAccuracy[9];
 // GLOBAL: CANNON 0x100130dc
-char g_aCoordination[13];
+char g_strCoordination[13];
 // GLOBAL: CANNON 0x100130ec
-char g_aTarget[7];
+char g_strTarget[7];
 // GLOBAL: CANNON 0x100130f4
-char g_aCameraFollow[14];
+char g_strCameraFollow[14];
 // GLOBAL: CANNON 0x10013104
-char g_aPlane[6];
+char g_strPlane[6];
 // GLOBAL: CANNON 0x1001310c
-char g_aNavigator[10];
+char g_strNavigator[10];
 // GLOBAL: CANNON 0x10013118
-char g_aFortCannon[12];
+char g_strFortCannon[12];
 // GLOBAL: CANNON 0x10013124
-char g_aFort[5];
+char g_strFort[5];
 // GLOBAL: CANNON 0x1001312c
-char g_l_a[2];
+char g_strFormatL[2];
 // GLOBAL: CANNON 0x10013130
-char g_l_b[2];
+char g_strFormatL_2[2];
 // GLOBAL: CANNON 0x10013134
-char g_aLl[3];
+char g_strFormatLl[3];
 // GLOBAL: CANNON 0x10013138
-char g_aGunreadyleft[13];
+char g_strGunReadyLeft[13];
 // GLOBAL: CANNON 0x10013148
-char g_aGunreadyright[14];
+char g_strGunReadyRight[14];
 // GLOBAL: CANNON 0x10013158
-char g_aS[2];
+char g_strFormatS[2];
 // GLOBAL: CANNON 0x1001315c
-char g_aS_0[2];
+char g_strFormatS_2[2];
 // GLOBAL: CANNON 0x10013160
-char g_aBallistic[10];
+char g_strBallistic[10];
 // GLOBAL: CANNON 0x1001316c
-char g_aLFffFfFf[12];
+char g_strFormatLFffFfFf[12];
 // GLOBAL: CANNON 0x10013178
-char g_aCanclouds[10];
+char g_strCanclouds[10];
 // GLOBAL: CANNON 0x10013184
-char g_aFfffff[7];
+char g_strFormatFfffff[7];
 // GLOBAL: CANNON 0x1001318c
-char g_aSfire[6];
+char g_strSfire[6];
 // GLOBAL: CANNON 0x10013194
-char g_aFf[3];
+char g_strFormatFf[3];
 // GLOBAL: CANNON 0x10013198
-char g_FileName[26];
+char g_strResourceWorldsGoodsIdf[26];
 // GLOBAL: CANNON 0x100131b4
-char g_String1[5];
+char g_strName[5];
 // GLOBAL: CANNON 0x100131bc
-char g_aFirerangeModif[22];
+char g_strFirerangeModificator[22];
 // GLOBAL: CANNON 0x100131d4
-char g_f_a[2];
+char g_strFormatF[2];
 // GLOBAL: CANNON 0x100131d8
-char g_l_c[2];
+char g_strFormatL_3[2];
 // GLOBAL: CANNON 0x100131dc
-char g_f_b[2];
+char g_strFormatF_2[2];
 // GLOBAL: CANNON 0x100131e0
-char g_aResourceWorlds_0[28];
+char g_strResourceWorldsCannonsIdf[28];
 // GLOBAL: CANNON 0x100131fc
-char g_aReloadtime[11];
+char g_strReloadtime[11];
 // GLOBAL: CANNON 0x10013208
-char g_aFirerange[10];
+char g_strFirerange[10];
 // GLOBAL: CANNON 0x10013214
-char g_aDamage[7];
+char g_strDamage[7];
 // GLOBAL: CANNON 0x1001321c
-char g_String2[9];
+char g_strKnippels[9];
 // GLOBAL: CANNON 0x10013228
-char g_s10013228[2];
+char g_strFormatL_4[2];
 // GLOBAL: CANNON 0x1001322c
-char g_aGnr[4];
+char g_strGnr[4];
 // GLOBAL: CANNON 0x10013230
-char g_aGnr_0[4];
+char g_strGnr_2[4];
 // GLOBAL: CANNON 0x10013234
-char g_aModel[6];
+char g_strModel[6];
 // GLOBAL: CANNON 0x1001323c
-char g_aFort_0[5];
+char g_strFort_2[5];
 // GLOBAL: CANNON 0x10013244
-char g_aIsland[7];
+char g_strIsland[7];
 // GLOBAL: CANNON 0x1001324c
-char g_aLl_0[3];
+char g_strFormatLl_2[3];
 // GLOBAL: CANNON 0x10013250
-char g_aLl_1[3];
+char g_strFormatLl_3[3];
 // GLOBAL: CANNON 0x10013254
-char g_aGnr_1[4];
+char g_strGnr_3[4];
 // GLOBAL: CANNON 0x10013258
-char g_aGnr_2[4];
+char g_strGnr_4[4];
 // GLOBAL: CANNON 0x1001325c
-char g_Format[12];
+char g_strFormatFlagShipStr[12];
 // GLOBAL: CANNON 0x10013268
-char g_aS_1[2];
+char g_strFormatS_3[2];
 // GLOBAL: CANNON 0x1001326c
-char g_aSquadControl[14];
+char g_strSquadControl[14];
 // GLOBAL: CANNON 0x1001327c
-char g_aLl_2[3];
+char g_strFormatLl_4[3];
 // GLOBAL: CANNON 0x1001329c
-char g_controlsIni[26];
+char g_strControlsIni[26];
 // GLOBAL: CANNON 0x100132b8
-char g_controlFmt[10];
+char g_strFormatControlInt[10];
 // GLOBAL: CANNON 0x100132c4
-char g_aControls[9];
+char g_strControls[9];
 // GLOBAL: CANNON 0x100132d0
-char g_aDDDDD_0[15];
+char g_strFormatInt5[15];
 // GLOBAL: CANNON 0x10013310
-char g_aJanuary[8];
+char g_strJanuary[8];
 // GLOBAL: CANNON 0x10013318
-char g_aFebruary[9];
+char g_strFebruary[9];
 // GLOBAL: CANNON 0x10013324
-char g_aMarch[6];
+char g_strMarch[6];
 // GLOBAL: CANNON 0x1001332c
-char g_aApril[6];
+char g_strApril[6];
 // GLOBAL: CANNON 0x10013334
-char g_aMay[4];
+char g_strMay[4];
 // GLOBAL: CANNON 0x10013338
-char g_aJune[5];
+char g_strJune[5];
 // GLOBAL: CANNON 0x10013340
-char g_aJuly[5];
+char g_strJuly[5];
 // GLOBAL: CANNON 0x10013348
-char g_aAugust[7];
+char g_strAugust[7];
 // GLOBAL: CANNON 0x10013350
-char g_aSeptember[10];
+char g_strSeptember[10];
 // GLOBAL: CANNON 0x1001335c
-char g_aOctober[8];
+char g_strOctober[8];
 // GLOBAL: CANNON 0x10013364
-char g_aNovember[9];
+char g_strNovember[9];
 // GLOBAL: CANNON 0x10013370
-char g_aDecember[9];
+char g_strDecember[9];
 // GLOBAL: CANNON 0x1001337c
-char g_aSDDDD[17];
+char g_strFormatDate[17];
 // GLOBAL: CANNON 0x10013390
-char g_aResourceWorlds_1[26];
+char g_strResourceWorldsShipsIdf[26];
 // GLOBAL: CANNON 0x100133ac
-char g_aClass[6];
+char g_strClass[6];
 // GLOBAL: CANNON 0x100133b4
-char g_aD[3];
+char g_strFormatInt[3];
 // GLOBAL: CANNON 0x100133b8
-char g_aClass_0[6];
+char g_strClass_2[6];
 // GLOBAL: CANNON 0x100133c0
-char g_aD_0[3];
+char g_strFormatInt_2[3];
 // GLOBAL: CANNON 0x100133c4
-char g_aName_0[5];
+char g_strName_2[5];
 // GLOBAL: CANNON 0x100133cc
-char g_aType[5];
+char g_strType[5];
 // GLOBAL: CANNON 0x100133d4
-char g_aD_1[3];
+char g_strFormatInt_3[3];
 // GLOBAL: CANNON 0x100133d8
-char g_aCapacity[9];
+char g_strCapacity[9];
 // GLOBAL: CANNON 0x100133e4
-char g_aD_2[3];
+char g_strFormatInt_4[3];
 // GLOBAL: CANNON 0x100133e8
-char g_aMaxcrew[8];
+char g_strMaxcrew[8];
 // GLOBAL: CANNON 0x100133f0
-char g_aD_3[3];
+char g_strFormatInt_5[3];
 // GLOBAL: CANNON 0x100133f4
-char g_aMincrew[8];
+char g_strMincrew[8];
 // GLOBAL: CANNON 0x100133fc
-char g_aD_4[3];
+char g_strFormatInt_6[3];
 // GLOBAL: CANNON 0x10013400
-char g_aLength[7];
+char g_strLength[7];
 // GLOBAL: CANNON 0x10013408
-char g_s10013408[3];
+char g_strFormatFloat[3];
 // GLOBAL: CANNON 0x1001340c
-char g_aSpeedrate[10];
+char g_strSpeedrate[10];
 // GLOBAL: CANNON 0x10013418
-char g_s10013418[3];
+char g_strFormatFloat_2[3];
 // GLOBAL: CANNON 0x1001341c
-char g_aTurnrate[9];
+char g_strTurnrate[9];
 // GLOBAL: CANNON 0x10013428
-char g_aD_5[3];
+char g_strFormatInt_7[3];
 // GLOBAL: CANNON 0x1001342c
-char g_aHitpoint[9];
+char g_strHitpoint[9];
 // GLOBAL: CANNON 0x10013438
-char g_aDD[6];
+char g_strFormatInt2[6];
 // GLOBAL: CANNON 0x10013440
-char g_aDraft[6];
+char g_strDraft[6];
 // GLOBAL: CANNON 0x10013448
-char g_aD_6[3];
+char g_strFormatInt_8[3];
 // GLOBAL: CANNON 0x1001344c
-char g_aDamagemin[10];
+char g_strDamagemin[10];
 // GLOBAL: CANNON 0x10013458
-char g_aDDD[9];
+char g_strFormatInt3[9];
 // GLOBAL: CANNON 0x10013464
-char g_aCannonback[11];
+char g_strCannonback[11];
 // GLOBAL: CANNON 0x10013470
-char g_aD_7[3];
+char g_strFormatInt_9[3];
 // GLOBAL: CANNON 0x10013474
-char g_aCannonforward[14];
+char g_strCannonforward[14];
 // GLOBAL: CANNON 0x10013484
-char g_aD_8[3];
+char g_strFormatInt_10[3];
 // GLOBAL: CANNON 0x10013488
-char g_aCannonstotal[13];
+char g_strCannonstotal[13];
 // GLOBAL: CANNON 0x10013498
-char g_aD_9[3];
+char g_strFormatInt_11[3];
 // GLOBAL: CANNON 0x1001349c
-char g_aBuyprice[9];
+char g_strBuyprice[9];
 // GLOBAL: CANNON 0x100134a8
-char g_aD_10[3];
+char g_strFormatInt_12[3];
 // GLOBAL: CANNON 0x100134ac
-char g_aSellprice[10];
+char g_strSellprice[10];
 // GLOBAL: CANNON 0x100134b8
-char g_aD_11[3];
+char g_strFormatInt_13[3];
 // GLOBAL: CANNON 0x100134bc
-char g_aWeaponType[12];
+char g_strWeaponType[12];
 // GLOBAL: CANNON 0x100134c8
-char g_aDDD_0[9];
+char g_strFormatInt3_2[9];
 // GLOBAL: CANNON 0x100134d4
-char g_aDeckcannons[12];
+char g_strDeckcannons[12];
 // GLOBAL: CANNON 0x100134e0
-char g_aFilename[9];
+char g_strFilename[9];
 // GLOBAL: CANNON 0x100134ec
-char g_aResourceWorlds_2[28];
+char g_strResourceWorldsCannonsIdf_2[28];
 // GLOBAL: CANNON 0x10013508
-char g_aName_1[5];
+char g_strName_3[5];
 // GLOBAL: CANNON 0x10013510
-char g_aFilename_0[9];
+char g_strFilename_2[9];
 // GLOBAL: CANNON 0x1001351c
-char g_aD_12[3];
+char g_strFormatInt_14[3];
 // GLOBAL: CANNON 0x10013520
-char g_aFirerange_0[10];
+char g_strFirerange_2[10];
 // GLOBAL: CANNON 0x1001352c
-char g_s1001352C[3];
+char g_strFormatFloat_3[3];
 // GLOBAL: CANNON 0x10013530
-char g_aDamage_0[7];
+char g_strDamage_2[7];
 // GLOBAL: CANNON 0x10013538
-char g_aD_13[3];
+char g_strFormatInt_15[3];
 // GLOBAL: CANNON 0x1001353c
-char g_aReloadtime_0[11];
+char g_strReloadtime_2[11];
 // GLOBAL: CANNON 0x10013548
-char g_aD_14[3];
+char g_strFormatInt_16[3];
 // GLOBAL: CANNON 0x1001354c
-char g_aWeight[7];
+char g_strWeight[7];
 // GLOBAL: CANNON 0x10013554
-char g_aD_15[3];
+char g_strFormatInt_17[3];
 // GLOBAL: CANNON 0x10013558
-char g_aPrice[6];
+char g_strPrice[6];
 // GLOBAL: CANNON 0x10013560
-char g_aDDDDD[15];
+char g_strFormatInt5_2[15];
 // GLOBAL: CANNON 0x10013570
-char g_aParams[7];
+char g_strParams[7];
 // GLOBAL: CANNON 0x10013578
-char g_aFilename_1[9];
+char g_strFilename_3[9];
 // GLOBAL: CANNON 0x10013584
-char g_aResourceWorlds_8[27];
+char g_strResourceWorldsShellsIdf[27];
 // GLOBAL: CANNON 0x100135a0
-char g_aShelltypes[11];
+char g_strShelltypes[11];
 // GLOBAL: CANNON 0x100135ac
-char g_aD_27[3];
+char g_strFormatInt_18[3];
 // GLOBAL: CANNON 0x100135b0
-char g_aClass_3[6];
+char g_strClass_3[6];
 // GLOBAL: CANNON 0x100135b8
-char g_aShellD[8];
+char g_strFormatShellInt[8];
 // GLOBAL: CANNON 0x100135c0
-char g_aD_28[3];
+char g_strFormatInt_19[3];
 // GLOBAL: CANNON 0x100135c4
-char g_aHull[5];
+char g_strHull[5];
 // GLOBAL: CANNON 0x100135cc
-char g_aD_29[3];
+char g_strFormatInt_20[3];
 // GLOBAL: CANNON 0x100135d0
-char g_aRigging[8];
+char g_strRigging[8];
 // GLOBAL: CANNON 0x100135d8
-char g_aD_30[3];
+char g_strFormatInt_21[3];
 // GLOBAL: CANNON 0x100135dc
-char g_aCrew[5];
+char g_strCrew[5];
 // GLOBAL: CANNON 0x100135e4
-char g_aD_31[3];
+char g_strFormatInt_22[3];
 // GLOBAL: CANNON 0x100135e8
-char g_aWeight_0[7];
+char g_strWeight_2[7];
 // GLOBAL: CANNON 0x100135f0
-char g_aD_32[3];
+char g_strFormatInt_23[3];
 // GLOBAL: CANNON 0x100135f4
-char g_aBuy[4];
+char g_strBuy[4];
 // GLOBAL: CANNON 0x100135f8
-char g_aD_33[3];
+char g_strFormatInt_24[3];
 // GLOBAL: CANNON 0x100135fc
-char g_aSell[5];
+char g_strSell[5];
 // GLOBAL: CANNON 0x10013604
-char g_aD_34[3];
+char g_strFormatInt_25[3];
 // GLOBAL: CANNON 0x10013608
-char g_aRangeadjust[12];
+char g_strRangeadjust[12];
 // GLOBAL: CANNON 0x10013614
-char g_aFilename_6[9];
+char g_strFilename_4[9];
 // GLOBAL: CANNON 0x10013620
-char g_aResourceWorlds_3[28];
+char g_strResourceWorldsNationsIdf[28];
 // GLOBAL: CANNON 0x1001363c
-char g_aName_2[5];
+char g_strName_4[5];
 // GLOBAL: CANNON 0x10013644
-char g_aFilename_2[9];
+char g_strFilename_5[9];
 // GLOBAL: CANNON 0x10013650
-char g_aText[5];
+char g_strText[5];
 // GLOBAL: CANNON 0x10013658
-char g_aMusic[6];
+char g_strMusic[6];
 // GLOBAL: CANNON 0x10013660
-char g_aResourceWorlds_9[25];
+char g_strResourceWorldsCrewIdf[25];
 // GLOBAL: CANNON 0x1001367c
-char g_aCrewtypes[10];
+char g_strCrewtypes[10];
 // GLOBAL: CANNON 0x10013688
-char g_aD_35[3];
+char g_strFormatInt_26[3];
 // GLOBAL: CANNON 0x1001368c
-char g_aClass_4[6];
+char g_strClass_4[6];
 // GLOBAL: CANNON 0x10013694
-char g_aCrewD[7];
+char g_strFormatCrewInt[7];
 // GLOBAL: CANNON 0x1001369c
-char g_aD_36[3];
+char g_strFormatInt_27[3];
 // GLOBAL: CANNON 0x100136a0
-char g_aBuy_0[4];
+char g_strBuy_2[4];
 // GLOBAL: CANNON 0x100136a4
-char g_aResourceWorlds_4[28];
+char g_strResourceWorldsOfficerIdf[28];
 // GLOBAL: CANNON 0x100136c0
-char g_aName_3[5];
+char g_strName_5[5];
 // GLOBAL: CANNON 0x100136c8
-char g_aD_16[3];
+char g_strFormatInt_28[3];
 // GLOBAL: CANNON 0x100136cc
-char g_aClass_1[6];
+char g_strClass_5[6];
 // GLOBAL: CANNON 0x100136d4
-char g_aD_17[3];
+char g_strFormatInt_29[3];
 // GLOBAL: CANNON 0x100136d8
-char g_aShipclass[10];
+char g_strShipclass[10];
 // GLOBAL: CANNON 0x100136e4
-char g_aD_18[3];
+char g_strFormatInt_30[3];
 // GLOBAL: CANNON 0x100136e8
-char g_aGradation[10];
+char g_strGradation[10];
 // GLOBAL: CANNON 0x100136f4
-char g_aD_19[3];
+char g_strFormatInt_31[3];
 // GLOBAL: CANNON 0x100136f8
-char g_aMin[4];
+char g_strMin[4];
 // GLOBAL: CANNON 0x100136fc
-char g_aD_25[3];
+char g_strFormatInt_32[3];
 // GLOBAL: CANNON 0x10013700
-char g_aMax[4];
+char g_strMax[4];
 // GLOBAL: CANNON 0x10013704
-char g_aD_26[3];
+char g_strFormatInt_33[3];
 // GLOBAL: CANNON 0x10013708
-char g_aSalary[7];
+char g_strSalary[7];
 // GLOBAL: CANNON 0x10013710
-char g_aText_0[5];
+char g_strText_2[5];
 // GLOBAL: CANNON 0x10013718
-char g_aNoExitsText[14];
+char g_strNoExitsText[14];
 // GLOBAL: CANNON 0x10013728
-char g_aS_2[3];
+char g_strFormatStr[3];
 // GLOBAL: CANNON 0x1001372c
-char g_aFilename_3[9];
+char g_strFilename_6[9];
 // GLOBAL: CANNON 0x10013738
-char g_a0[2];
+char g_strDefaultValue[2];
 // GLOBAL: CANNON 0x1001373c
-char g_aResourceWorlds_5[26];
+char g_strResourceWorldsItemsIdf[26];
 // GLOBAL: CANNON 0x10013758
-char g_aName_4[5];
+char g_strName_6[5];
 // GLOBAL: CANNON 0x10013760
-char g_aFilename_4[9];
+char g_strFilename_7[9];
 // GLOBAL: CANNON 0x1001376c
-char g_aS_3[3];
+char g_strFormatStr_2[3];
 // GLOBAL: CANNON 0x10013770
-char g_aDescription[12];
+char g_strDescription[12];
 // GLOBAL: CANNON 0x1001377c
-char g_aS_4[3];
+char g_strFormatStr_3[3];
 // GLOBAL: CANNON 0x10013780
-char g_aResourceWorlds_6[27];
+char g_strResourceWorldsSkillsIdf[27];
 // GLOBAL: CANNON 0x1001379c
-char g_aName_5[5];
+char g_strName_7[5];
 // GLOBAL: CANNON 0x100137a4
-char g_aS_5[3];
+char g_strFormatStr_4[3];
 // GLOBAL: CANNON 0x100137a8
-char g_aFilename_5[9];
+char g_strFilename_8[9];
 // GLOBAL: CANNON 0x100137b4
-char g_aD_20[3];
+char g_strFormatInt_34[3];
 // GLOBAL: CANNON 0x100137b8
-char g_aUpgradePerPoin[18];
+char g_strUpgradePerPoint[18];
 // GLOBAL: CANNON 0x100137cc
-char g_aD_21[3];
+char g_strFormatInt_35[3];
 // GLOBAL: CANNON 0x100137d0
-char g_aMinValue[10];
+char g_strMinValue[10];
 // GLOBAL: CANNON 0x100137dc
-char g_aD_22[3];
+char g_strFormatInt_36[3];
 // GLOBAL: CANNON 0x100137e0
-char g_aMaxValue[10];
+char g_strMaxValue[10];
 // GLOBAL: CANNON 0x100137ec
-char g_aS_6[3];
+char g_strFormatStr_5[3];
 // GLOBAL: CANNON 0x100137f0
-char g_aText_1[5];
+char g_strText_3[5];
 // GLOBAL: CANNON 0x100137f8
-char g_aResourceWorlds_7[30];
+char g_strResourceWorldsIslandsXIdf[30];
 // GLOBAL: CANNON 0x10013818
-char g_aName_6[5];
+char g_strName_8[5];
 // GLOBAL: CANNON 0x10013820
-char g_aClass_2[6];
+char g_strClass_6[6];
 // GLOBAL: CANNON 0x10013828
-char g_aD_23[3];
+char g_strFormatInt_37[3];
 // GLOBAL: CANNON 0x1001382c
-char g_aMapCell[9];
+char g_strMapCell[9];
 // GLOBAL: CANNON 0x10013838
-char g_aDDD_1[9];
+char g_strFormatInt3_3[9];
 // GLOBAL: CANNON 0x10013844
-char g_aType_0[5];
+char g_strType_2[5];
 // GLOBAL: CANNON 0x1001384c
-char g_aTradeName[11];
+char g_strTradeName[11];
 // GLOBAL: CANNON 0x10013858
-char g_aTown[5];
+char g_strTown[5];
 // GLOBAL: CANNON 0x10013860
-char g_aD_24[3];
+char g_strFormatInt_38[3];
 // GLOBAL: CANNON 0x10013864
-char g_aNation[7];
+char g_strNation[7];
 // GLOBAL: CANNON 0x1001386c
-char g_OutputString[24];
+char g_strErrorCheckShips[24];
 // GLOBAL: CANNON 0x10013884
-char g_aErrorCheckCann[26];
+char g_strErrorCheckCannons[26];
 // GLOBAL: CANNON 0x100138a0
-char g_aErrorCheckNati[26];
+char g_strErrorCheckNations[26];
 // GLOBAL: CANNON 0x100138bc
-char g_aErrorCheckOffi[27];
+char g_strErrorCheckOfficers[27];
 // GLOBAL: CANNON 0x100138d8
-char g_aErrorCheckItem[24];
+char g_strErrorCheckItems[24];
 // GLOBAL: CANNON 0x100138f0
-char g_aErrorCheckSkil[25];
+char g_strErrorCheckSkills[25];
 // GLOBAL: CANNON 0x1001390c
-char g_aErrorCheckIsla[28];
+char g_strErrorCheckIslands[28];
 // GLOBAL: CANNON 0x100132e0
 char * g_months[12];
 // GLOBAL: CANNON 0x10014500
