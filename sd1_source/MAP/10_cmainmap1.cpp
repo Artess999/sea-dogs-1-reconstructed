@@ -24,16 +24,16 @@ CMainMap::CMainMap()
 {
     try
     {
-        m_014 = 1;
-        m_010 = 0;
-        m_004 = (int)0xFFFFFFFF;
-        m_008 = (int)0xFFFFFFFF;
-        m_038 = 1;
-        m_040 = 0;
-        m_054 = 0;
-        m_058 = 0;
-        m_05C = 0;
-        m_03C = 1;
+        m_active = 1;
+        m_created = 0;
+        m_backgroundSurface = (int)0xFFFFFFFF;
+        m_canvasSurface = (int)0xFFFFFFFF;
+        m_redraw = 1;
+        m_messageVisible = 0;
+        unk_054 = 0;
+        m_modal = 0;
+        unk_05C = 0;
+        m_refresh = 1;
         m_2d = 0;
     }
     catch (int e)
@@ -96,10 +96,10 @@ void CMainMap::SaveAllFiles()
         if (f)
         {
             RECT rc;
-            g_api2d->v07(m_167BE4, &rc);
+            g_api2d->v07(m_mapOpenImage, &rc);
             width = rc.right;
             height = rc.bottom;
-            dword *pixels = (dword *)g_api2d->v11(m_167BE4);
+            dword *pixels = (dword *)g_api2d->v11(m_mapOpenImage);
             if ((int)pixels < 10000)
                 MessageBoxA(0, Text, Caption, 0);
             if (pixels)
@@ -125,13 +125,13 @@ void CMainMap::SaveAllFiles()
         for (int i = 0; i < m_islandCount; ++i)
             sprintf(buffer, Format, buffer, m_islands[i].active);
         path->WriteKey(aIslands_0, KeyName, buffer);
-        sprintf(buffer, a2f2f, (double)m_167BAC, (double)m_167BB0);
+        sprintf(buffer, a2f2f, (double)m_shipX, (double)m_shipY);
         path->WriteKey(aCommon, aPnt, buffer);
-        sprintf(buffer, a2f2f_0, (double)m_167BD4, (double)m_167BD8);
+        sprintf(buffer, a2f2f_0, (double)m_mapShiftX, (double)m_mapShiftY);
         path->WriteKey(aCommon_0, aMapShift, buffer);
         sprintf(buffer, aD, m_firstStart != 0 ? 1 : 0);
         path->WriteKey(aCommon_1, aFirstStart, buffer);
-        sprintf(buffer, aD_0, m_167C48);
+        sprintf(buffer, aD_0, m_crewAngryFlag);
         path->WriteKey(aCommon_2, aCrewAngryEvent, buffer);
         for (int si = 0; si < m_spriteCount; ++si)
         {
@@ -261,39 +261,39 @@ void CMainMap::LoadPatterns()
         {
             if (i >= 64)
             {
-                for (int p = 0; p < 4; ++p)
+                for (int nationIndex = 0; nationIndex < 4; ++nationIndex)
                 {
-                    sprintf(group, aPatternS, g_worldData.m_nations[p].name);
-                    for (int r = 0; r < 15; ++r)
+                    sprintf(group, aPatternS, g_worldData.m_nations[nationIndex].name);
+                    for (int row = 0; row < 15; ++row)
                     {
-                        sprintf(key, aMapD, r);
+                        sprintf(key, aMapD, row);
                         path->GetKey(group, key, buffer);
                         char *cursor = buffer;
-                        for (int c = 0; c < 20; ++c)
+                        for (int col = 0; col < 20; ++col)
                         {
-                            cursor = MapSplitToken(cursor, token, sz_1001e734);
-                            int value = -1;
+                            cursor = MapSplitToken(cursor, token, g_patternRowDelim);
+                            int cellValue = -1;
                             if (*token)
-                                sscanf(token, aD_1, &value);
-                            if (value != -1)
-                                m_patterns[p][c][r] = value;
+                                sscanf(token, aD_1, &cellValue);
+                            if (cellValue != -1)
+                                m_patterns[nationIndex][col][row] = cellValue;
                         }
                     }
                 }
                 sscanf(path->GetKey(aPatternisland, aDxdy), aDD_0, &m_patternWidth, &m_patternHeight);
-                for (int r = 0; r < m_patternHeight; ++r)
+                for (int row = 0; row < m_patternHeight; ++row)
                 {
-                    sprintf(key, aMapD_0, r);
+                    sprintf(key, aMapD_0, row);
                     path->GetKey(aPatternisland_0, key, buffer);
                     char *cursor = buffer;
-                    for (int c = 0; c < m_patternWidth; ++c)
+                    for (int col = 0; col < m_patternWidth; ++col)
                     {
-                        cursor = MapSplitToken(cursor, token, sz_1001e774);
-                        int value = -1;
+                        cursor = MapSplitToken(cursor, token, g_patternIslandDelim);
+                        int cellValue = -1;
                         if (*token)
-                            sscanf(token, aD_2, &value);
-                        if (value != -1)
-                            m_patternIsland[r][c] = value;
+                            sscanf(token, aD_2, &cellValue);
+                        if (cellValue != -1)
+                            m_patternIsland[row][col] = cellValue;
                     }
                 }
                 if (path)
@@ -304,8 +304,9 @@ void CMainMap::LoadPatterns()
             path->GetKey(aMappatterns, key, buffer);
             if (strlen(buffer))
             {
-                sscanf(buffer, aDDDDDD, &m_patternInfo[i].x, &m_patternInfo[i].y, &m_patternInfo[i].dx,
-                       &m_patternInfo[i].dy, &m_patternInfo[i].a, &m_patternInfo[i].b);
+                sscanf(buffer, aDDDDDD, &m_patternInfo[i].merchantCount, &m_patternInfo[i].merchantMaxClass,
+                       &m_patternInfo[i].merchantMinClass, &m_patternInfo[i].enemyCount,
+                       &m_patternInfo[i].enemyMaxClass, &m_patternInfo[i].enemyMinClass);
                 if (i > 20)
                     ++m_patternCount2;
             }
@@ -346,7 +347,7 @@ void CMainMap::LoadMessages()
             sprintf(key, aMessageD, i);
             path->GetKey(aMessages_0, key, buffer);
             sscanf(buffer, aD_5, &m_messages[i].number);
-            const char *text = MapFindToken(buffer, sz_1001e7e8);
+            const char *text = MapFindToken(buffer, g_messageNumberDelim);
             if (text)
                 strncpy(m_messages[i].text, text, 0x800);
             path->GetText(m_messages[i].text);
@@ -363,7 +364,7 @@ void CMainMap::LoadMessages()
         {
             if (!cursor || !*cursor)
                 break;
-            cursor = MapSplitToken(cursor, g_monthTable[index], sz_1001e7f8);
+            cursor = MapSplitToken(cursor, g_monthTable[index], g_monthDelim);
             ++index;
             if (index >= 12)
                 break;
@@ -392,9 +393,9 @@ void CMainMap::LoadSprites()
     try
     {
         path = new MAP_PATH(aResourceIniMap_2, g_emptyDirs[3], g_gameInfo->name);
-        sscanf(path->GetKey(aCommon_4, aPnt_0), aFF, &m_167BAC, &m_167BB0);
-        sscanf(path->GetKey(aCommon_5, aMapShift_0), aFF_0, &m_167BD4, &m_167BD8);
-        sscanf(path->GetKey(aCommon_6, aCrewAngryEvent_0), aD_6, &m_167C48);
+        sscanf(path->GetKey(aCommon_4, aPnt_0), aFF, &m_shipX, &m_shipY);
+        sscanf(path->GetKey(aCommon_5, aMapShift_0), aFF_0, &m_mapShiftX, &m_mapShiftY);
+        sscanf(path->GetKey(aCommon_6, aCrewAngryEvent_0), aD_6, &m_crewAngryFlag);
         if (path)
             delete path;
     }
@@ -440,7 +441,7 @@ void CMainMap::LoadIslands()
                 if (list)
                 {
                     sscanf(list, aD_7, &island->active);
-                    list = MapFindToken(list, sz_1001e8c8);
+                    list = MapFindToken(list, g_islandListDelim);
                 }
                 int extra1 = 0;
                 int extra2 = 0;
@@ -455,7 +456,7 @@ void CMainMap::LoadIslands()
                 MAP_PLAYER_ISLAND_ENTRY *plist = g_player ? g_player->unk_9C : 0;
                 if (plist)
                 {
-                    int plistCount = plist[0].field_00;
+                    int plistCount = plist[0].count;
                     for (int j = 0; j < plistCount; ++j)
                     {
                         if (!_strcmpi(name, plist[j].name))
@@ -519,9 +520,9 @@ void CMainMap::LoadAnchors()
             sprintf(key, aAnchorD, i);
             path->GetKey(aAnchors_0, key, buffer);
             sscanf(buffer, aD_10, &m_anchors[i].island);
-            const char *quote = MapFindToken(buffer, sz_1001e99c);
+            const char *quote = MapFindToken(buffer, g_anchorQuoteSearch);
             if (quote)
-                MapSplitToken(quote, m_anchors[i].pos, sz_1001e9a0);
+                MapSplitToken(quote, m_anchors[i].pos, g_anchorQuoteDelim);
         }
         if (path)
             delete path;

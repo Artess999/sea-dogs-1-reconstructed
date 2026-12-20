@@ -5,17 +5,17 @@
 
 void CMainMap::GoGoGo()
 {
-    m_167BC4 = m_167BAC;
-    m_167BC8 = m_167BB0;
-    float dx = m_167BBC - m_167BAC;
-    float dy = m_167BC0 - m_167BB0;
-    m_167BA4 = dx;
-    m_167BA8 = dy;
-    m_167B9C = (float)sqrt((double)(dx * dx + dy * dy));
-    m_167BA0 = 0.0f;
-    if ((dx != flt_1001ba38 || dy != flt_1001ba38) && g_unk_1e200 != 0)
-        g_unk_1e200 = 0;
-    m_167BB4 = m_167BAC;
-    m_167BB8 = m_167BB0;
-    m_167BDC = 1;
+    m_moveStartX = m_shipX;
+    m_moveStartY = m_shipY;
+    float dx = m_targetX - m_shipX;
+    float dy = m_targetY - m_shipY;
+    m_moveDeltaX = dx;
+    m_moveDeltaY = dy;
+    m_moveDistance = (float)sqrt((double)(dx * dx + dy * dy));
+    m_moveProgress = 0.0f;
+    if ((dx != g_zeroFloat || dy != g_zeroFloat) && g_firstMovePending != 0)
+        g_firstMovePending = 0;
+    m_prevShipX = m_shipX;
+    m_prevShipY = m_shipY;
+    m_moving = 1;
 }

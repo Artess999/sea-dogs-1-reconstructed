@@ -97,27 +97,27 @@ char *__fastcall MapFindToken(const char *text, const char *token)
     return (char *)search;
 }
 
-char *__fastcall MapSplitToken(const char *s, char *out, const char *delim)
+char *__fastcall MapSplitToken(const char *source, char *out, const char *delim)
 {
-    if (!s || !out || !delim)
+    if (!source || !out || !delim)
         return 0;
     char *dst = out;
-    int remaining = (int)strlen(s) - 1;
+    int remaining = (int)strlen(source) - 1;
     if (remaining >= 0)
     {
-        char d = *delim;
+        char delimiter = *delim;
         do
         {
-            if (*s == d)
+            if (*source == delimiter)
                 break;
-            *dst++ = *s++;
+            *dst++ = *source++;
         } while (remaining-- != 0);
     }
     *dst = 0;
-    const char *result = s + 1;
+    const char *nextToken = source + 1;
     if (remaining <= 0)
-        return (char *)s;
-    return (char *)result;
+        return (char *)source;
+    return (char *)nextToken;
 }
 
 void __fastcall MapReadFile(const char *name, void *buf, size_t size)
@@ -146,10 +146,10 @@ int __fastcall MapLoadImageVariant(const char *name, const char *suffix, const c
         {
             do
             {
-                char c = *src;
-                if (c == delim)
+                char ch = *src;
+                if (ch == delim)
                     break;
-                *dst++ = c;
+                *dst++ = ch;
                 ++src;
             } while (remaining--);
         }
@@ -215,8 +215,8 @@ int __fastcall MapLoadImage(const char *name, const char *prefix)
 
 void __fastcall MapClipScreenRects(RECT *src, RECT *dst)
 {
-    int screenWidth = (int)(g_scaleX * flt_1001bbb8 + flt_1001bbb4);
-    int screenHeight = (int)(g_scaleY * flt_1001bbb0 + flt_1001bbb4);
+    int screenWidth = (int)(g_scaleX * g_screenBaseWidth + g_screenRoundBias);
+    int screenHeight = (int)(g_scaleY * g_screenBaseHeight + g_screenRoundBias);
     int dstLeft = dst->left;
     int dstTop = dst->top;
     int width = dst->right - dstLeft;
@@ -266,10 +266,10 @@ void __fastcall MapClipRects(RECT *src, RECT *dst, RECT *bounds)
     int srcBottom = src->bottom;
     float scaleX = (float)width / (float)(srcRight - srcLeft);
     float scaleY = (float)height / (float)(srcBottom - srcTop);
-    if (scaleX != flt_1001ba38)
-        scaleX = flt_1001baa4 / scaleX;
-    if (scaleY != flt_1001ba38)
-        scaleY = flt_1001baa4 / scaleY;
+    if (scaleX != g_zeroFloat)
+        scaleX = g_oneFloat / scaleX;
+    if (scaleY != g_zeroFloat)
+        scaleY = g_oneFloat / scaleY;
 
     if (dstLeft < boundsLeft)
     {
@@ -401,7 +401,7 @@ void __fastcall MapBlitRects(int surface, int image, RECT *dst, RECT *src, int f
 // ---------------------------------------------------------------------------
 MAP_UI_MANAGER::MAP_UI_MANAGER()
 {
-    field_40 = 0;
+    m_redrawAll = 0;
     count = 0;
     active = -1;
     pressed = -1;
@@ -411,9 +411,9 @@ MAP_UI_MANAGER::~MAP_UI_MANAGER()
 {
 }
 
-void MAP_UI_MANAGER::UiAdd(void *widget_)
+void MAP_UI_MANAGER::UiAdd(void *windowPtr)
 {
-    MAP_WINDOW_BASE *widget = (MAP_WINDOW_BASE *)widget_;
+    MAP_WINDOW_BASE *widget = (MAP_WINDOW_BASE *)windowPtr;
     if (!widget)
         return;
     int i;
@@ -443,9 +443,9 @@ void MAP_UI_MANAGER::UiAdd(void *widget_)
     }
 }
 
-int MAP_UI_MANAGER::UiRemove(void *widget_)
+int MAP_UI_MANAGER::UiRemove(void *windowPtr)
 {
-    MAP_WINDOW_BASE *widget = (MAP_WINDOW_BASE *)widget_;
+    MAP_WINDOW_BASE *widget = (MAP_WINDOW_BASE *)windowPtr;
     if (widget && widget->Activate())
     {
         for (int i = 0; i < count; ++i)
@@ -465,7 +465,7 @@ int MAP_UI_MANAGER::UiRemove(void *widget_)
     if (result > 0)
     {
         for (int i = 0; i < result; ++i)
-            widgets[i]->m_03C = 1;
+            widgets[i]->m_refresh = 1;
         return 0;
     }
     return result;
@@ -480,7 +480,7 @@ int MAP_UI_MANAGER::UiUpdate()
     for (int i = 0; i < count; ++i)
     {
         RECT rc = widgets[i]->m_screenRect;
-        OffsetRect(&rc, widgets[i]->m_018, widgets[i]->m_01C);
+        OffsetRect(&rc, widgets[i]->m_offsetX, widgets[i]->m_offsetY);
         if (PtInRect(&rc, pt))
         {
             widgets[i]->Input(0xF, 0, 0);
@@ -489,15 +489,15 @@ int MAP_UI_MANAGER::UiUpdate()
     }
     for (int j = count - 1; j >= 0; --j)
     {
-        if (field_40)
-            widgets[j]->m_038 = 1;
+        if (m_redrawAll)
+            widgets[j]->m_redraw = 1;
         widgets[j]->Update();
     }
-    field_40 = 0;
+    m_redrawAll = 0;
     return 1;
 }
 
-int MAP_UI_MANAGER::UiMouseMove(int a2)
+int MAP_UI_MANAGER::UiMouseMove(int delta)
 {
     if (count <= 0)
         return 1;
@@ -507,8 +507,8 @@ int MAP_UI_MANAGER::UiMouseMove(int a2)
     for (target = 0; target < count; ++target)
     {
         RECT rc = widgets[target]->m_screenRect;
-        OffsetRect(&rc, widgets[target]->m_018, widgets[target]->m_01C);
-        if (PtInRect(&rc, pt) || widgets[target]->m_058)
+        OffsetRect(&rc, widgets[target]->m_offsetX, widgets[target]->m_offsetY);
+        if (PtInRect(&rc, pt) || widgets[target]->m_modal)
             break;
     }
     if (target >= count)
@@ -518,15 +518,15 @@ int MAP_UI_MANAGER::UiMouseMove(int a2)
     else if (pressed >= 0)
         target = pressed;
     if (target >= 0)
-        widgets[target]->MouseMove(a2);
+        widgets[target]->MouseMove(delta);
     return 1;
 }
 
-int MAP_UI_MANAGER::UiNotify(void *a2)
+int MAP_UI_MANAGER::UiNotify(void *message)
 {
-    int c = count;
-    for (int i = c - 1; i >= 0; --i)
-        widgets[i]->OnNotify(a2);
+    int widgetCount = count;
+    for (int i = widgetCount - 1; i >= 0; --i)
+        widgets[i]->OnNotify(message);
     return 1;
 }
 
@@ -536,10 +536,10 @@ void MAP_UI_MANAGER::UiBringToFront(int index)
         return;
     if (index >= count)
         return;
-    if (widgets[0]->m_058)
+    if (widgets[0]->m_modal)
         return;
     MAP_WINDOW_BASE *target = widgets[index];
-    if (!target->m_054)
+    if (!target->unk_054)
         return;
     int i;
     for (i = 0; i < count; ++i)
@@ -558,7 +558,7 @@ void MAP_UI_MANAGER::UiBringToFront(int index)
     widgets[0] = target;
 }
 
-int MAP_UI_MANAGER::UiDispatch(int event, int a3, int a4)
+int MAP_UI_MANAGER::UiDispatch(int event, int wParam, int lParam)
 {
     if (count <= 0)
         return 1;
@@ -570,8 +570,8 @@ int MAP_UI_MANAGER::UiDispatch(int event, int a3, int a4)
     for (hit = 0; hit < count; ++hit)
     {
         RECT rc = widgets[hit]->m_screenRect;
-        OffsetRect(&rc, widgets[hit]->m_018, widgets[hit]->m_01C);
-        if (PtInRect(&rc, pt) || widgets[hit]->m_058)
+        OffsetRect(&rc, widgets[hit]->m_offsetX, widgets[hit]->m_offsetY);
+        if (PtInRect(&rc, pt) || widgets[hit]->m_modal)
             break;
     }
     if (hit >= count)
@@ -580,10 +580,10 @@ int MAP_UI_MANAGER::UiDispatch(int event, int a3, int a4)
         hit = active;
     else if (pressed >= 0 && event != 512)
         hit = pressed;
-    if (widgets[0]->m_058 && hit != 0)
+    if (widgets[0]->m_modal && hit != 0)
         return 1;
     if (hit >= 0)
-        widgets[hit]->Input(event, a3, a4);
+        widgets[hit]->Input(event, wParam, lParam);
     if (event == 0x201)
     {
         MapGetCursor(&pt);
@@ -591,8 +591,8 @@ int MAP_UI_MANAGER::UiDispatch(int event, int a3, int a4)
         for (index = 0; index < count; ++index)
         {
             RECT rc = widgets[index]->m_screenRect;
-            OffsetRect(&rc, widgets[index]->m_018, widgets[index]->m_01C);
-            if (PtInRect(&rc, pt) || widgets[index]->m_058)
+            OffsetRect(&rc, widgets[index]->m_offsetX, widgets[index]->m_offsetY);
+            if (PtInRect(&rc, pt) || widgets[index]->m_modal)
                 break;
         }
         if (index >= count)
@@ -602,8 +602,8 @@ int MAP_UI_MANAGER::UiDispatch(int event, int a3, int a4)
         for (index = 0; index < count; ++index)
         {
             RECT rc = widgets[index]->m_screenRect;
-            OffsetRect(&rc, widgets[index]->m_018, widgets[index]->m_01C);
-            if (PtInRect(&rc, pt) || widgets[index]->m_058)
+            OffsetRect(&rc, widgets[index]->m_offsetX, widgets[index]->m_offsetY);
+            if (PtInRect(&rc, pt) || widgets[index]->m_modal)
                 break;
         }
         if (index >= count)

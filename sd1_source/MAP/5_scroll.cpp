@@ -10,19 +10,19 @@ int CScrollBar::Reset()
 {
     m_enabled = 1;
     m_pageSize = 0;
-    m_1B4 = 0;
+    m_callback = 0;
     return 0;
 }
 
-int CScrollBar::Setup(int a2, RECT *rc, int a4, UI_NOTIFY a5, dword a6)
+int CScrollBar::Setup(int id, RECT *rc, int pageSize, UI_NOTIFY callback, dword user)
 {
-    m_1C = a2;
+    m_1C = id;
     m_20 = -1;
     m_rect = *rc;
     m_enabled = 1;
-    m_1B4 = (int)a5;
-    m_pageSize = a4;
-    m_44 = a6;
+    m_callback = (int)callback;
+    m_pageSize = pageSize;
+    m_44 = user;
     m_scrollPos = 0;
     m_scrollMin = 0;
     m_scrollMax = 0;
@@ -61,21 +61,21 @@ void CScrollBar::UpdateScrollBar()
     SetEnabled(range >= page);
 }
 
-void CScrollBar::SetPageSize(int a2)
+void CScrollBar::SetPageSize(int pageSize)
 {
-    m_pageSize = a2;
+    m_pageSize = pageSize;
     UpdateScrollBar();
 }
 
-void CScrollBar::SetScrollPos(int a2)
+void CScrollBar::SetScrollPos(int scrollPos)
 {
     int old = m_scrollPos;
     int min = m_scrollMin;
-    m_scrollPos = a2;
-    if (a2 < min)
+    m_scrollPos = scrollPos;
+    if (scrollPos < min)
         m_scrollPos = min;
     int max = m_scrollMax;
-    if (a2 > max)
+    if (scrollPos > max)
         m_scrollPos = max;
     int range = max - min;
     int page = m_pageSize;
@@ -92,18 +92,18 @@ void CScrollBar::SetScrollPos(int a2)
     UpdateScrollBar();
 }
 
-void CScrollBar::SetScrollRange(int a2, int a3, int a4)
+void CScrollBar::SetScrollRange(int scrollPos, int scrollMin, int scrollMax)
 {
-    m_scrollPos = a2;
-    m_scrollMin = a3;
-    m_scrollMax = a4;
-    if (a2 < a3)
-        m_scrollPos = a3;
-    if (a2 > a4)
-        m_scrollPos = a4;
+    m_scrollPos = scrollPos;
+    m_scrollMin = scrollMin;
+    m_scrollMax = scrollMax;
+    if (scrollPos < scrollMin)
+        m_scrollPos = scrollMin;
+    if (scrollPos > scrollMax)
+        m_scrollPos = scrollMax;
     int page = m_pageSize;
-    if (a4 - a3 >= page && m_scrollPos >= a4 - page)
-        m_scrollPos = a4 - page;
+    if (scrollMax - scrollMin >= page && m_scrollPos >= scrollMax - page)
+        m_scrollPos = scrollMax - page;
     UpdateScrollBar();
 }
 

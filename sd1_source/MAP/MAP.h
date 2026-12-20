@@ -53,15 +53,15 @@ public:
     int m_shipCount;                     // +0x25AC0
     int m_maxShipClass;                  // +0x25AC4
     byte pad_25AC8[0x5C];                // +0x25AC8 .. +0x25B23
-    int m_25B24;                         // +0x25B24
+    int unk_25B24;                       // +0x25B24
     GAME_CANNON_RECORD m_cannons[32];    // +0x25B28 .. +0x270A7
     int m_cannonCount;                   // +0x270A8
     GAME_NATION_RECORD m_nations[5];     // +0x270AC .. +0x275E7
     int m_nationCount;                   // +0x275E8
     GAME_ISLAND_RECORD m_islands[48];    // +0x275EC .. +0x2AB2B
     int m_islandCount;                   // +0x2AB2C
-    int m_2AB30;                         // +0x2AB30
-    int m_2AB34;                         // +0x2AB34
+    int unk_2AB30;                       // +0x2AB30
+    int unk_2AB34;                       // +0x2AB34
     GAME_OFFICER_RECORD m_officers[16];  // +0x2AB38 .. +0x2BCB7
     int m_officerCount;                  // +0x2BCB8
     GAME_ITEM_RECORD m_items[128];       // +0x2BCBC .. +0x31EBB
@@ -147,9 +147,9 @@ public:
     int GetFont(char *faceName, int size);
     int GetFontId(const char *faceName, int size);
     int *MeasureFont(int fontId, const char *str, int *outWidth, int *outHeight);
-    int *MeasureText(char *faceName, int size, int a4, const char *chars, int *outWidth, int *outHeight);
-    void BlendSurfaces(int a2, int a3);
-    void ClipBlit(int surface, RECT *a3, RECT *a4);
+    int *MeasureText(char *faceName, int size, int flags, const char *chars, int *outWidth, int *outHeight);
+    void BlendSurfaces(int destSurface, int srcSurface);
+    void ClipBlit(int surface, RECT *sourceRect, RECT *destRect);
 
     union
     {
@@ -161,9 +161,9 @@ public:
             HDC m_hdc;         // +0x00C
             dword unk_10;      // +0x010
             float m_scale;     // +0x014
-            int m_18;          // +0x018
-            int m_1C;          // +0x01C
-            int m_20;          // +0x020
+            int unk_18;        // +0x018
+            int unk_1C;        // +0x01C
+            int unk_20;        // +0x020
             int m_avgR;        // +0x024
             int m_avgG;        // +0x028
             int m_avgB;        // +0x02C
@@ -192,11 +192,11 @@ class CScrollBar : public CControl
 public:
     CScrollBar();
     int Reset();
-    int Setup(int a2, RECT *rect, int a4, UI_NOTIFY a5, dword a6);
+    int Setup(int id, RECT *rect, int pageSize, UI_NOTIFY callback, dword user);
     void UpdateScrollBar();
-    void SetPageSize(int a2);
-    void SetScrollPos(int a2);
-    void SetScrollRange(int a2, int a3, int a4);
+    void SetPageSize(int pageSize);
+    void SetScrollPos(int scrollPos);
+    void SetScrollRange(int scrollPos, int scrollMin, int scrollMax);
 
     virtual void Update();
     virtual dword ProcessMessage(int *point, dword event, dword x, dword y);
@@ -216,7 +216,7 @@ public:
     int m_visible;          // +0x1A8
     int unk_1AC;            // +0x1AC
     int unk_1B0;            // +0x1B0
-    int m_1B4;              // +0x1B4
+    int m_callback;         // +0x1B4
     int m_dirty;            // +0x1B8
 };
 
@@ -230,14 +230,14 @@ public:
     ~MAP_2D();
 
     void SetViewport(int x, int y);
-    CButton *CreateButton(int a2, RECT *rc, int a4, int a5, UI_NOTIFY a6, dword a7);
-    CEdit *CreateTextPanel(int a2, RECT *rc, MAP_FONT *font, const char *fontName, int fontSize, int surface,
+    CButton *CreateButton(int id, RECT *rc, int state, int flags, UI_NOTIFY callback, dword user);
+    CEdit *CreateTextPanel(int id, RECT *rc, MAP_FONT *font, const char *fontName, int fontSize, int surface,
                            UI_NOTIFY callback, dword user);
-    CScrollBar *CreateEditBox(int a2, RECT *rc, int a4, UI_NOTIFY a5, dword a6);
-    void AttachEditBoxButtons(CScrollBar *edit, RECT *rc1, RECT *rc2, int a5, int a6);
+    CScrollBar *CreateEditBox(int id, RECT *rc, int pageSize, UI_NOTIFY callback, dword user);
+    void AttachEditBoxButtons(CScrollBar *edit, RECT *upRect, RECT *downRect, int state, int flags);
     int Reset();
     int SetModal(int mode);
-    int ProcessEvent(POINT *pt, int event, int a4, int a5);
+    int ProcessEvent(POINT *pt, int event, int wParam, int lParam);
 
     VAPI *m_api;               // +0x000
     void *m_owner;             // +0x004
@@ -286,16 +286,16 @@ class MAP_WINDOW_BASE
 public:
     MAP_WINDOW_BASE()
     {
-        m_014 = 1;
-        m_010 = 0;
-        m_004 = (dword)-1;
-        m_008 = (dword)-1;
-        m_038 = 1;
-        m_040 = 0;
-        m_054 = 0;
-        m_058 = 0;
-        m_05C = 0;
-        m_03C = 1;
+        m_active = 1;
+        m_created = 0;
+        m_surfaceA = (dword)-1;
+        m_surfaceB = (dword)-1;
+        m_redraw = 1;
+        m_messageVisible = 0;
+        unk_054 = 0;
+        m_modal = 0;
+        unk_05C = 0;
+        m_refresh = 1;
     }
 
     virtual int Create() = 0;    // slot 0
@@ -308,30 +308,30 @@ public:
     }  // slot 3
 
     virtual int Update() = 0;                       // slot 4
-    virtual int MouseMove(int a2) = 0;              // slot 5
-    virtual int Input(int a2, int a3, int a4) = 0;  // slot 6
+    virtual int MouseMove(int delta) = 0;           // slot 5
+    virtual int Input(int event, int wParam, int lParam) = 0;  // slot 6
     virtual int OnNotify(void *p) = 0;              // slot 7
 
-    dword m_004;        // +0x004
-    dword m_008;        // +0x008
-    dword m_00C;        // +0x00C
-    dword m_010;        // +0x010
-    dword m_014;        // +0x014
-    dword m_018;        // +0x018
-    dword m_01C;        // +0x01C
-    dword m_020;        // +0x020
-    dword m_024;        // +0x024
-    dword m_028;        // +0x028
-    dword m_02C;        // +0x02C
-    dword m_030;        // +0x030
-    dword m_034;        // +0x034
-    dword m_038;        // +0x038
-    dword m_03C;        // +0x03C
-    dword m_040;        // +0x040
+    dword m_surfaceA;        // +0x004
+    dword m_surfaceB;        // +0x008
+    dword m_visible;         // +0x00C
+    dword m_created;         // +0x010
+    dword m_active;          // +0x014
+    dword m_offsetX;         // +0x018
+    dword m_offsetY;         // +0x01C
+    dword unk_020;           // +0x020
+    dword unk_024;           // +0x024
+    dword unk_028;           // +0x028
+    dword unk_02C;           // +0x02C
+    dword unk_030;           // +0x030
+    dword unk_034;           // +0x034
+    dword m_redraw;          // +0x038
+    dword m_refresh;         // +0x03C
+    dword m_messageVisible;  // +0x040
     RECT m_screenRect;  // +0x044
-    dword m_054;        // +0x054
-    dword m_058;        // +0x058
-    dword m_05C;        // +0x05C
+    dword unk_054;      // +0x054
+    dword m_modal;      // +0x058
+    dword unk_05C;      // +0x05C
 };
 
 // ---------------------------------------------------------------------------
@@ -344,13 +344,13 @@ struct MAP_UI_MANAGER
     void UiAdd(void *widget);
     int UiRemove(void *widget);
     int UiUpdate();
-    int UiMouseMove(int a2);
-    int UiNotify(void *a2);
+    int UiMouseMove(int delta);
+    int UiNotify(void *message);
     void UiBringToFront(int index);
-    int UiDispatch(int event, int a3, int a4);
+    int UiDispatch(int event, int wParam, int lParam);
 
     MAP_WINDOW_BASE *widgets[16];  // +0x00
-    dword field_40;                // +0x40
+    dword m_redrawAll;             // +0x40
     int count;                     // +0x44
     int active;                    // +0x48
     int pressed;                   // +0x4C
@@ -374,12 +374,12 @@ public:
     virtual ~MAP();
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
-    virtual dword f5(dword a, dword b, dword c);
+    virtual dword f4(dword delta, dword viewIndex);
+    virtual dword f5(dword msg, dword wParam, dword lParam);
     virtual dword ProcessMessage(MESSAGE *message);
 
-    int m_004;          // +0x04
-    int m_008;          // +0x08
+    int unk_04;         // +0x04
+    int unk_08;         // +0x08
     int m_ready;        // +0x0C
     byte unk_10[0x40];  // +0x10
     void *m_owner;      // +0x50
@@ -425,7 +425,7 @@ struct MAP_PLAYER_TIME
 
 struct MAP_PLAYER_ISLAND_ENTRY
 {
-    int field_00;        // +0x00 (also the list count for entry 0)
+    int count;           // +0x00 (also the list count for entry 0)
     char name[0x40];     // +0x04
     int nation;          // +0x44
     byte pad_48[0x2CC];  // +0x48
@@ -474,7 +474,7 @@ struct MAP_PLAYER
     byte pad_A5C[0x04];                // +0xA5C
 
     int FindItem(const char *name);
-    void PlayerUpdate(int value);
+    void PlayerUpdate(int timeValue);
     int GetCount(int index);
 };
 
@@ -518,7 +518,7 @@ struct MAP_MESSAGE_ENTRY
 
 struct MAP_PATTERN_INFO
 {
-    int x, y, dx, dy, a, b;  // +0x00
+    int merchantCount, merchantMaxClass, merchantMinClass, enemyCount, enemyMaxClass, enemyMinClass;  // +0x00
 };
 
 class CMainMap
@@ -558,14 +558,14 @@ public:
     BOOL GetWar(long existLayer, long x, long y, long firstNation, long nearIsland, long *nation);
     void MapSailAndEvent(DWORD deltaTime, float x, float z);
     void OpenIsland(char *newIslandName, BOOL setShip);
-    void OpenIsland(long i, long cell);
+    void OpenIsland(long islandIndex, long cell);
     int UpdatePlayerHP();
     virtual BOOL Execute(DWORD deltaTime);
     virtual BOOL ProcessMessage(LPBYTE data);
     virtual BOOL ProcessMessage(DWORD msg, DWORD wParam, DWORD lParam);
     void GoGoGo();
 
-    virtual void Slot8(dword a)
+    virtual void NoopArg(dword value)
     {
     }
 
@@ -578,77 +578,77 @@ public:
     void TryBunt();
     void ProcessButtonYes();
     void PressExit();
-    void ButtonCallback(CButton *b, char *temp);
-    void EditCallback(CEdit *e, char *temp);
-    void EditMessagesCallback(CEdit *e, char *temp);
-    void EditAnchorCallback(CEdit *e, char *temp);
-    BOOL Sail2Island(long island);
-    void EditIslandCallback(CEdit *e, char *temp);
+    void ButtonCallback(CButton *button, char *temp);
+    void EditCallback(CEdit *edit, char *temp);
+    void EditMessagesCallback(CEdit *edit, char *temp);
+    void EditAnchorCallback(CEdit *edit, char *temp);
+    BOOL Sail2Island(long visibleIndex);
+    void EditIslandCallback(CEdit *edit, char *temp);
 
-    virtual void DoNothing()
+    virtual void Noop()
     {
     }
 
-    virtual void Slot10()
+    virtual void NoopVoid()
     {
     }
 
-    virtual void Slot11()
+    virtual void NoopVoid2()
     {
     }
 
-    virtual int Slot12();
+    virtual int Activate();
 
-    virtual int Slot13()
-    {
-        return 1;
-    }
-
-    virtual int Slot14()
+    virtual int ReturnOne()
     {
         return 1;
     }
 
-    virtual int Slot15(dword a)
+    virtual int ReturnOne2()
     {
         return 1;
     }
 
-    virtual int Slot16(dword a, dword b, dword c)
+    virtual int ReturnOneArg(dword value)
     {
         return 1;
     }
 
-    virtual int Slot17(dword a)
+    virtual int ReturnOneArgs3(dword value0, dword value1, dword value2)
     {
         return 1;
     }
 
-    virtual void Slot18(dword a)
+    virtual int ReturnOneArg2(dword value)
+    {
+        return 1;
+    }
+
+    virtual void NoopArg2(dword value)
     {
     }
 
-    virtual void Slot19()
+    virtual void NoopVoid3()
     {
     }
 
-    int m_004;
-    int m_008;
-    int m_00C;
-    int m_010;
-    int m_014;
-    int m_018;
-    int m_01C;
+    int m_backgroundSurface;
+    int m_canvasSurface;
+    int m_visible;
+    int m_created;
+    int m_active;
+    int m_offsetX;
+    int m_offsetY;
     byte pad_020[0x18];
-    int m_038;
-    int m_03C;
-    int m_040;
+    int m_redraw;
+    int m_refresh;
+    int m_messageVisible;
     RECT m_screenRect;
-    int m_054;
-    int m_058;
-    int m_05C;
-    int m_060;
-    int m_064;
+    int unk_054;
+    int m_modal;
+    int unk_05C;
+    int m_suppressIslandMessage;
+    int m_messageOpen;
     IDF m_idf;
     MAP_ISLAND_ENTRY m_islands[64];
     int m_visibleIslands[64];
@@ -656,12 +656,12 @@ public:
     int m_visibleIslandCount;
     int m_currentIsland;
     int m_currentAnchor;
-    int m_2E938;
+    int m_nearIsland;
     MAP_SPRITE_ENTRY m_sprites[64];
     int m_spriteCount;
     MAP_ANCHOR m_anchors[10];
     int m_anchorCount;
-    int m_321EC;
+    int unk_321EC;
     MAP_MESSAGE_ENTRY m_messages[64];
     int m_messageCount;
     char m_repairText[6][0x100];
@@ -673,78 +673,78 @@ public:
     MAP_PATTERN_INFO m_patternInfo[64];
     int m_patternCount2;
     float m_playerState[6];
-    int m_55788;
-    int m_5578C;
-    int m_55790[2];
+    int m_messageDelay;
+    int m_eventType;
+    int m_patternNations[2];
     int m_enemyPatterns[2][24];
-    int m_55858[7];
+    int m_savedState[7];
     CEdit *m_editDesc;
     CEdit *m_editTime;
     CEdit *m_editIsland;
     CEdit *m_editAnchor;
     CEdit *m_editMessages;
-    int m_55888;
+    int m_pendingSectorStart;
     byte pad_5588C[0xFA0];
-    int m_5682C;
-    int m_56830;
-    int m_56834;
+    int unk_5682C;
+    int m_cursorMode;
+    int m_prevHour;
     RECT m_shipRect;
     RECT m_anchorRect;
     int m_anchorTexture;
-    int m_5685C;
+    int m_messageTexture;
     RECT m_messageRect;
-    int m_56870;
-    float m_56874;
-    float m_56878;
-    float m_5687C;
+    int m_lastWeek;
+    float m_timeFactor;
+    float m_lastSailX;
+    float m_lastSailZ;
     byte m_cells[1200][900];
     UI_FORMAT_BLOCK m_buttons[20];
     UI_FORMAT_BLOCK m_titles[64];
     MAP_2D *m_2d;
-    int m_167B84;
-    int m_167B88;
-    int m_167B8C;
-    int m_167B90;
-    int m_167B94;
-    int m_167B98;
-    float m_167B9C;
-    float m_167BA0;
-    float m_167BA4;
-    float m_167BA8;
-    float m_167BAC;
-    float m_167BB0;
-    float m_167BB4;
-    float m_167BB8;
-    float m_167BBC;
-    float m_167BC0;
-    float m_167BC4;
-    float m_167BC8;
-    float m_167BCC;
-    float m_167BD0;
-    float m_167BD4;
-    float m_167BD8;
-    int m_167BDC;
-    int m_167BE0;
-    int m_167BE4;
-    int m_167BE8;
-    int m_167BEC;
-    int m_167BF0;
-    int m_167BF4;
-    int m_167BF8;
+    int m_cachedSeconds;
+    int m_cachedMinutes;
+    int m_cachedHours;
+    int m_cachedDays;
+    int m_cachedMonths;
+    int m_cachedYears;
+    float m_moveDistance;
+    float m_moveProgress;
+    float m_moveDeltaX;
+    float m_moveDeltaY;
+    float m_shipX;
+    float m_shipY;
+    float m_prevShipX;
+    float m_prevShipY;
+    float m_targetX;
+    float m_targetY;
+    float m_moveStartX;
+    float m_moveStartY;
+    float m_mapPosX;
+    float m_mapPosY;
+    float m_mapShiftX;
+    float m_mapShiftY;
+    int m_moving;
+    int unk_167BE0;
+    int m_mapOpenImage;
+    int m_mapCloseImage;
+    int m_mapCloseSurface;
+    int m_maskBlackImage;
+    int m_shipImage;
+    int m_islandMaskImage;
     RECT m_mapRect;
     RECT m_mapCloseRect;
-    int m_167C1C;
-    int m_167C20;
+    int unk_167C1C;
+    int unk_167C20;
     int m_firstStart;
-    int m_167C28;
-    int m_167C2C;
-    int m_167C30;
-    int m_167C34;
-    int m_167C38;
-    int m_167C3C;
-    int m_167C40;
-    int m_167C44;
-    int m_167C48;
+    int m_eventTimer;
+    int m_lastEventType;
+    int m_lastEventNation;
+    int m_messageType;
+    int m_selectedNation;
+    int m_anchorExpireDay;
+    int m_pendingMessage;
+    int m_repairCost;
+    int m_crewAngryFlag;
     char m_armadaLabel[0x100];
     char m_fleetLabel[0x100];
     CScrollBar *m_scroll;
@@ -779,7 +779,7 @@ extern MAP_TYPE_ICON g_typeIcons[32];    // 0x10055140
 extern WorldData g_worldData;            // 0x10020810
 extern CMainMap *g_mainMapA;             // 0x10055A04
 extern CMainMap *g_maps[20];             // 0x10055738
-extern int g_unk_10055544;               // 0x10055544
+extern int g_cursorIndex;                // 0x10055544
 extern int g_unk_100555A0;               // 0x100555A0
 extern int g_unk_100555A4;               // 0x100555A4
 extern int g_unk_100555A8;               // 0x100555A8
@@ -803,7 +803,7 @@ extern int g_unk_10020754;               // 0x10020754
 extern int g_unk_10020758;               // 0x10020758
 extern int g_unk_1002075C;               // 0x1002075C
 extern RECT g_screenRect;                // 0x10020760
-extern int g_unk_10020774;               // 0x10020774
+extern int g_shadowTexture;              // 0x10020774
 extern int g_unk_100207C8;               // 0x100207C8
 extern int g_unk_100207CC;               // 0x100207CC
 extern int g_unk_100207D0;               // 0x100207D0
@@ -813,8 +813,8 @@ extern MAP_PLAYER *g_player;         // 0x10055A0C
 extern int g_activeMapIndex;         // 0x1001EDA8
 extern int g_prevMapIndex;           // 0x10055118
 extern int g_mapActive;              // 0x100559EC
-extern int g_mapFlag100559F4;        // 0x100559F4
-extern int g_playerF4;               // 0x100555F0
+extern int g_pendingIslandOpen;      // 0x100559F4
+extern int g_playerMonth;            // 0x100555F0
 extern int g_screenSurface;          // 0x100555F4
 extern int g_scrollTexUp[3];         // 0x100555F8
 extern char g_islandNameBuf[0x100];  // 0x1005560C
@@ -822,34 +822,34 @@ extern int g_scrollUpTex[3];         // 0x1005570C
 extern int g_scrollDownTex[3];       // 0x10055720
 extern int g_cursorTex[9];           // 0x100207D0
 extern char g_emptyDirs[6][4];       // 0x10020740..57
-extern char g_20758[4];              // 0x10020758
-extern char g_2075C[4];              // 0x1002075C
+extern char g_emptyDescription[4];   // 0x10020758
+extern char g_emptyMessage[4];       // 0x1002075C
 extern RECT g_cursorRects[8];        // 0x10055798
 extern byte g_unk_10055818[0x70];    // 0x10055818
 extern int g_unk_10055888[0x55];     // 0x10055888
 extern char g_emptyPath2[4];         // 0x10055A20
 extern int g_facesTex[27];           // 0x1005509C
 extern RECT g_screenRect2;           // 0x10055120
-extern RECT g_20720Rect;             // 0x10020720
+extern RECT g_messageEditRect;       // 0x10020720
 extern int g_flagCounts[4];          // 0x100206F8
 extern int g_flagTextures[40];       // 0x10020630
 extern int g_flagMissing[4];         // 0x1002070C
-extern int g_10054094;               // 0x10054094
-extern int g_10054098;               // 0x10054098
-extern int g_20730;                  // 0x10020730
-extern float g_20734;                // 0x10020734
-extern int g_2073C;                  // 0x1002073C
-extern int g_207C8;                  // 0x100207C8
-extern int g_207CC;                  // 0x100207CC
-extern int g_559FC;
-extern int g_55A10;
-extern int g_55A14;
-extern int g_55A18;
-extern RECT g_55788Rect;  // 0x10055788
+extern int g_cursorOffsetX;          // 0x10054094
+extern int g_cursorOffsetY;          // 0x10054098
+extern int g_sectorActive;           // 0x10020730
+extern float g_timeRate;             // 0x10020734
+extern int g_moveSpeedRemainder;     // 0x1002073C
+extern int g_savedCursorMode;        // 0x100207C8
+extern int g_highlightTexture;       // 0x100207CC
+extern int g_lastDelta;
+extern int g_fps;
+extern int g_frameTimeAccum;
+extern int g_frameCount;
+extern RECT g_cursorBaseRect;  // 0x10055788
 
 // framework entry points
 char *__fastcall MapFindToken(const char *text, const char *token);
-char *__fastcall MapSplitToken(const char *s, char *out, const char *delim);
+char *__fastcall MapSplitToken(const char *source, char *out, const char *delim);
 int __fastcall MapFileExists(const char *name);
 void __fastcall MapReadFile(const char *name, void *buf, size_t size);
 void __fastcall MapRegisterApi2D(API2D *api2d);
@@ -869,16 +869,16 @@ void __fastcall MapBlitImageRaw(int surface, int image, int x, int y, int flag);
 void __fastcall MapBlitClipped(int surface, int image, RECT *bounds, int dx, int dy, int flag);
 void __fastcall MapBlitRect(int surface, int image, RECT *rect, int flag);
 void __fastcall MapBlitRectAt(int surface, int image, RECT *rect, int dx, int dy, int flag);
-void __fastcall MapBlitScaled(int surface, int image, RECT *rect, int a, int b, int flag);
+void __fastcall MapBlitScaled(int surface, int image, RECT *rect, int, int, int flag);
 void __fastcall MapBlitRects(int surface, int image, RECT *dst, RECT *src, int flag);
 
 int __fastcall MapLayoutPositions(const char *layout, RECT *rect, int *xOut, int *yOut);
 int __fastcall MapParseFormat(const char *app, const char *key, int surface, void *out);
-CEdit *__fastcall MapCreateText(const char *app, const char *key, int surface, int a4, UI_NOTIFY callback, dword owner,
+CEdit *__fastcall MapCreateText(const char *app, const char *key, int surface, int id, UI_NOTIFY callback, dword owner,
                                 MAP_2D *r2d);
-int __fastcall MapCreateButton(const char *app, const char *key, int surface, int a4, int a5, int a6,
+int __fastcall MapCreateButton(const char *app, const char *key, int surface, int id, int options, int flags,
                                UI_NOTIFY callback, dword owner, void *slot, MAP_2D *r2d);
-CScrollBar *__fastcall MapCreateTextBox(const char *app, const char *key, int a3, MAP_2D *r2d, int a5, void *desc,
+CScrollBar *__fastcall MapCreateTextBox(const char *app, const char *key, int surface, MAP_2D *r2d, int id, void *desc,
                                         UI_NOTIFY callback, dword owner);
 void __fastcall MapFillRect(int image, int id, int left, int top, int right, int bottom, RECT *out);
 void __fastcall MapLoadLayoutRect(const char *app, const char *key, int id, int dx, int dy, int image, RECT *out);

@@ -11,7 +11,7 @@ MAP_PATH::~MAP_PATH()
 MAP_PATH::MAP_PATH(const char *file, const char *dir, const char *lang)
 {
     GetCurrentDirectoryA(0xFF, m_path);
-    strcat(m_path, sz_1001f920);
+    strcat(m_path, g_pathSeparator);
     if (dir)
         strcat(m_path, dir);
     if (file)
@@ -33,19 +33,19 @@ void MAP_PATH::ResolveTemplate(char *source)
     char returned[1024];
     memset(destination, 0, sizeof(destination));
     const char *segment = source;
-    const char *p = MapFindToken(source, sz_1001f948);
-    if (p)
+    const char *marker = MapFindToken(source, g_templateStartToken);
+    if (marker)
     {
         do
         {
-            strncat(destination, segment, (size_t)(p - segment - 1));
-            segment = p;
+            strncat(destination, segment, (size_t)(marker - segment - 1));
+            segment = marker;
             int len = (int)strlen(segment) + 1;
             char *dst = keyName;
             int remaining = len - 2;
             if (len != 1)
             {
-                char delim = sz_1001f94c[0];
+                char delim = g_templateDelimiter[0];
                 do
                 {
                     if (*segment == delim)
@@ -59,8 +59,8 @@ void MAP_PATH::ResolveTemplate(char *source)
             returned[0] = 0;
             GetPrivateProfileStringA(AppName, keyName, Default, returned, 0x400, m_interface);
             strcat(destination, returned);
-            p = MapFindToken(segment, sz_1001f958);
-        } while (p);
+            marker = MapFindToken(segment, g_templateEndToken);
+        } while (marker);
         if (segment)
             strcat(destination, segment);
         size_t result = strlen(destination) + 1;
@@ -76,23 +76,23 @@ void MAP_PATH::ResolveApp(const char *app, char *source)
     char expanded[1024];
     memset(destination, 0, sizeof(destination));
     const char *segment = source;
-    const char *p = MapFindToken(source, sz_1001f96c);
+    const char *marker = MapFindToken(source, g_appTokenStart);
     const char *next = 0;
-    if (!p)
+    if (!marker)
         return;
 
     while (1)
     {
-        strncat(destination, segment, (size_t)(p - segment - 1));
-        const char *keyPos = p;
-        if (p)
+        strncat(destination, segment, (size_t)(marker - segment - 1));
+        const char *keyPos = marker;
+        if (marker)
         {
-            int len = (int)strlen(p) + 1;
+            int len = (int)strlen(marker) + 1;
             char *dst = keyName;
             int remaining = len - 2;
             if (len != 1)
             {
-                char delim = sz_1001f970[0];
+                char delim = g_appDelimiter[0];
                 do
                 {
                     if (*keyPos == delim)
@@ -115,30 +115,30 @@ void MAP_PATH::ResolveApp(const char *app, char *source)
         ResolveApp(app, returned);
 
         expanded[0] = 0;
-        unsigned int out = 0;
-        unsigned int in = 0;
+        unsigned int outIndex = 0;
+        unsigned int inIndex = 0;
         if (strlen(returned) != (unsigned int)-1)
         {
             do
             {
-                char c = returned[in];
-                if (c == '$')
+                char ch = returned[inIndex];
+                if (ch == '$')
                 {
                     strcat(expanded, m_language);
-                    out = (unsigned int)strlen(expanded);
+                    outIndex = (unsigned int)strlen(expanded);
                 }
                 else
                 {
-                    expanded[out++] = c;
+                    expanded[outIndex++] = ch;
                 }
-                expanded[out] = 0;
-                ++in;
-            } while (in <= strlen(returned));
+                expanded[outIndex] = 0;
+                ++inIndex;
+            } while (inIndex <= strlen(returned));
         }
         strcpy(returned, expanded);
         strcat(destination, returned);
-        p = MapFindToken(next, sz_1001f974);
-        if (!p)
+        marker = MapFindToken(next, g_appTokenEnd);
+        if (!marker)
             break;
         segment = next;
     }
@@ -150,27 +150,27 @@ void MAP_PATH::ResolveApp(const char *app, char *source)
 static void ExpandLanguage(MAP_PATH *path, char *dest, const char *src)
 {
     dest[0] = 0;
-    unsigned int out = 0;
-    unsigned int in = 0;
+    unsigned int outIndex = 0;
+    unsigned int inIndex = 0;
     if (!src)
         return;
     if (strlen(src) != (unsigned int)-1)
     {
         do
         {
-            char c = src[in];
-            if (c == '$')
+            char ch = src[inIndex];
+            if (ch == '$')
             {
                 strcat(dest, path->m_language);
-                out = (unsigned int)strlen(dest);
+                outIndex = (unsigned int)strlen(dest);
             }
             else
             {
-                dest[out++] = c;
+                dest[outIndex++] = ch;
             }
-            dest[out] = 0;
-            ++in;
-        } while (in <= (unsigned int)strlen(src));
+            dest[outIndex] = 0;
+            ++inIndex;
+        } while (inIndex <= (unsigned int)strlen(src));
     }
 }
 
@@ -208,23 +208,23 @@ void MAP_PATH::GetText(char *text)
         ResolveTemplate(text);
         strcpy(m_value, text);
         text[0] = 0;
-        unsigned int i = 0;
-        unsigned int j = 0;
+        unsigned int readPos = 0;
+        unsigned int writePos = 0;
         do
         {
-            if (m_value[i] == '\\' && m_value[i + 1] == 'n')
+            if (m_value[readPos] == '\\' && m_value[readPos + 1] == 'n')
             {
-                text[j] = '\n';
-                i += 2;
+                text[writePos] = '\n';
+                readPos += 2;
             }
             else
             {
-                text[j] = m_value[i];
-                i += 1;
+                text[writePos] = m_value[readPos];
+                readPos += 1;
             }
-            ++j;
-        } while (i < strlen(m_value));
-        text[j] = 0;
+            ++writePos;
+        } while (readPos < strlen(m_value));
+        text[writePos] = 0;
     }
 }
 

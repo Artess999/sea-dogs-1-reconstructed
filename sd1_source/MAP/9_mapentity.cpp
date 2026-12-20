@@ -12,10 +12,10 @@ WorldData::WorldData()
 {
     m_nationCount = 0;
     m_cannonCount = 0;
-    m_25B24 = 0;
+    unk_25B24 = 0;
     m_maxShipClass = 0;
     m_shipCount = 0;
-    m_2AB34 = 0;
+    unk_2AB34 = 0;
 }
 
 // ---------------------------------------------------------------------------
@@ -23,13 +23,13 @@ WorldData::WorldData()
 // ---------------------------------------------------------------------------
 int MAP_PLAYER_TIME::TimeSet(float value)
 {
-    if (value < flt_1001ba38)
+    if (value < g_zeroFloat)
         return 0;
     rate = value;
     return 1;
 }
 
-void MAP_PLAYER_TIME::TimeUpdate(int arg)
+void MAP_PLAYER_TIME::TimeUpdate(int deltaTime)
 {
     if (unk_58 != 0)
     {
@@ -64,21 +64,21 @@ void MAP_PLAYER_TIME::TimeUpdate(int arg)
             }
         }
     }
-    int elapsed = (int)((float)arg * rate);
+    int elapsed = (int)((float)deltaTime * rate);
     unk_54 = 0;
     dateParts[0] += elapsed;
     int *parts = dateParts;
     int i = 0;
     do
     {
-        unsigned int q = (unsigned int)(*parts) / (unsigned int)divisors[i];
-        if (q == 0)
+        unsigned int carry = (unsigned int)(*parts) / (unsigned int)divisors[i];
+        if (carry == 0)
             return;
         ++i;
-        if (unk_50 == i && q > 0)
+        if (unk_50 == i && carry > 0)
             unk_54 = 1;
         *parts = resets[i - 1];
-        parts[1] += (int)q;
+        parts[1] += (int)carry;
         ++parts;
     } while (i < 5);
 }
@@ -98,9 +98,9 @@ int MAP_PLAYER::FindItem(const char *name)
     return 0;
 }
 
-void MAP_PLAYER::PlayerUpdate(int value)
+void MAP_PLAYER::PlayerUpdate(int timeValue)
 {
-    m_time.TimeUpdate(value);
+    m_time.TimeUpdate(timeValue);
     unk_AC &= ~4;
     if (unk_84 <= unk_1D0)
     {
@@ -112,13 +112,13 @@ void MAP_PLAYER::PlayerUpdate(int value)
             do
             {
                 if (i == 0)
-                    value = 3000;
+                    timeValue = 3000;
                 else
-                    value = (int)((float)value * flt_1001baa0);
+                    timeValue = (int)((float)timeValue * g_repairTimeFactor);
                 ++i;
             } while (i < count);
         }
-        unk_84 = value;
+        unk_84 = timeValue;
         unk_AC |= 4;
     }
 }
@@ -199,9 +199,9 @@ dword MAP::Init(void *api)
             return 0;
         MapRegisterApi2D(g_api2d);
         m_ready = 1;
-        g_api->v62(1, (dword)m_004, 0);
+        g_api->v62(1, (dword)unk_04, 0);
         g_screenSurface = -1;
-        g_207C8 = -1;
+        g_savedCursorMode = -1;
         g_api->v29(screen);
         g_screenRect.left = 0;
         g_screenRect.top = 0;
@@ -214,8 +214,8 @@ dword MAP::Init(void *api)
         g_screenSurface = MapCreateSurface(&g_screenRect);
         if (g_screenSurface >= 0)
         {
-            g_uiScaleX = (float)screen[0] * flt_1001bb18;
-            g_uiScaleY = (float)screen[1] * flt_1001bb14;
+            g_uiScaleX = (float)screen[0] * g_uiBaseScaleX;
+            g_uiScaleY = (float)screen[1] * g_uiBaseScaleY;
             MapSetCurrentSurface(g_screenSurface);
             MapSetScale(g_uiScaleX, g_uiScaleY);
             MapSetCurrentSurface(g_screenSurface);
@@ -234,7 +234,7 @@ dword MAP::Init(void *api)
                     g_path->GetKey(aCommon_7, aPath, ReturnedString);
                     const char *cursorName = g_path->GetKey(aCommon_8, aCursor);
                     g_cursorTex[0] = MapLoadImage(cursorName, ReturnedString);
-                    g_api2d->v07(g_cursorTex[0], &g_55788Rect);
+                    g_api2d->v07(g_cursorTex[0], &g_cursorBaseRect);
                     g_worldData.LoadAll();
                     g_font = new MAP_FONT(g_api, g_api2d);
                     g_font->m_scale = g_uiScaleY;
@@ -243,8 +243,8 @@ dword MAP::Init(void *api)
                     g_prevMapIndex = -1;
                     g_mapActive = 1;
                     g_activeMapIndex = 0;
-                    g_unk_10020774 = MapLoadImage(aTrans137Tga, ReturnedString);
-                    g_207CC = MapLoadImage(aWhite137Tga, ReturnedString);
+                    g_shadowTexture = MapLoadImage(aTrans137Tga, ReturnedString);
+                    g_highlightTexture = MapLoadImage(aWhite137Tga, ReturnedString);
                     g_path->GetKey(aCommon_9, aScrollUp, buffer);
                     g_scrollUpTex[0] = MapLoadImageVariant(buffer, aNorTga, ReturnedString);
                     g_scrollUpTex[1] = MapLoadImageVariant(buffer, aHiTga, ReturnedString);
@@ -271,9 +271,9 @@ dword MAP::Init(void *api)
                         const char *key = g_path->GetKey(aCommon_12, buffer);
                         MapLoadImage(key, ReturnedString);
                     }
-                    g_10054094 = 0;
-                    g_10054098 = 0;
-                    g_unk_10055544 = 0;
+                    g_cursorOffsetX = 0;
+                    g_cursorOffsetY = 0;
+                    g_cursorIndex = 0;
                     return 1;
                 }
             }
@@ -304,37 +304,37 @@ dword MAP::Realize(dword delta)
         g_player = (MAP_PLAYER *)m_owner;
         if (!g_player)
             return 1;
-        g_playerF4 = g_player->m_time.dateParts[4];
+        g_playerMonth = g_player->m_time.dateParts[4];
     }
     if (g_mapActive)
     {
         if (g_prevMapIndex >= 0)
         {
             CMainMap *oldMap = g_maps[g_prevMapIndex];
-            if (oldMap && oldMap->m_014)
+            if (oldMap && oldMap->m_active)
                 g_uiManager.UiRemove(oldMap);
         }
         CMainMap *map = g_maps[g_activeMapIndex];
         g_uiManager.UiAdd(map);
         g_prevMapIndex = g_activeMapIndex;
         g_mapActive = 0;
-        if (g_mapFlag100559F4)
+        if (g_pendingIslandOpen)
             g_mainMapA->OpenIsland(g_islandNameBuf, 0);
     }
     POINT pt;
     MapGetCursor(&pt);
     MapBlitBackground();
     g_uiManager.UiMouseMove((int)delta);
-    g_559FC = (int)delta;
-    int t = g_55A14 + (int)delta;
-    int frames = g_55A18 + 1;
-    g_55A14 = t;
-    g_55A18 = frames;
-    if (t >= 1000)
+    g_lastDelta = (int)delta;
+    int elapsedMs = g_frameTimeAccum + (int)delta;
+    int frameCount = g_frameCount + 1;
+    g_frameTimeAccum = elapsedMs;
+    g_frameCount = frameCount;
+    if (elapsedMs >= 1000)
     {
-        g_55A10 = frames;
-        g_55A14 = 0;
-        g_55A18 = 0;
+        g_fps = frameCount;
+        g_frameTimeAccum = 0;
+        g_frameCount = 0;
     }
     return 1;
 }
@@ -347,22 +347,22 @@ dword MAP::f4(dword, dword)
     {
         g_uiManager.UiUpdate();
         MapBlitImage(-2, g_screenSurface, 0, 0, 0);
-        int x = g_10054094 + pt.x;
-        int y = g_10054098 + pt.y;
-        MapBlitImage(-2, g_cursorTex[g_unk_10055544], x, y, 1);
+        int x = g_cursorOffsetX + pt.x;
+        int y = g_cursorOffsetY + pt.y;
+        MapBlitImage(-2, g_cursorTex[g_cursorIndex], x, y, 1);
     }
     return 1;
 }
 
-dword MAP::f5(dword a, dword b, dword c)
+dword MAP::f5(dword msg, dword wParam, dword lParam)
 {
-    if ((a == 0x100 || a == 0x201 || a == 0x204) && g_mapFlag100559F4)
+    if ((msg == 0x100 || msg == 0x201 || msg == 0x204) && g_pendingIslandOpen)
     {
-        g_api->v77((dword)g_207C8, 0);
-        g_mapFlag100559F4 = 0;
+        g_api->v77((dword)g_savedCursorMode, 0);
+        g_pendingIslandOpen = 0;
         g_dispatch->table->event(g_dispatch, 0xBBA, 5, 0, 0);
     }
-    g_uiManager.UiDispatch((int)a, (int)b, (int)c);
+    g_uiManager.UiDispatch((int)msg, (int)wParam, (int)lParam);
     return 1;
 }
 
@@ -377,7 +377,7 @@ dword MAP::ProcessMessage(MESSAGE *message)
         char *name = (char *)&message->argument;
         if (_strcmpi(name, aMap_1) != 0)
         {
-            g_mapFlag100559F4 = 1;
+            g_pendingIslandOpen = 1;
             strcpy(g_islandNameBuf, name);
         }
     }

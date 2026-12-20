@@ -105,73 +105,73 @@ char aBoolCmainmapSa[40] = "BOOL CMainMap::Sail2Island(long island)";
 // ref 0x1001b9e8
 char aVoidCmainmapEd_2[56] = "void CMainMap::EditIslandCallback(CEdit *e, char *Temp)";
 // ref 0x1001ba20
-double dbl_1001ba20 = 4.7123889803846897;
+double g_angleThreeHalfPi = 4.7123889803846897;
 // ref 0x1001ba28
-double dbl_1001ba28 = 1.5707963267948966;
+double g_angleHalfPi = 1.5707963267948966;
 // ref 0x1001ba30
-double dbl_1001ba30 = 3.1415926535897931;
+double g_anglePi = 3.1415926535897931;
 // ref 0x1001ba38
-float flt_1001ba38 = 0.0f;
+float g_zeroFloat = 0.0f;
 // ref 0x1001ba8c
-float flt_1001ba8c = 400.0f;
+float g_designHalfWidth = 400.0f;
 // ref 0x1001ba90
-float flt_1001ba90 = 0.5f;
+float g_half = 0.5f;
 // ref 0x1001ba94
-float flt_1001ba94 = 300.0f;
+float g_designHalfHeight = 300.0f;
 // ref 0x1001ba98
-float flt_1001ba98 = 0.00130208337f;
+float g_messageHeightScale = 0.00130208337f;
 // ref 0x1001ba9c
-float flt_1001ba9c = 0.0009765625f;
+float g_messageWidthScale = 0.0009765625f;
 // ref 0x1001baa0
-float flt_1001baa0 = 1.5f;
+float g_repairTimeFactor = 1.5f;
 // ref 0x1001baa4
-float flt_1001baa4 = 1.0f;
+float g_oneFloat = 1.0f;
 // ref 0x1001baa8
-float flt_1001baa8 = 0.0166666675f;
+float g_cellGridScale = 0.0166666675f;
 // ref 0x1001baac
-float flt_1001baac = -0.0166666675f;
+float g_negCellGridScale = -0.0166666675f;
 // ref 0x1001bab0
-float flt_1001bab0 = 192.0f;
+float g_anchorTimeRate = 192.0f;
 // ref 0x1001bab4
-float flt_1001bab4 = 0.0250000004f;
+float g_anchorTimeStep = 0.0250000004f;
 // ref 0x1001bab8
-float flt_1001bab8 = 0.0500000007f;
+float g_deltaTimeFactor = 0.0500000007f;
 // ref 0x1001babc
-float flt_1001babc = 0.666666687f;
+float g_minEnemyHpRatio = 0.666666687f;
 // ref 0x1001bac0
-float flt_1001bac0 = 0.588235259f;
+float g_enemyStrongHpRatio = 0.588235259f;
 // ref 0x1001bac4
-float flt_1001bac4 = 2000.0f;
+float g_encounterIntervalBase = 2000.0f;
 // ref 0x1001bac8
-float flt_1001bac8 = 0.00999999978f;
+float g_encounterEpsilon = 0.00999999978f;
 // ref 0x1001bacc
-float flt_1001bacc = 0.400000006f;
+float g_cellCenterOffset = 0.400000006f;
 // ref 0x1001bad0
-float flt_1001bad0 = 20.0f;
+float g_shipCenterOffset = 20.0f;
 // ref 0x1001bad4
-float flt_1001bad4 = 96000.0f;
+float g_sailingTimeRate = 96000.0f;
 // ref 0x1001bad8
 char aMapInitVoidApi[24] = "MAP::Init(void * __API)";
 // ref 0x1001bb14
-float flt_1001bb14 = 0.00166666671f;
+float g_uiBaseScaleY = 0.00166666671f;
 // ref 0x1001bb18
-float flt_1001bb18 = 0.00124999997f;
+float g_uiBaseScaleX = 0.00124999997f;
 // ref 0x1001bb1c
-float flt_1001bb1c = 0.100000001f;
+float g_unk_1bb1c = 0.100000001f;
 // ref 0x1001bb20
-float flt_1001bb20 = 4.17232506e-08f;
+float g_unk_1bb20 = 4.17232506e-08f;
 // ref 0x1001bb24
-float flt_1001bb24 = 1.89999998f;
+float g_unk_1bb24 = 1.89999998f;
 // ref 0x1001bb28
-float flt_1001bb28 = 22.0f;
+float g_unk_1bb28 = 22.0f;
 // ref 0x1001bbac
-float flt_1001bbac = 40.0f;
+float g_unk_1bbac = 40.0f;
 // ref 0x1001bbb0
-float flt_1001bbb0 = 600.0f;
+float g_screenBaseHeight = 600.0f;
 // ref 0x1001bbb4
-float flt_1001bbb4 = 0.300000012f;
+float g_screenRoundBias = 0.300000012f;
 // ref 0x1001bbb8
-float flt_1001bbb8 = 800.0f;
+float g_screenBaseWidth = 800.0f;
 // ref 0x1001e040
 int g_mapWidth = 240;
 // ref 0x1001e044
@@ -185,22 +185,22 @@ int g_whiteMessagesTexture = -1;
 // ref 0x1001e054
 int g_mapMessageTexture2 = -1;
 // ref 0x1001e058
-int g_unk_1e058 = 1000;
+int g_lastClickTick = 1000;
 // ref 0x1001e05c
-int g_unk_1e05c = -1;
+int g_lastMessageValue = -1;
 // ref 0x1001e060
 int g_unk_1e060 = 0;
 // ref 0x1001e080
 char g_monthTable[12][32] = {"January", "February", "March",     "April",   "May",      "June",
                              "July",    "August",   "September", "October", "November", "December"};
 // ref 0x1001e200
-int g_unk_1e200 = 1;
+int g_firstMovePending = 1;
 // ref 0x1001e204
 int g_unk_1e204 = 97;
 // ref 0x1001e208
 char g_errorPath[14] = "c:\\errors.err";
 // ref 0x1001e218
-char sz_1001e218[3] = "%s";
+char g_unk_1e218[3] = "%s";
 // ref 0x1001e21c
 char Mode[4] = "w+b";
 // ref 0x1001e220
@@ -246,7 +246,7 @@ char aSpriteD[9] = "sprite%d";
 // ref 0x1001e314
 char aSprites[8] = "Sprites";
 // ref 0x1001e31c
-char sz_1001e31c[2] = ",";
+char g_unk_1e31c[2] = ",";
 // ref 0x1001e320
 char aDS[6] = "%d,%s";
 // ref 0x1001e328
@@ -418,7 +418,7 @@ char aPatternS[10] = "Pattern%s";
 // ref 0x1001e72c
 char aMapD[6] = "map%d";
 // ref 0x1001e734
-char sz_1001e734[2] = ",";
+char g_patternRowDelim[2] = ",";
 // ref 0x1001e738
 char aD_1[3] = "%d";
 // ref 0x1001e73c
@@ -432,7 +432,7 @@ char aMapD_0[6] = "map%d";
 // ref 0x1001e764
 char aPatternisland_0[14] = "PatternIsland";
 // ref 0x1001e774
-char sz_1001e774[2] = ",";
+char g_patternIslandDelim[2] = ",";
 // ref 0x1001e778
 char aD_2[3] = "%d";
 // ref 0x1001e77c
@@ -456,11 +456,11 @@ char aMessages_0[9] = "Messages";
 // ref 0x1001e7e4
 char aD_5[3] = "%d";
 // ref 0x1001e7e8
-char sz_1001e7e8[2] = ",";
+char g_messageNumberDelim[2] = ",";
 // ref 0x1001e7ec
 char aMonths[9] = "#months#";
 // ref 0x1001e7f8
-char sz_1001e7f8[2] = ",";
+char g_monthDelim[2] = ",";
 // ref 0x1001e7fc
 char aResourceIniMap_2[26] = "RESOURCE\\INI\\mapparam.ini";
 // ref 0x1001e818
@@ -494,7 +494,7 @@ char String1[5] = "name";
 // ref 0x1001e8c4
 char aD_7[3] = "%d";
 // ref 0x1001e8c8
-char sz_1001e8c8[2] = ",";
+char g_islandListDelim[2] = ",";
 // ref 0x1001e8cc
 char aDDD[9] = "%d,%d,%d";
 // ref 0x1001e8d8
@@ -526,9 +526,9 @@ char aAnchors_0[8] = "Anchors";
 // ref 0x1001e998
 char aD_10[3] = "%d";
 // ref 0x1001e99c
-char sz_1001e99c[2] = "\"";
+char g_anchorQuoteSearch[2] = "\"";
 // ref 0x1001e9a0
-char sz_1001e9a0[2] = "\"";
+char g_anchorQuoteDelim[2] = "\"";
 // ref 0x1001e9a4
 char aError_1[6] = "Error";
 // ref 0x1001e9ac
@@ -738,49 +738,49 @@ char aMap_1[4] = "map";
 // ref 0x1001f008
 char aXo[4] = "xo:";
 // ref 0x1001f00c
-char sz_1001f00c[2] = ",";
+char g_layoutXoDelim[2] = ",";
 // ref 0x1001f010
 char aD_46[3] = "%d";
 // ref 0x1001f014
 char aYo[4] = "yo:";
 // ref 0x1001f018
-char sz_1001f018[2] = ",";
+char g_layoutYoDelim[2] = ",";
 // ref 0x1001f01c
 char aD_47[3] = "%d";
 // ref 0x1001f020
 char aXl[4] = "xl:";
 // ref 0x1001f024
-char sz_1001f024[2] = ",";
+char g_layoutXlDelim[2] = ",";
 // ref 0x1001f028
 char aD_48[3] = "%d";
 // ref 0x1001f02c
 char aYl[4] = "yl:";
 // ref 0x1001f030
-char sz_1001f030[2] = ",";
+char g_layoutYlDelim[2] = ",";
 // ref 0x1001f034
 char aD_49[3] = "%d";
 // ref 0x1001f038
 char aXr[4] = "xr:";
 // ref 0x1001f03c
-char sz_1001f03c[2] = ",";
+char g_layoutXrDelim[2] = ",";
 // ref 0x1001f040
 char aD_50[3] = "%d";
 // ref 0x1001f044
 char aYr[4] = "yr:";
 // ref 0x1001f048
-char sz_1001f048[2] = ",";
+char g_layoutYrDelim[2] = ",";
 // ref 0x1001f04c
 char aD_51[3] = "%d";
 // ref 0x1001f050
 char aFont[7] = "font:\"";
 // ref 0x1001f058
-char sz_1001f058[2] = ",";
+char g_formatFontDelim[2] = ",";
 // ref 0x1001f05c
 char aDD_1[6] = "%d,%d";
 // ref 0x1001f064
 char aFile[7] = "file:\"";
 // ref 0x1001f06c
-char sz_1001f06c[2] = "\"";
+char g_formatFileQuote[2] = "\"";
 // ref 0x1001f070
 char aRgb[6] = "rgb:\"";
 // ref 0x1001f078
@@ -788,11 +788,11 @@ char aDDD_0[9] = "%d,%d,%d";
 // ref 0x1001f084
 char aTxt[6] = "txt:\"";
 // ref 0x1001f08c
-char sz_1001f08c[2] = "\"";
+char g_formatTxtQuote[2] = "\"";
 // ref 0x1001f090
 char aRun[6] = "run:\"";
 // ref 0x1001f098
-char sz_1001f098[2] = "\"";
+char g_formatRunQuote[2] = "\"";
 // ref 0x1001f09c
 char aRgbfont[10] = "rgbfont:\"";
 // ref 0x1001f0a8
@@ -800,31 +800,31 @@ char aDDD_1[9] = "%d,%d,%d";
 // ref 0x1001f0b4
 char aFont_0[7] = "font:\"";
 // ref 0x1001f0bc
-char sz_1001f0bc[2] = ",";
+char g_textFontDelim[2] = ",";
 // ref 0x1001f0c0
 char aDD_2[6] = "%d,%d";
 // ref 0x1001f0c8
 char aType[6] = "type:";
 // ref 0x1001f0d0
-char sz_1001f0d0[2] = ",";
+char g_textTypeDelim[2] = ",";
 // ref 0x1001f0d4
 char aD_11[3] = "%d";
 // ref 0x1001f0d8
 char aShadow[8] = "shadow:";
 // ref 0x1001f0e0
-char sz_1001f0e0[2] = ",";
+char g_textShadowDelim[2] = ",";
 // ref 0x1001f0e4
 char aD_12[3] = "%d";
 // ref 0x1001f0e8
 char aDx[4] = "dx:";
 // ref 0x1001f0ec
-char sz_1001f0ec[2] = "\"";
+char g_textDxQuote[2] = "\"";
 // ref 0x1001f0f0
 char aD_13[3] = "%d";
 // ref 0x1001f0f4
 char aDy[4] = "dy:";
 // ref 0x1001f0f8
-char sz_1001f0f8[2] = "\"";
+char g_textDyQuote[2] = "\"";
 // ref 0x1001f0fc
 char aD_14[3] = "%d";
 // ref 0x1001f100
@@ -876,29 +876,29 @@ char aD_55[3] = "%d";
 // ref 0x1001f1ac
 char aFont_1[7] = "font:\"";
 // ref 0x1001f1b4
-char sz_1001f1b4[2] = ",";
+char g_buttonFontDelim[2] = ",";
 // ref 0x1001f1b8
 char aDD_3[6] = "%d,%d";
 // ref 0x1001f1c0
 char aFile_0[7] = "file:\"";
 // ref 0x1001f1c8
-char sz_1001f1c8[2] = "\"";
+char g_buttonFileQuote[2] = "\"";
 // ref 0x1001f1cc
 char aSSTga[9] = "%s%s.tga";
 // ref 0x1001f1d8
 char aType_0[6] = "type:";
 // ref 0x1001f1e0
-char sz_1001f1e0[2] = ",";
+char g_buttonTypeDelim[2] = ",";
 // ref 0x1001f1e4
 char aD_15[3] = "%d";
 // ref 0x1001f1e8
 char aTxt1[7] = "txt1:\"";
 // ref 0x1001f1f0
-char sz_1001f1f0[2] = "\"";
+char g_buttonCaption2Quote[2] = "\"";
 // ref 0x1001f1f4
 char aTxt_0[6] = "txt:\"";
 // ref 0x1001f1fc
-char sz_1001f1fc[2] = "\"";
+char g_buttonCaptionQuote[2] = "\"";
 // ref 0x1001f200
 char aASa[5] = "A%sA";
 // ref 0x1001f208
@@ -914,7 +914,7 @@ char aD_17[3] = "%d";
 // ref 0x1001f21c
 char aRun_0[6] = "run:\"";
 // ref 0x1001f224
-char sz_1001f224[2] = "\"";
+char g_buttonRunQuote[2] = "\"";
 // ref 0x1001f228
 char aRgbn[7] = "rgbn:\"";
 // ref 0x1001f230
@@ -1001,11 +1001,11 @@ char aD_23[3] = "%d";
 // ref 0x1001f3d0
 char aLength[7] = "length";
 // ref 0x1001f3d8
-char sz_1001f3d8[3] = "%f";
+char g_speedRateFormat[3] = "%f";
 // ref 0x1001f3dc
 char aSpeedrate[10] = "speedrate";
 // ref 0x1001f3e8
-char sz_1001f3e8[3] = "%f";
+char g_turnRateFormat[3] = "%f";
 // ref 0x1001f3ec
 char aTurnrate[9] = "turnrate";
 // ref 0x1001f3f8
@@ -1061,7 +1061,7 @@ char aD_31[3] = "%d";
 // ref 0x1001f4f0
 char aFirerange[10] = "firerange";
 // ref 0x1001f4fc
-char sz_1001f4fc[3] = "%f";
+char g_cannonDamageFormat[3] = "%f";
 // ref 0x1001f500
 char aDamage[7] = "damage";
 // ref 0x1001f508
@@ -1261,31 +1261,31 @@ char aClick_3[6] = "click";
 // ref 0x1001f900
 char aAbcd[5] = "ABCD";
 // ref 0x1001f908
-char sz_1001f908[17] = ".,;:\"'()^%$!?<>&";
+char g_wordBreakChars[17] = ".,;:\"'()^%$!?<>&";
 // ref 0x1001f91c
 char aD_66[3] = "%d";
 // ref 0x1001f920
-char sz_1001f920[2] = "\\";
+char g_pathSeparator[2] = "\\";
 // ref 0x1001f924
 char aResourceTextsS_1[36] = "RESOURCE\\TEXTS\\%s\\INI\\interface.ini";
 // ref 0x1001f948
-char sz_1001f948[2] = "#";
+char g_templateStartToken[2] = "#";
 // ref 0x1001f94c
-char sz_1001f94c[2] = "#";
+char g_templateDelimiter[2] = "#";
 // ref 0x1001f950
 char AppName[5] = "main";
 // ref 0x1001f958
-char sz_1001f958[2] = "#";
+char g_templateEndToken[2] = "#";
 // ref 0x1001f95c
 char aS_21[5] = "#%s#";
 // ref 0x1001f964
 char aS_18[5] = "#%s#";
 // ref 0x1001f96c
-char sz_1001f96c[2] = "@";
+char g_appTokenStart[2] = "@";
 // ref 0x1001f970
-char sz_1001f970[2] = "@";
+char g_appDelimiter[2] = "@";
 // ref 0x1001f974
-char sz_1001f974[2] = "@";
+char g_appTokenEnd[2] = "@";
 // ref 0x1001f978
 char aDDDD[12] = "%d,%d,%d,%d";
 // ref 0x1001f984

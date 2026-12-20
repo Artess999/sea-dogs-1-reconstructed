@@ -17,7 +17,7 @@ BOOL CMainMap::ShowIslandCell(long x, long y, long flag, long sprite)
     int startX = x - rc.right / 2;
     int startY = y - rc.bottom / 2;
     dword *srcPixels = (dword *)g_api2d->v11(sprite);
-    dword *dstPixels = (dword *)g_api2d->v11(m_167BE4);
+    dword *dstPixels = (dword *)g_api2d->v11(m_mapOpenImage);
     int mapWidth = m_mapCloseRect.right;
     if ((int)srcPixels < 10000)
         MessageBoxA(0, aShowislandcell, aError_1, 0);
@@ -58,7 +58,7 @@ BOOL CMainMap::ShowCell(long x, long y, long flag, long sprite)
     int startX = g_mapCellWidth * (int)x - (rc.right - g_mapCellWidth) / 2;
     int startY = g_mapCellHeight * (int)y - (rc.bottom - g_mapCellHeight) / 2;
     dword *srcPixels = (dword *)g_api2d->v11(sprite);
-    dword *dstPixels = (dword *)g_api2d->v11(m_167BE4);
+    dword *dstPixels = (dword *)g_api2d->v11(m_mapOpenImage);
     int mapWidth = m_mapCloseRect.right;
     if ((int)srcPixels < 10000)
         MessageBoxA(0, aShowcellDwordA, aError_3, 0);
@@ -93,7 +93,7 @@ BOOL CMainMap::Stop()
 {
     try
     {
-        m_014 = 1;
+        m_active = 1;
         return 1;
     }
     catch (int e)
@@ -117,42 +117,42 @@ BOOL CMainMap::Realize()
 {
     try
     {
-        if (m_03C)
+        if (m_refresh)
         {
-            MapBlitImage(m_008, m_004, 0, 0, 0);
+            MapBlitImage(m_canvasSurface, m_backgroundSurface, 0, 0, 0);
             DrawIslands();
             DrawAnchors();
             m_2d->Reset();
-            if (m_040)
-                MapBlitRect(m_008, m_5685C, &m_messageRect, 0);
-            m_03C = 0;
-            m_038 = 1;
+            if (m_messageVisible)
+                MapBlitRect(m_canvasSurface, m_messageTexture, &m_messageRect, 0);
+            m_refresh = 0;
+            m_redraw = 1;
         }
-        if (m_55788 == 0 && m_167C40 >= 0)
+        if (m_messageDelay == 0 && m_pendingMessage >= 0)
         {
-            int idx = m_167C40;
+            int idx = m_pendingMessage;
             SetMessages(1, idx, m_messages[idx].text);
-            m_167C40 = -1;
+            m_pendingMessage = -1;
         }
-        if (m_038)
+        if (m_redraw)
         {
-            if (m_040 == 0)
+            if (m_messageVisible == 0)
                 DrawIslandsFlags();
-            if (g_mainMapA->m_040 == 0)
+            if (g_mainMapA->m_messageVisible == 0)
             {
                 RECT rc = m_mapRect;
-                int dx = (int)m_167BCC;
-                int dy = (int)m_167BD0;
+                int dx = (int)m_mapPosX;
+                int dy = (int)m_mapPosY;
                 OffsetRect(&rc, dx, dy);
-                int shipX = (int)(m_167BAC - m_167BD4 + m_167BCC - (float)(m_shipRect.right / 2));
-                int shipY = (int)(m_167BB0 - m_167BD8 + m_167BD0 - (float)(m_shipRect.bottom / 2));
-                MapBlitClipped(m_008, m_167BF4, &rc, shipX, shipY, 1);
+                int shipX = (int)(m_shipX - m_mapShiftX + m_mapPosX - (float)(m_shipRect.right / 2));
+                int shipY = (int)(m_shipY - m_mapShiftY + m_mapPosY - (float)(m_shipRect.bottom / 2));
+                MapBlitClipped(m_canvasSurface, m_shipImage, &rc, shipX, shipY, 1);
             }
-            MapBlit(m_008, m_018, m_01C, 0);
+            MapBlit(m_canvasSurface, m_offsetX, m_offsetY, 0);
         }
-        m_038 = 1;
-        if (--m_55788 < 0)
-            m_55788 = 0;
+        m_redraw = 1;
+        if (--m_messageDelay < 0)
+            m_messageDelay = 0;
     }
     catch (int e)
     {
@@ -211,15 +211,15 @@ void CMainMap::WaitForTime(DWORD deltaTime)
 {
     try
     {
-        if (!g_player || (m_040 != 0 && m_167C34 != 7))
+        if (!g_player || (m_messageVisible != 0 && m_messageType != 7))
             return;
-        float f2 = (float)deltaTime * flt_1001bab8;
-        float f3 = (float)deltaTime * flt_1001bab4 + m_56874;
-        m_56874 = f3;
-        if (flt_1001ba94 < f3)
-            m_56874 = 300.0f;
-        g_20734 = f2 * m_56874 * flt_1001bab0;
-        if (m_040 == 0 && m_currentAnchor >= 0)
+        float deltaRate = (float)deltaTime * g_deltaTimeFactor;
+        float scaledTime = (float)deltaTime * g_anchorTimeStep + m_timeFactor;
+        m_timeFactor = scaledTime;
+        if (g_designHalfHeight < scaledTime)
+            m_timeFactor = 300.0f;
+        g_timeRate = deltaRate * m_timeFactor * g_anchorTimeRate;
+        if (m_messageVisible == 0 && m_currentAnchor >= 0)
             SetMessages(1, 7, m_messages[7].text);
         int anchorVal = (m_currentAnchor >= 0) ? m_anchors[m_currentAnchor].island : m_spriteCount;
         if (anchorVal == -2)
@@ -237,16 +237,16 @@ void CMainMap::WaitForTime(DWORD deltaTime)
             m_currentAnchor = -1;
             DrawAnchors();
         }
-        if (anchorVal > 0 && g_player->m_time.dateParts[3] == m_167C3C)
+        if (anchorVal > 0 && g_player->m_time.dateParts[3] == m_anchorExpireDay)
         {
             SetMessages(0, 0, 0);
             m_currentAnchor = -1;
             DrawAnchors();
         }
-        int ix = (int)(m_167BAC * flt_1001baa8);
-        int iy = (int)(m_167BB0 * flt_1001baa8);
-        float x = (m_167BAC - (float)(ix * 60)) * flt_1001baa8 + (float)ix;
-        float y = (m_167BB0 - (float)(iy * 60)) * flt_1001baa8 + (float)iy;
+        int ix = (int)(m_shipX * g_cellGridScale);
+        int iy = (int)(m_shipY * g_cellGridScale);
+        float x = (m_shipX - (float)(ix * 60)) * g_cellGridScale + (float)ix;
+        float y = (m_shipY - (float)(iy * 60)) * g_cellGridScale + (float)iy;
         MapSailAndEvent(deltaTime, x, y);
     }
     catch (int e)
@@ -293,62 +293,62 @@ void CMainMap::StartNewSector(long island)
                 throw;
             }
         }
-        m_55888 = 0;
-        int cell = (int)(m_167BAC * flt_1001baa8) - (int)(m_167BB0 * flt_1001baac) * 20;
-        g_20730 = 1;
+        m_pendingSectorStart = 0;
+        int cell = (int)(m_shipX * g_cellGridScale) - (int)(m_shipY * g_negCellGridScale) * 20;
+        g_sectorActive = 1;
         g_player->m_time.TimeSet(1.0f);
         g_dispatch->table->event(g_dispatch, 0xBCA, 5, 0, 0);
-        memcpy(m_55858, m_playerState, 6 * sizeof(float));
+        memcpy(m_savedState, m_playerState, 6 * sizeof(float));
         if (island < 0)
         {
             nameBuf[0] = 0;
-            m_55790[0] = 1;
-            m_55790[1] = cell;
+            m_patternNations[0] = 1;
+            m_patternNations[1] = cell;
         }
         else
         {
             MAP_ISLAND_ENTRY *isl = &m_islands[island];
             int row = isl->mapCell / 20;
             int col = isl->mapCell % 20;
-            m_167BBC = (float)(col * 60 + 30);
-            m_167BC0 = (float)(row * 60 + 30);
-            float dx = m_167BBC - m_167BAC;
+            m_targetX = (float)(col * 60 + 30);
+            m_targetY = (float)(row * 60 + 30);
+            float dx = m_targetX - m_shipX;
             float angle;
             if (dx == 0.0f)
                 angle = 0.0f;
             else
             {
-                float at = (float)atan((double)((m_167BC0 - m_167BB0) / dx));
-                double base = (m_167BAC < m_167BBC) ? dbl_1001ba28 : dbl_1001ba20;
-                angle = (float)(base - at);
+                float atanAngle = (float)atan((double)((m_targetY - m_shipY) / dx));
+                double baseAngle = (m_shipX < m_targetX) ? g_angleHalfPi : g_angleThreeHalfPi;
+                angle = (float)(baseAngle - atanAngle);
             }
-            g_player->unk_170 = (float)(angle - dbl_1001ba30);
+            g_player->unk_170 = (float)(angle - g_anglePi);
             strcpy(nameBuf, isl->name);
-            m_55790[0] = 1;
-            m_55790[1] = isl->mapCell;
-            if (m_167C34 == 8)
+            m_patternNations[0] = 1;
+            m_patternNations[1] = isl->mapCell;
+            if (m_messageType == 8)
             {
-                m_5578C = 8;
-                m_55790[0] = -1;
-                int n = rand() % 3;
-                for (int i = 0; i < n; ++i)
+                m_eventType = 8;
+                m_patternNations[0] = -1;
+                int rollCount = rand() % 3;
+                for (int i = 0; i < rollCount; ++i)
                 {
-                    int r = rand() % 2;
+                    int roll = rand() % 2;
                     if (isl->nation == 1 && (rand() % 100) > 20)
-                        r = 0;
+                        roll = 0;
                 }
-                int extra = n;
+                int extraCount = rollCount;
                 for (;;)
                 {
-                    int r = rand() % 4;
-                    if (r + n <= extra)
+                    int roll = rand() % 4;
+                    if (roll + rollCount <= extraCount)
                         break;
-                    ++extra;
+                    ++extraCount;
                 }
-                g_dispatch->table->event(g_dispatch, 0x204, 5, 0, aS_3, 0xE8, &m_5578C);
+                g_dispatch->table->event(g_dispatch, 0x204, 5, 0, aS_3, 0xE8, &m_eventType);
             }
         }
-        g_dispatch->table->event(g_dispatch, 0x204, 5, 0, aS_4, 0xE8, &m_5578C);
+        g_dispatch->table->event(g_dispatch, 0x204, 5, 0, aS_4, 0xE8, &m_eventType);
         g_dispatch->table->event(g_dispatch, 0x1F40, 5, 0, aS_5, 0x48, nameBuf);
         g_dispatch->table->event(g_dispatch, 0xBC2, 5, 0, 0);
     }
@@ -373,11 +373,11 @@ long CMainMap::GetNationFromLayer(long layer, long x, long z, long nearIsland, l
 {
     try
     {
-        int p = (layer < 4) ? m_patterns[layer][x][z] : m_layer[x * 15 + z];
-        if (p == 0)
+        int layerPattern = (layer < 4) ? m_patterns[layer][x][z] : m_layer[x * 15 + z];
+        if (layerPattern == 0)
             return -1;
         if (pattern)
-            *pattern = p;
+            *pattern = layerPattern;
         long nation = layer;
         if (layer == 4)
         {
@@ -505,7 +505,7 @@ long CMainMap::ProcessPattern(long idx, long nation, long pattern)
 {
     try
     {
-        m_55790[idx] = (int)nation;
+        m_patternNations[idx] = (int)nation;
         int *row = &m_enemyPatterns[idx][0];
         for (int i = 0; i < 24; ++i)
             row[i] = -1;
@@ -515,13 +515,13 @@ long CMainMap::ProcessPattern(long idx, long nation, long pattern)
                 m_enemyPatterns[1][i] = -1;
         }
         MAP_PATTERN_INFO *info = &m_patternInfo[pattern];
-        int n1 = 0;
-        for (; n1 < info->x; ++n1)
-            row[n1] = (int)GetShipType(1, info->dx, info->y);
-        int n2 = 0;
-        for (; n2 < info->dy; ++n2)
-            row[12 + n2] = (int)GetShipType(0, info->b, info->a);
-        return info->dy + info->x;
+        int shipIdx = 0;
+        for (; shipIdx < info->merchantCount; ++shipIdx)
+            row[shipIdx] = (int)GetShipType(1, info->merchantMinClass, info->merchantMaxClass);
+        int enemyIndex = 0;
+        for (; enemyIndex < info->enemyCount; ++enemyIndex)
+            row[12 + enemyIndex] = (int)GetShipType(0, info->enemyMinClass, info->enemyMaxClass);
+        return info->enemyCount + info->merchantCount;
     }
     catch (int e)
     {
@@ -548,7 +548,7 @@ void CMainMap::CalculateOurEnemyHP(long *ourHp, long *enemyHp)
         long our = 0;
         for (int i = 0; i < 2; ++i)
         {
-            if (m_55790[i] < 0)
+            if (m_patternNations[i] < 0)
                 continue;
             for (int j = 0; j < 24; ++j)
             {
@@ -630,44 +630,44 @@ BOOL CMainMap::GetWar(long existLayer, long x, long y, long firstNation, long ne
     int layers[5];
     try
     {
-        int count = 0;
-        int li;
-        for (li = 0; li < 5; ++li)
+        int layerCount = 0;
+        int layerIndex;
+        for (layerIndex = 0; layerIndex < 5; ++layerIndex)
         {
-            int pp = (li < 4) ? m_patterns[li][x][y] : m_layer[x * 15 + y];
-            if (pp != 0)
-                ++count;
+            int layerPattern = (layerIndex < 4) ? m_patterns[layerIndex][x][y] : m_layer[x * 15 + y];
+            if (layerPattern != 0)
+                ++layerCount;
         }
-        if (count <= 1)
+        if (layerCount <= 1)
             return 0;
-        int matches = 0;
-        for (li = 0; li < 5; ++li)
+        int matchCount = 0;
+        for (layerIndex = 0; layerIndex < 5; ++layerIndex)
         {
-            long p = (li < 4) ? m_patterns[li][x][y] : m_layer[x * 15 + y];
-            if (p != 0 && p != existLayer)
+            long patternValue = (layerIndex < 4) ? m_patterns[layerIndex][x][y] : m_layer[x * 15 + y];
+            if (patternValue != 0 && patternValue != existLayer)
             {
-                long n1 = GetNationFromLayer(existLayer, x, y, nearIsland, 0);
+                long existNation = GetNationFromLayer(existLayer, x, y, nearIsland, 0);
                 long localPattern = 0;
-                long n2 = GetNationFromLayer(li, x, y, nearIsland, &localPattern);
-                if (isEnemy(n1, n2))
+                long otherNation = GetNationFromLayer(layerIndex, x, y, nearIsland, &localPattern);
+                if (isEnemy(existNation, otherNation))
                 {
-                    nations[matches] = (int)n2;
-                    patterns[matches] = localPattern;
-                    layers[matches] = li;
-                    ++matches;
+                    nations[matchCount] = (int)otherNation;
+                    patterns[matchCount] = localPattern;
+                    layers[matchCount] = layerIndex;
+                    ++matchCount;
                 }
             }
         }
-        if (matches > 0)
+        if (matchCount > 0)
         {
-            int roll = rand() % 300;
-            if (roll > 0xDC)
+            int eventRoll = rand() % 300;
+            if (eventRoll > 0xDC)
             {
-                int pick = rand() % matches;
-                m_5578C = 9;
-                ProcessPattern(1, nations[pick], patterns[pick]);
+                int pickedIndex = rand() % matchCount;
+                m_eventType = 9;
+                ProcessPattern(1, nations[pickedIndex], patterns[pickedIndex]);
                 if (nation)
-                    *nation = nations[pick];
+                    *nation = nations[pickedIndex];
                 return 1;
             }
         }
@@ -690,8 +690,8 @@ BOOL CMainMap::GetWar(long existLayer, long x, long y, long firstNation, long ne
     }
 }
 
-int CMainMap::Slot12()
+int CMainMap::Activate()
 {
-    m_014 = 1;
+    m_active = 1;
     return 1;
 }

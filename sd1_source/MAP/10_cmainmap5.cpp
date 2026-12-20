@@ -10,18 +10,18 @@ void CMainMap::SetMessages(BOOL flag, long message, char *text)
 {
     try
     {
-        if (flag && (g_mapFlag100559F4 || m_55788 != 0))
+        if (flag && (g_pendingIslandOpen || m_messageDelay != 0))
             return;
-        if (m_064 == 0)
+        if (m_messageOpen == 0)
         {
-            if (flag && m_167C40 >= 0 && m_167C40 != message)
+            if (flag && m_pendingMessage >= 0 && m_pendingMessage != message)
                 return;
         }
         else if (flag)
         {
             return;
         }
-        m_064 = flag;
+        m_messageOpen = flag;
         if (flag == 0)
         {
             CButton *exitButton = static_cast<CButton *>(m_buttons[0].widget);
@@ -50,20 +50,20 @@ void CMainMap::SetMessages(BOOL flag, long message, char *text)
                 static_cast<CControl *>(m_buttons[5].widget)->SetTitle(aPayYes);
                 static_cast<CControl *>(m_buttons[6].widget)->SetTitle(aPayNo);
             }
-            m_167C34 = (int)message;
+            m_messageType = (int)message;
             RECT rc = m_mapRect;
-            OffsetRect(&rc, (int)m_167BD4, (int)m_167BD8);
+            OffsetRect(&rc, (int)m_mapShiftX, (int)m_mapShiftY);
             DrawIslandsFlags();
             rc = m_mapRect;
-            OffsetRect(&rc, (int)m_167BCC, (int)m_167BD0);
-            int shipX = (int)(m_167BAC - m_167BD4 + m_167BCC - (float)(m_shipRect.right / 2));
-            int shipY = (int)(m_167BB0 - m_167BD8 + m_167BD0 - (float)(m_shipRect.bottom / 2));
-            MapBlitClipped(m_008, m_167BF4, &rc, shipX, shipY, 1);
+            OffsetRect(&rc, (int)m_mapPosX, (int)m_mapPosY);
+            int shipX = (int)(m_shipX - m_mapShiftX + m_mapPosX - (float)(m_shipRect.right / 2));
+            int shipY = (int)(m_shipY - m_mapShiftY + m_mapPosY - (float)(m_shipRect.bottom / 2));
+            MapBlitClipped(m_canvasSurface, m_shipImage, &rc, shipX, shipY, 1);
             if (m_currentAnchor >= 0)
             {
-                int ax = (int)(m_167BAC - m_167BD4 + m_167BCC - (float)(m_anchorRect.right / 2));
-                int ay = (int)(m_167BB0 - m_167BD8 + m_167BD0 - (float)(m_anchorRect.bottom / 2));
-                MapBlitClipped(m_008, m_anchorTexture, &rc, ax, ay, 1);
+                int ax = (int)(m_shipX - m_mapShiftX + m_mapPosX - (float)(m_anchorRect.right / 2));
+                int ay = (int)(m_shipY - m_mapShiftY + m_mapPosY - (float)(m_anchorRect.bottom / 2));
+                MapBlitClipped(m_canvasSurface, m_anchorTexture, &rc, ax, ay, 1);
             }
             RECT msgRect;
             msgRect.left = 0;
@@ -72,10 +72,10 @@ void CMainMap::SetMessages(BOOL flag, long message, char *text)
             msgRect.bottom = m_messageRect.bottom - m_messageRect.top;
             if (g_mapMessageTexture2 < 0)
                 g_mapMessageTexture2 = MapCreateSurface(&msgRect);
-            MapBlitRectAt(g_mapMessageTexture2, m_008, &m_messageRect, 0, 0, 0);
-            MapBlitRect(g_mapMessageTexture2, m_5685C, &msgRect, 0);
+            MapBlitRectAt(g_mapMessageTexture2, m_canvasSurface, &m_messageRect, 0, 0, 0);
+            MapBlitRect(g_mapMessageTexture2, m_messageTexture, &msgRect, 0);
             if (!text)
-                text = g_2075C;
+                text = g_emptyMessage;
             m_editMessages->SetText(text);
             m_editMessages->SetEnabled(1);
             int msgNumber = m_messages[message].number;
@@ -88,12 +88,12 @@ void CMainMap::SetMessages(BOOL flag, long message, char *text)
             {
                 static_cast<CControl *>(m_buttons[7].widget)->SetEnabled(1);
                 static_cast<CControl *>(m_buttons[8].widget)->SetEnabled(1);
-                m_167C38 = m_islands[m_2E938].nation;
-                m_038 = 1;
+                m_selectedNation = m_islands[m_nearIsland].nation;
+                m_redraw = 1;
                 return;
             }
         }
-        m_038 = 1;
+        m_redraw = 1;
     }
     catch (int e)
     {
@@ -116,13 +116,13 @@ void CMainMap::PressExit()
 {
     try
     {
-        if (g_unk_1e200 == 0 || g_dispatch == 0)
+        if (g_firstMovePending == 0 || g_dispatch == 0)
         {
-            StartNewSector(m_2E938);
+            StartNewSector(m_nearIsland);
         }
         else
         {
-            g_api->v77((dword)g_207C8, 0);
+            g_api->v77((dword)g_savedCursorMode, 0);
             g_dispatch->table->event(g_dispatch, 0xBBA, 5, 0, 0);
         }
     }
@@ -143,17 +143,17 @@ void CMainMap::PressExit()
     }
 }
 
-BOOL CMainMap::Sail2Island(long island)
+BOOL CMainMap::Sail2Island(long visibleIndex)
 {
     try
     {
-        int islandIndex = m_visibleIslands[island];
+        int islandIndex = m_visibleIslands[visibleIndex];
         if (islandIndex == m_currentIsland)
             return 0;
         int cell = m_islands[islandIndex].mapCell;
-        m_167BBC = (float)((cell % 20) * 60 + 30);
-        m_167BC0 = (float)((cell / 20) * 60 + 30);
-        if (g_mapFlag100559F4 == 0)
+        m_targetX = (float)((cell % 20) * 60 + 30);
+        m_targetY = (float)((cell / 20) * 60 + 30);
+        if (g_pendingIslandOpen == 0)
             GoGoGo();
         m_currentIsland = islandIndex;
         DrawIslands();
@@ -190,7 +190,7 @@ BOOL CMainMap::TryBuntInSea()
             {
                 if ((int)(rand() % limit) == limit / 2)
                 {
-                    m_167C40 = 0xC;
+                    m_pendingMessage = 0xC;
                     return 1;
                 }
             }
@@ -226,10 +226,10 @@ void CMainMap::TryBunt()
             int rep = -g_player->unk_3D8;
             for (int i = 1; i < rep; ++i)
             {
-                int r = rand();
-                if ((r % 100) == 0x32)
+                int roll = rand();
+                if ((roll % 100) == 0x32)
                 {
-                    m_167C40 = 0xC;
+                    m_pendingMessage = 0xC;
                     break;
                 }
             }
@@ -257,7 +257,7 @@ void CMainMap::ProcessButtonYes()
     try
     {
         SetMessages(0, 0, 0);
-        switch (m_167C34)
+        switch (m_messageType)
         {
             case 0:
             case 1:
@@ -267,24 +267,24 @@ void CMainMap::ProcessButtonYes()
             case 5:
             case 9:
             case 10:
-                m_5578C = m_167C34;
-                g_dispatch->table->event(g_dispatch, 0x204, 5, 0, aS_9, 0xE8, &m_5578C);
-                StartNewSector(m_2E938);
+                m_eventType = m_messageType;
+                g_dispatch->table->event(g_dispatch, 0x204, 5, 0, aS_9, 0xE8, &m_eventType);
+                StartNewSector(m_nearIsland);
                 break;
             case 6:
             case 0x20:
             {
-                int cost = m_167C44;
+                int cost = m_repairCost;
                 int hp = g_player->unk_1D4;
                 if (cost <= hp)
                 {
-                    m_167C48 = 0;
+                    m_crewAngryFlag = 0;
                     g_player->unk_1D4 = hp - cost;
                 }
                 else
                 {
-                    m_167C48 = 1;
-                    m_167C40 = 0x21;
+                    m_crewAngryFlag = 1;
+                    m_pendingMessage = 0x21;
                 }
                 break;
             }
@@ -293,7 +293,7 @@ void CMainMap::ProcessButtonYes()
                 break;
             case 0x21:
                 g_player->unk_3D8 -= 5;
-                m_167C40 = 0xB;
+                m_pendingMessage = 0xB;
                 break;
         }
     }
@@ -319,17 +319,17 @@ long CMainMap::SetReputationMessage()
     try
     {
         int rep = g_player->unk_3D8;
-        int q;
+        int bucket;
         if (rep < 0)
-            q = (rep - 5) / 6;
+            bucket = (rep - 5) / 6;
         else
-            q = (rep + 5) / 6;
-        if (q < -3)
-            q = -3;
-        else if (q > 3)
-            q = 3;
-        q += 3;
-        return q + 0x22;
+            bucket = (rep + 5) / 6;
+        if (bucket < -3)
+            bucket = -3;
+        else if (bucket > 3)
+            bucket = 3;
+        bucket += 3;
+        return bucket + 0x22;
     }
     catch (int e)
     {
@@ -348,9 +348,9 @@ long CMainMap::SetReputationMessage()
     }
 }
 
-void __fastcall MapButtonCallback(void *sender_, dword user)
+void __fastcall MapButtonCallback(void *sender, dword user)
 {
-    CButton *button = static_cast<CButton *>(static_cast<CControl *>(sender_));
+    CButton *button = static_cast<CButton *>(static_cast<CControl *>(sender));
     CMainMap *owner = reinterpret_cast<CMainMap *>(user);
     try
     {
@@ -365,7 +365,7 @@ void __fastcall MapButtonCallback(void *sender_, dword user)
             {
                 case 9:
                 {
-                    for (int si1 = 0; si1 < dragStep; ++si1)
+                    for (int scrollStep = 0; scrollStep < dragStep; ++scrollStep)
                     {
                         CScrollBar *scroll = owner->m_scroll;
                         if (scroll->m_scrollPos > 0)
@@ -376,7 +376,7 @@ void __fastcall MapButtonCallback(void *sender_, dword user)
                 }
                 case 10:
                 {
-                    for (int si2 = 0; si2 < dragStep; ++si2)
+                    for (int scrollStep = 0; scrollStep < dragStep; ++scrollStep)
                     {
                         CScrollBar *scroll = owner->m_scroll;
                         if (scroll->m_scrollPos + scroll->m_pageSize < scroll->m_scrollMax)
@@ -391,37 +391,37 @@ void __fastcall MapButtonCallback(void *sender_, dword user)
                     owner->ProcessButtonYes();
                     break;
                 case 8:
-                    owner->StartNewSector(owner->m_2E938);
+                    owner->StartNewSector(owner->m_nearIsland);
                     break;
                 case 6:
                 case 12:
                 {
-                    owner->m_55858[6] = -1;
-                    owner->m_55790[0] = -1;
-                    owner->m_55790[1] = -1;
-                    for (int si3 = 0; si3 < 24; ++si3)
+                    owner->m_savedState[6] = -1;
+                    owner->m_patternNations[0] = -1;
+                    owner->m_patternNations[1] = -1;
+                    for (int patternIndex = 0; patternIndex < 24; ++patternIndex)
                     {
-                        owner->m_enemyPatterns[0][si3] = -1;
-                        owner->m_enemyPatterns[1][si3] = -1;
+                        owner->m_enemyPatterns[0][patternIndex] = -1;
+                        owner->m_enemyPatterns[1][patternIndex] = -1;
                     }
-                    if (owner->m_167C34 == 0x20)
+                    if (owner->m_messageType == 0x20)
                     {
                         g_player->unk_3D8 -= 5;
-                        owner->m_167C48 = 1;
-                        owner->m_167C40 = 0xB;
+                        owner->m_crewAngryFlag = 1;
+                        owner->m_pendingMessage = 0xB;
                     }
                     owner->SetMessages(0, 0, 0);
-                    if (owner->m_167C34 == 6)
+                    if (owner->m_messageType == 6)
                     {
                         g_player->unk_3D8 -= 5;
-                        owner->m_167C48 = 1;
-                        owner->m_167C40 = 0xB;
+                        owner->m_crewAngryFlag = 1;
+                        owner->m_pendingMessage = 0xB;
                     }
                     break;
                 }
                 case 7:
-                    owner->m_55790[0] = -1;
-                    owner->m_55790[1] = -1;
+                    owner->m_patternNations[0] = -1;
+                    owner->m_patternNations[1] = -1;
                     owner->SetMessages(0, 0, 0);
                     break;
                 case 0:
@@ -431,9 +431,9 @@ void __fastcall MapButtonCallback(void *sender_, dword user)
         }
         int action = button->m_1C;
         if (action >= 0 && action < 20)
-            MapBlitImage(owner->m_008, owner->m_buttons[action].surfaces[oldState], button->m_rect.left,
+            MapBlitImage(owner->m_canvasSurface, owner->m_buttons[action].surfaces[oldState], button->m_rect.left,
                          button->m_rect.top, 1);
-        owner->m_038 = 1;
+        owner->m_redraw = 1;
     }
     catch (int e)
     {
@@ -452,24 +452,24 @@ void __fastcall MapButtonCallback(void *sender_, dword user)
     }
 }
 
-void __fastcall MapEditCallback(void *sender_, dword user)
+void __fastcall MapEditCallback(void *sender, dword user)
 {
-    CEdit *edit = static_cast<CEdit *>(static_cast<CControl *>(sender_));
+    CEdit *edit = static_cast<CEdit *>(static_cast<CControl *>(sender));
     CMainMap *owner = reinterpret_cast<CMainMap *>(user);
     try
     {
-        owner->m_038 = 1;
+        owner->m_redraw = 1;
         RECT rc = edit->m_rect;
-        MapBlitScaled(owner->m_008, owner->m_004, &rc, 0, 0, 0);
+        MapBlitScaled(owner->m_canvasSurface, owner->m_backgroundSurface, &rc, 0, 0, 0);
         int lineCount = edit->m_lineCount;
         int visible = edit->m_visibleLines;
         int shown = (lineCount > visible) ? visible : lineCount;
         int block = shown * edit->m_measuredHeight;
         int top = edit->m_rect.top;
         int remaining = edit->m_rect.bottom - top - block;
-        int bottomPad = (int)((float)remaining * flt_1001ba90);
+        int bottomPad = (int)((float)remaining * g_half);
         int baseY = bottomPad + top;
-        int x = (int)((float)(edit->m_rect.left + edit->m_rect.right) * flt_1001ba90);
+        int x = (int)((float)(edit->m_rect.left + edit->m_rect.right) * g_half);
         char text[1024];
         for (int i = edit->m_topLine; i < edit->m_topLine + visible; ++i)
         {
@@ -480,8 +480,8 @@ void __fastcall MapEditCallback(void *sender_, dword user)
             strncpy(text, line->start, count);
             text[count] = 0;
             int y = (i - edit->m_topLine) * edit->m_measuredHeight + baseY;
-            MapDrawText(g_font, edit->m_fontName, edit->m_fontSize, owner->m_008, x, y, 1, 1, (COLORREF)edit->m_color,
-                        aS_10, text);
+            MapDrawText(g_font, edit->m_fontName, edit->m_fontSize, owner->m_canvasSurface, x, y, 1, 1,
+                        (COLORREF)edit->m_color, aS_10, text);
         }
     }
     catch (int e)
@@ -501,25 +501,25 @@ void __fastcall MapEditCallback(void *sender_, dword user)
     }
 }
 
-void __fastcall MapEditMessagesCallback(void *sender_, dword user)
+void __fastcall MapEditMessagesCallback(void *sender, dword user)
 {
-    CEdit *edit = static_cast<CEdit *>(static_cast<CControl *>(sender_));
+    CEdit *edit = static_cast<CEdit *>(static_cast<CControl *>(sender));
     CMainMap *owner = reinterpret_cast<CMainMap *>(user);
     try
     {
-        owner->m_038 = 1;
+        owner->m_redraw = 1;
         RECT mr = owner->m_messageRect;
-        g_20720Rect = edit->m_rect;
-        MapBlitImage(owner->m_008, g_mapMessageTexture2, mr.left, mr.top, 0);
+        g_messageEditRect = edit->m_rect;
+        MapBlitImage(owner->m_canvasSurface, g_mapMessageTexture2, mr.left, mr.top, 0);
         int lineCount = edit->m_lineCount;
         int visible = edit->m_visibleLines;
         int shown = (lineCount > visible) ? visible : lineCount;
         int block = shown * edit->m_lineHeight;
         int top = edit->m_rect.top;
         int remaining = edit->m_rect.bottom - top - block;
-        int bottomPad = (int)((float)remaining * flt_1001ba90);
+        int bottomPad = (int)((float)remaining * g_half);
         int baseY = bottomPad + top;
-        int x = (int)((float)(edit->m_rect.left + edit->m_rect.right) * flt_1001ba90);
+        int x = (int)((float)(edit->m_rect.left + edit->m_rect.right) * g_half);
         char text[1024];
         for (int i = edit->m_topLine; i < edit->m_topLine + visible; ++i)
         {
@@ -530,8 +530,8 @@ void __fastcall MapEditMessagesCallback(void *sender_, dword user)
             strncpy(text, line->start, count);
             text[count] = 0;
             int y = (i - edit->m_topLine) * edit->m_lineHeight + baseY;
-            MapDrawText(g_font, edit->m_fontName, edit->m_fontSize, owner->m_008, x, y, 1, 1, (COLORREF)edit->m_color,
-                        aS_11, text);
+            MapDrawText(g_font, edit->m_fontName, edit->m_fontSize, owner->m_canvasSurface, x, y, 1, 1,
+                        (COLORREF)edit->m_color, aS_11, text);
         }
 
         static_cast<CControl *>(owner->m_buttons[4].widget)->Update();
@@ -559,13 +559,13 @@ void __fastcall MapEditMessagesCallback(void *sender_, dword user)
     }
 }
 
-void __fastcall MapEditAnchorCallback(void *sender_, dword user)
+void __fastcall MapEditAnchorCallback(void *sender, dword user)
 {
-    CEdit *edit = static_cast<CEdit *>(static_cast<CControl *>(sender_));
+    CEdit *edit = static_cast<CEdit *>(static_cast<CControl *>(sender));
     CMainMap *owner = reinterpret_cast<CMainMap *>(user);
     try
     {
-        if (edit->m_24 == 100 && owner->m_064 == 0)
+        if (edit->m_24 == 100 && owner->m_messageOpen == 0)
         {
             int line = edit->m_clickLine;
             if (line < 0 || line >= owner->m_anchorCount)
@@ -574,7 +574,7 @@ void __fastcall MapEditAnchorCallback(void *sender_, dword user)
             {
                 g_api3->v01(aYakor, 0, 0);
                 owner->m_currentAnchor = line;
-                owner->m_56874 = 20.0f;
+                owner->m_timeFactor = 20.0f;
                 int islandRef = owner->m_anchors[owner->m_currentAnchor].island;
                 if (islandRef == -2)
                 {
@@ -586,12 +586,12 @@ void __fastcall MapEditAnchorCallback(void *sender_, dword user)
                     g_player->m_time.dateParts[2] = 7;
                 }
                 if (islandRef > 0)
-                    owner->m_167C3C = (g_player->m_time.dateParts[3] + islandRef) % 0x1F;
+                    owner->m_anchorExpireDay = (g_player->m_time.dateParts[3] + islandRef) % 0x1F;
                 owner->DrawAnchors();
                 owner->SetMessages(1, 7, owner->m_messages[7].text);
-                g_unk_1e200 = 0;
+                g_firstMovePending = 0;
             }
-            owner->m_038 = 1;
+            owner->m_redraw = 1;
         }
     }
     catch (int e)
@@ -611,20 +611,20 @@ void __fastcall MapEditAnchorCallback(void *sender_, dword user)
     }
 }
 
-void __fastcall MapEditIslandCallback(void *sender_, dword user)
+void __fastcall MapEditIslandCallback(void *sender, dword user)
 {
-    CEdit *edit = static_cast<CEdit *>(static_cast<CControl *>(sender_));
+    CEdit *edit = static_cast<CEdit *>(static_cast<CControl *>(sender));
     CMainMap *owner = reinterpret_cast<CMainMap *>(user);
     try
     {
-        if (edit->m_24 == 100 && owner->m_064 == 0)
+        if (edit->m_24 == 100 && owner->m_messageOpen == 0)
         {
             int line = edit->m_clickLine;
             if (line < 0 || line >= owner->m_visibleIslandCount)
                 return;
-            owner->m_55888 = 1;
+            owner->m_pendingSectorStart = 1;
             if (owner->Sail2Island(line))
-                owner->m_038 = 1;
+                owner->m_redraw = 1;
         }
     }
     catch (int e)

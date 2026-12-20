@@ -78,12 +78,12 @@ dword CControl::OffsetRect(int dx, int dy)
 // ---------------------------------------------------------------------------
 // CButton
 // ---------------------------------------------------------------------------
-int CButton::Setup(dword id, RECT *rect, dword a4, dword a5, dword callback, dword user)
+int CButton::Setup(dword id, RECT *rect, dword state, dword flags, dword callback, dword user)
 {
     m_1C = (int)id;
     m_rect = *rect;
-    m_28 = (int)a5;
-    m_20 = (int)a4;
+    m_28 = (int)flags;
+    m_20 = (int)state;
     m_44 = user;
     m_callback = (UI_NOTIFY)callback;
     return 1;
@@ -158,21 +158,21 @@ dword CButton::ProcessMessage(int *point, dword msg, dword wParam, dword lParam)
             if (m_20 != 3)
             {
                 BOOL inside = ::PtInRect(&m_rect, *pt);
-                int v19 = m_dragOffset;
-                int v20 = m_70;
-                int q = v19 / v20;
-                m_dragStep = q;
-                if (q <= 0)
+                int offset = m_dragOffset;
+                int stepSize = m_70;
+                int steps = offset / stepSize;
+                m_dragStep = steps;
+                if (steps <= 0)
                     m_dragStep = 0;
                 else
-                    m_dragOffset = v19 % v20;
-                int v21 = m_dragOffset;
-                if (v21 == -300)
+                    m_dragOffset = offset % stepSize;
+                int currentOffset = m_dragOffset;
+                if (currentOffset == -300)
                     m_dragStep = 1;
                 if (inside)
                 {
                     m_48 += wParam;
-                    m_dragOffset = wParam + v21;
+                    m_dragOffset = wParam + currentOffset;
                 }
                 Update();
                 m_dragStep = 0;
@@ -231,9 +231,9 @@ dword CButton::ProcessMessage(int *point, dword msg, dword wParam, dword lParam)
 // ---------------------------------------------------------------------------
 // CEdit (multi-line editable text panel)
 // ---------------------------------------------------------------------------
-int CEdit::Setup(dword a2, RECT *rect, const char *fontName, int fontSize, dword surface, void *callback, void *user)
+int CEdit::Setup(dword id, RECT *rect, const char *fontName, int fontSize, dword surface, void *callback, void *user)
 {
-    m_17C = a2;
+    m_17C = id;
     m_28 = 0x10;
     m_rect = *rect;
     m_maxLen = 0x1000;
@@ -276,7 +276,7 @@ int CEdit::SetLineHeight(int height)
 
 int CEdit::Layout(int, const char *text, int)
 {
-    const char *v4 = text;
+    const char *cursor = text;
     char line[1024];
     line[0] = 0;
     if (!strlen(text))
@@ -294,93 +294,94 @@ int CEdit::Layout(int, const char *text, int)
 
     while (1)
     {
-        int v10 = 0;
-        int v11 = 0;
+        int lineWidth = 0;
+        int lineLength = 0;
         line[0] = 0;
-        for (; v10 < maxWidth; ++v11)
+        for (; lineWidth < maxWidth; ++lineLength)
         {
-            char v12 = *v4;
-            if (!*v4)
+            char ch = *cursor;
+            if (!*cursor)
                 break;
-            if (v12 == 13 || v12 == 10)
+            if (ch == 13 || ch == 10)
             {
-                ++v4;
+                ++cursor;
                 break;
             }
-            v10 += glyphs[(unsigned char)*v4++].cx;
+            lineWidth += glyphs[(unsigned char)*cursor++].cx;
         }
 
-        int v13 = v11;
-        const char *v14 = v4;
-        int v22 = v11;
-        if (*v4)
+        int keepLength = lineLength;
+        const char *wordEnd = cursor;
+        int checkLength = lineLength;
+        if (*cursor)
         {
-            int v15 = (v11 == 0);
+            int emptyLine = (lineLength == 0);
             bool lineKept = false;
-            if (v11 > 0)
+            if (lineLength > 0)
             {
                 while (1)
                 {
-                    unsigned char v16 = (unsigned char)*(v14 - 1);
-                    if (!v16)
+                    unsigned char prevChar = (unsigned char)*(wordEnd - 1);
+                    if (!prevChar)
                         break;
-                    if ((v16 < 0x41 || v16 > 0x5A) && (v16 < 0x61 || v16 > 0x7A) && (v16 < 0x30 || v16 > 0x39)
-                        && (v16 < 0xC0 || v16 > 0xDF) && (v16 < 0xE0))
+                    if ((prevChar < 0x41 || prevChar > 0x5A) && (prevChar < 0x61 || prevChar > 0x7A)
+                        && (prevChar < 0x30 || prevChar > 0x39) && (prevChar < 0xC0 || prevChar > 0xDF)
+                        && (prevChar < 0xE0))
                     {
-                        char *v17 = strchr(sz_1001f908, (unsigned char)*(v14 - 1));
-                        v13 = v22;
-                        if (!v17)
+                        char *punct = strchr(g_wordBreakChars, (unsigned char)*(wordEnd - 1));
+                        keepLength = checkLength;
+                        if (!punct)
                             break;
                     }
-                    v10 -= glyphs[(unsigned char)*v14].cx;
-                    --v14;
-                    v22 = --v13;
-                    if (v13 <= 0)
+                    lineWidth -= glyphs[(unsigned char)*wordEnd].cx;
+                    --wordEnd;
+                    checkLength = --keepLength;
+                    if (keepLength <= 0)
                         break;
                 }
-                if (v13 > 0)
+                if (keepLength > 0)
                 {
-                    v4 = v14;
-                    v11 = v13;
+                    cursor = wordEnd;
+                    lineLength = keepLength;
                     lineKept = true;
                 }
                 else
                 {
-                    v15 = (v11 == 0);
+                    emptyLine = (lineLength == 0);
                 }
             }
-            if (!lineKept && !v15)
+            if (!lineKept && !emptyLine)
             {
                 do
                 {
-                    if (v10 <= maxWidth)
+                    if (lineWidth <= maxWidth)
                         break;
-                    v10 -= glyphs[(unsigned char)*v4].cx;
-                    --v11;
-                    --v4;
-                } while (v11);
+                    lineWidth -= glyphs[(unsigned char)*cursor].cx;
+                    --lineLength;
+                    --cursor;
+                } while (lineLength);
             }
         }
-        if (*v4 == ' ')
+        if (*cursor == ' ')
         {
-            char v18;
+            char nextChar;
             do
             {
-                v18 = *++v4;
-            } while (v18 == ' ');
+                nextChar = *++cursor;
+            } while (nextChar == ' ');
         }
-        if (v11)
+        if (lineLength)
         {
-            if (line[v11 - 1] == 13)
-                --v11;
-            if (v11 && line[v11 - 1] == 10)
-                --v11;
+            if (line[lineLength - 1] == 13)
+                --lineLength;
+            if (lineLength && line[lineLength - 1] == 10)
+                --lineLength;
         }
-        m_lines[lineIndex].count = v11;
-        m_lines[lineIndex].width = v10;
-        m_lines[lineIndex + 1].start = v4;
+        m_lines[lineIndex].count = lineLength;
+        m_lines[lineIndex].width = lineWidth;
+        m_lines[lineIndex + 1].start = cursor;
         ++lineIndex;
-        if (!*v4 || lineIndex >= 511)
+        if (!*cursor || lineIndex >= 511)
             return lineIndex;
     }
 }
@@ -438,16 +439,16 @@ void CEdit::Update()
     {
         if (m_relayout)
         {
-            int v2;
+            int layoutCount;
             if (m_mode == 0)
-                v2 = Layout(21, m_text, m_maxHeight);
+                layoutCount = Layout(21, m_text, m_maxHeight);
             else
             {
                 memset(m_maskedText, 0x2A, strlen(m_text));
                 m_maskedText[strlen(m_text)] = 0;
-                v2 = Layout(21, m_maskedText, m_maxHeight);
+                layoutCount = Layout(21, m_maskedText, m_maxHeight);
             }
-            m_lineCount = v2;
+            m_lineCount = layoutCount;
             m_relayout = 0;
         }
 

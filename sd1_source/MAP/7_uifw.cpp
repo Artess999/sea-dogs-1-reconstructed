@@ -10,16 +10,16 @@ void __fastcall MapLoadLayoutRect(const char *app, const char *key, int id, int 
     const char *text = g_path->GetKey(app, key);
     if (!strlen(text))
         return;
-    int a, b, c, d, e;
-    sscanf(text, aDDDDD, &e, &d, &c, &b, &a);
-    d += dx;
-    c += dy;
-    b += dx;
-    a += dy;
+    int bottom, right, top, left, itemId;
+    sscanf(text, aDDDDD, &itemId, &left, &top, &right, &bottom);
+    left += dx;
+    top += dy;
+    right += dx;
+    bottom += dy;
     if (id != -1)
-        e = id;
-    MapFillRect(image, e, (int)(d * g_uiScaleX), (int)(c * g_uiScaleY), (int)(b * g_uiScaleX), (int)(a * g_uiScaleY),
-                out);
+        itemId = id;
+    MapFillRect(image, itemId, (int)(left * g_uiScaleX), (int)(top * g_uiScaleY), (int)(right * g_uiScaleX),
+                (int)(bottom * g_uiScaleY), out);
 }
 
 int __fastcall MapLayoutPositions(const char *layout, RECT *rect, int *xOut, int *yOut)
@@ -35,7 +35,7 @@ int __fastcall MapLayoutPositions(const char *layout, RECT *rect, int *xOut, int
     found = MapFindToken(layout, aXo);
     if (found)
     {
-        MapSplitToken(found, Buffer, sz_1001f00c);
+        MapSplitToken(found, Buffer, g_layoutXoDelim);
         sscanf(Buffer, aD_46, &valueX);
         center = rect->right / 2;
         x = (int)((double)valueX * g_uiScaleX - (double)center);
@@ -48,7 +48,7 @@ int __fastcall MapLayoutPositions(const char *layout, RECT *rect, int *xOut, int
     found = MapFindToken(layout, aYo);
     if (found)
     {
-        MapSplitToken(found, Buffer, sz_1001f018);
+        MapSplitToken(found, Buffer, g_layoutYoDelim);
         sscanf(Buffer, aD_47, &valueY);
         center = rect->bottom / 2;
         y = (int)((double)valueY * g_uiScaleY - (double)center);
@@ -61,7 +61,7 @@ int __fastcall MapLayoutPositions(const char *layout, RECT *rect, int *xOut, int
     found = MapFindToken(layout, aXl);
     if (found)
     {
-        MapSplitToken(found, Buffer, sz_1001f024);
+        MapSplitToken(found, Buffer, g_layoutXlDelim);
         sscanf(Buffer, aD_48, &valueX);
         x = (int)((double)valueX * g_uiScaleX);
     }
@@ -69,7 +69,7 @@ int __fastcall MapLayoutPositions(const char *layout, RECT *rect, int *xOut, int
     found = MapFindToken(layout, aYl);
     if (found)
     {
-        MapSplitToken(found, Buffer, sz_1001f030);
+        MapSplitToken(found, Buffer, g_layoutYlDelim);
         sscanf(Buffer, aD_49, &valueY);
         y = (int)((double)valueY * g_uiScaleY);
     }
@@ -77,7 +77,7 @@ int __fastcall MapLayoutPositions(const char *layout, RECT *rect, int *xOut, int
     found = MapFindToken(layout, aXr);
     if (found)
     {
-        MapSplitToken(found, Buffer, sz_1001f03c);
+        MapSplitToken(found, Buffer, g_layoutXrDelim);
         sscanf(Buffer, aD_50, &valueX);
         x = (int)((double)valueX * g_uiScaleX - rect->right);
     }
@@ -85,7 +85,7 @@ int __fastcall MapLayoutPositions(const char *layout, RECT *rect, int *xOut, int
     found = MapFindToken(layout, aYr);
     if (found)
     {
-        MapSplitToken(found, Buffer, sz_1001f048);
+        MapSplitToken(found, Buffer, g_layoutYrDelim);
         sscanf(Buffer, aD_51, &valueY);
         y = (int)((double)valueY * g_uiScaleY - rect->bottom);
         *xOut = x;
@@ -132,7 +132,7 @@ int __fastcall MapParseFormat(const char *app, const char *key, int surface, voi
     found = MapFindToken(layout, aFont);
     if (found)
     {
-        rest = MapSplitToken(found, fontName, sz_1001f058);
+        rest = MapSplitToken(found, fontName, g_formatFontDelim);
         sscanf(rest, aDD_1, &fontSize, &scaleFlag);
         if (!scaleFlag && g_uiScaleX != 0.0f)
             fontSize = (int)((double)fontSize / (g_uiScaleX + 0.1f));
@@ -141,7 +141,7 @@ int __fastcall MapParseFormat(const char *app, const char *key, int surface, voi
     found = MapFindToken(layout, aFile);
     if (found)
     {
-        MapSplitToken(found, fileName, sz_1001f06c);
+        MapSplitToken(found, fileName, g_formatFileQuote);
         image = MapLoadImage(fileName, ReturnedString);
         Format->surfaces[0] = (dword)image;
         g_api2d->v07((dword)image, &imageRect);
@@ -158,7 +158,7 @@ int __fastcall MapParseFormat(const char *app, const char *key, int surface, voi
     found = MapFindToken(layout, aTxt);
     if (found)
     {
-        MapSplitToken(found, Format->head.text, sz_1001f08c);
+        MapSplitToken(found, Format->head.text, g_formatTxtQuote);
         g_font->MeasureText(fontName, fontSize, 0, Format->head.text, &width, &height);
         textRect.left = 0;
         textRect.top = 0;
@@ -169,7 +169,7 @@ int __fastcall MapParseFormat(const char *app, const char *key, int surface, voi
     found = MapFindToken(layout, aRun);
     if (found)
     {
-        MapSplitToken(found, Format->run, sz_1001f098);
+        MapSplitToken(found, Format->run, g_formatRunQuote);
         _strlwr(Format->run);
     }
 
@@ -220,7 +220,7 @@ int __fastcall MapParseFormat(const char *app, const char *key, int surface, voi
     return 1;
 }
 
-CEdit *__fastcall MapCreateText(const char *app, const char *key, int surface, int a4, UI_NOTIFY callback, dword owner,
+CEdit *__fastcall MapCreateText(const char *app, const char *key, int surface, int id, UI_NOTIFY callback, dword owner,
                                 MAP_2D *r2d)
 {
     int scaleFlag = 1;
@@ -252,7 +252,7 @@ CEdit *__fastcall MapCreateText(const char *app, const char *key, int surface, i
     found = MapFindToken(layout, aFont_0);
     if (found)
     {
-        rest = MapSplitToken(found, fontName, sz_1001f0bc);
+        rest = MapSplitToken(found, fontName, g_textFontDelim);
         sscanf(rest, aDD_2, &fontSize, &scaleFlag);
         if (!scaleFlag && g_uiScaleX != 0.0f)
             fontSize = (int)((double)fontSize / (g_uiScaleX + 0.1f));
@@ -261,21 +261,21 @@ CEdit *__fastcall MapCreateText(const char *app, const char *key, int surface, i
     found = MapFindToken(layout, aType);
     if (found)
     {
-        MapSplitToken(found, token, sz_1001f0d0);
+        MapSplitToken(found, token, g_textTypeDelim);
         sscanf(token, aD_11, &type);
     }
 
     found = MapFindToken(layout, aShadow);
     if (found)
     {
-        MapSplitToken(found, token, sz_1001f0e0);
+        MapSplitToken(found, token, g_textShadowDelim);
         sscanf(token, aD_12, &shadow);
     }
 
     found = MapFindToken(layout, aDx);
     if (found)
     {
-        MapSplitToken(found, token, sz_1001f0ec);
+        MapSplitToken(found, token, g_textDxQuote);
         sscanf(token, aD_13, &dxValue);
         scale = scaleFlag ? g_uiScaleX : 1.0f;
         rc.right = (LONG)((double)dxValue * scale);
@@ -284,7 +284,7 @@ CEdit *__fastcall MapCreateText(const char *app, const char *key, int surface, i
     found = MapFindToken(layout, aDy);
     if (found)
     {
-        MapSplitToken(found, token, sz_1001f0f8);
+        MapSplitToken(found, token, g_textDyQuote);
         sscanf(token, aD_14, &dyValue);
         scale = scaleFlag ? g_uiScaleY : 1.0f;
         rc.bottom = (LONG)((double)dyValue * scale);
@@ -317,16 +317,16 @@ CEdit *__fastcall MapCreateText(const char *app, const char *key, int surface, i
     }
 
     if (shadow)
-        MapBlitRect(surface, g_unk_10020774, &rc, 1);
+        MapBlitRect(surface, g_shadowTexture, &rc, 1);
 
-    panel = r2d->CreateTextPanel(a4, &rc, g_font, fontName, fontSize, surface, callback, owner);
+    panel = r2d->CreateTextPanel(id, &rc, g_font, fontName, fontSize, surface, callback, owner);
     state = (UI_TEXT_PANEL_STATE *)panel;
     state->shadowColor = (dword)color2;
     state->color = (dword)color;
     return panel;
 }
 
-int __fastcall MapCreateButton(const char *app, const char *key, int surface, int a4, int a5, int a6,
+int __fastcall MapCreateButton(const char *app, const char *key, int surface, int id, int options, int flags,
                                UI_NOTIFY callback, dword owner, void *slot, MAP_2D *r2d)
 {
     int scaleFlag = 1;
@@ -363,7 +363,7 @@ int __fastcall MapCreateButton(const char *app, const char *key, int surface, in
     if (!slot)
         return 0;
     Format = (UI_FORMAT_BLOCK *)slot;
-    copyCaption2 = a5 & 0x80000;
+    copyCaption2 = options & 0x80000;
     if (copyCaption2)
         strcpy(savedCaption, Format->head.button.caption2);
     memset(Format, 0, 0x1D0);
@@ -382,7 +382,7 @@ int __fastcall MapCreateButton(const char *app, const char *key, int surface, in
     found = MapFindToken(layout, aFont_1);
     if (found)
     {
-        rest = MapSplitToken(found, fontName, sz_1001f1b4);
+        rest = MapSplitToken(found, fontName, g_buttonFontDelim);
         sscanf(rest, aDD_3, &fontSize, &scaleFlag);
         if (!scaleFlag && g_uiScaleX != 0.0f)
             fontSize = (int)((double)fontSize / (g_uiScaleX + 0.1f));
@@ -391,7 +391,7 @@ int __fastcall MapCreateButton(const char *app, const char *key, int surface, in
     found = MapFindToken(layout, aFile_0);
     if (found)
     {
-        MapSplitToken(found, fileName, sz_1001f1c8);
+        MapSplitToken(found, fileName, g_buttonFileQuote);
         if (strlen(fileName))
         {
             suffix = g_buttonSuffixes[0];
@@ -417,18 +417,18 @@ int __fastcall MapCreateButton(const char *app, const char *key, int surface, in
     found = MapFindToken(layout, aType_0);
     if (found)
     {
-        MapSplitToken(found, Buffer, sz_1001f1e0);
+        MapSplitToken(found, Buffer, g_buttonTypeDelim);
         sscanf(Buffer, aD_15, &Format->type);
     }
 
     found = MapFindToken(layout, aTxt1);
     if (found)
-        MapSplitToken(found, Format->head.button.caption2, sz_1001f1f0);
+        MapSplitToken(found, Format->head.button.caption2, g_buttonCaption2Quote);
 
     found = MapFindToken(layout, aTxt_0);
     if (found)
     {
-        MapSplitToken(found, Format->head.button.caption, sz_1001f1fc);
+        MapSplitToken(found, Format->head.button.caption, g_buttonCaptionQuote);
         if (copyCaption2)
             strcpy(Format->head.button.caption, savedCaption);
         if (strlen(Format->head.button.caption) <= 1)
@@ -448,7 +448,7 @@ int __fastcall MapCreateButton(const char *app, const char *key, int surface, in
         }
     }
 
-    styleFlags = a5 & 0xFFF7FFFF;
+    styleFlags = options & 0xFFF7FFFF;
 
     found = MapFindToken(layout, aDx_0);
     if (found)
@@ -466,7 +466,7 @@ int __fastcall MapCreateButton(const char *app, const char *key, int surface, in
 
     found = MapFindToken(layout, aRun_0);
     if (found)
-        MapSplitToken(found, Format->run, sz_1001f224);
+        MapSplitToken(found, Format->run, g_buttonRunQuote);
 
     found = MapFindToken(layout, aRgbn);
     if (found)
@@ -544,7 +544,7 @@ int __fastcall MapCreateButton(const char *app, const char *key, int surface, in
         --count;
     } while (count);
 
-    widget = r2d->CreateButton(a4, &rc, styleFlags, a6, callback, owner);
+    widget = r2d->CreateButton(id, &rc, styleFlags, flags, callback, owner);
     Format->widget = widget;
     buttonState = (UI_BUTTON_STATE *)widget;
     for (i = 0; i < 4; ++i)
@@ -557,7 +557,7 @@ int __fastcall MapCreateButton(const char *app, const char *key, int surface, in
     return 1;
 }
 
-CScrollBar *__fastcall MapCreateTextBox(const char *app, const char *key, int surface, MAP_2D *r2d, int a5, void *desc,
+CScrollBar *__fastcall MapCreateTextBox(const char *app, const char *key, int surface, MAP_2D *r2d, int id, void *desc,
                                         UI_NOTIFY callback, dword owner)
 {
     int values[8];
@@ -598,7 +598,7 @@ CScrollBar *__fastcall MapCreateTextBox(const char *app, const char *key, int su
     box.top = top;
     box.right = left + 22;
     box.bottom = bottom;
-    edit = r2d->CreateEditBox(a5, &box, 10, callback, owner);
+    edit = r2d->CreateEditBox(id, &box, 10, callback, owner);
 
     g_api2d->v07(g_scrollUpTex[0], &rectUp);
     OffsetRect(&rectUp, layout->x1, layout->y1);
