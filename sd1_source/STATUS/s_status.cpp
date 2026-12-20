@@ -142,7 +142,7 @@ dword STATUS::Init(void *apiPtr)
             return 0;
         }
 
-        lpFileName = new STATUS_PATH(buffer, g_emptyPathDir, lang);
+        lpFileName = new STATUS_PATH(buffer, g_emptyPathDir, g_localeInfo ? g_localeInfo->m_name : aEnglish_0);
         lpFileName->GetValue(aCommon_0, aPath, ReturnedString);
         const char *cursor = lpFileName->GetString(aCommon_1, aCursor);
         m_cursorImage = LoadCachedImage(cursor, ReturnedString);
@@ -197,83 +197,114 @@ dword STATUS::Realize(dword delta)
     {
         if (!g_player)
         {
-            g_player = (STATUS_PLAYER *)g_dispatch->table->event(g_dispatch, 0xBC5, 5, 0, 0);
-            if (!g_player)
-                return 0;
-
-            g_partyPlayer = g_player;
-            g_fontScale = 0.0f;
-            g_faceImage = LoadCachedImage(aOurfaceTga, aFaces);
-            STATUS_PLAYER *player = g_player;
-            g_playerGoldPtr = &player->m_items[0];
-            strcpy(aJonhGorynuch, player->m_title);
-            g_playerCrewPtr = &player->m_crewCur;
-            g_playerMonthPtr = &player->m_monthCount;
-
-            int shipIndex = -1;
-            if (g_data)
+            STATUS_PLAYER *player;
+            STATUS_TAVERN_LIST *list;
+            try
             {
-                for (int i = 0; i < g_data->m_shipCount; ++i)
+                g_player = (STATUS_PLAYER *)g_dispatch->table->event(g_dispatch, 0xBC5, 5, 0, 0);
+                if (!g_player)
+                    return 0;
+
+                g_partyPlayer = g_player;
+                g_fontScale = 0.0f;
+                g_faceImage = LoadCachedImage(aOurfaceTga, aFaces);
+                player = g_player;
+                g_playerGoldPtr = &player->m_items[0];
+                strcpy(aJonhGorynuch, player->m_title);
+                g_playerCrewPtr = &player->m_crewCur;
+                g_playerMonthPtr = &player->m_monthCount;
+
+                int shipIndex = -1;
+                if (g_data)
                 {
-                    if (!_strcmpi(player->m_model, g_data->m_ships[i].m_filename))
+                    for (int i = 0; i < g_data->m_shipCount; ++i)
                     {
-                        shipIndex = i;
-                        break;
-                    }
-                }
-            }
-            g_partyShipIndex = shipIndex;
-
-            STATUS_TAVERN_LIST *list = player->m_tavernList;
-            if (list)
-            {
-                for (int i = 0; i < list->m_count; ++i)
-                {
-                    STATUS_TAVERN_INFO *entry = &list->m_entries[i];
-                    if (_strcmpi(player->m_locationName, entry->m_name))
-                        continue;
-
-                    int islandIndex = g_data->FindIsland(player->m_locationName);
-                    if (islandIndex < 0)
-                        break;
-                    g_tavernInfo = entry;
-
-                    int day = (int)player->m_date.m_day;
-                    int month = (int)player->m_date.m_month;
-                    int year = (int)player->m_date.m_year;
-                    if (!entry->m_year)
-                    {
-                        entry->m_year = year;
-                        entry->m_month = month - 1;
-                        entry->m_day = day;
-                    }
-                    int months = month - entry->m_month;
-                    int days = months * 31 + (year - entry->m_year) * 367 - entry->m_day + day;
-                    GAME_ISLAND_DATA *island = &g_data->m_islands[islandIndex];
-                    for (int dayIndex = 0; dayIndex < days; ++dayIndex)
-                    {
-                        entry->m_crewAvailable += rand() % (island->m_type[0] + 1);
-                        entry->m_crewAvailable -= rand() % (island->m_type[1] + 1);
-                        if (entry->m_crewAvailable < 0)
-                            entry->m_crewAvailable = 0;
-                        if (rand() % 14 == 7)
+                        if (!_strcmpi(player->m_model, g_data->m_ships[i].m_filename))
                         {
-                            int cur = entry->m_crewAvailable;
-                            entry->m_crewAvailable = cur - rand() % (cur + 1);
+                            shipIndex = i;
+                            break;
                         }
-                        if (entry->m_crewAvailable < 0)
-                            entry->m_crewAvailable = 0;
-                        if (entry->m_crewAvailable > 800)
-                            entry->m_crewAvailable = 800 - rand() % 200;
                     }
-                    entry->m_year = year;
-                    entry->m_day = day;
-                    entry->m_month = month;
-                    break;
                 }
+                g_partyShipIndex = shipIndex;
+
+                list = player->m_tavernList;
             }
-            if (g_tavernInfo && g_tavernInfo->m_crewAvailable < 0)
-                g_tavernInfo->m_crewAvailable = 0;
+            catch (int errorCode)
+            {
+                g_log->v01(&errorCode);
+                g_log->v01(aStatusGetPlaye);
+                throw;
+            }
+            catch (...)
+            {
+                g_log->v01(aStatusGetPlaye);
+                throw;
+            }
+
+            try
+            {
+                if (list)
+                {
+                    for (int i = 0; i < list->m_count; ++i)
+                    {
+                        STATUS_TAVERN_INFO *entry = &list->m_entries[i];
+                        if (_strcmpi(player->m_locationName, entry->m_name))
+                            continue;
+
+                        int islandIndex = g_data->FindIsland(player->m_locationName);
+                        if (islandIndex < 0)
+                            break;
+                        g_tavernInfo = entry;
+
+                        int day = (int)player->m_date.m_day;
+                        int month = (int)player->m_date.m_month;
+                        int year = (int)player->m_date.m_year;
+                        if (!entry->m_year)
+                        {
+                            entry->m_year = year;
+                            entry->m_month = month - 1;
+                            entry->m_day = day;
+                        }
+                        int months = month - entry->m_month;
+                        int days = months * 31 + (year - entry->m_year) * 367 - entry->m_day + day;
+                        GAME_ISLAND_DATA *island = &g_data->m_islands[islandIndex];
+                        for (int dayIndex = 0; dayIndex < days; ++dayIndex)
+                        {
+                            entry->m_crewAvailable += rand() % (island->m_type[0] + 1);
+                            entry->m_crewAvailable -= rand() % (island->m_type[1] + 1);
+                            if (entry->m_crewAvailable < 0)
+                                entry->m_crewAvailable = 0;
+                            if (rand() % 14 == 7)
+                            {
+                                int cur = entry->m_crewAvailable;
+                                entry->m_crewAvailable = cur - rand() % (cur + 1);
+                            }
+                            if (entry->m_crewAvailable < 0)
+                                entry->m_crewAvailable = 0;
+                            if (entry->m_crewAvailable > 800)
+                                entry->m_crewAvailable = 800 - rand() % 200;
+                        }
+                        entry->m_year = year;
+                        entry->m_day = day;
+                        entry->m_month = month;
+                        break;
+                    }
+                }
+                if (g_tavernInfo && g_tavernInfo->m_crewAvailable < 0)
+                    g_tavernInfo->m_crewAvailable = 0;
+            }
+            catch (int errorCode)
+            {
+                g_log->v01(&errorCode);
+                g_log->v01(aStatusGetIslan);
+                throw;
+            }
+            catch (...)
+            {
+                g_log->v01(aStatusGetIslan);
+                throw;
+            }
 
             g_party[0] = g_player;
             g_partyCount = 1;

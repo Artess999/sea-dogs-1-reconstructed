@@ -74,7 +74,7 @@ dword CLogBook::Init()
         next->m_28 |= 0x10;
         prev->m_28 |= 0x10;
         strcpy(next->m_title, aPage1);
-        strcpy(prev->m_title, aPage1);
+        strcpy(prev->m_title, aPage1_0);
 
         lpFileName->GetValue(aSstuff_5, KeyName, m_textKeyName);
         lpFileName->GetValue(aSstuff_6, aSNeutral, m_textNeutral);

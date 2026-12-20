@@ -125,7 +125,7 @@ const char *STATUS_PATH::ResolveHashString(char *buffer, const char *text)
         return 0;
     if (!text)
         return text;
-    sprintf(buffer, aS_20, text);
+    sprintf(buffer, aS_13, text);
     return ResolveIni(buffer);
 }
 
@@ -354,7 +354,7 @@ void STATUS_PATH::GetRectScaled(const char *app, const char *key, int *out, floa
     }
     strcpy(tmp, expanded);
 
-    sscanf(tmp, "%d,%d,%d,%d", out, out + 1, out + 2, out + 3);
+    sscanf(tmp, aDDDD, out, out + 1, out + 2, out + 3);
     out[0] = (int)((double)out[0] * sx);
     out[1] = (int)((double)out[1] * sy);
     out[2] = (int)((double)out[2] * sx);
@@ -388,7 +388,7 @@ void STATUS_PATH::GetRect(const char *app, const char *key, int *out)
     strcpy(tmp, expanded);
 
     int left, top, width, height;
-    sscanf(tmp, aDDDD, &left, &top, &width, &height);
+    sscanf(tmp, aDDDD_0, &left, &top, &width, &height);
     out[0] = left;
     out[1] = top;
     out[2] = width + left;

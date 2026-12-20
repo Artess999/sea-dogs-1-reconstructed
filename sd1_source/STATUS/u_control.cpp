@@ -460,7 +460,7 @@ int CEdit::SetIntText(int value)
     char buffer[256];
     m_relayout = 1;
     memset(m_text, 0, 0x1000);
-    sprintf(buffer, "%d", value);
+    sprintf(buffer, aD_69, value);
     m_relayout = 1;
     int len = (int)strlen(buffer);
     if (len >= 4096)

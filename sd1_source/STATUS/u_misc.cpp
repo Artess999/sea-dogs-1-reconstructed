@@ -7,7 +7,7 @@
 // 0x10012B70
 int __fastcall STATUS_FileExists(const char *name)
 {
-    FILE *f = fopen(name, "r");
+    FILE *f = fopen(name, Mode);
     if (f)
     {
         fclose(f);
@@ -29,7 +29,7 @@ void __fastcall STATUS_ScaleRect(RECT *rect)
 void __fastcall STATUS_LoadTextFromFile(char *fileName, void *buffer, unsigned int size)
 {
     memset(buffer, 0, size);
-    FILE *f = fopen(fileName, "rb");
+    FILE *f = fopen(fileName, aRb);
     if (f)
     {
         fread(buffer, size, 1, f);
