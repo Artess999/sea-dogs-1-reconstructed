@@ -47,7 +47,7 @@
 // ?Realize@SHIP_BASE@@UAEKK@Z
 
 // FUNCTION: SHIP 0x100010b0 SYMBOL
-// ?Set6@SHIP_BASE@@UAEKMMMMMM@Z
+// ?SetAllValues@SHIP_BASE@@UAEKMMMMMM@Z
 
 // FUNCTION: SHIP 0x10001100 SYMBOL
 // ?SetValue@SHIP_BASE@@UAEKKM@Z
@@ -1666,10 +1666,10 @@ char aShip2island[12];
 char aDefExt[5];
 
 // GLOBAL: SHIP 0x1001d334
-char aFormatL1001D334[4];
+char g_alphablenderFormat[4];
 
 // GLOBAL: SHIP 0x1001d330
-char byte_1001D330;
+char g_avoidRangeNeedsInit;
 
 // 0x1001d854 is the CRT `_holdrand` seed referenced by `_srand`/`_rand`; it has no
 // module source symbol, so leave it unannotated (both sides render `<OFFSET1>`).
@@ -1678,31 +1678,31 @@ char byte_1001D330;
 char Default[12];
 
 // GLOBAL: SHIP 0x1001e844
-float flt_1001E844[16];
+float g_avoidRangeTable[16];
 
 // GLOBAL: SHIP 0x1001e984
-LOG * dword_1001E984;
+LOG * g_log;
 
 // GLOBAL: SHIP 0x1001e834
-int dword_1001E834;
+int g_waveOffsetRaw;
 
 // GLOBAL: SHIP 0x1001e734
-char byte_1001E734[256];
+char g_defErrorBuffer[256];
 
 // GLOBAL: SHIP 0x1001e990
-char byte_1001E990[4];
+char g_defaultEnemyName[4];
 
 // GLOBAL: SHIP 0x1001e994
-char byte_1001E994[4];
+char g_defaultEntityName[4];
 
 // GLOBAL: SHIP 0x1001e998
-char unk_1001E998[4];
+char g_controlsBuffer[4];
 
 // GLOBAL: SHIP 0x1001e99c
-char byte_1001E99C[4];
+char g_pathLogic[4];
 
 // GLOBAL: SHIP 0x1001e9a0
-char byte_1001E9A0[4];
+char g_pathSub[4];
 
 // GLOBAL: SHIP 0x1001bc70
 void * _TI2PAD;

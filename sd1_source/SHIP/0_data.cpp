@@ -163,16 +163,16 @@ char aFort_0[5] = "fort";
 char aShip2island[12] = "ship2island";
 
 // Module BSS / mutable data.
-LOG *dword_1001E984;
-int dword_1001E834;
-char byte_1001E734[256];
-char byte_1001E990[4];
-char byte_1001E994[4];
-char unk_1001E998[4];
-char byte_1001E99C[4];
-char byte_1001E9A0[4];
+LOG *g_log;
+int g_waveOffsetRaw;
+char g_defErrorBuffer[256];
+char g_defaultEnemyName[4];
+char g_defaultEntityName[4];
+char g_controlsBuffer[4];
+char g_pathLogic[4];
+char g_pathSub[4];
 char aDefExt[5] = ".def";
-char aFormatL1001D334[4] = "l";
-char byte_1001D330 = 1;
-float flt_1001E844[16];
+char g_alphablenderFormat[4] = "l";
+char g_avoidRangeNeedsInit = 1;
+float g_avoidRangeTable[16];
 char Default[12];

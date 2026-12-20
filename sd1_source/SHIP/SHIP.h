@@ -81,20 +81,21 @@ public:
     virtual void s16();
     virtual void s17();
     virtual void s18();
-    virtual double s19(dword handle, void *a, void *b);
+    virtual double s19(dword handle, void *boundsA, void *boundsB);
     virtual int s20(dword handle);
-    virtual void *s21(void *a, void *b, dword c, dword d);
+    virtual void *s21(void *verts, void *tris, dword meshHandle, dword groupIndex);
     virtual void s22();
     virtual void s23();
     virtual void s24();
     virtual void s25(dword handle, dword flag);
     virtual void s26(dword id);
-    virtual dword s27(dword a, dword b);
-    virtual dword s28(dword a, dword *out);
+    virtual dword s27(dword stateId, dword value);
+    virtual dword s28(dword stateId, dword *outState);
     virtual void *s29();
     virtual void s30();
     virtual void *s31(CVECTOR *pos, CVECTOR *ang, float *box, int *count, dword flags, dword *types);
-    virtual float s32(void *a, void *b, void *c, void *d, void *e, void *f, dword g, void *h);
+    virtual float s32(void *start, void *end, void *hitPoint, void *hitFlag, void *hitParam, void *hitNormal,
+                      dword flags, void *filterList);
     virtual void s33();
     virtual void s34();
     virtual void s35(void *data);
@@ -106,7 +107,7 @@ public:
 class SHIP_REG_IFACE
 {
 public:
-    virtual void s00(dword a);
+    virtual void s00(dword value);
     virtual void s01();
     virtual void s02();
     virtual void s03();
@@ -187,9 +188,9 @@ public:
     int FindRecord(const char *fieldName, const char *fieldValue);
     const char *GetField(int index, const char *fieldName);
 
-    dword m_header04;             // +0x0004
+    dword unk_header04;           // +0x0004
     dword m_recordCount;          // +0x0008
-    dword m_header0C;             // +0x000C
+    dword unk_header0C;           // +0x000C
     dword m_fieldCount;           // +0x0010
     IDF_FIELD m_fields[32];       // +0x0014 .. +0x1093
     int m_cacheEnabled;           // +0x1094
@@ -199,7 +200,7 @@ public:
     IDF_CACHE_ENTRY m_cache[32];  // +0x1120 .. +0x2219F
     HANDLE m_file;                // +0x221A0
     int m_cachedRecord;           // +0x221A4
-    dword m_unk_221A8;            // +0x221A8
+    dword unk_221A8;              // +0x221A8
     char m_fileName[260];         // +0x221AC .. +0x222AF
     dword *m_recordOffsets;       // +0x222B0
     dword *m_recordKeys;          // +0x222B4
@@ -218,31 +219,31 @@ struct SHIP_STATE
 {
     dword m_flags;       // +0x00 (SHIP+0x158)
     dword m_enemyId;     // +0x04 (SHIP+0x15C)
-    float m_08;          // +0x08 (0.01f)
-    float m_0C;          // +0x0C (0.04f)
-    float m_10;          // +0x10 (0.2f)
-    float m_14;          // +0x14 (0.5f)
-    float m_18;          // +0x18 (0.002f)
-    float m_1C;          // +0x1C (0.07075f)
+    float m_forwardDrag;     // +0x08 (0.01f) forward resistance
+    float m_secondaryDrag;   // +0x0C (0.04f) secondary resistance derived from forward drag
+    float m_turnDrag;        // +0x10 (0.2f) lateral/turn resistance
+    float m_mass;            // +0x14 (0.5f) inertia divisor (sqrt of hull volume)
+    float m_windForceScale;  // +0x18 (0.002f) wind force coefficient
+    float unk_1C;            // +0x1C (0.07075f)
     float m_timeAccum;   // +0x20 (SHIP+0x178)
     CVECTOR m_pos;       // +0x24 (SHIP+0x17C)
     CVECTOR m_ang;       // +0x30 (SHIP+0x188)
     CVECTOR m_speed;     // +0x3C (SHIP+0x194)
     CVECTOR m_angSpeed;  // +0x48 (SHIP+0x1A0)
     float m_sailState;   // +0x54 (SHIP+0x1AC)
-    float m_1B0;         // +0x58 (SHIP+0x1B0)
-    float m_1B4;         // +0x5C
-    double m_1B8;        // +0x60 (SHIP+0x1B8)
-    double m_1C0;        // +0x68 (SHIP+0x1C0)
+    float m_steer;       // +0x58 (SHIP+0x1B0) steering input [-1..1]
+    float unk_1B4;       // +0x5C
+    double m_hullRepairFraction;  // +0x60 (SHIP+0x1B8) fractional hull repair accumulator
+    double m_plankCredit;         // +0x68 (SHIP+0x1C0) leftover planks converted to hull repair
     int m_sailLevel;     // +0x70 (SHIP+0x1C8)
-    int m_1CC;           // +0x74 (SHIP+0x1CC)
-    int m_1D0;           // +0x78 (SHIP+0x1D0)
-    float m_1D4;         // +0x7C (SHIP+0x1D4)
-    float m_1D8;         // +0x80
-    float m_1DC;         // +0x84
-    float m_1E0;         // +0x88
-    float m_1E4;         // +0x8C
-    float m_1E8;         // +0x90
+    int m_cargoCapacity;  // +0x74 (SHIP+0x1CC)
+    int unk_1D0;          // +0x78 (SHIP+0x1D0)
+    float m_sinkAngVelX;  // +0x7C (SHIP+0x1D4)
+    float m_sinkAngVelY;  // +0x80
+    float m_sinkAngVelZ;  // +0x84
+    float m_navTargetX;   // +0x88
+    float m_navTargetY;   // +0x8C
+    float m_navTargetZ;   // +0x90
     dword m_entityId;    // +0x94 (SHIP+0x1EC)
     char m_nameA[0x20];  // +0x98 (SHIP+0x1F0)
     char m_nameB[0x20];  // +0xB8 (SHIP+0x210)
@@ -264,7 +265,7 @@ union SHIP_DEF_VALUE
 
 struct SHIP_DEF_RECORD
 {
-    dword m_field_00;            // +0x000
+    dword unk_00;                // +0x000
     dword m_type;                // +0x004
     dword m_subtype;             // +0x008
     char m_name[0x100];          // +0x00C .. +0x10B
@@ -275,34 +276,34 @@ struct SHIP_DEF_RECORD
 struct SHIP_ENTITY
 {
     byte m_pad_000[0x04];
-    dword m_field_04;  // +0x04
+    dword m_entityId;  // +0x04 entity handle used for messages and parent links
     byte m_pad_008[0x04];
-    dword m_field_0C;      // +0x0C
-    dword m_field_10;      // +0x10
+    dword m_flags;         // +0x0C
+    dword m_meshHandle;    // +0x10 mesh/model handle for service2 queries
     byte m_pad_014[0x0C];  // +0x14 .. +0x1F
-    dword m_field_20;      // +0x20
+    dword m_ownerEntityId;  // +0x20 parent/owner entity id
     byte m_pad_024[0x04];  // +0x24 .. +0x27
-    dword m_field_28;      // +0x28
+    dword m_damageIndex;   // +0x28 base index of the damage entity definition
     byte m_pad_02C[0x08];  // +0x2C .. +0x33
-    dword m_field_34;      // +0x34
+    dword m_ownerShipId;   // +0x34 owning ship id
     byte m_pad_038[0x18];  // +0x38 .. +0x4F
-    dword m_field_50;      // +0x50
+    dword m_player;        // +0x50 owning PLAYER pointer
     byte m_pad_054[0x30];  // +0x54 .. +0x83
     SHIP_MATRIX m_matrix;  // +0x84 .. +0xC3
     byte m_pad_0C4[0x40];  // +0xC4 .. +0x103
-    float m_ax;            // +0x104
-    float m_ay;            // +0x108
-    float m_az;            // +0x10C
-    float m_f110;          // +0x110
-    float m_f114;          // +0x114
-    float m_f118;          // +0x118
-    float m_f11C;          // +0x11C
-    float m_f120;          // +0x120
-    float m_f124;          // +0x124
-    dword m_128;           // +0x128
-    dword m_12C;           // +0x12C
-    dword m_130;           // +0x130
-    float m_134;           // +0x134
+    float m_axisX;         // +0x104
+    float m_axisY;         // +0x108
+    float m_axisZ;         // +0x10C
+    float m_minX;          // +0x110
+    float m_minY;          // +0x114
+    float m_minZ;          // +0x118
+    float m_maxX;          // +0x11C
+    float m_maxY;          // +0x120
+    float m_maxZ;          // +0x124
+    dword unk_128;         // +0x128
+    dword unk_12C;         // +0x12C
+    dword unk_130;         // +0x130
+    float m_radius;        // +0x134 collision/bounds radius
     byte m_pad_138[0x08];  // +0x138 .. +0x13F
     float m_destX;         // +0x140
     float m_destY;         // +0x144
@@ -324,7 +325,7 @@ struct SHIP_MESH_RESULT
 {
     byte m_pad[0x08];
     dword m_vertexCount;  // +0x08
-    dword m_count;        // +0x0C
+    dword m_triangleCount;  // +0x0C
 };
 
 struct SHIP_PLAYER_HOLDER
@@ -343,17 +344,17 @@ struct SHIP_ENTRY
 {
     int m_entityId;    // +0x00
     int m_ownerIndex;  // +0x04
-    int m_field_08;    // +0x08
+    int m_level;       // +0x08 hierarchy level in the def tree
     dword m_type;      // +0x0C
     dword m_subtype;   // +0x10
-    dword m_field_14;  // +0x14
+    dword m_hitCount;  // +0x14 accumulated hits before mast fall
 };
 
 // ---------------------------------------------------------------------------
 // Entity hierarchy: SHIP_BASE (11 slots), SHIP_MID (12 slots), SHIP (16 slots).
 // ---------------------------------------------------------------------------
-extern char byte_1001E990[4];
-extern char byte_1001E994[4];
+extern char g_defaultEnemyName[4];
+extern char g_defaultEntityName[4];
 
 class SHIP_BASE : public Entity
 {
@@ -362,37 +363,37 @@ public:
 
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
+    virtual dword f4(dword delta, dword viewIndex);
     virtual dword ProcessMessage(MESSAGE *message);
     virtual dword SetValue(dword index, float value);
-    virtual dword Set6(float v0, float v1, float v2, float v3, float v4, float v5);
+    virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
 
     dword m_id;                    // +0x004
-    dword m_08;                    // +0x008
+    dword m_serviceId;             // +0x008 service id used to enumerate ships via v41/v43
     dword m_flags;                 // +0x00C
-    void *m_10;                    // +0x010
-    dword m_14;                    // +0x014
-    dword m_18;                    // +0x018
+    void *m_handle;                // +0x010 initialized to -1 by the constructor
+    dword unk_14;                  // +0x014
+    dword unk_18;                  // +0x018 set to 1 by the constructor
     byte m_pad_01C[0x28 - 0x1C];   // +0x01C .. +0x027
-    dword m_unk_28;                // +0x028
+    dword m_levelOffset;           // +0x028 base offset added to child entry levels
     byte m_pad_02C[0x40 - 0x2C];   // +0x02C .. +0x03F
-    dword m_40;                    // +0x040
+    dword unk_40;                  // +0x040 set to 20 by Init
     byte m_pad_044[0x50 - 0x44];   // +0x044 .. +0x04F
     PLAYER *m_player;              // +0x050
     byte m_pad_054[0x84 - 0x54];   // +0x054 .. +0x083
     SHIP_MATRIX m_matrix;          // +0x084 .. +0x0C3
     byte m_pad_0C4[0x104 - 0xC4];  // +0x0C4 .. +0x103
-    float m_104[3];                // +0x104 .. +0x10F
-    float m_110;                   // +0x110
-    float m_114;                   // +0x114
-    float m_118;                   // +0x118
+    float unk_104[3];              // +0x104 .. +0x10F zeroed by the constructor
+    float m_meshOffsetX;           // +0x110 model mesh offset X
+    float m_meshOffsetY;           // +0x114
+    float m_meshOffsetZ;           // +0x118
     float m_boxX;                  // +0x11C
     float m_boxY;                  // +0x120
     float m_boxZ;                  // +0x124
-    float m_128;                   // +0x128
-    float m_12C;                   // +0x12C
-    float m_130;                   // +0x130
-    float m_134;                   // +0x134
+    float unk_128;                 // +0x128 zeroed for spawned entities
+    float unk_12C;                 // +0x12C
+    float unk_130;                 // +0x130
+    float m_radius;                // +0x134
     byte m_pad_138[8];             // +0x138 .. +0x13F
     float m_value[6];              // +0x140 .. +0x157
 };
@@ -400,8 +401,8 @@ public:
 struct SHIP_CONTROL_RECORD
 {
     dword m_key;    // +0x00
-    dword m_04;     // +0x04
-    dword m_08;     // +0x08
+    dword unk_04;   // +0x04
+    dword unk_08;   // +0x08
     dword m_code1;  // +0x0C
     dword m_code2;  // +0x10
 };
@@ -428,30 +429,30 @@ public:
     {
         m_entries = 0;
         m_lastDate = 0.0;
-        m_state.m_1B8 = 0.0;
-        m_state.m_1C0 = 0.0;
-        m_4774 = -1;
-        m_4770 = -1;
-        m_4768 = -1;
-        m_476C = -1;
+        m_state.m_hullRepairFraction = 0.0;
+        m_state.m_plankCredit = 0.0;
+        m_alphablenderHandle = -1;
+        m_smokeHandle = -1;
+        m_damageHandle = -1;
+        m_watertrailHandle = -1;
         m_state.m_sailLevel = 0;
-        m_4738 = 0;
-        m_4734 = 0;
-        m_47C4 = -1;
-        m_47C8 = -1;
+        m_stormRemaining = 0;
+        m_stormStrength = 0;
+        m_sinkSoundHandle = -1;
+        m_rotateSoundHandle = -1;
         m_mainPlayer = 0;
-        m_48BC = 0;
+        m_damageTimer = 0;
         memset(m_tailIds, 0xFF, sizeof(m_tailIds));
-        m_state.m_1D4 = 0.0f;
-        m_48C0 = 0;
-        m_state.m_1D8 = 0.0f;
-        m_state.m_1DC = 0.0f;
-        strcpy(m_state.m_nameA, byte_1001E990);
-        strcpy(m_state.m_nameB, byte_1001E994);
-        m_48C9 = 0;
-        m_48C8 = 0;
+        m_state.m_sinkAngVelX = 0.0f;
+        unk_48C0 = 0;
+        m_state.m_sinkAngVelY = 0.0f;
+        m_state.m_sinkAngVelZ = 0.0f;
+        strcpy(m_state.m_nameA, g_defaultEnemyName);
+        strcpy(m_state.m_nameB, g_defaultEntityName);
+        m_steerLeft = 0;
+        m_steerRight = 0;
         m_path = 0;
-        m_4744 = 0;
+        m_waypoints = 0;
     }
 
     virtual ~SHIP();
@@ -459,8 +460,8 @@ public:
     virtual dword Init(void *api);
     virtual dword Execute(dword delta);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
-    virtual dword f5(dword a, dword b, dword c);
+    virtual dword f4(dword delta, dword viewIndex);
+    virtual dword f5(dword msg, dword key, dword flags);
     virtual dword ProcessMessage(MESSAGE *message);
     virtual void OnWave(float value);
     virtual void Move(float ftime);
@@ -486,70 +487,70 @@ public:
     char m_textExp[0x100];        // +0x534 .. +0x633
     char m_textCritical[0x100];   // +0x634 .. +0x733
     char m_goodsNames[128][128];  // +0x734 .. +0x4733
-    float m_4734;                 // +0x4734
-    float m_4738;                 // +0x4738
-    dword m_473C;                 // +0x473C
-    dword m_4740;                 // +0x4740
-    void *m_4744;                 // +0x4744
-    byte m_4748;                  // +0x4748
+    float m_stormStrength;        // +0x4734 storm angular perturbation strength
+    float m_stormRemaining;       // +0x4738 storm duration remaining (seconds)
+    dword m_waypointCount;        // +0x473C
+    dword m_waypointIndex;        // +0x4740
+    void *m_waypoints;            // +0x4744 CVECTOR waypoint array
+    byte m_requestNavigator;      // +0x4748 request navigator route on next Move
     byte m_pad_4749[3];           // +0x4749 .. +0x474B
-    float m_474C;                 // +0x474C
-    float m_4750;                 // +0x4750
-    byte m_4754;                  // +0x4754
+    float m_waypointElapsed;      // +0x474C
+    float unk_4750;               // +0x4750 set to 1.0 by Init
+    byte m_avoidingEnemy;         // +0x4754
     byte m_pad_4755[3];           // +0x4755 .. +0x4757
-    float m_4758;                 // +0x4758
-    dword m_475C;                 // +0x475C
-    dword m_4760;                 // +0x4760
-    dword m_4764;                 // +0x4764
-    int m_4768;                   // +0x4768
-    int m_476C;                   // +0x476C
-    int m_4770;                   // +0x4770
-    int m_4774;                   // +0x4774
-    int m_4778;                   // +0x4778
-    int m_477C;                   // +0x477C
+    float m_waypointTurnDir;      // +0x4758 -1/0/1 waypoint turn direction
+    dword unk_475C;               // +0x475C
+    dword unk_4760;               // +0x4760
+    dword unk_4764;               // +0x4764
+    int m_damageHandle;           // +0x4768
+    int m_watertrailHandle;       // +0x476C
+    int m_smokeHandle;            // +0x4770
+    int m_alphablenderHandle;     // +0x4774
+    int m_alphablenderData;       // +0x4778 event data returned by alphablender
+    int m_explosionHandle;        // +0x477C
     PLAYER *m_mainPlayer;         // +0x4780
-    dword m_4784;                 // +0x4784
+    dword unk_4784;               // +0x4784
     double m_lastDate;            // +0x4788
-    dword m_4790;                 // +0x4790
-    dword m_4794;                 // +0x4794
+    dword unk_4790;               // +0x4790
+    dword m_shipMeshHandle;       // +0x4794 main hull mesh handle
     CVECTOR m_waveA;              // +0x4798
     CVECTOR m_waveB;              // +0x47A4
     CVECTOR m_waveC;              // +0x47B0
-    float m_47BC;                 // +0x47BC
-    int m_47C0;                   // +0x47C0
-    int m_47C4;                   // +0x47C4
-    int m_47C8;                   // +0x47C8
-    dword m_47CC;                 // +0x47CC
-    float m_47D0;                 // +0x47D0
-    dword m_47D4;                 // +0x47D4
+    float unk_47BC;               // +0x47BC set by collisions
+    int unk_47C0;                 // +0x47C0 sound handle released by service3 s03
+    int m_sinkSoundHandle;        // +0x47C4
+    int m_rotateSoundHandle;      // +0x47C8
+    dword unk_47CC;               // +0x47CC
+    float m_waveOffset;           // +0x47D0
+    dword unk_47D4;               // +0x47D4
     SHIP_STATE m_savedState;      // +0x47D8 .. +0x48AF
-    float m_48B0;                 // +0x48B0
-    float m_48B4;                 // +0x48B4
-    float m_48B8;                 // +0x48B8
-    dword m_48BC;                 // +0x48BC
-    dword m_48C0;                 // +0x48C0
+    float m_baseSpeedDrag;        // +0x48B0
+    float m_baseSecondaryDrag;    // +0x48B4
+    float m_baseTurnDrag;         // +0x48B8
+    dword m_damageTimer;          // +0x48BC
+    dword unk_48C0;               // +0x48C0
     SHIP_COORD *m_coordinator;    // +0x48C4
-    byte m_48C8;                  // +0x48C8
-    byte m_48C9;                  // +0x48C9
+    byte m_steerRight;            // +0x48C8 steer input +1 while held
+    byte m_steerLeft;             // +0x48C9 steer input -1 while held
     byte m_pad_48CA[2];           // +0x48CA .. +0x48CB
-    dword m_48CC;                 // +0x48CC
+    dword m_spawnSettleCounter;   // +0x48CC counts initial WaveMotion settling passes
     char m_formatBuffer[0x204];   // +0x48D0 .. +0x4AD3
     SHIP_ENTRY *m_entries;        // +0x4AD4
     int m_entryCount;             // +0x4AD8
-    int m_4ADC;                   // +0x4ADC
+    int m_cannonId;               // +0x4ADC
     SHIP_IDF m_idf;               // +0x4AE0 .. +0x26D9F
-    dword m_26DA0;                // +0x26DA0
+    dword unk_26DA0;              // +0x26DA0
     float m_waveSamples[20];      // +0x26DA4 .. +0x26DF3
-    float m_26DF4;                // +0x26DF4
-    float m_26DF8;                // +0x26DF8
-    float m_26DFC;                // +0x26DFC
+    float m_wakeLeftScore;        // +0x26DF4
+    float m_wakeRightScore;       // +0x26DF8
+    float m_forwardRayScore;      // +0x26DFC
     VAPI *m_api;                  // +0x26E00
     SHIP_SERVICE2 *m_service2;    // +0x26E04
     SHIP_SERVICE3 *m_service3;    // +0x26E08
     SHIP_CONTROLS *m_controls;    // +0x26E0C
-    dword m_26E10;                // +0x26E10
-    dword m_26E14;                // +0x26E14
-    dword m_26E18;                // +0x26E18
+    dword unk_26E10;              // +0x26E10
+    dword unk_26E14;              // +0x26E14
+    dword unk_26E18;              // +0x26E18
     int m_modelId;                // +0x26E1C
     dword m_tailIds[32];          // +0x26E20 .. +0x26E9F
 };
@@ -561,18 +562,18 @@ __declspec(dllexport) Entity *CreateEntity(char *name);
 // ---------------------------------------------------------------------------
 #include "SHIP_data.h"
 
-extern LOG *dword_1001E984;
-extern int dword_1001E834;
-extern char byte_1001E734[256];
-extern char byte_1001E990[4];
-extern char byte_1001E994[4];
-extern char unk_1001E998[4];
-extern float flt_1001E844[16];
-extern char byte_1001E99C[4];
-extern char byte_1001E9A0[4];
+extern LOG *g_log;
+extern int g_waveOffsetRaw;
+extern char g_defErrorBuffer[256];
+extern char g_defaultEnemyName[4];
+extern char g_defaultEntityName[4];
+extern char g_controlsBuffer[4];
+extern float g_avoidRangeTable[16];
+extern char g_pathLogic[4];
+extern char g_pathSub[4];
 extern char aDefExt[5];
-extern char aFormatL1001D334[4];
-extern char byte_1001D330;
+extern char g_alphablenderFormat[4];
+extern char g_avoidRangeNeedsInit;
 extern char Default[12];
 
 #endif

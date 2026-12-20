@@ -16,68 +16,68 @@
 // Path / interface.ini helpers (same helper family as SAIL/CORE).
 // ---------------------------------------------------------------------------
 
-const char *__fastcall SHIP_FindDelimiter(const char *a1, const char *a2)
+const char *__fastcall SHIP_FindDelimiter(const char *text, const char *delim)
 {
-    if (!a1)
+    if (!text)
         return 0;
-    if (!a2)
+    if (!delim)
         return 0;
-    const char *v2 = a1;
-    const char *v13 = a2;
-    if (!strlen(a1))
+    const char *cursor = text;
+    const char *delimStart = delim;
+    if (!strlen(text))
         return 0;
-    int len = (int)strlen(a1);
-    int patLen = (int)strlen(a2);
-    int pos = 0;
-    if (len > 0)
+    int textLen = (int)strlen(text);
+    int delimLen = (int)strlen(delim);
+    int scanPos = 0;
+    if (textLen > 0)
     {
         do
         {
-            const char *v6 = v2;
-            if (*v2 == *a2)
+            const char *matchStart = cursor;
+            if (*cursor == *delim)
             {
-                int j = 0;
-                if (patLen <= 0)
+                int matchIndex = 0;
+                if (delimLen <= 0)
                     break;
                 while (1)
                 {
-                    char v8 = *a2;
-                    char v9 = *v2;
-                    ++a2;
-                    ++v2;
-                    if (v9 != v8)
+                    char expected = *delim;
+                    char actual = *cursor;
+                    ++delim;
+                    ++cursor;
+                    if (actual != expected)
                         break;
-                    ++j;
-                    if (j >= patLen)
+                    ++matchIndex;
+                    if (matchIndex >= delimLen)
                     {
-                        if (*v2 == ' ')
+                        if (*cursor == ' ')
                         {
                             do
                             {
-                                ++v2;
-                            } while (*v2 == ' ');
+                                ++cursor;
+                            } while (*cursor == ' ');
                         }
-                        return v2;
+                        return cursor;
                     }
                 }
-                a2 = v13;
-                v2 = v6;
+                delim = delimStart;
+                cursor = matchStart;
             }
-            ++v2;
-            ++pos;
-        } while (pos < len);
+            ++cursor;
+            ++scanPos;
+        } while (scanPos < textLen);
         return 0;
     }
-    if (len == 0)
+    if (textLen == 0)
         return 0;
-    if (*v2 == ' ')
+    if (*cursor == ' ')
     {
         do
         {
-            ++v2;
-        } while (*v2 == ' ');
+            ++cursor;
+        } while (*cursor == ' ');
     }
-    return v2;
+    return cursor;
 }
 
 SHIP_PATH::~SHIP_PATH()
@@ -108,47 +108,47 @@ const char *SHIP_PATH::ResolveIni(char *source)
     char keyName[1024];
     char returnedString[1024];
     memset(destination, 0, sizeof(destination));
-    const char *v2 = source;
-    const char *v4 = SHIP_FindDelimiter(source, "#");
-    if (v4)
+    const char *cursor = source;
+    const char *nextDelimiter = SHIP_FindDelimiter(source, "#");
+    if (nextDelimiter)
     {
         do
         {
-            strncat(destination, v2, v4 - v2 - 1);
-            v2 = v4;
-            if (v4)
+            strncat(destination, cursor, nextDelimiter - cursor - 1);
+            cursor = nextDelimiter;
+            if (nextDelimiter)
             {
-                int v5 = (int)strlen(v4) + 1;
-                char *v6 = keyName;
-                int v7 = v5 - 2;
-                if (v5 != 1)
+                int segmentLength = (int)strlen(nextDelimiter) + 1;
+                char *keyCursor = keyName;
+                int keyRemaining = segmentLength - 2;
+                if (segmentLength != 1)
                 {
-                    char v8 = '#';
+                    char delimiterChar = '#';
                     do
                     {
-                        if (*v2 == v8)
+                        if (*cursor == delimiterChar)
                             break;
-                        *v6++ = *v2++;
-                    } while (v7--);
+                        *keyCursor++ = *cursor++;
+                    } while (keyRemaining--);
                 }
-                *v6 = 0;
-                if (v7 > 0)
-                    ++v2;
+                *keyCursor = 0;
+                if (keyRemaining > 0)
+                    ++cursor;
             }
             else
             {
-                v2 = 0;
+                cursor = 0;
             }
             returnedString[0] = 0;
             GetPrivateProfileStringA(AppName, keyName, Default, returnedString, 0x400u, m_iniFile);
             strcat(destination, returnedString);
-            v4 = SHIP_FindDelimiter(v2, "#");
-        } while (v4);
-        if (v2)
-            strcat(destination, v2);
-        int len = (int)strlen(destination) + 1;
-        memcpy(source, destination, len);
-        return (const char *)len;
+            nextDelimiter = SHIP_FindDelimiter(cursor, "#");
+        } while (nextDelimiter);
+        if (cursor)
+            strcat(destination, cursor);
+        int copiedLength = (int)strlen(destination) + 1;
+        memcpy(source, destination, copiedLength);
+        return (const char *)copiedLength;
     }
     return 0;
 }
@@ -173,7 +173,7 @@ SHIP_IDF::SHIP_IDF()
 {
     m_recordCount = 0;
     m_file = 0;
-    m_header0C = 0;
+    unk_header0C = 0;
     m_recordOffsets = 0;
     m_recordKeys = 0;
     m_cachedRecord = -1;
@@ -184,15 +184,15 @@ SHIP_IDF::SHIP_IDF()
 
 int SHIP_IDF::Open(const char *fileName)
 {
-    HANDLE h = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-    m_file = h;
-    if (h == (HANDLE)-1)
+    HANDLE fileHandle = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
+    m_file = fileHandle;
+    if (fileHandle == (HANDLE)-1)
         return 0;
-    if (!h)
+    if (!fileHandle)
         return 0;
-    SetFilePointer(h, 0, 0, 0);
-    DWORD read;
-    if (!ReadFile(m_file, &m_header04, 0x0Cu, &read, 0))
+    SetFilePointer(fileHandle, 0, 0, 0);
+    DWORD bytesRead;
+    if (!ReadFile(m_file, &unk_header04, 0x0Cu, &bytesRead, 0))
         return 0;
     if (!LoadIndex())
         return 0;
@@ -233,13 +233,13 @@ int SHIP_IDF::LoadIndex()
 
     SetFilePointer(m_file, 12, 0, 0);
     int offset = 12;
-    for (int v3 = 0; v3 < (int)m_recordCount; ++v3)
+    for (int recordIndex = 0; recordIndex < (int)m_recordCount; ++recordIndex)
     {
-        m_recordOffsets[v3] = offset;
-        LoadRecord(v3);
-        dword count = m_fieldCount;
-        m_recordKeys[v3] = m_fields[0].id;
-        offset += 132 * count + 4;
+        m_recordOffsets[recordIndex] = offset;
+        LoadRecord(recordIndex);
+        dword fieldCount = m_fieldCount;
+        m_recordKeys[recordIndex] = m_fields[0].id;
+        offset += 132 * fieldCount + 4;
         SetFilePointer(m_file, offset, 0, 0);
     }
     return 1;
@@ -256,26 +256,26 @@ int SHIP_IDF::LoadRecord(int index)
 
     if (m_cacheEnabled)
     {
-        int count = m_cacheCount;
-        for (int i = 0; i < count; ++i)
+        int cachedCount = m_cacheCount;
+        for (int cacheIndex = 0; cacheIndex < cachedCount; ++cacheIndex)
         {
-            if (m_cacheIndices[i] == (dword)index)
+            if (m_cacheIndices[cacheIndex] == (dword)index)
             {
-                dword n = m_cache[i].count;
-                m_fieldCount = n;
-                memcpy(m_fields, m_cache[i].fields, 132 * n);
+                dword fieldCount = m_cache[cacheIndex].count;
+                m_fieldCount = fieldCount;
+                memcpy(m_fields, m_cache[cacheIndex].fields, 132 * fieldCount);
                 return 1;
             }
         }
     }
 
     SetFilePointer(m_file, m_recordOffsets[index], 0, 0);
-    DWORD read;
-    if (!ReadFile(m_file, &m_fieldCount, 4u, &read, 0))
+    DWORD bytesRead;
+    if (!ReadFile(m_file, &m_fieldCount, 4u, &bytesRead, 0))
         return 0;
     if (m_fieldCount > 0x20u)
         m_fieldCount = 32;
-    if (!ReadFile(m_file, m_fields, 132 * m_fieldCount, &read, 0))
+    if (!ReadFile(m_file, m_fields, 132 * m_fieldCount, &bytesRead, 0))
         return 0;
 
     m_cachedRecord = index;
@@ -286,8 +286,8 @@ int SHIP_IDF::LoadRecord(int index)
         m_cacheIndices[m_cacheNext] = (dword)index;
         if (m_cacheCount < 32)
             ++m_cacheCount;
-        int next = ++m_cacheNext;
-        if (next >= 32)
+        int nextCacheSlot = ++m_cacheNext;
+        if (nextCacheSlot >= 32)
             m_cacheNext = 0;
     }
     return 1;
@@ -296,35 +296,35 @@ int SHIP_IDF::LoadRecord(int index)
 int SHIP_IDF::FindRecord(const char *fieldName, const char *fieldValue)
 {
     m_queryRecord = 0;
-    for (unsigned int record = 0; record < m_recordCount; ++record)
+    for (unsigned int recordIndex = 0; recordIndex < m_recordCount; ++recordIndex)
     {
-        LoadRecord(record);
-        for (unsigned int i = 0; i < m_fieldCount; ++i)
+        LoadRecord(recordIndex);
+        for (unsigned int fieldIndex = 0; fieldIndex < m_fieldCount; ++fieldIndex)
         {
-            if (!_strcmpi(fieldName, m_fields[i].name) && !_strcmpi(m_fields[i].value, fieldValue))
+            if (!_strcmpi(fieldName, m_fields[fieldIndex].name) && !_strcmpi(m_fields[fieldIndex].value, fieldValue))
             {
-                m_queryRecord = record;
-                return record;
+                m_queryRecord = recordIndex;
+                return recordIndex;
             }
         }
     }
     return -1;
 }
 
-const char *SHIP_IDF::GetField(int index, const char *fieldName)
+const char *SHIP_IDF::GetField(int recordIndex, const char *fieldName)
 {
-    if (index >= (int)m_recordCount)
+    if (recordIndex >= (int)m_recordCount)
         return 0;
-    if (index < 0)
+    if (recordIndex < 0)
         return 0;
-    LoadRecord(index);
-    unsigned int i;
-    for (i = 0; i < m_fieldCount; ++i)
+    LoadRecord(recordIndex);
+    unsigned int fieldIndex;
+    for (fieldIndex = 0; fieldIndex < m_fieldCount; ++fieldIndex)
     {
-        if (!_strcmpi(fieldName, m_fields[i].name))
+        if (!_strcmpi(fieldName, m_fields[fieldIndex].name))
         {
-            m_queryField = i;
-            return m_fields[i].value;
+            m_queryField = fieldIndex;
+            return m_fields[fieldIndex].value;
         }
     }
     return 0;
@@ -338,22 +338,22 @@ int PLAYER::TakeGoods(const char *name, int count)
 {
     if (m_goodsNames)
     {
-        for (int i = 0; i < 0x80; ++i)
+        for (int goodsIndex = 0; goodsIndex < 0x80; ++goodsIndex)
         {
-            const char *entry = m_goodsNames + i * 32;
+            const char *entry = m_goodsNames + goodsIndex * 32;
             if (!entry)
                 return 0;
             if (!_strcmpi(name, entry))
             {
-                if (i < 0 || i >= 0x80)
+                if (goodsIndex < 0 || goodsIndex >= 0x80)
                     return 0;
-                int have = m_ship.m_goods[i];
+                int have = m_ship.m_goods[goodsIndex];
                 if (have >= count)
                 {
-                    m_ship.m_goods[i] = have - count;
+                    m_ship.m_goods[goodsIndex] = have - count;
                     return count;
                 }
-                m_ship.m_goods[i] = 0;
+                m_ship.m_goods[goodsIndex] = 0;
                 return have;
             }
         }
@@ -366,65 +366,65 @@ int PLAYER::AdvanceTime(int delta)
     PLAYER *cur = this;
     for (;;)
     {
-        int v3 = delta + cur->m_profile.m_timeAccum;
-        cur->m_profile.m_timeAccum = v3;
-        int v5 = v3;
-        int v6 = 1;
-        int v15 = 3000;
+        int accumulatedTime = delta + cur->m_profile.m_timeAccum;
+        cur->m_profile.m_timeAccum = accumulatedTime;
+        int remainingTime = accumulatedTime;
+        int monthCount = 1;
+        int monthSpan = 3000;
         for (;;)
         {
-            v5 -= v15;
-            v15 = (int)((float)v15 * 1.92f);
-            if (v5 <= 0)
+            remainingTime -= monthSpan;
+            monthSpan = (int)((float)monthSpan * 1.92f);
+            if (remainingTime <= 0)
                 break;
-            ++v6;
+            ++monthCount;
         }
-        int v7 = cur->m_profile.m_monthCount;
-        int v8 = v6 - v7;
-        if (v6 > v7)
+        int oldMonthCount = cur->m_profile.m_monthCount;
+        int newMonths = monthCount - oldMonthCount;
+        if (monthCount > oldMonthCount)
         {
-            cur->m_profile.m_monthCount = v6;
-            int v9 = 0;
-            int v10 = v6 + 1;
+            cur->m_profile.m_monthCount = monthCount;
+            int monthIndex = 0;
+            int monthLimit = monthCount + 1;
             cur->m_flag = 1;
-            int v16 = 3000;
-            int v14 = 0;
-            if (v10 > 0)
+            int monthDuration = 3000;
+            int timeAtMonthStart = 0;
+            if (monthLimit > 0)
             {
                 do
                 {
-                    if (v9)
+                    if (monthIndex)
                     {
-                        if (v9 == 1)
-                            v14 = 3000;
+                        if (monthIndex == 1)
+                            timeAtMonthStart = 3000;
                         else
                         {
-                            v16 = (int)((float)v16 * 1.92f);
-                            v14 += v16;
+                            monthDuration = (int)((float)monthDuration * 1.92f);
+                            timeAtMonthStart += monthDuration;
                         }
                     }
                     else
                     {
-                        v14 = 0;
+                        timeAtMonthStart = 0;
                     }
-                    ++v9;
-                } while (v9 < v10);
+                    ++monthIndex;
+                } while (monthIndex < monthLimit);
             }
-            int v11 = cur->m_block.m_flags;
-            cur->m_time = v14;
-            if (v11 & 4)
+            int blockFlags = cur->m_block.m_flags;
+            cur->m_time = timeAtMonthStart;
+            if (blockFlags & 4)
             {
-                cur->m_profile.m_reputation = 5 * v8 + cur->m_profile.m_reputation;
+                cur->m_profile.m_reputation = 5 * newMonths + cur->m_profile.m_reputation;
             }
             else
             {
-                if (v11 & 8)
+                if (blockFlags & 8)
                 {
-                    cur->m_profile.m_reputation += 4 * v8;
+                    cur->m_profile.m_reputation += 4 * newMonths;
                 }
                 else
                 {
-                    cur->m_profile.m_reputation = 3 * v8 + cur->m_profile.m_reputation;
+                    cur->m_profile.m_reputation = 3 * newMonths + cur->m_profile.m_reputation;
                 }
             }
         }
@@ -448,25 +448,25 @@ int PLAYER::ApplyDamage(int amount, int type)
     {
         if (type == 2)
         {
-            int v = m_ship.m_crewCur - amount;
-            m_ship.m_crewCur = v;
-            if (v < 0)
+            int remainingCrew = m_ship.m_crewCur - amount;
+            m_ship.m_crewCur = remainingCrew;
+            if (remainingCrew < 0)
                 m_ship.m_crewCur = 0;
-            int max = m_ship.m_crewMax;
-            if (max)
-                m_ship.m_crewRatio = (float)m_ship.m_crewCur / (float)max;
-            return max;
+            int maxCrew = m_ship.m_crewMax;
+            if (maxCrew)
+                m_ship.m_crewRatio = (float)m_ship.m_crewCur / (float)maxCrew;
+            return maxCrew;
         }
         return type - 2;
     }
-    int v = m_ship.m_hullCur - amount;
-    m_ship.m_hullCur = v;
-    if (v < 0)
+    int remainingHull = m_ship.m_hullCur - amount;
+    m_ship.m_hullCur = remainingHull;
+    if (remainingHull < 0)
         m_ship.m_hullCur = 0;
-    int max = m_ship.m_hullMax;
-    if (max)
-        m_ship.m_hullRatio = (float)m_ship.m_hullCur / (float)max;
-    return max;
+    int maxHull = m_ship.m_hullMax;
+    if (maxHull)
+        m_ship.m_hullRatio = (float)m_ship.m_hullCur / (float)maxHull;
+    return maxHull;
 }
 
 int PLAYER::AdvanceTimeFor(int delta, PLAYER *other, int extra)
@@ -474,24 +474,24 @@ int PLAYER::AdvanceTimeFor(int delta, PLAYER *other, int extra)
     if (!other)
         return AdvanceTime(delta);
     int result = 0;
-    PLAYER **p = m_children;
-    while (*p || !result)
+    PLAYER **childSlot = m_children;
+    while (*childSlot || !result)
     {
-        if (other == *p)
+        if (other == *childSlot)
         {
             if (result >= 0)
                 return result;
             break;
         }
         ++result;
-        ++p;
+        ++childSlot;
         if (result >= 8)
             break;
     }
-    int v6 = other->m_ship.m_field_7C0 - m_ship.m_field_7C0;
-    if (v6 <= 0)
-        v6 = 1;
-    return AdvanceTime(delta * v6);
+    int classDifference = other->m_ship.m_field_7C0 - m_ship.m_field_7C0;
+    if (classDifference <= 0)
+        classDifference = 1;
+    return AdvanceTime(delta * classDifference);
 }
 
 int PLAYER::GetStat(int index)
@@ -501,10 +501,10 @@ int PLAYER::GetStat(int index)
     if (index < 0 || index >= 9)
         return 1;
     int result = m_block.m_stats[index];
-    for (int i = 0; i < 6; ++i)
+    for (int slotIndex = 0; slotIndex < 6; ++slotIndex)
     {
-        if (m_slots[i])
-            result += m_slots[i]->m_block.m_stats[index];
+        if (m_slots[slotIndex])
+            result += m_slots[slotIndex]->m_block.m_stats[index];
     }
     result -= m_block.m_level;
     if (result < 0)
@@ -520,13 +520,15 @@ int PLAYER::GetStat(int index)
 //    member SHIP_IDF constructor (sub_10002F80), and the inlined SHIP()
 //    initializer from SHIP.h. The inline SHIP() constructor in SHIP.h already
 //    sets every field the reference sets in the factory:
-//      m_entries=0; m_lastDate=0.0; m_state.m_1B8=0.0; m_state.m_1C0=0.0;
-//      m_4774/m_4770/m_4768/m_476C=-1; m_state.m_sailLevel=0;
-//      m_4738=m_4734=0; m_47C4=m_47C8=-1; m_mainPlayer=0; m_48BC=0;
-//      m_tailIds[32]=0xFFFFFFFF; m_state.m_1D4/m_1D8/m_1DC=0;
-//      m_48C0=0; strcpy(m_state.m_nameA, byte_1001E990);
-//      strcpy(m_state.m_nameB, byte_1001E994); m_48C9=m_48C8=0;
-//      m_path=0; m_4744=0.
+//      m_entries=0; m_lastDate=0.0; m_state.m_hullRepairFraction=0.0;
+//      m_state.m_plankCredit=0.0;
+//      m_alphablenderHandle/m_smokeHandle/m_damageHandle/m_watertrailHandle=-1;
+//      m_state.m_sailLevel=0; m_stormRemaining=m_stormStrength=0;
+//      m_sinkSoundHandle=m_rotateSoundHandle=-1; m_mainPlayer=0; m_damageTimer=0;
+//      m_tailIds[32]=0xFFFFFFFF; m_state.m_sinkAngVelX/Y/Z=0;
+//      unk_48C0=0; strcpy(m_state.m_nameA, g_defaultEnemyName);
+//      strcpy(m_state.m_nameB, g_defaultEntityName); m_steerLeft=m_steerRight=0;
+//      m_path=0; m_waypoints=0.
 //  - No new fields, interfaces or strings are required. Keep `name` unused.
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
@@ -541,7 +543,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
 //  - The reference starts by setting the SHIP vtable (compiler emits that
 //    for the virtual destructor), frees m_entries, releases the watertrail /
 //    tracking handles through s37, releases the event handle, destroys the
-//    two sound handles through service3 s03, deletes m_path, deletes m_4744,
+//    two sound handles through service3 s03, deletes m_path, deletes m_waypoints,
 //    then runs the member SHIP_IDF destructor (sub_10003050) and the base
 //    destructor (vtable off_1001B10C); the member/base destruction is emitted
 //    automatically by C++ at the end of ~SHIP.
@@ -553,29 +555,29 @@ SHIP::~SHIP()
         free(m_entries);
     m_entries = 0;
 
-    if (m_476C != -1)
-        m_api->v37((dword)m_476C);
+    if (m_watertrailHandle != -1)
+        m_api->v37((dword)m_watertrailHandle);
 
-    if (m_4774 >= 0)
-        m_api->v46(0x10004, (dword)m_4774, m_id, aFormatL1001D334, m_4778);
+    if (m_alphablenderHandle >= 0)
+        m_api->v46(0x10004, (dword)m_alphablenderHandle, m_id, g_alphablenderFormat, m_alphablenderData);
 
-    if (m_4768 != -1)
-        m_api->v37((dword)m_4768);
+    if (m_damageHandle != -1)
+        m_api->v37((dword)m_damageHandle);
 
-    if (m_4770 != -1)
-        m_api->v37((dword)m_4770);
+    if (m_smokeHandle != -1)
+        m_api->v37((dword)m_smokeHandle);
 
-    if (m_47C0 >= 0)
-        m_service3->s03((dword)m_47C0, 0);
+    if (unk_47C0 >= 0)
+        m_service3->s03((dword)unk_47C0, 0);
 
-    if (m_47C4 >= 0)
-        m_service3->s03((dword)m_47C4, 0);
+    if (m_sinkSoundHandle >= 0)
+        m_service3->s03((dword)m_sinkSoundHandle, 0);
 
     if (m_path)
         delete m_path;
 
-    if (m_4744)
-        operator delete(m_4744);
+    if (m_waypoints)
+        operator delete(m_waypoints);
 }
 
 SHIP_IDF::~SHIP_IDF()

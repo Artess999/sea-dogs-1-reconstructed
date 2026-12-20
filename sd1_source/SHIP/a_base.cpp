@@ -8,10 +8,10 @@
 SHIP_BASE::SHIP_BASE()
 {
     memset(&m_matrix, 0, 0x40);
-    memset(m_104, 0, sizeof(m_104));
+    memset(unk_104, 0, sizeof(unk_104));
     memset(m_value, 0, 0x18);
-    m_18 = 1;
-    m_10 = (void *)-1;
+    unk_18 = 1;
+    m_handle = (void *)-1;
 }
 
 // 0x10001090: Init
@@ -33,7 +33,7 @@ dword SHIP_BASE::ProcessMessage(MESSAGE *message)
 }
 
 // 0x10001120: f4
-dword SHIP_BASE::f4(dword a, dword b)
+dword SHIP_BASE::f4(dword delta, dword viewIndex)
 {
     return 1;
 }
@@ -45,15 +45,15 @@ dword SHIP_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-// 0x100010b0: Set6
-dword SHIP_BASE::Set6(float v0, float v1, float v2, float v3, float v4, float v5)
+// 0x100010b0: SetAllValues
+dword SHIP_BASE::SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5)
 {
-    m_value[0] = v0;
-    m_value[1] = v1;
-    m_value[2] = v2;
-    m_value[3] = v3;
-    m_value[4] = v4;
-    m_value[5] = v5;
+    m_value[0] = value0;
+    m_value[1] = value1;
+    m_value[2] = value2;
+    m_value[3] = value3;
+    m_value[4] = value4;
+    m_value[5] = value5;
     return 1;
 }
 
@@ -65,10 +65,11 @@ void SHIP_MID::OnWave(float value)
 // 0x10001130: control lookup
 int SHIP_CONTROLS::FindControl(dword key, dword code)
 {
-    for (int i = 0; i < 96; ++i)
+    for (int recordIndex = 0; recordIndex < 96; ++recordIndex)
     {
-        if (m_records[i].m_key == key && (m_records[i].m_code1 == code || m_records[i].m_code2 == code))
-            return i;
+        if (m_records[recordIndex].m_key == key
+            && (m_records[recordIndex].m_code1 == code || m_records[recordIndex].m_code2 == code))
+            return recordIndex;
     }
     return -1;
 }
@@ -81,7 +82,7 @@ dword SHIP::Execute(dword delta)
 }
 
 // 0x100093f0: SHIP f4 (slot 4)
-dword SHIP::f4(dword a, dword b)
+dword SHIP::f4(dword delta, dword viewIndex)
 {
     Sleep(1u);
     return 0;
