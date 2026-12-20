@@ -13,13 +13,13 @@ dword ITEM::Init(void *api)
         return 0;
 
     m_flags = 0x10;
-    m_160 = 0.0f;
+    m_elapsedTime = 0.0f;
     return 1;
 }
 
 dword ITEM::Realize(dword delta)
 {
-    m_160 += (float)delta * 0.001f;
+    m_elapsedTime += (float)delta * 0.001f;
     return 1;
 }
 
@@ -53,41 +53,41 @@ dword ITEM::ProcessMessage(MESSAGE *message)
     {
         case 0x0E:
         {
-            m_158 = *cursor.words++;
-            m_15C = *cursor.words++;
+            m_itemIndex = *cursor.words++;
+            unk_15C = *cursor.words++;
 
-            m_164 = (long)m_api->v35("fall", 2, 0);
-            ITEM_NODE *node = (ITEM_NODE *)m_api->v40(m_164);
+            m_fallHandle = (long)m_api->v35("fall", 2, 0);
+            ITEM_NODE *node = (ITEM_NODE *)m_api->v40(m_fallHandle);
             if (!node)
                 return 1;
 
-            node->m_140[0] = *cursor.words++;
-            node->m_140[1] = *cursor.words++;
-            node->m_140[2] = *cursor.words++;
+            node->m_position[0] = *cursor.words++;
+            node->m_position[1] = *cursor.words++;
+            node->m_position[2] = *cursor.words++;
 
-            (VAPI_EVENT_OF(m_api))(m_api, 0x0E, node->m_04, 0, "lfffffff", 2, cursor.floats[0], cursor.floats[1],
+            (VAPI_EVENT_OF(m_api))(m_api, 0x0E, node->m_id, 0, "lfffffff", 2, cursor.floats[0], cursor.floats[1],
                                    cursor.floats[2], cursor.floats[3], cursor.floats[4], cursor.floats[5], 0.5);
 
-            m_handle = (long)m_api->v06(1, (void *)names[m_158]);
+            m_handle = (long)m_api->v06(1, (void *)names[m_itemIndex]);
             if (m_handle == -1)
                 return 1;
 
-            m_api->v81(m_id, node->m_04);
+            m_api->v81(m_id, node->m_id);
             m_flags |= 0x802;
 
-            m_134 = (float)m_service->v19(m_handle, m_11C.f, m_110.f);
+            m_radius = (float)m_service->v19(m_handle, m_boundsB.f, m_boundsA.f);
 
-            node->m_11C = m_11C;
-            node->m_110 = m_110;
+            node->m_boundsB = m_boundsB;
+            node->m_boundsA = m_boundsA;
         }
         break;
 
         case 0x15:
         {
-            dword *out0 = cursor.pointers[0];
-            dword *out1 = cursor.pointers[1];
-            *out0 = m_158;
-            *out1 = m_15C;
+            dword *itemIndexOut = cursor.pointers[0];
+            dword *unknownOut = cursor.pointers[1];
+            *itemIndexOut = m_itemIndex;
+            *unknownOut = unk_15C;
         }
         break;
     }
