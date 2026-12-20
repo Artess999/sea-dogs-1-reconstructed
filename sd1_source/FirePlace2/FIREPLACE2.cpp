@@ -8,10 +8,10 @@
 
 FIREPLACE2_BASE::FIREPLACE2_BASE()
 {
-    memset(m_84, 0, 0x40);
-    memset(m_104, 0, 0x0C);
+    memset(unk_84, 0, 0x40);
+    memset(unk_104, 0, 0x0C);
     memset(&m_pos, 0, 0x18);
-    m_18 = 1;
+    unk_18 = 1;
     m_handle = -1;
 }
 
@@ -31,14 +31,14 @@ dword FIREPLACE2_BASE::ProcessMessage(MESSAGE *message)
     return 0;
 }
 
-dword FIREPLACE2_BASE::Set6(dword a, dword b, dword c, dword d, dword e, dword f)
+dword FIREPLACE2_BASE::SetAllValues(dword posX, dword posY, dword posZ, dword dirX, dword dirY, dword dirZ)
 {
-    m_pos.bits[0] = a;
-    m_pos.bits[1] = b;
-    m_pos.bits[2] = c;
-    m_dir.bits[0] = d;
-    m_dir.bits[1] = e;
-    m_dir.bits[2] = f;
+    m_pos.bits[0] = posX;
+    m_pos.bits[1] = posY;
+    m_pos.bits[2] = posZ;
+    m_dir.bits[0] = dirX;
+    m_dir.bits[1] = dirY;
+    m_dir.bits[2] = dirZ;
     return 1;
 }
 
@@ -48,7 +48,7 @@ dword FIREPLACE2_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword FIREPLACE2_BASE::f4(dword a, dword b)
+dword FIREPLACE2_BASE::f4(dword, dword)
 {
     return 1;
 }
@@ -60,12 +60,12 @@ __declspec(dllexport) Entity *CreateEntity()
 
 FIREPLACE2::~FIREPLACE2()
 {
-    if (m_16C >= 0)
-        m_service2->v03(m_16C, 0);
-    if (m_164 >= 0)
-        m_renderer->v39(m_164);
-    if (m_168 >= 0)
-        m_renderer->v39(m_168);
+    if (m_soundHandle >= 0)
+        m_service2->v03(m_soundHandle, 0);
+    if (m_firstNodeHandle >= 0)
+        m_renderer->v39(m_firstNodeHandle);
+    if (m_secondNodeHandle >= 0)
+        m_renderer->v39(m_secondNodeHandle);
 }
 
 dword FIREPLACE2::Init(void *api)
@@ -83,47 +83,47 @@ dword FIREPLACE2::Init(void *api)
         return 0;
 
     m_flags = 0x19;
-    m_15C = (long)m_renderer->v06("fire2.tf");
-    if (m_15C <= 0)
+    m_textureHandle = (long)m_renderer->v06("fire2.tf");
+    if (m_textureHandle <= 0)
         return 0;
 
-    m_160 = 0;
-    m_170 = 0;
-    m_188 = 0.0f;
-    m_184 = 0.0f;
-    m_18C = 0.0f;
-    m_181 = 0;
-    m_180 = 0;
-    m_174 = 0;
-    m_168 = -1;
-    m_164 = -1;
+    m_frame = 0;
+    m_clock = 0;
+    m_textureOffsetY = 0.0f;
+    m_textureOffsetX = 0.0f;
+    m_radius = 0.0f;
+    m_realizeToggle = 0;
+    m_ready = 0;
+    m_fadeFrames = 0;
+    m_secondNodeHandle = -1;
+    m_firstNodeHandle = -1;
     return 1;
 }
 
-dword FIREPLACE2::f4(dword a, dword b)
+dword FIREPLACE2::f4(dword delta, dword)
 {
 
-    if (!m_180)
+    if (!m_ready)
         return 0;
 
-    m_170 += (long)a;
+    m_clock += (long)delta;
 
-    if (m_170 >= 50)
+    if (m_clock >= 50)
     {
-        m_170 = 0;
+        m_clock = 0;
 
-        if (++m_160 >= 16)
-            m_160 = 0;
+        if (++m_frame >= 16)
+            m_frame = 0;
 
-        m_184 += 0.25f;
-        if (m_184 >= 1.0f)
+        m_textureOffsetX += 0.25f;
+        if (m_textureOffsetX >= 1.0f)
         {
-            m_184 = 0.0f;
-            m_188 += 0.25f;
+            m_textureOffsetX = 0.0f;
+            m_textureOffsetY += 0.25f;
         }
 
-        if (m_188 >= 1.0f)
-            m_188 = 0.0f;
+        if (m_textureOffsetY >= 1.0f)
+            m_textureOffsetY = 0.0f;
     }
 
     VEC3_UNION pos;
@@ -131,8 +131,8 @@ dword FIREPLACE2::f4(dword a, dword b)
     pos.y = m_pos.y;
     pos.z = m_pos.z;
 
-    float ca = (float)cos(m_dir.y);
-    float sa = (float)sin(m_dir.y);
+    float cosAngle = (float)cos(m_dir.y);
+    float sinAngle = (float)sin(m_dir.y);
 
     m_renderer->v27(0x0F, 0);
     m_renderer->v27(0x1B, 1);
@@ -141,52 +141,52 @@ dword FIREPLACE2::f4(dword a, dword b)
     m_renderer->v27(0x0E, 0);
 
     TEXTURED_VERTEX3 face[3];
-    float d = m_18C * -0.5f;
+    float leftHalfExtent = m_radius * -0.5f;
 
-    face[0].x = d * ca + pos.x;
-    face[0].y = m_190 + pos.y;
-    face[0].z = pos.z - d * sa;
+    face[0].x = leftHalfExtent * cosAngle + pos.x;
+    face[0].y = m_height + pos.y;
+    face[0].z = pos.z - leftHalfExtent * sinAngle;
     face[0].u = 0.5f;
     face[0].color = 0xFFFFFF;
     face[0].back = 0xFF000000;
-    face[0].tw = m_184;
-    face[0].th = m_188;
+    face[0].tw = m_textureOffsetX;
+    face[0].th = m_textureOffsetY;
 
-    face[1].x = d * ca + pos.x;
+    face[1].x = leftHalfExtent * cosAngle + pos.x;
     face[1].y = pos.y;
-    face[1].z = pos.z - d * sa;
+    face[1].z = pos.z - leftHalfExtent * sinAngle;
     face[1].u = 0.5f;
     face[1].color = 0xFFFFFF;
     face[1].back = 0xFF000000;
-    face[1].tw = m_184;
-    face[1].th = m_188 + 0.25f;
+    face[1].tw = m_textureOffsetX;
+    face[1].th = m_textureOffsetY + 0.25f;
 
-    float e = m_18C * 0.5f;
-    face[2].x = e * ca + pos.x;
+    float rightHalfExtent = m_radius * 0.5f;
+    face[2].x = rightHalfExtent * cosAngle + pos.x;
     face[2].y = pos.y;
-    face[2].z = pos.z - e * sa;
+    face[2].z = pos.z - rightHalfExtent * sinAngle;
     face[2].u = 0.5f;
     face[2].color = 0xFFFFFF;
     face[2].back = 0xFF000000;
-    face[2].tw = m_184 + 0.25f;
-    face[2].th = m_188 + 0.25f;
+    face[2].tw = m_textureOffsetX + 0.25f;
+    face[2].th = m_textureOffsetY + 0.25f;
 
-    m_renderer->v10((dword)m_15C, &face[0], 0);
+    m_renderer->v10((dword)m_textureHandle, &face[0], 0);
 
-    float e2 = m_18C * 0.5f;
-    face[1].x = e2 * ca + pos.x;
+    float rightHalfExtentRepeat = m_radius * 0.5f;
+    face[1].x = rightHalfExtentRepeat * cosAngle + pos.x;
     face[1].y = pos.y;
-    face[1].z = pos.z - e2 * sa;
-    face[1].tw = m_184 + 0.25f;
-    face[1].th = m_188 + 0.25f;
+    face[1].z = pos.z - rightHalfExtentRepeat * sinAngle;
+    face[1].tw = m_textureOffsetX + 0.25f;
+    face[1].th = m_textureOffsetY + 0.25f;
 
-    face[2].x = e2 * ca + pos.x;
-    face[2].y = m_190 + pos.y;
-    face[2].z = pos.z - e2 * sa;
-    face[2].tw = m_184 + 0.25f;
-    face[2].th = m_188;
+    face[2].x = rightHalfExtentRepeat * cosAngle + pos.x;
+    face[2].y = m_height + pos.y;
+    face[2].z = pos.z - rightHalfExtentRepeat * sinAngle;
+    face[2].tw = m_textureOffsetX + 0.25f;
+    face[2].th = m_textureOffsetY;
 
-    m_renderer->v10((dword)m_15C, &face[0], 0);
+    m_renderer->v10((dword)m_textureHandle, &face[0], 0);
 
     m_renderer->v27(0x0E, 1);
     m_renderer->v27(0x1B, 0);
@@ -202,15 +202,15 @@ dword FIREPLACE2::ProcessMessage(MESSAGE *message)
     FIREPLACE2_MESSAGE_CURSOR cursor;
     cursor.words = &message->reserved;
     VEC3_UNION colour;
-    float px, py, pz;
+    float nodeX, nodeY, nodeZ;
 
     if (head.type == 0x0D)
     {
-        m_178 = *cursor.floats++;
-        m_17C = *cursor.floats++;
-        m_174 = (long)*cursor.words;
-        m_178 -= m_18C;
-        m_17C -= m_190;
+        m_remainingX = *cursor.floats++;
+        m_remainingZ = *cursor.floats++;
+        m_fadeFrames = (long)*cursor.words;
+        m_remainingX -= m_radius;
+        m_remainingZ -= m_height;
     }
     else if (head.type == 0x0E)
     {
@@ -218,39 +218,39 @@ dword FIREPLACE2::ProcessMessage(MESSAGE *message)
         m_pos.y = *cursor.floats++;
         m_pos.z = *cursor.floats++;
         m_dir.y = *cursor.floats++;
-        m_18C = *cursor.floats++;
-        m_190 = *cursor.floats;
+        m_radius = *cursor.floats++;
+        m_height = *cursor.floats;
 
-        if (m_18C == 0.0f)
+        if (m_radius == 0.0f)
             return 0;
-        if (m_190 == 0.0f)
+        if (m_height == 0.0f)
             return 0;
 
-        px = m_18C * 0.5f + m_pos.x + 0.06f;
-        py = m_190 * 0.5f + m_pos.y + 0.09f;
-        pz = m_pos.z - 0.15f;
+        nodeX = m_radius * 0.5f + m_pos.x + 0.06f;
+        nodeY = m_height * 0.5f + m_pos.y + 0.09f;
+        nodeZ = m_pos.z - 0.15f;
 
         FIREPLACE2_STATE *state = (FIREPLACE2_STATE *)m_renderer->v29();
-        state->m_00 = 0;
-        state->m_08 = 0;
-        state->m_0C = 0.33f;
+        state->unk_00 = 0;
+        state->unk_08 = 0;
+        state->unk_0C = 0.33f;
         colour.x = 1.0f;
         colour.y = 1.0f;
         colour.z = 1.0f;
         state->colour = colour;
         m_renderer->v30();
 
-        m_168 = (long)m_renderer->v38();
-        if (m_168 >= 0)
+        m_secondNodeHandle = (long)m_renderer->v38();
+        if (m_secondNodeHandle >= 0)
         {
-            float pz2 = pz + 0.7f;
-            RENDER_NODE_UNION *node = (RENDER_NODE_UNION *)m_renderer->v40((dword)m_168);
+            float farNodeZ = nodeZ + 0.7f;
+            RENDER_NODE_UNION *node = (RENDER_NODE_UNION *)m_renderer->v40((dword)m_secondNodeHandle);
 
             node->m_kind = 2;
-            m_194 = node;
-            node->pos.x = px;
-            node->pos.y = py;
-            node->pos.z = pz2;
+            m_node = node;
+            node->pos.x = nodeX;
+            node->pos.y = nodeY;
+            node->pos.z = farNodeZ;
             colour.x = 1.0f;
             colour.y = 0.46f;
             colour.z = 0.2f;
@@ -258,45 +258,45 @@ dword FIREPLACE2::ProcessMessage(MESSAGE *message)
             node->m_30 = 0.0f;
             node->m_34 = 3.0f;
         }
-        m_180 = 1;
+        m_ready = 1;
         return 1;
     }
 
-    m_180 = 1;
+    m_ready = 1;
     return 1;
 }
 
 dword FIREPLACE2::Realize(dword delta)
 {
-    if (!m_180)
+    if (!m_ready)
         return (dword)-1;
 
-    if (!m_181)
+    if (!m_realizeToggle)
     {
-        m_181 = 1;
+        m_realizeToggle = 1;
         return 0;
     }
 
     rand();
-    m_181 = 0;
+    m_realizeToggle = 0;
 
-    long frames = m_174;
-    if (frames > 0)
+    long remainingFrames = m_fadeFrames;
+    if (remainingFrames > 0)
     {
-        double ddelta = (double)delta;
-        double dframes = (double)frames;
-        double ratio = ddelta / dframes;
-        float dx = (float)(ratio * m_178);
-        m_178 -= dx;
-        float dz = (float)(ratio * m_17C);
-        m_17C -= dz;
-        m_18C += dx;
-        m_190 += dz;
+        double deltaTime = (double)delta;
+        double frameCount = (double)remainingFrames;
+        double ratio = deltaTime / frameCount;
+        float deltaX = (float)(ratio * m_remainingX);
+        m_remainingX -= deltaX;
+        float deltaZ = (float)(ratio * m_remainingZ);
+        m_remainingZ -= deltaZ;
+        m_radius += deltaX;
+        m_height += deltaZ;
 
-        if (m_194->m_30 < 0.75f)
-            m_194->m_30 = (float)((0.75f - m_194->m_30) * ddelta / dframes + m_194->m_30);
+        if (m_node->m_30 < 0.75f)
+            m_node->m_30 = (float)((0.75f - m_node->m_30) * deltaTime / frameCount + m_node->m_30);
 
-        m_174 = frames - (long)delta;
+        m_fadeFrames = remainingFrames - (long)delta;
     }
     return 1;
 }
