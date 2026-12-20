@@ -317,7 +317,7 @@ struct STATUS_PLAYER
     dword *m_pFlags;                   // +0x090
     int m_stateFlags;                  // +0x094
     dword unk_098;                     // +0x098
-    STATUS_TAVERN_LIST *m_tavernList;  // +0x09C
+    STATUS_TAVERN_LIST *m_tavernList;  // +0x09C shared world/island table (player+0x09C)
     dword unk_0A0[3];                  // +0x0A0 .. +0x0AB
     dword m_state;                     // +0x0AC
     STATUS_DATE m_date;                // +0x0B0 .. +0x10B
@@ -336,9 +336,9 @@ struct STATUS_PLAYER
     int m_timeAccum;                   // +0x1D0
     int m_items[128];                  // +0x1D4 .. +0x3D3
     int unk_3D4;                       // +0x3D4
-    int unk_3D8;                       // +0x3D8
+    int m_reputationScore;             // +0x3D8
     int unk_3DC;                       // +0x3DC
-    int m_reputation;                  // +0x3E0
+    int m_freeSkillPoints;             // +0x3E0
     int unk_3E4;                       // +0x3E4
     char m_profileModel[0x20];         // +0x3E8 .. +0x407
     char m_profileShipName[0x20];      // +0x408 .. +0x427
