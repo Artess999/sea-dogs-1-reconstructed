@@ -8,23 +8,21 @@
 #include "vapi.h"
 #include "service.h"
 
-
 // Typed cursor over the message payload starting at message->reserved.
 union WS_PROGRESS_MESSAGE_CURSOR
 {
-    dword *words;
-    char *text;
+    dword * words;
+    char * text;
 };
 
 // One face of a six-face box, same field order as the other WS modules.
 // it to the widget's fill helper by pointer, not by value.
 
-
 // The v1 progress bar: a child edit control for the caption, one texture and
 // one fill colour. Object is 0x1F4 bytes.
 class WS_PROGRESS : public Entity
 {
-public:
+  public:
     // Slot 0 is one in-class deleting destructor: derived vptr, the vapi 0xB4
     // unregister of the child, base vptr, then the optional free.
     virtual ~WS_PROGRESS()
@@ -43,33 +41,33 @@ public:
     void Draw();
     void SetText();
 
-    dword m_id;              // +0x004
-    dword m_unused08;        // +0x008
-    dword m_visible;         // +0x00C
-    char  m_pad[0x74];       // +0x010 .. +0x083
-    VAPI * m_api;            // +0x084
-    SERVICE * m_service;     // +0x088
-    dword m_8C;              // +0x08C
-    char  m_text[0x100];     // +0x090 .. +0x18F
-    dword m_child;           // +0x190
-    dword m_color;           // +0x194
-    long  m_direction;       // +0x198
-    float m_value;           // +0x19C
-    dword m_1A0;             // +0x1A0
-    dword m_ready;           // +0x1A4
-    dword m_flags;           // +0x1A8
-    long  m_width;           // +0x1AC
-    long  m_height;          // +0x1B0
-    dword m_texture;         // +0x1B4
-    RECT_F m_rect;           // +0x1B8 .. +0x1C7
-    RECT_F m_fillRect;       // +0x1C8 .. +0x1D7
-    dword m_1D8;             // +0x1D8
-    dword m_1DC;             // +0x1DC
-    dword m_1E0;             // +0x1E0
-    long  m_owner;           // +0x1E4
-    dword m_1E8;             // +0x1E8
-    dword m_1EC;             // +0x1EC
-    dword m_user;            // +0x1F0
+    dword m_id;          // +0x004
+    dword m_unused08;    // +0x008
+    dword m_visible;     // +0x00C
+    char m_pad[0x74];    // +0x010 .. +0x083
+    VAPI * m_api;        // +0x084
+    SERVICE * m_service; // +0x088
+    dword m_8C;          // +0x08C
+    char m_text[0x100];  // +0x090 .. +0x18F
+    dword m_child;       // +0x190
+    dword m_color;       // +0x194
+    long m_direction;    // +0x198
+    float m_value;       // +0x19C
+    dword m_1A0;         // +0x1A0
+    dword m_ready;       // +0x1A4
+    dword m_flags;       // +0x1A8
+    long m_width;        // +0x1AC
+    long m_height;       // +0x1B0
+    dword m_texture;     // +0x1B4
+    RECT_F m_rect;       // +0x1B8 .. +0x1C7
+    RECT_F m_fillRect;   // +0x1C8 .. +0x1D7
+    dword m_1D8;         // +0x1D8
+    dword m_1DC;         // +0x1DC
+    dword m_1E0;         // +0x1E0
+    long m_owner;        // +0x1E4
+    dword m_1E8;         // +0x1E8
+    dword m_1EC;         // +0x1EC
+    dword m_user;        // +0x1F0
 };
 
 #endif

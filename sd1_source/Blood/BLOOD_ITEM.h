@@ -16,19 +16,19 @@
 // affine matrix (15 stored floats, row stride 4) at +0x54.
 struct BLOOD_FRAME
 {
-    char  pad0[0x24];    // +0x00 .. +0x23
-    char  name[0x30];    // +0x24 .. +0x53
-    float matrix[15];    // +0x54 .. +0x8F
+    char pad0[0x24];  // +0x00 .. +0x23
+    char name[0x30];  // +0x24 .. +0x53
+    float matrix[15]; // +0x54 .. +0x8F
 };
 
 // The target object VAPI::v40 returns: the texture/frame id at +0x10 and the
 // 15-float affine matrix at +0x84.
 struct BLOOD_NODE
 {
-    char  pad0[0x10];    // +0x00 .. +0x0F
-    dword m_texture;     // +0x10
-    char  pad1[0x70];    // +0x14 .. +0x83
-    float matrix[15];    // +0x84 .. +0xBF
+    char pad0[0x10];  // +0x00 .. +0x0F
+    dword m_texture;  // +0x10
+    char pad1[0x70];  // +0x14 .. +0x83
+    float matrix[15]; // +0x84 .. +0xBF
 };
 
 // One blood splat: the single virtual destructor gives the one-slot vtable at
@@ -36,16 +36,16 @@ struct BLOOD_NODE
 // 32 launch-velocity triples at +0x408.
 class BLOOD_ITEM
 {
-public:
+  public:
     BLOOD_ITEM();
     virtual ~BLOOD_ITEM();
 
     void Spawn(float * matrix, float * scale, BLOOD_FRAME * frame);
     char Update(SERVICE * service, dword delta);
 
-    byte  m_04;                  // +0x004
-    SPRITE_TRAIL_VERTEX m_vertex[32];   // +0x005 .. +0x404
-    float m_vel[32][3];          // +0x408 .. +0x587
+    byte m_04;                        // +0x004
+    SPRITE_TRAIL_VERTEX m_vertex[32]; // +0x005 .. +0x404
+    float m_vel[32][3];               // +0x408 .. +0x587
 };
 
 #endif

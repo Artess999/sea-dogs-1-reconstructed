@@ -40,7 +40,6 @@ int SQUAD_CONTROL::AddShip(long engineId)
     }
 }
 
-
 int SQUAD_CONTROL::DelShip(long engineId)
 {
     try
@@ -87,8 +86,6 @@ int SQUAD_CONTROL::DelShip(long engineId)
     }
 }
 
-
-
 void SQUAD_CONTROL::AddAllShips()
 {
     try
@@ -100,8 +97,7 @@ void SQUAD_CONTROL::AddAllShips()
             {
                 AddShip(id);
                 id = (int)m_api->v43();
-            }
-            while (id > 0);
+            } while (id > 0);
             m_66820 = (dword)m_playerShip;
             m_shipInfo.SetSystem((SQC_SYSTEM *)m_playerShip);
             id = (int)m_api->v42(aFort, 0);
@@ -121,7 +117,6 @@ void SQUAD_CONTROL::AddAllShips()
         throw;
     }
 }
-
 
 void SQUAD_CONTROL::DelAllShips()
 {

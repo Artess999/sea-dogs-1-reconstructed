@@ -44,19 +44,34 @@ void SQC_SHIP_INFO::Draw(RECT * rc)
     switch (weapon)
     {
     case 'C':
-        v3 = 0; v4 = 256; v5 = 0; v6 = 50;
+        v3 = 0;
+        v4 = 256;
+        v5 = 0;
+        v6 = 50;
         break;
     case 'G':
-        v3 = 0; v4 = 256; v5 = 50; v6 = 100;
+        v3 = 0;
+        v4 = 256;
+        v5 = 50;
+        v6 = 100;
         break;
     case 'K':
-        v3 = 0; v4 = 256; v5 = 100; v6 = 150;
+        v3 = 0;
+        v4 = 256;
+        v5 = 100;
+        v6 = 150;
         break;
     case 'B':
-        v3 = 0; v4 = 256; v5 = 150; v6 = 200;
+        v3 = 0;
+        v4 = 256;
+        v5 = 150;
+        v6 = 200;
         break;
     default:
-        v3 = 0; v4 = 0; v5 = 0; v6 = 0;
+        v3 = 0;
+        v4 = 0;
+        v5 = 0;
+        v6 = 0;
         break;
     }
 
@@ -75,9 +90,7 @@ void SQC_SHIP_INFO::Draw(RECT * rc)
 
     float x = (float)rc->left + 15.0f;
     float y = (float)rc->top + 6.0f;
-    wsprintfA(g_sqzTextBuffer, m_format,
-              (int)(m_system->m_7F4 * 100.0f),
-              m_system->m_52C, m_system->m_51C);
+    wsprintfA(g_sqzTextBuffer, m_format, (int)(m_system->m_7F4 * 100.0f), m_system->m_52C, m_system->m_51C);
     m_api->v22(0);
     m_api->v90(255, 255, 255);
     m_api->v94((dword)(int)x, (dword)(int)y, g_sqzTextBuffer);

@@ -34,7 +34,7 @@ ALPHABLENDER_RENDER_MANAGER::~ALPHABLENDER_RENDER_MANAGER()
         free(m_temp);
 }
 
-void ALPHABLENDER_RENDER_MANAGER::SetTransform(float *plane)
+void ALPHABLENDER_RENDER_MANAGER::SetTransform(float * plane)
 {
     m_transform = plane;
     m_count = 0;
@@ -42,40 +42,37 @@ void ALPHABLENDER_RENDER_MANAGER::SetTransform(float *plane)
     m_cachedB = 0;
 }
 
-static __inline void TransformRecordVertex(ALPHABLENDER_RECORD *record,
-                                           int vertex, const float *m)
+static __inline void TransformRecordVertex(ALPHABLENDER_RECORD * record, int vertex, const float * m)
 {
-    ALPHABLENDER_RECORD_VERTEX *v = &record->m_vertex[vertex];
-    const float *o = &record->m_origin[3 * vertex];
+    ALPHABLENDER_RECORD_VERTEX * v = &record->m_vertex[vertex];
+    const float * o = &record->m_origin[3 * vertex];
     v->x = o[2] * m[8] + o[1] * m[4] + o[0] * m[0] + m[12];
     v->y = o[2] * m[9] + o[1] * m[5] + o[0] * m[1] + m[13];
     v->z = o[2] * m[10] + o[1] * m[6] + o[0] * m[2] + m[14];
 }
 
-static __inline void TransformRecordVertexCached(ALPHABLENDER_RECORD *record,
-                                                 int vertex, const float *m)
+static __inline void TransformRecordVertexCached(ALPHABLENDER_RECORD * record, int vertex, const float * m)
 {
-    ALPHABLENDER_RECORD_VERTEX *v = &record->m_vertex[vertex];
-    const float *o = &record->m_origin[3 * vertex];
+    ALPHABLENDER_RECORD_VERTEX * v = &record->m_vertex[vertex];
+    const float * o = &record->m_origin[3 * vertex];
     v->x = o[1] * m[4] + o[2] * m[8] + o[0] * m[0] + m[12];
     v->y = o[1] * m[5] + o[0] * m[1] + o[2] * m[9] + m[13];
     v->z = o[1] * m[6] + o[0] * m[2] + o[2] * m[10] + m[14];
 }
 
-void ALPHABLENDER_RENDER_MANAGER::AddRecord(ALPHABLENDER_RECORD *record)
+void ALPHABLENDER_RENDER_MANAGER::AddRecord(ALPHABLENDER_RECORD * record)
 {
     if (m_count == m_capacity)
     {
         m_capacity += 128;
-        m_entries = (ALPHABLENDER_DRAW_ITEM *)realloc(
-            m_entries, 8 * m_capacity);
+        m_entries = (ALPHABLENDER_DRAW_ITEM *)realloc(m_entries, 8 * m_capacity);
         memset(&m_entries[m_count], 0, 0x400);
     }
 
-    ALPHABLENDER_MATRIX *a = record->m_matrixA;
+    ALPHABLENDER_MATRIX * a = record->m_matrixA;
     if (a)
     {
-        ALPHABLENDER_MATRIX *b = record->m_matrixB;
+        ALPHABLENDER_MATRIX * b = record->m_matrixB;
         if (!b)
         {
             TransformRecordVertex(record, 0, record->m_matrixA->m);
@@ -86,7 +83,7 @@ void ALPHABLENDER_RENDER_MANAGER::AddRecord(ALPHABLENDER_RECORD *record)
         {
             if (m_cachedA != a || m_cachedB != b)
             {
-                float *c = m_cached.m;
+                float * c = m_cached.m;
                 float v15 = a->m[2] * b->m[8];
                 float v16 = b->m[4] * a->m[1];
 
@@ -94,31 +91,20 @@ void ALPHABLENDER_RENDER_MANAGER::AddRecord(ALPHABLENDER_RECORD *record)
                 m_cachedB = b;
 
                 c[0] = v15 + v16 + a->m[0] * b->m[0];
-                c[1] = b->m[5] * a->m[1] + b->m[1] * a->m[0] +
-                       b->m[9] * a->m[2];
-                c[2] = a->m[2] * b->m[10] + a->m[1] * b->m[6] +
-                       a->m[0] * b->m[2];
+                c[1] = b->m[5] * a->m[1] + b->m[1] * a->m[0] + b->m[9] * a->m[2];
+                c[2] = a->m[2] * b->m[10] + a->m[1] * b->m[6] + a->m[0] * b->m[2];
 
-                c[4] = a->m[6] * b->m[8] + a->m[4] * b->m[0] +
-                       b->m[4] * a->m[5];
-                c[5] = a->m[6] * b->m[9] + b->m[1] * a->m[4] +
-                       a->m[5] * b->m[5];
-                c[6] = a->m[5] * b->m[6] + a->m[6] * b->m[10] +
-                       a->m[4] * b->m[2];
+                c[4] = a->m[6] * b->m[8] + a->m[4] * b->m[0] + b->m[4] * a->m[5];
+                c[5] = a->m[6] * b->m[9] + b->m[1] * a->m[4] + a->m[5] * b->m[5];
+                c[6] = a->m[5] * b->m[6] + a->m[6] * b->m[10] + a->m[4] * b->m[2];
 
-                c[8] = a->m[10] * b->m[8] + a->m[8] * b->m[0] +
-                       b->m[4] * a->m[9];
-                c[9] = b->m[9] * a->m[10] + b->m[1] * a->m[8] +
-                       b->m[5] * a->m[9];
-                c[10] = a->m[9] * b->m[6] + a->m[10] * b->m[10] +
-                        a->m[8] * b->m[2];
+                c[8] = a->m[10] * b->m[8] + a->m[8] * b->m[0] + b->m[4] * a->m[9];
+                c[9] = b->m[9] * a->m[10] + b->m[1] * a->m[8] + b->m[5] * a->m[9];
+                c[10] = a->m[9] * b->m[6] + a->m[10] * b->m[10] + a->m[8] * b->m[2];
 
-                c[12] = a->m[14] * b->m[8] + a->m[12] * b->m[0] +
-                        b->m[4] * a->m[13] + b->m[12];
-                c[13] = b->m[9] * a->m[14] + b->m[1] * a->m[12] +
-                        b->m[5] * a->m[13] + b->m[13];
-                c[14] = a->m[13] * b->m[6] + a->m[14] * b->m[10] +
-                        a->m[12] * b->m[2] + b->m[14];
+                c[12] = a->m[14] * b->m[8] + a->m[12] * b->m[0] + b->m[4] * a->m[13] + b->m[12];
+                c[13] = b->m[9] * a->m[14] + b->m[1] * a->m[12] + b->m[5] * a->m[13] + b->m[13];
+                c[14] = a->m[13] * b->m[6] + a->m[14] * b->m[10] + a->m[12] * b->m[2] + b->m[14];
             }
 
             TransformRecordVertexCached(record, 0, m_cached.m);
@@ -127,19 +113,17 @@ void ALPHABLENDER_RENDER_MANAGER::AddRecord(ALPHABLENDER_RECORD *record)
         }
     }
 
-    float *v17 = m_transform;
+    float * v17 = m_transform;
     float v19 = record->m_vertex[0].y + record->m_vertex[1].y;
     float v20 = v19 + record->m_vertex[2].y;
     m_entries[m_count].m_key =
         (v17[2] + v17[1]) * (v20 * (1.0f / 3.0f)) +
-        (record->m_vertex[0].x + record->m_vertex[1].x +
-         record->m_vertex[2].x) * (1.0f / 3.0f) * v17[0] + v17[3];
+        (record->m_vertex[0].x + record->m_vertex[1].x + record->m_vertex[2].x) * (1.0f / 3.0f) * v17[0] + v17[3];
     m_entries[m_count].m_record = record;
     m_count++;
 }
 
-static void SortEntries(ALPHABLENDER_RENDER_MANAGER *mgr, int start,
-                        unsigned int left, unsigned int right)
+static void SortEntries(ALPHABLENDER_RENDER_MANAGER * mgr, int start, unsigned int left, unsigned int right)
 {
     if (left > 1)
         SortEntries(mgr, start, (left + 1) >> 1, left >> 1);
@@ -148,10 +132,10 @@ static void SortEntries(ALPHABLENDER_RENDER_MANAGER *mgr, int start,
 
     int leftPos = start;
     int outCount = 0;
-    ALPHABLENDER_DRAW_ITEM *pLeft = &mgr->m_entries[leftPos];
+    ALPHABLENDER_DRAW_ITEM * pLeft = &mgr->m_entries[leftPos];
     int rightPos = start + (int)left;
-    ALPHABLENDER_DRAW_ITEM *pRight = &mgr->m_entries[rightPos];
-    ALPHABLENDER_DRAW_ITEM *pStart = pLeft;
+    ALPHABLENDER_DRAW_ITEM * pRight = &mgr->m_entries[rightPos];
+    ALPHABLENDER_DRAW_ITEM * pStart = pLeft;
     unsigned int leftRemain = left;
     unsigned int rightRemain = right;
 
@@ -163,14 +147,13 @@ static void SortEntries(ALPHABLENDER_RENDER_MANAGER *mgr, int start,
             {
                 if (rightRemain)
                 {
-                    ALPHABLENDER_DRAW_ITEM *dst = &mgr->m_temp[outCount];
-                    ALPHABLENDER_DRAW_ITEM *src = &mgr->m_entries[rightPos];
+                    ALPHABLENDER_DRAW_ITEM * dst = &mgr->m_temp[outCount];
+                    ALPHABLENDER_DRAW_ITEM * src = &mgr->m_entries[rightPos];
                     outCount += (int)rightRemain;
                     do
                     {
                         *dst++ = *src++;
-                    }
-                    while (--rightRemain);
+                    } while (--rightRemain);
                 }
                 break;
             }
@@ -191,30 +174,28 @@ static void SortEntries(ALPHABLENDER_RENDER_MANAGER *mgr, int start,
 
     if (leftRemain)
     {
-        ALPHABLENDER_DRAW_ITEM *dst = &mgr->m_temp[outCount];
-        ALPHABLENDER_DRAW_ITEM *src = &mgr->m_entries[leftPos];
+        ALPHABLENDER_DRAW_ITEM * dst = &mgr->m_temp[outCount];
+        ALPHABLENDER_DRAW_ITEM * src = &mgr->m_entries[leftPos];
         outCount += (int)leftRemain;
         do
         {
             *dst++ = *src++;
-        }
-        while (--leftRemain);
+        } while (--leftRemain);
     }
 
     if (outCount)
     {
-        ALPHABLENDER_DRAW_ITEM *dst = pStart;
-        ALPHABLENDER_DRAW_ITEM *src = mgr->m_temp;
+        ALPHABLENDER_DRAW_ITEM * dst = pStart;
+        ALPHABLENDER_DRAW_ITEM * src = mgr->m_temp;
         int count = outCount;
         do
         {
             *dst++ = *src++;
-        }
-        while (--count);
+        } while (--count);
     }
 }
 
-ALPHABLENDER_RENDER_INFO *ALPHABLENDER_RENDER_MANAGER::BuildRenderList()
+ALPHABLENDER_RENDER_INFO * ALPHABLENDER_RENDER_MANAGER::BuildRenderList()
 {
     if (m_tempCapacity < m_count)
     {
@@ -227,8 +208,7 @@ ALPHABLENDER_RENDER_INFO *ALPHABLENDER_RENDER_MANAGER::BuildRenderList()
 
     if (m_indexCapacity < m_count)
     {
-        m_indices = (ALPHABLENDER_INDEX_ENTRY *)realloc(
-            m_indices, 16 * m_count);
+        m_indices = (ALPHABLENDER_INDEX_ENTRY *)realloc(m_indices, 16 * m_count);
         while (m_indexCapacity < m_count)
         {
             m_indices[m_indexCapacity].m_0C = 0xFFFFFFFF;
@@ -237,19 +217,18 @@ ALPHABLENDER_RENDER_INFO *ALPHABLENDER_RENDER_MANAGER::BuildRenderList()
             m_indices[m_indexCapacity].m_v2 = 3 * m_indexCapacity + 2;
             m_indexCapacity++;
         }
-        m_vertices = (ALPHABLENDER_RECORD_VERTEX *)realloc(
-            m_vertices, 120 * m_indexCapacity);
+        m_vertices = (ALPHABLENDER_RECORD_VERTEX *)realloc(m_vertices, 120 * m_indexCapacity);
     }
 
     if (m_count > 0)
     {
-        ALPHABLENDER_DRAW_ITEM *entry = m_entries;
-        ALPHABLENDER_INDEX_ENTRY *index = m_indices;
-        ALPHABLENDER_RECORD_VERTEX *out = m_vertices;
+        ALPHABLENDER_DRAW_ITEM * entry = m_entries;
+        ALPHABLENDER_INDEX_ENTRY * index = m_indices;
+        ALPHABLENDER_RECORD_VERTEX * out = m_vertices;
         dword count = m_count;
         do
         {
-            ALPHABLENDER_RECORD *rec = entry->m_record;
+            ALPHABLENDER_RECORD * rec = entry->m_record;
             out[0] = rec->m_vertex[0];
             out[1] = rec->m_vertex[1];
             out[2] = rec->m_vertex[2];
@@ -257,8 +236,7 @@ ALPHABLENDER_RENDER_INFO *ALPHABLENDER_RENDER_MANAGER::BuildRenderList()
             entry++;
             index++;
             out += 3;
-        }
-        while (--count);
+        } while (--count);
     }
 
     m_info.m_primitiveCount = m_count;

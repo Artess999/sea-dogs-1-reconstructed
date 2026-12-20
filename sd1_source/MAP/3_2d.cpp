@@ -66,9 +66,8 @@ CButton * MAP_2D::CreateButton(int a2, RECT * rc, int a4, int a5, UI_NOTIFY a6, 
     return w;
 }
 
-CEdit * MAP_2D::CreateTextPanel(int a2, RECT * rc, MAP_FONT * font,
-                                const char * fontName, int fontSize,
-                                int surface, UI_NOTIFY callback, dword user)
+CEdit * MAP_2D::CreateTextPanel(int a2, RECT * rc, MAP_FONT * font, const char * fontName, int fontSize, int surface,
+                                UI_NOTIFY callback, dword user)
 {
     CEdit * w = new CEdit;
     if (!w)
@@ -108,8 +107,7 @@ CScrollBar * MAP_2D::CreateEditBox(int a2, RECT * rc, int a4, UI_NOTIFY a5, dwor
     return w;
 }
 
-void MAP_2D::AttachEditBoxButtons(CScrollBar * edit, RECT * rc1, RECT * rc2,
-                                  int a5, int a6)
+void MAP_2D::AttachEditBoxButtons(CScrollBar * edit, RECT * rc1, RECT * rc2, int a5, int a6)
 {
     if (!edit)
         return;
@@ -129,8 +127,7 @@ void MAP_2D::AttachEditBoxButtons(CScrollBar * edit, RECT * rc1, RECT * rc2,
     CButton * up = new CButton((API2D *)m_owner);
     if (up)
     {
-        if (!up->Setup(0, rc1, a5, flags,
-                       (dword)MapScrollNullCallback, (dword)edit))
+        if (!up->Setup(0, rc1, a5, flags, (dword)MapScrollNullCallback, (dword)edit))
         {
             static_cast<CControl *>(up)->~CControl();
             operator delete(up);
@@ -150,8 +147,7 @@ void MAP_2D::AttachEditBoxButtons(CScrollBar * edit, RECT * rc1, RECT * rc2,
     CButton * down = new CButton((API2D *)m_owner);
     if (down)
     {
-        if (!down->Setup(1, rc2, a5, flags,
-                         (dword)MapScrollNullCallback, (dword)edit))
+        if (!down->Setup(1, rc2, a5, flags, (dword)MapScrollNullCallback, (dword)edit))
         {
             static_cast<CControl *>(down)->~CControl();
             operator delete(down);

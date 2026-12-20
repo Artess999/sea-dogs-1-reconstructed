@@ -21,8 +21,7 @@ dword ITEM_BASE::Init(void * api)
     return 1;
 }
 
-dword ITEM_BASE::Set6(float v0, float v1, float v2, float v3, float v4,
-                      float v5)
+dword ITEM_BASE::Set6(float v0, float v1, float v2, float v3, float v4, float v5)
 {
     m_pos.x = v0;
     m_pos.y = v1;

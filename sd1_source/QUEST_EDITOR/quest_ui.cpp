@@ -20,14 +20,11 @@ int QUEST_EDITOR::BuildMenu()
     (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_hmenu, (dword)-1, aLl, m_04, m_api);
 
     wsprintfA(g_textBuffer, aS_0, m_name);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_hmenu, (dword)-1, aS_1,
-                           strlen(g_textBuffer) + 1, g_textBuffer);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_hmenu, (dword)-1, aS_1, strlen(g_textBuffer) + 1, g_textBuffer);
 
     for (int i = 0; i < 4; ++i)
     {
-        (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_hmenu, (dword)-1, aS_2,
-                               strlen(g_menuStrings[i]) + 1,
-                               g_menuStrings[i]);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_hmenu, (dword)-1, aS_2, strlen(g_menuStrings[i]) + 1, g_menuStrings[i]);
     }
     return 1;
 }
@@ -44,8 +41,7 @@ long QUEST_EDITOR::BuildList(long old, RECT_F rect, char * dir, char * filter)
 
     char path[260];
     wsprintfA(path, aSS, dir, filter);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x388, list, m_04, aS_4,
-                           strlen(path) + 1, path);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x388, list, m_04, aS_4, strlen(path) + 1, path);
     (VAPI_EVENT_OF(m_api))(m_api, 0x38A, list, m_04, aLl_0, m_04, m_api);
 
     int trim = strlen(filter) - 1;
@@ -59,15 +55,13 @@ long QUEST_EDITOR::BuildList(long old, RECT_F rect, char * dir, char * filter)
 
     strcpy(FileName, findData.cFileName);
     FileName[strlen(FileName) - trim] = 0;
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, list, m_04, aS_5,
-                           strlen(FileName) + 1, FileName);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, list, m_04, aS_5, strlen(FileName) + 1, FileName);
 
     while (FindNextFileA(hFind, &findData))
     {
         strcpy(FileName, findData.cFileName);
         FileName[strlen(FileName) - trim] = 0;
-        (VAPI_EVENT_OF(m_api))(m_api, 0x38B, list, m_04, aS_6,
-                               strlen(FileName) + 1, FileName);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x38B, list, m_04, aS_6, strlen(FileName) + 1, FileName);
     }
     FindClose(hFind);
     return list;
@@ -93,39 +87,30 @@ long QUEST_EDITOR::BuildContent()
     RECT_F rect = m_rect3;
     m_contentList = m_api->v35(aWsList_0, 0x200, 0);
     (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_contentList, m_04, g_s_b7b4, 7);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_contentList, m_04, aS_7, 0x10,
-                           &rect);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_contentList, m_04, aS_7, 0x10, &rect);
 
     char text[256];
     wsprintfA(text, aQuestContentS, g_record.name);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_contentList, m_04, aS_8,
-                           strlen(text) + 1, text);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_contentList, m_04, aLl_1, m_04,
-                           m_api);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_contentList, m_04, aS_8, strlen(text) + 1, text);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_contentList, m_04, aLl_1, m_04, m_api);
 
     wsprintfA(text, aQuestNameS, g_record.name);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_contentList, m_04, aS_9,
-                           strlen(text) + 1, text);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_contentList, m_04, aS_9, strlen(text) + 1, text);
 
     char * formatted = FormatContent();
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_contentList, m_04, aS_10,
-                           strlen(formatted) + 1, formatted);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_contentList, m_04, aS_10, strlen(formatted) + 1, formatted);
 
     wsprintfA(text, aBeginS, g_record.begin);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_contentList, m_04, aS_11,
-                           strlen(text) + 1, text);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_contentList, m_04, aS_11, strlen(text) + 1, text);
 
     wsprintfA(text, aCompleteS, g_record.complete);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_contentList, m_04, aS_12,
-                           strlen(text) + 1, text);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_contentList, m_04, aS_12, strlen(text) + 1, text);
 
     wsprintfA(text, aWriteNewQuest);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_contentList, m_04, aS_13,
-                           strlen(text) + 1, text);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_contentList, m_04, aS_13, strlen(text) + 1, text);
 
     wsprintfA(text, aUpdateSelected);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_contentList, m_04, aS_14,
-                           strlen(text) + 1, text);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_contentList, m_04, aS_14, strlen(text) + 1, text);
     return m_contentList;
 }
 
@@ -137,15 +122,12 @@ long QUEST_EDITOR::LoadContent(int index)
     RECT_F rect = m_rect3;
     m_contentList = m_api->v35(aWsList_2, 0x200, 0);
     (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_contentList, m_04, g_s_b854, 7);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_contentList, m_04, aS_24, 0x10,
-                           &rect);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_contentList, m_04, aS_24, 0x10, &rect);
 
     char text[256];
     wsprintfA(text, aQuestContentS_0, g_questFile.GetRecordName(index));
-    (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_contentList, m_04, aS_25,
-                           strlen(text) + 1, text);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_contentList, m_04, aLl_4, m_04,
-                           m_api);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_contentList, m_04, aS_25, strlen(text) + 1, text);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_contentList, m_04, aLl_4, m_04, m_api);
 
     g_questFile.LoadRecord(g_questFile.GetIndex());
     g_record = g_questFile.m_record;
@@ -153,28 +135,22 @@ long QUEST_EDITOR::LoadContent(int index)
     memcpy(m_buffer, g_questFile.m_data, m_used);
 
     wsprintfA(text, aQuestNameS_0, g_record.name);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_contentList, m_04, aS_26,
-                           strlen(text) + 1, text);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_contentList, m_04, aS_26, strlen(text) + 1, text);
 
     char * formatted = FormatContent();
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_contentList, m_04, aS_27,
-                           strlen(formatted) + 1, formatted);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_contentList, m_04, aS_27, strlen(formatted) + 1, formatted);
 
     wsprintfA(text, aBeginS_0, g_record.begin);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_contentList, m_04, aS_28,
-                           strlen(text) + 1, text);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_contentList, m_04, aS_28, strlen(text) + 1, text);
 
     wsprintfA(text, aCompleteS_0, g_record.complete);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_contentList, m_04, aS_29,
-                           strlen(text) + 1, text);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_contentList, m_04, aS_29, strlen(text) + 1, text);
 
     wsprintfA(text, aWriteNewQuest_0);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_contentList, m_04, aS_30,
-                           strlen(text) + 1, text);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_contentList, m_04, aS_30, strlen(text) + 1, text);
 
     wsprintfA(text, aUpdateSelected_0);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_contentList, m_04, aS_31,
-                           strlen(text) + 1, text);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_contentList, m_04, aS_31, strlen(text) + 1, text);
     return m_contentList;
 }
 
@@ -187,18 +163,14 @@ int QUEST_EDITOR::BuildQuestTypes()
     m_rightMode = 0;
     m_rightList = m_api->v35(aWsList_1, 0x200, 0);
     (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_rightList, m_04, g_s_b910, 7);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_rightList, m_04, aS_15, 0x10,
-                           &rect);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_rightList, m_04, aS_16,
-                           strlen(aQuestType) + 1, aQuestType_0);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_rightList, m_04, aLl_2, m_04,
-                           m_api);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_rightList, m_04, aS_15, 0x10, &rect);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_rightList, m_04, aS_16, strlen(aQuestType) + 1, aQuestType_0);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_rightList, m_04, aLl_2, m_04, m_api);
 
     dword result = 0;
     for (int i = 0; i < 5; ++i)
     {
-        result = (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_rightList, m_04,
-                                        aS_17, strlen(g_questTypes[i]) + 1,
+        result = (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_rightList, m_04, aS_17, strlen(g_questTypes[i]) + 1,
                                         g_questTypes[i]);
     }
     return (int)result;
@@ -213,22 +185,17 @@ int QUEST_EDITOR::BuildObjects()
     m_rightMode = 1;
     m_rightList = m_api->v35(aWsList_3, 0x200, 0);
     (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_rightList, m_04, g_s_b944, 7);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_rightList, m_04, aS_32, 0x10,
-                           &rect);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_rightList, m_04, aS_33,
-                           strlen(aObject) + 1, aObject_0);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_rightList, m_04, aLl_5, m_04,
-                           m_api);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_rightList, m_04, aS_32, 0x10, &rect);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_rightList, m_04, aS_33, strlen(aObject) + 1, aObject_0);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_rightList, m_04, aLl_5, m_04, m_api);
 
     for (int i = 0; i < 26; ++i)
     {
-        (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_rightList, m_04, aS_34,
-                               strlen(g_types[i].name) + 1, g_types[i].name);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_rightList, m_04, aS_34, strlen(g_types[i].name) + 1, g_types[i].name);
     }
     char text[256];
     wsprintfA(text, aQuestCondition);
-    return (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_rightList, m_04, aS_35,
-                                  strlen(text) + 1, text);
+    return (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_rightList, m_04, aS_35, strlen(text) + 1, text);
 }
 
 char * QUEST_EDITOR::FormatContent()
@@ -304,8 +271,7 @@ char * QUEST_EDITOR::FormatContent()
             strcat(g_textBuffer, buf);
             ++pos;
             --used;
-        }
-        while (used > 0);
+        } while (used > 0);
     }
     return g_textBuffer;
 }
@@ -319,15 +285,11 @@ int QUEST_EDITOR::BuildWizard()
     m_rightMode = 1;
     m_wizardEdit = m_api->v35(aWsEditstring_0, 0x200, 0);
     (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_wizardEdit, m_04, g_s_b9c4, 7);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_wizardEdit, m_04, aS_36, 0x10,
-                           &rect);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_wizardEdit, m_04, aS_37,
-                           strlen(aQuestWizard) + 1, aQuestWizard_0);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_wizardEdit, m_04, aLl_6, m_04,
-                           m_api);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_wizardEdit, m_04, aS_36, 0x10, &rect);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_wizardEdit, m_04, aS_37, strlen(aQuestWizard) + 1, aQuestWizard_0);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_wizardEdit, m_04, aLl_6, m_04, m_api);
     char * text = FormatContent();
-    return (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_wizardEdit, m_04, aS_38,
-                                  strlen(text) + 1, text);
+    return (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_wizardEdit, m_04, aS_38, strlen(text) + 1, text);
 }
 
 void QUEST_EDITOR::BuildItems()
@@ -339,12 +301,9 @@ void QUEST_EDITOR::BuildItems()
     m_rightMode = 2;
     m_rightList = m_api->v35(aWsList_4, 0x200, 0);
     (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_rightList, m_04, g_s_ba00, 7);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_rightList, m_04, aS_39, 0x10,
-                           &rect);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_rightList, m_04, aS_40,
-                           strlen(aItems) + 1, aItems_0);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_rightList, m_04, aLl_7, m_04,
-                           m_api);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_rightList, m_04, aS_39, 0x10, &rect);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_rightList, m_04, aS_40, strlen(aItems) + 1, aItems_0);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_rightList, m_04, aLl_7, m_04, m_api);
 
     QUEST_IDF idf;
     if (idf.Open(FileName))
@@ -354,8 +313,7 @@ void QUEST_EDITOR::BuildItems()
             const char * value = idf.GetField(i, String1);
             if (value)
             {
-                (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_rightList, m_04,
-                                       aS_41, strlen(value) + 1, value);
+                (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_rightList, m_04, aS_41, strlen(value) + 1, value);
             }
         }
         idf.Close();
@@ -371,12 +329,9 @@ void QUEST_EDITOR::BuildDialogs()
     m_rightMode = 2;
     m_rightList = m_api->v35(aWsList_5, 0x200, 0);
     (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_rightList, m_04, g_s_ba50, 7);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_rightList, m_04, aS_42, 0x10,
-                           &rect);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_rightList, m_04, aS_43,
-                           strlen(aDialogs) + 1, aDialogs_0);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_rightList, m_04, aLl_8, m_04,
-                           m_api);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_rightList, m_04, aS_42, 0x10, &rect);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_rightList, m_04, aS_43, strlen(aDialogs) + 1, aDialogs_0);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_rightList, m_04, aLl_8, m_04, m_api);
 
     if ((int)m_used >= 3 && m_buffer[1] == 0)
     {
@@ -391,15 +346,12 @@ void QUEST_EDITOR::BuildDialogs()
         {
             strcpy(FileName, findData.cFileName);
             FileName[strlen(FileName) - trim] = 0;
-            (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_rightList, m_04, aS_44,
-                                   strlen(FileName) + 1, FileName);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_rightList, m_04, aS_44, strlen(FileName) + 1, FileName);
             while (FindNextFileA(hFind, &findData))
             {
                 strcpy(FileName, findData.cFileName);
                 FileName[strlen(FileName) - trim] = 0;
-                (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_rightList, m_04,
-                                       aS_45, strlen(FileName) + 1,
-                                       FileName);
+                (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_rightList, m_04, aS_45, strlen(FileName) + 1, FileName);
             }
             FindClose(hFind);
         }
@@ -415,12 +367,9 @@ void QUEST_EDITOR::BuildGoods()
     m_rightMode = 2;
     m_rightList = m_api->v35(aWsList_6, 0x200, 0);
     (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_rightList, m_04, g_s_baa4, 7);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_rightList, m_04, aS_46, 0x10,
-                           &rect);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_rightList, m_04, aS_47,
-                           strlen(aGoods) + 1, aGoods_0);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_rightList, m_04, aLl_9, m_04,
-                           m_api);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_rightList, m_04, aS_46, 0x10, &rect);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_rightList, m_04, aS_47, strlen(aGoods) + 1, aGoods_0);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_rightList, m_04, aLl_9, m_04, m_api);
 
     QUEST_IDF idf;
     if (idf.Open(aResourceWorlds_0))
@@ -430,8 +379,7 @@ void QUEST_EDITOR::BuildGoods()
             const char * value = idf.GetField(i, aName_0);
             if (value)
             {
-                (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_rightList, m_04,
-                                       aS_48, strlen(value) + 1, value);
+                (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_rightList, m_04, aS_48, strlen(value) + 1, value);
             }
         }
         idf.Close();
@@ -460,23 +408,17 @@ void QUEST_EDITOR::BuildQuests()
     m_rightMode = 0;
     m_recordList = m_api->v35(aWsList_7, 0x200, 0);
     (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_recordList, m_04, g_s_bb14, 7);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_recordList, m_04, aS_50, 0x10,
-                           &rect);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_recordList, m_04, aS_51,
-                           strlen(aQuests) + 1, aQuests_0);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_recordList, m_04, aLl_11, m_04,
-                           m_api);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_recordList, m_04, aS_50, 0x10, &rect);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_recordList, m_04, aS_51, strlen(aQuests) + 1, aQuests_0);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_recordList, m_04, aLl_11, m_04, m_api);
 
     for (int i = 0; i < g_questFile.ReadHeader(); ++i)
     {
         const char * recordName = g_questFile.GetRecordName(i);
         if (recordName)
-            (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_recordList, m_04,
-                                   aS_52, strlen(recordName) + 1,
-                                   recordName);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_recordList, m_04, aS_52, strlen(recordName) + 1, recordName);
         else
-            (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_recordList, m_04,
-                                   aS_53, strlen(aQuestReadError) + 1,
+            (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_recordList, m_04, aS_53, strlen(aQuestReadError) + 1,
                                    aQuestReadError_0);
     }
 }
@@ -490,19 +432,15 @@ int QUEST_EDITOR::BuildRanks()
     m_rightMode = 3;
     m_rightList = m_api->v35(aWsList_8, 0x41, 0);
     (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_rightList, m_04, g_s_bb6c, 7);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_rightList, m_04, aS_54, 0x10,
-                           &rect);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_rightList, m_04, aS_55,
-                           strlen(aRanks) + 1, aRanks_0);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_rightList, m_04, aLl_12, m_04,
-                           m_api);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_rightList, m_04, aS_54, 0x10, &rect);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_rightList, m_04, aS_55, strlen(aRanks) + 1, aRanks_0);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_rightList, m_04, aLl_12, m_04, m_api);
 
     char text[256];
     for (int i = 0; i < 7; ++i)
     {
         wsprintfA(text, aS_56, g_ranks[i]);
-        (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_rightList, m_04, aS_57,
-                               strlen(text) + 1, text);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_rightList, m_04, aS_57, strlen(text) + 1, text);
     }
     return 1;
 }

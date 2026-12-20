@@ -41,7 +41,6 @@ float MODULE_LOADER_TextValue(char * text)
 // rectangle at +0x30. The reference frame is 0x6C: the eight-byte screen size
 // at +0x04 and this 0x64-byte object at +0x0C.
 
-
 __declspec(dllexport) Entity * CreateEntity(char * name)
 {
     (void)name;

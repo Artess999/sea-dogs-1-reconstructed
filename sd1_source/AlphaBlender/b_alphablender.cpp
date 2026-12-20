@@ -4,13 +4,13 @@
 #include <math.h>
 #include "AlphaBlender.h"
 
-__declspec(dllexport) Entity *CreateEntity(char *name)
+__declspec(dllexport) Entity * CreateEntity(char * name)
 {
     (void)name;
     return new AlphaBlender;
 }
 
-dword AlphaBlender::Init(void *api)
+dword AlphaBlender::Init(void * api)
 {
     m_api = (VAPI *)api;
     if (!m_api)
@@ -25,13 +25,13 @@ dword AlphaBlender::Init(void *api)
     return 1;
 }
 
-dword AlphaBlender::ProcessMessage(MESSAGE *message)
+dword AlphaBlender::ProcessMessage(MESSAGE * message)
 {
     if (!message)
         return 0;
 
     MESSAGE_HEAD head = message->head;
-    ALPHABLENDER_ITEM *item;
+    ALPHABLENDER_ITEM * item;
     switch (head.type)
     {
     case 0x10000:
@@ -52,7 +52,7 @@ dword AlphaBlender::ProcessMessage(MESSAGE *message)
     {
         for (dword i = 0; i < m_itemCount; ++i)
         {
-            ALPHABLENDER_ITEM *found = m_items[i];
+            ALPHABLENDER_ITEM * found = m_items[i];
             if (message->reserved == found->m_id && found->m_count == 0)
                 return (dword)m_items[i];
         }
@@ -82,9 +82,9 @@ dword AlphaBlender::ProcessMessage(MESSAGE *message)
     }
     case 0x10004:
     {
-        for (dword i = 0; i < m_itemCount; )
+        for (dword i = 0; i < m_itemCount;)
         {
-            ALPHABLENDER_ITEM *found = m_items[i];
+            ALPHABLENDER_ITEM * found = m_items[i];
             if (message->reserved == found->m_id)
             {
                 if (found)
@@ -99,9 +99,9 @@ dword AlphaBlender::ProcessMessage(MESSAGE *message)
     }
     case 0x10005:
     {
-        for (dword i = 0; i < m_itemCount; )
+        for (dword i = 0; i < m_itemCount;)
         {
-            ALPHABLENDER_ITEM *found = m_items[i];
+            ALPHABLENDER_ITEM * found = m_items[i];
             if (message->reserved == found->m_handle)
             {
                 if (found)
@@ -116,9 +116,9 @@ dword AlphaBlender::ProcessMessage(MESSAGE *message)
     }
     case 0x10006:
     {
-        for (dword i = 0; i < m_itemCount; )
+        for (dword i = 0; i < m_itemCount;)
         {
-            ALPHABLENDER_ITEM *found = m_items[i];
+            ALPHABLENDER_ITEM * found = m_items[i];
             if (message->reserved == found->m_id && found->m_count == 0)
             {
                 if (found)
@@ -143,9 +143,8 @@ dword AlphaBlender::ProcessMessage(MESSAGE *message)
 dword AlphaBlender::f4(dword delta, dword vp_ind)
 {
     (void)delta;
-    float *plane = m_render.m_plane;
-    ALPHABLENDER_VIEW *view =
-        (ALPHABLENDER_VIEW *)m_api->v75(m_api->v73(vp_ind));
+    float * plane = m_render.m_plane;
+    ALPHABLENDER_VIEW * view = (ALPHABLENDER_VIEW *)m_api->v75(m_api->v73(vp_ind));
 
     float c1 = (float)cos(view->m_24);
     float fx = (float)sin(view->m_28) * c1;
@@ -159,20 +158,17 @@ dword AlphaBlender::f4(dword delta, dword vp_ind)
 
     for (dword i = 0; i < m_itemCount; ++i)
     {
-        ALPHABLENDER_ITEM *item = m_items[i];
+        ALPHABLENDER_ITEM * item = m_items[i];
         if (!item->m_boundsValid || !item->m_matrix ||
-            ((item->m_matrix->m[6] * item->m_centerY +
-              item->m_matrix->m[2] * item->m_centerX +
-              item->m_matrix->m[10] * item->m_centerZ +
-              item->m_matrix->m[14]) * plane[2] +
-             (item->m_matrix->m[5] * item->m_centerY +
-              item->m_matrix->m[1] * item->m_centerX +
-              item->m_matrix->m[9] * item->m_centerZ +
-              item->m_matrix->m[13]) * plane[1] +
-             (item->m_matrix->m[4] * item->m_centerY +
-              item->m_matrix->m[8] * item->m_centerZ +
-              item->m_centerX * item->m_matrix->m[0] +
-              item->m_matrix->m[12]) * plane[0] +
+            ((item->m_matrix->m[6] * item->m_centerY + item->m_matrix->m[2] * item->m_centerX +
+              item->m_matrix->m[10] * item->m_centerZ + item->m_matrix->m[14]) *
+                 plane[2] +
+             (item->m_matrix->m[5] * item->m_centerY + item->m_matrix->m[1] * item->m_centerX +
+              item->m_matrix->m[9] * item->m_centerZ + item->m_matrix->m[13]) *
+                 plane[1] +
+             (item->m_matrix->m[4] * item->m_centerY + item->m_matrix->m[8] * item->m_centerZ +
+              item->m_centerX * item->m_matrix->m[0] + item->m_matrix->m[12]) *
+                 plane[0] +
              plane[3]) > -item->m_radius)
         {
             for (dword j = 0; j < item->m_count; ++j)
@@ -180,7 +176,7 @@ dword AlphaBlender::f4(dword delta, dword vp_ind)
         }
     }
 
-    ALPHABLENDER_RENDER_INFO *info = m_render.BuildRenderList();
+    ALPHABLENDER_RENDER_INFO * info = m_render.BuildRenderList();
     if (info->m_primitiveCount)
     {
         m_handle = (long)info;

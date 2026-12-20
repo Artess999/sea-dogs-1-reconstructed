@@ -55,8 +55,7 @@ const char * __fastcall SHIP_FindDelimiter(const char * a1, const char * a2)
                             do
                             {
                                 ++v2;
-                            }
-                            while (*v2 == ' ');
+                            } while (*v2 == ' ');
                         }
                         return v2;
                     }
@@ -66,8 +65,7 @@ const char * __fastcall SHIP_FindDelimiter(const char * a1, const char * a2)
             }
             ++v2;
             ++pos;
-        }
-        while (pos < len);
+        } while (pos < len);
         return 0;
     }
     if (len == 0)
@@ -77,8 +75,7 @@ const char * __fastcall SHIP_FindDelimiter(const char * a1, const char * a2)
         do
         {
             ++v2;
-        }
-        while (*v2 == ' ');
+        } while (*v2 == ' ');
     }
     return v2;
 }
@@ -132,8 +129,7 @@ const char * SHIP_PATH::ResolveIni(char * source)
                         if (*v2 == v8)
                             break;
                         *v6++ = *v2++;
-                    }
-                    while (v7--);
+                    } while (v7--);
                 }
                 *v6 = 0;
                 if (v7 > 0)
@@ -144,12 +140,10 @@ const char * SHIP_PATH::ResolveIni(char * source)
                 v2 = 0;
             }
             returnedString[0] = 0;
-            GetPrivateProfileStringA(AppName, keyName, Default, returnedString,
-                                     0x400u, m_iniFile);
+            GetPrivateProfileStringA(AppName, keyName, Default, returnedString, 0x400u, m_iniFile);
             strcat(destination, returnedString);
             v4 = SHIP_FindDelimiter(v2, "#");
-        }
-        while (v4);
+        } while (v4);
         if (v2)
             strcat(destination, v2);
         int len = (int)strlen(destination) + 1;
@@ -307,8 +301,7 @@ int SHIP_IDF::FindRecord(const char * fieldName, const char * fieldValue)
         LoadRecord(record);
         for (unsigned int i = 0; i < m_fieldCount; ++i)
         {
-            if (!_strcmpi(fieldName, m_fields[i].name) &&
-                !_strcmpi(m_fields[i].value, fieldValue))
+            if (!_strcmpi(fieldName, m_fields[i].name) && !_strcmpi(m_fields[i].value, fieldValue))
             {
                 m_queryRecord = record;
                 return record;
@@ -415,8 +408,7 @@ int PLAYER::AdvanceTime(int delta)
                         v14 = 0;
                     }
                     ++v9;
-                }
-                while (v9 < v10);
+                } while (v9 < v10);
             }
             int v11 = cur->m_block.m_flags;
             cur->m_time = v14;
@@ -521,7 +513,6 @@ int PLAYER::GetStat(int index)
     return result;
 }
 
-
 // __declspec(dllexport) Entity * CreateEntity(char * name)
 // reference 0x100038e0 (355 bytes)
 // Notes:
@@ -568,8 +559,7 @@ SHIP::~SHIP()
         m_api->v37((dword)m_476C);
 
     if (m_4774 >= 0)
-        m_api->v46(0x10004, (dword)m_4774, m_id, aFormatL1001D334,
-                   m_4778);
+        m_api->v46(0x10004, (dword)m_4774, m_id, aFormatL1001D334, m_4778);
 
     if (m_4768 != -1)
         m_api->v37((dword)m_4768);

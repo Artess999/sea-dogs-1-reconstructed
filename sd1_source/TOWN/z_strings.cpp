@@ -384,10 +384,11 @@ char aS_4[3] = "%s";
 char aAbcd_3[5] = "ABCD";
 char aS_5[3] = "%s";
 char aTartana[8] = "tartana";
-char aNor[4][20] = {"-nor", "-hi", "-down", "-dis"};
+char aNor[4][20] = { "-nor", "-hi", "-down", "-dis" };
 char aJonhGorynuch[14] = "Jonh Gorynuch";
-char aUpLine[8][16] = {"up-line", "down-line", "left-line", "right-line", "up-left-ugol", "up-right-ugol", "down-left-ugol", "down-right-ugol"};
-char aLeft[7][16] = {"left", "line", "center", "right", "up", "down", "vline"};
+char aUpLine[8][16] = { "up-line",      "down-line",     "left-line",      "right-line",
+                        "up-left-ugol", "up-right-ugol", "down-left-ugol", "down-right-ugol" };
+char aLeft[7][16] = { "left", "line", "center", "right", "up", "down", "vline" };
 char aResourceIniTow[22] = "RESOURCE\\INI\\town.ini";
 char aErrorNotFoundI[31] = "ERROR: Not found INI\\town.ini\n";
 char aPath[5] = "PATH";

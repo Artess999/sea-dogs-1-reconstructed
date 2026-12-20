@@ -24,8 +24,7 @@ MenuFont::MenuFont(VAPI * api, API2D *)
     m_api2d = reinterpret_cast<API2D *>(api->v59(api->v50(), 1));
     if (m_api && m_api2d)
     {
-        m_path = new MenuPath(aFontsIni, aResourceIni_1,
-                              (const char *)byte_1001F848);
+        m_path = new MenuPath(aFontsIni, aResourceIni_1, (const char *)byte_1001F848);
         m_tail.fontCount = 0;
         m_scale = 1.0f;
         m_surface = m_api2d->v02(&rc);
@@ -68,8 +67,7 @@ int MenuFont::GetFont(char * faceName, int size)
     MENU_GAME_INFO * info = reinterpret_cast<MENU_GAME_INFO *>(m_api->v31());
     if (info)
     {
-        sscanf(m_path->GetKey(info->language, faceName), aFDDS,
-               &userScale, &cWeight, &charset, pszFaceName);
+        sscanf(m_path->GetKey(info->language, faceName), aFDDS, &userScale, &cWeight, &charset, pszFaceName);
     }
 
     int height = (int)((double)size * (double)scale * (double)userScale);
@@ -79,16 +77,13 @@ int MenuFont::GetFont(char * faceName, int size)
     {
         for (; index < count; ++index)
         {
-            if (m_fonts[index].height == height &&
-                _strcmpi(faceName, m_fonts[index].faceName) == 0)
+            if (m_fonts[index].height == height && _strcmpi(faceName, m_fonts[index].faceName) == 0)
                 return index;
         }
     }
 
     MENU_FONT_ENTRY * entry = &m_fonts[index];
-    entry->font = CreateFontA(2 * height, 0, 0, 0, cWeight, 0, 0, 0,
-                              charset != 0 ? 204 : 1, 2, 0, 1, 2,
-                              pszFaceName);
+    entry->font = CreateFontA(2 * height, 0, 0, 0, cWeight, 0, 0, 0, charset != 0 ? 204 : 1, 2, 0, 1, 2, pszFaceName);
     entry->height = height;
     strcpy(entry->faceName, faceName);
     entry->bold = 0;
@@ -125,8 +120,7 @@ int MenuFont::GetFontId(const char * faceName, int size)
     return GetFont((char *)faceName, size);
 }
 
-int * MenuFont::MeasureFont(int fontId, const char * str,
-                            int * outWidth, int * outHeight)
+int * MenuFont::MeasureFont(int fontId, const char * str, int * outWidth, int * outHeight)
 {
     int width = 0;
     if (m_fonts[fontId].bold)
@@ -143,9 +137,7 @@ int * MenuFont::MeasureFont(int fontId, const char * str,
     return outHeight;
 }
 
-int * MenuFont::MeasureText(char * faceName, int size, int,
-                            const char * chars,
-                            int * outWidth, int * outHeight)
+int * MenuFont::MeasureText(char * faceName, int size, int, const char * chars, int * outWidth, int * outHeight)
 {
     int fontId = GetFont(faceName, size);
     int width = 0;
@@ -175,9 +167,8 @@ void MenuFont::BlendSurfaces(int a2, int a3)
         byte_1001F83C = 11;
         dword_1001F80C = 0x3F003F;
         if (m_hasAvg)
-            dword_1001F844 = ((dword)m_avgB >> 3) +
-                8 * (((dword)m_avgG & 0x1FFFFFFC) +
-                     32 * ((dword)m_avgR & 0xFFFFF8));
+            dword_1001F844 =
+                ((dword)m_avgB >> 3) + 8 * (((dword)m_avgG & 0x1FFFFFFC) + 32 * ((dword)m_avgR & 0xFFFFF8));
         else
             dword_1001F844 = 0;
     }
@@ -186,9 +177,8 @@ void MenuFont::BlendSurfaces(int a2, int a3)
         byte_1001F83C = 10;
         dword_1001F80C = 0x1F001F;
         if (m_hasAvg)
-            dword_1001F844 = ((dword)m_avgB >> 3) +
-                4 * (((dword)m_avgG & 0x3FFFFFF8) +
-                     32 * ((dword)m_avgR & 0x1FFFFF8));
+            dword_1001F844 =
+                ((dword)m_avgB >> 3) + 4 * (((dword)m_avgG & 0x3FFFFFF8) + 32 * ((dword)m_avgR & 0x1FFFFF8));
         else
             dword_1001F844 = 0;
     }
@@ -228,30 +218,24 @@ void MenuFont::BlendSurfaces(int a2, int a3)
                 dword_1001F804 = v20;
                 dword_1001F82C = v21;
 
-                unsigned int lo = (dword_1001F804 & 0x1F001F) +
-                                  (dword_1001F82C & 0x1F001F);
+                unsigned int lo = (dword_1001F804 & 0x1F001F) + (dword_1001F82C & 0x1F001F);
                 unsigned int ch = ((lo & 0xFF) + ((lo >> 16) & 0xFF)) >> 2;
                 unsigned int sh =
-                    ((dword_1001F804 >> byte_1001F83C) & 0x1F001F) +
-                    ((dword_1001F82C >> byte_1001F83C) & 0x1F001F);
+                    ((dword_1001F804 >> byte_1001F83C) & 0x1F001F) + ((dword_1001F82C >> byte_1001F83C) & 0x1F001F);
                 unsigned int bl = ((sh & 0xFF) + ((sh >> 16) & 0xFF)) >> 2;
                 value = (bl << byte_1001F83C) | ch;
-                unsigned int gs =
-                    ((dword_1001F804 >> 5) & dword_1001F80C) +
-                    ((dword_1001F82C >> 5) & dword_1001F80C);
+                unsigned int gs = ((dword_1001F804 >> 5) & dword_1001F80C) + ((dword_1001F82C >> 5) & dword_1001F80C);
                 unsigned int gv = ((gs + (gs >> 16)) >> 2) & dword_1001F80C;
                 value |= gv << 5;
             }
             ++row;
             *drow++ = (WORD)value;
             ++dword_1001F838;
-        }
-        while (dword_1001F814 > dword_1001F838);
+        } while (dword_1001F814 > dword_1001F838);
         dstRow += dstPitch;
         ++dword_1001F840;
         srcRow += srcPitch * 2;
-    }
-    while (dword_1001F834 > dword_1001F840);
+    } while (dword_1001F834 > dword_1001F840);
 
     m_api2d->v09(a2, dst);
     m_api2d->v09(a3, src);
@@ -307,8 +291,7 @@ void MenuFont::ClipBlit(int surface, RECT * a3, RECT * a4)
 // ---------------------------------------------------------------------------
 // Text drawing (0x10010FB0).
 // ---------------------------------------------------------------------------
-LONG __cdecl MenuDrawText(MenuFont * font, char * face, int size,
-                          int surface, int x, int y, int flags, int flags2,
+LONG __cdecl MenuDrawText(MenuFont * font, char * face, int size, int surface, int x, int y, int flags, int flags2,
                           COLORREF color, const char * fmt, ...)
 {
     LONG result;
@@ -368,15 +351,13 @@ LONG __cdecl MenuDrawText(MenuFont * font, char * face, int size,
                     v25 = flags & 1;
                     if (v25 != 0)
                     {
-                        OffsetRect(&rc,
-                                   (LONG)(x - v20.right * flt_1001A19C), 0);
+                        OffsetRect(&rc, (LONG)(x - v20.right * flt_1001A19C), 0);
                         v16 = 1;
                     }
                     v27 = flags & 4;
                     if (v27 != 0)
                     {
-                        OffsetRect(&rc, 0,
-                                   (LONG)(y - v20.bottom * flt_1001A19C));
+                        OffsetRect(&rc, 0, (LONG)(y - v20.bottom * flt_1001A19C));
                         h = 1;
                     }
                     v23 = flags & 2;
@@ -400,8 +381,7 @@ LONG __cdecl MenuDrawText(MenuFont * font, char * face, int size,
                     SetBkMode(hdc, 1);
                     SetTextColor(hdc, color);
                     oldFont = SelectObject(hdc, font->m_fonts[fontId].font);
-                    DrawTextA(hdc, chText, strlen(chText), &v22,
-                              ((flags2 & 1) == 0) | 4);
+                    DrawTextA(hdc, chText, strlen(chText), &v22, ((flags2 & 1) == 0) | 4);
                     SelectObject(hdc, oldFont);
                     font->m_api2d->v12(v12, hdc);
                     v14 = v24;

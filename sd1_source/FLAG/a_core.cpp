@@ -24,8 +24,7 @@ dword FLAG_BASE::Init(void * api)
     return 1;
 }
 
-dword FLAG_BASE::Set6(float v0, float v1, float v2, float v3, float v4,
-                      float v5)
+dword FLAG_BASE::Set6(float v0, float v1, float v2, float v3, float v4, float v5)
 {
     m_value[0] = v0;
     m_value[1] = v1;
@@ -105,13 +104,13 @@ dword FLAG::Init(void * api)
     m_state = -1;
     m_timeAccum = 0;
 
-    FLAG_MESH *mesh = new FLAG_MESH;
+    FLAG_MESH * mesh = new FLAG_MESH;
     memset(mesh, 0, sizeof(FLAG_MESH));
     mesh->faceCount = 40;
     m_mesh = mesh;
-    FLAG_FACE *faces = new FLAG_FACE[40];
+    FLAG_FACE * faces = new FLAG_FACE[40];
     mesh->faces = faces;
-    FLAG_VERTEX *vertices = new FLAG_VERTEX[33];
+    FLAG_VERTEX * vertices = new FLAG_VERTEX[33];
     mesh->vertices = vertices;
     mesh->faceCount = 40;
     mesh->vertexCount = 33;
@@ -123,7 +122,7 @@ dword FLAG::Init(void * api)
     unsigned short col = 0;
     for (int vi = 0; vi < 33; ++vi)
     {
-        FLAG_VERTEX *v = &vertices[vi];
+        FLAG_VERTEX * v = &vertices[vi];
         v->color = 0x00FFFFFF;
         v->m_24 = 0;
         v->z = (float)((double)row * step);
@@ -145,7 +144,7 @@ dword FLAG::Init(void * api)
     short faceCol = 0;
     for (int fi = 0; fi < 40; ++fi)
     {
-        FLAG_FACE *f = &faces[fi];
+        FLAG_FACE * f = &faces[fi];
         f->color = 0;
         int base = 3 * row;
         float u = (float)((double)row * invSeg);
@@ -214,7 +213,7 @@ dword FLAG::Init(void * api)
 // Rebuild the mesh for the "Q" (mode 2) layout: 62 vertices, 60 faces.
 void FLAG::RebuildMesh()
 {
-    FLAG_MESH *mesh = m_mesh;
+    FLAG_MESH * mesh = m_mesh;
     m_180 = 0.15f;
     m_11C[0] = 0.15f;
     m_11C[2] = 0.15f;
@@ -225,10 +224,10 @@ void FLAG::RebuildMesh()
 
     dword oldColor = mesh->faces[0].color;
     delete mesh->faces;
-    FLAG_FACE *faces = new FLAG_FACE[60];
+    FLAG_FACE * faces = new FLAG_FACE[60];
     mesh->faces = faces;
     delete mesh->vertices;
-    FLAG_VERTEX *vertices = new FLAG_VERTEX[62];
+    FLAG_VERTEX * vertices = new FLAG_VERTEX[62];
     mesh->vertices = vertices;
     mesh->m_14 = 0;
     mesh->m_18 = -1;
@@ -240,7 +239,7 @@ void FLAG::RebuildMesh()
     unsigned short col = 0;
     for (int vi = 0; vi < 62; ++vi)
     {
-        FLAG_VERTEX *v = &vertices[vi];
+        FLAG_VERTEX * v = &vertices[vi];
         v->color = 0x00FFFFFF;
         v->m_24 = 0;
         v->z = (float)((double)row * step);
@@ -262,7 +261,7 @@ void FLAG::RebuildMesh()
     unsigned short faceCol = 0;
     for (int fi = 0; fi < 60; ++fi)
     {
-        FLAG_FACE *f = &faces[fi];
+        FLAG_FACE * f = &faces[fi];
         int base = 2 * row;
         float u = (float)((double)row * invSeg);
         f->color = oldColor;
@@ -339,7 +338,7 @@ dword FLAG::f4(dword a2, dword a3)
         m_timeAccum = 0;
     }
 
-    FLAG_MESH *mesh = m_mesh;
+    FLAG_MESH * mesh = m_mesh;
     if (!mesh->faceCount)
         return 0;
 
@@ -355,10 +354,10 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
 {
     m_174 = 0;
     int faceCount = (m_mode == 2) ? 2 * m_segments : 4 * m_segments;
-    FLAG_MESH *mesh = m_mesh;
-    FLAG_VERTEX *vertices = mesh->vertices;
+    FLAG_MESH * mesh = m_mesh;
+    FLAG_VERTEX * vertices = mesh->vertices;
 
-    FLAG_VIEW *view = (FLAG_VIEW *)m_api->v75(m_api->v73(viewIndex));
+    FLAG_VIEW * view = (FLAG_VIEW *)m_api->v75(m_api->v73(viewIndex));
     if (!view)
         return 0;
 
@@ -418,8 +417,7 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
             VEC3 color;
             m_coordinator->GetVec3(2, &color);
             float scale = m_coordinator->GetFloat(2);
-            float avg = (color.z * 0.2f + color.y * 0.5f +
-                         color.x * 0.3f) * 0.3f;
+            float avg = (color.z * 0.2f + color.y * 0.5f + color.x * 0.3f) * 0.3f;
             color.x = color.x * scale + avg;
             color.y = color.y * scale + avg;
             color.z = color.z * scale + avg;
@@ -431,8 +429,7 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
                 color.z = 1.0f;
             VEC3 secondColor;
             m_coordinator->GetVec3(1, &secondColor);
-            dword packed = ((dword)(int)(color.x * 255.0f) << 16) |
-                           ((dword)(int)(color.y * 255.0f) << 8) |
+            dword packed = ((dword)(int)(color.x * 255.0f) << 16) | ((dword)(int)(color.y * 255.0f) << 8) |
                            (dword)(int)(color.z * 255.0f);
             for (int i = 0; i < mesh->vertexCount; ++i)
                 mesh->vertices[i].color = packed;
@@ -503,7 +500,7 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
         float angleStep = invSeg * 18.8493;
         float baseAngle = (float)((double)m_184 * 6.2831 / (double)count);
 
-        FLAG_VERTEX *out = vertices;
+        FLAG_VERTEX * out = vertices;
         for (dword i = 0; i <= (dword)m_segments; ++i)
         {
             if (i == 0)
@@ -517,22 +514,19 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
                 step = FLAG_ScaleVec(dir, di, 0.0);
                 p0 = FLAG_AddVec(step, basePoint, 1.0);
                 float phase = (float)i * angleStep - baseAngle;
-                float wave1 = (sin(phase * 0.33333334f) * (v106 + v106) +
-                               sin(phase) * v106) * invSeg * (float)i;
+                float wave1 = (sin(phase * 0.33333334f) * (v106 + v106) + sin(phase) * v106) * invSeg * (float)i;
                 tmpA = FLAG_ScaleVec(side, wave1, 0.0);
                 p0 = FLAG_AddVec(p0, tmpA, 1.0);
                 float wave2 = sin(phase) * invSeg * (float)i * 0.008f;
                 tmpB = FLAG_ScaleVec(up, wave2, 0.0);
                 p0 = FLAG_AddVec(p0, tmpB, 1.0);
-                double stepLen = sqrt(step.x * step.x + step.y * step.y +
-                                      step.z * step.z);
+                double stepLen = sqrt(step.x * step.x + step.y * step.y + step.z * step.z);
                 step.x /= stepLen;
                 step.y /= stepLen;
                 step.z /= stepLen;
                 if (i > 2)
                 {
-                    float wave3 = sin(phase + phase) * invSeg * v105 *
-                                  (float)i;
+                    float wave3 = sin(phase + phase) * invSeg * v105 * (float)i;
                     tmpA = FLAG_ScaleVec(step, wave3, 0.0);
                     p0 = FLAG_SubVec(p0, tmpA, 1.0);
                 }
@@ -621,7 +615,7 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
     FLAG_VEC4 p2(0.0, 0.0, 0.0, 1.0);
     FLAG_VEC4 scratch(0.0, 0.0, 0.0, 1.0);
 
-    FLAG_VERTEX *out = vertices;
+    FLAG_VERTEX * out = vertices;
     for (dword i = 0; i <= (dword)m_segments; ++i)
     {
         if (i == 0)
@@ -637,8 +631,7 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
             p0 = FLAG_PointSum(step, origin);
             float phase = (float)i * angleStep - baseAngle;
             float waveSide = sin(phase) * v100 * (float)i * 0.1f;
-            double waveUp = (double)((float)i * 0.1f) *
-                            sin(phase + phase) * v106;
+            double waveUp = (double)((float)i * 0.1f) * sin(phase + phase) * v106;
             tmpA = FLAG_DirScale(up, waveUp);
             p0 = FLAG_PointSum(p0, tmpA);
             p1 = FLAG_PointSum(p0, widthHalf);

@@ -37,8 +37,7 @@ dword DAMAGE_BASE::ProcessMessage(MESSAGE * message)
     return 0;
 }
 
-dword DAMAGE_BASE::Set6(float v0, float v1, float v2, float v3, float v4,
-                        float v5)
+dword DAMAGE_BASE::Set6(float v0, float v1, float v2, float v3, float v4, float v5)
 {
     m_value[0] = v0;
     m_value[1] = v1;

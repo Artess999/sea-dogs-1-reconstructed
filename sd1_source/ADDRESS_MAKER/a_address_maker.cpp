@@ -3,18 +3,8 @@
 #include "ADDRESS_MAKER.h"
 
 // The nine rows of the first list, in the order Init adds them.
-static char * g_addrTypes[] =
-{
-    "void",
-    "On board",
-    "Outdoor",
-    "Tavern",
-    "Store",
-    "Shipyard",
-    "Townhall",
-    "Reflection",
-    "Fort"
-};
+static char * g_addrTypes[] = { "void",     "On board", "Outdoor",    "Tavern", "Store",
+                                "Shipyard", "Townhall", "Reflection", "Fort" };
 
 // The engine widget (api slot 0x34) the caption height is read from.
 static WIDGET_OBJECT * g_widget = 0;
@@ -83,8 +73,7 @@ dword ADDRESS_MAKER::Init(void * api)
 
     while ((long)p < (long)(g_addrTypes + 9))
     {
-        (VAPI_EVENT_OF(m_api))(m_api, 0x38B, (dword)m_AC, (dword)m_A0, "s",
-                              strlen(*p) + 1, *p);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x38B, (dword)m_AC, (dword)m_A0, "s", strlen(*p) + 1, *p);
         ++p;
     }
 
@@ -139,8 +128,7 @@ dword ADDRESS_MAKER::ProcessMessage(MESSAGE * message)
             }
 
             if ((long)m_A0 >= 0)
-                (VAPI_EVENT_OF(m_api))(m_api, 0x0C, (dword)m_AC,
-                                      (dword)m_A0, "l", m_A0);
+                (VAPI_EVENT_OF(m_api))(m_api, 0x0C, (dword)m_AC, (dword)m_A0, "l", m_A0);
 
             LoadIslands();
             m_9C = 1;
@@ -164,16 +152,14 @@ void ADDRESS_MAKER::UpdateAddress()
 {
     if (m_A4 == 5)
     {
-        (VAPI_EVENT_OF(m_extra))(m_extra, 0x1F40, 5, m_04, "s", 0x48,
-                                m_data.text);
+        (VAPI_EVENT_OF(m_extra))(m_extra, 0x1F40, 5, m_04, "s", 0x48, m_data.text);
 
         if (m_B0)
             (VAPI_EVENT_OF(m_extra))(m_extra, 0xBC2, m_A4, m_04, 0);
     }
     else
     {
-        (VAPI_EVENT_OF(m_api))(m_api, 0x1F40, m_A4, m_04, "s", 0x48,
-                              m_data.text);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x1F40, m_A4, m_04, "s", 0x48, m_data.text);
 
         if (m_B0)
             (VAPI_EVENT_OF(m_api))(m_api, 0xBC2, m_A4, m_04, 0);
@@ -199,17 +185,12 @@ long ADDRESS_MAKER::CreateList(char * title)
     if (m_AC < 0)
         return -1;
 
-    long list = (long)(VAPI_EVENT_OF(m_api))(m_api, 0x21, (dword)m_AC, m_04,
-                                            "s", strlen("ws_list") + 1,
-                                            "ws_list");
+    long list = (long)(VAPI_EVENT_OF(m_api))(m_api, 0x21, (dword)m_AC, m_04, "s", strlen("ws_list") + 1, "ws_list");
 
     (VAPI_EVENT_OF(m_api))(m_api, 0x385, (dword)m_AC, (dword)list, "l", 7);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x387, (dword)m_AC, (dword)list, "s", 0x10,
-                          &m_rect);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x388, (dword)m_AC, (dword)list, "s",
-                          strlen(title) + 1, title);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, (dword)m_AC, (dword)list, "ll", m_04,
-                          m_api);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x387, (dword)m_AC, (dword)list, "s", 0x10, &m_rect);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x388, (dword)m_AC, (dword)list, "s", strlen(title) + 1, title);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, (dword)m_AC, (dword)list, "ll", m_04, m_api);
 
     return list;
 }
@@ -234,9 +215,7 @@ dword ADDRESS_MAKER::LoadIslands()
             const char * value = file.GetField(i, "name");
 
             if (value)
-                (VAPI_EVENT_OF(m_api))(m_api, 0x38B, (dword)m_AC,
-                                      (dword)m_A0, "s", strlen(value) + 1,
-                                      (char *)value);
+                (VAPI_EVENT_OF(m_api))(m_api, 0x38B, (dword)m_AC, (dword)m_A0, "s", strlen(value) + 1, (char *)value);
         }
 
         file.Close();

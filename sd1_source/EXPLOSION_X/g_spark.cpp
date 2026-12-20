@@ -4,8 +4,7 @@
 #include <math.h>
 #include "EXPLOSION_X.h"
 
-dword EXPLOSION_X_SPARK::Init(VAPI * api, long a1, long tex,
-                              VEC3 * origin, dword handle)
+dword EXPLOSION_X_SPARK::Init(VAPI * api, long a1, long tex, VEC3 * origin, dword handle)
 {
     m_40 = handle;
     m_api = api;
@@ -65,8 +64,7 @@ void EXPLOSION_X_SPARK::Update(float dt)
         m_active = 0;
         if (m_3C <= 0.0f)
             g_manager.RemoveByParent(&x);
-        (VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_40, 0,
-            (char *)"ff", (double)x, (double)z);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_40, 0, (char *)"ff", (double)x, (double)z);
         return;
     }
 

@@ -103,17 +103,14 @@ void TORNADO_SMOKE::Update(float delta)
 
     for (i = 0; i < 17; i++)
     {
-        m_rings[i].d = (float)sin((float)i * 0.39269909f + m_8394 * 4.0500002f)
-                       * 0.1f + 1.0f;
+        m_rings[i].d = (float)sin((float)i * 0.39269909f + m_8394 * 4.0500002f) * 0.1f + 1.0f;
     }
 
     int k = 0;
     for (i = 0; i < 24; i++)
     {
-        float offX = (float)sin(m_radial[i].t * 3.6000001f + m_8394)
-                     * m_radial[i].c * 8.0f;
-        float offZ = (float)sin(m_radial[i].t * 2.9200001f + m_8398)
-                     * m_radial[i].c * 8.0f;
+        float offX = (float)sin(m_radial[i].t * 3.6000001f + m_8394) * m_radial[i].c * 8.0f;
+        float offZ = (float)sin(m_radial[i].t * 2.9200001f + m_8398) * m_radial[i].c * 8.0f;
 
         if (i == 0)
         {
@@ -123,8 +120,7 @@ void TORNADO_SMOKE::Update(float delta)
 
         for (j = 0; j < 17; j++, k++)
         {
-            float brightness = (float)sin((m_radial[i].t * 4.3000002f
-                                           + m_83A4) * m_rings[j].d);
+            float brightness = (float)sin((m_radial[i].t * 4.3000002f + m_83A4) * m_rings[j].d);
             brightness = (brightness + 1.0f) * 0.5f;
             double square = (double)brightness * brightness;
             float sq = (float)square;

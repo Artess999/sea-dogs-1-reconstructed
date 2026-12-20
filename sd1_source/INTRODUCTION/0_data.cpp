@@ -232,5 +232,5 @@ char g_emptyLang[4];
 char g_cacheNames[1024][128];
 dword g_surfaces[1024];
 dword g_surfaceCount = 0;
-API2D *g_api2dGlobal = 0;
+API2D * g_api2dGlobal = 0;
 short g_cacheTag = 0;

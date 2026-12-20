@@ -81,8 +81,7 @@ void CBOARDING_ACTOR::LoadActionFile(const char * name)
                             else if (m_6C < entry->power)
                                 m_6C = entry->power;
                         }
-                        entry->power = entry->power /
-                                       (float)fabs(entry->start - entry->end);
+                        entry->power = entry->power / (float)fabs(entry->start - entry->end);
                         ++m_18;
                     }
                 }
@@ -133,8 +132,7 @@ void CBoarding::LoadActions(char * name, CBOARDING_ACTOR * actor)
     }
 }
 
-byte CBoarding::LoadDecoration(PLAYER * real, PLAYER * rival,
-                               BRD_PREDEF_MANS_POSITION * out)
+byte CBoarding::LoadDecoration(PLAYER * real, PLAYER * rival, BRD_PREDEF_MANS_POSITION * out)
 {
     try
     {
@@ -221,9 +219,7 @@ byte CBoarding::LoadDecoration(PLAYER * real, PLAYER * rival,
         if (ent)
             ent->m_144 = ent->m_144 - 0.00100000005f;
 
-        int ev = (int)(VAPI_EVENT_OF(m_api))(
-            m_api, 0x1A, m_modelId, m_id, aLs, 0,
-            strlen(nationName) + 1, nationName);
+        int ev = (int)(VAPI_EVENT_OF(m_api))(m_api, 0x1A, m_modelId, m_id, aLs, 0, strlen(nationName) + 1, nationName);
         if (ev < 0)
         {
             m_api->v37(m_modelId);
@@ -261,12 +257,14 @@ byte CBoarding::LoadDecoration(PLAYER * real, PLAYER * rival,
     catch (int e)
     {
         g_logObject->v01(&e);
-        g_logObject->v01((void *)"CBoarding::LoadDecoration(PLAYER * RealPlayer, PLAYER * RivalPlayer, BRD_PREDEF_MANS_POSITION * pdef)");
+        g_logObject->v01((
+            void *)"CBoarding::LoadDecoration(PLAYER * RealPlayer, PLAYER * RivalPlayer, BRD_PREDEF_MANS_POSITION * pdef)");
         throw;
     }
     catch (...)
     {
-        g_logObject->v01((void *)"CBoarding::LoadDecoration(PLAYER * RealPlayer, PLAYER * RivalPlayer, BRD_PREDEF_MANS_POSITION * pdef)");
+        g_logObject->v01((
+            void *)"CBoarding::LoadDecoration(PLAYER * RealPlayer, PLAYER * RivalPlayer, BRD_PREDEF_MANS_POSITION * pdef)");
         throw;
     }
 }
@@ -323,8 +321,7 @@ int CBoarding::LoadMan(PLAYER * player, char * outName)
                 if (!useOriginal)
                 {
                     rec = idf.FindName(aOthe);
-                    for (m = idf.FindField(rec, aModel_5); m;
-                         m = idf.NextField(rec, aModel_6))
+                    for (m = idf.FindField(rec, aModel_5); m; m = idf.NextField(rec, aModel_6))
                     {
                         if (!_strcmpi(m, outName))
                         {
@@ -379,9 +376,7 @@ int CBoarding::LoadMan(PLAYER * player, char * outName)
             strcat(outName, ".cff");
         }
 
-        if ((int)(VAPI_EVENT_OF(m_api))(
-                m_api, 0x1A, modelId, m_id, aLs_1, 0,
-                strlen(outName) + 1, outName) < 0)
+        if ((int)(VAPI_EVENT_OF(m_api))(m_api, 0x1A, modelId, m_id, aLs_1, 0, strlen(outName) + 1, outName) < 0)
         {
             m_api->v37(modelId);
             return -1;

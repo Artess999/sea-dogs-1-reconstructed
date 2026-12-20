@@ -91,9 +91,8 @@ int ENGINE_RENDER_CACHE::Load(const void * data)
 }
 
 // 0x40E3B0
-int ENGINE_RENDER_CACHE::AddColor(unsigned char r, unsigned char g,
-                                 unsigned char b, unsigned char a,
-                                 unsigned char c, unsigned char d)
+int ENGINE_RENDER_CACHE::AddColor(unsigned char r, unsigned char g, unsigned char b, unsigned char a, unsigned char c,
+                                  unsigned char d)
 {
     if (m_colorCount >= 4)
         return -1;
@@ -263,28 +262,24 @@ int ENGINE_RENDER_CACHE::ResetColors()
 // ---------------------------------------------------------------------------
 // 0x40E860: draw formatted text with the bitmap font.
 // ---------------------------------------------------------------------------
-static void ENGINE_DrawFontGlyph(ENGINE_RENDER_CACHE * font, int * x, int y,
-                                 unsigned char ch)
+static void ENGINE_DrawFontGlyph(ENGINE_RENDER_CACHE * font, int * x, int y, unsigned char ch)
 {
     int index = (int)(signed char)ch;
     RECT * glyphRect = &font->m_glyphRects[index];
     RECT rc = *glyphRect;
     int width = rc.right - rc.left;
     OffsetRect(&rc, *x - rc.left, y - rc.top);
-    lpContext->DrawSpriteBlend(
-        font->m_targetLayer, font->m_currentHandle, &rc, glyphRect, 1);
+    lpContext->DrawSpriteBlend(font->m_targetLayer, font->m_currentHandle, &rc, glyphRect, 1);
     *x += width;
 }
 
-static void ENGINE_DrawFontString(ENGINE_RENDER_CACHE * font, int * x, int y,
-                                  const char * text)
+static void ENGINE_DrawFontString(ENGINE_RENDER_CACHE * font, int * x, int y, const char * text)
 {
     while (*text)
         ENGINE_DrawFontGlyph(font, x, y, (unsigned char)*text++);
 }
 
-void ENGINE_DrawFormattedText(ENGINE_RENDER_CACHE * font, int x, int y,
-                              const char * format, ...)
+void ENGINE_DrawFormattedText(ENGINE_RENDER_CACHE * font, int x, int y, const char * format, ...)
 {
     if (!font || !format)
         return;
@@ -328,8 +323,7 @@ void ENGINE_DrawFormattedText(ENGINE_RENDER_CACHE * font, int x, int y,
             {
                 int value = va_arg(args, int);
                 if (value >= 0 && value < font->m_colorCount)
-                    font->m_currentHandle =
-                        font->m_entries[value].GetHandle();
+                    font->m_currentHandle = font->m_entries[value].GetHandle();
                 ++pos;
                 break;
             }

@@ -18,8 +18,7 @@ int __fastcall TWN_SyncLayoutRect(const char * app, const char * key, int)
     return dword_1001F510->v07(dword_1001F1DC[id][2], &rcC);
 }
 
-void __fastcall TWN_LoadLayoutRect(const char * app, const char * key, int id,
-                                   int dx, int dy, int image, RECT * out)
+void __fastcall TWN_LoadLayoutRect(const char * app, const char * key, int id, int dx, int dy, int image, RECT * out)
 {
     const char * text = lpFileName->GetKey(app, key);
     if (!strlen(text))
@@ -36,10 +35,6 @@ void __fastcall TWN_LoadLayoutRect(const char * app, const char * key, int id,
     a += dy;
     if (id != -1)
         e = id;
-    TWN_FillRect(image, e,
-                 (int)(d * flt_1001F194),
-                 (int)(c * flt_1001F1D8),
-                 (int)(b * flt_1001F194),
-                 (int)(a * flt_1001F1D8),
-                 out);
+    TWN_FillRect(image, e, (int)(d * flt_1001F194), (int)(c * flt_1001F1D8), (int)(b * flt_1001F194),
+                 (int)(a * flt_1001F1D8), out);
 }

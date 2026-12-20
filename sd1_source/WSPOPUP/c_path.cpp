@@ -3,11 +3,9 @@
 #include <string.h>
 #include "WSPOPUP.h"
 
-static char g_interfacePathFormat[] =
-    "RESOURCE\\TEXTS\\%s\\INI\\interface.ini";
+static char g_interfacePathFormat[] = "RESOURCE\\TEXTS\\%s\\INI\\interface.ini";
 
-WSPOPUP_PATH::WSPOPUP_PATH(const char * file, const char * dir,
-                           const char * lang)
+WSPOPUP_PATH::WSPOPUP_PATH(const char * file, const char * dir, const char * lang)
 {
     GetCurrentDirectoryA(0xFF, m_path);
     strcat(m_path, "\\");

@@ -268,8 +268,7 @@ dword WS_PROGRESS::ProcessMessage(MESSAGE * message)
         break;
 
     case 0x389:
-        (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_child, m_id, "s",
-                              cursor.words[0], (char *)&cursor.words[1]);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_child, m_id, "s", cursor.words[0], (char *)&cursor.words[1]);
         break;
 
     case 0x388:
@@ -282,8 +281,7 @@ dword WS_PROGRESS::ProcessMessage(MESSAGE * message)
         memset(text, 0, 0x104);
         memcpy(text, cursor.text, len);
 
-        (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_child, m_id, "s",
-                              strlen(text) + 1, text);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_child, m_id, "s", strlen(text) + 1, text);
 
         m_flags |= 4;
         break;

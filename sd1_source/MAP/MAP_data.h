@@ -469,7 +469,7 @@ extern char aDDD_8[9];
 extern char aS_19[3];
 extern char aS_20[3];
 extern char aDDDDDDDD[24];
-extern char *g_monthNames[12];
+extern char * g_monthNames[12];
 extern char aJanuary[8];
 extern char aFebruary[9];
 extern char aMarch[6];

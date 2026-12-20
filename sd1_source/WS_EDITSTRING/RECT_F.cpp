@@ -8,8 +8,7 @@
 // bottom, with the same inclusive comparisons the other WS controls use.
 dword RECT_F::IsInside(long x, long y)
 {
-    if ((float)x < left || (float)x > right || (float)y < top ||
-        (float)y > bottom)
+    if ((float)x < left || (float)x > right || (float)y < top || (float)y > bottom)
         return 0;
 
     return 1;

@@ -49,8 +49,7 @@ void PLANE_IDF::Close()
 
 dword PLANE_IDF::Open(const char * fileName)
 {
-    m_fileHandle = CreateFileA(fileName, GENERIC_READ, FILE_SHARE_READ, 0,
-                               OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
+    m_fileHandle = CreateFileA(fileName, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
     if (m_fileHandle == INVALID_HANDLE_VALUE)
         return 0;
     if (!m_fileHandle)
@@ -110,8 +109,7 @@ dword PLANE_IDF::LoadGroup(int index)
             if (m_cacheKeys[c] == (dword)index)
             {
                 m_recordCount = m_cacheSlots[c].m_count;
-                memcpy(m_records, m_cacheSlots[c].m_records,
-                       132 * m_recordCount);
+                memcpy(m_records, m_cacheSlots[c].m_records, 132 * m_recordCount);
                 return 1;
             }
         }
@@ -128,8 +126,7 @@ dword PLANE_IDF::LoadGroup(int index)
     if (m_cacheEnabled)
     {
         m_cacheSlots[m_cacheCursor].m_count = m_recordCount;
-        memcpy(m_cacheSlots[m_cacheCursor].m_records, m_records,
-               132 * m_recordCount);
+        memcpy(m_cacheSlots[m_cacheCursor].m_records, m_records, 132 * m_recordCount);
         m_cacheKeys[m_cacheCursor] = (dword)index;
         if (m_cacheCount < 32)
             ++m_cacheCount;
@@ -181,20 +178,10 @@ char * PLANE_IDF::GetValue(int index, const char * key)
     return 0;
 }
 
-
 // Early module data block: the eight fleet task-name string buffers that
 // precede the string literals of the main translation unit in .data.
-char g_taskNames[8][32] =
-{
-    "Run Away",
-    "Group",
-    "Follow",
-    "WayPoints",
-    "Goto Point",
-    "Attack",
-    "Select Target",
-    "Defend"
-};
+char g_taskNames[8][32] = { "Run Away",   "Group",  "Follow",        "WayPoints",
+                            "Goto Point", "Attack", "Select Target", "Defend" };
 
 int PLANE_SHIP::GetSlot(int index)
 {

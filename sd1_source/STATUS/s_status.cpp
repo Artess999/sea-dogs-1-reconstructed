@@ -196,8 +196,7 @@ dword STATUS::Realize(dword delta)
     {
         if (!g_player)
         {
-            g_player = (STATUS_PLAYER *)g_dispatch->table->event(
-                g_dispatch, 0xBC5, 5, 0, 0);
+            g_player = (STATUS_PLAYER *)g_dispatch->table->event(g_dispatch, 0xBC5, 5, 0, 0);
             if (!g_player)
                 return 0;
 
@@ -248,9 +247,7 @@ dword STATUS::Realize(dword delta)
                         entry->m_day = day;
                     }
                     int months = month - entry->m_month;
-                    int days = months * 31 +
-                        (year - entry->m_year) * 367 -
-                        entry->m_day + day;
+                    int days = months * 31 + (year - entry->m_year) * 367 - entry->m_day + day;
                     GAME_ISLAND_DATA * island = &g_data->m_islands[islandIndex];
                     for (int d = 0; d < days; ++d)
                     {
@@ -348,8 +345,7 @@ dword STATUS::f4(dword, dword viewport)
         if (g_api->v73(viewport))
             return 0;
         g_ui.Realize();
-        g_api2d->v05(0, 0xFFFFFFFE, (dword)g_field25BD4, &g_screenRect,
-                     &g_screenRect, 0);
+        g_api2d->v05(0, 0xFFFFFFFE, (dword)g_field25BD4, &g_screenRect, &g_screenRect, 0);
         return 1;
     }
     catch (int e)

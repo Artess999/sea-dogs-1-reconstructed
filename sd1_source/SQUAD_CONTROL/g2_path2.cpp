@@ -22,8 +22,7 @@ const char * SQC_PATH::ResolveIni(char * source)
             ReadIni(AppName, key, returned);
             strcat(destination, returned);
             marker = SQC_FindChar(p, "#");
-        }
-        while (marker);
+        } while (marker);
         if (p)
             strcat(destination, p);
         result = (const char *)(strlen(destination) + 1);

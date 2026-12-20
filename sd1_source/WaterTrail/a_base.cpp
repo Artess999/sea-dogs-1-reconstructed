@@ -18,8 +18,7 @@ dword WATER_TRAIL_BASE::Init(void * api)
     return 1;
 }
 
-dword WATER_TRAIL_BASE::Set6(float v0, float v1, float v2, float v3,
-                             float v4, float v5)
+dword WATER_TRAIL_BASE::Set6(float v0, float v1, float v2, float v3, float v4, float v5)
 {
     m_value[0] = v0;
     m_value[1] = v1;
@@ -63,14 +62,14 @@ extern TRAIL_CLIP_VERTEX g_polyBufferB[16];
 int g_frothTexture = -1;
 char g_frothTextureName[] = "froth.tf";
 int g_trailTexture = -1;
-TRAIL_CLIP_VERTEX *g_polyCur = g_polyBufferA;
-TRAIL_CLIP_VERTEX *g_polyOut = g_polyBufferB;
+TRAIL_CLIP_VERTEX * g_polyCur = g_polyBufferA;
+TRAIL_CLIP_VERTEX * g_polyOut = g_polyBufferB;
 char g_trailTextureName[] = "trail.tf";
 char g_coordinatorType[] = "coordinator";
 char g_coordinatorClass[] = "coordinator";
 char g_seaName[] = "sea";
 
-TRAIL_SEA *g_sea;
+TRAIL_SEA * g_sea;
 dword g_bb24;
 TRAIL_LINE g_lineB;
 dword g_polyCount;
@@ -92,7 +91,7 @@ float g_centerZ;
 TRAIL_LINE g_lineA;
 dword g_57C7C;
 TRAIL_RENDER_DESC g_renderDesc;
-TRAIL_SEA *g_seaObject;
-float *g_colorPtr;
+TRAIL_SEA * g_seaObject;
+float * g_colorPtr;
 byte g_dead_57CE8[0x204];
 byte g_dropCandidate;

@@ -22,34 +22,32 @@ static inline VEC3_UNION MakeVec3(float x, float y, float z)
     return v;
 }
 
-static inline VEC3_UNION operator + (const VEC3_UNION & a,
-                                    const VEC3_UNION & b)
+static inline VEC3_UNION operator+(const VEC3_UNION & a, const VEC3_UNION & b)
 {
     return MakeVec3(a.x + b.x, a.y + b.y, a.z + b.z);
 }
 
-static inline VEC3_UNION operator - (const VEC3_UNION & a,
-                                    const VEC3_UNION & b)
+static inline VEC3_UNION operator-(const VEC3_UNION & a, const VEC3_UNION & b)
 {
     return MakeVec3(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
-static inline VEC3_UNION operator - (const VEC3_UNION & a)
+static inline VEC3_UNION operator-(const VEC3_UNION & a)
 {
     return MakeVec3(-a.x, -a.y, -a.z);
 }
 
-static inline VEC3_UNION operator * (const VEC3_UNION & a, float s)
+static inline VEC3_UNION operator*(const VEC3_UNION & a, float s)
 {
     return MakeVec3(a.x * s, a.y * s, a.z * s);
 }
 
-static inline VEC3_UNION operator * (float s, const VEC3_UNION & a)
+static inline VEC3_UNION operator*(float s, const VEC3_UNION & a)
 {
     return MakeVec3(s * a.x, s * a.y, s * a.z);
 }
 
-static inline VEC3_UNION operator / (const VEC3_UNION & a, float s)
+static inline VEC3_UNION operator/(const VEC3_UNION & a, float s)
 {
     return MakeVec3(a.x / s, a.y / s, a.z / s);
 }
@@ -61,22 +59,20 @@ static inline float Dot(const VEC3_UNION & a, const VEC3_UNION & b)
 
 static inline VEC3_UNION Cross(const VEC3_UNION & a, const VEC3_UNION & b)
 {
-    return MakeVec3(a.y * b.z - a.z * b.y,
-                    a.z * b.x - a.x * b.z,
-                    a.x * b.y - a.y * b.x);
+    return MakeVec3(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
 }
 
 struct FALL_MESSAGE_0E
 {
-    MESSAGE_HEAD head;      // +0x00 .. +0x0F
-    dword flags;            // +0x10
-    float v1x;              // +0x14
-    float v1y;              // +0x18
-    float v1z;              // +0x1C
-    float v2x;              // +0x20
-    float v2y;              // +0x24
-    float v2z;              // +0x28
-    float param;            // +0x2C
+    MESSAGE_HEAD head; // +0x00 .. +0x0F
+    dword flags;       // +0x10
+    float v1x;         // +0x14
+    float v1y;         // +0x18
+    float v1z;         // +0x1C
+    float v2x;         // +0x20
+    float v2y;         // +0x24
+    float v2z;         // +0x28
+    float param;       // +0x2C
 };
 
 __declspec(dllexport) Entity * CreateEntity(char * name)
@@ -199,23 +195,14 @@ dword FALL::Realize(dword delta)
                     pt.y = (float)k * m_120 * 0.6666667f - m_120;
 
                     VEC3_UNION own;
-                    own.x = pt.x * m_matrix[0] + pt.y * m_matrix[4] +
-                            pt.z * m_matrix[8] + m_matrix[12];
-                    own.y = pt.y * m_matrix[5] + pt.z * m_matrix[9] +
-                            pt.x * m_matrix[1] + m_matrix[13];
-                    own.z = pt.x * m_matrix[2] + pt.y * m_matrix[6] +
-                            pt.z * m_matrix[10] + m_matrix[14];
+                    own.x = pt.x * m_matrix[0] + pt.y * m_matrix[4] + pt.z * m_matrix[8] + m_matrix[12];
+                    own.y = pt.y * m_matrix[5] + pt.z * m_matrix[9] + pt.x * m_matrix[1] + m_matrix[13];
+                    own.z = pt.x * m_matrix[2] + pt.y * m_matrix[6] + pt.z * m_matrix[10] + m_matrix[14];
 
                     VEC3_UNION other;
-                    other.x = pt.y * obj->matrix[4] +
-                              pt.z * obj->matrix[8] +
-                              pt.x * obj->matrix[0] + obj->matrix[12];
-                    other.y = pt.x * obj->matrix[1] +
-                              pt.y * obj->matrix[5] +
-                              pt.z * obj->matrix[9] + obj->matrix[13];
-                    other.z = pt.y * obj->matrix[6] +
-                              pt.z * obj->matrix[10] +
-                              pt.x * obj->matrix[2] + obj->matrix[14];
+                    other.x = pt.y * obj->matrix[4] + pt.z * obj->matrix[8] + pt.x * obj->matrix[0] + obj->matrix[12];
+                    other.y = pt.x * obj->matrix[1] + pt.y * obj->matrix[5] + pt.z * obj->matrix[9] + obj->matrix[13];
+                    other.z = pt.y * obj->matrix[6] + pt.z * obj->matrix[10] + pt.x * obj->matrix[2] + obj->matrix[14];
 
                     float v29;
                     if (own.y - sea->GetHeight(own.x, own.z) >= 0.0f)
@@ -230,9 +217,7 @@ dword FALL::Realize(dword delta)
                         v29 = v27 - v28.y;
                         accel.z = accel.z - v28.z;
 
-                        float length = (float)sqrt(m_11C * m_11C +
-                                                   m_120 * m_120 +
-                                                   m_124 * m_124);
+                        float length = (float)sqrt(m_11C * m_11C + m_120 * m_120 + m_124 * m_124);
                         VEC3_UNION axis;
                         axis.x = m_matrix[1] / m_15C;
                         axis.y = m_matrix[5] / m_15C;
@@ -241,30 +226,18 @@ dword FALL::Realize(dword delta)
 
                         VEC3_UNION diff = other - own;
                         VEC3_UNION local;
-                        local.x = diff.y * m_matrix[1] +
-                                  diff.z * m_matrix[2] +
-                                  diff.x * m_matrix[0];
-                        local.y = diff.x * m_matrix[4] +
-                                  diff.y * m_matrix[5] +
-                                  diff.z * m_matrix[6];
-                        local.z = diff.x * m_matrix[8] +
-                                  diff.y * m_matrix[9] +
-                                  diff.z * m_matrix[10];
-                        torque = torque + Cross(pt, local) * 30.0f /
-                                          (m_11C * m_11C +
-                                           m_120 * m_120 +
-                                           m_124 * m_124);
+                        local.x = diff.y * m_matrix[1] + diff.z * m_matrix[2] + diff.x * m_matrix[0];
+                        local.y = diff.x * m_matrix[4] + diff.y * m_matrix[5] + diff.z * m_matrix[6];
+                        local.z = diff.x * m_matrix[8] + diff.y * m_matrix[9] + diff.z * m_matrix[10];
+                        torque = torque + Cross(pt, local) * 30.0f / (m_11C * m_11C + m_120 * m_120 + m_124 * m_124);
                         torque = torque - m_vec2 * 5.0f;
                     }
 
                     accel.y = v29 - 1.0f;
 
-                    VEC3_UNION axis2 = MakeVec3(m_matrix[1], m_matrix[5],
-                                               m_matrix[9]);
-                    torque = torque + Cross(pt, -axis2) * 10.0f /
-                                      (float)sqrt(m_11C * m_11C +
-                                                  m_120 * m_120 +
-                                                  m_124 * m_124);
+                    VEC3_UNION axis2 = MakeVec3(m_matrix[1], m_matrix[5], m_matrix[9]);
+                    torque =
+                        torque + Cross(pt, -axis2) * 10.0f / (float)sqrt(m_11C * m_11C + m_120 * m_120 + m_124 * m_124);
                 }
             }
         }
@@ -294,13 +267,11 @@ dword FALL::Realize(dword delta)
         targets[n] = -1;
 
         VEC3_UNION scanVel = m_values.vel;
-        VEC3_UNION scanExtent = MakeVec3(m_11C * 8.0f, m_120 * 8.0f,
-                                        m_124 * 8.0f);
+        VEC3_UNION scanExtent = MakeVec3(m_11C * 8.0f, m_120 * 8.0f, m_124 * 8.0f);
 
         dword scanResult = 0;
         obj->flags = obj->flags & ~8;
-        if (m_service->s31(&pos, &scanVel, &scanExtent, &scanResult, 4,
-                           (dword *)targets))
+        if (m_service->s31(&pos, &scanVel, &scanExtent, &scanResult, 4, (dword *)targets))
         {
             VEC3_UNION hitPos = pos;
             float bestFrac = 1.0f;
@@ -314,9 +285,7 @@ dword FALL::Realize(dword delta)
             {
                 FALL_POINT * points = 0;
                 void * otherInfo = 0;
-                FALL_GROUP * group =
-                    (FALL_GROUP *)m_service->s21(&points, &otherInfo,
-                                                  handle, gi);
+                FALL_GROUP * group = (FALL_GROUP *)m_service->s21(&points, &otherInfo, handle, gi);
                 int count = group->count;
 
                 for (int pi = 0; pi < count; ++pi)
@@ -324,35 +293,24 @@ dword FALL::Realize(dword delta)
                     FALL_POINT * pt = points + pi;
 
                     VEC3_UNION other;
-                    other.x = pt->z * obj->matrix[8] +
-                              pt->y * obj->matrix[4] +
-                              pt->x * obj->matrix[0] + obj->matrix[12];
-                    other.y = pt->z * obj->matrix[9] +
-                              pt->y * obj->matrix[5] +
-                              pt->x * obj->matrix[1] + obj->matrix[13];
-                    other.z = pt->z * obj->matrix[10] +
-                              pt->y * obj->matrix[6] +
-                              pt->x * obj->matrix[2] + obj->matrix[14];
+                    other.x =
+                        pt->z * obj->matrix[8] + pt->y * obj->matrix[4] + pt->x * obj->matrix[0] + obj->matrix[12];
+                    other.y =
+                        pt->z * obj->matrix[9] + pt->y * obj->matrix[5] + pt->x * obj->matrix[1] + obj->matrix[13];
+                    other.z =
+                        pt->z * obj->matrix[10] + pt->y * obj->matrix[6] + pt->x * obj->matrix[2] + obj->matrix[14];
 
                     VEC3_UNION own;
-                    own.x = pt->z * m_matrix[8] +
-                            pt->y * m_matrix[4] +
-                            pt->x * m_matrix[0] + m_matrix[12];
-                    own.y = pt->z * m_matrix[9] +
-                            pt->y * m_matrix[5] +
-                            pt->x * m_matrix[1] + m_matrix[13];
-                    own.z = pt->z * m_matrix[10] +
-                            pt->y * m_matrix[6] +
-                            pt->x * m_matrix[2] + m_matrix[14];
+                    own.x = pt->z * m_matrix[8] + pt->y * m_matrix[4] + pt->x * m_matrix[0] + m_matrix[12];
+                    own.y = pt->z * m_matrix[9] + pt->y * m_matrix[5] + pt->x * m_matrix[1] + m_matrix[13];
+                    own.z = pt->z * m_matrix[10] + pt->y * m_matrix[6] + pt->x * m_matrix[2] + m_matrix[14];
 
                     VEC3_UNION hitPoint;
                     VEC3_UNION normal;
                     dword hitFlag;
                     dword hitParam;
 
-                    float frac = m_service->s32(other.f, own.f, &hitPoint,
-                                                &hitFlag, &hitParam,
-                                                normal.f, 0, targets);
+                    float frac = m_service->s32(other.f, own.f, &hitPoint, &hitFlag, &hitParam, normal.f, 0, targets);
 
                     if (frac <= bestFrac)
                     {
@@ -361,38 +319,24 @@ dword FALL::Realize(dword delta)
                         hitPos = pos + (other - own) * k;
 
                         VEC3_UNION v = m_vec1;
-                        float dot = normal.x * v.x + v.y * normal.y +
-                                    v.z * normal.z;
+                        float dot = normal.x * v.x + v.y * normal.y + v.z * normal.z;
                         VEC3_UNION refl = v - normal * (dot + dot);
-                        float lenV = (float)sqrt(v.x * v.x + v.z * v.z +
-                                                 v.y * v.y);
-                        float lenR = (float)sqrt(refl.x * refl.x +
-                                                 refl.z * refl.z +
-                                                 refl.y * refl.y);
+                        float lenV = (float)sqrt(v.x * v.x + v.z * v.z + v.y * v.y);
+                        float lenR = (float)sqrt(refl.x * refl.x + refl.z * refl.z + refl.y * refl.y);
                         float vnx = v.x / lenV;
                         float vny = v.y / lenV;
                         float rnx = refl.x / lenR;
                         float rny = refl.y / lenR;
-                        float scale = (rnx * vnx +
-                                       refl.z / lenR * (v.z / lenV) +
-                                       rny * vny + 1.0f) * 0.5f;
+                        float scale = (rnx * vnx + refl.z / lenR * (v.z / lenV) + rny * vny + 1.0f) * 0.5f;
                         vec1 = refl * scale;
 
                         VEC3_UNION ptVec = MakeVec3(pt->x, pt->y, pt->z);
                         VEC3_UNION impulse = hitPos - pos;
                         VEC3_UNION local;
-                        local.x = impulse.y * m_matrix[1] +
-                                  impulse.z * m_matrix[2] +
-                                  impulse.x * m_matrix[0];
-                        local.y = impulse.x * m_matrix[4] +
-                                  impulse.y * m_matrix[5] +
-                                  impulse.z * m_matrix[6];
-                        local.z = impulse.x * m_matrix[8] +
-                                  impulse.y * m_matrix[9] +
-                                  impulse.z * m_matrix[10];
-                        float lenS = (float)sqrt(m_11C * m_11C +
-                                                 m_120 * m_120 +
-                                                 m_124 * m_124);
+                        local.x = impulse.y * m_matrix[1] + impulse.z * m_matrix[2] + impulse.x * m_matrix[0];
+                        local.y = impulse.x * m_matrix[4] + impulse.y * m_matrix[5] + impulse.z * m_matrix[6];
+                        local.z = impulse.x * m_matrix[8] + impulse.y * m_matrix[9] + impulse.z * m_matrix[10];
+                        float lenS = (float)sqrt(m_11C * m_11C + m_120 * m_120 + m_124 * m_124);
                         vec2 = Cross(ptVec, local) * 30.0f / lenS;
                     }
                 }
@@ -414,12 +358,10 @@ dword FALL::Realize(dword delta)
         {
             dword id = ids[i];
             FALL_OBJECT * otherObj = (FALL_OBJECT *)m_api->v40(id);
-            (VAPI_EVENT_OF(m_api))(m_api, 0x10005, alphaId, 0, g_l,
-                                   otherObj->m_10);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x10005, alphaId, 0, g_l, otherObj->m_10);
             m_api->v37(id);
         }
         (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, (word)m_04, 0);
     }
     return 1;
 }
-

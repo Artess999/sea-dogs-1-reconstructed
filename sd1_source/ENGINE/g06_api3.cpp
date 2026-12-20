@@ -21,8 +21,7 @@ void ENGINE_CORE_API::Call40B820(dword a)
 
 long ENGINE_CORE_API::Call40B850(dword a, dword b, dword c, dword d)
 {
-    return (long)lpContext->GetTextureInfo(
-        (int)a, (dword *)b, (dword *)c, (dword *)d);
+    return (long)lpContext->GetTextureInfo((int)a, (dword *)b, (dword *)c, (dword *)d);
 }
 
 void ENGINE_CORE_API::Call40B8A0(dword a)
@@ -52,30 +51,25 @@ long ENGINE_CORE_API::Call426220(dword a)
     return (long)lpContext->GetTextureDesc((int)a);
 }
 
-void ENGINE_CORE_API::RenderState8(dword, dword, dword, dword,
-                                   dword, dword, dword, dword)
+void ENGINE_CORE_API::RenderState8(dword, dword, dword, dword, dword, dword, dword, dword)
 {
 }
 
 void ENGINE_CORE_API::DrawSprite3D(dword a, dword b, dword c)
 {
-    ViewAs<ENGINE_G12_RENDERER>(lpContext)->DrawClippedPolygon(
-        (int)a, (const ENGINE_G12_VERTEX *)b, (int)c);
+    ViewAs<ENGINE_G12_RENDERER>(lpContext)->DrawClippedPolygon((int)a, (const ENGINE_G12_VERTEX *)b, (int)c);
 }
 
-void ENGINE_CORE_API::DrawGeneral9(float a0, dword a1, float a2, float a3,
-                                   dword a4, float a5, dword a6, dword a7,
+void ENGINE_CORE_API::DrawGeneral9(float a0, dword a1, float a2, float a3, dword a4, float a5, dword a6, dword a7,
                                    dword a8)
 {
-    ViewAs<ENGINE_G12_RENDERER>(lpContext)->DrawGridSprite(
-        a0, reinterpret_cast<float&>(a1), a2, a3, (int)a4, a5,
-        (int)a6, (int)a7, (int)a8);
+    ViewAs<ENGINE_G12_RENDERER>(lpContext)->DrawGridSprite(a0, reinterpret_cast<float &>(a1), a2, a3, (int)a4, a5,
+                                                           (int)a6, (int)a7, (int)a8);
 }
 
 void ENGINE_CORE_API::Call41D160(dword a, dword b)
 {
-    ViewAs<ENGINE_G12_RENDERER>(lpContext)->DrawProjectedTriangles(
-        (const ENGINE_G12_VERTEX *)a, (int)b);
+    ViewAs<ENGINE_G12_RENDERER>(lpContext)->DrawProjectedTriangles((const ENGINE_G12_VERTEX *)a, (int)b);
 }
 
 void ENGINE_CORE_API::Call41D5A0(dword a)
@@ -100,8 +94,7 @@ dword ENGINE_CORE_API::CacheCall16(dword a)
 
 float ENGINE_CORE_API::CacheCall17(dword a, float)
 {
-    return ViewAs<G04_CACHE>(&g_geometryCache)->GetInstanceDistance(
-        (int)m_nLayerIndex, (int)a);
+    return ViewAs<G04_CACHE>(&g_geometryCache)->GetInstanceDistance((int)m_nLayerIndex, (int)a);
 }
 
 long ENGINE_CORE_API::Check18(dword, dword, dword)
@@ -111,7 +104,7 @@ long ENGINE_CORE_API::Check18(dword, dword, dword)
 
 float ENGINE_CORE_API::CacheCall19(float a, float b, float c)
 {
-    int index = reinterpret_cast<int&>(a);
+    int index = reinterpret_cast<int &>(a);
     float * outA = reinterpret_cast<float *&>(b);
     float * outB = reinterpret_cast<float *&>(c);
     return ViewAs<G04_CACHE>(&g_geometryCache)->GetBounds(index, outA, outB);
@@ -124,20 +117,17 @@ long ENGINE_CORE_API::CacheCall20(dword a)
 
 long ENGINE_CORE_API::CacheCall21(dword a, dword b, dword c, dword d)
 {
-    return (long)ViewAs<G04_CACHE>(&g_geometryCache)->GetTrack(
-        (void **)a, (void **)b, (int)c, (int)d);
+    return (long)ViewAs<G04_CACHE>(&g_geometryCache)->GetTrack((void **)a, (void **)b, (int)c, (int)d);
 }
 
 float ENGINE_CORE_API::CacheCall22(float a)
 {
-    return ViewAs<G04_CACHE>(&g_geometryCache)->GetAnimTime(
-        reinterpret_cast<int&>(a));
+    return ViewAs<G04_CACHE>(&g_geometryCache)->GetAnimTime(reinterpret_cast<int &>(a));
 }
 
 float ENGINE_CORE_API::CacheCall23(dword a, float b)
 {
-    return (float)ViewAs<G04_CACHE>(&g_geometryCache)->ComputeAnimation(
-        (int)a, b);
+    return (float)ViewAs<G04_CACHE>(&g_geometryCache)->ComputeAnimation((int)a, b);
 }
 
 long ENGINE_CORE_API::CacheCall24(dword a)
@@ -162,8 +152,7 @@ void ENGINE_CORE_API::Call40C030(dword a, dword b)
 
 long ENGINE_CORE_API::Call40C050(dword a, dword b)
 {
-    return (long)lpContext->GetRenderState(
-        (int)a, (dword *)b);
+    return (long)lpContext->GetRenderState((int)a, (dword *)b);
 }
 
 void * ENGINE_CORE_API::GetLayerData29()
@@ -180,46 +169,37 @@ void ENGINE_CORE_API::ReleaseModels30()
     ViewAddress<ENGINE_LIGHT_CACHE>(g_77DD20)->ResetLayer((int)m_nLayerId);
 }
 
-long ENGINE_CORE_API::CacheCall31(dword a, dword b, dword c, dword d,
-                                  dword e, dword f)
+long ENGINE_CORE_API::CacheCall31(dword a, dword b, dword c, dword d, dword e, dword f)
 {
-    return (long)ViewAs<CollisionWorld>(&g_geometryCache)->Query(
-        (int)m_nLayerId, (float *)a, (float *)b, (float *)c,
-        (int *)d, (int)e, (int *)f);
+    return (long)ViewAs<CollisionWorld>(&g_geometryCache)
+        ->Query((int)m_nLayerId, (float *)a, (float *)b, (float *)c, (int *)d, (int)e, (int *)f);
 }
 
-float ENGINE_CORE_API::CacheCall32(dword a, dword b, dword c, dword d,
-                                   dword e, dword f, dword g, dword h)
+float ENGINE_CORE_API::CacheCall32(dword a, dword b, dword c, dword d, dword e, dword f, dword g, dword h)
 {
-    return (float)ViewAs<EngineGeometry>(&g_geometryCache)->TraceModel(
-        (int)m_nLayerId, (const float *)a, (const float *)b,
-        (dword *)c, (dword *)d, (dword *)e, (float *)f,
-        (char)g, (const dword *)h);
+    return (float)ViewAs<EngineGeometry>(&g_geometryCache)
+        ->TraceModel((int)m_nLayerId, (const float *)a, (const float *)b, (dword *)c, (dword *)d, (dword *)e,
+                     (float *)f, (char)g, (const dword *)h);
 }
 
 void ENGINE_CORE_API::Call40C070(dword, dword b, dword c)
 {
-    lpContext->ProjectToScreen(
-        (const float *)b, (float *)c);
+    lpContext->ProjectToScreen((const float *)b, (float *)c);
 }
 
 void ENGINE_CORE_API::Call40C110(dword, dword b, dword c)
 {
-    lpContext->UnprojectFromScreen(
-        (const float *)b, (float *)c);
+    lpContext->UnprojectFromScreen((const float *)b, (float *)c);
 }
 
 void ENGINE_CORE_API::Call41DF50(dword a)
 {
-    ViewAs<ENGINE_G12_RENDERER>(lpContext)->ApplyTransform(
-        (const ENGINE_G12_MATRIX4 *)a);
+    ViewAs<ENGINE_G12_RENDERER>(lpContext)->ApplyTransform((const ENGINE_G12_MATRIX4 *)a);
 }
 
-void ENGINE_CORE_API::TransformVector2(const ENGINE_FLOAT3 * a,
-                                       const ENGINE_FLOAT3 * b)
+void ENGINE_CORE_API::TransformVector2(const ENGINE_FLOAT3 * a, const ENGINE_FLOAT3 * b)
 {
-    ViewAs<ENGINE_G12_RENDERER>(lpContext)->UpdateCamera(
-        a->x, a->y, a->z, b->x, b->y, b->z);
+    ViewAs<ENGINE_G12_RENDERER>(lpContext)->UpdateCamera(a->x, a->y, a->z, b->x, b->y, b->z);
 }
 
 void ENGINE_CORE_API::LayerCall37(dword a)
@@ -230,8 +210,7 @@ void ENGINE_CORE_API::LayerCall37(dword a)
 
 long ENGINE_CORE_API::ModelCall38()
 {
-    return (long)ViewAddress<ENGINE_LIGHT_CACHE>(g_77DD20)->AddLight(
-        (int)m_nLayerId, 0);
+    return (long)ViewAddress<ENGINE_LIGHT_CACHE>(g_77DD20)->AddLight((int)m_nLayerId, 0);
 }
 
 void ENGINE_CORE_API::ModelCall39(dword a)
@@ -241,8 +220,7 @@ void ENGINE_CORE_API::ModelCall39(dword a)
 
 long ENGINE_CORE_API::ModelCall40(dword a)
 {
-    return (long)ViewAddress<ENGINE_LIGHT_CACHE>(g_77DD20)->GetLight(
-        (int)m_nLayerId, (int)a);
+    return (long)ViewAddress<ENGINE_LIGHT_CACHE>(g_77DD20)->GetLight((int)m_nLayerId, (int)a);
 }
 
 void ENGINE_CORE_API::ModelCall41(dword a, dword, dword)
@@ -252,26 +230,20 @@ void ENGINE_CORE_API::ModelCall41(dword a, dword, dword)
         return;
     LAYER * layer = g_server.m_layerPtrs[result];
     ENGINE_ENTITY * v = layer->GetEntity((int)a);
-    ViewAddress<ENGINE_LIGHT_CACHE>(g_77DD20)->RealizeNode(
-        ViewAs<G10_LAYER_NODE>(v), 0, (int)m_nLayerId);
+    ViewAddress<ENGINE_LIGHT_CACHE>(g_77DD20)->RealizeNode(ViewAs<G10_LAYER_NODE>(v), 0, (int)m_nLayerId);
 }
 
 bool ENGINE_CORE_API::Call40C2A0(dword a, dword b, dword c)
 {
-    return lpContext->SetGlobalParam(
-        (int)a, (dword)b, reinterpret_cast<float&>(c));
+    return lpContext->SetGlobalParam((int)a, (dword)b, reinterpret_cast<float &>(c));
 }
 
 void ENGINE_CORE_API::Call40C2C0(dword a, dword b, dword c)
 {
-    lpContext->SetTextureStageState(
-        (dword)a, (dword)b, (dword)c);
+    lpContext->SetTextureStageState((dword)a, (dword)b, (dword)c);
 }
 
-void ENGINE_CORE_API::Call40C2F0(dword a, dword b, dword c, dword d,
-                                 dword e, dword f)
+void ENGINE_CORE_API::Call40C2F0(dword a, dword b, dword c, dword d, dword e, dword f)
 {
-    lpContext->DrawSpriteQuads(
-        (int)a, (int)b, (int)c, (int)d, (int)e,
-        ViewAddress<ENGINE_SPRITE_INSTANCE>(f));
+    lpContext->DrawSpriteQuads((int)a, (int)b, (int)c, (int)d, (int)e, ViewAddress<ENGINE_SPRITE_INSTANCE>(f));
 }

@@ -4,8 +4,7 @@
 #include <string.h>
 #include "Boarding.h"
 
-CBOARDING_FIGHTER::CBOARDING_FIGHTER(CBOARDING_HOOK * hook, PLAYER * player,
-                                     CBOARDING_HUD * hud)
+CBOARDING_FIGHTER::CBOARDING_FIGHTER(CBOARDING_HOOK * hook, PLAYER * player, CBOARDING_HUD * hud)
     : CBOARDING_ACTOR(hook, player, hud)
 {
     float v25 = (float)player->GetStat(6) * 0.111111112f;
@@ -17,24 +16,20 @@ CBOARDING_FIGHTER::CBOARDING_FIGHTER(CBOARDING_HOOK * hook, PLAYER * player,
         m_w1[i] = (float)rand() * 0.000015259255f + 0.5f;
 
     float v23 = v25 * 0.2f;
-    float v7 = (float)rand() * ((v23 + 0.1f) * 0.000030518509f) +
-               v25 * 0.300000012f + 0.150000006f;
+    float v7 = (float)rand() * ((v23 + 0.1f) * 0.000030518509f) + v25 * 0.300000012f + 0.150000006f;
     m_84 = v7;
     if (v7 > 1.0f)
         m_84 = 1.0f;
     m_84 = 1.0f - m_84;
 
     float v24 = v25 * 0.1f;
-    float v8 = (float)rand() * ((v24 + 0.0500000007f) * 0.000030518509f) +
-               v23 + 0.0299999993f;
+    float v8 = (float)rand() * ((v24 + 0.0500000007f) * 0.000030518509f) + v23 + 0.0299999993f;
     m_88 = v8;
     if (v8 > 0.5f)
         m_88 = 0.5f;
     m_8C = ((float)rand() * 0.000012207404f + 0.5f) * m_88;
 
-    float v9 = (float)rand() *
-               (((v21 + 1.0f) * 0.0500000007f + v24) * 0.000030518509f) +
-               0.00999999978f;
+    float v9 = (float)rand() * (((v21 + 1.0f) * 0.0500000007f + v24) * 0.000030518509f) + 0.00999999978f;
     m_90 = v9;
     if (v9 > 0.300000012f)
         m_90 = 0.300000012f;
@@ -42,14 +37,12 @@ CBOARDING_FIGHTER::CBOARDING_FIGHTER(CBOARDING_HOOK * hook, PLAYER * player,
     for (int j = 0; j < 4; ++j)
         m_w2[j] = (float)rand() * 0.000015259255f + 0.5f;
 
-    float v12 = (float)rand() *
-                ((v25 + 1.0f) * 0.0299999993f * 0.000030518509f) +
-                v22 * 0.0500000007f + v25 * 0.119999997f + 0.730000019f;
+    float v12 = (float)rand() * ((v25 + 1.0f) * 0.0299999993f * 0.000030518509f) + v22 * 0.0500000007f +
+                v25 * 0.119999997f + 0.730000019f;
     m_A8 = v12;
     if (v12 > 1.0f)
         m_A8 = 1.0f;
-    float v13 = ((float)rand() * 0.00000915555302f + 0.600000024f) * m_A8 +
-                v24;
+    float v13 = ((float)rand() * 0.00000915555302f + 0.600000024f) * m_A8 + v24;
     m_AC = v13;
     float v26 = m_A8 - 0.0500000007f;
     if (v13 > v26)
@@ -161,9 +154,8 @@ void CBOARDING_FIGHTER::Update(float delta)
         CBOARDING_ACTOR * v4 = m_0C;
         if (v4)
         {
-            if ((v4->GetCurrentActionId() < 0x65 ||
-                 m_0C->GetCurrentActionId() > 0x6C) &&
-                GetCurrentActionId() < 0x65 && !m_5C)
+            if ((v4->GetCurrentActionId() < 0x65 || m_0C->GetCurrentActionId() > 0x6C) && GetCurrentActionId() < 0x65 &&
+                !m_5C)
             {
                 if (m_D0 <= 0.0f)
                 {
@@ -195,8 +187,7 @@ void CBOARDING_FIGHTER::Update(float delta)
                             float v11 = *v6;
                             if ((float)rand() * 0.000030518509f <= v11)
                             {
-                                if (m_94 ||
-                                    (float)rand() * 0.000030518509f > m_90)
+                                if (m_94 || (float)rand() * 0.000030518509f > m_90)
                                     ChooseAttack(v5);
                                 else
                                     ChooseSpecial(v5);

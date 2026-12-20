@@ -20,13 +20,7 @@ dword EXP_PIECE::Init(void * api)
     if (!m_service)
         return 0;
 
-    char names[5][256] = {
-        "particle0.clf",
-        "particle1.clf",
-        "particle2.clf",
-        "particle3.clf",
-        "particle4.clf"
-    };
+    char names[5][256] = { "particle0.clf", "particle1.clf", "particle2.clf", "particle3.clf", "particle4.clf" };
 
     m_flags = 0x12;
     m_vx = 0.0f;
@@ -78,9 +72,8 @@ dword EXP_PIECE::ProcessMessage(MESSAGE * message)
         if (rand() & 1)
         {
             m_fire = m_api->v35("fire", 40, 0);
-            (VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_fire, 0, "lfff", m_id,
-                                        (double)m_value[0], (double)m_value[0],
-                                        (double)m_value[0]);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_fire, 0, "lfff", m_id, (double)m_value[0], (double)m_value[0],
+                                   (double)m_value[0]);
 
             if (m_fire != -1)
             {
@@ -107,12 +100,19 @@ struct EXP_VEC
 {
     union
     {
-        struct { float x; float y; float z; };
+        struct
+        {
+            float x;
+            float y;
+            float z;
+        };
         float f[3];
         dword bits[3];
     };
 
-    EXP_VEC() {}
+    EXP_VEC()
+    {
+    }
     EXP_VEC(float _x, float _y, float _z)
     {
         x = _x;
@@ -121,17 +121,17 @@ struct EXP_VEC
     }
 };
 
-static inline EXP_VEC operator + (const EXP_VEC & a, const EXP_VEC & b)
+static inline EXP_VEC operator+(const EXP_VEC & a, const EXP_VEC & b)
 {
     return EXP_VEC(a.x + b.x, a.y + b.y, a.z + b.z);
 }
 
-static inline EXP_VEC operator - (const EXP_VEC & a, const EXP_VEC & b)
+static inline EXP_VEC operator-(const EXP_VEC & a, const EXP_VEC & b)
 {
     return EXP_VEC(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
-static inline EXP_VEC operator * (const EXP_VEC & a, float f)
+static inline EXP_VEC operator*(const EXP_VEC & a, float f)
 {
     return EXP_VEC(a.x * f, a.y * f, a.z * f);
 }
@@ -174,8 +174,7 @@ dword EXP_PIECE::Realize(dword delta)
 
     float probe;
     float out[6];
-    float frac = m_service->v32(oldPos.f, pos.f, &probe,
-                                &probe, &probe, out, 0x18, info);
+    float frac = m_service->v32(oldPos.f, pos.f, &probe, &probe, &probe, out, 0x18, info);
     float f = frac;
 
     if (frac <= 1.0f)
@@ -188,11 +187,9 @@ dword EXP_PIECE::Realize(dword delta)
 
         if (speed > 1.0f)
         {
-            dword handle = (VAPI_EVENT_RET_OF(m_api))(m_api, 0x0E, 0, 0,
-                                                       "lfff", (long)out[3],
-                                                       (double)(oldPos.x + (pos.x - oldPos.x) * f),
-                                                       (double)(oldPos.y + (pos.y - oldPos.y) * f),
-                                                       (double)(oldPos.z + (pos.z - oldPos.z) * f));
+            dword handle = (VAPI_EVENT_RET_OF(m_api))(
+                m_api, 0x0E, 0, 0, "lfff", (long)out[3], (double)(oldPos.x + (pos.x - oldPos.x) * f),
+                (double)(oldPos.y + (pos.y - oldPos.y) * f), (double)(oldPos.z + (pos.z - oldPos.z) * f));
             m_api->v34("fire", 40, handle);
         }
 
@@ -216,9 +213,7 @@ dword EXP_PIECE::Realize(dword delta)
     if (pos.y < 0.0f || m_timer < -1004000)
     {
         (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, (word)m_id, 0);
-        dword handle = (VAPI_EVENT_RET_OF(m_api))(m_api, 0x0E, 0, 0, "ff",
-                                                   (double)m_value[0],
-                                                   (double)m_value[2]);
+        dword handle = (VAPI_EVENT_RET_OF(m_api))(m_api, 0x0E, 0, 0, "ff", (double)m_value[0], (double)m_value[2]);
         m_api->v34("fountain", 40, handle);
     }
 
@@ -226,10 +221,8 @@ dword EXP_PIECE::Realize(dword delta)
     {
         if (m_fire != -1)
         {
-            (VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_fire, 0, "lfff", -1,
-                                        (double)m_value[0],
-                                        (double)m_value[1],
-                                        (double)m_value[2]);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_fire, 0, "lfff", -1, (double)m_value[0], (double)m_value[1],
+                                   (double)m_value[2]);
             m_fire = -1;
         }
     }

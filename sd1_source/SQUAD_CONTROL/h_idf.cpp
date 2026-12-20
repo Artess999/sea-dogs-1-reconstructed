@@ -18,8 +18,7 @@ SQC_IDF::SQC_IDF()
 
 BOOL SQC_IDF::Open(const char * filename)
 {
-    m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, 0,
-                          OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
+    m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
     if (m_hFile == INVALID_HANDLE_VALUE)
     {
         m_hFile = INVALID_HANDLE_VALUE;
@@ -134,8 +133,7 @@ int SQC_IDF::FindRecord(const char * name, const char * value)
         LoadRecord(rec);
         for (int i = 0; i < (int)m_fieldCount; ++i)
         {
-            if (_stricmp(name, m_fields[i].name) == 0 &&
-                _stricmp(value, m_fields[i].value) == 0)
+            if (_stricmp(name, m_fields[i].name) == 0 && _stricmp(value, m_fields[i].value) == 0)
             {
                 m_lastRecord = (dword)rec;
                 return rec;

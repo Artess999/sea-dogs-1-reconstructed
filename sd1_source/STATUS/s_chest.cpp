@@ -6,19 +6,19 @@
 #include "s_chest.h"
 
 // Module globals introduced by this translation unit.
-int g_chest_goodsWeight[128];       // 0x100240AC
-int g_chest_goodsType[128];         // 0x1002431C
-char g_chest_emptyString[4];        // 0x10025F08
-char g_chest_texturePrefix[4];      // 0x10025F0C
+int g_chest_goodsWeight[128];  // 0x100240AC
+int g_chest_goodsType[128];    // 0x1002431C
+char g_chest_emptyString[4];   // 0x10025F08
+char g_chest_texturePrefix[4]; // 0x10025F0C
 
 // ---------------------------------------------------------------------------
 // Shared edit-text layout callback (0x100068C0).
 // ---------------------------------------------------------------------------
-void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel)
+void __fastcall STATUS_EditTextCallback(CEdit * edit, UI_PANEL * panel)
 {
     char line[1024];
     char word[1024];
-    const char *wordStart[256];
+    const char * wordStart[256];
     size_t wordLength[256];
     int wordWidth[256];
 
@@ -38,13 +38,12 @@ void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel)
         if (lineIndex >= edit->m_lineCount)
             continue;
 
-        TEXT_LINE *ln = &edit->m_lines[lineIndex];
+        TEXT_LINE * ln = &edit->m_lines[lineIndex];
         strncpy(line, ln->start, ln->count);
         line[ln->count] = 0;
 
         int single = 0;
-        if (lineIndex < edit->m_lineCount - 1 &&
-            edit->m_lines[lineIndex + 1].count <= 1)
+        if (lineIndex < edit->m_lineCount - 1 && edit->m_lines[lineIndex + 1].count <= 1)
             single = 1;
         if (lineIndex == edit->m_lineCount - 1 || single)
         {
@@ -55,8 +54,7 @@ void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel)
                 strcpy(line, &line[1]);
             }
             int y = top + offset + lineHeight * (lineIndex - edit->m_topLine);
-            STATUS_DrawText(ArgList, edit->m_fontName, edit->m_fontSize,
-                            panel->m_surface8, edit->m_rect.left, y, 0, 1,
+            STATUS_DrawText(ArgList, edit->m_fontName, edit->m_fontSize, panel->m_surface8, edit->m_rect.left, y, 0, 1,
                             edit->m_color, aS_14, line);
         }
         else
@@ -65,21 +63,19 @@ void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel)
             float totalWidth = 0.0f;
             if (strlen(line))
             {
-                char *p = line;
-                char *scan = p;
+                char * p = line;
+                char * scan = p;
                 do
                 {
                     wordStart[wordCount] = p;
                     scan = p;
-                    char *w = word;
+                    char * w = word;
                     char ch;
                     do
                     {
                         ch = *scan++;
                         *w++ = ch;
-                    }
-                    while (ch != ' ' && ch != '\n' && ch != '\r' &&
-                           strlen(scan));
+                    } while (ch != ' ' && ch != '\n' && ch != '\r' && strlen(scan));
                     *w = 0;
 
                     p = scan;
@@ -92,21 +88,17 @@ void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel)
                     if (word[0])
                     {
                         wordLength[wordCount] = strlen(word);
-                        ArgList->MeasureFont(fontId, word,
-                                             &wordWidth[wordCount], 0);
+                        ArgList->MeasureFont(fontId, word, &wordWidth[wordCount], 0);
                         p = scan;
                         ++wordCount;
-                        totalWidth = (float)wordWidth[wordCount - 1] +
-                                     totalWidth;
+                        totalWidth = (float)wordWidth[wordCount - 1] + totalWidth;
                     }
-                }
-                while (strlen(scan));
+                } while (strlen(scan));
             }
 
             float spacing = 0.0f;
             if (wordCount > 1)
-                spacing = ((float)(edit->m_rect.right - edit->m_rect.left) -
-                           totalWidth - (float)wordCount) /
+                spacing = ((float)(edit->m_rect.right - edit->m_rect.left) - totalWidth - (float)wordCount) /
                           (float)(wordCount - 1);
 
             float pos = 0.0f;
@@ -115,12 +107,10 @@ void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel)
                 size_t len = wordLength[wi];
                 strncpy(word, wordStart[wi], len);
                 word[len] = 0;
-                int y = top + offset +
-                        lineHeight * (lineIndex - edit->m_topLine);
+                int y = top + offset + lineHeight * (lineIndex - edit->m_topLine);
                 int x = (int)((double)edit->m_rect.left + pos);
-                STATUS_DrawText(ArgList, edit->m_fontName, edit->m_fontSize,
-                                panel->m_surface8, x, y, 0, 1, edit->m_color,
-                                aS_17, word);
+                STATUS_DrawText(ArgList, edit->m_fontName, edit->m_fontSize, panel->m_surface8, x, y, 0, 1,
+                                edit->m_color, aS_17, word);
                 pos = (float)wordWidth[wi] + spacing + pos;
             }
         }
@@ -130,10 +120,9 @@ void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel)
 // ---------------------------------------------------------------------------
 // Shared scrollbar creation helper (0x10006C90).
 // ---------------------------------------------------------------------------
-CCustomControl * __fastcall STATUS_CreateScroll(
-    const char * app, const char * key, int surface,
-    STATUS_UI_WRAPPER * wrapper, int id, void * unusedRect, int callback,
-    void * user)
+CCustomControl * __fastcall STATUS_CreateScroll(const char * app, const char * key, int surface,
+                                                STATUS_UI_WRAPPER * wrapper, int id, void * unusedRect, int callback,
+                                                void * user)
 {
     int v10 = -1;
     int v11;
@@ -197,9 +186,7 @@ int __fastcall STATUS_CalcCargoWeight(STATUS_PLAYER * player)
     for (int i = 0; i < 128; ++i)
     {
         if (g_chest_goodsType[i] == 1)
-            total = (int)((double)g_chest_goodsWeight[i] *
-                          (double)player->m_goods[i] * g_flt005 +
-                          (double)total);
+            total = (int)((double)g_chest_goodsWeight[i] * (double)player->m_goods[i] * g_flt005 + (double)total);
         else
             total += player->m_goods[i] * g_chest_goodsWeight[i];
     }
@@ -253,8 +240,7 @@ dword CSChest::Init()
     try
     {
         m_wrapper = new STATUS_UI_WRAPPER(g_api, 0);
-        const char * background =
-            lpFileName->GetString(aSchest, aBackground_0);
+        const char * background = lpFileName->GetString(aSchest, aBackground_0);
         m_surface4 = LoadTextureName(background, ReturnedString);
         unk_18 = 0;
         unk_1C = 0;
@@ -266,73 +252,56 @@ dword CSChest::Init()
         g_api2d->v08(m_surface4);
         m_surface4 = workSurface;
 
-        STATUS_CreateText(aSchest_0, aTitle0_0, m_surface4,
-                          (STATUS_ITEM_DESC *)&m_titles[0]);
+        STATUS_CreateText(aSchest_0, aTitle0_0, m_surface4, (STATUS_ITEM_DESC *)&m_titles[0]);
         char buffer[256];
         for (int i = 1; i < 64; ++i)
         {
             sprintf(buffer, aTitleD_0, i);
-            if (!STATUS_CreateText(aSchest_1, buffer, m_surface4,
-                                   (STATUS_ITEM_DESC *)&m_titles[i]))
+            if (!STATUS_CreateText(aSchest_1, buffer, m_surface4, (STATUS_ITEM_DESC *)&m_titles[i]))
                 break;
         }
 
-        STATUS_CreateButton(aSstuff_10, aLbStuff_0, m_surface4, 1, 0, 15,
-                            (int)ButtonCallback, this,
+        STATUS_CreateButton(aSstuff_10, aLbStuff_0, m_surface4, 1, 0, 15, (int)ButtonCallback, this,
                             (STATUS_ITEM_DESC *)&m_buttons[1], m_wrapper);
-        STATUS_CreateButton(aSstuff_11, aLbGoods_0, m_surface4, 2, 0, 15,
-                            (int)ButtonCallback, this,
+        STATUS_CreateButton(aSstuff_11, aLbGoods_0, m_surface4, 2, 0, 15, (int)ButtonCallback, this,
                             (STATUS_ITEM_DESC *)&m_buttons[2], m_wrapper);
-        STATUS_CreateButton(aSstuff_12, aLbShip_0, m_surface4, 3, 0, 15,
-                            (int)ButtonCallback, this,
+        STATUS_CreateButton(aSstuff_12, aLbShip_0, m_surface4, 3, 0, 15, (int)ButtonCallback, this,
                             (STATUS_ITEM_DESC *)&m_buttons[3], m_wrapper);
-        STATUS_CreateButton(aSstuff_13, aLbLogbook_0, m_surface4, 5, 0, 15,
-                            (int)ButtonCallback, this,
+        STATUS_CreateButton(aSstuff_13, aLbLogbook_0, m_surface4, 5, 0, 15, (int)ButtonCallback, this,
                             (STATUS_ITEM_DESC *)&m_buttons[5], m_wrapper);
-        STATUS_CreateButton(aSstuff_14, aLbChest_0, m_surface4, 4, 0, 15,
-                            (int)ButtonCallback, this,
+        STATUS_CreateButton(aSstuff_14, aLbChest_0, m_surface4, 4, 0, 15, (int)ButtonCallback, this,
                             (STATUS_ITEM_DESC *)&m_buttons[4], m_wrapper);
-        STATUS_CreateButton(aSstuff_15, aLbExit_0, m_surface4, 0, 0, 15,
-                            (int)ButtonCallback, this,
+        STATUS_CreateButton(aSstuff_15, aLbExit_0, m_surface4, 0, 0, 15, (int)ButtonCallback, this,
                             (STATUS_ITEM_DESC *)&m_buttons[0], m_wrapper);
         ((CButton *)m_buttons[4].m_control)->SetState(0);
 
-        STATUS_CreateButton(aSchest_2, aLbItemup, m_surface4, 6, 0, 31,
-                            (int)ButtonCallback, this,
+        STATUS_CreateButton(aSchest_2, aLbItemup, m_surface4, 6, 0, 31, (int)ButtonCallback, this,
                             (STATUS_ITEM_DESC *)&m_buttons[6], m_wrapper);
-        STATUS_CreateButton(aSchest_3, aLbItemdown, m_surface4, 7, 0, 31,
-                            (int)ButtonCallback, this,
+        STATUS_CreateButton(aSchest_3, aLbItemdown, m_surface4, 7, 0, 31, (int)ButtonCallback, this,
                             (STATUS_ITEM_DESC *)&m_buttons[7], m_wrapper);
-        STATUS_CreateButton(aSchest_4, aLbDescup, m_surface4, 8, 0, 31,
-                            (int)ButtonCallback, this,
+        STATUS_CreateButton(aSchest_4, aLbDescup, m_surface4, 8, 0, 31, (int)ButtonCallback, this,
                             (STATUS_ITEM_DESC *)&m_buttons[8], m_wrapper);
-        STATUS_CreateButton(aSchest_5, aLbDescdown, m_surface4, 9, 0, 31,
-                            (int)ButtonCallback, this,
+        STATUS_CreateButton(aSchest_5, aLbDescdown, m_surface4, 9, 0, 31, (int)ButtonCallback, this,
                             (STATUS_ITEM_DESC *)&m_buttons[9], m_wrapper);
 
-        m_editInventory = STATUS_CreateEdit(
-            aSchest_6, aEditinventory, m_surface4, 2,
-            (int)EditInventoryCallback, this, m_wrapper);
+        m_editInventory =
+            STATUS_CreateEdit(aSchest_6, aEditinventory, m_surface4, 2, (int)EditInventoryCallback, this, m_wrapper);
         m_editInventory->SetScrollOffset(0);
 
-        m_scroll = STATUS_CreateScroll(
-            aSchest_7, aScrollInventor, m_surface4, m_wrapper, 0,
-            &m_scrollData, (int)Scroll_Tovar, this);
+        m_scroll = STATUS_CreateScroll(aSchest_7, aScrollInventor, m_surface4, m_wrapper, 0, &m_scrollData,
+                                       (int)Scroll_Tovar, this);
         m_scroll->SetRange(0, 0, 10);
 
         m_inventoryImage = -1;
         m_inventoryCount = 0;
         m_selectedItem = 0;
-        m_editInvText = STATUS_CreateEdit(
-            aSchest_8, aEditinvtext, m_surface4, 0,
-            (int)STATUS_EditTextCallback, this, m_wrapper);
+        m_editInvText =
+            STATUS_CreateEdit(aSchest_8, aEditinvtext, m_surface4, 0, (int)STATUS_EditTextCallback, this, m_wrapper);
         m_editInvText->SetScrollOffset(0);
         m_editInvText->SetLineHeight(m_editInvText->m_lineHeight - 1);
         m_scroll->SetPageSize(m_editInventory->m_visibleLines);
         m_scroll->SetRange(0, 0, m_inventoryCount);
-        lpFileName->GetRectEx(aSchest_9, aInvPictRect,
-                              (int *)&m_inventoryPictRect,
-                              g_scaleXBase, g_scaleYBase);
+        lpFileName->GetRectEx(aSchest_9, aInvPictRect, (int *)&m_inventoryPictRect, g_scaleXBase, g_scaleYBase);
         return 1;
     }
     catch (int e)
@@ -435,11 +404,9 @@ dword CSChest::Execute(dword delta)
     {
         POINT point;
         GetCursorPoint(&point);
-        ((CButton *)m_buttons[8].m_control)->SetState(
-            m_editInvText->m_topLine > 0);
-        ((CButton *)m_buttons[9].m_control)->SetState(
-            m_editInvText->m_topLine + m_editInvText->m_visibleLines <
-            m_editInvText->m_lineCount);
+        ((CButton *)m_buttons[8].m_control)->SetState(m_editInvText->m_topLine > 0);
+        ((CButton *)m_buttons[9].m_control)
+            ->SetState(m_editInvText->m_topLine + m_editInvText->m_visibleLines < m_editInvText->m_lineCount);
         m_wrapper->ProcessMessage(&point, 0x113, delta, 0);
         return 1;
     }
@@ -525,18 +492,16 @@ dword CSChest::ProcessMessage(dword iMsg, dword wParam, dword lParam)
 }
 
 // 0x10007B60
-void __fastcall CSChest::ButtonCallback(CButton *b, char *Temp)
+void __fastcall CSChest::ButtonCallback(CButton * b, char * Temp)
 {
     try
     {
-        CSChest *self = (CSChest *)Temp;
+        CSChest * self = (CSChest *)Temp;
         int count = b->m_194;
         int clicked = (b->m_24 == 1);
         b->m_194 = 0;
         b->m_24 = 0;
-        BlitImageAuto(self->m_surface8,
-                      self->m_buttons[b->m_1C].m_surfaces[b->m_20],
-                      b->m_rect.left, b->m_rect.top, 1);
+        BlitImageAuto(self->m_surface8, self->m_buttons[b->m_1C].m_surfaces[b->m_20], b->m_rect.left, b->m_rect.top, 1);
         if (clicked || count)
         {
             switch (b->m_1C)
@@ -613,16 +578,13 @@ void CSChest::NewInventorySelect(long clickstr)
             m_selectedItem = clickstr;
             m_editInvText->SetText(g_chest_emptyString);
             int itemIndex = m_inventoryItems[m_selectedItem];
-            GAME_ITEM *item = &g_data->m_items[itemIndex];
+            GAME_ITEM * item = &g_data->m_items[itemIndex];
             if (strlen(item->m_filename))
             {
                 sprintf(buffer, aGoodsItemsSTga, item->m_filename);
-                m_inventoryImage =
-                    LoadCachedImage(buffer, g_chest_texturePrefix);
+                m_inventoryImage = LoadCachedImage(buffer, g_chest_texturePrefix);
             }
-            sprintf(fileName, aResourceTextsS_0,
-                    g_localeInfo->m_name,
-                    item->m_description);
+            sprintf(fileName, aResourceTextsS_0, g_localeInfo->m_name, item->m_description);
             try
             {
                 STATUS_LoadTextFromFile(fileName, source, 0x1000);
@@ -672,18 +634,17 @@ void CSChest::NewInventorySelect(long clickstr)
 }
 
 // 0x10007F70
-void __fastcall CSChest::EditInventoryCallback(CEdit *e, char *Temp)
+void __fastcall CSChest::EditInventoryCallback(CEdit * e, char * Temp)
 {
     try
     {
-        CSChest *self = (CSChest *)Temp;
+        CSChest * self = (CSChest *)Temp;
         if (e->m_24 == 100)
         {
-            CCustomControl *scroll = self->m_scroll;
+            CCustomControl * scroll = self->m_scroll;
             int clickLine = e->m_clickLine;
             int index = scroll->m_pos + clickLine;
-            if (index < self->m_inventoryCount && index >= 0 &&
-                clickLine < scroll->m_pageSize &&
+            if (index < self->m_inventoryCount && index >= 0 && clickLine < scroll->m_pageSize &&
                 self->m_selectedItem != index)
                 self->NewInventorySelect(index);
         }
@@ -710,8 +671,7 @@ void CSChest::DrawInventory()
 
         int textWidth = 0;
         int textHeight = 0;
-        ArgList->Measure(m_editInventory->m_fontName, m_editInventory->m_fontSize,
-                         1, aWicked, &textWidth, &textHeight);
+        ArgList->Measure(m_editInventory->m_fontName, m_editInventory->m_fontSize, 1, aWicked, &textWidth, &textHeight);
 
         int first = m_scroll->m_pos;
         int end = m_editInventory->m_visibleLines + m_scroll->m_pos;
@@ -721,8 +681,7 @@ void CSChest::DrawInventory()
         {
             if (i >= m_inventoryCount)
                 continue;
-            int y = (i - m_scroll->m_pos) * textHeight +
-                    m_editInventory->m_rect.top;
+            int y = (i - m_scroll->m_pos) * textHeight + m_editInventory->m_rect.top;
             int x = m_editInventory->m_rect.left;
             if (i == m_selectedItem)
             {
@@ -732,18 +691,14 @@ void CSChest::DrawInventory()
                 highlight.right = x + textWidth;
                 highlight.bottom = y + textHeight;
                 BlitImageRect(m_surface8, g_textureTrans, &highlight, 0);
-                BlitImageRect(m_surface8, m_inventoryImage,
-                              &m_inventoryPictRect, 0);
+                BlitImageRect(m_surface8, m_inventoryImage, &m_inventoryPictRect, 0);
             }
             int itemIndex = m_inventoryItems[i];
             GAME_ITEM * item = &g_data->m_items[itemIndex];
-            sprintf(buffer, aResourceTextsS, g_localeInfo->m_name,
-                    item->m_description);
+            sprintf(buffer, aResourceTextsS, g_localeInfo->m_name, item->m_description);
             STATUS_LoadTextFromFile(buffer, source, 0x100);
-            STATUS_DrawText(ArgList, m_editInventory->m_fontName,
-                            m_editInventory->m_fontSize, m_surface8,
-                            x, y, 0, 1, m_editInventory->m_color,
-                            aS_6, source);
+            STATUS_DrawText(ArgList, m_editInventory->m_fontName, m_editInventory->m_fontSize, m_surface8, x, y, 0, 1,
+                            m_editInventory->m_color, aS_6, source);
         }
         ((CControl *)m_buttons[6].m_control)->Update();
         ((CControl *)m_buttons[7].m_control)->Update();
@@ -763,6 +718,6 @@ void CSChest::DrawInventory()
 }
 
 // 0x10013500 (folded empty scroll callback used by Init).
-void __fastcall CSChest::Scroll_Tovar(void *s, char *Temp)
+void __fastcall CSChest::Scroll_Tovar(void * s, char * Temp)
 {
 }

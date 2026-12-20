@@ -51,8 +51,7 @@ int STATUS_PLAYER::AdvanceTime(int delta)
                         v14 = 0;
                     }
                     ++v9;
-                }
-                while (v9 < v10);
+                } while (v9 < v10);
             }
             int v11 = cur->m_blockFlags;
             cur->m_time = v14;

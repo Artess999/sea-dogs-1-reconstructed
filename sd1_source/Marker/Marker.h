@@ -14,7 +14,7 @@
 // end of the object).
 class MARKER : public Entity
 {
-public:
+  public:
     MARKER();
     virtual ~MARKER();
 
@@ -23,12 +23,12 @@ public:
     virtual dword f4(dword a, dword b);
     virtual dword ProcessMessage(MESSAGE * message);
 
-    dword m_04;                 // +0x004
-    dword m_08;                 // +0x008
-    dword m_flags;              // +0x00C
-    char  m_pad10[0x74];        // +0x010 .. +0x083
-    VAPI * m_api;               // +0x084
-    SERVICE * m_service;        // +0x088
+    dword m_04;                   // +0x004
+    dword m_08;                   // +0x008
+    dword m_flags;                // +0x00C
+    char m_pad10[0x74];           // +0x010 .. +0x083
+    VAPI * m_api;                 // +0x084
+    SERVICE * m_service;          // +0x088
     MARKER_ELEMENT m_entries[16]; // +0x08C .. +0x50B
 };
 

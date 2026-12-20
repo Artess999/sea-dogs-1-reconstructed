@@ -8,25 +8,16 @@
 // l_flare.dll: derived lens-flare entity and its 17-entry layout table
 // (second translation unit).
 
-static LFLARE_RECORD g_records[17] =
-{
-    { 2,  1.5f,  0.35f,  60.0f,  40.0f,  40.0f, 0.0f },
-    { 3,  1.3f,  0.041f, 70.0f,  50.0f,  25.0f, 0.0f },
-    { 2,  1.0f,  0.2f,  120.0f, 40.0f,  40.0f, 0.0f },
-    { 3,  1.0f,  0.1f,  120.0f, 40.0f,  20.0f, 0.0f },
-    { 2,  1.0f,  0.04f, 100.0f, 100.0f, 100.0f, 0.0f },
-    { 0,  0.51f, 0.025f, 10.0f,  10.0f,  32.0f, 0.0f },
-    { 0,  0.45f, 0.06f,  10.0f,  10.0f,  32.0f, 0.0f },
-    { 0,  0.41f, 0.03f,  10.0f,  10.0f,  32.0f, 0.0f },
-    { 0,  0.2f,  0.02f,  60.0f,  20.0f,  10.0f, 0.0f },
-    { 2,  0.01f, 0.005f, 90.0f,  210.0f, 160.0f, 0.0f },
-    { 2, -0.27f, 0.01f,  90.0f,  210.0f, 160.0f, 0.0f },
-    { 1, -0.41f, 0.07f,  60.0f,  20.0f,  10.0f, 0.0f },
-    { 0, -0.45f, 0.12f,  60.0f,  20.0f,  10.0f, 0.0f },
-    { 1, -0.47f, 0.02f,  60.0f,  20.0f,  10.0f, 0.0f },
-    { 2, -0.65f, 0.03f,  40.0f,  40.0f,  128.0f, 0.0f },
-    { 0, -0.67f, 0.04f,  20.0f,  20.0f,  64.0f, 0.0f },
-    { 3, -1.31f, 0.19f,  80.0f,  25.0f,  10.0f, 0.0f }
+static LFLARE_RECORD g_records[17] = {
+    { 2, 1.5f, 0.35f, 60.0f, 40.0f, 40.0f, 0.0f },     { 3, 1.3f, 0.041f, 70.0f, 50.0f, 25.0f, 0.0f },
+    { 2, 1.0f, 0.2f, 120.0f, 40.0f, 40.0f, 0.0f },     { 3, 1.0f, 0.1f, 120.0f, 40.0f, 20.0f, 0.0f },
+    { 2, 1.0f, 0.04f, 100.0f, 100.0f, 100.0f, 0.0f },  { 0, 0.51f, 0.025f, 10.0f, 10.0f, 32.0f, 0.0f },
+    { 0, 0.45f, 0.06f, 10.0f, 10.0f, 32.0f, 0.0f },    { 0, 0.41f, 0.03f, 10.0f, 10.0f, 32.0f, 0.0f },
+    { 0, 0.2f, 0.02f, 60.0f, 20.0f, 10.0f, 0.0f },     { 2, 0.01f, 0.005f, 90.0f, 210.0f, 160.0f, 0.0f },
+    { 2, -0.27f, 0.01f, 90.0f, 210.0f, 160.0f, 0.0f }, { 1, -0.41f, 0.07f, 60.0f, 20.0f, 10.0f, 0.0f },
+    { 0, -0.45f, 0.12f, 60.0f, 20.0f, 10.0f, 0.0f },   { 1, -0.47f, 0.02f, 60.0f, 20.0f, 10.0f, 0.0f },
+    { 2, -0.65f, 0.03f, 40.0f, 40.0f, 128.0f, 0.0f },  { 0, -0.67f, 0.04f, 20.0f, 20.0f, 64.0f, 0.0f },
+    { 3, -1.31f, 0.19f, 80.0f, 25.0f, 10.0f, 0.0f }
 };
 
 dword L_FLARE::Init(void * api)
@@ -99,12 +90,8 @@ dword L_FLARE::f4(dword a, dword b)
 
     LFLARE_VEC3 proj;
     proj.z = 0.0f;
-    proj.x = ((sz * sx * cy - cz * sy) * dz +
-              (sz * sx * sy + cz * cy) * dx +
-              sz * cx * dy) * invZ * scale + halfW;
-    proj.y = halfH - ((sx * cz * cy + sz * sy) * dz +
-              (sx * cz * sy - sz * cy) * dx +
-              cz * cx * dy) * invZ * scale;
+    proj.x = ((sz * sx * cy - cz * sy) * dz + (sz * sx * sy + cz * cy) * dx + sz * cx * dy) * invZ * scale + halfW;
+    proj.y = halfH - ((sx * cz * cy + sz * sy) * dz + (sx * cz * sy - sz * cy) * dx + cz * cx * dy) * invZ * scale;
 
     LFLARE_VEC3 center = proj;
 
@@ -112,17 +99,14 @@ dword L_FLARE::f4(dword a, dword b)
     LFLARE_VEC3 sun = m_sun;
     LFLARE_VEC3 delta = sun - pos;
 
-    float len = (float)sqrt(delta.z * delta.z + delta.y * delta.y +
-                            delta.x * delta.x);
+    float len = (float)sqrt(delta.z * delta.z + delta.y * delta.y + delta.x * delta.x);
     LFLARE_VEC3 end = pos + delta * (1000.0f / len);
 
     float probe;
     float out[6];
 
-    if (m_sun.y < 0.0f || zdir < 0.0f || proj.x < 0.0f ||
-        proj.x > widthf || proj.y < 0.0f || height < proj.y ||
-        m_renderer->v32(start.f, end.f, &probe, &probe,
-                        &probe, out, 3, 0) <= 1.0f)
+    if (m_sun.y < 0.0f || zdir < 0.0f || proj.x < 0.0f || proj.x > widthf || proj.y < 0.0f || height < proj.y ||
+        m_renderer->v32(start.f, end.f, &probe, &probe, &probe, out, 3, 0) <= 1.0f)
     {
         m_fade = m_fade - m_step * 3.0f;
         if (m_fade < 0.0f)
@@ -154,27 +138,25 @@ dword L_FLARE::f4(dword a, dword b)
             float x = px * m_sunOffset.x + m_screenCenter.x;
             float y = px * m_sunOffset.y + m_screenCenter.y;
             float size = widthf * rec->size;
-    
+
             LFLARE_VEC3 color;
             color.x = rec->r * m_alpha;
             color.y = rec->g * m_alpha;
             color.z = rec->b * m_alpha;
-    
+
             m_renderer->v27(0x1B, 1);
             m_renderer->v27(0x13, 2);
             m_renderer->v27(0x14, 2);
             m_renderer->v27(0x0E, 0);
-    
+
             long colorR = (long)color.x;
             long colorG = (long)color.y;
             long colorB = (long)color.z;
-            dword packed = ((dword)colorR << 16) |
-                           ((dword)colorG << 8) |
-                           (dword)colorB;
-    
+            dword packed = ((dword)colorR << 16) | ((dword)colorG << 8) | (dword)colorB;
+
             dword tex = (dword)rec->texture;
             DrawQuad((long)x, (long)y, (long)size, packed, m_tex[tex]);
-    
+
             m_renderer->v27(0x1B, 0);
             m_renderer->v27(0x0E, 1);
         }
@@ -195,10 +177,14 @@ void L_FLARE::DrawQuad(long x, long y, long size, dword color, dword texture)
 
     TEXTURED_SPRITE_FACE q[4];
 
-    q[0].u = 0.5f; q[0].v = 0.5f;
-    q[1].u = 0.5f; q[1].v = 0.5f;
-    q[2].u = 0.5f; q[2].v = 0.5f;
-    q[3].u = 0.5f; q[3].v = 0.5f;
+    q[0].u = 0.5f;
+    q[0].v = 0.5f;
+    q[1].u = 0.5f;
+    q[1].v = 0.5f;
+    q[2].u = 0.5f;
+    q[2].v = 0.5f;
+    q[3].u = 0.5f;
+    q[3].v = 0.5f;
 
     q[0].x = cx - half;
     q[0].y = cy - half;
@@ -240,8 +226,7 @@ void L_FLARE::DrawQuad(long x, long y, long size, dword color, dword texture)
     if (q[3].y > h)
     {
         q[2].y = h;
-        q[2].th = (h - q[0].y) * (1.0f - q[0].th) /
-                  (q[3].y - q[0].y) + q[0].th;
+        q[2].th = (h - q[0].y) * (1.0f - q[0].th) / (q[3].y - q[0].y) + q[0].th;
         q[3].y = h;
         q[3].th = q[2].th;
     }
@@ -257,8 +242,7 @@ void L_FLARE::DrawQuad(long x, long y, long size, dword color, dword texture)
 
     if (q[1].x > w)
     {
-        q[1].tw = (w - q[0].x) * (1.0f - q[0].tw) /
-                  (q[1].x - q[0].x) + q[0].tw;
+        q[1].tw = (w - q[0].x) * (1.0f - q[0].tw) / (q[1].x - q[0].x) + q[0].tw;
         q[1].x = w;
         q[2].x = w;
         q[2].tw = q[1].tw;

@@ -5,20 +5,31 @@
 
 class Entity
 {
-public:
-    Entity() {}
-    virtual ~Entity() {}
-    virtual int Execute(int n) { return n; }
+  public:
+    Entity()
+    {
+    }
+    virtual ~Entity()
+    {
+    }
+    virtual int Execute(int n)
+    {
+        return n;
+    }
 };
 
 class PROBE : public Entity
 {
-public:
-    PROBE() : m_value(0) {}
-    virtual ~PROBE() {}
+  public:
+    PROBE() : m_value(0)
+    {
+    }
+    virtual ~PROBE()
+    {
+    }
     virtual int Execute(int n);
 
-private:
+  private:
     int m_value;
 };
 
@@ -29,10 +40,18 @@ int PROBE::Execute(int n)
     {
         switch (i & 3)
         {
-        case 0: s += i; break;
-        case 1: s -= i * 2; break;
-        case 2: s ^= i; break;
-        default: s += 7; break;
+        case 0:
+            s += i;
+            break;
+        case 1:
+            s -= i * 2;
+            break;
+        case 2:
+            s ^= i;
+            break;
+        default:
+            s += 7;
+            break;
         }
         s += (int)(s * 0.5f);
     }

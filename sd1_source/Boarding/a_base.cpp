@@ -34,8 +34,7 @@ dword CBOARDING_BASE::ProcessMessage(MESSAGE * message)
     return 0;
 }
 
-dword CBOARDING_BASE::Set6(float v0, float v1, float v2, float v3, float v4,
-                           float v5)
+dword CBOARDING_BASE::Set6(float v0, float v1, float v2, float v3, float v4, float v5)
 {
     m_values.m_value[0] = v0;
     m_values.m_value[1] = v1;

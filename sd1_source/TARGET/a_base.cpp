@@ -31,8 +31,7 @@ dword TARGET_BASE::ProcessMessage(MESSAGE * message)
     return 0;
 }
 
-dword TARGET_BASE::Set6(float v0, float v1, float v2, float v3, float v4,
-                        float v5)
+dword TARGET_BASE::Set6(float v0, float v1, float v2, float v3, float v4, float v5)
 {
     m_value[0] = v0;
     m_value[1] = v1;
@@ -57,8 +56,8 @@ dword TARGET_BASE::f4(dword a, dword b)
 }
 
 // 0x100037B0: fills one face record (color arrives in edx).
-void __fastcall SetupFace(TEXTURED_FACE * face, int color, float x, float y,
-                          float u, float v, float a, float b, int back)
+void __fastcall SetupFace(TEXTURED_FACE * face, int color, float x, float y, float u, float v, float a, float b,
+                          int back)
 {
     face->x = x;
     face->y = y;
@@ -145,8 +144,7 @@ dword TARGET_PANEL::Setup(long handle, RECT rc, TARGET_SERVICE * owner)
     return 1;
 }
 
-dword TARGET_PANEL::SetupTextured(long texture, RECT rcA, TARGET_SERVICE * owner,
-                                  RECT rcB, RECT rcC)
+dword TARGET_PANEL::SetupTextured(long texture, RECT rcA, TARGET_SERVICE * owner, RECT rcB, RECT rcC)
 {
     if (!Setup(texture, rcA, owner))
         return 0;

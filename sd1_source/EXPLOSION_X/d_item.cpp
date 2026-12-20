@@ -48,8 +48,7 @@ dword EXPLOSION_X_ITEM::Draw()
         if (p->ratio < 1.0f)
         {
             int frame = (int)(p->ratio * 12.0f);
-            m_service->v11(p->x, p->y, p->z, 0.07f, (dword)g_texture,
-                           1.0f, 4, 4, frame);
+            m_service->v11(p->x, p->y, p->z, 0.07f, (dword)g_texture, 1.0f, 4, 4, frame);
         }
     }
     return 1;
@@ -75,34 +74,19 @@ dword EXPLOSION_X_ITEM::Realize(float dt)
                 {
                     if (m_particles[slot].ratio >= 1.0f)
                     {
-                        m_particles[slot].x =
-                            (float)(rand() - 0x3FFF) * 0.00000091555529f
-                            + m_parent->x;
-                        m_particles[slot].y =
-                            (float)(rand() - 0x3FFF) * 0.00000091555529f
-                            + m_parent->y;
-                        m_particles[slot].z =
-                            (float)(rand() - 0x3FFF) * 0.00000091555529f
-                            + m_parent->z;
+                        m_particles[slot].x = (float)(rand() - 0x3FFF) * 0.00000091555529f + m_parent->x;
+                        m_particles[slot].y = (float)(rand() - 0x3FFF) * 0.00000091555529f + m_parent->y;
+                        m_particles[slot].z = (float)(rand() - 0x3FFF) * 0.00000091555529f + m_parent->z;
 
-                        len = (float)sqrt(
-                            m_parent->m_58 * m_parent->m_58 +
-                            m_parent->m_5C * m_parent->m_5C +
-                            m_parent->m_60 * m_parent->m_60);
+                        len = (float)sqrt(m_parent->m_58 * m_parent->m_58 + m_parent->m_5C * m_parent->m_5C +
+                                          m_parent->m_60 * m_parent->m_60);
                         scale = 0.1f / len;
 
-                        m_particles[slot].vx =
-                            (float)(rand() - 0x3FFF) * 0.00000091555529f
-                            + scale * m_parent->m_58;
-                        m_particles[slot].vy =
-                            (float)(rand() - 0x3FFF) * 0.00000091555529f
-                            + scale * m_parent->m_5C;
-                        m_particles[slot].vz =
-                            (float)(rand() - 0x3FFF) * 0.00000091555529f
-                            + scale * m_parent->m_60;
+                        m_particles[slot].vx = (float)(rand() - 0x3FFF) * 0.00000091555529f + scale * m_parent->m_58;
+                        m_particles[slot].vy = (float)(rand() - 0x3FFF) * 0.00000091555529f + scale * m_parent->m_5C;
+                        m_particles[slot].vz = (float)(rand() - 0x3FFF) * 0.00000091555529f + scale * m_parent->m_60;
 
-                        m_particles[slot].limit =
-                            (float)(rand() - 0x3FFF) * 0.000021362956f + 1.0f;
+                        m_particles[slot].limit = (float)(rand() - 0x3FFF) * 0.000021362956f + 1.0f;
                         m_particles[slot].counter = 0.0f;
                         m_particles[slot].ratio = 0.0f;
                         break;

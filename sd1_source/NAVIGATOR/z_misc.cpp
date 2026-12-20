@@ -1,7 +1,6 @@
 #include <windows.h>
 #include "NAVIGATOR.h"
 
-
 NAVIGATOR::~NAVIGATOR()
 {
     m_api->v62(0, m_id, 0);
@@ -9,7 +8,6 @@ NAVIGATOR::~NAVIGATOR()
         m_service2->s02((dword)m_map.m_mapTextureId);
     m_api->v89((dword)m_map.m_font);
 }
-
 
 NAVIGATOR_UI::NAVIGATOR_UI()
 {

@@ -4,24 +4,17 @@
 
 // Suffix rows used by 0x10003E40; reference layout is four 20-byte records
 // starting at aNor (0x100181C0) and ending at 0x10018210.
-char RansackButtonSuffixes[4][20] =
-{
-    "-nor",
-    "-hi",
-    "-down",
-    "-dis"
-};
+char RansackButtonSuffixes[4][20] = { "-nor", "-hi", "-down", "-dis" };
 
 struct RANSACK_WORD_BUFFER
 {
-    int         lengths[256];   // +0x000 Count[0..255]
-    const char * starts[256];   // +0x400 Count[256..511]
-    int         widths[256];    // +0x800 Count[512..767]
+    int lengths[256];         // +0x000 Count[0..255]
+    const char * starts[256]; // +0x400 Count[256..511]
+    int widths[256];          // +0x800 Count[512..767]
 };
 
 // 0x10002FB0
-int __fastcall RansackLayoutPositions(const char * layout, RECT * rect,
-                                      int * xOut, int * yOut)
+int __fastcall RansackLayoutPositions(const char * layout, RECT * rect, int * xOut, int * yOut)
 {
     int x;
     int y;
@@ -98,8 +91,7 @@ int __fastcall RansackLayoutPositions(const char * layout, RECT * rect,
 }
 
 // 0x100031E0
-int __fastcall RansackParseFormat(const char * app, const char * key,
-                                  int surface, void * out)
+int __fastcall RansackParseFormat(const char * app, const char * key, int surface, void * out)
 {
     int scaleFlag = 1;
     int hasImage = 0;
@@ -163,8 +155,7 @@ int __fastcall RansackParseFormat(const char * app, const char * key,
     if (found)
     {
         RansackSplitToken(found, Format->head.text, asc_10018510);
-        ArgList->MeasureText(fontName, fontSize, 0, Format->head.text,
-                             &width, &height);
+        ArgList->MeasureText(fontName, fontSize, 0, Format->head.text, &width, &height);
         textRect.left = 0;
         textRect.top = 0;
         textRect.right = width;
@@ -215,12 +206,10 @@ int __fastcall RansackParseFormat(const char * app, const char * key,
     }
     OffsetRect(&rc, Format->x, Format->y);
 
-    RansackDrawText(ArgList, fontName, fontSize, (int)Format->surfaces[0],
-                    0, 0, 0, 0, color, Format->head.text);
+    RansackDrawText(ArgList, fontName, fontSize, (int)Format->surfaces[0], 0, 0, 0, 0, color, Format->head.text);
     if (surface >= 0)
     {
-        RansackDrawText(ArgList, fontName, fontSize, surface,
-                        Format->x, Format->y, 0, 0, color, Format->head.text);
+        RansackDrawText(ArgList, fontName, fontSize, surface, Format->x, Format->y, 0, 0, color, Format->head.text);
     }
 
     ArgList->m_hasAvg = 0;
@@ -228,8 +217,7 @@ int __fastcall RansackParseFormat(const char * app, const char * key,
 }
 
 // 0x100035F0
-int __fastcall RansackCreateText(const char * app, const char * key,
-                                 int surface, int a4, int callback, int owner,
+int __fastcall RansackCreateText(const char * app, const char * key, int surface, int a4, int callback, int owner,
                                  Ransack2D * r2d)
 {
     int scaleFlag = 1;
@@ -323,17 +311,14 @@ int __fastcall RansackCreateText(const char * app, const char * key,
     if (type >= 0)
     {
         dword_1001C040->v07(dword_1001B8BC[8 * type], &imageRect);
-        RansackFillRect(surface, type, rc.left - imageRect.right,
-                        rc.top - imageRect.bottom,
-                        rc.right + imageRect.right,
+        RansackFillRect(surface, type, rc.left - imageRect.right, rc.top - imageRect.bottom, rc.right + imageRect.right,
                         rc.bottom + imageRect.bottom, 0);
     }
 
     if (shadow)
         RansackBlitRect(surface, (int)dword_1001A838, &rc, 1);
 
-    panel = r2d->CreateTextPanel(a4, &rc, ArgList, fontName, fontSize,
-                                 surface, callback, owner);
+    panel = r2d->CreateTextPanel(a4, &rc, ArgList, fontName, fontSize, surface, callback, owner);
     state = reinterpret_cast<UI_TEXT_PANEL_STATE *>(panel);
     state->shadowColor = (dword)color2;
     state->color = (dword)color;
@@ -341,9 +326,8 @@ int __fastcall RansackCreateText(const char * app, const char * key,
 }
 
 // 0x10003970
-int __fastcall RansackParseFormatEx(const char * app, const char * key,
-                                    int a3, void * out, int a5, int a6,
-                                    int a7, int a8)
+int __fastcall RansackParseFormatEx(const char * app, const char * key, int a3, void * out, int a5, int a6, int a7,
+                                    int a8)
 {
     int scaleFlag = 1;
     int rawX;
@@ -385,16 +369,14 @@ int __fastcall RansackParseFormatEx(const char * app, const char * key,
         rest = RansackSplitToken(found, Format->fontName, asc_100185B4);
         sscanf(rest, aDD_2, &Format->fontSize, &scaleFlag);
         if (!scaleFlag && flt_1001BCAC != 0.0f)
-            Format->fontSize = (int)((double)Format->fontSize /
-                                     (flt_1001BCAC + 0.1f));
+            Format->fontSize = (int)((double)Format->fontSize / (flt_1001BCAC + 0.1f));
     }
 
     found = RansackFindToken(layout, aTxt_1);
     if (found)
     {
         RansackSplitToken(found, Format->text, asc_100185C8);
-        ArgList->MeasureText(Format->fontName, Format->fontSize, a7,
-                             Format->text, &width, &height);
+        ArgList->MeasureText(Format->fontName, Format->fontSize, a7, Format->text, &width, &height);
         Format->rect.left = 0;
         Format->rect.top = 0;
         Format->rect.right = width;
@@ -454,8 +436,7 @@ int __fastcall RansackParseFormatEx(const char * app, const char * key,
     if (found)
     {
         sscanf(found, aDDD_8, &red, &green, &blue);
-        Format->color = (red & 0xFF) | ((green & 0xFF) << 8) |
-                        ((blue & 0xFF) << 16);
+        Format->color = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
     found = RansackFindToken(layout, aRgbfont_1);
@@ -492,8 +473,7 @@ int __fastcall RansackParseFormatEx(const char * app, const char * key,
 
     if (a8)
     {
-        RansackDrawText(ArgList, Format->fontName, Format->fontSize, a3,
-                        Format->x, Format->y, Format->flags, a7,
+        RansackDrawText(ArgList, Format->fontName, Format->fontSize, a3, Format->x, Format->y, Format->flags, a7,
                         Format->color, Format->text);
     }
 
@@ -502,10 +482,8 @@ int __fastcall RansackParseFormatEx(const char * app, const char * key,
 }
 
 // 0x10003E40
-int __fastcall RansackCreateButton(const char * app, const char * key,
-                                   int surface, int a4, int a5, int a6,
-                                   int callback, int owner, void * slot,
-                                   Ransack2D * r2d)
+int __fastcall RansackCreateButton(const char * app, const char * key, int surface, int a4, int a5, int a6,
+                                   int callback, int owner, void * slot, Ransack2D * r2d)
 {
     int scaleFlag = 1;
     int fontSize;
@@ -591,8 +569,7 @@ int __fastcall RansackCreateButton(const char * app, const char * key,
                 }
                 suffix += 20;
                 ++surfaceSlot;
-            } while (suffix < RansackButtonSuffixes[0] +
-                             sizeof(RansackButtonSuffixes));
+            } while (suffix < RansackButtonSuffixes[0] + sizeof(RansackButtonSuffixes));
             dword_1001C040->v07(Format->surfaces[0], &imageRect);
         }
     }
@@ -637,16 +614,14 @@ int __fastcall RansackCreateButton(const char * app, const char * key,
     if (found)
     {
         sscanf(found, aD_4, &dxValue);
-        rc.right = (LONG)((double)dxValue *
-                          (scaleFlag ? flt_1001BCAC : 1.0f));
+        rc.right = (LONG)((double)dxValue * (scaleFlag ? flt_1001BCAC : 1.0f));
     }
 
     found = RansackFindToken(layout, aDy_0);
     if (found)
     {
         sscanf(found, aD_5, &dyValue);
-        rc.bottom = (LONG)((double)dyValue *
-                           (scaleFlag ? flt_1001BCF0 : 1.0f));
+        rc.bottom = (LONG)((double)dyValue * (scaleFlag ? flt_1001BCF0 : 1.0f));
     }
 
     found = RansackFindToken(layout, aRun);
@@ -657,32 +632,28 @@ int __fastcall RansackCreateButton(const char * app, const char * key,
     if (found)
     {
         sscanf(found, aDDD_1, &red, &green, &blue);
-        colors[0] = (red & 0xFF) | ((green & 0xFF) << 8) |
-                    ((blue & 0xFF) << 16);
+        colors[0] = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
     found = RansackFindToken(layout, aRgba);
     if (found)
     {
         sscanf(found, aDDD_2, &red, &green, &blue);
-        colors[1] = (red & 0xFF) | ((green & 0xFF) << 8) |
-                    ((blue & 0xFF) << 16);
+        colors[1] = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
     found = RansackFindToken(layout, aRgbd);
     if (found)
     {
         sscanf(found, aDDD_3, &red, &green, &blue);
-        colors[2] = (red & 0xFF) | ((green & 0xFF) << 8) |
-                    ((blue & 0xFF) << 16);
+        colors[2] = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
     found = RansackFindToken(layout, aRgbi);
     if (found)
     {
         sscanf(found, aDDD_4, &red, &green, &blue);
-        colors[3] = (red & 0xFF) | ((green & 0xFF) << 8) |
-                    ((blue & 0xFF) << 16);
+        colors[3] = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
     found = RansackFindToken(layout, aRgbfont);
@@ -719,15 +690,13 @@ int __fastcall RansackCreateButton(const char * app, const char * key,
         }
         if (strlen(Format->head.button.caption))
         {
-            RansackDrawText(ArgList, fontName, fontSize, (int)*surfacePtr,
-                            (int)((localRect.right - localRect.left) / 2),
-                            (int)((localRect.bottom - localRect.top) / 2 + 1),
-                            5, 0, *colorPtr, Format->head.button.caption);
+            RansackDrawText(
+                ArgList, fontName, fontSize, (int)*surfacePtr, (int)((localRect.right - localRect.left) / 2),
+                (int)((localRect.bottom - localRect.top) / 2 + 1), 5, 0, *colorPtr, Format->head.button.caption);
         }
         if (Format->type >= 0)
         {
-            RansackFillRect((int)*surfacePtr, Format->type, localRect.left,
-                            localRect.top, localRect.right,
+            RansackFillRect((int)*surfacePtr, Format->type, localRect.left, localRect.top, localRect.right,
                             localRect.bottom, 0);
         }
         ++colorPtr;
@@ -749,8 +718,7 @@ int __fastcall RansackCreateButton(const char * app, const char * key,
 }
 
 // 0x10004610
-int __fastcall RansackDrawTextBlock(RansackTextPanel * panel,
-                                    RansackWindow * window)
+int __fastcall RansackDrawTextBlock(RansackTextPanel * panel, RansackWindow * window)
 {
     int fontId;
     int lineCount;
@@ -780,8 +748,7 @@ int __fastcall RansackDrawTextBlock(RansackTextPanel * panel,
     TEXT_LINE * line;
 
     window->m_038 = 1;
-    RansackBlitScaled((int)window->m_surfaceB, (int)window->m_flags,
-                      &panel->m_rect, 0, 0, 0);
+    RansackBlitScaled((int)window->m_surfaceB, (int)window->m_flags, &panel->m_rect, 0, 0, 0);
 
     fontId = ArgList->GetFont(panel->m_fontName, panel->m_fontSize);
     lineCount = panel->m_lineCount;
@@ -816,14 +783,9 @@ int __fastcall RansackDrawTextBlock(RansackTextPanel * panel,
                             break;
                         strcpy(destination, destination + 1);
                     }
-                    lineY = top + centerY +
-                            panel->m_lineHeight *
-                            (lineIndex - panel->m_topLine);
-                    RansackDrawText(ArgList, panel->m_fontName,
-                                    panel->m_fontSize,
-                                    (int)window->m_surfaceB,
-                                    panel->m_rect.left, lineY, 0, 1,
-                                    panel->m_color, aS_12, destination);
+                    lineY = top + centerY + panel->m_lineHeight * (lineIndex - panel->m_topLine);
+                    RansackDrawText(ArgList, panel->m_fontName, panel->m_fontSize, (int)window->m_surfaceB,
+                                    panel->m_rect.left, lineY, 0, 1, panel->m_color, aS_12, destination);
                 }
                 else
                 {
@@ -841,9 +803,7 @@ int __fastcall RansackDrawTextBlock(RansackTextPanel * panel,
                             {
                                 ch = *scan++;
                                 *out++ = ch;
-                            }
-                            while (ch != ' ' && ch != '\n' && ch != '\r' &&
-                                   strlen(scan) != 0);
+                            } while (ch != ' ' && ch != '\n' && ch != '\r' && strlen(scan) != 0);
                             *out = 0;
                             cursor = scan;
                             while (strlen(word))
@@ -855,23 +815,17 @@ int __fastcall RansackDrawTextBlock(RansackTextPanel * panel,
                             if (word[0])
                             {
                                 words.lengths[wordCount] = (int)strlen(word);
-                                ArgList->MeasureFont(fontId, word,
-                                                     &words.widths[wordCount],
-                                                     0);
+                                ArgList->MeasureFont(fontId, word, &words.widths[wordCount], 0);
                                 ++wordCount;
-                                totalWidth +=
-                                    (float)words.widths[wordCount - 1];
+                                totalWidth += (float)words.widths[wordCount - 1];
                             }
-                        }
-                        while (strlen(scan));
+                        } while (strlen(scan));
                     }
 
                     spacing = 0.0f;
                     if (wordCount > 1)
                     {
-                        spacing = ((float)(panel->m_rect.right -
-                                           panel->m_rect.left) -
-                                   totalWidth - (float)wordCount) /
+                        spacing = ((float)(panel->m_rect.right - panel->m_rect.left) - totalWidth - (float)wordCount) /
                                   (float)(wordCount - 1);
                     }
 
@@ -882,32 +836,23 @@ int __fastcall RansackDrawTextBlock(RansackTextPanel * panel,
                         wordLength = words.lengths[wordIndex];
                         strncpy(word, words.starts[wordIndex], wordLength);
                         word[wordLength] = 0;
-                        lineY = top + centerY +
-                                panel->m_lineHeight *
-                                (currentLine - panel->m_topLine);
-                        x = (int)((double)panel->m_rect.left +
-                                  (double)xOffset);
-                        RansackDrawText(ArgList, panel->m_fontName,
-                                        panel->m_fontSize,
-                                        (int)window->m_surfaceB,
-                                        x, lineY, 0, 1,
-                                        panel->m_color, aS_13, word);
-                        xOffset = (float)words.widths[wordIndex] +
-                                  spacing + xOffset;
+                        lineY = top + centerY + panel->m_lineHeight * (currentLine - panel->m_topLine);
+                        x = (int)((double)panel->m_rect.left + (double)xOffset);
+                        RansackDrawText(ArgList, panel->m_fontName, panel->m_fontSize, (int)window->m_surfaceB, x,
+                                        lineY, 0, 1, panel->m_color, aS_13, word);
+                        xOffset = (float)words.widths[wordIndex] + spacing + xOffset;
                     }
                 }
             }
             ++lineIndex;
             result = panel->m_topLine + panel->m_visibleLines;
-        }
-        while (lineIndex < result);
+        } while (lineIndex < result);
     }
     return result;
 }
 
 // 0x100049E0
-int __fastcall RansackCreateTextBox(const char * app, const char * key,
-                                    void * surface, Ransack2D * r2d, int a5,
+int __fastcall RansackCreateTextBox(const char * app, const char * key, void * surface, Ransack2D * r2d, int a5,
                                     void * desc, int callback, int owner)
 {
     int selector = -1;
@@ -982,8 +927,7 @@ int __fastcall RansackCreateTextBox(const char * app, const char * key,
     }
     if (selector >= 0)
     {
-        RansackFillRect((int)surface, 2, rc1.left - 7, rc1.top - 7,
-                        rc2.right + 7, rc2.bottom + 7, 0);
+        RansackFillRect((int)surface, 2, rc1.left - 7, rc1.top - 7, rc2.right + 7, rc2.bottom + 7, 0);
     }
     return (int)edit;
 }

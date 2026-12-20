@@ -79,8 +79,7 @@ int CHARACTER_DATA::CalcExperience(int level)
                 result += next;
             }
             ++i;
-        }
-        while (i < level);
+        } while (i < level);
         return result;
     }
     return level;
@@ -99,17 +98,28 @@ void * CHARACTER_DATA::SerializeData(int * size)
     *p++ = 0x950;
     *p++ = m_AC;
     *p++ = m_128;
-    memcpy(p, m_12C, sizeof(m_12C)); p += 8;
-    memcpy(p, m_14C, sizeof(m_14C)); p += 8;
-    memcpy(p, m_16C, sizeof(m_16C)); p += 3;
-    memcpy(p, &m_body, sizeof(m_body)); p += sizeof(m_body) / sizeof(dword);
-    memcpy(p, m_4B0, sizeof(m_4B0)); p += 9;
-    memcpy(p, &m_state, sizeof(m_state)); p += sizeof(m_state) / sizeof(dword);
-    memcpy(p, m_7C4, sizeof(m_7C4)); p += 10;
-    memcpy(p, &m_block7EC, sizeof(m_block7EC)); p += sizeof(m_block7EC) / sizeof(dword);
-    memcpy(p, m_time.m_34, sizeof(m_time.m_34)); p += 6;
-    memcpy(p, &m_skills, sizeof(m_skills)); p += sizeof(m_skills) / sizeof(dword);
-    memcpy(p, &m_tail, sizeof(m_tail)); p += 7;
+    memcpy(p, m_12C, sizeof(m_12C));
+    p += 8;
+    memcpy(p, m_14C, sizeof(m_14C));
+    p += 8;
+    memcpy(p, m_16C, sizeof(m_16C));
+    p += 3;
+    memcpy(p, &m_body, sizeof(m_body));
+    p += sizeof(m_body) / sizeof(dword);
+    memcpy(p, m_4B0, sizeof(m_4B0));
+    p += 9;
+    memcpy(p, &m_state, sizeof(m_state));
+    p += sizeof(m_state) / sizeof(dword);
+    memcpy(p, m_7C4, sizeof(m_7C4));
+    p += 10;
+    memcpy(p, &m_block7EC, sizeof(m_block7EC));
+    p += sizeof(m_block7EC) / sizeof(dword);
+    memcpy(p, m_time.m_34, sizeof(m_time.m_34));
+    p += 6;
+    memcpy(p, &m_skills, sizeof(m_skills));
+    p += sizeof(m_skills) / sizeof(dword);
+    memcpy(p, &m_tail, sizeof(m_tail));
+    p += 7;
     *size = 0x950;
     return result;
 }
@@ -126,17 +136,28 @@ int CHARACTER_DATA::DeserializeData(void * data)
 
     m_AC = *p++;
     m_128 = *p++;
-    memcpy(m_12C, p, sizeof(m_12C)); p += 8;
-    memcpy(m_14C, p, sizeof(m_14C)); p += 8;
-    memcpy(m_16C, p, sizeof(m_16C)); p += 3;
-    memcpy(&m_body, p, sizeof(m_body)); p += sizeof(m_body) / sizeof(dword);
-    memcpy(m_4B0, p, sizeof(m_4B0)); p += 9;
-    memcpy(&m_state, p, sizeof(m_state)); p += sizeof(m_state) / sizeof(dword);
-    memcpy(m_7C4, p, sizeof(m_7C4)); p += 10;
-    memcpy(&m_block7EC, p, sizeof(m_block7EC)); p += sizeof(m_block7EC) / sizeof(dword);
-    memcpy(m_time.m_34, p, sizeof(m_time.m_34)); p += 6;
-    memcpy(&m_skills, p, sizeof(m_skills)); p += sizeof(m_skills) / sizeof(dword);
-    memcpy(&m_tail, p, sizeof(m_tail)); p += 7;
+    memcpy(m_12C, p, sizeof(m_12C));
+    p += 8;
+    memcpy(m_14C, p, sizeof(m_14C));
+    p += 8;
+    memcpy(m_16C, p, sizeof(m_16C));
+    p += 3;
+    memcpy(&m_body, p, sizeof(m_body));
+    p += sizeof(m_body) / sizeof(dword);
+    memcpy(m_4B0, p, sizeof(m_4B0));
+    p += 9;
+    memcpy(&m_state, p, sizeof(m_state));
+    p += sizeof(m_state) / sizeof(dword);
+    memcpy(m_7C4, p, sizeof(m_7C4));
+    p += 10;
+    memcpy(&m_block7EC, p, sizeof(m_block7EC));
+    p += sizeof(m_block7EC) / sizeof(dword);
+    memcpy(m_time.m_34, p, sizeof(m_time.m_34));
+    p += 6;
+    memcpy(&m_skills, p, sizeof(m_skills));
+    p += sizeof(m_skills) / sizeof(dword);
+    memcpy(&m_tail, p, sizeof(m_tail));
+    p += 7;
 
     int next = 3000;
     int value;

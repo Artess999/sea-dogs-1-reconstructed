@@ -66,8 +66,7 @@ const char * MenuPath::ResolveTemplate(char * source)
                         if (*segment == delim)
                             break;
                         *key++ = *segment++;
-                    }
-                    while (remaining--);
+                    } while (remaining--);
                 }
                 *key = 0;
                 if (remaining > 0)
@@ -78,12 +77,10 @@ const char * MenuPath::ResolveTemplate(char * source)
                 segment = 0;
             }
             returned[0] = 0;
-            GetPrivateProfileStringA(AppName, keyName, Default, returned,
-                                     0x400, m_interface);
+            GetPrivateProfileStringA(AppName, keyName, Default, returned, 0x400, m_interface);
             strcat(destination, returned);
             p = sub_1000EE30(segment, asc_1001CEB4);
-        }
-        while (p);
+        } while (p);
         if (segment)
             strcat(destination, segment);
         result = (const char *)(strlen(destination) + 1);
@@ -137,8 +134,7 @@ const char * MenuPath::ResolveApp(const char * app, char * source)
                         if (*keyPos == delim)
                             break;
                         *key++ = *keyPos++;
-                    }
-                    while (remaining--);
+                    } while (remaining--);
                 }
                 *key = 0;
                 if (remaining > 0)
@@ -149,8 +145,7 @@ const char * MenuPath::ResolveApp(const char * app, char * source)
             {
                 next = 0;
             }
-            GetPrivateProfileStringA(app, keyName, (const char *)byte_1001F7FC,
-                                     returned, 0x400, m_file);
+            GetPrivateProfileStringA(app, keyName, (const char *)byte_1001F7FC, returned, 0x400, m_file);
             ResolveTemplate(returned);
             ResolveApp(app, returned);
             expanded[0] = 0;
@@ -172,8 +167,7 @@ const char * MenuPath::ResolveApp(const char * app, char * source)
                     }
                     expanded[out] = 0;
                     ++in;
-                }
-                while (in < strlen(returned) + 1);
+                } while (in < strlen(returned) + 1);
             }
             strcpy(returned, expanded);
             strcat(destination, returned);
@@ -195,8 +189,7 @@ const char * MenuPath::ReadKey(const char * app, const char * key, char * out)
 {
     char expanded[1024];
 
-    GetPrivateProfileStringA(app, key, (const char *)byte_1001F7FC, out,
-                             0x400, m_file);
+    GetPrivateProfileStringA(app, key, (const char *)byte_1001F7FC, out, 0x400, m_file);
     ResolveTemplate(out);
     const char * result = ResolveApp(app, out);
     unsigned int outCount = 0;
@@ -220,8 +213,7 @@ const char * MenuPath::ReadKey(const char * app, const char * key, char * out)
                 }
                 expanded[outCount] = 0;
                 ++in;
-            }
-            while (in < strlen(out) + 1);
+            } while (in < strlen(out) + 1);
         }
         result = (const char *)(strlen(expanded) + 1);
         memcpy(out, expanded, (size_t)result);
@@ -235,8 +227,7 @@ char * MenuPath::GetKey(const char * app, const char * key)
     char expanded[1024];
     char * value = m_value;
 
-    GetPrivateProfileStringA(app, key, (const char *)byte_1001F800, value,
-                             0x400, m_file);
+    GetPrivateProfileStringA(app, key, (const char *)byte_1001F800, value, 0x400, m_file);
     ResolveTemplate(value);
     ResolveApp(app, value);
     unsigned int out = 0;
@@ -260,8 +251,7 @@ char * MenuPath::GetKey(const char * app, const char * key)
             }
             expanded[out] = 0;
             ++in;
-        }
-        while (in < strlen(value) + 1);
+        } while (in < strlen(value) + 1);
     }
     strcpy(value, expanded);
     return value;
@@ -273,8 +263,7 @@ const char * MenuPath::GetKeyCopy(const char * app, const char * key, char * out
     char expanded[1024];
     char * value = m_value;
 
-    GetPrivateProfileStringA(app, key, (const char *)byte_1001F800, value,
-                             0x400, m_file);
+    GetPrivateProfileStringA(app, key, (const char *)byte_1001F800, value, 0x400, m_file);
     ResolveTemplate(value);
     ResolveApp(app, value);
     unsigned int outCount = 0;
@@ -298,8 +287,7 @@ const char * MenuPath::GetKeyCopy(const char * app, const char * key, char * out
                 }
                 expanded[outCount] = 0;
                 ++in;
-            }
-            while (in < strlen(value) + 1);
+            } while (in < strlen(value) + 1);
         }
         strcpy(value, expanded);
     }
@@ -320,8 +308,7 @@ const char * MenuPath::GetKeyCopy(const char * app, const char * key, char * out
             out[dst++] = c;
             ++i;
         }
-    }
-    while (i < strlen(value));
+    } while (i < strlen(value));
     out[dst] = 0;
     return ResolveTemplate(out);
 }
@@ -350,8 +337,7 @@ void MenuPath::GetText(char * source)
                 source[dst++] = c;
                 ++i;
             }
-        }
-        while (i < strlen(value));
+        } while (i < strlen(value));
         source[dst] = 0;
     }
 }
@@ -369,8 +355,7 @@ int MenuPath::GetInt(const char * app, const char * key, int * out)
     char expanded[1024];
     char * value = m_value;
 
-    GetPrivateProfileStringA(app, key, (const char *)byte_1001F800, value,
-                             0x400, m_file);
+    GetPrivateProfileStringA(app, key, (const char *)byte_1001F800, value, 0x400, m_file);
     ResolveTemplate(value);
     ResolveApp(app, value);
     unsigned int outCount = 0;
@@ -394,8 +379,7 @@ int MenuPath::GetInt(const char * app, const char * key, int * out)
                 }
                 expanded[outCount] = 0;
                 ++in;
-            }
-            while (in < strlen(value) + 1);
+            } while (in < strlen(value) + 1);
         }
         strcpy(value, expanded);
     }
@@ -408,8 +392,7 @@ int * MenuPath::GetIntList(const char * app, const char * key, int * out)
     char expanded[1024];
     char * value = m_value;
 
-    GetPrivateProfileStringA(app, key, (const char *)byte_1001F800, value,
-                             0x400, m_file);
+    GetPrivateProfileStringA(app, key, (const char *)byte_1001F800, value, 0x400, m_file);
     ResolveTemplate(value);
     ResolveApp(app, value);
     unsigned int outCount = 0;
@@ -433,8 +416,7 @@ int * MenuPath::GetIntList(const char * app, const char * key, int * out)
                 }
                 expanded[outCount] = 0;
                 ++in;
-            }
-            while (in < strlen(value) + 1);
+            } while (in < strlen(value) + 1);
         }
         strcpy(value, expanded);
     }
@@ -455,14 +437,12 @@ int * MenuPath::GetIntList(const char * app, const char * key, int * out)
 }
 
 // 0x1000FAE0
-void MenuPath::GetRect(const char * app, const char * key, RECT * out,
-                       float sx, float sy)
+void MenuPath::GetRect(const char * app, const char * key, RECT * out, float sx, float sy)
 {
     char expanded[1024];
     char * value = m_value;
 
-    GetPrivateProfileStringA(app, key, (const char *)byte_1001F800, value,
-                             0x400, m_file);
+    GetPrivateProfileStringA(app, key, (const char *)byte_1001F800, value, 0x400, m_file);
     ResolveTemplate(value);
     ResolveApp(app, value);
     unsigned int outCount = 0;
@@ -486,8 +466,7 @@ void MenuPath::GetRect(const char * app, const char * key, RECT * out,
                 }
                 expanded[outCount] = 0;
                 ++in;
-            }
-            while (in < strlen(value) + 1);
+            } while (in < strlen(value) + 1);
         }
         strcpy(value, expanded);
     }
@@ -503,14 +482,12 @@ void MenuPath::GetRect(const char * app, const char * key, RECT * out,
 }
 
 // 0x1000FC80
-void MenuPath::GetPoint(const char * app, const char * key, int * out,
-                        float sx, float sy)
+void MenuPath::GetPoint(const char * app, const char * key, int * out, float sx, float sy)
 {
     char expanded[1024];
     char * value = m_value;
 
-    GetPrivateProfileStringA(app, key, (const char *)byte_1001F800, value,
-                             0x400, m_file);
+    GetPrivateProfileStringA(app, key, (const char *)byte_1001F800, value, 0x400, m_file);
     ResolveTemplate(value);
     ResolveApp(app, value);
     unsigned int outCount = 0;
@@ -534,8 +511,7 @@ void MenuPath::GetPoint(const char * app, const char * key, int * out,
                 }
                 expanded[outCount] = 0;
                 ++in;
-            }
-            while (in < strlen(value) + 1);
+            } while (in < strlen(value) + 1);
         }
         strcpy(value, expanded);
     }
@@ -593,8 +569,7 @@ void Menu2D::SetViewport(int x, int y)
 }
 
 // 0x1000FEE0
-MenuButton * Menu2D::CreateButton(int a2, RECT * rc, int a4, int a5,
-                                  int a6, int a7)
+MenuButton * Menu2D::CreateButton(int a2, RECT * rc, int a4, int a5, int a6, int a7)
 {
     MenuButton * w = new MenuButton(m_owner);
     if (!w)
@@ -614,8 +589,7 @@ MenuButton * Menu2D::CreateButton(int a2, RECT * rc, int a4, int a5,
 }
 
 // 0x1000FF80
-MenuTextPanel * Menu2D::CreateTextPanel(int a2, RECT * rc, MenuFont * font,
-                                        const char * fontName, int fontSize,
+MenuTextPanel * Menu2D::CreateTextPanel(int a2, RECT * rc, MenuFont * font, const char * fontName, int fontSize,
                                         int surface, int callback, int user)
 {
     MenuTextPanel * w = new MenuTextPanel;
@@ -658,8 +632,7 @@ MenuEditBox * Menu2D::CreateEditBox(int a2, RECT * rc, int a4, int a5, int a6)
 }
 
 // 0x100100C0
-void Menu2D::AttachEditBoxButtons(MenuEditBox * edit, RECT * rc1, RECT * rc2,
-                                  int a5, int a6)
+void Menu2D::AttachEditBoxButtons(MenuEditBox * edit, RECT * rc1, RECT * rc2, int a5, int a6)
 {
     if (!edit)
         return;

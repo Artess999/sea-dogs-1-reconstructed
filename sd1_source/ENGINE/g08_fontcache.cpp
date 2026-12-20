@@ -14,7 +14,7 @@ struct ENGINE_RENDERER;
 
 class FontTexturePage
 {
-public:
+  public:
     FontTexturePage();
     ~FontTexturePage();
     void AttachDevice(void * device);
@@ -26,16 +26,16 @@ public:
     void AddRef();
     void ReleaseRef();
 
-    byte  m_unk_00[0x28];        // +0x00 .. +0x27
-    int   m_clipEnabled;         // +0x28
-    RECT  m_clipRect;            // +0x2C .. +0x3B
-    dword m_unk3C;               // +0x3C
-    int   m_flags;               // +0x40
-    dword m_color;               // +0x44
-    int   m_refCount;            // +0x48
-    int   m_fontHeight;          // +0x4C
-    byte  m_unk_50[0x2948 - 0x50]; // +0x50 .. +0x2947
-    char  m_faceKey[0x2A90 - 0x2948]; // +0x2948 .. +0x2A8F
+    byte m_unk_00[0x28];             // +0x00 .. +0x27
+    int m_clipEnabled;               // +0x28
+    RECT m_clipRect;                 // +0x2C .. +0x3B
+    dword m_unk3C;                   // +0x3C
+    int m_flags;                     // +0x40
+    dword m_color;                   // +0x44
+    int m_refCount;                  // +0x48
+    int m_fontHeight;                // +0x4C
+    byte m_unk_50[0x2948 - 0x50];    // +0x50 .. +0x2947
+    char m_faceKey[0x2A90 - 0x2948]; // +0x2948 .. +0x2A8F
 };
 
 FontTextureCache * FontTextureCache::Initialize()

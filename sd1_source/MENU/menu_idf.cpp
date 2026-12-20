@@ -34,8 +34,7 @@ MenuIdf::~MenuIdf()
 // ref 0x10001910 (slot 1)
 int MenuIdf::Open(const char * filename)
 {
-    HANDLE h = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, 0,
-                           OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
+    HANDLE h = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
     m_hFile = h;
     if (h == INVALID_HANDLE_VALUE)
         return 0;
@@ -121,8 +120,7 @@ int MenuIdf::LoadRecord(int index)
                 if (m_cacheIds[i] == (dword)index)
                 {
                     m_fieldCount = m_cache[i].fieldCount;
-                    memcpy(m_fields, m_cache[i].fields,
-                           132 * m_fieldCount);
+                    memcpy(m_fields, m_cache[i].fields, 132 * m_fieldCount);
                     return 1;
                 }
             }

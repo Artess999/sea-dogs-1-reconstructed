@@ -112,16 +112,14 @@ dword FAKELS_GROUP::ProcessMessage(MESSAGE * message)
     {
         memset(name, 0, 64);
 
-        FGROUP_MESSAGE_0E * payload =
-            (FGROUP_MESSAGE_0E *)&message->argument;
+        FGROUP_MESSAGE_0E * payload = (FGROUP_MESSAGE_0E *)&message->argument;
         memcpy(tag, payload->tag, 3);
         tag[3] = 0;
 
         dword len = payload->len;
         memcpy(name, payload->name, len);
 
-        FGROUP_MESSAGE_TAIL * tail =
-            (FGROUP_MESSAGE_TAIL *)&payload->name[len];
+        FGROUP_MESSAGE_TAIL * tail = (FGROUP_MESSAGE_TAIL *)&payload->name[len];
         valA = tail->valA;
         valB = tail->valB;
         valC = tail->valC;
@@ -220,8 +218,7 @@ dword FAKELS_GROUP::Realize(dword delta)
         {
             if (m_state[i])
             {
-                FGROUP_FRAME * frame = (FGROUP_FRAME *)m_renderer->v21(
-                    &out1, &out2, m_model, m_state[i]);
+                FGROUP_FRAME * frame = (FGROUP_FRAME *)m_renderer->v21(&out1, &out2, m_model, m_state[i]);
                 float * matrix = frame->matrix;
                 float * scale = out1;
                 FGROUP_POINT pt;
@@ -270,8 +267,7 @@ dword FAKELS_GROUP::f4(dword a, dword b)
 
     for (long i = 0; i < m_5EC; ++i)
     {
-        m_renderer->v11(m_points[i].x, m_points[i].y, m_points[i].z,
-                        m_5FC, m_5F0, 1.0f, 4, 4, m_5F4);
+        m_renderer->v11(m_points[i].x, m_points[i].y, m_points[i].z, m_5FC, m_5F0, 1.0f, 4, 4, m_5F4);
     }
 
     m_renderer->v27(0x0E, 1);

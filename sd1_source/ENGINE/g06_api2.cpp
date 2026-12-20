@@ -19,9 +19,7 @@ long ENGINE_2D_API::CreateSprite(RECT * rect)
     if (g_traceEnabled)
     {
         if (rect)
-            Engine_Trace(&g_server, aCreatingSprite,
-                         rect->right - rect->left,
-                         rect->bottom - rect->top);
+            Engine_Trace(&g_server, aCreatingSprite, rect->right - rect->left, rect->bottom - rect->top);
         else
             Engine_Trace(&g_server, aCreatingSprite_0);
     }
@@ -50,18 +48,13 @@ long ENGINE_2D_API::LoadSprite(const char * name)
 
 void ENGINE_2D_API::DrawImage(dword, dword a1, dword a2, dword a3, dword a4, float a5)
 {
-    lpContext->DrawSpriteProjected(
-        (int)a1,
-        reinterpret_cast<float&>(a2),
-        reinterpret_cast<float&>(a3),
-        reinterpret_cast<float&>(a4),
-        reinterpret_cast<int&>(a5));
+    lpContext->DrawSpriteProjected((int)a1, reinterpret_cast<float &>(a2), reinterpret_cast<float &>(a3),
+                                   reinterpret_cast<float &>(a4), reinterpret_cast<int &>(a5));
 }
 
 void ENGINE_2D_API::FillRect(dword, dword a1, dword a2, dword a3, dword a4, dword a5)
 {
-    lpContext->DrawSpriteBlend(
-        (int)a1, (int)a2, (RECT *)a3, (RECT *)a4, (int)a5);
+    lpContext->DrawSpriteBlend((int)a1, (int)a2, (RECT *)a3, (RECT *)a4, (int)a5);
 }
 
 void ENGINE_2D_API::DrawSprite(dword a, dword b, RECT * rc, dword d, dword e)
@@ -75,8 +68,7 @@ void ENGINE_2D_API::DrawSprite(dword a, dword b, RECT * rc, dword d, dword e)
     RECT drawRect;
     memcpy(&drawRect, layer->m_cameras[index].m_rect, sizeof(RECT));
     OffsetRect(&out, drawRect.left, drawRect.top);
-    lpContext->DrawSpriteClipped(
-        (int)b, &out, (RECT *)d, (dword)e);
+    lpContext->DrawSpriteClipped((int)b, &out, (RECT *)d, (dword)e);
 }
 
 long ENGINE_2D_API::GetSpriteRect(long id, RECT * out)
@@ -160,8 +152,7 @@ long ENGINE_2D_API::SaveScreenTga(long id, const char * fileName)
     header.m_height[0] = (byte)(height & 0xFF);
     header.m_height[1] = (byte)((height >> 8) & 0xFF);
 
-    HANDLE hFile = CreateFileA(fileName, GENERIC_WRITE, FILE_SHARE_READ, 0,
-                               CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
+    HANDLE hFile = CreateFileA(fileName, GENERIC_WRITE, FILE_SHARE_READ, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
     if (hFile == INVALID_HANDLE_VALUE)
         return -1;
 

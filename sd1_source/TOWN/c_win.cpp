@@ -34,8 +34,7 @@ TWN_WINDOW::~TWN_WINDOW()
 int TWN_WINDOW::Create()
 {
     m_2d = new TWN_2D(dword_1001F508, 0);
-    m_994 = TWN_CreateImage(
-        lpFileName->GetKey(aMessagebox, aBackground), ReturnedString);
+    m_994 = TWN_CreateImage(lpFileName->GetKey(aMessagebox, aBackground), ReturnedString);
     m_018 = 0;
     m_01C = 0;
     m_2d->SetViewport(0, 0);
@@ -46,25 +45,18 @@ int TWN_WINDOW::Create()
     m_008 = TWN_CreateSurface(&m_screenRect);
     m_004 = TWN_CreateSurface(&m_screenRect);
     m_058 = 1;
-    lpFileName->GetRectKey(aMessagebox_0, aFonRect, m_frame,
-                           flt_1001F194, flt_1001F1D8);
-    m_editControl = (TWN_TEXTPANEL *)TWN_CreateText(
-        aMessagebox_1, aEdittext, (int)m_004, 1,
-        (int)TWN_WindowEditNotify, (int)this, m_2d);
-    TWN_CreateButton(aMessagebox_2, aLbYes, -1, 0, 0, 15,
-                     (int)TWN_WindowButtonNotify, (int)this,
+    lpFileName->GetRectKey(aMessagebox_0, aFonRect, m_frame, flt_1001F194, flt_1001F1D8);
+    m_editControl = (TWN_TEXTPANEL *)TWN_CreateText(aMessagebox_1, aEdittext, (int)m_004, 1, (int)TWN_WindowEditNotify,
+                                                    (int)this, m_2d);
+    TWN_CreateButton(aMessagebox_2, aLbYes, -1, 0, 0, 15, (int)TWN_WindowButtonNotify, (int)this,
                      reinterpret_cast<char *>(&m_slots[0]), m_2d);
-    TWN_CreateButton(aMessagebox_3, aLbOk, -1, 2, 0, 15,
-                     (int)TWN_WindowButtonNotify, (int)this,
+    TWN_CreateButton(aMessagebox_3, aLbOk, -1, 2, 0, 15, (int)TWN_WindowButtonNotify, (int)this,
                      reinterpret_cast<char *>(&m_slots[2]), m_2d);
-    TWN_CreateButton(aMessagebox_4, aLbNo, -1, 1, 0, 15,
-                     (int)TWN_WindowButtonNotify, (int)this,
+    TWN_CreateButton(aMessagebox_4, aLbNo, -1, 1, 0, 15, (int)TWN_WindowButtonNotify, (int)this,
                      reinterpret_cast<char *>(&m_slots[1]), m_2d);
-    TWN_CreateButton(aMessagebox_5, aLbCancel, -1, 3, 0, 15,
-                     (int)TWN_WindowButtonNotify, (int)this,
+    TWN_CreateButton(aMessagebox_5, aLbCancel, -1, 3, 0, 15, (int)TWN_WindowButtonNotify, (int)this,
                      reinterpret_cast<char *>(&m_slots[3]), m_2d);
-    int result = TWN_CreateButton(aMessagebox_6, aLbRetry, -1, 4, 0, 15,
-                                  (int)TWN_WindowButtonNotify, (int)this,
+    int result = TWN_CreateButton(aMessagebox_6, aLbRetry, -1, 4, 0, 15, (int)TWN_WindowButtonNotify, (int)this,
                                   reinterpret_cast<char *>(&m_slots[4]), m_2d);
     m_buttonCount = 0;
     return result;
@@ -101,8 +93,7 @@ int TWN_WINDOW::Update()
     }
     if (m_038)
     {
-        TWN_BUTTON * button =
-            m_slots[m_buttonOrder[m_currentButton]].m_widget;
+        TWN_BUTTON * button = m_slots[m_buttonOrder[m_currentButton]].m_widget;
         button->SetState(1);
         TWN_Blit(m_008, m_018, m_01C, 0);
     }
@@ -191,8 +182,7 @@ int TWN_WINDOW::OpenDialog(int a2, char * source, int a4, int a5, int a6)
     if (m_dialogFlags & 0x10)
         m_buttonOrder[m_buttonCount++] = 4;
 
-    int x = (int)(flt_1001F194 * 400.0f -
-                  (130 * m_buttonCount - 130) * 0.5f);
+    int x = (int)(flt_1001F194 * 400.0f - (130 * m_buttonCount - 130) * 0.5f);
     m_currentButton = 0;
     TWN_BlitImage(m_004, a2, 0, 0, 0);
     TWN_BlitRect(m_004, m_994, &m_frameRect, 0);
@@ -206,40 +196,34 @@ int TWN_WINDOW::OpenDialog(int a2, char * source, int a4, int a5, int a6)
     if (m_dialogFlags & 1)
     {
         m_slots[0].m_widget->SetActive(1);
-        m_slots[0].m_widget->OffsetPosition(
-            (int)(x - 65.0f), m_slots[0].m_widget->m_rect.top);
+        m_slots[0].m_widget->OffsetPosition((int)(x - 65.0f), m_slots[0].m_widget->m_rect.top);
         x += 130;
     }
     if (m_dialogFlags & 4)
     {
         m_slots[2].m_widget->SetActive(1);
-        m_slots[2].m_widget->OffsetPosition(
-            (int)(x - 65.0f), m_slots[2].m_widget->m_rect.top);
+        m_slots[2].m_widget->OffsetPosition((int)(x - 65.0f), m_slots[2].m_widget->m_rect.top);
         x += 130;
     }
     if (m_dialogFlags & 0x10)
     {
         m_slots[4].m_widget->SetActive(1);
-        m_slots[4].m_widget->OffsetPosition(
-            (int)(x - 65.0f), m_slots[4].m_widget->m_rect.top);
+        m_slots[4].m_widget->OffsetPosition((int)(x - 65.0f), m_slots[4].m_widget->m_rect.top);
         x += 130;
     }
     if (m_dialogFlags & 2)
     {
         m_slots[1].m_widget->SetActive(1);
-        m_slots[1].m_widget->OffsetPosition(
-            (int)(x - 65.0f), m_slots[1].m_widget->m_rect.top);
+        m_slots[1].m_widget->OffsetPosition((int)(x - 65.0f), m_slots[1].m_widget->m_rect.top);
         x += 130;
     }
     if (m_dialogFlags & 8)
     {
         m_slots[3].m_widget->SetActive(1);
-        m_slots[3].m_widget->OffsetPosition(
-            (int)(x - 65.0f), m_slots[3].m_widget->m_rect.top);
+        m_slots[3].m_widget->OffsetPosition((int)(x - 65.0f), m_slots[3].m_widget->m_rect.top);
     }
 
-    TWN_BUTTON * current =
-        m_slots[m_buttonOrder[m_currentButton]].m_widget;
+    TWN_BUTTON * current = m_slots[m_buttonOrder[m_currentButton]].m_widget;
     current->SetState(1);
     int result = m_editControl->SetText(source);
     m_03C = 1;
@@ -265,11 +249,7 @@ void __fastcall TWN_WindowButtonNotify(TWN_BUTTON * button, TWN_WINDOW * win)
             }
         }
     }
-    TWN_BlitImage(win->m_008,
-                  win->m_slots[button->m_1C].m_surfaces[state],
-                  button->m_rect.left,
-                  button->m_rect.top,
-                  1);
+    TWN_BlitImage(win->m_008, win->m_slots[button->m_1C].m_surfaces[state], button->m_rect.left, button->m_rect.top, 1);
     if (clicked)
     {
         switch (button->m_1C)
@@ -312,13 +292,9 @@ void __fastcall TWN_WindowEditNotify(TWN_TEXTPANEL * edit, TWN_WINDOW * win)
     TWN_BlitScaled(win->m_008, win->m_004, &edit->m_rect, 0, 0, 0);
     int top = edit->m_rect.top;
     int lineHeight = 0;
-    ArgList->MeasureText(edit->m_fontName, edit->m_fontSize, 1,
-                         aAbcd, 0, &lineHeight);
-    int yOffset = (int)((edit->m_rect.bottom -
-                         edit->m_lineCount * lineHeight - top) * 0.5f);
-    for (int lineIndex = edit->m_topLine;
-         lineIndex < edit->m_topLine + edit->m_visibleLines;
-         ++lineIndex)
+    ArgList->MeasureText(edit->m_fontName, edit->m_fontSize, 1, aAbcd, 0, &lineHeight);
+    int yOffset = (int)((edit->m_rect.bottom - edit->m_lineCount * lineHeight - top) * 0.5f);
+    for (int lineIndex = edit->m_topLine; lineIndex < edit->m_topLine + edit->m_visibleLines; ++lineIndex)
     {
         if (lineIndex < edit->m_lineCount)
         {
@@ -327,11 +303,8 @@ void __fastcall TWN_WindowEditNotify(TWN_TEXTPANEL * edit, TWN_WINDOW * win)
             strncpy(text, line->start, line->count);
             text[line->count] = 0;
             int x = (int)((edit->m_rect.left + edit->m_rect.right) * 0.5f);
-            int y = top + yOffset +
-                    lineHeight * (lineIndex - edit->m_topLine);
-            TWN_DrawText(ArgList, edit->m_fontName, edit->m_fontSize,
-                         win->m_008, x, y, 1, 1, edit->m_color,
-                         aS, text);
+            int y = top + yOffset + lineHeight * (lineIndex - edit->m_topLine);
+            TWN_DrawText(ArgList, edit->m_fontName, edit->m_fontSize, win->m_008, x, y, 1, 1, edit->m_color, aS, text);
         }
     }
 }

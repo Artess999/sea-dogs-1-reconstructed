@@ -11,8 +11,8 @@
 // Typed cursor over the message payload starting at message->reserved.
 union WS_HMENU_MESSAGE_CURSOR
 {
-    dword *words;
-    char *text;
+    dword * words;
+    char * text;
 };
 
 // The vapi release entry (slot 0xB4): cdecl, api as its first stack argument.
@@ -22,16 +22,16 @@ union WS_HMENU_MESSAGE_CURSOR
 // advances by.
 struct WS_ROW
 {
-    char  text[0x100];   // +0x000
-    float x;             // +0x100
-    float width;         // +0x104
+    char text[0x100]; // +0x000
+    float x;          // +0x100
+    float width;      // +0x104
 };
 
 // The horizontal menu bar: 32 caption rows laid out left to right inside the
 // rectangle the engine hands it with 0x387. Object 0x2204.
 class WS_HMENU : public Entity
 {
-public:
+  public:
     // The engine object the menu registered with vapi 0x34 is released through
     // the cdecl release entry when the widget goes away. Kept in the class so
     // the scalar deleting destructor carries the body, as in the reference.
@@ -49,32 +49,32 @@ public:
 
     void Layout();
 
-    dword m_id;              // +0x004
-    dword m_unused08;        // +0x008
-    dword m_visible;         // +0x00C
-    char  m_pad[0x74];       // +0x010 .. +0x083
-    VAPI * m_api;            // +0x084
-    SERVICE * m_service;     // +0x088
+    dword m_id;               // +0x004
+    dword m_unused08;         // +0x008
+    dword m_visible;          // +0x00C
+    char m_pad[0x74];         // +0x010 .. +0x083
+    VAPI * m_api;             // +0x084
+    SERVICE * m_service;      // +0x088
     WIDGET_OBJECT * m_widget; // +0x08C
-    long  m_count;           // +0x090
-    long  m_current;         // +0x094
-    WS_ROW m_rows[32];       // +0x098 .. +0x2197
-    float m_top;             // +0x2198
-    float m_height;          // +0x219C
-    char  m_pad2[0x14];      // +0x21A0 .. +0x21B3
-    dword m_flags;           // +0x21B4
-    RECT_F m_clip;           // +0x21B8
-    long  m_pressed;         // +0x21C8
-    long  m_inside;          // +0x21CC
-    long  m_21D0;            // +0x21D0
-    long  m_ready;           // +0x21D4
-    long  m_size[2];         // +0x21D8
-    dword m_texture;         // +0x21E0
-    RECT_F m_rect;           // +0x21E4
-    long  m_21F4;            // +0x21F4
-    dword m_target;          // +0x21F8
-    long  m_bg;              // +0x21FC
-    void * m_handle;         // +0x2200
+    long m_count;             // +0x090
+    long m_current;           // +0x094
+    WS_ROW m_rows[32];        // +0x098 .. +0x2197
+    float m_top;              // +0x2198
+    float m_height;           // +0x219C
+    char m_pad2[0x14];        // +0x21A0 .. +0x21B3
+    dword m_flags;            // +0x21B4
+    RECT_F m_clip;            // +0x21B8
+    long m_pressed;           // +0x21C8
+    long m_inside;            // +0x21CC
+    long m_21D0;              // +0x21D0
+    long m_ready;             // +0x21D4
+    long m_size[2];           // +0x21D8
+    dword m_texture;          // +0x21E0
+    RECT_F m_rect;            // +0x21E4
+    long m_21F4;              // +0x21F4
+    dword m_target;           // +0x21F8
+    long m_bg;                // +0x21FC
+    void * m_handle;          // +0x2200
 };
 
 #endif

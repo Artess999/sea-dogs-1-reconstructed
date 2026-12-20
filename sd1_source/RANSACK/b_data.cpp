@@ -56,24 +56,19 @@ int RansackWorld::LoadShips()
         sscanf(GetField(m_shipCount, aMaxcrew), aD_35, &r->maxCrew);
         sscanf(GetField(m_shipCount, aMincrew), aD_36, &r->minCrew);
         sscanf(GetField(m_shipCount, aLength), aD_37, &r->length);
-        sscanf(GetField(m_shipCount, aSpeedrate), s_fmtFloat_100187AC,
-               &r->speedRate);
-        sscanf(GetField(m_shipCount, aTurnrate), s_fmtFloat_100187BC,
-               &r->turnRate);
+        sscanf(GetField(m_shipCount, aSpeedrate), s_fmtFloat_100187AC, &r->speedRate);
+        sscanf(GetField(m_shipCount, aTurnrate), s_fmtFloat_100187BC, &r->turnRate);
         sscanf(GetField(m_shipCount, aHitpoint), aD_38, &r->hitPoint);
-        sscanf(GetField(m_shipCount, aDraft), aDD_3,
-               &r->draft[0], &r->draft[1]);
+        sscanf(GetField(m_shipCount, aDraft), aDD_3, &r->draft[0], &r->draft[1]);
         sscanf(GetField(m_shipCount, aDamagemin), aD_39, &r->damageMin);
-        sscanf(GetField(m_shipCount, aCannonback), aDDD_10,
-               &r->cannonBack[0], &r->cannonBack[1], &r->cannonBack[2]);
-        sscanf(GetField(m_shipCount, aCannonforward), aD_40,
-               &r->cannonForward);
+        sscanf(GetField(m_shipCount, aCannonback), aDDD_10, &r->cannonBack[0], &r->cannonBack[1], &r->cannonBack[2]);
+        sscanf(GetField(m_shipCount, aCannonforward), aD_40, &r->cannonForward);
         sscanf(GetField(m_shipCount, aCannonstotal), aD_41, &r->cannonsTotal);
         sscanf(GetField(m_shipCount, aBuyprice), aD_42, &r->buyPrice);
         sscanf(GetField(m_shipCount, aSellprice), aD_43, &r->sellPrice);
         sscanf(GetField(m_shipCount, aWeaponType), aD_44, &r->weaponType);
-        sscanf(GetField(m_shipCount, aDeckcannons), aDDD_11,
-               &r->deckCannons[0], &r->deckCannons[1], &r->deckCannons[2]);
+        sscanf(GetField(m_shipCount, aDeckcannons), aDDD_11, &r->deckCannons[0], &r->deckCannons[1],
+               &r->deckCannons[2]);
         SetString(r->filename, m_idf.GetField(m_shipCount, aFilename_0));
         for (int i = 0; i < 3; ++i)
         {
@@ -105,14 +100,12 @@ int RansackWorld::LoadCannons()
         strcpy(r->name, name);
         SetString(r->filename, GetField(m_cannonCount, aFilename_1));
         sscanf(GetField(m_cannonCount, aFirerange), aD_45, &r->fireRange);
-        sscanf(GetField(m_cannonCount, aDamage), s_fmtFloat_100188D0,
-               &r->damage);
+        sscanf(GetField(m_cannonCount, aDamage), s_fmtFloat_100188D0, &r->damage);
         sscanf(GetField(m_cannonCount, aReloadtime), aD_46, &r->reloadTime);
         sscanf(GetField(m_cannonCount, aWeight_0), aD_47, &r->weight);
         sscanf(GetField(m_cannonCount, aPrice_0), aD_48, &r->price);
-        sscanf(GetField(m_cannonCount, aParams_0), aDDDDD_1,
-               &r->params[0], &r->params[1], &r->params[2],
-               &r->params[3], &r->params[4]);
+        sscanf(GetField(m_cannonCount, aParams_0), aDDDDD_1, &r->params[0], &r->params[1], &r->params[2], &r->params[3],
+               &r->params[4]);
         SetString(r->filename, m_idf.GetField(m_cannonCount, aFilename_2));
         ++m_cannonCount;
     }
@@ -206,8 +199,7 @@ int RansackWorld::LoadSkills()
         GAME_SKILL_RECORD * skill = &m_skills[index];
         SetString(skill->name, name);
         sscanf(GetField(index, aFilename_6), aS_10, skill->filename);
-        sscanf(GetField(index, aUpgradePerPoin), aD_53,
-               &skill->upgradePerPoint);
+        sscanf(GetField(index, aUpgradePerPoin), aD_53, &skill->upgradePerPoint);
         sscanf(GetField(index, aMinValue), aD_54, &skill->minValue);
         sscanf(GetField(index, aMaxValue), aD_55, &skill->maxValue);
         sscanf(GetField(index, aText_1), aS_11, skill->text);
@@ -234,8 +226,7 @@ int RansackWorld::LoadIslands()
         SetString(island->name, name);
         SetString(island->className, GetField(index, aClass_3));
         sscanf(GetField(index, aMapCell), aD_56, &island->mapCell);
-        sscanf(GetField(index, aType_4), aDDD_12,
-               &island->type[0], &island->type[1], &island->type[2]);
+        sscanf(GetField(index, aType_4), aDDD_12, &island->type[0], &island->type[1], &island->type[2]);
         SetString(island->tradeName, GetField(index, aTradeName));
         SetString(island->town, GetField(index, aTown));
         sscanf(GetField(index, aNation), aD_57, &island->nation);
@@ -285,8 +276,7 @@ int __fastcall RansackFindShipIndex(const void * shipObject)
 {
     if (!shipObject)
         return -1;
-    const RANSACK_SHIP_MODEL_REF * ship =
-        reinterpret_cast<const RANSACK_SHIP_MODEL_REF *>(shipObject);
+    const RANSACK_SHIP_MODEL_REF * ship = reinterpret_cast<const RANSACK_SHIP_MODEL_REF *>(shipObject);
     for (int i = 0; i < dword_1001A894->m_shipCount; ++i)
     {
         if (!_strcmpi(dword_1001A894->m_ships[i].filename, ship->filename))

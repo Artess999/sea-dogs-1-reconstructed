@@ -13,50 +13,49 @@
 // module calls carry a useful signature; the rest keep the slot offsets.
 class ALPHABLENDER_SERVICE
 {
-public:
-    virtual ~ALPHABLENDER_SERVICE();                // +0x00
-    virtual void s01();                             // +0x04
-    virtual void s02();                             // +0x08
-    virtual void s03();                             // +0x0C
-    virtual void s04();                             // +0x10
-    virtual void s05();                             // +0x14
-    virtual void s06();                             // +0x18
-    virtual void *s07(dword id);                    // +0x1C model object
-    virtual void s08();                             // +0x20
-    virtual void s09();                             // +0x24
-    virtual void s10();                             // +0x28
-    virtual void s11();                             // +0x2C
-    virtual void s12();                             // +0x30
-    virtual void s13(void *data);                   // +0x34 submit render info
-    virtual void s14();                             // +0x38
-    virtual void s15();                             // +0x3C
-    virtual void s16();                             // +0x40
-    virtual void s17();                             // +0x44
-    virtual void s18();                             // +0x48
-    virtual void s19();                             // +0x4C
-    virtual int s20(dword geoID);                   // +0x50 segment count
-    virtual void *s21(void **vertices, void **indices,
-                      dword geoID, dword index);    // +0x54 segment lookup
-    virtual void s22();                             // +0x58
-    virtual void s23();                             // +0x5C
-    virtual void s24();                             // +0x60
-    virtual int s25(dword geoID, int level);        // +0x64 group/level select
-    virtual void s26();                             // +0x68
-    virtual void s27(dword a, dword b);             // +0x6C render state
-    virtual void s28();                             // +0x70
-    virtual void s29();                             // +0x74
-    virtual void s30();                             // +0x78
-    virtual void s31();                             // +0x7C
-    virtual void s32();                             // +0x80
-    virtual void s33();                             // +0x84
-    virtual void s34();                             // +0x88
-    virtual void s35(void *matrix);                 // +0x8C
-    virtual void s36();                             // +0x90
-    virtual void s37();                             // +0x94
-    virtual void s38();                             // +0x98
-    virtual void s39();                             // +0x9C
-    virtual void s40();                             // +0xA0
-    virtual void s41(dword id, dword a, dword b);   // +0xA4
+  public:
+    virtual ~ALPHABLENDER_SERVICE();                                                 // +0x00
+    virtual void s01();                                                              // +0x04
+    virtual void s02();                                                              // +0x08
+    virtual void s03();                                                              // +0x0C
+    virtual void s04();                                                              // +0x10
+    virtual void s05();                                                              // +0x14
+    virtual void s06();                                                              // +0x18
+    virtual void * s07(dword id);                                                    // +0x1C model object
+    virtual void s08();                                                              // +0x20
+    virtual void s09();                                                              // +0x24
+    virtual void s10();                                                              // +0x28
+    virtual void s11();                                                              // +0x2C
+    virtual void s12();                                                              // +0x30
+    virtual void s13(void * data);                                                   // +0x34 submit render info
+    virtual void s14();                                                              // +0x38
+    virtual void s15();                                                              // +0x3C
+    virtual void s16();                                                              // +0x40
+    virtual void s17();                                                              // +0x44
+    virtual void s18();                                                              // +0x48
+    virtual void s19();                                                              // +0x4C
+    virtual int s20(dword geoID);                                                    // +0x50 segment count
+    virtual void * s21(void ** vertices, void ** indices, dword geoID, dword index); // +0x54 segment lookup
+    virtual void s22();                                                              // +0x58
+    virtual void s23();                                                              // +0x5C
+    virtual void s24();                                                              // +0x60
+    virtual int s25(dword geoID, int level);                                         // +0x64 group/level select
+    virtual void s26();                                                              // +0x68
+    virtual void s27(dword a, dword b);                                              // +0x6C render state
+    virtual void s28();                                                              // +0x70
+    virtual void s29();                                                              // +0x74
+    virtual void s30();                                                              // +0x78
+    virtual void s31();                                                              // +0x7C
+    virtual void s32();                                                              // +0x80
+    virtual void s33();                                                              // +0x84
+    virtual void s34();                                                              // +0x88
+    virtual void s35(void * matrix);                                                 // +0x8C
+    virtual void s36();                                                              // +0x90
+    virtual void s37();                                                              // +0x94
+    virtual void s38();                                                              // +0x98
+    virtual void s39();                                                              // +0x9C
+    virtual void s40();                                                              // +0xA0
+    virtual void s41(dword id, dword a, dword b);                                    // +0xA4
 };
 
 // 4x4 affine matrix, row-vector convention. The fourth column is implicit
@@ -69,20 +68,19 @@ struct ALPHABLENDER_MATRIX
 
 // Vertex layout supplied by the engine geometry service (0x28 bytes).
 
-
 // Internal record vertex layout (0x28 bytes): position, normal, uv, padding.
 struct ALPHABLENDER_RECORD_VERTEX
 {
-    float x;        // +0x00
-    float y;        // +0x04
-    float z;        // +0x08
-    float nx;       // +0x0C
-    float ny;       // +0x10
-    float nz;       // +0x14
-    float u;        // +0x18
-    float v;        // +0x1C
-    float unk_20;   // +0x20
-    float unk_24;   // +0x24
+    float x;      // +0x00
+    float y;      // +0x04
+    float z;      // +0x08
+    float nx;     // +0x0C
+    float ny;     // +0x10
+    float nz;     // +0x14
+    float u;      // +0x18
+    float v;      // +0x1C
+    float unk_20; // +0x20
+    float unk_24; // +0x24
 };
 
 // Three consecutive record vertices (0x78 bytes), the layout accepted by
@@ -97,8 +95,8 @@ struct ALPHABLENDER_RECORD_DATA
 struct ALPHABLENDER_RECORD
 {
     dword m_00;                             // +0x00
-    ALPHABLENDER_MATRIX *m_matrixA;         // +0x04
-    ALPHABLENDER_MATRIX *m_matrixB;         // +0x08
+    ALPHABLENDER_MATRIX * m_matrixA;        // +0x04
+    ALPHABLENDER_MATRIX * m_matrixB;        // +0x08
     ALPHABLENDER_RECORD_VERTEX m_vertex[3]; // +0x0C .. +0x83
     float m_origin[9];                      // +0x84 .. +0xA7
 };
@@ -106,42 +104,41 @@ struct ALPHABLENDER_RECORD
 // Query block passed to ALPHABLENDER_GEOMETRY::m_58 (0x7C bytes).
 struct ALPHABLENDER_QUERY
 {
-    dword m_size;       // +0x00 = 0x7C
-    byte  unk_04[0x60]; // +0x04 .. +0x63
-    dword m_result;     // +0x64
-    byte  unk_68[0x14]; // +0x68 .. +0x7B
+    dword m_size;      // +0x00 = 0x7C
+    byte unk_04[0x60]; // +0x04 .. +0x63
+    dword m_result;    // +0x64
+    byte unk_68[0x14]; // +0x68 .. +0x7B
 };
 
 struct ALPHABLENDER_GEOMETRY;
 
 struct ALPHABLENDER_GEOMETRY_VTABLE
 {
-    void *m_00[22];     // +0x00 .. +0x57
-    void (__stdcall *m_58)(ALPHABLENDER_GEOMETRY *self,
-                           ALPHABLENDER_QUERY *query);
+    void * m_00[22]; // +0x00 .. +0x57
+    void(__stdcall * m_58)(ALPHABLENDER_GEOMETRY * self, ALPHABLENDER_QUERY * query);
 };
 
 struct ALPHABLENDER_GEOMETRY
 {
-    ALPHABLENDER_GEOMETRY_VTABLE *m_vtable; // +0x00
+    ALPHABLENDER_GEOMETRY_VTABLE * m_vtable; // +0x00
 };
 
 struct ALPHABLENDER_MODEL
 {
-    byte unk_000[0x118];                    // +0x000 .. +0x117
-    ALPHABLENDER_GEOMETRY *m_geometry;      // +0x118
+    byte unk_000[0x118];                // +0x000 .. +0x117
+    ALPHABLENDER_GEOMETRY * m_geometry; // +0x118
 };
 
 // Segment descriptor returned by ALPHABLENDER_SERVICE::s21.
 struct ALPHABLENDER_SEGMENT
 {
-    int   m_00;            // +0x00 (>0 means matrix at +0x54 is valid)
-    dword m_04;            // +0x04 model id
-    byte  unk_08[0x04];    // +0x08 .. +0x0B
-    int   m_0C;            // +0x0C triangle count
-    byte  unk_10[0x10];    // +0x10 .. +0x1F
-    dword m_flags;         // +0x20
-    byte  unk_24[0x30];    // +0x24 .. +0x53
+    int m_00;                     // +0x00 (>0 means matrix at +0x54 is valid)
+    dword m_04;                   // +0x04 model id
+    byte unk_08[0x04];            // +0x08 .. +0x0B
+    int m_0C;                     // +0x0C triangle count
+    byte unk_10[0x10];            // +0x10 .. +0x1F
+    dword m_flags;                // +0x20
+    byte unk_24[0x30];            // +0x24 .. +0x53
     ALPHABLENDER_MATRIX m_matrix; // +0x54
 };
 
@@ -149,22 +146,22 @@ struct ALPHABLENDER_SEGMENT
 // destructor is declared last so it occupies vtable slot 11 (+0x2C).
 class ALPHABLENDER_ITEM
 {
-public:
+  public:
     ALPHABLENDER_ITEM(dword id);
 
-    virtual int Load(dword geoID);                  // slot 0  +0x00
-    virtual int Add(dword geoID, dword index);      // slot 1  +0x04
-    virtual int AddFrom(ALPHABLENDER_RECORD_DATA *data, dword count,
-                        dword id);                  // slot 2  +0x08
-    virtual void Remove(dword index);               // slot 3  +0x0C
-    virtual void Clear();                           // slot 4  +0x10
-    virtual int GetCount();                         // slot 5  +0x14
-    virtual void *GetRecord(dword index);           // slot 6  +0x18
-    virtual void SetMatrix(ALPHABLENDER_MATRIX *m); // slot 7  +0x1C
-    virtual void ComputeBounds();                   // slot 8  +0x20
-    virtual void Invalidate();                      // slot 9  +0x24
-    virtual dword GetId();                          // slot 10 +0x28
-    virtual ~ALPHABLENDER_ITEM()                    // slot 11 +0x2C
+    virtual int Load(dword geoID);             // slot 0  +0x00
+    virtual int Add(dword geoID, dword index); // slot 1  +0x04
+    virtual int AddFrom(ALPHABLENDER_RECORD_DATA * data, dword count,
+                        dword id);                   // slot 2  +0x08
+    virtual void Remove(dword index);                // slot 3  +0x0C
+    virtual void Clear();                            // slot 4  +0x10
+    virtual int GetCount();                          // slot 5  +0x14
+    virtual void * GetRecord(dword index);           // slot 6  +0x18
+    virtual void SetMatrix(ALPHABLENDER_MATRIX * m); // slot 7  +0x1C
+    virtual void ComputeBounds();                    // slot 8  +0x20
+    virtual void Invalidate();                       // slot 9  +0x24
+    virtual dword GetId();                           // slot 10 +0x28
+    virtual ~ALPHABLENDER_ITEM()                     // slot 11 +0x2C
     {
         if (m_records)
             operator delete(m_records);
@@ -172,107 +169,106 @@ public:
 
     void AddSegment(dword geoID, dword index, char checkGeometry);
 
-    ALPHABLENDER_MATRIX *m_matrix;      // +0x04
-    dword m_count;                      // +0x08
-    ALPHABLENDER_RECORD *m_records;     // +0x0C
-    dword m_id;                         // +0x10
-    dword m_handle;                     // +0x14
-    byte  m_boundsValid;                // +0x18
-    byte  unk_19[3];                    // +0x19 .. +0x1B
-    float m_centerX;                    // +0x1C
-    float m_centerY;                    // +0x20
-    float m_centerZ;                    // +0x24
-    float m_radius;                     // +0x28
+    ALPHABLENDER_MATRIX * m_matrix;  // +0x04
+    dword m_count;                   // +0x08
+    ALPHABLENDER_RECORD * m_records; // +0x0C
+    dword m_id;                      // +0x10
+    dword m_handle;                  // +0x14
+    byte m_boundsValid;              // +0x18
+    byte unk_19[3];                  // +0x19 .. +0x1B
+    float m_centerX;                 // +0x1C
+    float m_centerY;                 // +0x20
+    float m_centerZ;                 // +0x24
+    float m_radius;                  // +0x28
 };
 
 // One index entry in the render list (0x10 bytes).
 struct ALPHABLENDER_INDEX_ENTRY
 {
-    dword m_v0;     // +0x00
-    dword m_v1;     // +0x04
-    dword m_v2;     // +0x08
-    dword m_0C;     // +0x0C (record id)
+    dword m_v0; // +0x00
+    dword m_v1; // +0x04
+    dword m_v2; // +0x08
+    dword m_0C; // +0x0C (record id)
 };
 
 // Render descriptor submitted through service slot 0x34.
 struct ALPHABLENDER_RENDER_INFO
 {
-    dword m_00;                         // +0x00
-    ALPHABLENDER_RECORD_VERTEX *m_vertices; // +0x04
-    ALPHABLENDER_INDEX_ENTRY *m_indices;// +0x08
-    dword m_vertexCount;                // +0x0C
-    dword m_primitiveCount;             // +0x10
-    dword m_14;                         // +0x14
-    dword m_18;                         // +0x18
+    dword m_00;                              // +0x00
+    ALPHABLENDER_RECORD_VERTEX * m_vertices; // +0x04
+    ALPHABLENDER_INDEX_ENTRY * m_indices;    // +0x08
+    dword m_vertexCount;                     // +0x0C
+    dword m_primitiveCount;                  // +0x10
+    dword m_14;                              // +0x14
+    dword m_18;                              // +0x18
 };
 
 struct ALPHABLENDER_DRAW_ITEM
 {
-    float m_key;                        // +0x00
-    ALPHABLENDER_RECORD *m_record;      // +0x04
+    float m_key;                    // +0x00
+    ALPHABLENDER_RECORD * m_record; // +0x04
 };
 
 // Per-entity render queue (0x98 bytes at AlphaBlender+0x16C).
 class ALPHABLENDER_RENDER_MANAGER
 {
-public:
+  public:
     ALPHABLENDER_RENDER_MANAGER();
     ~ALPHABLENDER_RENDER_MANAGER();
 
-    void SetTransform(float *plane);
-    void AddRecord(ALPHABLENDER_RECORD *record);
-    ALPHABLENDER_RENDER_INFO *BuildRenderList();
+    void SetTransform(float * plane);
+    void AddRecord(ALPHABLENDER_RECORD * record);
+    ALPHABLENDER_RENDER_INFO * BuildRenderList();
 
-    ALPHABLENDER_DRAW_ITEM *m_entries;          // +0x00
-    dword m_count;                              // +0x04
-    dword m_capacity;                           // +0x08
-    ALPHABLENDER_DRAW_ITEM *m_temp;             // +0x0C
-    dword m_tempCapacity;                       // +0x10
-    float *m_transform;                         // +0x14
-    ALPHABLENDER_RENDER_INFO m_info;            // +0x18 .. +0x33
-    ALPHABLENDER_INDEX_ENTRY *m_indices;        // +0x34
-    ALPHABLENDER_RECORD_VERTEX *m_vertices;     // +0x38
-    dword m_indexCapacity;                      // +0x3C
-    ALPHABLENDER_MATRIX *m_cachedA;             // +0x40
-    ALPHABLENDER_MATRIX *m_cachedB;             // +0x44
-    ALPHABLENDER_MATRIX m_cached;               // +0x48 .. +0x87
-    float m_plane[4];                           // +0x88 .. +0x97
+    ALPHABLENDER_DRAW_ITEM * m_entries;      // +0x00
+    dword m_count;                           // +0x04
+    dword m_capacity;                        // +0x08
+    ALPHABLENDER_DRAW_ITEM * m_temp;         // +0x0C
+    dword m_tempCapacity;                    // +0x10
+    float * m_transform;                     // +0x14
+    ALPHABLENDER_RENDER_INFO m_info;         // +0x18 .. +0x33
+    ALPHABLENDER_INDEX_ENTRY * m_indices;    // +0x34
+    ALPHABLENDER_RECORD_VERTEX * m_vertices; // +0x38
+    dword m_indexCapacity;                   // +0x3C
+    ALPHABLENDER_MATRIX * m_cachedA;         // +0x40
+    ALPHABLENDER_MATRIX * m_cachedB;         // +0x44
+    ALPHABLENDER_MATRIX m_cached;            // +0x48 .. +0x87
+    float m_plane[4];                        // +0x88 .. +0x97
 };
 
 // The shared v1 entity base (0x158 bytes) with SetValue/Set6 virtuals.
 class ALPHABLENDER_BASE : public Entity
 {
-public:
+  public:
     ALPHABLENDER_BASE();
 
-    virtual dword Init(void *api);
+    virtual dword Init(void * api);
     virtual dword Realize(dword delta);
     virtual dword f4(dword a, dword b);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword ProcessMessage(MESSAGE * message);
     virtual dword SetValue(dword index, float value);
-    virtual dword Set6(float v0, float v1, float v2, float v3, float v4,
-                       float v5);
+    virtual dword Set6(float v0, float v1, float v2, float v3, float v4, float v5);
 
-    dword m_id;                 // +0x004
-    dword m_08;                 // +0x008
-    dword m_flags;              // +0x00C
-    long  m_handle;             // +0x010
-    dword m_14;                 // +0x014
-    dword m_18;                 // +0x018
-    char  pad0[0x68];           // +0x01C .. +0x083
-    float m_matrix[16];         // +0x084 .. +0x0C3
-    char  pad1[0x40];           // +0x0C4 .. +0x103
-    dword m_104[3];             // +0x104 .. +0x10F
-    char  pad2[0x24];           // +0x110 .. +0x133
-    float m_134;                // +0x134
-    char  pad3[0x08];           // +0x138 .. +0x13F
-    float m_value[6];           // +0x140 .. +0x157
+    dword m_id;         // +0x004
+    dword m_08;         // +0x008
+    dword m_flags;      // +0x00C
+    long m_handle;      // +0x010
+    dword m_14;         // +0x014
+    dword m_18;         // +0x018
+    char pad0[0x68];    // +0x01C .. +0x083
+    float m_matrix[16]; // +0x084 .. +0x0C3
+    char pad1[0x40];    // +0x0C4 .. +0x103
+    dword m_104[3];     // +0x104 .. +0x10F
+    char pad2[0x24];    // +0x110 .. +0x133
+    float m_134;        // +0x134
+    char pad3[0x08];    // +0x138 .. +0x13F
+    float m_value[6];   // +0x140 .. +0x157
 };
 
 // The alpha-blended geometry entity (0x208 bytes).
 class AlphaBlender : public ALPHABLENDER_BASE
 {
-public:
+  public:
     AlphaBlender()
     {
         m_itemCapacity = 0;
@@ -300,9 +296,9 @@ public:
             operator delete(m_items);
     }
 
-    virtual dword Init(void *api);
+    virtual dword Init(void * api);
     virtual dword f4(dword a, dword b);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword ProcessMessage(MESSAGE * message);
 
     __inline dword AllocateId()
     {
@@ -318,8 +314,7 @@ public:
                     if (id == m_items[i]->m_id)
                         break;
                 }
-            }
-            while (i < m_itemCount);
+            } while (i < m_itemCount);
         }
         return id;
     }
@@ -329,38 +324,36 @@ public:
         if (needed > m_itemCapacity)
         {
             m_itemCapacity = needed + 32;
-            m_items = (ALPHABLENDER_ITEM **)realloc(m_items,
-                                                   4 * m_itemCapacity);
+            m_items = (ALPHABLENDER_ITEM **)realloc(m_items, 4 * m_itemCapacity);
         }
         if (needed < m_itemCapacity - 64)
         {
             m_itemCapacity = needed + 32;
-            m_items = (ALPHABLENDER_ITEM **)realloc(m_items,
-                                                   4 * m_itemCapacity);
+            m_items = (ALPHABLENDER_ITEM **)realloc(m_items, 4 * m_itemCapacity);
         }
     }
 
-    VAPI *m_api;                            // +0x158
-    ALPHABLENDER_SERVICE *m_service;        // +0x15C
-    ALPHABLENDER_ITEM **m_items;            // +0x160
-    dword m_itemCount;                      // +0x164
-    dword m_itemCapacity;                   // +0x168
-    ALPHABLENDER_RENDER_MANAGER m_render;   // +0x16C .. +0x203
-    dword m_nextId;                         // +0x204
+    VAPI * m_api;                         // +0x158
+    ALPHABLENDER_SERVICE * m_service;     // +0x15C
+    ALPHABLENDER_ITEM ** m_items;         // +0x160
+    dword m_itemCount;                    // +0x164
+    dword m_itemCapacity;                 // +0x168
+    ALPHABLENDER_RENDER_MANAGER m_render; // +0x16C .. +0x203
+    dword m_nextId;                       // +0x204
 };
 
 // Field layout of the depth vector kept in AlphaBlender::m_render.m_plane and
 // fed to the render manager through SetTransform.
 struct ALPHABLENDER_VIEW
 {
-    byte  pad_00[0x18]; // +0x00 .. +0x17
-    float m_18;         // +0x18
-    float m_1C;         // +0x1C
-    float m_20;         // +0x20
-    float m_24;         // +0x24 angle
-    float m_28;         // +0x28 angle
+    byte pad_00[0x18]; // +0x00 .. +0x17
+    float m_18;        // +0x18
+    float m_1C;        // +0x1C
+    float m_20;        // +0x20
+    float m_24;        // +0x24 angle
+    float m_28;        // +0x28 angle
 };
 
-extern ALPHABLENDER_SERVICE *g_service;
+extern ALPHABLENDER_SERVICE * g_service;
 
 #endif

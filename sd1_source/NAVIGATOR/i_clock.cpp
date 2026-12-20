@@ -9,8 +9,7 @@ KEY_TABLE * g_keyTable = 0;
 int g_fantomId = 0;
 int dword_100179A0 = 0;
 int dword_100179A4 = 0;
-void *dword_100179A8[64];
-
+void * dword_100179A8[64];
 
 int NAVIGATOR_SHIP_DATA::GetItemCount(const char * name)
 {

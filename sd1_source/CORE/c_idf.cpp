@@ -90,8 +90,7 @@ const char * __fastcall CORE_FindDelimiter(const char * a1, const char * a2)
             }
             ++v2;
             ++v12;
-        }
-        while (v12 < v4);
+        } while (v12 < v4);
         return 0;
     }
     if (v3 == 1)
@@ -103,8 +102,7 @@ found:
         do
         {
             v10 = *++v2;
-        }
-        while (v10 == ' ');
+        } while (v10 == ' ');
     }
     return v2;
 }
@@ -137,8 +135,7 @@ const char * CORE_PATH::ResolveIni(char * source)
                     if (*p == stop)
                         break;
                     *key++ = *p++;
-                }
-                while (remain--);
+                } while (remain--);
             }
             *key = 0;
             if (remain > 0)
@@ -152,8 +149,7 @@ const char * CORE_PATH::ResolveIni(char * source)
         GetPrivateProfileStringA(AppName, keyName, Default, returnedString, 0x400u, m_iniFile);
         strcat(destination, returnedString);
         found = CORE_FindDelimiter(p, aHash3);
-    }
-    while (found);
+    } while (found);
 
     if (p)
         strcat(destination, p);
@@ -335,8 +331,7 @@ int CORE_IDF::FindRecord(const char * fieldName, const char * fieldValue)
         unsigned int i = 0;
         if (m_fieldCount)
         {
-            for (; _strcmpi(fieldName, m_fields[i].name) ||
-                   _strcmpi(fieldValue, m_fields[i].value); )
+            for (; _strcmpi(fieldName, m_fields[i].name) || _strcmpi(fieldValue, m_fields[i].value);)
             {
                 ++i;
                 if (i >= m_fieldCount)
@@ -400,8 +395,7 @@ const char * CORE_IDF::GetField(int index, const char * fieldName)
         }
         ++i;
         ++field;
-    }
-    while (i < m_fieldCount);
+    } while (i < m_fieldCount);
     return 0;
 }
 

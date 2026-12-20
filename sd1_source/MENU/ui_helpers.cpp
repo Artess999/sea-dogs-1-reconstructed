@@ -47,8 +47,7 @@ void sub_100118D0()
         dst = src;
         OffsetRect(&dst, dx, offsetY);
         sub_10011D00(&src, &dst);
-        dword_10041F5C->v05(0, dword_1001CF84, dword_1001CF70,
-                            &dst, &src, 0);
+        dword_10041F5C->v05(0, dword_1001CF84, dword_1001CF70, &dst, &src, 0);
     }
 }
 
@@ -59,8 +58,7 @@ BOOL __fastcall sub_10011960(POINT * pt)
 }
 
 // 0x10011970
-int __fastcall sub_10011970(const char * name, const char * suffix,
-                            const char * prefix)
+int __fastcall sub_10011970(const char * name, const char * suffix, const char * prefix)
 {
     char base[256];
     char buffer[256];
@@ -144,8 +142,7 @@ int __fastcall sub_10011B50(const char * name, const char * prefix)
 }
 
 // 0x10011CA0
-const char * __fastcall sub_10011CA0(const char * text, char * out,
-                                     const char * delim)
+const char * __fastcall sub_10011CA0(const char * text, char * out, const char * delim)
 {
     if (!text || !out || !delim)
         return 0;
@@ -199,14 +196,12 @@ void __fastcall sub_10011D00(RECT * src, RECT * dst)
     if (width + dstLeft > screenWidth)
     {
         dst->right = screenWidth;
-        src->right = (int)((double)srcRight -
-                           (double)(dstLeft + width - screenWidth) * scaleX);
+        src->right = (int)((double)srcRight - (double)(dstLeft + width - screenWidth) * scaleX);
     }
     if (dstTop + height > screenHeight)
     {
         dst->bottom = screenHeight;
-        src->bottom = (int)((double)srcBottom -
-                            (double)(dstTop + height - screenHeight) * scaleY);
+        src->bottom = (int)((double)srcBottom - (double)(dstTop + height - screenHeight) * scaleY);
     }
 }
 
@@ -237,28 +232,24 @@ void __fastcall sub_10011E50(RECT * src, RECT * dst, RECT * bounds)
     if (dstLeft < boundsLeft)
     {
         dst->left = boundsLeft;
-        src->left = (int)((double)srcLeft -
-                          (double)(dstLeft - boundsLeft) * scaleX);
+        src->left = (int)((double)srcLeft - (double)(dstLeft - boundsLeft) * scaleX);
         dstLeft = origLeft;
     }
     if (dstTop < boundsTop)
     {
         dst->top = boundsTop;
         dstLeft = origLeft;
-        src->top = (int)((double)srcTop -
-                         (double)(dstTop - boundsTop) * scaleY);
+        src->top = (int)((double)srcTop - (double)(dstTop - boundsTop) * scaleY);
     }
     if (width + dstLeft > boundsRight)
     {
         dst->right = boundsRight;
-        src->right = (int)((double)srcRight -
-                           (double)(dstLeft + width - boundsRight) * scaleX);
+        src->right = (int)((double)srcRight - (double)(dstLeft + width - boundsRight) * scaleX);
     }
     if (dstTop + height > boundsBottom)
     {
         dst->bottom = boundsBottom;
-        src->bottom = (int)((double)srcBottom -
-                            (double)(dstTop + height - boundsBottom) * scaleY);
+        src->bottom = (int)((double)srcBottom - (double)(dstTop + height - boundsBottom) * scaleY);
     }
 }
 
@@ -293,8 +284,7 @@ void __fastcall sub_10012060(int surface, int image, int x, int y, int flag)
 }
 
 // 0x100120F0
-void __fastcall sub_100120F0(int surface, int image, RECT * bounds,
-                             int x, int y, int flag)
+void __fastcall sub_100120F0(int surface, int image, RECT * bounds, int x, int y, int flag)
 {
     if (surface >= -2 && image >= 0)
     {
@@ -321,8 +311,7 @@ void __fastcall sub_10012180(int surface, int image, RECT * rect, int flag)
 }
 
 // 0x100121E0
-void __fastcall sub_100121E0(int surface, int image, RECT * rect,
-                             int x, int y, int flag)
+void __fastcall sub_100121E0(int surface, int image, RECT * rect, int x, int y, int flag)
 {
     if (surface >= -2 && image >= 0)
     {
@@ -334,8 +323,7 @@ void __fastcall sub_100121E0(int surface, int image, RECT * rect,
 }
 
 // 0x10012240
-void __fastcall sub_10012240(int surface, int image, RECT * rect,
-                             int a4, int a5, int flag)
+void __fastcall sub_10012240(int surface, int image, RECT * rect, int a4, int a5, int flag)
 {
     if (surface >= -2 && image >= 0)
     {
@@ -351,8 +339,7 @@ void __fastcall sub_10012240(int surface, int image, RECT * rect,
 }
 
 // 0x100122E0
-void __fastcall sub_100122E0(int surface, int image, RECT * dst, RECT * src,
-                             int flag)
+void __fastcall sub_100122E0(int surface, int image, RECT * dst, RECT * src, int flag)
 {
     if (surface >= -2 && image >= 0)
     {
@@ -401,13 +388,11 @@ void __fastcall sub_10012320(int surface, const char * filename)
                 do
                 {
                     word pixel = *s;
-                    *d = (word)(((pixel >> 1) & 0x7FE0) |
-                                (pixel & 0x1F));
+                    *d = (word)(((pixel >> 1) & 0x7FE0) | (pixel & 0x1F));
                     ++s;
                     ++d;
                     --count;
-                }
-                while (count);
+                } while (count);
             }
             else
             {
@@ -428,4 +413,3 @@ int __fastcall sub_10012490(API2D * api2d)
 {
     return (int)api2d->v14();
 }
-

@@ -52,7 +52,8 @@ char aL_10[2] = "l";
 char aS_4[2] = "s";
 char aS_5[2] = "s";
 char aLl_3[3] = "ll";
-char * g_months[12] = {aJanuary, aFebruary, aMarch, aApril, aMay, aJune, aJuly, aAugust, aSeptember, aOctober, aNovember, aDecember};
+char * g_months[12] = { aJanuary, aFebruary, aMarch,     aApril,   aMay,      aJune,
+                        aJuly,    aAugust,   aSeptember, aOctober, aNovember, aDecember };
 char aJanuary[8] = "January";
 char aFebruary[9] = "February";
 char aMarch[6] = "March";
@@ -316,4 +317,3 @@ char aL_23[2] = "l";
 char aL_24[2] = "l";
 char aL_25[2] = "l";
 char aResourceShipsS_1[18] = "RESOURCE\\SHIPS\\%s";
-

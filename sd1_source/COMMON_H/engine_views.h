@@ -7,7 +7,7 @@
 // Engine sea object returned by VAPI::v40(seaHandle): height lookup view.
 class SEA_HEIGHT_API
 {
-public:
+  public:
     virtual void s00();
     virtual void s01();
     virtual void s02();
@@ -25,7 +25,7 @@ public:
 // Sea view used by the sun/cinema-sun modules: slot 12 sets a surface handle.
 class SEA_SURFACE_API
 {
-public:
+  public:
     virtual void s00();
     virtual void s01();
     virtual void s02();
@@ -44,7 +44,7 @@ public:
 // Engine coordinator object returned by VAPI::v40(coordinatorHandle).
 class COORDINATOR_API
 {
-public:
+  public:
     virtual void c00();
     virtual void c01();
     virtual void c02();
@@ -67,11 +67,11 @@ public:
 // Render node returned by the context-2 service of CANNON/FORT_CANNON.
 struct RENDER_NODE
 {
-    byte  unk_00[0x08];
+    byte unk_00[0x08];
     dword kind;
-    VEC3  pos;
-    byte  unk_18[0x0C];
-    VEC3  color;
+    VEC3 pos;
+    byte unk_18[0x0C];
+    VEC3 color;
     float m_30;
     float m_34;
 };
@@ -79,13 +79,13 @@ struct RENDER_NODE
 // Render node variant using the union VEC3 layout.
 struct RENDER_NODE_UNION
 {
-    char       pad0[0x08];
-    dword      m_kind;
+    char pad0[0x08];
+    dword m_kind;
     VEC3_UNION pos;
-    char       pad1[0x0C];
+    char pad1[0x0C];
     VEC3_UNION colour;
-    float      m_30;
-    float      m_34;
+    float m_30;
+    float m_34;
 };
 
 // View/camera state descriptor shared by MODULE_LOADER and SEA_SECTOR.
@@ -97,20 +97,20 @@ struct VIEW_STATE
     dword flag;
     float scale;
     dword pad1[7];
-    long  left;
-    long  top;
-    long  right;
-    long  bottom;
+    long left;
+    long top;
+    long right;
+    long bottom;
     dword pad2[9];
 };
 
 // Key table returned by the dispatch event 3028.
 class KEY_TABLE
 {
-public:
+  public:
     dword Find(dword a, dword b);
 
-    byte  pad_000[0x104];
+    byte pad_000[0x104];
     struct KEY_ENTRY
     {
         dword unk_00;
@@ -124,7 +124,7 @@ public:
 // Short coordinator view exposing only GetFloat.
 class COORDINATOR_VIEW
 {
-public:
+  public:
     virtual void c00();
     virtual void c01();
     virtual void c02();

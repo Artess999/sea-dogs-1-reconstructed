@@ -5,17 +5,16 @@
 // ---------------------------------------------------------------------------
 // CSOUND (global 0x713488).
 // ---------------------------------------------------------------------------
-void * __fastcall SoundVoiceConstruct(void * voice)   // 0x422c70
+void * __fastcall SoundVoiceConstruct(void * voice) // 0x422c70
 {
     return voice;
 }
 
-CSOUND::CSOUND()                                      // 0x422bf0
+CSOUND::CSOUND() // 0x422bf0
 {
     for (int i = 0; i < 0x300; ++i)
     {
-        VectorConstruct(&m_sounds[i].m_subs[0], 0x18, 0x10,
-                              SoundVoiceConstruct);
+        VectorConstruct(&m_sounds[i].m_subs[0], 0x18, 0x10, SoundVoiceConstruct);
     }
 
     m_dsound = 0;
@@ -34,7 +33,7 @@ CSOUND::CSOUND()                                      // 0x422bf0
     LoadConfig();
 }
 
-CSOUND::~CSOUND()                                     // 0x422c80
+CSOUND::~CSOUND() // 0x422c80
 {
     StopAllVoices();
     ReleaseStreams();
@@ -43,11 +42,11 @@ CSOUND::~CSOUND()                                     // 0x422c80
 // ---------------------------------------------------------------------------
 // LOG object helpers (global 0x9a2c68).
 // ---------------------------------------------------------------------------
-LOG_OBJECT::LOG_OBJECT()                              // 0x41e3b0
+LOG_OBJECT::LOG_OBJECT() // 0x41e3b0
 {
 }
 
-LOG_OBJECT::~LOG_OBJECT()                             // 0x41e3e0
+LOG_OBJECT::~LOG_OBJECT() // 0x41e3e0
 {
 }
 
@@ -66,21 +65,19 @@ SERVER_API_4::~SERVER_API_4()
 // ---------------------------------------------------------------------------
 // ENGINE_CONTEXT (global 0x906390).
 // ---------------------------------------------------------------------------
-ENGINE_CONTEXT::ENGINE_CONTEXT()                      // 0x41e240
+ENGINE_CONTEXT::ENGINE_CONTEXT() // 0x41e240
 {
 }
 
-ENGINE_CONTEXT::~ENGINE_CONTEXT()                     // 0x41e280
+ENGINE_CONTEXT::~ENGINE_CONTEXT() // 0x41e280
 {
 }
 
 // Virtual slot 1 of ENGINE_CONTEXT (reference 0x4088d0).
-const char * ENGINE_CONTEXT::SetDisplayMode(int mode, int width, int height,
-                                            int depth, int flags, HWND hwnd)
+const char * ENGINE_CONTEXT::SetDisplayMode(int mode, int width, int height, int depth, int flags, HWND hwnd)
 {
     EngineRenderDevice * dev = reinterpret_cast<EngineRenderDevice *>(this);
-    return dev->InitializeDirect3D(mode, width, height, depth,
-                                   (dword)flags, hwnd);
+    return dev->InitializeDirect3D(mode, width, height, depth, (dword)flags, hwnd);
 }
 
 // 0x4180a0: queue a rectangle/entity command through the render subsystem.
@@ -96,7 +93,7 @@ dword ENGINE_CONTEXT::SendEntityCommand(dword a2, int a3, dword a4)
 // ---------------------------------------------------------------------------
 // SERVER (global 0x77dd28).
 // ---------------------------------------------------------------------------
-SERVER::SERVER()                                      // 0x41e530
+SERVER::SERVER() // 0x41e530
 {
     for (int i = 0; i < 0x400; ++i)
     {
@@ -146,7 +143,7 @@ SERVER::SERVER()                                      // 0x41e530
     m_unk_49A78 = 0;
 }
 
-SERVER::~SERVER()                                     // 0x41e760
+SERVER::~SERVER() // 0x41e760
 {
 }
 
@@ -168,8 +165,7 @@ MCIERROR SERVER::PlayMovie(const char * fileName)
 
 // 0x41e820: process one system message directly (keyboard / mouse / MCI
 // notification).
-dword SERVER::ProcessSystemMessageDirect(dword msg, dword wParam,
-                                         dword lParam)
+dword SERVER::ProcessSystemMessageDirect(dword msg, dword wParam, dword lParam)
 {
     if (msg == WM_KEYDOWN)
     {
@@ -317,9 +313,7 @@ int SERVER::Execute()
         if (m_unk_36B7C)
         {
             for (int i = 0; i < (int)m_messageCount; ++i)
-                ProcessSystemMessageDirect(m_messages[i].message,
-                                           m_messages[i].wParam,
-                                           m_messages[i].lParam);
+                ProcessSystemMessageDirect(m_messages[i].message, m_messages[i].wParam, m_messages[i].lParam);
             m_messageCount = 0;
             ViewAs<ENGINE_SERVER>(this)->Realize_Core();
             return 0;
@@ -328,9 +322,7 @@ int SERVER::Execute()
         if (!m_unk_49A74)
         {
             for (int i = 0; i < (int)m_messageCount; ++i)
-                ProcessSystemMessageDirect(m_messages[i].message,
-                                           m_messages[i].wParam,
-                                           m_messages[i].lParam);
+                ProcessSystemMessageDirect(m_messages[i].message, m_messages[i].wParam, m_messages[i].lParam);
             m_messageCount = 0;
             return 0;
         }
@@ -338,9 +330,7 @@ int SERVER::Execute()
         if (g_9A3DDC)
         {
             for (int i = 0; i < (int)m_messageCount; ++i)
-                ProcessSystemMessageDirect(m_messages[i].message,
-                                           m_messages[i].wParam,
-                                           m_messages[i].lParam);
+                ProcessSystemMessageDirect(m_messages[i].message, m_messages[i].wParam, m_messages[i].lParam);
             m_messageCount = 0;
             return 0;
         }

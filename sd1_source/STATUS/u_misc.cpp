@@ -26,8 +26,7 @@ void __fastcall STATUS_ScaleRect(RECT * rect)
 }
 
 // 0x10012E90
-void __fastcall STATUS_LoadTextFromFile(char * fileName, void * buffer,
-                                        unsigned int size)
+void __fastcall STATUS_LoadTextFromFile(char * fileName, void * buffer, unsigned int size)
 {
     memset(buffer, 0, size);
     FILE * f = fopen(fileName, "rb");
@@ -37,4 +36,3 @@ void __fastcall STATUS_LoadTextFromFile(char * fileName, void * buffer,
         fclose(f);
     }
 }
-

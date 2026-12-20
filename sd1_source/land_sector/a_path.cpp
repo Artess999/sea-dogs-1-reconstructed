@@ -59,8 +59,7 @@ LAND_SECTOR_PATH::~LAND_SECTOR_PATH()
 {
 }
 
-LAND_SECTOR_PATH::LAND_SECTOR_PATH(const char * a2, const char * a3,
-                                   const char * a4)
+LAND_SECTOR_PATH::LAND_SECTOR_PATH(const char * a2, const char * a3, const char * a4)
 {
     GetCurrentDirectoryA(0xFF, m_dir);
     memcpy(&m_dir[strlen(m_dir)], g_slash, 2);
@@ -111,8 +110,7 @@ int LAND_SECTOR_PATH::ResolveIni(char * source)
                     if (*p == delim)
                         break;
                     *dst++ = *p++;
-                }
-                while (remaining--);
+                } while (remaining--);
             }
             *dst = 0;
             if (remaining > 0)
@@ -124,12 +122,10 @@ int LAND_SECTOR_PATH::ResolveIni(char * source)
         }
 
         returned[0] = 0;
-        GetPrivateProfileStringA(g_appName, keyName, g_default, returned,
-                                 0x400, m_ini);
+        GetPrivateProfileStringA(g_appName, keyName, g_default, returned, 0x400, m_ini);
         strcat(destination, returned);
         marker = FindMarker(p, g_hashC);
-    }
-    while (marker);
+    } while (marker);
 
     if (p)
         strcat(destination, p);

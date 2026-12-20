@@ -22,7 +22,5 @@ SQC_PATH::SQC_PATH(const char * a2, const char * a3, const char * a4)
 dword SQC_PATH::ReadIni(const char * app, const char * key, char * out)
 {
     *out = 0;
-    return GetPrivateProfileStringA(app, key, g_defaultString, out, 0x400,
-                                    m_iniPath);
+    return GetPrivateProfileStringA(app, key, g_defaultString, out, 0x400, m_iniPath);
 }
-

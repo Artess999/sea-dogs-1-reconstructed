@@ -102,8 +102,7 @@ void TACTIC::OnMouseMove(float x, float y)
 {
     if (g_mapRect.IsInside((long)x, (long)y))
     {
-        float cx = (g_mapRect.right - g_mapRect.left) * 0.5f +
-                   g_mapRect.left + 0.01f;
+        float cx = (g_mapRect.right - g_mapRect.left) * 0.5f + g_mapRect.left + 0.01f;
         float cy = (g_mapRect.bottom - g_mapRect.top) * 0.5f + g_mapRect.top;
         if (m_selectedMode == 0)
         {
@@ -123,11 +122,10 @@ void TACTIC::OnMouseMove(float x, float y)
             }
             a = (float)(a - 3.141592653589793);
             if (a >= 6.283185307179586)
-                a = (float)(a - (double)(int)(2 * (__int64)(a * 0.15915494309189535)) *
-                                3.141592653589793);
+                a = (float)(a - (double)(int)(2 * (__int64)(a * 0.15915494309189535)) * 3.141592653589793);
             if (a < 0.0f)
-                a = (float)((double)(int)(-2 * (__int64)(a * 0.15915494309189535)) *
-                                3.141592653589793 + a + 6.283185307179586);
+                a = (float)((double)(int)(-2 * (__int64)(a * 0.15915494309189535)) * 3.141592653589793 + a +
+                            6.283185307179586);
             m_compassAngle = a;
         }
         if (m_selectedMode == 1)
@@ -152,11 +150,10 @@ void TACTIC::OnMouseMove(float x, float y)
                 }
                 a = (float)(a - 3.141592653589793);
                 if (a >= 6.283185307179586)
-                    a = (float)(a - (double)(int)(2 * (__int64)(a * 0.15915494309189535)) *
-                                    3.141592653589793);
+                    a = (float)(a - (double)(int)(2 * (__int64)(a * 0.15915494309189535)) * 3.141592653589793);
                 if (a < 0.0f)
-                    a = (float)((double)(int)(-2 * (__int64)(a * 0.15915494309189535)) *
-                                    3.141592653589793 + a + 6.283185307179586);
+                    a = (float)((double)(int)(-2 * (__int64)(a * 0.15915494309189535)) * 3.141592653589793 + a +
+                                6.283185307179586);
                 m_ourAngle = a;
             }
             else
@@ -187,11 +184,10 @@ void TACTIC::OnMouseMove(float x, float y)
                 }
                 a = (float)(a - 3.141592653589793);
                 if (a >= 6.283185307179586)
-                    a = (float)(a - (double)(int)(2 * (__int64)(a * 0.15915494309189535)) *
-                                    3.141592653589793);
+                    a = (float)(a - (double)(int)(2 * (__int64)(a * 0.15915494309189535)) * 3.141592653589793);
                 if (a < 0.0f)
-                    a = (float)((double)(int)(-2 * (__int64)(a * 0.15915494309189535)) *
-                                    3.141592653589793 + a + 6.283185307179586);
+                    a = (float)((double)(int)(-2 * (__int64)(a * 0.15915494309189535)) * 3.141592653589793 + a +
+                                6.283185307179586);
                 m_enemyAngle = a;
             }
             else
@@ -268,33 +264,22 @@ void TACTIC::BuildSaveBlock()
 {
     memset(&m_save, 0, sizeof(m_save));
 
-    m_save.weather = (dword)(VAPI_EVENT_OF(g_api))(
-        g_api, 0x38E, m_weatherSlider, (dword)-1, 0);
-    m_save.fog = (dword)(VAPI_EVENT_OF(g_api))(
-        g_api, 0x38E, m_fogSlider, (dword)-1, 0);
-    m_save.wind = (dword)(VAPI_EVENT_OF(g_api))(
-        g_api, 0x38E, m_windSlider, (dword)-1, 0);
-    m_save.time = (dword)(VAPI_EVENT_OF(g_api))(
-        g_api, 0x38E, m_timeSlider, (dword)-1, 0);
+    m_save.weather = (dword)(VAPI_EVENT_OF(g_api))(g_api, 0x38E, m_weatherSlider, (dword)-1, 0);
+    m_save.fog = (dword)(VAPI_EVENT_OF(g_api))(g_api, 0x38E, m_fogSlider, (dword)-1, 0);
+    m_save.wind = (dword)(VAPI_EVENT_OF(g_api))(g_api, 0x38E, m_windSlider, (dword)-1, 0);
+    m_save.time = (dword)(VAPI_EVENT_OF(g_api))(g_api, 0x38E, m_timeSlider, (dword)-1, 0);
 
-    if ((dword)(VAPI_EVENT_OF(g_api))(g_api, 0x38E, m_mapRadio,
-                                      (dword)-1, 0) == 1)
+    if ((dword)(VAPI_EVENT_OF(g_api))(g_api, 0x38E, m_mapRadio, (dword)-1, 0) == 1)
     {
-        dword idx = (dword)(VAPI_EVENT_OF(g_api))(
-            g_api, 0x38E, m_fortSpin, (dword)-1, 0);
+        dword idx = (dword)(VAPI_EVENT_OF(g_api))(g_api, 0x38E, m_fortSpin, (dword)-1, 0);
         strcpy(m_save.islandClass, m_forts[idx].className);
-        m_save.fortNation = (dword)(VAPI_EVENT_OF(g_api))(
-            g_api, 0x38E, m_nationSpin1, (dword)-1, 0);
+        m_save.fortNation = (dword)(VAPI_EVENT_OF(g_api))(g_api, 0x38E, m_nationSpin1, (dword)-1, 0);
     }
 
-    m_save.ourFlags = (dword)(VAPI_EVENT_OF(g_api))(
-        g_api, 0x38E, m_nationSpin2, (dword)-1, 0);
-    m_save.enemyFlags = (dword)(VAPI_EVENT_OF(g_api))(
-        g_api, 0x38E, m_nationSpin3, (dword)-1, 0);
-    m_save.ourCount = (dword)(VAPI_EVENT_OF(g_api))(
-        g_api, 0x38E, m_ourCountSpin, (dword)-1, 0);
-    m_save.enemyCount = (dword)(VAPI_EVENT_OF(g_api))(
-        g_api, 0x38E, m_enemyCountSpin, (dword)-1, 0);
+    m_save.ourFlags = (dword)(VAPI_EVENT_OF(g_api))(g_api, 0x38E, m_nationSpin2, (dword)-1, 0);
+    m_save.enemyFlags = (dword)(VAPI_EVENT_OF(g_api))(g_api, 0x38E, m_nationSpin3, (dword)-1, 0);
+    m_save.ourCount = (dword)(VAPI_EVENT_OF(g_api))(g_api, 0x38E, m_ourCountSpin, (dword)-1, 0);
+    m_save.enemyCount = (dword)(VAPI_EVENT_OF(g_api))(g_api, 0x38E, m_enemyCountSpin, (dword)-1, 0);
 
     (VAPI_EVENT_OF(g_api))(g_api, 0x38E, m_rainCheck, (dword)-1, 0);
     (VAPI_EVENT_OF(g_api))(g_api, 0x38E, m_tornadoCheck, (dword)-1, 0);
@@ -318,14 +303,12 @@ void TACTIC::BuildSaveBlock()
         strcpy(m_save.enemyNames[i], m_enemyShipNames[i]);
     }
 
-    m_save.task = (dword)(VAPI_EVENT_OF(g_api))(
-        g_api, 0x38E, m_taskRadio, (dword)-1, 0);
+    m_save.task = (dword)(VAPI_EVENT_OF(g_api))(g_api, 0x38E, m_taskRadio, (dword)-1, 0);
 }
 
 void TACTIC::SaveTactic()
 {
-    const char * name = (const char *)(VAPI_EVENT_OF(g_api))(
-        g_api, 0x390, m_profileEdit, (dword)-1, 0);
+    const char * name = (const char *)(VAPI_EVENT_OF(g_api))(g_api, 0x390, m_profileEdit, (dword)-1, 0);
     if (!name)
         return;
     if (!strlen(name))
@@ -346,8 +329,7 @@ void TACTIC::SaveTactic()
         if (dirty)
         {
             sprintf(Buffer, aSTct, name);
-            (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_fileList, (dword)-1,
-                                   aS_28, strlen(Buffer) + 1, Buffer);
+            (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_fileList, (dword)-1, aS_28, strlen(Buffer) + 1, Buffer);
         }
     }
     strcpy(m_tacticName, name);
@@ -370,37 +352,26 @@ void TACTIC::LoadTactic(const char * name)
     fread(&m_save, 0x550, 1, f);
     fclose(f);
 
-    (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_weatherSlider, (dword)-1,
-                           asc_1000EAFC, m_save.weather);
-    (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_fogSlider, (dword)-1,
-                           asc_1000EB00, m_save.fog);
-    (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_windSlider, (dword)-1,
-                           asc_1000EB04, m_save.wind);
-    (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_timeSlider, (dword)-1,
-                           asc_1000EB08, m_save.time);
+    (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_weatherSlider, (dword)-1, asc_1000EAFC, m_save.weather);
+    (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_fogSlider, (dword)-1, asc_1000EB00, m_save.fog);
+    (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_windSlider, (dword)-1, asc_1000EB04, m_save.wind);
+    (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_timeSlider, (dword)-1, asc_1000EB08, m_save.time);
 
-    (VAPI_EVENT_OF(g_api))(g_api, 0x38D, m_mapRadio, (dword)-1,
-                           asc_1000EB0C, strlen(m_save.islandClass) > 0);
+    (VAPI_EVENT_OF(g_api))(g_api, 0x38D, m_mapRadio, (dword)-1, asc_1000EB0C, strlen(m_save.islandClass) > 0);
 
     for (int fi = 0; fi < m_fortCount; ++fi)
     {
         if (_strcmpi(m_save.islandClass, m_forts[fi].className) == 0)
         {
-            (VAPI_EVENT_OF(g_api))(g_api, 0x38D, m_fortSpin, (dword)-1,
-                                   asc_1000EB10, fi);
+            (VAPI_EVENT_OF(g_api))(g_api, 0x38D, m_fortSpin, (dword)-1, asc_1000EB10, fi);
             break;
         }
     }
-    (VAPI_EVENT_OF(g_api))(g_api, 0x38D, m_nationSpin1, (dword)-1,
-                           asc_1000EB14, m_save.fortNation);
-    (VAPI_EVENT_OF(g_api))(g_api, 0x38D, m_nationSpin2, (dword)-1,
-                           asc_1000EB18, m_save.ourFlags);
-    (VAPI_EVENT_OF(g_api))(g_api, 0x38D, m_nationSpin3, (dword)-1,
-                           asc_1000EB1C, m_save.enemyFlags);
-    (VAPI_EVENT_OF(g_api))(g_api, 0x38D, m_ourCountSpin, (dword)-1,
-                           asc_1000EB20, m_save.ourCount);
-    (VAPI_EVENT_OF(g_api))(g_api, 0x38D, m_enemyCountSpin, (dword)-1,
-                           asc_1000EB24, m_save.enemyCount);
+    (VAPI_EVENT_OF(g_api))(g_api, 0x38D, m_nationSpin1, (dword)-1, asc_1000EB14, m_save.fortNation);
+    (VAPI_EVENT_OF(g_api))(g_api, 0x38D, m_nationSpin2, (dword)-1, asc_1000EB18, m_save.ourFlags);
+    (VAPI_EVENT_OF(g_api))(g_api, 0x38D, m_nationSpin3, (dword)-1, asc_1000EB1C, m_save.enemyFlags);
+    (VAPI_EVENT_OF(g_api))(g_api, 0x38D, m_ourCountSpin, (dword)-1, asc_1000EB20, m_save.ourCount);
+    (VAPI_EVENT_OF(g_api))(g_api, 0x38D, m_enemyCountSpin, (dword)-1, asc_1000EB24, m_save.enemyCount);
 
     m_ourX = m_save.ourX;
     m_ourY = m_save.ourY;
@@ -416,8 +387,7 @@ void TACTIC::LoadTactic(const char * name)
         strcpy(m_enemyShipNames[ni], m_save.enemyNames[ni]);
     }
 
-    (VAPI_EVENT_OF(g_api))(g_api, 0x38D, m_taskRadio, (dword)-1,
-                           asc_1000EB28, m_save.task);
+    (VAPI_EVENT_OF(g_api))(g_api, 0x38D, m_taskRadio, (dword)-1, asc_1000EB28, m_save.task);
 
     strcpy(Buffer, v23);
     while (Buffer[strlen(Buffer) - 1] != '.')
@@ -425,8 +395,7 @@ void TACTIC::LoadTactic(const char * name)
     Buffer[strlen(Buffer) - 1] = 0;
 
     strcpy(m_tacticName, Buffer);
-    (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_profileEdit, (dword)-1,
-                           aS_29, strlen(Buffer) + 1, Buffer);
+    (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_profileEdit, (dword)-1, aS_29, strlen(Buffer) + 1, Buffer);
     RefreshShipMenus();
 }
 
@@ -441,11 +410,9 @@ void TACTIC::RefreshShipMenus()
     {
         const char * text = strlen(p) ? p : asc_1000EE24;
         strcpy(Buffer, text);
-        (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_ourMenu, (dword)-1,
-                               aS_30, strlen(Buffer) + 1, Buffer);
+        (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_ourMenu, (dword)-1, aS_30, strlen(Buffer) + 1, Buffer);
         p += 0x100;
-    }
-    while (--count);
+    } while (--count);
 
     (VAPI_EVENT_OF(g_api))(g_api, 0x392, m_enemyMenu, (dword)-1, 0);
     p = m_enemyShipNames[0];
@@ -454,11 +421,9 @@ void TACTIC::RefreshShipMenus()
     {
         const char * text = strlen(p) ? p : asc_1000EE2C;
         strcpy(Buffer, text);
-        (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_enemyMenu, (dword)-1,
-                               aS_31, strlen(Buffer) + 1, Buffer);
+        (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_enemyMenu, (dword)-1, aS_31, strlen(Buffer) + 1, Buffer);
         p += 0x100;
-    }
-    while (--count);
+    } while (--count);
 }
 
 int TACTIC::LoadMap(const char * name)
@@ -468,8 +433,8 @@ int TACTIC::LoadMap(const char * name)
     strcat(FileName, name);
     strcat(FileName, ".dlt");
 
-    HANDLE hFile = CreateFileA(FileName, GENERIC_READ, FILE_SHARE_READ, NULL,
-                               OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    HANDLE hFile =
+        CreateFileA(FileName, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         return 0;
 
@@ -547,78 +512,60 @@ dword TACTIC::ProcessMessage(MESSAGE * message)
         if (head.command == (dword)m_fogSlider)
         {
             sprintf(Buffer, aFogD, reserved);
-            (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_fogLabel, (dword)-1,
-                                   aS_32, strlen(Buffer) + 1, Buffer);
+            (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_fogLabel, (dword)-1, aS_32, strlen(Buffer) + 1, Buffer);
         }
         if (head.command == (dword)m_windSlider)
         {
             sprintf(Buffer, aWindPowerD, reserved);
-            (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_windLabel, (dword)-1,
-                                   aS_33, strlen(Buffer) + 1, Buffer);
+            (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_windLabel, (dword)-1, aS_33, strlen(Buffer) + 1, Buffer);
         }
         if (head.command == (dword)m_weatherSlider)
         {
             sprintf(Buffer, aWeatherS, aFair[reserved]);
-            (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_weatherLabel, (dword)-1,
-                                   aS_34, strlen(Buffer) + 1, Buffer);
+            (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_weatherLabel, (dword)-1, aS_34, strlen(Buffer) + 1, Buffer);
         }
         if (head.command == (dword)m_timeSlider)
         {
             sprintf(Buffer, aTimeD00, reserved);
-            (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_timeLabel, (dword)-1,
-                                   aS_35, strlen(Buffer) + 1, Buffer);
+            (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_timeLabel, (dword)-1, aS_35, strlen(Buffer) + 1, Buffer);
         }
-        if (head.command == (dword)m_ourCountSpin ||
-            head.command == (dword)m_enemyCountSpin)
+        if (head.command == (dword)m_ourCountSpin || head.command == (dword)m_enemyCountSpin)
         {
             sprintf(Buffer, aD, reserved);
-            (VAPI_EVENT_OF(g_api))(g_api, 0x38B, head.command, (dword)-1,
-                                   aS_36, strlen(Buffer) + 1, Buffer);
+            (VAPI_EVENT_OF(g_api))(g_api, 0x38B, head.command, (dword)-1, aS_36, strlen(Buffer) + 1, Buffer);
         }
         if (head.command == (dword)m_fortSpin)
         {
-            (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_fortSpin, (dword)-1,
-                                   aS_37, strlen(m_forts[reserved].name) + 1,
+            (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_fortSpin, (dword)-1, aS_37, strlen(m_forts[reserved].name) + 1,
                                    m_forts[reserved].name);
             LoadMap(m_forts[reserved].className);
         }
-        if (head.command == (dword)m_nationSpin1 ||
-            head.command == (dword)m_nationSpin2 ||
+        if (head.command == (dword)m_nationSpin1 || head.command == (dword)m_nationSpin2 ||
             head.command == (dword)m_nationSpin3)
         {
-            (VAPI_EVENT_OF(g_api))(g_api, 0x38B, head.command, (dword)-1,
-                                   aS_38, strlen(m_nations[reserved]) + 1,
+            (VAPI_EVENT_OF(g_api))(g_api, 0x38B, head.command, (dword)-1, aS_38, strlen(m_nations[reserved]) + 1,
                                    m_nations[reserved]);
         }
         if (head.command == (dword)m_windButton)
         {
             m_selectedMode = 0;
-            (VAPI_EVENT_OF(g_api))(g_api, 0x385, m_windButton, (dword)-1,
-                                   asc_1000EEB8, 386);
-            (VAPI_EVENT_OF(g_api))(g_api, 0x385, m_ourButton, (dword)-1,
-                                   asc_1000EEBC, 384);
-            (VAPI_EVENT_OF(g_api))(g_api, 0x385, m_enemyButton, (dword)-1,
-                                   asc_1000EEC0, 384);
+            (VAPI_EVENT_OF(g_api))(g_api, 0x385, m_windButton, (dword)-1, asc_1000EEB8, 386);
+            (VAPI_EVENT_OF(g_api))(g_api, 0x385, m_ourButton, (dword)-1, asc_1000EEBC, 384);
+            (VAPI_EVENT_OF(g_api))(g_api, 0x385, m_enemyButton, (dword)-1, asc_1000EEC0, 384);
         }
         if (head.command == (dword)m_ourButton)
         {
             m_selectedMode = 1;
-            (VAPI_EVENT_OF(g_api))(g_api, 0x385, m_windButton, (dword)-1,
-                                   asc_1000EEC4, 384);
-            (VAPI_EVENT_OF(g_api))(g_api, 0x385, m_ourButton, (dword)-1,
-                                   asc_1000EEC8, 386);
-            (VAPI_EVENT_OF(g_api))(g_api, 0x385, m_enemyButton, (dword)-1,
-                                   asc_1000EECC, 384);
+            (VAPI_EVENT_OF(g_api))(g_api, 0x385, m_windButton, (dword)-1, asc_1000EEC4, 384);
+            (VAPI_EVENT_OF(g_api))(g_api, 0x385, m_ourButton, (dword)-1, asc_1000EEC8, 386);
+            (VAPI_EVENT_OF(g_api))(g_api, 0x385, m_enemyButton, (dword)-1, asc_1000EECC, 384);
         }
         if (head.command == (dword)m_enemyButton)
         {
             m_selectedMode = 2;
-            (VAPI_EVENT_OF(g_api))(g_api, 0x385, m_windButton, (dword)-1,
-                                   asc_1000EED0, 384);
-            (VAPI_EVENT_OF(g_api))(g_api, 0x385, m_ourButton, (dword)-1,
-                                   asc_1000EED4, 384);
-            (VAPI_EVENT_OF(g_api))(g_api, 0x385, m_enemyButton, (dword)-1,
-                                   asc_1000EED8, 386);
+            (VAPI_EVENT_OF(g_api))(g_api, 0x385, m_windButton, (dword)-1, asc_1000EED0, 384);
+            (VAPI_EVENT_OF(g_api))(g_api, 0x385, m_ourButton, (dword)-1, asc_1000EED4, 384);
+            (VAPI_EVENT_OF(g_api))(g_api, 0x385, m_enemyButton, (dword)-1, asc_1000EED8, 386);
         }
         if (head.command == (dword)m_startButton)
         {
@@ -631,8 +578,7 @@ dword TACTIC::ProcessMessage(MESSAGE * message)
                 if (m_taskApi)
                 {
                     dword handle = m_taskApi->v35(aTacticlogic, 512, 0);
-                    (VAPI_EVENT_OF(m_taskApi))(m_taskApi, 3000, handle, m_04,
-                                               aLs, g_api, 1360, &m_save);
+                    (VAPI_EVENT_OF(m_taskApi))(m_taskApi, 3000, handle, m_04, aLs, g_api, 1360, &m_save);
                 }
             }
         }
@@ -640,12 +586,8 @@ dword TACTIC::ProcessMessage(MESSAGE * message)
         {
             if (reserved == 0 || reserved == 1)
             {
-                (VAPI_EVENT_OF(g_api))(
-                    g_api, 0x398, m_fileList, (dword)-1,
-                    asc_1000EEDC, reserved == 0);
-                (VAPI_EVENT_OF(g_api))(
-                    g_api, 0x398, m_shipList, (dword)-1,
-                    asc_1000EEE0, reserved);
+                (VAPI_EVENT_OF(g_api))(g_api, 0x398, m_fileList, (dword)-1, asc_1000EEDC, reserved == 0);
+                (VAPI_EVENT_OF(g_api))(g_api, 0x398, m_shipList, (dword)-1, asc_1000EEE0, reserved);
             }
             if (reserved == 2 && g_extraApi)
                 (VAPI_EVENT_OF(g_extraApi))(g_extraApi, 0x391, 3, m_04, 0);

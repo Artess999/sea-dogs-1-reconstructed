@@ -11,7 +11,7 @@
 // first face, made in Init. Explicit zero initialization keeps these in .data
 // in declaration order; plain zero-filled statics would move to .bss, where
 // VC6 orders them by size and drops g_gap, shifting g_face by 8 bytes.
-static TEXTURED_FACE g_face[5] = { { 0 } };   // 0x100077d0
+static TEXTURED_FACE g_face[5] = { { 0 } }; // 0x100077d0
 static dword g_gap[2] = { 0, 0 };           // 0x10007870, unreferenced
 static char g_interface[0xE4] = { 0 };      // 0x10007878
 static dword g_texture = 0;                 // 0x1000795c
@@ -82,9 +82,7 @@ dword SHADER::Init(void * api)
 
     memcpy(g_interface, m_api->v31(), sizeof(g_interface));
 
-    for (long shader = (long)m_api->v42("shader", 0);
-         shader > 0;
-         shader = (long)m_api->v43())
+    for (long shader = (long)m_api->v42("shader", 0); shader > 0; shader = (long)m_api->v43())
     {
         if ((dword)shader != m_04)
             (VAPI_CMD_OF(m_api))(m_api, 12, 0, shader, 0);

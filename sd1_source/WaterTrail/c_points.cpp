@@ -18,8 +18,8 @@ TRAIL_POINT::~TRAIL_POINT()
 {
 }
 
-int TRAIL_POINT::Reset(int slot, float px, float pz, float power, float sinv,
-                       float cosv, float size, float pAx, float pAz)
+int TRAIL_POINT::Reset(int slot, float px, float pz, float power, float sinv, float cosv, float size, float pAx,
+                       float pAz)
 {
     float v25 = size * 4.0f;
     age = 0.0f;
@@ -44,8 +44,7 @@ int TRAIL_POINT::Reset(int slot, float px, float pz, float power, float sinv,
         v33 = pAx - v32 - sinv * m_34 * 0.35f;
         v30 = pAz - v15 - cosv * m_34 * 0.35f;
     }
-    float v18 = (float)rand() * 9.5370342e-7f
-              + (float)(slot & 0x1F) * 0.03125f;
+    float v18 = (float)rand() * 9.5370342e-7f + (float)(slot & 0x1F) * 0.03125f;
     x = (v33 - px) * v18 + px;
     z = (v30 - pz) * v18 + pz;
     y = g_sea->WaveHeight(x, z);
@@ -90,8 +89,7 @@ void TRAIL_POINT::Update(float delta)
     }
 }
 
-void TRAIL_POINT::Append(TRAIL_CORE_VERTEX * buffer, int * count, float alpha,
-                         float * color)
+void TRAIL_POINT::Append(TRAIL_CORE_VERTEX * buffer, int * count, float alpha, float * color)
 {
     if (!active)
         return;
@@ -123,8 +121,7 @@ void TRAIL_POINT::Append(TRAIL_CORE_VERTEX * buffer, int * count, float alpha,
     v->m_14 = m_38;
     v->x = x;
     v->z = z;
-    v->y = ((0.25f - (v15 - 0.5f) * (v15 - 0.5f)) * 4.0f - 0.5f)
-           * m_24 + y;
+    v->y = ((0.25f - (v15 - 0.5f) * (v15 - 0.5f)) * 4.0f - 0.5f) * m_24 + y;
     *count = index + 1;
 }
 
@@ -158,9 +155,7 @@ void TRAIL_PARTICLE::Update(int delta)
         if (!(agef < cur->life))
         {
             TRAIL_PARTICLE * other = cur->prev;
-            if (!other
-                || (float)other->age >= other->life
-                || other == this)
+            if (!other || (float)other->age >= other->life || other == this)
                 break;
         }
         if (cur == this || !cur->next)
@@ -175,8 +170,7 @@ void TRAIL_PARTICLE::Update(int delta)
         if (cur->m_40 > 1.0f)
             cur->m_40 = 1.0f;
         cur->m_14 = cur->m_40 * cur->m_14 * 0.8f;
-        float radius = (float)pow((double)(agef / cur->life), 0.4f)
-                     * cur->m_38 + 0.005f;
+        float radius = (float)pow((double)(agef / cur->life), 0.4f) * cur->m_38 + 0.005f;
         cur->x1 = cur->x - radius * cur->dirCos;
         cur->z1 = cur->z + radius * cur->dirSin;
         cur->x2 = cur->x + radius * cur->dirCos;
@@ -246,10 +240,9 @@ void TRAIL_PARTICLE::Render(SERVICE * renderer, float alpha, float * color)
             TRAIL_MESH_VERTEX * v0 = &vertices[faces[i].v0];
             TRAIL_MESH_VERTEX * v1 = &vertices[faces[i].v1];
             TRAIL_MESH_VERTEX * v2 = &vertices[faces[i].v2];
-            if ((v0->x >= minX || v1->x >= minX || v2->x >= minX)
-                && (v0->x <= maxX || v1->x <= maxX || v2->x <= maxX)
-                && (v0->z >= minZ || v1->z >= minZ || v2->z >= minZ)
-                && (maxZ >= v0->z || maxZ >= v1->z || maxZ >= v2->z))
+            if ((v0->x >= minX || v1->x >= minX || v2->x >= minX) &&
+                (v0->x <= maxX || v1->x <= maxX || v2->x <= maxX) &&
+                (v0->z >= minZ || v1->z >= minZ || v2->z >= minZ) && (maxZ >= v0->z || maxZ >= v1->z || maxZ >= v2->z))
             {
                 *cand = i;
                 g_renderDesc.m_candidateCount++;
@@ -305,8 +298,7 @@ void TRAIL_PARTICLE::Render(SERVICE * renderer, float alpha, float * color)
 // ---- BuildStrip ----------------------------------------------------------
 
 #pragma optimize("y", off)
-int __fastcall BuildStrip(TRAIL_PARTICLE * a1, TRAIL_PARTICLE * a2,
-                          TRAIL_MESH_VERTEX * vertices, TRAIL_FACE * faces,
+int __fastcall BuildStrip(TRAIL_PARTICLE * a1, TRAIL_PARTICLE * a2, TRAIL_MESH_VERTEX * vertices, TRAIL_FACE * faces,
                           float heightOffset)
 {
     float alphaDiff = a2->m_14 - a1->m_14;
@@ -339,14 +331,10 @@ int __fastcall BuildStrip(TRAIL_PARTICLE * a1, TRAIL_PARTICLE * a2,
     {
         float inv = 1.0f / cross1;
         g_579DC = 1;
-        g_centerX = (g_lineB.nz * g_lineA.d
-                     - g_lineB.d * g_lineA.nz) * inv;
-        g_centerZ = (g_lineB.d * g_lineA.nx
-                     - g_lineB.nx * g_lineA.d) * inv;
-        g_579E0 = g_edge1Line.nx * g_centerX
-                + g_edge1Line.nz * g_centerZ - g_edge1Line.d;
-        g_579D4 = g_edge2Line.nx * g_centerX
-                + g_edge2Line.nz * g_centerZ - g_edge2Line.d;
+        g_centerX = (g_lineB.nz * g_lineA.d - g_lineB.d * g_lineA.nz) * inv;
+        g_centerZ = (g_lineB.d * g_lineA.nx - g_lineB.nx * g_lineA.d) * inv;
+        g_579E0 = g_edge1Line.nx * g_centerX + g_edge1Line.nz * g_centerZ - g_edge1Line.d;
+        g_579D4 = g_edge2Line.nx * g_centerX + g_edge2Line.nz * g_centerZ - g_edge2Line.d;
         float dx = a1->x1 - a2->x1;
         float dz = a1->z1 - a2->z1;
         float len2 = dx * dx + dz * dz;
@@ -369,20 +357,15 @@ int __fastcall BuildStrip(TRAIL_PARTICLE * a1, TRAIL_PARTICLE * a2,
     }
     else
     {
-        float cross2 = g_edge2Line.nz * g_edge1Line.nx
-                     - g_edge2Line.nx * g_edge1Line.nz;
+        float cross2 = g_edge2Line.nz * g_edge1Line.nx - g_edge2Line.nx * g_edge1Line.nz;
         if (fabsf(cross2) > 0.0000099999997f)
         {
             float inv = 1.0f / cross2;
             g_579DC = 0;
-            g_centerX = (g_edge2Line.nz * g_edge1Line.d
-                         - g_edge2Line.d * g_edge1Line.nz) * inv;
-            g_centerZ = (g_edge2Line.d * g_edge1Line.nx
-                         - g_edge2Line.nx * g_edge1Line.d) * inv;
-            g_579E0 = g_lineA.nx * g_centerX
-                    + g_lineA.nz * g_centerZ - g_lineA.d;
-            g_579D4 = g_lineB.nx * g_centerX
-                    + g_lineB.nz * g_centerZ - g_lineB.d;
+            g_centerX = (g_edge2Line.nz * g_edge1Line.d - g_edge2Line.d * g_edge1Line.nz) * inv;
+            g_centerZ = (g_edge2Line.d * g_edge1Line.nx - g_edge2Line.nx * g_edge1Line.d) * inv;
+            g_579E0 = g_lineA.nx * g_centerX + g_lineA.nz * g_centerZ - g_lineA.d;
+            g_579D4 = g_lineB.nx * g_centerX + g_lineB.nz * g_centerZ - g_lineB.d;
             float dx = a1->x1 - a1->x2;
             float dz = a1->z1 - a1->z2;
             float len2 = dx * dx + dz * dz;
@@ -472,8 +455,7 @@ int __fastcall BuildStrip(TRAIL_PARTICLE * a1, TRAIL_PARTICLE * a2,
                 }
                 if (g_polyCur[i].flag != g_polyCur[next].flag)
                 {
-                    IntersectClipVertices(&g_polyCur[i], &g_polyCur[next],
-                                          &g_polyOut[outN]);
+                    IntersectClipVertices(&g_polyCur[i], &g_polyCur[next], &g_polyOut[outN]);
                     ++outN;
                 }
             }
@@ -528,8 +510,7 @@ int __fastcall BuildStrip(TRAIL_PARTICLE * a1, TRAIL_PARTICLE * a2,
                 if ((g_579DC & ~4) == 0)
                 {
                     float outAx, outAz, outBx, outBz;
-                    ProjectVertexD10(v0, &outAx, &outAz, &outBx, &outBz,
-                                     &g_lineA, &g_lineB);
+                    ProjectVertexD10(v0, &outAx, &outAz, &outBx, &outBz, &g_lineA, &g_lineB);
                     if ((g_579DC & 4) == 0)
                     {
                         if (g_579D8 != 0.0f)
@@ -587,8 +568,7 @@ int __fastcall BuildStrip(TRAIL_PARTICLE * a1, TRAIL_PARTICLE * a2,
                 if ((g_579DC & ~4) == 0)
                 {
                     float outAx, outAz, outBx, outBz;
-                    ProjectVertexD10(v1, &outAx, &outAz, &outBx, &outBz,
-                                     &g_lineA, &g_lineB);
+                    ProjectVertexD10(v1, &outAx, &outAz, &outBx, &outBz, &g_lineA, &g_lineB);
                     if ((g_579DC & 4) == 0)
                     {
                         if (g_579D8 != 0.0f)
@@ -645,8 +625,7 @@ int __fastcall BuildStrip(TRAIL_PARTICLE * a1, TRAIL_PARTICLE * a2,
                 if ((g_579DC & ~4) == 0)
                 {
                     float outAx, outAz, outBx, outBz;
-                    ProjectVertexD10(v2, &outAx, &outAz, &outBx, &outBz,
-                                     &g_lineA, &g_lineB);
+                    ProjectVertexD10(v2, &outAx, &outAz, &outBx, &outBz, &g_lineA, &g_lineB);
                     if ((g_579DC & 4) == 0)
                     {
                         if (g_579D8 != 0.0f)

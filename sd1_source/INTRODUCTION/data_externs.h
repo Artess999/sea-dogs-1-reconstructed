@@ -228,7 +228,7 @@ extern char g_emptyLang[4];
 extern char g_cacheNames[1024][128];
 extern dword g_surfaces[1024];
 extern dword g_surfaceCount;
-extern API2D *g_api2dGlobal;
+extern API2D * g_api2dGlobal;
 extern short g_cacheTag;
 
 #endif

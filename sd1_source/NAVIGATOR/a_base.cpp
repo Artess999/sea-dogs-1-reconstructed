@@ -39,8 +39,7 @@ dword NAVIGATOR_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword NAVIGATOR_BASE::Set6(float v0, float v1, float v2, float v3, float v4,
-                           float v5)
+dword NAVIGATOR_BASE::Set6(float v0, float v1, float v2, float v3, float v4, float v5)
 {
     m_value[0] = v0;
     m_value[1] = v1;
@@ -55,8 +54,7 @@ dword KEY_TABLE::Find(dword a, dword b)
 {
     for (int i = 0; i < 96; ++i)
     {
-        if (m_entries[i].unk_00 == a &&
-            (m_entries[i].key == b || m_entries[i].desc == b))
+        if (m_entries[i].unk_00 == a && (m_entries[i].key == b || m_entries[i].desc == b))
             return (dword)i;
     }
     return (dword)-1;

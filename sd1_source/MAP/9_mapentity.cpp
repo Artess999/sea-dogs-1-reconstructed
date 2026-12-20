@@ -80,8 +80,7 @@ void MAP_PLAYER_TIME::TimeUpdate(int arg)
         *parts = resets[i - 1];
         parts[1] += (int)q;
         ++parts;
-    }
-    while (i < 5);
+    } while (i < 5);
 }
 
 int MAP_PLAYER::FindItem(const char * name)
@@ -117,8 +116,7 @@ void MAP_PLAYER::PlayerUpdate(int value)
                 else
                     value = (int)((float)value * flt_1001baa0);
                 ++i;
-            }
-            while (i < count);
+            } while (i < count);
         }
         unk_84 = value;
         unk_AC |= 4;
@@ -283,12 +281,17 @@ dword MAP::Init(void * api)
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aMapInitVoidApi); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aMapInitVoidApi);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aMapInitVoidApi);
+        if (g_log)
+            g_log->v01(aMapInitVoidApi);
         throw;
     }
     return 0;

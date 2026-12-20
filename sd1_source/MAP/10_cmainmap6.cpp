@@ -39,8 +39,7 @@ void CMainMap::Start()
         }
         srand(GetTickCount());
         MapBlitImage(m_008, m_004, 0, 0, 0);
-        g_dispatch->table->event(g_dispatch, 0x205, 5, 0, aSll,
-                                 0, 3, aMap, 10, 0x5DC);
+        g_dispatch->table->event(g_dispatch, 0x205, 5, 0, aSll, 0, 3, aMap, 10, 0x5DC);
         m_167C28 = 0;
         m_167C2C = -1;
         m_167C30 = -1.0f;
@@ -113,12 +112,17 @@ void CMainMap::Start()
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aVoidCmainmapSt_0); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aVoidCmainmapSt_0);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aVoidCmainmapSt_0);
+        if (g_log)
+            g_log->v01(aVoidCmainmapSt_0);
         throw;
     }
 }
@@ -172,8 +176,7 @@ void CMainMap::MapSailAndEvent(DWORD deltaTime, float x, float z)
             mult = 3.0f;
         if ((g_gameInfo->flags & 8) != 0)
             mult = 1.5f;
-        float interval = mult * (flt_1001bac4 /
-            ((float)(rnd % 0xE) * flt_1001bab8 + sum + flt_1001bac8));
+        float interval = mult * (flt_1001bac4 / ((float)(rnd % 0xE) * flt_1001bab8 + sum + flt_1001bac8));
 
         int patternCount = 0;
         long patternOut = -1;
@@ -386,12 +389,17 @@ void CMainMap::MapSailAndEvent(DWORD deltaTime, float x, float z)
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aVoidCmainmapMa); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aVoidCmainmapMa);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aVoidCmainmapMa);
+        if (g_log)
+            g_log->v01(aVoidCmainmapMa);
         throw;
     }
 }

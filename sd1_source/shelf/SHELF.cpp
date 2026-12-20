@@ -57,10 +57,9 @@ SHELF::SHELF()
         for (int x = 0; x < 256; ++x)
         {
             p[(((y) & 0xFF) << 8) + ((x) & 0xFF)] =
-                (byte)((p[(((y + 1) & 0xFF) << 8) + ((x) & 0xFF)] +
-                        p[(((y - 1) & 0xFF) << 8) + ((x) & 0xFF)] +
-                        p[(((y) & 0xFF) << 8) + ((x + 1) & 0xFF)] +
-                        p[(((y) & 0xFF) << 8) + ((x - 1) & 0xFF)]) >> 2);
+                (byte)((p[(((y + 1) & 0xFF) << 8) + ((x) & 0xFF)] + p[(((y - 1) & 0xFF) << 8) + ((x) & 0xFF)] +
+                        p[(((y) & 0xFF) << 8) + ((x + 1) & 0xFF)] + p[(((y) & 0xFF) << 8) + ((x - 1) & 0xFF)]) >>
+                       2);
         }
     }
 }
@@ -80,8 +79,7 @@ static VEC3 g_zero = MakeZeroVec();
 
 byte * g_height;
 
-static inline VEC3 operator + (const VEC3 & a,
-                                     const VEC3 & b)
+static inline VEC3 operator+(const VEC3 & a, const VEC3 & b)
 {
     VEC3 r;
     r.x = a.x + b.x;
@@ -90,7 +88,7 @@ static inline VEC3 operator + (const VEC3 & a,
     return r;
 }
 
-static inline VEC3 operator * (const VEC3 & a, float f)
+static inline VEC3 operator*(const VEC3 & a, float f)
 {
     VEC3 r;
     r.x = a.x * f;
@@ -99,8 +97,7 @@ static inline VEC3 operator * (const VEC3 & a, float f)
     return r;
 }
 
-static inline void MakeEdgeVertex(SHELF_VERTEX *dst, SHELF_VERTEX *src,
-                                  VEC3 cam, SHELF * self)
+static inline void MakeEdgeVertex(SHELF_VERTEX * dst, SHELF_VERTEX * src, VEC3 cam, SHELF * self)
 {
     VEC3 pos = src->pos;
     dst->color = 0;
@@ -139,8 +136,7 @@ dword SHELF::f4(dword a, dword b)
     matrix[0] = matrix[5] = matrix[10] = 1.0f;
     m_service->v35(matrix);
 
-    SHELF_ISLAND * island =
-        (SHELF_ISLAND *)m_api->v40(m_api->v42((char *)"ISLAND", 0));
+    SHELF_ISLAND * island = (SHELF_ISLAND *)m_api->v40(m_api->v42((char *)"ISLAND", 0));
 
     float radius2;
     int quads = (island == 0);
@@ -237,8 +233,7 @@ dword SHELF::f4(dword a, dword b)
             float dx2 = v->x - cam.x;
             float dy2 = v->y - cam.y;
             float dz2 = v->z - cam.z;
-            float fog = (float)sqrt(dx2 * dx2 + dy2 * dy2 + dz2 * dz2)
-                        * v->y * -0.8f / dy2;
+            float fog = (float)sqrt(dx2 * dx2 + dy2 * dy2 + dz2 * dz2) * v->y * -0.8f / dy2;
             float fogScale = (float)exp(fog);
             int c = (int)(fogScale * 255.0f);
             v->color = c | (c << 8) | (c << 16);
@@ -272,8 +267,8 @@ dword SHELF::f4(dword a, dword b)
     }
 
     int edgeBase = stride * stride;
-    SHELF_VERTEX *srcPtr;
-    SHELF_VERTEX *dstPtr = m_mesh.vertices + edgeBase;
+    SHELF_VERTEX * srcPtr;
+    SHELF_VERTEX * dstPtr = m_mesh.vertices + edgeBase;
 
     srcPtr = m_mesh.vertices;
     for (int e1 = 0; e1 < stride; ++e1)
@@ -402,8 +397,7 @@ dword SHELF::ProcessMessage(MESSAGE * message)
     MESSAGE_HEAD head = message->head;
     if (head.type == 0x0D)
     {
-        SHELF_MESSAGE_0D * payload =
-            (SHELF_MESSAGE_0D *)&message->reserved;
+        SHELF_MESSAGE_0D * payload = (SHELF_MESSAGE_0D *)&message->reserved;
         m_texture = (long)m_service->v06(payload->name);
     }
 
@@ -470,9 +464,10 @@ static void __fastcall GenerateHeights(int x1, int y1, int x2, int y2)
     if (!*p)
     {
         *p = (unsigned char)(((unsigned char)g_height[(((unsigned char)y1) << 8) + (unsigned char)x1] +
-                             (unsigned char)g_height[(((unsigned char)y1) << 8) + (unsigned char)x2] +
-                             (unsigned char)g_height[(((unsigned char)y2) << 8) + (unsigned char)x1] +
-                             (unsigned char)g_height[(((unsigned char)y2) << 8) + (unsigned char)x2]) >> 2);
+                              (unsigned char)g_height[(((unsigned char)y1) << 8) + (unsigned char)x2] +
+                              (unsigned char)g_height[(((unsigned char)y2) << 8) + (unsigned char)x1] +
+                              (unsigned char)g_height[(((unsigned char)y2) << 8) + (unsigned char)x2]) >>
+                             2);
     }
 
     GenerateHeights(x1, y1, mx, my);

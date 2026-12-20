@@ -57,8 +57,7 @@ dword LAND_SECTOR::Init(void * api)
         m_rect.bottom = 480;
 
         m_api->v29(&m_screenW);
-        OffsetRect(&m_rect, (m_screenW - m_rect.right) / 2,
-                   (m_screenH - m_rect.bottom) / 2);
+        OffsetRect(&m_rect, (m_screenW - m_rect.right) / 2, (m_screenH - m_rect.bottom) / 2);
 
         m_5184 = -1;
         m_53f0 = -1;
@@ -118,8 +117,7 @@ static float CalcDistance(LAND_SECTOR * self, LAND_MODEL * z)
     float zx = z->m_140;
     float pz = self->m_51a0->m_148;
     float px = self->m_51a0->m_140;
-    return (float)sqrt((px - zx) * (px - zx) +
-                       (pz - zz) * (pz - zz));
+    return (float)sqrt((px - zx) * (px - zx) + (pz - zz) * (pz - zz));
 }
 
 static void SetVector(LAND_VECTOR3 & dst, float x, float y, float z)
@@ -146,8 +144,7 @@ dword LAND_SECTOR::Realize(dword DeltaTime)
 
         m_5234 = -1;
         dword id = m_api->v42(aZombi, 0);
-        for (LAND_MODEL * z = (LAND_MODEL *)m_api->v40(id); ;
-             z = (LAND_MODEL *)m_api->v40(id))
+        for (LAND_MODEL * z = (LAND_MODEL *)m_api->v40(id);; z = (LAND_MODEL *)m_api->v40(id))
         {
             if (id == (dword)-1)
                 break;
@@ -155,10 +152,8 @@ dword LAND_SECTOR::Realize(dword DeltaTime)
             {
                 float deltaX = z->m_140 - m_51a0->m_140;
                 float deltaZ = z->m_148 - m_51a0->m_148;
-                float rotX = deltaX * cos(m_51a0->m_150) -
-                             deltaZ * sin(m_51a0->m_150);
-                float rotZ = deltaX * sin(m_51a0->m_150) +
-                             deltaZ * cos(m_51a0->m_150);
+                float rotX = deltaX * cos(m_51a0->m_150) - deltaZ * sin(m_51a0->m_150);
+                float rotZ = deltaX * sin(m_51a0->m_150) + deltaZ * cos(m_51a0->m_150);
                 if (rotZ > 0.0f && fabs(rotX) < 0.25f)
                 {
                     m_5234 = id;
@@ -171,25 +166,21 @@ dword LAND_SECTOR::Realize(dword DeltaTime)
 
         if (m_5234 < 0)
         {
-            m_5234 = Check_dlg(m_51a0->m_140, m_51a0->m_148,
-                               m_51a0->m_150);
+            m_5234 = Check_dlg(m_51a0->m_140, m_51a0->m_148, m_51a0->m_150);
         }
 
         if (m_5288 != m_5234 && m_5234 > 0)
         {
             m_5288 = m_5234;
             g_popup = m_api->v35(aWspopup, 0x200, 0);
-            m_api->v46(14, g_popup, 0, aSs, 16, &g_params[0],
-                       strlen(aGorodCff_0) + 1, aGorodCff);
+            m_api->v46(14, g_popup, 0, aSs, 16, &g_params[0], strlen(aGorodCff_0) + 1, aGorodCff);
             m_api->v46(0x238C, m_5234, 0, g_s1, m_api->v42(aMan, 0));
             int j = 0;
-            while (j < m_locationCount &&
-                   m_5234 != m_locations[j].entityId)
+            while (j < m_locationCount && m_5234 != m_locations[j].entityId)
                 ++j;
             strcpy(m_526a, m_locations[j].player->m_178);
             wsprintfA(g_buffer, aS, m_526a);
-            m_api->v46(13, g_popup, 0, aS_0,
-                       strlen(g_buffer) + 1, g_buffer);
+            m_api->v46(13, g_popup, 0, aS_0, strlen(g_buffer) + 1, g_buffer);
             m_api->v46(0x24, g_popup, 0, aLll, 0, 300, 300);
         }
 
@@ -204,8 +195,7 @@ dword LAND_SECTOR::Realize(dword DeltaTime)
             }
         }
 
-        int exitId = Check_exit(m_51a0->m_140, m_51a0->m_148,
-                                m_51a0->m_150, 1);
+        int exitId = Check_exit(m_51a0->m_140, m_51a0->m_148, m_51a0->m_150, 1);
         if (exitId != m_5184)
         {
             m_5184 = exitId;
@@ -216,11 +206,9 @@ dword LAND_SECTOR::Realize(dword DeltaTime)
                 m_5230 = 1;
                 strcpy(m_526a, name);
                 g_popup = m_api->v35(aWspopup_0, 0x200, 0);
-                m_api->v46(14, g_popup, 0, aSs_0, 16, &g_params[0],
-                           strlen(aGorodCff_2) + 1, aGorodCff_1);
+                m_api->v46(14, g_popup, 0, aSs_0, 16, &g_params[0], strlen(aGorodCff_2) + 1, aGorodCff_1);
                 m_path->GetKey(g_buffer, m_526a);
-                m_api->v46(13, g_popup, 0, aS_2,
-                           strlen(g_buffer) + 1, g_buffer);
+                m_api->v46(13, g_popup, 0, aS_2, strlen(g_buffer) + 1, g_buffer);
                 m_api->v46(0x24, g_popup, 0, aLll_0, 0, 300, 300);
             }
             else
@@ -236,8 +224,7 @@ dword LAND_SECTOR::Realize(dword DeltaTime)
             m_53f4 = 0;
             if (m_53e8)
             {
-                LAND_EFFECT_STATE * state =
-                    (LAND_EFFECT_STATE *)m_service2->v29();
+                LAND_EFFECT_STATE * state = (LAND_EFFECT_STATE *)m_service2->v29();
                 state->m_00 = 0;
                 state->m_0C = 0.4f;
                 SetVector(state->m_scale, 1.0f, 1.0f, 1.0f);
@@ -362,9 +349,9 @@ dword LAND_SECTOR::f5(dword, dword, dword)
 
 struct LAND_MESSAGE_FULL
 {
-    MESSAGE_HEAD head;       // +0x00
-    dword reserved;          // +0x10
-    LAND_LOCMSG body;        // +0x14 .. +0x5B
+    MESSAGE_HEAD head; // +0x00
+    dword reserved;    // +0x10
+    LAND_LOCMSG body;  // +0x14 .. +0x5B
 };
 
 dword LAND_SECTOR::ProcessMessage(MESSAGE * message)
@@ -414,8 +401,7 @@ dword LAND_SECTOR::ProcessMessage(MESSAGE * message)
             trackApi = (VAPI *)m_api->v60((dword)-1);
             if (!trackApi)
                 return 1;
-            trackApi->v46(517, 5, 0, aSll, strlen(musicData) + 1,
-                          musicData, 10, 700);
+            trackApi->v46(517, 5, 0, aSll, strlen(musicData) + 1, musicData, 10, 700);
             break;
         }
         case 19:
@@ -520,29 +506,21 @@ dword LAND_SECTOR::ProcessMessage(MESSAGE * message)
                         capNum = CalculateVirtualWeight(playerPtr);
                         if (recordReader.Open(aResourceWorlds_0))
                         {
-                            shipRec = recordReader.FindRecord(String1,
-                                                              playerPtr->m_4F8);
+                            shipRec = recordReader.FindRecord(String1, playerPtr->m_4F8);
                             if (shipRec >= 0)
                             {
-                                sscanf(recordReader.FindField(shipRec,
-                                                              aCapacity),
-                                       aD, &m_5810);
+                                sscanf(recordReader.FindField(shipRec, aCapacity), aD, &m_5810);
                             }
                             if (m_5810 < capNum)
                             {
                                 g_popup = m_api->v35(aWspopup_1, 0x200, 0);
-                                m_api->v46(14, g_popup, 0, aSs_1, 16,
-                                           &g_params[0],
-                                           strlen(aGorodCff_4) + 1,
+                                m_api->v46(14, g_popup, 0, aSs_1, 16, &g_params[0], strlen(aGorodCff_4) + 1,
                                            aGorodCff_3);
                                 keyRef = m_path->GetKey(aTownOverload1);
-                                m_api->v46(13, g_popup, 0, aS_5,
-                                           strlen(keyRef) + 1, keyRef);
+                                m_api->v46(13, g_popup, 0, aS_5, strlen(keyRef) + 1, keyRef);
                                 keyRef = m_path->GetKey(aTownOverload2);
-                                m_api->v46(13, g_popup, 0, aS_6,
-                                           strlen(keyRef) + 1, keyRef);
-                                m_api->v46(0x24, g_popup, 0, aLll_1, 0, 300,
-                                           300);
+                                m_api->v46(13, g_popup, 0, aS_6, strlen(keyRef) + 1, keyRef);
+                                m_api->v46(0x24, g_popup, 0, aLll_1, 0, 300, 300);
                                 recordReader.Close();
                                 m_5818 = 0;
                                 break;
@@ -560,8 +538,7 @@ dword LAND_SECTOR::ProcessMessage(MESSAGE * message)
                     fieldModel = (LAND_MODEL *)m_api->v40(m_5234);
                     if (fieldModel)
                         uiApi->v46(0xBC1, 5, fieldModel->m_50, 0);
-                    m_api->v46(0x238C, m_api->v42(m_28d8, 0), 0, g_s4,
-                               m_5234);
+                    m_api->v46(0x238C, m_api->v42(m_28d8, 0), 0, g_s4, m_5234);
                     m_api->v46(0x238C, m_api->v42(aMan_5, 0), 0, g_s5, 1);
                 }
             }

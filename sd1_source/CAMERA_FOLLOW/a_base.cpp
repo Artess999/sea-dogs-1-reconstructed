@@ -30,8 +30,7 @@ dword CAMERA_FOLLOW_BASE::ProcessMessage(MESSAGE * message)
     return 0;
 }
 
-dword CAMERA_FOLLOW_BASE::Set6(float v0, float v1, float v2, float v3,
-                                float v4, float v5)
+dword CAMERA_FOLLOW_BASE::Set6(float v0, float v1, float v2, float v3, float v4, float v5)
 {
     m_values.f[0] = v0;
     m_values.f[1] = v1;

@@ -6,8 +6,7 @@ int SQC_KEY_TABLE::Find(dword a2, dword a3)
 {
     for (int i = 0; i < 96; ++i)
     {
-        if (m_entries[i].m_00 == a2 &&
-            (m_entries[i].m_0C == a3 || m_entries[i].m_10 == a3))
+        if (m_entries[i].m_00 == a2 && (m_entries[i].m_0C == a3 || m_entries[i].m_10 == a3))
             return i;
     }
     return -1;
@@ -52,8 +51,7 @@ const char * __fastcall SQC_FindChar(const char * text, const char * ch)
             }
             ++p;
             ++pos;
-        }
-        while (pos < textLen);
+        } while (pos < textLen);
         return 0;
     }
     if (textLen + 1 == 1)
@@ -65,8 +63,7 @@ found:
     return p;
 }
 
-const char * __fastcall SQC_SkipToChar(const char * text, char * out,
-                                       const char * stop)
+const char * __fastcall SQC_SkipToChar(const char * text, char * out, const char * stop)
 {
     if (!text || !out || !stop)
         return 0;
@@ -83,8 +80,7 @@ const char * __fastcall SQC_SkipToChar(const char * text, char * out,
             if (*p == delim)
                 break;
             *d++ = *p++;
-        }
-        while (remain--);
+        } while (remain--);
     }
     *d = 0;
     if (remain <= 0)

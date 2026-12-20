@@ -774,7 +774,7 @@ char aSS_8[6] = "%s\\%s";
 // ref 0x1001a754
 char aSS_2[6] = "%s\\%s";
 // ref 0x1001a4cc
-char g_idfDelims[4] = {10, 13, 32, 9};
+char g_idfDelims[4] = { 10, 13, 32, 9 };
 // ref 0x1001a4d0
 char aExitText[5] = "exit";
 // ref 0x1001a4d8
@@ -851,55 +851,49 @@ char Default[16];
 char byte_1001C3A0[1];
 
 // ref 0x10019050
-char *g_cmdNames[13] = {
-    aClose, aAdd, aDelete, aSetFor, aComplete, aDestroy, aPlay, aLaunch, aCheck, aAdvance, aOpen, aMessageBox, aSet
-};
+char * g_cmdNames[13] = { aClose,  aAdd,   aDelete,  aSetFor, aComplete,   aDestroy, aPlay,
+                          aLaunch, aCheck, aAdvance, aOpen,   aMessageBox, aSet };
 // ref 0x10019088
 CORE_ARG_DESC g_argDesc[29] = {
-    {aPerson, aS_21},
-    {aGame, aS_22},
-    {aShip_2, aS_23},
-    {aItem, aSl_0},
-    {aGoods_1, aSl_1},
-    {aRecord, aS_24},
-    {aQuest, aS_25},
-    {aLocation, aA},
-    {aExpirience, aArgTypeL_0},
-    {aModule, aS_26},
-    {aCharacteristic, aS_27},
-    {aFile, aS_28},
-    {aRank, aArgTypeL_1},
-    {aDialog, aS_29},
-    {aDlink, aS_30},
-    {aStoryLine, aS_31},
-    {aString, aS_32},
-    {aInterface, aS_33},
-    {aPlayside, aS_34},
-    {aModel, aS_35},
-    {aReputation, aArgTypeL_2},
-    {aDnode, aS_36},
-    {aState, aArgTypeL_3},
-    {aOfficer, aS_37},
-    {aOfficerRank, aArgTypeL_4},
-    {aEngineMovie, aS_38},
-    {aQuantity, aArgTypeL_5},
-    {aHullHp, aArgTypeL_6},
-    {aTeamHp, aArgTypeL_7},
+    { aPerson, aS_21 },
+    { aGame, aS_22 },
+    { aShip_2, aS_23 },
+    { aItem, aSl_0 },
+    { aGoods_1, aSl_1 },
+    { aRecord, aS_24 },
+    { aQuest, aS_25 },
+    { aLocation, aA },
+    { aExpirience, aArgTypeL_0 },
+    { aModule, aS_26 },
+    { aCharacteristic, aS_27 },
+    { aFile, aS_28 },
+    { aRank, aArgTypeL_1 },
+    { aDialog, aS_29 },
+    { aDlink, aS_30 },
+    { aStoryLine, aS_31 },
+    { aString, aS_32 },
+    { aInterface, aS_33 },
+    { aPlayside, aS_34 },
+    { aModel, aS_35 },
+    { aReputation, aArgTypeL_2 },
+    { aDnode, aS_36 },
+    { aState, aArgTypeL_3 },
+    { aOfficer, aS_37 },
+    { aOfficerRank, aArgTypeL_4 },
+    { aEngineMovie, aS_38 },
+    { aQuantity, aArgTypeL_5 },
+    { aHullHp, aArgTypeL_6 },
+    { aTeamHp, aArgTypeL_7 },
 };
 // ref 0x100198f4
-char *g_eventNames[27] = {
-    aLevelUp, aGameSaved, aGamePaused, aGameUnpaused,
-    aExpPoints, aJournal, aGotItem, aLostItem,
-    aGotGold, aLostGold, aGotGoods, aLostGoods,
-    aIslandOpened, aOfficerJoined, aOfficerLeave, aJoined,
-    aLeave, aReputationsUp, aReputationsDow, aGotShip,
-    aOpenSea, aStreet_0, aTavern_0, aStore_0,
-    aShipyard_0, aTownhall_0, aFort_0
-};
+char * g_eventNames[27] = { aLevelUp,        aGameSaved,     aGamePaused,   aGameUnpaused, aExpPoints, aJournal,
+                            aGotItem,        aLostItem,      aGotGold,      aLostGold,     aGotGoods,  aLostGoods,
+                            aIslandOpened,   aOfficerJoined, aOfficerLeave, aJoined,       aLeave,     aReputationsUp,
+                            aReputationsDow, aGotShip,       aOpenSea,      aStreet_0,     aTavern_0,  aStore_0,
+                            aShipyard_0,     aTownhall_0,    aFort_0 };
 // ref 0x1001a66c
-char *g_monthNames[12] = {
-    aJanuary, aFebruary, aMarch, aApril, aMay, aJune, aJuly, aAugust, aSeptember, aOctober, aNovember, aDecember
-};
+char * g_monthNames[12] = { aJanuary, aFebruary, aMarch,     aApril,   aMay,      aJune,
+                            aJuly,    aAugust,   aSeptember, aOctober, aNovember, aDecember };
 
 // ref 0x1001962c
 char aDlgText[5] = ".dlg";

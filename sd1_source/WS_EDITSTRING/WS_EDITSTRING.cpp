@@ -120,8 +120,7 @@ dword WS_EDITSTRING::f4(dword a, dword b)
     if (!m_active && (m_flags & 0x2000))
     {
         long textWidth = (long)m_api->v17(0, m_text);
-        rect.left = rect.left + ((rect.right - rect.left) -
-                                 (float)textWidth) * 0.5f;
+        rect.left = rect.left + ((rect.right - rect.left) - (float)textWidth) * 0.5f;
     }
 
     rect.Floor();
@@ -165,15 +164,12 @@ void WS_EDITSTRING::Layout()
             m_rect.bottom = (float)m_size[1] * m_scale * 2.0f + m_rect.bottom + 8.0f;
 
         if (m_flags & 4)
-            m_rect.bottom = (float)(g_widget->fontHeight * 2 + 4) +
-                            m_rect.bottom;
+            m_rect.bottom = (float)(g_widget->fontHeight * 2 + 4) + m_rect.bottom;
     }
 
     if (m_flags & 0x100)
     {
-        m_rect.right = ((m_flags & 2)
-                        ? (float)m_size[0] * m_scale * 2.0f + 4.0f
-                        : 0.0f) + m_rect.left;
+        m_rect.right = ((m_flags & 2) ? (float)m_size[0] * m_scale * 2.0f + 4.0f : 0.0f) + m_rect.left;
 
         long textWidth = (long)m_api->v17(0, m_text);
         m_rect.right = (float)(textWidth + 0x12) + m_rect.right;
@@ -236,8 +232,7 @@ dword WS_EDITSTRING::ProcessMessage(MESSAGE * message)
         memset(text, 0, sizeof(text));
         memcpy(text, cursor.text, len);
 
-        (VAPI_EVENT_OF(m_api))(m_api, 0x388, (dword)m_bg, m_id, "s",
-                              strlen(text) + 1, text);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x388, (dword)m_bg, m_id, "s", strlen(text) + 1, text);
 
         m_flags |= 4;
         Layout();
@@ -245,8 +240,7 @@ dword WS_EDITSTRING::ProcessMessage(MESSAGE * message)
     }
 
     case 0x389:
-        (VAPI_EVENT_OF(m_api))(m_api, 0x389, (dword)m_bg, m_id, "s",
-                              cursor.words[0], (char *)&cursor.words[1]);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x389, (dword)m_bg, m_id, "s", cursor.words[0], (char *)&cursor.words[1]);
         return 0;
 
     case 0x38A:
@@ -282,14 +276,12 @@ dword WS_EDITSTRING::ProcessMessage(MESSAGE * message)
 
     case 0x399:
         m_scale = *(float *)&cursor.words[0];
-        (VAPI_EVENT_OF(m_api))(m_api, 0x399, (dword)m_bg, m_id, "f",
-                              (double)m_scale);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x399, (dword)m_bg, m_id, "f", (double)m_scale);
         Layout();
         return 0;
 
     case 0x39A:
-        (VAPI_EVENT_OF(m_api))(m_api, 0x39A, (dword)m_bg, m_id, "s",
-                              cursor.words[0], (char *)&cursor.words[1]);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x39A, (dword)m_bg, m_id, "s", cursor.words[0], (char *)&cursor.words[1]);
         return 0;
     }
 
@@ -432,8 +424,7 @@ void WS_EDITSTRING::KeyPress(dword key)
 
     case 0x0D:
         if (m_handle)
-            (VAPI_EVENT_OF(m_handle))(m_handle, 0x393, m_target, m_id, "s",
-                                     strlen(m_text) + 1, m_text);
+            (VAPI_EVENT_OF(m_handle))(m_handle, 0x393, m_target, m_id, "s", strlen(m_text) + 1, m_text);
         break;
 
     case 0x24:
@@ -480,7 +471,6 @@ void WS_EDITSTRING::KeyPress(dword key)
         AdjustScroll();
         break;
     }
-
     }
 }
 

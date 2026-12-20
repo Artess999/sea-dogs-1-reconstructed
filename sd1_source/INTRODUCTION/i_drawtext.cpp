@@ -4,9 +4,8 @@
 #include <string.h>
 #include "INTRODUCTION.h"
 
-long __cdecl IntroDrawText(INTRO_FONT *font, char *face, int size, int surface,
-                           int x, int y, char flags, char flags2,
-                           COLORREF color, char *fmt, ...)
+long __cdecl IntroDrawText(INTRO_FONT * font, char * face, int size, int surface, int x, int y, char flags, char flags2,
+                           COLORREF color, char * fmt, ...)
 {
     LONG result;
     LONG fontId;
@@ -95,8 +94,7 @@ long __cdecl IntroDrawText(INTRO_FONT *font, char *face, int size, int surface,
                     SetBkMode(v13, 1);
                     SetTextColor(v13, color);
                     ha = SelectObject(v13, font->m_fonts[fontId].font);
-                    DrawTextA(v13, Buffer, strlen(Buffer), &v22,
-                              ((flags2 & 1) ^ 1) | 4);
+                    DrawTextA(v13, Buffer, strlen(Buffer), &v22, ((flags2 & 1) ^ 1) | 4);
                     SelectObject(v13, ha);
                     font->m_api2d->v12(v12, v13);
                     v14 = v24;

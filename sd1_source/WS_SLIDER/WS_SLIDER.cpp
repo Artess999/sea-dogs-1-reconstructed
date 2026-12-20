@@ -222,8 +222,9 @@ dword WS_SLIDER::SetValue(long value)
 
     long v = m_value;
 
-    float knobX = (m_rect.right - m_rect.left - (float)m_handleW + g_height)
-                  / (float)(m_max - m_min) * (float)(v - m_min) + m_rect.left;
+    float knobX =
+        (m_rect.right - m_rect.left - (float)m_handleW + g_height) / (float)(m_max - m_min) * (float)(v - m_min) +
+        m_rect.left;
     m_knobX = (long)knobX;
 
     void * target = m_108;
@@ -348,9 +349,7 @@ dword WS_SLIDER::ProcessMessage(MESSAGE * message)
         memset(text, 0, 0x104);
         memcpy(text, cursor.text, len);
 
-
-        (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_child, m_id, "s",
-                              strlen(text) + 1, text);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_child, m_id, "s", strlen(text) + 1, text);
 
         m_flags |= 4;
         return 0;

@@ -5,7 +5,7 @@
 #include <string.h>
 #include "RAIN.h"
 
-#define RAIN_MAX_DROPS    700
+#define RAIN_MAX_DROPS 700
 #define RAIN_MAX_SPLASHES 1000
 
 static inline VEC3 MakeVec3(float x, float y, float z)
@@ -17,12 +17,12 @@ static inline VEC3 MakeVec3(float x, float y, float z)
     return r;
 }
 
-static inline VEC3 operator + (const VEC3 &a, const VEC3 &b)
+static inline VEC3 operator+(const VEC3 & a, const VEC3 & b)
 {
     return MakeVec3(a.x + b.x, a.y + b.y, a.z + b.z);
 }
 
-static inline VEC3 operator + (const RAIN_DROP &a, const VEC3 &b)
+static inline VEC3 operator+(const RAIN_DROP & a, const VEC3 & b)
 {
     return MakeVec3(a.x + b.x, a.y + b.y, a.z + b.z);
 }
@@ -32,10 +32,12 @@ static inline VEC3 operator + (const RAIN_DROP &a, const VEC3 &b)
 // keep the slot so the buffers sit at the module's .data offsets.
 struct RAIN_DRAW_BUFFER
 {
-    RAIN_VERTEX vertices[RAIN_MAX_DROPS * 8];   // 700 * 8 * 40 = 0x36B00
-    dword unk_36B00[2];                         // +0x36B00 .. +0x36B07, unreferenced slot
-    RAIN_TRI triangles[RAIN_MAX_DROPS * 4];     // 700 * 4 * 16 = 0xAF00
-    ~RAIN_DRAW_BUFFER() {}
+    RAIN_VERTEX vertices[RAIN_MAX_DROPS * 8]; // 700 * 8 * 40 = 0x36B00
+    dword unk_36B00[2];                       // +0x36B00 .. +0x36B07, unreferenced slot
+    RAIN_TRI triangles[RAIN_MAX_DROPS * 4];   // 700 * 4 * 16 = 0xAF00
+    ~RAIN_DRAW_BUFFER()
+    {
+    }
 };
 
 __declspec(dllexport) Entity * CreateEntity()
@@ -103,8 +105,8 @@ dword RAIN::f4(dword delta, dword b)
         int frame = (m_splashes[i].timer * 15) / 400;
         if (frame > 15)
             frame = 15;
-        m_service->v11(m_splashes[i].x, m_splashes[i].y + 0.01, m_splashes[i].z,
-                       0.015f, (dword)m_texture15C, 0.0f, 4, 4, frame);
+        m_service->v11(m_splashes[i].x, m_splashes[i].y + 0.01, m_splashes[i].z, 0.015f, (dword)m_texture15C, 0.0f, 4,
+                       4, frame);
     }
 
     m_service->v27(0x1B, 0);
@@ -258,9 +260,7 @@ dword RAIN::Realize(dword delta)
             m_splashes[m_splashCount].x = view.x + dx;
             m_splashes[m_splashCount].y = view.y + 2.0f;
             m_splashes[m_splashCount].z = view.z + dz;
-            m_splashes[m_splashCount].y = m_sea->GetHeight(
-                m_splashes[m_splashCount].x,
-                m_splashes[m_splashCount].z);
+            m_splashes[m_splashCount].y = m_sea->GetHeight(m_splashes[m_splashCount].x, m_splashes[m_splashCount].z);
             m_splashes[m_splashCount].timer = 0;
             ++m_splashCount;
         }

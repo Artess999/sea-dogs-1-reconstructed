@@ -2,17 +2,17 @@
 #include "ABORDAGE_LOADER.h"
 
 // Module initialised data, in reference .data order.
-static long  g_extraHandle = -1;
-static int   g_dead3000a = 3000;
-static int   g_dead3000b = 3000;
+static long g_extraHandle = -1;
+static int g_dead3000a = 3000;
+static int g_dead3000b = 3000;
 static float g_scaleX = 1.0f;
 static float g_scaleY = 1.0f;
-static long  g_currentNode = -1;
+static long g_currentNode = -1;
 
 // Module BSS.
 static ABORDAGE_NODE_SERVICE * g_nodeApi;
 static long g_handles[0x400];
-static int  g_handleCount;
+static int g_handleCount;
 
 int __fastcall InitNodes(ABORDAGE_NODE_SERVICE * service)
 {

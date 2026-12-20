@@ -276,8 +276,7 @@ dword WS_LIST::ProcessMessage(MESSAGE * message)
     {
         dword value = *arg;
         m_enabled = value;
-        dword ev = (VAPI_EVENT_RET_OF(m_api))(m_api, 0x398, 0, m_id,
-                                              g_l398, value);
+        dword ev = (VAPI_EVENT_RET_OF(m_api))(m_api, 0x398, 0, m_id, g_l398, value);
         m_bgChild->ProcessMessage((MESSAGE *)ev);
         return 0;
     }
@@ -291,8 +290,7 @@ dword WS_LIST::ProcessMessage(MESSAGE * message)
     {
         dword value = *arg;
         m_flags = value;
-        dword ev = (VAPI_EVENT_RET_OF(m_api))(m_api, 0x385, 0, m_id,
-                                              g_l385, value);
+        dword ev = (VAPI_EVENT_RET_OF(m_api))(m_api, 0x385, 0, m_id, g_l385, value);
         m_bgChild->ProcessMessage((MESSAGE *)ev);
         return 0;
     }
@@ -304,8 +302,7 @@ dword WS_LIST::ProcessMessage(MESSAGE * message)
         if (m_hover >= 0 && m_owner)
         {
             char * text = m_items[m_selected];
-            (VAPI_EVENT_OF(m_owner))(m_owner, 0x38D, m_notifyId, m_id,
-                                     g_lls38D, m_selected, (dword)m_api,
+            (VAPI_EVENT_OF(m_owner))(m_owner, 0x38D, m_notifyId, m_id, g_lls38D, m_selected, (dword)m_api,
                                      strlen(text) + 1, text);
         }
         return 0;
@@ -321,8 +318,7 @@ dword WS_LIST::ProcessMessage(MESSAGE * message)
     {
         arg++;
         m_normRect = *(RECT_F *)arg;
-        dword ev = (VAPI_EVENT_RET_OF(m_api))(m_api, 0x387, 0, m_id,
-                                              g_s387, 0x10, &m_normRect);
+        dword ev = (VAPI_EVENT_RET_OF(m_api))(m_api, 0x387, 0, m_id, g_s387, 0x10, &m_normRect);
         m_bgChild->ProcessMessage((MESSAGE *)ev);
 
         long size[2];
@@ -359,17 +355,13 @@ dword WS_LIST::ProcessMessage(MESSAGE * message)
         {
             m_rowRects[i].left = m_rect.left + m_rowHeight;
             m_rowRects[i].right = m_rect.right - m_rowHeight;
-            m_rowRects[i].top = (float)(i * (m_widget->fontHeight + 4)) +
-                                m_rect.top + 4.0f;
-            m_rowRects[i].bottom = (float)m_widget->fontHeight +
-                                   m_rowRects[i].top + 4.0f;
+            m_rowRects[i].top = (float)(i * (m_widget->fontHeight + 4)) + m_rect.top + 4.0f;
+            m_rowRects[i].bottom = (float)m_widget->fontHeight + m_rowRects[i].top + 4.0f;
 
             if (m_flags & 4)
             {
-                m_rowRects[i].top = (float)(m_widget->fontHeight * 2) +
-                                    m_rowRects[i].top;
-                m_rowRects[i].bottom = (float)(m_widget->fontHeight * 2) +
-                                       m_rowRects[i].bottom;
+                m_rowRects[i].top = (float)(m_widget->fontHeight * 2) + m_rowRects[i].top;
+                m_rowRects[i].bottom = (float)(m_widget->fontHeight * 2) + m_rowRects[i].bottom;
             }
         }
         return 0;
@@ -385,8 +377,7 @@ dword WS_LIST::ProcessMessage(MESSAGE * message)
         memset(text, 0, sizeof(text));
         memcpy(text, arg, len);
 
-        dword ev = (VAPI_EVENT_RET_OF(m_api))(m_api, 0x388, 0, m_id,
-                                              g_s388, strlen(text) + 1, text);
+        dword ev = (VAPI_EVENT_RET_OF(m_api))(m_api, 0x388, 0, m_id, g_s388, strlen(text) + 1, text);
         m_bgChild->ProcessMessage((MESSAGE *)ev);
         return 0;
     }
@@ -423,8 +414,7 @@ dword WS_LIST::f5(dword msg, dword wparam, dword lparam)
             if (m_inside && m_selected >= 0 && m_selected < m_count && m_owner)
             {
                 char * text = m_items[m_selected];
-                (VAPI_EVENT_OF(m_owner))(m_owner, 0x396, m_notifyId, m_id,
-                                         g_lls396, m_selected, (dword)m_api,
+                (VAPI_EVENT_OF(m_owner))(m_owner, 0x396, m_notifyId, m_id, g_lls396, m_selected, (dword)m_api,
                                          strlen(text) + 1, text);
             }
         }
@@ -438,18 +428,16 @@ dword WS_LIST::f5(dword msg, dword wparam, dword lparam)
         long x = lparam & 0xFFFF;
         long y = lparam >> 16;
 
-        if ((float)x > m_rect.left && (float)x < m_rect.right &&
-            (float)y > m_rect.top && (float)y <= m_rect.bottom)
+        if ((float)x > m_rect.left && (float)x < m_rect.right && (float)y > m_rect.top && (float)y <= m_rect.bottom)
             m_inside = 1;
         else
             m_inside = 0;
 
-        dword ev = (VAPI_EVENT_RET_OF(m_api))(m_api, 0x397, 0, m_id,
-                                              g_l397, (dword)m_inside);
+        dword ev = (VAPI_EVENT_RET_OF(m_api))(m_api, 0x397, 0, m_id, g_l397, (dword)m_inside);
         m_bgChild->ProcessMessage((MESSAGE *)ev);
 
-        if ((float)x > m_upRect.left && (float)x < m_upRect.right &&
-            (float)y > m_upRect.top && (float)y < m_upRect.bottom)
+        if ((float)x > m_upRect.left && (float)x < m_upRect.right && (float)y > m_upRect.top &&
+            (float)y < m_upRect.bottom)
         {
             if (m_first > 0)
                 --m_first;
@@ -458,8 +446,8 @@ dword WS_LIST::f5(dword msg, dword wparam, dword lparam)
             return 0;
         }
 
-        if ((float)x > m_downRect.left && (float)x < m_downRect.right &&
-            (float)y > m_downRect.top && (float)y < m_downRect.bottom)
+        if ((float)x > m_downRect.left && (float)x < m_downRect.right && (float)y > m_downRect.top &&
+            (float)y < m_downRect.bottom)
         {
             if (m_first + m_visibleRows < m_count)
                 ++m_first;
@@ -476,25 +464,23 @@ dword WS_LIST::f5(dword msg, dword wparam, dword lparam)
         long x = lparam & 0xFFFF;
         long y = lparam >> 16;
 
-        if ((float)x > m_rect.left && (float)x < m_rect.right &&
-            (float)y > m_rect.top && (float)y <= m_rect.bottom)
+        if ((float)x > m_rect.left && (float)x < m_rect.right && (float)y > m_rect.top && (float)y <= m_rect.bottom)
             m_inside = 1;
         else
             m_inside = 0;
 
-        dword ev = (VAPI_EVENT_RET_OF(m_api))(m_api, 0x397, 0, m_id,
-                                              g_l397, (dword)m_inside);
+        dword ev = (VAPI_EVENT_RET_OF(m_api))(m_api, 0x397, 0, m_id, g_l397, (dword)m_inside);
         m_bgChild->ProcessMessage((MESSAGE *)ev);
 
         m_scrollDnPressed = 0;
         m_scrollUpPressed = 0;
 
-        if ((float)x > m_upRect.left && (float)x < m_upRect.right &&
-            (float)y > m_upRect.top && (float)y < m_upRect.bottom)
+        if ((float)x > m_upRect.left && (float)x < m_upRect.right && (float)y > m_upRect.top &&
+            (float)y < m_upRect.bottom)
             return 0;
 
-        if ((float)x > m_downRect.left && (float)x < m_downRect.right &&
-            (float)y > m_downRect.top && (float)y < m_downRect.bottom)
+        if ((float)x > m_downRect.left && (float)x < m_downRect.right && (float)y > m_downRect.top &&
+            (float)y < m_downRect.bottom)
             return 0;
 
         m_hover = -1;
@@ -502,9 +488,7 @@ dword WS_LIST::f5(dword msg, dword wparam, dword lparam)
 
         for (long i = 0; i < count; ++i)
         {
-            if ((float)x > m_rowRects[i].left &&
-                (float)x < m_rowRects[i].right &&
-                (float)y > m_rowRects[i].top &&
+            if ((float)x > m_rowRects[i].left && (float)x < m_rowRects[i].right && (float)y > m_rowRects[i].top &&
                 (float)y <= m_rowRects[i].bottom)
             {
                 m_hover = m_first + i;
@@ -518,8 +502,7 @@ dword WS_LIST::f5(dword msg, dword wparam, dword lparam)
         if (m_hover >= 0 && m_owner)
         {
             char * text = m_items[m_hover];
-            (VAPI_EVENT_OF(m_owner))(m_owner, 0x38D, m_notifyId, m_id,
-                                     g_llsHover, m_hover, (dword)m_api,
+            (VAPI_EVENT_OF(m_owner))(m_owner, 0x38D, m_notifyId, m_id, g_llsHover, m_hover, (dword)m_api,
                                      strlen(text) + 1, text);
         }
 
@@ -537,21 +520,18 @@ dword WS_LIST::f5(dword msg, dword wparam, dword lparam)
         long x = lparam & 0xFFFF;
         long y = lparam >> 16;
 
-        if ((float)x > m_rect.left && (float)x < m_rect.right &&
-            (float)y > m_rect.top && (float)y <= m_rect.bottom)
+        if ((float)x > m_rect.left && (float)x < m_rect.right && (float)y > m_rect.top && (float)y <= m_rect.bottom)
         {
             m_inside = 1;
             if (m_owner)
-                (VAPI_EVENT_OF(m_owner))(m_owner, 0x394, m_notifyId, m_id,
-                                         g_l394, (dword)m_selected);
+                (VAPI_EVENT_OF(m_owner))(m_owner, 0x394, m_notifyId, m_id, g_l394, (dword)m_selected);
         }
         else
         {
             m_inside = 0;
         }
 
-        dword ev = (VAPI_EVENT_RET_OF(m_api))(m_api, 0x397, 0, m_id,
-                                              g_l397, (dword)m_inside);
+        dword ev = (VAPI_EVENT_RET_OF(m_api))(m_api, 0x397, 0, m_id, g_l397, (dword)m_inside);
         m_bgChild->ProcessMessage((MESSAGE *)ev);
         return 0;
     }
@@ -563,8 +543,7 @@ dword WS_LIST::f5(dword msg, dword wparam, dword lparam)
 
         if (m_visibleRows < m_count)
         {
-            if ((float)x > m_rect.left && (float)x < m_rect.right &&
-                (float)y > m_rect.top && (float)y <= m_rect.bottom)
+            if ((float)x > m_rect.left && (float)x < m_rect.right && (float)y > m_rect.top && (float)y <= m_rect.bottom)
             {
                 long delta = (long)((short)(wparam >> 16) * -0.0083333338f);
 
@@ -591,9 +570,7 @@ dword WS_LIST::f5(dword msg, dword wparam, dword lparam)
 
     for (long i = 0; i < count; ++i)
     {
-        if ((float)x > m_rowRects[i].left &&
-            (float)x < m_rowRects[i].right &&
-            (float)y > m_rowRects[i].top &&
+        if ((float)x > m_rowRects[i].left && (float)x < m_rowRects[i].right && (float)y > m_rowRects[i].top &&
             (float)y <= m_rowRects[i].bottom)
         {
             m_hover = m_first + i;
@@ -648,8 +625,7 @@ void WS_LIST::UpdateSelectedFace(long index)
 void WS_LIST::LayoutArrows()
 {
     m_upRect.Offset(m_rect.left + m_rowHeight, m_rect.top + m_rowHeight);
-    m_downRect.Offset(m_rect.right - m_downRect.right - m_rowHeight,
-                      m_rect.top + m_rowHeight);
+    m_downRect.Offset(m_rect.right - m_downRect.right - m_rowHeight, m_rect.top + m_rowHeight);
 
     m_arrowUpFace[0].x = m_upRect.left;
     m_arrowUpFace[0].y = m_upRect.top;

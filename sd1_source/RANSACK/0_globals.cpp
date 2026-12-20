@@ -107,4 +107,3 @@ word word_1003E818 = 0;
 word word_1003E81C = 0;
 
 RANSACK_UI_MANAGER unk_1001A840;
-

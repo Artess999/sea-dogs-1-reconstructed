@@ -22,8 +22,7 @@ int NAVIGATOR_MAP::InitMap(byte * grid, int w, int h)
     return (int)grid;
 }
 
-NAV_POINT * NAVIGATOR_MAP::NextDir(NAV_POINT * out, NAV_POINT * a,
-                                   NAV_POINT * b, int turn)
+NAV_POINT * NAVIGATOR_MAP::NextDir(NAV_POINT * out, NAV_POINT * a, NAV_POINT * b, int turn)
 {
     int ax = a->x;
     int ay = a->y;
@@ -63,8 +62,7 @@ NAV_POINT * NAVIGATOR_MAP::NextDir(NAV_POINT * out, NAV_POINT * a,
     return out;
 }
 
-NAV_POINT * NAVIGATOR_MAP::StepDir(NAV_POINT * out, NAV_POINT * a,
-                                   NAV_POINT * b, int turn)
+NAV_POINT * NAVIGATOR_MAP::StepDir(NAV_POINT * out, NAV_POINT * a, NAV_POINT * b, int turn)
 {
     int v5 = a->y;
     int v7 = a->x;
@@ -264,7 +262,7 @@ int NAVIGATOR_MAP::AtTarget(int a2, int a3, int a4)
     {
         int v6 = m_width;
         int rowOffset = 0;
-        for (int i = result; ; --i)
+        for (int i = result;; --i)
         {
             BOOL v8 = 0;
             int col = 0;
@@ -275,8 +273,7 @@ int NAVIGATOR_MAP::AtTarget(int a2, int a3, int a4)
                 {
                     if (!v8)
                     {
-                        if (m_grid[rowOffset + col - 1] == (byte)a3 &&
-                            m_grid[v7] == (byte)a4)
+                        if (m_grid[rowOffset + col - 1] == (byte)a3 && m_grid[v7] == (byte)a4)
                             v8 = 1;
                     }
                     if (m_grid[v7] == (byte)a3 && !m_grid[v7 + 1])
@@ -323,8 +320,7 @@ int NAVIGATOR_MAP::Offscreen(int target, int * out)
                     return 1;
                 }
                 ++col;
-            }
-            while (col < width);
+            } while (col < width);
         }
         ++row;
         offset += width;
@@ -430,8 +426,7 @@ int NAVIGATOR_MAP::LineClearTarget(int target, int a3, int a4, int a5, int a6)
     return 0;
 }
 
-int NAVIGATOR_MAP::CheckPoint(int a2, int a3, int a4, int a5, int a6, int a7,
-                              int * a8)
+int NAVIGATOR_MAP::CheckPoint(int a2, int a3, int a4, int a5, int a6, int a7, int * a8)
 {
     int v9 = a4 - a2;
     int v10 = 0;
@@ -492,8 +487,7 @@ int NAVIGATOR_MAP::CheckPoint(int a2, int a3, int a4, int a5, int a6, int a7,
     return 1;
 }
 
-int NAVIGATOR_MAP::ScanBlock(int a2, int a3, int a4, int a5, int * a6,
-                             int * a7, int * a8)
+int NAVIGATOR_MAP::ScanBlock(int a2, int a3, int a4, int a5, int * a6, int * a7, int * a8)
 {
     int v8 = a2;
     int v10 = a4 - a2;
@@ -621,8 +615,7 @@ int NAVIGATOR_MAP::FindPath2(int a2, int a3, int a4, int a5)
     int v21 = 0;
     while (ScanBlock(v35[0], v35[1], v10, v12, &v33, &v31, &vaItem))
     {
-        if (++v21 >= 255 ||
-            !FindPath3(vaItem, v33, v34, v31, v32, v10, v12, v35, &va4))
+        if (++v21 >= 255 || !FindPath3(vaItem, v33, v34, v31, v32, v10, v12, v35, &va4))
             return 0;
     }
     int v22 = m_pathCount;
@@ -650,8 +643,7 @@ int NAVIGATOR_MAP::FindPath2(int a2, int a3, int a4, int a5)
     return 1;
 }
 
-int NAVIGATOR_MAP::FindPath3(int a2, int a3, int a4, int a5, int a6, int a7,
-                             int a8, int * a9, int * a10)
+int NAVIGATOR_MAP::FindPath3(int a2, int a3, int a4, int a5, int a6, int a7, int a8, int * a9, int * a10)
 {
     int v10 = a5;
     int v13 = a4;
@@ -704,8 +696,7 @@ int NAVIGATOR_MAP::FindPath3(int a2, int a3, int a4, int a5, int a6, int a7,
         v69 = v20;
         if (LineClearTarget(a2, v64, v19, a7, a8))
             break;
-    }
-    while (1);
+    } while (1);
     if (v62)
     {
         v71 = v65;
@@ -766,8 +757,7 @@ int NAVIGATOR_MAP::FindPath3(int a2, int a3, int a4, int a5, int a6, int a7,
         v69b = v38;
         if (LineClearTarget(a2, v64, v37, a7, a8))
             break;
-    }
-    while (1);
+    } while (1);
     int v42 = m_tempCount;
     if (v62)
     {
@@ -833,8 +823,7 @@ int NAVIGATOR_MAP::PrunePath()
                 int v9 = v8;
                 while (1)
                 {
-                    if (LineClear(m_path[v8].x, m_path[v8].y,
-                                  m_path[v9].x, m_path[v9].y))
+                    if (LineClear(m_path[v8].x, m_path[v8].y, m_path[v9].x, m_path[v9].y))
                         v3 = v7;
                     ++v7;
                     ++v9;
@@ -853,8 +842,7 @@ int NAVIGATOR_MAP::PrunePath()
             v12 = v4;
             v13 = v6;
             v2 = v3;
-        }
-        while (v3 < v5);
+        } while (v3 < v5);
     }
     m_path[v4].x = m_path[v5].x;
     m_path[v4].y = m_path[v5].y;

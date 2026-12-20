@@ -15,7 +15,12 @@ struct VEC3_UNION
 {
     union
     {
-        struct { float x; float y; float z; };
+        struct
+        {
+            float x;
+            float y;
+            float z;
+        };
         float f[3];
         dword bits[3];
     };

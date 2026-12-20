@@ -67,17 +67,14 @@ dword NAVIGATOR::ProcessMessage(MESSAGE * message)
                     m_ui.m_currentShip = (NAVIGATOR_SHIP_DATA *)m_50;
                     m_map.m_mapActive = 1;
                     m_ui.m_interfaceActive = 1;
-                    memcpy(&m_ui.m_startMap, &msg->m_desc,
-                           sizeof(m_ui.m_startMap));
+                    memcpy(&m_ui.m_startMap, &msg->m_desc, sizeof(m_ui.m_startMap));
                     memset(m_world.m_mapName, 0, sizeof(m_world.m_mapName));
-                    const char * mapName = m_ui.m_startMap.m_name[0] ?
-                                           m_ui.m_startMap.m_name : aOcean_0;
+                    const char * mapName = m_ui.m_startMap.m_name[0] ? m_ui.m_startMap.m_name : aOcean_0;
                     strcpy(m_world.m_mapName, mapName);
                     strcpy(m_world.m_mapPath, m_world.m_mapName);
                     if (_strcmpi(m_world.m_mapPath, aOcean_1))
                     {
-                        m_world.m_islandEntityId =
-                            (int)m_api->v35(aIsland, 2, 0);
+                        m_world.m_islandEntityId = (int)m_api->v35(aIsland, 2, 0);
                         for (int i = 0; i < rand() % 15 + 20; ++i)
                         {
                             int id = (int)m_api->v35(aAnimal, 2, 0);
@@ -90,29 +87,23 @@ dword NAVIGATOR::ProcessMessage(MESSAGE * message)
                         }
                     }
                     {
-                        dword id = (dword)m_api->v46(14,
-                            (dword)m_world.m_islandEntityId, m_id, aS_4,
-                            strlen(m_world.m_mapPath), m_world.m_mapPath);
+                        dword id = (dword)m_api->v46(14, (dword)m_world.m_islandEntityId, m_id, aS_4,
+                                                     strlen(m_world.m_mapPath), m_world.m_mapPath);
                         int fortId = m_map.m_fortId;
                         m_world.m_islandEntityId = (int)id;
                         if (fortId < 0)
                             m_map.m_fortId = (int)m_api->v42(aFort, 0);
-                        if (!_strcmpi(m_world.m_mapPath, aOcean_2) ||
-                            (int)id < 0)
+                        if (!_strcmpi(m_world.m_mapPath, aOcean_2) || (int)id < 0)
                         {
                             int shelfId = (int)m_api->v42(aShelf, 0);
                             if (shelfId > 0)
-                                m_api->v46(13, (dword)shelfId, (dword)-1,
-                                           aS_5,
-                                           (dword)strlen(aShelfBlackTf) + 1,
+                                m_api->v46(13, (dword)shelfId, (dword)-1, aS_5, (dword)strlen(aShelfBlackTf) + 1,
                                            aShelfBlackTf_0);
                             strcpy(m_world.m_mapPath, aOcean_3);
                             strcpy(m_world.m_mapName, m_world.m_mapPath);
                             float scale = m_world.m_worldScale;
                             m_map.m_worldToMapScale = m_world.m_worldScale;
-                            m_map.m_worldToMapScaleY =
-                                (float)(m_map.m_viewBaseX1 /
-                                        ((double)scale * 256.0));
+                            m_map.m_worldToMapScaleY = (float)(m_map.m_viewBaseX1 / ((double)scale * 256.0));
                         }
                     }
                     LoadMap();
@@ -131,10 +122,8 @@ dword NAVIGATOR::ProcessMessage(MESSAGE * message)
                     viewY1 = m_map.m_viewBaseY1;
                     if (v9)
                     {
-                        double dy = (double)screen.m_y - m_map.m_viewBaseY0 -
-                                    (double)(2 * screen.m_y / 100);
-                        double dx = (double)screen.m_x - m_map.m_viewBaseX1 -
-                                    (double)(2 * screen.m_x / 100);
+                        double dy = (double)screen.m_y - m_map.m_viewBaseY0 - (double)(2 * screen.m_y / 100);
+                        double dx = (double)screen.m_x - m_map.m_viewBaseX1 - (double)(2 * screen.m_x / 100);
                         viewX0 = (float)(viewX0 + dx);
                         viewX1 = (float)(viewX1 + dx);
                         viewY1 = (float)(viewY1 + dy);
@@ -144,8 +133,7 @@ dword NAVIGATOR::ProcessMessage(MESSAGE * message)
                     m_map.m_viewX1 = viewX1;
                     m_map.m_viewY0 = viewY0;
                     m_map.m_viewY1 = viewY1;
-                    m_map.m_compassFanTexture =
-                        (int)m_service2->s06(aToolbarT256x25);
+                    m_map.m_compassFanTexture = (int)m_service2->s06(aToolbarT256x25);
                     strcpy(m_world.m_mapPath, m_world.m_mapName);
                     strcat(m_world.m_mapPath, g_str_100158D0);
                     InitMapTexture(m_world.m_mapPath);
@@ -153,9 +141,7 @@ dword NAVIGATOR::ProcessMessage(MESSAGE * message)
                     {
                         float scale = m_world.m_worldScale;
                         m_map.m_worldToMapScale = m_world.m_worldScale;
-                        m_map.m_worldToMapScaleY =
-                            (float)(m_map.m_viewBaseX1 /
-                                    ((double)scale * 256.0));
+                        m_map.m_worldToMapScaleY = (float)(m_map.m_viewBaseX1 / ((double)scale * 256.0));
                     }
                     break;
                 }
@@ -170,9 +156,8 @@ dword NAVIGATOR::ProcessMessage(MESSAGE * message)
                 }
                 case 23:
                     m_map.m_abordageTriggered = 0;
-                    m_dispatch->v46(517, 5, 0, aSll_0,
-                                    (dword)strlen(m_world.m_statusText) + 1,
-                                    m_world.m_statusText, 10, 700);
+                    m_dispatch->v46(517, 5, 0, aSll_0, (dword)strlen(m_world.m_statusText) + 1, m_world.m_statusText,
+                                    10, 700);
                     break;
                 default:
                     break;
@@ -187,11 +172,9 @@ dword NAVIGATOR::ProcessMessage(MESSAGE * message)
             {
                 NAV_MSG_SKY_EVENT * msg = reinterpret_cast<NAV_MSG_SKY_EVENT *>(message);
                 dword length = msg->m_reserved;
-                memcpy(&m_map.m_skyEvent, &msg->m_event,
-                       sizeof(m_map.m_skyEvent));
+                memcpy(&m_map.m_skyEvent, &msg->m_event, sizeof(m_map.m_skyEvent));
                 int planeId = (int)m_api->v42(aPlane, 0);
-                m_api->v46(516, (dword)planeId, 0, aS_6, length,
-                           &m_map.m_skyEvent);
+                m_api->v46(516, (dword)planeId, 0, aS_6, length, &m_map.m_skyEvent);
                 m_map.m_skyEventActive = 0;
                 return 0;
             }
@@ -201,8 +184,7 @@ dword NAVIGATOR::ProcessMessage(MESSAGE * message)
                 if (v23 == 5)
                 {
                     NAV_MSG_MAP_DESC * msg = reinterpret_cast<NAV_MSG_MAP_DESC *>(message);
-                    memcpy(&m_ui.m_viewMap, &msg->m_desc,
-                           sizeof(m_ui.m_viewMap));
+                    memcpy(&m_ui.m_viewMap, &msg->m_desc, sizeof(m_ui.m_viewMap));
                 }
                 return 0;
             }
@@ -212,8 +194,7 @@ dword NAVIGATOR::ProcessMessage(MESSAGE * message)
                 {
                     float v78 = (float)(dword)m_ui.m_currentShip->m_shipState;
                     dword sunId = m_api->v42(aSun, 0);
-                    m_api->v46(14, sunId, (dword)-1, aFfl, (double)v78,
-                               1.0, -1);
+                    m_api->v46(14, sunId, (dword)-1, aFfl, (double)v78, 1.0, -1);
                 }
                 return 0;
             }
@@ -224,8 +205,7 @@ dword NAVIGATOR::ProcessMessage(MESSAGE * message)
             combatArg0 = msg->m_arg0;
             combatArg1 = msg->m_arg1;
             g_fantomId = (int)m_api->v35(aFantoms, 512, 0);
-            if (_strcmpi(m_world.m_mapPath, aOcean_4) &&
-                !m_ui.m_cameraActive && dword_10015148[0] >= 0)
+            if (_strcmpi(m_world.m_mapPath, aOcean_4) && !m_ui.m_cameraActive && dword_10015148[0] >= 0)
             {
                 int v27 = -1;
                 if (m_map.m_skyEvent.m_nationB < 0)
@@ -246,41 +226,33 @@ dword NAVIGATOR::ProcessMessage(MESSAGE * message)
                     {
                         int v29 = rand() % 2;
                         int v30 = 0;
-                        while (v30 < 24 &&
-                               m_map.m_skyEvent.m_shipSlots[v27][v30] >= 0)
+                        while (v30 < 24 && m_map.m_skyEvent.m_shipSlots[v27][v30] >= 0)
                             ++v30;
                         if (v30 < 24)
                         {
                             int v32 = rand();
-                            m_map.m_skyEvent.m_shipSlots[v27][v30] =
-                                m_world.RandomShip(v32 % 3 + 4, v29);
+                            m_map.m_skyEvent.m_shipSlots[v27][v30] = m_world.RandomShip(v32 % 3 + 4, v29);
                             ++m_ui.m_fantomCount;
                         }
                     }
                     for (int k = 0; k < rand() % 4; ++k)
                     {
                         int v34 = 0;
-                        while (v34 < 24 &&
-                               m_map.m_skyEvent.m_shipSlots[v27][v34] >= 0)
+                        while (v34 < 24 && m_map.m_skyEvent.m_shipSlots[v27][v34] >= 0)
                             ++v34;
                         if (v34 < 24)
-                            m_map.m_skyEvent.m_shipSlots[v27][v34] =
-                                m_world.RandomShip(7, 0);
+                            m_map.m_skyEvent.m_shipSlots[v27][v34] = m_world.RandomShip(7, 0);
                     }
                 }
             }
-            if (m_map.m_skyEvent.m_nationA >= 0 &&
-                m_map.m_skyEvent.m_state >= 0)
-                m_api->v46(14, (dword)g_fantomId, (dword)-1, aLs,
-                           (dword)m_ui.m_currentShip, 232,
-                           &m_map.m_skyEvent);
+            if (m_map.m_skyEvent.m_nationA >= 0 && m_map.m_skyEvent.m_state >= 0)
+                m_api->v46(14, (dword)g_fantomId, (dword)-1, aLs, (dword)m_ui.m_currentShip, 232, &m_map.m_skyEvent);
             UpdateGame(angle, combatArg0, combatArg1);
             if (m_ui.m_currentShip)
             {
                 float v80 = (float)(dword)m_ui.m_currentShip->m_shipState;
                 dword sunId = m_api->v42(aSun, 0);
-                m_api->v46(14, sunId, (dword)-1, aFfl, (double)v80,
-                           1.0, -1);
+                m_api->v46(14, sunId, (dword)-1, aFfl, (double)v80, 1.0, -1);
             }
             int v38 = (int)m_map.m_coordinator->c13(0);
             double v39 = m_map.m_coordinator->GetValue(3);
@@ -299,9 +271,7 @@ dword NAVIGATOR::ProcessMessage(MESSAGE * message)
             }
             if (v39 > 0.0005)
                 strcpy(m_world.m_statusText, aSt);
-            m_dispatch->v46(517, 5, 0, aSll,
-                            (dword)strlen(m_world.m_statusText) + 1,
-                            m_world.m_statusText, 10, 700);
+            m_dispatch->v46(517, 5, 0, aSll, (dword)strlen(m_world.m_statusText) + 1, m_world.m_statusText, 10, 700);
             return 0;
         }
     }
@@ -352,8 +322,7 @@ dword NAVIGATOR::ProcessMessage(MESSAGE * message)
                             int field = idf2.FindKey(m_world.m_mapName);
                             if (field >= 0)
                             {
-                                NAV_ISLAND_TOWN_LIST * list =
-                                    ship->m_islandTowns;
+                                NAV_ISLAND_TOWN_LIST * list = ship->m_islandTowns;
                                 if (list)
                                 {
                                     int v64 = 0;
@@ -361,11 +330,9 @@ dword NAVIGATOR::ProcessMessage(MESSAGE * message)
                                     {
                                         while (v64 < list->m_count)
                                         {
-                                            if (!_strcmpi(m_world.m_mapName,
-                                                          list->m_entries[v64].m_name))
+                                            if (!_strcmpi(m_world.m_mapName, list->m_entries[v64].m_name))
                                             {
-                                                dword_10015148[0] =
-                                                    list->m_entries[v64].m_nation;
+                                                dword_10015148[0] = list->m_entries[v64].m_nation;
                                                 break;
                                             }
                                             ++v64;
@@ -374,12 +341,10 @@ dword NAVIGATOR::ProcessMessage(MESSAGE * message)
                                 }
                                 else
                                 {
-                                    const char * nation =
-                                        idf2.GetField(field, aNation_0);
+                                    const char * nation = idf2.GetField(field, aNation_0);
                                     sscanf(nation, aD_31, &dword_10015148[0]);
                                 }
-                                const char * town =
-                                    idf2.GetField(field, aTown_0);
+                                const char * town = idf2.GetField(field, aTown_0);
                                 if (town && strlen(town))
                                     m_map.m_targetInfoFlag = 0;
                             }
@@ -390,8 +355,7 @@ dword NAVIGATOR::ProcessMessage(MESSAGE * message)
                     {
                         ship->m_statusFlags &= 0xFFFFFFEDu;
                     }
-                    m_ui.m_ammoCounts[NAV_AMMO_CANNONBALLS] =
-                        ship->GetItemCount(aCannonballs);
+                    m_ui.m_ammoCounts[NAV_AMMO_CANNONBALLS] = ship->GetItemCount(aCannonballs);
                     m_ui.m_ammoCounts[NAV_AMMO_GRAPES] = ship->GetItemCount(aGrapes);
                     m_ui.m_ammoCounts[NAV_AMMO_KNIPPELS] = ship->GetItemCount(aKnippels);
                     m_ui.m_ammoCounts[NAV_AMMO_BOMBS] = ship->GetItemCount(aBombs);
@@ -447,8 +411,7 @@ dword NAVIGATOR::ProcessMessage(MESSAGE * message)
             m_map.m_mapScaleFactor = msg->m_value;
             if (m_map.m_mapScaleFactor < 0.0f)
                 m_map.m_mapScaleFactor = 0.0f;
-            m_map.m_mapScaleFactor =
-                (float)sqrt((double)m_map.m_mapScaleFactor);
+            m_map.m_mapScaleFactor = (float)sqrt((double)m_map.m_mapScaleFactor);
             break;
         }
         default:

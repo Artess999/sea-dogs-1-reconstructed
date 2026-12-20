@@ -11,7 +11,6 @@ MARKER::MARKER()
 {
 }
 
-
 MARKER::~MARKER()
 {
 }

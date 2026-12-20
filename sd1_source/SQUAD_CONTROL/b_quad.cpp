@@ -71,8 +71,7 @@ int SQC_QUAD::Setup(int texture, RECT rc, SERVICE * service)
     return 1;
 }
 
-int SQC_QUAD::SetupEx(int texture, RECT rc, SERVICE * service, RECT texRect,
-                      RECT srcRect)
+int SQC_QUAD::SetupEx(int texture, RECT rc, SERVICE * service, RECT texRect, RECT srcRect)
 {
     if (!Setup(texture, rc, service))
         return 0;

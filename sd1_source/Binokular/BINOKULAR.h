@@ -13,11 +13,11 @@
 // +0x10/+0x14 and two more values at +0x18/+0x1C.
 struct BINOKULAR_CAMERA
 {
-    char  pad0[0x30];       // +0x00 .. +0x2F
-    long  left;             // +0x30
-    long  top;              // +0x34
-    long  right;            // +0x38
-    long  bottom;           // +0x3C
+    char pad0[0x30]; // +0x00 .. +0x2F
+    long left;       // +0x30
+    long top;        // +0x34
+    long right;      // +0x38
+    long bottom;     // +0x3C
 };
 
 // Binokular.dll: the binocular/vignette overlay. Init takes the api and the
@@ -26,23 +26,23 @@ struct BINOKULAR_CAMERA
 // sets the engine states and draws two of them every frame. Object size 0x134.
 class BINOKULAR : public Entity
 {
-public:
+  public:
     virtual dword Init(void * api);
     virtual dword f4(dword a, dword b);
 
-    void SetQuad(TEXTURED_SPRITE_FACE * q, float x, float y, float u, float v,
-                 float w, float h, dword color, dword back);
+    void SetQuad(TEXTURED_SPRITE_FACE * q, float x, float y, float u, float v, float w, float h, dword color,
+                 dword back);
 
-    dword m_id;              // +0x004
-    dword m_8;               // +0x008
-    dword m_flags;           // +0x00C
-    char  m_pad[0x74];       // +0x010 .. +0x083
-    VAPI * m_api;            // +0x084
-    SERVICE * m_service;     // +0x088
-    dword m_ready;           // +0x08C
-    TEXTURED_SPRITE_FACE m_face[4];// +0x090 .. +0x10F
-    TEXTURED_SPRITE_FACE m_copy;   // +0x110 .. +0x12F
-    dword m_texture;         // +0x130
+    dword m_id;                     // +0x004
+    dword m_8;                      // +0x008
+    dword m_flags;                  // +0x00C
+    char m_pad[0x74];               // +0x010 .. +0x083
+    VAPI * m_api;                   // +0x084
+    SERVICE * m_service;            // +0x088
+    dword m_ready;                  // +0x08C
+    TEXTURED_SPRITE_FACE m_face[4]; // +0x090 .. +0x10F
+    TEXTURED_SPRITE_FACE m_copy;    // +0x110 .. +0x12F
+    dword m_texture;                // +0x130
 };
 
 #endif

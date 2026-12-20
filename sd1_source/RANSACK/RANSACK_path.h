@@ -10,7 +10,7 @@ const char * __fastcall RansackFindToken(const char * text, const char * token);
 
 class RansackPath
 {
-public:
+  public:
     RansackPath(const char * file, const char * dir, const char * lang);
     const char * ResolveTemplate(char * source);
     void ResolveKey(char * buffer, const char * token);
@@ -18,8 +18,7 @@ public:
     const char * ReadKey(const char * app, const char * key, char * out);
     char * GetKey(const char * app, const char * key);
     const char * GetKeyInto(const char * app, const char * key, char * source);
-    void GetRectKey(const char * app, const char * key, int * out,
-                    float scaleX, float scaleY);
+    void GetRectKey(const char * app, const char * key, int * out, float scaleX, float scaleY);
     void GetIntList(const char * app, const char * key, int * out, int count);
 
     char m_dir[0x100];       // +0x000 .. +0x0FF  main INI file path

@@ -71,8 +71,7 @@ void CMainMap::Init()
         g_api2d->v07(m_167BF0, &rect);
         g_mapWidth = rect.right;
         g_mapHeight = rect.bottom;
-        sscanf(g_path->GetKey(aMainmap_5, aDCell), aDD,
-               &g_mapCellWidth, &g_mapCellHeight);
+        sscanf(g_path->GetKey(aMainmap_5, aDCell), aDD, &g_mapCellWidth, &g_mapCellHeight);
         m_2E938 = -1;
         m_167BF4 = MapLoadImage(aShipTga, ReturnedString);
         g_api2d->v07(m_167BF4, &m_shipRect);
@@ -80,69 +79,56 @@ void CMainMap::Init()
         m_167BAC = 100.0f;
         m_167BB0 = 145.0f;
 
-        MapCreateButton(aMainmap_6, aLbIslandup, m_004, 9, 0, 0x1F,
-                        MapButtonCallback, (dword)this, &m_buttons[9], m_2d);
-        MapCreateButton(aMainmap_7, aLbIslanddown, m_004, 10, 0, 0x1F,
-                        MapButtonCallback, (dword)this, &m_buttons[10], m_2d);
-        MapCreateButton(aMainmap_8, aLbExit, m_004, 0, 0, 0xF,
-                        MapButtonCallback, (dword)this, &m_buttons[0], m_2d);
-        MapCreateButton(aMainmap_9, aLbMenu, m_004, 1, 0, 0xF,
-                        MapButtonCallback, (dword)this, &m_buttons[1], m_2d);
-        MapCreateButton(aMainmap_10, aLbNavigations, m_004, 2, 0, 0xF,
-                        MapButtonCallback, (dword)this, &m_buttons[2], m_2d);
-        MapCreateButton(aMainmap_11, aLbSetanchor, m_004, 3, 0, 0xF,
-                        MapButtonCallback, (dword)this, &m_buttons[3], m_2d);
+        MapCreateButton(aMainmap_6, aLbIslandup, m_004, 9, 0, 0x1F, MapButtonCallback, (dword)this, &m_buttons[9],
+                        m_2d);
+        MapCreateButton(aMainmap_7, aLbIslanddown, m_004, 10, 0, 0x1F, MapButtonCallback, (dword)this, &m_buttons[10],
+                        m_2d);
+        MapCreateButton(aMainmap_8, aLbExit, m_004, 0, 0, 0xF, MapButtonCallback, (dword)this, &m_buttons[0], m_2d);
+        MapCreateButton(aMainmap_9, aLbMenu, m_004, 1, 0, 0xF, MapButtonCallback, (dword)this, &m_buttons[1], m_2d);
+        MapCreateButton(aMainmap_10, aLbNavigations, m_004, 2, 0, 0xF, MapButtonCallback, (dword)this, &m_buttons[2],
+                        m_2d);
+        MapCreateButton(aMainmap_11, aLbSetanchor, m_004, 3, 0, 0xF, MapButtonCallback, (dword)this, &m_buttons[3],
+                        m_2d);
 
         static_cast<CControl *>(m_buttons[2].widget)->SetEnabled(0);
         static_cast<CControl *>(m_buttons[3].widget)->SetEnabled(0);
 
-        m_editDesc = MapCreateText(aMainmap_12, aEditdesc, m_004, 0,
-                                  MapEditCallback, (dword)this, m_2d);
+        m_editDesc = MapCreateText(aMainmap_12, aEditdesc, m_004, 0, MapEditCallback, (dword)this, m_2d);
         m_editDesc->SetInputEnabled(0);
-        m_editTime = MapCreateText(aMainmap_13, aEdittime, m_004, 0,
-                                   MapEditCallback, (dword)this, m_2d);
+        m_editTime = MapCreateText(aMainmap_13, aEdittime, m_004, 0, MapEditCallback, (dword)this, m_2d);
         m_editTime->SetInputEnabled(0);
-        m_editIsland = MapCreateText(aMainmap_14, aEditisland, m_004, 0,
-                                     MapEditIslandCallback, (dword)this, m_2d);
-        m_editAnchor = MapCreateText(aMainmap_15, aEditanchor, m_004, 0,
-                                     MapEditAnchorCallback, (dword)this, m_2d);
+        m_editIsland = MapCreateText(aMainmap_14, aEditisland, m_004, 0, MapEditIslandCallback, (dword)this, m_2d);
+        m_editAnchor = MapCreateText(aMainmap_15, aEditanchor, m_004, 0, MapEditAnchorCallback, (dword)this, m_2d);
 
         m_editIsland->SetEnabled(1);
         m_editIsland->OffsetRect(m_editIsland->m_rect.left,
-                                     static_cast<CControl *>(m_buttons[2].widget)->m_rect.bottom + 1);
-        static_cast<CControl *>(m_buttons[3].widget)->OffsetRect(
-            static_cast<CControl *>(m_buttons[3].widget)->m_rect.left,
-            m_editIsland->m_rect.bottom + 1);
+                                 static_cast<CControl *>(m_buttons[2].widget)->m_rect.bottom + 1);
+        static_cast<CControl *>(m_buttons[3].widget)
+            ->OffsetRect(static_cast<CControl *>(m_buttons[3].widget)->m_rect.left, m_editIsland->m_rect.bottom + 1);
         m_editAnchor->OffsetRect(m_editAnchor->m_rect.left,
-                                     static_cast<CControl *>(m_buttons[3].widget)->m_rect.bottom + 1);
+                                 static_cast<CControl *>(m_buttons[3].widget)->m_rect.bottom + 1);
         m_editAnchor->SetEnabled(1);
         m_editAnchor->OffsetRect(m_editAnchor->m_rect.left,
-                                     static_cast<CControl *>(m_buttons[3].widget)->m_rect.bottom + 1);
+                                 static_cast<CControl *>(m_buttons[3].widget)->m_rect.bottom + 1);
 
-        m_scroll = MapCreateTextBox(aMainmap_16, aScrollIslands, m_004, m_2d, 0,
-                                    &m_editLayout, 0, (dword)this);
+        m_scroll = MapCreateTextBox(aMainmap_16, aScrollIslands, m_004, m_2d, 0, &m_editLayout, 0, (dword)this);
         m_scroll->SetPageSize(m_editIsland->m_visibleLines);
 
-        m_editMessages = MapCreateText(aMainmap_17, aEditmessages, m_004, 0,
-                                       MapEditMessagesCallback, (dword)this, m_2d);
+        m_editMessages =
+            MapCreateText(aMainmap_17, aEditmessages, m_004, 0, MapEditMessagesCallback, (dword)this, m_2d);
         m_editMessages->SetEnabled(0);
         m_editMessages->SetInputEnabled(0);
         m_editMessages->SetLineHeight(m_editMessages->m_lineHeight - 2);
 
-        MapCreateButton(aMainmap_18, aLbOk, m_004, 4, 0, 0xF,
-                        MapButtonCallback, (dword)this, &m_buttons[4], m_2d);
-        MapCreateButton(aMainmap_19, aLbYes, m_004, 5, 0, 0xF,
-                        MapButtonCallback, (dword)this, &m_buttons[5], m_2d);
-        MapCreateButton(aMainmap_20, aLbNo, m_004, 6, 0, 0xF,
-                        MapButtonCallback, (dword)this, &m_buttons[6], m_2d);
-        MapCreateButton(aMainmap_21, aLbYes1, m_004, 0xB, 0, 0xF,
-                        MapButtonCallback, (dword)this, &m_buttons[11], m_2d);
-        MapCreateButton(aMainmap_22, aLbNo1, m_004, 0xC, 0, 0xF,
-                        MapButtonCallback, (dword)this, &m_buttons[12], m_2d);
-        MapCreateButton(aMainmap_23, aLbContinue, m_004, 7, 0, 0xF,
-                        MapButtonCallback, (dword)this, &m_buttons[7], m_2d);
-        MapCreateButton(aMainmap_24, aLbSail2island, m_004, 8, 0, 0xF,
-                        MapButtonCallback, (dword)this, &m_buttons[8], m_2d);
+        MapCreateButton(aMainmap_18, aLbOk, m_004, 4, 0, 0xF, MapButtonCallback, (dword)this, &m_buttons[4], m_2d);
+        MapCreateButton(aMainmap_19, aLbYes, m_004, 5, 0, 0xF, MapButtonCallback, (dword)this, &m_buttons[5], m_2d);
+        MapCreateButton(aMainmap_20, aLbNo, m_004, 6, 0, 0xF, MapButtonCallback, (dword)this, &m_buttons[6], m_2d);
+        MapCreateButton(aMainmap_21, aLbYes1, m_004, 0xB, 0, 0xF, MapButtonCallback, (dword)this, &m_buttons[11], m_2d);
+        MapCreateButton(aMainmap_22, aLbNo1, m_004, 0xC, 0, 0xF, MapButtonCallback, (dword)this, &m_buttons[12], m_2d);
+        MapCreateButton(aMainmap_23, aLbContinue, m_004, 7, 0, 0xF, MapButtonCallback, (dword)this, &m_buttons[7],
+                        m_2d);
+        MapCreateButton(aMainmap_24, aLbSail2island, m_004, 8, 0, 0xF, MapButtonCallback, (dword)this, &m_buttons[8],
+                        m_2d);
 
         static_cast<CControl *>(m_buttons[7].widget)->SetEnabled(0);
         static_cast<CControl *>(m_buttons[8].widget)->SetEnabled(0);
@@ -224,12 +210,17 @@ void CMainMap::Init()
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aVoidCmainmapIn); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aVoidCmainmapIn);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aVoidCmainmapIn);
+        if (g_log)
+            g_log->v01(aVoidCmainmapIn);
         throw;
     }
 }

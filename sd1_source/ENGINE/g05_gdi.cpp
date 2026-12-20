@@ -12,7 +12,7 @@
 extern ENGINE_G12_VERTEX g_screenVertices[256]; // 0x44FF58 (g12_math.cpp)
 extern float dword_44D5CC;                      // 0x44D5CC (g04_data.cpp)
 
-static int g_lastGamma = 1;                     // 0x436EA8
+static int g_lastGamma = 1; // 0x436EA8
 
 // ---------------------------------------------------------------------------
 // RECT_F::Offset (0x40EC20): add (dx, dy) to the rectangle.
@@ -29,10 +29,8 @@ void RECT_F::Offset(float dx, float dy)
 // ---------------------------------------------------------------------------
 // 0x40C2F0: project and submit a batch of textured sprite quads.
 // ---------------------------------------------------------------------------
-void ENGINE_CONTEXT::DrawSpriteQuads(int, int textureId,
-                                           int gridWidth, int gridHeight,
-                                           int count,
-                                           ENGINE_SPRITE_INSTANCE * sprites)
+void ENGINE_CONTEXT::DrawSpriteQuads(int, int textureId, int gridWidth, int gridHeight, int count,
+                                     ENGINE_SPRITE_INSTANCE * sprites)
 {
     float invW = 1.0f / (float)gridWidth;
     float invH = 1.0f / (float)gridHeight;
@@ -78,8 +76,7 @@ void ENGINE_CONTEXT::DrawSpriteQuads(int, int textureId,
             float w = 1.0f / depth;
             dword color = sprite->m_color;
 
-            if (!((float)m_screenWidth > x0 && x1 >= 0.0f &&
-                  y0 < m_clipBottom && y1 >= m_clipTop))
+            if (!((float)m_screenWidth > x0 && x1 >= 0.0f && y0 < m_clipBottom && y1 >= m_clipTop))
                 continue;
 
             if (x0 < m_clipLeft)
@@ -113,13 +110,31 @@ void ENGINE_CONTEXT::DrawSpriteQuads(int, int textureId,
             }
 
             // First triangle: top-left, top-right, bottom-right.
-            vtx[0].x = x0; vtx[0].y = y0; vtx[0].u = u0; vtx[0].v = v0;
-            vtx[1].x = x1; vtx[1].y = y0; vtx[1].u = u1; vtx[1].v = v0;
-            vtx[2].x = x1; vtx[2].y = y1; vtx[2].u = u1; vtx[2].v = v1;
+            vtx[0].x = x0;
+            vtx[0].y = y0;
+            vtx[0].u = u0;
+            vtx[0].v = v0;
+            vtx[1].x = x1;
+            vtx[1].y = y0;
+            vtx[1].u = u1;
+            vtx[1].v = v0;
+            vtx[2].x = x1;
+            vtx[2].y = y1;
+            vtx[2].u = u1;
+            vtx[2].v = v1;
             // Second triangle: top-left, bottom-right, bottom-left.
-            vtx[3].x = x0; vtx[3].y = y0; vtx[3].u = u0; vtx[3].v = v0;
-            vtx[4].x = x1; vtx[4].y = y1; vtx[4].u = u1; vtx[4].v = v1;
-            vtx[5].x = x0; vtx[5].y = y1; vtx[5].u = u0; vtx[5].v = v1;
+            vtx[3].x = x0;
+            vtx[3].y = y0;
+            vtx[3].u = u0;
+            vtx[3].v = v0;
+            vtx[4].x = x1;
+            vtx[4].y = y1;
+            vtx[4].u = u1;
+            vtx[4].v = v1;
+            vtx[5].x = x0;
+            vtx[5].y = y1;
+            vtx[5].u = u0;
+            vtx[5].v = v1;
 
             float area = (x1 - x0) * (y1 - y0);
             if (dword_44D5CC < 240000.0f || area < 4800.0f)
@@ -235,16 +250,14 @@ void FontTexturePage::AttachDevice(void * device)
 }
 
 // 0x40C9B0: build one engine texture from a 32-bit GDI DIB.
-int FontTexturePage::CreatePageTexture(int slot, int width, int height,
-                                      void * bits)
+int FontTexturePage::CreatePageTexture(int slot, int width, int height, void * bits)
 {
     char name[256];
     wsprintfA(name, aSrD, m_faceKey, slot);
 
     ENGINE_CONTEXT * g03 = ViewAs<ENGINE_CONTEXT>(lpContext);
     ENGINE_CONTEXT * g04 = ViewAs<ENGINE_CONTEXT>(lpContext);
-    int result = g03->CreateTextureResource(name, 1, width, height, 2,
-                                             &m_textureBuffer[slot]);
+    int result = g03->CreateTextureResource(name, 1, width, height, 2, &m_textureBuffer[slot]);
     m_textureHandle[slot] = (dword)result;
     if (result < 0)
     {
@@ -257,8 +270,7 @@ int FontTexturePage::CreatePageTexture(int slot, int width, int height,
     dword w = 0;
     dword h = 0;
     dword format = 0;
-    void * lockBits = g04->GetTextureInfo(m_textureBuffer[slot],
-                                           &w, &h, &format);
+    void * lockBits = g04->GetTextureInfo(m_textureBuffer[slot], &w, &h, &format);
     if (!lockBits)
     {
         g04->FreeTexture(m_textureBuffer[slot]);
@@ -308,8 +320,7 @@ int FontTexturePage::CreatePageTexture(int slot, int width, int height,
 
 // 0x40CB70: render a contiguous range of characters into a DIB and create the
 // atlas page texture from it.
-int FontTexturePage::BuildAtlasPage(HDC hdc, int slot, int firstChar,
-                                   int lastChar, int width, int height)
+int FontTexturePage::BuildAtlasPage(HDC hdc, int slot, int firstChar, int lastChar, int width, int height)
 {
     BITMAPINFO pbmi;
     memset(&pbmi, 0, sizeof(BITMAPINFOHEADER));
@@ -321,8 +332,7 @@ int FontTexturePage::BuildAtlasPage(HDC hdc, int slot, int firstChar,
     pbmi.bmiHeader.biCompression = BI_RGB;
 
     void * ppvBits = 0;
-    HGDIOBJ hBitmap = CreateDIBSection(hdc, &pbmi, DIB_RGB_COLORS,
-                                       &ppvBits, 0, 0);
+    HGDIOBJ hBitmap = CreateDIBSection(hdc, &pbmi, DIB_RGB_COLORS, &ppvBits, 0, 0);
     HGDIOBJ hOld = SelectObject(hdc, hBitmap);
 
     float fWidth = (float)width;
@@ -399,10 +409,8 @@ int FontTexturePage::Load(const char * faceName, int pointSize, int flags)
 
     int weight = (flags & 2) ? 700 : 0;
     int italic = flags & 1;
-    HFONT font = CreateFontA(height, 0, 0, 0, weight, italic, 0, 0,
-                             DEFAULT_CHARSET, OUT_DEFAULT_PRECIS,
-                             CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY,
-                             DEFAULT_PITCH | FF_DONTCARE, faceName);
+    HFONT font = CreateFontA(height, 0, 0, 0, weight, italic, 0, 0, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS,
+                             CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY, DEFAULT_PITCH | FF_DONTCARE, faceName);
     if (!font)
         return 0;
 
@@ -536,10 +544,8 @@ int FontTexturePage::Draw(int a2, int dy, byte * a4)
     g03->BindTexture((int)m_textureHandle[0], 0);
     m_currentTextureHandle = m_textureHandle[0];
 
-    static const dword s_renderStates[6] =
-        { 0x16, 0x0F, 0x18, 0x19, 0x07, 0x1B };
-    static const dword s_stageStates[7] =
-        { 0x01, 0x02, 0x03, 0x04, 0x05, 0x11, 0x10 };
+    static const dword s_renderStates[6] = { 0x16, 0x0F, 0x18, 0x19, 0x07, 0x1B };
+    static const dword s_stageStates[7] = { 0x01, 0x02, 0x03, 0x04, 0x05, 0x11, 0x10 };
 
     int oldRenderStates[6];
     int oldStageStates[7];
@@ -548,8 +554,7 @@ int FontTexturePage::Draw(int a2, int dy, byte * a4)
     int i;
     for (i = 0; i < 6; ++i)
     {
-        renderer->m_vtable->m_getRenderState(renderer, (int)s_renderStates[i],
-                                             &oldRenderStates[i]);
+        renderer->m_vtable->m_getRenderState(renderer, (int)s_renderStates[i], &oldRenderStates[i]);
     }
 
     renderer->m_vtable->m_setRenderState(renderer, 0x16, 1);
@@ -559,9 +564,7 @@ int FontTexturePage::Draw(int a2, int dy, byte * a4)
 
     for (i = 0; i < 7; ++i)
     {
-        renderer->m_vtable->m_getTextureStageState(renderer, 0,
-                                                   (int)s_stageStates[i],
-                                                   &oldStageStates[i]);
+        renderer->m_vtable->m_getTextureStageState(renderer, 0, (int)s_stageStates[i], &oldStageStates[i]);
     }
 
     renderer->m_vtable->m_setTextureStageState(renderer, 0, 1, 4);
@@ -580,14 +583,11 @@ int FontTexturePage::Draw(int a2, int dy, byte * a4)
 
     for (i = 0; i < 7; ++i)
     {
-        renderer->m_vtable->m_setTextureStageState(renderer, 0,
-                                                   (int)s_stageStates[i],
-                                                   oldStageStates[i]);
+        renderer->m_vtable->m_setTextureStageState(renderer, 0, (int)s_stageStates[i], oldStageStates[i]);
     }
     for (i = 0; i < 6; ++i)
     {
-        renderer->m_vtable->m_setRenderState(renderer, (int)s_renderStates[i],
-                                             oldRenderStates[i]);
+        renderer->m_vtable->m_setRenderState(renderer, (int)s_renderStates[i], oldRenderStates[i]);
     }
     return advance;
 }
@@ -661,24 +661,35 @@ int FontTexturePage::DrawGlyph(unsigned char ch, int x, int y)
     float v1 = m_uv.m_v1;
 
     // Triangle 1: (left, top), (left, bottom), (right, top)
-    m_vertices[0].m_x = left;  m_vertices[0].m_y = top;
-    m_vertices[0].m_u = u0;    m_vertices[0].m_v = v0;
-    m_vertices[1].m_x = left;  m_vertices[1].m_y = bottom;
-    m_vertices[1].m_u = u0;    m_vertices[1].m_v = v1;
-    m_vertices[2].m_x = right; m_vertices[2].m_y = top;
-    m_vertices[2].m_u = u1;    m_vertices[2].m_v = v0;
+    m_vertices[0].m_x = left;
+    m_vertices[0].m_y = top;
+    m_vertices[0].m_u = u0;
+    m_vertices[0].m_v = v0;
+    m_vertices[1].m_x = left;
+    m_vertices[1].m_y = bottom;
+    m_vertices[1].m_u = u0;
+    m_vertices[1].m_v = v1;
+    m_vertices[2].m_x = right;
+    m_vertices[2].m_y = top;
+    m_vertices[2].m_u = u1;
+    m_vertices[2].m_v = v0;
 
     // Triangle 2: (right, top), (left, bottom), (right, bottom)
-    m_vertices[3].m_x = right; m_vertices[3].m_y = top;
-    m_vertices[3].m_u = u1;    m_vertices[3].m_v = v0;
-    m_vertices[4].m_x = left;  m_vertices[4].m_y = bottom;
-    m_vertices[4].m_u = u0;    m_vertices[4].m_v = v1;
-    m_vertices[5].m_x = right; m_vertices[5].m_y = bottom;
-    m_vertices[5].m_u = u1;    m_vertices[5].m_v = v1;
+    m_vertices[3].m_x = right;
+    m_vertices[3].m_y = top;
+    m_vertices[3].m_u = u1;
+    m_vertices[3].m_v = v0;
+    m_vertices[4].m_x = left;
+    m_vertices[4].m_y = bottom;
+    m_vertices[4].m_u = u0;
+    m_vertices[4].m_v = v1;
+    m_vertices[5].m_x = right;
+    m_vertices[5].m_y = bottom;
+    m_vertices[5].m_u = u1;
+    m_vertices[5].m_v = v1;
 
     ENGINE_RENDERER * renderer = m_device;
-    renderer->m_vtable->m_drawPrimitive(renderer, 4, 0x1C4,
-                                        m_vertices, 6, 28);
+    renderer->m_vtable->m_drawPrimitive(renderer, 4, 0x1C4, m_vertices, 6, 28);
 
     return m_glyphRectTemp.right - m_glyphRectTemp.left;
 }

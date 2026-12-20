@@ -9,14 +9,12 @@
 //   0x7C55DC  G01 g_layerList (LAYER*[0x400]; 0x4125C0 is G09 LAYER::GetEntity)
 class ENGINE_ENTITY;
 
-extern SERVER g_server;                  // 0x77DD28 (G01)
-
+extern SERVER g_server; // 0x77DD28 (G01)
 
 // Global collision query workspace (reference 0x439E20).
 CollisionQueryState g_collisionQuery;
 
-static void ClipPolygonAgainstPlane(float poly[64][3], int * polyCount,
-                                    const float * normal, float planeDist,
+static void ClipPolygonAgainstPlane(float poly[64][3], int * polyCount, const float * normal, float planeDist,
                                     float width)
 {
     int n = *polyCount;
@@ -26,8 +24,7 @@ static void ClipPolygonAgainstPlane(float poly[64][3], int * polyCount,
 
     for (i = 0; i < n; ++i)
     {
-        float d = poly[i][0] * normal[0] + poly[i][1] * normal[1]
-                + poly[i][2] * normal[2] - planeDist;
+        float d = poly[i][0] * normal[0] + poly[i][1] * normal[1] + poly[i][2] * normal[2] - planeDist;
         if (d > 0.0)
             ++pos;
         if (d + width < 0.0)
@@ -51,10 +48,8 @@ static void ClipPolygonAgainstPlane(float poly[64][3], int * polyCount,
         tmp[m][2] = poly[i][2];
         ++m;
 
-        float dA = poly[i][0] * normal[0] + poly[i][1] * normal[1]
-                 + poly[i][2] * normal[2] - planeDist;
-        float dB = poly[j][0] * normal[0] + poly[j][1] * normal[1]
-                 + poly[j][2] * normal[2] - planeDist;
+        float dA = poly[i][0] * normal[0] + poly[i][1] * normal[1] + poly[i][2] * normal[2] - planeDist;
+        float dB = poly[j][0] * normal[0] + poly[j][1] * normal[1] + poly[j][2] * normal[2] - planeDist;
         double denom = (double)dA - (double)dB;
 
         if ((dA > 0.0 && dB + width < 0.0) || (dB > 0.0 && dA + width < 0.0))
@@ -72,13 +67,25 @@ static void ClipPolygonAgainstPlane(float poly[64][3], int * polyCount,
             }
             if (dA <= 0.0)
             {
-                tmp[m][0] = pw[0]; tmp[m][1] = pw[1]; tmp[m][2] = pw[2]; ++m;
-                tmp[m][0] = p0[0]; tmp[m][1] = p0[1]; tmp[m][2] = p0[2]; ++m;
+                tmp[m][0] = pw[0];
+                tmp[m][1] = pw[1];
+                tmp[m][2] = pw[2];
+                ++m;
+                tmp[m][0] = p0[0];
+                tmp[m][1] = p0[1];
+                tmp[m][2] = p0[2];
+                ++m;
             }
             else
             {
-                tmp[m][0] = p0[0]; tmp[m][1] = p0[1]; tmp[m][2] = p0[2]; ++m;
-                tmp[m][0] = pw[0]; tmp[m][1] = pw[1]; tmp[m][2] = pw[2]; ++m;
+                tmp[m][0] = p0[0];
+                tmp[m][1] = p0[1];
+                tmp[m][2] = p0[2];
+                ++m;
+                tmp[m][0] = pw[0];
+                tmp[m][1] = pw[1];
+                tmp[m][2] = pw[2];
+                ++m;
             }
         }
         else if (dA * dB < 0.0)
@@ -86,8 +93,7 @@ static void ClipPolygonAgainstPlane(float poly[64][3], int * polyCount,
             double t = fabs((double)dA / denom);
             int c;
             for (c = 0; c < 3; ++c)
-                tmp[m][c] = (float)(poly[i][c]
-                    + ((double)poly[j][c] - (double)poly[i][c]) * t);
+                tmp[m][c] = (float)(poly[i][c] + ((double)poly[j][c] - (double)poly[i][c]) * t);
             ++m;
         }
         else if ((dA + width) * (dB + width) < 0.0)
@@ -95,8 +101,7 @@ static void ClipPolygonAgainstPlane(float poly[64][3], int * polyCount,
             double t = fabs(((double)dA + (double)width) / denom);
             int c;
             for (c = 0; c < 3; ++c)
-                tmp[m][c] = (float)(poly[i][c]
-                    + ((double)poly[j][c] - (double)poly[i][c]) * t);
+                tmp[m][c] = (float)(poly[i][c] + ((double)poly[j][c] - (double)poly[i][c]) * t);
             ++m;
         }
     }
@@ -104,8 +109,7 @@ static void ClipPolygonAgainstPlane(float poly[64][3], int * polyCount,
     int k = 0;
     for (i = 0; i < m; ++i)
     {
-        float d = tmp[i][0] * normal[0] + tmp[i][1] * normal[1]
-                + tmp[i][2] * normal[2] - planeDist;
+        float d = tmp[i][0] * normal[0] + tmp[i][1] * normal[1] + tmp[i][2] * normal[2] - planeDist;
         if (d > 0.00001 || d + width < -0.00001)
             continue;
         poly[k][0] = tmp[i][0];
@@ -123,39 +127,34 @@ void * CollisionWorld::TestObject(CollisionObject * obj)
     float dz = g_collisionQuery.m_origin[2] - obj->m_position[2];
 
     g_collisionQuery.m_transformedOrigin[0] =
-        dx * obj->m_rotation[0][0] + dy * obj->m_rotation[0][1]
-        + dz * obj->m_rotation[0][2];
+        dx * obj->m_rotation[0][0] + dy * obj->m_rotation[0][1] + dz * obj->m_rotation[0][2];
     g_collisionQuery.m_transformedOrigin[1] =
-        dx * obj->m_rotation[1][0] + dy * obj->m_rotation[1][1]
-        + dz * obj->m_rotation[1][2];
+        dx * obj->m_rotation[1][0] + dy * obj->m_rotation[1][1] + dz * obj->m_rotation[1][2];
     g_collisionQuery.m_transformedOrigin[2] =
-        dx * obj->m_rotation[2][0] + dy * obj->m_rotation[2][1]
-        + dz * obj->m_rotation[2][2];
+        dx * obj->m_rotation[2][0] + dy * obj->m_rotation[2][1] + dz * obj->m_rotation[2][2];
 
     for (int k = 0; k < 3; ++k)
     {
-        const float * row = (k == 0) ? g_collisionQuery.m_rotRow0
-            : (k == 1) ? g_collisionQuery.m_rotRow1
-                       : g_collisionQuery.m_rotRow2;
+        const float * row = (k == 0)   ? g_collisionQuery.m_rotRow0
+                            : (k == 1) ? g_collisionQuery.m_rotRow1
+                                       : g_collisionQuery.m_rotRow2;
         for (int j = 0; j < 3; ++j)
         {
             g_collisionQuery.m_planes[k][j] =
-                row[0] * obj->m_rotation[j][0]
-              + row[1] * obj->m_rotation[j][1]
-              + row[2] * obj->m_rotation[j][2];
+                row[0] * obj->m_rotation[j][0] + row[1] * obj->m_rotation[j][1] + row[2] * obj->m_rotation[j][2];
         }
     }
 
     float planeDist[3];
-    planeDist[0] = (g_collisionQuery.m_corner0[0] - obj->m_position[0]) * g_collisionQuery.m_rotRow0[0]
-                 + (g_collisionQuery.m_corner0[1] - obj->m_position[1]) * g_collisionQuery.m_rotRow0[1]
-                 + (g_collisionQuery.m_corner0[2] - obj->m_position[2]) * g_collisionQuery.m_rotRow0[2];
-    planeDist[1] = (g_collisionQuery.m_corner1[0] - obj->m_position[0]) * g_collisionQuery.m_rotRow1[0]
-                 + (g_collisionQuery.m_corner1[1] - obj->m_position[1]) * g_collisionQuery.m_rotRow1[1]
-                 + (g_collisionQuery.m_corner1[2] - obj->m_position[2]) * g_collisionQuery.m_rotRow1[2];
-    planeDist[2] = (g_collisionQuery.m_corner2[0] - obj->m_position[0]) * g_collisionQuery.m_rotRow2[0]
-                 + (g_collisionQuery.m_corner2[1] - obj->m_position[1]) * g_collisionQuery.m_rotRow2[1]
-                 + (g_collisionQuery.m_corner2[2] - obj->m_position[2]) * g_collisionQuery.m_rotRow2[2];
+    planeDist[0] = (g_collisionQuery.m_corner0[0] - obj->m_position[0]) * g_collisionQuery.m_rotRow0[0] +
+                   (g_collisionQuery.m_corner0[1] - obj->m_position[1]) * g_collisionQuery.m_rotRow0[1] +
+                   (g_collisionQuery.m_corner0[2] - obj->m_position[2]) * g_collisionQuery.m_rotRow0[2];
+    planeDist[1] = (g_collisionQuery.m_corner1[0] - obj->m_position[0]) * g_collisionQuery.m_rotRow1[0] +
+                   (g_collisionQuery.m_corner1[1] - obj->m_position[1]) * g_collisionQuery.m_rotRow1[1] +
+                   (g_collisionQuery.m_corner1[2] - obj->m_position[2]) * g_collisionQuery.m_rotRow1[2];
+    planeDist[2] = (g_collisionQuery.m_corner2[0] - obj->m_position[0]) * g_collisionQuery.m_rotRow2[0] +
+                   (g_collisionQuery.m_corner2[1] - obj->m_position[1]) * g_collisionQuery.m_rotRow2[1] +
+                   (g_collisionQuery.m_corner2[2] - obj->m_position[2]) * g_collisionQuery.m_rotRow2[2];
 
     int sectorIndex = obj->m_sectorIndex;
     if (sectorIndex == -1)
@@ -173,10 +172,9 @@ void * CollisionWorld::TestObject(CollisionObject * obj)
 
     while (current)
     {
-        float v13 = g_collisionQuery.m_transformedOrigin[0] * current->m_plane[0]
-                  + g_collisionQuery.m_transformedOrigin[1] * current->m_plane[1]
-                  + g_collisionQuery.m_transformedOrigin[2] * current->m_plane[2]
-                  - current->m_planeDist;
+        float v13 = g_collisionQuery.m_transformedOrigin[0] * current->m_plane[0] +
+                    g_collisionQuery.m_transformedOrigin[1] * current->m_plane[1] +
+                    g_collisionQuery.m_transformedOrigin[2] * current->m_plane[2] - current->m_planeDist;
         float v14 = (float)fabs(v13);
 
         if (v14 < g_collisionQuery.m_tolerance && g_collisionQuery.m_hitCount != 0x400)
@@ -213,9 +211,15 @@ void * CollisionWorld::TestObject(CollisionObject * obj)
                     CollisionMeshVertex * v2 = mesh->VertexAt(indices[triBase + 2]);
 
                     float poly[64][3];
-                    poly[0][0] = v0->x; poly[0][1] = v0->y; poly[0][2] = v0->z;
-                    poly[1][0] = v1->x; poly[1][1] = v1->y; poly[1][2] = v1->z;
-                    poly[2][0] = v2->x; poly[2][1] = v2->y; poly[2][2] = v2->z;
+                    poly[0][0] = v0->x;
+                    poly[0][1] = v0->y;
+                    poly[0][2] = v0->z;
+                    poly[1][0] = v1->x;
+                    poly[1][1] = v1->y;
+                    poly[1][2] = v1->z;
+                    poly[2][0] = v2->x;
+                    poly[2][1] = v2->y;
+                    poly[2][2] = v2->z;
 
                     int reject = 0;
                     for (int k = 0; k < 3; ++k)
@@ -224,10 +228,9 @@ void * CollisionWorld::TestObject(CollisionObject * obj)
                         int neg = 0;
                         for (int v = 0; v < 3; ++v)
                         {
-                            float d = poly[v][0] * g_collisionQuery.m_planes[k][0]
-                                    + poly[v][1] * g_collisionQuery.m_planes[k][1]
-                                    + poly[v][2] * g_collisionQuery.m_planes[k][2]
-                                    - planeDist[k];
+                            float d = poly[v][0] * g_collisionQuery.m_planes[k][0] +
+                                      poly[v][1] * g_collisionQuery.m_planes[k][1] +
+                                      poly[v][2] * g_collisionQuery.m_planes[k][2] - planeDist[k];
                             if (d > 0.0)
                                 ++pos;
                             if (d + g_collisionQuery.m_slabWidth[k] < 0.0)
@@ -245,9 +248,8 @@ void * CollisionWorld::TestObject(CollisionObject * obj)
                     {
                         for (int k = 0; k < 3; ++k)
                         {
-                            ClipPolygonAgainstPlane(poly, &n,
-                                g_collisionQuery.m_planes[k], planeDist[k],
-                                g_collisionQuery.m_slabWidth[k]);
+                            ClipPolygonAgainstPlane(poly, &n, g_collisionQuery.m_planes[k], planeDist[k],
+                                                    g_collisionQuery.m_slabWidth[k]);
                             if (n <= 0)
                                 break;
                         }
@@ -299,9 +301,8 @@ void * CollisionWorld::TestObject(CollisionObject * obj)
     return (g_collisionQuery.m_hitCount > 0) ? (void *)&g_collisionQuery.m_hits[0] : 0;
 }
 
-void * CollisionWorld::Query(int layerHandle, float * origin,
-                             float * angles, float * extents,
-                             int * outCount, int flags, int * handles)
+void * CollisionWorld::Query(int layerHandle, float * origin, float * angles, float * extents, int * outCount,
+                             int flags, int * handles)
 {
     ENGINE_SERVER * server = ViewAs<ENGINE_SERVER>(&g_server);
     int layerIndex = server->GetCoreIndex(layerHandle);
@@ -375,8 +376,7 @@ void * CollisionWorld::Query(int layerHandle, float * origin,
             {
                 ++p;
                 ++v10;
-            }
-            while (*p != -1);
+            } while (*p != -1);
         }
         v80 = ++v10;
     }
@@ -506,6 +506,5 @@ void * CollisionWorld::Query(int layerHandle, float * origin,
     }
 
     *outCount = g_collisionQuery.m_hitCount;
-    return (g_collisionQuery.m_hitCount != 0)
-        ? (void *)&g_collisionQuery.m_hits[0] : 0;
+    return (g_collisionQuery.m_hitCount != 0) ? (void *)&g_collisionQuery.m_hits[0] : 0;
 }

@@ -310,10 +310,8 @@ dword NAVIGATOR::Init(void * api)
         int record = m_idf.FindKey(aCannonSide);
         const char * text = m_idf.GetField(record, aCoordinates);
         if (text)
-            sscanf(text, aFFFFFF,
-                   &m_map.m_cannonSideX0, &m_map.m_cannonSideY0,
-                   &m_map.m_cannonSideX1, &m_map.m_cannonSideY1,
-                   &m_map.m_cannonSideX2, &m_map.m_mapScaleFactor);
+            sscanf(text, aFFFFFF, &m_map.m_cannonSideX0, &m_map.m_cannonSideY0, &m_map.m_cannonSideX1,
+                   &m_map.m_cannonSideY1, &m_map.m_cannonSideX2, &m_map.m_mapScaleFactor);
     }
     {
         int record = m_idf.FindKey(aSpecialForOrze);
@@ -327,24 +325,18 @@ dword NAVIGATOR::Init(void * api)
     {
         char names[3][256];
         memcpy(names[0], g_str_10015724, sizeof(g_str_10015724));
-        memset(&names[0][sizeof(g_str_10015724)], 0,
-               sizeof(names[0]) - sizeof(g_str_10015724));
+        memset(&names[0][sizeof(g_str_10015724)], 0, sizeof(names[0]) - sizeof(g_str_10015724));
         memcpy(names[1], g_str_10015730, sizeof(g_str_10015730));
-        memset(&names[1][sizeof(g_str_10015730)], 0,
-               sizeof(names[1]) - sizeof(g_str_10015730));
+        memset(&names[1][sizeof(g_str_10015730)], 0, sizeof(names[1]) - sizeof(g_str_10015730));
         memcpy(names[2], g_str_1001573C, sizeof(g_str_1001573C));
-        memset(&names[2][sizeof(g_str_1001573C)], 0,
-               sizeof(names[2]) - sizeof(g_str_1001573C));
+        memset(&names[2][sizeof(g_str_1001573C)], 0, sizeof(names[2]) - sizeof(g_str_1001573C));
         int record = m_idf.FindKey(aChargeIndicato);
         for (i = 0; i < 3; ++i)
         {
             const char * text = m_idf.GetField(record, names[i]);
             if (text)
-                sscanf(text, aFFFF,
-                       &m_map.m_chargeIndicator[i].left,
-                       &m_map.m_chargeIndicator[i].top,
-                       &m_map.m_chargeIndicator[i].right,
-                       &m_map.m_chargeIndicator[i].bottom);
+                sscanf(text, aFFFF, &m_map.m_chargeIndicator[i].left, &m_map.m_chargeIndicator[i].top,
+                       &m_map.m_chargeIndicator[i].right, &m_map.m_chargeIndicator[i].bottom);
         }
     }
     memset(m_map.m_ammoText, 0, 0x200);
@@ -368,8 +360,7 @@ dword NAVIGATOR::Init(void * api)
             bar->m_x1 = panel->m_x1;
             bar->m_y0 = panel->m_y0;
             bar->m_y1 = panel->m_y1;
-            bar->m_y1 = (float)m_ui.m_height -
-                (panel->m_y0 - panel->m_y1) * 0.5f;
+            bar->m_y1 = (float)m_ui.m_height - (panel->m_y0 - panel->m_y1) * 0.5f;
             bar->m_u0 = panel->m_u0;
             bar->m_v0 = panel->m_v0;
             bar->m_u1 = panel->m_u1;
@@ -383,15 +374,11 @@ dword NAVIGATOR::Init(void * api)
             {
                 const char * rest = m_idf.NavParseInt(&value, text);
                 float u = (float)value * 0.00390625f;
-                m_map.m_chargeBars[i].m_x0 =
-                    (float)m_ui.m_width * 0.25f * u +
-                    m_map.m_panelBars[1].m_x0;
+                m_map.m_chargeBars[i].m_x0 = (float)m_ui.m_width * 0.25f * u + m_map.m_panelBars[1].m_x0;
                 m_map.m_chargeBars[i].m_u0 = u;
                 m_idf.NavParseInt(&value, rest);
                 float v = (float)value * 0.00390625f;
-                m_map.m_chargeBars[i].m_x1 =
-                    (float)m_ui.m_width * 0.25f * v +
-                    m_map.m_panelBars[1].m_x0;
+                m_map.m_chargeBars[i].m_x1 = (float)m_ui.m_width * 0.25f * v + m_map.m_panelBars[1].m_x0;
                 m_map.m_chargeBars[i].m_v0 = v;
             }
         }
@@ -431,16 +418,16 @@ dword NAVIGATOR::Init(void * api)
         {
             m_ui.m_rows[i].m_u0 = 0.0f;
             m_ui.m_rows[i].m_v0 = 1.0f;
-            m_ui.m_rows[i].m_v0Next = (((float)m_ui.m_commandLineHeight - 0.28999999f) *
-                                       (float)i + topDelta) * 0.0078125f;
-            m_ui.m_rows[i].m_v1 = (((float)m_ui.m_commandLineHeight - 0.28999999f) *
-                                   (float)(i + 1) + topDelta) * 0.0078125f;
+            m_ui.m_rows[i].m_v0Next =
+                (((float)m_ui.m_commandLineHeight - 0.28999999f) * (float)i + topDelta) * 0.0078125f;
+            m_ui.m_rows[i].m_v1 =
+                (((float)m_ui.m_commandLineHeight - 0.28999999f) * (float)(i + 1) + topDelta) * 0.0078125f;
             m_ui.m_rows[i].m_x0 = m_ui.m_commandLeft;
             m_ui.m_rows[i].m_x1 = m_ui.m_commandRight;
-            m_ui.m_rows[i].m_y0 = ((float)m_ui.m_commandLineHeight * (float)i + topDelta) *
-                                  m_ui.m_uiScale + m_map.m_panelBars[0].m_y1;
-            m_ui.m_rows[i].m_y1 = ((float)m_ui.m_commandLineHeight * (float)(i + 1) + topDelta) *
-                                  m_ui.m_uiScale + m_map.m_panelBars[0].m_y1;
+            m_ui.m_rows[i].m_y0 =
+                ((float)m_ui.m_commandLineHeight * (float)i + topDelta) * m_ui.m_uiScale + m_map.m_panelBars[0].m_y1;
+            m_ui.m_rows[i].m_y1 = ((float)m_ui.m_commandLineHeight * (float)(i + 1) + topDelta) * m_ui.m_uiScale +
+                                  m_map.m_panelBars[0].m_y1;
         }
     }
     {
@@ -689,8 +676,7 @@ dword NAVIGATOR::Realize(dword delta)
         if (v25 < 0 && m_map.m_fortCannonId > 0)
         {
             int fortCannon = m_map.m_fortCannonId;
-            dword v27 = (dword)m_dispatch->v46(51916, (dword)fortCannon,
-                                        (dword)m_map.m_currentId, 0);
+            dword v27 = (dword)m_dispatch->v46(51916, (dword)fortCannon, (dword)m_map.m_currentId, 0);
             m_map.m_fortEventState = (int)v27;
             NAV_ENTITY_OBJ * fortEnt = (NAV_ENTITY_OBJ *)m_api->v40((dword)fortCannon);
             if (fortEnt && fortEnt->m_shipData)
@@ -800,22 +786,19 @@ dword NAVIGATOR::Realize(dword delta)
                                 float dz = e->m_worldZ - cur->m_worldZ;
                                 float dx = e->m_worldX - cur->m_worldX;
                                 float dist = dz * dz + dx * dx;
-                                if (((e->m_flags & 4) ||
-                                     (ship->m_statusFlags & 0x10) == 0) &&
+                                if (((e->m_flags & 4) || (ship->m_statusFlags & 0x10) == 0) &&
                                     m_ui.m_nearestTargetDist > dist)
                                 {
                                     m_ui.m_nearestTargetDist = dist;
                                 }
-                                if (m_ui.m_nearestTargetDist < 220.0f &&
-                                    m_world.m_targetScanTimer <= 0)
+                                if (m_ui.m_nearestTargetDist < 220.0f && m_world.m_targetScanTimer <= 0)
                                 {
                                     UpdateModeText(1, (int)ts->m_nation);
                                     m_world.m_targetScanTimer = 700;
                                     m_ui.m_boardingSkill = 0;
                                     if (ship)
                                         m_ui.m_boardingSkill = ship->GetSkill(8);
-                                    double v55 = (double)(m_ui.m_boardingSkill *
-                                                          m_ui.m_boardingUpgradePerPoint);
+                                    double v55 = (double)(m_ui.m_boardingSkill * m_ui.m_boardingUpgradePerPoint);
                                     float low = (float)m_ui.m_boardingUpgradeMin;
                                     if (v55 < low)
                                         v55 = low;
@@ -823,16 +806,14 @@ dword NAVIGATOR::Realize(dword delta)
                                     if (v55 > high)
                                         v55 = high;
                                     if (!m_map.m_abordageTriggered &&
-                                        v55 * 0.0125 + cur->m_widthRadius +
-                                        e->m_widthRadius + 0.14 > dist &&
+                                        v55 * 0.0125 + cur->m_widthRadius + e->m_widthRadius + 0.14 > dist &&
                                         (e->m_flags & 4))
                                     {
                                         float v56 = (float)(cos(e->m_angle) * e->m_forwardScale);
                                         float v127 = (float)(sin(e->m_angle) * e->m_forwardScale);
                                         float v119 = v125 - v56;
                                         float v115 = v126 - v127;
-                                        float len = (float)sqrt((double)v126 * v126 +
-                                                                (double)v125 * v125);
+                                        float len = (float)sqrt((double)v126 * v126 + (double)v125 * v125);
                                         float vec[3];
                                         vec[0] = v125 / len;
                                         vec[1] = 0.0f / len;
@@ -844,20 +825,16 @@ dword NAVIGATOR::Realize(dword delta)
                                             m_ui.m_selectedTargetShip = tship;
                                             if (tship && CanTarget(tship->m_entityId))
                                             {
-                                                float v116 = (float)(ship->m_crewCount *
-                                                    (ship->GetSkill(6) + 1));
-                                                double v64 = (double)(tship->m_crewCount *
-                                                    (tship->GetSkill(6) + 1)) * 1.2;
+                                                float v116 = (float)(ship->m_crewCount * (ship->GetSkill(6) + 1));
+                                                double v64 =
+                                                    (double)(tship->m_crewCount * (tship->GetSkill(6) + 1)) * 1.2;
                                                 if (tship->m_nation == 1)
                                                     v64 = v64 + v64;
                                                 if (v64 >= v116)
                                                 {
-                                                    m_api->v46(17, 0, 2, aS_8,
-                                                               strlen(aAbordageLoader) + 1,
+                                                    m_api->v46(17, 0, 2, aS_8, strlen(aAbordageLoader) + 1,
                                                                aAbordageLoader_0);
-                                                    m_api->v46(14, 3, 0, aLl_2,
-                                                               ship->m_entityId,
-                                                               tship->m_entityId);
+                                                    m_api->v46(14, 3, 0, aLl_2, ship->m_entityId, tship->m_entityId);
                                                     m_map.m_abordageTriggered = 1;
                                                 }
                                             }
@@ -865,8 +842,7 @@ dword NAVIGATOR::Realize(dword delta)
                                     }
                                     if (m_dispatch)
                                     {
-                                        m_dispatch->v46(3005, 2, m_id,
-                                                        g_str_100159E0, e->m_shipData);
+                                        m_dispatch->v46(3005, 2, m_id, g_str_100159E0, e->m_shipData);
                                     }
                                 }
                             }
@@ -971,19 +947,15 @@ dword NAVIGATOR::Realize(dword delta)
                     m_map.m_pathCount = 64;
                 for (i = 0; i < m_map.m_pathCount; ++i)
                 {
-                    m_map.m_routes[i].x = (float)m_map.m_path[i].x *
-                                          m_map.m_worldToMapScale;
-                    m_map.m_routes[i].y = (float)m_map.m_path[i].y *
-                                          m_map.m_worldToMapScale;
+                    m_map.m_routes[i].x = (float)m_map.m_path[i].x * m_map.m_worldToMapScale;
+                    m_map.m_routes[i].y = (float)m_map.m_path[i].y * m_map.m_worldToMapScale;
                 }
-                m_dispatch->v46(2021, (dword)m_map.m_waypoints[0].id,
-                                m_id, aS_9, 12 * m_map.m_pathCount,
+                m_dispatch->v46(2021, (dword)m_map.m_waypoints[0].id, m_id, aS_9, 12 * m_map.m_pathCount,
                                 m_map.m_routes);
             }
             else
             {
-                m_dispatch->v46(3, (dword)m_map.m_waypoints[0].id,
-                                m_id, 0);
+                m_dispatch->v46(3, (dword)m_map.m_waypoints[0].id, m_id, 0);
             }
             m_map.m_waypointCount--;
             for (i = 0; i < m_map.m_waypointCount; ++i)
@@ -1011,8 +983,14 @@ dword NAVIGATOR::f4(dword, dword b)
         m_api->v23(rect, 0);
         int ids[4];
         int modes[4];
-        ids[0] = 23; ids[1] = 27; ids[2] = 18; ids[3] = 17;
-        modes[0] = 8; modes[1] = 0; modes[2] = 1; modes[3] = 1;
+        ids[0] = 23;
+        ids[1] = 27;
+        ids[2] = 18;
+        ids[3] = 17;
+        modes[0] = 8;
+        modes[1] = 0;
+        modes[2] = 1;
+        modes[3] = 1;
         m_api->v22(0);
         int v76[11];
         for (i = 0; i < 11; ++i)
@@ -1042,8 +1020,7 @@ dword NAVIGATOR::f4(dword, dword b)
                     float panelLeft = (float)m_ui.m_width - 128.0f - 5.5f;
                     float panelRight = panelLeft + 128.0f;
                     float barTop = barX + 14.0f;
-                    BuildQuadColor(panelLeft, panelRight, barTop, barX,
-                                   0.0f, 1.0f, 0.4140625f, 0.2109375f,
+                    BuildQuadColor(panelLeft, panelRight, barTop, barX, 0.0f, 1.0f, 0.4140625f, 0.2109375f,
                                    m_map.m_verts);
                     m_service2->s12(&m_map.m_verts[0], (dword)m_map.m_gunsStatusTexture);
                     m_service2->s12(&m_map.m_verts[3], (dword)m_map.m_gunsStatusTexture);
@@ -1089,8 +1066,7 @@ dword NAVIGATOR::f4(dword, dword b)
                             v0 = 0.6171875f;
                             v1 = 0.4140625f;
                         }
-                        BuildQuadColor(x0, x1, bottom, top, u0, u1, v0, v1,
-                                       m_map.m_verts);
+                        BuildQuadColor(x0, x1, bottom, top, u0, u1, v0, v1, m_map.m_verts);
                         m_service2->s12(&m_map.m_verts[0], (dword)m_map.m_gunsStatusTexture);
                         m_service2->s12(&m_map.m_verts[3], (dword)m_map.m_gunsStatusTexture);
                     }
@@ -1109,9 +1085,7 @@ dword NAVIGATOR::f4(dword, dword b)
                         float panelRight = panelLeft + 128.0f;
                         float y0 = barX + yoff + 2.0f;
                         float y1 = y0 + 58.0f;
-                        BuildQuadColor(panelLeft, panelRight, y1, y0,
-                                       0.0f, 1.0f, 0.921875f, 0.0f,
-                                       m_map.m_verts);
+                        BuildQuadColor(panelLeft, panelRight, y1, y0, 0.0f, 1.0f, 0.921875f, 0.0f, m_map.m_verts);
                         m_service2->s12(&m_map.m_verts[0], (dword)m_map.m_gunsInfoTexture);
                         m_service2->s12(&m_map.m_verts[3], (dword)m_map.m_gunsInfoTexture);
                         const float xoff[3] = { 13.0f, 64.0f, 114.0f };
@@ -1120,8 +1094,7 @@ dword NAVIGATOR::f4(dword, dword b)
                         for (i = 0; i < 3; ++i)
                         {
                             m_api->v88((dword)m_map.m_font);
-                            sprintf(buffer, aD_31,
-                                    m_ui.m_currentShip->m_gauges[i + 1].m_value);
+                            sprintf(buffer, aD_31, m_ui.m_currentShip->m_gauges[i + 1].m_value);
                             float x = panelLeft + xoff[i] + 2.0f;
                             int textWidth = (int)m_api->v93(buffer);
                             int drawX = (int)(x - (float)textWidth * 0.5f);
@@ -1158,9 +1131,7 @@ dword NAVIGATOR::f4(dword, dword b)
                 dword flags = m_ui.m_currentShip->m_statusFlags;
                 if ((flags & 2) && (flags & 0x40))
                 {
-                    BuildQuadColor(5.0f, 69.0f, 55.0f, 5.0f,
-                                   0.0062500001f, 1.0f,
-                                   0.7875000238f, 0.0062500001f,
+                    BuildQuadColor(5.0f, 69.0f, 55.0f, 5.0f, 0.0062500001f, 1.0f, 0.7875000238f, 0.0062500001f,
                                    m_map.m_verts);
                     dword tex = (dword)m_ui.m_cityButtonTexture;
                     m_service2->s12(&m_map.m_verts[0], tex);
@@ -1173,9 +1144,7 @@ dword NAVIGATOR::f4(dword, dword b)
         {
             if (m_ui.m_currentShip && (m_ui.m_currentShip->m_statusFlags & 4))
             {
-                BuildQuadColor(buttonX, buttonX + 64.0f, 55.0f, 5.0f,
-                               0.0062500001f, 1.0f,
-                               0.7875000238f, 0.0062500001f,
+                BuildQuadColor(buttonX, buttonX + 64.0f, 55.0f, 5.0f, 0.0062500001f, 1.0f, 0.7875000238f, 0.0062500001f,
                                m_map.m_verts);
                 dword tex = (dword)m_ui.m_boardButtonTexture;
                 m_service2->s12(&m_map.m_verts[0], tex);
@@ -1189,10 +1158,8 @@ dword NAVIGATOR::f4(dword, dword b)
                     dword flags = m_ui.m_currentShip->m_statusFlags;
                     if ((flags & 0x10) && (flags & 0x40))
                     {
-                        BuildQuadColor(buttonX, buttonX + 64.0f, 55.0f, 5.0f,
-                                       0.0062500001f, 1.0f,
-                                       0.7875000238f, 0.0062500001f,
-                                       m_map.m_verts);
+                        BuildQuadColor(buttonX, buttonX + 64.0f, 55.0f, 5.0f, 0.0062500001f, 1.0f, 0.7875000238f,
+                                       0.0062500001f, m_map.m_verts);
                         dword tex = (dword)m_ui.m_assaultButtonTexture;
                         m_service2->s12(&m_map.m_verts[0], tex);
                         m_service2->s12(&m_map.m_verts[3], tex);
@@ -1208,16 +1175,13 @@ dword NAVIGATOR::f4(dword, dword b)
             {
                 int idx = m_map.m_currentIndex;
                 if (idx >= 0)
-                    UpdateCompassUV(m_map.m_targets[idx].id, m_map.m_verts,
-                                    m_ui.m_zoom);
+                    UpdateCompassUV(m_map.m_targets[idx].id, m_map.m_verts, m_ui.m_zoom);
             }
             for (i = 0; i < 28; ++i)
-                m_service2->s12(&m_map.m_compassA[i * 3],
-                                (dword)m_map.m_compassFanTexture);
+                m_service2->s12(&m_map.m_compassA[i * 3], (dword)m_map.m_compassFanTexture);
             DrawMap();
             UpdateCompass();
-            RotateCompassUV(m_map.m_targets[m_map.m_currentIndex].id,
-                            m_map.m_verts);
+            RotateCompassUV(m_map.m_targets[m_map.m_currentIndex].id, m_map.m_verts);
             m_service2->s27(18, 6);
             m_service2->s27(17, 6);
             m_service2->s27(15, 0);
@@ -1225,17 +1189,14 @@ dword NAVIGATOR::f4(dword, dword b)
             m_service2->s27(19, 6);
             m_service2->s27(20, 5);
             for (i = 0; i < 28; ++i)
-                m_service2->s12(&m_map.m_compassB[i * 3],
-                                (dword)m_map.m_compassGearTextureA);
+                m_service2->s12(&m_map.m_compassB[i * 3], (dword)m_map.m_compassGearTextureA);
             for (i = 0; i < 4; ++i)
                 m_service2->s27((dword)ids[i], (dword)modes[i]);
             m_service2->s27(15, 1);
             m_service2->s27(27, 0);
             int px = m_map.m_compassCenterX;
             int py = m_map.m_compassCenterY;
-            BuildQuad((float)(px - 64), (float)(px + 64),
-                      (float)(py + 64), (float)(py - 64),
-                      m_map.m_verts);
+            BuildQuad((float)(px - 64), (float)(px + 64), (float)(py + 64), (float)(py - 64), m_map.m_verts);
             dword compassTex = (dword)m_map.m_compassGearTextureB;
             m_service2->s12(&m_map.m_verts[0], compassTex);
             m_service2->s12(&m_map.m_verts[3], compassTex);
@@ -1247,13 +1208,11 @@ dword NAVIGATOR::f4(dword, dword b)
                 sprintf(m_map.m_speedText, a1f, speed);
                 sprintf(m_map.m_headingText, a1f_0, heading * 12.0);
                 int w1 = (int)m_api->v93(m_map.m_speedText);
-                int x1 = (int)((double)(m_map.m_compassCenterX - 46) -
-                               (double)w1 * 0.5);
+                int x1 = (int)((double)(m_map.m_compassCenterX - 46) - (double)w1 * 0.5);
                 int y1 = (int)((double)(m_map.m_compassCenterY + 49));
                 m_api->v94((dword)x1, (dword)y1, m_map.m_speedText);
                 int w2 = (int)m_api->v93(m_map.m_headingText);
-                int x2 = (int)((double)(m_map.m_compassCenterX + 47) -
-                               (double)w2 * 0.5);
+                int x2 = (int)((double)(m_map.m_compassCenterX + 47) - (double)w2 * 0.5);
                 int y2 = (int)((double)(m_map.m_compassCenterY + 49));
                 m_api->v94((dword)x2, (dword)y2, m_map.m_headingText);
             }

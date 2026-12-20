@@ -222,12 +222,11 @@ dword FIRE_CANDLE2::f4(dword a, dword b)
 
     for (i = 0; i < (long)m_664; ++i)
     {
-        m_service->v11(m_points[i].x, m_points[i].y, m_points[i].z, 0.15f,
-                       m_tex[m_state[i].flag], 1.0f, 4, 4, m_state[i].frame);
+        m_service->v11(m_points[i].x, m_points[i].y, m_points[i].z, 0.15f, m_tex[m_state[i].flag], 1.0f, 4, 4,
+                       m_state[i].frame);
     }
 
     m_service->v27(0x0E, 1);
     m_service->v27(0x1B, 0);
     return 1;
 }
-

@@ -4,8 +4,7 @@
 #include <string.h>
 #include "Boarding.h"
 
-CBOARDING_PLAYER::CBOARDING_PLAYER(CBOARDING_HOOK * hook, PLAYER * player,
-                                   CBOARDING_HUD * hud)
+CBOARDING_PLAYER::CBOARDING_PLAYER(CBOARDING_HOOK * hook, PLAYER * player, CBOARDING_HUD * hud)
     : CBOARDING_ACTOR(hook, player, hud)
 {
     m_7B = 0;
@@ -121,8 +120,7 @@ byte CBOARDING_PLAYER::CheckAction(int id)
     }
     else
     {
-        if (m_0C && (m_0C->GetCurrentActionId() < 0x65 ||
-                     m_0C->GetCurrentActionId() > 0x6C))
+        if (m_0C && (m_0C->GetCurrentActionId() < 0x65 || m_0C->GetCurrentActionId() > 0x6C))
         {
             StartAction(id, 0.0f, 0.5f, 4);
             return 1;

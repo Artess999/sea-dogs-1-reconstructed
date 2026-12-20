@@ -37,8 +37,7 @@ void FANTOMS::LoadShipNames()
         m_data.m_nameCounts[i] = 0;
         if (world)
         {
-            sprintf(path, "RESOURCE\\TEXTS\\%s\\GOODS\\NATIONS\\names_%s.txt",
-                    world->name, m_data.m_nations[i].name);
+            sprintf(path, "RESOURCE\\TEXTS\\%s\\GOODS\\NATIONS\\names_%s.txt", world->name, m_data.m_nations[i].name);
             FILE * f = fopen(path, "r");
             if (f)
             {
@@ -70,8 +69,7 @@ dword FANTOMS::GetShipName(int nation, char * result)
 {
     if (result)
     {
-        if (!(nation >= 0 || nation < FANTOMS_NATION_LIMIT) ||
-            m_data.m_nameCounts[nation] <= 0)
+        if (!(nation >= 0 || nation < FANTOMS_NATION_LIMIT) || m_data.m_nameCounts[nation] <= 0)
         {
             *result = 0;
             return (dword)result;
@@ -86,8 +84,7 @@ dword FANTOMS::GetShipName(int nation, char * result)
                 int count = tries++;
                 if (count < 1024)
                     continue;
-                strcpy(result,
-                       m_data.m_names[nation][rand() % m_data.m_nameCounts[nation]].name);
+                strcpy(result, m_data.m_names[nation][rand() % m_data.m_nameCounts[nation]].name);
                 return 0;
             }
             m_data.m_names[nation][index].used = 1;
@@ -125,9 +122,7 @@ int FANTOMS::CalcWeight(FantomShip * ship)
         if (m_goodsType[i] != 1)
             total += m_goodsWeight[i] * ship->m_block4D4.goods[i];
         else
-            total = (int)((float)m_goodsWeight[i] *
-                          ship->m_block4D4.goods[i] *
-                          g_fantoms_005 + total);
+            total = (int)((float)m_goodsWeight[i] * ship->m_block4D4.goods[i] * g_fantoms_005 + total);
         ++i;
     }
     return total;
@@ -137,8 +132,7 @@ dword FANTOMS::ProcessMessage(MESSAGE * message)
 {
     if (!message)
         return 0;
-    FANTOMS_EVENT_MESSAGE * msg =
-        (FANTOMS_EVENT_MESSAGE *)&message->reserved;
+    FANTOMS_EVENT_MESSAGE * msg = (FANTOMS_EVENT_MESSAGE *)&message->reserved;
     if (message->head.type != 0x0E)
         return 1;
 
@@ -176,14 +170,12 @@ dword FANTOMS::ProcessMessage(MESSAGE * message)
                         char buffer[256];
                         sprintf(buffer, "fantom %d", fantomNumber++);
                         m_ships[m_shipIndex]->SetName(buffer);
-                        FANTOMS_SHIP_RECORD * record =
-                            &m_data.m_ships[m_event.m_ships[group * 24 + slot]];
+                        FANTOMS_SHIP_RECORD * record = &m_data.m_ships[m_event.m_ships[group * 24 + slot]];
                         strcpy(m_ships[m_shipIndex]->m_block4D4.filename, record->filename);
                         int shipClass = record->classId;
                         if (shipClass)
                         {
-                            if (m_event.m_nation[group] == 0 && !isLarge &&
-                                shipClass <= 3)
+                            if (m_event.m_nation[group] == 0 && !isLarge && shipClass <= 3)
                             {
                                 char temp[256];
                                 sprintf(temp, "HMS %s", name);
@@ -196,8 +188,7 @@ dword FANTOMS::ProcessMessage(MESSAGE * message)
                             int maxHp = record->hitpoint;
                             m_ships[m_shipIndex]->m_block4D4.maxHp = maxHp;
                             float hpScale = (m_event.m_00 == 9) ? 1.5f : 5.0f;
-                            int hp = maxHp -
-                                rand() % (int)((float)maxHp / hpScale);
+                            int hp = maxHp - rand() % (int)((float)maxHp / hpScale);
                             m_ships[m_shipIndex]->m_block4D4.hp = hp;
                             m_ships[m_shipIndex]->m_block4D4.hpRatio =
                                 (float)hp / (float)m_ships[m_shipIndex]->m_block4D4.maxHp;
@@ -207,8 +198,7 @@ dword FANTOMS::ProcessMessage(MESSAGE * message)
                             m_ships[m_shipIndex]->m_block4D4.maxCrew = maxCrew;
                             m_ships[m_shipIndex]->m_block4D4.minCrew = minCrew;
                             float crewScale = (m_event.m_00 == 9) ? 1.5f : 4.0f;
-                            int crew = maxCrew -
-                                rand() % (int)((float)maxCrew / crewScale);
+                            int crew = maxCrew - rand() % (int)((float)maxCrew / crewScale);
                             m_ships[m_shipIndex]->m_block4D4.crew = crew;
                             m_ships[m_shipIndex]->m_block4D4.crewRatio =
                                 (float)crew / (float)m_ships[m_shipIndex]->m_block4D4.maxCrew;
@@ -216,8 +206,7 @@ dword FANTOMS::ProcessMessage(MESSAGE * message)
                             strcpy(m_ships[m_shipIndex]->m_block4D4.cannonType, "Cannonballs");
 
                             int bombsBase = 256 / shipClass;
-                            int rumBase = isLarge ? (256 / shipClass) :
-                                (32 / shipClass);
+                            int rumBase = isLarge ? (256 / shipClass) : (32 / shipClass);
                             float class15 = shipClass * g_fantoms_1p5;
                             float traitBase = g_fantoms_12 - class15;
                             int factor = 13 - owner->m_1CC;
@@ -226,31 +215,24 @@ dword FANTOMS::ProcessMessage(MESSAGE * message)
                             for (int i = 0; i < 9; ++i)
                             {
                                 m_ships[m_shipIndex]->m_block83C.traits[i] =
-                                    (int)(traitBase -
-                                          (float)(rand() % (factor / 3 + 1)));
+                                    (int)(traitBase - (float)(rand() % (factor / 3 + 1)));
                             }
 
                             int v52;
                             if (!isLarge)
                             {
                                 int v207 = 32 / shipClass;
-                                int count = v207 +
-                                    rand() % (128 / shipClass + 1);
+                                int count = v207 + rand() % (128 / shipClass + 1);
                                 AddCargo(m_ships[m_shipIndex], "Planks", count);
-                                count = v207 +
-                                    rand() % (128 / shipClass + 1);
+                                count = v207 + rand() % (128 / shipClass + 1);
                                 AddCargo(m_ships[m_shipIndex], "Sailcloth", count);
-                                count = 2048 / shipClass +
-                                    rand() % (1500 / shipClass + 1);
+                                count = 2048 / shipClass + rand() % (1500 / shipClass + 1);
                                 AddCargo(m_ships[m_shipIndex], "Cannonballs", count);
-                                count = 1024 / shipClass +
-                                    rand() % (1000 / shipClass + 1);
+                                count = 1024 / shipClass + rand() % (1000 / shipClass + 1);
                                 AddCargo(m_ships[m_shipIndex], "Grapes", count);
-                                count = 512 / shipClass +
-                                    rand() % (700 / shipClass + 1);
+                                count = 512 / shipClass + rand() % (700 / shipClass + 1);
                                 AddCargo(m_ships[m_shipIndex], "Knippels", count);
-                                count = bombsBase +
-                                    rand() % (bombsBase + 1);
+                                count = bombsBase + rand() % (bombsBase + 1);
                                 AddCargo(m_ships[m_shipIndex], "Bombs", count);
                                 v52 = 7 - shipClass;
                                 if (m_event.m_flag)
@@ -282,13 +264,11 @@ dword FANTOMS::ProcessMessage(MESSAGE * message)
                                 count = rand() % (v208 + 1);
                                 AddCargo(m_ships[m_shipIndex], "Sailcloth", count);
                                 int v225 = 512 / shipClass;
-                                count = 1024 / shipClass +
-                                    rand() % (v225 + 1);
+                                count = 1024 / shipClass + rand() % (v225 + 1);
                                 AddCargo(m_ships[m_shipIndex], "Cannonballs", count);
                                 count = v225 + rand() % (v225 + 1);
                                 AddCargo(m_ships[m_shipIndex], "Grapes", count);
-                                count = bombsBase +
-                                    rand() % (bombsBase + 1);
+                                count = bombsBase + rand() % (bombsBase + 1);
                                 AddCargo(m_ships[m_shipIndex], "Knippels", count);
                                 count = v208 + rand() % (v208 + 1);
                                 AddCargo(m_ships[m_shipIndex], "Bombs", count);
@@ -360,8 +340,7 @@ dword FANTOMS::ProcessMessage(MESSAGE * message)
                             if (value < 1)
                                 m_ships[m_shipIndex]->m_block178.m_1CC = 1;
                             m_ships[m_shipIndex]->m_block83C.traits[6] =
-                                (int)((float)(rand() % 3 - 1) +
-                                      (g_fantoms_9 - class15));
+                                (int)((float)(rand() % 3 - 1) + (g_fantoms_9 - class15));
                             for (int j = 0; j < 9; ++j)
                             {
                                 if (m_ships[m_shipIndex]->m_block83C.traits[j] < 0)
@@ -372,9 +351,8 @@ dword FANTOMS::ProcessMessage(MESSAGE * message)
                             if (m_ships[m_shipIndex]->m_block83C.traits[6] < 1)
                                 m_ships[m_shipIndex]->m_block83C.traits[6] = 1;
                             m_ships[m_shipIndex]->m_0AC = 3;
-                            (VAPI_EVENT_OF(m_api))(m_api, 2001,
-                                m_api->v42("sea_sector", 0), m_04, "l",
-                                m_ships[m_shipIndex]);
+                            (VAPI_EVENT_OF(m_api))(m_api, 2001, m_api->v42("sea_sector", 0), m_04, "l",
+                                                   m_ships[m_shipIndex]);
                         }
                     }
                 }

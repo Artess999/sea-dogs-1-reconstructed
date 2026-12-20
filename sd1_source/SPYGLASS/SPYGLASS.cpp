@@ -46,8 +46,7 @@ dword SPYGLASS::Init(void * api)
         memset(&rc, 0, sizeof(rc));
         rc.right = 30 * size[0] / 100;
         rc.bottom = rc.right;
-        OffsetRect(&rc, (size[0] - rc.right) / 2,
-                   (size[1] - rc.right) / 2);
+        OffsetRect(&rc, (size[0] - rc.right) / 2, (size[1] - rc.right) / 2);
     }
 
     view.mode = 0x2D;
@@ -181,8 +180,7 @@ dword SPYGLASS::f5(dword msg, dword wparam, dword lparam)
             desc.mode = 8;
             desc.scale = m_zoom;
             m_api->v71(m_view, &desc);
-            (VAPI_EVENT_OF(m_api))(m_api, 0x14, m_camera, m_04, "f",
-                                  m_zoom * 0.002f);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x14, m_camera, m_04, "f", m_zoom * 0.002f);
         }
         break;
 
@@ -196,8 +194,7 @@ dword SPYGLASS::f5(dword msg, dword wparam, dword lparam)
             desc.mode = 8;
             desc.scale = m_zoom;
             m_api->v71(m_view, &desc);
-            (VAPI_EVENT_OF(m_api))(m_api, 0x14, m_camera, m_04, "f",
-                                  m_zoom * 0.002f);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x14, m_camera, m_04, "f", m_zoom * 0.002f);
         }
         break;
 
@@ -209,8 +206,7 @@ dword SPYGLASS::f5(dword msg, dword wparam, dword lparam)
             m_service->v37(m_04);
             m_skip = 1;
             m_zoom = m_max;
-            (VAPI_EVENT_OF(m_api))(m_api, 0x14, m_camera, m_04, "f",
-                                  m_zoom * 0.002f);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x14, m_camera, m_04, "f", m_zoom * 0.002f);
             desc.mode = 0x28;
             desc.scale = m_zoom;
             desc.flag5C = 1;

@@ -66,12 +66,12 @@ struct PACKED_FLOAT
 
 class ENGINE_ERROR_STRING
 {
-public:
+  public:
     void Clear();
     void Append(const char * text);
 
-    char *data;                 // +0x00
-    int   capacity;             // +0x04
+    char * data;  // +0x00
+    int capacity; // +0x04
 };
 
 // G01 shared objects/types.
@@ -85,8 +85,7 @@ struct G04_INI_CONFIG;
 struct G04_TEXTURE_INSTANCE;
 
 // G05 owner free function.
-void ENGINE_DrawFormattedText(ENGINE_RENDER_CACHE * font, int x, int y,
-                              const char * format, ...);
+void ENGINE_DrawFormattedText(ENGINE_RENDER_CACHE * font, int x, int y, const char * format, ...);
 
 // G08 owner views.
 
@@ -106,10 +105,10 @@ dword __stdcall SetGlobal711F70(dword value);
 // ---------------------------------------------------------------------------
 extern SERVER g_server;
 extern ENGINE_CONTEXT g_engineContext;
-extern ENGINE_CONTEXT *lpContext;
+extern ENGINE_CONTEXT * lpContext;
 extern dword g_77DD20;
-extern LOG_OBJECT *g_logPointer;
-extern char *g_traceBuffer;
+extern LOG_OBJECT * g_logPointer;
+extern char * g_traceBuffer;
 extern dword g_traceLength;
 extern ENGINE_DATA_TABLE g_dataTable;
 extern ENGINE_RENDER_CACHE g_renderCache;
@@ -126,7 +125,7 @@ extern int dword_9A3DEC;
 extern int dword_9A3DF0;
 extern byte g_global7C87F4;
 extern dword g_activeEntityId;
-extern byte *g_alphaRamp;
+extern byte * g_alphaRamp;
 extern const float g_f_zero;
 extern const float g_f_half;
 extern char byte_7C8E44[256];

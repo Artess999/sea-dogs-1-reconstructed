@@ -9,18 +9,8 @@
 // The nine menu rows, in the order BuildMenu adds them. The loop walks the
 // array by pointer, so the reference compares against the address just past
 // the ninth entry.
-static char * g_items[] =
-{
-    "Character editor",
-    "Dialog viewer",
-    "Quest editor",
-    "Item editor",
-    "Ship editor",
-    "Action files editor",
-    "Tactic",
-    "Game",
-    "Exit"
-};
+static char * g_items[] = { "Character editor",    "Dialog viewer", "Quest editor", "Item editor", "Ship editor",
+                            "Action files editor", "Tactic",        "Game",         "Exit" };
 
 __declspec(dllexport) Entity * CreateEntity(char * name)
 {
@@ -204,8 +194,7 @@ dword TOOLS_LAUNCHER::BuildMenu()
 
     (VAPI_EVENT_OF(view))(view, 0x387, (dword)m_menu, -1, "s", 0x10, &rect);
 
-    (VAPI_EVENT_OF(view))(view, 0x388, (dword)m_menu, -1, "s",
-                         strlen("Tools Launcher") + 1, "Tools Launcher");
+    (VAPI_EVENT_OF(view))(view, 0x388, (dword)m_menu, -1, "s", strlen("Tools Launcher") + 1, "Tools Launcher");
 
     (VAPI_EVENT_OF(view))(view, 0x38A, (dword)m_menu, -1, "ll", 3, m_api);
 
@@ -213,8 +202,7 @@ dword TOOLS_LAUNCHER::BuildMenu()
 
     while ((long)p < (long)(g_items + 9))
     {
-        (VAPI_EVENT_OF(view))(view, 0x38B, (dword)m_menu, -1, "s",
-                             strlen(*p) + 1, *p);
+        (VAPI_EVENT_OF(view))(view, 0x38B, (dword)m_menu, -1, "s", strlen(*p) + 1, *p);
         ++p;
     }
 

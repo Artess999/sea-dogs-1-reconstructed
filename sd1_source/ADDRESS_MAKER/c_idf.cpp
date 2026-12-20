@@ -36,8 +36,7 @@ IDF_FILE::~IDF_FILE()
 
 int IDF_FILE::Load(const char * fileName)
 {
-    m_file = CreateFileA(fileName, GENERIC_READ, FILE_SHARE_READ, 0,
-                         OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
+    m_file = CreateFileA(fileName, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
 
     if (m_file == INVALID_HANDLE_VALUE)
         return 0;

@@ -45,7 +45,8 @@ char aVoidCmainmapSt[43] = "void CMainMap::StartNewSector(long island)";
 // ref 0x1001b3e4
 char aCmainmapStartn_0[56] = "CMainMap::StartNewSector(long island); api_core == NULL";
 // ref 0x1001b41c
-char aLongCmainmapGe[95] = "long CMainMap::GetNationFromLayer(long layer, long x, long z, long near_island, long *pattern)";
+char aLongCmainmapGe[95] =
+    "long CMainMap::GetNationFromLayer(long layer, long x, long z, long near_island, long *pattern)";
 // ref 0x1001b47c
 char aLongCmainmapGe_0[74] = "long CMainMap::GetShipType(BOOL merchant, long min_class, long max_class)";
 // ref 0x1001b4c8
@@ -57,7 +58,8 @@ char aVoidCmainmapCa[65] = "void CMainMap::CalculateOurEnemyHP(long *our_hp, lon
 // ref 0x1001b590
 char aBoolCmainmapIs[51] = "BOOL CMainMap::isEnemy(long nation1, long nation2)";
 // ref 0x1001b5c4
-char aBoolCmainmapGe[107] = "BOOL CMainMap::GetWar(long exist_layer, long x, long y, long first_nation, long near_island, long *nation)";
+char aBoolCmainmapGe[107] =
+    "BOOL CMainMap::GetWar(long exist_layer, long x, long y, long first_nation, long near_island, long *nation)";
 // ref 0x1001b630
 char aVoidCmainmapMa[66] = "void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)";
 // ref 0x1001b674
@@ -189,7 +191,8 @@ int g_unk_1e05c = -1;
 // ref 0x1001e060
 int g_unk_1e060 = 0;
 // ref 0x1001e080
-char g_monthTable[12][32] = {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"};
+char g_monthTable[12][32] = { "January", "February", "March",     "April",   "May",      "June",
+                              "July",    "August",   "September", "October", "November", "December" };
 // ref 0x1001e200
 int g_unk_1e200 = 1;
 // ref 0x1001e204
@@ -675,7 +678,7 @@ char aPax[5] = ".PAX";
 // ref 0x1001ed58
 char g_buttonSuffixes[4][20] = { "-nor", "-hi", "-down", "-dis" };
 // ref 0x1001eda8
-int g_unk_1eda8[2] = {-1, -1};
+int g_unk_1eda8[2] = { -1, -1 };
 // ref 0x1001eea0
 char aResourceIniMap_5[21] = "RESOURCE\\INI\\map.ini";
 // ref 0x1001eeb8
@@ -939,7 +942,8 @@ char aS_20[3] = "%s";
 // ref 0x1001f298
 char aDDDDDDDD[24] = "%d,%d,%d,%d,%d,%d,%d,%d";
 // ref 0x1001f2b0
-char *g_monthNames[12] = {aJanuary, aFebruary, aMarch, aApril, aMay, aJune, aJuly, aAugust, aSeptember, aOctober, aNovember, aDecember};
+char * g_monthNames[12] = { aJanuary, aFebruary, aMarch,     aApril,   aMay,      aJune,
+                            aJuly,    aAugust,   aSeptember, aOctober, aNovember, aDecember };
 // ref 0x1001f2e0
 char aJanuary[8] = "January";
 // ref 0x1001f2e8

@@ -137,111 +137,106 @@ dword MAN::ProcessMessage(MESSAGE * message)
         return 1;
     case 2025:
     {
-    dword len = cur.words[0];
-    cur.words += 1;
-    m_22EE4 = 0;
-    memcpy(m_buf_22DF4, cur.bytes, len);
-    cur.bytes += len;
+        dword len = cur.words[0];
+        cur.words += 1;
+        m_22EE4 = 0;
+        memcpy(m_buf_22DF4, cur.bytes, len);
+        cur.bytes += len;
 
-    sprintf(m_path_22E9C, "RESOURCE\\WORLDS\\%s", m_buf_22DF4);
-    m_path_22E9C[strlen(m_path_22E9C) - 4] = 0;
-    strcat(m_path_22E9C, ".idf");
-    LoadActions(m_path_22E9C);
+        sprintf(m_path_22E9C, "RESOURCE\\WORLDS\\%s", m_buf_22DF4);
+        m_path_22E9C[strlen(m_path_22E9C) - 4] = 0;
+        strcat(m_path_22E9C, ".idf");
+        LoadActions(m_path_22E9C);
 
-    len = cur.words[0];
-    cur.words += 1;
-    memcpy(m_buf_22F1C, cur.bytes, len);
-    cur.bytes += len;
-    strcpy(m_buf_22DA4, m_buf_22F1C);
-    LoadSnd(m_buf_22DA4);
+        len = cur.words[0];
+        cur.words += 1;
+        memcpy(m_buf_22F1C, cur.bytes, len);
+        cur.bytes += len;
+        strcpy(m_buf_22DA4, m_buf_22F1C);
+        LoadSnd(m_buf_22DA4);
 
-    m_modelId = m_api->v35("model", 2, 0);
-    m_model = (MAN_ENTITY_OBJ *)m_api->v40(m_modelId);
-    if (m_model)
-    {
-        m_api->v08(m_model->m_handle);
-        m_2246C = m_api->v06(1, m_buf_22DF4);
-        m_model->m_handle = m_2246C;
-        m_model->m_flags |= 0x802;
-        m_model->m_134 = (float)m_service2->v19(m_model->m_handle,
-                                                m_model->m_11C,
-                                                m_model->m_110);
-        m_model->m_128[0] = 0.0f;
-        m_model->m_128[1] = 0.0f;
-        m_model->m_128[2] = 0.0f;
-        m_model->x = 0.0f;
-        m_model->y = 0.0f;
-        m_model->z = 4.0f;
-    }
-
-    if (_strcmpi(m_buf_22DF4 + strlen(m_buf_22DF4) - 7, "_fk.cff") == 0)
-    {
-        m_22EE4 = 1;
-        dword id = m_api->v35("fakel2", 5, 0);
-        if ((int)id >= 0)
-            m_api->v46(0x0E, id, (dword)-1, "l", m_modelId);
-    }
-
-    dword count = (dword)m_service2->v20(m_model->m_handle);
-    m_sab1Count = 0;
-    m_sab2Count = 0;
-    if ((int)count > 0)
-    {
-        for (int n = 0; n < (int)count; ++n)
+        m_modelId = m_api->v35("model", 2, 0);
+        m_model = (MAN_ENTITY_OBJ *)m_api->v40(m_modelId);
+        if (m_model)
         {
-            MAN_SEGMENT * seg = (MAN_SEGMENT *)m_service2->v21(
-                &m_2249C, &m_224A0, m_model->m_handle, (dword)n);
-            memcpy(m_buf_22DF4, seg->m_name, 4);
-            m_buf_22DF4[4] = 0;
-            m_22D60 = seg;
-            if (strcmp(m_buf_22DF4, "sab1") == 0)
-                m_sab1[m_sab1Count++] = seg;
-            if (strcmp(m_buf_22DF4, "sab2") == 0)
-                m_sab2[m_sab2Count++] = m_22D60;
+            m_api->v08(m_model->m_handle);
+            m_2246C = m_api->v06(1, m_buf_22DF4);
+            m_model->m_handle = m_2246C;
+            m_model->m_flags |= 0x802;
+            m_model->m_134 = (float)m_service2->v19(m_model->m_handle, m_model->m_11C, m_model->m_110);
+            m_model->m_128[0] = 0.0f;
+            m_model->m_128[1] = 0.0f;
+            m_model->m_128[2] = 0.0f;
+            m_model->x = 0.0f;
+            m_model->y = 0.0f;
+            m_model->z = 4.0f;
         }
-    }
 
-    m_22C70 = m_2246C;
-    m_service2->v23(m_2246C, 0.0f);
+        if (_strcmpi(m_buf_22DF4 + strlen(m_buf_22DF4) - 7, "_fk.cff") == 0)
+        {
+            m_22EE4 = 1;
+            dword id = m_api->v35("fakel2", 5, 0);
+            if ((int)id >= 0)
+                m_api->v46(0x0E, id, (dword)-1, "l", m_modelId);
+        }
 
-    m_22C54 = cur.words[0];
-    cur.words += 1;
-    m_22C78.w = cur.words[0];
-    cur.words += 1;
-    m_model->x = m_22C78.f;
-    m_22C78.w = cur.words[0];
-    cur.words += 1;
-    m_model->y = m_22C78.f;
-    m_22C78.w = cur.words[0];
-    cur.words += 1;
-    m_model->z = m_22C78.f;
-    m_22C78.w = cur.words[0];
-    cur.words += 1;
-    dword p5 = cur.words[0];
-    m_22CB4 = p5;
-    m_7C = p5;
-    m_model->angle = m_22C78.f;
-    m_value[4] = m_22C78.f;
-    m_value[0] = m_model->x;
-    m_value[2] = m_model->z;
-    m_value[1] = m_model->y;
+        dword count = (dword)m_service2->v20(m_model->m_handle);
+        m_sab1Count = 0;
+        m_sab2Count = 0;
+        if ((int)count > 0)
+        {
+            for (int n = 0; n < (int)count; ++n)
+            {
+                MAN_SEGMENT * seg = (MAN_SEGMENT *)m_service2->v21(&m_2249C, &m_224A0, m_model->m_handle, (dword)n);
+                memcpy(m_buf_22DF4, seg->m_name, 4);
+                m_buf_22DF4[4] = 0;
+                m_22D60 = seg;
+                if (strcmp(m_buf_22DF4, "sab1") == 0)
+                    m_sab1[m_sab1Count++] = seg;
+                if (strcmp(m_buf_22DF4, "sab2") == 0)
+                    m_sab2[m_sab2Count++] = m_22D60;
+            }
+        }
 
-    m_service2->v23(m_2246C, 1.0f);
+        m_22C70 = m_2246C;
+        m_service2->v23(m_2246C, 0.0f);
 
-    m_ring[(m_currentIndex + 1) % 15] = 27;
-    m_actionId = 0;
-    m_actionEnd = 0;
-    m_22D64 = 1;
+        m_22C54 = cur.words[0];
+        cur.words += 1;
+        m_22C78.w = cur.words[0];
+        cur.words += 1;
+        m_model->x = m_22C78.f;
+        m_22C78.w = cur.words[0];
+        cur.words += 1;
+        m_model->y = m_22C78.f;
+        m_22C78.w = cur.words[0];
+        cur.words += 1;
+        m_model->z = m_22C78.f;
+        m_22C78.w = cur.words[0];
+        cur.words += 1;
+        dword p5 = cur.words[0];
+        m_22CB4 = p5;
+        m_7C = p5;
+        m_model->angle = m_22C78.f;
+        m_value[4] = m_22C78.f;
+        m_value[0] = m_model->x;
+        m_value[2] = m_model->z;
+        m_value[1] = m_model->y;
 
-    int repeat = 30;
-    do
-    {
-        m_api->v46(5435, m_api->v42("cam_city", 0), 0, "ff",
-                   m_model->x, m_model->z);
-    } while (--repeat);
+        m_service2->v23(m_2246C, 1.0f);
 
-    m_api->v46(0x0E, m_api->v35("shadow", 4, 0), m_id, "ll",
-               m_modelId, m_22C54);
+        m_ring[(m_currentIndex + 1) % 15] = 27;
+        m_actionId = 0;
+        m_actionEnd = 0;
+        m_22D64 = 1;
+
+        int repeat = 30;
+        do
+        {
+            m_api->v46(5435, m_api->v42("cam_city", 0), 0, "ff", m_model->x, m_model->z);
+        } while (--repeat);
+
+        m_api->v46(0x0E, m_api->v35("shadow", 4, 0), m_id, "ll", m_modelId, m_22C54);
 
         return 1;
     }

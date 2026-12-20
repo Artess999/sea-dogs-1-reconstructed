@@ -10,17 +10,17 @@
 // ---------------------------------------------------------------------------
 struct ENGINE_GEOM_FILEHDR
 {
-    float m_minX;           // +0x00
-    float m_minY;           // +0x04
-    float m_minZ;           // +0x08
-    float m_extentX;        // +0x0C
-    float m_extentY;        // +0x10
-    float m_extentZ;        // +0x14
-    int m_textureCount;     // +0x18
-    int m_meshCount;        // +0x1C
-    int m_partCount;        // +0x20
-    int m_extraOffset;      // +0x24
-    float m_radius;         // +0x28
+    float m_minX;       // +0x00
+    float m_minY;       // +0x04
+    float m_minZ;       // +0x08
+    float m_extentX;    // +0x0C
+    float m_extentY;    // +0x10
+    float m_extentZ;    // +0x14
+    int m_textureCount; // +0x18
+    int m_meshCount;    // +0x1C
+    int m_partCount;    // +0x20
+    int m_extraOffset;  // +0x24
+    float m_radius;     // +0x28
 }; // 0x2C bytes
 
 static short ReadS16(const byte * p)
@@ -44,8 +44,7 @@ static dword ReadDword(const byte * p)
 
 static int ENGINE_GeomSubmeshSize(const ENGINE_GEOM_SUBMESH * mesh)
 {
-    return 0x94 + 40 * (int)mesh->m_vertexCount +
-           6 * (int)mesh->m_indexCount + 28 * (int)mesh->m_skinCount;
+    return 0x94 + 40 * (int)mesh->m_vertexCount + 6 * (int)mesh->m_indexCount + 28 * (int)mesh->m_skinCount;
 }
 
 // 0x40ECD0: load a geometry resource into the cache.
@@ -56,8 +55,7 @@ int ENGINE_CACHE::LoadFile(const char * fileName, long pos)
     if (pos == -1)
     {
         index = 0;
-        while (index < m_records[0].m_field04 &&
-               m_records[index].m_partCount != 0)
+        while (index < m_records[0].m_field04 && m_records[index].m_partCount != 0)
             ++index;
 
         if (index == m_records[0].m_field04)
@@ -76,8 +74,7 @@ int ENGINE_CACHE::LoadFile(const char * fileName, long pos)
     strcat(path, fileName);
     path[strlen(path) - 2] = 'f';
 
-    HANDLE file = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, 0,
-                              OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
+    HANDLE file = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
     if (file == INVALID_HANDLE_VALUE)
         return -1;
 
@@ -165,19 +162,15 @@ int ENGINE_CACHE::LoadFile(const char * fileName, long pos)
             ReadFile(file, &hdr, 0x2C, &read, 0);
             totalSize += 4;
             int v81 = 28 * (int)hdr.m_skinCount;
-            int skip = ((6 * (int)hdr.m_indexCount) >> 1) +
-                       13 * (int)hdr.m_vertexCount + 28 * (int)hdr.m_skinCount;
+            int skip = ((6 * (int)hdr.m_indexCount) >> 1) + 13 * (int)hdr.m_vertexCount + 28 * (int)hdr.m_skinCount;
             SetFilePointer(file, skip, 0, FILE_CURRENT);
             if ((int)hdr.m_vertexCount > 256)
-                SetFilePointer(file, (6 * (int)hdr.m_indexCount) >> 1,
-                               0, FILE_CURRENT);
+                SetFilePointer(file, (6 * (int)hdr.m_indexCount) >> 1, 0, FILE_CURRENT);
 
-            totalSize += v81 + 40 * (int)hdr.m_vertexCount + 148 +
-                         6 * (int)hdr.m_indexCount;
+            totalSize += v81 + 40 * (int)hdr.m_vertexCount + 148 + 6 * (int)hdr.m_indexCount;
             if (hdr.m_flags & 1)
             {
-                totalSize += v81 + 40 * (int)hdr.m_vertexCount + 152 +
-                             6 * (int)hdr.m_indexCount;
+                totalSize += v81 + 40 * (int)hdr.m_vertexCount + 152 + 6 * (int)hdr.m_indexCount;
                 ++partExtraCounts[m];
             }
         }
@@ -230,12 +223,9 @@ int ENGINE_CACHE::LoadFile(const char * fileName, long pos)
                 signed char ny = ReadS8(rp + 11);
                 signed char nz = ReadS8(rp + 12);
 
-                verts[ii].m_x = record->m_minX +
-                    (float)((double)sx * (double)record->m_extentX / 32767.0);
-                verts[ii].m_y = record->m_minY +
-                    (float)((double)sy * (double)record->m_extentY / 32767.0);
-                verts[ii].m_z = record->m_minZ +
-                    (float)((double)sz * (double)record->m_extentZ / 32767.0);
+                verts[ii].m_x = record->m_minX + (float)((double)sx * (double)record->m_extentX / 32767.0);
+                verts[ii].m_y = record->m_minY + (float)((double)sy * (double)record->m_extentY / 32767.0);
+                verts[ii].m_z = record->m_minZ + (float)((double)sz * (double)record->m_extentZ / 32767.0);
                 verts[ii].m_u = (float)tu / hdr.m_scale;
                 verts[ii].m_v = (float)tv / hdr.m_scale;
                 verts[ii].m_color = 0x00FFFFFF;
@@ -250,8 +240,7 @@ int ENGINE_CACHE::LoadFile(const char * fileName, long pos)
             word * indices = (word *)subOut;
             if (rawCount <= 256)
             {
-                ReadFile(file, indices,
-                         (6 * (int)hdr.m_indexCount) >> 1, &read, 0);
+                ReadFile(file, indices, (6 * (int)hdr.m_indexCount) >> 1, &read, 0);
                 int wordCount = 3 * (int)hdr.m_indexCount;
                 for (int jj = 0; jj < wordCount; ++jj)
                 {
@@ -282,12 +271,10 @@ int ENGINE_CACHE::LoadFile(const char * fileName, long pos)
             mesh->m_field24 = hdr.m_field28;
 
             memcpy(&mesh->m_material, &materials[hdr.m_materialIndex], 0x28);
-            int subRecordCount =
-                materials[hdr.m_materialIndex].m_subRecordCount;
+            int subRecordCount = materials[hdr.m_materialIndex].m_subRecordCount;
             byte * copied = new byte[20 * subRecordCount];
             mesh->m_subRecords = copied;
-            memcpy(copied, meshSubRecords[hdr.m_materialIndex],
-                   20 * subRecordCount);
+            memcpy(copied, meshSubRecords[hdr.m_materialIndex], 20 * subRecordCount);
 
             if ((int)hdr.m_skinCount > maxSkin)
                 maxSkin = (int)hdr.m_skinCount;
@@ -309,8 +296,7 @@ int ENGINE_CACHE::LoadFile(const char * fileName, long pos)
                 ENGINE_GEOM_SUBMESH * dup = (ENGINE_GEOM_SUBMESH *)subOut;
                 dup->m_flags |= 0x40u;
 
-                ENGINE_GEOM_VERTEX * dupVerts =
-                    (ENGINE_GEOM_VERTEX *)(dup + 1);
+                ENGINE_GEOM_VERTEX * dupVerts = (ENGINE_GEOM_VERTEX *)(dup + 1);
                 for (int kk = 0; kk < (int)dup->m_vertexCount; ++kk)
                 {
                     dupVerts[kk].m_nx = -dupVerts[kk].m_nx;
@@ -318,8 +304,7 @@ int ENGINE_CACHE::LoadFile(const char * fileName, long pos)
                     dupVerts[kk].m_nz = -dupVerts[kk].m_nz;
                 }
 
-                word * dupIndices =
-                    (word *)(dupVerts + dup->m_vertexCount);
+                word * dupIndices = (word *)(dupVerts + dup->m_vertexCount);
                 for (int mm = 0; mm < (int)dup->m_indexCount; ++mm)
                 {
                     word saved = dupIndices[3 * mm + 1];
@@ -348,8 +333,7 @@ int ENGINE_CACHE::LoadFile(const char * fileName, long pos)
 
     CloseHandle(file);
 
-    if (record->m_parts[0] &&
-        (int)record->m_parts[0]->m_maxSkinCount > 0)
+    if (record->m_parts[0] && (int)record->m_parts[0]->m_maxSkinCount > 0)
     {
         ENGINE_GEOM_PART * srcPart = record->m_parts[record->m_field08];
         for (int nn = 0; nn < record->m_partCount; ++nn)
@@ -358,10 +342,8 @@ int ENGINE_CACHE::LoadFile(const char * fileName, long pos)
             for (int i1 = 0; i1 < (int)countPart->m_submeshCount; ++i1)
             {
                 ENGINE_GEOM_SUBMESH * mesh = srcPart->m_submeshes[i1];
-                ENGINE_GEOM_VERTEX * verts =
-                    (ENGINE_GEOM_VERTEX *)(mesh + 1);
-                word * indices =
-                    (word *)(verts + mesh->m_vertexCount);
+                ENGINE_GEOM_VERTEX * verts = (ENGINE_GEOM_VERTEX *)(mesh + 1);
+                word * indices = (word *)(verts + mesh->m_vertexCount);
                 byte * skin = (byte *)(indices + 3 * mesh->m_indexCount);
                 float * angles = (float *)(skin + 12);
 
@@ -370,8 +352,7 @@ int ENGINE_CACHE::LoadFile(const char * fileName, long pos)
                     float value = angles[q];
                     double scaled = (double)value * 0.15915493667125702f;
                     double whole = floor(scaled);
-                    angles[q] = (float)((double)value -
-                                        whole * 6.2831854820251465f);
+                    angles[q] = (float)((double)value - whole * 6.2831854820251465f);
                 }
             }
         }

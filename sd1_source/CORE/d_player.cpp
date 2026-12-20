@@ -169,8 +169,7 @@ int CORE_PLAYER::FindChild(CORE_PLAYER * child)
             return result;
         ++result;
         ++p;
-    }
-    while (result < 8);
+    } while (result < 8);
     return -1;
 }
 
@@ -350,8 +349,7 @@ int CORE_PLAYER::AdvanceTime(int delta)
                         v14 = 0;
                     }
                     ++v9;
-                }
-                while (v9 < v10);
+                } while (v9 < v10);
             }
             int v11 = cur->m_block.flags;
             cur->m_time = v14;

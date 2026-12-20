@@ -149,8 +149,7 @@ dword WS_SPIN::ProcessMessage(MESSAGE * message)
         if (m_value > m_max)
             m_value = m_max;
 
-        (VAPI_EVENT_OF(m_api))(m_api, 0x38D, m_FC, m_id, "ll",
-                              m_value, (dword)m_owner);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x38D, m_FC, m_id, "ll", m_value, (dword)m_owner);
         break;
     }
 
@@ -159,8 +158,7 @@ dword WS_SPIN::ProcessMessage(MESSAGE * message)
         long len;
 
         if ((len = (long)cursor.string->length, (long)m_edit > 0 && m_owner))
-            (VAPI_EVENT_OF(m_owner))(m_owner, 0x38B, (dword)m_edit,
-                                    (dword)-1, "s", len, cursor.string->text);
+            (VAPI_EVENT_OF(m_owner))(m_owner, 0x38B, (dword)m_edit, (dword)-1, "s", len, cursor.string->text);
 
         Layout();
         return 0;
@@ -221,8 +219,7 @@ dword WS_SPIN::ProcessMessage(MESSAGE * message)
                 m_value = (m_flags & 0x4000) ? m_min : m_max;
         }
 
-        (VAPI_EVENT_OF(m_api))(m_api, 0x38D, m_FC, m_id, "ll",
-                              m_value, (dword)m_owner);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x38D, m_FC, m_id, "ll", m_value, (dword)m_owner);
         break;
     }
 
@@ -241,5 +238,3 @@ dword WS_SPIN::f5(dword a, dword b, dword c)
 
     return 0;
 }
-
-

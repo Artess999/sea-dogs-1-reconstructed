@@ -13,8 +13,7 @@ int CAM_TWN_CONTROLS::Find(int type, int code)
     for (int i = 0; i < 0x60; ++i)
     {
         CAM_TWN_CONTROL_ENTRY * entry = &m_entries[i];
-        if (entry->unk_00 == (dword)type &&
-            (entry->unk_0C == (dword)code || entry->unk_10 == (dword)code))
+        if (entry->unk_00 == (dword)type && (entry->unk_0C == (dword)code || entry->unk_10 == (dword)code))
             return i;
     }
     return -1;

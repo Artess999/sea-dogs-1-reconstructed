@@ -28,8 +28,7 @@ int G04_CACHE::GetFrameCount(int index)
     return record->m_frames[record->m_animIndex]->m_count;
 }
 
-G04_TRACK * G04_CACHE::GetTrack(void ** outKeyBase, void ** outKeyBase2,
-                                int index, int subIndex)
+G04_TRACK * G04_CACHE::GetTrack(void ** outKeyBase, void ** outKeyBase2, int index, int subIndex)
 {
     if (index < 0 || index >= m_records[0].m_headerMax)
         return 0;
@@ -171,8 +170,7 @@ int __stdcall sub_410920(int modelHandle, int coreItemId)
     int idx = ViewAs<ENGINE_SERVER>(&g_server)->GetCoreIndex(modelHandle);
     if (idx < 0)
         return 0;
-    G04_TEXTURE_INSTANCE * inst =
-        ViewAs<G04_TEXTURE_INSTANCE>(g_server.m_layerPtrs[idx]->GetEntity(coreItemId));
+    G04_TEXTURE_INSTANCE * inst = ViewAs<G04_TEXTURE_INSTANCE>(g_server.m_layerPtrs[idx]->GetEntity(coreItemId));
     if (inst == 0)
         return 0;
 
@@ -182,17 +180,13 @@ int __stdcall sub_410920(int modelHandle, int coreItemId)
     float lz = ctx->m_lightDir[2];
     float radius = inst->m_radius;
 
-    if (ctx->m_corners[0][0] * lx + ctx->m_corners[0][1] * ly +
-        ctx->m_corners[0][2] * lz > radius)
+    if (ctx->m_corners[0][0] * lx + ctx->m_corners[0][1] * ly + ctx->m_corners[0][2] * lz > radius)
         return 0;
-    if (ctx->m_corners[1][0] * lx + ctx->m_corners[1][1] * ly +
-        ctx->m_corners[1][2] * lz > radius)
+    if (ctx->m_corners[1][0] * lx + ctx->m_corners[1][1] * ly + ctx->m_corners[1][2] * lz > radius)
         return 0;
-    if (ctx->m_corners[3][0] * lx + ctx->m_corners[3][1] * ly +
-        ctx->m_corners[3][2] * lz > radius)
+    if (ctx->m_corners[3][0] * lx + ctx->m_corners[3][1] * ly + ctx->m_corners[3][2] * lz > radius)
         return 0;
-    if (ctx->m_corners[2][0] * lx + ctx->m_corners[2][1] * ly +
-        ctx->m_corners[2][2] * lz > radius)
+    if (ctx->m_corners[2][0] * lx + ctx->m_corners[2][1] * ly + ctx->m_corners[2][2] * lz > radius)
         return 0;
     return 1;
 }
@@ -203,8 +197,7 @@ int G04_CACHE::DrawInstance(int modelHandle, int coreItemId)
     if (idx < 0)
         return 0;
 
-    G04_TEXTURE_INSTANCE * inst =
-        ViewAs<G04_TEXTURE_INSTANCE>(g_server.m_layerPtrs[idx]->GetEntity(coreItemId));
+    G04_TEXTURE_INSTANCE * inst = ViewAs<G04_TEXTURE_INSTANCE>(g_server.m_layerPtrs[idx]->GetEntity(coreItemId));
     int recordIndex = inst->m_recordIndex;
     if (recordIndex == -1)
         return 0;
@@ -224,8 +217,7 @@ int G04_CACHE::DrawInstance(int modelHandle, int coreItemId)
     if ((flags & 2) == 0)
     {
         if ((flags & 0x40) != 0)
-            ViewAs<ENGINE_G12_RENDERER>(lpContext)->DrawMesh(
-                reinterpret_cast<ENGINE_G12_MESH *>(recordIndex));
+            ViewAs<ENGINE_G12_RENDERER>(lpContext)->DrawMesh(reinterpret_cast<ENGINE_G12_MESH *>(recordIndex));
         return 1;
     }
 
@@ -245,8 +237,7 @@ int G04_CACHE::DrawInstance(int modelHandle, int coreItemId)
             if (frame >= 0 && frame < frameCount)
                 record->m_animIndex = frame;
             if (frame != oldFrame)
-                ViewAddress<ENGINE_LIGHT_CACHE>(g_77DD20)->RealizeNode(
-                    ViewAs<G10_LAYER_NODE>(inst), 0, modelHandle);
+                ViewAddress<ENGINE_LIGHT_CACHE>(g_77DD20)->RealizeNode(ViewAs<G10_LAYER_NODE>(inst), 0, modelHandle);
         }
         G04_ANIM_SET * set = record->m_frames[record->m_animIndex];
         drawCount = set->m_count;
@@ -274,8 +265,7 @@ int G04_CACHE::DrawInstanceSimple(G04_TEXTURE_INSTANCE * instance)
     if ((flags & 2) == 0)
     {
         if ((flags & 0x40) != 0)
-            ViewAs<ENGINE_G12_RENDERER>(lpContext)->DrawMesh(
-                reinterpret_cast<ENGINE_G12_MESH *>(recordIndex));
+            ViewAs<ENGINE_G12_RENDERER>(lpContext)->DrawMesh(reinterpret_cast<ENGINE_G12_MESH *>(recordIndex));
         return 1;
     }
 
@@ -302,8 +292,7 @@ float G04_CACHE::GetInstanceDistance(int modelHandle, int coreItemId)
     int idx = ViewAs<ENGINE_SERVER>(&g_server)->GetCoreIndex(modelHandle);
     if (idx < 0)
         return 0.0f;
-    G04_TEXTURE_INSTANCE * inst =
-        ViewAs<G04_TEXTURE_INSTANCE>(g_server.m_layerPtrs[idx]->GetEntity(coreItemId));
+    G04_TEXTURE_INSTANCE * inst = ViewAs<G04_TEXTURE_INSTANCE>(g_server.m_layerPtrs[idx]->GetEntity(coreItemId));
     float radius = inst->m_radius;
     if (radius < 15.0f)
         radius = 15.0f;

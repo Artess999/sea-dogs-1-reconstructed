@@ -68,11 +68,8 @@ extern char g_october[8];
 extern char g_november[9];
 extern char g_december[9];
 
-char * g_months[12] =
-{
-    g_january, g_february, g_march, g_april, g_may, g_june,
-    g_july, g_august, g_september, g_october, g_november, g_december
-};
+char * g_months[12] = { g_january, g_february, g_march,     g_april,   g_may,      g_june,
+                        g_july,    g_august,   g_september, g_october, g_november, g_december };
 
 char g_january[8] = "January";
 char g_february[9] = "February";
@@ -96,10 +93,7 @@ extern char g_idfGoods[26];
 extern char g_idfItems[26];
 extern char g_idfNations[28];
 
-char * g_idfPaths[5] =
-{
-    g_idfShips, g_idfShipNames, g_idfGoods, g_idfItems, g_idfNations
-};
+char * g_idfPaths[5] = { g_idfShips, g_idfShipNames, g_idfGoods, g_idfItems, g_idfNations };
 
 char g_idfShips[26] = "resource\\worlds\\ships.idf";
 char g_idfShipNames[31] = "resource\\worlds\\ship_names.idf";
@@ -197,4 +191,3 @@ dword g_battleTime;
 byte g_padEE78[4];
 char g_err1[4];
 char g_err2[16];
-

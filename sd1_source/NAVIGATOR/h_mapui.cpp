@@ -69,8 +69,7 @@ void NAVIGATOR::UpdateCompass()
         m_service2->s12(tri, m_map.m_whiteTexture);
         v6 = v27;
         v5 += 255;
-    }
-    while (v5 < 7650);
+    } while (v5 < 7650);
 
     float v9 = m_ui.m_compassAngle + 0.10471976f;
     if (v9 >= 6.283185307179586)
@@ -112,12 +111,14 @@ void NAVIGATOR::UpdateCompass()
                     if (v22 >= 6.283185307179586)
                         v22 -= (double)(int)(2 * (__int64)(v22 * 0.15915494309189535)) * 3.141592653589793;
                     if (v22 < 0.0f)
-                        v22 = v22 + (double)(int)(-2 * (__int64)(v22 * 0.15915494309189535)) * 3.141592653589793 + 6.283185307179586;
+                        v22 = v22 + (double)(int)(-2 * (__int64)(v22 * 0.15915494309189535)) * 3.141592653589793 +
+                              6.283185307179586;
                     float v23 = v22 - v29 + 1.5707963267948966;
                     if (v23 >= 6.283185307179586)
                         v23 -= (double)(int)(2 * (__int64)(v23 * 0.15915494309189535)) * 3.141592653589793;
                     if (v23 < 0.0f)
-                        v23 = v23 + (double)(int)(-2 * (__int64)(v23 * 0.15915494309189535)) * 3.141592653589793 + 6.283185307179586;
+                        v23 = v23 + (double)(int)(-2 * (__int64)(v23 * 0.15915494309189535)) * 3.141592653589793 +
+                              6.283185307179586;
                     if (fabs(v23 - (double)m_ui.m_compassAngle) < 0.05000000074505806 &&
                         m_map.m_targets[v13].m_70 < 0.2f)
                     {
@@ -126,8 +127,7 @@ void NAVIGATOR::UpdateCompass()
                     }
                 }
                 ++v13;
-            }
-            while (v13 < m_map.m_targetCount);
+            } while (v13 < m_map.m_targetCount);
         }
     }
     m_service2->s27(27, 0);
@@ -184,9 +184,8 @@ int NAVIGATOR::LoadMap()
 
     if (!_strcmpi(m_world.m_mapName, String2))
     {
-        HANDLE file = CreateFileA(m_world.m_mapPath, GENERIC_READ,
-                                  FILE_SHARE_READ, 0, OPEN_EXISTING,
-                                  FILE_ATTRIBUTE_NORMAL, 0);
+        HANDLE file =
+            CreateFileA(m_world.m_mapPath, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
         if (file != INVALID_HANDLE_VALUE)
         {
             ReadFile(file, &m_world.m_mapGrid[0][0], sizeof(m_world.m_mapGrid), &bytesRead, 0);
@@ -195,8 +194,7 @@ int NAVIGATOR::LoadMap()
         else
         {
             memset(&m_world.m_mapGrid[0][0], 0, sizeof(m_world.m_mapGrid));
-            HANDLE out = CreateFileA(m_world.m_mapPath, GENERIC_WRITE,
-                                     FILE_SHARE_READ, 0, CREATE_ALWAYS,
+            HANDLE out = CreateFileA(m_world.m_mapPath, GENERIC_WRITE, FILE_SHARE_READ, 0, CREATE_ALWAYS,
                                      FILE_ATTRIBUTE_NORMAL, 0);
             if (out != INVALID_HANDLE_VALUE)
             {
@@ -213,9 +211,8 @@ int NAVIGATOR::LoadMap()
 
         float v9 = e->m_widthRadius > e->m_radius ? e->m_widthRadius : e->m_radius;
         m_world.m_worldScale = (v9 + v9) * 0.0041666669f;
-        HANDLE file = CreateFileA(m_world.m_mapPath, GENERIC_READ,
-                                  FILE_SHARE_READ, 0, OPEN_EXISTING,
-                                  FILE_ATTRIBUTE_NORMAL, 0);
+        HANDLE file =
+            CreateFileA(m_world.m_mapPath, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
         if (file != INVALID_HANDLE_VALUE)
         {
             ReadFile(file, &m_world.m_mapGrid[0][0], sizeof(m_world.m_mapGrid), &bytesRead, 0);
@@ -259,8 +256,7 @@ int NAVIGATOR::LoadMap()
                     }
                 }
             }
-            HANDLE out = CreateFileA(m_world.m_mapPath, GENERIC_WRITE,
-                                     FILE_SHARE_READ, 0, CREATE_ALWAYS,
+            HANDLE out = CreateFileA(m_world.m_mapPath, GENERIC_WRITE, FILE_SHARE_READ, 0, CREATE_ALWAYS,
                                      FILE_ATTRIBUTE_NORMAL, 0);
             if (out != INVALID_HANDLE_VALUE)
             {
@@ -280,26 +276,24 @@ int NAVIGATOR::BuildMapData()
     strcat(m_world.m_mapPath, m_world.m_mapName);
     strcat(m_world.m_mapPath, g_str_10015A3C);
 
-    HANDLE exist = CreateFileA(m_world.m_mapPath, GENERIC_READ,
-                               FILE_SHARE_READ, 0, OPEN_EXISTING,
-                               FILE_ATTRIBUTE_NORMAL, 0);
+    HANDLE exist =
+        CreateFileA(m_world.m_mapPath, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
     if (exist != INVALID_HANDLE_VALUE)
     {
         CloseHandle(exist);
         return 1;
     }
-    HANDLE file = CreateFileA(m_world.m_mapPath, GENERIC_WRITE,
-                              FILE_SHARE_READ, 0, CREATE_ALWAYS,
-                              FILE_ATTRIBUTE_NORMAL, 0);
+    HANDLE file =
+        CreateFileA(m_world.m_mapPath, GENERIC_WRITE, FILE_SHARE_READ, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
     if (file == INVALID_HANDLE_VALUE)
         return 0;
 
     struct MAP_FILE_HEADER
     {
-        int   size;
-        int   width;
-        int   height;
-        int   levels;
+        int size;
+        int width;
+        int height;
+        int levels;
         float scale;
     } hdr;
     hdr.width = 256;
@@ -358,8 +352,7 @@ int NAVIGATOR::BuildMapData()
                 unsigned short pixel = tex[idx];
                 int c = m_world.m_mapGrid[255 - row][x];
                 int v = (c * (pixel & 0x1F) / 31) |
-                        (32 * (((c * (pixel >> 11) / 31) << 6) |
-                               (c * ((pixel >> 5) & 0x3F) / 31)));
+                        (32 * (((c * (pixel >> 11) / 31) << 6) | (c * ((pixel >> 5) & 0x3F) / 31)));
                 if (!v)
                     v = 8;
                 if (row <= 3 || row >= 253 || x <= 2 || x >= 253)
@@ -399,10 +392,11 @@ int NAVIGATOR::BuildMapData()
                         unsigned short b = top[1];
                         unsigned short c = bot[0];
                         unsigned short d = bot[1];
-                        *out = (unsigned short)(
-                            ((((a & 0x7E0) + (b & 0x7E0) + (c & 0x7E0) + (d & 0x7E0)) >> 2) & 0x7E0) +
-                            ((((a & 0xF800) + (b & 0xF800) + (c & 0xF800) + (d & 0xF800)) >> 2) & 0xF800) +
-                            ((((a & 0x1F) + (b & 0x1F) + (c & 0x1F) + (d & 0x1F)) >> 2) & 0x1F));
+                        *out =
+                            (unsigned short)(((((a & 0x7E0) + (b & 0x7E0) + (c & 0x7E0) + (d & 0x7E0)) >> 2) & 0x7E0) +
+                                             ((((a & 0xF800) + (b & 0xF800) + (c & 0xF800) + (d & 0xF800)) >> 2) &
+                                              0xF800) +
+                                             ((((a & 0x1F) + (b & 0x1F) + (c & 0x1F) + (d & 0x1F)) >> 2) & 0x1F));
                         top += 2;
                         bot += 2;
                         ++out;
@@ -447,14 +441,12 @@ void NAVIGATOR::SelectAmmo(char * name)
     if (m_map.m_selectedAmmo != index && m_ui.m_ammoCounts[index] > 0)
     {
         m_map.m_selectedAmmo = index;
-        m_api->v46(2028, (dword)m_ui.m_selectedAmmoType, 0,
-                   aS_7, (dword)strlen(name) + 1, name);
+        m_api->v46(2028, (dword)m_ui.m_selectedAmmoType, 0, aS_7, (dword)strlen(name) + 1, name);
         strcpy(m_ui.m_currentShip->m_name, aCannonballs_0[m_map.m_selectedAmmo]);
         NAVIGATOR_IDF idf;
         idf.Open(aResourceWorlds_10);
         int rec = idf.FindRecord(String1, name);
-        flt_10015094 = (float)strtod(
-            idf.GetField(rec, aFirerangeModif), 0);
+        flt_10015094 = (float)strtod(idf.GetField(rec, aFirerangeModif), 0);
         idf.Close();
     }
 }
@@ -465,9 +457,8 @@ int NAVIGATOR::InitMapTexture(char *)
     strcat(m_world.m_mapPath, m_world.m_mapName);
     strcat(m_world.m_mapPath, ".dlt");
 
-    HANDLE file = CreateFileA(m_world.m_mapPath, GENERIC_READ,
-                              FILE_SHARE_READ, 0, OPEN_EXISTING,
-                              FILE_ATTRIBUTE_NORMAL, 0);
+    HANDLE file =
+        CreateFileA(m_world.m_mapPath, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
     if (file == INVALID_HANDLE_VALUE)
         return 0;
 
@@ -539,8 +530,7 @@ links_done:
         if (id == m_map.m_targets[found].id)
         {
             int last = count - 1;
-            memcpy(&m_map.m_targets[found], &m_map.m_targets[last],
-                   sizeof(NAV_TARGET_RECORD));
+            memcpy(&m_map.m_targets[found], &m_map.m_targets[last], sizeof(NAV_TARGET_RECORD));
             if (found == last)
                 m_map.m_targets[found].id = -1;
             --m_map.m_targetCount;
@@ -611,8 +601,7 @@ void NAVIGATOR::UpdateTargets(int delta)
                     }
                 }
                 ++idx;
-            }
-            while (idx < m_map.m_targetCount);
+            } while (idx < m_map.m_targetCount);
         }
     }
 
@@ -659,8 +648,7 @@ void NAVIGATOR::UpdateTargets(int delta)
                 }
             }
             ++i;
-        }
-        while (i < m_map.m_targetCount);
+        } while (i < m_map.m_targetCount);
     }
     return;
 }
@@ -818,8 +806,7 @@ int NAVIGATOR::DrawMap()
             double v24 = (double)m_map.m_compassCenterY;
             v63 = (float)(v65 * v67 * 4.0 + v24);
             v62 = (float)(v66 * v67 + v24);
-            BuildQuadRot(v60, v61, v62, v63, 0.0f, 1.0f, 1.0f, 0.0f, quad,
-                         (int)(v24 + 64.0 - 7.0));
+            BuildQuadRot(v60, v61, v62, v63, 0.0f, 1.0f, 1.0f, 0.0f, quad, (int)(v24 + 64.0 - 7.0));
             m_service2->s12(quad, (dword)g_babaBottomTexture);
             m_service2->s12(&quad[3], (dword)g_babaBottomTexture);
         }
@@ -883,8 +870,7 @@ int NAVIGATOR::DrawMap()
                             v37 = v68 + 3.141592653589793 - e->m_angle;
                         float v67c = (float)cos(v37);
                         float v57 = (float)sin(v37);
-                        BuildRotatedQuad(v29, v61t, v62t, v32, v64t2,
-                                         (float)v66t2, v67c, v57, quad);
+                        BuildRotatedQuad(v29, v61t, v62t, v32, v64t2, (float)v66t2, v67c, v57, quad);
                         NAV_ENTITY_OBJ * e2 = (NAV_ENTITY_OBJ *)m_api->v40((dword)t->id);
                         int color;
                         if (e2)
@@ -927,17 +913,22 @@ int NAVIGATOR::DrawMap()
             }
             ++idx;
             ++t;
-        }
-        while (idx < m_map.m_targetCount);
+        } while (idx < m_map.m_targetCount);
     }
 
     if (m_map.m_coordinator)
     {
         double v48 = m_map.m_coordinator->GetValue(1);
         float r[4];
-        r[0] = -1.0f; r[1] = 1.0f; r[2] = 1.0f; r[3] = -1.0f;
+        r[0] = -1.0f;
+        r[1] = 1.0f;
+        r[2] = 1.0f;
+        r[3] = -1.0f;
         float s[4];
-        s[0] = -1.0f; s[1] = -1.0f; s[2] = 1.0f; s[3] = 1.0f;
+        s[0] = -1.0f;
+        s[1] = -1.0f;
+        s[2] = 1.0f;
+        s[3] = 1.0f;
         double v49 = v68 - v48 + 3.141592653589793;
         double c49 = cos(v49);
         double s49 = sin(v49);
@@ -946,13 +937,10 @@ int NAVIGATOR::DrawMap()
             double v53 = r[k] * 0.0635;
             double v54 = s[k] * 0.0635;
             double y = v54 * c49 - v53 * s49;
-            m_map.m_compassVerts[k].x =
-                (float)((v54 * s49 + v53 * c49) * 800.0 + (double)m_map.m_compassCenterX);
-            m_map.m_compassVerts[k].y =
-                (float)(y * 800.0 + (double)m_map.m_compassCenterY);
+            m_map.m_compassVerts[k].x = (float)((v54 * s49 + v53 * c49) * 800.0 + (double)m_map.m_compassCenterX);
+            m_map.m_compassVerts[k].y = (float)(y * 800.0 + (double)m_map.m_compassCenterY);
         }
-        memcpy(&m_map.m_compassVerts[4], &m_map.m_compassVerts[0],
-               sizeof(D3D_TLVERTEX));
+        memcpy(&m_map.m_compassVerts[4], &m_map.m_compassVerts[0], sizeof(D3D_TLVERTEX));
         m_service2->s12(&m_map.m_compassVerts[0], (dword)m_map.m_windTexture);
         m_service2->s12(&m_map.m_compassVerts[2], (dword)m_map.m_windTexture);
     }
@@ -970,7 +958,7 @@ int NAVIGATOR::SendTargetEvent(NAV_EVENT_PACKET * data, int, int)
     struct NAV_EVENT_BUFFER
     {
         MESSAGE m_message;
-        dword   m_words[(0x800 - sizeof(MESSAGE)) / sizeof(dword)];
+        dword m_words[(0x800 - sizeof(MESSAGE)) / sizeof(dword)];
     };
     int id = (int)m_api->v42(aPlane_0, 0);
     if (id > 0)
@@ -984,8 +972,7 @@ int NAVIGATOR::SendTargetEvent(NAV_EVENT_PACKET * data, int, int)
             for (int i = 0; i < m_map.m_targetCount; ++i)
             {
                 NAV_TARGET_RECORD * t = &m_map.m_targets[i];
-                if (IsFriendlyTarget(t->id) && m_ui.m_showFriendlyNames &&
-                    t->id != m_map.m_currentId)
+                if (IsFriendlyTarget(t->id) && m_ui.m_showFriendlyNames && t->id != m_map.m_currentId)
                 {
                     NAV_ENTITY_OBJ * e = (NAV_ENTITY_OBJ *)m_api->v40((dword)id);
                     packet.m_message.head.source = (dword)t->id;
@@ -1080,8 +1067,7 @@ VEC3 * NAVIGATOR::FindNearbyPoint(VEC3 * out, int id, VEC3 * locate)
                     if (CheckTargets(id, &pos))
                         goto found;
                 }
-            }
-            while (--v14 >= 0);
+            } while (--v14 >= 0);
         }
         int v17 = 1;
         int v18 = 2 * v11 + 1;
@@ -1103,8 +1089,7 @@ VEC3 * NAVIGATOR::FindNearbyPoint(VEC3 * out, int id, VEC3 * locate)
                     if (CheckTargets(id, &pos))
                         goto found;
                 }
-            }
-            while (++v17 < v18);
+            } while (++v17 < v18);
         }
         v12 = v25;
         v23 = ++v11;
@@ -1140,7 +1125,8 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
         else
         {
             double dist = sqrt((double)worldEnt->m_widthRadius * worldEnt->m_widthRadius +
-                               (double)worldEnt->m_radius * worldEnt->m_radius) + 10.0;
+                               (double)worldEnt->m_radius * worldEnt->m_radius) +
+                          10.0;
             pos.x = (float)(cos((double)angleParam) * dist);
             v12 = (float)(sin((double)angleParam) * dist);
         }
@@ -1203,8 +1189,7 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
     {
         for (int t = 0; t < m_map.m_targetCount; ++t)
         {
-            if (m_map.m_targets[t].id != m_map.m_currentId &&
-                IsFriendlyTarget(m_map.m_targets[t].id))
+            if (m_map.m_targets[t].id != m_map.m_currentId && IsFriendlyTarget(m_map.m_targets[t].id))
                 ++friendlyCount;
         }
     }
@@ -1215,13 +1200,10 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
     {
         int v41 = ship->m_shipType;
         float tmp = -flt_1001508c - (float)(rand() % 6);
-        defaultAngleOffset = tmp -
-            (float)ship->GetSkill(0) * 0.25f -
-            (float)((13 - v41) / 4) -
-            (float)remaining * 0.33333334f;
+        defaultAngleOffset =
+            tmp - (float)ship->GetSkill(0) * 0.25f - (float)((13 - v41) / 4) - (float)remaining * 0.33333334f;
     }
-    float angleJitter = (((float)(rand() % 10) - 5.0f) * 0.1f + 0.1f) *
-                        3.141592653589793f;
+    float angleJitter = (((float)(rand() % 10) - 5.0f) * 0.1f + 0.1f) * 3.141592653589793f;
     if (fabs(angleJitter) < 0.1700000017881393f)
         angleJitter = (float)(rand() % 2 + 1) * 0.17f;
 
@@ -1305,8 +1287,7 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
             float v99 = v57 * cosBase;
             tx = v57 * sinBase + baseX;
             tz = v99 + baseZ;
-            if (m_ui.m_cameraActive || dword_10015148[0] == 1 ||
-                dword_10015148[0] != (int)ts->m_nation || isType7 ||
+            if (m_ui.m_cameraActive || dword_10015148[0] == 1 || dword_10015148[0] != (int)ts->m_nation || isType7 ||
                 m_ui.m_fantomCount <= 0)
             {
                 if (pendingId < 0)
@@ -1328,9 +1309,8 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
                 int v60 = rand() % 7;
                 m_map.m_selectedTargetId = targetId;
                 te->m_angle = (float)(v60 - 3) + angle100 + (float)NAV_PI;
-                NAV_EVENT_PACKET * v63 = (NAV_EVENT_PACKET *)m_api->v47(2007,
-                                        (dword)targetId, (dword)m_id,
-                                        aLl, 2, (dword)m_map.m_fortId);
+                NAV_EVENT_PACKET * v63 =
+                    (NAV_EVENT_PACKET *)m_api->v47(2007, (dword)targetId, (dword)m_id, aLl, 2, (dword)m_map.m_fortId);
                 SendTargetEvent(v63, 4, 0);
                 evArg = 0.0f;
                 --m_ui.m_fantomCount;
@@ -1363,8 +1343,7 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
         int v88 = listA[li];
         int v93 = listB[li];
         m_map.m_selectedTargetId = v88;
-        NAV_EVENT_PACKET * v76 = (NAV_EVENT_PACKET *)m_api->v47(2007, (dword)v88, (dword)m_id,
-                                            aLl_0, 2, (dword)v93);
+        NAV_EVENT_PACKET * v76 = (NAV_EVENT_PACKET *)m_api->v47(2007, (dword)v88, (dword)m_id, aLl_0, 2, (dword)v93);
         if (m_map.m_skyEvent.m_state != 9)
             SendTargetEvent(v76, 2, 0);
     }
@@ -1373,14 +1352,12 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
     {
         int id1 = m_ui.m_currentShip->m_entityId;
         if (id1 >= 0)
-            m_api->v46(1640, (dword)id1, 0, g_str_10015C00,
-                       m_map.m_skyEvent.m_name);
+            m_api->v46(1640, (dword)id1, 0, g_str_10015C00, m_map.m_skyEvent.m_name);
         for (int j = 0; j < 8; ++j)
         {
             NAVIGATOR_SHIP_DATA * p = ship->m_abordageShips[j];
             if (p && p->m_entityId >= 0)
-                m_api->v46(1640, p->m_entityId, 0, g_str_10015C04,
-                           m_map.m_skyEvent.m_name);
+                m_api->v46(1640, p->m_entityId, 0, g_str_10015C04, m_map.m_skyEvent.m_name);
         }
     }
 
@@ -1423,8 +1400,7 @@ int NAVIGATOR::CheckTargets(int a2, VEC3 * pos)
                     m_map.m_targets[v4].m_74 = 1.5f;
             }
             ++v4;
-        }
-        while (v4 < m_map.m_targetCount);
+        } while (v4 < m_map.m_targetCount);
     }
     int count = m_map.m_targetCount;
     float px = pos->x;

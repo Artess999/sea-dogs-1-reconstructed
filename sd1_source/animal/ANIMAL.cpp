@@ -173,8 +173,7 @@ dword ANIMAL::ProcessMessage(MESSAGE * message)
 
     if (head.type == 0x0E)
     {
-        ANIMAL_MESSAGE_0E * payload =
-            (ANIMAL_MESSAGE_0E *)&message->reserved;
+        ANIMAL_MESSAGE_0E * payload = (ANIMAL_MESSAGE_0E *)&message->reserved;
         m_pos.x = m_18C = payload->x;
         m_pos.z = m_190 = payload->z;
     }

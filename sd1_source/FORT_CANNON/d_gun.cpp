@@ -17,16 +17,14 @@ FORT_CANNON_GUN::~FORT_CANNON_GUN()
         m_service->v39((dword)m_handle);
 }
 
-void FORT_CANNON_GUN::Launch(float x, float y, float z,
-                             float vx, float vy, float vz)
+void FORT_CANNON_GUN::Launch(float x, float y, float z, float vx, float vy, float vz)
 {
     if (m_handle == -1)
     {
         m_handle = (long)m_service->v38();
         if (m_handle < 0)
             return;
-        RENDER_NODE * node =
-            (RENDER_NODE *)m_service->v40((dword)m_handle);
+        RENDER_NODE * node = (RENDER_NODE *)m_service->v40((dword)m_handle);
         node->kind = 2;
         m_velocity.x = vx * 0.001f;
         VEC3 color;

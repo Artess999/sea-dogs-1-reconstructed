@@ -31,21 +31,19 @@ void FORT::FindTarget(float v0, float v1, float v2, float v3, float v4)
     float bestX;
     float bestY;
     float bestZ;
-    FORT_POINT *points = 0;
-    void *other = 0;
+    FORT_POINT * points = 0;
+    void * other = 0;
 
     for (int gi = 0; gi < groups; ++gi)
     {
-        FORT_TARGET_GROUP *obj =
-            (FORT_TARGET_GROUP *)m_service2->v21(&points, &other,
-                                                  m_handle, gi);
+        FORT_TARGET_GROUP * obj = (FORT_TARGET_GROUP *)m_service2->v21(&points, &other, m_handle, gi);
         if (!obj || !points || !other)
             return;
 
         int count = obj->count;
         if (count > 0)
         {
-            FORT_POINT *p = points;
+            FORT_POINT * p = points;
             int left = count;
             do
             {
@@ -64,8 +62,7 @@ void FORT::FindTarget(float v0, float v1, float v2, float v3, float v4)
                 ++p;
                 ++total;
                 --left;
-            }
-            while (left);
+            } while (left);
         }
     }
 
@@ -77,10 +74,8 @@ void FORT::FindTarget(float v0, float v1, float v2, float v3, float v4)
     dword key;
     if (m_50)
     {
-        FORT_EVENT_DATA *data = (FORT_EVENT_DATA *)
-            ((VAPI *)m_api->v60(-1))->v46(0xBC5, 0, (dword)-1, 0);
-        key = ((data->unk_F0 + 31 * data->unk_F4 +
-                365 * data->unk_F8) % 0xFFFE) + 1;
+        FORT_EVENT_DATA * data = (FORT_EVENT_DATA *)((VAPI *)m_api->v60(-1))->v46(0xBC5, 0, (dword)-1, 0);
+        key = ((data->unk_F0 + 31 * data->unk_F4 + 365 * data->unk_F8) % 0xFFFE) + 1;
     }
     else
     {
@@ -92,8 +87,7 @@ void FORT::FindTarget(float v0, float v1, float v2, float v3, float v4)
 
     if (m_168 != -1)
     {
-        m_api->v46(0x0E, (dword)m_168, m_id, g_lLFffFf, 300, 0x0F0700,
-                   v0, v1, v2, v3, v4);
+        m_api->v46(0x0E, (dword)m_168, m_id, g_lLFffFf, 300, 0x0F0700, v0, v1, v2, v3, v4);
     }
 
     ReleaseTargets(slot);
@@ -102,14 +96,10 @@ void FORT::FindTarget(float v0, float v1, float v2, float v3, float v4)
     {
         if (m_records[slot].id >= 0)
         {
-            FORT_EVENT_DATA *data = (FORT_EVENT_DATA *)
-                ((VAPI *)m_api->v60(-1))->v46(0xBC5, 0, (dword)-1, 0);
-            dword key2 = ((data->unk_F0 + 31 * data->unk_F4 +
-                           365 * data->unk_F8) % 0xFFFE) + 1;
+            FORT_EVENT_DATA * data = (FORT_EVENT_DATA *)((VAPI *)m_api->v60(-1))->v46(0xBC5, 0, (dword)-1, 0);
+            dword key2 = ((data->unk_F0 + 31 * data->unk_F4 + 365 * data->unk_F8) % 0xFFFE) + 1;
             if (m_records[slot].key == key2)
-                m_50->targets[slot] =
-                    (m_records[slot].key << 16) |
-                    ((dword)m_records[slot].id & 0xFFFF);
+                m_50->targets[slot] = (m_records[slot].key << 16) | ((dword)m_records[slot].id & 0xFFFF);
             else
                 m_50->targets[slot] = 0;
         }
@@ -134,10 +124,8 @@ char FORT::UpdateTarget(dword value, int index)
     }
     else
     {
-        FORT_EVENT_DATA *data = (FORT_EVENT_DATA *)
-            ((VAPI *)m_api->v60(-1))->v46(0xBC5, 0, (dword)-1, 0);
-        key = (int)(((data->unk_F0 + 31 * data->unk_F4 +
-                      365 * data->unk_F8) % 0xFFFE) + 1);
+        FORT_EVENT_DATA * data = (FORT_EVENT_DATA *)((VAPI *)m_api->v60(-1))->v46(0xBC5, 0, (dword)-1, 0);
+        key = (int)(((data->unk_F0 + 31 * data->unk_F4 + 365 * data->unk_F8) % 0xFFFE) + 1);
     }
 
     dword hi = value >> 16;
@@ -145,13 +133,11 @@ char FORT::UpdateTarget(dword value, int index)
     {
         int groups = (int)m_service2->v20(m_handle);
         int total = 0;
-        FORT_POINT *points = 0;
-        void *other = 0;
+        FORT_POINT * points = 0;
+        void * other = 0;
         for (int gi = 0; gi < groups; ++gi)
         {
-            FORT_TARGET_GROUP *obj =
-                (FORT_TARGET_GROUP *)m_service2->v21(&points, &other,
-                                                       m_handle, gi);
+            FORT_TARGET_GROUP * obj = (FORT_TARGET_GROUP *)m_service2->v21(&points, &other, m_handle, gi);
             if (!obj || !points || !other)
                 return 0;
 
@@ -165,15 +151,13 @@ char FORT::UpdateTarget(dword value, int index)
                     {
                         m_records[index].key = hi;
                         m_records[index].id = (int)(value & 0xFFFF);
-                        CollectTargets(index, points[pi].x,
-                                       points[pi].y, points[pi].z);
+                        CollectTargets(index, points[pi].x, points[pi].y, points[pi].z);
                         ReleaseTargets(index);
                         return 1;
                     }
                     ++pi;
                     ++total;
-                }
-                while (pi < count);
+                } while (pi < count);
             }
         }
     }
@@ -184,8 +168,8 @@ char FORT::UpdateTarget(dword value, int index)
 void FORT::CollectTargets(int index, float x, float y, float z)
 {
     int groups = (int)m_service2->v20(m_handle);
-    FORT_POINT *points = 0;
-    void *other = 0;
+    FORT_POINT * points = 0;
+    void * other = 0;
     m_records[index].count = 0;
 
     float dists[128];
@@ -195,9 +179,7 @@ void FORT::CollectTargets(int index, float x, float y, float z)
 
     for (int gi = 0; gi < groups; ++gi)
     {
-        FORT_TARGET_GROUP *obj =
-            (FORT_TARGET_GROUP *)m_service2->v21(&points, &other,
-                                                  m_handle, gi);
+        FORT_TARGET_GROUP * obj = (FORT_TARGET_GROUP *)m_service2->v21(&points, &other, m_handle, gi);
         if (!obj || !points || !other)
             return;
 
@@ -205,7 +187,7 @@ void FORT::CollectTargets(int index, float x, float y, float z)
         int pi = 0;
         if (count > 0)
         {
-            FORT_POINT *p = points;
+            FORT_POINT * p = points;
             do
             {
                 float dx = p->x - x;
@@ -239,8 +221,7 @@ void FORT::CollectTargets(int index, float x, float y, float z)
                 }
                 ++pi;
                 ++p;
-            }
-            while (pi < count);
+            } while (pi < count);
         }
     }
 }
@@ -253,17 +234,15 @@ void FORT::ReleaseTargets(int index)
         return;
 
     int prevGroup = -1;
-    FORT_POINT *points = 0;
-    void *other = 0;
-    FORT_HIT *hit = &m_records[index].hits[0];
+    FORT_POINT * points = 0;
+    void * other = 0;
+    FORT_HIT * hit = &m_records[index].hits[0];
     int i = 0;
     do
     {
         if (hit->group != prevGroup)
         {
-            FORT_TARGET_GROUP *obj =
-                (FORT_TARGET_GROUP *)m_service2->v21(&points, &other,
-                                                      m_handle, hit->group);
+            FORT_TARGET_GROUP * obj = (FORT_TARGET_GROUP *)m_service2->v21(&points, &other, m_handle, hit->group);
             prevGroup = hit->group;
             if (!obj || !points || !other)
                 break;
@@ -274,6 +253,5 @@ void FORT::ReleaseTargets(int index)
         points[point].unk_18 = 0;
         ++hit;
         ++i;
-    }
-    while (i < m_records[index].count);
+    } while (i < m_records[index].count);
 }

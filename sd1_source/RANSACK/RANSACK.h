@@ -20,26 +20,16 @@
 // Engine interfaces used by RANSACK.
 // ---------------------------------------------------------------------------
 
-
-
-
-
-
 // The command/event dispatcher interface (main API v60(-1)): its table has
 // the cdecl event entry at +0xB8.
-
-
-
-
-
 
 // RANSACK game/player/ship objects accessed by the screens.  Only fields the
 // module touches are named; the rest is typed padding.
 struct RANSACK_VECTOR
 {
-    int x;              // +0x00
-    int y;              // +0x04
-    int z;              // +0x08
+    int x; // +0x00
+    int y; // +0x04
+    int z; // +0x08
 };
 
 // ---------------------------------------------------------------------------
@@ -62,19 +52,19 @@ struct RANSACK_UI_MANAGER
 {
     RANSACK_UI_MANAGER();
     ~RANSACK_UI_MANAGER();
-    void UiAdd(void * widget);        // 0x1000EBF0
-    int  UiRemove(void * widget);     // 0x1000EC70
-    int  UiUpdate();                  // 0x1000ECF0
-    int  UiMouseMove(int a2);         // 0x1000EDD0
-    int  UiNotify(int a2);            // 0x1000EEA0
-    void UiBringToFront(int index);   // 0x1000EEE0
-    int  UiDispatch(int event, int a3, int a4); // 0x1000EF50
+    void UiAdd(void * widget);                 // 0x1000EBF0
+    int UiRemove(void * widget);               // 0x1000EC70
+    int UiUpdate();                            // 0x1000ECF0
+    int UiMouseMove(int a2);                   // 0x1000EDD0
+    int UiNotify(int a2);                      // 0x1000EEA0
+    void UiBringToFront(int index);            // 0x1000EEE0
+    int UiDispatch(int event, int a3, int a4); // 0x1000EF50
 
-    void * widgets[16];   // +0x00 .. +0x3F
-    dword field_40;       // +0x40
-    int   count;          // +0x44
-    int   active;         // +0x48
-    int   pressed;        // +0x4C
+    void * widgets[16]; // +0x00 .. +0x3F
+    dword field_40;     // +0x40
+    int count;          // +0x44
+    int active;         // +0x48
+    int pressed;        // +0x4C
 };
 extern RANSACK_UI_MANAGER unk_1001A840;
 

@@ -11,7 +11,7 @@ ALPHABLENDER_BASE::ALPHABLENDER_BASE()
     m_handle = -1;
 }
 
-dword ALPHABLENDER_BASE::Init(void *api)
+dword ALPHABLENDER_BASE::Init(void * api)
 {
     (void)api;
     m_flags = 0x10;
@@ -24,14 +24,13 @@ dword ALPHABLENDER_BASE::Realize(dword delta)
     return 0;
 }
 
-dword ALPHABLENDER_BASE::ProcessMessage(MESSAGE *message)
+dword ALPHABLENDER_BASE::ProcessMessage(MESSAGE * message)
 {
     (void)message;
     return 0;
 }
 
-dword ALPHABLENDER_BASE::Set6(float v0, float v1, float v2, float v3,
-                              float v4, float v5)
+dword ALPHABLENDER_BASE::Set6(float v0, float v1, float v2, float v3, float v4, float v5)
 {
     m_value[0] = v0;
     m_value[1] = v1;

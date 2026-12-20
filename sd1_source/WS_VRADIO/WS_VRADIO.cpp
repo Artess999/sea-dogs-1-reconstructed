@@ -178,8 +178,7 @@ dword WS_VRADIO::f5(dword msg, dword wparam, dword lparam)
             Layout(m_current);
 
             if (m_handle)
-                (VAPI_EVENT_OF(m_handle))(m_handle, 0x38D, m_target, m_id, "ll",
-                                         m_current, m_api);
+                (VAPI_EVENT_OF(m_handle))(m_handle, 0x38D, m_target, m_id, "ll", m_current, m_api);
         }
         return 0;
     }
@@ -210,8 +209,7 @@ dword WS_VRADIO::ProcessMessage(MESSAGE * message)
 
     case 0x38E:
         if (m_handle)
-            (VAPI_EVENT_OF(m_handle))(m_handle, 0x38D, m_target, m_id, "ll",
-                                     m_current, m_api);
+            (VAPI_EVENT_OF(m_handle))(m_handle, 0x38D, m_target, m_id, "ll", m_current, m_api);
         return (dword)m_current;
 
     case 0x38A:
@@ -251,8 +249,7 @@ dword WS_VRADIO::ProcessMessage(MESSAGE * message)
         memset(text, 0, sizeof(text));
         memcpy(text, cursor.text, len);
 
-        (VAPI_EVENT_OF(m_api))(m_api, 0x388, (dword)m_bg, m_id, "s",
-                              strlen(text) + 1, text);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x388, (dword)m_bg, m_id, "s", strlen(text) + 1, text);
         return 0;
     }
 
@@ -293,8 +290,7 @@ dword WS_VRADIO::ProcessMessage(MESSAGE * message)
             if (m_flags & 4)
                 m_area.bottom = (float)(fontHeight + fontHeight) + m_area.bottom;
 
-            (VAPI_EVENT_OF(m_api))(m_api, 0x386, (dword)m_bg, m_id, "s", 0x10,
-                                  &m_area);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x386, (dword)m_bg, m_id, "s", 0x10, &m_area);
         }
 
         if (m_flags & 0x100)
@@ -306,8 +302,7 @@ dword WS_VRADIO::ProcessMessage(MESSAGE * message)
                 m_lastWidth = (float)width;
                 m_area.right = (float)width + m_area.left + 20.0f;
 
-                (VAPI_EVENT_OF(m_api))(m_api, 0x386, (dword)m_bg, m_id, "s",
-                                      0x10, &m_area);
+                (VAPI_EVENT_OF(m_api))(m_api, 0x386, (dword)m_bg, m_id, "s", 0x10, &m_area);
 
                 for (long i = 0; i < m_count; ++i)
                 {

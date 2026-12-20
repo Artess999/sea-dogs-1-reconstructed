@@ -108,8 +108,7 @@ dword FAKEL::f4(dword a, dword b)
     m_174->v27(0x13, 0x0A);
     m_174->v27(0x14, 2);
     m_174->v27(0x0E, 0);
-    m_174->v11(pos.x, pos.y, pos.z, 0.2f, (dword)m_15C, 1.0f, 4, 4,
-               (dword)m_164);
+    m_174->v11(pos.x, pos.y, pos.z, 0.2f, (dword)m_15C, 1.0f, 4, 4, (dword)m_164);
     m_174->v27(0x0E, 1);
     m_174->v27(0x1B, 0);
     return 1;

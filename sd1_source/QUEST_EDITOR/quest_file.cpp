@@ -36,8 +36,7 @@ int QUEST_FILE::Create(char * filename)
     HANDLE hFile;
 
     wsprintfA(m_path, aSS_1, m_dir, filename);
-    hFile = CreateFileA(m_path, GENERIC_WRITE, FILE_SHARE_READ, NULL,
-                        CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+    hFile = CreateFileA(m_path, GENERIC_WRITE, FILE_SHARE_READ, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         return 0;
 
@@ -59,8 +58,7 @@ int QUEST_FILE::Open(char * filename)
 {
     strcpy(m_file, filename);
     wsprintfA(m_path, aSS_2, m_dir, m_file);
-    HANDLE hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL,
-                               OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    HANDLE hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         return 0;
 
@@ -92,8 +90,7 @@ int QUEST_FILE::SaveRecord(QUEST_RECORD * record)
         return 0;
 
     wsprintfA(m_path, aSS_3, m_dir, m_file);
-    hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL,
-                        OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         return 0;
 
@@ -105,8 +102,8 @@ int QUEST_FILE::SaveRecord(QUEST_RECORD * record)
     CloseHandle(hFile);
 
     wsprintfA(m_path, aSS_4, m_dir, m_file);
-    hFile = CreateFileA(m_path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ,
-                        NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    hFile = CreateFileA(m_path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ, NULL, OPEN_EXISTING,
+                        FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         return 0;
 
@@ -120,8 +117,7 @@ int QUEST_FILE::SaveRecord(QUEST_RECORD * record)
         return 0;
 
     wsprintfA(m_path, aSS_5, m_dir, m_file);
-    hFile = CreateFileA(m_path, GENERIC_WRITE, FILE_SHARE_READ, NULL,
-                        OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    hFile = CreateFileA(m_path, GENERIC_WRITE, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         return 0;
 
@@ -155,8 +151,7 @@ int QUEST_FILE::DeleteRecord(int index)
         return 0;
 
     wsprintfA(m_path, aSS_3, m_dir, m_file);
-    hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL,
-                        OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         return 0;
 
@@ -170,8 +165,7 @@ int QUEST_FILE::DeleteRecord(int index)
         return 0;
 
     wsprintfA(m_path, aSS_6, m_dir, m_file);
-    hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL,
-                        OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         return 0;
 
@@ -197,8 +191,7 @@ int QUEST_FILE::DeleteRecord(int index)
     DeleteFileA(m_path);
 
     wsprintfA(m_path, aSS_1, m_dir, m_file);
-    hFile = CreateFileA(m_path, GENERIC_WRITE, FILE_SHARE_READ, NULL,
-                        CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+    hFile = CreateFileA(m_path, GENERIC_WRITE, FILE_SHARE_READ, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
     {
         free(data);
@@ -235,8 +228,7 @@ int QUEST_FILE::DeleteRecord(int index)
         return 0;
 
     wsprintfA(m_path, aSS_5, m_dir, m_file);
-    hFile = CreateFileA(m_path, GENERIC_WRITE, FILE_SHARE_READ, NULL,
-                        OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    hFile = CreateFileA(m_path, GENERIC_WRITE, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         return 0;
 
@@ -270,8 +262,7 @@ int QUEST_FILE::ReplaceRecord(int index, QUEST_RECORD * newRecord)
         return 0;
 
     wsprintfA(m_path, aSS_3, m_dir, m_file);
-    hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL,
-                        OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         return 0;
 
@@ -285,8 +276,7 @@ int QUEST_FILE::ReplaceRecord(int index, QUEST_RECORD * newRecord)
         return 0;
 
     wsprintfA(m_path, aSS_7, m_dir, m_file);
-    hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL,
-                        OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         return 0;
 
@@ -312,8 +302,7 @@ int QUEST_FILE::ReplaceRecord(int index, QUEST_RECORD * newRecord)
     DeleteFileA(m_path);
 
     wsprintfA(m_path, aSS_1, m_dir, m_file);
-    hFile = CreateFileA(m_path, GENERIC_WRITE, FILE_SHARE_READ, NULL,
-                        CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+    hFile = CreateFileA(m_path, GENERIC_WRITE, FILE_SHARE_READ, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
     {
         free(data);
@@ -350,8 +339,7 @@ int QUEST_FILE::ReplaceRecord(int index, QUEST_RECORD * newRecord)
             if (i >= (int)header[1])
                 break;
             cursor = next + record.size;
-        }
-        while (1);
+        } while (1);
     }
     free(data);
 
@@ -359,8 +347,7 @@ int QUEST_FILE::ReplaceRecord(int index, QUEST_RECORD * newRecord)
         return 0;
 
     wsprintfA(m_path, aSS_5, m_dir, m_file);
-    hFile = CreateFileA(m_path, GENERIC_WRITE, FILE_SHARE_READ, NULL,
-                        OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    hFile = CreateFileA(m_path, GENERIC_WRITE, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         return 0;
 
@@ -391,8 +378,7 @@ int QUEST_FILE::LoadRecord(int index)
         return 0;
 
     wsprintfA(m_path, aSS_3, m_dir, m_file);
-    hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL,
-                        OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         return 0;
     if (!ReadFile(hFile, header, 12, &bytesReadHeader, NULL))
@@ -405,8 +391,7 @@ int QUEST_FILE::LoadRecord(int index)
         return 0;
 
     wsprintfA(m_path, aSS_8, m_dir, m_file);
-    hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL,
-                        OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         return 0;
 
@@ -469,8 +454,7 @@ int QUEST_FILE::ReadHeader()
     if (!Buffer)
         return 0;
     wsprintfA(m_path, aSS_3, m_dir, m_file);
-    HANDLE hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL,
-                               OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    HANDLE hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         return 0;
     if (!ReadFile(hFile, Buffer, 12, &bytesRead, NULL))
@@ -495,8 +479,7 @@ const char * QUEST_FILE::GetRecordName(int index)
     if (!Buffer)
         return 0;
     wsprintfA(m_path, aSS_3, m_dir, m_file);
-    HANDLE hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL,
-                               OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    HANDLE hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         return 0;
     if (!ReadFile(hFile, Buffer, 12, &bytesRead, NULL))

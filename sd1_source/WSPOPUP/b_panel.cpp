@@ -64,8 +64,7 @@ dword WSPOPUP_PANEL::Setup(long handle, RECT rc, SERVICE * owner)
     return 1;
 }
 
-dword WSPOPUP_PANEL::SetupTextured(long texture, RECT rcA, SERVICE * owner,
-                                   RECT rcB, RECT rcC)
+dword WSPOPUP_PANEL::SetupTextured(long texture, RECT rcA, SERVICE * owner, RECT rcB, RECT rcC)
 {
     if (!Setup(texture, rcA, owner))
         return 0;

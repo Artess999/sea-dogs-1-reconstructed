@@ -113,7 +113,7 @@ long API_BASE_CON::v20(long a, long b, long c)
 
 void API_BASE_CON::v21(dword a, dword b, dword c, float d)
 {
-    g_fontManager.DrawText((int)a, (float *)b, (const char *)c, reinterpret_cast<int&>(d));
+    g_fontManager.DrawText((int)a, (float *)b, (const char *)c, reinterpret_cast<int &>(d));
 }
 
 void API_BASE_CON::v22(dword a)
@@ -205,8 +205,7 @@ long API_BASE_CON::v36(long a, long b, long c, long d, long e, long f)
     if (m_nLayerIndex < 0)
         return -1;
     LAYER * layer = g_server.m_layerPtrs[m_nLayerIndex];
-    return (long)layer->CreateEntity((const char *)a, (const char *)b,
-                                     (int)d, (int)c, (int)e, (int)f);
+    return (long)layer->CreateEntity((const char *)a, (const char *)b, (int)d, (int)c, (int)e, (int)f);
 }
 
 dword API_BASE_CON::v37(dword a)
@@ -574,12 +573,18 @@ void * API_BASE_CON::v59(long a, long b)
     {
         switch (b)
         {
-        case 0: return ViewAs<ENGINE_SERVER>(&g_server)->GetCoreVisual((int)a);
-        case 1: return &g_server.m_api2;
-        case 2: return &g_server.m_api1;
-        case 3: return &g_server.m_api3;
-        case 4: return &g_server.m_api4;
-        default: return 0;
+        case 0:
+            return ViewAs<ENGINE_SERVER>(&g_server)->GetCoreVisual((int)a);
+        case 1:
+            return &g_server.m_api2;
+        case 2:
+            return &g_server.m_api1;
+        case 3:
+            return &g_server.m_api3;
+        case 4:
+            return &g_server.m_api4;
+        default:
+            return 0;
         }
     }
 

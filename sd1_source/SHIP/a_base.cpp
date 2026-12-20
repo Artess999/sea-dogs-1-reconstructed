@@ -51,8 +51,7 @@ dword SHIP_BASE::SetValue(dword index, float value)
 }
 
 // 0x100010b0: Set6
-dword SHIP_BASE::Set6(float v0, float v1, float v2, float v3, float v4,
-                      float v5)
+dword SHIP_BASE::Set6(float v0, float v1, float v2, float v3, float v4, float v5)
 {
     m_value[0] = v0;
     m_value[1] = v1;
@@ -74,8 +73,7 @@ int SHIP_CONTROLS::FindControl(dword key, dword code)
 {
     for (int i = 0; i < 96; ++i)
     {
-        if (m_records[i].m_key == key &&
-            (m_records[i].m_code1 == code || m_records[i].m_code2 == code))
+        if (m_records[i].m_key == key && (m_records[i].m_code1 == code || m_records[i].m_code2 == code))
             return i;
     }
     return -1;

@@ -102,7 +102,7 @@ union ZOMBI_PAYLOAD_CURSOR
 {
     dword * words;
     float * floats;
-    char *  bytes;
+    char * bytes;
 };
 
 dword ZOMBI::ProcessMessage(MESSAGE * message)
@@ -124,8 +124,7 @@ dword ZOMBI::ProcessMessage(MESSAGE * message)
             if (id != (int)m_id)
             {
                 ZOMBI_ENTITY_OBJ * obj = (ZOMBI_ENTITY_OBJ *)m_api->v40(id);
-                if (CalcDistance(m_value[0], m_value[2], obj->x, obj->z) <
-                    1.7f)
+                if (CalcDistance(m_value[0], m_value[2], obj->x, obj->z) < 1.7f)
                     m_api->v46(0x2396, id, 0, 0);
             }
             id = (int)m_api->v43();
@@ -179,15 +178,10 @@ dword ZOMBI::ProcessMessage(MESSAGE * message)
         char * fname = &m_path_23828[pos + 1];
 
         m_23878 = (dword)-1;
-        if (!_strcmpi(fname, "devka1.idf") ||
-            !_strcmpi(fname, "devka2.idf") ||
-            !_strcmpi(fname, "devka3.idf"))
+        if (!_strcmpi(fname, "devka1.idf") || !_strcmpi(fname, "devka2.idf") || !_strcmpi(fname, "devka3.idf"))
             m_23878 = 1;
-        if (!_strcmpi(fname, "citizen1.idf") ||
-            !_strcmpi(fname, "citizen2.idf") ||
-            !_strcmpi(fname, "citizen3.idf") ||
-            !_strcmpi(fname, "citizen4.idf") ||
-            !_strcmpi(fname, "doc.idf"))
+        if (!_strcmpi(fname, "citizen1.idf") || !_strcmpi(fname, "citizen2.idf") || !_strcmpi(fname, "citizen3.idf") ||
+            !_strcmpi(fname, "citizen4.idf") || !_strcmpi(fname, "doc.idf"))
             m_23878 = 0;
         if (!_strcmpi(fname, "chicken.idf"))
             m_23878 = 3;
@@ -200,9 +194,7 @@ dword ZOMBI::ProcessMessage(MESSAGE * message)
             m_22460 = m_api->v06(1, m_buf_22E60);
             m_model->m_16 = m_22460;
             m_model->m_flags = 0x813;
-            m_model->m_134 = (float)m_service2->v19(m_model->m_16,
-                                                    m_model->m_11C,
-                                                    m_model->m_110);
+            m_model->m_134 = (float)m_service2->v19(m_model->m_16, m_model->m_11C, m_model->m_110);
             m_model->m_128[0] = 0.0f;
             m_model->m_128[1] = 0.0f;
             m_model->m_128[2] = 0.0f;
@@ -223,8 +215,7 @@ dword ZOMBI::ProcessMessage(MESSAGE * message)
         m_sab2Count = 0;
         for (int n = 0; n < (int)count; ++n)
         {
-            ZOMBI_SEGMENT * seg = (ZOMBI_SEGMENT *)m_service2->v21(
-                &m_2248C, &m_22490, m_model->m_16, (dword)n);
+            ZOMBI_SEGMENT * seg = (ZOMBI_SEGMENT *)m_service2->v21(&m_2248C, &m_22490, m_model->m_16, (dword)n);
             memcpy(m_buf_22E60, seg->m_name, 4);
             m_22E1C = (dword)seg;
             m_buf_22E60[4] = 0;
@@ -278,8 +269,7 @@ dword ZOMBI::ProcessMessage(MESSAGE * message)
         m_frame = 0.0f;
         m_actionEnd = 0;
 
-        m_api->v46(0x0E, m_api->v35("shadow", 4, 0), m_id, "ll",
-                   m_modelId, m_22D24);
+        m_api->v46(0x0E, m_api->v35("shadow", 4, 0), m_id, "ll", m_modelId, m_22D24);
         m_22458 = 0;
         return 1;
     }

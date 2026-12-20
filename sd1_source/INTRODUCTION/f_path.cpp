@@ -100,7 +100,7 @@ const char * INTRO_PATH::ResolveIni(char * source)
             if (v4 && g_hashB)
             {
                 int len = (int)strlen(v4) + 1;
-                char *dst = keyName;
+                char * dst = keyName;
                 int remaining = len - 2;
                 if (len != 1)
                 {
@@ -110,8 +110,7 @@ const char * INTRO_PATH::ResolveIni(char * source)
                         if (*v2 == delim)
                             break;
                         *dst++ = *v2++;
-                    }
-                    while (remaining--);
+                    } while (remaining--);
                 }
                 *dst = 0;
                 if (remaining > 0)
@@ -122,12 +121,10 @@ const char * INTRO_PATH::ResolveIni(char * source)
                 v2 = 0;
             }
             returned[0] = 0;
-            GetPrivateProfileStringA(AppName, keyName, g_defaultStrings, returned,
-                                     0x400, m_ini);
+            GetPrivateProfileStringA(AppName, keyName, g_defaultStrings, returned, 0x400, m_ini);
             strcat(destination, returned);
             v4 = FindMarker(v2, g_hashC);
-        }
-        while (v4);
+        } while (v4);
         if (v2)
             strcat(destination, v2);
         result = (const char *)(strlen(destination) + 1);
@@ -167,8 +164,7 @@ const char * INTRO_PATH::ResolveAt(const char * app, char * source)
                         if (*v17 == delim)
                             break;
                         *dst++ = *v17++;
-                    }
-                    while (remaining--);
+                    } while (remaining--);
                 }
                 *dst = 0;
                 if (remaining > 0)
@@ -179,8 +175,7 @@ const char * INTRO_PATH::ResolveAt(const char * app, char * source)
                 v17 = 0;
             }
             v18 = v17;
-            GetPrivateProfileStringA(app, KeyName, &g_defaultStrings[4], ReturnedString,
-                                     0x400, m_ini);
+            GetPrivateProfileStringA(app, KeyName, &g_defaultStrings[4], ReturnedString, 0x400, m_ini);
             ResolveIni(ReturnedString);
             ResolveAt(app, ReturnedString);
             unsigned int v13 = 0;
@@ -202,8 +197,7 @@ const char * INTRO_PATH::ResolveAt(const char * app, char * source)
                     }
                     ++v14;
                     v20[v13] = 0;
-                }
-                while (v14 < strlen(ReturnedString) + 1);
+                } while (v14 < strlen(ReturnedString) + 1);
             }
             strcpy(ReturnedString, v20);
             strcat(Destination, ReturnedString);

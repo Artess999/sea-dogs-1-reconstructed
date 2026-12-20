@@ -4,8 +4,7 @@
 #include "DIALOG_TERMINAL.h"
 
 static char g_slash[2] = "\\";
-static char g_interfaceFormat[] =
-    "RESOURCE\\TEXTS\\%s\\INI\\interface.ini";
+static char g_interfaceFormat[] = "RESOURCE\\TEXTS\\%s\\INI\\interface.ini";
 static char g_hashA[4] = "#";
 static char g_hashB[4] = "#";
 static char g_appName[8] = "main";
@@ -74,8 +73,7 @@ fail:
     return 0;
 }
 
-static const char * __fastcall ExtractToken(const char * src, char * dst,
-                                            const char * delim)
+static const char * __fastcall ExtractToken(const char * src, char * dst, const char * delim)
 {
     if (!src || !dst || !delim)
         return 0;
@@ -91,8 +89,7 @@ static const char * __fastcall ExtractToken(const char * src, char * dst,
             if (*src == d)
                 break;
             *dst++ = *src++;
-        }
-        while (remaining--);
+        } while (remaining--);
     }
 
     *dst = 0;
@@ -141,12 +138,10 @@ const char * DT_PATH::ResolveIni(char * source)
             strncat(destination, p, marker - p - 1);
             p = ExtractToken(marker, keyName, g_hashB);
             returned[0] = 0;
-            GetPrivateProfileStringA(g_appName, keyName, g_default, returned,
-                                     0x400, m_ini);
+            GetPrivateProfileStringA(g_appName, keyName, g_default, returned, 0x400, m_ini);
             strcat(destination, returned);
             marker = FindMarker(p, g_hashC);
-        }
-        while (marker);
+        } while (marker);
         if (p)
             strcat(destination, p);
         result = (const char *)(strlen(destination) + 1);
@@ -183,8 +178,7 @@ const char * DT_PATH::ResolveAt(const char * app, char * source)
             strncat(Destination, v4, v6 - v4 - 1);
             v17 = ExtractToken(v6, KeyName, g_atB);
             v18 = v17;
-            GetPrivateProfileStringA(app, KeyName, &g_default[4], ReturnedString,
-                                     0x400, m_ini);
+            GetPrivateProfileStringA(app, KeyName, &g_default[4], ReturnedString, 0x400, m_ini);
             ResolveIni(ReturnedString);
             ResolveAt(app, ReturnedString);
             unsigned int v13 = 0;
@@ -206,8 +200,7 @@ const char * DT_PATH::ResolveAt(const char * app, char * source)
                     }
                     ++v14;
                     v20[v13] = 0;
-                }
-                while (v14 < strlen(ReturnedString) + 1);
+                } while (v14 < strlen(ReturnedString) + 1);
             }
             strcpy(ReturnedString, v20);
             strcat(Destination, ReturnedString);

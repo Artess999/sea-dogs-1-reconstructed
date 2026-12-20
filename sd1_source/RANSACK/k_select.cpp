@@ -11,8 +11,7 @@ int RansackTransfer::SelectItem(int index)
         RANSACK_TRANSFER_ITEM * item = &m_items[m_selectedIndex];
         RenderList();
         m_editDesc->SetText(m_items[m_selectedIndex].m_description);
-        sprintf(Buffer, m_typeFormats[item->m_type],
-                item->m_params[0], item->m_params[1], item->m_params[2],
+        sprintf(Buffer, m_typeFormats[item->m_type], item->m_params[0], item->m_params[1], item->m_params[2],
                 item->m_params[3], item->m_params[4]);
         result = m_editChars->SetText(Buffer);
         m_038 = 1;

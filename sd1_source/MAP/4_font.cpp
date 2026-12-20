@@ -7,12 +7,10 @@
 #include <string.h>
 #include "MAP.h"
 
-
-
 static dword g_blendSrcPitch = 0;
 static dword g_blendDstPitch = 0;
 static dword g_blendAverage = 0;
-static byte  g_blendShift = 0;
+static byte g_blendShift = 0;
 static dword g_blendMask = 0;
 static dword g_blendWidth = 0;
 static dword g_blendHeight = 0;
@@ -26,7 +24,7 @@ static dword g_blendP1 = 0;
 // ---------------------------------------------------------------------------
 MAP_FONT::MAP_FONT(VAPI * api, API2D *)
 {
-    RECT rc = {0, 0, 5, 5};
+    RECT rc = { 0, 0, 5, 5 };
     m_api = api;
     m_api2d = (API2D *)api->v59(api->v50(), 1);
     if (m_api && m_api2d)
@@ -71,12 +69,10 @@ int MAP_FONT::GetFont(char * faceName, int size)
     char pszFaceName[256];
     strcpy(pszFaceName, faceName);
 
-    MAP_GAME_INFO * info =
-        reinterpret_cast<MAP_GAME_INFO *>(m_api->v31());
+    MAP_GAME_INFO * info = reinterpret_cast<MAP_GAME_INFO *>(m_api->v31());
     if (info)
     {
-        sscanf(m_path->GetKey(info->name, faceName), aFDDS, &v22, &cWeight,
-               &v21, pszFaceName);
+        sscanf(m_path->GetKey(info->name, faceName), aFDDS, &v22, &cWeight, &v21, pszFaceName);
     }
 
     int height = (int)((double)size * (double)v17 * (double)v22);
@@ -86,15 +82,13 @@ int MAP_FONT::GetFont(char * faceName, int size)
     {
         for (; index < count; ++index)
         {
-            if (m_fonts[index].height == height &&
-                _strcmpi(faceName, m_fonts[index].faceName) == 0)
+            if (m_fonts[index].height == height && _strcmpi(faceName, m_fonts[index].faceName) == 0)
                 return index;
         }
     }
 
     MAP_FONT_ENTRY * entry = &m_fonts[index];
-    entry->font = CreateFontA(2 * height, 0, 0, 0, cWeight, 0, 0, 0,
-                              v21 != 0 ? 204 : 1, 2, 0, 1, 2, pszFaceName);
+    entry->font = CreateFontA(2 * height, 0, 0, 0, cWeight, 0, 0, 0, v21 != 0 ? 204 : 1, 2, 0, 1, 2, pszFaceName);
     entry->height = height;
     strcpy(entry->faceName, faceName);
     entry->bold = 0;
@@ -132,8 +126,7 @@ int MAP_FONT::GetFontId(const char * faceName, int size)
     return GetFont((char *)faceName, size);
 }
 
-int * MAP_FONT::MeasureFont(int fontId, const char * str,
-                               int * outWidth, int * outHeight)
+int * MAP_FONT::MeasureFont(int fontId, const char * str, int * outWidth, int * outHeight)
 {
     int width = 0;
     if (m_fonts[fontId].bold)
@@ -151,9 +144,7 @@ int * MAP_FONT::MeasureFont(int fontId, const char * str,
     return outHeight;
 }
 
-int * MAP_FONT::MeasureText(char * faceName, int size, int,
-                               const char * chars,
-                               int * outWidth, int * outHeight)
+int * MAP_FONT::MeasureText(char * faceName, int size, int, const char * chars, int * outWidth, int * outHeight)
 {
     int fontId = GetFont(faceName, size);
     int width = 0;
@@ -184,9 +175,8 @@ void MAP_FONT::BlendSurfaces(int a2, int a3)
         g_blendShift = 11;
         g_blendMask = 0x3F003F;
         if (m_hasAvg)
-            g_blendAverage = ((dword)m_avgB >> 3) +
-                8 * (((dword)m_avgG & 0x1FFFFFFC) +
-                     32 * ((dword)m_avgR & 0xFFFFF8));
+            g_blendAverage =
+                ((dword)m_avgB >> 3) + 8 * (((dword)m_avgG & 0x1FFFFFFC) + 32 * ((dword)m_avgR & 0xFFFFF8));
         else
             g_blendAverage = 0;
     }
@@ -195,9 +185,8 @@ void MAP_FONT::BlendSurfaces(int a2, int a3)
         g_blendShift = 10;
         g_blendMask = 0x1F001F;
         if (m_hasAvg)
-            g_blendAverage = ((dword)m_avgB >> 3) +
-                4 * (((dword)m_avgG & 0x3FFFFFF8) +
-                     32 * ((dword)m_avgR & 0x1FFFFF8));
+            g_blendAverage =
+                ((dword)m_avgB >> 3) + 4 * (((dword)m_avgG & 0x3FFFFFF8) + 32 * ((dword)m_avgR & 0x1FFFFF8));
         else
             g_blendAverage = 0;
     }
@@ -237,30 +226,23 @@ void MAP_FONT::BlendSurfaces(int a2, int a3)
                 g_blendP0 = v20;
                 g_blendP1 = v21;
 
-                unsigned int lo = (g_blendP0 & 0x1F001F) +
-                                  (g_blendP1 & 0x1F001F);
+                unsigned int lo = (g_blendP0 & 0x1F001F) + (g_blendP1 & 0x1F001F);
                 unsigned int ch = ((lo & 0xFF) + ((lo >> 16) & 0xFF)) >> 2;
-                unsigned int sh =
-                    ((g_blendP0 >> g_blendShift) & 0x1F001F) +
-                    ((g_blendP1 >> g_blendShift) & 0x1F001F);
+                unsigned int sh = ((g_blendP0 >> g_blendShift) & 0x1F001F) + ((g_blendP1 >> g_blendShift) & 0x1F001F);
                 unsigned int bl = ((sh & 0xFF) + ((sh >> 16) & 0xFF)) >> 2;
                 value = (bl << g_blendShift) | ch;
-                unsigned int gs =
-                    ((g_blendP0 >> 5) & g_blendMask) +
-                    ((g_blendP1 >> 5) & g_blendMask);
+                unsigned int gs = ((g_blendP0 >> 5) & g_blendMask) + ((g_blendP1 >> 5) & g_blendMask);
                 unsigned int gv = ((gs + (gs >> 16)) >> 2) & g_blendMask;
                 value |= gv << 5;
             }
             ++row;
             *drow++ = (WORD)value;
             ++g_blendCol;
-        }
-        while (g_blendWidth > g_blendCol);
+        } while (g_blendWidth > g_blendCol);
         dstRow += dstPitch;
         ++g_blendRow;
         srcRow += srcPitch * 2;
-    }
-    while (g_blendHeight > g_blendRow);
+    } while (g_blendHeight > g_blendRow);
 
     m_api2d->v09(a2, dst);
     m_api2d->v09(a3, src);
@@ -315,9 +297,8 @@ void MAP_FONT::ClipBlit(int surface, RECT * a3, RECT * a4)
 // ---------------------------------------------------------------------------
 // Text drawing (0x1000D840).
 // ---------------------------------------------------------------------------
-long __cdecl MapDrawText(MAP_FONT * font, char * face, int size,
-                             int surface, int x, int y, int flags, int flags2,
-                             COLORREF color, const char * fmt, ...)
+long __cdecl MapDrawText(MAP_FONT * font, char * face, int size, int surface, int x, int y, int flags, int flags2,
+                         COLORREF color, const char * fmt, ...)
 {
     LONG result;
     int fontId;
@@ -406,8 +387,7 @@ long __cdecl MapDrawText(MAP_FONT * font, char * face, int size,
                     SetBkMode(hdc, 1);
                     SetTextColor(hdc, color);
                     oldFont = SelectObject(hdc, font->m_fonts[fontId].font);
-                    DrawTextA(hdc, chText, strlen(chText), &v22,
-                              ((flags2 & 1) == 0 ? 1 : 0) | 4);
+                    DrawTextA(hdc, chText, strlen(chText), &v22, ((flags2 & 1) == 0 ? 1 : 0) | 4);
                     SelectObject(hdc, oldFont);
                     font->m_api2d->v12(v12, hdc);
                     v14 = v24;

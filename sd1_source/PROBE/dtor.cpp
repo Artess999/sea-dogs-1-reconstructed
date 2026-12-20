@@ -2,18 +2,29 @@
 
 class Base
 {
-public:
-    Base() {}
-    virtual ~Base() {}
-    virtual int Run() { return 0; }
+  public:
+    Base()
+    {
+    }
+    virtual ~Base()
+    {
+    }
+    virtual int Run()
+    {
+        return 0;
+    }
     char pad[0x480];
 };
 
 class Derived : public Base
 {
-public:
-    Derived() {}
-    virtual ~Derived() {}
+  public:
+    Derived()
+    {
+    }
+    virtual ~Derived()
+    {
+    }
     virtual int Run();
 };
 

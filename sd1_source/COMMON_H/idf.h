@@ -9,11 +9,11 @@ struct IDF_FIELD
 {
     union
     {
-        dword id;       // key at +0x00
-        dword unk_00;   // earlier module-local spelling
+        dword id;     // key at +0x00
+        dword unk_00; // earlier module-local spelling
     };
-    char name[0x40];    // +0x04 .. +0x43
-    char value[0x40];   // +0x44 .. +0x83
+    char name[0x40];  // +0x04 .. +0x43
+    char value[0x40]; // +0x44 .. +0x83
 };
 
 // Cached parsed record of an IDF file.

@@ -61,15 +61,14 @@ int WorldData::LoadShips()
         sscanf(GetField(m_shipCount, aHitpoint), aD_24, &r->hitPoint);
         sscanf(GetField(m_shipCount, aDraft), aDD_4, &r->draft[0], &r->draft[1]);
         sscanf(GetField(m_shipCount, aDamagemin), aD_25, &r->damageMin);
-        sscanf(GetField(m_shipCount, aCannonback), aDDD_9,
-               &r->cannonBack[0], &r->cannonBack[1], &r->cannonBack[2]);
+        sscanf(GetField(m_shipCount, aCannonback), aDDD_9, &r->cannonBack[0], &r->cannonBack[1], &r->cannonBack[2]);
         sscanf(GetField(m_shipCount, aCannonforward), aD_26, &r->cannonForward);
         sscanf(GetField(m_shipCount, aCannonstotal), aD_27, &r->cannonsTotal);
         sscanf(GetField(m_shipCount, aBuyprice), aD_28, &r->buyPrice);
         sscanf(GetField(m_shipCount, aSellprice), aD_29, &r->sellPrice);
         sscanf(GetField(m_shipCount, aWeaponType), aD_30, &r->weaponType);
-        sscanf(GetField(m_shipCount, aDeckcannons), aDDD_10,
-               &r->deckCannons[0], &r->deckCannons[1], &r->deckCannons[2]);
+        sscanf(GetField(m_shipCount, aDeckcannons), aDDD_10, &r->deckCannons[0], &r->deckCannons[1],
+               &r->deckCannons[2]);
         MapSetString(r->filename, m_idf.FindField(m_shipCount, aFilename));
         for (int i = 0; i < 3; ++i)
         {
@@ -103,9 +102,8 @@ int WorldData::LoadCannons()
         sscanf(GetField(m_cannonCount, aReloadtime), aD_32, &r->reloadTime);
         sscanf(GetField(m_cannonCount, aWeight), aD_33, &r->weight);
         sscanf(GetField(m_cannonCount, aPrice), aD_34, &r->price);
-        sscanf(GetField(m_cannonCount, aParams), aDDDDD_0,
-               &r->params[0], &r->params[1], &r->params[2],
-               &r->params[3], &r->params[4]);
+        sscanf(GetField(m_cannonCount, aParams), aDDDDD_0, &r->params[0], &r->params[1], &r->params[2], &r->params[3],
+               &r->params[4]);
         MapSetString(r->filename, m_idf.FindField(m_cannonCount, aFilename_1));
         ++m_cannonCount;
     }
@@ -233,8 +231,7 @@ int WorldData::LoadIslands()
         MapSetString(island->name, name);
         MapSetString(island->className, GetField(index, aClass_3));
         sscanf(GetField(index, aMapCell_0), aD_42, &island->mapCell);
-        sscanf(GetField(index, aType_2), aDDD_11,
-               &island->type[0], &island->type[1], &island->type[2]);
+        sscanf(GetField(index, aType_2), aDDD_11, &island->type[0], &island->type[1], &island->type[2]);
         MapSetString(island->tradeName, GetField(index, aTradeName));
         MapSetString(island->town, GetField(index, aTown_0));
         sscanf(GetField(index, aNation_0), aD_43, &island->nation);

@@ -29,8 +29,8 @@ ISoundApi::~ISoundApi()
 // ---------------------------------------------------------------------------
 LAYER::LAYER()
 {
-    m_entityCount = 0;       // 0x3D2C
-    m_handleCursor = 10;          // 0x3D34
+    m_entityCount = 0;   // 0x3D2C
+    m_handleCursor = 10; // 0x3D34
 
     for (int i = 0; i < 0x200; ++i)
         m_slots[i].m_used = 0;
@@ -210,8 +210,7 @@ long SERVER_HOOK_API::Hook(long a)
 // ---------------------------------------------------------------------------
 // Misc helpers in the G06 slice.
 // ---------------------------------------------------------------------------
-void __stdcall VectorConstruct(void * base, dword stride, int count,
-                               ENGINE_CTOR_FN ctor)
+void __stdcall VectorConstruct(void * base, dword stride, int count, ENGINE_CTOR_FN ctor)
 {
     if ((int)((dword)count - 1) < 0)
         return;
@@ -235,8 +234,7 @@ void __cdecl Engine_Trace(void *, const char *, ...)
 // ---------------------------------------------------------------------------
 // G01 calls this free wrapper; the reference body is API_BASE_CON::v46.
 // ---------------------------------------------------------------------------
-int __cdecl ApiBaseConSendMessage(API_BASE_CON * target, long message,
-                                  long destination, long source,
+int __cdecl ApiBaseConSendMessage(API_BASE_CON * target, long message, long destination, long source,
                                   const char * format)
 {
     return target->v46(message, destination, source, (char *)format);
@@ -247,7 +245,7 @@ int __cdecl ApiBaseConSendMessage(API_BASE_CON * target, long message,
 // ---------------------------------------------------------------------------
 dword g_controlFlags;
 dword g_activeEntityId;
-byte  g_global7C87F4;
+byte g_global7C87F4;
 float g_sensitivity;
 dword g_displaySizeA;
 dword g_displaySizeB;
@@ -256,11 +254,11 @@ dword g_displayOtherB;
 dword g_globalVars1[4];
 dword g_soundVarsA[3];
 dword g_soundVarsB[3];
-byte  g_global7C54B4;
-byte  g_global7C54C0;
-byte  g_global7C54CC;
-byte  g_global7C54D8;
-byte  g_global7C54F8;
+byte g_global7C54B4;
+byte g_global7C54C0;
+byte g_global7C54CC;
+byte g_global7C54D8;
+byte g_global7C54F8;
 ENGINE_MESSAGE_BUFFER g_defaultMessage;
-word  g_screenSaveBuffer[0x800];
+word g_screenSaveBuffer[0x800];
 float flt_4312A4 = -1.0f;

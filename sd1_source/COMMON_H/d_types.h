@@ -10,10 +10,10 @@ typedef unsigned char byte;
 // scales [0]/[4] by the screen width and [8]/[C] by its height.
 struct RECT_F
 {
-    float left;     // +0x00
-    float right;    // +0x04
-    float bottom;   // +0x08
-    float top;      // +0x0C
+    float left;   // +0x00
+    float right;  // +0x04
+    float bottom; // +0x08
+    float top;    // +0x0C
 
     void Floor();
     void Offset(float dx, float dy);
@@ -24,8 +24,8 @@ struct RECT_F
 // read its caption height at +0x1314.
 struct WIDGET_OBJECT
 {
-    byte  unk_0000[0x1314]; // +0x0000 .. +0x1313
-    long  fontHeight;       // +0x1314
+    byte unk_0000[0x1314]; // +0x0000 .. +0x1313
+    long fontHeight;       // +0x1314
 };
 
 #ifndef null

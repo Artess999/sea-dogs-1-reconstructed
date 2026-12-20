@@ -111,8 +111,7 @@ dword XWINDOWS::ProcessMessage(MESSAGE * message)
     }
 
     default:
-        if (m_count > 0 && (long)head.command >= 0 &&
-            (long)head.command < 0x100)
+        if (m_count > 0 && (long)head.command >= 0 && (long)head.command < 0x100)
         {
             int index = m_map[head.command];
 

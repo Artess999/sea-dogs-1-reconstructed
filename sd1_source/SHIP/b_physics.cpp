@@ -44,8 +44,7 @@ int SHIP::UpdateState(SHIP_STATE * state, CVECTOR * wind, float dtime)
         float v130 = cosZ * sinX * cosY + sinZ * sinY;
         float v126 = cosX * cosY;
 
-        float windLen = (float)sqrt(wind->x * wind->x + wind->y * wind->y +
-                                    wind->z * wind->z);
+        float windLen = (float)sqrt(wind->x * wind->x + wind->y * wind->y + wind->z * wind->z);
         float v17 = wind->x / windLen;
         float v19 = wind->y / windLen;
         float v21 = wind->z / windLen;
@@ -70,19 +69,15 @@ int SHIP::UpdateState(SHIP_STATE * state, CVECTOR * wind, float dtime)
             dot = -1.0f;
         float angle = (float)acos((double)dot);
 
-        float windSpeed = (float)sqrt(wind->x * wind->x + wind->y * wind->y +
-                                      wind->z * wind->z);
+        float windSpeed = (float)sqrt(wind->x * wind->x + wind->y * wind->y + wind->z * wind->z);
         float halfCos = (float)cos((double)(angle * 0.5f));
-        float v127 = ((1.0 - halfCos) * halfCos + 0.4000000059604645) *
-                     (windSpeed * state->m_18) * state->m_sailState;
+        float v127 = ((1.0 - halfCos) * halfCos + 0.4000000059604645) * (windSpeed * state->m_18) * state->m_sailState;
 
-        float dot2 = windNorm.x * m_matrix.m00 + windNorm.y * m_matrix.m01 +
-                     windNorm.z * m_matrix.m02;
+        float dot2 = windNorm.x * m_matrix.m00 + windNorm.y * m_matrix.m01 + windNorm.z * m_matrix.m02;
         if (dot2 < 0.0)
             v127 = -v127;
 
-        float v129 = (halfCos * halfCos + 0.4000000059604645) *
-                     (windSpeed * state->m_18) * state->m_sailState;
+        float v129 = (halfCos * halfCos + 0.4000000059604645) * (windSpeed * state->m_18) * state->m_sailState;
 
         float forceX = -(state->m_10 * state->m_speed.x);
         float forceZ = -(state->m_speed.z * state->m_08);
@@ -117,8 +112,7 @@ int SHIP::UpdateState(SHIP_STATE * state, CVECTOR * wind, float dtime)
             v135 = 1.4f;
         else if (result == 2)
             v135 = 0.60000002f;
-        float v16 = (v117 + v104) * v135 * windFactor / state->m_14 +
-                    state->m_angSpeed.y;
+        float v16 = (v117 + v104) * v135 * windFactor / state->m_14 + state->m_angSpeed.y;
         state->m_angSpeed.y = v16;
         state->m_ang.y = v16 * dtime + state->m_ang.y;
         state->m_angSpeed.z = v16 * 0.80000001f;
@@ -178,18 +172,15 @@ void SHIP::WaveMotion(float ftime)
             for (i = 0; i < 11; ++i)
             {
                 v29 = (float)i * m_boxX * 0.1f - m_boxX * 0.5f;
-                for (int j = 0; ; ++j)
+                for (int j = 0;; ++j)
                 {
                     v30 = j;
                     if (j >= 11)
                         break;
                     v27 = (float)v30 * m_boxZ * 0.1f - m_boxZ * 0.5f;
-                    v31 = v27 * m_matrix.m20 + v29 * m_matrix.m00 +
-                          m_state.m_pos.x;
-                    v32 = v27 * m_matrix.m21 + v29 * m_matrix.m01 +
-                          m_state.m_pos.y;
-                    v33 = v27 * m_matrix.m22 + v29 * m_matrix.m02 +
-                          m_state.m_pos.z;
+                    v31 = v27 * m_matrix.m20 + v29 * m_matrix.m00 + m_state.m_pos.x;
+                    v32 = v27 * m_matrix.m21 + v29 * m_matrix.m01 + m_state.m_pos.y;
+                    v33 = v27 * m_matrix.m22 + v29 * m_matrix.m02 + m_state.m_pos.z;
                     v28 = (float)(v39->WaveXZ(v31, v33) - v32 - m_47D0);
                     if (m_boxY * 0.5f < v28)
                         v28 = m_boxY * 1.5f;
@@ -226,8 +217,7 @@ void SHIP::WaveMotion(float ftime)
             m_waveC.z = v16;
             m_waveA.z = v16 * -0.1f;
             m_state.m_pos.z = v16 * ftime + m_state.m_pos.z;
-            v43 = (float)sqrt(m_boxX * m_boxX + m_boxY * m_boxY +
-                              m_boxZ * m_boxZ);
+            v43 = (float)sqrt(m_boxX * m_boxX + m_boxY * m_boxY + m_boxZ * m_boxZ);
             float v17 = v43 - 0.15409f;
             v38 = 0.5f - v17 * 0.28237516f;
             v45 = v38 * v40 + m_waveB.x;

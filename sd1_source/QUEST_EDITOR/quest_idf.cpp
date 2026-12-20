@@ -33,8 +33,7 @@ QUEST_IDF::~QUEST_IDF()
 
 BOOL QUEST_IDF::Open(const char * filename)
 {
-    m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, NULL,
-                          OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (m_hFile == INVALID_HANDLE_VALUE)
         return 0;
     if (!m_hFile)

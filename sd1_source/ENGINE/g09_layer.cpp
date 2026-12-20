@@ -77,16 +77,13 @@ inline int LAYER::RemoveWatcherInline(int handle)
     return 0;
 }
 
-__forceinline void LAYER::ComputeEntityMatrix(ENGINE_ENTITY * entity,
-                                              ENGINE_ENTITY * parent)
+__forceinline void LAYER::ComputeEntityMatrix(ENGINE_ENTITY * entity, ENGINE_ENTITY * parent)
 {
     if (parent != 0)
     {
         G03_Matrix4 temp;
-        temp.SetFromAngles(entity->m_position[0], entity->m_position[1],
-                           entity->m_position[2], entity->m_rotation[0],
-                           entity->m_rotation[1], entity->m_rotation[2],
-                           1.0f);
+        temp.SetFromAngles(entity->m_position[0], entity->m_position[1], entity->m_position[2], entity->m_rotation[0],
+                           entity->m_rotation[1], entity->m_rotation[2], 1.0f);
         entity->m_angle[0] = parent->m_angle[0] + entity->m_rotation[0];
         entity->m_angle[1] = parent->m_angle[1] + entity->m_rotation[1];
         entity->m_angle[2] = parent->m_angle[2] + entity->m_rotation[2];
@@ -512,8 +509,7 @@ int LAYER::SelectNextEntity()
     return -1;
 }
 
-int LAYER::CreateEntity(const char * name, const char * category,
-                        int configId, int, int type, int initArg)
+int LAYER::CreateEntity(const char * name, const char * category, int configId, int, int type, int initArg)
 {
     try
     {
@@ -713,8 +709,8 @@ int LAYER::ExecuteServerMessage(ENGINE_SERVER_MESSAGE * message)
         case 11:
         {
             ENGINE_CREATE_PAYLOAD payload = message->m_payload.m_create;
-            CreateEntity(payload.m_name, payload.m_category, payload.m_configId,
-                         (int)payload.m_unused, payload.m_type, 0);
+            CreateEntity(payload.m_name, payload.m_category, payload.m_configId, (int)payload.m_unused, payload.m_type,
+                         0);
             return 0;
         }
         case 12:
@@ -782,8 +778,7 @@ signed int LAYER::ProcessMessages()
             int pos = 0;
             while (pos < total)
             {
-                ENGINE_STREAM_PACKET * packet =
-                    (ENGINE_STREAM_PACKET *)(m_streamBuffer + pos);
+                ENGINE_STREAM_PACKET * packet = (ENGINE_STREAM_PACKET *)(m_streamBuffer + pos);
                 int size = packet->m_size;
                 int next = pos + size;
                 TransferMessage((ENGINE_SERVER_MESSAGE *)packet);
@@ -803,7 +798,7 @@ signed int LAYER::ProcessMessages()
             {
                 m_streamLength = 0;
             }
-cleanup:
+        cleanup:
             m_processAbort = 0;
         }
         return result;
@@ -915,8 +910,7 @@ int LAYER::ExecuteNormal(dword deltaTime)
                     const char * outB = 0;
                     m_executingId1 = -1;
                     (int)m_api1.v11((long)(entity->m.m_serviceId), (long)(&outA), (long)&outB);
-                    wsprintfA(byte_7C8E44, aSSIdDIllegalOp, outA, outB,
-                              entity->m.m_id);
+                    wsprintfA(byte_7C8E44, aSSIdDIllegalOp, outA, outB, entity->m.m_id);
                     DeleteEntity(entity->m.m_id, 1);
                     throw byte_7C8E44;
                 }
@@ -1244,27 +1238,22 @@ void LAYER::ProcessEvent(long eventCode, long lParam, int * data)
                 int fieldIndex = m_events[i].m_fieldIndex;
                 if (fieldIndex < 0 || fieldIndex >= 0x20)
                 {
-                    m_api1.v46(0x15, m_events[i].m_entityHandle,
-                                       eventCode, aS, lParam, data);
+                    m_api1.v46(0x15, m_events[i].m_entityHandle, eventCode, aS, lParam, data);
                 }
                 else if (eventCode == 1)
                 {
                     ENGINE_ENTITY * entity = FindEntityInline(*data);
-                    if (entity != 0 &&
-                        (entity->m_words[fieldIndex] & m_events[i].m_mask) != 0)
+                    if (entity != 0 && (entity->m_words[fieldIndex] & m_events[i].m_mask) != 0)
                     {
-                        m_api1.v46(0x15, m_events[i].m_entityHandle, 1,
-                                           aS_0, lParam, data);
+                        m_api1.v46(0x15, m_events[i].m_entityHandle, 1, aS_0, lParam, data);
                     }
                 }
                 else if (eventCode == 2)
                 {
                     ENGINE_ENTITY * entity = FindEntityInline(*data);
-                    if (entity != 0 &&
-                        (entity->m_words[fieldIndex] & m_events[i].m_mask) != 0)
+                    if (entity != 0 && (entity->m_words[fieldIndex] & m_events[i].m_mask) != 0)
                     {
-                        m_api1.v46(0x15, m_events[i].m_entityHandle, 2,
-                                           aS_1, lParam, data);
+                        m_api1.v46(0x15, m_events[i].m_entityHandle, 2, aS_1, lParam, data);
                     }
                 }
             }
@@ -1374,8 +1363,7 @@ int LAYER::AddCamera(const ENGINE_CAMERA_RECORD * desc)
     record->m_tan = tangent;
     if (tangent != 0.0f && record->m_width != 0)
     {
-        record->m_aspect = (float)record->m_height /
-                           (float)record->m_width / tangent;
+        record->m_aspect = (float)record->m_height / (float)record->m_width / tangent;
     }
     record->m_param5D = -1.0f;
     ++m_cameraCount;
@@ -1498,8 +1486,7 @@ int LAYER::UpdateCamera(int slot, const ENGINE_CAMERA_RECORD * desc)
     record->m_tan = tangent;
     if (tangent != 0.0f && record->m_width != 0)
     {
-        record->m_aspect = (float)record->m_height /
-                           (float)record->m_width / tangent;
+        record->m_aspect = (float)record->m_height / (float)record->m_width / tangent;
     }
     return 1;
 }

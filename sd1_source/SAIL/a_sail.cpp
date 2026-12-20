@@ -26,22 +26,21 @@ int SAIL_PLAYER::GetStat(int index)
     if (index < 0 || index >= 9)
         return 1;
     int result = m_stats[index];
-    SAIL_PLAYER **officer = m_officers;
+    SAIL_PLAYER ** officer = m_officers;
     int count = 6;
     do
     {
         if (*officer)
             result += (*officer)->m_stats[index];
         ++officer;
-    }
-    while (--count);
+    } while (--count);
     result -= m_statPenalty;
     if (result < 0)
         result = 0;
     return result;
 }
 
-int SAIL_PLAYER::FindItem(char *name)
+int SAIL_PLAYER::FindItem(char * name)
 {
     if (m_names)
     {
@@ -58,7 +57,7 @@ int SAIL_PLAYER::FindItem(char *name)
     return 0;
 }
 
-int SAIL_PLAYER::ConsumeItem(char *name, int count)
+int SAIL_PLAYER::ConsumeItem(char * name, int count)
 {
     if (m_names)
     {
@@ -97,7 +96,7 @@ SAIL_BASE::SAIL_BASE()
     m_10 = (void *)-1;
 }
 
-dword SAIL_BASE::Init(void *api)
+dword SAIL_BASE::Init(void * api)
 {
     (void)api;
     m_0C = 0x10;
@@ -117,7 +116,7 @@ dword SAIL_BASE::f4(dword a, dword b)
     return 1;
 }
 
-dword SAIL_BASE::ProcessMessage(MESSAGE *message)
+dword SAIL_BASE::ProcessMessage(MESSAGE * message)
 {
     (void)message;
     return 0;
@@ -167,8 +166,7 @@ SAIL::SAIL()
     m_1C0 = 1.06666672f;
 }
 
-
-__declspec(dllexport) Entity *CreateEntity()
+__declspec(dllexport) Entity * CreateEntity()
 {
     InitNoise();
     return new SAIL;
@@ -191,7 +189,7 @@ SAIL::~SAIL()
     operator delete(m_sections);
 }
 
-dword SAIL::Init(void *api)
+dword SAIL::Init(void * api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -205,7 +203,7 @@ dword SAIL::Init(void *api)
     dword id = m_api->v42(g_coordinator, g_coordinatorInit);
     if ((int)id >= 0)
         m_coordinator = (SAIL_COORDINATOR *)m_api->v40(id);
-    VAPI_DISPATCH_OBJECT *dispatch = (VAPI_DISPATCH_OBJECT *)m_api->v60((dword)-1);
+    VAPI_DISPATCH_OBJECT * dispatch = (VAPI_DISPATCH_OBJECT *)m_api->v60((dword)-1);
     m_timeObj = (SAIL_TIME_OBJECT *)VAPI_EVENT_OF(dispatch)(dispatch, 0xBC5, 0, (dword)-1, 0);
     return 1;
 }
@@ -214,7 +212,7 @@ dword SAIL::Init(void *api)
 // Resource loader (binary sail descriptor)
 // ---------------------------------------------------------------------------
 
-char SAIL::LoadResource(const char *name, int key)
+char SAIL::LoadResource(const char * name, int key)
 {
     char FileName[256];
     SAIL_FILE_VERTEX vertRec;
@@ -305,7 +303,7 @@ char SAIL::LoadResource(const char *name, int key)
     return 0;
 }
 
-SAIL_CLOTH *SAIL::CreateCloth(char a2, char a3)
+SAIL_CLOTH * SAIL::CreateCloth(char a2, char a3)
 {
     switch (m_desc.m_type)
     {
@@ -327,7 +325,7 @@ SAIL_CLOTH *SAIL::CreateCloth(char a2, char a3)
 
 void SAIL::ReleaseCloth()
 {
-    SAIL_PLAYER *player = m_player;
+    SAIL_PLAYER * player = m_player;
     if (!player)
     {
         m_1FC = 1;
@@ -344,8 +342,7 @@ void SAIL::ReleaseCloth()
             {
                 zeros += (~mask) & 1;
                 mask >>= 1;
-            }
-            while (--count);
+            } while (--count);
             value = ((float)zeros * 0.03125f - m_1BC) * m_1C0;
             if (value < 0.0f)
                 value = 0.0f;
@@ -372,8 +369,7 @@ float SAIL::BlockRandom(int index)
         {
             zeros += (~mask) & 1;
             mask >>= 1;
-        }
-        while (--count);
+        } while (--count);
         before = ((float)zeros * 0.03125f - m_1BC) * m_1C0;
         if (before < 0.0f)
             before = 0.0f;
@@ -393,8 +389,7 @@ float SAIL::BlockRandom(int index)
         {
             zeros += (~mask) & 1;
             mask >>= 1;
-        }
-        while (--count);
+        } while (--count);
         after = ((float)zeros * 0.03125f - m_1BC) * m_1C0;
         if (after < 0.0f)
             after = 0.0f;
@@ -418,15 +413,15 @@ float SAIL::BlockRandom(int index)
 // SAIL::ProcessMessage
 // ---------------------------------------------------------------------------
 
-dword SAIL::ProcessMessage(MESSAGE *message)
+dword SAIL::ProcessMessage(MESSAGE * message)
 {
     MESSAGE_HEAD head = message->head;
-    SAIL_PAYLOAD *payload = (SAIL_PAYLOAD *)&message->reserved;
+    SAIL_PAYLOAD * payload = (SAIL_PAYLOAD *)&message->reserved;
     switch (head.type)
     {
     case 14:
     {
-        SAIL_PAYLOAD14 *msg = &payload->m14;
+        SAIL_PAYLOAD14 * msg = &payload->m14;
         m_198 = msg->m198;
         m_19C = msg->m19c;
         byte arg1 = ((msg->flags & 1) == 0) ? 1 : 0;
@@ -439,7 +434,7 @@ dword SAIL::ProcessMessage(MESSAGE *message)
             return 0;
         if (m_desc.m_type == 4)
             m_cloth->SetFlagA(0);
-        SAIL_PLAYER *obj = m_player;
+        SAIL_PLAYER * obj = m_player;
         if (obj)
         {
             int idx = m_1B8;
@@ -453,8 +448,7 @@ dword SAIL::ProcessMessage(MESSAGE *message)
                         m_cloth->Block(i);
                     ++i;
                     mask >>= 1;
-                }
-                while (i < 0x20);
+                } while (i < 0x20);
                 if (obj->m_7F4 < 0.0f)
                     obj->m_7F4 = 0.0f;
                 float v;
@@ -467,8 +461,7 @@ dword SAIL::ProcessMessage(MESSAGE *message)
                     {
                         zeros += (~m) & 1;
                         m >>= 1;
-                    }
-                    while (--count);
+                    } while (--count);
                     v = ((float)zeros * 0.03125f - m_1BC) * m_1C0;
                     if (v < 0.0f)
                         v = 0.0f;
@@ -513,76 +506,77 @@ dword SAIL::ProcessMessage(MESSAGE *message)
     }
     case 21:
     {
-    if (!m_cloth)
-        return 1;
-    int sub = payload->m21.sub;
-    if (sub > 0x2000)
-        return 1;
-    if (sub == 0x2000)
-    {
-        SAIL_PAYLOAD21_2000 *msg = &payload->m2000;
-        m_19C = msg->a;
-        m_198 = msg->b;
-        m_cloth->ChangeColors((int)m_198, (int)m_19C);
-        return 1;
-    }
-    switch (sub)
-    {
-    case 4097:
-        m_cloth->TransitionForward();
-        return 1;
-    case 4098:
-        m_cloth->TransitionBackward();
-        return 1;
-    case 4099:
-        ReleaseCloth();
-        return 1;
-    case 4102:
-    {
-        SAIL_PAYLOAD21_4102 *msg = &payload->m4102;
-        float v = msg->value;
-        if (m_cloth->GetFlagB())
-            v = v * 0.1f;
-        float t = m_1C4 - ((float)rand() * 2.44148086e-05f + 0.5f) * v * 0.5f;
-        m_1C4 = t;
-        if (t > 0.0f)
+        if (!m_cloth)
             return 1;
-        float data[3];
-        data[0] = m_matrix[12];
-        data[1] = m_matrix[13];
-        data[2] = m_matrix[14];
-        m_service3->s01(g_sailInit, data, 0);
-        while (true)
+        int sub = payload->m21.sub;
+        if (sub > 0x2000)
+            return 1;
+        if (sub == 0x2000)
         {
-            m_1C4 += 1.0f;
-            if (BlockRandom(rand() & 0x1F) <= 0.0f && !m_1FC)
-                break;
-            if (m_1C4 >= 0.1f)
-                return 1;
-        }
-        ReleaseCloth();
-        m_1C4 = 0.0f;
-        return 1;
-    }
-    case 4101:
-    {
-        SAIL_PAYLOAD21_4101 *msg = &payload->m4101;
-        if (msg->magic != 8)
+            SAIL_PAYLOAD21_2000 * msg = &payload->m2000;
+            m_19C = msg->a;
+            m_198 = msg->b;
+            m_cloth->ChangeColors((int)m_198, (int)m_19C);
             return 1;
-        memcpy(&m_1D0, &msg->a, 8);
-        return 1;
+        }
+        switch (sub)
+        {
+        case 4097:
+            m_cloth->TransitionForward();
+            return 1;
+        case 4098:
+            m_cloth->TransitionBackward();
+            return 1;
+        case 4099:
+            ReleaseCloth();
+            return 1;
+        case 4102:
+        {
+            SAIL_PAYLOAD21_4102 * msg = &payload->m4102;
+            float v = msg->value;
+            if (m_cloth->GetFlagB())
+                v = v * 0.1f;
+            float t = m_1C4 - ((float)rand() * 2.44148086e-05f + 0.5f) * v * 0.5f;
+            m_1C4 = t;
+            if (t > 0.0f)
+                return 1;
+            float data[3];
+            data[0] = m_matrix[12];
+            data[1] = m_matrix[13];
+            data[2] = m_matrix[14];
+            m_service3->s01(g_sailInit, data, 0);
+            while (true)
+            {
+                m_1C4 += 1.0f;
+                if (BlockRandom(rand() & 0x1F) <= 0.0f && !m_1FC)
+                    break;
+                if (m_1C4 >= 0.1f)
+                    return 1;
+            }
+            ReleaseCloth();
+            m_1C4 = 0.0f;
+            return 1;
+        }
+        case 4101:
+        {
+            SAIL_PAYLOAD21_4101 * msg = &payload->m4101;
+            if (msg->magic != 8)
+                return 1;
+            memcpy(&m_1D0, &msg->a, 8);
+            return 1;
+        }
+        case 4103:
+            m_cloth->Advance(60000);
+            return 1;
+        default:
+            return 1;
+        }
     }
-    case 4103:
-        m_cloth->Advance(60000);
-        return 1;
-    default:
-        return 1;
-    }    }
     case 25:
     {
         if (m_cloth)
         {
-            SAIL_PAYLOAD25 *msg = &payload->m25;
+            SAIL_PAYLOAD25 * msg = &payload->m25;
             float data[3];
             data[0] = msg->vec[0];
             data[1] = msg->vec[1];
@@ -591,11 +585,20 @@ dword SAIL::ProcessMessage(MESSAGE *message)
             float scale = msg->scale * 0.125f;
             switch (msg->key)
             {
-            case 0: scale = scale * 0.3f; break;
-            case 1: scale = scale * 0.5f; break;
-            case 2: scale = scale + scale; break;
-            case 3: scale = scale * 0.2f; break;
-            default: break;
+            case 0:
+                scale = scale * 0.3f;
+                break;
+            case 1:
+                scale = scale * 0.5f;
+                break;
+            case 2:
+                scale = scale + scale;
+                break;
+            case 3:
+                scale = scale * 0.2f;
+                break;
+            default:
+                break;
             }
             m_1C4 = m_1C4 - scale * 4.0f;
             m_service3->s01(g_sail, data, 0);
@@ -642,7 +645,7 @@ dword SAIL::f4(dword a2, dword a3)
                 m_1DC = 0;
             if (m_1DC == 0)
             {
-                SAIL_TARGET *t = (SAIL_TARGET *)m_api->v75(0);
+                SAIL_TARGET * t = (SAIL_TARGET *)m_api->v75(0);
                 float dx = t->m_18 - m_matrix[12];
                 float dz = t->m_20 - m_matrix[14];
                 float dist = (dx * dx + dz * dz) * t->m_54 / t->m_44;
@@ -736,8 +739,9 @@ dword SAIL::Realize(dword delta)
                     unsigned int c = m_timeObj->m_00F0;
                     unsigned int d = m_timeObj->m_00F4;
                     unsigned int e = m_timeObj->m_00F8;
-                    m_1D0 = (((double)a * 0.016666666666666666 + (double)b) * 0.041666666666666664 +
-                               (double)c) * 0.03225806451612903 + (double)d;
+                    m_1D0 = (((double)a * 0.016666666666666666 + (double)b) * 0.041666666666666664 + (double)c) *
+                                0.03225806451612903 +
+                            (double)d;
                     m_1D0 = m_1D0 * 0.083333333333333329 + (double)e;
                 }
                 else
@@ -747,8 +751,9 @@ dword SAIL::Realize(dword delta)
                     unsigned int c = m_timeObj->m_00F0;
                     unsigned int d = m_timeObj->m_00F4;
                     unsigned int e = m_timeObj->m_00F8;
-                    double date = (((double)a * 0.016666666666666666 + (double)b) * 0.041666666666666664 +
-                                   (double)c) * 0.03225806451612903 + (double)d;
+                    double date = (((double)a * 0.016666666666666666 + (double)b) * 0.041666666666666664 + (double)c) *
+                                      0.03225806451612903 +
+                                  (double)d;
                     date = date * 0.083333333333333329 + (double)e;
                     double diff = date - m_1D0;
                     if (diff > 0.0)
@@ -788,8 +793,7 @@ dword SAIL::Realize(dword delta)
                                 {
                                     zeros += (~mask) & 1;
                                     mask >>= 1;
-                                }
-                                while (--count);
+                                } while (--count);
                                 float v = ((float)zeros * 0.03125f - m_1BC) * m_1C0;
                                 if (v >= 0.0f)
                                     before = v;
@@ -805,8 +809,7 @@ dword SAIL::Realize(dword delta)
                                 {
                                     zeros += (~mask) & 1;
                                     mask >>= 1;
-                                }
-                                while (--count);
+                                } while (--count);
                                 float v = ((float)zeros * 0.03125f - m_1BC) * m_1C0;
                                 if (v >= 0.0f)
                                     after = v;
@@ -832,7 +835,7 @@ dword SAIL::Realize(dword delta)
     }
     else
     {
-        SAIL_TARGET *obj = (SAIL_TARGET *)m_api->v40(handle);
+        SAIL_TARGET * obj = (SAIL_TARGET *)m_api->v40(handle);
         if (obj)
         {
             v68 = m_coordinator->GetFloat(1) - obj->m_108;
@@ -887,15 +890,14 @@ dword SAIL::Realize(dword delta)
             vb[1] = 1.0f;
         if (vb[2] > 1.0f)
             vb[2] = 1.0f;
-        dword color = ((dword)(int)(vb[0] * 255.0f) << 16) |
-                      ((dword)(int)(vb[1] * 255.0f) << 8) |
-                      (dword)(int)(vb[2] * 255.0f);
+        dword color =
+            ((dword)(int)(vb[0] * 255.0f) << 16) | ((dword)(int)(vb[1] * 255.0f) << 8) | (dword)(int)(vb[2] * 255.0f);
         if (m_sections)
         {
             for (int s = 0; s < m_sectionCount; ++s)
             {
-                SAIL_SECTION *sec = &m_sections[s];
-                SAIL_DESC_VERTEX *verts = (SAIL_DESC_VERTEX *)sec->m_verts;
+                SAIL_SECTION * sec = &m_sections[s];
+                SAIL_DESC_VERTEX * verts = (SAIL_DESC_VERTEX *)sec->m_verts;
                 for (int i = 0; i < sec->m_vertCount; ++i)
                     verts[i].m_20 = color;
             }

@@ -26,14 +26,12 @@ static __inline double CalcAngle(float x1, float y1, float x2, float y2)
     if (result >= g_twoPi)
         result -= (double)((int)(result * g_inv2Pi) * 2) * g_pi;
     if ((float)result < g_zeroF)
-        result = result + (double)((int)(result * g_inv2Pi) * -2) * g_pi +
-                 g_twoPi;
+        result = result + (double)((int)(result * g_inv2Pi) * -2) * g_pi + g_twoPi;
     return result;
 }
 
-static __inline void InitFace(TEXTURED_SPRITE_FACE * face, dword color, float x,
-                              float y, float u, float v, float tw, float th,
-                              dword back)
+static __inline void InitFace(TEXTURED_SPRITE_FACE * face, dword color, float x, float y, float u, float v, float tw,
+                              float th, dword back)
 {
     face->color = color;
     face->x = x;
@@ -84,16 +82,11 @@ dword SKIP_TIME::Init(void * api)
 
     m_world.texture = m_world.service2->v06(g_toolbarWhiteZa);
 
-    InitFace(&m_world.faces[0], 0x00FFFFFF, 0.0f, 0.0f, 0.0f, 0.5f,
-             0.0f, 0.0f, 0xFF000000);
-    InitFace(&m_world.faces[1], 0x00FFFFFF, (float)m_world.screenWidth, 0.0f,
-             0.0f, 0.5f, 0.0f, 0.0f, 0xFF000000);
-    InitFace(&m_world.faces[2], 0x00FFFFFF, (float)m_world.screenWidth,
-             (float)m_world.screenHeight, 0.0f, 0.5f, 0.0f, 0.0f,
-             0xFF000000);
-    InitFace(&m_world.faces[3], 0x00FFFFFF, 0.0f,
-             (float)m_world.screenHeight, 0.0f, 0.5f, 0.0f, 0.0f,
-             0xFF000000);
+    InitFace(&m_world.faces[0], 0x00FFFFFF, 0.0f, 0.0f, 0.0f, 0.5f, 0.0f, 0.0f, 0xFF000000);
+    InitFace(&m_world.faces[1], 0x00FFFFFF, (float)m_world.screenWidth, 0.0f, 0.0f, 0.5f, 0.0f, 0.0f, 0xFF000000);
+    InitFace(&m_world.faces[2], 0x00FFFFFF, (float)m_world.screenWidth, (float)m_world.screenHeight, 0.0f, 0.5f, 0.0f,
+             0.0f, 0xFF000000);
+    InitFace(&m_world.faces[3], 0x00FFFFFF, 0.0f, (float)m_world.screenHeight, 0.0f, 0.5f, 0.0f, 0.0f, 0xFF000000);
     memcpy(&m_world.faces[4], &m_world.faces[0], sizeof(TEXTURED_SPRITE_FACE));
 
     memset(&m_world.nodeDesc, 0, sizeof(m_world.nodeDesc));
@@ -123,8 +116,7 @@ dword SKIP_TIME::Init(void * api)
     m_world.targetShip = 0;
 
     m_world.navigatorId = m_world.api->v42(g_navigator, 0);
-    m_world.navigatorEvent = (dword)m_world.api->v46(
-        2030, m_world.navigatorId, 0, g_ll, 1, 900);
+    m_world.navigatorEvent = (dword)m_world.api->v46(2030, m_world.navigatorId, 0, g_ll, 1, 900);
 
     m_world.shipLinkCount = 0;
     int count = m_world.api->v38();
@@ -217,10 +209,8 @@ void SKIP_TIME::SelectBehavior8()
     if (!m_world.primaryShip)
         return;
 
-    SKIP_ENTITY * shipA =
-        (SKIP_ENTITY *)m_world.api->v40(m_world.selectionArg);
-    SKIP_ENTITY * shipB =
-        (SKIP_ENTITY *)m_world.api->v40(m_world.primaryShip->m_1BC);
+    SKIP_ENTITY * shipA = (SKIP_ENTITY *)m_world.api->v40(m_world.selectionArg);
+    SKIP_ENTITY * shipB = (SKIP_ENTITY *)m_world.api->v40(m_world.primaryShip->m_1BC);
     if (!shipA || !shipB)
         return;
 
@@ -228,8 +218,7 @@ void SKIP_TIME::SelectBehavior8()
     if (!dataA)
         return;
 
-    int idxPrimary =
-        m_world.FindShipIndex(m_world.primaryShip->m_className);
+    int idxPrimary = m_world.FindShipIndex(m_world.primaryShip->m_className);
     float speedPrimary = m_world.ships[idxPrimary].m_speedRate;
     int idxA = m_world.FindShipIndex(dataA->m_className);
     if (m_world.ships[idxA].m_speedRate <= speedPrimary + speedPrimary)
@@ -238,30 +227,23 @@ void SKIP_TIME::SelectBehavior8()
         SKIP_SHIP_LINK * link = m_world.shipLinks;
         while (index < m_world.shipLinkCount)
         {
-            SKIP_ENTITY * entity =
-                (SKIP_ENTITY *)m_world.api->v40(link->id);
+            SKIP_ENTITY * entity = (SKIP_ENTITY *)m_world.api->v40(link->id);
             if (entity)
             {
                 SKIP_SHIP_DATA * data = entity->m_ship;
                 if ((!data || (float)data->m_51C > g_zeroF))
                 {
-                    if (!IsOwnShip((int)link->id) ||
-                        link->id == m_world.selectionArg)
+                    if (!IsOwnShip((int)link->id) || link->id == m_world.selectionArg)
                     {
                         if (link->id != m_world.selectionArg)
                         {
                             float vec[3];
                             vec[1] = 0.0f;
-                            vec[0] = shipA->m_x -
-                                     (float)(rand() % 5 + 4) *
-                                     (float)cos(entity->m_angle);
-                            vec[2] = shipA->m_z -
-                                     (float)(rand() % 5 + 4) *
-                                     (float)sin(entity->m_angle);
+                            vec[0] = shipA->m_x - (float)(rand() % 5 + 4) * (float)cos(entity->m_angle);
+                            vec[2] = shipA->m_z - (float)(rand() % 5 + 4) * (float)sin(entity->m_angle);
 
                             m_world.api->v46(2016, link->id, 0, g_f1, 1.0);
-                            m_world.api->v46(2032, m_world.navigatorId, 0,
-                                             g_ls1, link->id, 12, vec);
+                            m_world.api->v46(2032, m_world.navigatorId, 0, g_ls1, link->id, 12, vec);
                         }
                     }
                     else
@@ -272,14 +254,12 @@ void SKIP_TIME::SelectBehavior8()
                         vec[2] = shipA->m_z + g_three;
 
                         m_world.api->v46(2016, link->id, 0, g_f0, 1.0);
-                        m_world.api->v46(2032, m_world.navigatorId, 0,
-                                         g_ls0, link->id, 12, vec);
+                        m_world.api->v46(2032, m_world.navigatorId, 0, g_ls0, link->id, 12, vec);
 
                         if (link->id == m_world.primaryShip->m_1BC)
                         {
-                            entity->m_angle = (float)(CalcAngle(
-                                shipA->m_x, shipA->m_z,
-                                entity->m_x, entity->m_z) + g_pi);
+                            entity->m_angle =
+                                (float)(CalcAngle(shipA->m_x, shipA->m_z, entity->m_x, entity->m_z) + g_pi);
                             m_world.api->v46(1639, link->id, 0, 0, 0);
                         }
                     }
@@ -296,8 +276,7 @@ void SKIP_TIME::SelectBehavior8()
     SKIP_SHIP_LINK * link = m_world.shipLinks;
     while (index < m_world.shipLinkCount)
     {
-        SKIP_ENTITY * entity =
-            (SKIP_ENTITY *)m_world.api->v40(link->id);
+        SKIP_ENTITY * entity = (SKIP_ENTITY *)m_world.api->v40(link->id);
         if (entity)
         {
             SKIP_SHIP_DATA * data = entity->m_ship;
@@ -306,20 +285,15 @@ void SKIP_TIME::SelectBehavior8()
                 float radius = (float)(spread * 5);
                 float vec[3];
                 vec[1] = 0.0f;
-                vec[0] = entity->m_x +
-                         radius * (float)cos(entity->m_angle);
-                vec[2] = entity->m_z +
-                         radius * (float)sin(entity->m_angle);
+                vec[0] = entity->m_x + radius * (float)cos(entity->m_angle);
+                vec[2] = entity->m_z + radius * (float)sin(entity->m_angle);
 
                 m_world.api->v46(2016, link->id, 0, g_f2, 1.0);
-                m_world.api->v46(2032, m_world.navigatorId, 0, g_ls2,
-                                 link->id, 12, vec);
+                m_world.api->v46(2032, m_world.navigatorId, 0, g_ls2, link->id, 12, vec);
 
                 if (link->id == m_world.primaryShip->m_1BC)
                 {
-                    entity->m_angle = (float)(CalcAngle(
-                        shipA->m_x, shipA->m_z,
-                        entity->m_x, entity->m_z) + g_pi);
+                    entity->m_angle = (float)(CalcAngle(shipA->m_x, shipA->m_z, entity->m_x, entity->m_z) + g_pi);
                     m_world.api->v46(1639, link->id, 0, 0, 0);
                 }
             }
@@ -340,24 +314,19 @@ void SKIP_TIME::SelectBehaviorDefault()
     {
         if (!IsOwnShip((int)link->id))
         {
-            SKIP_ENTITY * entity =
-                (SKIP_ENTITY *)m_world.api->v40(link->id);
+            SKIP_ENTITY * entity = (SKIP_ENTITY *)m_world.api->v40(link->id);
             if (entity)
             {
                 SKIP_SHIP_DATA * data = entity->m_ship;
-                if ((!data || (float)data->m_51C > g_zeroF) &&
-                    entity->m_19C != g_zeroF)
+                if ((!data || (float)data->m_51C > g_zeroF) && entity->m_19C != g_zeroF)
                 {
                     float vec[3];
                     vec[1] = 0.5f;
-                    vec[0] = (float)(cos(entity->m_angle) * g_seven +
-                                     entity->m_x);
-                    vec[2] = (float)(sin(entity->m_angle) * g_seven +
-                                     entity->m_z);
+                    vec[0] = (float)(cos(entity->m_angle) * g_seven + entity->m_x);
+                    vec[2] = (float)(sin(entity->m_angle) * g_seven + entity->m_z);
 
                     m_world.api->v46(2016, link->id, 0, g_f3, 0.0);
-                    m_world.api->v46(2032, m_world.navigatorId, 0, g_ls3,
-                                     link->id, 12, vec);
+                    m_world.api->v46(2032, m_world.navigatorId, 0, g_ls3, link->id, 12, vec);
                 }
             }
         }
@@ -371,10 +340,8 @@ void SKIP_TIME::SelectBehavior7()
     if (!m_world.primaryShip)
         return;
 
-    SKIP_ENTITY * primary =
-        (SKIP_ENTITY *)m_world.api->v40(m_world.primaryShip->m_1BC);
-    float * vector = (float *)m_world.api->v46(
-        2031, m_world.navigatorId, 0, 0);
+    SKIP_ENTITY * primary = (SKIP_ENTITY *)m_world.api->v40(m_world.primaryShip->m_1BC);
+    float * vector = (float *)m_world.api->v46(2031, m_world.navigatorId, 0, 0);
     if (!vector)
         return;
     if (!m_world.primaryShip)
@@ -391,10 +358,8 @@ void SKIP_TIME::SelectBehavior7()
                 continue;
         }
 
-        int id = (i < 0) ? (int)m_world.primaryShip->m_1BC
-                         : (int)m_world.shipLinks[i].id;
-        SKIP_ENTITY * entity =
-            (SKIP_ENTITY *)m_world.api->v40((dword)id);
+        int id = (i < 0) ? (int)m_world.primaryShip->m_1BC : (int)m_world.shipLinks[i].id;
+        SKIP_ENTITY * entity = (SKIP_ENTITY *)m_world.api->v40((dword)id);
         if (!entity)
             continue;
         SKIP_SHIP_DATA * data = entity->m_ship;
@@ -402,13 +367,11 @@ void SKIP_TIME::SelectBehavior7()
             continue;
 
         m_world.api->v46(2016, id, 0, g_f4, 0.0);
-        m_world.api->v46(2032, m_world.navigatorId, 0, g_ls4,
-                         id, 12, vector);
+        m_world.api->v46(2032, m_world.navigatorId, 0, g_ls4, id, 12, vector);
 
         if (id == (int)m_world.primaryShip->m_1BC)
         {
-            primary->m_angle = (float)CalcAngle(
-                primary->m_x, primary->m_z, vector[0], vector[2]);
+            primary->m_angle = (float)CalcAngle(primary->m_x, primary->m_z, vector[0], vector[2]);
             m_world.api->v46(1639, id, 0, 0, 0);
         }
     }
@@ -489,8 +452,7 @@ dword SKIP_TIME::Realize(dword delta)
         if ((*(byte *)((char *)m_world.api->v31() + 0x14) & 1) != 0)
             m_world.service2->v27(2, 2);
 
-        m_world.api->v46(2030, m_world.navigatorId, 0, g_ll_0,
-                         m_world.navigatorEvent == 0, 900);
+        m_world.api->v46(2030, m_world.navigatorId, 0, g_ll_0, m_world.navigatorEvent == 0, 900);
         m_gameInfo1.m_A0 = m_gameInfo2.m_A0;
         m_gameInfo1.m_6C = 0x10;
         m_world.api->v32(&m_gameInfo1, 0);
@@ -503,8 +465,7 @@ dword SKIP_TIME::Realize(dword delta)
 
         long handle = m_world.nodeApi->CreateNode(&m_world.nodeDesc);
         m_handle = handle;
-        m_world.nodeApi->n05(0, handle, -1, &m_world.nodeDesc,
-                             &m_world.nodeDesc, 0);
+        m_world.nodeApi->n05(0, handle, -1, &m_world.nodeDesc, &m_world.nodeDesc, 0);
 
         m_world.api->v46(34, 0, 3, 0);
         m_world.api->v77(2, 0);
@@ -551,8 +512,7 @@ dword SKIP_TIME::f4(dword a, dword b)
         for (int i = 0; i < 5; ++i)
         {
             dword shade = (dword)m_world.shade;
-            m_world.faces[i].color =
-                shade | ((shade | (shade << 8)) << 8);
+            m_world.faces[i].color = shade | ((shade | (shade << 8)) << 8);
         }
 
         m_world.service2->v12(&m_world.faces[0], m_world.texture);
@@ -561,8 +521,7 @@ dword SKIP_TIME::f4(dword a, dword b)
         return 1;
     }
 
-    m_world.nodeApi->n05(0, -2, m_handle, &m_world.nodeDesc,
-                         &m_world.nodeDesc, 0);
+    m_world.nodeApi->n05(0, -2, m_handle, &m_world.nodeDesc, &m_world.nodeDesc, 0);
     return 1;
 }
 
@@ -593,8 +552,7 @@ dword SKIP_TIME::ProcessMessage(MESSAGE * message)
     case 0x7EA:
     {
         m_world.targetId = message->reserved;
-        SKIP_ENTITY * entity =
-            (SKIP_ENTITY *)m_world.api->v40(m_world.targetId);
+        SKIP_ENTITY * entity = (SKIP_ENTITY *)m_world.api->v40(m_world.targetId);
         if (entity)
             m_world.targetShip = (dword)entity->m_ship;
         break;

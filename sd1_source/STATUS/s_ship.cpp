@@ -6,10 +6,10 @@
 #include "s_ship.h"
 
 // Empty texture/text buffers local to the ship panel (reference .bss).
-char g_shipScreen_empty18[4];                   // 0x10025F18
-char g_shipScreen_empty1C[4];                   // 0x10025F1C
-char g_shipScreen_empty20[4];                   // 0x10025F20
-char g_shipScreen_empty24[4];                   // 0x10025F24
+char g_shipScreen_empty18[4]; // 0x10025F18
+char g_shipScreen_empty1C[4]; // 0x10025F1C
+char g_shipScreen_empty20[4]; // 0x10025F20
+char g_shipScreen_empty24[4]; // 0x10025F24
 
 // 0x10009D30
 CSShip::CSShip()
@@ -61,8 +61,7 @@ dword CSShip::Init()
         int result = 0;
 
         m_wrapper = new STATUS_UI_WRAPPER(g_api, 0);
-        m_surface4 = LoadTextureName(lpFileName->GetString(aSship, aBackground_2),
-                                     ReturnedString);
+        m_surface4 = LoadTextureName(lpFileName->GetString(aSship, aBackground_2), ReturnedString);
         unk_18 = 0;
         unk_1C = 0;
         m_wrapper->SetCallback(0, 0);
@@ -73,31 +72,21 @@ dword CSShip::Init()
         g_api2d->v08(m_surface4);
         m_surface4 = (int)copySurface;
 
-        STATUS_CreateButton(aSstuff_22, aLbChest_2, m_surface4, 4, 0, 0x0F,
-                            (int)ButtonCallback, this, &m_buttons[4],
+        STATUS_CreateButton(aSstuff_22, aLbChest_2, m_surface4, 4, 0, 0x0F, (int)ButtonCallback, this, &m_buttons[4],
                             m_wrapper);
-        STATUS_CreateButton(aSstuff_23, aLbStuff_2, m_surface4, 1, 0, 0x0F,
-                            (int)ButtonCallback, this, &m_buttons[1],
+        STATUS_CreateButton(aSstuff_23, aLbStuff_2, m_surface4, 1, 0, 0x0F, (int)ButtonCallback, this, &m_buttons[1],
                             m_wrapper);
-        STATUS_CreateButton(aSstuff_24, aLbGoods_2, m_surface4, 2, 0, 0x0F,
-                            (int)ButtonCallback, this, &m_buttons[2],
+        STATUS_CreateButton(aSstuff_24, aLbGoods_2, m_surface4, 2, 0, 0x0F, (int)ButtonCallback, this, &m_buttons[2],
                             m_wrapper);
-        STATUS_CreateButton(aSstuff_25, aLbLogbook_2, m_surface4, 5, 0, 0x0F,
-                            (int)ButtonCallback, this, &m_buttons[5],
+        STATUS_CreateButton(aSstuff_25, aLbLogbook_2, m_surface4, 5, 0, 0x0F, (int)ButtonCallback, this, &m_buttons[5],
                             m_wrapper);
-        STATUS_CreateButton(aSstuff_26, aLbShip_2, m_surface4, 3, 0, 0x0F,
-                            (int)ButtonCallback, this, &m_buttons[3],
+        STATUS_CreateButton(aSstuff_26, aLbShip_2, m_surface4, 3, 0, 0x0F, (int)ButtonCallback, this, &m_buttons[3],
                             m_wrapper);
-        STATUS_CreateButton(aSstuff_27, aLbExit_2, m_surface4, 0, 0, 0x0F,
-                            (int)ButtonCallback, this, &m_buttons[0],
+        STATUS_CreateButton(aSstuff_27, aLbExit_2, m_surface4, 0, 0, 0x0F, (int)ButtonCallback, this, &m_buttons[0],
                             m_wrapper);
         ((CButton *)m_buttons[3].m_control)->SetState(0);
-        STATUS_CreateButton(aSship_0, aLbPrevship, -1, 6, 0, 0x0F,
-                            (int)ButtonCallback, this, &m_buttons[6],
-                            m_wrapper);
-        STATUS_CreateButton(aSship_1, aLbNextship, -1, 7, 0, 0x0F,
-                            (int)ButtonCallback, this, &m_buttons[7],
-                            m_wrapper);
+        STATUS_CreateButton(aSship_0, aLbPrevship, -1, 6, 0, 0x0F, (int)ButtonCallback, this, &m_buttons[6], m_wrapper);
+        STATUS_CreateButton(aSship_1, aLbNextship, -1, 7, 0, 0x0F, (int)ButtonCallback, this, &m_buttons[7], m_wrapper);
 
         STATUS_CreateText(aSship_2, aTitle0_2, m_surface4, &m_titles[0]);
         STATUS_DrawFrame(aSship_3, aVignette0, m_surface4);
@@ -109,51 +98,33 @@ dword CSShip::Init()
         for (int iTitle = 1; iTitle < 0x40; ++iTitle)
         {
             sprintf(buffer, aTitleD_2, iTitle);
-            if (!STATUS_CreateText(aSship_7, buffer, m_surface4,
-                                   &m_titles[iTitle]))
+            if (!STATUS_CreateText(aSship_7, buffer, m_surface4, &m_titles[iTitle]))
                 break;
         }
 
         STATUS_GetIniRect(aSship_8, aRamka_1, -1, 0, 0, m_surface4, 0);
 
-        m_editChar = STATUS_CreateEdit(aSship_9, aEditchar, m_surface4, 0, 0,
-                                       this, m_wrapper);
+        m_editChar = STATUS_CreateEdit(aSship_9, aEditchar, m_surface4, 0, 0, this, m_wrapper);
         m_editChar->SetScrollOffset(0);
-        m_editHullPercent = STATUS_CreateEdit(aSship_10, aEdithullpercen,
-                                              m_surface4, 0,
-                                              (int)EditHelpCallback, this,
-                                              m_wrapper);
-        m_editRigPercent = STATUS_CreateEdit(aSship_11, aEditrigpercent,
-                                             m_surface4, 0,
-                                             (int)EditHelpCallback, this,
-                                             m_wrapper);
-        m_editHullHP = STATUS_CreateEdit(aSship_12, aEdithullhp, m_surface4, 0,
-                                         (int)EditHelpCallback, this,
-                                         m_wrapper);
-        m_editRigHP = STATUS_CreateEdit(aSship_13, aEditrighp, m_surface4, 0,
-                                        (int)EditHelpCallback, this,
-                                        m_wrapper);
-        m_editHullRepair = STATUS_CreateEdit(aSship_14, aEdithullrepair,
-                                             m_surface4, 0,
-                                             (int)EditHelpCallback, this,
-                                             m_wrapper);
-        m_editRigRepair = STATUS_CreateEdit(aSship_15, aEditrigrepair,
-                                            m_surface4, 0,
-                                            (int)EditHelpCallback, this,
-                                            m_wrapper);
-        m_editLeaking = STATUS_CreateEdit(aSship_16, aEditleaking, m_surface4,
-                                          0, (int)EditHelpCallback, this,
-                                          m_wrapper);
-        m_editMastBroken = STATUS_CreateEdit(aSship_17, aEditmastbroken,
-                                             m_surface4, 0,
-                                             (int)EditHelpCallback, this,
-                                             m_wrapper);
+        m_editHullPercent =
+            STATUS_CreateEdit(aSship_10, aEdithullpercen, m_surface4, 0, (int)EditHelpCallback, this, m_wrapper);
+        m_editRigPercent =
+            STATUS_CreateEdit(aSship_11, aEditrigpercent, m_surface4, 0, (int)EditHelpCallback, this, m_wrapper);
+        m_editHullHP = STATUS_CreateEdit(aSship_12, aEdithullhp, m_surface4, 0, (int)EditHelpCallback, this, m_wrapper);
+        m_editRigHP = STATUS_CreateEdit(aSship_13, aEditrighp, m_surface4, 0, (int)EditHelpCallback, this, m_wrapper);
+        m_editHullRepair =
+            STATUS_CreateEdit(aSship_14, aEdithullrepair, m_surface4, 0, (int)EditHelpCallback, this, m_wrapper);
+        m_editRigRepair =
+            STATUS_CreateEdit(aSship_15, aEditrigrepair, m_surface4, 0, (int)EditHelpCallback, this, m_wrapper);
+        m_editLeaking =
+            STATUS_CreateEdit(aSship_16, aEditleaking, m_surface4, 0, (int)EditHelpCallback, this, m_wrapper);
+        m_editMastBroken =
+            STATUS_CreateEdit(aSship_17, aEditmastbroken, m_surface4, 0, (int)EditHelpCallback, this, m_wrapper);
 
         for (int iShipLabel = 0; iShipLabel < 128; ++iShipLabel)
         {
             sprintf(buffer, aSShipD, iShipLabel);
-            if (!STATUS_CreateLabel(aSship_18, buffer, m_surface4, &tempLabel,
-                                    0, 0, 1, 1))
+            if (!STATUS_CreateLabel(aSship_18, buffer, m_surface4, &tempLabel, 0, 0, 1, 1))
                 break;
         }
 
@@ -162,61 +133,35 @@ dword CSShip::Init()
         lpFileName->GetValue(aSship_20, aSLeaking, m_textLeaking);
         lpFileName->GetValue(aSship_21, aTHp, m_textHP);
 
-        STATUS_CreateLabel(aSship_22, aSClass, m_surface4, &m_labelClass,
-                           0, 0, 1, 0);
-        STATUS_CreateLabel(aSship_23, aSSpeedrate, m_surface4,
-                           &m_labelSpeedrate, 0, 0, 1, 0);
-        STATUS_CreateLabel(aSship_24, aSTurnrate, m_surface4,
-                           &m_labelTurnrate, 0, 0, 1, 0);
-        STATUS_CreateLabel(aSship_25, aSMaxcrew, m_surface4, &m_labelMaxcrew,
-                           0, 0, 1, 0);
-        STATUS_CreateLabel(aSship_26, aSMincrew, m_surface4, &m_labelMincrew,
-                           0, 0, 1, 0);
-        STATUS_CreateLabel(aSship_27, aSCapacity, m_surface4, &m_labelCapacity,
-                           0, 0, 1, 0);
-        STATUS_CreateLabel(aSship_28, aSWeight, m_surface4, &m_labelWeight,
-                           0, 0, 1, 0);
-        STATUS_CreateLabel(aSship_29, aSHull, m_surface4, &m_labelHull,
-                           0, 0, 1, 0);
-        STATUS_CreateLabel(aSship_30, aSRig, m_surface4, &m_labelRig,
-                           0, 0, 1, 0);
-        STATUS_CreateLabel(aSship_31, aSShiptypename, m_surface4,
-                           &m_labelShipTypeName, 0, 0, 1, 0);
-        STATUS_CreateLabel(aSship_32, aSGunports, m_surface4,
-                           &m_labelGunports, 0, 0, 0, 0);
-        STATUS_CreateLabel(aSship_33, aSBoard, m_surface4, &m_labelBoard,
-                           0, 0, 0, 0);
-        STATUS_CreateLabel(aSship_34, aSStern, m_surface4, &m_labelStern,
-                           0, 0, 0, 0);
-        STATUS_CreateLabel(aSship_35, aSCaliberset, m_surface4,
-                           &m_labelCaliberSet, 0, 0, 0, 0);
-        STATUS_CreateLabel(aSship_36, aSCaliberallowe, m_surface4,
-                           &m_labelCaliberAllowed, 0, 0, 0, 0);
-        STATUS_CreateLabel(aSship_37, aSShotweight, m_surface4,
-                           &m_labelShotweight, 0, 0, 0, 0);
-        STATUS_CreateLabel(aSship_38, aSFirerange, m_surface4,
-                           &m_labelFirerange, 0, 0, 0, 0);
-        STATUS_CreateLabel(aSship_39, aSReloadrate, m_surface4,
-                           &m_labelReloadrate, 0, 0, 0, 0);
+        STATUS_CreateLabel(aSship_22, aSClass, m_surface4, &m_labelClass, 0, 0, 1, 0);
+        STATUS_CreateLabel(aSship_23, aSSpeedrate, m_surface4, &m_labelSpeedrate, 0, 0, 1, 0);
+        STATUS_CreateLabel(aSship_24, aSTurnrate, m_surface4, &m_labelTurnrate, 0, 0, 1, 0);
+        STATUS_CreateLabel(aSship_25, aSMaxcrew, m_surface4, &m_labelMaxcrew, 0, 0, 1, 0);
+        STATUS_CreateLabel(aSship_26, aSMincrew, m_surface4, &m_labelMincrew, 0, 0, 1, 0);
+        STATUS_CreateLabel(aSship_27, aSCapacity, m_surface4, &m_labelCapacity, 0, 0, 1, 0);
+        STATUS_CreateLabel(aSship_28, aSWeight, m_surface4, &m_labelWeight, 0, 0, 1, 0);
+        STATUS_CreateLabel(aSship_29, aSHull, m_surface4, &m_labelHull, 0, 0, 1, 0);
+        STATUS_CreateLabel(aSship_30, aSRig, m_surface4, &m_labelRig, 0, 0, 1, 0);
+        STATUS_CreateLabel(aSship_31, aSShiptypename, m_surface4, &m_labelShipTypeName, 0, 0, 1, 0);
+        STATUS_CreateLabel(aSship_32, aSGunports, m_surface4, &m_labelGunports, 0, 0, 0, 0);
+        STATUS_CreateLabel(aSship_33, aSBoard, m_surface4, &m_labelBoard, 0, 0, 0, 0);
+        STATUS_CreateLabel(aSship_34, aSStern, m_surface4, &m_labelStern, 0, 0, 0, 0);
+        STATUS_CreateLabel(aSship_35, aSCaliberset, m_surface4, &m_labelCaliberSet, 0, 0, 0, 0);
+        STATUS_CreateLabel(aSship_36, aSCaliberallowe, m_surface4, &m_labelCaliberAllowed, 0, 0, 0, 0);
+        STATUS_CreateLabel(aSship_37, aSShotweight, m_surface4, &m_labelShotweight, 0, 0, 0, 0);
+        STATUS_CreateLabel(aSship_38, aSFirerange, m_surface4, &m_labelFirerange, 0, 0, 0, 0);
+        STATUS_CreateLabel(aSship_39, aSReloadrate, m_surface4, &m_labelReloadrate, 0, 0, 0, 0);
 
         unk_181A0 = g_data->m_shipCount + 3;
-        m_editShipTypeName = STATUS_CreateEdit(aSship_40, aEditshiptypena,
-                                               m_surface4, 0,
-                                               (int)EditHelpCallback, this,
-                                               m_wrapper);
-        m_editShipName = STATUS_CreateEdit(aSship_41, aEditshipname,
-                                           m_surface4, 0,
-                                           (int)EditShipNameCallback, this,
-                                           m_wrapper);
+        m_editShipTypeName =
+            STATUS_CreateEdit(aSship_40, aEditshiptypena, m_surface4, 0, (int)EditHelpCallback, this, m_wrapper);
+        m_editShipName =
+            STATUS_CreateEdit(aSship_41, aEditshipname, m_surface4, 0, (int)EditShipNameCallback, this, m_wrapper);
         m_editShipName->SetScrollOffset(1);
         m_editShipName->SetMaxLen(32);
-        m_editCannon = STATUS_CreateEdit(aSship_42, aEditcannon, m_surface4, 0,
-                                         (int)EditHelpCallback, this,
-                                         m_wrapper);
-        m_editShipDesc = STATUS_CreateEdit(aSship_43, aEditshipdesc,
-                                           m_surface4, 0,
-                                           (int)STATUS_EditTextCallback, this,
-                                           m_wrapper);
+        m_editCannon = STATUS_CreateEdit(aSship_42, aEditcannon, m_surface4, 0, (int)EditHelpCallback, this, m_wrapper);
+        m_editShipDesc =
+            STATUS_CreateEdit(aSship_43, aEditshipdesc, m_surface4, 0, (int)STATUS_EditTextCallback, this, m_wrapper);
         m_editShipDesc->SetLineHeight(m_editShipDesc->m_lineHeight - 2);
         lpFileName->GetValue(aSship_44, aEBuybutclass, m_buyButClass);
         lpFileName->GetValue(aSship_45, aTGold, m_textGold);
@@ -225,25 +170,17 @@ dword CSShip::Init()
 
         for (int iShipName = 0; iShipName < g_data->m_shipCount; ++iShipName)
         {
-            sprintf(buffer, aResourceTextsS_3,
-                    g_localeInfo->m_name,
-                    g_data->m_ships[iShipName].m_filename);
-            STATUS_LoadTextFromFile(buffer, m_shipTypeNames[iShipName].m_name,
-                                    0x40);
+            sprintf(buffer, aResourceTextsS_3, g_localeInfo->m_name, g_data->m_ships[iShipName].m_filename);
+            STATUS_LoadTextFromFile(buffer, m_shipTypeNames[iShipName].m_name, 0x40);
         }
         for (int iShipDesc = 0; iShipDesc < g_data->m_shipCount; ++iShipDesc)
         {
-            sprintf(buffer, aResourceTextsS_4,
-                    g_localeInfo->m_name,
-                    g_data->m_ships[iShipDesc].m_filename);
+            sprintf(buffer, aResourceTextsS_4, g_localeInfo->m_name, g_data->m_ships[iShipDesc].m_filename);
             STATUS_LoadTextFromFile(buffer, m_shipDesc[iShipDesc], 0x200);
         }
 
-        lpFileName->GetRectEx(aSship_46, aShipspriteRect,
-                              (int *)&m_shipSpriteRect, g_scaleXBase,
-                              g_scaleYBase);
-        lpFileName->GetRectEx(aSship_47, aRCannon, (int *)&m_cannonRect,
-                              g_scaleXBase, g_scaleYBase);
+        lpFileName->GetRectEx(aSship_46, aShipspriteRect, (int *)&m_shipSpriteRect, g_scaleXBase, g_scaleYBase);
+        lpFileName->GetRectEx(aSship_47, aRCannon, (int *)&m_cannonRect, g_scaleXBase, g_scaleYBase);
 
         memset(m_weapons, 0, sizeof(m_weapons));
         for (int iWeapon = 0; iWeapon < 3; ++iWeapon)
@@ -252,14 +189,10 @@ dword CSShip::Init()
             lpFileName->ResolveIni(m_weapons[iWeapon].m_text);
             lpFileName->ExpandText(m_weapons[iWeapon].m_text);
             m_weapons[iWeapon].m_price = g_data->m_cannons[iWeapon].m_price;
-            m_weapons[iWeapon].m_param0 =
-                g_data->m_cannons[iWeapon].m_params[0];
-            m_weapons[iWeapon].m_param1 =
-                g_data->m_cannons[iWeapon].m_params[1];
-            m_weapons[iWeapon].m_reloadtime =
-                g_data->m_cannons[iWeapon].m_reloadtime;
-            sprintf(buffer, aGoodsGoodsS64T,
-                    g_data->m_cannons[iWeapon].m_filename);
+            m_weapons[iWeapon].m_param0 = g_data->m_cannons[iWeapon].m_params[0];
+            m_weapons[iWeapon].m_param1 = g_data->m_cannons[iWeapon].m_params[1];
+            m_weapons[iWeapon].m_reloadtime = g_data->m_cannons[iWeapon].m_reloadtime;
+            sprintf(buffer, aGoodsGoodsS64T, g_data->m_cannons[iWeapon].m_filename);
             result = LoadCachedImage(buffer, g_shipScreen_empty18);
             m_weapons[iWeapon].m_image = result;
         }
@@ -306,8 +239,7 @@ dword CSShip::Start()
         if (g_field25528 == 1)
             m_buttons[7].m_control->SetEnabled(0);
 
-        STATUS_PLAYER_SHIP_VIEW * player =
-            (STATUS_PLAYER_SHIP_VIEW *)g_field25EF8;
+        STATUS_PLAYER_SHIP_VIEW * player = (STATUS_PLAYER_SHIP_VIEW *)g_field25EF8;
         float fWeaponFraction = 0.0625f;
         float fScale = 1.0666667f;
         float hullRatio = (float)player->m_hullCur / (float)player->m_hullMax;
@@ -330,8 +262,7 @@ dword CSShip::Start()
                 value = g_flt0;
             total = total + value;
         }
-        m_rigPercent =
-            (int)(total / (float)player->m_weaponCount * g_flt100 + g_flt05);
+        m_rigPercent = (int)(total / (float)player->m_weaponCount * g_flt100 + g_flt05);
 
         BlitImageAuto(m_surface8, m_surface4, 0, 0, 0);
         m_editShipName->SetText(player->m_shipName);
@@ -368,38 +299,23 @@ void CSShip::DrawInfo()
         GAME_SHIP * ship = &g_data->m_ships[g_field25EFC];
         char buffer[256];
 
-        STATUS_DrawText(ArgList, m_editChar->m_fontName,
-                        m_editChar->m_fontSize, m_surface8,
-                        m_labelClass.m_x, m_labelClass.m_y, 0, 1,
-                        m_editChar->m_color, aD_51, ship->m_class);
-        STATUS_DrawText(ArgList, m_editChar->m_fontName,
-                        m_editChar->m_fontSize, m_surface8,
-                        m_labelSpeedrate.m_x, m_labelSpeedrate.m_y, 0, 1,
-                        m_editChar->m_color, a1f, ship->m_speedrate);
-        STATUS_DrawText(ArgList, m_editChar->m_fontName,
-                        m_editChar->m_fontSize, m_surface8,
-                        m_labelTurnrate.m_x, m_labelTurnrate.m_y, 0, 1,
-                        m_editChar->m_color, a1f_0, ship->m_turnrate);
-        STATUS_DrawText(ArgList, m_editChar->m_fontName,
-                        m_editChar->m_fontSize, m_surface8,
-                        m_labelMaxcrew.m_x, m_labelMaxcrew.m_y, 0, 1,
-                        m_editChar->m_color, aD_52, ship->m_maxcrew);
-        STATUS_DrawText(ArgList, m_editChar->m_fontName,
-                        m_editChar->m_fontSize, m_surface8,
-                        m_labelMincrew.m_x, m_labelMincrew.m_y, 0, 1,
-                        m_editChar->m_color, aD_53, ship->m_mincrew);
-        STATUS_DrawText(ArgList, m_editChar->m_fontName,
-                        m_editChar->m_fontSize, m_surface8,
-                        m_labelCapacity.m_x, m_labelCapacity.m_y, 0, 1,
-                        m_editChar->m_color, aD_54, ship->m_capacity);
+        STATUS_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize, m_surface8, m_labelClass.m_x,
+                        m_labelClass.m_y, 0, 1, m_editChar->m_color, aD_51, ship->m_class);
+        STATUS_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize, m_surface8, m_labelSpeedrate.m_x,
+                        m_labelSpeedrate.m_y, 0, 1, m_editChar->m_color, a1f, ship->m_speedrate);
+        STATUS_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize, m_surface8, m_labelTurnrate.m_x,
+                        m_labelTurnrate.m_y, 0, 1, m_editChar->m_color, a1f_0, ship->m_turnrate);
+        STATUS_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize, m_surface8, m_labelMaxcrew.m_x,
+                        m_labelMaxcrew.m_y, 0, 1, m_editChar->m_color, aD_52, ship->m_maxcrew);
+        STATUS_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize, m_surface8, m_labelMincrew.m_x,
+                        m_labelMincrew.m_y, 0, 1, m_editChar->m_color, aD_53, ship->m_mincrew);
+        STATUS_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize, m_surface8, m_labelCapacity.m_x,
+                        m_labelCapacity.m_y, 0, 1, m_editChar->m_color, aD_54, ship->m_capacity);
         int cargoWeight = STATUS_CalcCargoWeight(g_field25EF8);
-        STATUS_DrawText(ArgList, m_editChar->m_fontName,
-                        m_editChar->m_fontSize, m_surface8,
-                        m_labelWeight.m_x, m_labelWeight.m_y, 0, 1,
-                        m_editChar->m_color, aD_55, cargoWeight);
+        STATUS_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize, m_surface8, m_labelWeight.m_x,
+                        m_labelWeight.m_y, 0, 1, m_editChar->m_color, aD_55, cargoWeight);
 
-        m_editShipTypeName->SetText(
-            m_shipTypeNames[g_field25EFC].m_name);
+        m_editShipTypeName->SetText(m_shipTypeNames[g_field25EFC].m_name);
 
         m_buttons[6].m_control->Update();
         m_buttons[7].m_control->Update();
@@ -409,8 +325,7 @@ void CSShip::DrawInfo()
         sprintf(buffer, aD_57, m_rigPercent);
         m_editRigPercent->SetText(buffer);
 
-        STATUS_PLAYER_SHIP_VIEW * player =
-            (STATUS_PLAYER_SHIP_VIEW *)g_field25EF8;
+        STATUS_PLAYER_SHIP_VIEW * player = (STATUS_PLAYER_SHIP_VIEW *)g_field25EF8;
         sprintf(buffer, aDDS, player->m_hullCur, ship->m_hitpoint, m_textHP);
         m_editHullHP->SetText(buffer);
 
@@ -420,8 +335,7 @@ void CSShip::DrawInfo()
         }
         else
         {
-            int maxRig = (int)((double)player->m_weaponCount *
-                               player->m_field_7F8 * g_flt100);
+            int maxRig = (int)((double)player->m_weaponCount * player->m_field_7F8 * g_flt100);
             int curRig = (int)((double)player->m_weaponCount * g_flt100);
             sprintf(buffer, aDDS_0, maxRig, curRig, m_textHP);
         }
@@ -432,9 +346,7 @@ void CSShip::DrawInfo()
         lpFileName->GetText(aSship_50, aSRigrepair0, m_rigRepairText0);
         lpFileName->GetText(aSship_51, aSRigrepair1, m_rigRepairText1);
 
-        const char * leakText = (player->m_hullRatio < g_flt05)
-                                    ? m_textLeaking
-                                    : g_shipScreen_empty20;
+        const char * leakText = (player->m_hullRatio < g_flt05) ? m_textLeaking : g_shipScreen_empty20;
         m_editLeaking->SetText(leakText);
         m_editMastBroken->SetText(g_shipScreen_empty24);
 
@@ -448,30 +360,18 @@ void CSShip::DrawInfo()
 
         int selectedWeapon = player->m_weaponIndex;
         m_editCannon->SetText(m_weapons[selectedWeapon].m_text);
-        BlitImage(m_surface8, m_weapons[selectedWeapon].m_image,
-                  &m_cannonRect, 0, 0, 0);
+        BlitImage(m_surface8, m_weapons[selectedWeapon].m_image, &m_cannonRect, 0, 0, 0);
 
-        STATUS_DrawText(ArgList, m_editChar->m_fontName,
-                        m_editChar->m_fontSize, m_surface8,
-                        m_labelGunports.m_x, m_labelGunports.m_y,
-                        (char)m_labelGunports.m_flags, 0,
-                        m_labelGunports.m_color, aD_58,
+        STATUS_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize, m_surface8, m_labelGunports.m_x,
+                        m_labelGunports.m_y, (char)m_labelGunports.m_flags, 0, m_labelGunports.m_color, aD_58,
                         backCannons + 2 * deckCannons);
-        STATUS_DrawText(ArgList, m_editChar->m_fontName,
-                        m_editChar->m_fontSize, m_surface8,
-                        m_labelBoard.m_x, m_labelBoard.m_y,
-                        (char)m_labelBoard.m_flags, 0, m_labelBoard.m_color,
-                        aDD_4, deckCannons, deckCannons);
-        STATUS_DrawText(ArgList, m_editChar->m_fontName,
-                        m_editChar->m_fontSize, m_surface8,
-                        m_labelStern.m_x, m_labelStern.m_y,
-                        (char)m_labelStern.m_flags, 0, m_labelStern.m_color,
-                        aD_59, backCannons);
-        STATUS_DrawText(ArgList, m_editChar->m_fontName,
-                        m_editChar->m_fontSize, m_surface8,
-                        m_labelCaliberSet.m_x, m_labelCaliberSet.m_y,
-                        (char)m_labelCaliberSet.m_flags, 0,
-                        m_labelCaliberSet.m_color, aD_60,
+        STATUS_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize, m_surface8, m_labelBoard.m_x,
+                        m_labelBoard.m_y, (char)m_labelBoard.m_flags, 0, m_labelBoard.m_color, aDD_4, deckCannons,
+                        deckCannons);
+        STATUS_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize, m_surface8, m_labelStern.m_x,
+                        m_labelStern.m_y, (char)m_labelStern.m_flags, 0, m_labelStern.m_color, aD_59, backCannons);
+        STATUS_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize, m_surface8, m_labelCaliberSet.m_x,
+                        m_labelCaliberSet.m_y, (char)m_labelCaliberSet.m_flags, 0, m_labelCaliberSet.m_color, aD_60,
                         g_data->m_cannons[selectedWeapon].m_params[0]);
 
         int caliberAllowed = 12;
@@ -479,28 +379,17 @@ void CSShip::DrawInfo()
             caliberAllowed = 16;
         if (ship->m_weaponType & 4)
             caliberAllowed = 24;
-        STATUS_DrawText(ArgList, m_editChar->m_fontName,
-                        m_editChar->m_fontSize, m_surface8,
-                        m_labelCaliberAllowed.m_x, m_labelCaliberAllowed.m_y,
-                        (char)m_labelCaliberAllowed.m_flags, 0,
+        STATUS_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize, m_surface8, m_labelCaliberAllowed.m_x,
+                        m_labelCaliberAllowed.m_y, (char)m_labelCaliberAllowed.m_flags, 0,
                         m_labelCaliberAllowed.m_color, aD_61, caliberAllowed);
-        STATUS_DrawText(ArgList, m_editChar->m_fontName,
-                        m_editChar->m_fontSize, m_surface8,
-                        m_labelShotweight.m_x, m_labelShotweight.m_y,
-                        (char)m_labelShotweight.m_flags, 0,
-                        m_labelShotweight.m_color, aD_62,
+        STATUS_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize, m_surface8, m_labelShotweight.m_x,
+                        m_labelShotweight.m_y, (char)m_labelShotweight.m_flags, 0, m_labelShotweight.m_color, aD_62,
                         g_data->m_cannons[selectedWeapon].m_params[0]);
-        STATUS_DrawText(ArgList, m_editChar->m_fontName,
-                        m_editChar->m_fontSize, m_surface8,
-                        m_labelFirerange.m_x, m_labelFirerange.m_y,
-                        (char)m_labelFirerange.m_flags, 0,
-                        m_labelFirerange.m_color, aD_63,
+        STATUS_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize, m_surface8, m_labelFirerange.m_x,
+                        m_labelFirerange.m_y, (char)m_labelFirerange.m_flags, 0, m_labelFirerange.m_color, aD_63,
                         g_data->m_cannons[selectedWeapon].m_params[1]);
-        STATUS_DrawText(ArgList, m_editChar->m_fontName,
-                        m_editChar->m_fontSize, m_surface8,
-                        m_labelReloadrate.m_x, m_labelReloadrate.m_y,
-                        (char)m_labelReloadrate.m_flags, 0,
-                        m_labelReloadrate.m_color, aD_64,
+        STATUS_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize, m_surface8, m_labelReloadrate.m_x,
+                        m_labelReloadrate.m_y, (char)m_labelReloadrate.m_flags, 0, m_labelReloadrate.m_color, aD_64,
                         m_weapons[selectedWeapon].m_reloadtime);
     }
     catch (int ex)
@@ -606,8 +495,7 @@ void __fastcall CSShip::ButtonCallback(CButton * b, CSShip * self)
         b->m_24 = 0;
         int id = b->m_1C;
         int surface = self->m_buttons[id].m_surfaces[b->m_20];
-        BlitImageAuto(self->m_surface8, surface, b->m_rect.left,
-                      b->m_rect.top, 1);
+        BlitImageAuto(self->m_surface8, surface, b->m_rect.left, b->m_rect.top, 1);
 
         if (oldState == 1 || clicked)
         {
@@ -629,20 +517,16 @@ void __fastcall CSShip::ButtonCallback(CButton * b, CSShip * self)
                 STATUS_SwitchScreen(4);
                 break;
             case 6:
-                g_field25EF8 =
-                    g_party[--g_field24520];
-                g_field25EFC =
-                    STATUS_FindShipIndex(g_field25EF8);
+                g_field25EF8 = g_party[--g_field24520];
+                g_field25EFC = STATUS_FindShipIndex(g_field25EF8);
                 if (g_field24520 == 0)
                     b->SetEnabled(0);
                 STATUS_SwitchScreen(2);
                 self->m_buttons[7].m_control->SetEnabled(1);
                 break;
             case 7:
-                g_field25EF8 =
-                    g_party[++g_field24520];
-                g_field25EFC =
-                    STATUS_FindShipIndex(g_field25EF8);
+                g_field25EF8 = g_party[++g_field24520];
+                g_field25EFC = STATUS_FindShipIndex(g_field25EF8);
                 STATUS_SwitchScreen(2);
                 if (g_field24520 >= g_field25528 - 1)
                     b->SetEnabled(0);
@@ -677,9 +561,7 @@ void __fastcall CSShip::EditHelpCallback(CEdit * e, CSShip * self)
 
         int lineHeight = e->m_lineHeight;
         int top = e->m_rect.top;
-        int centeredY = (int)((double)(e->m_rect.bottom - top -
-                                      lineHeight * e->m_lineCount) *
-                              g_flt05);
+        int centeredY = (int)((double)(e->m_rect.bottom - top - lineHeight * e->m_lineCount) * g_flt05);
         int line = e->m_topLine;
         char destination[256];
         while (line < e->m_topLine + e->m_visibleLines)
@@ -689,13 +571,10 @@ void __fastcall CSShip::EditHelpCallback(CEdit * e, CSShip * self)
                 int count = e->m_lines[line].count;
                 strncpy(destination, e->m_lines[line].start, count);
                 destination[count] = 0;
-                int x = (int)((double)(e->m_rect.left + e->m_rect.right) *
-                              g_flt05);
-                int y = top + centeredY +
-                        (line - e->m_topLine) * lineHeight;
-                STATUS_DrawText(ArgList, e->m_fontName, e->m_fontSize,
-                                self->m_surface8, x, y, 1, 1, e->m_color,
-                                aS_8, destination);
+                int x = (int)((double)(e->m_rect.left + e->m_rect.right) * g_flt05);
+                int y = top + centeredY + (line - e->m_topLine) * lineHeight;
+                STATUS_DrawText(ArgList, e->m_fontName, e->m_fontSize, self->m_surface8, x, y, 1, 1, e->m_color, aS_8,
+                                destination);
             }
             ++line;
         }
@@ -728,8 +607,7 @@ void __fastcall CSShip::EditShipNameCallback(CEdit * e, CSShip * self)
 
         if (g_field24520 == 0)
         {
-            STATUS_PLAYER_SHIP_VIEW * player =
-                (STATUS_PLAYER_SHIP_VIEW *)g_player;
+            STATUS_PLAYER_SHIP_VIEW * player = (STATUS_PLAYER_SHIP_VIEW *)g_player;
             strncpy(player->m_shipName, e->m_text, 0x1F);
         }
 
@@ -741,11 +619,9 @@ void __fastcall CSShip::EditShipNameCallback(CEdit * e, CSShip * self)
             int count = e->m_lines[line].count;
             strncpy(destination, e->m_lines[line].start, count);
             destination[count] = 0;
-            int x = (int)((double)(e->m_rect.left + e->m_rect.right) *
-                          g_flt05);
+            int x = (int)((double)(e->m_rect.left + e->m_rect.right) * g_flt05);
             int y = centerY - e->m_lineHeight / 2;
-            STATUS_DrawText(ArgList, e->m_fontName, e->m_fontSize,
-                            self->m_surface8, x, y, 1, 1, e->m_color,
+            STATUS_DrawText(ArgList, e->m_fontName, e->m_fontSize, self->m_surface8, x, y, 1, 1, e->m_color,
                             destination);
             ++line;
         }
@@ -753,29 +629,21 @@ void __fastcall CSShip::EditShipNameCallback(CEdit * e, CSShip * self)
         if (e->m_blinkState)
         {
             int activeLine = e->m_activeLine;
-            strncpy(destination, e->m_lines[activeLine].start,
-                    e->m_lines[activeLine].count);
+            strncpy(destination, e->m_lines[activeLine].start, e->m_lines[activeLine].count);
 
             int halfLine;
-            ArgList->Measure(e->m_fontName, e->m_fontSize, 1, destination,
-                             &halfLine, 0);
+            ArgList->Measure(e->m_fontName, e->m_fontSize, 1, destination, &halfLine, 0);
 
-            int cursorPos = e->m_cursor -
-                            (int)(e->m_lines[activeLine].start -
-                                  e->m_lines[0].start);
+            int cursorPos = e->m_cursor - (int)(e->m_lines[activeLine].start - e->m_lines[0].start);
             destination[cursorPos] = 0;
 
             int halfCursor;
-            ArgList->Measure(e->m_fontName, e->m_fontSize, 1, destination,
-                             &halfCursor, 0);
+            ArgList->Measure(e->m_fontName, e->m_fontSize, 1, destination, &halfCursor, 0);
 
-            int x = (int)((double)(halfCursor - halfLine / 2) +
-                          (double)(e->m_rect.left + e->m_rect.right) *
-                              g_flt05 -
+            int x = (int)((double)(halfCursor - halfLine / 2) + (double)(e->m_rect.left + e->m_rect.right) * g_flt05 -
                           (double)g_scaleXBase * g_flt30);
             int y = centerY - e->m_fontSize / 2;
-            STATUS_DrawText(ArgList, e->m_fontName, e->m_fontSize,
-                            self->m_surface8, x, y, 0, 1, e->m_color,
+            STATUS_DrawText(ArgList, e->m_fontName, e->m_fontSize, self->m_surface8, x, y, 0, 1, e->m_color,
                             g_pipeSpace);
         }
     }

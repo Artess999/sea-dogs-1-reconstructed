@@ -20,7 +20,8 @@ VIDEO_AVI::~VIDEO_AVI()
 
 void VIDEO_AVI::Close()
 {
-    if (m_open) {
+    if (m_open)
+    {
         GlobalUnlock(m_hMem);
         GlobalFree(m_hMem);
         AVIStreamRelease(m_stream);
@@ -31,8 +32,7 @@ void VIDEO_AVI::Close()
     }
 }
 
-byte VIDEO_AVI::Open(char * filename, unsigned int width, unsigned int height,
-                     byte compress)
+byte VIDEO_AVI::Open(char * filename, unsigned int width, unsigned int height, byte compress)
 {
     Close();
 
@@ -67,27 +67,32 @@ byte VIDEO_AVI::Open(char * filename, unsigned int width, unsigned int height,
     strcpy(psi.szName, g_aviName);
 
     hr = AVIFileCreateStreamA(m_file, &m_stream, &psi);
-    if (hr != AVIERR_OK) {
+    if (hr != AVIERR_OK)
+    {
         AVIFileRelease(m_file);
         return 0;
     }
 
-    if (m_compress) {
+    if (m_compress)
+    {
         m_compressed = m_stream;
         memset(&m_opts, 0, sizeof(m_opts));
         LPAVICOMPRESSOPTIONS aopts = &m_opts;
-        if (AVISaveOptions(0, 0, 1, &m_compressed,
-                           (LPAVICOMPRESSOPTIONS FAR *)&aopts)) {
+        if (AVISaveOptions(0, 0, 1, &m_compressed, (LPAVICOMPRESSOPTIONS FAR *)&aopts))
+        {
             hr = AVIMakeCompressedStream(&m_stream, m_compressed, &m_opts, 0);
             if (hr != AVIERR_OK)
                 m_compress = 0;
-        } else {
+        }
+        else
+        {
             m_compress = 0;
         }
     }
 
     hr = AVIStreamSetFormat(m_stream, 0, &m_bih, sizeof(m_bih));
-    if (hr != AVIERR_OK) {
+    if (hr != AVIERR_OK)
+    {
         AVIStreamRelease(m_stream);
         if (m_compress)
             AVIStreamRelease(m_compressed);
@@ -97,7 +102,8 @@ byte VIDEO_AVI::Open(char * filename, unsigned int width, unsigned int height,
 
     m_hMem = GlobalAlloc(GMEM_MOVEABLE, m_bih.biSizeImage + sizeof(m_bih));
     m_buffer = GlobalLock(m_hMem);
-    if (m_buffer == 0) {
+    if (m_buffer == 0)
+    {
         AVIStreamRelease(m_stream);
         if (m_compress)
             AVIStreamRelease(m_compressed);
@@ -116,19 +122,22 @@ void VIDEO_AVI::Frame(unsigned int * pixels, int pitch, int format)
     if (!m_open)
         return;
 
-    switch (format) {
-    case 1: {
+    switch (format)
+    {
+    case 1:
+    {
         int x = (int)m_bih.biWidth;
         int y = (int)m_bih.biHeight;
         unsigned int bmpPtch = (unsigned int)m_stride;
         unsigned char * src = (unsigned char *)pixels;
-        unsigned char * dst = (unsigned char *)m_buffer +
-                              (y - 1) * (int)bmpPtch;
-        do {
+        unsigned char * dst = (unsigned char *)m_buffer + (y - 1) * (int)bmpPtch;
+        do
+        {
             unsigned char * s = src;
             unsigned char * d = dst;
             int count = x;
-            do {
+            do
+            {
                 unsigned int v = *(const unsigned int *)s;
                 unsigned int b = (v & 0x1f) << 3;
                 unsigned int g = (v & 0x3e0) << 6;
@@ -148,18 +157,20 @@ void VIDEO_AVI::Frame(unsigned int * pixels, int pitch, int format)
         return;
     }
 
-    case 2: {
+    case 2:
+    {
         int x = (int)m_bih.biWidth;
         int y = (int)m_bih.biHeight;
         unsigned int bmpPtch = (unsigned int)m_stride;
         unsigned char * src = (unsigned char *)pixels;
-        unsigned char * dst = (unsigned char *)m_buffer +
-                              (y - 1) * (int)bmpPtch;
-        do {
+        unsigned char * dst = (unsigned char *)m_buffer + (y - 1) * (int)bmpPtch;
+        do
+        {
             unsigned char * s = src;
             unsigned char * d = dst;
             int count = x;
-            do {
+            do
+            {
                 unsigned int v = *(const unsigned int *)s;
                 unsigned int b = (v & 0x1f) << 3;
                 unsigned int g = (v & 0x7e0) << 5;
@@ -179,18 +190,20 @@ void VIDEO_AVI::Frame(unsigned int * pixels, int pitch, int format)
         return;
     }
 
-    case 3: {
+    case 3:
+    {
         int x = (int)m_bih.biWidth;
         int y = (int)m_bih.biHeight;
         unsigned int bmpPtch = (unsigned int)m_stride;
         unsigned char * src = (unsigned char *)pixels;
-        unsigned char * dst = (unsigned char *)m_buffer +
-                              (y - 1) * (int)bmpPtch;
-        do {
+        unsigned char * dst = (unsigned char *)m_buffer + (y - 1) * (int)bmpPtch;
+        do
+        {
             unsigned char * s = src;
             unsigned char * d = dst;
             int count = x;
-            do {
+            do
+            {
                 unsigned int v = *(const unsigned int *)s;
                 *(short *)d = (short)v;
                 d[2] = (unsigned char)(v >> 16);
@@ -203,18 +216,20 @@ void VIDEO_AVI::Frame(unsigned int * pixels, int pitch, int format)
         return;
     }
 
-    case 4: {
+    case 4:
+    {
         int x = (int)m_bih.biWidth;
         int y = (int)m_bih.biHeight;
         unsigned int bmpPtch = (unsigned int)m_stride;
         unsigned char * src = (unsigned char *)pixels;
-        unsigned char * dst = (unsigned char *)m_buffer +
-                              (y - 1) * (int)bmpPtch;
-        do {
+        unsigned char * dst = (unsigned char *)m_buffer + (y - 1) * (int)bmpPtch;
+        do
+        {
             unsigned char * s = src;
             unsigned char * d = dst;
             int count = x;
-            do {
+            do
+            {
                 unsigned int v = *(const unsigned int *)s;
                 *(short *)d = (short)v;
                 d[2] = (unsigned char)(v >> 16);
@@ -238,8 +253,7 @@ byte VIDEO_AVI::WriteFrame()
     if (!m_open)
         return 0;
 
-    if (AVIStreamWrite(m_stream, m_frame, 1, m_buffer, m_bih.biSizeImage,
-                       0x10, 0, 0) != 0)
+    if (AVIStreamWrite(m_stream, m_frame, 1, m_buffer, m_bih.biSizeImage, 0x10, 0, 0) != 0)
         return 0;
 
     ++m_frame;

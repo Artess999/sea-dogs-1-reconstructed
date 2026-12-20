@@ -46,8 +46,7 @@ int SQUAD_CONTROL::ActivateSelection()
                 v2 = (m_66820 == (dword)m_entries[v3].m_ship);
             }
             ++v3;
-        }
-        while (v3 < m_shipCount);
+        } while (v3 < m_shipCount);
     }
 
     int selected = 0;
@@ -173,8 +172,7 @@ int SQUAD_CONTROL::CycleCommandNext()
             m_65898 = 1;
             return result;
         }
-    }
-    while (!v7);
+    } while (!v7);
     if (m_66828 >= 5)
         m_66828 = 0;
     m_commandIcons[m_66828].SetActive(1);
@@ -196,19 +194,24 @@ int SQUAD_CONTROL::CycleCommandPrev()
         switch (m_66828)
         {
         case 0:
-            if (!(flags & 1)) ok = 0;
+            if (!(flags & 1))
+                ok = 0;
             break;
         case 1:
-            if (!(flags & 2) || !(flags & 0x40)) ok = 0;
+            if (!(flags & 2) || !(flags & 0x40))
+                ok = 0;
             break;
         case 2:
-            if (!(flags & 4)) ok = 0;
+            if (!(flags & 4))
+                ok = 0;
             break;
         case 3:
-            if (!CountInactive()) ok = 0;
+            if (!CountInactive())
+                ok = 0;
             break;
         case 4:
-            if (!(flags & 0x10) || !(flags & 0x40)) ok = 0;
+            if (!(flags & 0x10) || !(flags & 0x40))
+                ok = 0;
             break;
         default:
             break;
@@ -272,15 +275,13 @@ int SQUAD_CONTROL::SelectNextShip()
                     m_entries[m_selectedIndex].m_data.m_338 = (dword)m_entries[i].m_ship;
                     m_entries[i].m_data.SetSelected(1);
                     m_entries[i].m_icon.SetState(1);
-                    return (int)((VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_6683C, 0,
-                                                        aLb_1, m_entries[i].m_ship->m_id, 1));
+                    return (int)((VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_6683C, 0, aLb_1, m_entries[i].m_ship->m_id, 1));
                 }
                 if (m_entries[m_selectedIndex].m_data.m_338 == (dword)m_entries[i].m_ship)
                     v2 = 1;
             }
             ++i;
-        }
-        while (i < m_shipCount);
+        } while (i < m_shipCount);
     }
     int result = 0;
     if (m_shipCount > 0)
@@ -296,8 +297,7 @@ int SQUAD_CONTROL::SelectNextShip()
         m_entries[m_selectedIndex].m_data.m_338 = (dword)m_entries[result].m_ship;
         m_entries[result].m_data.SetSelected(1);
         m_entries[result].m_icon.SetState(1);
-        return (int)((VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_6683C, 0,
-                                            aLb_2, m_entries[result].m_ship->m_id, 1));
+        return (int)((VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_6683C, 0, aLb_2, m_entries[result].m_ship->m_id, 1));
     }
     return result;
 }
@@ -319,8 +319,7 @@ int SQUAD_CONTROL::SelectOtherPrev()
                     m_entries[sel].m_data.m_338 = (dword)m_entries[i].m_ship;
                     m_entries[i].m_data.SetSelected(1);
                     m_entries[i].m_icon.SetState(1);
-                    return (int)((VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_6683C, 0,
-                                                        aLb_3, m_entries[i].m_ship->m_id, 1));
+                    return (int)((VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_6683C, 0, aLb_3, m_entries[i].m_ship->m_id, 1));
                 }
                 v10 = (m_entries[sel].m_data.m_338 == (dword)m_entries[i].m_ship);
             }
@@ -332,8 +331,7 @@ int SQUAD_CONTROL::SelectOtherPrev()
                 m_entries[m_selectedIndex].m_data.m_338 = (dword)m_entries[i2].m_ship;
                 m_entries[i2].m_data.SetSelected(1);
                 m_entries[i2].m_icon.SetState(1);
-                return (int)((VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_6683C, 0,
-                                                    aLb_4, m_entries[i2].m_ship->m_id, 1));
+                return (int)((VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_6683C, 0, aLb_4, m_entries[i2].m_ship->m_id, 1));
             }
         }
         return 0;

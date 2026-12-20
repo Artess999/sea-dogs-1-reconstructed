@@ -10,15 +10,14 @@
 #include "service.h"
 #include "vapi.h"
 
-
 struct DT_DISPATCH_TABLE
 {
     void * slots[0xB4 / 4];
-    dword (__cdecl *cmd)(void * api, dword cmd, ...);
-    dword (__cdecl *event)(void * api, dword cmd, ...);
-    dword (__cdecl *eventRet)(void * api, dword cmd, ...);
+    dword(__cdecl * cmd)(void * api, dword cmd, ...);
+    dword(__cdecl * event)(void * api, dword cmd, ...);
+    dword(__cdecl * eventRet)(void * api, dword cmd, ...);
     void * unk_C0[0x48 / 4];
-    dword (__cdecl *v66)(dword a, char * fmt, dword b);
+    dword(__cdecl * v66)(dword a, char * fmt, dword b);
 };
 
 struct DT_DISPATCH_OBJECT
@@ -26,54 +25,51 @@ struct DT_DISPATCH_OBJECT
     DT_DISPATCH_TABLE * table;
 };
 
-#define DT_CMD_OF(iface) \
-    (((DT_DISPATCH_OBJECT *)(iface))->table->cmd)
-#define DT_EVENT_OF(iface) \
-    (((DT_DISPATCH_OBJECT *)(iface))->table->event)
-
+#define DT_CMD_OF(iface) (((DT_DISPATCH_OBJECT *)(iface))->table->cmd)
+#define DT_EVENT_OF(iface) (((DT_DISPATCH_OBJECT *)(iface))->table->event)
 
 class DT_QUAD
 {
-public:
+  public:
     void Setup(float left, float right, float bottom, float top);
 
-    TEXTURED_FACE m_face[6];      // +0x00 .. +0xBF
+    TEXTURED_FACE m_face[6]; // +0x00 .. +0xBF
 };
 
 // One text line block: a 4-byte line count followed by 25 lines of 0x180
 // bytes. 0x2584 bytes.
 struct DT_LINE_RECORD
 {
-    int  lineCount;         // +0x00
-    char lines[25][0x180];  // +0x04 .. +0x2583
+    int lineCount;         // +0x00
+    char lines[25][0x180]; // +0x04 .. +0x2583
 };
 
 // One node/title descriptor. 0x430 bytes.
 struct DT_NODE
 {
-    byte  unk_0000[0x404];  // +0x000 .. +0x403
-    RECT_F m_rect;          // +0x404 .. +0x413 (header copy of the text rect)
-    dword unk_414;          // +0x414 .. +0x417
-    char *m_text;           // +0x418
-    byte  unk_41C[8];       // +0x41C .. +0x423
-    int   m_424;            // +0x424
-    int   m_428;            // +0x428
-    int   m_height;         // +0x42C
+    byte unk_0000[0x404]; // +0x000 .. +0x403
+    RECT_F m_rect;        // +0x404 .. +0x413 (header copy of the text rect)
+    dword unk_414;        // +0x414 .. +0x417
+    char * m_text;        // +0x418
+    byte unk_41C[8];      // +0x41C .. +0x423
+    int m_424;            // +0x424
+    int m_428;            // +0x428
+    int m_height;         // +0x42C
 };
 
 struct DT_LINK
 {
-    dword m_tag;            // +0x00
-    dword unk_04;           // +0x04
-    char *m_name;           // +0x08
-    char *m_title;          // +0x0C
+    dword m_tag;    // +0x00
+    dword unk_04;   // +0x04
+    char * m_name;  // +0x08
+    char * m_title; // +0x0C
 };
 
 // The dialog text parser embedded at +0x69BFC of DIALOG_TERMINAL.
 // 0x11A4 bytes.
 class DT_TEXT : public Entity
 {
-public:
+  public:
     DT_TEXT();
     virtual ~DT_TEXT();
 
@@ -86,22 +82,22 @@ public:
     int FindTag(int start, char tag, char ** out);
     int GetLink(int index, const char ** out);
 
-    byte  unk_0004[0x80];   // +0x004 .. +0x083
-    char  m_filename[0x104];// +0x084 .. +0x187
-    void *m_rawData;        // +0x188
-    void *m_textData;       // +0x18C
+    byte unk_0004[0x80];    // +0x004 .. +0x083
+    char m_filename[0x104]; // +0x084 .. +0x187
+    void * m_rawData;       // +0x188
+    void * m_textData;      // +0x18C
     dword m_fileSize;       // +0x190
-    int   m_recordIndex;    // +0x194
-    char *m_recordName;     // +0x198
-    char *m_recordTitle;    // +0x19C
-    int   m_linkCount;      // +0x1A0
+    int m_recordIndex;      // +0x194
+    char * m_recordName;    // +0x198
+    char * m_recordTitle;   // +0x19C
+    int m_linkCount;        // +0x1A0
     DT_LINK m_links[256];   // +0x1A4 .. +0x11A3
 };
 
 // The localized INI path helper. 0x700 bytes.
 class DT_PATH
 {
-public:
+  public:
     DT_PATH(const char * file, const char * dir, const char * lang);
     ~DT_PATH();
 
@@ -117,7 +113,7 @@ public:
 };
 class DT_IDF
 {
-public:
+  public:
     DT_IDF();
     virtual ~DT_IDF();
     virtual BOOL Open(const char * filename);
@@ -128,44 +124,44 @@ public:
     int FindRecord(const char * name);
     const char * FindField(int record, const char * fieldName);
 
-    dword m_header0;        // +0x0004
-    int   m_recordCount;    // +0x0008
-    dword m_header2;        // +0x000C
-    dword m_fieldCount;     // +0x0010
-    IDF_FIELD m_fields[32];  // +0x0014 .. +0x1093
-    dword m_cacheEnabled;   // +0x1094
-    int   m_cacheCount;     // +0x1098
-    int   m_cacheNext;      // +0x109C
-    dword m_cacheIds[32];   // +0x10A0 .. +0x111F
+    dword m_header0;             // +0x0004
+    int m_recordCount;           // +0x0008
+    dword m_header2;             // +0x000C
+    dword m_fieldCount;          // +0x0010
+    IDF_FIELD m_fields[32];      // +0x0014 .. +0x1093
+    dword m_cacheEnabled;        // +0x1094
+    int m_cacheCount;            // +0x1098
+    int m_cacheNext;             // +0x109C
+    dword m_cacheIds[32];        // +0x10A0 .. +0x111F
     IDF_CACHE_ENTRY m_cache[32]; // +0x1120 .. +0x2219F
-    HANDLE m_hFile;         // +0x221A0
-    dword m_currentRecord;  // +0x221A4
-    dword unk_221A8;        // +0x221A8
-    char  m_filename[MAX_PATH]; // +0x221AC .. +0x222AF
-    dword *m_offsets;       // +0x222B0
-    dword *m_keys;          // +0x222B4
-    dword unk_222B8;        // +0x222B8
-    int   m_lastFieldIndex; // +0x222BC
+    HANDLE m_hFile;              // +0x221A0
+    dword m_currentRecord;       // +0x221A4
+    dword unk_221A8;             // +0x221A8
+    char m_filename[MAX_PATH];   // +0x221AC .. +0x222AF
+    dword * m_offsets;           // +0x222B0
+    dword * m_keys;              // +0x222B4
+    dword unk_222B8;             // +0x222B8
+    int m_lastFieldIndex;        // +0x222BC
 };
 
 // Message overlay used by ProcessMessage.  Points at MESSAGE::reserved
 // (+0x10); payload starts at +0x04 = message +0x14.
 struct DT_MESSAGE_PAYLOAD
 {
-    dword reserved;         // +0x00 (= message +0x10)
-    char payload[1];        // +0x04 (= message +0x14)
+    dword reserved;  // +0x00 (= message +0x10)
+    char payload[1]; // +0x04 (= message +0x14)
 };
 
 struct DT_MESSAGE_ITEM
 {
-    dword length;           // +0x00
-    char text[1];           // +0x04
+    dword length; // +0x00
+    char text[1]; // +0x04
 };
 
 // The dialog terminal entity. 0x6ADA4 bytes.
 class DIALOG_TERMINAL : public Entity
 {
-public:
+  public:
     DIALOG_TERMINAL();
     virtual ~DIALOG_TERMINAL();
     virtual dword Init(void * api);
@@ -182,82 +178,82 @@ public:
     int SelectLink(int a, int linkIndex);
     int WrapText(const char * text, int index);
 
-    dword m_04;             // +0x004
-    dword m_08;             // +0x008
-    dword m_0C;             // +0x00C
-    byte  m_pad10[0x74];    // +0x010 .. +0x083
-    long  m_font;           // +0x084
-    long  m_fontShadow;     // +0x088
-    dword m_charWidths[256];// +0x08C .. +0x48B
-    long  m_fontShadowFlag; // +0x48C
+    dword m_04;                 // +0x004
+    dword m_08;                 // +0x008
+    dword m_0C;                 // +0x00C
+    byte m_pad10[0x74];         // +0x010 .. +0x083
+    long m_font;                // +0x084
+    long m_fontShadow;          // +0x088
+    dword m_charWidths[256];    // +0x08C .. +0x48B
+    long m_fontShadowFlag;      // +0x48C
     DT_LINE_RECORD m_lines[16]; // +0x490 .. +0x25CCF
 
-    VAPI *m_api;          // +0x25CD0
-    VAPI *m_event;        // +0x25CD4
-    SERVICE *m_service;     // +0x25CD8
-    SERVICE *m_service2;    // +0x25CDC
-    dword m_25CE0;          // +0x25CE0
-    long  m_25CE4;          // +0x25CE4
-    long  m_25CE8;          // +0x25CE8
-    RECT  m_btnNext;        // +0x25CEC .. +0x25CFB
-    RECT  m_btnPrev;        // +0x25CFC .. +0x25D0B
-    byte  m_padD0C[0x10];   // +0x25D0C .. +0x25D1B
-    dword m_showNext;       // +0x25D1C
-    dword m_showPrev;       // +0x25D20
-    dword m_hoverNext;      // +0x25D24
-    dword m_hoverPrev;      // +0x25D28
-    long  m_scrollAmount;   // +0x25D2C
-    long  m_scrollRemainder;// +0x25D30
-    dword m_25D34;          // +0x25D34
-    dword m_25D38;          // +0x25D38
-    dword m_oldStates[3];   // +0x25D3C .. +0x25D47
-    dword m_stateFlags[3];  // +0x25D48 .. +0x25D53
-    dword m_stateIds[3];    // +0x25D54 .. +0x25D5F
-    dword m_stateStatus[3]; // +0x25D60 .. +0x25D6B
-    long  m_dialogId;       // +0x25D6C
-    long  m_25D70;          // +0x25D70
-    char  m_bufA[0x104];    // +0x25D74 .. +0x25E77
-    char  m_dialogName[0x104]; // +0x25E78 .. +0x25F7B
-    char  m_messageText[0x104]; // +0x25F7C .. +0x2607F
-    int   m_nodeCount;      // +0x26080
-    DT_NODE m_header;       // +0x26084 .. +0x264B3
-    DT_NODE m_nodes[256];   // +0x264B4 .. +0x694B3
+    VAPI * m_api;              // +0x25CD0
+    VAPI * m_event;            // +0x25CD4
+    SERVICE * m_service;       // +0x25CD8
+    SERVICE * m_service2;      // +0x25CDC
+    dword m_25CE0;             // +0x25CE0
+    long m_25CE4;              // +0x25CE4
+    long m_25CE8;              // +0x25CE8
+    RECT m_btnNext;            // +0x25CEC .. +0x25CFB
+    RECT m_btnPrev;            // +0x25CFC .. +0x25D0B
+    byte m_padD0C[0x10];       // +0x25D0C .. +0x25D1B
+    dword m_showNext;          // +0x25D1C
+    dword m_showPrev;          // +0x25D20
+    dword m_hoverNext;         // +0x25D24
+    dword m_hoverPrev;         // +0x25D28
+    long m_scrollAmount;       // +0x25D2C
+    long m_scrollRemainder;    // +0x25D30
+    dword m_25D34;             // +0x25D34
+    dword m_25D38;             // +0x25D38
+    dword m_oldStates[3];      // +0x25D3C .. +0x25D47
+    dword m_stateFlags[3];     // +0x25D48 .. +0x25D53
+    dword m_stateIds[3];       // +0x25D54 .. +0x25D5F
+    dword m_stateStatus[3];    // +0x25D60 .. +0x25D6B
+    long m_dialogId;           // +0x25D6C
+    long m_25D70;              // +0x25D70
+    char m_bufA[0x104];        // +0x25D74 .. +0x25E77
+    char m_dialogName[0x104];  // +0x25E78 .. +0x25F7B
+    char m_messageText[0x104]; // +0x25F7C .. +0x2607F
+    int m_nodeCount;           // +0x26080
+    DT_NODE m_header;          // +0x26084 .. +0x264B3
+    DT_NODE m_nodes[256];      // +0x264B4 .. +0x694B3
 
-    RECT_F m_layout;        // +0x694B4 .. +0x694C3
-    RECT_F m_rectC4;        // +0x694C4 .. +0x694D3
-    RECT_F m_rectD4;        // +0x694D4 .. +0x694E3
-    RECT  m_textRect;       // +0x694E4 .. +0x694F3
-    float m_scale;          // +0x694F4
-    RECT_F m_rectF8;        // +0x694F8 .. +0x69507
-    RECT_F m_rect508;       // +0x69508 .. +0x69517
-    long  m_69518;          // +0x69518
-    long  m_6951C;          // +0x6951C
-    int   m_screenW;        // +0x69520
-    int   m_screenH;        // +0x69524
-    int   m_lineHeight;     // +0x69528
-    int   m_fontSize;       // +0x6952C
-    int   m_selected;       // +0x69530
-    int   m_recordId;       // +0x69534
-    char  m_fontName[0x100];// +0x69538 .. +0x69637
-    char  m_dtPrevText[0x100]; // +0x69638 .. +0x69737
-    char  m_dtNextText[0x100]; // +0x69738 .. +0x69837
-    dword m_69838;          // +0x69838
-    dword m_6983C;          // +0x6983C
-    dword m_69840;          // +0x69840
-    long  m_popup;          // +0x69844
-    float m_slide;          // +0x69848
-    long  m_slideState;     // +0x6984C
-    long  m_slideDuration;  // +0x69850
-    long  m_textures[4];    // +0x69854 .. +0x69863
-    long  m_buttonTexture;  // +0x69864
-    TEXTURED_FACE m_faces[12];    // +0x69868 .. +0x699E7
-    char  m_bgTextureName[0x100]; // +0x699E8 .. +0x69AE7
-    char  m_borderTextureName[0x100]; // +0x69AE8 .. +0x69BE7
-    int   m_contentHeight;  // +0x69BE8
-    byte  m_69BEC[12];      // +0x69BEC .. +0x69BF7
-    float m_scroll;         // +0x69BF8
-    DT_TEXT m_text;         // +0x69BFC .. +0x6AD9F
-    dword m_6ADA0;          // +0x6ADA0
+    RECT_F m_layout;                 // +0x694B4 .. +0x694C3
+    RECT_F m_rectC4;                 // +0x694C4 .. +0x694D3
+    RECT_F m_rectD4;                 // +0x694D4 .. +0x694E3
+    RECT m_textRect;                 // +0x694E4 .. +0x694F3
+    float m_scale;                   // +0x694F4
+    RECT_F m_rectF8;                 // +0x694F8 .. +0x69507
+    RECT_F m_rect508;                // +0x69508 .. +0x69517
+    long m_69518;                    // +0x69518
+    long m_6951C;                    // +0x6951C
+    int m_screenW;                   // +0x69520
+    int m_screenH;                   // +0x69524
+    int m_lineHeight;                // +0x69528
+    int m_fontSize;                  // +0x6952C
+    int m_selected;                  // +0x69530
+    int m_recordId;                  // +0x69534
+    char m_fontName[0x100];          // +0x69538 .. +0x69637
+    char m_dtPrevText[0x100];        // +0x69638 .. +0x69737
+    char m_dtNextText[0x100];        // +0x69738 .. +0x69837
+    dword m_69838;                   // +0x69838
+    dword m_6983C;                   // +0x6983C
+    dword m_69840;                   // +0x69840
+    long m_popup;                    // +0x69844
+    float m_slide;                   // +0x69848
+    long m_slideState;               // +0x6984C
+    long m_slideDuration;            // +0x69850
+    long m_textures[4];              // +0x69854 .. +0x69863
+    long m_buttonTexture;            // +0x69864
+    TEXTURED_FACE m_faces[12];       // +0x69868 .. +0x699E7
+    char m_bgTextureName[0x100];     // +0x699E8 .. +0x69AE7
+    char m_borderTextureName[0x100]; // +0x69AE8 .. +0x69BE7
+    int m_contentHeight;             // +0x69BE8
+    byte m_69BEC[12];                // +0x69BEC .. +0x69BF7
+    float m_scroll;                  // +0x69BF8
+    DT_TEXT m_text;                  // +0x69BFC .. +0x6AD9F
+    dword m_6ADA0;                   // +0x6ADA0
 };
 
 extern char g_linkText[0x104];

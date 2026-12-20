@@ -21,19 +21,8 @@ static const char g_cheat6[] = "\174\211\024\263\255\167\370\000\254\305\131\216
 static const char g_cheat7[] = "\164\220\017\243\255\151\365\027\351";
 static const char g_cheat8[] = "\165\215\021\263\312\004\377\023\260\200";
 
-static char * g_cheats[] =
-{
-    (char *)g_cheat0,
-    (char *)g_cheat1,
-    (char *)g_cheat2,
-    (char *)g_cheat3,
-    (char *)g_cheat4,
-    (char *)g_cheat5,
-    (char *)g_cheat6,
-    (char *)g_cheat7,
-    (char *)g_cheat8,
-    0
-};
+static char * g_cheats[] = { (char *)g_cheat0, (char *)g_cheat1, (char *)g_cheat2, (char *)g_cheat3, (char *)g_cheat4,
+                             (char *)g_cheat5, (char *)g_cheat6, (char *)g_cheat7, (char *)g_cheat8, 0 };
 
 __declspec(dllexport) Entity * CreateEntity(char * name)
 {
@@ -135,8 +124,7 @@ dword COORDINATOR::Realize(dword delta)
 
         if (m_314 >= 0)
         {
-            RENDER_NODE_UNION * node =
-                (RENDER_NODE_UNION *)m_service->v40(m_314);
+            RENDER_NODE_UNION * node = (RENDER_NODE_UNION *)m_service->v40(m_314);
             VEC3_UNION pos;
 
             node->m_kind = 1;

@@ -65,17 +65,15 @@ dword MAKE_LIGHT::ProcessMessage(MESSAGE * message)
             if (strcmp(name, "lm") == 0)
             {
                 m_entries[m_164].effect = m_api->v35("fakel", 0x27, 0);
-                VAPI_EVENT_OF(m_api)(m_api, 0x0E,
-                    m_entries[m_164].effect, 0, "fff",
-                    frame->pos.x, frame->pos.y, frame->pos.z);
+                VAPI_EVENT_OF(m_api)(m_api, 0x0E, m_entries[m_164].effect, 0, "fff", frame->pos.x, frame->pos.y,
+                                     frame->pos.z);
 
                 if (frame->name[2] == 'l')
                 {
                     m_entries[m_164].light = m_service->v38();
                     if (m_entries[m_164].light >= 0)
                     {
-                        MAKE_LIGHT_NODE * node = (MAKE_LIGHT_NODE *)
-                            m_service->v40(m_entries[m_164].light);
+                        MAKE_LIGHT_NODE * node = (MAKE_LIGHT_NODE *)m_service->v40(m_entries[m_164].light);
 
                         node->m_34 = 1.8f;
                         node->m_30 = 0.3f;
@@ -96,9 +94,8 @@ dword MAKE_LIGHT::ProcessMessage(MESSAGE * message)
                         return 0;
 
                     m_entries[m_164].effect = m_api->v35("fly", 0x27, 0);
-                    VAPI_EVENT_OF(m_api)(m_api, 0x0E,
-                        m_entries[m_164].effect, 0, "fff",
-                        frame->pos.x, frame->pos.y, frame->pos.z);
+                    VAPI_EVENT_OF(m_api)(m_api, 0x0E, m_entries[m_164].effect, 0, "fff", frame->pos.x, frame->pos.y,
+                                         frame->pos.z);
                 }
 
                 m_164++;

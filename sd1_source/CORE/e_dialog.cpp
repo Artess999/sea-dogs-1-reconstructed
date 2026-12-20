@@ -109,8 +109,7 @@ int CORE_DIALOG::Parse(char * nodeName)
         pos = FindTag(pos + 1, 'N', &nodeName);
         if (pos < 0)
             return 0;
-    }
-    while (_strcmpi(wanted, nodeName));
+    } while (_strcmpi(wanted, nodeName));
 
     m_currentName = nodeName;
     m_currentOffset = pos;

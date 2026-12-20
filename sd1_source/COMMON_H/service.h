@@ -6,7 +6,7 @@
 // The object returned by VAPI slot 0xEC; the module calls slot 0x94 on it.
 class SERVICE
 {
-public:
+  public:
     virtual ~SERVICE();
     virtual dword v01(char * name, float * pos, dword a);
     virtual dword v02(dword handle, dword part, float * pos);
@@ -18,8 +18,7 @@ public:
     virtual void v08();
     virtual void v09(float alpha);
     virtual dword v10(dword texture, void * face, dword flag);
-    virtual dword v11(float x, float y, float z, float w, dword handle, float scale,
-                       dword a, dword b, dword c);
+    virtual dword v11(float x, float y, float z, float w, dword handle, float scale, dword a, dword b, dword c);
     virtual dword v12(void * face, dword texture);
     virtual void v13(void * data);
     virtual void v14(dword handle);
@@ -40,8 +39,7 @@ public:
     virtual void * v29();
     virtual void v30();
     virtual void v31();
-    virtual float v32(float * a, float * b, void * c, void * d, void * e,
-                      float * f, dword g, void * h);
+    virtual float v32(float * a, float * b, void * c, void * d, void * e, float * f, dword g, void * h);
     virtual void v33();
     virtual void v34();
     virtual void v35(void * data);
@@ -49,7 +47,7 @@ public:
     virtual dword v37(dword id);
     virtual long v38();
     virtual void v39(dword handle);
-    virtual void *v40(dword handle);
+    virtual void * v40(dword handle);
     virtual void v41();
     virtual void v42();
     virtual void v43();

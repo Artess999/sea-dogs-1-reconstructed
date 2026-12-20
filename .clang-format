@@ -10,7 +10,8 @@ BreakBeforeBraces: Allman
 PointerAlignment: Middle
 DerivePointerAlignment: false
 ReferenceAlignment: Middle
-ColumnLimit: 80
+ColumnLimit: 120
+BreakStringLiterals: false
 AllowShortIfStatementsOnASingleLine: Never
 AllowShortLoopsOnASingleLine: false
 AllowShortFunctionsOnASingleLine: None

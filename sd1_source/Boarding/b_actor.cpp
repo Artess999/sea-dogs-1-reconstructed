@@ -41,15 +41,13 @@ int CBOARDING_KEY_TABLE::Find(int type, int key)
 {
     for (int i = 0; i < 96; ++i)
     {
-        if (m_keys[i].type == (dword)type &&
-            (m_keys[i].key1 == (dword)key || m_keys[i].key2 == (dword)key))
+        if (m_keys[i].type == (dword)type && (m_keys[i].key1 == (dword)key || m_keys[i].key2 == (dword)key))
             return i;
     }
     return -1;
 }
 
-CBOARDING_ACTOR::CBOARDING_ACTOR(CBOARDING_HOOK * hook, PLAYER * player,
-                                 CBOARDING_HUD * hud)
+CBOARDING_ACTOR::CBOARDING_ACTOR(CBOARDING_HOOK * hook, PLAYER * player, CBOARDING_HUD * hud)
 {
     m_70 = player;
     m_54 = (float)player->m_ship.m_crewCur;
@@ -90,8 +88,7 @@ CBOARDING_ACTOR::~CBOARDING_ACTOR()
 void CBOARDING_ACTOR::SetOpponent(CBOARDING_ACTOR * opponent)
 {
     m_0C = opponent;
-    float value = (m_48 - opponent->m_48) * 0.0299999993f +
-                  (m_48 * 9.0f + 1.0f) * 0.00319999992f + m_3C;
+    float value = (m_48 - opponent->m_48) * 0.0299999993f + (m_48 * 9.0f + 1.0f) * 0.00319999992f + m_3C;
     m_3C = value;
     if (value < 0.00999999978f)
         m_3C = 0.00999999978f;
@@ -107,8 +104,7 @@ int CBOARDING_ACTOR::FindAction(int id)
     return -1;
 }
 
-byte CBOARDING_ACTOR::StartAction(int id, float a3, float a4,
-                                  dword flags)
+byte CBOARDING_ACTOR::StartAction(int id, float a3, float a4, dword flags)
 {
     int index = FindAction(id);
     if (index != -1)
@@ -429,8 +425,7 @@ float CBOARDING_ACTOR::CalcDamage()
     if (b < 1.0f)
         b = 1.0f;
     int r = rand();
-    float v = (((float)r * 6.10370189e-05f - 1.0f) +
-               (float)opponent->m_70->m_ship.m_crewCur) * a * 0.1f / b;
+    float v = (((float)r * 6.10370189e-05f - 1.0f) + (float)opponent->m_70->m_ship.m_crewCur) * a * 0.1f / b;
     if (v < 0.5f)
         v = 0.5f;
     return m_54 * m_4C * v;
@@ -444,8 +439,7 @@ void CBOARDING_ACTOR::OnEvent(int type, int id, char flag)
         if (flag & 1)
             break;
 
-        if (id == 0x66 || id == 0x67 || id == 0x82 ||
-            (id >= 0x6D && id <= 0x70))
+        if (id == 0x66 || id == 0x67 || id == 0x82 || (id >= 0x6D && id <= 0x70))
         {
             g_boarding->OnInvoke((void *)m_04);
         }
@@ -508,10 +502,8 @@ void CBOARDING_ACTOR::OnEvent(int type, int id, char flag)
             CBOARDING_ACTOR * opponent = m_0C;
             if (opponent)
             {
-                float ratio = opponent->GetActionPos() /
-                              opponent->GetActionDuration();
-                if (opponent->GetCurrentActionId() == id + 8 &&
-                    ratio > 0.1f && ratio < 0.5f)
+                float ratio = opponent->GetActionPos() / opponent->GetActionDuration();
+                if (opponent->GetCurrentActionId() == id + 8 && ratio > 0.1f && ratio < 0.5f)
                 {
                     g_boarding->OnInvoke((void *)aBlock);
                     opponent->OnHit(1);
@@ -553,8 +545,7 @@ void CBOARDING_ACTOR::OnHit(char flag)
     if (b < 1.0f)
         b = 1.0f;
     int r = rand();
-    float damage = (((float)r * 6.10370189e-05f - 1.0f) +
-                    (float)opponent->m_70->m_ship.m_crewCur) * a * 0.1f / b;
+    float damage = (((float)r * 6.10370189e-05f - 1.0f) + (float)opponent->m_70->m_ship.m_crewCur) * a * 0.1f / b;
     if (damage < 0.5f)
         damage = 0.5f;
     if (flag)

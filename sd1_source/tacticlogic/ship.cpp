@@ -94,8 +94,7 @@ int TACTIC_SHIP::AddLink(TACTIC_SHIP * other)
                 *v8 = v8[1];
                 ++v8;
                 --v9;
-            }
-            while (v9);
+            } while (v9);
         }
         old->m_links[7] = 0;
     }

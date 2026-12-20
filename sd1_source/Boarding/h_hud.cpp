@@ -17,8 +17,7 @@ CBOARDING_HUD::~CBOARDING_HUD()
 {
 }
 
-byte CBOARDING_HUD::Setup(VAPI * api, BRD_SERVICE * service, PLAYER * player,
-                          float x, float y, byte left)
+byte CBOARDING_HUD::Setup(VAPI * api, BRD_SERVICE * service, PLAYER * player, float x, float y, byte left)
 {
     if (!api || !service || !player)
         return 0;
@@ -190,8 +189,7 @@ void CBOARDING_HUD::SetHealth(float value)
     if (v5 > 1.0f)
         v5 = 1.0f;
     float v15 = (1.0f - v5) * 50.0f;
-    dword color = ((dword)((int)((1.0f - v5) * 255.0f)) << 8) |
-                  (dword)((int)(v5 * 90.0f + v15));
+    dword color = ((dword)((int)((1.0f - v5) * 255.0f)) << 8) | (dword)((int)(v5 * 90.0f + v15));
     color = (color << 8) | (dword)((int)(v5 * 155.0f + v15));
 
     m_facesC[0].color = color;

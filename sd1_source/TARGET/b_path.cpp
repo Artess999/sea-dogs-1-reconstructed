@@ -3,8 +3,7 @@
 #include <string.h>
 #include "TARGET.h"
 
-char g_interfaceFormat[] =
-    "RESOURCE\\TEXTS\\%s\\INI\\interface.ini";
+char g_interfaceFormat[] = "RESOURCE\\TEXTS\\%s\\INI\\interface.ini";
 char g_hashA[4] = "#";
 char g_hashB[4] = "#";
 char g_appName[8] = "main";
@@ -106,8 +105,7 @@ TARGET_PATH::~TARGET_PATH()
 {
 }
 
-TARGET_PATH::TARGET_PATH(const char * a2, const char * a3,
-                         const char * a4)
+TARGET_PATH::TARGET_PATH(const char * a2, const char * a3, const char * a4)
 {
     GetCurrentDirectoryA(0xFF, m_dir);
     strcat(m_dir, "\\");
@@ -143,12 +141,10 @@ void TARGET_PATH::ResolveIni(char * source)
             strncat(destination, p, marker - p - 1);
             p = ExtractToken(marker, keyName, g_hashB);
             returned[0] = 0;
-            GetPrivateProfileStringA(g_appName, keyName, Default.m_iniDefault,
-                                     returned, 0x400, m_ini);
+            GetPrivateProfileStringA(g_appName, keyName, Default.m_iniDefault, returned, 0x400, m_ini);
             strcat(destination, returned);
             marker = FindMarker(p, g_hashC);
-        }
-        while (marker);
+        } while (marker);
 
         if (p)
             strcat(destination, p);

@@ -16,20 +16,9 @@ extern char g_month_oct[8];
 extern char g_month_nov[9];
 extern char g_month_dec[9];
 
-char * g_months[12] =
-{
-    g_month_jan,
-    g_month_feb,
-    g_month_mar,
-    g_month_apr,
-    g_month_may,
-    g_month_jun,
-    g_month_jul,
-    g_month_aug,
-    g_month_sep,
-    g_month_oct,
-    g_month_nov,
-    g_month_dec,
+char * g_months[12] = {
+    g_month_jan, g_month_feb, g_month_mar, g_month_apr, g_month_may, g_month_jun,
+    g_month_jul, g_month_aug, g_month_sep, g_month_oct, g_month_nov, g_month_dec,
 };
 
 char g_month_jan[8] = "January";
@@ -333,22 +322,8 @@ char g_errorCheckSkil[25] = "ERROR: Check skills.idf\n";
 
 char g_errorCheckIsla[28] = "ERROR: Check islands_x.idf\n";
 
-char g_monthTable[13][32] =
-{
-    "",
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "July",
-    "June",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December"
-};
+char g_monthTable[13][32] = { "",     "January", "February",  "March",   "April",    "May",     "July",
+                              "June", "August",  "September", "October", "November", "December" };
 
 char g_toolbarWhiteZa[28] = "toolbar\\white-zapolnenie.tf";
 

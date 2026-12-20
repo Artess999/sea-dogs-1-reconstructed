@@ -63,8 +63,7 @@ int ENGINE_FONT_MANAGER::LoadFont(const char * name, const char * fileName)
     strcpy(path, aResourceTextur_1);
     strcat(path, font->m_fileName);
 
-    HANDLE file = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, 0,
-                              OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
+    HANDLE file = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
     if (file == INVALID_HANDLE_VALUE)
     {
         delete font;
@@ -91,16 +90,14 @@ int ENGINE_FONT_MANAGER::LoadFont(const char * name, const char * fileName)
     }
 
     CloseHandle(file);
-    font->m_fontHeight = (int)((double)font->m_glyphs[0].m_y0 * 256.0 -
-                               (double)font->m_glyphs[0].m_y1 * 256.0);
+    font->m_fontHeight = (int)((double)font->m_glyphs[0].m_y0 * 256.0 - (double)font->m_glyphs[0].m_y1 * 256.0);
     font->m_refCount = 1;
     font->m_spacing = 0;
     return slot;
 }
 
 // 0x40D9B0: draw one glyph as two textured triangles.
-int ENGINE_FONT_MANAGER::DrawGlyphQuad(int fontIndex, float * position,
-                                       unsigned char ch)
+int ENGINE_FONT_MANAGER::DrawGlyphQuad(int fontIndex, float * position, unsigned char ch)
 {
     if (fontIndex < 0 || fontIndex >= 0x100)
         return 0;
@@ -126,8 +123,7 @@ int ENGINE_FONT_MANAGER::DrawGlyphQuad(int fontIndex, float * position,
     m_glyphRect.right = m_glyphRect.right + 0.00390625f;
     float width = (m_glyphRect.right - m_glyphRect.left) * m_scaleX * 256.0f;
     m_tempRect.right = width;
-    m_tempRect.bottom = (m_glyphRect.bottom - m_glyphRect.top) *
-                        m_scaleY * 256.0f;
+    m_tempRect.bottom = (m_glyphRect.bottom - m_glyphRect.top) * m_scaleY * 256.0f;
 
     int roundedWidth = (int)width;
 
@@ -173,26 +169,36 @@ int ENGINE_FONT_MANAGER::DrawGlyphQuad(int fontIndex, float * position,
     float v1 = m_glyphRect.bottom;
 
     // Triangle 1: (left,top), (left,bottom), (right,top)
-    m_vertices[0].m_x = left;  m_vertices[0].m_y = top;
-    m_vertices[0].m_u = u0;    m_vertices[0].m_v = v0;
-    m_vertices[1].m_x = left;  m_vertices[1].m_y = bottom;
-    m_vertices[1].m_u = u0;    m_vertices[1].m_v = v1;
-    m_vertices[2].m_x = right; m_vertices[2].m_y = top;
-    m_vertices[2].m_u = u1;    m_vertices[2].m_v = v0;
+    m_vertices[0].m_x = left;
+    m_vertices[0].m_y = top;
+    m_vertices[0].m_u = u0;
+    m_vertices[0].m_v = v0;
+    m_vertices[1].m_x = left;
+    m_vertices[1].m_y = bottom;
+    m_vertices[1].m_u = u0;
+    m_vertices[1].m_v = v1;
+    m_vertices[2].m_x = right;
+    m_vertices[2].m_y = top;
+    m_vertices[2].m_u = u1;
+    m_vertices[2].m_v = v0;
 
     // Triangle 2: (right,top), (left,bottom), (right,bottom)
-    m_vertices[3].m_x = right; m_vertices[3].m_y = top;
-    m_vertices[3].m_u = u1;    m_vertices[3].m_v = v0;
-    m_vertices[4].m_x = left;  m_vertices[4].m_y = bottom;
-    m_vertices[4].m_u = u0;    m_vertices[4].m_v = v1;
-    m_vertices[5].m_x = right; m_vertices[5].m_y = bottom;
-    m_vertices[5].m_u = u1;    m_vertices[5].m_v = v1;
+    m_vertices[3].m_x = right;
+    m_vertices[3].m_y = top;
+    m_vertices[3].m_u = u1;
+    m_vertices[3].m_v = v0;
+    m_vertices[4].m_x = left;
+    m_vertices[4].m_y = bottom;
+    m_vertices[4].m_u = u0;
+    m_vertices[4].m_v = v1;
+    m_vertices[5].m_x = right;
+    m_vertices[5].m_y = bottom;
+    m_vertices[5].m_u = u1;
+    m_vertices[5].m_v = v1;
 
     ENGINE_G12_RENDERER * g12 = ViewAs<ENGINE_G12_RENDERER>(lpContext);
-    g12->DrawProjectedTriangles((const ENGINE_G12_VERTEX *)m_vertices,
-                                font->m_textureHandle);
-    g12->DrawProjectedTriangles((const ENGINE_G12_VERTEX *)&m_vertices[3],
-                                font->m_textureHandle);
+    g12->DrawProjectedTriangles((const ENGINE_G12_VERTEX *)m_vertices, font->m_textureHandle);
+    g12->DrawProjectedTriangles((const ENGINE_G12_VERTEX *)&m_vertices[3], font->m_textureHandle);
 
     return roundedWidth;
 }
@@ -270,8 +276,7 @@ int ENGINE_FONT_MANAGER::MeasureText(int fontIndex, const char * text)
 }
 
 // 0x40DF20: draw a string scaled into a rectangle.
-void ENGINE_FONT_MANAGER::DrawText(int fontIndex, float * rect,
-                                   const char * text, int flags)
+void ENGINE_FONT_MANAGER::DrawText(int fontIndex, float * rect, const char * text, int flags)
 {
     if (fontIndex < 0 || fontIndex >= 0x100)
         return;
@@ -284,8 +289,7 @@ void ENGINE_FONT_MANAGER::DrawText(int fontIndex, float * rect,
         float width = rect[1] - rect[0];
         int measured = MeasureText(fontIndex, text);
         m_scaleX = (float)((double)width / (double)measured);
-        m_scaleY = (float)((double)(rect[2] - rect[3]) /
-                           (double)font->m_fontHeight);
+        m_scaleY = (float)((double)(rect[2] - rect[3]) / (double)font->m_fontHeight);
     }
     else
     {
@@ -329,8 +333,7 @@ void ENGINE_FONT_MANAGER::DrawText(int fontIndex, float * rect,
 }
 
 // 0x40E0B0: word-wrap a string, writing byte offsets of line starts.
-int ENGINE_FONT_MANAGER::WrapText(int fontIndex, void ** lineStarts,
-                                  const char * text)
+int ENGINE_FONT_MANAGER::WrapText(int fontIndex, void ** lineStarts, const char * text)
 {
     int count = 0;
     *lineStarts = m_lineStarts;
@@ -373,8 +376,7 @@ int ENGINE_FONT_MANAGER::WrapText(int fontIndex, void ** lineStarts,
             ++charIndex;
             if (!next)
                 break;
-        }
-        while (1);
+        } while (1);
     }
 
     return count;

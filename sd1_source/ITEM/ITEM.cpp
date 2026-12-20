@@ -29,12 +29,25 @@ dword ITEM::ProcessMessage(MESSAGE * message)
         return 0;
 
     ITEM_MESSAGE_CURSOR cursor = { &message->reserved };
-    const char * names[19] = {
-        "inv_gold.cff", 0, 0, 0, 0, 0, 0,
-        "inv_box.cff", "inv_box.cff", "inv_bochka.cff", "inv_linen.cff",
-        "inv_bochka.cff", "inv_box.cff", "inv_linen.cff", "inv_box.cff",
-        "inv_linen.cff", "inv_box.cff", "inv_linen.cff", "inv_box.cff"
-    };
+    const char * names[19] = { "inv_gold.cff",
+                               0,
+                               0,
+                               0,
+                               0,
+                               0,
+                               0,
+                               "inv_box.cff",
+                               "inv_box.cff",
+                               "inv_bochka.cff",
+                               "inv_linen.cff",
+                               "inv_bochka.cff",
+                               "inv_box.cff",
+                               "inv_linen.cff",
+                               "inv_box.cff",
+                               "inv_linen.cff",
+                               "inv_box.cff",
+                               "inv_linen.cff",
+                               "inv_box.cff" };
 
     switch (message->head.type)
     {
@@ -52,13 +65,9 @@ dword ITEM::ProcessMessage(MESSAGE * message)
         node->m_140[1] = *cursor.words++;
         node->m_140[2] = *cursor.words++;
 
-        (VAPI_EVENT_OF(m_api))(m_api, 0x0E, node->m_04, 0, "lfffffff", 2,
-                               *(float *)&cursor.words[0],
-                               *(float *)&cursor.words[1],
-                               *(float *)&cursor.words[2],
-                               *(float *)&cursor.words[3],
-                               *(float *)&cursor.words[4],
-                               *(float *)&cursor.words[5], 0.5);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x0E, node->m_04, 0, "lfffffff", 2, *(float *)&cursor.words[0],
+                               *(float *)&cursor.words[1], *(float *)&cursor.words[2], *(float *)&cursor.words[3],
+                               *(float *)&cursor.words[4], *(float *)&cursor.words[5], 0.5);
 
         m_handle = (long)m_api->v06(1, (void *)names[m_158]);
         if (m_handle == -1)

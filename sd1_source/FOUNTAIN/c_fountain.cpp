@@ -32,8 +32,7 @@ dword FOUNTAIN::Init(void * api)
     if (!m_sea)
         return 0;
 
-    m_coord = (FOUNTAIN_COORD *)m_api->v40(
-        m_api->v42((char *)"coordinator", 0));
+    m_coord = (FOUNTAIN_COORD *)m_api->v40(m_api->v42((char *)"coordinator", 0));
 
     m_0C = 1;
     memset(m_matrix, 0, sizeof(m_matrix));
@@ -77,8 +76,7 @@ void FOUNTAIN::Spawn(float x, float y)
     }
 
     m_count += 16;
-    m_particles = (FOUNTAIN_PARTICLE *)realloc(m_particles,
-        sizeof(FOUNTAIN_PARTICLE) * m_count);
+    m_particles = (FOUNTAIN_PARTICLE *)realloc(m_particles, sizeof(FOUNTAIN_PARTICLE) * m_count);
     memset(&m_particles[index], 0, 16 * sizeof(FOUNTAIN_PARTICLE));
     m_particles[index].Setup(x, y, g_mesh.RandType(), m_coord);
 }

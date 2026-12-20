@@ -192,8 +192,7 @@ void LIGHTNING::GenerateStrike()
         p1.z = r * (half - neg2) + neg2 + p0.z;
         AddSegment(p0, p1);
         p0 = p1;
-    }
-    while (p1.y > 0.06f);
+    } while (p1.y > 0.06f);
 
     r = (float)rand() / 32767.0f;
     int outer = (int)(r * 4.0f + 2.0f);
@@ -227,11 +226,9 @@ void LIGHTNING::GenerateStrike()
                     p1.z = r * (half - neg2) + neg2 + p0.z;
                     AddSegment(p0, p1);
                     p0 = p1;
-                }
-                while (--innerCount);
+                } while (--innerCount);
             }
-        }
-        while (--outerCount);
+        } while (--outerCount);
     }
 
     m_mesh.m_14 = 1;

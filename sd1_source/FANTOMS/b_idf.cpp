@@ -29,8 +29,7 @@ IDF::~IDF()
 
 BOOL IDF::Open(const char * filename)
 {
-    m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, NULL,
-                          OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (m_hFile == INVALID_HANDLE_VALUE)
         return 0;
     if (!m_hFile)
@@ -111,8 +110,7 @@ BOOL IDF::LoadRecord(int index)
             if ((int)m_cacheIds[i] == index)
             {
                 m_fieldCount = m_cache[i].fieldCount;
-                memcpy(m_fields, m_cache[i].fields,
-                       FANTOMS_IDF_FIELD_SIZE * m_fieldCount);
+                memcpy(m_fields, m_cache[i].fields, FANTOMS_IDF_FIELD_SIZE * m_fieldCount);
                 return 1;
             }
         }
@@ -124,16 +122,14 @@ BOOL IDF::LoadRecord(int index)
         return 0;
     if (m_fieldCount > FANTOMS_IDF_MAX_FIELDS)
         m_fieldCount = FANTOMS_IDF_MAX_FIELDS;
-    if (!ReadFile(m_hFile, m_fields,
-                  FANTOMS_IDF_FIELD_SIZE * m_fieldCount, &bytesRead, NULL))
+    if (!ReadFile(m_hFile, m_fields, FANTOMS_IDF_FIELD_SIZE * m_fieldCount, &bytesRead, NULL))
         return 0;
 
     m_currentRecord = (dword)index;
     if (m_cacheEnabled)
     {
         m_cache[m_cacheNext].fieldCount = m_fieldCount;
-        memcpy(m_cache[m_cacheNext].fields, m_fields,
-               FANTOMS_IDF_FIELD_SIZE * m_fieldCount);
+        memcpy(m_cache[m_cacheNext].fields, m_fields, FANTOMS_IDF_FIELD_SIZE * m_fieldCount);
         m_cacheIds[m_cacheNext] = (dword)index;
         if (m_cacheCount < FANTOMS_IDF_CACHE_SIZE)
             ++m_cacheCount;
@@ -163,14 +159,10 @@ const char * IDF::FindField(int record, const char * fieldName)
     return 0;
 }
 
-static char * g_monthNames[12] =
-{
-    "January", "February", "March", "April", "May", "June",
-    "July", "August", "September", "October", "November", "December"
-};
+static char * g_monthNames[12] = { "January", "February", "March",     "April",   "May",      "June",
+                                   "July",    "August",   "September", "October", "November", "December" };
 
 void FormatFantomsDate(char * buffer, int month, int day, int year, int value)
 {
-    sprintf(buffer, "%s %d, %d, %d.%d", g_monthNames[month], day, year,
-            value, value);
+    sprintf(buffer, "%s %d, %d, %d.%d", g_monthNames[month], day, year, value, value);
 }

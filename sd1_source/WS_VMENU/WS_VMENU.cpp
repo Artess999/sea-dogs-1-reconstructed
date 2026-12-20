@@ -181,8 +181,7 @@ dword WS_VMENU::f5(dword msg, dword wparam, dword lparam)
             Layout(m_current);
 
         if (m_handle && m_current >= 0)
-            (VAPI_EVENT_OF(m_handle))(m_handle, (msg == 0x202) ? 0x38D : 0x38F,
-                                     m_target, m_id, "ll", m_current, m_api);
+            (VAPI_EVENT_OF(m_handle))(m_handle, (msg == 0x202) ? 0x38D : 0x38F, m_target, m_id, "ll", m_current, m_api);
 
         break;
     }
@@ -272,8 +271,7 @@ dword WS_VMENU::ProcessMessage(MESSAGE * message)
         memset(text, 0, sizeof(text));
         memcpy(text, cursor.text, len);
 
-        (VAPI_EVENT_OF(m_api))(m_api, 0x388, (dword)m_bg, m_id, "s",
-                              strlen(text) + 1, text);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x388, (dword)m_bg, m_id, "s", strlen(text) + 1, text);
         return 0;
     }
 
@@ -318,8 +316,7 @@ dword WS_VMENU::ProcessMessage(MESSAGE * message)
             if (m_flags & 4)
                 m_area.bottom = (float)(fontHeight + fontHeight) + m_area.bottom;
 
-            (VAPI_EVENT_OF(m_api))(m_api, 0x386, (dword)m_bg, m_id, "s", 0x10,
-                                  &m_area);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x386, (dword)m_bg, m_id, "s", 0x10, &m_area);
         }
 
         if (m_flags & 0x100)
@@ -331,8 +328,7 @@ dword WS_VMENU::ProcessMessage(MESSAGE * message)
                 m_lastWidth = (float)width;
                 m_area.right = (float)width + m_area.left + 20.0f;
 
-                (VAPI_EVENT_OF(m_api))(m_api, 0x386, (dword)m_bg, m_id, "s",
-                                      0x10, &m_area);
+                (VAPI_EVENT_OF(m_api))(m_api, 0x386, (dword)m_bg, m_id, "s", 0x10, &m_area);
 
                 for (long i = 0; i < m_count; ++i)
                 {
@@ -364,4 +360,3 @@ __declspec(dllexport) Entity * CreateEntity(char * name)
 
     return item;
 }
-

@@ -60,19 +60,16 @@ dword MenuEntity::Init(void * api)
     if (!dword_1001F768)
         return 0;
 
-    dword_1001F76C = reinterpret_cast<VAPI_DISPATCH_OBJECT *>(
-        dword_1001F768->v60((dword)-1));
+    dword_1001F76C = reinterpret_cast<VAPI_DISPATCH_OBJECT *>(dword_1001F768->v60((dword)-1));
     if (!dword_1001F76C)
         return 0;
 
-    dword_1001F770 = reinterpret_cast<API2D *>(
-        dword_1001F768->v59(dword_1001F768->v50(), 1));
+    dword_1001F770 = reinterpret_cast<API2D *>(dword_1001F768->v59(dword_1001F768->v50(), 1));
     sub_10011850(dword_1001F770);
 
     dword_1001F768->v62(1, m_id, 0);
 
-    dword_1001F774 = reinterpret_cast<SOUND_API *>(
-        dword_1001F768->v59(dword_1001F768->v50(), 3));
+    dword_1001F774 = reinterpret_cast<SOUND_API *>(dword_1001F768->v59(dword_1001F768->v50(), 3));
     if (!dword_1001F774)
         return 0;
 
@@ -104,8 +101,7 @@ dword MenuEntity::Init(void * api)
     sub_10011870(dword_1001F464);
 
     dword_1001F4A4 = dword_1001F768->v31();
-    MENU_GAME_INFO * gameInfo =
-        reinterpret_cast<MENU_GAME_INFO *>(dword_1001F4A4);
+    MENU_GAME_INFO * gameInfo = reinterpret_cast<MENU_GAME_INFO *>(dword_1001F4A4);
     const char * language = gameInfo->language;
     if (!gameInfo)
         language = aEnglish;
@@ -121,8 +117,7 @@ dword MenuEntity::Init(void * api)
 
     lpFileName = new MenuPath(Buffer, unk_1001F7C0, gameInfo->language);
     lpFileName->ReadKey(aCommon, aPath, ReturnedString);
-    m_cursorImage = (dword)sub_10011B50(
-        lpFileName->GetKey(aCommon_0, aCursor), ReturnedString);
+    m_cursorImage = (dword)sub_10011B50(lpFileName->GetKey(aCommon_0, aCursor), ReturnedString);
 
     dword_1001DBFC = new MenuWorld;
     dword_1001DBFC->CheckAll();
@@ -181,15 +176,13 @@ dword MenuEntity::Realize(dword delta)
 {
     if (!dword_1001F7A8)
     {
-        dword_1001F7A8 = reinterpret_cast<void *>(
-            VAPI_EVENT_OF(dword_1001F76C)(dword_1001F76C, 3013, 5, 0, 0));
+        dword_1001F7A8 = reinterpret_cast<void *>(VAPI_EVENT_OF(dword_1001F76C)(dword_1001F76C, 3013, 5, 0, 0));
         if (!dword_1001F7A8)
             return 0;
 
         dword_1001B7B4 = (dword)sub_10011B50(aFace0Tga, aFaces);
 
-        MENU_PLAYER * player =
-            reinterpret_cast<MENU_PLAYER *>(dword_1001F7A8);
+        MENU_PLAYER * player = reinterpret_cast<MENU_PLAYER *>(dword_1001F7A8);
         dword_1001F7AC = reinterpret_cast<dword>(&player->m_profile.items[0]);
         strcpy(aJonhGorynuch, player->m_profile.title);
         dword_1001B7DC = (dword)player->m_profile.timeAccum;
@@ -204,20 +197,17 @@ dword MenuEntity::Realize(dword delta)
         }
         else
         {
-            MenuWindowBase * oldWindow =
-                dword_1001F4BC[(int)dword_1001EDF4];
+            MenuWindowBase * oldWindow = dword_1001F4BC[(int)dword_1001EDF4];
             if (oldWindow->m_active)
             {
-                unk_1001DBA8.Remove(
-                    reinterpret_cast<MenuControl *>(oldWindow));
+                unk_1001DBA8.Remove(reinterpret_cast<MenuControl *>(oldWindow));
                 switchScreen = true;
             }
         }
 
         if (switchScreen)
         {
-            unk_1001DBA8.Add(reinterpret_cast<MenuControl *>(
-                dword_1001F4BC[(int)dword_1001B7B0]));
+            unk_1001DBA8.Add(reinterpret_cast<MenuControl *>(dword_1001F4BC[(int)dword_1001B7B0]));
             dword_1001F77C = 0;
             dword_1001EDF4 = dword_1001B7B0;
         }
@@ -250,8 +240,7 @@ dword MenuEntity::f4(dword, dword b)
         return 0;
 
     unk_1001DBA8.Update();
-    dword_1001F770->v05(0, (dword)-2, dword_1001F464,
-                        &dword_1001DB90, &dword_1001DB90, 0);
+    dword_1001F770->v05(0, (dword)-2, dword_1001F464, &dword_1001DB90, &dword_1001DB90, 0);
     return 1;
 }
 
@@ -268,9 +257,7 @@ dword MenuEntity::ProcessMessage(MESSAGE * message)
     {
         dword_1001F774->v09(1.0f);
         dword_1001F7A8 = 0;
-        VAPI_EVENT_OF(dword_1001F76C)(
-            dword_1001F76C, 517, 5, 0, aSll,
-            strlen(aMain) + 1, aMain_0, 10, 600);
+        VAPI_EVENT_OF(dword_1001F76C)(dword_1001F76C, 517, 5, 0, aSll, strlen(aMain) + 1, aMain_0, 10, 600);
         if ((int)dword_1001B7B0 >= 0)
         {
             dword_1001F77C = 1;
@@ -288,4 +275,3 @@ dword MenuEntity::f5(dword a, dword b, dword c)
     unk_1001DBA8.Dispatch((int)a, (int)b, (int)c);
     return 1;
 }
-

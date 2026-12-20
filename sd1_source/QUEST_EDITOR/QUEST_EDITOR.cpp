@@ -134,13 +134,11 @@ dword QUEST_EDITOR::ProcessMessage(MESSAGE * message)
                 break;
             case 2:
                 m_editMode = 2;
-                m_rightList = BuildList(m_rightList, m_rect1,
-                                        aResourceAction, aA);
+                m_rightList = BuildList(m_rightList, m_rect1, aResourceAction, aA);
                 break;
             case 3:
                 m_editMode = 3;
-                m_rightList = BuildList(m_rightList, m_rect1,
-                                        aResourceAction_0, aA_0);
+                m_rightList = BuildList(m_rightList, m_rect1, aResourceAction_0, aA_0);
                 break;
             case 4:
                 g_record.size = m_used;
@@ -244,8 +242,7 @@ dword QUEST_EDITOR::ProcessMessage(MESSAGE * message)
                     if (m_rightList > 0)
                         VAPI_CMD_OF(m_api)(m_api, 12, 0, m_rightList, 0);
                     m_rightList = m_api->v35(aAddressMaker, 0x200, 0);
-                    (VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_rightList, m_04,
-                                           g_s_b72c, m_04);
+                    (VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_rightList, m_04, g_s_b72c, m_04);
                     break;
                 case 13:
                     m_rightMode = 2;
@@ -259,9 +256,8 @@ dword QUEST_EDITOR::ProcessMessage(MESSAGE * message)
                 case 14:
                 case 23:
                     m_rightMode = 2;
-                    m_rightList = BuildList(m_rightList, m_rect1,
-                                            g_resources[reserved].dir,
-                                            g_resources[reserved].filter);
+                    m_rightList =
+                        BuildList(m_rightList, m_rect1, g_resources[reserved].dir, g_resources[reserved].filter);
                     break;
                 case 3:
                     m_rightMode = 2;
@@ -326,8 +322,7 @@ dword QUEST_EDITOR::ProcessMessage(MESSAGE * message)
 
     case 0x393:
     {
-        if (m_editMode == 0 && head.command == (dword)m_rightList &&
-            m_rightMode == -1)
+        if (m_editMode == 0 && head.command == (dword)m_rightList && m_rightMode == -1)
         {
             strcpy(g_record.name, cursor.edit->text);
             BuildContent();
@@ -348,8 +343,7 @@ dword QUEST_EDITOR::ProcessMessage(MESSAGE * message)
             g_questFile.Open(g_textBuffer);
             BuildQuests();
             BuildMenu();
-            m_questList = BuildList(m_questList, m_rect4, aResourceQuests_1,
-                                    aQl_0);
+            m_questList = BuildList(m_questList, m_rect4, aResourceQuests_1, aQl_0);
             VAPI_CMD_OF(m_api)(m_api, 12, 0, m_nameEdit, 0);
         }
 

@@ -11,21 +11,16 @@
 const char g_funcInit[] = "BOOL DAMAGE::Init(void * _API)";
 const char g_funcProcess[] = "long DAMAGE::ProcessMessage(BYTE* pData)";
 const char g_funcExecute[] = "long DAMAGE::Execute(DWORD DeltaTime)";
-const char g_funcRealize[] =
-    "long DAMAGE::Realize(DWORD DeltaTime, long vp_ind)";
-const char g_funcCode[] =
-    "DWORD DAMAGE::CodeDamageState(int trg, float tx, float ty)";
-const char g_funcDecode[] =
-    "bool DAMAGE::DecodeDamageState(DWORD data, int &trg, float &tx, float &ty)";
-const char g_funcSetStain[] =
-    "void DAMAGE::SetStain(long geoID, long sobj, long trg, float x, float y, "
-    "float z)";
+const char g_funcRealize[] = "long DAMAGE::Realize(DWORD DeltaTime, long vp_ind)";
+const char g_funcCode[] = "DWORD DAMAGE::CodeDamageState(int trg, float tx, float ty)";
+const char g_funcDecode[] = "bool DAMAGE::DecodeDamageState(DWORD data, int &trg, float &tx, float &ty)";
+const char g_funcSetStain[] = "void DAMAGE::SetStain(long geoID, long sobj, long trg, float x, float y, "
+                              "float z)";
 const char g_funcFreeStain[] = "void DAMAGE::FreeStain(UINT i)";
 const char g_funcFindFree[] = "int DAMAGE::FindFreeStain()";
 const char g_funcRestore[] = "void DAMAGE::RestoreStain(long geoID, DWORD state)";
 const char g_funcMoveByNormal[] = "void DAMAGE::MoveByNormal(UINT iTrg)";
-const char g_funcCopyVertex[] =
-    "void DAMAGE::CopyVertex(TSET_VERTEX & vd, Vertex3DF & vs)";
+const char g_funcCopyVertex[] = "void DAMAGE::CopyVertex(TSET_VERTEX & vd, Vertex3DF & vs)";
 
 char g_holeTf[] = "hole.tf";
 
@@ -216,19 +211,15 @@ dword DAMAGE::f4(dword delta, dword vp_ind)
         m_service->s27(20, 4);
         m_service->s35(m_matrix);
 
-        DAMAGE_VIEW * viewInfo =
-            (DAMAGE_VIEW *)m_api->v75((dword)m_api->v73(vp_ind));
+        DAMAGE_VIEW * viewInfo = (DAMAGE_VIEW *)m_api->v75((dword)m_api->v73(vp_ind));
         int i;
         if (!m_164)
             m_164 = (DAMAGE_ENTITY *)m_api->v40(m_api->v86(m_id));
 
         if (m_164)
         {
-            float dist = sqrtf(
-                (viewInfo->m_20 - m_164->m_148) *
-                    (viewInfo->m_20 - m_164->m_148) +
-                (viewInfo->m_18 - m_164->m_140) *
-                    (viewInfo->m_18 - m_164->m_140));
+            float dist = sqrtf((viewInfo->m_20 - m_164->m_148) * (viewInfo->m_20 - m_164->m_148) +
+                               (viewInfo->m_18 - m_164->m_140) * (viewInfo->m_18 - m_164->m_140));
             dword vertexColor = (dword)(int)(dist * 255.0f);
             if (vertexColor > 0xFFFF)
                 vertexColor = 0xFFFF;
@@ -248,20 +239,16 @@ dword DAMAGE::f4(dword delta, dword vp_ind)
         {
             if (m_stains[i].m_state & 0x80000000)
             {
-                float factor =
-                    1.0f - m_stains[i].m_invDuration * m_stains[i].m_elapsed;
+                float factor = 1.0f - m_stains[i].m_invDuration * m_stains[i].m_elapsed;
                 if (factor > 1.0f)
                     factor = 1.0f;
                 else if (factor < 0.0f)
                     factor = 0.0f;
 
                 dword vertexBase = 3 * m_stains[i].m_group;
-                m_vertices[vertexBase + 0].color =
-                    ScaleColor(m_vertices[vertexBase + 0].color, factor);
-                m_vertices[vertexBase + 1].color =
-                    ScaleColor(m_vertices[vertexBase + 1].color, factor);
-                m_vertices[vertexBase + 2].color =
-                    ScaleColor(m_vertices[vertexBase + 2].color, factor);
+                m_vertices[vertexBase + 0].color = ScaleColor(m_vertices[vertexBase + 0].color, factor);
+                m_vertices[vertexBase + 1].color = ScaleColor(m_vertices[vertexBase + 1].color, factor);
+                m_vertices[vertexBase + 2].color = ScaleColor(m_vertices[vertexBase + 2].color, factor);
             }
         }
 
@@ -393,8 +380,7 @@ void DAMAGE::SetStain(long geoID, long sobj, long trg, float x, float y, float z
         CopyVertex(m_vertices[base + 2], verts[indices[3 * trg + 2]]);
 
         m_stains[stain].m_elapsed = 0.0f;
-        m_stains[stain].m_duration =
-            (float)rand() * 0.0054933317f + 300.0f;
+        m_stains[stain].m_duration = (float)rand() * 0.0054933317f + 300.0f;
         m_stains[stain].m_invDuration = 1.0f / m_stains[stain].m_duration;
 
         float ax = m_vertices[base + 1].x - m_vertices[base + 0].x;
@@ -482,19 +468,15 @@ void DAMAGE::FreeStain(UINT i)
             UINT best = i;
             for (UINT k = 0; k < 16; ++k)
             {
-                if ((m_stains[k].m_state & 0x80000000) &&
-                    m_stains[k].m_group < m_stains[best].m_group)
+                if ((m_stains[k].m_state & 0x80000000) && m_stains[k].m_group < m_stains[best].m_group)
                     best = k;
             }
 
             if (best != i)
             {
-                m_vertices[3 * m_stains[best].m_group] =
-                    m_vertices[3 * m_stains[i].m_group];
-                m_vertices[3 * m_stains[best].m_group + 1] =
-                    m_vertices[3 * m_stains[i].m_group + 1];
-                m_vertices[3 * m_stains[best].m_group + 2] =
-                    m_vertices[3 * m_stains[i].m_group + 2];
+                m_vertices[3 * m_stains[best].m_group] = m_vertices[3 * m_stains[i].m_group];
+                m_vertices[3 * m_stains[best].m_group + 1] = m_vertices[3 * m_stains[i].m_group + 1];
+                m_vertices[3 * m_stains[best].m_group + 2] = m_vertices[3 * m_stains[i].m_group + 2];
                 m_stains[best].m_group = m_stains[i].m_group;
             }
 
@@ -597,11 +579,8 @@ void DAMAGE::RestoreStain(long geoID, dword state)
         CopyVertex(m_vertices[base + 1], verts[indices[3 * indexInSegment + 1]]);
         CopyVertex(m_vertices[base + 2], verts[indices[3 * indexInSegment + 2]]);
 
-        m_stains[stain].m_duration =
-            (float)rand() * 0.0054933317f + 300.0f;
-        m_stains[stain].m_elapsed =
-            ((float)rand() * 0.000021362956f + 0.3f) *
-            m_stains[stain].m_duration;
+        m_stains[stain].m_duration = (float)rand() * 0.0054933317f + 300.0f;
+        m_stains[stain].m_elapsed = ((float)rand() * 0.000021362956f + 0.3f) * m_stains[stain].m_duration;
         m_stains[stain].m_invDuration = 1.0f / m_stains[stain].m_duration;
 
         float ax = m_vertices[base + 1].x - m_vertices[base + 0].x;
@@ -629,9 +608,7 @@ void DAMAGE::RestoreStain(long geoID, dword state)
         float projB = (bz * az + by * ay + bx * ax) * invLenA;
         float height = (float)sqrt(lenB2 - projB * projB);
         float projA = lenA * tx;
-        float t = (1.0f - (projA - projB * ty) /
-                             (lenB2 * ty / projB - projB * ty)) *
-                  height * ty;
+        float t = (1.0f - (projA - projB * ty) / (lenB2 * ty / projB - projB * ty)) * height * ty;
 
         m_vertices[base + 0].u = 0.5f - projA * 30.0f;
         m_vertices[base + 1].u = (lenA - projA) * 30.0f + 0.5f;
@@ -664,8 +641,7 @@ void DAMAGE::RestoreStain(long geoID, dword state)
 
 static __inline DAMAGE_VEC3 MakeEdge(TSET_VERTEX * to, TSET_VERTEX * from)
 {
-    return DAMAGE_VEC3(to->x - from->x, to->y - from->y,
-                       to->z - from->z);
+    return DAMAGE_VEC3(to->x - from->x, to->y - from->y, to->z - from->z);
 }
 
 static __inline DAMAGE_VEC3 MakeCross(DAMAGE_VEC3 & x, DAMAGE_VEC3 & y)
@@ -697,10 +673,8 @@ void DAMAGE::MoveByNormal(UINT iTrg)
 {
     try
     {
-        DAMAGE_VEC3 a = MakeEdge(&m_vertices[3 * iTrg + 1],
-                                 &m_vertices[3 * iTrg + 0]);
-        DAMAGE_VEC3 b = MakeEdge(&m_vertices[3 * iTrg + 2],
-                                 &m_vertices[3 * iTrg + 0]);
+        DAMAGE_VEC3 a = MakeEdge(&m_vertices[3 * iTrg + 1], &m_vertices[3 * iTrg + 0]);
+        DAMAGE_VEC3 b = MakeEdge(&m_vertices[3 * iTrg + 2], &m_vertices[3 * iTrg + 0]);
         a = MakeCross(a, b);
         Normalize(a);
         a *= 0.0001f;

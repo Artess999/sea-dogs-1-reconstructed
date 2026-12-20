@@ -13,12 +13,10 @@ static word G04_ReadU16(const byte * p)
 
 static dword G04_ReadU32(const byte * p)
 {
-    return (dword)p[0] | ((dword)p[1] << 8) | ((dword)p[2] << 16) |
-           ((dword)p[3] << 24);
+    return (dword)p[0] | ((dword)p[1] << 8) | ((dword)p[2] << 16) | ((dword)p[3] << 24);
 }
 
-BOOL CALLBACK G04_DDrawEnumCallback(GUID * lpGUID, LPSTR lpDescription,
-                                           LPSTR lpDriverName, LPVOID lpContext)
+BOOL CALLBACK G04_DDrawEnumCallback(GUID * lpGUID, LPSTR lpDescription, LPSTR lpDriverName, LPVOID lpContext)
 {
     ENGINE_CONTEXT * ctx = ViewAs<ENGINE_CONTEXT>(lpContext);
     if (ctx->m_deviceCount != 0)
@@ -45,8 +43,7 @@ int ENGINE_CONTEXT::EnumerateDisplayDevices(char * namesBuffer)
 
 int ENGINE_CONTEXT::ClearViewport()
 {
-    if (m_surface0->IsLost() == DDERR_SURFACELOST ||
-        m_surface2->IsLost() == DDERR_SURFACELOST ||
+    if (m_surface0->IsLost() == DDERR_SURFACELOST || m_surface2->IsLost() == DDERR_SURFACELOST ||
         m_surface1->IsLost() == DDERR_SURFACELOST)
     {
         m_surface0->Restore();
@@ -63,8 +60,7 @@ int ENGINE_CONTEXT::ClearViewport()
 
 char * ENGINE_CONTEXT::BeginFrame()
 {
-    if (m_surface0->IsLost() == DDERR_SURFACELOST ||
-        m_surface2->IsLost() == DDERR_SURFACELOST)
+    if (m_surface0->IsLost() == DDERR_SURFACELOST || m_surface2->IsLost() == DDERR_SURFACELOST)
     {
         m_surface0->Restore();
         m_surface2->Restore();
@@ -167,8 +163,7 @@ char * ENGINE_CONTEXT::LoadSprite(int * outIndex, const char * fileName)
     char fullName[260];
     strcpy(fullName, g04_aResourceImages);
     strcat(fullName, fileName);
-    HANDLE hFile = CreateFileA(fullName, GENERIC_READ, FILE_SHARE_READ, 0,
-                               OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
+    HANDLE hFile = CreateFileA(fullName, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
     if (hFile == INVALID_HANDLE_VALUE)
     {
         strcpy(byte_44D4CC, aCanTOpenTgaFil);
@@ -269,8 +264,7 @@ char * ENGINE_CONTEXT::LoadSprite(int * outIndex, const char * fileName)
                 {
                     byte idx = src[(height - y - 1) * width + x];
                     WORD v = (WORD)((palette[3 * idx] >> 3) +
-                                    4 * ((palette[3 * idx + 1] & 0xF8) +
-                                         32 * (palette[3 * idx + 2] & 0xF8)));
+                                    4 * ((palette[3 * idx + 1] & 0xF8) + 32 * (palette[3 * idx + 2] & 0xF8)));
                     if (!is555)
                         v = (WORD)((v & 0x1F) | (2 * (v & 0xFFE0)));
                     dst[y * pitch + x] = v;
@@ -420,9 +414,7 @@ int ENGINE_CONTEXT::GetSpriteLineSize(int index)
     return desc.lPitch;
 }
 
-void ENGINE_CONTEXT::DrawSpriteProjected(int index, float leftFrac,
-                                             float topFrac, float rightFrac,
-                                             int flags)
+void ENGINE_CONTEXT::DrawSpriteProjected(int index, float leftFrac, float topFrac, float rightFrac, int flags)
 {
     if (index < 0 || index >= 0x400)
         return;
@@ -447,8 +439,7 @@ void ENGINE_CONTEXT::DrawSpriteProjected(int index, float leftFrac,
     int top = (int)((float)m_height * topFrac);
     float span = (float)m_width * (rightFrac - leftFrac);
     int right = (int)span + left;
-    int bottom = top + (int)((double)desc.dwHeight * (double)span /
-                             (double)desc.dwWidth);
+    int bottom = top + (int)((double)desc.dwHeight * (double)span / (double)desc.dwWidth);
 
     RECT srcRect;
     srcRect.left = 0;
@@ -468,8 +459,7 @@ void ENGINE_CONTEXT::DrawSpriteProjected(int index, float leftFrac,
     m_surface1->Blt(&destRect, sourceSurface, &srcRect, bltFlags, 0);
 }
 
-void ENGINE_CONTEXT::DrawSpriteBlend(int destId, int srcId, RECT * destRect,
-                                         RECT * srcRect, int flags)
+void ENGINE_CONTEXT::DrawSpriteBlend(int destId, int srcId, RECT * destRect, RECT * srcRect, int flags)
 {
     if (destId >= 0x400)
         return;
@@ -513,8 +503,7 @@ void ENGINE_CONTEXT::DrawSpriteBlend(int destId, int srcId, RECT * destRect,
     destSurface->Blt(destRect, srcSurface, srcRect, bltFlags | 0x1000000, 0);
 }
 
-void ENGINE_CONTEXT::DrawSpriteClipped(int srcId, RECT * destRect,
-                                           RECT * srcRect, dword flags)
+void ENGINE_CONTEXT::DrawSpriteClipped(int srcId, RECT * destRect, RECT * srcRect, dword flags)
 {
     if (srcId < 0 || srcId >= 0x400 || m_sprites[srcId] == 0)
         return;
@@ -569,8 +558,7 @@ void ENGINE_CONTEXT::DrawSpriteClipped(int srcId, RECT * destRect,
     m_surface1->Blt(&d, sourceSurface, &s, bltFlags, 0);
 }
 
-void ENGINE_CONTEXT::BlendRawSprite(int destId, int srcId, RECT * srcRect,
-                                        RECT * destRect)
+void ENGINE_CONTEXT::BlendRawSprite(int destId, int srcId, RECT * srcRect, RECT * destRect)
 {
     if (destId >= 0 && (m_spriteFlags[destId] & 1) != 0)
         return;
@@ -611,10 +599,8 @@ void ENGINE_CONTEXT::BlendRawSprite(int destId, int srcId, RECT * srcRect,
         {
             for (int y = 0; y < dstH; ++y)
             {
-                DWORD * srcRow = sourceData +
-                    (srcRect->top + y) * srcSpriteWidth + srcRect->left;
-                WORD * dstRow = targetBase +
-                    (destRect->top + y) * pitch + destRect->left;
+                DWORD * srcRow = sourceData + (srcRect->top + y) * srcSpriteWidth + srcRect->left;
+                WORD * dstRow = targetBase + (destRect->top + y) * pitch + destRect->left;
                 for (int x = 0; x < dstW; ++x)
                 {
                     DWORD src = srcRow[x];
@@ -624,12 +610,9 @@ void ENGINE_CONTEXT::BlendRawSprite(int destId, int srcId, RECT * srcRect,
                         WORD dst = dstRow[x];
                         float af = (float)alpha * 0.0039215689f;
                         float inv = 1.0f - af;
-                        int r = (int)((float)(dst & 0xF800) * inv +
-                                      (float)((src >> 8) & 0xF800) * af);
-                        int g = (int)((float)(dst & 0x07C0) * inv +
-                                      (float)((src >> 5) & 0x07C0) * af);
-                        int b = (int)((float)(dst & 0x001F) * inv +
-                                      (float)((src >> 3) & 0x001F) * af);
+                        int r = (int)((float)(dst & 0xF800) * inv + (float)((src >> 8) & 0xF800) * af);
+                        int g = (int)((float)(dst & 0x07C0) * inv + (float)((src >> 5) & 0x07C0) * af);
+                        int b = (int)((float)(dst & 0x001F) * inv + (float)((src >> 3) & 0x001F) * af);
                         dstRow[x] = (WORD)((r & 0xF800) | (g & 0x07C0) | (b & 0x001F));
                     }
                 }
@@ -639,24 +622,19 @@ void ENGINE_CONTEXT::BlendRawSprite(int destId, int srcId, RECT * srcRect,
         {
             for (int y = 0; y < dstH; ++y)
             {
-                DWORD * srcRow = sourceData +
-                    (srcRect->top + y) * srcSpriteWidth + srcRect->left;
-                WORD * dstRow = targetBase +
-                    (destRect->top + y) * pitch + destRect->left;
+                DWORD * srcRow = sourceData + (srcRect->top + y) * srcSpriteWidth + srcRect->left;
+                WORD * dstRow = targetBase + (destRect->top + y) * pitch + destRect->left;
                 for (int x = 0; x < dstW; ++x)
                 {
                     DWORD src = srcRow[x];
                     WORD dst = dstRow[x];
                     int alpha = (int)(src >> 24);
                     int inv = 255 - alpha;
-                    int r = (int)((double)(((int)(dst >> 10) & 0x1F) * inv) *
-                                  0.003921568627451 +
+                    int r = (int)((double)(((int)(dst >> 10) & 0x1F) * inv) * 0.003921568627451 +
                                   (double)(((int)(src >> 19) & 0x1F) * alpha));
-                    int g = (int)((double)(((int)(dst >> 5) & 0x1F) * inv) *
-                                  0.003921568627451 +
+                    int g = (int)((double)(((int)(dst >> 5) & 0x1F) * inv) * 0.003921568627451 +
                                   (double)(((int)(src >> 11) & 0x1F) * alpha));
-                    int b = (int)((double)(((int)dst & 0x1F) * inv) *
-                                  0.003921568627451 +
+                    int b = (int)((double)(((int)dst & 0x1F) * inv) * 0.003921568627451 +
                                   (double)(((int)(src >> 3) & 0x1F) * alpha));
                     dstRow[x] = (WORD)(((r << 5) | g) << 5 | b);
                 }
@@ -671,8 +649,7 @@ void ENGINE_CONTEXT::BlendRawSprite(int destId, int srcId, RECT * srcRect,
             {
                 int srcY = (int)((float)y * scaleY);
                 DWORD * srcRow = sourceData + srcY * srcSpriteWidth;
-                WORD * dstRow = targetBase + destRect->top * pitch +
-                                y * pitch + destRect->left;
+                WORD * dstRow = targetBase + destRect->top * pitch + y * pitch + destRect->left;
                 for (int x = 0; x < dstW; ++x)
                 {
                     int srcX = (int)((float)x * scaleX);
@@ -680,12 +657,9 @@ void ENGINE_CONTEXT::BlendRawSprite(int destId, int srcId, RECT * srcRect,
                     WORD dst = dstRow[x];
                     float af = (float)(int)(src >> 24) * 0.0039215689f;
                     float inv = 1.0f - af;
-                    int r = (int)((float)(((int)dst >> 11) & 0x1F) * inv +
-                                  (float)(((int)src >> 19) & 0x1F) * af);
-                    int g = (int)((float)(((int)dst >> 6) & 0x1F) * inv +
-                                  (float)(((int)src >> 11) & 0x1F) * af);
-                    int b = (int)((float)((int)dst & 0x1F) * inv +
-                                  (float)(((int)src >> 3) & 0x1F) * af);
+                    int r = (int)((float)(((int)dst >> 11) & 0x1F) * inv + (float)(((int)src >> 19) & 0x1F) * af);
+                    int g = (int)((float)(((int)dst >> 6) & 0x1F) * inv + (float)(((int)src >> 11) & 0x1F) * af);
+                    int b = (int)((float)((int)dst & 0x1F) * inv + (float)(((int)src >> 3) & 0x1F) * af);
                     dstRow[x] = (WORD)(((r << 5) | g) << 6 | b);
                 }
             }
@@ -696,8 +670,7 @@ void ENGINE_CONTEXT::BlendRawSprite(int destId, int srcId, RECT * srcRect,
             {
                 int srcY = (int)((float)y * scaleY);
                 DWORD * srcRow = sourceData + srcY * srcSpriteWidth;
-                WORD * dstRow = targetBase + destRect->top * pitch +
-                                y * pitch + destRect->left;
+                WORD * dstRow = targetBase + destRect->top * pitch + y * pitch + destRect->left;
                 for (int x = 0; x < dstW; ++x)
                 {
                     int srcX = (int)((float)x * scaleX);
@@ -705,12 +678,9 @@ void ENGINE_CONTEXT::BlendRawSprite(int destId, int srcId, RECT * srcRect,
                     WORD dst = dstRow[x];
                     float af = (float)(int)(src >> 24) * 0.0039215689f;
                     float inv = 1.0f - af;
-                    int r = (int)((float)(((int)dst >> 10) & 0x1F) * inv +
-                                  (float)(((int)src >> 19) & 0x1F) * af);
-                    int g = (int)((float)(((int)dst >> 5) & 0x1F) * inv +
-                                  (float)(((int)src >> 11) & 0x1F) * af);
-                    int b = (int)((float)((int)dst & 0x1F) * inv +
-                                  (float)(((int)src >> 3) & 0x1F) * af);
+                    int r = (int)((float)(((int)dst >> 10) & 0x1F) * inv + (float)(((int)src >> 19) & 0x1F) * af);
+                    int g = (int)((float)(((int)dst >> 5) & 0x1F) * inv + (float)(((int)src >> 11) & 0x1F) * af);
+                    int b = (int)((float)((int)dst & 0x1F) * inv + (float)(((int)src >> 3) & 0x1F) * af);
                     dstRow[x] = (WORD)(((r << 5) | g) << 5 | b);
                 }
             }
@@ -842,8 +812,7 @@ int ENGINE_CONTEXT::IsScreenFlipped()
     return m_unk_9C370;
 }
 
-void ENGINE_CONTEXT::SetProjection(float fov, float width, float height,
-                                       float centerX, float centerY)
+void ENGINE_CONTEXT::SetProjection(float fov, float width, float height, float centerX, float centerY)
 {
     m_centerX = centerX;
     m_centerY = centerY;
@@ -873,8 +842,7 @@ char * ENGINE_CONTEXT::LoadTexture(const char * fileName, int * outIndex)
     GetCurrentDirectoryA(0x100, path);
     strcpy(path, aResourceTextur_0);
     strcat(path, fileName);
-    HANDLE hFile = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, 0,
-                               OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
+    HANDLE hFile = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
     if (hFile == INVALID_HANDLE_VALUE)
     {
         strcpy(byte_44D4CC, aCanTOpenTgaFil_0);
@@ -919,8 +887,7 @@ void ENGINE_CONTEXT::FreeTexture(int index)
     entry->m_data = 0;
 }
 
-void * ENGINE_CONTEXT::GetTextureInfo(int index, dword * outA,
-                                          dword * outB, dword * outC)
+void * ENGINE_CONTEXT::GetTextureInfo(int index, dword * outA, dword * outB, dword * outC)
 {
     G04_TEXTURE_ENTRY * entry = &m_textures[index];
     *outA = entry->m_field4;
@@ -1030,10 +997,8 @@ float * ENGINE_CONTEXT::UnprojectFromScreen(const float * screen, float * world)
     float DE = D * E;
     float DF = D * F;
 
-    world[0] = (DE * A - B * F) * vyScaled +
-               (B * E + DF * A) * vx + C * A;
+    world[0] = (DE * A - B * F) * vyScaled + (B * E + DF * A) * vx + C * A;
     world[1] = C * E * vyScaled + C * F * vx - D;
-    world[2] = (DF * B - E * A) * vx +
-               (DE * B + F * A) * vyScaled + B * C;
+    world[2] = (DF * B - E * A) * vx + (DE * B + F * A) * vyScaled + B * C;
     return world;
 }

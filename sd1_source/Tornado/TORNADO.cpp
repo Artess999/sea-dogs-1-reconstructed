@@ -37,8 +37,7 @@ dword TORNADO::Init(void * api)
     if (!m_service3)
         return 0;
 
-    m_coord = (TORNADO_COORD *)m_api->v40(
-        m_api->v42("coordinator", "coordinator"));
+    m_coord = (TORNADO_COORD *)m_api->v40(m_api->v42("coordinator", "coordinator"));
     if (!m_coord)
         return 0;
 
@@ -108,8 +107,7 @@ dword TORNADO::Realize(dword delta)
     if (m_accumMs > 500)
     {
         m_accumMs -= 500;
-        for (dword id = m_api->v42("ship", 0); (long)id > 0;
-             id = m_api->v43())
+        for (dword id = m_api->v42("ship", 0); (long)id > 0; id = m_api->v43())
         {
             TORNADO_SHIP * ship = (TORNADO_SHIP *)m_api->v40(id);
             if (!ship)
@@ -126,8 +124,7 @@ dword TORNADO::Realize(dword delta)
             {
                 float factor = 1.0f;
                 if (d2 > (radius + 1.0f) * (radius + 1.0f))
-                    factor = 1.0f - ((float)sqrt(d2) - 1.0f - radius)
-                                    * 0.025641026f;
+                    factor = 1.0f - ((float)sqrt(d2) - 1.0f - radius) * 0.025641026f;
                 double p = pow(factor, 2.0);
                 (VAPI_EVENT_OF(m_api))(m_api, 0x100, id, 0, "f", p);
             }
@@ -156,8 +153,7 @@ dword TORNADO::f4(dword a, dword b)
     m_renderer->v27(0x13, 2);
     m_renderer->v27(0x14, 2);
     m_renderer->v13(&m_smoke->m_mesh);
-    m_renderer->v44(0, (dword)g_smokeTex, 4, 4, m_particles.m_count,
-                    m_particles.m_vertices);
+    m_renderer->v44(0, (dword)g_smokeTex, 4, 4, m_particles.m_count, m_particles.m_vertices);
     m_renderer->v27(0x1B, 0);
     m_renderer->v27(0x16, 3);
     m_renderer->v27(0x0E, 1);

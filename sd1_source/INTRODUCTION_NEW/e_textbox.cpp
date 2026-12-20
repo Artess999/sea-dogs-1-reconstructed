@@ -15,9 +15,8 @@ INTRO_TEXTBOX::~INTRO_TEXTBOX()
 {
 }
 
-int INTRO_TEXTBOX::Setup(dword a2, RECT *rect, const char *fontName,
-                         int fontSize, dword surface, INTRO_NOTIFY callback,
-                         void *user)
+int INTRO_TEXTBOX::Setup(dword a2, RECT * rect, const char * fontName, int fontSize, dword surface,
+                         INTRO_NOTIFY callback, void * user)
 {
     m_17C = a2;
     m_rect = *rect;
@@ -53,9 +52,9 @@ int INTRO_TEXTBOX::Setup(dword a2, RECT *rect, const char *fontName,
     return 1;
 }
 
-int INTRO_TEXTBOX::Layout(int, const char *a3, int)
+int INTRO_TEXTBOX::Layout(int, const char * a3, int)
 {
-    const char *v4 = a3;
+    const char * v4 = a3;
     int v21 = 0;
     char line[1024];
     line[0] = 0;
@@ -68,8 +67,8 @@ int INTRO_TEXTBOX::Layout(int, const char *a3, int)
         return 0;
 
     int v8 = 2 * (m_rect.right - m_rect.left) - 20;
-    INTRO_FONT_ENTRY *fe = &m_font->m_fonts[fontId];
-    INTRO_GLYPH *glyphs = fe->glyphs;
+    INTRO_FONT_ENTRY * fe = &m_font->m_fonts[fontId];
+    INTRO_GLYPH * glyphs = fe->glyphs;
     int lineIndex = 0;
 
     while (1)
@@ -91,7 +90,7 @@ int INTRO_TEXTBOX::Layout(int, const char *a3, int)
         }
 
         int v13 = v11;
-        const char *v14 = v4;
+        const char * v14 = v4;
         int v22 = v11;
         if (*v4)
         {
@@ -104,13 +103,10 @@ int INTRO_TEXTBOX::Layout(int, const char *a3, int)
                     unsigned char v16 = (unsigned char)*(v14 - 1);
                     if (!v16)
                         break;
-                    if ((v16 < 0x41 || v16 > 0x5A) &&
-                        (v16 < 0x61 || v16 > 0x7A) &&
-                        (v16 < 0x30 || v16 > 0x39) &&
-                        (v16 < 0xC0 || v16 > 0xDF) &&
-                        (v16 < 0xE0))
+                    if ((v16 < 0x41 || v16 > 0x5A) && (v16 < 0x61 || v16 > 0x7A) && (v16 < 0x30 || v16 > 0x39) &&
+                        (v16 < 0xC0 || v16 > 0xDF) && (v16 < 0xE0))
                     {
-                        char *v17 = strchr(Str, (unsigned char)*(v14 - 1));
+                        char * v17 = strchr(Str, (unsigned char)*(v14 - 1));
                         v13 = v22;
                         if (!v17)
                             break;
@@ -141,8 +137,7 @@ int INTRO_TEXTBOX::Layout(int, const char *a3, int)
                     v10 -= glyphs[(unsigned char)*v4].cx;
                     --v11;
                     --v4;
-                }
-                while (v11);
+                } while (v11);
             }
         }
         if (*v4 == ' ')
@@ -151,8 +146,7 @@ int INTRO_TEXTBOX::Layout(int, const char *a3, int)
             do
             {
                 v18 = *++v4;
-            }
-            while (v18 == ' ');
+            } while (v18 == ' ');
         }
         if (v11)
         {
@@ -170,7 +164,7 @@ int INTRO_TEXTBOX::Layout(int, const char *a3, int)
     }
 }
 
-void INTRO_TEXTBOX::SetText(const char *text)
+void INTRO_TEXTBOX::SetText(const char * text)
 {
     if (!text)
         return;
@@ -315,8 +309,7 @@ void INTRO_TEXTBOX::HandleKey(int key)
                 if (m_cursor == len)
                     m_text[len - 1] = 0;
                 else
-                    memcpy(&m_text[m_cursor - 1], &m_text[m_cursor],
-                           4095 - m_cursor);
+                    memcpy(&m_text[m_cursor - 1], &m_text[m_cursor], 4095 - m_cursor);
                 m_redraw = 1;
                 --m_cursor;
             }
@@ -358,8 +351,7 @@ void INTRO_TEXTBOX::HandleKey(int key)
             {
                 if (m_cursor < len)
                 {
-                    memcpy(&m_text[m_cursor], &m_text[m_cursor + 1],
-                           4094 - m_cursor);
+                    memcpy(&m_text[m_cursor], &m_text[m_cursor + 1], 4094 - m_cursor);
                 }
                 m_redraw = 1;
             }
@@ -391,7 +383,7 @@ void INTRO_TEXTBOX::OnNotify()
     Update();
 }
 
-dword INTRO_TEXTBOX::ProcessMessage(int *point, dword event, dword x, dword y)
+dword INTRO_TEXTBOX::ProcessMessage(int * point, dword event, dword x, dword y)
 {
     if (!m_enabled)
         return 0;

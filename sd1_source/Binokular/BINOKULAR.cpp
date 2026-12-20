@@ -40,14 +40,10 @@ dword BINOKULAR::f4(dword a, dword b)
         float left = (float)cam->left - 0.1f;
         float right = (float)cam->right;
 
-        SetQuad(&m_face[0], left, top, 0.0f, 0.5f, 0.0f, top / (float)size[1],
-                0xFFFFFF, 0xFF000000);
-        SetQuad(&m_face[1], right, top, 0.0f, 0.5f, 1.0f, top / (float)size[1],
-                0xFFFFFF, 0xFF000000);
-        SetQuad(&m_face[2], right, bottom, 0.0f, 0.5f, 1.0f, bottom / (float)size[1],
-                0xFFFFFF, 0xFF000000);
-        SetQuad(&m_face[3], left, bottom, 0.0f, 0.5f, 0.0f, bottom / (float)size[1],
-                0xFFFFFF, 0xFF000000);
+        SetQuad(&m_face[0], left, top, 0.0f, 0.5f, 0.0f, top / (float)size[1], 0xFFFFFF, 0xFF000000);
+        SetQuad(&m_face[1], right, top, 0.0f, 0.5f, 1.0f, top / (float)size[1], 0xFFFFFF, 0xFF000000);
+        SetQuad(&m_face[2], right, bottom, 0.0f, 0.5f, 1.0f, bottom / (float)size[1], 0xFFFFFF, 0xFF000000);
+        SetQuad(&m_face[3], left, bottom, 0.0f, 0.5f, 0.0f, bottom / (float)size[1], 0xFFFFFF, 0xFF000000);
 
         memcpy(&m_copy, &m_face[0], 0x20);
         m_ready = 1;
@@ -66,8 +62,8 @@ dword BINOKULAR::f4(dword a, dword b)
     return 1;
 }
 
-void BINOKULAR::SetQuad(TEXTURED_SPRITE_FACE * q, float x, float y, float u, float v,
-                        float w, float h, dword color, dword back)
+void BINOKULAR::SetQuad(TEXTURED_SPRITE_FACE * q, float x, float y, float u, float v, float w, float h, dword color,
+                        dword back)
 {
     q->x = x;
     q->y = y;

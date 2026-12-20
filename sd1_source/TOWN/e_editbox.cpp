@@ -56,8 +56,7 @@ void TWN_EDITBOX::UpdateScrollBar()
     float scrollRange = rangeF - pageF;
     if (scrollRange == 0.0f)
         scrollRange = 1.0f;
-    int pos = (int)((float)(m_scrollPos - start) * track / scrollRange +
-                    (float)top);
+    int pos = (int)((float)(m_scrollPos - start) * track / scrollRange + (float)top);
     m_thumbPos = pos;
     SetActive(range >= page);
 }

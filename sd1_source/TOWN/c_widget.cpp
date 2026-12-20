@@ -7,7 +7,6 @@
 // Minimal typed view of the engine interface stored in dword_1001F58C.
 // Only the virtual slot at +4 is used (play a UI sound by name).
 
-
 // ---------------------------------------------------------------------------
 // TWN_CONTROL
 // ---------------------------------------------------------------------------
@@ -274,8 +273,7 @@ TWN_TEXTPANEL::TWN_TEXTPANEL()
 }
 
 // 0x1000AF40
-int TWN_TEXTPANEL::Setup(int a2, RECT * rect, const char * fontName,
-                            int fontSize, int a6, int a7, int a8)
+int TWN_TEXTPANEL::Setup(int a2, RECT * rect, const char * fontName, int fontSize, int a6, int a7, int a8)
 {
     m_17C = (dword)a2;
     m_28 = 0x10;
@@ -296,8 +294,7 @@ int TWN_TEXTPANEL::Setup(int a2, RECT * rect, const char * fontName,
 
     strcpy(m_fontName, fontName);
     m_mode = 0;
-    TwnMeasureText(m_font, m_fontName, m_fontSize, 1, aAbcd_0,
-                       0, &m_measuredHeight);
+    TwnMeasureText(m_font, m_fontName, m_fontSize, 1, aAbcd_0, 0, &m_measuredHeight);
     m_lineHeight = m_measuredHeight;
     if (m_lineHeight <= 0)
         m_lineHeight = m_fontSize;
@@ -369,11 +366,8 @@ int TWN_TEXTPANEL::Layout(int, const char * text, int)
                     unsigned char v16 = (unsigned char)*(v14 - 1);
                     if (!v16)
                         break;
-                    if ((v16 < 0x41 || v16 > 0x5A) &&
-                        (v16 < 0x61 || v16 > 0x7A) &&
-                        (v16 < 0x30 || v16 > 0x39) &&
-                        (v16 < 0xC0 || v16 > 0xDF) &&
-                        (v16 < 0xE0))
+                    if ((v16 < 0x41 || v16 > 0x5A) && (v16 < 0x61 || v16 > 0x7A) && (v16 < 0x30 || v16 > 0x39) &&
+                        (v16 < 0xC0 || v16 > 0xDF) && (v16 < 0xE0))
                     {
                         char * v17 = strchr(asc_1001CEC0, (unsigned char)*(v14 - 1));
                         v13 = v22;
@@ -406,8 +400,7 @@ int TWN_TEXTPANEL::Layout(int, const char * text, int)
                     v10 -= glyphs[(unsigned char)*v4].cx;
                     --v11;
                     --v4;
-                }
-                while (v11);
+                } while (v11);
             }
         }
         if (*v4 == ' ')
@@ -416,8 +409,7 @@ int TWN_TEXTPANEL::Layout(int, const char * text, int)
             do
             {
                 v18 = *++v4;
-            }
-            while (v18 == ' ');
+            } while (v18 == ' ');
         }
         if (v11)
         {
@@ -538,8 +530,7 @@ int TWN_TEXTPANEL::HandleKey(int key)
                 if (result == len)
                     m_text[len - 1] = 0;
                 else
-                    memcpy(&m_text[result - 1], &m_text[result],
-                           4095 - result);
+                    memcpy(&m_text[result - 1], &m_text[result], 4095 - result);
                 int old = m_cursor;
                 m_redraw = 1;
                 result = old - 1;
@@ -652,12 +643,10 @@ void TWN_TEXTPANEL::GetCallback()
             do
             {
                 int start = (int)(m_lines[line].start - m_lines[0].start);
-                if (cursor >= start - 1 &&
-                    cursor <= start + m_lines[line].count)
+                if (cursor >= start - 1 && cursor <= start + m_lines[line].count)
                     break;
                 ++line;
-            }
-            while (line < lineCount);
+            } while (line < lineCount);
         }
 
         m_activeLine = (m_50 != 0) ? line : 0;

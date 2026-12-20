@@ -10,10 +10,10 @@ union PLANE_ORDER_DATA
     dword d[4];
     struct
     {
-        dword code;         // +0x00
-        float x;            // +0x04
-        dword zero;         // +0x08
-        float z;            // +0x0C
+        dword code; // +0x00
+        float x;    // +0x04
+        dword zero; // +0x08
+        float z;    // +0x0C
     } v;
 };
 
@@ -71,7 +71,7 @@ dword PLANE::Init(void * api)
     int count = (int)m_api->v38();
     for (j = 0; j < count; ++j)
     {
-        PLANE_GAME_OBJ *obj = (PLANE_GAME_OBJ *)m_api->v39(j);
+        PLANE_GAME_OBJ * obj = (PLANE_GAME_OBJ *)m_api->v39(j);
         if (obj && (obj->m_flags40 & 4))
             AddShip((int)obj->m_id);
     }
@@ -81,15 +81,9 @@ dword PLANE::Init(void * api)
 
     PLANE_IDF goodsFile;
     PLANE_IDF cannonsFile;
-    if (cannonsFile.Open("resource\\worlds\\Cannons.idf") &&
-        goodsFile.Open("resource\\worlds\\goods.idf"))
+    if (cannonsFile.Open("resource\\worlds\\Cannons.idf") && goodsFile.Open("resource\\worlds\\goods.idf"))
     {
-        char cannonNames[3][32] =
-        {
-            "Demi-culverins",
-            "Culverins",
-            "Demi-cannons"
-        };
+        char cannonNames[3][32] = { "Demi-culverins", "Culverins", "Demi-cannons" };
         for (i = 0; i < 3; ++i)
         {
             m_cannons[i].m_id = -1;
@@ -110,13 +104,7 @@ dword PLANE::Init(void * api)
             }
         }
 
-        char ammoNames[4][32] =
-        {
-            "Cannonballs",
-            "Grapes",
-            "Knippels",
-            "Bombs"
-        };
+        char ammoNames[4][32] = { "Cannonballs", "Grapes", "Knippels", "Bombs" };
         for (int k = 0; k < 4; ++k)
         {
             m_ammo[k].m_id = -1;
@@ -135,9 +123,7 @@ dword PLANE::Init(void * api)
                 float s = (float)sin(-5.8);
                 float cs = s * c;
                 float v2 = speed * speed;
-                m_ammo[k].m_maxRange =
-                    (float)((sqrt(c * c * 0.98f / v2 + cs * cs) + cs) /
-                            (9.8f / v2));
+                m_ammo[k].m_maxRange = (float)((sqrt(c * c * 0.98f / v2 + cs * cs) + cs) / (9.8f / v2));
                 m_ammo[k].m_id = idx;
             }
         }
@@ -168,8 +154,7 @@ int PLANE::TickRecords()
         PLANE_RECORD * rec = m_records;
         do
         {
-            if (rec->m_ship && rec->m_ship->m_7C0 == 7 &&
-                !IsOwnShip(rec->m_id) && rec->m_timer <= 0)
+            if (rec->m_ship && rec->m_ship->m_7C0 == 7 && !IsOwnShip(rec->m_id) && rec->m_timer <= 0)
             {
                 PLANE_ORDER_DATA data;
                 data.v.code = 12;
@@ -181,8 +166,7 @@ int PLANE::TickRecords()
             }
             ++index;
             ++rec;
-        }
-        while (index < m_count);
+        } while (index < m_count);
     }
     return 1;
 }
@@ -250,8 +234,7 @@ int PLANE::EvaluateOrders()
                 }
             }
             ++index;
-        }
-        while (index < m_count);
+        } while (index < m_count);
     }
     return 1;
 }
@@ -274,29 +257,23 @@ void PLANE::UpdateAmmoSelection(int index, float distance)
             int value = ship1->m_7CC + ship1->m_7DC;
             for (i = 0; i < 4; ++i)
             {
-                if (m_ammo[i].m_id >= 0 &&
-                    m_ammo[i].m_maxRange + 0.4f >= distance &&
+                if (m_ammo[i].m_id >= 0 && m_ammo[i].m_maxRange + 0.4f >= distance &&
                     ship1->GetSlot(m_ammo[i].m_id) >= value)
                 {
                     int ok = 1;
-                    if (!_strcmpi(m_ammo[i].m_name, "Grapes") &&
-                        ship2->m_530 < 0.2f)
+                    if (!_strcmpi(m_ammo[i].m_name, "Grapes") && ship2->m_530 < 0.2f)
                     {
                         ok = 0;
                     }
-                    else if (!_strcmpi(m_ammo[i].m_name, "Knippels") &&
-                             ship2->m_7F8 < 0.2f)
+                    else if (!_strcmpi(m_ammo[i].m_name, "Knippels") && ship2->m_7F8 < 0.2f)
                     {
                         ok = 0;
                     }
-                    else if (!_strcmpi(m_ammo[i].m_name, "Grapes") &&
-                             !_strcmpi(ship1->m_534, "Bombs"))
+                    else if (!_strcmpi(m_ammo[i].m_name, "Grapes") && !_strcmpi(ship1->m_534, "Bombs"))
                     {
                         ok = 0;
                     }
-                    if (ship1->m_7D0 <= 0.2f ||
-                        ship1->m_7E0 <= 0.2f ||
-                        ship1->m_7D8 <= 0.2f)
+                    if (ship1->m_7D0 <= 0.2f || ship1->m_7E0 <= 0.2f || ship1->m_7D8 <= 0.2f)
                     {
                         if (ok)
                             strcpy(ship1->m_534, m_ammo[i].m_name);
@@ -369,8 +346,7 @@ int PLANE::BuildTargeters(int id, int * out)
     PLANE_RECORD * rec = m_records;
     for (;;)
     {
-        if (rec->m_id != id && IsHostile(id, rec->m_id) &&
-            rec->m_order == 5 && rec->m_orderArg == id)
+        if (rec->m_id != id && IsHostile(id, rec->m_id) && rec->m_order == 5 && rec->m_orderArg == id)
         {
             m_records[index].m_targets[count] = rec->m_id;
             m_records[index].m_targets[count + 1] = -1;
@@ -413,14 +389,10 @@ void PLANE::ChooseShipOrder(int index)
             ++m_cursor34A0;
             if (m_cursor34A0 >= m_count)
                 m_cursor34A0 = 0;
-        }
-        while (IsHostile(m_records[index].m_id,
-                         m_records[m_cursor34A0].m_id) &&
-               tries <= m_count);
+        } while (IsHostile(m_records[index].m_id, m_records[m_cursor34A0].m_id) && tries <= m_count);
         if (tries < m_count)
         {
-            SetShipOrder(m_records[index].m_id, 5,
-                (dword *)&m_records[m_cursor34A0].m_id);
+            SetShipOrder(m_records[index].m_id, 5, (dword *)&m_records[m_cursor34A0].m_id);
             return;
         }
         return;
@@ -442,14 +414,10 @@ void PLANE::ChooseShipOrder(int index)
         ++m_168_cursor;
         if (m_168_cursor >= m_count)
             m_168_cursor = 0;
-    }
-    while (!IsHostile(m_records[index].m_id,
-                      m_records[m_168_cursor].m_id) &&
-           tries <= m_count);
+    } while (!IsHostile(m_records[index].m_id, m_records[m_168_cursor].m_id) && tries <= m_count);
     if (tries < m_count)
     {
-        SetShipOrder(m_records[index].m_id, 5,
-            (dword *)&m_records[m_168_cursor].m_id);
+        SetShipOrder(m_records[index].m_id, 5, (dword *)&m_records[m_168_cursor].m_id);
         return;
     }
     PLANE_ORDER_DATA data;
@@ -509,8 +477,7 @@ void PLANE::AdvanceGroupOrder(int index, int delta)
             if (skip)
                 continue;
         }
-        SetShipOrder(m_records[i].m_id, 5,
-            (dword *)&m_records[index].m_targets[added]);
+        SetShipOrder(m_records[i].m_id, 5, (dword *)&m_records[index].m_targets[added]);
         ++added;
         m_records[i].m_issued = 1;
         if (m_records[index].m_targets[added] <= 0)
@@ -522,8 +489,7 @@ void PLANE::AdvanceGroupOrder(int index, int delta)
     }
     for (i = 0; i < m_count; ++i)
     {
-        if (IsHostile(m_records[index].m_id, m_records[i].m_id) ||
-            m_records[i].m_issued)
+        if (IsHostile(m_records[index].m_id, m_records[i].m_id) || m_records[i].m_issued)
             continue;
         if (index >= 0 && index < m_count)
         {
@@ -546,8 +512,7 @@ void PLANE::AdvanceGroupOrder(int index, int delta)
             value -= m_records[i].m_ship->m_51C;
         if (value <= 0 || value >= total)
         {
-            SetShipOrder(m_records[i].m_id, 5,
-                (dword *)&m_records[index].m_targets[added]);
+            SetShipOrder(m_records[i].m_id, 5, (dword *)&m_records[index].m_targets[added]);
             ++added;
             m_records[i].m_issued = 1;
             if (m_records[index].m_targets[added] <= 0)
@@ -609,9 +574,7 @@ void PLANE::UpdateFleetOrders()
             ++countOther;
         }
     }
-    if (total > 0 &&
-        (float)sumOther / (float)total >=
-        (float)countEnemy / (float)countOther)
+    if (total > 0 && (float)sumOther / (float)total >= (float)countEnemy / (float)countOther)
     {
         PLANE_ENTITY * cur = (PLANE_ENTITY *)m_api->v40(m_currentId);
         PLANE_ENTITY * target = (PLANE_ENTITY *)m_api->v40(m_records[best].m_id);
@@ -625,8 +588,7 @@ void PLANE::UpdateFleetOrders()
             int j;
             for (j = 0; j < m_count; ++j)
             {
-                if (IsHostile(m_currentId, m_records[j].m_id) &&
-                    m_records[j].m_extCmd)
+                if (IsHostile(m_currentId, m_records[j].m_id) && m_records[j].m_extCmd)
                 {
                     SetShipOrder(m_records[j].m_id, 4, data.d);
                     m_records[j].m_extCmd = 0;
@@ -742,8 +704,7 @@ void PLANE::SetShipOrder(int id, int cmd, dword * arg)
                 switch (cmd)
                 {
                 case 5:
-                    if (IsOwnShip(m_records[index].m_id) ||
-                        !m_records[index].m_ship ||
+                    if (IsOwnShip(m_records[index].m_id) || !m_records[index].m_ship ||
                         m_records[index].m_ship->m_7C0 != 7)
                     {
                         orderArg = (int)*arg;
@@ -752,15 +713,13 @@ void PLANE::SetShipOrder(int id, int cmd, dword * arg)
                         m_records[index].m_flags &= ~6;
                         if (m_records[index].m_id != m_currentId)
                         {
-                            m_api->v46(2007, m_records[index].m_id, m_04,
-                                       "ll", cmd, orderArg);
+                            m_api->v46(2007, m_records[index].m_id, m_04, "ll", cmd, orderArg);
                         }
                         if (orderArg != m_currentId)
                         {
                             PLANE_ENTITY * ent = (PLANE_ENTITY *)m_api->v40(orderArg);
                             PLANE_SHIP * targetShip = ent ? ent->m_ship : 0;
-                            if (targetShip && m_16C_ship &&
-                                targetShip->m_side != m_16C_ship->m_side)
+                            if (targetShip && m_16C_ship && targetShip->m_side != m_16C_ship->m_side)
                             {
                                 for (k = 0; k < m_count; ++k)
                                 {
@@ -769,26 +728,20 @@ void PLANE::SetShipOrder(int id, int cmd, dword * arg)
                                 }
                                 if (k < m_count)
                                 {
-                                    if (k >= 0 &&
-                                        IsHostile(m_currentId, orderArg))
+                                    if (k >= 0 && IsHostile(m_currentId, orderArg))
                                     {
-                                        SetShipOrder(orderArg, 5,
-                                                     (dword *)&m_currentId);
+                                        SetShipOrder(orderArg, 5, (dword *)&m_currentId);
                                     }
                                 }
                                 for (k = 0; k < m_count; ++k)
                                 {
-                                    if (!IsHostile(orderArg,
-                                                   m_records[k].m_id))
+                                    if (!IsHostile(orderArg, m_records[k].m_id))
                                     {
-                                        if (m_records[k].m_orderArg ==
-                                                orderArg &&
-                                            m_records[k].m_issued == 0 &&
+                                        if (m_records[k].m_orderArg == orderArg && m_records[k].m_issued == 0 &&
                                             m_records[k].m_extCmd)
                                         {
                                             m_records[k].m_issued = 1;
-                                            SetShipOrder(m_records[k].m_id, 5,
-                                                         (dword *)&id);
+                                            SetShipOrder(m_records[k].m_id, 5, (dword *)&id);
                                         }
                                         m_records[k].m_flags &= ~2;
                                     }
@@ -803,14 +756,12 @@ void PLANE::SetShipOrder(int id, int cmd, dword * arg)
                 case 6:
                 case 7:
                 case 10:
-                    if (IsOwnShip(m_records[index].m_id) ||
-                        !m_records[index].m_ship ||
+                    if (IsOwnShip(m_records[index].m_id) || !m_records[index].m_ship ||
                         m_records[index].m_ship->m_7C0 != 7)
                     {
                         m_records[index].m_order = cmd;
                         m_records[index].m_orderArg = (int)*arg;
-                        m_api->v46(2007, m_records[index].m_id, m_04,
-                                   "ll", cmd, *arg);
+                        m_api->v46(2007, m_records[index].m_id, m_04, "ll", cmd, *arg);
                         return;
                     }
                     break;
@@ -819,8 +770,7 @@ void PLANE::SetShipOrder(int id, int cmd, dword * arg)
                     m_records[index].m_payload[0] = arg[1];
                     m_records[index].m_payload[1] = arg[2];
                     m_records[index].m_payload[2] = arg[3];
-                    m_api->v46(2007, m_records[index].m_id, m_04, "ls",
-                               cmd, 12, m_records[index].m_payload);
+                    m_api->v46(2007, m_records[index].m_id, m_04, "ls", cmd, 12, m_records[index].m_payload);
                     return;
                 default:
                     break;
@@ -874,9 +824,7 @@ int PLANE::UpdateTactics()
             PLANE_SHIP * ship = ent->m_ship;
             if (!ship)
                 continue;
-            if (ship->m_1C4 == 2 &&
-                (!IsHostile(m_currentId, m_records[i].m_id) ||
-                 m_command.m_mode == 1))
+            if (ship->m_1C4 == 2 && (!IsHostile(m_currentId, m_records[i].m_id) || m_command.m_mode == 1))
             {
                 m_records[i].m_flags |= 2;
             }
@@ -892,8 +840,7 @@ int PLANE::UpdateTactics()
             PLANE_SHIP * ship = ent->m_ship;
             if (!ship)
                 continue;
-            if (ship->m_side == m_command.m_target &&
-                ship->m_52C > m_16C_ship->m_52C)
+            if (ship->m_side == m_command.m_target && ship->m_52C > m_16C_ship->m_52C)
             {
                 for (j = 0; j < m_count; ++j)
                 {
@@ -905,11 +852,9 @@ int PLANE::UpdateTactics()
                     PLANE_SHIP * ship2 = ent2->m_ship;
                     if (!ship2)
                         continue;
-                    if (ship2->m_side == m_command.m_target &&
-                        ship2->m_7C0 != 7)
+                    if (ship2->m_side == m_command.m_target && ship2->m_7C0 != 7)
                     {
-                        SetShipOrder(m_records[i].m_id, 10,
-                                     (dword *)&m_currentId);
+                        SetShipOrder(m_records[i].m_id, 10, (dword *)&m_currentId);
                         break;
                     }
                 }
@@ -924,8 +869,7 @@ int PLANE::UpdateTactics()
     {
         for (i = 0; i < m_count; ++i)
         {
-            if (m_records[i].m_id != m_currentId &&
-                !IsOwnShip(m_records[i].m_id))
+            if (m_records[i].m_id != m_currentId && !IsOwnShip(m_records[i].m_id))
             {
                 m_records[i].m_flags = 0;
                 m_records[i].m_extCmd = -1;
@@ -938,8 +882,7 @@ int PLANE::UpdateTactics()
         int limit = (int)m_16C_ship->m_3D8;
         for (i = 0; i < m_count; ++i)
         {
-            if (m_records[i].m_id != m_currentId &&
-                !IsOwnShip(m_records[i].m_id))
+            if (m_records[i].m_id != m_currentId && !IsOwnShip(m_records[i].m_id))
             {
                 PLANE_ENTITY * ent = (PLANE_ENTITY *)m_api->v40(m_records[i].m_id);
                 if (!ent)
@@ -948,11 +891,9 @@ int PLANE::UpdateTactics()
                 if (!ship)
                     continue;
                 int side = m_170_sideFlags[ship->m_side];
-                if (m_command.m_mode != 1 && side == 0 && ratio < 0.9f &&
-                    limit < -5)
+                if (m_command.m_mode != 1 && side == 0 && ratio < 0.9f && limit < -5)
                 {
-                    SetShipOrder(m_records[i].m_id, 5,
-                                 (dword *)&m_currentId);
+                    SetShipOrder(m_records[i].m_id, 5, (dword *)&m_currentId);
                 }
             }
         }
@@ -984,13 +925,11 @@ dword PLANE::ProcessMessage(MESSAGE * message)
     switch (type)
     {
     case 2007:
-        SetShipOrder((int)head.source, (int)message->reserved,
-                     &message->argument);
+        SetShipOrder((int)head.source, (int)message->reserved, &message->argument);
         ProcessEngagements();
         return 1;
     case 2000:
-        HandleCommand2000((int)head.source, (int)message->reserved,
-                          &message->argument);
+        HandleCommand2000((int)head.source, (int)message->reserved, &message->argument);
         return 1;
     case 2004:
         m_active3498 = 1;
@@ -1027,22 +966,22 @@ dword PLANE::ProcessMessage(MESSAGE * message)
             AddShip((int)message->argument);
             return 1;
         case 2:
+        {
+            for (i = 0; i < m_count; ++i)
             {
-                for (i = 0; i < m_count; ++i)
+                if ((int)message->argument == m_records[i].m_id)
                 {
-                    if ((int)message->argument == m_records[i].m_id)
-                    {
-                        int last = m_count - 1;
-                        m_records[i] = m_records[last];
-                        if (i == last)
-                            m_records[i].m_id = -1;
-                        --m_count;
-                        ProcessEngagements();
-                        return 1;
-                    }
+                    int last = m_count - 1;
+                    m_records[i] = m_records[last];
+                    if (i == last)
+                        m_records[i].m_id = -1;
+                    --m_count;
+                    ProcessEngagements();
+                    return 1;
                 }
-                return 1;
             }
+            return 1;
+        }
         default:
             return 1;
         }
@@ -1141,10 +1080,7 @@ int PLANE::IsHostile(int idA, int idB)
             return 0;
     }
     if ((shipB->m_flagsAC & 2) &&
-        (neutral ||
-         sideA != m_16C_ship->m_side ||
-         !m_170_sideFlags ||
-         m_170_sideFlags[shipB->m_side] == 2))
+        (neutral || sideA != m_16C_ship->m_side || !m_170_sideFlags || m_170_sideFlags[shipB->m_side] == 2))
         return 1;
     return 0;
 }

@@ -104,8 +104,7 @@ dword FLY::f4(dword a, dword b)
     m_service->v27(0x0E, 0);
 
     for (dword i = 0; i < 32; ++i)
-        m_service->v11(m_particles[i].x, m_particles[i].y, m_particles[i].z, 0.02f,
-                       (dword)m_texture, 1.0f, 1, 1, 0);
+        m_service->v11(m_particles[i].x, m_particles[i].y, m_particles[i].z, 0.02f, (dword)m_texture, 1.0f, 1, 1, 0);
 
     m_service->v27(0x0E, 1);
     m_service->v27(0x1B, 0);

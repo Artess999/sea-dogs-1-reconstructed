@@ -97,12 +97,17 @@ void CMainMap::SetMessages(BOOL flag, long message, char * text)
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aVoidCmainmapSe); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aVoidCmainmapSe);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aVoidCmainmapSe);
+        if (g_log)
+            g_log->v01(aVoidCmainmapSe);
         throw;
     }
 }
@@ -123,12 +128,17 @@ void CMainMap::PressExit()
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aVoidCmainmapPr_0); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aVoidCmainmapPr_0);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aVoidCmainmapPr_0);
+        if (g_log)
+            g_log->v01(aVoidCmainmapPr_0);
         throw;
     }
 }
@@ -151,12 +161,17 @@ BOOL CMainMap::Sail2Island(long island)
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aBoolCmainmapSa); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aBoolCmainmapSa);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aBoolCmainmapSa);
+        if (g_log)
+            g_log->v01(aBoolCmainmapSa);
         throw;
     }
 }
@@ -184,12 +199,17 @@ BOOL CMainMap::TryBuntInSea()
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aVoidCmainmapTr); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aVoidCmainmapTr);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aVoidCmainmapTr);
+        if (g_log)
+            g_log->v01(aVoidCmainmapTr);
         throw;
     }
     return 0;
@@ -217,12 +237,17 @@ void CMainMap::TryBunt()
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aVoidCmainmapTr_0); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aVoidCmainmapTr_0);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aVoidCmainmapTr_0);
+        if (g_log)
+            g_log->v01(aVoidCmainmapTr_0);
         throw;
     }
 }
@@ -274,12 +299,17 @@ void CMainMap::ProcessButtonYes()
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aVoidCmainmapPr); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aVoidCmainmapPr);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aVoidCmainmapPr);
+        if (g_log)
+            g_log->v01(aVoidCmainmapPr);
         throw;
     }
 }
@@ -303,12 +333,17 @@ long CMainMap::SetReputationMessage()
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aLongCmainmapSe); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aLongCmainmapSe);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aLongCmainmapSe);
+        if (g_log)
+            g_log->v01(aLongCmainmapSe);
         throw;
     }
 }
@@ -396,18 +431,23 @@ void __fastcall MapButtonCallback(void * sender_, dword user)
         }
         int action = button->m_1C;
         if (action >= 0 && action < 20)
-            MapBlitImage(owner->m_008, owner->m_buttons[action].surfaces[oldState],
-                         button->m_rect.left, button->m_rect.top, 1);
+            MapBlitImage(owner->m_008, owner->m_buttons[action].surfaces[oldState], button->m_rect.left,
+                         button->m_rect.top, 1);
         owner->m_038 = 1;
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aVoidCmainmapBu); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aVoidCmainmapBu);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aVoidCmainmapBu);
+        if (g_log)
+            g_log->v01(aVoidCmainmapBu);
         throw;
     }
 }
@@ -440,19 +480,23 @@ void __fastcall MapEditCallback(void * sender_, dword user)
             strncpy(text, line->start, count);
             text[count] = 0;
             int y = (i - edit->m_topLine) * edit->m_measuredHeight + baseY;
-            MapDrawText(g_font, edit->m_fontName, edit->m_fontSize, owner->m_008,
-                        x, y, 1, 1, (COLORREF)edit->m_color, aS_10, text);
+            MapDrawText(g_font, edit->m_fontName, edit->m_fontSize, owner->m_008, x, y, 1, 1, (COLORREF)edit->m_color,
+                        aS_10, text);
         }
-
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aVoidCmainmapEd); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aVoidCmainmapEd);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aVoidCmainmapEd);
+        if (g_log)
+            g_log->v01(aVoidCmainmapEd);
         throw;
     }
 }
@@ -486,8 +530,8 @@ void __fastcall MapEditMessagesCallback(void * sender_, dword user)
             strncpy(text, line->start, count);
             text[count] = 0;
             int y = (i - edit->m_topLine) * edit->m_lineHeight + baseY;
-            MapDrawText(g_font, edit->m_fontName, edit->m_fontSize, owner->m_008,
-                        x, y, 1, 1, (COLORREF)edit->m_color, aS_11, text);
+            MapDrawText(g_font, edit->m_fontName, edit->m_fontSize, owner->m_008, x, y, 1, 1, (COLORREF)edit->m_color,
+                        aS_11, text);
         }
 
         static_cast<CControl *>(owner->m_buttons[4].widget)->Update();
@@ -500,12 +544,17 @@ void __fastcall MapEditMessagesCallback(void * sender_, dword user)
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aVoidCmainmapEd_0); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aVoidCmainmapEd_0);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aVoidCmainmapEd_0);
+        if (g_log)
+            g_log->v01(aVoidCmainmapEd_0);
         throw;
     }
 }
@@ -547,12 +596,17 @@ void __fastcall MapEditAnchorCallback(void * sender_, dword user)
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aVoidCmainmapEd_1); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aVoidCmainmapEd_1);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aVoidCmainmapEd_1);
+        if (g_log)
+            g_log->v01(aVoidCmainmapEd_1);
         throw;
     }
 }
@@ -575,12 +629,17 @@ void __fastcall MapEditIslandCallback(void * sender_, dword user)
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aVoidCmainmapEd_2); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aVoidCmainmapEd_2);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aVoidCmainmapEd_2);
+        if (g_log)
+            g_log->v01(aVoidCmainmapEd_2);
         throw;
     }
 }

@@ -4,28 +4,25 @@
 
 // The action definition table (0x10011040). The final entry is the null
 // terminator scanned by CBoarding::LoadActions' loader.
-BRD_ACTION_DEF g_actionDefs[19] =
-{
-    { aToAtackPos,       0x82, 0.0f  },
-    { aHit2,             0x65, 15.0f },
-    { aHit1,             0x66, 10.0f },
-    { aHit3,             0x67, 10.0f },
-    { aHit4,             0x68, 15.0f },
-    { aBlock2,           0x6D, 3.0f  },
-    { aBlock1,           0x6E, 2.0f  },
-    { aBlock3,           0x6F, 2.0f  },
-    { aBlock4,           0x70, 3.0f  },
-    { aTurnRightAtack,   0x69, 4.0f  },
-    { aTurnRightAtack_0, 0x6A, 4.0f  },
-    { aTurnRightAtack_1, 0x6B, 4.0f  },
-    { aTurnRightAtack_2, 0x6C, 4.0f  },
-    { aPause1,           0x3D, 0.0f  },
-    { aPause2,           0x3E, 0.0f  },
-    { aPause3,           0x3F, 0.0f  },
-    { aDeath1,           0x29, 0.0f  },
-    { aDeath2,           0x2A, 0.0f  },
-    { 0,                 0,    0.0f  }
-};
+BRD_ACTION_DEF g_actionDefs[19] = { { aToAtackPos, 0x82, 0.0f },
+                                    { aHit2, 0x65, 15.0f },
+                                    { aHit1, 0x66, 10.0f },
+                                    { aHit3, 0x67, 10.0f },
+                                    { aHit4, 0x68, 15.0f },
+                                    { aBlock2, 0x6D, 3.0f },
+                                    { aBlock1, 0x6E, 2.0f },
+                                    { aBlock3, 0x6F, 2.0f },
+                                    { aBlock4, 0x70, 3.0f },
+                                    { aTurnRightAtack, 0x69, 4.0f },
+                                    { aTurnRightAtack_0, 0x6A, 4.0f },
+                                    { aTurnRightAtack_1, 0x6B, 4.0f },
+                                    { aTurnRightAtack_2, 0x6C, 4.0f },
+                                    { aPause1, 0x3D, 0.0f },
+                                    { aPause2, 0x3E, 0.0f },
+                                    { aPause3, 0x3F, 0.0f },
+                                    { aDeath1, 0x29, 0.0f },
+                                    { aDeath2, 0x2A, 0.0f },
+                                    { 0, 0, 0.0f } };
 
 char aToAtackPos[] = "to_atack_pos";
 char aHit2[] = "hit_2";

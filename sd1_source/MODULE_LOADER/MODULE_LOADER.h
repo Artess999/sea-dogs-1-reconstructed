@@ -13,17 +13,17 @@
 // the api at +0x84, the world at +0x88 and the slot 0x51 context at +0x8C.
 class MODULE_LOADER : public Entity
 {
-public:
+  public:
     virtual dword Init(void * api);
     virtual dword Realize(dword delta);
     virtual dword f4(dword a, dword b);
     virtual dword f5(dword a, dword b, dword c);
     virtual dword ProcessMessage(MESSAGE * message);
 
-    char    pad0[0x80];   // +0x004 .. +0x083
-    VAPI *  m_api;        // +0x084
-    VAPI *  m_world;      // +0x088
-    dword   m_8C;         // +0x08C
+    char pad0[0x80]; // +0x004 .. +0x083
+    VAPI * m_api;    // +0x084
+    VAPI * m_world;  // +0x088
+    dword m_8C;      // +0x08C
 };
 
 #endif

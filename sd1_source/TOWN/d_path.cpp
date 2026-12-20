@@ -109,20 +109,17 @@ const char * TWN_PATH::ResolveTemplate(char * source)
                     if (*segment == delim)
                         break;
                     *dst++ = *segment++;
-                }
-                while (remaining--);
+                } while (remaining--);
             }
             *dst = 0;
             if (remaining > 0)
                 ++segment;
             returned[0] = 0;
-            GetPrivateProfileStringA(AppName, keyName, Default, returned,
-                                     0x400, m_interface);
+            GetPrivateProfileStringA(AppName, keyName, Default, returned, 0x400, m_interface);
             strcat(destination, returned);
             p = TWN_FindToken(segment, asc_1001CF10);
             result = p;
-        }
-        while (p);
+        } while (p);
         if (segment)
             strcat(destination, segment);
         result = (const char *)(strlen(destination) + 1);
@@ -164,8 +161,7 @@ void TWN_PATH::ResolveText(char * source)
             source[out++] = c;
             ++i;
         }
-    }
-    while (i < strlen(m_value));
+    } while (i < strlen(m_value));
     source[out] = 0;
 }
 
@@ -201,8 +197,7 @@ const char * TWN_PATH::ResolveApp(const char * app, char * source)
                         if (*keyPos == delim)
                             break;
                         *dst++ = *keyPos++;
-                    }
-                    while (remaining--);
+                    } while (remaining--);
                 }
                 *dst = 0;
                 if (remaining > 0)
@@ -213,8 +208,7 @@ const char * TWN_PATH::ResolveApp(const char * app, char * source)
             {
                 next = 0;
             }
-            GetPrivateProfileStringA(app, keyName, byte_1001F598,
-                                     returned, 0x400, m_dir);
+            GetPrivateProfileStringA(app, keyName, byte_1001F598, returned, 0x400, m_dir);
             ResolveTemplate(returned);
             ResolveApp(app, returned);
             expanded[0] = 0;
@@ -236,8 +230,7 @@ const char * TWN_PATH::ResolveApp(const char * app, char * source)
                     }
                     expanded[out] = 0;
                     ++in;
-                }
-                while (in <= strlen(returned));
+                } while (in <= strlen(returned));
             }
             strcpy(returned, expanded);
             strcat(destination, returned);
@@ -255,8 +248,7 @@ const char * TWN_PATH::ResolveApp(const char * app, char * source)
 }
 
 // 0x1000C020
-const char * TWN_PATH::ReadKey(const char * app, const char * key,
-                                  char * out)
+const char * TWN_PATH::ReadKey(const char * app, const char * key, char * out)
 {
     char expanded[1024];
     GetPrivateProfileStringA(app, key, byte_1001F598, out, 0x400, m_dir);
@@ -283,8 +275,7 @@ const char * TWN_PATH::ReadKey(const char * app, const char * key,
                 }
                 expanded[outCount] = 0;
                 ++in;
-            }
-            while (in < strlen(out) + 1);
+            } while (in < strlen(out) + 1);
         }
         result = (const char *)(strlen(expanded) + 1);
         memcpy(out, expanded, (size_t)result);
@@ -320,8 +311,7 @@ char * TWN_PATH::GetKey(const char * app, const char * key)
                 }
                 expanded[out] = 0;
                 ++in;
-            }
-            while (in < strlen(m_value) + 1);
+            } while (in < strlen(m_value) + 1);
         }
         strcpy(m_value, expanded);
     }
@@ -329,8 +319,7 @@ char * TWN_PATH::GetKey(const char * app, const char * key)
 }
 
 // 0x1000C250
-const char * TWN_PATH::GetKeyInto(const char * app, const char * key,
-                                     char * source)
+const char * TWN_PATH::GetKeyInto(const char * app, const char * key, char * source)
 {
     char expanded[1024];
     GetPrivateProfileStringA(app, key, byte_1001F59C, m_value, 0x400, m_dir);
@@ -357,8 +346,7 @@ const char * TWN_PATH::GetKeyInto(const char * app, const char * key,
                 }
                 expanded[outCount] = 0;
                 ++in;
-            }
-            while (in < strlen(m_value) + 1);
+            } while (in < strlen(m_value) + 1);
         }
         strcpy(m_value, expanded);
     }
@@ -379,15 +367,13 @@ const char * TWN_PATH::GetKeyInto(const char * app, const char * key,
             source[out++] = c;
             ++i;
         }
-    }
-    while (i < strlen(m_value));
+    } while (i < strlen(m_value));
     source[out] = 0;
     return ResolveTemplate(source);
 }
 
 // 0x1000C3B0
-void TWN_PATH::GetRectKey(const char * app, const char * key, int * out,
-                             float scaleX, float scaleY)
+void TWN_PATH::GetRectKey(const char * app, const char * key, int * out, float scaleX, float scaleY)
 {
     char expanded[1024];
     GetPrivateProfileStringA(app, key, byte_1001F59C, m_value, 0x400, m_dir);
@@ -414,8 +400,7 @@ void TWN_PATH::GetRectKey(const char * app, const char * key, int * out,
                 }
                 expanded[outCount] = 0;
                 ++in;
-            }
-            while (in < strlen(m_value) + 1);
+            } while (in < strlen(m_value) + 1);
         }
         strcpy(m_value, expanded);
     }
@@ -431,8 +416,7 @@ void TWN_PATH::GetRectKey(const char * app, const char * key, int * out,
 }
 
 // 0x1000C550
-void TWN_PATH::GetIntList(const char * app, const char * key, int * out,
-                             int count)
+void TWN_PATH::GetIntList(const char * app, const char * key, int * out, int count)
 {
     char expanded[1024];
     GetPrivateProfileStringA(app, key, byte_1001F59C, m_value, 0x400, m_dir);
@@ -459,8 +443,7 @@ void TWN_PATH::GetIntList(const char * app, const char * key, int * out,
                 }
                 expanded[outCount] = 0;
                 ++in;
-            }
-            while (in < strlen(m_value) + 1);
+            } while (in < strlen(m_value) + 1);
         }
         strcpy(m_value, expanded);
     }

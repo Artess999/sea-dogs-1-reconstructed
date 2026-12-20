@@ -20,8 +20,7 @@ int __fastcall RansackSyncLayoutRect(const char * app, const char * key, int)
 }
 
 // 0x10002A80: loads a five-value layout record and fills the rectangle.
-void __fastcall RansackLoadLayoutRect(const char * app, const char * key, int id,
-                                      int dx, int dy, int image, RECT * out)
+void __fastcall RansackLoadLayoutRect(const char * app, const char * key, int id, int dx, int dy, int image, RECT * out)
 {
     const char * text = lpFileName->GetKey(app, key);
     if (!strlen(text))
@@ -38,10 +37,6 @@ void __fastcall RansackLoadLayoutRect(const char * app, const char * key, int id
     a += dy;
     if (id != -1)
         e = id;
-    RansackFillRect(image, e,
-                    (int)(d * flt_1001BCAC),
-                    (int)(c * flt_1001BCF0),
-                    (int)(b * flt_1001BCAC),
-                    (int)(a * flt_1001BCF0),
-                    out);
+    RansackFillRect(image, e, (int)(d * flt_1001BCAC), (int)(c * flt_1001BCF0), (int)(b * flt_1001BCAC),
+                    (int)(a * flt_1001BCF0), out);
 }

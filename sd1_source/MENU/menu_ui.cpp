@@ -7,8 +7,7 @@
 #include "MENU_helpers.h"
 
 // 0x10005F00: parse "id,..." and query three icon surfaces.
-int __fastcall sub_10005F00(const char * lpAppName, const char * lpKeyName,
-                            int a3)
+int __fastcall sub_10005F00(const char * lpAppName, const char * lpKeyName, int a3)
 {
     int v5;
     int v8;
@@ -27,8 +26,8 @@ int __fastcall sub_10005F00(const char * lpAppName, const char * lpKeyName,
 }
 
 // 0x10006000: load a five-value layout record and fill the rectangle.
-int __fastcall sub_10006000(const char * lpAppName, const char * lpKeyName,
-                            int a3, int a4, int a5, int surface, RECT * out)
+int __fastcall sub_10006000(const char * lpAppName, const char * lpKeyName, int a3, int a4, int a5, int surface,
+                            RECT * out)
 {
     int type;
     int x1;
@@ -47,12 +46,8 @@ int __fastcall sub_10006000(const char * lpAppName, const char * lpKeyName,
     y2 += a5;
     if (a3 != -1)
         type = a3;
-    return sub_10005FA0(surface, type,
-                        (int)((double)x1 * flt_1001F2DC),
-                        (int)((double)y1 * flt_1001F320),
-                        (int)((double)x2 * flt_1001F2DC),
-                        (int)((double)y2 * flt_1001F320),
-                        out);
+    return sub_10005FA0(surface, type, (int)((double)x1 * flt_1001F2DC), (int)((double)y1 * flt_1001F320),
+                        (int)((double)x2 * flt_1001F2DC), (int)((double)y2 * flt_1001F320), out);
 }
 
 // 0x100060F0: request a screen switch.
@@ -72,8 +67,7 @@ int __fastcall sub_100060F0(int a1)
 }
 
 // 0x10006400: parse xo/yo/xl/yl/xr/yr layout offsets.
-int __fastcall sub_10006400(const char * layout, RECT * rect,
-                            int * xOut, int * yOut)
+int __fastcall sub_10006400(const char * layout, RECT * rect, int * xOut, int * yOut)
 {
     const char * found;
     int center;
@@ -149,8 +143,7 @@ int __fastcall sub_10006400(const char * layout, RECT * rect,
 }
 
 // 0x10006630: parse a text/image format descriptor.
-int __fastcall sub_10006630(const char * app, const char * key, int surface,
-                            MENU_UI_SLOT * slot)
+int __fastcall sub_10006630(const char * app, const char * key, int surface, MENU_UI_SLOT * slot)
 {
     UI_FORMAT_BLOCK * Format = (UI_FORMAT_BLOCK *)slot;
     int scaleFlag = 1;
@@ -187,8 +180,7 @@ int __fastcall sub_10006630(const char * app, const char * key, int surface,
         rest = sub_10011CA0(found, fontName, asc_1001BA9C);
         sscanf(rest, aDD, &fontSize, &scaleFlag);
         if (!scaleFlag && flt_1001F2DC != flt_1001A148)
-            fontSize = (int)((double)fontSize /
-                             (flt_1001F2DC + flt_1001A244));
+            fontSize = (int)((double)fontSize / (flt_1001F2DC + flt_1001A244));
     }
 
     found = sub_1000EE30(layout, aFile);
@@ -205,16 +197,14 @@ int __fastcall sub_10006630(const char * app, const char * key, int surface,
     if (found)
     {
         sscanf(found, aDDD, &red, &green, &blue);
-        color = (red & 0xFF) | ((green & 0xFF) << 8) |
-                ((blue & 0xFF) << 16);
+        color = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
     found = sub_1000EE30(layout, aTxt);
     if (found)
     {
         sub_10011CA0(found, Format->head.text, asc_1001BAD0);
-        ArgList->MeasureText(fontName, fontSize, 0, Format->head.text,
-                             &textWidth, &textHeight);
+        ArgList->MeasureText(fontName, fontSize, 0, Format->head.text, &textWidth, &textHeight);
         textRect.top = 0;
         textRect.left = 0;
         textRect.right = textWidth;
@@ -265,21 +255,17 @@ int __fastcall sub_10006630(const char * app, const char * key, int surface,
     }
     OffsetRect(&rc, Format->x, Format->y);
 
-    MenuDrawText(ArgList, fontName, fontSize, (int)Format->surfaces[0],
-                 0, 0, 0, 0, color, Format->head.text);
+    MenuDrawText(ArgList, fontName, fontSize, (int)Format->surfaces[0], 0, 0, 0, 0, color, Format->head.text);
     if (surface >= 0)
     {
-        MenuDrawText(ArgList, fontName, fontSize, surface,
-                     Format->x, Format->y, 0, 0, color,
-                     Format->head.text);
+        MenuDrawText(ArgList, fontName, fontSize, surface, Format->x, Format->y, 0, 0, color, Format->head.text);
     }
     ArgList->m_hasAvg = 0;
     return 1;
 }
 
 // 0x10006A40: create a text panel from layout text.
-int __fastcall sub_10006A40(const char * app, const char * key, int surface,
-                            int a4, int a5, int owner, Menu2D * menu2d)
+int __fastcall sub_10006A40(const char * app, const char * key, int surface, int a4, int a5, int owner, Menu2D * menu2d)
 {
     int scaleFlag = 1;
     int type = -1;
@@ -317,8 +303,7 @@ int __fastcall sub_10006A40(const char * app, const char * key, int surface,
         rest = sub_10011CA0(found, fontName, asc_1001BB00);
         sscanf(rest, aDD_2, &fontSize, &scaleFlag);
         if (!scaleFlag && flt_1001F2DC != flt_1001A148)
-            fontSize = (int)((double)fontSize /
-                             (flt_1001F2DC + flt_1001A244));
+            fontSize = (int)((double)fontSize / (flt_1001F2DC + flt_1001A244));
     }
 
     found = sub_1000EE30(layout, aType_0);
@@ -340,8 +325,7 @@ int __fastcall sub_10006A40(const char * app, const char * key, int surface,
     {
         sub_10011CA0(found, Buffer, asc_1001BB30);
         sscanf(Buffer, aD_9, &dxValue);
-        rc.right = (LONG)((double)dxValue *
-                          (scaleFlag ? flt_1001F2DC : flt_1001A18C));
+        rc.right = (LONG)((double)dxValue * (scaleFlag ? flt_1001F2DC : flt_1001A18C));
     }
 
     found = sub_1000EE30(layout, aDy_1);
@@ -349,24 +333,21 @@ int __fastcall sub_10006A40(const char * app, const char * key, int surface,
     {
         sub_10011CA0(found, Buffer, asc_1001BB3C);
         sscanf(Buffer, aD_10, &dyValue);
-        rc.bottom = (LONG)((double)dyValue *
-                           (scaleFlag ? flt_1001F320 : flt_1001A18C));
+        rc.bottom = (LONG)((double)dyValue * (scaleFlag ? flt_1001F320 : flt_1001A18C));
     }
 
     found = sub_1000EE30(layout, aRgb_1);
     if (found)
     {
         sscanf(found, aDDD_8, &red, &green, &blue);
-        color = (red & 0xFF) | ((green & 0xFF) << 8) |
-                ((blue & 0xFF) << 16);
+        color = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
     found = sub_1000EE30(layout, aRgb1);
     if (found)
     {
         sscanf(found, aDDD_9, &red2, &green2, &blue2);
-        color2 = (red2 & 0xFF) | ((green2 & 0xFF) << 8) |
-                 ((blue2 & 0xFF) << 16);
+        color2 = (red2 & 0xFF) | ((green2 & 0xFF) << 8) | ((blue2 & 0xFF) << 16);
     }
 
     rc.left = 0;
@@ -377,18 +358,14 @@ int __fastcall sub_10006A40(const char * app, const char * key, int surface,
     if (type >= 0)
     {
         dword_1001F770->v07(dword_1001EEEC[8 * type], &iconRect);
-        sub_10005FA0(surface, type,
-                     rc.left - iconRect.right,
-                     rc.top - iconRect.bottom,
-                     rc.right + iconRect.right,
+        sub_10005FA0(surface, type, rc.left - iconRect.right, rc.top - iconRect.bottom, rc.right + iconRect.right,
                      rc.bottom + iconRect.bottom, 0);
     }
 
     if (shadow)
         sub_10012180(surface, (int)dword_1001DBA0, &rc, 1);
 
-    panel = menu2d->CreateTextPanel(a4, &rc, ArgList, fontName, fontSize,
-                                    surface, a5, owner);
+    panel = menu2d->CreateTextPanel(a4, &rc, ArgList, fontName, fontSize, surface, a5, owner);
     state = (UI_TEXT_PANEL_STATE *)panel;
     state->shadowColor = (dword)color2;
     state->color = (dword)color;
@@ -396,10 +373,8 @@ int __fastcall sub_10006A40(const char * app, const char * key, int surface,
 }
 
 // 0x10006DC0: run 0x10006E10 with a temporary replacement for lpFileName.
-int __fastcall sub_10006DC0(MenuPath * path, const char * app,
-                            const char * key, int surface,
-                            UI_FORMAT * format, int x, int y,
-                            int flags, int draw)
+int __fastcall sub_10006DC0(MenuPath * path, const char * app, const char * key, int surface, UI_FORMAT * format, int x,
+                            int y, int flags, int draw)
 {
     MenuPath * oldPath;
     int result;
@@ -412,9 +387,8 @@ int __fastcall sub_10006DC0(MenuPath * path, const char * app,
 }
 
 // 0x10006E10: parse an extended text format descriptor.
-int __fastcall sub_10006E10(const char * lpAppName, const char * lpKeyName,
-                            int surface, UI_FORMAT * Format,
-                            int a5, int a6, int a7, int a8)
+int __fastcall sub_10006E10(const char * lpAppName, const char * lpKeyName, int surface, UI_FORMAT * Format, int a5,
+                            int a6, int a7, int a8)
 {
     int scaleFlag = 1;
     int red;
@@ -452,16 +426,14 @@ int __fastcall sub_10006E10(const char * lpAppName, const char * lpKeyName,
         rest = sub_10011CA0(found, Format->fontName, asc_1001BB74);
         sscanf(rest, aDD_0, &Format->fontSize, &scaleFlag);
         if (!scaleFlag && flt_1001F2DC != flt_1001A148)
-            Format->fontSize = (int)((double)Format->fontSize /
-                                     (flt_1001F2DC + flt_1001A244));
+            Format->fontSize = (int)((double)Format->fontSize / (flt_1001F2DC + flt_1001A244));
     }
 
     found = sub_1000EE30(layout, aTxt_0);
     if (found)
     {
         sub_10011CA0(found, Format->text, asc_1001BB88);
-        ArgList->MeasureText(Format->fontName, Format->fontSize, a7,
-                             Format->text, &width, &height);
+        ArgList->MeasureText(Format->fontName, Format->fontSize, a7, Format->text, &width, &height);
         Format->rect.top = 0;
         Format->rect.left = 0;
         Format->rect.right = width;
@@ -473,8 +445,7 @@ int __fastcall sub_10006E10(const char * lpAppName, const char * lpKeyName,
     {
         sub_10011CA0(found, Buffer, asc_1001BB90);
         sscanf(Buffer, aD_0, &dxValue);
-        Format->rect.right = (LONG)((double)dxValue *
-                                    (scaleFlag ? flt_1001F2DC : flt_1001A18C));
+        Format->rect.right = (LONG)((double)dxValue * (scaleFlag ? flt_1001F2DC : flt_1001A18C));
     }
 
     found = sub_1000EE30(layout, aDy);
@@ -482,8 +453,7 @@ int __fastcall sub_10006E10(const char * lpAppName, const char * lpKeyName,
     {
         sub_10011CA0(found, Buffer, asc_1001BB9C);
         sscanf(Buffer, aD_1, &dyValue);
-        Format->rect.bottom = (LONG)((double)dyValue *
-                                     (scaleFlag ? flt_1001F320 : flt_1001A18C));
+        Format->rect.bottom = (LONG)((double)dyValue * (scaleFlag ? flt_1001F320 : flt_1001A18C));
     }
 
     found = sub_1000EE30(layout, aXo);
@@ -526,37 +496,31 @@ int __fastcall sub_10006E10(const char * lpAppName, const char * lpKeyName,
     if (found)
     {
         sscanf(found, aDDD_1, &red, &green, &blue);
-        Format->color = (red & 0xFF) | ((green & 0xFF) << 8) |
-                        ((blue & 0xFF) << 16);
+        Format->color = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
     found = sub_1000EE30(layout, aRgbfont_0);
     if (found)
     {
-        sscanf(found, aDDD_2, &ArgList->m_avgR, &ArgList->m_avgG,
-               &ArgList->m_avgB);
+        sscanf(found, aDDD_2, &ArgList->m_avgR, &ArgList->m_avgG, &ArgList->m_avgB);
         ArgList->m_hasAvg = 1;
     }
 
     sscanf(xToken, aD_2, &rawX);
     sscanf(yToken, aD_3, &rawY);
 
-    scaledX = (int)((double)(a5 + rawX) *
-                    (scaleFlag ? flt_1001F2DC : flt_1001A18C));
+    scaledX = (int)((double)(a5 + rawX) * (scaleFlag ? flt_1001F2DC : flt_1001A18C));
     Format->x = scaledX;
-    scaledY = (int)((double)(a6 + rawY) *
-                    (scaleFlag ? flt_1001F320 : flt_1001A18C));
+    scaledY = (int)((double)(a6 + rawY) * (scaleFlag ? flt_1001F320 : flt_1001A18C));
     Format->y = scaledY;
 
     finalX = scaledX;
     finalY = scaledY;
     flags = Format->flags;
     if (flags & 1)
-        finalX = (int)((double)finalX -
-                       (double)Format->rect.right * flt_1001A19C);
+        finalX = (int)((double)finalX - (double)Format->rect.right * flt_1001A19C);
     if (flags & 4)
-        finalY = (int)((double)finalY -
-                       (double)Format->rect.bottom * flt_1001A19C);
+        finalY = (int)((double)finalY - (double)Format->rect.bottom * flt_1001A19C);
     if (flags & 2)
         finalX -= Format->rect.right;
     if (flags & 8)
@@ -565,8 +529,7 @@ int __fastcall sub_10006E10(const char * lpAppName, const char * lpKeyName,
 
     if (a8)
     {
-        MenuDrawText(ArgList, Format->fontName, Format->fontSize, surface,
-                     Format->x, Format->y, Format->flags, a7,
+        MenuDrawText(ArgList, Format->fontName, Format->fontSize, surface, Format->x, Format->y, Format->flags, a7,
                      Format->color, Format->text);
     }
     ArgList->m_hasAvg = 0;
@@ -574,9 +537,8 @@ int __fastcall sub_10006E10(const char * lpAppName, const char * lpKeyName,
 }
 
 // 0x100072E0: create a button from a layout descriptor.
-int __fastcall sub_100072E0(const char * app, const char * key, int surface,
-                            int a4, int a5, int a6, int callback, int owner,
-                            MENU_UI_SLOT * slot, Menu2D * menu2d)
+int __fastcall sub_100072E0(const char * app, const char * key, int surface, int a4, int a5, int a6, int callback,
+                            int owner, MENU_UI_SLOT * slot, Menu2D * menu2d)
 {
     UI_FORMAT_BLOCK * Format = (UI_FORMAT_BLOCK *)slot;
     int scaleFlag = 1;
@@ -635,8 +597,7 @@ int __fastcall sub_100072E0(const char * app, const char * key, int surface,
         rest = sub_10011CA0(found, fontName, asc_1001BBF8);
         sscanf(rest, aDD_1, &fontSize, &scaleFlag);
         if (!scaleFlag && flt_1001F2DC != flt_1001A148)
-            fontSize = (int)((double)fontSize /
-                             (flt_1001F2DC + flt_1001A244));
+            fontSize = (int)((double)fontSize / (flt_1001F2DC + flt_1001A244));
     }
 
     found = sub_1000EE30(layout, aFile_0);
@@ -660,8 +621,7 @@ int __fastcall sub_100072E0(const char * app, const char * key, int surface,
                 }
                 suffix += 20;
                 ++surfaceSlot;
-            }
-            while (suffix < MenuButtonSuffixes[0] + sizeof(MenuButtonSuffixes));
+            } while (suffix < MenuButtonSuffixes[0] + sizeof(MenuButtonSuffixes));
             dword_1001F770->v07(Format->surfaces[0], &imageRect);
         }
     }
@@ -706,16 +666,14 @@ int __fastcall sub_100072E0(const char * app, const char * key, int surface,
     if (found)
     {
         sscanf(found, aD_5, &dxValue);
-        rc.right = (LONG)((double)dxValue *
-                          (scaleFlag ? flt_1001F2DC : flt_1001A18C));
+        rc.right = (LONG)((double)dxValue * (scaleFlag ? flt_1001F2DC : flt_1001A18C));
     }
 
     found = sub_1000EE30(layout, aDy_0);
     if (found)
     {
         sscanf(found, aD_6, &dyValue);
-        rc.bottom = (LONG)((double)dyValue *
-                           (scaleFlag ? flt_1001F320 : flt_1001A18C));
+        rc.bottom = (LONG)((double)dyValue * (scaleFlag ? flt_1001F320 : flt_1001A18C));
     }
 
     found = sub_1000EE30(layout, aRun_0);
@@ -726,32 +684,28 @@ int __fastcall sub_100072E0(const char * app, const char * key, int surface,
     if (found)
     {
         sscanf(found, aDDD_3, &red, &green, &blue);
-        colors[0] = (red & 0xFF) | ((green & 0xFF) << 8) |
-                    ((blue & 0xFF) << 16);
+        colors[0] = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
     found = sub_1000EE30(layout, aRgba);
     if (found)
     {
         sscanf(found, aDDD_4, &red, &green, &blue);
-        colors[1] = (red & 0xFF) | ((green & 0xFF) << 8) |
-                    ((blue & 0xFF) << 16);
+        colors[1] = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
     found = sub_1000EE30(layout, aRgbd);
     if (found)
     {
         sscanf(found, aDDD_5, &red, &green, &blue);
-        colors[2] = (red & 0xFF) | ((green & 0xFF) << 8) |
-                    ((blue & 0xFF) << 16);
+        colors[2] = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
     found = sub_1000EE30(layout, aRgbi);
     if (found)
     {
         sscanf(found, aDDD_6, &red, &green, &blue);
-        colors[3] = (red & 0xFF) | ((green & 0xFF) << 8) |
-                    ((blue & 0xFF) << 16);
+        colors[3] = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
     found = sub_1000EE30(layout, aRgbfont_1);
@@ -788,22 +742,18 @@ int __fastcall sub_100072E0(const char * app, const char * key, int surface,
         }
         if (strlen(Format->head.text))
         {
-            MenuDrawText(ArgList, fontName, fontSize, (int)*surfacePtr,
-                         (localRect.right - localRect.left) / 2,
-                         (localRect.bottom - localRect.top) / 2 + 1,
-                         5, 0, *colorPtr, Format->head.text);
+            MenuDrawText(ArgList, fontName, fontSize, (int)*surfacePtr, (localRect.right - localRect.left) / 2,
+                         (localRect.bottom - localRect.top) / 2 + 1, 5, 0, *colorPtr, Format->head.text);
         }
         if (Format->type >= 0)
         {
-            sub_10005FA0((int)*surfacePtr, Format->type,
-                         localRect.left, localRect.top,
-                         localRect.right, localRect.bottom, 0);
+            sub_10005FA0((int)*surfacePtr, Format->type, localRect.left, localRect.top, localRect.right,
+                         localRect.bottom, 0);
         }
         ++colorPtr;
         ++surfacePtr;
         --count;
-    }
-    while (count);
+    } while (count);
 
     widget = menu2d->CreateButton(a4, &rc, styleFlags, a6, callback, owner);
     Format->widget = widget;
@@ -857,16 +807,14 @@ int __fastcall sub_10007AB0(const char * app, const char * key, void * out)
         rest = sub_10011CA0(found, Format->fontName, asc_1001BCE4);
         sscanf(rest, aDD_3, &Format->fontSize, &scaleFlag);
         if (!scaleFlag && flt_1001F2DC != flt_1001A148)
-            Format->fontSize = (int)((double)Format->fontSize /
-                                     (flt_1001F2DC + flt_1001A244));
+            Format->fontSize = (int)((double)Format->fontSize / (flt_1001F2DC + flt_1001A244));
     }
 
     found = sub_1000EE30(layout, aTxt_2);
     if (found)
     {
         sub_10011CA0(found, Format->text, asc_1001BCF8);
-        ArgList->MeasureText(Format->fontName, Format->fontSize, 0,
-                             Format->text, &width, &height);
+        ArgList->MeasureText(Format->fontName, Format->fontSize, 0, Format->text, &width, &height);
         Format->rect.top = 0;
         Format->rect.left = 0;
         Format->rect.right = width;
@@ -878,8 +826,7 @@ int __fastcall sub_10007AB0(const char * app, const char * key, void * out)
     {
         sub_10011CA0(found, Buffer, asc_1001BD00);
         sscanf(Buffer, aD_11, &dxValue);
-        Format->rect.right = (LONG)((double)dxValue *
-                                    (scaleFlag ? flt_1001F2DC : flt_1001A18C));
+        Format->rect.right = (LONG)((double)dxValue * (scaleFlag ? flt_1001F2DC : flt_1001A18C));
     }
 
     found = sub_1000EE30(layout, aDy_2);
@@ -887,8 +834,7 @@ int __fastcall sub_10007AB0(const char * app, const char * key, void * out)
     {
         sub_10011CA0(found, Buffer, asc_1001BD0C);
         sscanf(Buffer, aD_12, &dyValue);
-        Format->rect.bottom = (LONG)((double)dyValue *
-                                     (scaleFlag ? flt_1001F320 : flt_1001A18C));
+        Format->rect.bottom = (LONG)((double)dyValue * (scaleFlag ? flt_1001F320 : flt_1001A18C));
     }
 
     found = sub_1000EE30(layout, aXo_0);
@@ -931,8 +877,7 @@ int __fastcall sub_10007AB0(const char * app, const char * key, void * out)
     if (found)
     {
         sscanf(found, aDDD_10, &red, &green, &blue);
-        Format->color = (red & 0xFF) | ((green & 0xFF) << 8) |
-                        ((blue & 0xFF) << 16);
+        Format->color = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
     found = sub_1000EE30(layout, aCode);
@@ -946,22 +891,18 @@ int __fastcall sub_10007AB0(const char * app, const char * key, void * out)
     sscanf(xToken, aD_15, &rawX);
     sscanf(yToken, aD_16, &rawY);
 
-    scaledX = (int)((double)rawX *
-                    (scaleFlag ? flt_1001F2DC : flt_1001A18C));
+    scaledX = (int)((double)rawX * (scaleFlag ? flt_1001F2DC : flt_1001A18C));
     Format->x = scaledX;
-    scaledY = (int)((double)rawY *
-                    (scaleFlag ? flt_1001F320 : flt_1001A18C));
+    scaledY = (int)((double)rawY * (scaleFlag ? flt_1001F320 : flt_1001A18C));
     Format->y = scaledY;
 
     finalX = scaledX;
     finalY = scaledY;
     flags = Format->flags;
     if (flags & 1)
-        finalX = (int)((double)finalX -
-                       (double)Format->rect.right * flt_1001A19C);
+        finalX = (int)((double)finalX - (double)Format->rect.right * flt_1001A19C);
     if (flags & 4)
-        finalY = (int)((double)finalY -
-                       (double)Format->rect.bottom * flt_1001A19C);
+        finalY = (int)((double)finalY - (double)Format->rect.bottom * flt_1001A19C);
     if (flags & 2)
         finalX -= Format->rect.right;
     if (flags & 8)
@@ -971,8 +912,7 @@ int __fastcall sub_10007AB0(const char * app, const char * key, void * out)
 }
 
 // 0x10007EF0: create an edit box with attached scroll buttons.
-int __fastcall sub_10007EF0(const char * app, const char * key, int surface,
-                            Menu2D * menu2d, int a5, void * desc,
+int __fastcall sub_10007EF0(const char * app, const char * key, int surface, Menu2D * menu2d, int a5, void * desc,
                             int callback, int owner)
 {
     MENU_EDITBOX_LAYOUT * layout = (MENU_EDITBOX_LAYOUT *)desc;
@@ -1008,8 +948,7 @@ int __fastcall sub_10007EF0(const char * app, const char * key, int surface,
 
     xPos = (int)((double)v30 * flt_1001F2DC - offset);
     yPos = (int)((double)v32 * flt_1001F320);
-    bottom = (int)((double)v31 * flt_1001F320 - (double)flt_1001A250 -
-                   (double)rectB.bottom);
+    bottom = (int)((double)v31 * flt_1001F320 - (double)flt_1001A250 - (double)rectB.bottom);
 
     layout->xPos = xPos;
     layout->xPos2 = xPos;
@@ -1047,8 +986,7 @@ int __fastcall sub_10007EF0(const char * app, const char * key, int surface,
     }
     if (selector >= 0)
     {
-        sub_10005FA0(surface, 2, rc.left - 7, rc.top - 7,
-                     rc2.right + 7, rc2.bottom + 7, 0);
+        sub_10005FA0(surface, 2, rc.left - 7, rc.top - 7, rc2.right + 7, rc2.bottom + 7, 0);
     }
     return (int)edit;
 }

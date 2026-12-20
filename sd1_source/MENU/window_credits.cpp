@@ -14,15 +14,11 @@
 
 // 0x10006630 / 0x10006DC0 / 0x100072E0 / 0x100060F0 are implemented by the
 // menu helper screen translation units (MENU_menu.h is not present yet).
-int __fastcall sub_10006630(const char * app, const char * key, int surface,
-                            MENU_UI_SLOT * slot);
-int __fastcall sub_10006DC0(MenuPath * path, const char * app,
-                            const char * key, int surface,
-                            UI_FORMAT * format, int x, int y,
-                            int flags, int draw);
-int __fastcall sub_100072E0(const char * app, const char * key, int surface,
-                            int a4, int a5, int a6, int callback, int owner,
-                            MENU_UI_SLOT * slot, Menu2D * menu2d);
+int __fastcall sub_10006630(const char * app, const char * key, int surface, MENU_UI_SLOT * slot);
+int __fastcall sub_10006DC0(MenuPath * path, const char * app, const char * key, int surface, UI_FORMAT * format, int x,
+                            int y, int flags, int draw);
+int __fastcall sub_100072E0(const char * app, const char * key, int surface, int a4, int a5, int a6, int callback,
+                            int owner, MENU_UI_SLOT * slot, Menu2D * menu2d);
 int __fastcall sub_100060F0(int a1);
 
 // ---------------------------------------------------------------------------
@@ -62,8 +58,7 @@ CreditsWindow::~CreditsWindow()
 int CreditsWindow::Create()
 {
     m_2d = new Menu2D(dword_1001F768, 0);
-    m_004 = sub_10011AA0(lpFileName->GetKey(aCredits, aBackground),
-                         ReturnedString);
+    m_004 = sub_10011AA0(lpFileName->GetKey(aCredits, aBackground), ReturnedString);
     m_018 = 0;
     m_01C = 0;
     m_2d->SetViewport(0, 0);
@@ -85,18 +80,15 @@ int CreditsWindow::Create()
             break;
         ++i;
         ++title;
-    }
-    while (i < 0x40);
+    } while (i < 0x40);
 
     const char * language = ((MENU_GAME_INFO *)dword_1001F4A4)->language;
     sprintf(Buffer, aResourceTextsS, language);
     MenuPath * creditsPath = new MenuPath(Buffer, unk_1001DB54, language);
 
-    lpFileName->GetRect(aCredits_1, aRectCredits, &m_viewRect,
-                        flt_1001F2DC, flt_1001F320);
+    lpFileName->GetRect(aCredits_1, aRectCredits, &m_viewRect, flt_1001F2DC, flt_1001F320);
     sscanf(lpFileName->GetKey(aCredits_2, aDefaultDy), Format, &m_defaultDy);
-    sscanf(lpFileName->GetKey(aCredits_3, aDeltatimeDiv), asc_1001B0FC,
-           &m_scrollDiv);
+    sscanf(lpFileName->GetKey(aCredits_3, aDeltatimeDiv), asc_1001B0FC, &m_scrollDiv);
     if (m_scrollDiv <= flt_1001A148)
         m_scrollDiv = 1.0f;
     m_defaultDy = (int)((float)m_defaultDy * flt_1001F320);
@@ -105,8 +97,7 @@ int CreditsWindow::Create()
     for (i = 0; i < 0x200; ++i)
     {
         sprintf(Buffer, aSCreditsD, i);
-        if (sub_10006DC0(creditsPath, aCredits_4, Buffer, m_004,
-                         &m_lines[i], 0, 0, 1, 0))
+        if (sub_10006DC0(creditsPath, aCredits_4, Buffer, m_004, &m_lines[i], 0, 0, 1, 0))
             totalHeight += m_defaultDy + m_lines[i].y;
     }
 
@@ -123,8 +114,7 @@ int CreditsWindow::Create()
     for (i = 0; i < 0x200; ++i)
     {
         sprintf(Buffer, aSCreditsD_0, i);
-        if (sub_10006DC0(creditsPath, aCredits_5, Buffer, m_contentSurface,
-                         &temporaryLine, 0, lineY, 1, 1))
+        if (sub_10006DC0(creditsPath, aCredits_5, Buffer, m_contentSurface, &temporaryLine, 0, lineY, 1, 1))
             lineY += m_defaultDy + m_lines[i].y;
     }
 
@@ -135,8 +125,7 @@ int CreditsWindow::Create()
     }
 
     m_scrollPos = (float)(m_viewRect.bottom - m_viewRect.top + 10);
-    return sub_100072E0(aCredits_6, aLbExit, m_004, 0, 0, 15,
-                        (int)CreditsWindowButtonNotify, (int)this,
+    return sub_100072E0(aCredits_6, aLbExit, m_004, 0, 0, 15, (int)CreditsWindowButtonNotify, (int)this,
                         &m_buttonSlots[0], m_2d);
 }
 
@@ -155,7 +144,6 @@ void CreditsWindow::Show()
     m_scrollBack = 0;
     m_038 = 1;
 }
-
 
 // ref 0x100014A0 (slot 4)
 int CreditsWindow::Update()
@@ -197,13 +185,11 @@ int CreditsWindow::MouseMove(int a2)
     }
 
     sub_10012240(m_008, m_004, &m_viewRect, 0, 0, 0);
-    sub_100120F0(m_008, m_contentSurface, &m_viewRect, m_viewRect.left,
-                 m_viewRect.top + (int)m_scrollPos, 1);
+    sub_100120F0(m_008, m_contentSurface, &m_viewRect, m_viewRect.left, m_viewRect.top + (int)m_scrollPos, 1);
     m_038 = 1;
     m_2d->ProcessEvent(&pt, 275, a2, 0);
     return 1;
 }
-
 
 // ref 0x10001670 (slot 6)
 int CreditsWindow::Input(int a2, int a3, int a4)
@@ -248,8 +234,7 @@ int CreditsWindow::Input(int a2, int a3, int a4)
 }
 
 // ref 0x10001760
-int __fastcall CreditsWindowButtonNotify(MenuButton * button,
-                                        CreditsWindow * window)
+int __fastcall CreditsWindowButtonNotify(MenuButton * button, CreditsWindow * window)
 {
     int state = button->m_20;
     BOOL clicked = button->m_24 == 1;

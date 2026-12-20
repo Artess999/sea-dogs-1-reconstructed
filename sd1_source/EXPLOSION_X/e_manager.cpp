@@ -36,8 +36,7 @@ void EXPLOSION_X_MANAGER::Add(VAPI * api, void * parent)
     if (index >= m_count)
     {
         m_count += 0x10;
-        m_slots = (EXPLOSION_X_ITEM **)realloc(m_slots,
-            m_count * sizeof(EXPLOSION_X_ITEM *));
+        m_slots = (EXPLOSION_X_ITEM **)realloc(m_slots, m_count * sizeof(EXPLOSION_X_ITEM *));
         memset(&m_slots[index], 0, 0x10 * sizeof(EXPLOSION_X_ITEM *));
     }
 

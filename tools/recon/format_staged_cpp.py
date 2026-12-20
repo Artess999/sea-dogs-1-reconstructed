@@ -31,7 +31,7 @@ import sys
 from pathlib import Path
 
 CPP_SUFFIXES = {".c", ".cc", ".cpp", ".cxx", ".h", ".hh", ".hpp", ".hxx"}
-SKIP_PARTS = {"BUILD", "TOOLCHAIN", "PROBE"}
+SKIP_PARTS = {"BUILD", "TOOLCHAIN"}
 HUNK_RE = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
 
 

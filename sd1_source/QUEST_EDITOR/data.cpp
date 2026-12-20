@@ -308,79 +308,27 @@ extern char aSS_6[6];
 extern char aSS_7[6];
 extern char aSS_8[6];
 
-char * g_commands[13] =
-{
-    aClose,
-    aAdd,
-    aDelete_0,
-    aSetFor,
-    aComplete,
-    aDestroy,
-    aPlay,
-    aLaunch,
-    aCheck,
-    aAdvance,
-    aOpen,
-    aMessageBox,
-    aSet
+char * g_commands[13] = { aClose,  aAdd,   aDelete_0, aSetFor, aComplete,   aDestroy, aPlay,
+                          aLaunch, aCheck, aAdvance,  aOpen,   aMessageBox, aSet };
+QUEST_TYPE g_types[26] = {
+    { aPerson, aS_22 },         { aGame, aS_58 },       { aShip, aS_59 },           { aItem, aSl },
+    { aGoods_1, aSl_0 },        { aRecord, aS_60 },     { aQuest, aS_61 },          { aLocation, aA_1 },
+    { aExpirience, g_s_b2e0 },  { aModule, aS_62 },     { aCharacteristic, aS_63 }, { aFile, aS_64 },
+    { aRank, g_s_b318 },        { aDialog, aS_65 },     { aDlink, aS_66 },          { aStoryLine, aS_67 },
+    { aString, aS_68 },         { aInterface, aS_69 },  { aPlayside, aS_70 },       { aModel, aS_71 },
+    { aReputation, g_s_b388 },  { aDnode, aS_72 },      { aState, g_s_b3a0 },       { aOfficer, aS_73 },
+    { aOfficerRank, g_s_b3c0 }, { aEngineMovie, aS_74 }
 };
-QUEST_TYPE g_types[26] =
-{
-    { aPerson, aS_22 },
-    { aGame, aS_58 },
-    { aShip, aS_59 },
-    { aItem, aSl },
-    { aGoods_1, aSl_0 },
-    { aRecord, aS_60 },
-    { aQuest, aS_61 },
-    { aLocation, aA_1 },
-    { aExpirience, g_s_b2e0 },
-    { aModule, aS_62 },
-    { aCharacteristic, aS_63 },
-    { aFile, aS_64 },
-    { aRank, g_s_b318 },
-    { aDialog, aS_65 },
-    { aDlink, aS_66 },
-    { aStoryLine, aS_67 },
-    { aString, aS_68 },
-    { aInterface, aS_69 },
-    { aPlayside, aS_70 },
-    { aModel, aS_71 },
-    { aReputation, g_s_b388 },
-    { aDnode, aS_72 },
-    { aState, g_s_b3a0 },
-    { aOfficer, aS_73 },
-    { aOfficerRank, g_s_b3c0 },
-    { aEngineMovie, aS_74 }
-};
-QUEST_RESOURCE g_resources[26] =
-{
-    { aResourceCharac, aMtx },
-    { aNull, g_s_b3fc },
-    { aResourceShips, aShp },
-    { aNull_0, g_s_b420 },
-    { aNull_1, g_s_b42c },
-    { aResourceDialog_0, aRcd },
-    { aNull_2, g_s_b45c },
-    { aNull_3, g_s_b468 },
-    { aNull_4, g_s_b474 },
-    { aModules, aDll },
-    { aNull_5, g_s_b490 },
-    { aNull_6, g_s_b49c },
-    { aNull_7, g_s_b4a8 },
-    { aResourceDialog_1, aDlg_0 },
-    { aNull_8, g_s_b4d0 },
-    { aResourceQuests_2, aQl_1 },
-    { aNull_9, g_s_b4f8 },
-    { aModules_0, aDll_0 },
-    { aNull_10, g_s_b514 },
-    { aResourceModels, aCff },
-    { aNull_11, g_s_b544 },
-    { aNull_12, g_s_b550 },
-    { aNull_13, g_s_b55c },
-    { aResourceCharac_0, aMtx_0 },
-    { aNull_14, g_s_b584 },
-    { aResourceDesc, aAni }
+QUEST_RESOURCE g_resources[26] = {
+    { aResourceCharac, aMtx },    { aNull, g_s_b3fc },           { aResourceShips, aShp },
+    { aNull_0, g_s_b420 },        { aNull_1, g_s_b42c },         { aResourceDialog_0, aRcd },
+    { aNull_2, g_s_b45c },        { aNull_3, g_s_b468 },         { aNull_4, g_s_b474 },
+    { aModules, aDll },           { aNull_5, g_s_b490 },         { aNull_6, g_s_b49c },
+    { aNull_7, g_s_b4a8 },        { aResourceDialog_1, aDlg_0 }, { aNull_8, g_s_b4d0 },
+    { aResourceQuests_2, aQl_1 }, { aNull_9, g_s_b4f8 },         { aModules_0, aDll_0 },
+    { aNull_10, g_s_b514 },       { aResourceModels, aCff },     { aNull_11, g_s_b544 },
+    { aNull_12, g_s_b550 },       { aNull_13, g_s_b55c },        { aResourceCharac_0, aMtx_0 },
+    { aNull_14, g_s_b584 },       { aResourceDesc, aAni }
 };
 
 char aClose[6] = "CLOSE";
@@ -501,31 +449,9 @@ char g_s_b584[4] = "*.*";
 char aResourceDesc[14] = "RESOURCE\\DESC";
 char aAni[6] = "*.ani";
 
-char * g_questTypes[5] =
-{
-    aNoCondition,
-    aObtain,
-    aKill,
-    aEscort,
-    aMatch
-};
-char * g_ranks[7] =
-{
-    aNoOfficerRank,
-    aFirstMate,
-    aBoatswain,
-    aMasterPurser,
-    aMasterGunner,
-    aSurgeon,
-    aCarpenter
-};
-char * g_menuStrings[4] =
-{
-    aDelete,
-    aSave,
-    aNew,
-    aExit
-};
+char * g_questTypes[5] = { aNoCondition, aObtain, aKill, aEscort, aMatch };
+char * g_ranks[7] = { aNoOfficerRank, aFirstMate, aBoatswain, aMasterPurser, aMasterGunner, aSurgeon, aCarpenter };
+char * g_menuStrings[4] = { aDelete, aSave, aNew, aExit };
 
 char aNoCondition[13] = "NO CONDITION";
 char aObtain[7] = "OBTAIN";

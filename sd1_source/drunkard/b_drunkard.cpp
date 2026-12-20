@@ -97,91 +97,87 @@ dword DRUNKARD::ProcessMessage(MESSAGE * message)
     switch (head.type)
     {
     case 0x7E9:
+    {
+        dword len = *cursor.words++;
+        memcpy(m_modelName, cursor.bytes, len);
+        cursor.bytes += len;
+
+        sprintf(m_modelPath, g_worldFormat, m_modelName);
+        LoadAnimSet(m_modelPath);
+
+        m_modelHandle = m_api->v35(g_model, 2, 0);
+        GAME_TARGET * target = (GAME_TARGET *)m_api->v40(m_modelHandle);
+        m_target = target;
+
+        if (target)
         {
-            dword len = *cursor.words++;
-            memcpy(m_modelName, cursor.bytes, len);
-            cursor.bytes += len;
-
-            sprintf(m_modelPath, g_worldFormat, m_modelName);
-            LoadAnimSet(m_modelPath);
-
-            m_modelHandle = m_api->v35(g_model, 2, 0);
-            GAME_TARGET * target =
-                (GAME_TARGET *)m_api->v40(m_modelHandle);
-            m_target = target;
-
-            if (target)
-            {
-                m_api->v08(target->m_010);
-                m_animObject = m_api->v06(1, m_modelName);
-                target->m_010 = m_animObject;
-                target->flags |= 0x802;
-                target->m_134 = m_service->v19(m_animObject,
-                                               target->m_11C,
-                                               target->m_110);
-                target->m_128[0] = 0.0f;
-                target->m_128[1] = 0.0f;
-                target->m_128[2] = 0.0f;
-                target->m_140 = 0.0f;
-                target->m_144 = 0.0f;
-                target->m_148 = 4.0f;
-            }
-
-            int count = m_service->v20(m_target->m_010);
-            m_btl1Count = 0;
-            m_btl2Count = 0;
-            m_mug1Count = 0;
-            m_mug2Count = 0;
-
-            for (int i = 0; i < count; ++i)
-            {
-                DRUNKARD_FRAME * frame = (DRUNKARD_FRAME *)m_service->v21(
-                    &m_22470, &m_22474, m_target->m_010, i);
-
-                memcpy(m_modelName, frame->name, 4);
-                m_currentFrame = frame;
-                m_modelName[4] = 0;
-
-                // Four-character frame tags plus the NUL copied into name[4].
-                if (memcmp(m_modelName, g_btl1, 5) == 0)
-                    m_btl1[m_btl1Count++] = m_currentFrame;
-                if (memcmp(m_modelName, g_btl2, 5) == 0)
-                    m_btl2[m_btl2Count++] = m_currentFrame;
-                if (memcmp(m_modelName, g_mug1, 5) == 0)
-                    m_mug1[m_mug1Count++] = m_currentFrame;
-                if (memcmp(m_modelName, g_mug2, 5) == 0)
-                    m_mug2[m_mug2Count++] = m_currentFrame;
-            }
-
-            m_2316C = m_animObject;
-            m_service->v23(m_animObject, 0.0f);
-
-            GAME_TARGET * t = m_target;
-            dword value5;
-
-            unk_23150 = *cursor.words++;
-            m_23170.u = *cursor.words++;
-            t->m_140 = m_23170.f;
-            m_23170.u = *cursor.words++;
-            t->m_144 = m_23170.f;
-            m_23170.u = *cursor.words++;
-            t->m_148 = m_23170.f;
-            m_23170.u = *cursor.words++;
-            value5 = *cursor.words;
-            unk_2317C = value5;
-            unk_7C = value5;
-            m_values.f[0] = t->m_140;
-            m_values.f[1] = t->m_144;
-            m_values.f[2] = t->m_148;
-            m_values.f[4] = t->m_150 = m_23170.f;
-
-            m_queue[(m_slot + 1) % 15] = 1;
-            m_frameEnd = 0;
-            m_frame = 0;
-            m_accum = 0;
-            m_active = 1;
+            m_api->v08(target->m_010);
+            m_animObject = m_api->v06(1, m_modelName);
+            target->m_010 = m_animObject;
+            target->flags |= 0x802;
+            target->m_134 = m_service->v19(m_animObject, target->m_11C, target->m_110);
+            target->m_128[0] = 0.0f;
+            target->m_128[1] = 0.0f;
+            target->m_128[2] = 0.0f;
+            target->m_140 = 0.0f;
+            target->m_144 = 0.0f;
+            target->m_148 = 4.0f;
         }
-        break;
+
+        int count = m_service->v20(m_target->m_010);
+        m_btl1Count = 0;
+        m_btl2Count = 0;
+        m_mug1Count = 0;
+        m_mug2Count = 0;
+
+        for (int i = 0; i < count; ++i)
+        {
+            DRUNKARD_FRAME * frame = (DRUNKARD_FRAME *)m_service->v21(&m_22470, &m_22474, m_target->m_010, i);
+
+            memcpy(m_modelName, frame->name, 4);
+            m_currentFrame = frame;
+            m_modelName[4] = 0;
+
+            // Four-character frame tags plus the NUL copied into name[4].
+            if (memcmp(m_modelName, g_btl1, 5) == 0)
+                m_btl1[m_btl1Count++] = m_currentFrame;
+            if (memcmp(m_modelName, g_btl2, 5) == 0)
+                m_btl2[m_btl2Count++] = m_currentFrame;
+            if (memcmp(m_modelName, g_mug1, 5) == 0)
+                m_mug1[m_mug1Count++] = m_currentFrame;
+            if (memcmp(m_modelName, g_mug2, 5) == 0)
+                m_mug2[m_mug2Count++] = m_currentFrame;
+        }
+
+        m_2316C = m_animObject;
+        m_service->v23(m_animObject, 0.0f);
+
+        GAME_TARGET * t = m_target;
+        dword value5;
+
+        unk_23150 = *cursor.words++;
+        m_23170.u = *cursor.words++;
+        t->m_140 = m_23170.f;
+        m_23170.u = *cursor.words++;
+        t->m_144 = m_23170.f;
+        m_23170.u = *cursor.words++;
+        t->m_148 = m_23170.f;
+        m_23170.u = *cursor.words++;
+        value5 = *cursor.words;
+        unk_2317C = value5;
+        unk_7C = value5;
+        m_values.f[0] = t->m_140;
+        m_values.f[1] = t->m_144;
+        m_values.f[2] = t->m_148;
+        m_values.f[4] = t->m_150 = m_23170.f;
+
+        m_queue[(m_slot + 1) % 15] = 1;
+        m_frameEnd = 0;
+        m_frame = 0;
+        m_accum = 0;
+        m_active = 1;
+    }
+    break;
     case 0x2380:
     case 0x238C:
         m_mode = 1;
@@ -280,8 +276,7 @@ dword DRUNKARD::Realize(dword delta)
             }
 
             dword frame = m_frame;
-            if (frame < (dword)m_anims[22].end_action &&
-                frame > (dword)m_anims[22].start_action)
+            if (frame < (dword)m_anims[22].end_action && frame > (dword)m_anims[22].start_action)
             {
                 int n = m_btl2Count;
                 for (int i = 0; i < n; ++i)
@@ -339,16 +334,10 @@ dword DRUNKARD::Realize(dword delta)
 
 void DRUNKARD::LoadAnimSet(const char * filename)
 {
-    char names[45][45] =
-    {
-        "do_some1", "do_some2", "do_some3", "do_some4",
-        "do_some5", "do_some6", "do_some7", "do_some8",
-        "talk_2_some", "some_2_talk",
-        "talk_1", "talk_2", "talk_3", "talk_4", "talk_5", "talk_6",
-        "talk_7", "talk_8", "talk_9",
-        "talk_10", "talk_11", "talk_12",
-        "btl_on", "0"
-    };
+    char names[45][45] = { "do_some1", "do_some2", "do_some3",    "do_some4",    "do_some5", "do_some6",
+                           "do_some7", "do_some8", "talk_2_some", "some_2_talk", "talk_1",   "talk_2",
+                           "talk_3",   "talk_4",   "talk_5",      "talk_6",      "talk_7",   "talk_8",
+                           "talk_9",   "talk_10",  "talk_11",     "talk_12",     "btl_on",   "0" };
     char path[256];
     char selected[256];
 
@@ -359,8 +348,7 @@ void DRUNKARD::LoadAnimSet(const char * filename)
         do
         {
             --len;
-        }
-        while (len >= 0 && path[len] != '\\');
+        } while (len >= 0 && path[len] != '\\');
     }
     strcpy(selected, &path[len + 1]);
     strcpy(path, selected);
@@ -400,14 +388,10 @@ void DRUNKARD::LoadAnimSet(const char * filename)
                 {
                     if (strcmp(m_file.FindField(rec, g_nameMatch), name) == 0)
                     {
-                        sscanf(m_file.FindField(rec, g_nameScan), g_fmtString,
-                               m_anims[row].name);
-                        sscanf(m_file.FindField(rec, g_startAction), g_fmtInt0,
-                               &m_anims[row].start_action);
-                        sscanf(m_file.FindField(rec, g_endAction), g_fmtInt1,
-                               &m_anims[row].end_action);
-                        sscanf(m_file.FindField(rec, g_class), g_fmtInt2,
-                               &m_anims[row].priority);
+                        sscanf(m_file.FindField(rec, g_nameScan), g_fmtString, m_anims[row].name);
+                        sscanf(m_file.FindField(rec, g_startAction), g_fmtInt0, &m_anims[row].start_action);
+                        sscanf(m_file.FindField(rec, g_endAction), g_fmtInt1, &m_anims[row].end_action);
+                        sscanf(m_file.FindField(rec, g_class), g_fmtInt2, &m_anims[row].priority);
                         break;
                     }
                     if (memcmp(name, g_zero, 2) == 0)

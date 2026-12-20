@@ -1,79 +1,44 @@
 // ACTION_EDITOR module static data in reference address order.
 #include "ACTION_EDITOR.h"
 
-char * g_commands[13] =
-{
-    aClose,
-    aAdd,
-    aDelete_0,
-    aSetFor,
-    aComplete,
-    aDestroy,
-    aPlay,
-    aLaunch,
-    aCheck,
-    aAdvance,
-    aOpen,
-    aMessageBox,
-    aSet
-};
-ACTION_TYPE g_types[26] =
-{
-    { aPerson, aS_16 },
-    { aGame, aS_49 },
-    { aShip, aS_50 },
-    { aItem, aSl },
-    { aGoods_1, aSl_0 },
-    { aRecord, aS_51 },
-    { aQuest, aS_52 },
-    { aLocation, aA },
-    { aExpirience, g_fmtL_expirience },
-    { aModule, aS_53 },
-    { aCharacteristic, aS_54 },
-    { aFile, aS_55 },
-    { aRank, g_fmtL_rank },
-    { aDialog, aS_56 },
-    { aDlink, aS_57 },
-    { aStoryLine, aS_58 },
-    { aString, aS_59 },
-    { aInterface, aS_60 },
-    { aPlayside, aS_61 },
-    { aModel, aS_62 },
-    { aReputation, g_fmtL_reputation },
-    { aDnode, aS_63 },
-    { aState, g_fmtL_state },
-    { aOfficer, aS_64 },
-    { aOfficerRank, g_fmtL_officerRank },
-    { aEngineMovie, aS_65 }
-};
-ACTION_RESOURCE g_resources[26] =
-{
-    { aResourceCharac, aMtx },
-    { aNull, g_maskAll_1 },
-    { aResourceShips, aShp },
-    { aNull_0, g_maskAll_2 },
-    { aNull_1, g_maskAll_3 },
-    { aResourceDialog_2, aRcd },
-    { aNull_2, g_maskAll_4 },
-    { aNull_3, g_maskAll_5 },
-    { aNull_4, g_maskAll_6 },
-    { aModules, aDll },
-    { aNull_5, g_maskAll_7 },
-    { aNull_6, g_maskAll_8 },
-    { aNull_7, g_maskAll_9 },
-    { aResourceDialog_3, aDlg_1 },
-    { aNull_8, g_maskAll_10 },
-    { aResourceQuests_0, aQl },
-    { aNull_9, g_maskAll_11 },
-    { aModules_0, aDll_0 },
-    { aNull_10, g_maskAll_12 },
-    { aResourceModels, aCff },
-    { aNull_11, g_maskAll_13 },
-    { aNull_12, g_maskAll_14 },
-    { aNull_13, g_maskAll_15 },
-    { aResourceCharac_0, aMtx_0 },
-    { aNull_14, g_maskAll_16 },
-    { aResourceDesc, aAni }
+char * g_commands[13] = { aClose,  aAdd,   aDelete_0, aSetFor, aComplete,   aDestroy, aPlay,
+                          aLaunch, aCheck, aAdvance,  aOpen,   aMessageBox, aSet };
+ACTION_TYPE g_types[26] = { { aPerson, aS_16 },
+                            { aGame, aS_49 },
+                            { aShip, aS_50 },
+                            { aItem, aSl },
+                            { aGoods_1, aSl_0 },
+                            { aRecord, aS_51 },
+                            { aQuest, aS_52 },
+                            { aLocation, aA },
+                            { aExpirience, g_fmtL_expirience },
+                            { aModule, aS_53 },
+                            { aCharacteristic, aS_54 },
+                            { aFile, aS_55 },
+                            { aRank, g_fmtL_rank },
+                            { aDialog, aS_56 },
+                            { aDlink, aS_57 },
+                            { aStoryLine, aS_58 },
+                            { aString, aS_59 },
+                            { aInterface, aS_60 },
+                            { aPlayside, aS_61 },
+                            { aModel, aS_62 },
+                            { aReputation, g_fmtL_reputation },
+                            { aDnode, aS_63 },
+                            { aState, g_fmtL_state },
+                            { aOfficer, aS_64 },
+                            { aOfficerRank, g_fmtL_officerRank },
+                            { aEngineMovie, aS_65 } };
+ACTION_RESOURCE g_resources[26] = {
+    { aResourceCharac, aMtx },  { aNull, g_maskAll_1 },        { aResourceShips, aShp },
+    { aNull_0, g_maskAll_2 },   { aNull_1, g_maskAll_3 },      { aResourceDialog_2, aRcd },
+    { aNull_2, g_maskAll_4 },   { aNull_3, g_maskAll_5 },      { aNull_4, g_maskAll_6 },
+    { aModules, aDll },         { aNull_5, g_maskAll_7 },      { aNull_6, g_maskAll_8 },
+    { aNull_7, g_maskAll_9 },   { aResourceDialog_3, aDlg_1 }, { aNull_8, g_maskAll_10 },
+    { aResourceQuests_0, aQl }, { aNull_9, g_maskAll_11 },     { aModules_0, aDll_0 },
+    { aNull_10, g_maskAll_12 }, { aResourceModels, aCff },     { aNull_11, g_maskAll_13 },
+    { aNull_12, g_maskAll_14 }, { aNull_13, g_maskAll_15 },    { aResourceCharac_0, aMtx_0 },
+    { aNull_14, g_maskAll_16 }, { aResourceDesc, aAni }
 };
 char aClose[6] = "CLOSE";
 char aAdd[4] = "ADD";
@@ -192,13 +157,7 @@ char aNull_14[5] = "null";
 char g_maskAll_16[4] = "*.*";
 char aResourceDesc[14] = "RESOURCE\\DESC";
 char aAni[6] = "*.ani";
-char * g_menuStrings[4] =
-{
-    aDelete,
-    aSave,
-    aNew,
-    aExit
-};
+char * g_menuStrings[4] = { aDelete, aSave, aNew, aExit };
 char aDelete[9] = " Delete ";
 char aSave[7] = " Save ";
 char aNew[6] = " New ";

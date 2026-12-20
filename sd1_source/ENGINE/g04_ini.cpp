@@ -29,8 +29,7 @@ int G04_INI_FILE::Parse(G04_INI_CONFIG * config)
     strcpy(config->m_moduleName, aCore);
     strcpy(config->m_language, aEnglish);
 
-    HANDLE hFile = CreateFileA(m_fileName, GENERIC_READ, FILE_SHARE_READ, 0,
-                               OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
+    HANDLE hFile = CreateFileA(m_fileName, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
     if (hFile == INVALID_HANDLE_VALUE)
         return 0;
 
@@ -49,8 +48,7 @@ int G04_INI_FILE::Parse(G04_INI_CONFIG * config)
                 break;
             }
             text[len++] = ch;
-        }
-        while (ch != 9 && ch != 32);
+        } while (ch != 9 && ch != 32);
 
         if (!ok || len <= 0)
         {
@@ -76,8 +74,7 @@ int G04_INI_FILE::Parse(G04_INI_CONFIG * config)
                 ok = false;
                 break;
             }
-        }
-        while (ch == 9 || ch == 32);
+        } while (ch == 9 || ch == 32);
         if (!ok)
             break;
 
@@ -93,8 +90,7 @@ int G04_INI_FILE::Parse(G04_INI_CONFIG * config)
                 break;
             }
             text[len++] = ch;
-        }
-        while (ch != 9 && ch != 32 && ch != 10 && ch != 13);
+        } while (ch != 9 && ch != 32 && ch != 10 && ch != 13);
 
         if (!ok || len <= 0)
         {
@@ -191,8 +187,7 @@ int G04_INI_FILE::Save(G04_INI_CONFIG * config)
     if (config == 0)
         return 0;
 
-    HANDLE hFile = CreateFileA(m_fileName, GENERIC_WRITE, FILE_SHARE_READ, 0,
-                               CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
+    HANDLE hFile = CreateFileA(m_fileName, GENERIC_WRITE, FILE_SHARE_READ, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
     if (hFile == INVALID_HANDLE_VALUE)
         return 0;
 

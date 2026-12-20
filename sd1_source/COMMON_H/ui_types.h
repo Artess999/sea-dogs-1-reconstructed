@@ -11,21 +11,21 @@ typedef RECT_F WS_POS;
 struct TEXT_LINE
 {
     const char * start;
-    int          count;
-    int          width;
+    int count;
+    int width;
 };
 
 // Extended line descriptor used by MENU/RANSACK/TOWN screen layouts.
 struct UI_FORMAT
 {
-    char  text[0x100];
-    RECT  rect;
-    int   x;
-    int   y;
-    char  fontName[0x40];
-    int   fontSize;
-    int   flags;
-    int   unk_160[4];
+    char text[0x100];
+    RECT rect;
+    int x;
+    int y;
+    char fontName[0x40];
+    int fontSize;
+    int flags;
+    int unk_160[4];
     dword color;
 };
 
@@ -41,28 +41,28 @@ struct UI_FORMAT_BLOCK
             char caption2[0x80];
         } button;
     } head;
-    char  run[0x80];
-    int   x;
-    int   y;
-    int   unk_188[2];
-    int   type;
+    char run[0x80];
+    int x;
+    int y;
+    int unk_188[2];
+    int type;
     dword surfaces[4];
-    byte  unk_1A4[0x28];
+    byte unk_1A4[0x28];
     void * widget;
 };
 
 struct UI_TEXT_PANEL_STATE
 {
-    byte  pad_000[0x2C];
+    byte pad_000[0x2C];
     dword color;
     dword shadowColor;
 };
 
 struct UI_BUTTON_STATE
 {
-    byte  pad_000[0x34];
+    byte pad_000[0x34];
     dword colors[4];
-    byte  pad_044[0x10];
+    byte pad_044[0x10];
     dword surfaces[4];
 };
 

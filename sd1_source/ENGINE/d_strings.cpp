@@ -2,7 +2,8 @@
 // Byte contents are taken from ref/ENGINE.exe at the listed addresses.
 #include "ENGINE_strings.h"
 
-char aApiBaseConSend[96] = "API_BASE_CON::Send_Message(long _Message,long _Destination,long _Source,char *_Data_Format,...)";
+char aApiBaseConSend[96] =
+    "API_BASE_CON::Send_Message(long _Message,long _Destination,long _Source,char *_Data_Format,...)";
 char aEngineSpritelo[28] = "ENGINE::SpriteLock(long id)";
 char aLongGeometryLo[47] = "long GEOMETRY::LoadFile(char *fname, long pos)";
 char aDeleteentityLo[47] = "_DeleteEntity(long Id,BOOL free_entity_memory)";
@@ -105,31 +106,41 @@ char aD3derrZbuffNee_0[31] = "D3DERR_ZBUFF_NEEDS_VIDEOMEMORY";
 char aUnknownError[14] = "UNKNOWN ERROR";
 char aTheRequestComp[35] = "The request completed successfully";
 char aTheObjectHasAl[40] = "The object has already been initialized";
-char aADirectdrawcli[130] = "A DirectDrawClipper object is attached to a source surface that has passed into a call to the IDirectDrawSurface3::BltFast method";
+char aADirectdrawcli[130] =
+    "A DirectDrawClipper object is attached to a source surface that has passed into a call to the IDirectDrawSurface3::BltFast method";
 char aASurfaceCannot[58] = "A surface cannot be attached to another requested surface";
 char aASurfaceCannot_0[60] = "A surface cannot be detached from another requested surface";
 char aWindowsCannotC[53] = "Windows cannot create any more device contexts (DCs)";
 char aPrimaryAnd3DSu[88] = "Primary and 3-D surfaces, or surfaces that are implicitly created, cannot be duplicated";
-char aAccessToThisSu[110] = "Access to this surface is refused because an attempt was made to lock the primary surface without DCI support";
-char aAnAttemptToPag_0[125] = "An attempt to page lock a surface failed. Page lock will not work on a display-memory surface or an emulated primary surface";
-char aAnAttemptToPag[129] = "An attempt to page unlock a surface failed. Page unlock will not work on a display-memory surface or an emulated primary surface";
-char aAnAttemptWasMa_3[113] = "An attempt was made to set a clip list for a DirectDrawClipper object that is already monitoring a window handle";
+char aAccessToThisSu[110] =
+    "Access to this surface is refused because an attempt was made to lock the primary surface without DCI support";
+char aAnAttemptToPag_0[125] =
+    "An attempt to page lock a surface failed. Page lock will not work on a display-memory surface or an emulated primary surface";
+char aAnAttemptToPag[129] =
+    "An attempt to page unlock a surface failed. Page unlock will not work on a display-memory surface or an emulated primary surface";
+char aAnAttemptWasMa_3[113] =
+    "An attempt was made to set a clip list for a DirectDrawClipper object that is already monitoring a window handle";
 char aNoSourceColorK[52] = "No source color key is specified for this operation";
 char aNoSupportIsCur[34] = "No support is currently available";
-char aADeviceContext[112] = "A device context (DC) has already been returned for this surface. Only one DC can be retrieved for each surface";
-char aSurfacesCreate[97] = "Surfaces created by one direct draw device cannot be used directly by another direct draw device";
+char aADeviceContext[112] =
+    "A device context (DC) has already been returned for this surface. Only one DC can be retrieved for each surface";
+char aSurfacesCreate[97] =
+    "Surfaces created by one direct draw device cannot be used directly by another direct draw device";
 char aADirectdrawObj[87] = "A DirectDraw object representing this driver has already been created for this process";
 char aAnExceptionWas[70] = "An exception was encountered while performing the requested operation";
 char aAnAttemptWasMa_4[86] = "An attempt was made to set the cooperative level when it was already set to exclusive";
 char aThereIsAnUndef[38] = "There is an undefined error condition";
 char aTheHeightOfThe[81] = "The height of the provided rectangle is not a multiple of the required alignment";
-char aTheDirectdrawC[139] = "The DirectDraw cooperative level window handle has already been set. It cannot be reset while the process has surfaces or palettes created";
-char aDirectdrawIsPr[120] = "DirectDraw is prevented from restoring state because the DirectDraw cooperative level window handle has been subclassed";
+char aTheDirectdrawC[139] =
+    "The DirectDraw cooperative level window handle has already been set. It cannot be reset while the process has surfaces or palettes created";
+char aDirectdrawIsPr[120] =
+    "DirectDraw is prevented from restoring state because the DirectDraw cooperative level window handle has been subclassed";
 char aTheSurfaceCann[75] = "The surface cannot be restored because it is an implicitly created surface";
 char aThePrimarySurf[86] = "The primary surface creation request does not match with the existing primary surface";
 char aOneOrMoreOfThe_0[81] = "One or more of the capability bits passed to the callback function are incorrect";
 char aDirectdrawDoes_0[53] = "DirectDraw does not support the provided clip list. ";
-char aTheGloballyUni[124] = "The globally unique identifier (GUID) passed to the DirectDrawCreate function is not a valid DirectDraw driver identifier. ";
+char aTheGloballyUni[124] =
+    "The globally unique identifier (GUID) passed to the DirectDrawCreate function is not a valid DirectDraw driver identifier. ";
 char aDirectdrawDoes_1[49] = "DirectDraw does not support the requested mode. ";
 char aDirectdrawRece[70] = "DirectDraw received a pointer that was an invalid DirectDraw object. ";
 char aOneOrMoreOfThe[66] = "One or more of the parameters passed to the method are incorrect ";
@@ -140,49 +151,72 @@ char aTheRequestedOp[91] = "The requested operation could not be performed becau
 char aOneOrMoreSurfa[82] = "One or more surfaces are locked, causing the failure of the requested operation. ";
 char aThereIsMoreDat[70] = "There is more data available than the specified buffer size can hold.";
 char aNo3DHardwareOr[42] = "No 3-D hardware or emulation is present. ";
-char aNoAlphaAcceler[105] = "No alpha acceleration hardware is present or available, causing the failure of the requested operation. ";
+char aNoAlphaAcceler[105] =
+    "No alpha acceleration hardware is present or available, causing the failure of the requested operation. ";
 char aNoBlitterHardw[33] = "No blitter hardware is present. ";
 char aNoClipListIsAv[28] = "No clip list is available. ";
 char aNoDirectdrawcl[64] = "No DirectDrawClipper object is attached to the surface object. ";
-char aTheOperationCa[99] = "The operation cannot be carried out because no color-conversion hardware is present or available. ";
+char aTheOperationCa[99] =
+    "The operation cannot be carried out because no color-conversion hardware is present or available. ";
 char aTheSurfaceDoes[50] = "The surface does not currently have a color key. ";
-char aTheOperationCa_0[105] = "The operation cannot be carried out because there is no hardware support for the destination color key. ";
-char aACreateFunctio[96] = "A create function is called without the IDirectDraw2::SetCooperativeLevel method being called. ";
+char aTheOperationCa_0[105] =
+    "The operation cannot be carried out because there is no hardware support for the destination color key. ";
+char aACreateFunctio[96] =
+    "A create function is called without the IDirectDraw2::SetCooperativeLevel method being called. ";
 char aNoDcHasEverBee[47] = "No DC has ever been created for this surface. ";
 char aNoDirectdrawRa[61] = "No DirectDraw raster operation (ROP) hardware is available. ";
-char aHardwareOnlyDi[101] = "Hardware-only DirectDraw object creation is not possible; the driver does not support any hardware. ";
+char aHardwareOnlyDi[101] =
+    "Hardware-only DirectDraw object creation is not possible; the driver does not support any hardware. ";
 char aDirectdrawSupp[69] = "DirectDraw support is not possible with the current display driver. ";
 char aSoftwareEmulat[38] = "Software emulation is not available. ";
-char aTheOperationRe[114] = "The operation requires the application to have exclusive mode, but the application does not have exclusive mode. ";
+char aTheOperationRe[114] =
+    "The operation requires the application to have exclusive mode, but the application does not have exclusive mode. ";
 char aFlippingVisibl[45] = "Flipping visible surfaces is not supported. ";
 char aNoGdiIsPresent[20] = "No GDI is present. ";
-char aClipperNotific[132] = "Clipper notification requires a window handle, or no window handle has been previously set as the cooperative level window handle. ";
-char aTheOperationCa_8[105] = "The operation cannot be carried out because no mipmap texture mapping hardware is present or available. ";
-char aTheOperationCa_1[92] = "The operation cannot be carried out because no mirroring hardware is present or available. ";
-char aAnAttemptWasMa_5[115] = "An attempt was made to allocate non-local video memory from a device that does not support non-local video memory.";
+char aClipperNotific[132] =
+    "Clipper notification requires a window handle, or no window handle has been previously set as the cooperative level window handle. ";
+char aTheOperationCa_8[105] =
+    "The operation cannot be carried out because no mipmap texture mapping hardware is present or available. ";
+char aTheOperationCa_1[92] =
+    "The operation cannot be carried out because no mirroring hardware is present or available. ";
+char aAnAttemptWasMa_5[115] =
+    "An attempt was made to allocate non-local video memory from a device that does not support non-local video memory.";
 char aTheDeviceDoesN[48] = "The device does not support optimized surfaces.";
-char aTheIdirectdraw_0[178] = "The IDirectDrawSurface3::GetOverlayPosition method is called on an overlay that the IDirectDrawSurface3::UpdateOverlay method has not been called on to establish a destination. ";
-char aTheOperationCa_2[90] = "The operation cannot be carried out because no overlay hardware is present or available. ";
+char aTheIdirectdraw_0[178] =
+    "The IDirectDrawSurface3::GetOverlayPosition method is called on an overlay that the IDirectDrawSurface3::UpdateOverlay method has not been called on to establish a destination. ";
+char aTheOperationCa_2[90] =
+    "The operation cannot be carried out because no overlay hardware is present or available. ";
 char aNoPaletteObjec[48] = "No palette object is attached to this surface. ";
 char aThereIsNoHardw[61] = "There is no hardware support for 16- or 256-color palettes. ";
-char aTheOperationCa_3[111] = "The operation cannot be carried out because no appropriate raster operation hardware is present or available. ";
-char aTheOperationCa_4[91] = "The operation cannot be carried out because no rotation hardware is present or available. ";
-char aTheOperationCa_5[90] = "The operation cannot be carried out because there is no hardware support for stretching. ";
-char aTheDirectdraws[125] = "The DirectDrawSurface object is not using a 4-bit color palette and the requested operation requires a 4-bit color palette. ";
-char aTheDirectdraws_0[137] = "The DirectDrawSurface object is not using a 4-bit color index palette and the requested operation requires a 4-bit color index palette. ";
-char aTheDirectdraws_1[127] = "The DirectDrawSurface object is not using an 8-bit color palette and the requested operation requires an 8-bit color palette. ";
+char aTheOperationCa_3[111] =
+    "The operation cannot be carried out because no appropriate raster operation hardware is present or available. ";
+char aTheOperationCa_4[91] =
+    "The operation cannot be carried out because no rotation hardware is present or available. ";
+char aTheOperationCa_5[90] =
+    "The operation cannot be carried out because there is no hardware support for stretching. ";
+char aTheDirectdraws[125] =
+    "The DirectDrawSurface object is not using a 4-bit color palette and the requested operation requires a 4-bit color palette. ";
+char aTheDirectdraws_0[137] =
+    "The DirectDrawSurface object is not using a 4-bit color index palette and the requested operation requires a 4-bit color index palette. ";
+char aTheDirectdraws_1[127] =
+    "The DirectDrawSurface object is not using an 8-bit color palette and the requested operation requires an 8-bit color palette. ";
 char aAnOverlayCompo[59] = "An overlay component is called for a non-overlay surface. ";
-char aTheOperationCa_6[98] = "The operation cannot be carried out because no texture-mapping hardware is present or available. ";
+char aTheOperationCa_6[98] =
+    "The operation cannot be carried out because no texture-mapping hardware is present or available. ";
 char aAnAttemptHasBe[68] = "An attempt has been made to flip a surface that cannot be flipped. ";
 char aTheRequestedIt[35] = "The requested item was not found. ";
-char aAnAttemptWasMa[135] = "An attempt was made to call an interface method of a DirectDraw object created by CoCreateInstance before the object was initialized. ";
+char aAnAttemptWasMa[135] =
+    "An attempt was made to call an interface method of a DirectDraw object created by CoCreateInstance before the object was initialized. ";
 char aTheSurfaceIsAn[83] = "The surface is an optimized surface, but it has not yet been allocated any memory.";
 char aAnAttemptIsMad[61] = "An attempt is made to unlock a surface that was not locked. ";
 char aAnAttemptIsMad_0[77] = "An attempt is made to page unlock a surface with no outstanding page locks. ";
 char aTheSurfaceBein[56] = "The surface being used is not a palette-based surface. ";
-char aTheOperationCa_7[118] = "The operation cannot be carried out because there is no hardware support for vertical blank synchronized operations. ";
-char aTheOperationTo[166] = "The operation to create a z-buffer in display memory or to perform a blit using a z-buffer cannot be carried out because there is no hardware support for z-buffers. ";
-char aTheOverlaySurf[125] = "The overlay surfaces cannot be z-layered based on the z-order because the hardware does not support z-ordering of overlays. ";
+char aTheOperationCa_7[118] =
+    "The operation cannot be carried out because there is no hardware support for vertical blank synchronized operations. ";
+char aTheOperationTo[166] =
+    "The operation to create a z-buffer in display memory or to perform a blit using a z-buffer cannot be carried out because there is no hardware support for z-buffers. ";
+char aTheOverlaySurf[125] =
+    "The overlay surfaces cannot be z-layered based on the z-order because the hardware does not support z-ordering of overlays. ";
 char aTheHardwareNee[77] = "The hardware needed for the requested operation has already been allocated. ";
 char aDirectdrawDoes[66] = "DirectDraw does not have enough memory to perform the operation. ";
 char aDirectdrawDoes_2[74] = "DirectDraw does not have enough display memory to perform the operation. ";
@@ -192,14 +226,18 @@ char aTheIdirectdraw[83] = "The IDirectDrawSurface3::GetOverlayPosition method i
 char aAccessToThisPa[84] = "Access to this palette is refused because the palette is locked by another thread. ";
 char aThisProcessHas[53] = "This process has already created a primary surface. ";
 char aTheRegionPasse[79] = "The region passed to the IDirectDrawClipper::GetClipList method is too small. ";
-char aAnAttemptWasMa_1[93] = "An attempt was made to attach a surface to another surface to which it is already attached. ";
-char aAnAttemptWasMa_2[105] = "An attempt was made to make a surface a dependency of another surface to which it is already dependent. ";
+char aAnAttemptWasMa_1[93] =
+    "An attempt was made to attach a surface to another surface to which it is already attached. ";
+char aAnAttemptWasMa_2[105] =
+    "An attempt was made to make a surface a dependency of another surface to which it is already dependent. ";
 char aAccessToTheSur[83] = "Access to the surface is refused because the surface is locked by another thread. ";
 char aAccessToTheSur_0[67] = "Access to the surface is refused because the surface is obscured. ";
-char aAccessToTheSur_1[191] = "Access to the surface is refused because the surface memory is gone. The DirectDrawSurface object representing this surface should have the IDirectDrawSurface3::Restore method called on it. ";
+char aAccessToTheSur_1[191] =
+    "Access to the surface is refused because the surface memory is gone. The DirectDrawSurface object representing this surface should have the IDirectDrawSurface3::Restore method called on it. ";
 char aTheRequestedSu[40] = "The requested surface is not attached. ";
 char aTheHeightReque[50] = "The height requested by DirectDraw is too large. ";
-char aTheSizeRequest[97] = "The size requested by DirectDraw is too large. However, the individual height and width are OK. ";
+char aTheSizeRequest[97] =
+    "The size requested by DirectDraw is too large. However, the individual height and width are OK. ";
 char aTheWidthReques[49] = "The width requested by DirectDraw is too large. ";
 char aTheOperationIs[33] = "The operation is not supported. ";
 char aTheFourccForma[61] = "The FourCC format requested is not supported by DirectDraw. ";
@@ -207,12 +245,14 @@ char aTheBitmaskInTh[75] = "The bitmask in the pixel format requested is not sup
 char aTheDisplayIsCu[50] = "The display is currently in an unsupported mode. ";
 char aAVerticalBlank[34] = "A vertical blank is in progress. ";
 char aTheVideoPortIs[30] = "The video port is not active.";
-char aThePreviousBli[101] = "The previous blit operation that is transferring information to or from this surface is incomplete. ";
+char aThePreviousBli[101] =
+    "The previous blit operation that is transferring information to or from this surface is incomplete. ";
 char aThisSurfaceCan[77] = "This surface cannot be restored because it was created in a different mode. ";
 char aTheProvidedRec_0[77] = "The provided rectangle was not horizontally aligned on a required boundary. ";
 char aUnidentifiedEr[19] = "Unidentified error";
 char aTheRequestComp_0[35] = "The request completed successfully";
-char aTheRequestFail[104] = "The request failed because resources, such as a priority level, were already in use by another caller. ";
+char aTheRequestFail[104] =
+    "The request failed because resources, such as a priority level, were already in use by another caller. ";
 char aTheObjectIsAlr[36] = "The object is already initialized. ";
 char aTheSpecifiedWa[45] = "The specified wave format is not supported. ";
 char aTheBufferMemor[55] = "The buffer memory has been lost and must be restored. ";
@@ -224,9 +264,11 @@ char aTheObjectDoesN[42] = "The object does not support aggregation. ";
 char aNoSoundDriverI[39] = "No sound driver is available for use. ";
 char aTheRequestedCo[47] = "The requested COM interface is not available. ";
 char aAnotherApplica[87] = "Another application has a higher priority level, preventing this call from succeeding ";
-char aTheDirectsound[98] = "The DirectSound subsystem could not allocate sufficient memory to complete the caller's request. ";
+char aTheDirectsound[98] =
+    "The DirectSound subsystem could not allocate sufficient memory to complete the caller's request. ";
 char aTheCallerDoesN[83] = "The caller does not have the priority level required for the function to succeed. ";
-char aTheIdirectsoun[127] = "The IDirectSound::Initialize method has not been called or has not been called successfully before other methods were called. ";
+char aTheIdirectsoun[127] =
+    "The IDirectSound::Initialize method has not been called or has not been called successfully before other methods were called. ";
 char aTheFunctionCal[52] = "The function called is not supported at this time. ";
 char aUnknownDirectS[27] = "Unknown Direct Sound Error";
 char aSDD[7] = "%s%d%d";
@@ -310,7 +352,8 @@ char aServerInit[15] = "SERVER::Init()";
 char aLoadingGeometr[21] = "Loading geometry: %s";
 char aLoadingTexture[20] = "Loading texture: %s";
 char aBadResourceSNo[28] = "Bad resource: %s not loaded";
-char aLayersCDCloade[93] = "Layers : %c%d  %cLoaded modules : %c%d  %cCore : [%c%s%c]  Objects : %c%d  %cViewports: %c%d";
+char aLayersCDCloade[93] =
+    "Layers : %c%d  %cLoaded modules : %c%d  %cCore : [%c%s%c]  Objects : %c%d  %cViewports: %c%d";
 char aTexturesTotalC[61] = "Textures Total : %c%d  %cvideo: %c%d  %cvideo_size : %c%f mb";
 char aSoundsCDCbuffe[52] = "Sounds : %c%d  %cbuffers: %c%d %cSprites num : %c%d";
 char aSCD_1[10] = "%s : %c%d";

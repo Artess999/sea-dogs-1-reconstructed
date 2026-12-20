@@ -24,8 +24,7 @@ NSEA_COMPLEX * NSEA_COMPLEX::Copy(const NSEA_COMPLEX * src)
     return result;
 }
 
-void NSEA_LOD::GenerateSpectrum(float a2, float a3, float a4, float a5,
-                                float a6)
+void NSEA_LOD::GenerateSpectrum(float a2, float a3, float a4, float a5, float a6)
 {
     float v27 = a4 * a4 / m_scale;
     float len = (float)sqrt(a6 * a6 + a5 * a5);
@@ -44,8 +43,7 @@ void NSEA_LOD::GenerateSpectrum(float a2, float a3, float a4, float a5,
             float dot = v24 * x + y * v25;
             float v15 = dot * dot / r2;
             float e = (float)exp(-1.0f / ((v27 * v27) * r2));
-            float v30 = (float)sqrt(v15 * v15 * v15 * e * a3 * 0.5 /
-                                    (r2 * r2));
+            float v30 = (float)sqrt(v15 * v15 * v15 * e * a3 * 0.5 / (r2 * r2));
             float v32 = NormalRandom() * v30;
             float v19 = NormalRandom() * v30;
             int idx = j * m_size + i;
@@ -90,8 +88,7 @@ void __fastcall FFT1D(int n, NSEA_GRID_CELL * data, int stride)
             j += k;
             ++i;
             pData += stride;
-        }
-        while (i < n);
+        } while (i < n);
     }
 
     float angle = -3.1415927f;
@@ -140,8 +137,7 @@ void __fastcall FFT1D(int n, NSEA_GRID_CELL * data, int stride)
                             a->m_normal.m_re = uRe + a->m_normal.m_re;
                             a->m_normal.m_im = uIm + a->m_normal.m_im;
                             a += step;
-                        }
-                        while (idx < n);
+                        } while (idx < n);
                     }
                     float oldIm = wIm * sinA;
                     ++offset;
@@ -150,13 +146,11 @@ void __fastcall FFT1D(int n, NSEA_GRID_CELL * data, int stride)
                     pA += cellStep;
                     wIm = newIm;
                     wRe = wRe * cosA - oldIm;
-                }
-                while (offset < half);
+                } while (offset < half);
             }
             angle *= 0.5f;
             half = full;
-        }
-        while (half < n);
+        } while (half < n);
     }
 }
 
@@ -184,16 +178,16 @@ void NSEA_LOD::Update(float time)
     int row = 0;
     if (size > 0)
     {
-        NSEA_COMPLEX *specRow = m_spectrum;
-        NSEA_GRID_CELL *gridRow = m_grids[0];
+        NSEA_COMPLEX * specRow = m_spectrum;
+        NSEA_GRID_CELL * gridRow = m_grids[0];
         do
         {
             int col = 0;
             if (size > 0)
             {
                 int half = size / 2;
-                NSEA_COMPLEX *spec = specRow;
-                NSEA_GRID_CELL *cell = gridRow;
+                NSEA_COMPLEX * spec = specRow;
+                NSEA_GRID_CELL * cell = gridRow;
                 do
                 {
                     int cw = col;
@@ -205,8 +199,7 @@ void NSEA_LOD::Update(float time)
                     int negC = -cw;
                     float kx = (float)cw * m_angleStep;
                     float ky = (float)rw * m_angleStep;
-                    float phase = (float)sqrt((float)sqrt(kx * kx + ky * ky) *
-                                              m_scale) * time;
+                    float phase = (float)sqrt((float)sqrt(kx * kx + ky * ky) * m_scale) * time;
                     float c = (float)cos(phase);
                     float s = (float)sin(phase);
                     float specRe = spec->m_re;
@@ -221,27 +214,21 @@ void NSEA_LOD::Update(float time)
                     float c2 = (float)cos(-phase);
                     float s2 = (float)sin(-phase);
                     ++spec;
-                    NSEA_COMPLEX *opp = &m_spectrum[size * negR + negC];
+                    NSEA_COMPLEX * opp = &m_spectrum[size * negR + negC];
                     float oppRe = opp->m_re;
                     float oppIm = -opp->m_im;
-                    cell->m_height.m_re =
-                        oppRe * c2 - oppIm * s2 + cell->m_height.m_re;
-                    cell->m_height.m_im =
-                        oppIm * c2 + s2 * oppRe + cell->m_height.m_im;
-                    cell->m_normal.m_re = -ky * cell->m_height.m_re -
-                                          kx * cell->m_height.m_im;
-                    cell->m_normal.m_im = kx * cell->m_height.m_re +
-                                          -ky * cell->m_height.m_im;
+                    cell->m_height.m_re = oppRe * c2 - oppIm * s2 + cell->m_height.m_re;
+                    cell->m_height.m_im = oppIm * c2 + s2 * oppRe + cell->m_height.m_im;
+                    cell->m_normal.m_re = -ky * cell->m_height.m_re - kx * cell->m_height.m_im;
+                    cell->m_normal.m_im = kx * cell->m_height.m_re + -ky * cell->m_height.m_im;
                     ++cell;
                     ++col;
-                }
-                while (col < size);
+                } while (col < size);
             }
             specRow += size;
             gridRow += size;
             ++row;
-        }
-        while (row < size);
+        } while (row < size);
     }
 
     if (1 < m_levels)
@@ -282,8 +269,7 @@ void NSEA_LOD::Update(float time)
                         *dstTR-- = *srcTR--;
                         *dstBL++ = *srcBL++;
                         *dstBR-- = *srcBR--;
-                    }
-                    while (--cols);
+                    } while (--cols);
                     dstTop += destDim;
                     dstTopEnd += destDim;
                     dstBottom -= destDim;
@@ -292,14 +278,12 @@ void NSEA_LOD::Update(float time)
                     srcTopEnd += size;
                     srcBottom -= size;
                     srcBottomEnd -= size;
-                }
-                while (--rows);
+                } while (--rows);
             }
             ++dstGrid;
             --remaining;
             destDim = smallDim;
-        }
-        while (remaining);
+        } while (remaining);
     }
 
     for (int lvl = 0; lvl < m_levels; ++lvl)
@@ -325,8 +309,7 @@ void NSEA_LOD::UpdateBounds()
             else if (v < m_minHeight)
                 m_minHeight = v;
             ++g;
-        }
-        while (--n);
+        } while (--n);
     }
 }
 

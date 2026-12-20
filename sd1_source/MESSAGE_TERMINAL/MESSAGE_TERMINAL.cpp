@@ -66,17 +66,16 @@ dword MESSAGE_TERMINAL::Init(void * api)
 
         dword texture = ((SERVICE *)m_serviceA)->v06("icons\\message_terminal.tf");
 
-        RECT rc = {0, 0, 0x100, 0x32};
+        RECT rc = { 0, 0, 0x100, 0x32 };
         OffsetRect(&rc, 5, 5);
 
         m_rect = rc;
 
         {
-            RECT uvA = {0, 1, 0x100, 0x40};
-            RECT uvB = {0, 1, 0x100, 0x34};
+            RECT uvA = { 0, 1, 0x100, 0x40 };
+            RECT uvB = { 0, 1, 0x100, 0x34 };
 
-            m_panel0.SetupTextured((long)texture, rc, (SERVICE *)m_serviceA, uvA,
-                                   uvB);
+            m_panel0.SetupTextured((long)texture, rc, (SERVICE *)m_serviceA, uvA, uvB);
         }
 
         texture = ((SERVICE *)m_serviceA)->v06("icons\\message_terminal_ext.tf");
@@ -90,11 +89,10 @@ dword MESSAGE_TERMINAL::Init(void * api)
         m_rect2 = rc;
 
         {
-            RECT uvA = {0, 1, 0x80, 0x40};
-            RECT uvB = {0, 1, 0x80, 0x34};
+            RECT uvA = { 0, 1, 0x80, 0x40 };
+            RECT uvB = { 0, 1, 0x80, 0x34 };
 
-            m_panel1.SetupTextured((long)texture, rc, (SERVICE *)m_serviceA, uvA,
-                                   uvB);
+            m_panel1.SetupTextured((long)texture, rc, (SERVICE *)m_serviceA, uvA, uvB);
         }
 
         m_94 = (long)((VAPI *)api)->v87("arial", 0x0A, 2);
@@ -115,21 +113,19 @@ dword MESSAGE_TERMINAL::Init(void * api)
         texture = ((SERVICE *)m_serviceA)->v06("icons\\time_a.tf");
 
         {
-            RECT uvA = {0, 0, 0x40, 0x40};
-            RECT uvB = {0, 0, 0x40, 0x33};
+            RECT uvA = { 0, 0, 0x40, 0x40 };
+            RECT uvB = { 0, 0, 0x40, 0x33 };
 
-            m_panel2.SetupTextured((long)texture, rc, (SERVICE *)m_serviceA, uvA,
-                                   uvB);
+            m_panel2.SetupTextured((long)texture, rc, (SERVICE *)m_serviceA, uvA, uvB);
         }
 
         texture = ((SERVICE *)m_serviceA)->v06("icons\\uskorenie_frame1.tf");
 
         {
-            RECT uvA = {0, 0, 0x40, 0x40};
-            RECT uvB = {0, 0, 0x40, 0x34};
+            RECT uvA = { 0, 0, 0x40, 0x40 };
+            RECT uvB = { 0, 0, 0x40, 0x34 };
 
-            m_panel3.SetupTextured((long)texture, rc, (SERVICE *)m_serviceA, uvA,
-                                   uvB);
+            m_panel3.SetupTextured((long)texture, rc, (SERVICE *)m_serviceA, uvA, uvB);
         }
 
         return 1;
@@ -174,8 +170,8 @@ dword MESSAGE_TERMINAL::f4(dword delta, dword code)
                 return 0;
         }
 
-        long ids[4] = {0x17, 0x1B, 0x12, 0x11};
-        long flags[4] = {8, 0, 1, 1};
+        long ids[4] = { 0x17, 0x1B, 0x12, 0x11 };
+        long flags[4] = { 8, 0, 1, 1 };
         long old[4];
         long state[4];
 
@@ -268,8 +264,7 @@ dword MESSAGE_TERMINAL::f4(dword delta, dword code)
 
             for (long j = 0; j < 3; ++j)
             {
-                ((VAPI *)m_api)->v94((dword)x, (long)top,
-                       &m_lines[j << 8]);
+                ((VAPI *)m_api)->v94((dword)x, (long)top, &m_lines[j << 8]);
 
                 long lineHeight = (long)((VAPI *)m_api)->v92();
                 top = (float)lineHeight + top;
@@ -350,8 +345,7 @@ dword MESSAGE_TERMINAL::ProcessMessage(MESSAGE * message)
     if (head.type != 0x0E)
         return 0;
 
-    MESSAGE_PAYLOAD_STRING * payload =
-        (MESSAGE_PAYLOAD_STRING *)&message->reserved;
+    MESSAGE_PAYLOAD_STRING * payload = (MESSAGE_PAYLOAD_STRING *)&message->reserved;
     char * text = payload->text;
 
     try

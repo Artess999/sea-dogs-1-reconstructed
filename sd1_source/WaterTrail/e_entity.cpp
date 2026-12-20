@@ -6,20 +6,20 @@
 
 struct TRAIL_MESSAGE_D
 {
-    MESSAGE_HEAD head;          // +0x00 .. +0x0F
-    dword selector;             // +0x10
-    float value;                // +0x14
+    MESSAGE_HEAD head; // +0x00 .. +0x0F
+    dword selector;    // +0x10
+    float value;       // +0x14
 };
 
 struct TRAIL_MESSAGE_E
 {
-    MESSAGE_HEAD head;          // +0x00 .. +0x0F
-    float f_10;                 // +0x10
-    float f_14;                 // +0x14
-    float f_18;                 // +0x18
-    float f_1C;                 // +0x1C
-    float f_20;                 // +0x20
-    float f_24;                 // +0x24
+    MESSAGE_HEAD head; // +0x00 .. +0x0F
+    float f_10;        // +0x10
+    float f_14;        // +0x14
+    float f_18;        // +0x18
+    float f_1C;        // +0x1C
+    float f_20;        // +0x20
+    float f_24;        // +0x24
 };
 
 dword WATER_TRAIL::Init(void * _API)
@@ -81,8 +81,7 @@ dword WATER_TRAIL::ProcessMessage(MESSAGE * message)
         m_4CB8 = msg->f_20;
         m_4CBC = msg->f_24;
         m_4CA4 = 1;
-        if (msg->f_10 > 0.0f && msg->f_1C > 0.0f
-            && msg->f_10 < 1.5f && msg->f_1C < 100.0f)
+        if (msg->f_10 > 0.0f && msg->f_1C > 0.0f && msg->f_10 < 1.5f && msg->f_1C < 100.0f)
         {
             m_core.SetField34(msg->f_10);
             m_core.SetField28(msg->f_1C);
@@ -212,8 +211,7 @@ void WATER_TRAIL::ResetTrail()
         UpdateTrail(100);
         speed -= 100.0f;
         --count;
-    }
-    while (count);
+    } while (count);
     obj = m_4C80;
     obj->x = x;
     obj->z = z;
@@ -242,8 +240,7 @@ void WATER_TRAIL::UpdateTrail(dword delta)
 
     m_4C88 += delta;
     dword accum = m_4C88;
-    if (m_4C84 && m_4C84->system
-        && ((TRAIL_WORLD_SYSTEM *)m_4C84->system)->state == 0)
+    if (m_4C84 && m_4C84->system && ((TRAIL_WORLD_SYSTEM *)m_4C84->system)->state == 0)
     {
         valid = 0;
     }
@@ -267,8 +264,7 @@ void WATER_TRAIL::UpdateTrail(dword delta)
                 v37 = 0.0f;
             else if (v37 > 1.0f)
                 v37 = 1.0f;
-            float v18 = (float)pow((double)v37, 0.2f) * m_particles[0].m_2C
-                        * 20000.0f + 100.0f;
+            float v18 = (float)pow((double)v37, 0.2f) * m_particles[0].m_2C * 20000.0f + 100.0f;
             dword thresholdInt = (dword)(int)v18;
             m_4C8C = thresholdInt;
             float v20 = v18 * 1.2f;
@@ -280,9 +276,7 @@ void WATER_TRAIL::UpdateTrail(dword delta)
             {
                 TRAIL_PARTICLE * p = &m_particles[i];
                 TRAIL_PARTICLE * prev = p->prev;
-                if (!prev
-                    || ((float)p->age >= p->life
-                        && (float)prev->age >= prev->life))
+                if (!prev || ((float)p->age >= p->life && (float)prev->age >= prev->life))
                 {
                     chosen = p;
                     break;
@@ -301,8 +295,7 @@ void WATER_TRAIL::UpdateTrail(dword delta)
                     chosen->prev = 0;
                 }
             }
-            float lifeVal = (float)pow((double)v37, 0.005f)
-                            * m_particles[0].m_2C * 15000.0f;
+            float lifeVal = (float)pow((double)v37, 0.005f) * m_particles[0].m_2C * 15000.0f;
             chosen->life = lifeVal;
             if (lifeVal > 0.0f)
             {
@@ -334,18 +327,12 @@ void WATER_TRAIL::UpdateTrail(dword delta)
     float A[3];
     float B[3];
     TRAIL_WORLD_ENTITY * mo = m_4C84;
-    A[0] = mo->matrix[8] * m_4CB0 + mo->matrix[4] * m_4CAC
-         + mo->matrix[0] * m_4CA8 + mo->matrix[12];
-    A[1] = mo->matrix[1] * m_4CA8 + mo->matrix[9] * m_4CB0
-         + mo->matrix[5] * m_4CAC + mo->matrix[13];
-    A[2] = mo->matrix[6] * m_4CAC + mo->matrix[2] * m_4CA8
-         + mo->matrix[10] * m_4CB0 + mo->matrix[14];
-    B[0] = mo->matrix[4] * m_4CB8 + mo->matrix[8] * m_4CBC
-         + mo->matrix[0] * m_4CB4 + mo->matrix[12];
-    B[1] = mo->matrix[9] * m_4CBC + mo->matrix[5] * m_4CB8
-         + mo->matrix[1] * m_4CB4 + mo->matrix[13];
-    B[2] = mo->matrix[2] * m_4CB4 + mo->matrix[10] * m_4CBC
-         + mo->matrix[6] * m_4CB8 + mo->matrix[14];
+    A[0] = mo->matrix[8] * m_4CB0 + mo->matrix[4] * m_4CAC + mo->matrix[0] * m_4CA8 + mo->matrix[12];
+    A[1] = mo->matrix[1] * m_4CA8 + mo->matrix[9] * m_4CB0 + mo->matrix[5] * m_4CAC + mo->matrix[13];
+    A[2] = mo->matrix[6] * m_4CAC + mo->matrix[2] * m_4CA8 + mo->matrix[10] * m_4CB0 + mo->matrix[14];
+    B[0] = mo->matrix[4] * m_4CB8 + mo->matrix[8] * m_4CBC + mo->matrix[0] * m_4CB4 + mo->matrix[12];
+    B[1] = mo->matrix[9] * m_4CBC + mo->matrix[5] * m_4CB8 + mo->matrix[1] * m_4CB4 + mo->matrix[13];
+    B[2] = mo->matrix[2] * m_4CB4 + mo->matrix[10] * m_4CBC + mo->matrix[6] * m_4CB8 + mo->matrix[14];
     float power;
     if (valid)
         power = m_4C80->speed;

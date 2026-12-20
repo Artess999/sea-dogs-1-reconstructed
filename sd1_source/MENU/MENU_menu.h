@@ -10,7 +10,7 @@
 // splits the first 0x180 bytes as m_text[0x80]/m_text1[0x100]; the parser
 // uses text[0x100] (or caption/caption2 for buttons) followed by run[0x80].
 // ---------------------------------------------------------------------------
-                                  // size 0x1D0
+// size 0x1D0
 
 // ---------------------------------------------------------------------------
 // 0x16C-byte key-control row descriptor filled by 0x10007AB0.
@@ -18,38 +18,35 @@
 // ---------------------------------------------------------------------------
 struct MENU_CONTROL_FORMAT
 {
-    char  text[0x100];              // +0x000
-    RECT  rect;                     // +0x100
-    int   x;                        // +0x110
-    int   y;                        // +0x114
-    char  fontName[0x40];           // +0x118 .. +0x157
-    int   fontSize;                 // +0x158
-    int   flags;                    // +0x15C
-    dword color;                    // +0x160 default 0x63CEFF
-    int   code;                     // +0x164
-    int   key;                      // +0x168
-};                                  // size 0x16C
+    char text[0x100];    // +0x000
+    RECT rect;           // +0x100
+    int x;               // +0x110
+    int y;               // +0x114
+    char fontName[0x40]; // +0x118 .. +0x157
+    int fontSize;        // +0x158
+    int flags;           // +0x15C
+    dword color;         // +0x160 default 0x63CEFF
+    int code;            // +0x164
+    int key;             // +0x168
+}; // size 0x16C
 
 // ---------------------------------------------------------------------------
 // Output descriptor written by 0x10007EF0 (edit box layout).
 // ---------------------------------------------------------------------------
 struct MENU_EDITBOX_LAYOUT
 {
-    int  unk_00;                    // +0x00
-    int  xPos;                      // +0x04 scaled X (a6[1])
-    int  yPos;                      // +0x08 scaled Y (a6[2])
-    int  xPos2;                     // +0x0C scaled X (a6[3])
-    int  bottom;                    // +0x10 scaled bottom (a6[4])
-    int  xPos3;                     // +0x14 scaled X (a6[5])
-    int  top;                       // +0x18 edit box top (a6[6])
-    int  unk_1C[12];                // +0x1C .. +0x4B
-    int  height;                    // +0x4C edit box height (a6[19])
-};                                  // size 0x50
+    int unk_00;     // +0x00
+    int xPos;       // +0x04 scaled X (a6[1])
+    int yPos;       // +0x08 scaled Y (a6[2])
+    int xPos2;      // +0x0C scaled X (a6[3])
+    int bottom;     // +0x10 scaled bottom (a6[4])
+    int xPos3;      // +0x14 scaled X (a6[5])
+    int top;        // +0x18 edit box top (a6[6])
+    int unk_1C[12]; // +0x1C .. +0x4B
+    int height;     // +0x4C edit box height (a6[19])
+}; // size 0x50
 
 // Typed views for control state fields not named by MENU_ui.h.
-
-
-
 
 // ---------------------------------------------------------------------------
 // Module globals owned by menu_ui.cpp (defined in data_menu_ui.cpp).
@@ -58,11 +55,11 @@ struct MENU_EDITBOX_LAYOUT
 // ---------------------------------------------------------------------------
 struct MENU_ICON_SET
 {
-    dword surfaceA;                 // +0x00 reference 0x1001F324
-    dword unk_04;                   // +0x04
-    dword surfaceB;                 // +0x08 reference 0x1001F32C
-    dword surfaceC;                 // +0x0C reference 0x1001F330
-    dword unk_10[4];                // +0x10 .. +0x1F
+    dword surfaceA;  // +0x00 reference 0x1001F324
+    dword unk_04;    // +0x04
+    dword surfaceB;  // +0x08 reference 0x1001F32C
+    dword surfaceC;  // +0x0C reference 0x1001F330
+    dword unk_10[4]; // +0x10 .. +0x1F
 };
 extern MENU_ICON_SET dword_1001F324[32];
 
@@ -70,10 +67,10 @@ extern MENU_ICON_SET dword_1001F324[32];
 // 0x1001F354/358/35C; record 1 surfaces at 0x1001F374/378/37C.
 struct MENU_UI_SURFACE_SET
 {
-    dword surface0;                 // +0x00
-    dword surface1;                 // +0x04
-    dword surface2;                 // +0x08
-    dword unk_0C[5];                // +0x0C .. +0x1F
+    dword surface0;  // +0x00
+    dword surface1;  // +0x04
+    dword surface2;  // +0x08
+    dword unk_0C[5]; // +0x0C .. +0x1F
 };
 extern MENU_UI_SURFACE_SET dword_1001F354[2];
 
@@ -88,30 +85,22 @@ extern char MenuButtonSuffixes[4][20];
 // Free UI layout/parse/draw functions (reference addresses).
 // ---------------------------------------------------------------------------
 int __fastcall sub_10005F00(const char * lpAppName, const char * lpKeyName, int a3);
-int __fastcall sub_10005FA0(int surface, int type, int x1, int y1,
-                            int x2, int y2, RECT * out);
-int __fastcall sub_10006000(const char * lpAppName, const char * lpKeyName,
-                            int a3, int a4, int a5, int surface, RECT * out);
+int __fastcall sub_10005FA0(int surface, int type, int x1, int y1, int x2, int y2, RECT * out);
+int __fastcall sub_10006000(const char * lpAppName, const char * lpKeyName, int a3, int a4, int a5, int surface,
+                            RECT * out);
 int __fastcall sub_100060F0(int a1);
-int __fastcall sub_10006400(const char * layout, RECT * rect,
-                            int * xOut, int * yOut);
-int __fastcall sub_10006630(const char * app, const char * key, int surface,
-                            MENU_UI_SLOT * slot);
-int __fastcall sub_10006A40(const char * app, const char * key, int surface,
-                            int a4, int a5, int owner, Menu2D * menu2d);
-int __fastcall sub_10006DC0(MenuPath * path, const char * app,
-                            const char * key, int surface,
-                            UI_FORMAT * format, int x, int y,
-                            int flags, int draw);
-int __fastcall sub_10006E10(const char * lpAppName, const char * lpKeyName,
-                            int surface, UI_FORMAT * format,
-                            int a5, int a6, int a7, int a8);
-int __fastcall sub_100072E0(const char * app, const char * key, int surface,
-                            int a4, int a5, int a6, int callback, int owner,
-                            MENU_UI_SLOT * slot, Menu2D * menu2d);
+int __fastcall sub_10006400(const char * layout, RECT * rect, int * xOut, int * yOut);
+int __fastcall sub_10006630(const char * app, const char * key, int surface, MENU_UI_SLOT * slot);
+int __fastcall sub_10006A40(const char * app, const char * key, int surface, int a4, int a5, int owner,
+                            Menu2D * menu2d);
+int __fastcall sub_10006DC0(MenuPath * path, const char * app, const char * key, int surface, UI_FORMAT * format, int x,
+                            int y, int flags, int draw);
+int __fastcall sub_10006E10(const char * lpAppName, const char * lpKeyName, int surface, UI_FORMAT * format, int a5,
+                            int a6, int a7, int a8);
+int __fastcall sub_100072E0(const char * app, const char * key, int surface, int a4, int a5, int a6, int callback,
+                            int owner, MENU_UI_SLOT * slot, Menu2D * menu2d);
 int __fastcall sub_10007AB0(const char * app, const char * key, void * out);
-int __fastcall sub_10007EF0(const char * app, const char * key, int surface,
-                            Menu2D * menu2d, int a5, void * desc,
+int __fastcall sub_10007EF0(const char * app, const char * key, int surface, Menu2D * menu2d, int a5, void * desc,
                             int callback, int owner);
 
 #endif

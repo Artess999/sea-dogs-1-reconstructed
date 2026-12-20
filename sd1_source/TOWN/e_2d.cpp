@@ -31,8 +31,7 @@ void TWN_2D::SetViewport(int x, int y)
     m_viewportY = y;
 }
 
-TWN_BUTTON * TWN_2D::CreateButton(int a2, RECT * rc, int a4, int a5,
-                                       int a6, int a7)
+TWN_BUTTON * TWN_2D::CreateButton(int a2, RECT * rc, int a4, int a5, int a6, int a7)
 {
     TWN_BUTTON * w = new TWN_BUTTON(m_owner);
     if (!w)
@@ -51,11 +50,8 @@ TWN_BUTTON * TWN_2D::CreateButton(int a2, RECT * rc, int a4, int a5,
     return w;
 }
 
-TWN_TEXTPANEL * TWN_2D::CreateTextPanel(int a2, RECT * rc,
-                                              TWN_FONT * font,
-                                              const char * fontName,
-                                              int fontSize, int surface,
-                                              int callback, int user)
+TWN_TEXTPANEL * TWN_2D::CreateTextPanel(int a2, RECT * rc, TWN_FONT * font, const char * fontName, int fontSize,
+                                        int surface, int callback, int user)
 {
     TWN_TEXTPANEL * w = new TWN_TEXTPANEL;
     if (!w)
@@ -75,8 +71,7 @@ TWN_TEXTPANEL * TWN_2D::CreateTextPanel(int a2, RECT * rc,
     return w;
 }
 
-TWN_EDITBOX * TWN_2D::CreateEditBox(int a2, RECT * rc, int a4,
-                                          int a5, int a6)
+TWN_EDITBOX * TWN_2D::CreateEditBox(int a2, RECT * rc, int a4, int a5, int a6)
 {
     TWN_EDITBOX * w = new TWN_EDITBOX;
     if (!w)
@@ -96,8 +91,7 @@ TWN_EDITBOX * TWN_2D::CreateEditBox(int a2, RECT * rc, int a4,
     return w;
 }
 
-void TWN_2D::AttachEditBoxButtons(TWN_EDITBOX * edit, RECT * rc1,
-                                     RECT * rc2, int a5, int a6)
+void TWN_2D::AttachEditBoxButtons(TWN_EDITBOX * edit, RECT * rc1, RECT * rc2, int a5, int a6)
 {
     if (!edit)
         return;
@@ -393,8 +387,7 @@ int TWN_BlitBackground()
         dst = src;
         OffsetRect(&dst, dx, yoff);
         TWN_ClipScreenRects(&src, &dst);
-        return (int)dword_10041CF4->v05(0, dword_1001CFDC,
-                                         dword_1001CFC8, &dst, &src, 0);
+        return (int)dword_10041CF4->v05(0, dword_1001CFDC, dword_1001CFC8, &dst, &src, 0);
     }
     return (int)dword_1001CFC8;
 }
@@ -407,8 +400,7 @@ void __fastcall TWN_ScaleRect(RECT * rc)
     rc->bottom = (int)(rc->bottom * flt_1001CFD8);
 }
 
-int __fastcall TWN_LoadImageVariant(const char * name, const char * suffix,
-                                       const char * prefix)
+int __fastcall TWN_LoadImageVariant(const char * name, const char * suffix, const char * prefix)
 {
     char base[256];
     char buffer[256];
@@ -428,8 +420,7 @@ int __fastcall TWN_LoadImageVariant(const char * name, const char * suffix,
                     break;
                 *dst++ = c;
                 ++src;
-            }
-            while (remaining--);
+            } while (remaining--);
         }
         *dst = 0;
     }
@@ -514,8 +505,7 @@ void __fastcall TWN_ReadFile(const char * name, void * buf, size_t size)
     }
 }
 
-const char * __fastcall TWN_SplitToken(const char * s, char * out,
-                                          const char * delim)
+const char * __fastcall TWN_SplitToken(const char * s, char * out, const char * delim)
 {
     if (!s || !out || !delim)
         return 0;
@@ -529,8 +519,7 @@ const char * __fastcall TWN_SplitToken(const char * s, char * out,
             if (*s == d)
                 break;
             *dst++ = *s++;
-        }
-        while (remaining-- != 0);
+        } while (remaining-- != 0);
     }
     *dst = 0;
     const char * result = s + 1;
@@ -571,14 +560,12 @@ void __fastcall TWN_ClipScreenRects(RECT * src, RECT * dst)
     if (width + left > screenWidth)
     {
         dst->right = screenWidth;
-        src->right = (int)((double)srcRight -
-                           (double)(left + width - screenWidth) * scaleX);
+        src->right = (int)((double)srcRight - (double)(left + width - screenWidth) * scaleX);
     }
     if (top + height > screenHeight)
     {
         dst->bottom = screenHeight;
-        src->bottom = (int)((double)srcBottom -
-                            (double)(top + height - screenHeight) * scaleY);
+        src->bottom = (int)((double)srcBottom - (double)(top + height - screenHeight) * scaleY);
     }
 }
 
@@ -637,13 +624,11 @@ void __fastcall TWN_Blit(int surface, int x, int y, int flag)
         dst = src;
         OffsetRect(&dst, x, y);
         TWN_ClipScreenRects(&src, &dst);
-        dword_10041CF4->v05(0, dword_1001CFDC, surface,
-                                          &dst, &src, flag);
+        dword_10041CF4->v05(0, dword_1001CFDC, surface, &dst, &src, flag);
     }
 }
 
-void __fastcall TWN_BlitImage(int surface, int image, int x, int y,
-                                int flag)
+void __fastcall TWN_BlitImage(int surface, int image, int x, int y, int flag)
 {
     if (surface >= -2 && image >= 0)
     {
@@ -668,8 +653,7 @@ void __fastcall TWN_BlitRect(int surface, int image, RECT * rect, int flag)
     }
 }
 
-void __fastcall TWN_BlitRectOffset(int surface, int image, RECT * rect,
-                                     int dx, int dy, int flag)
+void __fastcall TWN_BlitRectOffset(int surface, int image, RECT * rect, int dx, int dy, int flag)
 {
     if (surface >= -2 && image >= 0)
     {
@@ -681,8 +665,7 @@ void __fastcall TWN_BlitRectOffset(int surface, int image, RECT * rect,
     }
 }
 
-void __fastcall TWN_BlitImageRect(int surface, int image, RECT * rect,
-                                    int dx, int dy, int flag)
+void __fastcall TWN_BlitImageRect(int surface, int image, RECT * rect, int dx, int dy, int flag)
 {
     if (surface >= -2 && image >= 0)
     {
@@ -697,8 +680,7 @@ void __fastcall TWN_BlitImageRect(int surface, int image, RECT * rect,
     }
 }
 
-void __fastcall TWN_BlitScaled(int surface, int image, RECT * rect,
-                                 int, int, int flag)
+void __fastcall TWN_BlitScaled(int surface, int image, RECT * rect, int, int, int flag)
 {
     if (surface >= -2 && image >= 0)
     {
@@ -711,8 +693,7 @@ void __fastcall TWN_BlitScaled(int surface, int image, RECT * rect,
     }
 }
 
-void __fastcall TWN_BlitRects(int surface, int image, RECT * dst,
-                                RECT * src, int flag)
+void __fastcall TWN_BlitRects(int surface, int image, RECT * dst, RECT * src, int flag)
 {
     if (surface >= -2 && image >= 0)
     {
@@ -806,8 +787,7 @@ int TWN_UI_MANAGER::UiUpdate()
     TWN_GetCursor(&pt);
     for (int i = 0; i < this->count; ++i)
     {
-        TWN_WINDOW_BASE * w =
-            static_cast<TWN_WINDOW_BASE *>(this->widgets[i]);
+        TWN_WINDOW_BASE * w = static_cast<TWN_WINDOW_BASE *>(this->widgets[i]);
         RECT rc = w->m_screenRect;
         OffsetRect(&rc, (int)w->m_018, (int)w->m_01C);
         if (PtInRect(&rc, pt))
@@ -835,12 +815,10 @@ int TWN_UI_MANAGER::UiMouseMove(int a2)
     int target;
     for (target = 0; target < this->count; ++target)
     {
-        TWN_WINDOW_BASE * w =
-            static_cast<TWN_WINDOW_BASE *>(this->widgets[target]);
+        TWN_WINDOW_BASE * w = static_cast<TWN_WINDOW_BASE *>(this->widgets[target]);
         RECT rc = w->m_screenRect;
         OffsetRect(&rc, (int)w->m_018, (int)w->m_01C);
-        if (PtInRect(&rc, pt) ||
-            static_cast<TWN_WINDOW_BASE *>(this->widgets[target])->m_058)
+        if (PtInRect(&rc, pt) || static_cast<TWN_WINDOW_BASE *>(this->widgets[target])->m_058)
             break;
     }
     if (target >= this->count)
@@ -861,8 +839,7 @@ int TWN_UI_MANAGER::UiNotify(int a2)
     int count = this->count;
     for (int i = count - 1; i >= 0; --i)
     {
-        TWN_WINDOW_BASE * w =
-            static_cast<TWN_WINDOW_BASE *>(this->widgets[i]);
+        TWN_WINDOW_BASE * w = static_cast<TWN_WINDOW_BASE *>(this->widgets[i]);
         w->OnNotify((void *)a2);
     }
     return 1;
@@ -907,12 +884,10 @@ int TWN_UI_MANAGER::UiDispatch(int event, int a3, int a4)
     int hit;
     for (hit = 0; hit < this->count; ++hit)
     {
-        TWN_WINDOW_BASE * w =
-            static_cast<TWN_WINDOW_BASE *>(this->widgets[hit]);
+        TWN_WINDOW_BASE * w = static_cast<TWN_WINDOW_BASE *>(this->widgets[hit]);
         RECT rc = w->m_screenRect;
         OffsetRect(&rc, (int)w->m_018, (int)w->m_01C);
-        if (PtInRect(&rc, pt) ||
-            static_cast<TWN_WINDOW_BASE *>(this->widgets[hit])->m_058)
+        if (PtInRect(&rc, pt) || static_cast<TWN_WINDOW_BASE *>(this->widgets[hit])->m_058)
             break;
     }
     if (hit >= this->count)
@@ -922,13 +897,11 @@ int TWN_UI_MANAGER::UiDispatch(int event, int a3, int a4)
     else if (this->pressed >= 0 && event != 512)
         hit = this->pressed;
 
-    if (static_cast<TWN_WINDOW_BASE *>(this->widgets[0])->m_058 &&
-        hit != 0)
+    if (static_cast<TWN_WINDOW_BASE *>(this->widgets[0])->m_058 && hit != 0)
         return 1;
     if (hit >= 0)
     {
-        static_cast<TWN_WINDOW_BASE *>(this->widgets[hit])->Input(
-            event, a3, a4);
+        static_cast<TWN_WINDOW_BASE *>(this->widgets[hit])->Input(event, a3, a4);
     }
 
     if (event == 0x201)
@@ -937,12 +910,10 @@ int TWN_UI_MANAGER::UiDispatch(int event, int a3, int a4)
         int index;
         for (index = 0; index < this->count; ++index)
         {
-            TWN_WINDOW_BASE * w =
-                static_cast<TWN_WINDOW_BASE *>(this->widgets[index]);
+            TWN_WINDOW_BASE * w = static_cast<TWN_WINDOW_BASE *>(this->widgets[index]);
             RECT rc = w->m_screenRect;
             OffsetRect(&rc, (int)w->m_018, (int)w->m_01C);
-            if (PtInRect(&rc, pt) ||
-                static_cast<TWN_WINDOW_BASE *>(this->widgets[index])->m_058)
+            if (PtInRect(&rc, pt) || static_cast<TWN_WINDOW_BASE *>(this->widgets[index])->m_058)
                 break;
         }
         if (index >= this->count)
@@ -951,12 +922,10 @@ int TWN_UI_MANAGER::UiDispatch(int event, int a3, int a4)
         TWN_GetCursor(&pt);
         for (index = 0; index < this->count; ++index)
         {
-            TWN_WINDOW_BASE * w =
-                static_cast<TWN_WINDOW_BASE *>(this->widgets[index]);
+            TWN_WINDOW_BASE * w = static_cast<TWN_WINDOW_BASE *>(this->widgets[index]);
             RECT rc = w->m_screenRect;
             OffsetRect(&rc, (int)w->m_018, (int)w->m_01C);
-            if (PtInRect(&rc, pt) ||
-                static_cast<TWN_WINDOW_BASE *>(this->widgets[index])->m_058)
+            if (PtInRect(&rc, pt) || static_cast<TWN_WINDOW_BASE *>(this->widgets[index])->m_058)
                 break;
         }
         if (index >= this->count)

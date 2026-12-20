@@ -9,7 +9,6 @@
 static WIDGET_OBJECT * g_widget = 0;
 static float g_height = 0.0f;
 
-
 __declspec(dllexport) Entity * CreateEntity(char * name)
 {
     (void)name;
@@ -185,8 +184,7 @@ dword WS_BUTTON::Realize(dword delta)
 
     long step = (m_10A4 > 3000) ? 10 : 1;
 
-    (VAPI_EVENT_OF(m_10F0))(m_10F0, 0x38D, m_10E8, m_id, "ll",
-                           step * m_10BC, (dword)m_10F0);
+    (VAPI_EVENT_OF(m_10F0))(m_10F0, 0x38D, m_10E8, m_id, "ll", step * m_10BC, (dword)m_10F0);
 
     return 0;
 }
@@ -273,8 +271,7 @@ dword WS_BUTTON::f5(dword msg, dword a, dword b)
         dword inside = m_rect.IsInside(pt.x, pt.y);
 
         if (inside && m_10F0)
-            (VAPI_EVENT_OF(m_10F0))(m_10F0, 0x38D, m_10E8, m_id, "ll",
-                                   m_10BC, (dword)m_10F0);
+            (VAPI_EVENT_OF(m_10F0))(m_10F0, 0x38D, m_10E8, m_id, "ll", m_10BC, (dword)m_10F0);
 
         m_10BC = 0;
         m_108C = inside ? 1 : 0;
@@ -375,8 +372,7 @@ dword WS_BUTTON::ProcessMessage(MESSAGE * message)
         memset(text, 0, sizeof(text));
         memcpy(text, cursor.text, len);
 
-        (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_bg, m_id, "s",
-                              strlen(text) + 1, text);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_bg, m_id, "s", strlen(text) + 1, text);
 
         m_10A8 |= 4;
         break;

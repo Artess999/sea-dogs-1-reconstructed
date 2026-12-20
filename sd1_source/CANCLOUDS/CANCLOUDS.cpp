@@ -69,8 +69,7 @@ dword CANCLOUDS::f4(dword a, dword b)
         {
             long frame = (long)((1.0f - p->ratio) * 15.0f);
 
-            m_renderer->v11(p->x + m_8C, p->y + m_90, p->z + m_94,
-                            p->scale, g_texture, 1.0f, 4, 4, frame);
+            m_renderer->v11(p->x + m_8C, p->y + m_90, p->z + m_94, p->scale, g_texture, 1.0f, 4, 4, frame);
         }
     }
 
@@ -141,8 +140,10 @@ dword CANCLOUDS::Realize(dword delta)
                 p->y = 0.0f;
                 p->z = 0.0f;
 
-                float speed = (float)fabs((float)rand() * s_rand_scale /
-                    (float)sqrt(m_98 * m_98 + m_9C * m_9C + m_A0 * m_A0)) * 4.5f + 4.0f;
+                float speed =
+                    (float)fabs((float)rand() * s_rand_scale / (float)sqrt(m_98 * m_98 + m_9C * m_9C + m_A0 * m_A0)) *
+                        4.5f +
+                    4.0f;
 
                 p->vx = ((float)(rand() + rand() - 0x7FFE) * s_rand_scale * 0.5f + 0.1f) * m_98 * speed;
                 p->vy = ((float)(rand() + rand() - 0x7FFE) * s_rand_scale * 0.5f + 0.1f) * m_9C * speed;

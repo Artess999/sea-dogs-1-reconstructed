@@ -25,8 +25,7 @@ CBOARDING_IDF::~CBOARDING_IDF()
 
 BOOL CBOARDING_IDF::Open(const char * filename)
 {
-    m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, NULL,
-                          OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (m_hFile == INVALID_HANDLE_VALUE)
         return 0;
     if (!ReadHeader())
@@ -191,8 +190,7 @@ int CBOARDING_IDF::FindName(const char * name)
 // CBOARDING_HOOK
 // ---------------------------------------------------------------------------
 
-CBOARDING_HOOK::CBOARDING_HOOK(BRD_ENTITY * entity, VAPI * api,
-                               BRD_SERVICE * service)
+CBOARDING_HOOK::CBOARDING_HOOK(BRD_ENTITY * entity, VAPI * api, BRD_SERVICE * service)
 {
     m_entity = entity;
     m_api = api;
@@ -230,8 +228,7 @@ void CBOARDING_HOOK::ToggleSwords(int side)
     {
         dword a = 0;
         dword b = 0;
-        BRD_ATTACH_ITEM * item = (BRD_ATTACH_ITEM *)m_service->s21(
-            &a, &b, (dword)m_entity->m_10, i);
+        BRD_ATTACH_ITEM * item = (BRD_ATTACH_ITEM *)m_service->s21(&a, &b, (dword)m_entity->m_10, i);
         if (item)
         {
             dword tag = item->tag;
@@ -306,8 +303,7 @@ void CBOARDING_CAMERA::UpdateOrbit()
     BRD_ORBIT * t = m_target;
     t->x = -(float)sin(t->angle2) * (float)cos(t->angle1) * m_sens;
     t->y = (float)sin(t->angle1) * m_sens + 0.2f;
-    t->z = (float)cos(t->angle2) * (float)cos(t->angle1) * m_sens *
-           -0.800000012f;
+    t->z = (float)cos(t->angle2) * (float)cos(t->angle1) * m_sens * -0.800000012f;
 }
 
 void CBOARDING_CAMERA::Update(float delta)

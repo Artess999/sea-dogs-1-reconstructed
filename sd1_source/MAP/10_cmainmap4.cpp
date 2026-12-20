@@ -8,13 +8,13 @@
 
 struct MAP_EVENT_MESSAGE
 {
-    int   pad_00;   // +0x00
-    int   id;       // +0x04
-    int   pad_08;   // +0x08
-    int   pad_0C;   // +0x0C
-    int   value;    // +0x10
-    int   pad_14;   // +0x14
-    char  text[1];  // +0x18
+    int pad_00;   // +0x00
+    int id;       // +0x04
+    int pad_08;   // +0x08
+    int pad_0C;   // +0x0C
+    int value;    // +0x10
+    int pad_14;   // +0x14
+    char text[1]; // +0x18
 };
 
 void CMainMap::OpenIsland(char * newIslandName, BOOL setShip)
@@ -48,12 +48,17 @@ void CMainMap::OpenIsland(char * newIslandName, BOOL setShip)
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aVoidCmainmapOp); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aVoidCmainmapOp);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aVoidCmainmapOp);
+        if (g_log)
+            g_log->v01(aVoidCmainmapOp);
         throw;
     }
 }
@@ -82,12 +87,17 @@ void CMainMap::OpenIsland(long i, long cell)
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aVoidCmainmapOp_0); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aVoidCmainmapOp_0);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aVoidCmainmapOp_0);
+        if (g_log)
+            g_log->v01(aVoidCmainmapOp_0);
         throw;
     }
 }
@@ -167,12 +177,17 @@ BOOL CMainMap::ProcessMessage(LPBYTE data)
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aBoolCmainmapPr); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aBoolCmainmapPr);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aBoolCmainmapPr);
+        if (g_log)
+            g_log->v01(aBoolCmainmapPr);
         throw;
     }
 }
@@ -213,8 +228,7 @@ BOOL CMainMap::ProcessMessage(DWORD msg, DWORD wParam, DWORD lParam)
                     for (int vi = 0; vi < m_visibleIslandCount; ++vi)
                     {
                         int islandIndex = m_visibleIslands[vi];
-                        if (m_islands[islandIndex].mapCell == cell &&
-                            m_islands[islandIndex].active != 0)
+                        if (m_islands[islandIndex].mapCell == cell && m_islands[islandIndex].active != 0)
                         {
                             Sail2Island(vi);
                             notFound = false;
@@ -238,13 +252,17 @@ BOOL CMainMap::ProcessMessage(DWORD msg, DWORD wParam, DWORD lParam)
                 {
                     CControl * w;
                     w = static_cast<CControl *>(m_buttons[4].widget);
-                    w->m_24 = 1; w->Update();
+                    w->m_24 = 1;
+                    w->Update();
                     w = static_cast<CControl *>(m_buttons[5].widget);
-                    w->m_24 = 1; w->Update();
+                    w->m_24 = 1;
+                    w->Update();
                     w = static_cast<CControl *>(m_buttons[11].widget);
-                    w->m_24 = 1; w->Update();
+                    w->m_24 = 1;
+                    w->Update();
                     w = static_cast<CControl *>(m_buttons[8].widget);
-                    w->m_24 = 1; w->Update();
+                    w->m_24 = 1;
+                    w->Update();
                 }
             }
             else if (wParam == 0x1B)
@@ -263,11 +281,14 @@ BOOL CMainMap::ProcessMessage(DWORD msg, DWORD wParam, DWORD lParam)
                     }
                     CControl * w;
                     w = static_cast<CControl *>(m_buttons[6].widget);
-                    w->m_24 = 1; w->Update();
+                    w->m_24 = 1;
+                    w->Update();
                     w = static_cast<CControl *>(m_buttons[12].widget);
-                    w->m_24 = 1; w->Update();
+                    w->m_24 = 1;
+                    w->Update();
                     w = static_cast<CControl *>(m_buttons[7].widget);
-                    w->m_24 = 1; w->Update();
+                    w->m_24 = 1;
+                    w->Update();
                 }
             }
         }
@@ -275,12 +296,17 @@ BOOL CMainMap::ProcessMessage(DWORD msg, DWORD wParam, DWORD lParam)
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aBoolCmainmapPr_0); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aBoolCmainmapPr_0);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aBoolCmainmapPr_0);
+        if (g_log)
+            g_log->v01(aBoolCmainmapPr_0);
         throw;
     }
     return 1;
@@ -299,8 +325,7 @@ void CMainMap::DrawIslands()
             MapBlitScaled(m_008, m_004, &edit->m_rect, 0, 0, 0);
             int outWidth = 0;
             int outHeight = 0;
-            g_font->MeasureText(edit->m_fontName, edit->m_fontSize, 1, aWicked,
-                                &outWidth, &outHeight);
+            g_font->MeasureText(edit->m_fontName, edit->m_fontSize, 1, aWicked, &outWidth, &outHeight);
             int line = 0;
             int start = m_scroll->m_scrollPos;
             int end = start + m_scroll->m_pageSize;
@@ -320,9 +345,8 @@ void CMainMap::DrawIslands()
                     hl.bottom = y + outHeight;
                     MapBlitRect(m_008, g_207CC, &hl, 0);
                 }
-                MapDrawText(g_font, edit->m_fontName, edit->m_fontSize, m_008,
-                            x, y, 0, 1, (COLORREF)edit->m_color, aS_6,
-                            m_islands[islandIndex].unk_048);
+                MapDrawText(g_font, edit->m_fontName, edit->m_fontSize, m_008, x, y, 0, 1, (COLORREF)edit->m_color,
+                            aS_6, m_islands[islandIndex].unk_048);
                 ++line;
             }
             m_038 = 1;
@@ -330,12 +354,17 @@ void CMainMap::DrawIslands()
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aVoidCmainmapDr); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aVoidCmainmapDr);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aVoidCmainmapDr);
+        if (g_log)
+            g_log->v01(aVoidCmainmapDr);
         throw;
     }
 }
@@ -351,8 +380,7 @@ void CMainMap::DrawAnchors()
             MapBlitScaled(m_008, m_004, &edit->m_rect, 0, 0, 0);
             int outWidth = 0;
             int outHeight = 0;
-            g_font->MeasureText(edit->m_fontName, edit->m_fontSize, 1, aWicked_0,
-                                &outWidth, &outHeight);
+            g_font->MeasureText(edit->m_fontName, edit->m_fontSize, 1, aWicked_0, &outWidth, &outHeight);
             int line = 0;
             for (int i = 0; i < m_anchorCount; ++i)
             {
@@ -367,9 +395,8 @@ void CMainMap::DrawAnchors()
                     hl.bottom = y + outHeight;
                     MapBlitRect(m_008, g_207CC, &hl, 0);
                 }
-                MapDrawText(g_font, edit->m_fontName, edit->m_fontSize, m_008,
-                            x, y, 0, 1, (COLORREF)edit->m_color, aS_7,
-                            m_anchors[i].pos);
+                MapDrawText(g_font, edit->m_fontName, edit->m_fontSize, m_008, x, y, 0, 1, (COLORREF)edit->m_color,
+                            aS_7, m_anchors[i].pos);
                 ++line;
             }
             m_038 = 1;
@@ -377,12 +404,17 @@ void CMainMap::DrawAnchors()
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aVoidCmainmapDr_0); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aVoidCmainmapDr_0);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aVoidCmainmapDr_0);
+        if (g_log)
+            g_log->v01(aVoidCmainmapDr_0);
         throw;
     }
 }
@@ -410,18 +442,22 @@ void CMainMap::DrawIslandsFlags()
             OffsetRect(&r, (int)m_167BCC, (int)m_167BD0);
             int dx = (int)((float)flagX - m_167BD4 + m_167BCC);
             int dy = (int)((float)flagY - m_167BD8 + m_167BD0);
-            MapBlitClipped(m_008, g_flagTextures[flagIndex + nation * 10],
-                           &r, dx, dy, 1);
+            MapBlitClipped(m_008, g_flagTextures[flagIndex + nation * 10], &r, dx, dy, 1);
         }
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aVoidCmainmapDr_1); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aVoidCmainmapDr_1);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aVoidCmainmapDr_1);
+        if (g_log)
+            g_log->v01(aVoidCmainmapDr_1);
         throw;
     }
 }

@@ -18,8 +18,7 @@ dword CAM_TWN_BASE::Init(void * api)
     return 1;
 }
 
-dword CAM_TWN_BASE::Set6(float v0, float v1, float v2, float v3, float v4,
-                         float v5)
+dword CAM_TWN_BASE::Set6(float v0, float v1, float v2, float v3, float v4, float v5)
 {
     m_value[0] = v0;
     m_value[1] = v1;

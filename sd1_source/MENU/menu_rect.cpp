@@ -5,8 +5,7 @@
 // 0x10005FA0: read the source surface rectangle and fill a rectangle from four
 // integer arguments, truncating through floating point.  The second register
 // argument is unused by the body.
-int __fastcall sub_10005FA0(int surface, int type, int x1, int y1,
-                            int x2, int y2, RECT * out)
+int __fastcall sub_10005FA0(int surface, int type, int x1, int y1, int x2, int y2, RECT * out)
 {
     RECT rc;
     int result;

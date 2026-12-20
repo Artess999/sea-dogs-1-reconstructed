@@ -78,8 +78,7 @@ dword CControl::OffsetRect(int dx, int dy)
 // ---------------------------------------------------------------------------
 // CButton
 // ---------------------------------------------------------------------------
-int CButton::Setup(dword id, RECT * rect, dword a4, dword a5,
-                   dword callback, dword user)
+int CButton::Setup(dword id, RECT * rect, dword a4, dword a5, dword callback, dword user)
 {
     m_1C = (int)id;
     m_rect = *rect;
@@ -232,8 +231,8 @@ dword CButton::ProcessMessage(int * point, dword msg, dword wParam, dword lParam
 // ---------------------------------------------------------------------------
 // CEdit (multi-line editable text panel)
 // ---------------------------------------------------------------------------
-int CEdit::Setup(dword a2, RECT * rect, const char * fontName, int fontSize,
-                 dword surface, void * callback, void * user)
+int CEdit::Setup(dword a2, RECT * rect, const char * fontName, int fontSize, dword surface, void * callback,
+                 void * user)
 {
     m_17C = a2;
     m_28 = 0x10;
@@ -254,8 +253,7 @@ int CEdit::Setup(dword a2, RECT * rect, const char * fontName, int fontSize,
 
     strcpy(m_fontName, fontName);
     m_mode = 0;
-    g_font->MeasureText(m_fontName, m_fontSize, 1, aAbcd,
-                        0, &m_measuredHeight);
+    g_font->MeasureText(m_fontName, m_fontSize, 1, aAbcd, 0, &m_measuredHeight);
     m_lineHeight = m_measuredHeight;
     if (m_lineHeight <= 0)
         m_lineHeight = m_fontSize;
@@ -327,11 +325,8 @@ int CEdit::Layout(int, const char * text, int)
                     unsigned char v16 = (unsigned char)*(v14 - 1);
                     if (!v16)
                         break;
-                    if ((v16 < 0x41 || v16 > 0x5A) &&
-                        (v16 < 0x61 || v16 > 0x7A) &&
-                        (v16 < 0x30 || v16 > 0x39) &&
-                        (v16 < 0xC0 || v16 > 0xDF) &&
-                        (v16 < 0xE0))
+                    if ((v16 < 0x41 || v16 > 0x5A) && (v16 < 0x61 || v16 > 0x7A) && (v16 < 0x30 || v16 > 0x39) &&
+                        (v16 < 0xC0 || v16 > 0xDF) && (v16 < 0xE0))
                     {
                         char * v17 = strchr(sz_1001f908, (unsigned char)*(v14 - 1));
                         v13 = v22;
@@ -364,8 +359,7 @@ int CEdit::Layout(int, const char * text, int)
                     v10 -= glyphs[(unsigned char)*v4].cx;
                     --v11;
                     --v4;
-                }
-                while (v11);
+                } while (v11);
             }
         }
         if (*v4 == ' ')
@@ -374,8 +368,7 @@ int CEdit::Layout(int, const char * text, int)
             do
             {
                 v18 = *++v4;
-            }
-            while (v18 == ' ');
+            } while (v18 == ' ');
         }
         if (v11)
         {
@@ -467,12 +460,10 @@ void CEdit::Update()
             do
             {
                 int start = (int)(m_lines[line].start - m_lines[0].start);
-                if (cursor >= start - 1 &&
-                    cursor <= start + m_lines[line].count)
+                if (cursor >= start - 1 && cursor <= start + m_lines[line].count)
                     break;
                 ++line;
-            }
-            while (line < lineCount);
+            } while (line < lineCount);
         }
 
         m_activeLine = (m_50 != 0) ? line : 0;

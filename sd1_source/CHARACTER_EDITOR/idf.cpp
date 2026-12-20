@@ -49,8 +49,7 @@ void CHARACTER_IDF::Close()
 
 BOOL CHARACTER_IDF::Open(const char * filename)
 {
-    m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, NULL,
-                          OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (m_hFile == INVALID_HANDLE_VALUE)
         return 0;
     if (!m_hFile)
@@ -155,8 +154,7 @@ int CHARACTER_IDF::FindRecord(const char * fieldName, const char * fieldValue)
         IDF_FIELD * field = m_fields;
         for (dword i = 0; i < m_fieldCount; ++i, ++field)
         {
-            if (_strcmpi(fieldName, field->name) == 0 &&
-                _strcmpi(field->value, fieldValue) == 0)
+            if (_strcmpi(fieldName, field->name) == 0 && _strcmpi(field->value, fieldValue) == 0)
             {
                 unk_222B8 = record;
                 return (int)record;

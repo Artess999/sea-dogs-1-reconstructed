@@ -7,8 +7,7 @@ int MAN_CONTROLS::Find(int type, int code)
 {
     for (int i = 0; i < 0x60; ++i)
     {
-        if (m_entries[i].m_00 == (dword)type &&
-            (m_entries[i].m_0C == (dword)code || m_entries[i].m_10 == (dword)code))
+        if (m_entries[i].m_00 == (dword)type && (m_entries[i].m_0C == (dword)code || m_entries[i].m_10 == (dword)code))
             return i;
     }
     return -1;
@@ -44,8 +43,7 @@ MAN_IDF::~MAN_IDF()
 
 BOOL MAN_IDF::Open(const char * filename)
 {
-    m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, NULL,
-                          OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (m_hFile == INVALID_HANDLE_VALUE)
         return 0;
     if (!m_hFile)

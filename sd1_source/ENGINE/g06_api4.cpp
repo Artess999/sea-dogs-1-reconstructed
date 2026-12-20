@@ -46,8 +46,7 @@ void ENGINE_SOUND_API::LoadMusic(char * name, void * flag)
     g_sound.PlayMusic((const char *)name, (char)(flag != 0));
 }
 
-void ENGINE_SOUND_API::SetSoundParams(dword a, dword b, dword c,
-                                      dword d, dword e, dword f)
+void ENGINE_SOUND_API::SetSoundParams(dword a, dword b, dword c, dword d, dword e, dword f)
 {
     if (!g_server.m_api.m_49A50)
         return;

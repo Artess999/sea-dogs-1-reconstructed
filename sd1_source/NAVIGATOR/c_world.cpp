@@ -49,7 +49,7 @@ int NAVIGATOR_WORLD::LoadShips()
     memset(m_ships, 0, sizeof(m_ships));
     while (1)
     {
-        GAME_SHIP_RECORD *r = &m_ships[m_shipCount];
+        GAME_SHIP_RECORD * r = &m_ships[m_shipCount];
         if (!m_idf.GetField(m_shipCount, aClass))
             break;
         sscanf(GetField(m_shipCount, aClass_0), aD_3, &r->shipClass);
@@ -64,15 +64,13 @@ int NAVIGATOR_WORLD::LoadShips()
         sscanf(GetField(m_shipCount, aHitpoint), aD_9, &r->hitPoint);
         sscanf(GetField(m_shipCount, aDraft), aDD_0, &r->draft[0], &r->draft[1]);
         sscanf(GetField(m_shipCount, aDamagemin), aD_10, &r->damageMin);
-        sscanf(GetField(m_shipCount, aCannonback), aDDD,
-               &r->cannonBack[0], &r->cannonBack[1], &r->cannonBack[2]);
+        sscanf(GetField(m_shipCount, aCannonback), aDDD, &r->cannonBack[0], &r->cannonBack[1], &r->cannonBack[2]);
         sscanf(GetField(m_shipCount, aCannonforward), aD_11, &r->cannonForward);
         sscanf(GetField(m_shipCount, aCannonstotal), aD_12, &r->cannonsTotal);
         sscanf(GetField(m_shipCount, aBuyprice), aD_13, &r->buyPrice);
         sscanf(GetField(m_shipCount, aSellprice), aD_14, &r->sellPrice);
         sscanf(GetField(m_shipCount, aWeaponType), aD_15, &r->weaponType);
-        sscanf(GetField(m_shipCount, aDeckcannons), aDDD_0,
-               &r->deckCannons[0], &r->deckCannons[1], &r->deckCannons[2]);
+        sscanf(GetField(m_shipCount, aDeckcannons), aDDD_0, &r->deckCannons[0], &r->deckCannons[1], &r->deckCannons[2]);
         SetString(r->filename, m_idf.GetField(m_shipCount, aFilename));
         for (int i = 0; i < 3; ++i)
         {
@@ -94,7 +92,7 @@ int NAVIGATOR_WORLD::LoadCannons()
     m_cannonCount = 0;
     while (1)
     {
-        GAME_CANNON_RECORD *r = &m_cannons[m_cannonCount];
+        GAME_CANNON_RECORD * r = &m_cannons[m_cannonCount];
         const char * name = m_idf.GetField(m_cannonCount, aName_0);
         if (!name)
             break;
@@ -105,9 +103,8 @@ int NAVIGATOR_WORLD::LoadCannons()
         sscanf(GetField(m_cannonCount, aReloadtime), aD_17, &r->reloadTime);
         sscanf(GetField(m_cannonCount, aWeight), aD_18, &r->weight);
         sscanf(GetField(m_cannonCount, aPrice), aD_19, &r->price);
-        sscanf(GetField(m_cannonCount, aParams), aDDDDD,
-               &r->params[0], &r->params[1], &r->params[2],
-               &r->params[3], &r->params[4]);
+        sscanf(GetField(m_cannonCount, aParams), aDDDDD, &r->params[0], &r->params[1], &r->params[2], &r->params[3],
+               &r->params[4]);
         SetString(r->filename, m_idf.GetField(m_cannonCount, aFilename_1));
         ++m_cannonCount;
     }
@@ -122,7 +119,7 @@ int NAVIGATOR_WORLD::LoadNations()
     m_nationCount = 0;
     while (1)
     {
-        GAME_NATION_RECORD *r = &m_nations[m_nationCount];
+        GAME_NATION_RECORD * r = &m_nations[m_nationCount];
         const char * v = m_idf.GetField(m_nationCount, aName_1);
         if (!v || !strlen(v))
             break;
@@ -143,7 +140,7 @@ int NAVIGATOR_WORLD::LoadOfficers()
     m_officerCount = 0;
     while (1)
     {
-        GAME_OFFICER_RECORD *r = &m_officers[m_officerCount];
+        GAME_OFFICER_RECORD * r = &m_officers[m_officerCount];
         memset(r, 0, sizeof(*r));
         const char * v = m_idf.GetField(m_officerCount, aName_2);
         if (!v)
@@ -233,8 +230,7 @@ int NAVIGATOR_WORLD::LoadIslands()
         SetString(island->name, name);
         SetString(island->className, GetField(index, aClass_2));
         sscanf(GetField(index, aMapCell), aD_27, &island->mapCell);
-        sscanf(GetField(index, aType_0), aDDD_1,
-               &island->type[0], &island->type[1], &island->type[2]);
+        sscanf(GetField(index, aType_0), aDDD_1, &island->type[0], &island->type[1], &island->type[2]);
         SetString(island->tradeName, GetField(index, aTradeName));
         SetString(island->town, GetField(index, aTown));
         sscanf(GetField(index, aNation), aD_28, &island->nation);

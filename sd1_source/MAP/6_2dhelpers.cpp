@@ -111,8 +111,7 @@ char * __fastcall MapSplitToken(const char * s, char * out, const char * delim)
             if (*s == d)
                 break;
             *dst++ = *s++;
-        }
-        while (remaining-- != 0);
+        } while (remaining-- != 0);
     }
     *dst = 0;
     const char * result = s + 1;
@@ -132,8 +131,7 @@ void __fastcall MapReadFile(const char * name, void * buf, size_t size)
     }
 }
 
-int __fastcall MapLoadImageVariant(const char * name, const char * suffix,
-                                   const char * prefix)
+int __fastcall MapLoadImageVariant(const char * name, const char * suffix, const char * prefix)
 {
     char base[256];
     char buffer[256];
@@ -153,8 +151,7 @@ int __fastcall MapLoadImageVariant(const char * name, const char * suffix,
                     break;
                 *dst++ = c;
                 ++src;
-            }
-            while (remaining--);
+            } while (remaining--);
         }
         *dst = 0;
     }
@@ -243,14 +240,12 @@ void __fastcall MapClipScreenRects(RECT * src, RECT * dst)
     if (width + dstLeft > screenWidth)
     {
         dst->right = screenWidth;
-        src->right = (int)((float)srcRight -
-                           (float)(dstLeft + width - screenWidth) * scaleX);
+        src->right = (int)((float)srcRight - (float)(dstLeft + width - screenWidth) * scaleX);
     }
     if (height + dstTop > screenHeight)
     {
         dst->bottom = screenHeight;
-        src->bottom = (int)((float)srcBottom -
-                            (float)(dstTop + height - screenHeight) * scaleY);
+        src->bottom = (int)((float)srcBottom - (float)(dstTop + height - screenHeight) * scaleY);
     }
 }
 
@@ -288,14 +283,12 @@ void __fastcall MapClipRects(RECT * src, RECT * dst, RECT * bounds)
     if (dstLeft + width > boundsRight)
     {
         dst->right = boundsRight;
-        src->right = (int)((float)srcRight -
-                           (float)(dstLeft + width - boundsRight) * scaleX);
+        src->right = (int)((float)srcRight - (float)(dstLeft + width - boundsRight) * scaleX);
     }
     if (dstTop + height > boundsBottom)
     {
         dst->bottom = boundsBottom;
-        src->bottom = (int)((float)srcBottom -
-                            (float)(dstTop + height - boundsBottom) * scaleY);
+        src->bottom = (int)((float)srcBottom - (float)(dstTop + height - boundsBottom) * scaleY);
     }
 }
 
@@ -340,8 +333,7 @@ void __fastcall MapBlitImageRaw(int surface, int image, int x, int y, int flag)
     }
 }
 
-void __fastcall MapBlitClipped(int surface, int image, RECT * bounds,
-                               int dx, int dy, int flag)
+void __fastcall MapBlitClipped(int surface, int image, RECT * bounds, int dx, int dy, int flag)
 {
     if (surface >= -2 && image >= 0)
     {
@@ -366,8 +358,7 @@ void __fastcall MapBlitRect(int surface, int image, RECT * rect, int flag)
     }
 }
 
-void __fastcall MapBlitRectAt(int surface, int image, RECT * rect,
-                              int dx, int dy, int flag)
+void __fastcall MapBlitRectAt(int surface, int image, RECT * rect, int dx, int dy, int flag)
 {
     if (surface >= -2 && image >= 0)
     {
@@ -382,8 +373,7 @@ void __fastcall MapBlitRectAt(int surface, int image, RECT * rect,
     }
 }
 
-void __fastcall MapBlitScaled(int surface, int image, RECT * rect,
-                              int, int, int flag)
+void __fastcall MapBlitScaled(int surface, int image, RECT * rect, int, int, int flag)
 {
     if (surface >= -2 && image >= 0)
     {
@@ -396,8 +386,7 @@ void __fastcall MapBlitScaled(int surface, int image, RECT * rect,
     }
 }
 
-void __fastcall MapBlitRects(int surface, int image, RECT * dst,
-                             RECT * src, int flag)
+void __fastcall MapBlitRects(int surface, int image, RECT * dst, RECT * src, int flag)
 {
     if (surface >= -2 && image >= 0)
     {

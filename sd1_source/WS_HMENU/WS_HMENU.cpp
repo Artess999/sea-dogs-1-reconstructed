@@ -283,8 +283,7 @@ dword WS_HMENU::ProcessMessage(MESSAGE * message)
         memset(text, 0, sizeof(text));
         memcpy(text, cursor.text, len);
 
-        (VAPI_EVENT_OF(m_api))(m_api, 0x388, (dword)m_bg, m_id, "s",
-                              strlen(text) + 1, text);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x388, (dword)m_bg, m_id, "s", strlen(text) + 1, text);
 
         m_flags |= 4;
         Layout();
@@ -323,10 +322,8 @@ dword WS_HMENU::f5(dword msg, dword wparam, dword lparam)
                 break;
             }
 
-            if ((float)point.x >= m_rows[index].x &&
-                (float)point.x <= m_rows[index].x + m_rows[index].width &&
-                (float)point.y >= m_top &&
-                (float)point.y <= m_top + m_height)
+            if ((float)point.x >= m_rows[index].x && (float)point.x <= m_rows[index].x + m_rows[index].width &&
+                (float)point.y >= m_top && (float)point.y <= m_top + m_height)
                 break;
 
             ++index;
@@ -354,10 +351,8 @@ dword WS_HMENU::f5(dword msg, dword wparam, dword lparam)
                 break;
             }
 
-            if ((float)point.x >= m_rows[index].x &&
-                (float)point.x <= m_rows[index].x + m_rows[index].width &&
-                (float)point.y >= m_top &&
-                (float)point.y <= m_top + m_height)
+            if ((float)point.x >= m_rows[index].x && (float)point.x <= m_rows[index].x + m_rows[index].width &&
+                (float)point.y >= m_top && (float)point.y <= m_top + m_height)
                 break;
 
             ++index;
@@ -388,8 +383,7 @@ dword WS_HMENU::f5(dword msg, dword wparam, dword lparam)
                 continue;
 
             if (index >= 0 && index == m_current && m_handle)
-                (VAPI_EVENT_OF(m_handle))(m_handle, 0x38D, m_target, m_id, "l",
-                                         index);
+                (VAPI_EVENT_OF(m_handle))(m_handle, 0x38D, m_target, m_id, "l", index);
             break;
         }
 
@@ -402,4 +396,3 @@ dword WS_HMENU::f5(dword msg, dword wparam, dword lparam)
 
     return 0;
 }
-

@@ -16,12 +16,12 @@
 // the shade colour and 0xFF000000, then the two texture coordinates.
 struct SHADOW_FACE
 {
-    float x, y, z;     // +0x00 .. +0x0B
-    float u;           // +0x0C
-    dword color;       // +0x10
-    dword back;        // +0x14
-    float tw;          // +0x18
-    float th;          // +0x1C
+    float x, y, z; // +0x00 .. +0x0B
+    float u;       // +0x0C
+    dword color;   // +0x10
+    dword back;    // +0x14
+    float tw;      // +0x18
+    float th;      // +0x1C
 };
 
 // The descriptor SERVICE slot 0x74 returns: the 0..255 shade ramp is at +0x04.
@@ -35,21 +35,24 @@ struct SHADOW_PALETTE
 // reads off the matrix are typed.
 struct SHADOW_NODE
 {
-    char  pad0[0x140];
-    float x, y, z;     // +0x140 .. +0x14B
+    char pad0[0x140];
+    float x, y, z; // +0x140 .. +0x14B
 };
 
 // The view VAPI slot 0x75 returns: the camera translation at +0x18.
 struct SHADOW_VIEW
 {
-    char  pad0[0x18];
-    float x, y, z;     // +0x18 .. +0x23
+    char pad0[0x18];
+    float x, y, z; // +0x18 .. +0x23
 };
 
 class SHADOW : public Entity
 {
-public:
-    SHADOW() { m_target = -1; }
+  public:
+    SHADOW()
+    {
+        m_target = -1;
+    }
 
     virtual dword Init(void * api);
     virtual dword Realize(dword delta);
@@ -59,7 +62,7 @@ public:
     dword m_04;                // +0x004
     dword m_08;                // +0x008
     dword m_flags;             // +0x00C
-    char  m_pad10[0x74];       // +0x010 .. +0x083
+    char m_pad10[0x74];        // +0x010 .. +0x083
     dword m_target;            // +0x084 target id, -1 when unset
     VAPI * m_api;              // +0x088
     SERVICE * m_service;       // +0x08C

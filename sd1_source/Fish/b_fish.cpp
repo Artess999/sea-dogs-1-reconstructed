@@ -66,15 +66,12 @@ dword FISH::Realize(dword delta)
     if (m_94 != 0)
     {
         m_94--;
-        if (m_94 == 0 && (rand() & 7) == 0 &&
-            (long)m_api->v42("island", 0) < 0)
+        if (m_94 == 0 && (rand() & 7) == 0 && (long)m_api->v42("island", 0) < 0)
         {
-            COORDINATOR_VIEW * coord = (COORDINATOR_VIEW *)m_api->v40(
-                m_api->v42("coordinator", 0));
+            COORDINATOR_VIEW * coord = (COORDINATOR_VIEW *)m_api->v40(m_api->v42("coordinator", 0));
             if (coord)
             {
-                if (coord->GetFloat(7) <= 0.00006f &&
-                    coord->GetFloat(8) <= 800.0f)
+                if (coord->GetFloat(7) <= 0.00006f && coord->GetFloat(8) <= 800.0f)
                 {
                     m_sea = (SEA_HEIGHT_API *)m_api->v40(m_api->v42("sea", 0));
                     if (m_sea)

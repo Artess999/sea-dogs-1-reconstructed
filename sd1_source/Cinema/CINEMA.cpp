@@ -349,8 +349,7 @@ dword CINEMA::Realize(dword delta)
                 return 1;
             }
         }
-        if (m_frames[m_currentFrame]->m_done ||
-            (m_1D4 && g_1000D044 < 0))
+        if (m_frames[m_currentFrame]->m_done || (m_1D4 && g_1000D044 < 0))
         {
             StartEffect(1);
         }
@@ -527,7 +526,7 @@ void CINEMA::Dispatch(dword a2, const void * a3)
 
     case 9:
     {
-        const CINEMA_INT_PAYLOAD *mode = (const CINEMA_INT_PAYLOAD *)a3;
+        const CINEMA_INT_PAYLOAD * mode = (const CINEMA_INT_PAYLOAD *)a3;
         switch (mode->value)
         {
         case 0:
@@ -1002,11 +1001,9 @@ dword CINEMA_FRAME::CreateEvent(CINEMA_RECORD rec, void * data)
     case 10:
     {
         dword id = m_api->v35(g_fireplace_138, 10, 0);
-        m_api->v46(0x0E, id, 0, g_ffffff_144,
-                   (double)p->unk_00, (double)p->unk_04, (double)p->unk_08,
+        m_api->v46(0x0E, id, 0, g_ffffff_144, (double)p->unk_00, (double)p->unk_04, (double)p->unk_08,
                    (double)p->unk_0C, (double)p->unk_10, (double)p->unk_14);
-        m_api->v46(0x0D, id, 0, g_ffl_14c,
-                   (double)p->unk_18, (double)p->unk_1C, 1000 * (int)p->unk_20);
+        m_api->v46(0x0D, id, 0, g_ffl_14c, (double)p->unk_18, (double)p->unk_1C, 1000 * (int)p->unk_20);
         CINEMA_MODEL_OBJ * obj = (CINEMA_MODEL_OBJ *)m_api->v40(id);
         if (obj)
             obj->m_18 = 0;
@@ -1079,208 +1076,184 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD rec, void * data)
             m_api->v35(g_cinema_17c, 5, 0);
         return 0;
     case 3:
-        {
-            if ((long)m_api->v42(g_coord_188, 0) < 0)
-                m_api->v35(g_coord_194, 0, 0);
-            long cinId = ((long)m_api->v42(g_cinema_1a0, 0) < 0);
-            if (cinId)
-                cinId = (long)m_api->v35(g_cinema_1ac, 5, 0);
-            if ((long)m_api->v42(g_sea_1b8, 0) < 0)
-                m_api->v35(g_sea_1bc, 30, 0);
-            if ((long)m_api->v42(g_sky_1c0, 0) < 0)
-                m_api->v35(g_sky_1c4, 4, 0);
-            m_api->v46(0x0E, (dword)cinId, 0, (char *)&g_bss_E000);
-            CINEMA_MODEL_OBJ * obj = (CINEMA_MODEL_OBJ *)m_api->v40((dword)cinId);
-            if (obj)
-                obj->f4(50, (dword)m_view);
-            return 0;
-        }
+    {
+        if ((long)m_api->v42(g_coord_188, 0) < 0)
+            m_api->v35(g_coord_194, 0, 0);
+        long cinId = ((long)m_api->v42(g_cinema_1a0, 0) < 0);
+        if (cinId)
+            cinId = (long)m_api->v35(g_cinema_1ac, 5, 0);
+        if ((long)m_api->v42(g_sea_1b8, 0) < 0)
+            m_api->v35(g_sea_1bc, 30, 0);
+        if ((long)m_api->v42(g_sky_1c0, 0) < 0)
+            m_api->v35(g_sky_1c4, 4, 0);
+        m_api->v46(0x0E, (dword)cinId, 0, (char *)&g_bss_E000);
+        CINEMA_MODEL_OBJ * obj = (CINEMA_MODEL_OBJ *)m_api->v40((dword)cinId);
+        if (obj)
+            obj->f4(50, (dword)m_view);
+        return 0;
+    }
     case 4:
-        {
-            if (rec.size != 4)
-                return 0;
-            const CINEMA_INT_PAYLOAD * p = (const CINEMA_INT_PAYLOAD *)data;
-            int v = p->value;
-            dword shaderId = m_api->v35(g_shader_1c8, 0x200, 0);
-            int sign = (v > 0) ? -1 : 1;
-            m_api->v46(0x0D, shaderId, 0, g_lll_1d0,
-                       sign, 1, 1000 * abs(v));
+    {
+        if (rec.size != 4)
             return 0;
-        }
+        const CINEMA_INT_PAYLOAD * p = (const CINEMA_INT_PAYLOAD *)data;
+        int v = p->value;
+        dword shaderId = m_api->v35(g_shader_1c8, 0x200, 0);
+        int sign = (v > 0) ? -1 : 1;
+        m_api->v46(0x0D, shaderId, 0, g_lll_1d0, sign, 1, 1000 * abs(v));
+        return 0;
+    }
     case 30:
         m_api->v35(g_bino_1d4, 0x200, 0);
         return 0;
     case 29:
-        {
-            dword shaderId = m_api->v35(g_shader_1e0, 0x200, 0);
-            const CINEMA_SPEED_PAYLOAD * p = (const CINEMA_SPEED_PAYLOAD *)data;
-            int v = p->value;
-            int sign = (v > 0) ? -1 : 1;
-            m_api->v46(0x0D, shaderId, 0, g_lll_1e8,
-                       sign, p->unk_04, 1000 * abs(v));
-            return 0;
-        }
+    {
+        dword shaderId = m_api->v35(g_shader_1e0, 0x200, 0);
+        const CINEMA_SPEED_PAYLOAD * p = (const CINEMA_SPEED_PAYLOAD *)data;
+        int v = p->value;
+        int sign = (v > 0) ? -1 : 1;
+        m_api->v46(0x0D, shaderId, 0, g_lll_1e8, sign, p->unk_04, 1000 * abs(v));
+        return 0;
+    }
     case 31:
-        {
-            dword shaderId = m_api->v35(g_shader_1ec, 0x200, 0);
-            const CINEMA_SPEED_PAYLOAD * p = (const CINEMA_SPEED_PAYLOAD *)data;
-            int v = p->value;
-            int sign = (v > 0) ? -1 : 1;
-            m_api->v46(0x0D, shaderId, 0, g_lll_1f4,
-                       sign, p->unk_04, abs(v));
-            return 0;
-        }
+    {
+        dword shaderId = m_api->v35(g_shader_1ec, 0x200, 0);
+        const CINEMA_SPEED_PAYLOAD * p = (const CINEMA_SPEED_PAYLOAD *)data;
+        int v = p->value;
+        int sign = (v > 0) ? -1 : 1;
+        m_api->v46(0x0D, shaderId, 0, g_lll_1f4, sign, p->unk_04, abs(v));
+        return 0;
+    }
     case 6:
-        {
-            CINEMA_EVENT6_PAYLOAD * p = (CINEMA_EVENT6_PAYLOAD *)data;
-            dword flagId = m_api->v35(g_flag_1f8, 10, 0);
-            CINEMA_MODEL_OBJ * flag =
-                (CINEMA_MODEL_OBJ *)m_api->v40(flagId);
-            if (!flag)
-                return 0;
-            dword w = m_api->v06(2, p->name);
-            m_api->v46(0x0D, flagId, 0, g_bw_200, 75, w & 0xFFFF);
-            m_api->v46(0x0D, flagId, 0, g_b_204, 79);
-            long coordId = (long)m_api->v42(g_coord_214, g_coord_208);
-            if (coordId >= 0)
-            {
-                CINEMA_COORD_OBJ * coord =
-                    (CINEMA_COORD_OBJ *)m_api->v40((dword)coordId);
-                if (coord)
-                    coord->s12(1, p->unk_10.d);
-            }
-            m_api->v46(0x0D, flagId, 0, g_bf_220, 76,
-                       (double)p->unk_10.f);
-            if (p->unk_14 < 0)
-            {
-                flag->x = p->position.x;
-                flag->y = p->position.y;
-                flag->z = p->position.z;
-                flag->m_134 *= 10.0f;
-            }
-            else
-            {
-                flag->m_134 *= 30.0f;
-                dword linkerId = m_api->v35(g_linker_224, 9, 0);
-                m_api->v46(0x0E, linkerId, 0, g_llfff_22c,
-                           m_modelIdA, (dword)p->unk_14,
-                           (double)p->position.x, (double)p->position.y,
-                           (double)p->position.z);
-                m_api->v81(flagId, linkerId);
-            }
+    {
+        CINEMA_EVENT6_PAYLOAD * p = (CINEMA_EVENT6_PAYLOAD *)data;
+        dword flagId = m_api->v35(g_flag_1f8, 10, 0);
+        CINEMA_MODEL_OBJ * flag = (CINEMA_MODEL_OBJ *)m_api->v40(flagId);
+        if (!flag)
             return 0;
+        dword w = m_api->v06(2, p->name);
+        m_api->v46(0x0D, flagId, 0, g_bw_200, 75, w & 0xFFFF);
+        m_api->v46(0x0D, flagId, 0, g_b_204, 79);
+        long coordId = (long)m_api->v42(g_coord_214, g_coord_208);
+        if (coordId >= 0)
+        {
+            CINEMA_COORD_OBJ * coord = (CINEMA_COORD_OBJ *)m_api->v40((dword)coordId);
+            if (coord)
+                coord->s12(1, p->unk_10.d);
         }
+        m_api->v46(0x0D, flagId, 0, g_bf_220, 76, (double)p->unk_10.f);
+        if (p->unk_14 < 0)
+        {
+            flag->x = p->position.x;
+            flag->y = p->position.y;
+            flag->z = p->position.z;
+            flag->m_134 *= 10.0f;
+        }
+        else
+        {
+            flag->m_134 *= 30.0f;
+            dword linkerId = m_api->v35(g_linker_224, 9, 0);
+            m_api->v46(0x0E, linkerId, 0, g_llfff_22c, m_modelIdA, (dword)p->unk_14, (double)p->position.x,
+                       (double)p->position.y, (double)p->position.z);
+            m_api->v81(flagId, linkerId);
+        }
+        return 0;
+    }
     case 10:
-        {
-            const CINEMA_ID_PAYLOAD * p = (const CINEMA_ID_PAYLOAD *)data;
-            CINEMA_MODEL_OBJ * obj =
-                (CINEMA_MODEL_OBJ *)m_api->v40(p->id);
-            if (!obj)
-                return 0;
-            obj->m_18 = 1;
+    {
+        const CINEMA_ID_PAYLOAD * p = (const CINEMA_ID_PAYLOAD *)data;
+        CINEMA_MODEL_OBJ * obj = (CINEMA_MODEL_OBJ *)m_api->v40(p->id);
+        if (!obj)
             return 0;
-        }
+        obj->m_18 = 1;
+        return 0;
+    }
     case 12:
-        {
-            if (m_F0 <= 19.0f && m_F0 >= 6.0f)
-                return 0;
-            dword groupId = m_api->v35(g_fakels_234, 32, 0);
-            m_api->v46(0x0E, groupId, 0, g_fmt_260,
-                       3, g_lml_25c,
-                       strlen(g_fire1_250), g_fire1_244,
-                       3.0f, 0.01f, 0.9f, 0.36f, 0.1f,
-                       m_modelTexB, 0.2f);
-            dword candleId = m_api->v35(g_firecandle_270, 32, 0);
-            m_api->v46(0x0E, candleId, 0, g_fffl_280,
-                       0.0f, 0.0f, 0.0f, m_modelTexB);
+    {
+        if (m_F0 <= 19.0f && m_F0 >= 6.0f)
             return 0;
-        }
+        dword groupId = m_api->v35(g_fakels_234, 32, 0);
+        m_api->v46(0x0E, groupId, 0, g_fmt_260, 3, g_lml_25c, strlen(g_fire1_250), g_fire1_244, 3.0f, 0.01f, 0.9f,
+                   0.36f, 0.1f, m_modelTexB, 0.2f);
+        dword candleId = m_api->v35(g_firecandle_270, 32, 0);
+        m_api->v46(0x0E, candleId, 0, g_fffl_280, 0.0f, 0.0f, 0.0f, m_modelTexB);
+        return 0;
+    }
     case 11:
-        {
-            if (m_F0 <= 19.0f && m_F0 >= 6.0f)
-                return 0;
-            dword groupId = m_api->v35(g_fakels_288, 32, 0);
-            m_api->v46(0x0E, groupId, 0, g_fmt_2b4,
-                       3, g_fkl_2b0,
-                       strlen(g_fire1_2a4), g_fire1_298,
-                       3.0f, 0.01f, 0.9f, 0.36f, 0.1f,
-                       m_modelTexA, 0.2f);
+    {
+        if (m_F0 <= 19.0f && m_F0 >= 6.0f)
             return 0;
-        }
+        dword groupId = m_api->v35(g_fakels_288, 32, 0);
+        m_api->v46(0x0E, groupId, 0, g_fmt_2b4, 3, g_fkl_2b0, strlen(g_fire1_2a4), g_fire1_298, 3.0f, 0.01f, 0.9f,
+                   0.36f, 0.1f, m_modelTexA, 0.2f);
+        return 0;
+    }
     case 27:
-        {
-            if (m_F0 <= 19.0f && m_F0 >= 6.0f)
-                return 0;
-            dword groupId = m_api->v35(g_fakels_2c4, 32, 0);
-            CINEMA_EVENT27_PAYLOAD * p = (CINEMA_EVENT27_PAYLOAD *)data;
-            dword model = p->unk_4C ? m_modelTexA : m_modelTexB;
-            m_api->v46(0x0E, groupId, 0, g_fmt_2d4,
-                       3, p->unk_00,
-                       strlen(p->unk_04), p->unk_04,
-                       (double)p->unk_34,
-                       (double)p->unk_38,
-                       (double)p->unk_3C,
-                       (double)p->unk_40,
-                       (double)p->unk_44,
-                       model,
-                       (double)p->unk_48);
+    {
+        if (m_F0 <= 19.0f && m_F0 >= 6.0f)
             return 0;
-        }
+        dword groupId = m_api->v35(g_fakels_2c4, 32, 0);
+        CINEMA_EVENT27_PAYLOAD * p = (CINEMA_EVENT27_PAYLOAD *)data;
+        dword model = p->unk_4C ? m_modelTexA : m_modelTexB;
+        m_api->v46(0x0E, groupId, 0, g_fmt_2d4, 3, p->unk_00, strlen(p->unk_04), p->unk_04, (double)p->unk_34,
+                   (double)p->unk_38, (double)p->unk_3C, (double)p->unk_40, (double)p->unk_44, model,
+                   (double)p->unk_48);
+        return 0;
+    }
     case 26:
-        {
-            if ((long)m_api->v42(g_coord_2e4, 0) < 0)
-                m_api->v35(g_coord_2f0, 0, 0);
-            long id = (long)m_api->v42(g_cinema_2fc, 0);
-            if (id < 0)
-                id = (long)m_api->v35(g_cinema_308, 5, 0);
-            m_api->v46(0x0E, (dword)id, 0, g_s_314, 0x128, (char *)data);
-            m_F0 = 0.0f;
-            return 0;
-        }
+    {
+        if ((long)m_api->v42(g_coord_2e4, 0) < 0)
+            m_api->v35(g_coord_2f0, 0, 0);
+        long id = (long)m_api->v42(g_cinema_2fc, 0);
+        if (id < 0)
+            id = (long)m_api->v35(g_cinema_308, 5, 0);
+        m_api->v46(0x0E, (dword)id, 0, g_s_314, 0x128, (char *)data);
+        m_F0 = 0.0f;
+        return 0;
+    }
     case 33:
-        {
-            long id = (long)m_api->v42(g_cinema_318, 0);
-            m_api->v46(0x0E, (dword)id, 0, g_s_324, 0x44, (char *)data);
-            return 0;
-        }
+    {
+        long id = (long)m_api->v42(g_cinema_318, 0);
+        m_api->v46(0x0E, (dword)id, 0, g_s_324, 0x44, (char *)data);
+        return 0;
+    }
     case 7:
-        {
-            if ((long)m_api->v42(g_coord_328, 0) < 0)
-                m_api->v35(g_coord_334, 0, 0);
-            long id = (long)m_api->v42(g_cinema_340, 0);
-            if (id < 0)
-                id = (long)m_api->v35(g_cinema_34c, 5, 0);
-            const CINEMA_FLOAT_PAYLOAD * p =
-                (const CINEMA_FLOAT_PAYLOAD *)data;
-            float v = p->value;
-            m_api->v46(0x0D, (dword)id, 0, g_ffl_358, (double)v, 0.0f, -1);
-            m_F0 = v;
-            return 0;
-        }
+    {
+        if ((long)m_api->v42(g_coord_328, 0) < 0)
+            m_api->v35(g_coord_334, 0, 0);
+        long id = (long)m_api->v42(g_cinema_340, 0);
+        if (id < 0)
+            id = (long)m_api->v35(g_cinema_34c, 5, 0);
+        const CINEMA_FLOAT_PAYLOAD * p = (const CINEMA_FLOAT_PAYLOAD *)data;
+        float v = p->value;
+        m_api->v46(0x0D, (dword)id, 0, g_ffl_358, (double)v, 0.0f, -1);
+        m_F0 = v;
+        return 0;
+    }
     case 32:
+    {
+        long id = (long)m_api->v42(g_cinema_35c, 0);
+        VAPI * ev = m_api->v60((dword)-1);
+        if (ev)
         {
-            long id = (long)m_api->v42(g_cinema_35c, 0);
-            VAPI * ev = m_api->v60((dword)-1);
-            if (ev)
+            CINEMA_EVENT_OBJ * obj = (CINEMA_EVENT_OBJ *)ev->v46(0xBC5, 5, 0, 0);
+            if (obj)
             {
-                CINEMA_EVENT_OBJ * obj = (CINEMA_EVENT_OBJ *)ev->v46(0xBC5, 5, 0, 0);
-                if (obj)
-                {
-                    unsigned int a = obj->m_E8;
-                    int b = obj->m_EC;
-                    float t = (float)a * 0.016666668f + b;
-                    m_F0 = t;
-                    if (id < 0)
-                        return 0;
-                    m_api->v46(0x0D, (dword)id, 0, g_f_368, (double)t);
+                unsigned int a = obj->m_E8;
+                int b = obj->m_EC;
+                float t = (float)a * 0.016666668f + b;
+                m_F0 = t;
+                if (id < 0)
                     return 0;
-                }
-            }
-            if (id < 0)
+                m_api->v46(0x0D, (dword)id, 0, g_f_368, (double)t);
                 return 0;
-            m_api->v46(0x0D, (dword)id, 0, g_f_36c, 12.0f);
-            return 0;
+            }
         }
+        if (id < 0)
+            return 0;
+        m_api->v46(0x0D, (dword)id, 0, g_f_36c, 12.0f);
+        return 0;
+    }
     case 1:
         m_E8 = ((const CINEMA_FLOAT_PAYLOAD *)data)->value;
         return 0;
@@ -1300,39 +1273,36 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD rec, void * data)
         }
         return 0;
     case 14:
-        {
-            const CINEMA_PAYLOAD_36 * p = (const CINEMA_PAYLOAD_36 *)data;
-            m_service3->v04(data, p->unk_20);
-        }
+    {
+        const CINEMA_PAYLOAD_36 * p = (const CINEMA_PAYLOAD_36 *)data;
+        m_service3->v04(data, p->unk_20);
+    }
         return 0;
     case 34:
-        {
-            dword id = m_api->v35(g_blood_370, 40, 0);
-            m_api->v46(0x1000, id, m_modelIdA, (char *)&g_bss_E004);
-            return 0;
-        }
+    {
+        dword id = m_api->v35(g_blood_370, 40, 0);
+        m_api->v46(0x1000, id, m_modelIdA, (char *)&g_bss_E004);
+        return 0;
+    }
     case 20:
-        {
-            const CINEMA_EVENT20_PAYLOAD * p =
-                (const CINEMA_EVENT20_PAYLOAD *)data;
-            dword id = m_api->v35(g_canclouds_378, 40, 0);
-            m_api->v46(0x0E, id, 0, g_ffffff_384,
-                       (double)p->unk_00, (double)p->unk_04,
-                       (double)p->unk_08, (double)p->unk_0C,
-                       (double)p->unk_10, (double)p->unk_14);
-            return 0;
-        }
+    {
+        const CINEMA_EVENT20_PAYLOAD * p = (const CINEMA_EVENT20_PAYLOAD *)data;
+        dword id = m_api->v35(g_canclouds_378, 40, 0);
+        m_api->v46(0x0E, id, 0, g_ffffff_384, (double)p->unk_00, (double)p->unk_04, (double)p->unk_08,
+                   (double)p->unk_0C, (double)p->unk_10, (double)p->unk_14);
+        return 0;
+    }
     case 25:
-        {
-            const VEC3 * src = (const VEC3 *)data;
-            srcPos.x = src->x;
-            srcPos.y = src->y;
-            srcPos.z = src->z;
-            pos = srcPos;
-            dword id = m_api->v35(g_explosion_38c, 45, 0);
-            m_api->v46(0x0E, id, 0, g_s_398, 12, (char *)&pos);
-            return 0;
-        }
+    {
+        const VEC3 * src = (const VEC3 *)data;
+        srcPos.x = src->x;
+        srcPos.y = src->y;
+        srcPos.z = src->z;
+        pos = srcPos;
+        dword id = m_api->v35(g_explosion_38c, 45, 0);
+        m_api->v46(0x0E, id, 0, g_s_398, 12, (char *)&pos);
+        return 0;
+    }
     case 28:
         m_offsetY = ((const CINEMA_FLOAT_PAYLOAD *)data)->value;
         return 0;
@@ -1353,7 +1323,6 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD rec, void * data)
     }
     return rec.type;
 }
-
 
 // 0x10003e90
 void CINEMA_FRAME::LoadModel(void * data)
@@ -1379,8 +1348,7 @@ void CINEMA_FRAME::LoadModel(void * data)
     long modelId = (long)m_api->v35(g_model_39c, 3, 0);
     if (modelId < 0)
         return;
-    CINEMA_MODEL_OBJ * model =
-        (CINEMA_MODEL_OBJ *)m_api->v40((dword)modelId);
+    CINEMA_MODEL_OBJ * model = (CINEMA_MODEL_OBJ *)m_api->v40((dword)modelId);
     if (!model)
         return;
 
@@ -1429,8 +1397,7 @@ void CINEMA_FRAME::LoadModel(void * data)
         long id = (long)m_api->v42(g_alpha_3a4, 0);
         if (id < 0)
             return;
-        CINEMA_EVENT_OBJ * alpha =
-            (CINEMA_EVENT_OBJ *)m_api->v46(0x10001, (dword)id, 0, g_l_3b4, 0);
+        CINEMA_EVENT_OBJ * alpha = (CINEMA_EVENT_OBJ *)m_api->v46(0x10001, (dword)id, 0, g_l_3b4, 0);
         alpha->a00(model->m_handle);
         alpha->a07(model->m_matrix);
     }
@@ -1439,8 +1406,7 @@ void CINEMA_FRAME::LoadModel(void * data)
         long id = (long)m_api->v42(g_alpha_3b8, 0);
         if (id < 0)
             return;
-        CINEMA_EVENT_OBJ * alpha =
-            (CINEMA_EVENT_OBJ *)m_api->v46(0x10001, (dword)id, 0, g_l_3c8, 0);
+        CINEMA_EVENT_OBJ * alpha = (CINEMA_EVENT_OBJ *)m_api->v46(0x10001, (dword)id, 0, g_l_3c8, 0);
         alpha->a00(model->m_handle);
         alpha->a07(model->m_matrix);
     }
@@ -1466,8 +1432,7 @@ void CINEMA_FRAME::UpdateModel()
     v3 = LerpAngle(k, m_tracks[idx].rotX, m_tracks[idx + 1].rotX);
     v4 = LerpAngle(k, m_tracks[idx].rotY, m_tracks[idx + 1].rotY);
 
-    CINEMA_MODEL_OBJ * obj =
-        (CINEMA_MODEL_OBJ *)m_api->v40(m_modelId);
+    CINEMA_MODEL_OBJ * obj = (CINEMA_MODEL_OBJ *)m_api->v40(m_modelId);
     if (!obj)
         return;
 
@@ -1595,8 +1560,7 @@ dword CINEMA_FRAME::Realize(dword delta)
 
     if (m_flicker)
     {
-        CINEMA_MODEL_OBJ * obj =
-            (CINEMA_MODEL_OBJ *)m_api->v40(m_modelIdA);
+        CINEMA_MODEL_OBJ * obj = (CINEMA_MODEL_OBJ *)m_api->v40(m_modelIdA);
         obj->m_E4 = 100.0f;
     }
     return result;

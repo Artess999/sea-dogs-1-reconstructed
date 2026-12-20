@@ -15,4 +15,3 @@ BOOL SQC_IDF::ReadHeader()
     SetFilePointer(m_hFile, 0, 0, FILE_BEGIN);
     return ReadFile(m_hFile, &m_header0, 0xC, &bytesRead, 0);
 }
-

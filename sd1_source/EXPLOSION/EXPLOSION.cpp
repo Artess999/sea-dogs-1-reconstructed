@@ -140,8 +140,7 @@ dword EXPLOSION::f4(dword a, dword b)
 
             scale = (1.0f - p->ratio) * 0.15f;
 
-            m_service->v11(p->pos.x + m_origin.x, p->pos.y + m_origin.y,
-                           p->pos.z + m_origin.z, scale, m_handle, weight,
+            m_service->v11(p->pos.x + m_origin.x, p->pos.y + m_origin.y, p->pos.z + m_origin.z, scale, m_handle, weight,
                            4, 4, frame);
         }
     }

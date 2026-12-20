@@ -113,8 +113,7 @@ void CFireFort::SetUV(int index, int value)
 {
     int base = index * 4;
     m_faces[base + 0].tw = (float)(value & 3) * 0.25f;
-    m_faces[base + 0].th =
-        ((float)((value >> 2) & 3) + 1.0f) * 0.25f;
+    m_faces[base + 0].th = ((float)((value >> 2) & 3) + 1.0f) * 0.25f;
     m_faces[base + 1].tw = m_faces[base + 0].tw + 0.25f;
     m_faces[base + 1].th = m_faces[base + 0].th;
     m_faces[base + 2].tw = m_faces[base + 0].tw;
@@ -189,8 +188,7 @@ void CFireFort::Prepare(float x, float y, float z)
         m_faces[i].color = color;
 }
 
-void CFireFort::SetQuad(int index, float x0, float y0, float z0,
-                        float x1, float y1, float z1)
+void CFireFort::SetQuad(int index, float x0, float y0, float z0, float x1, float y1, float z1)
 {
     int base = index * 4;
     m_faces[base + 0].x = x0;

@@ -38,8 +38,7 @@ dword TWN_FONTOMS_BASE::ProcessMessage(MESSAGE * message)
     return 0;
 }
 
-dword TWN_FONTOMS_BASE::Set6(float v0, float v1, float v2, float v3,
-                             float v4, float v5)
+dword TWN_FONTOMS_BASE::Set6(float v0, float v1, float v2, float v3, float v4, float v5)
 {
     m_value[0] = v0;
     m_value[1] = v1;
@@ -76,8 +75,7 @@ TWN_IDF::~TWN_IDF()
 
 BOOL TWN_IDF::Open(const char * filename)
 {
-    m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, NULL,
-                          OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (m_hFile == INVALID_HANDLE_VALUE)
         return 0;
     if (!ReadHeader())
@@ -160,8 +158,7 @@ BOOL TWN_IDF::LoadRecord(int index)
             if ((int)m_cacheIds[i] == index)
             {
                 m_fieldCount = m_cache[i].fieldCount;
-                memcpy(m_fields, m_cache[i].fields,
-                       TWN_IDF_FIELD_SIZE * m_fieldCount);
+                memcpy(m_fields, m_cache[i].fields, TWN_IDF_FIELD_SIZE * m_fieldCount);
                 return 1;
             }
         }
@@ -173,16 +170,14 @@ BOOL TWN_IDF::LoadRecord(int index)
         return 0;
     if (m_fieldCount > TWN_IDF_MAX_FIELDS)
         m_fieldCount = TWN_IDF_MAX_FIELDS;
-    if (!ReadFile(m_hFile, m_fields, TWN_IDF_FIELD_SIZE * m_fieldCount,
-                  &bytesRead, NULL))
+    if (!ReadFile(m_hFile, m_fields, TWN_IDF_FIELD_SIZE * m_fieldCount, &bytesRead, NULL))
         return 0;
 
     m_currentRecord = (dword)index;
     if (m_cacheEnabled)
     {
         m_cache[m_cacheNext].fieldCount = m_fieldCount;
-        memcpy(m_cache[m_cacheNext].fields, m_fields,
-               TWN_IDF_FIELD_SIZE * m_fieldCount);
+        memcpy(m_cache[m_cacheNext].fields, m_fields, TWN_IDF_FIELD_SIZE * m_fieldCount);
         m_cacheIds[m_cacheNext] = (dword)index;
         if (m_cacheCount < TWN_IDF_CACHE_SIZE)
             ++m_cacheCount;

@@ -108,9 +108,12 @@ dword FAKEL2::f4(dword a, dword b)
 
         node->m_30 = 0.2f;
 
-        m_pos.x = node->m_pos.x = target->m_view[8] * wz + target->m_view[4] * wy + target->m_view[0] * wx + target->m_view[12];
-        m_pos.y = node->m_pos.y = target->m_view[9] * wz + target->m_view[5] * wy + target->m_view[1] * wx + target->m_view[13];
-        m_pos.z = node->m_pos.z = target->m_view[10] * wz + target->m_view[6] * wy + target->m_view[2] * wx + target->m_view[14];
+        m_pos.x = node->m_pos.x =
+            target->m_view[8] * wz + target->m_view[4] * wy + target->m_view[0] * wx + target->m_view[12];
+        m_pos.y = node->m_pos.y =
+            target->m_view[9] * wz + target->m_view[5] * wy + target->m_view[1] * wx + target->m_view[13];
+        m_pos.z = node->m_pos.z =
+            target->m_view[10] * wz + target->m_view[6] * wy + target->m_view[2] * wx + target->m_view[14];
     }
 
     FAKEL2_VEC3 pos;
@@ -158,8 +161,7 @@ dword FAKEL2::ProcessMessage(MESSAGE * message)
         bool found = false;
         for (i = 0; i < count; ++i)
         {
-            frame = (FAKEL2_FRAME *)m_service1->v21(
-                &m_scale, &v21out, m_target->m_texture, i);
+            frame = (FAKEL2_FRAME *)m_service1->v21(&m_scale, &v21out, m_target->m_texture, i);
 
             if (!strcmp(frame->name, "fkl"))
             {
@@ -213,9 +215,3 @@ dword FAKEL2::Realize(dword delta)
     }
     return 1;
 }
-
-
-
-
-
-

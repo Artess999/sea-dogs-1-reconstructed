@@ -57,22 +57,16 @@ int SHIP_EDITOR_WORLD::LoadShips()
         sscanf(GetField(m_shipCount, aSpeedrate), aF_0, &ship->m_speedRate);
         sscanf(GetField(m_shipCount, aTurnrate), aF_1, &ship->m_turnRate);
         sscanf(GetField(m_shipCount, aHitpoint), aD_5, &ship->m_hitPoint);
-        sscanf(GetField(m_shipCount, aDraft), aDD, &ship->m_draft[0],
-               &ship->m_draft[1]);
+        sscanf(GetField(m_shipCount, aDraft), aDD, &ship->m_draft[0], &ship->m_draft[1]);
         sscanf(GetField(m_shipCount, aDamagemin), aD_6, &ship->m_damageMin);
-        sscanf(GetField(m_shipCount, aCannonback), aDDD,
-               &ship->m_cannonBack[0], &ship->m_cannonBack[1],
+        sscanf(GetField(m_shipCount, aCannonback), aDDD, &ship->m_cannonBack[0], &ship->m_cannonBack[1],
                &ship->m_cannonBack[2]);
-        sscanf(GetField(m_shipCount, aCannonforward), aD_7,
-               &ship->m_cannonForward);
-        sscanf(GetField(m_shipCount, aCannonstotal), aD_8,
-               &ship->m_cannonTotal);
+        sscanf(GetField(m_shipCount, aCannonforward), aD_7, &ship->m_cannonForward);
+        sscanf(GetField(m_shipCount, aCannonstotal), aD_8, &ship->m_cannonTotal);
         sscanf(GetField(m_shipCount, aBuyprice), aD_9, &ship->m_buyPrice);
         sscanf(GetField(m_shipCount, aSellprice), aD_10, &ship->m_sellPrice);
-        sscanf(GetField(m_shipCount, aWeaponType), aD_11,
-               &ship->m_weaponType);
-        sscanf(GetField(m_shipCount, aDeckcannons), aDDD_0,
-               &ship->m_deckCannons[0], &ship->m_deckCannons[1],
+        sscanf(GetField(m_shipCount, aWeaponType), aD_11, &ship->m_weaponType);
+        sscanf(GetField(m_shipCount, aDeckcannons), aDDD_0, &ship->m_deckCannons[0], &ship->m_deckCannons[1],
                &ship->m_deckCannons[2]);
         SetString(ship->m_filename, m_idf.FindField(m_shipCount, aFilename));
 
@@ -111,16 +105,12 @@ int SHIP_EDITOR_WORLD::LoadCannons()
         SetString(cannon->m_filename, GetField(m_cannonCount, aFilename_0));
         sscanf(GetField(m_cannonCount, aFirerange), aD, &cannon->m_fireRange);
         sscanf(GetField(m_cannonCount, aDamage), aF_2, &cannon->m_damage);
-        sscanf(GetField(m_cannonCount, aReloadtime), aD_12,
-               &cannon->m_reloadTime);
+        sscanf(GetField(m_cannonCount, aReloadtime), aD_12, &cannon->m_reloadTime);
         sscanf(GetField(m_cannonCount, aWeight), aD_13, &cannon->m_weight);
         sscanf(GetField(m_cannonCount, aPrice), aD_14, &cannon->m_price);
-        sscanf(GetField(m_cannonCount, aParams), aDDDDD,
-               &cannon->m_params[0], &cannon->m_params[1],
-               &cannon->m_params[2], &cannon->m_params[3],
-               &cannon->m_params[4]);
-        SetString(cannon->m_filename,
-                  m_idf.FindField(m_cannonCount, aFilename_1));
+        sscanf(GetField(m_cannonCount, aParams), aDDDDD, &cannon->m_params[0], &cannon->m_params[1],
+               &cannon->m_params[2], &cannon->m_params[3], &cannon->m_params[4]);
+        SetString(cannon->m_filename, m_idf.FindField(m_cannonCount, aFilename_1));
         ++m_cannonCount;
     }
 
@@ -143,8 +133,7 @@ int SHIP_EDITOR_WORLD::LoadNations()
             break;
 
         SetString(nation->m_name, name);
-        SetString(nation->m_filename,
-                  m_idf.FindField(m_nationCount, aFilename_2));
+        SetString(nation->m_filename, m_idf.FindField(m_nationCount, aFilename_2));
         SetString(nation->m_text, m_idf.FindField(m_nationCount, aText));
         SetString(nation->m_music, m_idf.FindField(m_nationCount, aMusic));
         ++m_nationCount;
@@ -173,18 +162,14 @@ int SHIP_EDITOR_WORLD::LoadOfficers()
 
         SetString(officer->m_name, name);
         sscanf(GetField(m_officerCount, aClass_1), aD_15, &officer->m_class);
-        sscanf(GetField(m_officerCount, aShipclass), aD_16,
-               &officer->m_shipclass);
-        sscanf(GetField(m_officerCount, aGradation), aD_17,
-               &officer->m_gradation);
+        sscanf(GetField(m_officerCount, aShipclass), aD_16, &officer->m_shipclass);
+        sscanf(GetField(m_officerCount, aGradation), aD_17, &officer->m_gradation);
         sscanf(GetField(m_officerCount, aMin), aD_18, &officer->m_min);
         sscanf(GetField(m_officerCount, aMax), aD_19, &officer->m_max);
         sscanf(GetField(m_officerCount, aSalary), aD_25, &officer->m_salary);
         SetString(officer->m_text, m_idf.FindField(m_officerCount, aText_0));
-        SetString(officer->m_noExitsText,
-                  m_idf.FindField(m_officerCount, aNoExitsText));
-        sscanf(GetField(m_officerCount, aFilename_3), aS_6,
-               officer->m_filename);
+        SetString(officer->m_noExitsText, m_idf.FindField(m_officerCount, aNoExitsText));
+        sscanf(GetField(m_officerCount, aFilename_3), aS_6, officer->m_filename);
         ++m_officerCount;
     }
 
@@ -246,8 +231,7 @@ int SHIP_EDITOR_WORLD::LoadSkills()
         GAME_SKILL * skill = &m_skills[i];
         SetString(skill->m_name, name);
         sscanf(GetField(i, aFilename_5), aS_9, skill->m_filename);
-        sscanf(GetField(i, aUpgradePerPoin), aD_20,
-               &skill->m_upgradePerPoint);
+        sscanf(GetField(i, aUpgradePerPoin), aD_20, &skill->m_upgradePerPoint);
         sscanf(GetField(i, aMinValue), aD_21, &skill->m_minValue);
         sscanf(GetField(i, aMaxValue), aD_22, &skill->m_maxValue);
         sscanf(GetField(i, aText_1), aS_10, skill->m_text);
@@ -279,8 +263,7 @@ int SHIP_EDITOR_WORLD::LoadIslands()
         SetString(island->m_name, name);
         SetString(island->m_class, GetField(i, aClass_2));
         sscanf(GetField(i, aMapCell), aD_23, &island->m_mapCell);
-        sscanf(GetField(i, aType_0), aDDD_1, &island->m_type[0],
-               &island->m_type[1], &island->m_type[2]);
+        sscanf(GetField(i, aType_0), aDDD_1, &island->m_type[0], &island->m_type[1], &island->m_type[2]);
         SetString(island->m_tradeName, GetField(i, aTradeName));
         SetString(island->m_town, GetField(i, aTown));
         sscanf(GetField(i, aNation), aD_24, &island->m_nation);

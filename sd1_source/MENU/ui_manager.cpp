@@ -120,12 +120,10 @@ int MenuUiManager::MouseMove(int a2)
     int target;
     for (target = 0; target < count; ++target)
     {
-        MenuWindowBase * w =
-            reinterpret_cast<MenuWindowBase *>(widgets[target]);
+        MenuWindowBase * w = reinterpret_cast<MenuWindowBase *>(widgets[target]);
         RECT rc = w->m_screenRect;
         OffsetRect(&rc, (int)w->m_018, (int)w->m_01C);
-        if (PtInRect(&rc, pt) ||
-            reinterpret_cast<MenuWindowBase *>(widgets[target])->m_058)
+        if (PtInRect(&rc, pt) || reinterpret_cast<MenuWindowBase *>(widgets[target])->m_058)
             break;
     }
     if (target >= count)
@@ -197,8 +195,7 @@ int MenuUiManager::Dispatch(int event, int a3, int a4)
         MenuWindowBase * w = reinterpret_cast<MenuWindowBase *>(widgets[hit]);
         RECT rc = w->m_screenRect;
         OffsetRect(&rc, (int)w->m_018, (int)w->m_01C);
-        if (PtInRect(&rc, pt) ||
-            reinterpret_cast<MenuWindowBase *>(widgets[hit])->m_058)
+        if (PtInRect(&rc, pt) || reinterpret_cast<MenuWindowBase *>(widgets[hit])->m_058)
             break;
     }
     if (hit >= count)
@@ -208,13 +205,11 @@ int MenuUiManager::Dispatch(int event, int a3, int a4)
     else if (pressed >= 0 && event != 0x200)
         hit = pressed;
 
-    if (reinterpret_cast<MenuWindowBase *>(widgets[0])->m_058 &&
-        hit != 0)
+    if (reinterpret_cast<MenuWindowBase *>(widgets[0])->m_058 && hit != 0)
         return 1;
     if (hit >= 0)
     {
-        reinterpret_cast<MenuWindowBase *>(widgets[hit])->Input(
-            event, a3, a4);
+        reinterpret_cast<MenuWindowBase *>(widgets[hit])->Input(event, a3, a4);
     }
 
     if (event == 0x201)
@@ -223,12 +218,10 @@ int MenuUiManager::Dispatch(int event, int a3, int a4)
         int index;
         for (index = 0; index < count; ++index)
         {
-            MenuWindowBase * w =
-                reinterpret_cast<MenuWindowBase *>(widgets[index]);
+            MenuWindowBase * w = reinterpret_cast<MenuWindowBase *>(widgets[index]);
             RECT rc = w->m_screenRect;
             OffsetRect(&rc, (int)w->m_018, (int)w->m_01C);
-            if (PtInRect(&rc, pt) ||
-                reinterpret_cast<MenuWindowBase *>(widgets[index])->m_058)
+            if (PtInRect(&rc, pt) || reinterpret_cast<MenuWindowBase *>(widgets[index])->m_058)
                 break;
         }
         if (index >= count)
@@ -237,12 +230,10 @@ int MenuUiManager::Dispatch(int event, int a3, int a4)
         sub_10011960(&pt);
         for (index = 0; index < count; ++index)
         {
-            MenuWindowBase * w =
-                reinterpret_cast<MenuWindowBase *>(widgets[index]);
+            MenuWindowBase * w = reinterpret_cast<MenuWindowBase *>(widgets[index]);
             RECT rc = w->m_screenRect;
             OffsetRect(&rc, (int)w->m_018, (int)w->m_01C);
-            if (PtInRect(&rc, pt) ||
-                reinterpret_cast<MenuWindowBase *>(widgets[index])->m_058)
+            if (PtInRect(&rc, pt) || reinterpret_cast<MenuWindowBase *>(widgets[index])->m_058)
                 break;
         }
         if (index >= count)

@@ -51,19 +51,16 @@ void MAP_PATH::ResolveTemplate(char * source)
                     if (*segment == delim)
                         break;
                     *dst++ = *segment++;
-                }
-                while (remaining--);
+                } while (remaining--);
             }
             *dst = 0;
             if (remaining > 0)
                 ++segment;
             returned[0] = 0;
-            GetPrivateProfileStringA(AppName, keyName, Default, returned,
-                                     0x400, m_interface);
+            GetPrivateProfileStringA(AppName, keyName, Default, returned, 0x400, m_interface);
             strcat(destination, returned);
             p = MapFindToken(segment, sz_1001f958);
-        }
-        while (p);
+        } while (p);
         if (segment)
             strcat(destination, segment);
         size_t result = strlen(destination) + 1;
@@ -101,8 +98,7 @@ void MAP_PATH::ResolveApp(const char * app, char * source)
                     if (*keyPos == delim)
                         break;
                     *dst++ = *keyPos++;
-                }
-                while (remaining--);
+                } while (remaining--);
             }
             *dst = 0;
             if (remaining > 0)
@@ -137,8 +133,7 @@ void MAP_PATH::ResolveApp(const char * app, char * source)
                 }
                 expanded[out] = 0;
                 ++in;
-            }
-            while (in <= strlen(returned));
+            } while (in <= strlen(returned));
         }
         strcpy(returned, expanded);
         strcat(destination, returned);
@@ -175,8 +170,7 @@ static void ExpandLanguage(MAP_PATH * path, char * dest, const char * src)
             }
             dest[out] = 0;
             ++in;
-        }
-        while (in <= (unsigned int)strlen(src));
+        } while (in <= (unsigned int)strlen(src));
     }
 }
 
@@ -229,8 +223,7 @@ void MAP_PATH::GetText(char * text)
                 i += 1;
             }
             ++j;
-        }
-        while (i < strlen(m_value));
+        } while (i < strlen(m_value));
         text[j] = 0;
     }
 }
@@ -241,8 +234,7 @@ void MAP_PATH::WriteKey(const char * app, const char * key, const char * value)
     WritePrivateProfileStringA(0, 0, 0, m_path);
 }
 
-void MAP_PATH::GetRectKey(const char * app, const char * key, int * out,
-                          float scaleX, float scaleY)
+void MAP_PATH::GetRectKey(const char * app, const char * key, int * out, float scaleX, float scaleY)
 {
     char * value = GetKey(app, key);
     sscanf(value, aDDDD, &out[0], &out[1], &out[2], &out[3]);
@@ -252,8 +244,7 @@ void MAP_PATH::GetRectKey(const char * app, const char * key, int * out,
     out[3] = (int)((float)out[3] * scaleY);
 }
 
-void MAP_PATH::GetPointKey(const char * app, const char * key, int * out,
-                           float scaleX, float scaleY)
+void MAP_PATH::GetPointKey(const char * app, const char * key, int * out, float scaleX, float scaleY)
 {
     char * value = GetKey(app, key);
     sscanf(value, aDD_5, &out[0], &out[1]);

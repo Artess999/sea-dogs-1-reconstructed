@@ -10,8 +10,7 @@
 // CBoarding construction / destruction
 // ---------------------------------------------------------------------------
 
-CBoarding::CBoarding()
-    : m_camera(&m_values.m_orbit)
+CBoarding::CBoarding() : m_camera(&m_values.m_orbit)
 {
     m_texBlood = (dword)-1;
     m_modelId = -1;
@@ -75,8 +74,7 @@ dword CBoarding::Init(void * api)
         for (int i = timeGetTime() % 0xE7; i > 0; --i)
             rand();
         void * dispatch = m_api->v60(-1);
-        m_keyTable = (CBOARDING_KEY_TABLE *)(VAPI_EVENT_OF(dispatch))(
-            dispatch, 0xBD4, 5, 0, (char *)0);
+        m_keyTable = (CBOARDING_KEY_TABLE *)(VAPI_EVENT_OF(dispatch))(dispatch, 0xBD4, 5, 0, (char *)0);
         return 1;
     }
     catch (int e)
@@ -318,8 +316,7 @@ dword CBoarding::Realize(dword delta)
                                     {
                                         float leftDmg = m_actorLeft->CalcDamage();
                                         float rightPower = m_actorRight->m_40;
-                                        if (rightPower < 0.25f &&
-                                            leftDmg * 10.0f > rightPower &&
+                                        if (rightPower < 0.25f && leftDmg * 10.0f > rightPower &&
                                             m_actorRight->m_44 < 0.40000001f &&
                                             HitCheck(leftPower, leftDmg, rightPower))
                                         {
@@ -332,10 +329,8 @@ dword CBoarding::Realize(dword delta)
                                 else
                                 {
                                     float leftVal = m_actorLeft->m_40;
-                                    if (leftVal < 0.25f &&
-                                        rightDmg * 10.0f > leftVal &&
-                                        m_actorLeft->m_44 < 0.40000001f &&
-                                        HitCheck(leftPower, rightDmg, leftVal))
+                                    if (leftVal < 0.25f && rightDmg * 10.0f > leftVal &&
+                                        m_actorLeft->m_44 < 0.40000001f && HitCheck(leftPower, rightDmg, leftVal))
                                     {
                                         m_hitActor = m_actorLeft;
                                         m_actorLeft->m_50 = 10.0f;
@@ -740,8 +735,7 @@ void CBoarding::Release()
     }
 }
 
-int CBoarding::CreateLight(CVECTOR & pos, CVECTOR & spect, long flags,
-                           float intensity, float attenuation)
+int CBoarding::CreateLight(CVECTOR & pos, CVECTOR & spect, long flags, float intensity, float attenuation)
 {
     try
     {
@@ -764,12 +758,14 @@ int CBoarding::CreateLight(CVECTOR & pos, CVECTOR & spect, long flags,
     catch (int e)
     {
         g_logObject->v01(&e);
-        g_logObject->v01((void *)"CBoarding::CreateLight(CVECTOR & pos, CVECTOR & spect, long flags, float intensity, float attenuation)");
+        g_logObject->v01((
+            void *)"CBoarding::CreateLight(CVECTOR & pos, CVECTOR & spect, long flags, float intensity, float attenuation)");
         throw;
     }
     catch (...)
     {
-        g_logObject->v01((void *)"CBoarding::CreateLight(CVECTOR & pos, CVECTOR & spect, long flags, float intensity, float attenuation)");
+        g_logObject->v01((
+            void *)"CBoarding::CreateLight(CVECTOR & pos, CVECTOR & spect, long flags, float intensity, float attenuation)");
         throw;
     }
 }
@@ -790,29 +786,26 @@ void CBoarding::EndBoarding()
             {
                 ((PLAYER *)m_50)->UpdateExperience(m_ratio);
                 ((PLAYER *)m_50)->m_ship.m_crewRatio =
-                    (float)((PLAYER *)m_50)->m_ship.m_crewCur /
-                    (float)((PLAYER *)m_50)->m_ship.m_crewMax;
+                    (float)((PLAYER *)m_50)->m_ship.m_crewCur / (float)((PLAYER *)m_50)->m_ship.m_crewMax;
                 PlayMovie(m_endAction);
                 m_endAction[0] = 0;
                 if (m_fort)
                 {
                     strcat(((PLAYER *)m_50)->m_profile.m_location.m_name, "_");
                     ((PLAYER *)m_50)->m_profile.m_location.m_type = 2;
-                    (VAPI_EVENT_OF(dispatch))(dispatch, 0x1F40, 5, 0,
-                        aS_0, 0x48, ((PLAYER *)m_50)->m_profile.m_location.m_name);
+                    (VAPI_EVENT_OF(dispatch))(dispatch, 0x1F40, 5, 0, aS_0, 0x48,
+                                              ((PLAYER *)m_50)->m_profile.m_location.m_name);
                     (VAPI_EVENT_OF(dispatch))(dispatch, 0xBC2, 5, 0, (char *)0);
                     m_ended = 1;
                     return;
                 }
                 (VAPI_EVENT_OF(dispatch))(dispatch, 21, 5, 0, aLl, 2018, m_rival);
-                (VAPI_EVENT_OF(dispatch))(dispatch, 0xBB9, 5, 0, aSs,
-                    strlen(aRansack) + 1, aRansack,
-                    strlen(aRansack) + 1, aRansack);
+                (VAPI_EVENT_OF(dispatch))(dispatch, 0xBB9, 5, 0, aSs, strlen(aRansack) + 1, aRansack,
+                                          strlen(aRansack) + 1, aRansack);
                 m_ended = 1;
                 return;
             }
-            (VAPI_EVENT_OF(dispatch))(dispatch, 21, 5, 0, aLl_0, 2018,
-                (PLAYER *)m_50);
+            (VAPI_EVENT_OF(dispatch))(dispatch, 21, 5, 0, aLl_0, 2018, (PLAYER *)m_50);
             m_ended = 1;
             return;
         }
@@ -822,21 +815,19 @@ void CBoarding::EndBoarding()
             {
                 strcat(((PLAYER *)m_50)->m_profile.m_location.m_name, "_");
                 ((PLAYER *)m_50)->m_profile.m_location.m_type = 2;
-                (VAPI_EVENT_OF(dispatch))(dispatch, 0x1F40, 5, 0,
-                    aS_1, 0x48, ((PLAYER *)m_50)->m_profile.m_location.m_name);
+                (VAPI_EVENT_OF(dispatch))(dispatch, 0x1F40, 5, 0, aS_1, 0x48,
+                                          ((PLAYER *)m_50)->m_profile.m_location.m_name);
                 (VAPI_EVENT_OF(dispatch))(dispatch, 0xBC2, 5, 0, (char *)0);
                 m_ended = 1;
                 return;
             }
             (VAPI_EVENT_OF(dispatch))(dispatch, 21, 5, 0, aLl_1, 2018, m_rival);
-            (VAPI_EVENT_OF(dispatch))(dispatch, 0xBB9, 5, 0, aSs_0,
-                strlen(aRansack_0) + 1, aRansack_0,
-                strlen(aRansack_0) + 1, aRansack_0);
+            (VAPI_EVENT_OF(dispatch))(dispatch, 0xBB9, 5, 0, aSs_0, strlen(aRansack_0) + 1, aRansack_0,
+                                      strlen(aRansack_0) + 1, aRansack_0);
             m_ended = 1;
             return;
         }
-        (VAPI_EVENT_OF(dispatch))(dispatch, 21, 5, 0, aLl_2, 2018,
-            (PLAYER *)m_50);
+        (VAPI_EVENT_OF(dispatch))(dispatch, 21, 5, 0, aLl_2, 2018, (PLAYER *)m_50);
         m_ended = 1;
     }
     catch (int e)
@@ -859,8 +850,7 @@ void CBoarding::PlayMovie(char * actionName)
         if (actionName && actionName[0])
         {
             void * dispatch = m_api->v60(-1);
-            (VAPI_EVENT_OF(dispatch))(dispatch, 0x323, 0, 0, aS,
-                strlen(actionName) + 1, actionName);
+            (VAPI_EVENT_OF(dispatch))(dispatch, 0x323, 0, 0, aS, strlen(actionName) + 1, actionName);
         }
     }
     catch (int e)

@@ -150,8 +150,7 @@ char * __fastcall STATUS_CutToken(const char * src, char * dst, const char * del
             if (*p == delim)
                 break;
             *out++ = *p++;
-        }
-        while (remaining--);
+        } while (remaining--);
     }
     *out = 0;
     char * result = const_cast<char *>(p + 1);

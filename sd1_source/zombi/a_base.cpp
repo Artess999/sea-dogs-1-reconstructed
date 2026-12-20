@@ -15,12 +15,8 @@ extern char g_month_oct[8];
 extern char g_month_nov[9];
 extern char g_month_dec[9];
 
-char * g_months[12] =
-{
-    g_month_jan, g_month_feb, g_month_mar, g_month_apr,
-    g_month_may, g_month_jun, g_month_jul, g_month_aug,
-    g_month_sep, g_month_oct, g_month_nov, g_month_dec
-};
+char * g_months[12] = { g_month_jan, g_month_feb, g_month_mar, g_month_apr, g_month_may, g_month_jun,
+                        g_month_jul, g_month_aug, g_month_sep, g_month_oct, g_month_nov, g_month_dec };
 
 char g_month_jan[8] = "January";
 char g_month_feb[9] = "February";
@@ -77,8 +73,7 @@ dword ZOMBI_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword ZOMBI_BASE::Set6(float v0, float v1, float v2, float v3, float v4,
-                       float v5)
+dword ZOMBI_BASE::Set6(float v0, float v1, float v2, float v3, float v4, float v5)
 {
     m_value[0] = v0;
     m_value[1] = v1;

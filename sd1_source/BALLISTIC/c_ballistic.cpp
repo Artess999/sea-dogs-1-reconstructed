@@ -9,7 +9,7 @@ static long g_textures[6] = { -1, -1, -1, -1, -1, -1 };
 
 class BALLISTIC_RESOURCE
 {
-public:
+  public:
     BALLISTIC_RESOURCE()
     {
         m_api = 0;
@@ -22,7 +22,7 @@ public:
         g_textures[4] = -1;
     }
 
-    VAPI *m_api;
+    VAPI * m_api;
 };
 
 __declspec(dllexport) Entity * CreateEntity(char * name)
@@ -88,8 +88,7 @@ dword BALLISTIC::ProcessMessage(MESSAGE * message)
         m_198 = *(float *)cursor.words;
         m_180 = 0.0f;
 
-        long coordHandle = m_api->v42((char *)"coordinator",
-                                      (char *)"coordinator");
+        long coordHandle = m_api->v42((char *)"coordinator", (char *)"coordinator");
         BALLISTIC_COORD * coord = 0;
         if (coordHandle >= 0)
             coord = (BALLISTIC_COORD *)m_api->v40(coordHandle);
@@ -107,8 +106,7 @@ dword BALLISTIC::ProcessMessage(MESSAGE * message)
         m_170 = (float)cos(m_value[3]);
         m_174 = (float)sin(m_value[3]);
 
-        BALLISTIC_ENTITY * entity =
-            (BALLISTIC_ENTITY *)m_api->v40(head.command);
+        BALLISTIC_ENTITY * entity = (BALLISTIC_ENTITY *)m_api->v40(head.command);
         m_50 = 0;
         if (entity)
         {
@@ -154,8 +152,7 @@ dword BALLISTIC::ProcessMessage(MESSAGE * message)
         term = term * m_170;
         term = term * 4.0f;
         term = term / v38;
-        m_194 = (float)((sqrt(term + v24 * v24) + v24) /
-                        ((v37 + v37) / v38));
+        m_194 = (float)((sqrt(term + v24 * v24) + v24) / ((v37 + v37) / v38));
 
         m_170 = power * m_170;
         m_174 = power * m_174;
@@ -274,8 +271,7 @@ dword BALLISTIC::Realize(dword delta)
     info[0] = m_34;
     info[1] = 0xFFFFFFFF;
 
-    float frac = m_service->v32(oldPos.f, pos.f,
-                                &hitId, &hitFlag, &hitParam, out, 0x1B, info);
+    float frac = m_service->v32(oldPos.f, pos.f, &hitId, &hitFlag, &hitParam, out, 0x1B, info);
     if (frac <= 1.0f)
     {
         BALLISTIC_ENTITY * hit = (BALLISTIC_ENTITY *)m_api->v40(hitId);
@@ -302,11 +298,8 @@ dword BALLISTIC::Realize(dword delta)
         out[2] = normalZ;
 
         dword result = (VAPI_EVENT_OF(m_api))(
-            m_api, 25, hitId, m_id, (char *)"l_fff_l_ff_fff_l_lf",
-            hitFlag, (double)colX, (double)colY, (double)colZ,
-            hitParam, 0.0, 0.0,
-            (double)normalX, (double)normalY, (double)normalZ,
-            m_16C, m_id, (double)m_198);
+            m_api, 25, hitId, m_id, (char *)"l_fff_l_ff_fff_l_lf", hitFlag, (double)colX, (double)colY, (double)colZ,
+            hitParam, 0.0, 0.0, (double)normalX, (double)normalY, (double)normalZ, m_16C, m_id, (double)m_198);
         if (!result)
         {
             m_handle = -1;
@@ -318,9 +311,8 @@ dword BALLISTIC::Realize(dword delta)
     if (pos.y <= 0.001f)
     {
         m_18 = 0;
-        (VAPI_EVENT_OF(m_api))(m_api, 0x0E,
-            m_api->v42((char *)"fountain", 0), 0, (char *)"ff",
-            (double)pos.x, (double)pos.z);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_api->v42((char *)"fountain", 0), 0, (char *)"ff", (double)pos.x,
+                               (double)pos.z);
         m_handle = -1;
         (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, (word)m_id, 0);
         return 1;
@@ -355,8 +347,7 @@ dword BALLISTIC::f4(dword a, dword b)
         }
         m_service->v27(0x0E, 0);
         m_service->v27(0x07, 1);
-        m_service->v11(m_value[0], m_value[1], m_value[2], 0.015f, m_164,
-                       1.0f, 1, 1, 0);
+        m_service->v11(m_value[0], m_value[1], m_value[2], 0.015f, m_164, 1.0f, 1, 1, 0);
         m_service->v27(0x0F, 0);
         m_service->v27(0x1B, 0);
         m_service->v27(0x0E, 1);
@@ -379,8 +370,7 @@ dword BALLISTIC::f4(dword a, dword b)
         for (int i = 0; i < 4; ++i)
         {
             VEC3_UNION * p = &m_trail.m_points[i];
-            m_service->v11(p->x, p->y, p->z, alpha, m_160, 1.0f, 4, 4,
-                           m_trail.m_frameParity + i + 5);
+            m_service->v11(p->x, p->y, p->z, alpha, m_160, 1.0f, 4, 4, m_trail.m_frameParity + i + 5);
             alpha -= 0.0056000003f;
         }
 
@@ -409,10 +399,8 @@ dword BALLISTIC::f4(dword a, dword b)
         for (int i = 0; i < 4; ++i)
         {
             BALLISTIC_CLOUD_RECORD * r = &m_cloud.m_rec[i];
-            m_service->v11(m_value[0] + r->pos[0],
-                           m_value[1] + r->pos[1],
-                           m_value[2] + r->pos[2],
-                           0.03f, m_160, 1.0f, 1, 1, 0);
+            m_service->v11(m_value[0] + r->pos[0], m_value[1] + r->pos[1], m_value[2] + r->pos[2], 0.03f, m_160, 1.0f,
+                           1, 1, 0);
         }
 
         m_service->v27(0x0F, 0);

@@ -82,8 +82,7 @@ dword MT_PANEL::Setup(long handle, RECT rc, SERVICE * owner)
 
 // Place the panel on a rectangle with two texture sub-rectangles and recompute
 // the gradient ends.
-dword MT_PANEL::SetupTextured(long texture, RECT rcA, SERVICE * owner,
-                              RECT rcB, RECT rcC)
+dword MT_PANEL::SetupTextured(long texture, RECT rcA, SERVICE * owner, RECT rcB, RECT rcC)
 {
     if (!Setup(texture, rcA, owner))
         return 0;
@@ -133,4 +132,3 @@ void MT_PANEL::SetRect(RECT * rc)
 
     Draw();
 }
-

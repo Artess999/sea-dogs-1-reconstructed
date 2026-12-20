@@ -1,8 +1,7 @@
 #include <math.h>
 #include "SHIP.h"
 
-CVECTOR::CVECTOR(float vx, float vy, float vz)
-    : x(vx), y(vy), z(vz)
+CVECTOR::CVECTOR(float vx, float vy, float vz) : x(vx), y(vy), z(vz)
 {
 }
 

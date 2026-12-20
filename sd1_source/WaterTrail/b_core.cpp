@@ -34,13 +34,11 @@ void WATER_TRAIL_CORE::SetField28(float value)
         p->m_3D = 0;
         p->m_28 = v;
         ++p;
-    }
-    while (--n);
+    } while (--n);
 }
 
-int WATER_TRAIL_CORE::Spawn(int trailIndex, float px, float pz, float power,
-                            float sinv, float cosv, float size, float pAx,
-                            float pAz)
+int WATER_TRAIL_CORE::Spawn(int trailIndex, float px, float pz, float power, float sinv, float cosv, float size,
+                            float pAx, float pAz)
 {
     int minValue = (int)m_counts[0];
     int selected = 0;
@@ -58,12 +56,10 @@ int WATER_TRAIL_CORE::Spawn(int trailIndex, float px, float pz, float power,
     if (allEqual || (rand() & 0xF) != 0)
         selected = rand() & 0x3F;
     ++m_counts[selected];
-    return m_points[trailIndex].Reset(selected, px, pz, power, sinv, cosv,
-                                      size, pAx, pAz);
+    return m_points[trailIndex].Reset(selected, px, pz, power, sinv, cosv, size, pAx, pAz);
 }
 
-void WATER_TRAIL_CORE::Update(dword delta, float * pA, float * pB,
-                              float sinv, float cosv, float power)
+void WATER_TRAIL_CORE::Update(dword delta, float * pA, float * pB, float sinv, float cosv, float power)
 {
     float v8 = m_4108 + 0.5f;
     if (v8 < 0.01f)

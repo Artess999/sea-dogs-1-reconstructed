@@ -38,8 +38,7 @@ dword LCORE::ProcessMessage(MESSAGE * message)
                 m_renderer->r1C(dword_10022610[idx], &src);
                 RECT rc = src;
                 OffsetRect(&rc, 5, 5);
-                m_renderer->r14(0, -1, dword_10022610[dword_1002F898],
-                                &rc, &src, 0);
+                m_renderer->r14(0, -1, dword_10022610[dword_1002F898], &rc, &src, 0);
                 return 1;
             }
             return 1;
@@ -79,8 +78,7 @@ dword LCORE::ProcessMessage(MESSAGE * message)
             return 1;
         }
         case 803:
-            g_action.LoadAction(m_slots[m_mode].iface,
-                                (const char *)data);
+            g_action.LoadAction(m_slots[m_mode].iface, (const char *)data);
             return 1;
         case 804:
         {
@@ -88,8 +86,7 @@ dword LCORE::ProcessMessage(MESSAGE * message)
             if (target >= 0 && target != m_selectedPlayer)
             {
                 CORE_PLAYER * p = m_players[target];
-                memcpy(&p->m_profile.location, data + 4,
-                       sizeof(p->m_profile.location));
+                memcpy(&p->m_profile.location, data + 4, sizeof(p->m_profile.location));
                 return 1;
             }
             SaveAuto();
@@ -188,8 +185,7 @@ dword LCORE::ProcessMessage(MESSAGE * message)
         {
             dword len1 = arg;
             const char * menu = (const char *)data;
-            const char * subName =
-                (const char *)(data + len1 + 4);
+            const char * subName = (const char *)(data + len1 + 4);
             m_startup748 = 1;
             m_state = 1;
             strcpy(m_menuName, menu);
@@ -208,8 +204,7 @@ dword LCORE::ProcessMessage(MESSAGE * message)
             m_api->v49(2, m_slots[0].handle, 0);
             {
                 VAPI * iface = m_slots[0].iface;
-                CORE_ApiTable(iface)->event(iface, 23, iface->v66(), 0,
-                                            aStr_10019bd4, 1);
+                CORE_ApiTable(iface)->event(iface, 23, iface->v66(), 0, aStr_10019bd4, 1);
                 CORE_ENV * env = (CORE_ENV *)m_api->v31();
                 if (env && (env->unk_000[20] & 1))
                     m_service1->f6C(2, 2);
@@ -226,8 +221,7 @@ dword LCORE::ProcessMessage(MESSAGE * message)
         {
             dword len1 = arg;
             const char * menu = (const char *)data;
-            const char * subName =
-                (const char *)(data + len1 + 4);
+            const char * subName = (const char *)(data + len1 + 4);
             m_startup748 = 1;
             m_state = 0;
             strcpy(m_menuName, menu);
@@ -371,8 +365,7 @@ dword LCORE::ProcessMessage(MESSAGE * message)
             {
                 m_flag744 = 0;
                 CheckQuests();
-            }
-            while (m_flag744);
+            } while (m_flag744);
             m_startup748 = 0;
             return 1;
         case 3025:
@@ -451,8 +444,7 @@ dword LCORE::ProcessMessage(MESSAGE * message)
                     m_mode = m_var980;
                 m_api->v49(2, m_slots[m_mode].handle, 0);
                 VAPI * iface = m_slots[m_mode].iface;
-                CORE_ApiTable(iface)->event(iface, 23, iface->v66(), 0,
-                                            aStr_10019bb4, 1);
+                CORE_ApiTable(iface)->event(iface, 23, iface->v66(), 0, aStr_10019bb4, 1);
                 CORE_ENV * env = (CORE_ENV *)m_api->v31();
                 if (env && (env->unk_000[20] & 1))
                     m_service1->f6C(2, 2);
@@ -519,8 +511,7 @@ dword LCORE::ProcessMessage(MESSAGE * message)
             dword len = arg;
             const char * story = (const char *)data;
             strcpy(ExistingFileName, story);
-            const char * quest =
-                (const char *)(data + len + 4);
+            const char * quest = (const char *)(data + len + 4);
             SetStoryLineQuest(ExistingFileName, (char *)quest);
             return 1;
         }
@@ -536,8 +527,7 @@ dword LCORE::ProcessMessage(MESSAGE * message)
             {
                 m_flag744 = 0;
                 CheckQuests();
-            }
-            while (m_flag744);
+            } while (m_flag744);
             m_startup748 = 0;
             return 1;
         }

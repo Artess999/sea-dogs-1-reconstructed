@@ -135,23 +135,21 @@ dword TARGET::Init(void * api)
         m_api->v29(size + 2);
 
         {
-            RECT rc = {0, 0, 0x100, 0x32};
-            RECT rcB = {0, 0, 0x100, 0x40};
-            RECT rcC = {0, 1, 0x100, 0x34};
+            RECT rc = { 0, 0, 0x100, 0x32 };
+            RECT rcB = { 0, 0, 0x100, 0x40 };
+            RECT rcC = { 0, 1, 0x100, 0x34 };
             OffsetRect(&rc, 5, 5);
-            m_panel1.SetupTextured(m_service->v06(aIconsMessageTe), rc, m_service,
-                                   rcB, rcC);
+            m_panel1.SetupTextured(m_service->v06(aIconsMessageTe), rc, m_service, rcB, rcC);
         }
 
         {
-            RECT rcB = {0, 0, 0x100, 0x40};
-            RECT rcC = {0, 1, 0x100, 0x34};
-            RECT rcB3 = {0, 0, 0x40, 0x40};
-            RECT rcC3 = {0, 1, 0x40, 0x34};
-            RECT rc2 = {0, 0, 0x100, 0x32};
+            RECT rcB = { 0, 0, 0x100, 0x40 };
+            RECT rcC = { 0, 1, 0x100, 0x34 };
+            RECT rcB3 = { 0, 0, 0x40, 0x40 };
+            RECT rcC3 = { 0, 1, 0x40, 0x34 };
+            RECT rc2 = { 0, 0, 0x100, 0x32 };
             OffsetRect(&rc2, size[2] - 0x105, 5);
-            m_panel2.SetupTextured(m_service->v06(aIconsMessageTe_0), rc2, m_service,
-                                   rcB, rcC);
+            m_panel2.SetupTextured(m_service->v06(aIconsMessageTe_0), rc2, m_service, rcB, rcC);
 
             int width = size[2] - 0x1FA;
             if (width < 0x40)
@@ -161,8 +159,7 @@ dword TARGET::Init(void * api)
             rc2.right = width;
             rc2.bottom = 0x32;
             OffsetRect(&rc2, (size[2] - width) / 2, 5);
-            m_panel3.SetupTextured(m_service->v06(aIconsMtSegment), rc2, m_service,
-                                   rcB3, rcC3);
+            m_panel3.SetupTextured(m_service->v06(aIconsMtSegment), rc2, m_service, rcB3, rcC3);
         }
     }
 
@@ -327,8 +324,7 @@ void TARGET::UpdateGeometry()
     Default.m_faces[13].v = 0.5f;
     Default.m_faces[13].color = 0x00FFFFFF;
 
-    SetupFace(&Default.m_faces[14], 0x00FFFFFF, fC, fB, 0.0f, 0.5f,
-              1.0f, 0.0f, 0xFF000000);
+    SetupFace(&Default.m_faces[14], 0x00FFFFFF, fC, fB, 0.0f, 0.5f, 1.0f, 0.0f, 0xFF000000);
 }
 
 dword TARGET::Realize(dword delta)

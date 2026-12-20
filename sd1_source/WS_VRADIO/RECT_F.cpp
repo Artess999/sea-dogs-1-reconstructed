@@ -12,4 +12,3 @@ void RECT_F::Floor()
     top = (float)floor(top);
     bottom = (float)floor(bottom);
 }
-

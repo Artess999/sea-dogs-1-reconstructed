@@ -29,8 +29,7 @@ int SQUAD_CONTROL::CountInactive()
                 ++result;
             ++e;
             --count;
-        }
-        while (count);
+        } while (count);
     }
     return result;
 }

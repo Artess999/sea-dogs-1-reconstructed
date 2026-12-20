@@ -92,8 +92,7 @@ int ICON_HP::Setup(int a2, RECT rcA, RECT rcB, SERVICE * service)
     return 1;
 }
 
-int ICON_HP::SetupEx(SQC_SHIP_OBJECT * ship, int texture, RECT rcA,
-                     SERVICE * service, RECT rcB, RECT rcC)
+int ICON_HP::SetupEx(SQC_SHIP_OBJECT * ship, int texture, RECT rcA, SERVICE * service, RECT rcB, RECT rcC)
 {
     if (!Setup(texture, rcA, rcB, service))
         return 0;
@@ -221,8 +220,7 @@ void ICON_HP::Update()
     m_bars[0].m_10 = ((SQC_SHIP_OBJECT *)m_owner)->m_7F8;
     if (((SQC_SHIP_OBJECT *)m_owner)->m_524)
         ((SQC_SHIP_OBJECT *)m_owner)->m_530 =
-            (float)((SQC_SHIP_OBJECT *)m_owner)->m_52C /
-            (float)((SQC_SHIP_OBJECT *)m_owner)->m_524;
+            (float)((SQC_SHIP_OBJECT *)m_owner)->m_52C / (float)((SQC_SHIP_OBJECT *)m_owner)->m_524;
     m_bars[1].m_10 = ((SQC_SHIP_OBJECT *)m_owner)->m_530;
     m_bars[2].m_10 = ((SQC_SHIP_OBJECT *)m_owner)->m_520;
 

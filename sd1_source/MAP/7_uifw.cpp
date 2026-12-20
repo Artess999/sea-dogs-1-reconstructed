@@ -5,8 +5,7 @@
 #include <string.h>
 #include "MAP.h"
 
-void __fastcall MapLoadLayoutRect(const char * app, const char * key, int id,
-                                  int dx, int dy, int image, RECT * out)
+void __fastcall MapLoadLayoutRect(const char * app, const char * key, int id, int dx, int dy, int image, RECT * out)
 {
     const char * text = g_path->GetKey(app, key);
     if (!strlen(text))
@@ -19,15 +18,11 @@ void __fastcall MapLoadLayoutRect(const char * app, const char * key, int id,
     a += dy;
     if (id != -1)
         e = id;
-    MapFillRect(image, e,
-                (int)(d * g_uiScaleX),
-                (int)(c * g_uiScaleY),
-                (int)(b * g_uiScaleX),
-                (int)(a * g_uiScaleY), out);
+    MapFillRect(image, e, (int)(d * g_uiScaleX), (int)(c * g_uiScaleY), (int)(b * g_uiScaleX), (int)(a * g_uiScaleY),
+                out);
 }
 
-int __fastcall MapLayoutPositions(const char * layout, RECT * rect,
-                                  int * xOut, int * yOut)
+int __fastcall MapLayoutPositions(const char * layout, RECT * rect, int * xOut, int * yOut)
 {
     int x = 0;
     int y = 0;
@@ -103,8 +98,7 @@ int __fastcall MapLayoutPositions(const char * layout, RECT * rect,
     return (int)xOut;
 }
 
-int __fastcall MapParseFormat(const char * app, const char * key,
-                              int surface, void * out)
+int __fastcall MapParseFormat(const char * app, const char * key, int surface, void * out)
 {
     int scaleFlag = 1;
     int hasImage = 0;
@@ -165,8 +159,7 @@ int __fastcall MapParseFormat(const char * app, const char * key,
     if (found)
     {
         MapSplitToken(found, Format->head.text, sz_1001f08c);
-        g_font->MeasureText(fontName, fontSize, 0, Format->head.text,
-                            &width, &height);
+        g_font->MeasureText(fontName, fontSize, 0, Format->head.text, &width, &height);
         textRect.left = 0;
         textRect.top = 0;
         textRect.right = width;
@@ -217,21 +210,18 @@ int __fastcall MapParseFormat(const char * app, const char * key,
     }
     OffsetRect(&rc, Format->x, Format->y);
 
-    MapDrawText(g_font, fontName, fontSize, (int)Format->surfaces[0],
-                0, 0, 0, 0, color, Format->head.text);
+    MapDrawText(g_font, fontName, fontSize, (int)Format->surfaces[0], 0, 0, 0, 0, color, Format->head.text);
     if (surface >= 0)
     {
-        MapDrawText(g_font, fontName, fontSize, surface,
-                    Format->x, Format->y, 0, 0, color, Format->head.text);
+        MapDrawText(g_font, fontName, fontSize, surface, Format->x, Format->y, 0, 0, color, Format->head.text);
     }
 
     g_font->m_hasAvg = 0;
     return 1;
 }
 
-CEdit * __fastcall MapCreateText(const char * app, const char * key,
-                               int surface, int a4, UI_NOTIFY callback, dword owner,
-                               MAP_2D * r2d)
+CEdit * __fastcall MapCreateText(const char * app, const char * key, int surface, int a4, UI_NOTIFY callback,
+                                 dword owner, MAP_2D * r2d)
 {
     int scaleFlag = 1;
     int type = -1;
@@ -322,28 +312,22 @@ CEdit * __fastcall MapCreateText(const char * app, const char * key,
     if (type >= 0)
     {
         g_api2d->v07(g_typeIcons[type].surface, &imageRect);
-        MapFillRect(surface, type,
-                    rc.left - imageRect.right,
-                    rc.top - imageRect.bottom,
-                    rc.right + imageRect.right,
+        MapFillRect(surface, type, rc.left - imageRect.right, rc.top - imageRect.bottom, rc.right + imageRect.right,
                     rc.bottom + imageRect.bottom, 0);
     }
 
     if (shadow)
         MapBlitRect(surface, g_unk_10020774, &rc, 1);
 
-    panel = r2d->CreateTextPanel(a4, &rc, g_font, fontName, fontSize,
-                                 surface, callback, owner);
+    panel = r2d->CreateTextPanel(a4, &rc, g_font, fontName, fontSize, surface, callback, owner);
     state = (UI_TEXT_PANEL_STATE *)panel;
     state->shadowColor = (dword)color2;
     state->color = (dword)color;
     return panel;
 }
 
-int __fastcall MapCreateButton(const char * app, const char * key,
-                               int surface, int a4, int a5, int a6,
-                               UI_NOTIFY callback, dword owner, void * slot,
-                               MAP_2D * r2d)
+int __fastcall MapCreateButton(const char * app, const char * key, int surface, int a4, int a5, int a6,
+                               UI_NOTIFY callback, dword owner, void * slot, MAP_2D * r2d)
 {
     int scaleFlag = 1;
     int fontSize = 0;
@@ -425,8 +409,7 @@ int __fastcall MapCreateButton(const char * app, const char * key,
                 }
                 suffix += 20;
                 ++surfaceSlot;
-            }
-            while (suffix < g_buttonSuffixes[0] + sizeof(g_buttonSuffixes));
+            } while (suffix < g_buttonSuffixes[0] + sizeof(g_buttonSuffixes));
             g_api2d->v07(Format->surfaces[0], &imageRect);
         }
     }
@@ -471,16 +454,14 @@ int __fastcall MapCreateButton(const char * app, const char * key,
     if (found)
     {
         sscanf(found, aD_16, &dxValue);
-        rc.right = (LONG)((double)dxValue *
-                          (scaleFlag ? g_uiScaleX : 1.0f));
+        rc.right = (LONG)((double)dxValue * (scaleFlag ? g_uiScaleX : 1.0f));
     }
 
     found = MapFindToken(layout, aDy_0);
     if (found)
     {
         sscanf(found, aD_17, &dyValue);
-        rc.bottom = (LONG)((double)dyValue *
-                           (scaleFlag ? g_uiScaleY : 1.0f));
+        rc.bottom = (LONG)((double)dyValue * (scaleFlag ? g_uiScaleY : 1.0f));
     }
 
     found = MapFindToken(layout, aRun_0);
@@ -549,22 +530,19 @@ int __fastcall MapCreateButton(const char * app, const char * key,
         }
         if (strlen(Format->head.button.caption))
         {
-            MapDrawText(g_font, fontName, fontSize, (int)*surfacePtr,
-                        (int)((localRect.right - localRect.left) / 2),
-                        (int)((localRect.bottom - localRect.top) / 2 + 1),
-                        5, 0, *colorPtr, Format->head.button.caption);
+            MapDrawText(g_font, fontName, fontSize, (int)*surfacePtr, (int)((localRect.right - localRect.left) / 2),
+                        (int)((localRect.bottom - localRect.top) / 2 + 1), 5, 0, *colorPtr,
+                        Format->head.button.caption);
         }
         if (Format->type >= 0)
         {
-            MapFillRect((int)*surfacePtr, Format->type, localRect.left,
-                        localRect.top, localRect.right,
+            MapFillRect((int)*surfacePtr, Format->type, localRect.left, localRect.top, localRect.right,
                         localRect.bottom, 0);
         }
         ++colorPtr;
         ++surfacePtr;
         --count;
-    }
-    while (count);
+    } while (count);
 
     widget = r2d->CreateButton(a4, &rc, styleFlags, a6, callback, owner);
     Format->widget = widget;
@@ -579,10 +557,8 @@ int __fastcall MapCreateButton(const char * app, const char * key,
     return 1;
 }
 
-CScrollBar * __fastcall MapCreateTextBox(const char * app, const char * key,
-                                         int surface, MAP_2D * r2d, int a5,
-                                         void * desc, UI_NOTIFY callback,
-                                         dword owner)
+CScrollBar * __fastcall MapCreateTextBox(const char * app, const char * key, int surface, MAP_2D * r2d, int a5,
+                                         void * desc, UI_NOTIFY callback, dword owner)
 {
     int values[8];
     int xPos, yPos, xPos2, yPos2, left, top, right, bottom;
@@ -597,8 +573,8 @@ CScrollBar * __fastcall MapCreateTextBox(const char * app, const char * key,
     for (int i = 0; i < 8; ++i)
         values[i] = -1;
     text = g_path->GetKey(app, key);
-    sscanf(text, aDDDDDDDD, &values[0], &values[1], &values[2], &values[3],
-           &values[4], &values[5], &values[6], &values[7]);
+    sscanf(text, aDDDDDDDD, &values[0], &values[1], &values[2], &values[3], &values[4], &values[5], &values[6],
+           &values[7]);
 
     xPos = (int)(values[1] * g_uiScaleX - 22.0f);
     yPos = (int)(values[2] * g_uiScaleY);
@@ -640,8 +616,7 @@ CScrollBar * __fastcall MapCreateTextBox(const char * app, const char * key,
     }
     if (values[0] >= 0)
     {
-        MapFillRect(surface, 2, rectUp.left - 7, rectUp.top - 7,
-                    rectDown.right + 7, rectDown.bottom + 7, 0);
+        MapFillRect(surface, 2, rectUp.left - 7, rectUp.top - 7, rectDown.right + 7, rectDown.bottom + 7, 0);
     }
     return edit;
 }

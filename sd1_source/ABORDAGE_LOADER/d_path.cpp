@@ -4,8 +4,7 @@
 #include "ABORDAGE_LOADER.h"
 
 static char g_slash[2] = "\\";
-static char g_interfaceFormat[] =
-    "RESOURCE\\TEXTS\\%s\\INI\\interface.ini";
+static char g_interfaceFormat[] = "RESOURCE\\TEXTS\\%s\\INI\\interface.ini";
 static char g_hashA[4] = "#";
 static char g_hashB[4] = "#";
 static char g_appName[8] = "main";
@@ -73,8 +72,7 @@ fail:
     return 0;
 }
 
-static const char * __fastcall ExtractToken(const char * src, char * dst,
-                                            const char * delim)
+static const char * __fastcall ExtractToken(const char * src, char * dst, const char * delim)
 {
     if (!src || !dst || !delim)
         return 0;
@@ -90,8 +88,7 @@ static const char * __fastcall ExtractToken(const char * src, char * dst,
             if (*src == d)
                 break;
             *dst++ = *src++;
-        }
-        while (remaining--);
+        } while (remaining--);
     }
 
     *dst = 0;
@@ -105,8 +102,7 @@ ABORDAGE_LOADER_PATH::~ABORDAGE_LOADER_PATH()
 {
 }
 
-ABORDAGE_LOADER_PATH::ABORDAGE_LOADER_PATH(const char * a2, const char * a3,
-                                           const char * a4)
+ABORDAGE_LOADER_PATH::ABORDAGE_LOADER_PATH(const char * a2, const char * a3, const char * a4)
 {
     GetCurrentDirectoryA(0xFF, m_dir);
     memcpy(&m_dir[strlen(m_dir)], g_slash, 2);
@@ -125,8 +121,7 @@ ABORDAGE_LOADER_PATH::ABORDAGE_LOADER_PATH(const char * a2, const char * a3,
         sprintf(m_ini, g_interfaceFormat, a4);
 }
 
-dword ABORDAGE_LOADER_PATH::GetIniString(const char * app, const char * key,
-                                         char * out)
+dword ABORDAGE_LOADER_PATH::GetIniString(const char * app, const char * key, char * out)
 {
     out[0] = 0;
     return GetPrivateProfileStringA(app, key, g_iniDefault, out, 0x400, m_ini);
@@ -151,8 +146,7 @@ void ABORDAGE_LOADER_PATH::ResolveIni(char * source)
             GetIniString(g_appName, keyName, returned);
             strcat(destination, returned);
             marker = FindMarker(p, g_hashC);
-        }
-        while (marker);
+        } while (marker);
 
         if (p)
             strcat(destination, p);

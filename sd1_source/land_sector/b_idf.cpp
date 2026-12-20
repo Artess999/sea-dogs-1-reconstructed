@@ -33,8 +33,7 @@ LAND_SECTOR_IDF::~LAND_SECTOR_IDF()
 
 BOOL LAND_SECTOR_IDF::Open(const char * filename)
 {
-    m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, NULL,
-                          OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (m_hFile == INVALID_HANDLE_VALUE)
         return 0;
     if (!m_hFile)
@@ -153,8 +152,7 @@ int LAND_SECTOR_IDF::FindRecord(const char * fieldName, const char * value)
         LoadRecord((int)r);
         for (dword i = 0; i < m_fieldCount; ++i)
         {
-            if (_strcmpi(fieldName, m_fields[i].name) == 0 &&
-                _strcmpi(m_fields[i].value, value) == 0)
+            if (_strcmpi(fieldName, m_fields[i].name) == 0 && _strcmpi(m_fields[i].value, value) == 0)
             {
                 m_foundRecord = r;
                 return (int)r;

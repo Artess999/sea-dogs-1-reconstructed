@@ -34,8 +34,7 @@ int ACTION_QUEST_FILE::Open(char * filename)
 {
     strcpy(m_file, filename);
     wsprintfA(m_path, aSS_0, m_dir, m_file);
-    HANDLE hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL,
-                               OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    HANDLE hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         return 0;
     DWORD bytesRead;
@@ -63,8 +62,7 @@ int ACTION_QUEST_FILE::LoadRecord(int index)
         return 0;
 
     wsprintfA(m_path, aSS_1, m_dir, m_file);
-    hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL,
-                        OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         return 0;
     if (!ReadFile(hFile, header, 12, &bytesRead, NULL))
@@ -77,8 +75,7 @@ int ACTION_QUEST_FILE::LoadRecord(int index)
         return 0;
 
     wsprintfA(m_path, aSS_2, m_dir, m_file);
-    hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL,
-                        OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         return 0;
 
@@ -131,8 +128,7 @@ int ACTION_QUEST_FILE::ReadHeader()
     if (!Buffer)
         return 0;
     wsprintfA(m_path, aSS_1, m_dir, m_file);
-    HANDLE hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL,
-                               OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    HANDLE hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         return 0;
     if (!ReadFile(hFile, Buffer, 12, &bytesRead, NULL))
@@ -156,8 +152,7 @@ const char * ACTION_QUEST_FILE::GetRecordName(int index)
     if (!Buffer)
         goto fail;
     wsprintfA(m_path, aSS_1, m_dir, m_file);
-    hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL,
-                        OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         goto fail;
     if (!ReadFile(hFile, Buffer, 12, &bytesRead, NULL))

@@ -57,12 +57,10 @@ inline void NSEA_InitLods(NSEA_LOD * lod)
                 dim >>= 1;
                 ++i;
                 ++grid;
-            }
-            while (i < levels);
+            } while (i < levels);
         }
         ++lod;
-    }
-    while (--count);
+    } while (--count);
 }
 #pragma inline_depth()
 
@@ -89,8 +87,7 @@ NSEA::NSEA()
         {
             total += (1 << levels) * (1 << levels);
             ++levels;
-        }
-        while ((m_gridSize >> levels) >= m_minGrid);
+        } while ((m_gridSize >> levels) >= m_minGrid);
     }
     byte ** mapPointers = new byte *[levels];
     m_heightMap = mapPointers;
@@ -107,8 +104,7 @@ NSEA::NSEA()
             offset += count;
             ++i;
             ++out;
-        }
-        while ((m_gridSize >> i) >= m_minGrid);
+        } while ((m_gridSize >> i) >= m_minGrid);
     }
     m_heightTotalBytes = offset;
 }
@@ -117,7 +113,7 @@ NSEA::~NSEA()
 {
     delete[] m_heightMap[0];
     delete[] m_heightMap;
-    NSEA_LOD *lod = &m_lods[3] + 1;
+    NSEA_LOD * lod = &m_lods[3] + 1;
     int count = 4;
     do
     {
@@ -125,8 +121,7 @@ NSEA::~NSEA()
         for (int n = lod->m_levels - 1; n >= 0; --n)
             delete[] lod->m_grids[n];
         delete[] lod->m_spectrum;
-    }
-    while (--count);
+    } while (--count);
 }
 
 dword NSEA::Init(void * api)
@@ -143,12 +138,10 @@ dword NSEA::Init(void * api)
     do
     {
         int k = 1 << n;
-        lod->GenerateSpectrum((1.0f / (float)k) * 1024.0f,
-                              (float)k * 2.0e-12f, 20.0f, 1.0f, 0.0f);
+        lod->GenerateSpectrum((1.0f / (float)k) * 1024.0f, (float)k * 2.0e-12f, 20.0f, 1.0f, 0.0f);
         --n;
         ++lod;
-    }
-    while (n > -1);
+    } while (n > -1);
     m_flags = 1;
     return 1;
 }
@@ -179,9 +172,7 @@ dword NSEA::f4(dword a, dword b)
     NSEA_VIEW * view = (NSEA_VIEW *)m_api->v75(0);
     float w = (float)view->m_58;
     float h = (float)view->m_54;
-    UpdateTransform(view->m_x, view->m_y, view->m_z,
-                    view->m_ax, view->m_ay, view->m_az,
-                    1.0f / view->m_44,
+    UpdateTransform(view->m_x, view->m_y, view->m_z, view->m_ax, view->m_ay, view->m_az, 1.0f / view->m_44,
                     w / (h * view->m_44), h, w);
 
     float matrix[16];
@@ -207,9 +198,8 @@ dword NSEA::f4(dword a, dword b)
 // Camera / terrain transform.
 // ---------------------------------------------------------------------------
 
-void NSEA::UpdateTransform(float x, float y, float z,
-                           float ax, float ay, float az,
-                           float a8, float a9, float a10, float a11)
+void NSEA::UpdateTransform(float x, float y, float z, float ax, float ay, float az, float a8, float a9, float a10,
+                           float a11)
 {
     float cell256 = m_cellScale * 256.0f;
     m_cam[0] = x;
@@ -347,23 +337,14 @@ float NSEA::CalcDistanceFactor(NSEA_VEC3 point)
     fVar7 = fVar7 * point.z;
     float fVar9 = fVar1 * m_inv[6] + fVar2 * m_inv[7] + fVar7 * m_inv[8];
     float fVar8 = 1.0f / (fVar9 * fVar9);
-    float fVar3 = (fVar9 * m_inv[0] -
-                   (fVar1 * m_inv[0] + fVar2 * m_inv[1] + fVar7 * m_inv[2]) *
-                   m_inv[6]) * fVar8;
-    float fVar4 = (fVar9 * m_inv[1] -
-                   (fVar1 * m_inv[0] + fVar2 * m_inv[1] + fVar7 * m_inv[2]) *
-                   m_inv[7]) * fVar8;
-    float fVar5 = (fVar9 * m_inv[3] -
-                   (fVar1 * m_inv[3] + fVar2 * m_inv[4] + fVar7 * m_inv[5]) *
-                   m_inv[6]) * fVar8;
-    float fVar6 = (fVar9 * m_inv[4] -
-                   (fVar1 * m_inv[3] + fVar2 * m_inv[4] + fVar7 * m_inv[5]) *
-                   m_inv[7]) * fVar8;
+    float fVar3 = (fVar9 * m_inv[0] - (fVar1 * m_inv[0] + fVar2 * m_inv[1] + fVar7 * m_inv[2]) * m_inv[6]) * fVar8;
+    float fVar4 = (fVar9 * m_inv[1] - (fVar1 * m_inv[0] + fVar2 * m_inv[1] + fVar7 * m_inv[2]) * m_inv[7]) * fVar8;
+    float fVar5 = (fVar9 * m_inv[3] - (fVar1 * m_inv[3] + fVar2 * m_inv[4] + fVar7 * m_inv[5]) * m_inv[6]) * fVar8;
+    float fVar6 = (fVar9 * m_inv[4] - (fVar1 * m_inv[3] + fVar2 * m_inv[4] + fVar7 * m_inv[5]) * m_inv[7]) * fVar8;
     return fVar3 * fVar3 + fVar4 * fVar4 + fVar5 * fVar5 + fVar6 * fVar6;
 }
 
-void NSEA::UpdateLodLevels(float x0, float y0, float z0,
-                           float x1, float y1, float z1)
+void NSEA::UpdateLodLevels(float x0, float y0, float z0, float x1, float y1, float z1)
 {
     (void)y0;
     (void)y1;
@@ -410,12 +391,9 @@ void NSEA::UpdateLodLevels(float x0, float y0, float z0,
         m_lodMin = 0;
 }
 
-static inline float TestPlane(NSEA_VEC3 p, const NSEA_VEC3 *plane,
-                               const float *cam)
+static inline float TestPlane(NSEA_VEC3 p, const NSEA_VEC3 * plane, const float * cam)
 {
-    return (p.x - cam[0]) * plane->x +
-           (p.y - cam[1]) * plane->y +
-           (p.z - cam[2]) * plane->z;
+    return (p.x - cam[0]) * plane->x + (p.y - cam[1]) * plane->y + (p.z - cam[2]) * plane->z;
 }
 
 int NSEA::TestPoint(NSEA_VEC3 p)
@@ -434,8 +412,7 @@ int NSEA::TestPoint(NSEA_VEC3 p)
     return r;
 }
 
-int NSEA::TestBox(float x0, float y0, float z0,
-                  float x1, float y1, float z1)
+int NSEA::TestBox(float x0, float y0, float z0, float x1, float y1, float z1)
 {
     int result = TestPoint(MakeVec(x0, y0, z0));
     int all = result & 0xff;
@@ -623,8 +600,7 @@ char NSEA::NeighborE(int x, int y, int level)
             x >>= 1;
             --level;
             result = (char)m_heightMap[level][(y << level) + x];
-        }
-        while (result == -1);
+        } while (result == -1);
     }
     return result;
 }
@@ -647,8 +623,7 @@ char NSEA::NeighborF(int x, int y, int level)
             x >>= 1;
             --level;
             result = (char)m_heightMap[level][(y << level) + x];
-        }
-        while (result == -1);
+        } while (result == -1);
     }
     return result;
 }
@@ -671,8 +646,7 @@ char NSEA::NeighborG(int x, int y, int level)
             x >>= 1;
             --level;
             result = (char)m_heightMap[level][(y << level) + x];
-        }
-        while (result == -1);
+        } while (result == -1);
     }
     return result;
 }
@@ -695,8 +669,7 @@ char NSEA::NeighborH(int x, int y, int level)
             x >>= 1;
             --level;
             result = (char)m_heightMap[level][(y << level) + x];
-        }
-        while (result == -1);
+        } while (result == -1);
     }
     return result;
 }
@@ -896,24 +869,21 @@ void NSEA::ColorizeVertices()
         float ry = nn.y * two + vdir.y;
         float rz = nn.z * two + vdir.z;
         float v28 = (float)sqrt((nd * nd - 1.0f) * 0.5625f + 1.0f);
-        float v26 = (nd - v28 * 0.75f) /
-            (v28 * 0.75f - (nn.z * vdir.z + nn.y * vdir.y + nn.x * vdir.x));
+        float v26 = (nd - v28 * 0.75f) / (v28 * 0.75f - (nn.z * vdir.z + nn.y * vdir.y + nn.x * vdir.x));
         float v9 = (nd * 0.75f - v28) / (nd * 0.75f + v28);
         float v10 = (v9 * v9 + v26 * v26) * 0.25f;
         int gray = (int)(v10 * 255.0f);
         v->diffuse = (dword)(gray | ((gray | (gray << 8)) << 8));
         float f = 1.0f - v10;
         NSEA_VEC3 tmp;
-        Vec3Set(&tmp, f * g_deadVecA.x, f * g_deadVecA.y,
-                f * g_deadVecA.z);
+        Vec3Set(&tmp, f * g_deadVecA.x, f * g_deadVecA.y, f * g_deadVecA.z);
         NSEA_VEC3 color;
         color.Copy(&tmp);
         int fog = (int)(exp(-0.01f * dist) * 255.0);
         int r = (int)(color.x * 255.0f);
         int g = (int)(color.y * 255.0f);
         int b = (int)(color.z * 255.0f);
-        v->specular = ((dword)fog << 24) | ((dword)r << 16) |
-                      ((dword)g << 8) | (dword)b;
+        v->specular = ((dword)fog << 24) | ((dword)r << 16) | ((dword)g << 8) | (dword)b;
         float den = ry + 1.0f;
         v->u = (rx / den + 1.0f) * 0.5f;
         v->v = (rz / den + 1.0f) * 0.5f;
@@ -925,8 +895,7 @@ void NSEA::ColorizeVertices()
 // Patch vertex assembly (0x10003320, 0x38B0, 0x3B10, 0x3DA0).
 // ---------------------------------------------------------------------------
 
-void NSEA::FillPatchVertices(NSEA_VERTEX * verts, int x0, int z0, int cells,
-                             int lod)
+void NSEA::FillPatchVertices(NSEA_VERTEX * verts, int x0, int z0, int cells, int lod)
 {
     float step = (float)(1 << lod) * m_cellScale;
     float z = (float)z0 * step + m_origin[2];
@@ -1118,8 +1087,7 @@ void NSEA::FillPatchVertices(NSEA_VERTEX * verts, int x0, int z0, int cells,
             {
                 for (int c = x0; c <= endX; ++c)
                 {
-                    NSEA_GRID_CELL * node =
-                        &grid[(r & (dim - 1)) * dim + (c & (dim - 1))];
+                    NSEA_GRID_CELL * node = &grid[(r & (dim - 1)) * dim + (c & (dim - 1))];
                     p->y += node->m_height.m_re;
                     p->nx += node->m_normal.m_re;
                     p->nz += node->m_normal.m_im;
@@ -1130,8 +1098,7 @@ void NSEA::FillPatchVertices(NSEA_VERTEX * verts, int x0, int z0, int cells,
     }
 }
 
-void NSEA::AddRowCorrection(NSEA_VERTEX * verts, int x, int z, int cells,
-                            int lod)
+void NSEA::AddRowCorrection(NSEA_VERTEX * verts, int x, int z, int cells, int lod)
 {
     if (cells >= 0)
     {
@@ -1190,15 +1157,14 @@ void NSEA::AddRowCorrection(NSEA_VERTEX * verts, int x, int z, int cells,
                             }
                         }
                         ++col;
-                    }
-                    while (col < endX);
+                    } while (col < endX);
                     int c = col & (dim - 1);
                     NSEA_GRID_CELL * n = &grid[rowBase + c];
                     p->y += n->m_height.m_re;
                     p->nx += n->m_normal.m_re;
                     p->nz += n->m_normal.m_im;
                 }
-                        }
+            }
             else
             {
                 int idx = lod - layer;
@@ -1211,23 +1177,20 @@ void NSEA::AddRowCorrection(NSEA_VERTEX * verts, int x, int z, int cells,
                     p = verts;
                     do
                     {
-                        NSEA_GRID_CELL * n =
-                            &grid[(col & (dim - 1)) + (z & (dim - 1)) * dim];
+                        NSEA_GRID_CELL * n = &grid[(col & (dim - 1)) + (z & (dim - 1)) * dim];
                         p->y += n->m_height.m_re;
                         p->nx += n->m_normal.m_re;
                         p->nz += n->m_normal.m_im;
                         p += 2;
                         ++col;
-                    }
-                    while (col <= endX);
+                    } while (col <= endX);
                 }
-                        }
+            }
         }
     }
 }
 
-void NSEA::AddColumnCorrection(NSEA_VERTEX * verts, int x, int z, int cells,
-                               int lod)
+void NSEA::AddColumnCorrection(NSEA_VERTEX * verts, int x, int z, int cells, int lod)
 {
     int stride = cells * 4 + 2;
     if (cells >= 0)
@@ -1240,8 +1203,7 @@ void NSEA::AddColumnCorrection(NSEA_VERTEX * verts, int x, int z, int cells,
             p->y = m_origin[1];
             p->nx = 0.0f;
             p += stride;
-        }
-        while (--n);
+        } while (--n);
     }
     int layer = 0;
     int level = lod;
@@ -1263,15 +1225,13 @@ void NSEA::AddColumnCorrection(NSEA_VERTEX * verts, int x, int z, int cells,
                     int row = z;
                     do
                     {
-                        NSEA_GRID_CELL * cell =
-                            &grid[(row & (dim - 1)) * dim + col];
+                        NSEA_GRID_CELL * cell = &grid[(row & (dim - 1)) * dim + col];
                         p->y += cell->m_height.m_re;
                         p->nx += cell->m_normal.m_re;
                         p->nz += cell->m_normal.m_im;
                         p += stride;
                         ++row;
-                    }
-                    while (row <= endZ);
+                    } while (row <= endZ);
                 }
             }
             else
@@ -1291,11 +1251,9 @@ void NSEA::AddColumnCorrection(NSEA_VERTEX * verts, int x, int z, int cells,
                     int row = startZ;
                     do
                     {
-                        NSEA_GRID_CELL * n0 =
-                            &grid[(row & mask) * dim + col];
+                        NSEA_GRID_CELL * n0 = &grid[(row & mask) * dim + col];
                         ++row;
-                        NSEA_GRID_CELL * n1 =
-                            &grid[(row & mask) * dim + col];
+                        NSEA_GRID_CELL * n1 = &grid[(row & mask) * dim + col];
                         float h = n0->m_height.m_re;
                         float dh = (n1->m_height.m_re - h) * inv;
                         float nx = n0->m_normal.m_re;
@@ -1314,13 +1272,10 @@ void NSEA::AddColumnCorrection(NSEA_VERTEX * verts, int x, int z, int cells,
                                 h += dh;
                                 nx += dnx;
                                 nz += dnz;
-                            }
-                            while (--k);
+                            } while (--k);
                         }
-                    }
-                    while (row < endZ);
-                    NSEA_GRID_CELL * end =
-                        &grid[(row & mask) * dim + col];
+                    } while (row < endZ);
+                    NSEA_GRID_CELL * end = &grid[(row & mask) * dim + col];
                     p->y += end->m_height.m_re;
                     p->nx += end->m_normal.m_re;
                     p->nz += end->m_normal.m_im;
@@ -1331,8 +1286,7 @@ void NSEA::AddColumnCorrection(NSEA_VERTEX * verts, int x, int z, int cells,
         --level;
         gridBase += sizeof(NSEA_LOD) / sizeof(NSEA_GRID_CELL *);
         gridLevel += sizeof(NSEA_LOD) / sizeof(NSEA_GRID_CELL *) - 1;
-    }
-    while (layer < 4);
+    } while (layer < 4);
 }
 
 void NSEA::AddCornerVertex(NSEA_VERTEX * vert, int x, int z, int lod)
@@ -1353,21 +1307,18 @@ void NSEA::AddCornerVertex(NSEA_VERTEX * vert, int x, int z, int lod)
                 int dim = m_baseGrid >> level;
                 int mask = dim - 1;
                 NSEA_GRID_CELL * grid = *gridLevel;
-                NSEA_GRID_CELL * cell =
-                    &grid[(mask & x) + (mask & z) * dim];
+                NSEA_GRID_CELL * cell = &grid[(mask & x) + (mask & z) * dim];
                 vert->y += cell->m_height.m_re;
                 vert->nx += cell->m_normal.m_re;
                 vert->nz += cell->m_normal.m_im;
-                        }
+            }
             else
             {
                 int shift = layer - lod;
                 int dim = m_baseGrid;
                 int mask = dim - 1;
                 NSEA_GRID_CELL * grid = *gridBase;
-                NSEA_GRID_CELL * cell =
-                    &grid[(mask & (x >> shift)) +
-                          (mask & (z >> shift)) * dim];
+                NSEA_GRID_CELL * cell = &grid[(mask & (x >> shift)) + (mask & (z >> shift)) * dim];
                 vert->y += cell->m_height.m_re;
                 vert->nx += cell->m_normal.m_re;
                 vert->nz += cell->m_normal.m_im;
@@ -1377,8 +1328,7 @@ void NSEA::AddCornerVertex(NSEA_VERTEX * vert, int x, int z, int lod)
         --level;
         gridBase += sizeof(NSEA_LOD) / sizeof(NSEA_GRID_CELL *);
         gridLevel += sizeof(NSEA_LOD) / sizeof(NSEA_GRID_CELL *) - 1;
-    }
-    while (layer < 4);
+    } while (layer < 4);
 }
 
 // ---------------------------------------------------------------------------
@@ -1395,41 +1345,30 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
 
     FillPatchVertices(m_mesh.m_vertices, x0, z0, cells, lod);
     if (flags & 0x200)
-        AddRowCorrection(m_mesh.m_vertices, x0 >> 1, z0 >> 1,
-                         cells >> 1, lod + 1);
+        AddRowCorrection(m_mesh.m_vertices, x0 >> 1, z0 >> 1, cells >> 1, lod + 1);
     if (flags & 0x400)
-        AddColumnCorrection(m_mesh.m_vertices, x0 >> 1, z0 >> 1,
-                            cells >> 1, lod + 1);
+        AddColumnCorrection(m_mesh.m_vertices, x0 >> 1, z0 >> 1, cells >> 1, lod + 1);
     if (flags & 0x100)
-        AddRowCorrection(m_mesh.m_vertices + cells * rowLen, x0 >> 1,
-                         (z0 + cells) >> 1, cells >> 1, lod + 1);
+        AddRowCorrection(m_mesh.m_vertices + cells * rowLen, x0 >> 1, (z0 + cells) >> 1, cells >> 1, lod + 1);
     if (flags & 0x800)
-        AddColumnCorrection(m_mesh.m_vertices + rowLen - 1,
-                            (x0 + cells) >> 1, z0 >> 1, cells >> 1,
-                            lod + 1);
+        AddColumnCorrection(m_mesh.m_vertices + rowLen - 1, (x0 + cells) >> 1, z0 >> 1, cells >> 1, lod + 1);
 
     if (flags & 2)
         AddCornerVertex(m_mesh.m_vertices, x0 >> 2, z0 >> 2, lod + 2);
     else if (flags & 0x20)
         AddCornerVertex(m_mesh.m_vertices, x0 >> 1, z0 >> 1, lod + 1);
     if (flags & 8)
-        AddCornerVertex(m_mesh.m_vertices + rowLen - 1,
-                        (x0 + cells) >> 2, z0 >> 2, lod + 2);
+        AddCornerVertex(m_mesh.m_vertices + rowLen - 1, (x0 + cells) >> 2, z0 >> 2, lod + 2);
     else if (flags & 0x80)
-        AddCornerVertex(m_mesh.m_vertices + rowLen - 1,
-                        (x0 + cells) >> 1, z0 >> 1, lod + 1);
+        AddCornerVertex(m_mesh.m_vertices + rowLen - 1, (x0 + cells) >> 1, z0 >> 1, lod + 1);
     if (flags & 1)
-        AddCornerVertex(m_mesh.m_vertices + cells * rowLen, x0 >> 2,
-                        (z0 + cells) >> 2, lod + 2);
+        AddCornerVertex(m_mesh.m_vertices + cells * rowLen, x0 >> 2, (z0 + cells) >> 2, lod + 2);
     else if (flags & 0x10)
-        AddCornerVertex(m_mesh.m_vertices + cells * rowLen, x0 >> 1,
-                        (z0 + cells) >> 1, lod + 1);
+        AddCornerVertex(m_mesh.m_vertices + cells * rowLen, x0 >> 1, (z0 + cells) >> 1, lod + 1);
     if (flags & 4)
-        AddCornerVertex(m_mesh.m_vertices + rowLen * rowLen - 1,
-                        (x0 + cells) >> 2, (z0 + cells) >> 2, lod + 2);
+        AddCornerVertex(m_mesh.m_vertices + rowLen * rowLen - 1, (x0 + cells) >> 2, (z0 + cells) >> 2, lod + 2);
     else if (flags & 0x40)
-        AddCornerVertex(m_mesh.m_vertices + rowLen * rowLen - 1,
-                        (x0 + cells) >> 1, (z0 + cells) >> 1, lod + 1);
+        AddCornerVertex(m_mesh.m_vertices + rowLen * rowLen - 1, (x0 + cells) >> 1, (z0 + cells) >> 1, lod + 1);
 
     NSEA_TRI * t = m_mesh.m_triangles;
 
@@ -1473,12 +1412,10 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
                     ++t;
                 }
                 ++c;
-            }
-            while (c < cells - 1);
+            } while (c < cells - 1);
             ++r;
             base += rowLen;
-        }
-        while (r < cells - 1);
+        } while (r < cells - 1);
     }
 
     int half = cells >> 1;
@@ -1507,8 +1444,7 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
                 ++t;
                 v15 += 2;
                 --cnt;
-            }
-            while (cnt);
+            } while (cnt);
         }
     }
     else if (half > 0)
@@ -1524,8 +1460,7 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
             ++t;
             v15 += 2;
             --cnt;
-        }
-        while (cnt);
+        } while (cnt);
     }
 
     int hm1 = half - 1;
@@ -1551,8 +1486,7 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
             v15 += 2;
             v16 += 2;
             --cnt;
-        }
-        while (cnt);
+        } while (cnt);
     }
 
     // Right / left edge bands.
@@ -1579,8 +1513,7 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
                 v74 += stepRows;
                 v16 += stepRows;
                 --cnt;
-            }
-            while (cnt);
+            } while (cnt);
         }
     }
     else if (half > 0)
@@ -1597,8 +1530,7 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
             v74 += stepRows;
             ++t;
             --cnt;
-        }
-        while (cnt);
+        } while (cnt);
     }
 
     // Bottom inner band.
@@ -1624,8 +1556,7 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
                 ++t;
                 v23 += stepRows;
                 --n;
-            }
-            while (n);
+            } while (n);
         }
     }
 
@@ -1651,8 +1582,7 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
                 ++t;
                 --n;
                 v15 = v23;
-            }
-            while (n);
+            } while (n);
         }
     }
     else if (half > 0)
@@ -1668,8 +1598,7 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
             ++t;
             --n;
             v15 -= 2;
-        }
-        while (n);
+        } while (n);
     }
 
     // Bottom inner band.
@@ -1693,8 +1622,7 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
                 ++t;
                 v15 -= 2;
                 --n;
-            }
-            while (n);
+            } while (n);
         }
     }
 
@@ -1721,8 +1649,7 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
                 v15 -= 2 * rowLen;
                 v16 -= 2 * rowLen;
                 --n;
-            }
-            while (n);
+            } while (n);
         }
     }
     else
@@ -1744,8 +1671,7 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
                 t->texture = m_material;
                 ++t;
                 --n;
-            }
-            while (n);
+            } while (n);
         }
     }
 
@@ -1771,8 +1697,7 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
                 v15 -= 2 * rowLen;
                 v16 -= 2 * rowLen;
                 --n;
-            }
-            while (n);
+            } while (n);
         }
     }
 
@@ -1797,8 +1722,7 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
                 dir.x = src->x - camX;
                 dir.y = 0.0f;
                 dir.z = src->z - camZ;
-                float len = (float)sqrt(dir.x * dir.x + dir.z * dir.z +
-                                        dir.y * dir.y);
+                float len = (float)sqrt(dir.x * dir.x + dir.z * dir.z + dir.y * dir.y);
                 float yoff = (dir.y / len) * 10000.0f;
                 float zoff = (dir.z / len) * 10000.0f;
                 dst->x = (dir.x / len) * 10000.0f + camX;
@@ -1814,8 +1738,7 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
                 ++src;
                 ++dst;
                 --n;
-            }
-            while (n);
+            } while (n);
         }
         if (cells > 0)
         {
@@ -1864,8 +1787,7 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
                 ++dst;
                 --src;
                 --n;
-            }
-            while (n);
+            } while (n);
         }
         int v102 = last;
         if (cells > 0)
@@ -1919,8 +1841,7 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
                 ++dst;
                 src += rowLen;
                 --n;
-            }
-            while (n);
+            } while (n);
         }
         int v103 = cells;
         if (cells > 0)
@@ -1975,8 +1896,7 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
                 ++dst;
                 src -= rowLen;
                 --n;
-            }
-            while (n);
+            } while (n);
         }
         int v104 = v87;
         if (cells > 0)

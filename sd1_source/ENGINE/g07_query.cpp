@@ -3,15 +3,13 @@
 #include <math.h>
 #include "g07_geometry.h"
 
-static __inline bool ObjectSegmentRangeTest(const GeometryObject *object,
-                                   const float *start, const float *end)
+static __inline bool ObjectSegmentRangeTest(const GeometryObject * object, const float * start, const float * end)
 {
     float v53 = end[0] - start[0];
     float v54 = end[2] - start[2];
     float v55 = object->m_pos[0] - start[0];
     float v56 = object->m_pos[2] - start[2];
-    float v90 = (object->m_pos[1] - start[1]) * v54 -
-                v56 * (end[1] - start[1]);
+    float v90 = (object->m_pos[1] - start[1]) * v54 - v56 * (end[1] - start[1]);
     float v91 = v56 * v53 - v54 * v55;
     float px = object->m_pos[0] - start[0];
     float py = object->m_pos[1] - start[1];
@@ -27,8 +25,7 @@ static __inline bool ObjectSegmentRangeTest(const GeometryObject *object,
     return radius * radius > distSq;
 }
 
-static __inline void TransformWorldToObject(const GeometryObject *object,
-                                   const float *world, float out[3])
+static __inline void TransformWorldToObject(const GeometryObject * object, const float * world, float out[3])
 {
     float px = world[0] - object->m_pos[0];
     float py = world[1] - object->m_pos[1];
@@ -39,17 +36,15 @@ static __inline void TransformWorldToObject(const GeometryObject *object,
 }
 
 // 0x405c70
-char EngineGeometry::TraceBsp(BspNode *node, const double *start, const double *end)
+char EngineGeometry::TraceBsp(BspNode * node, const double * start, const double * end)
 {
     double v3;
     double v4;
     while (1)
     {
-        v3 = (double)node->m_normal[2] * start[2] +
-             (double)node->m_normal[1] * start[1] +
+        v3 = (double)node->m_normal[2] * start[2] + (double)node->m_normal[1] * start[1] +
              (double)node->m_normal[0] * start[0] - (double)node->m_d;
-        v4 = (double)node->m_normal[2] * end[2] +
-             (double)node->m_normal[1] * end[1] +
+        v4 = (double)node->m_normal[2] * end[2] + (double)node->m_normal[1] * end[1] +
              (double)node->m_normal[0] * end[0] - (double)node->m_d;
         if (v4 * v3 < 0.0)
             break;
@@ -76,8 +71,8 @@ char EngineGeometry::TraceBsp(BspNode *node, const double *start, const double *
     point[1] = v32 * v49 + start[1];
     point[2] = v32 * v50 + start[2];
 
-    BspNode *nearNode;
-    BspNode *farNode;
+    BspNode * nearNode;
+    BspNode * farNode;
     if (v3 <= 0.0)
     {
         nearNode = node->m_back;
@@ -95,16 +90,16 @@ char EngineGeometry::TraceBsp(BspNode *node, const double *start, const double *
         return 1;
     }
 
-    dword *idPtr = &node->m_ids[0];
+    dword * idPtr = &node->m_ids[0];
     while (1)
     {
         dword id = *idPtr;
-        GeometryGroup *group = g_activeGroupTable[(id >> 16) & 0x7fff];
-        GeometryTriangleIndices *triangles = group->GetTriangles();
-        GeometryTriangleIndices &tri = triangles[(word)id];
-        GeometryVertex *v0 = &group->m_vertices[tri.m_index[0]];
-        GeometryVertex *v1 = &group->m_vertices[tri.m_index[1]];
-        GeometryVertex *v2 = &group->m_vertices[tri.m_index[2]];
+        GeometryGroup * group = g_activeGroupTable[(id >> 16) & 0x7fff];
+        GeometryTriangleIndices * triangles = group->GetTriangles();
+        GeometryTriangleIndices & tri = triangles[(word)id];
+        GeometryVertex * v0 = &group->m_vertices[tri.m_index[0]];
+        GeometryVertex * v1 = &group->m_vertices[tri.m_index[1]];
+        GeometryVertex * v2 = &group->m_vertices[tri.m_index[2]];
 
         double v12 = (double)v1->m_x - v0->m_x;
         double v40 = (double)v1->m_y - v0->m_y;
@@ -120,9 +115,7 @@ char EngineGeometry::TraceBsp(BspNode *node, const double *start, const double *
         double v47 = v16 * v12 - v15 * v40;
 
         bool hit = false;
-        if ((v37 * v40 - v35 * v41) * v45 +
-            (v18 * v41 - v37 * v12) * v46 +
-            (v35 * v12 - v18 * v40) * v47 >= 0.0)
+        if ((v37 * v40 - v35 * v41) * v45 + (v18 * v41 - v37 * v12) * v46 + (v35 * v12 - v18 * v40) * v47 >= 0.0)
         {
             double v21 = (double)v2->m_x - v1->m_x;
             double v22 = (double)v2->m_y - v1->m_y;
@@ -130,9 +123,9 @@ char EngineGeometry::TraceBsp(BspNode *node, const double *start, const double *
             double v36 = point[1] - v1->m_y;
             double v38 = point[2] - v1->m_z;
             double vx = point[0] - v1->m_x;
-            if ((v22 * v38 - v23 * v36) * (v23 * v40 - v22 * v41) +
-                (v22 * v12 - v21 * v40) * (v21 * v36 - v22 * vx) +
-                (v21 * v41 - v23 * v12) * (v23 * vx - v21 * v38) >= 0.0)
+            if ((v22 * v38 - v23 * v36) * (v23 * v40 - v22 * v41) + (v22 * v12 - v21 * v40) * (v21 * v36 - v22 * vx) +
+                    (v21 * v41 - v23 * v12) * (v23 * vx - v21 * v38) >=
+                0.0)
             {
                 hit = true;
             }
@@ -143,9 +136,8 @@ char EngineGeometry::TraceBsp(BspNode *node, const double *start, const double *
             g_treeHitT = (float)v32;
             g_bspHitTriangleIndex = (word)id;
             g_bspHitGroupIndex = (id >> 16) & 0x7fff;
-            double side = (double)node->m_normal[2] * v50 +
-                          (double)node->m_normal[1] * v49 +
-                          (double)node->m_normal[0] * v48;
+            double side =
+                (double)node->m_normal[2] * v50 + (double)node->m_normal[1] * v49 + (double)node->m_normal[0] * v48;
             if (side < 0.0)
             {
                 g_treeHitNormal[0] = node->m_normal[0];
@@ -175,25 +167,24 @@ char EngineGeometry::TraceBsp(BspNode *node, const double *start, const double *
 }
 
 // 0x4055e0
-char EngineGeometry::TraceMeshTriangles(const float *start, const float *end, int model)
+char EngineGeometry::TraceMeshTriangles(const float * start, const float * end, int model)
 {
     int v4 = model;
     char result = 0;
     char hitFlag = 0;
-    GeometryModelData *modelData = (GeometryModelData *)m_records[model].m_parts[0];
+    GeometryModelData * modelData = (GeometryModelData *)m_records[model].m_parts[0];
     if (modelData->m_groupCount <= 0)
         return result;
 
     for (int groupIndex = 0; groupIndex < modelData->m_groupCount; ++groupIndex)
     {
-        GeometryVertex *vertices;
-        GeometryTriangleIndices *indices;
-        GeometryGroup *group = G07FetchGroup(reinterpret_cast<G04_CACHE *>(this),
-                                             &vertices, &indices, v4, groupIndex);
+        GeometryVertex * vertices;
+        GeometryTriangleIndices * indices;
+        GeometryGroup * group = G07FetchGroup(reinterpret_cast<G04_CACHE *>(this), &vertices, &indices, v4, groupIndex);
         for (int triangleIndex = 0; triangleIndex < (int)group->m_triangleCount; ++triangleIndex)
         {
-            GeometryTriangleIndices &tri = indices[triangleIndex];
-            GeometryVertex *v[3];
+            GeometryTriangleIndices & tri = indices[triangleIndex];
+            GeometryVertex * v[3];
             v[0] = &vertices[tri.m_index[0]];
             v[1] = &vertices[tri.m_index[1]];
             v[2] = &vertices[tri.m_index[2]];
@@ -201,14 +192,11 @@ char EngineGeometry::TraceMeshTriangles(const float *start, const float *end, in
             float p[3][3];
             for (int n = 0; n < 3; ++n)
             {
-                p[n][0] = v[n]->m_z * group->m_axisZ[0] +
-                          group->m_axisY[0] * v[n]->m_y +
+                p[n][0] = v[n]->m_z * group->m_axisZ[0] + group->m_axisY[0] * v[n]->m_y +
                           group->m_axisX[0] * v[n]->m_x + group->m_origin[0];
-                p[n][1] = group->m_axisX[1] * v[n]->m_x +
-                          v[n]->m_z * group->m_axisZ[1] +
+                p[n][1] = group->m_axisX[1] * v[n]->m_x + v[n]->m_z * group->m_axisZ[1] +
                           v[n]->m_y * group->m_axisY[1] + group->m_origin[1];
-                p[n][2] = group->m_axisY[2] * v[n]->m_y +
-                          v[n]->m_x * group->m_axisX[2] +
+                p[n][2] = group->m_axisY[2] * v[n]->m_y + v[n]->m_x * group->m_axisX[2] +
                           v[n]->m_z * group->m_axisZ[2] + group->m_origin[2];
             }
 
@@ -227,15 +215,10 @@ char EngineGeometry::TraceMeshTriangles(const float *start, const float *end, in
             float normal[3];
             GeometryScaleVector(normal, normalInput, v29);
 
-            double v16 = (double)normal[2] * p[0][2] +
-                         (double)normal[1] * p[0][1] +
-                         (double)normal[0] * p[0][0];
-            float v30 = (float)((double)normal[0] * start[0] +
-                                (double)normal[2] * start[2] +
+            double v16 = (double)normal[2] * p[0][2] + (double)normal[1] * p[0][1] + (double)normal[0] * p[0][0];
+            float v30 = (float)((double)normal[0] * start[0] + (double)normal[2] * start[2] +
                                 (double)normal[1] * start[1] - v16);
-            double v17 = (double)normal[2] * end[2] +
-                         (double)normal[1] * end[1] +
-                         (double)normal[0] * end[0] - v16;
+            double v17 = (double)normal[2] * end[2] + (double)normal[1] * end[1] + (double)normal[0] * end[0] - v16;
             if (v17 * v30 < 0.0)
             {
                 float v31 = (float)(v30 / (v30 - v17));
@@ -296,7 +279,7 @@ char EngineGeometry::TraceMeshTriangles(const float *start, const float *end, in
 }
 
 // 0x406130
-char EngineGeometry::IntersectMesh(GeometryMesh *mesh, const float *start, const float *end)
+char EngineGeometry::IntersectMesh(GeometryMesh * mesh, const float * start, const float * end)
 {
     char result = 0;
     int triangleIndex = 0;
@@ -305,10 +288,10 @@ char EngineGeometry::IntersectMesh(GeometryMesh *mesh, const float *start, const
 
     for (triangleIndex = 0; triangleIndex < mesh->m_triangleCount; ++triangleIndex)
     {
-        GeometryMeshTriangle &tri = mesh->m_triangles[triangleIndex];
-        GeometryMeshVertex *v0 = &mesh->m_vertices[tri.m_index[0]];
-        GeometryMeshVertex *v1 = &mesh->m_vertices[tri.m_index[1]];
-        GeometryMeshVertex *v2 = &mesh->m_vertices[tri.m_index[2]];
+        GeometryMeshTriangle & tri = mesh->m_triangles[triangleIndex];
+        GeometryMeshVertex * v0 = &mesh->m_vertices[tri.m_index[0]];
+        GeometryMeshVertex * v1 = &mesh->m_vertices[tri.m_index[1]];
+        GeometryMeshVertex * v2 = &mesh->m_vertices[tri.m_index[2]];
 
         float v45 = end[0] - start[0];
         float v46 = end[1] - start[1];
@@ -337,8 +320,7 @@ char EngineGeometry::IntersectMesh(GeometryMesh *mesh, const float *start, const
             float v39 = relative.m_x;
             float v40 = relative.m_y;
             float v41 = relative.m_z;
-            double v17 = ((double)v50 * v41 +
-                          (double)v49 * v40 + (double)v48 * v39) * v32;
+            double v17 = ((double)v50 * v41 + (double)v49 * v40 + (double)v48 * v39) * v32;
             float v38 = (float)v17;
             if (v17 >= 0.0f && v38 <= 1.0)
             {
@@ -349,8 +331,7 @@ char EngineGeometry::IntersectMesh(GeometryMesh *mesh, const float *start, const
                 double v19 = (v18 * v47 + (double)v53 * v46 + (double)v52 * v45) * v32;
                 if (v19 >= 0.0f && v19 + v38 <= 1.0)
                 {
-                    double v20 = ((double)v53 * v43 + (double)v54 * v44 +
-                                  (double)v52 * v42) * v32;
+                    double v20 = ((double)v53 * v43 + (double)v54 * v44 + (double)v52 * v42) * v32;
                     if (v20 >= 0.0f && v20 <= 1.0)
                     {
                         g_bestHitDistance = (float)v20;
@@ -389,10 +370,9 @@ char EngineGeometry::IntersectMesh(GeometryMesh *mesh, const float *start, const
 }
 
 // 0x404d00
-double EngineGeometry::TraceModel(int model, const float *start, const float *end,
-                                  dword *objectIdOut, dword *groupOut,
-                                  dword *triangleOut, float *normalOut,
-                                  char flags, const dword *idList)
+double EngineGeometry::TraceModel(int model, const float * start, const float * end, dword * objectIdOut,
+                                  dword * groupOut, dword * triangleOut, float * normalOut, char flags,
+                                  const dword * idList)
 {
     int modelSlot = ViewAs<ENGINE_SERVER>(&g_server)->GetCoreIndex(model);
     if (modelSlot < 0)
@@ -405,7 +385,7 @@ double EngineGeometry::TraceModel(int model, const float *start, const float *en
     {
         if (idList[0] != 0xffffffffu)
         {
-            const dword *p = idList;
+            const dword * p = idList;
             while (*p != 0xffffffffu)
             {
                 ++p;
@@ -418,10 +398,10 @@ double EngineGeometry::TraceModel(int model, const float *start, const float *en
     int filterMode = flags & 3;
     if (filterMode != 1)
     {
-        LAYER *modelResource = g_server.m_layerPtrs[modelSlot];
+        LAYER * modelResource = g_server.m_layerPtrs[modelSlot];
         for (int objIndex = 0; objIndex < modelResource->m_entityCount; ++objIndex)
         {
-            GeometryObject *object = (GeometryObject *)modelResource->m_entities[objIndex];
+            GeometryObject * object = (GeometryObject *)modelResource->m_entities[objIndex];
             dword objFlags = object->m_flags;
             if ((objFlags & 8) == 0)
                 continue;
@@ -434,7 +414,7 @@ double EngineGeometry::TraceModel(int model, const float *start, const float *en
                 {
                     if (value != 0xffffffffu)
                     {
-                        const dword *p = idList;
+                        const dword * p = idList;
                         while (value != 0xffffffffu)
                         {
                             if (object->m_id3 == value)
@@ -447,7 +427,7 @@ double EngineGeometry::TraceModel(int model, const float *start, const float *en
                 }
                 else if (value != 0xffffffffu)
                 {
-                    const dword *p = idList;
+                    const dword * p = idList;
                     while (value != 0xffffffffu)
                     {
                         if (object->m_id2 == value)
@@ -467,7 +447,7 @@ double EngineGeometry::TraceModel(int model, const float *start, const float *en
                 if (extraFilter == 8)
                 {
                     dword value = idList[filterCount];
-                    const dword *p = &idList[filterCount];
+                    const dword * p = &idList[filterCount];
                     while (value != 0xffffffffu)
                     {
                         if (object->m_id2 == value)
@@ -480,7 +460,7 @@ double EngineGeometry::TraceModel(int model, const float *start, const float *en
                 else if (extraFilter == 16)
                 {
                     dword value = idList[filterCount];
-                    const dword *p = &idList[filterCount];
+                    const dword * p = &idList[filterCount];
                     while (value != 0xffffffffu)
                     {
                         if (object->m_id == value)
@@ -493,7 +473,7 @@ double EngineGeometry::TraceModel(int model, const float *start, const float *en
                 else
                 {
                     dword value = idList[filterCount];
-                    const dword *p = &idList[filterCount];
+                    const dword * p = &idList[filterCount];
                     while (value != 0xffffffffu)
                     {
                         if (object->m_id3 == value)
@@ -524,8 +504,7 @@ double EngineGeometry::TraceModel(int model, const float *start, const float *en
             if ((objFlags & 2) != 0)
             {
                 int cacheIndex = object->m_geometry.m_cacheIndex;
-                GeometryModelData *modelData =
-                    (GeometryModelData *)m_records[cacheIndex].m_parts[0];
+                GeometryModelData * modelData = (GeometryModelData *)m_records[cacheIndex].m_parts[0];
                 g_activeGroupTable = &modelData->m_groups[0];
                 if (modelData->m_useTriangleScan)
                 {
@@ -536,7 +515,7 @@ double EngineGeometry::TraceModel(int model, const float *start, const float *en
                         *objectIdOut = object->m_id;
                     continue;
                 }
-                BspNode *root = (BspNode *)m_records[cacheIndex].m_extra.m_pointer;
+                BspNode * root = (BspNode *)m_records[cacheIndex].m_extra.m_pointer;
                 if (!root)
                     continue;
                 double startD[3] = { startLocal[0], startLocal[1], startLocal[2] };
@@ -566,11 +545,11 @@ double EngineGeometry::TraceModel(int model, const float *start, const float *en
     }
     else if (idList[0] != 0xffffffffu)
     {
-        LAYER *modelResource = g_server.m_layerPtrs[modelSlot];
-        const dword *idPtr = idList;
+        LAYER * modelResource = g_server.m_layerPtrs[modelSlot];
+        const dword * idPtr = idList;
         while (*idPtr != 0xffffffffu)
         {
-            GeometryObject *object = (GeometryObject *)modelResource->GetEntity((int)*idPtr);
+            GeometryObject * object = (GeometryObject *)modelResource->GetEntity((int)*idPtr);
             if (!object)
             {
                 ++idPtr;
@@ -616,8 +595,7 @@ double EngineGeometry::TraceModel(int model, const float *start, const float *en
             }
 
             int cacheIndex = object->m_geometry.m_cacheIndex;
-            GeometryModelData *modelData =
-                (GeometryModelData *)m_records[cacheIndex].m_parts[0];
+            GeometryModelData * modelData = (GeometryModelData *)m_records[cacheIndex].m_parts[0];
             g_activeGroupTable = &modelData->m_groups[0];
             if (modelData->m_useTriangleScan)
             {
@@ -628,7 +606,7 @@ double EngineGeometry::TraceModel(int model, const float *start, const float *en
                 continue;
             }
 
-            BspNode *root = (BspNode *)m_records[cacheIndex].m_extra.m_pointer;
+            BspNode * root = (BspNode *)m_records[cacheIndex].m_extra.m_pointer;
             if (root)
             {
                 double startD[3] = { startLocal[0], startLocal[1], startLocal[2] };

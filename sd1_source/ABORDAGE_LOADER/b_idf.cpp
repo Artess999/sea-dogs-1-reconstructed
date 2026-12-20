@@ -23,8 +23,7 @@ ABORDAGE_LOADER_IDF::~ABORDAGE_LOADER_IDF()
 
 BOOL ABORDAGE_LOADER_IDF::Open(const char * filename)
 {
-    m_file = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, 0,
-                         OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
+    m_file = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
 
     if (m_file == INVALID_HANDLE_VALUE)
         return 0;
@@ -166,8 +165,7 @@ BOOL ABORDAGE_LOADER_IDF::LoadRecord(int index)
     return 1;
 }
 
-const char * ABORDAGE_LOADER_IDF::FindField(int index,
-                                            const char * fieldName)
+const char * ABORDAGE_LOADER_IDF::FindField(int index, const char * fieldName)
 {
     if (index >= m_count || index < 0)
         return 0;

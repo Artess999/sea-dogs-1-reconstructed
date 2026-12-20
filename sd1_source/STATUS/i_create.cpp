@@ -4,15 +4,13 @@
 #include "STATUS.h"
 
 // 0x100049D0
-int __fastcall STATUS_GetIniRect(const char * app, const char * key, int a3,
-                                 int dx, int dy, int surface, RECT * out)
+int __fastcall STATUS_GetIniRect(const char * app, const char * key, int a3, int dx, int dy, int surface, RECT * out)
 {
     const char * value = lpFileName->GetString(app, key);
     if (strlen(value))
     {
         int vals[5];
-        sscanf(value, aDDDDD_0, &vals[0], &vals[1], &vals[2], &vals[3],
-               &vals[4]);
+        sscanf(value, aDDDDD_0, &vals[0], &vals[1], &vals[2], &vals[3], &vals[4]);
         int x1 = vals[1] + dx;
         int y1 = vals[3] + dx;
         int x2 = vals[2] + dy;
@@ -96,8 +94,7 @@ void __fastcall STATUS_ParseRect(const char * value, RECT * rect, int * outX, in
 }
 
 // 0x100054E0
-int __fastcall STATUS_CreateText(const char * app, const char * key, int surface,
-                                 STATUS_ITEM_DESC * desc)
+int __fastcall STATUS_CreateText(const char * app, const char * key, int surface, STATUS_ITEM_DESC * desc)
 {
     int v23 = 0;
     int v24 = 0;
@@ -198,18 +195,15 @@ int __fastcall STATUS_CreateText(const char * app, const char * key, int surface
             BlitImageAuto(newSurface, oldSurface, 0, 0, 0);
     }
     OffsetRect(&rc, desc->m_dx, desc->m_dy);
-    STATUS_DrawText(ArgList, String1, v23, desc->m_surfaces[0], 0, 0, 0, 0,
-                    color, desc->m_text);
+    STATUS_DrawText(ArgList, String1, v23, desc->m_surfaces[0], 0, 0, 0, 0, color, desc->m_text);
     if (surface >= 0)
-        STATUS_DrawText(ArgList, String1, v23, surface, desc->m_dx, desc->m_dy,
-                        0, 0, color, desc->m_text);
+        STATUS_DrawText(ArgList, String1, v23, surface, desc->m_dx, desc->m_dy, 0, 0, color, desc->m_text);
     ArgList->m_hasAvg = 0;
     return 1;
 }
 
 // 0x100058F0
-CEdit * __fastcall STATUS_CreateEdit(const char * app, const char * key,
-                                     int surface, int a4, int callback,
+CEdit * __fastcall STATUS_CreateEdit(const char * app, const char * key, int surface, int a4, int callback,
                                      void * thisArg, STATUS_UI_WRAPPER * wrapper)
 {
     int v7 = 13565951;
@@ -290,17 +284,15 @@ CEdit * __fastcall STATUS_CreateEdit(const char * app, const char * key,
         g_api2d->v07(g_field25658[v23 * 8], &v30);
     if (v24)
         BlitImageRect(surface, g_textureTrans, &rc, 1);
-    CEdit * edit = wrapper->CreateEdit(a4, &rc, ArgList, fontName, v21, surface,
-                                       callback, (int)thisArg);
+    CEdit * edit = wrapper->CreateEdit(a4, &rc, ArgList, fontName, v21, surface, callback, (int)thisArg);
     edit->m_color = v7;
     edit->m_48 = v8;
     return edit;
 }
 
 // 0x10005C40
-int __fastcall STATUS_CreateLabel(const char * app, const char * key, int surface,
-                                  STATUS_LABEL_DESC * desc, int a5, int a6,
-                                  int a7, int a8)
+int __fastcall STATUS_CreateLabel(const char * app, const char * key, int surface, STATUS_LABEL_DESC * desc, int a5,
+                                  int a6, int a7, int a8)
 {
     int v38 = 1;
     int v37, v41, v42, v43, v44, v45, v46, v47, v48;
@@ -324,15 +316,13 @@ int __fastcall STATUS_CreateLabel(const char * app, const char * key, int surfac
         const char * rest = STATUS_CutToken(mark, desc->m_fontName, g_comma_21c5c);
         sscanf(rest, aDD_2, &desc->m_fontSize, &v38);
         if (!v38 && g_scaleXBase != 0.0f)
-            desc->m_fontSize = (int)((double)desc->m_fontSize /
-                                     ((double)g_scaleXBase + 0.1));
+            desc->m_fontSize = (int)((double)desc->m_fontSize / ((double)g_scaleXBase + 0.1));
     }
     mark = FindMarker(value, aTxt_0);
     if (mark)
     {
         STATUS_CutToken(mark, desc->m_text, g_quote_21c70);
-        ArgList->Measure(desc->m_fontName, desc->m_fontSize, a7, desc->m_text,
-                         &v44, &v46);
+        ArgList->Measure(desc->m_fontName, desc->m_fontSize, a7, desc->m_text, &v44, &v46);
         desc->m_rect.left = 0;
         desc->m_rect.top = 0;
         desc->m_rect.right = v44;
@@ -343,16 +333,14 @@ int __fastcall STATUS_CreateLabel(const char * app, const char * key, int surfac
     {
         STATUS_CutToken(mark, Buffer, g_quote_21c78);
         sscanf(Buffer, aD_35, &v43);
-        desc->m_rect.right = (int)((double)v43 *
-                                   (v38 ? g_scaleXBase : 1.0));
+        desc->m_rect.right = (int)((double)v43 * (v38 ? g_scaleXBase : 1.0));
     }
     mark = FindMarker(value, aDy_0);
     if (mark)
     {
         STATUS_CutToken(mark, Buffer, g_quote_21c84);
         sscanf(Buffer, aD_36, &v42);
-        desc->m_rect.bottom = (int)((double)v42 *
-                                    (v38 ? g_scaleYBase : 1.0));
+        desc->m_rect.bottom = (int)((double)v42 * (v38 ? g_scaleYBase : 1.0));
     }
     mark = FindMarker(value, aXo_0);
     if (mark)
@@ -415,19 +403,15 @@ int __fastcall STATUS_CreateLabel(const char * app, const char * key, int surfac
         drawY -= desc->m_rect.bottom;
     OffsetRect(&desc->m_rect, drawX, drawY);
     if (a8)
-        STATUS_DrawText(ArgList, desc->m_fontName, desc->m_fontSize, surface,
-                        desc->m_x, desc->m_y, (char)flags, (char)a7,
-                        desc->m_color, desc->m_text);
+        STATUS_DrawText(ArgList, desc->m_fontName, desc->m_fontSize, surface, desc->m_x, desc->m_y, (char)flags,
+                        (char)a7, desc->m_color, desc->m_text);
     ArgList->m_hasAvg = 0;
     return 1;
 }
 
 // 0x10006110
-int __fastcall STATUS_CreateButton(const char * app, const char * key,
-                                   int surface, int id, int a5, int a6,
-                                   int callback, void * thisArg,
-                                   STATUS_ITEM_DESC * desc,
-                                   STATUS_UI_WRAPPER * wrapper)
+int __fastcall STATUS_CreateButton(const char * app, const char * key, int surface, int id, int a5, int a6,
+                                   int callback, void * thisArg, STATUS_ITEM_DESC * desc, STATUS_UI_WRAPPER * wrapper)
 {
     int v46 = 0;
     int v47 = 1;
@@ -451,7 +435,10 @@ int __fastcall STATUS_CreateButton(const char * app, const char * key,
 
     if (!desc)
         return 0;
-    rc.left = 0; rc.top = 0; rc.right = 0; rc.bottom = 0;
+    rc.left = 0;
+    rc.top = 0;
+    rc.right = 0;
+    rc.bottom = 0;
     if (a5 & 0x80000)
         strcpy(v68, desc->m_altText);
     memset(desc, 0, 0x1D0);
@@ -608,13 +595,10 @@ int __fastcall STATUS_CreateButton(const char * app, const char * key,
             DrawImageRaw(surf, surface, &leftRect, &rc, 0);
         }
         if (strlen(desc->m_text))
-            STATUS_DrawText(ArgList, String1, v46, desc->m_surfaces[i],
-                            (rc.right - rc.left) / 2,
-                            (rc.bottom - rc.top) / 2 + 1, 5, 0, colors[i],
-                            desc->m_text);
+            STATUS_DrawText(ArgList, String1, v46, desc->m_surfaces[i], (rc.right - rc.left) / 2,
+                            (rc.bottom - rc.top) / 2 + 1, 5, 0, colors[i], desc->m_text);
     }
-    CButton * btn = wrapper->CreateButton(id, &rc, flags, a6, callback,
-                                          (dword)thisArg);
+    CButton * btn = wrapper->CreateButton(id, &rc, flags, a6, callback, (dword)thisArg);
     desc->m_control = btn;
     for (i = 0; i < 4; ++i)
     {

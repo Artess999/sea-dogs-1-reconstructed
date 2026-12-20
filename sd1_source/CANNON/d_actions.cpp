@@ -18,8 +18,7 @@ static inline float NormalizeAngleF(float angle)
     if (angle < 0.0f)
     {
         k = (int)-(angle * 0.15915494309189535);
-        angle = (float)((double)(2 * k) * 3.141592653589793 + angle +
-                        6.283185307179586);
+        angle = (float)((double)(2 * k) * 3.141592653589793 + angle + 6.283185307179586);
     }
     return angle;
 }
@@ -43,7 +42,7 @@ float CANNON::CalculateAngleForCannon(int bort, float angle)
     {
         float result = -1.0f;
         dword shipId = (dword)m_ship->m_1BC;
-        CANNON_ENTITY *ship = (CANNON_ENTITY *)m_api->v40(shipId);
+        CANNON_ENTITY * ship = (CANNON_ENTITY *)m_api->v40(shipId);
         switch (bort)
         {
         case 1:
@@ -77,7 +76,7 @@ float CANNON::CalculateAngle(int bort, float angle)
     {
         float result = -1.0f;
         dword shipId = (dword)m_ship->m_1BC;
-        CANNON_ENTITY *ship = (CANNON_ENTITY *)m_api->v40(shipId);
+        CANNON_ENTITY * ship = (CANNON_ENTITY *)m_api->v40(shipId);
         switch (bort)
         {
         case 1:
@@ -110,8 +109,7 @@ BOOL CANNON::CheckAngleX(long bort, float angle)
     try
     {
         float v = CalculateAngle((int)bort, angle);
-        return (v >= 0.0f && v <= 0.35f) ||
-               (v >= 5.8f && v <= 6.283185307179586);
+        return (v >= 0.0f && v <= 0.35f) || (v >= 5.8f && v <= 6.283185307179586);
     }
     catch (int e)
     {
@@ -162,8 +160,7 @@ int CANNON::AcceptStateChanges()
         if (m_ship && m_ship->m_1C4 == 1)
         {
             m_api->v46(0x7EB, m_navigatorId, 0, g_l_c, m_id);
-            m_api->v46(0x7F2, m_navigatorId, m_id, g_f_b,
-                       GetMaximumDistance());
+            m_api->v46(0x7F2, m_navigatorId, m_id, g_f_b, GetMaximumDistance());
         }
         CalculateAllSkills();
         if (!m_ship)
@@ -195,11 +192,8 @@ void CANNON::LoadWeaponTypes()
         idf.Open(g_aResourceWorlds_0);
         for (int i = 0; i < idf.m_recordCount; ++i)
         {
-            m_weaponTypes[i].reloadTime =
-                (float)strtod(idf.GetField(i, g_aReloadtime), 0) *
-                1000.0f;
-            m_weaponTypes[i].fireRange =
-                (float)atof(idf.GetField(i, g_aFirerange));
+            m_weaponTypes[i].reloadTime = (float)strtod(idf.GetField(i, g_aReloadtime), 0) * 1000.0f;
+            m_weaponTypes[i].fireRange = (float)atof(idf.GetField(i, g_aFirerange));
             int d = (int)strtol(idf.GetField(i, g_aDamage), 0, 0);
             m_weaponTypes[i].damage = (float)d;
         }
@@ -218,8 +212,7 @@ void CANNON::LoadWeaponTypes()
     }
 }
 
-dword CANNON::AddCannon(VEC3 v1, VEC3 v2, long direction,
-                        long wtype, float dispers, float rtime)
+dword CANNON::AddCannon(VEC3 v1, VEC3 v2, long direction, long wtype, float dispers, float rtime)
 {
     try
     {
@@ -276,7 +269,7 @@ int CANNON::Add_Object(long id)
     {
         if (id == (long)m_id)
             return 0;
-        CANNON_ENTITY *e = (CANNON_ENTITY *)m_api->v40((dword)id);
+        CANNON_ENTITY * e = (CANNON_ENTITY *)m_api->v40((dword)id);
         if (!e)
             return 0;
         if (m_targetCount >= 256)
@@ -286,7 +279,7 @@ int CANNON::Add_Object(long id)
             if ((long)m_targets[i].id == id)
                 return 1;
         }
-        CANNON_SHIP *ship;
+        CANNON_SHIP * ship;
         ship = e->m_50;
         m_targets[m_targetCount].id = (dword)id;
         m_targets[m_targetCount].ship = ship;
@@ -359,9 +352,8 @@ void CANNON::UnloadCannons()
                 {
                     if (m_354AC)
                     {
-                        m_borts[i].m_18 = (int)((1.0f -
-                            m_ship->m_borts[i].progress) *
-                            ((float)m_borts[i].m_28 - m_35530));
+                        m_borts[i].m_18 =
+                            (int)((1.0f - m_ship->m_borts[i].progress) * ((float)m_borts[i].m_28 - m_35530));
                         if (m_borts[i].m_18 <= 0)
                         {
                             int j;
@@ -388,8 +380,7 @@ void CANNON::UnloadCannons()
                     m_guns[i].m_active = 0;
                 }
                 for (i = 0; i < 5; ++i)
-                    m_borts[i].m_18 =
-                        (int)((float)m_borts[i].m_28 - m_35530);
+                    m_borts[i].m_18 = (int)((float)m_borts[i].m_28 - m_35530);
             }
         }
     }
@@ -440,17 +431,17 @@ int CANNON::isFriend(long id)
             return 0;
         if (!m_flagship)
             return 0;
-        CANNON_ENTITY *e = (CANNON_ENTITY *)m_api->v40((dword)id);
+        CANNON_ENTITY * e = (CANNON_ENTITY *)m_api->v40((dword)id);
         if (!e)
             return 0;
-        CANNON_SHIP *ship = e->m_50;
+        CANNON_SHIP * ship = e->m_50;
         if (!ship)
             return 0;
         if (ship == m_flagship)
             return 1;
         for (int i = 1; i < 8; ++i)
         {
-            CANNON_SHIP *f = m_flagship->m_friends[i];
+            CANNON_SHIP * f = m_flagship->m_friends[i];
             if (ship == f)
                 return 1;
             if (!f)
@@ -477,19 +468,17 @@ int CANNON::isEnemy(long id)
     {
         if (id >= 0 && m_ship)
         {
-            CANNON_ENTITY *e = (CANNON_ENTITY *)m_api->v40((dword)id);
+            CANNON_ENTITY * e = (CANNON_ENTITY *)m_api->v40((dword)id);
             if (e)
             {
-                CANNON_SHIP *target = e->m_50;
-                if (target && target->m_7C0 != 7 &&
-                    m_ship->m_7C0 != 7)
+                CANNON_SHIP * target = e->m_50;
+                if (target && target->m_7C0 != 7 && m_ship->m_7C0 != 7)
                 {
                     int targetNation = target->m_1C8;
                     BOOL targetIs1 = (targetNation == 1);
                     int shipNation = m_ship->m_1C8;
                     BOOL shipIs1 = (shipNation == 1);
-                    BOOL eitherIs1 = (targetNation == 1 ||
-                                      shipNation == 1);
+                    BOOL eitherIs1 = (targetNation == 1 || shipNation == 1);
                     if (targetIs1 && shipIs1)
                     {
                         int shipFlagId = m_ship->m_1BC;
@@ -501,19 +490,17 @@ int CANNON::isEnemy(long id)
                     }
                     int targetNation2 = target->m_1C8;
                     int shipNation2 = m_ship->m_1C8;
-                    if (targetNation2 != shipNation2 &&
-                        (target->m_AC & 2))
+                    if (targetNation2 != shipNation2 && (target->m_AC & 2))
                     {
                         if (eitherIs1)
                             return 1;
                         if (!m_teamFlags)
                             return 1;
-                        CANNON_SHIP *flagship = m_flagship;
+                        CANNON_SHIP * flagship = m_flagship;
                         if (!flagship)
                             return 1;
                         int flagshipNation = flagship->m_1C8;
-                        if (shipNation2 == flagshipNation ||
-                            flagship == m_ship)
+                        if (shipNation2 == flagshipNation || flagship == m_ship)
                             return m_teamFlags[targetNation2] == 2;
                         if (targetNation2 != flagshipNation)
                             return 1;
@@ -597,11 +584,8 @@ double CANNON::GetMaximumDistance()
         float sn = (float)sin(-angle);
         VEC3 v = m_guns[GetFirstCannonIdxFromBort(1)].v1;
         float grav = -4.9f;
-        float h = v.x * m_matrix[1] + v.y * m_matrix[5] +
-                  v.z * m_matrix[9] + m_matrix[13];
-        float t = (sqrt(h * cs * cs * (-4.0f * grav) /
-                        (range * range) +
-                        sn * cs * (sn * cs)) + sn * cs) /
+        float h = v.x * m_matrix[1] + v.y * m_matrix[5] + v.z * m_matrix[9] + m_matrix[13];
+        float t = (sqrt(h * cs * cs * (-4.0f * grav) / (range * range) + sn * cs * (sn * cs)) + sn * cs) /
                   (-2.0f * grav / (range * range));
         return t * t;
     }
@@ -628,11 +612,8 @@ double CANNON::GetMaximumDistance(long bort)
         float sn = (float)sin(-a);
         VEC3 v = m_guns[GetFirstCannonIdxFromBort(bort)].v1;
         float grav = -4.9f;
-        float h = v.x * m_matrix[1] + v.y * m_matrix[5] +
-                  v.z * m_matrix[9] + m_matrix[13];
-        float t = (sqrt(h * cs * cs * (-4.0f * grav) /
-                        (range * range) +
-                        sn * cs * (sn * cs)) + sn * cs) /
+        float h = v.x * m_matrix[1] + v.y * m_matrix[5] + v.z * m_matrix[9] + m_matrix[13];
+        float t = (sqrt(h * cs * cs * (-4.0f * grav) / (range * range) + sn * cs * (sn * cs)) + sn * cs) /
                   (-2.0f * grav / (range * range));
         return t * t;
     }
@@ -649,13 +630,13 @@ double CANNON::GetMaximumDistance(long bort)
     }
 }
 
-BOOL CANNON::isCanFire(long bort, VEC3 *v_src, VEC3 *v_dst)
+BOOL CANNON::isCanFire(long bort, VEC3 * v_src, VEC3 * v_dst)
 {
     try
     {
         VEC3 src = *v_src;
         VEC3 dst = *v_dst;
-        CANNON_ENTITY *ship = (CANNON_ENTITY *)m_api->v40((dword)m_ship->m_1BC);
+        CANNON_ENTITY * ship = (CANNON_ENTITY *)m_api->v40((dword)m_ship->m_1BC);
         if (!ship)
             return 0;
         float bearing = BearingRaw(dst.x, dst.z, ship->m_140, ship->m_148);
@@ -664,14 +645,12 @@ BOOL CANNON::isCanFire(long bort, VEC3 *v_src, VEC3 *v_dst)
         if ((int)bort != GetBortFromAngleForShip(relative))
             return 0;
         float range = m_borts[bort].m_2C * m_fireRangeMod;
-        float dist = (float)sqrt((src.z - dst.z) * (src.z - dst.z) +
-                                 (src.x - dst.x) * (src.x - dst.x));
+        float dist = (float)sqrt((src.z - dst.z) * (src.z - dst.z) + (src.x - dst.x) * (src.x - dst.x));
         if (dist == 0.0f)
             return 0;
         int gi = GetFirstCannonIdxFromBort(bort);
         VEC3 v = m_guns[gi].v1;
-        float gy = v.z * m_matrix[9] + v.y * m_matrix[5] +
-                   v.x * m_matrix[1] + m_matrix[13];
+        float gy = v.z * m_matrix[9] + v.y * m_matrix[5] + v.x * m_matrix[1] + m_matrix[13];
         float targetY = dst.y;
         float slope = (targetY - gy) / dist;
         float t = dist * 4.9050002f / (range * range);
@@ -724,15 +703,12 @@ void CANNON::CalculateAllSkills()
         m_3552C = (float)m_35538 * m_3552C * 0.0099999998f;
         if (m_3552C > 1.0f)
             m_3552C = 1.0f;
-        m_35530 = (float)m_3553C *
-                  m_weaponTypes[m_ship->m_554].reloadTime *
-                  m_35530 * 0.0099999998f;
+        m_35530 = (float)m_3553C * m_weaponTypes[m_ship->m_554].reloadTime * m_35530 * 0.0099999998f;
         float minReload = (float)m_35540;
         if (m_35530 < minReload)
             m_35530 = minReload;
         int penalty = m_35534 * m_35528;
-        m_35528 = (int)((1.0f - (float)penalty * 0.0099999998f) *
-                        m_35548);
+        m_35528 = (int)((1.0f - (float)penalty * 0.0099999998f) * m_35548);
         if (m_35528 < m_35544)
             m_35528 = m_35544;
     }
@@ -788,8 +764,7 @@ dword CANNON::f5(dword iMsg, dword wParam, dword lParam)
     }
 }
 
-void CANNON::AddLight(float x, float y, float z,
-                      float vx, float vy, float vz, float angle)
+void CANNON::AddLight(float x, float y, float z, float vx, float vy, float vz, float angle)
 {
     try
     {
@@ -806,8 +781,8 @@ void CANNON::AddLight(float x, float y, float z,
                 while (i < 4)
                 {
                     if ((m_lights[i].m_04 - x) * (m_lights[i].m_04 - x) +
-                        (m_lights[i].m_08 - y) * (m_lights[i].m_08 - y) +
-                        (m_lights[i].m_0C - z) * (m_lights[i].m_0C - z) <
+                            (m_lights[i].m_08 - y) * (m_lights[i].m_08 - y) +
+                            (m_lights[i].m_0C - z) * (m_lights[i].m_0C - z) <
                         ((m_lights[i].m_angle == angle) ? 0.3f : 0.1f))
                         return;
                     ++i;
@@ -820,8 +795,8 @@ void CANNON::AddLight(float x, float y, float z,
                 while (i < 4)
                 {
                     if ((m_lights[i].m_04 - x) * (m_lights[i].m_04 - x) +
-                        (m_lights[i].m_08 - y) * (m_lights[i].m_08 - y) +
-                        (m_lights[i].m_0C - z) * (m_lights[i].m_0C - z) <
+                            (m_lights[i].m_08 - y) * (m_lights[i].m_08 - y) +
+                            (m_lights[i].m_0C - z) * (m_lights[i].m_0C - z) <
                         ((m_lights[i].m_angle == angle) ? 0.3f : 0.1f))
                         break;
                     ++i;
@@ -856,4 +831,3 @@ void CANNON::AddLight(float x, float y, float z,
         throw;
     }
 }
-

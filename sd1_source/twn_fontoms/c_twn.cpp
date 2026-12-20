@@ -59,13 +59,10 @@ dword TWN_FONTOMS::Init(void * api)
                 if (m_target)
                 {
                     m_api->v08(m_target->m_010);
-                    m_animHandle =
-                        m_api->v06(1, "CHARACTERS\\chicken.cff");
+                    m_animHandle = m_api->v06(1, "CHARACTERS\\chicken.cff");
                     m_target->m_010 = m_animHandle;
                     m_target->flags |= 0x802;
-                    m_target->m_134 =
-                        m_service->v19(m_target->m_010, m_target->m_11C,
-                                       m_target->m_110);
+                    m_target->m_134 = m_service->v19(m_target->m_010, m_target->m_11C, m_target->m_110);
 
                     m_timer = 0;
                     memset(m_target->m_128, 0, sizeof(m_target->m_128));
@@ -139,10 +136,8 @@ int TWN_FONTOMS::CheckZombi()
             {
                 float dx = target->m_140 - pos.x;
                 float dz = target->m_148 - pos.z;
-                float fwd = (float)(dx * sin(pos.angle) +
-                                    dz * cos(pos.angle));
-                float side = (float)(dx * cos(pos.angle) -
-                                     dz * sin(pos.angle));
+                float fwd = (float)(dx * sin(pos.angle) + dz * cos(pos.angle));
+                float side = (float)(dx * cos(pos.angle) - dz * sin(pos.angle));
                 if (fwd > g_zeroF)
                 {
                     if (fabs(side) < g_dist2)
@@ -184,10 +179,8 @@ int TWN_FONTOMS::CheckMan()
             {
                 float dx = target->m_140 - pos.x;
                 float dz = target->m_148 - pos.z;
-                float fwd = (float)(dx * sin(pos.angle) +
-                                    dz * cos(pos.angle));
-                float side = (float)(dx * cos(pos.angle) -
-                                     dz * sin(pos.angle));
+                float fwd = (float)(dx * sin(pos.angle) + dz * cos(pos.angle));
+                float side = (float)(dx * cos(pos.angle) - dz * sin(pos.angle));
                 if (fwd > g_zeroF)
                 {
                     if (fabs(side) < g_dist2)
@@ -223,50 +216,36 @@ int TWN_FONTOMS::CheckTrace()
     m_tracePoints[0].z = target->m_148;
 
     float plus = target->m_150 + g_pi6F;
-    m_tracePoints[3].x =
-        (float)(sin(plus) * g_halfD + target->m_140);
+    m_tracePoints[3].x = (float)(sin(plus) * g_halfD + target->m_140);
     m_tracePoints[3].y = 0.5f;
-    m_tracePoints[3].z =
-        (float)(cos(plus) * g_halfD + target->m_148);
+    m_tracePoints[3].z = (float)(cos(plus) * g_halfD + target->m_148);
 
     float minus = target->m_150 - g_pi6F;
-    m_tracePoints[4].x =
-        (float)(sin(minus) * g_halfD + target->m_140);
+    m_tracePoints[4].x = (float)(sin(minus) * g_halfD + target->m_140);
     m_tracePoints[4].y = 0.5f;
-    m_tracePoints[4].z =
-        (float)(cos(minus) * g_halfD + target->m_148);
+    m_tracePoints[4].z = (float)(cos(minus) * g_halfD + target->m_148);
 
-    m_tracePoints[5].x =
-        (float)(sin(target->m_150) * g_traceRadius +
-                target->m_140);
+    m_tracePoints[5].x = (float)(sin(target->m_150) * g_traceRadius + target->m_140);
     m_tracePoints[5].y = 0.5f;
-    m_tracePoints[5].z =
-        (float)(cos(target->m_150) * g_traceRadius +
-                target->m_148);
+    m_tracePoints[5].z = (float)(cos(target->m_150) * g_traceRadius + target->m_148);
 
     float outScalar;
     int first = 0;
     int second = 0;
     int third = 0;
 
-    if (m_service->v32((float *)&m_tracePoints[0],
-                       (float *)&m_tracePoints[3], &outScalar,
-                       &outScalar, &outScalar, m_traceOut, 1,
-                       context) <= g_oneF)
+    if (m_service->v32((float *)&m_tracePoints[0], (float *)&m_tracePoints[3], &outScalar, &outScalar, &outScalar,
+                       m_traceOut, 1, context) <= g_oneF)
         first = 1;
 
     second = 1;
-    if (m_service->v32((float *)&m_tracePoints[0],
-                       (float *)&m_tracePoints[4], &outScalar,
-                       &outScalar, &outScalar, m_traceOut, 1,
-                       context) > g_oneF)
+    if (m_service->v32((float *)&m_tracePoints[0], (float *)&m_tracePoints[4], &outScalar, &outScalar, &outScalar,
+                       m_traceOut, 1, context) > g_oneF)
         second = 0;
 
     third = 1;
-    if (m_service->v32((float *)&m_tracePoints[0],
-                       (float *)&m_tracePoints[5], &outScalar,
-                       &outScalar, &outScalar, m_traceOut, 1,
-                       context) > g_oneF)
+    if (m_service->v32((float *)&m_tracePoints[0], (float *)&m_tracePoints[5], &outScalar, &outScalar, &outScalar,
+                       m_traceOut, 1, context) > g_oneF)
         third = 0;
 
     return third + 2 * (second + 2 * first);
@@ -286,8 +265,7 @@ void TWN_FONTOMS::UpdateDirection(dword value)
     m_flag = 1;
     if ((mask & 1) > 0)
     {
-        m_target->m_150 =
-            (float)((float)m_direction * g_turnMul + m_target->m_150);
+        m_target->m_150 = (float)((float)m_direction * g_turnMul + m_target->m_150);
         m_flag = 0;
         m_speed = 0.0f;
     }
@@ -315,8 +293,7 @@ dword TWN_FONTOMS::Realize(dword delta)
 
     for (dword i = 0; i < m_accum / 33; ++i)
     {
-        m_speed = (float)m_actions[m_queue[(signed char)m_slot]].speed *
-                  g_speedScale;
+        m_speed = (float)m_actions[m_queue[(signed char)m_slot]].speed * g_speedScale;
         if (m_queue[(signed char)m_slot] == 10)
             m_speed = (float)m_actions[10].speed * g_slowScale;
         if (m_queue[(signed char)m_slot] == 11)
@@ -328,8 +305,7 @@ dword TWN_FONTOMS::Realize(dword delta)
 
         if (m_flag != 0)
         {
-            if (m_queue[(signed char)m_slot] >= 2 &&
-                m_queue[(signed char)m_slot] <= 3)
+            if (m_queue[(signed char)m_slot] >= 2 && m_queue[(signed char)m_slot] <= 3)
                 SetQueue(3, -1, -1, -1);
             else
                 SetQueue(2, -1, -1, -1);
@@ -337,8 +313,7 @@ dword TWN_FONTOMS::Realize(dword delta)
 
         if (m_flag == 0)
         {
-            if (m_queue[(signed char)m_slot] >= 2 &&
-                m_queue[(signed char)m_slot] <= 3)
+            if (m_queue[(signed char)m_slot] >= 2 && m_queue[(signed char)m_slot] <= 3)
                 SetQueue(4, -1, -1, -1);
             else
                 SetQueue(rand() % 3 + 24, 1, -1, -1);
@@ -348,10 +323,8 @@ dword TWN_FONTOMS::Realize(dword delta)
         {
             m_queue[(signed char)m_slot] = 1;
             m_slot = (char)((m_slot + 1) % 15);
-            m_frame =
-                m_actions[m_queue[(signed char)m_slot]].start_action;
-            m_frameEnd =
-                m_actions[m_queue[(signed char)m_slot]].end_action;
+            m_frame = m_actions[m_queue[(signed char)m_slot]].start_action;
+            m_frameEnd = m_actions[m_queue[(signed char)m_slot]].end_action;
         }
 
         if (m_speed > g_zeroF && m_timer > 6000)
@@ -364,12 +337,10 @@ dword TWN_FONTOMS::Realize(dword delta)
 
         m_activeAnim = m_animHandle;
 
-        if (m_actions[m_queue[(signed char)m_slot]].start_action ==
-            m_actions[m_queue[(signed char)m_slot]].end_action)
+        if (m_actions[m_queue[(signed char)m_slot]].start_action == m_actions[m_queue[(signed char)m_slot]].end_action)
             m_service->v23(m_animHandle, (float)m_frame);
 
-        if (m_actions[m_queue[(signed char)m_slot]].start_action <
-            m_actions[m_queue[(signed char)m_slot]].end_action)
+        if (m_actions[m_queue[(signed char)m_slot]].start_action < m_actions[m_queue[(signed char)m_slot]].end_action)
         {
             m_service->v23(m_animHandle, (float)m_frame);
             ++m_frame;
@@ -381,10 +352,8 @@ dword TWN_FONTOMS::Realize(dword delta)
             --m_frame;
         }
 
-        m_target->m_148 =
-            (float)(cos(m_target->m_150) * m_speed + m_target->m_148);
-        m_target->m_140 =
-            (float)(sin(m_target->m_150) * m_speed + m_target->m_140);
+        m_target->m_148 = (float)(cos(m_target->m_150) * m_speed + m_target->m_148);
+        m_target->m_140 = (float)(sin(m_target->m_150) * m_speed + m_target->m_140);
 
         pos.x = m_target->m_140;
         pos.y = m_target->m_144;
@@ -418,43 +387,40 @@ dword TWN_FONTOMS::Execute(dword delta)
 
 void TWN_FONTOMS::LoadActions(const char * filename)
 {
-    char names[TWN_FONTOMS_ACTIONS][35] =
-    {
-        "stand_atack",
-        "stand_calm",
-        "start_walk",
-        "cyrcle_walk",
-        "finish_walk",
-        "stap_back_calm",
-        "turn_right_calm",
-        "turn_left_calm",
-        "to_atack_pos",
-        "to_stand_pos",
-        "stap_forward_atack",
-        "stap_back_atack",
-        "turn_right_atack",
-        "turn_left_atack",
-        "hit_1",
-        "hit_2",
-        "hit_3",
-        "hit_4",
-        "block_1",
-        "block_2",
-        "block_3",
-        "block_4",
-        "death_1",
-        "death_2",
-        "do_some1",
-        "do_some2",
-        "do_some3",
-        "hi_1",
-        "hi_2",
-        "talk_1",
-        "talk_2",
-        "talk_3",
-        "talk_4",
-        "0"
-    };
+    char names[TWN_FONTOMS_ACTIONS][35] = { "stand_atack",
+                                            "stand_calm",
+                                            "start_walk",
+                                            "cyrcle_walk",
+                                            "finish_walk",
+                                            "stap_back_calm",
+                                            "turn_right_calm",
+                                            "turn_left_calm",
+                                            "to_atack_pos",
+                                            "to_stand_pos",
+                                            "stap_forward_atack",
+                                            "stap_back_atack",
+                                            "turn_right_atack",
+                                            "turn_left_atack",
+                                            "hit_1",
+                                            "hit_2",
+                                            "hit_3",
+                                            "hit_4",
+                                            "block_1",
+                                            "block_2",
+                                            "block_3",
+                                            "block_4",
+                                            "death_1",
+                                            "death_2",
+                                            "do_some1",
+                                            "do_some2",
+                                            "do_some3",
+                                            "hi_1",
+                                            "hi_2",
+                                            "talk_1",
+                                            "talk_2",
+                                            "talk_3",
+                                            "talk_4",
+                                            "0" };
 
     TWN_IDF * file = &m_file;
     if (file->Open(filename))
@@ -479,18 +445,13 @@ void TWN_FONTOMS::LoadActions(const char * filename)
             if (row >= 0)
             {
                 TWN_ACTION * action = &m_actions[row];
-                sscanf(file->FindField(record, "name"), "%s",
-                       action->name);
-                sscanf(file->FindField(record, "start_action"), "%d",
-                       &action->start_action);
-                sscanf(file->FindField(record, "end_action"), "%d",
-                       &action->end_action);
-                sscanf(file->FindField(record, "speed"), "%d",
-                       &action->speed);
+                sscanf(file->FindField(record, "name"), "%s", action->name);
+                sscanf(file->FindField(record, "start_action"), "%d", &action->start_action);
+                sscanf(file->FindField(record, "end_action"), "%d", &action->end_action);
+                sscanf(file->FindField(record, "speed"), "%d", &action->speed);
             }
             ++record;
         }
         file->Close();
     }
 }
-

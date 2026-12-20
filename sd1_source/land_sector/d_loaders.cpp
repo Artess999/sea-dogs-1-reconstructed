@@ -17,13 +17,10 @@ int LAND_SECTOR::Check_dlg(float x, float z, float ay)
         float rotZ;
         for (; loopIndex < m_locationCount; ++loopIndex)
         {
-            if ((m_locations[loopIndex].type == 5 ||
-                 m_locations[loopIndex].type == 6 ||
+            if ((m_locations[loopIndex].type == 5 || m_locations[loopIndex].type == 6 ||
                  m_locations[loopIndex].type == 7) &&
-                m_locations[loopIndex].entityId > 0 &&
-                x > m_locations[loopIndex].f14 &&
-                m_locations[loopIndex].f14 + m_locations[loopIndex].f20 > x &&
-                z > m_locations[loopIndex].f1c &&
+                m_locations[loopIndex].entityId > 0 && x > m_locations[loopIndex].f14 &&
+                m_locations[loopIndex].f14 + m_locations[loopIndex].f20 > x && z > m_locations[loopIndex].f1c &&
                 m_locations[loopIndex].f1c + m_locations[loopIndex].f28 > z)
             {
                 m_targetX = m_locations[loopIndex].f04;
@@ -65,18 +62,14 @@ int LAND_SECTOR::Check_exit(float x, float z, float ay, int mode)
         float rotZ;
         while (loopIndex < m_locationCount)
         {
-            if (m_locations[loopIndex].type == mode &&
-                x > m_locations[loopIndex].f14 &&
-                m_locations[loopIndex].f20 + m_locations[loopIndex].f14 > x &&
-                z > m_locations[loopIndex].f1c &&
+            if (m_locations[loopIndex].type == mode && x > m_locations[loopIndex].f14 &&
+                m_locations[loopIndex].f20 + m_locations[loopIndex].f14 > x && z > m_locations[loopIndex].f1c &&
                 m_locations[loopIndex].f28 + m_locations[loopIndex].f1c > z)
             {
                 m_api->v46(0x23E7, m_api->v42(aMan_4, 0), 0, 0);
-                m_targetX = m_locations[loopIndex].f20 * 0.5f +
-                            m_locations[loopIndex].f14;
+                m_targetX = m_locations[loopIndex].f20 * 0.5f + m_locations[loopIndex].f14;
                 m_targetY = 0.4f;
-                m_targetZ = m_locations[loopIndex].f28 * 0.5f +
-                            m_locations[loopIndex].f1c;
+                m_targetZ = m_locations[loopIndex].f28 * 0.5f + m_locations[loopIndex].f1c;
                 m_53f8 = m_locations[loopIndex].f10;
                 xDelta = m_targetX - x;
                 zDelta = m_targetZ - z;
@@ -119,15 +112,12 @@ void LAND_SECTOR::setfantom()
             dword v4;
             for (int i = 0; i < m_locationCount; ++i)
             {
-                if (m_locations[i].type == 3 &&
-                    m_locations[i].entityId == 0)
+                if (m_locations[i].type == 3 && m_locations[i].entityId == 0)
                 {
                     v4 = m_api->v35(aTwnFontoms, 5, 0);
                     if ((int)v4 < 0)
                         return;
-                    m_api->v46(2025, v4, 0, aLfff, m_5224,
-                               m_locations[i].f04, 0.0f,
-                               m_locations[i].f0c);
+                    m_api->v46(2025, v4, 0, aLfff, m_5224, m_locations[i].f04, 0.0f, m_locations[i].f0c);
                     m_locations[i].entityId = (int)v4;
                     --v8;
                 }
@@ -165,8 +155,7 @@ int LAND_SECTOR::setzombie(long, LAND_PLAYER * pl_ptr)
             locationIndex = 0;
             for (; locationIndex < m_locationCount; ++locationIndex)
             {
-                if (m_locations[locationIndex].type == 4 &&
-                    strcmp(m_locations[locationIndex].name, m_5238) == 0)
+                if (m_locations[locationIndex].type == 4 && strcmp(m_locations[locationIndex].name, m_5238) == 0)
                     break;
             }
             if (locationIndex >= m_locationCount)
@@ -181,18 +170,15 @@ int LAND_SECTOR::setzombie(long, LAND_PLAYER * pl_ptr)
             locationIndex = 0;
             for (; locationIndex < m_locationCount; ++locationIndex)
             {
-                if (m_locations[locationIndex].type == 4 &&
-                    strcmp(m_locations[locationIndex].name, m_5238) == 0)
+                if (m_locations[locationIndex].type == 4 && strcmp(m_locations[locationIndex].name, m_5238) == 0)
                 {
                     strcpy(modelName, pl_ptr->m_3E8);
                     if (_strcmpi(m_2928, String2) == 0)
                         strcpy(modelName, aCharactersHero);
                     spawnFlag = 0;
                     entityId = (int)m_api->v35(aMan_1, 4, 0);
-                    m_api->v46(2025, (dword)entityId, 0, aSslffffl,
-                               strlen(modelName) + 1, modelName,
-                               strlen(m_2928) + 1, m_2928,
-                               m_5224, m_locations[locationIndex].f04, 0.0f,
+                    m_api->v46(2025, (dword)entityId, 0, aSslffffl, strlen(modelName) + 1, modelName,
+                               strlen(m_2928) + 1, m_2928, m_5224, m_locations[locationIndex].f04, 0.0f,
                                m_locations[locationIndex].f0c, m_locations[locationIndex].f10, 0);
                     m_51a0 = (LAND_MODEL *)m_api->v40((dword)entityId);
                     m_522c = 1;
@@ -204,8 +190,7 @@ int LAND_SECTOR::setzombie(long, LAND_PLAYER * pl_ptr)
         locationIndex = 0;
         while (locationIndex < m_locationCount)
         {
-            if (m_locations[locationIndex].type == entityClass &&
-                m_locations[locationIndex].player == 0)
+            if (m_locations[locationIndex].type == entityClass && m_locations[locationIndex].player == 0)
             {
                 switch (entityClass)
                 {
@@ -214,10 +199,8 @@ int LAND_SECTOR::setzombie(long, LAND_PLAYER * pl_ptr)
                 case 7:
                     entityId = (int)m_api->v35(aDrunkard, 4, 0);
                     m_locations[locationIndex].entityId = entityId;
-                    m_api->v46(2025, (dword)entityId, 0, aSlffff,
-                               strlen(pl_ptr->m_3E8) + 1,
-                               pl_ptr->m_3E8, (dword)entityId,
-                               m_locations[locationIndex].f04, m_locations[locationIndex].f08,
+                    m_api->v46(2025, (dword)entityId, 0, aSlffff, strlen(pl_ptr->m_3E8) + 1, pl_ptr->m_3E8,
+                               (dword)entityId, m_locations[locationIndex].f04, m_locations[locationIndex].f08,
                                m_locations[locationIndex].f0c, m_locations[locationIndex].f10);
                     m_locations[locationIndex].player = pl_ptr;
                     return entityId;
@@ -226,12 +209,9 @@ int LAND_SECTOR::setzombie(long, LAND_PLAYER * pl_ptr)
                     spawnFlag = 0;
                     strcpy(modelName, pl_ptr->m_3E8);
                     entityId = (int)m_api->v35(aZombi_1, 4, 0);
-                    m_api->v46(2025, (dword)entityId, 0, aSslffffll,
-                               strlen(modelName) + 1, modelName,
-                               strlen(m_2928) + 1, m_2928,
-                               m_5224, m_locations[locationIndex].f04, 0.0f,
-                               m_locations[locationIndex].f0c,
-                               m_locations[locationIndex].f10, 0, entityClass);
+                    m_api->v46(2025, (dword)entityId, 0, aSslffffll, strlen(modelName) + 1, modelName,
+                               strlen(m_2928) + 1, m_2928, m_5224, m_locations[locationIndex].f04, 0.0f,
+                               m_locations[locationIndex].f0c, m_locations[locationIndex].f10, 0, entityClass);
                     m_locations[locationIndex].player = pl_ptr;
                     m_locations[locationIndex].entityId = entityId;
                     return entityId;
@@ -244,12 +224,9 @@ int LAND_SECTOR::setzombie(long, LAND_PLAYER * pl_ptr)
                         spawnFlag = 0;
                     strcpy(modelName, pl_ptr->m_3E8);
                     entityId = (int)m_api->v35(aZombi_2, 4, 0);
-                    m_api->v46(2025, (dword)entityId, 0, aSslffffl_0,
-                               strlen(modelName) + 1, modelName,
-                               strlen(m_2928) + 1, m_2928,
-                               m_5224, m_locations[locationIndex].f04, 0.0f,
-                               m_locations[locationIndex].f0c,
-                               m_locations[locationIndex].f10, spawnFlag, entityClass);
+                    m_api->v46(2025, (dword)entityId, 0, aSslffffl_0, strlen(modelName) + 1, modelName,
+                               strlen(m_2928) + 1, m_2928, m_5224, m_locations[locationIndex].f04, 0.0f,
+                               m_locations[locationIndex].f0c, m_locations[locationIndex].f10, spawnFlag, entityClass);
                     m_locations[locationIndex].player = pl_ptr;
                     m_locations[locationIndex].entityId = entityId;
                     secondIndex = 0;
@@ -257,8 +234,7 @@ int LAND_SECTOR::setzombie(long, LAND_PLAYER * pl_ptr)
                     {
                         if (m_locations[secondIndex].type == 3)
                         {
-                            m_api->v46(0x2381, (dword)entityId, 0, aFf,
-                                       m_locations[secondIndex].f04,
+                            m_api->v46(0x2381, (dword)entityId, 0, aFf, m_locations[secondIndex].f04,
                                        m_locations[secondIndex].f0c);
                         }
                         ++secondIndex;
@@ -312,16 +288,13 @@ int LAND_SECTOR::LoadLocation()
             v16->m_head.m_texHandle = m_api->v06(1, m_2798);
             if (m_540c >= 0)
             {
-                LAND_ALPHA * v18 = (LAND_ALPHA *)m_api->v46(
-                    0x10001, m_540c, 0, g_s9, 0);
+                LAND_ALPHA * v18 = (LAND_ALPHA *)m_api->v46(0x10001, m_540c, 0, g_s9, 0);
                 v18->v00(v16->m_head.m_texHandle);
                 if (v18->v05())
                     v18->v07(&v16->m_matrix[0]);
             }
             v16->m_head.m_flags |= 0x40A;
-            v16->m_134 = (float)v15->v19(v16->m_head.m_texHandle,
-                                          &v16->m_11C[0],
-                                          &v16->m_110[0]);
+            v16->m_134 = (float)v15->v19(v16->m_head.m_texHandle, &v16->m_11C[0], &v16->m_110[0]);
             memset(v16->m_128, 0, sizeof(v16->m_128));
             v16->m_140 = 0.0f;
             v16->m_148 = 0.0f;
@@ -329,8 +302,7 @@ int LAND_SECTOR::LoadLocation()
             v16->m_150 = 0.0f;
 
             m_52f4 = 0;
-            LAND_MODEL * v20 = (LAND_MODEL *)m_api->v40(
-                m_api->v42(aCoordinator, 0));
+            LAND_MODEL * v20 = (LAND_MODEL *)m_api->v40(m_api->v42(aCoordinator, 0));
             if (v20)
             {
                 int v21 = m_player->m_EC;
@@ -349,11 +321,8 @@ int LAND_SECTOR::LoadLocation()
             if (m_locations[i].type == 8 && m_locations[i].player == 0)
             {
                 dword v22 = m_api->v35(aFire1, 4, 0);
-                m_api->v45(14, v22, 0, aFfffffl,
-                           m_locations[i].f14, m_locations[i].f18,
-                           m_locations[i].f1c, m_locations[i].f20,
-                           0.8f, m_locations[i].f10 * -1.0f,
-                           v16->m_04);
+                m_api->v45(14, v22, 0, aFfffffl, m_locations[i].f14, m_locations[i].f18, m_locations[i].f1c,
+                           m_locations[i].f20, 0.8f, m_locations[i].f10 * -1.0f, v16->m_04);
                 break;
             }
             ++i;
@@ -367,10 +336,7 @@ int LAND_SECTOR::LoadLocation()
             {
                 m_51a4->m_head.m_texHandle = m_api->v06(1, m_27e8);
                 m_51a4->m_head.m_flags |= 0x100A;
-                m_51a4->m_134 = (float)v15->v19(
-                    m_51a4->m_head.m_texHandle,
-                    &m_51a4->m_11C[0],
-                    &m_51a4->m_110[0]);
+                m_51a4->m_134 = (float)v15->v19(m_51a4->m_head.m_texHandle, &m_51a4->m_11C[0], &m_51a4->m_110[0]);
                 memset(m_51a4->m_128, 0, sizeof(m_51a4->m_128));
                 m_51a4->m_140 = 0.0f;
                 m_51a4->m_148 = 0.0f;
@@ -540,15 +506,13 @@ int LAND_SECTOR::LoadLocatinFile(char *)
         {
             if (_strcmpi(m_2928, aCave_0) == 0)
             {
-                LAND_EFFECT_STATE * effectState =
-                    (LAND_EFFECT_STATE *)m_service2->v29();
+                LAND_EFFECT_STATE * effectState = (LAND_EFFECT_STATE *)m_service2->v29();
                 effectState->m_0C = 0.0f;
                 m_service2->v30();
             }
             else
             {
-                LAND_MODEL * coordObject = (LAND_MODEL *)m_api->v40(
-                    m_api->v35(aCoordinator_0, 0, 0));
+                LAND_MODEL * coordObject = (LAND_MODEL *)m_api->v40(m_api->v35(aCoordinator_0, 0, 0));
                 m_api->v35(aSky, 4, 0);
                 dword sunHandle = m_api->v35(aSun, 5, 0);
                 LAND_MODEL * sunModel = (LAND_MODEL *)m_api->v40(sunHandle);
@@ -663,7 +627,7 @@ int LAND_SECTOR::CheckModelType(char * name)
         if (!idfInfo.Open(aResourceWorlds_5))
             return 0;
         modelClass = 0;
-        for (loopIndex = 0; ; ++loopIndex)
+        for (loopIndex = 0;; ++loopIndex)
         {
             if (idfInfo.m_recordCount <= loopIndex)
                 break;
@@ -745,8 +709,7 @@ long LAND_SECTOR::CalculateVirtualWeight(LAND_PLAYER * p)
             }
             else
             {
-                v2 = (long)((float)m_weights[i] * (float)p->m_560[i] *
-                             0.05f + (float)v2);
+                v2 = (long)((float)m_weights[i] * (float)p->m_560[i] * 0.05f + (float)v2);
             }
         }
         return v2;

@@ -2,9 +2,13 @@
 
 class Base
 {
-public:
-    Base() {}
-    ~Base() {}
+  public:
+    Base()
+    {
+    }
+    ~Base()
+    {
+    }
     virtual unsigned long Delete(unsigned long free)
     {
         this->~Base();
@@ -12,14 +16,19 @@ public:
             operator delete(this);
         return (unsigned long)this;
     }
-    virtual int Run() { return 0; }
+    virtual int Run()
+    {
+        return 0;
+    }
     char pad[0x480];
 };
 
 class Derived : public Base
 {
-public:
-    Derived() {}
+  public:
+    Derived()
+    {
+    }
     virtual int Run();
 };
 

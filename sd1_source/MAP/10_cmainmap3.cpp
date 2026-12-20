@@ -98,16 +98,20 @@ BOOL CMainMap::Stop()
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aBoolCmainmapSt); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aBoolCmainmapSt);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aBoolCmainmapSt);
+        if (g_log)
+            g_log->v01(aBoolCmainmapSt);
         throw;
     }
 }
-
 
 BOOL CMainMap::Realize()
 {
@@ -152,12 +156,17 @@ BOOL CMainMap::Realize()
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aBoolCmainmapRe); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aBoolCmainmapRe);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aBoolCmainmapRe);
+        if (g_log)
+            g_log->v01(aBoolCmainmapRe);
         throw;
     }
     return 1;
@@ -183,12 +192,17 @@ void CMainMap::CheckCell(long cell)
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aVoidCmainmapCh); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aVoidCmainmapCh);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aVoidCmainmapCh);
+        if (g_log)
+            g_log->v01(aVoidCmainmapCh);
         throw;
     }
 }
@@ -207,8 +221,7 @@ void CMainMap::WaitForTime(DWORD deltaTime)
         g_20734 = f2 * m_56874 * flt_1001bab0;
         if (m_040 == 0 && m_currentAnchor >= 0)
             SetMessages(1, 7, m_messages[7].text);
-        int anchorVal = (m_currentAnchor >= 0) ?
-            m_anchors[m_currentAnchor].island : m_spriteCount;
+        int anchorVal = (m_currentAnchor >= 0) ? m_anchors[m_currentAnchor].island : m_spriteCount;
         if (anchorVal == -2)
         {
             if (g_player->m_time.dateParts[2] == 0x12)
@@ -238,12 +251,17 @@ void CMainMap::WaitForTime(DWORD deltaTime)
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aVoidCmainmapWa); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aVoidCmainmapWa);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aVoidCmainmapWa);
+        if (g_log)
+            g_log->v01(aVoidCmainmapWa);
         throw;
     }
 }
@@ -261,12 +279,17 @@ void CMainMap::StartNewSector(long island)
             }
             catch (int e)
             {
-                if (g_log) { g_log->v01(&e); g_log->v01(aCmainmapStartn_0); }
+                if (g_log)
+                {
+                    g_log->v01(&e);
+                    g_log->v01(aCmainmapStartn_0);
+                }
                 throw;
             }
             catch (...)
             {
-                if (g_log) g_log->v01(aCmainmapStartn_0);
+                if (g_log)
+                    g_log->v01(aCmainmapStartn_0);
                 throw;
             }
         }
@@ -331,12 +354,17 @@ void CMainMap::StartNewSector(long island)
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aVoidCmainmapSt); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aVoidCmainmapSt);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aVoidCmainmapSt);
+        if (g_log)
+            g_log->v01(aVoidCmainmapSt);
         throw;
     }
 }
@@ -364,12 +392,17 @@ long CMainMap::GetNationFromLayer(long layer, long x, long z, long nearIsland, l
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aLongCmainmapGe); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aLongCmainmapGe);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aLongCmainmapGe);
+        if (g_log)
+            g_log->v01(aLongCmainmapGe);
         throw;
     }
 }
@@ -404,12 +437,17 @@ long CMainMap::GetShipType(BOOL merchant, long classCode)
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aLongCmainmapGe_1); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aLongCmainmapGe_1);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aLongCmainmapGe_1);
+        if (g_log)
+            g_log->v01(aLongCmainmapGe_1);
         throw;
     }
 }
@@ -448,12 +486,17 @@ long CMainMap::GetShipType(BOOL merchant, long minClass, long maxClass)
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aLongCmainmapGe_0); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aLongCmainmapGe_0);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aLongCmainmapGe_0);
+        if (g_log)
+            g_log->v01(aLongCmainmapGe_0);
         throw;
     }
 }
@@ -482,12 +525,17 @@ long CMainMap::ProcessPattern(long idx, long nation, long pattern)
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aLongCmainmapPr); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aLongCmainmapPr);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aLongCmainmapPr);
+        if (g_log)
+            g_log->v01(aLongCmainmapPr);
         throw;
     }
 }
@@ -523,12 +571,17 @@ void CMainMap::CalculateOurEnemyHP(long * ourHp, long * enemyHp)
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aVoidCmainmapCa); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aVoidCmainmapCa);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aVoidCmainmapCa);
+        if (g_log)
+            g_log->v01(aVoidCmainmapCa);
         throw;
     }
 }
@@ -543,8 +596,7 @@ BOOL CMainMap::isEnemy(long nation1, long nation2)
         if (!withPlayer)
         {
             int ourNation = g_player->unk_1C8;
-            if ((ourNation == nation1 || ourNation == nation2) &&
-                g_player->unk_90 != 0)
+            if ((ourNation == nation1 || ourNation == nation2) && g_player->unk_90 != 0)
             {
                 if (ourNation != nation1)
                     nation2 = nation1;
@@ -556,12 +608,17 @@ BOOL CMainMap::isEnemy(long nation1, long nation2)
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aBoolCmainmapIs); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aBoolCmainmapIs);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aBoolCmainmapIs);
+        if (g_log)
+            g_log->v01(aBoolCmainmapIs);
         throw;
     }
 }
@@ -618,29 +675,23 @@ BOOL CMainMap::GetWar(long existLayer, long x, long y, long firstNation, long ne
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aBoolCmainmapGe); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aBoolCmainmapGe);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aBoolCmainmapGe);
+        if (g_log)
+            g_log->v01(aBoolCmainmapGe);
         throw;
     }
 }
-
-
-
-
 
 int CMainMap::Slot12()
 {
     m_014 = 1;
     return 1;
 }
-
-
-
-
-
-
-

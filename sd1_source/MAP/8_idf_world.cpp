@@ -35,8 +35,7 @@ IDF::~IDF()
 
 BOOL IDF::Open(const char * file)
 {
-    HANDLE h = CreateFileA(file, GENERIC_READ, FILE_SHARE_READ, 0,
-                           OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
+    HANDLE h = CreateFileA(file, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
     m_hFile = h;
     if (h == INVALID_HANDLE_VALUE)
         return 0;

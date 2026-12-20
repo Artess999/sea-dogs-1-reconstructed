@@ -61,12 +61,10 @@ int TWN_FONT::GetFont(char * faceName, int size)
     char pszFaceName[256];
     strcpy(pszFaceName, faceName);
 
-    TOWN_GAME_INFO * info =
-        reinterpret_cast<TOWN_GAME_INFO *>(m_api->v31());
+    TOWN_GAME_INFO * info = reinterpret_cast<TOWN_GAME_INFO *>(m_api->v31());
     if (info)
     {
-        sscanf(m_path->GetKey(info->m_name, faceName), aFDDS, &v22, &cWeight,
-               &v21, pszFaceName);
+        sscanf(m_path->GetKey(info->m_name, faceName), aFDDS, &v22, &cWeight, &v21, pszFaceName);
     }
 
     int height = (int)((double)size * (double)v17 * (double)v22);
@@ -76,15 +74,13 @@ int TWN_FONT::GetFont(char * faceName, int size)
     {
         for (; index < count; ++index)
         {
-            if (m_fonts[index].height == height &&
-                _strcmpi(faceName, m_fonts[index].faceName) == 0)
+            if (m_fonts[index].height == height && _strcmpi(faceName, m_fonts[index].faceName) == 0)
                 return index;
         }
     }
 
     TWN_FONT_ENTRY * entry = &m_fonts[index];
-    entry->font = CreateFontA(2 * height, 0, 0, 0, cWeight, 0, 0, 0,
-                              v21 != 0 ? 204 : 1, 2, 0, 1, 2, pszFaceName);
+    entry->font = CreateFontA(2 * height, 0, 0, 0, cWeight, 0, 0, 0, v21 != 0 ? 204 : 1, 2, 0, 1, 2, pszFaceName);
     entry->height = height;
     strcpy(entry->faceName, faceName);
     entry->bold = 0;
@@ -122,8 +118,7 @@ int TWN_FONT::GetFontId(const char * faceName, int size)
     return GetFont((char *)faceName, size);
 }
 
-int * TWN_FONT::MeasureFont(int fontId, const char * str,
-                               int * outWidth, int * outHeight)
+int * TWN_FONT::MeasureFont(int fontId, const char * str, int * outWidth, int * outHeight)
 {
     int width = 0;
     if (m_fonts[fontId].bold)
@@ -141,9 +136,7 @@ int * TWN_FONT::MeasureFont(int fontId, const char * str,
     return outHeight;
 }
 
-int * TWN_FONT::MeasureText(char * faceName, int size, int,
-                               const char * chars,
-                               int * outWidth, int * outHeight)
+int * TWN_FONT::MeasureText(char * faceName, int size, int, const char * chars, int * outWidth, int * outHeight)
 {
     int fontId = GetFont(faceName, size);
     int width = 0;
@@ -174,9 +167,8 @@ void TWN_FONT::BlendSurfaces(int a2, int a3)
         byte_1001F5D8[0] = 11;
         dword_1001F5A8 = 0x3F003F;
         if (m_hasAvg)
-            dword_1001F5E0 = ((dword)m_avgB >> 3) +
-                8 * (((dword)m_avgG & 0x1FFFFFFC) +
-                     32 * ((dword)m_avgR & 0xFFFFF8));
+            dword_1001F5E0 =
+                ((dword)m_avgB >> 3) + 8 * (((dword)m_avgG & 0x1FFFFFFC) + 32 * ((dword)m_avgR & 0xFFFFF8));
         else
             dword_1001F5E0 = 0;
     }
@@ -185,9 +177,8 @@ void TWN_FONT::BlendSurfaces(int a2, int a3)
         byte_1001F5D8[0] = 10;
         dword_1001F5A8 = 0x1F001F;
         if (m_hasAvg)
-            dword_1001F5E0 = ((dword)m_avgB >> 3) +
-                4 * (((dword)m_avgG & 0x3FFFFFF8) +
-                     32 * ((dword)m_avgR & 0x1FFFFF8));
+            dword_1001F5E0 =
+                ((dword)m_avgB >> 3) + 4 * (((dword)m_avgG & 0x3FFFFFF8) + 32 * ((dword)m_avgR & 0x1FFFFF8));
         else
             dword_1001F5E0 = 0;
     }
@@ -222,30 +213,24 @@ void TWN_FONT::BlendSurfaces(int a2, int a3)
                     p1 |= dword_1001F5E0;
                 dword_1001F5A0 = p0;
                 dword_1001F5C8 = p1;
-                unsigned int ch = ((((dword_1001F5A0 & 0x1F001F) +
-                    (dword_1001F5C8 & 0x1F001F)) & 0xFF) +
-                    ((((dword_1001F5A0 & 0x1F001F) +
-                    (dword_1001F5C8 & 0x1F001F)) >> 16) & 0xFF)) >> 2;
-                unsigned int sh =
-                    ((dword_1001F5A0 >> byte_1001F5D8[0]) & 0x1F001F) +
-                    ((dword_1001F5C8 >> byte_1001F5D8[0]) & 0x1F001F);
+                unsigned int ch = ((((dword_1001F5A0 & 0x1F001F) + (dword_1001F5C8 & 0x1F001F)) & 0xFF) +
+                                   ((((dword_1001F5A0 & 0x1F001F) + (dword_1001F5C8 & 0x1F001F)) >> 16) & 0xFF)) >>
+                                  2;
+                unsigned int sh = ((dword_1001F5A0 >> byte_1001F5D8[0]) & 0x1F001F) +
+                                  ((dword_1001F5C8 >> byte_1001F5D8[0]) & 0x1F001F);
                 unsigned int bl = ((sh & 0xFF) + ((sh >> 16) & 0xFF)) >> 2;
                 value = (bl << byte_1001F5D8[0]) | ch;
-                unsigned int gs =
-                    ((dword_1001F5A0 >> 5) & dword_1001F5A8) +
-                    ((dword_1001F5C8 >> 5) & dword_1001F5A8);
+                unsigned int gs = ((dword_1001F5A0 >> 5) & dword_1001F5A8) + ((dword_1001F5C8 >> 5) & dword_1001F5A8);
                 value |= (((gs + (gs >> 16)) >> 2) & dword_1001F5A8) << 5;
             }
             ++row;
             *drow++ = (WORD)value;
             ++dword_1001F5D4;
-        }
-        while (dword_1001F5B0 > dword_1001F5D4);
+        } while (dword_1001F5B0 > dword_1001F5D4);
         dstRow += dword_1001F5AC;
         ++dword_1001F5DC;
         srcRow += dword_1001F5A4 * 2;
-    }
-    while (dword_1001F5D0 > dword_1001F5DC);
+    } while (dword_1001F5D0 > dword_1001F5DC);
 
     m_api2d->v09(a2, dst);
     m_api2d->v09(a3, src);
@@ -300,9 +285,8 @@ void TWN_FONT::ClipBlit(int surface, RECT * a3, RECT * a4)
 // ---------------------------------------------------------------------------
 // Text drawing (0x1000D840).
 // ---------------------------------------------------------------------------
-long __cdecl TWN_DrawText(TWN_FONT * font, char * face, int size,
-                             int surface, int x, int y, int flags, int flags2,
-                             COLORREF color, const char * fmt, ...)
+long __cdecl TWN_DrawText(TWN_FONT * font, char * face, int size, int surface, int x, int y, int flags, int flags2,
+                          COLORREF color, const char * fmt, ...)
 {
     LONG result;
     int fontId;
@@ -391,8 +375,7 @@ long __cdecl TWN_DrawText(TWN_FONT * font, char * face, int size,
                     SetBkMode(hdc, 1);
                     SetTextColor(hdc, color);
                     oldFont = SelectObject(hdc, font->m_fonts[fontId].font);
-                    DrawTextA(hdc, chText, strlen(chText), &v22,
-                              ((flags2 & 1) == 0) | 4);
+                    DrawTextA(hdc, chText, strlen(chText), &v22, ((flags2 & 1) == 0) | 4);
                     SelectObject(hdc, oldFont);
                     font->m_api2d->v12(v12, hdc);
                     v14 = v24;

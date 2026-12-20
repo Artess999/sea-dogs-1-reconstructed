@@ -87,8 +87,7 @@ static __inline int NavFloatBits(float value)
     return bits.i;
 }
 
-void __stdcall BuildQuad(float a1, float a2, float a3, float a4,
-                        D3D_TLVERTEX * v)
+void __stdcall BuildQuad(float a1, float a2, float a3, float a4, D3D_TLVERTEX * v)
 {
     memset(v, 0, 0xC0);
     for (int i = 0; i < 6; ++i)
@@ -124,9 +123,8 @@ void __stdcall BuildQuad(float a1, float a2, float a3, float a4,
     v[5].v = 1.0f;
 }
 
-void __stdcall BuildQuadColor(float a1, float a2, float a3, float a4,
-                             float a5, float a6, float a7, float a8,
-                             D3D_TLVERTEX * v)
+void __stdcall BuildQuadColor(float a1, float a2, float a3, float a4, float a5, float a6, float a7, float a8,
+                              D3D_TLVERTEX * v)
 {
     memset(v, 0, 0xC0);
     for (int i = 0; i < 6; ++i)
@@ -162,8 +160,7 @@ void __stdcall BuildQuadColor(float a1, float a2, float a3, float a4,
     v[5].v = a7;
 }
 
-void __stdcall BuildQuadU(float a1, float a2, float a3, float a4,
-                          float a5, float a6, float a7, float a8,
+void __stdcall BuildQuadU(float a1, float a2, float a3, float a4, float a5, float a6, float a7, float a8,
                           D3D_TLVERTEX * v, float a10)
 {
     memset(v, 0, 0xC0);
@@ -205,8 +202,7 @@ void __stdcall BuildQuadU(float a1, float a2, float a3, float a4,
     v[5].v = a7;
 }
 
-void __stdcall BuildQuadU2(float a1, float a2, float a3, float a4,
-                           float a5, float a6, float a7, float a8,
+void __stdcall BuildQuadU2(float a1, float a2, float a3, float a4, float a5, float a6, float a7, float a8,
                            D3D_TLVERTEX * v, float a10)
 {
     memset(v, 0, 0xC0);
@@ -248,8 +244,7 @@ void __stdcall BuildQuadU2(float a1, float a2, float a3, float a4,
     v[5].v = a7;
 }
 
-void __stdcall BuildQuadRot(float a1, float a2, float a3, float a4,
-                            float a5, float a6, float a7, float a8,
+void __stdcall BuildQuadRot(float a1, float a2, float a3, float a4, float a5, float a6, float a7, float a8,
                             D3D_TLVERTEX * v, int a10)
 {
     memset(v, 0, 0xC0);
@@ -291,8 +286,7 @@ void __stdcall BuildQuadRot(float a1, float a2, float a3, float a4,
     v[5].v = v0;
 }
 
-void __stdcall BuildRotatedQuad(float a1, float a2, float a3, float a4,
-                                float a5, float a6, float a7, float a8,
+void __stdcall BuildRotatedQuad(float a1, float a2, float a3, float a4, float a5, float a6, float a7, float a8,
                                 D3D_TLVERTEX * v)
 {
     float halfWidth = a2 * 0.5f;
@@ -417,11 +411,9 @@ int NAVIGATOR::UpdateModeText(int a2, int a3)
             }
             if (send)
             {
-                m_dispatch->v46( 517, 5, 0, aSll_1,
-                                          strlen(String2) + 1, String2, 0, 0);
-                result = (int)m_dispatch->v46(
-                    517, 5, 0, aSll_2, strlen(m_world.m_statusText) + 1,
-                    m_world.m_statusText, 9, 0);
+                m_dispatch->v46(517, 5, 0, aSll_1, strlen(String2) + 1, String2, 0, 0);
+                result = (int)m_dispatch->v46(517, 5, 0, aSll_2, strlen(m_world.m_statusText) + 1, m_world.m_statusText,
+                                              9, 0);
             }
         }
     }

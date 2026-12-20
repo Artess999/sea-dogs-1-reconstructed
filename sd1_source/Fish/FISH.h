@@ -19,45 +19,43 @@
 // The "sea" interface reached through VAPI v40(v42("sea", 0)): slot 0x2C
 // returns the water height at (x, z).
 
-
 // The "coordinator" interface reached through VAPI v40(v42("coordinator", 0)):
 // slot 0x2C returns a parameter float by index.
-
 
 // The view/camera descriptor returned by VAPI v75(0): camera position at +0x18.
 struct FISH_VIEW
 {
-    char  pad[0x18];
-    float x;                // +0x18
-    float y;                // +0x1C
-    float z;                // +0x20
+    char pad[0x18];
+    float x; // +0x18
+    float y; // +0x1C
+    float z; // +0x20
 };
 
 class FISH_UNIT
 {
-public:
+  public:
     FISH_UNIT();
     virtual ~FISH_UNIT();
 
     void Update(float delta);
     void MakeMatrix(float * matrix);
 
-    byte  m_04;             // +0x04
-    char  pad[3];           // +0x05 .. +0x07
-    float m_x;              // +0x08
-    float m_y;              // +0x0C
-    float m_z;              // +0x10
-    float m_roll;           // +0x14
-    float m_yaw;            // +0x18
-    float m_pitch;          // +0x1C
-    float m_yawVel;         // +0x20
-    float m_pitchVel;       // +0x24
-    float m_speed;          // +0x28
+    byte m_04;        // +0x04
+    char pad[3];      // +0x05 .. +0x07
+    float m_x;        // +0x08
+    float m_y;        // +0x0C
+    float m_z;        // +0x10
+    float m_roll;     // +0x14
+    float m_yaw;      // +0x18
+    float m_pitch;    // +0x1C
+    float m_yawVel;   // +0x20
+    float m_pitchVel; // +0x24
+    float m_speed;    // +0x28
 };
 
 class FISH_GROUP
 {
-public:
+  public:
     FISH_GROUP();
     virtual ~FISH_GROUP();
 
@@ -83,7 +81,7 @@ public:
 
 class FISH : public Entity
 {
-public:
+  public:
     FISH();
     virtual ~FISH();
     virtual dword Init(void * api);
@@ -92,21 +90,21 @@ public:
 
     bool Spawn();
 
-    dword m_04;                 // +0x004
-    dword m_08;                 // +0x008
-    dword m_0C;                 // +0x00C
-    char  m_pad10[0x74];        // +0x010 .. +0x083
-    VAPI * m_api;               // +0x084
-    SERVICE * m_renderer;       // +0x088
-    SEA_HEIGHT_API * m_sea;           // +0x08C
-    long  m_handle;             // +0x090
-    dword m_94;                 // +0x094
-    byte  m_98;                 // +0x098
-    char  m_pad99[3];           // +0x099 .. +0x09B
-    FISH_GROUP m_groups[16];    // +0x09C .. +0x3DB
-    FISH_UNIT m_units[16];      // +0x3DC .. +0x69B
-    dword m_69C;                // +0x69C
-    dword m_6A0;                // +0x6A0
+    dword m_04;              // +0x004
+    dword m_08;              // +0x008
+    dword m_0C;              // +0x00C
+    char m_pad10[0x74];      // +0x010 .. +0x083
+    VAPI * m_api;            // +0x084
+    SERVICE * m_renderer;    // +0x088
+    SEA_HEIGHT_API * m_sea;  // +0x08C
+    long m_handle;           // +0x090
+    dword m_94;              // +0x094
+    byte m_98;               // +0x098
+    char m_pad99[3];         // +0x099 .. +0x09B
+    FISH_GROUP m_groups[16]; // +0x09C .. +0x3DB
+    FISH_UNIT m_units[16];   // +0x3DC .. +0x69B
+    dword m_69C;             // +0x69C
+    dword m_6A0;             // +0x6A0
 };
 
 #endif

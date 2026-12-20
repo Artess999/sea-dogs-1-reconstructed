@@ -256,8 +256,7 @@ MenuTextPanel::MenuTextPanel()
 }
 
 // 0x1000E3D0
-int MenuTextPanel::Setup(int a2, RECT * rect, const char * fontName,
-                         int fontSize, int a6, int a7, int a8)
+int MenuTextPanel::Setup(int a2, RECT * rect, const char * fontName, int fontSize, int a6, int a7, int a8)
 {
     m_17C = (dword)a2;
     m_28 = 0x10;
@@ -278,8 +277,7 @@ int MenuTextPanel::Setup(int a2, RECT * rect, const char * fontName,
 
     strcpy(m_fontName, fontName);
     m_mode = 0;
-    ((MenuFont *)m_font)->MeasureText(m_fontName, m_fontSize, 1, aAbcd,
-                                      0, &m_measuredHeight);
+    ((MenuFont *)m_font)->MeasureText(m_fontName, m_fontSize, 1, aAbcd, 0, &m_measuredHeight);
     m_lineHeight = m_measuredHeight;
     if (m_lineHeight <= 0)
         m_lineHeight = m_fontSize;
@@ -345,11 +343,8 @@ int MenuTextPanel::Layout(int, const char * text, int)
                     unsigned char v16 = (unsigned char)*(v14 - 1);
                     if (!v16)
                         break;
-                    if ((v16 < 0x41 || v16 > 0x5A) &&
-                        (v16 < 0x61 || v16 > 0x7A) &&
-                        (v16 < 0x30 || v16 > 0x39) &&
-                        (v16 < 0xC0 || v16 > 0xDF) &&
-                        (v16 < 0xE0))
+                    if ((v16 < 0x41 || v16 > 0x5A) && (v16 < 0x61 || v16 > 0x7A) && (v16 < 0x30 || v16 > 0x39) &&
+                        (v16 < 0xC0 || v16 > 0xDF) && (v16 < 0xE0))
                     {
                         char * v17 = strchr(asc_1001CE64, (unsigned char)*(v14 - 1));
                         v13 = v22;
@@ -382,8 +377,7 @@ int MenuTextPanel::Layout(int, const char * text, int)
                     v10 -= glyphs[(unsigned char)*v4].cx;
                     --v11;
                     --v4;
-                }
-                while (v11);
+                } while (v11);
             }
         }
         if (*v4 == ' ')
@@ -392,8 +386,7 @@ int MenuTextPanel::Layout(int, const char * text, int)
             do
             {
                 v18 = *++v4;
-            }
-            while (v18 == ' ');
+            } while (v18 == ' ');
         }
         if (v11)
         {
@@ -470,12 +463,10 @@ void MenuTextPanel::GetCallback()
             do
             {
                 int start = (int)(m_lines[line].start - m_lines[0].start);
-                if (cursor >= start - 1 &&
-                    cursor <= start + m_lines[line].count)
+                if (cursor >= start - 1 && cursor <= start + m_lines[line].count)
                     break;
                 ++line;
-            }
-            while (line < lineCount);
+            } while (line < lineCount);
         }
 
         m_activeLine = (m_50 != 0) ? line : 0;
@@ -586,8 +577,7 @@ int MenuTextPanel::HandleKey(int key)
                 if (result == len)
                     m_text[len - 1] = 0;
                 else
-                    memcpy(&m_text[result - 1], &m_text[result],
-                           4095 - result);
+                    memcpy(&m_text[result - 1], &m_text[result], 4095 - result);
                 int old = m_cursor;
                 m_redraw = 1;
                 result = old - 1;
@@ -792,21 +782,19 @@ const char * __fastcall sub_1000EE30(const char * a1, const char * a2)
                 }
                 ++text;
                 ++scanned;
-            }
-            while (scanned < scanLimit);
+            } while (scanned < scanLimit);
             return 0;
         }
         if (scanLimit == 0)
             return 0;
-found:
+    found:
         if (*text == ' ')
         {
             char c;
             do
             {
                 c = *++text;
-            }
-            while (c == ' ');
+            } while (c == ' ');
         }
         return text;
     }
@@ -891,8 +879,7 @@ void MenuEditBox::UpdateScrollBar()
     float scrollRange = rangeF - pageF;
     if (scrollRange == flt_1001A148)
         scrollRange = flt_1001A18C;
-    int pos = (int)((float)(m_scrollPos - start) * track / scrollRange +
-                    (float)top);
+    int pos = (int)((float)(m_scrollPos - start) * track / scrollRange + (float)top);
     m_thumbPos = pos;
     SetActive(range >= page);
 }

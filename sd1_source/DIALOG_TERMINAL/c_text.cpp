@@ -34,8 +34,7 @@ int DT_TEXT::LoadFile(char * name)
     if (!name)
         return 0;
     strcpy(m_filename, name);
-    HANDLE h = CreateFileA(m_filename, GENERIC_READ, FILE_SHARE_READ, 0,
-                           OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
+    HANDLE h = CreateFileA(m_filename, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
     if (h == INVALID_HANDLE_VALUE)
         return 0;
     m_fileSize = GetFileSize(h, 0);

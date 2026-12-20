@@ -78,8 +78,7 @@ CButton::CButton(API2D * api2d)
 }
 
 // 0x1000EE80
-int CButton::Setup(dword id, RECT * rect, dword a4, dword a5, dword callback,
-                   dword user)
+int CButton::Setup(dword id, RECT * rect, dword a4, dword a5, dword callback, dword user)
 {
     m_1C = (int)id;
     m_rect = *rect;
@@ -246,8 +245,8 @@ CEdit::CEdit()
 }
 
 // 0x1000F320
-int CEdit::Setup(dword a2, RECT * rect, const char * fontName, int fontSize,
-                 dword surface, void * callback, void * user)
+int CEdit::Setup(dword a2, RECT * rect, const char * fontName, int fontSize, dword surface, void * callback,
+                 void * user)
 {
     m_17C = a2;
     m_rect = *rect;
@@ -288,8 +287,7 @@ BOOL __fastcall IsEditCharAllowed(unsigned char ch)
 {
     if (!ch)
         return 0;
-    if ((ch >= 0x41 && ch <= 0x5A) || (ch >= 0x61 && ch <= 0x7A) ||
-        (ch >= 0x30 && ch <= 0x39))
+    if ((ch >= 0x41 && ch <= 0x5A) || (ch >= 0x61 && ch <= 0x7A) || (ch >= 0x30 && ch <= 0x39))
         return 1;
     if ((ch < 0xC0 || ch > 0xDF) && ch < 0xE0)
         return strchr(Str, ch) != 0;
@@ -380,8 +378,7 @@ int CEdit::Layout(int, const char * a3, int)
                     v10 -= glyphs[(unsigned char)*v4].cx;
                     --v11;
                     --v4;
-                }
-                while (v11);
+                } while (v11);
             }
         }
         if (*v4 == ' ')
@@ -390,8 +387,7 @@ int CEdit::Layout(int, const char * a3, int)
             do
             {
                 v18 = *++v4;
-            }
-            while (v18 == ' ');
+            } while (v18 == ' ');
         }
         if (v11)
         {
@@ -466,7 +462,7 @@ int CEdit::SetIntText(int a2)
     m_topLine = 0;
     if (m_enabled)
         Update();
-        return 0;
+    return 0;
     return 0;
 }
 
@@ -619,8 +615,7 @@ void CEdit::HandleKey(int key)
                 if (m_cursor == len)
                     m_text[len - 1] = 0;
                 else
-                    memcpy(&m_text[m_cursor - 1], &m_text[m_cursor],
-                           4095 - m_cursor);
+                    memcpy(&m_text[m_cursor - 1], &m_text[m_cursor], 4095 - m_cursor);
                 m_redraw = 1;
                 --m_cursor;
             }
@@ -662,8 +657,7 @@ void CEdit::HandleKey(int key)
             {
                 if (m_cursor < len)
                 {
-                    memcpy(&m_text[m_cursor], &m_text[m_cursor + 1],
-                           4094 - m_cursor);
+                    memcpy(&m_text[m_cursor], &m_text[m_cursor + 1], 4094 - m_cursor);
                 }
                 m_redraw = 1;
             }

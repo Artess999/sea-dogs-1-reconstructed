@@ -301,8 +301,7 @@ void STATUS_UI_WRAPPER::ReleaseWidgets()
 }
 
 // 0x10011210
-CButton * STATUS_UI_WRAPPER::CreateButton(dword id, RECT * rect, int a4, int a5,
-                                          dword callback, dword user)
+CButton * STATUS_UI_WRAPPER::CreateButton(dword id, RECT * rect, int a4, int a5, dword callback, dword user)
 {
     CButton * b = new CButton((API2D *)unk_004);
     if (!b)
@@ -321,16 +320,14 @@ CButton * STATUS_UI_WRAPPER::CreateButton(dword id, RECT * rect, int a4, int a5,
 }
 
 // 0x10011300
-CEdit * STATUS_UI_WRAPPER::CreateEdit(dword a2, RECT * rect, STATUS_FONT * font,
-                                      const char * fontName, int fontSize,
+CEdit * STATUS_UI_WRAPPER::CreateEdit(dword a2, RECT * rect, STATUS_FONT * font, const char * fontName, int fontSize,
                                       dword surface, int callback, int user)
 {
     CEdit * e = new CEdit();
     if (!e)
         return 0;
     e->m_font = font;
-    if (!e->Setup(a2, rect, fontName, fontSize, surface, (void *)callback,
-                  (void *)user))
+    if (!e->Setup(a2, rect, fontName, fontSize, surface, (void *)callback, (void *)user))
     {
         e->~CEdit();
         delete e;
@@ -344,8 +341,7 @@ CEdit * STATUS_UI_WRAPPER::CreateEdit(dword a2, RECT * rect, STATUS_FONT * font,
 }
 
 // 0x10011400
-CCustomControl * STATUS_UI_WRAPPER::CreateCustomControl(dword a2, RECT * rect,
-                                                        int a4, int a5, int a6)
+CCustomControl * STATUS_UI_WRAPPER::CreateCustomControl(dword a2, RECT * rect, int a4, int a5, int a6)
 {
     CCustomControl * c = new CCustomControl();
     if (!c)
@@ -445,8 +441,7 @@ dword STATUS_UI_WRAPPER::SetModal(dword modal)
 }
 
 // 0x10011670
-dword STATUS_UI_WRAPPER::ProcessMessage(POINT * point, dword msg, dword wParam,
-                                        dword lParam)
+dword STATUS_UI_WRAPPER::ProcessMessage(POINT * point, dword msg, dword wParam, dword lParam)
 {
     if (m_widgetCount <= 0)
         return 1;

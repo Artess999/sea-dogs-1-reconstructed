@@ -14,66 +14,65 @@
 // handles, the drop and splash pools, and the view/service pointers.
 struct RAIN_DROP
 {
-    float x;                // +0x00
-    float y;                // +0x04
-    float z;                // +0x08
+    float x; // +0x00
+    float y; // +0x04
+    float z; // +0x08
 };
 
 struct RAIN_SPLASH
 {
-    float x;                // +0x00
-    float y;                // +0x04
-    float z;                // +0x08
-    dword timer;            // +0x0C
+    float x;     // +0x00
+    float y;     // +0x04
+    float z;     // +0x08
+    dword timer; // +0x0C
 };
 
 // One billboard vertex submitted through the mesh descriptor.
 struct RAIN_VERTEX
 {
-    VEC3 pos;          // +0x00 .. +0x08
-    float pad0;             // +0x0C
-    float pad1;             // +0x10
-    float pad2;             // +0x14
-    float u;                // +0x18
-    float v;                // +0x1C
-    dword color;            // +0x20 (0x00555555)
-    dword color2;           // +0x24 (0xFF000000)
+    VEC3 pos;     // +0x00 .. +0x08
+    float pad0;   // +0x0C
+    float pad1;   // +0x10
+    float pad2;   // +0x14
+    float u;      // +0x18
+    float v;      // +0x1C
+    dword color;  // +0x20 (0x00555555)
+    dword color2; // +0x24 (0xFF000000)
 };
 
 // One indexed triangle of the drop mesh.
 struct RAIN_TRI
 {
-    dword v0;               // +0x00
-    dword v1;               // +0x04
-    dword v2;               // +0x08
-    dword texture;          // +0x0C
+    dword v0;      // +0x00
+    dword v1;      // +0x04
+    dword v2;      // +0x08
+    dword texture; // +0x0C
 };
 
 // Descriptor passed to SERVICE::v13.
 struct RAIN_MESH
 {
-    dword m_00;             // +0x00
-    RAIN_VERTEX *m_vertices;    // +0x04
-    RAIN_TRI *m_triangles;      // +0x08
-    int m_vertexCount;      // +0x0C
-    int m_triangleCount;    // +0x10
+    dword m_00;               // +0x00
+    RAIN_VERTEX * m_vertices; // +0x04
+    RAIN_TRI * m_triangles;   // +0x08
+    int m_vertexCount;        // +0x0C
+    int m_triangleCount;      // +0x10
 };
 
 // The "sea" interface reached through VAPI v40(v42("sea", 0)): slot 0x2C
 // returns the water height at (x, z).
 
-
 // View/camera descriptor returned by VAPI v75(0): camera position at +0x18.
 struct RAIN_VIEW
 {
-    char  pad[0x18];        // +0x00 .. +0x17
-    VEC3 pos;          // +0x18 .. +0x23
+    char pad[0x18]; // +0x00 .. +0x17
+    VEC3 pos;       // +0x18 .. +0x23
 };
 
 // The 0x158 base prefix shared with the other effect entities.
 class RAIN_BASE : public Entity
 {
-public:
+  public:
     RAIN_BASE();
 
     virtual dword Init(void * api);
@@ -83,27 +82,27 @@ public:
     virtual dword SetValue(dword index, float value);
     virtual dword Set6(dword a, dword b, dword c, dword d, dword e, dword f);
 
-    dword m_04;             // +0x004
-    dword m_08;             // +0x008
-    dword m_flags;          // +0x00C
-    long  m_handle0;        // +0x010 (ctor -1)
-    dword m_14;             // +0x014
-    dword m_18;             // +0x018 (ctor 1)
-    char  pad1C[0x68];      // +0x01C .. +0x083
-    float m_quad[16];       // +0x084 .. +0x0C3
-    char  padC4[0x40];      // +0x0C4 .. +0x103
-    dword m_104[3];         // +0x104 .. +0x10F
-    char  pad110[0x30];     // +0x110 .. +0x13F
+    dword m_04;        // +0x004
+    dword m_08;        // +0x008
+    dword m_flags;     // +0x00C
+    long m_handle0;    // +0x010 (ctor -1)
+    dword m_14;        // +0x014
+    dword m_18;        // +0x018 (ctor 1)
+    char pad1C[0x68];  // +0x01C .. +0x083
+    float m_quad[16];  // +0x084 .. +0x0C3
+    char padC4[0x40];  // +0x0C4 .. +0x103
+    dword m_104[3];    // +0x104 .. +0x10F
+    char pad110[0x30]; // +0x110 .. +0x13F
     union
     {
         float f[6];
         dword u[6];
-    } m_values;             // +0x140 .. +0x157
+    } m_values; // +0x140 .. +0x157
 };
 
 class RAIN : public RAIN_BASE
 {
-public:
+  public:
     RAIN()
     {
         m_dropCount = 0;
@@ -124,19 +123,19 @@ public:
 
     void DrawDrops();
 
-    long  m_texture158;     // +0x158 (cloud.tf)
-    long  m_texture15C;     // +0x15C (spl_rain.tf)
-    RAIN_DROP m_drops[700]; // +0x160 .. +0x222F
-    int   m_dropCount;      // +0x2230
+    long m_texture158;            // +0x158 (cloud.tf)
+    long m_texture15C;            // +0x15C (spl_rain.tf)
+    RAIN_DROP m_drops[700];       // +0x160 .. +0x222F
+    int m_dropCount;              // +0x2230
     RAIN_SPLASH m_splashes[1000]; // +0x2234 .. +0x60B3
-    int   m_splashCount;    // +0x60B4
-    RAIN_VIEW *m_view;      // +0x60B8
-    long  m_handle;         // +0x60BC (sound handle, ctor -1)
-    float m_60C0;           // +0x60C0 (ctor 1.0f)
-    SEA_HEIGHT_API *m_sea;        // +0x60C4
-    VAPI  *m_api;           // +0x60C8
-    SERVICE *m_service;     // +0x60CC (context 2)
-    SERVICE *m_sound;       // +0x60D0 (context 3)
+    int m_splashCount;            // +0x60B4
+    RAIN_VIEW * m_view;           // +0x60B8
+    long m_handle;                // +0x60BC (sound handle, ctor -1)
+    float m_60C0;                 // +0x60C0 (ctor 1.0f)
+    SEA_HEIGHT_API * m_sea;       // +0x60C4
+    VAPI * m_api;                 // +0x60C8
+    SERVICE * m_service;          // +0x60CC (context 2)
+    SERVICE * m_sound;            // +0x60D0 (context 3)
 };
 
 #endif

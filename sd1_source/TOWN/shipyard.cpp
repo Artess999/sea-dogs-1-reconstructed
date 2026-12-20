@@ -38,8 +38,7 @@ int TWN_GAME_SHIP::FleetRemove(TWN_GAME_SHIP * other)
             *dst = dst[1];
             ++dst;
             --count;
-        }
-        while (count);
+        } while (count);
     }
 
     fleet[6] = 0;
@@ -92,8 +91,7 @@ int TWN_GAME_SHIP::UpdateCrew(int amount)
                         }
                         else
                         {
-                            stepThreshold = static_cast<int>(
-                                stepThreshold * 1.92f);
+                            stepThreshold = static_cast<int>(stepThreshold * 1.92f);
                             accumulatedThreshold += stepThreshold;
                         }
                     }
@@ -102,8 +100,7 @@ int TWN_GAME_SHIP::UpdateCrew(int amount)
                         accumulatedThreshold = 0;
                     }
                     ++i;
-                }
-                while (i < count);
+                } while (i < count);
             }
             ship->field_084 = accumulatedThreshold;
 
@@ -187,8 +184,7 @@ int TWN_GAME_SHIP::TWN_ShipCalc(unsigned int index)
 // 0x10005270
 float TWN_GetRigPercent()
 {
-    TWN_GAME_SHIP * ship =
-        reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F540);
+    TWN_GAME_SHIP * ship = reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F540);
     if (ship->field_7F0 <= 0)
         ship->field_7F0 = 16;
 
@@ -212,8 +208,7 @@ float TWN_GetRigPercent()
             ++mask;
             --rows;
             total += value;
-        }
-        while (rows);
+        } while (rows);
     }
     return total / static_cast<float>(count) * 100.0f;
 }
@@ -252,9 +247,7 @@ int TWN_SHIPYARD::Create()
     UI_FORMAT parseBuffer;
 
     m_2d = new TWN_2D(dword_1001F508, 0);
-    m_004 = static_cast<dword>(
-        TWN_CreateImage(lpFileName->GetKey(aShipyard, aBackground_0),
-                        ReturnedString));
+    m_004 = static_cast<dword>(TWN_CreateImage(lpFileName->GetKey(aShipyard, aBackground_0), ReturnedString));
     m_018 = 0;
     m_01C = 0;
     m_2d->SetViewport(0, 0);
@@ -266,8 +259,7 @@ int TWN_SHIPYARD::Create()
 
     m_008 = static_cast<dword>(TWN_CreateSurface(&m_screenRect));
     int secondSurface = TWN_CreateSurface(&m_screenRect);
-    TWN_BlitRect(secondSurface, static_cast<int>(m_004),
-                 reinterpret_cast<RECT *>(&dword_1001DC08), 0);
+    TWN_BlitRect(secondSurface, static_cast<int>(m_004), reinterpret_cast<RECT *>(&dword_1001DC08), 0);
     dword_1001F510->v08(m_004);
     m_004 = static_cast<dword>(secondSurface);
 
@@ -276,84 +268,62 @@ int TWN_SHIPYARD::Create()
     TWN_SyncLayoutRect(aCommon, aVignetteDesc, static_cast<int>(m_004));
     TWN_SyncLayoutRect(aCommon_0, aVignetteMain, static_cast<int>(m_004));
 
-    m_editHelp = reinterpret_cast<TWN_TEXTPANEL *>(
-        TWN_CreateText(aShipyard_2, aEdithelp, static_cast<int>(m_004), 0,
-                       reinterpret_cast<int>(TWN_ShipyardEditNotify),
-                       reinterpret_cast<int>(this), m_2d));
-    m_editTitle = reinterpret_cast<TWN_TEXTPANEL *>(
-        TWN_CreateText(aCommon_1, aEdittitle, static_cast<int>(m_004), 0,
-                       reinterpret_cast<int>(TWN_ShipyardEditNotify),
-                       reinterpret_cast<int>(this), m_2d));
+    m_editHelp = reinterpret_cast<TWN_TEXTPANEL *>(TWN_CreateText(aShipyard_2, aEdithelp, static_cast<int>(m_004), 0,
+                                                                  reinterpret_cast<int>(TWN_ShipyardEditNotify),
+                                                                  reinterpret_cast<int>(this), m_2d));
+    m_editTitle = reinterpret_cast<TWN_TEXTPANEL *>(TWN_CreateText(aCommon_1, aEdittitle, static_cast<int>(m_004), 0,
+                                                                   reinterpret_cast<int>(TWN_ShipyardEditNotify),
+                                                                   reinterpret_cast<int>(this), m_2d));
 
     lpFileName->ReadKey(aShipyard_3, KeyName, m_titleText);
 
-    TWN_CreateButton(aShipyard_4, aLbExit, static_cast<int>(m_004),
-                     0, 0, 15,
-                     reinterpret_cast<int>(TWN_ShipyardButtonNotify),
-                     reinterpret_cast<int>(this), &m_buttonSlots[0], m_2d);
-    TWN_CreateButton(aShipyard_5, aLbSell, static_cast<int>(m_004),
-                     1, 0, 15,
-                     reinterpret_cast<int>(TWN_ShipyardButtonNotify),
-                     reinterpret_cast<int>(this), &m_buttonSlots[1], m_2d);
-    TWN_CreateButton(aShipyard_6, aLbRepair, static_cast<int>(m_004),
-                     2, 0, 15,
-                     reinterpret_cast<int>(TWN_ShipyardButtonNotify),
-                     reinterpret_cast<int>(this), &m_buttonSlots[2], m_2d);
-    TWN_CreateButton(aShipyard_7, aLbRepairall, static_cast<int>(m_004),
-                     16, 0, 15,
-                     reinterpret_cast<int>(TWN_ShipyardButtonNotify),
-                     reinterpret_cast<int>(this), &m_buttonSlots[16], m_2d);
-    TWN_CreateButton(aShipyard_8, aLbBuy, static_cast<int>(m_004),
-                     3, 0, 15,
-                     reinterpret_cast<int>(TWN_ShipyardButtonNotify),
-                     reinterpret_cast<int>(this), &m_buttonSlots[3], m_2d);
-    TWN_CreateButton(aShipyard_9, aLbUpgrade, static_cast<int>(m_004),
-                     4, 0, 15,
-                     reinterpret_cast<int>(TWN_ShipyardButtonNotify),
-                     reinterpret_cast<int>(this), &m_buttonSlots[4], m_2d);
-    TWN_CreateButton(aShipyard_10, aLbLefthull, static_cast<int>(m_004),
-                     5, 0, 15,
-                     reinterpret_cast<int>(TWN_ShipyardButtonNotify),
-                     reinterpret_cast<int>(this), &m_buttonSlots[5], m_2d);
-    TWN_CreateButton(aShipyard_11, aLbRighthull, static_cast<int>(m_004),
-                     6, 0, 15,
-                     reinterpret_cast<int>(TWN_ShipyardButtonNotify),
-                     reinterpret_cast<int>(this), &m_buttonSlots[6], m_2d);
-    TWN_CreateButton(aShipyard_12, aLbLeftrig, static_cast<int>(m_004),
-                     7, 0, 15,
-                     reinterpret_cast<int>(TWN_ShipyardButtonNotify),
-                     reinterpret_cast<int>(this), &m_buttonSlots[7], m_2d);
-    TWN_CreateButton(aShipyard_13, aLbRightrig, static_cast<int>(m_004),
-                     8, 0, 15,
-                     reinterpret_cast<int>(TWN_ShipyardButtonNotify),
-                     reinterpret_cast<int>(this), &m_buttonSlots[8], m_2d);
-    TWN_CreateButton(aShipyard_14, aLbShipup, static_cast<int>(m_004),
-                     12, 0, 31,
-                     reinterpret_cast<int>(TWN_ShipyardButtonNotify),
-                     reinterpret_cast<int>(this), &m_buttonSlots[12], m_2d);
-    TWN_CreateButton(aShipyard_15, aLbShipdown, static_cast<int>(m_004),
-                     11, 0, 31,
-                     reinterpret_cast<int>(TWN_ShipyardButtonNotify),
-                     reinterpret_cast<int>(this), &m_buttonSlots[11], m_2d);
-    TWN_CreateButton(aShipyard_16, aLbDescup, static_cast<int>(m_004),
-                     14, 0, 31,
-                     reinterpret_cast<int>(TWN_ShipyardButtonNotify),
-                     reinterpret_cast<int>(this), &m_buttonSlots[14], m_2d);
-    TWN_CreateButton(aShipyard_17, aLbDescdown, static_cast<int>(m_004),
-                     15, 0, 31,
-                     reinterpret_cast<int>(TWN_ShipyardButtonNotify),
-                     reinterpret_cast<int>(this), &m_buttonSlots[15], m_2d);
-    TWN_CreateButton(aShipyard_18, aLbPrevship, -1,
-                     10, 0, 15,
-                     reinterpret_cast<int>(TWN_ShipyardButtonNotify),
+    TWN_CreateButton(aShipyard_4, aLbExit, static_cast<int>(m_004), 0, 0, 15,
+                     reinterpret_cast<int>(TWN_ShipyardButtonNotify), reinterpret_cast<int>(this), &m_buttonSlots[0],
+                     m_2d);
+    TWN_CreateButton(aShipyard_5, aLbSell, static_cast<int>(m_004), 1, 0, 15,
+                     reinterpret_cast<int>(TWN_ShipyardButtonNotify), reinterpret_cast<int>(this), &m_buttonSlots[1],
+                     m_2d);
+    TWN_CreateButton(aShipyard_6, aLbRepair, static_cast<int>(m_004), 2, 0, 15,
+                     reinterpret_cast<int>(TWN_ShipyardButtonNotify), reinterpret_cast<int>(this), &m_buttonSlots[2],
+                     m_2d);
+    TWN_CreateButton(aShipyard_7, aLbRepairall, static_cast<int>(m_004), 16, 0, 15,
+                     reinterpret_cast<int>(TWN_ShipyardButtonNotify), reinterpret_cast<int>(this), &m_buttonSlots[16],
+                     m_2d);
+    TWN_CreateButton(aShipyard_8, aLbBuy, static_cast<int>(m_004), 3, 0, 15,
+                     reinterpret_cast<int>(TWN_ShipyardButtonNotify), reinterpret_cast<int>(this), &m_buttonSlots[3],
+                     m_2d);
+    TWN_CreateButton(aShipyard_9, aLbUpgrade, static_cast<int>(m_004), 4, 0, 15,
+                     reinterpret_cast<int>(TWN_ShipyardButtonNotify), reinterpret_cast<int>(this), &m_buttonSlots[4],
+                     m_2d);
+    TWN_CreateButton(aShipyard_10, aLbLefthull, static_cast<int>(m_004), 5, 0, 15,
+                     reinterpret_cast<int>(TWN_ShipyardButtonNotify), reinterpret_cast<int>(this), &m_buttonSlots[5],
+                     m_2d);
+    TWN_CreateButton(aShipyard_11, aLbRighthull, static_cast<int>(m_004), 6, 0, 15,
+                     reinterpret_cast<int>(TWN_ShipyardButtonNotify), reinterpret_cast<int>(this), &m_buttonSlots[6],
+                     m_2d);
+    TWN_CreateButton(aShipyard_12, aLbLeftrig, static_cast<int>(m_004), 7, 0, 15,
+                     reinterpret_cast<int>(TWN_ShipyardButtonNotify), reinterpret_cast<int>(this), &m_buttonSlots[7],
+                     m_2d);
+    TWN_CreateButton(aShipyard_13, aLbRightrig, static_cast<int>(m_004), 8, 0, 15,
+                     reinterpret_cast<int>(TWN_ShipyardButtonNotify), reinterpret_cast<int>(this), &m_buttonSlots[8],
+                     m_2d);
+    TWN_CreateButton(aShipyard_14, aLbShipup, static_cast<int>(m_004), 12, 0, 31,
+                     reinterpret_cast<int>(TWN_ShipyardButtonNotify), reinterpret_cast<int>(this), &m_buttonSlots[12],
+                     m_2d);
+    TWN_CreateButton(aShipyard_15, aLbShipdown, static_cast<int>(m_004), 11, 0, 31,
+                     reinterpret_cast<int>(TWN_ShipyardButtonNotify), reinterpret_cast<int>(this), &m_buttonSlots[11],
+                     m_2d);
+    TWN_CreateButton(aShipyard_16, aLbDescup, static_cast<int>(m_004), 14, 0, 31,
+                     reinterpret_cast<int>(TWN_ShipyardButtonNotify), reinterpret_cast<int>(this), &m_buttonSlots[14],
+                     m_2d);
+    TWN_CreateButton(aShipyard_17, aLbDescdown, static_cast<int>(m_004), 15, 0, 31,
+                     reinterpret_cast<int>(TWN_ShipyardButtonNotify), reinterpret_cast<int>(this), &m_buttonSlots[15],
+                     m_2d);
+    TWN_CreateButton(aShipyard_18, aLbPrevship, -1, 10, 0, 15, reinterpret_cast<int>(TWN_ShipyardButtonNotify),
                      reinterpret_cast<int>(this), &m_buttonSlots[10], m_2d);
-    TWN_CreateButton(aShipyard_19, aLbNextship, -1,
-                     9, 0, 15,
-                     reinterpret_cast<int>(TWN_ShipyardButtonNotify),
+    TWN_CreateButton(aShipyard_19, aLbNextship, -1, 9, 0, 15, reinterpret_cast<int>(TWN_ShipyardButtonNotify),
                      reinterpret_cast<int>(this), &m_buttonSlots[9], m_2d);
-    TWN_CreateButton(aShipyard_20, aLbRefit, -1,
-                     13, 0, 15,
-                     reinterpret_cast<int>(TWN_ShipyardButtonNotify),
+    TWN_CreateButton(aShipyard_20, aLbRefit, -1, 13, 0, 15, reinterpret_cast<int>(TWN_ShipyardButtonNotify),
                      reinterpret_cast<int>(this), &m_buttonSlots[13], m_2d);
 
     m_buttonSlots[10].widget->SetActive(0);
@@ -365,166 +335,114 @@ int TWN_SHIPYARD::Create()
     m_buttonSlots[7].widget->m_28 |= 0x10;
     m_buttonSlots[8].widget->m_28 |= 0x10;
 
-    TWN_ParseFormat(aShipyard_21, aTitle0, static_cast<int>(m_004),
-                    &m_titleDescs[0]);
+    TWN_ParseFormat(aShipyard_21, aTitle0, static_cast<int>(m_004), &m_titleDescs[0]);
     {
         for (int i = 1; i < 64; ++i)
         {
             sprintf(Buffer, aTitleD, i);
-            if (!TWN_ParseFormat(aShipyard_22, Buffer, static_cast<int>(m_004),
-                                 &m_titleDescs[i]))
+            if (!TWN_ParseFormat(aShipyard_22, Buffer, static_cast<int>(m_004), &m_titleDescs[i]))
                 break;
         }
     }
 
-    TWN_LoadLayoutRect(aShipyard_23, aRamka, -1, 0, 0,
-                       static_cast<int>(m_004), 0);
+    TWN_LoadLayoutRect(aShipyard_23, aRamka, -1, 0, 0, static_cast<int>(m_004), 0);
 
     m_editChar = reinterpret_cast<TWN_TEXTPANEL *>(
-        TWN_CreateText(aShipyard_24, aEditchar, static_cast<int>(m_004), 0,
-                       0, reinterpret_cast<int>(this), m_2d));
-    m_editCannon = reinterpret_cast<TWN_TEXTPANEL *>(
-        TWN_CreateText(aShipyard_25, aEditcannon, static_cast<int>(m_004), 0,
-                       reinterpret_cast<int>(TWN_ShipyardEditNotify),
-                       reinterpret_cast<int>(this), m_2d));
-    m_editDesc = reinterpret_cast<TWN_TEXTPANEL *>(
-        TWN_CreateText(aShipyard_26, aEditdesc, static_cast<int>(m_004), 0,
-                       reinterpret_cast<int>(TWN_DrawTextBlock),
-                       reinterpret_cast<int>(this), m_2d));
-    m_editBuy = reinterpret_cast<TWN_TEXTPANEL *>(
-        TWN_CreateText(aShipyard_27, aEditbuy, static_cast<int>(m_004), 0,
-                       reinterpret_cast<int>(TWN_ShipyardEditBuyNotify),
-                       reinterpret_cast<int>(this), m_2d));
+        TWN_CreateText(aShipyard_24, aEditchar, static_cast<int>(m_004), 0, 0, reinterpret_cast<int>(this), m_2d));
+    m_editCannon = reinterpret_cast<TWN_TEXTPANEL *>(TWN_CreateText(aShipyard_25, aEditcannon, static_cast<int>(m_004),
+                                                                    0, reinterpret_cast<int>(TWN_ShipyardEditNotify),
+                                                                    reinterpret_cast<int>(this), m_2d));
+    m_editDesc = reinterpret_cast<TWN_TEXTPANEL *>(TWN_CreateText(aShipyard_26, aEditdesc, static_cast<int>(m_004), 0,
+                                                                  reinterpret_cast<int>(TWN_DrawTextBlock),
+                                                                  reinterpret_cast<int>(this), m_2d));
+    m_editBuy = reinterpret_cast<TWN_TEXTPANEL *>(TWN_CreateText(aShipyard_27, aEditbuy, static_cast<int>(m_004), 0,
+                                                                 reinterpret_cast<int>(TWN_ShipyardEditBuyNotify),
+                                                                 reinterpret_cast<int>(this), m_2d));
     m_editShipType = reinterpret_cast<TWN_TEXTPANEL *>(
         TWN_CreateText(aShipyard_28, aEditshiptype, static_cast<int>(m_004), 0,
-                       reinterpret_cast<int>(TWN_ShipyardEditNotify),
-                       reinterpret_cast<int>(this), m_2d));
+                       reinterpret_cast<int>(TWN_ShipyardEditNotify), reinterpret_cast<int>(this), m_2d));
     m_editShipName = reinterpret_cast<TWN_TEXTPANEL *>(
         TWN_CreateText(aShipyard_29, aEditshipname, static_cast<int>(m_004), 0,
-                       reinterpret_cast<int>(TWN_ShipyardEditNotify),
-                       reinterpret_cast<int>(this), m_2d));
+                       reinterpret_cast<int>(TWN_ShipyardEditNotify), reinterpret_cast<int>(this), m_2d));
 
     {
         for (int i = 0; i < 128; ++i)
         {
             sprintf(Buffer, aSShipD, i);
-            if (!TWN_ParseFormatEx(aShipyard_30, Buffer,
-                                   static_cast<int>(m_004),
-                                   &parseBuffer, 0, 0, 0, 1))
+            if (!TWN_ParseFormatEx(aShipyard_30, Buffer, static_cast<int>(m_004), &parseBuffer, 0, 0, 0, 1))
                 break;
         }
     }
 
-    lpFileName->GetRectKey(aShipyard_31, aRCannon,
-                           reinterpret_cast<int *>(&m_rCannonRect),
-                           flt_1001F194, flt_1001F1D8);
-    lpFileName->GetIntList(aShipyard_32, aSRect,
-                           reinterpret_cast<int *>(&m_shipRect), 0);
+    lpFileName->GetRectKey(aShipyard_31, aRCannon, reinterpret_cast<int *>(&m_rCannonRect), flt_1001F194, flt_1001F1D8);
+    lpFileName->GetIntList(aShipyard_32, aSRect, reinterpret_cast<int *>(&m_shipRect), 0);
     TWN_ScaleRect(&m_shipRect);
 
-    TWN_ParseFormatEx(aShipyard_33, aSClass, static_cast<int>(m_004),
-                      &m_statDescs[0], 0, 0, 0, 0);
-    TWN_ParseFormatEx(aShipyard_34, aSClassorder, static_cast<int>(m_004),
-                      &m_statDescs[21], 0, 0, 0, 0);
-    TWN_ParseFormatEx(aShipyard_35, aSHitpoints, static_cast<int>(m_004),
-                      &m_statDescs[1], 0, 0, 0, 0);
-    TWN_ParseFormatEx(aShipyard_36, aSSpeedrate, static_cast<int>(m_004),
-                      &m_statDescs[2], 0, 0, 0, 0);
-    TWN_ParseFormatEx(aShipyard_37, aSTurnrate, static_cast<int>(m_004),
-                      &m_statDescs[3], 0, 0, 0, 0);
-    TWN_ParseFormatEx(aShipyard_38, aSMaxcrew, static_cast<int>(m_004),
-                      &m_statDescs[4], 0, 0, 0, 0);
-    TWN_ParseFormatEx(aShipyard_39, aSMincrew, static_cast<int>(m_004),
-                      &m_statDescs[5], 0, 0, 0, 0);
-    TWN_ParseFormatEx(aShipyard_40, aSCapacity, static_cast<int>(m_004),
-                      &m_statDescs[6], 0, 0, 0, 0);
-    TWN_ParseFormatEx(aShipyard_41, aSGunports, static_cast<int>(m_004),
-                      &m_statDescs[8], 0, 0, 0, 0);
-    TWN_ParseFormatEx(aShipyard_42, aSBoard, static_cast<int>(m_004),
-                      &m_statDescs[22], 0, 0, 0, 0);
-    TWN_ParseFormatEx(aShipyard_43, aSStern, static_cast<int>(m_004),
-                      &m_statDescs[23], 0, 0, 0, 0);
-    TWN_ParseFormatEx(aShipyard_44, aSCaliberset, static_cast<int>(m_004),
-                      &m_statDescs[24], 0, 0, 0, 0);
-    TWN_ParseFormatEx(aShipyard_45, aSShotweight, static_cast<int>(m_004),
-                      &m_statDescs[25], 0, 0, 0, 0);
-    TWN_ParseFormatEx(aShipyard_46, aSFirerange, static_cast<int>(m_004),
-                      &m_statDescs[26], 0, 0, 0, 0);
-    TWN_ParseFormatEx(aShipyard_47, aSReloadrate, static_cast<int>(m_004),
-                      &m_statDescs[27], 0, 0, 0, 0);
-    TWN_ParseFormatEx(aShipyard_48, aSLbsnum0, static_cast<int>(m_004),
-                      &m_statDescs[28], 0, 0, 0, 0);
-    TWN_ParseFormatEx(aShipyard_49, aSLbsnum1, static_cast<int>(m_004),
-                      &m_statDescs[29], 0, 0, 0, 0);
-    TWN_ParseFormatEx(aShipyard_50, aSLbs0, static_cast<int>(m_004),
-                      &m_statDescs[30], 0, 0, 0, 0);
-    TWN_ParseFormatEx(aShipyard_51, aSLbs1, static_cast<int>(m_004),
-                      &m_statDescs[31], 0, 0, 0, 0);
-    TWN_ParseFormatEx(aShipyard_52, aSGoldnum0, static_cast<int>(m_004),
-                      &m_statDescs[32], 0, 0, 0, 0);
-    TWN_ParseFormatEx(aShipyard_53, aSGoldnum1, static_cast<int>(m_004),
-                      &m_statDescs[33], 0, 0, 0, 0);
-    TWN_ParseFormatEx(aShipyard_54, aSGold0, static_cast<int>(m_004),
-                      &m_statDescs[34], 0, 0, 0, 0);
-    TWN_ParseFormatEx(aShipyard_55, aSGold1, static_cast<int>(m_004),
-                      &m_statDescs[35], 0, 0, 0, 0);
-    TWN_ParseFormatEx(aShipyard_56, aSShipcost, static_cast<int>(m_004),
-                      &m_statDescs[19], 0, 0, 0, 0);
-    TWN_ParseFormatEx(aShipyard_57, aSShipdamages, static_cast<int>(m_004),
-                      &m_statDescs[20], 0, 0, 0, 0);
-    TWN_ParseFormatEx(aShipyard_58, aSMoney, static_cast<int>(m_004),
-                      &m_statDescs[18], 0, 0, 0, 0);
-    TWN_ParseFormatEx(aShipyard_59, aSHull, static_cast<int>(m_004),
-                      &m_statDescs[12], 0, 0, 0, 0);
-    TWN_ParseFormatEx(aShipyard_60, aSRig, static_cast<int>(m_004),
-                      &m_statDescs[13], 0, 0, 0, 0);
-    TWN_ParseFormatEx(aShipyard_61, aSShiptypename, static_cast<int>(m_004),
-                      &m_statDescs[14], 0, 0, 0, 0);
+    TWN_ParseFormatEx(aShipyard_33, aSClass, static_cast<int>(m_004), &m_statDescs[0], 0, 0, 0, 0);
+    TWN_ParseFormatEx(aShipyard_34, aSClassorder, static_cast<int>(m_004), &m_statDescs[21], 0, 0, 0, 0);
+    TWN_ParseFormatEx(aShipyard_35, aSHitpoints, static_cast<int>(m_004), &m_statDescs[1], 0, 0, 0, 0);
+    TWN_ParseFormatEx(aShipyard_36, aSSpeedrate, static_cast<int>(m_004), &m_statDescs[2], 0, 0, 0, 0);
+    TWN_ParseFormatEx(aShipyard_37, aSTurnrate, static_cast<int>(m_004), &m_statDescs[3], 0, 0, 0, 0);
+    TWN_ParseFormatEx(aShipyard_38, aSMaxcrew, static_cast<int>(m_004), &m_statDescs[4], 0, 0, 0, 0);
+    TWN_ParseFormatEx(aShipyard_39, aSMincrew, static_cast<int>(m_004), &m_statDescs[5], 0, 0, 0, 0);
+    TWN_ParseFormatEx(aShipyard_40, aSCapacity, static_cast<int>(m_004), &m_statDescs[6], 0, 0, 0, 0);
+    TWN_ParseFormatEx(aShipyard_41, aSGunports, static_cast<int>(m_004), &m_statDescs[8], 0, 0, 0, 0);
+    TWN_ParseFormatEx(aShipyard_42, aSBoard, static_cast<int>(m_004), &m_statDescs[22], 0, 0, 0, 0);
+    TWN_ParseFormatEx(aShipyard_43, aSStern, static_cast<int>(m_004), &m_statDescs[23], 0, 0, 0, 0);
+    TWN_ParseFormatEx(aShipyard_44, aSCaliberset, static_cast<int>(m_004), &m_statDescs[24], 0, 0, 0, 0);
+    TWN_ParseFormatEx(aShipyard_45, aSShotweight, static_cast<int>(m_004), &m_statDescs[25], 0, 0, 0, 0);
+    TWN_ParseFormatEx(aShipyard_46, aSFirerange, static_cast<int>(m_004), &m_statDescs[26], 0, 0, 0, 0);
+    TWN_ParseFormatEx(aShipyard_47, aSReloadrate, static_cast<int>(m_004), &m_statDescs[27], 0, 0, 0, 0);
+    TWN_ParseFormatEx(aShipyard_48, aSLbsnum0, static_cast<int>(m_004), &m_statDescs[28], 0, 0, 0, 0);
+    TWN_ParseFormatEx(aShipyard_49, aSLbsnum1, static_cast<int>(m_004), &m_statDescs[29], 0, 0, 0, 0);
+    TWN_ParseFormatEx(aShipyard_50, aSLbs0, static_cast<int>(m_004), &m_statDescs[30], 0, 0, 0, 0);
+    TWN_ParseFormatEx(aShipyard_51, aSLbs1, static_cast<int>(m_004), &m_statDescs[31], 0, 0, 0, 0);
+    TWN_ParseFormatEx(aShipyard_52, aSGoldnum0, static_cast<int>(m_004), &m_statDescs[32], 0, 0, 0, 0);
+    TWN_ParseFormatEx(aShipyard_53, aSGoldnum1, static_cast<int>(m_004), &m_statDescs[33], 0, 0, 0, 0);
+    TWN_ParseFormatEx(aShipyard_54, aSGold0, static_cast<int>(m_004), &m_statDescs[34], 0, 0, 0, 0);
+    TWN_ParseFormatEx(aShipyard_55, aSGold1, static_cast<int>(m_004), &m_statDescs[35], 0, 0, 0, 0);
+    TWN_ParseFormatEx(aShipyard_56, aSShipcost, static_cast<int>(m_004), &m_statDescs[19], 0, 0, 0, 0);
+    TWN_ParseFormatEx(aShipyard_57, aSShipdamages, static_cast<int>(m_004), &m_statDescs[20], 0, 0, 0, 0);
+    TWN_ParseFormatEx(aShipyard_58, aSMoney, static_cast<int>(m_004), &m_statDescs[18], 0, 0, 0, 0);
+    TWN_ParseFormatEx(aShipyard_59, aSHull, static_cast<int>(m_004), &m_statDescs[12], 0, 0, 0, 0);
+    TWN_ParseFormatEx(aShipyard_60, aSRig, static_cast<int>(m_004), &m_statDescs[13], 0, 0, 0, 0);
+    TWN_ParseFormatEx(aShipyard_61, aSShiptypename, static_cast<int>(m_004), &m_statDescs[14], 0, 0, 0, 0);
 
     m_editHullSum = reinterpret_cast<TWN_TEXTPANEL *>(
         TWN_CreateText(aShipyard_62, aEdithullsum, static_cast<int>(m_004), 0,
-                       reinterpret_cast<int>(TWN_ShipyardSumNotify),
-                       reinterpret_cast<int>(this), m_2d));
-    m_editRigSum = reinterpret_cast<TWN_TEXTPANEL *>(
-        TWN_CreateText(aShipyard_63, aEditrigsum, static_cast<int>(m_004), 0,
-                       reinterpret_cast<int>(TWN_ShipyardSumNotify),
-                       reinterpret_cast<int>(this), m_2d));
-    m_editShip = reinterpret_cast<TWN_TEXTPANEL *>(
-        TWN_CreateText(aShipyard_64, aEditship, static_cast<int>(m_004), 0,
-                       reinterpret_cast<int>(TWN_ShipyardShipSelectNotify),
-                       reinterpret_cast<int>(this), m_2d));
-    m_editSumma = reinterpret_cast<TWN_TEXTPANEL *>(
-        TWN_CreateText(aShipyard_65, aEditsumma, static_cast<int>(m_004), 0,
-                       reinterpret_cast<int>(TWN_ShipyardEditNotify),
-                       reinterpret_cast<int>(this), m_2d));
+                       reinterpret_cast<int>(TWN_ShipyardSumNotify), reinterpret_cast<int>(this), m_2d));
+    m_editRigSum = reinterpret_cast<TWN_TEXTPANEL *>(TWN_CreateText(aShipyard_63, aEditrigsum, static_cast<int>(m_004),
+                                                                    0, reinterpret_cast<int>(TWN_ShipyardSumNotify),
+                                                                    reinterpret_cast<int>(this), m_2d));
+    m_editShip = reinterpret_cast<TWN_TEXTPANEL *>(TWN_CreateText(aShipyard_64, aEditship, static_cast<int>(m_004), 0,
+                                                                  reinterpret_cast<int>(TWN_ShipyardShipSelectNotify),
+                                                                  reinterpret_cast<int>(this), m_2d));
+    m_editSumma = reinterpret_cast<TWN_TEXTPANEL *>(TWN_CreateText(aShipyard_65, aEditsumma, static_cast<int>(m_004), 0,
+                                                                   reinterpret_cast<int>(TWN_ShipyardEditNotify),
+                                                                   reinterpret_cast<int>(this), m_2d));
     m_editSumma->SetActive(0);
     m_editSummaNew = reinterpret_cast<TWN_TEXTPANEL *>(
         TWN_CreateText(aShipyard_66, aEditsummanew, static_cast<int>(m_004), 0,
-                       reinterpret_cast<int>(TWN_ShipyardEditNotify),
-                       reinterpret_cast<int>(this), m_2d));
+                       reinterpret_cast<int>(TWN_ShipyardEditNotify), reinterpret_cast<int>(this), m_2d));
     m_editSummaNew->SetActive(0);
     m_editDamages = reinterpret_cast<TWN_TEXTPANEL *>(
         TWN_CreateText(aShipyard_67, aEditdamages, static_cast<int>(m_004), 0,
-                       reinterpret_cast<int>(TWN_ShipyardEditNotify),
-                       reinterpret_cast<int>(this), m_2d));
+                       reinterpret_cast<int>(TWN_ShipyardEditNotify), reinterpret_cast<int>(this), m_2d));
     m_editDamages->SetActive(0);
-    m_editHull = reinterpret_cast<TWN_TEXTPANEL *>(
-        TWN_CreateText(aShipyard_68, aEdithull, static_cast<int>(m_004), 0,
-                       reinterpret_cast<int>(TWN_ShipyardEditNotify),
-                       reinterpret_cast<int>(this), m_2d));
-    m_editRig = reinterpret_cast<TWN_TEXTPANEL *>(
-        TWN_CreateText(aShipyard_69, aEditrig, static_cast<int>(m_004), 0,
-                       reinterpret_cast<int>(TWN_ShipyardEditNotify),
-                       reinterpret_cast<int>(this), m_2d));
+    m_editHull = reinterpret_cast<TWN_TEXTPANEL *>(TWN_CreateText(aShipyard_68, aEdithull, static_cast<int>(m_004), 0,
+                                                                  reinterpret_cast<int>(TWN_ShipyardEditNotify),
+                                                                  reinterpret_cast<int>(this), m_2d));
+    m_editRig = reinterpret_cast<TWN_TEXTPANEL *>(TWN_CreateText(aShipyard_69, aEditrig, static_cast<int>(m_004), 0,
+                                                                 reinterpret_cast<int>(TWN_ShipyardEditNotify),
+                                                                 reinterpret_cast<int>(this), m_2d));
 
     memset(m_weapons, 0, sizeof(m_weapons));
     {
         for (int i = 0; i < 3; ++i)
         {
             sprintf(Buffer, aRWeaponD, i);
-            lpFileName->GetRectKey(aShipyard_70, Buffer,
-                                   reinterpret_cast<int *>(&m_weaponRects[i]),
-                                   flt_1001F194, flt_1001F1D8);
+            lpFileName->GetRectKey(aShipyard_70, Buffer, reinterpret_cast<int *>(&m_weaponRects[i]), flt_1001F194,
+                                   flt_1001F1D8);
             sprintf(m_weapons[i].m_name, aShipyardweapon, i);
             lpFileName->ResolveTemplate(m_weapons[i].m_name);
             lpFileName->ResolveText(m_weapons[i].m_name);
@@ -541,10 +459,9 @@ int TWN_SHIPYARD::Create()
         }
     }
 
-    m_editHelp2 = reinterpret_cast<TWN_TEXTPANEL *>(
-        TWN_CreateText(aCommon_2, aEdithelp_0, static_cast<int>(m_004), 0,
-                       reinterpret_cast<int>(TWN_ShipyardEditNotify),
-                       reinterpret_cast<int>(this), m_2d));
+    m_editHelp2 = reinterpret_cast<TWN_TEXTPANEL *>(TWN_CreateText(aCommon_2, aEdithelp_0, static_cast<int>(m_004), 0,
+                                                                   reinterpret_cast<int>(TWN_ShipyardEditNotify),
+                                                                   reinterpret_cast<int>(this), m_2d));
 
     m_buttonSlots[1].widget->SetActive(0);
     m_buttonSlots[2].widget->SetActive(0);
@@ -573,16 +490,12 @@ int TWN_SHIPYARD::Create()
     unk_14014 = -1;
 
     m_scroll = reinterpret_cast<TWN_EDITBOX *>(
-        TWN_CreateTextBox(aShipyard_75, aScrollShip,
-                          reinterpret_cast<void *>(m_004), m_2d, 0,
-                          &m_editLayout,
-                          reinterpret_cast<int>(TWN_NullSub1),
-                          reinterpret_cast<int>(this)));
+        TWN_CreateTextBox(aShipyard_75, aScrollShip, reinterpret_cast<void *>(m_004), m_2d, 0, &m_editLayout,
+                          reinterpret_cast<int>(TWN_NullSub1), reinterpret_cast<int>(this)));
     m_scroll->SetPageSize(m_editShip->m_visibleLines);
 
-    lpFileName->GetRectKey(aShipyard_76, aShipspriteRect,
-                           reinterpret_cast<int *>(&m_shipSpriteRect),
-                           flt_1001F194, flt_1001F1D8);
+    lpFileName->GetRectKey(aShipyard_76, aShipspriteRect, reinterpret_cast<int *>(&m_shipSpriteRect), flt_1001F194,
+                           flt_1001F1D8);
     lpFileName->GetKeyInto(aShipyard_77, aShipyardboatwe, m_boatWelcome);
 
     int count = 0;
@@ -592,19 +505,15 @@ int TWN_SHIPYARD::Create()
         dword * image = m_shipImages;
         do
         {
-            TOWN_GAME_INFO * info =
-                reinterpret_cast<TOWN_GAME_INFO *>(dword_1001F35C);
-            sprintf(Buffer, aResourceTextsS, info->m_name,
-                    dword_1001DC78->m_ships[count].filename);
+            TOWN_GAME_INFO * info = reinterpret_cast<TOWN_GAME_INFO *>(dword_1001F35C);
+            sprintf(Buffer, aResourceTextsS, info->m_name, dword_1001DC78->m_ships[count].filename);
             TWN_ReadFile(Buffer, description, 0x200);
-            sprintf(Buffer, aGoodsShipsSLgT,
-                    dword_1001DC78->m_ships[count].filename);
+            sprintf(Buffer, aGoodsShipsSLgT, dword_1001DC78->m_ships[count].filename);
             *image = static_cast<dword>(TWN_LoadImage(Buffer, unk_1001DBC8));
             ++count;
             description += 0x200;
             ++image;
-        }
-        while (count < dword_1001DC78->m_shipCount);
+        } while (count < dword_1001DC78->m_shipCount);
     }
 
     m_dragTimer = 0;
@@ -630,8 +539,7 @@ void TWN_SHIPYARD::Show()
 
     if (m_fleetIndex == 0)
         m_buttonSlots[10].widget->SetActive(0);
-    m_buttonSlots[9].widget->SetActive(
-        static_cast<dword>(m_fleetIndex) < dword_1001EC7C - 1);
+    m_buttonSlots[9].widget->SetActive(static_cast<dword>(m_fleetIndex) < dword_1001EC7C - 1);
 
     int v2 = (*reinterpret_cast<int *>(dword_1001F548) - 1) / 2;
     m_minClass = 6 - v2;
@@ -639,8 +547,7 @@ void TWN_SHIPYARD::Show()
         m_minClass = 1;
 
     m_buttonSlots[1].widget->SetState(m_fleetIndex != 0 ? 3 : 0);
-    if (m_fleetIndex != 0 &&
-        reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F540)->field_A3C == 0)
+    if (m_fleetIndex != 0 && reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F540)->field_A3C == 0)
         m_buttonSlots[1].widget->SetState(0);
     m_buttonSlots[3].widget->SetState(m_fleetIndex != 0 ? 3 : 0);
 
@@ -648,16 +555,14 @@ void TWN_SHIPYARD::Show()
     m_editTitle->SetText(byte_1001DBCC);
     if (idf.Open(::FileName))
     {
-        TWN_GAME_SHIP * ship =
-            reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F53C);
+        TWN_GAME_SHIP * ship = reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F53C);
         if (strlen(ship->islandName))
         {
             int record = idf.FindRecord(String1, ship->islandName);
             if (record >= 0)
             {
                 const char * name = idf.GetField(record, aName_7);
-                TOWN_GAME_INFO * info =
-                    reinterpret_cast<TOWN_GAME_INFO *>(dword_1001F35C);
+                TOWN_GAME_INFO * info = reinterpret_cast<TOWN_GAME_INFO *>(dword_1001F35C);
                 sprintf(buffer, aResourceTextsS_0, info->m_name, name);
                 TWN_ReadFile(buffer, temp, 0x100);
                 sprintf(buffer, m_titleText, temp);
@@ -668,8 +573,7 @@ void TWN_SHIPYARD::Show()
     }
 
     memset(m_islandLines, 0, 0x1000);
-    TWN_GAME_SHIP * player =
-        reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F53C);
+    TWN_GAME_SHIP * player = reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F53C);
     sprintf(buffer, aResourceImages, player->islandName);
     FILE * file = fopen(buffer, aR);
     m_islandLineCount = 0;
@@ -719,8 +623,7 @@ void TWN_SHIPYARD::Show()
                 ++m_itemCount;
             }
 
-            TOWN_GAME_INFO * info =
-                reinterpret_cast<TOWN_GAME_INFO *>(dword_1001F35C);
+            TOWN_GAME_INFO * info = reinterpret_cast<TOWN_GAME_INFO *>(dword_1001F35C);
             sprintf(buffer, aResourceTextsS_1, info->m_name, filename);
             TWN_ReadFile(buffer, m_shipNames[m_itemCount], 0x40);
             int row = m_itemCount;
@@ -732,10 +635,8 @@ void TWN_SHIPYARD::Show()
 
     SelectItem(static_cast<int>(dword_1001C168) < 0 ? 3 : 0);
 
-    TWN_GAME_SHIP * ship =
-        reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F540);
-    double hullRatio = static_cast<double>(ship->hullCur) /
-                       static_cast<double>(ship->hullMax);
+    TWN_GAME_SHIP * ship = reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F540);
+    double hullRatio = static_cast<double>(ship->hullCur) / static_cast<double>(ship->hullMax);
     ship->hullRatio = static_cast<float>(hullRatio);
     int hullPercent = static_cast<int>(hullRatio * 100.0 + 0.5);
     m_hullBase = hullPercent;
@@ -743,14 +644,12 @@ void TWN_SHIPYARD::Show()
     m_rigBase = rigPercent;
     m_hullTarget = m_hullBase;
     m_rigTarget = m_rigBase;
-    ship->field_7F8 = static_cast<float>(
-        static_cast<double>(m_rigTarget) * 0.0099999998);
+    ship->field_7F8 = static_cast<float>(static_cast<double>(m_rigTarget) * 0.0099999998);
 
     UpdateCost();
     sprintf(buffer, m_statDescs[19].text, m_cannonCost + m_shipValue);
     m_editSumma->SetText(buffer);
-    sprintf(buffer, m_statDescs[20].text,
-            m_hullRepairAllCost + m_rigRepairAllCost);
+    sprintf(buffer, m_statDescs[20].text, m_hullRepairAllCost + m_rigRepairAllCost);
     m_editDamages->SetText(buffer);
     sprintf(buffer, m_buyButClassText, m_minClass);
     m_editHelp->SetText(buffer);
@@ -766,16 +665,12 @@ void TWN_SHIPYARD::Show()
 int TWN_SHIPYARD::UpdateCost()
 {
     char buffer[256];
-    GAME_SHIP_RECORD * record =
-        &dword_1001DC78->m_ships[static_cast<int>(dword_1001C168)];
+    GAME_SHIP_RECORD * record = &dword_1001DC78->m_ships[static_cast<int>(dword_1001C168)];
 
     int buyPrice = record->buyPrice;
     int sellPrice = record->sellPrice;
-    double spread = fabs(static_cast<double>(buyPrice - sellPrice)) *
-                    0.5 *
-                    (static_cast<int>(dword_1001DC18) +
-                     static_cast<int>(dword_1001DC74)) *
-                    0.01f;
+    double spread = fabs(static_cast<double>(buyPrice - sellPrice)) * 0.5 *
+                    (static_cast<int>(dword_1001DC18) + static_cast<int>(dword_1001DC74)) * 0.01f;
     int lowPrice = static_cast<int>(sellPrice + spread);
     int highPrice = static_cast<int>(buyPrice - spread);
     if (lowPrice > highPrice)
@@ -784,38 +679,26 @@ int TWN_SHIPYARD::UpdateCost()
     int rigBase = m_rigBase;
     int hullBase = m_hullBase;
     int roundedPrice = 100 * (lowPrice / 100);
-    m_shipValue = static_cast<int>(
-        (hullBase * 0.01f * 0.375f +
-         rigBase * 0.01f * 0.125f + 0.5f) *
-        roundedPrice);
+    m_shipValue = static_cast<int>((hullBase * 0.01f * 0.375f + rigBase * 0.01f * 0.125f + 0.5f) * roundedPrice);
 
     int hullModifier = 0;
     int rigModifier = 0;
     if (dword_1001F51C & 0x10)
         hullModifier = 7 - record->shipClass;
     if (dword_1001F51C & 4)
-        rigModifier = static_cast<int>(
-            (7 - record->shipClass) * 0.5f);
+        rigModifier = static_cast<int>((7 - record->shipClass) * 0.5f);
 
-    int hullCost = static_cast<int>(
-        static_cast<float>(m_hullTarget - hullBase) * 0.01f *
-        roundedPrice * 0.25f -
-        (m_hullTarget - hullBase) * hullModifier);
+    int hullCost = static_cast<int>(static_cast<float>(m_hullTarget - hullBase) * 0.01f * roundedPrice * 0.25f -
+                                    (m_hullTarget - hullBase) * hullModifier);
     m_hullRepairCost = hullCost;
-    int rigCost = static_cast<int>(
-        static_cast<float>(m_rigTarget - rigBase) * 0.01f *
-        roundedPrice * 0.125f -
-        (m_rigTarget - rigBase) * rigModifier);
+    int rigCost = static_cast<int>(static_cast<float>(m_rigTarget - rigBase) * 0.01f * roundedPrice * 0.125f -
+                                   (m_rigTarget - rigBase) * rigModifier);
     m_rigRepairCost = rigCost;
-    int hullAllCost = static_cast<int>(
-        static_cast<float>(100 - hullBase) * 0.01f *
-        roundedPrice * 0.25f -
-        (100 - hullBase) * hullModifier);
+    int hullAllCost = static_cast<int>(static_cast<float>(100 - hullBase) * 0.01f * roundedPrice * 0.25f -
+                                       (100 - hullBase) * hullModifier);
     m_hullRepairAllCost = hullAllCost;
-    int rigAllCost = static_cast<int>(
-        static_cast<float>(100 - rigBase) * 0.01f *
-        roundedPrice * 0.125f -
-        (100 - rigBase) * rigModifier);
+    int rigAllCost = static_cast<int>(static_cast<float>(100 - rigBase) * 0.01f * roundedPrice * 0.125f -
+                                      (100 - rigBase) * rigModifier);
     m_rigRepairAllCost = rigAllCost;
 
     if (hullCost < 0)
@@ -843,12 +726,10 @@ int TWN_SHIPYARD::Update()
     char buffer[256];
     if (m_03C)
     {
-        TWN_GAME_SHIP * player =
-            reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F53C);
+        TWN_GAME_SHIP * player = reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F53C);
         sprintf(buffer, m_statDescs[18].text, player->items[0]);
         m_editHelp2->SetText(buffer);
-        TWN_BlitImage(static_cast<int>(m_008), static_cast<int>(m_004),
-                      0, 0, 0);
+        TWN_BlitImage(static_cast<int>(m_008), static_cast<int>(m_004), 0, 0, 0);
         UpdateMode(m_selectedRow);
         UpdateCost();
         UpdateInfo();
@@ -859,8 +740,7 @@ int TWN_SHIPYARD::Update()
     }
     if (m_038)
     {
-        TWN_Blit(static_cast<int>(m_008), static_cast<int>(m_018),
-                 static_cast<int>(m_01C), 0);
+        TWN_Blit(static_cast<int>(m_008), static_cast<int>(m_018), static_cast<int>(m_01C), 0);
     }
     m_038 = 0;
     return 1;
@@ -903,8 +783,7 @@ int TWN_SHIPYARD::UpdateMode(int a2)
     m_editSummaNew->SetActive(0);
     m_editDamages->SetActive(0);
 
-    TWN_GAME_SHIP * player =
-        reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F53C);
+    TWN_GAME_SHIP * player = reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F53C);
     sprintf(buffer, m_statDescs[18].text, player->items[0]);
     m_editHelp2->SetText(buffer);
 
@@ -916,8 +795,7 @@ int TWN_SHIPYARD::UpdateMode(int a2)
 
         m_buttonSlots[1].widget->SetActive(1);
         m_buttonSlots[1].widget->SetState(m_fleetIndex != 0 ? 3 : 0);
-        if (m_fleetIndex != 0 &&
-            reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F540)->field_A3C == 0)
+        if (m_fleetIndex != 0 && reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F540)->field_A3C == 0)
             m_buttonSlots[1].widget->SetState(0);
 
         m_buttonSlots[2].widget->SetActive(1);
@@ -927,16 +805,12 @@ int TWN_SHIPYARD::UpdateMode(int a2)
         m_buttonSlots[7].widget->SetActive(1);
         m_buttonSlots[8].widget->SetActive(1);
 
-        TWN_DrawText(ArgList, m_statDescs[12].fontName,
-                     m_statDescs[12].fontSize, static_cast<int>(m_008),
-                     m_statDescs[12].x, m_statDescs[12].y,
-                     m_statDescs[12].flags, 0, m_statDescs[12].color,
-                     aS_1, m_statDescs[12].text);
-        TWN_DrawText(ArgList, m_statDescs[13].fontName,
-                     m_statDescs[13].fontSize, static_cast<int>(m_008),
-                     m_statDescs[13].x, m_statDescs[13].y,
-                     m_statDescs[13].flags, 0, m_statDescs[13].color,
-                     aS_2, m_statDescs[13].text);
+        TWN_DrawText(ArgList, m_statDescs[12].fontName, m_statDescs[12].fontSize, static_cast<int>(m_008),
+                     m_statDescs[12].x, m_statDescs[12].y, m_statDescs[12].flags, 0, m_statDescs[12].color, aS_1,
+                     m_statDescs[12].text);
+        TWN_DrawText(ArgList, m_statDescs[13].fontName, m_statDescs[13].fontSize, static_cast<int>(m_008),
+                     m_statDescs[13].x, m_statDescs[13].y, m_statDescs[13].flags, 0, m_statDescs[13].color, aS_2,
+                     m_statDescs[13].text);
 
         m_editHull->SetActive(1);
         m_editRig->SetActive(1);
@@ -957,8 +831,7 @@ int TWN_SHIPYARD::UpdateMode(int a2)
         sprintf(buffer, m_statDescs[19].text, m_buyPrice);
         if (static_cast<int>(dword_1001C168) < 0)
         {
-            GAME_SHIP_RECORD * record =
-                &dword_1001DC78->m_ships[m_selectedShip];
+            GAME_SHIP_RECORD * record = &dword_1001DC78->m_ships[m_selectedShip];
             if (m_minClass <= record->shipClass)
             {
                 if (*TwnShipyardGold() >= m_buyPrice)
@@ -1027,8 +900,7 @@ void TWN_SHIPYARD::SelectItem(int index)
     if (index < 3)
     {
         m_selectedShip = static_cast<int>(dword_1001C168);
-        m_weaponLevel =
-            reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F540)->field_554;
+        m_weaponLevel = reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F540)->field_554;
     }
     else
     {
@@ -1040,8 +912,7 @@ void TWN_SHIPYARD::SelectItem(int index)
 
     m_selectedWeaponChoice = 0;
     m_weaponChoiceCount = 0;
-    GAME_SHIP_RECORD * record =
-        &dword_1001DC78->m_ships[m_selectedShip];
+    GAME_SHIP_RECORD * record = &dword_1001DC78->m_ships[m_selectedShip];
     int weaponType = record->weaponType;
     if (weaponType & 1)
         m_weaponChoiceCount = 1;
@@ -1079,29 +950,24 @@ void TWN_SHIPYARD::SelectItem(int index)
         m_weaponAlts[1].weapon = 2;
     }
 
-    int altPrice0 = cannonsTotal *
-                    world->m_cannons[m_weaponAlts[0].weapon].price;
+    int altPrice0 = cannonsTotal * world->m_cannons[m_weaponAlts[0].weapon].price;
     int diff0 = altPrice0 - currentPrice;
     m_cannonCost = 0;
     m_weaponAlts[0].cost = diff0;
-    m_weaponAlts[1].cost = cannonsTotal *
-        world->m_cannons[m_weaponAlts[1].weapon].price - currentPrice;
+    m_weaponAlts[1].cost = cannonsTotal * world->m_cannons[m_weaponAlts[1].weapon].price - currentPrice;
     if (static_cast<unsigned int>(weaponLevel - 1) <= 1)
         m_cannonCost = abs(diff0);
 
     int buyPrice = record->buyPrice;
     int sellPrice = record->sellPrice;
     m_buyPrice = buyPrice;
-    int modifier = static_cast<int>(dword_1001DC18) +
-                   static_cast<int>(dword_1001DC74);
+    int modifier = static_cast<int>(dword_1001DC18) + static_cast<int>(dword_1001DC74);
     m_sellPrice = sellPrice;
-    double spread = fabs(static_cast<double>(buyPrice - sellPrice)) *
-                    0.5 * static_cast<double>(modifier) * 0.0099999998;
-    int adjustedSell = static_cast<int>(
-        static_cast<double>(sellPrice) + spread);
+    double spread =
+        fabs(static_cast<double>(buyPrice - sellPrice)) * 0.5 * static_cast<double>(modifier) * 0.0099999998;
+    int adjustedSell = static_cast<int>(static_cast<double>(sellPrice) + spread);
     m_sellPrice = adjustedSell;
-    int adjustedBuy = static_cast<int>(
-        static_cast<double>(buyPrice) - spread);
+    int adjustedBuy = static_cast<int>(static_cast<double>(buyPrice) - spread);
     m_buyPrice = adjustedBuy;
     if (adjustedSell > adjustedBuy)
         m_sellPrice = adjustedBuy;
@@ -1109,8 +975,7 @@ void TWN_SHIPYARD::SelectItem(int index)
     m_buyPrice = 100 * (adjustedBuy / 100);
 
     m_editDesc->SetText(m_shipDescriptions[m_selectedShip]);
-    TWN_BlitRect(static_cast<int>(m_004), static_cast<int>(m_shipImages[m_selectedShip]),
-                 &m_shipSpriteRect, 0);
+    TWN_BlitRect(static_cast<int>(m_004), static_cast<int>(m_shipImages[m_selectedShip]), &m_shipSpriteRect, 0);
 }
 
 // 0x10005F10
@@ -1120,9 +985,7 @@ int TWN_SHIPYARD::UpdateWeaponDisplay()
     int choice = m_selectedWeaponChoice;
     int weaponIndex = choice ? m_weaponAlts[choice - 1].weapon : m_weaponLevel;
 
-    TWN_BlitRectOffset(static_cast<int>(m_008),
-                       m_weapons[weaponIndex].m_image,
-                       &m_rCannonRect, 0, 0, 0);
+    TWN_BlitRectOffset(static_cast<int>(m_008), m_weapons[weaponIndex].m_image, &m_rCannonRect, 0, 0, 0);
     m_editCannon->SetText(m_weapons[weaponIndex].m_name);
 
     int count = m_weaponChoiceCount;
@@ -1131,36 +994,26 @@ int TWN_SHIPYARD::UpdateWeaponDisplay()
         int altWeapon = m_weaponAlts[i].weapon;
         int altCost = m_weaponAlts[i].cost;
 
-        TWN_DrawText(ArgList, m_editChar->m_fontName,
-                     m_editChar->m_fontSize, static_cast<int>(m_008),
-                     m_statDescs[28 + i].x, m_statDescs[28 + i].y,
-                     m_statDescs[28 + i].flags, 0,
-                     m_statDescs[28 + i].color, aD_54,
-                     dword_1001DC78->m_cannons[altWeapon].params[0]);
-        TWN_DrawText(ArgList, m_editChar->m_fontName,
-                     m_editChar->m_fontSize, static_cast<int>(m_008),
-                     m_statDescs[30 + i].x, m_statDescs[30 + i].y,
-                     m_statDescs[30 + i].flags, 0,
+        TWN_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize, static_cast<int>(m_008),
+                     m_statDescs[28 + i].x, m_statDescs[28 + i].y, m_statDescs[28 + i].flags, 0,
+                     m_statDescs[28 + i].color, aD_54, dword_1001DC78->m_cannons[altWeapon].params[0]);
+        TWN_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize, static_cast<int>(m_008),
+                     m_statDescs[30 + i].x, m_statDescs[30 + i].y, m_statDescs[30 + i].flags, 0,
                      m_statDescs[30 + i].color, m_statDescs[30 + i].text);
 
         const char * sign = asc_1001C05C;
         if (altCost < 0)
             sign = unk_1001DBE4;
         sprintf(buffer, aSD, sign, altCost);
-        TWN_DrawText(ArgList, m_editChar->m_fontName,
-                     m_editChar->m_fontSize, static_cast<int>(m_008),
-                     m_statDescs[32 + i].x, m_statDescs[32 + i].y,
-                     m_statDescs[32 + i].flags, 0,
+        TWN_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize, static_cast<int>(m_008),
+                     m_statDescs[32 + i].x, m_statDescs[32 + i].y, m_statDescs[32 + i].flags, 0,
                      m_statDescs[32 + i].color, buffer);
-        TWN_DrawText(ArgList, m_editChar->m_fontName,
-                     m_editChar->m_fontSize, static_cast<int>(m_008),
-                     m_statDescs[34 + i].x, m_statDescs[34 + i].y,
-                     m_statDescs[34 + i].flags, 0,
+        TWN_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize, static_cast<int>(m_008),
+                     m_statDescs[34 + i].x, m_statDescs[34 + i].y, m_statDescs[34 + i].flags, 0,
                      m_statDescs[34 + i].color, m_statDescs[34 + i].text);
     }
 
-    TWN_BlitRectOffset(static_cast<int>(m_008),
-                       static_cast<int>(dword_1001DC70),
+    TWN_BlitRectOffset(static_cast<int>(m_008), static_cast<int>(dword_1001DC70),
                        &m_weaponRects[m_selectedWeaponChoice], 0, 0, 0);
     return 0;
 }
@@ -1172,10 +1025,8 @@ int TWN_SHIPYARD::UpdateInfo()
     int height = 0;
     char space[256];
 
-    TWN_BlitScaled(static_cast<int>(m_008), static_cast<int>(m_004),
-                   &m_editShip->m_rect, 0, 0, 0);
-    ArgList->MeasureText(m_editShip->m_fontName, m_editShip->m_fontSize,
-                         0, aWicked, &width, &height);
+    TWN_BlitScaled(static_cast<int>(m_008), static_cast<int>(m_004), &m_editShip->m_rect, 0, 0, 0);
+    ArgList->MeasureText(m_editShip->m_fontName, m_editShip->m_fontSize, 0, aWicked, &width, &height);
 
     TWN_EDITBOX * scroll = m_scroll;
     int firstRow = scroll->m_scrollPos;
@@ -1197,9 +1048,7 @@ int TWN_SHIPYARD::UpdateInfo()
                     highlight.top = y;
                     highlight.right = m_editShip->m_rect.right;
                     highlight.bottom = y + height;
-                    TWN_BlitRect(static_cast<int>(m_008),
-                                 static_cast<int>(dword_1001DC70),
-                                 &highlight, 0);
+                    TWN_BlitRect(static_cast<int>(m_008), static_cast<int>(dword_1001DC70), &highlight, 0);
                 }
 
                 int value = *listEntry;
@@ -1209,65 +1058,42 @@ int TWN_SHIPYARD::UpdateInfo()
                     COLORREF color = 0x3C3C3C;
                     if (m_minClass <= classValue)
                         color = m_statDescs[21].color;
-                    int x = static_cast<int>(
-                        static_cast<double>(m_editShip->m_rect.left) +
-                        static_cast<double>(flt_1001F194) * 32.0);
-                    TWN_DrawText(ArgList, m_editShip->m_fontName,
-                                 m_editShip->m_fontSize,
-                                 static_cast<int>(m_008), x, y, 2, 0, color,
-                                 m_statDescs[21].text, classValue);
+                    int x = static_cast<int>(static_cast<double>(m_editShip->m_rect.left) +
+                                             static_cast<double>(flt_1001F194) * 32.0);
+                    TWN_DrawText(ArgList, m_editShip->m_fontName, m_editShip->m_fontSize, static_cast<int>(m_008), x, y,
+                                 2, 0, color, m_statDescs[21].text, classValue);
                 }
                 else
                 {
-                    TWN_DrawText(ArgList, m_editShip->m_fontName,
-                                 m_editShip->m_fontSize,
-                                 static_cast<int>(m_008),
-                                 m_editShip->m_rect.left, y, 0, 0,
-                                 m_editShip->m_color, aS_14, shipName);
+                    TWN_DrawText(ArgList, m_editShip->m_fontName, m_editShip->m_fontSize, static_cast<int>(m_008),
+                                 m_editShip->m_rect.left, y, 0, 0, m_editShip->m_color, aS_14, shipName);
                 }
             }
             ++row;
             ++listEntry;
             shipName += 0x44;
-        }
-        while (row < scroll->m_scrollPos + scroll->m_pageSize);
+        } while (row < scroll->m_scrollPos + scroll->m_pageSize);
     }
 
-    TWN_BlitScaled(static_cast<int>(m_008), static_cast<int>(m_004),
-                   &m_editChar->m_rect, 0, 0, 0);
+    TWN_BlitScaled(static_cast<int>(m_008), static_cast<int>(m_004), &m_editChar->m_rect, 0, 0, 0);
 
-    GAME_SHIP_RECORD * record =
-        &dword_1001DC78->m_ships[m_selectedShip];
+    GAME_SHIP_RECORD * record = &dword_1001DC78->m_ships[m_selectedShip];
 
-    TWN_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize,
-                 static_cast<int>(m_008), m_statDescs[0].x,
-                 m_statDescs[0].y, 0, 0, m_statDescs[0].color,
-                 aD_55, record->shipClass);
-    TWN_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize,
-                 static_cast<int>(m_008), m_statDescs[1].x,
-                 m_statDescs[1].y, 0, 0, m_statDescs[1].color,
-                 aD_56, record->hitPoint);
-    TWN_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize,
-                 static_cast<int>(m_008), m_statDescs[2].x,
-                 m_statDescs[2].y, 0, 0, m_statDescs[2].color,
-                 a1fS, static_cast<double>(record->speedRate),
+    TWN_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize, static_cast<int>(m_008), m_statDescs[0].x,
+                 m_statDescs[0].y, 0, 0, m_statDescs[0].color, aD_55, record->shipClass);
+    TWN_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize, static_cast<int>(m_008), m_statDescs[1].x,
+                 m_statDescs[1].y, 0, 0, m_statDescs[1].color, aD_56, record->hitPoint);
+    TWN_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize, static_cast<int>(m_008), m_statDescs[2].x,
+                 m_statDescs[2].y, 0, 0, m_statDescs[2].color, a1fS, static_cast<double>(record->speedRate),
                  m_statDescs[2].text);
-    TWN_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize,
-                 static_cast<int>(m_008), m_statDescs[3].x,
-                 m_statDescs[3].y, 0, 0, m_statDescs[3].color,
-                 a1f, static_cast<double>(record->turnRate));
-    TWN_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize,
-                 static_cast<int>(m_008), m_statDescs[4].x,
-                 m_statDescs[4].y, 0, 0, m_statDescs[4].color,
-                 aDS, record->maxCrew, m_statDescs[4].text);
-    TWN_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize,
-                 static_cast<int>(m_008), m_statDescs[5].x,
-                 m_statDescs[5].y, 0, 0, m_statDescs[5].color,
-                 aDS_0, record->minCrew, m_statDescs[5].text);
-    TWN_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize,
-                 static_cast<int>(m_008), m_statDescs[6].x,
-                 m_statDescs[6].y, 0, 0, m_statDescs[6].color,
-                 aDS_1, record->capacity, m_statDescs[6].text);
+    TWN_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize, static_cast<int>(m_008), m_statDescs[3].x,
+                 m_statDescs[3].y, 0, 0, m_statDescs[3].color, a1f, static_cast<double>(record->turnRate));
+    TWN_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize, static_cast<int>(m_008), m_statDescs[4].x,
+                 m_statDescs[4].y, 0, 0, m_statDescs[4].color, aDS, record->maxCrew, m_statDescs[4].text);
+    TWN_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize, static_cast<int>(m_008), m_statDescs[5].x,
+                 m_statDescs[5].y, 0, 0, m_statDescs[5].color, aDS_0, record->minCrew, m_statDescs[5].text);
+    TWN_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize, static_cast<int>(m_008), m_statDescs[6].x,
+                 m_statDescs[6].y, 0, 0, m_statDescs[6].color, aDS_1, record->capacity, m_statDescs[6].text);
 
     int cannonBackSum = 0;
     int deckCannonSum = 0;
@@ -1277,22 +1103,15 @@ int TWN_SHIPYARD::UpdateInfo()
         deckCannonSum += record->deckCannons[i];
     }
 
-    TWN_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize,
-                 static_cast<int>(m_008), m_statDescs[8].x,
-                 m_statDescs[8].y, 0, 0, m_statDescs[8].color,
-                 aD_57, cannonBackSum + 2 * deckCannonSum);
-    TWN_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize,
-                 static_cast<int>(m_008), m_statDescs[22].x,
-                 m_statDescs[22].y, 0, 0, m_statDescs[22].color,
-                 aDD_4, deckCannonSum, deckCannonSum);
-    TWN_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize,
-                 static_cast<int>(m_008), m_statDescs[23].x,
-                 m_statDescs[23].y, 0, 0, m_statDescs[23].color,
-                 aD_58, cannonBackSum);
-    TWN_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize,
-                 static_cast<int>(m_008), m_statDescs[24].x,
-                 m_statDescs[24].y, 0, 0, m_statDescs[24].color,
-                 aD_59, dword_1001DC78->m_cannons[m_weaponLevel].params[0]);
+    TWN_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize, static_cast<int>(m_008), m_statDescs[8].x,
+                 m_statDescs[8].y, 0, 0, m_statDescs[8].color, aD_57, cannonBackSum + 2 * deckCannonSum);
+    TWN_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize, static_cast<int>(m_008), m_statDescs[22].x,
+                 m_statDescs[22].y, 0, 0, m_statDescs[22].color, aDD_4, deckCannonSum, deckCannonSum);
+    TWN_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize, static_cast<int>(m_008), m_statDescs[23].x,
+                 m_statDescs[23].y, 0, 0, m_statDescs[23].color, aD_58, cannonBackSum);
+    TWN_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize, static_cast<int>(m_008), m_statDescs[24].x,
+                 m_statDescs[24].y, 0, 0, m_statDescs[24].color, aD_59,
+                 dword_1001DC78->m_cannons[m_weaponLevel].params[0]);
 
     int chosenWeapon;
     if (m_selectedWeaponChoice)
@@ -1300,28 +1119,21 @@ int TWN_SHIPYARD::UpdateInfo()
     else
         chosenWeapon = m_weaponLevel;
 
-    TWN_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize,
-                 static_cast<int>(m_008), m_statDescs[25].x,
-                 m_statDescs[25].y, 0, 0, m_statDescs[25].color,
-                 aD_60, dword_1001DC78->m_cannons[chosenWeapon].params[0]);
-    TWN_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize,
-                 static_cast<int>(m_008), m_statDescs[26].x,
-                 m_statDescs[26].y, 0, 0, m_statDescs[26].color,
-                 aD_61, dword_1001DC78->m_cannons[chosenWeapon].params[1]);
-    TWN_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize,
-                 static_cast<int>(m_008), m_statDescs[27].x,
-                 m_statDescs[27].y, 0, 0, m_statDescs[27].color,
-                 aD_62, m_weapons[chosenWeapon].m_reload);
+    TWN_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize, static_cast<int>(m_008), m_statDescs[25].x,
+                 m_statDescs[25].y, 0, 0, m_statDescs[25].color, aD_60,
+                 dword_1001DC78->m_cannons[chosenWeapon].params[0]);
+    TWN_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize, static_cast<int>(m_008), m_statDescs[26].x,
+                 m_statDescs[26].y, 0, 0, m_statDescs[26].color, aD_61,
+                 dword_1001DC78->m_cannons[chosenWeapon].params[1]);
+    TWN_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize, static_cast<int>(m_008), m_statDescs[27].x,
+                 m_statDescs[27].y, 0, 0, m_statDescs[27].color, aD_62, m_weapons[chosenWeapon].m_reload);
 
     strcpy(space, asc_1001C0C4);
     if (static_cast<int>(dword_1001C168) >= 0)
-        m_editShipType->SetText(
-            dword_1001DC78->m_ships[m_selectedShip].type);
-    TWN_GAME_SHIP * target =
-        reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F540);
+        m_editShipType->SetText(dword_1001DC78->m_ships[m_selectedShip].type);
+    TWN_GAME_SHIP * target = reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F540);
     m_editShipName->SetText(target->typeName);
-    ArgList->MeasureText(m_statDescs[14].fontName,
-                         m_statDescs[14].fontSize, 1, space, &width, 0);
+    ArgList->MeasureText(m_statDescs[14].fontName, m_statDescs[14].fontSize, 1, space, &width, 0);
     m_buttonSlots[10].widget->GetCallback();
     m_buttonSlots[9].widget->GetCallback();
     m_038 = 1;
@@ -1348,8 +1160,7 @@ int TWN_SHIPYARD::MouseMove(int a2)
 
     TWN_TEXTPANEL * desc = m_editDesc;
     m_buttonSlots[14].widget->SetEnabledState(desc->m_topLine > 0);
-    m_buttonSlots[15].widget->SetEnabledState(
-        desc->m_topLine + desc->m_visibleLines < desc->m_lineCount);
+    m_buttonSlots[15].widget->SetEnabledState(desc->m_topLine + desc->m_visibleLines < desc->m_lineCount);
     m_2d->ProcessEvent(&pt, 275, a2, 0);
     return 1;
 }
@@ -1377,99 +1188,89 @@ int TWN_SHIPYARD::Input(int a2, int a3, int a4)
         switch (a3)
         {
         case 27:
-            {
-                TWN_BUTTON * button = m_buttonSlots[0].widget;
-                button->m_dragStep = 1;
-                button->GetCallback();
-            }
-            break;
+        {
+            TWN_BUTTON * button = m_buttonSlots[0].widget;
+            button->m_dragStep = 1;
+            button->GetCallback();
+        }
+        break;
         case 38:
-            {
-                int next = m_selectedRow - (m_selectedRow != 3 ? 1 : 3);
-                if (next > 0 &&
-                    static_cast<unsigned int>(m_shipListShipIndex[next]) > 100)
-                    --next;
-                SelectItem(next);
-                m_03C = 1;
-            }
-            break;
+        {
+            int next = m_selectedRow - (m_selectedRow != 3 ? 1 : 3);
+            if (next > 0 && static_cast<unsigned int>(m_shipListShipIndex[next]) > 100)
+                --next;
+            SelectItem(next);
+            m_03C = 1;
+        }
+        break;
         case 40:
-            {
-                int next = m_selectedRow +
-                           (m_selectedRow != 0 ? 1 : 3);
-                if (next < m_itemCount - 1 &&
-                    static_cast<unsigned int>(m_shipListShipIndex[next]) > 100)
-                    ++next;
-                SelectItem(next);
-                m_03C = 1;
-            }
-            break;
+        {
+            int next = m_selectedRow + (m_selectedRow != 0 ? 1 : 3);
+            if (next < m_itemCount - 1 && static_cast<unsigned int>(m_shipListShipIndex[next]) > 100)
+                ++next;
+            SelectItem(next);
+            m_03C = 1;
+        }
+        break;
         default:
             break;
         }
         break;
     case 513:
+    {
+        for (int i = 0; i < m_weaponChoiceCount + 1; ++i)
         {
-            for (int i = 0; i < m_weaponChoiceCount + 1; ++i)
+            if (PtInRect(&m_weaponRects[i], pt) && m_selectedWeaponChoice != i)
             {
-                if (PtInRect(&m_weaponRects[i], pt) &&
-                    m_selectedWeaponChoice != i)
-                {
-                    m_selectedWeaponChoice = i;
-                    if ((i > 0 &&
-                         *TwnShipyardGold() < m_weaponAlts[i - 1].cost) ||
-                        m_selectedRow > 0)
-                        m_buttonSlots[13].widget->SetActive(0);
+                m_selectedWeaponChoice = i;
+                if ((i > 0 && *TwnShipyardGold() < m_weaponAlts[i - 1].cost) || m_selectedRow > 0)
+                    m_buttonSlots[13].widget->SetActive(0);
 
-                    BOOL first = (i == 0);
-                    if (i > 0)
-                    {
-                        int cost = m_weaponAlts[i - 1].cost;
-                        if (*TwnShipyardGold() >= cost && m_selectedRow == 0)
-                        {
-                            BOOL canRefit = FALSE;
-                            if (m_fleetIndex == 0 || cost >= 0)
-                            {
-                                canRefit = TRUE;
-                            }
-                            else
-                            {
-                                m_buttonSlots[13].widget->SetActive(0);
-                                if (reinterpret_cast<TWN_GAME_SHIP *>(
-                                        dword_1001F540)->field_A3C == 0)
-                                    canRefit = TRUE;
-                            }
-                            if (canRefit)
-                                m_buttonSlots[13].widget->SetActive(1);
-                        }
-                        first = (i == 0);
-                    }
-                    if (first)
-                        m_buttonSlots[13].widget->SetActive(0);
-                    m_03C = 1;
-                }
-            }
-        }
-        break;
-    case 522:
-        {
-            int wheel = static_cast<short>(
-                static_cast<unsigned int>(a3) >> 16);
-            int delta = static_cast<int>(
-                static_cast<double>(wheel) * 0.0083333338);
-            int steps = abs(delta);
-            if (steps > 0)
-            {
-                int direction = (delta <= 0) ? 40 : 38;
-                do
+                BOOL first = (i == 0);
+                if (i > 0)
                 {
-                    Input(256, direction, 0);
-                    --steps;
+                    int cost = m_weaponAlts[i - 1].cost;
+                    if (*TwnShipyardGold() >= cost && m_selectedRow == 0)
+                    {
+                        BOOL canRefit = FALSE;
+                        if (m_fleetIndex == 0 || cost >= 0)
+                        {
+                            canRefit = TRUE;
+                        }
+                        else
+                        {
+                            m_buttonSlots[13].widget->SetActive(0);
+                            if (reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F540)->field_A3C == 0)
+                                canRefit = TRUE;
+                        }
+                        if (canRefit)
+                            m_buttonSlots[13].widget->SetActive(1);
+                    }
+                    first = (i == 0);
                 }
-                while (steps);
+                if (first)
+                    m_buttonSlots[13].widget->SetActive(0);
+                m_03C = 1;
             }
         }
-        break;
+    }
+    break;
+    case 522:
+    {
+        int wheel = static_cast<short>(static_cast<unsigned int>(a3) >> 16);
+        int delta = static_cast<int>(static_cast<double>(wheel) * 0.0083333338);
+        int steps = abs(delta);
+        if (steps > 0)
+        {
+            int direction = (delta <= 0) ? 40 : 38;
+            do
+            {
+                Input(256, direction, 0);
+                --steps;
+            } while (steps);
+        }
+    }
+    break;
     default:
         break;
     }
@@ -1482,14 +1283,12 @@ int TWN_SHIPYARD::Input(int a2, int a3, int a4)
 int TWN_SHIPYARD::ApplyRepair()
 {
     char buffer[256];
-    TWN_GAME_SHIP * ship =
-        reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F540);
+    TWN_GAME_SHIP * ship = reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F540);
 
     if (m_hullBase != m_hullTarget)
     {
         m_hullBase = m_hullTarget;
-        int hullValue = static_cast<int>(
-            static_cast<float>(m_hullTarget) * ship->hullMax * 0.01f);
+        int hullValue = static_cast<int>(static_cast<float>(m_hullTarget) * ship->hullMax * 0.01f);
         ship->hullCur = hullValue;
         ship->hullRatio = static_cast<float>(hullValue) / ship->hullMax;
         if (m_hullTarget == 100)
@@ -1545,12 +1344,10 @@ int TWN_SHIPYARD::ApplyRepair()
     UpdateCost();
     sprintf(buffer, m_statDescs[19].text, m_cannonCost + m_shipValue);
     m_editSumma->SetText(buffer);
-    sprintf(buffer, m_statDescs[20].text,
-            m_hullRepairAllCost + m_rigRepairAllCost);
+    sprintf(buffer, m_statDescs[20].text, m_hullRepairAllCost + m_rigRepairAllCost);
     m_editDamages->SetText(buffer);
 
-    TWN_GAME_SHIP * player =
-        reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F53C);
+    TWN_GAME_SHIP * player = reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F53C);
     sprintf(buffer, m_statDescs[18].text, player->items[0]);
     m_editHelp2->SetText(buffer);
     return 0;
@@ -1578,10 +1375,8 @@ int TWN_SHIPYARD::SelectShip(int index)
     SelectItem(0);
     UpdateCost();
 
-    GAME_SHIP_RECORD * record =
-        &dword_1001DC78->m_ships[static_cast<int>(dword_1001C168)];
-    TWN_GAME_SHIP * ship =
-        reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F540);
+    GAME_SHIP_RECORD * record = &dword_1001DC78->m_ships[static_cast<int>(dword_1001C168)];
+    TWN_GAME_SHIP * ship = reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F540);
 
     ship->field_7C0 = record->shipClass;
     if (ship->field_7C0 == 7)
@@ -1614,8 +1409,7 @@ int TWN_SHIPYARD::SelectShip(int index)
 // ---------------------------------------------------------------------------
 
 // 0x10006FA0
-void __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON * button,
-                                         TWN_SHIPYARD * self)
+void __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON * button, TWN_SHIPYARD * self)
 {
     char buffer[256];
     BOOL clicked = (button->m_24 == 1);
@@ -1627,9 +1421,8 @@ void __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON * button,
     button->m_dragStep = 0;
     button->m_24 = 0;
     TWN_BlitImage(static_cast<int>(self->m_008),
-                  static_cast<int>(
-                      self->m_buttonSlots[button->m_1C].surfaces[button->m_20]),
-                  button->m_rect.left, button->m_rect.top, 1);
+                  static_cast<int>(self->m_buttonSlots[button->m_1C].surfaces[button->m_20]), button->m_rect.left,
+                  button->m_rect.top, 1);
 
     if (clicked || dragStep)
     {
@@ -1642,8 +1435,7 @@ void __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON * button,
                 {
                     self->Input(256, 38, 0);
                     --dragStep;
-                }
-                while (dragStep);
+                } while (dragStep);
             }
             self->m_038 = 1;
             return;
@@ -1654,45 +1446,40 @@ void __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON * button,
                 {
                     self->Input(256, 40, 0);
                     --dragStep;
-                }
-                while (dragStep);
+                } while (dragStep);
             }
             self->m_038 = 1;
             return;
         case 10:
-            {
-                int index = self->m_fleetIndex - 1;
-                self->m_fleetIndex = index;
-                dword_1001F540 = dword_1001DBE8[index];
-                dword_1001C168 = static_cast<dword>(
-                    TWN_FindShipIndex(dword_1001F540));
-                if (self->m_fleetIndex == 0)
-                    button->SetActive(0);
-                TWN_SwitchScreen(2);
-                self->m_buttonSlots[9].widget->SetActive(1);
-                self->m_038 = 1;
-                return;
-            }
+        {
+            int index = self->m_fleetIndex - 1;
+            self->m_fleetIndex = index;
+            dword_1001F540 = dword_1001DBE8[index];
+            dword_1001C168 = static_cast<dword>(TWN_FindShipIndex(dword_1001F540));
+            if (self->m_fleetIndex == 0)
+                button->SetActive(0);
+            TWN_SwitchScreen(2);
+            self->m_buttonSlots[9].widget->SetActive(1);
+            self->m_038 = 1;
+            return;
+        }
         case 9:
-            {
-                int index = self->m_fleetIndex + 1;
-                self->m_fleetIndex = index;
-                dword_1001F540 = dword_1001DBE8[index];
-                dword_1001C168 = static_cast<dword>(
-                    TWN_FindShipIndex(dword_1001F540));
-                TWN_SwitchScreen(2);
-                if (self->m_fleetIndex >=
-                    static_cast<int>(dword_1001EC7C) - 1)
-                    button->SetActive(0);
-                self->m_buttonSlots[10].widget->SetActive(1);
-                self->m_038 = 1;
-                return;
-            }
+        {
+            int index = self->m_fleetIndex + 1;
+            self->m_fleetIndex = index;
+            dword_1001F540 = dword_1001DBE8[index];
+            dword_1001C168 = static_cast<dword>(TWN_FindShipIndex(dword_1001F540));
+            TWN_SwitchScreen(2);
+            if (self->m_fleetIndex >= static_cast<int>(dword_1001EC7C) - 1)
+                button->SetActive(0);
+            self->m_buttonSlots[10].widget->SetActive(1);
+            self->m_038 = 1;
+            return;
+        }
         case 16:
             self->m_hullTarget = 100;
             self->UpdateCost();
-            while (*TwnShipyardGold() - self->m_rigRepairCost -
-                       self->m_hullRepairCost < 0)
+            while (*TwnShipyardGold() - self->m_rigRepairCost - self->m_hullRepairCost < 0)
             {
                 if (self->m_hullTarget <= self->m_hullBase)
                     break;
@@ -1701,8 +1488,7 @@ void __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON * button,
             }
             self->m_rigTarget = 100;
             self->UpdateCost();
-            while (*TwnShipyardGold() - self->m_rigRepairCost -
-                       self->m_hullRepairCost < 0)
+            while (*TwnShipyardGold() - self->m_rigRepairCost - self->m_hullRepairCost < 0)
             {
                 if (self->m_rigTarget <= self->m_rigBase)
                     break;
@@ -1715,84 +1501,77 @@ void __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON * button,
             self->m_038 = 1;
             return;
         case 1:
+        {
+            int shipValue = self->m_shipValue;
+            int upgradeCost = self->m_cannonCost;
+            TWN_GAME_SHIP * target = reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F540);
+            target->filename[0] = 0;
+            dword_1001C168 = (dword)-1;
+            *TwnShipyardGold() += upgradeCost + shipValue;
+            self->SelectItem(3);
+            if (self->m_fleetIndex != 0)
             {
-                int shipValue = self->m_shipValue;
-                int upgradeCost = self->m_cannonCost;
-                TWN_GAME_SHIP * target =
-                    reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F540);
-                target->filename[0] = 0;
-                dword_1001C168 = (dword)-1;
-                *TwnShipyardGold() += upgradeCost + shipValue;
-                self->SelectItem(3);
-                if (self->m_fleetIndex != 0)
+                TWN_GAME_SHIP * player = reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F53C);
+                player->crewCur += target->crewCur;
+                if (player->crewCur > player->crewMax)
+                    player->crewCur = player->crewMax;
+                target->field_4A8 = 2;
+                player->FleetRemove(target);
+
+                if (dword_1001F50C && player->field_A40[0])
                 {
-                    TWN_GAME_SHIP * player =
-                        reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F53C);
-                    player->crewCur += target->crewCur;
-                    if (player->crewCur > player->crewMax)
-                        player->crewCur = player->crewMax;
-                    target->field_4A8 = 2;
-                    player->FleetRemove(target);
+                    sprintf(buffer, aS_8, target->title);
+                    VAPI_EVENT_OF(dword_1001F50C)(dword_1001F50C, 803, 5, 0, aS_19,
+                                                  static_cast<int>(strlen(buffer)) + 1, buffer);
+                }
+                else
+                {
+                    player->FleetAssign(target);
+                }
 
-                    if (dword_1001F50C && player->field_A40[0])
-                    {
-                        sprintf(buffer, aS_8, target->title);
-                        VAPI_EVENT_OF(dword_1001F50C)(
-                            dword_1001F50C, 803, 5, 0, aS_19,
-                            static_cast<int>(strlen(buffer)) + 1, buffer);
-                    }
-                    else
-                    {
-                        player->FleetAssign(target);
-                    }
+                TWN_BUTTON * prev = self->m_buttonSlots[10].widget;
+                prev->m_24 = 1;
+                prev->GetCallback();
 
-                    TWN_BUTTON * prev = self->m_buttonSlots[10].widget;
-                    prev->m_24 = 1;
-                    prev->GetCallback();
-
-                    dword_1001EC7C = 1;
-                    dword_1001DBE8[0] = dword_1001F53C;
-                    int count = 1;
-                    for (int i = 0; i < 7; ++i)
+                dword_1001EC7C = 1;
+                dword_1001DBE8[0] = dword_1001F53C;
+                int count = 1;
+                for (int i = 0; i < 7; ++i)
+                {
+                    TWN_GAME_SHIP * other = player->fleet[i];
+                    if (other && strlen(other->filename))
                     {
-                        TWN_GAME_SHIP * other = player->fleet[i];
-                        if (other && strlen(other->filename))
-                        {
-                            dword_1001DBE8[count] = other;
-                            ++count;
-                            dword_1001EC7C = static_cast<dword>(count);
-                        }
+                        dword_1001DBE8[count] = other;
+                        ++count;
+                        dword_1001EC7C = static_cast<dword>(count);
                     }
                 }
-                self->m_03C = 1;
-                self->m_038 = 1;
-                return;
             }
+            self->m_03C = 1;
+            self->m_038 = 1;
+            return;
+        }
         case 3:
             self->SelectShip(self->m_selectedShip);
             TWN_SwitchScreen(2);
             self->m_038 = 1;
             return;
         case 0:
+        {
+            TWN_GAME_SHIP * player = reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F53C);
+            if (strlen(player->filename))
             {
-                TWN_GAME_SHIP * player =
-                    reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F53C);
-                if (strlen(player->filename))
-                {
-                    TWN_SwitchScreen(15);
-                }
-                else
-                {
-                    TWN_WINDOW * window =
-                        reinterpret_cast<TWN_WINDOW *>(dword_1001F538);
-                    window->OpenDialog(
-                        static_cast<int>(self->m_008),
-                        self->m_boatWelcome, 0, 3,
-                        reinterpret_cast<int>(TWN_ShipyardDialogCallback));
-                }
-                self->m_038 = 1;
-                return;
+                TWN_SwitchScreen(15);
             }
+            else
+            {
+                TWN_WINDOW * window = reinterpret_cast<TWN_WINDOW *>(dword_1001F538);
+                window->OpenDialog(static_cast<int>(self->m_008), self->m_boatWelcome, 0, 3,
+                                   reinterpret_cast<int>(TWN_ShipyardDialogCallback));
+            }
+            self->m_038 = 1;
+            return;
+        }
         case 5:
             if (dragStep)
                 self->m_hullTarget -= step;
@@ -1807,8 +1586,7 @@ void __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON * button,
             if (self->m_hullTarget > 100)
                 self->m_hullTarget = 100;
             self->UpdateCost();
-            while (*TwnShipyardGold() - self->m_rigRepairCost -
-                       self->m_hullRepairCost < 0)
+            while (*TwnShipyardGold() - self->m_rigRepairCost - self->m_hullRepairCost < 0)
             {
                 if (self->m_hullTarget <= self->m_hullBase)
                     break;
@@ -1834,22 +1612,21 @@ void __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON * button,
             self->m_038 = 1;
             return;
         case 13:
-            {
-                int choice = self->m_selectedWeaponChoice;
-                if (choice <= 0)
-                    break;
-                int cost = self->m_weaponAlts[choice - 1].cost;
-                int weapon = self->m_weaponAlts[choice - 1].weapon;
-                self->m_03C = 1;
-                *TwnShipyardGold() -= cost;
-                reinterpret_cast<TWN_GAME_SHIP *>(
-                    dword_1001F540)->field_554 = weapon;
-                int selectedRow = self->m_selectedRow;
-                self->SelectItem(selectedRow);
-                TWN_SwitchScreen(2);
-                self->m_038 = 1;
-                return;
-            }
+        {
+            int choice = self->m_selectedWeaponChoice;
+            if (choice <= 0)
+                break;
+            int cost = self->m_weaponAlts[choice - 1].cost;
+            int weapon = self->m_weaponAlts[choice - 1].weapon;
+            self->m_03C = 1;
+            *TwnShipyardGold() -= cost;
+            reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F540)->field_554 = weapon;
+            int selectedRow = self->m_selectedRow;
+            self->SelectItem(selectedRow);
+            TWN_SwitchScreen(2);
+            self->m_038 = 1;
+            return;
+        }
         case 7:
             if (dragStep)
                 self->m_rigTarget -= step;
@@ -1864,8 +1641,7 @@ void __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON * button,
             if (self->m_rigTarget > 100)
                 self->m_rigTarget = 100;
             self->UpdateCost();
-            while (*TwnShipyardGold() - self->m_rigRepairCost -
-                       self->m_hullRepairCost < 0)
+            while (*TwnShipyardGold() - self->m_rigRepairCost - self->m_hullRepairCost < 0)
             {
                 if (self->m_rigTarget <= self->m_rigBase)
                     break;
@@ -1876,88 +1652,70 @@ void __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON * button,
             return;
         default:
             break;
-        
-}
+        }
     }
 
     self->m_038 = 1;
 }
 
 // 0x10007710
-void __fastcall TWN_ShipyardEditNotify(TWN_TEXTPANEL * edit,
-                                       TWN_SHIPYARD * self)
+void __fastcall TWN_ShipyardEditNotify(TWN_TEXTPANEL * edit, TWN_SHIPYARD * self)
 {
     char text[256];
     int lineHeight;
 
     self->m_038 = 1;
-    TWN_BlitScaled(static_cast<int>(self->m_008), static_cast<int>(self->m_004),
-                   &edit->m_rect, 0, 0, 0);
+    TWN_BlitScaled(static_cast<int>(self->m_008), static_cast<int>(self->m_004), &edit->m_rect, 0, 0, 0);
     int rectTop = edit->m_rect.top;
-    ArgList->MeasureText(edit->m_fontName, edit->m_fontSize, 0, aAbcd_1,
-                         0, &lineHeight);
+    ArgList->MeasureText(edit->m_fontName, edit->m_fontSize, 0, aAbcd_1, 0, &lineHeight);
 
     int lineCount = edit->m_lineCount;
     if (lineCount > edit->m_visibleLines)
         lineCount = edit->m_visibleLines;
-    int yOffset = static_cast<int>(
-        (edit->m_rect.bottom - rectTop - lineCount * lineHeight) * 0.5f);
-    for (int i = edit->m_topLine;
-         i < edit->m_visibleLines + edit->m_topLine; ++i)
+    int yOffset = static_cast<int>((edit->m_rect.bottom - rectTop - lineCount * lineHeight) * 0.5f);
+    for (int i = edit->m_topLine; i < edit->m_visibleLines + edit->m_topLine; ++i)
     {
         if (i < edit->m_lineCount)
         {
             TEXT_LINE * line = &edit->m_lines[i];
             strncpy(text, line->start, line->count);
             text[line->count] = 0;
-            int x = static_cast<int>(
-                (edit->m_rect.left + edit->m_rect.right) * 0.5f);
-            int y = rectTop + yOffset +
-                    lineHeight * (i - edit->m_topLine);
-            TWN_DrawText(ArgList, edit->m_fontName, edit->m_fontSize,
-                         static_cast<int>(self->m_008), x, y, 1, 0,
+            int x = static_cast<int>((edit->m_rect.left + edit->m_rect.right) * 0.5f);
+            int y = rectTop + yOffset + lineHeight * (i - edit->m_topLine);
+            TWN_DrawText(ArgList, edit->m_fontName, edit->m_fontSize, static_cast<int>(self->m_008), x, y, 1, 0,
                          edit->m_color, aS_3, text);
         }
     }
 }
 
 // 0x10007860
-void __fastcall TWN_ShipyardEditBuyNotify(TWN_TEXTPANEL * edit,
-                                         TWN_SHIPYARD * self)
+void __fastcall TWN_ShipyardEditBuyNotify(TWN_TEXTPANEL * edit, TWN_SHIPYARD * self)
 {
     char text[256];
     int lineHeight;
 
     self->m_038 = 1;
     int rectTop = edit->m_rect.top;
-    ArgList->MeasureText(edit->m_fontName, edit->m_fontSize, 0, aAbcd_2,
-                         0, &lineHeight);
+    ArgList->MeasureText(edit->m_fontName, edit->m_fontSize, 0, aAbcd_2, 0, &lineHeight);
 
-    int yOffset = static_cast<int>(
-        (edit->m_rect.bottom -
-         edit->m_lineCount * lineHeight - rectTop) * 0.5f);
-    for (int i = edit->m_topLine;
-         i < edit->m_visibleLines + edit->m_topLine; ++i)
+    int yOffset = static_cast<int>((edit->m_rect.bottom - edit->m_lineCount * lineHeight - rectTop) * 0.5f);
+    for (int i = edit->m_topLine; i < edit->m_visibleLines + edit->m_topLine; ++i)
     {
         if (i < edit->m_lineCount)
         {
             TEXT_LINE * line = &edit->m_lines[i];
             strncpy(text, line->start, line->count);
             text[line->count] = 0;
-            int x = static_cast<int>(
-                (edit->m_rect.left + edit->m_rect.right) * 0.5f);
-            int y = rectTop + yOffset +
-                    lineHeight * (i - edit->m_topLine);
-            TWN_DrawText(ArgList, edit->m_fontName, edit->m_fontSize,
-                         static_cast<int>(self->m_008), x, y, 1, 0,
+            int x = static_cast<int>((edit->m_rect.left + edit->m_rect.right) * 0.5f);
+            int y = rectTop + yOffset + lineHeight * (i - edit->m_topLine);
+            TWN_DrawText(ArgList, edit->m_fontName, edit->m_fontSize, static_cast<int>(self->m_008), x, y, 1, 0,
                          edit->m_color, aS_4, text);
         }
     }
 }
 
 // 0x100079A0
-void __fastcall TWN_ShipyardShipSelectNotify(TWN_TEXTPANEL * edit,
-                                             TWN_SHIPYARD * self)
+void __fastcall TWN_ShipyardShipSelectNotify(TWN_TEXTPANEL * edit, TWN_SHIPYARD * self)
 {
     if (edit->m_24 != 100)
         return;
@@ -1977,21 +1735,17 @@ void __fastcall TWN_ShipyardShipSelectNotify(TWN_TEXTPANEL * edit,
 }
 
 // 0x10007A00
-void __fastcall TWN_ShipyardSumNotify(TWN_TEXTPANEL * edit,
-                                      TWN_SHIPYARD * self)
+void __fastcall TWN_ShipyardSumNotify(TWN_TEXTPANEL * edit, TWN_SHIPYARD * self)
 {
     char text[256];
     int lineHeight;
 
     self->m_038 = 1;
-    TWN_BlitScaled(static_cast<int>(self->m_008), static_cast<int>(self->m_004),
-                   &edit->m_rect, 0, 0, 0);
+    TWN_BlitScaled(static_cast<int>(self->m_008), static_cast<int>(self->m_004), &edit->m_rect, 0, 0, 0);
     int rectTop = edit->m_rect.top;
-    ArgList->MeasureText(edit->m_fontName, edit->m_fontSize, 1, aAbcd_3,
-                         0, &lineHeight);
+    ArgList->MeasureText(edit->m_fontName, edit->m_fontSize, 1, aAbcd_3, 0, &lineHeight);
 
-    for (int i = edit->m_topLine;
-         i < edit->m_visibleLines + edit->m_topLine; ++i)
+    for (int i = edit->m_topLine; i < edit->m_visibleLines + edit->m_topLine; ++i)
     {
         if (i < edit->m_lineCount)
         {
@@ -1999,10 +1753,8 @@ void __fastcall TWN_ShipyardSumNotify(TWN_TEXTPANEL * edit,
             strncpy(text, line->start, line->count);
             text[line->count] = 0;
             int y = rectTop + lineHeight * (i - edit->m_topLine);
-            TWN_DrawText(ArgList, edit->m_fontName, edit->m_fontSize,
-                         static_cast<int>(self->m_008),
-                         edit->m_rect.left, y, 0, 1,
-                         edit->m_color, aS_5, text);
+            TWN_DrawText(ArgList, edit->m_fontName, edit->m_fontSize, static_cast<int>(self->m_008), edit->m_rect.left,
+                         y, 0, 1, edit->m_color, aS_5, text);
         }
     }
 }
@@ -2018,10 +1770,8 @@ int __fastcall TWN_ShipyardDialogCallback(int arg, int button)
             if (shipIndex >= 0)
             {
                 dword_1001F540 = dword_1001F53C;
-                TWN_SHIPYARD * self =
-                    reinterpret_cast<TWN_SHIPYARD *>(dword_1001F534);
-                self->m_buyPrice =
-                    dword_1001DC78->m_ships[shipIndex].buyPrice;
+                TWN_SHIPYARD * self = reinterpret_cast<TWN_SHIPYARD *>(dword_1001F534);
+                self->m_buyPrice = dword_1001DC78->m_ships[shipIndex].buyPrice;
                 self->SelectShip(shipIndex);
                 TWN_SwitchScreen(15);
             }

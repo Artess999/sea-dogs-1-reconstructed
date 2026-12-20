@@ -96,8 +96,7 @@ const char * STATUS_PATH::ResolveIni(char * source)
                     if (*p == delim)
                         break;
                     *dst++ = *p++;
-                }
-                while (remaining--);
+                } while (remaining--);
             }
             *dst = 0;
             if (remaining > 0)
@@ -108,12 +107,10 @@ const char * STATUS_PATH::ResolveIni(char * source)
             p = 0;
         }
         returned[0] = 0;
-        GetPrivateProfileStringA(AppName, keyName, g_defaultStrings, returned, 0x400,
-                                  m_ini);
+        GetPrivateProfileStringA(AppName, keyName, g_defaultStrings, returned, 0x400, m_ini);
         strcat(destination, returned);
         mark = FindMarker(p, g_hash_233a8);
-    }
-    while (mark);
+    } while (mark);
     if (p)
         strcat(destination, p);
     size_t n = strlen(destination) + 1;
@@ -162,8 +159,7 @@ const char * STATUS_PATH::ResolveAt(const char * app, char * source)
                     if (*k == delim)
                         break;
                     *dst++ = *k++;
-                }
-                while (remaining--);
+                } while (remaining--);
             }
             *dst = 0;
             if (remaining > 0)
@@ -174,8 +170,7 @@ const char * STATUS_PATH::ResolveAt(const char * app, char * source)
             k = 0;
         }
         const char * next = k;
-        GetPrivateProfileStringA(app, keyName, g_defaultStrings + 4, returned, 0x400,
-                                  m_ini);
+        GetPrivateProfileStringA(app, keyName, g_defaultStrings + 4, returned, 0x400, m_ini);
         ResolveIni(returned);
         ResolveAt(app, returned);
         expanded[0] = 0;
@@ -292,7 +287,7 @@ const char * STATUS_PATH::GetText(const char * app, const char * key, char * sou
 
     int n = 0;
     source[0] = 0;
-    for (unsigned int k = 0; k < strlen(tmp); )
+    for (unsigned int k = 0; k < strlen(tmp);)
     {
         if (tmp[k] == '\\' && tmp[k + 1] == 'n')
         {
@@ -318,7 +313,7 @@ void STATUS_PATH::ExpandText(char * source)
     strcpy(tmp, source);
     int n = 0;
     source[0] = 0;
-    for (unsigned int k = 0; k < strlen(tmp); )
+    for (unsigned int k = 0; k < strlen(tmp);)
     {
         if (tmp[k] == '\\' && tmp[k + 1] == 'n')
         {
@@ -334,8 +329,7 @@ void STATUS_PATH::ExpandText(char * source)
 }
 
 // 0x100108D0
-void STATUS_PATH::GetRectScaled(const char * app, const char * key, int * out,
-                                float sx, float sy)
+void STATUS_PATH::GetRectScaled(const char * app, const char * key, int * out, float sx, float sy)
 {
     char * tmp = m_key;
     GetPrivateProfileStringA(app, key, g_defaultStrings + 8, tmp, 0x400, m_dir);
@@ -402,8 +396,7 @@ void STATUS_PATH::GetRect(const char * app, const char * key, int * out)
 }
 
 // 0x10010B90
-void STATUS_PATH::GetRectEx(const char * app, const char * key, int * out,
-                            float sx, float sy)
+void STATUS_PATH::GetRectEx(const char * app, const char * key, int * out, float sx, float sy)
 {
     char * tmp = m_key;
     GetPrivateProfileStringA(app, key, g_defaultStrings + 8, tmp, 0x400, m_dir);
@@ -437,8 +430,7 @@ void STATUS_PATH::GetRectEx(const char * app, const char * key, int * out,
 }
 
 // 0x10010D30
-void STATUS_PATH::GetRectWithText(const char * app, const char * key, int * out,
-                                  char * extra)
+void STATUS_PATH::GetRectWithText(const char * app, const char * key, int * out, char * extra)
 {
     char * tmp = m_key;
     GetPrivateProfileStringA(app, key, g_defaultStrings + 8, tmp, 0x400, m_dir);
@@ -500,8 +492,7 @@ int STATUS_PATH::GetPair(const char * app, const char * key, int * out)
 }
 
 // 0x10010FB0
-void STATUS_PATH::GetPairScaled(const char * app, const char * key, int * out,
-                                float scale)
+void STATUS_PATH::GetPairScaled(const char * app, const char * key, int * out, float scale)
 {
     char * tmp = m_key;
     GetPrivateProfileStringA(app, key, g_defaultStrings + 8, tmp, 0x400, m_dir);

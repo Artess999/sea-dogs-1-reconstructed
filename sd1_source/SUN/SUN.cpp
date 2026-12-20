@@ -12,8 +12,6 @@
 static dword g_funderTime;
 static char g_defaultTexture[] = "";
 
-
-
 static inline VEC3 ColorToVec(long color)
 {
     VEC3 out;
@@ -95,9 +93,7 @@ dword SUN::f4(dword a, dword b)
     float cosAngle = (float)cos(m_angle);
     float sinAngle = (float)sin(m_angle);
 
-    double phase = ((int)((float)(presetFlags & 1) + 0.5f) *
-                    moonAngle - m_time + 12.0) *
-                   0.2617993950843811;
+    double phase = ((int)((float)(presetFlags & 1) + 0.5f) * moonAngle - m_time + 12.0) * 0.2617993950843811;
     float phaseCos = (float)cos(phase);
     float phaseNegSin = (float)(-sin(phase));
     float v14 = phaseCos * sinAngle;
@@ -106,8 +102,7 @@ dword SUN::f4(dword a, dword b)
         v14 = 0.0f;
 
     float v15 = phaseCos * cosAngle;
-    float scale = contrast / (float)sqrt(v15 * v15 + v14 * v14 +
-                                        phaseNegSin * phaseNegSin);
+    float scale = contrast / (float)sqrt(v15 * v15 + v14 * v14 + phaseNegSin * phaseNegSin);
     VEC3 dir;
     dir.x = scale * phaseNegSin;
     dir.z = scale * v15;
@@ -158,8 +153,7 @@ dword SUN::f4(dword a, dword b)
             m_coordinator->SetInt(5, (dword)cur->m_skySpecular);
             m_coordinator->SetInt(6, (dword)(int)cur->m_skyBrightArea);
 
-            float wind = ((float)rand() * 0.0000061037022f + 0.9f) *
-                         cur->m_windSpeed;
+            float wind = ((float)rand() * 0.0000061037022f + 0.9f) * cur->m_windSpeed;
             m_coordinator->SetFloat(0, wind);
         }
 
@@ -167,29 +161,21 @@ dword SUN::f4(dword a, dword b)
 
         if (skyHandle != -1)
         {
-            (VAPI_EVENT_OF(m_api))(m_api, 0x0E, skyHandle & 0xFFFF, 0,
-                "ffllllffff",
-                cur->m_skyTile,
-                cur->m_skySpeed,
-                ((-1 - cur->m_skyFogNear) << 24),
-                cur->m_skySpecular & 0xFFFFFF,
-                ((-1 - cur->m_skyFogFar) << 24),
-                cur->m_skyColor & 0xFFFFFF,
-                dir.x, dir.y, dir.z,
-                cur->m_skyBrightArea);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x0E, skyHandle & 0xFFFF, 0, "ffllllffff", cur->m_skyTile, cur->m_skySpeed,
+                                   ((-1 - cur->m_skyFogNear) << 24), cur->m_skySpecular & 0xFFFFFF,
+                                   ((-1 - cur->m_skyFogFar) << 24), cur->m_skyColor & 0xFFFFFF, dir.x, dir.y, dir.z,
+                                   cur->m_skyBrightArea);
         }
 
         m_textureSun = m_renderer->v06(cur->m_textureSun);
         m_textureMoon = m_renderer->v06(cur->m_textureMoon);
 
-        SUN_SKY * sky = (SUN_SKY *)m_api->v40(
-            m_api->v42("sky", 0));
+        SUN_SKY * sky = (SUN_SKY *)m_api->v40(m_api->v42("sky", 0));
 
         if (sky)
             sky->m_texture = m_renderer->v06(cur->m_textureSky);
 
-        SEA_SURFACE_API * sea = (SEA_SURFACE_API *)m_api->v40(
-            m_api->v42("sea", 0));
+        SEA_SURFACE_API * sea = (SEA_SURFACE_API *)m_api->v40(m_api->v42("sea", 0));
 
         if (sea)
             sea->s12((dword)m_renderer->v06(cur->m_textureSea));
@@ -215,12 +201,8 @@ dword SUN::f4(dword a, dword b)
 
     if (lflareHandle != -1)
     {
-        (VAPI_EVENT_OF(m_api))(m_api, 0x0E, lflareHandle & 0xFFFF, 0,
-            "lfff",
-            1,
-            lightNegSin * 99999.0f,
-            lightYC * 99999.0f,
-            lightXC * 99999.0f);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x0E, lflareHandle & 0xFFFF, 0, "lfff", 1, lightNegSin * 99999.0f,
+                               lightYC * 99999.0f, lightXC * 99999.0f);
     }
 
     m_renderer->v27(0x13, 0x0A);
@@ -379,8 +361,7 @@ dword SUN::Realize(dword delta)
     dword delay;
     float step;
 
-    if (m_coordinator && (m_coordinator->GetInt(11) & 1) &&
-        GetTickCount() > g_funderTime)
+    if (m_coordinator && (m_coordinator->GetInt(11) & 1) && GetTickCount() > g_funderTime)
     {
         delay = (dword)(15000 * rand()) / 0x7FFF;
         g_funderTime = delay + GetTickCount() + 10000;
@@ -413,43 +394,40 @@ void SUN::LoadWeatherIni()
             strcpy(m_presets[i].m_textures[j], g_defaultTexture);
     }
 
-    char keyNames[31][36] =
-    {
-        "__THE__NEXT__TIME__PERIOD__",
-        "angle",
-        "fog_color",
-        "fog_max",
-        "fog_density",
-        "ambient",
-        "ambient_spectrum",
-        "sky_bright_area",
-        "direct_spectrum",
-        "specular",
-        "contrast",
-        "sky_speed",
-        "sky_fog_near",
-        "sky_specular",
-        "sky_fog_far",
-        "sky_color",
-        "sky_tile",
-        "sea_speed",
-        "sea_amplitude",
-        "sea_frequency",
-        "water_transparency",
-        "sea_tile",
-        "sun_size",
-        "moon_size",
-        "moon_angle",
-        "flags",
-        "texture_sun",
-        "texture_moon",
-        "texture_sky",
-        "texture_sea",
-        "wind_speed"
-    };
+    char keyNames[31][36] = { "__THE__NEXT__TIME__PERIOD__",
+                              "angle",
+                              "fog_color",
+                              "fog_max",
+                              "fog_density",
+                              "ambient",
+                              "ambient_spectrum",
+                              "sky_bright_area",
+                              "direct_spectrum",
+                              "specular",
+                              "contrast",
+                              "sky_speed",
+                              "sky_fog_near",
+                              "sky_specular",
+                              "sky_fog_far",
+                              "sky_color",
+                              "sky_tile",
+                              "sea_speed",
+                              "sea_amplitude",
+                              "sea_frequency",
+                              "water_transparency",
+                              "sea_tile",
+                              "sun_size",
+                              "moon_size",
+                              "moon_angle",
+                              "flags",
+                              "texture_sun",
+                              "texture_moon",
+                              "texture_sky",
+                              "texture_sea",
+                              "wind_speed" };
 
-    hFile = CreateFileA("RESOURCE\\weather.ini", GENERIC_READ, FILE_SHARE_READ,
-                        NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    hFile = CreateFileA("RESOURCE\\weather.ini", GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
+                        FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         return;
 
@@ -475,8 +453,7 @@ void SUN::LoadWeatherIni()
         memset(String1, 0, sizeof(String1));
         while (1)
         {
-            if (!ReadFile(hFile, &String1[v12], 1, &NumberOfBytesRead, NULL) ||
-                !NumberOfBytesRead)
+            if (!ReadFile(hFile, &String1[v12], 1, &NumberOfBytesRead, NULL) || !NumberOfBytesRead)
                 goto done;
             char c = String1[v12++];
             if (c == ' ' || c == '\t')
@@ -495,8 +472,7 @@ void SUN::LoadWeatherIni()
 
         while (1)
         {
-            if (!ReadFile(hFile, String1, 1, &NumberOfBytesRead, NULL) ||
-                !NumberOfBytesRead)
+            if (!ReadFile(hFile, String1, 1, &NumberOfBytesRead, NULL) || !NumberOfBytesRead)
                 goto done;
             if (String1[0] != '\t' && String1[0] != ' ')
                 break;
@@ -507,17 +483,14 @@ void SUN::LoadWeatherIni()
         lineIndex = 0;
         while (1)
         {
-            if (!ReadFile(hFile, &pLine[lineIndex + 1], 1,
-                          &NumberOfBytesRead, NULL))
+            if (!ReadFile(hFile, &pLine[lineIndex + 1], 1, &NumberOfBytesRead, NULL))
                 goto done;
             char ch = pLine[++lineIndex];
-            if (ch == '\n' || ch == ' ' || ch == '\t' ||
-                NumberOfBytesRead != 1)
+            if (ch == '\n' || ch == ' ' || ch == '\t' || NumberOfBytesRead != 1)
             {
                 if (pLine[lineIndex] != '\n')
                 {
-                    while (ReadFile(hFile, &v35, 1, &NumberOfBytesRead, NULL) &&
-                           NumberOfBytesRead == 1 && v35 != '\n')
+                    while (ReadFile(hFile, &v35, 1, &NumberOfBytesRead, NULL) && NumberOfBytesRead == 1 && v35 != '\n')
                         ;
                 }
                 if (pLine[lineIndex] == '\n')
@@ -532,107 +505,80 @@ void SUN::LoadWeatherIni()
                     m_presets[period].m_windSpeed = 1.0f;
                     break;
                 case 1:
-                    m_presets[period].m_angle =
-                        (float)strtoul(String1, &EndPtr, 0) * 24.0f;
-                    m_presets[period].m_angle =
-                        (float)(strtod(EndPtr + 1, &EndPtr) +
-                                m_presets[period].m_angle);
+                    m_presets[period].m_angle = (float)strtoul(String1, &EndPtr, 0) * 24.0f;
+                    m_presets[period].m_angle = (float)(strtod(EndPtr + 1, &EndPtr) + m_presets[period].m_angle);
                     break;
                 case 2:
-                    ParseWeatherColor(&m_presets[period].m_fogColor,
-                                      String1, &EndPtr);
+                    ParseWeatherColor(&m_presets[period].m_fogColor, String1, &EndPtr);
                     break;
                 case 3:
-                    m_presets[period].m_fogMax =
-                        (int)strtoul(String1, &EndPtr, 0);
+                    m_presets[period].m_fogMax = (int)strtoul(String1, &EndPtr, 0);
                     break;
                 case 4:
-                    m_presets[period].m_fogDensity =
-                        (float)strtod(String1, &EndPtr);
+                    m_presets[period].m_fogDensity = (float)strtod(String1, &EndPtr);
                     break;
                 case 5:
-                    m_presets[period].m_ambient =
-                        (float)strtod(String1, &EndPtr);
+                    m_presets[period].m_ambient = (float)strtod(String1, &EndPtr);
                     break;
                 case 6:
-                    ParseWeatherColor(&m_presets[period].m_ambientSpectrum,
-                                      String1, &EndPtr);
+                    ParseWeatherColor(&m_presets[period].m_ambientSpectrum, String1, &EndPtr);
                     break;
                 case 7:
-                    m_presets[period].m_skyBrightArea =
-                        (float)strtod(String1, &EndPtr);
+                    m_presets[period].m_skyBrightArea = (float)strtod(String1, &EndPtr);
                     break;
                 case 8:
-                    ParseWeatherColor(&m_presets[period].m_directSpectrum,
-                                      String1, &EndPtr);
+                    ParseWeatherColor(&m_presets[period].m_directSpectrum, String1, &EndPtr);
                     break;
                 case 9:
-                    m_presets[period].m_specular =
-                        (float)strtod(String1, &EndPtr);
+                    m_presets[period].m_specular = (float)strtod(String1, &EndPtr);
                     break;
                 case 10:
-                    m_presets[period].m_contrast =
-                        (float)strtod(String1, &EndPtr);
+                    m_presets[period].m_contrast = (float)strtod(String1, &EndPtr);
                     break;
                 case 11:
-                    m_presets[period].m_skySpeed =
-                        (float)strtod(String1, &EndPtr);
+                    m_presets[period].m_skySpeed = (float)strtod(String1, &EndPtr);
                     break;
                 case 12:
-                    m_presets[period].m_skyFogNear =
-                        (int)strtoul(String1, &EndPtr, 0);
+                    m_presets[period].m_skyFogNear = (int)strtoul(String1, &EndPtr, 0);
                     break;
                 case 13:
-                    ParseWeatherColor(&m_presets[period].m_skySpecular,
-                                      String1, &EndPtr);
+                    ParseWeatherColor(&m_presets[period].m_skySpecular, String1, &EndPtr);
                     break;
                 case 14:
-                    m_presets[period].m_skyFogFar =
-                        (int)strtoul(String1, &EndPtr, 0);
+                    m_presets[period].m_skyFogFar = (int)strtoul(String1, &EndPtr, 0);
                     break;
                 case 15:
-                    ParseWeatherColor(&m_presets[period].m_skyColor,
-                                      String1, &EndPtr);
+                    ParseWeatherColor(&m_presets[period].m_skyColor, String1, &EndPtr);
                     break;
                 case 16:
-                    m_presets[period].m_skyTile =
-                        (float)strtod(String1, &EndPtr);
+                    m_presets[period].m_skyTile = (float)strtod(String1, &EndPtr);
                     break;
                 case 17:
-                    m_presets[period].m_seaSpeed =
-                        (float)strtod(String1, &EndPtr);
+                    m_presets[period].m_seaSpeed = (float)strtod(String1, &EndPtr);
                     break;
                 case 18:
-                    m_presets[period].m_seaAmplitude =
-                        (float)strtod(String1, &EndPtr);
+                    m_presets[period].m_seaAmplitude = (float)strtod(String1, &EndPtr);
                     break;
                 case 19:
-                    m_presets[period].m_seaFrequency =
-                        (int)strtoul(String1, &EndPtr, 0);
+                    m_presets[period].m_seaFrequency = (int)strtoul(String1, &EndPtr, 0);
                     break;
                 case 20:
-                    m_presets[period].m_waterTransparency =
-                        (float)strtod(String1, &EndPtr);
+                    m_presets[period].m_waterTransparency = (float)strtod(String1, &EndPtr);
                     break;
                 case 21:
-                    m_presets[period].m_seaTile =
-                        (float)strtod(String1, &EndPtr);
+                    m_presets[period].m_seaTile = (float)strtod(String1, &EndPtr);
                     break;
                 case 22:
-                    m_presets[period].m_sunSize =
-                        (float)strtod(String1, &EndPtr);
+                    m_presets[period].m_sunSize = (float)strtod(String1, &EndPtr);
                     break;
                 case 23:
-                    m_presets[period].m_moonSize =
-                        (float)strtod(String1, &EndPtr);
+                    m_presets[period].m_moonSize = (float)strtod(String1, &EndPtr);
                     break;
                 case 24:
-                    m_presets[period].m_moonAngle =
-                        (float)strtod(String1, &EndPtr);
+                    m_presets[period].m_moonAngle = (float)strtod(String1, &EndPtr);
                     break;
                 case 25:
-                    m_presets[period].m_flags =
-                        (int)strtoul(String1, &EndPtr, 0);
+                    m_presets[period].m_flags = (int)strtoul(String1, &EndPtr, 0);
                     break;
                 case 26:
                     strcat(m_presets[period].m_textureSun, String1);
@@ -647,8 +593,7 @@ void SUN::LoadWeatherIni()
                     strcat(m_presets[period].m_textureSea, String1);
                     break;
                 case 30:
-                    m_presets[period].m_windSpeed =
-                        (float)strtod(String1, &EndPtr);
+                    m_presets[period].m_windSpeed = (float)strtod(String1, &EndPtr);
                     break;
                 default:
                     break;
@@ -656,8 +601,7 @@ void SUN::LoadWeatherIni()
                 break;
             }
         }
-next_key:
-        ;
+    next_key:;
     }
 done:
     m_count = period + 1;
@@ -676,8 +620,7 @@ void SUN::UpdateWeather()
             {
                 flags &= ~2;
 
-                if (!(rand() & 1) &&
-                    m_presets[m_presetIndex].m_seaAmplitude < 0.001f)
+                if (!(rand() & 1) && m_presets[m_presetIndex].m_seaAmplitude < 0.001f)
                 {
                     flags &= ~9;
                     m_coordinator->SetInt(11, (dword)flags);
@@ -686,8 +629,7 @@ void SUN::UpdateWeather()
 
                 flags |= 1;
 
-                if ((rand() & 7) != 0 ||
-                    m_presets[m_presetIndex].m_seaAmplitude >= 0.001f)
+                if ((rand() & 7) != 0 || m_presets[m_presetIndex].m_seaAmplitude >= 0.001f)
                 {
                     flags |= 8;
                     m_coordinator->SetInt(11, (dword)flags);
@@ -714,126 +656,118 @@ dword SUN::ProcessMessage(MESSAGE * message)
     switch (head.type)
     {
     case 14:
+    {
+        SUN_MESSAGE_FIELD * fields = (SUN_MESSAGE_FIELD *)&message->reserved;
+        m_fade = 10.0f;
+        m_time = -fields[0].m_float;
+        ++fields;
+        m_speed = fields[0].m_float;
+        m_flags = fields[1].m_dword;
+
+        SUN_TIME_SOURCE * source = (SUN_TIME_SOURCE *)m_api->v60(-1);
+
+        if (source)
+            source = (SUN_TIME_SOURCE *)(VAPI_EVENT_OF(source))(source, 0xBC5, 5, 0, 0);
+        else
+            source = (SUN_TIME_SOURCE *)message;
+
+        if (source != 0)
+            m_time = -(source->m_wordE8 * 0.016666668f + source->m_wordEC);
+
+        int day = (int)ceil(m_presets[m_count - 1].m_angle * 0.041666668f);
+        m_lastDay = day;
+        float dayLength = day * 24.0f;
+
+        if (-m_time >= dayLength)
         {
-            SUN_MESSAGE_FIELD * fields =
-                (SUN_MESSAGE_FIELD *)&message->reserved;
-            m_fade = 10.0f;
-            m_time = -fields[0].m_float;
-            ++fields;
-            m_speed = fields[0].m_float;
-            m_flags = fields[1].m_dword;
+            float oldTime;
 
-            SUN_TIME_SOURCE * source =
-                (SUN_TIME_SOURCE *)m_api->v60(-1);
-
-            if (source)
-                source = (SUN_TIME_SOURCE *)(VAPI_EVENT_OF(source))(source,
-                                                                    0xBC5, 5,
-                                                                    0, 0);
-            else
-                source = (SUN_TIME_SOURCE *)message;
-
-            if (source != 0)
-                m_time = -(source->m_wordE8 * 0.016666668f +
-                           source->m_wordEC);
-
-            int day = (int)ceil(m_presets[m_count - 1].m_angle *
-                                0.041666668f);
-            m_lastDay = day;
-            float dayLength = day * 24.0f;
-
-            if (-m_time >= dayLength)
+            do
             {
-                float oldTime;
+                oldTime = m_time;
+                m_time = m_time + dayLength;
 
-                do
-                {
-                    oldTime = m_time;
-                    m_time = m_time + dayLength;
-
-                    if (m_time == oldTime)
-                        break;
-                } while (-m_time >= dayLength);
-            }
-
-            int index = 0;
-            int last = m_count - 1;
-            float time = -m_time;
-
-            if (last > 0)
-            {
-                SUN_PRESET * p = &m_presets[1];
-
-                while (time < p[-1].m_angle || time >= p->m_angle)
-                {
-                    ++index;
-                    ++p;
-
-                    if (index >= last)
-                    {
-                        m_presetIndex = last;
-                        UpdateWeather();
-                        return 1;
-                    }
-                }
-
-                last = index;
-            }
-
-            m_presetIndex = last;
-            UpdateWeather();
-            return 1;
+                if (m_time == oldTime)
+                    break;
+            } while (-m_time >= dayLength);
         }
+
+        int index = 0;
+        int last = m_count - 1;
+        float time = -m_time;
+
+        if (last > 0)
+        {
+            SUN_PRESET * p = &m_presets[1];
+
+            while (time < p[-1].m_angle || time >= p->m_angle)
+            {
+                ++index;
+                ++p;
+
+                if (index >= last)
+                {
+                    m_presetIndex = last;
+                    UpdateWeather();
+                    return 1;
+                }
+            }
+
+            last = index;
+        }
+
+        m_presetIndex = last;
+        UpdateWeather();
+        return 1;
+    }
 
     case 13:
+    {
+        SUN_MESSAGE_FIELD * fields = (SUN_MESSAGE_FIELD *)&message->reserved;
+        m_fade = 10.0f;
+        m_time = -fields[0].m_float;
+        ++fields;
+        m_speed = fields[0].m_float;
+        m_flags = fields[1].m_dword;
+
+        int day = (int)ceil(m_presets[m_count - 1].m_angle * 0.041666668f);
+        m_lastDay = day;
+        float dayLength = day * 24.0f;
+
+        if (-m_time >= dayLength)
         {
-            SUN_MESSAGE_FIELD * fields =
-                (SUN_MESSAGE_FIELD *)&message->reserved;
-            m_fade = 10.0f;
-            m_time = -fields[0].m_float;
-            ++fields;
-            m_speed = fields[0].m_float;
-            m_flags = fields[1].m_dword;
-
-            int day = (int)ceil(m_presets[m_count - 1].m_angle *
-                                0.041666668f);
-            m_lastDay = day;
-            float dayLength = day * 24.0f;
-
-            if (-m_time >= dayLength)
+            do
             {
-                do
-                {
-                    m_time = m_time + dayLength;
-                } while (-m_time >= dayLength);
-            }
-
-            int index = 0;
-            int last = m_count - 1;
-            float time = -m_time;
-
-            if (last > 0)
-            {
-                SUN_PRESET * p = &m_presets[1];
-
-                while (time < p[-1].m_angle || time >= p->m_angle)
-                {
-                    ++index;
-                    ++p;
-
-                    if (index >= last)
-                    {
-                        m_presetIndex = last;
-                        return 1;
-                    }
-                }
-
-                last = index;
-            }
-
-            m_presetIndex = last;
-            return 1;
+                m_time = m_time + dayLength;
+            } while (-m_time >= dayLength);
         }
+
+        int index = 0;
+        int last = m_count - 1;
+        float time = -m_time;
+
+        if (last > 0)
+        {
+            SUN_PRESET * p = &m_presets[1];
+
+            while (time < p[-1].m_angle || time >= p->m_angle)
+            {
+                ++index;
+                ++p;
+
+                if (index >= last)
+                {
+                    m_presetIndex = last;
+                    return 1;
+                }
+            }
+
+            last = index;
+        }
+
+        m_presetIndex = last;
+        return 1;
+    }
 
     default:
         break;

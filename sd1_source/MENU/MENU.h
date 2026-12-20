@@ -14,17 +14,6 @@
 #include "message.h"
 #include "vapi.h"
 
-
-
-
-
-
-
-
-
-
-
-
 struct MENU_GAME_INFO
 {
     byte unk_00[0x74];
@@ -36,7 +25,7 @@ struct MENU_GAME_INFO
 // ---------------------------------------------------------------------------
 class MenuWindowBase
 {
-public:
+  public:
     MenuWindowBase()
     {
         m_014 = 1;
@@ -51,54 +40,56 @@ public:
         m_03C = 1;
     }
 
-    virtual int Create() = 0;                           // slot 0
-    virtual void Show() = 0;                            // slot 1
-    virtual int Activate();                             // slot 2
-    virtual int AlwaysOne();                            // slot 3
-    virtual int Update() = 0;                           // slot 4
-    virtual int MouseMove(int a2) = 0;                  // slot 5
-    virtual int Input(int a2, int a3, int a4) = 0;      // slot 6
-    virtual BOOL OnNotify(void * p);                    // slot 7
-    virtual void NoopArg(int a2);                       // slot 8
-    virtual void Noop() {}                              // slot 9
+    virtual int Create() = 0;                      // slot 0
+    virtual void Show() = 0;                       // slot 1
+    virtual int Activate();                        // slot 2
+    virtual int AlwaysOne();                       // slot 3
+    virtual int Update() = 0;                      // slot 4
+    virtual int MouseMove(int a2) = 0;             // slot 5
+    virtual int Input(int a2, int a3, int a4) = 0; // slot 6
+    virtual BOOL OnNotify(void * p);               // slot 7
+    virtual void NoopArg(int a2);                  // slot 8
+    virtual void Noop()
+    {
+    } // slot 9
 
     union
     {
-        dword m_surfaceA;       // +0x04
+        dword m_surfaceA; // +0x04
         dword m_004;
     };
     union
     {
-        dword m_surfaceB;       // +0x08
+        dword m_surfaceB; // +0x08
         dword m_008;
     };
-    dword m_00C;                // +0x0C
+    dword m_00C; // +0x0C
     union
     {
-        dword m_created;        // +0x10
+        dword m_created; // +0x10
         dword m_010;
     };
     union
     {
-        dword m_active;         // +0x14
+        dword m_active; // +0x14
         dword m_014;
     };
-    dword m_018;                // +0x18
-    dword m_01C;                // +0x1C
-    dword m_020;                // +0x20
-    dword m_024;                // +0x24
-    dword m_028;                // +0x28
-    dword m_02C;                // +0x2C
-    dword m_030;                // +0x30
-    dword m_034;                // +0x34
+    dword m_018; // +0x18
+    dword m_01C; // +0x1C
+    dword m_020; // +0x20
+    dword m_024; // +0x24
+    dword m_028; // +0x28
+    dword m_02C; // +0x2C
+    dword m_030; // +0x30
+    dword m_034; // +0x34
     union
     {
-        dword m_redraw;         // +0x38
+        dword m_redraw; // +0x38
         dword m_038;
     };
     union
     {
-        dword m_refresh;        // +0x3C
+        dword m_refresh; // +0x3C
         dword m_03C;
     };
     union
@@ -108,7 +99,7 @@ public:
     };
     union
     {
-        RECT m_screenRect;      // +0x44 .. +0x53
+        RECT m_screenRect; // +0x44 .. +0x53
         struct
         {
             LONG m_044;
@@ -124,15 +115,15 @@ public:
 
 struct MENU_UI_SLOT
 {
-    char m_text[0x80];          // +0x000
-    char m_text1[0x100];        // +0x080
-    int  m_x;                   // +0x180
-    int  m_y;                   // +0x184
-    int  m_188[2];              // +0x188
-    int  m_type;                // +0x190
-    dword m_surfaces[4];        // +0x194
-    byte pad_1A4[0x28];         // +0x1A4
-    void * m_widget;            // +0x1CC
+    char m_text[0x80];   // +0x000
+    char m_text1[0x100]; // +0x080
+    int m_x;             // +0x180
+    int m_y;             // +0x184
+    int m_188[2];        // +0x188
+    int m_type;          // +0x190
+    dword m_surfaces[4]; // +0x194
+    byte pad_1A4[0x28];  // +0x1A4
+    void * m_widget;     // +0x1CC
 };
 
 // Shared prefix of KeyControlsWindow and MainMenuWindow (10 button slots,
@@ -141,17 +132,13 @@ struct MENU_UI_SLOT
 class Menu2D;
 class MenuScreenBase : public MenuWindowBase
 {
-public:
-    virtual int MouseMove(int a2);                      // slot 5 0x100024a0
+  public:
+    virtual int MouseMove(int a2); // slot 5 0x100024a0
 
     MENU_UI_SLOT m_buttonSlots[10]; // +0x0060 .. +0x127F
     MENU_UI_SLOT m_titles[64];      // +0x1280 .. +0x867F
     Menu2D * m_2d;                  // +0x8680
 };
-
-
-
-
 
 class MenuPath;
 class MenuIdf;
@@ -184,11 +171,11 @@ struct MenuUiManager
     void BringToFront(int index);
     int Dispatch(int event, int a3, int a4);
 
-    MenuControl * widgets[16];  // +0x00
-    dword field_40;             // +0x40
-    int   count;                // +0x44
-    int   active;               // +0x48
-    int   pressed;              // +0x4C
+    MenuControl * widgets[16]; // +0x00
+    dword field_40;            // +0x40
+    int count;                 // +0x44
+    int active;                // +0x48
+    int pressed;               // +0x4C
 };
 
 // ---------------------------------------------------------------------------

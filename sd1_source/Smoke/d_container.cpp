@@ -3,8 +3,7 @@
 #include <math.h>
 #include "smoke.h"
 
-static const char s_processMessageName[] =
-    "CSmokeContainer::ProcessMessage(LPBYTE data)";
+static const char s_processMessageName[] = "CSmokeContainer::ProcessMessage(LPBYTE data)";
 
 LOG * g_log = 0;
 
@@ -59,8 +58,7 @@ dword CSmokeContainer::ProcessMessage(MESSAGE * message)
                     if (!m_smoke[i].m_active)
                     {
                         CSmoke * smoke = &m_smoke[i];
-                        smoke->Init(x, y, z, (int)duration, m_matrix,
-                                    flags, flags >> 16, a, b);
+                        smoke->Init(x, y, z, (int)duration, m_matrix, flags, flags >> 16, a, b);
                         return 1;
                     }
                 }

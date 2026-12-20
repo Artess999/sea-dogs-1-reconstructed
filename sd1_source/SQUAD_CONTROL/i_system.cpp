@@ -44,7 +44,6 @@ int SQC_SHIP_OBJECT::FindNameA(const char * name)
     return -1;
 }
 
-
 int SQC_SHIP_OBJECT::FindNameB(const char * name)
 {
     if (m_namesB)
@@ -60,4 +59,3 @@ int SQC_SHIP_OBJECT::FindNameB(const char * name)
     }
     return -1;
 }
-

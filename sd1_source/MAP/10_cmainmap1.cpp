@@ -38,12 +38,17 @@ CMainMap::CMainMap()
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aCmainmapCmainm); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aCmainmapCmainm);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aCmainmapCmainm);
+        if (g_log)
+            g_log->v01(aCmainmapCmainm);
         throw;
     }
 }
@@ -62,12 +67,17 @@ CMainMap::~CMainMap()
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aCmainmapCmainm_0); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aCmainmapCmainm_0);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aCmainmapCmainm_0);
+        if (g_log)
+            g_log->v01(aCmainmapCmainm_0);
         throw;
     }
 }
@@ -136,12 +146,17 @@ void CMainMap::SaveAllFiles()
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aVoidCmainmapSa); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aVoidCmainmapSa);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aVoidCmainmapSa);
+        if (g_log)
+            g_log->v01(aVoidCmainmapSa);
         throw;
     }
 }
@@ -169,12 +184,17 @@ void CMainMap::LoadFlags()
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aVoidCmainmapLo); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aVoidCmainmapLo);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aVoidCmainmapLo);
+        if (g_log)
+            g_log->v01(aVoidCmainmapLo);
         throw;
     }
 }
@@ -198,8 +218,7 @@ void CMainMap::UpdateIslandsLayer()
                 {
                     if (c < 0 || c >= 20 || r < 0 || r >= 15)
                         continue;
-                    int pattern = (m_islands[i].nation < 0) ? 0 :
-                        m_patternIsland[r - row + halfH][c - col + halfW];
+                    int pattern = (m_islands[i].nation < 0) ? 0 : m_patternIsland[r - row + halfH][c - col + halfW];
                     if (pattern != 0)
                         m_layer[r + c * 15] = pattern;
                 }
@@ -208,12 +227,17 @@ void CMainMap::UpdateIslandsLayer()
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aVoidCmainmapUp); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aVoidCmainmapUp);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aVoidCmainmapUp);
+        if (g_log)
+            g_log->v01(aVoidCmainmapUp);
         throw;
     }
 }
@@ -280,10 +304,8 @@ void CMainMap::LoadPatterns()
             path->GetKey(aMappatterns, key, buffer);
             if (strlen(buffer))
             {
-                sscanf(buffer, aDDDDDD,
-                       &m_patternInfo[i].x, &m_patternInfo[i].y,
-                       &m_patternInfo[i].dx, &m_patternInfo[i].dy,
-                       &m_patternInfo[i].a, &m_patternInfo[i].b);
+                sscanf(buffer, aDDDDDD, &m_patternInfo[i].x, &m_patternInfo[i].y, &m_patternInfo[i].dx,
+                       &m_patternInfo[i].dy, &m_patternInfo[i].a, &m_patternInfo[i].b);
                 if (i > 20)
                     ++m_patternCount2;
             }
@@ -292,12 +314,17 @@ void CMainMap::LoadPatterns()
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aVoidCmainmapLo_0); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aVoidCmainmapLo_0);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aVoidCmainmapLo_0);
+        if (g_log)
+            g_log->v01(aVoidCmainmapLo_0);
         throw;
     }
 }
@@ -344,12 +371,17 @@ void CMainMap::LoadMessages()
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aVoidCmainmapLo_1); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aVoidCmainmapLo_1);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aVoidCmainmapLo_1);
+        if (g_log)
+            g_log->v01(aVoidCmainmapLo_1);
         throw;
     }
 }
@@ -368,12 +400,17 @@ void CMainMap::LoadSprites()
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aVoidCmainmapLo_2); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aVoidCmainmapLo_2);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aVoidCmainmapLo_2);
+        if (g_log)
+            g_log->v01(aVoidCmainmapLo_2);
         throw;
     }
 }
@@ -407,8 +444,7 @@ void CMainMap::LoadIslands()
                 }
                 int extra1 = 0;
                 int extra2 = 0;
-                sscanf(m_idf.FindField(index, aMapCell), aDDD,
-                       &island->mapCell, &extra1, &extra2);
+                sscanf(m_idf.FindField(index, aMapCell), aDDD, &island->mapCell, &extra1, &extra2);
                 const char * cls = m_idf.FindField(index, aClass);
                 if (cls)
                     strcpy(island->className, cls);
@@ -454,12 +490,17 @@ void CMainMap::LoadIslands()
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aVoidCmainmapLo_3); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aVoidCmainmapLo_3);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aVoidCmainmapLo_3);
+        if (g_log)
+            g_log->v01(aVoidCmainmapLo_3);
         throw;
     }
 }
@@ -487,12 +528,17 @@ void CMainMap::LoadAnchors()
     }
     catch (int e)
     {
-        if (g_log) { g_log->v01(&e); g_log->v01(aVoidCmainmapLo_4); }
+        if (g_log)
+        {
+            g_log->v01(&e);
+            g_log->v01(aVoidCmainmapLo_4);
+        }
         throw;
     }
     catch (...)
     {
-        if (g_log) g_log->v01(aVoidCmainmapLo_4);
+        if (g_log)
+            g_log->v01(aVoidCmainmapLo_4);
         throw;
     }
 }

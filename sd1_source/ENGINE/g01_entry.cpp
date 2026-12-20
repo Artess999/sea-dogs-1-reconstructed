@@ -9,8 +9,7 @@ static ENGINE_SERVER * EngineServer()
 // ---------------------------------------------------------------------------
 // WinMain 0x417b20.
 // ---------------------------------------------------------------------------
-int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE,
-                   LPSTR, int)
+int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR, int)
 {
 
     WNDCLASSEXA wc;
@@ -30,8 +29,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE,
     g_hInstance = hInstance;
     RegisterClassExA(&wc);
 
-    HWND hWnd = CreateWindowExA(0, WindowName, WindowName, 0x80000000,
-                                0, 0, 800, 600, NULL, NULL, hInstance, NULL);
+    HWND hWnd = CreateWindowExA(0, WindowName, WindowName, 0x80000000, 0, 0, 800, 600, NULL, NULL, hInstance, NULL);
     g_hWnd = hWnd;
     ShowWindow(hWnd, 1);
     UpdateWindow(hWnd);
@@ -58,8 +56,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE,
 // ---------------------------------------------------------------------------
 // Engine window procedure 0x417c80.
 // ---------------------------------------------------------------------------
-LRESULT CALLBACK EngineWndProc(HWND hWnd, UINT Msg, WPARAM wParam,
-                               LPARAM lParam)
+LRESULT CALLBACK EngineWndProc(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam)
 {
     RECT Rect;
 
@@ -126,12 +123,10 @@ LRESULT CALLBACK EngineWndProc(HWND hWnd, UINT Msg, WPARAM wParam,
     else if (Msg == WM_MBUTTONUP)
         EngineServer()->PushEvent(WM_KEYUP, 4, lParam);
 
-    if (Msg == WM_KEYDOWN || Msg == WM_KEYUP || Msg == WM_CHAR ||
-        Msg == WM_MOUSEMOVE || Msg == WM_LBUTTONDOWN || Msg == WM_LBUTTONUP ||
-        Msg == WM_LBUTTONDBLCLK || Msg == WM_RBUTTONDOWN ||
-        Msg == WM_RBUTTONUP || Msg == WM_RBUTTONDBLCLK ||
-        Msg == WM_MBUTTONDOWN || Msg == WM_MBUTTONUP ||
-        Msg == WM_MBUTTONDBLCLK || Msg == 0x20A || Msg == 0x3B9)
+    if (Msg == WM_KEYDOWN || Msg == WM_KEYUP || Msg == WM_CHAR || Msg == WM_MOUSEMOVE || Msg == WM_LBUTTONDOWN ||
+        Msg == WM_LBUTTONUP || Msg == WM_LBUTTONDBLCLK || Msg == WM_RBUTTONDOWN || Msg == WM_RBUTTONUP ||
+        Msg == WM_RBUTTONDBLCLK || Msg == WM_MBUTTONDOWN || Msg == WM_MBUTTONUP || Msg == WM_MBUTTONDBLCLK ||
+        Msg == 0x20A || Msg == 0x3B9)
     {
         EngineServer()->PushEvent(Msg, wParam, lParam);
     }
@@ -154,9 +149,7 @@ MCIERROR ENGINE_MCI_VIDEO::Play(const char * fileName)
 
     m_open.lpstrDeviceType = aAvivideo;
     m_open.lpstrElementName = fileName;
-    MCIERROR err = mciSendCommandA(0, MCI_OPEN,
-                                   MCI_OPEN_TYPE | MCI_OPEN_ELEMENT,
-                                   (DWORD_PTR)&m_open);
+    MCIERROR err = mciSendCommandA(0, MCI_OPEN, MCI_OPEN_TYPE | MCI_OPEN_ELEMENT, (DWORD_PTR)&m_open);
     mciGetErrorStringA(err, m_errorText, 0x100);
 
     m_device = m_open.wDeviceID;
@@ -165,20 +158,15 @@ MCIERROR ENGINE_MCI_VIDEO::Play(const char * fileName)
     mciSendCommandA(m_device, MCI_BREAK, MCI_WAIT, (DWORD_PTR)&m_break);
 
     m_window.hWnd = m_hwnd;
-    err = mciSendCommandA(m_device, MCI_WINDOW, MCI_ANIM_WINDOW_HWND,
-                          (DWORD_PTR)&m_window);
+    err = mciSendCommandA(m_device, MCI_WINDOW, MCI_ANIM_WINDOW_HWND, (DWORD_PTR)&m_window);
     mciGetErrorStringA(err, m_errorText, 0x100);
 
     GetWindowRect(m_hwnd, &m_rect.rc);
-    err = mciSendCommandA(m_device, MCI_PUT,
-                          MCI_ANIM_RECT | MCI_ANIM_PUT_DESTINATION |
-                          MCI_WAIT,
-                          (DWORD_PTR)&m_rect);
+    err = mciSendCommandA(m_device, MCI_PUT, MCI_ANIM_RECT | MCI_ANIM_PUT_DESTINATION | MCI_WAIT, (DWORD_PTR)&m_rect);
     mciGetErrorStringA(err, m_errorText, 0x100);
 
     m_play.dwCallback = (DWORD_PTR)m_hwnd;
-    err = mciSendCommandA(m_device, MCI_PLAY, MCI_NOTIFY,
-                          (DWORD_PTR)&m_play);
+    err = mciSendCommandA(m_device, MCI_PLAY, MCI_NOTIFY, (DWORD_PTR)&m_play);
     mciGetErrorStringA(err, m_errorText, 0x100);
     return err;
 }
@@ -186,8 +174,7 @@ MCIERROR ENGINE_MCI_VIDEO::Play(const char * fileName)
 MCIERROR ENGINE_MCI_VIDEO::Stop()
 {
     mciSendCommandA(m_device, MCI_STOP, 0, 0);
-    MCIERROR err = mciSendCommandA(m_device, MCI_CLOSE, MCI_WAIT,
-                                   (DWORD_PTR)&m_closeParms);
+    MCIERROR err = mciSendCommandA(m_device, MCI_CLOSE, MCI_WAIT, (DWORD_PTR)&m_closeParms);
     m_device = 0;
     return err;
 }

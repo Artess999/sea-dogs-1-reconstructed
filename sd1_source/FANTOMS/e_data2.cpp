@@ -72,8 +72,7 @@ int FantomsData::CheckSkills()
         GAME_SKILL_RECORD * skill = &m_skills[i];
         SetString(skill->name, name);
         sscanf(Field(i, "filename"), "%s", skill->filename);
-        sscanf(Field(i, "upgrade_per_point"), "%d",
-               &skill->upgradePerPoint);
+        sscanf(Field(i, "upgrade_per_point"), "%d", &skill->upgradePerPoint);
         sscanf(Field(i, "min_value"), "%d", &skill->minValue);
         sscanf(Field(i, "max_value"), "%d", &skill->maxValue);
         sscanf(Field(i, "text"), "%s", skill->text);
@@ -105,8 +104,7 @@ int FantomsData::CheckIslands()
         SetString(island->name, name);
         SetString(island->className, Field(i, "class"));
         sscanf(Field(i, "map_cell"), "%d", &island->mapCell);
-        sscanf(Field(i, "type"), "%d,%d,%d",
-               &island->type[0], &island->type[1], &island->type[2]);
+        sscanf(Field(i, "type"), "%d,%d,%d", &island->type[0], &island->type[1], &island->type[2]);
         SetString(island->tradeName, Field(i, "trade_name"));
         SetString(island->town, Field(i, "town"));
         sscanf(Field(i, "nation"), "%d", &island->nation);

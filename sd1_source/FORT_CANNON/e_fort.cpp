@@ -38,8 +38,7 @@ int FORT_CANNON_DATA::AddValue(int amount)
         {
             remaining -= threshold;
             threshold = (int)((float)threshold * 1.92f);
-        }
-        while (remaining > 0 && ++level);
+        } while (remaining > 0 && ++level);
 
         int gained = level - cur->m_1CC;
         if (level > cur->m_1CC)

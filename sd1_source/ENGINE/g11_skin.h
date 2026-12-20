@@ -12,45 +12,45 @@
 // A vertex in the geometry file cache.  The file stores 40 bytes per vertex.
 struct ENGINE_MESH_VERTEX
 {
-    float x;            // +0x00
-    float y;            // +0x04
-    float z;            // +0x08
-    float texU;         // +0x0C
-    float texV;         // +0x10
-    dword diffuse;      // +0x14
-    dword specular;     // +0x18
-    dword unk_1C;       // +0x1C
-    dword unk_20;       // +0x20
-    dword unk_24;       // +0x24
+    float x;        // +0x00
+    float y;        // +0x04
+    float z;        // +0x08
+    float texU;     // +0x0C
+    float texV;     // +0x10
+    dword diffuse;  // +0x14
+    dword specular; // +0x18
+    dword unk_1C;   // +0x1C
+    dword unk_20;   // +0x20
+    dword unk_24;   // +0x24
 };
 
 // One material/texture submesh descriptor (20 bytes).
 struct ENGINE_SUBMESH
 {
-    int   textureIndex; // +0x00
-    float scale;        // +0x04 (used as the shading scale of submesh 1)
-    dword arg2;         // +0x08
-    dword arg3;         // +0x0C
-    dword arg1;         // +0x10
+    int textureIndex; // +0x00
+    float scale;      // +0x04 (used as the shading scale of submesh 1)
+    dword arg2;       // +0x08
+    dword arg3;       // +0x0C
+    dword arg1;       // +0x10
 };
 
 // Geometry record header.  The cached vertex array immediately follows it at
 // +0x94; the 16-bit triangle index array follows the vertices.
 struct ENGINE_GEOMETRY_HEADER
 {
-    int    enabled;       // +0x00
-    int    unk_04;        // +0x04
-    int    vertexCount;   // +0x08
-    int    triangleCount; // +0x0C
-    float  radius;        // +0x10
-    float  centerX;       // +0x14
-    float  centerY;       // +0x18
-    float  centerZ;       // +0x1C
-    dword  flags;         // +0x20
-    byte   unk_24[0x28];  // +0x24 .. +0x4B
-    int    submeshCount;  // +0x4C
-    ENGINE_SUBMESH *submeshes; // +0x50
-    float  transform[4][4];    // +0x54 .. +0x93
+    int enabled;                // +0x00
+    int unk_04;                 // +0x04
+    int vertexCount;            // +0x08
+    int triangleCount;          // +0x0C
+    float radius;               // +0x10
+    float centerX;              // +0x14
+    float centerY;              // +0x18
+    float centerZ;              // +0x1C
+    dword flags;                // +0x20
+    byte unk_24[0x28];          // +0x24 .. +0x4B
+    int submeshCount;           // +0x4C
+    ENGINE_SUBMESH * submeshes; // +0x50
+    float transform[4][4];      // +0x54 .. +0x93
 };
 
 struct ENGINE_GEOMETRY_DATA
@@ -62,33 +62,33 @@ struct ENGINE_GEOMETRY_DATA
 // Transformed vertex used by the triangle clipper (48 bytes, 0x591F58).
 struct ENGINE_TRANSFORMED_VERTEX
 {
-    float clipX;        // +0x00
-    float clipY;        // +0x04
-    float clipZ;        // +0x08
-    byte  clipFlags[4]; // +0x0C .. +0x0F
-    float screenX;      // +0x10
-    float screenY;      // +0x14
-    float fog;          // +0x18
-    float invZ;         // +0x1C
-    dword diffuse;      // +0x20
-    dword color;        // +0x24
-    float texU;         // +0x28
-    float texV;         // +0x2C
+    float clipX;       // +0x00
+    float clipY;       // +0x04
+    float clipZ;       // +0x08
+    byte clipFlags[4]; // +0x0C .. +0x0F
+    float screenX;     // +0x10
+    float screenY;     // +0x14
+    float fog;         // +0x18
+    float invZ;        // +0x1C
+    dword diffuse;     // +0x20
+    dword color;       // +0x24
+    float texU;        // +0x28
+    float texV;        // +0x2C
 };
 
 // Rendered D3D vertex sent in the 0x2C4 format (40 bytes).
 struct ENGINE_SCREEN_VERTEX
 {
-    float screenX;      // +0x00
-    float screenY;      // +0x04
-    float fog;          // +0x08
-    float invZ;         // +0x0C
-    dword diffuse;      // +0x10
-    dword specular;     // +0x14
-    float tex0u;        // +0x18
-    float tex0v;        // +0x1C
-    float tex1u;        // +0x20
-    float tex1v;        // +0x24
+    float screenX;  // +0x00
+    float screenY;  // +0x04
+    float fog;      // +0x08
+    float invZ;     // +0x0C
+    dword diffuse;  // +0x10
+    dword specular; // +0x14
+    float tex0u;    // +0x18
+    float tex0v;    // +0x1C
+    float tex1u;    // +0x20
+    float tex1v;    // +0x24
 };
 
 // The four packed clip-plane outside counts at 0x711F6C.
@@ -104,7 +104,7 @@ struct ENGINE_CLIP_COUNTS
 // called by the geometry paths are named; unknown slots preserve the layout.
 class ENGINE_RENDER_DEVICE
 {
-public:
+  public:
     virtual void __stdcall Unk00() = 0;
     virtual void __stdcall Unk01() = 0;
     virtual void __stdcall Unk02() = 0;
@@ -133,11 +133,10 @@ public:
     virtual void __stdcall Unk25() = 0;
     virtual void __stdcall Unk26() = 0;
     virtual void __stdcall Unk27() = 0;
-    virtual void __stdcall DrawPrimitive(dword primitiveType, dword fvf,
-        void * vertices, dword vertexCount, dword flags) = 0; // +0x70
-    virtual void __stdcall DrawIndexedPrimitive(dword primitiveType, dword fvf,
-        void * vertices, dword vertexCount, const word * indices,
-        dword indexCount, dword flags) = 0; // +0x74
+    virtual void __stdcall DrawPrimitive(dword primitiveType, dword fvf, void * vertices, dword vertexCount,
+                                         dword flags) = 0; // +0x70
+    virtual void __stdcall DrawIndexedPrimitive(dword primitiveType, dword fvf, void * vertices, dword vertexCount,
+                                                const word * indices, dword indexCount, dword flags) = 0; // +0x74
     virtual void __stdcall Unk30() = 0;
     virtual void __stdcall Unk31() = 0;
     virtual void __stdcall Unk32() = 0;
@@ -149,7 +148,7 @@ public:
     virtual void __stdcall Unk38() = 0;
     virtual void __stdcall Unk39() = 0;
     virtual void __stdcall SetTextureStageState(dword stage, dword state,
-        dword value) = 0; // +0xA0
+                                                dword value) = 0; // +0xA0
 };
 
 // The engine object (global lpContext).  Fields above 0x9C1D8 are the render
@@ -161,25 +160,25 @@ extern ENGINE_SCREEN_VERTEX g_clippedVertexBuffer[256];    // 0x44D740
 extern dword g_geometryCullFlag;                           // 0x44D720
 
 // Core globals shared with the other renderer groups (declared extern here).
-extern byte *g_alphaRamp;                  // 0x44D710
-extern float dword_4373F4;                 // 0x4373F4 (G04 owner)
-extern float g_invZScale;                  // 0x4373F8
-extern float flt_437404;                   // 0x437404
-extern float g_clipScaleB;                 // 0x711F70
-extern float g_activeDepthAlphaScale;      // 0x44D724
+extern byte * g_alphaRamp;            // 0x44D710
+extern float dword_4373F4;            // 0x4373F4 (G04 owner)
+extern float g_invZScale;             // 0x4373F8
+extern float flt_437404;              // 0x437404
+extern float g_clipScaleB;            // 0x711F70
+extern float g_activeDepthAlphaScale; // 0x44D724
 
-extern float g_clipM00;                    // 0x44D738
-extern float g_clipM01;                    // 0x44D734
-extern float g_clipM02;                    // 0x44D73C
-extern float g_clipTx;                     // 0x44D72C
-extern float g_clipM10;                    // 0x44FF44
-extern float g_clipM11;                    // 0x44FF40
-extern float g_clipM12;                    // 0x44FF48
-extern float g_clipTy;                     // 0x44D730
-extern float g_clipM20;                    // 0x44FF50
-extern float g_clipM21;                    // 0x44FF4C
-extern float g_clipM22;                    // 0x44FF54
-extern float g_clipTz;                     // 0x44D728
+extern float g_clipM00; // 0x44D738
+extern float g_clipM01; // 0x44D734
+extern float g_clipM02; // 0x44D73C
+extern float g_clipTx;  // 0x44D72C
+extern float g_clipM10; // 0x44FF44
+extern float g_clipM11; // 0x44FF40
+extern float g_clipM12; // 0x44FF48
+extern float g_clipTy;  // 0x44D730
+extern float g_clipM20; // 0x44FF50
+extern float g_clipM21; // 0x44FF4C
+extern float g_clipM22; // 0x44FF54
+extern float g_clipTz;  // 0x44D728
 
 extern ENGINE_TRANSFORMED_VERTEX g_transformedVertices[32768]; // 0x591F58
 extern ENGINE_CLIP_COUNTS g_clipCounts;                        // 0x711F6C

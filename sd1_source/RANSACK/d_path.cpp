@@ -109,20 +109,17 @@ const char * RansackPath::ResolveTemplate(char * source)
                     if (*segment == delim)
                         break;
                     *dst++ = *segment++;
-                }
-                while (remaining--);
+                } while (remaining--);
             }
             *dst = 0;
             if (remaining > 0)
                 ++segment;
             returned[0] = 0;
-            GetPrivateProfileStringA(AppName, keyName, Default, returned,
-                                     0x400, m_interface);
+            GetPrivateProfileStringA(AppName, keyName, Default, returned, 0x400, m_interface);
             strcat(destination, returned);
             p = RansackFindToken(segment, asc_10019B48);
             result = p;
-        }
-        while (p);
+        } while (p);
         if (segment)
             strcat(destination, segment);
         result = (const char *)(strlen(destination) + 1);
@@ -173,8 +170,7 @@ const char * RansackPath::ResolveApp(const char * app, char * source)
                         if (*keyPos == delim)
                             break;
                         *dst++ = *keyPos++;
-                    }
-                    while (remaining--);
+                    } while (remaining--);
                 }
                 *dst = 0;
                 if (remaining > 0)
@@ -185,8 +181,7 @@ const char * RansackPath::ResolveApp(const char * app, char * source)
             {
                 next = 0;
             }
-            GetPrivateProfileStringA(app, keyName, byte_1001C0B8,
-                                     returned, 0x400, m_dir);
+            GetPrivateProfileStringA(app, keyName, byte_1001C0B8, returned, 0x400, m_dir);
             ResolveTemplate(returned);
             ResolveApp(app, returned);
             expanded[0] = 0;
@@ -208,8 +203,7 @@ const char * RansackPath::ResolveApp(const char * app, char * source)
                     }
                     expanded[out] = 0;
                     ++in;
-                }
-                while (in <= strlen(returned));
+                } while (in <= strlen(returned));
             }
             strcpy(returned, expanded);
             strcat(destination, returned);
@@ -227,8 +221,7 @@ const char * RansackPath::ResolveApp(const char * app, char * source)
 }
 
 // 0x1000C020
-const char * RansackPath::ReadKey(const char * app, const char * key,
-                                  char * out)
+const char * RansackPath::ReadKey(const char * app, const char * key, char * out)
 {
     char expanded[1024];
     GetPrivateProfileStringA(app, key, byte_1001C0B8, out, 0x400, m_dir);
@@ -255,8 +248,7 @@ const char * RansackPath::ReadKey(const char * app, const char * key,
                 }
                 expanded[outCount] = 0;
                 ++in;
-            }
-            while (in < strlen(out) + 1);
+            } while (in < strlen(out) + 1);
         }
         result = (const char *)(strlen(expanded) + 1);
         memcpy(out, expanded, (size_t)result);
@@ -292,8 +284,7 @@ char * RansackPath::GetKey(const char * app, const char * key)
                 }
                 expanded[out] = 0;
                 ++in;
-            }
-            while (in < strlen(m_value) + 1);
+            } while (in < strlen(m_value) + 1);
         }
         strcpy(m_value, expanded);
     }
@@ -301,8 +292,7 @@ char * RansackPath::GetKey(const char * app, const char * key)
 }
 
 // 0x1000C250
-const char * RansackPath::GetKeyInto(const char * app, const char * key,
-                                     char * source)
+const char * RansackPath::GetKeyInto(const char * app, const char * key, char * source)
 {
     char expanded[1024];
     GetPrivateProfileStringA(app, key, byte_1001C0BC, m_value, 0x1000, m_dir);
@@ -329,8 +319,7 @@ const char * RansackPath::GetKeyInto(const char * app, const char * key,
                 }
                 expanded[outCount] = 0;
                 ++in;
-            }
-            while (in < strlen(m_value) + 1);
+            } while (in < strlen(m_value) + 1);
         }
         strcpy(m_value, expanded);
     }
@@ -351,15 +340,13 @@ const char * RansackPath::GetKeyInto(const char * app, const char * key,
             source[out++] = c;
             ++i;
         }
-    }
-    while (i < strlen(m_value));
+    } while (i < strlen(m_value));
     source[out] = 0;
     return ResolveTemplate(source);
 }
 
 // 0x1000C3B0
-void RansackPath::GetRectKey(const char * app, const char * key, int * out,
-                             float scaleX, float scaleY)
+void RansackPath::GetRectKey(const char * app, const char * key, int * out, float scaleX, float scaleY)
 {
     char expanded[1024];
     GetPrivateProfileStringA(app, key, byte_1001C0BC, m_value, 0x1000, m_dir);
@@ -386,8 +373,7 @@ void RansackPath::GetRectKey(const char * app, const char * key, int * out,
                 }
                 expanded[outCount] = 0;
                 ++in;
-            }
-            while (in < strlen(m_value) + 1);
+            } while (in < strlen(m_value) + 1);
         }
         strcpy(m_value, expanded);
     }
@@ -403,8 +389,7 @@ void RansackPath::GetRectKey(const char * app, const char * key, int * out,
 }
 
 // 0x1000C550
-void RansackPath::GetIntList(const char * app, const char * key, int * out,
-                             int count)
+void RansackPath::GetIntList(const char * app, const char * key, int * out, int count)
 {
     char expanded[1024];
     GetPrivateProfileStringA(app, key, byte_1001C0BC, m_value, 0x1000, m_dir);
@@ -431,8 +416,7 @@ void RansackPath::GetIntList(const char * app, const char * key, int * out,
                 }
                 expanded[outCount] = 0;
                 ++in;
-            }
-            while (in < strlen(m_value) + 1);
+            } while (in < strlen(m_value) + 1);
         }
         strcpy(m_value, expanded);
     }

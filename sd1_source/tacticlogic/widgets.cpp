@@ -7,9 +7,7 @@ void __fastcall SetResultContext(VAPI * api, dword owner)
     g_resultOwner = owner;
 }
 
-int __fastcall CreateButtonControl(int id, const char * text,
-                                          float x, float y, float w,
-                                          float h, int param)
+int __fastcall CreateButtonControl(int id, const char * text, float x, float y, float w, float h, int param)
 {
     float rect[4];
     float sx;
@@ -30,21 +28,15 @@ int __fastcall CreateButtonControl(int id, const char * text,
         id = 512;
 
     int handle = (int)g_widgetApi->v35(g_wsButton, id, 0);
-    (VAPI_EVENT_OF(g_widgetApi))(g_widgetApi, 906, handle, -1,
-                                 g_ll_button, g_resultOwner, g_widgetApi);
-    (VAPI_EVENT_OF(g_widgetApi))(g_widgetApi, 901, handle, -1,
-                                 g_l_button, param);
-    (VAPI_EVENT_OF(g_widgetApi))(g_widgetApi, 903, handle, -1,
-                                 g_s_button, 16, rect);
+    (VAPI_EVENT_OF(g_widgetApi))(g_widgetApi, 906, handle, -1, g_ll_button, g_resultOwner, g_widgetApi);
+    (VAPI_EVENT_OF(g_widgetApi))(g_widgetApi, 901, handle, -1, g_l_button, param);
+    (VAPI_EVENT_OF(g_widgetApi))(g_widgetApi, 903, handle, -1, g_s_button, 16, rect);
     if (text)
-        (VAPI_EVENT_OF(g_widgetApi))(g_widgetApi, 907, handle, -1,
-                                     g_s_button2, strlen(text) + 1, text);
+        (VAPI_EVENT_OF(g_widgetApi))(g_widgetApi, 907, handle, -1, g_s_button2, strlen(text) + 1, text);
     return handle;
 }
 
-int __fastcall CreateEditControl(int id, const char * text,
-                                        float x, float y, float w,
-                                        float h, int param)
+int __fastcall CreateEditControl(int id, const char * text, float x, float y, float w, float h, int param)
 {
     float rect[4];
     float sx;
@@ -65,21 +57,15 @@ int __fastcall CreateEditControl(int id, const char * text,
         id = 512;
 
     int handle = (int)g_widgetApi->v35(g_wsEditstring, id, 0);
-    (VAPI_EVENT_OF(g_widgetApi))(g_widgetApi, 906, handle, -1,
-                                 g_ll_edit, g_resultOwner, g_widgetApi);
-    (VAPI_EVENT_OF(g_widgetApi))(g_widgetApi, 901, handle, -1,
-                                 g_l_edit, param);
-    (VAPI_EVENT_OF(g_widgetApi))(g_widgetApi, 903, handle, -1,
-                                 g_s_edit, 16, rect);
+    (VAPI_EVENT_OF(g_widgetApi))(g_widgetApi, 906, handle, -1, g_ll_edit, g_resultOwner, g_widgetApi);
+    (VAPI_EVENT_OF(g_widgetApi))(g_widgetApi, 901, handle, -1, g_l_edit, param);
+    (VAPI_EVENT_OF(g_widgetApi))(g_widgetApi, 903, handle, -1, g_s_edit, 16, rect);
     if (text)
-        (VAPI_EVENT_OF(g_widgetApi))(g_widgetApi, 907, handle, -1,
-                                     g_s_edit2, strlen(text) + 1, text);
+        (VAPI_EVENT_OF(g_widgetApi))(g_widgetApi, 907, handle, -1, g_s_edit2, strlen(text) + 1, text);
     return handle;
 }
 
-int __fastcall CreateBackgroundControl(int id, int style,
-                                              float x, float y, float w,
-                                              float h)
+int __fastcall CreateBackgroundControl(int id, int style, float x, float y, float w, float h)
 {
     float rect[4];
     float sx;
@@ -100,11 +86,8 @@ int __fastcall CreateBackgroundControl(int id, int style,
         id = 512;
 
     int handle = (int)g_widgetApi->v35(g_wsBackground, id, 0);
-    (VAPI_EVENT_OF(g_widgetApi))(g_widgetApi, 906, handle, -1,
-                                 g_ll_bg, g_resultOwner, g_widgetApi);
-    (VAPI_EVENT_OF(g_widgetApi))(g_widgetApi, 901, handle, -1,
-                                 g_l_bg, style);
-    (VAPI_EVENT_OF(g_widgetApi))(g_widgetApi, 903, handle, -1,
-                                 g_s_bg, 16, rect);
+    (VAPI_EVENT_OF(g_widgetApi))(g_widgetApi, 906, handle, -1, g_ll_bg, g_resultOwner, g_widgetApi);
+    (VAPI_EVENT_OF(g_widgetApi))(g_widgetApi, 901, handle, -1, g_l_bg, style);
+    (VAPI_EVENT_OF(g_widgetApi))(g_widgetApi, 903, handle, -1, g_s_bg, 16, rect);
     return handle;
 }

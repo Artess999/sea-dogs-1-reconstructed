@@ -10,8 +10,7 @@ dword KEY_TABLE::Find(dword a, dword b)
 {
     for (int i = 0; i < 96; ++i)
     {
-        if (m_entries[i].unk_00 == a &&
-            (m_entries[i].key == b || m_entries[i].desc == b))
+        if (m_entries[i].unk_00 == a && (m_entries[i].key == b || m_entries[i].desc == b))
             return (dword)i;
     }
     return (dword)-1;
@@ -47,8 +46,7 @@ CANNON_IDF::~CANNON_IDF()
 
 int CANNON_IDF::Open(const char * filename)
 {
-    HANDLE h = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, 0,
-                           OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
+    HANDLE h = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
     m_hFile = h;
     if (h == INVALID_HANDLE_VALUE)
         return 0;
@@ -157,8 +155,7 @@ int CANNON_IDF::FindRecord(const char * field, const char * value)
         LoadRecord((int)i);
         for (dword f = 0; f < m_fieldCount; ++f)
         {
-            if (!_strcmpi(field, m_fields[f].name) &&
-                !_strcmpi(m_fields[f].value, value))
+            if (!_strcmpi(field, m_fields[f].name) && !_strcmpi(m_fields[f].value, value))
             {
                 m_222B8 = i;
                 return (int)i;
@@ -200,16 +197,14 @@ CANNON_LIGHT::~CANNON_LIGHT()
         m_service->v39((dword)m_handle);
 }
 
-void CANNON_LIGHT::Launch(float x, float y, float z,
-                          float vx, float vy, float vz)
+void CANNON_LIGHT::Launch(float x, float y, float z, float vx, float vy, float vz)
 {
     if (m_handle == -1)
     {
         m_handle = m_service->v38();
         if (m_handle < 0)
             return;
-        RENDER_NODE *node =
-            (RENDER_NODE *)m_service->v40((dword)m_handle);
+        RENDER_NODE * node = (RENDER_NODE *)m_service->v40((dword)m_handle);
         node->kind = 2;
         m_velocity.x = vx * 0.001f;
         VEC3 color;
@@ -243,7 +238,7 @@ RENDER_NODE * CANNON_LIGHT::Update(dword delta)
         m_node = 0;
         return 0;
     }
-    RENDER_NODE *node = m_node;
+    RENDER_NODE * node = m_node;
     if (node)
     {
         VEC3 vel = m_velocity;
@@ -350,7 +345,7 @@ int CANNON_SHIP::GetSkill(int index)
     int value = m_skills[index];
     for (int i = 0; i < 6; ++i)
     {
-        CANNON_OFFICER_OBJ *officer = m_officers[i];
+        CANNON_OFFICER_OBJ * officer = m_officers[i];
         if (officer)
             value += officer->m_stats[index];
     }
@@ -401,8 +396,7 @@ dword CANNON_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword CANNON_BASE::Set6(float v0, float v1, float v2, float v3, float v4,
-                        float v5)
+dword CANNON_BASE::Set6(float v0, float v1, float v2, float v3, float v4, float v5)
 {
     m_value[0] = v0;
     m_value[1] = v1;

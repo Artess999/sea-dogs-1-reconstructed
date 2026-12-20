@@ -182,16 +182,11 @@ void MAN::CheckCollision()
     v64[1] = 0.3f;
     v64[2] = cos(m_model->angle - 0.78539819f) * 0.39499999955296516 + v51[2];
 
-    v60 = m_service2->v32(v51, v68, &m_22D5C, &m_22D5C,
-                                &m_22D5C, m_22D50, 1, v61);
-    v54 = m_service2->v32(v51, v62, &m_22D5C, &m_22D5C,
-                                &m_22D5C, m_22D50, 1, v61);
-    v58 = m_service2->v32(v65, v67, &m_22D5C, &m_22D5C,
-                                &m_22D5C, m_22D50, 1, v61);
-    v57 = m_service2->v32(v51, v63, &m_22D5C, &m_22D5C,
-                                &m_22D5C, m_22D50, 1, v61);
-    v53 = m_service2->v32(v51, v64, &m_22D5C, &m_22D5C,
-                                &m_22D5C, m_22D50, 1, v61);
+    v60 = m_service2->v32(v51, v68, &m_22D5C, &m_22D5C, &m_22D5C, m_22D50, 1, v61);
+    v54 = m_service2->v32(v51, v62, &m_22D5C, &m_22D5C, &m_22D5C, m_22D50, 1, v61);
+    v58 = m_service2->v32(v65, v67, &m_22D5C, &m_22D5C, &m_22D5C, m_22D50, 1, v61);
+    v57 = m_service2->v32(v51, v63, &m_22D5C, &m_22D5C, &m_22D5C, m_22D50, 1, v61);
+    v53 = m_service2->v32(v51, v64, &m_22D5C, &m_22D5C, &m_22D5C, m_22D50, 1, v61);
 
     m_2332C = 0;
 
@@ -342,11 +337,10 @@ dword MAN::Realize(dword delta)
                     m_22CA1 = 0;
                 m_22C7C = 0.0f;
                 if (state < 10)
-                    m_22C7C = (float)m_actions[m_ring[(int)m_currentIndex]].speed *
-                              0.00010000000474974513f * state;
+                    m_22C7C = (float)m_actions[m_ring[(int)m_currentIndex]].speed * 0.00010000000474974513f * state;
                 if (state > 0x41 && state < 0x4B)
-                    m_22C7C = (float)m_actions[m_ring[(int)m_currentIndex]].speed *
-                              0.00010000000474974513f * (75 - state);
+                    m_22C7C =
+                        (float)m_actions[m_ring[(int)m_currentIndex]].speed * 0.00010000000474974513f * (75 - state);
                 if (state >= 10 && state <= 30)
                     m_22C7C = (float)m_actions[m_ring[(int)m_currentIndex]].speed * 0.001f;
                 if (m_ring[(int)m_currentIndex] == 0)
@@ -570,8 +564,7 @@ dword MAN::Realize(dword delta)
                 }
 
                 if (m_22C7C * 100.0f > 2.0f)
-                    m_api->v46(0x153B, m_api->v42("cam_city", 0), 0, "ff",
-                               m_value[0], m_value[2]);
+                    m_api->v46(0x153B, m_api->v42("cam_city", 0), 0, "ff", m_value[0], m_value[2]);
 
                 dword action = m_actionId;
                 if (action < 0xF1 || action > 0x203)
@@ -634,26 +627,21 @@ dword MAN::Realize(dword delta)
                     m_service2->v23(m_22C70, (float)m_actionId);
 
                 dword curAction = m_actionId;
-                if ((curAction == 220 || curAction == 235 ||
-                     curAction == 250 || curAction == 265) &&
-                    m_ring[(int)m_currentIndex] ==
-                        m_ring[(int)m_currentIndex + 1] &&
-                    GetAsyncKeyState(16) != 0)
+                if ((curAction == 220 || curAction == 235 || curAction == 250 || curAction == 265) &&
+                    m_ring[(int)m_currentIndex] == m_ring[(int)m_currentIndex + 1] && GetAsyncKeyState(16) != 0)
                 {
                     m_service2->v23(m_22C70, (float)m_actionId);
                 }
                 else
                 {
                     dword actIdx = m_ring[(int)m_currentIndex];
-                    if (m_actions[actIdx].start_action <
-                        m_actions[actIdx].end_action)
+                    if (m_actions[actIdx].start_action < m_actions[actIdx].end_action)
                     {
                         dword a = m_actionId;
                         if (a == 334)
                         {
                             m_service2->v23(m_22C70, 334.0f);
-                            m_api->v46(0x1539, m_22C5C, 0, "lb", m_22C88,
-                                       (int)m_22C9D);
+                            m_api->v46(0x1539, m_22C5C, 0, "lb", m_22C88, (int)m_22C9D);
                         }
                         else
                         {
@@ -662,8 +650,7 @@ dword MAN::Realize(dword delta)
                         }
                     }
                     dword actIdx2 = m_ring[(int)m_currentIndex];
-                    if (m_actions[actIdx2].start_action >
-                        m_actions[actIdx2].end_action)
+                    if (m_actions[actIdx2].start_action > m_actions[actIdx2].end_action)
                     {
                         dword old = m_actionId;
                         m_actionId = old - 1;
@@ -678,8 +665,7 @@ dword MAN::Realize(dword delta)
 
                 float v62v = m_22EF4;
                 m_22EE0 = 0;
-                if (v62v > 0.6f && m_22EF4 <= 1.0f && m_22EF8 <= 1.0f &&
-                    m_22C7C > 0.0f)
+                if (v62v > 0.6f && m_22EF4 <= 1.0f && m_22EF8 <= 1.0f && m_22C7C > 0.0f)
                     m_22EE0 = 1;
 
                 MAN_ENTITY_OBJ * m = m_model;
@@ -702,49 +688,46 @@ dword MAN::Realize(dword delta)
 
 void MAN::LoadActions(const char * filename)
 {
-    char names[40][40] =
-    {
-        "stand_atack",
-        "stand_calm",
-        "start_walk",
-        "cyrcle_walk",
-        "finish_walk",
-        "stap_back_calm",
-        "turn_right_calm",
-        "turn_left_calm",
-        "to_atack_pos",
-        "to_stand_pos",
-        "stap_forward_atack",
-        "stap_back_atack",
-        "turn_right_atack",
-        "turn_left_atack",
-        "hit_1",
-        "hit_2",
-        "hit_3",
-        "hit_4",
-        "block_1",
-        "block_2",
-        "block_3",
-        "block_4",
-        "death_1",
-        "death_2",
-        "do_some1",
-        "do_some2",
-        "do_some3",
-        "hi_1",
-        "hi_2",
-        "talk_1",
-        "talk_2",
-        "talk_3",
-        "talk_4",
-        "left_rot",
-        "right_rot",
-        "open_door",
-        "start_run",
-        "circle_run",
-        "end_run",
-        "0"
-    };
+    char names[40][40] = { "stand_atack",
+                           "stand_calm",
+                           "start_walk",
+                           "cyrcle_walk",
+                           "finish_walk",
+                           "stap_back_calm",
+                           "turn_right_calm",
+                           "turn_left_calm",
+                           "to_atack_pos",
+                           "to_stand_pos",
+                           "stap_forward_atack",
+                           "stap_back_atack",
+                           "turn_right_atack",
+                           "turn_left_atack",
+                           "hit_1",
+                           "hit_2",
+                           "hit_3",
+                           "hit_4",
+                           "block_1",
+                           "block_2",
+                           "block_3",
+                           "block_4",
+                           "death_1",
+                           "death_2",
+                           "do_some1",
+                           "do_some2",
+                           "do_some3",
+                           "hi_1",
+                           "hi_2",
+                           "talk_1",
+                           "talk_2",
+                           "talk_3",
+                           "talk_4",
+                           "left_rot",
+                           "right_rot",
+                           "open_door",
+                           "start_run",
+                           "circle_run",
+                           "end_run",
+                           "0" };
 
     if (m_idf.Open(filename))
     {
@@ -765,14 +748,10 @@ void MAN::LoadActions(const char * filename)
                 ++index;
                 p += 40;
             }
-            sscanf(m_idf.FindField(record, "name"), "%s",
-                   m_actions[index].name);
-            sscanf(m_idf.FindField(record, "start_action"), "%d",
-                   &m_actions[index].start_action);
-            sscanf(m_idf.FindField(record, "end_action"), "%d",
-                   &m_actions[index].end_action);
-            sscanf(m_idf.FindField(record, "speed"), "%d",
-                   &m_actions[index].speed);
+            sscanf(m_idf.FindField(record, "name"), "%s", m_actions[index].name);
+            sscanf(m_idf.FindField(record, "start_action"), "%d", &m_actions[index].start_action);
+            sscanf(m_idf.FindField(record, "end_action"), "%d", &m_actions[index].end_action);
+            sscanf(m_idf.FindField(record, "speed"), "%d", &m_actions[index].speed);
         next_record:
             ++record;
         }

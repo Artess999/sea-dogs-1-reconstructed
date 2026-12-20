@@ -16,8 +16,7 @@ static char g_fort[] = "fort";
 static char g_fsll[] = "fsll";
 static char g_llFff[] = "ll_fff";
 static char g_fhit[] = "fhit";
-static char g_fortExecuteSys[] =
-    "FORT::Execute(SystemData[LOGIC_POINTER] == 0)";
+static char g_fortExecuteSys[] = "FORT::Execute(SystemData[LOGIC_POINTER] == 0)";
 static char g_ss[] = "ss";
 static char g_explosion[] = "explosion";
 char g_lLFffFf[] = "l_l_fff_ff";
@@ -52,8 +51,7 @@ dword FORT::Init(void * _API)
         m_40 = 8;
         m_164 = -1;
         m_168 = (long)m_api->v35(g_smoke, 0x21, 0);
-        FORT_HANDLE_OBJECT *obj =
-            (FORT_HANDLE_OBJECT *)m_api->v40((dword)m_168);
+        FORT_HANDLE_OBJECT * obj = (FORT_HANDLE_OBJECT *)m_api->v40((dword)m_168);
         if (obj)
             obj->m_owner = m_id;
 
@@ -94,8 +92,7 @@ dword FORT::ProcessMessage(MESSAGE * message)
         if (m_164 == -1)
         {
             m_164 = (long)m_api->v35(g_damage, m_28 + 1, 0);
-            FORT_HANDLE_OBJECT *obj =
-                (FORT_HANDLE_OBJECT *)m_api->v40((dword)m_164);
+            FORT_HANDLE_OBJECT * obj = (FORT_HANDLE_OBJECT *)m_api->v40((dword)m_164);
             if (obj)
             {
                 obj->m_owner = m_id;
@@ -133,7 +130,7 @@ dword FORT::ProcessMessage(MESSAGE * message)
             else
                 m_api->v45(0x3000, m_api->v42(g_fortCannon2, 0), 0, 0);
 
-            FORT_SYSTEMDATA *sys = m_50;
+            FORT_SYSTEMDATA * sys = m_50;
             strcpy(sys->name, g_fort);
             sys->d_7C0 = 0;
             sys->d_518 = 20000;
@@ -190,8 +187,7 @@ dword FORT::ProcessMessage(MESSAGE * message)
 
             if (m_164 != -1)
             {
-                m_api->v46(0x19, (dword)m_164, m_id, g_llFff, v39, v46,
-                           pos[0], pos[1], pos[2]);
+                m_api->v46(0x19, (dword)m_164, m_id, g_llFff, v39, v46, pos[0], pos[1], pos[2]);
             }
 
             m_service3->v01(g_fhit, pos, 0);

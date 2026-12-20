@@ -8,7 +8,6 @@
 
 // Sound API view: reference slot 1 plays a UI sound by name.
 
-
 static TWN_TRADE_SHIP_VIEW * TradeShip53C()
 {
     return reinterpret_cast<TWN_TRADE_SHIP_VIEW *>(dword_1001F53C);
@@ -47,8 +46,7 @@ static void TriggerTradeButton(TWN_BUTTON * button)
 
 static void ClearTradeButtonSurfaces(TWN_BUTTON * button)
 {
-    UI_BUTTON_STATE * state =
-        reinterpret_cast<UI_BUTTON_STATE *>(button);
+    UI_BUTTON_STATE * state = reinterpret_cast<UI_BUTTON_STATE *>(button);
     for (int i = 0; i < 4; ++i)
         state->surfaces[i] = static_cast<dword>(-1);
 }

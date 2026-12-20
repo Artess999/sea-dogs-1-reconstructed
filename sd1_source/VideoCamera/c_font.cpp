@@ -28,8 +28,7 @@ void VIDEO_HUD::InitFont(unsigned int width, unsigned int height)
     int cWidth = (int)(width * 0.02f);
     int cHeight = (int)(height * 0.05f);
 
-    m_font = CreateFontA(cHeight, cWidth, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 1,
-                         g_arial);
+    m_font = CreateFontA(cHeight, cWidth, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 1, g_arial);
     m_0C = 5;
     m_10 = 5;
     m_18 = 5;

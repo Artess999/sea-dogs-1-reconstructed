@@ -16,11 +16,11 @@
 #include <string.h>
 #include <ctype.h>
 
-int PLAYER_TextToNumber(char *text)
+int PLAYER_TextToNumber(char * text)
 {
     char scratch[64];
     double value = atof(text);
-    char *digits = _ecvt(value, 6, 0, 0);
+    char * digits = _ecvt(value, 6, 0, 0);
     strncpy(scratch, digits, 6);
     for (int i = 0; scratch[i]; i++)
         scratch[i] = tolower(scratch[i]);

@@ -30,8 +30,7 @@ TWN_IDF::~TWN_IDF()
 
 int TWN_IDF::Open(const char * filename)
 {
-    HANDLE h = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, 0,
-                           OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
+    HANDLE h = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
     m_hFile = h;
     if (h == INVALID_HANDLE_VALUE)
         return 0;
@@ -143,8 +142,7 @@ int TWN_IDF::FindRecord(const char * field, const char * value)
         LoadRecord((int)i);
         for (dword f = 0; f < m_fieldCount; ++f)
         {
-            if (!_strcmpi(field, m_fields[f].name) &&
-                !_strcmpi(m_fields[f].value, value))
+            if (!_strcmpi(field, m_fields[f].name) && !_strcmpi(m_fields[f].value, value))
             {
                 m_lastFindRecord = i;
                 return (int)i;

@@ -7,13 +7,7 @@ extern char g_particle2[];
 extern char g_particle3[];
 extern char g_particle4[];
 
-static char * s_particle_names[5] = {
-    g_particle0,
-    g_particle1,
-    g_particle2,
-    g_particle3,
-    g_particle4
-};
+static char * s_particle_names[5] = { g_particle0, g_particle1, g_particle2, g_particle3, g_particle4 };
 
 char g_particle0[] = "particle0.cff";
 char g_particle1[] = "particle1.cff";

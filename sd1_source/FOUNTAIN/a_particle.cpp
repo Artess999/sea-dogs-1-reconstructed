@@ -4,8 +4,7 @@
 
 // FOUNTAIN.dll: particle record methods (one translation unit).
 
-void FOUNTAIN_PARTICLE::Setup(float px, float py, int ptype,
-                              FOUNTAIN_COORD * coord)
+void FOUNTAIN_PARTICLE::Setup(float px, float py, int ptype, FOUNTAIN_COORD * coord)
 {
     if (coord)
     {
@@ -61,9 +60,7 @@ void FOUNTAIN_PARTICLE::Update(float delta, float camX, float camZ)
     int red = (int)(fade * r);
     int green = (int)(fade * g);
     int blue = (int)(fade * b);
-    color = ((dword)red << 16) |
-            ((dword)green << 8) |
-            (dword)blue;
+    color = ((dword)red << 16) | ((dword)green << 8) | (dword)blue;
 
     if (t >= 1.0f)
     {

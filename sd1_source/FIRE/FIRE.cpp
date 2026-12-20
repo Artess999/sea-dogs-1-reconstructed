@@ -207,22 +207,21 @@ dword FIRE::Realize(dword delta)
 
             if (slot < 50)
             {
-            m_particles[slot].pos.x = (float)(rand() - 0x3FFF) * 9.155552902484487e-07f + m_B4[0];
-            m_particles[slot].pos.y = (float)(rand() - 0x3FFF) * 9.155552902484487e-07f + m_B4[1];
-            m_particles[slot].pos.z = (float)(rand() - 0x3FFF) * 9.155552902484487e-07f + m_B4[2];
+                m_particles[slot].pos.x = (float)(rand() - 0x3FFF) * 9.155552902484487e-07f + m_B4[0];
+                m_particles[slot].pos.y = (float)(rand() - 0x3FFF) * 9.155552902484487e-07f + m_B4[1];
+                m_particles[slot].pos.z = (float)(rand() - 0x3FFF) * 9.155552902484487e-07f + m_B4[2];
 
-            float scale = 0.1f / (float)sqrt(m_dir.x * m_dir.x + m_dir.y * m_dir.y +
-                                             m_dir.z * m_dir.z);
+                float scale = 0.1f / (float)sqrt(m_dir.x * m_dir.x + m_dir.y * m_dir.y + m_dir.z * m_dir.z);
 
-            m_particles[slot].vel.x = scale * m_dir.x + (float)(rand() - 0x3FFF) * 9.155552902484487e-07f;
-            m_particles[slot].vel.y = scale * m_dir.y + (float)(rand() - 0x3FFF) * 9.155552902484487e-07f;
-            m_particles[slot].vel.z = scale * m_dir.z + (float)(rand() - 0x3FFF) * 9.155552902484487e-07f;
+                m_particles[slot].vel.x = scale * m_dir.x + (float)(rand() - 0x3FFF) * 9.155552902484487e-07f;
+                m_particles[slot].vel.y = scale * m_dir.y + (float)(rand() - 0x3FFF) * 9.155552902484487e-07f;
+                m_particles[slot].vel.z = scale * m_dir.z + (float)(rand() - 0x3FFF) * 9.155552902484487e-07f;
 
-            float spread = (float)((rand() - 0x3FFF) * 700) * -3.0517582e-05f;
-            long limit = 0x9C4 - (long)spread;
-            m_particles[slot].limit = (dword)limit;
-            m_particles[slot].counter = 0;
-            m_particles[slot].ratio = 0.0f;
+                float spread = (float)((rand() - 0x3FFF) * 700) * -3.0517582e-05f;
+                long limit = 0x9C4 - (long)spread;
+                m_particles[slot].limit = (dword)limit;
+                m_particles[slot].counter = 0;
+                m_particles[slot].ratio = 0.0f;
             }
         }
     }
