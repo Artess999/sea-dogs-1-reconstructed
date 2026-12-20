@@ -145,7 +145,7 @@ DIALOG_TERMINAL::~DIALOG_TERMINAL()
     m_api->ReleaseFontPage((dword)m_font);
     m_api->ReleaseFontPage((dword)m_fontShadow);
     if (m_popup > 0)
-        DT_EVENT_OF(m_api)(m_api, 0x13, m_popup, m_id, g_strFormatLong, 1);
+        VAPI_SEND_MESSAGE_OF(m_api)(m_api, 0x13, m_popup, m_id, g_strFormatLong, 1);
     m_api->SetupCursor(m_savedCursorMode, 0);
     m_api->SetWatcherLimit(-1);
     if (g_path)
@@ -462,7 +462,7 @@ dword DIALOG_TERMINAL::Init(void *api_)
     unk_69840 = 0;
     m_popup = m_api->FindEntityByName(g_wspopup, 0);
     if (m_popup > 0)
-        DT_EVENT_OF(m_api)(m_api, 0x13, m_popup, m_id, g_strFormatLong_2, 0);
+        VAPI_SEND_MESSAGE_OF(m_api)(m_api, 0x13, m_popup, m_id, g_strFormatLong_2, 0);
 
     m_slideDuration = 500;
     m_slideState = 1;
@@ -527,12 +527,11 @@ dword DIALOG_TERMINAL::ProcessMessage(LPBYTE pData)
         case 8:
             if (*length <= 0)
             {
-                DT_DISPATCH_TABLE *dispatchTable = ((DT_DISPATCH_OBJECT *)m_api)->table;
-                dword dispatchValue = dispatchTable->v66(m_id, g_strFormatLong_3, (dword)m_dialogId);
-                dispatchTable->cmd(m_api, 2010, dispatchValue);
-                DT_EVENT_OF(m_event)(m_event, 2010, 5, m_id, 0);
-                DT_EVENT_OF(m_api)(m_api, 32, 0, m_id, 0);
-                DT_EVENT_OF(m_event)(m_event, 32, 5, m_id, 0);
+                VAPI_SEND_COMMAND_OF(m_api)(m_api, 2010, m_api->GetSelectedEntityId(), m_id, g_strFormatLong_3,
+                                            (dword)m_dialogId);
+                VAPI_SEND_MESSAGE_OF(m_event)(m_event, 2010, 5, m_id, 0);
+                VAPI_SEND_MESSAGE_OF(m_api)(m_api, 32, 0, m_id, 0);
+                VAPI_SEND_MESSAGE_OF(m_event)(m_event, 32, 5, m_id, 0);
                 return (dword)-1;
             }
             m_text.LoadFile(payload);
@@ -541,12 +540,11 @@ dword DIALOG_TERMINAL::ProcessMessage(LPBYTE pData)
         case 2:
             if (*length <= 0)
             {
-                DT_DISPATCH_TABLE *dispatchTable = ((DT_DISPATCH_OBJECT *)m_api)->table;
-                dword dispatchValue = dispatchTable->v66(m_id, g_strFormatLong_4, (dword)m_dialogId);
-                dispatchTable->cmd(m_api, 2010, dispatchValue);
-                DT_EVENT_OF(m_event)(m_event, 2010, 5, m_id, 0);
-                DT_EVENT_OF(m_api)(m_api, 32, 0, m_id, 0);
-                DT_EVENT_OF(m_event)(m_event, 32, 5, m_id, 0);
+                VAPI_SEND_COMMAND_OF(m_api)(m_api, 2010, m_api->GetSelectedEntityId(), m_id, g_strFormatLong_4,
+                                            (dword)m_dialogId);
+                VAPI_SEND_MESSAGE_OF(m_event)(m_event, 2010, 5, m_id, 0);
+                VAPI_SEND_MESSAGE_OF(m_api)(m_api, 32, 0, m_id, 0);
+                VAPI_SEND_MESSAGE_OF(m_event)(m_event, 32, 5, m_id, 0);
             }
             else
             {
@@ -762,7 +760,7 @@ void DIALOG_TERMINAL::UpdateSlide(int delta)
             m_slide = (float)maxSlide;
             m_slideState = 0;
             notify = 1;
-            DT_CMD_OF(m_api)(m_api, 12, 0, m_id, 0);
+            VAPI_SEND_COMMAND_OF(m_api)(m_api, 12, 0, m_id, 0);
         }
     }
 
@@ -1136,20 +1134,19 @@ int DIALOG_TERMINAL::SelectLink(int, int linkIndex)
     if (linkActionText && *linkActionText)
     {
         strcpy(actionText, linkActionText);
-        DT_EVENT_OF(m_event)(m_event, 0x323, 5, m_id, g_strFormatS, strlen(actionText) + 1, actionText);
-        DT_EVENT_OF(m_event)(m_event, 0xBD0, 5, m_id, 0);
+        VAPI_SEND_MESSAGE_OF(m_event)(m_event, 0x323, 5, m_id, g_strFormatS, strlen(actionText) + 1, actionText);
+        VAPI_SEND_MESSAGE_OF(m_event)(m_event, 0xBD0, 5, m_id, 0);
     }
     if (!linkFound)
     {
+        VAPI_DISPATCH_OBJECT *dispatch = (VAPI_DISPATCH_OBJECT *)m_api;
         dword dialogId = m_dialogId;
-        DT_DISPATCH_TABLE *dispatchTable = ((DT_DISPATCH_OBJECT *)m_api)->table;
         m_slideState = -1;
         m_slideDuration = 500;
-        dword dispatchValue = dispatchTable->v66(m_id, g_strFormatLong_5, dialogId);
-        dispatchTable->cmd(m_api, 2010, dispatchValue);
-        DT_EVENT_OF(m_event)(m_event, 2010, 5, m_id, linkFound);
-        DT_EVENT_OF(m_api)(m_api, 32, linkFound, m_id, linkFound);
-        DT_EVENT_OF(m_event)(m_event, 32, 5, m_id, linkFound);
+        VAPI_SEND_COMMAND_OF(dispatch)(m_api, 2010, m_api->GetSelectedEntityId(), m_id, g_strFormatLong_5, dialogId);
+        VAPI_SEND_MESSAGE_OF(m_event)(m_event, 2010, 5, m_id, (char *)linkFound);
+        VAPI_SEND_MESSAGE_OF(m_api)(m_api, 32, linkFound, m_id, (char *)linkFound);
+        VAPI_SEND_MESSAGE_OF(m_event)(m_event, 32, 5, m_id, (char *)linkFound);
     }
     else
     {
