@@ -107,7 +107,7 @@ dword LCORE::Init(void *api)
         m_sequenceTimer = 0;
         for (int i = 0; i < 3; ++i)
         {
-            wsprintfA(NewFileName, aLoadingDTga, i);
+            wsprintfA(NewFileName, g_loadingFramePathFormat, i);
             g_loadingTextures[i] = m_renderer->LoadSprite(NewFileName);
         }
         m_fadeLevel = 1.0f;
@@ -143,9 +143,9 @@ dword LCORE::Init(void *api)
             m_location = m_players[m_selectedPlayer]->m_profile.location;
         m_questCheckPending = 1;
         m_state = 1;
-        strcpy(m_menuName, aMenu);
+        strcpy(m_menuName, g_menuDefault);
         strcpy(m_subName, g_defaultSubName);
-        if (!_strcmpi(m_menuName, aCinema_1))
+        if (!_strcmpi(m_menuName, g_menuCinema))
         {
             m_forceInterfaceReload = 1;
             m_cinemaMenu = 1;
@@ -169,12 +169,12 @@ dword LCORE::Init(void *api)
     catch (int e)
     {
         g_log->v01((void *)e);
-        g_log->v01((void *)aLcoreInitVoidA);
+        g_log->v01((void *)g_lcoreInitName);
         throw 0;
     }
     catch (...)
     {
-        g_log->v01((void *)aLcoreInitVoidA);
+        g_log->v01((void *)g_lcoreInitName);
         throw;
     }
 }
@@ -325,12 +325,12 @@ dword LCORE::Realize(dword delta)
     catch (int e)
     {
         g_log->v01((void *)e);
-        g_log->v01((void *)aLcoreExecuteDw);
+        g_log->v01((void *)g_lcoreExecuteName);
         throw 0;
     }
     catch (...)
     {
-        g_log->v01((void *)aLcoreExecuteDw);
+        g_log->v01((void *)g_lcoreExecuteName);
         throw;
     }
 }
@@ -364,13 +364,13 @@ dword LCORE::f5(dword msg, dword wParam, dword lParam)
             if (!m_escapeBlocked && !m_mode)
             {
                 VAPI *iface = m_slots[0].iface;
-                if (!iface || iface->v42(aDialogTerminal_1, 0) <= 0)
+                if (!iface || iface->v42(g_dialogTerminalCheckName, 0) <= 0)
                 {
                     m_questCheckPending = 1;
                     m_state = 1;
-                    strcpy(m_menuName, aMenu_0);
+                    strcpy(m_menuName, g_menuEsc);
                     strcpy(m_subName, g_defaultSubName);
-                    if (!_strcmpi(m_menuName, aCinema_1))
+                    if (!_strcmpi(m_menuName, g_menuCinema))
                     {
                         m_forceInterfaceReload = 1;
                         m_cinemaMenu = 1;
@@ -391,9 +391,9 @@ dword LCORE::f5(dword msg, dword wParam, dword lParam)
                     return 0;
                 m_questCheckPending = 1;
                 m_state = 1;
-                strcpy(m_menuName, aStatus);
+                strcpy(m_menuName, g_menuStatus);
                 strcpy(m_subName, g_defaultSubName);
-                if (_strcmpi(m_menuName, aCinema_1))
+                if (_strcmpi(m_menuName, g_menuCinema))
                     return 0;
                 m_forceInterfaceReload = 1;
                 m_cinemaMenu = 1;
@@ -403,17 +403,17 @@ dword LCORE::f5(dword msg, dword wParam, dword lParam)
             {
                 if (m_mode)
                     return 0;
-                if (!strlen(m_slots[0].name) || m_slots[0].iface->v42(aDialogTerminal_0, 0) > 0)
+                if (!strlen(m_slots[0].name) || m_slots[0].iface->v42(g_dialogTerminalQuickSaveCheckName, 0) > 0)
                     return 0;
                 m_api->v52(m_slots[1].handle);
                 m_slots[1].handle = m_api->v51(0);
                 if (m_slots[1].handle > 0)
                 {
                     m_slots[1].iface = (VAPI *)m_api->v60(m_slots[1].handle);
-                    strcpy(m_slots[1].name, aEmpty);
+                    strcpy(m_slots[1].name, g_emptySlotName);
                 }
                 g_loadingFrame = 0;
-                int tex = m_renderer->LoadSprite(aQuickSaveTga);
+                int tex = m_renderer->LoadSprite(g_quickSaveImagePath);
                 if (tex >= 0)
                 {
                     RECT src;
@@ -423,7 +423,7 @@ dword LCORE::f5(dword msg, dword wParam, dword lParam)
                     m_renderer->DrawSpriteBlend(0, -1, tex, &rc, &src, 0);
                     m_renderer->ReleaseSprite(tex);
                 }
-                SaveGame(aResourceSavesQ);
+                SaveGame(g_quickSavePath);
                 int screenSize[2];
                 m_api->v29((RECT *)screenSize);
                 int fullRect[4];
@@ -451,7 +451,7 @@ dword LCORE::f5(dword msg, dword wParam, dword lParam)
                 RECT uvRect;
                 m_renderer->GetSpriteRect(m_screenTexture, &uvRect);
                 m_renderer->DrawSpriteBlend(0, iconTexture, m_screenTexture, (RECT *)iconRect, &uvRect, 0);
-                m_renderer->SaveScreenTga(iconTexture, aResourceSavesQ_0);
+                m_renderer->SaveScreenTga(iconTexture, g_quickSaveThumbnailPath);
                 m_renderer->ReleaseSprite(iconTexture);
                 return 0;
             }
@@ -461,9 +461,9 @@ dword LCORE::f5(dword msg, dword wParam, dword lParam)
                 if (m_slots[1].handle > 0)
                 {
                     m_slots[1].iface = (VAPI *)m_api->v60(m_slots[1].handle);
-                    strcpy(m_slots[1].name, aEmpty_0);
+                    strcpy(m_slots[1].name, g_loadSlotName);
                 }
-                LoadGame(aResourceSavesQ_1);
+                LoadGame(g_quickSaveLoadPath);
                 return 0;
             default:
                 return 0;
@@ -472,12 +472,12 @@ dword LCORE::f5(dword msg, dword wParam, dword lParam)
     catch (int e)
     {
         g_log->v01((void *)e);
-        g_log->v01((void *)aLcoreProcessme);
+        g_log->v01((void *)g_lcoreProcessMessageArgsName);
         throw 0;
     }
     catch (...)
     {
-        g_log->v01((void *)aLcoreProcessme);
+        g_log->v01((void *)g_lcoreProcessMessageArgsName);
         throw;
     }
 }
@@ -495,7 +495,7 @@ dword LCORE::f4(dword delta, dword viewIndex)
     view.unk_A0 = 1;
     m_api->v32(&view, 0);
     m_api->v30(2);
-    int texture = m_renderer->LoadSprite(aMessageNocdTga);
+    int texture = m_renderer->LoadSprite(g_noCdMessageImagePath);
     if (texture >= 0)
     {
         RECT src;
@@ -543,11 +543,11 @@ int LCORE::LoadCharacterFiles()
     m_playerCount = 0;
     char fileName[256];
     WIN32_FIND_DATAA findData;
-    wsprintfA(fileName, aResourceCharac);
+    wsprintfA(fileName, g_characterFilePattern);
     HANDLE first = FindFirstFileA(fileName, &findData);
     if (first == (HANDLE)-1)
         return 0;
-    wsprintfA(fileName, aResourceCharac_0, findData.cFileName);
+    wsprintfA(fileName, g_characterFilePathFormat, findData.cFileName);
     HANDLE h = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
     DWORD fileSize = GetFileSize(h, 0);
     CloseHandle(h);
@@ -562,19 +562,19 @@ int LCORE::LoadCharacterFiles()
     if (!m_players)
         return 0;
     int playerIndex = 0;
-    HANDLE hFind = first;
+    HANDLE playerFindHandle = first;
     while (playerIndex < m_playerCount)
     {
-        wsprintfA(fileName, aResourceCharac_1);
+        wsprintfA(fileName, g_characterFilePatternAlt);
         if (playerIndex)
-            FindNextFileA(hFind, &findData);
+            FindNextFileA(playerFindHandle, &findData);
         else
-            hFind = FindFirstFileA(fileName, &findData);
+            playerFindHandle = FindFirstFileA(fileName, &findData);
         CORE_PLAYER *p = new CORE_PLAYER;
         m_players[playerIndex] = p;
         if (!p)
             break;
-        wsprintfA(fileName, aResourceCharac_2, findData.cFileName);
+        wsprintfA(fileName, g_characterFilePathFormatAlt, findData.cFileName);
         HANDLE f = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
         DWORD read = 0;
         ReadFile(f, buf, fileSize, &read, 0);
@@ -603,7 +603,7 @@ int LCORE::LoadCharacterFiles()
             len = 32;
         memcpy(p->m_profile.name, findData.cFileName, len);
         p->m_profile.name[len - 1] = 0;
-        wsprintfA(fileName, aResourceShipsS_0, p->m_profile.shipName);
+        wsprintfA(fileName, g_shipModelPathFormat, p->m_profile.shipName);
         HANDLE ship = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
         if (ship != (HANDLE)-1)
         {
@@ -627,11 +627,11 @@ int LCORE::LoadCharacterFiles()
             if (m_players[i])
                 delete m_players[i];
         }
-        FindClose(hFind);
+        FindClose(playerFindHandle);
         free(buf);
         return 0;
     }
-    FindClose(hFind);
+    FindClose(playerFindHandle);
     free(buf);
     if (m_selectedPlayer >= 0)
         g_action.SetData(m_players[m_selectedPlayer], m_players, m_playerCount, (int)m_audio);
@@ -670,27 +670,27 @@ int LCORE::SyncLocationToPlayers()
 int LCORE::LoadWorldTables()
 {
     CORE_IDF idf;
-    if (!idf.Open(aResourceWorlds_2))
+    if (!idf.Open(g_goodsIdfPath))
         return 0;
     int count = (int)idf.m_recordCount;
     for (int i = 0; i < count; ++i)
     {
-        const char *value = idf.GetField(i, aName_1);
+        const char *value = idf.GetField(i, g_idfNameFieldGoods);
         if (value)
             strcpy(&g_goodsNames[i][0], value);
     }
     idf.Close();
-    if (!idf.Open(aResourceWorlds_3))
+    if (!idf.Open(g_itemsIdfPath))
         return 0;
     count = (int)idf.m_recordCount;
     for (int j = 0; j < count; ++j)
     {
-        const char *value = idf.GetField(j, aName_2);
+        const char *value = idf.GetField(j, g_idfNameFieldItems);
         if (value)
             strcpy(&g_itemNames[j][0], value);
     }
     idf.Close();
-    if (!idf.Open(aResourceWorlds_4))
+    if (!idf.Open(g_islandsIdfPath))
         return 0;
     count = (int)idf.m_recordCount;
     g_nationTable.count = count;
@@ -701,13 +701,13 @@ int LCORE::LoadWorldTables()
     }
     for (int k = 0; k < count; ++k)
     {
-        const char *value = idf.GetField(k, aNation);
+        const char *value = idf.GetField(k, g_idfNationField);
         g_nations[k].nation = value ? atoi(value) : 0;
-        const char *name = idf.GetField(k, aName_3);
+        const char *name = idf.GetField(k, g_idfNameFieldIslands);
         if (name)
             strcpy(g_nations[k].name, name);
         else
-            strcpy(g_nations[k].name, aUnknown);
+            strcpy(g_nations[k].name, g_unknownNationName);
     }
     idf.Close();
     return 1;

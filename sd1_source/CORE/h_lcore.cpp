@@ -23,10 +23,10 @@ dword LCORE::ProcessMessage(MESSAGE *message)
         {
             case 42:
             {
-                DWORD tc = GetTickCount();
-                if (tc - (DWORD)g_lastLoadingTick >= 0x1E)
+                DWORD tickCount = GetTickCount();
+                if (tickCount - (DWORD)g_lastLoadingTick >= 0x1E)
                 {
-                    g_lastLoadingTick = (int)tc;
+                    g_lastLoadingTick = (int)tickCount;
                     int idx = g_loadingFrame + 1;
                     g_loadingFrame = idx;
                     if (idx >= 3)
@@ -44,7 +44,7 @@ dword LCORE::ProcessMessage(MESSAGE *message)
                 return 1;
             }
             case 21:
-                SomeEventA(packet);
+                HandlePlayerDeath(packet);
                 return 1;
             case 516:
             {
@@ -100,9 +100,9 @@ dword LCORE::ProcessMessage(MESSAGE *message)
                         case 1:
                             m_questCheckPending = 1;
                             m_state = 0;
-                            strcpy(m_menuName, aSeaSector);
+                            strcpy(m_menuName, g_menuSeaSector);
                             strcpy(m_subName, g_defaultSubName);
-                            if (!_strcmpi(m_menuName, aCinema_1))
+                            if (!_strcmpi(m_menuName, g_menuCinema))
                             {
                                 m_forceInterfaceReload = 1;
                                 m_cinemaMenu = 1;
@@ -116,9 +116,9 @@ dword LCORE::ProcessMessage(MESSAGE *message)
                         case 6:
                             m_questCheckPending = 1;
                             m_state = 0;
-                            strcpy(m_menuName, aLandSector);
+                            strcpy(m_menuName, g_menuLandSector);
                             strcpy(m_subName, g_defaultSubName);
-                            if (!_strcmpi(m_menuName, aCinema_1))
+                            if (!_strcmpi(m_menuName, g_menuCinema))
                             {
                                 m_forceInterfaceReload = 1;
                                 m_cinemaMenu = 1;
@@ -128,9 +128,9 @@ dword LCORE::ProcessMessage(MESSAGE *message)
                         case 8:
                             m_questCheckPending = 1;
                             m_state = 0;
-                            strcpy(m_menuName, aBoarding);
+                            strcpy(m_menuName, g_menuBoarding);
                             strcpy(m_subName, g_defaultSubName);
-                            if (!_strcmpi(m_menuName, aCinema_1))
+                            if (!_strcmpi(m_menuName, g_menuCinema))
                             {
                                 m_forceInterfaceReload = 1;
                                 m_cinemaMenu = 1;
@@ -183,14 +183,14 @@ dword LCORE::ProcessMessage(MESSAGE *message)
             }
             case 3001:
             {
-                dword len1 = arg;
+                dword argLength = arg;
                 const char *menu = data;
-                const char *subName = data + len1 + 4;
+                const char *subName = data + argLength + 4;
                 m_questCheckPending = 1;
                 m_state = 1;
                 strcpy(m_menuName, menu);
                 strcpy(m_subName, subName ? subName : g_defaultSubName);
-                if (!_strcmpi(m_menuName, aCinema_1))
+                if (!_strcmpi(m_menuName, g_menuCinema))
                 {
                     m_forceInterfaceReload = 1;
                     m_cinemaMenu = 1;
@@ -204,7 +204,7 @@ dword LCORE::ProcessMessage(MESSAGE *message)
                 m_api->v49(2, m_slots[0].handle, 0);
                 {
                     VAPI *iface = m_slots[0].iface;
-                    CORE_ApiTable(iface)->event(iface, 23, iface->v66(), 0, aEventArgInt_RefreshSubInterface, 1);
+                    CORE_ApiTable(iface)->event(iface, 23, iface->v66(), 0, g_argTypeRefreshSubInterface, 1);
                     CORE_ENV *env = (CORE_ENV *)m_api->v31();
                     if (env && (env->unk_000[20] & 1))
                         m_service1->SetRenderState(2, 2);
@@ -219,14 +219,14 @@ dword LCORE::ProcessMessage(MESSAGE *message)
                 return 1;
             case 3003:
             {
-                dword len1 = arg;
+                dword argLength = arg;
                 const char *menu = data;
-                const char *subName = data + len1 + 4;
+                const char *subName = data + argLength + 4;
                 m_questCheckPending = 1;
                 m_state = 0;
                 strcpy(m_menuName, menu);
                 strcpy(m_subName, subName ? subName : g_defaultSubName);
-                if (!_strcmpi(m_menuName, aCinema_1))
+                if (!_strcmpi(m_menuName, g_menuCinema))
                 {
                     m_forceInterfaceReload = 1;
                     m_cinemaMenu = 1;
@@ -259,7 +259,7 @@ dword LCORE::ProcessMessage(MESSAGE *message)
                     case 1:
                         m_questCheckPending = 1;
                         m_state = 0;
-                        strcpy(m_menuName, aSeaSector);
+                        strcpy(m_menuName, g_menuSeaSector);
                         strcpy(m_subName, g_defaultSubName);
                         break;
                     case 2:
@@ -269,19 +269,19 @@ dword LCORE::ProcessMessage(MESSAGE *message)
                     case 6:
                         m_questCheckPending = 1;
                         m_state = 0;
-                        strcpy(m_menuName, aLandSector);
+                        strcpy(m_menuName, g_menuLandSector);
                         strcpy(m_subName, g_defaultSubName);
                         break;
                     case 8:
                         m_questCheckPending = 1;
                         m_state = 0;
-                        strcpy(m_menuName, aBoarding);
+                        strcpy(m_menuName, g_menuBoarding);
                         strcpy(m_subName, g_defaultSubName);
                         break;
                     default:
                         return 1;
                 }
-                if (!_strcmpi(m_menuName, aCinema_1))
+                if (!_strcmpi(m_menuName, g_menuCinema))
                 {
                     m_forceInterfaceReload = 1;
                     m_cinemaMenu = 1;
@@ -294,9 +294,9 @@ dword LCORE::ProcessMessage(MESSAGE *message)
                 {
                     m_questCheckPending = 1;
                     m_state = 1;
-                    strcpy(m_menuName, aMenu_1);
+                    strcpy(m_menuName, g_menuReturn);
                     strcpy(m_subName, g_defaultSubName);
-                    if (!_strcmpi(m_menuName, aCinema_1))
+                    if (!_strcmpi(m_menuName, g_menuCinema))
                     {
                         m_forceInterfaceReload = 1;
                         m_cinemaMenu = 1;
@@ -316,9 +316,9 @@ dword LCORE::ProcessMessage(MESSAGE *message)
                 {
                     m_questCheckPending = 1;
                     m_state = 1;
-                    strcpy(m_menuName, aCinema_4);
-                    strcpy(m_subName, aIntro);
-                    if (!_strcmpi(m_menuName, aCinema_1))
+                    strcpy(m_menuName, g_menuCinemaIntro);
+                    strcpy(m_subName, g_subMenuIntro);
+                    if (!_strcmpi(m_menuName, g_menuCinema))
                     {
                         m_forceInterfaceReload = 1;
                         m_cinemaMenu = 1;
@@ -333,14 +333,14 @@ dword LCORE::ProcessMessage(MESSAGE *message)
             case 3015:
             {
                 const char *name = (const char *)data;
-                wsprintfA(NewFileName, aResourceSavesS, name);
+                wsprintfA(NewFileName, g_saveLoadPathFormat, name);
                 LoadGame(NewFileName);
                 return 1;
             }
             case 3016:
             {
                 const char *name = (const char *)data;
-                wsprintfA(NewFileName, aResourceSavesS_0, name);
+                wsprintfA(NewFileName, g_saveSavePathFormat, name);
                 SaveGame(NewFileName);
                 return 1;
             }
@@ -374,9 +374,9 @@ dword LCORE::ProcessMessage(MESSAGE *message)
                 {
                     m_questCheckPending = 1;
                     m_state = 1;
-                    strcpy(m_menuName, aMenu_2);
+                    strcpy(m_menuName, g_menuQuit);
                     strcpy(m_subName, g_defaultSubName);
-                    if (!_strcmpi(m_menuName, aCinema_1))
+                    if (!_strcmpi(m_menuName, g_menuCinema))
                     {
                         m_forceInterfaceReload = 1;
                         m_cinemaMenu = 1;
@@ -395,9 +395,9 @@ dword LCORE::ProcessMessage(MESSAGE *message)
                             case 1:
                                 m_questCheckPending = 1;
                                 m_state = 0;
-                                strcpy(m_menuName, aSeaSector);
+                                strcpy(m_menuName, g_menuSeaSector);
                                 strcpy(m_subName, g_defaultSubName);
-                                if (!_strcmpi(m_menuName, aCinema_1))
+                                if (!_strcmpi(m_menuName, g_menuCinema))
                                 {
                                     m_forceInterfaceReload = 1;
                                     m_cinemaMenu = 1;
@@ -411,9 +411,9 @@ dword LCORE::ProcessMessage(MESSAGE *message)
                             case 6:
                                 m_questCheckPending = 1;
                                 m_state = 0;
-                                strcpy(m_menuName, aLandSector);
+                                strcpy(m_menuName, g_menuLandSector);
                                 strcpy(m_subName, g_defaultSubName);
-                                if (!_strcmpi(m_menuName, aCinema_1))
+                                if (!_strcmpi(m_menuName, g_menuCinema))
                                 {
                                     m_forceInterfaceReload = 1;
                                     m_cinemaMenu = 1;
@@ -423,9 +423,9 @@ dword LCORE::ProcessMessage(MESSAGE *message)
                             case 8:
                                 m_questCheckPending = 1;
                                 m_state = 0;
-                                strcpy(m_menuName, aBoarding);
+                                strcpy(m_menuName, g_menuBoarding);
                                 strcpy(m_subName, g_defaultSubName);
-                                if (!_strcmpi(m_menuName, aCinema_1))
+                                if (!_strcmpi(m_menuName, g_menuCinema))
                                 {
                                     m_forceInterfaceReload = 1;
                                     m_cinemaMenu = 1;
@@ -438,13 +438,13 @@ dword LCORE::ProcessMessage(MESSAGE *message)
                         unk_988 = 0;
                         return 1;
                     }
-                    if (_strcmpi(m_slots[m_mode].name, aCinema_3))
+                    if (_strcmpi(m_slots[m_mode].name, g_menuCinemaCurrent))
                         m_mode = 0;
                     else
                         m_mode = m_previousMode;
                     m_api->v49(2, m_slots[m_mode].handle, 0);
                     VAPI *iface = m_slots[m_mode].iface;
-                    CORE_ApiTable(iface)->event(iface, 23, iface->v66(), 0, aEventArgInt_RefreshMainInterface, 1);
+                    CORE_ApiTable(iface)->event(iface, 23, iface->v66(), 0, g_argTypeRefreshMainInterface, 1);
                     CORE_ENV *env = (CORE_ENV *)m_api->v31();
                     if (env && (env->unk_000[20] & 1))
                         m_service1->SetRenderState(2, 2);
@@ -465,12 +465,12 @@ dword LCORE::ProcessMessage(MESSAGE *message)
             {
                 m_questCheckPending = 1;
                 m_state = 1;
-                strcpy(m_menuName, aCinema_2);
+                strcpy(m_menuName, g_menuCinemaPlay);
                 if (data)
                     strcpy(m_subName, (const char *)data);
                 else
                     strcpy(m_subName, g_defaultSubName);
-                if (!_strcmpi(m_menuName, aCinema_1))
+                if (!_strcmpi(m_menuName, g_menuCinema))
                 {
                     m_forceInterfaceReload = 1;
                     m_cinemaMenu = 1;
@@ -493,7 +493,7 @@ dword LCORE::ProcessMessage(MESSAGE *message)
             case 9001:
             {
                 char name[256];
-                wsprintfA(name, aSQl, (const char *)data);
+                wsprintfA(name, g_questScriptExtensionFormat, (const char *)data);
                 int index = -1;
                 for (int i = 0; i < m_scriptCount; ++i)
                 {
@@ -519,7 +519,7 @@ dword LCORE::ProcessMessage(MESSAGE *message)
             {
                 const char *name = data;
                 strcpy(NewFileName, name);
-                strcat(NewFileName, aQl);
+                strcat(NewFileName, g_questListExtension);
                 LoadQuest(NewFileName, 1);
                 m_questCheckPending = 1;
                 g_action.SetInterface(m_slots[0].iface, 5000);
@@ -538,12 +538,12 @@ dword LCORE::ProcessMessage(MESSAGE *message)
     catch (int e)
     {
         g_log->v01((void *)e);
-        g_log->v01((void *)aLcoreProcessme_0);
+        g_log->v01((void *)g_lcoreProcessMessageName);
         throw 0;
     }
     catch (...)
     {
-        g_log->v01((void *)aLcoreProcessme_0);
+        g_log->v01((void *)g_lcoreProcessMessageName);
         throw;
     }
 }

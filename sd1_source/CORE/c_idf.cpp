@@ -36,7 +36,7 @@ int CORE_DIALOG::FindNextAttribute(int start, char **out)
 CORE_PATH::CORE_PATH(const char *sub, const char *logic, const char *lang)
 {
     GetCurrentDirectoryA(0xFFu, m_path);
-    memcpy(m_path + strlen(m_path), aBackslash, 2);
+    memcpy(m_path + strlen(m_path), g_pathSeparator, 2);
     if (logic)
         strcat(m_path, logic);
     if (sub)
@@ -46,7 +46,7 @@ CORE_PATH::CORE_PATH(const char *sub, const char *logic, const char *lang)
         strcpy(m_lang, lang);
     m_iniFile[0] = 0;
     if (lang)
-        sprintf(m_iniFile, Format, lang);
+        sprintf(m_iniFile, g_interfaceIniPathFormat, lang);
 }
 
 const char *__fastcall CORE_FindDelimiter(const char *text, const char *delim)
@@ -114,7 +114,7 @@ const char *CORE_PATH::ResolveIni(char *source)
     char returnedString[1024];
     memset(destination, 0, sizeof(destination));
     const char *p = source;
-    const char *found = CORE_FindDelimiter(source, aHash1);
+    const char *found = CORE_FindDelimiter(source, g_iniHashDelimiter1);
     if (!found)
         return 0;
 
@@ -122,14 +122,14 @@ const char *CORE_PATH::ResolveIni(char *source)
     {
         strncat(destination, p, found - p - 1);
         p = found;
-        if (found && aHash2[0])
+        if (found && g_iniHashDelimiter2[0])
         {
             int len = (int)strlen(found) + 1;
             char *key = keyName;
             int remain = len - 2;
             if (len != 1)
             {
-                char stop = aHash2[0];
+                char stop = g_iniHashDelimiter2[0];
                 do
                 {
                     if (*p == stop)
@@ -146,9 +146,9 @@ const char *CORE_PATH::ResolveIni(char *source)
             p = 0;
         }
         returnedString[0] = 0;
-        GetPrivateProfileStringA(AppName, keyName, Default, returnedString, 0x400u, m_iniFile);
+        GetPrivateProfileStringA(g_interfaceIniSection, keyName, g_defaultIniValue, returnedString, 0x400u, m_iniFile);
         strcat(destination, returnedString);
-        found = CORE_FindDelimiter(p, aHash3);
+        found = CORE_FindDelimiter(p, g_iniHashDelimiter3);
     } while (found);
 
     if (p)
@@ -166,7 +166,7 @@ const char *CORE_PATH::ResolveText(char *buffer, const char *key)
         result = key;
         if (key)
         {
-            sprintf(buffer, aS_20, key);
+            sprintf(buffer, g_localizedKeyFormat, key);
             return ResolveIni(buffer);
         }
     }
@@ -442,6 +442,6 @@ void CORE_DATE::Format(char *buffer)
     {
         if (m_month < 1 || m_month > 0xCu)
             m_month = 1;
-        wsprintfA(buffer, aSDDDD, g_monthNames[m_month], m_day, m_year, m_hour, m_minute);
+        wsprintfA(buffer, g_dateFormat, g_monthNames[m_month], m_day, m_year, m_hour, m_minute);
     }
 }

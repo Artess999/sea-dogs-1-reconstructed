@@ -18,14 +18,14 @@ struct CORE_INTERFACE_DESC
     int screen[2];       // +0x70
 };
 
-static int CoreStrLen(const char *s)
+static int CoreStrLen(const char *text)
 {
-    return (int)strlen(s);
+    return (int)strlen(text);
 }
 
 struct CORE_QUEST_LOCALS
 {
-    char dataBuf[72];
+    char dataBuffer[72];
     char name[256];
     CORE_IDF idf;
 };
@@ -55,7 +55,7 @@ int LCORE::LoadInterface(char *logic, char *sub)
 {
     try
     {
-        CORE_ApiTable(m_api)->event(m_api, 42, 2, 0, aEventArgInt_LoadInterfaceStart, 1);
+        CORE_ApiTable(m_api)->event(m_api, 42, 2, 0, g_argTypeLoadInterfaceStart, 1);
         if (m_paused)
             SetPause(0);
         CORE_VIEW view;
@@ -66,7 +66,7 @@ int LCORE::LoadInterface(char *logic, char *sub)
         m_previousMode = m_mode;
         m_previousViewMode = m_api->v78(0);
         m_mode = 1;
-        if (_strcmpi(logic, aCinema_5))
+        if (_strcmpi(logic, g_logicCinema))
             m_api->v77(3, 0);
         else
         {
@@ -76,37 +76,38 @@ int LCORE::LoadInterface(char *logic, char *sub)
         VAPI *iface = m_slots[m_mode].iface;
         int screen[2];
         m_api->v29(screen);
-        int rcFull[4];
-        rcFull[0] = 0;
-        rcFull[2] = screen[0];
-        rcFull[1] = 0;
-        rcFull[3] = screen[1];
+        int fullRect[4];
+        fullRect[0] = 0;
+        fullRect[2] = screen[0];
+        fullRect[1] = 0;
+        fullRect[3] = screen[1];
         if (m_screenTexture >= 0)
         {
             m_renderer->ReleaseSprite(m_screenTexture);
             m_screenTexture = -1;
         }
-        m_screenTexture = m_renderer->CreateSprite((RECT *)rcFull);
+        m_screenTexture = m_renderer->CreateSprite((RECT *)fullRect);
         if (m_screenTexture >= 0)
-            m_renderer->DrawSpriteBlend(0, m_screenTexture, -2, (RECT *)rcFull, (RECT *)rcFull, 0);
+            m_renderer->DrawSpriteBlend(0, m_screenTexture, -2, (RECT *)fullRect, (RECT *)fullRect, 0);
         if (!m_forceInterfaceReload && !strcmp(m_slots[m_mode].name, logic))
         {
             m_service1->SetRenderState(2, 0);
-            CORE_ApiTable(iface)->event(iface, 2001, iface->v66(), 0, aEventArgInt_ReuseInterface, m_sublevel);
-            CORE_ApiTable(iface)->event(iface, 23, iface->v66(), 0, aEventArgInt_ReuseInterfaceReady, 1);
+            CORE_ApiTable(iface)->event(iface, 2001, iface->v66(), 0, g_argTypeReuseInterface, m_sublevel);
+            CORE_ApiTable(iface)->event(iface, 23, iface->v66(), 0, g_argTypeReuseInterfaceReady, 1);
             if (sub)
             {
-                CORE_ApiTable(iface)->event(iface, 14, iface->v66(), 0, aS_5, CoreStrLen(sub) + 1, sub);
+                CORE_ApiTable(iface)->event(iface, 14, iface->v66(), 0, g_interfaceSubArgTypeReuse, CoreStrLen(sub) + 1,
+                                            sub);
             }
             m_api->v49(2, m_slots[m_mode].handle, 0);
             m_api->v30(4);
-            CORE_ApiTable(m_api)->event(m_api, 42, 2, 0, aEventArgInt_LoadInterfaceEnd, 0);
+            CORE_ApiTable(m_api)->event(m_api, 42, 2, 0, g_argTypeLoadInterfaceEnd, 0);
             m_audio->SetMasterVolume(1.0f);
             return 1;
         }
         m_forceInterfaceReload = 0;
         g_loadingFrame = 0;
-        int tex = m_renderer->LoadSprite(aLoading0Tga);
+        int tex = m_renderer->LoadSprite(g_loadingScreenPath);
         if (tex >= 0)
         {
             RECT src;
@@ -146,27 +147,28 @@ int LCORE::LoadInterface(char *logic, char *sub)
         desc.node = node;
         if (node && m_selectedPlayer >= 0)
             node->player = m_players[m_selectedPlayer];
-        CORE_ApiTable(newIface)->event(newIface, 19, m_slots[m_mode].window, 0, aEventArgInt_CreateInterfaceLayout,
+        CORE_ApiTable(newIface)->event(newIface, 19, m_slots[m_mode].window, 0, g_argTypeCreateInterfaceLayout,
                                        windowId);
-        CORE_ApiTable(newIface)->event(newIface, 2001, newIface->v66(), 0, aEventArgInt_InterfaceData, m_sublevel);
+        CORE_ApiTable(newIface)->event(newIface, 2001, newIface->v66(), 0, g_argTypeInterfaceData, m_sublevel);
         if (sub)
-            CORE_ApiTable(newIface)->event(newIface, 14, m_slots[m_mode].window, 0, aS_6, CoreStrLen(sub) + 1, sub);
-        CORE_ApiTable(newIface)->event(newIface, 23, newIface->v66(), 0, aEventArgInt_NewInterfaceReady, 1);
+            CORE_ApiTable(newIface)->event(newIface, 14, m_slots[m_mode].window, 0, g_interfaceSubArgType,
+                                           CoreStrLen(sub) + 1, sub);
+        CORE_ApiTable(newIface)->event(newIface, 23, newIface->v66(), 0, g_argTypeNewInterfaceReady, 1);
         m_api->v49(2, m_slots[m_mode].handle, 0);
         m_api->v30(4);
-        CORE_ApiTable(m_api)->event(m_api, 42, 2, 0, aEventArgInt_LoadInterfaceDone, 0);
+        CORE_ApiTable(m_api)->event(m_api, 42, 2, 0, g_argTypeLoadInterfaceDone, 0);
         m_audio->SetMasterVolume(1.0f);
         return 1;
     }
     catch (int e)
     {
         g_log->v01((void *)e);
-        g_log->v01((void *)aLcoreLoadinter);
+        g_log->v01((void *)g_lcoreLoadInterfaceName);
         throw 0;
     }
     catch (...)
     {
-        g_log->v01((void *)aLcoreLoadinter);
+        g_log->v01((void *)g_lcoreLoadInterfaceName);
         throw;
     }
 }
@@ -179,7 +181,7 @@ int LCORE::LoadMain(char *logic, char *sub)
 {
     try
     {
-        CORE_ApiTable(m_api)->event(m_api, 42, 2, 0, aEventArgInt_LoadMainStart, 1);
+        CORE_ApiTable(m_api)->event(m_api, 42, 2, 0, g_argTypeLoadMainStart, 1);
         if (m_selectedPlayer >= 0)
         {
             CORE_PLAYER *p = m_players[m_selectedPlayer];
@@ -211,7 +213,7 @@ int LCORE::LoadMain(char *logic, char *sub)
         if (env && (env->unk_000[20] & 1))
             m_service1->SetRenderState(2, 2);
         g_loadingFrame = 0;
-        int tex = m_renderer->LoadSprite(aLoading0Tga_0);
+        int tex = m_renderer->LoadSprite(g_loadingScreenPathMain);
         if (tex >= 0)
         {
             RECT src;
@@ -230,8 +232,8 @@ int LCORE::LoadMain(char *logic, char *sub)
         if (!m_slots[0].iface)
             return 0;
         iface = m_slots[0].iface;
-        int shader = iface->v35(aShader, 512, 0);
-        CORE_ApiTable(iface)->event(iface, 13, shader, 0, aLll, 1, 1, 2000);
+        int shader = iface->v35(g_shaderWidgetType, 512, 0);
+        CORE_ApiTable(iface)->event(iface, 13, shader, 0, g_shaderEventArgTypes, 1, 1, 2000);
         if (m_selectedPlayer >= 0)
             m_location = m_players[m_selectedPlayer]->m_profile.location;
         strcpy(m_slots[0].name, logic);
@@ -241,10 +243,11 @@ int LCORE::LoadMain(char *logic, char *sub)
         if (node && m_selectedPlayer >= 0)
             node->player = m_players[m_selectedPlayer];
         CORE_ApiTable(iface)->event(iface, 14, iface->v66(), 0, 0);
-        CORE_ApiTable(iface)->event(iface, 2009, m_slots[0].window, 0, aS_7, 72, &m_prevLocation);
-        CORE_ApiTable(iface)->event(iface, 3000, m_slots[0].window, 0, aS_8, 72, &m_location);
+        CORE_ApiTable(iface)->event(iface, 2009, m_slots[0].window, 0, g_prevLocationArgType, 72, &m_prevLocation);
+        CORE_ApiTable(iface)->event(iface, 3000, m_slots[0].window, 0, g_locationArgType, 72, &m_location);
         if (m_interfaceDataSize > 0)
-            CORE_ApiTable(iface)->event(iface, 516, m_slots[0].window, 0, aS_9, m_interfaceDataSize, m_interfaceData);
+            CORE_ApiTable(iface)->event(iface, 516, m_slots[0].window, 0, g_interfaceDataArgType, m_interfaceDataSize,
+                                        m_interfaceData);
         m_interfaceDataSize = 0;
         if (m_interfaceData)
             free(m_interfaceData);
@@ -260,26 +263,26 @@ int LCORE::LoadMain(char *logic, char *sub)
             m_questCheckPending = 0;
         }
         LoadCharacters();
-        CORE_ApiTable(iface)->event(iface, 23, iface->v66(), 0, aEventArgInt_MainReady, 1);
+        CORE_ApiTable(iface)->event(iface, 23, iface->v66(), 0, g_argTypeMainReady, 1);
         m_api->v49(2, m_slots[0].handle, 0);
         m_api->v30(4);
         g_action.SetInterface(m_slots[0].iface, 5000);
         char locationText[260];
         GetLocationText(&m_location, locationText);
-        wsprintfA(NewFileName, aS_10, locationText);
+        wsprintfA(NewFileName, g_locationTextFormat, locationText);
         g_action.LogMessage((int)m_slots[0].iface, NewFileName);
-        CORE_ApiTable(m_api)->event(m_api, 42, 2, 0, aEventArgInt_LoadMainEnd, 0);
+        CORE_ApiTable(m_api)->event(m_api, 42, 2, 0, g_argTypeLoadMainEnd, 0);
         return 1;
     }
     catch (int e)
     {
         g_log->v01((void *)e);
-        g_log->v01((void *)aLcoreLoadmainC);
+        g_log->v01((void *)g_lcoreLoadMainName);
         throw 0;
     }
     catch (...)
     {
-        g_log->v01((void *)aLcoreLoadmainC);
+        g_log->v01((void *)g_lcoreLoadMainName);
         throw;
     }
 }
@@ -292,7 +295,7 @@ int LCORE::LoadSublevel(char *logic, int sub)
 {
     try
     {
-        CORE_ApiTable(m_api)->event(m_api, 42, 2, 0, aEventArgInt_LoadSublevelStart, 1);
+        CORE_ApiTable(m_api)->event(m_api, 42, 2, 0, g_argTypeLoadSublevelStart, 1);
         CORE_VIEW view;
         view.flags = 16;
         view.unk_A0 = 0;
@@ -312,7 +315,7 @@ int LCORE::LoadSublevel(char *logic, int sub)
         if (env && (env->unk_000[20] & 1))
             m_service1->SetRenderState(2, 2);
         g_loadingFrame = 0;
-        int tex = m_renderer->LoadSprite(aLoading0Tga_1);
+        int tex = m_renderer->LoadSprite(g_loadingScreenPathSublevel);
         if (tex >= 0)
         {
             RECT src;
@@ -332,32 +335,32 @@ int LCORE::LoadSublevel(char *logic, int sub)
             return 0;
         iface = m_slots[2].iface;
         strcpy(m_slots[2].name, logic);
-        int shader = iface->v35(aShader_0, 512, 0);
-        CORE_ApiTable(iface)->event(iface, 13, shader, 0, aLll_0, 1, 1, 5000);
+        int shader = iface->v35(g_sublevelShaderWidgetType, 512, 0);
+        CORE_ApiTable(iface)->event(iface, 13, shader, 0, g_sublevelShaderEventArgTypes, 1, 1, 5000);
         m_slots[2].window = iface->v35(m_slots[2].name, 0, 0);
         iface->v65(m_slots[2].window);
         CORE_UI_NODE *node = (CORE_UI_NODE *)iface->v40(m_slots[2].window);
         if (node && m_selectedPlayer >= 0)
             node->player = m_players[m_selectedPlayer];
         CORE_ApiTable(iface)->event(iface, 14, iface->v66(), 0, 0);
-        int nodeHandle = (int)CORE_ApiTable(iface)->event(iface, 2001, iface->v66(), 0, aEventArgInt_SublevelNode, sub);
+        int nodeHandle = (int)CORE_ApiTable(iface)->event(iface, 2001, iface->v66(), 0, g_argTypeSublevelNode, sub);
         CORE_UI_NODE *itemNode = (CORE_UI_NODE *)iface->v40(nodeHandle);
         if (itemNode && m_selectedPlayer >= 0)
             itemNode->player = m_players[m_selectedPlayer];
         m_api->v49(2, m_slots[2].handle, 0);
         m_api->v30(4);
-        CORE_ApiTable(m_api)->event(m_api, 42, 2, 0, aEventArgInt_LoadSublevelEnd, 0);
+        CORE_ApiTable(m_api)->event(m_api, 42, 2, 0, g_argTypeLoadSublevelEnd, 0);
         return 1;
     }
     catch (int e)
     {
         g_log->v01((void *)e);
-        g_log->v01((void *)aLcoreLoadsuble);
+        g_log->v01((void *)g_lcoreLoadSublevelName);
         throw 0;
     }
     catch (...)
     {
-        g_log->v01((void *)aLcoreLoadsuble);
+        g_log->v01((void *)g_lcoreLoadSublevelName);
         throw;
     }
 }
@@ -370,8 +373,8 @@ int LCORE::LoadCharacters()
 {
     try
     {
-        int zero12[3];
-        memset(zero12, 0, sizeof(zero12));
+        int zeroArgBlock[3];
+        memset(zeroArgBlock, 0, sizeof(zeroArgBlock));
         CheckMarques();
         if (m_selectedPlayer >= 0)
             m_location = m_players[m_selectedPlayer]->m_profile.location;
@@ -427,7 +430,7 @@ int LCORE::LoadCharacters()
                         ++playerIndex;
                         continue;
                     }
-                    int ev = (int)CORE_ApiTable(iface)->event(iface, 2001, iface->v66(), 0, aEventArgInt_AddCharacter,
+                    int ev = (int)CORE_ApiTable(iface)->event(iface, 2001, iface->v66(), 0, g_argTypeAddCharacter,
                                                               m_players[playerIndex]);
                     cur->m_profile.nodeHandle = ev;
                     CORE_UI_NODE *node = (CORE_UI_NODE *)iface->v40(ev);
@@ -437,11 +440,11 @@ int LCORE::LoadCharacters()
                         continue;
                     }
                     node->player = m_players[playerIndex];
-                    CORE_ApiTable(iface)->event(iface, 704, iface->v66(), 0, aLss, cur->m_profile.nodeHandle, 12,
-                                                zero12, 12, zero12);
+                    CORE_ApiTable(iface)->event(iface, 704, iface->v66(), 0, g_characterDataArgTypes,
+                                                cur->m_profile.nodeHandle, 12, zeroArgBlock, 12, zeroArgBlock);
                     ++playerIndex;
                 }
-                CORE_ApiTable(iface)->event(iface, 2004, iface->v66(), m_id, aS_11, 12, zero12);
+                CORE_ApiTable(iface)->event(iface, 2004, iface->v66(), m_id, g_seaWorldDataArgType, 12, zeroArgBlock);
                 return 1;
             }
         }
@@ -456,21 +459,21 @@ int LCORE::LoadCharacters()
                 CORE_PLAYER *p = rec->player;
                 if (!p)
                     continue;
-                int ev = (int)CORE_ApiTable(iface)->event(iface, 2001, iface->v66(), 0, aEventArgInt_AddTown, p);
+                int ev = (int)CORE_ApiTable(iface)->event(iface, 2001, iface->v66(), 0, g_argTypeAddTown, p);
                 p->m_profile.nodeHandle = ev;
                 CORE_UI_NODE *node = (CORE_UI_NODE *)iface->v40(ev);
                 if (!node)
                     continue;
                 node->player = p;
-                CORE_ApiTable(iface)->event(iface, 704, iface->v66(), 0, aLss_1, p->m_profile.nodeHandle, 12, zero12,
-                                            12, zero12);
-                CORE_ApiTable(iface)->event(iface, 14, ev, 0, aEventArgFloat_TownData, 0);
+                CORE_ApiTable(iface)->event(iface, 704, iface->v66(), 0, g_townDataArgTypes, p->m_profile.nodeHandle,
+                                            12, zeroArgBlock, 12, zeroArgBlock);
+                CORE_ApiTable(iface)->event(iface, 14, ev, 0, g_argTypeTownData, 0);
                 for (int tk = 0; tk < 4; ++tk)
                     node->data[tk] = rec->data[tk];
                 CORE_ApiTable(iface)->event(iface, 3026, ev, 0, 0);
             }
-            CORE_ApiTable(iface)->event(iface, 2004, iface->v66(), m_id, aS_13, 12, zero12);
-            iface->v70(0, &g_townWorldBlock.fields[0], &g_townWorldBlock.fields[3]);
+            CORE_ApiTable(iface)->event(iface, 2004, iface->v66(), m_id, g_landWorldFinalizeArgType, 12, zeroArgBlock);
+            iface->v70(0, &g_townWorldBlock.fieldValues[0], &g_townWorldBlock.fieldValues[3]);
             CORE_WORLD_STATE *ws = (CORE_WORLD_STATE *)iface->v75(0);
             if (ws)
             {
@@ -478,12 +481,12 @@ int LCORE::LoadCharacters()
                 if (node)
                 {
                     for (int k = 0; k < 6; ++k)
-                        node->fields[k] = g_townWorldBlock.fields[k];
+                        node->fieldValues[k] = g_townWorldBlock.fieldValues[k];
                 }
             }
             return 1;
         }
-        int nav = iface->v42(aNavigator, 0);
+        int nav = iface->v42(g_navigatorWindowName, 0);
         CORE_ApiTable(iface)->event(iface, 3020, nav);
         m_loadedSeaWorld = 0;
         for (int ci = 0; ci < g_coreTable.count; ++ci)
@@ -492,7 +495,7 @@ int LCORE::LoadCharacters()
             if (!rec->player)
                 continue;
             CORE_PLAYER *p = rec->player;
-            int ev = (int)CORE_ApiTable(iface)->event(iface, 2001, iface->v66(), 0, aEventArgInt_AddCoreCharacter, p);
+            int ev = (int)CORE_ApiTable(iface)->event(iface, 2001, iface->v66(), 0, g_argTypeAddCoreCharacter, p);
             p->m_profile.nodeHandle = ev;
             CORE_UI_NODE *node = (CORE_UI_NODE *)iface->v40(ev);
             if (!node)
@@ -501,12 +504,12 @@ int LCORE::LoadCharacters()
             p->SetNameTables(&g_goodsNames[0][0], &g_itemNames[0][0]);
             p->m_pMarqueStates = &g_marqueStates[0];
             p->m_pNationCount = &g_nationTable.count;
-            CORE_ApiTable(iface)->event(iface, 704, iface->v66(), 0, aLss_0, p->m_profile.nodeHandle, 12, zero12, 12,
-                                        zero12);
-            CORE_ApiTable(iface)->event(iface, 14, ev, 0, aEventArgFloat_CoreCharacterData, 0);
+            CORE_ApiTable(iface)->event(iface, 704, iface->v66(), 0, g_coreCharacterDataArgTypes,
+                                        p->m_profile.nodeHandle, 12, zeroArgBlock, 12, zeroArgBlock);
+            CORE_ApiTable(iface)->event(iface, 14, ev, 0, g_argTypeCoreCharacterData, 0);
             memcpy(node->data, rec->data, sizeof(rec->data));
             for (int k = 0; k < 6; ++k)
-                node->fields[k] = node->data[9 + k];
+                node->fieldValues[k] = node->data[9 + k];
         }
         for (int j = 0; j < g_coreTable.count; ++j)
         {
@@ -514,8 +517,8 @@ int LCORE::LoadCharacters()
             if (p)
                 CORE_ApiTable(iface)->event(iface, 3026, p->m_profile.nodeHandle, 0, 0);
         }
-        CORE_ApiTable(iface)->event(iface, 2004, iface->v66(), m_id, aS_12, 12, zero12);
-        iface->v70(0, &g_coreTable.world.fields[0], &g_coreTable.world.fields[3]);
+        CORE_ApiTable(iface)->event(iface, 2004, iface->v66(), m_id, g_seaWorldFinalizeArgType, 12, zeroArgBlock);
+        iface->v70(0, &g_coreTable.world.fieldValues[0], &g_coreTable.world.fieldValues[3]);
         CORE_WORLD_STATE *ws = (CORE_WORLD_STATE *)iface->v75(0);
         if (ws)
         {
@@ -523,12 +526,12 @@ int LCORE::LoadCharacters()
             if (node)
             {
                 for (int k = 0; k < 6; ++k)
-                    node->fields[k] = g_coreTable.world.fields[k];
+                    node->fieldValues[k] = g_coreTable.world.fieldValues[k];
             }
         }
-        if (g_coreTable.flag)
+        if (g_coreTable.hasCoordData)
         {
-            int h = iface->v42(aCoordinator, 0);
+            int h = iface->v42(g_coordinatorWindowName, 0);
             CORE_UI_NODE *node = (CORE_UI_NODE *)iface->v40(h);
             if (node)
             {
@@ -537,19 +540,19 @@ int LCORE::LoadCharacters()
                 CORE_ApiTable(iface)->event(iface, 3026, node->id, 0, 0);
             }
         }
-        int plane = iface->v42(aPlane, 0);
+        int plane = iface->v42(g_planeWindowName, 0);
         CORE_ApiTable(iface)->event(iface, 3026, plane, 0, 0);
         return 1;
     }
     catch (int e)
     {
         g_log->v01((void *)e);
-        g_log->v01((void *)aLcoreLoadchara);
+        g_log->v01((void *)g_lcoreLoadCharactersName);
         throw 0;
     }
     catch (...)
     {
-        g_log->v01((void *)aLcoreLoadchara);
+        g_log->v01((void *)g_lcoreLoadCharactersName);
         throw;
     }
 }
@@ -575,21 +578,22 @@ int LCORE::OpenDialogTerminal(CORE_PLAYER *player)
     if (idx < 0)
         return 0;
     VAPI *iface = m_slots[m_mode].iface;
-    if (iface->v42(aDialogTerminal_2, 0) > 0)
+    if (iface->v42(g_dialogTerminalOpenCheckName, 0) > 0)
         return 0;
-    m_dialogWindow = iface->v35(aDialogTerminal_3, 512, 0);
+    m_dialogWindow = iface->v35(g_dialogTerminalWindowTitle, 512, 0);
     CORE_ApiTable(iface)->event(iface, 32, 0, 0, 0);
     CORE_PLAYER *p = m_players[idx];
-    wsprintfA(NewFileName, aResourceDialog_0, p->m_profile.name, p->m_profile.dialog);
+    wsprintfA(NewFileName, g_dialogCharacterPathFormat, p->m_profile.name, p->m_profile.dialog);
     NewFileName[strlen(NewFileName) - 2] = 0;
-    if (CORE_ApiTable(iface)->event(iface, 8, m_dialogWindow, m_id, aS_14, CoreStrLen(NewFileName) + 1, NewFileName))
+    if (CORE_ApiTable(iface)->event(iface, 8, m_dialogWindow, m_id, g_dialogDataArgType, CoreStrLen(NewFileName) + 1,
+                                    NewFileName))
     {
         if (m_dialogWindow > 0)
             CORE_ApiTable(iface)->cmd(iface, 12, 0, m_dialogWindow, 0);
         m_dialogWindow = -1;
         return 0;
     }
-    CORE_ApiTable(iface)->event(iface, 6, m_dialogWindow, m_id, aEventArgInt_DialogTerminal, 0);
+    CORE_ApiTable(iface)->event(iface, 6, m_dialogWindow, m_id, g_argTypeDialogTerminal, 0);
     m_api->v77(1, 0);
     m_audio->PlaySound(p->m_profile.name, 0, 0);
     return 1;
@@ -608,7 +612,7 @@ int LCORE::LoadQuest(const char *name, int loadAction)
     m_scripts[m_scriptCount] = script;
     if (!m_scripts[m_scriptCount])
         return 0;
-    m_scripts[m_scriptCount]->SetBasePath(aResourceQuests_0);
+    m_scripts[m_scriptCount]->SetBasePath(g_questDirectory);
     if (m_scripts[m_scriptCount]->Open(name))
     {
         m_scripts[m_scriptCount]->LoadRecord(0);
@@ -653,7 +657,7 @@ int LCORE::AdvanceStoryLine(int index)
             return 0;
         if (!m_scripts[index]->m_isOpen)
             return 0;
-        CORE_Trace(this, aCheckOk);
+        CORE_Trace(this, g_checkOkTrace);
         int cur = m_scripts[index]->GetCurrentRecord();
         char name[256];
         name[0] = 0;
@@ -666,7 +670,7 @@ int LCORE::AdvanceStoryLine(int index)
             g_action.LoadAction(m_slots[0].iface, name);
             g_action.LoadAction(m_slots[0].iface, m_scripts[index]->m_recCommand);
             m_questAdvanced = 1;
-            CORE_Trace(this, aStorySAdvanced, m_scripts[index]->m_fileName, m_scripts[index]->m_recName);
+            CORE_Trace(this, g_storyAdvancedFormat, m_scripts[index]->m_fileName, m_scripts[index]->m_recName);
         }
         else
         {
@@ -679,12 +683,12 @@ int LCORE::AdvanceStoryLine(int index)
     catch (int e)
     {
         g_log->v01((void *)e);
-        g_log->v01((void *)aLcoreAdvancest);
+        g_log->v01((void *)g_lcoreAdvanceStoryLineName);
         throw 0;
     }
     catch (...)
     {
-        g_log->v01((void *)aLcoreAdvancest);
+        g_log->v01((void *)g_lcoreAdvanceStoryLineName);
         throw;
     }
 }
@@ -699,7 +703,7 @@ int LCORE::SetStoryLineQuest(const char *story, char *quest)
     {
         m_questCheckPending = 1;
         char fileName[256];
-        wsprintfA(fileName, aSQl_0, story);
+        wsprintfA(fileName, g_storyFileNameFormat, story);
         int i;
         for (i = 0; i < m_scriptCount; ++i)
         {
@@ -713,7 +717,7 @@ int LCORE::SetStoryLineQuest(const char *story, char *quest)
         if (cur < (int)m_scripts[i]->m_recordCount)
         {
             g_action.LoadAction(m_slots[0].iface, m_scripts[i]->m_recCommand);
-            CORE_Trace(this, aSetQuestSForSl, m_scripts[i]->m_recName, m_scripts[i]->m_fileName);
+            CORE_Trace(this, g_setStoryQuestFormat, m_scripts[i]->m_recName, m_scripts[i]->m_fileName);
             if (m_questCheckPending)
             {
                 g_action.SetInterface(m_slots[0].iface, 5000);
@@ -727,19 +731,19 @@ int LCORE::SetStoryLineQuest(const char *story, char *quest)
         }
         else
         {
-            CORE_Trace(this, aStorySClosed, m_scripts[i]->m_fileName);
+            CORE_Trace(this, g_storyClosedFormat, m_scripts[i]->m_fileName);
         }
         return 1;
     }
     catch (int e)
     {
         g_log->v01((void *)e);
-        g_log->v01((void *)aLcoreSetstoryl);
+        g_log->v01((void *)g_lcoreSetStoryLineQuestName);
         throw 0;
     }
     catch (...)
     {
-        g_log->v01((void *)aLcoreSetstoryl);
+        g_log->v01((void *)g_lcoreSetStoryLineQuestName);
         throw;
     }
 }
@@ -751,7 +755,7 @@ int LCORE::SetStoryLineQuest(const char *story, char *quest)
 int LCORE::CheckQuests()
 {
     CORE_QUEST_LOCALS locals;
-    CORE_Trace(this, aQuestsChecking);
+    CORE_Trace(this, g_questsCheckingTrace);
     for (int cmd = 0; cmd < 5; ++cmd)
     {
         for (int scriptIdx = 0; scriptIdx < m_scriptCount; ++scriptIdx)
@@ -766,7 +770,7 @@ int LCORE::CheckQuests()
             if (type != cmd)
                 continue;
             const unsigned char *cursor = data + 1;
-            CORE_Trace(this, aStoryLineSQues, script->m_fileName, script->m_recName);
+            CORE_Trace(this, g_storyLineQuestTrace, script->m_fileName, script->m_recName);
             unsigned char sub = *cursor++;
             int advance = 0;
             if (type == 1)
@@ -775,7 +779,7 @@ int LCORE::CheckQuests()
                 {
                     case 0:
                     {
-                        CORE_Trace(this, aObtainPerson);
+                        CORE_Trace(this, g_traceObtainPerson);
                         CoreReadScriptString(&cursor, locals.name);
                         int idx = -1;
                         for (int j = 0; j < m_playerCount; ++j)
@@ -793,7 +797,7 @@ int LCORE::CheckQuests()
                     }
                     case 3:
                     {
-                        CORE_Trace(this, aObtainItem);
+                        CORE_Trace(this, g_traceObtainItem);
                         CoreReadScriptString(&cursor, locals.name);
                         int need = (int)CoreReadDword(&cursor);
                         CORE_PLAYER *cur = m_players[m_selectedPlayer];
@@ -804,7 +808,7 @@ int LCORE::CheckQuests()
                     }
                     case 4:
                     {
-                        CORE_Trace(this, aObtainGoods);
+                        CORE_Trace(this, g_traceObtainGoods);
                         CoreReadScriptString(&cursor, locals.name);
                         int need = (int)CoreReadDword(&cursor);
                         CORE_PLAYER *cur = m_players[m_selectedPlayer];
@@ -815,7 +819,7 @@ int LCORE::CheckQuests()
                     }
                     case 12:
                     {
-                        CORE_Trace(this, aObtainRank);
+                        CORE_Trace(this, g_traceObtainRank);
                         dword value = CoreReadDword(&cursor);
                         CORE_PLAYER *cur = m_players[m_selectedPlayer];
                         if (cur->m_profile.monthCount >= (int)value)
@@ -824,7 +828,7 @@ int LCORE::CheckQuests()
                     }
                     case 20:
                     {
-                        CORE_Trace(this, aObtainReputati);
+                        CORE_Trace(this, g_traceObtainReputation);
                         dword value = CoreReadDword(&cursor);
                         CORE_PLAYER *cur = m_players[m_selectedPlayer];
                         if (cur->m_profile.experience >= (int)value)
@@ -833,7 +837,7 @@ int LCORE::CheckQuests()
                     }
                     case 24:
                     {
-                        CORE_Trace(this, aObtainOfficer);
+                        CORE_Trace(this, g_traceObtainOfficer);
                         dword slot = CoreReadDword(&cursor);
                         CORE_PLAYER *cur = m_players[m_selectedPlayer];
                         if (slot <= 5 && cur->m_slots[slot])
@@ -848,7 +852,7 @@ int LCORE::CheckQuests()
             {
                 if (!sub)
                 {
-                    CORE_Trace(this, aKillPerson);
+                    CORE_Trace(this, g_traceKillPerson);
                     CoreReadScriptString(&cursor, locals.name);
                     int idx = -1;
                     for (int j = 0; j < m_playerCount; ++j)
@@ -872,7 +876,7 @@ int LCORE::CheckQuests()
             {
                 if (!sub)
                 {
-                    CORE_Trace(this, aEscortPerson);
+                    CORE_Trace(this, g_traceEscortPerson);
                     CoreReadScriptString(&cursor, locals.name);
                     int idx = -1;
                     for (int j = 0; j < m_playerCount; ++j)
@@ -889,9 +893,10 @@ int LCORE::CheckQuests()
                         if (tag == 7)
                         {
                             cursor += sizeof(dword);
-                            memcpy(locals.dataBuf, cursor, sizeof(locals.dataBuf));
+                            memcpy(locals.dataBuffer, cursor, sizeof(locals.dataBuffer));
                             CORE_PLAYER *p = m_players[idx];
-                            if (!strcmp(p->m_profile.location.name, locals.dataBuf) && p->m_profile.location.type != 1)
+                            if (!strcmp(p->m_profile.location.name, locals.dataBuffer)
+                                && p->m_profile.location.type != 1)
                                 advance = 1;
                         }
                     }
@@ -899,10 +904,10 @@ int LCORE::CheckQuests()
             }
             else if (type == 4 && sub == 18)
             {
-                CORE_Trace(this, aMatch);
+                CORE_Trace(this, g_traceMatch);
                 CoreReadScriptString(&cursor, locals.name);
-                locals.idf.Open(aResourceWorlds_5);
-                int found = locals.idf.FindRecord(aName_4, locals.name);
+                locals.idf.Open(g_nationsIdfPathQuest);
+                int found = locals.idf.FindRecord(g_idfNameFieldQuest, locals.name);
                 locals.idf.Close();
                 if (found < 0)
                     found = 0;
@@ -912,11 +917,11 @@ int LCORE::CheckQuests()
                 {
                     if (tag == 7)
                     {
-                        memcpy(locals.dataBuf, cursor, sizeof(locals.dataBuf));
+                        memcpy(locals.dataBuffer, cursor, sizeof(locals.dataBuffer));
                         if (g_nationTable.count > 0)
                         {
                             int nationIdx = 0;
-                            while (strcmp(locals.dataBuf, g_nations[nationIdx].name))
+                            while (strcmp(locals.dataBuffer, g_nations[nationIdx].name))
                             {
                                 if (++nationIdx >= (int)g_nationTable.count)
                                     break;
@@ -949,10 +954,10 @@ int LCORE::CheckQuests()
     return 0;
 }
 
-// 0x10009A30: SomeEventA (player death / event handling).
+// 0x10009A30: HandlePlayerDeath (player death / event handling).
 // ---------------------------------------------------------------------------
 
-int LCORE::SomeEventA(CORE_PACKET *packet)
+int LCORE::HandlePlayerDeath(CORE_PACKET *packet)
 {
     m_questCheckPending = 1;
     if (!packet)
@@ -968,9 +973,9 @@ int LCORE::SomeEventA(CORE_PACKET *packet)
             {
                 m_questCheckPending = 1;
                 m_state = 1;
-                strcpy(m_menuName, aCinema_9);
-                strcpy(m_subName, aDeath_0);
-                if (!_strcmpi(m_menuName, aCinema_1))
+                strcpy(m_menuName, g_menuCinemaDeathAlt);
+                strcpy(m_subName, g_subMenuDeathAlt);
+                if (!_strcmpi(m_menuName, g_menuCinema))
                 {
                     m_forceInterfaceReload = 1;
                     m_cinemaMenu = 1;
@@ -979,14 +984,14 @@ int LCORE::SomeEventA(CORE_PACKET *packet)
             }
             else
             {
-                DWORD tc = GetTickCount();
+                DWORD tickCount = GetTickCount();
                 m_questCheckPending = 1;
                 m_state = 1;
-                if ((tc & 2) == 0)
+                if ((tickCount & 2) == 0)
                 {
-                    strcpy(m_menuName, aCinema_11);
-                    strcpy(m_subName, aUnderwater_0);
-                    if (!_strcmpi(m_menuName, aCinema_1))
+                    strcpy(m_menuName, g_menuCinemaUnderwaterAlt);
+                    strcpy(m_subName, g_subMenuUnderwaterAlt);
+                    if (!_strcmpi(m_menuName, g_menuCinema))
                     {
                         m_forceInterfaceReload = 1;
                         m_cinemaMenu = 1;
@@ -995,9 +1000,9 @@ int LCORE::SomeEventA(CORE_PACKET *packet)
                 }
                 else
                 {
-                    strcpy(m_menuName, aCinema_10);
-                    strcpy(m_subName, aDeathShark_0);
-                    if (!_strcmpi(m_menuName, aCinema_1))
+                    strcpy(m_menuName, g_menuCinemaDeathSharkAlt);
+                    strcpy(m_subName, g_subMenuDeathSharkAlt);
+                    if (!_strcmpi(m_menuName, g_menuCinema))
                     {
                         m_forceInterfaceReload = 1;
                         m_cinemaMenu = 1;
@@ -1011,7 +1016,7 @@ int LCORE::SomeEventA(CORE_PACKET *packet)
             m_slots[0].name[0] = 0;
             if (m_slots[0].iface)
             {
-                int h = m_slots[0].iface->v42(aCameraFollow_0, 0);
+                int h = m_slots[0].iface->v42(g_cameraFollowWindowNameAlt, 0);
                 CORE_ApiTable(m_slots[0].iface)->event(m_slots[0].iface, 19, h);
             }
             m_sequenceTimer = 10000;
@@ -1036,9 +1041,9 @@ int LCORE::SomeEventA(CORE_PACKET *packet)
             {
                 m_questCheckPending = 1;
                 m_state = 1;
-                strcpy(m_menuName, aCinema_6);
-                strcpy(m_subName, aDeath);
-                if (!_strcmpi(m_menuName, aCinema_1))
+                strcpy(m_menuName, g_menuCinemaDeath);
+                strcpy(m_subName, g_subMenuDeath);
+                if (!_strcmpi(m_menuName, g_menuCinema))
                 {
                     m_forceInterfaceReload = 1;
                     m_cinemaMenu = 1;
@@ -1047,14 +1052,14 @@ int LCORE::SomeEventA(CORE_PACKET *packet)
             }
             else
             {
-                DWORD tc = GetTickCount();
+                DWORD tickCount = GetTickCount();
                 m_questCheckPending = 1;
                 m_state = 1;
-                if ((tc & 2) == 0)
+                if ((tickCount & 2) == 0)
                 {
-                    strcpy(m_menuName, aCinema_8);
-                    strcpy(m_subName, aUnderwater);
-                    if (!_strcmpi(m_menuName, aCinema_1))
+                    strcpy(m_menuName, g_menuCinemaUnderwater);
+                    strcpy(m_subName, g_subMenuUnderwater);
+                    if (!_strcmpi(m_menuName, g_menuCinema))
                     {
                         m_forceInterfaceReload = 1;
                         m_cinemaMenu = 1;
@@ -1063,9 +1068,9 @@ int LCORE::SomeEventA(CORE_PACKET *packet)
                 }
                 else
                 {
-                    strcpy(m_menuName, aCinema_7);
-                    strcpy(m_subName, aDeathShark);
-                    if (!_strcmpi(m_menuName, aCinema_1))
+                    strcpy(m_menuName, g_menuCinemaDeathShark);
+                    strcpy(m_subName, g_subMenuDeathShark);
+                    if (!_strcmpi(m_menuName, g_menuCinema))
                     {
                         m_forceInterfaceReload = 1;
                         m_cinemaMenu = 1;
@@ -1079,7 +1084,7 @@ int LCORE::SomeEventA(CORE_PACKET *packet)
             m_slots[0].name[0] = 0;
             if (m_slots[0].iface)
             {
-                int h = m_slots[0].iface->v42(aCameraFollow, 0);
+                int h = m_slots[0].iface->v42(g_cameraFollowWindowName, 0);
                 CORE_ApiTable(m_slots[0].iface)->event(m_slots[0].iface, 19, h);
             }
             m_sequenceTimer = 0;
@@ -1118,12 +1123,12 @@ void LCORE::CheckMarques()
     if (result >= 0 && m_players[result])
     {
         CORE_PLAYER *p = m_players[result];
-        if (p->GetItem(aEnglishLetterO) > 0 && g_marqueStates[0] != 1)
-            p->TakeItem(aEnglishLetterO_0, 1);
-        if (p->GetItem(aSpanishLetterO) > 0 && g_marqueStates[3] != 1)
-            p->TakeItem(aSpanishLetterO_0, 1);
-        result = p->GetItem(aFrenchLetterOf);
+        if (p->GetItem(g_englishLetterOfMarque) > 0 && g_marqueStates[0] != 1)
+            p->TakeItem(g_englishLetterOfMarqueTake, 1);
+        if (p->GetItem(g_spanishLetterOfMarque) > 0 && g_marqueStates[3] != 1)
+            p->TakeItem(g_spanishLetterOfMarqueTake, 1);
+        result = p->GetItem(g_frenchLetterOfMarque);
         if (result > 0 && g_marqueStates[2] != 1)
-            p->TakeItem(aFrenchLetterOf_0, 1);
+            p->TakeItem(g_frenchLetterOfMarqueTake, 1);
     }
 }

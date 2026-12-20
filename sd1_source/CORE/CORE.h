@@ -565,7 +565,7 @@ struct CORE_UI_NODE
     byte unk_030[0x20];        // +0x030 .. +0x04F
     CORE_PLAYER *player;       // +0x050
     byte unk_054[0xEC];        // +0x054 .. +0x13F
-    int fields[6];             // +0x140 .. +0x157
+    int fieldValues[6];        // +0x140 .. +0x157
     int data[54];              // +0x158 .. +0x22F
 };
 
@@ -589,7 +589,7 @@ struct CORE_CHAR_RECORD
 struct CORE_WORLD_BLOCK
 {
     byte unk_00[0x18];  // +0x00 .. +0x17
-    int fields[6];      // +0x18 .. +0x2F
+    int fieldValues[6];  // +0x18 .. +0x2F
     byte unk_30[0x31];  // +0x30 .. +0x60
 };
 
@@ -600,8 +600,8 @@ struct CORE_CORE_TABLE
     CORE_CHAR_RECORD chars[32];  // +0x0008 .. +0x1D07
     CORE_WORLD_BLOCK world;      // +0x1D08 .. +0x1D68
     byte coordData[0x280];       // +0x1D69 .. +0x1FE8
-    byte pad[3];                 // +0x1FE9 .. +0x1FEB
-    int flag;                    // +0x1FEC
+    byte pad_1FE9[3];            // +0x1FE9 .. +0x1FEB
+    int hasCoordData;            // +0x1FEC
 };
 
 struct CORE_TOWN_RECORD
@@ -658,7 +658,7 @@ public:
     int AdvanceStoryLine(int index);                         // 0x10008F00
     int SetStoryLineQuest(const char *story, char *quest);   // 0x100090F0
     int CheckQuests();                                       // 0x100092D0
-    int SomeEventA(CORE_PACKET *packet);                     // 0x10009A30
+    int HandlePlayerDeath(CORE_PACKET *packet);              // 0x10009A30
     int RestoreGameState();                                  // 0x10009FF0
     int SaveGame(const char *file);                          // 0x1000A430
     int LoadGame(const char *file);                          // 0x1000B0F0
