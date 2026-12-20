@@ -296,7 +296,10 @@ public:
     dword m_unk_08;  // +0x08
 };
 
-// EXCLUSIVE_ENTITY at SERVER+0x36B14.
+// Pointer view used by SERVER::m_exclusiveEntity (+0x36B14). Only the vtable
+// slot 3 Execute(delta) is called through this view (g01_server.cpp); slots
+// 1/2 (v01/v02) have no definitions, callers, or reference-name evidence and
+// keep the numbered placeholders.
 class EXCLUSIVE_ENTITY
 {
 public:
@@ -472,10 +475,10 @@ public:
         dword m_traceSize;
     };
 
-    ENGINE_CORE_API m_api1;   // +0x4778C..+0x47797
-    ENGINE_2D_API m_api2;     // +0x47798..+0x477A3
-    ENGINE_SOUND_API m_api3;  // +0x477A4..+0x477AF
-    SERVER_API_4 m_api4;      // +0x477B0..+0x477BB
+    ENGINE_CORE_API m_coreApi;    // +0x4778C..+0x47797
+    ENGINE_2D_API m_render2dApi;  // +0x47798..+0x477A3
+    ENGINE_SOUND_API m_soundApi;  // +0x477A4..+0x477AF
+    SERVER_API_4 m_movieApi;      // +0x477B0..+0x477BB
 
     union
     {

@@ -122,7 +122,7 @@ BOOL CMainMap::Realize()
             MapBlitImage(m_canvasSurface, m_backgroundSurface, 0, 0, 0);
             DrawIslands();
             DrawAnchors();
-            m_2d->Reset();
+            m_map2d->Reset();
             if (m_messageVisible)
                 MapBlitRect(m_canvasSurface, m_messageTexture, &m_messageRect, 0);
             m_refresh = 0;

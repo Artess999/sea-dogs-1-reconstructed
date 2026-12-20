@@ -448,6 +448,8 @@ public:
     virtual dword ProcessMessage(dword iMsg, dword wParam,
                                  dword lParam) = 0;  // slot 6
 
+    // Slots 8/9 are empty default stubs: no override, caller, or reference
+    // name evidence, so the numbered placeholders stay.
     virtual void v8(dword)
     {
     }  // slot 8
@@ -456,8 +458,8 @@ public:
     {
     }  // slot 9
 
-    int m_surface4;     // +0x04
-    int m_surface8;     // +0x08
+    int m_backgroundSurface;  // +0x04
+    int m_canvasSurface;      // +0x08
     int unk_0C;         // +0x0C
     int m_initialized;  // +0x10
     int m_stopRequested;  // +0x14

@@ -9,8 +9,8 @@ CLogBook::CLogBook()
 {
     m_initialized = 0;
     m_stopRequested = 1;
-    m_surface4 = -1;
-    m_surface8 = -1;
+    m_backgroundSurface = -1;
+    m_canvasSurface = -1;
     m_redraw = 1;
     unk_40 = 0;
     m_canBringToFront = 0;
@@ -39,35 +39,35 @@ dword CLogBook::Init()
     try
     {
         m_wrapper = new STATUS_UI_WRAPPER(g_api, 0);
-        m_surface4 = LoadTextureName(g_path->GetString(g_strLogBook, g_strBackground), g_scratchBuffer);
+        m_backgroundSurface = LoadTextureName(g_path->GetString(g_strLogBook, g_strBackground), g_scratchBuffer);
         m_offsetX = 0;
         m_offsetY = 0;
         m_wrapper->SetCallback(0, 0);
         m_screenRect = g_screenRect;
-        m_surface8 = CreateSurface(&m_screenRect);
+        m_canvasSurface = CreateSurface(&m_screenRect);
         dword copySurface = CreateSurface(&m_screenRect);
-        BlitImageRect((int)copySurface, m_surface4, &g_screenRect, 0);
-        g_api2d->ReleaseSprite(m_surface4);
-        m_surface4 = (int)copySurface;
+        BlitImageRect((int)copySurface, m_backgroundSurface, &g_screenRect, 0);
+        g_api2d->ReleaseSprite(m_backgroundSurface);
+        m_backgroundSurface = (int)copySurface;
 
-        STATUS_CreateButton(g_strSStuff, g_strLbChest, m_surface4, 4, 0, 0x0F, (int)CLogBook::ButtonCallback, this,
-                            &m_buttons[4], m_wrapper);
-        STATUS_CreateButton(g_strSStuff_0, g_strLbStuff, m_surface4, 1, 0, 0x0F, (int)CLogBook::ButtonCallback, this,
-                            &m_buttons[1], m_wrapper);
-        STATUS_CreateButton(g_strSStuff_1, g_strLbGoods, m_surface4, 2, 0, 0x0F, (int)CLogBook::ButtonCallback, this,
-                            &m_buttons[2], m_wrapper);
-        STATUS_CreateButton(g_strSStuff_2, g_strLbShip, m_surface4, 3, 0, 0x0F, (int)CLogBook::ButtonCallback, this,
-                            &m_buttons[3], m_wrapper);
-        STATUS_CreateButton(g_strSStuff_3, g_strLbLogbook, m_surface4, 5, 0, 0x0F, (int)CLogBook::ButtonCallback, this,
-                            &m_buttons[5], m_wrapper);
-        STATUS_CreateButton(g_strSStuff_4, g_strLbExit, m_surface4, 0, 0, 0x0F, (int)CLogBook::ButtonCallback, this,
-                            &m_buttons[0], m_wrapper);
+        STATUS_CreateButton(g_strSStuff, g_strLbChest, m_backgroundSurface, 4, 0, 0x0F, (int)CLogBook::ButtonCallback,
+                            this, &m_buttons[4], m_wrapper);
+        STATUS_CreateButton(g_strSStuff_0, g_strLbStuff, m_backgroundSurface, 1, 0, 0x0F, (int)CLogBook::ButtonCallback,
+                            this, &m_buttons[1], m_wrapper);
+        STATUS_CreateButton(g_strSStuff_1, g_strLbGoods, m_backgroundSurface, 2, 0, 0x0F, (int)CLogBook::ButtonCallback,
+                            this, &m_buttons[2], m_wrapper);
+        STATUS_CreateButton(g_strSStuff_2, g_strLbShip, m_backgroundSurface, 3, 0, 0x0F, (int)CLogBook::ButtonCallback,
+                            this, &m_buttons[3], m_wrapper);
+        STATUS_CreateButton(g_strSStuff_3, g_strLbLogbook, m_backgroundSurface, 5, 0, 0x0F,
+                            (int)CLogBook::ButtonCallback, this, &m_buttons[5], m_wrapper);
+        STATUS_CreateButton(g_strSStuff_4, g_strLbExit, m_backgroundSurface, 0, 0, 0x0F, (int)CLogBook::ButtonCallback,
+                            this, &m_buttons[0], m_wrapper);
         ((CButton *)m_buttons[5].m_control)->SetState(0);
-        STATUS_DrawFrame(g_strCommon, g_strVignetteMain, m_surface4);
-        STATUS_CreateButton(g_strLogBook_0, g_strLbNext, m_surface4, 6, 0, 0x0F, (int)CLogBook::ButtonCallback, this,
-                            &m_buttons[6], m_wrapper);
-        STATUS_CreateButton(g_strLogBook_1, g_strLbPrev, m_surface4, 7, 0, 0x0F, (int)CLogBook::ButtonCallback, this,
-                            &m_buttons[7], m_wrapper);
+        STATUS_DrawFrame(g_strCommon, g_strVignetteMain, m_backgroundSurface);
+        STATUS_CreateButton(g_strLogBook_0, g_strLbNext, m_backgroundSurface, 6, 0, 0x0F, (int)CLogBook::ButtonCallback,
+                            this, &m_buttons[6], m_wrapper);
+        STATUS_CreateButton(g_strLogBook_1, g_strLbPrev, m_backgroundSurface, 7, 0, 0x0F, (int)CLogBook::ButtonCallback,
+                            this, &m_buttons[7], m_wrapper);
 
         CButton *next = (CButton *)m_buttons[6].m_control;
         CButton *prev = (CButton *)m_buttons[7].m_control;
@@ -86,21 +86,21 @@ dword CLogBook::Init()
         for (int i = 0; i < 4; ++i)
         {
             sprintf(buffer, g_strFormatNationKey, i);
-            STATUS_CreateLabel(g_strLogBook_2, buffer, m_surface4, &m_labels[i], 0, 0, 1, 0);
+            STATUS_CreateLabel(g_strLogBook_2, buffer, m_backgroundSurface, &m_labels[i], 0, 0, 1, 0);
         }
 
-        m_editPage1 = STATUS_CreateEdit(g_strLogBook_3, g_strEditPage1, m_surface4, 0, (int)CLogBook::EditHelpCallback,
-                                        this, m_wrapper);
+        m_editPage1 = STATUS_CreateEdit(g_strLogBook_3, g_strEditPage1, m_backgroundSurface, 0,
+                                        (int)CLogBook::EditHelpCallback, this, m_wrapper);
         m_editPage1->SetScrollOffset(0);
-        m_editPage2 = STATUS_CreateEdit(g_strLogBook_4, g_strEditPage2, m_surface4, 0, (int)CLogBook::EditHelpCallback,
-                                        this, m_wrapper);
+        m_editPage2 = STATUS_CreateEdit(g_strLogBook_4, g_strEditPage2, m_backgroundSurface, 0,
+                                        (int)CLogBook::EditHelpCallback, this, m_wrapper);
         m_editPage2->SetScrollOffset(0);
 
-        STATUS_CreateText(g_strLogBook_5, g_strTitle0, m_surface4, &m_titles[0]);
+        STATUS_CreateText(g_strLogBook_5, g_strTitle0, m_backgroundSurface, &m_titles[0]);
         for (int j = 1; j < 0x40; ++j)
         {
             sprintf(buffer, g_strTitleD, j);
-            if (!STATUS_CreateText(g_strLogBook_6, buffer, m_surface4, &m_titles[j]))
+            if (!STATUS_CreateText(g_strLogBook_6, buffer, m_backgroundSurface, &m_titles[j]))
                 break;
         }
 
@@ -109,7 +109,7 @@ dword CLogBook::Init()
         g_path->GetRectEx(g_strLogBook_9, g_strRectFrance, (int *)&m_nationRects[2], g_scaleXBase, g_scaleYBase);
         g_path->GetRectEx(g_strLogBook_10, g_strRectPirate, (int *)&m_nationRects[3], g_scaleXBase, g_scaleYBase);
         g_path->GetRectEx(g_strLogBook_11, g_strRectCivil, (int *)&m_nationRects[4], g_scaleXBase, g_scaleYBase);
-        STATUS_GetIniRect(g_strLogBook_12, g_strRamka, -1, 0, 0, m_surface4, 0);
+        STATUS_GetIniRect(g_strLogBook_12, g_strRamka, -1, 0, 0, m_backgroundSurface, 0);
         return 0;
     }
     catch (int errorCode)
@@ -142,7 +142,7 @@ dword CLogBook::Start()
         m_firstLine = (m_lineCount > 0) ? m_lineCount + 0x14 : 0;
         SetCurrentQuest(0);
         NewPage(0);
-        BlitImageAuto(m_surface8, m_surface4, 0, 0, 0);
+        BlitImageAuto(m_canvasSurface, m_backgroundSurface, 0, 0, 0);
         m_wrapper->SetModal(0);
         m_wrapper->UpdateAll();
         m_rebuild = 1;
@@ -326,7 +326,7 @@ dword CLogBook::Realize()
     {
         if (m_rebuild)
         {
-            BlitImageAuto(m_surface8, m_surface4, 0, 0, 0);
+            BlitImageAuto(m_canvasSurface, m_backgroundSurface, 0, 0, 0);
             m_wrapper->UpdateAll();
             dword *flags = g_player->m_pFlags;
             if (flags)
@@ -336,7 +336,7 @@ dword CLogBook::Realize()
                 {
                     if (i == 1)
                         continue;
-                    STATUS_DrawText(g_uiFont, m_labels[i].m_fontName, m_labels[i].m_fontSize, m_surface8,
+                    STATUS_DrawText(g_uiFont, m_labels[i].m_fontName, m_labels[i].m_fontSize, m_canvasSurface,
                                     m_labels[i].m_x, m_labels[i].m_y, (char)m_labels[i].m_flags, 0, m_labels[i].m_color,
                                     texts[flags[i]]);
                 }
@@ -346,7 +346,7 @@ dword CLogBook::Realize()
         }
         if (m_redraw)
         {
-            DrawImageRect(m_surface8, m_offsetX, m_offsetY, 0);
+            DrawImageRect(m_canvasSurface, m_offsetX, m_offsetY, 0);
         }
         m_redraw = 0;
         return 1;
@@ -490,7 +490,7 @@ dword __fastcall CLogBook::ButtonCallback(CButton *button, CLogBook *self)
 
         int id = button->m_id;
         int surface = self->m_buttons[id].m_surfaces[button->m_state];
-        BlitImageAuto(self->m_surface8, surface, button->m_rect.left, button->m_rect.top, 1);
+        BlitImageAuto(self->m_canvasSurface, surface, button->m_rect.left, button->m_rect.top, 1);
 
         if (oldState == 1 || clicked)
         {
@@ -550,7 +550,7 @@ dword __fastcall CLogBook::EditHelpCallback(CEdit *edit, CLogBook *self)
         rc.right = (int)((double)g_scaleXBase * 20.0 + (double)edit->m_rect.right);
         rc.bottom = edit->m_rect.bottom;
         self->m_redraw = 1;
-        BlitRect(self->m_surface8, self->m_surface4, &rc, 0, 0, 0);
+        BlitRect(self->m_canvasSurface, self->m_backgroundSurface, &rc, 0, 0, 0);
 
         g_uiFont->m_hasAvg = 1;
         g_uiFont->m_avgR = 0xEF;
@@ -569,7 +569,7 @@ dword __fastcall CLogBook::EditHelpCallback(CEdit *edit, CLogBook *self)
                 len = 0x3FF;
             strncpy(buffer, edit->m_lines[i].start, len);
             buffer[len] = 0;
-            STATUS_DrawText(g_uiFont, edit->m_fontName, edit->m_fontSize, self->m_surface8, edit->m_rect.left,
+            STATUS_DrawText(g_uiFont, edit->m_fontName, edit->m_fontSize, self->m_canvasSurface, edit->m_rect.left,
                             edit->m_rect.top + (i - edit->m_topLine) * edit->m_lineHeight, 0, 1, edit->m_color,
                             g_strFormatStr, buffer);
         }

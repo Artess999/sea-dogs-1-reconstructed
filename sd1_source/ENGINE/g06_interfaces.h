@@ -16,10 +16,10 @@
 //   +0x0000  dword m_unk_0000
 //   +0x0004  dword m_unk_0004
 //   +0x0008  ENGINE_IDF * m_pIdf
-//   +0x000C  API_BASE_CON m_api1      (95-slot interface, vtable 0x4316E8)
-//   +0x0018  ENGINE_2D_API m_api2     (16-slot interface, vtable 0x4316A8)
-//   +0x0024  ENGINE_CORE_API m_api3   (45-slot interface, vtable 0x4315F4)
-//   +0x0030  ENGINE_SOUND_API m_api4  (14-slot interface, vtable 0x4315BC)
+//   +0x000C  API_BASE_CON m_baseApi        (95-slot interface, vtable 0x4316E8)
+//   +0x0018  ENGINE_2D_API m_render2dApi   (16-slot interface, vtable 0x4316A8)
+//   +0x0024  ENGINE_CORE_API m_coreApi     (45-slot interface, vtable 0x4315F4)
+//   +0x0030  ENGINE_SOUND_API m_soundApi   (14-slot interface, vtable 0x4315BC)
 // Each embedded interface object is 12 bytes: vfptr, m_nLayerIndex, m_nLayerId.
 
 class ENGINE_IDF;

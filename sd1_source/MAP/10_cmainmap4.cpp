@@ -292,7 +292,7 @@ BOOL CMainMap::ProcessMessage(DWORD msg, DWORD wParam, DWORD lParam)
                 }
             }
         }
-        m_2d->ProcessEvent(&pt, (int)msg, (int)wParam, (int)lParam);
+        m_map2d->ProcessEvent(&pt, (int)msg, (int)wParam, (int)lParam);
     }
     catch (int e)
     {

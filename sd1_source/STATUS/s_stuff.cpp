@@ -19,8 +19,8 @@ CSStuff::CSStuff()
 {
     m_stopRequested = 1;
     m_initialized = 0;
-    m_surface4 = -1;
-    m_surface8 = -1;
+    m_backgroundSurface = -1;
+    m_canvasSurface = -1;
     m_redraw = 1;
     unk_40 = 0;
     m_canBringToFront = 0;
@@ -47,28 +47,28 @@ dword CSStuff::Init()
     {
         m_wrapper = new STATUS_UI_WRAPPER(g_api, 0);
         const char *background = g_path->GetString(g_strSStuff_28, g_strBackground_3);
-        m_surface4 = LoadTextureName(background, g_scratchBuffer);
+        m_backgroundSurface = LoadTextureName(background, g_scratchBuffer);
         m_offsetX = 0;
         m_offsetY = 0;
         m_wrapper->SetCallback(0, 0);
         m_screenRect = g_screenRect;
-        m_surface8 = (int)CreateSurface(&m_screenRect);
+        m_canvasSurface = (int)CreateSurface(&m_screenRect);
         int workSurface = (int)CreateSurface(&m_screenRect);
-        BlitImageRect(workSurface, m_surface4, &g_screenRect, 0);
-        g_api2d->ReleaseSprite(m_surface4);
-        m_surface4 = workSurface;
+        BlitImageRect(workSurface, m_backgroundSurface, &g_screenRect, 0);
+        g_api2d->ReleaseSprite(m_backgroundSurface);
+        m_backgroundSurface = workSurface;
 
-        STATUS_CreateButton(g_strSStuff_29, g_strLbChest_3, m_surface4, 4, 0, 15, (int)ButtonCallback, this,
+        STATUS_CreateButton(g_strSStuff_29, g_strLbChest_3, m_backgroundSurface, 4, 0, 15, (int)ButtonCallback, this,
                             &m_buttons[4], m_wrapper);
-        STATUS_CreateButton(g_strSStuff_30, g_strLbStuff_3, m_surface4, 1, 0, 15, (int)ButtonCallback, this,
+        STATUS_CreateButton(g_strSStuff_30, g_strLbStuff_3, m_backgroundSurface, 1, 0, 15, (int)ButtonCallback, this,
                             &m_buttons[1], m_wrapper);
-        STATUS_CreateButton(g_strSStuff_31, g_strLbGoods_3, m_surface4, 2, 0, 15, (int)ButtonCallback, this,
+        STATUS_CreateButton(g_strSStuff_31, g_strLbGoods_3, m_backgroundSurface, 2, 0, 15, (int)ButtonCallback, this,
                             &m_buttons[2], m_wrapper);
-        STATUS_CreateButton(g_strSStuff_32, g_strLbShip_3, m_surface4, 3, 0, 15, (int)ButtonCallback, this,
+        STATUS_CreateButton(g_strSStuff_32, g_strLbShip_3, m_backgroundSurface, 3, 0, 15, (int)ButtonCallback, this,
                             &m_buttons[3], m_wrapper);
-        STATUS_CreateButton(g_strSStuff_33, g_strLbLogBook_3, m_surface4, 5, 0, 15, (int)ButtonCallback, this,
+        STATUS_CreateButton(g_strSStuff_33, g_strLbLogBook_3, m_backgroundSurface, 5, 0, 15, (int)ButtonCallback, this,
                             &m_buttons[5], m_wrapper);
-        STATUS_CreateButton(g_strSStuff_34, g_strLbExit_3, m_surface4, 0, 0, 15, (int)ButtonCallback, this,
+        STATUS_CreateButton(g_strSStuff_34, g_strLbExit_3, m_backgroundSurface, 0, 0, 15, (int)ButtonCallback, this,
                             &m_buttons[0], m_wrapper);
         STATUS_CreateButton(g_strSStuff_35, g_strLbOfficerFire, -1, 7, 0, 15, (int)ButtonCallback, this, &m_buttons[7],
                             m_wrapper);
@@ -82,42 +82,42 @@ dword CSStuff::Init()
                             m_wrapper);
         ((CButton *)m_buttons[1].m_control)->SetState(0);
 
-        STATUS_CreateText(g_strSStuff_40, g_strTitle0_3, m_surface4, &m_titles[0]);
+        STATUS_CreateText(g_strSStuff_40, g_strTitle0_3, m_backgroundSurface, &m_titles[0]);
 
         RECT rc;
-        STATUS_GetIniRect(g_strSStuff_41, g_strRamkaCaptain, -1, 0, 0, m_surface4, &rc);
-        BlitImage(m_surface4, g_faceImage, &rc, 0, 0, 0);
+        STATUS_GetIniRect(g_strSStuff_41, g_strRamkaCaptain, -1, 0, 0, m_backgroundSurface, &rc);
+        BlitImage(m_backgroundSurface, g_faceImage, &rc, 0, 0, 0);
 
-        STATUS_CreateLabel(g_strSStuff_42, g_strKeyCrewNum, m_surface8, &m_labelCrewNum, 0, 0, 1, 0);
+        STATUS_CreateLabel(g_strSStuff_42, g_strKeyCrewNum, m_canvasSurface, &m_labelCrewNum, 0, 0, 1, 0);
         g_path->GetRectEx(g_strSStuff_43, g_strRectCrew, (int *)&rc, g_scaleXBase, g_scaleYBase);
         int crewIcon = LoadCachedImage(g_strCrewIconTga, g_scratchBuffer);
-        BlitImageRect(m_surface4, crewIcon, &rc, 0);
+        BlitImageRect(m_backgroundSurface, crewIcon, &rc, 0);
 
         char buffer[256];
         for (int titleIndex = 1; titleIndex < 64; ++titleIndex)
         {
             sprintf(buffer, g_strTitleD_3, titleIndex);
-            if (!STATUS_CreateText(g_strSStuff_44, buffer, m_surface4, &m_titles[titleIndex]))
+            if (!STATUS_CreateText(g_strSStuff_44, buffer, m_backgroundSurface, &m_titles[titleIndex]))
                 break;
         }
 
-        m_editSkillDesc = STATUS_CreateEdit(g_strSStuff_45, g_strEditSkillDesc, m_surface4, 0,
+        m_editSkillDesc = STATUS_CreateEdit(g_strSStuff_45, g_strEditSkillDesc, m_backgroundSurface, 0,
                                             (int)STATUS_EditTextCallback, this, m_wrapper);
-        m_editOfficerDesc = STATUS_CreateEdit(g_strSStuff_46, g_strEditOfficerDesc, m_surface4, 0,
+        m_editOfficerDesc = STATUS_CreateEdit(g_strSStuff_46, g_strEditOfficerDesc, m_backgroundSurface, 0,
                                               (int)STATUS_EditTextCallback, this, m_wrapper);
-        m_editCrewHireOnTavern = STATUS_CreateEdit(g_strSStuff_47, g_strEditCrewHireOnTavern, m_surface4, 3,
+        m_editCrewHireOnTavern = STATUS_CreateEdit(g_strSStuff_47, g_strEditCrewHireOnTavern, m_backgroundSurface, 3,
                                                    (int)EditHelpCallback, this, m_wrapper);
         m_editSkillDesc->SetLineHeight(m_editSkillDesc->m_measuredHeight - 2);
         m_editOfficerDesc->SetLineHeight(m_editOfficerDesc->m_measuredHeight - 2);
 
-        m_editCrewAvail = STATUS_CreateEdit(g_strSStuff_48, g_strEditCrewAvail, m_surface4, 0, (int)CrewEditCallback,
-                                            this, m_wrapper);
-        m_editCrewHFire = STATUS_CreateEdit(g_strSStuff_49, g_strEditCrewHFire, m_surface4, 0, (int)CrewEditCallback,
-                                            this, m_wrapper);
-        m_editCrewPrice = STATUS_CreateEdit(g_strSStuff_50, g_strEditCrewPrice, m_surface4, 0, (int)CrewEditCallback,
-                                            this, m_wrapper);
-        m_editHireFire =
-            STATUS_CreateEdit(g_strSStuff_51, g_strEditHireFire, m_surface4, 0, (int)EditHelpCallback, this, m_wrapper);
+        m_editCrewAvail = STATUS_CreateEdit(g_strSStuff_48, g_strEditCrewAvail, m_backgroundSurface, 0,
+                                            (int)CrewEditCallback, this, m_wrapper);
+        m_editCrewHFire = STATUS_CreateEdit(g_strSStuff_49, g_strEditCrewHFire, m_backgroundSurface, 0,
+                                            (int)CrewEditCallback, this, m_wrapper);
+        m_editCrewPrice = STATUS_CreateEdit(g_strSStuff_50, g_strEditCrewPrice, m_backgroundSurface, 0,
+                                            (int)CrewEditCallback, this, m_wrapper);
+        m_editHireFire = STATUS_CreateEdit(g_strSStuff_51, g_strEditHireFire, m_backgroundSurface, 0,
+                                           (int)EditHelpCallback, this, m_wrapper);
 
         STATUS_CreateButton(g_strSStuff_52, g_strLbCrewHire, -1, 8, 0, 15, (int)ButtonCallback, this, &m_buttons[8],
                             m_wrapper);
@@ -138,14 +138,17 @@ dword CSStuff::Init()
         g_path->GetValue(g_strSStuff_61, g_strTextCrewPrice, m_textCrewPrice);
 
         g_path->GetRectEx(g_strSStuff_62, g_strOfficersRect, (int *)&m_officerRect, g_scaleXBase, g_scaleYBase);
-        STATUS_CreateLabel(g_strSStuff_63, g_strKeyOfficerName, m_surface4, &m_labelOfficerName, 0, 0, 1, 0);
-        STATUS_CreateLabel(g_strSStuff_64, g_strKeyOfficerType, m_surface4, &m_labelOfficerType, 0, 0, 1, 0);
-        STATUS_CreateLabel(g_strSStuff_65, g_strKeyOfficerRank, m_surface4, &m_labelOfficerRank, 0, 0, 1, 0);
-        STATUS_CreateLabel(g_strSStuff_66, g_strKeyOfficerRankNum, m_surface4, &m_labelOfficerRankNum, 0, 0, 1, 0);
-        STATUS_CreateLabel(g_strSStuff_67, g_strKeyOfficerSalary, m_surface4, &m_labelOfficerSalary, 0, 0, 1, 0);
-        STATUS_CreateLabel(g_strSStuff_68, g_strKeyOfficerGold, m_surface4, &m_labelOfficerGold, 0, 0, 1, 0);
-        STATUS_CreateLabel(g_strSStuff_69, g_strKeyOfficerGoldNum, m_surface4, &m_labelOfficerGoldNum, 0, 0, 1, 0);
-        STATUS_CreateLabel(g_strSStuff_70, g_strKeyOfficerSkill, m_surface4, &m_labelOfficerSkill, 0, 0, 1, 0);
+        STATUS_CreateLabel(g_strSStuff_63, g_strKeyOfficerName, m_backgroundSurface, &m_labelOfficerName, 0, 0, 1, 0);
+        STATUS_CreateLabel(g_strSStuff_64, g_strKeyOfficerType, m_backgroundSurface, &m_labelOfficerType, 0, 0, 1, 0);
+        STATUS_CreateLabel(g_strSStuff_65, g_strKeyOfficerRank, m_backgroundSurface, &m_labelOfficerRank, 0, 0, 1, 0);
+        STATUS_CreateLabel(g_strSStuff_66, g_strKeyOfficerRankNum, m_backgroundSurface, &m_labelOfficerRankNum, 0, 0, 1,
+                           0);
+        STATUS_CreateLabel(g_strSStuff_67, g_strKeyOfficerSalary, m_backgroundSurface, &m_labelOfficerSalary, 0, 0, 1,
+                           0);
+        STATUS_CreateLabel(g_strSStuff_68, g_strKeyOfficerGold, m_backgroundSurface, &m_labelOfficerGold, 0, 0, 1, 0);
+        STATUS_CreateLabel(g_strSStuff_69, g_strKeyOfficerGoldNum, m_backgroundSurface, &m_labelOfficerGoldNum, 0, 0, 1,
+                           0);
+        STATUS_CreateLabel(g_strSStuff_70, g_strKeyOfficerSkill, m_backgroundSurface, &m_labelOfficerSkill, 0, 0, 1, 0);
 
         memset(m_officerText, 0, sizeof(m_officerText));
         for (int officerIndex = 0; officerIndex < 6; ++officerIndex)
@@ -166,10 +169,10 @@ dword CSStuff::Init()
         m_officerFirst = 0;
         g_path->GetRect(g_strSStuff_71, g_strGerbRect, (int *)&rc);
         STATUS_LABEL_DESC gerbLabel;
-        STATUS_CreateLabel(g_strSStuff_72, g_strKeyGerbName, m_surface4, &gerbLabel, 0, 0, 1, 0);
+        STATUS_CreateLabel(g_strSStuff_72, g_strKeyGerbName, m_backgroundSurface, &gerbLabel, 0, 0, 1, 0);
 
-        m_editOfficer = STATUS_CreateEdit(g_strSStuff_73, g_strEditOfficer, m_surface4, 0, (int)OfficerEditCallback,
-                                          this, m_wrapper);
+        m_editOfficer = STATUS_CreateEdit(g_strSStuff_73, g_strEditOfficer, m_backgroundSurface, 0,
+                                          (int)OfficerEditCallback, this, m_wrapper);
 
         g_path->GetRectEx(g_strSStuff_74, g_strSkillsRect, (int *)&m_skillsRect, g_scaleXBase, g_scaleYBase);
         g_path->GetPair(g_strSStuff_75, g_strSkillDxdy, m_skillDxDy);
@@ -186,8 +189,8 @@ dword CSStuff::Init()
         g_path->GetPair(g_strSStuff_83, g_strPositionSkillDel, m_skillDelPos);
         m_buttons[14].m_control->SetEnabled(0);
 
-        STATUS_CreateLabel(g_strSStuff_84, g_strKeySkillName, m_surface4, &m_labelSkillName, 0, 0, 1, 0);
-        STATUS_CreateLabel(g_strSStuff_85, g_strKeySkillPoints, m_surface4, &m_labelSkillPoints, 0, 0, 1, 0);
+        STATUS_CreateLabel(g_strSStuff_84, g_strKeySkillName, m_backgroundSurface, &m_labelSkillName, 0, 0, 1, 0);
+        STATUS_CreateLabel(g_strSStuff_85, g_strKeySkillPoints, m_backgroundSurface, &m_labelSkillPoints, 0, 0, 1, 0);
 
         char *order = g_path->GetString(g_strSStuff_86, g_strSkillsOrder);
         m_skillOrderCount = 0;
@@ -278,7 +281,7 @@ dword CSStuff::Start()
         BOOL enabled = (PlayerView(g_player)->m_mode == 3);
         m_buttons[8].m_control->SetEnabled(enabled);
         m_buttons[9].m_control->SetEnabled(enabled);
-        BlitImageAuto(m_surface8, m_surface4, 0, 0, 0);
+        BlitImageAuto(m_canvasSurface, m_backgroundSurface, 0, 0, 0);
         m_crewAmount = 0;
         m_editCrewAvail->SetEnabled(enabled);
         m_editCrewHFire->SetEnabled(enabled);
@@ -329,9 +332,9 @@ void CSStuff::DrawSkills()
         {
             int selected = m_selectedSkill;
             int imageIndex = (row != selected) ? 1 : 0;
-            BlitImageAuto(m_surface8, m_skillImages[row][imageIndex], xOffset, yOffset, 1);
+            BlitImageAuto(m_canvasSurface, m_skillImages[row][imageIndex], xOffset, yOffset, 1);
 
-            STATUS_DrawText(g_uiFont, m_labelSkillName.m_fontName, m_labelSkillName.m_fontSize, m_surface8,
+            STATUS_DrawText(g_uiFont, m_labelSkillName.m_fontName, m_labelSkillName.m_fontSize, m_canvasSurface,
                             m_labelSkillName.m_x + xOffset, m_labelSkillName.m_y + yOffset,
                             (char)m_labelSkillName.m_flags, 0, m_labelSkillName.m_color, m_labelSkillName.m_text,
                             m_skillName[row]);
@@ -348,14 +351,14 @@ void CSStuff::DrawSkills()
                 long absPoints = otherPoints;
                 if (absPoints < 0)
                     absPoints = -absPoints;
-                STATUS_DrawText(g_uiFont, m_labelSkillPoints.m_fontName, m_labelSkillPoints.m_fontSize, m_surface8,
+                STATUS_DrawText(g_uiFont, m_labelSkillPoints.m_fontName, m_labelSkillPoints.m_fontSize, m_canvasSurface,
                                 m_labelSkillPoints.m_x + xOffset, m_labelSkillPoints.m_y + yOffset,
                                 (char)m_labelSkillPoints.m_flags, 0, m_labelSkillPoints.m_color, g_strFormatIntStrInt,
                                 (int)ownPoints, sign, (int)absPoints);
             }
             else
             {
-                STATUS_DrawText(g_uiFont, m_labelSkillPoints.m_fontName, m_labelSkillPoints.m_fontSize, m_surface8,
+                STATUS_DrawText(g_uiFont, m_labelSkillPoints.m_fontName, m_labelSkillPoints.m_fontSize, m_canvasSurface,
                                 m_labelSkillPoints.m_x + xOffset, m_labelSkillPoints.m_y + yOffset,
                                 (char)m_labelSkillPoints.m_flags, 0, m_labelSkillPoints.m_color, g_strFormatInt_65,
                                 (int)ownPoints);
@@ -414,7 +417,7 @@ void CSStuff::DrawOfficers()
     g_path->GetRectScaled(g_strSStuff_97, g_strOfficerRect, (int *)&m_editOfficer->m_rect, g_scaleXBase, g_scaleYBase);
     int rowHeight = 0;
     sscanf(g_path->GetString(g_strSStuff_98, g_strDyOfficer), g_strFormatInt_66, &rowHeight);
-    BlitRect(m_surface8, m_surface4, &m_officerRect, 0, 0, 0);
+    BlitRect(m_canvasSurface, m_backgroundSurface, &m_officerRect, 0, 0, 0);
     int rowHeightScaled = (int)((double)rowHeight * g_scaleXBase);
     int left = m_officerRect.left;
     int currentY = m_officerRect.top;
@@ -440,40 +443,40 @@ void CSStuff::DrawOfficers()
             officer = g_player->m_slots[slot];
             blockHeight = 0;
             STATUS_GetIniRect(g_strSStuff_99, g_strRamkaOfficer, -1, 0, (start - m_officerFirst) * rowHeight,
-                              m_surface8, &rowRect);
+                              m_canvasSurface, &rowRect);
 
             int imageIndex = (start == m_selectedOfficer) ? 0 : 1;
-            BlitImageAuto(m_surface8, m_officerImages[slot][imageIndex], left, currentY, 1);
+            BlitImageAuto(m_canvasSurface, m_officerImages[slot][imageIndex], left, currentY, 1);
 
-            STATUS_DrawText(g_uiFont, m_labelOfficerType.m_fontName, m_labelOfficerType.m_fontSize, m_surface8,
+            STATUS_DrawText(g_uiFont, m_labelOfficerType.m_fontName, m_labelOfficerType.m_fontSize, m_canvasSurface,
                             left + m_labelOfficerType.m_x, currentY + m_labelOfficerType.m_y,
                             (char)m_labelOfficerType.m_flags, 0, m_labelOfficerType.m_color, m_labelOfficerType.m_text,
                             m_officerName[slot]);
 
             if (officer)
             {
-                STATUS_DrawText(g_uiFont, m_labelOfficerName.m_fontName, m_labelOfficerName.m_fontSize, m_surface8,
+                STATUS_DrawText(g_uiFont, m_labelOfficerName.m_fontName, m_labelOfficerName.m_fontSize, m_canvasSurface,
                                 left + m_labelOfficerName.m_x, currentY + m_labelOfficerName.m_y,
                                 (char)m_labelOfficerName.m_flags, 0, m_labelOfficerName.m_color,
                                 m_labelOfficerName.m_text, PlayerView(officer)->m_officerName);
-                STATUS_DrawText(g_uiFont, m_labelOfficerSalary.m_fontName, m_labelOfficerSalary.m_fontSize, m_surface8,
-                                left + m_labelOfficerSalary.m_x, currentY + m_labelOfficerSalary.m_y,
+                STATUS_DrawText(g_uiFont, m_labelOfficerSalary.m_fontName, m_labelOfficerSalary.m_fontSize,
+                                m_canvasSurface, left + m_labelOfficerSalary.m_x, currentY + m_labelOfficerSalary.m_y,
                                 (char)m_labelOfficerSalary.m_flags, 0, m_labelOfficerSalary.m_color,
                                 m_labelOfficerSalary.m_text);
-                STATUS_DrawText(g_uiFont, m_labelOfficerRank.m_fontName, m_labelOfficerRank.m_fontSize, m_surface8,
+                STATUS_DrawText(g_uiFont, m_labelOfficerRank.m_fontName, m_labelOfficerRank.m_fontSize, m_canvasSurface,
                                 left + m_labelOfficerRank.m_x, currentY + m_labelOfficerRank.m_y,
                                 (char)m_labelOfficerRank.m_flags, 0, m_labelOfficerRank.m_color,
                                 m_labelOfficerRank.m_text);
-                STATUS_DrawText(g_uiFont, m_labelOfficerGold.m_fontName, m_labelOfficerGold.m_fontSize, m_surface8,
+                STATUS_DrawText(g_uiFont, m_labelOfficerGold.m_fontName, m_labelOfficerGold.m_fontSize, m_canvasSurface,
                                 left + m_labelOfficerGold.m_x, currentY + m_labelOfficerGold.m_y,
                                 (char)m_labelOfficerGold.m_flags, 0, m_labelOfficerGold.m_color,
                                 m_labelOfficerGold.m_text);
                 STATUS_DrawText(g_uiFont, m_labelOfficerGoldNum.m_fontName, m_labelOfficerGoldNum.m_fontSize,
-                                m_surface8, left + m_labelOfficerGoldNum.m_x, currentY + m_labelOfficerGoldNum.m_y,
+                                m_canvasSurface, left + m_labelOfficerGoldNum.m_x, currentY + m_labelOfficerGoldNum.m_y,
                                 (char)m_labelOfficerGoldNum.m_flags, 0, m_labelOfficerGoldNum.m_color,
                                 g_strFormatInt_67, PlayerView(officer)->m_gold);
                 STATUS_DrawText(g_uiFont, m_labelOfficerRankNum.m_fontName, m_labelOfficerRankNum.m_fontSize,
-                                m_surface8, left + m_labelOfficerRankNum.m_x, currentY + m_labelOfficerRankNum.m_y,
+                                m_canvasSurface, left + m_labelOfficerRankNum.m_x, currentY + m_labelOfficerRankNum.m_y,
                                 (char)m_labelOfficerRankNum.m_flags, 0, m_labelOfficerRankNum.m_color,
                                 g_strFormatInt_68, PlayerView(officer)->m_rankNum);
             }
@@ -500,7 +503,7 @@ void CSStuff::DrawOfficers()
                             sign = (const char *)&g_officerSkillEmptySign;
                         sprintf(buffer, g_strFormatStrIntStrLine, sign, value, skillName);
                         STATUS_DrawText(g_uiFont, m_labelOfficerSkill.m_fontName, m_labelOfficerSkill.m_fontSize,
-                                        m_surface8, left, m_officerRowRects[start].bottom,
+                                        m_canvasSurface, left, m_officerRowRects[start].bottom,
                                         (char)m_labelOfficerSkill.m_flags, 0, m_labelOfficerSkill.m_color, buffer);
                         m_officerRowRects[start].bottom += skillLineHeight;
                         blockHeight += skillLineHeight;
@@ -568,46 +571,46 @@ dword CSStuff::Realize()
         m_buttons[13].m_control->Update();
         if (m_rebuild)
         {
-            BlitImageAuto(m_surface8, m_surface4, 0, 0, 0);
+            BlitImageAuto(m_canvasSurface, m_backgroundSurface, 0, 0, 0);
             DrawSkills();
             DrawCrew();
             m_wrapper->UpdateAll();
 
             STATUS_LABEL_DESC label;
-            STATUS_CreateLabel(g_strSStuff_88, g_strKeyCaptain, m_surface8, &label, 0, 0, 1, 0);
-            STATUS_DrawText(g_uiFont, label.m_fontName, label.m_fontSize, m_surface8, label.m_x, label.m_y,
+            STATUS_CreateLabel(g_strSStuff_88, g_strKeyCaptain, m_canvasSurface, &label, 0, 0, 1, 0);
+            STATUS_DrawText(g_uiFont, label.m_fontName, label.m_fontSize, m_canvasSurface, label.m_x, label.m_y,
                             (char)label.m_flags, 1, label.m_color, label.m_text, g_playerTitle);
 
-            STATUS_CreateLabel(g_strSStuff_89, g_strKeyRank, m_surface8, &label, 0, 0, 1, 0);
+            STATUS_CreateLabel(g_strSStuff_89, g_strKeyRank, m_canvasSurface, &label, 0, 0, 1, 0);
             int rank = 13 - *g_playerMonthPtr;
             if (rank < 1)
                 rank = 1;
-            STATUS_DrawText(g_uiFont, label.m_fontName, label.m_fontSize, m_surface8, label.m_x, label.m_y,
+            STATUS_DrawText(g_uiFont, label.m_fontName, label.m_fontSize, m_canvasSurface, label.m_x, label.m_y,
                             (char)label.m_flags, 1, label.m_color, label.m_text, rank);
 
-            STATUS_CreateLabel(g_strSStuff_90, g_strKeyMoney, m_surface8, &label, 0, 0, 1, 0);
-            STATUS_DrawText(g_uiFont, label.m_fontName, label.m_fontSize, m_surface8, label.m_x, label.m_y,
+            STATUS_CreateLabel(g_strSStuff_90, g_strKeyMoney, m_canvasSurface, &label, 0, 0, 1, 0);
+            STATUS_DrawText(g_uiFont, label.m_fontName, label.m_fontSize, m_canvasSurface, label.m_x, label.m_y,
                             (char)label.m_flags, 1, label.m_color, label.m_text, *g_playerGoldPtr);
 
-            STATUS_CreateLabel(g_strSStuff_91, g_strKeyFreeSkillPoints, m_surface8, &label, 0, 0, 1, 0);
-            STATUS_DrawText(g_uiFont, label.m_fontName, label.m_fontSize, m_surface8, label.m_x, label.m_y,
+            STATUS_CreateLabel(g_strSStuff_91, g_strKeyFreeSkillPoints, m_canvasSurface, &label, 0, 0, 1, 0);
+            STATUS_DrawText(g_uiFont, label.m_fontName, label.m_fontSize, m_canvasSurface, label.m_x, label.m_y,
                             (char)label.m_flags, 1, label.m_color, label.m_text,
                             PlayerView(g_player)->m_freeSkillPoints);
 
-            STATUS_CreateLabel(g_strSStuff_92, g_strKeyExperience, m_surface8, &label, 0, 0, 1, 0);
-            STATUS_DrawText(g_uiFont, label.m_fontName, label.m_fontSize, m_surface8, label.m_x, label.m_y,
+            STATUS_CreateLabel(g_strSStuff_92, g_strKeyExperience, m_canvasSurface, &label, 0, 0, 1, 0);
+            STATUS_DrawText(g_uiFont, label.m_fontName, label.m_fontSize, m_canvasSurface, label.m_x, label.m_y,
                             (char)label.m_flags, 1, label.m_color, label.m_text, PlayerView(g_player)->m_experience);
 
-            STATUS_CreateLabel(g_strSStuff_93, g_strKeyNextRank, m_surface8, &label, 0, 0, 1, 0);
-            STATUS_DrawText(g_uiFont, label.m_fontName, label.m_fontSize, m_surface8, label.m_x, label.m_y,
+            STATUS_CreateLabel(g_strSStuff_93, g_strKeyNextRank, m_canvasSurface, &label, 0, 0, 1, 0);
+            STATUS_DrawText(g_uiFont, label.m_fontName, label.m_fontSize, m_canvasSurface, label.m_x, label.m_y,
                             (char)label.m_flags, 1, label.m_color, label.m_text, PlayerView(g_player)->m_nextRank);
 
-            STATUS_CreateLabel(g_strSStuff_94, g_strKeyCrewNum_0, m_surface8, &label, 0, 0, 1, 0);
-            STATUS_DrawText(g_uiFont, label.m_fontName, label.m_fontSize, m_surface8, label.m_x, label.m_y,
+            STATUS_CreateLabel(g_strSStuff_94, g_strKeyCrewNum_0, m_canvasSurface, &label, 0, 0, 1, 0);
+            STATUS_DrawText(g_uiFont, label.m_fontName, label.m_fontSize, m_canvasSurface, label.m_x, label.m_y,
                             (char)label.m_flags, 1, label.m_color, label.m_text, *g_playerCrewPtr);
 
-            STATUS_CreateLabel(g_strSStuff_95, g_strKeyCrewSalary, m_surface8, &label, 0, 0, 1, 0);
-            STATUS_DrawText(g_uiFont, label.m_fontName, label.m_fontSize, m_surface8, label.m_x, label.m_y,
+            STATUS_CreateLabel(g_strSStuff_95, g_strKeyCrewSalary, m_canvasSurface, &label, 0, 0, 1, 0);
+            STATUS_DrawText(g_uiFont, label.m_fontName, label.m_fontSize, m_canvasSurface, label.m_x, label.m_y,
                             (char)label.m_flags, 1, label.m_color, label.m_text, 5 * *g_playerCrewPtr);
 
             int repScore = PlayerView(g_player)->m_reputationScore;
@@ -621,8 +624,8 @@ dword CSStuff::Realize()
             else if (repIndex > 3)
                 repIndex = 3;
 
-            STATUS_CreateLabel(g_strSStuff_96, g_strKeyReputation, m_surface8, &label, 0, 0, 1, 0);
-            STATUS_DrawText(g_uiFont, label.m_fontName, label.m_fontSize, m_surface8, label.m_x, label.m_y,
+            STATUS_CreateLabel(g_strSStuff_96, g_strKeyReputation, m_canvasSurface, &label, 0, 0, 1, 0);
+            STATUS_DrawText(g_uiFont, label.m_fontName, label.m_fontSize, m_canvasSurface, label.m_x, label.m_y,
                             (char)label.m_flags, 1, label.m_color, label.m_text, m_reputationText[repIndex + 3]);
 
             DrawOfficers();
@@ -637,7 +640,7 @@ dword CSStuff::Realize()
             m_buttons[3].m_control->Update();
             m_buttons[5].m_control->Update();
             m_buttons[0].m_control->Update();
-            DrawImageRect(m_surface8, m_offsetX, m_offsetY, 0);
+            DrawImageRect(m_canvasSurface, m_offsetX, m_offsetY, 0);
         }
         m_redraw = 0;
         return 1;
@@ -893,8 +896,8 @@ void __fastcall CSStuff::ButtonCallback(CButton *button, char *userData)
             shift = 10;
         button->m_dragStep = 0;
         button->m_result = 0;
-        BlitImageAuto(self->m_surface8, self->m_buttons[button->m_id].m_surfaces[button->m_state], button->m_rect.left,
-                      button->m_rect.top, 1);
+        BlitImageAuto(self->m_canvasSurface, self->m_buttons[button->m_id].m_surfaces[button->m_state],
+                      button->m_rect.left, button->m_rect.top, 1);
         if (clicked || count)
         {
             switch (button->m_id)
@@ -1073,7 +1076,7 @@ void __fastcall CSStuff::EditHelpCallback(CEdit *edit, char *userData)
         CSStuff *self = (CSStuff *)userData;
         char destination[1024];
         self->m_redraw = 1;
-        BlitRect(self->m_surface8, self->m_surface4, &edit->m_rect, 0, 0, 0);
+        BlitRect(self->m_canvasSurface, self->m_backgroundSurface, &edit->m_rect, 0, 0, 0);
         int top = edit->m_rect.top;
         int lines = edit->m_lineCount;
         if (lines > edit->m_visibleLines)
@@ -1090,7 +1093,7 @@ void __fastcall CSStuff::EditHelpCallback(CEdit *edit, char *userData)
                 destination[line->count] = 0;
                 int y = top + offset + edit->m_lineHeight * (lineIndex - edit->m_topLine);
                 int x = (edit->m_rect.left + edit->m_rect.right) >> 1;
-                STATUS_DrawText(g_uiFont, edit->m_fontName, edit->m_fontSize, self->m_surface8, x, y, 1, 1,
+                STATUS_DrawText(g_uiFont, edit->m_fontName, edit->m_fontSize, self->m_canvasSurface, x, y, 1, 1,
                                 edit->m_color, g_strFormatStr_12, destination);
             }
             ++lineIndex;
@@ -1115,7 +1118,7 @@ void __fastcall CSStuff::CrewEditCallback(CEdit *edit, char *userData)
     CSStuff *self = (CSStuff *)userData;
     char destination[1024];
     self->m_redraw = 1;
-    BlitRect(self->m_surface8, self->m_surface4, &edit->m_rect, 0, 0, 0);
+    BlitRect(self->m_canvasSurface, self->m_backgroundSurface, &edit->m_rect, 0, 0, 0);
     int top = edit->m_rect.top;
     int lineHeight = 0;
     g_uiFont->Measure(edit->m_fontName, edit->m_fontSize, 1, g_strSampleAbcd_0, 0, &lineHeight);
@@ -1133,8 +1136,8 @@ void __fastcall CSStuff::CrewEditCallback(CEdit *edit, char *userData)
             strncpy(destination, line->start, line->count);
             destination[line->count] = 0;
             int y = top + offset + lineHeight * (lineIndex - edit->m_topLine);
-            STATUS_DrawText(g_uiFont, edit->m_fontName, edit->m_fontSize, self->m_surface8, edit->m_rect.left, y, 0, 1,
-                            edit->m_color, g_strFormatStr_15, destination);
+            STATUS_DrawText(g_uiFont, edit->m_fontName, edit->m_fontSize, self->m_canvasSurface, edit->m_rect.left, y,
+                            0, 1, edit->m_color, g_strFormatStr_15, destination);
         }
         ++lineIndex;
     }
@@ -1164,8 +1167,8 @@ void __fastcall CSStuff::OfficerEditCallback(CEdit *edit, char *userData)
             destination[line->count] = 0;
             int y = top + offset + lineHeight * (lineIndex - edit->m_topLine);
             int x = (edit->m_rect.left + edit->m_rect.right) >> 1;
-            STATUS_DrawText(g_uiFont, edit->m_fontName, edit->m_fontSize, self->m_surface8, x, y, 1, 1, edit->m_color,
-                            g_strFormatStr_16, destination);
+            STATUS_DrawText(g_uiFont, edit->m_fontName, edit->m_fontSize, self->m_canvasSurface, x, y, 1, 1,
+                            edit->m_color, g_strFormatStr_16, destination);
         }
         ++lineIndex;
     }

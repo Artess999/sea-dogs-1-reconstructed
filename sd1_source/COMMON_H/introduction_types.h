@@ -167,11 +167,11 @@ public:
 
     int FitFont(char *faceName, int size);
     int GetFont(char *faceName, int size);
-    void Measure(const char *str, int size, int a4, const char *sample, int *outHalf, int *outHeight);
+    void Measure(const char *str, int size, int flags, const char *sample, int *outHalf, int *outHeight);
     int GetFontId(const char *faceName, int size);
     void MeasureFont(int fontId, const char *str, int *outWidth, int *outHeight);
-    void BlendSurfaces(int a2, int a3);
-    void ClipBlit(dword surface, RECT *a3, RECT *a4);
+    void BlendSurfaces(int destSurface, int srcSurface);
+    void ClipBlit(dword surface, RECT *srcRect, RECT *destRect);
 
     VAPI *m_api;                    // +0x000
     API2D *m_api2d;                 // +0x004
@@ -245,7 +245,7 @@ public:
     INTRO_TEXTBOX();
     ~INTRO_TEXTBOX();
 
-    int Setup(dword a2, RECT *rect, const char *fontName, int fontSize, dword surface, INTRO_NOTIFY callback,
+    int Setup(dword controlId, RECT *rect, const char *fontName, int fontSize, dword surface, INTRO_NOTIFY callback,
               void *user);
     int Layout(int mode, const char *text, int maxHeight);
     void SetText(const char *text);
@@ -292,8 +292,8 @@ class INTRO_API2D_WRAPPER
 public:
     INTRO_API2D_WRAPPER(VAPI *api, dword cookie);
 
-    INTRO_TEXTBOX *CreateText(dword a2, RECT *rect, const char *fontName, INTRO_FONT *font, int fontSize, dword surface,
-                              INTRO_NOTIFY callback, void *user);
+    INTRO_TEXTBOX *CreateText(dword controlId, RECT *rect, const char *fontName, INTRO_FONT *font, int fontSize,
+                              dword surface, INTRO_NOTIFY callback, void *user);
 
     VAPI *m_api;                    // +0x000
     byte pad_004[4];                // +0x004 .. +0x007
@@ -327,7 +327,7 @@ public:
     virtual dword ProcessMessage(dword a, dword b, dword c);
     virtual dword ProcessMessage(LPBYTE pData);
 
-    int LoadConfig(int a2);
+    int LoadConfig(int recordIndex);
     void LoadRecord(const char *name);
     char *LoadTextResource(const char *name);
 
@@ -343,7 +343,7 @@ public:
     INTRO_TEXTBOX *m_textBox;        // +0x3391C
     INTRO_API2D_WRAPPER *m_wrapper;  // +0x33920
     VAPI *m_api;                     // +0x33924
-    VAPI *m_serviceA;                // +0x33928
+    VAPI *m_dispatch;                // +0x33928 core dispatch interface (GetCoreInterface(-1))
     API2D *m_api2d;                  // +0x3392C
     SERVICE *m_renderApi;            // +0x33930
     SOUND_API *m_sound;              // +0x33934
@@ -402,7 +402,7 @@ public:
 // ---------------------------------------------------------------------------
 // Module helpers.
 // ---------------------------------------------------------------------------
-const char *__fastcall FindMarker(const char *a1, const char *a2);
+const char *__fastcall FindMarker(const char *text, const char *marker);
 
 void __fastcall RegisterApi2D(API2D *api2d);
 void __fastcall SetCurrentSurface(dword surface);
@@ -410,9 +410,9 @@ void __stdcall SetRenderScale(float sx, float sy);
 BOOL __fastcall GetCursorPoint(LPPOINT pt);
 void ReleaseSurfaces();
 dword __fastcall CreateManagedSurface(RECT *rect);
-void __fastcall ClipRects(RECT *a1, RECT *a2, RECT *a3);
-int __fastcall BlitSurface(int a1, int a2, RECT *a3, int a4, int dy, int flag);
-int __fastcall BlitRect(int a1, int a2, RECT *rect, dword a4, dword a5, dword flag);
+void __fastcall ClipRects(RECT *srcRect, RECT *dstRect, RECT *clipRect);
+int __fastcall BlitSurface(int destSurface, int srcImage, RECT *clipRect, int dx, int dy, int flags);
+int __fastcall BlitRect(int destSurface, int srcSurface, RECT *rect, dword dx, dword dy, dword flags);
 long __cdecl IntroDrawText(INTRO_FONT *font, char *face, int size, int surface, int x, int y, char flags, char flags2,
                            COLORREF color, char *fmt, ...);
 void __fastcall NullPathDtor(INTRO_PATH *path);

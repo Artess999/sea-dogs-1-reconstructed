@@ -256,10 +256,10 @@ public:
     int m_currentSlot;                   // +0x000
     int m_currentServiceId;              // +0x004
     ENGINE_IDF *m_pIdf;                  // +0x008
-    API_BASE_CON m_api1;                 // +0x00C..+0x017
-    ENGINE_2D_API m_api2;                // +0x018..+0x023
-    ENGINE_CORE_API m_api3;              // +0x024..+0x02F
-    ENGINE_SOUND_API m_api4;             // +0x030..+0x03B
+    API_BASE_CON m_baseApi;              // +0x00C..+0x017
+    ENGINE_2D_API m_render2dApi;         // +0x018..+0x023
+    ENGINE_CORE_API m_coreApi;           // +0x024..+0x02F
+    ENGINE_SOUND_API m_soundApi;         // +0x030..+0x03B
     ENGINE_SLOT_INFO m_slots[512];       // +0x03C..+0x183B
     int m_active;                        // +0x183C
     int m_scanIndex;                     // +0x1840

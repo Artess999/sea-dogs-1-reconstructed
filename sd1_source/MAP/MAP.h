@@ -337,6 +337,8 @@ public:
         return 1;
     }
 
+    // Slots 8/9 are empty default stubs: no override, caller, or reference
+    // name evidence, so the numbered placeholders stay.
     virtual void v8(dword value)
     {
     }  // slot 8
@@ -661,7 +663,7 @@ public:
     byte m_cells[1200][900];
     UI_FORMAT_BLOCK m_buttons[20];
     UI_FORMAT_BLOCK m_titles[64];
-    MAP_2D *m_2d;
+    MAP_2D *m_map2d;
     int m_cachedSeconds;
     int m_cachedMinutes;
     int m_cachedHours;
@@ -717,12 +719,12 @@ public:
 // ---------------------------------------------------------------------------
 extern VAPI *g_api;                         // 0x100559E0
 extern API2D *g_api2d;                      // 0x100559E4
-extern SOUND_API *g_api3;                   // 0x100559E8
+extern SOUND_API *g_soundApi;               // 0x100559E8 (MAP::Init event sound service)
 extern MAP_PATH *g_path;                    // 0x100559DC
 extern MAP_FONT *g_font;                    // 0x10055A08
 extern LOG *g_log;                          // 0x10055114
 extern VAPI_DISPATCH_OBJECT *g_dispatch;    // 0x10020770
-extern SOUND_API *g_sound;                  // 0x10055A38
+extern SOUND_API *g_sound;                  // 0x10055A38 (MAP_2D UI sound service)
 extern API2D *g_blitApi2d;                  // 0x100781A4
 extern VAPI *g_uiApi;                       // 0x10055A30
 extern API2D *g_uiApi2d;                    // 0x10055A34

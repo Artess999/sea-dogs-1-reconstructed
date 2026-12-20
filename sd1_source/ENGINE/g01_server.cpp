@@ -107,7 +107,7 @@ SERVER::SERVER()  // 0x41e530
     m_traceSize = 0;
     m_unk_36AEC = 0;
     m_unk_36AF0 = 0;
-    m_api4.m_unk_08 = 0;
+    m_movieApi.m_unk_08 = 0;
     m_unk_477C0 = 0;
 
     m_cursorTexture = 0xFFFFFFFF;
@@ -428,7 +428,7 @@ int SERVER::Execute()
         if (m_config.errorFlag)
         {
             m_unk_477BC = m_frameFlags;
-            m_api4.m_unk_08 = 0;
+            m_movieApi.m_unk_08 = 0;
             m_frameFlags = 1;
             m_frameActive = 1;
             m_unk_36B7C = 1;
@@ -442,7 +442,7 @@ int SERVER::Execute()
         if (m_config.errorFlag)
         {
             m_unk_477BC = m_frameFlags;
-            m_api4.m_unk_08 = 0;
+            m_movieApi.m_unk_08 = 0;
             m_frameFlags = 1;
             m_frameActive = 1;
             m_unk_36B7C = 1;

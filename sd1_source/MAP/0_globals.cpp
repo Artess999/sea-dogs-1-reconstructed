@@ -7,7 +7,7 @@
 
 VAPI *g_api = 0;
 API2D *g_api2d = 0;
-SOUND_API *g_api3 = 0;
+SOUND_API *g_soundApi = 0;
 MAP_PATH *g_path = 0;
 MAP_FONT *g_font = 0;
 LOG *g_log = 0;

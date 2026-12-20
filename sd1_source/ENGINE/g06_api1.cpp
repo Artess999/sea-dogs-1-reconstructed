@@ -576,13 +576,13 @@ void *API_BASE_CON::GetService(long coreHandle, long interfaceType)
             case 0:
                 return ViewAs<ENGINE_SERVER>(&g_server)->GetCoreVisual((int)coreHandle);
             case 1:
-                return &g_server.m_api2;
+                return &g_server.m_render2dApi;
             case 2:
-                return &g_server.m_api1;
+                return &g_server.m_coreApi;
             case 3:
-                return &g_server.m_api3;
+                return &g_server.m_soundApi;
             case 4:
-                return &g_server.m_api4;
+                return &g_server.m_movieApi;
             default:
                 return 0;
         }
@@ -595,20 +595,20 @@ void *API_BASE_CON::GetService(long coreHandle, long interfaceType)
         case 1:
         {
             LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
-            return &layer->m_api2;
+            return &layer->m_render2dApi;
         }
         case 2:
         {
             LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
-            return &layer->m_api3;
+            return &layer->m_coreApi;
         }
         case 3:
         {
             LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
-            return &layer->m_api4;
+            return &layer->m_soundApi;
         }
         case 4:
-            return &g_server.m_api4;
+            return &g_server.m_movieApi;
         default:
             return 0;
     }

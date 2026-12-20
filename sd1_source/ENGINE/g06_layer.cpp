@@ -104,10 +104,10 @@ long LAYER::Reset()
         if (m_entities[i])
         {
             dword id = m_entities[i]->m.m_serviceId;
-            m_api1.ReleaseLoadedResource(m_entities[i]);
+            m_baseApi.ReleaseLoadedResource(m_entities[i]);
             delete m_entities[i];
             m_entities[i] = 0;
-            m_api1.ReleaseResource(id);
+            m_baseApi.ReleaseResource(id);
         }
     }
     m_entityCount = 0;
@@ -116,7 +116,7 @@ long LAYER::Reset()
     {
         delete m_exclusiveEntity;
         m_exclusiveEntity = 0;
-        m_api1.UnloadByName(m_moduleName, m_moduleName);
+        m_baseApi.UnloadByName(m_moduleName, m_moduleName);
     }
 
     for (i = 0; i < 0x200; ++i)
@@ -179,24 +179,24 @@ int LAYER::Init(ENGINE_IDF *idf, long layerId, long layerIndex)
     m_pIdf = idf;
     m_layerTag = layerId;
 
-    m_api1.m_nLayerIndex = layerIndex;
-    m_api1.m_nLayerId = layerId;
-    m_api2.m_nLayerIndex = layerIndex;
-    m_api2.m_nLayerId = layerId;
-    m_api3.m_nLayerIndex = layerIndex;
-    m_api3.m_nLayerId = layerId;
-    m_api4.m_nLayerIndex = layerIndex;
-    m_api4.m_nLayerId = layerId;
+    m_baseApi.m_nLayerIndex = layerIndex;
+    m_baseApi.m_nLayerId = layerId;
+    m_render2dApi.m_nLayerIndex = layerIndex;
+    m_render2dApi.m_nLayerId = layerId;
+    m_coreApi.m_nLayerIndex = layerIndex;
+    m_coreApi.m_nLayerId = layerId;
+    m_soundApi.m_nLayerIndex = layerIndex;
+    m_soundApi.m_nLayerId = layerId;
 
     return AllocateBuffers();
 }
 
 void LAYER::SetLayerIndex(long index)
 {
-    m_api1.m_nLayerIndex = index;
-    m_api2.m_nLayerIndex = index;
-    m_api3.m_nLayerIndex = index;
-    m_api4.m_nLayerIndex = index;
+    m_baseApi.m_nLayerIndex = index;
+    m_render2dApi.m_nLayerIndex = index;
+    m_coreApi.m_nLayerIndex = index;
+    m_soundApi.m_nLayerIndex = index;
 }
 
 // ---------------------------------------------------------------------------

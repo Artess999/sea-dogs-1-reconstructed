@@ -113,7 +113,7 @@ int __fastcall BlitSurface(int destSurface, int srcImage, RECT *clipRect, int dx
     return result;
 }
 
-int __fastcall BlitRect(int destSurface, int srcSurface, RECT *rect, dword, dword, dword flags)
+int __fastcall BlitRect(int destSurface, int srcSurface, RECT *rect, dword dx, dword dy, dword flags)
 {
     int result = 0;
     RECT srcRect;

@@ -23,7 +23,7 @@ void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel)
     int wordWidth[256];
 
     panel->m_redraw = 1;
-    BlitRect(panel->m_surface8, panel->m_surface4, &edit->m_rect, 0, 0, 0);
+    BlitRect(panel->m_canvasSurface, panel->m_backgroundSurface, &edit->m_rect, 0, 0, 0);
     int fontId = g_uiFont->GetFont(edit->m_fontName, edit->m_fontSize);
     int top = edit->m_rect.top;
     int lines = edit->m_lineCount;
@@ -54,8 +54,8 @@ void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel)
                 strcpy(line, &line[1]);
             }
             int y = top + offset + lineHeight * (lineIndex - edit->m_topLine);
-            STATUS_DrawText(g_uiFont, edit->m_fontName, edit->m_fontSize, panel->m_surface8, edit->m_rect.left, y, 0, 1,
-                            edit->m_color, g_strFormatStr_14, line);
+            STATUS_DrawText(g_uiFont, edit->m_fontName, edit->m_fontSize, panel->m_canvasSurface, edit->m_rect.left, y,
+                            0, 1, edit->m_color, g_strFormatStr_14, line);
         }
         else
         {
@@ -109,7 +109,7 @@ void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel)
                 word[len] = 0;
                 int y = top + offset + lineHeight * (lineIndex - edit->m_topLine);
                 int x = (int)((double)edit->m_rect.left + pos);
-                STATUS_DrawText(g_uiFont, edit->m_fontName, edit->m_fontSize, panel->m_surface8, x, y, 0, 1,
+                STATUS_DrawText(g_uiFont, edit->m_fontName, edit->m_fontSize, panel->m_canvasSurface, x, y, 0, 1,
                                 edit->m_color, g_strFormatStr_17, word);
                 pos = (float)wordWidth[wi] + spacing + pos;
             }
@@ -200,8 +200,8 @@ CSChest::CSChest()
 {
     m_stopRequested = 1;
     m_initialized = 0;
-    m_surface4 = -1;
-    m_surface8 = -1;
+    m_backgroundSurface = -1;
+    m_canvasSurface = -1;
     m_redraw = 1;
     unk_40 = 0;
     m_canBringToFront = 0;
@@ -241,62 +241,62 @@ dword CSChest::Init()
     {
         m_wrapper = new STATUS_UI_WRAPPER(g_api, 0);
         const char *background = g_path->GetString(g_strSChest, g_strBackground_0);
-        m_surface4 = LoadTextureName(background, g_scratchBuffer);
+        m_backgroundSurface = LoadTextureName(background, g_scratchBuffer);
         m_offsetX = 0;
         m_offsetY = 0;
         m_wrapper->SetCallback(0, 0);
         m_screenRect = g_screenRect;
-        m_surface8 = (int)CreateSurface(&m_screenRect);
+        m_canvasSurface = (int)CreateSurface(&m_screenRect);
         int workSurface = (int)CreateSurface(&m_screenRect);
-        BlitImageRect(workSurface, m_surface4, &g_screenRect, 0);
-        g_api2d->ReleaseSprite(m_surface4);
-        m_surface4 = workSurface;
+        BlitImageRect(workSurface, m_backgroundSurface, &g_screenRect, 0);
+        g_api2d->ReleaseSprite(m_backgroundSurface);
+        m_backgroundSurface = workSurface;
 
-        STATUS_CreateText(g_strSChest_0, g_strTitle0_0, m_surface4, (STATUS_ITEM_DESC *)&m_titles[0]);
+        STATUS_CreateText(g_strSChest_0, g_strTitle0_0, m_backgroundSurface, (STATUS_ITEM_DESC *)&m_titles[0]);
         char buffer[256];
         for (int i = 1; i < 64; ++i)
         {
             sprintf(buffer, g_strTitleD_0, i);
-            if (!STATUS_CreateText(g_strSChest_1, buffer, m_surface4, (STATUS_ITEM_DESC *)&m_titles[i]))
+            if (!STATUS_CreateText(g_strSChest_1, buffer, m_backgroundSurface, (STATUS_ITEM_DESC *)&m_titles[i]))
                 break;
         }
 
-        STATUS_CreateButton(g_strSStuff_10, g_strLbStuff_0, m_surface4, 1, 0, 15, (int)ButtonCallback, this,
+        STATUS_CreateButton(g_strSStuff_10, g_strLbStuff_0, m_backgroundSurface, 1, 0, 15, (int)ButtonCallback, this,
                             (STATUS_ITEM_DESC *)&m_buttons[1], m_wrapper);
-        STATUS_CreateButton(g_strSStuff_11, g_strLbGoods_0, m_surface4, 2, 0, 15, (int)ButtonCallback, this,
+        STATUS_CreateButton(g_strSStuff_11, g_strLbGoods_0, m_backgroundSurface, 2, 0, 15, (int)ButtonCallback, this,
                             (STATUS_ITEM_DESC *)&m_buttons[2], m_wrapper);
-        STATUS_CreateButton(g_strSStuff_12, g_strLbShip_0, m_surface4, 3, 0, 15, (int)ButtonCallback, this,
+        STATUS_CreateButton(g_strSStuff_12, g_strLbShip_0, m_backgroundSurface, 3, 0, 15, (int)ButtonCallback, this,
                             (STATUS_ITEM_DESC *)&m_buttons[3], m_wrapper);
-        STATUS_CreateButton(g_strSStuff_13, g_strLbLogBook_0, m_surface4, 5, 0, 15, (int)ButtonCallback, this,
+        STATUS_CreateButton(g_strSStuff_13, g_strLbLogBook_0, m_backgroundSurface, 5, 0, 15, (int)ButtonCallback, this,
                             (STATUS_ITEM_DESC *)&m_buttons[5], m_wrapper);
-        STATUS_CreateButton(g_strSStuff_14, g_strLbChest_0, m_surface4, 4, 0, 15, (int)ButtonCallback, this,
+        STATUS_CreateButton(g_strSStuff_14, g_strLbChest_0, m_backgroundSurface, 4, 0, 15, (int)ButtonCallback, this,
                             (STATUS_ITEM_DESC *)&m_buttons[4], m_wrapper);
-        STATUS_CreateButton(g_strSStuff_15, g_strLbExit_0, m_surface4, 0, 0, 15, (int)ButtonCallback, this,
+        STATUS_CreateButton(g_strSStuff_15, g_strLbExit_0, m_backgroundSurface, 0, 0, 15, (int)ButtonCallback, this,
                             (STATUS_ITEM_DESC *)&m_buttons[0], m_wrapper);
         ((CButton *)m_buttons[4].m_control)->SetState(0);
 
-        STATUS_CreateButton(g_strSChest_2, g_strLbItemUp, m_surface4, 6, 0, 31, (int)ButtonCallback, this,
+        STATUS_CreateButton(g_strSChest_2, g_strLbItemUp, m_backgroundSurface, 6, 0, 31, (int)ButtonCallback, this,
                             (STATUS_ITEM_DESC *)&m_buttons[6], m_wrapper);
-        STATUS_CreateButton(g_strSChest_3, g_strLbItemDown, m_surface4, 7, 0, 31, (int)ButtonCallback, this,
+        STATUS_CreateButton(g_strSChest_3, g_strLbItemDown, m_backgroundSurface, 7, 0, 31, (int)ButtonCallback, this,
                             (STATUS_ITEM_DESC *)&m_buttons[7], m_wrapper);
-        STATUS_CreateButton(g_strSChest_4, g_strLbDescUp, m_surface4, 8, 0, 31, (int)ButtonCallback, this,
+        STATUS_CreateButton(g_strSChest_4, g_strLbDescUp, m_backgroundSurface, 8, 0, 31, (int)ButtonCallback, this,
                             (STATUS_ITEM_DESC *)&m_buttons[8], m_wrapper);
-        STATUS_CreateButton(g_strSChest_5, g_strLbDescDown, m_surface4, 9, 0, 31, (int)ButtonCallback, this,
+        STATUS_CreateButton(g_strSChest_5, g_strLbDescDown, m_backgroundSurface, 9, 0, 31, (int)ButtonCallback, this,
                             (STATUS_ITEM_DESC *)&m_buttons[9], m_wrapper);
 
-        m_editInventory = STATUS_CreateEdit(g_strSChest_6, g_strEditInventory, m_surface4, 2,
+        m_editInventory = STATUS_CreateEdit(g_strSChest_6, g_strEditInventory, m_backgroundSurface, 2,
                                             (int)EditInventoryCallback, this, m_wrapper);
         m_editInventory->SetScrollOffset(0);
 
-        m_scroll = STATUS_CreateScroll(g_strSChest_7, g_strScrollInventory, m_surface4, m_wrapper, 0, &m_scrollData,
-                                       (int)Scroll_Tovar, this);
+        m_scroll = STATUS_CreateScroll(g_strSChest_7, g_strScrollInventory, m_backgroundSurface, m_wrapper, 0,
+                                       &m_scrollData, (int)Scroll_Tovar, this);
         m_scroll->SetRange(0, 0, 10);
 
         m_inventoryImage = -1;
         m_inventoryCount = 0;
         m_selectedItem = 0;
-        m_editInvText = STATUS_CreateEdit(g_strSChest_8, g_strEditInvText, m_surface4, 0, (int)STATUS_EditTextCallback,
-                                          this, m_wrapper);
+        m_editInvText = STATUS_CreateEdit(g_strSChest_8, g_strEditInvText, m_backgroundSurface, 0,
+                                          (int)STATUS_EditTextCallback, this, m_wrapper);
         m_editInvText->SetScrollOffset(0);
         m_editInvText->SetLineHeight(m_editInvText->m_lineHeight - 1);
         m_scroll->SetPageSize(m_editInventory->m_visibleLines);
@@ -327,7 +327,7 @@ dword CSChest::Start()
             Init();
             m_initialized = 1;
         }
-        BlitImageAuto(m_surface8, m_surface4, 0, 0, 0);
+        BlitImageAuto(m_canvasSurface, m_backgroundSurface, 0, 0, 0);
         m_inventoryCount = 0;
         m_selectedItem = 0;
         m_inventoryItems[0] = 0;
@@ -373,14 +373,14 @@ dword CSChest::Realize()
     {
         if (m_rebuild)
         {
-            BlitImageAuto(m_surface8, m_surface4, 0, 0, 0);
+            BlitImageAuto(m_canvasSurface, m_backgroundSurface, 0, 0, 0);
             m_wrapper->UpdateAll();
             DrawInventory();
             m_rebuild = 0;
             m_redraw = 1;
         }
         if (m_redraw)
-            DrawImageRect(m_surface8, m_offsetX, m_offsetY, 0);
+            DrawImageRect(m_canvasSurface, m_offsetX, m_offsetY, 0);
         m_redraw = 0;
         return 1;
     }
@@ -501,8 +501,8 @@ void __fastcall CSChest::ButtonCallback(CButton *button, char *userData)
         int clicked = (button->m_result == 1);
         button->m_dragStep = 0;
         button->m_result = 0;
-        BlitImageAuto(self->m_surface8, self->m_buttons[button->m_id].m_surfaces[button->m_state], button->m_rect.left,
-                      button->m_rect.top, 1);
+        BlitImageAuto(self->m_canvasSurface, self->m_buttons[button->m_id].m_surfaces[button->m_state],
+                      button->m_rect.left, button->m_rect.top, 1);
         if (clicked || count)
         {
             switch (button->m_id)
@@ -668,7 +668,7 @@ void CSChest::DrawInventory()
 {
     try
     {
-        BlitRect(m_surface8, m_surface4, &m_editInventory->m_rect, 0, 0, 0);
+        BlitRect(m_canvasSurface, m_backgroundSurface, &m_editInventory->m_rect, 0, 0, 0);
 
         int textWidth = 0;
         int textHeight = 0;
@@ -692,15 +692,15 @@ void CSChest::DrawInventory()
                 highlight.top = y;
                 highlight.right = x + textWidth;
                 highlight.bottom = y + textHeight;
-                BlitImageRect(m_surface8, g_textureTrans, &highlight, 0);
-                BlitImageRect(m_surface8, m_inventoryImage, &m_inventoryPictRect, 0);
+                BlitImageRect(m_canvasSurface, g_textureTrans, &highlight, 0);
+                BlitImageRect(m_canvasSurface, m_inventoryImage, &m_inventoryPictRect, 0);
             }
             int itemIndex = m_inventoryItems[i];
             GAME_ITEM *item = &g_data->m_items[itemIndex];
             sprintf(buffer, g_strResourceTextsGoodsItemsNme, g_localeInfo->m_language, item->m_description);
             STATUS_LoadTextFromFile(buffer, source, 0x100);
-            STATUS_DrawText(g_uiFont, m_editInventory->m_fontName, m_editInventory->m_fontSize, m_surface8, x, y, 0, 1,
-                            m_editInventory->m_color, g_strFormatStr_6, source);
+            STATUS_DrawText(g_uiFont, m_editInventory->m_fontName, m_editInventory->m_fontSize, m_canvasSurface, x, y,
+                            0, 1, m_editInventory->m_color, g_strFormatStr_6, source);
         }
         ((CControl *)m_buttons[6].m_control)->Update();
         ((CControl *)m_buttons[7].m_control)->Update();
