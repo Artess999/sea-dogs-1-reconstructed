@@ -82,8 +82,8 @@ struct SUN_MESSAGE_STATE
 struct SUN_TIME_SOURCE
 {
     byte pad0[0xE8];  // +0x00 .. +0xE7
-    dword m_wordE8;   // +0xE8
-    int m_wordEC;     // +0xEC
+    dword m_minute;   // +0xE8
+    int m_hour;       // +0xEC
 };
 
 // The coordinator entity interface reached through VAPI v42/v40.
@@ -114,16 +114,16 @@ public:
 
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
+    virtual dword f4(dword, dword viewIndex);
     virtual dword ProcessMessage(MESSAGE *message);
 
     void LoadWeatherIni();
     void UpdateWeather();
 
-    dword m_04;          // +0x004
-    dword m_08;          // +0x008
-    dword m_0C;          // +0x00C
-    byte m_pad10[0x74];  // +0x010 .. +0x083
+    dword m_id;          // +0x004
+    dword unk_08;        // +0x008
+    dword m_visible;     // +0x00C
+    byte pad_010[0x74];  // +0x010 .. +0x083
 
     int m_presetIndex;  // +0x084
     int m_dayFlag;      // +0x088
