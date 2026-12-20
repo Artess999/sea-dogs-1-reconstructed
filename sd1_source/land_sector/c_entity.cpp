@@ -16,17 +16,17 @@ LAND_SECTOR::~LAND_SECTOR()
 {
     if (m_path)
         delete m_path;
-    if (m_540c > 0)
-        m_api->v37(m_540c);
-    if (m_53ec >= 0)
-        m_service2->v39(m_53ec);
-    if (m_53f0 >= 0)
-        m_service2->v39(m_53f0);
+    if (m_alphaBlenderId > 0)
+        m_api->v37(m_alphaBlenderId);
+    if (m_effectIdA >= 0)
+        m_service2->v39(m_effectIdA);
+    if (m_effectIdB >= 0)
+        m_service2->v39(m_effectIdB);
 }
 
 dword LAND_SECTOR::Init(void *api)
 {
-    g_log = (void *)((VAPI *)api)->v12();
+    g_logger = (void *)((VAPI *)api)->v12();
     try
     {
         m_api = (VAPI *)api;
@@ -50,7 +50,7 @@ dword LAND_SECTOR::Init(void *api)
         m_api->v62(1, m_id, 0);
         m_flags = 1;
 
-        m_540c = m_api->v35(aAlphablender, 45, 0);
+        m_alphaBlenderId = m_api->v35(g_strAlphaBlender, 45, 0);
 
         memset(&m_rect, 0, sizeof(m_rect));
         m_rect.right = 640;
@@ -59,65 +59,65 @@ dword LAND_SECTOR::Init(void *api)
         m_api->v29(&m_screenW);
         OffsetRect(&m_rect, (m_screenW - m_rect.right) / 2, (m_screenH - m_rect.bottom) / 2);
 
-        m_5184 = -1;
-        m_53f0 = -1;
-        m_53ec = -1;
-        m_528c = 0;
-        m_09c = 0;
-        m_490 = 0;
-        m_5184 = -1;
-        m_522c = 0;
-        m_5230 = 0;
-        m_5290 = 0;
-        m_52f0 = 0;
-        m_52f4 = 0;
-        m_53e0 = 0;
-        m_53f4 = 1;
-        m_518c = 0;
-        m_53fc = 0;
-        m_5400 = 0;
-        m_5404 = 0;
-        m_5408 = 0;
-        m_5818 = 0;
+        m_lastExitId = -1;
+        m_effectIdB = -1;
+        m_effectIdA = -1;
+        unk_528C = 0;
+        unk_09C = 0;
+        unk_490 = 0;
+        m_lastExitId = -1;
+        m_playerSpawned = 0;
+        m_exitPopupActive = 0;
+        unk_5290 = 0;
+        m_soundTimer = 0;
+        m_makeLightActive = 0;
+        unk_53E0 = 0;
+        m_effectsPending = 1;
+        m_locationLoaded = 0;
+        m_soundStarted = 0;
+        m_spawnedCharacterCount = 0;
+        unk_5404 = 0;
+        unk_5408 = 0;
+        m_realizePaused = 0;
 
         GAME_INFO *info = (GAME_INFO *)m_api->v31();
         if (!info)
             return 0;
 
-        m_path = new LAND_SECTOR_PATH(g_dirB, g_dirA, info->name);
+        m_path = new LAND_SECTOR_PATH(g_pathFile, g_pathSubdir, info->name);
         if (!m_path)
             return 0;
         return 1;
     }
     catch (int e)
     {
-        ((LOG *)g_log)->v01((void *)e);
-        ((LOG *)g_log)->v01((void *)g_funcInit);
+        ((LOG *)g_logger)->v01((void *)e);
+        ((LOG *)g_logger)->v01((void *)g_funcInit);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->v01((void *)g_funcInit);
+        ((LOG *)g_logger)->v01((void *)g_funcInit);
         throw;
     }
 }
 
-dword LAND_SECTOR::Execute(dword arg)
+dword LAND_SECTOR::Execute(dword apiValue)
 {
-    m_api = (VAPI *)arg;
-    if (!arg)
+    m_api = (VAPI *)apiValue;
+    if (!apiValue)
         return 0;
     m_flags = 1;
     return 1;
 }
 
-static float CalcDistance(LAND_SECTOR *self, LAND_MODEL *z)
+static float CalcDistance(LAND_SECTOR *self, LAND_MODEL *model)
 {
-    float zz = z->m_148;
-    float zx = z->m_140;
-    float pz = self->m_51a0->m_148;
-    float px = self->m_51a0->m_140;
-    return (float)sqrt((px - zx) * (px - zx) + (pz - zz) * (pz - zz));
+    float modelZ = model->m_z;
+    float modelX = model->m_x;
+    float playerZ = self->m_playerModel->m_z;
+    float playerX = self->m_playerModel->m_x;
+    return (float)sqrt((playerX - modelX) * (playerX - modelX) + (playerZ - modelZ) * (playerZ - modelZ));
 }
 
 static void SetVector(LAND_VECTOR3 &dst, float x, float y, float z)
@@ -133,177 +133,178 @@ dword LAND_SECTOR::Realize(dword DeltaTime)
 {
     try
     {
-        LAND_MODEL *obj;
+        LAND_MODEL *effectModel;
 
-        if (m_5818)
+        if (m_realizePaused)
             return 1;
-        if (!m_522c)
+        if (!m_playerSpawned)
             return 1;
-        if (!m_518c)
+        if (!m_locationLoaded)
             return 1;
 
-        m_5234 = -1;
-        dword id = m_api->v42(aZombi, 0);
-        for (LAND_MODEL *z = (LAND_MODEL *)m_api->v40(id);; z = (LAND_MODEL *)m_api->v40(id))
+        m_targetEntityId = -1;
+        dword scanId = m_api->v42(g_strZombi_2, 0);
+        for (LAND_MODEL *model = (LAND_MODEL *)m_api->v40(scanId);; model = (LAND_MODEL *)m_api->v40(scanId))
         {
-            if (id == (dword)-1)
+            if (scanId == (dword)-1)
                 break;
-            if (CalcDistance(this, z) < 0.6)
+            if (CalcDistance(this, model) < 0.6)
             {
-                float deltaX = z->m_140 - m_51a0->m_140;
-                float deltaZ = z->m_148 - m_51a0->m_148;
-                float rotX = deltaX * cos(m_51a0->m_150) - deltaZ * sin(m_51a0->m_150);
-                float rotZ = deltaX * sin(m_51a0->m_150) + deltaZ * cos(m_51a0->m_150);
+                float deltaX = model->m_x - m_playerModel->m_x;
+                float deltaZ = model->m_z - m_playerModel->m_z;
+                float rotX = deltaX * cos(m_playerModel->m_angle) - deltaZ * sin(m_playerModel->m_angle);
+                float rotZ = deltaX * sin(m_playerModel->m_angle) + deltaZ * cos(m_playerModel->m_angle);
                 if (rotZ > 0.0f && fabs(rotX) < 0.25f)
                 {
-                    m_5234 = id;
+                    m_targetEntityId = scanId;
                     break;
                 }
             }
-            m_5234 = -1;
-            id = m_api->v43();
+            m_targetEntityId = -1;
+            scanId = m_api->v43();
         }
 
-        if (m_5234 < 0)
+        if (m_targetEntityId < 0)
         {
-            m_5234 = Check_dlg(m_51a0->m_140, m_51a0->m_148, m_51a0->m_150);
+            m_targetEntityId = Check_dlg(m_playerModel->m_x, m_playerModel->m_z, m_playerModel->m_angle);
         }
 
-        if (m_5288 != m_5234 && m_5234 > 0)
+        if (m_displayedTargetId != m_targetEntityId && m_targetEntityId > 0)
         {
-            m_5288 = m_5234;
-            g_popup = m_api->v35(aWspopup, 0x200, 0);
-            m_api->v46(14, g_popup, 0, aSs, 16, &g_params[0], strlen(aGorodCff_0) + 1, aGorodCff);
-            m_api->v46(0x238C, m_5234, 0, g_s1, m_api->v42(aMan, 0));
-            int j = 0;
-            while (j < m_locationCount && m_5234 != m_locations[j].entityId)
-                ++j;
-            strcpy(m_526a, m_locations[j].player->m_178);
-            wsprintfA(g_buffer, aS, m_526a);
-            m_api->v46(13, g_popup, 0, aS_0, strlen(g_buffer) + 1, g_buffer);
-            m_api->v46(0x24, g_popup, 0, aLll, 0, 300, 300);
+            m_displayedTargetId = m_targetEntityId;
+            g_popupId = m_api->v35(g_strWspopup, 0x200, 0);
+            m_api->v46(14, g_popupId, 0, g_strSs, 16, &g_popupParams[0], strlen(g_strGorodCff_2) + 1, g_strGorodCff);
+            m_api->v46(0x238C, m_targetEntityId, 0, g_strL, m_api->v42(g_strMan, 0));
+            int locationIndex = 0;
+            while (locationIndex < m_locationCount && m_targetEntityId != m_locations[locationIndex].entityId)
+                ++locationIndex;
+            strcpy(m_selectedName, m_locations[locationIndex].player->m_title);
+            wsprintfA(g_popupText, g_strFormatStr, m_selectedName);
+            m_api->v46(13, g_popupId, 0, g_strS, strlen(g_popupText) + 1, g_popupText);
+            m_api->v46(0x24, g_popupId, 0, g_strLll, 0, 300, 300);
         }
 
-        if (m_5234 < 0 && g_popup > 0)
+        if (m_targetEntityId < 0 && g_popupId > 0)
         {
-            m_api->v46(0x2397, m_5288, 0, g_s2, 1);
-            m_5288 = -1;
-            if (!m_5230)
+            m_api->v46(0x2397, m_displayedTargetId, 0, g_strL_2, 1);
+            m_displayedTargetId = -1;
+            if (!m_exitPopupActive)
             {
-                m_api->v46(12, g_popup, 0, 0);
-                g_popup = -1;
+                m_api->v46(12, g_popupId, 0, 0);
+                g_popupId = -1;
             }
         }
 
-        int exitId = Check_exit(m_51a0->m_140, m_51a0->m_148, m_51a0->m_150, 1);
-        if (exitId != m_5184)
+        int exitId = Check_exit(m_playerModel->m_x, m_playerModel->m_z, m_playerModel->m_angle, 1);
+        if (exitId != m_lastExitId)
         {
-            m_5184 = exitId;
+            m_lastExitId = exitId;
             if (exitId >= 0)
             {
                 char name[20];
                 strcpy(name, m_locations[exitId].name);
-                m_5230 = 1;
-                strcpy(m_526a, name);
-                g_popup = m_api->v35(aWspopup_0, 0x200, 0);
-                m_api->v46(14, g_popup, 0, aSs_0, 16, &g_params[0], strlen(aGorodCff_2) + 1, aGorodCff_1);
-                m_path->GetKey(g_buffer, m_526a);
-                m_api->v46(13, g_popup, 0, aS_2, strlen(g_buffer) + 1, g_buffer);
-                m_api->v46(0x24, g_popup, 0, aLll_0, 0, 300, 300);
+                m_exitPopupActive = 1;
+                strcpy(m_selectedName, name);
+                g_popupId = m_api->v35(g_strWspopup_2, 0x200, 0);
+                m_api->v46(14, g_popupId, 0, g_strSs_2, 16, &g_popupParams[0], strlen(g_strGorodCff_4) + 1,
+                           g_strGorodCff_3);
+                m_path->GetKey(g_popupText, m_selectedName);
+                m_api->v46(13, g_popupId, 0, g_strS_2, strlen(g_popupText) + 1, g_popupText);
+                m_api->v46(0x24, g_popupId, 0, g_strLll_2, 0, 300, 300);
             }
             else
             {
-                m_5230 = 0;
-                m_api->v46(12, g_popup, 0, 0);
-                g_popup = -1;
+                m_exitPopupActive = 0;
+                m_api->v46(12, g_popupId, 0, 0);
+                g_popupId = -1;
             }
         }
 
-        if (m_53f4 == 1)
+        if (m_effectsPending == 1)
         {
-            m_53f4 = 0;
-            if (m_53e8)
+            m_effectsPending = 0;
+            if (m_createEffects)
             {
                 LAND_EFFECT_STATE *state = (LAND_EFFECT_STATE *)m_service2->v29();
-                state->m_00 = 0;
-                state->m_0C = 0.4f;
+                state->unk_00 = 0;
+                state->unk_0C = 0.4f;
                 SetVector(state->m_scale, 1.0f, 1.0f, 1.0f);
-                state->m_08 = 0;
+                state->unk_08 = 0;
                 m_service2->v30();
 
-                m_53ec = m_service2->v38();
-                if (m_53ec >= 0)
+                m_effectIdA = m_service2->v38();
+                if (m_effectIdA >= 0)
                 {
-                    obj = (LAND_MODEL *)m_service2->v40(m_53ec);
-                    obj->m_08 = 1;
-                    SetVector(obj->m_color, -0.4f, 0.75f, -0.6f);
-                    obj->m_c7 = 1.0f;
-                    obj->m_c6 = 0.32f;
-                    SetVector(obj->m_scale, 1.0f, 0.8f, 0.6f);
+                    effectModel = (LAND_MODEL *)m_service2->v40(m_effectIdA);
+                    effectModel->unk_08 = 1;
+                    SetVector(effectModel->m_color, -0.4f, 0.75f, -0.6f);
+                    effectModel->unk_34 = 1.0f;
+                    effectModel->unk_30 = 0.32f;
+                    SetVector(effectModel->m_scale, 1.0f, 0.8f, 0.6f);
                 }
 
-                m_53f0 = m_service2->v38();
-                if (m_53f0 >= 0)
+                m_effectIdB = m_service2->v38();
+                if (m_effectIdB >= 0)
                 {
-                    obj = (LAND_MODEL *)m_service2->v40(m_53f0);
-                    obj->m_08 = 1;
-                    SetVector(obj->m_color, -0.4f, 1.3f, 0.3f);
-                    obj->m_c7 = 1.0f;
-                    obj->m_c6 = 2.0f;
-                    SetVector(obj->m_scale, 1.0f, 0.8f, 0.6f);
+                    effectModel = (LAND_MODEL *)m_service2->v40(m_effectIdB);
+                    effectModel->unk_08 = 1;
+                    SetVector(effectModel->m_color, -0.4f, 1.3f, 0.3f);
+                    effectModel->unk_34 = 1.0f;
+                    effectModel->unk_30 = 2.0f;
+                    SetVector(effectModel->m_scale, 1.0f, 0.8f, 0.6f);
                 }
             }
         }
 
-        m_52f0 += (int)DeltaTime;
+        m_soundTimer += (int)DeltaTime;
         if (m_msgB.type == 3)
         {
-            if (m_5400 - 1 > 1)
+            if (m_spawnedCharacterCount - 1 > 1)
             {
-                if (!m_53fc)
+                if (!m_soundStarted)
                 {
-                    m_service3->v01(m_sound.snd_11, 0, 1);
-                    m_53fc = !m_53fc;
+                    m_service3->v01(m_sound.soundNameL, 0, 1);
+                    m_soundStarted = !m_soundStarted;
                 }
             }
             else
             {
-                if (m_52f0 > 15000)
+                if (m_soundTimer > 15000)
                 {
-                    m_service3->v01(m_sound.snd_10, 0, 0);
+                    m_service3->v01(m_sound.soundNameK, 0, 0);
                     srand((unsigned)GetTickCount());
-                    m_52f0 = rand() % 5000;
+                    m_soundTimer = rand() % 5000;
                 }
             }
         }
         if (m_msgB.type == 2)
         {
-            if (m_52f4)
+            if (m_makeLightActive)
             {
-                if (!m_53fc)
+                if (!m_soundStarted)
                 {
-                    m_service3->v01(m_sound.snd_07, 0, 1);
-                    m_53fc = !m_53fc;
+                    m_service3->v01(m_sound.soundNameH, 0, 1);
+                    m_soundStarted = !m_soundStarted;
                 }
-                if (m_52f0 > m_sound.time1)
+                if (m_soundTimer > m_sound.soundIntervalMakeLight)
                 {
-                    m_service3->v01(m_sound.snd_09, 0, 0);
+                    m_service3->v01(m_sound.soundNameJ, 0, 0);
                     srand((unsigned)GetTickCount());
-                    m_52f0 = rand() % (m_sound.time1 / 10);
+                    m_soundTimer = rand() % (m_sound.soundIntervalMakeLight / 10);
                 }
             }
             else
             {
-                if (!m_53fc)
+                if (!m_soundStarted)
                 {
-                    m_service3->v01(m_sound.snd_06, 0, 1);
-                    m_53fc = !m_53fc;
+                    m_service3->v01(m_sound.soundNameG, 0, 1);
+                    m_soundStarted = !m_soundStarted;
                 }
-                if (m_52f0 > m_sound.time0)
+                if (m_soundTimer > m_sound.soundIntervalDefault)
                 {
-                    m_service3->v01(m_sound.snd_08, 0, 0);
+                    m_service3->v01(m_sound.soundNameI, 0, 0);
                     srand((unsigned)GetTickCount());
-                    m_52f0 = rand() % (m_sound.time0 / 10);
+                    m_soundTimer = rand() % (m_sound.soundIntervalDefault / 10);
                 }
             }
         }
@@ -311,13 +312,13 @@ dword LAND_SECTOR::Realize(dword DeltaTime)
     }
     catch (int e)
     {
-        ((LOG *)g_log)->v01((void *)e);
-        ((LOG *)g_log)->v01((void *)g_funcExecute);
+        ((LOG *)g_logger)->v01((void *)e);
+        ((LOG *)g_logger)->v01((void *)g_funcExecute);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->v01((void *)g_funcExecute);
+        ((LOG *)g_logger)->v01((void *)g_funcExecute);
         throw;
     }
 }
@@ -335,13 +336,13 @@ dword LAND_SECTOR::f5(dword, dword, dword)
     }
     catch (int e)
     {
-        ((LOG *)g_log)->v01((void *)e);
-        ((LOG *)g_log)->v01((void *)g_funcProcDword);
+        ((LOG *)g_logger)->v01((void *)e);
+        ((LOG *)g_logger)->v01((void *)g_funcProcDword);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->v01((void *)g_funcProcDword);
+        ((LOG *)g_logger)->v01((void *)g_funcProcDword);
         throw;
     }
 }
@@ -384,45 +385,45 @@ dword LAND_SECTOR::ProcessMessage(MESSAGE *message)
             case 23:
             {
                 m_service2->v15(0.2f);
-                m_53fc = 0;
+                m_soundStarted = 0;
                 m_api->v77(2, 0);
-                modelItem = (LAND_MODEL *)m_api->v40(m_5198);
+                modelItem = (LAND_MODEL *)m_api->v40(unk_5198);
                 if (modelItem)
                     modelItem->v05(0x100, 0x116, 0);
-                if (m_53dc < 0)
+                if (m_nationIndex < 0)
                     break;
-                if (!recordReader.Open(FileName))
+                if (!recordReader.Open(g_strResourceWorldsNationsIdf))
                     return (dword)-1;
-                musicString = recordReader.FindField(m_53dc, aTownMusic);
+                musicString = recordReader.FindField(m_nationIndex, g_strTownMusic);
                 if (musicString)
-                    sscanf(musicString, aS_3, musicData);
+                    sscanf(musicString, g_strFormatStr_2, musicData);
                 recordReader.Close();
                 trackApi = (VAPI *)m_api->v60((dword)-1);
                 if (!trackApi)
                     return 1;
-                trackApi->v46(517, 5, 0, aSll, strlen(musicData) + 1, musicData, 10, 700);
+                trackApi->v46(517, 5, 0, g_strSll, strlen(musicData) + 1, musicData, 10, 700);
                 break;
             }
             case 19:
-                m_5188 = (dword)aZombi_0;
-                return (dword)aZombi_0;
+                unk_5188 = (dword)g_strZombi;
+                return (dword)g_strZombi;
             case 2001:
             {
-                if (!m_518c)
+                if (!m_locationLoaded)
                     break;
-                m_5400++;
+                m_spawnedCharacterCount++;
                 playerPtr = (LAND_PLAYER *)payloadInfo->reserved;
                 idNode = setzombie(idNode, playerPtr);
                 modelItem = (LAND_MODEL *)m_api->v40((dword)idNode);
                 if (modelItem)
-                    modelItem->m_50 = (dword)playerPtr;
+                    modelItem->m_owner = (dword)playerPtr;
                 return (dword)idNode;
             }
             case 2010:
-                m_api->v46(0x2397, m_api->v42(aMan_2, 0), 0, g_s6, 1);
-                m_api->v46(0x2397, m_api->v42(m_28d8, 0), 0, g_s7, 1);
-                m_api->v46(0x77F, m_api->v42(aMan_3, 0), 0, g_s8, 0);
-                m_5818 = 0;
+                m_api->v46(0x2397, m_api->v42(g_strMan_4, 0), 0, g_strL_6, 1);
+                m_api->v46(0x2397, m_api->v42(m_viewName, 0), 0, g_strL_7, 1);
+                m_api->v46(0x77F, m_api->v42(g_strMan_5, 0), 0, g_strL_8, 0);
+                m_realizePaused = 0;
                 break;
             case 2004:
                 if (m_msgB.name[strlen(m_msgB.name) - 1] == '_')
@@ -433,22 +434,22 @@ dword LAND_SECTOR::ProcessMessage(MESSAGE *message)
                 switch (m_msgA.type)
                 {
                     case 2:
-                        strcpy(m_5238, aSea_3);
+                        strcpy(m_locationName, g_strSea_2);
                         break;
                     case 3:
-                        strcpy(m_5238, aTavern);
+                        strcpy(m_locationName, g_strTavern_2);
                         break;
                     case 4:
-                        strcpy(m_5238, aStore);
+                        strcpy(m_locationName, g_strStore_2);
                         break;
                     case 5:
-                        strcpy(m_5238, aShipyard);
+                        strcpy(m_locationName, g_strShipyard_2);
                         break;
                     case 6:
-                        strcpy(m_5238, aTownhall);
+                        strcpy(m_locationName, g_strTownhall_2);
                         break;
                     default:
-                        strcpy(m_5238, aSea);
+                        strcpy(m_locationName, g_strSea_3);
                         m_msgA.type = 2;
                         break;
                 }
@@ -457,88 +458,89 @@ dword LAND_SECTOR::ProcessMessage(MESSAGE *message)
                 return 0;
             case 3000:
             {
-                m_5818 = 0;
+                m_realizePaused = 0;
                 memcpy(&m_msgB, &payloadInfo->body, sizeof(m_msgB));
                 LoadGoodsWeight();
                 if (LoadLocatinFile(m_msgB.name))
-                    m_518c = 0;
+                    m_locationLoaded = 0;
                 else
-                    m_518c = 1;
-                m_5290 = 0;
+                    m_locationLoaded = 1;
+                unk_5290 = 0;
                 if (m_msgB.type != 2)
                 {
-                    strcpy(m_5238, aSea_0);
+                    strcpy(m_locationName, g_strSea_4);
                     m_msgA.type = 2;
                 }
                 if (m_msgB.name[strlen(m_msgB.name) - 1] == '_')
-                    m_53dc = -1;
+                    m_nationIndex = -1;
                 break;
             }
             case 2944:
             {
-                if (m_5230)
+                if (m_exitPopupActive)
                 {
-                    if (g_popup > 0)
+                    if (g_popupId > 0)
                     {
-                        m_api->v46(12, g_popup, 0, 0);
-                        g_popup = -1;
+                        m_api->v46(12, g_popupId, 0, 0);
+                        g_popupId = -1;
                     }
-                    m_5818 = 1;
+                    m_realizePaused = 1;
                     popupInterface = (VAPI *)m_api->v60((dword)-1);
                     if (popupInterface)
                     {
                         memcpy(&m_msgC, &m_msgB, sizeof(m_msgC));
-                        if (!_strcmpi(m_526a, aTavern_0))
+                        if (!_strcmpi(m_selectedName, g_strTavern))
                             m_msgC.type = 3;
-                        if (!_strcmpi(m_526a, aStore_0))
+                        if (!_strcmpi(m_selectedName, g_strStore))
                             m_msgC.type = 4;
-                        if (!_strcmpi(m_526a, aShipyard_0))
+                        if (!_strcmpi(m_selectedName, g_strShipyard))
                             m_msgC.type = 5;
-                        if (!_strcmpi(m_526a, aTownhall_0))
+                        if (!_strcmpi(m_selectedName, g_strTownhall))
                             m_msgC.type = 6;
-                        if (!_strcmpi(m_526a, aStreet))
+                        if (!_strcmpi(m_selectedName, g_strStreet))
                             m_msgC.type = 2;
-                        if (!_strcmpi(m_526a, aSea_1))
+                        if (!_strcmpi(m_selectedName, g_strSea))
                         {
                             m_msgC.type = 1;
                             playerPtr = m_player;
                             capNum = CalculateVirtualWeight(playerPtr);
-                            if (recordReader.Open(aResourceWorlds_0))
+                            if (recordReader.Open(g_strResourceWorldsShipsIdf))
                             {
-                                shipRec = recordReader.FindRecord(String1, playerPtr->m_4F8);
+                                shipRec = recordReader.FindRecord(g_strFilename, playerPtr->m_shipFile);
                                 if (shipRec >= 0)
                                 {
-                                    sscanf(recordReader.FindField(shipRec, aCapacity), aD, &m_5810);
+                                    sscanf(recordReader.FindField(shipRec, g_strCapacity), g_strFormatInt,
+                                           &m_shipCapacity);
                                 }
-                                if (m_5810 < capNum)
+                                if (m_shipCapacity < capNum)
                                 {
-                                    g_popup = m_api->v35(aWspopup_1, 0x200, 0);
-                                    m_api->v46(14, g_popup, 0, aSs_1, 16, &g_params[0], strlen(aGorodCff_4) + 1,
-                                               aGorodCff_3);
-                                    keyRef = m_path->GetKey(aTownOverload1);
-                                    m_api->v46(13, g_popup, 0, aS_5, strlen(keyRef) + 1, keyRef);
-                                    keyRef = m_path->GetKey(aTownOverload2);
-                                    m_api->v46(13, g_popup, 0, aS_6, strlen(keyRef) + 1, keyRef);
-                                    m_api->v46(0x24, g_popup, 0, aLll_1, 0, 300, 300);
+                                    g_popupId = m_api->v35(g_strWspopup_3, 0x200, 0);
+                                    m_api->v46(14, g_popupId, 0, g_strSs_3, 16, &g_popupParams[0],
+                                               strlen(g_strGorodCff_6) + 1, g_strGorodCff_5);
+                                    keyRef = m_path->GetKey(g_strTownOverload1);
+                                    m_api->v46(13, g_popupId, 0, g_strS_4, strlen(keyRef) + 1, keyRef);
+                                    keyRef = m_path->GetKey(g_strTownOverload2);
+                                    m_api->v46(13, g_popupId, 0, g_strS_5, strlen(keyRef) + 1, keyRef);
+                                    m_api->v46(0x24, g_popupId, 0, g_strLll_3, 0, 300, 300);
                                     recordReader.Close();
-                                    m_5818 = 0;
+                                    m_realizePaused = 0;
                                     break;
                                 }
                             }
                         }
-                        m_api->v46(0x23FB, m_api->v42(aMan_0, 0), 0, g_s3, 0);
+                        m_api->v46(0x23FB, m_api->v42(g_strMan_2, 0), 0, g_strL_3, 0);
                     }
                 }
-                if (m_5234 > 0)
+                if (m_targetEntityId > 0)
                 {
                     uiApi = (VAPI *)m_api->v60((dword)-1);
                     if (uiApi)
                     {
-                        fieldModel = (LAND_MODEL *)m_api->v40(m_5234);
+                        fieldModel = (LAND_MODEL *)m_api->v40(m_targetEntityId);
                         if (fieldModel)
-                            uiApi->v46(0xBC1, 5, fieldModel->m_50, 0);
-                        m_api->v46(0x238C, m_api->v42(m_28d8, 0), 0, g_s4, m_5234);
-                        m_api->v46(0x238C, m_api->v42(aMan_5, 0), 0, g_s5, 1);
+                            uiApi->v46(0xBC1, 5, fieldModel->m_owner, 0);
+                        m_api->v46(0x238C, m_api->v42(m_viewName, 0), 0, g_strL_4, m_targetEntityId);
+                        m_api->v46(0x238C, m_api->v42(g_strMan_3, 0), 0, g_strL_5, 1);
                     }
                 }
                 break;
@@ -551,7 +553,7 @@ dword LAND_SECTOR::ProcessMessage(MESSAGE *message)
                         m_msgC.name[strlen(m_msgC.name) - 1] = 0;
                 }
                 uiApi = (VAPI *)m_api->v60((dword)-1);
-                uiApi->v46(8000, 5, 0, aS_7, 72, m_msgC.name);
+                uiApi->v46(8000, 5, 0, g_strS_3, 72, m_msgC.name);
                 uiApi->v46(3010, 5, 0, 0);
                 break;
             }
@@ -562,13 +564,13 @@ dword LAND_SECTOR::ProcessMessage(MESSAGE *message)
     }
     catch (int e)
     {
-        ((LOG *)g_log)->v01((void *)e);
-        ((LOG *)g_log)->v01((void *)g_funcProcDword2);
+        ((LOG *)g_logger)->v01((void *)e);
+        ((LOG *)g_logger)->v01((void *)g_funcProcDword2);
         throw 0;
     }
     catch (...)
     {
-        ((LOG *)g_log)->v01((void *)g_funcProcDword2);
+        ((LOG *)g_logger)->v01((void *)g_funcProcDword2);
         throw;
     }
 }

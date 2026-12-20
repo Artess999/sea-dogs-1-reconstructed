@@ -3,54 +3,54 @@
 #include <string.h>
 #include "LAND_SECTOR.h"
 
-static const char *__fastcall FindMarker(const char *a1, const char *a2)
+static const char *__fastcall FindMarker(const char *text, const char *marker)
 {
-    const char *p = a1;
-    const char *saved;
-    int len;
-    int mlen;
-    int pos;
-    int n;
-    if (!a1 || !a2)
+    const char *cursor = text;
+    const char *markerSaved;
+    int textLen;
+    int markerLen;
+    int offset;
+    int lengthCheck;
+    if (!text || !marker)
         goto fail;
-    saved = a2;
-    if (!strlen(a1))
+    markerSaved = marker;
+    if (!strlen(text))
         goto fail;
-    len = (int)strlen(a1);
-    mlen = (int)strlen(a2);
-    pos = 0;
-    if (len > 0)
+    textLen = (int)strlen(text);
+    markerLen = (int)strlen(marker);
+    offset = 0;
+    if (textLen > 0)
     {
-        n = len;
+        lengthCheck = textLen;
         do
         {
-            const char *start = p;
-            if (*p == *a2)
+            const char *candidateStart = cursor;
+            if (*cursor == *marker)
             {
-                int j = 0;
-                if (mlen <= 0)
+                int matchIndex = 0;
+                if (markerLen <= 0)
                     goto found;
                 while (1)
                 {
-                    if (*p++ != *a2++)
+                    if (*cursor++ != *marker++)
                         break;
-                    if (++j >= mlen)
+                    if (++matchIndex >= markerLen)
                         goto found;
                 }
-                a2 = saved;
-                p = start;
+                marker = markerSaved;
+                cursor = candidateStart;
             }
-            ++p;
-            ++pos;
-        } while (pos < len);
+            ++cursor;
+            ++offset;
+        } while (offset < textLen);
         goto fail;
     }
-    if (n == 0)
+    if (lengthCheck == 0)
         goto fail;
 found:
-    while (*p == ' ')
-        ++p;
-    return p;
+    while (*cursor == ' ')
+        ++cursor;
+    return cursor;
 fail:
     return 0;
 }
@@ -59,23 +59,23 @@ LAND_SECTOR_PATH::~LAND_SECTOR_PATH()
 {
 }
 
-LAND_SECTOR_PATH::LAND_SECTOR_PATH(const char *a2, const char *a3, const char *a4)
+LAND_SECTOR_PATH::LAND_SECTOR_PATH(const char *file, const char *dir, const char *lang)
 {
     GetCurrentDirectoryA(0xFF, m_dir);
-    memcpy(&m_dir[strlen(m_dir)], g_slash, 2);
+    memcpy(&m_dir[strlen(m_dir)], g_strPathBackslash, 2);
 
-    if (a3)
-        strcat(m_dir, a3);
-    if (a2)
-        strcat(m_dir, a2);
+    if (dir)
+        strcat(m_dir, dir);
+    if (file)
+        strcat(m_dir, file);
 
     m_language[0] = 0;
-    if (a4)
-        strcpy(m_language, a4);
+    if (lang)
+        strcpy(m_language, lang);
 
     m_ini[0] = 0;
-    if (a4)
-        sprintf(m_ini, g_interfaceFormat, a4);
+    if (lang)
+        sprintf(m_ini, g_strResourceTextsIniInterfaceIni, lang);
 }
 
 int LAND_SECTOR_PATH::ResolveIni(char *source)
@@ -84,51 +84,51 @@ int LAND_SECTOR_PATH::ResolveIni(char *source)
     char keyName[1024];
     char returned[1024];
     const char *marker;
-    const char *p;
+    const char *scan;
     char *dst;
 
     memset(destination, 0, sizeof(destination));
-    p = source;
-    marker = FindMarker(source, g_hashA);
+    scan = source;
+    marker = FindMarker(source, g_iniHashMarker);
     if (!marker)
         return 0;
 
     do
     {
-        strncat(destination, p, marker - p - 1);
-        p = marker;
-        if (marker && keyName && g_hashB)
+        strncat(destination, scan, marker - scan - 1);
+        scan = marker;
+        if (marker && keyName && g_iniKeyDelim)
         {
             int len = (int)strlen(marker);
             dst = keyName;
             int remaining = len - 1;
             if (len != 0)
             {
-                char delim = g_hashB[0];
+                char delim = g_iniKeyDelim[0];
                 do
                 {
-                    if (*p == delim)
+                    if (*scan == delim)
                         break;
-                    *dst++ = *p++;
+                    *dst++ = *scan++;
                 } while (remaining--);
             }
             *dst = 0;
             if (remaining > 0)
-                ++p;
+                ++scan;
         }
         else
         {
-            p = 0;
+            scan = 0;
         }
 
         returned[0] = 0;
-        GetPrivateProfileStringA(g_appName, keyName, g_default, returned, 0x400, m_ini);
+        GetPrivateProfileStringA(g_strIniAppName, keyName, g_defaultStrings, returned, 0x400, m_ini);
         strcat(destination, returned);
-        marker = FindMarker(p, g_hashC);
+        marker = FindMarker(scan, g_iniNextMarker);
     } while (marker);
 
-    if (p)
-        strcat(destination, p);
+    if (scan)
+        strcat(destination, scan);
     int result = (int)strlen(destination) + 1;
     memcpy(source, destination, (size_t)result);
     return result;
@@ -140,7 +140,7 @@ char *LAND_SECTOR_PATH::GetKey(const char *key)
     *buf = 0;
     if (key)
     {
-        sprintf(buf, g_keyFormat, key);
+        sprintf(buf, g_strFormatHashStrHash, key);
         ResolveIni(buf);
     }
     return buf;
@@ -152,6 +152,6 @@ void LAND_SECTOR_PATH::GetKey(char *buffer, const char *key)
         return;
     if (!key)
         return;
-    sprintf(buffer, g_keyFormatDead, key);
+    sprintf(buffer, g_strFormatHashStrHash_2, key);
     ResolveIni(buffer);
 }
