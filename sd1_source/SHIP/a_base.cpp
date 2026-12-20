@@ -68,7 +68,7 @@ int SHIP_CONTROLS::FindControl(dword key, dword code)
     for (int recordIndex = 0; recordIndex < 96; ++recordIndex)
     {
         if (m_records[recordIndex].m_key == key
-            && (m_records[recordIndex].m_code1 == code || m_records[recordIndex].m_code2 == code))
+            && (m_records[recordIndex].m_primaryCode == code || m_records[recordIndex].m_secondaryCode == code))
             return recordIndex;
     }
     return -1;

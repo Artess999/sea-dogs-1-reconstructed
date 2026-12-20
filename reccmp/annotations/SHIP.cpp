@@ -1192,478 +1192,478 @@
 // Module data globals.
 
 // GLOBAL: SHIP 0x1001d040
-char aResourceIniCon[26];
+char g_strControlsIniPath[26];
 
 // GLOBAL: SHIP 0x1001d05c
-char aControlD[10];
+char g_strControlKeyFormat[10];
 
 // GLOBAL: SHIP 0x1001d068
-char aControls[9];
+char g_strControlsSection[9];
 
 // GLOBAL: SHIP 0x1001d074
-char aDDDDD[15];
+char g_strFormatInt5[15];
 
 // GLOBAL: SHIP 0x1001d084
-char aSea[4];
+char g_strEntityTypeSea[4];
 
 // GLOBAL: SHIP 0x1001d088
-char aModel[6];
+char g_strEntityTypeModel[6];
 
 // GLOBAL: SHIP 0x1001d090
-char aModel_0[6];
+char g_strEntityTypeModel_0[6];
 
 // GLOBAL: SHIP 0x1001d098
-char aSail[5];
+char g_strEntityTypeSail[5];
 
 // GLOBAL: SHIP 0x1001d0a0
-char aCannon[7];
+char g_strEntityTypeCannon[7];
 
 // GLOBAL: SHIP 0x1001d0a8
-char aFlag[5];
+char g_strEntityTypeFlag[5];
 
 // GLOBAL: SHIP 0x1001d0b0
-char aModel_1[6];
+char g_strEntityTypeModel_1[6];
 
 // GLOBAL: SHIP 0x1001d0b8
-char aResourceDesc[15];
+char g_strResourceDescDirectory[15];
 
 // GLOBAL: SHIP 0x1001d0d0
-char aMissingDefFile[21];
+char g_strMissingDefFileFormat[21];
 
 // GLOBAL: SHIP 0x1001d0e8
-char aResourceWorlds[28];
+char g_strWorldsNationsIdf[28];
 
 // GLOBAL: SHIP 0x1001d104
-char aFffFff[8];
+char g_strWatertrailEventFormat[8];
 
 // GLOBAL: SHIP 0x1001d10c
-char aLsslff[7];
+char g_strCannonLinkEventFormat[7];
 
 // GLOBAL: SHIP 0x1001d114
-char aS[2];
+char g_strFormatSlice[2];
 
 // GLOBAL: SHIP 0x1001d118
-char aLl[3];
+char g_strFormatLong2[3];
 
 // GLOBAL: SHIP 0x1001d11c
-char aCameraFollow[14];
+char g_strCameraFollowEntity[14];
 
 // GLOBAL: SHIP 0x1001d130
-char aSail_0[5];
+char g_strFieldSail_0[5];
 
 // GLOBAL: SHIP 0x1001d138
-char aEmbSail[9];
+char g_strFieldEmbSail[9];
 
 // GLOBAL: SHIP 0x1001d144
-char aPrProst[9];
+char g_strSailBaseFallback[9];
 
 // GLOBAL: SHIP 0x1001d150
-char aSDirkFt[11];
+char g_strSailDirkTextureFormat[11];
 
 // GLOBAL: SHIP 0x1001d15c
-char aSFt[6];
+char g_strSailTextureFormat[6];
 
 // GLOBAL: SHIP 0x1001d164
-char aLlllLl[8];
+char g_strSailEventFormat[8];
 
 // GLOBAL: SHIP 0x1001d16c
-char aFlag_0[5];
+char g_strFieldFlag_0[5];
 
 // GLOBAL: SHIP 0x1001d174
-char aCheckerTf[11];
+char g_strCheckerTextureFile[11];
 
 // GLOBAL: SHIP 0x1001d180
-char aBw[3];
+char g_strCommandBw[3];
 
 // GLOBAL: SHIP 0x1001d184
-char aB[2];
+char g_strCommandB[2];
 
 // GLOBAL: SHIP 0x1001d188
-char aB_0[2];
+char g_strCommandB_0[2];
 
 // GLOBAL: SHIP 0x1001d18c
-char aBf[3];
+char g_strCommandBf[3];
 
 // GLOBAL: SHIP 0x1001d190
-char aDamage[7];
+char g_strEntityTypeDamage[7];
 
 // GLOBAL: SHIP 0x1001d198
-char aWatertrail[11];
+char g_strEntityTypeWatertrail[11];
 
 // GLOBAL: SHIP 0x1001d1a4
-char aSmoke[6];
+char g_strEntityTypeSmoke[6];
 
 // GLOBAL: SHIP 0x1001d1b0
-char aB_1[2];
+char g_strCommandB_1[2];
 
 // GLOBAL: SHIP 0x1001d1e0
-char aPax[5];
+char g_strPaxFileExtension[5];
 
 // GLOBAL: SHIP 0x1001d1ec
-char aResourceTextsS[36];
+char g_strInterfaceIniPathFormat[36];
 
 // GLOBAL: SHIP 0x1001d218
-char AppName[5];
+char g_strIniSectionMain[5];
 
 // GLOBAL: SHIP 0x1001d224
-char aS_8[5];
+char g_strIniKeyFormat[5];
 
 // GLOBAL: SHIP 0x1001d22c
-char aS_7[5];
+char g_strIniKeyFormat_0[5];
 
 // GLOBAL: SHIP 0x1001d240
-char aDDDD[12];
+char g_strFormatInt4[12];
 
 // GLOBAL: SHIP 0x1001d24c
-char aDDDDS[15];
+char g_strFormatInt4String[15];
 
 // GLOBAL: SHIP 0x1001d25c
-char aDDDD_0[12];
+char g_strFormatInt4_0[12];
 
 // GLOBAL: SHIP 0x1001d268
-char aDDDDS_0[15];
+char g_strFormatInt4String_0[15];
 
 // GLOBAL: SHIP 0x1001d278
-char aDD[6];
+char g_strFormatInt2[6];
 
 // GLOBAL: SHIP 0x1001d2b0
-char aJanuary[8];
+char g_strMonthJanuary[8];
 
 // GLOBAL: SHIP 0x1001d2b8
-char aFebruary[9];
+char g_strMonthFebruary[9];
 
 // GLOBAL: SHIP 0x1001d2c4
-char aMarch[6];
+char g_strMonthMarch[6];
 
 // GLOBAL: SHIP 0x1001d2cc
-char aApril[6];
+char g_strMonthApril[6];
 
 // GLOBAL: SHIP 0x1001d2d4
-char aMay[4];
+char g_strMonthMay[4];
 
 // GLOBAL: SHIP 0x1001d2d8
-char aJune[5];
+char g_strMonthJune[5];
 
 // GLOBAL: SHIP 0x1001d2e0
-char aJuly[5];
+char g_strMonthJuly[5];
 
 // GLOBAL: SHIP 0x1001d2e8
-char aAugust[7];
+char g_strMonthAugust[7];
 
 // GLOBAL: SHIP 0x1001d2f0
-char aSeptember[10];
+char g_strMonthSeptember[10];
 
 // GLOBAL: SHIP 0x1001d2fc
-char aOctober[8];
+char g_strMonthOctober[8];
 
 // GLOBAL: SHIP 0x1001d304
-char aNovember[9];
+char g_strMonthNovember[9];
 
 // GLOBAL: SHIP 0x1001d310
-char aDecember[9];
+char g_strMonthDecember[9];
 
 // GLOBAL: SHIP 0x1001d31c
-char aSDDDD[17];
+char g_strDateFormat[17];
 
 // GLOBAL: SHIP 0x1001d338
-char aAlphablender[13];
+char g_strEntityTypeAlphablender[13];
 
 // GLOBAL: SHIP 0x1001d348
-char aExplosionX[12];
+char g_strEntityNameExplosionX[12];
 
 // GLOBAL: SHIP 0x1001d354
-char aExplosionX_0[12];
+char g_strEntityTypeExplosionX[12];
 
 // GLOBAL: SHIP 0x1001d360
-char aCoordinator_0[12];
+char g_strEntityNameCoordinator_0[12];
 
 // GLOBAL: SHIP 0x1001d36c
-char aShipHoldisfull[16];
+char g_strTextKeyShipHoldIsFull[16];
 
 // GLOBAL: SHIP 0x1001d37c
-char aShipYougot[12];
+char g_strTextKeyShipYouGot[12];
 
 // GLOBAL: SHIP 0x1001d388
-char aShipDestroy[13];
+char g_strTextKeyShipDestroy[13];
 
 // GLOBAL: SHIP 0x1001d398
-char aShipExppoints[15];
+char g_strTextKeyShipExpPoints[15];
 
 // GLOBAL: SHIP 0x1001d3a8
-char aShipCriticalHi[18];
+char g_strTextKeyShipCriticalHit[18];
 
 // GLOBAL: SHIP 0x1001d3bc
-char FileName[26];
+char g_strWorldsGoodsIdf[26];
 
 // GLOBAL: SHIP 0x1001d3d8
-char aFilename_0[9];
+char g_strFieldFileName[9];
 
 // GLOBAL: SHIP 0x1001d3e4
-char aResourceTextsS_0[37];
+char g_strPathGoodsNme[37];
 
 // GLOBAL: SHIP 0x1001d40c
-char aRb[3];
+char g_strFileModeReadBinary[3];
 
 // GLOBAL: SHIP 0x1001d410
-char aShipExecuteZer[39];
+char g_strErrorShipExecuteZeroLogic[39];
 
 // GLOBAL: SHIP 0x1001d438
-char aLs[3];
+char g_strFormatLongSlice[3];
 
 // GLOBAL: SHIP 0x1001d43c
-char aPlanks[7];
+char g_strGoodsPlanks[7];
 
 // GLOBAL: SHIP 0x1001d444
-char aShipSound[11];
+char g_strSoundShip[11];
 
 // GLOBAL: SHIP 0x1001d450
-char aItem[5];
+char g_strEntityNameItem[5];
 
 // GLOBAL: SHIP 0x1001d458
-char aResourceWorlds_0[26];
+char g_strWorldsGoodsIdf_0[26];
 
 // GLOBAL: SHIP 0x1001d474
-char aName[5];
+char g_strFieldName[5];
 
 // GLOBAL: SHIP 0x1001d47c
-char Format[3];
+char g_strFormatInt[3];
 
 // GLOBAL: SHIP 0x1001d480
-char aType[5];
+char g_strFieldType[5];
 
 // GLOBAL: SHIP 0x1001d488
-char aD_0[3];
+char g_strFormatInt_0[3];
 
 // GLOBAL: SHIP 0x1001d48c
-char aWeight[7];
+char g_strFieldWeight[7];
 
 // GLOBAL: SHIP 0x1001d494
-char aLl_0[3];
+char g_strFormatLong2_0[3];
 
 // GLOBAL: SHIP 0x1001d498
-char aD_1[3];
+char g_strFormatInt_1[3];
 
 // GLOBAL: SHIP 0x1001d49c
-char aWeight_0[7];
+char g_strFieldWeight_0[7];
 
 // GLOBAL: SHIP 0x1001d4a4
-char aMessageTermina[17];
+char g_strEntityNameMessageTerminal[17];
 
 // GLOBAL: SHIP 0x1001d4b8
-char aS_0[2];
+char g_strFormatSlice_0[2];
 
 // GLOBAL: SHIP 0x1001d4bc
-char aShipItem[10];
+char g_strSoundShipItem[10];
 
 // GLOBAL: SHIP 0x1001d4c8
-char aCatch[6];
+char g_strSoundCatch[6];
 
 // GLOBAL: SHIP 0x1001d4d0
-char aMessageTermina_0[17];
+char g_strEntityNameMessageTerminal_0[17];
 
 // GLOBAL: SHIP 0x1001d4e4
-char aS_1[2];
+char g_strFormatSlice_1[2];
 
 // GLOBAL: SHIP 0x1001d4e8
-char aShipRotate[12];
+char g_strSoundShipRotate[12];
 
 // GLOBAL: SHIP 0x1001d4f4
-char aCoordinator[12];
+char g_strEntityNameCoordinator[12];
 
 // GLOBAL: SHIP 0x1001d500
-char aIsland[7];
+char g_strEntityNameIsland[7];
 
 // GLOBAL: SHIP 0x1001d508
-char aFort[5];
+char g_strEntityNameFort[5];
 
 // GLOBAL: SHIP 0x1001d510
-char aNavigator[10];
+char g_strEntityNameNavigator[10];
 
 // GLOBAL: SHIP 0x1001d51c
-char aLss[4];
+char g_strFormatLongSlice2[4];
 
 // GLOBAL: SHIP 0x1001d520
-char aLs_0[3];
+char g_strFormatLongSlice_0[3];
 
 // GLOBAL: SHIP 0x1001d524
-char aResourceWorlds_1[26];
+char g_strWorldsGoodsIdf_1[26];
 
 // GLOBAL: SHIP 0x1001d540
-char aFirerange[10];
+char g_strFieldFirerange[10];
 
 // GLOBAL: SHIP 0x1001d54c
-char aFirerange_0[10];
+char g_strFieldFirerange_0[10];
 
 // GLOBAL: SHIP 0x1001d558
-char aFirerange_1[10];
+char g_strFieldFirerange_1[10];
 
 // GLOBAL: SHIP 0x1001d564
-char aFirerangeModif[22];
+char g_strFieldFirerangeModifier[22];
 
 // GLOBAL: SHIP 0x1001d57c
-char aFirerangeModif_0[22];
+char g_strFieldFirerangeModifier_0[22];
 
 // GLOBAL: SHIP 0x1001d594
-char aFirerangeModif_1[22];
+char g_strFieldFirerangeModifier_1[22];
 
 // GLOBAL: SHIP 0x1001d5ac
-char aFirerangeModif_2[22];
+char g_strFieldFirerangeModifier_2[22];
 
 // GLOBAL: SHIP 0x1001d5c4
-char aResourceWorlds_2[26];
+char g_strWorldsShipsIdf[26];
 
 // GLOBAL: SHIP 0x1001d5e0
-char String1[9];
+char g_strFieldFilename[9];
 
 // GLOBAL: SHIP 0x1001d5ec
-char aSpeedrate[10];
+char g_strFieldSpeedrate[10];
 
 // GLOBAL: SHIP 0x1001d5f8
-char aTurnrate[9];
+char g_strFieldTurnrate[9];
 
 // GLOBAL: SHIP 0x1001d604
-char aCapacity[9];
+char g_strFieldCapacity[9];
 
 // GLOBAL: SHIP 0x1001d610
-char aShip[5];
+char g_strEntityNameShip[5];
 
 // GLOBAL: SHIP 0x1001d618
-char aIsland_0[7];
+char g_strEntityNameIsland_0[7];
 
 // GLOBAL: SHIP 0x1001d624
-char aLlFff[7];
+char g_strDamageHitEventFormat[7];
 
 // GLOBAL: SHIP 0x1001d62c
-char aSs[3];
+char g_strFormatSlice2[3];
 
 // GLOBAL: SHIP 0x1001d630
-char aExplosion[10];
+char g_strEntityTypeExplosion[10];
 
 // GLOBAL: SHIP 0x1001d63c
-char aMessageTermina_1[17];
+char g_strEntityNameMessageTerminal_1[17];
 
 // GLOBAL: SHIP 0x1001d650
-char aS_2[2];
+char g_strFormatSlice_2[2];
 
 // GLOBAL: SHIP 0x1001d654
-char aS_3[2];
+char g_strFormatSlice_3[2];
 
 // GLOBAL: SHIP 0x1001d658
-char aShipDamage[12];
+char g_strSoundShipDamage[12];
 
 // GLOBAL: SHIP 0x1001d664
-char aFall[5];
+char g_strEntityTypeFall[5];
 
 // GLOBAL: SHIP 0x1001d66c
-char aMastFall[10];
+char g_strSoundMastFall[10];
 
 // GLOBAL: SHIP 0x1001d678
-char aLfffffff[9];
+char g_strFallEventFormat[9];
 
 // GLOBAL: SHIP 0x1001d694
-char aLf[3];
+char g_strFormatLongFloat[3];
 
 // GLOBAL: SHIP 0x1001d698
-char aSetsail[8];
+char g_strCommandSetSail[8];
 
 // GLOBAL: SHIP 0x1001d6a0
-char aSetsail_0[8];
+char g_strCommandSetSail_0[8];
 
 // GLOBAL: SHIP 0x1001d6a8
-char aBreaksail[10];
+char g_strCommandBreakSail[10];
 
 // GLOBAL: SHIP 0x1001d6b4
-char aBreaksail_0[10];
+char g_strCommandBreakSail_0[10];
 
 // GLOBAL: SHIP 0x1001d6c0
-char aLLFff[8];
+char g_strSmokeEventFormat[8];
 
 // GLOBAL: SHIP 0x1001d6d0
-char aShdmg[6];
+char g_strSoundShipDamageShort[6];
 
 // GLOBAL: SHIP 0x1001d6d8
-char aShipSink[10];
+char g_strSoundShipSink[10];
 
 // GLOBAL: SHIP 0x1001d6e4
-char aSayShipSink[14];
+char g_strSoundSayShipSink[14];
 
 // GLOBAL: SHIP 0x1001d6f4
-char aItem_0[5];
+char g_strEntityTypeItem[5];
 
 // GLOBAL: SHIP 0x1001d6fc
-char aLlfffFffFff[14];
+char g_strItemDropEventFormat[14];
 
 // GLOBAL: SHIP 0x1001d710
-char String2[5];
+char g_strModelNameFort[5];
 
 // GLOBAL: SHIP 0x1001d718
-char aS_4[2];
+char g_strFormatSlice_4[2];
 
 // GLOBAL: SHIP 0x1001d71c
-char aMessageTermina_2[17];
+char g_strEntityNameMessageTerminal_2[17];
 
 // GLOBAL: SHIP 0x1001d730
-char aS_5[2];
+char g_strFormatSlice_5[2];
 
 // GLOBAL: SHIP 0x1001d734
-char aS_6[2];
+char g_strFormatSlice_6[2];
 
 // GLOBAL: SHIP 0x1001d738
-char aMessageTermina_3[17];
+char g_strEntityNameMessageTerminal_3[17];
 
 // GLOBAL: SHIP 0x1001d74c
-char aMastFall_0[10];
+char g_strSoundMastFall_0[10];
 
 // GLOBAL: SHIP 0x1001d758
-char aFall_0[5];
+char g_strEntityTypeFall_0[5];
 
 // GLOBAL: SHIP 0x1001d760
-char aLfffffff_0[9];
+char g_strFallEventFormat_0[9];
 
 // GLOBAL: SHIP 0x1001d770
-char aCheckerTf_0[11];
+char g_strCheckerTextureFile_0[11];
 
 // GLOBAL: SHIP 0x1001d77c
-char aResourceWorlds_3[28];
+char g_strWorldsNationsIdf_0[28];
 
 // GLOBAL: SHIP 0x1001d798
-char aFlag_1[5];
+char g_strFieldFlag_1[5];
 
 // GLOBAL: SHIP 0x1001d7a0
-char aBw_0[3];
+char g_strCommandBw_0[3];
 
 // GLOBAL: SHIP 0x1001d7a4
-char aPrProst_0[9];
+char g_strSailBaseFallback_0[9];
 
 // GLOBAL: SHIP 0x1001d7b0
-char aEmbSail_0[9];
+char g_strFieldEmbSail_0[9];
 
 // GLOBAL: SHIP 0x1001d7bc
-char aSail_1[5];
+char g_strFieldSail_1[5];
 
 // GLOBAL: SHIP 0x1001d7c4
-char aSDirkFt_0[11];
+char g_strSailDirkTextureFormat_0[11];
 
 // GLOBAL: SHIP 0x1001d7d0
-char aSFt_0[6];
+char g_strSailTextureFormat_0[6];
 
 // GLOBAL: SHIP 0x1001d7d8
-char aLll[4];
+char g_strFormatLong3[4];
 
 // GLOBAL: SHIP 0x1001d7dc
-char aShip2ship[10];
+char g_strSoundShip2Ship[10];
 
 // GLOBAL: SHIP 0x1001d7e8
-char aIsland_1[7];
+char g_strEntityTypeIsland[7];
 
 // GLOBAL: SHIP 0x1001d7f0
-char aFort_0[5];
+char g_strEntityTypeFort[5];
 
 // GLOBAL: SHIP 0x1001d7f8
-char aShip2island[12];
+char g_strSoundShip2Island[12];
 
 // GLOBAL: SHIP 0x1001d0c8
-char aDefExt[5];
+char g_strDefExtension[5];
 
 // GLOBAL: SHIP 0x1001d334
 char g_alphablenderFormat[4];
@@ -1675,7 +1675,7 @@ char g_avoidRangeNeedsInit;
 // module source symbol, so leave it unannotated (both sides render `<OFFSET1>`).
 
 // GLOBAL: SHIP 0x1001e838
-char Default[12];
+char g_strIniDefaultValue[12];
 
 // GLOBAL: SHIP 0x1001e844
 float g_avoidRangeTable[16];
