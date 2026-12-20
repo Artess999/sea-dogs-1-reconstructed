@@ -40,15 +40,15 @@ void CMainMap::SetMessages(BOOL flag, long message, char *text)
             g_player->m_time.TimeSet(0.0f);
             CButton *exitButton = static_cast<CButton *>(m_buttons[0].widget);
             exitButton->SetState(0);
-            static_cast<CControl *>(m_buttons[11].widget)->SetTitle(aClick);
-            static_cast<CControl *>(m_buttons[12].widget)->SetTitle(aClick_0);
-            static_cast<CControl *>(m_buttons[5].widget)->SetTitle(aClick_1);
-            static_cast<CControl *>(m_buttons[6].widget)->SetTitle(aClick_2);
+            static_cast<CControl *>(m_buttons[11].widget)->SetTitle(g_yes1DefaultTitle);
+            static_cast<CControl *>(m_buttons[12].widget)->SetTitle(g_no1DefaultTitle);
+            static_cast<CControl *>(m_buttons[5].widget)->SetTitle(g_yesDefaultTitle);
+            static_cast<CControl *>(m_buttons[6].widget)->SetTitle(g_noDefaultTitle);
             if (message == 6)
             {
-                g_api3->v01(aMapevent2, 0, 0);
-                static_cast<CControl *>(m_buttons[5].widget)->SetTitle(aPayYes);
-                static_cast<CControl *>(m_buttons[6].widget)->SetTitle(aPayNo);
+                g_api3->v01(g_soundMapEvent2, 0, 0);
+                static_cast<CControl *>(m_buttons[5].widget)->SetTitle(g_payYesTitle);
+                static_cast<CControl *>(m_buttons[6].widget)->SetTitle(g_payNoTitle);
             }
             m_messageType = (int)message;
             RECT rc = m_mapRect;
@@ -61,9 +61,9 @@ void CMainMap::SetMessages(BOOL flag, long message, char *text)
             MapBlitClipped(m_canvasSurface, m_shipImage, &rc, shipX, shipY, 1);
             if (m_currentAnchor >= 0)
             {
-                int ax = (int)(m_shipX - m_mapShiftX + m_mapPosX - (float)(m_anchorRect.right / 2));
-                int ay = (int)(m_shipY - m_mapShiftY + m_mapPosY - (float)(m_anchorRect.bottom / 2));
-                MapBlitClipped(m_canvasSurface, m_anchorTexture, &rc, ax, ay, 1);
+                int anchorX = (int)(m_shipX - m_mapShiftX + m_mapPosX - (float)(m_anchorRect.right / 2));
+                int anchorY = (int)(m_shipY - m_mapShiftY + m_mapPosY - (float)(m_anchorRect.bottom / 2));
+                MapBlitClipped(m_canvasSurface, m_anchorTexture, &rc, anchorX, anchorY, 1);
             }
             RECT msgRect;
             msgRect.left = 0;
@@ -100,14 +100,14 @@ void CMainMap::SetMessages(BOOL flag, long message, char *text)
         if (g_log)
         {
             g_log->v01(&e);
-            g_log->v01(aVoidCmainmapSe);
+            g_log->v01(g_logSetMessages);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(aVoidCmainmapSe);
+            g_log->v01(g_logSetMessages);
         throw;
     }
 }
@@ -131,14 +131,14 @@ void CMainMap::PressExit()
         if (g_log)
         {
             g_log->v01(&e);
-            g_log->v01(aVoidCmainmapPr_0);
+            g_log->v01(g_logPressExit);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(aVoidCmainmapPr_0);
+            g_log->v01(g_logPressExit);
         throw;
     }
 }
@@ -164,14 +164,14 @@ BOOL CMainMap::Sail2Island(long visibleIndex)
         if (g_log)
         {
             g_log->v01(&e);
-            g_log->v01(aBoolCmainmapSa);
+            g_log->v01(g_logSail2Island);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(aBoolCmainmapSa);
+            g_log->v01(g_logSail2Island);
         throw;
     }
 }
@@ -202,14 +202,14 @@ BOOL CMainMap::TryBuntInSea()
         if (g_log)
         {
             g_log->v01(&e);
-            g_log->v01(aVoidCmainmapTr);
+            g_log->v01(g_logTryBuntInSea);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(aVoidCmainmapTr);
+            g_log->v01(g_logTryBuntInSea);
         throw;
     }
     return 0;
@@ -240,14 +240,14 @@ void CMainMap::TryBunt()
         if (g_log)
         {
             g_log->v01(&e);
-            g_log->v01(aVoidCmainmapTr_0);
+            g_log->v01(g_logTryBunt);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(aVoidCmainmapTr_0);
+            g_log->v01(g_logTryBunt);
         throw;
     }
 }
@@ -268,7 +268,7 @@ void CMainMap::ProcessButtonYes()
             case 9:
             case 10:
                 m_eventType = m_messageType;
-                g_dispatch->table->event(g_dispatch, 0x204, 5, 0, aS_9, 0xE8, &m_eventType);
+                g_dispatch->table->event(g_dispatch, 0x204, 5, 0, g_eventTagYes, 0xE8, &m_eventType);
                 StartNewSector(m_nearIsland);
                 break;
             case 6:
@@ -289,7 +289,7 @@ void CMainMap::ProcessButtonYes()
                 break;
             }
             case 0xC:
-                g_dispatch->table->event(g_dispatch, 0xBD3, 5, 0, aS_8, 7, aBuntr1);
+                g_dispatch->table->event(g_dispatch, 0xBD3, 5, 0, g_buntEventTag, 7, g_buntEventString);
                 break;
             case 0x21:
                 g_player->unk_3D8 -= 5;
@@ -302,14 +302,14 @@ void CMainMap::ProcessButtonYes()
         if (g_log)
         {
             g_log->v01(&e);
-            g_log->v01(aVoidCmainmapPr);
+            g_log->v01(g_logProcessButtonYes);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(aVoidCmainmapPr);
+            g_log->v01(g_logProcessButtonYes);
         throw;
     }
 }
@@ -336,14 +336,14 @@ long CMainMap::SetReputationMessage()
         if (g_log)
         {
             g_log->v01(&e);
-            g_log->v01(aLongCmainmapSe);
+            g_log->v01(g_logSetReputationMessage);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(aLongCmainmapSe);
+            g_log->v01(g_logSetReputationMessage);
         throw;
     }
 }
@@ -440,14 +440,14 @@ void __fastcall MapButtonCallback(void *sender, dword user)
         if (g_log)
         {
             g_log->v01(&e);
-            g_log->v01(aVoidCmainmapBu);
+            g_log->v01(g_logButtonCallback);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(aVoidCmainmapBu);
+            g_log->v01(g_logButtonCallback);
         throw;
     }
 }
@@ -481,7 +481,7 @@ void __fastcall MapEditCallback(void *sender, dword user)
             text[count] = 0;
             int y = (i - edit->m_topLine) * edit->m_measuredHeight + baseY;
             MapDrawText(g_font, edit->m_fontName, edit->m_fontSize, owner->m_canvasSurface, x, y, 1, 1,
-                        (COLORREF)edit->m_color, aS_10, text);
+                        (COLORREF)edit->m_color, g_editTextFormat, text);
         }
     }
     catch (int e)
@@ -489,14 +489,14 @@ void __fastcall MapEditCallback(void *sender, dword user)
         if (g_log)
         {
             g_log->v01(&e);
-            g_log->v01(aVoidCmainmapEd);
+            g_log->v01(g_logEditCallback);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(aVoidCmainmapEd);
+            g_log->v01(g_logEditCallback);
         throw;
     }
 }
@@ -531,7 +531,7 @@ void __fastcall MapEditMessagesCallback(void *sender, dword user)
             text[count] = 0;
             int y = (i - edit->m_topLine) * edit->m_lineHeight + baseY;
             MapDrawText(g_font, edit->m_fontName, edit->m_fontSize, owner->m_canvasSurface, x, y, 1, 1,
-                        (COLORREF)edit->m_color, aS_11, text);
+                        (COLORREF)edit->m_color, g_editMessagesTextFormat, text);
         }
 
         static_cast<CControl *>(owner->m_buttons[4].widget)->Update();
@@ -547,14 +547,14 @@ void __fastcall MapEditMessagesCallback(void *sender, dword user)
         if (g_log)
         {
             g_log->v01(&e);
-            g_log->v01(aVoidCmainmapEd_0);
+            g_log->v01(g_logEditMessagesCallback);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(aVoidCmainmapEd_0);
+            g_log->v01(g_logEditMessagesCallback);
         throw;
     }
 }
@@ -572,7 +572,7 @@ void __fastcall MapEditAnchorCallback(void *sender, dword user)
                 return;
             if (owner->m_currentAnchor < 0)
             {
-                g_api3->v01(aYakor, 0, 0);
+                g_api3->v01(g_soundAnchor, 0, 0);
                 owner->m_currentAnchor = line;
                 owner->m_timeFactor = 20.0f;
                 int islandRef = owner->m_anchors[owner->m_currentAnchor].island;
@@ -599,14 +599,14 @@ void __fastcall MapEditAnchorCallback(void *sender, dword user)
         if (g_log)
         {
             g_log->v01(&e);
-            g_log->v01(aVoidCmainmapEd_1);
+            g_log->v01(g_logEditAnchorCallback);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(aVoidCmainmapEd_1);
+            g_log->v01(g_logEditAnchorCallback);
         throw;
     }
 }
@@ -632,14 +632,14 @@ void __fastcall MapEditIslandCallback(void *sender, dword user)
         if (g_log)
         {
             g_log->v01(&e);
-            g_log->v01(aVoidCmainmapEd_2);
+            g_log->v01(g_logEditIslandCallback);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(aVoidCmainmapEd_2);
+            g_log->v01(g_logEditIslandCallback);
         throw;
     }
 }

@@ -23,7 +23,7 @@ MAP_PATH::MAP_PATH(const char *file, const char *dir, const char *lang)
 
     m_interface[0] = 0;
     if (lang)
-        sprintf(m_interface, aResourceTextsS_1, lang);
+        sprintf(m_interface, g_interfaceIniPathFormat, lang);
 }
 
 void MAP_PATH::ResolveTemplate(char *source)
@@ -57,7 +57,7 @@ void MAP_PATH::ResolveTemplate(char *source)
             if (remaining > 0)
                 ++segment;
             returned[0] = 0;
-            GetPrivateProfileStringA(AppName, keyName, Default, returned, 0x400, m_interface);
+            GetPrivateProfileStringA(g_interfaceIniSection, keyName, Default, returned, 0x400, m_interface);
             strcat(destination, returned);
             marker = MapFindToken(segment, g_templateEndToken);
         } while (marker);
@@ -178,7 +178,7 @@ void MAP_PATH::GetLocalized(char *buffer, char *key)
 {
     if (buffer && key)
     {
-        sprintf(buffer, aS_18, key);
+        sprintf(buffer, g_localizedKeyFormat, key);
         ResolveTemplate(buffer);
     }
 }
@@ -237,7 +237,7 @@ void MAP_PATH::WriteKey(const char *app, const char *key, const char *value)
 void MAP_PATH::GetRectKey(const char *app, const char *key, int *out, float scaleX, float scaleY)
 {
     char *value = GetKey(app, key);
-    sscanf(value, aDDDD, &out[0], &out[1], &out[2], &out[3]);
+    sscanf(value, g_rectKeyFormat, &out[0], &out[1], &out[2], &out[3]);
     out[0] = (int)((float)out[0] * scaleX);
     out[1] = (int)((float)out[1] * scaleY);
     out[2] = (int)((float)out[2] * scaleX);
@@ -247,7 +247,7 @@ void MAP_PATH::GetRectKey(const char *app, const char *key, int *out, float scal
 void MAP_PATH::GetPointKey(const char *app, const char *key, int *out, float scaleX, float scaleY)
 {
     char *value = GetKey(app, key);
-    sscanf(value, aDD_5, &out[0], &out[1]);
+    sscanf(value, g_pointKeyFormat, &out[0], &out[1]);
     out[0] = (int)((float)out[0] * scaleX);
     out[1] = (int)((float)out[1] * scaleX);
 }

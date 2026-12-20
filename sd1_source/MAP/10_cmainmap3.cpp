@@ -20,9 +20,9 @@ BOOL CMainMap::ShowIslandCell(long x, long y, long flag, long sprite)
     dword *dstPixels = (dword *)g_api2d->v11(m_mapOpenImage);
     int mapWidth = m_mapCloseRect.right;
     if ((int)srcPixels < 10000)
-        MessageBoxA(0, aShowislandcell, aError_1, 0);
+        MessageBoxA(0, g_showIslandCellSpriteLockErrorText, g_showIslandCellSpriteErrorCaption, 0);
     if ((int)dstPixels < 10000)
-        MessageBoxA(0, aShowislandcell_0, aError_2, 0);
+        MessageBoxA(0, g_showIslandCellMapLockErrorText, g_showIslandCellMapErrorCaption, 0);
     int rowOffset = mapWidth * startY;
     int srcOffset = 0;
     for (int row = 0; row < rc.bottom; ++row)
@@ -61,9 +61,9 @@ BOOL CMainMap::ShowCell(long x, long y, long flag, long sprite)
     dword *dstPixels = (dword *)g_api2d->v11(m_mapOpenImage);
     int mapWidth = m_mapCloseRect.right;
     if ((int)srcPixels < 10000)
-        MessageBoxA(0, aShowcellDwordA, aError_3, 0);
+        MessageBoxA(0, g_showCellSpriteLockErrorText, g_showCellSpriteErrorCaption, 0);
     if ((int)dstPixels < 10000)
-        MessageBoxA(0, aShowcellDwordA_0, aError_4, 0);
+        MessageBoxA(0, g_showCellMapLockErrorText, g_showCellMapErrorCaption, 0);
     int rowOffset = mapWidth * startY;
     int srcOffset = 0;
     for (int row = 0; row < rc.bottom; ++row)
@@ -101,14 +101,14 @@ BOOL CMainMap::Stop()
         if (g_log)
         {
             g_log->v01(&e);
-            g_log->v01(aBoolCmainmapSt);
+            g_log->v01(g_logStop);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(aBoolCmainmapSt);
+            g_log->v01(g_logStop);
         throw;
     }
 }
@@ -159,14 +159,14 @@ BOOL CMainMap::Realize()
         if (g_log)
         {
             g_log->v01(&e);
-            g_log->v01(aBoolCmainmapRe);
+            g_log->v01(g_logRealize);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(aBoolCmainmapRe);
+            g_log->v01(g_logRealize);
         throw;
     }
     return 1;
@@ -195,14 +195,14 @@ void CMainMap::CheckCell(long cell)
         if (g_log)
         {
             g_log->v01(&e);
-            g_log->v01(aVoidCmainmapCh);
+            g_log->v01(g_logCheckCell);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(aVoidCmainmapCh);
+            g_log->v01(g_logCheckCell);
         throw;
     }
 }
@@ -254,14 +254,14 @@ void CMainMap::WaitForTime(DWORD deltaTime)
         if (g_log)
         {
             g_log->v01(&e);
-            g_log->v01(aVoidCmainmapWa);
+            g_log->v01(g_logWaitForTime);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(aVoidCmainmapWa);
+            g_log->v01(g_logWaitForTime);
         throw;
     }
 }
@@ -275,21 +275,21 @@ void CMainMap::StartNewSector(long island)
         {
             try
             {
-                throw aCmainmapStartn_0;
+                throw g_logStartNewSectorNoApi;
             }
             catch (int e)
             {
                 if (g_log)
                 {
                     g_log->v01(&e);
-                    g_log->v01(aCmainmapStartn_0);
+                    g_log->v01(g_logStartNewSectorNoApi);
                 }
                 throw;
             }
             catch (...)
             {
                 if (g_log)
-                    g_log->v01(aCmainmapStartn_0);
+                    g_log->v01(g_logStartNewSectorNoApi);
                 throw;
             }
         }
@@ -345,11 +345,11 @@ void CMainMap::StartNewSector(long island)
                         break;
                     ++extraCount;
                 }
-                g_dispatch->table->event(g_dispatch, 0x204, 5, 0, aS_3, 0xE8, &m_eventType);
+                g_dispatch->table->event(g_dispatch, 0x204, 5, 0, g_sectorEventTag1, 0xE8, &m_eventType);
             }
         }
-        g_dispatch->table->event(g_dispatch, 0x204, 5, 0, aS_4, 0xE8, &m_eventType);
-        g_dispatch->table->event(g_dispatch, 0x1F40, 5, 0, aS_5, 0x48, nameBuf);
+        g_dispatch->table->event(g_dispatch, 0x204, 5, 0, g_sectorEventTag2, 0xE8, &m_eventType);
+        g_dispatch->table->event(g_dispatch, 0x1F40, 5, 0, g_sectorEventTag3, 0x48, nameBuf);
         g_dispatch->table->event(g_dispatch, 0xBC2, 5, 0, 0);
     }
     catch (int e)
@@ -357,14 +357,14 @@ void CMainMap::StartNewSector(long island)
         if (g_log)
         {
             g_log->v01(&e);
-            g_log->v01(aVoidCmainmapSt);
+            g_log->v01(g_logStartNewSector);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(aVoidCmainmapSt);
+            g_log->v01(g_logStartNewSector);
         throw;
     }
 }
@@ -395,14 +395,14 @@ long CMainMap::GetNationFromLayer(long layer, long x, long z, long nearIsland, l
         if (g_log)
         {
             g_log->v01(&e);
-            g_log->v01(aLongCmainmapGe);
+            g_log->v01(g_logGetNationFromLayer);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(aLongCmainmapGe);
+            g_log->v01(g_logGetNationFromLayer);
         throw;
     }
 }
@@ -440,14 +440,14 @@ long CMainMap::GetShipType(BOOL merchant, long classCode)
         if (g_log)
         {
             g_log->v01(&e);
-            g_log->v01(aLongCmainmapGe_1);
+            g_log->v01(g_logGetShipTypeByClass);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(aLongCmainmapGe_1);
+            g_log->v01(g_logGetShipTypeByClass);
         throw;
     }
 }
@@ -489,14 +489,14 @@ long CMainMap::GetShipType(BOOL merchant, long minClass, long maxClass)
         if (g_log)
         {
             g_log->v01(&e);
-            g_log->v01(aLongCmainmapGe_0);
+            g_log->v01(g_logGetShipTypeByClassRange);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(aLongCmainmapGe_0);
+            g_log->v01(g_logGetShipTypeByClassRange);
         throw;
     }
 }
@@ -528,14 +528,14 @@ long CMainMap::ProcessPattern(long idx, long nation, long pattern)
         if (g_log)
         {
             g_log->v01(&e);
-            g_log->v01(aLongCmainmapPr);
+            g_log->v01(g_logProcessPattern);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(aLongCmainmapPr);
+            g_log->v01(g_logProcessPattern);
         throw;
     }
 }
@@ -574,14 +574,14 @@ void CMainMap::CalculateOurEnemyHP(long *ourHp, long *enemyHp)
         if (g_log)
         {
             g_log->v01(&e);
-            g_log->v01(aVoidCmainmapCa);
+            g_log->v01(g_logCalculateOurEnemyHP);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(aVoidCmainmapCa);
+            g_log->v01(g_logCalculateOurEnemyHP);
         throw;
     }
 }
@@ -611,14 +611,14 @@ BOOL CMainMap::isEnemy(long nation1, long nation2)
         if (g_log)
         {
             g_log->v01(&e);
-            g_log->v01(aBoolCmainmapIs);
+            g_log->v01(g_logIsEnemy);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(aBoolCmainmapIs);
+            g_log->v01(g_logIsEnemy);
         throw;
     }
 }
@@ -678,14 +678,14 @@ BOOL CMainMap::GetWar(long existLayer, long x, long y, long firstNation, long ne
         if (g_log)
         {
             g_log->v01(&e);
-            g_log->v01(aBoolCmainmapGe);
+            g_log->v01(g_logGetWar);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(aBoolCmainmapGe);
+            g_log->v01(g_logGetWar);
         throw;
     }
 }

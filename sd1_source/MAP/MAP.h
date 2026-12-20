@@ -133,7 +133,7 @@ union MAP_FONT_TAIL
     {
         MAP_FONT_GLYPH wrap_251_254[4];
         int wrap_255_width;
-        int pad_34;
+        int unk_34;
         int fontCount;  // +0x38
     };
 };
@@ -519,7 +519,7 @@ struct MAP_ISLAND_ENTRY
     int active;            // +0x000
     int mapCell;           // +0x004
     char className[0x40];  // +0x008
-    char unk_048[0x40];    // +0x048
+    char displayName[0x40];  // +0x048
     char name[0x40];       // +0x088
     char text[0x200];      // +0x0C8
     int nation;            // +0x2C8
@@ -530,7 +530,7 @@ struct MAP_ISLAND_ENTRY
 
 struct MAP_SPRITE_ENTRY
 {
-    int pad_00[3];   // +0x00
+    int unk_00[3];   // +0x00
     int active;      // +0x0C
     int count;       // +0x10
     word cells[98];  // +0x14

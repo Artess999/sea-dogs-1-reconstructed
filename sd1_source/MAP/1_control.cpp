@@ -252,7 +252,7 @@ int CEdit::Setup(dword id, RECT *rect, const char *fontName, int fontSize, dword
 
     strcpy(m_fontName, fontName);
     m_mode = 0;
-    g_font->MeasureText(m_fontName, m_fontSize, 1, aAbcd, 0, &m_measuredHeight);
+    g_font->MeasureText(m_fontName, m_fontSize, 1, g_lineHeightSampleText, 0, &m_measuredHeight);
     m_lineHeight = m_measuredHeight;
     if (m_lineHeight <= 0)
         m_lineHeight = m_fontSize;
@@ -408,7 +408,7 @@ int CEdit::SetText(int value)
     char source[256];
     m_relayout = 1;
     memset(m_text, 0, 0x1000);
-    sprintf(source, aD_66, value);
+    sprintf(source, g_integerTextFormat, value);
     if (source)
     {
         m_relayout = 1;
