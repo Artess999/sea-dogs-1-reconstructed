@@ -30,6 +30,8 @@ public:
         return 1;
     }
 
+    // Slot 2 (+0x08) stays the f2 placeholder: the reference body is a bare
+    // zero return and there is no semantic name evidence for it.
     virtual dword f2(dword value)
     {
         return 0;
