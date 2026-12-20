@@ -40,10 +40,10 @@ struct FIRE_CANDLE2_POS
 // and the texture selector the draw pass indexes with.
 struct FIRE_CANDLE2_STATE
 {
-    byte frame;  // +0x00
-    byte gen;    // +0x01
-    byte timer;  // +0x02
-    byte flag;   // +0x03
+    byte frame;         // +0x00
+    byte generation;    // +0x01
+    byte accumulator;   // +0x02
+    byte textureIndex;  // +0x03
 };
 
 // An engine frame record: the position at +0x14 and the name at +0x24.
@@ -63,8 +63,8 @@ struct FIRE_CANDLE2_OBJ
     FIRE_CANDLE2_POS pos;    // +0x0C
     char pad1[0x0C];         // +0x18 .. +0x23
     FIRE_CANDLE2_POS scale;  // +0x24
-    float a;                 // +0x30
-    float b;                 // +0x34
+    float unk_30;            // +0x30
+    float unk_34;            // +0x34
 };
 
 class FIRE_CANDLE2_BASE : public Entity
@@ -73,33 +73,33 @@ public:
     FIRE_CANDLE2_BASE();
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
+    virtual dword f4(dword, dword);
     virtual dword ProcessMessage(MESSAGE *message);
     virtual dword SetValue(dword index, float value);
-    virtual dword Set6(dword a, dword b, dword c, dword d, dword e, dword f);
+    virtual dword SetAllValues(dword posX, dword posY, dword posZ, dword dirX, dword dirY, dword dirZ);
 
     dword m_id;              // +0x004
-    char pad0[0x04];         // +0x008
+    dword unk_08;            // +0x008
     dword m_flags;           // +0x00C
     long m_handle;           // +0x010
-    dword m_14;              // +0x014
-    dword m_18;              // +0x018
-    char pad1[0x04];         // +0x01C .. +0x01F
-    dword m_20;              // +0x020
-    char pad2[0x10];         // +0x024 .. +0x033
-    long m_34;               // +0x034
-    char pad3[0x4C];         // +0x038 .. +0x083
-    char m_84[0x30];         // +0x084 .. +0x0B3
-    float m_B4[3];           // +0x0B4 .. +0x0BF
-    char m_C0[4];            // +0x0C0 .. +0x0C3
-    char pad4[0x40];         // +0x0C4 .. +0x103
-    dword m_104[3];          // +0x104 .. +0x10F
-    float m_110[3];          // +0x110 .. +0x11B
-    float m_11C[3];          // +0x11C .. +0x127
-    float m_128[3];          // +0x128 .. +0x133
-    float m_134;             // +0x134
-    dword m_138;             // +0x138
-    dword m_13C;             // +0x13C
+    dword unk_14;            // +0x014
+    dword unk_18;            // +0x018
+    char pad_01C[0x04];      // +0x01C .. +0x01F
+    dword unk_20;            // +0x020
+    char pad_024[0x10];      // +0x024 .. +0x033
+    long unk_34;             // +0x034
+    char pad_038[0x4C];      // +0x038 .. +0x083
+    char unk_84[0x30];       // +0x084 .. +0x0B3
+    float unk_B4[3];         // +0x0B4 .. +0x0BF
+    char unk_C0[4];          // +0x0C0 .. +0x0C3
+    char pad_0C4[0x40];      // +0x0C4 .. +0x103
+    dword unk_104[3];        // +0x104 .. +0x10F
+    float unk_110[3];        // +0x110 .. +0x11B
+    float unk_11C[3];        // +0x11C .. +0x127
+    float unk_128[3];        // +0x128 .. +0x133
+    float unk_134;           // +0x134
+    dword unk_138;           // +0x138
+    dword unk_13C;           // +0x13C
     FIRE_CANDLE2_POS m_pos;  // +0x140 .. +0x14B
     FIRE_CANDLE2_POS m_dir;  // +0x14C .. +0x157
 };
@@ -110,17 +110,17 @@ public:
     virtual ~FIRE_CANDLE2();
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
+    virtual dword f4(dword delta, dword);
     virtual dword ProcessMessage(MESSAGE *message);
 
     VAPI *m_api;                     // +0x158
-    SERVICE *m_service;              // +0x15C
+    SERVICE *m_renderer;             // +0x15C
     FIRE_CANDLE2_POS m_points[64];   // +0x160 .. +0x45F
     FIRE_CANDLE2_STATE m_state[64];  // +0x460 .. +0x55F
-    long m_handles[64];              // +0x560 .. +0x65F
-    long m_660;                      // +0x660 (ready)
-    long m_664;                      // +0x664 (spawned count)
-    long m_tex[2];                   // +0x668 fire3.tf, +0x66C fire4.tf
+    long m_nodeHandles[64];          // +0x560 .. +0x65F
+    long m_ready;                    // +0x660 (ready)
+    long m_spawnedCount;             // +0x664 (spawned count)
+    long m_textureHandles[2];        // +0x668 fire3.tf, +0x66C fire4.tf
 };
 
 #endif

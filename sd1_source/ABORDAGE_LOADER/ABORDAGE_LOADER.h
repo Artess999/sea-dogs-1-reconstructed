@@ -40,18 +40,18 @@ extern const float g_0p1;
 // ---------------------------------------------------------------------------
 // Strings and zero-initialised module globals shared between translation units.
 // ---------------------------------------------------------------------------
-extern char g_default[28];
-extern char g_iniDefault[28];
+extern char g_defaultPath[28];
+extern char g_iniDefaultValue[28];
 
 // The engine game-info block returned by VAPI::v31(); Init keeps two copies.
 struct ABORDAGE_GAMEINFO
 {
     byte unk_00[0x6C];  // +0x00 .. +0x6B
-    dword m_6C;         // +0x6C
+    dword unk_6C;       // +0x6C
     byte unk_70[0x04];  // +0x70 .. +0x73
     char m_name[1];     // +0x74 language name
     byte unk_75[0x2B];  // +0x75 .. +0x9F
-    dword m_A0;         // +0xA0
+    dword unk_A0;       // +0xA0
     byte unk_A4[0x40];  // +0xA4 .. +0xE3
 };  // 0xE4 bytes
 
@@ -65,15 +65,15 @@ struct ABORDAGE_NODE
     float x;            // +0x10
     float unk_14;       // +0x14
     float y;            // +0x18
-    float m_1C;         // +0x1C
+    float unk_1C;       // +0x1C
     float z;            // +0x20
-    float m_24;         // +0x24
+    float unk_24;       // +0x24
     float angle;        // +0x28
-    dword m_2C;         // +0x2C
+    dword unk_2C;       // +0x2C
     byte unk_30[0x04];  // +0x30 .. +0x33
-    int m_34;           // +0x34
+    int m_alpha2;       // +0x34
     byte unk_38[0x04];  // +0x38 .. +0x3B
-    int m_3C;           // +0x3C
+    int m_alpha1;       // +0x3C
 };
 
 // The node descriptor filled in Init and passed to CreateNode.
@@ -89,26 +89,26 @@ struct ABORDAGE_NODE_DESC
 struct ABORDAGE_ENTITY
 {
     byte unk_00[0x50];   // +0x00 .. +0x4F
-    void *m_50;          // +0x50 ship data pointer
+    void *m_shipData;    // +0x50 ship data pointer
     byte unk_54[0xC8];   // +0x54 .. +0x11B
-    float m_11C;         // +0x11C
+    float m_radius;      // +0x11C
     byte unk_120[0x20];  // +0x120 .. +0x13F
-    float m_140;         // +0x140
-    dword m_144;         // +0x144
-    float m_148;         // +0x148
-    dword m_14C;         // +0x14C
-    float m_150;         // +0x150
+    float m_x;           // +0x140
+    dword unk_144;       // +0x144
+    float m_z;           // +0x148
+    dword unk_14C;       // +0x14C
+    float m_angle;       // +0x150
 };
 
-// The ship data block at entity->m_50; fields used by the boarding transition.
+// The ship data block at entity->m_shipData; fields used by the boarding transition.
 struct ABORDAGE_SHIP_DATA
 {
     byte unk_000[0x518];  // +0x000 .. +0x517
-    int m_518;            // +0x518
+    int unk_518;          // +0x518
     byte unk_51C[0x10];   // +0x51C .. +0x52B
-    int m_52C;            // +0x52C
+    int unk_52C;          // +0x52C
     byte unk_530[0x324];  // +0x530 .. +0x853
-    int m_854;            // +0x854
+    int unk_854;          // +0x854
 };
 
 // ---------------------------------------------------------------------------
@@ -117,10 +117,10 @@ struct ABORDAGE_SHIP_DATA
 class ABORDAGE_LOADER_PATH
 {
 public:
-    ABORDAGE_LOADER_PATH(const char *a2, const char *a3, const char *a4);
+    ABORDAGE_LOADER_PATH(const char *pathSuffix, const char *pathPrefix, const char *languageName);
     ~ABORDAGE_LOADER_PATH();
 
-    dword GetIniString(const char *app, const char *key, char *out);
+    dword GetIniString(const char *appName, const char *keyName, char *output);
     void ResolveIni(char *source);
 
     char m_dir[0x100];       // +0x000 .. +0x0FF
@@ -143,12 +143,12 @@ public:
     void Close();
     BOOL ReadHeader();
     BOOL LoadIndex();
-    BOOL LoadRecord(int index);
-    const char *FindField(int index, const char *fieldName);
+    BOOL LoadRecord(int recordIndex);
+    const char *FindField(int recordIndex, const char *fieldName);
 
-    dword m_04;                   // +0x004
+    dword unk_04;                 // +0x004
     int m_count;                  // +0x008
-    dword m_0C;                   // +0x00C
+    dword unk_0C;                 // +0x00C
     dword m_fieldCount;           // +0x010
     IDF_FIELD m_fields[32];       // +0x014 .. +0x1093
     dword m_cacheEnabled;         // +0x1094
@@ -157,12 +157,12 @@ public:
     dword m_cacheIndex[32];       // +0x10A0 .. +0x111F
     IDF_CACHE_ENTRY m_cache[32];  // +0x1120 .. +0x2219F
     HANDLE m_file;                // +0x221A0
-    long m_current;               // +0x221A4
-    dword m_221A8;                // +0x221A8
+    long m_currentRecord;         // +0x221A4
+    dword unk_221A8;              // +0x221A8
     char m_filename[0x104];       // +0x221AC .. +0x222AF
     dword *m_offsets;             // +0x222B0
     dword *m_keys;                // +0x222B4
-    dword m_222B8;                // +0x222B8
+    dword unk_222B8;              // +0x222B8
     int m_fieldIndex;             // +0x222BC
 };
 
@@ -198,7 +198,7 @@ public:
     int LoadSkills();
     int LoadIslands();
     void LoadAll();
-    const char *GetField(int index, const char *name);
+    const char *GetField(int recordIndex, const char *fieldName);
 
     ABORDAGE_LOADER_IDF m_idf;         // +0x000 .. +0x222BF
     GAME_EDITOR_SHIP ships[64];        // +0x222C0 .. +0x25ABF
@@ -225,22 +225,22 @@ public:
     int screenH;                       // +0x33888
     ABORDAGE_ENTITY *entity1;          // +0x3388C
     ABORDAGE_ENTITY *entity2;          // +0x33890
-    dword id1;                         // +0x33894
-    dword id2;                         // +0x33898
-    float e1x;                         // +0x3389C
+    dword entity1Id;                   // +0x33894
+    dword entity2Id;                   // +0x33898
+    float entity1X;                    // +0x3389C
     dword unk_338A0;                   // +0x338A0
-    float e1y;                         // +0x338A4
-    float e2x;                         // +0x338A8
+    float entity1Y;                    // +0x338A4
+    float entity2X;                    // +0x338A8
     float unk_338AC;                   // +0x338AC
-    float e2y;                         // +0x338B0
+    float entity2Y;                    // +0x338B0
     float posX;                        // +0x338B4
     float posY;                        // +0x338B8
     float posZ;                        // +0x338BC
     float distance;                    // +0x338C0
     float stopDistance;                // +0x338C4
-    float dx;                          // +0x338C8
-    float dy;                          // +0x338CC
-    float travelDen;                   // +0x338D0
+    float deltaX;                      // +0x338C8
+    float deltaY;                      // +0x338CC
+    float travelDuration;              // +0x338D0
     VAPI *api;                         // +0x338D4
     VAPI *extra;                       // +0x338D8
     API2D *nodeApi;                    // +0x338DC
@@ -262,16 +262,16 @@ public:
     byte unk_34960[0x104];             // +0x34960 .. +0x34A63
     dword tickDelta;                   // +0x34A64
     dword tickNow;                     // +0x34A68
-    dword shade;                       // +0x34A6C
+    dword shadeLevel;                  // +0x34A6C
     TEXTURED_SPRITE_FACE faces[5];     // +0x34A70 .. +0x34B0F
     byte unk_34B10[0x20];              // +0x34B10 .. +0x34B2F
-    float m_34B30;                     // +0x34B30
-    float m_34B34;                     // +0x34B34
-    float m_34B38;                     // +0x34B38
-    float m_34B3C;                     // +0x34B3C
-    dword state;                       // +0x34B40
+    float unk_34B30;                   // +0x34B30
+    float m_offset;                    // +0x34B34
+    float m_baseOffset;                // +0x34B38
+    float unk_34B3C;                   // +0x34B3C
+    dword fadeState;                   // +0x34B40
     dword texture;                     // +0x34B44
-    float timer;                       // +0x34B48
+    float fadeTimer;                   // +0x34B48
     byte unk_34DA8[0x10];              // +0x34B4C .. +0x34B5B
     dword unk_34DB8;                   // +0x34B5C
     float screenWf;                    // +0x34B60
@@ -293,13 +293,13 @@ class ABORDAGE_LOADER : public Entity
 public:
     virtual ~ABORDAGE_LOADER();
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
-    virtual dword f5(dword a, dword b, dword c);
+    virtual dword Realize(dword);
+    virtual dword f4(dword, dword eventId);
+    virtual dword f5(dword, dword, dword);
     virtual dword ProcessMessage(MESSAGE *message);
 
-    dword m_04;                     // +0x004
-    dword m_08;                     // +0x008
+    dword m_ownShipId;              // +0x004
+    dword unk_08;                   // +0x008
     dword m_flags;                  // +0x00C
     byte unk_010[0x78];             // +0x010 .. +0x087
     ABORDAGE_GAMEINFO *m_gameInfo;  // +0x088
@@ -313,11 +313,11 @@ public:
 // ---------------------------------------------------------------------------
 // Module helpers in e_util.cpp.
 // ---------------------------------------------------------------------------
-int __fastcall InitNodes(API2D *service);
+int __fastcall InitNodes(API2D *nodeApi);
 void __fastcall SetCurrentNode(long handle);
-void __stdcall SetScale(float sx, float sy);
-BOOL __fastcall GetCursorPoint(LPPOINT pt);
+void __stdcall SetScale(float scaleX, float scaleY);
+BOOL __fastcall GetCursorPoint(LPPOINT cursorPoint);
 void ReleaseNodes();
-long __fastcall AllocateNode(void *desc);
+long __fastcall AllocateNode(void *nodeDesc);
 
 #endif

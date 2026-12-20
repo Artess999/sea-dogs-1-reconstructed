@@ -55,178 +55,178 @@ extern char g_dateFormat[17];
 
 // Loader strings (ships, cannons, dead shells, nations, dead crew, officers,
 // items, skills, islands) and error messages.
-extern char g_resourceWorlds[26];
-extern char g_classKey1[6];
-extern char g_format1[3];
-extern char g_class_0[6];
-extern char g_d_0[3];
-extern char g_name[5];
-extern char g_type[5];
-extern char g_d_1[3];
-extern char g_capacity[9];
-extern char g_d_2[3];
-extern char g_maxcrew[8];
-extern char g_d_3[3];
-extern char g_mincrew[8];
-extern char g_d_4[3];
-extern char g_length[7];
-extern char g_formatF1[3];
-extern char g_speedrate[10];
-extern char g_formatF2[3];
-extern char g_turnrate[9];
-extern char g_d_5[3];
-extern char g_hitpoint[9];
-extern char g_dD[6];
-extern char g_draft[6];
-extern char g_d_6[3];
-extern char g_damagemin[10];
-extern char g_dDD[9];
-extern char g_cannonback[11];
-extern char g_d_7[3];
-extern char g_cannonforward[14];
-extern char g_d_8[3];
-extern char g_cannonstotal[13];
-extern char g_d_9[3];
-extern char g_buyprice[9];
-extern char g_d_10[3];
-extern char g_sellprice[10];
-extern char g_d_11[3];
-extern char g_weaponType[12];
-extern char g_dDD_0[9];
-extern char g_deckcannons[12];
-extern char g_filename[9];
+extern char g_shipsIdfPath[26];
+extern char g_classKey[6];
+extern char g_shipClassFormat[3];
+extern char g_shipClassKey[6];
+extern char g_shipNameFormat[3];
+extern char g_shipNameKey[5];
+extern char g_shipTypeKey[5];
+extern char g_shipCapacityFormat[3];
+extern char g_shipCapacityKey[9];
+extern char g_shipMaxCrewFormat[3];
+extern char g_shipMaxCrewKey[8];
+extern char g_shipMinCrewFormat[3];
+extern char g_shipMinCrewKey[8];
+extern char g_shipLengthFormat[3];
+extern char g_shipLengthKey[7];
+extern char g_shipSpeedRateFormat[3];
+extern char g_shipSpeedRateKey[10];
+extern char g_shipTurnRateFormat[3];
+extern char g_shipTurnRateKey[9];
+extern char g_shipHitPointFormat[3];
+extern char g_shipHitPointKey[9];
+extern char g_shipDraftFormat[6];
+extern char g_shipDraftKey[6];
+extern char g_shipDamageMinFormat[3];
+extern char g_shipDamageMinKey[10];
+extern char g_shipCannonBackFormat[9];
+extern char g_shipCannonBackKey[11];
+extern char g_shipCannonForwardFormat[3];
+extern char g_shipCannonForwardKey[14];
+extern char g_shipCannonTotalFormat[3];
+extern char g_shipCannonTotalKey[13];
+extern char g_shipBuyPriceFormat[3];
+extern char g_shipBuyPriceKey[9];
+extern char g_shipSellPriceFormat[3];
+extern char g_shipSellPriceKey[10];
+extern char g_shipWeaponTypeFormat[3];
+extern char g_shipWeaponTypeKey[12];
+extern char g_shipDeckCannonsFormat[9];
+extern char g_shipDeckCannonsKey[12];
+extern char g_shipFilenameKey[9];
 
-extern char g_resourceWorlds_0[28];
-extern char g_name_0[5];
-extern char g_filename_0[9];
-extern char g_d_12[3];
-extern char g_firerange[10];
-extern char g_formatF3[3];
-extern char g_damage[7];
-extern char g_d_13[3];
-extern char g_reloadtime[11];
-extern char g_d_14[3];
-extern char g_weight[7];
-extern char g_d_15[3];
-extern char g_price[6];
-extern char g_dDDDD[15];
-extern char g_params[7];
-extern char g_filename_1[9];
+extern char g_cannonsIdfPath[28];
+extern char g_cannonNameKey[5];
+extern char g_cannonFilenameLookupKey[9];
+extern char g_cannonFireRangeFormat[3];
+extern char g_cannonFireRangeKey[10];
+extern char g_cannonDamageFormat[3];
+extern char g_cannonDamageKey[7];
+extern char g_cannonReloadTimeFormat[3];
+extern char g_cannonReloadTimeKey[11];
+extern char g_cannonWeightFormat[3];
+extern char g_cannonWeightKey[7];
+extern char g_cannonPriceFormat[3];
+extern char g_cannonPriceKey[6];
+extern char g_cannonParamsFormat[15];
+extern char g_cannonParamsKey[7];
+extern char g_cannonFilenameKey[9];
 
-extern char g_resourceWorlds_6[27];
-extern char g_shelltypes[11];
-extern char g_d_26[3];
-extern char g_class_3[6];
-extern char g_shellD[8];
-extern char g_d_27[3];
-extern char g_hull[5];
-extern char g_d_28[3];
-extern char g_rigging[8];
-extern char g_d_29[3];
-extern char g_crew[5];
-extern char g_d_30[3];
-extern char g_weight_0[7];
-extern char g_d_31[3];
-extern char g_buy[4];
-extern char g_d_32[3];
-extern char g_sell[5];
-extern char g_d_33[3];
-extern char g_rangeadjust[12];
-extern char g_filename_6[9];
+extern char g_shellsIdfPath[27];
+extern char g_shellTypesKey[11];
+extern char g_shellTypesFormat[3];
+extern char g_shellClassKey[6];
+extern char g_shellNameFormat[8];
+extern char g_shellClassFormat[3];
+extern char g_shellHullKey[5];
+extern char g_shellHullFormat[3];
+extern char g_shellRiggingKey[8];
+extern char g_shellRiggingFormat[3];
+extern char g_shellCrewKey[5];
+extern char g_shellCrewFormat[3];
+extern char g_shellWeightKey[7];
+extern char g_shellWeightFormat[3];
+extern char g_shellBuyKey[4];
+extern char g_shellBuyFormat[3];
+extern char g_shellSellKey[5];
+extern char g_shellSellFormat[3];
+extern char g_shellRangeAdjustKey[12];
+extern char g_shellFilenameKey[9];
 
-extern char g_resourceWorlds_1[28];
-extern char g_name_1[5];
-extern char g_filename_2[9];
-extern char g_text[5];
-extern char g_music[6];
+extern char g_nationsIdfPath[28];
+extern char g_nationNameKey[5];
+extern char g_nationFilenameKey[9];
+extern char g_nationTextKey[5];
+extern char g_nationMusicKey[6];
 
-extern char g_resourceWorlds_7[25];
-extern char g_crewtypes[10];
-extern char g_d_34[3];
-extern char g_class_4[6];
-extern char g_crewD[7];
-extern char g_d_35[3];
-extern char g_buy_0[4];
+extern char g_crewIdfPath[25];
+extern char g_crewTypesKey[10];
+extern char g_crewTypesFormat[3];
+extern char g_crewClassKey[6];
+extern char g_crewNameFormat[7];
+extern char g_crewClassFormat[3];
+extern char g_crewBuyKey[4];
 
-extern char g_resourceWorlds_2[28];
-extern char g_name_2[5];
-extern char g_d_16[3];
-extern char g_class_1[6];
-extern char g_d_17[3];
-extern char g_shipclass[10];
-extern char g_d_18[3];
-extern char g_gradation[10];
-extern char g_d_19[3];
-extern char g_min[4];
-extern char g_d_20[3];
-extern char g_max[4];
-extern char g_d_21[3];
-extern char g_salary[7];
-extern char g_text_0[5];
-extern char g_noExitsText[14];
-extern char g_s[3];
-extern char g_filename_3[9];
-extern char g_0[2];
+extern char g_officersIdfPath[28];
+extern char g_officerNameKey[5];
+extern char g_officerClassFormat[3];
+extern char g_officerClassKey[6];
+extern char g_officerShipClassFormat[3];
+extern char g_officerShipClassKey[10];
+extern char g_officerGradationFormat[3];
+extern char g_officerGradationKey[10];
+extern char g_officerMinFormat[3];
+extern char g_officerMinKey[4];
+extern char g_officerMaxFormat[3];
+extern char g_officerMaxKey[4];
+extern char g_officerSalaryFormat[3];
+extern char g_officerSalaryKey[7];
+extern char g_officerTextKey[5];
+extern char g_officerNoExitsTextKey[14];
+extern char g_officerFilenameFormat[3];
+extern char g_officerFilenameKey[9];
+extern char g_defaultFieldValue[2];
 
-extern char g_resourceWorlds_3[26];
-extern char g_name_3[5];
-extern char g_filename_4[9];
-extern char g_s_0[3];
-extern char g_description[12];
-extern char g_s_1[3];
+extern char g_itemsIdfPath[26];
+extern char g_itemNameKey[5];
+extern char g_itemFilenameKey[9];
+extern char g_itemFilenameFormat[3];
+extern char g_itemDescriptionKey[12];
+extern char g_itemDescriptionFormat[3];
 
-extern char g_resourceWorlds_4[27];
-extern char g_name_4[5];
-extern char g_s_2[3];
-extern char g_filename_5[9];
-extern char g_d_22[3];
-extern char g_upgradePerPoin[18];
-extern char g_d_23[3];
-extern char g_minValue[10];
-extern char g_d_24[3];
-extern char g_maxValue[10];
-extern char g_s_3[3];
-extern char g_text_1[5];
+extern char g_skillsIdfPath[27];
+extern char g_skillNameKey[5];
+extern char g_skillFilenameFormat[3];
+extern char g_skillFilenameKey[9];
+extern char g_skillUpgradePerPointFormat[3];
+extern char g_skillUpgradePerPointKey[18];
+extern char g_skillMinValueFormat[3];
+extern char g_skillMinValueKey[10];
+extern char g_skillMaxValueFormat[3];
+extern char g_skillMaxValueKey[10];
+extern char g_skillTextFormat[3];
+extern char g_skillTextKey[5];
 
-extern char g_resourceWorlds_5[30];
-extern char g_name_5[5];
-extern char g_class_2[6];
-extern char g_d_25[3];
-extern char g_mapCell[9];
-extern char g_dDD_1[9];
-extern char g_type_0[5];
-extern char g_tradeName[11];
-extern char g_town[5];
-extern char g_d_26b[3];
-extern char g_nation[7];
+extern char g_islandsIdfPath[30];
+extern char g_islandNameKey[5];
+extern char g_islandClassKey[6];
+extern char g_islandMapCellFormat[3];
+extern char g_islandMapCellKey[9];
+extern char g_islandTypeFormat[9];
+extern char g_islandTypeKey[5];
+extern char g_islandTradeNameKey[11];
+extern char g_islandTownKey[5];
+extern char g_islandNationFormat[3];
+extern char g_islandNationKey[7];
 
-extern char g_errorShips[24];
-extern char g_errorCheckCann[26];
-extern char g_errorCheckNati[26];
-extern char g_errorCheckOffi[27];
-extern char g_errorCheckItem[24];
-extern char g_errorCheckSkil[25];
-extern char g_errorCheckIsla[28];
+extern char g_errorShipsIdf[24];
+extern char g_errorCannonsIdf[26];
+extern char g_errorNationsIdf[26];
+extern char g_errorOfficersIdf[27];
+extern char g_errorItemsIdf[24];
+extern char g_errorSkillsIdf[25];
+extern char g_errorIslandsIdf[28];
 
 extern char g_monthTable[13][32];
 
-extern char g_toolbarWhiteZa[28];
-extern char g_navigator[10];
-extern char g_ll[3];
-extern char g_none_0[5];
-extern char g_none[5];
-extern char g_s_4[2];
-extern char g_ll_0[3];
-extern char g_f0[2];
-extern char g_ls0[3];
-extern char g_f1[2];
-extern char g_ls1[3];
-extern char g_f2[2];
-extern char g_ls2[3];
-extern char g_f3[2];
-extern char g_ls3[3];
-extern char g_f4[2];
-extern char g_ls4[3];
+extern char g_toolbarWhiteTexture[28];
+extern char g_navigatorKey[10];
+extern char g_navigationEventLl[3];
+extern char g_noneStringArg[5];
+extern char g_noneString[5];
+extern char g_eventTypeString[2];
+extern char g_navigationResetLl[3];
+extern char g_formationFlag0[2];
+extern char g_navigatorLink0[3];
+extern char g_formationFlag1[2];
+extern char g_navigatorLink1[3];
+extern char g_formationFlag2[2];
+extern char g_navigatorLink2[3];
+extern char g_formationFlag3[2];
+extern char g_navigatorLink3[3];
+extern char g_formationFlag4[2];
+extern char g_navigatorLink4[3];
 
 // ---------------------------------------------------------------------------
 // Data blocks.
@@ -234,11 +234,11 @@ extern char g_ls4[3];
 struct SKIP_GAME_INFO
 {
     byte unk_00[0x14];  // +0x00 .. +0x13
-    byte m_flags14;     // +0x14 bit 0
+    byte unk_14;        // +0x14 bit 0
     byte unk_15[0x57];  // +0x15 .. +0x6B
-    dword m_6C;         // +0x6C
+    dword unk_6C;       // +0x6C
     byte unk_70[0x30];  // +0x70 .. +0x9F
-    dword m_A0;         // +0xA0
+    dword unk_A0;       // +0xA0
     byte unk_A4[0x40];  // +0xA4 .. +0xE3
 };  // 0xE4
 
@@ -247,7 +247,7 @@ struct SKIP_GAME_OBJ
     dword unk_00;       // +0x00
     dword m_id;         // +0x04 entity id
     byte unk_08[0x38];  // +0x08 .. +0x3F
-    byte m_flags40;     // +0x40 bit 2
+    byte m_flags;       // +0x40 bit 2
 };
 
 class SKIP_TIME_IDF
@@ -312,9 +312,9 @@ struct SKIP_NODE
     dword unk_0C;     // +0x0C
     float x;          // +0x10
     dword unk_14[8];  // +0x14 .. +0x33
-    int m_34;         // +0x34
+    int m_alpha2;     // +0x34
     dword unk_38;     // +0x38
-    int m_3C;         // +0x3C
+    int m_alpha1;     // +0x3C
 };  // 0x40
 
 struct SKIP_SHIP_DATA
@@ -322,12 +322,12 @@ struct SKIP_SHIP_DATA
     byte unk_000[0x130];     // +0x000 .. +0x12F
     void *m_group[7];        // +0x130 .. +0x14B
     byte unk_14C[0x70];      // +0x14C .. +0x1BB
-    dword m_1BC;             // +0x1BC
+    dword m_entityId;        // +0x1BC
     byte unk_1C0[4];         // +0x1C0 .. +0x1C3
-    dword m_1C4;             // +0x1C4
+    dword m_isPrimary;       // +0x1C4
     byte unk_1C8[0x330];     // +0x1C8 .. +0x4F7
     char m_className[0x24];  // +0x4F8 .. +0x51B
-    int m_51C;               // +0x51C
+    int unk_51C;             // +0x51C
 };
 
 struct SKIP_ENTITY
@@ -341,7 +341,7 @@ struct SKIP_ENTITY
     float unk_14C;           // +0x14C
     float m_angle;           // +0x150
     byte unk_154[0x48];      // +0x154 .. +0x19B
-    float m_19C;             // +0x19C
+    float unk_19C;           // +0x19C
 };
 
 struct SKIP_SHIP_LINK
@@ -356,7 +356,7 @@ public:
     SKIP_TIME_WORLD();
     ~SKIP_TIME_WORLD();
 
-    inline const char *GetField(int index, const char *name);
+    inline const char *GetField(int recordIndex, const char *fieldName);
 
     int FindShipIndex(const char *name);
     int LoadShips();
@@ -410,16 +410,16 @@ public:
     byte unk_34340[0x1130];            // +0x340E4 .. +0x35213
     dword tickDelta;                   // +0x35214 (E+0x35470)
     dword tickNow;                     // +0x35218
-    int shade;                         // +0x3521C
+    int shadeLevel;                    // +0x3521C
     TEXTURED_SPRITE_FACE faces[5];     // +0x35220 .. +0x352BF
     byte unk_3551C[0x20];              // +0x352C0 .. +0x352DF
     float alpha;                       // +0x352E0 (E+0x3553C)
     float offset;                      // +0x352E4 (E+0x35540)
     float offsetBase;                  // +0x352E8 (E+0x35544)
     float unk_35548;                   // +0x352EC
-    int state;                         // +0x352F0 (E+0x3554C)
+    int fadeState;                     // +0x352F0 (E+0x3554C)
     dword texture;                     // +0x352F4
-    float timer;                       // +0x352F8 (E+0x35554)
+    float fadeTimer;                   // +0x352F8 (E+0x35554)
     byte unk_35558[0x10];              // +0x352FC .. +0x3530B
     dword unk_35568;                   // +0x3530C
     float screenWf;                    // +0x35310
@@ -432,7 +432,7 @@ public:
     dword navigatorEvent;              // +0x35434 (E+0x35690)
     dword targetId;                    // +0x35438 (E+0x35694)
     dword targetShip;                  // +0x3543C (E+0x35698)
-    int timerInt;                      // +0x35440 (E+0x3569C)
+    int autoCloseTimer;                // +0x35440 (E+0x3569C)
     dword selectionArg;                // +0x35444 (E+0x356A0)
     dword selection;                   // +0x35448 (E+0x356A4)
 };  // 0x3544C
@@ -449,20 +449,20 @@ public:
     }
 
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
-    virtual dword f5(dword a, dword b, dword c);
+    virtual dword Realize(dword);
+    virtual dword f4(dword, dword eventId);
+    virtual dword f5(dword, dword, dword);
     virtual dword ProcessMessage(MESSAGE *message);
 
-    int AddShip(int id);
-    int IsOwnShip(int id);
+    int AddShip(int shipId);
+    int IsOwnShip(int shipId);
     void SelectBehavior8();
     void SelectBehaviorDefault();
     void SelectBehavior7();
 
-    dword m_04;                  // +0x004
-    dword m_08;                  // +0x008
-    dword m_0C;                  // +0x00C
+    dword m_ownShipId;           // +0x004
+    dword unk_08;                // +0x008
+    dword unk_0C;                // +0x00C
     byte unk_010[0x74];          // +0x010 .. +0x083
     long m_handle;               // +0x084
     byte unk_088[8];             // +0x088 .. +0x08F

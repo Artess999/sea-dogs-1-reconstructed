@@ -5,10 +5,10 @@
 
 FIRE_CANDLE2_BASE::FIRE_CANDLE2_BASE()
 {
-    memset(m_84, 0, 0x40);
-    memset(m_104, 0, 0x0C);
+    memset(unk_84, 0, 0x40);
+    memset(unk_104, 0, 0x0C);
     memset(&m_pos, 0, 0x18);
-    m_18 = 1;
+    unk_18 = 1;
     m_handle = -1;
 }
 
@@ -28,14 +28,14 @@ dword FIRE_CANDLE2_BASE::ProcessMessage(MESSAGE *message)
     return 0;
 }
 
-dword FIRE_CANDLE2_BASE::Set6(dword a, dword b, dword c, dword d, dword e, dword f)
+dword FIRE_CANDLE2_BASE::SetAllValues(dword posX, dword posY, dword posZ, dword dirX, dword dirY, dword dirZ)
 {
-    m_pos.bits[0] = a;
-    m_pos.bits[1] = b;
-    m_pos.bits[2] = c;
-    m_dir.bits[0] = d;
-    m_dir.bits[1] = e;
-    m_dir.bits[2] = f;
+    m_pos.bits[0] = posX;
+    m_pos.bits[1] = posY;
+    m_pos.bits[2] = posZ;
+    m_dir.bits[0] = dirX;
+    m_dir.bits[1] = dirY;
+    m_dir.bits[2] = dirZ;
     return 1;
 }
 
@@ -45,7 +45,7 @@ dword FIRE_CANDLE2_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword FIRE_CANDLE2_BASE::f4(dword a, dword b)
+dword FIRE_CANDLE2_BASE::f4(dword, dword)
 {
     return 1;
 }
@@ -57,42 +57,42 @@ __declspec(dllexport) Entity *CreateEntity()
 
 dword FIRE_CANDLE2::Init(void *api)
 {
-    m_660 = 0;
-    m_664 = 0;
+    m_ready = 0;
+    m_spawnedCount = 0;
 
     m_api = (VAPI *)api;
-    m_service = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 2);
+    m_renderer = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 2);
 
     m_flags = 0x13;
-    m_tex[0] = m_service->v06("fire3.tf");
-    m_tex[1] = m_service->v06("fire4.tf");
+    m_textureHandles[0] = m_renderer->v06("fire3.tf");
+    m_textureHandles[1] = m_renderer->v06("fire4.tf");
 
-    if (m_tex[0] < 0 || m_tex[1] < 0)
+    if (m_textureHandles[0] < 0 || m_textureHandles[1] < 0)
         return 0;
 
     memset(m_state, 0, 0x100);
-    for (long i = 0; i < 64; ++i)
-        m_handles[i] = -1;
+    for (long handleIndex = 0; handleIndex < 64; ++handleIndex)
+        m_nodeHandles[handleIndex] = -1;
     return 1;
 }
 
 FIRE_CANDLE2::~FIRE_CANDLE2()
 {
-    long i;
+    long handleIndex;
 
-    for (i = 0; i < 64; ++i)
+    for (handleIndex = 0; handleIndex < 64; ++handleIndex)
     {
-        if (m_handles[i] >= 0)
-            m_service->v39(m_handles[i]);
+        if (m_nodeHandles[handleIndex] >= 0)
+            m_renderer->v39(m_nodeHandles[handleIndex]);
     }
 }
 
 dword FIRE_CANDLE2::ProcessMessage(MESSAGE *message)
 {
-    FIRE_CANDLE2_POS offset;
-    long id;
-    long frames;
-    long i;
+    FIRE_CANDLE2_POS spawnOffset;
+    long frameSetId;
+    long frameCount;
+    long frameIndex;
 
     if (!message)
         return -1;
@@ -106,90 +106,90 @@ dword FIRE_CANDLE2::ProcessMessage(MESSAGE *message)
         m_pos.y = *cursor.floats++;
         m_pos.z = *cursor.floats++;
 
-        id = *cursor.words;
+        frameSetId = *cursor.words;
 
-        frames = m_service->v20(id);
+        frameCount = m_renderer->v20(frameSetId);
 
-        for (i = 0; i < frames; ++i)
+        for (frameIndex = 0; frameIndex < frameCount; ++frameIndex)
         {
-            float a;
-            float b;
-            FIRE_CANDLE2_FRAME *frame;
+            float paramA;
+            float paramB;
+            FIRE_CANDLE2_FRAME *frameRecord;
 
-            frame = (FIRE_CANDLE2_FRAME *)m_service->v21(&a, &b, id, i);
+            frameRecord = (FIRE_CANDLE2_FRAME *)m_renderer->v21(&paramA, &paramB, frameSetId, frameIndex);
 
-            if (strncmp(frame->name, "LS", 2) == 0)
+            if (strncmp(frameRecord->name, "LS", 2) == 0)
             {
-                if (m_664 < 64)
+                if (m_spawnedCount < 64)
                 {
-                    FIRE_CANDLE2_OBJ *obj;
-                    FIRE_CANDLE2_POS scale;
+                    FIRE_CANDLE2_OBJ *nodeObject;
+                    FIRE_CANDLE2_POS nodeScale;
 
-                    offset.x = frame->pos.x + m_pos.x;
-                    offset.y = frame->pos.y + m_pos.y + 0.01f;
-                    offset.z = frame->pos.z + m_pos.z;
-                    m_points[m_664] = offset;
+                    spawnOffset.x = frameRecord->pos.x + m_pos.x;
+                    spawnOffset.y = frameRecord->pos.y + m_pos.y + 0.01f;
+                    spawnOffset.z = frameRecord->pos.z + m_pos.z;
+                    m_points[m_spawnedCount] = spawnOffset;
 
-                    m_state[m_664].flag = rand() % 2;
-                    m_state[m_664].frame = rand() % 16;
-                    m_state[m_664].gen = rand() % 16;
-                    m_state[m_664].timer = rand() % 100;
+                    m_state[m_spawnedCount].textureIndex = rand() % 2;
+                    m_state[m_spawnedCount].frame = rand() % 16;
+                    m_state[m_spawnedCount].generation = rand() % 16;
+                    m_state[m_spawnedCount].accumulator = rand() % 100;
 
-                    m_handles[m_664] = m_service->v38();
+                    m_nodeHandles[m_spawnedCount] = m_renderer->v38();
 
-                    if (m_handles[m_664] >= 0)
+                    if (m_nodeHandles[m_spawnedCount] >= 0)
                     {
-                        obj = (FIRE_CANDLE2_OBJ *)m_service->v40(m_handles[m_664]);
+                        nodeObject = (FIRE_CANDLE2_OBJ *)m_renderer->v40(m_nodeHandles[m_spawnedCount]);
 
-                        scale.x = 0.6f;
-                        scale.y = 0.36f;
-                        scale.z = 0.6f;
+                        nodeScale.x = 0.6f;
+                        nodeScale.y = 0.36f;
+                        nodeScale.z = 0.6f;
 
-                        obj->b = 2.0f;
-                        obj->a = 0.3f;
-                        obj->pos = frame->pos;
-                        obj->scale = scale;
+                        nodeObject->unk_34 = 2.0f;
+                        nodeObject->unk_30 = 0.3f;
+                        nodeObject->pos = frameRecord->pos;
+                        nodeObject->scale = nodeScale;
                     }
 
-                    ++m_664;
+                    ++m_spawnedCount;
                 }
             }
         }
 
-        if (m_664 > 0)
-            m_660 = 1;
+        if (m_spawnedCount > 0)
+            m_ready = 1;
     }
     return 1;
 }
 
 dword FIRE_CANDLE2::Realize(dword delta)
 {
-    byte step;
-    long i;
+    byte timeStep;
+    long particleIndex;
 
-    if (!m_660)
+    if (!m_ready)
         return 0;
 
-    step = (byte)delta;
+    timeStep = (byte)delta;
 
-    for (i = 0; i < (long)m_664; ++i)
+    for (particleIndex = 0; particleIndex < (long)m_spawnedCount; ++particleIndex)
     {
-        m_state[i].timer += step;
+        m_state[particleIndex].accumulator += timeStep;
 
-        if (m_state[i].timer >= 100)
+        if (m_state[particleIndex].accumulator >= 100)
         {
-            ++m_state[i].frame;
-            m_state[i].timer = 0;
+            ++m_state[particleIndex].frame;
+            m_state[particleIndex].accumulator = 0;
 
-            if (m_state[i].frame >= 16)
+            if (m_state[particleIndex].frame >= 16)
             {
-                m_state[i].frame = 0;
-                ++m_state[i].gen;
+                m_state[particleIndex].frame = 0;
+                ++m_state[particleIndex].generation;
 
-                if (m_state[i].gen >= 16)
+                if (m_state[particleIndex].generation >= 16)
                 {
-                    m_state[i].gen = 0;
-                    m_state[i].flag = (m_state[i].flag == 0);
+                    m_state[particleIndex].generation = 0;
+                    m_state[particleIndex].textureIndex = (m_state[particleIndex].textureIndex == 0);
                 }
             }
         }
@@ -197,30 +197,30 @@ dword FIRE_CANDLE2::Realize(dword delta)
     return 1;
 }
 
-dword FIRE_CANDLE2::f4(dword a, dword b)
+dword FIRE_CANDLE2::f4(dword delta, dword)
 {
-    long i;
+    long particleIndex;
 
-
-    if (!m_660)
+    if (!m_ready)
         return 0;
 
     if (!m_points)
         return 0;
 
-    m_service->v27(0x0F, 0);
-    m_service->v27(0x1B, 1);
-    m_service->v27(0x13, 0x0A);
-    m_service->v27(0x14, 2);
-    m_service->v27(0x0E, 0);
+    m_renderer->v27(0x0F, 0);
+    m_renderer->v27(0x1B, 1);
+    m_renderer->v27(0x13, 0x0A);
+    m_renderer->v27(0x14, 2);
+    m_renderer->v27(0x0E, 0);
 
-    for (i = 0; i < (long)m_664; ++i)
+    for (particleIndex = 0; particleIndex < (long)m_spawnedCount; ++particleIndex)
     {
-        m_service->v11(m_points[i].x, m_points[i].y, m_points[i].z, 0.15f, m_tex[m_state[i].flag], 1.0f, 4, 4,
-                       m_state[i].frame);
+        m_renderer->v11(m_points[particleIndex].x, m_points[particleIndex].y, m_points[particleIndex].z, 0.15f,
+                        m_textureHandles[m_state[particleIndex].textureIndex], 1.0f, 4, 4,
+                        m_state[particleIndex].frame);
     }
 
-    m_service->v27(0x0E, 1);
-    m_service->v27(0x1B, 0);
+    m_renderer->v27(0x0E, 1);
+    m_renderer->v27(0x1B, 0);
     return 1;
 }

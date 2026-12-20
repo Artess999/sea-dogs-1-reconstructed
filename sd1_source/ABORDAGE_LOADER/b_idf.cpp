@@ -7,10 +7,10 @@ ABORDAGE_LOADER_IDF::ABORDAGE_LOADER_IDF()
 {
     m_count = 0;
     m_file = 0;
-    m_0C = 0;
+    unk_0C = 0;
     m_offsets = 0;
     m_keys = 0;
-    m_current = -1;
+    m_currentRecord = -1;
     m_cacheCount = 0;
     m_cacheNext = 0;
     m_cacheEnabled = 1;
@@ -35,7 +35,7 @@ BOOL ABORDAGE_LOADER_IDF::Open(const char *filename)
         return 0;
 
     strcpy(m_filename, filename);
-    m_current = -1;
+    m_currentRecord = -1;
     m_cacheCount = 0;
     m_cacheNext = 0;
     return 1;
@@ -67,7 +67,7 @@ BOOL ABORDAGE_LOADER_IDF::ReadHeader()
     SetFilePointer(m_file, 0, 0, FILE_BEGIN);
 
     DWORD bytesRead;
-    return ReadFile(m_file, &m_04, 0x0C, &bytesRead, 0);
+    return ReadFile(m_file, &unk_04, 0x0C, &bytesRead, 0);
 }
 
 BOOL ABORDAGE_LOADER_IDF::LoadIndex()
@@ -90,17 +90,17 @@ BOOL ABORDAGE_LOADER_IDF::LoadIndex()
 
     SetFilePointer(m_file, 12, 0, FILE_BEGIN);
 
-    LONG offset = 12;
+    LONG recordOffset = 12;
 
-    for (int i = 0; i < m_count; ++i)
+    for (int recordIndex = 0; recordIndex < m_count; ++recordIndex)
     {
-        m_offsets[i] = offset;
-        LoadRecord(i);
+        m_offsets[recordIndex] = recordOffset;
+        LoadRecord(recordIndex);
 
-        dword fields = m_fieldCount;
-        m_keys[i] = m_fields[0].id;
-        offset += 132 * fields + 4;
-        SetFilePointer(m_file, offset, 0, FILE_BEGIN);
+        dword fieldCount = m_fieldCount;
+        m_keys[recordIndex] = m_fields[0].id;
+        recordOffset += 132 * fieldCount + 4;
+        SetFilePointer(m_file, recordOffset, 0, FILE_BEGIN);
     }
 
     return 1;
@@ -108,9 +108,9 @@ BOOL ABORDAGE_LOADER_IDF::LoadIndex()
 
 BOOL ABORDAGE_LOADER_IDF::LoadRecord(int index)
 {
-    HANDLE handle = m_file;
+    HANDLE fileHandle = m_file;
 
-    if (!handle)
+    if (!fileHandle)
         return 0;
 
     if (index >= m_count)
@@ -121,18 +121,18 @@ BOOL ABORDAGE_LOADER_IDF::LoadRecord(int index)
 
     if (m_cacheEnabled)
     {
-        for (int i = 0; i < m_cacheCount; ++i)
+        for (int cacheIndex = 0; cacheIndex < m_cacheCount; ++cacheIndex)
         {
-            if (m_cacheIndex[i] == (dword)index)
+            if (m_cacheIndex[cacheIndex] == (dword)index)
             {
-                m_fieldCount = m_cache[i].fieldCount;
-                memcpy(m_fields, m_cache[i].fields, 132 * m_fieldCount);
+                m_fieldCount = m_cache[cacheIndex].fieldCount;
+                memcpy(m_fields, m_cache[cacheIndex].fields, 132 * m_fieldCount);
                 return 1;
             }
         }
     }
 
-    SetFilePointer(handle, m_offsets[index], 0, FILE_BEGIN);
+    SetFilePointer(fileHandle, m_offsets[index], 0, FILE_BEGIN);
 
     DWORD bytesRead;
 
@@ -145,7 +145,7 @@ BOOL ABORDAGE_LOADER_IDF::LoadRecord(int index)
     if (!ReadFile(m_file, m_fields, 132 * m_fieldCount, &bytesRead, 0))
         return 0;
 
-    m_current = index;
+    m_currentRecord = index;
 
     if (m_cacheEnabled)
     {
@@ -172,12 +172,12 @@ const char *ABORDAGE_LOADER_IDF::FindField(int index, const char *fieldName)
 
     LoadRecord(index);
 
-    for (dword i = 0; i < m_fieldCount; ++i)
+    for (dword fieldIndex = 0; fieldIndex < m_fieldCount; ++fieldIndex)
     {
-        if (_strcmpi(fieldName, m_fields[i].name) == 0)
+        if (_strcmpi(fieldName, m_fields[fieldIndex].name) == 0)
         {
-            m_fieldIndex = i;
-            return m_fields[i].value;
+            m_fieldIndex = fieldIndex;
+            return m_fields[fieldIndex].value;
         }
     }
 

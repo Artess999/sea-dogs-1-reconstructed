@@ -346,287 +346,287 @@
 // __strcmpi
 
 // GLOBAL: ABORDAGE_LOADER 0x1000b030
-char g_toolbarWhiteZa[28];
+char g_toolbarWhiteTexture[28];
 // GLOBAL: ABORDAGE_LOADER 0x1000b04c
-char g_navigator[10];
+char g_navigatorKey[10];
 // GLOBAL: ABORDAGE_LOADER 0x1000b058
-char g_ll[3];
+char g_navigationEventLl[3];
 // GLOBAL: ABORDAGE_LOADER 0x1000b05c
-char g_cameraFollow[14];
+char g_cameraFollowKey[14];
 // GLOBAL: ABORDAGE_LOADER 0x1000b06c
-char g_expPointForAbo[25];
+char g_boardingExpFormat[25];
 // GLOBAL: ABORDAGE_LOADER 0x1000b088
-char g_s_4[2];
+char g_eventTypeString[2];
 // GLOBAL: ABORDAGE_LOADER 0x1000b08c
-char g_messageTermina[17];
+char g_messageTerminalKey[17];
 // GLOBAL: ABORDAGE_LOADER 0x1000b0a0
-char g_boarding_0[9];
+char g_boardingStringArg[9];
 // GLOBAL: ABORDAGE_LOADER 0x1000b0ac
-char g_boarding[9];
+char g_boardingString[9];
 // GLOBAL: ABORDAGE_LOADER 0x1000b0b8
-char g_sl[3];
+char g_boardingCommandSl[3];
 // GLOBAL: ABORDAGE_LOADER 0x1000b0bc
-char g_ll_0[3];
+char g_navigationResetLl[3];
 // GLOBAL: ABORDAGE_LOADER 0x1000b0c0
-char g_none_0[5];
+char g_noneStringArg[5];
 // GLOBAL: ABORDAGE_LOADER 0x1000b0c8
-char g_none[5];
+char g_noneString[5];
 // GLOBAL: ABORDAGE_LOADER 0x1000b0d0
-char g_s_5[2];
+char g_statusTypeString[2];
 // GLOBAL: ABORDAGE_LOADER 0x1000b0d4
-char g_resourceWorlds[26];
+char g_shipsIdfPath[26];
 // GLOBAL: ABORDAGE_LOADER 0x1000b0f0
-char g_classKey1[6];
+char g_classKey[6];
 // GLOBAL: ABORDAGE_LOADER 0x1000b0f8
-char g_format1[3];
+char g_shipClassFormat[3];
 // GLOBAL: ABORDAGE_LOADER 0x1000b0fc
-char g_class_0[6];
+char g_shipClassKey[6];
 // GLOBAL: ABORDAGE_LOADER 0x1000b104
-char g_d_0[3];
+char g_shipNameFormat[3];
 // GLOBAL: ABORDAGE_LOADER 0x1000b108
-char g_name[5];
+char g_shipNameKey[5];
 // GLOBAL: ABORDAGE_LOADER 0x1000b110
-char g_type[5];
+char g_shipTypeKey[5];
 // GLOBAL: ABORDAGE_LOADER 0x1000b118
-char g_d_1[3];
+char g_shipCapacityFormat[3];
 // GLOBAL: ABORDAGE_LOADER 0x1000b11c
-char g_capacity[9];
+char g_shipCapacityKey[9];
 // GLOBAL: ABORDAGE_LOADER 0x1000b128
-char g_d_2[3];
+char g_shipMaxCrewFormat[3];
 // GLOBAL: ABORDAGE_LOADER 0x1000b12c
-char g_maxcrew[8];
+char g_shipMaxCrewKey[8];
 // GLOBAL: ABORDAGE_LOADER 0x1000b134
-char g_d_3[3];
+char g_shipMinCrewFormat[3];
 // GLOBAL: ABORDAGE_LOADER 0x1000b138
-char g_mincrew[8];
+char g_shipMinCrewKey[8];
 // GLOBAL: ABORDAGE_LOADER 0x1000b140
-char g_d_4[3];
+char g_shipLengthFormat[3];
 // GLOBAL: ABORDAGE_LOADER 0x1000b144
-char g_length[7];
+char g_shipLengthKey[7];
 // GLOBAL: ABORDAGE_LOADER 0x1000b14c
-char g_formatF1[3];
+char g_shipSpeedRateFormat[3];
 // GLOBAL: ABORDAGE_LOADER 0x1000b150
-char g_speedrate[10];
+char g_shipSpeedRateKey[10];
 // GLOBAL: ABORDAGE_LOADER 0x1000b15c
-char g_formatF2[3];
+char g_shipTurnRateFormat[3];
 // GLOBAL: ABORDAGE_LOADER 0x1000b160
-char g_turnrate[9];
+char g_shipTurnRateKey[9];
 // GLOBAL: ABORDAGE_LOADER 0x1000b16c
-char g_d_5[3];
+char g_shipHitPointFormat[3];
 // GLOBAL: ABORDAGE_LOADER 0x1000b170
-char g_hitpoint[9];
+char g_shipHitPointKey[9];
 // GLOBAL: ABORDAGE_LOADER 0x1000b17c
-char g_dD[6];
+char g_shipDraftFormat[6];
 // GLOBAL: ABORDAGE_LOADER 0x1000b184
-char g_draft[6];
+char g_shipDraftKey[6];
 // GLOBAL: ABORDAGE_LOADER 0x1000b18c
-char g_d_6[3];
+char g_shipDamageMinFormat[3];
 // GLOBAL: ABORDAGE_LOADER 0x1000b190
-char g_damagemin[10];
+char g_shipDamageMinKey[10];
 // GLOBAL: ABORDAGE_LOADER 0x1000b19c
-char g_dDD[9];
+char g_shipCannonBackFormat[9];
 // GLOBAL: ABORDAGE_LOADER 0x1000b1a8
-char g_cannonback[11];
+char g_shipCannonBackKey[11];
 // GLOBAL: ABORDAGE_LOADER 0x1000b1b4
-char g_d_7[3];
+char g_shipCannonForwardFormat[3];
 // GLOBAL: ABORDAGE_LOADER 0x1000b1b8
-char g_cannonforward[14];
+char g_shipCannonForwardKey[14];
 // GLOBAL: ABORDAGE_LOADER 0x1000b1c8
-char g_d_8[3];
+char g_shipCannonTotalFormat[3];
 // GLOBAL: ABORDAGE_LOADER 0x1000b1cc
-char g_cannonstotal[13];
+char g_shipCannonTotalKey[13];
 // GLOBAL: ABORDAGE_LOADER 0x1000b1dc
-char g_d_9[3];
+char g_shipBuyPriceFormat[3];
 // GLOBAL: ABORDAGE_LOADER 0x1000b1e0
-char g_buyprice[9];
+char g_shipBuyPriceKey[9];
 // GLOBAL: ABORDAGE_LOADER 0x1000b1ec
-char g_d_10[3];
+char g_shipSellPriceFormat[3];
 // GLOBAL: ABORDAGE_LOADER 0x1000b1f0
-char g_sellprice[10];
+char g_shipSellPriceKey[10];
 // GLOBAL: ABORDAGE_LOADER 0x1000b1fc
-char g_d_11[3];
+char g_shipWeaponTypeFormat[3];
 // GLOBAL: ABORDAGE_LOADER 0x1000b200
-char g_weaponType[12];
+char g_shipWeaponTypeKey[12];
 // GLOBAL: ABORDAGE_LOADER 0x1000b20c
-char g_dDD_0[9];
+char g_shipDeckCannonsFormat[9];
 // GLOBAL: ABORDAGE_LOADER 0x1000b218
-char g_deckcannons[12];
+char g_shipDeckCannonsKey[12];
 // GLOBAL: ABORDAGE_LOADER 0x1000b224
-char g_filename[9];
+char g_shipFilenameKey[9];
 // GLOBAL: ABORDAGE_LOADER 0x1000b230
-char g_resourceWorlds_0[28];
+char g_cannonsIdfPath[28];
 // GLOBAL: ABORDAGE_LOADER 0x1000b24c
-char g_name_0[5];
+char g_cannonNameKey[5];
 // GLOBAL: ABORDAGE_LOADER 0x1000b254
-char g_filename_0[9];
+char g_cannonFilenameLookupKey[9];
 // GLOBAL: ABORDAGE_LOADER 0x1000b260
-char g_d_12[3];
+char g_cannonFireRangeFormat[3];
 // GLOBAL: ABORDAGE_LOADER 0x1000b264
-char g_firerange[10];
+char g_cannonFireRangeKey[10];
 // GLOBAL: ABORDAGE_LOADER 0x1000b270
-char g_formatF3[3];
+char g_cannonDamageFormat[3];
 // GLOBAL: ABORDAGE_LOADER 0x1000b274
-char g_damage[7];
+char g_cannonDamageKey[7];
 // GLOBAL: ABORDAGE_LOADER 0x1000b27c
-char g_d_13[3];
+char g_cannonReloadTimeFormat[3];
 // GLOBAL: ABORDAGE_LOADER 0x1000b280
-char g_reloadtime[11];
+char g_cannonReloadTimeKey[11];
 // GLOBAL: ABORDAGE_LOADER 0x1000b28c
-char g_d_14[3];
+char g_cannonWeightFormat[3];
 // GLOBAL: ABORDAGE_LOADER 0x1000b290
-char g_weight[7];
+char g_cannonWeightKey[7];
 // GLOBAL: ABORDAGE_LOADER 0x1000b298
-char g_d_15[3];
+char g_cannonPriceFormat[3];
 // GLOBAL: ABORDAGE_LOADER 0x1000b29c
-char g_price[6];
+char g_cannonPriceKey[6];
 // GLOBAL: ABORDAGE_LOADER 0x1000b2a4
-char g_dDDDD[15];
+char g_cannonParamsFormat[15];
 // GLOBAL: ABORDAGE_LOADER 0x1000b2b4
-char g_params[7];
+char g_cannonParamsKey[7];
 // GLOBAL: ABORDAGE_LOADER 0x1000b2bc
-char g_filename_1[9];
+char g_cannonFilenameKey[9];
 // GLOBAL: ABORDAGE_LOADER 0x1000b2c8
-char g_resourceWorlds_1[28];
+char g_nationsIdfPath[28];
 // GLOBAL: ABORDAGE_LOADER 0x1000b2e4
-char g_name_1[5];
+char g_nationNameKey[5];
 // GLOBAL: ABORDAGE_LOADER 0x1000b2ec
-char g_filename_2[9];
+char g_nationFilenameKey[9];
 // GLOBAL: ABORDAGE_LOADER 0x1000b2f8
-char g_text[5];
+char g_nationTextKey[5];
 // GLOBAL: ABORDAGE_LOADER 0x1000b300
-char g_music[6];
+char g_nationMusicKey[6];
 // GLOBAL: ABORDAGE_LOADER 0x1000b308
-char g_resourceWorlds_2[28];
+char g_officersIdfPath[28];
 // GLOBAL: ABORDAGE_LOADER 0x1000b324
-char g_name_2[5];
+char g_officerNameKey[5];
 // GLOBAL: ABORDAGE_LOADER 0x1000b32c
-char g_d_16[3];
+char g_officerClassFormat[3];
 // GLOBAL: ABORDAGE_LOADER 0x1000b330
-char g_class_1[6];
+char g_officerClassKey[6];
 // GLOBAL: ABORDAGE_LOADER 0x1000b338
-char g_d_17[3];
+char g_officerShipClassFormat[3];
 // GLOBAL: ABORDAGE_LOADER 0x1000b33c
-char g_shipclass[10];
+char g_officerShipClassKey[10];
 // GLOBAL: ABORDAGE_LOADER 0x1000b348
-char g_d_18[3];
+char g_officerGradationFormat[3];
 // GLOBAL: ABORDAGE_LOADER 0x1000b34c
-char g_gradation[10];
+char g_officerGradationKey[10];
 // GLOBAL: ABORDAGE_LOADER 0x1000b358
-char g_d_19[3];
+char g_officerMinFormat[3];
 // GLOBAL: ABORDAGE_LOADER 0x1000b35c
-char g_min[4];
+char g_officerMinKey[4];
 // GLOBAL: ABORDAGE_LOADER 0x1000b360
-char g_d_20[3];
+char g_officerMaxFormat[3];
 // GLOBAL: ABORDAGE_LOADER 0x1000b364
-char g_max[4];
+char g_officerMaxKey[4];
 // GLOBAL: ABORDAGE_LOADER 0x1000b368
-char g_d_21[3];
+char g_officerSalaryFormat[3];
 // GLOBAL: ABORDAGE_LOADER 0x1000b36c
-char g_salary[7];
+char g_officerSalaryKey[7];
 // GLOBAL: ABORDAGE_LOADER 0x1000b374
-char g_text_0[5];
+char g_officerTextKey[5];
 // GLOBAL: ABORDAGE_LOADER 0x1000b37c
-char g_noExitsText[14];
+char g_officerNoExitsTextKey[14];
 // GLOBAL: ABORDAGE_LOADER 0x1000b38c
-char g_s[3];
+char g_officerFilenameFormat[3];
 // GLOBAL: ABORDAGE_LOADER 0x1000b390
-char g_filename_3[9];
+char g_officerFilenameKey[9];
 // GLOBAL: ABORDAGE_LOADER 0x1000b39c
-char g_0[2];
+char g_defaultFieldValue[2];
 // GLOBAL: ABORDAGE_LOADER 0x1000b3a0
-char g_resourceWorlds_3[26];
+char g_itemsIdfPath[26];
 // GLOBAL: ABORDAGE_LOADER 0x1000b3bc
-char g_name_3[5];
+char g_itemNameKey[5];
 // GLOBAL: ABORDAGE_LOADER 0x1000b3c4
-char g_filename_4[9];
+char g_itemFilenameKey[9];
 // GLOBAL: ABORDAGE_LOADER 0x1000b3d0
-char g_s_0[3];
+char g_itemFilenameFormat[3];
 // GLOBAL: ABORDAGE_LOADER 0x1000b3d4
-char g_description[12];
+char g_itemDescriptionKey[12];
 // GLOBAL: ABORDAGE_LOADER 0x1000b3e0
-char g_s_1[3];
+char g_itemDescriptionFormat[3];
 // GLOBAL: ABORDAGE_LOADER 0x1000b3e4
-char g_resourceWorlds_4[27];
+char g_skillsIdfPath[27];
 // GLOBAL: ABORDAGE_LOADER 0x1000b400
-char g_name_4[5];
+char g_skillNameKey[5];
 // GLOBAL: ABORDAGE_LOADER 0x1000b408
-char g_s_2[3];
+char g_skillFilenameFormat[3];
 // GLOBAL: ABORDAGE_LOADER 0x1000b40c
-char g_filename_5[9];
+char g_skillFilenameKey[9];
 // GLOBAL: ABORDAGE_LOADER 0x1000b418
-char g_d_22[3];
+char g_skillUpgradePerPointFormat[3];
 // GLOBAL: ABORDAGE_LOADER 0x1000b41c
-char g_upgradePerPoin[18];
+char g_skillUpgradePerPointKey[18];
 // GLOBAL: ABORDAGE_LOADER 0x1000b430
-char g_d_23[3];
+char g_skillMinValueFormat[3];
 // GLOBAL: ABORDAGE_LOADER 0x1000b434
-char g_minValue[10];
+char g_skillMinValueKey[10];
 // GLOBAL: ABORDAGE_LOADER 0x1000b440
-char g_d_24[3];
+char g_skillMaxValueFormat[3];
 // GLOBAL: ABORDAGE_LOADER 0x1000b444
-char g_maxValue[10];
+char g_skillMaxValueKey[10];
 // GLOBAL: ABORDAGE_LOADER 0x1000b450
-char g_s_3[3];
+char g_skillTextFormat[3];
 // GLOBAL: ABORDAGE_LOADER 0x1000b454
-char g_text_1[5];
+char g_skillTextKey[5];
 // GLOBAL: ABORDAGE_LOADER 0x1000b45c
-char g_resourceWorlds_5[30];
+char g_islandsIdfPath[30];
 // GLOBAL: ABORDAGE_LOADER 0x1000b47c
-char g_name_5[5];
+char g_islandNameKey[5];
 // GLOBAL: ABORDAGE_LOADER 0x1000b484
-char g_class_2[6];
+char g_islandClassKey[6];
 // GLOBAL: ABORDAGE_LOADER 0x1000b48c
-char g_d_25[3];
+char g_islandMapCellFormat[3];
 // GLOBAL: ABORDAGE_LOADER 0x1000b490
-char g_mapCell[9];
+char g_islandMapCellKey[9];
 // GLOBAL: ABORDAGE_LOADER 0x1000b49c
-char g_dDD_1[9];
+char g_islandTypeFormat[9];
 // GLOBAL: ABORDAGE_LOADER 0x1000b4a8
-char g_type_0[5];
+char g_islandTypeKey[5];
 // GLOBAL: ABORDAGE_LOADER 0x1000b4b0
-char g_tradeName[11];
+char g_islandTradeNameKey[11];
 // GLOBAL: ABORDAGE_LOADER 0x1000b4bc
-char g_town[5];
+char g_islandTownKey[5];
 // GLOBAL: ABORDAGE_LOADER 0x1000b4c4
-char g_d_26[3];
+char g_islandNationFormat[3];
 // GLOBAL: ABORDAGE_LOADER 0x1000b4c8
-char g_nation[7];
+char g_islandNationKey[7];
 // GLOBAL: ABORDAGE_LOADER 0x1000b4d0
-char g_errorShips[24];
+char g_errorShipsIdf[24];
 // GLOBAL: ABORDAGE_LOADER 0x1000b4e8
-char g_errorCheckCann[26];
+char g_errorCannonsIdf[26];
 // GLOBAL: ABORDAGE_LOADER 0x1000b504
-char g_errorCheckNati[26];
+char g_errorNationsIdf[26];
 // GLOBAL: ABORDAGE_LOADER 0x1000b520
-char g_errorCheckOffi[27];
+char g_errorOfficersIdf[27];
 // GLOBAL: ABORDAGE_LOADER 0x1000b53c
-char g_errorCheckItem[24];
+char g_errorItemsIdf[24];
 // GLOBAL: ABORDAGE_LOADER 0x1000b554
-char g_errorCheckSkil[25];
+char g_errorSkillsIdf[25];
 // GLOBAL: ABORDAGE_LOADER 0x1000b570
-char g_errorCheckIsla[28];
+char g_errorIslandsIdf[28];
 // GLOBAL: ABORDAGE_LOADER 0x1000b58c
-char g_slash[2];
+char g_pathSlash[2];
 // GLOBAL: ABORDAGE_LOADER 0x1000b590
-char g_interfaceFormat[36];
+char g_interfaceIniFormat[36];
 // GLOBAL: ABORDAGE_LOADER 0x1000b5b4
-char g_hashA[4];
+char g_markerOpen[4];
 // GLOBAL: ABORDAGE_LOADER 0x1000b5b8
-char g_hashB[4];
+char g_markerToken[4];
 // GLOBAL: ABORDAGE_LOADER 0x1000b5bc
-char g_appName[8];
+char g_iniAppName[8];
 // GLOBAL: ABORDAGE_LOADER 0x1000b5c4
-char g_hashC[4];
+char g_markerNext[4];
 // GLOBAL: ABORDAGE_LOADER 0x1000c198
-char g_default[28];
+char g_defaultPath[28];
 // GLOBAL: ABORDAGE_LOADER 0x1000c1b4
-char g_iniDefault[28];
+char g_iniDefaultValue[28];
 // GLOBAL: ABORDAGE_LOADER 0x1000b5c8
-long g_extraHandle;
+long g_extraNodeHandle;
 // GLOBAL: ABORDAGE_LOADER 0x1000b5cc
-int g_dead3000a;
+int unk_3000a;
 // GLOBAL: ABORDAGE_LOADER 0x1000b5d0
-int g_dead3000b;
+int unk_3000b;
 // GLOBAL: ABORDAGE_LOADER 0x1000b5d4
 float g_scaleX;
 // GLOBAL: ABORDAGE_LOADER 0x1000b5d8
