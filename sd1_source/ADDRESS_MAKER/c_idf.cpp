@@ -7,7 +7,7 @@ IDF_FILE::IDF_FILE()
 {
     m_count = 0;
     m_file = 0;
-    m_0C = 0;
+    unk_0C = 0;
     m_offsets = 0;
     m_ids = 0;
     m_current = -1;
@@ -48,7 +48,7 @@ int IDF_FILE::Load(const char *fileName)
 
     DWORD bytesRead;
 
-    if (!ReadFile(m_file, &m_04, 0x0C, &bytesRead, 0))
+    if (!ReadFile(m_file, &unk_04, 0x0C, &bytesRead, 0))
         goto error;
 
     if (!ReadIndex())
