@@ -43,11 +43,11 @@ void DrawDraggedImage()
         RECT dst;
         int dx = (int)g_dragOffsetX;
         int offsetY = (int)g_dragOffsetY;
-        g_helperApi2d->v07(g_draggedSurface, &src);
+        g_helperApi2d->GetSpriteRect(g_draggedSurface, &src);
         dst = src;
         OffsetRect(&dst, dx, offsetY);
         ClipRectToScreen(&src, &dst);
-        g_helperApi2d->v05(0, g_helperTargetSurface, g_draggedSurface, &dst, &src, 0);
+        g_helperApi2d->DrawSpriteBlend(0, g_helperTargetSurface, g_draggedSurface, &dst, &src, 0);
     }
 }
 
@@ -77,18 +77,18 @@ void FreeMenuHelpers()
         for (int i = 0; i < (int)g_trackedSurfaceCount; ++i)
         {
             if ((int)g_trackedSurfaces[i] >= 0)
-                g_helperApi2d->v08(g_trackedSurfaces[i]);
+                g_helperApi2d->ReleaseSprite(g_trackedSurfaces[i]);
         }
     }
     if ((int)g_draggedSurface >= 0)
-        g_helperApi2d->v08(g_draggedSurface);
+        g_helperApi2d->ReleaseSprite(g_draggedSurface);
     g_trackedSurfaceCount = 0;
 }
 
 // 0x10011A70
 int __fastcall CreateTrackedSurface(RECT *rect)
 {
-    int result = (int)g_helperApi2d->v02(rect);
+    int result = (int)g_helperApi2d->CreateSprite(rect);
     if (result >= 0)
     {
         dword index = g_trackedSurfaceCount;
@@ -107,7 +107,7 @@ int __fastcall LoadImageUncached(const char *name, const char *prefix)
     strcat(path, prefix);
     strcat(path, name);
     if (strlen(path))
-        return (int)g_helperApi2d->v03(path);
+        return (int)g_helperApi2d->LoadSprite(path);
     return -1;
 }
 
@@ -131,7 +131,7 @@ int __fastcall LoadImageCached(const char *name, const char *prefix)
         }
     }
 
-    int result = (int)g_helperApi2d->v03(path);
+    int result = (int)g_helperApi2d->LoadSprite(path);
     if (result < 0)
         return -1234;
     dword index = g_trackedSurfaceCount;
@@ -260,11 +260,11 @@ void __fastcall DrawSurfaceAt(int surface, int x, int y, int flag)
     {
         RECT src;
         RECT dst;
-        g_helperApi2d->v07(surface, &src);
+        g_helperApi2d->GetSpriteRect(surface, &src);
         dst = src;
         OffsetRect(&dst, x, y);
         ClipRectToScreen(&src, &dst);
-        g_helperApi2d->v05(0, g_helperTargetSurface, surface, &dst, &src, flag);
+        g_helperApi2d->DrawSpriteBlend(0, g_helperTargetSurface, surface, &dst, &src, flag);
     }
 }
 
@@ -275,11 +275,11 @@ void __fastcall DrawImageAt(int surface, int image, int x, int y, int flag)
     {
         RECT src;
         RECT dst;
-        g_helperApi2d->v07(image, &src);
+        g_helperApi2d->GetSpriteRect(image, &src);
         dst = src;
         OffsetRect(&dst, x, y);
         ClipRectToScreen(&src, &dst);
-        g_helperApi2d->v05(0, surface, image, &dst, &src, flag);
+        g_helperApi2d->DrawSpriteBlend(0, surface, image, &dst, &src, flag);
     }
 }
 
@@ -290,11 +290,11 @@ void __fastcall DrawImageClipped(int surface, int image, RECT *bounds, int x, in
     {
         RECT src;
         RECT dst;
-        g_helperApi2d->v07(image, &src);
+        g_helperApi2d->GetSpriteRect(image, &src);
         dst = src;
         OffsetRect(&dst, x, y);
         ClipRectToBounds(&src, &dst, bounds);
-        g_helperApi2d->v05(0, surface, image, &dst, &src, flag);
+        g_helperApi2d->DrawSpriteBlend(0, surface, image, &dst, &src, flag);
     }
 }
 
@@ -304,9 +304,9 @@ void __fastcall DrawImageRect(int surface, int image, RECT *rect, int flag)
     if (surface >= -2 && image >= 0)
     {
         RECT src;
-        g_helperApi2d->v07(image, &src);
+        g_helperApi2d->GetSpriteRect(image, &src);
         ClipRectToScreen(&src, rect);
-        g_helperApi2d->v05(0, surface, image, rect, &src, flag);
+        g_helperApi2d->DrawSpriteBlend(0, surface, image, rect, &src, flag);
     }
 }
 
@@ -316,9 +316,9 @@ void __fastcall DrawImageRectOffset(int surface, int image, RECT *rect, int x, i
     if (surface >= -2 && image >= 0)
     {
         RECT src;
-        g_helperApi2d->v07(image, &src);
+        g_helperApi2d->GetSpriteRect(image, &src);
         OffsetRect(rect, x, y);
-        g_helperApi2d->v05(0, surface, image, rect, &src, flag);
+        g_helperApi2d->DrawSpriteBlend(0, surface, image, rect, &src, flag);
     }
 }
 
@@ -332,9 +332,9 @@ void __fastcall DrawImageClippedToSurface(int surface, int image, RECT *rect, in
         RECT bounds;
         src = *rect;
         dst = *rect;
-        g_helperApi2d->v07(surface, &bounds);
+        g_helperApi2d->GetSpriteRect(surface, &bounds);
         ClipRectToBounds(&src, &dst, &bounds);
-        g_helperApi2d->v05(0, surface, image, &dst, &src, flag);
+        g_helperApi2d->DrawSpriteBlend(0, surface, image, &dst, &src, flag);
     }
 }
 
@@ -344,7 +344,7 @@ void __fastcall BlitClipped(int surface, int image, RECT *dst, RECT *src, int fl
     if (surface >= -2 && image >= 0)
     {
         ClipRectToScreen(src, dst);
-        g_helperApi2d->v05(0, surface, image, dst, src, flag);
+        g_helperApi2d->DrawSpriteBlend(0, surface, image, dst, src, flag);
     }
 }
 
@@ -355,7 +355,7 @@ void __fastcall SaveSurfaceAsTga(int surface, const char *filename)
         return;
 
     RECT rect;
-    g_helperApi2d->v07(surface, &rect);
+    g_helperApi2d->GetSpriteRect(surface, &rect);
     g_tgaHeader.width = (word)rect.right;
     g_tgaHeader.height = (word)rect.bottom;
 
@@ -364,12 +364,12 @@ void __fastcall SaveSurfaceAsTga(int surface, const char *filename)
         return;
 
     fwrite(&g_tgaHeader, 0x12, 1, stream);
-    g_helperApi2d->v09(surface, 0);
-    void *locked = g_helperApi2d->v11(surface);
+    g_helperApi2d->UnlockSprite(surface, 0);
+    void *locked = g_helperApi2d->LockSprite(surface);
     if (!locked)
         return;
 
-    dword pitch = g_helperApi2d->v07(surface, 0);
+    dword pitch = g_helperApi2d->GetSpriteRect(surface, 0);
     word *pixels = (word *)locked;
     word *row = pixels + ((rect.bottom * pitch) >> 1);
     int rowIndex = 0;
@@ -404,12 +404,12 @@ void __fastcall SaveSurfaceAsTga(int surface, const char *filename)
                 break;
         }
     }
-    g_helperApi2d->v09(surface, row);
+    g_helperApi2d->UnlockSprite(surface, row);
     fclose(stream);
 }
 
 // 0x10012490
 int __fastcall QueryDisplayMode(API2D *api2d)
 {
-    return (int)api2d->v14();
+    return (int)api2d->IsScreenFlipped();
 }

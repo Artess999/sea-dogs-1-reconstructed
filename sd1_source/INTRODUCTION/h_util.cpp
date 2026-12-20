@@ -31,16 +31,16 @@ void ReleaseSurfaces()
     for (int i = 0; i < (int)g_surfaceCount; ++i)
     {
         if ((int)g_surfaces[i] >= 0)
-            g_api2dGlobal->v08(g_surfaces[i]);
+            g_api2dGlobal->ReleaseSprite(g_surfaces[i]);
     }
     if ((int)g_surfaceDefault >= 0)
-        g_api2dGlobal->v08(g_surfaceDefault);
+        g_api2dGlobal->ReleaseSprite(g_surfaceDefault);
     g_surfaceCount = 0;
 }
 
 dword __fastcall CreateManagedSurface(RECT *rect)
 {
-    dword result = g_api2dGlobal->v02(rect);
+    dword result = g_api2dGlobal->CreateSprite(rect);
     if ((int)result >= 0)
     {
         g_surfaces[g_surfaceCount++] = result;
@@ -104,11 +104,11 @@ int __fastcall BlitSurface(int destSurface, int srcImage, RECT *clipRect, int dx
     RECT dstRect;
     if (destSurface >= -2 && srcImage >= 0)
     {
-        g_api2dGlobal->v07(srcImage, &srcRect);
+        g_api2dGlobal->GetSpriteRect(srcImage, &srcRect);
         dstRect = srcRect;
         OffsetRect(&dstRect, dx, dy);
         ClipRects(&srcRect, &dstRect, clipRect);
-        result = (int)g_api2dGlobal->v05(0, destSurface, srcImage, &dstRect, &srcRect, flags);
+        result = (int)g_api2dGlobal->DrawSpriteBlend(0, destSurface, srcImage, &dstRect, &srcRect, flags);
     }
     return result;
 }
@@ -123,9 +123,9 @@ int __fastcall BlitRect(int destSurface, int srcSurface, RECT *rect, dword, dwor
     {
         srcRect = *rect;
         dstRect = *rect;
-        g_api2dGlobal->v07(destSurface, &surfaceBounds);
+        g_api2dGlobal->GetSpriteRect(destSurface, &surfaceBounds);
         ClipRects(&srcRect, &dstRect, &surfaceBounds);
-        result = (int)g_api2dGlobal->v05(0, destSurface, srcSurface, &dstRect, &srcRect, flags);
+        result = (int)g_api2dGlobal->DrawSpriteBlend(0, destSurface, srcSurface, &dstRect, &srcRect, flags);
     }
     return result;
 }
@@ -146,7 +146,7 @@ int __fastcall LoadCachedImage(const char *name, const char *prefix)
             return (int)g_surfaces[i];
     }
 
-    int handle = g_api2dGlobal->v03(key);
+    int handle = g_api2dGlobal->LoadSprite(key);
     if (handle < 0)
         return -1234;
     int index = (int)g_surfaceCount;
@@ -203,10 +203,10 @@ int __fastcall BlitImage(dword surface, int image, RECT *rect, int dx, int dy, i
     if ((int)surface >= -2 && image >= 0)
     {
         RECT src;
-        g_api2dGlobal->v07((dword)image, &src);
+        g_api2dGlobal->GetSpriteRect((dword)image, &src);
         OffsetRect(rect, dx, dy);
         ClipScreenRects(&src, rect);
-        result = (int)g_api2dGlobal->v05(0, surface, (dword)image, rect, &src, (dword)flag);
+        result = (int)g_api2dGlobal->DrawSpriteBlend(0, surface, (dword)image, rect, &src, (dword)flag);
     }
     return result;
 }

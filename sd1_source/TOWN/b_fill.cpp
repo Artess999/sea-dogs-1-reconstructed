@@ -4,7 +4,7 @@
 void __fastcall TWN_FillRect(int image, int id, int left, int top, int right, int bottom, RECT *out)
 {
     RECT imageRect;
-    g_api2d->v07(image, &imageRect);
+    g_api2d->GetSpriteRect(image, &imageRect);
     if (out)
     {
         out->left = FloatToInt(left);

@@ -7,7 +7,7 @@
 void __fastcall RansackFillRect(int image, int id, int left, int top, int right, int bottom, RECT *out)
 {
     RECT rc;
-    g_api2d->v07(image, &rc);
+    g_api2d->GetSpriteRect(image, &rc);
     if (out)
     {
         out->left = FloatToInt(left);

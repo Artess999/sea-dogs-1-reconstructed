@@ -43,17 +43,17 @@ void __fastcall ReleaseSurfaces()
     for (int i = 0; i < g_surfaceCount; ++i)
     {
         if ((int)g_surfaces[i] >= 0)
-            g_api2dGlobal->v08(g_surfaces[i]);
+            g_api2dGlobal->ReleaseSprite(g_surfaces[i]);
     }
     if ((int)g_surfaceDefault >= 0)
-        g_api2dGlobal->v08(g_surfaceDefault);
+        g_api2dGlobal->ReleaseSprite(g_surfaceDefault);
     g_surfaceCount = 0;
 }
 
 // 0x10012C60
 dword __fastcall CreateSurface(RECT *rect)
 {
-    dword result = g_api2dGlobal->v02(rect);
+    dword result = g_api2dGlobal->CreateSprite(rect);
     if ((int)result >= 0)
         g_surfaces[g_surfaceCount++] = result;
     return result;
@@ -69,7 +69,7 @@ int __fastcall LoadTextureName(const char *name, const char *prefix)
     strcat(buffer, prefix);
     strcat(buffer, name);
     if (strlen(buffer))
-        return g_api2dGlobal->v03(buffer);
+        return g_api2dGlobal->LoadSprite(buffer);
     return -1;
 }
 
@@ -90,7 +90,7 @@ int __fastcall LoadCachedImage(const char *name, const char *prefix)
         if (FindMarker(g_cacheNames[i], key))
             return (int)g_surfaces[i];
     }
-    int handle = g_api2dGlobal->v03(key);
+    int handle = g_api2dGlobal->LoadSprite(key);
     if (handle < 0)
         return -1234;
     int index = g_surfaceCount;
@@ -197,11 +197,11 @@ int __fastcall DrawImageRect(int image, int dx, int dy, int flag)
     RECT dst;
     if (image >= 0)
     {
-        g_api2dGlobal->v07(image, &src);
+        g_api2dGlobal->GetSpriteRect(image, &src);
         dst = src;
         OffsetRect(&dst, dx, dy);
         ClipScreenRects(&src, &dst);
-        return (int)g_api2dGlobal->v05(0, g_currentSurface, image, &dst, &src, flag);
+        return (int)g_api2dGlobal->DrawSpriteBlend(0, g_currentSurface, image, &dst, &src, flag);
     }
     return 0;
 }
@@ -213,11 +213,11 @@ int __fastcall BlitImageAuto(int surface, int image, int dx, int dy, int flag)
     RECT dst;
     if (surface >= -2 && image >= 0)
     {
-        g_api2dGlobal->v07(image, &src);
+        g_api2dGlobal->GetSpriteRect(image, &src);
         dst = src;
         OffsetRect(&dst, dx, dy);
         ClipScreenRects(&src, &dst);
-        return (int)g_api2dGlobal->v05(0, surface, image, &dst, &src, flag);
+        return (int)g_api2dGlobal->DrawSpriteBlend(0, surface, image, &dst, &src, flag);
     }
     return 0;
 }
@@ -228,9 +228,9 @@ int __fastcall BlitImageRect(int surface, int image, RECT *dst, int flag)
     RECT src;
     if (surface >= -2 && image >= 0)
     {
-        g_api2dGlobal->v07(image, &src);
+        g_api2dGlobal->GetSpriteRect(image, &src);
         ClipScreenRects(&src, dst);
-        return (int)g_api2dGlobal->v05(0, surface, image, dst, &src, flag);
+        return (int)g_api2dGlobal->DrawSpriteBlend(0, surface, image, dst, &src, flag);
     }
     return 0;
 }
@@ -242,10 +242,10 @@ int __fastcall BlitImage(dword surface, int image, RECT *rect, int dx, int dy, i
     if ((int)surface >= -2 && image >= 0)
     {
         RECT src;
-        g_api2dGlobal->v07((dword)image, &src);
+        g_api2dGlobal->GetSpriteRect((dword)image, &src);
         OffsetRect(rect, dx, dy);
         ClipScreenRects(&src, rect);
-        result = (int)g_api2dGlobal->v05(0, surface, (dword)image, rect, &src, (dword)flag);
+        result = (int)g_api2dGlobal->DrawSpriteBlend(0, surface, (dword)image, rect, &src, (dword)flag);
     }
     return result;
 }
@@ -261,9 +261,9 @@ int __fastcall BlitRect(int surface, int image, RECT *rect, dword, dword, dword 
     {
         src = *rect;
         dst = *rect;
-        g_api2dGlobal->v07(surface, &bounds);
+        g_api2dGlobal->GetSpriteRect(surface, &bounds);
         ClipRects(&src, &dst, &bounds);
-        result = (int)g_api2dGlobal->v05(0, surface, image, &dst, &src, flag);
+        result = (int)g_api2dGlobal->DrawSpriteBlend(0, surface, image, &dst, &src, flag);
     }
     return result;
 }
@@ -274,7 +274,7 @@ void __fastcall DrawImageRaw(int surface, int image, RECT *src, RECT *dst, int f
     if (surface >= -2 && image >= 0)
     {
         ClipScreenRects(src, dst);
-        g_api2dGlobal->v05(0, surface, image, dst, src, flag);
+        g_api2dGlobal->DrawSpriteBlend(0, surface, image, dst, src, flag);
     }
 }
 
@@ -297,8 +297,8 @@ STATUS_FONT::STATUS_FONT(VAPI *api, API2D *api2d)
         m_path = new STATUS_PATH(g_strFontsIni, g_strResourceIniDir, g_emptyLanguage);
         m_fontCount = 0;
         m_scale = 1.0f;
-        m_surface = m_api2d->v02(&rc);
-        m_hdc = m_api2d->v13(m_surface);
+        m_surface = m_api2d->CreateSprite(&rc);
+        m_hdc = m_api2d->GetSpriteDC(m_surface);
         SetMapMode(m_hdc, MM_TEXT);
         unk_18 = 0x74;
         unk_1C = 0x45;
@@ -320,8 +320,8 @@ STATUS_FONT::~STATUS_FONT()
         for (i = 0; i < m_fontCount; ++i)
             DeleteObject(m_fonts[i].font);
     }
-    m_api2d->v12(m_surface, m_hdc);
-    m_api2d->v08(m_surface);
+    m_api2d->ReleaseSpriteDC(m_surface, m_hdc);
+    m_api2d->ReleaseSprite(m_surface);
     if (m_path)
         delete m_path;
     m_fontCount = 0;
@@ -434,12 +434,12 @@ void STATUS_FONT::MeasureFont(int fontId, const char *str, int *outWidth, int *o
 // 0x10011AB0
 void STATUS_FONT::BlendSurfaces(int destSurface, int sourceSurface)
 {
-    dword *srcPixels = (dword *)m_api2d->v11(sourceSurface);
-    g_blendSrcPitch = m_api2d->v07(sourceSurface, 0);
-    WORD *dstPixels = (WORD *)m_api2d->v11(destSurface);
-    g_blendDstPitch = m_api2d->v07(destSurface, 0);
+    dword *srcPixels = (dword *)m_api2d->LockSprite(sourceSurface);
+    g_blendSrcPitch = m_api2d->GetSpriteRect(sourceSurface, 0);
+    WORD *dstPixels = (WORD *)m_api2d->LockSprite(destSurface);
+    g_blendDstPitch = m_api2d->GetSpriteRect(destSurface, 0);
     g_blendAvg = 0;
-    if (m_api2d->v14())
+    if (m_api2d->IsScreenFlipped())
     {
         g_blendShift = 11;
         g_blendColorKey = 0x3F003F;
@@ -459,7 +459,7 @@ void STATUS_FONT::BlendSurfaces(int destSurface, int sourceSurface)
     }
 
     RECT info;
-    m_api2d->v07(destSurface, &info);
+    m_api2d->GetSpriteRect(destSurface, &info);
     g_blendWidth = info.right;
     g_blendHeight = info.bottom;
     g_blendRow = 0;
@@ -505,8 +505,8 @@ void STATUS_FONT::BlendSurfaces(int destSurface, int sourceSurface)
         src += srcPitch * 2;
     } while (g_blendHeight > (int)g_blendRow);
 
-    m_api2d->v09(destSurface, dstPixels);
-    m_api2d->v09(sourceSurface, srcPixels);
+    m_api2d->UnlockSprite(destSurface, dstPixels);
+    m_api2d->UnlockSprite(sourceSurface, srcPixels);
 }
 
 // 0x10011D50
@@ -515,7 +515,7 @@ void STATUS_FONT::ClipBlit(dword surface, RECT *srcRect, RECT *dstRect)
     if ((int)surface < 0)
         return;
     RECT bounds;
-    m_api2d->v07(surface, &bounds);
+    m_api2d->GetSpriteRect(surface, &bounds);
     int dstBottom = dstRect->bottom;
     int dstLeft = dstRect->left;
     int dstWidth = dstRect->right - dstRect->left;
@@ -601,7 +601,7 @@ long __cdecl STATUS_DrawText(STATUS_FONT *font, char *face, int size, int surfac
         measureRect.bottom = textHeight;
         if (textWidth > 0 && textHeight > 0)
         {
-            textSurface = (int)font->m_api2d->v02(&measureRect);
+            textSurface = (int)font->m_api2d->CreateSprite(&measureRect);
             positionedRect = measureRect;
             result = 2 * (measureRect.right - measureRect.left);
             canvasRect.left = 0;
@@ -612,7 +612,7 @@ long __cdecl STATUS_DrawText(STATUS_FONT *font, char *face, int size, int surfac
             {
                 if (canvasRect.bottom != 0)
                 {
-                    tempSurface = (int)font->m_api2d->v02(&canvasRect);
+                    tempSurface = (int)font->m_api2d->CreateSprite(&canvasRect);
                     centerX = flags & 1;
                     if (centerX != 0)
                     {
@@ -641,17 +641,17 @@ long __cdecl STATUS_DrawText(STATUS_FONT *font, char *face, int size, int surfac
                         OffsetRect(&positionedRect, x, 0);
                     if (!yAligned)
                         OffsetRect(&positionedRect, 0, y);
-                    font->m_api2d->v05(0, textSurface, surface, &canvasRect, &positionedRect, 0);
-                    tempHdc = font->m_api2d->v13(tempSurface);
+                    font->m_api2d->DrawSpriteBlend(0, textSurface, surface, &canvasRect, &positionedRect, 0);
+                    tempHdc = font->m_api2d->GetSpriteDC(tempSurface);
                     SetBkMode(tempHdc, 1);
                     SetTextColor(tempHdc, color);
                     ha = SelectObject(tempHdc, font->m_fonts[fontId].font);
                     DrawTextA(tempHdc, Buffer, strlen(Buffer), &canvasRect, ((flags2 & 1) ^ 1) | 4);
                     SelectObject(tempHdc, ha);
-                    font->m_api2d->v12(tempSurface, tempHdc);
+                    font->m_api2d->ReleaseSpriteDC(tempSurface, tempHdc);
                     blitSurface = textSurface;
                     font->BlendSurfaces(textSurface, tempSurface);
-                    font->m_api2d->v07(blitSurface, &tempRect);
+                    font->m_api2d->GetSpriteRect(blitSurface, &tempRect);
                     drawY = y;
                     drawX = x;
                     if (centerX)
@@ -664,14 +664,14 @@ long __cdecl STATUS_DrawText(STATUS_FONT *font, char *face, int size, int surfac
                         drawY -= measureRect.bottom;
                     if (blitSurface >= 0)
                     {
-                        font->m_api2d->v07(blitSurface, &sourceRect);
+                        font->m_api2d->GetSpriteRect(blitSurface, &sourceRect);
                         destRect = sourceRect;
                         OffsetRect(&destRect, drawX, drawY);
                         font->ClipBlit(surface, &sourceRect, &destRect);
-                        font->m_api2d->v05(0, surface, blitSurface, &destRect, &sourceRect, 1);
+                        font->m_api2d->DrawSpriteBlend(0, surface, blitSurface, &destRect, &sourceRect, 1);
                     }
-                    font->m_api2d->v08(blitSurface);
-                    return (long)font->m_api2d->v08(tempSurface);
+                    font->m_api2d->ReleaseSprite(blitSurface);
+                    return (long)font->m_api2d->ReleaseSprite(tempSurface);
                 }
             }
         }

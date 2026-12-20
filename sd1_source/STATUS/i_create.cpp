@@ -134,7 +134,7 @@ int __fastcall STATUS_CreateText(const char *app, const char *key, int surface, 
         STATUS_CutToken(mark, token, g_textFileQuote);
         int handle = LoadCachedImage(token, g_scratchBuffer);
         desc->m_surfaces[0] = handle;
-        g_api2d->v07(handle, &imageRect);
+        g_api2d->GetSpriteRect(handle, &imageRect);
         hasImage = 1;
     }
     mark = FindMarker(value, g_strTextRgbTag);
@@ -281,7 +281,7 @@ CEdit *__fastcall STATUS_CreateEdit(const char *app, const char *key, int surfac
     STATUS_ParseRect(value, &rc, &offsetX, &offsetY);
     OffsetRect(&rc, offsetX, offsetY);
     if (typeIndex >= 0)
-        g_api2d->v07(g_typeImages[typeIndex * 8], &typeRect);
+        g_api2d->GetSpriteRect(g_typeImages[typeIndex * 8], &typeRect);
     if (hasShadow)
         BlitImageRect(surface, g_textureTrans, &rc, 1);
     CEdit *edit = wrapper->CreateEdit(id, &rc, g_uiFont, fontName, fontSize, surface, callback, (int)thisArg);
@@ -470,13 +470,13 @@ int __fastcall STATUS_CreateButton(const char *app, const char *key, int surface
                 int handle = LoadCachedImage(buffer, g_scratchBuffer);
                 if (handle >= 0)
                 {
-                    g_api2d->v07(handle, &imageRect);
+                    g_api2d->GetSpriteRect(handle, &imageRect);
                     int surf = CreateSurface(&imageRect);
                     desc->m_surfaces[i] = surf;
                     BlitImageAuto(surf, handle, 0, 0, 0);
                 }
             }
-            g_api2d->v07(desc->m_surfaces[0], &imageRect);
+            g_api2d->GetSpriteRect(desc->m_surfaces[0], &imageRect);
             hasImageRect = 1;
         }
     }
@@ -507,7 +507,7 @@ int __fastcall STATUS_CreateButton(const char *app, const char *key, int surface
         if (desc->m_type >= 0)
         {
             RECT typeRect;
-            g_api2d->v07(g_typeImages[desc->m_type * 8], &typeRect);
+            g_api2d->GetSpriteRect(g_typeImages[desc->m_type * 8], &typeRect);
             rect.right += (int)((double)typeRect.right * 1.2);
             rect.bottom += (int)((double)typeRect.bottom * 1.2);
         }

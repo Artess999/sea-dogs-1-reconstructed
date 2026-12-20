@@ -14,9 +14,9 @@ int __fastcall RansackSyncLayoutRect(const char *app, const char *key, int)
     RECT leftRect;
     RECT rightRect;
     RECT centerRect;
-    g_api2d->v07(g_decorImages[entryId][0], &leftRect);
-    g_api2d->v07(g_decorImages[entryId][3], &rightRect);
-    return g_api2d->v07(g_decorImages[entryId][2], &centerRect);
+    g_api2d->GetSpriteRect(g_decorImages[entryId][0], &leftRect);
+    g_api2d->GetSpriteRect(g_decorImages[entryId][3], &rightRect);
+    return g_api2d->GetSpriteRect(g_decorImages[entryId][2], &centerRect);
 }
 
 // 0x10002A80: loads a five-value layout record and fills the rectangle.

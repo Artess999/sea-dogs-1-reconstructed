@@ -32,7 +32,7 @@ SaveGameWindow::~SaveGameWindow()
     for (int i = 0; i < m_count; ++i)
     {
         if (m_files[i].icon >= 0)
-            g_api2d->v08(m_files[i].icon);
+            g_api2d->ReleaseSprite(m_files[i].icon);
     }
     Menu2D *d = m_ui2d;
     if (d)
@@ -57,7 +57,7 @@ int SaveGameWindow::Create()
     m_screenSurface = CreateTrackedSurface(&m_screenRect);
     int screenshotSurface = CreateTrackedSurface(&m_screenRect);
     DrawImageRect(screenshotSurface, m_backgroundSurface, &g_screenRect, 0);
-    g_api2d->v08(m_backgroundSurface);
+    g_api2d->ReleaseSprite(m_backgroundSurface);
     m_backgroundSurface = screenshotSurface;
 
     CreateLayoutButton(g_strSaveGame_13, g_strLbSave, m_backgroundSurface, 1, 0, 15, (int)SaveGameButtonNotify,
@@ -103,7 +103,7 @@ int SaveGameWindow::Create()
     g_menuPath->GetRect(g_strSaveGame_26, g_strIconsRect_2, &m_iconsRect, g_uiScaleX, g_uiScaleY);
     m_icon1 = LoadImageCached(g_menuPath->GetKey(g_strSaveGame_27, g_strIcon1_2), g_pathPrefix);
     m_icon2 = LoadImageCached(g_menuPath->GetKey(g_strSaveGame_28, g_strIcon2_2), g_pathPrefix);
-    g_api2d->v07(m_icon1, &m_iconRect);
+    g_api2d->GetSpriteRect(m_icon1, &m_iconRect);
     m_iconRect.right += 10;
     m_columns = (m_iconsRect.right - m_iconsRect.left) / m_iconRect.right;
     m_rows = (m_iconsRect.bottom - m_iconsRect.top) / m_iconRect.bottom;
@@ -131,7 +131,7 @@ BOOL SaveGameWindow::RefreshFileList()
     for (int i = 0; i < 256; ++i)
     {
         if (i < m_count)
-            g_api2d->v08(m_files[i].icon);
+            g_api2d->ReleaseSprite(m_files[i].icon);
         m_files[i].icon = -1;
     }
     memset(m_files, 0, sizeof(m_files));

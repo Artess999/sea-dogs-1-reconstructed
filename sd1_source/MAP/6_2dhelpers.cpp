@@ -40,11 +40,11 @@ void MapBlitBackground()
     {
         RECT src;
         RECT dst;
-        g_blitApi2d->v07(g_bgSurface, &src);
+        g_blitApi2d->GetSpriteRect(g_bgSurface, &src);
         dst = src;
         OffsetRect(&dst, g_bgOffsetX, g_bgOffsetY);
         MapClipScreenRects(&src, &dst);
-        g_blitApi2d->v05(0, g_currentSurface, g_bgSurface, &dst, &src, 0);
+        g_blitApi2d->DrawSpriteBlend(0, g_currentSurface, g_bgSurface, &dst, &src, 0);
     }
 }
 
@@ -168,16 +168,16 @@ void __fastcall MapReleaseSurfaces()
     for (int i = 0; i < g_surfaceCount; ++i)
     {
         if (g_surfaceHandles[i] >= 0)
-            g_blitApi2d->v08(g_surfaceHandles[i]);
+            g_blitApi2d->ReleaseSprite(g_surfaceHandles[i]);
     }
     if (g_bgSurface >= 0)
-        g_blitApi2d->v08(g_bgSurface);
+        g_blitApi2d->ReleaseSprite(g_bgSurface);
     g_surfaceCount = 0;
 }
 
 int __fastcall MapCreateSurface(RECT *rc)
 {
-    int result = (int)g_blitApi2d->v02(rc);
+    int result = (int)g_blitApi2d->CreateSprite(rc);
     if (result >= 0)
     {
         int index = g_surfaceCount;
@@ -203,7 +203,7 @@ int __fastcall MapLoadImage(const char *name, const char *prefix)
         if (MapFindToken(g_surfaceNames[i], path))
             return g_surfaceHandles[i];
     }
-    int result = (int)g_blitApi2d->v03(path);
+    int result = (int)g_blitApi2d->LoadSprite(path);
     if (result < 0)
         return -1234;
     int index = g_surfaceCount;
@@ -299,11 +299,11 @@ void __fastcall MapBlit(int image, int x, int y, int flag)
     {
         RECT src;
         RECT dst;
-        g_blitApi2d->v07(image, &src);
+        g_blitApi2d->GetSpriteRect(image, &src);
         dst = src;
         OffsetRect(&dst, x, y);
         MapClipScreenRects(&src, &dst);
-        g_blitApi2d->v05(0, g_currentSurface, image, &dst, &src, flag);
+        g_blitApi2d->DrawSpriteBlend(0, g_currentSurface, image, &dst, &src, flag);
     }
 }
 
@@ -313,11 +313,11 @@ void __fastcall MapBlitImage(int surface, int image, int x, int y, int flag)
     {
         RECT src;
         RECT dst;
-        g_blitApi2d->v07(image, &src);
+        g_blitApi2d->GetSpriteRect(image, &src);
         dst = src;
         OffsetRect(&dst, x, y);
         MapClipScreenRects(&src, &dst);
-        g_blitApi2d->v05(0, surface, image, &dst, &src, flag);
+        g_blitApi2d->DrawSpriteBlend(0, surface, image, &dst, &src, flag);
     }
 }
 
@@ -327,10 +327,10 @@ void __fastcall MapBlitImageRaw(int surface, int image, int x, int y, int flag)
     {
         RECT src;
         RECT dst;
-        g_blitApi2d->v07(image, &src);
+        g_blitApi2d->GetSpriteRect(image, &src);
         dst = src;
         OffsetRect(&dst, x, y);
-        g_blitApi2d->v05(0, surface, image, &dst, &src, flag);
+        g_blitApi2d->DrawSpriteBlend(0, surface, image, &dst, &src, flag);
     }
 }
 
@@ -340,11 +340,11 @@ void __fastcall MapBlitClipped(int surface, int image, RECT *bounds, int dx, int
     {
         RECT src;
         RECT dst;
-        g_blitApi2d->v07(image, &src);
+        g_blitApi2d->GetSpriteRect(image, &src);
         dst = src;
         OffsetRect(&dst, dx, dy);
         MapClipRects(&src, &dst, bounds);
-        g_blitApi2d->v05(0, surface, image, &dst, &src, flag);
+        g_blitApi2d->DrawSpriteBlend(0, surface, image, &dst, &src, flag);
     }
 }
 
@@ -353,9 +353,9 @@ void __fastcall MapBlitRect(int surface, int image, RECT *rect, int flag)
     if (surface >= -2 && image >= 0)
     {
         RECT src;
-        g_blitApi2d->v07(image, &src);
+        g_blitApi2d->GetSpriteRect(image, &src);
         MapClipScreenRects(&src, rect);
-        g_blitApi2d->v05(0, surface, image, rect, &src, flag);
+        g_blitApi2d->DrawSpriteBlend(0, surface, image, rect, &src, flag);
     }
 }
 
@@ -370,7 +370,7 @@ void __fastcall MapBlitRectAt(int surface, int image, RECT *rect, int dx, int dy
         dst.bottom = rect->bottom - rect->top;
         OffsetRect(&dst, dx, dy);
         MapClipScreenRects(rect, &dst);
-        g_blitApi2d->v05(0, surface, image, &dst, rect, flag);
+        g_blitApi2d->DrawSpriteBlend(0, surface, image, &dst, rect, flag);
     }
 }
 
@@ -381,9 +381,9 @@ void __fastcall MapBlitScaled(int surface, int image, RECT *rect, int, int, int 
         RECT src = *rect;
         RECT dst = *rect;
         RECT bounds;
-        g_blitApi2d->v07(surface, &bounds);
+        g_blitApi2d->GetSpriteRect(surface, &bounds);
         MapClipRects(&src, &dst, &bounds);
-        g_blitApi2d->v05(0, surface, image, &dst, &src, flag);
+        g_blitApi2d->DrawSpriteBlend(0, surface, image, &dst, &src, flag);
     }
 }
 
@@ -392,7 +392,7 @@ void __fastcall MapBlitRects(int surface, int image, RECT *dst, RECT *src, int f
     if (surface >= -2 && image >= 0)
     {
         MapClipScreenRects(src, dst);
-        g_blitApi2d->v05(0, surface, image, dst, src, flag);
+        g_blitApi2d->DrawSpriteBlend(0, surface, image, dst, src, flag);
     }
 }
 

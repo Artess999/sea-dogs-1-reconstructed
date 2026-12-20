@@ -50,7 +50,7 @@ int LoadGameWindow::Create()
     m_screenSurface = CreateTrackedSurface(&m_screenRect);
     int backgroundSurface = CreateTrackedSurface(&m_screenRect);
     DrawImageRect(backgroundSurface, m_backgroundSurface, &g_screenRect, 0);
-    g_api2d->v08(m_backgroundSurface);
+    g_api2d->ReleaseSprite(m_backgroundSurface);
     m_backgroundSurface = backgroundSurface;
 
     CreateLayoutButton(g_strLoadGame_2, g_strLbLoad, m_backgroundSurface, 1, 0, 15, (int)LoadGameButtonNotify,
@@ -94,7 +94,7 @@ int LoadGameWindow::Create()
     g_menuPath->GetRect(g_strSaveGame_6, g_strIconsRect, &m_iconsRect, g_uiScaleX, g_uiScaleY);
     m_icon1 = LoadImageCached(g_menuPath->GetKey(g_strSaveGame_7, g_strIcon1), g_pathPrefix);
     m_icon2 = LoadImageCached(g_menuPath->GetKey(g_strSaveGame_8, g_strIcon2), g_pathPrefix);
-    g_api2d->v07(m_icon1, &m_iconRect);
+    g_api2d->GetSpriteRect(m_icon1, &m_iconRect);
     m_iconRect.right += 10;
     m_columns = (m_iconsRect.right - m_iconsRect.left) / m_iconRect.right;
     m_rows = (m_iconsRect.bottom - m_iconsRect.top) / m_iconRect.bottom;
@@ -113,7 +113,7 @@ int LoadGameWindow::RefreshFiles()
     for (int i = 0; i < 256; ++i)
     {
         if (i < m_count)
-            g_api2d->v08(m_saveFiles[i].surface);
+            g_api2d->ReleaseSprite(m_saveFiles[i].surface);
         m_saveFiles[i].surface = (dword)-1;
     }
 

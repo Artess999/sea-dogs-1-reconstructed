@@ -76,7 +76,7 @@ void CMainMap::OpenIsland(long islandIndex, long cell)
         int tx = col * 60 + 30;
         int ty = row * 60 + 30;
         RECT rc;
-        g_api2d->v07(m_islandMaskImage, &rc);
+        g_api2d->GetSpriteRect(m_islandMaskImage, &rc);
         int cx = tx - rc.right / 2;
         int cy = ty - rc.bottom / 2;
         OffsetRect(&rc, cx, cy);

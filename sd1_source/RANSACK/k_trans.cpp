@@ -48,7 +48,7 @@ int RansackTransfer::Activate()
 RansackTransfer::~RansackTransfer()
 {
     if (m_titleSurface >= 0)
-        g_api2d->v08((dword)m_titleSurface);
+        g_api2d->ReleaseSprite((dword)m_titleSurface);
     Ransack2D *d = m_ui2d;
     if (d)
     {
@@ -290,8 +290,8 @@ RansackFont *RansackTransfer::Render()
     rc.right = (LONG)(g_uiScaleX * 800.0f);
     rc.bottom = (LONG)(outHeight * (m_itemCount + 1));
     if (m_titleSurface >= 0)
-        g_api2d->v08((dword)m_titleSurface);
-    m_titleSurface = (int)g_api2d->v02(&rc);
+        g_api2d->ReleaseSprite((dword)m_titleSurface);
+    m_titleSurface = (int)g_api2d->CreateSprite(&rc);
     if (m_itemCount > 0)
     {
         for (int i = 0; i < m_itemCount; ++i)
@@ -323,20 +323,20 @@ int RansackTransfer::UpdateRow(int itemIndex, int)
     int outHeight = 0;
     RansackMeasureText(g_ransackFont, fontName, fontSize, 1, g_strDigits, &outWidth, &outHeight);
     RECT surfaceRect;
-    g_api2d->v07((dword)m_pixelSurface, &surfaceRect);
+    g_api2d->GetSpriteRect((dword)m_pixelSurface, &surfaceRect);
     RECT rc;
     rc.left = 0;
     rc.top = 0;
     rc.right = (LONG)outWidth;
     rc.bottom = (LONG)outHeight;
     OffsetRect(&rc, m_xShipOnBoard - outWidth, itemIndex * outHeight);
-    g_api2d->v05(0, (dword)m_titleSurface, (dword)m_pixelSurface, &rc, &surfaceRect, 0);
+    g_api2d->DrawSpriteBlend(0, (dword)m_titleSurface, (dword)m_pixelSurface, &rc, &surfaceRect, 0);
     rc.left = 0;
     rc.top = 0;
     rc.right = (LONG)outWidth;
     rc.bottom = (LONG)outHeight;
     OffsetRect(&rc, m_xShopStore - outWidth, itemIndex * outHeight);
-    g_api2d->v05(0, (dword)m_titleSurface, (dword)m_pixelSurface, &rc, &surfaceRect, 0);
+    g_api2d->DrawSpriteBlend(0, (dword)m_titleSurface, (dword)m_pixelSurface, &rc, &surfaceRect, 0);
     int textSize = fontSize + 2;
     RansackDrawText(g_ransackFont, fontName, textSize, m_titleSurface, m_xShipOnBoard, itemIndex * outHeight, 2, 1,
                     m_editShipTovars->m_color, g_strFormatInt_75, TransferShipOverlay(g_ownShip)->m_goods[itemIndex]);
@@ -351,7 +351,7 @@ int RansackTransfer::RenderList()
     RansackBlitScaled((int)m_screenSurface, (int)m_backgroundSurface, &m_editShipTovars->m_rect, 0, 0, 0);
     RansackBlitScaled((int)m_screenSurface, (int)m_backgroundSurface, &m_editShopTovars->m_rect, 0, 0, 0);
     RECT titleRect;
-    g_api2d->v07((dword)m_titleSurface, &titleRect);
+    g_api2d->GetSpriteRect((dword)m_titleSurface, &titleRect);
     RansackTextPanel *panel = m_editShipTovars;
     int fontSize = panel->m_fontSize;
     char *fontName = panel->m_fontName;

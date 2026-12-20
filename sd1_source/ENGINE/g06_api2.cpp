@@ -46,19 +46,20 @@ long ENGINE_2D_API::LoadSprite(const char *name)
     return -1;
 }
 
-void ENGINE_2D_API::DrawImage(dword, dword spriteIndex, dword leftFrac, dword topFrac, dword rightFrac, float flags)
+void ENGINE_2D_API::DrawSpriteProjected(dword layer, dword spriteIndex, dword leftFrac, dword topFrac, dword rightFrac,
+                                        float flags)
 {
     lpContext->DrawSpriteProjected((int)spriteIndex, reinterpret_cast<float &>(leftFrac),
                                    reinterpret_cast<float &>(topFrac), reinterpret_cast<float &>(rightFrac),
                                    reinterpret_cast<int &>(flags));
 }
 
-void ENGINE_2D_API::FillRect(dword, dword destId, dword srcId, dword destRect, dword srcRect, dword flags)
+void ENGINE_2D_API::DrawSpriteBlend(dword layer, dword destId, dword srcId, dword destRect, dword srcRect, dword flags)
 {
     lpContext->DrawSpriteBlend((int)destId, (int)srcId, (RECT *)destRect, (RECT *)srcRect, (int)flags);
 }
 
-void ENGINE_2D_API::DrawSprite(dword cameraSlot, dword srcId, RECT *rect, dword srcRect, dword flags)
+void ENGINE_2D_API::DrawSpriteClipped(dword cameraSlot, dword srcId, RECT *rect, dword srcRect, dword flags)
 {
     LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
     int index = layer->GetCameraIndexBySlot((int)cameraSlot);
@@ -81,37 +82,37 @@ long ENGINE_2D_API::GetSpriteRect(long id, RECT *out)
     return (long)lpContext->GetSpriteLineSize((int)id);
 }
 
-void ENGINE_2D_API::SetException(void *exception)
+void ENGINE_2D_API::ReleaseSprite(dword spriteId)
 {
-    lpContext->ReleaseSprite((int)exception);
+    lpContext->ReleaseSprite((int)spriteId);
 }
 
-void ENGINE_2D_API::UnlockSurface(dword spriteId, void *data)
+void ENGINE_2D_API::UnlockSprite(dword spriteId, void *data)
 {
     lpContext->UnlockSprite((int)spriteId, (int)data);
 }
 
-void ENGINE_2D_API::LockSurfaceRect(dword spriteId, dword color)
+void ENGINE_2D_API::FillSprite(dword spriteId, dword color)
 {
     lpContext->FillSprite((int)spriteId, (dword)color);
 }
 
-byte *ENGINE_2D_API::LockSurface(dword spriteId)
+byte *ENGINE_2D_API::LockSprite(dword spriteId)
 {
     return (byte *)lpContext->LockSprite((int)spriteId);
 }
 
-void ENGINE_2D_API::DrawLine(dword spriteId, dword hdc)
+void ENGINE_2D_API::ReleaseSpriteDC(dword spriteId, HDC hdc)
 {
-    lpContext->ReleaseSpriteDC((int)spriteId, (HDC)hdc);
+    lpContext->ReleaseSpriteDC((int)spriteId, hdc);
 }
 
-dword ENGINE_2D_API::SetClip(dword spriteId)
+HDC ENGINE_2D_API::GetSpriteDC(dword spriteId)
 {
-    return (dword)lpContext->GetSpriteDC((int)spriteId);
+    return (HDC)lpContext->GetSpriteDC((int)spriteId);
 }
 
-dword ENGINE_2D_API::GetFrame()
+dword ENGINE_2D_API::IsScreenFlipped()
 {
     return (dword)lpContext->IsScreenFlipped();
 }

@@ -20,9 +20,9 @@ int __fastcall QueryIconSurfaceRects(const char *lpAppName, const char *lpKeyNam
 
     value = g_menuPath->GetKey(lpAppName, lpKeyName);
     sscanf(value, g_strFormatInt4, &iconSetIndex, &field2, &field3, &field4);
-    g_api2d->v07(g_iconSets[iconSetIndex].surfaceA, &rectA);
-    g_api2d->v07(g_iconSets[iconSetIndex].surfaceC, &rectB);
-    return (int)g_api2d->v07(g_iconSets[iconSetIndex].surfaceB, &rectC);
+    g_api2d->GetSpriteRect(g_iconSets[iconSetIndex].surfaceA, &rectA);
+    g_api2d->GetSpriteRect(g_iconSets[iconSetIndex].surfaceC, &rectB);
+    return (int)g_api2d->GetSpriteRect(g_iconSets[iconSetIndex].surfaceB, &rectC);
 }
 
 // 0x10006000: load a five-value layout record and fill the rectangle.
@@ -189,7 +189,7 @@ int __fastcall ParseTextFormatSlot(const char *app, const char *key, int surface
         CopyToken(found, fileName, g_strQuote);
         newSurface = LoadImageCached(fileName, g_pathPrefix);
         Format->surfaces[0] = (dword)newSurface;
-        g_api2d->v07((dword)newSurface, &imageRect);
+        g_api2d->GetSpriteRect((dword)newSurface, &imageRect);
         hasImage = 1;
     }
 
@@ -358,7 +358,7 @@ int __fastcall CreateLayoutTextPanel(const char *app, const char *key, int surfa
 
     if (type >= 0)
     {
-        g_api2d->v07(g_typeIconSurfaces[8 * type], &iconRect);
+        g_api2d->GetSpriteRect(g_typeIconSurfaces[8 * type], &iconRect);
         FillScaledRect(surface, type, rc.left - iconRect.right, rc.top - iconRect.bottom, rc.right + iconRect.right,
                        rc.bottom + iconRect.bottom, 0);
     }
@@ -615,7 +615,7 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
                 image = LoadImageCached(Buffer, g_pathPrefix);
                 if (image >= 0)
                 {
-                    g_api2d->v07((dword)image, &imageRect);
+                    g_api2d->GetSpriteRect((dword)image, &imageRect);
                     newSurface = CreateTrackedSurface(&imageRect);
                     *surfaceSlot = (dword)newSurface;
                     DrawImageAt(newSurface, image, 0, 0, 0);
@@ -623,7 +623,7 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
                 suffix += 20;
                 ++surfaceSlot;
             } while (suffix < MenuButtonSuffixes[0] + sizeof(MenuButtonSuffixes));
-            g_api2d->v07(Format->surfaces[0], &imageRect);
+            g_api2d->GetSpriteRect(Format->surfaces[0], &imageRect);
         }
     }
 
@@ -655,7 +655,7 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
         rc.bottom = height;
         if (Format->type >= 0)
         {
-            g_api2d->v07(g_typeIconSurfaces[8 * Format->type], &iconRect);
+            g_api2d->GetSpriteRect(g_typeIconSurfaces[8 * Format->type], &iconRect);
             rc.right += (int)((double)iconRect.right * g_iconPaddingScale);
             rc.bottom += (int)((double)iconRect.bottom * g_iconPaddingScale);
         }
@@ -937,8 +937,8 @@ int __fastcall CreateLayoutEditBox(const char *app, const char *key, int surface
 
     text = g_menuPath->GetKey(app, key);
     sscanf(text, g_strFormatInt8, &selector, &coordX, &coordY, &coordBottom);
-    g_api2d->v07(g_scrollUpNormal, &rectA);
-    g_api2d->v07(g_scrollDownNormal, &rectB);
+    g_api2d->GetSpriteRect(g_scrollUpNormal, &rectA);
+    g_api2d->GetSpriteRect(g_scrollDownNormal, &rectB);
 
     if (selector == -2)
         offset = (double)g_editBoxLeftMargin;
@@ -973,15 +973,15 @@ int __fastcall CreateLayoutEditBox(const char *app, const char *key, int surface
 
     if (selector == -1)
     {
-        g_api2d->v07(g_scrollSurfaceSets[0].surface0, &surfaceRect0);
-        g_api2d->v07(g_scrollSurfaceSets[0].surface1, &surfaceRect1);
-        g_api2d->v07(g_scrollSurfaceSets[0].surface2, &surfaceRect2);
+        g_api2d->GetSpriteRect(g_scrollSurfaceSets[0].surface0, &surfaceRect0);
+        g_api2d->GetSpriteRect(g_scrollSurfaceSets[0].surface1, &surfaceRect1);
+        g_api2d->GetSpriteRect(g_scrollSurfaceSets[0].surface2, &surfaceRect2);
     }
     if (selector == -2)
     {
-        g_api2d->v07(g_scrollSurfaceSets[1].surface0, &surfaceRect2);
-        g_api2d->v07(g_scrollSurfaceSets[1].surface1, &surfaceRect1);
-        g_api2d->v07(g_scrollSurfaceSets[1].surface2, &surfaceRect0);
+        g_api2d->GetSpriteRect(g_scrollSurfaceSets[1].surface0, &surfaceRect2);
+        g_api2d->GetSpriteRect(g_scrollSurfaceSets[1].surface1, &surfaceRect1);
+        g_api2d->GetSpriteRect(g_scrollSurfaceSets[1].surface2, &surfaceRect0);
     }
     if (selector >= 0)
     {

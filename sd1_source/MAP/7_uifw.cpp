@@ -144,7 +144,7 @@ int __fastcall MapParseFormat(const char *app, const char *key, int surface, voi
         MapSplitToken(found, fileName, g_formatFileQuote);
         image = MapLoadImage(fileName, ReturnedString);
         Format->surfaces[0] = (dword)image;
-        g_api2d->v07((dword)image, &imageRect);
+        g_api2d->GetSpriteRect((dword)image, &imageRect);
         hasImage = 1;
     }
 
@@ -311,7 +311,7 @@ CEdit *__fastcall MapCreateText(const char *app, const char *key, int surface, i
 
     if (type >= 0)
     {
-        g_api2d->v07(g_typeIcons[type].surface, &imageRect);
+        g_api2d->GetSpriteRect(g_typeIcons[type].surface, &imageRect);
         MapFillRect(surface, type, rc.left - imageRect.right, rc.top - imageRect.bottom, rc.right + imageRect.right,
                     rc.bottom + imageRect.bottom, 0);
     }
@@ -402,7 +402,7 @@ int __fastcall MapCreateButton(const char *app, const char *key, int surface, in
                 image = MapLoadImage(Buffer, ReturnedString);
                 if (image >= 0)
                 {
-                    g_api2d->v07((dword)image, &imageRect);
+                    g_api2d->GetSpriteRect((dword)image, &imageRect);
                     stateSurface = MapCreateSurface(&imageRect);
                     *surfaceSlot = (dword)stateSurface;
                     MapBlitImage(stateSurface, image, 0, 0, 0);
@@ -410,7 +410,7 @@ int __fastcall MapCreateButton(const char *app, const char *key, int surface, in
                 suffix += 20;
                 ++surfaceSlot;
             } while (suffix < g_buttonSuffixes[0] + sizeof(g_buttonSuffixes));
-            g_api2d->v07(Format->surfaces[0], &imageRect);
+            g_api2d->GetSpriteRect(Format->surfaces[0], &imageRect);
         }
     }
 
@@ -442,7 +442,7 @@ int __fastcall MapCreateButton(const char *app, const char *key, int surface, in
         rc.bottom = height;
         if (Format->type >= 0)
         {
-            g_api2d->v07(g_typeIcons[Format->type].surface, &iconRect);
+            g_api2d->GetSpriteRect(g_typeIcons[Format->type].surface, &iconRect);
             rc.right += (int)((double)iconRect.right * 1.2);
             rc.bottom += (int)((double)iconRect.bottom * 1.2);
         }
@@ -600,17 +600,17 @@ CScrollBar *__fastcall MapCreateTextBox(const char *app, const char *key, int su
     box.bottom = bottom;
     edit = r2d->CreateEditBox(id, &box, 10, callback, owner);
 
-    g_api2d->v07(g_scrollUpTex[0], &rectUp);
+    g_api2d->GetSpriteRect(g_scrollUpTex[0], &rectUp);
     OffsetRect(&rectUp, layout->x1, layout->y1);
-    g_api2d->v07(g_scrollDownTex[0], &rectDown);
+    g_api2d->GetSpriteRect(g_scrollDownTex[0], &rectDown);
     OffsetRect(&rectDown, layout->x2, layout->y2);
     r2d->AttachEditBoxButtons(edit, &rectUp, &rectDown, 0, 7);
 
     if (values[0] == -1)
     {
-        g_api2d->v07(g_unk_100555A0, &unusedRect1);
-        g_api2d->v07(g_unk_100555A4, &unusedRect2);
-        g_api2d->v07(g_unk_100555A8, &unusedRect3);
+        g_api2d->GetSpriteRect(g_unk_100555A0, &unusedRect1);
+        g_api2d->GetSpriteRect(g_unk_100555A4, &unusedRect2);
+        g_api2d->GetSpriteRect(g_unk_100555A8, &unusedRect3);
     }
     if (values[0] >= 0)
     {

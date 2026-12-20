@@ -443,7 +443,7 @@ public:
     virtual ~SKIP_TIME()
     {
         if (m_handle >= 0)
-            m_world.nodeApi->v08((dword)m_handle);
+            m_world.nodeApi->ReleaseSprite((dword)m_handle);
         m_handle = -1;
         m_world.api->v33(1.0f, 0);
     }

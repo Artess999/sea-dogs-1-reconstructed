@@ -261,7 +261,7 @@ int TWN_SHIPYARD::Create()
     m_screenSurface = static_cast<dword>(TWN_CreateSurface(&m_screenRect));
     int secondSurface = TWN_CreateSurface(&m_screenRect);
     TWN_BlitRect(secondSurface, static_cast<int>(m_backgroundSurface), reinterpret_cast<RECT *>(&g_screenLeft), 0);
-    g_api2d->v08(m_backgroundSurface);
+    g_api2d->ReleaseSprite(m_backgroundSurface);
     m_backgroundSurface = static_cast<dword>(secondSurface);
 
     TWN_SyncLayoutRect(g_strShipYard_2, g_strVignette0, static_cast<int>(m_backgroundSurface));

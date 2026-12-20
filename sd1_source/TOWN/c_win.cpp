@@ -28,7 +28,7 @@ TWN_WINDOW::~TWN_WINDOW()
         operator delete(ui2d);
     }
     if ((int)m_frameImage >= 0)
-        g_api2d->v08(m_frameImage);
+        g_api2d->ReleaseSprite(m_frameImage);
 }
 
 int TWN_WINDOW::Create()

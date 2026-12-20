@@ -13,9 +13,9 @@ int __fastcall TWN_SyncLayoutRect(const char *app, const char *key, int surface)
     RECT leftRect;
     RECT rightRect;
     RECT centerRect;
-    g_api2d->v07(g_decorImages[entryId][0], &leftRect);
-    g_api2d->v07(g_decorImages[entryId][3], &rightRect);
-    return g_api2d->v07(g_decorImages[entryId][2], &centerRect);
+    g_api2d->GetSpriteRect(g_decorImages[entryId][0], &leftRect);
+    g_api2d->GetSpriteRect(g_decorImages[entryId][3], &rightRect);
+    return g_api2d->GetSpriteRect(g_decorImages[entryId][2], &centerRect);
 }
 
 void __fastcall TWN_LoadLayoutRect(const char *app, const char *key, int id, int dx, int dy, int image, RECT *out)

@@ -24,8 +24,8 @@ TWN_FONT::TWN_FONT(VAPI *api, API2D *)
         m_path = new TWN_PATH(g_strFontsIni, g_strResourceIni, g_fontLanguage);
         m_tail.fontCount = 0;
         m_scale = 1.0f;
-        m_surface = m_api2d->v02(&rc);
-        m_hdc = m_api2d->v13(m_surface);
+        m_surface = m_api2d->CreateSprite(&rc);
+        m_hdc = m_api2d->GetSpriteDC(m_surface);
         SetMapMode(m_hdc, MM_TEXT);
         unk_18 = 0x74;
         unk_1C = 0x45;
@@ -42,8 +42,8 @@ TWN_FONT::~TWN_FONT()
 {
     for (int i = 0; i < m_tail.fontCount; ++i)
         DeleteObject(m_fonts[i].font);
-    m_api2d->v12(m_surface, m_hdc);
-    m_api2d->v08(m_surface);
+    m_api2d->ReleaseSpriteDC(m_surface, m_hdc);
+    m_api2d->ReleaseSprite(m_surface);
     if (m_path)
         delete m_path;
     m_tail.fontCount = 0;
@@ -159,12 +159,12 @@ int *TWN_FONT::MeasureText(char *faceName, int size, int, const char *chars, int
 
 void TWN_FONT::BlendSurfaces(int destSurface, int sourceSurface)
 {
-    dword *src = (dword *)m_api2d->v11(sourceSurface);
-    g_srcPitch = m_api2d->v07(sourceSurface, 0);
-    WORD *dst = (WORD *)m_api2d->v11(destSurface);
-    g_dstPitch = m_api2d->v07(destSurface, 0);
+    dword *src = (dword *)m_api2d->LockSprite(sourceSurface);
+    g_srcPitch = m_api2d->GetSpriteRect(sourceSurface, 0);
+    WORD *dst = (WORD *)m_api2d->LockSprite(destSurface);
+    g_dstPitch = m_api2d->GetSpriteRect(destSurface, 0);
     g_blendFillColor = 0;
-    if (m_api2d->v14())
+    if (m_api2d->IsScreenFlipped())
     {
         g_blendShift[0] = 11;
         g_blendGreenMask = 0x3F003F;
@@ -186,7 +186,7 @@ void TWN_FONT::BlendSurfaces(int destSurface, int sourceSurface)
     }
 
     RECT info;
-    m_api2d->v07(destSurface, &info);
+    m_api2d->GetSpriteRect(destSurface, &info);
     g_blendWidth = info.right;
     g_blendHeight = info.bottom;
     g_blendRow = 0;
@@ -234,8 +234,8 @@ void TWN_FONT::BlendSurfaces(int destSurface, int sourceSurface)
         srcRow += g_srcPitch * 2;
     } while (g_blendHeight > g_blendRow);
 
-    m_api2d->v09(destSurface, dst);
-    m_api2d->v09(sourceSurface, src);
+    m_api2d->UnlockSprite(destSurface, dst);
+    m_api2d->UnlockSprite(sourceSurface, src);
 }
 
 void TWN_FONT::ClipBlit(int surface, RECT *srcRect, RECT *dstRect)
@@ -243,7 +243,7 @@ void TWN_FONT::ClipBlit(int surface, RECT *srcRect, RECT *dstRect)
     if (surface < 0)
         return;
     RECT bounds;
-    m_api2d->v07(surface, &bounds);
+    m_api2d->GetSpriteRect(surface, &bounds);
     int dstBottom = dstRect->bottom;
     int dstLeft = dstRect->left;
     int dstWidth = dstRect->right - dstRect->left;
@@ -332,7 +332,7 @@ long __cdecl TWN_DrawText(TWN_FONT *font, char *face, int size, int surface, int
         measuredRect.bottom = hgt;
         if (w > 0 && hgt > 0)
         {
-            renderSurface = (int)font->m_api2d->v02(&measuredRect);
+            renderSurface = (int)font->m_api2d->CreateSprite(&measuredRect);
             textRect = measuredRect;
             result = 2 * (measuredRect.right - measuredRect.left);
             renderRect.left = 0;
@@ -343,7 +343,7 @@ long __cdecl TWN_DrawText(TWN_FONT *font, char *face, int size, int surface, int
             {
                 if (renderRect.bottom != 0)
                 {
-                    scratchSurface = (int)font->m_api2d->v02(&renderRect);
+                    scratchSurface = (int)font->m_api2d->CreateSprite(&renderRect);
                     centerHorizontally = flags & 1;
                     if (centerHorizontally != 0)
                     {
@@ -372,17 +372,17 @@ long __cdecl TWN_DrawText(TWN_FONT *font, char *face, int size, int surface, int
                         OffsetRect(&textRect, x, 0);
                     if (!h)
                         OffsetRect(&textRect, 0, y);
-                    font->m_api2d->v05(0, scratchSurface, surface, &renderRect, &textRect, 0);
-                    hdc = font->m_api2d->v13(scratchSurface);
+                    font->m_api2d->DrawSpriteBlend(0, scratchSurface, surface, &renderRect, &textRect, 0);
+                    hdc = font->m_api2d->GetSpriteDC(scratchSurface);
                     SetBkMode(hdc, 1);
                     SetTextColor(hdc, color);
                     oldFont = SelectObject(hdc, font->m_fonts[fontId].font);
                     DrawTextA(hdc, chText, strlen(chText), &renderRect, ((flags2 & 1) == 0) | 4);
                     SelectObject(hdc, oldFont);
-                    font->m_api2d->v12(scratchSurface, hdc);
+                    font->m_api2d->ReleaseSpriteDC(scratchSurface, hdc);
                     compositeSurface = renderSurface;
                     font->BlendSurfaces(renderSurface, scratchSurface);
-                    font->m_api2d->v07(compositeSurface, &surfaceRect);
+                    font->m_api2d->GetSpriteRect(compositeSurface, &surfaceRect);
                     drawY = y;
                     drawX = x;
                     if (centerHorizontally)
@@ -395,14 +395,14 @@ long __cdecl TWN_DrawText(TWN_FONT *font, char *face, int size, int surface, int
                         drawY -= measuredRect.bottom;
                     if (compositeSurface >= 0)
                     {
-                        font->m_api2d->v07(compositeSurface, &sourceRect);
+                        font->m_api2d->GetSpriteRect(compositeSurface, &sourceRect);
                         destRect = sourceRect;
                         OffsetRect(&destRect, drawX, drawY);
                         font->ClipBlit(surface, &sourceRect, &destRect);
-                        font->m_api2d->v05(0, surface, compositeSurface, &destRect, &sourceRect, 1);
+                        font->m_api2d->DrawSpriteBlend(0, surface, compositeSurface, &destRect, &sourceRect, 1);
                     }
-                    font->m_api2d->v08(compositeSurface);
-                    return (long)font->m_api2d->v08(scratchSurface);
+                    font->m_api2d->ReleaseSprite(compositeSurface);
+                    return (long)font->m_api2d->ReleaseSprite(scratchSurface);
                 }
             }
         }

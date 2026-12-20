@@ -64,8 +64,8 @@ INTRO_FONT::INTRO_FONT(VAPI *api, API2D *)
         m_path = new INTRO_PATH(g_strFontsIni, g_strResourceIni, g_emptyLang);
         m_fontCount = 0;
         m_scale = 1.0f;
-        m_surface = m_api2d->v02(&r);
-        m_hdc = m_api2d->v13(m_surface);
+        m_surface = m_api2d->CreateSprite(&r);
+        m_hdc = m_api2d->GetSpriteDC(m_surface);
         SetMapMode(m_hdc, 1);
         unk_18 = 0x74;
         unk_1C = 0x45;
@@ -86,8 +86,8 @@ INTRO_FONT::~INTRO_FONT()
         for (i = 0; i < m_fontCount; ++i)
             DeleteObject(m_fonts[i].font);
     }
-    m_api2d->v12(m_surface, m_hdc);
-    m_api2d->v08(m_surface);
+    m_api2d->ReleaseSpriteDC(m_surface, m_hdc);
+    m_api2d->ReleaseSprite(m_surface);
     if (m_path)
     {
         delete m_path;
@@ -206,12 +206,12 @@ void INTRO_FONT::MeasureFont(int fontId, const char *str, int *outWidth, int *ou
 
 void INTRO_FONT::BlendSurfaces(int destSurface, int srcSurface)
 {
-    dword *srcPixels = (dword *)m_api2d->v11(srcSurface);
-    g_blendSrcPitch = m_api2d->v07(srcSurface, 0);
-    WORD *dstPixels = (WORD *)m_api2d->v11(destSurface);
-    g_blendDstPitch = m_api2d->v07(destSurface, 0);
+    dword *srcPixels = (dword *)m_api2d->LockSprite(srcSurface);
+    g_blendSrcPitch = m_api2d->GetSpriteRect(srcSurface, 0);
+    WORD *dstPixels = (WORD *)m_api2d->LockSprite(destSurface);
+    g_blendDstPitch = m_api2d->GetSpriteRect(destSurface, 0);
     g_blendTransparentColor = 0;
-    if (m_api2d->v14())
+    if (m_api2d->IsScreenFlipped())
     {
         g_blendBlueShift = 11;
         g_blendGreenMask = 0x3F003F;
@@ -231,7 +231,7 @@ void INTRO_FONT::BlendSurfaces(int destSurface, int srcSurface)
     }
 
     RECT dstBounds;
-    m_api2d->v07(destSurface, &dstBounds);
+    m_api2d->GetSpriteRect(destSurface, &dstBounds);
     g_blendWidth = dstBounds.right;
     g_blendHeight = dstBounds.bottom;
     g_blendRow = 0;
@@ -280,8 +280,8 @@ void INTRO_FONT::BlendSurfaces(int destSurface, int srcSurface)
         src += srcPitch * 2;
     } while (g_blendHeight > (unsigned int)g_blendRow);
 
-    m_api2d->v09(destSurface, dstPixels);
-    m_api2d->v09(srcSurface, srcPixels);
+    m_api2d->UnlockSprite(destSurface, dstPixels);
+    m_api2d->UnlockSprite(srcSurface, srcPixels);
 }
 
 void INTRO_FONT::ClipBlit(dword surface, RECT *srcRect, RECT *destRect)
@@ -289,7 +289,7 @@ void INTRO_FONT::ClipBlit(dword surface, RECT *srcRect, RECT *destRect)
     if ((int)surface < 0)
         return;
     RECT bounds;
-    m_api2d->v07(surface, &bounds);
+    m_api2d->GetSpriteRect(surface, &bounds);
     int destBottom = destRect->bottom;
     int destLeft = destRect->left;
     int destWidth = destRect->right - destRect->left;

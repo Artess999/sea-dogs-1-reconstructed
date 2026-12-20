@@ -140,7 +140,7 @@ int __fastcall RansackParseFormat(const char *app, const char *key, int surface,
         RansackSplitToken(found, fileName, g_strQuote);
         image = RansackLoadImage(fileName, g_pathPrefix);
         formatDesc->surfaces[0] = (dword)image;
-        g_api2d->v07((dword)image, &imageRect);
+        g_api2d->GetSpriteRect((dword)image, &imageRect);
         hasImage = 1;
     }
 
@@ -312,7 +312,7 @@ int __fastcall RansackCreateText(const char *app, const char *key, int surface, 
 
     if (type >= 0)
     {
-        g_api2d->v07(g_typeImages[8 * type], &imageRect);
+        g_api2d->GetSpriteRect(g_typeImages[8 * type], &imageRect);
         RansackFillRect(surface, type, rc.left - imageRect.right, rc.top - imageRect.bottom, rc.right + imageRect.right,
                         rc.bottom + imageRect.bottom, 0);
     }
@@ -565,7 +565,7 @@ int __fastcall RansackCreateButton(const char *app, const char *key, int surface
                 image = RansackLoadImage(Buffer, g_pathPrefix);
                 if (image >= 0)
                 {
-                    g_api2d->v07((dword)image, &imageRect);
+                    g_api2d->GetSpriteRect((dword)image, &imageRect);
                     stateSurface = RansackCreateSurface(&imageRect);
                     *surfaceSlot = (dword)stateSurface;
                     RansackBlitImage(stateSurface, image, 0, 0, 0);
@@ -573,7 +573,7 @@ int __fastcall RansackCreateButton(const char *app, const char *key, int surface
                 suffix += 20;
                 ++surfaceSlot;
             } while (suffix < RansackButtonSuffixes[0] + sizeof(RansackButtonSuffixes));
-            g_api2d->v07(formatDesc->surfaces[0], &imageRect);
+            g_api2d->GetSpriteRect(formatDesc->surfaces[0], &imageRect);
         }
     }
 
@@ -605,7 +605,7 @@ int __fastcall RansackCreateButton(const char *app, const char *key, int surface
         rc.bottom = height;
         if (formatDesc->type >= 0)
         {
-            g_api2d->v07(g_typeImages[8 * formatDesc->type], &iconRect);
+            g_api2d->GetSpriteRect(g_typeImages[8 * formatDesc->type], &iconRect);
             rc.right += (int)((double)iconRect.right * 1.2);
             rc.bottom += (int)((double)iconRect.bottom * 1.2);
         }
@@ -883,8 +883,8 @@ int __fastcall RansackCreateTextBox(const char *app, const char *key, void *surf
     layout = reinterpret_cast<UI_EDITBOX_LAYOUT *>(desc);
     text = g_ransackPath->GetKey(app, key);
     sscanf(text, g_strFormatInt4_2, &selector, &xCoord, &yCoord, &bottomCoord);
-    g_api2d->v07(g_scrollUpNormal, &rectA);
-    g_api2d->v07(g_scrollDownNormal, &rectB);
+    g_api2d->GetSpriteRect(g_scrollUpNormal, &rectA);
+    g_api2d->GetSpriteRect(g_scrollDownNormal, &rectB);
 
     if (selector == -2)
         offset = -0.6f;
@@ -919,15 +919,15 @@ int __fastcall RansackCreateTextBox(const char *app, const char *key, void *surf
 
     if (selector == -1)
     {
-        g_api2d->v07(g_decorImageUp, &decorRectA);
-        g_api2d->v07(g_decorImageDown, &decorRectB);
-        g_api2d->v07(g_decorImageVLine, &decorRectC);
+        g_api2d->GetSpriteRect(g_decorImageUp, &decorRectA);
+        g_api2d->GetSpriteRect(g_decorImageDown, &decorRectB);
+        g_api2d->GetSpriteRect(g_decorImageVLine, &decorRectC);
     }
     if (selector == -2)
     {
-        g_api2d->v07(g_decorImageUp2, &decorRectC);
-        g_api2d->v07(g_decorImageDown2, &decorRectB);
-        g_api2d->v07(g_decorImageVLine2, &decorRectA);
+        g_api2d->GetSpriteRect(g_decorImageUp2, &decorRectC);
+        g_api2d->GetSpriteRect(g_decorImageDown2, &decorRectB);
+        g_api2d->GetSpriteRect(g_decorImageVLine2, &decorRectA);
     }
     if (selector >= 0)
     {

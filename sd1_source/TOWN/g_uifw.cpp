@@ -136,7 +136,7 @@ int __fastcall TWN_ParseFormat(const char *app, const char *key, int surface, vo
         TWN_SplitToken(found, fileName, g_textFileQuote);
         image = TWN_LoadImage(fileName, g_pathPrefix);
         formatDesc->surfaces[0] = (dword)image;
-        g_api2d->v07((dword)image, &imageRect);
+        g_api2d->GetSpriteRect((dword)image, &imageRect);
         hasImage = 1;
     }
 
@@ -308,7 +308,7 @@ int __fastcall TWN_CreateText(const char *app, const char *key, int surface, int
 
     if (type >= 0)
     {
-        g_api2d->v07(g_frameImages[type][4], &imageRect);
+        g_api2d->GetSpriteRect(g_frameImages[type][4], &imageRect);
         TWN_FillRect(surface, type, rc.left - imageRect.right, rc.top - imageRect.bottom, rc.right + imageRect.right,
                      rc.bottom + imageRect.bottom, 0);
     }
@@ -560,7 +560,7 @@ int __fastcall TWN_CreateButton(const char *app, const char *key, int surface, i
                 image = TWN_LoadImage(Buffer, g_pathPrefix);
                 if (image >= 0)
                 {
-                    g_api2d->v07((dword)image, &imageRect);
+                    g_api2d->GetSpriteRect((dword)image, &imageRect);
                     stateSurface = TWN_CreateSurface(&imageRect);
                     *surfaceSlot = (dword)stateSurface;
                     TWN_BlitImage(stateSurface, image, 0, 0, 0);
@@ -568,7 +568,7 @@ int __fastcall TWN_CreateButton(const char *app, const char *key, int surface, i
                 suffix += 20;
                 ++surfaceSlot;
             } while (suffix < g_strButtonImageSuffixes[0] + sizeof(g_strButtonImageSuffixes));
-            g_api2d->v07(formatDesc->surfaces[0], &imageRect);
+            g_api2d->GetSpriteRect(formatDesc->surfaces[0], &imageRect);
         }
     }
 
@@ -600,7 +600,7 @@ int __fastcall TWN_CreateButton(const char *app, const char *key, int surface, i
         rc.bottom = height;
         if (formatDesc->type >= 0)
         {
-            g_api2d->v07(g_frameImages[formatDesc->type][4], &iconRect);
+            g_api2d->GetSpriteRect(g_frameImages[formatDesc->type][4], &iconRect);
             rc.right += (int)((double)iconRect.right * 1.2);
             rc.bottom += (int)((double)iconRect.bottom * 1.2);
         }
@@ -876,8 +876,8 @@ int __fastcall TWN_CreateTextBox(const char *app, const char *key, void *surface
     layout = reinterpret_cast<UI_EDITBOX_LAYOUT *>(desc);
     text = g_townPath->GetKey(app, key);
     sscanf(text, g_strFormatInt8, &selector, &xCoord, &yCoord, &bottomCoord);
-    g_api2d->v07(g_scrollUpNormal, &rectA);
-    g_api2d->v07(g_scrollDownNormal, &rectB);
+    g_api2d->GetSpriteRect(g_scrollUpNormal, &rectA);
+    g_api2d->GetSpriteRect(g_scrollDownNormal, &rectB);
 
     float offset;
     if (selector == -2)
@@ -913,15 +913,15 @@ int __fastcall TWN_CreateTextBox(const char *app, const char *key, void *surface
 
     if (selector == -1)
     {
-        g_api2d->v07(g_decorImages[1][4], &r36);
-        g_api2d->v07(g_decorImages[1][5], &r37);
-        g_api2d->v07(g_decorImages[1][6], &r38);
+        g_api2d->GetSpriteRect(g_decorImages[1][4], &r36);
+        g_api2d->GetSpriteRect(g_decorImages[1][5], &r37);
+        g_api2d->GetSpriteRect(g_decorImages[1][6], &r38);
     }
     if (selector == -2)
     {
-        g_api2d->v07(g_decorImages[2][4], &r38);
-        g_api2d->v07(g_decorImages[2][5], &r37);
-        g_api2d->v07(g_decorImages[2][6], &r36);
+        g_api2d->GetSpriteRect(g_decorImages[2][4], &r38);
+        g_api2d->GetSpriteRect(g_decorImages[2][5], &r37);
+        g_api2d->GetSpriteRect(g_decorImages[2][6], &r36);
     }
     if (selector >= 0)
     {

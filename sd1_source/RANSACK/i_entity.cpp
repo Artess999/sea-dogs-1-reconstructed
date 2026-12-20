@@ -304,7 +304,7 @@ dword RansackEntity::f4(dword delta, dword viewIndex)
     if (g_api->v73(viewIndex))
         return 0;
     g_uiManager.UiUpdate();
-    g_api2d->v05(0, (dword)-2, g_mainSurface, (RECT *)&g_screenLeft, (RECT *)&g_screenLeft, 0);
+    g_api2d->DrawSpriteBlend(0, (dword)-2, g_mainSurface, (RECT *)&g_screenLeft, (RECT *)&g_screenLeft, 0);
     return 1;
 }
 

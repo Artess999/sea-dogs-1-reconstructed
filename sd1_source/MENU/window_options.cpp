@@ -79,7 +79,7 @@ int OptionsWindow::Create()
     m_screenSurface = CreateTrackedSurface(&m_screenRect);
     int backgroundSurface = CreateTrackedSurface(&m_screenRect);
     DrawImageRect(backgroundSurface, m_backgroundSurface, &g_screenRect, 0);
-    g_api2d->v08(m_backgroundSurface);
+    g_api2d->ReleaseSprite(m_backgroundSurface);
     m_backgroundSurface = backgroundSurface;
     m_soundTest = -1;
     memcpy(&g_optionSettings, g_vapi->v31(), 0xE4);
@@ -140,7 +140,7 @@ int OptionsWindow::Create()
 
     RECT sliderSurfaceRect;
     UI_BUTTON_STATE *soundButtonState = (UI_BUTTON_STATE *)m_slots[8].m_widget;
-    g_api2d->v07(soundButtonState->surfaces[0], &sliderSurfaceRect);
+    g_api2d->GetSpriteRect(soundButtonState->surfaces[0], &sliderSurfaceRect);
     m_sliderWidth = sliderSurfaceRect.right - sliderSurfaceRect.left;
     g_menuPath->GetInt(g_strOptions_15, g_strRectPolsunLeft, (int *)&m_rectPolsunLeft);
     g_menuPath->GetInt(g_strOptions_16, g_strRectPolsunRight, (int *)&m_rectPolsunRight);

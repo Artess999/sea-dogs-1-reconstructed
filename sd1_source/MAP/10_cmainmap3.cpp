@@ -10,14 +10,14 @@
 BOOL CMainMap::ShowIslandCell(long x, long y, long flag, long sprite)
 {
     RECT rc;
-    g_api2d->v07(sprite, &rc);
+    g_api2d->GetSpriteRect(sprite, &rc);
     if (flag == 0 && m_cells[x][y] != 0)
         return 0;
     m_cells[x][y] = 1;
     int startX = x - rc.right / 2;
     int startY = y - rc.bottom / 2;
-    dword *srcPixels = (dword *)g_api2d->v11(sprite);
-    dword *dstPixels = (dword *)g_api2d->v11(m_mapOpenImage);
+    dword *srcPixels = (dword *)g_api2d->LockSprite(sprite);
+    dword *dstPixels = (dword *)g_api2d->LockSprite(m_mapOpenImage);
     int mapWidth = m_mapCloseRect.right;
     if ((int)srcPixels < 10000)
         MessageBoxA(0, g_showIslandCellSpriteLockErrorText, g_showIslandCellSpriteErrorCaption, 0);
@@ -51,14 +51,14 @@ BOOL CMainMap::ShowIslandCell(long x, long y, long flag, long sprite)
 BOOL CMainMap::ShowCell(long x, long y, long flag, long sprite)
 {
     RECT rc;
-    g_api2d->v07(sprite, &rc);
+    g_api2d->GetSpriteRect(sprite, &rc);
     if (flag == 0 && m_cells[x][y] != 0)
         return 0;
     m_cells[x][y] = 1;
     int startX = g_mapCellWidth * (int)x - (rc.right - g_mapCellWidth) / 2;
     int startY = g_mapCellHeight * (int)y - (rc.bottom - g_mapCellHeight) / 2;
-    dword *srcPixels = (dword *)g_api2d->v11(sprite);
-    dword *dstPixels = (dword *)g_api2d->v11(m_mapOpenImage);
+    dword *srcPixels = (dword *)g_api2d->LockSprite(sprite);
+    dword *dstPixels = (dword *)g_api2d->LockSprite(m_mapOpenImage);
     int mapWidth = m_mapCloseRect.right;
     if ((int)srcPixels < 10000)
         MessageBoxA(0, g_showCellSpriteLockErrorText, g_showCellSpriteErrorCaption, 0);

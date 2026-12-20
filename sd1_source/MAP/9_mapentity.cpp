@@ -234,7 +234,7 @@ dword MAP::Init(void *api)
                     g_path->GetKey(g_commonSectionPath, g_pathKey, ReturnedString);
                     const char *cursorName = g_path->GetKey(g_commonSectionCursor, g_cursorKey);
                     g_cursorTex[0] = MapLoadImage(cursorName, ReturnedString);
-                    g_api2d->v07(g_cursorTex[0], &g_cursorBaseRect);
+                    g_api2d->GetSpriteRect(g_cursorTex[0], &g_cursorBaseRect);
                     g_worldData.LoadAll();
                     g_font = new MAP_FONT(g_api, g_api2d);
                     g_font->m_scale = g_uiScaleY;

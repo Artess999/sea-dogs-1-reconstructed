@@ -40,13 +40,13 @@ void CMainMap::Init()
             sprintf(buffer, g_cursorTextureFormat, base, cursorIndex);
             int tex = MapLoadImage(buffer, ReturnedString);
             g_cursorTex[cursorIndex + 1] = tex;
-            g_api2d->v07(tex, &g_cursorRects[cursorIndex]);
+            g_api2d->GetSpriteRect(tex, &g_cursorRects[cursorIndex]);
         }
         m_anchorTexture = MapLoadImage(g_anchorTextureFile, ReturnedString);
-        g_api2d->v07(m_anchorTexture, &m_anchorRect);
+        g_api2d->GetSpriteRect(m_anchorTexture, &m_anchorRect);
 
         m_mapCloseImage = MapLoadImage(g_mapCloseTextureFile, ReturnedString);
-        g_api2d->v07(m_mapCloseImage, &m_mapCloseRect);
+        g_api2d->GetSpriteRect(m_mapCloseImage, &m_mapCloseRect);
         m_mapCloseSurface = MapCreateSurface(&m_mapCloseRect);
         MapBlitImage(m_mapCloseSurface, m_mapCloseImage, 0, 0, 1);
 
@@ -68,14 +68,14 @@ void CMainMap::Init()
 
         m_maskBlackImage = MapLoadImage(g_maskBlackTextureFile, ReturnedString);
         m_islandMaskImage = MapLoadImage(g_maskBlackIslandTextureFile, ReturnedString);
-        g_api2d->v07(m_maskBlackImage, &rect);
+        g_api2d->GetSpriteRect(m_maskBlackImage, &rect);
         g_mapWidth = rect.right;
         g_mapHeight = rect.bottom;
         sscanf(g_path->GetKey(g_mainMapSectionCellSize, g_mapCellSizeKey), g_mapCellSizeFormat, &g_mapCellWidth,
                &g_mapCellHeight);
         m_nearIsland = -1;
         m_shipImage = MapLoadImage(g_shipTextureFile, ReturnedString);
-        g_api2d->v07(m_shipImage, &m_shipRect);
+        g_api2d->GetSpriteRect(m_shipImage, &m_shipRect);
         m_moving = 0;
         m_shipX = 100.0f;
         m_shipY = 145.0f;
@@ -159,7 +159,7 @@ void CMainMap::Init()
         g_whiteMessagesTexture = MapLoadImage(g_whiteMessagesTextureFile, ReturnedString);
         m_messageTexture =
             MapLoadImage(g_path->GetKey(g_mainMapSectionMessageSprite, g_messageSpriteKey), ReturnedString);
-        g_api2d->v07(m_messageTexture, &m_messageRect);
+        g_api2d->GetSpriteRect(m_messageTexture, &m_messageRect);
         m_messageRect.right = (int)((float)m_messageRect.right * (float)g_screenRect.right * g_messageWidthScale);
         m_messageRect.bottom = (int)((float)m_messageRect.bottom * (float)g_screenRect.bottom * g_messageHeightScale);
         int dx = (int)(g_uiScaleX * g_designHalfWidth - (float)m_messageRect.right * g_half);
@@ -175,8 +175,8 @@ void CMainMap::Init()
         {
             fread(&m_cells[0][0], 0x107AC0, 1, f);
             fclose(f);
-            g_api2d->v07(m_mapOpenImage, &rect);
-            dword *pixels = (dword *)g_api2d->v11(m_mapOpenImage);
+            g_api2d->GetSpriteRect(m_mapOpenImage, &rect);
+            dword *pixels = (dword *)g_api2d->LockSprite(m_mapOpenImage);
             if ((int)pixels < 10000)
                 MessageBoxA(0, g_mapOpenLockErrorText, g_mapInitErrorCaption, 0);
             imgW = rect.right;

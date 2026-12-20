@@ -27,8 +27,8 @@ MenuFont::MenuFont(VAPI *api, API2D *)
         m_path = new MenuPath(g_strFontsIni, g_strResourceIni_3, (const char *)g_fontLanguage);
         m_tail.fontCount = 0;
         m_scale = 1.0f;
-        m_surface = m_api2d->v02(&rc);
-        m_hdc = m_api2d->v13(m_surface);
+        m_surface = m_api2d->CreateSprite(&rc);
+        m_hdc = m_api2d->GetSpriteDC(m_surface);
         SetMapMode(m_hdc, MM_TEXT);
         unk_18 = 0x74;
         unk_1C = 0x45;
@@ -45,8 +45,8 @@ MenuFont::~MenuFont()
 {
     for (int i = 0; i < m_tail.fontCount; ++i)
         DeleteObject(m_fonts[i].font);
-    m_api2d->v12(m_surface, m_hdc);
-    m_api2d->v08(m_surface);
+    m_api2d->ReleaseSpriteDC(m_surface, m_hdc);
+    m_api2d->ReleaseSprite(m_surface);
     if (m_path)
         delete m_path;
     m_tail.fontCount = 0;
@@ -158,12 +158,12 @@ int *MenuFont::MeasureText(char *faceName, int size, int, const char *chars, int
 
 void MenuFont::BlendSurfaces(int destSurface, int sourceSurface)
 {
-    dword *src = reinterpret_cast<dword *>(m_api2d->v11(sourceSurface));
-    g_srcPitch = m_api2d->v07(sourceSurface, 0);
-    WORD *dst = reinterpret_cast<WORD *>(m_api2d->v11(destSurface));
-    g_dstPitch = m_api2d->v07(destSurface, 0);
+    dword *src = reinterpret_cast<dword *>(m_api2d->LockSprite(sourceSurface));
+    g_srcPitch = m_api2d->GetSpriteRect(sourceSurface, 0);
+    WORD *dst = reinterpret_cast<WORD *>(m_api2d->LockSprite(destSurface));
+    g_dstPitch = m_api2d->GetSpriteRect(destSurface, 0);
     g_blendFillColor = 0;
-    if (m_api2d->v14())
+    if (m_api2d->IsScreenFlipped())
     {
         g_blendShift = 11;
         g_blendGreenMask = 0x3F003F;
@@ -185,7 +185,7 @@ void MenuFont::BlendSurfaces(int destSurface, int sourceSurface)
     }
 
     RECT info;
-    m_api2d->v07(destSurface, &info);
+    m_api2d->GetSpriteRect(destSurface, &info);
     g_blendWidth = info.right;
     g_blendHeight = info.bottom;
     g_blendRow = 0;
@@ -238,8 +238,8 @@ void MenuFont::BlendSurfaces(int destSurface, int sourceSurface)
         srcRow += srcPitch * 2;
     } while (g_blendHeight > g_blendRow);
 
-    m_api2d->v09(destSurface, dst);
-    m_api2d->v09(sourceSurface, src);
+    m_api2d->UnlockSprite(destSurface, dst);
+    m_api2d->UnlockSprite(sourceSurface, src);
 }
 
 void MenuFont::ClipBlit(int surface, RECT *sourceRect, RECT *destRect)
@@ -248,7 +248,7 @@ void MenuFont::ClipBlit(int surface, RECT *sourceRect, RECT *destRect)
         return;
 
     RECT bounds;
-    m_api2d->v07(surface, &bounds);
+    m_api2d->GetSpriteRect(surface, &bounds);
     int destBottom = destRect->bottom;
     int destLeft = destRect->left;
     int destWidth = destRect->right - destRect->left;
@@ -337,7 +337,7 @@ LONG __cdecl MenuDrawText(MenuFont *font, char *face, int size, int surface, int
         textRect.bottom = hgt;
         if (w > 0 && hgt > 0)
         {
-            workSurface = (int)font->m_api2d->v02(&textRect);
+            workSurface = (int)font->m_api2d->CreateSprite(&textRect);
             rc = textRect;
             result = 2 * (textRect.right - textRect.left);
             scaledTextRect.left = 0;
@@ -348,7 +348,7 @@ LONG __cdecl MenuDrawText(MenuFont *font, char *face, int size, int surface, int
             {
                 if (scaledTextRect.bottom != 0)
                 {
-                    drawSurface = (int)font->m_api2d->v02(&scaledTextRect);
+                    drawSurface = (int)font->m_api2d->CreateSprite(&scaledTextRect);
                     alignCenterX = flags & 1;
                     if (alignCenterX != 0)
                     {
@@ -377,17 +377,17 @@ LONG __cdecl MenuDrawText(MenuFont *font, char *face, int size, int surface, int
                         OffsetRect(&rc, x, 0);
                     if (!yPositioned)
                         OffsetRect(&rc, 0, y);
-                    font->m_api2d->v05(0, drawSurface, surface, &scaledTextRect, &rc, 0);
-                    hdc = font->m_api2d->v13(drawSurface);
+                    font->m_api2d->DrawSpriteBlend(0, drawSurface, surface, &scaledTextRect, &rc, 0);
+                    hdc = font->m_api2d->GetSpriteDC(drawSurface);
                     SetBkMode(hdc, 1);
                     SetTextColor(hdc, color);
                     oldFont = SelectObject(hdc, font->m_fonts[fontId].font);
                     DrawTextA(hdc, chText, strlen(chText), &scaledTextRect, ((flags2 & 1) == 0) | 4);
                     SelectObject(hdc, oldFont);
-                    font->m_api2d->v12(drawSurface, hdc);
+                    font->m_api2d->ReleaseSpriteDC(drawSurface, hdc);
                     compositeSurface = workSurface;
                     font->BlendSurfaces(workSurface, drawSurface);
-                    font->m_api2d->v07(compositeSurface, &surfaceRect);
+                    font->m_api2d->GetSpriteRect(compositeSurface, &surfaceRect);
                     targetY = y;
                     targetX = x;
                     if (alignCenterX)
@@ -400,14 +400,14 @@ LONG __cdecl MenuDrawText(MenuFont *font, char *face, int size, int surface, int
                         targetY -= textRect.bottom;
                     if (compositeSurface >= 0)
                     {
-                        font->m_api2d->v07(compositeSurface, &blitSourceRect);
+                        font->m_api2d->GetSpriteRect(compositeSurface, &blitSourceRect);
                         blitDestRect = blitSourceRect;
                         OffsetRect(&blitDestRect, targetX, targetY);
                         font->ClipBlit(surface, &blitSourceRect, &blitDestRect);
-                        font->m_api2d->v05(0, surface, compositeSurface, &blitDestRect, &blitSourceRect, 1);
+                        font->m_api2d->DrawSpriteBlend(0, surface, compositeSurface, &blitDestRect, &blitSourceRect, 1);
                     }
-                    font->m_api2d->v08(compositeSurface);
-                    return (LONG)font->m_api2d->v08(drawSurface);
+                    font->m_api2d->ReleaseSprite(compositeSurface);
+                    return (LONG)font->m_api2d->ReleaseSprite(drawSurface);
                 }
             }
         }

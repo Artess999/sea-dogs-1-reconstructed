@@ -43,16 +43,16 @@ void ReleaseNodes()
     for (int handleIndex = 0; handleIndex < g_handleCount; ++handleIndex)
     {
         if (g_handles[handleIndex] >= 0)
-            g_nodeApi->v08((dword)g_handles[handleIndex]);
+            g_nodeApi->ReleaseSprite((dword)g_handles[handleIndex]);
     }
     if (g_extraNodeHandle >= 0)
-        g_nodeApi->v08((dword)g_extraNodeHandle);
+        g_nodeApi->ReleaseSprite((dword)g_extraNodeHandle);
     g_handleCount = 0;
 }
 
 long __fastcall AllocateNode(void *nodeDesc)
 {
-    long handle = g_nodeApi->v02((RECT *)nodeDesc);
+    long handle = g_nodeApi->CreateSprite((RECT *)nodeDesc);
     if (handle >= 0)
     {
         g_handles[g_handleCount] = handle;

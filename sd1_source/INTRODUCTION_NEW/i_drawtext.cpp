@@ -49,7 +49,7 @@ long __cdecl IntroDrawText(INTRO_FONT *font, char *face, int size, int surface, 
         textRect.bottom = measuredHeight;
         if (measuredWidth > 0 && measuredHeight > 0)
         {
-            renderSurface = (int)font->m_api2d->v02(&textRect);
+            renderSurface = (int)font->m_api2d->CreateSprite(&textRect);
             positionRect = textRect;
             result = 2 * (textRect.right - textRect.left);
             drawRect.left = 0;
@@ -60,7 +60,7 @@ long __cdecl IntroDrawText(INTRO_FONT *font, char *face, int size, int surface, 
             {
                 if (drawRect.bottom != 0)
                 {
-                    glyphSurface = (int)font->m_api2d->v02(&drawRect);
+                    glyphSurface = (int)font->m_api2d->CreateSprite(&drawRect);
                     alignCenterX = flags & 1;
                     if (alignCenterX != 0)
                     {
@@ -89,17 +89,17 @@ long __cdecl IntroDrawText(INTRO_FONT *font, char *face, int size, int surface, 
                         OffsetRect(&positionRect, x, 0);
                     if (!yAligned)
                         OffsetRect(&positionRect, 0, y);
-                    font->m_api2d->v05(0, renderSurface, surface, &drawRect, &positionRect, 0);
-                    textDC = font->m_api2d->v13(glyphSurface);
+                    font->m_api2d->DrawSpriteBlend(0, renderSurface, surface, &drawRect, &positionRect, 0);
+                    textDC = font->m_api2d->GetSpriteDC(glyphSurface);
                     SetBkMode(textDC, 1);
                     SetTextColor(textDC, color);
                     previousFont = SelectObject(textDC, font->m_fonts[fontId].font);
                     DrawTextA(textDC, formattedText, strlen(formattedText), &drawRect, ((flags2 & 1) ^ 1) | 4);
                     SelectObject(textDC, previousFont);
-                    font->m_api2d->v12(glyphSurface, textDC);
+                    font->m_api2d->ReleaseSpriteDC(glyphSurface, textDC);
                     outputSurface = renderSurface;
                     font->BlendSurfaces(renderSurface, glyphSurface);
-                    font->m_api2d->v07(outputSurface, &surfaceRect);
+                    font->m_api2d->GetSpriteRect(outputSurface, &surfaceRect);
                     destY = y;
                     destX = x;
                     if (alignCenterX)
@@ -112,14 +112,14 @@ long __cdecl IntroDrawText(INTRO_FONT *font, char *face, int size, int surface, 
                         destY -= textRect.bottom;
                     if (outputSurface >= 0)
                     {
-                        font->m_api2d->v07(outputSurface, &srcRect);
+                        font->m_api2d->GetSpriteRect(outputSurface, &srcRect);
                         dstRect = srcRect;
                         OffsetRect(&dstRect, destX, destY);
                         font->ClipBlit(surface, &srcRect, &dstRect);
-                        font->m_api2d->v05(0, surface, outputSurface, &dstRect, &srcRect, 1);
+                        font->m_api2d->DrawSpriteBlend(0, surface, outputSurface, &dstRect, &srcRect, 1);
                     }
-                    font->m_api2d->v08(outputSurface);
-                    return (long)font->m_api2d->v08(glyphSurface);
+                    font->m_api2d->ReleaseSprite(outputSurface);
+                    return (long)font->m_api2d->ReleaseSprite(glyphSurface);
                 }
             }
         }

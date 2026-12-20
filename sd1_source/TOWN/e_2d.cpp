@@ -383,11 +383,11 @@ int TWN_BlitBackground()
     {
         int dx = (int)g_dragOffsetX;
         int yoff = (int)g_dragOffsetY;
-        g_renderer->v07(g_draggedSurface, &src);
+        g_renderer->GetSpriteRect(g_draggedSurface, &src);
         dst = src;
         OffsetRect(&dst, dx, yoff);
         TWN_ClipScreenRects(&src, &dst);
-        return (int)g_renderer->v05(0, g_currentSurface, g_draggedSurface, &dst, &src, 0);
+        return (int)g_renderer->DrawSpriteBlend(0, g_currentSurface, g_draggedSurface, &dst, &src, 0);
     }
     return (int)g_draggedSurface;
 }
@@ -437,16 +437,16 @@ void TWN_ReleaseSurfaces()
     for (int i = 0; i < (int)g_trackedSurfaceCount; ++i)
     {
         if ((int)g_trackedSurfaces[i] >= 0)
-            g_renderer->v08(g_trackedSurfaces[i]);
+            g_renderer->ReleaseSprite(g_trackedSurfaces[i]);
     }
     if ((int)g_draggedSurface >= 0)
-        g_renderer->v08(g_draggedSurface);
+        g_renderer->ReleaseSprite(g_draggedSurface);
     g_trackedSurfaceCount = 0;
 }
 
 int __fastcall TWN_CreateSurface(RECT *rc)
 {
-    int result = (int)g_renderer->v02(rc);
+    int result = (int)g_renderer->CreateSprite(rc);
     if (result >= 0)
     {
         dword index = g_trackedSurfaceCount;
@@ -465,7 +465,7 @@ int __fastcall TWN_CreateImage(const char *name, const char *prefix)
     strcat(path, name);
     if (!strlen(path))
         return -1;
-    return (int)g_renderer->v03(path);
+    return (int)g_renderer->LoadSprite(path);
 }
 
 int __fastcall TWN_LoadImage(const char *name, const char *prefix)
@@ -484,7 +484,7 @@ int __fastcall TWN_LoadImage(const char *name, const char *prefix)
             return (int)g_trackedSurfaces[i];
     }
 
-    int result = (int)g_renderer->v03(path);
+    int result = (int)g_renderer->LoadSprite(path);
     if (result < 0)
         return -1234;
     dword index = g_trackedSurfaceCount;
@@ -620,11 +620,11 @@ void __fastcall TWN_Blit(int surface, int x, int y, int flag)
     {
         RECT src;
         RECT dst;
-        g_renderer->v07(surface, &src);
+        g_renderer->GetSpriteRect(surface, &src);
         dst = src;
         OffsetRect(&dst, x, y);
         TWN_ClipScreenRects(&src, &dst);
-        g_renderer->v05(0, g_currentSurface, surface, &dst, &src, flag);
+        g_renderer->DrawSpriteBlend(0, g_currentSurface, surface, &dst, &src, flag);
     }
 }
 
@@ -634,11 +634,11 @@ void __fastcall TWN_BlitImage(int surface, int image, int x, int y, int flag)
     {
         RECT src;
         RECT dst;
-        g_renderer->v07(image, &src);
+        g_renderer->GetSpriteRect(image, &src);
         dst = src;
         OffsetRect(&dst, x, y);
         TWN_ClipScreenRects(&src, &dst);
-        g_renderer->v05(0, surface, image, &dst, &src, flag);
+        g_renderer->DrawSpriteBlend(0, surface, image, &dst, &src, flag);
     }
 }
 
@@ -647,9 +647,9 @@ void __fastcall TWN_BlitRect(int surface, int image, RECT *rect, int flag)
     if (surface >= -2 && image >= 0)
     {
         RECT src;
-        g_renderer->v07(image, &src);
+        g_renderer->GetSpriteRect(image, &src);
         TWN_ClipScreenRects(&src, rect);
-        g_renderer->v05(0, surface, image, rect, &src, flag);
+        g_renderer->DrawSpriteBlend(0, surface, image, rect, &src, flag);
     }
 }
 
@@ -658,10 +658,10 @@ void __fastcall TWN_BlitRectOffset(int surface, int image, RECT *rect, int dx, i
     if (surface >= -2 && image >= 0)
     {
         RECT src;
-        g_renderer->v07(image, &src);
+        g_renderer->GetSpriteRect(image, &src);
         OffsetRect(rect, dx, dy);
         TWN_ClipScreenRects(&src, rect);
-        g_renderer->v05(0, surface, image, rect, &src, flag);
+        g_renderer->DrawSpriteBlend(0, surface, image, rect, &src, flag);
     }
 }
 
@@ -676,7 +676,7 @@ void __fastcall TWN_BlitImageRect(int surface, int image, RECT *rect, int dx, in
         src.bottom = rect->bottom - rect->top;
         OffsetRect(&src, dx, dy);
         TWN_ClipScreenRects(rect, &src);
-        g_renderer->v05(0, surface, image, &src, rect, flag);
+        g_renderer->DrawSpriteBlend(0, surface, image, &src, rect, flag);
     }
 }
 
@@ -687,9 +687,9 @@ void __fastcall TWN_BlitScaled(int surface, int image, RECT *rect, int, int, int
         RECT src = *rect;
         RECT dst = *rect;
         RECT bounds;
-        g_renderer->v07(surface, &bounds);
+        g_renderer->GetSpriteRect(surface, &bounds);
         TWN_ClipRects(&src, &dst, &bounds);
-        g_renderer->v05(0, surface, image, &dst, &src, flag);
+        g_renderer->DrawSpriteBlend(0, surface, image, &dst, &src, flag);
     }
 }
 
@@ -698,7 +698,7 @@ void __fastcall TWN_BlitRects(int surface, int image, RECT *dst, RECT *src, int 
     if (surface >= -2 && image >= 0)
     {
         TWN_ClipScreenRects(src, dst);
-        g_renderer->v05(0, surface, image, dst, src, flag);
+        g_renderer->DrawSpriteBlend(0, surface, image, dst, src, flag);
     }
 }
 

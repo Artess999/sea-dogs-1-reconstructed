@@ -72,7 +72,7 @@ int MainMenuWindow::Create()
     m_screenSurface = CreateTrackedSurface(&m_screenRect);
     int backgroundSurface = CreateTrackedSurface(&m_screenRect);
     DrawImageRect(backgroundSurface, m_backgroundSurface, &g_screenRect, 0);
-    g_api2d->v08(m_backgroundSurface);
+    g_api2d->ReleaseSprite(m_backgroundSurface);
     m_backgroundSurface = backgroundSurface;
 
     char Buffer[256];

@@ -35,7 +35,7 @@ MessageBoxWindow::~MessageBoxWindow()
         operator delete(d);
     }
     if ((int)m_backgroundImage >= 0)
-        g_api2d->v08(m_backgroundImage);
+        g_api2d->ReleaseSprite(m_backgroundImage);
 }
 
 // ref 0x10008220 (slot 0)

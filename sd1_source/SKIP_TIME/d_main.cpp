@@ -470,9 +470,10 @@ dword SKIP_TIME::Realize(dword)
         m_world.fadeState = 0;
         m_world.api->v31();
 
-        long nodeHandle = m_world.nodeApi->v02((RECT *)&m_world.nodeDesc);
+        long nodeHandle = m_world.nodeApi->CreateSprite((RECT *)&m_world.nodeDesc);
         m_handle = nodeHandle;
-        m_world.nodeApi->v05(0, nodeHandle, (dword)-1, (RECT *)&m_world.nodeDesc, (RECT *)&m_world.nodeDesc, 0);
+        m_world.nodeApi->DrawSpriteBlend(0, nodeHandle, (dword)-1, (RECT *)&m_world.nodeDesc, (RECT *)&m_world.nodeDesc,
+                                         0);
 
         m_world.api->v46(34, 0, 3, 0);
         m_world.api->v77(2, 0);
@@ -527,7 +528,7 @@ dword SKIP_TIME::f4(dword, dword eventId)
         return 1;
     }
 
-    m_world.nodeApi->v05(0, (dword)-2, m_handle, (RECT *)&m_world.nodeDesc, (RECT *)&m_world.nodeDesc, 0);
+    m_world.nodeApi->DrawSpriteBlend(0, (dword)-2, m_handle, (RECT *)&m_world.nodeDesc, (RECT *)&m_world.nodeDesc, 0);
     return 1;
 }
 

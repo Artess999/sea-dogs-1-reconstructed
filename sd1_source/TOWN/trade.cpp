@@ -32,7 +32,7 @@ TWN_TRADE::~TWN_TRADE()
         operator delete(ui2d);
     }
     if (m_goodsSurface >= 0)
-        g_api2d->v08(static_cast<dword>(m_goodsSurface));
+        g_api2d->ReleaseSprite(static_cast<dword>(m_goodsSurface));
 }
 
 // 0x1000A7C0
@@ -55,7 +55,7 @@ int TWN_TRADE::Create()
     m_screenSurface = static_cast<dword>(TWN_CreateSurface(&m_screenRect));
     int newSurface = TWN_CreateSurface(&m_screenRect);
     TWN_BlitRect(newSurface, static_cast<int>(m_backgroundSurface), reinterpret_cast<RECT *>(&g_screenLeft), 0);
-    g_api2d->v08(m_backgroundSurface);
+    g_api2d->ReleaseSprite(m_backgroundSurface);
     m_backgroundSurface = static_cast<dword>(newSurface);
 
     TWN_SyncLayoutRect(g_strCommon_10, g_strVignetteDesc_2, static_cast<int>(m_backgroundSurface));
@@ -539,8 +539,8 @@ void TWN_TRADE::BuildGoodsOverlay()
     rect.bottom = height * (m_goodsCount + 1);
 
     if (m_goodsSurface >= 0)
-        g_api2d->v08(static_cast<dword>(m_goodsSurface));
-    m_goodsSurface = static_cast<int>(g_api2d->v02(&rect));
+        g_api2d->ReleaseSprite(static_cast<dword>(m_goodsSurface));
+    m_goodsSurface = static_cast<int>(g_api2d->CreateSprite(&rect));
 
     fontSize += 2;
     for (int i = 0; i < m_goodsCount; ++i)
@@ -577,7 +577,7 @@ void TWN_TRADE::DrawRowAdjust(int row, int delta)
     g_townFont->MeasureText(faceName, fontSize, 1, g_strDigits, &width, &height);
 
     RECT sourceRect;
-    g_api2d->v07(static_cast<dword>(m_pixelSurface), &sourceRect);
+    g_api2d->GetSpriteRect(static_cast<dword>(m_pixelSurface), &sourceRect);
 
     RECT rc;
     rc.left = 0;
@@ -585,13 +585,15 @@ void TWN_TRADE::DrawRowAdjust(int row, int delta)
     rc.right = width;
     rc.bottom = height;
     OffsetRect(&rc, m_pShipOnBoard - width, height * row);
-    g_api2d->v05(0, static_cast<dword>(m_goodsSurface), static_cast<dword>(m_pixelSurface), &rc, &sourceRect, 0);
+    g_api2d->DrawSpriteBlend(0, static_cast<dword>(m_goodsSurface), static_cast<dword>(m_pixelSurface), &rc,
+                             &sourceRect, 0);
     rc.left = 0;
     rc.top = 0;
     rc.right = width;
     rc.bottom = height;
     OffsetRect(&rc, m_pShopStore - width, height * row);
-    g_api2d->v05(0, static_cast<dword>(m_goodsSurface), static_cast<dword>(m_pixelSurface), &rc, &sourceRect, 0);
+    g_api2d->DrawSpriteBlend(0, static_cast<dword>(m_goodsSurface), static_cast<dword>(m_pixelSurface), &rc,
+                             &sourceRect, 0);
 
     fontSize += 2;
     TWN_DrawText(g_townFont, faceName, fontSize, m_goodsSurface, m_pShipOnBoard, height * row, 2, 1,
@@ -638,7 +640,7 @@ void TWN_TRADE::DrawGoodsRows()
     char *faceName = shipPanel->m_fontName;
     int lineHeight = shipPanel->m_lineHeight;
     RECT imageRect;
-    g_api2d->v07(static_cast<dword>(m_goodsSurface), &imageRect);
+    g_api2d->GetSpriteRect(static_cast<dword>(m_goodsSurface), &imageRect);
 
     int scrollPos = m_scrollEdit->m_scrollPos;
     int endRow = scrollPos + shipPanel->m_visibleLines;

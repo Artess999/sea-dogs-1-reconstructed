@@ -47,7 +47,7 @@ dword CLogBook::Init()
         m_surface8 = CreateSurface(&m_screenRect);
         dword copySurface = CreateSurface(&m_screenRect);
         BlitImageRect((int)copySurface, m_surface4, &g_screenRect, 0);
-        g_api2d->v08(m_surface4);
+        g_api2d->ReleaseSprite(m_surface4);
         m_surface4 = (int)copySurface;
 
         STATUS_CreateButton(g_strSStuff, g_strLbChest, m_surface4, 4, 0, 0x0F, (int)CLogBook::ButtonCallback, this,

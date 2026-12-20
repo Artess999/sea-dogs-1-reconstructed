@@ -10,7 +10,7 @@ int __fastcall FillScaledRect(int surface, int type, int x1, int y1, int x2, int
     RECT rc;
     int result;
 
-    result = (int)g_api2d->v07((dword)surface, &rc);
+    result = (int)g_api2d->GetSpriteRect((dword)surface, &rc);
     if (out)
     {
         out->left = FloatToInt(x1);

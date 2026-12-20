@@ -66,7 +66,7 @@ dword CSGoods::Init()
         m_surface8 = CreateSurface(&m_screenRect);
         dword backSurface = CreateSurface(&m_screenRect);
         BlitImageRect(backSurface, m_surface4, &g_screenRect, 0);
-        g_api2d->v08(m_surface4);
+        g_api2d->ReleaseSprite(m_surface4);
         m_surface4 = backSurface;
 
         STATUS_CreateButton(g_strSGoods_0, g_strLbOk, m_surface4, 6, 0, 15, (int)&CSGoods::ButtonCallback, this,
@@ -340,7 +340,7 @@ void CSGoods::DrawTovars()
         BlitRect(m_surface8, m_surface4, &m_editShipTovars->m_rect, 0, 0, 0);
 
         RECT sampleRect;
-        g_api2d->v07(unk_F7A0, &sampleRect);
+        g_api2d->GetSpriteRect(unk_F7A0, &sampleRect);
 
         int halfWidth;
         int lineHeight;
@@ -687,7 +687,7 @@ void __fastcall CSGoods::Scroll_Tovar(CCustomControl *scroll, char *userData)
         if (scroll->m_drawMode == 0)
         {
             RECT rc;
-            g_api2d->v07(g_scrollThumbMiddleImage, &rc);
+            g_api2d->GetSpriteRect(g_scrollThumbMiddleImage, &rc);
             BlitRect(self->m_surface8, self->m_surface4, &scroll->m_rect, 0, 0, 0);
 
             int thumbSize = scroll->m_thumbSize;

@@ -240,7 +240,7 @@ dword MenuEntity::f4(dword delta, dword viewIndex)
         return 0;
 
     g_uiManager.Update();
-    g_api2d->v05(0, (dword)-2, g_primarySurface, &g_screenRect, &g_screenRect, 0);
+    g_api2d->DrawSpriteBlend(0, (dword)-2, g_primarySurface, &g_screenRect, &g_screenRect, 0);
     return 1;
 }
 

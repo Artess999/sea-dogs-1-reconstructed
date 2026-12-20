@@ -377,7 +377,7 @@ dword STATUS::f4(dword delta, dword viewport)
         if (g_api->v73(viewport))
             return 0;
         g_ui.Realize();
-        g_api2d->v05(0, 0xFFFFFFFE, (dword)g_mainSurface, &g_screenRect, &g_screenRect, 0);
+        g_api2d->DrawSpriteBlend(0, 0xFFFFFFFE, (dword)g_mainSurface, &g_screenRect, &g_screenRect, 0);
         return 1;
     }
     catch (int errorCode)

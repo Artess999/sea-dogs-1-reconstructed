@@ -41,7 +41,7 @@ RansackWindow::~RansackWindow()
         operator delete(d);
     }
     if ((int)m_frameImage >= 0)
-        g_api2d->v08(m_frameImage);
+        g_api2d->ReleaseSprite(m_frameImage);
 }
 
 // 0x100016D0 (slot 0)

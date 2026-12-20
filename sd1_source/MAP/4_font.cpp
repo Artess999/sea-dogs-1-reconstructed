@@ -32,8 +32,8 @@ MAP_FONT::MAP_FONT(VAPI *api, API2D *)
         m_path = new MAP_PATH(g_fontsIniFilename, g_iniResourceDir, g_fontLang);
         m_tail.fontCount = 0;
         m_scale = 1.0f;
-        m_surface = m_api2d->v02(&rc);
-        m_hdc = m_api2d->v13(m_surface);
+        m_surface = m_api2d->CreateSprite(&rc);
+        m_hdc = m_api2d->GetSpriteDC(m_surface);
         SetMapMode(m_hdc, MM_TEXT);
         unk_18 = 0x74;
         unk_1C = 0x45;
@@ -50,8 +50,8 @@ MAP_FONT::~MAP_FONT()
 {
     for (int i = 0; i < m_tail.fontCount; ++i)
         DeleteObject(m_fonts[i].font);
-    m_api2d->v12(m_surface, m_hdc);
-    m_api2d->v08(m_surface);
+    m_api2d->ReleaseSpriteDC(m_surface, m_hdc);
+    m_api2d->ReleaseSprite(m_surface);
     if (m_path)
         delete m_path;
     m_tail.fontCount = 0;
@@ -167,12 +167,12 @@ int *MAP_FONT::MeasureText(char *faceName, int size, int flags, const char *char
 
 void MAP_FONT::BlendSurfaces(int destSurface, int srcSurface)
 {
-    dword *src = (dword *)m_api2d->v11(srcSurface);
-    g_blendSrcPitch = m_api2d->v07(srcSurface, 0);
-    WORD *dst = (WORD *)m_api2d->v11(destSurface);
-    g_blendDstPitch = m_api2d->v07(destSurface, 0);
+    dword *src = (dword *)m_api2d->LockSprite(srcSurface);
+    g_blendSrcPitch = m_api2d->GetSpriteRect(srcSurface, 0);
+    WORD *dst = (WORD *)m_api2d->LockSprite(destSurface);
+    g_blendDstPitch = m_api2d->GetSpriteRect(destSurface, 0);
     g_blendAverage = 0;
-    if (m_api2d->v14())
+    if (m_api2d->IsScreenFlipped())
     {
         g_blendShift = 11;
         g_blendMask = 0x3F003F;
@@ -194,7 +194,7 @@ void MAP_FONT::BlendSurfaces(int destSurface, int srcSurface)
     }
 
     RECT info;
-    m_api2d->v07(destSurface, &info);
+    m_api2d->GetSpriteRect(destSurface, &info);
     g_blendWidth = info.right;
     g_blendHeight = info.bottom;
     g_blendRow = 0;
@@ -247,8 +247,8 @@ void MAP_FONT::BlendSurfaces(int destSurface, int srcSurface)
         srcRow += srcPitch * 2;
     } while (g_blendHeight > g_blendRow);
 
-    m_api2d->v09(destSurface, dst);
-    m_api2d->v09(srcSurface, src);
+    m_api2d->UnlockSprite(destSurface, dst);
+    m_api2d->UnlockSprite(srcSurface, src);
 }
 
 void MAP_FONT::ClipBlit(int surface, RECT *sourceRect, RECT *destRect)
@@ -256,7 +256,7 @@ void MAP_FONT::ClipBlit(int surface, RECT *sourceRect, RECT *destRect)
     if (surface < 0)
         return;
     RECT bounds;
-    m_api2d->v07(surface, &bounds);
+    m_api2d->GetSpriteRect(surface, &bounds);
     int destBottom = destRect->bottom;
     int destLeft = destRect->left;
     int destWidth = destRect->right - destRect->left;
@@ -345,7 +345,7 @@ long __cdecl MapDrawText(MAP_FONT *font, char *face, int size, int surface, int 
         textRect.bottom = hgt;
         if (width > 0 && hgt > 0)
         {
-            textSurface = (int)font->m_api2d->v02(&textRect);
+            textSurface = (int)font->m_api2d->CreateSprite(&textRect);
             placedRect = textRect;
             result = 2 * (textRect.right - textRect.left);
             scaledRect.left = 0;
@@ -356,7 +356,7 @@ long __cdecl MapDrawText(MAP_FONT *font, char *face, int size, int surface, int 
             {
                 if (scaledRect.bottom != 0)
                 {
-                    drawSurface = (int)font->m_api2d->v02(&scaledRect);
+                    drawSurface = (int)font->m_api2d->CreateSprite(&scaledRect);
                     alignCenterX = flags & 1;
                     if (alignCenterX != 0)
                     {
@@ -385,17 +385,17 @@ long __cdecl MapDrawText(MAP_FONT *font, char *face, int size, int surface, int 
                         OffsetRect(&placedRect, x, 0);
                     if (!hasYOffset)
                         OffsetRect(&placedRect, 0, y);
-                    font->m_api2d->v05(0, drawSurface, surface, &scaledRect, &placedRect, 0);
-                    hdc = font->m_api2d->v13(drawSurface);
+                    font->m_api2d->DrawSpriteBlend(0, drawSurface, surface, &scaledRect, &placedRect, 0);
+                    hdc = font->m_api2d->GetSpriteDC(drawSurface);
                     SetBkMode(hdc, 1);
                     SetTextColor(hdc, color);
                     oldFont = SelectObject(hdc, font->m_fonts[fontId].font);
                     DrawTextA(hdc, formattedText, strlen(formattedText), &scaledRect, ((flags2 & 1) == 0 ? 1 : 0) | 4);
                     SelectObject(hdc, oldFont);
-                    font->m_api2d->v12(drawSurface, hdc);
+                    font->m_api2d->ReleaseSpriteDC(drawSurface, hdc);
                     blendedImage = textSurface;
                     font->BlendSurfaces(textSurface, drawSurface);
-                    font->m_api2d->v07(blendedImage, &surfaceRect);
+                    font->m_api2d->GetSpriteRect(blendedImage, &surfaceRect);
                     drawY = y;
                     drawX = x;
                     if (alignCenterX)
@@ -408,14 +408,14 @@ long __cdecl MapDrawText(MAP_FONT *font, char *face, int size, int surface, int 
                         drawY -= textRect.bottom;
                     if (blendedImage >= 0)
                     {
-                        font->m_api2d->v07(blendedImage, &imageRect);
+                        font->m_api2d->GetSpriteRect(blendedImage, &imageRect);
                         targetRect = imageRect;
                         OffsetRect(&targetRect, drawX, drawY);
                         font->ClipBlit(surface, &imageRect, &targetRect);
-                        font->m_api2d->v05(0, surface, blendedImage, &targetRect, &imageRect, 1);
+                        font->m_api2d->DrawSpriteBlend(0, surface, blendedImage, &targetRect, &imageRect, 1);
                     }
-                    font->m_api2d->v08(blendedImage);
-                    return (long)font->m_api2d->v08(drawSurface);
+                    font->m_api2d->ReleaseSprite(blendedImage);
+                    return (long)font->m_api2d->ReleaseSprite(drawSurface);
                 }
             }
         }

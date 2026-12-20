@@ -249,7 +249,7 @@ dword CSChest::Init()
         m_surface8 = (int)CreateSurface(&m_screenRect);
         int workSurface = (int)CreateSurface(&m_screenRect);
         BlitImageRect(workSurface, m_surface4, &g_screenRect, 0);
-        g_api2d->v08(m_surface4);
+        g_api2d->ReleaseSprite(m_surface4);
         m_surface4 = workSurface;
 
         STATUS_CreateText(g_strSChest_0, g_strTitle0_0, m_surface4, (STATUS_ITEM_DESC *)&m_titles[0]);

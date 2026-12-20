@@ -55,7 +55,7 @@ dword CSStuff::Init()
         m_surface8 = (int)CreateSurface(&m_screenRect);
         int workSurface = (int)CreateSurface(&m_screenRect);
         BlitImageRect(workSurface, m_surface4, &g_screenRect, 0);
-        g_api2d->v08(m_surface4);
+        g_api2d->ReleaseSprite(m_surface4);
         m_surface4 = workSurface;
 
         STATUS_CreateButton(g_strSStuff_29, g_strLbChest_3, m_surface4, 4, 0, 15, (int)ButtonCallback, this,
@@ -318,7 +318,7 @@ void CSStuff::DrawSkills()
         m_buttons[14].m_control->SetEnabled(0);
 
         RECT imageRect;
-        g_api2d->v07(m_skillImages[0][0], &imageRect);
+        g_api2d->GetSpriteRect(m_skillImages[0][0], &imageRect);
         int xOffset = m_skillsRect.right - imageRect.right;
         int yOffset = m_skillsRect.top;
 

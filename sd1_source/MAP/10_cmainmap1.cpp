@@ -86,10 +86,10 @@ void CMainMap::SaveAllFiles()
         if (f)
         {
             RECT rc;
-            g_api2d->v07(m_mapOpenImage, &rc);
+            g_api2d->GetSpriteRect(m_mapOpenImage, &rc);
             width = rc.right;
             height = rc.bottom;
-            dword *pixels = (dword *)g_api2d->v11(m_mapOpenImage);
+            dword *pixels = (dword *)g_api2d->LockSprite(m_mapOpenImage);
             if ((int)pixels < 10000)
                 MessageBoxA(0, g_saveAllFilesPixelLockErrorText, g_saveAllFilesErrorCaption, 0);
             if (pixels)

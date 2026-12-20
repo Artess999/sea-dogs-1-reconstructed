@@ -252,7 +252,7 @@ void RansackShipExchange::UpdateShipDisplay(void *shipPtr)
     sprintf(buffer, g_strGoodsShipsSLgTga, ship->m_stats.m_filename);
     int image = RansackCreateImage(buffer, g_emptyShipImagePrefix);
     RansackBlitRect((int)m_screenSurface, image, &m_shipSpriteRect, 0);
-    g_api2d->v08((dword)image);
+    g_api2d->ReleaseSprite((dword)image);
 
     m_editCenterSName->SetText(ship->m_stats.m_typeName);
 

@@ -30,8 +30,8 @@ WSPOPUP_FONT::WSPOPUP_FONT(VAPI *api, void *api2d)
         m_path = new WSPOPUP_PATH(g_fontsIni, g_resourceIni, g_language);
         m_count = 0;
         m_scale = 1.0f;
-        m_surface = m_api2d->v02(&surfaceRect);
-        m_dc = (dword)m_api2d->v13(m_surface);
+        m_surface = m_api2d->CreateSprite(&surfaceRect);
+        m_dc = (dword)m_api2d->GetSpriteDC(m_surface);
         SetMapMode((HDC)m_dc, MM_TEXT);
         unk_18 = 0x74;
         unk_1C = 0x45;
@@ -52,8 +52,8 @@ WSPOPUP_FONT::~WSPOPUP_FONT()
         DeleteObject(m_entries[entryIndex].handle);
         ++entryIndex;
     }
-    m_api2d->v12(m_surface, (HDC)m_dc);
-    m_api2d->v08(m_surface);
+    m_api2d->ReleaseSpriteDC(m_surface, (HDC)m_dc);
+    m_api2d->ReleaseSprite(m_surface);
     delete m_path;
     m_count = 0;
 }

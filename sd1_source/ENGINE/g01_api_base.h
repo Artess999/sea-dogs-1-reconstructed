@@ -604,15 +604,16 @@ public:
         return -1;
     }
 
-    virtual void DrawImage(dword, dword spriteIndex, dword leftFrac, dword topFrac, dword rightFrac, float flags)
+    virtual void DrawSpriteProjected(dword layer, dword spriteIndex, dword leftFrac, dword topFrac, dword rightFrac,
+                                     float flags)
     {
     }
 
-    virtual void FillRect(dword, dword destId, dword srcId, dword destRect, dword srcRect, dword flags)
+    virtual void DrawSpriteBlend(dword layer, dword destId, dword srcId, dword destRect, dword srcRect, dword flags)
     {
     }
 
-    virtual void DrawSprite(dword cameraSlot, dword srcId, RECT *rect, dword srcRect, dword flags)
+    virtual void DrawSpriteClipped(dword cameraSlot, dword srcId, RECT *rect, dword srcRect, dword flags)
     {
     }
 
@@ -621,33 +622,33 @@ public:
         return -1;
     }
 
-    virtual void SetException(void *exception)
+    virtual void ReleaseSprite(dword spriteId)
     {
     }
 
-    virtual void UnlockSurface(dword spriteId, void *data)
+    virtual void UnlockSprite(dword spriteId, void *data)
     {
     }
 
-    virtual void LockSurfaceRect(dword spriteId, dword color)
+    virtual void FillSprite(dword spriteId, dword color)
     {
     }
 
-    virtual byte *LockSurface(dword spriteId)
-    {
-        return 0;
-    }
-
-    virtual void DrawLine(dword spriteId, dword hdc)
-    {
-    }
-
-    virtual dword SetClip(dword spriteId)
+    virtual byte *LockSprite(dword spriteId)
     {
         return 0;
     }
 
-    virtual dword GetFrame()
+    virtual void ReleaseSpriteDC(dword spriteId, HDC hdc)
+    {
+    }
+
+    virtual HDC GetSpriteDC(dword spriteId)
+    {
+        return 0;
+    }
+
+    virtual dword IsScreenFlipped()
     {
         return 1;
     }
@@ -671,17 +672,18 @@ public:
     void BeginFrame();
     long CreateSprite(RECT *rect);
     long LoadSprite(const char *name);
-    void DrawImage(dword, dword spriteIndex, dword leftFrac, dword topFrac, dword rightFrac, float flags);
-    void FillRect(dword, dword destId, dword srcId, dword destRect, dword srcRect, dword flags);
-    void DrawSprite(dword cameraSlot, dword srcId, RECT *rect, dword srcRect, dword flags);
+    void DrawSpriteProjected(dword layer, dword spriteIndex, dword leftFrac, dword topFrac, dword rightFrac,
+                             float flags);
+    void DrawSpriteBlend(dword layer, dword destId, dword srcId, dword destRect, dword srcRect, dword flags);
+    void DrawSpriteClipped(dword cameraSlot, dword srcId, RECT *rect, dword srcRect, dword flags);
     long GetSpriteRect(long id, RECT *out);
-    void SetException(void *exception);
-    void UnlockSurface(dword spriteId, void *data);
-    void LockSurfaceRect(dword spriteId, dword color);
-    byte *LockSurface(dword spriteId);
-    void DrawLine(dword spriteId, dword hdc);
-    dword SetClip(dword spriteId);
-    dword GetFrame();
+    void ReleaseSprite(dword spriteId);
+    void UnlockSprite(dword spriteId, void *data);
+    void FillSprite(dword spriteId, dword color);
+    byte *LockSprite(dword spriteId);
+    void ReleaseSpriteDC(dword spriteId, HDC hdc);
+    HDC GetSpriteDC(dword spriteId);
+    dword IsScreenFlipped();
     long SaveScreenTga(long id, const char *fileName);
 };
 

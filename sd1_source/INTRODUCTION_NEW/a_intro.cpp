@@ -183,11 +183,11 @@ dword INTRODUCTION::Realize(dword delta)
         {
             if ((gi->m_aliasing & 1) != 0)
                 m_renderApi->v27(2, 0);
-            g_api2dGlobal->v05(0, m_surfaceA, (dword)-2, &m_clientRect, &m_clientRect, 0);
-            g_api2dGlobal->v05(0, m_surfaceB, (dword)-2, &m_clientRect, &m_clientRect, 0);
+            g_api2dGlobal->DrawSpriteBlend(0, m_surfaceA, (dword)-2, &m_clientRect, &m_clientRect, 0);
+            g_api2dGlobal->DrawSpriteBlend(0, m_surfaceB, (dword)-2, &m_clientRect, &m_clientRect, 0);
             m_api->v46(34, 0, 1, 0);
             m_api->v77(2, 0);
-            HDC hdc = g_api2dGlobal->v13(m_surfaceB);
+            HDC hdc = g_api2dGlobal->GetSpriteDC(m_surfaceB);
             int sumR = 0;
             int sumG = 0;
             int sumB = 0;
@@ -204,7 +204,7 @@ dword INTRODUCTION::Realize(dword delta)
             m_font->m_avgR = sumR / 200;
             m_font->m_avgG = sumG / 200;
             m_font->m_avgB = sumB / 200;
-            g_api2dGlobal->v12(m_surfaceB, hdc);
+            g_api2dGlobal->ReleaseSpriteDC(m_surfaceB, hdc);
             LoadRecord(m_recordName);
         }
         m_state = 0;
@@ -265,7 +265,7 @@ dword INTRODUCTION::f4(dword delta, dword viewIndex)
         int dx = (int)((double)m_rectC.left);
         BlitSurface(m_surfaceA, m_lineIds[i], &m_rectC, dx, dy, 1);
     }
-    g_api2dGlobal->v05(0, m_surfaceA, (dword)-2, &m_clientRect, &m_clientRect, 0);
+    g_api2dGlobal->DrawSpriteBlend(0, m_surfaceA, (dword)-2, &m_clientRect, &m_clientRect, 0);
     return 1;
 }
 
