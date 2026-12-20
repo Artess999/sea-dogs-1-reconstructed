@@ -21,8 +21,8 @@ public:
     virtual ~TACTIC_SERVICE();                  // +0x000
     virtual dword s01(char *name, dword *out);  // +0x004
     virtual void s02();                         // +0x008
-    virtual void *s03(dword handle, dword *a, dword *b,
-                      dword *c);                            // +0x00C
+    virtual void *s03(dword handle, dword *width, dword *height,
+                      dword *format);                       // +0x00C
     virtual void s04(dword handle);                         // +0x010
     virtual void s05(dword oldHandle, dword newHandle);     // +0x014
     virtual dword s06(char *name);                          // +0x018
@@ -118,7 +118,7 @@ public:
     void RefreshShipMenus();
     void OnMouseMove(float x, float y);
 
-    dword m_04;                       // +0x0004
+    dword m_id;                       // +0x0004
     byte unk_08[4];                   // +0x0008 .. +0x000B
     dword m_visible;                  // +0x000C
     byte unk_10[0x78];                // +0x0010 .. +0x0087
@@ -193,18 +193,18 @@ extern const float g_inv600;
 extern const float g_inv800;
 
 extern VAPI *g_widgetApi;         // 0x1000FBB0
-extern dword g_unused_fbb4;       // 0x1000FBB4
+extern dword unk_fbb4;            // 0x1000FBB4
 extern VAPI *g_api;               // 0x1000FBB8
 extern VAPI *g_extraApi;          // 0x1000FBBC
 extern int g_started;             // 0x1000FBC0
-extern dword g_unused_fbc4;       // 0x1000FBC4
+extern dword unk_fbc4;            // 0x1000FBC4
 extern RECT_F g_mapRect;          // 0x1000FBC8 .. 0x1000FBD7
 extern int g_screenWidth;         // 0x1000FBD8
 extern int g_screenHeight;        // 0x1000FBDC
-extern dword g_state_fbe0;        // 0x1000FBE0
-extern dword g_state_fbe4;        // 0x1000FBE4
-extern dword g_state_fbe8;        // 0x1000FBE8
-extern dword g_state_fbec;        // 0x1000FBEC
+extern dword g_mapPixelDataSize;  // 0x1000FBE0
+extern dword unk_fbe4;            // 0x1000FBE4
+extern dword unk_fbe8;            // 0x1000FBE8
+extern dword unk_fbec;            // 0x1000FBEC
 extern float g_drawScale;         // 0x1000FBF0
 extern dword g_tornadoEnabled;    // 0x1000FBF4
 extern dword g_rainEnabled;       // 0x1000FBF8
