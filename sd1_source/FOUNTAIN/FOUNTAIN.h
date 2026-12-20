@@ -64,15 +64,15 @@ public:
 // One particle record in the pool (44 bytes).
 struct FOUNTAIN_PARTICLE
 {
-    byte active;    // +0x00
-    char pad[3];    // +0x01
-    float x;        // +0x04
-    float y;        // +0x08
-    dword color;    // +0x0C packed 0x00RRGGBB
-    int type;       // +0x10 0..2
-    float age;      // +0x14 0..1
-    float field18;  // +0x18 coordinator float 3 (speed/scale)
-    float field1C;  // +0x1C coordinator int 0 / 255 (fade cap)
+    byte active;       // +0x00
+    char pad_01[3];    // +0x01
+    float x;           // +0x04
+    float y;           // +0x08
+    dword color;       // +0x0C packed 0x00RRGGBB
+    int type;          // +0x10 0..2
+    float age;         // +0x14 0..1
+    float speedScale;  // +0x18 coordinator float 3 (speed/scale)
+    float fadeCap;     // +0x1C coordinator int 0 / 255 (fade cap)
 
     union
     {
@@ -86,7 +86,7 @@ struct FOUNTAIN_PARTICLE
         VEC3_UNION colour;  // +0x20 .. +0x2B
     };
 
-    void Setup(float px, float py, int ptype, FOUNTAIN_COORD *coord);
+    void Setup(float positionX, float positionY, int particleType, FOUNTAIN_COORD *coordinator);
     void Update(float delta, float camX, float camZ);
     float AgeClamped();
 };
@@ -97,9 +97,9 @@ struct FOUNTAIN_VERTEX
     float x;       // +0x00
     float y;       // +0x04
     float z;       // +0x08
-    float pad0;    // +0x0C
-    float pad1;    // +0x10
-    float pad2;    // +0x14
+    float pad_0C;  // +0x0C
+    float pad_10;  // +0x10
+    float pad_14;  // +0x14
     float u;       // +0x18
     float v;       // +0x1C
     dword color;   // +0x20
@@ -109,9 +109,9 @@ struct FOUNTAIN_VERTEX
 // One triangle index record (16 bytes).
 struct FOUNTAIN_TRI
 {
-    dword i0;       // +0x00
-    dword i1;       // +0x04
-    dword i2;       // +0x08
+    dword vertex0;  // +0x00
+    dword vertex1;  // +0x04
+    dword vertex2;  // +0x08
     dword texture;  // +0x0C
 };
 
@@ -119,11 +119,11 @@ struct FOUNTAIN_TRI
 // are sized for four variants of one atlas, frames is the frame count.
 struct FOUNTAIN_TEXGROUP
 {
-    char count;        // +0x00
-    char pad0[3];      // +0x01
-    int frames;        // +0x04
-    char *names[4];    // +0x08
-    dword handles[4];  // +0x18
+    char variantCount;  // +0x00
+    char pad_01[3];     // +0x01
+    int frames;         // +0x04
+    char *names[4];     // +0x08
+    dword handles[4];   // +0x18
 };
 
 // The module-global geometry object (0x8EC bytes).
@@ -138,13 +138,13 @@ public:
     void Render(FOUNTAIN_PARTICLE *particle, FOUNTAIN_SEA *sea);
     void Submit(SERVICE *renderer);
 
-    dword m_00;                      // +0x000
+    dword unk_00;                    // +0x000
     FOUNTAIN_VERTEX *m_verts;        // +0x004 points at m_work
     FOUNTAIN_TRI *m_pTris;           // +0x008 points at m_tri
     int m_vertCount;                 // +0x00C 25
     int m_triCount;                  // +0x010 16
-    dword m_14;                      // +0x014
-    dword m_18;                      // +0x018
+    dword unk_14;                    // +0x014
+    dword unk_18;                    // +0x018
     FOUNTAIN_TRI m_tri[16];          // +0x01C .. +0x11B
     FOUNTAIN_VERTEX m_template[25];  // +0x11C .. +0x503
     FOUNTAIN_VERTEX m_work[25];      // +0x504 .. +0x8EB
@@ -174,10 +174,10 @@ public:
 
     void Spawn(float x, float y);
 
-    dword m_04;                      // +0x004
-    dword m_08;                      // +0x008
-    dword m_0C;                      // +0x00C
-    char m_pad10[0x74];              // +0x010 .. +0x083
+    dword unk_04;                    // +0x004
+    dword unk_08;                    // +0x008
+    dword m_flags;                   // +0x00C
+    char pad_010[0x74];              // +0x010 .. +0x083
     VAPI *m_api;                     // +0x084
     SERVICE *m_service3;             // +0x088 context 3
     SERVICE *m_renderer;             // +0x08C context 2
