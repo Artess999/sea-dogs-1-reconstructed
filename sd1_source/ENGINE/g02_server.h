@@ -519,7 +519,7 @@ public:
     HANDLE m_handle_498B8;              // +0x498B8
     dword m_unk_498BC;                  // +0x498BC
     dword m_state;                      // +0x498C0
-    dword m_unk_498C4;                  // +0x498C4
+    dword m_cursorTexture;              // +0x498C4 active cursor texture handle
     int   m_showIntroFlag;              // +0x498C8
     int   m_centerX;                    // +0x498CC
     int   m_centerY;                    // +0x498D0

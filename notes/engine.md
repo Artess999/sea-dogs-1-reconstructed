@@ -144,12 +144,15 @@ differences are compiler tie-breaks and implementation-detail residues.
     holes that caused `invalid entity pointer` exceptions in
     `LAYER::ExecuteNormal` during new-game loading.
   - `g06_interfaces.h` `SERVER` layout now includes the missing
-    `m_unk_498C4` dword before `m_cursorMode`, matching `g01_types.h`.
-    Without it the G06 API TU placed `m_cursorMode`/`m_cursorPos`/
-    `m_cursorCenter` four bytes early, so `API_BASE_CON::v78` returned the
-    wrong cursor center and `CAM_TWN` accumulated a constant mouse delta,
-    spinning the town camera; the same shift broke G06's `m_unk_49A50`
-    sound-enabled offset.
+    `m_cursorTexture` dword before `m_cursorMode`, matching `g01_types.h`.
+    The reference stores the active cursor texture handle at
+    `SERVER+0x498C4` (initialized to -1 in the constructor, get/set through
+    `SetCursorValue`/`GetCursorValue` and VAPI slots v76/v79; MAP passes
+    `g_cursorTex[cursorIndex]`). Without this field, the G06 API TU placed
+    `m_cursorMode`/`m_cursorPos`/`m_cursorCenter` four bytes early, so
+    `API_BASE_CON::v78` returned the wrong cursor center and `CAM_TWN`
+    accumulated a constant mouse delta, spinning the town camera; the same
+    shift broke G06's `m_unk_49A50` sound-enabled offset.
 - Low-row audit: `ENGINE::ClipPolygon` (helper factorization vs inlined
   plane clipping), `EngineGeometry::LoadGeometry`, `ENGINE_LIGHT_ITEM` ctor
   (all 0x74 bytes initialized with reference values), `DrawMesh`,

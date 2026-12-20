@@ -120,7 +120,7 @@ SERVER::SERVER()                                      // 0x41e530
     m_api4.m_unk_08 = 0;
     m_unk_477C0 = 0;
 
-    m_unk_498C4 = 0xFFFFFFFF;
+    m_cursorTexture = 0xFFFFFFFF;
     m_timeScale = 1.0f;
     m_unk_49A58 = 0;
     m_unk_49A74 = 1;
@@ -481,7 +481,7 @@ dword SERVER::SetFrameFlags(dword flags)
 // 0x422930.
 dword SERVER::SetCursorValue(dword value)
 {
-    m_unk_498C4 = value;
+    m_cursorTexture = value;
     return 1;
 }
 
@@ -525,7 +525,7 @@ void SERVER::SetupCursor(dword mode, POINT * pos)
 // 0x422a10.
 dword SERVER::GetCursorValue()
 {
-    return m_unk_498C4;
+    return m_cursorTexture;
 }
 
 // 0x422a20.

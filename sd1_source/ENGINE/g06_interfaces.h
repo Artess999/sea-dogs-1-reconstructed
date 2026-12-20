@@ -846,7 +846,7 @@ public:
     dword m_layerCount;                 // +0x0498B4
     byte  m_unk_498B8[0x498C0 - 0x498B8]; // +0x0498B8 .. +0x0498BF
     dword m_frameFlags;                 // +0x0498C0
-    dword m_unk_498C4;                  // +0x0498C4
+    dword m_cursorTexture;              // +0x0498C4 active cursor texture handle (-1 = none)
     dword m_cursorMode;                 // +0x0498C8
     POINT m_cursorPos;                  // +0x0498CC
     POINT m_cursorCenter;               // +0x0498D4

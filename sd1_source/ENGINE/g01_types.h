@@ -534,7 +534,7 @@ public:
     dword m_unk_498B8;              // +0x498B8
     dword m_unk_498BC;              // +0x498BC
     dword m_frameFlags;             // +0x498C0
-    dword m_unk_498C4;              // +0x498C4
+    dword m_cursorTexture;          // +0x498C4 active cursor texture handle (-1 = none)
     dword m_cursorMode;             // +0x498C8
     POINT m_cursorPos;              // +0x498CC
     POINT m_cursorCenter;           // +0x498D4
