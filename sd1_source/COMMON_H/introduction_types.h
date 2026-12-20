@@ -17,39 +17,6 @@
 #include "message.h"
 #include "vapi.h"
 
-class INTRO_RENDER_API
-{
-public:
-    virtual ~INTRO_RENDER_API();  // +0x00
-    virtual void v01();
-    virtual void v02();
-    virtual void v03();
-    virtual void v04();
-    virtual void v05();
-    virtual dword v06(const char *name);  // +0x18
-    virtual void v07();
-    virtual void v08();
-    virtual void v09();
-    virtual void v10();
-    virtual void v11();
-    virtual void v12(void *face, dword texture);  // +0x30
-    virtual void v13();
-    virtual void v14();
-    virtual void v15();
-    virtual void v16();
-    virtual void v17();
-    virtual void v18();
-    virtual void v19();
-    virtual void v20();
-    virtual void v21();
-    virtual void v22();
-    virtual void v23();
-    virtual void v24();
-    virtual void v25();
-    virtual void v26();
-    virtual void v27(dword a, dword b);  // +0x6C
-};
-
 // ---------------------------------------------------------------------------
 // Binary IDF reader (identical to the TARGET/DIALOG_TERMINAL layout).
 // ---------------------------------------------------------------------------
