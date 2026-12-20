@@ -253,12 +253,12 @@ void CINEMASUN::Apply()
     }
 
     long seaHandle = (long)m_api->FindEntityByName(g_sea, 0);
-    SEA_SURFACE_API *sea = (SEA_SURFACE_API *)m_api->GetEntity(seaHandle);
+    SEA_API *sea = (SEA_API *)m_api->GetEntity(seaHandle);
     if (sea)
     {
         long seaTexture = m_renderer->LoadTextureResource((dword)m_current.m_textureSea);
         if (seaTexture >= 0)
-            sea->s12((dword)seaTexture);
+            sea->SetSaved((dword)seaTexture);
     }
 
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, seaHandle, 0, g_modelFormat, m_current.m_seaSpeed,
