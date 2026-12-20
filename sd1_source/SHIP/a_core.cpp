@@ -415,17 +415,17 @@ int PLAYER::AdvanceTime(int delta)
             cur->m_time = timeAtMonthStart;
             if (blockFlags & 4)
             {
-                cur->m_profile.m_reputation = 5 * newMonths + cur->m_profile.m_reputation;
+                cur->m_profile.m_freeSkillPoints = 5 * newMonths + cur->m_profile.m_freeSkillPoints;
             }
             else
             {
                 if (blockFlags & 8)
                 {
-                    cur->m_profile.m_reputation += 4 * newMonths;
+                    cur->m_profile.m_freeSkillPoints += 4 * newMonths;
                 }
                 else
                 {
-                    cur->m_profile.m_reputation = 3 * newMonths + cur->m_profile.m_reputation;
+                    cur->m_profile.m_freeSkillPoints = 3 * newMonths + cur->m_profile.m_freeSkillPoints;
                 }
             }
         }
