@@ -89,9 +89,9 @@ dword BALLISTIC::ProcessMessage(LPBYTE pData)
         m_flightTime = 0.0f;
 
         long coordHandle = m_api->FindEntityByName((char *)"coordinator", (char *)"coordinator");
-        BALLISTIC_COORD *coord = 0;
+        COORDINATOR_API *coord = 0;
         if (coordHandle >= 0)
-            coord = (BALLISTIC_COORD *)m_api->GetEntity(coordHandle);
+            coord = (COORDINATOR_API *)m_api->GetEntity(coordHandle);
 
         if (coord)
             m_halfGravity = coord->GetFloat(5) * -0.5f;
