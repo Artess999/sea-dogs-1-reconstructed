@@ -5,10 +5,10 @@
 
 ANIMAL_BASE::ANIMAL_BASE()
 {
-    memset(m_84, 0, 0x40);
-    memset(m_104, 0, 0x0C);
+    memset(unk_84, 0, 0x40);
+    memset(unk_104, 0, 0x0C);
     memset(&m_pos, 0, 0x18);
-    m_18 = 1;
+    unk_18 = 1;
     m_handle = -1;
 }
 
@@ -18,20 +18,20 @@ dword ANIMAL_BASE::Init(void *api)
     return 1;
 }
 
-dword ANIMAL_BASE::Set6(dword a, dword b, dword c, dword d, dword e, dword f)
+dword ANIMAL_BASE::SetAllValues(dword posX, dword posY, dword posZ, dword angleX, dword angleY, dword angleZ)
 {
-    m_pos.bits[0] = a;
-    m_pos.bits[1] = b;
-    m_pos.bits[2] = c;
-    m_angle.bits[0] = d;
-    m_angle.bits[1] = e;
-    m_angle.bits[2] = f;
+    m_pos.asDword[0] = posX;
+    m_pos.asDword[1] = posY;
+    m_pos.asDword[2] = posZ;
+    m_angle.asDword[0] = angleX;
+    m_angle.asDword[1] = angleY;
+    m_angle.asDword[2] = angleZ;
     return 1;
 }
 
 dword ANIMAL_BASE::SetValue(dword index, float value)
 {
-    m_pos.f[index] = value;
+    m_pos.asFloat[index] = value;
     return 1;
 }
 
@@ -45,7 +45,7 @@ dword ANIMAL_BASE::ProcessMessage(MESSAGE *message)
     return 0;
 }
 
-dword ANIMAL_BASE::f4(dword a, dword b)
+dword ANIMAL_BASE::f4(dword, dword)
 {
     return 1;
 }
@@ -57,7 +57,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
 
 dword ANIMAL::Init(void *api)
 {
-    float rnd;
+    float randomValue;
 
     m_api = (VAPI *)api;
     if (!api)
@@ -65,96 +65,96 @@ dword ANIMAL::Init(void *api)
 
     m_flags = 0x12;
 
-    m_service1 = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 2);
-    if (!m_service1)
+    m_renderService = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 2);
+    if (!m_renderService)
         return 0;
 
-    m_service2 = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 3);
-    if (!m_service1)
+    m_secondaryService = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 3);
+    if (!m_renderService)
         return 0;
 
     m_handle = (long)((VAPI *)m_api)->v06(1, "albatros.cff");
     if (m_handle >= 0)
     {
-        m_134 = (float)m_service1->v19(m_handle, m_11C, m_110);
-        memset(m_128, 0, 0x0C);
+        m_radius = (float)m_renderService->v19(m_handle, m_boundsB, m_boundsA);
+        memset(unk_128, 0, 0x0C);
     }
 
-    m_178 = 0;
-    m_15C = 0;
-    m_160 = 0;
-    m_164 = 0;
-    m_184 = 1.0f;
-    m_188 = 0.0f;
-    m_194 = 0;
-    m_198 = 0;
-    m_19C = 0;
-    m_168 = 2;
-    m_16C = 1000;
-    m_170 = 0;
-    m_180 = 100.0f;
+    m_frame = 0;
+    m_frameClock = 0;
+    m_driftTimer = 0;
+    m_driftInterval = 0;
+    m_heightTarget = 1.0f;
+    m_headingDrift = 0.0f;
+    unk_194 = 0;
+    unk_198 = 0;
+    unk_19C = 0;
+    unk_168 = 2;
+    unk_16C = 1000;
+    unk_170 = 0;
+    unk_180 = 100.0f;
 
-    rnd = (float)rand() * 0.00025f;
-    m_1AC = rnd * (1.0f / 32767.0f) + 0.00015f;
+    randomValue = (float)rand() * 0.00025f;
+    m_forwardSpeed = randomValue * (1.0f / 32767.0f) + 0.00015f;
 
-    m_1B0 = (float)rand() * (0.002f / 32767.0f) - 0.001f;
+    m_turnRate = (float)rand() * (0.002f / 32767.0f) - 0.001f;
 
     m_pos.y = (float)(rand() % 30) * 0.1f + 2.0f;
     m_pos.x = 0.0f;
     m_pos.z = 0.0f;
 
-    rnd = (float)rand() * 0.0002f;
-    m_18C = 0.0f;
-    m_190 = 0.0f;
-    m_1B0 = rnd * (1.0f / 32767.0f);
+    randomValue = (float)rand() * 0.0002f;
+    m_homeX = 0.0f;
+    m_homeZ = 0.0f;
+    m_turnRate = randomValue * (1.0f / 32767.0f);
     return 1;
 }
 
 dword ANIMAL::Realize(dword delta)
 {
-    m_15C += delta;
-    if (m_15C >= 100)
+    m_frameClock += delta;
+    if (m_frameClock >= 100)
     {
-        ++m_178;
-        if (m_handle >= 0 && m_178 >= (long)m_158)
-            m_178 = 1;
-        m_15C = 0;
+        ++m_frame;
+        if (m_handle >= 0 && m_frame >= (long)m_frameCount)
+            m_frame = 1;
+        m_frameClock = 0;
     }
 
     if ((rand() & 0xFFF) == 0xFFF)
     {
-        ANIMAL_VEC3 pos(m_B4[0], m_B4[1], m_B4[2]);
-        ANIMAL_VEC3 at = pos;
+        ANIMAL_VEC3 spawnOrigin(m_spawnOrigin[0], m_spawnOrigin[1], m_spawnOrigin[2]);
+        ANIMAL_VEC3 spawnPosition = spawnOrigin;
 
-        m_service2->v01("seal", at.f, 0);
+        m_secondaryService->v01("seal", spawnPosition.asFloat, 0);
     }
 
-    m_160 += delta;
-    if (m_160 >= m_164)
+    m_driftTimer += delta;
+    if (m_driftTimer >= m_driftInterval)
     {
-        m_164 = rand() * 10000 / 32767 + 10000;
-        m_160 = 0;
-        m_188 = (float)rand() * (0.02f / 32767.0f) - 0.01f;
-        m_184 = (float)rand() * (1.5f / 32767.0f) + 0.5f;
+        m_driftInterval = rand() * 10000 / 32767 + 10000;
+        m_driftTimer = 0;
+        m_headingDrift = (float)rand() * (0.02f / 32767.0f) - 0.01f;
+        m_heightTarget = (float)rand() * (1.5f / 32767.0f) + 0.5f;
     }
 
-    float step = (float)delta * m_1AC;
-    float x = sin(m_angle.y) * step + m_pos.x;
-    m_pos.x = x;
-    float z = cos(m_angle.y) * step + m_pos.z;
-    m_pos.z = z;
+    float step = (float)delta * m_forwardSpeed;
+    float nextX = sin(m_angle.y) * step + m_pos.x;
+    m_pos.x = nextX;
+    float nextZ = cos(m_angle.y) * step + m_pos.z;
+    m_pos.z = nextZ;
 
-    if (m_pos.y < m_184)
+    if (m_pos.y < m_heightTarget)
         m_pos.y += 0.001f;
-    if (m_pos.y > m_184)
+    if (m_pos.y > m_heightTarget)
         m_pos.y -= 0.001f;
 
-    if (fabs(x - m_18C) > 10.0)
-        m_pos.x = m_18C;
-    if (fabs(z - m_190) > 10.0)
-        m_pos.z = m_190;
+    if (fabs(nextX - m_homeX) > 10.0)
+        m_pos.x = m_homeX;
+    if (fabs(nextZ - m_homeZ) > 10.0)
+        m_pos.z = m_homeZ;
 
-    m_angle.y += (float)delta * m_1B0 + m_188;
+    m_angle.y += (float)delta * m_turnRate + m_headingDrift;
     return 1;
 }
 
@@ -168,8 +168,8 @@ dword ANIMAL::ProcessMessage(MESSAGE *message)
     if (head.type == 0x0E)
     {
         ANIMAL_MESSAGE_0E *payload = (ANIMAL_MESSAGE_0E *)&message->reserved;
-        m_pos.x = m_18C = payload->x;
-        m_pos.z = m_190 = payload->z;
+        m_pos.x = m_homeX = payload->x;
+        m_pos.z = m_homeZ = payload->z;
     }
     return 1;
 }

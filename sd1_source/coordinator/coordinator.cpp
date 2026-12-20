@@ -11,18 +11,21 @@
 // The nine encoded cheat strings (each byte is XORed with a position-dependent
 // key at comparison time).  They live in .rdata as const character arrays; the
 // pointer table lives in .data.
-static const char g_cheat0[] = "\170\350\021\263\310\140\233\033\247\240\103\346\014\217\163";
-static const char g_cheat1[] = "\166\215\013\326\300\141\233\037\250\307\136\355\105";
-static const char g_cheat2[] = "\167\201\015\263\255\142\351\035\244\240\124\357\010\231\041\113\241";
-static const char g_cheat3[] = "\171\211\011\263\255\150\362\004\254\200";
-static const char g_cheat4[] = "\145\215\023\263\335\153\351\006\351";
-static const char g_cheat5[] = "\177\207\010\326\304\004\375\036\260\311\131\351\105";
-static const char g_cheat6[] = "\174\211\024\263\255\167\370\000\254\305\131\216\026\224\074\136\362\070";
-static const char g_cheat7[] = "\164\220\017\243\255\151\365\027\351";
-static const char g_cheat8[] = "\165\215\021\263\312\004\377\023\260\200";
+static const char g_cheatNeedInThis[] = "\170\350\021\263\310\140\233\033\247\240\103\346\014\217\163";
+static const char g_cheatGetMeMagic[] = "\166\215\013\326\300\141\233\037\250\307\136\355\105";
+static const char g_cheatFireFromCamera[] = "\167\201\015\263\255\142\351\035\244\240\124\357\010\231\041\113\241";
+static const char g_cheatHaveLive[] = "\171\211\011\263\255\150\362\004\254\200";
+static const char g_cheatTeleport[] = "\145\215\023\263\335\153\351\006\351";
+static const char g_cheatNowIFlying[] = "\177\207\010\326\304\004\375\036\260\311\131\351\105";
+static const char g_cheatMakeScreenshots[] = "\174\211\024\263\255\167\370\000\254\305\131\216\026\224\074\136\362\070";
+static const char g_cheatExpuMne[] = "\164\220\017\243\255\151\365\027\351";
+static const char g_cheatDenegDay[] = "\165\215\021\263\312\004\377\023\260\200";
 
-static char *g_cheats[] = {(char *)g_cheat0, (char *)g_cheat1, (char *)g_cheat2, (char *)g_cheat3, (char *)g_cheat4,
-                           (char *)g_cheat5, (char *)g_cheat6, (char *)g_cheat7, (char *)g_cheat8, 0};
+static char *g_cheatTable[] = {(char *)g_cheatNeedInThis,      (char *)g_cheatGetMeMagic,
+                               (char *)g_cheatFireFromCamera,  (char *)g_cheatHaveLive,
+                               (char *)g_cheatTeleport,        (char *)g_cheatNowIFlying,
+                               (char *)g_cheatMakeScreenshots, (char *)g_cheatExpuMne,
+                               (char *)g_cheatDenegDay,        0};
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
@@ -31,23 +34,23 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
 
 COORDINATOR::COORDINATOR()
 {
-    m_32C = 0;
-    m_328 = 0;
-    m_330 = -1;
+    m_cheatTimeout = 0;
+    m_cheatCursor = 0;
+    m_cheatIndex = -1;
 
     memset(m_ints, 0, sizeof(m_ints));
     memset(m_floats, 0, sizeof(m_floats));
     memset(m_vecs, 0, sizeof(m_vecs));
 
-    m_floats[0].f = 1.0f;
-    m_floats[5].f = 9.8f;
+    m_floats[0].asFloat = 1.0f;
+    m_floats[5].asFloat = 9.8f;
 
     m_texbuf = new byte[0x10000];
-    m_314 = -1;
-    m_318 = -1;
-    m_31C = -1;
-    m_320 = -1;
-    m_324 = -1;
+    m_nodeHandle = -1;
+    m_rainHandle = -1;
+    m_flareHandle = -1;
+    m_tornadoHandle = -1;
+    m_lightningHandle = -1;
 }
 
 dword COORDINATOR::Init(void *api)
@@ -61,10 +64,10 @@ dword COORDINATOR::Init(void *api)
     if (!m_service)
         return 0;
 
-    m_0C = 1;
+    unk_0C = 1;
     m_dirty = 0;
-    m_314 = m_service->v38();
-    m_api->v62(1, m_04, 0);
+    m_nodeHandle = m_service->v38();
+    m_api->v62(1, m_entityId, 0);
     return 1;
 }
 
@@ -76,61 +79,61 @@ dword COORDINATOR::Execute(dword delta)
 dword COORDINATOR::Realize(dword delta)
 {
 
-    if (m_328)
+    if (m_cheatCursor)
     {
-        if (m_32C <= 0)
+        if (m_cheatTimeout <= 0)
         {
-            m_32C = 0;
-            m_328 = 0;
-            m_330 = -1;
+            m_cheatTimeout = 0;
+            m_cheatCursor = 0;
+            m_cheatIndex = -1;
         }
         else
         {
-            m_32C--;
+            m_cheatTimeout--;
         }
     }
 
     if (m_dirty)
     {
-        COORDINATOR_STATE *state = (COORDINATOR_STATE *)m_service->v29();
-        byte *buffer = m_texbuf;
-        double v = 255.0;
-        double k;
+        COORDINATOR_STATE *paletteState = (COORDINATOR_STATE *)m_service->v29();
+        byte *paletteBytes = m_texbuf;
+        double level = 255.0;
+        double decay;
 
-        state->m_00 = 0;
-        state->m_04 = buffer;
-        state->m_08 = 256.0f;
-        state->m_1C = m_ints[2];
+        paletteState->unk_00 = 0;
+        paletteState->m_palette = paletteBytes;
+        paletteState->unk_08 = 256.0f;
+        paletteState->unk_1C = m_ints[2];
 
-        k = pow(2.71828, -m_floats[3].f * 0.00390625);
+        decay = pow(2.71828, -m_floats[3].asFloat * 0.00390625);
 
-        for (long i = 0; i < 0x10000; i++)
+        for (long index = 0; index < 0x10000; index++)
         {
-            v *= k;
-            long c = 255 - (long)v;
+            level *= decay;
+            long shade = 255 - (long)level;
 
-            if (c > (long)m_ints[0])
-                c = (long)m_ints[0];
+            if (shade > (long)m_ints[0])
+                shade = (long)m_ints[0];
 
-            buffer[i] = (byte)(255 - c);
+            paletteBytes[index] = (byte)(255 - shade);
         }
 
-        state->m_0C = m_floats[2].f;
-        state->m_10 = m_vecs[2];
+        paletteState->unk_0C = m_floats[2].asFloat;
+        paletteState->unk_10 = m_vecs[2];
         m_service->v30();
 
-        if (m_314 >= 0)
+        if (m_nodeHandle >= 0)
         {
-            RENDER_NODE_UNION *node = (RENDER_NODE_UNION *)m_service->v40(m_314);
-            VEC3_UNION pos;
+            RENDER_NODE_UNION *node = (RENDER_NODE_UNION *)m_service->v40(m_nodeHandle);
+            VEC3_UNION nodePos;
 
             node->m_kind = 1;
             node->m_34 = 0;
-            pos.x = m_vecs[1].x * 300.0f;
-            pos.y = m_vecs[1].y * 300.0f;
-            pos.z = m_vecs[1].z * 300.0f;
-            node->pos = pos;
-            node->m_30 = m_floats[4].f;
+            nodePos.x = m_vecs[1].x * 300.0f;
+            nodePos.y = m_vecs[1].y * 300.0f;
+            nodePos.z = m_vecs[1].z * 300.0f;
+            node->pos = nodePos;
+            node->m_30 = m_floats[4].asFloat;
             node->colour = m_vecs[0];
         }
 
@@ -151,8 +154,8 @@ dword COORDINATOR::ProcessMessage(MESSAGE *message)
     {
         UpdateWeather();
 
-        if (m_320 != -1)
-            (VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_320, 0, 0);
+        if (m_tornadoHandle != -1)
+            (VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_tornadoHandle, 0, 0);
     }
 
     return 0;
@@ -167,82 +170,82 @@ dword COORDINATOR::f5(dword msg, dword wparam, dword lparam)
         {
             if (GetAsyncKeyState(0x11) < 0)
             {
-                m_328 = 0;
-                m_330 = -1;
-                m_32C = 1000;
+                m_cheatCursor = 0;
+                m_cheatIndex = -1;
+                m_cheatTimeout = 1000;
             }
             return 0;
         }
 
-        if (m_32C > 0)
+        if (m_cheatTimeout > 0)
         {
-            char *p;
+            char *cheatCursor;
 
             if (GetAsyncKeyState(0x11) < 0)
             {
-                m_328 = 0;
+                m_cheatCursor = 0;
                 goto fail;
             }
 
-            p = m_328;
+            cheatCursor = m_cheatCursor;
 
-            if (!p)
+            if (!cheatCursor)
             {
-                m_330 = 0;
-                m_334 = 1;
+                m_cheatIndex = 0;
+                m_cheatLength = 1;
 
                 while (1)
                 {
-                    char *s = g_cheats[m_330];
+                    char *cheatEntry = g_cheatTable[m_cheatIndex];
 
-                    m_328 = s;
-                    if (!s || *s == (char)(wparam ^ 0x31))
+                    m_cheatCursor = cheatEntry;
+                    if (!cheatEntry || *cheatEntry == (char)(wparam ^ 0x31))
                         break;
 
-                    m_330++;
+                    m_cheatIndex++;
                 }
 
-                if (m_328 == 0)
+                if (m_cheatCursor == 0)
                 {
 fail:
-                    m_330 = -1;
-                    m_32C = 0;
+                    m_cheatIndex = -1;
+                    m_cheatTimeout = 0;
                     return 0;
                 }
 
-                m_328++;
+                m_cheatCursor++;
                 return 0;
             }
 
-            char keyByte = (char)(0x31 - 0x69 * m_334);
+            char key = (char)(0x31 - 0x69 * m_cheatLength);
 
-            if (*p == (char)(wparam ^ keyByte))
+            if (*cheatCursor == (char)(wparam ^ key))
             {
-                m_328 = p + 1;
-                m_334++;
-                m_32C = 1000;
+                m_cheatCursor = cheatCursor + 1;
+                m_cheatLength++;
+                m_cheatTimeout = 1000;
             }
 
-            keyByte = (char)(0x31 - 0x69 * m_334);
-            if ((*m_328 ^ keyByte) == 0)
+            key = (char)(0x31 - 0x69 * m_cheatLength);
+            if ((*m_cheatCursor ^ key) == 0)
             {
-                SetInt(0x0D, GetInt(0x0D) ^ (1 << m_330));
-                m_328 = 0;
-                m_330 = -1;
-                m_32C = 0;
+                SetInt(0x0D, GetInt(0x0D) ^ (1 << m_cheatIndex));
+                m_cheatCursor = 0;
+                m_cheatIndex = -1;
+                m_cheatTimeout = 0;
                 return 0;
             }
         }
         else
         {
-            m_328 = 0;
+            m_cheatCursor = 0;
         }
     }
 
     return 0;
 }
 
-dword COORDINATOR::f4(dword a, dword b)
+dword COORDINATOR::f4(dword, dword)
 {
     return 0;
 }
@@ -258,7 +261,7 @@ dword COORDINATOR::GetValue(dword type, int index, dword *out)
             *out = m_ints[index];
             return 1;
         case 1:
-            *out = m_floats[index].bits;
+            *out = m_floats[index].asDword;
             return 1;
         case 2:
             memcpy(out, &m_ints[index], 12);
@@ -279,7 +282,7 @@ dword COORDINATOR::SetValue(dword type, int index, dword *in)
             m_ints[index] = *in;
             return 1;
         case 1:
-            m_floats[index].bits = *in;
+            m_floats[index].asDword = *in;
             return 1;
         case 2:
             memcpy(&m_ints[index], in, 12);
@@ -293,7 +296,7 @@ float COORDINATOR::GetFloat(int index)
 {
     if (index < 0 || index >= 0x20)
         return 0.0f;
-    return m_floats[index].f;
+    return m_floats[index].asFloat;
 }
 
 dword COORDINATOR::SetFloat(int index, float value)
@@ -301,7 +304,7 @@ dword COORDINATOR::SetFloat(int index, float value)
     if (index < 0 || index >= 0x20)
         return 0;
 
-    m_floats[index].f = value;
+    m_floats[index].asFloat = value;
 
     if (index == 2 || index == 3 || index == 4)
         m_dirty = 1;
@@ -363,49 +366,49 @@ void COORDINATOR::UpdateWeather()
 {
     if (m_ints[11] & 1)
     {
-        if (m_318 == -1)
-            m_318 = m_api->v35("rain", 0x40, 0);
+        if (m_rainHandle == -1)
+            m_rainHandle = m_api->v35("rain", 0x40, 0);
     }
     else
     {
-        if (m_318 != -1)
-            m_api->v37(m_318);
-        m_318 = -1;
+        if (m_rainHandle != -1)
+            m_api->v37(m_rainHandle);
+        m_rainHandle = -1;
     }
 
     if (m_ints[11] & 2)
     {
-        if (m_31C == -1)
-            m_31C = m_api->v35("l_flare", 0x200, 0);
+        if (m_flareHandle == -1)
+            m_flareHandle = m_api->v35("l_flare", 0x200, 0);
     }
     else
     {
-        if (m_31C != -1)
-            m_api->v37(m_31C);
-        m_31C = -1;
+        if (m_flareHandle != -1)
+            m_api->v37(m_flareHandle);
+        m_flareHandle = -1;
     }
 
     if (m_ints[11] & 4)
     {
-        if (m_320 == -1)
-            m_320 = m_api->v35("tornado", 0x2D, 0);
+        if (m_tornadoHandle == -1)
+            m_tornadoHandle = m_api->v35("tornado", 0x2D, 0);
     }
     else
     {
-        if (m_320 != -1)
-            m_api->v37(m_320);
-        m_320 = -1;
+        if (m_tornadoHandle != -1)
+            m_api->v37(m_tornadoHandle);
+        m_tornadoHandle = -1;
     }
 
     if (m_ints[11] & 8)
     {
-        if (m_324 == -1)
-            m_324 = m_api->v35("lightning", 0x3F, 0);
+        if (m_lightningHandle == -1)
+            m_lightningHandle = m_api->v35("lightning", 0x3F, 0);
     }
     else
     {
-        if (m_324 != -1)
-            m_api->v37(m_324);
-        m_324 = -1;
+        if (m_lightningHandle != -1)
+            m_api->v37(m_lightningHandle);
+        m_lightningHandle = -1;
     }
 }
