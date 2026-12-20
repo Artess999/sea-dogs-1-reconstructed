@@ -11,13 +11,13 @@
 // (its vtable is one slot). The vertex block at +0x28 is what SERVICE slot 0xB0
 // draws.
 
-// The node the target id resolves to: the size field the marker offset scales
+// The node the target id resolves to: the radius field the marker offset scales
 // with at +0x134 and the translation at +0x140.
 struct MARKER_NODE
 {
-    char pad0[0x134];
-    float m_134;      // +0x134
-    char pad1[0x08];  // +0x138 .. +0x13F
+    char pad_000[0x134];
+    float m_radius;      // +0x134
+    char pad_138[0x08];  // +0x138 .. +0x13F
     float x, y, z;    // +0x140 .. +0x14B
 };
 

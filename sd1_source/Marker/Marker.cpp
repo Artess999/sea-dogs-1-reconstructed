@@ -24,10 +24,10 @@ dword MARKER::Init(void *api)
     if (!m_service)
         return 0;
 
-    for (dword i = 0; i < 16; ++i)
+    for (dword entryIndex = 0; entryIndex < 16; ++entryIndex)
     {
-        m_entries[i].m_api = m_api;
-        m_entries[i].m_service = m_service;
+        m_entries[entryIndex].m_api = m_api;
+        m_entries[entryIndex].m_service = m_service;
     }
 
     m_flags |= 1;
@@ -36,54 +36,54 @@ dword MARKER::Init(void *api)
 
 dword MARKER::ProcessMessage(MESSAGE *message)
 {
-    int i;
+    int entryIndex;
 
     if (message->head.type == 0x0E)
     {
         message = (MESSAGE *)&message->reserved;
-        dword id = ((MESSAGE_PAYLOAD_WORD *)message)->word0;
-        char flag = (char)((MESSAGE_PAYLOAD_WORD *)message)->word1;
+        dword targetId = ((MESSAGE_PAYLOAD_WORD *)message)->word0;
+        char spawnFlag = (char)((MESSAGE_PAYLOAD_WORD *)message)->word1;
 
-        if (flag)
+        if (spawnFlag)
         {
-            for (i = 0; i < 16; ++i)
-                m_entries[i].Kill();
+            for (entryIndex = 0; entryIndex < 16; ++entryIndex)
+                m_entries[entryIndex].Kill();
 
-            for (i = 0; i < 16; ++i)
-                if (id == m_entries[i].m_target)
+            for (entryIndex = 0; entryIndex < 16; ++entryIndex)
+                if (targetId == m_entries[entryIndex].m_target)
                 {
-                    m_entries[i].Spawn(id);
+                    m_entries[entryIndex].Spawn(targetId);
                     return 0;
                 }
 
-            for (i = 0; i < 16; ++i)
-                if (m_entries[i].m_dead)
+            for (entryIndex = 0; entryIndex < 16; ++entryIndex)
+                if (m_entries[entryIndex].m_dead)
                 {
-                    m_entries[i].Spawn(id);
+                    m_entries[entryIndex].Spawn(targetId);
                     return 0;
                 }
         }
-        else if (id != (dword)-1)
+        else if (targetId != (dword)-1)
         {
-            for (i = 0; i < 16; ++i)
-                if (id == m_entries[i].m_target)
-                    m_entries[i].Kill();
+            for (entryIndex = 0; entryIndex < 16; ++entryIndex)
+                if (targetId == m_entries[entryIndex].m_target)
+                    m_entries[entryIndex].Kill();
         }
         else
         {
-            for (i = 0; i < 16; ++i)
-                m_entries[i].Kill();
+            for (entryIndex = 0; entryIndex < 16; ++entryIndex)
+                m_entries[entryIndex].Kill();
         }
     }
     return 0;
 }
 
-dword MARKER::f4(dword a, dword b)
+dword MARKER::f4(dword deltaMs, dword mode)
 {
-    if (b != 0)
+    if (mode != 0)
         return 0;
 
-    float step = (float)a * 0.001f;
+    float step = (float)deltaMs * 0.001f;
 
     m_service->v27(0x15, 4);
     m_service->v27(0x0F, 0);
@@ -92,8 +92,8 @@ dword MARKER::f4(dword a, dword b)
     m_service->v27(0x1B, 1);
     m_service->v27(0x0E, 0);
 
-    for (dword i = 0; i < 16; ++i)
-        m_entries[i].Realize(step);
+    for (dword entryIndex = 0; entryIndex < 16; ++entryIndex)
+        m_entries[entryIndex].Realize(step);
 
     m_service->v27(0x1B, 0);
     m_service->v27(0x0E, 1);
