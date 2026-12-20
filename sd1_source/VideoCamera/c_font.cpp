@@ -9,8 +9,8 @@ static char g_record[] = "Record";
 VIDEO_HUD::VIDEO_HUD()
 {
     m_time = 0;
-    m_buf1[0] = 0;
-    m_buf2[0] = 0;
+    m_framesText[0] = 0;
+    m_sizeText[0] = 0;
 }
 
 VIDEO_HUD::~VIDEO_HUD()
@@ -25,16 +25,16 @@ void VIDEO_HUD::Tick(int delta)
 
 void VIDEO_HUD::InitFont(unsigned int width, unsigned int height)
 {
-    int cWidth = (int)(width * 0.02f);
-    int cHeight = (int)(height * 0.05f);
+    int charWidth = (int)(width * 0.02f);
+    int charHeight = (int)(height * 0.05f);
 
-    m_font = CreateFontA(cHeight, cWidth, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 1, g_arial);
-    m_0C = 5;
-    m_10 = 5;
-    m_18 = 5;
-    m_1C = 5;
-    m_24 = 5;
-    m_14 = cWidth + 10;
-    m_20 = cHeight + 8;
-    m_28 = cHeight * 2 + 11;
+    m_font = CreateFontA(charHeight, charWidth, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 1, g_arial);
+    unk_0C = 5;
+    unk_10 = 5;
+    unk_18 = 5;
+    unk_1C = 5;
+    unk_24 = 5;
+    unk_14 = charWidth + 10;
+    unk_20 = charHeight + 8;
+    unk_28 = charHeight * 2 + 11;
 }
