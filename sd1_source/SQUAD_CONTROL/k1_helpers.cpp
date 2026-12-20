@@ -5,16 +5,16 @@
 #include <string.h>
 #include "SQUAD_CONTROL.h"
 
-int SQUAD_CONTROL::AddShip(long engineId)
+int SQUAD_CONTROL::ADD_sco(long engine_id)
 {
     try
     {
-        SQC_ENTITY *shipEntity = (SQC_ENTITY *)m_api->GetEntity(engineId);
+        SQC_ENTITY *shipEntity = (SQC_ENTITY *)m_api->GetEntity(engine_id);
         int entryIndex = m_shipCount;
         if (entryIndex < 256)
         {
             SQC_ENTRY &entry = m_entries[entryIndex];
-            entry.m_shipId = engineId;
+            entry.m_shipId = engine_id;
             entry.m_ship = 0;
             entry.m_data.m_target = 0;
             entry.m_data.m_actionIndex = 0;
@@ -39,7 +39,7 @@ int SQUAD_CONTROL::AddShip(long engineId)
     }
 }
 
-int SQUAD_CONTROL::DelShip(long engineId)
+int SQUAD_CONTROL::DEL_sco(long engine_id)
 {
     try
     {
@@ -50,7 +50,7 @@ int SQUAD_CONTROL::DelShip(long engineId)
         int i;
         for (i = 0; i < m_shipCount; ++i)
         {
-            if (m_entries[i].m_shipId == engineId)
+            if (m_entries[i].m_shipId == engine_id)
             {
                 while (i < m_shipCount - 1)
                 {
@@ -85,7 +85,7 @@ int SQUAD_CONTROL::DelShip(long engineId)
     }
 }
 
-void SQUAD_CONTROL::AddAllShips()
+void SQUAD_CONTROL::ADDALL_sco()
 {
     try
     {
@@ -94,14 +94,14 @@ void SQUAD_CONTROL::AddAllShips()
         {
             do
             {
-                AddShip(entityId);
+                ADD_sco(entityId);
                 entityId = (int)m_api->SelectNextEntity();
             } while (entityId > 0);
             m_currentShip = (dword)m_playerShip;
             m_shipInfo.SetSystem((SQC_SYSTEM *)m_playerShip);
             entityId = (int)m_api->FindEntityByName(g_strFort, 0);
             if (entityId >= 0)
-                AddShip(entityId);
+                ADD_sco(entityId);
         }
     }
     catch (int errorCode)
@@ -117,7 +117,7 @@ void SQUAD_CONTROL::AddAllShips()
     }
 }
 
-void SQUAD_CONTROL::DelAllShips()
+void SQUAD_CONTROL::DELALL_sco()
 {
     try
     {
