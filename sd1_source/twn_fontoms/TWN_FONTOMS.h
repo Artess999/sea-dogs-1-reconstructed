@@ -47,7 +47,7 @@ struct TWN_ACTION
 };
 
 // The shared 0x158-byte entity prefix (same family as CAM_TWN_BASE /
-// DRUNKARD_BASE): nine Entity slots followed by SetValue/Set6.
+// DRUNKARD_BASE): nine Entity slots followed by SetValue/SetAllValues.
 class TWN_FONTOMS_BASE : public Entity
 {
 public:
@@ -55,29 +55,29 @@ public:
 
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
+    virtual dword f4(dword, dword);
     virtual dword ProcessMessage(MESSAGE *message);
     virtual dword SetValue(dword index, float value);
-    virtual dword Set6(float v0, float v1, float v2, float v3, float v4, float v5);
+    virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
 
-    dword m_04;          // +0x004
-    dword m_08;          // +0x008
+    dword m_id;          // +0x004
+    dword unk_08;        // +0x008
     dword m_flags;       // +0x00C
     long m_handle;       // +0x010
-    dword m_14;          // +0x014
-    dword m_18;          // +0x018
+    dword unk_14;        // +0x014
+    dword unk_18;        // +0x018
     byte pad_01C[0x0C];  // +0x01C .. +0x027
-    dword m_28;          // +0x028
+    dword unk_28;        // +0x028
     byte pad_02C[0x08];  // +0x02C .. +0x033
-    dword m_34;          // +0x034
+    dword unk_34;        // +0x034
     byte pad_038[0x08];  // +0x038 .. +0x03F
-    dword m_40;          // +0x040
+    dword unk_40;        // +0x040
     byte pad_044[0x0C];  // +0x044 .. +0x04F
-    void *m_50;          // +0x050
+    void *unk_50;        // +0x050
     byte pad_054[0x30];  // +0x054 .. +0x083
     float m_matrix[16];  // +0x084 .. +0x0C3
     byte pad_0C4[0x40];  // +0x0C4 .. +0x103
-    dword m_104[3];      // +0x104 .. +0x10F
+    dword unk_104[3];    // +0x104 .. +0x10F
     byte pad_110[0x30];  // +0x110 .. +0x13F
 
     union
@@ -119,11 +119,11 @@ public:
     virtual void s16();
     virtual void s17();
     virtual void s18();
-    virtual float v19(dword handle, float *out1, float *out2);  // +0x4C
-    virtual long v20(dword handle);                             // +0x50
-    virtual void *v21(void *a, void *b, dword c, dword d);      // +0x54
-    virtual void s22();                                         // +0x58
-    virtual float v23(dword handle, float value);               // +0x5C
+    virtual float v19(dword handle, float *boundsA, float *boundsB);               // +0x4C
+    virtual long v20(dword handle);                                                // +0x50
+    virtual void *v21(void *points, void *other, dword handle, dword groupIndex);  // +0x54
+    virtual void s22();                                                            // +0x58
+    virtual float v23(dword handle, float value);                                  // +0x5C
     virtual void s24();
     virtual void s25();
     virtual void s26();
@@ -132,7 +132,8 @@ public:
     virtual void s29();
     virtual void s30();
     virtual void s31();
-    virtual float v32(float *a, float *b, void *c, void *d, void *e, float *f, dword g, void *h);  // +0x80
+    virtual float v32(float *start, float *end, void *hitId, void *hitFlag, void *hitParam, float *out, dword flags,
+                      void *filterList);  // +0x80
 };
 
 // Context-3 effect service object returned through VAPI::v59(VAPI::v50(3)).
@@ -154,14 +155,14 @@ public:
     virtual dword Init(void *api);
     virtual dword Execute(dword delta);
     virtual dword Realize(dword delta);
-    virtual dword f5(dword a, dword b, dword c);
+    virtual dword f5(dword, dword, dword);
     virtual dword ProcessMessage(MESSAGE *message);
 
     int CheckZombi();
     int CheckMan();
     int CheckTrace();
-    void UpdateDirection(dword value);
-    void SetQueue(int a0, int a1, int a2, int a3);
+    void UpdateDirection(dword);
+    void SetQueue(int action1, int action2, int action3, int action4);
     void LoadActions(const char *filename);
 
     TWN_IDF m_file;                             // +0x158 .. +0x22417

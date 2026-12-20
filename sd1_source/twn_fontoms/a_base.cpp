@@ -6,9 +6,9 @@
 TWN_FONTOMS_BASE::TWN_FONTOMS_BASE()
 {
     memset(m_matrix, 0, sizeof(m_matrix));
-    memset(m_104, 0, sizeof(m_104));
+    memset(unk_104, 0, sizeof(unk_104));
     memset(m_value, 0, sizeof(m_value));
-    m_18 = 1;
+    unk_18 = 1;
     m_handle = -1;
 }
 
@@ -23,7 +23,7 @@ dword TWN_FONTOMS_BASE::Realize(dword delta)
     return 0;
 }
 
-dword TWN_FONTOMS_BASE::f4(dword a, dword b)
+dword TWN_FONTOMS_BASE::f4(dword, dword)
 {
     return 1;
 }
@@ -33,14 +33,14 @@ dword TWN_FONTOMS_BASE::ProcessMessage(MESSAGE *message)
     return 0;
 }
 
-dword TWN_FONTOMS_BASE::Set6(float v0, float v1, float v2, float v3, float v4, float v5)
+dword TWN_FONTOMS_BASE::SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5)
 {
-    m_value[0] = v0;
-    m_value[1] = v1;
-    m_value[2] = v2;
-    m_value[3] = v3;
-    m_value[4] = v4;
-    m_value[5] = v5;
+    m_value[0] = value0;
+    m_value[1] = value1;
+    m_value[2] = value2;
+    m_value[3] = value3;
+    m_value[4] = value4;
+    m_value[5] = value5;
     return 1;
 }
 
@@ -115,14 +115,14 @@ BOOL TWN_IDF::LoadIndex()
         return 0;
 
     SetFilePointer(m_hFile, 12, NULL, FILE_BEGIN);
-    dword pos = 12;
-    for (int i = 0; i < m_recordCount; ++i)
+    dword offset = 12;
+    for (int record = 0; record < m_recordCount; ++record)
     {
-        m_offsets[i] = pos;
-        LoadRecord(i);
-        m_sizes[i] = m_fields[0].unk_00;
-        pos += TWN_IDF_FIELD_SIZE * m_fieldCount + 4;
-        SetFilePointer(m_hFile, pos, NULL, FILE_BEGIN);
+        m_offsets[record] = offset;
+        LoadRecord(record);
+        m_sizes[record] = m_fields[0].unk_00;
+        offset += TWN_IDF_FIELD_SIZE * m_fieldCount + 4;
+        SetFilePointer(m_hFile, offset, NULL, FILE_BEGIN);
     }
     return 1;
 }
@@ -148,12 +148,12 @@ BOOL TWN_IDF::LoadRecord(int index)
 
     if (m_cacheEnabled)
     {
-        for (int i = 0; i < m_cacheCount; ++i)
+        for (int cacheIndex = 0; cacheIndex < m_cacheCount; ++cacheIndex)
         {
-            if ((int)m_cacheIds[i] == index)
+            if ((int)m_cacheIds[cacheIndex] == index)
             {
-                m_fieldCount = m_cache[i].fieldCount;
-                memcpy(m_fields, m_cache[i].fields, TWN_IDF_FIELD_SIZE * m_fieldCount);
+                m_fieldCount = m_cache[cacheIndex].fieldCount;
+                memcpy(m_fields, m_cache[cacheIndex].fields, TWN_IDF_FIELD_SIZE * m_fieldCount);
                 return 1;
             }
         }
@@ -191,12 +191,12 @@ const char *TWN_IDF::FindField(int record, const char *fieldName)
         return 0;
 
     LoadRecord(record);
-    for (dword i = 0; i < m_fieldCount; ++i)
+    for (dword fieldIndex = 0; fieldIndex < m_fieldCount; ++fieldIndex)
     {
-        if (_strcmpi(fieldName, m_fields[i].name) == 0)
+        if (_strcmpi(fieldName, m_fields[fieldIndex].name) == 0)
         {
-            m_lastFieldIndex = (int)i;
-            return m_fields[i].value;
+            m_lastFieldIndex = (int)fieldIndex;
+            return m_fields[fieldIndex].value;
         }
     }
     return 0;
