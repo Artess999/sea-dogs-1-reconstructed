@@ -101,12 +101,11 @@ long LAYER::Reset()
 
     for (int i = 0; i < m_entityCount; ++i)
     {
-        ENGINE_ENTITY * obj = m_entities[i];
-        if (obj)
+        if (m_entities[i])
         {
-            dword id = (dword)obj->m.m_serviceId;
-            m_api1.v09(obj);
-            obj->Destroy(1);
+            dword id = m_entities[i]->m.m_serviceId;
+            m_api1.v09(m_entities[i]);
+            delete m_entities[i];
             m_entities[i] = 0;
             m_api1.v04(id);
         }
@@ -115,7 +114,7 @@ long LAYER::Reset()
 
     if (m_exclusiveEntity)
     {
-        m_exclusiveEntity->Destroy(1);
+        delete m_exclusiveEntity;
         m_exclusiveEntity = 0;
         m_api1.v03((void *)m_moduleName, (void *)m_moduleName);
     }

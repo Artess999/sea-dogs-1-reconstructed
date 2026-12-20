@@ -443,7 +443,7 @@ BOOL LAYER::DeleteEntity(int handle, int freeEntity)
             m_handleMap[handle] = -1;
             m_api1.v09((void *)savedEntity);
             if (savedEntity != 0)
-                savedEntity->Destroy(1);
+                delete savedEntity;
             m_api1.v04((dword)serviceId);
         }
         return m_entities[slotIndex] != 0 || slotIndex >= m_entityCount;
@@ -549,7 +549,7 @@ int LAYER::CreateEntity(const char * name, const char * category,
         int slot = AllocSlot(type);
         if (slot < 0 || slot >= 0x2800)
         {
-            entity->Destroy(1);
+            delete entity;
             return -1;
         }
 
@@ -1022,7 +1022,7 @@ void LAYER::SetExclusiveEntity(int mode, const char * name)
     {
         if (m_exclusiveEntity != 0)
         {
-            m_exclusiveEntity->Destroy(1);
+            delete m_exclusiveEntity;
             m_exclusiveEntity = 0;
             m_api1.v03((void *)(m_moduleName), (void *)m_moduleName);
         }

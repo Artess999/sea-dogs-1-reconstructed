@@ -202,7 +202,7 @@ int ENGINE_SERVER::HardwareRestart()
 
         if (m_coreModule)
         {
-            m_coreModule->Destroy(1);
+            delete m_coreModule;
             m_coreModule = 0;
         }
 
@@ -619,7 +619,7 @@ int ENGINE_SERVER::Shutdown()
 
     if (m_coreModule)
     {
-        m_coreModule->Destroy(1);
+        delete m_coreModule;
         m_coreModule = 0;
     }
 

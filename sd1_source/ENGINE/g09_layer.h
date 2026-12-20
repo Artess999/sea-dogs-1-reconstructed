@@ -64,7 +64,7 @@ union ENGINE_ENTITY_DATA
 class ENGINE_ENTITY
 {
 public:
-    virtual void Destroy(dword flags);                          // +0x00
+    virtual ~ENGINE_ENTITY();                                   // +0x00
     virtual dword Init(API_BASE_CON * service);               // +0x04
     virtual dword Execute(dword delta);                         // +0x08
     virtual dword Realize(dword delta);                         // +0x0C
