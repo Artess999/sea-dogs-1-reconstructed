@@ -17,14 +17,14 @@ struct MAP_EVENT_MESSAGE
     char text[1];  // +0x18
 };
 
-void CMainMap::OpenIsland(char *newIslandName, BOOL setShip)
+void CMainMap::OpenIsland(char *_NewIslandName, BOOL set_ship)
 {
     try
     {
         int islandIndex = -1;
         for (int i = 0; i < m_islandCount; ++i)
         {
-            if (!_strcmpi(newIslandName, m_islands[i].name))
+            if (!_strcmpi(_NewIslandName, m_islands[i].name))
             {
                 islandIndex = i;
                 break;
@@ -39,7 +39,7 @@ void CMainMap::OpenIsland(char *newIslandName, BOOL setShip)
         int ty = row * 60 + 30;
         m_mapShiftX = (float)(tx - (int)((float)m_mapRect.right * g_half));
         m_mapShiftY = (float)(ty - (int)((float)m_mapRect.bottom * g_half));
-        if (setShip)
+        if (set_ship)
         {
             m_shipX = (float)tx;
             m_shipY = (float)ty;
@@ -63,14 +63,14 @@ void CMainMap::OpenIsland(char *newIslandName, BOOL setShip)
     }
 }
 
-void CMainMap::OpenIsland(long islandIndex, long cell)
+void CMainMap::OpenIsland(long i, long cell)
 {
     try
     {
-        m_visibleIslands[m_visibleIslandCount] = (int)islandIndex;
+        m_visibleIslands[m_visibleIslandCount] = (int)i;
         ++m_visibleIslandCount;
         m_scroll->SetScrollRange(0, 0, m_visibleIslandCount);
-        m_islands[islandIndex].active = 1;
+        m_islands[i].active = 1;
         int row = (int)cell / 20;
         int col = (int)cell % 20;
         int tx = col * 60 + 30;
@@ -122,13 +122,13 @@ int CMainMap::UpdatePlayerHP()
     return total;
 }
 
-BOOL CMainMap::ProcessMessage(LPBYTE data)
+BOOL CMainMap::ProcessMessage(LPBYTE pMData)
 {
     try
     {
-        if (!data)
+        if (!pMData)
             return 0;
-        MAP_EVENT_MESSAGE *msg = (MAP_EVENT_MESSAGE *)data;
+        MAP_EVENT_MESSAGE *msg = (MAP_EVENT_MESSAGE *)pMData;
         int messageId = msg->id;
         if (messageId < 0x7D7)
         {
@@ -192,17 +192,17 @@ BOOL CMainMap::ProcessMessage(LPBYTE data)
     }
 }
 
-BOOL CMainMap::ProcessMessage(DWORD msg, DWORD wParam, DWORD lParam)
+BOOL CMainMap::ProcessMessage(DWORD iMsg, DWORD wParam, DWORD lParam)
 {
     try
     {
         POINT pt;
         MapGetCursor(&pt);
-        if (msg == 0x201)
+        if (iMsg == 0x201)
         {
             m_suppressIslandMessage = 0;
         }
-        else if (msg == 0x202)
+        else if (iMsg == 0x202)
         {
             m_suppressIslandMessage = 0;
             if (m_messageOpen == 0)
@@ -244,7 +244,7 @@ BOOL CMainMap::ProcessMessage(DWORD msg, DWORD wParam, DWORD lParam)
                 }
             }
         }
-        else if (msg == 0x100)
+        else if (iMsg == 0x100)
         {
             if (wParam == 0x0D || wParam == 0x20)
             {
@@ -292,7 +292,7 @@ BOOL CMainMap::ProcessMessage(DWORD msg, DWORD wParam, DWORD lParam)
                 }
             }
         }
-        m_map2d->ProcessEvent(&pt, (int)msg, (int)wParam, (int)lParam);
+        m_map2d->ProcessEvent(&pt, (int)iMsg, (int)wParam, (int)lParam);
     }
     catch (int e)
     {

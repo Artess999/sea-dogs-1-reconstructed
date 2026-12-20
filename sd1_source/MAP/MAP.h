@@ -407,7 +407,7 @@ class MAP : public Entity
 public:
     MAP();
     virtual ~MAP();
-    virtual dword Init(void *api);
+    virtual dword Init(void *__API);
     virtual dword Execute(dword delta);
     virtual dword Realize(dword delta, dword viewIndex);
     virtual dword ProcessMessage(dword msg, dword wParam, dword lParam);
@@ -575,23 +575,23 @@ public:
     virtual void Start();
     virtual BOOL Stop();
     virtual BOOL Realize();
-    void CheckCell(long cell);
-    void WaitForTime(DWORD deltaTime);
+    void CheckCell(long CELL);
+    void WaitForTime(DWORD DeltaTime);
     void StartNewSector(long island);
-    long GetNationFromLayer(long layer, long x, long z, long nearIsland, long *pattern);
-    long GetShipType(BOOL merchant, long minClass, long maxClass);
-    long GetShipType(BOOL merchant, long classCode);
-    long ProcessPattern(long idx, long nation, long pattern);
-    void CalculateOurEnemyHP(long *ourHp, long *enemyHp);
+    long GetNationFromLayer(long layer, long x, long z, long near_island, long *pattern);
+    long GetShipType(BOOL merchant, long min_class, long max_class);
+    long GetShipType(BOOL merchant, long class_code);
+    long ProcessPattern(long idx, long _nation, long _pattern);
+    void CalculateOurEnemyHP(long *our_hp, long *enemy_hp);
     BOOL isEnemy(long nation1, long nation2);
-    BOOL GetWar(long existLayer, long x, long y, long firstNation, long nearIsland, long *nation);
-    void MapSailAndEvent(DWORD deltaTime, float x, float z);
-    void OpenIsland(char *newIslandName, BOOL setShip);
-    void OpenIsland(long islandIndex, long cell);
+    BOOL GetWar(long exist_layer, long x, long y, long first_nation, long near_island, long *nation);
+    void MapSailAndEvent(DWORD DeltaTime, float x, float z);
+    void OpenIsland(char *_NewIslandName, BOOL set_ship);
+    void OpenIsland(long i, long cell);
     int UpdatePlayerHP();
-    virtual BOOL Execute(DWORD deltaTime);
-    virtual BOOL ProcessMessage(LPBYTE data);
-    virtual BOOL ProcessMessage(DWORD msg, DWORD wParam, DWORD lParam);
+    virtual BOOL Execute(DWORD DeltaTime);
+    virtual BOOL ProcessMessage(LPBYTE pMData);
+    virtual BOOL ProcessMessage(DWORD iMsg, DWORD wParam, DWORD lParam);
     void GoGoGo();
 
     void DrawIslands();
@@ -607,7 +607,7 @@ public:
     void EditCallback(CEdit *edit, char *temp);
     void EditMessagesCallback(CEdit *edit, char *temp);
     void EditAnchorCallback(CEdit *edit, char *temp);
-    BOOL Sail2Island(long visibleIndex);
+    BOOL Sail2Island(long island);
     void EditIslandCallback(CEdit *edit, char *temp);
 
     int m_suppressIslandMessage;
@@ -846,11 +846,11 @@ CScrollBar *__fastcall MapCreateTextBox(const char *app, const char *key, int su
 void __fastcall MapFillRect(int image, int id, int left, int top, int right, int bottom, RECT *out);
 void __fastcall MapLoadLayoutRect(const char *app, const char *key, int id, int dx, int dy, int image, RECT *out);
 
-void __fastcall MapButtonCallback(void *sender, dword user);
-void __fastcall MapEditCallback(void *sender, dword user);
-void __fastcall MapEditMessagesCallback(void *sender, dword user);
-void __fastcall MapEditAnchorCallback(void *sender, dword user);
-void __fastcall MapEditIslandCallback(void *sender, dword user);
+void __fastcall MapButtonCallback(void *b, dword Temp);
+void __fastcall MapEditCallback(void *e, dword Temp);
+void __fastcall MapEditMessagesCallback(void *e, dword Temp);
+void __fastcall MapEditAnchorCallback(void *e, dword Temp);
+void __fastcall MapEditIslandCallback(void *e, dword Temp);
 
 long __cdecl MapDrawText(MAP_FONT *font, char *face, int size, int surface, int x, int y, int flags, int flags2,
                          COLORREF color, const char *fmt, ...);

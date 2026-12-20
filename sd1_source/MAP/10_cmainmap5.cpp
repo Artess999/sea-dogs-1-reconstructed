@@ -6,7 +6,7 @@
 #include <string.h>
 #include "MAP.h"
 
-void CMainMap::SetMessages(BOOL flag, long message, char *text)
+void CMainMap::SetMessages(BOOL flag, long message, char *txt)
 {
     try
     {
@@ -74,9 +74,9 @@ void CMainMap::SetMessages(BOOL flag, long message, char *text)
                 g_mapMessageTexture2 = MapCreateSurface(&msgRect);
             MapBlitRectAt(g_mapMessageTexture2, m_canvasSurface, &m_messageRect, 0, 0, 0);
             MapBlitRect(g_mapMessageTexture2, m_messageTexture, &msgRect, 0);
-            if (!text)
-                text = g_emptyMessage;
-            m_editMessages->SetText(text);
+            if (!txt)
+                txt = g_emptyMessage;
+            m_editMessages->SetText(txt);
             m_editMessages->SetEnabled(1);
             int msgNumber = m_messages[message].number;
             static_cast<CControl *>(m_buttons[4].widget)->SetEnabled(msgNumber == 1 ? 1 : 0);
@@ -143,11 +143,11 @@ void CMainMap::PressExit()
     }
 }
 
-BOOL CMainMap::Sail2Island(long visibleIndex)
+BOOL CMainMap::Sail2Island(long island)
 {
     try
     {
-        int islandIndex = m_visibleIslands[visibleIndex];
+        int islandIndex = m_visibleIslands[island];
         if (islandIndex == m_currentIsland)
             return 0;
         int cell = m_islands[islandIndex].mapCell;
@@ -348,10 +348,10 @@ long CMainMap::SetReputationMessage()
     }
 }
 
-void __fastcall MapButtonCallback(void *sender, dword user)
+void __fastcall MapButtonCallback(void *b, dword Temp)
 {
-    CButton *button = static_cast<CButton *>(static_cast<CControl *>(sender));
-    CMainMap *owner = reinterpret_cast<CMainMap *>(user);
+    CButton *button = static_cast<CButton *>(static_cast<CControl *>(b));
+    CMainMap *owner = reinterpret_cast<CMainMap *>(Temp);
     try
     {
         int pressed = (button->m_result == 1) ? 1 : 0;
@@ -452,10 +452,10 @@ void __fastcall MapButtonCallback(void *sender, dword user)
     }
 }
 
-void __fastcall MapEditCallback(void *sender, dword user)
+void __fastcall MapEditCallback(void *e, dword Temp)
 {
-    CEdit *edit = static_cast<CEdit *>(static_cast<CControl *>(sender));
-    CMainMap *owner = reinterpret_cast<CMainMap *>(user);
+    CEdit *edit = static_cast<CEdit *>(static_cast<CControl *>(e));
+    CMainMap *owner = reinterpret_cast<CMainMap *>(Temp);
     try
     {
         owner->m_redraw = 1;
@@ -501,10 +501,10 @@ void __fastcall MapEditCallback(void *sender, dword user)
     }
 }
 
-void __fastcall MapEditMessagesCallback(void *sender, dword user)
+void __fastcall MapEditMessagesCallback(void *e, dword Temp)
 {
-    CEdit *edit = static_cast<CEdit *>(static_cast<CControl *>(sender));
-    CMainMap *owner = reinterpret_cast<CMainMap *>(user);
+    CEdit *edit = static_cast<CEdit *>(static_cast<CControl *>(e));
+    CMainMap *owner = reinterpret_cast<CMainMap *>(Temp);
     try
     {
         owner->m_redraw = 1;
@@ -559,10 +559,10 @@ void __fastcall MapEditMessagesCallback(void *sender, dword user)
     }
 }
 
-void __fastcall MapEditAnchorCallback(void *sender, dword user)
+void __fastcall MapEditAnchorCallback(void *e, dword Temp)
 {
-    CEdit *edit = static_cast<CEdit *>(static_cast<CControl *>(sender));
-    CMainMap *owner = reinterpret_cast<CMainMap *>(user);
+    CEdit *edit = static_cast<CEdit *>(static_cast<CControl *>(e));
+    CMainMap *owner = reinterpret_cast<CMainMap *>(Temp);
     try
     {
         if (edit->m_result == 100 && owner->m_messageOpen == 0)
@@ -611,10 +611,10 @@ void __fastcall MapEditAnchorCallback(void *sender, dword user)
     }
 }
 
-void __fastcall MapEditIslandCallback(void *sender, dword user)
+void __fastcall MapEditIslandCallback(void *e, dword Temp)
 {
-    CEdit *edit = static_cast<CEdit *>(static_cast<CControl *>(sender));
-    CMainMap *owner = reinterpret_cast<CMainMap *>(user);
+    CEdit *edit = static_cast<CEdit *>(static_cast<CControl *>(e));
+    CMainMap *owner = reinterpret_cast<CMainMap *>(Temp);
     try
     {
         if (edit->m_result == 100 && owner->m_messageOpen == 0)
