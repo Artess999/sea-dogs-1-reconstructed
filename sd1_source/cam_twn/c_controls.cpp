@@ -10,11 +10,11 @@ static char g_controlsValuesFormat[] = "%d,%d,%d,%d,%d";
 
 int CAM_TWN_CONTROLS::Find(int type, int code)
 {
-    for (int i = 0; i < 0x60; ++i)
+    for (int entryIndex = 0; entryIndex < 0x60; ++entryIndex)
     {
-        CAM_TWN_CONTROL_ENTRY *entry = &m_entries[i];
-        if (entry->unk_00 == (dword)type && (entry->unk_0C == (dword)code || entry->unk_10 == (dword)code))
-            return i;
+        CAM_TWN_CONTROL_ENTRY *entry = &m_entries[entryIndex];
+        if (entry->type == (dword)type && (entry->code1 == (dword)code || entry->code2 == (dword)code))
+            return entryIndex;
     }
     return -1;
 }
