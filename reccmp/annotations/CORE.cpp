@@ -711,7 +711,7 @@ char aMessageTermina_2[17] = "message_terminal";
 // GLOBAL: CORE 0x100193e0
 char aS_4[2] = "s";
 // GLOBAL: CORE 0x100193e4
-char aStr_100193e4[2] = "l";
+char aEventArgInt_SetInterface[2] = "l";
 // GLOBAL: CORE 0x100193e8
 char aWspopup[8] = "wspopup";
 // GLOBAL: CORE 0x100193f0
@@ -723,7 +723,7 @@ char aGorodCff1[11] = "gorod_cff1";
 // GLOBAL: CORE 0x10019414
 char aSs[3] = "ss";
 // GLOBAL: CORE 0x10019418
-char aStr_10019418[2] = "l";
+char aEventArgInt_ActionWindow[2] = "l";
 // GLOBAL: CORE 0x1001941c
 char aActionSA[13] = "Action: %s.a";
 // GLOBAL: CORE 0x1001942c
@@ -735,7 +735,7 @@ char aInvalidActionF[24] = "Invalid action file: %s";
 // GLOBAL: CORE 0x10019474
 char aS_0[2] = "s";
 // GLOBAL: CORE 0x10019478
-char aStr_10019478[2] = "l";
+char aEventArgInt_AddChild[2] = "l";
 // GLOBAL: CORE 0x1001947c
 char aS_1[2] = "s";
 // GLOBAL: CORE 0x10019480
@@ -743,11 +743,11 @@ char aMoney[6] = "money";
 // GLOBAL: CORE 0x10019488
 char aItems[6] = "items";
 // GLOBAL: CORE 0x10019490
-char aStr_10019490[2] = "l";
+char aEventArgInt_AddItem[2] = "l";
 // GLOBAL: CORE 0x10019494
 char aGoods[6] = "goods";
 // GLOBAL: CORE 0x1001949c
-char aStr_1001949c[2] = "l";
+char aEventArgInt_AddGoods[2] = "l";
 // GLOBAL: CORE 0x100194a0
 char aResourceTextsR[30] = "RESOURCE\\TEXTS\\RECORDS\\%s.rcd";
 // GLOBAL: CORE 0x100194c0
@@ -771,11 +771,11 @@ char aMoney_0[6] = "money";
 // GLOBAL: CORE 0x10019590
 char aItems_0[6] = "items";
 // GLOBAL: CORE 0x10019598
-char aStr_10019598[2] = "l";
+char aEventArgInt_RemoveItem[2] = "l";
 // GLOBAL: CORE 0x1001959c
 char aGoods_0[6] = "goods";
 // GLOBAL: CORE 0x100195a4
-char aStr_100195a4[2] = "l";
+char aEventArgInt_RemoveGoods[2] = "l";
 // GLOBAL: CORE 0x100195a8
 char aDExpPointsRemo[22] = "%d exp points removed";
 // GLOBAL: CORE 0x100195c0
@@ -977,7 +977,7 @@ char aMenu_2[5] = "menu";
 // GLOBAL: CORE 0x10019bac
 char aCinema_3[7] = "cinema";
 // GLOBAL: CORE 0x10019bb4
-char aStr_10019bb4[2] = "l";
+char aEventArgInt_RefreshMainInterface[2] = "l";
 // GLOBAL: CORE 0x10019bb8
 char aMenu_1[5] = "menu";
 // GLOBAL: CORE 0x10019bc0
@@ -987,7 +987,7 @@ char aIntro[6] = "intro";
 // GLOBAL: CORE 0x10019bcc
 char aCinema_4[7] = "cinema";
 // GLOBAL: CORE 0x10019bd4
-char aStr_10019bd4[2] = "l";
+char aEventArgInt_RefreshSubInterface[2] = "l";
 // GLOBAL: CORE 0x10019bd8
 char aMessageNocdTga[17] = "message_nocd.tga";
 // GLOBAL: CORE 0x10019bec
@@ -1017,31 +1017,31 @@ char aName_3[5] = "name";
 // GLOBAL: CORE 0x10019ce0
 char aUnknown[8] = "unknown";
 // GLOBAL: CORE 0x10019ce8
-char aStr_10019ce8[2] = "l";
+char aEventArgInt_LoadInterfaceStart[2] = "l";
 // GLOBAL: CORE 0x10019cec
 char aCinema_5[7] = "cinema";
 // GLOBAL: CORE 0x10019cf4
-char aStr_10019cf4[2] = "l";
+char aEventArgInt_ReuseInterface[2] = "l";
 // GLOBAL: CORE 0x10019cf8
-char aStr_10019cf8[2] = "l";
+char aEventArgInt_ReuseInterfaceReady[2] = "l";
 // GLOBAL: CORE 0x10019cfc
 char aS_5[2] = "s";
 // GLOBAL: CORE 0x10019d00
-char aStr_10019d00[2] = "l";
+char aEventArgInt_LoadInterfaceEnd[2] = "l";
 // GLOBAL: CORE 0x10019d04
 char aLoading0Tga[13] = "loading0.tga";
 // GLOBAL: CORE 0x10019d14
-char aStr_10019d14[2] = "l";
+char aEventArgInt_CreateInterfaceLayout[2] = "l";
 // GLOBAL: CORE 0x10019d18
-char aStr_10019d18[2] = "l";
+char aEventArgInt_InterfaceData[2] = "l";
 // GLOBAL: CORE 0x10019d1c
 char aS_6[2] = "s";
 // GLOBAL: CORE 0x10019d20
-char aStr_10019d20[2] = "l";
+char aEventArgInt_NewInterfaceReady[2] = "l";
 // GLOBAL: CORE 0x10019d24
-char aStr_10019d24[2] = "l";
+char aEventArgInt_LoadInterfaceDone[2] = "l";
 // GLOBAL: CORE 0x10019d28
-char aStr_10019d28[2] = "l";
+char aEventArgInt_LoadMainStart[2] = "l";
 // GLOBAL: CORE 0x10019d2c
 char aLoading0Tga_0[13] = "loading0.tga";
 // GLOBAL: CORE 0x10019d3c
@@ -1055,13 +1055,13 @@ char aS_8[2] = "s";
 // GLOBAL: CORE 0x10019d50
 char aS_9[2] = "s";
 // GLOBAL: CORE 0x10019d54
-char aStr_10019d54[2] = "l";
+char aEventArgInt_MainReady[2] = "l";
 // GLOBAL: CORE 0x10019d58
 char aS_10[3] = "%s";
 // GLOBAL: CORE 0x10019d5c
-char aStr_10019d5c[2] = "l";
+char aEventArgInt_LoadMainEnd[2] = "l";
 // GLOBAL: CORE 0x10019d60
-char aStr_10019d60[2] = "l";
+char aEventArgInt_LoadSublevelStart[2] = "l";
 // GLOBAL: CORE 0x10019d64
 char aLoading0Tga_1[13] = "loading0.tga";
 // GLOBAL: CORE 0x10019d74
@@ -1069,11 +1069,11 @@ char aShader_0[7] = "shader";
 // GLOBAL: CORE 0x10019d7c
 char aLll_0[4] = "lll";
 // GLOBAL: CORE 0x10019d80
-char aStr_10019d80[2] = "l";
+char aEventArgInt_SublevelNode[2] = "l";
 // GLOBAL: CORE 0x10019d84
-char aStr_10019d84[2] = "l";
+char aEventArgInt_LoadSublevelEnd[2] = "l";
 // GLOBAL: CORE 0x10019d88
-char aStr_10019d88[2] = "l";
+char aEventArgInt_AddCharacter[2] = "l";
 // GLOBAL: CORE 0x10019d8c
 char aLss[4] = "lss";
 // GLOBAL: CORE 0x10019d90
@@ -1081,11 +1081,11 @@ char aS_11[2] = "s";
 // GLOBAL: CORE 0x10019d94
 char aNavigator[10] = "navigator";
 // GLOBAL: CORE 0x10019da0
-char aStr_10019da0[2] = "l";
+char aEventArgInt_AddCoreCharacter[2] = "l";
 // GLOBAL: CORE 0x10019da4
 char aLss_0[4] = "lss";
 // GLOBAL: CORE 0x10019da8
-char aStr_10019da8[2] = "f";
+char aEventArgFloat_CoreCharacterData[2] = "f";
 // GLOBAL: CORE 0x10019dac
 char aS_12[2] = "s";
 // GLOBAL: CORE 0x10019db0
@@ -1093,11 +1093,11 @@ char aCoordinator[12] = "coordinator";
 // GLOBAL: CORE 0x10019dbc
 char aPlane[6] = "plane";
 // GLOBAL: CORE 0x10019dc4
-char aStr_10019dc4[2] = "l";
+char aEventArgInt_AddTown[2] = "l";
 // GLOBAL: CORE 0x10019dc8
 char aLss_1[4] = "lss";
 // GLOBAL: CORE 0x10019dcc
-char aStr_10019dcc[2] = "f";
+char aEventArgFloat_TownData[2] = "f";
 // GLOBAL: CORE 0x10019dd0
 char aS_13[2] = "s";
 // GLOBAL: CORE 0x10019dd4
@@ -1109,7 +1109,7 @@ char aResourceDialog_0[23] = "resource\\dialogs\\%s_%s";
 // GLOBAL: CORE 0x10019e0c
 char aS_14[2] = "s";
 // GLOBAL: CORE 0x10019e10
-char aStr_10019e10[2] = "l";
+char aEventArgInt_DialogTerminal[2] = "l";
 // GLOBAL: CORE 0x10019e14
 char aResourceQuests_0[16] = "resource\\quests";
 // GLOBAL: CORE 0x10019e24
@@ -1409,17 +1409,17 @@ SCRIPT_ARG_SLOT g_scriptArgs[16];
 // GLOBAL: CORE 0x1002f9b0
 char Default[16];
 // GLOBAL: CORE 0x1001c3a0
-char byte_1001C3A0[1];
+char g_emptyProfileDefault[1];
 // GLOBAL: CORE 0x1001c3a8
 CORE_CORE_TABLE g_coreTable;
 // GLOBAL: CORE 0x1001e398
 CORE_ACTION g_action;
 // GLOBAL: CORE 0x1001f670
-dword g_flagBlock[5];
+dword g_marqueStates[5];
 // GLOBAL: CORE 0x1001f684
 char g_eventText[27][128];
 // GLOBAL: CORE 0x1002050c
-LOG * dword_1002050C;
+LOG * g_log;
 // GLOBAL: CORE 0x10020510
 char ExistingFileName[256];
 // GLOBAL: CORE 0x10020610
@@ -1427,7 +1427,7 @@ char g_goodsNames[128][32];
 // GLOBAL: CORE 0x10021610
 char g_itemNames[128][32];
 // GLOBAL: CORE 0x10022610
-int dword_10022610[3];
+int g_loadingTextures[3];
 // GLOBAL: CORE 0x1002261c
 char NewFileName[260];
 // GLOBAL: CORE 0x10022720
@@ -1435,21 +1435,21 @@ CORE_CONTROLS g_controls;
 // GLOBAL: CORE 0x10022fa8
 CORE_NATION_TABLE g_nationTable;
 // GLOBAL: CORE 0x1002f4b0
-int dword_1002F4B0;
+int g_townRecordCount;
 // GLOBAL: CORE 0x1002f4b4
 CORE_TOWN_RECORD g_townRecords[32];
 // GLOBAL: CORE 0x1002f834
-CORE_WORLD_BLOCK unk_1002F834;
+CORE_WORLD_BLOCK g_townWorldBlock;
 // GLOBAL: CORE 0x1002f898
-int dword_1002F898;
+int g_loadingFrame;
 // GLOBAL: CORE 0x1002f89c
-int dword_1002F89C;
+int g_lastLoadingTick;
 // GLOBAL: CORE 0x1002f8a0
-char unk_1002F8A0[4];
+char g_pathLogic[4];
 // GLOBAL: CORE 0x1002f8a4
-char unk_1002F8A4[4];
+char g_pathSub[4];
 // GLOBAL: CORE 0x1002f8a8
-char byte_1002F8A8[64];
+char g_defaultSubName[64];
 // GLOBAL: CORE 0x10030f94
 void * __pRawDllMain;
 

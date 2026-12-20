@@ -13,7 +13,7 @@ dword LCORE::ProcessMessage(MESSAGE *message)
 {
     try
     {
-        if (m_timer990 > 0 || !message)
+        if (m_sequenceTimer > 0 || !message)
             return 0;
         CORE_PACKET *packet = reinterpret_cast<CORE_PACKET *>(message);
         dword cmd = packet->command;
@@ -24,21 +24,21 @@ dword LCORE::ProcessMessage(MESSAGE *message)
             case 42:
             {
                 DWORD tc = GetTickCount();
-                if (tc - (DWORD)dword_1002F89C >= 0x1E)
+                if (tc - (DWORD)g_lastLoadingTick >= 0x1E)
                 {
-                    dword_1002F89C = (int)tc;
-                    int idx = dword_1002F898 + 1;
-                    dword_1002F898 = idx;
+                    g_lastLoadingTick = (int)tc;
+                    int idx = g_loadingFrame + 1;
+                    g_loadingFrame = idx;
                     if (idx >= 3)
                     {
                         idx = 0;
-                        dword_1002F898 = 0;
+                        g_loadingFrame = 0;
                     }
                     RECT src;
-                    m_renderer->r1C(dword_10022610[idx], &src);
+                    m_renderer->GetSpriteRect(g_loadingTextures[idx], &src);
                     RECT rc = src;
                     OffsetRect(&rc, 5, 5);
-                    m_renderer->r14(0, -1, dword_10022610[dword_1002F898], &rc, &src, 0);
+                    m_renderer->DrawSpriteBlend(0, -1, g_loadingTextures[g_loadingFrame], &rc, &src, 0);
                     return 1;
                 }
                 return 1;
@@ -48,16 +48,16 @@ dword LCORE::ProcessMessage(MESSAGE *message)
                 return 1;
             case 516:
             {
-                m_var97C = 0;
-                m_bufSize740 = (int)arg;
+                m_cinemaMenu = 0;
+                m_interfaceDataSize = (int)arg;
                 if ((int)arg <= 0)
                     return 1;
-                void *buf = realloc(m_buf73C, arg);
-                m_buf73C = buf;
+                void *buf = realloc(m_interfaceData, arg);
+                m_interfaceData = buf;
                 if (buf)
                     memcpy(buf, data, arg);
                 else
-                    m_bufSize740 = 0;
+                    m_interfaceDataSize = 0;
                 return 1;
             }
             case 517:
@@ -70,10 +70,10 @@ dword LCORE::ProcessMessage(MESSAGE *message)
                 else
                 {
                     const char *text = (const char *)data;
-                    memcpy(&m_flag950, data + len, sizeof(m_flag950));
+                    memcpy(&m_messageFlags, data + len, sizeof(m_messageFlags));
                     int time;
                     memcpy(&time, data + len + 4, sizeof(time));
-                    SetStatusMessage((char *)text, m_flag950, time);
+                    SetStatusMessage((char *)text, m_messageFlags, time);
                 }
                 return 1;
             }
@@ -93,20 +93,20 @@ dword LCORE::ProcessMessage(MESSAGE *message)
                 m_prevLocation = m_location;
                 memcpy(&m_location, data + 4, sizeof(m_location));
                 SyncLocationToPlayers();
-                if (!m_var97C)
+                if (!m_cinemaMenu)
                 {
                     switch (m_location.type)
                     {
                         case 1:
-                            m_startup748 = 1;
+                            m_questCheckPending = 1;
                             m_state = 0;
                             strcpy(m_menuName, aSeaSector);
-                            strcpy(m_subName, byte_1002F8A8);
+                            strcpy(m_subName, g_defaultSubName);
                             if (!_strcmpi(m_menuName, aCinema_1))
                             {
-                                m_var970 = 1;
-                                m_var97C = 1;
-                                m_var988 = 0;
+                                m_forceInterfaceReload = 1;
+                                m_cinemaMenu = 1;
+                                unk_988 = 0;
                             }
                             break;
                         case 2:
@@ -114,35 +114,35 @@ dword LCORE::ProcessMessage(MESSAGE *message)
                         case 4:
                         case 5:
                         case 6:
-                            m_startup748 = 1;
+                            m_questCheckPending = 1;
                             m_state = 0;
                             strcpy(m_menuName, aLandSector);
-                            strcpy(m_subName, byte_1002F8A8);
+                            strcpy(m_subName, g_defaultSubName);
                             if (!_strcmpi(m_menuName, aCinema_1))
                             {
-                                m_var970 = 1;
-                                m_var97C = 1;
-                                m_var988 = 0;
+                                m_forceInterfaceReload = 1;
+                                m_cinemaMenu = 1;
+                                unk_988 = 0;
                             }
                             break;
                         case 8:
-                            m_startup748 = 1;
+                            m_questCheckPending = 1;
                             m_state = 0;
                             strcpy(m_menuName, aBoarding);
-                            strcpy(m_subName, byte_1002F8A8);
+                            strcpy(m_subName, g_defaultSubName);
                             if (!_strcmpi(m_menuName, aCinema_1))
                             {
-                                m_var970 = 1;
-                                m_var97C = 1;
-                                m_var988 = 0;
+                                m_forceInterfaceReload = 1;
+                                m_cinemaMenu = 1;
+                                unk_988 = 0;
                             }
                             break;
                         default:
                             break;
                     }
                 }
-                m_var984 = 1;
-                m_var988 = 1;
+                unk_984 = 1;
+                unk_988 = 1;
                 return 0;
             }
             case 805:
@@ -153,13 +153,13 @@ dword LCORE::ProcessMessage(MESSAGE *message)
                 if (target != m_selectedPlayer)
                     return 1;
                 CORE_PLAYER *p = m_players[m_selectedPlayer];
-                if (p->m_profile.field_1C8 > 4)
-                    p->m_profile.field_1C8 = 0;
+                if (p->m_profile.nation > 4)
+                    p->m_profile.nation = 0;
                 if (newIdx > 4)
                     newIdx = 0;
-                if (g_flagBlock[newIdx] == 1)
-                    g_flagBlock[newIdx] = 2;
-                g_flagBlock[p->m_profile.field_1C8] = 1;
+                if (g_marqueStates[newIdx] == 1)
+                    g_marqueStates[newIdx] = 2;
+                g_marqueStates[p->m_profile.nation] = 1;
                 return 1;
             }
             case 2010:
@@ -171,7 +171,7 @@ dword LCORE::ProcessMessage(MESSAGE *message)
                 memcpy(name, data, sizeof(name));
                 int nation;
                 memcpy(&nation, data + sizeof(name), sizeof(nation));
-                for (int i = 0; i < (int)dword_10022FA8; ++i)
+                for (int i = 0; i < (int)g_nationTable.count; ++i)
                 {
                     if (!_strcmpi(g_nations[i].name, name))
                     {
@@ -186,34 +186,34 @@ dword LCORE::ProcessMessage(MESSAGE *message)
                 dword len1 = arg;
                 const char *menu = data;
                 const char *subName = data + len1 + 4;
-                m_startup748 = 1;
+                m_questCheckPending = 1;
                 m_state = 1;
                 strcpy(m_menuName, menu);
-                strcpy(m_subName, subName ? subName : byte_1002F8A8);
+                strcpy(m_subName, subName ? subName : g_defaultSubName);
                 if (!_strcmpi(m_menuName, aCinema_1))
                 {
-                    m_var970 = 1;
-                    m_var97C = 1;
-                    m_var988 = 0;
+                    m_forceInterfaceReload = 1;
+                    m_cinemaMenu = 1;
+                    unk_988 = 0;
                 }
                 return 1;
             }
             case 3002:
                 m_mode = 0;
-                m_var97C = 0;
+                m_cinemaMenu = 0;
                 m_api->v49(2, m_slots[0].handle, 0);
                 {
                     VAPI *iface = m_slots[0].iface;
-                    CORE_ApiTable(iface)->event(iface, 23, iface->v66(), 0, aStr_10019bd4, 1);
+                    CORE_ApiTable(iface)->event(iface, 23, iface->v66(), 0, aEventArgInt_RefreshSubInterface, 1);
                     CORE_ENV *env = (CORE_ENV *)m_api->v31();
                     if (env && (env->unk_000[20] & 1))
-                        m_service1->f6C(2, 2);
+                        m_service1->SetRenderState(2, 2);
                 }
-                m_api->v77(m_var974, 0);
+                m_api->v77(m_previousViewMode, 0);
                 {
                     CORE_VIEW view;
-                    view.field_6C = 16;
-                    view.field_A0 = 0;
+                    view.flags = 16;
+                    view.unk_A0 = 0;
                     m_api->v32(&view, 0);
                 }
                 return 1;
@@ -222,15 +222,15 @@ dword LCORE::ProcessMessage(MESSAGE *message)
                 dword len1 = arg;
                 const char *menu = data;
                 const char *subName = data + len1 + 4;
-                m_startup748 = 1;
+                m_questCheckPending = 1;
                 m_state = 0;
                 strcpy(m_menuName, menu);
-                strcpy(m_subName, subName ? subName : byte_1002F8A8);
+                strcpy(m_subName, subName ? subName : g_defaultSubName);
                 if (!_strcmpi(m_menuName, aCinema_1))
                 {
-                    m_var970 = 1;
-                    m_var97C = 1;
-                    m_var988 = 0;
+                    m_forceInterfaceReload = 1;
+                    m_cinemaMenu = 1;
+                    unk_988 = 0;
                 }
                 return 1;
             }
@@ -241,66 +241,66 @@ dword LCORE::ProcessMessage(MESSAGE *message)
             {
                 dword len = arg;
                 strcpy(m_menuName, (const char *)data);
-                memcpy(&m_unk_9C, data + len, sizeof(m_unk_9C));
+                memcpy(&m_sublevel, data + len, sizeof(m_sublevel));
                 m_state = 2;
                 return 1;
             }
             case 3009:
-                OpenDialogTerminal(packet->field3);
+                OpenDialogTerminal(packet->dialogPlayer);
                 return 1;
             case 3010:
-                if (m_var97C)
+                if (m_cinemaMenu)
                 {
-                    m_var988 = 1;
+                    unk_988 = 1;
                     return 1;
                 }
                 switch (m_location.type)
                 {
                     case 1:
-                        m_startup748 = 1;
+                        m_questCheckPending = 1;
                         m_state = 0;
                         strcpy(m_menuName, aSeaSector);
-                        strcpy(m_subName, byte_1002F8A8);
+                        strcpy(m_subName, g_defaultSubName);
                         break;
                     case 2:
                     case 3:
                     case 4:
                     case 5:
                     case 6:
-                        m_startup748 = 1;
+                        m_questCheckPending = 1;
                         m_state = 0;
                         strcpy(m_menuName, aLandSector);
-                        strcpy(m_subName, byte_1002F8A8);
+                        strcpy(m_subName, g_defaultSubName);
                         break;
                     case 8:
-                        m_startup748 = 1;
+                        m_questCheckPending = 1;
                         m_state = 0;
                         strcpy(m_menuName, aBoarding);
-                        strcpy(m_subName, byte_1002F8A8);
+                        strcpy(m_subName, g_defaultSubName);
                         break;
                     default:
                         return 1;
                 }
                 if (!_strcmpi(m_menuName, aCinema_1))
                 {
-                    m_var970 = 1;
-                    m_var97C = 1;
-                    m_var988 = 0;
+                    m_forceInterfaceReload = 1;
+                    m_cinemaMenu = 1;
+                    unk_988 = 0;
                 }
                 return 1;
             case 3011:
                 unk_330 = 0;
-                if (unk_32C)
+                if (m_returnToMenu)
                 {
-                    m_startup748 = 1;
+                    m_questCheckPending = 1;
                     m_state = 1;
                     strcpy(m_menuName, aMenu_1);
-                    strcpy(m_subName, byte_1002F8A8);
+                    strcpy(m_subName, g_defaultSubName);
                     if (!_strcmpi(m_menuName, aCinema_1))
                     {
-                        m_var970 = 1;
-                        m_var97C = 1;
-                        m_var988 = 0;
+                        m_forceInterfaceReload = 1;
+                        m_cinemaMenu = 1;
+                        unk_988 = 0;
                     }
                 }
                 m_slots[0].iface->v63(-1);
@@ -314,18 +314,18 @@ dword LCORE::ProcessMessage(MESSAGE *message)
             case 3014:
                 if (GetAsyncKeyState(16) >= 0)
                 {
-                    m_startup748 = 1;
+                    m_questCheckPending = 1;
                     m_state = 1;
                     strcpy(m_menuName, aCinema_4);
                     strcpy(m_subName, aIntro);
                     if (!_strcmpi(m_menuName, aCinema_1))
                     {
-                        m_var970 = 1;
-                        m_var97C = 1;
-                        m_var988 = 0;
+                        m_forceInterfaceReload = 1;
+                        m_cinemaMenu = 1;
+                        unk_988 = 0;
                     }
                     m_slots[0].name[0] = 0;
-                    unk_32C = 0;
+                    m_returnToMenu = 0;
                     return 1;
                 }
                 RestoreGameState();
@@ -345,63 +345,63 @@ dword LCORE::ProcessMessage(MESSAGE *message)
                 return 1;
             }
             case 3017:
-                return (dword)m_texture74C;
+                return (dword)m_screenTexture;
             case 3018:
                 return (dword)m_slots[0].iface;
             case 3021:
-                m_block968 = arg ? 1 : 0;
+                m_escapeBlocked = arg ? 1 : 0;
                 return 1;
             case 3022:
-                unk_334 = 1;
+                m_musicPending = 1;
                 strcpy(m_musicName, (const char *)data);
                 return 1;
             case 3023:
                 return (dword)FindPlayerByLocation(&packet->location);
             case 3024:
-                if (!m_startup748)
+                if (!m_questCheckPending)
                     return 1;
                 g_action.SetInterface(m_slots[0].iface, 5000);
                 do
                 {
-                    m_flag744 = 0;
+                    m_questAdvanced = 0;
                     CheckQuests();
-                } while (m_flag744);
-                m_startup748 = 0;
+                } while (m_questAdvanced);
+                m_questCheckPending = 0;
                 return 1;
             case 3025:
                 unk_330 = 0;
-                if (unk_32C)
+                if (m_returnToMenu)
                 {
-                    m_startup748 = 1;
+                    m_questCheckPending = 1;
                     m_state = 1;
                     strcpy(m_menuName, aMenu_2);
-                    strcpy(m_subName, byte_1002F8A8);
+                    strcpy(m_subName, g_defaultSubName);
                     if (!_strcmpi(m_menuName, aCinema_1))
                     {
-                        m_var970 = 1;
-                        m_var97C = 1;
-                        m_var988 = 0;
+                        m_forceInterfaceReload = 1;
+                        m_cinemaMenu = 1;
+                        unk_988 = 0;
                     }
-                    m_var97C = 0;
+                    m_cinemaMenu = 0;
                     return 1;
                 }
                 if (m_slots[0].name[0])
                 {
-                    if (m_var97C && m_var988)
+                    if (m_cinemaMenu && unk_988)
                     {
-                        m_var97C = 0;
+                        m_cinemaMenu = 0;
                         switch (m_location.type)
                         {
                             case 1:
-                                m_startup748 = 1;
+                                m_questCheckPending = 1;
                                 m_state = 0;
                                 strcpy(m_menuName, aSeaSector);
-                                strcpy(m_subName, byte_1002F8A8);
+                                strcpy(m_subName, g_defaultSubName);
                                 if (!_strcmpi(m_menuName, aCinema_1))
                                 {
-                                    m_var970 = 1;
-                                    m_var97C = 1;
-                                    m_var988 = 0;
+                                    m_forceInterfaceReload = 1;
+                                    m_cinemaMenu = 1;
+                                    unk_988 = 0;
                                 }
                                 break;
                             case 2:
@@ -409,74 +409,74 @@ dword LCORE::ProcessMessage(MESSAGE *message)
                             case 4:
                             case 5:
                             case 6:
-                                m_startup748 = 1;
+                                m_questCheckPending = 1;
                                 m_state = 0;
                                 strcpy(m_menuName, aLandSector);
-                                strcpy(m_subName, byte_1002F8A8);
+                                strcpy(m_subName, g_defaultSubName);
                                 if (!_strcmpi(m_menuName, aCinema_1))
                                 {
-                                    m_var970 = 1;
-                                    m_var97C = 1;
-                                    m_var988 = 0;
+                                    m_forceInterfaceReload = 1;
+                                    m_cinemaMenu = 1;
+                                    unk_988 = 0;
                                 }
                                 break;
                             case 8:
-                                m_startup748 = 1;
+                                m_questCheckPending = 1;
                                 m_state = 0;
                                 strcpy(m_menuName, aBoarding);
-                                strcpy(m_subName, byte_1002F8A8);
+                                strcpy(m_subName, g_defaultSubName);
                                 if (!_strcmpi(m_menuName, aCinema_1))
                                 {
-                                    m_var970 = 1;
-                                    m_var97C = 1;
-                                    m_var988 = 0;
+                                    m_forceInterfaceReload = 1;
+                                    m_cinemaMenu = 1;
+                                    unk_988 = 0;
                                 }
                                 break;
                             default:
                                 break;
                         }
-                        m_var988 = 0;
+                        unk_988 = 0;
                         return 1;
                     }
                     if (_strcmpi(m_slots[m_mode].name, aCinema_3))
                         m_mode = 0;
                     else
-                        m_mode = m_var980;
+                        m_mode = m_previousMode;
                     m_api->v49(2, m_slots[m_mode].handle, 0);
                     VAPI *iface = m_slots[m_mode].iface;
-                    CORE_ApiTable(iface)->event(iface, 23, iface->v66(), 0, aStr_10019bb4, 1);
+                    CORE_ApiTable(iface)->event(iface, 23, iface->v66(), 0, aEventArgInt_RefreshMainInterface, 1);
                     CORE_ENV *env = (CORE_ENV *)m_api->v31();
                     if (env && (env->unk_000[20] & 1))
-                        m_service1->f6C(2, 2);
+                        m_service1->SetRenderState(2, 2);
                     m_api->v30(4);
                     {
                         CORE_VIEW view;
-                        view.field_6C = 16;
-                        view.field_A0 = 0;
+                        view.flags = 16;
+                        view.unk_A0 = 0;
                         m_api->v32(&view, 0);
                     }
-                    m_var97C = 0;
+                    m_cinemaMenu = 0;
                     return 1;
                 }
                 RestoreGameState();
-                m_var97C = 0;
+                m_cinemaMenu = 0;
                 return 1;
             case 3027:
             {
-                m_startup748 = 1;
+                m_questCheckPending = 1;
                 m_state = 1;
                 strcpy(m_menuName, aCinema_2);
                 if (data)
                     strcpy(m_subName, (const char *)data);
                 else
-                    strcpy(m_subName, byte_1002F8A8);
+                    strcpy(m_subName, g_defaultSubName);
                 if (!_strcmpi(m_menuName, aCinema_1))
                 {
-                    m_var970 = 1;
-                    m_var97C = 1;
-                    m_var988 = 0;
+                    m_forceInterfaceReload = 1;
+                    m_cinemaMenu = 1;
+                    unk_988 = 0;
                 }
-                unk_32C = 1;
+                m_returnToMenu = 1;
                 unk_330 = 1;
                 m_slots[0].iface->v63(1);
                 m_slots[0].name[0] = 0;
@@ -521,14 +521,14 @@ dword LCORE::ProcessMessage(MESSAGE *message)
                 strcpy(NewFileName, name);
                 strcat(NewFileName, aQl);
                 LoadQuest(NewFileName, 1);
-                m_startup748 = 1;
+                m_questCheckPending = 1;
                 g_action.SetInterface(m_slots[0].iface, 5000);
                 do
                 {
-                    m_flag744 = 0;
+                    m_questAdvanced = 0;
                     CheckQuests();
-                } while (m_flag744);
-                m_startup748 = 0;
+                } while (m_questAdvanced);
+                m_questCheckPending = 0;
                 return 1;
             }
             default:
@@ -537,13 +537,13 @@ dword LCORE::ProcessMessage(MESSAGE *message)
     }
     catch (int e)
     {
-        dword_1002050C->v01((void *)e);
-        dword_1002050C->v01((void *)aLcoreProcessme_0);
+        g_log->v01((void *)e);
+        g_log->v01((void *)aLcoreProcessme_0);
         throw 0;
     }
     catch (...)
     {
-        dword_1002050C->v01((void *)aLcoreProcessme_0);
+        g_log->v01((void *)aLcoreProcessme_0);
         throw;
     }
 }

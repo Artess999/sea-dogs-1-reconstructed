@@ -12,17 +12,17 @@ CORE_PLAYER::CORE_PLAYER()
 {
     memset(&m_profile, 0, 0x338);
     memset(&m_ship, 0, 0x2F0);
-    memset(m_unk_4B0, 0, 0x24);
-    memset(m_unk_7EC, 0, 0x50);
+    memset(unk_4B0, 0, 0x24);
+    memset(unk_7EC, 0, 0x50);
     memset(&m_block, 0, 0x200);
     m_goodsNames = 0;
     m_itemNames = 0;
     memset(m_children, 0, 0x20);
-    memset(&m_unk_08C, 0, 0x20);
+    memset(&unk_08C, 0, 0x20);
     m_parent = 0;
-    m_flag = 0;
+    m_levelUpPending = 0;
     memset(&m_slot, 0, 0x1C);
-    m_time = 3000;
+    m_elapsedTime = 3000;
     m_profile.monthCount = 1;
     m_slot = -1;
 }
@@ -37,17 +37,17 @@ int CORE_PLAYER::GetGoods(const char *name)
 {
     if (m_goodsNames)
     {
-        int v3 = 0;
-        for (int v4 = 0; v4 < 4096; v4 += 32, ++v3)
+        int index = 0;
+        for (int offset = 0; offset < 4096; offset += 32, ++index)
         {
-            const char *entry = m_goodsNames + v4;
+            const char *entry = m_goodsNames + offset;
             if (!entry)
                 return 0;
             if (!_strcmpi(name, entry))
             {
-                if (v3 < 0 || v3 >= 0x80)
+                if (index < 0 || index >= 0x80)
                     return 0;
-                return m_ship.goods[v3];
+                return m_ship.goods[index];
             }
         }
     }
@@ -58,20 +58,20 @@ int CORE_PLAYER::AddGoods(const char *name, int amount)
 {
     if (m_goodsNames)
     {
-        int v3 = 0;
-        for (int v4 = 0; v4 < 4096; v4 += 32, ++v3)
+        int index = 0;
+        for (int offset = 0; offset < 4096; offset += 32, ++index)
         {
-            const char *entry = m_goodsNames + v4;
+            const char *entry = m_goodsNames + offset;
             if (!entry)
                 return 0;
             if (!_strcmpi(name, entry))
             {
-                if (v3 < 0 || v3 >= 0x80)
+                if (index < 0 || index >= 0x80)
                     return 0;
                 int result = amount;
-                m_ship.goods[v3] += amount;
-                if (m_profile.items[v3] < 0)
-                    m_profile.items[v3] = 0;
+                m_ship.goods[index] += amount;
+                if (m_profile.items[index] < 0)
+                    m_profile.items[index] = 0;
                 return result;
             }
         }
@@ -83,17 +83,17 @@ int CORE_PLAYER::GetItem(const char *name)
 {
     if (m_itemNames)
     {
-        int v3 = 0;
-        for (int v4 = 0; v4 < 4096; v4 += 32, ++v3)
+        int index = 0;
+        for (int offset = 0; offset < 4096; offset += 32, ++index)
         {
-            const char *entry = m_itemNames + v4;
+            const char *entry = m_itemNames + offset;
             if (!entry)
                 return 0;
             if (!_strcmpi(name, entry))
             {
-                if (v3 < 0 || v3 >= 0x80)
+                if (index < 0 || index >= 0x80)
                     return 0;
-                return m_profile.items[v3];
+                return m_profile.items[index];
             }
         }
     }
@@ -104,21 +104,21 @@ int CORE_PLAYER::AddItem(const char *name, int amount)
 {
     if (m_itemNames)
     {
-        int v3 = 0;
-        for (int v4 = 0; v4 < 4096; v4 += 32, ++v3)
+        int index = 0;
+        for (int offset = 0; offset < 4096; offset += 32, ++index)
         {
-            const char *entry = m_itemNames + v4;
+            const char *entry = m_itemNames + offset;
             if (!entry)
                 return 0;
             if (!_strcmpi(name, entry))
             {
-                if (v3 < 0 || v3 >= 0x80)
+                if (index < 0 || index >= 0x80)
                     return 0;
                 int result = amount;
-                int newValue = m_profile.items[v3] + amount;
-                m_profile.items[v3] = newValue;
+                int newValue = m_profile.items[index] + amount;
+                m_profile.items[index] = newValue;
                 if (newValue < 0)
-                    m_profile.items[v3] = 0;
+                    m_profile.items[index] = 0;
                 return result;
             }
         }
@@ -130,24 +130,24 @@ int CORE_PLAYER::TakeItem(const char *name, int amount)
 {
     if (m_itemNames)
     {
-        int v3 = 0;
-        for (int v4 = 0; v4 < 4096; v4 += 32, ++v3)
+        int index = 0;
+        for (int offset = 0; offset < 4096; offset += 32, ++index)
         {
-            const char *entry = m_itemNames + v4;
+            const char *entry = m_itemNames + offset;
             if (!entry)
                 return 0;
             if (!_strcmpi(name, entry))
             {
-                if (v3 < 0 || v3 >= 0x80)
+                if (index < 0 || index >= 0x80)
                     return 0;
-                int result = m_profile.items[v3];
+                int result = m_profile.items[index];
                 if (result < amount)
                 {
-                    m_profile.items[v3] = 0;
+                    m_profile.items[index] = 0;
                 }
                 else
                 {
-                    m_profile.items[v3] = result - amount;
+                    m_profile.items[index] = result - amount;
                     return amount;
                 }
                 return result;
@@ -237,13 +237,13 @@ CORE_PLAYER_SAVE *CORE_PLAYER::SaveRecord(dword *size)
     rec->parent = m_parent;
     *size = 2384;
     memcpy(rec->children, m_children, sizeof(rec->children));
-    memcpy(rec->unk_14C, m_unk_14C, 0x2C);
+    memcpy(rec->unk_14C, unk_14C, 0x2C);
     memcpy(&rec->profile, &m_profile, sizeof(rec->profile));
-    memcpy(rec->unk_4B0, m_unk_4B0, sizeof(rec->unk_4B0));
+    memcpy(rec->unk_4B0, unk_4B0, sizeof(rec->unk_4B0));
     memcpy(&rec->ship, &m_ship, sizeof(rec->ship));
-    memcpy(rec->unk_7C4, m_unk_7C4, sizeof(rec->unk_7C4));
-    memcpy(rec->unk_7EC, m_unk_7EC, sizeof(rec->unk_7EC));
-    memcpy(rec->date, &m_date.m_unk_34, sizeof(rec->date));
+    memcpy(rec->unk_7C4, unk_7C4, sizeof(rec->unk_7C4));
+    memcpy(rec->unk_7EC, unk_7EC, sizeof(rec->unk_7EC));
+    memcpy(rec->date, &m_date.unk_34, sizeof(rec->date));
     memcpy(&rec->block, &m_block, sizeof(rec->block));
     rec->slot = m_slot;
     memcpy(rec->slots, m_slots, sizeof(m_slots));
@@ -259,21 +259,21 @@ int CORE_PLAYER::LoadRecord(CORE_PLAYER_SAVE *rec)
     m_state = rec->state;
     memcpy(m_children, rec->children, sizeof(m_children));
     m_parent = rec->parent;
-    memcpy(m_unk_14C, rec->unk_14C, 0x24);
-    m_unk_14C[9] = rec->unk_14C[9];
-    m_unk_14C[10] = rec->unk_14C[10];
+    memcpy(unk_14C, rec->unk_14C, 0x24);
+    unk_14C[9] = rec->unk_14C[9];
+    unk_14C[10] = rec->unk_14C[10];
     memcpy(&m_profile, &rec->profile, sizeof(m_profile));
-    memcpy(m_unk_4B0, rec->unk_4B0, sizeof(m_unk_4B0));
+    memcpy(unk_4B0, rec->unk_4B0, sizeof(unk_4B0));
     memcpy(&m_ship, &rec->ship, sizeof(m_ship));
-    memcpy(m_unk_7C4, rec->unk_7C4, sizeof(m_unk_7C4));
-    memcpy(m_unk_7EC, rec->unk_7EC, sizeof(m_unk_7EC));
-    memcpy(&m_date.m_unk_34, rec->date, sizeof(rec->date));
+    memcpy(unk_7C4, rec->unk_7C4, sizeof(unk_7C4));
+    memcpy(unk_7EC, rec->unk_7EC, sizeof(unk_7EC));
+    memcpy(&m_date.unk_34, rec->date, sizeof(rec->date));
     memcpy(&m_block, &rec->block, sizeof(m_block));
     m_slot = rec->slot;
     memcpy(m_slots, rec->slots, sizeof(m_slots));
 
-    int v11 = 3000;
-    int v7 = 3000;
+    int monthDurationSeed = 3000;
+    int elapsedTime = 3000;
     int count = m_profile.monthCount;
     for (int i = 0; i < count + 1; ++i)
     {
@@ -281,20 +281,20 @@ int CORE_PLAYER::LoadRecord(CORE_PLAYER_SAVE *rec)
         {
             if (i == 1)
             {
-                v7 = 3000;
+                elapsedTime = 3000;
             }
             else
             {
-                v11 = (int)((float)v11 * 1.92f);
-                v7 += v11;
+                monthDurationSeed = (int)((float)monthDurationSeed * 1.92f);
+                elapsedTime += monthDurationSeed;
             }
         }
         else
         {
-            v7 = 0;
+            elapsedTime = 0;
         }
     }
-    m_time = v7;
+    m_elapsedTime = elapsedTime;
     return 0;
 }
 
@@ -303,71 +303,71 @@ int CORE_PLAYER::AdvanceTime(int delta)
     CORE_PLAYER *cur = this;
     for (;;)
     {
-        int v3 = delta + cur->m_profile.timeAccum;
-        cur->m_profile.timeAccum = v3;
-        int v5 = v3;
-        int v6 = 1;
-        int v15 = 3000;
-        int v4 = 3000;
+        int accumulatedTime = delta + cur->m_profile.timeAccum;
+        cur->m_profile.timeAccum = accumulatedTime;
+        int remainingTime = accumulatedTime;
+        int computedMonths = 1;
+        int monthDuration = 3000;
+        int currentMonthDuration = 3000;
         for (;;)
         {
-            v5 -= v4;
-            v4 = (int)((float)v15 * 1.92f);
-            v15 = v4;
-            if (v5 <= 0)
+            remainingTime -= currentMonthDuration;
+            currentMonthDuration = (int)((float)monthDuration * 1.92f);
+            monthDuration = currentMonthDuration;
+            if (remainingTime <= 0)
                 break;
-            ++v6;
+            ++computedMonths;
         }
-        int v7 = cur->m_profile.monthCount;
-        int v8 = v6 - v7;
-        if (v6 > v7)
+        int oldMonthCount = cur->m_profile.monthCount;
+        int monthsAdvanced = computedMonths - oldMonthCount;
+        if (computedMonths > oldMonthCount)
         {
-            cur->m_profile.monthCount = v6;
-            int v9 = 0;
-            int v10 = v6 + 1;
-            cur->m_flag = 1;
-            int v16 = 3000;
-            int v14;
-            if (v10 > 0)
+            cur->m_profile.monthCount = computedMonths;
+            int monthIndex = 0;
+            int countPlusOne = computedMonths + 1;
+            cur->m_levelUpPending = 1;
+            int totalDuration = 3000;
+            int elapsedTime;
+            if (countPlusOne > 0)
             {
                 do
                 {
-                    if (v9)
+                    if (monthIndex)
                     {
-                        if (v9 == 1)
+                        if (monthIndex == 1)
                         {
-                            v14 = 3000;
+                            elapsedTime = 3000;
                         }
                         else
                         {
-                            v16 = (int)((float)v16 * 1.92f);
-                            v14 += v16;
+                            totalDuration = (int)((float)totalDuration * 1.92f);
+                            elapsedTime += totalDuration;
                         }
                     }
                     else
                     {
-                        v14 = 0;
+                        elapsedTime = 0;
                     }
-                    ++v9;
-                } while (v9 < v10);
+                    ++monthIndex;
+                } while (monthIndex < countPlusOne);
             }
-            int v11 = cur->m_block.flags;
-            cur->m_time = v14;
-            if (v11 & 4)
+            int blockFlags = cur->m_block.flags;
+            cur->m_elapsedTime = elapsedTime;
+            if (blockFlags & 4)
             {
-                cur->m_profile.reputation = 5 * v8 + cur->m_profile.reputation;
+                cur->m_profile.reputation = 5 * monthsAdvanced + cur->m_profile.reputation;
             }
-            else if (v11 & 8)
+            else if (blockFlags & 8)
             {
-                cur->m_profile.reputation += 4 * v8;
+                cur->m_profile.reputation += 4 * monthsAdvanced;
             }
             else
             {
-                cur->m_profile.reputation = 3 * v8 + cur->m_profile.reputation;
+                cur->m_profile.reputation = 3 * monthsAdvanced + cur->m_profile.reputation;
             }
         }
         int half = (cur->m_profile.monthCount - 1) / 2;
-        int result = 6 - half - cur->m_ship.field_2EC;
+        int result = 6 - half - cur->m_ship.unk_2EC;
         cur->m_block.level = result;
         if (result < 0)
             cur->m_block.level = 0;
@@ -384,23 +384,23 @@ int CORE_PLAYER::SetChildSlot(CORE_PLAYER *other)
 {
     if (!other)
         return 3;
-    int v3 = other->m_slot;
-    if (v3 < 0 || v3 >= 6)
+    int slotIndex = other->m_slot;
+    if (slotIndex < 0 || slotIndex >= 6)
         return -1;
-    CORE_PLAYER *v4 = m_slots[v3];
-    if (v4)
+    CORE_PLAYER *oldChild = m_slots[slotIndex];
+    if (oldChild)
     {
-        int v5 = 0;
-        CORE_PLAYER **v6 = m_slots;
-        while (v5 < 6 && *v6 != v4)
+        int oldIndex = 0;
+        CORE_PLAYER **scan = m_slots;
+        while (oldIndex < 6 && *scan != oldChild)
         {
-            ++v6;
-            ++v5;
+            ++scan;
+            ++oldIndex;
         }
-        if (v5 < 6)
-            m_slots[v5] = 0;
+        if (oldIndex < 6)
+            m_slots[oldIndex] = 0;
     }
-    m_slots[v3] = other;
+    m_slots[slotIndex] = other;
     other->m_profile.location.type = 0;
     return 0;
 }
@@ -434,10 +434,10 @@ int CORE_PLAYER::FindChildSlot(CORE_PLAYER *other)
 
 CORE_SCRIPT::CORE_SCRIPT()
 {
-    m_unk_00 = 0;
+    unk_00 = 0;
     m_recordCount = 0;
-    m_unk_08 = 0;
-    memset(&m_recUnk0, 0, 0x10C);
+    unk_08 = 0;
+    memset(&unk_rec0, 0, 0x10C);
     memset(m_basePath, 0, sizeof(m_basePath));
     memset(m_fileName, 0, sizeof(m_fileName));
     m_buffer = 0;
@@ -469,7 +469,7 @@ int CORE_SCRIPT::Open(const char *fileName)
     if (h == (HANDLE)-1)
         return 0;
     DWORD read;
-    if (!ReadFile(h, &m_unk_00, 0x0Cu, &read, 0))
+    if (!ReadFile(h, &unk_00, 0x0Cu, &read, 0))
     {
         CloseHandle(h);
         return 0;
@@ -512,7 +512,7 @@ BOOL CORE_SCRIPT::LoadRecordAt(int index)
         {
             if (current == index)
             {
-                memcpy(&m_recUnk0, rec, 0x10C);
+                memcpy(&unk_rec0, rec, 0x10C);
                 if (m_recLength > m_bufferCap)
                 {
                     if (m_buffer)
@@ -564,9 +564,9 @@ int CORE_SCRIPT::LoadRecordByName(char *name)
     if (ReadFile(h, header, 0x0Cu, &read, 0))
     {
         CloseHandle(h);
-        m_unk_00 = header[0];
+        unk_00 = header[0];
         m_recordCount = header[1];
-        m_unk_08 = header[2];
+        unk_08 = header[2];
         int count = header[1];
         if (count > 0)
         {

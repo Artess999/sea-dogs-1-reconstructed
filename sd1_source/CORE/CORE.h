@@ -40,70 +40,70 @@ struct CORE_API_VTABLE
 class CORE_SERVICE1
 {
 public:
-    virtual void f00();
-    virtual void f04();
-    virtual void f08();
-    virtual void f0C();
-    virtual void f10();
-    virtual void f14();
-    virtual void f18();
-    virtual void f1C();
-    virtual void f20();
-    virtual void f24();
-    virtual void f28();
-    virtual void f2C();
-    virtual void f30();
-    virtual void f34();
-    virtual void f38();
-    virtual void f3C();
-    virtual void f40();
-    virtual void f44();
-    virtual void f48();
-    virtual void f4C();
-    virtual void f50();
-    virtual void f54();
-    virtual void f58();
-    virtual void f5C();
-    virtual void f60();
-    virtual void f64();
-    virtual void f68();
-    virtual void f6C(int a, int b);
+    virtual void Destroy();
+    virtual void IsTextureLoaded();
+    virtual void FreeTexture();
+    virtual void GetTextureInfo();
+    virtual void MarkTextureSlotUnused();
+    virtual void BindTextureSlot();
+    virtual void LoadTextureResource();
+    virtual void GetContextSlot();
+    virtual void GetTextureDesc();
+    virtual void SetRenderStateBlock();
+    virtual void DrawClippedPolygon();
+    virtual void DrawGridSprite();
+    virtual void DrawProjectedTriangles();
+    virtual void DrawMesh();
+    virtual void AnimateInstance();
+    virtual void SetGamma();
+    virtual void GetCoreItemId();
+    virtual void GetInstanceDistance();
+    virtual void CheckAnchor();
+    virtual void GetBounds();
+    virtual void GetFrameCount();
+    virtual void GetTrack();
+    virtual void GetAnimTime();
+    virtual void ComputeAnimation();
+    virtual void GetAnimIndex();
+    virtual void SetAnimIndex();
+    virtual void RenderCoreItem();
+    virtual void SetRenderState(int state, int value);
 };
 
 class CORE_RENDER
 {
 public:
-    virtual void r00();
-    virtual void r04();
-    virtual int r08(RECT *rect);
-    virtual int r0C(const char *name);
-    virtual void r10();
-    virtual void r14(int a, int b, int c, RECT *src, RECT *dst, int flag);
-    virtual void r18();
-    virtual void r1C(int handle, RECT *out);
-    virtual int r20(int handle);
-    virtual void r24();
-    virtual void r28();
-    virtual void r2C();
-    virtual void r30();
-    virtual void r34();
-    virtual void r38();
-    virtual void r3C(int id, const char *text);
+    virtual void Destroy();
+    virtual void BeginFrame();
+    virtual int CreateSprite(RECT *rect);
+    virtual int LoadSprite(const char *name);
+    virtual void DrawImage();
+    virtual void DrawSpriteBlend(int layer, int destId, int srcId, RECT *destRect, RECT *srcRect, int flags);
+    virtual void DrawSprite();
+    virtual void GetSpriteRect(int sprite, RECT *out);
+    virtual int ReleaseSprite(int sprite);
+    virtual void UnlockSurface();
+    virtual void LockSurfaceRect();
+    virtual void LockSurface();
+    virtual void ReleaseSpriteDC();
+    virtual void GetSpriteDC();
+    virtual void GetFrame();
+    virtual void SaveScreenTga(int sprite, const char *fileName);
 };
 
 class CORE_AUDIO
 {
 public:
-    virtual void a00();
-    virtual void a04(void *data, int a, int b);
-    virtual void a08();
-    virtual void a0C(int a, int b);
-    virtual void a10(const char *name, int a);
-    virtual void a14();
-    virtual void a18(int a);
-    virtual float a1C(char *out);
-    virtual void a20();
-    virtual void a24(float value);
+    virtual void Destroy();
+    virtual void PlaySound(void *name, int position, int flags);
+    virtual void SetSoundParam();
+    virtual void ControlSound(int soundId, int start);
+    virtual void LoadMusic(const char *name, int flag);
+    virtual void SetSoundParams();
+    virtual void ControlMusic(int command);
+    virtual float GetMusicProgress(char *name);
+    virtual void ReleaseSound();
+    virtual void SetMasterVolume(float value);
 };
 
 struct CORE_ARG_DESC
@@ -122,9 +122,9 @@ struct CORE_LOCATION
 struct CORE_VIEW
 {
     byte unk_00[0x6C];  // +0x00 .. +0x6B
-    int field_6C;       // +0x6C
+    int flags;          // +0x6C
     byte unk_70[0x30];  // +0x70 .. +0x9F
-    int field_A0;       // +0xA0
+    int unk_A0;         // +0xA0
 };
 
 #include "CORE_data.h"
@@ -169,9 +169,9 @@ public:
     int FindKey(const char *key);
     const char *GetField(int index, const char *fieldName);
 
-    dword m_header04;             // +0x0004
+    dword unk_header04;           // +0x0004
     dword m_recordCount;          // +0x0008
-    dword m_header0C;             // +0x000C
+    dword unk_header0C;           // +0x000C
     dword m_fieldCount;           // +0x0010
     IDF_FIELD m_fields[32];       // +0x0014
     int m_cacheEnabled;           // +0x1094 (0x4244)
@@ -181,7 +181,7 @@ public:
     IDF_CACHE_ENTRY m_cache[32];  // +0x1120
     HANDLE m_file;                // +0x221A0 (139680)
     int m_cachedRecord;           // +0x221A4
-    dword m_unk_221A8;            // +0x221A8
+    dword unk_221A8;              // +0x221A8
     char m_fileName[260];         // +0x221AC
     dword *m_recordOffsets;       // +0x222AC
     dword *m_recordKeys;          // +0x222B0
@@ -204,23 +204,23 @@ public:
     void Set(int year, int month, int day, int hour, int minute);
     void Format(char *buffer);
 
-    dword m_unk_04;     // +0x04
-    dword m_unk_08;     // +0x08
-    dword m_unk_0C;     // +0x0C
-    dword m_unk_10;     // +0x10
-    dword m_unk_14;     // +0x14
-    int m_unk_18;       // +0x18
-    dword m_unk_1C[6];  // +0x1C .. +0x33
-    dword m_unk_34;     // +0x34
+    dword unk_04;       // +0x04
+    dword unk_08;       // +0x08
+    dword unk_0C;       // +0x0C
+    dword unk_10;       // +0x10
+    dword unk_14;       // +0x14
+    int unk_18;         // +0x18
+    dword unk_1C[6];    // +0x1C .. +0x33
+    dword unk_34;       // +0x34
     dword m_minute;     // +0x38
     dword m_hour;       // +0x3C
     dword m_day;        // +0x40
     dword m_month;      // +0x44
     dword m_year;       // +0x48
-    dword m_unk_4C;     // +0x4C (1.0f)
-    dword m_unk_50;     // +0x50 (-1)
-    dword m_unk_54;     // +0x54
-    dword m_unk_58;     // +0x58
+    dword unk_4C;       // +0x4C (1.0f)
+    dword unk_50;       // +0x50 (-1)
+    dword unk_54;       // +0x54
+    dword unk_58;       // +0x58
 };
 
 // ---------------------------------------------------------------------------
@@ -236,15 +236,15 @@ struct CORE_PLAYER_PROFILE
     int nodeHandle;          // +0x044 (player+0x1BC)
     int unk_048;             // +0x048 (player+0x1C0)
     int isPlayer;            // +0x04C (player+0x1C4)
-    int field_1C8;           // +0x050 (player+0x1C8)
+    int nation;              // +0x050 (player+0x1C8)
     int monthCount;          // +0x054 (player+0x1CC)
     int timeAccum;           // +0x058 (player+0x1D0)
     int items[128];          // +0x05C (player+0x1D4)
-    int field_3D4;           // +0x25C (player+0x3D4)
-    int field_3D8;           // +0x260 (player+0x3D8)
-    int field_3DC;           // +0x264 (player+0x3DC)
+    int unk_3D4;             // +0x25C (player+0x3D4)
+    int experience;          // +0x260 (player+0x3D8)
+    int originalNation;      // +0x264 (player+0x3DC)
     int reputation;          // +0x268 (player+0x3E0)
-    int field_3E4;           // +0x26C (player+0x3E4)
+    int flags;               // +0x26C (player+0x3E4)
     char model[0x20];        // +0x270 (player+0x3E8)
     char shipName[0x20];     // +0x290 (player+0x408)
     char dialog[0x40];       // +0x2B0 (player+0x428)
@@ -264,7 +264,7 @@ struct CORE_SHIP_DATA
     byte unk_060[0x2C];  // +0x060 .. +0x08B
     int goods[128];      // +0x08C (player+0x560)
     byte unk_28C[0x60];  // +0x28C .. +0x2EB
-    int field_2EC;       // +0x2EC (player+0x7C0)
+    int unk_2EC;         // +0x2EC (player+0x7C0)
 };
 
 struct CORE_PLAYER_HEADER
@@ -324,7 +324,7 @@ public:
     int FindTag(int start, char tag, char **out);
     int SetState(char *pathName, const char *nodeName, int state);
 
-    byte m_unk_004[0x80];           // +0x0004 .. +0x0083
+    byte unk_004[0x80];             // +0x0004 .. +0x0083
     char m_fileName[260];           // +0x0084
     char *m_origData;               // +0x0188
     char *m_editData;               // +0x018C
@@ -334,7 +334,7 @@ public:
     char *m_currentValue;           // +0x019C
     int m_linkCount;                // +0x01A0
     CORE_DIALOG_LINK m_links[256];  // +0x01A4 .. +0x11A4
-    dword m_unk_11A4[1];            // +0x11A4
+    dword unk_11A4[1];              // +0x11A4
 };
 
 class CORE_PLAYER : public Entity
@@ -365,27 +365,27 @@ public:
     int FindChildSlot(CORE_PLAYER *other);
 
     byte unk_004[0x80];             // +0x004 .. +0x083
-    int m_time;                     // +0x084
-    int m_flag;                     // +0x088
-    dword m_unk_08C;                // +0x08C
-    dword *m_pFlags;                // +0x090
+    int m_elapsedTime;              // +0x084
+    int m_levelUpPending;           // +0x088
+    dword unk_08C;                  // +0x08C
+    dword *m_pMarqueStates;         // +0x090
     int m_stateFlags;               // +0x094
-    dword m_unk_098;                // +0x098
+    dword unk_098;                  // +0x098
     dword *m_pNationCount;          // +0x09C
-    dword m_unk_0A0;                // +0x0A0
-    dword m_unk_0A4;                // +0x0A4
-    dword m_unk_0A8;                // +0x0A8
+    dword unk_0A0;                  // +0x0A0
+    dword unk_0A4;                  // +0x0A4
+    dword unk_0A8;                  // +0x0A8
     int m_state;                    // +0x0AC
     CORE_DATE m_date;               // +0x0B0 .. +0x10B
     byte unk_10C[0x1C];             // +0x10C .. +0x127
     CORE_PLAYER *m_parent;          // +0x128
     CORE_PLAYER *m_children[8];     // +0x12C .. +0x14B
-    int m_unk_14C[11];              // +0x14C .. +0x177
+    int unk_14C[11];                // +0x14C .. +0x177
     CORE_PLAYER_PROFILE m_profile;  // +0x178 .. +0x4AF
-    int m_unk_4B0[9];               // +0x4B0 .. +0x4D3
+    int unk_4B0[9];                 // +0x4B0 .. +0x4D3
     CORE_SHIP_DATA m_ship;          // +0x4D4 .. +0x7C3
-    int m_unk_7C4[10];              // +0x7C4 .. +0x7EB
-    int m_unk_7EC[20];              // +0x7EC .. +0x83B
+    int unk_7C4[10];                // +0x7C4 .. +0x7EB
+    int unk_7EC[20];                // +0x7EC .. +0x83B
     CORE_PLAYER_BLOCK m_block;      // +0x83C .. +0xA3B
     int m_slot;                     // +0xA3C
     CORE_PLAYER *m_slots[6];        // +0xA40 .. +0xA57
@@ -408,10 +408,10 @@ public:
     int GetCurrentRecord();
     int LoadRecordByName(char *name);
 
-    dword m_unk_00;           // +0x000
+    dword unk_00;             // +0x000
     dword m_recordCount;      // +0x004
-    dword m_unk_08;           // +0x008
-    dword m_recUnk0;          // +0x00C
+    dword unk_08;             // +0x008
+    dword unk_rec0;           // +0x00C
     dword m_recLength;        // +0x010
     void *m_recData;          // +0x014
     char m_recName[0x40];     // +0x018 .. +0x057
@@ -432,8 +432,8 @@ public:
 struct CORE_CONTROL
 {
     int key;    // +0x00
-    int v1;     // +0x04
-    int v2;     // +0x08
+    int unk_04;  // +0x04
+    int unk_08;  // +0x08
     int code1;  // +0x0C
     int code2;  // +0x10
 };
@@ -461,9 +461,9 @@ public:
     {
     }
 
-    int SetData(CORE_PLAYER *current, CORE_PLAYER **players, int count, int fieldC);
+    int SetData(CORE_PLAYER *current, CORE_PLAYER **players, int count, int audioService);
     void LogMessage(int, const char *text);
-    void SetInterface(VAPI *api, int value);
+    void SetInterface(VAPI *api, int interfaceValue);
     int LoadAction(VAPI *api, const char *name);
     int RunAction(char *text);
     void GetGoodsText(char *name, const char *key, char *out);
@@ -473,15 +473,15 @@ public:
 
     VAPI *m_api;                   // +0x004
     VAPI *m_dispatch;              // +0x008
-    int m_fieldC;                  // +0x00C
+    int m_audioService;            // +0x00C
     int m_msgTerminal;             // +0x010
     CORE_PLAYER *m_currentPlayer;  // +0x014
     CORE_PLAYER **m_players;       // +0x018
     int m_playerCount;             // +0x01C
-    int m_field20;                 // +0x020
+    int m_logEnabled;              // +0x020
     char m_text[260];              // +0x024 .. +0x127
     int m_window;                  // +0x128
-    int m_field12C;                // +0x12C
+    int m_interfaceValue;          // +0x12C
     CORE_DIALOG m_dialog;          // +0x130 .. +0x12D7
 };
 
@@ -496,15 +496,10 @@ struct SCRIPT_ARG_SLOT
 
 extern SCRIPT_ARG_SLOT g_scriptArgs[16];
 extern char g_eventText[27][128];
-extern dword g_flagBlock[5];
-#define dword_1001F670 g_flagBlock[0]
-#define dword_1001F674 g_flagBlock[1]
-#define dword_1001F678 g_flagBlock[2]
-#define dword_1001F67C g_flagBlock[3]
-#define dword_1001F680 g_flagBlock[4]
+extern dword g_marqueStates[5];
 extern char g_goodsNames[128][32];
 extern char g_itemNames[128][32];
-extern LOG *dword_1002050C;
+extern LOG *g_log;
 extern char ExistingFileName[256];
 extern char NewFileName[260];
 
@@ -522,7 +517,6 @@ struct CORE_NATION_TABLE
 };
 
 extern CORE_NATION_TABLE g_nationTable;
-#define dword_10022FA8 g_nationTable.count
 #define g_nations g_nationTable.nations
 
 struct CORE_API_OBJECT
@@ -540,10 +534,10 @@ inline CORE_API_VTABLE *CORE_ApiTable(VAPI *api)
 // ---------------------------------------------------------------------------
 struct CORE_PACKET
 {
-    dword field0;         // +0x00
+    dword unk_00;         // +0x00
     dword command;        // +0x04
-    dword field2;         // +0x08
-    CORE_PLAYER *field3;  // +0x0C
+    dword unk_08;         // +0x08
+    CORE_PLAYER *dialogPlayer;  // +0x0C
     dword argument;       // +0x10
 
     union
@@ -567,7 +561,7 @@ struct CORE_UI_NODE
     CORE_NODE_VTABLE *vtable;  // +0x000
     int id;                    // +0x004
     byte unk_008[0x24];        // +0x008 .. +0x02B
-    int field_2C;              // +0x02C
+    int unk_2C;                // +0x02C
     byte unk_030[0x20];        // +0x030 .. +0x04F
     CORE_PLAYER *player;       // +0x050
     byte unk_054[0xEC];        // +0x054 .. +0x13F
@@ -577,8 +571,8 @@ struct CORE_UI_NODE
 
 struct CORE_WORLD_STATE
 {
-    dword field0;            // +0x00
-    dword field4;            // +0x04
+    dword unk_00;            // +0x00
+    dword unk_04;            // +0x04
     int nodeHandle;          // +0x08
     byte rest[0x61 - 0x0C];  // +0x0C
 };
@@ -588,7 +582,7 @@ struct CORE_CHAR_RECORD
     int active;           // +0x00
     int unk_04;           // +0x04
     CORE_PLAYER *player;  // +0x08
-    int field_0C;         // +0x0C
+    int unk_0C;           // +0x0C
     int data[54];         // +0x10 .. +0xE7
 };
 
@@ -619,14 +613,14 @@ struct CORE_TOWN_RECORD
 };
 
 extern CORE_CORE_TABLE g_coreTable;
-extern int dword_1002F4B0;
+extern int g_townRecordCount;
 extern CORE_TOWN_RECORD g_townRecords[32];
-extern CORE_WORLD_BLOCK unk_1002F834;
-extern int dword_1002F898;
-extern int dword_1002F89C;
-extern char unk_1002F8A0[4];
-extern char unk_1002F8A4[4];
-extern char byte_1002F8A8[64];
+extern CORE_WORLD_BLOCK g_townWorldBlock;
+extern int g_loadingFrame;
+extern int g_lastLoadingTick;
+extern char g_pathLogic[4];
+extern char g_pathSub[4];
+extern char g_defaultSubName[64];
 
 struct LCORE_SLOT
 {
@@ -643,14 +637,14 @@ public:
     virtual ~LCORE();
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
-    virtual dword f5(dword a, dword b, dword c);
+    virtual dword f4(dword delta, dword viewIndex);
+    virtual dword f5(dword msg, dword wParam, dword lParam);
     virtual dword ProcessMessage(MESSAGE *message);
 
     dword StepMessage(int delta);                            // 0x10004440 helper? actually virtual slot3
     void Tick(int delta);                                    // 0x10004170
     void SetStatusMessage(char *text, int flags, int time);  // 0x10004270
-    dword NoCD(int a, int b);                                // 0x10006750
+    dword NoCD(int delta, int viewIndex);                    // 0x10006750
     void ClearGameData();                                    // 0x10006870
     int LoadCharacterFiles();                                // 0x10006960
     int SyncLocationToPlayers();                             // 0x10006E20
@@ -660,7 +654,7 @@ public:
     int LoadSublevel(char *logic, int sub);                  // 0x10007F00
     int LoadCharacters();                                    // 0x100083C0
     int OpenDialogTerminal(CORE_PLAYER *player);             // 0x10008C00
-    int LoadQuest(const char *name, int a);                  // 0x10008DC0
+    int LoadQuest(const char *name, int loadAction);         // 0x10008DC0
     int AdvanceStoryLine(int index);                         // 0x10008F00
     int SetStoryLineQuest(const char *story, char *quest);   // 0x100090F0
     int CheckQuests();                                       // 0x100092D0
@@ -668,15 +662,15 @@ public:
     int RestoreGameState();                                  // 0x10009FF0
     int SaveGame(const char *file);                          // 0x1000A430
     int LoadGame(const char *file);                          // 0x1000B0F0
-    int SaveDialogFiles(HANDLE h);                           // 0x1000BE30
+    int SaveDialogFiles(HANDLE hFile);                       // 0x1000BE30
     CORE_PLAYER *FindPlayerByLocation(CORE_LOCATION *loc);   // 0x1000BF90
     dword GetLocationText(CORE_LOCATION *loc, char *out);    // 0x1000C420
-    int SetPause(int a);                                     // 0x1000C690
+    int SetPause(int pause);                                 // 0x1000C690
     int UpdateLoadingScreen();                               // 0x1000C810
     int SaveAuto();                                          // 0x1000C950
     void CheckMarques();                                     // 0x1000CB40
     int ProcessPacket(CORE_PACKET *packet);                  // 0x10004D40 body
-    int ProcessMessage3(dword a2, dword a3, dword a4);       // 0x10004680 body
+    int ProcessMessage3(dword msg, dword wParam, dword lParam);  // 0x10004680 body
     int UpdateFrame(dword delta);                            // 0x10004440 body
 
     dword m_id;                    // +0x004
@@ -689,9 +683,9 @@ public:
     CORE_AUDIO *m_audio;           // +0x090
     void *m_service4;              // +0x094
     CORE_PLAYER **m_players;       // +0x098
-    int m_unk_9C;                  // +0x09C
+    int m_sublevel;                // +0x09C
     int m_playerCount;             // +0x0A0
-    int m_unk_A4;                  // +0x0A4
+    int unk_A4;                    // +0x0A4
     int m_selectedPlayer;          // +0x0A8
     CORE_LOCATION m_location;      // +0x0AC .. +0x0F3
     CORE_LOCATION m_prevLocation;  // +0x0F4 .. +0x13B
@@ -701,39 +695,39 @@ public:
     char m_menuName[64];           // +0x228
     char m_subName[64];            // +0x268
     char m_musicName[64];          // +0x2A8
-    byte m_2E8;                    // +0x2E8
+    byte unk_2E8;                  // +0x2E8
     byte unk_2E9[0x3F];            // +0x2E9 .. +0x327
-    int m_field328;                // +0x328
-    int unk_32C;                   // +0x32C
+    int m_dialogWindow;            // +0x328
+    int m_returnToMenu;            // +0x32C
     int unk_330;                   // +0x330
-    int unk_334;                   // +0x334
+    int m_musicPending;            // +0x334
     CORE_SCRIPT *m_scripts[256];   // +0x338 .. +0x737
     int m_scriptCount;             // +0x738
-    void *m_buf73C;                // +0x73C
-    int m_bufSize740;              // +0x740
-    int m_flag744;                 // +0x744
-    int m_startup748;              // +0x748
-    int m_texture74C;              // +0x74C
+    void *m_interfaceData;         // +0x73C
+    int m_interfaceDataSize;       // +0x740
+    int m_questAdvanced;           // +0x744
+    int m_questCheckPending;       // +0x748
+    int m_screenTexture;           // +0x74C
     char m_message[256];           // +0x750 .. +0x84F
     char m_pendingMessage[256];    // +0x850 .. +0x94F
-    int m_flag950;                 // +0x950
-    int m_flag954;                 // +0x954
-    int m_timer958;                // +0x958
-    int m_timer95C;                // +0x95C
-    int m_flag960;                 // +0x960
-    int m_flag964;                 // +0x964
-    int m_block968;                // +0x968
-    float m_fade96C;               // +0x96C
-    int m_var970;                  // +0x970
-    int m_var974;                  // +0x974
-    int m_block978;                // +0x978
-    int m_var97C;                  // +0x97C
-    int m_var980;                  // +0x980
-    int m_var984;                  // +0x984
-    int m_var988;                  // +0x988
-    int m_flag98C;                 // +0x98C
-    int m_timer990;                // +0x990
-    int m_var994;                  // +0x994
+    int m_messageFlags;            // +0x950
+    int m_pendingMessageFlags;     // +0x954
+    int m_messageTimer;            // +0x958
+    int m_pendingMessageTimer;     // +0x95C
+    int m_loadedSeaWorld;          // +0x960
+    int m_loadedLandWorld;         // +0x964
+    int m_escapeBlocked;           // +0x968
+    float m_fadeLevel;             // +0x96C
+    int m_forceInterfaceReload;    // +0x970
+    int m_previousViewMode;        // +0x974
+    int m_paused;                  // +0x978
+    int m_cinemaMenu;              // +0x97C
+    int m_previousMode;            // +0x980
+    int unk_984;                   // +0x984
+    int unk_988;                   // +0x988
+    int m_cdPresent;               // +0x98C
+    int m_sequenceTimer;           // +0x990
+    int unk_994;                   // +0x994
 };
 
 int __stdcall CORE_WriteChunk(HANDLE hFile, const char *lpFileName);  // 0x1000AEB0

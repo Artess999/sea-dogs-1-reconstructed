@@ -2,16 +2,16 @@
 // parser keeps the reference's quoted-token shape).
 static bool ParseQuotedValue(char **cursor, int *remain, char *out)
 {
-    char *v11 = *cursor;
-    int v13 = 0;
-    if (*v11 != '"')
+    char *token = *cursor;
+    int length = 0;
+    if (*token != '"')
     {
-        char v12 = *v11;
+        char tokenChar = *token;
         bool found = false;
-        while (v12)
+        while (tokenChar)
         {
-            v12 = v11[++v13];
-            if (v12 == '"')
+            tokenChar = token[++length];
+            if (tokenChar == '"')
             {
                 found = true;
                 break;
@@ -20,16 +20,16 @@ static bool ParseQuotedValue(char **cursor, int *remain, char *out)
         if (!found)
             return false;
     }
-    int v14 = v13 + 1;
-    char *v16 = &v11[v14];
-    if (*v16 != '"')
+    int valueEnd = length + 1;
+    char *value = &token[valueEnd];
+    if (*value != '"')
     {
-        char v15 = *v16;
+        char valueChar = *value;
         bool found = false;
-        while (v15)
+        while (valueChar)
         {
-            v15 = v11[++v14];
-            if (v15 == '"')
+            valueChar = token[++valueEnd];
+            if (valueChar == '"')
             {
                 found = true;
                 break;
@@ -38,10 +38,10 @@ static bool ParseQuotedValue(char **cursor, int *remain, char *out)
         if (!found)
             return false;
     }
-    v11[v14] = 0;
-    *cursor = &v11[v14 + 1];
-    strcpy(out, v16);
-    *remain += -1 - v14;
+    token[valueEnd] = 0;
+    *cursor = &token[valueEnd + 1];
+    strcpy(out, value);
+    *remain += -1 - valueEnd;
     return true;
 }
 

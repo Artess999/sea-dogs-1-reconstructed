@@ -49,62 +49,62 @@ CORE_PATH::CORE_PATH(const char *sub, const char *logic, const char *lang)
         sprintf(m_iniFile, Format, lang);
 }
 
-const char *__fastcall CORE_FindDelimiter(const char *a1, const char *a2)
+const char *__fastcall CORE_FindDelimiter(const char *text, const char *delim)
 {
-    const char *v2 = a1;
-    if (!a1)
+    const char *cursor = text;
+    if (!text)
         return 0;
-    if (!a2)
+    if (!delim)
         return 0;
-    const char *v13 = a2;
-    if (!strlen(a1))
+    const char *delimStart = delim;
+    if (!strlen(text))
         return 0;
-    unsigned int v3 = (unsigned int)strlen(v2) + 1;
-    int v4 = (int)v3 - 1;
-    int v5 = (int)strlen(a2);
-    int v12 = 0;
-    if (v4 > 0)
+    unsigned int textLenPlusOne = (unsigned int)strlen(cursor) + 1;
+    int scanLimit = (int)textLenPlusOne - 1;
+    int delimLen = (int)strlen(delim);
+    int scanPos = 0;
+    if (scanLimit > 0)
     {
         do
         {
-            const char *v6 = v2;
-            if (*v2 == *a2)
+            const char *matchStart = cursor;
+            if (*cursor == *delim)
             {
-                int v7 = 0;
-                if (v5 <= 0)
+                int matchIndex = 0;
+                if (delimLen <= 0)
                     goto found;
                 while (1)
                 {
-                    char v8 = *a2;
-                    char v9 = *v2;
-                    ++a2;
-                    ++v2;
-                    if (v9 != v8)
+                    char expected = *delim;
+                    char actual = *cursor;
+                    ++delim;
+                    ++cursor;
+                    if (actual != expected)
                         break;
-                    if (++v7 >= v5)
+                    if (++matchIndex >= delimLen)
                         goto found;
                 }
-                a2 = v13;
-                v4 = (int)v3 - 1;
-                v2 = v6;
+                delim = delimStart;
+                scanLimit = (int)textLenPlusOne - 1;
+                cursor = matchStart;
             }
-            ++v2;
-            ++v12;
-        } while (v12 < v4);
+            ++cursor;
+            ++scanPos;
+        } while (scanPos < scanLimit);
         return 0;
     }
-    if (v3 == 1)
+    if (textLenPlusOne == 1)
         return 0;
 found:
-    if (*v2 == ' ')
+    if (*cursor == ' ')
     {
-        char v10;
+        char ch;
         do
         {
-            v10 = *++v2;
-        } while (v10 == ' ');
+            ch = *++cursor;
+        } while (ch == ' ');
     }
-    return v2;
+    return cursor;
 }
 
 const char *CORE_PATH::ResolveIni(char *source)
@@ -181,7 +181,7 @@ CORE_IDF::CORE_IDF()
 {
     m_recordCount = 0;
     m_file = 0;
-    m_header0C = 0;
+    unk_header0C = 0;
     m_recordOffsets = 0;
     m_recordKeys = 0;
     m_cachedRecord = -1;
@@ -215,7 +215,7 @@ int CORE_IDF::Open(const char *fileName)
         return 0;
     SetFilePointer(h, 0, 0, 0);
     DWORD read;
-    if (!ReadFile(m_file, &m_header04, 0x0Cu, &read, 0))
+    if (!ReadFile(m_file, &unk_header04, 0x0Cu, &read, 0))
         return 0;
     if (!LoadIndex())
         return 0;
@@ -255,14 +255,14 @@ int CORE_IDF::LoadIndex()
         return 0;
 
     SetFilePointer(m_file, 12, 0, 0);
-    int v3 = 0;
+    int recordIndex = 0;
     int offset = 12;
-    for (; v3 < (int)m_recordCount; ++v3)
+    for (; recordIndex < (int)m_recordCount; ++recordIndex)
     {
-        m_recordOffsets[v3] = offset;
-        LoadRecord(v3);
+        m_recordOffsets[recordIndex] = offset;
+        LoadRecord(recordIndex);
         dword count = m_fieldCount;
-        m_recordKeys[v3] = m_fields[0].id;
+        m_recordKeys[recordIndex] = m_fields[0].id;
         offset += 132 * count + 4;
         SetFilePointer(m_file, offset, 0, 0);
     }
@@ -285,9 +285,9 @@ int CORE_IDF::LoadRecord(int index)
         {
             if (m_cacheIndices[i] == (dword)index)
             {
-                dword n = m_cache[i].count;
-                m_fieldCount = n;
-                memcpy(m_fields, m_cache[i].fields, 132 * n);
+                dword fieldCount = m_cache[i].count;
+                m_fieldCount = fieldCount;
+                memcpy(m_fields, m_cache[i].fields, 132 * fieldCount);
                 return 1;
             }
         }
@@ -365,12 +365,12 @@ int CORE_IDF::FindKey(const char *key)
     if (count <= 0)
         return -1;
     int result = 0;
-    dword *p = m_recordKeys;
-    while ((dword)hash != *p)
+    dword *recordKey = m_recordKeys;
+    while ((dword)hash != *recordKey)
     {
         if (++result >= count)
             return -1;
-        ++p;
+        ++recordKey;
     }
     return result;
 }
@@ -405,25 +405,25 @@ const char *CORE_IDF::GetField(int index, const char *fieldName)
 
 CORE_DATE::CORE_DATE()
 {
-    memset(&m_unk_34, 0, 0x18);
-    memset(&m_unk_04, 0, 0x18);
-    memset(m_unk_1C, 0, 0x18);
-    m_unk_04 = 60000;
-    m_unk_1C[1] = 1;
-    m_unk_1C[3] = 1;
-    m_unk_1C[4] = 1;
-    m_unk_1C[0] = 0;
-    m_unk_1C[2] = 0;
-    m_unk_1C[5] = 0;
-    m_unk_54 = 0;
-    m_unk_58 = 0;
-    m_unk_4C = 1065353216;
-    m_unk_08 = 60;
-    m_unk_0C = 24;
-    m_unk_10 = 31;
-    m_unk_14 = 12;
-    m_unk_18 = -1;
-    m_unk_50 = -1;
+    memset(&unk_34, 0, 0x18);
+    memset(&unk_04, 0, 0x18);
+    memset(unk_1C, 0, 0x18);
+    unk_04 = 60000;
+    unk_1C[1] = 1;
+    unk_1C[3] = 1;
+    unk_1C[4] = 1;
+    unk_1C[0] = 0;
+    unk_1C[2] = 0;
+    unk_1C[5] = 0;
+    unk_54 = 0;
+    unk_58 = 0;
+    unk_4C = 1065353216;
+    unk_08 = 60;
+    unk_0C = 24;
+    unk_10 = 31;
+    unk_14 = 12;
+    unk_18 = -1;
+    unk_50 = -1;
 }
 
 void CORE_DATE::Set(int year, int month, int day, int hour, int minute)
@@ -431,7 +431,7 @@ void CORE_DATE::Set(int year, int month, int day, int hour, int minute)
     m_minute = minute;
     m_hour = hour;
     m_day = day;
-    m_unk_34 = 0;
+    unk_34 = 0;
     m_month = month;
     m_year = year;
 }

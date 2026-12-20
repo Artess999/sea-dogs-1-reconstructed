@@ -789,66 +789,66 @@ char aHash3[4] = "#";
 // ref 0x10019170
 char aTokenDelims[5] = " \t\n\r";
 // ref 0x100193e4
-char aStr_100193e4[2] = "l";
+char aEventArgInt_SetInterface[2] = "l";
 // ref 0x10019418
-char aStr_10019418[2] = "l";
+char aEventArgInt_ActionWindow[2] = "l";
 // ref 0x10019478
-char aStr_10019478[2] = "l";
+char aEventArgInt_AddChild[2] = "l";
 // ref 0x10019490
-char aStr_10019490[2] = "l";
+char aEventArgInt_AddItem[2] = "l";
 // ref 0x1001949c
-char aStr_1001949c[2] = "l";
+char aEventArgInt_AddGoods[2] = "l";
 // ref 0x10019598
-char aStr_10019598[2] = "l";
+char aEventArgInt_RemoveItem[2] = "l";
 // ref 0x100195a4
-char aStr_100195a4[2] = "l";
+char aEventArgInt_RemoveGoods[2] = "l";
 // ref 0x10019bb4
-char aStr_10019bb4[2] = "l";
+char aEventArgInt_RefreshMainInterface[2] = "l";
 // ref 0x10019bd4
-char aStr_10019bd4[2] = "l";
+char aEventArgInt_RefreshSubInterface[2] = "l";
 // ref 0x10019ce8
-char aStr_10019ce8[2] = "l";
+char aEventArgInt_LoadInterfaceStart[2] = "l";
 // ref 0x10019cf4
-char aStr_10019cf4[2] = "l";
+char aEventArgInt_ReuseInterface[2] = "l";
 // ref 0x10019cf8
-char aStr_10019cf8[2] = "l";
+char aEventArgInt_ReuseInterfaceReady[2] = "l";
 // ref 0x10019d00
-char aStr_10019d00[2] = "l";
+char aEventArgInt_LoadInterfaceEnd[2] = "l";
 // ref 0x10019d14
-char aStr_10019d14[2] = "l";
+char aEventArgInt_CreateInterfaceLayout[2] = "l";
 // ref 0x10019d18
-char aStr_10019d18[2] = "l";
+char aEventArgInt_InterfaceData[2] = "l";
 // ref 0x10019d20
-char aStr_10019d20[2] = "l";
+char aEventArgInt_NewInterfaceReady[2] = "l";
 // ref 0x10019d24
-char aStr_10019d24[2] = "l";
+char aEventArgInt_LoadInterfaceDone[2] = "l";
 // ref 0x10019d28
-char aStr_10019d28[2] = "l";
+char aEventArgInt_LoadMainStart[2] = "l";
 // ref 0x10019d54
-char aStr_10019d54[2] = "l";
+char aEventArgInt_MainReady[2] = "l";
 // ref 0x10019d5c
-char aStr_10019d5c[2] = "l";
+char aEventArgInt_LoadMainEnd[2] = "l";
 // ref 0x10019d60
-char aStr_10019d60[2] = "l";
+char aEventArgInt_LoadSublevelStart[2] = "l";
 // ref 0x10019d80
-char aStr_10019d80[2] = "l";
+char aEventArgInt_SublevelNode[2] = "l";
 // ref 0x10019d84
-char aStr_10019d84[2] = "l";
+char aEventArgInt_LoadSublevelEnd[2] = "l";
 // ref 0x10019d88
-char aStr_10019d88[2] = "l";
+char aEventArgInt_AddCharacter[2] = "l";
 // ref 0x10019da0
-char aStr_10019da0[2] = "l";
+char aEventArgInt_AddCoreCharacter[2] = "l";
 // ref 0x10019da8
-char aStr_10019da8[2] = "f";
+char aEventArgFloat_CoreCharacterData[2] = "f";
 // ref 0x10019dc4
-char aStr_10019dc4[2] = "l";
+char aEventArgInt_AddTown[2] = "l";
 // ref 0x10019dcc
-char aStr_10019dcc[2] = "f";
+char aEventArgFloat_TownData[2] = "f";
 // ref 0x10019e10
-char aStr_10019e10[2] = "l";
+char aEventArgInt_DialogTerminal[2] = "l";
 // ref 0x1002f9b0
 char Default[16];
-char byte_1001C3A0[1];
+char g_emptyProfileDefault[1];
 
 // ref 0x10019050
 char *g_cmdNames[13] = {aClose,  aAdd,   aDelete,  aSetFor, aComplete,   aDestroy, aPlay,
@@ -929,21 +929,21 @@ char aLcoreSetstoryl[63] = "LCORE::SetStoryLineQuest(char * story_name, char * q
 
 // Module BSS state.
 CORE_CORE_TABLE g_coreTable;
-int dword_1002F898;
-int dword_1002F89C;
-char unk_1002F8A0[4];
-char unk_1002F8A4[4];
-char byte_1002F8A8[64];
-int dword_1002F4B0;
+int g_loadingFrame;
+int g_lastLoadingTick;
+char g_pathLogic[4];
+char g_pathSub[4];
+char g_defaultSubName[64];
+int g_townRecordCount;
 CORE_TOWN_RECORD g_townRecords[32];
-CORE_WORLD_BLOCK unk_1002F834;
-int dword_10022610[3];
+CORE_WORLD_BLOCK g_townWorldBlock;
+int g_loadingTextures[3];
 SCRIPT_ARG_SLOT g_scriptArgs[16];
 char g_eventText[27][128];
-dword g_flagBlock[5];
+dword g_marqueStates[5];
 char g_goodsNames[128][32];
 char g_itemNames[128][32];
-LOG *dword_1002050C;
+LOG *g_log;
 char ExistingFileName[256];
 char NewFileName[260];
 CORE_NATION_TABLE g_nationTable;

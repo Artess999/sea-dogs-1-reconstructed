@@ -19,18 +19,18 @@ CORE_ACTION::CORE_ACTION()
 {
     m_api = 0;
     m_dispatch = 0;
-    m_field12C = 0;
-    m_field20 = 0;
+    m_interfaceValue = 0;
+    m_logEnabled = 0;
     m_window = -1;
     m_msgTerminal = -1;
 }
 
-int CORE_ACTION::SetData(CORE_PLAYER *current, CORE_PLAYER **players, int count, int fieldC)
+int CORE_ACTION::SetData(CORE_PLAYER *current, CORE_PLAYER **players, int count, int audioService)
 {
     m_currentPlayer = current;
     m_players = players;
     m_playerCount = count;
-    m_fieldC = fieldC;
+    m_audioService = audioService;
     return 1;
 }
 
@@ -43,13 +43,13 @@ void CORE_ACTION::LogMessage(int, const char *text)
     CORE_ApiTable(m_api)->event(m_api, 14, m_msgTerminal, 0, aS_4, (dword)strlen(text) + 1, text);
 }
 
-void CORE_ACTION::SetInterface(VAPI *api, int value)
+void CORE_ACTION::SetInterface(VAPI *api, int interfaceValue)
 {
-    m_field12C = value;
+    m_interfaceValue = interfaceValue;
     m_api = api;
     if (api)
     {
-        CORE_ApiTable(api)->event(api, 28, m_window, 0, aStr_100193e4, value);
+        CORE_ApiTable(api)->event(api, 28, m_window, 0, aEventArgInt_SetInterface, interfaceValue);
     }
 }
 
@@ -74,10 +74,10 @@ int CORE_ACTION::LoadAction(VAPI *api, const char *name)
     int win = m_api->v36(aWspopup2, aWspopup, 0, -1, 512, 0);
     m_window = win;
     CORE_ApiTable(m_api)->event(m_api, 14, win, 0, aSs, 16, rect, (dword)strlen(aGorodCff1) + 1, aGorodCff1_0);
-    CORE_ApiTable(m_api)->event(m_api, 28, m_window, 0, aStr_10019418, 5000);
+    CORE_ApiTable(m_api)->event(m_api, 28, m_window, 0, aEventArgInt_ActionWindow, 5000);
 
     wsprintfA(m_text, aActionSA, name);
-    if (m_field20)
+    if (m_logEnabled)
     {
         int handle = m_api->v42(aMessageTermina, 0);
         m_msgTerminal = handle;
@@ -215,9 +215,9 @@ int CORE_ACTION::RunAction(char *text)
     char s1[260];
     char s2[260];
     char goodsText[260];
-    char v124[260];
-    char v125[260];
-    char v126[260];
+    char dialogName[260];
+    char nodeName[260];
+    char linkName[260];
     CORE_LOCATION loc;
     int len = 0;
     if (*text)
@@ -303,12 +303,12 @@ int CORE_ACTION::RunAction(char *text)
                     {
                         CORE_PLAYER *p = m_players[idx];
                         m_currentPlayer->AddChild(p);
-                        int saved = m_currentPlayer->m_profile.field_1C8;
-                        p->m_profile.field_3DC = p->m_profile.field_1C8;
-                        p->m_profile.field_1C8 = saved;
+                        int saved = m_currentPlayer->m_profile.nation;
+                        p->m_profile.originalNation = p->m_profile.nation;
+                        p->m_profile.nation = saved;
                         wsprintfA(s1, g_eventText[15], p->m_profile.title);
                         LogMessage(0, s1);
-                        CORE_ApiTable(m_dispatch)->event(m_dispatch, 21, 5, -1, aStr_10019478, 2014);
+                        CORE_ApiTable(m_dispatch)->event(m_dispatch, 21, 5, -1, aEventArgInt_AddChild, 2014);
                     }
                     break;
                 }
@@ -327,7 +327,7 @@ int CORE_ACTION::RunAction(char *text)
                     }
                     LogMessage(0, m_text);
                     m_currentPlayer->AddItem(s1, amount);
-                    CORE_ApiTable(m_dispatch)->event(m_dispatch, 21, 5, -1, aStr_10019490, 2012);
+                    CORE_ApiTable(m_dispatch)->event(m_dispatch, 21, 5, -1, aEventArgInt_AddItem, 2012);
                     break;
                 }
                 case 4:
@@ -338,7 +338,7 @@ int CORE_ACTION::RunAction(char *text)
                     wsprintfA(m_text, g_eventText[10], amount, goodsText);
                     LogMessage(0, m_text);
                     m_currentPlayer->AddGoods(s1, amount);
-                    CORE_ApiTable(m_dispatch)->event(m_dispatch, 21, 5, -1, aStr_1001949c, 2013);
+                    CORE_ApiTable(m_dispatch)->event(m_dispatch, 21, 5, -1, aEventArgInt_AddGoods, 2013);
                     break;
                 }
                 case 5:
@@ -406,7 +406,7 @@ int CORE_ACTION::RunAction(char *text)
                     int amount = atol(g_scriptArgs[0].text);
                     wsprintfA(m_text, g_eventText[17], amount);
                     LogMessage(0, m_text);
-                    m_currentPlayer->m_profile.field_3D8 += amount;
+                    m_currentPlayer->m_profile.experience += amount;
                     break;
                 }
                 case 23:
@@ -439,9 +439,9 @@ int CORE_ACTION::RunAction(char *text)
                     wsprintfA(m_text, aDHullPointsRep, amount);
                     LogMessage(0, m_text);
                     CORE_PLAYER *p = m_currentPlayer;
-                    int v = amount + p->m_ship.hullCur;
-                    p->m_ship.hullCur = v;
-                    if (v > p->m_ship.hullMax)
+                    int newHull = amount + p->m_ship.hullCur;
+                    p->m_ship.hullCur = newHull;
+                    if (newHull > p->m_ship.hullMax)
                         p->m_ship.hullCur = p->m_ship.hullMax;
                     if (p->m_ship.hullMax)
                         p->m_ship.hullRatio = (float)(p->m_ship.hullCur / p->m_ship.hullMax);
@@ -453,9 +453,9 @@ int CORE_ACTION::RunAction(char *text)
                     wsprintfA(m_text, aDTeamMembers, amount);
                     LogMessage(0, m_text);
                     CORE_PLAYER *p = m_currentPlayer;
-                    int v = amount + p->m_ship.crewCur;
-                    p->m_ship.crewCur = v;
-                    if (v > p->m_ship.crewMax)
+                    int newCrew = amount + p->m_ship.crewCur;
+                    p->m_ship.crewCur = newCrew;
+                    if (newCrew > p->m_ship.crewMax)
                         p->m_ship.crewCur = p->m_ship.crewMax;
                     if (p->m_ship.crewMax)
                         p->m_ship.crewRatio = (float)(p->m_ship.crewCur / p->m_ship.crewMax);
@@ -477,7 +477,7 @@ int CORE_ACTION::RunAction(char *text)
                     {
                         CORE_PLAYER *p = m_players[idx];
                         m_currentPlayer->RemoveChild(p);
-                        p->m_profile.field_1C8 = p->m_profile.field_3DC;
+                        p->m_profile.nation = p->m_profile.originalNation;
                         wsprintfA(s1, g_eventText[16], p->m_profile.title);
                         LogMessage(0, s1);
                         if (m_api)
@@ -503,7 +503,7 @@ int CORE_ACTION::RunAction(char *text)
                     }
                     LogMessage(0, m_text);
                     m_currentPlayer->AddItem(s1, -amount);
-                    CORE_ApiTable(m_dispatch)->event(m_dispatch, 21, 5, -1, aStr_10019598, 2012);
+                    CORE_ApiTable(m_dispatch)->event(m_dispatch, 21, 5, -1, aEventArgInt_RemoveItem, 2012);
                     break;
                 }
                 case 4:
@@ -514,7 +514,7 @@ int CORE_ACTION::RunAction(char *text)
                     wsprintfA(m_text, g_eventText[11], amount, goodsText);
                     LogMessage(0, m_text);
                     m_currentPlayer->AddGoods(s1, -amount);
-                    CORE_ApiTable(m_dispatch)->event(m_dispatch, 21, 5, -1, aStr_100195a4, 2013);
+                    CORE_ApiTable(m_dispatch)->event(m_dispatch, 21, 5, -1, aEventArgInt_RemoveGoods, 2013);
                     break;
                 }
                 case 8:
@@ -530,7 +530,7 @@ int CORE_ACTION::RunAction(char *text)
                     int amount = atol(g_scriptArgs[0].text);
                     wsprintfA(m_text, g_eventText[18], amount);
                     LogMessage(0, m_text);
-                    m_currentPlayer->m_profile.field_3D8 -= amount;
+                    m_currentPlayer->m_profile.experience -= amount;
                     break;
                 }
                 case 23:
@@ -578,7 +578,7 @@ int CORE_ACTION::RunAction(char *text)
                         CORE_ApiTable(m_dispatch)
                             ->cmd(m_dispatch, 9002, 5, -1, aSs_2, (dword)strlen(s1) + 1, s1, (dword)strlen(s2) + 1, s2);
                         wsprintfA(m_text, aQuestSAssigned, s2, s1);
-                        if (m_field20)
+                        if (m_logEnabled)
                             LogMessage(0, m_text);
                     }
                 }
@@ -603,7 +603,7 @@ int CORE_ACTION::RunAction(char *text)
                             DWORD got = 0;
                             ReadFile(h, &hdr, 4u, &got, 0);
                             ReadFile(h, &p->m_ship, 0x2F0u, &got, 0);
-                            ReadFile(h, p->m_unk_4B0, 0x24u, &got, 0);
+                            ReadFile(h, p->unk_4B0, 0x24u, &got, 0);
                             CloseHandle(h);
                             wsprintfA(m_text, g_eventText[19], s2);
                             LogMessage(0, m_text);
@@ -615,7 +615,7 @@ int CORE_ACTION::RunAction(char *text)
                             int amount = atol(g_scriptArgs[2].text);
                             m_currentPlayer->AddItem(s2, amount);
                             wsprintfA(m_text, aItemSDTransfer, s2, amount, s1);
-                            if (m_field20)
+                            if (m_logEnabled)
                                 LogMessage(0, m_text);
                             break;
                         }
@@ -624,7 +624,7 @@ int CORE_ACTION::RunAction(char *text)
                             ParseLocation(&loc, g_scriptArgs[1].text);
                             CORE_ApiTable(m_dispatch)->event(m_dispatch, 804, 5, -1, aLs, idx, 72, &loc);
                             wsprintfA(m_text, aSTeleportingTo, s1, loc.type, loc.name);
-                            if (m_field20)
+                            if (m_logEnabled)
                                 LogMessage(0, m_text);
                             break;
                         }
@@ -634,7 +634,7 @@ int CORE_ACTION::RunAction(char *text)
                             strcat(s2, aDlgText);
                             strcpy(p->m_profile.dialog, s2);
                             wsprintfA(m_text, aDialogSAssigne, s2, s1);
-                            if (m_field20)
+                            if (m_logEnabled)
                                 LogMessage(0, m_text);
                             break;
                         }
@@ -650,16 +650,16 @@ int CORE_ACTION::RunAction(char *text)
                                 newNation = 0;
                                 oldNation = 0;
                             }
-                            CORE_PLAYER *p2 = m_players[idx];
-                            oldNation = p2->m_profile.field_1C8;
-                            p2->m_profile.field_1C8 = newNation;
+                            CORE_PLAYER *otherPlayer = m_players[idx];
+                            oldNation = otherPlayer->m_profile.nation;
+                            otherPlayer->m_profile.nation = newNation;
                             for (int k = 0; k < 8; ++k)
                             {
-                                if (p2->m_children[k])
-                                    p2->m_children[k]->m_profile.field_1C8 = newNation;
+                                if (otherPlayer->m_children[k])
+                                    otherPlayer->m_children[k]->m_profile.nation = newNation;
                             }
                             wsprintfA(m_text, aNationSAssigne, s2, s1);
-                            if (m_field20)
+                            if (m_logEnabled)
                                 LogMessage(0, m_text);
                             CORE_ApiTable(m_dispatch)->event(m_dispatch, 805, 5, -1, aLl, idx, oldNation);
                             break;
@@ -670,7 +670,7 @@ int CORE_ACTION::RunAction(char *text)
                             wsprintfA(m_text, aCharactersSCff, s2);
                             strcpy(p->m_profile.model, m_text);
                             wsprintfA(m_text, aModelSAssigned, s2, s1);
-                            if (m_field20)
+                            if (m_logEnabled)
                                 LogMessage(0, m_text);
                             break;
                         }
@@ -697,7 +697,7 @@ int CORE_ACTION::RunAction(char *text)
                 strcpy(s1, g_scriptArgs[0].text);
                 CORE_ApiTable(m_dispatch)->cmd(m_dispatch, 9003, 5, -1, aS_2, (dword)strlen(s1) + 1, s1);
                 wsprintfA(m_text, aStoryLineSOpen, s1);
-                if (m_field20)
+                if (m_logEnabled)
                     LogMessage(0, m_text);
             }
             else if (g_scriptArgs[0].type == 17)
@@ -715,7 +715,7 @@ int CORE_ACTION::RunAction(char *text)
                 strcpy(s1, g_scriptArgs[0].text);
                 CORE_ApiTable(m_dispatch)->cmd(m_dispatch, 9001, 5, -1, aS_3, (dword)strlen(s1) + 1, s1);
                 wsprintfA(m_text, aStoryLineSAdva, s1);
-                if (m_field20)
+                if (m_logEnabled)
                     LogMessage(0, m_text);
             }
             break;
@@ -753,32 +753,32 @@ int CORE_ACTION::RunAction(char *text)
                 int state = atol(g_scriptArgs[0].text);
                 if (g_scriptArgs[1].type == 14)
                 {
-                    char *s = g_scriptArgs[1].text;
-                    int c1 = 0;
-                    if (s[0] != ':')
+                    char *dialogSpec = g_scriptArgs[1].text;
+                    int firstColon = 0;
+                    if (dialogSpec[0] != ':')
                     {
                         do
                         {
-                            c1++;
-                        } while (s[c1] != ':');
+                            firstColon++;
+                        } while (dialogSpec[firstColon] != ':');
                     }
-                    s[c1] = 0;
-                    strcpy(v124, s);
-                    int c2 = c1 + 1;
-                    char *seg = &s[c2];
-                    while (s[c2] != ':')
-                        c2++;
-                    s[c2] = 0;
-                    strcpy(v125, seg);
-                    strcpy(v126, &s[c2 + 1]);
-                    wsprintfA(m_text, aResourceDialog, v124);
+                    dialogSpec[firstColon] = 0;
+                    strcpy(dialogName, dialogSpec);
+                    int secondColon = firstColon + 1;
+                    char *seg = &dialogSpec[secondColon];
+                    while (dialogSpec[secondColon] != ':')
+                        secondColon++;
+                    dialogSpec[secondColon] = 0;
+                    strcpy(nodeName, seg);
+                    strcpy(linkName, &dialogSpec[secondColon + 1]);
+                    wsprintfA(m_text, aResourceDialog, dialogName);
                     m_dialog.Load(m_text);
-                    m_dialog.SetState(v125, v126, state);
-                    wsprintfA(m_text, aSetDlStateSD, v124);
-                    if (m_field20)
+                    m_dialog.SetState(nodeName, linkName, state);
+                    wsprintfA(m_text, aSetDlStateSD, dialogName);
+                    if (m_logEnabled)
                         LogMessage(0, m_text);
-                    wsprintfA(m_text, aNodeLinkStateS, v125, v126, state);
-                    if (m_field20)
+                    wsprintfA(m_text, aNodeLinkStateS, nodeName, linkName, state);
+                    if (m_logEnabled)
                         LogMessage(0, m_text);
                     int h = m_api->v42(aDialogTerminal, 0);
                     if (h > 0)
@@ -927,10 +927,10 @@ int CORE_CONTROLS::Load()
     {
         sprintf(key, aControlD, i);
         value[0] = 0;
-        GetPrivateProfileStringA(aControls, key, byte_1001C3A0, value, 0x400u, m_fileName);
+        GetPrivateProfileStringA(aControls, key, g_emptyProfileDefault, value, 0x400u, m_fileName);
         if (strlen(value))
-            sscanf(value, aDDDDD, &m_controls[i].key, &m_controls[i].v1, &m_controls[i].v2, &m_controls[i].code1,
-                   &m_controls[i].code2);
+            sscanf(value, aDDDDD, &m_controls[i].key, &m_controls[i].unk_04, &m_controls[i].unk_08,
+                   &m_controls[i].code1, &m_controls[i].code2);
     }
     return 1;
 }
