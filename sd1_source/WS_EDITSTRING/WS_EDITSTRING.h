@@ -34,7 +34,7 @@ public:
 
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
+    virtual dword f4(dword, dword);
     virtual dword f5(dword msg, dword wparam, dword lparam);
     virtual dword ProcessMessage(MESSAGE *message);
 
@@ -46,9 +46,9 @@ public:
     dword m_id;           // +0x004
     dword m_unused08;     // +0x008
     dword m_visible;      // +0x00C
-    char m_pad[0x18];     // +0x010 .. +0x027
-    dword m_28;           // +0x028
-    char m_pad2[0x58];    // +0x02C .. +0x083
+    char pad_010[0x18];   // +0x010 .. +0x027
+    dword unk_28;         // +0x028
+    char pad_02C[0x58];   // +0x02C .. +0x083
     VAPI *m_api;          // +0x084
     SERVICE *m_service;   // +0x088
     char m_text[0x1000];  // +0x08C .. +0x108B
@@ -64,13 +64,13 @@ public:
     dword m_flags;        // +0x10B0
     RECT_F m_clip;        // +0x10B4
     float m_scale;        // +0x10C4
-    long m_10C8;          // +0x10C8
-    long m_10CC;          // +0x10CC
+    long m_enabled;       // +0x10C8
+    long unk_10CC;        // +0x10CC
     long m_ready;         // +0x10D0
     long m_size[2];       // +0x10D4
-    long m_10DC;          // +0x10DC
+    long unk_10DC;        // +0x10DC
     RECT_F m_rect;        // +0x10E0
-    long m_10F0;          // +0x10F0
+    long unk_10F0;        // +0x10F0
     dword m_target;       // +0x10F4
     long m_bg;            // +0x10F8
     void *m_handle;       // +0x10FC
