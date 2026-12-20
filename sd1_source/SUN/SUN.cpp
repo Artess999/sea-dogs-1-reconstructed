@@ -41,22 +41,22 @@ dword SUN::Init(void *api)
     if (!api)
         return 0;
 
-    m_renderer = (SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_renderer = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
 
     if (!m_renderer)
         return 0;
 
-    m_service3 = (SOUND_API *)m_api->v59(m_api->v50(), 3);
+    m_service3 = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
 
     if (!m_service3)
         return 0;
 
     m_coordinator = 0;
 
-    long coordinatorLink = (long)m_api->v42("coordinator", "coordinator");
+    long coordinatorLink = (long)m_api->FindEntityByName("coordinator", "coordinator");
 
     if (coordinatorLink >= 0)
-        m_coordinator = (COORDINATOR_API *)m_api->v40((dword)coordinatorLink);
+        m_coordinator = (COORDINATOR_API *)m_api->GetEntity((dword)coordinatorLink);
 
     m_visible = 1;
     m_angle = 0.78539819f;
@@ -157,25 +157,25 @@ dword SUN::Realize(dword, dword viewIndex)
             m_coordinator->SetFloat(0, wind);
         }
 
-        long skyHandle = (long)m_api->v42("sky", 0);
+        long skyHandle = (long)m_api->FindEntityByName("sky", 0);
 
         if (skyHandle != -1)
         {
-            (VAPI_EVENT_OF(m_api))(m_api, 0x0E, skyHandle & 0xFFFF, 0, "ffllllffff", preset->m_skyTile,
-                                   preset->m_skySpeed, ((-1 - preset->m_skyFogNear) << 24),
-                                   preset->m_skySpecular & 0xFFFFFF, ((-1 - preset->m_skyFogFar) << 24),
-                                   preset->m_skyColor & 0xFFFFFF, dir.x, dir.y, dir.z, preset->m_skyBrightArea);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, skyHandle & 0xFFFF, 0, "ffllllffff", preset->m_skyTile,
+                                          preset->m_skySpeed, ((-1 - preset->m_skyFogNear) << 24),
+                                          preset->m_skySpecular & 0xFFFFFF, ((-1 - preset->m_skyFogFar) << 24),
+                                          preset->m_skyColor & 0xFFFFFF, dir.x, dir.y, dir.z, preset->m_skyBrightArea);
         }
 
         m_textureSun = m_renderer->LoadTextureResource((dword)preset->m_textureSun);
         m_textureMoon = m_renderer->LoadTextureResource((dword)preset->m_textureMoon);
 
-        SUN_SKY *sky = (SUN_SKY *)m_api->v40(m_api->v42("sky", 0));
+        SUN_SKY *sky = (SUN_SKY *)m_api->GetEntity(m_api->FindEntityByName("sky", 0));
 
         if (sky)
             sky->m_texture = m_renderer->LoadTextureResource((dword)preset->m_textureSky);
 
-        SEA_SURFACE_API *sea = (SEA_SURFACE_API *)m_api->v40(m_api->v42("sea", 0));
+        SEA_SURFACE_API *sea = (SEA_SURFACE_API *)m_api->GetEntity(m_api->FindEntityByName("sea", 0));
 
         if (sea)
             sea->s12((dword)m_renderer->LoadTextureResource((dword)preset->m_textureSea));
@@ -183,7 +183,7 @@ dword SUN::Realize(dword, dword viewIndex)
         m_fade = 0.0f;
     }
 
-    m_api->v75(m_api->v73(viewIndex));
+    m_api->GetCamera(m_api->GetCameraSlotByIndex(viewIndex));
 
     double lightPhase = (12.0 - m_time) * 0.2617993950843811;
     float lightCos = (float)cos(lightPhase);
@@ -197,12 +197,12 @@ dword SUN::Realize(dword, dword viewIndex)
 
     m_sunSize = preset->m_sunSize;
 
-    long lflareHandle = (long)m_api->v42("l_flare", 0);
+    long lflareHandle = (long)m_api->FindEntityByName("l_flare", 0);
 
     if (lflareHandle != -1)
     {
-        (VAPI_EVENT_OF(m_api))(m_api, 0x0E, lflareHandle & 0xFFFF, 0, "lfff", 1, lightNegSin * 99999.0f,
-                               lightYC * 99999.0f, lightXC * 99999.0f);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, lflareHandle & 0xFFFF, 0, "lfff", 1, lightNegSin * 99999.0f,
+                                      lightYC * 99999.0f, lightXC * 99999.0f);
     }
 
     m_renderer->SetRenderState(0x13, 0x0A);
@@ -613,7 +613,7 @@ done:
 
 void SUN::UpdateWeather()
 {
-    if ((long)m_api->v42("sea_sector", 0) > 0)
+    if ((long)m_api->FindEntityByName("sea_sector", 0) > 0)
     {
         if (m_coordinator)
         {
@@ -667,10 +667,10 @@ dword SUN::ProcessMessage(LPBYTE pData)
             m_speed = messageFields[0].m_float;
             m_flags = messageFields[1].m_dword;
 
-            SUN_TIME_SOURCE *source = (SUN_TIME_SOURCE *)m_api->v60(-1);
+            SUN_TIME_SOURCE *source = (SUN_TIME_SOURCE *)m_api->GetCoreInterface(-1);
 
             if (source)
-                source = (SUN_TIME_SOURCE *)(VAPI_EVENT_OF(source))(source, 0xBC5, 5, 0, 0);
+                source = (SUN_TIME_SOURCE *)(VAPI_SEND_MESSAGE_OF(source))(source, 0xBC5, 5, 0, 0);
             else
                 source = (SUN_TIME_SOURCE *)pData;
 

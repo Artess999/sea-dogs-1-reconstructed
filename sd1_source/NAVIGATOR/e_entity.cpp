@@ -23,19 +23,19 @@ dword NAVIGATOR::Init(void *api)
     if (!api)
         return 0;
 
-    m_service2 = static_cast<NAV_SERVICE2 *>(m_api->v59(m_api->v50(), 2));
+    m_service2 = static_cast<NAV_SERVICE2 *>(m_api->GetService(m_api->GetLayerId(), 2));
     if (!m_service2)
         return 0;
-    m_service1 = static_cast<NAV_SERVICE1 *>(m_api->v59(m_api->v50(), 1));
+    m_service1 = static_cast<NAV_SERVICE1 *>(m_api->GetService(m_api->GetLayerId(), 1));
     if (!m_service1)
         return 0;
-    m_service3 = static_cast<NAV_SERVICE3 *>(m_api->v59(m_api->v50(), 3));
+    m_service3 = static_cast<NAV_SERVICE3 *>(m_api->GetService(m_api->GetLayerId(), 3));
     if (!m_service3)
         return 0;
-    m_dispatch = m_api->v60((dword)-1);
+    m_dispatch = (VAPI *)m_api->GetCoreInterface((dword)-1);
     if (!m_dispatch)
         return 0;
-    g_keyTable = (KEY_TABLE *)m_dispatch->v46(3028, 5, 0, 0);
+    g_keyTable = (KEY_TABLE *)m_dispatch->Send_Message(3028, 5, 0, 0);
     m_world.LoadAll();
 
     m_flags = 1;
@@ -78,15 +78,15 @@ dword NAVIGATOR::Init(void *api)
     m_map.m_viewportId = -1;
     m_ui.m_zoom = (g_minZoomScale + 2.2f) * 0.5f;
     m_map.m_mapActive = 0;
-    m_api->v62(1, m_id, 0);
+    m_api->SetWatcher(1, m_id, 0);
     m_map.m_mapMode = 7;
     m_map.m_coordinator = 0;
     {
-        dword id = m_api->v42(g_coordinatorClass, g_coordinatorName);
+        dword id = m_api->FindEntityByName(g_coordinatorClass, g_coordinatorName);
         if ((int)id >= 0)
-            m_map.m_coordinator = (NAV_ENTITY_OBJ *)m_api->v40(id);
+            m_map.m_coordinator = (NAV_ENTITY_OBJ *)m_api->GetEntity(id);
     }
-    m_api->v29(&m_ui.m_width);
+    m_api->GetScreenSize(&m_ui.m_width);
     memset(&m_map.m_viewBaseX0, 0, sizeof(float) * 4);
     m_map.m_viewBaseX1 = 64.0f;
     m_map.m_viewBaseY0 = 64.0f;
@@ -99,10 +99,10 @@ dword NAVIGATOR::Init(void *api)
     m_map.m_viewVelY = viewVelY * 0.01f;
     float viewVelZ = m_map.m_viewBaseY0 * 5.0f;
     m_map.m_viewVelZ = viewVelZ * 0.01f;
-    m_api->v64(1, m_id, 1, 15, 4);
-    m_api->v64(1, m_id, 2, 15, 4);
-    m_api->v64(1, m_id, 1, 15, 8);
-    m_api->v64(1, m_id, 2, 15, 8);
+    m_api->SetEvent(1, m_id, 1, 15, 4);
+    m_api->SetEvent(1, m_id, 2, 15, 4);
+    m_api->SetEvent(1, m_id, 1, 15, 8);
+    m_api->SetEvent(1, m_id, 2, 15, 8);
 
     m_map.m_targetCount = 0;
     for (i = 0; i < 256; ++i)
@@ -119,10 +119,10 @@ dword NAVIGATOR::Init(void *api)
     m_map.m_gridWidth = 256;
     m_map.m_gridHeight = 256;
     {
-        int count = (int)m_api->v38();
+        int count = (int)m_api->GetEntityCount();
         for (i = 0; i < count; ++i)
         {
-            NAV_ENTITY_DESC *desc = (NAV_ENTITY_DESC *)m_api->v39((dword)i);
+            NAV_ENTITY_DESC *desc = (NAV_ENTITY_DESC *)m_api->GetEntityByIndex((dword)i);
             if (desc && (desc->flags & 0xC))
                 AddTarget((int)desc->id);
         }
@@ -535,7 +535,7 @@ dword NAVIGATOR::Init(void *api)
     m_idf.Close();
 
     m_map.m_cameraEntityId = -1;
-    m_map.m_cameraViewId = (int)m_api->v42(g_cameraEntityName, 0);
+    m_map.m_cameraViewId = (int)m_api->FindEntityByName(g_cameraEntityName, 0);
     m_map.m_cameraMode = 0;
     m_map.m_cameraSubMode = 0;
     m_map.m_currentId = -1;
@@ -544,7 +544,7 @@ dword NAVIGATOR::Init(void *api)
     m_map.m_trackTargets = 1;
     m_map.m_trackedTargetId = -1;
     wsprintfA(m_map.m_speedText, g_unknownSpeedText);
-    m_map.m_font = (int)m_api->v87(g_fontNameArial, 8, 0);
+    m_map.m_font = (int)m_api->LoadFontPage(g_fontNameArial, 8, 0);
     m_ui.m_camX = 0.0f;
     m_ui.m_camY = 0.0f;
     m_ui.m_camZ = 0.0f;
@@ -556,7 +556,7 @@ dword NAVIGATOR::Execute(dword delta)
     int i, k;
 
     if (!m_ui.m_currentShip)
-        m_ui.m_currentShip = (NAVIGATOR_SHIP_DATA *)m_dispatch->v46(3013, 5, 0, 0);
+        m_ui.m_currentShip = (NAVIGATOR_SHIP_DATA *)m_dispatch->Send_Message(3013, 5, 0, 0);
     NAVIGATOR_SHIP_DATA *ship = m_ui.m_currentShip;
     if (ship)
     {
@@ -587,7 +587,7 @@ dword NAVIGATOR::Execute(dword delta)
             for (i = 0; i < m_map.m_targetCount; ++i)
             {
                 NAV_TARGET_RECORD *t = &m_map.m_targets[i];
-                NAV_ENTITY_OBJ *e = (NAV_ENTITY_OBJ *)m_api->v40((dword)t->id);
+                NAV_ENTITY_OBJ *e = (NAV_ENTITY_OBJ *)m_api->GetEntity((dword)t->id);
                 if (e)
                 {
                     dword flags = e->m_flags;
@@ -636,14 +636,14 @@ dword NAVIGATOR::Execute(dword delta)
                                                 ship->m_abordageResults[ts->m_nation] = 2;
                                         }
                                         if (ts->m_shipCategory != 2)
-                                            m_dispatch->v46(21, 5, 0, g_targetNotifyEventFormat, 2011, ts);
+                                            m_dispatch->Send_Message(21, 5, 0, g_targetNotifyEventFormat, 2011, ts);
                                     }
                                 }
                             }
                             if ((ts->m_boardingFlags & 1) == 0)
                             {
-                                m_api->v83(ts->m_entityId);
-                                m_api->v37(ts->m_entityId);
+                                m_api->ExecuteChain(ts->m_entityId);
+                                m_api->DeleteEntity(ts->m_entityId);
                             }
                         }
                     }
@@ -663,10 +663,10 @@ dword NAVIGATOR::Execute(dword delta)
         }
         m_map.m_currentIndex = currentIndex;
         if (m_map.m_fortId < 0)
-            m_map.m_fortId = (int)m_api->v42(g_fortEntityNameLifecycle, 0);
+            m_map.m_fortId = (int)m_api->FindEntityByName(g_fortEntityNameLifecycle, 0);
         if (m_map.m_fortCannonId < 0)
         {
-            int id = (int)m_api->v42(g_fortCannonEntityNameLifecycle, 0);
+            int id = (int)m_api->FindEntityByName(g_fortCannonEntityNameLifecycle, 0);
             m_map.m_fortCannonId = id;
             if (CanTarget(id))
                 ship->m_statusFlags |= 0x20;
@@ -676,9 +676,10 @@ dword NAVIGATOR::Execute(dword delta)
         if (fortTimer < 0 && m_map.m_fortCannonId > 0)
         {
             int fortCannon = m_map.m_fortCannonId;
-            dword fortEventResult = (dword)m_dispatch->v46(51916, (dword)fortCannon, (dword)m_map.m_currentId, 0);
+            dword fortEventResult =
+                (dword)m_dispatch->Send_Message(51916, (dword)fortCannon, (dword)m_map.m_currentId, 0);
             m_map.m_fortEventState = (int)fortEventResult;
-            NAV_ENTITY_OBJ *fortEnt = (NAV_ENTITY_OBJ *)m_api->v40((dword)fortCannon);
+            NAV_ENTITY_OBJ *fortEnt = (NAV_ENTITY_OBJ *)m_api->GetEntity((dword)fortCannon);
             if (fortEnt && fortEnt->m_shipData)
             {
                 int idx = fortEnt->m_shipData->m_nation;
@@ -740,7 +741,7 @@ dword NAVIGATOR::Execute(dword delta)
             m_ui.m_nearestOtherDist = 220.0f;
             m_ui.m_targetMode = -1;
             m_ui.m_selectedTargetShip = 0;
-            NAV_ENTITY_OBJ *cur = (NAV_ENTITY_OBJ *)m_api->v40((dword)m_map.m_currentId);
+            NAV_ENTITY_OBJ *cur = (NAV_ENTITY_OBJ *)m_api->GetEntity((dword)m_map.m_currentId);
             if (cur)
             {
                 float forwardX = (float)(cos(cur->m_angle) * cur->m_forwardScale);
@@ -752,7 +753,7 @@ dword NAVIGATOR::Execute(dword delta)
                     {
                         if (t->id != m_map.m_currentId)
                         {
-                            NAV_ENTITY_OBJ *e = (NAV_ENTITY_OBJ *)m_api->v40((dword)t->id);
+                            NAV_ENTITY_OBJ *e = (NAV_ENTITY_OBJ *)m_api->GetEntity((dword)t->id);
                             if (e && (e->m_flags & 0xC))
                             {
                                 int found = 0;
@@ -777,7 +778,7 @@ dword NAVIGATOR::Execute(dword delta)
                     }
                     else
                     {
-                        NAV_ENTITY_OBJ *e = (NAV_ENTITY_OBJ *)m_api->v40((dword)t->id);
+                        NAV_ENTITY_OBJ *e = (NAV_ENTITY_OBJ *)m_api->GetEntity((dword)t->id);
                         if (e && (e->m_flags & 0xC))
                         {
                             NAVIGATOR_SHIP_DATA *ts = e->m_shipData;
@@ -835,10 +836,11 @@ dword NAVIGATOR::Execute(dword delta)
                                                     enemyCrewPower = enemyCrewPower + enemyCrewPower;
                                                 if (enemyCrewPower >= ourCrewPower)
                                                 {
-                                                    m_api->v46(17, 0, 2, g_abordageLoaderEventFormat,
-                                                               strlen(g_abordageLoaderName) + 1, g_abordageLoaderData);
-                                                    m_api->v46(14, 3, 0, g_abordagePairEventFormat, ship->m_entityId,
-                                                               tship->m_entityId);
+                                                    m_api->Send_Message(17, 0, 2, g_abordageLoaderEventFormat,
+                                                                        strlen(g_abordageLoaderName) + 1,
+                                                                        g_abordageLoaderData);
+                                                    m_api->Send_Message(14, 3, 0, g_abordagePairEventFormat,
+                                                                        ship->m_entityId, tship->m_entityId);
                                                     m_map.m_abordageTriggered = 1;
                                                 }
                                             }
@@ -846,7 +848,7 @@ dword NAVIGATOR::Execute(dword delta)
                                     }
                                     if (m_dispatch)
                                     {
-                                        m_dispatch->v46(3005, 2, m_id, g_eventFormatInt, e->m_shipData);
+                                        m_dispatch->Send_Message(3005, 2, m_id, g_eventFormatInt, e->m_shipData);
                                     }
                                 }
                             }
@@ -869,10 +871,10 @@ dword NAVIGATOR::Execute(dword delta)
                 }
             }
             if (m_ui.m_nearestOtherDist < 220.0f || m_ui.m_nearestTargetDist < 220.0f)
-                m_api->v46(12, 3, 0, 0);
+                m_api->Send_Message(12, 3, 0, 0);
 
             ship->m_statusFlags &= ~0x40u;
-            NAV_ENTITY_OBJ *camEnt = (NAV_ENTITY_OBJ *)m_api->v40((dword)m_map.m_currentId);
+            NAV_ENTITY_OBJ *camEnt = (NAV_ENTITY_OBJ *)m_api->GetEntity((dword)m_map.m_currentId);
             if (camEnt && !m_ui.m_cameraActive)
             {
                 float dz = m_ui.m_camZ - camEnt->m_screenZ;
@@ -954,12 +956,12 @@ dword NAVIGATOR::Execute(dword delta)
                     m_map.m_routes[i].x = (float)m_map.m_path[i].x * m_map.m_worldToMapScale;
                     m_map.m_routes[i].y = (float)m_map.m_path[i].y * m_map.m_worldToMapScale;
                 }
-                m_dispatch->v46(2021, (dword)m_map.m_waypoints[0].id, m_id, g_routesEventFormat, 12 * m_map.m_pathCount,
-                                m_map.m_routes);
+                m_dispatch->Send_Message(2021, (dword)m_map.m_waypoints[0].id, m_id, g_routesEventFormat,
+                                         12 * m_map.m_pathCount, m_map.m_routes);
             }
             else
             {
-                m_dispatch->v46(3, (dword)m_map.m_waypoints[0].id, m_id, 0);
+                m_dispatch->Send_Message(3, (dword)m_map.m_waypoints[0].id, m_id, 0);
             }
             m_map.m_waypointCount--;
             for (i = 0; i < m_map.m_waypointCount; ++i)
@@ -975,7 +977,7 @@ dword NAVIGATOR::Realize(dword, dword viewIndex)
     int i;
     int k;
 
-    if (m_ui.m_currentShip && !m_api->v73(viewIndex))
+    if (m_ui.m_currentShip && !m_api->GetCameraSlotByIndex(viewIndex))
     {
         float width = (float)m_ui.m_width;
         float height = (float)m_ui.m_height;
@@ -984,7 +986,7 @@ dword NAVIGATOR::Realize(dword, dword viewIndex)
         rect.right = width;
         rect.bottom = height;
         rect.top = 0.0f;
-        m_api->v23(rect, 0);
+        m_api->SetFontClipRect(rect, 0);
         int ids[4];
         int modes[4];
         ids[0] = 23;
@@ -995,7 +997,7 @@ dword NAVIGATOR::Realize(dword, dword viewIndex)
         modes[1] = 0;
         modes[2] = 1;
         modes[3] = 1;
-        m_api->v22(0);
+        m_api->SetFontCacheClipRect(0);
         int panelStates[11];
         for (i = 0; i < 11; ++i)
             panelStates[i] = 0;
@@ -1097,13 +1099,13 @@ dword NAVIGATOR::Realize(dword, dword viewIndex)
                         char buffer[256];
                         for (i = 0; i < 3; ++i)
                         {
-                            m_api->v88((dword)m_map.m_font);
+                            m_api->SetCurrentFontPage((dword)m_map.m_font);
                             sprintf(buffer, g_formatDecimalInt, m_ui.m_currentShip->m_gauges[i + 1].m_value);
                             float x = panelLeft + xoff[i] + 2.0f;
-                            int textWidth = (int)m_api->v93(buffer);
+                            int textWidth = (int)m_api->MeasureCurrentText(buffer);
                             int drawX = (int)(x - (float)textWidth * 0.5f);
                             int drawY = (int)(barX + yoffText[i] + yoff);
-                            m_api->v94((dword)drawX, (dword)drawY, buffer);
+                            m_api->DrawCurrentPageText((dword)drawX, (dword)drawY, buffer);
                         }
                     }
                 }
@@ -1113,7 +1115,7 @@ dword NAVIGATOR::Realize(dword, dword viewIndex)
         m_service2->s27(27, 0);
         m_service2->s27(3, 1);
         m_service2->s27(23, 7);
-        NAV_ENTITY_OBJ *current = (NAV_ENTITY_OBJ *)m_api->v40((dword)m_map.m_currentId);
+        NAV_ENTITY_OBJ *current = (NAV_ENTITY_OBJ *)m_api->GetEntity((dword)m_map.m_currentId);
         m_service2->s27(3, 3);
         m_service2->s27(23, 8);
         m_service2->s27(27, 0);
@@ -1206,19 +1208,19 @@ dword NAVIGATOR::Realize(dword, dword viewIndex)
             m_service2->s12(&m_map.m_verts[3], compassTex);
             if (m_map.m_coordinator)
             {
-                m_api->v88((dword)m_map.m_font);
+                m_api->SetCurrentFontPage((dword)m_map.m_font);
                 double heading = m_map.m_coordinator->GetValue(0);
                 double speed = current ? (double)current->m_forwardScale * 33.0 : -1.0;
                 sprintf(m_map.m_speedText, g_formatSpeedFloat, speed);
                 sprintf(m_map.m_headingText, g_formatHeadingFloat, heading * 12.0);
-                int speedWidth = (int)m_api->v93(m_map.m_speedText);
+                int speedWidth = (int)m_api->MeasureCurrentText(m_map.m_speedText);
                 int speedX = (int)((double)(m_map.m_compassCenterX - 46) - (double)speedWidth * 0.5);
                 int speedY = (int)((double)(m_map.m_compassCenterY + 49));
-                m_api->v94((dword)speedX, (dword)speedY, m_map.m_speedText);
-                int headingWidth = (int)m_api->v93(m_map.m_headingText);
+                m_api->DrawCurrentPageText((dword)speedX, (dword)speedY, m_map.m_speedText);
+                int headingWidth = (int)m_api->MeasureCurrentText(m_map.m_headingText);
                 int headingX = (int)((double)(m_map.m_compassCenterX + 47) - (double)headingWidth * 0.5);
                 int headingY = (int)((double)(m_map.m_compassCenterY + 49));
-                m_api->v94((dword)headingX, (dword)headingY, m_map.m_headingText);
+                m_api->DrawCurrentPageText((dword)headingX, (dword)headingY, m_map.m_headingText);
             }
         }
         m_service2->s27(27, 0);

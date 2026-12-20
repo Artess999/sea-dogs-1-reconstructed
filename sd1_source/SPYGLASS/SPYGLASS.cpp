@@ -14,7 +14,7 @@ dword SPYGLASS::Init(void *api)
     if (!api)
         return 0;
 
-    m_service = (SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_service = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
 
     if (!m_service)
         return 0;
@@ -22,14 +22,14 @@ dword SPYGLASS::Init(void *api)
     m_flags = 1;
     m_value[2] = 0.005f;
 
-    m_cameraId = m_api->v42("camera_follow", 0);
+    m_cameraId = m_api->FindEntityByName("camera_follow", 0);
     m_attachedEntityId = m_cameraId;
 
     m_viewId = -1;
     m_active = 0;
-    m_api->v62(1, m_id, 2);
+    m_api->SetWatcher(1, m_id, 2);
 
-    SPYGLASS_CAMERA *camera = (SPYGLASS_CAMERA *)m_api->v75(0);
+    SPYGLASS_CAMERA *camera = (SPYGLASS_CAMERA *)m_api->GetCamera(0);
     RECT rect;
     long screenSize[2];
     SPYGLASS_DESC desc;
@@ -43,7 +43,7 @@ dword SPYGLASS::Init(void *api)
     }
     else
     {
-        m_api->v29(screenSize);
+        m_api->GetScreenSize(screenSize);
         memset(&rect, 0, sizeof(rect));
         rect.right = 30 * screenSize[0] / 100;
         rect.bottom = rect.right;
@@ -98,8 +98,8 @@ dword SPYGLASS::Init(void *api)
 
     m_oceanTexture = m_service->LoadTextureResource((dword) "opocean2.tf");
 
-    m_viewId = m_api->v68(&desc);
-    m_api->v72(m_viewId, 0);
+    m_viewId = m_api->AddCamera(&desc);
+    m_api->MoveCamera(m_viewId, 0);
     return 1;
 }
 
@@ -115,11 +115,11 @@ dword SPYGLASS::Realize(dword, dword viewIndex)
         return 0;
     }
 
-    dword viewId = m_api->v73(viewIndex);
+    dword viewId = m_api->GetCameraSlotByIndex(viewIndex);
 
     if (viewId == (dword)m_viewId)
     {
-        m_api->v75(viewId);
+        m_api->GetCamera(viewId);
         m_flags |= 0x10;
         m_service->UpdateEntityTransform(m_id);
         return 0;
@@ -178,8 +178,8 @@ dword SPYGLASS::ProcessMessage(dword msg, dword wparam, dword lparam)
 
                 desc.mode = 8;
                 desc.scale = m_zoom;
-                m_api->v71(m_viewId, &desc);
-                (VAPI_EVENT_OF(m_api))(m_api, 0x14, m_cameraId, m_id, "f", m_zoom * 0.002f);
+                m_api->UpdateCamera(m_viewId, &desc);
+                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x14, m_cameraId, m_id, "f", m_zoom * 0.002f);
             }
             break;
 
@@ -192,8 +192,8 @@ dword SPYGLASS::ProcessMessage(dword msg, dword wparam, dword lparam)
 
                 desc.mode = 8;
                 desc.scale = m_zoom;
-                m_api->v71(m_viewId, &desc);
-                (VAPI_EVENT_OF(m_api))(m_api, 0x14, m_cameraId, m_id, "f", m_zoom * 0.002f);
+                m_api->UpdateCamera(m_viewId, &desc);
+                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x14, m_cameraId, m_id, "f", m_zoom * 0.002f);
             }
             break;
 
@@ -205,18 +205,18 @@ dword SPYGLASS::ProcessMessage(dword msg, dword wparam, dword lparam)
                 m_service->UpdateEntityTransform(m_id);
                 m_skipFrame = 1;
                 m_zoom = m_maxZoom;
-                (VAPI_EVENT_OF(m_api))(m_api, 0x14, m_cameraId, m_id, "f", m_zoom * 0.002f);
+                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x14, m_cameraId, m_id, "f", m_zoom * 0.002f);
                 desc.mode = 0x28;
                 desc.scale = m_zoom;
                 desc.enabled = 1;
-                m_api->v71(m_viewId, &desc);
+                m_api->UpdateCamera(m_viewId, &desc);
             }
             else
             {
-                (VAPI_EVENT_OF(m_api))(m_api, 0x14, m_cameraId, m_id, "f", 0.002f);
+                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x14, m_cameraId, m_id, "f", 0.002f);
                 desc.mode = 0x20;
                 desc.enabled = 0;
-                m_api->v71(m_viewId, &desc);
+                m_api->UpdateCamera(m_viewId, &desc);
             }
             break;
     }

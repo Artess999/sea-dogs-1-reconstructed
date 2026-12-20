@@ -62,11 +62,11 @@ dword FAKEL2::Init(void *api)
     if (!m_api)
         return 0;
 
-    m_renderService = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 2);
+    m_renderService = (SERVICE *)((VAPI *)m_api)->GetService(((VAPI *)m_api)->GetLayerId(), 2);
     if (!m_renderService)
         return 0;
 
-    m_effectService = (SOUND_API *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 3);
+    m_effectService = (SOUND_API *)((VAPI *)m_api)->GetService(((VAPI *)m_api)->GetLayerId(), 3);
     if (!m_effectService)
         return 0;
 
@@ -150,7 +150,7 @@ dword FAKEL2::ProcessMessage(LPBYTE pData)
 
         unk_170 = 0.25f;
         unk_174 = 0.25f;
-        m_target = (FAKEL2_TARGET *)((VAPI *)m_api)->v40(((MESSAGE_CURSOR *)pData)->payload.word.word0);
+        m_target = (FAKEL2_TARGET *)((VAPI *)m_api)->GetEntity(((MESSAGE_CURSOR *)pData)->payload.word.word0);
         frameCount = m_renderService->GetFrameCount(m_target->m_texture);
 
         bool found = false;

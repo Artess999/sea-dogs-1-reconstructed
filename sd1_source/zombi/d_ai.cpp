@@ -63,11 +63,12 @@ int ZOMBI::ScanZombies()
     int turnRight = 0;
     int nearby = 0;
     float dx, dz, forwardDistance;
-    for (int zombieId = (int)m_api->v42("zombi", 0); zombieId >= 0; zombieId = (int)m_api->v43())
+    for (int zombieId = (int)m_api->FindEntityByName("zombi", 0); zombieId >= 0;
+         zombieId = (int)m_api->SelectNextEntity())
     {
         if (zombieId != (int)m_id)
         {
-            ZOMBI_ENTITY_OBJ *zombie = (ZOMBI_ENTITY_OBJ *)m_api->v40(zombieId);
+            ZOMBI_ENTITY_OBJ *zombie = (ZOMBI_ENTITY_OBJ *)m_api->GetEntity(zombieId);
             if (CalcDistance(m_value[0], m_value[2], zombie->x, zombie->z) < 1.05f)
                 nearby = 1;
             if (CalcDistance(m_value[0], m_value[2], zombie->x, zombie->z) < 0.7f)
@@ -103,11 +104,11 @@ int ZOMBI::ScanMen()
     int turnRight = 0;
     int nearby = 0;
     float dx, dz, forwardDistance;
-    for (int manId = (int)m_api->v42("man", 0); manId >= 0; manId = (int)m_api->v43())
+    for (int manId = (int)m_api->FindEntityByName("man", 0); manId >= 0; manId = (int)m_api->SelectNextEntity())
     {
         if (manId != (int)m_id)
         {
-            ZOMBI_ENTITY_OBJ *man = (ZOMBI_ENTITY_OBJ *)m_api->v40(manId);
+            ZOMBI_ENTITY_OBJ *man = (ZOMBI_ENTITY_OBJ *)m_api->GetEntity(manId);
             if (CalcDistance(m_value[0], m_value[2], man->x, man->z) < 1.5f)
                 nearby = 1;
             if (CalcDistance(m_value[0], m_value[2], man->x, man->z) < 0.7f)
@@ -141,7 +142,7 @@ BOOL ZOMBI::IsFacing(int id)
     if (id <= 0)
         return 1;
 
-    ZOMBI_ENTITY_OBJ *target = (ZOMBI_ENTITY_OBJ *)m_api->v40((dword)id);
+    ZOMBI_ENTITY_OBJ *target = (ZOMBI_ENTITY_OBJ *)m_api->GetEntity((dword)id);
     float targetTurns = target->angle * 0.15915494f;
     float selfTurns = m_value[4] * 0.15915494f;
     return (BOOL)(fabs((targetTurns - (int)targetTurns) - (selfTurns - (int)selfTurns)) < 0.4f);
@@ -595,7 +596,7 @@ dword ZOMBI::Execute(dword delta)
                 int targetEntityId = (int)m_targetEntityId;
                 if (targetEntityId >= 0)
                 {
-                    ZOMBI_ENTITY_OBJ *target = (ZOMBI_ENTITY_OBJ *)m_api->v40((dword)targetEntityId);
+                    ZOMBI_ENTITY_OBJ *target = (ZOMBI_ENTITY_OBJ *)m_api->GetEntity((dword)targetEntityId);
                     float dx = target->x - m_model->x;
                     float dz = target->z - m_model->z;
                     double cosYaw = cos(m_model->angle);
@@ -765,7 +766,7 @@ dword ZOMBI::Execute(dword delta)
                         m_stepTrigger = 1;
                         m_talking = 0;
                         unk_23880 = 1;
-                        m_api->v46(0x2398, m_id, 0, 0);
+                        m_api->Send_Message(0x2398, m_id, 0, 0);
                     }
                     else
                     {
@@ -777,7 +778,7 @@ dword ZOMBI::Execute(dword delta)
                 unk_22D10 = 0;
                 unk_22D0C = 0;
                 if ((int)actionTargetId > 0)
-                    m_api->v46(0x2382, actionTargetId, 0, "l", m_actionRing[(signed char)m_actionRingIndex]);
+                    m_api->Send_Message(0x2382, actionTargetId, 0, "l", m_actionRing[(signed char)m_actionRingIndex]);
             }
 
             if (m_frame < 241.0f)
@@ -857,13 +858,13 @@ dword ZOMBI::Realize(dword delta, dword viewIndex)
         return 0;
     }
 
-    dword sceneId = m_api->v73(viewIndex);
-    ZOMBI_SCENE_OBJ *scene = (ZOMBI_SCENE_OBJ *)m_api->v75(sceneId);
+    dword sceneId = m_api->GetCameraSlotByIndex(viewIndex);
+    ZOMBI_SCENE_OBJ *scene = (ZOMBI_SCENE_OBJ *)m_api->GetCamera(sceneId);
     if (!scene)
         return 0;
 
-    int landId = (int)m_api->v42("land_sector", 0);
-    ZOMBI_LAND_SECTOR *landSector = (ZOMBI_LAND_SECTOR *)m_api->v40((dword)landId);
+    int landId = (int)m_api->FindEntityByName("land_sector", 0);
+    ZOMBI_LAND_SECTOR *landSector = (ZOMBI_LAND_SECTOR *)m_api->GetEntity((dword)landId);
 
     targetPair[0] = landSector->m_collisionId;
     targetPair[1] = (dword)-1;

@@ -20,18 +20,18 @@ dword ZOMBI::Init(void *api)
     if (!api)
         return 0;
 
-    m_meshService = (ZOMBI_SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_meshService = (ZOMBI_SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     if (!m_meshService)
         return 0;
 
-    m_soundService = (ZOMBI_SERVICE *)m_api->v59(m_api->v50(), 3);
+    m_soundService = (ZOMBI_SERVICE *)m_api->GetService(m_api->GetLayerId(), 3);
     if (!m_soundService)
         return 0;
 
     m_flags = 19;
     unk_40 = 4;
-    m_api->v29(&m_screenWidth);
-    m_api->v62(1, m_id, 2);
+    m_api->GetScreenSize(&m_screenWidth);
+    m_api->SetWatcher(1, m_id, 2);
 
     unk_22CE8 = 0;
     m_pathPointIndex = 0;
@@ -119,16 +119,16 @@ dword ZOMBI::ProcessMessage(LPBYTE pData)
     {
         case 0x2398:
         {
-            int zombieId = (int)m_api->v42("zombi", 0);
+            int zombieId = (int)m_api->FindEntityByName("zombi", 0);
             while (zombieId >= 0)
             {
                 if (zombieId != (int)m_id)
                 {
-                    ZOMBI_ENTITY_OBJ *zombie = (ZOMBI_ENTITY_OBJ *)m_api->v40(zombieId);
+                    ZOMBI_ENTITY_OBJ *zombie = (ZOMBI_ENTITY_OBJ *)m_api->GetEntity(zombieId);
                     if (CalcDistance(m_value[0], m_value[2], zombie->x, zombie->z) < 1.7f)
-                        m_api->v46(0x2396, zombieId, 0, 0);
+                        m_api->Send_Message(0x2396, zombieId, 0, 0);
                 }
-                zombieId = (int)m_api->v43();
+                zombieId = (int)m_api->SelectNextEntity();
             }
             return 1;
         }
@@ -138,12 +138,12 @@ dword ZOMBI::ProcessMessage(LPBYTE pData)
             if (m_entityMode == 0x0B)
                 return 1;
             m_eventEntityId = payloadCursor.words[0];
-            if (m_eventEntityId != m_api->v42("man", 0))
+            if (m_eventEntityId != m_api->FindEntityByName("man", 0))
             {
                 if (m_talking)
                 {
-                    if (m_eventEntityId != m_api->v42("man", 0))
-                        m_api->v46(0x2396, m_eventEntityId, 0, "l", 0);
+                    if (m_eventEntityId != m_api->FindEntityByName("man", 0))
+                        m_api->Send_Message(0x2396, m_eventEntityId, 0, "l", 0);
                 }
             }
             m_trackingEntity = 1;
@@ -189,12 +189,12 @@ dword ZOMBI::ProcessMessage(LPBYTE pData)
             if (!_strcmpi(fileName, "chicken.idf"))
                 m_voiceType = 3;
 
-            m_modelId = m_api->v35("model", 2, 0);
-            m_model = (ZOMBI_ENTITY_OBJ *)m_api->v40(m_modelId);
+            m_modelId = m_api->CreateEntityDefault("model", 2, 0);
+            m_model = (ZOMBI_ENTITY_OBJ *)m_api->GetEntity(m_modelId);
             if (m_model)
             {
-                m_api->v08(m_model->m_handle);
-                m_modelHandle = m_api->v06(1, m_modelFileName);
+                m_api->ReleaseGeometryRecord(m_model->m_handle);
+                m_modelHandle = m_api->LoadResourceByName(1, m_modelFileName);
                 m_model->m_handle = m_modelHandle;
                 m_model->m_flags = 0x813;
                 m_model->unk_134 = (float)m_meshService->v19(m_model->m_handle, m_model->unk_11C, m_model->unk_110);
@@ -208,9 +208,9 @@ dword ZOMBI::ProcessMessage(LPBYTE pData)
 
             if (!_strcmpi(m_modelFileName + strlen(m_modelFileName) - 7, "_fk.cff"))
             {
-                dword fakel2Id = m_api->v35("fakel2", 2, 0);
+                dword fakel2Id = m_api->CreateEntityDefault("fakel2", 2, 0);
                 if ((int)fakel2Id >= 0)
-                    m_api->v46(0x0E, fakel2Id, (dword)-1, "l", m_modelId);
+                    m_api->Send_Message(0x0E, fakel2Id, (dword)-1, "l", m_modelId);
             }
 
             dword segmentCount = (dword)m_meshService->v20(m_model->m_handle);
@@ -273,7 +273,8 @@ dword ZOMBI::ProcessMessage(LPBYTE pData)
             m_frame = 0.0f;
             m_actionEnd = 0;
 
-            m_api->v46(0x0E, m_api->v35("shadow", 4, 0), m_id, "ll", m_modelId, m_collisionTargetId);
+            m_api->Send_Message(0x0E, m_api->CreateEntityDefault("shadow", 4, 0), m_id, "ll", m_modelId,
+                                m_collisionTargetId);
             m_accumulatedTime = 0;
             return 1;
         }

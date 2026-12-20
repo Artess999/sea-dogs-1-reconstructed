@@ -30,15 +30,15 @@ dword TORNADO::Init(void *api)
     if (!api)
         return 0;
 
-    m_renderer = (SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_renderer = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     if (!m_renderer)
         return 0;
 
-    m_service3 = (SOUND_API *)m_api->v59(m_api->v50(), 3);
+    m_service3 = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
     if (!m_service3)
         return 0;
 
-    m_coord = (COORDINATOR_API *)m_api->v40(m_api->v42("coordinator", "coordinator"));
+    m_coord = (COORDINATOR_API *)m_api->GetEntity(m_api->FindEntityByName("coordinator", "coordinator"));
     if (!m_coord)
         return 0;
 
@@ -108,9 +108,9 @@ dword TORNADO::Execute(dword delta)
     if (m_accumMs > 500)
     {
         m_accumMs -= 500;
-        for (dword id = m_api->v42("ship", 0); (long)id > 0; id = m_api->v43())
+        for (dword id = m_api->FindEntityByName("ship", 0); (long)id > 0; id = m_api->SelectNextEntity())
         {
-            TORNADO_SHIP *ship = (TORNADO_SHIP *)m_api->v40(id);
+            TORNADO_SHIP *ship = (TORNADO_SHIP *)m_api->GetEntity(id);
             if (!ship)
                 continue;
 
@@ -127,7 +127,7 @@ dword TORNADO::Execute(dword delta)
                 if (distanceSquared > (radius + 1.0f) * (radius + 1.0f))
                     factor = 1.0f - ((float)sqrt(distanceSquared) - 1.0f - radius) * 0.025641026f;
                 double attenuation = pow(factor, 2.0);
-                (VAPI_EVENT_OF(m_api))(m_api, 0x100, id, 0, "f", attenuation);
+                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x100, id, 0, "f", attenuation);
             }
         }
     }

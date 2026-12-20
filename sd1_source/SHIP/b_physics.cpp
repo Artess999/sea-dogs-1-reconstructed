@@ -163,8 +163,8 @@ void SHIP::WaveMotion(float ftime)
         int gridXCounter;
         float workImpulseSum;
 
-        dword seaId = m_api->v42(g_strEntityTypeSea, 0);
-        seaService = (SHIP_SEA *)(dword)m_api->v40(seaId);
+        dword seaId = m_api->FindEntityByName(g_strEntityTypeSea, 0);
+        seaService = (SHIP_SEA *)(dword)m_api->GetEntity(seaId);
         if (seaService)
         {
             // boxExtent first holds the inverse-volume wave scale, then the box diagonal.

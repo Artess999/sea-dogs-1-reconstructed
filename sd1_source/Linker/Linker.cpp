@@ -57,7 +57,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
 dword LINKER::Init(void *api)
 {
     m_api = api;
-    m_service = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 2);
+    m_service = (SERVICE *)((VAPI *)m_api)->GetService(((VAPI *)m_api)->GetLayerId(), 2);
 
     m_texture = -1;
     m_nodeId = (dword)-1;
@@ -82,7 +82,7 @@ dword LINKER::ProcessMessage(LPBYTE pData)
         m_offset.y = *cursor.floats++;
         m_offset.z = *cursor.floats;
 
-        LINKER_NODE *node = (LINKER_NODE *)((VAPI *)m_api)->v40(m_nodeId);
+        LINKER_NODE *node = (LINKER_NODE *)((VAPI *)m_api)->GetEntity(m_nodeId);
 
         if (node)
             m_texture = node->m_texture;

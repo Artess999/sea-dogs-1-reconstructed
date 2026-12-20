@@ -27,7 +27,7 @@ EXPLOSION_X_REGISTRY::~EXPLOSION_X_REGISTRY()
     if (m_api)
     {
         for (int i = 0; i < 5; ++i)
-            m_api->v08((dword)m_textures[i]);
+            m_api->ReleaseGeometryRecord((dword)m_textures[i]);
     }
 }
 
@@ -39,7 +39,7 @@ char EXPLOSION_X_REGISTRY::EnsureTextures(VAPI *api)
     int count = 0;
     while (count < 5)
     {
-        dword handle = api->v06(1, s_particleTextureNames[count]);
+        dword handle = api->LoadResourceByName(1, s_particleTextureNames[count]);
         m_textures[count] = (long)handle;
         if ((long)handle < 0)
         {
@@ -50,7 +50,7 @@ char EXPLOSION_X_REGISTRY::EnsureTextures(VAPI *api)
                 int remaining = count + 1;
                 do
                 {
-                    api->v08((dword)*texturePtr);
+                    api->ReleaseGeometryRecord((dword)*texturePtr);
                     --texturePtr;
                 } while (--remaining);
             }

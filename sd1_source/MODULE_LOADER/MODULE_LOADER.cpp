@@ -53,22 +53,22 @@ dword MODULE_LOADER::Init(void *api)
     if (!api)
         return 0;
 
-    m_world = (VAPI *)m_api->v60((m_contextIndex = (dword)m_api->v51(0)));
+    m_world = (VAPI *)m_api->GetCoreInterface((m_contextIndex = (dword)m_api->CreateCore(0)));
 
     if (!m_world)
         return 0;
 
     long screenSize[2];
-    m_world->v29(screenSize);
+    m_world->GetScreenSize(screenSize);
 
     VIEW_STATE viewState;
     viewState.mode = 1;
     memset(&viewState.left, 0, 0x10);
     viewState.right = screenSize[0];
     viewState.bottom = screenSize[1];
-    m_world->v68(&viewState);
+    m_world->AddCamera(&viewState);
 
-    m_api->v30(4);
+    m_api->SetFrameFlags(4);
 
     g_pending = 1;
     return 1;
@@ -79,33 +79,33 @@ dword MODULE_LOADER::Execute(dword delta)
 
     if (g_pending)
     {
-        m_world->v35("coordinator", 0, 0);
-        m_world->v35("sky", 0, 0);
-        m_world->v35("shelf", 0, 0);
-        m_world->v35("sea", 0x40, 0);
+        m_world->CreateEntityDefault("coordinator", 0, 0);
+        m_world->CreateEntityDefault("sky", 0, 0);
+        m_world->CreateEntityDefault("shelf", 0, 0);
+        m_world->CreateEntityDefault("sea", 0x40, 0);
 
-        dword sunId = m_world->v35("sun", 0, 0);
-        Entity *entity = (Entity *)m_world->v40(sunId);
+        dword sunId = m_world->CreateEntityDefault("sun", 0, 0);
+        Entity *entity = (Entity *)m_world->GetEntity(sunId);
 
         if (entity)
             entity->Realize(1, 0);
 
-        entity = (Entity *)m_world->v40(m_world->v42("coordinator", 0));
+        entity = (Entity *)m_world->GetEntity(m_world->FindEntityByName("coordinator", 0));
 
         if (entity)
             entity->Execute(1);
 
-        (VAPI_EVENT_OF(m_world))(m_world, 0x0E, sunId, 0, "ffl", 0, 0x40160000, 0, 0, -1);
+        (VAPI_SEND_MESSAGE_OF(m_world))(m_world, 0x0E, sunId, 0, "ffl", 0, 0x40160000, 0, 0, -1);
 
-        VIEW_STATE *camera = (VIEW_STATE *)m_world->v75(0);
+        VIEW_STATE *camera = (VIEW_STATE *)m_world->GetCamera(0);
 
         if (camera)
-            camera->handle = m_world->v35("camera_follow", 0x200, 0);
+            camera->handle = m_world->CreateEntityDefault("camera_follow", 0x200, 0);
 
-        entity = (Entity *)m_world->v40(m_world->v42("camera_follow", 0));
+        entity = (Entity *)m_world->GetEntity(m_world->FindEntityByName("camera_follow", 0));
 
         long viewportRect[2];
-        m_api->v78(viewportRect);
+        m_api->GetCursorState(viewportRect);
 
         if (entity)
         {

@@ -265,8 +265,8 @@ int LoadGameWindow::Input(int msg, int wParam, int lParam)
                 case 13:
                     sprintf(Buffer, m_saveFiles[m_selected].name);
                     memcpy(Buffer + strlen(Buffer), g_strSaveExtension, 5);
-                    VAPI_EVENT_OF(g_vapiDispatch)(g_vapiDispatch, 3015, 5, 0, g_strSaveRequestTag, strlen(Buffer) + 1,
-                                                  Buffer);
+                    VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3015, 5, 0, g_strSaveRequestTag,
+                                                         strlen(Buffer) + 1, Buffer);
                     m_refresh = 1;
                     RequestScreenSwitch(0);
                     break;
@@ -351,8 +351,8 @@ int LoadGameWindow::Input(int msg, int wParam, int lParam)
                         {
                             sprintf(Buffer, m_saveFiles[m_selected].name);
                             memcpy(Buffer + strlen(Buffer), g_strSaveExtension, 5);
-                            VAPI_EVENT_OF(g_vapiDispatch)(g_vapiDispatch, 3015, 5, 0, g_strSaveRequestTag,
-                                                          strlen(Buffer) + 1, Buffer);
+                            VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3015, 5, 0, g_strSaveRequestTag,
+                                                                 strlen(Buffer) + 1, Buffer);
                             m_refresh = 1;
                             RequestScreenSwitch(0);
                             return 1;
@@ -507,8 +507,8 @@ int __fastcall LoadGameButtonNotify(MenuButton *button, LoadGameWindow *window)
             case 1:
                 sprintf(Buffer, window->m_saveFiles[window->m_selected].name);
                 memcpy(Buffer + strlen(Buffer), g_strSaveExtension, 5);
-                VAPI_EVENT_OF(g_vapiDispatch)(g_vapiDispatch, 3015, 5, 0, g_strSaveRequestTag, strlen(Buffer) + 1,
-                                              Buffer);
+                VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3015, 5, 0, g_strSaveRequestTag,
+                                                     strlen(Buffer) + 1, Buffer);
                 window->m_refresh = 1;
                 result = RequestScreenSwitch(0);
                 break;
@@ -549,8 +549,8 @@ int __fastcall LoadGameEditFilesNotify(MenuTextPanel *panel, LoadGameWindow *win
                     char Buffer[256];
                     sprintf(Buffer, window->m_saveFiles[window->m_selected].name);
                     memcpy(Buffer + strlen(Buffer), g_strSaveExtension, 5);
-                    VAPI_EVENT_OF(g_vapiDispatch)(g_vapiDispatch, 3015, 5, 0, g_strSaveRequestTag, strlen(Buffer) + 1,
-                                                  Buffer);
+                    VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3015, 5, 0, g_strSaveRequestTag,
+                                                         strlen(Buffer) + 1, Buffer);
                     window->m_refresh = 1;
                     return RequestScreenSwitch(0);
                 }

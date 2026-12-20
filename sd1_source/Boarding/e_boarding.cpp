@@ -65,17 +65,17 @@ dword CBoarding::Init(void *api)
         m_api = (VAPI *)api;
         if (!api)
             return 0;
-        g_logObject = (LOG *)m_api->v12();
-        m_renderService = (BRD_SERVICE *)m_api->v59(m_api->v50(), 2);
+        g_logObject = (LOG *)m_api->GetLog();
+        m_renderService = (BRD_SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
         if (!m_renderService)
             return 0;
-        m_soundService = (BRD_SERVICE *)m_api->v59(m_api->v50(), 3);
+        m_soundService = (BRD_SERVICE *)m_api->GetService(m_api->GetLayerId(), 3);
         m_flags = 0x11;
         srand(timeGetTime() ^ ((dword)this - 4));
         for (int i = timeGetTime() % 0xE7; i > 0; --i)
             rand();
-        void *dispatch = m_api->v60(-1);
-        m_keyTable = (CBOARDING_KEY_TABLE *)(VAPI_EVENT_OF(dispatch))(dispatch, 0xBD4, 5, 0, (char *)0);
+        void *dispatch = m_api->GetCoreInterface(-1);
+        m_keyTable = (CBOARDING_KEY_TABLE *)(VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 0xBD4, 5, 0, (char *)0);
         return 1;
     }
     catch (int e)
@@ -148,7 +148,7 @@ dword CBoarding::ProcessMessage(dword Msg, dword wParam, dword lParam)
                 if (!m_battleOn)
                 {
                     BRD_POINT pt;
-                    m_api->v78(&pt);
+                    m_api->GetCursorState(&pt);
                     int mouseY = (int)(lParam >> 16) - pt.y;
                     float mouseYDelta = (float)mouseY;
                     int mouseX = WordToInt(lParam) - pt.x;
@@ -383,11 +383,11 @@ void CBoarding::OnActorEvent(CBOARDING_ACTOR *actor)
 {
     if (m_actorLeft == actor)
     {
-        (VAPI_EVENT_OF(m_api))(m_api, 0x1000, m_texBlood, m_modelRight, (char *)0);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x1000, m_texBlood, m_modelRight, (char *)0);
     }
     if (m_actorRight == actor)
     {
-        (VAPI_EVENT_OF(m_api))(m_api, 0x1000, m_texBlood, m_modelLeft, (char *)0);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x1000, m_texBlood, m_modelLeft, (char *)0);
     }
 }
 
@@ -405,19 +405,19 @@ void CBoarding::OnActorHit(CBOARDING_ACTOR *actor)
     if (m_battleOn)
         return;
     m_endKeyDelay = 1000;
-    m_texShader = m_api->v35(g_strShader, 0x200, 0);
+    m_texShader = m_api->CreateEntityDefault(g_strShader, 0x200, 0);
     m_battleOn = 1;
     if (actor == m_actorLeft)
     {
         m_playerWon = 0;
         m_battleTimeLeft = 2500;
-        (VAPI_EVENT_OF(m_api))(m_api, 13, m_texShader, 0, g_strLll, -1, 1, 4000);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 13, m_texShader, 0, g_strLll, -1, 1, 4000);
     }
     else
     {
         m_playerWon = 1;
         m_battleTimeLeft = 1800;
-        (VAPI_EVENT_OF(m_api))(m_api, 13, m_texShader, 0, g_strLll, -1, 1, 3000);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 13, m_texShader, 0, g_strLll, -1, 1, 3000);
     }
 
     float angle = m_values.m_orbit.yaw;
@@ -473,7 +473,7 @@ byte CBoarding::InitPlayers(PLAYER *real, PLAYER *rival)
             return 1;
         }
 
-        m_api->v54(m_api->v50(), 1);
+        m_api->UnknownStub54(m_api->GetLayerId(), 1);
         if (!m_api)
             return 0;
 
@@ -481,7 +481,7 @@ byte CBoarding::InitPlayers(PLAYER *real, PLAYER *rival)
         if (!LoadDecoration(real, rival, &pos))
             return 0;
 
-        BRD_ENTITY *ent = (BRD_ENTITY *)m_api->v40(m_modelId);
+        BRD_ENTITY *ent = (BRD_ENTITY *)m_api->GetEntity(m_modelId);
         if (ent)
             ent->m_flags |= 0x400;
 
@@ -494,7 +494,7 @@ byte CBoarding::InitPlayers(PLAYER *real, PLAYER *rival)
         if (m_modelRight < 0)
             return 0;
 
-        m_api->v29(&m_screenW);
+        m_api->GetScreenSize(&m_screenW);
 
         BRD_VIEW_DESC desc;
         memset(&desc, 0, sizeof(desc));
@@ -502,18 +502,18 @@ byte CBoarding::InitPlayers(PLAYER *real, PLAYER *rival)
         desc.entityId = (dword)m_id;
         desc.screenWidth = (dword)m_screenW;
         desc.screenHeight = (dword)m_screenH;
-        m_viewId = (int)m_api->v68(&desc);
-        m_api->v77(2, 0);
-        m_api->v62(1, m_id, 0);
+        m_viewId = (int)m_api->AddCamera(&desc);
+        m_api->SetupCursor(2, 0);
+        m_api->SetWatcher(1, m_id, 0);
         m_camera.SetAngles(0.7f, 2.97f);
 
-        BRD_ENTITY *leftEnt = (BRD_ENTITY *)m_api->v40(m_modelLeft);
+        BRD_ENTITY *leftEnt = (BRD_ENTITY *)m_api->GetEntity(m_modelLeft);
         if (!leftEnt)
             return 0;
         leftEnt->m_flags |= 0x800;
         m_hookLeft = new CBOARDING_HOOK(leftEnt, m_api, m_renderService);
 
-        BRD_ENTITY *rightEnt = (BRD_ENTITY *)m_api->v40(m_modelRight);
+        BRD_ENTITY *rightEnt = (BRD_ENTITY *)m_api->GetEntity(m_modelRight);
         if (!rightEnt)
             return 0;
         rightEnt->m_flags |= 0x800;
@@ -527,10 +527,10 @@ byte CBoarding::InitPlayers(PLAYER *real, PLAYER *rival)
         m_hookRight->SetPosition(pos.m_rightPos[0], pos.m_rightPos[1], pos.m_rightPos[2]);
         m_hookRight->SetRotation(pos.m_rightRot[0], pos.m_rightRot[1], pos.m_rightRot[2]);
 
-        m_texShadow1 = m_api->v35(g_strShadow, 0, 0);
-        (VAPI_EVENT_OF(m_api))(m_api, 14, m_texShadow1, 0, g_strL, m_modelLeft);
-        m_texShadow2 = m_api->v35(g_strShadow, 0, 0);
-        (VAPI_EVENT_OF(m_api))(m_api, 14, m_texShadow2, 0, g_strL, m_modelRight);
+        m_texShadow1 = m_api->CreateEntityDefault(g_strShadow, 0, 0);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 14, m_texShadow1, 0, g_strL, m_modelLeft);
+        m_texShadow2 = m_api->CreateEntityDefault(g_strShadow, 0, 0);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 14, m_texShadow2, 0, g_strL, m_modelRight);
 
         float leftX = 10.0f;
         float top = (float)(m_screenH - 10) - 64.0f;
@@ -574,7 +574,7 @@ byte CBoarding::InitPlayers(PLAYER *real, PLAYER *rival)
             realPower = 1.0f;
         m_ratio = (int)((float)rival->m_ship.m_hullMax * rivalPower / realPower);
 
-        m_texBlood = (dword)m_api->v35(g_strBlood, 16, 0);
+        m_texBlood = (dword)m_api->CreateEntityDefault(g_strBlood, 16, 0);
 
         BRD_VIEW_STATE *view = (BRD_VIEW_STATE *)m_renderService->GetViewState();
         if (view)
@@ -614,10 +614,10 @@ byte CBoarding::InitPlayers(PLAYER *real, PLAYER *rival)
                     view->unk_14 = 0x3E4CCCCD;
                     view->unk_18 = 0x3E99999A;
                 }
-                m_texLight = (dword)m_api->v35(g_strMakeLight, 10, 0);
-                BRD_ENTITY *lightEnt = (BRD_ENTITY *)m_api->v40(m_modelId);
+                m_texLight = (dword)m_api->CreateEntityDefault(g_strMakeLight, 10, 0);
+                BRD_ENTITY *lightEnt = (BRD_ENTITY *)m_api->GetEntity(m_modelId);
                 if (lightEnt && lightEnt->m_handle >= 0)
-                    (VAPI_EVENT_OF(m_api))(m_api, 14, m_texLight, 0, g_strL_3, lightEnt->m_handle);
+                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 14, m_texLight, 0, g_strL_3, lightEnt->m_handle);
 
                 CVECTOR pos1(0.0f, 5.0f, -4.2f);
                 CVECTOR col1(0.25f, 0.25f, 1.0f);
@@ -662,7 +662,7 @@ byte CBoarding::InitPlayers(PLAYER *real, PLAYER *rival)
         m_renderService->ApplyViewState();
         m_introTimer = -1;
         m_ended = 0;
-        m_api->v44(m_id, 1);
+        m_api->MoveEntityToEdge(m_id, 1);
         m_actorLeft->StartAction(0x3D, 0.0f, 0.4f, 0);
         m_actorRight->StartAction(0x3D, 0.0f, 0.4f, 0);
         m_hookLeft->ToggleSwords(1);
@@ -692,13 +692,13 @@ void CBoarding::Release()
     {
         if (m_api)
         {
-            m_api->v62(0, m_id, 0);
-            m_api->v37(m_modelId);
-            m_api->v37(m_modelLeft);
-            m_api->v37(m_modelRight);
-            m_api->v37(m_texBlood);
-            m_api->v37(m_texLight);
-            m_api->v37(m_texShader);
+            m_api->SetWatcher(0, m_id, 0);
+            m_api->DeleteEntity(m_modelId);
+            m_api->DeleteEntity(m_modelLeft);
+            m_api->DeleteEntity(m_modelRight);
+            m_api->DeleteEntity(m_texBlood);
+            m_api->DeleteEntity(m_texLight);
+            m_api->DeleteEntity(m_texShader);
             if (m_light1 >= 0)
                 m_renderService->ReleaseLight(m_light1);
             if (m_light2 >= 0)
@@ -781,7 +781,7 @@ void CBoarding::EndBoarding()
         m_battleOn = 1;
         if (m_ended)
             return;
-        void *dispatch = m_api->v60(-1);
+        void *dispatch = m_api->GetCoreInterface(-1);
         if (!dispatch)
             return;
         if ((PLAYER *)m_realPlayer && m_rival)
@@ -797,19 +797,19 @@ void CBoarding::EndBoarding()
                 {
                     strcat(((PLAYER *)m_realPlayer)->m_profile.m_location.m_name, "_");
                     ((PLAYER *)m_realPlayer)->m_profile.m_location.m_type = 2;
-                    (VAPI_EVENT_OF(dispatch))(dispatch, 0x1F40, 5, 0, g_strS, 0x48,
-                                              ((PLAYER *)m_realPlayer)->m_profile.m_location.m_name);
-                    (VAPI_EVENT_OF(dispatch))(dispatch, 0xBC2, 5, 0, (char *)0);
+                    (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 0x1F40, 5, 0, g_strS, 0x48,
+                                                     ((PLAYER *)m_realPlayer)->m_profile.m_location.m_name);
+                    (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 0xBC2, 5, 0, (char *)0);
                     m_ended = 1;
                     return;
                 }
-                (VAPI_EVENT_OF(dispatch))(dispatch, 21, 5, 0, g_strLl, 2018, m_rival);
-                (VAPI_EVENT_OF(dispatch))(dispatch, 0xBB9, 5, 0, g_strSs, strlen(g_strRansack) + 1, g_strRansack,
-                                          strlen(g_strRansack) + 1, g_strRansack);
+                (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 21, 5, 0, g_strLl, 2018, m_rival);
+                (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 0xBB9, 5, 0, g_strSs, strlen(g_strRansack) + 1, g_strRansack,
+                                                 strlen(g_strRansack) + 1, g_strRansack);
                 m_ended = 1;
                 return;
             }
-            (VAPI_EVENT_OF(dispatch))(dispatch, 21, 5, 0, g_strLl_2, 2018, (PLAYER *)m_realPlayer);
+            (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 21, 5, 0, g_strLl_2, 2018, (PLAYER *)m_realPlayer);
             m_ended = 1;
             return;
         }
@@ -819,19 +819,19 @@ void CBoarding::EndBoarding()
             {
                 strcat(((PLAYER *)m_realPlayer)->m_profile.m_location.m_name, "_");
                 ((PLAYER *)m_realPlayer)->m_profile.m_location.m_type = 2;
-                (VAPI_EVENT_OF(dispatch))(dispatch, 0x1F40, 5, 0, g_strS_2, 0x48,
-                                          ((PLAYER *)m_realPlayer)->m_profile.m_location.m_name);
-                (VAPI_EVENT_OF(dispatch))(dispatch, 0xBC2, 5, 0, (char *)0);
+                (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 0x1F40, 5, 0, g_strS_2, 0x48,
+                                                 ((PLAYER *)m_realPlayer)->m_profile.m_location.m_name);
+                (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 0xBC2, 5, 0, (char *)0);
                 m_ended = 1;
                 return;
             }
-            (VAPI_EVENT_OF(dispatch))(dispatch, 21, 5, 0, g_strLl_3, 2018, m_rival);
-            (VAPI_EVENT_OF(dispatch))(dispatch, 0xBB9, 5, 0, g_strSs_2, strlen(g_strRansack_2) + 1, g_strRansack_2,
-                                      strlen(g_strRansack_2) + 1, g_strRansack_2);
+            (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 21, 5, 0, g_strLl_3, 2018, m_rival);
+            (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 0xBB9, 5, 0, g_strSs_2, strlen(g_strRansack_2) + 1,
+                                             g_strRansack_2, strlen(g_strRansack_2) + 1, g_strRansack_2);
             m_ended = 1;
             return;
         }
-        (VAPI_EVENT_OF(dispatch))(dispatch, 21, 5, 0, g_strLl_4, 2018, (PLAYER *)m_realPlayer);
+        (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 21, 5, 0, g_strLl_4, 2018, (PLAYER *)m_realPlayer);
         m_ended = 1;
     }
     catch (int e)
@@ -853,8 +853,8 @@ void CBoarding::PlayMovie(char *actionName)
     {
         if (actionName && actionName[0])
         {
-            void *dispatch = m_api->v60(-1);
-            (VAPI_EVENT_OF(dispatch))(dispatch, 0x323, 0, 0, g_strS_3, strlen(actionName) + 1, actionName);
+            void *dispatch = m_api->GetCoreInterface(-1);
+            (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 0x323, 0, 0, g_strS_3, strlen(actionName) + 1, actionName);
         }
     }
     catch (int e)

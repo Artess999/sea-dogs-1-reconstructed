@@ -12,7 +12,7 @@ SQC_SHIP_DATA::SQC_SHIP_DATA()
 SQC_SHIP_DATA::~SQC_SHIP_DATA()
 {
     if ((int)m_font > 0)
-        m_api->v89((dword)m_font);
+        m_api->ReleaseFontPage((dword)m_font);
 }
 
 int SQC_SHIP_DATA::Init(SQC_SHIP_OBJECT *ship, SERVICE *service, VAPI *api)
@@ -41,7 +41,7 @@ int SQC_SHIP_DATA::Init(SQC_SHIP_OBJECT *ship, SERVICE *service, VAPI *api)
     RECT srcRect = {0};
     srcRect.right = 64;
     srcRect.bottom = 51;
-    m_font = api->v87(g_strArial_3, 10, 0);
+    m_font = api->LoadFontPage(g_strArial_3, 10, 0);
 
     if (idf.Open(g_strResourceWorldsShipsIdf))
     {
@@ -106,7 +106,7 @@ int SQC_SHIP_DATA::Init(SQC_SHIP_OBJECT *ship, SERVICE *service, VAPI *api)
 
 int SQC_SHIP_DATA::Draw(RECT *rc)
 {
-    m_api->v88((dword)m_font);
+    m_api->SetCurrentFontPage((dword)m_font);
     if (!m_ship)
         return 0;
 
@@ -121,14 +121,14 @@ int SQC_SHIP_DATA::Draw(RECT *rc)
         m_quad2.SetColor(0x00FFFFFF);
         m_quad1.SetColor(0x00FFFFFF);
         m_quad3.SetColor(0x00FFFFFF);
-        m_api->v90(255, 255, 255);
+        m_api->SetFontColor(255, 255, 255);
     }
     else
     {
         m_quad2.SetColor(0x008F8F8F);
         m_quad1.SetColor(0x008F8F8F);
         m_quad3.SetColor(0x008F8F8F);
-        m_api->v90(0, 0, 0);
+        m_api->SetFontColor(0, 0, 0);
     }
 
     if ((m_ship->m_state & 2) == 0)
@@ -151,8 +151,8 @@ int SQC_SHIP_DATA::Draw(RECT *rc)
 
     float x = (float)rc->left;
     float y = (float)rc->top;
-    m_api->v22(0);
-    m_api->v94(TruncToDword(x + 6.0f), TruncToDword(y + 27.0f), m_class);
+    m_api->SetFontCacheClipRect(0);
+    m_api->DrawCurrentPageText(TruncToDword(x + 6.0f), TruncToDword(y + 27.0f), m_class);
     return 0;
 }
 

@@ -13,9 +13,9 @@ INTRO_API2D_WRAPPER::INTRO_API2D_WRAPPER(VAPI *api, dword cookie)
 {
     g_wrapperApi = (dword)api;
     m_api = api;
-    g_wrapperApi2d = (dword)m_api->v59(m_api->v50(), 1);
-    g_wrapperSound = (dword)m_api->v59(m_api->v50(), 3);
-    g_serviceApi = (dword)m_api->v60((dword)-1);
+    g_wrapperApi2d = (dword)m_api->GetService(m_api->GetLayerId(), 1);
+    g_wrapperSound = (dword)m_api->GetService(m_api->GetLayerId(), 3);
+    g_serviceApi = (dword)m_api->GetCoreInterface((dword)-1);
     m_curWidget = -1;
     m_widgetCount = 0;
     unk_82C = 0;
@@ -58,7 +58,7 @@ INTRO_FONT::INTRO_FONT(VAPI *api, API2D *)
     r.right = 5;
     r.bottom = 5;
     m_api = api;
-    m_api2d = (API2D *)api->v59(api->v50(), 1);
+    m_api2d = (API2D *)api->GetService(api->GetLayerId(), 1);
     if (m_api && m_api2d)
     {
         m_path = new INTRO_PATH(g_strFontsIni, g_strResourceIni, g_emptyLang);
@@ -107,7 +107,7 @@ int INTRO_FONT::GetFont(char *faceName, int size)
     char pszFaceName[256];
     strcpy(pszFaceName, faceName);
 
-    GAME_INFO *info = (GAME_INFO *)m_api->v31();
+    GAME_INFO *info = (GAME_INFO *)m_api->GetGameConfig();
     if (info)
     {
         sscanf(m_path->GetString(info->m_language, faceName), g_strFormatFontSpec, &sizeMultiplier, &cWeight,

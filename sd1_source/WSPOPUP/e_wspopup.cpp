@@ -50,7 +50,7 @@ WSPOPUP::WSPOPUP()
 
 dword WSPOPUP::InitResources()
 {
-    m_api->v29(&m_screenW);
+    m_api->GetScreenSize(&m_screenW);
 
     WSPOPUP_FONT *fontHelper = new WSPOPUP_FONT(m_api, m_api2d);
     m_fontObj = fontHelper;
@@ -75,9 +75,9 @@ dword WSPOPUP::InitResources()
     unk_A4 = -1;
     memset(&m_rect, 0, sizeof(m_rect));
 
-    m_font = (long)m_api->v87(g_arialFont, 10, 2);
-    m_api->v88((dword)m_font);
-    m_lineHeight = (long)m_api->v92();
+    m_font = (long)m_api->LoadFontPage(g_arialFont, 10, 2);
+    m_api->SetCurrentFontPage((dword)m_font);
+    m_lineHeight = (long)m_api->GetFontHeight();
     return 1;
 }
 
@@ -87,16 +87,16 @@ dword WSPOPUP::Init(void *api)
     if (!api)
         return 0;
 
-    m_service = (SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_service = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     if (!m_service)
         return 0;
 
-    m_api2d = (API2D *)m_api->v59(m_api->v50(), 1);
+    m_api2d = (API2D *)m_api->GetService(m_api->GetLayerId(), 1);
     if (!m_api2d)
         return 0;
 
     long screenSize[2];
-    m_api->v29(screenSize);
+    m_api->GetScreenSize(screenSize);
 
     m_panelTexture = m_service->LoadTextureResource((dword)g_panelTexture);
 
@@ -114,19 +114,19 @@ dword WSPOPUP::Init(void *api)
     if (!InitResources())
         return 0;
 
-    long existingId = (long)m_api->v42(g_wspopupClass, 0);
+    long existingId = (long)m_api->FindEntityByName(g_wspopupClass, 0);
     if (existingId != (long)m_id)
-        (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, existingId, 0);
+        (VAPI_SEND_COMMAND_OF(m_api))(m_api, 0x0C, 0, existingId, 0);
 
     if (existingId > 0)
     {
         while (1)
         {
-            long nextId = (long)m_api->v43();
+            long nextId = (long)m_api->SelectNextEntity();
             if (nextId <= 0)
                 break;
             if (nextId != (long)m_id)
-                (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, nextId, 0);
+                (VAPI_SEND_COMMAND_OF(m_api))(m_api, 0x0C, 0, nextId, 0);
         }
     }
 
@@ -135,7 +135,7 @@ dword WSPOPUP::Init(void *api)
 
 void WSPOPUP::Draw()
 {
-    WSPOPUP_VIEW *cameraView = (WSPOPUP_VIEW *)m_api->v75(0);
+    WSPOPUP_VIEW *cameraView = (WSPOPUP_VIEW *)m_api->GetCamera(0);
 
     RECT_F textRect = m_rect;
     textRect.top += m_scrollY;
@@ -148,8 +148,8 @@ void WSPOPUP::Draw()
     m_panel.SetRect(&panelRect);
     m_service->SetRenderState(0x17, 7);
 
-    m_api->v88((dword)m_font);
-    m_api->v22(&cameraView->left);
+    m_api->SetCurrentFontPage((dword)m_font);
+    m_api->SetFontCacheClipRect(&cameraView->left);
 
     long halfTextHeight = m_count * m_lineHeight / 2;
     float textY = (textRect.bottom + textRect.top) * 0.5f - (float)halfTextHeight - 5.0f;
@@ -160,17 +160,17 @@ void WSPOPUP::Draw()
 
     for (; itemIndex < m_count; ++itemIndex)
     {
-        long textWidth = (long)m_api->v93(m_items[itemIndex]);
-        m_api->v90(0, 0, 0);
+        long textWidth = (long)m_api->MeasureCurrentText(m_items[itemIndex]);
+        m_api->SetFontColor(0, 0, 0);
 
         long shadowX = (long)((m_rect.left + m_rect.right - (float)textWidth) * 0.5f + 1.0f);
         long shadowY = (long)(textY + 1.0f);
-        m_api->v94((dword)shadowX, (dword)shadowY, m_items[itemIndex]);
+        m_api->DrawCurrentPageText((dword)shadowX, (dword)shadowY, m_items[itemIndex]);
 
-        m_api->v90(255, 255, 200);
+        m_api->SetFontColor(255, 255, 200);
         long glyphX = (long)((m_rect.left + m_rect.right - (float)textWidth) * 0.5f);
         long glyphY = (long)textY;
-        m_api->v94((dword)glyphX, (dword)glyphY, m_items[itemIndex]);
+        m_api->DrawCurrentPageText((dword)glyphX, (dword)glyphY, m_items[itemIndex]);
 
         textY += (float)m_lineHeight;
     }
@@ -233,7 +233,7 @@ void WSPOPUP::UpdateScroll(dword delta)
             m_scrollY = m_velY;
             m_scrollState = 0;
             if (m_scrollNotify)
-                (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, m_id, 0);
+                (VAPI_SEND_COMMAND_OF(m_api))(m_api, 0x0C, 0, m_id, 0);
         }
     }
 }
@@ -260,7 +260,7 @@ dword WSPOPUP::Realize(dword delta, dword)
                     {
                         SetScroll(-1);
                         if (m_scrollMode < 0)
-                            (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, m_id, 0);
+                            (VAPI_SEND_COMMAND_OF(m_api))(m_api, 0x0C, 0, m_id, 0);
                         m_scrollNotify = 1;
                     }
                 }
@@ -394,7 +394,7 @@ dword WSPOPUP::ProcessMessage(LPBYTE pData)
         case 12:
             SetScroll(-1);
             if (m_scrollMode < 0)
-                (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, m_id, 0);
+                (VAPI_SEND_COMMAND_OF(m_api))(m_api, 0x0C, 0, m_id, 0);
             m_scrollNotify = 1;
             break;
 

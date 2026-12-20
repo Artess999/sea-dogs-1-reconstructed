@@ -142,12 +142,12 @@ DIALOG_TERMINAL::DIALOG_TERMINAL()
 
 DIALOG_TERMINAL::~DIALOG_TERMINAL()
 {
-    m_api->v89((dword)m_font);
-    m_api->v89((dword)m_fontShadow);
+    m_api->ReleaseFontPage((dword)m_font);
+    m_api->ReleaseFontPage((dword)m_fontShadow);
     if (m_popup > 0)
         DT_EVENT_OF(m_api)(m_api, 0x13, m_popup, m_id, g_strFormatLong, 1);
-    m_api->v77(m_savedCursorMode, 0);
-    m_api->v63(-1);
+    m_api->SetupCursor(m_savedCursorMode, 0);
+    m_api->SetWatcherLimit(-1);
     if (g_path)
     {
         delete g_path;
@@ -326,20 +326,20 @@ dword DIALOG_TERMINAL::Init(void *api_)
     m_api = (VAPI *)api_;
     if (!m_api)
         return 0;
-    m_service = (SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_service = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     if (!m_service)
         return 0;
-    m_service2 = (API2D *)m_api->v59(m_api->v50(), 1);
+    m_service2 = (API2D *)m_api->GetService(m_api->GetLayerId(), 1);
     if (!m_service2)
         return 0;
-    m_event = (VAPI *)m_api->v60(-1);
+    m_event = (VAPI *)m_api->GetCoreInterface(-1);
     if (!m_event)
         return 0;
 
     unk_0C = 1;
-    m_savedCursorMode = m_api->v78(0);
-    m_api->v29(&m_screenW);
-    GAME_INFO *info = (GAME_INFO *)m_api->v31();
+    m_savedCursorMode = m_api->GetCursorState(0);
+    m_api->GetScreenSize(&m_screenW);
+    GAME_INFO *info = (GAME_INFO *)m_api->GetGameConfig();
     if (!info)
         return 0;
 
@@ -427,10 +427,10 @@ dword DIALOG_TERMINAL::Init(void *api_)
 
     delete fontsPath;
 
-    m_font = (long)m_api->v87(m_fontName, TruncToDword(m_fontSize * m_scale * 0.71428573f), 0);
-    m_fontShadow = (long)m_api->v87(m_fontName, TruncToDword(m_fontSize * m_scale * 0.71428573f), 4);
-    m_api->v88((dword)m_font);
-    fontLineHeight = (int)m_api->v92();
+    m_font = (long)m_api->LoadFontPage(m_fontName, TruncToDword(m_fontSize * m_scale * 0.71428573f), 0);
+    m_fontShadow = (long)m_api->LoadFontPage(m_fontName, TruncToDword(m_fontSize * m_scale * 0.71428573f), 4);
+    m_api->SetCurrentFontPage((dword)m_font);
+    fontLineHeight = (int)m_api->GetFontHeight();
     m_lineHeight = (int)((float)fontLineHeight - (float)fontSizeDefault * m_scale);
 
     memset(m_charWidths, 0, sizeof(m_charWidths));
@@ -438,7 +438,7 @@ dword DIALOG_TERMINAL::Init(void *api_)
     {
         glyphText[0] = (char)i;
         glyphText[1] = 0;
-        m_charWidths[i] = m_api->v93(glyphText);
+        m_charWidths[i] = m_api->MeasureCurrentText(glyphText);
     }
 
     m_buttonTexture = m_service->LoadTextureResource((dword)g_buttonTexture);
@@ -457,10 +457,10 @@ dword DIALOG_TERMINAL::Init(void *api_)
         m_textures[textureIndex] = m_service->LoadTextureResource((dword)texturePath);
     }
 
-    m_api->v62(1, m_id, 0);
-    m_api->v63(1);
+    m_api->SetWatcher(1, m_id, 0);
+    m_api->SetWatcherLimit(1);
     unk_69840 = 0;
-    m_popup = m_api->v42(g_wspopup, 0);
+    m_popup = m_api->FindEntityByName(g_wspopup, 0);
     if (m_popup > 0)
         DT_EVENT_OF(m_api)(m_api, 0x13, m_popup, m_id, g_strFormatLong_2, 0);
 
@@ -469,10 +469,10 @@ dword DIALOG_TERMINAL::Init(void *api_)
     m_slide = (float)((double)m_screenH * 0.24 + 0.0);
     m_scrollUpHeld = 0;
     m_scrollDownHeld = 0;
-    m_api->v88((dword)m_font);
+    m_api->SetCurrentFontPage((dword)m_font);
 
     g_path->GetKey(m_dtNextText, g_dtNext);
-    int nextW = (int)m_api->v93(m_dtNextText) + 8;
+    int nextW = (int)m_api->MeasureCurrentText(m_dtNextText) + 8;
     int nextH = m_lineHeight + 2;
     int nextCX = (int)((float)m_screenW - (float)m_screenW * 0.065f);
     int nextCY = (int)((float)m_screenH - (float)m_screenH * 0.04f);
@@ -482,7 +482,7 @@ dword DIALOG_TERMINAL::Init(void *api_)
     m_btnNext.top = nextCY - nextH / 2;
 
     g_path->GetKey(m_dtPrevText, g_dtPrev);
-    int prevW = (int)m_api->v93(m_dtPrevText);
+    int prevW = (int)m_api->MeasureCurrentText(m_dtPrevText);
     int prevH = m_lineHeight + 2;
     int prevCX = (int)((float)m_screenW - (float)m_screenW * 0.065f);
     int prevCY = (int)((float)m_screenH - (float)m_screenH * 0.19f);
@@ -640,8 +640,8 @@ dword DIALOG_TERMINAL::Render(long a, long b)
         clip.top = m_screenH;
     if (clip.bottom > m_screenH)
         clip.bottom = m_screenH;
-    m_api->v88((dword)m_font);
-    m_api->v22(&clip);
+    m_api->SetCurrentFontPage((dword)m_font);
+    m_api->SetFontCacheClipRect(&clip);
 
     int lineHeight = m_lineHeight;
     int titleX = (int)textLeft;
@@ -653,12 +653,13 @@ dword DIALOG_TERMINAL::Render(long a, long b)
         {
             if (m_fontShadowFlag)
             {
-                m_api->v90(0, 0, 0);
-                m_api->v94(TruncToDword(textLeft + 1.0f), TruncToDword(textTop + 1.0f - m_scroll + titleYOff), text);
+                m_api->SetFontColor(0, 0, 0);
+                m_api->DrawCurrentPageText(TruncToDword(textLeft + 1.0f),
+                                           TruncToDword(textTop + 1.0f - m_scroll + titleYOff), text);
             }
             dword color = g_colorNpcSpeech;
-            m_api->v90(color, color >> 8, color >> 16);
-            m_api->v94((dword)titleX, TruncToDword(textTop - m_scroll + titleYOff), text);
+            m_api->SetFontColor(color, color >> 8, color >> 16);
+            m_api->DrawCurrentPageText((dword)titleX, TruncToDword(textTop - m_scroll + titleYOff), text);
             titleYOff += lineHeight;
             text += 0x180;
         }
@@ -671,10 +672,11 @@ dword DIALOG_TERMINAL::Render(long a, long b)
         {
             dword color = m_hoverNext ? g_colorOurSpeechActive : g_colorOurSpeechNormal;
             m_showNext = 1;
-            m_api->v88((dword)m_font);
-            m_api->v22(0);
-            m_api->v90(color, color >> 8, color >> 16);
-            m_api->v94((dword)m_btnNext.left, TruncToDword((double)m_btnNext.top + (double)m_slide), m_dtNextText);
+            m_api->SetCurrentFontPage((dword)m_font);
+            m_api->SetFontCacheClipRect(0);
+            m_api->SetFontColor(color, color >> 8, color >> 16);
+            m_api->DrawCurrentPageText((dword)m_btnNext.left, TruncToDword((double)m_btnNext.top + (double)m_slide),
+                                       m_dtNextText);
         }
     }
     else
@@ -695,23 +697,24 @@ dword DIALOG_TERMINAL::Render(long a, long b)
                     for (int j = 0; j < lineRecord->lineCount; ++j)
                     {
                         dword font = (m_selected == nodeIdx) ? (dword)m_font : (dword)m_fontShadow;
-                        m_api->v88(font);
+                        m_api->SetCurrentFontPage(font);
                         if (m_selected == nodeIdx)
                         {
                             if (m_fontShadowFlag)
                             {
-                                m_api->v90(0, 0, 0);
-                                m_api->v94(TruncToDword(textLeft + 1.0f),
-                                           TruncToDword(yBase + 1.0f - m_scroll + lineOffset), text);
+                                m_api->SetFontColor(0, 0, 0);
+                                m_api->DrawCurrentPageText(TruncToDword(textLeft + 1.0f),
+                                                           TruncToDword(yBase + 1.0f - m_scroll + lineOffset), text);
                             }
                             dword color = g_colorOurSpeechNormal;
-                            m_api->v90(color, color >> 8, color >> 16);
+                            m_api->SetFontColor(color, color >> 8, color >> 16);
                         }
                         else
                         {
-                            m_api->v90(0, 0, 0);
+                            m_api->SetFontColor(0, 0, 0);
                         }
-                        m_api->v94(TruncToDword(textLeft), TruncToDword(yBase - m_scroll + lineOffset), text);
+                        m_api->DrawCurrentPageText(TruncToDword(textLeft), TruncToDword(yBase - m_scroll + lineOffset),
+                                                   text);
                         lineOffset += lineHeight;
                         text += 0x180;
                     }
@@ -727,10 +730,11 @@ dword DIALOG_TERMINAL::Render(long a, long b)
     {
         dword color = m_hoverPrev ? g_colorOurSpeechActive : g_colorOurSpeechNormal;
         m_showPrev = 1;
-        m_api->v88((dword)m_font);
-        m_api->v22(0);
-        m_api->v90(color, color >> 8, color >> 16);
-        m_api->v94((dword)m_btnPrev.left, TruncToDword((double)m_btnPrev.top + (double)m_slide), m_dtPrevText);
+        m_api->SetCurrentFontPage((dword)m_font);
+        m_api->SetFontCacheClipRect(0);
+        m_api->SetFontColor(color, color >> 8, color >> 16);
+        m_api->DrawCurrentPageText((dword)m_btnPrev.left, TruncToDword((double)m_btnPrev.top + (double)m_slide),
+                                   m_dtPrevText);
     }
     return 1;
 }
@@ -763,7 +767,7 @@ void DIALOG_TERMINAL::UpdateSlide(int delta)
     }
 
     dword surfaceDesc[25];
-    const void *surfaceData = m_api->v75(0);
+    const void *surfaceData = m_api->GetCamera(0);
     double screenHeight = (double)m_screenH;
     memcpy(surfaceDesc, surfaceData, 0x61);
     double panelTopY = screenHeight - screenHeight * 0.24 + m_slide;
@@ -772,12 +776,12 @@ void DIALOG_TERMINAL::UpdateSlide(int delta)
     if (notify)
     {
         int screenSize[2];
-        m_api->v29(screenSize);
+        m_api->GetScreenSize(screenSize);
         surfaceDesc[15] = (dword)screenSize[1];
     }
     if ((int)surfaceDesc[15] > m_screenH)
         surfaceDesc[15] = (dword)m_screenH;
-    m_api->v71(0, surfaceDesc);
+    m_api->UpdateCamera(0, surfaceDesc);
     Layout(m_slide);
 }
 

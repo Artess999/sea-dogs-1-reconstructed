@@ -75,7 +75,8 @@ void FORT::FindTarget(float shellPosX, float shellPosY, float shellPosZ, float d
     dword key;
     if (m_systemData)
     {
-        FORT_EVENT_DATA *eventData = (FORT_EVENT_DATA *)((VAPI *)m_api->v60(-1))->v46(0xBC5, 0, (dword)-1, 0);
+        FORT_EVENT_DATA *eventData =
+            (FORT_EVENT_DATA *)((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(0xBC5, 0, (dword)-1, 0);
         key = ((eventData->day + 31 * eventData->month + 365 * eventData->year) % 0xFFFE) + 1;
     }
     else
@@ -88,8 +89,8 @@ void FORT::FindTarget(float shellPosX, float shellPosY, float shellPosZ, float d
 
     if (m_smokeHandle != -1)
     {
-        m_api->v46(0x0E, (dword)m_smokeHandle, m_id, g_lLFffFf, 300, 0x0F0700, shellPosX, shellPosY, shellPosZ,
-                   dirYawSin, dirYawCosine);
+        m_api->Send_Message(0x0E, (dword)m_smokeHandle, m_id, g_lLFffFf, 300, 0x0F0700, shellPosX, shellPosY, shellPosZ,
+                            dirYawSin, dirYawCosine);
     }
 
     ReleaseTargets(slot);
@@ -98,7 +99,8 @@ void FORT::FindTarget(float shellPosX, float shellPosY, float shellPosZ, float d
     {
         if (m_records[slot].id >= 0)
         {
-            FORT_EVENT_DATA *eventData = (FORT_EVENT_DATA *)((VAPI *)m_api->v60(-1))->v46(0xBC5, 0, (dword)-1, 0);
+            FORT_EVENT_DATA *eventData =
+                (FORT_EVENT_DATA *)((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(0xBC5, 0, (dword)-1, 0);
             dword currentKey = ((eventData->day + 31 * eventData->month + 365 * eventData->year) % 0xFFFE) + 1;
             if (m_records[slot].key == currentKey)
                 m_systemData->targets[slot] = (m_records[slot].key << 16) | ((dword)m_records[slot].id & 0xFFFF);
@@ -126,7 +128,8 @@ char FORT::UpdateTarget(dword packedTarget, int index)
     }
     else
     {
-        FORT_EVENT_DATA *eventData = (FORT_EVENT_DATA *)((VAPI *)m_api->v60(-1))->v46(0xBC5, 0, (dword)-1, 0);
+        FORT_EVENT_DATA *eventData =
+            (FORT_EVENT_DATA *)((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(0xBC5, 0, (dword)-1, 0);
         currentKey = (int)(((eventData->day + 31 * eventData->month + 365 * eventData->year) % 0xFFFE) + 1);
     }
 

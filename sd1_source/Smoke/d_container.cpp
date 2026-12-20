@@ -14,18 +14,18 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
 
 dword CSmokeContainer::Init(void *api)
 {
-    g_log = (LOG *)((VAPI *)api)->v12();
+    g_log = (LOG *)((VAPI *)api)->GetLog();
     m_api = (VAPI *)api;
     if (!api)
         return 0;
 
-    m_service = (SMOKE_SERVICE *)m_api->v59(((VAPI *)api)->v50(), 2);
+    m_service = (SMOKE_SERVICE *)m_api->GetService(((VAPI *)api)->GetLayerId(), 2);
     if (!m_service)
         return 0;
 
-    g_service3 = (SMOKE_SERVICE *)m_api->v59(((VAPI *)api)->v50(), 3);
-    dword coordinatorHandle = m_api->v42("coordinator", "coordinator");
-    m_coord = (SMOKE_COORD *)m_api->v40(coordinatorHandle);
+    g_service3 = (SMOKE_SERVICE *)m_api->GetService(((VAPI *)api)->GetLayerId(), 3);
+    dword coordinatorHandle = m_api->FindEntityByName("coordinator", "coordinator");
+    m_coord = (SMOKE_COORD *)m_api->GetEntity(coordinatorHandle);
     m_flags = 0x11;
     return 1;
 }

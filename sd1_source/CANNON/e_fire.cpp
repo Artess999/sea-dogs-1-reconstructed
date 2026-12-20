@@ -116,14 +116,14 @@ void CANNON::FireSingleCannon(long gunIndex)
         float shotPitchAngle = (float)(rand() + rand() - 0x8000) * 1.5258789e-5f * scatter + pitch;
         float shotHeading = (float)(rand() + rand() - 0x8000) * 1.5258789e-5f * scatter + spread;
 
-        int ballisticId = (int)m_api->v35(g_strBallistic, 33, 0);
+        int ballisticId = (int)m_api->CreateEntityDefault(g_strBallistic, 33, 0);
         float launchRange = ((float)(rand() + rand() - 0x8000) * 1.5258789e-5f * 0.05f + 1.0f) * shotRange;
-        m_api->v46(14, ballisticId, m_id, g_strFormatLFffFfFf, unk_34, shotPosition.x, shotPosition.y, shotPosition.z,
-                   shotPitchAngle, shotHeading, launchRange, bortPtr->m_damage);
+        m_api->Send_Message(14, ballisticId, m_id, g_strFormatLFffFfFf, unk_34, shotPosition.x, shotPosition.y,
+                            shotPosition.z, shotPitchAngle, shotHeading, launchRange, bortPtr->m_damage);
 
-        int cloudId = (int)m_api->v35(g_strCanclouds, 40, 0);
-        m_api->v46(14, cloudId, 0, g_strFormatFfffff, shotPosition.x, shotPosition.y, shotPosition.z, firePitch,
-                   shotHeading, 0.0);
+        int cloudId = (int)m_api->CreateEntityDefault(g_strCanclouds, 40, 0);
+        m_api->Send_Message(14, cloudId, 0, g_strFormatFfffff, shotPosition.x, shotPosition.y, shotPosition.z,
+                            firePitch, shotHeading, 0.0);
 
         float cosTilt = (float)cos(firePitch);
         float sineElevation = (float)sin(firePitch);
@@ -134,7 +134,7 @@ void CANNON::FireSingleCannon(long gunIndex)
 
         m_service3->v01(g_strSfire, &shotPosition, 0);
         if (m_manualAim)
-            m_api->v46(0x666, m_ship->m_entityId, m_id, g_strFormatFf, 0.3f, 0.02f);
+            m_api->Send_Message(0x666, m_ship->m_entityId, m_id, g_strFormatFf, 0.3f, 0.02f);
 
         gun->m_active = 0;
         CANNON_BORT *gunportData = &m_borts[gun->m_bort];
@@ -162,21 +162,21 @@ void CANNON::Fire()
         dword rayResult[2];
         if (m_planeId > 0 && m_ship->m_isPlayer != 1)
         {
-            rayResult[1] = (dword)m_api->v46(2300, m_planeId, m_id, g_strFormatL_4, m_ship->m_entityId);
+            rayResult[1] = (dword)m_api->Send_Message(2300, m_planeId, m_id, g_strFormatL_4, m_ship->m_entityId);
             if (!rayResult[1] || (((CANNON_HIT_RECORD *)rayResult[1])->m_flags & 6))
                 return;
         }
 
         int fired = 0;
         int ammo = (int)m_ship->GetItemCount(m_ship->m_name);
-        CANNON_ENTITY *camera = (CANNON_ENTITY *)m_api->v40(m_cameraId);
+        CANNON_ENTITY *camera = (CANNON_ENTITY *)m_api->GetEntity(m_cameraId);
         if (!camera)
             return;
 
         if (!m_manualAim)
         {
             GetMaximumDistance();
-            CANNON_ENTITY *shooter = (CANNON_ENTITY *)m_api->v40((dword)m_ship->m_entityId);
+            CANNON_ENTITY *shooter = (CANNON_ENTITY *)m_api->GetEntity((dword)m_ship->m_entityId);
             if (!shooter)
                 return;
             for (int targetSlot = 0; targetSlot < m_targetCount; ++targetSlot)
@@ -184,7 +184,7 @@ void CANNON::Fire()
                 CANNON_TARGET_RECORD *record = &m_targets[targetSlot];
                 if ((dword)m_ship->m_entityId == record->id)
                     continue;
-                CANNON_ENTITY *target = (CANNON_ENTITY *)m_api->v40(record->id);
+                CANNON_ENTITY *target = (CANNON_ENTITY *)m_api->GetEntity(record->id);
                 if (!target)
                     continue;
                 if (target->m_flags & 8)
@@ -226,15 +226,15 @@ void CANNON::Fire()
 
                 dword filterList[8];
                 int filterSize = 0;
-                dword modelId = m_api->v05(g_strModel, 0);
+                dword modelId = m_api->FindResourceHandle(g_strModel, 0);
                 filterList[filterSize] = modelId;
                 if (modelId != (dword)-1)
                     ++filterSize;
-                dword fortId = m_api->v05(g_strFort_2, 0);
+                dword fortId = m_api->FindResourceHandle(g_strFort_2, 0);
                 filterList[filterSize] = fortId;
                 if (fortId != (dword)-1)
                     ++filterSize;
-                dword islandId = m_api->v05(g_strIsland, 0);
+                dword islandId = m_api->FindResourceHandle(g_strIsland, 0);
                 filterList[filterSize] = islandId;
                 if (islandId != (dword)-1)
                     ++filterSize;
@@ -249,7 +249,7 @@ void CANNON::Fire()
                                                         (dword)filterList);
                 if (fraction <= 1.0f)
                 {
-                    CANNON_SHIP *struckObject = ((CANNON_ENTITY *)m_api->v40(rayResult[0]))->m_ship;
+                    CANNON_SHIP *struckObject = ((CANNON_ENTITY *)m_api->GetEntity(rayResult[0]))->m_ship;
                     if (struckObject && isEnemy((long)struckObject->m_entityId))
                     {
                         if (dist2 <= gunportData->m_targetDistance)
@@ -279,8 +279,9 @@ void CANNON::Fire()
                                     barrelNode->m_timer = rand() % m_fireDelayMax;
                                 }
                             }
-                            dword msg = m_api->v47(2007, m_ship->m_entityId, 0, g_strFormatLl_2, 5, record->id);
-                            CANNON_ENTITY *plane = (CANNON_ENTITY *)m_api->v40((dword)m_planeId);
+                            dword msg = (dword)m_api->Send_Event_For_Reply(2007, m_ship->m_entityId, 0, g_strFormatLl_2,
+                                                                           5, record->id);
+                            CANNON_ENTITY *plane = (CANNON_ENTITY *)m_api->GetEntity((dword)m_planeId);
                             if (plane)
                                 plane->ProcessMessage((LPBYTE)msg);
                         }
@@ -290,7 +291,7 @@ void CANNON::Fire()
 
             if (m_fortShots)
             {
-                CANNON_ENTITY *fortCannon = (CANNON_ENTITY *)m_api->v40((dword)m_fortCannonId);
+                CANNON_ENTITY *fortCannon = (CANNON_ENTITY *)m_api->GetEntity((dword)m_fortCannonId);
                 if (fortCannon && isEnemy((long)m_fortId))
                 {
                     for (int shotSlot = 0; shotSlot < m_fortShotCount; ++shotSlot)
@@ -334,8 +335,9 @@ void CANNON::Fire()
                                 barrelNode->m_timer = rand() % m_fireDelayMax;
                             }
                         }
-                        dword msg = m_api->v47(2007, m_ship->m_entityId, 0, g_strFormatLl_3, 5, m_fortCannonId);
-                        CANNON_ENTITY *plane = (CANNON_ENTITY *)m_api->v40((dword)m_planeId);
+                        dword msg = (dword)m_api->Send_Event_For_Reply(2007, m_ship->m_entityId, 0, g_strFormatLl_3, 5,
+                                                                       m_fortCannonId);
+                        CANNON_ENTITY *plane = (CANNON_ENTITY *)m_api->GetEntity((dword)m_planeId);
                         if (plane)
                             plane->ProcessMessage((LPBYTE)msg);
                     }
@@ -388,7 +390,7 @@ void CANNON::Fire()
             }
             if (m_aimTargetId >= 0)
             {
-                CANNON_ENTITY *target = (CANNON_ENTITY *)m_api->v40((dword)m_aimTargetId);
+                CANNON_ENTITY *target = (CANNON_ENTITY *)m_api->GetEntity((dword)m_aimTargetId);
                 if (target)
                 {
                     CANNON_SHIP *targetShipData = target->m_ship;
@@ -405,12 +407,12 @@ void CANNON::Fire()
                             {
                                 char buffer[256];
                                 sprintf(buffer, g_strFormatFlagShipStr, m_world.m_nations[targetSide].name);
-                                VAPI_EVENT_OF(m_dispatch)(m_dispatch, 0x323, 5, 0, g_strFormatS_3, strlen(buffer) + 1,
-                                                          buffer);
+                                VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, 0x323, 5, 0, g_strFormatS_3,
+                                                                 strlen(buffer) + 1, buffer);
                                 m_ship->m_nation = 1;
                                 int shipId = m_ship->m_entityId;
                                 if (shipId >= 0)
-                                    VAPI_EVENT_OF(m_dispatch2)(m_dispatch2, 0x669, shipId, 0, 0);
+                                    VAPI_SEND_MESSAGE_OF(m_dispatch2)(m_dispatch2, 0x669, shipId, 0, 0);
                                 for (int allyNumber = 1; allyNumber < 8; ++allyNumber)
                                 {
                                     CANNON_SHIP *allyVessel = m_ship->m_friends[allyNumber];
@@ -419,17 +421,19 @@ void CANNON::Fire()
                                         allyVessel->m_nation = 1;
                                         int friendlyObjectId = allyVessel->m_entityId;
                                         if (friendlyObjectId >= 0)
-                                            VAPI_EVENT_OF(m_dispatch2)(m_dispatch2, 0x669, friendlyObjectId, 0, 0);
+                                            VAPI_SEND_MESSAGE_OF(m_dispatch2)(m_dispatch2, 0x669, friendlyObjectId, 0,
+                                                                              0);
                                     }
                                 }
-                                int squadId = (int)m_api->v42(g_strSquadControl, 0);
-                                m_api->v46(14, squadId, 0, 0);
+                                int squadId = (int)m_api->FindEntityByName(g_strSquadControl, 0);
+                                m_api->Send_Message(14, squadId, 0, 0);
                             }
                         }
                     }
                 }
-                dword msg = m_api->v47(2007, m_ship->m_entityId, 0, g_strFormatLl_4, 5, m_aimTargetId);
-                CANNON_ENTITY *plane = (CANNON_ENTITY *)m_api->v40((dword)m_planeId);
+                dword msg =
+                    (dword)m_api->Send_Event_For_Reply(2007, m_ship->m_entityId, 0, g_strFormatLl_4, 5, m_aimTargetId);
+                CANNON_ENTITY *plane = (CANNON_ENTITY *)m_api->GetEntity((dword)m_planeId);
                 if (plane)
                     plane->ProcessMessage((LPBYTE)msg);
             }

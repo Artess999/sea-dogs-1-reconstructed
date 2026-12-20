@@ -148,9 +148,9 @@ public:
     virtual ~FORT()
     {
         if (m_damageHandle != -1)
-            m_api->v37((dword)m_damageHandle);
+            m_api->DeleteEntity((dword)m_damageHandle);
         if (m_smokeHandle != -1)
-            m_api->v37((dword)m_smokeHandle);
+            m_api->DeleteEntity((dword)m_smokeHandle);
     }
 
     virtual dword Init(void *api);

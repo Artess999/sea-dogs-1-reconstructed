@@ -332,7 +332,7 @@ void __stdcall BuildRotatedQuad(float originX, float width, float height, float 
 
 int NAVIGATOR::UpdateCompassUV(int id, void *, float scale)
 {
-    NAV_ENTITY_OBJ *e = (NAV_ENTITY_OBJ *)m_api->v40((dword)id);
+    NAV_ENTITY_OBJ *e = (NAV_ENTITY_OBJ *)m_api->GetEntity((dword)id);
     if (!e)
         return 0;
     float offsetU = e->m_screenX / m_map.m_worldToMapScale * 0.00390625f;
@@ -355,7 +355,7 @@ int NAVIGATOR::UpdateCompassUV(int id, void *, float scale)
 
 int NAVIGATOR::RotateCompassUV(int id, void *)
 {
-    NAV_ENTITY_OBJ *e = (NAV_ENTITY_OBJ *)m_api->v40((dword)id);
+    NAV_ENTITY_OBJ *e = (NAV_ENTITY_OBJ *)m_api->GetEntity((dword)id);
     if (!e)
         return 0;
     double ang = (double)e->m_angle + 3.141592653589793;
@@ -412,9 +412,10 @@ int NAVIGATOR::UpdateModeText(int mode, int musicIndex)
             }
             if (send)
             {
-                m_dispatch->v46(517, 5, 0, g_pendingMusicEventFormat, strlen(pendingText) + 1, pendingText, 0, 0);
-                result = (int)m_dispatch->v46(517, 5, 0, g_statusMusicEventFormat, strlen(m_world.m_statusText) + 1,
-                                              m_world.m_statusText, 9, 0);
+                m_dispatch->Send_Message(517, 5, 0, g_pendingMusicEventFormat, strlen(pendingText) + 1, pendingText, 0,
+                                         0);
+                result = (int)m_dispatch->Send_Message(517, 5, 0, g_statusMusicEventFormat,
+                                                       strlen(m_world.m_statusText) + 1, m_world.m_statusText, 9, 0);
             }
         }
     }

@@ -39,7 +39,7 @@ void CMainMap::Start()
         }
         srand(GetTickCount());
         MapBlitImage(m_canvasSurface, m_backgroundSurface, 0, 0, 0);
-        g_dispatch->table->event(g_dispatch, 0x205, 5, 0, g_startScriptName, 0, 3, g_mapScriptName, 10, 0x5DC);
+        g_dispatch->table->Send_Message(g_dispatch, 0x205, 5, 0, g_startScriptName, 0, 3, g_mapScriptName, 10, 0x5DC);
         m_eventTimer = 0;
         m_lastEventType = -1;
         m_lastEventNation = -1.0f;
@@ -104,8 +104,8 @@ void CMainMap::Start()
             strcat(buffer, extra);
         }
         m_editDesc->SetText(buffer);
-        g_savedCursorMode = (int)g_api->v78(0);
-        g_api->v77(3, 0);
+        g_savedCursorMode = (int)g_api->GetCursorState(0);
+        g_api->SetupCursor(3, 0);
         m_mapShiftX = m_shipX - (float)m_mapRect.right * g_half;
         m_mapShiftY = m_shipY - (float)m_mapRect.bottom * g_half;
         m_redraw = 1;

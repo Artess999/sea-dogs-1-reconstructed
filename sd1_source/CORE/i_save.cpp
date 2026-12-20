@@ -407,7 +407,7 @@ int LCORE::SaveGame(const char *file)
 {
     if (m_selectedPlayer >= 0)
     {
-        CORE_ENV *env = (CORE_ENV *)m_api->v31();
+        CORE_ENV *env = (CORE_ENV *)m_api->GetGameConfig();
         if (env && m_players[m_selectedPlayer])
             m_players[m_selectedPlayer]->m_block.flags = env->flags;
     }
@@ -505,24 +505,24 @@ int LCORE::SaveGame(const char *file)
     if (marker != 'l')
     {
         int count = 0;
-        if (marker == 's' && iface && iface->v42(g_shipWindowCheckName, 0) >= 0)
+        if (marker == 's' && iface && iface->FindEntityByName(g_shipWindowCheckName, 0) >= 0)
         {
             do
                 ++count;
-            while (iface->v43() > 0);
+            while (iface->SelectNextEntity() > 0);
             g_coreTable.count = count;
             WriteFile(h, &count, 4, &written, 0);
             for (int j = 0; j < count; ++j)
             {
                 int windowHandle;
                 if (j)
-                    windowHandle = iface->v43();
+                    windowHandle = iface->SelectNextEntity();
                 else
-                    windowHandle = iface->v42(g_shipWindowDataName, 0);
+                    windowHandle = iface->FindEntityByName(g_shipWindowDataName, 0);
                 int valid = 0;
                 int block[54];
                 memset(block, 0, sizeof(block));
-                CORE_UI_NODE *node = (CORE_UI_NODE *)iface->v40(windowHandle);
+                CORE_UI_NODE *node = (CORE_UI_NODE *)iface->GetEntity(windowHandle);
                 if (node)
                 {
                     valid = 1;
@@ -533,7 +533,7 @@ int LCORE::SaveGame(const char *file)
                 CORE_PLAYER *player = 0;
                 if (m_slots[0].iface)
                 {
-                    CORE_UI_NODE *lookupNode = (CORE_UI_NODE *)m_slots[0].iface->v40(windowHandle);
+                    CORE_UI_NODE *lookupNode = (CORE_UI_NODE *)m_slots[0].iface->GetEntity(windowHandle);
                     if (lookupNode)
                         player = lookupNode->player;
                 }
@@ -566,14 +566,14 @@ int LCORE::SaveGame(const char *file)
             }
             byte worldData[0x61];
             memset(worldData, 0, sizeof(worldData));
-            CORE_WORLD_STATE *worldState = (CORE_WORLD_STATE *)iface->v75(0);
+            CORE_WORLD_STATE *worldState = (CORE_WORLD_STATE *)iface->GetCamera(0);
             if (worldState)
                 memcpy(worldData, worldState, sizeof(worldData));
             WriteFile(h, worldData, 0x61, &written, 0);
-            int coordinatorHandle = iface->v42(g_coordinatorWindowNameSave, 0);
+            int coordinatorHandle = iface->FindEntityByName(g_coordinatorWindowNameSave, 0);
             if (coordinatorHandle)
             {
-                CORE_UI_NODE *coordinatorNode = (CORE_UI_NODE *)iface->v40(coordinatorHandle);
+                CORE_UI_NODE *coordinatorNode = (CORE_UI_NODE *)iface->GetEntity(coordinatorHandle);
                 if (coordinatorNode)
                 {
                     void *data = coordinatorNode->vtable->getData(coordinatorNode);
@@ -589,21 +589,21 @@ int LCORE::SaveGame(const char *file)
     else
     {
         int count = 0;
-        if (iface && iface->v42(g_manWindowName, 0) >= 0)
+        if (iface && iface->FindEntityByName(g_manWindowName, 0) >= 0)
         {
             count = 1;
-            if (iface->v42(g_zombieWindowName, 0) > 0)
+            if (iface->FindEntityByName(g_zombieWindowName, 0) > 0)
             {
                 do
                     ++count;
-                while (iface->v43() > 0);
+                while (iface->SelectNextEntity() > 0);
             }
             int zombieEnd = count;
-            int k = iface->v42(g_drunkardWindowName, 0);
+            int k = iface->FindEntityByName(g_drunkardWindowName, 0);
             while (k > 0)
             {
                 ++count;
-                k = iface->v43();
+                k = iface->SelectNextEntity();
             }
             g_coreTable.count = count;
             WriteFile(h, &count, 4, &written, 0);
@@ -611,21 +611,21 @@ int LCORE::SaveGame(const char *file)
             {
                 int windowHandle;
                 if (j == 0)
-                    windowHandle = iface->v42(g_manWindowDataName, 0);
+                    windowHandle = iface->FindEntityByName(g_manWindowDataName, 0);
                 else if (j == 1)
-                    windowHandle = iface->v42(g_zombieWindowDataName, 0);
+                    windowHandle = iface->FindEntityByName(g_zombieWindowDataName, 0);
                 else if (j < zombieEnd)
-                    windowHandle = iface->v43();
+                    windowHandle = iface->SelectNextEntity();
                 else if (j == zombieEnd)
-                    windowHandle = iface->v42(g_drunkardWindowDataName, 0);
+                    windowHandle = iface->FindEntityByName(g_drunkardWindowDataName, 0);
                 else
-                    windowHandle = iface->v43();
+                    windowHandle = iface->SelectNextEntity();
                 int valid = 0;
-                CORE_UI_NODE *node = (CORE_UI_NODE *)iface->v40(windowHandle);
+                CORE_UI_NODE *node = (CORE_UI_NODE *)iface->GetEntity(windowHandle);
                 CORE_PLAYER *player = 0;
                 if (m_slots[0].iface)
                 {
-                    CORE_UI_NODE *lookupNode = (CORE_UI_NODE *)m_slots[0].iface->v40(windowHandle);
+                    CORE_UI_NODE *lookupNode = (CORE_UI_NODE *)m_slots[0].iface->GetEntity(windowHandle);
                     if (lookupNode)
                         player = lookupNode->player;
                 }
@@ -643,7 +643,7 @@ int LCORE::SaveGame(const char *file)
             }
             byte worldData[0x61];
             memset(worldData, 0, sizeof(worldData));
-            CORE_WORLD_STATE *worldState = (CORE_WORLD_STATE *)iface->v75(0);
+            CORE_WORLD_STATE *worldState = (CORE_WORLD_STATE *)iface->GetCamera(0);
             if (worldState)
                 memcpy(worldData, worldState, sizeof(worldData));
             WriteFile(h, worldData, 0x61, &written, 0);
@@ -662,7 +662,7 @@ int LCORE::SaveGame(const char *file)
     VAPI *msgIface = m_slots[0].iface;
     if (msgIface)
     {
-        CORE_ApiTable(msgIface)->event(msgIface, 14, msgIface->v42(g_saveGameMessageTerminal, 0), 0,
+        CORE_ApiTable(msgIface)->event(msgIface, 14, msgIface->FindEntityByName(g_saveGameMessageTerminal, 0), 0,
                                        g_saveGameMessageArgType, (dword)strlen(NewFileName) + 1, NewFileName);
     }
     return 1;
@@ -754,7 +754,7 @@ int LCORE::LoadGame(const char *file)
         {
             m_selectedPlayer = playerIndex;
             g_action.SetData(p, m_players, m_playerCount, (int)m_audio);
-            CORE_ENV *env = (CORE_ENV *)m_api->v31();
+            CORE_ENV *env = (CORE_ENV *)m_api->GetGameConfig();
             if (env)
                 env->flags = p->m_block.flags;
         }
@@ -1028,7 +1028,7 @@ dword LCORE::GetLocationText(CORE_LOCATION *loc, char *out)
         if (len > 0 && name[len - 1] == '_')
             name[len - 1] = 0;
         wsprintfA(locationText, g_locationNameFormat, name);
-        CORE_ENV *env = (CORE_ENV *)m_api->v31();
+        CORE_ENV *env = (CORE_ENV *)m_api->GetGameConfig();
         if (env)
         {
             wsprintfA(locationBuffer, g_islandLocationTextFormat, env->lang, locationText);
@@ -1099,10 +1099,10 @@ int LCORE::SetPause(int pause)
         VAPI *iface = m_slots[0].iface;
         if (iface)
         {
-            CORE_ApiTable(iface)->event(iface, 14, iface->v42(g_pauseTerminal, 0), 0, g_pauseArgType,
+            CORE_ApiTable(iface)->event(iface, 14, iface->FindEntityByName(g_pauseTerminal, 0), 0, g_pauseArgType,
                                         (dword)strlen(NewFileName) + 1, NewFileName);
         }
-        m_api->v33(m_fadeLevel, 0);
+        m_api->GetSetTimeScale(m_fadeLevel, 0);
         if (m_selectedPlayer >= 0 && m_players[m_selectedPlayer])
             m_players[m_selectedPlayer]->m_stateFlags |= 0x80;
     }
@@ -1112,12 +1112,12 @@ int LCORE::SetPause(int pause)
         VAPI *iface = m_slots[0].iface;
         if (iface)
         {
-            CORE_ApiTable(iface)->event(iface, 14, iface->v42(g_unpauseTerminal, 0), 0, g_unpauseArgType,
+            CORE_ApiTable(iface)->event(iface, 14, iface->FindEntityByName(g_unpauseTerminal, 0), 0, g_unpauseArgType,
                                         (dword)strlen(NewFileName) + 1, NewFileName);
         }
         m_fadeLevel = 1.0f;
         m_paused = 0;
-        m_api->v33(m_fadeLevel, 0);
+        m_api->GetSetTimeScale(m_fadeLevel, 0);
         if (m_selectedPlayer >= 0 && m_players[m_selectedPlayer])
             m_players[m_selectedPlayer]->m_stateFlags &= ~0x80;
     }
@@ -1131,7 +1131,7 @@ int LCORE::SetPause(int pause)
 int LCORE::UpdateLoadingScreen()
 {
     m_cdPresent = 0;
-    m_api->v30(2);
+    m_api->SetFrameFlags(2);
     char driveBuf[256];
     char path[256];
     int len = (int)GetLogicalDriveStringsA(0x100, driveBuf);
@@ -1148,7 +1148,7 @@ int LCORE::UpdateLoadingScreen()
             char *end = path + strlen(path);
             memcpy(end, g_cdCheckFileName, sizeof(g_cdCheckFileName));
             HANDLE h = CreateFileA(path, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-            m_api->v30(4);
+            m_api->SetFrameFlags(4);
             m_cdPresent = 1;
             CloseHandle(h);
             return 1;
@@ -1166,26 +1166,26 @@ int LCORE::UpdateLoadingScreen()
 int LCORE::SaveAuto()
 {
     unk_994 = 0;
-    CORE_ENV *env = (CORE_ENV *)m_api->v31();
+    CORE_ENV *env = (CORE_ENV *)m_api->GetGameConfig();
     if (!env)
         return 0;
     if (!(env->flags & 0x20) || m_mode)
         return 0;
     if (!strlen(m_slots[0].name))
         return 0;
-    if (m_slots[0].iface->v42(g_dialogTerminalAutoSaveCheckName, 0) > 0)
+    if (m_slots[0].iface->FindEntityByName(g_dialogTerminalAutoSaveCheckName, 0) > 0)
         return 0;
-    m_api->v52(m_slots[1].handle);
-    int h = m_api->v51(0);
+    m_api->DestroyCore(m_slots[1].handle);
+    int h = m_api->CreateCore(0);
     m_slots[1].handle = h;
     if (h > 0)
     {
-        m_slots[1].iface = (VAPI *)m_api->v60(h);
+        m_slots[1].iface = (VAPI *)m_api->GetCoreInterface(h);
         strcpy(m_slots[1].name, g_autoSaveSlotName);
     }
     SaveGame(g_autoSavePath);
     int screen[2];
-    m_api->v29(screen);
+    m_api->GetScreenSize(screen);
     int fullRect[4];
     fullRect[0] = 0;
     fullRect[2] = screen[0];

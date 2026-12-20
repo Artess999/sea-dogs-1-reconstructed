@@ -25,19 +25,19 @@ dword CANNON::Init(void *api)
 
     try
     {
-        g_log = (LOG *)m_api->v12();
+        g_log = (LOG *)m_api->GetLog();
 
-        m_service3 = (CANNON_SERVICE3 *)m_api->v59(m_api->v50(), 3);
+        m_service3 = (CANNON_SERVICE3 *)m_api->GetService(m_api->GetLayerId(), 3);
         if (!m_service3)
             return 0;
-        m_service2 = (SERVICE *)m_api->v59(m_api->v50(), 2);
+        m_service2 = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
         if (!m_service2)
             return 0;
-        m_dispatch = (VAPI_DISPATCH_OBJECT *)m_api->v60((dword)-1);
+        m_dispatch = (VAPI_DISPATCH_OBJECT *)m_api->GetCoreInterface((dword)-1);
         if (!m_dispatch)
             return 0;
-        g_keyTable = (KEY_TABLE *)VAPI_EVENT_OF(m_dispatch)(m_dispatch, 0xBD4, 5, 0, 0);
-        m_dispatch2 = (VAPI_DISPATCH_OBJECT *)VAPI_EVENT_OF(m_dispatch)(m_dispatch, 0xBCA, 5, 0, 0);
+        g_keyTable = (KEY_TABLE *)VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, 0xBD4, 5, 0, 0);
+        m_dispatch2 = (VAPI_DISPATCH_OBJECT *)VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, 0xBCA, 5, 0, 0);
         if (!m_dispatch2)
             return 0;
 
@@ -61,11 +61,11 @@ dword CANNON::Init(void *api)
         m_service3Handle = -1;
         m_messageTimer = 0;
         m_message[0] = 0;
-        m_api->v62(1, m_id, 0);
-        m_api->v64(1, m_id, 1, 15, 4);
-        m_api->v64(1, m_id, 2, 15, 4);
-        m_api->v64(1, m_id, 1, 15, 8);
-        m_api->v64(1, m_id, 2, 15, 8);
+        m_api->SetWatcher(1, m_id, 0);
+        m_api->SetEvent(1, m_id, 1, 15, 4);
+        m_api->SetEvent(1, m_id, 2, 15, 4);
+        m_api->SetEvent(1, m_id, 1, 15, 8);
+        m_api->SetEvent(1, m_id, 2, 15, 8);
         m_flagship = 0;
         memset(m_targets, 0, sizeof(m_targets));
         for (int targetIndex = 0; targetIndex < 256; ++targetIndex)
@@ -74,10 +74,10 @@ dword CANNON::Init(void *api)
             m_targets[targetIndex].ship = 0;
         }
         m_targetCount = 0;
-        int countTotal = m_api->v38();
+        int countTotal = m_api->GetEntityCount();
         for (int entityNumber = 0; entityNumber < countTotal; ++entityNumber)
         {
-            CANNON_ENTITY_DESC *entityDescriptorValue = (CANNON_ENTITY_DESC *)m_api->v39(entityNumber);
+            CANNON_ENTITY_DESC *entityDescriptorValue = (CANNON_ENTITY_DESC *)m_api->GetEntityByIndex(entityNumber);
             if (entityDescriptorValue && (entityDescriptorValue->flags & 0x0C))
                 Add_Object((long)entityDescriptorValue->id);
         }
@@ -163,7 +163,7 @@ dword CANNON::ProcessMessage(LPBYTE pMData)
                         m_fireRangeMod = (float)strtod(rangeModificator, 0);
                         idf.Close();
                         if (m_ship && m_ship->m_isPlayer == 1)
-                            m_api->v46(2034, m_navigatorId, m_id, g_strFormatF, GetMaximumDistance());
+                            m_api->Send_Message(2034, m_navigatorId, m_id, g_strFormatF, GetMaximumDistance());
                     }
                 }
                 return 1;
@@ -244,7 +244,7 @@ dword CANNON::Execute(dword dtime)
         if (m_ready && m_ship)
             m_ship = m_shipData;
         if (!m_flagship)
-            m_flagship = (CANNON_SHIP *)VAPI_EVENT_OF(m_dispatch)(m_dispatch, 0xBC5, 5, 0, 0);
+            m_flagship = (CANNON_SHIP *)VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, 0xBC5, 5, 0, 0);
 
         if (m_ship)
         {
@@ -295,20 +295,20 @@ dword CANNON::Execute(dword dtime)
         }
 
         if (m_targetId < 0)
-            m_targetId = m_api->v42(g_strTarget, 0);
+            m_targetId = m_api->FindEntityByName(g_strTarget, 0);
         if (m_cameraId < 0)
-            m_cameraId = m_api->v42(g_strCameraFollow, 0);
+            m_cameraId = m_api->FindEntityByName(g_strCameraFollow, 0);
         if (m_planeId < 0)
-            m_planeId = m_api->v42(g_strPlane, 0);
+            m_planeId = m_api->FindEntityByName(g_strPlane, 0);
         if (m_navigatorId < 0)
-            m_navigatorId = m_api->v42(g_strNavigator, 0);
+            m_navigatorId = m_api->FindEntityByName(g_strNavigator, 0);
         if (m_fortCannonId < 0)
-            m_fortCannonId = m_api->v42(g_strFortCannon, 0);
+            m_fortCannonId = m_api->FindEntityByName(g_strFortCannon, 0);
         if (m_fortId < 0)
-            m_fortId = m_api->v42(g_strFort, 0);
+            m_fortId = m_api->FindEntityByName(g_strFort, 0);
         if (!m_fortShots && m_fortCannonId > 0)
         {
-            m_fortShotCount = (dword)m_api->v46(0xCA00, m_fortCannonId, 0, g_strFormatL_4, &m_fortShots);
+            m_fortShotCount = (dword)m_api->Send_Message(0xCA00, m_fortCannonId, 0, g_strFormatL_4, &m_fortShots);
         }
         m_aimTargetId = -1;
         for (int lampId = 0; lampId < 4; ++lampId)
@@ -317,7 +317,7 @@ dword CANNON::Execute(dword dtime)
         if (m_manualAim && m_ship)
         {
             int cameraUsable = 1;
-            CANNON_ENTITY *camera = (CANNON_ENTITY *)m_api->v40(m_cameraId);
+            CANNON_ENTITY *camera = (CANNON_ENTITY *)m_api->GetEntity(m_cameraId);
             if (!camera)
                 return 0;
             double headingDelta = (double)camera->m_axisY - m_axes[1];
@@ -336,7 +336,7 @@ dword CANNON::Execute(dword dtime)
             if (!CheckAngleX(bort, camera->m_axisX))
                 cameraUsable = 0;
             int bortUsable = bort >= 0 && cameraUsable;
-            m_api->v46(2029, m_cameraId, (dword)-1, g_strFormatL_2, bortUsable);
+            m_api->Send_Message(2029, m_cameraId, (dword)-1, g_strFormatL_2, bortUsable);
             int hit = 0;
             if (cameraUsable)
             {
@@ -360,7 +360,7 @@ dword CANNON::Execute(dword dtime)
                     CANNON_TARGET_RECORD *record = &m_targets[aimNumber];
                     if (record->id == (dword)m_ship->m_entityId || record->id == (dword)m_fortId)
                         continue;
-                    CANNON_ENTITY *cannonEntity = (CANNON_ENTITY *)m_api->v40(record->id);
+                    CANNON_ENTITY *cannonEntity = (CANNON_ENTITY *)m_api->GetEntity(record->id);
                     if (!cannonEntity)
                         continue;
                     float dx = cannonEntity->m_posX - m_aimPointX;
@@ -376,7 +376,7 @@ dword CANNON::Execute(dword dtime)
                 float sightAngle = 1.570796326794897 - camera->m_axisY;
                 float rayCosine = (float)cos(sightAngle);
                 float sinZ = (float)sin(sightAngle);
-                CANNON_ENTITY *shooter = (CANNON_ENTITY *)m_api->v40((dword)m_ship->m_entityId);
+                CANNON_ENTITY *shooter = (CANNON_ENTITY *)m_api->GetEntity((dword)m_ship->m_entityId);
                 if (shooter && trajectoryTerm > 0.0f && m_fortId >= 0)
                 {
                     for (int fortIteration = 0; fortIteration < m_fortShotCount; ++fortIteration)
@@ -408,7 +408,7 @@ dword CANNON::Execute(dword dtime)
                 }
             }
             int valid = bort >= 0 && cameraUsable;
-            m_api->v46(13, m_targetId, 0, g_strFormatLl, valid, hit);
+            m_api->Send_Message(13, m_targetId, 0, g_strFormatLl, valid, hit);
         }
 
         if (!m_ready)
@@ -483,11 +483,11 @@ dword CANNON::Execute(dword dtime)
                     {
                         if (!strlen(m_ship->m_name))
                             m_bortsLoaded = 1;
-                        m_api->v46(2028, m_navigatorId, 0, g_strFormatS_2, strlen(ammoName) + 1, ammoName);
+                        m_api->Send_Message(2028, m_navigatorId, 0, g_strFormatS_2, strlen(ammoName) + 1, ammoName);
                     }
                     else
                     {
-                        m_api->v46(2028, m_id, 0, g_strFormatS, strlen(ammoName) + 1, ammoName);
+                        m_api->Send_Message(2028, m_id, 0, g_strFormatS, strlen(ammoName) + 1, ammoName);
                         if (!strlen(m_ship->m_name))
                             m_bortsLoaded = 1;
                         strcpy(m_ship->m_name, ammoName);

@@ -55,20 +55,20 @@ dword SKIP_TIME::Init(void *api)
     if (!api)
         return 0;
 
-    m_world.extra = m_world.api->v60(-1);
+    m_world.extra = m_world.api->GetCoreInterface(-1);
     if (!m_world.extra)
         return 0;
 
-    m_world.service2 = (SERVICE *)m_world.api->v59(m_world.api->v50(), 2);
-    m_world.service3 = (SOUND_API *)m_world.api->v59(m_world.api->v50(), 3);
+    m_world.service2 = (SERVICE *)m_world.api->GetService(m_world.api->GetLayerId(), 2);
+    m_world.service3 = (SOUND_API *)m_world.api->GetService(m_world.api->GetLayerId(), 3);
     if (!m_world.service3)
         return 0;
 
-    m_world.nodeApi = (API2D *)m_world.api->v59(m_world.api->v50(), 1);
+    m_world.nodeApi = (API2D *)m_world.api->GetService(m_world.api->GetLayerId(), 1);
 
-    m_world.api->v62(1, m_ownShipId, 0);
+    m_world.api->SetWatcher(1, m_ownShipId, 0);
 
-    m_world.service3 = (SOUND_API *)m_world.api->v59(m_world.api->v50(), 3);
+    m_world.service3 = (SOUND_API *)m_world.api->GetService(m_world.api->GetLayerId(), 3);
     if (!m_world.service3)
         return 0;
 
@@ -77,8 +77,8 @@ dword SKIP_TIME::Init(void *api)
     m_handle = -1;
 
     long nodeSize[2];
-    m_world.api->v29(&m_world.screenWidth);
-    m_world.api->v29(nodeSize);
+    m_world.api->GetScreenSize(&m_world.screenWidth);
+    m_world.api->GetScreenSize(nodeSize);
 
     m_world.texture = m_world.service2->LoadTextureResource((dword)g_toolbarWhiteTexture);
 
@@ -100,7 +100,7 @@ dword SKIP_TIME::Init(void *api)
 
     m_world.LoadAll();
 
-    m_world.api->v77(2, 0);
+    m_world.api->SetupCursor(2, 0);
 
     m_world.unk_35568 = 0;
     m_world.screenWf = 1.0f;
@@ -115,19 +115,20 @@ dword SKIP_TIME::Init(void *api)
     m_world.lastTick = GetTickCount();
     m_world.targetShip = 0;
 
-    m_world.navigatorId = m_world.api->v42(g_navigatorKey, 0);
-    m_world.navigatorEvent = (dword)m_world.api->v46(2030, m_world.navigatorId, 0, g_navigationEventLl, 1, 900);
+    m_world.navigatorId = m_world.api->FindEntityByName(g_navigatorKey, 0);
+    m_world.navigatorEvent =
+        (dword)m_world.api->Send_Message(2030, m_world.navigatorId, 0, g_navigationEventLl, 1, 900);
 
     m_world.shipLinkCount = 0;
-    int objectCount = m_world.api->v38();
+    int objectCount = m_world.api->GetEntityCount();
     for (int objectIndex = 0; objectIndex < objectCount; ++objectIndex)
     {
-        SKIP_GAME_OBJ *gameObject = (SKIP_GAME_OBJ *)m_world.api->v39(objectIndex);
+        SKIP_GAME_OBJ *gameObject = (SKIP_GAME_OBJ *)m_world.api->GetEntityByIndex(objectIndex);
         if (gameObject && (gameObject->m_flags & 4))
             AddShip((int)gameObject->m_id);
     }
 
-    m_gameInfo = (SKIP_GAME_INFO *)m_world.api->v31();
+    m_gameInfo = (SKIP_GAME_INFO *)m_world.api->GetGameConfig();
     if (!m_gameInfo)
         return 0;
 
@@ -136,7 +137,7 @@ dword SKIP_TIME::Init(void *api)
 
     m_gameInfo1.unk_A0 = 1;
     m_gameInfo1.unk_6C = 0x10;
-    m_world.api->v32(&m_gameInfo1, 0);
+    m_world.api->ChangeMode(&m_gameInfo1, 0);
 
     m_world.selection = (dword)-1;
     m_world.selectionArg = (dword)-1;
@@ -151,7 +152,7 @@ int SKIP_TIME::AddShip(int shipId)
     if (shipId == (int)m_ownShipId)
         return 0;
 
-    SKIP_ENTITY *entity = (SKIP_ENTITY *)m_world.api->v40((dword)shipId);
+    SKIP_ENTITY *entity = (SKIP_ENTITY *)m_world.api->GetEntity((dword)shipId);
     if (!entity)
         return 0;
 
@@ -181,7 +182,7 @@ int SKIP_TIME::IsOwnShip(int shipId)
         return 0;
     if (!m_world.primaryShip)
         return 0;
-    SKIP_ENTITY *entity = (SKIP_ENTITY *)m_world.api->v40((dword)shipId);
+    SKIP_ENTITY *entity = (SKIP_ENTITY *)m_world.api->GetEntity((dword)shipId);
     if (!entity)
         return 0;
     SKIP_SHIP_DATA *shipData = entity->m_ship;
@@ -209,8 +210,8 @@ void SKIP_TIME::SelectBehavior8()
     if (!m_world.primaryShip)
         return;
 
-    SKIP_ENTITY *selectedEntity = (SKIP_ENTITY *)m_world.api->v40(m_world.selectionArg);
-    SKIP_ENTITY *primaryEntity = (SKIP_ENTITY *)m_world.api->v40(m_world.primaryShip->m_entityId);
+    SKIP_ENTITY *selectedEntity = (SKIP_ENTITY *)m_world.api->GetEntity(m_world.selectionArg);
+    SKIP_ENTITY *primaryEntity = (SKIP_ENTITY *)m_world.api->GetEntity(m_world.primaryShip->m_entityId);
     if (!selectedEntity || !primaryEntity)
         return;
 
@@ -227,7 +228,7 @@ void SKIP_TIME::SelectBehavior8()
         SKIP_SHIP_LINK *shipLink = m_world.shipLinks;
         while (linkIndex < m_world.shipLinkCount)
         {
-            SKIP_ENTITY *linkedEntity = (SKIP_ENTITY *)m_world.api->v40(shipLink->id);
+            SKIP_ENTITY *linkedEntity = (SKIP_ENTITY *)m_world.api->GetEntity(shipLink->id);
             if (linkedEntity)
             {
                 SKIP_SHIP_DATA *shipData = linkedEntity->m_ship;
@@ -244,9 +245,9 @@ void SKIP_TIME::SelectBehavior8()
                             eventPosition[2] =
                                 selectedEntity->m_z - (float)(rand() % 5 + 4) * (float)sin(linkedEntity->m_angle);
 
-                            m_world.api->v46(2016, shipLink->id, 0, g_formationFlag1, 1.0);
-                            m_world.api->v46(2032, m_world.navigatorId, 0, g_navigatorLink1, shipLink->id, 12,
-                                             eventPosition);
+                            m_world.api->Send_Message(2016, shipLink->id, 0, g_formationFlag1, 1.0);
+                            m_world.api->Send_Message(2032, m_world.navigatorId, 0, g_navigatorLink1, shipLink->id, 12,
+                                                      eventPosition);
                         }
                     }
                     else
@@ -256,16 +257,16 @@ void SKIP_TIME::SelectBehavior8()
                         eventPosition[0] = selectedEntity->m_x + g_three;
                         eventPosition[2] = selectedEntity->m_z + g_three;
 
-                        m_world.api->v46(2016, shipLink->id, 0, g_formationFlag0, 1.0);
-                        m_world.api->v46(2032, m_world.navigatorId, 0, g_navigatorLink0, shipLink->id, 12,
-                                         eventPosition);
+                        m_world.api->Send_Message(2016, shipLink->id, 0, g_formationFlag0, 1.0);
+                        m_world.api->Send_Message(2032, m_world.navigatorId, 0, g_navigatorLink0, shipLink->id, 12,
+                                                  eventPosition);
 
                         if (shipLink->id == m_world.primaryShip->m_entityId)
                         {
                             linkedEntity->m_angle = (float)(CalcAngle(selectedEntity->m_x, selectedEntity->m_z,
                                                                       linkedEntity->m_x, linkedEntity->m_z)
                                                             + g_pi);
-                            m_world.api->v46(1639, shipLink->id, 0, 0, 0);
+                            m_world.api->Send_Message(1639, shipLink->id, 0, 0, 0);
                         }
                     }
                 }
@@ -281,7 +282,7 @@ void SKIP_TIME::SelectBehavior8()
     SKIP_SHIP_LINK *shipLink = m_world.shipLinks;
     while (linkIndex < m_world.shipLinkCount)
     {
-        SKIP_ENTITY *linkedEntity = (SKIP_ENTITY *)m_world.api->v40(shipLink->id);
+        SKIP_ENTITY *linkedEntity = (SKIP_ENTITY *)m_world.api->GetEntity(shipLink->id);
         if (linkedEntity)
         {
             SKIP_SHIP_DATA *shipData = linkedEntity->m_ship;
@@ -293,15 +294,16 @@ void SKIP_TIME::SelectBehavior8()
                 eventPosition[0] = linkedEntity->m_x + radius * (float)cos(linkedEntity->m_angle);
                 eventPosition[2] = linkedEntity->m_z + radius * (float)sin(linkedEntity->m_angle);
 
-                m_world.api->v46(2016, shipLink->id, 0, g_formationFlag2, 1.0);
-                m_world.api->v46(2032, m_world.navigatorId, 0, g_navigatorLink2, shipLink->id, 12, eventPosition);
+                m_world.api->Send_Message(2016, shipLink->id, 0, g_formationFlag2, 1.0);
+                m_world.api->Send_Message(2032, m_world.navigatorId, 0, g_navigatorLink2, shipLink->id, 12,
+                                          eventPosition);
 
                 if (shipLink->id == m_world.primaryShip->m_entityId)
                 {
                     linkedEntity->m_angle = (float)(CalcAngle(selectedEntity->m_x, selectedEntity->m_z,
                                                               linkedEntity->m_x, linkedEntity->m_z)
                                                     + g_pi);
-                    m_world.api->v46(1639, shipLink->id, 0, 0, 0);
+                    m_world.api->Send_Message(1639, shipLink->id, 0, 0, 0);
                 }
             }
         }
@@ -321,7 +323,7 @@ void SKIP_TIME::SelectBehaviorDefault()
     {
         if (!IsOwnShip((int)shipLink->id))
         {
-            SKIP_ENTITY *linkedEntity = (SKIP_ENTITY *)m_world.api->v40(shipLink->id);
+            SKIP_ENTITY *linkedEntity = (SKIP_ENTITY *)m_world.api->GetEntity(shipLink->id);
             if (linkedEntity)
             {
                 SKIP_SHIP_DATA *shipData = linkedEntity->m_ship;
@@ -332,8 +334,9 @@ void SKIP_TIME::SelectBehaviorDefault()
                     eventPosition[0] = (float)(cos(linkedEntity->m_angle) * g_seven + linkedEntity->m_x);
                     eventPosition[2] = (float)(sin(linkedEntity->m_angle) * g_seven + linkedEntity->m_z);
 
-                    m_world.api->v46(2016, shipLink->id, 0, g_formationFlag3, 0.0);
-                    m_world.api->v46(2032, m_world.navigatorId, 0, g_navigatorLink3, shipLink->id, 12, eventPosition);
+                    m_world.api->Send_Message(2016, shipLink->id, 0, g_formationFlag3, 0.0);
+                    m_world.api->Send_Message(2032, m_world.navigatorId, 0, g_navigatorLink3, shipLink->id, 12,
+                                              eventPosition);
                 }
             }
         }
@@ -347,8 +350,8 @@ void SKIP_TIME::SelectBehavior7()
     if (!m_world.primaryShip)
         return;
 
-    SKIP_ENTITY *primaryEntity = (SKIP_ENTITY *)m_world.api->v40(m_world.primaryShip->m_entityId);
-    float *navigatorPosition = (float *)m_world.api->v46(2031, m_world.navigatorId, 0, 0);
+    SKIP_ENTITY *primaryEntity = (SKIP_ENTITY *)m_world.api->GetEntity(m_world.primaryShip->m_entityId);
+    float *navigatorPosition = (float *)m_world.api->Send_Message(2031, m_world.navigatorId, 0, 0);
     if (!navigatorPosition)
         return;
     if (!m_world.primaryShip)
@@ -366,21 +369,21 @@ void SKIP_TIME::SelectBehavior7()
         }
 
         int shipId = (linkIndex < 0) ? (int)m_world.primaryShip->m_entityId : (int)m_world.shipLinks[linkIndex].id;
-        SKIP_ENTITY *linkedEntity = (SKIP_ENTITY *)m_world.api->v40((dword)shipId);
+        SKIP_ENTITY *linkedEntity = (SKIP_ENTITY *)m_world.api->GetEntity((dword)shipId);
         if (!linkedEntity)
             continue;
         SKIP_SHIP_DATA *shipData = linkedEntity->m_ship;
         if (shipData && (float)shipData->unk_51C <= g_zeroF)
             continue;
 
-        m_world.api->v46(2016, shipId, 0, g_formationFlag4, 0.0);
-        m_world.api->v46(2032, m_world.navigatorId, 0, g_navigatorLink4, shipId, 12, navigatorPosition);
+        m_world.api->Send_Message(2016, shipId, 0, g_formationFlag4, 0.0);
+        m_world.api->Send_Message(2032, m_world.navigatorId, 0, g_navigatorLink4, shipId, 12, navigatorPosition);
 
         if (shipId == (int)m_world.primaryShip->m_entityId)
         {
             primaryEntity->m_angle =
                 (float)CalcAngle(primaryEntity->m_x, primaryEntity->m_z, navigatorPosition[0], navigatorPosition[2]);
-            m_world.api->v46(1639, shipId, 0, 0, 0);
+            m_world.api->Send_Message(1639, shipId, 0, 0, 0);
         }
     }
 }
@@ -393,7 +396,7 @@ dword SKIP_TIME::Execute(dword)
     m_world.tickNow = now;
     m_world.lastTick = now;
 
-    SKIP_NODE *node = (SKIP_NODE *)m_world.api->v75(0);
+    SKIP_NODE *node = (SKIP_NODE *)m_world.api->GetCamera(0);
     dword elapsed = m_world.tickDelta;
 
     if (m_world.fadeState == 0)
@@ -409,7 +412,7 @@ dword SKIP_TIME::Execute(dword)
     m_world.alpha = m_world.fadeTimer * g_inv1500;
     if (m_world.fadeState > 0)
         m_world.alpha = g_one - m_world.alpha;
-    m_world.api->v33(m_world.alpha, 0);
+    m_world.api->GetSetTimeScale(m_world.alpha, 0);
     m_world.service3->SetMasterVolume(m_world.alpha);
 
     m_world.unk_35568 = 0;
@@ -443,7 +446,7 @@ dword SKIP_TIME::Execute(dword)
     m_world.offset = fadeProgress * g_0p2 * m_world.fadeState + m_world.offsetBase;
     node->x = m_world.offset;
 
-    m_world.api->v71(0, node);
+    m_world.api->UpdateCamera(0, node);
 
     if (m_world.fadeTimer < g_fadeTime)
         return 1;
@@ -452,32 +455,32 @@ dword SKIP_TIME::Execute(dword)
 
     if (m_world.fadeState == -1)
     {
-        m_world.api->v33(1.0f, 0);
-        m_world.api->v45(17, 0, 0, g_eventTypeString, strlen(g_noneString) + 1, g_noneStringArg);
-        m_world.api->v77(2, 0);
+        m_world.api->GetSetTimeScale(1.0f, 0);
+        m_world.api->Send_Command(17, 0, 0, g_eventTypeString, strlen(g_noneString) + 1, g_noneStringArg);
+        m_world.api->SetupCursor(2, 0);
 
-        GAME_INFO *gameInfo = (GAME_INFO *)m_world.api->v31();
+        GAME_INFO *gameInfo = (GAME_INFO *)m_world.api->GetGameConfig();
         if ((gameInfo->m_aliasing & 1) != 0)
             m_world.service2->SetRenderState(2, 2);
 
-        m_world.api->v46(2030, m_world.navigatorId, 0, g_navigationResetLl, m_world.navigatorEvent == 0, 900);
+        m_world.api->Send_Message(2030, m_world.navigatorId, 0, g_navigationResetLl, m_world.navigatorEvent == 0, 900);
         m_gameInfo1.unk_A0 = m_gameInfo2.unk_A0;
         m_gameInfo1.unk_6C = 0x10;
-        m_world.api->v32(&m_gameInfo1, 0);
+        m_world.api->ChangeMode(&m_gameInfo1, 0);
     }
 
     if (m_world.fadeState == 1)
     {
         m_world.fadeState = 0;
-        m_world.api->v31();
+        m_world.api->GetGameConfig();
 
         long nodeHandle = m_world.nodeApi->CreateSprite((RECT *)&m_world.nodeDesc);
         m_handle = nodeHandle;
         m_world.nodeApi->DrawSpriteBlend(0, nodeHandle, (dword)-1, (RECT *)&m_world.nodeDesc, (RECT *)&m_world.nodeDesc,
                                          0);
 
-        m_world.api->v46(34, 0, 3, 0);
-        m_world.api->v77(2, 0);
+        m_world.api->Send_Message(34, 0, 3, 0);
+        m_world.api->SetupCursor(2, 0);
 
         if (m_world.selection == 7)
             SelectBehavior7();
@@ -495,18 +498,18 @@ dword SKIP_TIME::Execute(dword)
 dword SKIP_TIME::Realize(dword, dword eventId)
 {
 
-    if (m_world.api->v73(eventId) != 0)
+    if (m_world.api->GetCameraSlotByIndex(eventId) != 0)
         return 0;
 
     if (m_world.autoCloseTimer <= 0)
     {
         if (m_world.fadeState >= 0)
         {
-            m_world.api->v33(1.0f, 0);
+            m_world.api->GetSetTimeScale(1.0f, 0);
             m_world.fadeState = -1;
             m_world.fadeTimer = 0.0f;
-            m_world.api->v46(34, 0, 2, 0);
-            m_world.api->v77(2, 0);
+            m_world.api->Send_Message(34, 0, 2, 0);
+            m_world.api->SetupCursor(2, 0);
         }
     }
 
@@ -548,7 +551,7 @@ dword SKIP_TIME::ProcessMessage(LPBYTE pData)
     switch (head.type)
     {
         case 0x17:
-            m_world.api->v77(2, 0);
+            m_world.api->SetupCursor(2, 0);
             break;
         case 0x7D7:
             m_world.selection = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
@@ -557,7 +560,7 @@ dword SKIP_TIME::ProcessMessage(LPBYTE pData)
         case 0x7EA:
         {
             m_world.targetId = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
-            SKIP_ENTITY *entity = (SKIP_ENTITY *)m_world.api->v40(m_world.targetId);
+            SKIP_ENTITY *entity = (SKIP_ENTITY *)m_world.api->GetEntity(m_world.targetId);
             if (entity)
                 m_world.targetShip = (dword)entity->m_ship;
             break;

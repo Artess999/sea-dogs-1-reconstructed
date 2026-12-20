@@ -32,7 +32,7 @@ dword XWINDOWS::Init(void *api)
         return 0;
 
     m_visible = 1;
-    m_api->v62(1, m_id, 0);
+    m_api->SetWatcher(1, m_id, 0);
 
     for (int i = 0; i < 0x100; ++i)
     {

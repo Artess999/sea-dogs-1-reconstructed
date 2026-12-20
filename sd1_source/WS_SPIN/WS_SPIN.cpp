@@ -26,13 +26,13 @@ dword WS_SPIN::Init(void *api)
     if (!api)
         return 0;
 
-    m_service = (SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_service = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
 
     if (!m_service)
         return 0;
 
     m_visible = 1;
-    m_api->v29(&m_screenW);
+    m_api->GetScreenSize(&m_screenW);
 
     g_height = (float)m_screenW * 0.00125f;
 
@@ -44,17 +44,17 @@ dword WS_SPIN::Init(void *api)
     m_min = 0;
     m_max = 0;
 
-    m_btnLeft = m_api->v35("ws_button", 0x80, 0);
-    m_btnRight = m_api->v35("ws_button", 0x80, 0);
+    m_btnLeft = m_api->CreateEntityDefault("ws_button", 0x80, 0);
+    m_btnRight = m_api->CreateEntityDefault("ws_button", 0x80, 0);
 
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_btnLeft, m_id, "ll", m_id, (dword)m_api);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_btnRight, m_id, "ll", m_id, (dword)m_api);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38A, m_btnLeft, m_id, "ll", m_id, (dword)m_api);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38A, m_btnRight, m_id, "ll", m_id, (dword)m_api);
 
     m_flags = 0;
 
-    (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_unusedChild, (dword)-1, "l", 0);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_unusedChild, (dword)-1, "l", 0);
 
-    m_api->v62(1, m_id, 2);
+    m_api->SetWatcher(1, m_id, 2);
 
     return 1;
 }
@@ -85,15 +85,15 @@ void WS_SPIN::Layout()
     {
         buttonRect = m_rect;
         buttonRect.right = (m_rect.bottom - m_rect.top) + buttonRect.left;
-        (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_btnLeft, m_id, "s", 0x10, &buttonRect);
-        (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_btnLeft, m_id, "s", 2, "<");
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, m_btnLeft, m_id, "s", 0x10, &buttonRect);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_btnLeft, m_id, "s", 2, "<");
 
         editRect.left = buttonRect.right + 0.00125f;
 
         buttonRect = m_rect;
         buttonRect.left = buttonRect.right - (m_rect.bottom - m_rect.top);
-        (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_btnRight, m_id, "s", 0x10, &buttonRect);
-        (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_btnRight, m_id, "s", 2, ">");
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, m_btnRight, m_id, "s", 0x10, &buttonRect);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_btnRight, m_id, "s", 2, ">");
 
         editRect.right = buttonRect.left - 0.00125f;
     }
@@ -102,21 +102,21 @@ void WS_SPIN::Layout()
     {
         buttonRect = m_rect;
         buttonRect.bottom = (m_rect.right - m_rect.left) + buttonRect.top;
-        (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_btnLeft, m_id, "s", 0x10, &buttonRect);
-        (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_btnLeft, m_id, "s", 2, "^");
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, m_btnLeft, m_id, "s", 0x10, &buttonRect);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_btnLeft, m_id, "s", 2, "^");
 
         editRect.top = buttonRect.bottom + 0.00125f;
 
         buttonRect = m_rect;
         buttonRect.top = buttonRect.bottom - (m_rect.right - m_rect.left);
-        (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_btnRight, m_id, "s", 0x10, &buttonRect);
-        (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_btnLeft, m_id, "s", 2, "&");
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, m_btnRight, m_id, "s", 0x10, &buttonRect);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_btnLeft, m_id, "s", 2, "&");
 
         editRect.bottom = buttonRect.top + 0.00125f;
     }
 
     if ((long)m_edit > 0)
-        (VAPI_EVENT_OF(m_api))(m_api, 0x387, (dword)m_edit, (dword)-1, "s", 0x10, &editRect);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, (dword)m_edit, (dword)-1, "s", 0x10, &editRect);
 }
 
 dword WS_SPIN::ProcessMessage(LPBYTE pData)
@@ -146,7 +146,7 @@ dword WS_SPIN::ProcessMessage(LPBYTE pData)
             if (m_value > m_max)
                 m_value = m_max;
 
-            (VAPI_EVENT_OF(m_api))(m_api, 0x38D, m_notifyId, m_id, "ll", m_value, (dword)m_owner);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38D, m_notifyId, m_id, "ll", m_value, (dword)m_owner);
             break;
         }
 
@@ -155,8 +155,8 @@ dword WS_SPIN::ProcessMessage(LPBYTE pData)
             long textLength;
 
             if ((textLength = (long)cursor.string->length, (long)m_edit > 0 && m_owner))
-                (VAPI_EVENT_OF(m_owner))(m_owner, 0x38B, (dword)m_edit, (dword)-1, "s", textLength,
-                                         cursor.string->text);
+                (VAPI_SEND_MESSAGE_OF(m_owner))(m_owner, 0x38B, (dword)m_edit, (dword)-1, "s", textLength,
+                                                cursor.string->text);
 
             Layout();
             return 0;
@@ -166,16 +166,16 @@ dword WS_SPIN::ProcessMessage(LPBYTE pData)
             m_flags = *cursor.words;
             m_flags = (m_flags & ~4) | 0x8000;
 
-            (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_btnLeft, m_id, "l", m_flags);
-            (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_btnRight, m_id, "l", m_flags);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_btnLeft, m_id, "l", m_flags);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_btnRight, m_id, "l", m_flags);
 
             if ((m_flags & 0x1000) && m_owner && (long)m_edit <= 0)
             {
-                m_edit = (long)((VAPI *)m_owner)->v35("ws_editstring", 0x80, 0);
+                m_edit = (long)((VAPI *)m_owner)->CreateEntityDefault("ws_editstring", 0x80, 0);
             }
 
             if ((long)m_edit > 0)
-                (VAPI_EVENT_OF(m_api))(m_api, 0x385, (dword)m_edit, m_id, "l", m_flags);
+                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, (dword)m_edit, m_id, "l", m_flags);
 
             Layout();
             return 0;
@@ -217,7 +217,7 @@ dword WS_SPIN::ProcessMessage(LPBYTE pData)
                     m_value = (m_flags & 0x4000) ? m_min : m_max;
             }
 
-            (VAPI_EVENT_OF(m_api))(m_api, 0x38D, m_notifyId, m_id, "ll", m_value, (dword)m_owner);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38D, m_notifyId, m_id, "ll", m_value, (dword)m_owner);
             break;
         }
 

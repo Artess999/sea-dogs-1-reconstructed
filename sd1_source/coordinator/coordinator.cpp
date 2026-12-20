@@ -61,14 +61,14 @@ dword COORDINATOR::Init(void *api)
     if (!api)
         return 0;
 
-    m_service = (SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_service = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     if (!m_service)
         return 0;
 
     unk_0C = 1;
     m_dirty = 0;
     m_nodeHandle = m_service->AddLight();
-    m_api->v62(1, m_entityId, 0);
+    m_api->SetWatcher(1, m_entityId, 0);
     return 1;
 }
 
@@ -156,7 +156,7 @@ dword COORDINATOR::ProcessMessage(LPBYTE pData)
         UpdateWeather();
 
         if (m_tornadoHandle != -1)
-            (VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_tornadoHandle, 0, 0);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, m_tornadoHandle, 0, 0);
     }
 
     return 0;
@@ -368,48 +368,48 @@ void COORDINATOR::UpdateWeather()
     if (m_ints[11] & 1)
     {
         if (m_rainHandle == -1)
-            m_rainHandle = m_api->v35("rain", 0x40, 0);
+            m_rainHandle = m_api->CreateEntityDefault("rain", 0x40, 0);
     }
     else
     {
         if (m_rainHandle != -1)
-            m_api->v37(m_rainHandle);
+            m_api->DeleteEntity(m_rainHandle);
         m_rainHandle = -1;
     }
 
     if (m_ints[11] & 2)
     {
         if (m_flareHandle == -1)
-            m_flareHandle = m_api->v35("l_flare", 0x200, 0);
+            m_flareHandle = m_api->CreateEntityDefault("l_flare", 0x200, 0);
     }
     else
     {
         if (m_flareHandle != -1)
-            m_api->v37(m_flareHandle);
+            m_api->DeleteEntity(m_flareHandle);
         m_flareHandle = -1;
     }
 
     if (m_ints[11] & 4)
     {
         if (m_tornadoHandle == -1)
-            m_tornadoHandle = m_api->v35("tornado", 0x2D, 0);
+            m_tornadoHandle = m_api->CreateEntityDefault("tornado", 0x2D, 0);
     }
     else
     {
         if (m_tornadoHandle != -1)
-            m_api->v37(m_tornadoHandle);
+            m_api->DeleteEntity(m_tornadoHandle);
         m_tornadoHandle = -1;
     }
 
     if (m_ints[11] & 8)
     {
         if (m_lightningHandle == -1)
-            m_lightningHandle = m_api->v35("lightning", 0x3F, 0);
+            m_lightningHandle = m_api->CreateEntityDefault("lightning", 0x3F, 0);
     }
     else
     {
         if (m_lightningHandle != -1)
-            m_api->v37(m_lightningHandle);
+            m_api->DeleteEntity(m_lightningHandle);
         m_lightningHandle = -1;
     }
 }

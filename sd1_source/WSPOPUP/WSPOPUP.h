@@ -183,7 +183,7 @@ public:
     {
         unk_4184 = -1;
         if (m_font >= 0)
-            m_api->v89((dword)m_font);
+            m_api->ReleaseFontPage((dword)m_font);
         if (m_fontObj)
             delete m_fontObj;
     }

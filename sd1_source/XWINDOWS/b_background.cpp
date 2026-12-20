@@ -29,14 +29,14 @@ dword WS_BACKGROUND::Init(void *api)
     if (!api)
         return 0;
 
-    m_service = (SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_service = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
 
     if (!m_service)
         return 0;
 
     m_visible = 1;
     m_level = -1;
-    m_api->v29(&m_width);
+    m_api->GetScreenSize(&m_width);
 
     m_textOn = 0;
     m_texture0 = (dword)-1;
@@ -111,7 +111,7 @@ dword WS_BACKGROUND::Init(void *api)
     m_border = m_service->LoadTextureResource((dword)g_sleBorderTf);
 
     m_font = 0;
-    m_widget = (WIDGET_OBJECT *)m_api->v13(0);
+    m_widget = (WIDGET_OBJECT *)m_api->GetFont(0);
 
     if (!m_widget)
         return 0;
@@ -179,7 +179,7 @@ void WS_BACKGROUND::DrawFrame()
 
     if (m_textOn)
     {
-        long width = (long)m_api->v17(m_font, m_text);
+        long width = (long)m_api->MeasureText(m_font, m_text);
 
         RECT_F rect;
         rect.left = (m_area.right - m_area.left - (float)width) * 0.5f + m_area.left;
@@ -187,8 +187,8 @@ void WS_BACKGROUND::DrawFrame()
         rect.right = m_area.right;
         rect.bottom = m_area.bottom;
 
-        m_api->v23(rect, 0);
-        m_api->v21(m_font, &rect, m_text, 0);
+        m_api->SetFontClipRect(rect, 0);
+        m_api->DrawFontText(m_font, &rect, m_text, 0);
     }
 }
 
@@ -247,7 +247,7 @@ dword WS_BACKGROUND::ProcessMessage(LPBYTE pData)
             m_area = *cursor.rect;
 
             long size[2];
-            m_api->v29(size);
+            m_api->GetScreenSize(size);
 
             m_area.left = m_area.left * (float)size[0];
             m_area.right = m_area.right * (float)size[0];

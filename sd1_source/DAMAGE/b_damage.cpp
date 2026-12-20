@@ -60,11 +60,11 @@ dword DAMAGE::Init(void *api)
         if (!api)
             return 0;
 
-        g_log = m_api->v12();
-        m_service = (DAMAGE_SERVICE *)m_api->v59(m_api->v50(), 2);
+        g_log = m_api->GetLog();
+        m_service = (DAMAGE_SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
         if (!m_service)
             return 0;
-        m_service2 = (DAMAGE_SERVICE *)m_api->v59(m_api->v50(), 3);
+        m_service2 = (DAMAGE_SERVICE *)m_api->GetService(m_api->GetLayerId(), 3);
         if (!m_service2)
             return 0;
 
@@ -120,7 +120,7 @@ dword DAMAGE::ProcessMessage(BYTE *pData)
                         float x = *cursor.floats++;
                         float y = *cursor.floats++;
                         float z = *cursor.floats++;
-                        entity = (DAMAGE_ENTITY *)m_api->v40(m_ownerId);
+                        entity = (DAMAGE_ENTITY *)m_api->GetEntity(m_ownerId);
                         if (entity)
                         {
                             long geoID = entity->m_geometryId;
@@ -133,11 +133,11 @@ dword DAMAGE::ProcessMessage(BYTE *pData)
             return 1;
         }
 
-        entity = (DAMAGE_ENTITY *)m_api->v40(m_ownerId);
+        entity = (DAMAGE_ENTITY *)m_api->GetEntity(m_ownerId);
         if (entity)
         {
             m_syncState = entity->m_syncState;
-            entity = (DAMAGE_ENTITY *)m_api->v40(m_ownerId);
+            entity = (DAMAGE_ENTITY *)m_api->GetEntity(m_ownerId);
             if (entity)
             {
                 long geoID = entity->m_geometryId;
@@ -210,10 +210,10 @@ dword DAMAGE::Realize(dword DeltaTime, dword vp_ind)
         m_service->s27(20, 4);
         m_service->s35(m_matrix);
 
-        DAMAGE_VIEW *viewInfo = (DAMAGE_VIEW *)m_api->v75((dword)m_api->v73(vp_ind));
+        DAMAGE_VIEW *viewInfo = (DAMAGE_VIEW *)m_api->GetCamera((dword)m_api->GetCameraSlotByIndex(vp_ind));
         int i;
         if (!m_entity)
-            m_entity = (DAMAGE_ENTITY *)m_api->v40(m_api->v86(m_id));
+            m_entity = (DAMAGE_ENTITY *)m_api->GetEntity(m_api->FindRoot(m_id));
 
         if (m_entity)
         {

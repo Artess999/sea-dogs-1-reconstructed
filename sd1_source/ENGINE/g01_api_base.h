@@ -1,6 +1,8 @@
 #ifndef _G01_API_BASE_H_
 #define _G01_API_BASE_H_
 
+#include "d_types.h"
+
 // Compatible local view of the G06 interface classes (owner G06).
 // Declarations match g06_interfaces.h so mangled method/vtable symbols align;
 // the API_BASE_CON constructor 0x41e470 is a G01 addition.
@@ -25,451 +27,452 @@ class IEngineApi
 public:
     virtual ~IEngineApi();
 
-    virtual long v01(long moduleName, long dataName)
+    virtual long OpenResourceByName(const char *moduleName, const char *dataName)
     {
         return -1;
     }
 
-    virtual long v02(long handle)
+    virtual long InvokeModuleCreate(long handle)
     {
         return 0;
     }
 
-    virtual void v03(void *moduleName, void *dataName)
+    virtual void UnloadByName(const char *moduleName, const char *dataName)
     {
     }
 
-    virtual void v04(dword handle)
+    virtual void ReleaseResource(dword handle)
     {
     }
 
-    virtual long v05(long moduleName, char *dataName)
+    virtual long FindResourceHandle(const char *moduleName, const char *dataName)
     {
         return -1;
     }
 
-    virtual long v06(long type, long name)
+    virtual long LoadResourceByName(long type, const char *name)
     {
         return -1;
     }
 
-    virtual long v07(long type, long name)
+    virtual long OpenResourceStub(long type, long name)
     {
         return -1;
     }
 
-    virtual void v08(dword index)
+    virtual void ReleaseGeometryRecord(dword index)
     {
     }
 
-    virtual void v09(void *resource)
+    virtual void ReleaseLoadedResource(void *resource)
     {
     }
 
-    virtual void v10(dword text)
+    virtual void SetErrorText(const char *text)
     {
     }
 
-    virtual long v11(long handle, long moduleName, long dataName)
-    {
-        return 0;
-    }
-
-    virtual void *v12()
+    virtual long GetResourceNames(long handle, char **moduleName, char **dataName)
     {
         return 0;
     }
 
-    virtual dword v13(dword index)
+    virtual void *GetLog()
     {
         return 0;
     }
 
-    virtual void *v14()
+    virtual void *GetFont(dword index)
     {
         return 0;
     }
 
-    virtual dword v15(dword)
+    virtual void *GetFontLineHeightPtr()
     {
         return 0;
     }
 
-    virtual long v16(long name, long fileName)
+    virtual dword UnknownStub15(dword unused)
+    {
+        return 0;
+    }
+
+    virtual long LoadFont(const char *name, const char *fileName)
     {
         return -1;
     }
 
-    virtual long v17(long fontIndex, long text)
+    virtual long MeasureText(long fontIndex, const char *text)
     {
         return 0;
     }
 
-    virtual long v18(long fontIndex, long text)
+    virtual long MeasureWord(long fontIndex, const char *text)
     {
         return 0;
     }
 
-    virtual long v19(long fontIndex, long lineStarts, long text)
+    virtual long WrapText(long fontIndex, void **lineStarts, const char *text)
     {
         return 0;
     }
 
-    virtual long v20(long fontIndex, long position, long ch)
+    virtual long DrawGlyphQuad(long fontIndex, float *position, unsigned char ch)
     {
         return -1;
     }
 
-    virtual void v21(dword fontIndex, dword rect, dword text, float flags)
+    virtual void DrawFontText(dword fontIndex, RECT_F *rect, const char *text, dword flags)
     {
     }
 
-    virtual void v22(dword state)
+    virtual void SetFontCacheClipRect(const void *state)
     {
     }
 
-    virtual void v23(dword value0, dword value1, dword value2, dword value3, dword)
+    virtual void SetFontClipRect(RECT_F rect, dword flag)
     {
     }
 
-    virtual dword v24()
+    virtual dword GetWindowHandle()
     {
         return 0;
     }
 
-    virtual long v25(long name)
+    virtual long LoadModule(const char *name)
     {
         return -1;
     }
 
-    virtual void v26(dword name)
+    virtual void ReleaseModuleByName(const char *name)
     {
     }
 
-    virtual void v27(dword index)
+    virtual void ReleaseModule(dword index)
     {
     }
 
-    virtual long v28(long name)
-    {
-        return -1;
-    }
-
-    virtual void v29(dword *screenSize)
-    {
-    }
-
-    virtual void v30(dword flags)
-    {
-    }
-
-    virtual void *v31()
-    {
-        return 0;
-    }
-
-    virtual long v32(long config, long directCopy)
-    {
-        return 0;
-    }
-
-    virtual void v33(float value, float *oldValue)
-    {
-    }
-
-    virtual long v34(long name, long category, long type)
+    virtual long FindModule(const char *name)
     {
         return -1;
     }
 
-    virtual long v35(long name, long type, long initArg)
+    virtual void GetScreenSize(void *screenSize)
+    {
+    }
+
+    virtual void SetFrameFlags(dword flags)
+    {
+    }
+
+    virtual void *GetGameConfig()
+    {
+        return 0;
+    }
+
+    virtual long ChangeMode(const void *config, long directCopy)
+    {
+        return 0;
+    }
+
+    virtual void GetSetTimeScale(float value, float *oldValue)
+    {
+    }
+
+    virtual long CreateEntityObsolete(const char *name, long category, long type)
     {
         return -1;
     }
 
-    virtual long v36(long name, long category, long unused, long configId, long type, long initArg)
+    virtual long CreateEntityDefault(const char *name, long type, long initArg)
     {
         return -1;
     }
 
-    virtual dword v37(dword handle)
-    {
-        return 0;
-    }
-
-    virtual long v38()
+    virtual long CreateEntity(const char *name, const char *category, long unused, long configId, long type,
+                              long initArg)
     {
         return -1;
     }
 
-    virtual void *v39(dword entityIndex)
+    virtual dword DeleteEntity(dword handle)
     {
         return 0;
     }
 
-    virtual dword v40(dword handle)
-    {
-        return 0;
-    }
-
-    virtual long v41(long serviceId)
+    virtual long GetEntityCount()
     {
         return -1;
     }
 
-    virtual long v42(long name, long mode)
+    virtual void *GetEntityByIndex(dword entityIndex)
+    {
+        return 0;
+    }
+
+    virtual dword GetEntity(dword handle)
+    {
+        return 0;
+    }
+
+    virtual long FindEntityByServiceId(long serviceId)
     {
         return -1;
     }
 
-    virtual long v43()
+    virtual long FindEntityByName(const char *moduleName, const char *dataName)
     {
         return -1;
     }
 
-    virtual long v44(long id, long down)
-    {
-        return 0;
-    }
-
-    virtual void __cdecl v45(long message, long destination, long source, char *fmt, ...)
-    {
-    }
-
-    virtual long __cdecl v46(long message, long destination, long source, char *fmt, ...)
+    virtual long SelectNextEntity()
     {
         return -1;
     }
 
-    virtual void *__cdecl v47(long message, long destination, long source, char *fmt, ...)
+    virtual long MoveEntityToEdge(long id, long down)
     {
         return 0;
     }
 
-    virtual long v48()
+    virtual void __cdecl Send_Command(long message, long destination, long source, char *fmt, ...)
+    {
+    }
+
+    virtual long __cdecl Send_Message(long message, long destination, long source, char *fmt, ...)
     {
         return -1;
     }
 
-    virtual void v49(long mode, long handle, long value)
+    virtual void *__cdecl Send_Event_For_Reply(long message, long destination, long source, char *fmt, ...)
     {
+        return 0;
     }
 
-    virtual long v50()
+    virtual long GetLayerCount()
     {
         return -1;
     }
 
-    virtual long v51(long fileName)
+    virtual void SetWorldState(long mode, long handle, long value)
+    {
+    }
+
+    virtual long GetLayerId()
     {
         return -1;
     }
 
-    virtual long v52(long handle)
-    {
-        return 0;
-    }
-
-    virtual long v53(long handle, long shareMode, long paused, long shareLimit)
-    {
-        return 0;
-    }
-
-    virtual void v54(dword, dword flags)
-    {
-    }
-
-    virtual long v55(long handle)
+    virtual long CreateCore(const char *fileName)
     {
         return -1;
     }
 
-    virtual long v56(long handle)
+    virtual long DestroyCore(long handle)
+    {
+        return 0;
+    }
+
+    virtual long SetCoreState(long handle, long shareMode, long paused, long shareLimit)
+    {
+        return 0;
+    }
+
+    virtual void UnknownStub54(dword unused, dword flags)
+    {
+    }
+
+    virtual long GetCoreId(long handle)
     {
         return -1;
     }
 
-    virtual long v57(long handle, long direction)
-    {
-        return 0;
-    }
-
-    virtual long v58(dword handle)
-    {
-        return 0;
-    }
-
-    virtual void *v59(long coreHandle, long interfaceType)
-    {
-        return 0;
-    }
-
-    virtual void *v60(long handle)
-    {
-        return 0;
-    }
-
-    virtual long v61()
+    virtual long GetCoreIndex(long handle)
     {
         return -1;
     }
 
-    virtual long v62(long add, long handle, long limit)
+    virtual long MoveCoreZOrder(long handle, long direction)
     {
         return 0;
     }
 
-    virtual void v63(dword limit)
-    {
-    }
-
-    virtual long v64(long add, long handle, long eventCode, long fieldIndex, long mask)
+    virtual long IsCoreValid(dword handle)
     {
         return 0;
     }
 
-    virtual long v65(long handle)
+    virtual void *GetService(long coreHandle, long interfaceType)
+    {
+        return 0;
+    }
+
+    virtual void *GetCoreInterface(long handle)
+    {
+        return 0;
+    }
+
+    virtual long GetLayerMode()
     {
         return -1;
     }
 
-    virtual long v66()
+    virtual long SetWatcher(long add, long handle, long limit)
+    {
+        return 0;
+    }
+
+    virtual void SetWatcherLimit(dword limit)
+    {
+    }
+
+    virtual long SetEvent(long add, long handle, long eventCode, long fieldIndex, long mask)
+    {
+        return 0;
+    }
+
+    virtual long SetControlledEntity(long handle)
     {
         return -1;
     }
 
-    virtual long v67()
+    virtual long GetSelectedEntityId()
     {
         return -1;
     }
 
-    virtual long v68(long desc)
+    virtual long GetCameraCount()
     {
         return -1;
     }
 
-    virtual long v69(dword slot)
-    {
-        return 0;
-    }
-
-    virtual long v70(long slot, long vecA, long vecB)
-    {
-        return 0;
-    }
-
-    virtual long v71(long slot, long desc)
-    {
-        return 0;
-    }
-
-    virtual long v72(long slot, long direction)
-    {
-        return 0;
-    }
-
-    virtual long v73(long index)
+    virtual long AddCamera(const void *desc)
     {
         return -1;
     }
 
-    virtual long v74(long slot)
+    virtual long RemoveCamera(dword slot)
+    {
+        return 0;
+    }
+
+    virtual long SetCameraVectors(long slot, const void *vecA, const void *vecB)
+    {
+        return 0;
+    }
+
+    virtual long UpdateCamera(long slot, const void *desc)
+    {
+        return 0;
+    }
+
+    virtual long MoveCamera(long slot, long direction)
+    {
+        return 0;
+    }
+
+    virtual long GetCameraSlotByIndex(long index)
     {
         return -1;
     }
 
-    virtual dword v75(dword slot)
-    {
-        return 0;
-    }
-
-    virtual long v76(long value)
-    {
-        return 0;
-    }
-
-    virtual void v77(long mode, long pos)
-    {
-    }
-
-    virtual long v78(dword *cursorPos)
-    {
-        return 0;
-    }
-
-    virtual long v79()
+    virtual long GetCameraIndexBySlot(long slot)
     {
         return -1;
     }
 
-    virtual void *v80()
+    virtual void *GetCamera(dword slot)
     {
         return 0;
     }
 
-    virtual long v81(long childId, long parentId)
+    virtual long SetCursorTexture(long value)
     {
         return 0;
     }
 
-    virtual long v82(long childId)
+    virtual void SetupCursor(long mode, void *pos)
+    {
+    }
+
+    virtual long GetCursorState(void *cursorPos)
     {
         return 0;
     }
 
-    virtual long v83(long rootId)
-    {
-        return 0;
-    }
-
-    virtual long v84(long rootId, long field, long value, long mode)
-    {
-        return 0;
-    }
-
-    virtual void *v85(dword rootId, dword *outCount)
-    {
-        return 0;
-    }
-
-    virtual long v86(long childId)
+    virtual long GetCursorTexture()
     {
         return -1;
     }
 
-    virtual long v87(char *faceName, long height, long style)
-    {
-        return -1;
-    }
-
-    virtual long v88(long index)
-    {
-        return -1;
-    }
-
-    virtual void v89(long index)
-    {
-    }
-
-    virtual void v90(long red, long green, long blue)
-    {
-    }
-
-    virtual void v91(long value)
-    {
-    }
-
-    virtual dword v92()
+    virtual void *GetCursorPosPtr()
     {
         return 0;
     }
 
-    virtual long v93(long text)
+    virtual long LinkEntity(long childId, long parentId)
     {
         return 0;
     }
 
-    virtual long v94(long x, long y, long text)
+    virtual long UnlinkEntity(long childId)
+    {
+        return 0;
+    }
+
+    virtual long ExecuteChain(long rootId)
+    {
+        return 0;
+    }
+
+    virtual long SetChainField(long rootId, long field, long value, long mode)
+    {
+        return 0;
+    }
+
+    virtual void *BuildChainList(dword rootId, void *outCount)
+    {
+        return 0;
+    }
+
+    virtual long FindRoot(long childId)
+    {
+        return -1;
+    }
+
+    virtual long LoadFontPage(const char *faceName, long height, long style)
+    {
+        return -1;
+    }
+
+    virtual long SetCurrentFontPage(long index)
+    {
+        return -1;
+    }
+
+    virtual void ReleaseFontPage(long index)
+    {
+    }
+
+    virtual void SetFontColor(long red, long green, long blue)
+    {
+    }
+
+    virtual void SetCurrentPageAux(long value)
+    {
+    }
+
+    virtual dword GetFontHeight()
+    {
+        return 0;
+    }
+
+    virtual long MeasureCurrentText(char *text)
+    {
+        return 0;
+    }
+
+    virtual long DrawCurrentPageText(long x, long y, char *text)
     {
         return 0;
     }
@@ -489,100 +492,100 @@ public:
     {
     }
 
-    long v01(long moduleName, long dataName);
-    long v02(long handle);
-    void v03(void *moduleName, void *dataName);
-    void v04(dword handle);
-    long v05(long moduleName, char *dataName);
-    long v06(long type, long name);
-    long v07(long type, long name);
-    void v08(dword index);
-    void v09(void *resource);
-    void v10(dword text);
-    long v11(long handle, long moduleName, long dataName);
-    void *v12();
-    dword v13(dword index);
-    void *v14();
-    dword v15(dword);
-    long v16(long name, long fileName);
-    long v17(long fontIndex, long text);
-    long v18(long fontIndex, long text);
-    long v19(long fontIndex, long lineStarts, long text);
-    long v20(long fontIndex, long position, long ch);
-    void v21(dword fontIndex, dword rect, dword text, float flags);
-    void v22(dword state);
-    void v23(dword value0, dword value1, dword value2, dword value3, dword);
-    dword v24();
-    long v25(long name);
-    void v26(dword name);
-    void v27(dword index);
-    long v28(long name);
-    void v29(dword *screenSize);
-    void v30(dword flags);
-    void *v31();
-    long v32(long config, long directCopy);
-    void v33(float value, float *oldValue);
-    long v34(long name, long category, long type);
-    long v35(long name, long type, long initArg);
-    long v36(long name, long category, long unused, long configId, long type, long initArg);
-    dword v37(dword handle);
-    long v38();
-    void *v39(dword entityIndex);
-    dword v40(dword handle);
-    long v41(long serviceId);
-    long v42(long name, long mode);
-    long v43();
-    long v44(long id, long down);
-    void __cdecl v45(long message, long destination, long source, char *fmt, ...);
-    long __cdecl v46(long message, long destination, long source, char *fmt, ...);
-    void *__cdecl v47(long message, long destination, long source, char *fmt, ...);
-    long v48();
-    void v49(long mode, long handle, long value);
-    long v50();
-    long v51(long fileName);
-    long v52(long handle);
-    long v53(long handle, long shareMode, long paused, long shareLimit);
-    void v54(dword, dword flags);
-    long v55(long handle);
-    long v56(long handle);
-    long v57(long handle, long direction);
-    long v58(dword handle);
-    void *v59(long coreHandle, long interfaceType);
-    void *v60(long handle);
-    long v61();
-    long v62(long add, long handle, long limit);
-    void v63(dword limit);
-    long v64(long add, long handle, long eventCode, long fieldIndex, long mask);
-    long v65(long handle);
-    long v66();
-    long v67();
-    long v68(long desc);
-    long v69(dword slot);
-    long v70(long slot, long vecA, long vecB);
-    long v71(long slot, long desc);
-    long v72(long slot, long direction);
-    long v73(long index);
-    long v74(long slot);
-    dword v75(dword slot);
-    long v76(long value);
-    void v77(long mode, long pos);
-    long v78(dword *cursorPos);
-    long v79();
-    void *v80();
-    long v81(long childId, long parentId);
-    long v82(long childId);
-    long v83(long rootId);
-    long v84(long rootId, long field, long value, long mode);
-    void *v85(dword rootId, dword *outCount);
-    long v86(long childId);
-    long v87(char *faceName, long height, long style);
-    long v88(long index);
-    void v89(long index);
-    void v90(long red, long green, long blue);
-    void v91(long value);
-    dword v92();
-    long v93(long text);
-    long v94(long x, long y, long text);
+    long OpenResourceByName(const char *moduleName, const char *dataName);
+    long InvokeModuleCreate(long handle);
+    void UnloadByName(const char *moduleName, const char *dataName);
+    void ReleaseResource(dword handle);
+    long FindResourceHandle(const char *moduleName, const char *dataName);
+    long LoadResourceByName(long type, const char *name);
+    long OpenResourceStub(long type, long name);
+    void ReleaseGeometryRecord(dword index);
+    void ReleaseLoadedResource(void *resource);
+    void SetErrorText(const char *text);
+    long GetResourceNames(long handle, char **moduleName, char **dataName);
+    void *GetLog();
+    void *GetFont(dword index);
+    void *GetFontLineHeightPtr();
+    dword UnknownStub15(dword unused);
+    long LoadFont(const char *name, const char *fileName);
+    long MeasureText(long fontIndex, const char *text);
+    long MeasureWord(long fontIndex, const char *text);
+    long WrapText(long fontIndex, void **lineStarts, const char *text);
+    long DrawGlyphQuad(long fontIndex, float *position, unsigned char ch);
+    void DrawFontText(dword fontIndex, RECT_F *rect, const char *text, dword flags);
+    void SetFontCacheClipRect(const void *state);
+    void SetFontClipRect(RECT_F rect, dword flag);
+    dword GetWindowHandle();
+    long LoadModule(const char *name);
+    void ReleaseModuleByName(const char *name);
+    void ReleaseModule(dword index);
+    long FindModule(const char *name);
+    void GetScreenSize(void *screenSize);
+    void SetFrameFlags(dword flags);
+    void *GetGameConfig();
+    long ChangeMode(const void *config, long directCopy);
+    void GetSetTimeScale(float value, float *oldValue);
+    long CreateEntityObsolete(const char *name, long category, long type);
+    long CreateEntityDefault(const char *name, long type, long initArg);
+    long CreateEntity(const char *name, const char *category, long unused, long configId, long type, long initArg);
+    dword DeleteEntity(dword handle);
+    long GetEntityCount();
+    void *GetEntityByIndex(dword entityIndex);
+    dword GetEntity(dword handle);
+    long FindEntityByServiceId(long serviceId);
+    long FindEntityByName(const char *moduleName, const char *dataName);
+    long SelectNextEntity();
+    long MoveEntityToEdge(long id, long down);
+    void __cdecl Send_Command(long message, long destination, long source, char *fmt, ...);
+    long __cdecl Send_Message(long message, long destination, long source, char *fmt, ...);
+    void *__cdecl Send_Event_For_Reply(long message, long destination, long source, char *fmt, ...);
+    long GetLayerCount();
+    void SetWorldState(long mode, long handle, long value);
+    long GetLayerId();
+    long CreateCore(const char *fileName);
+    long DestroyCore(long handle);
+    long SetCoreState(long handle, long shareMode, long paused, long shareLimit);
+    void UnknownStub54(dword unused, dword flags);
+    long GetCoreId(long handle);
+    long GetCoreIndex(long handle);
+    long MoveCoreZOrder(long handle, long direction);
+    long IsCoreValid(dword handle);
+    void *GetService(long coreHandle, long interfaceType);
+    void *GetCoreInterface(long handle);
+    long GetLayerMode();
+    long SetWatcher(long add, long handle, long limit);
+    void SetWatcherLimit(dword limit);
+    long SetEvent(long add, long handle, long eventCode, long fieldIndex, long mask);
+    long SetControlledEntity(long handle);
+    long GetSelectedEntityId();
+    long GetCameraCount();
+    long AddCamera(const void *desc);
+    long RemoveCamera(dword slot);
+    long SetCameraVectors(long slot, const void *vecA, const void *vecB);
+    long UpdateCamera(long slot, const void *desc);
+    long MoveCamera(long slot, long direction);
+    long GetCameraSlotByIndex(long index);
+    long GetCameraIndexBySlot(long slot);
+    void *GetCamera(dword slot);
+    long SetCursorTexture(long value);
+    void SetupCursor(long mode, void *pos);
+    long GetCursorState(void *cursorPos);
+    long GetCursorTexture();
+    void *GetCursorPosPtr();
+    long LinkEntity(long childId, long parentId);
+    long UnlinkEntity(long childId);
+    long ExecuteChain(long rootId);
+    long SetChainField(long rootId, long field, long value, long mode);
+    void *BuildChainList(dword rootId, void *outCount);
+    long FindRoot(long childId);
+    long LoadFontPage(const char *faceName, long height, long style);
+    long SetCurrentFontPage(long index);
+    void ReleaseFontPage(long index);
+    void SetFontColor(long red, long green, long blue);
+    void SetCurrentPageAux(long value);
+    dword GetFontHeight();
+    long MeasureCurrentText(char *text);
+    long DrawCurrentPageText(long x, long y, char *text);
 };
 
 class IRenderApi

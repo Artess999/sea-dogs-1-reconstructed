@@ -9,7 +9,7 @@ dword ITEM::Init(void *api)
     if (!api)
         return 0;
 
-    m_service = (SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_service = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     if (!m_service)
         return 0;
 
@@ -57,8 +57,8 @@ dword ITEM::ProcessMessage(LPBYTE pData)
             m_itemIndex = *cursor.words++;
             unk_15C = *cursor.words++;
 
-            m_fallHandle = (long)m_api->v35("fall", 2, 0);
-            ITEM_NODE *node = (ITEM_NODE *)m_api->v40(m_fallHandle);
+            m_fallHandle = (long)m_api->CreateEntityDefault("fall", 2, 0);
+            ITEM_NODE *node = (ITEM_NODE *)m_api->GetEntity(m_fallHandle);
             if (!node)
                 return 1;
 
@@ -66,14 +66,14 @@ dword ITEM::ProcessMessage(LPBYTE pData)
             node->m_position[1] = *cursor.words++;
             node->m_position[2] = *cursor.words++;
 
-            (VAPI_EVENT_OF(m_api))(m_api, 0x0E, node->m_id, 0, "lfffffff", 2, cursor.floats[0], cursor.floats[1],
-                                   cursor.floats[2], cursor.floats[3], cursor.floats[4], cursor.floats[5], 0.5);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, node->m_id, 0, "lfffffff", 2, cursor.floats[0], cursor.floats[1],
+                                          cursor.floats[2], cursor.floats[3], cursor.floats[4], cursor.floats[5], 0.5);
 
-            m_handle = (long)m_api->v06(1, (void *)names[m_itemIndex]);
+            m_handle = (long)m_api->LoadResourceByName(1, (const char *)names[m_itemIndex]);
             if (m_handle == -1)
                 return 1;
 
-            m_api->v81(m_id, node->m_id);
+            m_api->LinkEntity(m_id, node->m_id);
             m_flags |= 0x802;
 
             m_radius = m_service->GetBounds(reinterpret_cast<const float &>(m_handle), PointerBitsToFloat(m_boundsB.f),

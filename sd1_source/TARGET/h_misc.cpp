@@ -4,9 +4,9 @@
 TARGET::~TARGET()
 {
     if (m_font > 0)
-        m_api->v89((dword)m_font);
+        m_api->ReleaseFontPage((dword)m_font);
 
-    m_api->v62(0, m_id, 0);
+    m_api->SetWatcher(0, m_id, 0);
 
     if (m_path)
         delete m_path;

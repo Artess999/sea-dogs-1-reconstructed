@@ -19,7 +19,7 @@ INTRODUCTION::~INTRODUCTION()
     ReleaseSurfaces();
     if (m_font)
         delete m_font;
-    m_api->v33(1.0f, 0);
+    m_api->GetSetTimeScale(1.0f, 0);
 }
 
 dword INTRODUCTION::Init(void *api)
@@ -28,15 +28,15 @@ dword INTRODUCTION::Init(void *api)
     if (!api)
         return 0;
 
-    m_serviceA = (VAPI *)m_api->v60((dword)-1);
+    m_serviceA = (VAPI *)m_api->GetCoreInterface((dword)-1);
     if (!m_serviceA)
         return 0;
 
-    m_renderApi = (INTRO_RENDER_API *)m_api->v59(m_api->v50(), 2);
-    m_api2d = (API2D *)m_api->v59(m_api->v50(), 1);
+    m_renderApi = (INTRO_RENDER_API *)m_api->GetService(m_api->GetLayerId(), 2);
+    m_api2d = (API2D *)m_api->GetService(m_api->GetLayerId(), 1);
     RegisterApi2D(m_api2d);
-    m_api->v62(1, unk_04, 0);
-    m_sound = (SOUND_API *)m_api->v59(m_api->v50(), 3);
+    m_api->SetWatcher(1, unk_04, 0);
+    m_sound = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
     if (!m_sound)
         return 0;
 
@@ -45,11 +45,11 @@ dword INTRODUCTION::Init(void *api)
     unk_3394C = 0;
     m_pendingStop = 0;
     m_surfaceA = (dword)-1;
-    m_api->v29(&m_size);
+    m_api->GetScreenSize(&m_size);
     INTRO_SIZE clientSize;
     clientSize.width = 0;
     clientSize.height = 0;
-    m_api->v29(&clientSize);
+    m_api->GetScreenSize(&clientSize);
     m_texture = m_renderApi->v06(g_strToolbarWhiteZapolnenieTf);
 
     float w = (float)m_size.width;
@@ -93,8 +93,8 @@ dword INTRODUCTION::Init(void *api)
     if (font)
         font->m_scale = m_scaleY;
     m_font = font;
-    m_api->v77(2, 0);
-    m_serviceA->v46(0x205, 5, 0, g_strSll, strlen(g_strMain_2) + 1, (dword)g_strMain, 2, 100);
+    m_api->SetupCursor(2, 0);
+    m_serviceA->Send_Message(0x205, 5, 0, g_strSll, strlen(g_strMain_2) + 1, (dword)g_strMain, 2, 100);
     m_textBox = 0;
     m_wrapper = new INTRO_API2D_WRAPPER(m_api, 0);
     LoadConfig(-1);
@@ -122,8 +122,8 @@ dword INTRODUCTION::Execute(dword delta)
     m_delta = now - m_lastTime;
     unk_34AAC = now;
     m_lastTime = now;
-    GAME_INFO *gi = (GAME_INFO *)m_api->v31();
-    INTRO_VIEW *view = (INTRO_VIEW *)m_api->v75(0);
+    GAME_INFO *gi = (GAME_INFO *)m_api->GetGameConfig();
+    INTRO_VIEW *view = (INTRO_VIEW *)m_api->GetCamera(0);
 
     if (m_state)
     {
@@ -131,7 +131,7 @@ dword INTRODUCTION::Execute(dword delta)
         if ((int)m_state > 0)
             fadeValue = 1.0f - fadeValue;
         m_fade = fadeValue;
-        m_api->v33(m_fade, 0);
+        m_api->GetSetTimeScale(m_fade, 0);
 
         m_fadeA = 0.0f;
         m_fadeB = 1.0f;
@@ -162,16 +162,16 @@ dword INTRODUCTION::Execute(dword delta)
         float alphaValue = normalizedTime * 0.2f * (float)m_state + m_baseAlpha;
         m_alpha = alphaValue;
         view->unk_10 = alphaValue;
-        m_api->v71(0, view);
+        m_api->UpdateCamera(0, view);
         if (m_elapsed < 1500.0f)
             return 1;
 
         m_baseAlpha = m_alpha;
         if (m_state == (dword)-1)
         {
-            m_api->v45(0x11, 0, 0, g_strS, (dword)strlen(g_strNone_2), (dword)g_strNone);
-            m_api->v77(2, 0);
-            m_serviceA->v45(0xBBE, 5, 0, 0);
+            m_api->Send_Command(0x11, 0, 0, g_strS, (dword)strlen(g_strNone_2), (dword)g_strNone);
+            m_api->SetupCursor(2, 0);
+            m_serviceA->Send_Command(0xBBE, 5, 0, 0);
             if ((gi->m_aliasing & 1) != 0)
                 m_renderApi->v27(2, 2);
         }
@@ -179,7 +179,7 @@ dword INTRODUCTION::Execute(dword delta)
         {
             if ((gi->m_aliasing & 1) != 0)
                 m_renderApi->v27(2, 0);
-            m_api->v77(2, 0);
+            m_api->SetupCursor(2, 0);
             HDC hdc = m_api2d->GetSpriteDC(m_surfaceB);
             int sumR = 0;
             int sumG = 0;
@@ -218,22 +218,22 @@ dword INTRODUCTION::Execute(dword delta)
         {
             m_state = (dword)-1;
             m_elapsed = 1500.0f;
-            m_api->v77(2, 0);
+            m_api->SetupCursor(2, 0);
         }
     }
 
     if (m_pendingStop)
     {
-        m_serviceA->v46(3002, 5, 0, 0);
+        m_serviceA->Send_Message(3002, 5, 0, 0);
         m_pendingStop = 0;
-        m_api->v45(0x0C, 0, unk_04, 0);
+        m_api->Send_Command(0x0C, 0, unk_04, 0);
     }
     return 1;
 }
 
 dword INTRODUCTION::Realize(dword delta, dword viewIndex)
 {
-    if (m_api->v73(viewIndex))
+    if (m_api->GetCameraSlotByIndex(viewIndex))
         return 0;
     if (m_state)
     {
@@ -393,8 +393,8 @@ dword INTRODUCTION::ProcessMessage(LPBYTE pData)
     }
     else if (head.type == 23)
     {
-        m_serviceA->v46(0x205, 5, 0, g_strSll_2, strlen(g_strMain_4) + 1, (dword)g_strMain_3, 2, 600);
-        m_api->v77(2, 0);
+        m_serviceA->Send_Message(0x205, 5, 0, g_strSll_2, strlen(g_strMain_4) + 1, (dword)g_strMain_3, 2, 600);
+        m_api->SetupCursor(2, 0);
         return 1;
     }
     return 1;
@@ -410,7 +410,7 @@ dword INTRODUCTION::ProcessMessage(dword msg, dword wParam, dword lParam)
         case 0x202:
             m_state = (dword)-1;
             m_elapsed = 1500.0f;
-            m_api->v77(2, 0);
+            m_api->SetupCursor(2, 0);
             return 1;
         case 0x20A:
         {
@@ -429,7 +429,7 @@ dword INTRODUCTION::ProcessMessage(dword msg, dword wParam, dword lParam)
 
 char *INTRODUCTION::LoadTextResource(const char *name)
 {
-    GAME_INFO *gi = (GAME_INFO *)m_api->v31();
+    GAME_INFO *gi = (GAME_INFO *)m_api->GetGameConfig();
     if (!gi)
         return 0;
 

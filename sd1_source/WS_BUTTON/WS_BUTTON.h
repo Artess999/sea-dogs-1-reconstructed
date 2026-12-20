@@ -35,7 +35,7 @@ public:
     virtual ~WS_BUTTON()
     {
         if ((long)m_bg > 0)
-            (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, m_bg, 0);
+            (VAPI_SEND_COMMAND_OF(m_api))(m_api, 0x0C, 0, m_bg, 0);
     }
 
     virtual dword Init(void *api);

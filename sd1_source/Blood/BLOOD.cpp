@@ -22,7 +22,7 @@ dword BLOOD::Init(void *api)
     if (!api)
         return 0;
 
-    m_service = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 2);
+    m_service = (SERVICE *)((VAPI *)m_api)->GetService(((VAPI *)m_api)->GetLayerId(), 2);
 
     if (!m_service)
         return 0;
@@ -97,7 +97,7 @@ dword BLOOD::Spawn(dword index, dword targetId)
     long frameCount;
     long frameIndex;
 
-    apiResult = m_api->v40(targetId);
+    apiResult = m_api->GetEntity(targetId);
     if (apiResult)
     {
         targetNode = (BLOOD_NODE *)apiResult;

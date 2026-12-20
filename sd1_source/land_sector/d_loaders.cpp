@@ -66,7 +66,7 @@ int LAND_SECTOR::Check_exit(float x, float z, float yaw, int mode)
                 && m_locations[loopIndex].sizeX + m_locations[loopIndex].minX > x && z > m_locations[loopIndex].minZ
                 && m_locations[loopIndex].sizeZ + m_locations[loopIndex].minZ > z)
             {
-                m_api->v46(0x23E7, m_api->v42(g_strMan_6, 0), 0, 0);
+                m_api->Send_Message(0x23E7, m_api->FindEntityByName(g_strMan_6, 0), 0, 0);
                 m_targetX = m_locations[loopIndex].sizeX * 0.5f + m_locations[loopIndex].minX;
                 m_targetY = 0.4f;
                 m_targetZ = m_locations[loopIndex].sizeZ * 0.5f + m_locations[loopIndex].minZ;
@@ -114,11 +114,11 @@ void LAND_SECTOR::setfantom()
             {
                 if (m_locations[locationIndex].type == 3 && m_locations[locationIndex].entityId == 0)
                 {
-                    entityId = m_api->v35(g_strTwnFontoms, 5, 0);
+                    entityId = m_api->CreateEntityDefault(g_strTwnFontoms, 5, 0);
                     if ((int)entityId < 0)
                         return;
-                    m_api->v46(2025, entityId, 0, g_strLfff, m_activeModelId, m_locations[locationIndex].x, 0.0f,
-                               m_locations[locationIndex].z);
+                    m_api->Send_Message(2025, entityId, 0, g_strLfff, m_activeModelId, m_locations[locationIndex].x,
+                                        0.0f, m_locations[locationIndex].z);
                     m_locations[locationIndex].entityId = (int)entityId;
                     --remaining;
                 }
@@ -179,12 +179,12 @@ int LAND_SECTOR::setzombie(long entityIdArg, LAND_PLAYER *player)
                     if (_strcmpi(m_locationTypeName, g_strCave) == 0)
                         strcpy(modelName, g_strCharactersHeroFkCff);
                     spawnFlag = 0;
-                    entityId = (int)m_api->v35(g_strMan_7, 4, 0);
-                    m_api->v46(2025, (dword)entityId, 0, g_strSslffffl, strlen(modelName) + 1, modelName,
-                               strlen(m_locationTypeName) + 1, m_locationTypeName, m_activeModelId,
-                               m_locations[locationIndex].x, 0.0f, m_locations[locationIndex].z,
-                               m_locations[locationIndex].angle, 0);
-                    m_playerModel = (LAND_MODEL *)m_api->v40((dword)entityId);
+                    entityId = (int)m_api->CreateEntityDefault(g_strMan_7, 4, 0);
+                    m_api->Send_Message(2025, (dword)entityId, 0, g_strSslffffl, strlen(modelName) + 1, modelName,
+                                        strlen(m_locationTypeName) + 1, m_locationTypeName, m_activeModelId,
+                                        m_locations[locationIndex].x, 0.0f, m_locations[locationIndex].z,
+                                        m_locations[locationIndex].angle, 0);
+                    m_playerModel = (LAND_MODEL *)m_api->GetEntity((dword)entityId);
                     m_playerSpawned = 1;
                     return entityId;
                 }
@@ -201,23 +201,23 @@ int LAND_SECTOR::setzombie(long entityIdArg, LAND_PLAYER *player)
                     case 5:
                     case 6:
                     case 7:
-                        entityId = (int)m_api->v35(g_strDrunkard, 4, 0);
+                        entityId = (int)m_api->CreateEntityDefault(g_strDrunkard, 4, 0);
                         m_locations[locationIndex].entityId = entityId;
-                        m_api->v46(2025, (dword)entityId, 0, g_strSlffff, strlen(player->m_modelName) + 1,
-                                   player->m_modelName, (dword)entityId, m_locations[locationIndex].x,
-                                   m_locations[locationIndex].y, m_locations[locationIndex].z,
-                                   m_locations[locationIndex].angle);
+                        m_api->Send_Message(2025, (dword)entityId, 0, g_strSlffff, strlen(player->m_modelName) + 1,
+                                            player->m_modelName, (dword)entityId, m_locations[locationIndex].x,
+                                            m_locations[locationIndex].y, m_locations[locationIndex].z,
+                                            m_locations[locationIndex].angle);
                         m_locations[locationIndex].player = player;
                         return entityId;
                     case 11:
                     case 12:
                         spawnFlag = 0;
                         strcpy(modelName, player->m_modelName);
-                        entityId = (int)m_api->v35(g_strZombi_3, 4, 0);
-                        m_api->v46(2025, (dword)entityId, 0, g_strSslffffll, strlen(modelName) + 1, modelName,
-                                   strlen(m_locationTypeName) + 1, m_locationTypeName, m_activeModelId,
-                                   m_locations[locationIndex].x, 0.0f, m_locations[locationIndex].z,
-                                   m_locations[locationIndex].angle, 0, entityClass);
+                        entityId = (int)m_api->CreateEntityDefault(g_strZombi_3, 4, 0);
+                        m_api->Send_Message(2025, (dword)entityId, 0, g_strSslffffll, strlen(modelName) + 1, modelName,
+                                            strlen(m_locationTypeName) + 1, m_locationTypeName, m_activeModelId,
+                                            m_locations[locationIndex].x, 0.0f, m_locations[locationIndex].z,
+                                            m_locations[locationIndex].angle, 0, entityClass);
                         m_locations[locationIndex].player = player;
                         m_locations[locationIndex].entityId = entityId;
                         return entityId;
@@ -229,11 +229,11 @@ int LAND_SECTOR::setzombie(long entityIdArg, LAND_PLAYER *player)
                         if (m_msgB.type == 3)
                             spawnFlag = 0;
                         strcpy(modelName, player->m_modelName);
-                        entityId = (int)m_api->v35(g_strZombi_4, 4, 0);
-                        m_api->v46(2025, (dword)entityId, 0, g_strSslffffl_2, strlen(modelName) + 1, modelName,
-                                   strlen(m_locationTypeName) + 1, m_locationTypeName, m_activeModelId,
-                                   m_locations[locationIndex].x, 0.0f, m_locations[locationIndex].z,
-                                   m_locations[locationIndex].angle, spawnFlag, entityClass);
+                        entityId = (int)m_api->CreateEntityDefault(g_strZombi_4, 4, 0);
+                        m_api->Send_Message(2025, (dword)entityId, 0, g_strSslffffl_2, strlen(modelName) + 1, modelName,
+                                            strlen(m_locationTypeName) + 1, m_locationTypeName, m_activeModelId,
+                                            m_locations[locationIndex].x, 0.0f, m_locations[locationIndex].z,
+                                            m_locations[locationIndex].angle, spawnFlag, entityClass);
                         m_locations[locationIndex].player = player;
                         m_locations[locationIndex].entityId = entityId;
                         secondIndex = 0;
@@ -241,8 +241,8 @@ int LAND_SECTOR::setzombie(long entityIdArg, LAND_PLAYER *player)
                         {
                             if (m_locations[secondIndex].type == 3)
                             {
-                                m_api->v46(0x2381, (dword)entityId, 0, g_strFf, m_locations[secondIndex].x,
-                                           m_locations[secondIndex].z);
+                                m_api->Send_Message(0x2381, (dword)entityId, 0, g_strFf, m_locations[secondIndex].x,
+                                                    m_locations[secondIndex].z);
                             }
                             ++secondIndex;
                         }
@@ -273,7 +273,7 @@ int LAND_SECTOR::LoadLocation()
     try
     {
         unk_53E0 = 0;
-        m_api->v29(&m_screenW);
+        m_api->GetScreenSize(&m_screenW);
 
         memset(&m_rect, 0, sizeof(m_rect));
         m_rect.right = m_screenW;
@@ -283,19 +283,19 @@ int LAND_SECTOR::LoadLocation()
         m_view.mode = 13;
         m_view.rect = m_rect;
         m_view.scale = 1.2f;
-        m_view.handle = m_api->v35(m_viewName, 0x200, 0);
+        m_view.handle = m_api->CreateEntityDefault(m_viewName, 0x200, 0);
         m_view.flag = -1;
-        m_api->v68(&m_view);
+        m_api->AddCamera(&m_view);
 
-        LAND_SERVICE *service2 = (LAND_SERVICE *)m_api->v59(m_api->v50(), 2);
-        m_primaryModelId = m_api->v35(g_strModel, 2, 0);
-        LAND_MODEL *locationModel = (LAND_MODEL *)m_api->v40(m_primaryModelId);
+        LAND_SERVICE *service2 = (LAND_SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
+        m_primaryModelId = m_api->CreateEntityDefault(g_strModel, 2, 0);
+        LAND_MODEL *locationModel = (LAND_MODEL *)m_api->GetEntity(m_primaryModelId);
         if (locationModel)
         {
-            locationModel->m_head.m_texHandle = m_api->v06(1, m_primaryModelName);
+            locationModel->m_head.m_texHandle = m_api->LoadResourceByName(1, m_primaryModelName);
             if (m_alphaBlenderId >= 0)
             {
-                LAND_ALPHA *alphaBlender = (LAND_ALPHA *)m_api->v46(0x10001, m_alphaBlenderId, 0, g_strL_9, 0);
+                LAND_ALPHA *alphaBlender = (LAND_ALPHA *)m_api->Send_Message(0x10001, m_alphaBlenderId, 0, g_strL_9, 0);
                 alphaBlender->v00(locationModel->m_head.m_texHandle);
                 if (alphaBlender->v05())
                     alphaBlender->v07(&locationModel->m_matrix[0]);
@@ -310,15 +310,15 @@ int LAND_SECTOR::LoadLocation()
             locationModel->m_angle = 0.0f;
 
             m_makeLightActive = 0;
-            LAND_MODEL *coordinatorModel = (LAND_MODEL *)m_api->v40(m_api->v42(g_strCoordinator, 0));
+            LAND_MODEL *coordinatorModel = (LAND_MODEL *)m_api->GetEntity(m_api->FindEntityByName(g_strCoordinator, 0));
             if (coordinatorModel)
             {
                 int playerHour = m_player->m_hour;
                 if (m_msgB.type == 2 && (playerHour > 20 || playerHour < 5))
                 {
                     m_makeLightActive = 1;
-                    dword makeLightId = m_api->v35(g_strMakeLight, 4, 0);
-                    m_api->v45(14, makeLightId, 0, g_strL_10, locationModel->m_head.m_texHandle);
+                    dword makeLightId = m_api->CreateEntityDefault(g_strMakeLight, 4, 0);
+                    m_api->Send_Command(14, makeLightId, 0, g_strL_10, locationModel->m_head.m_texHandle);
                 }
             }
         }
@@ -328,11 +328,11 @@ int LAND_SECTOR::LoadLocation()
         {
             if (m_locations[locationScanIndex].type == 8 && m_locations[locationScanIndex].player == 0)
             {
-                dword fireEntityId = m_api->v35(g_strFire1, 4, 0);
-                m_api->v45(14, fireEntityId, 0, g_strFfffffl, m_locations[locationScanIndex].minX,
-                           m_locations[locationScanIndex].minY, m_locations[locationScanIndex].minZ,
-                           m_locations[locationScanIndex].sizeX, 0.8f, m_locations[locationScanIndex].angle * -1.0f,
-                           locationModel->m_id);
+                dword fireEntityId = m_api->CreateEntityDefault(g_strFire1, 4, 0);
+                m_api->Send_Command(14, fireEntityId, 0, g_strFfffffl, m_locations[locationScanIndex].minX,
+                                    m_locations[locationScanIndex].minY, m_locations[locationScanIndex].minZ,
+                                    m_locations[locationScanIndex].sizeX, 0.8f,
+                                    m_locations[locationScanIndex].angle * -1.0f, locationModel->m_id);
                 break;
             }
             ++locationScanIndex;
@@ -340,11 +340,11 @@ int LAND_SECTOR::LoadLocation()
 
         if (strcmp(m_secondaryModelName, "null") != 0)
         {
-            m_activeModelId = m_api->v35(g_strModel_2, 2, 0);
-            m_secondaryModel = (LAND_MODEL *)m_api->v40(m_activeModelId);
+            m_activeModelId = m_api->CreateEntityDefault(g_strModel_2, 2, 0);
+            m_secondaryModel = (LAND_MODEL *)m_api->GetEntity(m_activeModelId);
             if (m_secondaryModel)
             {
-                m_secondaryModel->m_head.m_texHandle = m_api->v06(1, m_secondaryModelName);
+                m_secondaryModel->m_head.m_texHandle = m_api->LoadResourceByName(1, m_secondaryModelName);
                 m_secondaryModel->m_head.m_flags |= 0x100A;
                 m_secondaryModel->unk_134 = (float)service2->v19(
                     m_secondaryModel->m_head.m_texHandle, &m_secondaryModel->unk_11C[0], &m_secondaryModel->unk_110[0]);
@@ -360,7 +360,7 @@ int LAND_SECTOR::LoadLocation()
             m_activeModelId = m_primaryModelId;
         }
 
-        m_api->v46(0x11CA, m_view.handle, 0, g_strL_11, m_activeModelId);
+        m_api->Send_Message(0x11CA, m_view.handle, 0, g_strL_11, m_activeModelId);
         return 1;
     }
     catch (int e)
@@ -523,13 +523,14 @@ int LAND_SECTOR::LoadLocatinFile(char *)
             }
             else
             {
-                LAND_MODEL *coordObject = (LAND_MODEL *)m_api->v40(m_api->v35(g_strCoordinator_2, 0, 0));
-                m_api->v35(g_strSky, 4, 0);
-                dword sunHandle = m_api->v35(g_strSun, 5, 0);
-                LAND_MODEL *sunModel = (LAND_MODEL *)m_api->v40(sunHandle);
+                LAND_MODEL *coordObject =
+                    (LAND_MODEL *)m_api->GetEntity(m_api->CreateEntityDefault(g_strCoordinator_2, 0, 0));
+                m_api->CreateEntityDefault(g_strSky, 4, 0);
+                dword sunHandle = m_api->CreateEntityDefault(g_strSun, 5, 0);
+                LAND_MODEL *sunModel = (LAND_MODEL *)m_api->GetEntity(sunHandle);
                 LAND_PLAYER *myPlayer = m_player;
                 playerEra = (float)myPlayer->m_hour;
-                m_api->v46(14, sunHandle, 0, g_strFfl, playerEra, 0.0f, -1);
+                m_api->Send_Message(14, sunHandle, 0, g_strFfl, playerEra, 0.0f, -1);
                 if (sunModel)
                     sunModel->v04(1, 0);
             }

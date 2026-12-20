@@ -35,7 +35,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
 
 VideoCamera::~VideoCamera()
 {
-    m_api->v62(0, m_id, 0);
+    m_api->SetWatcher(0, m_id, 0);
 }
 
 float VideoCamera::Collide(dword handle, float **outVerts, dword **outIdx, float *point)
@@ -125,15 +125,15 @@ dword VideoCamera::Init(void *api)
     if (!api)
         return 0;
 
-    m_service = (VIDEO_SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_service = (VIDEO_SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     if (!m_service)
         return 0;
 
-    m_service3 = (VIDEO_SERVICE *)m_api->v59(m_api->v50(), 3);
+    m_service3 = (VIDEO_SERVICE *)m_api->GetService(m_api->GetLayerId(), 3);
     if (!m_service3)
         return 0;
 
-    m_service1 = (VIDEO_SERVICE *)m_api->v59(m_api->v50(), 1);
+    m_service1 = (VIDEO_SERVICE *)m_api->GetService(m_api->GetLayerId(), 1);
 
     m_cameraPos = VIDEO_VEC3(0.0f, 0.0f, 0.0f);
     m_savedCameraPos = VIDEO_VEC3(0.0f, 0.0f, 0.0f);
@@ -153,8 +153,8 @@ dword VideoCamera::Init(void *api)
     m_distanceOffset = 1.0f;
     m_collisionOffset = 0.03f;
 
-    m_api->v77(2, 0);
-    m_api->v62(1, m_id, 2);
+    m_api->SetupCursor(2, 0);
+    m_api->SetWatcher(1, m_id, 2);
 
     VIDEO_VIEW_DESC desc;
     desc.mode = 4;
@@ -166,7 +166,7 @@ dword VideoCamera::Init(void *api)
     m_moveBackward = 0;
     m_moveForward = 0;
     m_inputFlags = 0;
-    m_api->v71(0, &desc);
+    m_api->UpdateCamera(0, &desc);
 
     m_recording = 0;
     VIDEO_MODE *mode = (VIDEO_MODE *)m_service->s08(-1);
@@ -219,7 +219,7 @@ dword VideoCamera::Execute(dword delta)
 
     if (m_targetMarkerId > 0 && m_zoom != 1.2f)
     {
-        (VAPI_EVENT_OF(m_api))(m_api, 13, m_targetMarkerId, -1, g_ll, 0, 0);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 13, m_targetMarkerId, -1, g_ll, 0, 0);
     }
 
     if ((m_attached == 0 && m_followEntityId != -1) || (m_inputFlags & 1) == 0)
@@ -243,7 +243,7 @@ dword VideoCamera::Execute(dword delta)
     VIDEO_VIEW_DESC desc;
     desc.mode = 8;
     desc.scale = m_zoom;
-    m_api->v71(0, &desc);
+    m_api->UpdateCamera(0, &desc);
 
     VIDEO_VEC3 viewVec;
     viewVec.x = m_viewAngles[0];
@@ -257,7 +257,7 @@ dword VideoCamera::Execute(dword delta)
 
     if (m_attached != 0)
     {
-        VIDEO_ENTITY *obj = (VIDEO_ENTITY *)m_api->v40((dword)m_attachEntityId);
+        VIDEO_ENTITY *obj = (VIDEO_ENTITY *)m_api->GetEntity((dword)m_attachEntityId);
         if (m_mouseLookEnabled != 0 && obj != 0)
         {
             desiredX = m_cameraPos.x;
@@ -410,7 +410,7 @@ dword VideoCamera::Execute(dword delta)
             m_values.pos[2] = desiredZ;
             m_values.pos[1] = desiredY;
             m_service->s37(m_id);
-            dword targetId = m_api->v42(g_target, 0);
+            dword targetId = m_api->FindEntityByName(g_target, 0);
             m_service->s37(targetId);
             m_cameraPos.x = desiredX;
             m_cameraPos.y = desiredY;
@@ -421,22 +421,22 @@ dword VideoCamera::Execute(dword delta)
     }
 
     int targetCount = 0;
-    int entityId = (int)m_api->v42(g_island, 0);
+    int entityId = (int)m_api->FindEntityByName(g_island, 0);
     if (entityId != -1)
     {
-        VIDEO_ENTITY *entity = (VIDEO_ENTITY *)m_api->v40((dword)entityId);
+        VIDEO_ENTITY *entity = (VIDEO_ENTITY *)m_api->GetEntity((dword)entityId);
         m_targetIds[targetCount++] = (long)entity->id;
     }
-    entityId = (int)m_api->v42(g_model, 0);
+    entityId = (int)m_api->FindEntityByName(g_model, 0);
     if (entityId != -1)
     {
-        VIDEO_ENTITY *entity = (VIDEO_ENTITY *)m_api->v40((dword)entityId);
+        VIDEO_ENTITY *entity = (VIDEO_ENTITY *)m_api->GetEntity((dword)entityId);
         m_targetIds[targetCount++] = (long)entity->id;
     }
-    entityId = (int)m_api->v42(g_fort, 0);
+    entityId = (int)m_api->FindEntityByName(g_fort, 0);
     if (entityId != -1)
     {
-        VIDEO_ENTITY *entity = (VIDEO_ENTITY *)m_api->v40((dword)entityId);
+        VIDEO_ENTITY *entity = (VIDEO_ENTITY *)m_api->GetEntity((dword)entityId);
         m_targetIds[targetCount++] = (long)entity->id;
     }
     m_targetIds[targetCount] = -1;
@@ -445,7 +445,7 @@ dword VideoCamera::Execute(dword delta)
 
     if (m_targetEntityId == -1)
     {
-        VIDEO_ENTITY *entity = (VIDEO_ENTITY *)m_api->v40((dword)m_followEntityId);
+        VIDEO_ENTITY *entity = (VIDEO_ENTITY *)m_api->GetEntity((dword)m_followEntityId);
         if (entity)
         {
             m_values.pos[1] = 0.5f;
@@ -457,7 +457,7 @@ dword VideoCamera::Execute(dword delta)
 
     if (m_positionInitialized == 1)
     {
-        VIDEO_ENTITY *entity = (VIDEO_ENTITY *)m_api->v40((dword)m_followEntityId);
+        VIDEO_ENTITY *entity = (VIDEO_ENTITY *)m_api->GetEntity((dword)m_followEntityId);
         if (entity)
         {
             m_cameraPos.x = entity->pos[0];
@@ -467,7 +467,7 @@ dword VideoCamera::Execute(dword delta)
         }
     }
 
-    VIDEO_ENTITY *obj = (VIDEO_ENTITY *)m_api->v40((dword)m_followEntityId);
+    VIDEO_ENTITY *obj = (VIDEO_ENTITY *)m_api->GetEntity((dword)m_followEntityId);
     if (obj == 0)
     {
         float speed = 0.5f;
@@ -511,7 +511,7 @@ dword VideoCamera::Execute(dword delta)
         desiredX = obj->matrix[12] - m_cameraDistance * m_matrix[8];
         desiredY = obj->matrix[13] - m_cameraDistance * m_matrix[9];
         desiredZ = obj->matrix[14] - m_cameraDistance * m_matrix[10];
-        if (m_api->v78(0) == 2)
+        if (m_api->GetCursorState(0) == 2)
         {
             if (m_moveBackward)
             {
@@ -526,8 +526,8 @@ dword VideoCamera::Execute(dword delta)
                     m_distanceOffset = 0.0f;
             }
         }
-        int seaEntityId = (int)m_api->v42(g_sea, 0);
-        SEA_HEIGHT_API *sea = (SEA_HEIGHT_API *)m_api->v40((dword)seaEntityId);
+        int seaEntityId = (int)m_api->FindEntityByName(g_sea, 0);
+        SEA_HEIGHT_API *sea = (SEA_HEIGHT_API *)m_api->GetEntity((dword)seaEntityId);
         if (sea)
         {
             float seaHeight = sea->GetHeight(desiredX, desiredZ) + 0.1f;
@@ -629,7 +629,7 @@ dword VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
                     m_inputFlags |= 1u;
                     if (!m_attached)
                         return 0;
-                    (VAPI_EVENT_OF(m_api))(m_api, 14, m_targetMarkerId, -1, g_lKeyDown, 1);
+                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 14, m_targetMarkerId, -1, g_lKeyDown, 1);
                     return 0;
 
                 case 70:
@@ -638,7 +638,7 @@ dword VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
                         return 0;
                     if (m_followEntityId == -1)
                     {
-                        VIDEO_ENTITY *entity = (VIDEO_ENTITY *)m_api->v40((dword)m_targetEntityId);
+                        VIDEO_ENTITY *entity = (VIDEO_ENTITY *)m_api->GetEntity((dword)m_targetEntityId);
                         m_followEntityId = m_targetEntityId;
                         if (!entity)
                             return 0;
@@ -664,13 +664,13 @@ dword VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
                     {
                         m_attached = 0;
                         if (m_targetMarkerId > 0)
-                            (VAPI_EVENT_OF(m_api))(m_api, 13, m_targetMarkerId, -1, g_llEnter, 0, 0);
-                        VIDEO_ENTITY *oldObj = (VIDEO_ENTITY *)m_api->v40((dword)m_previousEntityId);
+                            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 13, m_targetMarkerId, -1, g_llEnter, 0, 0);
+                        VIDEO_ENTITY *oldObj = (VIDEO_ENTITY *)m_api->GetEntity((dword)m_previousEntityId);
                         m_savedCameraPos.x = m_values.pos[0];
                         m_savedCameraPos.y = m_values.pos[1];
                         m_savedCameraPos.z = m_values.pos[2];
                         m_previousEntityId = -1;
-                        VIDEO_ENTITY *newObj = (VIDEO_ENTITY *)m_api->v40((dword)m_followEntityId);
+                        VIDEO_ENTITY *newObj = (VIDEO_ENTITY *)m_api->GetEntity((dword)m_followEntityId);
                         if (!newObj)
                             return 0;
                         m_cameraDistance =
@@ -690,7 +690,7 @@ dword VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
                         m_values.pos[2] = newObj->matrix[14] - m_cameraDistance * m_matrix[10];
                         return 0;
                     }
-                    VIDEO_ENTITY *entity = (VIDEO_ENTITY *)m_api->v40((dword)m_attachEntityId);
+                    VIDEO_ENTITY *entity = (VIDEO_ENTITY *)m_api->GetEntity((dword)m_attachEntityId);
                     if (!entity)
                         return 0;
                     if (m_savedCameraPos.x + m_savedCameraPos.y + m_savedCameraPos.z == 0.0)
@@ -723,24 +723,24 @@ dword VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
                     m_cameraPos.z = m_values.pos[2];
                     m_previousEntityId = m_attachEntityId;
                     m_attached = 1;
-                    (VAPI_EVENT_OF(m_api))(m_api, 13, m_targetMarkerId, -1, g_llLeave, 1, 0);
+                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 13, m_targetMarkerId, -1, g_llLeave, 1, 0);
                     return 0;
                 }
 
                 case 84:
                 {
-                    dword entityId = m_api->v42(g_ship, 0);
+                    dword entityId = m_api->FindEntityByName(g_ship, 0);
                     VIDEO_ENTITY *entity;
                     for (;;)
                     {
-                        entity = (VIDEO_ENTITY *)m_api->v40(entityId);
+                        entity = (VIDEO_ENTITY *)m_api->GetEntity(entityId);
                         if (entity)
                         {
                             VIDEO_OWNER *owner = entity->owner;
                             if (owner && owner->state == 1)
                                 break;
                         }
-                        entityId = m_api->v43();
+                        entityId = m_api->SelectNextEntity();
                         if ((long)entityId <= 0)
                             return 0;
                     }
@@ -752,10 +752,10 @@ dword VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
 
                 case 96:
                 {
-                    dword eventId = (VAPI_EVENT_RET_OF(m_api))(m_api, 14, 0, m_targetEntityId, g_fireFmt, m_id,
-                                                               m_matrix[12], m_matrix[13], m_matrix[14],
-                                                               -m_viewAngles[0], m_viewAngles[1], 8.0, 50.0);
-                    m_api->v35(g_cannonball, (dword)-1, eventId);
+                    dword eventId = (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(
+                        m_api, 14, 0, m_targetEntityId, g_fireFmt, m_id, m_matrix[12], m_matrix[13], m_matrix[14],
+                        -m_viewAngles[0], m_viewAngles[1], 8.0, 50.0);
+                    m_api->CreateEntityDefault(g_cannonball, (dword)-1, eventId);
                     return 0;
                 }
 
@@ -791,11 +791,11 @@ dword VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
                     m_recording = m_writer.Open(m_filename, m_screenWidth, m_screenHeight, (byte)shiftDown);
                     if (shiftDown)
                         ShowCursor(0);
-                    m_api->v77(0, 0);
+                    m_api->SetupCursor(0, 0);
                     if (!m_recording)
                         return 0;
-                    void *systemApi = m_api->v60(-1);
-                    (VAPI_EVENT_OF((VAPI *)systemApi))((VAPI *)systemApi, 0x23, 2, -1, g_lRecordStart, 40);
+                    void *systemApi = m_api->GetCoreInterface(-1);
+                    (VAPI_SEND_MESSAGE_OF((VAPI *)systemApi))((VAPI *)systemApi, 0x23, 2, -1, g_lRecordStart, 40);
                     return 0;
                 }
 
@@ -803,8 +803,8 @@ dword VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
                 {
                     if (!m_recording)
                         return 0;
-                    void *systemApi = m_api->v60(-1);
-                    (VAPI_EVENT_OF((VAPI *)systemApi))((VAPI *)systemApi, 0x23, 2, -1, g_lRecordStop, -1);
+                    void *systemApi = m_api->GetCoreInterface(-1);
+                    (VAPI_SEND_MESSAGE_OF((VAPI *)systemApi))((VAPI *)systemApi, 0x23, 2, -1, g_lRecordStop, -1);
                     m_writer.Close();
                     m_recording = 0;
                     return 0;
@@ -821,7 +821,7 @@ dword VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
             {
                 case 17:
                     m_inputFlags &= ~1u;
-                    (VAPI_EVENT_OF(m_api))(m_api, 14, m_targetMarkerId, -1, g_lKeyUp, 0);
+                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 14, m_targetMarkerId, -1, g_lKeyUp, 0);
                     return 0;
                 case 98:
                     m_inputFlags &= ~4u;
@@ -844,9 +844,9 @@ dword VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
         {
             if (!m_mouseLookEnabled)
                 return 0;
-            VIDEO_ENTITY *entity = (VIDEO_ENTITY *)m_api->v40((dword)m_followEntityId);
+            VIDEO_ENTITY *entity = (VIDEO_ENTITY *)m_api->GetEntity((dword)m_followEntityId);
             dword cursorPos[2];
-            m_api->v78(cursorPos);
+            m_api->GetCursorState(cursorPos);
             float cursorScale = (m_zoom - 0.3f) * 0.8333333f + 0.25f;
             long deltaX = (long)(lparam & 0xFFFF) - (long)cursorPos[0];
             long deltaY = (long)(lparam >> 16) - (long)cursorPos[1];
@@ -893,14 +893,14 @@ dword VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
             return 0;
 
         case 0x207:
-            if (m_api->v78(0) == 1)
+            if (m_api->GetCursorState(0) == 1)
             {
-                m_api->v77(2, 0);
+                m_api->SetupCursor(2, 0);
                 m_mouseLookEnabled = 1;
             }
             else
             {
-                m_api->v77(1, 0);
+                m_api->SetupCursor(1, 0);
                 m_mouseLookEnabled = 0;
             }
             return 0;
@@ -937,11 +937,11 @@ dword VideoCamera::ProcessMessage(LPBYTE pData)
         {
             m_attached = 0;
             if (m_targetMarkerId > 0)
-                (VAPI_EVENT_OF(m_api))(m_api, 13, m_targetMarkerId, -1, g_llMsg2, 0, 0);
+                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 13, m_targetMarkerId, -1, g_llMsg2, 0, 0);
             m_savedCameraPos = VIDEO_VEC3(m_values.pos[0], m_values.pos[1], m_values.pos[2]);
             m_previousEntityId = -1;
 
-            VIDEO_ENTITY *entity = (VIDEO_ENTITY *)m_api->v40((dword)m_followEntityId);
+            VIDEO_ENTITY *entity = (VIDEO_ENTITY *)m_api->GetEntity((dword)m_followEntityId);
             if (entity)
             {
                 m_cameraDistance = (m_distanceOffset + 2.0f
@@ -953,8 +953,8 @@ dword VideoCamera::ProcessMessage(LPBYTE pData)
                 m_values.pos[1] = entity->matrix[13] - m_cameraDistance * m_matrix[9];
                 m_values.pos[2] = entity->matrix[14] - m_cameraDistance * m_matrix[10];
 
-                int seaEntityId = (int)m_api->v42(g_seaMsg, 0);
-                SEA_HEIGHT_API *sea = (SEA_HEIGHT_API *)m_api->v40((dword)seaEntityId);
+                int seaEntityId = (int)m_api->FindEntityByName(g_seaMsg, 0);
+                SEA_HEIGHT_API *sea = (SEA_HEIGHT_API *)m_api->GetEntity((dword)seaEntityId);
                 if (sea)
                 {
                     float seaHeight = sea->GetHeight(m_values.pos[0], m_values.pos[2]) + 0.1f;
@@ -963,7 +963,7 @@ dword VideoCamera::ProcessMessage(LPBYTE pData)
                 }
             }
 
-            VIDEO_VIEW *view = (VIDEO_VIEW *)m_api->v75(0);
+            VIDEO_VIEW *view = (VIDEO_VIEW *)m_api->GetCamera(0);
             if (!view)
                 return 1;
 
@@ -1005,7 +1005,7 @@ dword VideoCamera::ProcessMessage(LPBYTE pData)
             return 1;
 
         case 0x17:
-            m_api->v77(2, 0);
+            m_api->SetupCursor(2, 0);
             return 1;
 
         case 0x7EA:
@@ -1019,11 +1019,11 @@ dword VideoCamera::ProcessMessage(LPBYTE pData)
             m_targetEntityId = (long)cursor.words[1];
             if (m_targetMarkerId < 0)
             {
-                m_targetMarkerId = (long)m_api->v35(g_targetMsg, 0x40, 0);
+                m_targetMarkerId = (long)m_api->CreateEntityDefault(g_targetMsg, 0x40, 0);
                 if (m_followEntityId > 0 && m_targetMarkerId > 0)
                 {
-                    VIDEO_ENTITY *destination = (VIDEO_ENTITY *)m_api->v40((dword)m_targetMarkerId);
-                    VIDEO_ENTITY *source = (VIDEO_ENTITY *)m_api->v40((dword)m_followEntityId);
+                    VIDEO_ENTITY *destination = (VIDEO_ENTITY *)m_api->GetEntity((dword)m_targetMarkerId);
+                    VIDEO_ENTITY *source = (VIDEO_ENTITY *)m_api->GetEntity((dword)m_followEntityId);
                     if (destination && source)
                     {
                         destination->owner = source->owner;
@@ -1035,7 +1035,7 @@ dword VideoCamera::ProcessMessage(LPBYTE pData)
         }
 
         case 0x7ED:
-            (VAPI_EVENT_OF(m_api))(m_api, 13, m_targetMarkerId, -1, g_llMsg, cursor.words[0], 0);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 13, m_targetMarkerId, -1, g_llMsg, cursor.words[0], 0);
             return 1;
 
         default:

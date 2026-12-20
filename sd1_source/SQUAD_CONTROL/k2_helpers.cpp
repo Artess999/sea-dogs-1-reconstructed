@@ -37,6 +37,6 @@ int SQUAD_CONTROL::CountInactive()
 int SQUAD_CONTROL::SetSquadActive(int active)
 {
     if (active)
-        return (int)((VAPI_EVENT_OF(m_dispatch))(m_dispatch, 0xBCD, 5, 0, "l", 1));
-    return (int)((VAPI_EVENT_OF(m_dispatch))(m_dispatch, 0xBCD, 5, 0, "l", 0));
+        return (int)((VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 0xBCD, 5, 0, "l", 1));
+    return (int)((VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 0xBCD, 5, 0, "l", 0));
 }

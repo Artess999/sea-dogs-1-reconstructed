@@ -82,8 +82,8 @@ int OptionsWindow::Create()
     g_api2d->ReleaseSprite(m_backgroundSurface);
     m_backgroundSurface = backgroundSurface;
     m_soundTest = -1;
-    memcpy(&g_optionSettings, g_vapi->v31(), 0xE4);
-    memcpy(&g_optionBackupSettings, g_vapi->v31(), 0xE4);
+    memcpy(&g_optionSettings, g_vapi->GetGameConfig(), 0xE4);
+    memcpy(&g_optionBackupSettings, g_vapi->GetGameConfig(), 0xE4);
 
     m_toggle[1] = g_optionMusicOn != 0;
     m_toggle[0] = g_optionSoundOn != 0;
@@ -216,7 +216,7 @@ int OptionsWindow::Create()
         language = CopyToken(language, m_languages[m_languageCount], g_strComma_15);
     }
 
-    g_gameInfo = g_vapi->v31();
+    g_gameInfo = g_vapi->GetGameConfig();
     int selected = 0;
     for (int langIdx = 0; langIdx < m_languageCount; ++langIdx)
     {
@@ -258,12 +258,13 @@ int OptionsWindow::Create()
         ((MenuButton *)m_slots[27 + langIdx].m_widget)->SetText(g_strChange_9);
     }
 
-    m_deviceCount = VAPI_EVENT_OF(g_vapiDispatch)(g_vapiDispatch, 44, 2, 0, 0);
+    m_deviceCount = VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 44, 2, 0, 0);
     if (m_deviceCount > 0)
     {
         for (int i = 0; i < m_deviceCount; ++i)
         {
-            const char *deviceName = (const char *)VAPI_EVENT_OF(g_vapiDispatch)(g_vapiDispatch, 43, 2, 0, g_strL, i);
+            const char *deviceName =
+                (const char *)VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 43, 2, 0, g_strL, i);
             strcpy(m_slots[60 + i].m_text1, deviceName);
             CreateLayoutButton(g_strOptions_30, g_strLbDevices, m_backgroundSurface, i + 60, 0x80000, 15,
                                (int)OptionsButtonNotify, (int)this, &m_slots[60 + i], m_ui2d);
@@ -291,7 +292,7 @@ void OptionsWindow::Show()
         index = device + 60;
     ((MenuButton *)m_slots[index].m_widget)->SetActive(1);
     g_optionFlags |= 4;
-    g_vapi->v32(&g_optionSettings, 0);
+    g_vapi->ChangeMode(&g_optionSettings, 0);
     g_optionFlags &= ~4;
     char Buffer[256];
     sprintf(Buffer, g_strFormatFloat2, g_optionGamma);
@@ -322,7 +323,7 @@ int OptionsWindow::MouseMove(int delta)
 {
     POINT pt;
     GetMenuCursorPos(&pt);
-    MENU_GAME_SETTINGS *game = (MENU_GAME_SETTINGS *)g_vapi->v31();
+    MENU_GAME_SETTINGS *game = (MENU_GAME_SETTINGS *)g_vapi->GetGameConfig();
     g_gameInfo = game;
     int changed = game->width != g_optionWidth;
     if (game->device != g_optionDevice)
@@ -375,14 +376,14 @@ int __fastcall OptionsButtonNotify(MenuButton *button, OptionsWindow *window)
                 g_optionColorDepth = 16;
                 break;
             case 13:
-                if (VAPI_EVENT_OF(g_vapiDispatch)(g_vapiDispatch, 3012, 5, 0, 0))
+                if (VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3012, 5, 0, 0))
                 {
                     g_messageBoxWindow->OpenDialog(window->m_screenSurface, window->m_applyText, 13, 3,
                                                    (int)OptionsApplyConfirm);
                 }
                 else
                 {
-                    g_vapi->v32(&g_optionSettings, 1);
+                    g_vapi->ChangeMode(&g_optionSettings, 1);
                     g_soundApi->ControlMusic(0);
                     g_soundApi->ControlSound((dword)-1, 0);
                 }
@@ -392,7 +393,7 @@ int __fastcall OptionsButtonNotify(MenuButton *button, OptionsWindow *window)
                 break;
             case 15:
             {
-                MENU_GAME_SETTINGS *game = (MENU_GAME_SETTINGS *)g_vapi->v31();
+                MENU_GAME_SETTINGS *game = (MENU_GAME_SETTINGS *)g_vapi->GetGameConfig();
                 if (game)
                 {
                     game->changeFlags |= 3;
@@ -477,7 +478,7 @@ int __fastcall OptionsCheckNotify(MenuButton *button, OptionsWindow *window)
             case 0:
             {
                 g_optionSoundOn = window->m_toggle[0] != 0;
-                MENU_GAME_SETTINGS *game = (MENU_GAME_SETTINGS *)g_vapi->v31();
+                MENU_GAME_SETTINGS *game = (MENU_GAME_SETTINGS *)g_vapi->GetGameConfig();
                 if (game)
                 {
                     game->changeFlags |= 1;
@@ -491,7 +492,7 @@ int __fastcall OptionsCheckNotify(MenuButton *button, OptionsWindow *window)
             case 1:
             {
                 g_optionMusicOn = window->m_toggle[1] != 0;
-                MENU_GAME_SETTINGS *game = (MENU_GAME_SETTINGS *)g_vapi->v31();
+                MENU_GAME_SETTINGS *game = (MENU_GAME_SETTINGS *)g_vapi->GetGameConfig();
                 if (game)
                 {
                     game->changeFlags |= 2;
@@ -514,7 +515,7 @@ int __fastcall OptionsCheckNotify(MenuButton *button, OptionsWindow *window)
             case 4:
             {
                 g_optionTextureLow = window->m_toggle[4] == 0;
-                MENU_GAME_SETTINGS *game = (MENU_GAME_SETTINGS *)g_vapi->v31();
+                MENU_GAME_SETTINGS *game = (MENU_GAME_SETTINGS *)g_vapi->GetGameConfig();
                 g_gameInfo = game;
                 if (game)
                     game->textureLow = g_optionTextureLow;
@@ -601,7 +602,7 @@ int __fastcall OptionsSliderNotify(MenuButton *button, OptionsWindow *window)
         case 0:
         {
             g_optionSoundVolume = (float)offset / window->m_polsunWidth;
-            MENU_GAME_SETTINGS *game = (MENU_GAME_SETTINGS *)g_vapi->v31();
+            MENU_GAME_SETTINGS *game = (MENU_GAME_SETTINGS *)g_vapi->GetGameConfig();
             if (game)
             {
                 game->changeFlags |= 1;
@@ -615,7 +616,7 @@ int __fastcall OptionsSliderNotify(MenuButton *button, OptionsWindow *window)
         case 1:
         {
             g_optionMusicVolume = (float)offset / window->m_polsunWidth;
-            MENU_GAME_SETTINGS *game = (MENU_GAME_SETTINGS *)g_vapi->v31();
+            MENU_GAME_SETTINGS *game = (MENU_GAME_SETTINGS *)g_vapi->GetGameConfig();
             if (game)
             {
                 game->changeFlags |= 2;
@@ -630,7 +631,7 @@ int __fastcall OptionsSliderNotify(MenuButton *button, OptionsWindow *window)
         {
             g_optionFlags |= 4;
             g_optionGamma = ((float)offset / window->m_polsunWidth) * g_gammaRange + g_gammaMin;
-            g_vapi->v32(&g_optionSettings, 0);
+            g_vapi->ChangeMode(&g_optionSettings, 0);
             g_optionFlags &= ~4;
             char Buffer[256];
             sprintf(Buffer, g_strFormatFloat2, g_optionGamma);
@@ -677,7 +678,7 @@ void __fastcall OptionsApplyConfirm(int data, int button)
 {
     if (button == 1 && data == 13)
     {
-        g_vapi->v32(&g_optionSettings, 1);
+        g_vapi->ChangeMode(&g_optionSettings, 1);
         g_soundApi->ControlMusic(0);
         g_soundApi->ControlSound((dword)-1, 0);
     }

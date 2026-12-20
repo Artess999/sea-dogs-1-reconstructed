@@ -11,173 +11,170 @@
 // Reference vtables: derived 0x4316E8, base 0x431864.
 // ---------------------------------------------------------------------------
 
-long API_BASE_CON::v01(long moduleName, long dataName)
+long API_BASE_CON::OpenResourceByName(const char *moduleName, const char *dataName)
 {
-    return (long)ViewAs<ENGINE_SERVER>(&g_server)->OpenResourceByName((const char *)moduleName, (const char *)dataName);
+    return (long)ViewAs<ENGINE_SERVER>(&g_server)->OpenResourceByName(moduleName, dataName);
 }
 
-long API_BASE_CON::v02(long handle)
+long API_BASE_CON::InvokeModuleCreate(long handle)
 {
     return (long)ViewAs<ENGINE_SERVER>(&g_server)->InvokeModuleCreate((dword)handle);
 }
 
-void API_BASE_CON::v03(void *moduleName, void *dataName)
+void API_BASE_CON::UnloadByName(const char *moduleName, const char *dataName)
 {
-    ViewAs<ENGINE_SERVER>(&g_server)->UnloadByName((const char *)moduleName, (const char *)dataName);
+    ViewAs<ENGINE_SERVER>(&g_server)->UnloadByName(moduleName, dataName);
 }
 
-void API_BASE_CON::v04(dword handle)
+void API_BASE_CON::ReleaseResource(dword handle)
 {
     ViewAs<ENGINE_SERVER>(&g_server)->ReleaseResource(handle);
 }
 
-long API_BASE_CON::v05(long moduleName, char *dataName)
+long API_BASE_CON::FindResourceHandle(const char *moduleName, const char *dataName)
 {
-    return (long)ViewAs<ENGINE_SERVER>(&g_server)->FindResourceHandle((const char *)moduleName, dataName);
+    return (long)ViewAs<ENGINE_SERVER>(&g_server)->FindResourceHandle(moduleName, dataName);
 }
 
-long API_BASE_CON::v06(long type, long name)
+long API_BASE_CON::LoadResourceByName(long type, const char *name)
 {
-    return (long)ViewAs<ENGINE_SERVER>(&g_server)->LoadResourceByName((int)type, (const char *)name);
+    return (long)ViewAs<ENGINE_SERVER>(&g_server)->LoadResourceByName((int)type, name);
 }
 
-long API_BASE_CON::v07(long type, long name)
+long API_BASE_CON::OpenResourceStub(long type, long name)
 {
     return (long)ViewAs<ENGINE_SERVER>(&g_server)->OpenResourceStub((int)type, (dword)name);
 }
 
-void API_BASE_CON::v08(dword index)
+void API_BASE_CON::ReleaseGeometryRecord(dword index)
 {
     ViewAs<G04_CACHE>(&g_geometryCache)->DeleteRecord((int)index);
 }
 
-void API_BASE_CON::v09(void *resource)
+void API_BASE_CON::ReleaseLoadedResource(void *resource)
 {
     ViewAs<ENGINE_SERVER>(&g_server)->ReleaseLoadedResource(resource);
 }
 
-void API_BASE_CON::v10(dword text)
+void API_BASE_CON::SetErrorText(const char *text)
 {
-    ViewAs<ENGINE_SERVER>(&g_server)->SetErrorText((const char *)text);
+    ViewAs<ENGINE_SERVER>(&g_server)->SetErrorText(text);
 }
 
-long API_BASE_CON::v11(long handle, long moduleName, long dataName)
+long API_BASE_CON::GetResourceNames(long handle, char **moduleName, char **dataName)
 {
-    return (long)ViewAs<ENGINE_SERVER>(&g_server)->GetResourceNames((dword)handle, (char **)moduleName,
-                                                                    (char **)dataName);
+    return (long)ViewAs<ENGINE_SERVER>(&g_server)->GetResourceNames((dword)handle, moduleName, dataName);
 }
 
-void *API_BASE_CON::v12()
+void *API_BASE_CON::GetLog()
 {
     return &g_log;
 }
 
-dword API_BASE_CON::v13(dword index)
+void *API_BASE_CON::GetFont(dword index)
 {
-    return (dword)g_fontManager.GetFont((int)index);
+    return g_fontManager.GetFont((int)index);
 }
 
-void *API_BASE_CON::v14()
+void *API_BASE_CON::GetFontLineHeightPtr()
 {
     return &g_debugLineHeight;
 }
 
-dword API_BASE_CON::v15(dword)
+dword API_BASE_CON::UnknownStub15(dword unused)
 {
     return 0;
 }
 
-long API_BASE_CON::v16(long name, long fileName)
+long API_BASE_CON::LoadFont(const char *name, const char *fileName)
 {
-    return (long)g_fontManager.LoadFont((const char *)name, (const char *)fileName);
+    return g_fontManager.LoadFont(name, fileName);
 }
 
-long API_BASE_CON::v17(long fontIndex, long text)
+long API_BASE_CON::MeasureText(long fontIndex, const char *text)
 {
-    return (long)g_fontManager.MeasureText((int)fontIndex, (const char *)text);
+    return g_fontManager.MeasureText((int)fontIndex, text);
 }
 
-long API_BASE_CON::v18(long fontIndex, long text)
+long API_BASE_CON::MeasureWord(long fontIndex, const char *text)
 {
-    return (long)g_fontManager.MeasureWord((int)fontIndex, (const char *)text);
+    return g_fontManager.MeasureWord((int)fontIndex, text);
 }
 
-long API_BASE_CON::v19(long fontIndex, long lineStarts, long text)
+long API_BASE_CON::WrapText(long fontIndex, void **lineStarts, const char *text)
 {
-    return (long)g_fontManager.WrapText((int)fontIndex, (void **)lineStarts, (const char *)text);
+    return g_fontManager.WrapText((int)fontIndex, lineStarts, text);
 }
 
-long API_BASE_CON::v20(long fontIndex, long position, long ch)
+long API_BASE_CON::DrawGlyphQuad(long fontIndex, float *position, unsigned char ch)
 {
-    return (long)g_fontManager.DrawGlyphQuad((int)fontIndex, (float *)position, (unsigned char)ch);
+    return g_fontManager.DrawGlyphQuad((int)fontIndex, position, ch);
 }
 
-void API_BASE_CON::v21(dword fontIndex, dword rect, dword text, float flags)
+void API_BASE_CON::DrawFontText(dword fontIndex, RECT_F *rect, const char *text, dword flags)
 {
-    g_fontManager.DrawText((int)fontIndex, (float *)rect, (const char *)text, reinterpret_cast<int &>(flags));
+    g_fontManager.DrawText((int)fontIndex, (float *)rect, text, (int)flags);
 }
 
-void API_BASE_CON::v22(dword state)
+void API_BASE_CON::SetFontCacheClipRect(const void *state)
 {
     ViewAs<FontTextureCache>(&g_dataTable)->SetPose((const dword *)state);
 }
 
-void API_BASE_CON::v23(dword value0, dword value1, dword value2, dword value3, dword)
+void API_BASE_CON::SetFontClipRect(RECT_F rect, dword flag)
 {
-    g_globalVars1[0] = value0;
-    g_globalVars1[1] = value1;
-    g_globalVars1[2] = value2;
-    g_globalVars1[3] = value3;
+    memcpy(g_globalVars1, &rect, sizeof(g_globalVars1));
 }
 
-dword API_BASE_CON::v24()
+dword API_BASE_CON::GetWindowHandle()
 {
     return (dword)g_server.m_hwnd;
 }
 
-long API_BASE_CON::v25(long name)
+long API_BASE_CON::LoadModule(const char *name)
 {
-    return (long)ViewAs<ENGINE_SERVER>(&g_server)->LoadModule((const char *)name);
+    return (long)ViewAs<ENGINE_SERVER>(&g_server)->LoadModule(name);
 }
 
-void API_BASE_CON::v26(dword name)
+void API_BASE_CON::ReleaseModuleByName(const char *name)
 {
-    ViewAs<ENGINE_SERVER>(&g_server)->ReleaseModuleByName((const char *)name);
+    ViewAs<ENGINE_SERVER>(&g_server)->ReleaseModuleByName(name);
 }
 
-void API_BASE_CON::v27(dword index)
+void API_BASE_CON::ReleaseModule(dword index)
 {
     ViewAs<ENGINE_SERVER>(&g_server)->ReleaseModule((int)index);
 }
 
-long API_BASE_CON::v28(long name)
+long API_BASE_CON::FindModule(const char *name)
 {
-    return (long)ViewAs<ENGINE_SERVER>(&g_server)->FindModule((const char *)name);
+    return (long)ViewAs<ENGINE_SERVER>(&g_server)->FindModule(name);
 }
 
-void API_BASE_CON::v29(dword *screenSize)
+void API_BASE_CON::GetScreenSize(void *screenSize)
 {
-    screenSize[0] = lpContext->m_unk_9C3F0;
-    screenSize[1] = lpContext->m_unk_9C3F4;
+    dword *size = (dword *)screenSize;
+    size[0] = lpContext->m_unk_9C3F0;
+    size[1] = lpContext->m_unk_9C3F4;
 }
 
-void API_BASE_CON::v30(dword flags)
+void API_BASE_CON::SetFrameFlags(dword flags)
 {
     g_server.SetFrameFlags(flags);
 }
 
-void *API_BASE_CON::v31()
+void *API_BASE_CON::GetGameConfig()
 {
     return &g_server.m_config;
 }
 
-long API_BASE_CON::v32(long config, long directCopy)
+long API_BASE_CON::ChangeMode(const void *config, long directCopy)
 {
     ViewAs<ENGINE_SERVER>(&g_server)->ChangeMode((const ENGINE_CONFIG *)config, (int)directCopy);
     return 0;
 }
 
-void API_BASE_CON::v33(float value, float *oldValue)
+void API_BASE_CON::GetSetTimeScale(float value, float *oldValue)
 {
     if (oldValue)
         *oldValue = g_server.m_timeScale;
@@ -185,7 +182,7 @@ void API_BASE_CON::v33(float value, float *oldValue)
         g_server.m_timeScale = value;
 }
 
-long API_BASE_CON::v34(long, long, long)
+long API_BASE_CON::CreateEntityObsolete(const char *name, long category, long type)
 {
     if (m_nLayerIndex < 0)
         return -1;
@@ -193,24 +190,24 @@ long API_BASE_CON::v34(long, long, long)
     return -1;
 }
 
-long API_BASE_CON::v35(long name, long type, long initArg)
+long API_BASE_CON::CreateEntityDefault(const char *name, long type, long initArg)
 {
     if (m_nLayerIndex < 0)
         return -1;
     LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
-    return (long)layer->CreateEntityDefault((const char *)name, (int)type, (int)initArg);
+    return (long)layer->CreateEntityDefault(name, (int)type, (int)initArg);
 }
 
-long API_BASE_CON::v36(long name, long category, long unused, long configId, long type, long initArg)
+long API_BASE_CON::CreateEntity(const char *name, const char *category, long unused, long configId, long type,
+                                long initArg)
 {
     if (m_nLayerIndex < 0)
         return -1;
     LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
-    return (long)layer->CreateEntity((const char *)name, (const char *)category, (int)configId, (int)unused, (int)type,
-                                     (int)initArg);
+    return (long)layer->CreateEntity(name, category, (int)configId, (int)unused, (int)type, (int)initArg);
 }
 
-dword API_BASE_CON::v37(dword handle)
+dword API_BASE_CON::DeleteEntity(dword handle)
 {
     if (m_nLayerIndex < 0)
         return 0;
@@ -218,7 +215,7 @@ dword API_BASE_CON::v37(dword handle)
     return (dword)layer->DeleteEntity((int)handle, 1);
 }
 
-long API_BASE_CON::v38()
+long API_BASE_CON::GetEntityCount()
 {
     if (m_nLayerIndex < 0)
         return 0;
@@ -226,7 +223,7 @@ long API_BASE_CON::v38()
     return layer->m_entityCount;
 }
 
-void *API_BASE_CON::v39(dword entityIndex)
+void *API_BASE_CON::GetEntityByIndex(dword entityIndex)
 {
     long index = (long)entityIndex;
     if (index < 0)
@@ -239,7 +236,7 @@ void *API_BASE_CON::v39(dword entityIndex)
     return layer->m_entities[index];
 }
 
-dword API_BASE_CON::v40(dword handle)
+dword API_BASE_CON::GetEntity(dword handle)
 {
     if (m_nLayerIndex < 0)
         return 0;
@@ -247,7 +244,7 @@ dword API_BASE_CON::v40(dword handle)
     return (dword)layer->GetEntity((int)handle);
 }
 
-long API_BASE_CON::v41(long serviceId)
+long API_BASE_CON::FindEntityByServiceId(long serviceId)
 {
     if (m_nLayerIndex < 0)
         return -1;
@@ -255,15 +252,15 @@ long API_BASE_CON::v41(long serviceId)
     return (long)layer->FindEntityByServiceId((int)serviceId);
 }
 
-long API_BASE_CON::v42(long name, long mode)
+long API_BASE_CON::FindEntityByName(const char *moduleName, const char *dataName)
 {
     if (m_nLayerIndex < 0)
         return -1;
     LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
-    return (long)layer->OpenEntity((const char *)name, (int)mode);
+    return (long)layer->FindEntityByName(moduleName, dataName);
 }
 
-long API_BASE_CON::v43()
+long API_BASE_CON::SelectNextEntity()
 {
     if (m_nLayerIndex < 0)
         return -1;
@@ -271,7 +268,7 @@ long API_BASE_CON::v43()
     return (long)layer->SelectNextEntity();
 }
 
-long API_BASE_CON::v44(long id, long down)
+long API_BASE_CON::MoveEntityToEdge(long id, long down)
 {
     if (m_nLayerIndex < 0)
         return 0;
@@ -279,7 +276,7 @@ long API_BASE_CON::v44(long id, long down)
     return (long)ViewAs<ENGINE_LAYER>(layer)->MoveToEdge((long)id, (int)down);
 }
 
-void __cdecl API_BASE_CON::v45(long message, long destination, long source, char *fmt, ...)
+void __cdecl API_BASE_CON::Send_Command(long message, long destination, long source, char *fmt, ...)
 {
     ENGINE_MESSAGE_BUFFER *msg;
     if (m_nLayerIndex < 0)
@@ -354,7 +351,7 @@ void __cdecl API_BASE_CON::v45(long message, long destination, long source, char
         g_server.m_layerPtrs[m_nLayerIndex]->AppendStream((const ENGINE_STREAM_PACKET *)msg);
 }
 
-long __cdecl API_BASE_CON::v46(long message, long destination, long source, char *fmt, ...)
+long __cdecl API_BASE_CON::Send_Message(long message, long destination, long source, char *fmt, ...)
 {
     ENGINE_MESSAGE_BUFFER *msg;
     if (m_nLayerIndex < 0)
@@ -440,7 +437,7 @@ long __cdecl API_BASE_CON::v46(long message, long destination, long source, char
     return result;
 }
 
-void *__cdecl API_BASE_CON::v47(long message, long destination, long source, char *fmt, ...)
+void *__cdecl API_BASE_CON::Send_Event_For_Reply(long message, long destination, long source, char *fmt, ...)
 {
     ENGINE_MESSAGE_BUFFER *msg;
     if (m_nLayerIndex < 0)
@@ -511,38 +508,38 @@ void *__cdecl API_BASE_CON::v47(long message, long destination, long source, cha
     return msg;
 }
 
-long API_BASE_CON::v48()
+long API_BASE_CON::GetLayerCount()
 {
     return g_server.m_layerCount;
 }
 
-void API_BASE_CON::v49(long mode, long handle, long value)
+void API_BASE_CON::SetWorldState(long mode, long handle, long value)
 {
     ViewAs<ENGINE_SERVER>(&g_server)->SetWorldState((int)mode, (int)handle, (int)value);
 }
 
-long API_BASE_CON::v50()
+long API_BASE_CON::GetLayerId()
 {
     return m_nLayerId;
 }
 
-long API_BASE_CON::v51(long fileName)
+long API_BASE_CON::CreateCore(const char *fileName)
 {
-    return (long)ViewAs<ENGINE_SERVER>(&g_server)->CreateCore((const char *)fileName);
+    return (long)ViewAs<ENGINE_SERVER>(&g_server)->CreateCore(fileName);
 }
 
-long API_BASE_CON::v52(long handle)
+long API_BASE_CON::DestroyCore(long handle)
 {
     return (long)ViewAs<ENGINE_SERVER>(&g_server)->DestroyCore((int)handle);
 }
 
-long API_BASE_CON::v53(long handle, long shareMode, long paused, long shareLimit)
+long API_BASE_CON::SetCoreState(long handle, long shareMode, long paused, long shareLimit)
 {
     return (long)ViewAs<ENGINE_SERVER>(&g_server)->SetCoreState((int)handle, (int)shareMode, (int)paused,
                                                                 (int)shareLimit);
 }
 
-void API_BASE_CON::v54(dword, dword flags)
+void API_BASE_CON::UnknownStub54(dword unused, dword flags)
 {
     if (m_nLayerIndex < 0)
         return;
@@ -550,27 +547,27 @@ void API_BASE_CON::v54(dword, dword flags)
     layer->m_unk_BD98 = flags;
 }
 
-long API_BASE_CON::v55(long handle)
+long API_BASE_CON::GetCoreId(long handle)
 {
     return (long)ViewAs<ENGINE_SERVER>(&g_server)->GetCoreId((int)handle);
 }
 
-long API_BASE_CON::v56(long handle)
+long API_BASE_CON::GetCoreIndex(long handle)
 {
     return (long)ViewAs<ENGINE_SERVER>(&g_server)->GetCoreIndex((int)handle);
 }
 
-long API_BASE_CON::v57(long handle, long direction)
+long API_BASE_CON::MoveCoreZOrder(long handle, long direction)
 {
     return (long)ViewAs<ENGINE_SERVER>(&g_server)->MoveCoreZOrder((int)handle, (int)direction);
 }
 
-long API_BASE_CON::v58(dword handle)
+long API_BASE_CON::IsCoreValid(dword handle)
 {
     return (long)ViewAs<ENGINE_SERVER>(&g_server)->IsCoreValid((int)handle);
 }
 
-void *API_BASE_CON::v59(long coreHandle, long interfaceType)
+void *API_BASE_CON::GetService(long coreHandle, long interfaceType)
 {
     if (coreHandle < 0)
     {
@@ -617,12 +614,12 @@ void *API_BASE_CON::v59(long coreHandle, long interfaceType)
     }
 }
 
-void *API_BASE_CON::v60(long handle)
+void *API_BASE_CON::GetCoreInterface(long handle)
 {
     return ViewAs<ENGINE_SERVER>(&g_server)->GetCoreVisual((int)handle);
 }
 
-long API_BASE_CON::v61()
+long API_BASE_CON::GetLayerMode()
 {
     if (m_nLayerIndex < 0)
         return 0;
@@ -630,7 +627,7 @@ long API_BASE_CON::v61()
     return layer->m_layerMode;
 }
 
-long API_BASE_CON::v62(long add, long handle, long limit)
+long API_BASE_CON::SetWatcher(long add, long handle, long limit)
 {
     if (m_nLayerIndex < 0)
         return 0;
@@ -640,7 +637,7 @@ long API_BASE_CON::v62(long add, long handle, long limit)
     return (long)layer->RemoveWatcher((int)handle);
 }
 
-void API_BASE_CON::v63(dword limit)
+void API_BASE_CON::SetWatcherLimit(dword limit)
 {
     if (m_nLayerIndex < 0)
         return;
@@ -650,7 +647,7 @@ void API_BASE_CON::v63(dword limit)
     layer->SetWatcherLimit((int)limit);
 }
 
-long API_BASE_CON::v64(long add, long handle, long eventCode, long fieldIndex, long mask)
+long API_BASE_CON::SetEvent(long add, long handle, long eventCode, long fieldIndex, long mask)
 {
     if (m_nLayerIndex < 0)
         return 0;
@@ -660,7 +657,7 @@ long API_BASE_CON::v64(long add, long handle, long eventCode, long fieldIndex, l
     return (long)layer->RemoveEvent((int)handle);
 }
 
-long API_BASE_CON::v65(long handle)
+long API_BASE_CON::SetControlledEntity(long handle)
 {
     if (m_nLayerIndex < 0)
         return -1;
@@ -668,7 +665,7 @@ long API_BASE_CON::v65(long handle)
     return (long)layer->SetControlledEntity((int)handle);
 }
 
-long API_BASE_CON::v66()
+long API_BASE_CON::GetSelectedEntityId()
 {
     if (m_nLayerIndex < 0)
         return -1;
@@ -676,7 +673,7 @@ long API_BASE_CON::v66()
     return layer->m_selectedEntityId;
 }
 
-long API_BASE_CON::v67()
+long API_BASE_CON::GetCameraCount()
 {
     if (m_nLayerIndex < 0)
         return 0;
@@ -684,7 +681,7 @@ long API_BASE_CON::v67()
     return layer->m_cameraCount;
 }
 
-long API_BASE_CON::v68(long desc)
+long API_BASE_CON::AddCamera(const void *desc)
 {
     if (m_nLayerIndex < 0)
         return -1;
@@ -692,7 +689,7 @@ long API_BASE_CON::v68(long desc)
     return (long)layer->AddCamera((const ENGINE_CAMERA_RECORD *)desc);
 }
 
-long API_BASE_CON::v69(dword slot)
+long API_BASE_CON::RemoveCamera(dword slot)
 {
     if (m_nLayerIndex < 0)
         return 0;
@@ -700,7 +697,7 @@ long API_BASE_CON::v69(dword slot)
     return (long)layer->RemoveCamera((int)slot);
 }
 
-long API_BASE_CON::v70(long slot, long vecA, long vecB)
+long API_BASE_CON::SetCameraVectors(long slot, const void *vecA, const void *vecB)
 {
     if (m_nLayerIndex < 0)
         return 0;
@@ -708,7 +705,7 @@ long API_BASE_CON::v70(long slot, long vecA, long vecB)
     return (long)layer->SetCameraVectors((int)slot, (const float *)vecA, (const float *)vecB);
 }
 
-long API_BASE_CON::v71(long slot, long desc)
+long API_BASE_CON::UpdateCamera(long slot, const void *desc)
 {
     if (m_nLayerIndex < 0)
         return 0;
@@ -716,7 +713,7 @@ long API_BASE_CON::v71(long slot, long desc)
     return (long)layer->UpdateCamera((int)slot, (const ENGINE_CAMERA_RECORD *)desc);
 }
 
-long API_BASE_CON::v72(long slot, long direction)
+long API_BASE_CON::MoveCamera(long slot, long direction)
 {
     if (m_nLayerIndex < 0)
         return 0;
@@ -724,7 +721,7 @@ long API_BASE_CON::v72(long slot, long direction)
     return (long)layer->MoveCamera((int)slot, (int)direction);
 }
 
-long API_BASE_CON::v73(long index)
+long API_BASE_CON::GetCameraSlotByIndex(long index)
 {
     if (m_nLayerIndex < 0)
         return -1;
@@ -732,7 +729,7 @@ long API_BASE_CON::v73(long index)
     return (long)layer->GetCameraSlotByIndex((int)index);
 }
 
-long API_BASE_CON::v74(long slot)
+long API_BASE_CON::GetCameraIndexBySlot(long slot)
 {
     if (m_nLayerIndex < 0)
         return -1;
@@ -740,53 +737,54 @@ long API_BASE_CON::v74(long slot)
     return (long)layer->GetCameraIndexBySlot((int)slot);
 }
 
-dword API_BASE_CON::v75(dword slot)
+void *API_BASE_CON::GetCamera(dword slot)
 {
     if (m_nLayerIndex < 0)
         return 0;
     LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
-    return (dword)layer->GetCamera((int)slot);
+    return layer->GetCamera((int)slot);
 }
 
-long API_BASE_CON::v76(long value)
+long API_BASE_CON::SetCursorTexture(long value)
 {
     return g_server.SetCursorValue((dword)value);
 }
 
-void API_BASE_CON::v77(long mode, long pos)
+void API_BASE_CON::SetupCursor(long mode, void *pos)
 {
     g_server.SetupCursor((dword)mode, (POINT *)pos);
 }
 
-long API_BASE_CON::v78(dword *cursorPos)
+long API_BASE_CON::GetCursorState(void *cursorPos)
 {
     if (cursorPos)
     {
+        dword *pos = (dword *)cursorPos;
         if (g_server.m_cursorMode == 1)
         {
-            cursorPos[0] = (dword)g_server.m_cursorPos.x;
-            cursorPos[1] = (dword)g_server.m_cursorPos.y;
+            pos[0] = (dword)g_server.m_cursorPos.x;
+            pos[1] = (dword)g_server.m_cursorPos.y;
         }
         else
         {
-            cursorPos[0] = (dword)g_server.m_cursorCenter.x;
-            cursorPos[1] = (dword)g_server.m_cursorCenter.y;
+            pos[0] = (dword)g_server.m_cursorCenter.x;
+            pos[1] = (dword)g_server.m_cursorCenter.y;
         }
     }
     return (long)g_server.m_cursorMode;
 }
 
-long API_BASE_CON::v79()
+long API_BASE_CON::GetCursorTexture()
 {
     return g_server.GetCursorValue();
 }
 
-void *API_BASE_CON::v80()
+void *API_BASE_CON::GetCursorPosPtr()
 {
     return g_server.GetCursorPosPtr();
 }
 
-long API_BASE_CON::v81(long childId, long parentId)
+long API_BASE_CON::LinkEntity(long childId, long parentId)
 {
     if (m_nLayerIndex < 0)
         return 0;
@@ -794,7 +792,7 @@ long API_BASE_CON::v81(long childId, long parentId)
     return (long)ViewAs<ENGINE_LAYER>(layer)->Link(childId, parentId);
 }
 
-long API_BASE_CON::v82(long childId)
+long API_BASE_CON::UnlinkEntity(long childId)
 {
     if (m_nLayerIndex < 0)
         return 0;
@@ -802,7 +800,7 @@ long API_BASE_CON::v82(long childId)
     return (long)ViewAs<ENGINE_LAYER>(layer)->Unlink(childId);
 }
 
-long API_BASE_CON::v83(long rootId)
+long API_BASE_CON::ExecuteChain(long rootId)
 {
     if (m_nLayerIndex < 0)
         return 0;
@@ -810,7 +808,7 @@ long API_BASE_CON::v83(long rootId)
     return (long)ViewAs<ENGINE_LAYER>(layer)->ExecuteChain(rootId);
 }
 
-long API_BASE_CON::v84(long rootId, long field, long value, long mode)
+long API_BASE_CON::SetChainField(long rootId, long field, long value, long mode)
 {
     if (m_nLayerIndex < 0)
         return 0;
@@ -818,18 +816,18 @@ long API_BASE_CON::v84(long rootId, long field, long value, long mode)
     return (long)ViewAs<ENGINE_LAYER>(layer)->SetChainField(rootId, (int)field, (dword)value, (int)mode);
 }
 
-void *API_BASE_CON::v85(dword rootId, dword *outCount)
+void *API_BASE_CON::BuildChainList(dword rootId, void *outCount)
 {
     if (m_nLayerIndex < 0)
         return 0;
     LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
     ViewAs<ENGINE_LAYER>(layer)->BuildChainList(rootId);
     if (outCount)
-        *outCount = layer->m_chainCount;
+        *(dword *)outCount = layer->m_chainCount;
     return &layer->m_chain[0];
 }
 
-long API_BASE_CON::v86(long childId)
+long API_BASE_CON::FindRoot(long childId)
 {
     if (m_nLayerIndex < 0)
         return -1;
@@ -837,42 +835,42 @@ long API_BASE_CON::v86(long childId)
     return (long)ViewAs<ENGINE_LAYER>(layer)->FindRoot(childId);
 }
 
-long API_BASE_CON::v87(char *faceName, long height, long style)
+long API_BASE_CON::LoadFontPage(const char *faceName, long height, long style)
 {
     return (long)ViewAs<FontTextureCache>(&g_dataTable)->LoadPage(faceName, (int)height, (int)style);
 }
 
-long API_BASE_CON::v88(long index)
+long API_BASE_CON::SetCurrentFontPage(long index)
 {
     return (long)ViewAs<FontTextureCache>(&g_dataTable)->SetCurrentPage((int)index);
 }
 
-void API_BASE_CON::v89(long index)
+void API_BASE_CON::ReleaseFontPage(long index)
 {
     ViewAs<FontTextureCache>(&g_dataTable)->ReleasePage((int)index);
 }
 
-void API_BASE_CON::v90(long red, long green, long blue)
+void API_BASE_CON::SetFontColor(long red, long green, long blue)
 {
     ViewAs<FontTextureCache>(&g_dataTable)->ApplyColor((byte)red, (byte)green, (byte)blue);
 }
 
-void API_BASE_CON::v91(long value)
+void API_BASE_CON::SetCurrentPageAux(long value)
 {
     ViewAs<FontTextureCache>(&g_dataTable)->SetCurrentPageAux((dword)value);
 }
 
-dword API_BASE_CON::v92()
+dword API_BASE_CON::GetFontHeight()
 {
     return ViewAs<FontTextureCache>(&g_dataTable)->GetCurrentPageFontHeight();
 }
 
-long API_BASE_CON::v93(long text)
+long API_BASE_CON::MeasureCurrentText(char *text)
 {
     return (long)ViewAs<FontTextureCache>(&g_dataTable)->MeasureCurrentText((byte *)text);
 }
 
-long API_BASE_CON::v94(long x, long y, long text)
+long API_BASE_CON::DrawCurrentPageText(long x, long y, char *text)
 {
     return (long)ViewAs<FontTextureCache>(&g_dataTable)->DrawCurrentPage((int)x, (int)y, (byte *)text);
 }

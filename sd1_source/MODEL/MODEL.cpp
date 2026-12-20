@@ -60,7 +60,7 @@ dword MODEL::Init(void *api)
     if (!api)
         return 0;
 
-    if (!(m_service = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 2)))
+    if (!(m_service = (SERVICE *)((VAPI *)m_api)->GetService(((VAPI *)m_api)->GetLayerId(), 2)))
         return 0;
 
     m_flags |= 0x18;
@@ -83,12 +83,12 @@ dword MODEL::ProcessMessage(LPBYTE pData)
 
             if (m_handle >= 0)
             {
-                ((VAPI *)m_api)->v08(m_handle);
+                ((VAPI *)m_api)->ReleaseGeometryRecord(m_handle);
                 m_handle = -1;
                 m_flags &= ~2;
             }
 
-            if ((m_handle = ((VAPI *)m_api)->v06(1, cursor.words)) >= 0)
+            if ((m_handle = ((VAPI *)m_api)->LoadResourceByName(1, (const char *)cursor.words)) >= 0)
             {
                 m_flags |= 2;
                 m_radius = m_service->GetBounds(reinterpret_cast<const float &>(m_handle),
@@ -116,7 +116,7 @@ dword MODEL::ProcessMessage(LPBYTE pData)
             if (m_targetId < 0)
                 return 0;
 
-            Entity *targetEntity = (Entity *)((VAPI *)m_api)->v40(m_targetId);
+            Entity *targetEntity = (Entity *)((VAPI *)m_api)->GetEntity(m_targetId);
             if (!targetEntity)
                 return 0;
 

@@ -30,7 +30,7 @@ dword FANTOMS::Execute(dword delta)
 
 void FANTOMS::LoadShipNames()
 {
-    FANTOMS_WORLD *world = (FANTOMS_WORLD *)m_api->v31();
+    FANTOMS_WORLD *world = (FANTOMS_WORLD *)m_api->GetGameConfig();
     char filePath[256];
     int nationIndex = 0;
     while (nationIndex < FANTOMS_NATION_LIMIT)
@@ -355,8 +355,8 @@ dword FANTOMS::ProcessMessage(LPBYTE pData)
                             if (m_ships[m_shipIndex]->m_traits.traits[6] < 1)
                                 m_ships[m_shipIndex]->m_traits.traits[6] = 1;
                             m_ships[m_shipIndex]->unk_0AC = 3;
-                            (VAPI_EVENT_OF(m_api))(m_api, 2001, m_api->v42("sea_sector", 0), m_id, "l",
-                                                   m_ships[m_shipIndex]);
+                            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 2001, m_api->FindEntityByName("sea_sector", 0), m_id,
+                                                          "l", m_ships[m_shipIndex]);
                         }
                     }
                 }

@@ -692,7 +692,7 @@ void CSStuff::FireCurrentOfficer()
             STATUS_PLAYER *officer = g_player->m_slots[slot];
             char buffer[256];
             sprintf(buffer, g_strFormatStr_9, PlayerView(officer)->m_fireMessage);
-            VAPI_EVENT_OF(g_dispatch)(g_dispatch, 0x323, 5, 0, g_strCharS, (dword)strlen(buffer) + 1, buffer);
+            VAPI_SEND_MESSAGE_OF(g_dispatch)(g_dispatch, 0x323, 5, 0, g_strCharS, (dword)strlen(buffer) + 1, buffer);
             g_player->FireSlot(officer);
             ProcessOfficersOrder();
             m_rebuild = 1;

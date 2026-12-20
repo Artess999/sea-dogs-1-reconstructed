@@ -52,7 +52,7 @@ void CMainMap::Init()
 
         sprintf(prefix, g_texturePrefixFormat, ReturnedString, g_gameInfo->name);
         m_mapOpenImage = MapLoadImage(g_mapOpenTextureFile, prefix);
-        m_cursorMode = (int)g_api->v78(0);
+        m_cursorMode = (int)g_api->GetCursorState(0);
 
         int rectVals[4];
         g_path->GetRectKey(g_mainMapSectionMapRect, g_mapRectKey, rectVals, g_uiScaleX, g_uiScaleY);

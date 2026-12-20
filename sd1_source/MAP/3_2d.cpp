@@ -14,9 +14,9 @@ MAP_2D::MAP_2D(VAPI *api, void *cookie)
 {
     g_uiApi = api;
     m_api = api;
-    g_uiApi2d = (API2D *)api->v59(api->v50(), 1);
-    g_sound = (SOUND_API *)api->v59(api->v50(), 3);
-    g_uiDispatch = (VAPI_DISPATCH_OBJECT *)api->v60(0xFFFFFFFF);
+    g_uiApi2d = (API2D *)api->GetService(api->GetLayerId(), 1);
+    g_sound = (SOUND_API *)api->GetService(api->GetLayerId(), 3);
+    g_uiDispatch = (VAPI_DISPATCH_OBJECT *)api->GetCoreInterface(0xFFFFFFFF);
     m_active = -1;
     m_widgetCount = 0;
     m_mouseDown = 0;

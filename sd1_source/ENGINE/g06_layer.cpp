@@ -104,10 +104,10 @@ long LAYER::Reset()
         if (m_entities[i])
         {
             dword id = m_entities[i]->m.m_serviceId;
-            m_api1.v09(m_entities[i]);
+            m_api1.ReleaseLoadedResource(m_entities[i]);
             delete m_entities[i];
             m_entities[i] = 0;
-            m_api1.v04(id);
+            m_api1.ReleaseResource(id);
         }
     }
     m_entityCount = 0;
@@ -116,7 +116,7 @@ long LAYER::Reset()
     {
         delete m_exclusiveEntity;
         m_exclusiveEntity = 0;
-        m_api1.v03((void *)m_moduleName, (void *)m_moduleName);
+        m_api1.UnloadByName(m_moduleName, m_moduleName);
     }
 
     for (i = 0; i < 0x200; ++i)
@@ -236,7 +236,7 @@ void __cdecl Engine_Trace(void *, const char *, ...)
 // ---------------------------------------------------------------------------
 int __cdecl ApiBaseConSendMessage(API_BASE_CON *target, long message, long destination, long source, const char *format)
 {
-    return target->v46(message, destination, source, (char *)format);
+    return target->Send_Message(message, destination, source, (char *)format);
 }
 
 // ---------------------------------------------------------------------------

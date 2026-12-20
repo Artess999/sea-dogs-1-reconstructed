@@ -18,9 +18,9 @@ dword QUEST_EDITOR::Init(void *api)
         return 0;
 
     m_flags = 1;
-    m_api->v30(2);
+    m_api->SetFrameFlags(2);
 
-    m_eventApi = (void *)m_api->v60(-1);
+    m_eventApi = (void *)m_api->GetCoreInterface(-1);
     if (!m_eventApi)
         return 0;
 
@@ -34,12 +34,12 @@ dword QUEST_EDITOR::Init(void *api)
     m_wizardEdit = -1;
     m_recordList = -1;
 
-    g_widget = (WIDGET_OBJECT *)m_api->v13(0);
+    g_widget = (WIDGET_OBJECT *)m_api->GetFont(0);
     if (!g_widget)
         return 0;
 
     m_fontHeight = g_widget->fontHeight;
-    m_api->v29(screenSize);
+    m_api->GetScreenSize(screenSize);
     m_lineHeight = ((float)m_fontHeight * 2.0f) / screenSize[1];
     strcpy(m_name, g_defaultQuestName);
     BuildMenu();
@@ -96,7 +96,7 @@ dword QUEST_EDITOR::Realize(dword, dword)
 dword QUEST_EDITOR::ProcessMessage(dword msg, dword wparam, dword)
 {
     if (msg == 0x100 && wparam == 0x1B)
-        (VAPI_EVENT_OF(m_eventApi))(m_eventApi, 0x391, 3, m_id, 0);
+        (VAPI_SEND_MESSAGE_OF(m_eventApi))(m_eventApi, 0x391, 3, m_id, 0);
     return 0;
 }
 
@@ -115,8 +115,8 @@ dword QUEST_EDITOR::ProcessMessage(LPBYTE pData)
             dword selectedIndex = *cursor.words;
             cursor.words += 2;
 
-            (VAPI_EVENT_OF(m_eventApi))(m_eventApi, 0x20, 2, m_id, 0);
-            (VAPI_EVENT_OF(m_api))(m_api, 0x20, 0, m_id, 0);
+            (VAPI_SEND_MESSAGE_OF(m_eventApi))(m_eventApi, 0x20, 2, m_id, 0);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x20, 0, m_id, 0);
 
             if (head.command == (dword)m_contentList)
             {
@@ -241,9 +241,10 @@ dword QUEST_EDITOR::ProcessMessage(LPBYTE pData)
                             case 7:
                                 m_rightMode = 5;
                                 if (m_rightList > 0)
-                                    VAPI_CMD_OF(m_api)(m_api, 12, 0, m_rightList, 0);
-                                m_rightList = m_api->v35(g_addressMakerType, 0x200, 0);
-                                (VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_rightList, m_id, g_addressMakerEventFormat, m_id);
+                                    VAPI_SEND_COMMAND_OF(m_api)(m_api, 12, 0, m_rightList, 0);
+                                m_rightList = m_api->CreateEntityDefault(g_addressMakerType, 0x200, 0);
+                                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, m_rightList, m_id, g_addressMakerEventFormat,
+                                                              m_id);
                                 break;
                             case 13:
                                 m_rightMode = 2;
@@ -312,7 +313,7 @@ dword QUEST_EDITOR::ProcessMessage(LPBYTE pData)
                         BuildEdit();
                         return 0;
                     case 4:
-                        (VAPI_EVENT_OF(m_eventApi))(m_eventApi, 0x391, 3, m_id, 0);
+                        (VAPI_SEND_MESSAGE_OF(m_eventApi))(m_eventApi, 0x391, 3, m_id, 0);
                         return 0;
                     default:
                         break;
@@ -327,7 +328,7 @@ dword QUEST_EDITOR::ProcessMessage(LPBYTE pData)
             {
                 strcpy(g_record.name, cursor.edit->text);
                 BuildContent();
-                VAPI_CMD_OF(m_api)(m_api, 12, 0, m_rightList, 0);
+                VAPI_SEND_COMMAND_OF(m_api)(m_api, 12, 0, m_rightList, 0);
                 return 0;
             }
 
@@ -345,7 +346,7 @@ dword QUEST_EDITOR::ProcessMessage(LPBYTE pData)
                 BuildQuests();
                 BuildMenu();
                 m_questList = BuildList(m_questList, m_questListRect, g_questDirReload, g_questFilterReload);
-                VAPI_CMD_OF(m_api)(m_api, 12, 0, m_nameEdit, 0);
+                VAPI_SEND_COMMAND_OF(m_api)(m_api, 12, 0, m_nameEdit, 0);
             }
 
             if (head.command == (dword)m_rightList)

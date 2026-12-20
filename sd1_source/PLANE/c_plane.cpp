@@ -43,19 +43,19 @@ dword PLANE::Init(void *api)
     if (!api)
         return 0;
 
-    m_secondaryService = (SOUND_API *)m_api->v59(m_api->v50(), 3);
+    m_secondaryService = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
     if (!m_secondaryService)
         return 0;
 
-    m_renderService = (SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_renderService = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     if (!m_renderService)
         return 0;
 
     m_flags = 0x10;
     m_currentShip = 0;
-    m_api->v62(1, m_id, 0);
-    m_api->v64(1, m_id, 1, 15, 4);
-    m_api->v64(1, m_id, 2, 15, 4);
+    m_api->SetWatcher(1, m_id, 0);
+    m_api->SetEvent(1, m_id, 1, 15, 4);
+    m_api->SetEvent(1, m_id, 2, 15, 4);
 
     memset(m_records, 0, sizeof(m_records));
     for (i = 0; i < 48; ++i)
@@ -69,10 +69,10 @@ dword PLANE::Init(void *api)
     m_hostileTargetCursor = -1;
     m_targetCursor = -1;
     m_count = 0;
-    int gameObjCount = (int)m_api->v38();
+    int gameObjCount = (int)m_api->GetEntityCount();
     for (j = 0; j < gameObjCount; ++j)
     {
-        PLANE_GAME_OBJ *gameObj = (PLANE_GAME_OBJ *)m_api->v39(j);
+        PLANE_GAME_OBJ *gameObj = (PLANE_GAME_OBJ *)m_api->GetEntityByIndex(j);
         if (gameObj && (gameObj->m_flags & 4))
             AddShip((int)gameObj->m_id);
     }
@@ -218,8 +218,8 @@ int PLANE::EvaluateOrders()
                     {
                         if (targetId == m_records[j].m_id)
                         {
-                            PLANE_ENTITY *entityA = (PLANE_ENTITY *)m_api->v40(m_records[index].m_id);
-                            PLANE_ENTITY *entityB = (PLANE_ENTITY *)m_api->v40(targetId);
+                            PLANE_ENTITY *entityA = (PLANE_ENTITY *)m_api->GetEntity(m_records[index].m_id);
+                            PLANE_ENTITY *entityB = (PLANE_ENTITY *)m_api->GetEntity(targetId);
                             float distance;
                             if (entityA && entityB)
                             {
@@ -248,8 +248,8 @@ void PLANE::UpdateAmmoSelection(int index, float distance)
     int i;
     if (m_records[index].m_id != m_currentId)
     {
-        PLANE_ENTITY *shipEntity = (PLANE_ENTITY *)m_api->v40(m_records[index].m_id);
-        PLANE_ENTITY *targetEntity = (PLANE_ENTITY *)m_api->v40(m_records[index].m_orderArg);
+        PLANE_ENTITY *shipEntity = (PLANE_ENTITY *)m_api->GetEntity(m_records[index].m_id);
+        PLANE_ENTITY *targetEntity = (PLANE_ENTITY *)m_api->GetEntity(m_records[index].m_orderArg);
         PLANE_SHIP *ship;
         PLANE_SHIP *targetShip;
         if (shipEntity)
@@ -403,7 +403,7 @@ void PLANE::ChooseShipOrder(int index)
     }
     if (m_records[index].m_id == m_currentId)
         return;
-    PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->v40(m_records[index].m_id);
+    PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->GetEntity(m_records[index].m_id);
     if (IsOwnShip(m_records[index].m_id))
     {
         SetShipOrder(m_records[index].m_id, 2, (dword *)&m_currentId);
@@ -580,8 +580,8 @@ void PLANE::UpdateFleetOrders()
     }
     if (total > 0 && (float)sumOther / (float)total >= (float)countEnemy / (float)countOther)
     {
-        PLANE_ENTITY *currentEntity = (PLANE_ENTITY *)m_api->v40(m_currentId);
-        PLANE_ENTITY *targetEntity = (PLANE_ENTITY *)m_api->v40(m_records[bestIndex].m_id);
+        PLANE_ENTITY *currentEntity = (PLANE_ENTITY *)m_api->GetEntity(m_currentId);
+        PLANE_ENTITY *targetEntity = (PLANE_ENTITY *)m_api->GetEntity(m_records[bestIndex].m_id);
         if (targetEntity && currentEntity)
         {
             PLANE_ORDER_DATA orderData;
@@ -610,7 +610,7 @@ int PLANE::UpdateShipEffects()
     for (i = 0; i < m_count; ++i)
     {
         PLANE_RECORD &record = m_records[i];
-        PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->v40(record.m_id);
+        PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->GetEntity(record.m_id);
         if (!entity)
             continue;
         if (entity->m_flags & 2)
@@ -645,7 +645,7 @@ dword PLANE::Execute(dword delta)
         {
             if (!m_records[i].m_ship)
             {
-                PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->v40(m_records[i].m_id);
+                PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->GetEntity(m_records[i].m_id);
                 if (entity)
                     m_records[i].m_ship = entity->m_ship;
             }
@@ -717,11 +717,11 @@ void PLANE::SetShipOrder(int id, int cmd, dword *arg)
                             m_records[index].m_flags &= ~6;
                             if (m_records[index].m_id != m_currentId)
                             {
-                                m_api->v46(2007, m_records[index].m_id, m_id, "ll", cmd, orderArg);
+                                m_api->Send_Message(2007, m_records[index].m_id, m_id, "ll", cmd, orderArg);
                             }
                             if (orderArg != m_currentId)
                             {
-                                PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->v40(orderArg);
+                                PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->GetEntity(orderArg);
                                 PLANE_SHIP *targetShip = entity ? entity->m_ship : 0;
                                 if (targetShip && m_currentShip && targetShip->m_side != m_currentShip->m_side)
                                 {
@@ -765,7 +765,7 @@ void PLANE::SetShipOrder(int id, int cmd, dword *arg)
                         {
                             m_records[index].m_order = cmd;
                             m_records[index].m_orderArg = (int)*arg;
-                            m_api->v46(2007, m_records[index].m_id, m_id, "ll", cmd, *arg);
+                            m_api->Send_Message(2007, m_records[index].m_id, m_id, "ll", cmd, *arg);
                             return;
                         }
                         break;
@@ -774,7 +774,8 @@ void PLANE::SetShipOrder(int id, int cmd, dword *arg)
                         m_records[index].m_payload[0] = arg[1];
                         m_records[index].m_payload[1] = arg[2];
                         m_records[index].m_payload[2] = arg[3];
-                        m_api->v46(2007, m_records[index].m_id, m_id, "ls", cmd, 12, m_records[index].m_payload);
+                        m_api->Send_Message(2007, m_records[index].m_id, m_id, "ls", cmd, 12,
+                                            m_records[index].m_payload);
                         return;
                     default:
                         break;
@@ -793,7 +794,7 @@ float PLANE::GetFleetRatio()
     for (i = 0; i < m_count; ++i)
     {
         PLANE_RECORD &record = m_records[i];
-        PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->v40(record.m_id);
+        PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->GetEntity(record.m_id);
         if (!entity)
             continue;
         PLANE_SHIP *ship = entity->m_ship;
@@ -822,7 +823,7 @@ int PLANE::UpdateTactics()
         case 8:
             for (i = 0; i < m_count; ++i)
             {
-                PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->v40(m_records[i].m_id);
+                PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->GetEntity(m_records[i].m_id);
                 if (!entity)
                     continue;
                 PLANE_SHIP *ship = entity->m_ship;
@@ -838,7 +839,7 @@ int PLANE::UpdateTactics()
         case 4:
             for (i = 0; i < m_count; ++i)
             {
-                PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->v40(m_records[i].m_id);
+                PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->GetEntity(m_records[i].m_id);
                 if (!entity)
                     continue;
                 PLANE_SHIP *ship = entity->m_ship;
@@ -850,7 +851,7 @@ int PLANE::UpdateTactics()
                     {
                         if (m_records[j].m_id == m_records[i].m_id)
                             continue;
-                        PLANE_ENTITY *otherEntity = (PLANE_ENTITY *)m_api->v40(m_records[j].m_id);
+                        PLANE_ENTITY *otherEntity = (PLANE_ENTITY *)m_api->GetEntity(m_records[j].m_id);
                         if (!otherEntity)
                             continue;
                         PLANE_SHIP *otherShip = otherEntity->m_ship;
@@ -888,7 +889,7 @@ int PLANE::UpdateTactics()
         {
             if (m_records[i].m_id != m_currentId && !IsOwnShip(m_records[i].m_id))
             {
-                PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->v40(m_records[i].m_id);
+                PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->GetEntity(m_records[i].m_id);
                 if (!entity)
                     continue;
                 PLANE_SHIP *ship = entity->m_ship;
@@ -943,7 +944,7 @@ dword PLANE::ProcessMessage(LPBYTE pData)
         case 2026:
             m_currentId = (int)((MESSAGE_CURSOR *)pData)->payload.word.word0;
             {
-                PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->v40(((MESSAGE_CURSOR *)pData)->payload.word.word0);
+                PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->GetEntity(((MESSAGE_CURSOR *)pData)->payload.word.word0);
                 if (entity)
                 {
                     m_currentShip = entity->m_ship;
@@ -1001,7 +1002,7 @@ int PLANE::AddShip(int id)
     int i;
     if (id == (int)m_id)
         return 0;
-    PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->v40((dword)id);
+    PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->GetEntity((dword)id);
     if (!entity)
         return 0;
     if (m_count >= 0x30)
@@ -1027,7 +1028,7 @@ int PLANE::IsOwnShip(int id)
         return 0;
     if (!m_currentShip)
         return 0;
-    PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->v40((dword)id);
+    PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->GetEntity((dword)id);
     if (!entity)
         return 0;
     PLANE_SHIP *ship = entity->m_ship;
@@ -1062,13 +1063,13 @@ int PLANE::IsHostile(int idA, int idB)
         return 0;
     if (idB <= 0)
         return 0;
-    entityA = (PLANE_ENTITY *)m_api->v40((dword)idA);
+    entityA = (PLANE_ENTITY *)m_api->GetEntity((dword)idA);
     if (!entityA)
         return 0;
     shipA = entityA->m_ship;
     if (!shipA)
         return 0;
-    entityB = (PLANE_ENTITY *)m_api->v40((dword)idB);
+    entityB = (PLANE_ENTITY *)m_api->GetEntity((dword)idB);
     if (!entityB)
         return 0;
     shipB = entityB->m_ship;

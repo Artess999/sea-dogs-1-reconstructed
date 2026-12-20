@@ -28,7 +28,7 @@ public:
     dword m_flags;               // +0x00C set to 1 by Init
     char pad_010[0x74];          // +0x010 .. +0x083
     VAPI *m_api;                 // +0x084
-    void *m_eventApi;            // +0x088 api->v60(-1) event interface
+    void *m_eventApi;            // +0x088 api->GetCoreInterface(-1) event interface
     long m_hmenu;                // +0x08C ws_hmenu handle
     long m_list;                 // +0x090 ws_list handle
     long unk_94;                 // +0x094

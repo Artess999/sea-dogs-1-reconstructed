@@ -16,13 +16,13 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
 
 SEA_SECTOR::~SEA_SECTOR()
 {
-    m_api->v37(m_api->v42("alphablender", 0));
-    m_api->v37(m_api->v42("explosion_x", 0));
-    m_api->v37(m_api->v42("fountain", 0));
-    m_api->v37(m_api->v42("fish", 0));
-    m_api->v03("ballistic", 0);
-    m_api->v03("canclouds", 0);
-    m_api->v03("explosion", 0);
+    m_api->DeleteEntity(m_api->FindEntityByName("alphablender", 0));
+    m_api->DeleteEntity(m_api->FindEntityByName("explosion_x", 0));
+    m_api->DeleteEntity(m_api->FindEntityByName("fountain", 0));
+    m_api->DeleteEntity(m_api->FindEntityByName("fish", 0));
+    m_api->UnloadByName("ballistic", 0);
+    m_api->UnloadByName("canclouds", 0);
+    m_api->UnloadByName("explosion", 0);
 }
 
 dword SEA_SECTOR::Init(void *api)
@@ -32,35 +32,35 @@ dword SEA_SECTOR::Init(void *api)
     if (!api)
         return 0;
 
-    m_event = (void *)m_api->v60(-1);
+    m_event = (void *)m_api->GetCoreInterface(-1);
 
     if (!m_event)
         return 0;
 
-    m_renderService = (SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_renderService = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
 
     if (!m_renderService)
         return 0;
 
     m_renderService->SetGamma(0.05f);
 
-    m_secondaryService = (SOUND_API *)m_api->v59(m_api->v50(), 3);
+    m_secondaryService = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
 
     if (!m_secondaryService)
         return 0;
 
-    m_api->v62(1, m_id, 0);
+    m_api->SetWatcher(1, m_id, 0);
 
     long screenData[6];
     m_flags = 1;
-    m_api->v29(screenData);
+    m_api->GetScreenSize(screenData);
 
-    m_api->v35("alphablender", 0x2D, 0);
+    m_api->CreateEntityDefault("alphablender", 0x2D, 0);
 
-    if ((long)m_api->v42("explosion_x", 0) == -1)
-        m_api->v35("explosion_x", 0x2D, 0);
+    if ((long)m_api->FindEntityByName("explosion_x", 0) == -1)
+        m_api->CreateEntityDefault("explosion_x", 0x2D, 0);
 
-    m_cameraHandle = m_api->v35("camera_follow", 0x200, 0);
+    m_cameraHandle = m_api->CreateEntityDefault("camera_follow", 0x200, 0);
 
     screenData[3] = 0;
     screenData[4] = 0;
@@ -75,9 +75,9 @@ dword SEA_SECTOR::Init(void *api)
     view.scale = 1.2f;
     view.handle = m_cameraHandle;
     view.flag = 0xFFFFFFFF;
-    m_viewHandle = m_api->v68(&view);
+    m_viewHandle = m_api->AddCamera(&view);
 
-    if ((long)m_api->v35("sea", 0x20, 0) <= 0)
+    if ((long)m_api->CreateEntityDefault("sea", 0x20, 0) <= 0)
     {
         FILE *errorFile = fopen("errors.err", "a");
 
@@ -88,35 +88,35 @@ dword SEA_SECTOR::Init(void *api)
         }
     }
 
-    m_shelfHandle = m_api->v35("shelf", 2, 0);
-    m_api->v35("touch", 5, 0);
-    m_planeHandle = m_api->v35("plane", 5, 0);
+    m_shelfHandle = m_api->CreateEntityDefault("shelf", 2, 0);
+    m_api->CreateEntityDefault("touch", 5, 0);
+    m_planeHandle = m_api->CreateEntityDefault("plane", 5, 0);
 
-    m_api->v40(m_api->v35("coordinator", 0, 0));
+    m_api->GetEntity(m_api->CreateEntityDefault("coordinator", 0, 0));
 
-    m_api->v35("sky", 4, 0);
+    m_api->CreateEntityDefault("sky", 4, 0);
 
-    m_api->v40(m_api->v35("sun", 5, 0));
+    m_api->GetEntity(m_api->CreateEntityDefault("sun", 5, 0));
 
-    m_navigatorHandle = m_api->v35("navigator", 0x100, 0);
+    m_navigatorHandle = m_api->CreateEntityDefault("navigator", 0x100, 0);
 
-    SEA_SECTOR_LINK *navigator = (SEA_SECTOR_LINK *)m_api->v40(m_navigatorHandle);
+    SEA_SECTOR_LINK *navigator = (SEA_SECTOR_LINK *)m_api->GetEntity(m_navigatorHandle);
 
     if (navigator)
         navigator->m_shipData = m_shipData;
 
-    m_api->v35("squad_control", 0x1FE, 0);
-    m_api->v35("fountain", 0x32, 0);
-    m_api->v35("fish", 3, 0);
+    m_api->CreateEntityDefault("squad_control", 0x1FE, 0);
+    m_api->CreateEntityDefault("fountain", 0x32, 0);
+    m_api->CreateEntityDefault("fish", 3, 0);
 
-    m_api->v01("ballistic", 0);
-    m_api->v01("canclouds", 0);
-    m_api->v01("explosion", 0);
+    m_api->OpenResourceByName("ballistic", 0);
+    m_api->OpenResourceByName("canclouds", 0);
+    m_api->OpenResourceByName("explosion", 0);
 
     m_seaReleasePending = 1;
     m_timerActive = 1;
     m_timerElapsed = 0;
-    m_api->v54((dword)m_api->v50(), 1);
+    m_api->UnknownStub54((dword)m_api->GetLayerId(), 1);
 
     return 1;
 }
@@ -171,12 +171,12 @@ dword SEA_SECTOR::ProcessMessage(LPBYTE pData)
 
             if (reserved == 1)
             {
-                (VAPI_EVENT_OF(m_api))(m_api, 0x17, m_cameraHandle, m_id, "l", reserved);
-                (VAPI_EVENT_OF(m_api))(m_api, 0x17, m_navigatorHandle, m_id, "l", reserved);
+                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x17, m_cameraHandle, m_id, "l", reserved);
+                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x17, m_navigatorHandle, m_id, "l", reserved);
             }
 
             m_seaReleasePending = 1;
-            SEA_SECTOR_LINK *sunLink = (SEA_SECTOR_LINK *)m_api->v40(m_api->v42("sun", 0));
+            SEA_SECTOR_LINK *sunLink = (SEA_SECTOR_LINK *)m_api->GetEntity(m_api->FindEntityByName("sun", 0));
 
             if (sunLink)
                 sunLink->m_shipData = m_shipData;
@@ -188,9 +188,9 @@ dword SEA_SECTOR::ProcessMessage(LPBYTE pData)
             return (dword) "ship";
 
         case 0x204:
-            (VAPI_EVENT_OF(m_api))(m_api, 0x204, m_navigatorHandle, m_id, "s",
-                                   ((MESSAGE_CURSOR *)pData)->payload.word.word0,
-                                   &((MESSAGE_CURSOR *)pData)->payload.word.word1);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x204, m_navigatorHandle, m_id, "s",
+                                          ((MESSAGE_CURSOR *)pData)->payload.word.word0,
+                                          &((MESSAGE_CURSOR *)pData)->payload.word.word1);
             return 0;
 
         case 0x7D1:
@@ -204,8 +204,8 @@ dword SEA_SECTOR::ProcessMessage(LPBYTE pData)
             if (!strlen(shipData->name))
                 return (dword)-1;
 
-            dword shipHandle = m_api->v35("ship", 4, 0);
-            SEA_SECTOR_LINK *shipLink = (SEA_SECTOR_LINK *)m_api->v40(shipHandle);
+            dword shipHandle = m_api->CreateEntityDefault("ship", 4, 0);
+            SEA_SECTOR_LINK *shipLink = (SEA_SECTOR_LINK *)m_api->GetEntity(shipHandle);
 
             if (shipLink)
             {
@@ -217,9 +217,9 @@ dword SEA_SECTOR::ProcessMessage(LPBYTE pData)
 
                 if (shipData->unk_1C4 == 1)
                 {
-                    (VAPI_EVENT_OF(m_api))(m_api, 0x7EA, m_navigatorHandle, m_id, "l", shipHandle);
-                    (VAPI_EVENT_OF(m_api))(m_api, 0x7EA, m_cameraHandle, m_id, "ll", 0, shipHandle);
-                    (VAPI_EVENT_OF(m_api))(m_api, 0x7EA, m_planeHandle, m_id, "l", shipHandle);
+                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x7EA, m_navigatorHandle, m_id, "l", shipHandle);
+                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x7EA, m_cameraHandle, m_id, "ll", 0, shipHandle);
+                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x7EA, m_planeHandle, m_id, "l", shipHandle);
                 }
             }
 
@@ -230,8 +230,8 @@ dword SEA_SECTOR::ProcessMessage(LPBYTE pData)
         {
             dword eventData[3];
             memcpy(eventData, &((MESSAGE_CURSOR *)pData)->payload.word.word1, 12);
-            (VAPI_EVENT_OF(m_api))(m_api, 0x7D4, m_navigatorHandle, m_id, "s", 0x0C, eventData);
-            (VAPI_EVENT_OF(m_api))(m_api, 0x7D4, m_planeHandle, m_id, 0);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x7D4, m_navigatorHandle, m_id, "s", 0x0C, eventData);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x7D4, m_planeHandle, m_id, 0);
             return 0;
         }
 
@@ -239,22 +239,22 @@ dword SEA_SECTOR::ProcessMessage(LPBYTE pData)
         {
             byte eventBuffer[0x550];
             memcpy(eventBuffer, &((MESSAGE_CURSOR *)pData)->payload.word.word1, 0x550);
-            (VAPI_EVENT_OF(m_api))(m_api, 0x7D8, m_navigatorHandle, m_id, "s", 0x550, eventBuffer);
-            (VAPI_EVENT_OF(m_api))(m_api, 0x7D4, m_planeHandle, m_id, 0);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x7D8, m_navigatorHandle, m_id, "s", 0x550, eventBuffer);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x7D4, m_planeHandle, m_id, 0);
             return 0;
         }
 
         case 0x7D9:
-            (VAPI_EVENT_OF(m_api))(m_api, 0x7D9, m_navigatorHandle, m_id, "s",
-                                   ((MESSAGE_CURSOR *)pData)->payload.word.word0,
-                                   &((MESSAGE_CURSOR *)pData)->payload.word.word1);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x7D9, m_navigatorHandle, m_id, "s",
+                                          ((MESSAGE_CURSOR *)pData)->payload.word.word0,
+                                          &((MESSAGE_CURSOR *)pData)->payload.word.word1);
             return 0;
 
         case 0xBB8:
-            (VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_navigatorHandle, m_id, "s",
-                                   ((MESSAGE_CURSOR *)pData)->payload.word.word0,
-                                   &((MESSAGE_CURSOR *)pData)->payload.word.word1);
-            (VAPI_EVENT_OF(m_api))(m_api, 0x13, m_navigatorHandle, m_id, "l", m_viewHandle);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, m_navigatorHandle, m_id, "s",
+                                          ((MESSAGE_CURSOR *)pData)->payload.word.word0,
+                                          &((MESSAGE_CURSOR *)pData)->payload.word.word1);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x13, m_navigatorHandle, m_id, "l", m_viewHandle);
             return 0;
     }
 

@@ -19,7 +19,7 @@ dword SHADOW::Init(void *api)
     if (!api)
         return 0;
 
-    m_service = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)api)->v50(), 2);
+    m_service = (SERVICE *)((VAPI *)m_api)->GetService(((VAPI *)api)->GetLayerId(), 2);
     if (!m_service)
         return 0;
 
@@ -30,9 +30,9 @@ dword SHADOW::Init(void *api)
             return 0;
     }
 
-    long coordinatorId = ((VAPI *)m_api)->v42("coordinator", "coordinator");
+    long coordinatorId = ((VAPI *)m_api)->FindEntityByName("coordinator", "coordinator");
     if (coordinatorId >= 0)
-        m_node = (SHADOW_NODE *)((VAPI *)m_api)->v40(coordinatorId);
+        m_node = (SHADOW_NODE *)((VAPI *)m_api)->GetEntity(coordinatorId);
 
     m_flags = 1;
     m_offset = rand() * 1.831110552075188e-07f + 0.001f;
@@ -48,7 +48,7 @@ dword SHADOW::ProcessMessage(LPBYTE pData)
         VAPI *api = (VAPI *)m_api;
 
         m_target = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
-        if (!api->v40(m_target))
+        if (!api->GetEntity(m_target))
             m_target = -1;
     }
     return 0;
@@ -59,11 +59,11 @@ dword SHADOW::Realize(dword, dword viewContext)
 
     m_palette = ((SHADOW_PALETTE *)m_service->GetLayerData())->m_table;
 
-    SHADOW_NODE *node = (SHADOW_NODE *)((VAPI *)m_api)->v40(m_target);
+    SHADOW_NODE *node = (SHADOW_NODE *)((VAPI *)m_api)->GetEntity(m_target);
     if (!node)
         return 0;
 
-    SHADOW_VIEW *view = (SHADOW_VIEW *)((VAPI *)m_api)->v75(((VAPI *)m_api)->v73(viewContext));
+    SHADOW_VIEW *view = (SHADOW_VIEW *)((VAPI *)m_api)->GetCamera(((VAPI *)m_api)->GetCameraSlotByIndex(viewContext));
 
     float dz = view->z - node->z;
     float dx = view->x - node->x;

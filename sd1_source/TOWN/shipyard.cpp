@@ -1566,8 +1566,8 @@ void __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON *button, TWN_SHIPYARD *self)
                     if (g_dispatch && player->m_slots[0])
                     {
                         sprintf(buffer, g_strFormatStr_10, target->title);
-                        VAPI_EVENT_OF(g_dispatch)(g_dispatch, 803, 5, 0, g_strS, static_cast<int>(strlen(buffer)) + 1,
-                                                  buffer);
+                        VAPI_SEND_MESSAGE_OF(g_dispatch)(g_dispatch, 803, 5, 0, g_strS,
+                                                         static_cast<int>(strlen(buffer)) + 1, buffer);
                     }
                     else
                     {

@@ -66,7 +66,7 @@ dword FIRE2::Init(void *api)
     if (!api)
         return 0;
 
-    m_service = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 2);
+    m_service = (SERVICE *)((VAPI *)m_api)->GetService(((VAPI *)m_api)->GetLayerId(), 2);
     if (!m_service)
         return 0;
 
@@ -78,7 +78,7 @@ dword FIRE2::Init(void *api)
         variant = 1;
     wsprintf(textureName, "svecha%d.cff", variant);
 
-    m_handle = ((VAPI *)m_api)->v06(1, textureName);
+    m_handle = ((VAPI *)m_api)->LoadResourceByName(1, textureName);
     if (m_handle >= 0)
     {
         m_radius = m_service->GetBounds(reinterpret_cast<const float &>(m_handle), PointerBitsToFloat(m_boundsB),

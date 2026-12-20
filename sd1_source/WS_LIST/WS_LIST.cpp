@@ -42,7 +42,7 @@ dword WS_LIST::Init(void *api)
     if (!api)
         return 0;
 
-    m_service = (SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_service = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
 
     if (!m_service)
         return 0;
@@ -52,7 +52,7 @@ dword WS_LIST::Init(void *api)
     m_font = 0;
     m_count = 0;
 
-    m_widget = (WIDGET_OBJECT *)m_api->v13(0);
+    m_widget = (WIDGET_OBJECT *)m_api->GetFont(0);
 
     if (!m_widget)
         return 0;
@@ -65,17 +65,17 @@ dword WS_LIST::Init(void *api)
     m_dragScroll = 0;
 
     long size[2];
-    m_api->v29(size);
+    m_api->GetScreenSize(size);
     m_rowHeight = (float)(size[0] * 0.0027);
 
-    m_api->v62(1, m_id, 0);
+    m_api->SetWatcher(1, m_id, 0);
 
-    m_bg = m_api->v35(g_wsBackground, 0x40, 0);
+    m_bg = m_api->CreateEntityDefault(g_wsBackground, 0x40, 0);
 
     m_fontDim = 1;
     m_font = 0;
 
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38C, m_bg, m_id, g_ll, 0, 0);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38C, m_bg, m_id, g_ll, 0, 0);
 
     memset(m_faceNormal, 0, sizeof(m_faceNormal));
 
@@ -169,7 +169,7 @@ dword WS_LIST::Init(void *api)
 void WS_LIST::Draw()
 {
     RECT_F rect = m_rect;
-    m_api->v23(rect, 0);
+    m_api->SetFontClipRect(rect, 0);
 
     long end = m_first + m_visibleRows;
 
@@ -181,7 +181,7 @@ void WS_LIST::Draw()
 
     for (long i = m_first; i < end; ++i)
     {
-        m_api->v17(m_font, m_items[i]);
+        m_api->MeasureText(m_font, m_items[i]);
 
         rect = m_rowRects[i - m_first];
         rect.left = rect.left + 10.0f;
@@ -200,7 +200,7 @@ void WS_LIST::Draw()
             if (!state)
                 m_service->SetRenderState(0x17, old);
 
-            m_api->v21(m_font, &rect, m_items[i], 0);
+            m_api->DrawFontText(m_font, &rect, m_items[i], 0);
         }
         else if (i == m_hover)
         {
@@ -214,11 +214,11 @@ void WS_LIST::Draw()
             if (!state)
                 m_service->SetRenderState(0x17, old);
 
-            m_api->v21(m_font, &rect, m_items[i], 0);
+            m_api->DrawFontText(m_font, &rect, m_items[i], 0);
         }
         else
         {
-            m_api->v21(m_fontDim, &rect, m_items[i], 0);
+            m_api->DrawFontText(m_fontDim, &rect, m_items[i], 0);
         }
     }
 }
@@ -417,8 +417,8 @@ dword WS_LIST::ProcessMessage(dword msg, dword wparam, dword lparam)
                 if (m_inside && m_selected >= 0 && m_selected < m_count && m_owner)
                 {
                     char *text = m_items[m_selected];
-                    (VAPI_EVENT_OF(m_owner))(m_owner, 0x396, m_notifyId, m_id, g_lls396, m_selected, (dword)m_api,
-                                             strlen(text) + 1, text);
+                    (VAPI_SEND_MESSAGE_OF(m_owner))(m_owner, 0x396, m_notifyId, m_id, g_lls396, m_selected,
+                                                    (dword)m_api, strlen(text) + 1, text);
                 }
             }
             return 0;
@@ -436,7 +436,7 @@ dword WS_LIST::ProcessMessage(dword msg, dword wparam, dword lparam)
             else
                 m_inside = 0;
 
-            (VAPI_EVENT_OF(m_api))(m_api, 0x397, m_bg, m_id, g_l397, (dword)m_inside);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x397, m_bg, m_id, g_l397, (dword)m_inside);
 
             if ((float)x > m_upRect.left && (float)x < m_upRect.right && (float)y > m_upRect.top
                 && (float)y < m_upRect.bottom)
@@ -471,7 +471,7 @@ dword WS_LIST::ProcessMessage(dword msg, dword wparam, dword lparam)
             else
                 m_inside = 0;
 
-            (VAPI_EVENT_OF(m_api))(m_api, 0x397, m_bg, m_id, g_l397, (dword)m_inside);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x397, m_bg, m_id, g_l397, (dword)m_inside);
 
             m_scrollDnPressed = 0;
             m_scrollUpPressed = 0;
@@ -503,8 +503,8 @@ dword WS_LIST::ProcessMessage(dword msg, dword wparam, dword lparam)
             if (m_hover >= 0 && m_owner)
             {
                 char *text = m_items[m_hover];
-                (VAPI_EVENT_OF(m_owner))(m_owner, 0x38D, m_notifyId, m_id, g_llsHover, m_hover, (dword)m_api,
-                                         strlen(text) + 1, text);
+                (VAPI_SEND_MESSAGE_OF(m_owner))(m_owner, 0x38D, m_notifyId, m_id, g_llsHover, m_hover, (dword)m_api,
+                                                strlen(text) + 1, text);
             }
 
             if (m_hover >= 0)
@@ -525,14 +525,14 @@ dword WS_LIST::ProcessMessage(dword msg, dword wparam, dword lparam)
             {
                 m_inside = 1;
                 if (m_owner)
-                    (VAPI_EVENT_OF(m_owner))(m_owner, 0x394, m_notifyId, m_id, g_l394, (dword)m_selected);
+                    (VAPI_SEND_MESSAGE_OF(m_owner))(m_owner, 0x394, m_notifyId, m_id, g_l394, (dword)m_selected);
             }
             else
             {
                 m_inside = 0;
             }
 
-            (VAPI_EVENT_OF(m_api))(m_api, 0x397, m_bg, m_id, g_l397, (dword)m_inside);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x397, m_bg, m_id, g_l397, (dword)m_inside);
             goto done;
         }
 
@@ -611,7 +611,7 @@ dword WS_LIST::ProcessMessage(LPBYTE pData)
         {
             dword value = *cursor.words;
             m_enabled = value;
-            (VAPI_EVENT_OF(m_api))(m_api, 0x398, m_bg, m_id, g_l398, value);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x398, m_bg, m_id, g_l398, value);
             return 0;
         }
 
@@ -624,7 +624,7 @@ dword WS_LIST::ProcessMessage(LPBYTE pData)
         {
             dword value = *cursor.words;
             m_flags = value;
-            (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_bg, m_id, g_l385, value);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_bg, m_id, g_l385, value);
             return 0;
         }
 
@@ -635,8 +635,8 @@ dword WS_LIST::ProcessMessage(LPBYTE pData)
             if (m_hover >= 0 && m_owner)
             {
                 char *text = m_items[m_selected];
-                (VAPI_EVENT_OF(m_owner))(m_owner, 0x38D, m_notifyId, m_id, g_lls38D, m_selected, (dword)m_api,
-                                         strlen(text) + 1, text);
+                (VAPI_SEND_MESSAGE_OF(m_owner))(m_owner, 0x38D, m_notifyId, m_id, g_lls38D, m_selected, (dword)m_api,
+                                                strlen(text) + 1, text);
             }
             return 0;
         }
@@ -651,10 +651,10 @@ dword WS_LIST::ProcessMessage(LPBYTE pData)
         {
             ++cursor.words;
             m_normRect = *cursor.rect;
-            (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_bg, m_id, g_s387, 0x10, &m_normRect);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, m_bg, m_id, g_s387, 0x10, &m_normRect);
 
             long size[2];
-            m_api->v29(size);
+            m_api->GetScreenSize(size);
 
             m_rect = m_normRect;
             m_rect.left = m_rect.left * (float)size[0];
@@ -709,7 +709,7 @@ dword WS_LIST::ProcessMessage(LPBYTE pData)
             memset(text, 0, sizeof(text));
             memcpy(text, cursor.text, len);
 
-            (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_bg, m_id, g_s388, strlen(text) + 1, text);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x388, m_bg, m_id, g_s388, strlen(text) + 1, text);
             return 0;
         }
 

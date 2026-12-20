@@ -557,16 +557,16 @@ SHIP::~SHIP()
     m_entries = 0;
 
     if (m_watertrailHandle != -1)
-        m_api->v37((dword)m_watertrailHandle);
+        m_api->DeleteEntity((dword)m_watertrailHandle);
 
     if (m_alphablenderHandle >= 0)
-        m_api->v46(0x10004, (dword)m_alphablenderHandle, m_id, g_alphablenderFormat, m_alphablenderData);
+        m_api->Send_Message(0x10004, (dword)m_alphablenderHandle, m_id, g_alphablenderFormat, m_alphablenderData);
 
     if (m_damageHandle != -1)
-        m_api->v37((dword)m_damageHandle);
+        m_api->DeleteEntity((dword)m_damageHandle);
 
     if (m_smokeHandle != -1)
-        m_api->v37((dword)m_smokeHandle);
+        m_api->DeleteEntity((dword)m_smokeHandle);
 
     if (unk_47C0 >= 0)
         m_service3->s03((dword)unk_47C0, 0);

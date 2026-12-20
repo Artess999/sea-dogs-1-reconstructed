@@ -209,21 +209,21 @@ byte CBoarding::LoadDecoration(PLAYER *real, PLAYER *rival, BRD_PREDEF_MANS_POSI
         if (!nationName)
             nationName = g_strKayutaCff;
 
-        m_modelId = (int)m_api->v35(g_strModel, 0, 0);
+        m_modelId = (int)m_api->CreateEntityDefault(g_strModel, 0, 0);
         if (m_modelId < 0)
         {
             return 0;
         }
 
-        BRD_ENTITY *ent = (BRD_ENTITY *)m_api->v40(m_modelId);
+        BRD_ENTITY *ent = (BRD_ENTITY *)m_api->GetEntity(m_modelId);
         if (ent)
             ent->m_posY = ent->m_posY - 0.00100000005f;
 
-        int result =
-            (int)(VAPI_EVENT_OF(m_api))(m_api, 0x1A, m_modelId, m_id, g_strLs, 0, strlen(nationName) + 1, nationName);
+        int result = (int)(VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x1A, m_modelId, m_id, g_strLs, 0,
+                                                        strlen(nationName) + 1, nationName);
         if (result < 0)
         {
-            m_api->v37(m_modelId);
+            m_api->DeleteEntity(m_modelId);
             return 0;
         }
 
@@ -240,7 +240,7 @@ byte CBoarding::LoadDecoration(PLAYER *real, PLAYER *rival, BRD_PREDEF_MANS_POSI
         out->m_rightRot[1] = 0.0f;
         out->m_rightRot[2] = 0.0f;
 
-        m_api->v44(m_id, 1);
+        m_api->MoveEntityToEdge(m_id, 1);
 
         if (idf.Open(g_strResourceWorldsBrdMovesIdf))
         {
@@ -276,7 +276,7 @@ int CBoarding::LoadMan(PLAYER *player, char *outName)
 {
     try
     {
-        int modelId = (int)m_api->v35(g_strModelMan, 0, 0);
+        int modelId = (int)m_api->CreateEntityDefault(g_strModelMan, 0, 0);
         if (modelId < 0)
             return -1;
 
@@ -380,9 +380,11 @@ int CBoarding::LoadMan(PLAYER *player, char *outName)
             strcat(outName, ".cff");
         }
 
-        if ((int)(VAPI_EVENT_OF(m_api))(m_api, 0x1A, modelId, m_id, g_strLsModel, 0, strlen(outName) + 1, outName) < 0)
+        if ((int)(VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x1A, modelId, m_id, g_strLsModel, 0, strlen(outName) + 1,
+                                               outName)
+            < 0)
         {
-            m_api->v37(modelId);
+            m_api->DeleteEntity(modelId);
             return -1;
         }
         return modelId;

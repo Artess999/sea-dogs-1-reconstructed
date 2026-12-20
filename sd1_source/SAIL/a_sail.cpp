@@ -190,17 +190,17 @@ dword SAIL::Init(void *api)
     m_api = (VAPI *)api;
     if (!api)
         return 0;
-    m_service2 = (SAIL_SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_service2 = (SAIL_SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     if (!m_service2)
         return 0;
-    m_service3 = (SAIL_SERVICE *)m_api->v59(m_api->v50(), 3);
+    m_service3 = (SAIL_SERVICE *)m_api->GetService(m_api->GetLayerId(), 3);
     if (!m_service3)
         return 0;
-    dword coordinatorId = m_api->v42(g_coordinator, g_coordinatorInit);
+    dword coordinatorId = m_api->FindEntityByName(g_coordinator, g_coordinatorInit);
     if ((int)coordinatorId >= 0)
-        m_coordinator = (SAIL_COORDINATOR *)m_api->v40(coordinatorId);
-    VAPI_DISPATCH_OBJECT *dispatch = (VAPI_DISPATCH_OBJECT *)m_api->v60((dword)-1);
-    m_timeObj = (SAIL_TIME_OBJECT *)VAPI_EVENT_OF(dispatch)(dispatch, 0xBC5, 0, (dword)-1, 0);
+        m_coordinator = (SAIL_COORDINATOR *)m_api->GetEntity(coordinatorId);
+    VAPI_DISPATCH_OBJECT *dispatch = (VAPI_DISPATCH_OBJECT *)m_api->GetCoreInterface((dword)-1);
+    m_timeObj = (SAIL_TIME_OBJECT *)VAPI_SEND_MESSAGE_OF(dispatch)(dispatch, 0xBC5, 0, (dword)-1, 0);
     return 1;
 }
 
@@ -627,7 +627,7 @@ dword SAIL::ProcessMessage(LPBYTE pData)
 
 dword SAIL::Realize(dword delta, dword viewIndex)
 {
-    int viewportId = (int)m_api->v73(viewIndex);
+    int viewportId = (int)m_api->GetCameraSlotByIndex(viewIndex);
     if (m_cloth)
     {
         if (m_windTimer > 0x509)
@@ -641,7 +641,7 @@ dword SAIL::Realize(dword delta, dword viewIndex)
                 m_lodTimer = 0;
             if (m_lodTimer == 0)
             {
-                SAIL_TARGET *view = (SAIL_TARGET *)m_api->v75(0);
+                SAIL_TARGET *view = (SAIL_TARGET *)m_api->GetCamera(0);
                 float dx = view->x - m_matrix[12];
                 float dz = view->z - m_matrix[14];
                 float dist = (dx * dx + dz * dz) * view->viewportHeight / view->projectionScale;
@@ -831,11 +831,11 @@ dword SAIL::Execute(dword delta)
     int ownerHandle = m_ownerHandle;
     if (ownerHandle < 0)
     {
-        m_ownerHandle = (int)m_api->v86(m_id);
+        m_ownerHandle = (int)m_api->FindRoot(m_id);
     }
     else
     {
-        SAIL_TARGET *owner = (SAIL_TARGET *)m_api->v40(ownerHandle);
+        SAIL_TARGET *owner = (SAIL_TARGET *)m_api->GetEntity(ownerHandle);
         if (owner)
         {
             relativeWindAngle = m_coordinator->GetFloat(1) - owner->yaw;

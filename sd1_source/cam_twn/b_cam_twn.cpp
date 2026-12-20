@@ -50,7 +50,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
 
 dword CAM_TWN::Init(void *api)
 {
-    g_log = (void *)((VAPI *)api)->v12();
+    g_log = (void *)((VAPI *)api)->GetLog();
 
     try
     {
@@ -61,14 +61,14 @@ dword CAM_TWN::Init(void *api)
         m_flags = 0x15;
         unk_40 = 5;
 
-        m_service2 = (SERVICE *)m_api->v59(m_api->v50(), 2);
-        m_view = (CAM_TWN_VIEW *)m_api->v59(m_api->v50(), 3);
+        m_service2 = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
+        m_view = (CAM_TWN_VIEW *)m_api->GetService(m_api->GetLayerId(), 3);
 
-        VAPI *systemApi = (VAPI *)m_api->v60(-1);
+        VAPI *systemApi = (VAPI *)m_api->GetCoreInterface(-1);
         if (!systemApi)
             return 0;
 
-        g_controls = (CAM_TWN_CONTROLS *)systemApi->v46(0xBD4, 3, 0, 0);
+        g_controls = (CAM_TWN_CONTROLS *)systemApi->Send_Message(0xBD4, 3, 0, 0);
         if (!g_controls)
             return 0;
 
@@ -80,8 +80,8 @@ dword CAM_TWN::Init(void *api)
         m_freePosActive = 0;
         m_cursorX = 0xA0;
         m_cursorY = 0x64;
-        m_api->v77(2, 0);
-        m_api->v78(&m_cursorX);
+        m_api->SetupCursor(2, 0);
+        m_api->GetCursorState(&m_cursorX);
         unk_338 = 1;
         unk_2B8 = 0;
         unk_2CC = 0;
@@ -129,7 +129,7 @@ dword CAM_TWN::Init(void *api)
         unk_500 = 0;
         unk_504 = 0;
 
-        m_api->v62(1, m_id, 2);
+        m_api->SetWatcher(1, m_id, 2);
         return 1;
     }
     catch (char *errorText)
@@ -152,9 +152,9 @@ int CAM_TWN::CheckZombi()
         CAM_TWN_ENTITY *entity;
         int id;
 
-        for (id = (int)m_api->v42(g_zombi, 0);; id = (int)m_api->v43())
+        for (id = (int)m_api->FindEntityByName(g_zombi, 0);; id = (int)m_api->SelectNextEntity())
         {
-            entity = (CAM_TWN_ENTITY *)m_api->v40((dword)id);
+            entity = (CAM_TWN_ENTITY *)m_api->GetEntity((dword)id);
             if (id <= 0)
                 break;
 
@@ -164,9 +164,9 @@ int CAM_TWN::CheckZombi()
                 return 1;
         }
 
-        for (id = (int)m_api->v42(g_drunkard, 0);; id = (int)m_api->v43())
+        for (id = (int)m_api->FindEntityByName(g_drunkard, 0);; id = (int)m_api->SelectNextEntity())
         {
-            entity = (CAM_TWN_ENTITY *)m_api->v40((dword)id);
+            entity = (CAM_TWN_ENTITY *)m_api->GetEntity((dword)id);
             if (id <= 0)
                 break;
 
@@ -202,13 +202,13 @@ dword CAM_TWN::Execute(dword time)
 
         if (m_active)
         {
-            int manId = m_useFixedMan ? (int)m_fixedManId : (int)m_api->v42(g_manExec, 0);
+            int manId = m_useFixedMan ? (int)m_fixedManId : (int)m_api->FindEntityByName(g_manExec, 0);
             if (manId > 0)
             {
-                m_man = (CAM_TWN_ENTITY *)m_api->v40((dword)manId);
+                m_man = (CAM_TWN_ENTITY *)m_api->GetEntity((dword)manId);
                 if (!m_positionInitialized)
                 {
-                    CAM_TWN_ENTITY *man = (CAM_TWN_ENTITY *)m_api->v40((dword)manId);
+                    CAM_TWN_ENTITY *man = (CAM_TWN_ENTITY *)m_api->GetEntity((dword)manId);
                     m_man = man;
                     m_value[0] = (float)(sin(man->angle + 3.141592653589793) * 0.1f + man->x);
                     m_value[2] = (float)(cos(man->angle + 3.141592653589793) * 0.1f + man->z);
@@ -387,7 +387,7 @@ dword CAM_TWN::ProcessMessage(dword Msg, dword wParam, dword lParam)
     try
     {
         float timeScale;
-        m_api->v33(-1.0f, &timeScale);
+        m_api->GetSetTimeScale(-1.0f, &timeScale);
         if (timeScale != 0.0)
         {
             switch (Msg)
@@ -397,14 +397,14 @@ dword CAM_TWN::ProcessMessage(dword Msg, dword wParam, dword lParam)
                     {
                         m_freeCursor = (m_freeCursor == 0);
                         if (m_freeCursor)
-                            m_api->v77(1, 0);
+                            m_api->SetupCursor(1, 0);
                         else
-                            m_api->v77(2, 0);
+                            m_api->SetupCursor(2, 0);
                     }
                     else if (wParam == 0x116)
                     {
                         m_freeCursor = 0;
-                        m_api->v77(2, 0);
+                        m_api->SetupCursor(2, 0);
                     }
                     break;
 
@@ -415,11 +415,11 @@ dword CAM_TWN::ProcessMessage(dword Msg, dword wParam, dword lParam)
                         unk_408 = 1;
                         if (m_cameraLocked)
                         {
-                            m_api->v46(0x77F, m_api->v42(g_manOn, 0), 0, g_lOn, 1);
+                            m_api->Send_Message(0x77F, m_api->FindEntityByName(g_manOn, 0), 0, g_lOn, 1);
                         }
                         else
                         {
-                            m_api->v46(0x77F, m_api->v42(g_manOff, 0), 0, g_lOff, 0);
+                            m_api->Send_Message(0x77F, m_api->FindEntityByName(g_manOff, 0), 0, g_lOff, 0);
                         }
                     }
                     else if (wParam == 0x53)
@@ -433,7 +433,7 @@ dword CAM_TWN::ProcessMessage(dword Msg, dword wParam, dword lParam)
                     dword mouseX = lParam & 0xFFFF;
                     dword mouseY = lParam >> 16;
                     dword cursorPos[2];
-                    m_api->v78(cursorPos);
+                    m_api->GetCursorState(cursorPos);
                     m_lastCursorX = cursorPos[0];
                     m_lastCursorY = cursorPos[1];
                     long deltaX = (long)mouseX - (long)cursorPos[0];
@@ -469,8 +469,8 @@ float CAM_TWN::chaek_free_pos(int entityId1, int entityId2)
 
         float probeAngles[6] = {-1.5707964f, 1.5707964f, -0.7853982f, 0.7853982f, -2.3561945f, 2.3561945f};
 
-        CAM_TWN_ENTITY *entity1 = (CAM_TWN_ENTITY *)m_api->v40((dword)entityId1);
-        CAM_TWN_ENTITY *entity2 = (CAM_TWN_ENTITY *)m_api->v40((dword)entityId2);
+        CAM_TWN_ENTITY *entity1 = (CAM_TWN_ENTITY *)m_api->GetEntity((dword)entityId1);
+        CAM_TWN_ENTITY *entity2 = (CAM_TWN_ENTITY *)m_api->GetEntity((dword)entityId2);
 
         CVECTOR direction(entity2->x - entity1->x, 0.0f, entity2->z - entity1->z);
         direction = !direction;
@@ -563,7 +563,7 @@ dword CAM_TWN::ProcessMessage(BYTE *pData)
 
             case 23:
                 unk_338 = 1;
-                m_api->v77(2, 0);
+                m_api->SetupCursor(2, 0);
                 break;
 
             case 2026:
@@ -576,7 +576,7 @@ dword CAM_TWN::ProcessMessage(BYTE *pData)
             case 2434:
                 m_entityId = param[0].d;
                 ++param;
-                m_entity = (CAM_TWN_ENTITY *)m_api->v40(m_entityId);
+                m_entity = (CAM_TWN_ENTITY *)m_api->GetEntity(m_entityId);
                 unk_344 = m_entityId;
                 m_active = 1;
                 break;
@@ -602,9 +602,9 @@ dword CAM_TWN::ProcessMessage(BYTE *pData)
             {
                 dword targetId = param[0].d;
                 ++param;
-                m_api->v40(targetId);
-                dword manEntityId = m_api->v42(g_manProcA, 0);
-                m_api->v40(manEntityId);
+                m_api->GetEntity(targetId);
+                dword manEntityId = m_api->FindEntityByName(g_manProcA, 0);
+                m_api->GetEntity(manEntityId);
                 m_freePosActive = 1;
                 unk_3E8 = chaek_free_pos((int)targetId, (int)manEntityId);
                 break;
@@ -615,7 +615,7 @@ dword CAM_TWN::ProcessMessage(BYTE *pData)
                 if (m_cameraLocked)
                 {
                     m_cameraLocked = 0;
-                    m_api->v46(0x77F, m_api->v42(g_manProcB, 0), 0, 0, 0);
+                    m_api->Send_Message(0x77F, m_api->FindEntityByName(g_manProcB, 0), 0, 0, 0);
                 }
                 break;
         }

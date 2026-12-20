@@ -28,10 +28,10 @@ void MAN::Update(int delta)
     unk_22E5C[6] = 0;
     unk_22E5C[7] = 0;
 
-    int zombieId = (int)m_api->v42("zombi", 0);
+    int zombieId = (int)m_api->FindEntityByName("zombi", 0);
     while (zombieId >= 0)
     {
-        MAN_ENTITY_OBJ *zombie = (MAN_ENTITY_OBJ *)m_api->v40((dword)zombieId);
+        MAN_ENTITY_OBJ *zombie = (MAN_ENTITY_OBJ *)m_api->GetEntity((dword)zombieId);
         float dx = m_value[0] - zombie->x;
         float dz = m_value[2] - zombie->z;
         float dist = (float)sqrt(dz * dz + dx * dx);
@@ -68,7 +68,7 @@ void MAN::Update(int delta)
                     if (!unk_22D84)
                         unk_22D84 = rand() % 10 + 3;
                     if (m_forwardKeyDown)
-                        m_api->v46(0x2398, (dword)zombieId, 0, 0);
+                        m_api->Send_Message(0x2398, (dword)zombieId, 0, 0);
                 }
                 else
                 {
@@ -85,7 +85,7 @@ void MAN::Update(int delta)
                 }
             }
         }
-        zombieId = (int)m_api->v43();
+        zombieId = (int)m_api->SelectNextEntity();
     }
 
     MAN_ENTITY_OBJ *model = m_model;
@@ -569,11 +569,12 @@ dword MAN::Execute(dword delta)
                     if ((int)m_remainingActions > 0)
                         --m_remainingActions;
                     if ((int)unk_22C5C > 0)
-                        m_api->v46(0x2382, unk_22C5C, 0, "l", ringAction);
+                        m_api->Send_Message(0x2382, unk_22C5C, 0, "l", ringAction);
                 }
 
                 if (m_moveSpeed * 100.0f > 2.0f)
-                    m_api->v46(0x153B, m_api->v42("cam_city", 0), 0, "ff", m_value[0], m_value[2]);
+                    m_api->Send_Message(0x153B, m_api->FindEntityByName("cam_city", 0), 0, "ff", m_value[0],
+                                        m_value[2]);
 
                 dword action = m_actionId;
                 if (action < 0xF1 || action > 0x203)
@@ -629,7 +630,7 @@ dword MAN::Execute(dword delta)
                     m_model->angle += m_rotationStep;
 
                 if (m_actionId == m_actions[35].end_action - 2)
-                    m_api->v46(0x23FB, m_api->v42("land_sector", 0), 0, "l", 0);
+                    m_api->Send_Message(0x23FB, m_api->FindEntityByName("land_sector", 0), 0, "l", 0);
 
                 if (m_actions[m_actionRing[(int)m_actionRingIndex]].start_action
                     == m_actions[m_actionRing[(int)m_actionRingIndex]].end_action)
@@ -651,7 +652,7 @@ dword MAN::Execute(dword delta)
                         if (currentActionId == 334)
                         {
                             m_meshService->v23(m_animationHandle, 334.0f);
-                            m_api->v46(0x1539, unk_22C5C, 0, "lb", unk_22C88, (int)unk_22C9D);
+                            m_api->Send_Message(0x1539, unk_22C5C, 0, "lb", unk_22C88, (int)unk_22C9D);
                         }
                         else
                         {

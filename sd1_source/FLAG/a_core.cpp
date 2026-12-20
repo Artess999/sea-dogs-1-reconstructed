@@ -67,14 +67,14 @@ dword FLAG::Init(void *api)
     if (!api)
         return 0;
 
-    m_service = (SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_service = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     if (!m_service)
         return 0;
 
     m_coordinator = 0;
-    long coordinatorLink = (long)m_api->v42("coordinator", "coordinator");
+    long coordinatorLink = (long)m_api->FindEntityByName("coordinator", "coordinator");
     if (coordinatorLink >= 0)
-        m_coordinator = (COORDINATOR_API *)m_api->v40((dword)coordinatorLink);
+        m_coordinator = (COORDINATOR_API *)m_api->GetEntity((dword)coordinatorLink);
 
     m_length = 0.05f;
     m_size[0] = 0.05f;
@@ -352,7 +352,7 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
     FLAG_MESH *mesh = m_mesh;
     FLAG_VERTEX *vertices = mesh->vertices;
 
-    FLAG_VIEW *view = (FLAG_VIEW *)m_api->v75(m_api->v73(viewIndex));
+    FLAG_VIEW *view = (FLAG_VIEW *)m_api->GetCamera(m_api->GetCameraSlotByIndex(viewIndex));
     if (!view)
         return 0;
 

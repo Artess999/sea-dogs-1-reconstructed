@@ -291,7 +291,7 @@ STATUS_FONT::STATUS_FONT(VAPI *api, API2D *api2d)
     rc.bottom = 5;
 
     m_api = api;
-    m_api2d = (API2D *)api->v59(api->v50(), 1);
+    m_api2d = (API2D *)api->GetService(api->GetLayerId(), 1);
     if (m_api && m_api2d)
     {
         m_path = new STATUS_PATH(g_strFontsIni, g_strResourceIniDir, g_emptyLanguage);
@@ -340,7 +340,7 @@ int STATUS_FONT::GetFont(char *faceName, int size)
     char pszFaceName[256];
     strcpy(pszFaceName, faceName);
 
-    GAME_INFO *info = (GAME_INFO *)m_api->v31();
+    GAME_INFO *info = (GAME_INFO *)m_api->GetGameConfig();
     if (info)
     {
         sscanf(m_path->GetString(info->m_language, faceName), g_strFormatFontConfig, &configScale, &cWeight, &charSet,

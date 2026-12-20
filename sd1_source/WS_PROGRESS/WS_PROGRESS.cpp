@@ -82,14 +82,14 @@ dword WS_PROGRESS::Init(void *api)
     if (!api)
         return 0;
 
-    m_service = (SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_service = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
 
     if (!m_service)
         return 0;
 
     m_visible = 1;
 
-    m_api->v29(&m_width);
+    m_api->GetScreenSize(&m_width);
 
     unk_1D8 = 1;
 
@@ -104,18 +104,18 @@ dword WS_PROGRESS::Init(void *api)
 
     m_texture = m_service->LoadTextureResource((dword) "toolbar\\white-zapolnenie.tf");
 
-    m_child = m_api->v35("ws_editstring", 0x40, 0);
+    m_child = m_api->CreateEntityDefault("ws_editstring", 0x40, 0);
     unk_8C = (dword)-1;
 
     m_flags = 0;
 
-    (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_child, (dword)-1, "l", 0x2002);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_child, (dword)-1, "l", 0x2002);
 
     m_color = 0xFF;
     m_direction = -1;
     m_value = 1.0f;
 
-    m_api->v62(1, m_id, 2);
+    m_api->SetWatcher(1, m_id, 2);
 
     return 1;
 }
@@ -167,15 +167,15 @@ void WS_PROGRESS::Draw()
 
     captionRect.right -= 4.0f;
 
-    m_api->v23(captionRect, 0);
+    m_api->SetFontClipRect(captionRect, 0);
 
     float availableWidth = captionRect.right - captionRect.left;
 
-    long textWidth = (long)m_api->v17(0, text);
+    long textWidth = (long)m_api->MeasureText(0, text);
 
     captionRect.left += (availableWidth - (float)textWidth) * 0.5f;
 
-    m_api->v21(0, &captionRect, text, 0);
+    m_api->DrawFontText(0, &captionRect, text, 0);
 
     m_service->SetRenderState(0x17, 7);
 }
@@ -214,7 +214,7 @@ void WS_PROGRESS::SetText()
 
     m_fillRect.bottom = m_rect.bottom / (float)m_height;
 
-    (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_child, m_id, "s", 0x10, &m_fillRect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, m_child, m_id, "s", 0x10, &m_fillRect);
 }
 
 dword WS_PROGRESS::ProcessMessage(LPBYTE pData)
@@ -231,7 +231,7 @@ dword WS_PROGRESS::ProcessMessage(LPBYTE pData)
     {
         case 0x385:
             m_flags = *cursor.words;
-            (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_child, m_id, "l", m_flags);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_child, m_id, "l", m_flags);
             SetText();
             break;
 
@@ -265,7 +265,7 @@ dword WS_PROGRESS::ProcessMessage(LPBYTE pData)
             break;
 
         case 0x389:
-            (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_child, m_id, "s", cursor.words[0], cursor.text + 4);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x388, m_child, m_id, "s", cursor.words[0], cursor.text + 4);
             break;
 
         case 0x388:
@@ -278,7 +278,7 @@ dword WS_PROGRESS::ProcessMessage(LPBYTE pData)
             memset(text, 0, 0x104);
             memcpy(text, cursor.text, textLength);
 
-            (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_child, m_id, "s", strlen(text) + 1, text);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x388, m_child, m_id, "s", strlen(text) + 1, text);
 
             m_flags |= 4;
             break;

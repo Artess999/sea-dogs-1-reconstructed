@@ -9,7 +9,7 @@ int SQUAD_CONTROL::AddShip(long engineId)
 {
     try
     {
-        SQC_ENTITY *shipEntity = (SQC_ENTITY *)m_api->v40(engineId);
+        SQC_ENTITY *shipEntity = (SQC_ENTITY *)m_api->GetEntity(engineId);
         int entryIndex = m_shipCount;
         if (entryIndex < 256)
         {
@@ -89,17 +89,17 @@ void SQUAD_CONTROL::AddAllShips()
 {
     try
     {
-        int entityId = (int)m_api->v42(g_strShip_3, 0);
+        int entityId = (int)m_api->FindEntityByName(g_strShip_3, 0);
         if (entityId >= 0)
         {
             do
             {
                 AddShip(entityId);
-                entityId = (int)m_api->v43();
+                entityId = (int)m_api->SelectNextEntity();
             } while (entityId > 0);
             m_currentShip = (dword)m_playerShip;
             m_shipInfo.SetSystem((SQC_SYSTEM *)m_playerShip);
-            entityId = (int)m_api->v42(g_strFort, 0);
+            entityId = (int)m_api->FindEntityByName(g_strFort, 0);
             if (entityId >= 0)
                 AddShip(entityId);
         }

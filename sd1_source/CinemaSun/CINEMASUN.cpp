@@ -51,7 +51,7 @@ dword CINEMASUN::Init(void *api)
     g_cinemaSun = this;
     m_active = 0;
     m_api = (VAPI *)api;
-    m_renderer = (SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_renderer = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     m_flags = 1;
     m_dayFlag = 1;
     m_sunAzimuth = 0.0f;
@@ -184,7 +184,8 @@ dword CINEMASUN::ProcessMessage(LPBYTE pData)
 
 void CINEMASUN::Apply()
 {
-    COORDINATOR_API *coordinator = (COORDINATOR_API *)m_api->v40(m_api->v42(g_coordinatorType, g_coordinatorClass));
+    COORDINATOR_API *coordinator =
+        (COORDINATOR_API *)m_api->GetEntity(m_api->FindEntityByName(g_coordinatorType, g_coordinatorClass));
     if (!coordinator)
         return;
 
@@ -230,20 +231,20 @@ void CINEMASUN::Apply()
     coordinator->SetInt(5, m_current.m_skySpecular);
     coordinator->SetInt(6, (int)m_current.m_skyBrightArea);
 
-    long skyId = (long)m_api->v42(g_sky, 0);
+    long skyId = (long)m_api->FindEntityByName(g_sky, 0);
     if (skyId != -1)
     {
-        (VAPI_EVENT_OF(m_api))(m_api, 0x0E, skyId & 0xFFFF, 0, g_skyFormat, m_current.m_skyTile, m_current.m_skySpeed,
-                               ((-1 - m_current.m_skyFogNear) << 24), m_current.m_skySpecular,
-                               ((-1 - m_current.m_skyFogFar) << 24), m_current.m_skyColor, sunDirection.x,
-                               sunDirection.y, sunDirection.z, m_current.m_skyBrightArea);
+        (VAPI_SEND_MESSAGE_OF(m_api))(
+            m_api, 0x0E, skyId & 0xFFFF, 0, g_skyFormat, m_current.m_skyTile, m_current.m_skySpeed,
+            ((-1 - m_current.m_skyFogNear) << 24), m_current.m_skySpecular, ((-1 - m_current.m_skyFogFar) << 24),
+            m_current.m_skyColor, sunDirection.x, sunDirection.y, sunDirection.z, m_current.m_skyBrightArea);
     }
 
     m_textureSun = m_renderer->LoadTextureResource((dword)m_current.m_textureSun);
     m_textureMoon = m_renderer->LoadTextureResource((dword)m_current.m_textureMoon);
 
-    long skyHandle = (long)m_api->v42(g_skyAgain, 0);
-    CINEMASUN_SKY *sky = (CINEMASUN_SKY *)m_api->v40(skyHandle);
+    long skyHandle = (long)m_api->FindEntityByName(g_skyAgain, 0);
+    CINEMASUN_SKY *sky = (CINEMASUN_SKY *)m_api->GetEntity(skyHandle);
     if (sky)
     {
         long skyTexture = m_renderer->LoadTextureResource((dword)m_current.m_textureSky);
@@ -251,8 +252,8 @@ void CINEMASUN::Apply()
             sky->m_texture = skyTexture;
     }
 
-    long seaHandle = (long)m_api->v42(g_sea, 0);
-    SEA_SURFACE_API *sea = (SEA_SURFACE_API *)m_api->v40(seaHandle);
+    long seaHandle = (long)m_api->FindEntityByName(g_sea, 0);
+    SEA_SURFACE_API *sea = (SEA_SURFACE_API *)m_api->GetEntity(seaHandle);
     if (sea)
     {
         long seaTexture = m_renderer->LoadTextureResource((dword)m_current.m_textureSea);
@@ -260,9 +261,10 @@ void CINEMASUN::Apply()
             sea->s12((dword)seaTexture);
     }
 
-    (VAPI_EVENT_OF(m_api))(m_api, 0x0E, seaHandle, 0, g_modelFormat, m_current.m_seaSpeed, m_current.m_seaAmplitude,
-                           m_current.m_seaTile, m_current.m_waterTransparency, m_current.m_seaFrequency,
-                           (long)m_api->v42(g_model, 0), m_sunX, m_sunY, m_sunZ, m_current.m_ambient);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, seaHandle, 0, g_modelFormat, m_current.m_seaSpeed,
+                                  m_current.m_seaAmplitude, m_current.m_seaTile, m_current.m_waterTransparency,
+                                  m_current.m_seaFrequency, (long)m_api->FindEntityByName(g_model, 0), m_sunX, m_sunY,
+                                  m_sunZ, m_current.m_ambient);
 
     m_active = 1;
 }

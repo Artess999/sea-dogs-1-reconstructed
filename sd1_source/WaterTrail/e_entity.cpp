@@ -29,17 +29,17 @@ dword WATER_TRAIL::Init(void *api)
     if (!m_api)
         return 0;
 
-    m_service2 = (SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_service2 = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     if (!m_service2)
         return 0;
 
-    dword coordId = m_api->v42(g_coordinatorClass, g_coordinatorType);
+    dword coordId = m_api->FindEntityByName(g_coordinatorClass, g_coordinatorType);
     if ((int)coordId >= 0)
-        m_service3 = (COORDINATOR_API *)m_api->v40(coordId);
+        m_service3 = (COORDINATOR_API *)m_api->GetEntity(coordId);
 
     m_flags = 1;
-    dword seaId = m_api->v42(g_seaName, 0);
-    void *seaObject = (void *)m_api->v40(seaId);
+    dword seaId = m_api->FindEntityByName(g_seaName, 0);
+    void *seaObject = (void *)m_api->GetEntity(seaId);
     g_seaObject = (TRAIL_SEA *)seaObject;
     g_sea = (TRAIL_SEA *)seaObject;
     m_radius = 1.0f;
@@ -105,8 +105,8 @@ dword WATER_TRAIL::Realize(dword delta, dword viewIndex)
     if (emitterEntity->flags & 0x1000)
         return 0;
 
-    dword viewId = m_api->v73(viewIndex);
-    TRAIL_VIEW *view = (TRAIL_VIEW *)m_api->v75(viewId);
+    dword viewId = m_api->GetCameraSlotByIndex(viewIndex);
+    TRAIL_VIEW *view = (TRAIL_VIEW *)m_api->GetCamera(viewId);
     float dz = view->z - m_value[2];
     float dx = view->x - m_value[0];
     float distanceFactor = (dx * dx + dz * dz) * view->viewWidth / view->fovTan;
@@ -161,8 +161,8 @@ dword WATER_TRAIL::Execute(dword delta)
     {
         if (m_targetId != 0xFFFFFFFF)
         {
-            emitterEntity = (TRAIL_WORLD_ENTITY *)m_api->v40(m_targetId);
-            shipEntity = (TRAIL_WORLD_ENTITY *)m_api->v40(m_api->v86(m_targetId));
+            emitterEntity = (TRAIL_WORLD_ENTITY *)m_api->GetEntity(m_targetId);
+            shipEntity = (TRAIL_WORLD_ENTITY *)m_api->GetEntity(m_api->FindRoot(m_targetId));
         }
         if (!shipEntity)
             return 0;

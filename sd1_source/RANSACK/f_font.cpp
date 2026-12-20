@@ -19,7 +19,7 @@ RansackFont::RansackFont(VAPI *api, API2D *)
     rc.bottom = 5;
 
     m_api = api;
-    m_api2d = reinterpret_cast<API2D *>(api->v59(api->v50(), 1));
+    m_api2d = reinterpret_cast<API2D *>(api->GetService(api->GetLayerId(), 1));
     if (m_api && m_api2d)
     {
         m_path = new RansackPath(g_strFontsIni, g_strResourceIni, g_fontLanguage);
@@ -62,7 +62,7 @@ int RansackFont::GetFont(char *faceName, int size)
     char pszFaceName[256];
     strcpy(pszFaceName, faceName);
 
-    RANSACK_GAME_INFO *info = reinterpret_cast<RANSACK_GAME_INFO *>(m_api->v31());
+    RANSACK_GAME_INFO *info = reinterpret_cast<RANSACK_GAME_INFO *>(m_api->GetGameConfig());
     if (info)
     {
         sscanf(m_path->GetKey(info->m_name, faceName), g_strFormatFontSpec, &configScale, &cWeight, &charsetFlag,

@@ -36,7 +36,7 @@ public:
     virtual ~COORDINATOR()
     {
         m_service->RemoveLight(m_nodeHandle);
-        m_api->v62(0, m_entityId, 0);
+        m_api->SetWatcher(0, m_entityId, 0);
         delete[] m_texbuf;
     }
 

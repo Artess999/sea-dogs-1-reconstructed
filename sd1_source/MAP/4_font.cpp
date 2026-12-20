@@ -26,7 +26,7 @@ MAP_FONT::MAP_FONT(VAPI *api, API2D *)
 {
     RECT rc = {0, 0, 5, 5};
     m_api = api;
-    m_api2d = (API2D *)api->v59(api->v50(), 1);
+    m_api2d = (API2D *)api->GetService(api->GetLayerId(), 1);
     if (m_api && m_api2d)
     {
         m_path = new MAP_PATH(g_fontsIniFilename, g_iniResourceDir, g_fontLang);
@@ -69,7 +69,7 @@ int MAP_FONT::GetFont(char *faceName, int size)
     char pszFaceName[256];
     strcpy(pszFaceName, faceName);
 
-    MAP_GAME_INFO *info = reinterpret_cast<MAP_GAME_INFO *>(m_api->v31());
+    MAP_GAME_INFO *info = reinterpret_cast<MAP_GAME_INFO *>(m_api->GetGameConfig());
     if (info)
     {
         sscanf(m_path->GetKey(info->name, faceName), g_fontConfigFormat, &fontScale, &cWeight, &charsetFlag,

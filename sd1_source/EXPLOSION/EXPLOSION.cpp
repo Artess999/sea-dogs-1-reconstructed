@@ -24,11 +24,11 @@ dword EXPLOSION::Init(void *api)
     if (!api)
         return 0;
 
-    m_service = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 2);
+    m_service = (SERVICE *)((VAPI *)m_api)->GetService(((VAPI *)m_api)->GetLayerId(), 2);
     if (!m_service)
         return 0;
 
-    m_service2 = (SOUND_API *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 3);
+    m_service2 = (SOUND_API *)((VAPI *)m_api)->GetService(((VAPI *)m_api)->GetLayerId(), 3);
     if (!m_service2)
         return 0;
 
@@ -196,7 +196,7 @@ dword EXPLOSION::Execute(dword delta)
     }
 
     if (aliveCount == 0 && m_budget < 0)
-        (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, (word)m_id, 0);
+        (VAPI_SEND_COMMAND_OF(m_api))(m_api, 0x0C, 0, (word)m_id, 0);
 
     return 1;
 }

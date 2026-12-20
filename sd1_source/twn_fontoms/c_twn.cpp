@@ -45,21 +45,21 @@ dword TWN_FONTOMS::Init(void *api)
     m_api = (VAPI *)api;
     if (m_api)
     {
-        m_service = (TWN_SERVICE *)m_api->v59(m_api->v50(), 2);
+        m_service = (TWN_SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
         if (m_service)
         {
-            m_service3 = (TWN_SERVICE3 *)m_api->v59(m_api->v50(), 3);
+            m_service3 = (TWN_SERVICE3 *)m_api->GetService(m_api->GetLayerId(), 3);
             if (m_service3)
             {
                 m_flags = 0x1B;
                 LoadActions("RESOURCE\\WORLDS\\CHARACTERS\\Chicken.idf");
 
-                dword modelId = m_api->v35("model", 2, 0);
-                m_target = (GAME_TARGET *)m_api->v40(modelId);
+                dword modelId = m_api->CreateEntityDefault("model", 2, 0);
+                m_target = (GAME_TARGET *)m_api->GetEntity(modelId);
                 if (m_target)
                 {
-                    m_api->v08(m_target->m_animHandle);
-                    m_animHandle = m_api->v06(1, "CHARACTERS\\chicken.cff");
+                    m_api->ReleaseGeometryRecord(m_target->m_animHandle);
+                    m_animHandle = m_api->LoadResourceByName(1, "CHARACTERS\\chicken.cff");
                     m_target->m_animHandle = m_animHandle;
                     m_target->flags |= 0x802;
                     m_target->m_boundsRadius =
@@ -124,12 +124,12 @@ int TWN_FONTOMS::CheckZombi()
     int right = 0;
     int nearby = 0;
 
-    int id = (int)m_api->v42("zombi", 0);
+    int id = (int)m_api->FindEntityByName("zombi", 0);
     while (id >= 0)
     {
         if (id != (int)m_id)
         {
-            GAME_TARGET *target = (GAME_TARGET *)m_api->v40((dword)id);
+            GAME_TARGET *target = (GAME_TARGET *)m_api->GetEntity((dword)id);
             if (TwnDist(pos.x, pos.z, target->m_x, target->m_z) < g_farDist)
                 nearby = 1;
             if (TwnDist(pos.x, pos.z, target->m_x, target->m_z) < g_nearDist)
@@ -155,7 +155,7 @@ int TWN_FONTOMS::CheckZombi()
                 }
             }
         }
-        id = (int)m_api->v43();
+        id = (int)m_api->SelectNextEntity();
     }
     return found + 2 * (left + 2 * (right + 2 * nearby));
 }
@@ -167,12 +167,12 @@ int TWN_FONTOMS::CheckMan()
     int right = 0;
     int nearby = 0;
 
-    int id = (int)m_api->v42("man", 0);
+    int id = (int)m_api->FindEntityByName("man", 0);
     while (id >= 0)
     {
         if (id != (int)m_id)
         {
-            GAME_TARGET *target = (GAME_TARGET *)m_api->v40((dword)id);
+            GAME_TARGET *target = (GAME_TARGET *)m_api->GetEntity((dword)id);
             if (TwnDist(pos.x, pos.z, target->m_x, target->m_z) < g_farDist)
                 nearby = 1;
             if (TwnDist(pos.x, pos.z, target->m_x, target->m_z) < g_nearDist)
@@ -198,7 +198,7 @@ int TWN_FONTOMS::CheckMan()
                 }
             }
         }
-        id = (int)m_api->v43();
+        id = (int)m_api->SelectNextEntity();
     }
     return found + 2 * (left + 2 * (right + 2 * nearby));
 }

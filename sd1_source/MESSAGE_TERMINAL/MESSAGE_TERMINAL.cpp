@@ -23,7 +23,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
 MESSAGE_TERMINAL::~MESSAGE_TERMINAL()
 {
     if (m_font >= 0)
-        m_api->v89((dword)m_font);
+        m_api->ReleaseFontPage((dword)m_font);
 }
 
 dword MESSAGE_TERMINAL::Init(void *api)
@@ -35,34 +35,34 @@ dword MESSAGE_TERMINAL::Init(void *api)
 
     try
     {
-        g_log = (void *)((VAPI *)m_api)->v12();
+        g_log = (void *)((VAPI *)m_api)->GetLog();
 
-        m_event = ((VAPI *)m_api)->v60(0xFFFFFFFF);
+        m_event = (VAPI *)((VAPI *)m_api)->GetCoreInterface(0xFFFFFFFF);
 
         if (!m_event)
             return 0;
 
-        g_keytable = (MT_KEYTABLE *)VAPI_EVENT_OF(m_event)(m_event, 0xBD4, 3, 0, 0);
+        g_keytable = (MT_KEYTABLE *)VAPI_SEND_MESSAGE_OF(m_event)(m_event, 0xBD4, 3, 0, 0);
 
-        m_renderService = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 2);
+        m_renderService = (SERVICE *)((VAPI *)m_api)->GetService(((VAPI *)m_api)->GetLayerId(), 2);
 
         if (!m_renderService)
             return 0;
 
-        m_secondaryService = (SOUND_API *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 3);
+        m_secondaryService = (SOUND_API *)((VAPI *)m_api)->GetService(((VAPI *)m_api)->GetLayerId(), 3);
 
         if (!m_secondaryService)
             return 0;
 
         m_flags |= 1;
 
-        m_widgetHandle = (dword)VAPI_EVENT_OF(m_event)(m_event, 0xBC5, 5, m_id, 0);
+        m_widgetHandle = (dword)VAPI_SEND_MESSAGE_OF(m_event)(m_event, 0xBC5, 5, m_id, 0);
         m_widgetState = m_widgetHandle;
         m_textHeight = 0;
         m_keyDown = 0;
 
         long size[2];
-        ((VAPI *)m_api)->v29(size);
+        ((VAPI *)m_api)->GetScreenSize(size);
 
         dword texture = m_renderService->LoadTextureResource((dword) "icons\\message_terminal.tf");
 
@@ -95,14 +95,14 @@ dword MESSAGE_TERMINAL::Init(void *api)
             m_panel1.SetupTextured((long)texture, rc, m_renderService, uvA, uvB);
         }
 
-        m_font = (long)((VAPI *)api)->v87("arial", 0x0A, 2);
+        m_font = (long)((VAPI *)api)->LoadFontPage("arial", 0x0A, 2);
 
         memset(m_textLines, 0, 0x300);
 
         m_visible = 1;
         m_lineCount = 0;
 
-        ((VAPI *)api)->v62(1, m_id, 0);
+        ((VAPI *)api)->SetWatcher(1, m_id, 0);
 
         rc.left = 0;
         rc.top = 0;
@@ -159,7 +159,7 @@ dword MESSAGE_TERMINAL::Realize(dword DeltaTime, dword viewport_code)
             return 0;
 
         float fade;
-        ((VAPI *)m_api)->v33(-1.0f, &fade);
+        ((VAPI *)m_api)->GetSetTimeScale(-1.0f, &fade);
 
         if (!m_visible)
         {
@@ -255,15 +255,15 @@ dword MESSAGE_TERMINAL::Realize(dword DeltaTime, dword viewport_code)
             clip.top = (long)top;
             clip.bottom = (long)bottom;
 
-            ((VAPI *)m_api)->v22(&clip);
-            ((VAPI *)m_api)->v88(m_font);
-            ((VAPI *)m_api)->v90(0xFF, 0xFF, 0xC8);
+            ((VAPI *)m_api)->SetFontCacheClipRect(&clip);
+            ((VAPI *)m_api)->SetCurrentFontPage(m_font);
+            ((VAPI *)m_api)->SetFontColor(0xFF, 0xFF, 0xC8);
 
             for (long j = 0; j < 3; ++j)
             {
-                ((VAPI *)m_api)->v94((dword)x, (long)top, &m_textLines[j << 8]);
+                ((VAPI *)m_api)->DrawCurrentPageText((dword)x, (long)top, &m_textLines[j << 8]);
 
-                long lineHeight = (long)((VAPI *)m_api)->v92();
+                long lineHeight = (long)((VAPI *)m_api)->GetFontHeight();
                 top = (float)lineHeight + top;
             }
         }
@@ -363,10 +363,10 @@ dword MESSAGE_TERMINAL::ProcessMessage(LPBYTE pMData)
 
         for (long i = 0; i < m_lineCount; ++i)
         {
-            ((VAPI *)m_api)->v17(m_font, &m_textLines[i << 8]);
-            ((VAPI *)m_api)->v88(m_font);
+            ((VAPI *)m_api)->MeasureText(m_font, &m_textLines[i << 8]);
+            ((VAPI *)m_api)->SetCurrentFontPage(m_font);
 
-            long lineHeight = (long)((VAPI *)m_api)->v93(&m_textLines[i << 8]) + 2;
+            long lineHeight = (long)((VAPI *)m_api)->MeasureCurrentText(&m_textLines[i << 8]) + 2;
 
             if (lineHeight > m_textHeight)
                 m_textHeight = lineHeight;

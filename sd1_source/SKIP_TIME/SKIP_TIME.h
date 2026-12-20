@@ -446,7 +446,7 @@ public:
         if (m_handle >= 0)
             m_world.nodeApi->ReleaseSprite((dword)m_handle);
         m_handle = -1;
-        m_world.api->v33(1.0f, 0);
+        m_world.api->GetSetTimeScale(1.0f, 0);
     }
 
     virtual dword Init(void *api);

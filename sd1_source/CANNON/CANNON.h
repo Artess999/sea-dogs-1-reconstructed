@@ -166,7 +166,7 @@ struct CANNON_OFFICER_OBJ
     int m_stats[9];       // +0x83C .. +0x85F
 };
 
-// The ship data object reached through CANNON entity +0x50 / api->v40(id)->+0x50.
+// The ship data object reached through CANNON entity +0x50 / api->GetEntity(id)->+0x50.
 class CANNON_SHIP
 {
 public:

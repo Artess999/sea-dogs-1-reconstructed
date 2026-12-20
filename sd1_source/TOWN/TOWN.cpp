@@ -67,26 +67,26 @@ dword TOWN::Init(void *apiArg)
     if (!api)
         return 0;
 
-    g_api2d = reinterpret_cast<API2D *>(api->v59(api->v50(), 1));
+    g_api2d = reinterpret_cast<API2D *>(api->GetService(api->GetLayerId(), 1));
     if (!g_api2d)
         return 0;
 
-    g_soundApi = reinterpret_cast<SOUND_API *>(api->v59(api->v50(), 3));
+    g_soundApi = reinterpret_cast<SOUND_API *>(api->GetService(api->GetLayerId(), 3));
     if (!g_soundApi)
         return 0;
 
-    g_dispatch = reinterpret_cast<VAPI_DISPATCH_OBJECT *>(api->v60((dword)-1));
+    g_dispatch = reinterpret_cast<VAPI_DISPATCH_OBJECT *>(api->GetCoreInterface((dword)-1));
     if (!g_dispatch)
         return 0;
 
     TWN_RegisterApi2D(g_api2d);
-    api->v62(1, m_id, 0);
+    api->SetWatcher(1, m_id, 0);
     m_flags = 1;
     g_mainSurface = (dword)-1;
     m_cursorImage = (dword)-1;
 
     dword screen[2];
-    api->v29(screen);
+    api->GetScreenSize(screen);
     g_screenLeft = 0;
     g_screenTop = 0;
     g_screenRight = screen[0];
@@ -103,7 +103,7 @@ dword TOWN::Init(void *apiArg)
     TWN_SetScale(g_uiScaleX, g_uiScaleY);
     TWN_SetCurrentSurface(g_mainSurface);
 
-    g_gameInfo = reinterpret_cast<dword>(api->v31());
+    g_gameInfo = reinterpret_cast<dword>(api->GetGameConfig());
 
     char Buffer[256];
     char framePath[256];
@@ -173,7 +173,7 @@ dword TOWN::Init(void *apiArg)
         g_sliderImages[i] = (dword)TWN_LoadImage(sliderPath, g_pathPrefix);
     }
 
-    g_api->v77(1, 0);
+    g_api->SetupCursor(1, 0);
     DWORD tick = GetTickCount();
     srand((unsigned)tick);
     g_soundApi->SetMasterVolume(1.0f);
@@ -316,7 +316,7 @@ dword TOWN::Realize(dword, dword key)
     TWN_GetCursor(&Point);
     if (!g_playerShip)
         return 0;
-    if (g_api->v73(key))
+    if (g_api->GetCameraSlotByIndex(key))
         return 0;
     g_uiManager.UiUpdate();
     g_api2d->DrawSpriteBlend(0, (dword)-2, g_mainSurface, reinterpret_cast<RECT *>(&g_screenLeft),
@@ -361,7 +361,7 @@ dword TOWN::ProcessMessage(LPBYTE pData)
     {
         if (g_activeScreen == 15)
         {
-            VAPI_EVENT_OF(g_dispatch)(g_dispatch, 3002, 5, 0, 0);
+            VAPI_SEND_MESSAGE_OF(g_dispatch)(g_dispatch, 3002, 5, 0, 0);
         }
         else
         {
@@ -371,7 +371,7 @@ dword TOWN::ProcessMessage(LPBYTE pData)
             window->Activate();
         }
     }
-    g_api->v77(1, 0);
+    g_api->SetupCursor(1, 0);
     return 1;
 }
 
@@ -388,7 +388,7 @@ int __fastcall TWN_SwitchScreen(int index)
     {
         if (index == 15)
         {
-            return (int)VAPI_EVENT_OF(g_dispatch)(g_dispatch, 3002, 5, 0, 0);
+            return (int)VAPI_SEND_MESSAGE_OF(g_dispatch)(g_dispatch, 3002, 5, 0, 0);
         }
         result = (int)g_activeScreen;
         g_screenSwitchPending = 1;

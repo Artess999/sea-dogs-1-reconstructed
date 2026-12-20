@@ -27,12 +27,12 @@ int __fastcall CreateButtonControl(int id, const char *text, float x, float y, f
     if (id < 0)
         id = 512;
 
-    int handle = (int)g_widgetApi->v35(g_buttonClass, id, 0);
-    (VAPI_EVENT_OF(g_widgetApi))(g_widgetApi, 906, handle, -1, g_buttonFormatLL, g_resultOwner, g_widgetApi);
-    (VAPI_EVENT_OF(g_widgetApi))(g_widgetApi, 901, handle, -1, g_buttonFormatL, param);
-    (VAPI_EVENT_OF(g_widgetApi))(g_widgetApi, 903, handle, -1, g_buttonFormatS, 16, rect);
+    int handle = (int)g_widgetApi->CreateEntityDefault(g_buttonClass, id, 0);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 906, handle, -1, g_buttonFormatLL, g_resultOwner, g_widgetApi);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 901, handle, -1, g_buttonFormatL, param);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 903, handle, -1, g_buttonFormatS, 16, rect);
     if (text)
-        (VAPI_EVENT_OF(g_widgetApi))(g_widgetApi, 907, handle, -1, g_buttonTextFormatS, strlen(text) + 1, text);
+        (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 907, handle, -1, g_buttonTextFormatS, strlen(text) + 1, text);
     return handle;
 }
 
@@ -56,12 +56,12 @@ int __fastcall CreateEditControl(int id, const char *text, float x, float y, flo
     if (id < 0)
         id = 512;
 
-    int handle = (int)g_widgetApi->v35(g_editClass, id, 0);
-    (VAPI_EVENT_OF(g_widgetApi))(g_widgetApi, 906, handle, -1, g_editFormatLL, g_resultOwner, g_widgetApi);
-    (VAPI_EVENT_OF(g_widgetApi))(g_widgetApi, 901, handle, -1, g_editFormatL, param);
-    (VAPI_EVENT_OF(g_widgetApi))(g_widgetApi, 903, handle, -1, g_editFormatS, 16, rect);
+    int handle = (int)g_widgetApi->CreateEntityDefault(g_editClass, id, 0);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 906, handle, -1, g_editFormatLL, g_resultOwner, g_widgetApi);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 901, handle, -1, g_editFormatL, param);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 903, handle, -1, g_editFormatS, 16, rect);
     if (text)
-        (VAPI_EVENT_OF(g_widgetApi))(g_widgetApi, 907, handle, -1, g_editTextFormatS, strlen(text) + 1, text);
+        (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 907, handle, -1, g_editTextFormatS, strlen(text) + 1, text);
     return handle;
 }
 
@@ -85,9 +85,9 @@ int __fastcall CreateBackgroundControl(int id, int style, float x, float y, floa
     if (id < 0)
         id = 512;
 
-    int handle = (int)g_widgetApi->v35(g_backgroundClass, id, 0);
-    (VAPI_EVENT_OF(g_widgetApi))(g_widgetApi, 906, handle, -1, g_backgroundFormatLL, g_resultOwner, g_widgetApi);
-    (VAPI_EVENT_OF(g_widgetApi))(g_widgetApi, 901, handle, -1, g_backgroundFormatL, style);
-    (VAPI_EVENT_OF(g_widgetApi))(g_widgetApi, 903, handle, -1, g_backgroundFormatS, 16, rect);
+    int handle = (int)g_widgetApi->CreateEntityDefault(g_backgroundClass, id, 0);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 906, handle, -1, g_backgroundFormatLL, g_resultOwner, g_widgetApi);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 901, handle, -1, g_backgroundFormatL, style);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 903, handle, -1, g_backgroundFormatS, 16, rect);
     return handle;
 }

@@ -34,13 +34,13 @@ dword WS_SLIDER::Init(void *api)
     if (!api)
         return 0;
 
-    m_service = (SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_service = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
 
     if (!m_service)
         return 0;
 
     m_visible = 1;
-    m_api->v29(&m_width);
+    m_api->GetScreenSize(&m_width);
 
     unk_F0 = 1;
     g_height = (float)m_width * 0.00125f;
@@ -49,7 +49,7 @@ dword WS_SLIDER::Init(void *api)
     m_texture = (dword)-1;
     m_owner = 0;
 
-    g_widget = (WIDGET_OBJECT *)m_api->v13(0);
+    g_widget = (WIDGET_OBJECT *)m_api->GetFont(0);
 
     if (!g_widget)
         return 0;
@@ -63,12 +63,12 @@ dword WS_SLIDER::Init(void *api)
     m_max = 0;
     m_drag = -1;
 
-    m_child = m_api->v35("ws_background", 0x40, 0);
+    m_child = m_api->CreateEntityDefault("ws_background", 0x40, 0);
     m_flags = 0;
 
-    (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_child, (dword)-1, "l", 2);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_child, (dword)-1, "l", 2);
 
-    m_api->v62(1, m_id, 2);
+    m_api->SetWatcher(1, m_id, 2);
 
     return 1;
 }
@@ -228,7 +228,7 @@ dword WS_SLIDER::SetValue(long value)
     void *owner = m_owner;
 
     if (owner)
-        return (VAPI_EVENT_OF(owner))(owner, 0x38D, m_notifyId, m_id, "ll", clampedValue, owner);
+        return (VAPI_SEND_MESSAGE_OF(owner))(owner, 0x38D, m_notifyId, m_id, "ll", clampedValue, owner);
 }
 
 void WS_SLIDER::TrackPoint(POINT *point)
@@ -290,7 +290,7 @@ void WS_SLIDER::SetText()
 
     m_fillRect.bottom = m_rect.bottom / (float)m_height;
 
-    (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_child, m_id, "s", 16, &m_fillRect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, m_child, m_id, "s", 16, &m_fillRect);
 }
 
 dword WS_SLIDER::ProcessMessage(LPBYTE pData)
@@ -319,7 +319,7 @@ dword WS_SLIDER::ProcessMessage(LPBYTE pData)
 
         case 0x385:
             m_flags = *cursor.words;
-            (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_child, m_id, "l", m_flags);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_child, m_id, "l", m_flags);
             SetText();
             return 0;
 
@@ -347,7 +347,7 @@ dword WS_SLIDER::ProcessMessage(LPBYTE pData)
             memset(text, 0, 0x104);
             memcpy(text, cursor.text, len);
 
-            (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_child, m_id, "s", strlen(text) + 1, text);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x388, m_child, m_id, "s", strlen(text) + 1, text);
 
             m_flags |= 4;
             return 0;

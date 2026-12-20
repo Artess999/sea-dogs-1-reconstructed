@@ -87,18 +87,18 @@ dword ABORDAGE_LOADER::Init(void *api)
     if (!api)
         return 0;
 
-    m_world.extra = (VAPI *)m_world.api->v60(-1);
+    m_world.extra = (VAPI *)m_world.api->GetCoreInterface(-1);
 
     if (!m_world.extra)
         return 0;
 
-    m_world.service = (SERVICE *)m_world.api->v59(m_world.api->v50(), 2);
-    m_world.nodeApi = (API2D *)m_world.api->v59(m_world.api->v50(), 1);
+    m_world.service = (SERVICE *)m_world.api->GetService(m_world.api->GetLayerId(), 2);
+    m_world.nodeApi = (API2D *)m_world.api->GetService(m_world.api->GetLayerId(), 1);
     InitNodes(m_world.nodeApi);
 
-    m_world.api->v62(1, m_ownShipId, 0);
+    m_world.api->SetWatcher(1, m_ownShipId, 0);
 
-    m_world.service3 = (SOUND_API *)m_world.api->v59(m_world.api->v50(), 3);
+    m_world.service3 = (SOUND_API *)m_world.api->GetService(m_world.api->GetLayerId(), 3);
 
     if (!m_world.service3)
         return 0;
@@ -106,7 +106,7 @@ dword ABORDAGE_LOADER::Init(void *api)
     m_flags = 1;
     m_world.unk_33924 = 0;
 
-    ABORDAGE_GAMEINFO *gameInfo = (ABORDAGE_GAMEINFO *)m_world.api->v31();
+    ABORDAGE_GAMEINFO *gameInfo = (ABORDAGE_GAMEINFO *)m_world.api->GetGameConfig();
 
     if (!gameInfo)
         return 0;
@@ -115,10 +115,10 @@ dword ABORDAGE_LOADER::Init(void *api)
     m_world.active = 0;
     m_handle1 = -1;
 
-    m_world.api->v29(&m_world.screenW);
+    m_world.api->GetScreenSize(&m_world.screenW);
 
     int nodeSize[2];
-    m_world.api->v29(nodeSize);
+    m_world.api->GetScreenSize(nodeSize);
 
     m_world.texture = m_world.service->LoadTextureResource((dword)g_toolbarWhiteTexture);
 
@@ -152,7 +152,7 @@ dword ABORDAGE_LOADER::Init(void *api)
 
     m_world.LoadAll();
 
-    m_world.api->v77(2, 0);
+    m_world.api->SetupCursor(2, 0);
 
     m_world.fadeTimer = 0.0f;
     m_world.unk_34DB8 = 0;
@@ -165,10 +165,11 @@ dword ABORDAGE_LOADER::Init(void *api)
 
     srand((unsigned)GetTickCount());
     m_world.lastTick = GetTickCount();
-    m_world.navigatorId = (dword)m_world.api->v42(g_navigatorKey, 0);
-    m_world.navigatorEvent = (dword)m_world.api->v46(2030, m_world.navigatorId, 0, g_navigationEventLl, 1, 900);
+    m_world.navigatorId = (dword)m_world.api->FindEntityByName(g_navigatorKey, 0);
+    m_world.navigatorEvent =
+        (dword)m_world.api->Send_Message(2030, m_world.navigatorId, 0, g_navigationEventLl, 1, 900);
 
-    m_gameInfo = (ABORDAGE_GAMEINFO *)m_world.api->v31();
+    m_gameInfo = (ABORDAGE_GAMEINFO *)m_world.api->GetGameConfig();
 
     if (!m_gameInfo)
         return 0;
@@ -178,7 +179,7 @@ dword ABORDAGE_LOADER::Init(void *api)
 
     m_gameInfo1.unk_6C = 0x10;
     m_gameInfo1.unk_A0 = 1;
-    m_world.api->v32(&m_gameInfo1, 0);
+    m_world.api->ChangeMode(&m_gameInfo1, 0);
 
     m_world.unk_33914 = 0;
     m_world.unk_33918 = 0;
@@ -201,7 +202,7 @@ dword ABORDAGE_LOADER::Execute(dword)
     m_world.tickNow = currentTick;
     m_world.lastTick = currentTick;
 
-    ABORDAGE_NODE *node = (ABORDAGE_NODE *)m_world.api->v75(0);
+    ABORDAGE_NODE *node = (ABORDAGE_NODE *)m_world.api->GetCamera(0);
 
     if (m_world.fadeState != 0)
     {
@@ -261,14 +262,14 @@ dword ABORDAGE_LOADER::Execute(dword)
                 node->kind |= 4;
                 m_world.alpha1 = (float)m_world.screenH;
                 m_world.alpha2 = 0.0f;
-                node->id = (dword)m_world.api->v42(g_cameraFollowKey, 0);
-                m_world.api->v71(0, node);
+                node->id = (dword)m_world.api->FindEntityByName(g_cameraFollowKey, 0);
+                m_world.api->UpdateCamera(0, node);
             }
 
             if (m_world.fadeState == 1)
             {
                 m_world.fadeTimer = 0.0f;
-                m_world.api->v77(2, 0);
+                m_world.api->SetupCursor(2, 0);
                 m_world.fadeState = 0;
             }
         }
@@ -313,14 +314,14 @@ dword ABORDAGE_LOADER::Execute(dword)
     node->z = nodeY;
     node->angle = (float)(CalcAngle(m_world.entity1->m_x, m_world.entity1Y, nodeX, nodeY) + g_pi);
 
-    m_world.api->v71(0, node);
+    m_world.api->UpdateCamera(0, node);
     return 1;
 }
 
 dword ABORDAGE_LOADER::Realize(dword, dword eventId)
 {
 
-    if (m_world.api->v73(eventId) != 0)
+    if (m_world.api->GetCameraSlotByIndex(eventId) != 0)
         return 0;
 
     m_world.service->SetRenderState(0x0F, 0);
@@ -363,31 +364,32 @@ dword ABORDAGE_LOADER::Realize(dword, dword eventId)
             m_world.path->ResolveIni(expFormat);
             sprintf(expText, expFormat, experiencePoints);
 
-            m_world.api->v46(0x0E, (dword)m_world.api->v42(g_messageTerminalKey, 0), 0, g_eventTypeString,
-                             strlen(expText) + 1, expText);
+            m_world.api->Send_Message(0x0E, (dword)m_world.api->FindEntityByName(g_messageTerminalKey, 0), 0,
+                                      g_eventTypeString, strlen(expText) + 1, expText);
 
             m_world.entity2->m_x = m_world.entity2X;
             m_world.entity2->m_z = m_world.entity2Y;
 
-            m_world.extra->v46(3007, 5, 0, g_boardingCommandSl, strlen(g_boardingString) + 1, g_boardingStringArg,
-                               m_world.entity2->m_shipData);
+            m_world.extra->Send_Message(3007, 5, 0, g_boardingCommandSl, strlen(g_boardingString) + 1,
+                                        g_boardingStringArg, m_world.entity2->m_shipData);
 
-            m_world.api->v46(2030, m_world.navigatorId, 0, g_navigationResetLl, m_world.navigatorEvent == 0, 900);
+            m_world.api->Send_Message(2030, m_world.navigatorId, 0, g_navigationResetLl, m_world.navigatorEvent == 0,
+                                      900);
 
             m_world.fadeState = 0;
             m_world.active = 1;
 
-            ABORDAGE_NODE *node = (ABORDAGE_NODE *)m_world.api->v75(0);
+            ABORDAGE_NODE *node = (ABORDAGE_NODE *)m_world.api->GetCamera(0);
             node->m_alpha1 = m_world.screenH;
             node->m_alpha2 = 0;
             node->kind = 1;
-            m_world.api->v71(0, node);
+            m_world.api->UpdateCamera(0, node);
 
-            m_world.api->v45(17, 0, 0, g_statusTypeString, strlen(g_noneString) + 1, g_noneStringArg);
+            m_world.api->Send_Command(17, 0, 0, g_statusTypeString, strlen(g_noneString) + 1, g_noneStringArg);
 
             m_gameInfo1.unk_A0 = m_gameInfo2.unk_A0;
             m_gameInfo1.unk_6C = 0x10;
-            m_world.api->v32(&m_gameInfo1, 0);
+            m_world.api->ChangeMode(&m_gameInfo1, 0);
         }
     }
 
@@ -413,8 +415,8 @@ dword ABORDAGE_LOADER::ProcessMessage(LPBYTE pData)
             m_world.entity1Id = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
             m_world.entity2Id = ((MESSAGE_CURSOR *)pData)->payload.word.word1;
 
-            m_world.entity1 = (ABORDAGE_ENTITY *)m_world.api->v40(m_world.entity1Id);
-            m_world.entity2 = (ABORDAGE_ENTITY *)m_world.api->v40(m_world.entity2Id);
+            m_world.entity1 = (ABORDAGE_ENTITY *)m_world.api->GetEntity(m_world.entity1Id);
+            m_world.entity2 = (ABORDAGE_ENTITY *)m_world.api->GetEntity(m_world.entity2Id);
 
             if (!m_world.entity1 || !m_world.entity2)
                 return 1;
@@ -450,7 +452,7 @@ dword ABORDAGE_LOADER::ProcessMessage(LPBYTE pData)
         }
 
         case 0x17:
-            m_world.api->v77(2, 0);
+            m_world.api->SetupCursor(2, 0);
             return 1;
     }
 

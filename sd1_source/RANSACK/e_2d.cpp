@@ -17,9 +17,9 @@ Ransack2D::Ransack2D(VAPI *api, void *cookie)
 {
     g_ransack2dApi = (dword)api;
     m_api = api;
-    g_ransack2dApi2d = (dword)m_api->v59(m_api->v50(), 1);
-    g_ransack2dSound = (dword)m_api->v59(m_api->v50(), 3);
-    g_ransack2dDispatch = (dword)m_api->v60((dword)-1);
+    g_ransack2dApi2d = (dword)m_api->GetService(m_api->GetLayerId(), 1);
+    g_ransack2dSound = (dword)m_api->GetService(m_api->GetLayerId(), 3);
+    g_ransack2dDispatch = (dword)m_api->GetCoreInterface((dword)-1);
     m_active = -1;
     m_widgetCount = 0;
     m_mouseDown = 0;

@@ -21,13 +21,13 @@ dword CANCLOUDS::Init(void *api)
     if (!api)
         return 0;
 
-    m_renderer = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 2);
+    m_renderer = (SERVICE *)((VAPI *)m_api)->GetService(((VAPI *)m_api)->GetLayerId(), 2);
     if (!m_renderer)
         return 0;
 
-    long id = ((VAPI *)m_api)->v42("coordinator", "coordinator");
+    long id = ((VAPI *)m_api)->FindEntityByName("coordinator", "coordinator");
     if (id >= 0)
-        m_node = (CANCLOUDS_NODE *)((VAPI *)m_api)->v40(id);
+        m_node = (CANCLOUDS_NODE *)((VAPI *)m_api)->GetEntity(id);
 
     long texture = g_texture;
     m_flags = 1;
@@ -218,6 +218,6 @@ dword CANCLOUDS::Execute(dword delta)
     }
 
     if (alive == 0 && m_lifetimeBudget < 0)
-        (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, (word)m_id, (dword)&g_eventData);
+        (VAPI_SEND_COMMAND_OF(m_api))(m_api, 0x0C, 0, (word)m_id, (char *)&g_eventData);
     return 0;
 }

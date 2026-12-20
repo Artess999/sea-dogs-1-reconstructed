@@ -122,8 +122,8 @@ void CMainMap::PressExit()
         }
         else
         {
-            g_api->v77((dword)g_savedCursorMode, 0);
-            g_dispatch->table->event(g_dispatch, 0xBBA, 5, 0, 0);
+            g_api->SetupCursor((dword)g_savedCursorMode, 0);
+            g_dispatch->table->Send_Message(g_dispatch, 0xBBA, 5, 0, 0);
         }
     }
     catch (int e)
@@ -268,7 +268,7 @@ void CMainMap::ProcessButtonYes()
             case 9:
             case 10:
                 m_eventType = m_messageType;
-                g_dispatch->table->event(g_dispatch, 0x204, 5, 0, g_eventTagYes, 0xE8, &m_eventType);
+                g_dispatch->table->Send_Message(g_dispatch, 0x204, 5, 0, g_eventTagYes, 0xE8, &m_eventType);
                 StartNewSector(m_nearIsland);
                 break;
             case 6:
@@ -289,7 +289,7 @@ void CMainMap::ProcessButtonYes()
                 break;
             }
             case 0xC:
-                g_dispatch->table->event(g_dispatch, 0xBD3, 5, 0, g_buntEventTag, 7, g_buntEventString);
+                g_dispatch->table->Send_Message(g_dispatch, 0xBD3, 5, 0, g_buntEventTag, 7, g_buntEventString);
                 break;
             case 0x21:
                 g_player->unk_3D8 -= 5;

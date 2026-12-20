@@ -42,7 +42,7 @@ RansackEntity::~RansackEntity()
         delete static_cast<RansackWindow *>(g_dialogWindow);
     if (g_worldData)
         delete g_worldData;
-    g_api->v69(unk_88);
+    g_api->RemoveCamera(unk_88);
 }
 
 // 0x10002410
@@ -52,18 +52,18 @@ dword RansackEntity::Init(void *api)
     if (!api)
         return 0;
 
-    g_dispatch = reinterpret_cast<VAPI_DISPATCH_OBJECT *>(g_api->v60((dword)-1));
+    g_dispatch = reinterpret_cast<VAPI_DISPATCH_OBJECT *>(g_api->GetCoreInterface((dword)-1));
     if (!g_dispatch)
         return 0;
 
-    API2D *api2d = reinterpret_cast<API2D *>(g_api->v59(g_api->v50(), 1));
+    API2D *api2d = reinterpret_cast<API2D *>(g_api->GetService(g_api->GetLayerId(), 1));
     g_api2d = api2d;
     if (!api2d)
         return 0;
     RansackRegisterApi2D(api2d);
-    g_api->v62(1, m_id, 0);
+    g_api->SetWatcher(1, m_id, 0);
 
-    SOUND_API *sound = reinterpret_cast<SOUND_API *>(g_api->v59(g_api->v50(), 3));
+    SOUND_API *sound = reinterpret_cast<SOUND_API *>(g_api->GetService(g_api->GetLayerId(), 3));
     g_soundApi = sound;
     if (!sound)
         return 0;
@@ -75,7 +75,7 @@ dword RansackEntity::Init(void *api)
     m_cursorImage = (dword)-1;
 
     dword screenSize[2];
-    g_api->v29(screenSize);
+    g_api->GetScreenSize(screenSize);
     g_screenLeft = 0;
     g_screenTop = 0;
     g_screenRight = screenSize[0];
@@ -89,7 +89,7 @@ dword RansackEntity::Init(void *api)
     RansackSetCurrentSurface(g_mainSurface);
     RansackSetScale(g_uiScaleX, g_uiScaleY);
     RansackSetCurrentSurface(g_mainSurface);
-    g_gameInfo = (dword)g_api->v31();
+    g_gameInfo = (dword)g_api->GetGameConfig();
 
     char Buffer[256];
     char frameBuffer[256];
@@ -169,7 +169,7 @@ dword RansackEntity::Init(void *api)
         g_sliderImages[slider] = (dword)RansackLoadImage(sliderImage, g_pathPrefix);
     }
 
-    g_api->v77(1, 0);
+    g_api->SetupCursor(1, 0);
     srand(GetTickCount());
     return 1;
 }
@@ -251,7 +251,7 @@ dword RansackEntity::Execute(dword delta)
     {
         if (g_targetShip && g_clearTargetHullOnExit)
             (reinterpret_cast<RANSACK_PLAYER *>(g_targetShip))->m_ship.hullCur = 0;
-        VAPI_EVENT_OF(g_dispatch)(g_dispatch, 3002, 5, 0, 0);
+        VAPI_SEND_MESSAGE_OF(g_dispatch)(g_dispatch, 3002, 5, 0, 0);
         return 1;
     }
 
@@ -302,7 +302,7 @@ dword RansackEntity::Realize(dword delta, dword viewIndex)
     RansackGetCursor(&Point);
     if (!g_targetShip)
         return 0;
-    if (g_api->v73(viewIndex))
+    if (g_api->GetCameraSlotByIndex(viewIndex))
         return 0;
     g_uiManager.UiUpdate();
     g_api2d->DrawSpriteBlend(0, (dword)-2, g_mainSurface, (RECT *)&g_screenLeft, (RECT *)&g_screenLeft, 0);
@@ -320,7 +320,7 @@ dword RansackEntity::ProcessMessage(LPBYTE pData)
     if (head.type == 23)
     {
         g_soundApi->SetMasterVolume(1.0f);
-        g_api->v77(1, 0);
+        g_api->SetupCursor(1, 0);
         g_screenSwitchPending = 1;
         g_requestedScreen = 0;
         if ((int)g_activeScreen >= 0)
@@ -339,7 +339,7 @@ dword RansackEntity::ProcessMessage(LPBYTE pData)
     target->m_state &= ~2u;
     if (g_dispatch && target->m_profile.isPlayer != 2)
     {
-        VAPI_EVENT_OF(g_dispatch)(g_dispatch, 21, 5, 0, g_strLl, 2011, target);
+        VAPI_SEND_MESSAGE_OF(g_dispatch)(g_dispatch, 21, 5, 0, g_strLl, 2011, target);
         target = reinterpret_cast<RANSACK_PLAYER *>(g_targetShip);
     }
     target->m_ship.goods[0] = 0;

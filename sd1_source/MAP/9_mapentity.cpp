@@ -183,27 +183,27 @@ dword MAP::Init(void *api)
     char buffer[256];
     int screen[2];
 
-    g_log = (LOG *)mapApi->v12();
+    g_log = (LOG *)mapApi->GetLog();
     if (!mapApi)
         return 0;
     g_api = mapApi;
     try
     {
-        g_api2d = (API2D *)g_api->v59((dword)g_api->v50(), 1);
+        g_api2d = (API2D *)g_api->GetService((dword)g_api->GetLayerId(), 1);
         if (!g_api2d)
             return 0;
-        g_api3 = (SOUND_API *)g_api->v59((dword)g_api->v50(), 3);
+        g_api3 = (SOUND_API *)g_api->GetService((dword)g_api->GetLayerId(), 3);
         if (!g_api3)
             return 0;
-        g_dispatch = (VAPI_DISPATCH_OBJECT *)g_api->v60(0xFFFFFFFF);
+        g_dispatch = (VAPI_DISPATCH_OBJECT *)g_api->GetCoreInterface(0xFFFFFFFF);
         if (!g_dispatch)
             return 0;
         MapRegisterApi2D(g_api2d);
         m_ready = 1;
-        g_api->v62(1, (dword)unk_04, 0);
+        g_api->SetWatcher(1, (dword)unk_04, 0);
         g_screenSurface = -1;
         g_savedCursorMode = -1;
-        g_api->v29(screen);
+        g_api->GetScreenSize(screen);
         g_screenRect.left = 0;
         g_screenRect.top = 0;
         g_screenRect.right = screen[0];
@@ -220,7 +220,7 @@ dword MAP::Init(void *api)
             MapSetCurrentSurface(g_screenSurface);
             MapSetScale(g_uiScaleX, g_uiScaleY);
             MapSetCurrentSurface(g_screenSurface);
-            g_gameInfo = (MAP_GAME_INFO *)g_api->v31();
+            g_gameInfo = (MAP_GAME_INFO *)g_api->GetGameConfig();
             sprintf(buffer, g_mapIniPath);
             if (!MapFileExists(buffer))
             {
@@ -359,9 +359,9 @@ dword MAP::ProcessMessage(dword msg, dword wParam, dword lParam)
 {
     if ((msg == 0x100 || msg == 0x201 || msg == 0x204) && g_pendingIslandOpen)
     {
-        g_api->v77((dword)g_savedCursorMode, 0);
+        g_api->SetupCursor((dword)g_savedCursorMode, 0);
         g_pendingIslandOpen = 0;
-        g_dispatch->table->event(g_dispatch, 0xBBA, 5, 0, 0);
+        g_dispatch->table->Send_Message(g_dispatch, 0xBBA, 5, 0, 0);
     }
     g_uiManager.UiDispatch((int)msg, (int)wParam, (int)lParam);
     return 1;

@@ -264,9 +264,9 @@ STATUS_UI_WRAPPER::STATUS_UI_WRAPPER(VAPI *api, dword cookie)
 {
     g_uiApi = api;
     m_api = api;
-    g_uiApi2d = (API2D *)api->v59(api->v50(), 1);
-    g_sound = (SOUND_API *)api->v59(api->v50(), 3);
-    g_dispatchUi = (VAPI_DISPATCH_OBJECT *)api->v60((dword)-1);
+    g_uiApi2d = (API2D *)api->GetService(api->GetLayerId(), 1);
+    g_sound = (SOUND_API *)api->GetService(api->GetLayerId(), 3);
+    g_dispatchUi = (VAPI_DISPATCH_OBJECT *)api->GetCoreInterface((dword)-1);
 
     m_hover = -1;
     m_widgetCount = 0;

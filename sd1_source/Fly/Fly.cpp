@@ -62,15 +62,15 @@ dword FLY::Init(void *api)
     if (!m_api)
         return 0;
 
-    m_service = (SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_service = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     if (!m_service)
         return 0;
 
-    m_node = (FLY_NODE *)m_api->v75(0);
+    m_node = (FLY_NODE *)m_api->GetCamera(0);
     if (!m_node)
         return 0;
 
-    m_particleService = (SOUND_API *)m_api->v59(m_api->v50(), 3);
+    m_particleService = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
     if (!m_particleService)
         return 0;
 

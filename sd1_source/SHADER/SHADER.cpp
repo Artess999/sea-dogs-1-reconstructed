@@ -24,15 +24,15 @@ dword SHADER::Init(void *api)
     if (!api)
         return 0;
 
-    m_render = (SERVICE *)m_api->v59(m_api->v50(), 2);
-    m_material = (SOUND_API *)m_api->v59(m_api->v50(), 3);
+    m_render = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
+    m_material = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
 
     if (!m_render)
         return 0;
 
     long screenSize[2];
     m_flags = 1;
-    m_api->v29(screenSize);
+    m_api->GetScreenSize(screenSize);
 
     g_face[0].color = 0xFFFFFF;
     g_face[0].back = 0xFF000000;
@@ -81,12 +81,13 @@ dword SHADER::Init(void *api)
 
     g_texture = m_render->LoadTextureResource((dword) "toolbar\\white-zapolnenie.tf");
 
-    memcpy(g_interface, m_api->v31(), sizeof(g_interface));
+    memcpy(g_interface, m_api->GetGameConfig(), sizeof(g_interface));
 
-    for (long shaderEntity = (long)m_api->v42("shader", 0); shaderEntity > 0; shaderEntity = (long)m_api->v43())
+    for (long shaderEntity = (long)m_api->FindEntityByName("shader", 0); shaderEntity > 0;
+         shaderEntity = (long)m_api->SelectNextEntity())
     {
         if ((dword)shaderEntity != m_id)
-            (VAPI_CMD_OF(m_api))(m_api, 12, 0, shaderEntity, 0);
+            (VAPI_SEND_COMMAND_OF(m_api))(m_api, 12, 0, shaderEntity, 0);
     }
 
     return 1;
@@ -152,7 +153,7 @@ dword SHADER::Realize(dword frameDelta, dword)
     if (m_applyAlpha)
         m_material->SetMasterVolume(1.0f);
 
-    (VAPI_CMD_OF(m_api))(m_api, 12, 0, m_id, 0);
+    (VAPI_SEND_COMMAND_OF(m_api))(m_api, 12, 0, m_id, 0);
     return 0;
 }
 

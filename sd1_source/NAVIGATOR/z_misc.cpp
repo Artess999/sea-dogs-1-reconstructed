@@ -3,10 +3,10 @@
 
 NAVIGATOR::~NAVIGATOR()
 {
-    m_api->v62(0, m_id, 0);
+    m_api->SetWatcher(0, m_id, 0);
     if (m_map.m_mapTextureId >= 0)
         m_service2->s02((dword)m_map.m_mapTextureId);
-    m_api->v89((dword)m_map.m_font);
+    m_api->ReleaseFontPage((dword)m_map.m_font);
 }
 
 NAVIGATOR_UI::NAVIGATOR_UI()

@@ -26,7 +26,7 @@ dword TOOLS_LAUNCHER::Init(void *api)
         return 0;
 
     m_flags = 1;
-    m_api->v30(2);
+    m_api->SetFrameFlags(2);
     unk_98 = -1;
 
     for (int screenIndex = 0; screenIndex < 2; ++screenIndex)
@@ -35,10 +35,10 @@ dword TOOLS_LAUNCHER::Init(void *api)
     LAUNCHER_DESC desc;
     desc.mode = 0x10;
     desc.flag = 1;
-    m_api->v32(&desc, 0);
+    m_api->ChangeMode(&desc, 0);
 
-    m_api->v16("fonts\\_font12h.tf", "fonts\\_font12.tff");
-    m_api->v16("fonts\\_font12.tf", "fonts\\_font12.tff");
+    m_api->LoadFont("fonts\\_font12h.tf", "fonts\\_font12.tff");
+    m_api->LoadFont("fonts\\_font12.tf", "fonts\\_font12.tff");
 
     m_page = -1;
     BuildMenu();
@@ -102,7 +102,7 @@ dword TOOLS_LAUNCHER::ProcessMessage(LPBYTE pData)
 
                 case 7:
                 {
-                    LAUNCHER_DESC *currentDesc = (LAUNCHER_DESC *)m_api->v31();
+                    LAUNCHER_DESC *currentDesc = (LAUNCHER_DESC *)m_api->GetGameConfig();
 
                     if (!currentDesc)
                         return 0;
@@ -110,12 +110,12 @@ dword TOOLS_LAUNCHER::ProcessMessage(LPBYTE pData)
                     LAUNCHER_DESC updatedDesc;
                     memcpy(&updatedDesc, currentDesc, sizeof(updatedDesc));
                     strcpy(updatedDesc.name, "core");
-                    m_api->v32(&updatedDesc, 1);
+                    m_api->ChangeMode(&updatedDesc, 1);
                     return 0;
                 }
 
                 case 8:
-                    (VAPI_EVENT_OF(m_api))(m_api, 0x0B, 2, 0, 0);
+                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0B, 2, 0, 0);
                     return 0;
             }
             return 0;
@@ -151,14 +151,14 @@ dword TOOLS_LAUNCHER::ProcessMessage(dword, dword, dword)
 dword TOOLS_LAUNCHER::BuildMenu()
 {
     if ((long)m_screen[0].index >= 0)
-        m_api->v52(m_screen[0].index);
+        m_api->DestroyCore(m_screen[0].index);
 
-    m_screen[0].index = (dword)m_api->v51(0);
+    m_screen[0].index = (dword)m_api->CreateCore(0);
 
     if ((long)m_screen[0].index < 0)
         return 0;
 
-    VAPI *view = (VAPI *)m_api->v60(m_screen[0].index);
+    VAPI *view = (VAPI *)m_api->GetCoreInterface(m_screen[0].index);
     m_screen[0].view = view;
 
     if (!view)
@@ -168,46 +168,46 @@ dword TOOLS_LAUNCHER::BuildMenu()
     RECT_F controlRect;
     memset(&controlRect, 0, sizeof(controlRect));
 
-    view->v29(screenSize);
+    view->GetScreenSize(screenSize);
 
     LAUNCHER_VIEW viewBox;
     viewBox.mode = 1;
     memset(&viewBox.left, 0, sizeof(long) * 2);
     viewBox.right = screenSize[0];
     viewBox.bottom = screenSize[1];
-    view->v68(&viewBox);
+    view->AddCamera(&viewBox);
 
     controlRect.left = 0.4f;
     controlRect.right = 0.6f;
     controlRect.top = 0.35f;
     controlRect.bottom = 0.65f;
 
-    m_menu = (void *)view->v35("ws_vmenu", 0x200, 0);
+    m_menu = (void *)view->CreateEntityDefault("ws_vmenu", 0x200, 0);
 
-    (VAPI_EVENT_OF(view))(view, 0x385, (dword)m_menu, -1, "l", 0x87);
+    (VAPI_SEND_MESSAGE_OF(view))(view, 0x385, (dword)m_menu, -1, "l", 0x87);
 
-    (VAPI_EVENT_OF(view))(view, 0x387, (dword)m_menu, -1, "s", 0x10, &controlRect);
+    (VAPI_SEND_MESSAGE_OF(view))(view, 0x387, (dword)m_menu, -1, "s", 0x10, &controlRect);
 
-    (VAPI_EVENT_OF(view))(view, 0x388, (dword)m_menu, -1, "s", strlen("Tools Launcher") + 1, "Tools Launcher");
+    (VAPI_SEND_MESSAGE_OF(view))(view, 0x388, (dword)m_menu, -1, "s", strlen("Tools Launcher") + 1, "Tools Launcher");
 
-    (VAPI_EVENT_OF(view))(view, 0x38A, (dword)m_menu, -1, "ll", 3, m_api);
+    (VAPI_SEND_MESSAGE_OF(view))(view, 0x38A, (dword)m_menu, -1, "ll", 3, m_api);
 
     char **item = g_items;
 
     while ((long)item < (long)(g_items + 9))
     {
-        (VAPI_EVENT_OF(view))(view, 0x38B, (dword)m_menu, -1, "s", strlen(*item) + 1, *item);
+        (VAPI_SEND_MESSAGE_OF(view))(view, 0x38B, (dword)m_menu, -1, "s", strlen(*item) + 1, *item);
         ++item;
     }
 
-    view->v30(4);
+    view->SetFrameFlags(4);
 
     SetCursorPos((long)(screenSize[0] * controlRect.right), (long)(screenSize[1] * controlRect.top));
 
     screenSize[0] /= 2;
     screenSize[1] /= 2;
-    m_api->v77(4, screenSize);
-    m_api->v77(1, screenSize);
+    m_api->SetupCursor(4, screenSize);
+    m_api->SetupCursor(1, screenSize);
 
     m_page = -1;
     return 1;
@@ -219,14 +219,14 @@ dword TOOLS_LAUNCHER::BuildMenu()
 void *TOOLS_LAUNCHER::Load(char *name)
 {
     if ((long)m_screen[0].index >= 0)
-        m_api->v52(m_screen[0].index);
+        m_api->DestroyCore(m_screen[0].index);
 
-    m_screen[0].index = (dword)m_api->v51(0);
+    m_screen[0].index = (dword)m_api->CreateCore(0);
 
     if ((long)m_screen[0].index < 0)
         return (void *)-1;
 
-    VAPI *view = (VAPI *)m_api->v60(m_screen[0].index);
+    VAPI *view = (VAPI *)m_api->GetCoreInterface(m_screen[0].index);
     m_screen[0].view = view;
 
     if (!view)
@@ -234,19 +234,19 @@ void *TOOLS_LAUNCHER::Load(char *name)
 
     long screenSize[2];
 
-    view->v29(screenSize);
+    view->GetScreenSize(screenSize);
 
     LAUNCHER_VIEW viewBox;
     viewBox.mode = 1;
     memset(&viewBox.left, 0, sizeof(long) * 2);
     viewBox.right = screenSize[0];
     viewBox.bottom = screenSize[1];
-    view->v68(&viewBox);
+    view->AddCamera(&viewBox);
 
-    void *handle = (void *)view->v35(name, 0x200, 0);
+    void *handle = (void *)view->CreateEntityDefault(name, 0x200, 0);
     m_handle[0] = handle;
-    view->v65((dword)handle);
-    view->v30(4);
+    view->SetControlledEntity((dword)handle);
+    view->SetFrameFlags(4);
 
     m_page = -1;
     return handle;

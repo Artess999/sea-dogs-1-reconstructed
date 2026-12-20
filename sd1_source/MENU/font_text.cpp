@@ -21,7 +21,7 @@ MenuFont::MenuFont(VAPI *api, API2D *)
     rc.bottom = 5;
 
     m_api = api;
-    m_api2d = reinterpret_cast<API2D *>(api->v59(api->v50(), 1));
+    m_api2d = reinterpret_cast<API2D *>(api->GetService(api->GetLayerId(), 1));
     if (m_api && m_api2d)
     {
         m_path = new MenuPath(g_strFontsIni, g_strResourceIni_3, (const char *)g_fontLanguage);
@@ -64,7 +64,7 @@ int MenuFont::GetFont(char *faceName, int size)
     char pszFaceName[256];
     strcpy(pszFaceName, faceName);
 
-    MENU_GAME_INFO *info = reinterpret_cast<MENU_GAME_INFO *>(m_api->v31());
+    MENU_GAME_INFO *info = reinterpret_cast<MENU_GAME_INFO *>(m_api->GetGameConfig());
     if (info)
     {
         sscanf(m_path->GetKey(info->language, faceName), g_strFormatFontSpec, &userScale, &cWeight, &charset,

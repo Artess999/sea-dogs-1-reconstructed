@@ -12,7 +12,7 @@ EXPLOSION_X_GROUP::EXPLOSION_X_GROUP()
 void EXPLOSION_X_GROUP::Activate(VAPI *api, EXPLOSION_X_REGISTRY *registry, VEC3 *origin)
 {
     m_active = 1;
-    dword effectHandle = api->v42((char *)"fountain", (char *)0);
+    dword effectHandle = api->FindEntityByName((char *)"fountain", (char *)0);
     for (int i = 0; i < 64; ++i)
     {
         long texture = registry->m_textures[rand() % 5];

@@ -31,7 +31,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
 
 dword FORT::Init(void *_API)
 {
-    g_log = (void *)((VAPI *)_API)->v12();
+    g_log = (void *)((VAPI *)_API)->GetLog();
 
     try
     {
@@ -39,19 +39,19 @@ dword FORT::Init(void *_API)
         if (!m_api)
             return 0;
 
-        m_meshService = (SERVICE *)m_api->v59(m_api->v50(), 2);
+        m_meshService = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
         if (!m_meshService)
             return 0;
 
-        m_soundService = (SOUND_API *)m_api->v59(m_api->v50(), 3);
+        m_soundService = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
         if (!m_soundService)
             return 0;
 
         m_flags = 0x19;
         unk_40 = 8;
         m_damageHandle = -1;
-        m_smokeHandle = (long)m_api->v35(g_smoke, 0x21, 0);
-        FORT_HANDLE_OBJECT *handlePointer = (FORT_HANDLE_OBJECT *)m_api->v40((dword)m_smokeHandle);
+        m_smokeHandle = (long)m_api->CreateEntityDefault(g_smoke, 0x21, 0);
+        FORT_HANDLE_OBJECT *handlePointer = (FORT_HANDLE_OBJECT *)m_api->GetEntity((dword)m_smokeHandle);
         if (handlePointer)
             handlePointer->m_owner = m_id;
 
@@ -91,12 +91,12 @@ dword FORT::ProcessMessage(LPBYTE pData)
 
         if (m_damageHandle == -1)
         {
-            m_damageHandle = (long)m_api->v35(g_damage, m_level + 1, 0);
-            FORT_HANDLE_OBJECT *handlePointer = (FORT_HANDLE_OBJECT *)m_api->v40((dword)m_damageHandle);
+            m_damageHandle = (long)m_api->CreateEntityDefault(g_damage, m_level + 1, 0);
+            FORT_HANDLE_OBJECT *handlePointer = (FORT_HANDLE_OBJECT *)m_api->GetEntity((dword)m_damageHandle);
             if (handlePointer)
             {
                 handlePointer->m_owner = m_id;
-                m_api->v46(0x0E, (dword)m_damageHandle, m_id, 0);
+                m_api->Send_Message(0x0E, (dword)m_damageHandle, m_id, 0);
             }
         }
 
@@ -126,9 +126,9 @@ dword FORT::ProcessMessage(LPBYTE pData)
                 }
 
                 if (!hasRemainingTarget)
-                    m_api->v45(0x3001, m_api->v42(g_fortCannon1, 0), 0, 0);
+                    m_api->Send_Command(0x3001, m_api->FindEntityByName(g_fortCannon1, 0), 0, 0);
                 else
-                    m_api->v45(0x3000, m_api->v42(g_fortCannon2, 0), 0, 0);
+                    m_api->Send_Command(0x3000, m_api->FindEntityByName(g_fortCannon2, 0), 0, 0);
 
                 FORT_SYSTEMDATA *systemPtr = m_systemData;
                 strcpy(systemPtr->name, g_fort);
@@ -171,7 +171,7 @@ dword FORT::ProcessMessage(LPBYTE pData)
                         break;
                 }
 
-                m_api->v46(0x200, m_ownerId, m_id, g_fsll, hitDamage, 12, pos, ownerHandle, m_id);
+                m_api->Send_Message(0x200, m_ownerId, m_id, g_fsll, hitDamage, 12, pos, ownerHandle, m_id);
 
                 dword dirVec3[3];
                 float hitPos[3];
@@ -182,13 +182,13 @@ dword FORT::ProcessMessage(LPBYTE pData)
                 hitPos[1] = pos[1];
                 hitPos[2] = pos[2];
 
-                dword explosionFxId = m_api->v47(0x0E, 0, 0, g_ss, 12, hitPos, 12, dirVec3);
-                m_api->v35(g_explosion, 40, explosionFxId);
+                dword explosionFxId = (dword)m_api->Send_Event_For_Reply(0x0E, 0, 0, g_ss, 12, hitPos, 12, dirVec3);
+                m_api->CreateEntityDefault(g_explosion, 40, explosionFxId);
 
                 if (m_damageHandle != -1)
                 {
-                    m_api->v46(0x19, (dword)m_damageHandle, m_id, g_llFff, firstHitValue, secondHitData, pos[0], pos[1],
-                               pos[2]);
+                    m_api->Send_Message(0x19, (dword)m_damageHandle, m_id, g_llFff, firstHitValue, secondHitData,
+                                        pos[0], pos[1], pos[2]);
                 }
 
                 m_soundService->PlaySoundByName(g_fhit, (dword)pos, 0);

@@ -63,7 +63,7 @@ dword FIRE::Init(void *api)
     if (!api)
         return 0;
 
-    m_service = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)api)->v50(), 2);
+    m_service = (SERVICE *)((VAPI *)m_api)->GetService(((VAPI *)api)->GetLayerId(), 2);
     if (!m_service)
         return 0;
 
@@ -103,7 +103,7 @@ dword FIRE::ProcessMessage(LPBYTE pData)
         m_pos.y = *cursor.floats++;
         m_pos.z = *cursor.floats;
 
-        FIRE_NODE *node = (FIRE_NODE *)((VAPI *)m_api)->v40(m_ownerId);
+        FIRE_NODE *node = (FIRE_NODE *)((VAPI *)m_api)->GetEntity(m_ownerId);
         if (node)
         {
             float cy = (float)cos(node->angleY);
@@ -240,7 +240,7 @@ dword FIRE::Execute(dword delta)
     }
 
     if (aliveCount == 0 && m_timer < 0)
-        (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, (word)m_id, 0);
+        (VAPI_SEND_COMMAND_OF(m_api))(m_api, 0x0C, 0, (word)m_id, 0);
 
     return 1;
 }

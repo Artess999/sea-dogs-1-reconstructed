@@ -297,7 +297,7 @@ void CMainMap::StartNewSector(long island)
         int cell = (int)(m_shipX * g_cellGridScale) - (int)(m_shipY * g_negCellGridScale) * 20;
         g_sectorActive = 1;
         g_player->m_time.TimeSet(1.0f);
-        g_dispatch->table->event(g_dispatch, 0xBCA, 5, 0, 0);
+        g_dispatch->table->Send_Message(g_dispatch, 0xBCA, 5, 0, 0);
         memcpy(m_savedState, m_playerState, 6 * sizeof(float));
         if (island < 0)
         {
@@ -345,12 +345,12 @@ void CMainMap::StartNewSector(long island)
                         break;
                     ++extraCount;
                 }
-                g_dispatch->table->event(g_dispatch, 0x204, 5, 0, g_sectorEventTag1, 0xE8, &m_eventType);
+                g_dispatch->table->Send_Message(g_dispatch, 0x204, 5, 0, g_sectorEventTag1, 0xE8, &m_eventType);
             }
         }
-        g_dispatch->table->event(g_dispatch, 0x204, 5, 0, g_sectorEventTag2, 0xE8, &m_eventType);
-        g_dispatch->table->event(g_dispatch, 0x1F40, 5, 0, g_sectorEventTag3, 0x48, nameBuf);
-        g_dispatch->table->event(g_dispatch, 0xBC2, 5, 0, 0);
+        g_dispatch->table->Send_Message(g_dispatch, 0x204, 5, 0, g_sectorEventTag2, 0xE8, &m_eventType);
+        g_dispatch->table->Send_Message(g_dispatch, 0x1F40, 5, 0, g_sectorEventTag3, 0x48, nameBuf);
+        g_dispatch->table->Send_Message(g_dispatch, 0xBC2, 5, 0, 0);
     }
     catch (int e)
     {

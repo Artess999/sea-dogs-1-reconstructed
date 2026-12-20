@@ -21,28 +21,28 @@ dword MAN::Init(void *api)
     if (!api)
         return 0;
 
-    m_meshService = (MAN_SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_meshService = (MAN_SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     if (!m_meshService)
         return 0;
 
-    m_soundService = (MAN_SERVICE *)m_api->v59(m_api->v50(), 3);
+    m_soundService = (MAN_SERVICE *)m_api->GetService(m_api->GetLayerId(), 3);
     if (!m_soundService)
         return 0;
 
-    m_extra = (VAPI *)m_api->v60(-1);
+    m_extra = (VAPI *)m_api->GetCoreInterface(-1);
     if (!m_extra)
         return 0;
 
-    m_controls = (MAN_CONTROLS *)m_extra->v46(3028, 5, 0, 0);
+    m_controls = (MAN_CONTROLS *)m_extra->Send_Message(3028, 5, 0, 0);
 
-    m_gameInfo = (MAN_GAME_INFO *)m_api->v31();
+    m_gameInfo = (MAN_GAME_INFO *)m_api->GetGameConfig();
     if (!m_gameInfo)
         return 0;
 
     m_flags = 27;
     unk_40 = 4;
-    m_api->v29(&m_screenWidth);
-    m_api->v62(1, m_id, 2);
+    m_api->GetScreenSize(&m_screenWidth);
+    m_api->SetWatcher(1, m_id, 2);
 
     m_stepPeriod = 30;
     m_visible = 0;
@@ -79,7 +79,7 @@ dword MAN::Init(void *api)
     unk_22CA4 = 0;
     m_forwardKeyDown = 0;
     m_lastLookDelta = 0;
-    m_toolbarId = m_api->v42("toolbarB", 0);
+    m_toolbarId = m_api->FindEntityByName("toolbarB", 0);
 
     for (int ringIndex = 0; ringIndex < 17; ++ringIndex)
         m_actionRing[ringIndex] = 1;
@@ -155,12 +155,12 @@ dword MAN::ProcessMessage(LPBYTE pData)
             strcpy(m_soundFileName, m_soundName);
             LoadSnd(m_soundFileName);
 
-            m_modelId = m_api->v35("model", 2, 0);
-            m_model = (MAN_ENTITY_OBJ *)m_api->v40(m_modelId);
+            m_modelId = m_api->CreateEntityDefault("model", 2, 0);
+            m_model = (MAN_ENTITY_OBJ *)m_api->GetEntity(m_modelId);
             if (m_model)
             {
-                m_api->v08(m_model->m_handle);
-                m_modelHandle = m_api->v06(1, m_modelFileName);
+                m_api->ReleaseGeometryRecord(m_model->m_handle);
+                m_modelHandle = m_api->LoadResourceByName(1, m_modelFileName);
                 m_model->m_handle = m_modelHandle;
                 m_model->m_flags |= 0x802;
                 m_model->unk_134 = (float)m_meshService->v19(m_model->m_handle, m_model->unk_11C, m_model->unk_110);
@@ -175,9 +175,9 @@ dword MAN::ProcessMessage(LPBYTE pData)
             if (_strcmpi(m_modelFileName + strlen(m_modelFileName) - 7, "_fk.cff") == 0)
             {
                 m_isFakel2 = 1;
-                dword fakel2Id = m_api->v35("fakel2", 5, 0);
+                dword fakel2Id = m_api->CreateEntityDefault("fakel2", 5, 0);
                 if ((int)fakel2Id >= 0)
-                    m_api->v46(0x0E, fakel2Id, (dword)-1, "l", m_modelId);
+                    m_api->Send_Message(0x0E, fakel2Id, (dword)-1, "l", m_modelId);
             }
 
             dword segmentCount = (dword)m_meshService->v20(m_model->m_handle);
@@ -234,10 +234,11 @@ dword MAN::ProcessMessage(LPBYTE pData)
             int repeatCount = 30;
             do
             {
-                m_api->v46(5435, m_api->v42("cam_city", 0), 0, "ff", m_model->x, m_model->z);
+                m_api->Send_Message(5435, m_api->FindEntityByName("cam_city", 0), 0, "ff", m_model->x, m_model->z);
             } while (--repeatCount);
 
-            m_api->v46(0x0E, m_api->v35("shadow", 4, 0), m_id, "ll", m_modelId, m_collisionTargetId);
+            m_api->Send_Message(0x0E, m_api->CreateEntityDefault("shadow", 4, 0), m_id, "ll", m_modelId,
+                                m_collisionTargetId);
 
             return 1;
         }
@@ -276,7 +277,7 @@ dword MAN::ProcessMessage(LPBYTE pData)
 dword MAN::ProcessMessage(dword msg, dword wParam, dword lParam)
 {
     float fade;
-    m_api->v33(-1.0f, &fade);
+    m_api->GetSetTimeScale(-1.0f, &fade);
     if (fade == 0.0)
         return 0;
 
@@ -309,7 +310,7 @@ dword MAN::ProcessMessage(dword msg, dword wParam, dword lParam)
                     m_runEnabled = 1;
                     return 1;
                 case 3:
-                    m_api->v46(0x0B80, m_api->v42("land_sector", 0), 0, 0, 0);
+                    m_api->Send_Message(0x0B80, m_api->FindEntityByName("land_sector", 0), 0, 0, 0);
                     return 1;
                 case 14:
                     m_model->angle -= 0.062831856f;
@@ -359,7 +360,7 @@ dword MAN::ProcessMessage(dword msg, dword wParam, dword lParam)
                 m_mouseY = (float)mouseY;
 
                 int cursorPoint[2];
-                m_api->v78(cursorPoint);
+                m_api->GetCursorState(cursorPoint);
                 m_cursorX = (float)cursorPoint[0];
                 m_cursorY = (float)cursorPoint[1];
                 m_lookDeltaX = (m_mouseX - m_cursorX) * 0.0015f;

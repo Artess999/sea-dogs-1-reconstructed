@@ -61,20 +61,20 @@ dword MenuEntity::Init(void *api)
     if (!g_vapi)
         return 0;
 
-    g_vapiDispatch = reinterpret_cast<VAPI_DISPATCH_OBJECT *>(g_vapi->v60((dword)-1));
+    g_vapiDispatch = reinterpret_cast<VAPI_DISPATCH_OBJECT *>(g_vapi->GetCoreInterface((dword)-1));
     if (!g_vapiDispatch)
         return 0;
 
-    g_api2d = reinterpret_cast<API2D *>(g_vapi->v59(g_vapi->v50(), 1));
+    g_api2d = reinterpret_cast<API2D *>(g_vapi->GetService(g_vapi->GetLayerId(), 1));
     InitMenuHelpers(g_api2d);
 
-    g_vapi->v62(1, m_id, 0);
+    g_vapi->SetWatcher(1, m_id, 0);
 
-    g_soundApi = reinterpret_cast<SOUND_API *>(g_vapi->v59(g_vapi->v50(), 3));
+    g_soundApi = reinterpret_cast<SOUND_API *>(g_vapi->GetService(g_vapi->GetLayerId(), 3));
     if (!g_soundApi)
         return 0;
 
-    g_unknownInterface = g_vapi->v59(g_vapi->v50(), 4);
+    g_unknownInterface = g_vapi->GetService(g_vapi->GetLayerId(), 4);
     if (!g_unknownInterface)
         return 0;
 
@@ -83,7 +83,7 @@ dword MenuEntity::Init(void *api)
     m_cursorImage = (dword)-1;
 
     dword screenSize[2];
-    g_vapi->v29(screenSize);
+    g_vapi->GetScreenSize(screenSize);
 
     g_screenRect.left = 0;
     g_screenRect.top = 0;
@@ -101,7 +101,7 @@ dword MenuEntity::Init(void *api)
     SetHelperScale(g_uiScaleX, g_uiScaleY);
     SetHelperSurface(g_primarySurface);
 
-    g_gameInfo = g_vapi->v31();
+    g_gameInfo = g_vapi->GetGameConfig();
     MENU_GAME_INFO *gameInfo = reinterpret_cast<MENU_GAME_INFO *>(g_gameInfo);
     const char *language = gameInfo->language;
     if (!gameInfo)
@@ -166,7 +166,7 @@ dword MenuEntity::Init(void *api)
         g_sliderImages[i] = (dword)LoadImageCached(sliderName, g_pathPrefix);
     }
 
-    g_vapi->v77(1, 0);
+    g_vapi->SetupCursor(1, 0);
     g_soundApi->SetMasterVolume(1.0f);
     srand(GetTickCount());
     return 1;
@@ -177,7 +177,7 @@ dword MenuEntity::Execute(dword delta)
 {
     if (!g_gameObject)
     {
-        g_gameObject = reinterpret_cast<void *>(VAPI_EVENT_OF(g_vapiDispatch)(g_vapiDispatch, 3013, 5, 0, 0));
+        g_gameObject = reinterpret_cast<void *>(VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3013, 5, 0, 0));
         if (!g_gameObject)
             return 0;
 
@@ -237,7 +237,7 @@ dword MenuEntity::Realize(dword delta, dword viewIndex)
 {
     POINT point;
     GetMenuCursorPos(&point);
-    if (g_vapi->v73(viewIndex))
+    if (g_vapi->GetCameraSlotByIndex(viewIndex))
         return 0;
 
     g_uiManager.Update();
@@ -258,13 +258,14 @@ dword MenuEntity::ProcessMessage(LPBYTE pData)
     {
         g_soundApi->SetMasterVolume(1.0f);
         g_gameObject = 0;
-        VAPI_EVENT_OF(g_vapiDispatch)(g_vapiDispatch, 517, 5, 0, g_strSll, strlen(g_strMain_2) + 1, g_strMain, 10, 600);
+        VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 517, 5, 0, g_strSll, strlen(g_strMain_2) + 1, g_strMain,
+                                             10, 600);
         if ((int)g_pendingScreen >= 0)
         {
             g_screenSwitchPending = 1;
             if ((int)g_currentScreen >= 0)
                 g_screenWindows[(int)g_currentScreen]->Activate();
-            g_vapi->v77(1, 0);
+            g_vapi->SetupCursor(1, 0);
         }
     }
     return 1;

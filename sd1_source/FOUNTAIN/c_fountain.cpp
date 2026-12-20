@@ -21,19 +21,19 @@ dword FOUNTAIN::Init(void *api)
     if (!api)
         return 0;
 
-    m_renderer = (SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_renderer = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     if (!m_renderer)
         return 0;
 
-    m_service3 = (SOUND_API *)m_api->v59(m_api->v50(), 3);
+    m_service3 = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
     if (!m_service3)
         return 0;
 
-    m_sea = (FOUNTAIN_SEA *)m_api->v40(m_api->v42((char *)"sea", 0));
+    m_sea = (FOUNTAIN_SEA *)m_api->GetEntity(m_api->FindEntityByName((char *)"sea", 0));
     if (!m_sea)
         return 0;
 
-    m_coord = (FOUNTAIN_COORD *)m_api->v40(m_api->v42((char *)"coordinator", 0));
+    m_coord = (FOUNTAIN_COORD *)m_api->GetEntity(m_api->FindEntityByName((char *)"coordinator", 0));
 
     m_flags = 1;
     memset(m_matrix, 0, sizeof(m_matrix));
@@ -107,7 +107,7 @@ dword FOUNTAIN::Realize(dword delta, dword viewIndex)
         float dir[3];
     };
 
-    FOUNTAIN_VIEW *view = (FOUNTAIN_VIEW *)m_api->v75(m_api->v73(viewIndex));
+    FOUNTAIN_VIEW *view = (FOUNTAIN_VIEW *)m_api->GetCamera(m_api->GetCameraSlotByIndex(viewIndex));
     float deltaSeconds = (float)delta * 0.001f;
 
     for (int particleIndex = 0; particleIndex < m_count; particleIndex++)

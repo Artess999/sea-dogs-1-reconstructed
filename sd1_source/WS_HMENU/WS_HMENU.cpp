@@ -76,7 +76,7 @@ dword WS_HMENU::Init(void *api)
     if (!api)
         return 0;
 
-    m_service = (SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_service = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
 
     if (!m_service)
         return 0;
@@ -87,7 +87,7 @@ dword WS_HMENU::Init(void *api)
 
     m_count = 0;
 
-    m_api->v29(m_size);
+    m_api->GetScreenSize(m_size);
 
     m_21F4 = 1;
 
@@ -99,22 +99,22 @@ dword WS_HMENU::Init(void *api)
     m_handle = 0;
     m_current = -1;
 
-    m_widget = (WIDGET_OBJECT *)m_api->v13(0);
+    m_widget = (WIDGET_OBJECT *)m_api->GetFont(0);
 
     if (!m_widget)
         return 0;
 
     m_height = (float)m_widget->fontHeight;
 
-    m_bg = (long)m_api->v35("ws_background", 0x40, 0);
+    m_bg = (long)m_api->CreateEntityDefault("ws_background", 0x40, 0);
 
     m_flags = 0;
 
-    (VAPI_EVENT_OF(m_api))(m_api, 0x385, (dword)m_bg, (dword)-1, "l", 0);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, (dword)m_bg, (dword)-1, "l", 0);
 
     m_texture = m_service->LoadTextureResource((dword) "sline.tf");
 
-    m_api->v62(1, m_id, 0);
+    m_api->SetWatcher(1, m_id, 0);
 
     return 1;
 }
@@ -140,7 +140,7 @@ dword WS_HMENU::Realize(dword a, dword b)
     RECT_F rect = m_rect;
     rect.top = m_top;
 
-    m_api->v23(rect, 0);
+    m_api->SetFontClipRect(rect, 0);
 
     for (long i = 0; i < m_count; ++i)
     {
@@ -174,7 +174,7 @@ dword WS_HMENU::Realize(dword a, dword b)
         if (m_current == i)
             style = 0;
 
-        m_api->v21(style, &rect, m_rows[i].text, 0);
+        m_api->DrawFontText(style, &rect, m_rows[i].text, 0);
     }
 
     return 0;
@@ -200,7 +200,7 @@ void WS_HMENU::Layout()
     for (long i = 0; i < m_count; ++i)
     {
         m_rows[i].x = x;
-        long textWidth = (long)m_api->v17(0, m_rows[i].text);
+        long textWidth = (long)m_api->MeasureText(0, m_rows[i].text);
         m_rows[i].width = (float)textWidth;
         x = m_rows[i].width + x + 8.0f;
     }
@@ -213,7 +213,7 @@ void WS_HMENU::Layout()
     m_clip.right = m_rect.right / (float)m_size[0];
     m_clip.bottom = m_rect.bottom / (float)m_size[1];
 
-    (VAPI_EVENT_OF(m_api))(m_api, 0x387, (dword)m_bg, m_id, "s", 0x10, &m_clip);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, (dword)m_bg, m_id, "s", 0x10, &m_clip);
 }
 
 // The six handlers (0x385, 0x387, 0x388, 0x38A, 0x38B) the bar answers.
@@ -251,7 +251,7 @@ dword WS_HMENU::ProcessMessage(LPBYTE pData)
 
         case 0x385:
             m_flags = *cursor.words;
-            (VAPI_EVENT_OF(m_api))(m_api, 0x385, (dword)m_bg, m_id, "l", m_flags);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, (dword)m_bg, m_id, "l", m_flags);
             Layout();
             break;
 
@@ -280,7 +280,7 @@ dword WS_HMENU::ProcessMessage(LPBYTE pData)
             memset(text, 0, sizeof(text));
             memcpy(text, cursor.text, len);
 
-            (VAPI_EVENT_OF(m_api))(m_api, 0x388, (dword)m_bg, m_id, "s", strlen(text) + 1, text);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x388, (dword)m_bg, m_id, "s", strlen(text) + 1, text);
 
             m_flags |= 4;
             Layout();
@@ -378,7 +378,7 @@ dword WS_HMENU::ProcessMessage(dword msg, dword wparam, dword lparam)
                     continue;
 
                 if (index >= 0 && index == m_current && m_handle)
-                    (VAPI_EVENT_OF(m_handle))(m_handle, 0x38D, m_target, m_id, "l", index);
+                    (VAPI_SEND_MESSAGE_OF(m_handle))(m_handle, 0x38D, m_target, m_id, "l", index);
                 break;
             }
 

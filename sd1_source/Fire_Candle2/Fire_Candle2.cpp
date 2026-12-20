@@ -62,7 +62,7 @@ dword FIRE_CANDLE2::Init(void *api)
     m_spawnedCount = 0;
 
     m_api = (VAPI *)api;
-    m_renderer = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 2);
+    m_renderer = (SERVICE *)((VAPI *)m_api)->GetService(((VAPI *)m_api)->GetLayerId(), 2);
 
     m_flags = 0x13;
     m_textureHandles[0] = m_renderer->LoadTextureResource((dword) "fire3.tf");

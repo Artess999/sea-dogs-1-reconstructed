@@ -87,7 +87,7 @@ BOOL CMainMap::Execute(DWORD deltaTime)
                     g_cursorOffsetY = -(g_cursorRects[3].bottom);
                 }
             }
-            g_api->v76((dword)g_cursorTex[cursorIndex]);
+            g_api->SetCursorTexture((dword)g_cursorTex[cursorIndex]);
             int speed = (int)(g_moveSpeedRemainder + (int)deltaTime) / 10;
             g_moveSpeedRemainder = (int)(g_moveSpeedRemainder + (int)deltaTime) % 10;
             cellRect = m_mapRect;

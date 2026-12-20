@@ -187,7 +187,7 @@ void __stdcall VectorConstruct(void *base, dword stride, int count, ENGINE_CTOR_
 void Engine_NoOpA();
 void Engine_NoOpB();
 
-// G01 expects this free wrapper with the same ABI as API_BASE_CON::v46.
+// G01 expects this free wrapper with the same ABI as API_BASE_CON::Send_Message.
 int __cdecl ApiBaseConSendMessage(API_BASE_CON *target, long message, long destination, long source,
                                   const char *format);
 

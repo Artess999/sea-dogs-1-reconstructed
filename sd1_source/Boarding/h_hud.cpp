@@ -30,7 +30,7 @@ byte CBOARDING_HUD::Setup(VAPI *api, BRD_SERVICE *service, PLAYER *player, float
     m_texBg = service->LoadTexture(isLeft ? g_strBoardingBrdLeftTf : g_strBoardingBrdRightTf);
     m_texMask = service->LoadTexture(g_strBoardingBrdMaskTf);
     m_texEnergy = service->LoadTexture(g_strBoardingEngybrTf);
-    m_font = api->v16(g_strFontsFont10hTf, g_strFontsFont10hTff);
+    m_font = api->LoadFont(g_strFontsFont10hTf, g_strFontsFont10hTff);
     if (m_font == (dword)-1 || m_texBg == (dword)-1)
         return 0;
 
@@ -91,8 +91,8 @@ byte CBOARDING_HUD::Setup(VAPI *api, BRD_SERVICE *service, PLAYER *player, float
     m_powerFaces[3].b = 1.0f;
 
     sprintf(m_maxCrewText, "%i", player->GetStat(6));
-    BRD_FONT_OBJECT *fontObj = (BRD_FONT_OBJECT *)api->v13(m_font);
-    int width = api->v17(m_font, m_maxCrewText);
+    BRD_FONT_OBJECT *fontObj = (BRD_FONT_OBJECT *)api->GetFont(m_font);
+    int width = api->MeasureText(m_font, m_maxCrewText);
     float leftOffset = isLeft ? 238.0f : 46.0f;
     m_maxCrew = player->m_ship.m_crewCur;
     m_maxCrewRect.left = leftOffset + x;
@@ -159,18 +159,18 @@ void CBOARDING_HUD::Draw()
     m_service->SetRenderState(7, 1);
     m_service->SetRenderState(0x16, 3);
 
-    m_api->v23(m_maxCrewRect, 0);
-    m_api->v21(m_font, &m_maxCrewRect, m_maxCrewText, 0);
+    m_api->SetFontClipRect(m_maxCrewRect, 0);
+    m_api->DrawFontText(m_font, &m_maxCrewRect, m_maxCrewText, 0);
 
     sprintf(m_crewText, "%i", m_player->m_ship.m_crewCur);
-    int textWidth = m_api->v17(m_font, m_crewText);
+    int textWidth = m_api->MeasureText(m_font, m_crewText);
     float sideOffset = m_isLeft ? 4.0f : 227.0f;
     float textLeft = ((25.0f - (float)textWidth) * 0.5f + m_panelFaces[0].x) + sideOffset;
     m_crewRect.left = textLeft;
     m_crewRect.right = textLeft + (float)textWidth;
 
-    m_api->v23(m_crewRect, 0);
-    m_api->v21(m_font, &m_crewRect, m_crewText, 0);
+    m_api->SetFontClipRect(m_crewRect, 0);
+    m_api->DrawFontText(m_font, &m_crewRect, m_crewText, 0);
 }
 
 void CBOARDING_HUD::SetHealth(float value)

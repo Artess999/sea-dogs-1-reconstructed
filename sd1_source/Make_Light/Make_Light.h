@@ -88,7 +88,7 @@ public:
             if (m_entries[i].light >= 0)
                 m_renderService->RemoveLight(m_entries[i].light);
             if (m_entries[i].effect >= 0)
-                VAPI_EVENT_OF(m_api)(m_api, 0x0C, 0, m_entries[i].effect, (char *)&g_eventData);
+                VAPI_SEND_MESSAGE_OF(m_api)(m_api, 0x0C, 0, m_entries[i].effect, (char *)&g_eventData);
         }
     }
 

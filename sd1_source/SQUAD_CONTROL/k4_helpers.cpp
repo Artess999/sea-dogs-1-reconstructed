@@ -275,8 +275,8 @@ int SQUAD_CONTROL::SelectNextShip()
                     m_entries[m_selectedIndex].m_data.m_target = (dword)m_entries[i].m_ship;
                     m_entries[i].m_data.SetSelected(1);
                     m_entries[i].m_icon.SetState(1);
-                    return (int)((VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_markerHandle, 0, g_strFormatLb_3,
-                                                        m_entries[i].m_ship->m_id, 1));
+                    return (int)((VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, m_markerHandle, 0, g_strFormatLb_3,
+                                                               m_entries[i].m_ship->m_id, 1));
                 }
                 if (m_entries[m_selectedIndex].m_data.m_target == (dword)m_entries[i].m_ship)
                     passedTarget = 1;
@@ -298,8 +298,8 @@ int SQUAD_CONTROL::SelectNextShip()
         m_entries[m_selectedIndex].m_data.m_target = (dword)m_entries[nextIndex].m_ship;
         m_entries[nextIndex].m_data.SetSelected(1);
         m_entries[nextIndex].m_icon.SetState(1);
-        return (int)((VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_markerHandle, 0, g_strFormatLb_4,
-                                            m_entries[nextIndex].m_ship->m_id, 1));
+        return (int)((VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, m_markerHandle, 0, g_strFormatLb_4,
+                                                   m_entries[nextIndex].m_ship->m_id, 1));
     }
     return nextIndex;
 }
@@ -321,8 +321,8 @@ int SQUAD_CONTROL::SelectOtherPrev()
                     m_entries[selectionPosition].m_data.m_target = (dword)m_entries[i].m_ship;
                     m_entries[i].m_data.SetSelected(1);
                     m_entries[i].m_icon.SetState(1);
-                    return (int)((VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_markerHandle, 0, g_strFormatLb_5,
-                                                        m_entries[i].m_ship->m_id, 1));
+                    return (int)((VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, m_markerHandle, 0, g_strFormatLb_5,
+                                                               m_entries[i].m_ship->m_id, 1));
                 }
                 targetSeen = (m_entries[selectionPosition].m_data.m_target == (dword)m_entries[i].m_ship);
             }
@@ -334,8 +334,8 @@ int SQUAD_CONTROL::SelectOtherPrev()
                 m_entries[m_selectedIndex].m_data.m_target = (dword)m_entries[prevPos].m_ship;
                 m_entries[prevPos].m_data.SetSelected(1);
                 m_entries[prevPos].m_icon.SetState(1);
-                return (int)((VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_markerHandle, 0, g_strFormatLb_6,
-                                                    m_entries[prevPos].m_ship->m_id, 1));
+                return (int)((VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, m_markerHandle, 0, g_strFormatLb_6,
+                                                           m_entries[prevPos].m_ship->m_id, 1));
             }
         }
         return 0;

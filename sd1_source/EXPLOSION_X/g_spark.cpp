@@ -11,7 +11,7 @@ dword EXPLOSION_X_SPARK::Init(VAPI *api, long ownerId, long texture, VEC3 *origi
     if (!api)
         return 0;
 
-    m_service = (SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_service = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     if (!m_service)
         return 0;
 
@@ -64,7 +64,7 @@ void EXPLOSION_X_SPARK::Update(float dt)
         m_active = 0;
         if (m_lifetime <= 0.0f)
             g_manager.RemoveByParent(&x);
-        (VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_effectHandle, 0, (char *)"ff", (double)x, (double)z);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, m_effectHandle, 0, (char *)"ff", (double)x, (double)z);
         return;
     }
 

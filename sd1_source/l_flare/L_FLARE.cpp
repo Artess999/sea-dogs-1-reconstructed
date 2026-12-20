@@ -28,12 +28,12 @@ dword L_FLARE::Init(void *api)
         return 0;
 
     m_flags = 0x11;
-    m_renderer = (SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_renderer = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
 
     if (!m_renderer)
         return 0;
 
-    m_view = (LFLARE_VIEW *)m_api->v75(0);
+    m_view = (LFLARE_VIEW *)m_api->GetCamera(0);
 
     if (!m_view)
         return 0;

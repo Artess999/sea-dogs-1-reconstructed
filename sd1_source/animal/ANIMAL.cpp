@@ -66,15 +66,15 @@ dword ANIMAL::Init(void *api)
 
     m_flags = 0x12;
 
-    m_renderService = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 2);
+    m_renderService = (SERVICE *)((VAPI *)m_api)->GetService(((VAPI *)m_api)->GetLayerId(), 2);
     if (!m_renderService)
         return 0;
 
-    m_secondaryService = (SOUND_API *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 3);
+    m_secondaryService = (SOUND_API *)((VAPI *)m_api)->GetService(((VAPI *)m_api)->GetLayerId(), 3);
     if (!m_renderService)
         return 0;
 
-    m_handle = (long)((VAPI *)m_api)->v06(1, "albatros.cff");
+    m_handle = (long)((VAPI *)m_api)->LoadResourceByName(1, "albatros.cff");
     if (m_handle >= 0)
     {
         m_radius = m_renderService->GetBounds(reinterpret_cast<const float &>(m_handle), PointerBitsToFloat(m_boundsB),

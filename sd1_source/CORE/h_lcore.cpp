@@ -163,7 +163,7 @@ dword LCORE::ProcessMessage(LPBYTE pMData)
                 return 1;
             }
             case 2010:
-                m_api->v77(2, 0);
+                m_api->SetupCursor(2, 0);
                 return 1;
             case 2017:
             {
@@ -201,20 +201,21 @@ dword LCORE::ProcessMessage(LPBYTE pMData)
             case 3002:
                 m_mode = 0;
                 m_cinemaMenu = 0;
-                m_api->v49(2, m_slots[0].handle, 0);
+                m_api->SetWorldState(2, m_slots[0].handle, 0);
                 {
                     VAPI *iface = m_slots[0].iface;
-                    CORE_ApiTable(iface)->event(iface, 23, iface->v66(), 0, g_argTypeRefreshSubInterface, 1);
-                    CORE_ENV *env = (CORE_ENV *)m_api->v31();
+                    CORE_ApiTable(iface)->event(iface, 23, iface->GetSelectedEntityId(), 0,
+                                                g_argTypeRefreshSubInterface, 1);
+                    CORE_ENV *env = (CORE_ENV *)m_api->GetGameConfig();
                     if (env && (env->unk_000[20] & 1))
                         m_service1->SetRenderState(2, 2);
                 }
-                m_api->v77(m_previousViewMode, 0);
+                m_api->SetupCursor(m_previousViewMode, 0);
                 {
                     CORE_VIEW view;
                     view.flags = 16;
                     view.unk_A0 = 0;
-                    m_api->v32(&view, 0);
+                    m_api->ChangeMode(&view, 0);
                 }
                 return 1;
             case 3003:
@@ -303,7 +304,7 @@ dword LCORE::ProcessMessage(LPBYTE pMData)
                         unk_988 = 0;
                     }
                 }
-                m_slots[0].iface->v63(-1);
+                m_slots[0].iface->SetWatcherLimit(-1);
                 return 1;
             case 3012:
                 return strlen(m_slots[0].name) != 0;
@@ -442,18 +443,19 @@ dword LCORE::ProcessMessage(LPBYTE pMData)
                         m_mode = 0;
                     else
                         m_mode = m_previousMode;
-                    m_api->v49(2, m_slots[m_mode].handle, 0);
+                    m_api->SetWorldState(2, m_slots[m_mode].handle, 0);
                     VAPI *iface = m_slots[m_mode].iface;
-                    CORE_ApiTable(iface)->event(iface, 23, iface->v66(), 0, g_argTypeRefreshMainInterface, 1);
-                    CORE_ENV *env = (CORE_ENV *)m_api->v31();
+                    CORE_ApiTable(iface)->event(iface, 23, iface->GetSelectedEntityId(), 0,
+                                                g_argTypeRefreshMainInterface, 1);
+                    CORE_ENV *env = (CORE_ENV *)m_api->GetGameConfig();
                     if (env && (env->unk_000[20] & 1))
                         m_service1->SetRenderState(2, 2);
-                    m_api->v30(4);
+                    m_api->SetFrameFlags(4);
                     {
                         CORE_VIEW view;
                         view.flags = 16;
                         view.unk_A0 = 0;
-                        m_api->v32(&view, 0);
+                        m_api->ChangeMode(&view, 0);
                     }
                     m_cinemaMenu = 0;
                     return 1;
@@ -478,7 +480,7 @@ dword LCORE::ProcessMessage(LPBYTE pMData)
                 }
                 m_returnToMenu = 1;
                 unk_330 = 1;
-                m_slots[0].iface->v63(1);
+                m_slots[0].iface->SetWatcherLimit(1);
                 m_slots[0].name[0] = 0;
                 return 1;
             }

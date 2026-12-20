@@ -61,7 +61,7 @@ SQC_COMMAND::SQC_COMMAND()
 SQC_COMMAND::~SQC_COMMAND()
 {
     if ((int)m_font > 0)
-        m_api->v89((dword)m_font);
+        m_api->ReleaseFontPage((dword)m_font);
 }
 
 int SQC_COMMAND::Setup(VAPI *api, SERVICE *service)
@@ -79,17 +79,17 @@ int SQC_COMMAND::Setup(VAPI *api, SERVICE *service)
     RECT srcRect = {0, 0, 128, 20};
     RECT texRect = {0, 0, 128, 128};
     m_quad.SetupEx(m_texture, rc, service, texRect, srcRect);
-    m_font = api->v87(g_strArial, 10, 0);
-    api->v88((dword)m_font);
-    m_textWidth = api->v93(m_text);
+    m_font = api->LoadFontPage(g_strArial, 10, 0);
+    api->SetCurrentFontPage((dword)m_font);
+    m_textWidth = api->MeasureCurrentText(m_text);
     return 1;
 }
 
 dword SQC_COMMAND::SetText(const char *text)
 {
     strcpy(m_text, text);
-    m_api->v88((dword)m_font);
-    m_textWidth = m_api->v93(m_text);
+    m_api->SetCurrentFontPage((dword)m_font);
+    m_textWidth = m_api->MeasureCurrentText(m_text);
     return m_textWidth;
 }
 
@@ -102,8 +102,8 @@ void SQC_COMMAND::Draw(RECT *rc)
     m_quad.SetRect(rc);
     float x = (float)(128 - (int)m_textWidth) * 0.5f + (float)rc->left;
     float y = (float)rc->top + 2.0f;
-    m_api->v88((dword)m_font);
-    m_api->v90(0, 0, 0);
-    m_api->v22(0);
-    m_api->v94(TruncToDword(x), TruncToDword(y), m_text);
+    m_api->SetCurrentFontPage((dword)m_font);
+    m_api->SetFontColor(0, 0, 0);
+    m_api->SetFontCacheClipRect(0);
+    m_api->DrawCurrentPageText(TruncToDword(x), TruncToDword(y), m_text);
 }

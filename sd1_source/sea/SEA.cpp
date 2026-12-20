@@ -244,7 +244,7 @@ dword SEA::Init(void *api)
     if (!api)
         return 0;
 
-    m_service = (SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_service = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     if (!m_service)
         return 0;
 
@@ -333,7 +333,8 @@ dword SEA::Init(void *api)
     Execute(1);
 
     unk_381A0 = 0;
-    SEA_COORDINATOR *coordinator = (SEA_COORDINATOR *)m_api->v40(m_api->v42(g_strCoordinatorInit, 0));
+    SEA_COORDINATOR *coordinator =
+        (SEA_COORDINATOR *)m_api->GetEntity(m_api->FindEntityByName(g_strCoordinatorInit, 0));
     if (coordinator)
         coordinator->SetInt(12, m_time);
 
@@ -342,7 +343,7 @@ dword SEA::Init(void *api)
 
 dword SEA::Execute(dword delta)
 {
-    SEA_COORDINATOR *coordinator = (SEA_COORDINATOR *)m_api->v40(m_api->v42(g_strCoordinator, 0));
+    SEA_COORDINATOR *coordinator = (SEA_COORDINATOR *)m_api->GetEntity(m_api->FindEntityByName(g_strCoordinator, 0));
     if (coordinator)
     {
         m_time = coordinator->GetInt(12);
@@ -386,11 +387,11 @@ dword SEA::Execute(dword delta)
             Execute(1);
         }
 
-        dword islandHandle = m_api->v42(g_strIsland, 0);
+        dword islandHandle = m_api->FindEntityByName(g_strIsland, 0);
         if (islandHandle != m_islandHandle)
         {
             m_islandHandle = islandHandle;
-            SEA_ISLAND *island = (SEA_ISLAND *)m_api->v40(islandHandle);
+            SEA_ISLAND *island = (SEA_ISLAND *)m_api->GetEntity(islandHandle);
             if (!island)
                 return 0;
 
@@ -537,7 +538,7 @@ dword SEA::ProcessMessage(LPBYTE pData)
     if (islandHandle != m_islandHandle)
     {
         m_islandHandle = islandHandle;
-        SEA_ISLAND *island = (SEA_ISLAND *)m_api->v40(islandHandle);
+        SEA_ISLAND *island = (SEA_ISLAND *)m_api->GetEntity(islandHandle);
         if (!island)
             return 0;
 
@@ -569,9 +570,9 @@ dword SEA::ProcessMessage(LPBYTE pData)
 
 dword SEA::Realize(dword, dword viewIndex)
 {
-    dword viewportId = m_api->v73(viewIndex);
+    dword viewportId = m_api->GetCameraSlotByIndex(viewIndex);
     memset(m_value, 0, sizeof(m_value));
-    SEA_VIEW *view = (SEA_VIEW *)m_api->v75(viewportId);
+    SEA_VIEW *view = (SEA_VIEW *)m_api->GetCamera(viewportId);
     m_angleStep = view->m_fovScale * 0.037500001f;
 
     if (m_islandHandle != (dword)-1)
@@ -622,7 +623,7 @@ dword SEA::Realize(dword, dword viewIndex)
         }
     }
 
-    view = (SEA_VIEW *)m_api->v75(viewportId);
+    view = (SEA_VIEW *)m_api->GetCamera(viewportId);
     SEA_VEC3 pos;
     SEA_VEC3 origPos;
     SEA_VEC3 ang;

@@ -32,12 +32,12 @@ dword WS_EDITSTRING::Init(void *api)
     if (!api)
         return 0;
 
-    m_service = (SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_service = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
 
     if (!m_service)
         return 0;
 
-    m_api->v29(m_size);
+    m_api->GetScreenSize(m_size);
 
     m_visible = 1;
     unk_10F0 = 1;
@@ -61,17 +61,17 @@ dword WS_EDITSTRING::Init(void *api)
 
     m_limit = 0x1000;
 
-    g_widget = (WIDGET_OBJECT *)m_api->v13(0);
+    g_widget = (WIDGET_OBJECT *)m_api->GetFont(0);
 
-    m_bg = (long)m_api->v35("ws_background", unk_28 - 1, 0);
+    m_bg = (long)m_api->CreateEntityDefault("ws_background", unk_28 - 1, 0);
 
     m_scale = 0.0027f;
 
     m_flags = 0;
 
-    (VAPI_EVENT_OF(m_api))(m_api, 0x385, (dword)m_bg, (dword)-1, "l", 0);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, (dword)m_bg, (dword)-1, "l", 0);
 
-    m_api->v62(1, m_id, 2);
+    m_api->SetWatcher(1, m_id, 2);
 
     return 1;
 }
@@ -112,19 +112,19 @@ dword WS_EDITSTRING::Realize(dword, dword)
     drawRect.right = drawRect.right - 4.0f;
 
     drawRect.Floor();
-    m_api->v23(drawRect, 0);
+    m_api->SetFontClipRect(drawRect, 0);
 
     if (!m_active && (m_flags & 0x2000))
     {
-        long textWidth = (long)m_api->v17(0, m_text);
+        long textWidth = (long)m_api->MeasureText(0, m_text);
         drawRect.left = drawRect.left + ((drawRect.right - drawRect.left) - (float)textWidth) * 0.5f;
     }
 
     drawRect.Floor();
-    m_api->v21(m_font, &drawRect, m_text + m_scroll, 0);
+    m_api->DrawFontText(m_font, &drawRect, m_text + m_scroll, 0);
 
     drawRect.top = drawRect.top + 2.0f;
-    m_api->v23(drawRect, 0);
+    m_api->SetFontClipRect(drawRect, 0);
 
     if (m_active)
     {
@@ -137,11 +137,11 @@ dword WS_EDITSTRING::Realize(dword, dword)
             strncpy(visibleText, m_text + m_scroll, m_cursor - m_scroll);
             visibleText[m_cursor - m_scroll] = 0;
 
-            long textWidth = (long)m_api->v17(m_font, visibleText);
+            long textWidth = (long)m_api->MeasureText(m_font, visibleText);
             drawRect.left = (float)textWidth + drawRect.left;
             drawRect.Floor();
 
-            m_api->v21(m_font, &drawRect, "|", 0);
+            m_api->DrawFontText(m_font, &drawRect, "|", 0);
         }
     }
 
@@ -168,14 +168,14 @@ void WS_EDITSTRING::Layout()
     {
         m_rect.right = ((m_flags & 2) ? (float)m_size[0] * m_scale * 2.0f + 4.0f : 0.0f) + m_rect.left;
 
-        long textWidth = (long)m_api->v17(0, m_text);
+        long textWidth = (long)m_api->MeasureText(0, m_text);
         m_rect.right = (float)(textWidth + 0x12) + m_rect.right;
     }
 
     m_clip.bottom = m_rect.bottom / (float)m_size[1];
     m_clip.right = m_rect.right / (float)m_size[0];
 
-    (VAPI_EVENT_OF(m_api))(m_api, 0x387, (dword)m_bg, m_id, "s", 0x10, &m_clip);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, (dword)m_bg, m_id, "s", 0x10, &m_clip);
 }
 
 dword WS_EDITSTRING::ProcessMessage(LPBYTE pData)
@@ -200,7 +200,7 @@ dword WS_EDITSTRING::ProcessMessage(LPBYTE pData)
 
         case 0x385:
             m_flags = *cursor.words;
-            (VAPI_EVENT_OF(m_api))(m_api, 0x385, (dword)m_bg, m_id, "l", m_flags);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, (dword)m_bg, m_id, "l", m_flags);
             m_active = (m_flags >> 11) & 1;
             Layout();
             return 0;
@@ -229,7 +229,7 @@ dword WS_EDITSTRING::ProcessMessage(LPBYTE pData)
             memset(eventText, 0, sizeof(eventText));
             memcpy(eventText, cursor.text, len);
 
-            (VAPI_EVENT_OF(m_api))(m_api, 0x388, (dword)m_bg, m_id, "s", strlen(eventText) + 1, eventText);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x388, (dword)m_bg, m_id, "s", strlen(eventText) + 1, eventText);
 
             m_flags |= 4;
             Layout();
@@ -237,7 +237,7 @@ dword WS_EDITSTRING::ProcessMessage(LPBYTE pData)
         }
 
         case 0x389:
-            (VAPI_EVENT_OF(m_api))(m_api, 0x389, (dword)m_bg, m_id, "s", cursor.words[0], cursor.text + 4);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x389, (dword)m_bg, m_id, "s", cursor.words[0], cursor.text + 4);
             return 0;
 
         case 0x38A:
@@ -268,17 +268,17 @@ dword WS_EDITSTRING::ProcessMessage(LPBYTE pData)
 
         case 0x398:
             m_enabled = (long)*cursor.words;
-            (VAPI_EVENT_OF(m_api))(m_api, 0x398, (dword)m_bg, m_id, "l", m_enabled);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x398, (dword)m_bg, m_id, "l", m_enabled);
             return 0;
 
         case 0x399:
             m_scale = cursor.floats[0];
-            (VAPI_EVENT_OF(m_api))(m_api, 0x399, (dword)m_bg, m_id, "f", (double)m_scale);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x399, (dword)m_bg, m_id, "f", (double)m_scale);
             Layout();
             return 0;
 
         case 0x39A:
-            (VAPI_EVENT_OF(m_api))(m_api, 0x39A, (dword)m_bg, m_id, "s", cursor.words[0], cursor.text + 4);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x39A, (dword)m_bg, m_id, "s", cursor.words[0], cursor.text + 4);
             return 0;
     }
 
@@ -303,7 +303,7 @@ void WS_EDITSTRING::AdjustScroll()
         strncpy(visibleText, m_text + m_scroll, m_cursor - m_scroll);
         visibleText[m_cursor - m_scroll] = 0;
 
-        long textWidth = (long)m_api->v17(m_font, visibleText);
+        long textWidth = (long)m_api->MeasureText(m_font, visibleText);
         if ((float)textWidth < maxWidth)
             return;
 
@@ -421,7 +421,7 @@ void WS_EDITSTRING::KeyPress(dword key)
 
         case 0x0D:
             if (m_handle)
-                (VAPI_EVENT_OF(m_handle))(m_handle, 0x393, m_target, m_id, "s", strlen(m_text) + 1, m_text);
+                (VAPI_SEND_MESSAGE_OF(m_handle))(m_handle, 0x393, m_target, m_id, "s", strlen(m_text) + 1, m_text);
             break;
 
         case 0x24:

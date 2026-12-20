@@ -29,7 +29,7 @@ public:
     virtual ~WS_EDITSTRING()
     {
         if (m_bg > 0)
-            (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, (dword)m_bg, 0);
+            (VAPI_SEND_COMMAND_OF(m_api))(m_api, 0x0C, 0, (dword)m_bg, 0);
     }
 
     virtual dword Init(void *api);

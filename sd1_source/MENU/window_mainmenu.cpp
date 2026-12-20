@@ -119,7 +119,7 @@ void MainMenuWindow::Show()
         m_created = 1;
     }
     DrawImageAt(m_screenSurface, m_backgroundSurface, 0, 0, 0);
-    int state = VAPI_EVENT_OF(g_vapiDispatch)(g_vapiDispatch, 3012, 5, 0, 0) ? 0 : 3;
+    int state = VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3012, 5, 0, 0) ? 0 : 3;
     ((MenuButton *)m_buttonSlots[3].m_widget)->SetState(state);
     ((MenuButton *)m_buttonSlots[2].m_widget)->SetState(state);
     m_ui2d->SetModal(0);
@@ -151,7 +151,7 @@ BOOL MainMenuWindow::OnNotify(void *p)
     MESSAGE_HEAD head = ((MESSAGE *)p)->head;
     if (head.type == 23)
     {
-        int state = VAPI_EVENT_OF(g_vapiDispatch)(g_vapiDispatch, 3012, 5, 0, 0) ? 0 : 3;
+        int state = VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3012, 5, 0, 0) ? 0 : 3;
         ((MenuButton *)m_buttonSlots[3].m_widget)->SetState(state);
     }
     return 1;
@@ -177,9 +177,9 @@ int MainMenuWindow::Input(int msg, int wParam, int lParam)
                 break;
 
             case 27:
-                if (VAPI_EVENT_OF(g_vapiDispatch)(g_vapiDispatch, 3012, 5, 0, 0))
+                if (VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3012, 5, 0, 0))
                 {
-                    VAPI_EVENT_OF(g_vapiDispatch)(g_vapiDispatch, 3002, 5, 0, 0);
+                    VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3002, 5, 0, 0);
                 }
                 break;
 
@@ -259,7 +259,7 @@ int __fastcall MainMenuButtonNotify(MenuButton *button, MainMenuWindow *window)
         switch (button->m_id)
         {
             case 0:
-                if (VAPI_EVENT_OF(g_vapiDispatch)(g_vapiDispatch, 3012, 5, 0, 0))
+                if (VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3012, 5, 0, 0))
                 {
                     result = g_messageBoxWindow->OpenDialog(window->m_screenSurface, window->m_newGameText, 0, 3,
                                                             (int)MainMenuConfirmNotify);
@@ -279,7 +279,7 @@ int __fastcall MainMenuButtonNotify(MenuButton *button, MainMenuWindow *window)
                         ship->unk_530 = 0x3F800000;
                         memset(&ship->m_rigBlock, 0, 0x50);
                     }
-                    result = VAPI_EVENT_OF(g_vapiDispatch)(g_vapiDispatch, 3014, 5, 0, 0);
+                    result = VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3014, 5, 0, 0);
                 }
                 break;
 
@@ -292,7 +292,7 @@ int __fastcall MainMenuButtonNotify(MenuButton *button, MainMenuWindow *window)
                 break;
 
             case 3:
-                result = VAPI_EVENT_OF(g_vapiDispatch)(g_vapiDispatch, 3002, 5, 0, 0);
+                result = VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3002, 5, 0, 0);
                 break;
 
             case 4:
@@ -325,7 +325,7 @@ void __fastcall MainMenuConfirmNotify(int data, int button)
         {
             if (data == 6)
             {
-                VAPI_EVENT_OF(g_vapiDispatch)(g_vapiDispatch, 11, 2, 0, 0);
+                VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 11, 2, 0, 0);
             }
             g_mainMenuWindow->m_refresh = 1;
         }
@@ -344,7 +344,7 @@ void __fastcall MainMenuConfirmNotify(int data, int button)
                 ship->unk_530 = 0x3F800000;
                 memset(&ship->m_rigBlock, 0, 0x50);
             }
-            VAPI_EVENT_OF(g_vapiDispatch)(g_vapiDispatch, 3014, 5, 0, 0);
+            VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3014, 5, 0, 0);
             g_mainMenuWindow->m_refresh = 1;
         }
     }

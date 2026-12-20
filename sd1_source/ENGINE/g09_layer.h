@@ -203,7 +203,7 @@ public:
     int GetHandleSlot(int handle);                  // 0x412590
     ENGINE_ENTITY *GetEntity(int handle);           // 0x4125C0
     BOOL DeleteEntity(int handle, int freeEntity);  // 0x412610
-    int OpenEntity(const char *name, int mode);     // 0x412CC0
+    int FindEntityByName(const char *moduleName, const char *dataName);  // 0x412CC0
     int FindEntityByServiceId(int serviceId);       // 0x412D30
     int SelectNextEntity();                         // 0x412D90
     int CreateEntity(const char *name, const char *category, int configId, int, int type,

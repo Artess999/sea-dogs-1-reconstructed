@@ -40,7 +40,7 @@ KeyControlsWindow::~KeyControlsWindow()
 int KeyControlsWindow::Create()
 {
     m_ui2d = new Menu2D(g_vapi, 0);
-    g_keyTable = VAPI_EVENT_OF(g_vapiDispatch)(g_vapiDispatch, 0xBD4, 5, 0, 0);
+    g_keyTable = VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 0xBD4, 5, 0, 0);
     m_backgroundSurface = LoadImageUncached(g_menuPath->GetKey(g_strKeyControls, g_strBackground_2), g_pathPrefix);
     m_offsetX = 0;
     m_offsetY = 0;

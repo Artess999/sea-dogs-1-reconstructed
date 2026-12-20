@@ -36,10 +36,10 @@ int CORE_ACTION::SetData(CORE_PLAYER *current, CORE_PLAYER **players, int count,
 
 void CORE_ACTION::LogMessage(int, const char *text)
 {
-    int handle = m_api->v42(g_logTerminalLookup, 0);
+    int handle = m_api->FindEntityByName(g_logTerminalLookup, 0);
     m_msgTerminal = handle;
     if (handle < 0)
-        m_msgTerminal = m_api->v35(g_logTerminalCreate, 510, 0);
+        m_msgTerminal = m_api->CreateEntityDefault(g_logTerminalCreate, 510, 0);
     CORE_ApiTable(m_api)->event(m_api, 14, m_msgTerminal, 0, g_logArgType, (dword)strlen(text) + 1, text);
 }
 
@@ -62,7 +62,7 @@ int CORE_ACTION::LoadAction(VAPI *api, const char *name)
     if (!api)
         return 0;
     m_api = api;
-    m_dispatch = (VAPI *)m_api->v60(-1);
+    m_dispatch = (VAPI *)m_api->GetCoreInterface(-1);
     if (!m_dispatch)
         return 0;
 
@@ -71,7 +71,7 @@ int CORE_ACTION::LoadAction(VAPI *api, const char *name)
     rect[1] = 1.0f;
     rect[2] = 0.0f;
     rect[3] = 0.0f;
-    int window = m_api->v36(g_actionWindowClassName, g_actionWindowName, 0, -1, 512, 0);
+    int window = m_api->CreateEntity(g_actionWindowClassName, g_actionWindowName, 0, -1, 512, 0);
     m_window = window;
     CORE_ApiTable(m_api)->event(m_api, 14, window, 0, g_actionRectArgType, 16, rect,
                                 (dword)strlen(g_actionLayoutName) + 1, g_actionLayoutValue);
@@ -80,10 +80,10 @@ int CORE_ACTION::LoadAction(VAPI *api, const char *name)
     wsprintfA(m_text, g_actionLogTitleFormat, name);
     if (m_logEnabled)
     {
-        int handle = m_api->v42(g_actionLogTerminalLookup, 0);
+        int handle = m_api->FindEntityByName(g_actionLogTerminalLookup, 0);
         m_msgTerminal = handle;
         if (handle < 0)
-            m_msgTerminal = m_api->v35(g_actionLogTerminalCreate, 510, 0);
+            m_msgTerminal = m_api->CreateEntityDefault(g_actionLogTerminalCreate, 510, 0);
         CORE_ApiTable(m_api)->event(m_api, 14, m_msgTerminal, 0, g_actionLogArgType, (dword)strlen(m_text) + 1, m_text);
     }
 
@@ -98,10 +98,10 @@ int CORE_ACTION::LoadAction(VAPI *api, const char *name)
     if (size == (DWORD)-1)
     {
         wsprintfA(m_text, g_invalidActionFileFormat, name);
-        int handle = m_api->v42(g_actionLogTerminalLookup, 0);
+        int handle = m_api->FindEntityByName(g_actionLogTerminalLookup, 0);
         m_msgTerminal = handle;
         if (handle < 0)
-            m_msgTerminal = m_api->v35(g_actionLogTerminalCreate, 510, 0);
+            m_msgTerminal = m_api->CreateEntityDefault(g_actionLogTerminalCreate, 510, 0);
         CORE_ApiTable(m_api)->event(m_api, 14, m_msgTerminal, 0, g_actionLogArgType, (dword)strlen(m_text) + 1, m_text);
         CloseHandle(h);
         return 0;
@@ -170,7 +170,7 @@ void CORE_ACTION::GetGoodsText(char *name, const char *key, char *out)
     if (!name)
         return;
     strcpy(out, key);
-    CORE_ENV *env = (CORE_ENV *)m_api->v31();
+    CORE_ENV *env = (CORE_ENV *)m_api->GetGameConfig();
     if (!env)
         return;
 
@@ -483,7 +483,7 @@ int CORE_ACTION::RunAction(char *text)
                         LogMessage(0, firstArg);
                         if (m_api)
                         {
-                            int h = m_api->v42(g_squadControlWindowName, 0);
+                            int h = m_api->FindEntityByName(g_squadControlWindowName, 0);
                             CORE_ApiTable(m_api)->cmd(m_api, 14, h);
                         }
                     }
@@ -787,7 +787,7 @@ int CORE_ACTION::RunAction(char *text)
                     wsprintfA(m_text, g_nodeLinkStateLogFormat, nodeName, linkName, state);
                     if (m_logEnabled)
                         LogMessage(0, m_text);
-                    int h = m_api->v42(g_dialogTerminalWindowName, 0);
+                    int h = m_api->FindEntityByName(g_dialogTerminalWindowName, 0);
                     if (h > 0)
                         CORE_ApiTable(m_api)->event(m_api, 9001, h, 0, 0);
                 }

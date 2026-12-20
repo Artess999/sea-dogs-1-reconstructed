@@ -19,7 +19,7 @@ CVECTOR CAMERA_FOLLOW::Move(CVECTOR prev_pos, CVECTOR pos)
 
         for (hitIndex = 0; hitIndex < hitCount; ++hitIndex)
         {
-            CAMERA_ENTITY *entity = (CAMERA_ENTITY *)m_api->v40(hitList[hitIndex].entityId);
+            CAMERA_ENTITY *entity = (CAMERA_ENTITY *)m_api->GetEntity(hitList[hitIndex].entityId);
             dword oldMeshState = m_service->SetMeshFrame(entity->meshHandle, 0);
             Vertex3DF *vertices;
             Triangle3DF *triangles;

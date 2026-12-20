@@ -430,7 +430,7 @@ BOOL RansackTransfer::OnNotify(void *message)
     MESSAGE_HEAD head = *static_cast<const MESSAGE_HEAD *>(message);
     if (head.type == 23)
     {
-        g_api->v77(1, 0);
+        g_api->SetupCursor(1, 0);
         Render();
         m_refresh = 1;
     }

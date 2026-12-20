@@ -20,7 +20,7 @@ dword SHELF::Init(void *api)
     if (!api)
         return 0;
 
-    m_service = (SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_service = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     if (!m_service)
         return 0;
 
@@ -129,7 +129,7 @@ static inline void MakeEdgeVertex(SHELF_VERTEX *dstVertex, SHELF_VERTEX *srcVert
 dword SHELF::Realize(dword, dword)
 {
 
-    SHELF_VIEW *cameraView = (SHELF_VIEW *)m_api->v75(0);
+    SHELF_VIEW *cameraView = (SHELF_VIEW *)m_api->GetCamera(0);
     VEC3 cameraPos = cameraView->pos;
 
     float viewMatrix[16];
@@ -137,7 +137,7 @@ dword SHELF::Realize(dword, dword)
     viewMatrix[0] = viewMatrix[5] = viewMatrix[10] = 1.0f;
     m_service->ApplyTransform((dword)viewMatrix);
 
-    SHELF_ISLAND *island = (SHELF_ISLAND *)m_api->v40(m_api->v42((char *)"ISLAND", 0));
+    SHELF_ISLAND *island = (SHELF_ISLAND *)m_api->GetEntity(m_api->FindEntityByName((char *)"ISLAND", 0));
 
     float islandRadiusSq;
     int useBillboard = (island == 0);

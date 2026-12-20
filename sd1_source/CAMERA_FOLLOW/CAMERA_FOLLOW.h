@@ -270,7 +270,7 @@ class CAMERA_FOLLOW : public CAMERA_FOLLOW_BASE
 public:
     virtual ~CAMERA_FOLLOW()
     {
-        m_api->v62(0, m_id, 0);
+        m_api->SetWatcher(0, m_id, 0);
     }
 
     virtual dword Init(void *apiPtr);

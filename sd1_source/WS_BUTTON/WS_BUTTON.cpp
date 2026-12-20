@@ -76,12 +76,12 @@ dword WS_BUTTON::Init(void *api)
     if (!api)
         return 0;
 
-    m_service = (SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_service = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
 
     if (!m_service)
         return 0;
 
-    m_api->v29(&m_10C8);
+    m_api->GetScreenSize(&m_10C8);
 
     m_visible = 1;
     g_height = (float)m_10C8 * 0.00125f;
@@ -95,19 +95,19 @@ dword WS_BUTTON::Init(void *api)
 
     memset(m_data, 0, sizeof(m_data));
 
-    g_widget = (WIDGET_OBJECT *)m_api->v13(0);
+    g_widget = (WIDGET_OBJECT *)m_api->GetFont(0);
 
     if (!g_widget)
         return 0;
 
-    m_bg = m_api->v35("ws_background", 0x40, 0);
+    m_bg = m_api->CreateEntityDefault("ws_background", 0x40, 0);
     m_10A8 = 0;
 
-    (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_bg, (dword)-1, "l", 0);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_bg, (dword)-1, "l", 0);
 
     m_texture = m_service->LoadTextureResource((dword) "sline.tf");
 
-    m_api->v62(1, m_id, 2);
+    m_api->SetWatcher(1, m_id, 2);
 
     return 1;
 }
@@ -145,7 +145,7 @@ void WS_BUTTON::SetText()
         double right = (double)m_rect.left + h;
         m_rect.right = (float)right;
 
-        long width = (long)m_api->v17(0, m_data);
+        long width = (long)m_api->MeasureText(0, m_data);
 
         m_rect.right = (float)(width + 12) + m_rect.right;
     }
@@ -153,7 +153,7 @@ void WS_BUTTON::SetText()
     m_textRect.right = m_rect.right / (float)m_10C8;
     m_textRect.bottom = m_rect.bottom / (float)m_10CC;
 
-    (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_bg, m_id, "s", 0x10, &m_textRect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, m_bg, m_id, "s", 0x10, &m_textRect);
 }
 
 // Slot 3 (Realize): hold-to-repeat while the cursor sits inside the button.
@@ -184,7 +184,7 @@ dword WS_BUTTON::Execute(dword delta)
 
     long step = (m_10A4 > 3000) ? 10 : 1;
 
-    (VAPI_EVENT_OF(m_10F0))(m_10F0, 0x38D, m_10E8, m_id, "ll", step * m_10BC, (dword)m_10F0);
+    (VAPI_SEND_MESSAGE_OF(m_10F0))(m_10F0, 0x38D, m_10E8, m_id, "ll", step * m_10BC, (dword)m_10F0);
 
     return 0;
 }
@@ -199,7 +199,7 @@ dword WS_BUTTON::Realize(dword a, dword b)
     dword old;
 
     RECT_F r = m_rect;
-    m_api->v23(r, 0);
+    m_api->SetFontClipRect(r, 0);
 
     if (m_10A8 & 2)
     {
@@ -232,7 +232,7 @@ dword WS_BUTTON::Realize(dword a, dword b)
             m_service->SetRenderState(0x17, old);
     }
 
-    long width = (long)m_api->v17(0, m_data);
+    long width = (long)m_api->MeasureText(0, m_data);
 
     r.left = (r.right - r.left - (float)width) * 0.5f + r.left;
 
@@ -241,7 +241,7 @@ dword WS_BUTTON::Realize(dword a, dword b)
     if (m_108C == 1)
         font = 0;
 
-    m_api->v21(font, &r, m_data, 0);
+    m_api->DrawFontText(font, &r, m_data, 0);
 
     return 0;
 }
@@ -267,7 +267,7 @@ dword WS_BUTTON::ProcessMessage(dword msg, dword a, dword b)
             dword inside = m_rect.IsInside(pt.x, pt.y);
 
             if (inside && m_10F0)
-                (VAPI_EVENT_OF(m_10F0))(m_10F0, 0x38D, m_10E8, m_id, "ll", m_10BC, (dword)m_10F0);
+                (VAPI_SEND_MESSAGE_OF(m_10F0))(m_10F0, 0x38D, m_10E8, m_id, "ll", m_10BC, (dword)m_10F0);
 
             m_10BC = 0;
             m_108C = inside ? 1 : 0;
@@ -341,7 +341,7 @@ dword WS_BUTTON::ProcessMessage(LPBYTE pData)
 
         case 0x385:
             m_10A8 = *cursor.words;
-            (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_bg, m_id, "l", m_10A8);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_bg, m_id, "l", m_10A8);
             m_10BC = 0;
             break;
 
@@ -368,7 +368,7 @@ dword WS_BUTTON::ProcessMessage(LPBYTE pData)
             memset(text, 0, sizeof(text));
             memcpy(text, cursor.text, len);
 
-            (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_bg, m_id, "s", strlen(text) + 1, text);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x388, m_bg, m_id, "s", strlen(text) + 1, text);
 
             m_10A8 |= 4;
             break;

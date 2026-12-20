@@ -12,11 +12,11 @@ dword MAKE_LIGHT::Init(void *api)
     if (!api)
         return 0;
 
-    m_renderService = (SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_renderService = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     if (!m_renderService)
         return 0;
 
-    m_secondaryService = (SOUND_API *)m_api->v59(m_api->v50(), 3);
+    m_secondaryService = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
     if (!m_secondaryService)
         return 0;
 
@@ -65,9 +65,9 @@ dword MAKE_LIGHT::ProcessMessage(LPBYTE pData)
 
             if (strcmp(frameName, "lm") == 0)
             {
-                m_entries[m_entryIndex].effect = m_api->v35("fakel", 0x27, 0);
-                VAPI_EVENT_OF(m_api)(m_api, 0x0E, m_entries[m_entryIndex].effect, 0, "fff", frame->pos.x, frame->pos.y,
-                                     frame->pos.z);
+                m_entries[m_entryIndex].effect = m_api->CreateEntityDefault("fakel", 0x27, 0);
+                VAPI_SEND_MESSAGE_OF(m_api)(m_api, 0x0E, m_entries[m_entryIndex].effect, 0, "fff", frame->pos.x,
+                                            frame->pos.y, frame->pos.z);
 
                 if (frame->name[2] == 'l')
                 {
@@ -95,9 +95,9 @@ dword MAKE_LIGHT::ProcessMessage(LPBYTE pData)
                     if (m_entryIndex >= 64)
                         return 0;
 
-                    m_entries[m_entryIndex].effect = m_api->v35("fly", 0x27, 0);
-                    VAPI_EVENT_OF(m_api)(m_api, 0x0E, m_entries[m_entryIndex].effect, 0, "fff", frame->pos.x,
-                                         frame->pos.y, frame->pos.z);
+                    m_entries[m_entryIndex].effect = m_api->CreateEntityDefault("fly", 0x27, 0);
+                    VAPI_SEND_MESSAGE_OF(m_api)(m_api, 0x0E, m_entries[m_entryIndex].effect, 0, "fff", frame->pos.x,
+                                                frame->pos.y, frame->pos.z);
                 }
 
                 m_entryIndex++;

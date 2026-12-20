@@ -22,7 +22,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
 FISH::~FISH()
 {
     if (m_handle != -1)
-        m_api->v08(m_handle);
+        m_api->ReleaseGeometryRecord(m_handle);
 }
 
 dword FISH::Init(void *api)
@@ -31,12 +31,12 @@ dword FISH::Init(void *api)
     if (!api)
         return 0;
 
-    m_renderer = (SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_renderer = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     if (!m_renderer)
         return 0;
 
     m_flags |= 1;
-    m_handle = (long)m_api->v06(1, "shark.cff");
+    m_handle = (long)m_api->LoadResourceByName(1, "shark.cff");
     return m_handle >= 0;
 }
 
@@ -47,7 +47,7 @@ bool FISH::Spawn()
     if ((int)m_groupCount < 1)
         m_groupCount = 1;
 
-    FISH_VIEW *view = (FISH_VIEW *)m_api->v75(0);
+    FISH_VIEW *view = (FISH_VIEW *)m_api->GetCamera(0);
     if (!view)
         return false;
 
@@ -65,14 +65,14 @@ dword FISH::Execute(dword delta)
     if (m_spawnTimer != 0)
     {
         m_spawnTimer--;
-        if (m_spawnTimer == 0 && (rand() & 7) == 0 && (long)m_api->v42("island", 0) < 0)
+        if (m_spawnTimer == 0 && (rand() & 7) == 0 && (long)m_api->FindEntityByName("island", 0) < 0)
         {
-            COORDINATOR_VIEW *coord = (COORDINATOR_VIEW *)m_api->v40(m_api->v42("coordinator", 0));
+            COORDINATOR_VIEW *coord = (COORDINATOR_VIEW *)m_api->GetEntity(m_api->FindEntityByName("coordinator", 0));
             if (coord)
             {
                 if (coord->GetFloat(7) <= 0.00006f && coord->GetFloat(8) <= 800.0f)
                 {
-                    m_sea = (SEA_HEIGHT_API *)m_api->v40(m_api->v42("sea", 0));
+                    m_sea = (SEA_HEIGHT_API *)m_api->GetEntity(m_api->FindEntityByName("sea", 0));
                     if (m_sea)
                         m_schoolActive = Spawn();
                 }
@@ -85,7 +85,7 @@ dword FISH::Execute(dword delta)
         return 0;
 
     float dt = (float)delta * 0.001f;
-    FISH_VIEW *view = (FISH_VIEW *)m_api->v75(0);
+    FISH_VIEW *view = (FISH_VIEW *)m_api->GetCamera(0);
     if (view)
     {
         int i, j;

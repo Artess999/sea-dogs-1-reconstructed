@@ -53,7 +53,7 @@ public:
     dword m_shipData;             // +0x050 ship logic pointer passed to children
     char pad_054[0x30];           // +0x054 .. +0x083
     VAPI *m_api;                  // +0x084
-    void *m_event;                // +0x088 api->v60(-1)
+    void *m_event;                // +0x088 api->GetCoreInterface(-1)
     char pad_08C[4];              // +0x08C
     SERVICE *m_renderService;     // +0x090 v59(v50(2)), renderer
     SOUND_API *m_secondaryService;  // +0x094 v59(v50(3))

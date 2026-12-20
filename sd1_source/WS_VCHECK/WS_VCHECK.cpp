@@ -19,7 +19,7 @@ dword WS_VCHECK::Init(void *api)
     if (!api)
         return 0;
 
-    m_service = (SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_service = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
 
     if (!m_service)
         return 0;
@@ -28,23 +28,23 @@ dword WS_VCHECK::Init(void *api)
     m_font = 0;
     m_count = 0;
 
-    g_widget = (WIDGET_OBJECT *)m_api->v13(0);
+    g_widget = (WIDGET_OBJECT *)m_api->GetFont(0);
 
     if (!g_widget)
         return 0;
 
     long size[2];
-    m_api->v29(size);
+    m_api->GetScreenSize(size);
     m_rowHeight = size[0] * 0.0027;
 
-    m_api->v62(1, m_id, 2);
+    m_api->SetWatcher(1, m_id, 2);
 
-    m_bg = (void *)m_api->v35("ws_background", 0x40, 0);
+    m_bg = (void *)m_api->CreateEntityDefault("ws_background", 0x40, 0);
 
-    m_font = m_api->v16("sle\\font12_black.tf", "sle\\_font_workv2.tff");
-    m_fontDim = m_api->v16("sle\\font12_gray.tf", "sle\\_font_workv2.tff");
+    m_font = m_api->LoadFont("sle\\font12_black.tf", "sle\\_font_workv2.tff");
+    m_fontDim = m_api->LoadFont("sle\\font12_gray.tf", "sle\\_font_workv2.tff");
 
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38C, (dword)m_bg, m_id, "ll", 0, m_font);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38C, (dword)m_bg, m_id, "ll", 0, m_font);
 
     memset(m_face, 0, sizeof(m_face));
 
@@ -108,14 +108,14 @@ void WS_VCHECK::Layout(long index)
 void WS_VCHECK::DrawList()
 {
     RECT_F rect = m_area;
-    m_api->v23(rect, 0);
+    m_api->SetFontClipRect(rect, 0);
 
     if (!g_widget)
         return;
 
     for (long i = 0; i < m_count; ++i)
     {
-        m_api->v17(m_font, &m_data[i]);
+        m_api->MeasureText(m_font, (const char *)&m_data[i]);
 
         rect = m_pos[i];
         rect.left = rect.left + 10.0f;
@@ -134,11 +134,11 @@ void WS_VCHECK::DrawList()
             if (!state)
                 m_service->SetRenderState(0x17, old);
 
-            m_api->v21(m_font, &rect, &m_data[i], 0);
+            m_api->DrawFontText(m_font, &rect, (const char *)&m_data[i], 0);
         }
         else
         {
-            m_api->v21(m_fontDim, &rect, &m_data[i], 0);
+            m_api->DrawFontText(m_fontDim, &rect, (const char *)&m_data[i], 0);
         }
     }
 }
@@ -216,7 +216,7 @@ dword WS_VCHECK::ProcessMessage(LPBYTE pData)
                 }
             }
 
-            (VAPI_EVENT_OF(m_handle))(m_handle, 0x38F, m_target, m_id, "lsl", n, n * 4, list, m_api);
+            (VAPI_SEND_MESSAGE_OF(m_handle))(m_handle, 0x38F, m_target, m_id, "lsl", n, n * 4, list, m_api);
             return 0;
         }
 
@@ -244,16 +244,16 @@ dword WS_VCHECK::ProcessMessage(LPBYTE pData)
 
         case 0x385:
             m_flags = *cursor.words;
-            (VAPI_EVENT_OF(m_api))(m_api, 0x385, (dword)m_bg, m_id, "l", m_flags);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, (dword)m_bg, m_id, "l", m_flags);
             return 0;
 
         case 0x387:
         {
             ++cursor.words;
             m_clip = *cursor.rect;
-            (VAPI_EVENT_OF(m_api))(m_api, 0x387, (dword)m_bg, m_id, "s", 0x10, &m_clip);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, (dword)m_bg, m_id, "s", 0x10, &m_clip);
 
-            m_api->v29(size);
+            m_api->GetScreenSize(size);
 
             m_area = m_clip;
             m_area.left = m_area.left * (float)size[0];
@@ -274,7 +274,7 @@ dword WS_VCHECK::ProcessMessage(LPBYTE pData)
             memset(text, 0, sizeof(text));
             memcpy(text, cursor.text, len);
 
-            (VAPI_EVENT_OF(m_api))(m_api, 0x388, (dword)m_bg, m_id, "s", strlen(text) + 1, text);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x388, (dword)m_bg, m_id, "s", strlen(text) + 1, text);
             return 0;
         }
 
@@ -315,19 +315,19 @@ dword WS_VCHECK::ProcessMessage(LPBYTE pData)
                 if (m_flags & 4)
                     m_area.bottom = (float)(fontHeight + fontHeight) + m_area.bottom;
 
-                (VAPI_EVENT_OF(m_api))(m_api, 0x386, (dword)m_bg, m_id, "s", 0x10, &m_area);
+                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x386, (dword)m_bg, m_id, "s", 0x10, &m_area);
             }
 
             if (m_flags & 0x100)
             {
-                long width = (long)m_api->v17(m_font, &m_data[m_count - 1]);
+                long width = (long)m_api->MeasureText(m_font, (const char *)&m_data[m_count - 1]);
 
                 if ((float)width > m_lastWidth)
                 {
                     m_lastWidth = (float)width;
                     m_area.right = (float)width + m_area.left + 20.0f;
 
-                    (VAPI_EVENT_OF(m_api))(m_api, 0x386, (dword)m_bg, m_id, "s", 0x10, &m_area);
+                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x386, (dword)m_bg, m_id, "s", 0x10, &m_area);
 
                     for (long i = 0; i < m_count; ++i)
                     {

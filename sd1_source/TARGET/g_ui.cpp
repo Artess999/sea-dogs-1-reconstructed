@@ -65,11 +65,11 @@ dword TARGET::Realize(dword delta, dword viewIndex)
 {
     int glassLevel = 0;
 
-    m_api->v22(0);
-    m_api->v90(0xFF, 0xFF, 0xC8);
+    m_api->SetFontCacheClipRect(0);
+    m_api->SetFontColor(0xFF, 0xFF, 0xC8);
 
     if (m_cameraEntityId < 0)
-        m_cameraEntityId = m_api->v42(g_strCameraFollowEntity_0, 0);
+        m_cameraEntityId = m_api->FindEntityByName(g_strCameraFollowEntity_0, 0);
 
     if (m_items)
     {
@@ -102,13 +102,13 @@ dword TARGET::Realize(dword delta, dword viewIndex)
             m_service->v27(0x11, previousState);
 
         int size[2];
-        m_api->v29(size);
+        m_api->GetScreenSize(size);
         RECT_F clip;
         clip.left = 20.0f;
         clip.right = (float)(size[0] - 10);
         clip.bottom = 60.0f;
         clip.top = 17.0f;
-        m_api->v23(clip, 0);
+        m_api->SetFontClipRect(clip, 0);
 
         float lineY = 17.0f;
         if (!strlen(m_textBuffers[2]))
@@ -117,15 +117,15 @@ dword TARGET::Realize(dword delta, dword viewIndex)
         for (int lineIndex = 0; lineIndex < 2; ++lineIndex)
         {
             char *lineText = m_textBuffers[lineIndex * 2];
-            m_api->v88((dword)m_font);
-            int textWidth = (int)m_api->v93(lineText);
+            m_api->SetCurrentFontPage((dword)m_font);
+            int textWidth = (int)m_api->MeasureCurrentText(lineText);
             int textX = (int)((float)(size[0] - textWidth) * 0.5f);
-            m_api->v94((dword)textX, TruncToDword(lineY), lineText);
-            lineY = (float)(lineY + (float)m_api->v92());
+            m_api->DrawCurrentPageText((dword)textX, TruncToDword(lineY), lineText);
+            lineY = (float)(lineY + (float)m_api->GetFontHeight());
         }
     }
 
-    TARGET_ENTITY *cameraEntity = (TARGET_ENTITY *)m_api->v40((dword)m_cameraEntityId);
+    TARGET_ENTITY *cameraEntity = (TARGET_ENTITY *)m_api->GetEntity((dword)m_cameraEntityId);
     if (cameraEntity)
     {
         m_matrix.Build(cameraEntity->m_posX, cameraEntity->m_posY, cameraEntity->m_posZ, cameraEntity->m_rotX,
@@ -157,7 +157,7 @@ dword TARGET::Realize(dword delta, dword viewIndex)
         m_service->v27(3, 1);
 
         int size[2];
-        m_api->v29(size);
+        m_api->GetScreenSize(size);
         float cx = (float)size[0] * 0.5f;
         float cy = (float)size[1] * 0.5f;
         float half = g_scaleX * 9.0f;
@@ -173,8 +173,8 @@ dword TARGET::Realize(dword delta, dword viewIndex)
 
         if (cameraEntity && m_items)
         {
-            dword viewHandle = m_api->v73(viewIndex);
-            m_api->v75(viewHandle);
+            dword viewHandle = m_api->GetCameraSlotByIndex(viewIndex);
+            m_api->GetCamera(viewHandle);
 
             float rayStart[3];
             float rayEnd[3];
@@ -187,10 +187,10 @@ dword TARGET::Realize(dword delta, dword viewIndex)
 
             dword filterIds[8];
             int filterCount = 0;
-            dword entityId = m_api->v05(g_strEntityTypeModel, 0);
+            dword entityId = m_api->FindResourceHandle(g_strEntityTypeModel, 0);
             if (entityId != (dword)-1)
                 filterIds[filterCount++] = entityId;
-            entityId = m_api->v05(g_strEntityTypeFort, 0);
+            entityId = m_api->FindResourceHandle(g_strEntityTypeFort, 0);
             if (entityId != (dword)-1)
                 filterIds[filterCount++] = entityId;
             filterIds[filterCount++] = (dword)-1;
@@ -206,7 +206,7 @@ dword TARGET::Realize(dword delta, dword viewIndex)
 
             if (hitFraction <= 1.0f)
             {
-                TARGET_ENTITY *hitEntity = (TARGET_ENTITY *)m_api->v40(hitId);
+                TARGET_ENTITY *hitEntity = (TARGET_ENTITY *)m_api->GetEntity(hitId);
                 TARGET_SYSTEMDATA *systemData = hitEntity->m_systemData;
                 if (systemData)
                 {
@@ -247,7 +247,7 @@ dword TARGET::Realize(dword delta, dword viewIndex)
                     }
                     else
                     {
-                        TARGET_ENTITY *ownerEntity = (TARGET_ENTITY *)m_api->v40(systemData->m_entityId);
+                        TARGET_ENTITY *ownerEntity = (TARGET_ENTITY *)m_api->GetEntity(systemData->m_entityId);
 
                         int goodsIndex = m_items->FindGoodsType(systemData->m_weaponType);
                         if (goodsIndex <= 0 || goodsIndex >= 0x20)

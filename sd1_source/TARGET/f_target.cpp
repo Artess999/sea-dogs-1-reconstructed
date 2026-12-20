@@ -53,16 +53,16 @@ dword TARGET::Init(void *api)
     if (!api)
         return 0;
 
-    m_service = (TARGET_SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_service = (TARGET_SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     if (!m_service)
         return 0;
 
-    m_font = m_api->v87(g_strFontNameArial, 10, 2);
+    m_font = m_api->LoadFontPage(g_strFontNameArial, 10, 2);
     g_targetData.CheckAll();
 
     char pathBuffer[256];
     int size[4];
-    GAME_INFO *info = (GAME_INFO *)m_api->v31();
+    GAME_INFO *info = (GAME_INFO *)m_api->GetGameConfig();
     if (info)
     {
         int entryIndex = 0;
@@ -103,12 +103,12 @@ dword TARGET::Init(void *api)
     }
 
     m_flags = 0x213;
-    m_cameraFollowId = (dword)m_api->v42(g_strCameraFollowEntity, 0);
-    m_handle = (long)m_api->v06(1, g_strPriceListAnimationFile);
+    m_cameraFollowId = (dword)m_api->FindEntityByName(g_strCameraFollowEntity, 0);
+    m_handle = (long)m_api->LoadResourceByName(1, g_strPriceListAnimationFile);
     m_scrollMax = (int)m_service->v23((dword)m_handle, 0.0f);
 
     {
-        m_api->v29(size);
+        m_api->GetScreenSize(size);
         g_scaleX = (float)size[0] * 0.00125f;
         g_scaleY = (float)size[1] * 0.0016666667f;
     }
@@ -131,7 +131,7 @@ dword TARGET::Init(void *api)
     m_showFlag = 0;
 
     {
-        m_api->v29(size + 2);
+        m_api->GetScreenSize(size + 2);
 
         {
             RECT destRect = {0, 0, 0x100, 0x32};
@@ -222,8 +222,8 @@ void TARGET::UpdateGeometry()
     int size[2];
     float top, bottom, left, right, bandHeight, bandWidth, innerLeft, innerTop, innerRight, innerBottom;
 
-    m_api->v29(size);
-    TARGET_VIEW *view = (TARGET_VIEW *)m_api->v75(0);
+    m_api->GetScreenSize(size);
+    TARGET_VIEW *view = (TARGET_VIEW *)m_api->GetCamera(0);
 
     top = (float)view->top;
     Default.m_faces[0].u = 0.0f;

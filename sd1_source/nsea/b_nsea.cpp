@@ -124,7 +124,7 @@ dword NSEA::Init(void *api)
     m_api = (VAPI *)api;
     if (!m_api)
         return 0;
-    m_service = (SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_service = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     if (!m_service)
         return 0;
     m_material = m_service->LoadTextureResource((dword)g_skyEnv);
@@ -162,7 +162,7 @@ __declspec(dllexport) Entity *CreateEntity()
 
 dword NSEA::Realize(dword, dword)
 {
-    NSEA_VIEW *view = (NSEA_VIEW *)m_api->v75(0);
+    NSEA_VIEW *view = (NSEA_VIEW *)m_api->GetCamera(0);
     float height = (float)view->m_height;
     float width = (float)view->m_width;
     UpdateTransform(view->m_x, view->m_y, view->m_z, view->m_ax, view->m_ay, view->m_az, 1.0f / view->m_tan,

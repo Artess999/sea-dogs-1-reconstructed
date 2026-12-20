@@ -18,7 +18,7 @@ dword SKY::Init(void *api)
     if (!api)
         return 0;
 
-    m_service = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 2);
+    m_service = (SERVICE *)((VAPI *)m_api)->GetService(((VAPI *)m_api)->GetLayerId(), 2);
     if (!m_service)
         return 0;
 
@@ -103,7 +103,7 @@ dword SKY::Realize(dword, dword)
     m_service->GetRenderState(0x17, (dword)viewBuffer.d);
 
     VEC3 camPos;
-    SKY_VIEW *view = (SKY_VIEW *)((VAPI *)m_api)->v75(0);
+    SKY_VIEW *view = (SKY_VIEW *)((VAPI *)m_api)->GetCamera(0);
     if (view)
     {
         camPos.x = view->pos.x;

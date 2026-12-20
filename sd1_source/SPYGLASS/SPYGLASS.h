@@ -79,9 +79,9 @@ class SPYGLASS : public SPYGLASS_BASE
 public:
     virtual ~SPYGLASS()
     {
-        m_api->v62(0, m_id, 0);
+        m_api->SetWatcher(0, m_id, 0);
         if (m_viewId >= 0)
-            m_api->v69((dword)m_viewId);
+            m_api->RemoveCamera((dword)m_viewId);
     }
 
     virtual dword Init(void *api);

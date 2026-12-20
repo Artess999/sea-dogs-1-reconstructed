@@ -88,7 +88,7 @@ dword FALL::Init(void *api)
     if (!api)
         return 0;
 
-    m_service = (SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_service = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     if (!m_service)
         return 0;
 
@@ -127,7 +127,7 @@ dword FALL::Execute(dword delta)
     float dt = (float)delta * 0.001f;
 
     FALL_SCAN_OUT scanOut;
-    dword *idList = m_api->v85(m_id, &scanOut);
+    dword *idList = (dword *)m_api->BuildChainList(m_id, &scanOut);
     dword ids[256];
     memcpy(ids, idList, scanOut.count * sizeof(dword));
     dword targetId = ids[1];
@@ -168,11 +168,11 @@ dword FALL::Execute(dword delta)
     m_service->UpdateEntityTransform(targetId);
     m_service->UpdateEntityTransform(m_id);
 
-    FALL_OBJECT *obj = (FALL_OBJECT *)m_api->v40(targetId);
+    FALL_OBJECT *obj = (FALL_OBJECT *)m_api->GetEntity(targetId);
     if (!obj)
         return (dword)-1;
 
-    SEA_HEIGHT_API *sea = (SEA_HEIGHT_API *)m_api->v40(m_api->v42(g_sea, 0));
+    SEA_HEIGHT_API *sea = (SEA_HEIGHT_API *)m_api->GetEntity(m_api->FindEntityByName(g_sea, 0));
 
     if (!sea || (m_state & 4))
     {
@@ -262,14 +262,14 @@ dword FALL::Execute(dword delta)
         long targets[4];
         int targetCount = 0;
 
-        targets[targetCount] = m_api->v05(g_island, 0);
+        targets[targetCount] = m_api->FindResourceHandle(g_island, 0);
         if (targets[targetCount] != -1)
             targetCount++;
-        targets[targetCount] = m_api->v05(g_fort, 0);
+        targets[targetCount] = m_api->FindResourceHandle(g_fort, 0);
         if (targets[targetCount] != -1)
             targetCount++;
         if (m_state & 1)
-            targets[targetCount] = m_api->v05(g_model, 0);
+            targets[targetCount] = m_api->FindResourceHandle(g_model, 0);
         if (targets[targetCount] != -1)
             targetCount++;
         targets[targetCount] = -1;
@@ -371,15 +371,15 @@ dword FALL::Execute(dword delta)
 
     if (pos.y < -3.0f)
     {
-        dword alphaId = m_api->v42(g_alphablender, 0);
+        dword alphaId = m_api->FindEntityByName(g_alphablender, 0);
         for (int i = 1; i < (int)scanOut.count; ++i)
         {
             dword id = ids[i];
-            FALL_OBJECT *otherObj = (FALL_OBJECT *)m_api->v40(id);
-            (VAPI_EVENT_OF(m_api))(m_api, 0x10005, alphaId, 0, g_strAlphaParam, otherObj->m_handle);
-            m_api->v37(id);
+            FALL_OBJECT *otherObj = (FALL_OBJECT *)m_api->GetEntity(id);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x10005, alphaId, 0, g_strAlphaParam, otherObj->m_handle);
+            m_api->DeleteEntity(id);
         }
-        (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, (word)m_id, 0);
+        (VAPI_SEND_COMMAND_OF(m_api))(m_api, 0x0C, 0, (word)m_id, 0);
     }
     return 1;
 }

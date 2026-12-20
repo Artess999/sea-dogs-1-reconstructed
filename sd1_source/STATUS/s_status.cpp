@@ -89,22 +89,22 @@ dword STATUS::Init(void *apiPtr)
     VAPI *api = (VAPI *)apiPtr;
     try
     {
-        g_log = (LOG *)api->v12();
+        g_log = (LOG *)api->GetLog();
         DeleteFileA(g_strStatusErrFileName);
         g_api = api;
         if (!api)
             return 0;
 
-        g_dispatch = (VAPI_DISPATCH_OBJECT *)api->v60((dword)-1);
+        g_dispatch = (VAPI_DISPATCH_OBJECT *)api->GetCoreInterface((dword)-1);
         if (!g_dispatch)
             return 0;
 
-        g_api2d = (API2D *)api->v59(api->v50(), 1);
+        g_api2d = (API2D *)api->GetService(api->GetLayerId(), 1);
         if (!g_api2d)
             return 0;
 
         RegisterApi2D(g_api2d);
-        api->v62(1, m_id, 0);
+        api->SetWatcher(1, m_id, 0);
         m_flags = 1;
         g_mainSurface = -1;
         m_cursorImage = -1;
@@ -115,7 +115,7 @@ dword STATUS::Init(void *apiPtr)
             int height;
         } size;
 
-        api->v29(&size);
+        api->GetScreenSize(&size);
         g_screenRect.left = 0;
         g_screenRect.top = 0;
         g_screenRect.right = size.width;
@@ -131,7 +131,7 @@ dword STATUS::Init(void *apiPtr)
         SetRenderScale(g_scaleXBase, g_scaleYBase);
         SetCurrentSurface((dword)g_mainSurface);
 
-        g_localeInfo = (GAME_INFO *)api->v31();
+        g_localeInfo = (GAME_INFO *)api->GetGameConfig();
         const char *lang = g_localeInfo ? g_localeInfo->m_language : g_strEnglish;
         strcpy(g_languageName, lang);
 
@@ -174,7 +174,7 @@ dword STATUS::Init(void *apiPtr)
 
         memset(g_unk_25D68, 0, sizeof(g_unk_25D68));
         STATUS_LoadGoods();
-        g_api->v77(1, 0);
+        g_api->SetupCursor(1, 0);
         srand(GetTickCount());
         return 1;
     }
@@ -202,7 +202,7 @@ dword STATUS::Execute(dword DeltaTime)
             STATUS_TAVERN_LIST *list;
             try
             {
-                g_player = (STATUS_PLAYER *)g_dispatch->table->event(g_dispatch, 0xBC5, 5, 0, 0);
+                g_player = (STATUS_PLAYER *)g_dispatch->table->Send_Message(g_dispatch, 0xBC5, 5, 0, 0);
                 if (!g_player)
                     return 0;
 
@@ -325,7 +325,7 @@ dword STATUS::Execute(dword DeltaTime)
 
         if (g_currentScreen == 0x0A)
         {
-            g_dispatch->table->event(g_dispatch, 0xBBA, 5, 0, 0);
+            g_dispatch->table->Send_Message(g_dispatch, 0xBBA, 5, 0, 0);
             return 1;
         }
 
@@ -375,7 +375,7 @@ dword STATUS::Realize(dword DeltaTime, dword viewport_index)
     {
         POINT pt;
         GetCursorPoint(&pt);
-        if (g_api->v73(viewport_index))
+        if (g_api->GetCameraSlotByIndex(viewport_index))
             return 0;
         g_ui.Realize();
         g_api2d->DrawSpriteBlend(0, 0xFFFFFFFE, (dword)g_mainSurface, &g_screenRect, &g_screenRect, 0);
@@ -414,7 +414,7 @@ dword STATUS::ProcessMessage(LPBYTE pMData)
                 UI_PANEL *panel = g_screens[prev];
                 panel->Stop();
             }
-            g_api->v77(1, 0);
+            g_api->SetupCursor(1, 0);
         }
         return 1;
     }

@@ -32,9 +32,9 @@ public:
     virtual ~ADDRESS_MAKER()
     {
         if ((long)m_listHandle >= 0)
-            (VAPI_EVENT_OF(m_api))(m_api, 0x0C, (dword)m_xwindowsHandle, (dword)m_listHandle, "l", m_listHandle);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0C, (dword)m_xwindowsHandle, (dword)m_listHandle, "l", m_listHandle);
 
-        m_api->v63((dword)-1);
+        m_api->SetWatcherLimit((dword)-1);
     }
 
     virtual dword Init(void *api);
@@ -52,7 +52,7 @@ public:
     dword m_flags;              // +0x00C set to 1 by Init
     char pad_010[0x74];         // +0x010 .. +0x083
     VAPI *m_api;                // +0x084
-    void *m_specialApi;         // +0x088 api->v60(-1), used for address type 5
+    void *m_specialApi;         // +0x088 api->GetCoreInterface(-1), used for address type 5
     RECT_F m_rect;              // +0x08C .. +0x09B
     dword m_listState;          // +0x09C 0 = address types, 1 = islands
     long m_listHandle;          // +0x0A0 ws_list handle

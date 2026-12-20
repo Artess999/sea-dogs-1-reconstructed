@@ -67,7 +67,7 @@ dword FAKELS_GROUP::Init(void *api)
     m_frame = 0;
 
     m_api = (VAPI *)api;
-    m_renderer = (SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_renderer = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     m_flags = 0x13;
 
     memset(m_handles, -1, 0x100);

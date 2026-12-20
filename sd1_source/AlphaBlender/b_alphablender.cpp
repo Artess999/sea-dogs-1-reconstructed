@@ -16,7 +16,7 @@ dword AlphaBlender::Init(void *api)
     if (!m_api)
         return 0;
 
-    m_service = (ALPHABLENDER_SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_service = (ALPHABLENDER_SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     if (!m_service)
         return 0;
 
@@ -143,7 +143,7 @@ dword AlphaBlender::ProcessMessage(LPBYTE pData)
 dword AlphaBlender::Realize(dword, dword viewportIndex)
 {
     float *plane = m_render.m_plane;
-    ALPHABLENDER_VIEW *view = (ALPHABLENDER_VIEW *)m_api->v75(m_api->v73(viewportIndex));
+    ALPHABLENDER_VIEW *view = (ALPHABLENDER_VIEW *)m_api->GetCamera(m_api->GetCameraSlotByIndex(viewportIndex));
 
     float cosPitch = (float)cos(view->m_pitch);
     float normalX = (float)sin(view->m_yaw) * cosPitch;

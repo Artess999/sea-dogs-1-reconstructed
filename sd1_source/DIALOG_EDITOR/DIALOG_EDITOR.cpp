@@ -23,9 +23,9 @@ dword DIALOG_EDITOR::Init(void *api)
         return 0;
 
     m_flags = 1;
-    m_api->v30(2);
+    m_api->SetFrameFlags(2);
 
-    m_eventApi = (void *)m_api->v60(-1);
+    m_eventApi = (void *)m_api->GetCoreInterface(-1);
 
     if (!m_eventApi)
         return 0;
@@ -47,7 +47,7 @@ dword DIALOG_EDITOR::Init(void *api)
     unk_5E4 = 0;
     m_rebuild = 0;
 
-    g_widget = (WIDGET_OBJECT *)m_api->v13(0);
+    g_widget = (WIDGET_OBJECT *)m_api->GetFont(0);
 
     if (!g_widget)
         return 0;
@@ -55,7 +55,7 @@ dword DIALOG_EDITOR::Init(void *api)
     m_fontHeight = g_widget->fontHeight;
 
     long screenSize[2];
-    m_api->v29(screenSize);
+    m_api->GetScreenSize(screenSize);
 
     float lineH = ((float)m_fontHeight * 2.0f) / screenSize[1];
 
@@ -114,7 +114,7 @@ dword DIALOG_EDITOR::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
 
     if (msg == 0x100 && wparam == 0x1B)
-        (VAPI_EVENT_OF(m_eventApi))(m_eventApi, 0x391, 3, m_id, 0);
+        (VAPI_SEND_MESSAGE_OF(m_eventApi))(m_eventApi, 0x391, 3, m_id, 0);
 
     return 0;
 }
@@ -139,12 +139,12 @@ dword DIALOG_EDITOR::ProcessMessage(LPBYTE pData)
 
                 wsprintfA(m_file, "%s.d", ((MESSAGE_STRING_1C *)pData)->text);
 
-                if (!m_api->v40(m_terminal))
-                    m_terminal = m_api->v35("dialog_terminal", 0x80, 0);
+                if (!m_api->GetEntity(m_terminal))
+                    m_terminal = m_api->CreateEntityDefault("dialog_terminal", 0x80, 0);
 
                 wsprintfA(path, "resource\\ini\\dialogs\\%s", m_file);
 
-                (VAPI_EVENT_OF(m_api))(m_api, 8, m_terminal, m_id, "s", strlen(path) + 1, path);
+                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 8, m_terminal, m_id, "s", strlen(path) + 1, path);
 
                 BuildMenu();
                 return 0;
@@ -155,7 +155,7 @@ dword DIALOG_EDITOR::ProcessMessage(LPBYTE pData)
                 switch (reserved)
                 {
                     case 1:
-                        (VAPI_EVENT_OF(m_eventApi))(m_eventApi, 0x391, 3, m_id, 0);
+                        (VAPI_SEND_MESSAGE_OF(m_eventApi))(m_eventApi, 0x391, 3, m_id, 0);
                         break;
                 }
             }
@@ -178,7 +178,7 @@ dword DIALOG_EDITOR::Realize(dword, dword)
 int DIALOG_EDITOR::BuildMenu()
 {
     if (m_hmenu > 0)
-        m_api->v37(m_hmenu);
+        m_api->DeleteEntity(m_hmenu);
 
     float rect[4];
     rect[0] = 0.0f;
@@ -186,16 +186,16 @@ int DIALOG_EDITOR::BuildMenu()
     rect[2] = 0.025f;
     rect[3] = 0.0f;
 
-    m_hmenu = m_api->v35("ws_hmenu", 0x41, 0);
+    m_hmenu = m_api->CreateEntityDefault("ws_hmenu", 0x41, 0);
 
-    (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_hmenu, (dword)-1, "l", 0x83);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_hmenu, (dword)-1, "s", 0x10, rect);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_hmenu, (dword)-1, "ll", m_id, m_api);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_hmenu, (dword)-1, "l", 0x83);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, m_hmenu, (dword)-1, "s", 0x10, rect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38A, m_hmenu, (dword)-1, "ll", m_id, m_api);
 
     wsprintfA(g_status, " [ %s ] ", m_file);
 
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_hmenu, (dword)-1, "s", strlen(g_status) + 1, g_status);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_hmenu, (dword)-1, "s", strlen(g_exit) + 1, g_exit);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_hmenu, (dword)-1, "s", strlen(g_status) + 1, g_status);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_hmenu, (dword)-1, "s", strlen(g_exit) + 1, g_exit);
 
     return 1;
 }
@@ -207,19 +207,19 @@ long DIALOG_EDITOR::BuildList(long old, RECT_F rect, char *group, char *filter)
     char path[260];
 
     if (old > 0)
-        m_api->v37(old);
+        m_api->DeleteEntity(old);
 
     RECT_F local = rect;
 
-    long list = m_api->v35("ws_list", 0x80, 0);
+    long list = m_api->CreateEntityDefault("ws_list", 0x80, 0);
 
-    (VAPI_EVENT_OF(m_api))(m_api, 0x385, list, m_id, "l", 7);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x387, list, m_id, "s", 0x10, &local);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, list, m_id, "l", 7);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, list, m_id, "s", 0x10, &local);
 
     wsprintfA(path, "%s\\%s", group, filter);
 
-    (VAPI_EVENT_OF(m_api))(m_api, 0x388, list, m_id, "s", strlen(path) + 1, path);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, list, m_id, "ll", m_id, m_api);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x388, list, m_id, "s", strlen(path) + 1, path);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38A, list, m_id, "ll", m_id, m_api);
 
     long trim = strlen(filter) - 1;
     wsprintfA(fileName, "RESOURCE\\ini\\%s\\%s", group, filter);
@@ -230,14 +230,14 @@ long DIALOG_EDITOR::BuildList(long old, RECT_F rect, char *group, char *filter)
         strcpy(fileName, findData.cFileName);
         fileName[strlen(fileName) - trim] = 0;
 
-        (VAPI_EVENT_OF(m_api))(m_api, 0x38B, list, m_id, "s", strlen(fileName) + 1, fileName);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, list, m_id, "s", strlen(fileName) + 1, fileName);
 
         while (FindNextFileA(hFind, &findData))
         {
             strcpy(fileName, findData.cFileName);
             fileName[strlen(fileName) - trim] = 0;
 
-            (VAPI_EVENT_OF(m_api))(m_api, 0x38B, list, m_id, "s", strlen(fileName) + 1, fileName);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, list, m_id, "s", strlen(fileName) + 1, fileName);
         }
 
         FindClose(hFind);

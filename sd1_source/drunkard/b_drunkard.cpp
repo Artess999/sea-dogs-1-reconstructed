@@ -44,18 +44,18 @@ dword DRUNKARD::Init(void *api)
     if (!api)
         return 0;
 
-    m_service = (DRUNKARD_SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_service = (DRUNKARD_SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     if (!m_service)
         return 0;
 
-    m_service2 = (DRUNKARD_SERVICE *)m_api->v59(m_api->v50(), 3);
+    m_service2 = (DRUNKARD_SERVICE *)m_api->GetService(m_api->GetLayerId(), 3);
     if (!m_service2)
         return 0;
 
     m_flags = 0x1B;
     unk_40 = 4;
-    m_api->v29(m_screenSize);
-    m_api->v62(1, m_id, 2);
+    m_api->GetScreenSize(m_screenSize);
+    m_api->SetWatcher(1, m_id, 2);
 
     m_frame = m_anims[0].start_action;
     m_frameEnd = m_anims[0].end_action;
@@ -101,14 +101,14 @@ dword DRUNKARD::ProcessMessage(LPBYTE pData)
             sprintf(m_modelPath, g_worldFormat, m_modelName);
             LoadAnimSet(m_modelPath);
 
-            m_modelHandle = m_api->v35(g_model, 2, 0);
-            GAME_TARGET *target = (GAME_TARGET *)m_api->v40(m_modelHandle);
+            m_modelHandle = m_api->CreateEntityDefault(g_model, 2, 0);
+            GAME_TARGET *target = (GAME_TARGET *)m_api->GetEntity(m_modelHandle);
             m_target = target;
 
             if (target)
             {
-                m_api->v08(target->m_animHandle);
-                m_animObject = m_api->v06(1, m_modelName);
+                m_api->ReleaseGeometryRecord(target->m_animHandle);
+                m_animObject = m_api->LoadResourceByName(1, m_modelName);
                 target->m_animHandle = m_animObject;
                 target->flags |= 0x802;
                 target->m_boundsRadius = m_service->v19(m_animObject, target->m_boundsB, target->m_boundsA);

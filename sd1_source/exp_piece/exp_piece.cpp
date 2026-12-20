@@ -16,7 +16,7 @@ dword EXP_PIECE::Init(void *api)
     if (!api)
         return 0;
 
-    m_service = (SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_service = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
 
     if (!m_service)
         return 0;
@@ -29,7 +29,7 @@ dword EXP_PIECE::Init(void *api)
     m_vz = 0.0f;
 
     int textureIndex = (rand() * 5 - 5) / 32767;
-    m_handle = m_api->v06(1, textureNames[textureIndex]);
+    m_handle = m_api->LoadResourceByName(1, textureNames[textureIndex]);
 
     if (m_handle == -1)
         return 0;
@@ -72,13 +72,13 @@ dword EXP_PIECE::ProcessMessage(LPBYTE pData)
 
         if (rand() & 1)
         {
-            m_fireHandle = m_api->v35("fire", 40, 0);
-            (VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_fireHandle, 0, "lfff", m_id, (double)m_value[0], (double)m_value[0],
-                                   (double)m_value[0]);
+            m_fireHandle = m_api->CreateEntityDefault("fire", 40, 0);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, m_fireHandle, 0, "lfff", m_id, (double)m_value[0],
+                                          (double)m_value[0], (double)m_value[0]);
 
             if (m_fireHandle != -1)
             {
-                EXP_NODE *node = (EXP_NODE *)m_api->v40(m_fireHandle);
+                EXP_NODE *node = (EXP_NODE *)m_api->GetEntity(m_fireHandle);
 
                 if (node)
                 {
@@ -191,10 +191,10 @@ dword EXP_PIECE::Execute(dword delta)
 
         if (speed > 1.0f)
         {
-            dword fireHandle = (VAPI_EVENT_RET_OF(m_api))(
+            dword fireHandle = (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(
                 m_api, 0x0E, 0, 0, "lfff", (long)out[3], (double)(oldPos.x + (pos.x - oldPos.x) * fraction),
                 (double)(oldPos.y + (pos.y - oldPos.y) * fraction), (double)(oldPos.z + (pos.z - oldPos.z) * fraction));
-            m_api->v34("fire", 40, fireHandle);
+            m_api->CreateEntityObsolete("fire", 40, fireHandle);
         }
 
         EXP_VEC normal;
@@ -216,18 +216,18 @@ dword EXP_PIECE::Execute(dword delta)
 
     if (pos.y < 0.0f || m_lifetimeMs < -1004000)
     {
-        (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, (word)m_id, 0);
-        dword fountainHandle =
-            (VAPI_EVENT_RET_OF(m_api))(m_api, 0x0E, 0, 0, "ff", (double)m_value[0], (double)m_value[2]);
-        m_api->v34("fountain", 40, fountainHandle);
+        (VAPI_SEND_COMMAND_OF(m_api))(m_api, 0x0C, 0, (word)m_id, 0);
+        dword fountainHandle = (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(m_api, 0x0E, 0, 0, "ff", (double)m_value[0],
+                                                                            (double)m_value[2]);
+        m_api->CreateEntityObsolete("fountain", 40, fountainHandle);
     }
 
     if (pos.y < 0.0f || m_lifetimeMs < 0)
     {
         if (m_fireHandle != -1)
         {
-            (VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_fireHandle, 0, "lfff", -1, (double)m_value[0], (double)m_value[1],
-                                   (double)m_value[2]);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, m_fireHandle, 0, "lfff", -1, (double)m_value[0],
+                                          (double)m_value[1], (double)m_value[2]);
             m_fireHandle = -1;
         }
     }

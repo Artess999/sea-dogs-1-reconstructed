@@ -19,7 +19,7 @@ public:
     ~BALLISTIC_RESOURCE()
     {
         if (m_api && g_textures[4] >= 0)
-            m_api->v08((dword)g_textures[4]);
+            m_api->ReleaseGeometryRecord((dword)g_textures[4]);
         g_textures[4] = -1;
     }
 
@@ -43,7 +43,7 @@ dword BALLISTIC::Init(void *api)
     if (!api)
         return 0;
 
-    m_service = (SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_service = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
 
     m_flags = 0x13;
     m_active = 0;
@@ -60,7 +60,7 @@ dword BALLISTIC::Init(void *api)
         g_textures[3] = m_service->LoadTextureResource((dword) "bl_shrp.tf");
     if (g_textures[4] == -1)
     {
-        g_textures[4] = (long)m_api->v06(1, (char *)"gantel.cff");
+        g_textures[4] = (long)m_api->LoadResourceByName(1, (char *)"gantel.cff");
         g_resource.m_api = m_api;
     }
     if (g_textures[5] == -1)
@@ -88,10 +88,10 @@ dword BALLISTIC::ProcessMessage(LPBYTE pData)
         m_damage = *cursor.floats;
         m_flightTime = 0.0f;
 
-        long coordHandle = m_api->v42((char *)"coordinator", (char *)"coordinator");
+        long coordHandle = m_api->FindEntityByName((char *)"coordinator", (char *)"coordinator");
         BALLISTIC_COORD *coord = 0;
         if (coordHandle >= 0)
-            coord = (BALLISTIC_COORD *)m_api->v40(coordHandle);
+            coord = (BALLISTIC_COORD *)m_api->GetEntity(coordHandle);
 
         if (coord)
             m_halfGravity = coord->GetFloat(5) * -0.5f;
@@ -106,7 +106,7 @@ dword BALLISTIC::ProcessMessage(LPBYTE pData)
         m_horizontalSpeed = (float)cos(m_value[3]);
         m_verticalSpeed = (float)sin(m_value[3]);
 
-        BALLISTIC_ENTITY *entity = (BALLISTIC_ENTITY *)m_api->v40(head.command);
+        BALLISTIC_ENTITY *entity = (BALLISTIC_ENTITY *)m_api->GetEntity(head.command);
         m_ship = 0;
         if (entity)
         {
@@ -277,7 +277,7 @@ dword BALLISTIC::Execute(dword delta)
                                                 (dword)&hitParam, (dword)out, 0x1B, (dword)info);
     if (traceFraction <= 1.0f)
     {
-        BALLISTIC_ENTITY *hit = (BALLISTIC_ENTITY *)m_api->v40(hitId);
+        BALLISTIC_ENTITY *hit = (BALLISTIC_ENTITY *)m_api->GetEntity(hitId);
         if (hit && (hit->m_flags & 0x40))
             hitFlag = 0xFFFFFFFF;
 
@@ -301,13 +301,13 @@ dword BALLISTIC::Execute(dword delta)
         out[2] = normalZ;
 
         dword result =
-            (VAPI_EVENT_OF(m_api))(m_api, 25, hitId, m_id, (char *)"l_fff_l_ff_fff_l_lf", hitFlag, (double)colX,
-                                   (double)colY, (double)colZ, hitParam, 0.0, 0.0, (double)normalX, (double)normalY,
-                                   (double)normalZ, m_projectileKind, m_id, (double)m_damage);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 25, hitId, m_id, (char *)"l_fff_l_ff_fff_l_lf", hitFlag, (double)colX,
+                                          (double)colY, (double)colZ, hitParam, 0.0, 0.0, (double)normalX,
+                                          (double)normalY, (double)normalZ, m_projectileKind, m_id, (double)m_damage);
         if (!result)
         {
             m_handle = -1;
-            (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, (word)m_id, 0);
+            (VAPI_SEND_COMMAND_OF(m_api))(m_api, 0x0C, 0, (word)m_id, 0);
             return 1;
         }
     }
@@ -315,10 +315,10 @@ dword BALLISTIC::Execute(dword delta)
     if (pos.y <= 0.001f)
     {
         m_active = 0;
-        (VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_api->v42((char *)"fountain", 0), 0, (char *)"ff", (double)pos.x,
-                               (double)pos.z);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, m_api->FindEntityByName((char *)"fountain", 0), 0, (char *)"ff",
+                                      (double)pos.x, (double)pos.z);
         m_handle = -1;
-        (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, (word)m_id, 0);
+        (VAPI_SEND_COMMAND_OF(m_api))(m_api, 0x0C, 0, (word)m_id, 0);
         return 1;
     }
 

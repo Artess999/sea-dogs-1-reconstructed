@@ -109,7 +109,7 @@ dword FLAG::ProcessMessage(LPBYTE pData)
     {
         case 'Z':
         {
-            FLAG_SHIP *ship = (FLAG_SHIP *)m_api->v40(unk_20);
+            FLAG_SHIP *ship = (FLAG_SHIP *)m_api->GetEntity(unk_20);
             if (ship)
             {
                 float factor = (float)pow(ship->unk_120 * 4.0f, 1.0);
