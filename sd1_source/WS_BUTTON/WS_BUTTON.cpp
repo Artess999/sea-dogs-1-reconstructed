@@ -6,14 +6,14 @@
 // The engine object the module registers itself with: api slot 0x34 in Init.
 // The caption height is a module-level float (0x10007908) and the widget
 // pointer another (0x10007900).
-static WIDGET_OBJECT * g_widget = 0;
+static WIDGET_OBJECT *g_widget = 0;
 static float g_height = 0.0f;
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
 
-    WS_BUTTON * item = new WS_BUTTON;
+    WS_BUTTON *item = new WS_BUTTON;
 
     if (!item)
         return 0;
@@ -26,7 +26,7 @@ __declspec(dllexport) Entity * CreateEntity(char * name)
 
 // Slot 0 (the deleting destructor) runs this body.
 // The six faces of a box, from the rectangle the draw pass computed.
-void __fastcall SetBox(RECT_F r, WS_BOX * box)
+void __fastcall SetBox(RECT_F r, WS_BOX *box)
 {
     memset(box, 0, sizeof(WS_BOX));
 
@@ -69,7 +69,7 @@ void __fastcall SetBox(RECT_F r, WS_BOX * box)
     box->face[5].b = 1.0f;
 }
 
-dword WS_BUTTON::Init(void * api)
+dword WS_BUTTON::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -120,7 +120,7 @@ void WS_BUTTON::SetText()
 
     if (flags & 0x80)
     {
-        WIDGET_OBJECT * widget = g_widget;
+        WIDGET_OBJECT *widget = g_widget;
 
         if (widget)
             m_rect.bottom = (float)(widget->fontHeight) + m_rect.top;
@@ -262,124 +262,124 @@ dword WS_BUTTON::f5(dword msg, dword a, dword b)
 
     switch (msg)
     {
-    case 0x202:
-    case 0x205:
-    {
-        if (m_108C == 3)
+        case 0x202:
+        case 0x205:
+        {
+            if (m_108C == 3)
+                return 0;
+
+            dword inside = m_rect.IsInside(pt.x, pt.y);
+
+            if (inside && m_10F0)
+                (VAPI_EVENT_OF(m_10F0))(m_10F0, 0x38D, m_10E8, m_id, "ll", m_10BC, (dword)m_10F0);
+
+            m_10BC = 0;
+            m_108C = inside ? 1 : 0;
             return 0;
+        }
 
-        dword inside = m_rect.IsInside(pt.x, pt.y);
+        case 0x201:
+        case 0x204:
+        {
+            if (m_108C == 3)
+                return 0;
 
-        if (inside && m_10F0)
-            (VAPI_EVENT_OF(m_10F0))(m_10F0, 0x38D, m_10E8, m_id, "ll", m_10BC, (dword)m_10F0);
+            if (!m_rect.IsInside(pt.x, pt.y))
+                return 0;
 
-        m_10BC = 0;
-        m_108C = inside ? 1 : 0;
-        return 0;
-    }
+            m_10A0 = -300;
+            m_10A4 = 0;
+            m_108C = 2;
+            m_10BC = 1;
 
-    case 0x201:
-    case 0x204:
-    {
-        if (m_108C == 3)
+            if (msg == 0x204)
+                m_10BC = 10;
+
             return 0;
+        }
 
-        if (!m_rect.IsInside(pt.x, pt.y))
+        case 0x200:
+        {
+            if (m_108C == 3)
+                return 0;
+
+            dword inside = m_rect.IsInside(pt.x, pt.y);
+
+            if (m_10BC)
+                inside = (inside ? 1 : 0) + 1;
+            else
+                inside = inside ? 1 : 0;
+            m_108C = inside;
             return 0;
-
-        m_10A0 = -300;
-        m_10A4 = 0;
-        m_108C = 2;
-        m_10BC = 1;
-
-        if (msg == 0x204)
-            m_10BC = 10;
-
-        return 0;
-    }
-
-    case 0x200:
-    {
-        if (m_108C == 3)
-            return 0;
-
-        dword inside = m_rect.IsInside(pt.x, pt.y);
-
-        if (m_10BC)
-            inside = (inside ? 1 : 0) + 1;
-        else
-            inside = inside ? 1 : 0;
-        m_108C = inside;
-        return 0;
-    }
+        }
     }
 
     return 0;
 }
 
 // Slot 6: the default (0x386/0x389/other) returns 0 without SetText.
-dword WS_BUTTON::ProcessMessage(MESSAGE * message)
+dword WS_BUTTON::ProcessMessage(MESSAGE *message)
 {
     if (!message)
         return (dword)-1;
 
     MESSAGE_HEAD msg = message->head;
-    WS_BUTTON_MESSAGE_CURSOR cursor = { &message->reserved };
+    WS_BUTTON_MESSAGE_CURSOR cursor = {&message->reserved};
     char text[0x104];
 
     switch (msg.type)
     {
-    case 0x38A:
-        m_10E8 = cursor.words[0];
-        m_10F0 = (void *)cursor.words[1];
-        goto done;
+        case 0x38A:
+            m_10E8 = cursor.words[0];
+            m_10F0 = (void *)cursor.words[1];
+            goto done;
 
-    case 0x38B:
-    {
-        long len = (long)*cursor.words++;
+        case 0x38B:
+        {
+            long len = (long)*cursor.words++;
 
-        strncpy(m_data, cursor.text, len);
-        m_data[len] = 0;
-        break;
-    }
+            strncpy(m_data, cursor.text, len);
+            m_data[len] = 0;
+            break;
+        }
 
-    case 0x385:
-        m_10A8 = *cursor.words;
-        (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_bg, m_id, "l", m_10A8);
-        m_10BC = 0;
-        break;
+        case 0x385:
+            m_10A8 = *cursor.words;
+            (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_bg, m_id, "l", m_10A8);
+            m_10BC = 0;
+            break;
 
-    case 0x387:
-        m_textRect = *(RECT_F *)&cursor.words[1];
-        m_rect = *(RECT_F *)&cursor.words[1];
+        case 0x387:
+            m_textRect = *(RECT_F *)&cursor.words[1];
+            m_rect = *(RECT_F *)&cursor.words[1];
 
-        m_rect.left = m_rect.left * (float)m_10C8;
-        m_rect.right = m_rect.right * (float)m_10C8;
-        m_rect.top = m_rect.top * (float)m_10CC;
-        m_rect.bottom = m_rect.bottom * (float)m_10CC;
+            m_rect.left = m_rect.left * (float)m_10C8;
+            m_rect.right = m_rect.right * (float)m_10C8;
+            m_rect.top = m_rect.top * (float)m_10CC;
+            m_rect.bottom = m_rect.bottom * (float)m_10CC;
 
-        SetText();
-        m_10C4 = 1;
-        goto done;
+            SetText();
+            m_10C4 = 1;
+            goto done;
 
-    case 0x388:
-    {
-        long len = (long)*cursor.words++;
+        case 0x388:
+        {
+            long len = (long)*cursor.words++;
 
-        if (len >= 0x104)
-            len = 0x103;
+            if (len >= 0x104)
+                len = 0x103;
 
-        memset(text, 0, sizeof(text));
-        memcpy(text, cursor.text, len);
+            memset(text, 0, sizeof(text));
+            memcpy(text, cursor.text, len);
 
-        (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_bg, m_id, "s", strlen(text) + 1, text);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_bg, m_id, "s", strlen(text) + 1, text);
 
-        m_10A8 |= 4;
-        break;
-    }
+            m_10A8 |= 4;
+            break;
+        }
 
-    default:
-        goto done;
+        default:
+            goto done;
     }
 
     SetText();

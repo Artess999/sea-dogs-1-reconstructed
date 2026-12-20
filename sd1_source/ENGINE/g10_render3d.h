@@ -33,38 +33,38 @@ class EngineGeometry;
 // 0x417040 accumulate colour into +0x14/+0x18; the normal is at +0x1C..0x24.
 struct G10_GEOM_VERTEX
 {
-    float x;      // +0x00
-    float y;      // +0x04
-    float z;      // +0x08
-    float unk_0C; // +0x0C
-    float unk_10; // +0x10
-    dword color1; // +0x14
-    dword color2; // +0x18 (bit 0x1000000 = already lit)
-    float nx;     // +0x1C
-    float ny;     // +0x20
-    float nz;     // +0x24
+    float x;       // +0x00
+    float y;       // +0x04
+    float z;       // +0x08
+    float unk_0C;  // +0x0C
+    float unk_10;  // +0x10
+    dword color1;  // +0x14
+    dword color2;  // +0x18 (bit 0x1000000 = already lit)
+    float nx;      // +0x1C
+    float ny;      // +0x20
+    float nz;      // +0x24
 };
 
 // One record in a pre-rendered mesh vertex buffer (0x28 bytes), used by the
 // 0x415E10/0x416740/0x417800 path.  Its colours live at +0x20/+0x24.
 struct G10_MESH_VERTEX
 {
-    float x;      // +0x00
-    float y;      // +0x04
-    float z;      // +0x08
-    float nx;     // +0x0C
-    float ny;     // +0x10
-    float nz;     // +0x14
-    float unk_18; // +0x18
-    float unk_1C; // +0x1C
-    dword color1; // +0x20
-    dword color2; // +0x24 (bit 0x1000000 = already lit)
+    float x;       // +0x00
+    float y;       // +0x04
+    float z;       // +0x08
+    float nx;      // +0x0C
+    float ny;      // +0x10
+    float nz;      // +0x14
+    float unk_18;  // +0x18
+    float unk_1C;  // +0x1C
+    dword color1;  // +0x20
+    dword color2;  // +0x24 (bit 0x1000000 = already lit)
 };
 
 struct G10_MESH
 {
     dword flags;                // +0x00 (bit 0x10: skip lighting)
-    G10_MESH_VERTEX * vertices; // +0x04
+    G10_MESH_VERTEX *vertices;  // +0x04
     dword unk_08;               // +0x08
     int count;                  // +0x0C
 };
@@ -87,64 +87,68 @@ struct G10_MESH
 // them by index.
 struct G10_LAYER_NODE_FIELDS
 {
-    int id;       // +0x04
-    dword unk_08; // +0x08
-    dword flags;  // +0x0C
+    int id;        // +0x04
+    dword unk_08;  // +0x08
+    dword flags;   // +0x0C
+
     union
     {
         int meshId;      // +0x10 when flags bit 0x40 is clear
-        G10_MESH * mesh; // +0x10 when flags bit 0x40 is set
+        G10_MESH *mesh;  // +0x10 when flags bit 0x40 is set
     } meshRef;
-    dword unk_14;     // +0x14
-    dword unk_18;     // +0x18
-    dword unk_1C;     // +0x1C
-    int parentId;     // +0x20
-    dword unk_24;     // +0x24
-    int group;        // +0x28
-    dword unk_2C;     // +0x2C
-    dword unk_30;     // +0x30
-    dword unk_34[4];  // +0x34 .. +0x43
-    int firstChild;   // +0x44
-    int prevSibling;  // +0x48
-    int nextSibling;  // +0x4C
-    dword unk_50[13]; // +0x50 .. +0x83
+
+    dword unk_14;      // +0x14
+    dword unk_18;      // +0x18
+    dword unk_1C;      // +0x1C
+    int parentId;      // +0x20
+    dword unk_24;      // +0x24
+    int group;         // +0x28
+    dword unk_2C;      // +0x2C
+    dword unk_30;      // +0x30
+    dword unk_34[4];   // +0x34 .. +0x43
+    int firstChild;    // +0x44
+    int prevSibling;   // +0x48
+    int nextSibling;   // +0x4C
+    dword unk_50[13];  // +0x50 .. +0x83
 };
 
 struct G10_LAYER_NODE
 {
-    dword unk_00; // +0x00
+    dword unk_00;  // +0x00
+
     union
     {
         G10_LAYER_NODE_FIELDS f;
-        dword fields[32]; // +0x04 .. +0x83
+        dword fields[32];  // +0x04 .. +0x83
     } u;
-    float matrix[4][4];    // +0x84 .. +0xC3 (row-major)
-    float oldMatrix[4][4]; // +0xC4 .. +0x103 (snapshot of matrix)
-    dword unk_104[12];     // +0x104 .. +0x133
-    float radius;          // +0x134
-    byte unk_138[8];       // +0x138 .. +0x13F
+
+    float matrix[4][4];     // +0x84 .. +0xC3 (row-major)
+    float oldMatrix[4][4];  // +0xC4 .. +0x103 (snapshot of matrix)
+    dword unk_104[12];      // +0x104 .. +0x133
+    float radius;           // +0x134
+    byte unk_138[8];        // +0x138 .. +0x13F
 };
 
 struct G10_LAYER_GROUP_STATE
 {
-    int active; // +0x00
-    int low;    // +0x04
-    int high;   // +0x08
+    int active;  // +0x00
+    int low;     // +0x04
+    int high;    // +0x08
 };
 
 class ENGINE_LAYER : public LAYER
 {
-  public:
+public:
     // LAYER methods reconstructed in g10_layer.cpp.
-    int Link(long childId, long parentId);                            // 0x415120
-    int Unlink(long childId);                                         // 0x415390
-    int BuildChainList(long rootId);                                  // 0x4155A0
-    int FindRoot(long childId);                                       // 0x415640
-    int AddChainNode(long rootId);                                    // 0x415820
-    int ExecuteChain(long rootId);                                    // 0x415A30
-    int SetChainField(long rootId, int field, dword value, int mode); // 0x415AB0
-    int MoveInOrder(long id, int down);                               // 0x415B60
-    int MoveToEdge(long id, int down);                                // 0x415CD0
+    int Link(long childId, long parentId);                             // 0x415120
+    int Unlink(long childId);                                          // 0x415390
+    int BuildChainList(long rootId);                                   // 0x4155A0
+    int FindRoot(long childId);                                        // 0x415640
+    int AddChainNode(long rootId);                                     // 0x415820
+    int ExecuteChain(long rootId);                                     // 0x415A30
+    int SetChainField(long rootId, int field, dword value, int mode);  // 0x415AB0
+    int MoveInOrder(long id, int down);                                // 0x415B60
+    int MoveToEdge(long id, int down);                                 // 0x415CD0
 };
 
 // ---------------------------------------------------------------------------
@@ -153,10 +157,10 @@ class ENGINE_LAYER : public LAYER
 
 struct G10_LIGHT_RECORD
 {
-    word submeshIndex; // +0x00
-    word vertexIndex;  // +0x02
-    dword color1;      // +0x04
-    dword color2;      // +0x08
+    word submeshIndex;  // +0x00
+    word vertexIndex;   // +0x02
+    dword color1;       // +0x04
+    dword color2;       // +0x08
 };
 
 struct G10_LIGHT_GROUP
@@ -164,22 +168,22 @@ struct G10_LIGHT_GROUP
     int meshId;                 // +0x00
     int selection;              // +0x04
     int count;                  // +0x08
-    G10_LIGHT_RECORD * records; // +0x0C
+    G10_LIGHT_RECORD *records;  // +0x0C
 };
 
 class ENGINE_LIGHT_ITEM
 {
-  public:
+public:
     ENGINE_LIGHT_ITEM();                                               // 0x4168A0
     ~ENGINE_LIGHT_ITEM();                                              // empty dtor
-    void ApplyDiffuse(int mode, int layerSlot, G10_LAYER_NODE * node); // 0x416990
-    void ApplySpecular(int layerSlot, G10_LAYER_NODE * node);          // 0x417040
-    void ApplyMesh(int unused, int layerSlot, G10_LAYER_NODE * node);  // 0x417800
+    void ApplyDiffuse(int mode, int layerSlot, G10_LAYER_NODE *node);  // 0x416990
+    void ApplySpecular(int layerSlot, G10_LAYER_NODE *node);           // 0x417040
+    void ApplyMesh(int unused, int layerSlot, G10_LAYER_NODE *node);   // 0x417800
     void RemoveMesh(int meshId);                                       // 0x417540
     void FreeData();                                                   // 0x4176D0
 
     int count;                // +0x00
-    G10_LIGHT_GROUP * groups; // +0x04
+    G10_LIGHT_GROUP *groups;  // +0x04
     dword flags;              // +0x08
     float x;                  // +0x0C
     float y;                  // +0x10
@@ -213,26 +217,26 @@ struct G10_RENDER_CLUSTER
 {
     int count;                     // +0x00
     int ids[64];                   // +0x04
-    ENGINE_LIGHT_ITEM * items[64]; // +0x104
+    ENGINE_LIGHT_ITEM *items[64];  // +0x104
 };
 
 class ENGINE_LIGHT_CACHE
 {
-  public:
-    ENGINE_LIGHT_CACHE(void * context, void * cache);                   // 0x415D00
+public:
+    ENGINE_LIGHT_CACHE(void *context, void *cache);                     // 0x415D00
     void ResetLayer(int layerSlot);                                     // 0x415D40
-    void RealizeNode(G10_LAYER_NODE * node, int unused, int layerSlot); // 0x415E10
+    void RealizeNode(G10_LAYER_NODE *node, int unused, int layerSlot);  // 0x415E10
     void RealizeLayer(int layerSlot, int, int);                         // 0x415FC0
     int AddLight(int layerSlot, int unused);                            // 0x416480
     int RemoveLight(int layerSlot, int slot);                           // 0x416530
-    ENGINE_LIGHT_ITEM * GetLight(int layerSlot, int slot);              // 0x4166B0
+    ENGINE_LIGHT_ITEM *GetLight(int layerSlot, int slot);               // 0x4166B0
     void RemoveMeshLights(int meshId);                                  // 0x4166E0
-    void InitLight(G10_LAYER_NODE * node, int layerSlot);               // 0x416740
+    void InitLight(G10_LAYER_NODE *node, int layerSlot);                // 0x416740
 
-    void * context;                  // +0x00
-    G04_CACHE * cache;               // +0x04
-    dword color;                     // +0x08
-    G10_RENDER_CLUSTER clusters[64]; // +0x0C .. +0x810B
+    void *context;                    // +0x00
+    G04_CACHE *cache;                 // +0x04
+    dword color;                      // +0x08
+    G10_RENDER_CLUSTER clusters[64];  // +0x0C .. +0x810B
 };
 
 // ---------------------------------------------------------------------------
@@ -245,31 +249,31 @@ class ENGINE_LIGHT_CACHE
 
 // G01 LOG_OBJECT at 0x9A2C68, pointed to by 0x77DD24.
 
-extern SERVER g_server;              // 0x77DD28 (defined by G01)
-extern LAYER * g_layerList[0x400];   // 0x7C55DC (defined by G01)
-extern LOG_OBJECT * g_logPointer;    // 0x77DD24 (defined by G01)
-extern ENGINE_CACHE g_geometryCache; // 0x7C9388 (defined by z_entry.cpp)
+extern SERVER g_server;               // 0x77DD28 (defined by G01)
+extern LAYER *g_layerList[0x400];     // 0x7C55DC (defined by G01)
+extern LOG_OBJECT *g_logPointer;      // 0x77DD24 (defined by G01)
+extern ENGINE_CACHE g_geometryCache;  // 0x7C9388 (defined by z_entry.cpp)
 
 // Unique light-pass work counters (0x44D6EC, 0x44D6F0).
 extern int g_lightPassCounterA;
 extern int g_lightPassCounterB;
 
-inline G04_CACHE * G10_GeomCache()
+inline G04_CACHE *G10_GeomCache()
 {
     return reinterpret_cast<G04_CACHE *>(&g_geometryCache);
 }
 
-inline EngineGeometry * G10_Geometry()
+inline EngineGeometry *G10_Geometry()
 {
     return reinterpret_cast<EngineGeometry *>(&g_geometryCache);
 }
 
-inline ENGINE_SERVER * G10_Server()
+inline ENGINE_SERVER *G10_Server()
 {
     return reinterpret_cast<ENGINE_SERVER *>(&g_server);
 }
 
-inline LAYER * G10_Layer(ENGINE_LAYER * layer)
+inline LAYER *G10_Layer(ENGINE_LAYER *layer)
 {
     return reinterpret_cast<LAYER *>(layer);
 }

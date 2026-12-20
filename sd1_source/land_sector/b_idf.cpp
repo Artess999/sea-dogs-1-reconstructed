@@ -31,7 +31,7 @@ LAND_SECTOR_IDF::~LAND_SECTOR_IDF()
     m_cacheNext = 0;
 }
 
-BOOL LAND_SECTOR_IDF::Open(const char * filename)
+BOOL LAND_SECTOR_IDF::Open(const char *filename)
 {
     m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (m_hFile == INVALID_HANDLE_VALUE)
@@ -144,7 +144,7 @@ BOOL LAND_SECTOR_IDF::LoadRecord(int index)
     return 1;
 }
 
-int LAND_SECTOR_IDF::FindRecord(const char * fieldName, const char * value)
+int LAND_SECTOR_IDF::FindRecord(const char *fieldName, const char *value)
 {
     m_foundRecord = 0;
     for (dword r = 0; r < (dword)m_recordCount; ++r)
@@ -162,7 +162,7 @@ int LAND_SECTOR_IDF::FindRecord(const char * fieldName, const char * value)
     return -1;
 }
 
-const char * LAND_SECTOR_IDF::FindField(int record, const char * fieldName)
+const char *LAND_SECTOR_IDF::FindField(int record, const char *fieldName)
 {
     if (record >= m_recordCount)
         return 0;

@@ -38,7 +38,7 @@ static char g_s6[2] = "s";
 
 float g_aimCos = (float)cos(0.6f);
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
     return new FORT_CANNON;
@@ -56,7 +56,7 @@ FORT_CANNON::~FORT_CANNON()
     delete m_path;
 }
 
-dword FORT_CANNON::Init(void * api)
+dword FORT_CANNON::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -76,7 +76,7 @@ dword FORT_CANNON::Init(void * api)
     m_flags = 0x11;
 
     dword coordId = m_api->v42(g_coordinator2, g_coordinator1);
-    FORT_CANNON_ENTITY * coord = 0;
+    FORT_CANNON_ENTITY *coord = 0;
     if ((int)coordId >= 0)
         coord = (FORT_CANNON_ENTITY *)m_api->v40(coordId);
     if (coord)
@@ -100,7 +100,7 @@ dword FORT_CANNON::Init(void * api)
     int count = m_api->v38();
     for (int k = 0; k < count; ++k)
     {
-        FORT_CANNON_GUN_INFO * info = (FORT_CANNON_GUN_INFO *)m_api->v39(k);
+        FORT_CANNON_GUN_INFO *info = (FORT_CANNON_GUN_INFO *)m_api->v39(k);
         if (info && (info->flags & 4))
             AddTarget(info->id);
     }
@@ -119,7 +119,7 @@ dword FORT_CANNON::Init(void * api)
     if (m_16C == -1)
         m_16C = (long)m_api->v35(g_explosionX2, 45, 0);
 
-    FORT_CANNON_GAMEINFO * game = (FORT_CANNON_GAMEINFO *)m_api->v31();
+    FORT_CANNON_GAMEINFO *game = (FORT_CANNON_GAMEINFO *)m_api->v31();
     if (!game)
         return 0;
 
@@ -161,134 +161,134 @@ dword FORT_CANNON::Realize(dword delta)
     return 0;
 }
 
-dword FORT_CANNON::ProcessMessage(MESSAGE * message)
+dword FORT_CANNON::ProcessMessage(MESSAGE *message)
 {
     if (!message)
         return 0;
 
     MESSAGE_HEAD head = message->head;
     dword type = head.type;
-    FORT_CANNON_PAYLOAD * payload = (FORT_CANNON_PAYLOAD *)&message->reserved;
+    FORT_CANNON_PAYLOAD *payload = (FORT_CANNON_PAYLOAD *)&message->reserved;
     switch (type)
     {
-    case 0x0E:
-    {
-        FORT_CANNON_PAYLOAD_0E * msg = &payload->m0E;
-        VEC3 pos = msg->pos;
-        dword extra = msg->m_14;
-        VEC3 angles = msg->angles;
-        if (!m_50)
-            m_4A5C = 1;
-        SpawnShot(pos, angles, extra);
-        m_4A60 = 13.5f;
-        if (m_50)
+        case 0x0E:
         {
+            FORT_CANNON_PAYLOAD_0E *msg = &payload->m0E;
+            VEC3 pos = msg->pos;
+            dword extra = msg->m_14;
+            VEC3 angles = msg->angles;
+            if (!m_50)
+                m_4A5C = 1;
+            SpawnShot(pos, angles, extra);
             m_4A60 = 13.5f;
+            if (m_50)
+            {
+                m_4A60 = 13.5f;
+                return 1;
+            }
+            break;
+        }
+        case 0x15:
+        {
+            switch ((int)head.command)
+            {
+                case 1:
+                    AddTarget(payload->m0E.argument);
+                    return 1;
+                case 2:
+                {
+                    dword id = payload->m0E.argument;
+                    int count = m_targetCount;
+                    if (count > 0)
+                    {
+                        for (int i = 0; i < count; ++i)
+                        {
+                            if (m_targets[i].id == id)
+                            {
+                                m_targets[i] = m_targets[count - 1];
+                                if (i == count - 1)
+                                    m_targets[i].id = (dword)-1;
+                                --m_targetCount;
+                                break;
+                            }
+                        }
+                    }
+                    return 1;
+                }
+                default:
+                    break;
+            }
+            break;
+        }
+        case 0x200:
+        {
+            FORT_CANNON_PAYLOAD_200 *msg = &payload->m200;
+            float damage = msg->damage;
+            VEC3 pos = msg->pos;
+            dword a6 = msg->m_18;
+            dword a7 = msg->m_14;
+            FORT_CANNON_GAMEINFO *game = (FORT_CANNON_GAMEINFO *)m_api->v31();
+            if (game)
+            {
+                if (game->flags & 4)
+                    damage = damage + damage;
+                else if (game->flags & 8)
+                    damage = damage * 1.5f;
+            }
+            ApplyDamage(damage, pos, a6, a7);
             return 1;
         }
-        break;
-    }
-    case 0x15:
-    {
-        switch ((int)head.command)
-        {
-        case 1:
-            AddTarget(payload->m0E.argument);
+        case 0x7D3:
+            m_228 = 1;
             return 1;
-        case 2:
+        case 0x3000:
+            DistributeShots();
+            return 1;
+        case 0x3001:
         {
-            dword id = payload->m0E.argument;
-            int count = m_targetCount;
-            if (count > 0)
+            if (m_50)
+                memset(m_50->m_14C, 0, sizeof(m_50->m_14C));
+            for (int i = 0; i < 128; ++i)
+                m_shots[i].m_health = 1.0f;
+            return 1;
+        }
+        case 0xCA00:
+        {
+            *payload->mCA00.out = &m_shots[0];
+            return m_shotCount;
+        }
+        case 0xCACC:
+        {
+            FORT_CANNON_ENTITY *e = (FORT_CANNON_ENTITY *)m_api->v40(head.command);
+            if (e)
             {
-                for (int i = 0; i < count; ++i)
-                {
-                    if (m_targets[i].id == id)
-                    {
-                        m_targets[i] = m_targets[count - 1];
-                        if (i == count - 1)
-                            m_targets[i].id = (dword)-1;
-                        --m_targetCount;
-                        break;
-                    }
-                }
+                FORT_CANNON_DATA *logic = e->m_50;
+                FORT_CANNON_DATA *self = m_50;
+                if (!logic || !self)
+                    return 0;
+                int own = self->m_1C8;
+                if (own != -1 && logic->m_1C8 != own)
+                    return 0;
             }
-            return 1;
+            break;
+        }
+        case 0xECEC:
+        {
+            if (!m_api->v40(head.command))
+                break;
+            if (!m_50)
+                break;
+            int count = m_shotCount;
+            for (int i = 0; i < count; ++i)
+            {
+                m_shots[i].m_timer = m_4A54;
+                m_shots[i].m_health = 1.0f;
+            }
+            m_api->v46(7906, m_34, m_id, 0);
+            break;
         }
         default:
             break;
-        }
-        break;
-    }
-    case 0x200:
-    {
-        FORT_CANNON_PAYLOAD_200 * msg = &payload->m200;
-        float damage = msg->damage;
-        VEC3 pos = msg->pos;
-        dword a6 = msg->m_18;
-        dword a7 = msg->m_14;
-        FORT_CANNON_GAMEINFO * game = (FORT_CANNON_GAMEINFO *)m_api->v31();
-        if (game)
-        {
-            if (game->flags & 4)
-                damage = damage + damage;
-            else if (game->flags & 8)
-                damage = damage * 1.5f;
-        }
-        ApplyDamage(damage, pos, a6, a7);
-        return 1;
-    }
-    case 0x7D3:
-        m_228 = 1;
-        return 1;
-    case 0x3000:
-        DistributeShots();
-        return 1;
-    case 0x3001:
-    {
-        if (m_50)
-            memset(m_50->m_14C, 0, sizeof(m_50->m_14C));
-        for (int i = 0; i < 128; ++i)
-            m_shots[i].m_health = 1.0f;
-        return 1;
-    }
-    case 0xCA00:
-    {
-        *payload->mCA00.out = &m_shots[0];
-        return m_shotCount;
-    }
-    case 0xCACC:
-    {
-        FORT_CANNON_ENTITY * e = (FORT_CANNON_ENTITY *)m_api->v40(head.command);
-        if (e)
-        {
-            FORT_CANNON_DATA * logic = e->m_50;
-            FORT_CANNON_DATA * self = m_50;
-            if (!logic || !self)
-                return 0;
-            int own = self->m_1C8;
-            if (own != -1 && logic->m_1C8 != own)
-                return 0;
-        }
-        break;
-    }
-    case 0xECEC:
-    {
-        if (!m_api->v40(head.command))
-            break;
-        if (!m_50)
-            break;
-        int count = m_shotCount;
-        for (int i = 0; i < count; ++i)
-        {
-            m_shots[i].m_timer = m_4A54;
-            m_shots[i].m_health = 1.0f;
-        }
-        m_api->v46(7906, m_34, m_id, 0);
-        break;
-    }
-    default:
-        break;
     }
     return 1;
 }
@@ -300,7 +300,7 @@ dword FORT_CANNON::AddTarget(dword id)
     if (id == m_id)
         return 0;
 
-    FORT_CANNON_ENTITY * entity = (FORT_CANNON_ENTITY *)m_api->v40(id);
+    FORT_CANNON_ENTITY *entity = (FORT_CANNON_ENTITY *)m_api->v40(id);
     if (!entity)
         return 0;
 
@@ -319,7 +319,7 @@ dword FORT_CANNON::AddTarget(dword id)
 
 void FORT_CANNON::DistributeShots()
 {
-    FORT_CANNON_DATA * data = m_50;
+    FORT_CANNON_DATA *data = m_50;
     if (data)
     {
         int zeroTargets = 0;
@@ -340,7 +340,7 @@ void FORT_CANNON::DistributeShots()
             {
                 if (!shots)
                     break;
-                char * cell = &data->m_14C[j >> 2];
+                char *cell = &data->m_14C[j >> 2];
                 char shift = (char)(2 * (j & 3));
                 any |= ((*cell >> shift) & 3) != 0;
                 if (((*cell >> shift) & 3) != 0)
@@ -415,7 +415,7 @@ dword FORT_CANNON::SpawnShot(VEC3 pos, VEC3 angles, dword extra)
     return 1;
 }
 
-void FORT_CANNON::FireShot(int index, float * target)
+void FORT_CANNON::FireShot(int index, float *target)
 {
     if (m_shots[index].m_health != 0.0f)
     {
@@ -504,7 +504,7 @@ void FORT_CANNON::FireShot(int index, float * target)
     }
 }
 
-int FORT_CANNON::SelectTarget(int index, float * out)
+int FORT_CANNON::SelectTarget(int index, float *out)
 {
     if (!m_4A5C)
     {
@@ -518,17 +518,17 @@ int FORT_CANNON::SelectTarget(int index, float * out)
                     int candidateCount = 0;
                     if (m_targetCount > 0)
                     {
-                        FORT_CANNON_TARGET ** candidateSlot = m_candidates;
+                        FORT_CANNON_TARGET **candidateSlot = m_candidates;
                         int i = 0;
                         do
                         {
                             if (i >= 256)
                                 break;
-                            FORT_CANNON_TARGET * t = &m_targets[i];
+                            FORT_CANNON_TARGET *t = &m_targets[i];
                             t->entity = (FORT_CANNON_ENTITY *)m_api->v40(t->id);
                             if (t->entity)
                             {
-                                FORT_CANNON_DATA * logic = t->entity->m_50;
+                                FORT_CANNON_DATA *logic = t->entity->m_50;
                                 if (logic)
                                 {
                                     if (!m_170 && logic->m_1C4 == 1)
@@ -576,15 +576,15 @@ int FORT_CANNON::SelectTarget(int index, float * out)
                     if (candidateCount > 0)
                     {
                         int ownIndex = m_50->m_1C8;
-                        int * fortTypes = m_170->m_90;
+                        int *fortTypes = m_170->m_90;
                         int kept = 0;
                         for (int k = 0; k < candidateCount; ++k)
                         {
-                            FORT_CANNON_TARGET * t = m_candidates[k];
+                            FORT_CANNON_TARGET *t = m_candidates[k];
                             int targetIndex = t->entity->m_50->m_1C8;
                             if (targetIndex == ownIndex || (fortTypes[ownIndex] != 2 && targetIndex != 1))
                             {
-                                FORT_CANNON_TARGET * tmp = m_candidates[kept];
+                                FORT_CANNON_TARGET *tmp = m_candidates[kept];
                                 m_candidates[kept] = t;
                                 m_candidates[k] = tmp;
                                 ++kept;
@@ -594,7 +594,7 @@ int FORT_CANNON::SelectTarget(int index, float * out)
                         {
                             if (kept == candidateCount - 1)
                             {
-                                FORT_CANNON_ENTITY * e = m_candidates[kept]->entity;
+                                FORT_CANNON_ENTITY *e = m_candidates[kept]->entity;
                                 out[0] = e->m_x;
                                 out[1] = e->m_y;
                                 out[2] = e->m_z;
@@ -610,16 +610,16 @@ int FORT_CANNON::SelectTarget(int index, float * out)
                                 }
                                 for (int m2 = kept; m2 < candidateCount; ++m2)
                                 {
-                                    FORT_CANNON_TARGET * t = m_candidates[m2];
+                                    FORT_CANNON_TARGET *t = m_candidates[m2];
                                     if (minDist <= t->dist)
                                         t->score = t->score * 0.8f;
                                     else
                                         t->score = t->score * 1.3f;
                                     float closest = 225.0f;
-                                    FORT_CANNON_ENTITY * e1 = t->entity;
+                                    FORT_CANNON_ENTITY *e1 = t->entity;
                                     for (int j2 = 0; j2 < kept; ++j2)
                                     {
-                                        FORT_CANNON_ENTITY * e2 = m_candidates[j2]->entity;
+                                        FORT_CANNON_ENTITY *e2 = m_candidates[j2]->entity;
                                         float ddx = e2->m_x - e1->m_x;
                                         float ddz = e2->m_z - e1->m_z;
                                         float val = ddx * ddx + ddz * ddz - (e2->m_134 + e1->m_134);
@@ -636,7 +636,7 @@ int FORT_CANNON::SelectTarget(int index, float * out)
                                     if (m_candidates[best]->score < m_candidates[m3]->score)
                                         best = m3;
                                 }
-                                FORT_CANNON_ENTITY * e = m_candidates[best]->entity;
+                                FORT_CANNON_ENTITY *e = m_candidates[best]->entity;
                                 out[0] = e->m_x;
                                 out[1] = e->m_120 * 0.1f + e->m_114 + e->m_y;
                                 out[2] = e->m_z;
@@ -655,7 +655,7 @@ int FORT_CANNON::SelectTarget(int index, float * out)
                             }
                             if (best >= 0)
                             {
-                                FORT_CANNON_ENTITY * e = m_candidates[best]->entity;
+                                FORT_CANNON_ENTITY *e = m_candidates[best]->entity;
                                 out[0] = e->m_x;
                                 out[1] = e->m_y;
                                 out[2] = e->m_z;
@@ -676,9 +676,9 @@ void FORT_CANNON::ApplyDamage(float damage, VEC3 pos, dword a6, dword a7)
         return;
 
     dword messageTerminalId = m_api->v42(g_messageTerminal, 0);
-    const char * msg = 0;
-    FORT_CANNON_ENTITY * entity = (FORT_CANNON_ENTITY *)m_api->v40(a7);
-    FORT_CANNON_DATA * targetLogic = 0;
+    const char *msg = 0;
+    FORT_CANNON_ENTITY *entity = (FORT_CANNON_ENTITY *)m_api->v40(a7);
+    FORT_CANNON_DATA *targetLogic = 0;
     if (entity)
         targetLogic = entity->m_50;
 
@@ -733,7 +733,7 @@ void FORT_CANNON::ApplyDamage(float damage, VEC3 pos, dword a6, dword a7)
 
                 if (!msg)
                 {
-                    const char * key = m_path->GetKey(g_fortcannonDestroyed);
+                    const char *key = m_path->GetKey(g_fortcannonDestroyed);
                     m_api->v46(14, messageTerminalId, 0, g_s2, (dword)strlen(key) + 1, (dword)key);
                 }
                 if (targetLogic)
@@ -772,9 +772,9 @@ void FORT_CANNON::ApplyDamage(float damage, VEC3 pos, dword a6, dword a7)
             m_service3->v01(g_killboom, &pos.x, 0);
         }
         healthTotal = 0.0f;
-        const char * key1 = m_path->GetKey(g_fortDestroyed);
+        const char *key1 = m_path->GetKey(g_fortDestroyed);
         m_api->v46(14, messageTerminalId, 0, g_s5, (dword)strlen(key1) + 1, (dword)key1);
-        const char * key2 = m_path->GetKey(g_fortExp20000);
+        const char *key2 = m_path->GetKey(g_fortExp20000);
         m_api->v46(14, messageTerminalId, 0, g_s6, (dword)strlen(key2) + 1, (dword)key2);
     }
 
@@ -787,7 +787,7 @@ void FORT_CANNON::ApplyDamage(float damage, VEC3 pos, dword a6, dword a7)
             m_50->m_520 = 0.0f;
         for (int i = 0; i < shots; ++i)
         {
-            char * cell = &m_50->m_14C[i >> 2];
+            char *cell = &m_50->m_14C[i >> 2];
             int shift = 2 * (i & 3);
             int v = (int)(m_shots[i].m_health * 3.0f);
             *cell = (char)((*cell & ~(3 << shift)) | (((v ^ 3) & 0xFF) << shift));

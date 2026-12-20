@@ -6,7 +6,7 @@
 #include <string.h>
 #include "s_stuff.h"
 
-static STUFF_PLAYER_VIEW * PlayerView(STATUS_PLAYER * player)
+static STUFF_PLAYER_VIEW *PlayerView(STATUS_PLAYER *player)
 {
     return (STUFF_PLAYER_VIEW *)player;
 }
@@ -46,7 +46,7 @@ dword CSStuff::Init()
     try
     {
         m_wrapper = new STATUS_UI_WRAPPER(g_api, 0);
-        const char * background = lpFileName->GetString(aSstuff_28, aBackground_3);
+        const char *background = lpFileName->GetString(aSstuff_28, aBackground_3);
         m_surface4 = LoadTextureName(background, ReturnedString);
         unk_18 = 0;
         unk_1C = 0;
@@ -183,7 +183,7 @@ dword CSStuff::Init()
         STATUS_CreateLabel(aSstuff_84, aSSkillname, m_surface4, &m_labelSkillName, 0, 0, 1, 0);
         STATUS_CreateLabel(aSstuff_85, aSSkillpoints, m_surface4, &m_labelSkillPoints, 0, 0, 1, 0);
 
-        char * order = lpFileName->GetString(aSstuff_86, aSkillsOrder);
+        char *order = lpFileName->GetString(aSstuff_86, aSkillsOrder);
         m_skillOrderCount = 0;
         while (order && strlen(order))
         {
@@ -208,7 +208,7 @@ dword CSStuff::Init()
         }
 
         m_skillFirst = 0;
-        char * reputation = lpFileName->GetString(aSstuff_87, aTReputation);
+        char *reputation = lpFileName->GetString(aSstuff_87, aTReputation);
         m_reputationTextCount = 0;
         memset(m_reputationText, 0, sizeof(m_reputationText));
         while (reputation && strlen(reputation))
@@ -226,7 +226,7 @@ dword CSStuff::Init()
 
         for (int n = 1; n < 8; ++n)
         {
-            STATUS_PLAYER * child = g_player->m_children[n];
+            STATUS_PLAYER *child = g_player->m_children[n];
             if (child)
             {
                 child->m_crewCur = child->m_crewMax;
@@ -336,7 +336,7 @@ void CSStuff::DrawSkills()
             otherPoints -= g_player->m_level;
             if (otherPoints != 0)
             {
-                const char * sign = (otherPoints > 0) ? g_plus_231e8 : g_minus_231ec;
+                const char *sign = (otherPoints > 0) ? g_plus_231e8 : g_minus_231ec;
                 long absPoints = otherPoints;
                 if (absPoints < 0)
                     absPoints = -absPoints;
@@ -418,13 +418,13 @@ void CSStuff::DrawOfficers()
     if (start < 6)
     {
         int slot;
-        STATUS_PLAYER * officer;
+        STATUS_PLAYER *officer;
         int blockHeight;
         RECT rowRect;
         int skillLineHeight;
         int skillIndex;
-        int * statPtr;
-        char * skillName;
+        int *statPtr;
+        char *skillName;
         do
         {
             slot = m_officerOrder[start];
@@ -486,7 +486,7 @@ void CSStuff::DrawOfficers()
                     int value = *statPtr;
                     if (value)
                     {
-                        const char * sign = g_plus_23250;
+                        const char *sign = g_plus_23250;
                         if (value <= 0)
                             sign = (const char *)&g_field25F38;
                         sprintf(buffer, aSDS, sign, value, skillName);
@@ -680,7 +680,7 @@ void CSStuff::FireCurrentOfficer()
         if (index >= 0)
         {
             int slot = m_officerOrder[index];
-            STATUS_PLAYER * officer = g_player->m_slots[slot];
+            STATUS_PLAYER *officer = g_player->m_slots[slot];
             char buffer[256];
             sprintf(buffer, aS_9, PlayerView(officer)->m_field198);
             VAPI_EVENT_OF(g_dispatch)(g_dispatch, 0x323, 5, 0, aS_10, (dword)strlen(buffer) + 1, buffer);
@@ -725,7 +725,7 @@ dword CSStuff::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                     int count = delta < 0 ? -delta : delta;
                     for (int i = 0; i < count; ++i)
                     {
-                        CButton * button = (CButton *)m_buttons[buttonId].m_control;
+                        CButton *button = (CButton *)m_buttons[buttonId].m_control;
                         button->m_24 = 1;
                         button->m_194 = 1;
                         button->Update();
@@ -766,20 +766,20 @@ dword CSStuff::ProcessMessage(dword iMsg, dword wParam, dword lParam)
         {
             switch (wParam)
             {
-            case 27:
-                m_buttons[11].m_control->m_24 = 1;
-                m_buttons[11].m_control->Update();
-                STATUS_SwitchScreen(10);
-                break;
-            case 46:
-                FireCurrentOfficer();
-                break;
-            case 61:
-            case 107:
-                AddOneSkillPoint();
-                break;
-            default:
-                break;
+                case 27:
+                    m_buttons[11].m_control->m_24 = 1;
+                    m_buttons[11].m_control->Update();
+                    STATUS_SwitchScreen(10);
+                    break;
+                case 46:
+                    FireCurrentOfficer();
+                    break;
+                case 61:
+                case 107:
+                    AddOneSkillPoint();
+                    break;
+                default:
+                    break;
             }
         }
         return 1;
@@ -812,7 +812,7 @@ void CSStuff::DrawCrew()
             sprintf(buffer, m_textCrewAvailable, g_stuff_tavern->m_crewAvailable);
             m_editCrewAvail->SetText(buffer);
 
-            const char * modeText = (m_crewMode == 8) ? m_textCrewHire : m_textCrewFire;
+            const char *modeText = (m_crewMode == 8) ? m_textCrewHire : m_textCrewFire;
             sprintf(buffer, aS_11, modeText);
             m_editCrewHFire->SetText(buffer);
 
@@ -847,7 +847,7 @@ void CSStuff::DrawCrew()
 int CSStuff::CalculateVirtualMoney()
 {
     m_crewValue = 0;
-    GAME_SHIP * ship = &g_data->m_ships[g_field25EFC];
+    GAME_SHIP *ship = &g_data->m_ships[g_field25EFC];
     if (m_crewMode == 8)
     {
         int currentCrew = *g_field2563C;
@@ -872,11 +872,11 @@ int CSStuff::CalculateVirtualMoney()
 }
 
 // 0x1000E3E0
-void __fastcall CSStuff::ButtonCallback(CButton * b, char * Temp)
+void __fastcall CSStuff::ButtonCallback(CButton *b, char *Temp)
 {
     try
     {
-        CSStuff * self = (CSStuff *)Temp;
+        CSStuff *self = (CSStuff *)Temp;
         int shift = 1;
         int clicked = (b->m_24 == 1);
         int count = b->m_194;
@@ -889,155 +889,155 @@ void __fastcall CSStuff::ButtonCallback(CButton * b, char * Temp)
         {
             switch (b->m_1C)
             {
-            case 0:
-            {
-                CButton * cancel = (CButton *)self->m_buttons[11].m_control;
-                cancel->m_24 = 1;
-                cancel->Update();
-                STATUS_SwitchScreen(10);
-                break;
-            }
-            case 2:
-                STATUS_SwitchScreen(1);
-                break;
-            case 3:
-                STATUS_SwitchScreen(2);
-                break;
-            case 4:
-                STATUS_SwitchScreen(3);
-                break;
-            case 5:
-                STATUS_SwitchScreen(4);
-                break;
-            case 6:
-                self->AddOneSkillPoint();
-                break;
-            case 7:
-                self->FireCurrentOfficer();
-                break;
-            case 8:
-                self->m_buttons[9].m_control->SetEnabled(0);
-                self->m_buttons[8].m_control->SetEnabled(0);
-                self->m_buttons[12].m_control->SetEnabled(1);
-                self->m_buttons[13].m_control->SetEnabled(1);
-                self->m_buttons[10].m_control->SetEnabled(1);
-                self->m_buttons[11].m_control->SetEnabled(1);
-                self->m_crewMode = 8;
-                self->unk_3C = 1;
-                break;
-            case 9:
-                self->m_buttons[8].m_control->SetEnabled(0);
-                self->m_buttons[9].m_control->SetEnabled(0);
-                self->m_buttons[12].m_control->SetEnabled(1);
-                self->m_buttons[13].m_control->SetEnabled(1);
-                self->m_buttons[10].m_control->SetEnabled(1);
-                self->m_buttons[11].m_control->SetEnabled(1);
-                self->m_crewMode = 9;
-                self->m_crewAmount = 0;
-                self->unk_3C = 1;
-                break;
-            case 10:
-                self->m_buttons[8].m_control->SetEnabled(1);
-                self->m_buttons[9].m_control->SetEnabled(1);
-                self->m_buttons[12].m_control->SetEnabled(0);
-                self->m_buttons[13].m_control->SetEnabled(0);
-                self->m_buttons[10].m_control->SetEnabled(0);
-                self->m_buttons[11].m_control->SetEnabled(0);
-                if (self->m_crewMode == 8)
+                case 0:
                 {
-                    *g_field24088 = self->CalculateVirtualMoney();
-                    *g_field2563C += self->m_crewAmount;
-                    if (g_stuff_tavern)
-                        g_stuff_tavern->m_crewAvailable -= self->m_crewAmount;
+                    CButton *cancel = (CButton *)self->m_buttons[11].m_control;
+                    cancel->m_24 = 1;
+                    cancel->Update();
+                    STATUS_SwitchScreen(10);
+                    break;
                 }
-                else if (self->m_crewMode == 9)
-                {
-                    *g_field2563C -= self->m_crewAmount;
-                    if (g_stuff_tavern)
-                        g_stuff_tavern->m_crewAvailable += self->m_crewAmount;
-                }
-                self->unk_3C = 1;
-                g_player->m_crewRatio = (float)g_player->m_crewCur / (float)g_player->m_crewMax;
-                self->m_crewMode = 0;
-                self->m_crewAmount = 0;
-                break;
-            case 11:
-                self->m_buttons[8].m_control->SetEnabled(1);
-                self->m_buttons[9].m_control->SetEnabled(1);
-                self->m_buttons[12].m_control->SetEnabled(0);
-                self->m_buttons[13].m_control->SetEnabled(0);
-                self->m_buttons[10].m_control->SetEnabled(0);
-                self->m_buttons[11].m_control->SetEnabled(0);
-                self->m_crewMode = 0;
-                self->unk_3C = 1;
-                break;
-            case 12:
-                self->m_crewAmount -= shift * count;
-                if (self->m_crewAmount < 0)
+                case 2:
+                    STATUS_SwitchScreen(1);
+                    break;
+                case 3:
+                    STATUS_SwitchScreen(2);
+                    break;
+                case 4:
+                    STATUS_SwitchScreen(3);
+                    break;
+                case 5:
+                    STATUS_SwitchScreen(4);
+                    break;
+                case 6:
+                    self->AddOneSkillPoint();
+                    break;
+                case 7:
+                    self->FireCurrentOfficer();
+                    break;
+                case 8:
+                    self->m_buttons[9].m_control->SetEnabled(0);
+                    self->m_buttons[8].m_control->SetEnabled(0);
+                    self->m_buttons[12].m_control->SetEnabled(1);
+                    self->m_buttons[13].m_control->SetEnabled(1);
+                    self->m_buttons[10].m_control->SetEnabled(1);
+                    self->m_buttons[11].m_control->SetEnabled(1);
+                    self->m_crewMode = 8;
+                    self->unk_3C = 1;
+                    break;
+                case 9:
+                    self->m_buttons[8].m_control->SetEnabled(0);
+                    self->m_buttons[9].m_control->SetEnabled(0);
+                    self->m_buttons[12].m_control->SetEnabled(1);
+                    self->m_buttons[13].m_control->SetEnabled(1);
+                    self->m_buttons[10].m_control->SetEnabled(1);
+                    self->m_buttons[11].m_control->SetEnabled(1);
+                    self->m_crewMode = 9;
                     self->m_crewAmount = 0;
-                self->CalculateVirtualMoney();
-                self->DrawCrew();
-                break;
-            case 13:
-                self->m_crewAmount += shift * count;
-                while (self->CalculateVirtualMoney() < 0)
-                    --self->m_crewAmount;
-                if (self->m_crewMode == 8 && g_stuff_tavern)
-                {
-                    int diff = g_stuff_tavern->m_crewAvailable - self->m_crewAmount;
-                    if (diff < 0)
+                    self->unk_3C = 1;
+                    break;
+                case 10:
+                    self->m_buttons[8].m_control->SetEnabled(1);
+                    self->m_buttons[9].m_control->SetEnabled(1);
+                    self->m_buttons[12].m_control->SetEnabled(0);
+                    self->m_buttons[13].m_control->SetEnabled(0);
+                    self->m_buttons[10].m_control->SetEnabled(0);
+                    self->m_buttons[11].m_control->SetEnabled(0);
+                    if (self->m_crewMode == 8)
                     {
-                        self->m_crewAmount -= -diff;
-                        self->CalculateVirtualMoney();
+                        *g_field24088 = self->CalculateVirtualMoney();
+                        *g_field2563C += self->m_crewAmount;
+                        if (g_stuff_tavern)
+                            g_stuff_tavern->m_crewAvailable -= self->m_crewAmount;
                     }
-                }
-                self->DrawCrew();
-                break;
-            case 14:
-                self->DelOneSkillPoint();
-                break;
-            case 15:
-                if (count)
-                {
-                    if (self->m_officerFirst > 0)
+                    else if (self->m_crewMode == 9)
                     {
-                        --self->m_officerFirst;
-                        self->DrawOfficers();
+                        *g_field2563C -= self->m_crewAmount;
+                        if (g_stuff_tavern)
+                            g_stuff_tavern->m_crewAvailable += self->m_crewAmount;
                     }
-                }
-                break;
-            case 16:
-                if (count)
-                {
-                    if (self->m_officerFirst < 5)
+                    self->unk_3C = 1;
+                    g_player->m_crewRatio = (float)g_player->m_crewCur / (float)g_player->m_crewMax;
+                    self->m_crewMode = 0;
+                    self->m_crewAmount = 0;
+                    break;
+                case 11:
+                    self->m_buttons[8].m_control->SetEnabled(1);
+                    self->m_buttons[9].m_control->SetEnabled(1);
+                    self->m_buttons[12].m_control->SetEnabled(0);
+                    self->m_buttons[13].m_control->SetEnabled(0);
+                    self->m_buttons[10].m_control->SetEnabled(0);
+                    self->m_buttons[11].m_control->SetEnabled(0);
+                    self->m_crewMode = 0;
+                    self->unk_3C = 1;
+                    break;
+                case 12:
+                    self->m_crewAmount -= shift * count;
+                    if (self->m_crewAmount < 0)
+                        self->m_crewAmount = 0;
+                    self->CalculateVirtualMoney();
+                    self->DrawCrew();
+                    break;
+                case 13:
+                    self->m_crewAmount += shift * count;
+                    while (self->CalculateVirtualMoney() < 0)
+                        --self->m_crewAmount;
+                    if (self->m_crewMode == 8 && g_stuff_tavern)
                     {
-                        ++self->m_officerFirst;
-                        self->DrawOfficers();
+                        int diff = g_stuff_tavern->m_crewAvailable - self->m_crewAmount;
+                        if (diff < 0)
+                        {
+                            self->m_crewAmount -= -diff;
+                            self->CalculateVirtualMoney();
+                        }
                     }
-                }
-                break;
-            case 17:
-                if (count)
-                {
-                    if (self->m_skillFirst > 0)
+                    self->DrawCrew();
+                    break;
+                case 14:
+                    self->DelOneSkillPoint();
+                    break;
+                case 15:
+                    if (count)
                     {
-                        --self->m_skillFirst;
-                        self->DrawSkills();
+                        if (self->m_officerFirst > 0)
+                        {
+                            --self->m_officerFirst;
+                            self->DrawOfficers();
+                        }
                     }
-                }
-                break;
-            case 18:
-                if (count)
-                {
-                    if (self->m_skillFirst < 8)
+                    break;
+                case 16:
+                    if (count)
                     {
-                        ++self->m_skillFirst;
-                        self->DrawSkills();
+                        if (self->m_officerFirst < 5)
+                        {
+                            ++self->m_officerFirst;
+                            self->DrawOfficers();
+                        }
                     }
-                }
-                break;
-            default:
-                break;
+                    break;
+                case 17:
+                    if (count)
+                    {
+                        if (self->m_skillFirst > 0)
+                        {
+                            --self->m_skillFirst;
+                            self->DrawSkills();
+                        }
+                    }
+                    break;
+                case 18:
+                    if (count)
+                    {
+                        if (self->m_skillFirst < 8)
+                        {
+                            ++self->m_skillFirst;
+                            self->DrawSkills();
+                        }
+                    }
+                    break;
+                default:
+                    break;
             }
         }
         self->unk_38 = 1;
@@ -1056,11 +1056,11 @@ void __fastcall CSStuff::ButtonCallback(CButton * b, char * Temp)
 }
 
 // 0x1000E8E0
-void __fastcall CSStuff::EditHelpCallback(CEdit * e, char * Temp)
+void __fastcall CSStuff::EditHelpCallback(CEdit *e, char *Temp)
 {
     try
     {
-        CSStuff * self = (CSStuff *)Temp;
+        CSStuff *self = (CSStuff *)Temp;
         char destination[1024];
         self->unk_38 = 1;
         BlitRect(self->m_surface8, self->m_surface4, &e->m_rect, 0, 0, 0);
@@ -1075,7 +1075,7 @@ void __fastcall CSStuff::EditHelpCallback(CEdit * e, char * Temp)
         {
             if (lineIndex < e->m_lineCount)
             {
-                TEXT_LINE * line = &e->m_lines[lineIndex];
+                TEXT_LINE *line = &e->m_lines[lineIndex];
                 strncpy(destination, line->start, line->count);
                 destination[line->count] = 0;
                 int y = top + offset + e->m_lineHeight * (lineIndex - e->m_topLine);
@@ -1100,9 +1100,9 @@ void __fastcall CSStuff::EditHelpCallback(CEdit * e, char * Temp)
 }
 
 // 0x1000EA70
-void __fastcall CSStuff::CrewEditCallback(CEdit * e, char * Temp)
+void __fastcall CSStuff::CrewEditCallback(CEdit *e, char *Temp)
 {
-    CSStuff * self = (CSStuff *)Temp;
+    CSStuff *self = (CSStuff *)Temp;
     char destination[1024];
     self->unk_38 = 1;
     BlitRect(self->m_surface8, self->m_surface4, &e->m_rect, 0, 0, 0);
@@ -1119,7 +1119,7 @@ void __fastcall CSStuff::CrewEditCallback(CEdit * e, char * Temp)
     {
         if (lineIndex < e->m_lineCount)
         {
-            TEXT_LINE * line = &e->m_lines[lineIndex];
+            TEXT_LINE *line = &e->m_lines[lineIndex];
             strncpy(destination, line->start, line->count);
             destination[line->count] = 0;
             int y = top + offset + lineHeight * (lineIndex - e->m_topLine);
@@ -1131,9 +1131,9 @@ void __fastcall CSStuff::CrewEditCallback(CEdit * e, char * Temp)
 }
 
 // 0x1000EBA0
-void __fastcall CSStuff::OfficerEditCallback(CEdit * e, char * Temp)
+void __fastcall CSStuff::OfficerEditCallback(CEdit *e, char *Temp)
 {
-    CSStuff * self = (CSStuff *)Temp;
+    CSStuff *self = (CSStuff *)Temp;
     char destination[1024];
     self->unk_38 = 1;
     int top = e->m_rect.top;
@@ -1149,7 +1149,7 @@ void __fastcall CSStuff::OfficerEditCallback(CEdit * e, char * Temp)
     {
         if (lineIndex < e->m_lineCount)
         {
-            TEXT_LINE * line = &e->m_lines[lineIndex];
+            TEXT_LINE *line = &e->m_lines[lineIndex];
             strncpy(destination, line->start, line->count);
             destination[line->count] = 0;
             int y = top + offset + lineHeight * (lineIndex - e->m_topLine);

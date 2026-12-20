@@ -1,7 +1,7 @@
 #ifndef _ACTION_EDITOR_DATA_H_
 #define _ACTION_EDITOR_DATA_H_
 
-extern char * g_commands[13];
+extern char *g_commands[13];
 extern ACTION_TYPE g_types[26];
 extern ACTION_RESOURCE g_resources[26];
 extern char aClose[6];
@@ -121,7 +121,7 @@ extern char aNull_14[5];
 extern char g_maskAll_16[4];
 extern char aResourceDesc[14];
 extern char aAni[6];
-extern char * g_menuStrings[4];
+extern char *g_menuStrings[4];
 extern char aDelete[9];
 extern char aSave[7];
 extern char aNew[6];

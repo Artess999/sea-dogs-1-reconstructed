@@ -130,7 +130,7 @@ int SQUAD_CONTROL::CycleCommandNext()
 {
     for (int i = 0; i < 5; ++i)
         m_commandIcons[i].SetActive(0);
-    SQC_SHIP_OBJECT * ship = m_playerShip;
+    SQC_SHIP_OBJECT *ship = m_playerShip;
     int v9 = 0;
     int v7;
     do
@@ -143,28 +143,28 @@ int SQUAD_CONTROL::CycleCommandNext()
             m_66828 = 0;
         switch (m_66828)
         {
-        case 0:
-            if (!(v5 & 1))
-                v7 = 0;
-            break;
-        case 1:
-            if (!(v5 & 2) || !(v5 & 0x40))
-                v7 = 0;
-            break;
-        case 2:
-            if (!(v5 & 4))
-                v7 = 0;
-            break;
-        case 3:
-            if (!CountInactive())
-                v7 = 0;
-            break;
-        case 4:
-            if (!(v5 & 0x10) || !(v5 & 0x40))
-                v7 = 0;
-            break;
-        default:
-            break;
+            case 0:
+                if (!(v5 & 1))
+                    v7 = 0;
+                break;
+            case 1:
+                if (!(v5 & 2) || !(v5 & 0x40))
+                    v7 = 0;
+                break;
+            case 2:
+                if (!(v5 & 4))
+                    v7 = 0;
+                break;
+            case 3:
+                if (!CountInactive())
+                    v7 = 0;
+                break;
+            case 4:
+                if (!(v5 & 0x10) || !(v5 & 0x40))
+                    v7 = 0;
+                break;
+            default:
+                break;
         }
         int result = ++v9;
         if (v9 > 5)
@@ -193,28 +193,28 @@ int SQUAD_CONTROL::CycleCommandPrev()
         int ok = 1;
         switch (m_66828)
         {
-        case 0:
-            if (!(flags & 1))
-                ok = 0;
-            break;
-        case 1:
-            if (!(flags & 2) || !(flags & 0x40))
-                ok = 0;
-            break;
-        case 2:
-            if (!(flags & 4))
-                ok = 0;
-            break;
-        case 3:
-            if (!CountInactive())
-                ok = 0;
-            break;
-        case 4:
-            if (!(flags & 0x10) || !(flags & 0x40))
-                ok = 0;
-            break;
-        default:
-            break;
+            case 0:
+                if (!(flags & 1))
+                    ok = 0;
+                break;
+            case 1:
+                if (!(flags & 2) || !(flags & 0x40))
+                    ok = 0;
+                break;
+            case 2:
+                if (!(flags & 4))
+                    ok = 0;
+                break;
+            case 3:
+                if (!CountInactive())
+                    ok = 0;
+                break;
+            case 4:
+                if (!(flags & 0x10) || !(flags & 0x40))
+                    ok = 0;
+                break;
+            default:
+                break;
         }
         if (ok)
             break;
@@ -231,29 +231,29 @@ int SQUAD_CONTROL::UpdateCommandState()
     int result = m_66828;
     switch (result)
     {
-    case 0:
-        if (!(flags & 1))
-            result = CycleCommandNext();
-        break;
-    case 1:
-        if (!(flags & 2))
-            result = CycleCommandNext();
-        break;
-    case 2:
-        if (!(flags & 4))
-            result = CycleCommandNext();
-        break;
-    case 3:
-        result = CountInactive();
-        if (!result)
-            result = CycleCommandNext();
-        break;
-    case 4:
-        if (!(flags & 0x10))
-            result = CycleCommandNext();
-        break;
-    default:
-        break;
+        case 0:
+            if (!(flags & 1))
+                result = CycleCommandNext();
+            break;
+        case 1:
+            if (!(flags & 2))
+                result = CycleCommandNext();
+            break;
+        case 2:
+            if (!(flags & 4))
+                result = CycleCommandNext();
+            break;
+        case 3:
+            result = CountInactive();
+            if (!result)
+                result = CycleCommandNext();
+            break;
+        case 4:
+            if (!(flags & 0x10))
+                result = CycleCommandNext();
+            break;
+        default:
+            break;
     }
     return result;
 }

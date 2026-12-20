@@ -9,12 +9,12 @@ int SQUAD_CONTROL::AddShip(long engineId)
 {
     try
     {
-        SQC_ENTITY * ent = (SQC_ENTITY *)m_api->v40(engineId);
+        SQC_ENTITY *ent = (SQC_ENTITY *)m_api->v40(engineId);
         (void)ent;
         int result = m_shipCount;
         if (result < 256)
         {
-            SQC_ENTRY & e = m_entries[result];
+            SQC_ENTRY &e = m_entries[result];
             e.m_shipId = engineId;
             e.m_ship = 0;
             e.m_data.m_338 = 0;
@@ -44,7 +44,7 @@ int SQUAD_CONTROL::DelShip(long engineId)
 {
     try
     {
-        SQC_SHIP_OBJECT * old = 0;
+        SQC_SHIP_OBJECT *old = 0;
         int sel = m_selectedIndex;
         if (sel >= 0 && sel < m_shipCount)
             old = m_entries[sel].m_ship;

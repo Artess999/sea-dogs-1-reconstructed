@@ -11,7 +11,7 @@ FALL_BASE::FALL_BASE()
     m_10 = -1;
 }
 
-dword FALL_BASE::Init(void * api)
+dword FALL_BASE::Init(void *api)
 {
     (void)api;
     m_flags = 0x10;
@@ -24,7 +24,7 @@ dword FALL_BASE::Realize(dword delta)
     return 0;
 }
 
-dword FALL_BASE::ProcessMessage(MESSAGE * message)
+dword FALL_BASE::ProcessMessage(MESSAGE *message)
 {
     (void)message;
     return 0;

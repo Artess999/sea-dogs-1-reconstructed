@@ -16,14 +16,14 @@
 // Path / interface.ini helpers (same helper family as SAIL/CORE).
 // ---------------------------------------------------------------------------
 
-const char * __fastcall SHIP_FindDelimiter(const char * a1, const char * a2)
+const char *__fastcall SHIP_FindDelimiter(const char *a1, const char *a2)
 {
     if (!a1)
         return 0;
     if (!a2)
         return 0;
-    const char * v2 = a1;
-    const char * v13 = a2;
+    const char *v2 = a1;
+    const char *v13 = a2;
     if (!strlen(a1))
         return 0;
     int len = (int)strlen(a1);
@@ -33,7 +33,7 @@ const char * __fastcall SHIP_FindDelimiter(const char * a1, const char * a2)
     {
         do
         {
-            const char * v6 = v2;
+            const char *v6 = v2;
             if (*v2 == *a2)
             {
                 int j = 0;
@@ -84,7 +84,7 @@ SHIP_PATH::~SHIP_PATH()
 {
 }
 
-SHIP_PATH::SHIP_PATH(const char * sub, const char * logic, const char * lang)
+SHIP_PATH::SHIP_PATH(const char *sub, const char *logic, const char *lang)
 {
     GetCurrentDirectoryA(0xFFu, m_path);
     int pathLen = (int)strlen(m_path);
@@ -102,14 +102,14 @@ SHIP_PATH::SHIP_PATH(const char * sub, const char * logic, const char * lang)
         sprintf(m_iniFile, aResourceTextsS, lang);
 }
 
-const char * SHIP_PATH::ResolveIni(char * source)
+const char *SHIP_PATH::ResolveIni(char *source)
 {
     char destination[1024];
     char keyName[1024];
     char returnedString[1024];
     memset(destination, 0, sizeof(destination));
-    const char * v2 = source;
-    const char * v4 = SHIP_FindDelimiter(source, "#");
+    const char *v2 = source;
+    const char *v4 = SHIP_FindDelimiter(source, "#");
     if (v4)
     {
         do
@@ -119,7 +119,7 @@ const char * SHIP_PATH::ResolveIni(char * source)
             if (v4)
             {
                 int v5 = (int)strlen(v4) + 1;
-                char * v6 = keyName;
+                char *v6 = keyName;
                 int v7 = v5 - 2;
                 if (v5 != 1)
                 {
@@ -153,7 +153,7 @@ const char * SHIP_PATH::ResolveIni(char * source)
     return 0;
 }
 
-const char * SHIP_PATH::ResolveText(char * buffer, const char * key)
+const char *SHIP_PATH::ResolveText(char *buffer, const char *key)
 {
     if (buffer)
     {
@@ -182,7 +182,7 @@ SHIP_IDF::SHIP_IDF()
     m_cacheEnabled = 1;
 }
 
-int SHIP_IDF::Open(const char * fileName)
+int SHIP_IDF::Open(const char *fileName)
 {
     HANDLE h = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
     m_file = h;
@@ -293,7 +293,7 @@ int SHIP_IDF::LoadRecord(int index)
     return 1;
 }
 
-int SHIP_IDF::FindRecord(const char * fieldName, const char * fieldValue)
+int SHIP_IDF::FindRecord(const char *fieldName, const char *fieldValue)
 {
     m_queryRecord = 0;
     for (unsigned int record = 0; record < m_recordCount; ++record)
@@ -311,7 +311,7 @@ int SHIP_IDF::FindRecord(const char * fieldName, const char * fieldValue)
     return -1;
 }
 
-const char * SHIP_IDF::GetField(int index, const char * fieldName)
+const char *SHIP_IDF::GetField(int index, const char *fieldName)
 {
     if (index >= (int)m_recordCount)
         return 0;
@@ -334,13 +334,13 @@ const char * SHIP_IDF::GetField(int index, const char * fieldName)
 // PLAYER helpers.
 // ---------------------------------------------------------------------------
 
-int PLAYER::TakeGoods(const char * name, int count)
+int PLAYER::TakeGoods(const char *name, int count)
 {
     if (m_goodsNames)
     {
         for (int i = 0; i < 0x80; ++i)
         {
-            const char * entry = m_goodsNames + i * 32;
+            const char *entry = m_goodsNames + i * 32;
             if (!entry)
                 return 0;
             if (!_strcmpi(name, entry))
@@ -363,7 +363,7 @@ int PLAYER::TakeGoods(const char * name, int count)
 
 int PLAYER::AdvanceTime(int delta)
 {
-    PLAYER * cur = this;
+    PLAYER *cur = this;
     for (;;)
     {
         int v3 = delta + cur->m_profile.m_timeAccum;
@@ -469,13 +469,13 @@ int PLAYER::ApplyDamage(int amount, int type)
     return max;
 }
 
-int PLAYER::AdvanceTimeFor(int delta, PLAYER * other, int extra)
+int PLAYER::AdvanceTimeFor(int delta, PLAYER *other, int extra)
 {
     (void)extra;
     if (!other)
         return AdvanceTime(delta);
     int result = 0;
-    PLAYER ** p = m_children;
+    PLAYER **p = m_children;
     while (*p || !result)
     {
         if (other == *p)
@@ -530,7 +530,7 @@ int PLAYER::GetStat(int index)
 //      m_path=0; m_4744=0.
 //  - No new fields, interfaces or strings are required. Keep `name` unused.
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
     return new SHIP();

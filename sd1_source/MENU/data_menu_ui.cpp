@@ -13,4 +13,4 @@ MENU_UI_SURFACE_SET dword_1001F354[2];
 double dbl_1001A248 = 1.2;
 
 // Reference 0x1001B760..0x1001B7AF: four 20-byte button state suffixes.
-char MenuButtonSuffixes[4][20] = { "-nor", "-hi", "-down", "-dis" };
+char MenuButtonSuffixes[4][20] = {"-nor", "-hi", "-down", "-dis"};

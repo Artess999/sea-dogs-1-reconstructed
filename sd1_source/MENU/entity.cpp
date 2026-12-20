@@ -20,7 +20,7 @@
 #include "w_entity.h"
 
 // 0x10005740
-__declspec(dllexport) Entity * CreateEntity(char *)
+__declspec(dllexport) Entity *CreateEntity(char *)
 {
     return new MenuEntity;
 }
@@ -54,7 +54,7 @@ MenuEntity::~MenuEntity()
 }
 
 // 0x10005930
-dword MenuEntity::Init(void * api)
+dword MenuEntity::Init(void *api)
 {
     dword_1001F768 = reinterpret_cast<VAPI *>(api);
     if (!dword_1001F768)
@@ -101,8 +101,8 @@ dword MenuEntity::Init(void * api)
     sub_10011870(dword_1001F464);
 
     dword_1001F4A4 = dword_1001F768->v31();
-    MENU_GAME_INFO * gameInfo = reinterpret_cast<MENU_GAME_INFO *>(dword_1001F4A4);
-    const char * language = gameInfo->language;
+    MENU_GAME_INFO *gameInfo = reinterpret_cast<MENU_GAME_INFO *>(dword_1001F4A4);
+    const char *language = gameInfo->language;
     if (!gameInfo)
         language = aEnglish;
     strcpy(byte_1001F50C, language);
@@ -131,7 +131,7 @@ dword MenuEntity::Init(void * api)
     dword_1001F794 = new LoadGameWindow;
     dword_1001F79C = new MessageBoxWindow;
     dword_1001F7A0 = new KeyControlsWindow;
-    CreditsWindow * credits = new CreditsWindow;
+    CreditsWindow *credits = new CreditsWindow;
 
     dword_1001F4BC[0] = dword_1001F788;
     dword_1001F4BC[1] = dword_1001F78C;
@@ -161,7 +161,7 @@ dword MenuEntity::Init(void * api)
     for (int i = 0; i < 3; ++i)
     {
         sprintf(Buffer, aScrollPolzunD, i);
-        const char * sliderName = lpFileName->GetKey(aCommon_3, Buffer);
+        const char *sliderName = lpFileName->GetKey(aCommon_3, Buffer);
         unk_1001F468[i] = (dword)sub_10011B50(sliderName, ReturnedString);
     }
 
@@ -182,7 +182,7 @@ dword MenuEntity::Realize(dword delta)
 
         dword_1001B7B4 = (dword)sub_10011B50(aFace0Tga, aFaces);
 
-        MENU_PLAYER * player = reinterpret_cast<MENU_PLAYER *>(dword_1001F7A8);
+        MENU_PLAYER *player = reinterpret_cast<MENU_PLAYER *>(dword_1001F7A8);
         dword_1001F7AC = reinterpret_cast<dword>(&player->m_profile.items[0]);
         strcpy(aJonhGorynuch, player->m_profile.title);
         dword_1001B7DC = (dword)player->m_profile.timeAccum;
@@ -197,7 +197,7 @@ dword MenuEntity::Realize(dword delta)
         }
         else
         {
-            MenuWindowBase * oldWindow = dword_1001F4BC[(int)dword_1001EDF4];
+            MenuWindowBase *oldWindow = dword_1001F4BC[(int)dword_1001EDF4];
             if (oldWindow->m_active)
             {
                 unk_1001DBA8.Remove(reinterpret_cast<MenuControl *>(oldWindow));
@@ -245,7 +245,7 @@ dword MenuEntity::f4(dword, dword b)
 }
 
 // 0x100062F0
-dword MenuEntity::ProcessMessage(MESSAGE * message)
+dword MenuEntity::ProcessMessage(MESSAGE *message)
 {
     if (!message)
         return 0;

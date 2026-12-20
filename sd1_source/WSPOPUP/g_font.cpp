@@ -16,13 +16,13 @@ static int g_unk_b1e8 = 3000;
 static float g_scaleX = 1.0f;
 static float g_scaleY = 1.0f;
 static int g_fontFlag = -1;
-static void * g_fontApi2d;
+static void *g_fontApi2d;
 static int g_fontTable[0x400];
 
-WSPOPUP_FONT::WSPOPUP_FONT(VAPI * api, void * api2d)
+WSPOPUP_FONT::WSPOPUP_FONT(VAPI *api, void *api2d)
 {
     (void)api2d;
-    RECT rc = { 0, 0, 5, 5 };
+    RECT rc = {0, 0, 5, 5};
 
     m_api = api;
     m_api2d = (API2D *)m_api->v59(m_api->v50(), 1);
@@ -59,7 +59,7 @@ WSPOPUP_FONT::~WSPOPUP_FONT()
     m_count = 0;
 }
 
-int __fastcall WSPopupFontInit(void * api2d)
+int __fastcall WSPopupFontInit(void *api2d)
 {
     g_fontApi2d = api2d;
     for (int i = 0; i < 0x400; ++i)

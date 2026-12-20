@@ -15,7 +15,7 @@ FIRE1_BASE::FIRE1_BASE()
     m_handle = -1;
 }
 
-dword FIRE1_BASE::Init(void * api)
+dword FIRE1_BASE::Init(void *api)
 {
     (void)api;
     m_flags = 0x10;
@@ -28,7 +28,7 @@ dword FIRE1_BASE::Realize(dword delta)
     return 0;
 }
 
-dword FIRE1_BASE::ProcessMessage(MESSAGE * message)
+dword FIRE1_BASE::ProcessMessage(MESSAGE *message)
 {
     (void)message;
     return 0;
@@ -58,12 +58,12 @@ dword FIRE1_BASE::f4(dword a, dword b)
     return 1;
 }
 
-__declspec(dllexport) Entity * CreateEntity()
+__declspec(dllexport) Entity *CreateEntity()
 {
     return new FIRE1;
 }
 
-dword FIRE1::Init(void * api)
+dword FIRE1::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -195,7 +195,7 @@ dword FIRE1::f4(dword a, dword b)
     return 1;
 }
 
-dword FIRE1::ProcessMessage(MESSAGE * message)
+dword FIRE1::ProcessMessage(MESSAGE *message)
 {
     if (!message)
         return (dword)-1;
@@ -236,7 +236,7 @@ dword FIRE1::ProcessMessage(MESSAGE * message)
         colour.y = 1.0f;
         colour.z = 1.0f;
 
-        FIRE1_STATE * state = (FIRE1_STATE *)m_renderer->v29();
+        FIRE1_STATE *state = (FIRE1_STATE *)m_renderer->v29();
         state->m_00 = 0;
         state->m_08 = 0;
         state->m_0C = 0.33f;
@@ -248,7 +248,7 @@ dword FIRE1::ProcessMessage(MESSAGE * message)
         m_164 = (long)m_renderer->v38();
         if (m_164 >= 0)
         {
-            RENDER_NODE_UNION * node = (RENDER_NODE_UNION *)m_renderer->v40((dword)m_164);
+            RENDER_NODE_UNION *node = (RENDER_NODE_UNION *)m_renderer->v40((dword)m_164);
 
             node->m_kind = 1;
             node->pos = pos;
@@ -264,7 +264,7 @@ dword FIRE1::ProcessMessage(MESSAGE * message)
         if (m_168 >= 0)
         {
             pos.z += 0.7f;
-            RENDER_NODE_UNION * node = (RENDER_NODE_UNION *)m_renderer->v40((dword)m_168);
+            RENDER_NODE_UNION *node = (RENDER_NODE_UNION *)m_renderer->v40((dword)m_168);
 
             m_190 = node;
             node->m_kind = 2;

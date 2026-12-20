@@ -11,7 +11,7 @@ RAIN_BASE::RAIN_BASE()
     m_handle0 = -1;
 }
 
-dword RAIN_BASE::Init(void * api)
+dword RAIN_BASE::Init(void *api)
 {
     (void)api;
     m_flags = 0x10;
@@ -24,7 +24,7 @@ dword RAIN_BASE::Realize(dword delta)
     return 0;
 }
 
-dword RAIN_BASE::ProcessMessage(MESSAGE * message)
+dword RAIN_BASE::ProcessMessage(MESSAGE *message)
 {
     (void)message;
     return 0;

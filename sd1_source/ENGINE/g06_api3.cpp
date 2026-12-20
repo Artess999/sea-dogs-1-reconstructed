@@ -39,7 +39,7 @@ long ENGINE_CORE_API::Find424E90(dword a)
     return (long)lpContext->LoadTextureResource((const char *)a);
 }
 
-ENGINE_CONTEXT_SLOT * ENGINE_CORE_API::GetContextSlot(dword index)
+ENGINE_CONTEXT_SLOT *ENGINE_CORE_API::GetContextSlot(dword index)
 {
     if ((long)index < 0 || index >= 0x800)
         return 0;
@@ -105,8 +105,8 @@ long ENGINE_CORE_API::Check18(dword, dword, dword)
 float ENGINE_CORE_API::CacheCall19(float a, float b, float c)
 {
     int index = reinterpret_cast<int &>(a);
-    float * outA = reinterpret_cast<float *&>(b);
-    float * outB = reinterpret_cast<float *&>(c);
+    float *outA = reinterpret_cast<float *&>(b);
+    float *outB = reinterpret_cast<float *&>(c);
     return ViewAs<G04_CACHE>(&g_geometryCache)->GetBounds(index, outA, outB);
 }
 
@@ -155,12 +155,12 @@ long ENGINE_CORE_API::Call40C050(dword a, dword b)
     return (long)lpContext->GetRenderState((int)a, (dword *)b);
 }
 
-void * ENGINE_CORE_API::GetLayerData29()
+void *ENGINE_CORE_API::GetLayerData29()
 {
     int idx = ViewAs<ENGINE_SERVER>(&g_server)->GetCoreIndex((int)m_nLayerId);
     if (idx < 0)
         return 0;
-    LAYER * layer = g_server.m_layerPtrs[idx];
+    LAYER *layer = g_server.m_layerPtrs[idx];
     return &layer->m_unk2CFC;
 }
 
@@ -197,14 +197,14 @@ void ENGINE_CORE_API::Call41DF50(dword a)
     ViewAs<ENGINE_G12_RENDERER>(lpContext)->ApplyTransform((const ENGINE_G12_MATRIX4 *)a);
 }
 
-void ENGINE_CORE_API::TransformVector2(const ENGINE_FLOAT3 * a, const ENGINE_FLOAT3 * b)
+void ENGINE_CORE_API::TransformVector2(const ENGINE_FLOAT3 *a, const ENGINE_FLOAT3 *b)
 {
     ViewAs<ENGINE_G12_RENDERER>(lpContext)->UpdateCamera(a->x, a->y, a->z, b->x, b->y, b->z);
 }
 
 void ENGINE_CORE_API::LayerCall37(dword a)
 {
-    LAYER * layer = g_server.m_layerPtrs[m_nLayerIndex];
+    LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
     layer->UpdateEntityTransform((int)a);
 }
 
@@ -228,8 +228,8 @@ void ENGINE_CORE_API::ModelCall41(dword a, dword, dword)
     int result = ViewAs<ENGINE_SERVER>(&g_server)->GetCoreIndex((int)m_nLayerId);
     if (result < 0)
         return;
-    LAYER * layer = g_server.m_layerPtrs[result];
-    ENGINE_ENTITY * v = layer->GetEntity((int)a);
+    LAYER *layer = g_server.m_layerPtrs[result];
+    ENGINE_ENTITY *v = layer->GetEntity((int)a);
     ViewAddress<ENGINE_LIGHT_CACHE>(g_77DD20)->RealizeNode(ViewAs<G10_LAYER_NODE>(v), 0, (int)m_nLayerId);
 }
 

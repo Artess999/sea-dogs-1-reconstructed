@@ -6,13 +6,13 @@
 #include <string.h>
 #include "MAP.h"
 
-static void __fastcall MapScrollNullCallback(void * sender, dword user)
+static void __fastcall MapScrollNullCallback(void *sender, dword user)
 {
     (void)sender;
     (void)user;
 }
 
-MAP_2D::MAP_2D(VAPI * api, void * cookie)
+MAP_2D::MAP_2D(VAPI *api, void *cookie)
 {
     g_uiApi = api;
     m_api = api;
@@ -47,9 +47,9 @@ void MAP_2D::SetViewport(int x, int y)
     m_viewportY = y;
 }
 
-CButton * MAP_2D::CreateButton(int a2, RECT * rc, int a4, int a5, UI_NOTIFY a6, dword a7)
+CButton *MAP_2D::CreateButton(int a2, RECT *rc, int a4, int a5, UI_NOTIFY a6, dword a7)
 {
-    CButton * w = new CButton((API2D *)m_owner);
+    CButton *w = new CButton((API2D *)m_owner);
     if (!w)
         return 0;
     if (!w->Setup(a2, rc, a4, a5, (dword)a6, a7))
@@ -60,16 +60,16 @@ CButton * MAP_2D::CreateButton(int a2, RECT * rc, int a4, int a5, UI_NOTIFY a6, 
     }
     int index = m_widgetCount;
     m_widgets[index] = w;
-    CControl * slot = m_widgets[index];
+    CControl *slot = m_widgets[index];
     m_widgetCount = index + 1;
     slot->m_type = 0;
     return w;
 }
 
-CEdit * MAP_2D::CreateTextPanel(int a2, RECT * rc, MAP_FONT * font, const char * fontName, int fontSize, int surface,
-                                UI_NOTIFY callback, dword user)
+CEdit *MAP_2D::CreateTextPanel(int a2, RECT *rc, MAP_FONT *font, const char *fontName, int fontSize, int surface,
+                               UI_NOTIFY callback, dword user)
 {
-    CEdit * w = new CEdit;
+    CEdit *w = new CEdit;
     if (!w)
         return 0;
     w->m_font = font;
@@ -81,15 +81,15 @@ CEdit * MAP_2D::CreateTextPanel(int a2, RECT * rc, MAP_FONT * font, const char *
     }
     int index = m_widgetCount;
     m_widgets[index] = w;
-    CControl * slot = m_widgets[index];
+    CControl *slot = m_widgets[index];
     m_widgetCount = index + 1;
     slot->m_type = 2;
     return w;
 }
 
-CScrollBar * MAP_2D::CreateEditBox(int a2, RECT * rc, int a4, UI_NOTIFY a5, dword a6)
+CScrollBar *MAP_2D::CreateEditBox(int a2, RECT *rc, int a4, UI_NOTIFY a5, dword a6)
 {
-    CScrollBar * w = new CScrollBar;
+    CScrollBar *w = new CScrollBar;
     if (!w)
         return 0;
     w->m_28 |= 0x10;
@@ -101,13 +101,13 @@ CScrollBar * MAP_2D::CreateEditBox(int a2, RECT * rc, int a4, UI_NOTIFY a5, dwor
     }
     int index = m_widgetCount;
     m_widgets[index] = w;
-    CControl * slot = m_widgets[index];
+    CControl *slot = m_widgets[index];
     m_widgetCount = index + 1;
     slot->m_type = 1;
     return w;
 }
 
-void MAP_2D::AttachEditBoxButtons(CScrollBar * edit, RECT * rc1, RECT * rc2, int a5, int a6)
+void MAP_2D::AttachEditBoxButtons(CScrollBar *edit, RECT *rc1, RECT *rc2, int a5, int a6)
 {
     if (!edit)
         return;
@@ -124,7 +124,7 @@ void MAP_2D::AttachEditBoxButtons(CScrollBar * edit, RECT * rc1, RECT * rc2, int
 
     int flags = a6 | 0x10;
 
-    CButton * up = new CButton((API2D *)m_owner);
+    CButton *up = new CButton((API2D *)m_owner);
     if (up)
     {
         if (!up->Setup(0, rc1, a5, flags, (dword)MapScrollNullCallback, (dword)edit))
@@ -136,7 +136,7 @@ void MAP_2D::AttachEditBoxButtons(CScrollBar * edit, RECT * rc1, RECT * rc2, int
         else
         {
             m_widgets[m_widgetCount] = up;
-            CControl * slot = m_widgets[m_widgetCount];
+            CControl *slot = m_widgets[m_widgetCount];
             ++m_widgetCount;
             slot->m_type = 0;
         }
@@ -144,7 +144,7 @@ void MAP_2D::AttachEditBoxButtons(CScrollBar * edit, RECT * rc1, RECT * rc2, int
     edit->m_scrollUp = up;
     up->SetWidth(60);
 
-    CButton * down = new CButton((API2D *)m_owner);
+    CButton *down = new CButton((API2D *)m_owner);
     if (down)
     {
         if (!down->Setup(1, rc2, a5, flags, (dword)MapScrollNullCallback, (dword)edit))
@@ -156,7 +156,7 @@ void MAP_2D::AttachEditBoxButtons(CScrollBar * edit, RECT * rc1, RECT * rc2, int
         else
         {
             m_widgets[m_widgetCount] = down;
-            CControl * slot = m_widgets[m_widgetCount];
+            CControl *slot = m_widgets[m_widgetCount];
             ++m_widgetCount;
             slot->m_type = 0;
         }
@@ -218,7 +218,7 @@ int MAP_2D::SetModal(int mode)
     return ProcessEvent(&pt, 512, 3000, 3000);
 }
 
-int MAP_2D::ProcessEvent(POINT * pt, int event, int a4, int a5)
+int MAP_2D::ProcessEvent(POINT *pt, int event, int a4, int a5)
 {
     if (m_widgetCount <= 0)
         return 1;
@@ -336,7 +336,7 @@ int MAP_2D::ProcessEvent(POINT * pt, int event, int a4, int a5)
                     int next = m_active + step + 1;
                     if (next >= count)
                         next -= count;
-                    CControl * w = m_widgets[next];
+                    CControl *w = m_widgets[next];
                     if (w->m_type == 2 && w->m_50 != 0)
                     {
                         if (m_active >= 0)

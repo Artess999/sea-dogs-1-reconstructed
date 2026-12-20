@@ -10,7 +10,7 @@ char g_s_controlLayout[15] = "%d,%d,%d,%d,%d";
 int g_deadControlCount = 1;
 char g_s_deadModel[6] = "model";
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
     return new MAN;
@@ -25,7 +25,7 @@ MAN_BASE::MAN_BASE()
     m_handle = -1;
 }
 
-dword MAN_BASE::Init(void * api)
+dword MAN_BASE::Init(void *api)
 {
     (void)api;
     m_flags = 0x10;
@@ -38,7 +38,7 @@ dword MAN_BASE::Realize(dword delta)
     return 0;
 }
 
-dword MAN_BASE::ProcessMessage(MESSAGE * message)
+dword MAN_BASE::ProcessMessage(MESSAGE *message)
 {
     (void)message;
     return 0;

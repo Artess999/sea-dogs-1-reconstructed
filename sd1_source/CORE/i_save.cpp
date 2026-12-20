@@ -9,7 +9,7 @@
 // 0x1000AEB0: CORE_WriteChunk - write a named file chunk to a save file.
 // ---------------------------------------------------------------------------
 
-int __stdcall CORE_WriteChunk(HANDLE hFile, const char * lpFileName)
+int __stdcall CORE_WriteChunk(HANDLE hFile, const char *lpFileName)
 {
     if (!lpFileName)
         return 0;
@@ -20,7 +20,7 @@ int __stdcall CORE_WriteChunk(HANDLE hFile, const char * lpFileName)
     dword fileSize = GetFileSize(h, 0);
     if (fileSize == (dword)-1)
         return 0;
-    void * buf = malloc(fileSize);
+    void *buf = malloc(fileSize);
     if (!buf)
     {
         CloseHandle(h);
@@ -59,7 +59,7 @@ int __stdcall CORE_ReadChunk(HANDLE hFile)
         return 0;
     if (fileSize == (dword)-1)
         return 0;
-    void * buf = malloc(fileSize);
+    void *buf = malloc(fileSize);
     if (!buf)
         return 0;
     if (!ReadFile(hFile, buf, fileSize, &read, 0))
@@ -77,7 +77,7 @@ int __stdcall CORE_ReadChunk(HANDLE hFile)
 // 0x1000C000: CORE_CompressFile - run-length compress a file.
 // ---------------------------------------------------------------------------
 
-int __stdcall CORE_CompressFile(const char * lpFileName, const char * outName)
+int __stdcall CORE_CompressFile(const char *lpFileName, const char *outName)
 {
     HANDLE src = CreateFileA(lpFileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
     if (src == (HANDLE)-1)
@@ -88,7 +88,7 @@ int __stdcall CORE_CompressFile(const char * lpFileName, const char * outName)
         CloseHandle(src);
         return 0;
     }
-    char * buf = (char *)malloc(size);
+    char *buf = (char *)malloc(size);
     if (!buf)
     {
         CloseHandle(src);
@@ -115,7 +115,7 @@ int __stdcall CORE_CompressFile(const char * lpFileName, const char * outName)
     {
         byte litCount = 0;
         int k = 0;
-        char * p = buf + pos;
+        char *p = buf + pos;
         do
         {
             if (p[k] == p[k + 1])
@@ -154,7 +154,7 @@ int __stdcall CORE_CompressFile(const char * lpFileName, const char * outName)
 // 0x1000C210: CORE_DecompressFile - expand a compressed file.
 // ---------------------------------------------------------------------------
 
-int __stdcall CORE_DecompressFile(const char * lpFileName, const char * outName)
+int __stdcall CORE_DecompressFile(const char *lpFileName, const char *outName)
 {
     HANDLE src = CreateFileA(lpFileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
     if (src == (HANDLE)-1)
@@ -165,7 +165,7 @@ int __stdcall CORE_DecompressFile(const char * lpFileName, const char * outName)
         CloseHandle(src);
         return 0;
     }
-    byte * buf = (byte *)malloc(size);
+    byte *buf = (byte *)malloc(size);
     if (!buf)
     {
         CloseHandle(src);
@@ -182,7 +182,7 @@ int __stdcall CORE_DecompressFile(const char * lpFileName, const char * outName)
     CloseHandle(src);
     dword outSize;
     memcpy(&outSize, buf, sizeof(outSize));
-    byte * out = (byte *)malloc(outSize + 16);
+    byte *out = (byte *)malloc(outSize + 16);
     if (!out)
     {
         free(buf);
@@ -262,14 +262,14 @@ int LCORE::SaveDialogFiles(HANDLE hFile)
 // 0x1000BF90: FindPlayerByLocation.
 // ---------------------------------------------------------------------------
 
-CORE_PLAYER * LCORE::FindPlayerByLocation(CORE_LOCATION * loc)
+CORE_PLAYER *LCORE::FindPlayerByLocation(CORE_LOCATION *loc)
 {
     int v3 = 0;
     if (m_playerCount <= 0)
         return 0;
     for (;;)
     {
-        CORE_PLAYER * v4 = m_players[v3];
+        CORE_PLAYER *v4 = m_players[v3];
         if (v4->m_profile.isPlayer != 1)
         {
             int v5 = v4->m_profile.location.type;
@@ -340,7 +340,7 @@ int LCORE::RestoreGameState()
     int count = (int)idf.m_recordCount;
     for (int i = 0; i < count; ++i)
     {
-        const char * name = idf.GetField(i, aName_5);
+        const char *name = idf.GetField(i, aName_5);
         if (name && *name)
         {
             strcpy(NewFileName, name);
@@ -353,48 +353,48 @@ int LCORE::RestoreGameState()
         m_location = m_players[m_selectedPlayer]->m_profile.location;
     switch (m_location.type)
     {
-    case 1:
-        m_startup748 = 1;
-        m_state = 0;
-        strcpy(m_menuName, aSeaSector);
-        strcpy(m_subName, byte_1002F8A8);
-        if (!_strcmpi(m_menuName, aCinema_1))
-        {
-            m_var970 = 1;
-            m_var97C = 1;
-            m_var988 = 0;
-        }
-        break;
-    case 2:
-    case 3:
-    case 4:
-    case 5:
-    case 6:
-        m_startup748 = 1;
-        m_state = 0;
-        strcpy(m_menuName, aLandSector);
-        strcpy(m_subName, byte_1002F8A8);
-        if (!_strcmpi(m_menuName, aCinema_1))
-        {
-            m_var970 = 1;
-            m_var97C = 1;
-            m_var988 = 0;
-        }
-        break;
-    case 8:
-        m_startup748 = 1;
-        m_state = 0;
-        strcpy(m_menuName, aBoarding);
-        strcpy(m_subName, byte_1002F8A8);
-        if (!_strcmpi(m_menuName, aCinema_1))
-        {
-            m_var970 = 1;
-            m_var97C = 1;
-            m_var988 = 0;
-        }
-        break;
-    default:
-        break;
+        case 1:
+            m_startup748 = 1;
+            m_state = 0;
+            strcpy(m_menuName, aSeaSector);
+            strcpy(m_subName, byte_1002F8A8);
+            if (!_strcmpi(m_menuName, aCinema_1))
+            {
+                m_var970 = 1;
+                m_var97C = 1;
+                m_var988 = 0;
+            }
+            break;
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+            m_startup748 = 1;
+            m_state = 0;
+            strcpy(m_menuName, aLandSector);
+            strcpy(m_subName, byte_1002F8A8);
+            if (!_strcmpi(m_menuName, aCinema_1))
+            {
+                m_var970 = 1;
+                m_var97C = 1;
+                m_var988 = 0;
+            }
+            break;
+        case 8:
+            m_startup748 = 1;
+            m_state = 0;
+            strcpy(m_menuName, aBoarding);
+            strcpy(m_subName, byte_1002F8A8);
+            if (!_strcmpi(m_menuName, aCinema_1))
+            {
+                m_var970 = 1;
+                m_var97C = 1;
+                m_var988 = 0;
+            }
+            break;
+        default:
+            break;
     }
     return 0;
 }
@@ -403,11 +403,11 @@ int LCORE::RestoreGameState()
 // 0x1000A430: SaveGame.
 // ---------------------------------------------------------------------------
 
-int LCORE::SaveGame(const char * file)
+int LCORE::SaveGame(const char *file)
 {
     if (m_selectedPlayer >= 0)
     {
-        CORE_ENV * env = (CORE_ENV *)m_api->v31();
+        CORE_ENV *env = (CORE_ENV *)m_api->v31();
         if (env && m_players[m_selectedPlayer])
             m_players[m_selectedPlayer]->m_block.flags = env->flags;
     }
@@ -423,7 +423,7 @@ int LCORE::SaveGame(const char * file)
     WriteFile(h, &m_playerCount, 4, &written, 0);
     for (int i = 0; i < m_playerCount; ++i)
     {
-        CORE_PLAYER * p = m_players[i];
+        CORE_PLAYER *p = m_players[i];
         WriteFile(h, &p, 4, &written, 0);
         int len = (int)strlen(p->m_profile.name) + 1;
         memset(&p->m_profile.name[len - 1], 0, 32 - (len - 1));
@@ -432,7 +432,7 @@ int LCORE::SaveGame(const char * file)
     for (int jp = 0; jp < m_playerCount; ++jp)
     {
         dword size = 0;
-        CORE_PLAYER_SAVE * buf = m_players[jp]->SaveToBuffer(&size);
+        CORE_PLAYER_SAVE *buf = m_players[jp]->SaveToBuffer(&size);
         WriteFile(h, &size, 4, &written, 0);
         WriteFile(h, buf, size, &written, 0);
         if (buf)
@@ -475,7 +475,7 @@ int LCORE::SaveGame(const char * file)
         WriteFile(h, &qsize, 4, &written, 0);
         if ((int)qsize > 0)
         {
-            void * qbuf = malloc(qsize);
+            void *qbuf = malloc(qsize);
             if (!qbuf)
             {
                 CloseHandle(h);
@@ -490,7 +490,7 @@ int LCORE::SaveGame(const char * file)
     WriteFile(h, &m_scriptCount, 4, &written, 0);
     for (int js = 0; js < m_scriptCount; ++js)
     {
-        CORE_SCRIPT * s = m_scripts[js];
+        CORE_SCRIPT *s = m_scripts[js];
         int len = (int)strlen(s->m_fileName) + 1;
         memset(&s->m_fileName[len - 1], 0, 260 - (len - 1));
         WriteFile(h, s->m_fileName, 0x104, &written, 0);
@@ -499,7 +499,7 @@ int LCORE::SaveGame(const char * file)
     WriteFile(h, g_flagBlock, 0x14, &written, 0);
     WriteFile(h, &g_nationTable, 0xC504, &written, 0);
     SaveDialogFiles(h);
-    VAPI * iface = m_slots[0].iface;
+    VAPI *iface = m_slots[0].iface;
     byte marker = (byte)m_slots[0].name[0];
     WriteFile(h, &marker, 1, &written, 0);
     if (marker != 'l')
@@ -522,7 +522,7 @@ int LCORE::SaveGame(const char * file)
                 int valid = 0;
                 int block[54];
                 memset(block, 0, sizeof(block));
-                CORE_UI_NODE * node = (CORE_UI_NODE *)iface->v40(hnd);
+                CORE_UI_NODE *node = (CORE_UI_NODE *)iface->v40(hnd);
                 if (node)
                 {
                     valid = 1;
@@ -530,10 +530,10 @@ int LCORE::SaveGame(const char * file)
                 }
                 WriteFile(h, &valid, 4, &written, 0);
                 WriteFile(h, block, 0xD8, &written, 0);
-                CORE_PLAYER * player = 0;
+                CORE_PLAYER *player = 0;
                 if (m_slots[0].iface)
                 {
-                    CORE_UI_NODE * n = (CORE_UI_NODE *)m_slots[0].iface->v40(hnd);
+                    CORE_UI_NODE *n = (CORE_UI_NODE *)m_slots[0].iface->v40(hnd);
                     if (n)
                         player = n->player;
                 }
@@ -555,7 +555,7 @@ int LCORE::SaveGame(const char * file)
                 else
                 {
                     dword size = 0;
-                    CORE_PLAYER_SAVE * buf = player ? player->SaveToBuffer(&size) : 0;
+                    CORE_PLAYER_SAVE *buf = player ? player->SaveToBuffer(&size) : 0;
                     WriteFile(h, &size, 4, &written, 0);
                     if (buf)
                     {
@@ -566,17 +566,17 @@ int LCORE::SaveGame(const char * file)
             }
             byte world[0x61];
             memset(world, 0, sizeof(world));
-            CORE_WORLD_STATE * ws = (CORE_WORLD_STATE *)iface->v75(0);
+            CORE_WORLD_STATE *ws = (CORE_WORLD_STATE *)iface->v75(0);
             if (ws)
                 memcpy(world, ws, sizeof(world));
             WriteFile(h, world, 0x61, &written, 0);
             int ch = iface->v42(aCoordinator_0, 0);
             if (ch)
             {
-                CORE_UI_NODE * cn = (CORE_UI_NODE *)iface->v40(ch);
+                CORE_UI_NODE *cn = (CORE_UI_NODE *)iface->v40(ch);
                 if (cn)
                 {
-                    void * data = cn->vtable->getData(cn);
+                    void *data = cn->vtable->getData(cn);
                     WriteFile(h, data, 0x280, &written, 0);
                 }
             }
@@ -621,11 +621,11 @@ int LCORE::SaveGame(const char * file)
                 else
                     hnd = iface->v43();
                 int valid = 0;
-                CORE_UI_NODE * node = (CORE_UI_NODE *)iface->v40(hnd);
-                CORE_PLAYER * player = 0;
+                CORE_UI_NODE *node = (CORE_UI_NODE *)iface->v40(hnd);
+                CORE_PLAYER *player = 0;
                 if (m_slots[0].iface)
                 {
-                    CORE_UI_NODE * n = (CORE_UI_NODE *)m_slots[0].iface->v40(hnd);
+                    CORE_UI_NODE *n = (CORE_UI_NODE *)m_slots[0].iface->v40(hnd);
                     if (n)
                         player = n->player;
                 }
@@ -643,7 +643,7 @@ int LCORE::SaveGame(const char * file)
             }
             byte world[0x61];
             memset(world, 0, sizeof(world));
-            CORE_WORLD_STATE * ws = (CORE_WORLD_STATE *)iface->v75(0);
+            CORE_WORLD_STATE *ws = (CORE_WORLD_STATE *)iface->v75(0);
             if (ws)
                 memcpy(world, ws, sizeof(world));
             WriteFile(h, world, 0x61, &written, 0);
@@ -659,7 +659,7 @@ int LCORE::SaveGame(const char * file)
     CORE_CompressFile(fileName, file);
     DeleteFileA(fileName);
     wsprintfA(NewFileName, g_eventText[1]);
-    VAPI * msgIface = m_slots[0].iface;
+    VAPI *msgIface = m_slots[0].iface;
     if (msgIface)
     {
         CORE_ApiTable(msgIface)->event(msgIface, 14, msgIface->v42(aMessageTermina_3, 0), 0, aS_15,
@@ -672,7 +672,7 @@ int LCORE::SaveGame(const char * file)
 // 0x1000B0F0: LoadGame.
 // ---------------------------------------------------------------------------
 
-static CORE_PLAYER * FindPlayerByNamePtr(CORE_PLAYER ** players, int count, const char * name)
+static CORE_PLAYER *FindPlayerByNamePtr(CORE_PLAYER **players, int count, const char *name)
 {
     for (int i = 0; i < count; ++i)
     {
@@ -682,7 +682,7 @@ static CORE_PLAYER * FindPlayerByNamePtr(CORE_PLAYER ** players, int count, cons
     return 0;
 }
 
-static int FindPlayerIndexByName(CORE_PLAYER ** players, int count, const char * name)
+static int FindPlayerIndexByName(CORE_PLAYER **players, int count, const char *name)
 {
     for (int i = 0; i < count; ++i)
     {
@@ -692,7 +692,7 @@ static int FindPlayerIndexByName(CORE_PLAYER ** players, int count, const char *
     return -1;
 }
 
-int LCORE::LoadGame(const char * file)
+int LCORE::LoadGame(const char *file)
 {
     char fileName[24];
     strcpy(fileName, aResourceSavesT_0);
@@ -707,7 +707,7 @@ int LCORE::LoadGame(const char * file)
     ReadFile(h, &m_prevLocation, 0x48, &read, 0);
     ReadFile(h, &m_playerCount, 4, &read, 0);
     int totalSize = sizeof(CORE_PLAYER_HEADER) * m_playerCount;
-    CORE_PLAYER_HEADER * lpBuffer = (CORE_PLAYER_HEADER *)malloc(totalSize);
+    CORE_PLAYER_HEADER *lpBuffer = (CORE_PLAYER_HEADER *)malloc(totalSize);
     if (!lpBuffer)
     {
         CloseHandle(h);
@@ -725,10 +725,10 @@ int LCORE::LoadGame(const char * file)
         CloseHandle(h);
         return 0;
     }
-    CORE_PLAYER_SAVE * recBuf = 0;
+    CORE_PLAYER_SAVE *recBuf = 0;
     for (int i1 = 0; i1 < m_playerCount; ++i1)
     {
-        CORE_PLAYER * p = new CORE_PLAYER;
+        CORE_PLAYER *p = new CORE_PLAYER;
         m_players[i1] = p;
         if (!p)
         {
@@ -754,7 +754,7 @@ int LCORE::LoadGame(const char * file)
         {
             m_selectedPlayer = i1;
             g_action.SetData(p, m_players, m_playerCount, (int)m_audio);
-            CORE_ENV * env = (CORE_ENV *)m_api->v31();
+            CORE_ENV *env = (CORE_ENV *)m_api->v31();
             if (env)
                 env->flags = p->m_block.flags;
         }
@@ -766,10 +766,10 @@ int LCORE::LoadGame(const char * file)
         free(recBuf);
     if (m_selectedPlayer >= 0)
     {
-        CORE_PLAYER * sel = m_players[m_selectedPlayer];
+        CORE_PLAYER *sel = m_players[m_selectedPlayer];
         for (int i2 = 1; i2 < 8; ++i2)
         {
-            CORE_PLAYER * old = sel->m_children[i2];
+            CORE_PLAYER *old = sel->m_children[i2];
             if (!old)
                 continue;
             int idx = -1;
@@ -786,7 +786,7 @@ int LCORE::LoadGame(const char * file)
         }
         for (int i3 = 0; i3 < 6; ++i3)
         {
-            CORE_PLAYER * old = sel->m_slots[i3];
+            CORE_PLAYER *old = sel->m_slots[i3];
             if (!old)
                 continue;
             int idx = -1;
@@ -813,7 +813,7 @@ int LCORE::LoadGame(const char * file)
         ReadFile(h, &size, 4, &read, 0);
         if ((int)size > 0)
         {
-            void * buf = malloc(size);
+            void *buf = malloc(size);
             if (!buf)
             {
                 CloseHandle(h);
@@ -870,7 +870,7 @@ int LCORE::LoadGame(const char * file)
     ReadFile(h, &marker, 1, &read, 0);
     for (int i4 = 0; i4 < g_coreTable.count; ++i4)
     {
-        CORE_CHAR_RECORD * rec = &g_coreTable.chars[i4];
+        CORE_CHAR_RECORD *rec = &g_coreTable.chars[i4];
         if (rec->player && rec->active)
             delete rec->player;
     }
@@ -888,7 +888,7 @@ int LCORE::LoadGame(const char * file)
         dword_1002F4B0 = (int)count;
         for (dword j = 0; j < count; ++j)
         {
-            CORE_TOWN_RECORD * rec = &g_townRecords[j];
+            CORE_TOWN_RECORD *rec = &g_townRecords[j];
             ReadFile(h, &rec->active, 4, &read, 0);
             if (rec->active)
             {
@@ -918,7 +918,7 @@ int LCORE::LoadGame(const char * file)
         g_coreTable.count = (int)count;
         for (dword j = 0; j < count; ++j)
         {
-            CORE_CHAR_RECORD * rec = &g_coreTable.chars[j];
+            CORE_CHAR_RECORD *rec = &g_coreTable.chars[j];
             ReadFile(h, &rec->field_0C, 4, &read, 0);
             ReadFile(h, rec->data, 0xD8, &read, 0);
             dword size = 0;
@@ -932,7 +932,7 @@ int LCORE::LoadGame(const char * file)
                     CloseHandle(h);
                     return 0;
                 }
-                CORE_PLAYER_SAVE * buf = (CORE_PLAYER_SAVE *)malloc(size);
+                CORE_PLAYER_SAVE *buf = (CORE_PLAYER_SAVE *)malloc(size);
                 ReadFile(h, buf, size, &read, 0);
                 rec->player->LoadFromBuffer(buf);
                 free(buf);
@@ -963,48 +963,48 @@ int LCORE::LoadGame(const char * file)
         m_location = m_players[m_selectedPlayer]->m_profile.location;
     switch (m_location.type)
     {
-    case 1:
-        m_startup748 = 1;
-        m_state = 0;
-        strcpy(m_menuName, aSeaSector);
-        strcpy(m_subName, byte_1002F8A8);
-        if (!_strcmpi(m_menuName, aCinema_1))
-        {
-            m_var988 = 0;
-            m_var970 = 1;
-            m_var97C = 1;
-        }
-        break;
-    case 2:
-    case 3:
-    case 4:
-    case 5:
-    case 6:
-        m_startup748 = 1;
-        m_state = 0;
-        strcpy(m_menuName, aLandSector);
-        strcpy(m_subName, byte_1002F8A8);
-        if (!_strcmpi(m_menuName, aCinema_1))
-        {
-            m_var988 = 0;
-            m_var970 = 1;
-            m_var97C = 1;
-        }
-        break;
-    case 8:
-        m_startup748 = 1;
-        m_state = 0;
-        strcpy(m_menuName, aBoarding);
-        strcpy(m_subName, byte_1002F8A8);
-        if (!_strcmpi(m_menuName, aCinema_1))
-        {
-            m_var988 = 0;
-            m_var970 = 1;
-            m_var97C = 1;
-        }
-        break;
-    default:
-        break;
+        case 1:
+            m_startup748 = 1;
+            m_state = 0;
+            strcpy(m_menuName, aSeaSector);
+            strcpy(m_subName, byte_1002F8A8);
+            if (!_strcmpi(m_menuName, aCinema_1))
+            {
+                m_var988 = 0;
+                m_var970 = 1;
+                m_var97C = 1;
+            }
+            break;
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+            m_startup748 = 1;
+            m_state = 0;
+            strcpy(m_menuName, aLandSector);
+            strcpy(m_subName, byte_1002F8A8);
+            if (!_strcmpi(m_menuName, aCinema_1))
+            {
+                m_var988 = 0;
+                m_var970 = 1;
+                m_var97C = 1;
+            }
+            break;
+        case 8:
+            m_startup748 = 1;
+            m_state = 0;
+            strcpy(m_menuName, aBoarding);
+            strcpy(m_subName, byte_1002F8A8);
+            if (!_strcmpi(m_menuName, aCinema_1))
+            {
+                m_var988 = 0;
+                m_var970 = 1;
+                m_var97C = 1;
+            }
+            break;
+        default:
+            break;
     }
     DeleteFileA(fileName);
     unk_32C = 0;
@@ -1016,7 +1016,7 @@ int LCORE::LoadGame(const char * file)
 // 0x1000C420: GetLocationText.
 // ---------------------------------------------------------------------------
 
-dword LCORE::GetLocationText(CORE_LOCATION * loc, char * out)
+dword LCORE::GetLocationText(CORE_LOCATION *loc, char *out)
 {
     char FileName2[256];
     char Buffer[256];
@@ -1028,7 +1028,7 @@ dword LCORE::GetLocationText(CORE_LOCATION * loc, char * out)
         if (len > 0 && name[len - 1] == '_')
             name[len - 1] = 0;
         wsprintfA(Buffer, aS_16, name);
-        CORE_ENV * env = (CORE_ENV *)m_api->v31();
+        CORE_ENV *env = (CORE_ENV *)m_api->v31();
         if (env)
         {
             wsprintfA(FileName2, aResourceTextsS_1, env->lang, Buffer);
@@ -1050,34 +1050,34 @@ dword LCORE::GetLocationText(CORE_LOCATION * loc, char * out)
         }
         switch (loc->type)
         {
-        case 1:
-            if (!loc->name[0])
-            {
-                int n = (int)strlen(g_eventText[20]) + 1;
-                memcpy(out, g_eventText[20], n);
-                return (dword)n;
-            }
-            return (dword)wsprintfA(out, aS_17, Buffer);
-        case 2:
-            strcpy(FileName2, g_eventText[21]);
-            return (dword)wsprintfA(out, "%s, %s", Buffer, FileName2);
-        case 3:
-            strcpy(FileName2, g_eventText[22]);
-            return (dword)wsprintfA(out, "%s, %s", Buffer, FileName2);
-        case 4:
-            strcpy(FileName2, g_eventText[23]);
-            return (dword)wsprintfA(out, "%s, %s", Buffer, FileName2);
-        case 5:
-            strcpy(FileName2, g_eventText[24]);
-            return (dword)wsprintfA(out, "%s, %s", Buffer, FileName2);
-        case 6:
-            strcpy(FileName2, g_eventText[25]);
-            return (dword)wsprintfA(out, "%s, %s", Buffer, FileName2);
-        case 8:
-            strcpy(FileName2, g_eventText[26]);
-            return (dword)wsprintfA(out, "%s, %s", Buffer, FileName2);
-        default:
-            return (dword)wsprintfA(out, aUnknownLocatio);
+            case 1:
+                if (!loc->name[0])
+                {
+                    int n = (int)strlen(g_eventText[20]) + 1;
+                    memcpy(out, g_eventText[20], n);
+                    return (dword)n;
+                }
+                return (dword)wsprintfA(out, aS_17, Buffer);
+            case 2:
+                strcpy(FileName2, g_eventText[21]);
+                return (dword)wsprintfA(out, "%s, %s", Buffer, FileName2);
+            case 3:
+                strcpy(FileName2, g_eventText[22]);
+                return (dword)wsprintfA(out, "%s, %s", Buffer, FileName2);
+            case 4:
+                strcpy(FileName2, g_eventText[23]);
+                return (dword)wsprintfA(out, "%s, %s", Buffer, FileName2);
+            case 5:
+                strcpy(FileName2, g_eventText[24]);
+                return (dword)wsprintfA(out, "%s, %s", Buffer, FileName2);
+            case 6:
+                strcpy(FileName2, g_eventText[25]);
+                return (dword)wsprintfA(out, "%s, %s", Buffer, FileName2);
+            case 8:
+                strcpy(FileName2, g_eventText[26]);
+                return (dword)wsprintfA(out, "%s, %s", Buffer, FileName2);
+            default:
+                return (dword)wsprintfA(out, aUnknownLocatio);
         }
     }
     dword n = (dword)strlen(aVacuum) + 1;
@@ -1096,7 +1096,7 @@ int LCORE::SetPause(int pause)
         m_block978 = 1;
         m_fade96C = 0.0f;
         wsprintfA(NewFileName, g_eventText[2]);
-        VAPI * iface = m_slots[0].iface;
+        VAPI *iface = m_slots[0].iface;
         if (iface)
         {
             CORE_ApiTable(iface)->event(iface, 14, iface->v42(aMessageTermina_4, 0), 0, aS_18,
@@ -1109,7 +1109,7 @@ int LCORE::SetPause(int pause)
     else
     {
         wsprintfA(NewFileName, g_eventText[3]);
-        VAPI * iface = m_slots[0].iface;
+        VAPI *iface = m_slots[0].iface;
         if (iface)
         {
             CORE_ApiTable(iface)->event(iface, 14, iface->v42(aMessageTermina_5, 0), 0, aS_19,
@@ -1145,7 +1145,7 @@ int LCORE::UpdateLoadingScreen()
         if (GetDriveTypeA(&driveBuf[pos]) == 3)
         {
             strcpy(path, &driveBuf[pos]);
-            char * end = path + strlen(path);
+            char *end = path + strlen(path);
             memcpy(end, aSeadogsDat, sizeof(aSeadogsDat));
             HANDLE h = CreateFileA(path, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
             m_api->v30(4);
@@ -1166,7 +1166,7 @@ int LCORE::UpdateLoadingScreen()
 int LCORE::SaveAuto()
 {
     m_var994 = 0;
-    CORE_ENV * env = (CORE_ENV *)m_api->v31();
+    CORE_ENV *env = (CORE_ENV *)m_api->v31();
     if (!env)
         return 0;
     if (!(env->flags & 0x20) || m_mode)

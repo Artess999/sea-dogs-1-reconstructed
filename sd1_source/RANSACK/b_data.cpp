@@ -12,7 +12,7 @@ static char s_fmtFloat_100187AC[3] = "%f";
 static char s_fmtFloat_100187BC[3] = "%f";
 static char s_fmtFloat_100188D0[3] = "%f";
 
-static __inline void SetString(char * dst, const char * src)
+static __inline void SetString(char *dst, const char *src)
 {
     if (dst)
     {
@@ -46,7 +46,7 @@ int RansackWorld::LoadShips()
     memset(m_ships, 0, sizeof(m_ships));
     while (1)
     {
-        GAME_SHIP_RECORD * r = &m_ships[m_shipCount];
+        GAME_SHIP_RECORD *r = &m_ships[m_shipCount];
         if (!m_idf.GetField(m_shipCount, String1))
             break;
         sscanf(GetField(m_shipCount, aClass_1), aD_32, &r->shipClass);
@@ -90,8 +90,8 @@ int RansackWorld::LoadCannons()
     m_cannonCount = 0;
     while (1)
     {
-        GAME_CANNON_RECORD * r = &m_cannons[m_cannonCount];
-        const char * name = m_idf.GetField(m_cannonCount, aName_2);
+        GAME_CANNON_RECORD *r = &m_cannons[m_cannonCount];
+        const char *name = m_idf.GetField(m_cannonCount, aName_2);
         if (!name)
         {
             m_idf.Close();
@@ -118,8 +118,8 @@ int RansackWorld::LoadNations()
     m_nationCount = 0;
     while (1)
     {
-        GAME_NATION_RECORD * r = &m_nations[m_nationCount];
-        const char * name = m_idf.GetField(m_nationCount, aName_3);
+        GAME_NATION_RECORD *r = &m_nations[m_nationCount];
+        const char *name = m_idf.GetField(m_nationCount, aName_3);
         if (!name || !strlen(name))
         {
             m_idf.Close();
@@ -140,9 +140,9 @@ int RansackWorld::LoadOfficers()
     m_officerCount = 0;
     while (1)
     {
-        GAME_OFFICER_RECORD * r = &m_officers[m_officerCount];
+        GAME_OFFICER_RECORD *r = &m_officers[m_officerCount];
         memset(r, 0, sizeof(*r));
-        const char * name = m_idf.GetField(m_officerCount, aName_4);
+        const char *name = m_idf.GetField(m_officerCount, aName_4);
         if (!name)
             break;
         SetString(r->name, name);
@@ -170,10 +170,10 @@ int RansackWorld::LoadItems()
     int index = 0;
     while (1)
     {
-        const char * name = m_idf.GetField(index, aName_5);
+        const char *name = m_idf.GetField(index, aName_5);
         if (!name)
             break;
-        GAME_ITEM_RECORD * item = &m_items[index];
+        GAME_ITEM_RECORD *item = &m_items[index];
         SetString(item->name, name);
         sscanf(GetField(index, aFilename_5), aS_8, item->filename);
         sscanf(GetField(index, aDescription), aS_9, item->description);
@@ -193,10 +193,10 @@ int RansackWorld::LoadSkills()
     m_skillCount = 0;
     while (1)
     {
-        const char * name = m_idf.GetField(index, aName_6);
+        const char *name = m_idf.GetField(index, aName_6);
         if (!name)
             break;
-        GAME_SKILL_RECORD * skill = &m_skills[index];
+        GAME_SKILL_RECORD *skill = &m_skills[index];
         SetString(skill->name, name);
         sscanf(GetField(index, aFilename_6), aS_10, skill->filename);
         sscanf(GetField(index, aUpgradePerPoin), aD_53, &skill->upgradePerPoint);
@@ -219,10 +219,10 @@ int RansackWorld::LoadIslands()
     m_islandCount = 0;
     while (1)
     {
-        const char * name = m_idf.GetField(index, aName_7);
+        const char *name = m_idf.GetField(index, aName_7);
         if (!name)
             break;
-        GAME_ISLAND_RECORD * island = &m_islands[index];
+        GAME_ISLAND_RECORD *island = &m_islands[index];
         SetString(island->name, name);
         SetString(island->className, GetField(index, aClass_3));
         sscanf(GetField(index, aMapCell), aD_56, &island->mapCell);
@@ -242,7 +242,7 @@ int RansackWorld::LoadIslands()
     return index;
 }
 
-int RansackWorld::FindShip(const char * filename)
+int RansackWorld::FindShip(const char *filename)
 {
     if (!filename)
         return -1;
@@ -272,11 +272,11 @@ void RansackWorld::CheckAll()
         OutputDebugStringA(aErrorCheckIsla);
 }
 
-int __fastcall RansackFindShipIndex(const void * shipObject)
+int __fastcall RansackFindShipIndex(const void *shipObject)
 {
     if (!shipObject)
         return -1;
-    const RANSACK_SHIP_MODEL_REF * ship = reinterpret_cast<const RANSACK_SHIP_MODEL_REF *>(shipObject);
+    const RANSACK_SHIP_MODEL_REF *ship = reinterpret_cast<const RANSACK_SHIP_MODEL_REF *>(shipObject);
     for (int i = 0; i < dword_1001A894->m_shipCount; ++i)
     {
         if (!_strcmpi(dword_1001A894->m_ships[i].filename, ship->filename))

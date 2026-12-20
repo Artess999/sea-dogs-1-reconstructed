@@ -12,12 +12,12 @@
 // current descriptor (slot 0x7C), renames it and pushes it with the flag 1.
 struct LAUNCHER_DESC
 {
-    dword pad0[0x2C / 4]; // +0x000 .. +0x02B
-    char name[0x40];      // +0x02C
-    dword mode;           // +0x06C
-    dword pad1[0x30 / 4]; // +0x070 .. +0x09F
-    dword flag;           // +0x0A0
-    dword pad2[0x40 / 4]; // +0x0A4 .. +0x0E3
+    dword pad0[0x2C / 4];  // +0x000 .. +0x02B
+    char name[0x40];       // +0x02C
+    dword mode;            // +0x06C
+    dword pad1[0x30 / 4];  // +0x070 .. +0x09F
+    dword flag;            // +0x0A0
+    dword pad2[0x40 / 4];  // +0x0A4 .. +0x0E3
 };
 
 // The 0x64-byte view descriptor interface slot 0x110 takes (the shape
@@ -25,13 +25,13 @@ struct LAUNCHER_DESC
 // +0x30.
 struct LAUNCHER_VIEW
 {
-    dword mode;     // +0x00
-    dword pad0[11]; // +0x04 .. +0x2F
-    long left;      // +0x30
-    long top;       // +0x34
-    long right;     // +0x38
-    long bottom;    // +0x3C
-    dword pad1[9];  // +0x40 .. +0x63
+    dword mode;      // +0x00
+    dword pad0[11];  // +0x04 .. +0x2F
+    long left;       // +0x30
+    long top;        // +0x34
+    long right;      // +0x38
+    long bottom;     // +0x3C
+    dword pad1[9];   // +0x40 .. +0x63
 };
 
 // One engine context the module can own: the interface slot 0x51 handle (a
@@ -40,8 +40,8 @@ struct LAUNCHER_VIEW
 // BuildMenu and Load use entry 0 only.
 struct LAUNCHER_SCREEN
 {
-    dword index; // +0x00
-    void * view; // +0x04
+    dword index;  // +0x00
+    void *view;   // +0x04
 };
 
 // TOOLS_LAUNCHER.dll: the tools menu. Init asks the engine for a view, creates
@@ -52,25 +52,25 @@ struct LAUNCHER_SCREEN
 // message rebuilds the menu. Object size is 0xBC.
 class TOOLS_LAUNCHER : public Entity
 {
-  public:
-    virtual dword Init(void * api);
+public:
+    virtual dword Init(void *api);
     virtual dword Realize(dword delta);
     virtual dword f4(dword a, dword b);
     virtual dword f5(dword a, dword b, dword c);
-    virtual dword ProcessMessage(MESSAGE * message);
+    virtual dword ProcessMessage(MESSAGE *message);
 
     dword BuildMenu();
-    void * Load(char * name);
+    void *Load(char *name);
 
-    dword m_04[2];               // +0x004
-    dword m_0C;                  // +0x00C, set to 1 by Init
-    char pad0[0x74];             // +0x010 .. +0x083
-    VAPI * m_api;                // +0x084
-    LAUNCHER_SCREEN m_screen[2]; // +0x088
-    dword m_98;                  // +0x098, set to -1 by Init
-    long m_page;                 // +0x09C, selected menu row / 0xFF = rebuild
-    void * m_menu;               // +0x0A0
-    void * m_handle[6];          // +0x0A4 .. +0x0BB
+    dword m_04[2];                // +0x004
+    dword m_0C;                   // +0x00C, set to 1 by Init
+    char pad0[0x74];              // +0x010 .. +0x083
+    VAPI *m_api;                  // +0x084
+    LAUNCHER_SCREEN m_screen[2];  // +0x088
+    dword m_98;                   // +0x098, set to -1 by Init
+    long m_page;                  // +0x09C, selected menu row / 0xFF = rebuild
+    void *m_menu;                 // +0x0A0
+    void *m_handle[6];            // +0x0A4 .. +0x0BB
 };
 
 #endif

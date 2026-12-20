@@ -11,7 +11,7 @@ CAM_TWN_BASE::CAM_TWN_BASE()
     m_handle = -1;
 }
 
-dword CAM_TWN_BASE::Init(void * api)
+dword CAM_TWN_BASE::Init(void *api)
 {
     (void)api;
     m_flags = 0x10;
@@ -41,7 +41,7 @@ dword CAM_TWN_BASE::Realize(dword delta)
     return 0;
 }
 
-dword CAM_TWN_BASE::ProcessMessage(MESSAGE * message)
+dword CAM_TWN_BASE::ProcessMessage(MESSAGE *message)
 {
     (void)message;
     return 0;

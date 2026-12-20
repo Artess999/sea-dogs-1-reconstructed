@@ -3,10 +3,10 @@
 #include <string.h>
 #include "INTRODUCTION_NEW.h"
 
-const char * __fastcall FindMarker(const char * a1, const char * a2)
+const char *__fastcall FindMarker(const char *a1, const char *a2)
 {
-    const char * p = a1;
-    const char * saved;
+    const char *p = a1;
+    const char *saved;
     int len;
     int mlen;
     int pos;
@@ -24,7 +24,7 @@ const char * __fastcall FindMarker(const char * a1, const char * a2)
         n = len;
         do
         {
-            const char * start = p;
+            const char *start = p;
             if (*p == *a2)
             {
                 int j = 0;
@@ -63,7 +63,7 @@ extern "C" void __fastcall NullSub1(void *, dword)
 {
 }
 
-INTRO_PATH::INTRO_PATH(const char * file, const char * dir, const char * lang)
+INTRO_PATH::INTRO_PATH(const char *file, const char *dir, const char *lang)
 {
     GetCurrentDirectoryA(0xFF, m_dir);
     strcat(m_dir, g_slash);
@@ -82,15 +82,15 @@ INTRO_PATH::INTRO_PATH(const char * file, const char * dir, const char * lang)
         sprintf(m_ini, aResourceTextsS, lang);
 }
 
-const char * INTRO_PATH::ResolveIni(char * source)
+const char *INTRO_PATH::ResolveIni(char *source)
 {
     char destination[1024];
     char keyName[1024];
     char returned[1024];
     memset(destination, 0, sizeof(destination));
-    const char * v2 = source;
-    const char * result = FindMarker(source, g_hashA);
-    const char * v4 = result;
+    const char *v2 = source;
+    const char *result = FindMarker(source, g_hashA);
+    const char *v4 = result;
     if (result)
     {
         do
@@ -100,7 +100,7 @@ const char * INTRO_PATH::ResolveIni(char * source)
             if (v4 && g_hashB)
             {
                 int len = (int)strlen(v4) + 1;
-                char * dst = keyName;
+                char *dst = keyName;
                 int remaining = len - 2;
                 if (len != 1)
                 {
@@ -133,18 +133,18 @@ const char * INTRO_PATH::ResolveIni(char * source)
     return result;
 }
 
-const char * INTRO_PATH::ResolveAt(const char * app, char * source)
+const char *INTRO_PATH::ResolveAt(const char *app, char *source)
 {
     char ReturnedString[1024];
     char v20[1024];
     char Destination[1024];
     char KeyName[1024];
     memset(Destination, 0, sizeof(Destination));
-    const char * v4 = source;
-    const char * result = FindMarker(source, g_atA);
-    const char * v6 = result;
-    const char * v17 = 0;
-    const char * v18 = 0;
+    const char *v4 = source;
+    const char *result = FindMarker(source, g_atA);
+    const char *v6 = result;
+    const char *v17 = 0;
+    const char *v18 = 0;
     if (result)
     {
         while (1)
@@ -154,7 +154,7 @@ const char * INTRO_PATH::ResolveAt(const char * app, char * source)
             if (v6 && g_atB)
             {
                 unsigned int len = (unsigned int)strlen(v6) + 1;
-                char * dst = KeyName;
+                char *dst = KeyName;
                 int remaining = (int)len - 2;
                 if (len != 1)
                 {
@@ -214,7 +214,7 @@ const char * INTRO_PATH::ResolveAt(const char * app, char * source)
     return result;
 }
 
-char * INTRO_PATH::GetString(const char * app, const char * key)
+char *INTRO_PATH::GetString(const char *app, const char *key)
 {
     char expanded[1024];
     GetPrivateProfileStringA(app, key, &g_defaultStrings[8], m_key, 0x400, m_dir);

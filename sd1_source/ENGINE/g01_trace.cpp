@@ -4,7 +4,7 @@
 // Trace buffer append helpers (Block / dword_7C8E3C).
 // ---------------------------------------------------------------------------
 
-static void AppendTracePart(const char * text)
+static void AppendTracePart(const char *text)
 {
     if (!text)
         return;
@@ -23,7 +23,7 @@ static void AppendTracePart(const char * text)
         dword oldLen = g_traceLength;
         dword newLen = oldLen + len;
         g_traceLength = newLen;
-        char * buf = (char *)realloc(g_traceBuffer, newLen);
+        char *buf = (char *)realloc(g_traceBuffer, newLen);
         g_traceBuffer = buf;
         if (buf)
             memcpy(&buf[oldLen - 1], text, len + 1);
@@ -31,7 +31,7 @@ static void AppendTracePart(const char * text)
 }
 
 // 0x422a30: append one line to the global trace buffer.
-void SERVER::AppendTrace(const char * text)
+void SERVER::AppendTrace(const char *text)
 {
     if (!text)
         return;

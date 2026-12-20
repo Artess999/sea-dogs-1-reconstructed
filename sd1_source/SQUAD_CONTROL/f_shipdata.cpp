@@ -15,7 +15,7 @@ SQC_SHIP_DATA::~SQC_SHIP_DATA()
         m_api->v89((dword)m_font);
 }
 
-int SQC_SHIP_DATA::Init(SQC_SHIP_OBJECT * ship, SERVICE * service, VAPI * api)
+int SQC_SHIP_DATA::Init(SQC_SHIP_OBJECT *ship, SERVICE *service, VAPI *api)
 {
     SQC_IDF idf;
     m_api = api;
@@ -32,13 +32,13 @@ int SQC_SHIP_DATA::Init(SQC_SHIP_OBJECT * ship, SERVICE * service, VAPI * api)
 
     m_class[0] = 0;
     char buf[260];
-    RECT rc = { 0 };
+    RECT rc = {0};
     rc.right = 64;
     rc.bottom = 50;
-    RECT texRect = { 0 };
+    RECT texRect = {0};
     texRect.right = 64;
     texRect.bottom = 64;
-    RECT srcRect = { 0 };
+    RECT srcRect = {0};
     srcRect.right = 64;
     srcRect.bottom = 51;
     m_font = api->v87(aArial_1, 10, 0);
@@ -48,13 +48,13 @@ int SQC_SHIP_DATA::Init(SQC_SHIP_OBJECT * ship, SERVICE * service, VAPI * api)
         int record = idf.FindRecord(String1, ship->m_4F8);
         if (record >= 0)
         {
-            const char * cls = idf.FindField(record, aClass);
+            const char *cls = idf.FindField(record, aClass);
             if (cls)
                 strcpy(m_class, cls);
             else
                 strcpy(m_class, a0);
 
-            const char * icon = idf.FindField(record, aIcon);
+            const char *icon = idf.FindField(record, aIcon);
             if (icon)
             {
                 wsprintfA(buf, aIconsS1Tf, icon);
@@ -92,8 +92,8 @@ int SQC_SHIP_DATA::Init(SQC_SHIP_OBJECT * ship, SERVICE * service, VAPI * api)
             flag = 0;
         wsprintfA(buf, aIconsTflagDTf, flag);
         int tex = service->v06(buf);
-        RECT rcFlag = { 0, 0, 19, 17 };
-        RECT texFlag = { 0, 0, 32, 32 };
+        RECT rcFlag = {0, 0, 19, 17};
+        RECT texFlag = {0, 0, 32, 32};
         m_quad3.SetupEx(tex, rcFlag, service, texFlag, rcFlag);
     }
     else
@@ -104,7 +104,7 @@ int SQC_SHIP_DATA::Init(SQC_SHIP_OBJECT * ship, SERVICE * service, VAPI * api)
     return 1;
 }
 
-int SQC_SHIP_DATA::Draw(RECT * rc)
+int SQC_SHIP_DATA::Draw(RECT *rc)
 {
     m_api->v88((dword)m_font);
     if (!m_ship)
@@ -143,7 +143,7 @@ int SQC_SHIP_DATA::Draw(RECT * rc)
     else
         m_quad2.SetRect(rc);
 
-    RECT rcFlag = { 0 };
+    RECT rcFlag = {0};
     rcFlag.right = 19;
     rcFlag.bottom = 17;
     OffsetRect(&rcFlag, rc->left + 2, rc->top + 2);

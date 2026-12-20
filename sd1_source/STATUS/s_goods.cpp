@@ -146,7 +146,7 @@ dword CSGoods::Init()
         int goodIndex = 0;
         while (goodIndex < 32 && idf.FindField(goodIndex, aName_7))
         {
-            const char * filename = idf.FindField(goodIndex, aFilename_6);
+            const char *filename = idf.FindField(goodIndex, aFilename_6);
             sprintf(Buffer, aResourceTextsS_1, g_localeInfo->m_name, filename);
             STATUS_LoadTextFromFile(Buffer, m_goods[goodIndex].m_text, 0x200);
 
@@ -458,65 +458,65 @@ dword CSGoods::ProcessMessage(dword iMsg, dword wParam, dword lParam)
         {
             switch (wParam)
             {
-            case 13:
-            {
-                CButton * button = (CButton *)m_buttons[BUTTON_OK].m_control;
-                button->m_194 = 1;
-                button->Update();
-                break;
-            }
-            case 27:
-                STATUS_SwitchScreen(10);
-                break;
-            case 37:
-            {
-                CButton * button = (CButton *)m_buttons[BUTTON_LEFT].m_control;
-                button->m_194 = 1;
-                button->Update();
-                break;
-            }
-            case 38:
-            {
-                if (m_selectedIndex > 0)
+                case 13:
                 {
-                    int selected = m_selectedIndex - 1;
-                    m_selectedIndex = selected;
-                    int pos = m_scroll->m_pos;
-                    if (selected < pos)
-                    {
-                        --pos;
-                        m_scroll->SetPos(pos);
-                    }
-                    NewTovarSelect(m_selectedIndex);
-                    ++g_field25F10;
+                    CButton *button = (CButton *)m_buttons[BUTTON_OK].m_control;
+                    button->m_194 = 1;
+                    button->Update();
+                    break;
                 }
-                break;
-            }
-            case 39:
-            {
-                CButton * button = (CButton *)m_buttons[BUTTON_RIGHT].m_control;
-                button->m_194 = 1;
-                button->Update();
-                break;
-            }
-            case 40:
-            {
-                if (m_selectedIndex < m_goodVisibleCount - 1)
+                case 27:
+                    STATUS_SwitchScreen(10);
+                    break;
+                case 37:
                 {
-                    int selected = m_selectedIndex + 1;
-                    m_selectedIndex = selected;
-                    int pos = m_scroll->m_pos;
-                    if (selected >= pos + m_scroll->m_pageSize)
-                    {
-                        ++pos;
-                        m_scroll->SetPos(pos);
-                    }
-                    NewTovarSelect(m_selectedIndex);
+                    CButton *button = (CButton *)m_buttons[BUTTON_LEFT].m_control;
+                    button->m_194 = 1;
+                    button->Update();
+                    break;
                 }
-                break;
-            }
-            default:
-                break;
+                case 38:
+                {
+                    if (m_selectedIndex > 0)
+                    {
+                        int selected = m_selectedIndex - 1;
+                        m_selectedIndex = selected;
+                        int pos = m_scroll->m_pos;
+                        if (selected < pos)
+                        {
+                            --pos;
+                            m_scroll->SetPos(pos);
+                        }
+                        NewTovarSelect(m_selectedIndex);
+                        ++g_field25F10;
+                    }
+                    break;
+                }
+                case 39:
+                {
+                    CButton *button = (CButton *)m_buttons[BUTTON_RIGHT].m_control;
+                    button->m_194 = 1;
+                    button->Update();
+                    break;
+                }
+                case 40:
+                {
+                    if (m_selectedIndex < m_goodVisibleCount - 1)
+                    {
+                        int selected = m_selectedIndex + 1;
+                        m_selectedIndex = selected;
+                        int pos = m_scroll->m_pos;
+                        if (selected >= pos + m_scroll->m_pageSize)
+                        {
+                            ++pos;
+                            m_scroll->SetPos(pos);
+                        }
+                        NewTovarSelect(m_selectedIndex);
+                    }
+                    break;
+                }
+                default:
+                    break;
             }
         }
 
@@ -541,9 +541,9 @@ dword CSGoods::ProcessMessage(dword iMsg, dword wParam, dword lParam)
 // ---------------------------------------------------------------------------
 
 // 0x10009420 (IDA entry 0x100093f8 is the switch byte table in front of it)
-void __fastcall CSGoods::ButtonCallback(CButton * b, char * Temp)
+void __fastcall CSGoods::ButtonCallback(CButton *b, char *Temp)
 {
-    CSGoods * self = (CSGoods *)Temp;
+    CSGoods *self = (CSGoods *)Temp;
     try
     {
         int oldClicked = b->m_194;
@@ -561,67 +561,67 @@ void __fastcall CSGoods::ButtonCallback(CButton * b, char * Temp)
         {
             switch (b->m_1C)
             {
-            case BUTTON_EXIT:
-                STATUS_SwitchScreen(10);
-                break;
-            case BUTTON_STUFF:
-                STATUS_SwitchScreen(0);
-                break;
-            case BUTTON_GOODS:
-                break;
-            case BUTTON_SHIP:
-                STATUS_SwitchScreen(2);
-                break;
-            case BUTTON_CHEST:
-                STATUS_SwitchScreen(3);
-                break;
-            case BUTTON_LOGBOOK:
-                STATUS_SwitchScreen(4);
-                break;
-            case BUTTON_OK:
-            {
-                int idx = self->m_goodIndexList[self->m_selectedIndex];
-                int amount = g_player->m_goods[idx] - self->m_pendingAmount;
-                self->m_pendingAmount = 0;
-                g_player->m_goods[idx] = amount;
-                self->m_editThrow->SetIntText(0);
-                self->unk_3C = 1;
-                break;
-            }
-            case BUTTON_LEFT:
-            {
-                int decrease = step * oldClicked;
-                self->m_pendingAmount -= decrease;
-                if (self->m_pendingAmount < 0)
+                case BUTTON_EXIT:
+                    STATUS_SwitchScreen(10);
+                    break;
+                case BUTTON_STUFF:
+                    STATUS_SwitchScreen(0);
+                    break;
+                case BUTTON_GOODS:
+                    break;
+                case BUTTON_SHIP:
+                    STATUS_SwitchScreen(2);
+                    break;
+                case BUTTON_CHEST:
+                    STATUS_SwitchScreen(3);
+                    break;
+                case BUTTON_LOGBOOK:
+                    STATUS_SwitchScreen(4);
+                    break;
+                case BUTTON_OK:
+                {
+                    int idx = self->m_goodIndexList[self->m_selectedIndex];
+                    int amount = g_player->m_goods[idx] - self->m_pendingAmount;
                     self->m_pendingAmount = 0;
-                self->m_editThrow->SetIntText(self->m_pendingAmount);
-                break;
-            }
-            case BUTTON_RIGHT:
-            {
-                int increase = step * oldClicked;
-                self->m_pendingAmount += increase;
-                int idx = self->m_goodIndexList[self->m_selectedIndex];
-                int amount = g_player->m_goods[idx];
-                if (self->m_pendingAmount > amount)
-                    self->m_pendingAmount = amount;
-                self->m_editThrow->SetIntText(self->m_pendingAmount);
-                break;
-            }
-            case BUTTON_ITEMUP:
-            {
-                for (int upStep = 0; upStep < oldClicked; ++upStep)
-                    self->ProcessMessage(0x100, 38, 0);
-                break;
-            }
-            case BUTTON_ITEMDOWN:
-            {
-                for (int downStep = 0; downStep < oldClicked; ++downStep)
-                    self->ProcessMessage(0x100, 40, 0);
-                break;
-            }
-            default:
-                break;
+                    g_player->m_goods[idx] = amount;
+                    self->m_editThrow->SetIntText(0);
+                    self->unk_3C = 1;
+                    break;
+                }
+                case BUTTON_LEFT:
+                {
+                    int decrease = step * oldClicked;
+                    self->m_pendingAmount -= decrease;
+                    if (self->m_pendingAmount < 0)
+                        self->m_pendingAmount = 0;
+                    self->m_editThrow->SetIntText(self->m_pendingAmount);
+                    break;
+                }
+                case BUTTON_RIGHT:
+                {
+                    int increase = step * oldClicked;
+                    self->m_pendingAmount += increase;
+                    int idx = self->m_goodIndexList[self->m_selectedIndex];
+                    int amount = g_player->m_goods[idx];
+                    if (self->m_pendingAmount > amount)
+                        self->m_pendingAmount = amount;
+                    self->m_editThrow->SetIntText(self->m_pendingAmount);
+                    break;
+                }
+                case BUTTON_ITEMUP:
+                {
+                    for (int upStep = 0; upStep < oldClicked; ++upStep)
+                        self->ProcessMessage(0x100, 38, 0);
+                    break;
+                }
+                case BUTTON_ITEMDOWN:
+                {
+                    for (int downStep = 0; downStep < oldClicked; ++downStep)
+                        self->ProcessMessage(0x100, 40, 0);
+                    break;
+                }
+                default:
+                    break;
             }
         }
         self->unk_38 = 1;
@@ -640,9 +640,9 @@ void __fastcall CSGoods::ButtonCallback(CButton * b, char * Temp)
 }
 
 // 0x100096A0
-void __fastcall CSGoods::EditHelpCallback(CEdit * e, char * Temp)
+void __fastcall CSGoods::EditHelpCallback(CEdit *e, char *Temp)
 {
-    CSGoods * self = (CSGoods *)Temp;
+    CSGoods *self = (CSGoods *)Temp;
     try
     {
         self->unk_38 = 1;
@@ -678,9 +678,9 @@ void __fastcall CSGoods::EditHelpCallback(CEdit * e, char * Temp)
 }
 
 // 0x10009840
-void __fastcall CSGoods::Scroll_Tovar(CCustomControl * s, char * Temp)
+void __fastcall CSGoods::Scroll_Tovar(CCustomControl *s, char *Temp)
 {
-    CSGoods * self = (CSGoods *)Temp;
+    CSGoods *self = (CSGoods *)Temp;
     try
     {
         if (s->unk_1A4 == 0)
@@ -705,7 +705,7 @@ void __fastcall CSGoods::Scroll_Tovar(CCustomControl * s, char * Temp)
         {
             for (int buttonIndex = 0; buttonIndex < 2; ++buttonIndex)
             {
-                CControl * control;
+                CControl *control;
                 if (buttonIndex == 0)
                     control = (CControl *)s->unk_19C;
                 else
@@ -798,14 +798,14 @@ void CSGoods::isDrawTovars()
 }
 
 // 0x10009C60 (declared after use; prototype is in the class header)
-void __fastcall CSGoods::EditShipTovarCallback(CEdit * e, char * Temp)
+void __fastcall CSGoods::EditShipTovarCallback(CEdit *e, char *Temp)
 {
-    CSGoods * self = (CSGoods *)Temp;
+    CSGoods *self = (CSGoods *)Temp;
     try
     {
         if (e->m_24 == 100)
         {
-            CCustomControl * scroll = self->m_scroll;
+            CCustomControl *scroll = self->m_scroll;
             int line = e->m_clickLine;
             int idx = line + scroll->m_pos;
             if (idx < self->m_goodVisibleCount && idx >= 0 && line < scroll->m_pageSize && self->m_selectedIndex != idx)

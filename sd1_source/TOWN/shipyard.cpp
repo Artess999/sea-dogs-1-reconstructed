@@ -11,16 +11,16 @@
 // Game ship helpers.
 // ---------------------------------------------------------------------------
 
-static int * TwnShipyardGold()
+static int *TwnShipyardGold()
 {
     return reinterpret_cast<int *>(dword_1001F544);
 }
 
 // 0x100021C0
-int TWN_GAME_SHIP::FleetRemove(TWN_GAME_SHIP * other)
+int TWN_GAME_SHIP::FleetRemove(TWN_GAME_SHIP *other)
 {
     int index = 1;
-    TWN_GAME_SHIP ** entry = &fleet[0];
+    TWN_GAME_SHIP **entry = &fleet[0];
     while (*entry != other)
     {
         ++index;
@@ -31,7 +31,7 @@ int TWN_GAME_SHIP::FleetRemove(TWN_GAME_SHIP * other)
 
     if (index < 7)
     {
-        TWN_GAME_SHIP ** dst = &fleet[index - 1];
+        TWN_GAME_SHIP **dst = &fleet[index - 1];
         int count = 7 - index;
         do
         {
@@ -48,7 +48,7 @@ int TWN_GAME_SHIP::FleetRemove(TWN_GAME_SHIP * other)
 // 0x10002220
 int TWN_GAME_SHIP::UpdateCrew(int amount)
 {
-    TWN_GAME_SHIP * ship = this;
+    TWN_GAME_SHIP *ship = this;
     int result = 0;
     for (;;)
     {
@@ -134,7 +134,7 @@ int TWN_GAME_SHIP::UpdateCrew(int amount)
 }
 
 // 0x10002380
-int TWN_GAME_SHIP::FleetAssign(TWN_GAME_SHIP * other)
+int TWN_GAME_SHIP::FleetAssign(TWN_GAME_SHIP *other)
 {
     if (!other)
         return 3;
@@ -143,7 +143,7 @@ int TWN_GAME_SHIP::FleetAssign(TWN_GAME_SHIP * other)
     if (index < 0 || index >= 6)
         return -1;
 
-    TWN_GAME_SHIP * old = field_A40[index];
+    TWN_GAME_SHIP *old = field_A40[index];
     if (old)
     {
         for (int i = 0; i < 6; ++i)
@@ -184,7 +184,7 @@ int TWN_GAME_SHIP::TWN_ShipCalc(unsigned int index)
 // 0x10005270
 float TWN_GetRigPercent()
 {
-    TWN_GAME_SHIP * ship = reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F540);
+    TWN_GAME_SHIP *ship = reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F540);
     if (ship->field_7F0 <= 0)
         ship->field_7F0 = 16;
 
@@ -192,7 +192,7 @@ float TWN_GetRigPercent()
     int count = ship->field_7F0;
     if (count > 0)
     {
-        int * mask = ship->field_7FC;
+        int *mask = ship->field_7FC;
         int rows = ship->field_7F0;
         do
         {
@@ -226,7 +226,7 @@ TWN_SHIPYARD::TWN_SHIPYARD()
 // 0x10003CE0
 TWN_SHIPYARD::~TWN_SHIPYARD()
 {
-    TWN_2D * d = m_2d;
+    TWN_2D *d = m_2d;
     if (d)
     {
         d->~TWN_2D();
@@ -447,7 +447,7 @@ int TWN_SHIPYARD::Create()
             lpFileName->ResolveTemplate(m_weapons[i].m_name);
             lpFileName->ResolveText(m_weapons[i].m_name);
 
-            GAME_CANNON_RECORD & cannon = dword_1001DC78->m_cannons[i];
+            GAME_CANNON_RECORD &cannon = dword_1001DC78->m_cannons[i];
             strcpy(m_weapons[i].m_filename, cannon.filename);
             m_weapons[i].m_price = cannon.price;
             m_weapons[i].m_param0 = cannon.params[0];
@@ -501,11 +501,11 @@ int TWN_SHIPYARD::Create()
     int count = 0;
     if (dword_1001DC78->m_shipCount > 0)
     {
-        char * description = m_shipDescriptions[0];
-        dword * image = m_shipImages;
+        char *description = m_shipDescriptions[0];
+        dword *image = m_shipImages;
         do
         {
-            TOWN_GAME_INFO * info = reinterpret_cast<TOWN_GAME_INFO *>(dword_1001F35C);
+            TOWN_GAME_INFO *info = reinterpret_cast<TOWN_GAME_INFO *>(dword_1001F35C);
             sprintf(Buffer, aResourceTextsS, info->m_name, dword_1001DC78->m_ships[count].filename);
             TWN_ReadFile(Buffer, description, 0x200);
             sprintf(Buffer, aGoodsShipsSLgT, dword_1001DC78->m_ships[count].filename);
@@ -555,14 +555,14 @@ void TWN_SHIPYARD::Show()
     m_editTitle->SetText(byte_1001DBCC);
     if (idf.Open(::FileName))
     {
-        TWN_GAME_SHIP * ship = reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F53C);
+        TWN_GAME_SHIP *ship = reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F53C);
         if (strlen(ship->islandName))
         {
             int record = idf.FindRecord(String1, ship->islandName);
             if (record >= 0)
             {
-                const char * name = idf.GetField(record, aName_7);
-                TOWN_GAME_INFO * info = reinterpret_cast<TOWN_GAME_INFO *>(dword_1001F35C);
+                const char *name = idf.GetField(record, aName_7);
+                TOWN_GAME_INFO *info = reinterpret_cast<TOWN_GAME_INFO *>(dword_1001F35C);
                 sprintf(buffer, aResourceTextsS_0, info->m_name, name);
                 TWN_ReadFile(buffer, temp, 0x100);
                 sprintf(buffer, m_titleText, temp);
@@ -573,15 +573,15 @@ void TWN_SHIPYARD::Show()
     }
 
     memset(m_islandLines, 0, 0x1000);
-    TWN_GAME_SHIP * player = reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F53C);
+    TWN_GAME_SHIP *player = reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F53C);
     sprintf(buffer, aResourceImages, player->islandName);
-    FILE * file = fopen(buffer, aR);
+    FILE *file = fopen(buffer, aR);
     m_islandLineCount = 0;
     if (file)
     {
         while ((file->_flag & 0x10) == 0)
         {
-            char * line = m_islandLines[m_islandLineCount];
+            char *line = m_islandLines[m_islandLineCount];
             fgets(line, 64, file);
             while (strlen(line))
             {
@@ -597,13 +597,13 @@ void TWN_SHIPYARD::Show()
     m_shipListShipIndex[0] = -1;
     m_shipListShipIndex[1] = -1;
     m_itemCount = 2;
-    TWN_DATA * world = dword_1001DC78;
+    TWN_DATA *world = dword_1001DC78;
     for (int i = 0; i < world->m_shipCount; ++i)
     {
         int shipClass = world->m_ships[i].shipClass;
         if (shipClass >= m_minClass - 1 && shipClass <= 6)
         {
-            const char * filename = world->m_ships[i].filename;
+            const char *filename = world->m_ships[i].filename;
             bool found = false;
             for (int k = 0; k < m_islandLineCount; ++k)
             {
@@ -623,7 +623,7 @@ void TWN_SHIPYARD::Show()
                 ++m_itemCount;
             }
 
-            TOWN_GAME_INFO * info = reinterpret_cast<TOWN_GAME_INFO *>(dword_1001F35C);
+            TOWN_GAME_INFO *info = reinterpret_cast<TOWN_GAME_INFO *>(dword_1001F35C);
             sprintf(buffer, aResourceTextsS_1, info->m_name, filename);
             TWN_ReadFile(buffer, m_shipNames[m_itemCount], 0x40);
             int row = m_itemCount;
@@ -635,7 +635,7 @@ void TWN_SHIPYARD::Show()
 
     SelectItem(static_cast<int>(dword_1001C168) < 0 ? 3 : 0);
 
-    TWN_GAME_SHIP * ship = reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F540);
+    TWN_GAME_SHIP *ship = reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F540);
     double hullRatio = static_cast<double>(ship->hullCur) / static_cast<double>(ship->hullMax);
     ship->hullRatio = static_cast<float>(hullRatio);
     int hullPercent = static_cast<int>(hullRatio * 100.0 + 0.5);
@@ -665,12 +665,12 @@ void TWN_SHIPYARD::Show()
 int TWN_SHIPYARD::UpdateCost()
 {
     char buffer[256];
-    GAME_SHIP_RECORD * record = &dword_1001DC78->m_ships[static_cast<int>(dword_1001C168)];
+    GAME_SHIP_RECORD *record = &dword_1001DC78->m_ships[static_cast<int>(dword_1001C168)];
 
     int buyPrice = record->buyPrice;
     int sellPrice = record->sellPrice;
-    double spread = fabs(static_cast<double>(buyPrice - sellPrice)) * 0.5 *
-                    (static_cast<int>(dword_1001DC18) + static_cast<int>(dword_1001DC74)) * 0.01f;
+    double spread = fabs(static_cast<double>(buyPrice - sellPrice)) * 0.5
+                    * (static_cast<int>(dword_1001DC18) + static_cast<int>(dword_1001DC74)) * 0.01f;
     int lowPrice = static_cast<int>(sellPrice + spread);
     int highPrice = static_cast<int>(buyPrice - spread);
     if (lowPrice > highPrice)
@@ -688,17 +688,17 @@ int TWN_SHIPYARD::UpdateCost()
     if (dword_1001F51C & 4)
         rigModifier = static_cast<int>((7 - record->shipClass) * 0.5f);
 
-    int hullCost = static_cast<int>(static_cast<float>(m_hullTarget - hullBase) * 0.01f * roundedPrice * 0.25f -
-                                    (m_hullTarget - hullBase) * hullModifier);
+    int hullCost = static_cast<int>(static_cast<float>(m_hullTarget - hullBase) * 0.01f * roundedPrice * 0.25f
+                                    - (m_hullTarget - hullBase) * hullModifier);
     m_hullRepairCost = hullCost;
-    int rigCost = static_cast<int>(static_cast<float>(m_rigTarget - rigBase) * 0.01f * roundedPrice * 0.125f -
-                                   (m_rigTarget - rigBase) * rigModifier);
+    int rigCost = static_cast<int>(static_cast<float>(m_rigTarget - rigBase) * 0.01f * roundedPrice * 0.125f
+                                   - (m_rigTarget - rigBase) * rigModifier);
     m_rigRepairCost = rigCost;
-    int hullAllCost = static_cast<int>(static_cast<float>(100 - hullBase) * 0.01f * roundedPrice * 0.25f -
-                                       (100 - hullBase) * hullModifier);
+    int hullAllCost = static_cast<int>(static_cast<float>(100 - hullBase) * 0.01f * roundedPrice * 0.25f
+                                       - (100 - hullBase) * hullModifier);
     m_hullRepairAllCost = hullAllCost;
-    int rigAllCost = static_cast<int>(static_cast<float>(100 - rigBase) * 0.01f * roundedPrice * 0.125f -
-                                      (100 - rigBase) * rigModifier);
+    int rigAllCost = static_cast<int>(static_cast<float>(100 - rigBase) * 0.01f * roundedPrice * 0.125f
+                                      - (100 - rigBase) * rigModifier);
     m_rigRepairAllCost = rigAllCost;
 
     if (hullCost < 0)
@@ -726,7 +726,7 @@ int TWN_SHIPYARD::Update()
     char buffer[256];
     if (m_03C)
     {
-        TWN_GAME_SHIP * player = reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F53C);
+        TWN_GAME_SHIP *player = reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F53C);
         sprintf(buffer, m_statDescs[18].text, player->items[0]);
         m_editHelp2->SetText(buffer);
         TWN_BlitImage(static_cast<int>(m_008), static_cast<int>(m_004), 0, 0, 0);
@@ -783,7 +783,7 @@ int TWN_SHIPYARD::UpdateMode(int a2)
     m_editSummaNew->SetActive(0);
     m_editDamages->SetActive(0);
 
-    TWN_GAME_SHIP * player = reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F53C);
+    TWN_GAME_SHIP *player = reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F53C);
     sprintf(buffer, m_statDescs[18].text, player->items[0]);
     m_editHelp2->SetText(buffer);
 
@@ -831,7 +831,7 @@ int TWN_SHIPYARD::UpdateMode(int a2)
         sprintf(buffer, m_statDescs[19].text, m_buyPrice);
         if (static_cast<int>(dword_1001C168) < 0)
         {
-            GAME_SHIP_RECORD * record = &dword_1001DC78->m_ships[m_selectedShip];
+            GAME_SHIP_RECORD *record = &dword_1001DC78->m_ships[m_selectedShip];
             if (m_minClass <= record->shipClass)
             {
                 if (*TwnShipyardGold() >= m_buyPrice)
@@ -891,7 +891,7 @@ void TWN_SHIPYARD::SelectItem(int index)
         return;
 
     m_selectedRow = index;
-    TWN_EDITBOX * scroll = m_scroll;
+    TWN_EDITBOX *scroll = m_scroll;
     if (index <= scroll->m_scrollPos)
         scroll->SetScrollPos(index);
     if (m_selectedRow >= scroll->m_scrollPos + scroll->m_pageSize - 1)
@@ -912,7 +912,7 @@ void TWN_SHIPYARD::SelectItem(int index)
 
     m_selectedWeaponChoice = 0;
     m_weaponChoiceCount = 0;
-    GAME_SHIP_RECORD * record = &dword_1001DC78->m_ships[m_selectedShip];
+    GAME_SHIP_RECORD *record = &dword_1001DC78->m_ships[m_selectedShip];
     int weaponType = record->weaponType;
     if (weaponType & 1)
         m_weaponChoiceCount = 1;
@@ -925,7 +925,7 @@ void TWN_SHIPYARD::SelectItem(int index)
 
     int weaponLevel = m_weaponLevel;
     int cannonsTotal = record->cannonsTotal;
-    TWN_DATA * world = dword_1001DC78;
+    TWN_DATA *world = dword_1001DC78;
     int currentPrice = cannonsTotal * world->m_cannons[weaponLevel].price;
 
     if (weaponLevel)
@@ -1001,7 +1001,7 @@ int TWN_SHIPYARD::UpdateWeaponDisplay()
                      m_statDescs[30 + i].x, m_statDescs[30 + i].y, m_statDescs[30 + i].flags, 0,
                      m_statDescs[30 + i].color, m_statDescs[30 + i].text);
 
-        const char * sign = asc_1001C05C;
+        const char *sign = asc_1001C05C;
         if (altCost < 0)
             sign = unk_1001DBE4;
         sprintf(buffer, aSD, sign, altCost);
@@ -1028,14 +1028,14 @@ int TWN_SHIPYARD::UpdateInfo()
     TWN_BlitScaled(static_cast<int>(m_008), static_cast<int>(m_004), &m_editShip->m_rect, 0, 0, 0);
     ArgList->MeasureText(m_editShip->m_fontName, m_editShip->m_fontSize, 0, aWicked, &width, &height);
 
-    TWN_EDITBOX * scroll = m_scroll;
+    TWN_EDITBOX *scroll = m_scroll;
     int firstRow = scroll->m_scrollPos;
     int lastRow = firstRow + scroll->m_pageSize;
     int row = firstRow;
     if (firstRow < lastRow)
     {
-        int * listEntry = &m_shipListShipIndex[firstRow];
-        const char * shipName = m_shipNames[firstRow];
+        int *listEntry = &m_shipListShipIndex[firstRow];
+        const char *shipName = m_shipNames[firstRow];
         do
         {
             if (row < m_itemCount)
@@ -1058,8 +1058,8 @@ int TWN_SHIPYARD::UpdateInfo()
                     COLORREF color = 0x3C3C3C;
                     if (m_minClass <= classValue)
                         color = m_statDescs[21].color;
-                    int x = static_cast<int>(static_cast<double>(m_editShip->m_rect.left) +
-                                             static_cast<double>(flt_1001F194) * 32.0);
+                    int x = static_cast<int>(static_cast<double>(m_editShip->m_rect.left)
+                                             + static_cast<double>(flt_1001F194) * 32.0);
                     TWN_DrawText(ArgList, m_editShip->m_fontName, m_editShip->m_fontSize, static_cast<int>(m_008), x, y,
                                  2, 0, color, m_statDescs[21].text, classValue);
                 }
@@ -1077,7 +1077,7 @@ int TWN_SHIPYARD::UpdateInfo()
 
     TWN_BlitScaled(static_cast<int>(m_008), static_cast<int>(m_004), &m_editChar->m_rect, 0, 0, 0);
 
-    GAME_SHIP_RECORD * record = &dword_1001DC78->m_ships[m_selectedShip];
+    GAME_SHIP_RECORD *record = &dword_1001DC78->m_ships[m_selectedShip];
 
     TWN_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize, static_cast<int>(m_008), m_statDescs[0].x,
                  m_statDescs[0].y, 0, 0, m_statDescs[0].color, aD_55, record->shipClass);
@@ -1131,7 +1131,7 @@ int TWN_SHIPYARD::UpdateInfo()
     strcpy(space, asc_1001C0C4);
     if (static_cast<int>(dword_1001C168) >= 0)
         m_editShipType->SetText(dword_1001DC78->m_ships[m_selectedShip].type);
-    TWN_GAME_SHIP * target = reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F540);
+    TWN_GAME_SHIP *target = reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F540);
     m_editShipName->SetText(target->typeName);
     ArgList->MeasureText(m_statDescs[14].fontName, m_statDescs[14].fontSize, 1, space, &width, 0);
     m_buttonSlots[10].widget->GetCallback();
@@ -1158,7 +1158,7 @@ int TWN_SHIPYARD::MouseMove(int a2)
         }
     }
 
-    TWN_TEXTPANEL * desc = m_editDesc;
+    TWN_TEXTPANEL *desc = m_editDesc;
     m_buttonSlots[14].widget->SetEnabledState(desc->m_topLine > 0);
     m_buttonSlots[15].widget->SetEnabledState(desc->m_topLine + desc->m_visibleLines < desc->m_lineCount);
     m_2d->ProcessEvent(&pt, 275, a2, 0);
@@ -1166,7 +1166,7 @@ int TWN_SHIPYARD::MouseMove(int a2)
 }
 
 // 0x100068F0 (slot 7)
-BOOL TWN_SHIPYARD::OnNotify(void * p)
+BOOL TWN_SHIPYARD::OnNotify(void *p)
 {
     if (!p)
         return FALSE;
@@ -1184,95 +1184,95 @@ int TWN_SHIPYARD::Input(int a2, int a3, int a4)
 
     switch (a2)
     {
-    case 256:
-        switch (a3)
+        case 256:
+            switch (a3)
+            {
+                case 27:
+                {
+                    TWN_BUTTON *button = m_buttonSlots[0].widget;
+                    button->m_dragStep = 1;
+                    button->GetCallback();
+                }
+                break;
+                case 38:
+                {
+                    int next = m_selectedRow - (m_selectedRow != 3 ? 1 : 3);
+                    if (next > 0 && static_cast<unsigned int>(m_shipListShipIndex[next]) > 100)
+                        --next;
+                    SelectItem(next);
+                    m_03C = 1;
+                }
+                break;
+                case 40:
+                {
+                    int next = m_selectedRow + (m_selectedRow != 0 ? 1 : 3);
+                    if (next < m_itemCount - 1 && static_cast<unsigned int>(m_shipListShipIndex[next]) > 100)
+                        ++next;
+                    SelectItem(next);
+                    m_03C = 1;
+                }
+                break;
+                default:
+                    break;
+            }
+            break;
+        case 513:
         {
-        case 27:
-        {
-            TWN_BUTTON * button = m_buttonSlots[0].widget;
-            button->m_dragStep = 1;
-            button->GetCallback();
+            for (int i = 0; i < m_weaponChoiceCount + 1; ++i)
+            {
+                if (PtInRect(&m_weaponRects[i], pt) && m_selectedWeaponChoice != i)
+                {
+                    m_selectedWeaponChoice = i;
+                    if ((i > 0 && *TwnShipyardGold() < m_weaponAlts[i - 1].cost) || m_selectedRow > 0)
+                        m_buttonSlots[13].widget->SetActive(0);
+
+                    BOOL first = (i == 0);
+                    if (i > 0)
+                    {
+                        int cost = m_weaponAlts[i - 1].cost;
+                        if (*TwnShipyardGold() >= cost && m_selectedRow == 0)
+                        {
+                            BOOL canRefit = FALSE;
+                            if (m_fleetIndex == 0 || cost >= 0)
+                            {
+                                canRefit = TRUE;
+                            }
+                            else
+                            {
+                                m_buttonSlots[13].widget->SetActive(0);
+                                if (reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F540)->field_A3C == 0)
+                                    canRefit = TRUE;
+                            }
+                            if (canRefit)
+                                m_buttonSlots[13].widget->SetActive(1);
+                        }
+                        first = (i == 0);
+                    }
+                    if (first)
+                        m_buttonSlots[13].widget->SetActive(0);
+                    m_03C = 1;
+                }
+            }
         }
         break;
-        case 38:
+        case 522:
         {
-            int next = m_selectedRow - (m_selectedRow != 3 ? 1 : 3);
-            if (next > 0 && static_cast<unsigned int>(m_shipListShipIndex[next]) > 100)
-                --next;
-            SelectItem(next);
-            m_03C = 1;
-        }
-        break;
-        case 40:
-        {
-            int next = m_selectedRow + (m_selectedRow != 0 ? 1 : 3);
-            if (next < m_itemCount - 1 && static_cast<unsigned int>(m_shipListShipIndex[next]) > 100)
-                ++next;
-            SelectItem(next);
-            m_03C = 1;
+            int wheel = static_cast<short>(static_cast<unsigned int>(a3) >> 16);
+            int delta = static_cast<int>(static_cast<double>(wheel) * 0.0083333338);
+            int steps = abs(delta);
+            if (steps > 0)
+            {
+                int direction = (delta <= 0) ? 40 : 38;
+                do
+                {
+                    Input(256, direction, 0);
+                    --steps;
+                } while (steps);
+            }
         }
         break;
         default:
             break;
-        }
-        break;
-    case 513:
-    {
-        for (int i = 0; i < m_weaponChoiceCount + 1; ++i)
-        {
-            if (PtInRect(&m_weaponRects[i], pt) && m_selectedWeaponChoice != i)
-            {
-                m_selectedWeaponChoice = i;
-                if ((i > 0 && *TwnShipyardGold() < m_weaponAlts[i - 1].cost) || m_selectedRow > 0)
-                    m_buttonSlots[13].widget->SetActive(0);
-
-                BOOL first = (i == 0);
-                if (i > 0)
-                {
-                    int cost = m_weaponAlts[i - 1].cost;
-                    if (*TwnShipyardGold() >= cost && m_selectedRow == 0)
-                    {
-                        BOOL canRefit = FALSE;
-                        if (m_fleetIndex == 0 || cost >= 0)
-                        {
-                            canRefit = TRUE;
-                        }
-                        else
-                        {
-                            m_buttonSlots[13].widget->SetActive(0);
-                            if (reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F540)->field_A3C == 0)
-                                canRefit = TRUE;
-                        }
-                        if (canRefit)
-                            m_buttonSlots[13].widget->SetActive(1);
-                    }
-                    first = (i == 0);
-                }
-                if (first)
-                    m_buttonSlots[13].widget->SetActive(0);
-                m_03C = 1;
-            }
-        }
-    }
-    break;
-    case 522:
-    {
-        int wheel = static_cast<short>(static_cast<unsigned int>(a3) >> 16);
-        int delta = static_cast<int>(static_cast<double>(wheel) * 0.0083333338);
-        int steps = abs(delta);
-        if (steps > 0)
-        {
-            int direction = (delta <= 0) ? 40 : 38;
-            do
-            {
-                Input(256, direction, 0);
-                --steps;
-            } while (steps);
-        }
-    }
-    break;
-    default:
-        break;
     }
 
     m_2d->ProcessEvent(&pt, a2, a3, a4);
@@ -1283,7 +1283,7 @@ int TWN_SHIPYARD::Input(int a2, int a3, int a4)
 int TWN_SHIPYARD::ApplyRepair()
 {
     char buffer[256];
-    TWN_GAME_SHIP * ship = reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F540);
+    TWN_GAME_SHIP *ship = reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F540);
 
     if (m_hullBase != m_hullTarget)
     {
@@ -1347,7 +1347,7 @@ int TWN_SHIPYARD::ApplyRepair()
     sprintf(buffer, m_statDescs[20].text, m_hullRepairAllCost + m_rigRepairAllCost);
     m_editDamages->SetText(buffer);
 
-    TWN_GAME_SHIP * player = reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F53C);
+    TWN_GAME_SHIP *player = reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F53C);
     sprintf(buffer, m_statDescs[18].text, player->items[0]);
     m_editHelp2->SetText(buffer);
     return 0;
@@ -1361,7 +1361,7 @@ int TWN_SHIPYARD::SelectShip(int index)
 
     int value = m_buyPrice;
     dword_1001C168 = static_cast<dword>(index);
-    int * gold = TwnShipyardGold();
+    int *gold = TwnShipyardGold();
     int remaining = *gold - value;
     *gold = remaining;
     if (remaining < 0)
@@ -1375,8 +1375,8 @@ int TWN_SHIPYARD::SelectShip(int index)
     SelectItem(0);
     UpdateCost();
 
-    GAME_SHIP_RECORD * record = &dword_1001DC78->m_ships[static_cast<int>(dword_1001C168)];
-    TWN_GAME_SHIP * ship = reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F540);
+    GAME_SHIP_RECORD *record = &dword_1001DC78->m_ships[static_cast<int>(dword_1001C168)];
+    TWN_GAME_SHIP *ship = reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F540);
 
     ship->field_7C0 = record->shipClass;
     if (ship->field_7C0 == 7)
@@ -1409,7 +1409,7 @@ int TWN_SHIPYARD::SelectShip(int index)
 // ---------------------------------------------------------------------------
 
 // 0x10006FA0
-void __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON * button, TWN_SHIPYARD * self)
+void __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON *button, TWN_SHIPYARD *self)
 {
     char buffer[256];
     BOOL clicked = (button->m_24 == 1);
@@ -1428,230 +1428,230 @@ void __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON * button, TWN_SHIPYARD * sel
     {
         switch (button->m_1C)
         {
-        case 12:
-            if (dragStep > 0)
-            {
-                do
+            case 12:
+                if (dragStep > 0)
                 {
-                    self->Input(256, 38, 0);
-                    --dragStep;
-                } while (dragStep);
-            }
-            self->m_038 = 1;
-            return;
-        case 11:
-            if (dragStep > 0)
-            {
-                do
+                    do
+                    {
+                        self->Input(256, 38, 0);
+                        --dragStep;
+                    } while (dragStep);
+                }
+                self->m_038 = 1;
+                return;
+            case 11:
+                if (dragStep > 0)
                 {
-                    self->Input(256, 40, 0);
-                    --dragStep;
-                } while (dragStep);
-            }
-            self->m_038 = 1;
-            return;
-        case 10:
-        {
-            int index = self->m_fleetIndex - 1;
-            self->m_fleetIndex = index;
-            dword_1001F540 = dword_1001DBE8[index];
-            dword_1001C168 = static_cast<dword>(TWN_FindShipIndex(dword_1001F540));
-            if (self->m_fleetIndex == 0)
-                button->SetActive(0);
-            TWN_SwitchScreen(2);
-            self->m_buttonSlots[9].widget->SetActive(1);
-            self->m_038 = 1;
-            return;
-        }
-        case 9:
-        {
-            int index = self->m_fleetIndex + 1;
-            self->m_fleetIndex = index;
-            dword_1001F540 = dword_1001DBE8[index];
-            dword_1001C168 = static_cast<dword>(TWN_FindShipIndex(dword_1001F540));
-            TWN_SwitchScreen(2);
-            if (self->m_fleetIndex >= static_cast<int>(dword_1001EC7C) - 1)
-                button->SetActive(0);
-            self->m_buttonSlots[10].widget->SetActive(1);
-            self->m_038 = 1;
-            return;
-        }
-        case 16:
-            self->m_hullTarget = 100;
-            self->UpdateCost();
-            while (*TwnShipyardGold() - self->m_rigRepairCost - self->m_hullRepairCost < 0)
+                    do
+                    {
+                        self->Input(256, 40, 0);
+                        --dragStep;
+                    } while (dragStep);
+                }
+                self->m_038 = 1;
+                return;
+            case 10:
             {
-                if (self->m_hullTarget <= self->m_hullBase)
-                    break;
-                --self->m_hullTarget;
+                int index = self->m_fleetIndex - 1;
+                self->m_fleetIndex = index;
+                dword_1001F540 = dword_1001DBE8[index];
+                dword_1001C168 = static_cast<dword>(TWN_FindShipIndex(dword_1001F540));
+                if (self->m_fleetIndex == 0)
+                    button->SetActive(0);
+                TWN_SwitchScreen(2);
+                self->m_buttonSlots[9].widget->SetActive(1);
+                self->m_038 = 1;
+                return;
+            }
+            case 9:
+            {
+                int index = self->m_fleetIndex + 1;
+                self->m_fleetIndex = index;
+                dword_1001F540 = dword_1001DBE8[index];
+                dword_1001C168 = static_cast<dword>(TWN_FindShipIndex(dword_1001F540));
+                TWN_SwitchScreen(2);
+                if (self->m_fleetIndex >= static_cast<int>(dword_1001EC7C) - 1)
+                    button->SetActive(0);
+                self->m_buttonSlots[10].widget->SetActive(1);
+                self->m_038 = 1;
+                return;
+            }
+            case 16:
+                self->m_hullTarget = 100;
                 self->UpdateCost();
-            }
-            self->m_rigTarget = 100;
-            self->UpdateCost();
-            while (*TwnShipyardGold() - self->m_rigRepairCost - self->m_hullRepairCost < 0)
-            {
-                if (self->m_rigTarget <= self->m_rigBase)
-                    break;
-                --self->m_rigTarget;
+                while (*TwnShipyardGold() - self->m_rigRepairCost - self->m_hullRepairCost < 0)
+                {
+                    if (self->m_hullTarget <= self->m_hullBase)
+                        break;
+                    --self->m_hullTarget;
+                    self->UpdateCost();
+                }
+                self->m_rigTarget = 100;
                 self->UpdateCost();
-            }
-            /* fall through */
-        case 2:
-            self->ApplyRepair();
-            self->m_038 = 1;
-            return;
-        case 1:
-        {
-            int shipValue = self->m_shipValue;
-            int upgradeCost = self->m_cannonCost;
-            TWN_GAME_SHIP * target = reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F540);
-            target->filename[0] = 0;
-            dword_1001C168 = (dword)-1;
-            *TwnShipyardGold() += upgradeCost + shipValue;
-            self->SelectItem(3);
-            if (self->m_fleetIndex != 0)
+                while (*TwnShipyardGold() - self->m_rigRepairCost - self->m_hullRepairCost < 0)
+                {
+                    if (self->m_rigTarget <= self->m_rigBase)
+                        break;
+                    --self->m_rigTarget;
+                    self->UpdateCost();
+                }
+                /* fall through */
+            case 2:
+                self->ApplyRepair();
+                self->m_038 = 1;
+                return;
+            case 1:
             {
-                TWN_GAME_SHIP * player = reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F53C);
-                player->crewCur += target->crewCur;
-                if (player->crewCur > player->crewMax)
-                    player->crewCur = player->crewMax;
-                target->field_4A8 = 2;
-                player->FleetRemove(target);
+                int shipValue = self->m_shipValue;
+                int upgradeCost = self->m_cannonCost;
+                TWN_GAME_SHIP *target = reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F540);
+                target->filename[0] = 0;
+                dword_1001C168 = (dword)-1;
+                *TwnShipyardGold() += upgradeCost + shipValue;
+                self->SelectItem(3);
+                if (self->m_fleetIndex != 0)
+                {
+                    TWN_GAME_SHIP *player = reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F53C);
+                    player->crewCur += target->crewCur;
+                    if (player->crewCur > player->crewMax)
+                        player->crewCur = player->crewMax;
+                    target->field_4A8 = 2;
+                    player->FleetRemove(target);
 
-                if (dword_1001F50C && player->field_A40[0])
+                    if (dword_1001F50C && player->field_A40[0])
+                    {
+                        sprintf(buffer, aS_8, target->title);
+                        VAPI_EVENT_OF(dword_1001F50C)(dword_1001F50C, 803, 5, 0, aS_19,
+                                                      static_cast<int>(strlen(buffer)) + 1, buffer);
+                    }
+                    else
+                    {
+                        player->FleetAssign(target);
+                    }
+
+                    TWN_BUTTON *prev = self->m_buttonSlots[10].widget;
+                    prev->m_24 = 1;
+                    prev->GetCallback();
+
+                    dword_1001EC7C = 1;
+                    dword_1001DBE8[0] = dword_1001F53C;
+                    int count = 1;
+                    for (int i = 0; i < 7; ++i)
+                    {
+                        TWN_GAME_SHIP *other = player->fleet[i];
+                        if (other && strlen(other->filename))
+                        {
+                            dword_1001DBE8[count] = other;
+                            ++count;
+                            dword_1001EC7C = static_cast<dword>(count);
+                        }
+                    }
+                }
+                self->m_03C = 1;
+                self->m_038 = 1;
+                return;
+            }
+            case 3:
+                self->SelectShip(self->m_selectedShip);
+                TWN_SwitchScreen(2);
+                self->m_038 = 1;
+                return;
+            case 0:
+            {
+                TWN_GAME_SHIP *player = reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F53C);
+                if (strlen(player->filename))
                 {
-                    sprintf(buffer, aS_8, target->title);
-                    VAPI_EVENT_OF(dword_1001F50C)(dword_1001F50C, 803, 5, 0, aS_19,
-                                                  static_cast<int>(strlen(buffer)) + 1, buffer);
+                    TWN_SwitchScreen(15);
                 }
                 else
                 {
-                    player->FleetAssign(target);
+                    TWN_WINDOW *window = reinterpret_cast<TWN_WINDOW *>(dword_1001F538);
+                    window->OpenDialog(static_cast<int>(self->m_008), self->m_boatWelcome, 0, 3,
+                                       reinterpret_cast<int>(TWN_ShipyardDialogCallback));
                 }
-
-                TWN_BUTTON * prev = self->m_buttonSlots[10].widget;
-                prev->m_24 = 1;
-                prev->GetCallback();
-
-                dword_1001EC7C = 1;
-                dword_1001DBE8[0] = dword_1001F53C;
-                int count = 1;
-                for (int i = 0; i < 7; ++i)
+                self->m_038 = 1;
+                return;
+            }
+            case 5:
+                if (dragStep)
+                    self->m_hullTarget -= step;
+                if (self->m_hullTarget < self->m_hullBase)
+                    self->m_hullTarget = self->m_hullBase;
+                self->UpdateCost();
+                self->m_038 = 1;
+                return;
+            case 6:
+                if (dragStep)
+                    self->m_hullTarget += step;
+                if (self->m_hullTarget > 100)
+                    self->m_hullTarget = 100;
+                self->UpdateCost();
+                while (*TwnShipyardGold() - self->m_rigRepairCost - self->m_hullRepairCost < 0)
                 {
-                    TWN_GAME_SHIP * other = player->fleet[i];
-                    if (other && strlen(other->filename))
-                    {
-                        dword_1001DBE8[count] = other;
-                        ++count;
-                        dword_1001EC7C = static_cast<dword>(count);
-                    }
+                    if (self->m_hullTarget <= self->m_hullBase)
+                        break;
+                    --self->m_hullTarget;
+                    self->UpdateCost();
                 }
-            }
-            self->m_03C = 1;
-            self->m_038 = 1;
-            return;
-        }
-        case 3:
-            self->SelectShip(self->m_selectedShip);
-            TWN_SwitchScreen(2);
-            self->m_038 = 1;
-            return;
-        case 0:
-        {
-            TWN_GAME_SHIP * player = reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F53C);
-            if (strlen(player->filename))
+                self->m_038 = 1;
+                return;
+            case 14:
+                if (dragStep)
+                {
+                    --self->m_editDesc->m_topLine;
+                    self->m_editDesc->GetCallback();
+                }
+                self->m_038 = 1;
+                return;
+            case 15:
+                if (dragStep)
+                {
+                    ++self->m_editDesc->m_topLine;
+                    self->m_editDesc->GetCallback();
+                }
+                self->m_038 = 1;
+                return;
+            case 13:
             {
-                TWN_SwitchScreen(15);
-            }
-            else
-            {
-                TWN_WINDOW * window = reinterpret_cast<TWN_WINDOW *>(dword_1001F538);
-                window->OpenDialog(static_cast<int>(self->m_008), self->m_boatWelcome, 0, 3,
-                                   reinterpret_cast<int>(TWN_ShipyardDialogCallback));
-            }
-            self->m_038 = 1;
-            return;
-        }
-        case 5:
-            if (dragStep)
-                self->m_hullTarget -= step;
-            if (self->m_hullTarget < self->m_hullBase)
-                self->m_hullTarget = self->m_hullBase;
-            self->UpdateCost();
-            self->m_038 = 1;
-            return;
-        case 6:
-            if (dragStep)
-                self->m_hullTarget += step;
-            if (self->m_hullTarget > 100)
-                self->m_hullTarget = 100;
-            self->UpdateCost();
-            while (*TwnShipyardGold() - self->m_rigRepairCost - self->m_hullRepairCost < 0)
-            {
-                if (self->m_hullTarget <= self->m_hullBase)
+                int choice = self->m_selectedWeaponChoice;
+                if (choice <= 0)
                     break;
-                --self->m_hullTarget;
+                int cost = self->m_weaponAlts[choice - 1].cost;
+                int weapon = self->m_weaponAlts[choice - 1].weapon;
+                self->m_03C = 1;
+                *TwnShipyardGold() -= cost;
+                reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F540)->field_554 = weapon;
+                int selectedRow = self->m_selectedRow;
+                self->SelectItem(selectedRow);
+                TWN_SwitchScreen(2);
+                self->m_038 = 1;
+                return;
+            }
+            case 7:
+                if (dragStep)
+                    self->m_rigTarget -= step;
+                if (self->m_rigTarget < self->m_rigBase)
+                    self->m_rigTarget = self->m_rigBase;
                 self->UpdateCost();
-            }
-            self->m_038 = 1;
-            return;
-        case 14:
-            if (dragStep)
-            {
-                --self->m_editDesc->m_topLine;
-                self->m_editDesc->GetCallback();
-            }
-            self->m_038 = 1;
-            return;
-        case 15:
-            if (dragStep)
-            {
-                ++self->m_editDesc->m_topLine;
-                self->m_editDesc->GetCallback();
-            }
-            self->m_038 = 1;
-            return;
-        case 13:
-        {
-            int choice = self->m_selectedWeaponChoice;
-            if (choice <= 0)
+                self->m_038 = 1;
+                return;
+            case 8:
+                if (dragStep)
+                    self->m_rigTarget += step;
+                if (self->m_rigTarget > 100)
+                    self->m_rigTarget = 100;
+                self->UpdateCost();
+                while (*TwnShipyardGold() - self->m_rigRepairCost - self->m_hullRepairCost < 0)
+                {
+                    if (self->m_rigTarget <= self->m_rigBase)
+                        break;
+                    --self->m_rigTarget;
+                    self->UpdateCost();
+                }
+                self->m_038 = 1;
+                return;
+            default:
                 break;
-            int cost = self->m_weaponAlts[choice - 1].cost;
-            int weapon = self->m_weaponAlts[choice - 1].weapon;
-            self->m_03C = 1;
-            *TwnShipyardGold() -= cost;
-            reinterpret_cast<TWN_GAME_SHIP *>(dword_1001F540)->field_554 = weapon;
-            int selectedRow = self->m_selectedRow;
-            self->SelectItem(selectedRow);
-            TWN_SwitchScreen(2);
-            self->m_038 = 1;
-            return;
-        }
-        case 7:
-            if (dragStep)
-                self->m_rigTarget -= step;
-            if (self->m_rigTarget < self->m_rigBase)
-                self->m_rigTarget = self->m_rigBase;
-            self->UpdateCost();
-            self->m_038 = 1;
-            return;
-        case 8:
-            if (dragStep)
-                self->m_rigTarget += step;
-            if (self->m_rigTarget > 100)
-                self->m_rigTarget = 100;
-            self->UpdateCost();
-            while (*TwnShipyardGold() - self->m_rigRepairCost - self->m_hullRepairCost < 0)
-            {
-                if (self->m_rigTarget <= self->m_rigBase)
-                    break;
-                --self->m_rigTarget;
-                self->UpdateCost();
-            }
-            self->m_038 = 1;
-            return;
-        default:
-            break;
         }
     }
 
@@ -1659,7 +1659,7 @@ void __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON * button, TWN_SHIPYARD * sel
 }
 
 // 0x10007710
-void __fastcall TWN_ShipyardEditNotify(TWN_TEXTPANEL * edit, TWN_SHIPYARD * self)
+void __fastcall TWN_ShipyardEditNotify(TWN_TEXTPANEL *edit, TWN_SHIPYARD *self)
 {
     char text[256];
     int lineHeight;
@@ -1677,7 +1677,7 @@ void __fastcall TWN_ShipyardEditNotify(TWN_TEXTPANEL * edit, TWN_SHIPYARD * self
     {
         if (i < edit->m_lineCount)
         {
-            TEXT_LINE * line = &edit->m_lines[i];
+            TEXT_LINE *line = &edit->m_lines[i];
             strncpy(text, line->start, line->count);
             text[line->count] = 0;
             int x = static_cast<int>((edit->m_rect.left + edit->m_rect.right) * 0.5f);
@@ -1689,7 +1689,7 @@ void __fastcall TWN_ShipyardEditNotify(TWN_TEXTPANEL * edit, TWN_SHIPYARD * self
 }
 
 // 0x10007860
-void __fastcall TWN_ShipyardEditBuyNotify(TWN_TEXTPANEL * edit, TWN_SHIPYARD * self)
+void __fastcall TWN_ShipyardEditBuyNotify(TWN_TEXTPANEL *edit, TWN_SHIPYARD *self)
 {
     char text[256];
     int lineHeight;
@@ -1703,7 +1703,7 @@ void __fastcall TWN_ShipyardEditBuyNotify(TWN_TEXTPANEL * edit, TWN_SHIPYARD * s
     {
         if (i < edit->m_lineCount)
         {
-            TEXT_LINE * line = &edit->m_lines[i];
+            TEXT_LINE *line = &edit->m_lines[i];
             strncpy(text, line->start, line->count);
             text[line->count] = 0;
             int x = static_cast<int>((edit->m_rect.left + edit->m_rect.right) * 0.5f);
@@ -1715,7 +1715,7 @@ void __fastcall TWN_ShipyardEditBuyNotify(TWN_TEXTPANEL * edit, TWN_SHIPYARD * s
 }
 
 // 0x100079A0
-void __fastcall TWN_ShipyardShipSelectNotify(TWN_TEXTPANEL * edit, TWN_SHIPYARD * self)
+void __fastcall TWN_ShipyardShipSelectNotify(TWN_TEXTPANEL *edit, TWN_SHIPYARD *self)
 {
     if (edit->m_24 != 100)
         return;
@@ -1735,7 +1735,7 @@ void __fastcall TWN_ShipyardShipSelectNotify(TWN_TEXTPANEL * edit, TWN_SHIPYARD 
 }
 
 // 0x10007A00
-void __fastcall TWN_ShipyardSumNotify(TWN_TEXTPANEL * edit, TWN_SHIPYARD * self)
+void __fastcall TWN_ShipyardSumNotify(TWN_TEXTPANEL *edit, TWN_SHIPYARD *self)
 {
     char text[256];
     int lineHeight;
@@ -1749,7 +1749,7 @@ void __fastcall TWN_ShipyardSumNotify(TWN_TEXTPANEL * edit, TWN_SHIPYARD * self)
     {
         if (i < edit->m_lineCount)
         {
-            TEXT_LINE * line = &edit->m_lines[i];
+            TEXT_LINE *line = &edit->m_lines[i];
             strncpy(text, line->start, line->count);
             text[line->count] = 0;
             int y = rectTop + lineHeight * (i - edit->m_topLine);
@@ -1770,7 +1770,7 @@ int __fastcall TWN_ShipyardDialogCallback(int arg, int button)
             if (shipIndex >= 0)
             {
                 dword_1001F540 = dword_1001F53C;
-                TWN_SHIPYARD * self = reinterpret_cast<TWN_SHIPYARD *>(dword_1001F534);
+                TWN_SHIPYARD *self = reinterpret_cast<TWN_SHIPYARD *>(dword_1001F534);
                 self->m_buyPrice = dword_1001DC78->m_ships[shipIndex].buyPrice;
                 self->SelectShip(shipIndex);
                 TWN_SwitchScreen(15);

@@ -5,7 +5,7 @@
 
 // The engine object the module registers itself with: api slot 0x34 in Init.
 // DrawList refuses to run until it is set.
-static WIDGET_OBJECT * g_widget = 0;
+static WIDGET_OBJECT *g_widget = 0;
 
 // vapi slot 0xB8 takes the interface pointer as its first stack argument and a
 // printf-style format ("l", "ll", "s", "lsl"); it is reached through the
@@ -13,7 +13,7 @@ static WIDGET_OBJECT * g_widget = 0;
 // The slot as the reference reaches it: one indirection to the interface's
 // table, then the entry.
 
-dword WS_VRADIO::Init(void * api)
+dword WS_VRADIO::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -188,7 +188,7 @@ dword WS_VRADIO::f5(dword msg, dword wparam, dword lparam)
 
 // The seven handlers (0x385..0x38E) the widget answers, in the reference's
 // emission order: 0x38D, 0x38E, 0x38A, 0x385, 0x387, 0x388, 0x38B.
-dword WS_VRADIO::ProcessMessage(MESSAGE * message)
+dword WS_VRADIO::ProcessMessage(MESSAGE *message)
 {
     long size[2];
     MESSAGE_HEAD msg;
@@ -198,133 +198,133 @@ dword WS_VRADIO::ProcessMessage(MESSAGE * message)
         return (dword)-1;
 
     msg = message->head;
-    WS_VRADIO_MESSAGE_CURSOR cursor = { &message->reserved };
+    WS_VRADIO_MESSAGE_CURSOR cursor = {&message->reserved};
 
     switch (msg.type)
     {
-    case 0x38D:
-        m_current = *cursor.words;
-        Layout(m_current);
-        return 0;
-
-    case 0x38E:
-        if (m_handle)
-            (VAPI_EVENT_OF(m_handle))(m_handle, 0x38D, m_target, m_id, "ll", m_current, m_api);
-        return (dword)m_current;
-
-    case 0x38A:
-        m_target = cursor.words[0];
-        m_handle = (void *)cursor.words[1];
-        return 0;
-
-    case 0x385:
-        m_flags = *cursor.words;
-        (VAPI_EVENT_OF(m_api))(m_api, 0x385, (dword)m_bg, m_id, "l", m_flags);
-        return 0;
-
-    case 0x387:
-    {
-        ++cursor.words;
-        m_clip = *cursor.rect;
-        (VAPI_EVENT_OF(m_api))(m_api, 0x387, (dword)m_bg, m_id, "s", 0x10, &m_clip);
-
-        m_api->v29(size);
-
-        m_area = m_clip;
-        m_area.left = m_area.left * (float)size[0];
-        m_area.right = m_area.right * (float)size[0];
-        m_area.top = m_area.top * (float)size[1];
-        m_area.bottom = m_area.bottom * (float)size[1];
-        m_area.Floor();
-        return 0;
-    }
-
-    case 0x388:
-    {
-        long len = (long)*cursor.words++;
-
-        if (len >= 0x104)
-            len = 0x103;
-
-        memset(text, 0, sizeof(text));
-        memcpy(text, cursor.text, len);
-
-        (VAPI_EVENT_OF(m_api))(m_api, 0x388, (dword)m_bg, m_id, "s", strlen(text) + 1, text);
-        return 0;
-    }
-
-    case 0x38B:
-    {
-        if (m_count >= 0x40)
+        case 0x38D:
+            m_current = *cursor.words;
+            Layout(m_current);
             return 0;
 
-        long len = (long)*cursor.words++;
+        case 0x38E:
+            if (m_handle)
+                (VAPI_EVENT_OF(m_handle))(m_handle, 0x38D, m_target, m_id, "ll", m_current, m_api);
+            return (dword)m_current;
 
-        memset(&m_data[m_count], 0, 0x40);
+        case 0x38A:
+            m_target = cursor.words[0];
+            m_handle = (void *)cursor.words[1];
+            return 0;
 
-        if (len >= 0x40)
-            len = 0x3F;
+        case 0x385:
+            m_flags = *cursor.words;
+            (VAPI_EVENT_OF(m_api))(m_api, 0x385, (dword)m_bg, m_id, "l", m_flags);
+            return 0;
 
-        memcpy(&m_data[m_count], cursor.text, len);
-
-        m_pos[m_count].left = m_rowHeight + m_area.left;
-        m_pos[m_count].right = m_area.right - m_rowHeight;
-
-        long fontHeight = g_widget->fontHeight;
-
-        m_pos[m_count].top = (float)((fontHeight + 4) * m_count) + m_area.top + 4.0f;
-        m_pos[m_count].bottom = (float)fontHeight + m_pos[m_count].top + 4.0f;
-
-        if (m_flags & 4)
+        case 0x387:
         {
-            m_pos[m_count].top = (float)(fontHeight + fontHeight) + m_pos[m_count].top;
-            m_pos[m_count].bottom = (float)(fontHeight + fontHeight) + m_pos[m_count].bottom;
+            ++cursor.words;
+            m_clip = *cursor.rect;
+            (VAPI_EVENT_OF(m_api))(m_api, 0x387, (dword)m_bg, m_id, "s", 0x10, &m_clip);
+
+            m_api->v29(size);
+
+            m_area = m_clip;
+            m_area.left = m_area.left * (float)size[0];
+            m_area.right = m_area.right * (float)size[0];
+            m_area.top = m_area.top * (float)size[1];
+            m_area.bottom = m_area.bottom * (float)size[1];
+            m_area.Floor();
+            return 0;
         }
 
-        ++m_count;
-
-        if (m_flags & 0x80)
+        case 0x388:
         {
-            m_area.bottom = (float)((fontHeight + 4) * m_count) + m_area.top + 4.0f;
+            long len = (long)*cursor.words++;
+
+            if (len >= 0x104)
+                len = 0x103;
+
+            memset(text, 0, sizeof(text));
+            memcpy(text, cursor.text, len);
+
+            (VAPI_EVENT_OF(m_api))(m_api, 0x388, (dword)m_bg, m_id, "s", strlen(text) + 1, text);
+            return 0;
+        }
+
+        case 0x38B:
+        {
+            if (m_count >= 0x40)
+                return 0;
+
+            long len = (long)*cursor.words++;
+
+            memset(&m_data[m_count], 0, 0x40);
+
+            if (len >= 0x40)
+                len = 0x3F;
+
+            memcpy(&m_data[m_count], cursor.text, len);
+
+            m_pos[m_count].left = m_rowHeight + m_area.left;
+            m_pos[m_count].right = m_area.right - m_rowHeight;
+
+            long fontHeight = g_widget->fontHeight;
+
+            m_pos[m_count].top = (float)((fontHeight + 4) * m_count) + m_area.top + 4.0f;
+            m_pos[m_count].bottom = (float)fontHeight + m_pos[m_count].top + 4.0f;
 
             if (m_flags & 4)
-                m_area.bottom = (float)(fontHeight + fontHeight) + m_area.bottom;
-
-            (VAPI_EVENT_OF(m_api))(m_api, 0x386, (dword)m_bg, m_id, "s", 0x10, &m_area);
-        }
-
-        if (m_flags & 0x100)
-        {
-            long width = (long)m_api->v17(m_font, &m_data[m_count - 1]);
-
-            if ((float)width > m_lastWidth)
             {
-                m_lastWidth = (float)width;
-                m_area.right = (float)width + m_area.left + 20.0f;
+                m_pos[m_count].top = (float)(fontHeight + fontHeight) + m_pos[m_count].top;
+                m_pos[m_count].bottom = (float)(fontHeight + fontHeight) + m_pos[m_count].bottom;
+            }
+
+            ++m_count;
+
+            if (m_flags & 0x80)
+            {
+                m_area.bottom = (float)((fontHeight + 4) * m_count) + m_area.top + 4.0f;
+
+                if (m_flags & 4)
+                    m_area.bottom = (float)(fontHeight + fontHeight) + m_area.bottom;
 
                 (VAPI_EVENT_OF(m_api))(m_api, 0x386, (dword)m_bg, m_id, "s", 0x10, &m_area);
+            }
 
-                for (long i = 0; i < m_count; ++i)
+            if (m_flags & 0x100)
+            {
+                long width = (long)m_api->v17(m_font, &m_data[m_count - 1]);
+
+                if ((float)width > m_lastWidth)
                 {
-                    m_pos[i].left = m_rowHeight + m_area.left;
-                    m_pos[i].right = m_area.right - m_rowHeight;
+                    m_lastWidth = (float)width;
+                    m_area.right = (float)width + m_area.left + 20.0f;
+
+                    (VAPI_EVENT_OF(m_api))(m_api, 0x386, (dword)m_bg, m_id, "s", 0x10, &m_area);
+
+                    for (long i = 0; i < m_count; ++i)
+                    {
+                        m_pos[i].left = m_rowHeight + m_area.left;
+                        m_pos[i].right = m_area.right - m_rowHeight;
+                    }
                 }
             }
-        }
 
-        Layout(m_current);
-        break;
-    }
+            Layout(m_current);
+            break;
+        }
     }
 
     return 0;
 }
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
 
-    WS_VRADIO * item = new WS_VRADIO;
+    WS_VRADIO *item = new WS_VRADIO;
 
     if (!item)
         return 0;

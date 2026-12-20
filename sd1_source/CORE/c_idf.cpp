@@ -9,7 +9,7 @@
 // 0x1000D4E0 . 0x1000D740: path and interface.ini helpers.
 // ---------------------------------------------------------------------------
 
-int CORE_DIALOG::FindNextAttribute(int start, char ** out)
+int CORE_DIALOG::FindNextAttribute(int start, char **out)
 {
     if (!m_origData)
         return -1;
@@ -33,7 +33,7 @@ int CORE_DIALOG::FindNextAttribute(int start, char ** out)
     return -1;
 }
 
-CORE_PATH::CORE_PATH(const char * sub, const char * logic, const char * lang)
+CORE_PATH::CORE_PATH(const char *sub, const char *logic, const char *lang)
 {
     GetCurrentDirectoryA(0xFFu, m_path);
     memcpy(m_path + strlen(m_path), aBackslash, 2);
@@ -49,14 +49,14 @@ CORE_PATH::CORE_PATH(const char * sub, const char * logic, const char * lang)
         sprintf(m_iniFile, Format, lang);
 }
 
-const char * __fastcall CORE_FindDelimiter(const char * a1, const char * a2)
+const char *__fastcall CORE_FindDelimiter(const char *a1, const char *a2)
 {
-    const char * v2 = a1;
+    const char *v2 = a1;
     if (!a1)
         return 0;
     if (!a2)
         return 0;
-    const char * v13 = a2;
+    const char *v13 = a2;
     if (!strlen(a1))
         return 0;
     unsigned int v3 = (unsigned int)strlen(v2) + 1;
@@ -67,7 +67,7 @@ const char * __fastcall CORE_FindDelimiter(const char * a1, const char * a2)
     {
         do
         {
-            const char * v6 = v2;
+            const char *v6 = v2;
             if (*v2 == *a2)
             {
                 int v7 = 0;
@@ -107,14 +107,14 @@ found:
     return v2;
 }
 
-const char * CORE_PATH::ResolveIni(char * source)
+const char *CORE_PATH::ResolveIni(char *source)
 {
     char destination[1024];
     char keyName[1024];
     char returnedString[1024];
     memset(destination, 0, sizeof(destination));
-    const char * p = source;
-    const char * found = CORE_FindDelimiter(source, aHash1);
+    const char *p = source;
+    const char *found = CORE_FindDelimiter(source, aHash1);
     if (!found)
         return 0;
 
@@ -125,7 +125,7 @@ const char * CORE_PATH::ResolveIni(char * source)
         if (found && aHash2[0])
         {
             int len = (int)strlen(found) + 1;
-            char * key = keyName;
+            char *key = keyName;
             int remain = len - 2;
             if (len != 1)
             {
@@ -158,9 +158,9 @@ const char * CORE_PATH::ResolveIni(char * source)
     return (const char *)len;
 }
 
-const char * CORE_PATH::ResolveText(char * buffer, const char * key)
+const char *CORE_PATH::ResolveText(char *buffer, const char *key)
 {
-    const char * result;
+    const char *result;
     if (buffer)
     {
         result = key;
@@ -205,7 +205,7 @@ CORE_IDF::~CORE_IDF()
     m_cacheNext = 0;
 }
 
-int CORE_IDF::Open(const char * fileName)
+int CORE_IDF::Open(const char *fileName)
 {
     HANDLE h = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
     m_file = h;
@@ -319,7 +319,7 @@ int CORE_IDF::LoadRecord(int index)
     return 1;
 }
 
-int CORE_IDF::FindRecord(const char * fieldName, const char * fieldValue)
+int CORE_IDF::FindRecord(const char *fieldName, const char *fieldValue)
 {
     m_queryRecord = 0;
     if (!m_recordCount)
@@ -349,7 +349,7 @@ int CORE_IDF::FindRecord(const char * fieldName, const char * fieldValue)
     }
 }
 
-int CORE_IDF::FindKey(const char * key)
+int CORE_IDF::FindKey(const char *key)
 {
     if (!m_recordKeys)
         return -1;
@@ -365,7 +365,7 @@ int CORE_IDF::FindKey(const char * key)
     if (count <= 0)
         return -1;
     int result = 0;
-    dword * p = m_recordKeys;
+    dword *p = m_recordKeys;
     while ((dword)hash != *p)
     {
         if (++result >= count)
@@ -375,7 +375,7 @@ int CORE_IDF::FindKey(const char * key)
     return result;
 }
 
-const char * CORE_IDF::GetField(int index, const char * fieldName)
+const char *CORE_IDF::GetField(int index, const char *fieldName)
 {
     if (index >= (int)m_recordCount)
         return 0;
@@ -385,7 +385,7 @@ const char * CORE_IDF::GetField(int index, const char * fieldName)
     if (!m_fieldCount)
         return 0;
     unsigned int i = 0;
-    IDF_FIELD * field = m_fields;
+    IDF_FIELD *field = m_fields;
     do
     {
         if (!_strcmpi(fieldName, field->name))
@@ -436,7 +436,7 @@ void CORE_DATE::Set(int year, int month, int day, int hour, int minute)
     m_year = year;
 }
 
-void CORE_DATE::Format(char * buffer)
+void CORE_DATE::Format(char *buffer)
 {
     if (buffer)
     {

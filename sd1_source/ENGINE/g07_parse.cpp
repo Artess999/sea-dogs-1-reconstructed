@@ -5,19 +5,19 @@
 
 struct GeometryFileHeader
 {
-    dword m_version;   // +0x00
-    dword m_countA;    // +0x04
-    dword m_countB;    // +0x08
-    dword m_extra;     // +0x0c
-    dword m_dataBytes; // +0x10
+    dword m_version;    // +0x00
+    dword m_countA;     // +0x04
+    dword m_countB;     // +0x08
+    dword m_extra;      // +0x0c
+    dword m_dataBytes;  // +0x10
 };
 
-static G04_CACHE * GetGlobalG04Cache()
+static G04_CACHE *GetGlobalG04Cache()
 {
     return ViewAs<G04_CACHE>(&g_geometryCache);
 }
 
-static __inline double PointPlaneDistance(const GeometryVertexKey & key, const double planeNormal[3], double planeD,
+static __inline double PointPlaneDistance(const GeometryVertexKey &key, const double planeNormal[3], double planeD,
                                           dword key0, dword key1, dword key2)
 {
     if (key.m_index == key0 || key.m_index == key1 || key.m_index == key2)
@@ -26,7 +26,7 @@ static __inline double PointPlaneDistance(const GeometryVertexKey & key, const d
 }
 
 // 0x403140
-BspNode * BspBuildNode::Build(GeometryTriangle ** triangles, int count)
+BspNode *BspBuildNode::Build(GeometryTriangle **triangles, int count)
 {
     g_bestScore = 0xffffffffu;
     g_bestTriangleIndex = 0;
@@ -39,7 +39,7 @@ BspNode * BspBuildNode::Build(GeometryTriangle ** triangles, int count)
             g_frontCount = 0;
             m_backCount = 0;
 
-            GeometryTriangle * candidate = triangles[g_candidateLoop];
+            GeometryTriangle *candidate = triangles[g_candidateLoop];
             g_currentTriangle = candidate;
             g_planeKey0 = candidate->m_v[0].m_index;
             g_planeKey1 = candidate->m_v[1].m_index;
@@ -52,7 +52,7 @@ BspNode * BspBuildNode::Build(GeometryTriangle ** triangles, int count)
             {
                 if (g_otherLoop != g_candidateLoop)
                 {
-                    GeometryTriangle * other = triangles[g_otherLoop];
+                    GeometryTriangle *other = triangles[g_otherLoop];
                     g_currentTriangle = other;
 
                     g_vertexDistances[0] = PointPlaneDistance(other->m_v[0], g_candidateNormal, g_candidatePlaneD,
@@ -62,15 +62,15 @@ BspNode * BspBuildNode::Build(GeometryTriangle ** triangles, int count)
                     g_vertexDistances[2] = PointPlaneDistance(other->m_v[2], g_candidateNormal, g_candidatePlaneD,
                                                               g_planeKey0, g_planeKey1, g_planeKey2);
 
-                    if (g_vertexDistances[0] * g_vertexDistances[0] >= (0.00001 * 0.00001) ||
-                        g_vertexDistances[1] * g_vertexDistances[1] >= (0.00001 * 0.00001) ||
-                        g_vertexDistances[2] * g_vertexDistances[2] >= (0.00001 * 0.00001))
+                    if (g_vertexDistances[0] * g_vertexDistances[0] >= (0.00001 * 0.00001)
+                        || g_vertexDistances[1] * g_vertexDistances[1] >= (0.00001 * 0.00001)
+                        || g_vertexDistances[2] * g_vertexDistances[2] >= (0.00001 * 0.00001))
                     {
-                        if (g_vertexDistances[0] < -0.00001 || g_vertexDistances[1] < -0.00001 ||
-                            g_vertexDistances[2] < -0.00001)
+                        if (g_vertexDistances[0] < -0.00001 || g_vertexDistances[1] < -0.00001
+                            || g_vertexDistances[2] < -0.00001)
                         {
-                            if (g_vertexDistances[0] > 0.00001 || g_vertexDistances[1] > 0.00001 ||
-                                g_vertexDistances[2] > 0.00001)
+                            if (g_vertexDistances[0] > 0.00001 || g_vertexDistances[1] > 0.00001
+                                || g_vertexDistances[2] > 0.00001)
                                 ++g_curSplitCount;
                             else
                                 ++m_backCount;
@@ -124,7 +124,7 @@ BspNode * BspBuildNode::Build(GeometryTriangle ** triangles, int count)
         }
     }
 
-    BspNode * record = g_bspNodeWrite;
+    BspNode *record = g_bspNodeWrite;
     g_planeTriangle = *triangles[g_bestTriangleIndex];
     record->m_normal[0] = (float)g_planeTriangle.m_normal[0];
     record->m_normal[1] = (float)g_planeTriangle.m_normal[1];
@@ -146,7 +146,7 @@ BspNode * BspBuildNode::Build(GeometryTriangle ** triangles, int count)
     {
         while (1)
         {
-            GeometryTriangle * triangle = triangles[g_otherLoop];
+            GeometryTriangle *triangle = triangles[g_otherLoop];
             g_currentTriangle = triangle;
 
             g_vertexDistances[0] = PointPlaneDistance(triangle->m_v[0], g_planeTriangle.m_normal, g_planeTriangle.m_d,
@@ -159,14 +159,14 @@ BspNode * BspBuildNode::Build(GeometryTriangle ** triangles, int count)
                                                       g_planeTriangle.m_v[0].m_index, g_planeTriangle.m_v[1].m_index,
                                                       g_planeTriangle.m_v[2].m_index);
 
-            if (g_vertexDistances[0] * g_vertexDistances[0] < (0.00001 * 0.00001) &&
-                g_vertexDistances[1] * g_vertexDistances[1] < (0.00001 * 0.00001) &&
-                g_vertexDistances[2] * g_vertexDistances[2] < (0.00001 * 0.00001))
+            if (g_vertexDistances[0] * g_vertexDistances[0] < (0.00001 * 0.00001)
+                && g_vertexDistances[1] * g_vertexDistances[1] < (0.00001 * 0.00001)
+                && g_vertexDistances[2] * g_vertexDistances[2] < (0.00001 * 0.00001))
             {
                 int found = 0;
                 if (g_nodeIdCount > 0)
                 {
-                    dword * p = g_bspIdWrite - 1;
+                    dword *p = g_bspIdWrite - 1;
                     while (found < g_nodeIdCount)
                     {
                         if (*p == triangle->m_id)
@@ -183,14 +183,14 @@ BspNode * BspBuildNode::Build(GeometryTriangle ** triangles, int count)
                 }
                 ::operator delete(triangle);
             }
-            else if (!(g_vertexDistances[0] < -0.00001 || g_vertexDistances[1] < -0.00001 ||
-                       g_vertexDistances[2] < -0.00001))
+            else if (!(g_vertexDistances[0] < -0.00001 || g_vertexDistances[1] < -0.00001
+                       || g_vertexDistances[2] < -0.00001))
             {
                 m_frontTriangles[g_frontCount] = triangle;
                 ++g_frontCount;
             }
-            else if (!(g_vertexDistances[0] > 0.00001 || g_vertexDistances[1] > 0.00001 ||
-                       g_vertexDistances[2] > 0.00001))
+            else if (!(g_vertexDistances[0] > 0.00001 || g_vertexDistances[1] > 0.00001
+                       || g_vertexDistances[2] > 0.00001))
             {
                 m_backTriangles[m_backCount] = triangle;
                 ++m_backCount;
@@ -257,7 +257,7 @@ BspNode * BspBuildNode::Build(GeometryTriangle ** triangles, int count)
                 g_intersection2.m_index = (dword)g_nextVertexKey;
                 ++g_nextVertexKey;
 
-                GeometryTriangle * triangleA = new GeometryTriangle();
+                GeometryTriangle *triangleA = new GeometryTriangle();
                 g_lastAllocatedTriangle = triangleA;
                 triangleA->m_id = triangle->m_id;
                 triangleA->m_normal[0] = triangle->m_normal[0];
@@ -278,7 +278,7 @@ BspNode * BspBuildNode::Build(GeometryTriangle ** triangles, int count)
                     ++g_frontCount;
                 }
 
-                GeometryTriangle * triangleB = new GeometryTriangle();
+                GeometryTriangle *triangleB = new GeometryTriangle();
                 g_lastAllocatedTriangle = triangleB;
                 triangleB->m_id = triangle->m_id;
                 triangleB->m_normal[0] = triangle->m_normal[0];
@@ -299,7 +299,7 @@ BspNode * BspBuildNode::Build(GeometryTriangle ** triangles, int count)
                     ++g_frontCount;
                 }
 
-                GeometryTriangle * triangleC = new GeometryTriangle();
+                GeometryTriangle *triangleC = new GeometryTriangle();
                 g_lastAllocatedTriangle = triangleC;
                 triangleC->m_id = triangle->m_id;
                 triangleC->m_normal[0] = triangle->m_normal[0];
@@ -333,7 +333,7 @@ BspNode * BspBuildNode::Build(GeometryTriangle ** triangles, int count)
     g_bspNodeWrite = (BspNode *)g_bspIdWrite;
     ::operator delete(triangles);
 
-    BspNode * result = m_record;
+    BspNode *result = m_record;
     if (g_frontCount > 0)
     {
         m_frontChild = new BspBuildNode();
@@ -359,7 +359,7 @@ BspNode * BspBuildNode::Build(GeometryTriangle ** triangles, int count)
 }
 
 // 0x403db0
-BspNode * EngineGeometry::LoadGeometry(int model, HANDLE hFile)
+BspNode *EngineGeometry::LoadGeometry(int model, HANDLE hFile)
 {
     GeometryFileHeader header;
     DWORD bytesRead;
@@ -367,16 +367,16 @@ BspNode * EngineGeometry::LoadGeometry(int model, HANDLE hFile)
     ReadFile(hFile, &header, 0x14, &bytesRead, 0);
     if (header.m_version == 1)
     {
-        dword * source = (dword *)::operator new(4 * ((int)header.m_dataBytes / 4));
-        BspNode * outBase = (BspNode *)::operator new(
+        dword *source = (dword *)::operator new(4 * ((int)header.m_dataBytes / 4));
+        BspNode *outBase = (BspNode *)::operator new(
             4 * ((((unsigned int)(24 * (header.m_countA + header.m_countB))) >> 2) + (int)header.m_dataBytes / 4));
         ReadFile(hFile, source, header.m_dataBytes, &bytesRead, 0);
 
-        dword * recordWords = (dword *)outBase;
-        dword * src = source;
+        dword *recordWords = (dword *)outBase;
+        dword *src = source;
         for (int i = 0; i < (int)(header.m_countB + header.m_countA); ++i)
         {
-            BspNode * node = (BspNode *)recordWords;
+            BspNode *node = (BspNode *)recordWords;
             if (*src)
                 node->m_front = (BspNode *)((byte *)outBase + *src);
             else
@@ -388,7 +388,7 @@ BspNode * EngineGeometry::LoadGeometry(int model, HANDLE hFile)
                 node->m_back = 0;
             ++src;
 
-            dword * idWrite = &node->m_ids[0];
+            dword *idWrite = &node->m_ids[0];
             while ((int)*src >= 0)
             {
                 *idWrite = *src;
@@ -399,21 +399,21 @@ BspNode * EngineGeometry::LoadGeometry(int model, HANDLE hFile)
             ++idWrite;
             ++src;
 
-            GeometryVertex * vertices;
-            GeometryTriangleIndices * indices;
+            GeometryVertex *vertices;
+            GeometryTriangleIndices *indices;
             dword firstId = node->m_ids[0];
             G07FetchGroup(reinterpret_cast<G04_CACHE *>(this), &vertices, &indices, model,
                           (firstId & 0x7fff0000u) >> 16);
-            GeometryTriangleIndices & triIndices = indices[firstId & 0xffffu];
-            GeometryVertex * v0 = &vertices[triIndices.m_index[0]];
-            GeometryVertex * v1 = &vertices[triIndices.m_index[1]];
-            GeometryVertex * v2 = &vertices[triIndices.m_index[2]];
+            GeometryTriangleIndices &triIndices = indices[firstId & 0xffffu];
+            GeometryVertex *v0 = &vertices[triIndices.m_index[0]];
+            GeometryVertex *v1 = &vertices[triIndices.m_index[1]];
+            GeometryVertex *v2 = &vertices[triIndices.m_index[2]];
 
-            double p0[3] = { v0->m_x, v0->m_y, v0->m_z };
-            double p1[3] = { v1->m_x, v1->m_y, v1->m_z };
-            double p2[3] = { v2->m_x, v2->m_y, v2->m_z };
-            double e1[3] = { p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2] };
-            double e2[3] = { p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2] };
+            double p0[3] = {v0->m_x, v0->m_y, v0->m_z};
+            double p1[3] = {v1->m_x, v1->m_y, v1->m_z};
+            double p2[3] = {v2->m_x, v2->m_y, v2->m_z};
+            double e1[3] = {p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]};
+            double e2[3] = {p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]};
             double nx = e1[1] * e2[2] - e1[2] * e2[1];
             double ny = e1[2] * e2[0] - e1[0] * e2[2];
             double nz = e1[0] * e2[1] - e1[1] * e2[0];
@@ -434,54 +434,54 @@ BspNode * EngineGeometry::LoadGeometry(int model, HANDLE hFile)
         return outBase;
     }
 
-    BspNode * outBase = (BspNode *)::operator new(
+    BspNode *outBase = (BspNode *)::operator new(
         4 * (header.m_extra + (((unsigned int)(24 * (header.m_countA + header.m_countB))) >> 2)));
     g_geometryBitBuffer = (byte *)::operator new(header.m_dataBytes);
     g_geometryBitPosition = 0;
     ReadFile(hFile, g_geometryBitBuffer, header.m_dataBytes, &bytesRead, 0);
 
     int totalTriangles = 0;
-    G04_CACHE * globalGeometry = GetGlobalG04Cache();
+    G04_CACHE *globalGeometry = GetGlobalG04Cache();
     int groupCount = globalGeometry->GetFrameCount(model);
     for (int j = 0; j < groupCount; ++j)
     {
-        GeometryVertex * vertices;
-        GeometryTriangleIndices * indices;
-        GeometryGroup * group = G07FetchGroup(globalGeometry, &vertices, &indices, model, j);
+        GeometryVertex *vertices;
+        GeometryTriangleIndices *indices;
+        GeometryGroup *group = G07FetchGroup(globalGeometry, &vertices, &indices, model, j);
         totalTriangles += group->m_triangleCount;
     }
 
-    GeometryTriangle ** triangleList = (GeometryTriangle **)::operator new(4 * totalTriangles);
+    GeometryTriangle **triangleList = (GeometryTriangle **)::operator new(4 * totalTriangles);
     int triangleCount = 0;
     for (int j2 = 0; j2 < groupCount; ++j2)
     {
-        GeometryVertex * vertices;
-        GeometryTriangleIndices * indices;
-        GeometryGroup * group = G07FetchGroup(globalGeometry, &vertices, &indices, model, j2);
+        GeometryVertex *vertices;
+        GeometryTriangleIndices *indices;
+        GeometryGroup *group = G07FetchGroup(globalGeometry, &vertices, &indices, model, j2);
         for (int k = 0; k < (int)group->m_triangleCount; ++k)
         {
-            GeometryTriangle * triangle = new GeometryTriangle();
-            const GeometryTriangleIndices & triIndices = indices[k];
+            GeometryTriangle *triangle = new GeometryTriangle();
+            const GeometryTriangleIndices &triIndices = indices[k];
             for (int n = 0; n < 3; ++n)
             {
-                GeometryVertex * v = &vertices[triIndices.m_index[n]];
+                GeometryVertex *v = &vertices[triIndices.m_index[n]];
                 triangle->m_v[n].m_x = (double)v->m_x;
                 triangle->m_v[n].m_y = (double)v->m_y;
                 triangle->m_v[n].m_z = (double)v->m_z;
                 int ii = 0;
-                while (ii < (int)group->m_vertexCount &&
-                       (vertices[ii].m_x != v->m_x || vertices[ii].m_y != v->m_y || vertices[ii].m_z != v->m_z))
+                while (ii < (int)group->m_vertexCount
+                       && (vertices[ii].m_x != v->m_x || vertices[ii].m_y != v->m_y || vertices[ii].m_z != v->m_z))
                 {
                     ++ii;
                 }
                 triangle->m_v[n].m_index = (dword)ii | ((dword)j2 << 16);
             }
 
-            double p0[3] = { triangle->m_v[0].m_x, triangle->m_v[0].m_y, triangle->m_v[0].m_z };
-            double p1[3] = { triangle->m_v[1].m_x, triangle->m_v[1].m_y, triangle->m_v[1].m_z };
-            double p2[3] = { triangle->m_v[2].m_x, triangle->m_v[2].m_y, triangle->m_v[2].m_z };
-            double e1[3] = { p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2] };
-            double e2[3] = { p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2] };
+            double p0[3] = {triangle->m_v[0].m_x, triangle->m_v[0].m_y, triangle->m_v[0].m_z};
+            double p1[3] = {triangle->m_v[1].m_x, triangle->m_v[1].m_y, triangle->m_v[1].m_z};
+            double p2[3] = {triangle->m_v[2].m_x, triangle->m_v[2].m_y, triangle->m_v[2].m_z};
+            double e1[3] = {p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]};
+            double e2[3] = {p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]};
             double nx = e1[1] * e2[2] - e1[2] * e2[1];
             double ny = e1[2] * e2[0] - e1[0] * e2[2];
             double nz = e1[0] * e2[1] - e1[1] * e2[0];
@@ -499,7 +499,7 @@ BspNode * EngineGeometry::LoadGeometry(int model, HANDLE hFile)
 
     g_nextVertexKey = triangleList[triangleCount - 1]->m_v[2].m_index + 1;
     g_bspNodeWrite = outBase;
-    BspBuildNode * tree = new BspBuildNode();
+    BspBuildNode *tree = new BspBuildNode();
     tree->Build(triangleList, totalTriangles);
     ::operator delete(g_geometryBitBuffer);
     if (tree)

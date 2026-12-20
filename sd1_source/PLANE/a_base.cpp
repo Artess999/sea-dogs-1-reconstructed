@@ -11,7 +11,7 @@ PLANE_BASE::PLANE_BASE()
     m_10 = -1;
 }
 
-dword PLANE_BASE::Init(void * api)
+dword PLANE_BASE::Init(void *api)
 {
     (void)api;
     m_flags = 0x10;
@@ -31,7 +31,7 @@ dword PLANE_BASE::f4(dword a, dword b)
     return 1;
 }
 
-dword PLANE_BASE::ProcessMessage(MESSAGE * message)
+dword PLANE_BASE::ProcessMessage(MESSAGE *message)
 {
     (void)message;
     return 0;

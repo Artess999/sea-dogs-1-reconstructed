@@ -13,7 +13,7 @@ ENGINE_BASE::~ENGINE_BASE()
 {
 }
 
-dword ENGINE_BASE::InitBase(void * api)
+dword ENGINE_BASE::InitBase(void *api)
 {
     return 1;
 }
@@ -27,23 +27,23 @@ ENGINE_API_OBJECT::ENGINE_API_OBJECT()
     m_texture = -1;
 }
 
-dword ENGINE_API_OBJECT::InitBase(void * api)
+dword ENGINE_API_OBJECT::InitBase(void *api)
 {
     m_0C = 16;
     return 1;
 }
 
-dword ENGINE_API_OBJECT::Notify0b(void * a)
+dword ENGINE_API_OBJECT::Notify0b(void *a)
 {
     return 0;
 }
 
-dword ENGINE_API_OBJECT::Notify1(void * a, dword b)
+dword ENGINE_API_OBJECT::Notify1(void *a, dword b)
 {
     return 1;
 }
 
-dword ENGINE_API_OBJECT::Notify3(void * a)
+dword ENGINE_API_OBJECT::Notify3(void *a)
 {
     return 0;
 }
@@ -129,7 +129,7 @@ ENGINE_CACHE::~ENGINE_CACHE()
 // Reference: constructor 0x410B40, empty destructor 0x410B70 (ICF nullsub_1).
 // ---------------------------------------------------------------------------
 
-ENGINE_INI_NAME::ENGINE_INI_NAME(const char * fileName)
+ENGINE_INI_NAME::ENGINE_INI_NAME(const char *fileName)
 {
     strcpy(m_fileName, fileName);
 }

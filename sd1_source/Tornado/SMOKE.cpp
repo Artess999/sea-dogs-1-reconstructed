@@ -33,7 +33,7 @@ TORNADO_SMOKE::TORNADO_SMOKE(int texture)
         m_radial[i].y = (1.0f - (float)pow(t, 0.5)) * 76.5f;
     }
 
-    TORNADO_SMOKE_CELL * p = m_cells;
+    TORNADO_SMOKE_CELL *p = m_cells;
     int k = 0;
     int row = 1;
     while (row < 0x188)

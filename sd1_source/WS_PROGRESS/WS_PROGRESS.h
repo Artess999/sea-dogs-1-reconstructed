@@ -11,8 +11,8 @@
 // Typed cursor over the message payload starting at message->reserved.
 union WS_PROGRESS_MESSAGE_CURSOR
 {
-    dword * words;
-    char * text;
+    dword *words;
+    char *text;
 };
 
 // One face of a six-face box, same field order as the other WS modules.
@@ -22,7 +22,7 @@ union WS_PROGRESS_MESSAGE_CURSOR
 // one fill colour. Object is 0x1F4 bytes.
 class WS_PROGRESS : public Entity
 {
-  public:
+public:
     // Slot 0 is one in-class deleting destructor: derived vptr, the vapi 0xB4
     // unregister of the child, base vptr, then the optional free.
     virtual ~WS_PROGRESS()
@@ -31,13 +31,13 @@ class WS_PROGRESS : public Entity
             (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, m_child, 0);
     }
 
-    virtual dword Init(void * api);
+    virtual dword Init(void *api);
     virtual dword Realize(dword delta);
     virtual dword f4(dword a, dword b);
     virtual dword f5(dword a, dword b, dword c);
-    virtual dword ProcessMessage(MESSAGE * message);
+    virtual dword ProcessMessage(MESSAGE *message);
 
-    void BuildBox(RECT_F r, WS_BOX * out);
+    void BuildBox(RECT_F r, WS_BOX *out);
     void Draw();
     void SetText();
 
@@ -45,8 +45,8 @@ class WS_PROGRESS : public Entity
     dword m_unused08;    // +0x008
     dword m_visible;     // +0x00C
     char m_pad[0x74];    // +0x010 .. +0x083
-    VAPI * m_api;        // +0x084
-    SERVICE * m_service; // +0x088
+    VAPI *m_api;         // +0x084
+    SERVICE *m_service;  // +0x088
     dword m_8C;          // +0x08C
     char m_text[0x100];  // +0x090 .. +0x18F
     dword m_child;       // +0x190

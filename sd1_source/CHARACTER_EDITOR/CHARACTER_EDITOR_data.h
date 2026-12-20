@@ -1,10 +1,10 @@
 #ifndef _CHARACTER_EDITOR_DATA_H_
 #define _CHARACTER_EDITOR_DATA_H_
 
-extern char * g_menuStrings[3];
-extern char * g_fieldLabels[21];
+extern char *g_menuStrings[3];
+extern char *g_fieldLabels[21];
 extern byte g_fieldFlags[21];
-extern char * g_ranks[7];
+extern char *g_ranks[7];
 extern char g_strDelete[9];
 extern char g_strSaveCurent[14];
 extern char g_strExit[7];
@@ -168,7 +168,7 @@ extern char g_fmtS_ranksTitle[2];
 extern char g_fmtLL_ranks[3];
 extern char g_fmtStrRank[3];
 extern char g_fmtS_rankItem[2];
-extern char * g_months[12];
+extern char *g_months[12];
 extern char g_january[8];
 extern char g_february[9];
 extern char g_march[6];

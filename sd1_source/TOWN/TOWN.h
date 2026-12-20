@@ -40,14 +40,14 @@ struct TOWN_SHIP_MODEL_REF
 
 class TWN_DATA
 {
-  public:
+public:
     TWN_DATA();
     ~TWN_DATA();
 
-    const char * GetField(int index, const char * name)
+    const char *GetField(int index, const char *name)
     {
         strcpy(m_default, a0);
-        const char * value = m_idf.GetField(index, name);
+        const char *value = m_idf.GetField(index, name);
         if (!value)
             return m_default;
         return value;
@@ -60,38 +60,38 @@ class TWN_DATA
     int LoadItems();
     int LoadSkills();
     int LoadIslands();
-    int FindShip(const char * filename);
-    int FindNation(const char * name);
+    int FindShip(const char *filename);
+    int FindNation(const char *name);
     void CheckAll();
 
-    TWN_IDF m_idf;                      // +0x000 .. +0x222BF
-    GAME_SHIP_RECORD m_ships[64];       // +0x222C0 .. +0x25ABF
-    int m_shipCount;                    // +0x25AC0
-    int m_maxShipClass;                 // +0x25AC4
-    byte pad_25AC8[0x5C];               // +0x25AC8 .. +0x25B23
-    int unk_25B24;                      // +0x25B24
-    GAME_CANNON_RECORD m_cannons[32];   // +0x25B28 .. +0x270A7
-    int m_cannonCount;                  // +0x270A8
-    GAME_NATION_RECORD m_nations[5];    // +0x270AC .. +0x275E7
-    int m_nationCount;                  // +0x275E8
-    GAME_ISLAND_RECORD m_islands[48];   // +0x275EC .. +0x2AB2B
-    int m_islandCount;                  // +0x2AB2C
-    int unk_2AB30;                      // +0x2AB30
-    int unk_2AB34;                      // +0x2AB34
-    GAME_OFFICER_RECORD m_officers[16]; // +0x2AB38 .. +0x2BCB7
-    int m_officerCount;                 // +0x2BCB8
-    GAME_ITEM_RECORD m_items[128];      // +0x2BCBC .. +0x31EBB
-    int m_itemCount;                    // +0x31EBC
-    GAME_SKILL_RECORD m_skills[32];     // +0x31EC0 .. +0x3383F
-    int m_skillCount;                   // +0x33840
-    char m_default[0x40];               // +0x33844 .. +0x33883
+    TWN_IDF m_idf;                       // +0x000 .. +0x222BF
+    GAME_SHIP_RECORD m_ships[64];        // +0x222C0 .. +0x25ABF
+    int m_shipCount;                     // +0x25AC0
+    int m_maxShipClass;                  // +0x25AC4
+    byte pad_25AC8[0x5C];                // +0x25AC8 .. +0x25B23
+    int unk_25B24;                       // +0x25B24
+    GAME_CANNON_RECORD m_cannons[32];    // +0x25B28 .. +0x270A7
+    int m_cannonCount;                   // +0x270A8
+    GAME_NATION_RECORD m_nations[5];     // +0x270AC .. +0x275E7
+    int m_nationCount;                   // +0x275E8
+    GAME_ISLAND_RECORD m_islands[48];    // +0x275EC .. +0x2AB2B
+    int m_islandCount;                   // +0x2AB2C
+    int unk_2AB30;                       // +0x2AB30
+    int unk_2AB34;                       // +0x2AB34
+    GAME_OFFICER_RECORD m_officers[16];  // +0x2AB38 .. +0x2BCB7
+    int m_officerCount;                  // +0x2BCB8
+    GAME_ITEM_RECORD m_items[128];       // +0x2BCBC .. +0x31EBB
+    int m_itemCount;                     // +0x31EBC
+    GAME_SKILL_RECORD m_skills[32];      // +0x31EC0 .. +0x3383F
+    int m_skillCount;                    // +0x33840
+    char m_default[0x40];                // +0x33844 .. +0x33883
 };
 
 // ---------------------------------------------------------------------------
 // UI base and message-box window.
 // ---------------------------------------------------------------------------
 
-typedef void(__fastcall * TOWN_WINDOW_CALLBACK)(dword arg, dword button);
+typedef void(__fastcall *TOWN_WINDOW_CALLBACK)(dword arg, dword button);
 
 class TWN_2D;
 class TWN_FONT;
@@ -102,7 +102,7 @@ class TWN_EDITBOX;
 
 class TWN_WINDOW_BASE
 {
-  public:
+public:
     TWN_WINDOW_BASE()
     {
         m_014 = 1;
@@ -124,8 +124,9 @@ class TWN_WINDOW_BASE
     virtual int Update() = 0;
     virtual int MouseMove(int a2) = 0;
     virtual int Input(int a2, int a3, int a4) = 0;
-    virtual BOOL OnNotify(void * p) = 0;
+    virtual BOOL OnNotify(void *p) = 0;
     virtual void NoopArg(int a2);
+
     virtual void Noop()
     {
     }
@@ -135,11 +136,13 @@ class TWN_WINDOW_BASE
         dword m_004;
         dword m_flags;
     };
+
     union
     {
         dword m_008;
         dword m_surfaceB;
     };
+
     dword m_00C;
     dword m_010;
     dword m_014;
@@ -154,9 +157,11 @@ class TWN_WINDOW_BASE
     dword m_038;
     dword m_03C;
     dword m_040;
+
     union
     {
         RECT m_screenRect;
+
         struct
         {
             LONG m_044;
@@ -165,6 +170,7 @@ class TWN_WINDOW_BASE
             LONG m_050;
         };
     };
+
     dword m_054;
     dword m_058;
     dword m_05C;
@@ -180,12 +186,12 @@ struct TWN_DIALOG_SLOT
     int m_type;
     int m_surfaces[4];
     byte pad_1A4[0x28];
-    TWN_BUTTON * m_widget;
+    TWN_BUTTON *m_widget;
 };
 
 class TWN_WINDOW : public TWN_WINDOW_BASE
 {
-  public:
+public:
     TWN_WINDOW();
     ~TWN_WINDOW();
 
@@ -195,22 +201,24 @@ class TWN_WINDOW : public TWN_WINDOW_BASE
     virtual int Update();
     virtual int MouseMove(int a2);
     virtual int Input(int a2, int a3, int a4);
-    virtual BOOL OnNotify(void * p);
+    virtual BOOL OnNotify(void *p);
 
-    int OpenDialog(int a2, char * source, int a4, int a5, int a6);
+    int OpenDialog(int a2, char *source, int a4, int a5, int a6);
 
     TWN_DIALOG_SLOT m_slots[5];
     int m_buttonOrder[5];
     int m_currentButton;
     int m_buttonCount;
-    TWN_2D * m_2d;
-    TWN_TEXTPANEL * m_editControl;
+    TWN_2D *m_2d;
+    TWN_TEXTPANEL *m_editControl;
     dword m_994;
+
     union
     {
         RECT m_frameRect;
         int m_frame[4];
     };
+
     dword m_callbackData;
     dword m_dialogFlags;
     TOWN_WINDOW_CALLBACK m_callback;
@@ -220,60 +228,64 @@ class TWN_WINDOW : public TWN_WINDOW_BASE
 // Widgets.
 // ---------------------------------------------------------------------------
 
-typedef void *(__fastcall * TOWN_NOTIFY)(void * widget, dword user);
+typedef void *(__fastcall *TOWN_NOTIFY)(void *widget, dword user);
 
 class TWN_CONTROL
 {
-  public:
+public:
     TWN_CONTROL();
     ~TWN_CONTROL();
 
-    virtual void SetText(const char * text);
+    virtual void SetText(const char *text);
+
     virtual void GetCallback()
     {
     }
-    virtual int Process(POINT * pt, int a3, int a4, int a5);
-    virtual BOOL PointInRect(RECT * a, RECT * b);
+
+    virtual int Process(POINT *pt, int a3, int a4, int a5);
+    virtual BOOL PointInRect(RECT *a, RECT *b);
     virtual void SetActive(int v);
+
     virtual void OnEvent()
     {
     }
+
     virtual int SetSize(int v);
     virtual BOOL OffsetPosition(int dx, int dy);
 
-    void * m_owner;        // +0x004
-    int m_type;            // +0x008
-    RECT m_rect;           // +0x00C
-    int m_1C;              // +0x01C
-    int m_20;              // +0x020
-    int m_24;              // +0x024
-    int m_28;              // +0x028
-    dword m_color;         // +0x02C
-    byte pad_030[0x14];    // +0x030 .. +0x043
-    dword m_44;            // +0x044
-    dword m_48;            // +0x048
-    int m_enabled;         // +0x04C
-    int m_50;              // +0x050
-    byte pad_054[0x10];    // +0x054 .. +0x063
-    dword m_64;            // +0x064
-    dword m_68;            // +0x068
-    dword m_6C;            // +0x06C
-    int m_70;              // +0x070
-    TWN_FONT * m_font;     // +0x074
-    int m_fontSize;        // +0x078
-    char m_fontName[0x80]; // +0x07C .. +0x0FB
-    char m_title[0x80];    // +0x0FC .. +0x17B
+    void *m_owner;          // +0x004
+    int m_type;             // +0x008
+    RECT m_rect;            // +0x00C
+    int m_1C;               // +0x01C
+    int m_20;               // +0x020
+    int m_24;               // +0x024
+    int m_28;               // +0x028
+    dword m_color;          // +0x02C
+    byte pad_030[0x14];     // +0x030 .. +0x043
+    dword m_44;             // +0x044
+    dword m_48;             // +0x048
+    int m_enabled;          // +0x04C
+    int m_50;               // +0x050
+    byte pad_054[0x10];     // +0x054 .. +0x063
+    dword m_64;             // +0x064
+    dword m_68;             // +0x068
+    dword m_6C;             // +0x06C
+    int m_70;               // +0x070
+    TWN_FONT *m_font;       // +0x074
+    int m_fontSize;         // +0x078
+    char m_fontName[0x80];  // +0x07C .. +0x0FB
+    char m_title[0x80];     // +0x0FC .. +0x17B
 };
 
 class TWN_BUTTON : public TWN_CONTROL
 {
-  public:
-    TWN_BUTTON(void * owner);
-    int Setup(int a2, RECT * rect, int a4, int a5, int a6, int a7);
+public:
+    TWN_BUTTON(void *owner);
+    int Setup(int a2, RECT *rect, int a4, int a5, int a6, int a7);
 
     virtual void GetCallback();
-    virtual int Process(POINT * pt, int a3, int a4, int a5);
-    virtual BOOL PointInRect(RECT * a, RECT * b);
+    virtual int Process(POINT *pt, int a3, int a4, int a5);
+    virtual BOOL PointInRect(RECT *a, RECT *b);
     virtual void SetActive(int v);
 
     void SetState(int state);
@@ -290,21 +302,21 @@ class TWN_BUTTON : public TWN_CONTROL
 
 class TWN_TEXTPANEL : public TWN_CONTROL
 {
-  public:
+public:
     TWN_TEXTPANEL();
-    int Setup(int a2, RECT * rect, const char * fontName, int fontSize, int a6, int a7, int a8);
+    int Setup(int a2, RECT *rect, const char *fontName, int fontSize, int a6, int a7, int a8);
     void SetLineHeight(int lineHeight);
-    int Layout(int mode, const char * text, int maxWidth);
+    int Layout(int mode, const char *text, int maxWidth);
 
     using TWN_CONTROL::SetText;
-    int SetText(char * text);
+    int SetText(char *text);
     int SetText(int value);
     int InputChar(unsigned int ch);
     int HandleKey(int key);
     int SetInputEnabled(int value);
 
     virtual void GetCallback();
-    virtual int Process(POINT * pt, int a3, int a4, int a5);
+    virtual int Process(POINT *pt, int a3, int a4, int a5);
     virtual void SetActive(int v);
     virtual void OnEvent();
 
@@ -337,9 +349,9 @@ class TWN_TEXTPANEL : public TWN_CONTROL
 
 class TWN_EDITBOX : public TWN_CONTROL
 {
-  public:
+public:
     TWN_EDITBOX();
-    int Setup(int a2, RECT * rc, int a4, int a5, int a6);
+    int Setup(int a2, RECT *rc, int a4, int a5, int a6);
     int Reset();
     void UpdateScrollBar();
     void SetPageSize(int a2);
@@ -347,7 +359,7 @@ class TWN_EDITBOX : public TWN_CONTROL
     void SetScrollRange(int a2, int a3, int a4);
 
     virtual void GetCallback();
-    virtual int Process(POINT * pt, int a3, int a4, int a5);
+    virtual int Process(POINT *pt, int a3, int a4, int a5);
     virtual void SetActive(int v);
 
     int unk_17C;
@@ -358,8 +370,8 @@ class TWN_EDITBOX : public TWN_CONTROL
     int m_thumbSize;
     int m_thumbPos;
     int m_pageSize;
-    TWN_BUTTON * m_scrollUp;
-    TWN_BUTTON * m_scrollDown;
+    TWN_BUTTON *m_scrollUp;
+    TWN_BUTTON *m_scrollDown;
     int unk_1A4;
     int m_visible;
     int unk_1AC;
@@ -374,38 +386,39 @@ class TWN_EDITBOX : public TWN_CONTROL
 
 class TWN_2D
 {
-  public:
-    TWN_2D(VAPI * api, void * cookie);
+public:
+    TWN_2D(VAPI *api, void *cookie);
     ~TWN_2D();
 
     void SetViewport(int x, int y);
-    TWN_BUTTON * CreateButton(int a2, RECT * rc, int a4, int a5, int a6, int a7);
-    TWN_TEXTPANEL * CreateTextPanel(int a2, RECT * rc, TWN_FONT * font, const char * fontName, int fontSize,
-                                    int surface, int callback, int user);
-    TWN_EDITBOX * CreateEditBox(int a2, RECT * rc, int a4, int a5, int a6);
-    void AttachEditBoxButtons(TWN_EDITBOX * edit, RECT * rc1, RECT * rc2, int a5, int a6);
+    TWN_BUTTON *CreateButton(int a2, RECT *rc, int a4, int a5, int a6, int a7);
+    TWN_TEXTPANEL *CreateTextPanel(int a2, RECT *rc, TWN_FONT *font, const char *fontName, int fontSize, int surface,
+                                   int callback, int user);
+    TWN_EDITBOX *CreateEditBox(int a2, RECT *rc, int a4, int a5, int a6);
+    void AttachEditBoxButtons(TWN_EDITBOX *edit, RECT *rc1, RECT *rc2, int a5, int a6);
     int Reset();
     int SetModal(int mode);
-    int ProcessEvent(POINT * pt, int event, int a4, int a5);
+    int ProcessEvent(POINT *pt, int event, int a4, int a5);
 
-    VAPI * m_api;                 // +0x000
-    void * m_owner;               // +0x004
+    VAPI *m_api;                  // +0x000
+    void *m_owner;                // +0x004
     int m_closeFlag;              // +0x008
     int m_drawX;                  // +0x00C
     int m_drawY;                  // +0x010
     int m_moveX;                  // +0x014
     int m_moveY;                  // +0x018
-    TWN_CONTROL * m_widgets[512]; // +0x01C .. +0x81B
+    TWN_CONTROL *m_widgets[512];  // +0x01C .. +0x81B
     int m_widgetCount;            // +0x81C
     int m_active;                 // +0x820
     int m_viewportX;              // +0x824
     int m_viewportY;              // +0x828
     int m_mouseDown;              // +0x82C
     int m_modal;                  // +0x830
+
     union
     {
-        void * m_cookie; // +0x834
-        void(__fastcall * m_callback)(TWN_2D * self, int arg);
+        void *m_cookie;  // +0x834
+        void(__fastcall *m_callback)(TWN_2D *self, int arg);
     };
 };
 
@@ -421,12 +434,14 @@ struct TWN_FONT_ENTRY
     union
     {
         TWN_FONT_GLYPH wrap[5];
+
         struct
         {
             byte pad_000[0x38];
             int height;
         };
     };
+
     char faceName[0x100];
     int bold;
     HFONT font;
@@ -437,6 +452,7 @@ struct TWN_FONT_ENTRY
 union TWN_FONT_TAIL
 {
     TWN_FONT_GLYPH wrap[5];
+
     struct
     {
         TWN_FONT_GLYPH wrap_251_254[4];
@@ -450,23 +466,23 @@ class TWN_PATH;
 
 class TWN_FONT
 {
-  public:
-    TWN_FONT(VAPI * api, API2D * api2d);
+public:
+    TWN_FONT(VAPI *api, API2D *api2d);
     ~TWN_FONT();
 
-    int GetFont(char * faceName, int size);
-    int GetFontId(const char * faceName, int size);
-    int * MeasureFont(int fontId, const char * str, int * outWidth, int * outHeight);
-    int * MeasureText(char * faceName, int size, int a4, const char * chars, int * outWidth, int * outHeight);
+    int GetFont(char *faceName, int size);
+    int GetFontId(const char *faceName, int size);
+    int *MeasureFont(int fontId, const char *str, int *outWidth, int *outHeight);
+    int *MeasureText(char *faceName, int size, int a4, const char *chars, int *outWidth, int *outHeight);
     void BlendSurfaces(int a2, int a3);
-    void ClipBlit(int surface, RECT * a3, RECT * a4);
+    void ClipBlit(int surface, RECT *a3, RECT *a4);
 
     union
     {
         struct
         {
-            VAPI * m_api;      // +0x000
-            API2D * m_api2d;   // +0x004
+            VAPI *m_api;       // +0x000
+            API2D *m_api2d;    // +0x004
             dword m_surface;   // +0x008
             HDC m_hdc;         // +0x00C
             dword unk_10;      // +0x010
@@ -478,50 +494,51 @@ class TWN_FONT
             int m_avgG;        // +0x028
             int m_avgB;        // +0x02C
             int m_hasAvg;      // +0x030
-            TWN_PATH * m_path; // +0x034
+            TWN_PATH *m_path;  // +0x034
         };
+
         struct
         {
-            TWN_FONT_ENTRY m_fonts[196]; // +0x00000 .. +0x9FD2F
-            TWN_FONT_TAIL m_tail;        // +0x9FD30 .. +0x9FD6B
+            TWN_FONT_ENTRY m_fonts[196];  // +0x00000 .. +0x9FD2F
+            TWN_FONT_TAIL m_tail;         // +0x9FD30 .. +0x9FD6B
         };
     };
 };
 
 class TWN_PATH
 {
-  public:
-    TWN_PATH(const char * file, const char * dir, const char * lang);
+public:
+    TWN_PATH(const char *file, const char *dir, const char *lang);
     ~TWN_PATH();
-    const char * ResolveTemplate(char * source);
-    void ResolveKey(char * buffer, const char * token);
-    const char * ResolveApp(const char * app, char * source);
-    const char * ReadKey(const char * app, const char * key, char * out);
-    char * GetKey(const char * app, const char * key);
-    const char * GetKeyInto(const char * app, const char * key, char * source);
-    void ResolveText(char * source);
-    void GetRectKey(const char * app, const char * key, int * out, float scaleX, float scaleY);
-    void GetIntList(const char * app, const char * key, int * out, int count);
+    const char *ResolveTemplate(char *source);
+    void ResolveKey(char *buffer, const char *token);
+    const char *ResolveApp(const char *app, char *source);
+    const char *ReadKey(const char *app, const char *key, char *out);
+    char *GetKey(const char *app, const char *key);
+    const char *GetKeyInto(const char *app, const char *key, char *source);
+    void ResolveText(char *source);
+    void GetRectKey(const char *app, const char *key, int *out, float scaleX, float scaleY);
+    void GetIntList(const char *app, const char *key, int *out, int count);
 
-    char m_dir[0x100];       // +0x000 .. +0x0FF
-    char m_value[0x400];     // +0x100 .. +0x4FF
-    char m_interface[0x100]; // +0x500 .. +0x5FF
-    char m_language[0x100];  // +0x600 .. +0x6FF
+    char m_dir[0x100];        // +0x000 .. +0x0FF
+    char m_value[0x400];      // +0x100 .. +0x4FF
+    char m_interface[0x100];  // +0x500 .. +0x5FF
+    char m_language[0x100];   // +0x600 .. +0x6FF
 };
 
 struct TWN_UI_MANAGER
 {
     TWN_UI_MANAGER();
     ~TWN_UI_MANAGER();
-    void UiAdd(void * widget);
-    int UiRemove(void * widget);
+    void UiAdd(void *widget);
+    int UiRemove(void *widget);
     int UiUpdate();
     int UiMouseMove(int a2);
     int UiNotify(int a2);
     void UiBringToFront(int index);
     int UiDispatch(int event, int a3, int a4);
 
-    void * widgets[16]; // +0x00 .. +0x3F
+    void *widgets[16];  // +0x00 .. +0x3F
     dword field_40;     // +0x40
     int count;          // +0x44
     int active;         // +0x48
@@ -533,12 +550,14 @@ struct TWN_UI_FORMAT
     union
     {
         char text[0x100];
+
         struct
         {
             char caption[0x80];
             char caption2[0x80];
         } button;
     } head;
+
     char run[0x80];
     int x;
     int y;
@@ -546,16 +565,16 @@ struct TWN_UI_FORMAT
     int type;
     dword surfaces[4];
     byte unk_1A4[0x28];
-    TWN_BUTTON * widget;
+    TWN_BUTTON *widget;
 };
 
-inline int TwnGetFontId(TWN_FONT * font, char * face, int size)
+inline int TwnGetFontId(TWN_FONT *font, char *face, int size)
 {
     return font->GetFontId(face, size);
 }
 
-inline void TwnMeasureText(TWN_FONT * font, char * face, int size, int a4, const char * chars, int * outWidth,
-                           int * outHeight)
+inline void TwnMeasureText(TWN_FONT *font, char *face, int size, int a4, const char *chars, int *outWidth,
+                           int *outHeight)
 {
     font->MeasureText(face, size, a4, chars, outWidth, outHeight);
 }
@@ -564,53 +583,52 @@ inline void TwnMeasureText(TWN_FONT * font, char * face, int size, int a4, const
 // Helpers.
 // ---------------------------------------------------------------------------
 
-const char * __fastcall TWN_FindToken(const char * text, const char * token);
-void __fastcall TWN_FillRect(int image, int id, int left, int top, int right, int bottom, RECT * out);
-int __fastcall TWN_SyncLayoutRect(const char * app, const char * key, int a3);
-void __fastcall TWN_LoadLayoutRect(const char * app, const char * key, int id, int dx, int dy, int image, RECT * out);
-int __fastcall TWN_LayoutPositions(const char * layout, RECT * rect, int * xOut, int * yOut);
-int __fastcall TWN_ParseFormat(const char * app, const char * key, int surface, void * out);
-int __fastcall TWN_CreateText(const char * app, const char * key, int surface, int a4, int callback, int owner,
-                              TWN_2D * r2d);
-int __fastcall TWN_ParseFormatEx(const char * app, const char * key, int a3, void * out, int a5, int a6, int a7,
-                                 int a8);
-int __fastcall TWN_CreateButton(const char * app, const char * key, int surface, int a4, int a5, int a6, int callback,
-                                int owner, void * slot, TWN_2D * r2d);
-int __fastcall TWN_DrawTextBlock(TWN_TEXTPANEL * panel, TWN_WINDOW * window);
-int __fastcall TWN_CreateTextBox(const char * app, const char * key, void * surface, TWN_2D * r2d, int a5, void * desc,
+const char *__fastcall TWN_FindToken(const char *text, const char *token);
+void __fastcall TWN_FillRect(int image, int id, int left, int top, int right, int bottom, RECT *out);
+int __fastcall TWN_SyncLayoutRect(const char *app, const char *key, int a3);
+void __fastcall TWN_LoadLayoutRect(const char *app, const char *key, int id, int dx, int dy, int image, RECT *out);
+int __fastcall TWN_LayoutPositions(const char *layout, RECT *rect, int *xOut, int *yOut);
+int __fastcall TWN_ParseFormat(const char *app, const char *key, int surface, void *out);
+int __fastcall TWN_CreateText(const char *app, const char *key, int surface, int a4, int callback, int owner,
+                              TWN_2D *r2d);
+int __fastcall TWN_ParseFormatEx(const char *app, const char *key, int a3, void *out, int a5, int a6, int a7, int a8);
+int __fastcall TWN_CreateButton(const char *app, const char *key, int surface, int a4, int a5, int a6, int callback,
+                                int owner, void *slot, TWN_2D *r2d);
+int __fastcall TWN_DrawTextBlock(TWN_TEXTPANEL *panel, TWN_WINDOW *window);
+int __fastcall TWN_CreateTextBox(const char *app, const char *key, void *surface, TWN_2D *r2d, int a5, void *desc,
                                  int callback, int owner);
 
-long __cdecl TWN_DrawText(TWN_FONT * font, char * face, int size, int surface, int x, int y, int flags, int flags2,
-                          COLORREF color, const char * fmt, ...);
+long __cdecl TWN_DrawText(TWN_FONT *font, char *face, int size, int surface, int x, int y, int flags, int flags2,
+                          COLORREF color, const char *fmt, ...);
 
 void __fastcall TWN_NullSub1(void *);
-int __fastcall TWN_RegisterApi2D(API2D * api2d);
+int __fastcall TWN_RegisterApi2D(API2D *api2d);
 void __fastcall TWN_SetCurrentSurface(dword surface);
 void __stdcall TWN_SetScale(float sx, float sy);
-int __fastcall TWN_FileExists(const char * name);
+int __fastcall TWN_FileExists(const char *name);
 int TWN_BlitBackground();
-void __fastcall TWN_ScaleRect(RECT * rc);
-BOOL __fastcall TWN_GetCursor(POINT * pt);
-int __fastcall TWN_LoadImageVariant(const char * name, const char * suffix, const char * prefix);
+void __fastcall TWN_ScaleRect(RECT *rc);
+BOOL __fastcall TWN_GetCursor(POINT *pt);
+int __fastcall TWN_LoadImageVariant(const char *name, const char *suffix, const char *prefix);
 void TWN_ReleaseSurfaces();
-int __fastcall TWN_CreateSurface(RECT * rc);
-int __fastcall TWN_CreateImage(const char * name, const char * prefix);
-int __fastcall TWN_LoadImage(const char * name, const char * prefix);
-void __fastcall TWN_ReadFile(const char * name, void * buf, size_t size);
-const char * __fastcall TWN_SplitToken(const char * s, char * out, const char * delim);
-void __fastcall TWN_ClipScreenRects(RECT * src, RECT * dst);
-void __fastcall TWN_ClipRects(RECT * src, RECT * dst, RECT * bounds);
+int __fastcall TWN_CreateSurface(RECT *rc);
+int __fastcall TWN_CreateImage(const char *name, const char *prefix);
+int __fastcall TWN_LoadImage(const char *name, const char *prefix);
+void __fastcall TWN_ReadFile(const char *name, void *buf, size_t size);
+const char *__fastcall TWN_SplitToken(const char *s, char *out, const char *delim);
+void __fastcall TWN_ClipScreenRects(RECT *src, RECT *dst);
+void __fastcall TWN_ClipRects(RECT *src, RECT *dst, RECT *bounds);
 void __fastcall TWN_Blit(int surface, int x, int y, int flag);
 void __fastcall TWN_BlitImage(int surface, int image, int x, int y, int flag);
-void __fastcall TWN_BlitRect(int surface, int image, RECT * rect, int flag);
-void __fastcall TWN_BlitRectOffset(int surface, int image, RECT * rect, int dx, int dy, int flag);
-void __fastcall TWN_BlitScaled(int surface, int image, RECT * rect, int a4, int a5, int flag);
-void __fastcall TWN_BlitRects(int surface, int image, RECT * dst, RECT * src, int flag);
-void __fastcall TWN_BlitImageRect(int surface, int image, RECT * rect, int dx, int dy, int flag);
+void __fastcall TWN_BlitRect(int surface, int image, RECT *rect, int flag);
+void __fastcall TWN_BlitRectOffset(int surface, int image, RECT *rect, int dx, int dy, int flag);
+void __fastcall TWN_BlitScaled(int surface, int image, RECT *rect, int a4, int a5, int flag);
+void __fastcall TWN_BlitRects(int surface, int image, RECT *dst, RECT *src, int flag);
+void __fastcall TWN_BlitImageRect(int surface, int image, RECT *rect, int dx, int dy, int flag);
 
-void __fastcall TWN_WindowButtonNotify(TWN_BUTTON * button, TWN_WINDOW * win);
-void __fastcall TWN_WindowEditNotify(TWN_TEXTPANEL * edit, TWN_WINDOW * win);
-int TWN_FindShipIndex(const void * shipObject);
+void __fastcall TWN_WindowButtonNotify(TWN_BUTTON *button, TWN_WINDOW *win);
+void __fastcall TWN_WindowEditNotify(TWN_TEXTPANEL *edit, TWN_WINDOW *win);
+int TWN_FindShipIndex(const void *shipObject);
 int __fastcall TWN_SwitchScreen(int index);
 void __fastcall TWN_NullSub1(void *);
 
@@ -618,14 +636,14 @@ void __fastcall TWN_NullSub1(void *);
 // Globals.
 // ---------------------------------------------------------------------------
 
-extern TWN_PATH * lpFileName;
-extern TWN_FONT * ArgList;
-extern VAPI * dword_1001F508;
-extern VAPI_DISPATCH_OBJECT * dword_1001F50C;
-extern API2D * dword_1001F510;
-extern SOUND_API * dword_1001F514;
-extern API2D * dword_10041CF4;
-extern TWN_DATA * dword_1001DC78;
+extern TWN_PATH *lpFileName;
+extern TWN_FONT *ArgList;
+extern VAPI *dword_1001F508;
+extern VAPI_DISPATCH_OBJECT *dword_1001F50C;
+extern API2D *dword_1001F510;
+extern SOUND_API *dword_1001F514;
+extern API2D *dword_10041CF4;
+extern TWN_DATA *dword_1001DC78;
 
 extern dword dword_1001C160;
 extern dword dword_1001C164;
@@ -646,19 +664,19 @@ extern dword dword_1001F348;
 extern dword dword_1001F34C;
 extern dword dword_1001F350;
 extern dword dword_1001F35C;
-extern TWN_WINDOW_BASE * dword_1001F360[32];
+extern TWN_WINDOW_BASE *dword_1001F360[32];
 extern dword dword_1001F518;
 extern dword dword_1001F51C;
 extern dword dword_1001F524;
 extern dword dword_1001F528;
-extern void * dword_1001F52C;
-extern void * dword_1001F534;
-extern void * dword_1001F538;
-extern void * dword_1001F53C;
-extern void * dword_1001F540;
+extern void *dword_1001F52C;
+extern void *dword_1001F534;
+extern void *dword_1001F538;
+extern void *dword_1001F53C;
+extern void *dword_1001F540;
 extern dword dword_1001F544;
-extern void * dword_1001F548;
-extern void * dword_1001F54C;
+extern void *dword_1001F548;
+extern void *dword_1001F54C;
 extern dword dword_1001F550;
 extern dword dword_1001F554;
 extern dword dword_1001F558;
@@ -761,7 +779,7 @@ extern char byte_1001DBD8[4];
 extern char byte_1001DBDC[4];
 extern char byte_1001DBE0[4];
 extern char unk_1001DBE4[4];
-extern void * dword_1001DBE8[8];
+extern void *dword_1001DBE8[8];
 
 extern char ReturnedString[4096];
 

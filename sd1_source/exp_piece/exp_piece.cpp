@@ -8,7 +8,7 @@
 // Init, ProcessMessage and Realize; the base class and export live in
 // exp_piece_base.cpp.
 
-dword EXP_PIECE::Init(void * api)
+dword EXP_PIECE::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -20,7 +20,7 @@ dword EXP_PIECE::Init(void * api)
     if (!m_service)
         return 0;
 
-    char names[5][256] = { "particle0.clf", "particle1.clf", "particle2.clf", "particle3.clf", "particle4.clf" };
+    char names[5][256] = {"particle0.clf", "particle1.clf", "particle2.clf", "particle3.clf", "particle4.clf"};
 
     m_flags = 0x12;
     m_vx = 0.0f;
@@ -42,7 +42,7 @@ dword EXP_PIECE::Init(void * api)
     return 1;
 }
 
-dword EXP_PIECE::ProcessMessage(MESSAGE * message)
+dword EXP_PIECE::ProcessMessage(MESSAGE *message)
 {
     if (!message)
         return 0;
@@ -77,7 +77,7 @@ dword EXP_PIECE::ProcessMessage(MESSAGE * message)
 
             if (m_fire != -1)
             {
-                EXP_NODE * node = (EXP_NODE *)m_api->v40(m_fire);
+                EXP_NODE *node = (EXP_NODE *)m_api->v40(m_fire);
 
                 if (node)
                 {
@@ -106,6 +106,7 @@ struct EXP_VEC
             float y;
             float z;
         };
+
         float f[3];
         dword bits[3];
     };
@@ -113,6 +114,7 @@ struct EXP_VEC
     EXP_VEC()
     {
     }
+
     EXP_VEC(float _x, float _y, float _z)
     {
         x = _x;
@@ -121,17 +123,17 @@ struct EXP_VEC
     }
 };
 
-static inline EXP_VEC operator+(const EXP_VEC & a, const EXP_VEC & b)
+static inline EXP_VEC operator+(const EXP_VEC &a, const EXP_VEC &b)
 {
     return EXP_VEC(a.x + b.x, a.y + b.y, a.z + b.z);
 }
 
-static inline EXP_VEC operator-(const EXP_VEC & a, const EXP_VEC & b)
+static inline EXP_VEC operator-(const EXP_VEC &a, const EXP_VEC &b)
 {
     return EXP_VEC(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
-static inline EXP_VEC operator*(const EXP_VEC & a, float f)
+static inline EXP_VEC operator*(const EXP_VEC &a, float f)
 {
     return EXP_VEC(a.x * f, a.y * f, a.z * f);
 }

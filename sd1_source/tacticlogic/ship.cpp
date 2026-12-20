@@ -45,19 +45,19 @@ TACTIC_SHIP::TACTIC_SHIP()
     m_tail.m_A3C = (dword)-1;
 }
 
-void TACTIC_SHIP::SetTables(void * goods, void * items)
+void TACTIC_SHIP::SetTables(void *goods, void *items)
 {
     m_A58 = goods;
     m_A5C = items;
 }
 
-int TACTIC_SHIP::AddLink(TACTIC_SHIP * other)
+int TACTIC_SHIP::AddLink(TACTIC_SHIP *other)
 {
     if (!other)
         return 3;
 
     int v3 = 1;
-    TACTIC_SHIP ** i = &m_links[1];
+    TACTIC_SHIP **i = &m_links[1];
     while (1)
     {
         if (!*i)
@@ -67,12 +67,12 @@ int TACTIC_SHIP::AddLink(TACTIC_SHIP * other)
         if (v3 >= 8)
             return 2;
     }
-    TACTIC_SHIP * old = (TACTIC_SHIP *)other->m_128;
+    TACTIC_SHIP *old = (TACTIC_SHIP *)other->m_128;
     m_links[v3] = other;
     if (old)
     {
         int v6 = 1;
-        TACTIC_SHIP ** j = &old->m_links[1];
+        TACTIC_SHIP **j = &old->m_links[1];
         while (1)
         {
             if (*j == other)
@@ -87,7 +87,7 @@ int TACTIC_SHIP::AddLink(TACTIC_SHIP * other)
         }
         if (v6 < 7)
         {
-            TACTIC_SHIP ** v8 = &old->m_links[v6];
+            TACTIC_SHIP **v8 = &old->m_links[v6];
             int v9 = 7 - v6;
             do
             {

@@ -3,7 +3,7 @@
 #include <string.h>
 #include "TOWN.h"
 
-int __fastcall TWN_SyncLayoutRect(const char * app, const char * key, int)
+int __fastcall TWN_SyncLayoutRect(const char *app, const char *key, int)
 {
     int id;
     int x2;
@@ -18,9 +18,9 @@ int __fastcall TWN_SyncLayoutRect(const char * app, const char * key, int)
     return dword_1001F510->v07(dword_1001F1DC[id][2], &rcC);
 }
 
-void __fastcall TWN_LoadLayoutRect(const char * app, const char * key, int id, int dx, int dy, int image, RECT * out)
+void __fastcall TWN_LoadLayoutRect(const char *app, const char *key, int id, int dx, int dy, int image, RECT *out)
 {
-    const char * text = lpFileName->GetKey(app, key);
+    const char *text = lpFileName->GetKey(app, key);
     if (!strlen(text))
         return;
     int a;

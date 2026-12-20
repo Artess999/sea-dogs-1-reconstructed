@@ -22,7 +22,7 @@ int SQUAD_CONTROL::CountInactive()
     int result = 0;
     if (count > 0)
     {
-        SQC_ENTRY * e = &m_entries[0];
+        SQC_ENTRY *e = &m_entries[0];
         do
         {
             if (!e->m_state)

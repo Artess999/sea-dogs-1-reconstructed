@@ -16,7 +16,7 @@ struct SCENE_STATE
 
 class SCENE
 {
-  public:
+public:
     virtual dword s00();
     virtual dword s01();
     virtual dword s02();
@@ -30,30 +30,31 @@ class SCENE
     virtual dword s10();
     virtual dword s11(float delta);
 
-    dword id;         // +0x04
-    char pad0[0x138]; // +0x08 .. +0x13F
-    dword dst[6];     // +0x140
-    char pad1[0x24];  // +0x158 .. +0x17B
-    dword src[6];     // +0x17C
+    dword id;          // +0x04
+    char pad0[0x138];  // +0x08 .. +0x13F
+    dword dst[6];      // +0x140
+    char pad1[0x24];   // +0x158 .. +0x17B
+    dword src[6];      // +0x17C
 };
 
 class TOUCH : public Entity
 {
-  public:
+public:
     TOUCH()
     {
     }
-    virtual dword Init(void * api);
-    virtual dword Realize(dword delta);
-    virtual dword ProcessMessage(MESSAGE * message);
 
-  private:
+    virtual dword Init(void *api);
+    virtual dword Realize(dword delta);
+    virtual dword ProcessMessage(MESSAGE *message);
+
+private:
     dword m_field4;      // +0x004
     char m_pad0[0x7C];   // +0x008 .. +0x083
     dword m_items[256];  // +0x084
     long m_count;        // +0x484
-    VAPI * m_api;        // +0x488
-    SERVICE * m_service; // +0x48C
+    VAPI *m_api;         // +0x488
+    SERVICE *m_service;  // +0x48C
 };
 
 #endif

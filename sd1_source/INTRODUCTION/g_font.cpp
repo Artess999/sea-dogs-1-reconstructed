@@ -9,7 +9,7 @@
 // ---------------------------------------------------------------------------
 // API2D wrapper (0x838 bytes).
 // ---------------------------------------------------------------------------
-INTRO_API2D_WRAPPER::INTRO_API2D_WRAPPER(VAPI * api, dword cookie)
+INTRO_API2D_WRAPPER::INTRO_API2D_WRAPPER(VAPI *api, dword cookie)
 {
     g_ptr418 = (dword)api;
     m_api = api;
@@ -26,10 +26,10 @@ INTRO_API2D_WRAPPER::INTRO_API2D_WRAPPER(VAPI * api, dword cookie)
     m_cookie = (void *)cookie;
 }
 
-INTRO_TEXTBOX * INTRO_API2D_WRAPPER::CreateText(dword a2, RECT * rect, const char * fontName, INTRO_FONT * font,
-                                                int fontSize, dword surface, INTRO_NOTIFY callback, void * user)
+INTRO_TEXTBOX *INTRO_API2D_WRAPPER::CreateText(dword a2, RECT *rect, const char *fontName, INTRO_FONT *font,
+                                               int fontSize, dword surface, INTRO_NOTIFY callback, void *user)
 {
-    INTRO_TEXTBOX * w = new INTRO_TEXTBOX;
+    INTRO_TEXTBOX *w = new INTRO_TEXTBOX;
     if (!w)
         return 0;
     w->m_font = font;
@@ -41,7 +41,7 @@ INTRO_TEXTBOX * INTRO_API2D_WRAPPER::CreateText(dword a2, RECT * rect, const cha
     }
     int idx = m_widgetCount;
     m_widgets[idx] = w;
-    INTRO_TEXTBOX * slot = m_widgets[idx];
+    INTRO_TEXTBOX *slot = m_widgets[idx];
     m_widgetCount = idx + 1;
     slot->m_type = 2;
     return w;
@@ -50,7 +50,7 @@ INTRO_TEXTBOX * INTRO_API2D_WRAPPER::CreateText(dword a2, RECT * rect, const cha
 // ---------------------------------------------------------------------------
 // Font manager (0x9FD6C bytes).
 // ---------------------------------------------------------------------------
-INTRO_FONT::INTRO_FONT(VAPI * api, API2D *)
+INTRO_FONT::INTRO_FONT(VAPI *api, API2D *)
 {
     RECT r;
     r.left = 0;
@@ -95,7 +95,7 @@ INTRO_FONT::~INTRO_FONT()
     m_fontCount = 0;
 }
 
-int INTRO_FONT::GetFont(char * faceName, int size)
+int INTRO_FONT::GetFont(char *faceName, int size)
 {
     float v17 = m_scale;
     float v22 = 1.0f;
@@ -107,7 +107,7 @@ int INTRO_FONT::GetFont(char * faceName, int size)
     char pszFaceName[256];
     strcpy(pszFaceName, faceName);
 
-    GAME_INFO * info = (GAME_INFO *)m_api->v31();
+    GAME_INFO *info = (GAME_INFO *)m_api->v31();
     if (info)
     {
         sscanf(m_path->GetString(info->m_name, faceName), aFDDS, &v22, &cWeight, &v21, pszFaceName);
@@ -118,7 +118,7 @@ int INTRO_FONT::GetFont(char * faceName, int size)
     int v18 = 0;
     if (m_fontCount > 0)
     {
-        INTRO_FONT_ENTRY * fe = m_fonts;
+        INTRO_FONT_ENTRY *fe = m_fonts;
         for (; v9 < m_fontCount; ++v9, ++fe)
         {
             if (fe->height == v8 && _strcmpi(faceName, fe->faceName) == 0)
@@ -127,12 +127,12 @@ int INTRO_FONT::GetFont(char * faceName, int size)
         v18 = v9;
     }
 
-    INTRO_FONT_ENTRY * v11 = &m_fonts[v9];
+    INTRO_FONT_ENTRY *v11 = &m_fonts[v9];
     v11->font = CreateFontA(2 * v8, 0, 0, 0, cWeight, 0, 0, 0, v21 != 0 ? 204 : 1, 2, 0, 1, 2, pszFaceName);
     v11->height = v8;
     strcpy(v11->faceName, faceName);
     v11->bold = 0;
-    char * v12 = _strlwr(v11->faceName);
+    char *v12 = _strlwr(v11->faceName);
     if (!_strcmpi(v12, String2))
         v11->bold = 1;
 
@@ -142,7 +142,7 @@ int INTRO_FONT::GetFont(char * faceName, int size)
     char String[2];
     String[1] = 0;
     SIZE psizl;
-    INTRO_GLYPH * v14 = v11->glyphs;
+    INTRO_GLYPH *v14 = v11->glyphs;
     do
     {
         String[0] = (char)v20;
@@ -161,17 +161,17 @@ int INTRO_FONT::GetFont(char * faceName, int size)
     return v18;
 }
 
-int INTRO_FONT::FitFont(char * faceName, int size)
+int INTRO_FONT::FitFont(char *faceName, int size)
 {
     return GetFont(faceName, size);
 }
 
-int INTRO_FONT::GetFontId(const char * faceName, int size)
+int INTRO_FONT::GetFontId(const char *faceName, int size)
 {
     return GetFont((char *)faceName, size);
 }
 
-void INTRO_FONT::Measure(const char * str, int size, int, const char * sample, int * outHalf, int * outHeight)
+void INTRO_FONT::Measure(const char *str, int size, int, const char *sample, int *outHalf, int *outHeight)
 {
     int fontId = GetFont((char *)str, size);
     int v5 = 0;
@@ -187,7 +187,7 @@ void INTRO_FONT::Measure(const char * str, int size, int, const char * sample, i
         *outHeight = m_fonts[fontId].height;
 }
 
-void INTRO_FONT::MeasureFont(int fontId, const char * str, int * outWidth, int * outHeight)
+void INTRO_FONT::MeasureFont(int fontId, const char *str, int *outWidth, int *outHeight)
 {
     int v5 = 0;
     if (m_fonts[fontId].bold)
@@ -204,9 +204,9 @@ void INTRO_FONT::MeasureFont(int fontId, const char * str, int * outWidth, int *
 
 void INTRO_FONT::BlendSurfaces(int a2, int a3)
 {
-    dword * v32 = (dword *)m_api2d->v11(a3);
+    dword *v32 = (dword *)m_api2d->v11(a3);
     g_conv438 = m_api2d->v07(a3, 0);
-    WORD * v33 = (WORD *)m_api2d->v11(a2);
+    WORD *v33 = (WORD *)m_api2d->v11(a2);
     g_conv440 = m_api2d->v07(a2, 0);
     g_conv474 = 0;
     if (m_api2d->v14())
@@ -233,19 +233,19 @@ void INTRO_FONT::BlendSurfaces(int a2, int a3)
     g_conv444 = info.right;
     g_conv464 = info.bottom;
     g_conv470 = 0;
-    dword * src = v32;
-    WORD * dst = v33;
+    dword *src = v32;
+    WORD *dst = v33;
     dword srcPitch = g_conv438 / sizeof(dword);
     dword dstPitch = g_conv440 / sizeof(WORD);
     do
     {
-        dword * row = src;
-        WORD * drow = dst;
+        dword *row = src;
+        WORD *drow = dst;
         g_conv468 = 0;
         do
         {
             dword p0 = row[0];
-            dword * rowNext = row + srcPitch;
+            dword *rowNext = row + srcPitch;
             dword p1 = *rowNext;
             dword v19 = p1 | p0;
             if (v19)
@@ -278,7 +278,7 @@ void INTRO_FONT::BlendSurfaces(int a2, int a3)
     m_api2d->v09(a3, v32);
 }
 
-void INTRO_FONT::ClipBlit(dword surface, RECT * a3, RECT * a4)
+void INTRO_FONT::ClipBlit(dword surface, RECT *a3, RECT *a4)
 {
     if ((int)surface < 0)
         return;

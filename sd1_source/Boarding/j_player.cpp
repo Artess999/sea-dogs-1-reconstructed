@@ -46,7 +46,7 @@ int PLAYER::CalcLevel(int xp)
 
 int PLAYER::UpdateExperience(int delta)
 {
-    PLAYER * p = this;
+    PLAYER *p = this;
     int amount = delta;
     int result;
     for (;;)

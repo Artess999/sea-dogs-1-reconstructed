@@ -32,7 +32,7 @@ void VIDEO_AVI::Close()
     }
 }
 
-byte VIDEO_AVI::Open(char * filename, unsigned int width, unsigned int height, byte compress)
+byte VIDEO_AVI::Open(char *filename, unsigned int width, unsigned int height, byte compress)
 {
     Close();
 
@@ -117,135 +117,137 @@ byte VIDEO_AVI::Open(char * filename, unsigned int width, unsigned int height, b
 }
 
 #pragma optimize("y", off)
-void VIDEO_AVI::Frame(unsigned int * pixels, int pitch, int format)
+
+void VIDEO_AVI::Frame(unsigned int *pixels, int pitch, int format)
 {
     if (!m_open)
         return;
 
     switch (format)
     {
-    case 1:
-    {
-        int x = (int)m_bih.biWidth;
-        int y = (int)m_bih.biHeight;
-        unsigned int bmpPtch = (unsigned int)m_stride;
-        unsigned char * src = (unsigned char *)pixels;
-        unsigned char * dst = (unsigned char *)m_buffer + (y - 1) * (int)bmpPtch;
-        do
+        case 1:
         {
-            unsigned char * s = src;
-            unsigned char * d = dst;
-            int count = x;
+            int x = (int)m_bih.biWidth;
+            int y = (int)m_bih.biHeight;
+            unsigned int bmpPtch = (unsigned int)m_stride;
+            unsigned char *src = (unsigned char *)pixels;
+            unsigned char *dst = (unsigned char *)m_buffer + (y - 1) * (int)bmpPtch;
             do
             {
-                unsigned int v = *(const unsigned int *)s;
-                unsigned int b = (v & 0x1f) << 3;
-                unsigned int g = (v & 0x3e0) << 6;
-                unsigned int r = (v & 0x7c00) << 1;
-                unsigned char * bp = (unsigned char *)&b;
-                unsigned char * gp = (unsigned char *)&g;
-                unsigned char * rp = (unsigned char *)&r;
-                d[0] = bp[0];
-                d[1] = gp[1];
-                d[2] = rp[1];
-                s += 2;
-                d += 3;
-            } while (--count);
-            src += pitch;
-            dst -= bmpPtch;
-        } while (--y);
-        return;
-    }
+                unsigned char *s = src;
+                unsigned char *d = dst;
+                int count = x;
+                do
+                {
+                    unsigned int v = *(const unsigned int *)s;
+                    unsigned int b = (v & 0x1f) << 3;
+                    unsigned int g = (v & 0x3e0) << 6;
+                    unsigned int r = (v & 0x7c00) << 1;
+                    unsigned char *bp = (unsigned char *)&b;
+                    unsigned char *gp = (unsigned char *)&g;
+                    unsigned char *rp = (unsigned char *)&r;
+                    d[0] = bp[0];
+                    d[1] = gp[1];
+                    d[2] = rp[1];
+                    s += 2;
+                    d += 3;
+                } while (--count);
+                src += pitch;
+                dst -= bmpPtch;
+            } while (--y);
+            return;
+        }
 
-    case 2:
-    {
-        int x = (int)m_bih.biWidth;
-        int y = (int)m_bih.biHeight;
-        unsigned int bmpPtch = (unsigned int)m_stride;
-        unsigned char * src = (unsigned char *)pixels;
-        unsigned char * dst = (unsigned char *)m_buffer + (y - 1) * (int)bmpPtch;
-        do
+        case 2:
         {
-            unsigned char * s = src;
-            unsigned char * d = dst;
-            int count = x;
+            int x = (int)m_bih.biWidth;
+            int y = (int)m_bih.biHeight;
+            unsigned int bmpPtch = (unsigned int)m_stride;
+            unsigned char *src = (unsigned char *)pixels;
+            unsigned char *dst = (unsigned char *)m_buffer + (y - 1) * (int)bmpPtch;
             do
             {
-                unsigned int v = *(const unsigned int *)s;
-                unsigned int b = (v & 0x1f) << 3;
-                unsigned int g = (v & 0x7e0) << 5;
-                unsigned int r = v & 0xf800;
-                unsigned char * bp = (unsigned char *)&b;
-                unsigned char * gp = (unsigned char *)&g;
-                unsigned char * rp = (unsigned char *)&r;
-                d[0] = bp[0];
-                d[1] = gp[1];
-                d[2] = rp[1];
-                s += 2;
-                d += 3;
-            } while (--count);
-            src += pitch;
-            dst -= bmpPtch;
-        } while (--y);
-        return;
-    }
+                unsigned char *s = src;
+                unsigned char *d = dst;
+                int count = x;
+                do
+                {
+                    unsigned int v = *(const unsigned int *)s;
+                    unsigned int b = (v & 0x1f) << 3;
+                    unsigned int g = (v & 0x7e0) << 5;
+                    unsigned int r = v & 0xf800;
+                    unsigned char *bp = (unsigned char *)&b;
+                    unsigned char *gp = (unsigned char *)&g;
+                    unsigned char *rp = (unsigned char *)&r;
+                    d[0] = bp[0];
+                    d[1] = gp[1];
+                    d[2] = rp[1];
+                    s += 2;
+                    d += 3;
+                } while (--count);
+                src += pitch;
+                dst -= bmpPtch;
+            } while (--y);
+            return;
+        }
 
-    case 3:
-    {
-        int x = (int)m_bih.biWidth;
-        int y = (int)m_bih.biHeight;
-        unsigned int bmpPtch = (unsigned int)m_stride;
-        unsigned char * src = (unsigned char *)pixels;
-        unsigned char * dst = (unsigned char *)m_buffer + (y - 1) * (int)bmpPtch;
-        do
+        case 3:
         {
-            unsigned char * s = src;
-            unsigned char * d = dst;
-            int count = x;
+            int x = (int)m_bih.biWidth;
+            int y = (int)m_bih.biHeight;
+            unsigned int bmpPtch = (unsigned int)m_stride;
+            unsigned char *src = (unsigned char *)pixels;
+            unsigned char *dst = (unsigned char *)m_buffer + (y - 1) * (int)bmpPtch;
             do
             {
-                unsigned int v = *(const unsigned int *)s;
-                *(short *)d = (short)v;
-                d[2] = (unsigned char)(v >> 16);
-                s += 3;
-                d += 3;
-            } while (--count);
-            src += pitch;
-            dst -= bmpPtch;
-        } while (--y);
-        return;
-    }
+                unsigned char *s = src;
+                unsigned char *d = dst;
+                int count = x;
+                do
+                {
+                    unsigned int v = *(const unsigned int *)s;
+                    *(short *)d = (short)v;
+                    d[2] = (unsigned char)(v >> 16);
+                    s += 3;
+                    d += 3;
+                } while (--count);
+                src += pitch;
+                dst -= bmpPtch;
+            } while (--y);
+            return;
+        }
 
-    case 4:
-    {
-        int x = (int)m_bih.biWidth;
-        int y = (int)m_bih.biHeight;
-        unsigned int bmpPtch = (unsigned int)m_stride;
-        unsigned char * src = (unsigned char *)pixels;
-        unsigned char * dst = (unsigned char *)m_buffer + (y - 1) * (int)bmpPtch;
-        do
+        case 4:
         {
-            unsigned char * s = src;
-            unsigned char * d = dst;
-            int count = x;
+            int x = (int)m_bih.biWidth;
+            int y = (int)m_bih.biHeight;
+            unsigned int bmpPtch = (unsigned int)m_stride;
+            unsigned char *src = (unsigned char *)pixels;
+            unsigned char *dst = (unsigned char *)m_buffer + (y - 1) * (int)bmpPtch;
             do
             {
-                unsigned int v = *(const unsigned int *)s;
-                *(short *)d = (short)v;
-                d[2] = (unsigned char)(v >> 16);
-                s += 3;
-                d += 4;
-            } while (--count);
-            src += pitch;
-            dst -= bmpPtch;
-        } while (--y);
-        return;
-    }
+                unsigned char *s = src;
+                unsigned char *d = dst;
+                int count = x;
+                do
+                {
+                    unsigned int v = *(const unsigned int *)s;
+                    *(short *)d = (short)v;
+                    d[2] = (unsigned char)(v >> 16);
+                    s += 3;
+                    d += 4;
+                } while (--count);
+                src += pitch;
+                dst -= bmpPtch;
+            } while (--y);
+            return;
+        }
 
-    default:
-        return;
+        default:
+            return;
     }
 }
+
 #pragma optimize("y", on)
 
 byte VIDEO_AVI::WriteFrame()

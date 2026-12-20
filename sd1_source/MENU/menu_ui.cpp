@@ -7,7 +7,7 @@
 #include "MENU_helpers.h"
 
 // 0x10005F00: parse "id,..." and query three icon surfaces.
-int __fastcall sub_10005F00(const char * lpAppName, const char * lpKeyName, int a3)
+int __fastcall sub_10005F00(const char *lpAppName, const char *lpKeyName, int a3)
 {
     int v5;
     int v8;
@@ -16,7 +16,7 @@ int __fastcall sub_10005F00(const char * lpAppName, const char * lpKeyName, int 
     RECT rectA;
     RECT rectB;
     RECT rectC;
-    const char * value;
+    const char *value;
 
     value = lpFileName->GetKey(lpAppName, lpKeyName);
     sscanf(value, aDDDD_0, &v5, &v8, &v7, &v6);
@@ -26,15 +26,15 @@ int __fastcall sub_10005F00(const char * lpAppName, const char * lpKeyName, int 
 }
 
 // 0x10006000: load a five-value layout record and fill the rectangle.
-int __fastcall sub_10006000(const char * lpAppName, const char * lpKeyName, int a3, int a4, int a5, int surface,
-                            RECT * out)
+int __fastcall sub_10006000(const char *lpAppName, const char *lpKeyName, int a3, int a4, int a5, int surface,
+                            RECT *out)
 {
     int type;
     int x1;
     int y1;
     int x2;
     int y2;
-    const char * value;
+    const char *value;
 
     value = lpFileName->GetKey(lpAppName, lpKeyName);
     if (!strlen(value))
@@ -67,9 +67,9 @@ int __fastcall sub_100060F0(int a1)
 }
 
 // 0x10006400: parse xo/yo/xl/yl/xr/yr layout offsets.
-int __fastcall sub_10006400(const char * layout, RECT * rect, int * xOut, int * yOut)
+int __fastcall sub_10006400(const char *layout, RECT *rect, int *xOut, int *yOut)
 {
-    const char * found;
+    const char *found;
     int center;
     int x;
     int y;
@@ -143,9 +143,9 @@ int __fastcall sub_10006400(const char * layout, RECT * rect, int * xOut, int * 
 }
 
 // 0x10006630: parse a text/image format descriptor.
-int __fastcall sub_10006630(const char * app, const char * key, int surface, MENU_UI_SLOT * slot)
+int __fastcall sub_10006630(const char *app, const char *key, int surface, MENU_UI_SLOT *slot)
 {
-    UI_FORMAT_BLOCK * Format = (UI_FORMAT_BLOCK *)slot;
+    UI_FORMAT_BLOCK *Format = (UI_FORMAT_BLOCK *)slot;
     int scaleFlag = 1;
     int hasImage = 0;
     int fontSize;
@@ -162,9 +162,9 @@ int __fastcall sub_10006630(const char * app, const char * key, int surface, MEN
     COLORREF color = 40191;
     char fontName[256];
     char fileName[256];
-    const char * layout;
-    const char * found;
-    const char * rest;
+    const char *layout;
+    const char *found;
+    const char *rest;
 
     if (!Format)
         return 0;
@@ -265,7 +265,7 @@ int __fastcall sub_10006630(const char * app, const char * key, int surface, MEN
 }
 
 // 0x10006A40: create a text panel from layout text.
-int __fastcall sub_10006A40(const char * app, const char * key, int surface, int a4, int a5, int owner, Menu2D * menu2d)
+int __fastcall sub_10006A40(const char *app, const char *key, int surface, int a4, int a5, int owner, Menu2D *menu2d)
 {
     int scaleFlag = 1;
     int type = -1;
@@ -287,11 +287,11 @@ int __fastcall sub_10006A40(const char * app, const char * key, int surface, int
     char fontName[256];
     COLORREF color = 13565951;
     COLORREF color2 = 13565951;
-    const char * layout;
-    const char * found;
-    const char * rest;
-    MenuTextPanel * panel;
-    UI_TEXT_PANEL_STATE * state;
+    const char *layout;
+    const char *found;
+    const char *rest;
+    MenuTextPanel *panel;
+    UI_TEXT_PANEL_STATE *state;
 
     layout = lpFileName->GetKey(app, key);
     if (!strlen(layout))
@@ -373,10 +373,10 @@ int __fastcall sub_10006A40(const char * app, const char * key, int surface, int
 }
 
 // 0x10006DC0: run 0x10006E10 with a temporary replacement for lpFileName.
-int __fastcall sub_10006DC0(MenuPath * path, const char * app, const char * key, int surface, UI_FORMAT * format, int x,
+int __fastcall sub_10006DC0(MenuPath *path, const char *app, const char *key, int surface, UI_FORMAT *format, int x,
                             int y, int flags, int draw)
 {
-    MenuPath * oldPath;
+    MenuPath *oldPath;
     int result;
 
     oldPath = lpFileName;
@@ -387,7 +387,7 @@ int __fastcall sub_10006DC0(MenuPath * path, const char * app, const char * key,
 }
 
 // 0x10006E10: parse an extended text format descriptor.
-int __fastcall sub_10006E10(const char * lpAppName, const char * lpKeyName, int surface, UI_FORMAT * Format, int a5,
+int __fastcall sub_10006E10(const char *lpAppName, const char *lpKeyName, int surface, UI_FORMAT *Format, int a5,
                             int a6, int a7, int a8)
 {
     int scaleFlag = 1;
@@ -405,11 +405,11 @@ int __fastcall sub_10006E10(const char * lpAppName, const char * lpKeyName, int 
     int finalX;
     int finalY;
     int flags;
-    const char * xToken = 0;
-    const char * yToken = 0;
-    const char * layout;
-    const char * found;
-    const char * rest;
+    const char *xToken = 0;
+    const char *yToken = 0;
+    const char *layout;
+    const char *found;
+    const char *rest;
     char Buffer[256];
 
     if (!Format)
@@ -537,10 +537,10 @@ int __fastcall sub_10006E10(const char * lpAppName, const char * lpKeyName, int 
 }
 
 // 0x100072E0: create a button from a layout descriptor.
-int __fastcall sub_100072E0(const char * app, const char * key, int surface, int a4, int a5, int a6, int callback,
-                            int owner, MENU_UI_SLOT * slot, Menu2D * menu2d)
+int __fastcall sub_100072E0(const char *app, const char *key, int surface, int a4, int a5, int a6, int callback,
+                            int owner, MENU_UI_SLOT *slot, Menu2D *menu2d)
 {
-    UI_FORMAT_BLOCK * Format = (UI_FORMAT_BLOCK *)slot;
+    UI_FORMAT_BLOCK *Format = (UI_FORMAT_BLOCK *)slot;
     int scaleFlag = 1;
     int fontSize;
     int copyCaption2;
@@ -564,15 +564,15 @@ int __fastcall sub_100072E0(const char * app, const char * key, int surface, int
     char fileName[256];
     char fontName[256];
     char savedCaption[256];
-    const char * layout;
-    const char * found;
-    const char * rest;
-    const char * suffix;
-    dword * surfaceSlot;
-    COLORREF * colorPtr;
-    dword * surfacePtr;
-    MenuButton * widget;
-    UI_BUTTON_STATE * state;
+    const char *layout;
+    const char *found;
+    const char *rest;
+    const char *suffix;
+    dword *surfaceSlot;
+    COLORREF *colorPtr;
+    dword *surfacePtr;
+    MenuButton *widget;
+    UI_BUTTON_STATE *state;
 
     if (!Format)
         return 0;
@@ -768,9 +768,9 @@ int __fastcall sub_100072E0(const char * app, const char * key, int surface, int
 }
 
 // 0x10007AB0: parse a 0x16C-byte key-control entry.
-int __fastcall sub_10007AB0(const char * app, const char * key, void * out)
+int __fastcall sub_10007AB0(const char *app, const char *key, void *out)
 {
-    MENU_CONTROL_FORMAT * Format = (MENU_CONTROL_FORMAT *)out;
+    MENU_CONTROL_FORMAT *Format = (MENU_CONTROL_FORMAT *)out;
     int scaleFlag = 1;
     int valueX;
     int valueY;
@@ -788,11 +788,11 @@ int __fastcall sub_10007AB0(const char * app, const char * key, void * out)
     int finalX;
     int finalY;
     int flags;
-    const char * xToken = 0;
-    const char * yToken = 0;
-    const char * layout;
-    const char * found;
-    const char * rest;
+    const char *xToken = 0;
+    const char *yToken = 0;
+    const char *layout;
+    const char *found;
+    const char *rest;
     char Buffer[256];
 
     memset(Format, 0, 0x16C);
@@ -912,10 +912,10 @@ int __fastcall sub_10007AB0(const char * app, const char * key, void * out)
 }
 
 // 0x10007EF0: create an edit box with attached scroll buttons.
-int __fastcall sub_10007EF0(const char * app, const char * key, int surface, Menu2D * menu2d, int a5, void * desc,
+int __fastcall sub_10007EF0(const char *app, const char *key, int surface, Menu2D *menu2d, int a5, void *desc,
                             int callback, int owner)
 {
-    MENU_EDITBOX_LAYOUT * layout = (MENU_EDITBOX_LAYOUT *)desc;
+    MENU_EDITBOX_LAYOUT *layout = (MENU_EDITBOX_LAYOUT *)desc;
     int selector = -1;
     int v30;
     int v32;
@@ -933,8 +933,8 @@ int __fastcall sub_10007EF0(const char * app, const char * key, int surface, Men
     RECT r36;
     RECT r37;
     RECT r38;
-    const char * text;
-    MenuEditBox * edit;
+    const char *text;
+    MenuEditBox *edit;
 
     text = lpFileName->GetKey(app, key);
     sscanf(text, aDDDDDDDD, &selector, &v30, &v32, &v31);

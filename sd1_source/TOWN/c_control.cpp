@@ -3,7 +3,7 @@
 // original project's per-class source layout.
 #include "TOWN.h"
 
-BOOL __fastcall TWN_GetCursor(POINT * pt)
+BOOL __fastcall TWN_GetCursor(POINT *pt)
 {
     return GetCursorPos(pt);
 }

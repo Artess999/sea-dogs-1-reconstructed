@@ -8,11 +8,11 @@ static float g_rowHeight = 0;
 // vapi slot 0xB8: the cdecl command/event entry, api as its first stack
 // argument. Same shape the other WS modules use.
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
 
-    WS_HMENU * item = new WS_HMENU;
+    WS_HMENU *item = new WS_HMENU;
 
     if (!item)
         return 0;
@@ -69,7 +69,7 @@ void WS_BOX::Setup(RECT_F rect)
     face[5].b = 1;
 }
 
-dword WS_HMENU::Init(void * api)
+dword WS_HMENU::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -220,75 +220,75 @@ void WS_HMENU::Layout()
 }
 
 // The six handlers (0x385, 0x387, 0x388, 0x38A, 0x38B) the bar answers.
-dword WS_HMENU::ProcessMessage(MESSAGE * message)
+dword WS_HMENU::ProcessMessage(MESSAGE *message)
 {
     if (!message)
         return (dword)-1;
 
     MESSAGE_HEAD msg = message->head;
-    WS_HMENU_MESSAGE_CURSOR cursor = { &message->reserved };
+    WS_HMENU_MESSAGE_CURSOR cursor = {&message->reserved};
     char text[0x104];
 
     switch (msg.type)
     {
-    case 0x38A:
-        m_target = cursor.words[0];
-        m_handle = (void *)cursor.words[1];
-        break;
-
-    case 0x38B:
-    {
-        if (m_count + 1 >= 0x20)
+        case 0x38A:
+            m_target = cursor.words[0];
+            m_handle = (void *)cursor.words[1];
             break;
 
-        long len = *cursor.words++;
+        case 0x38B:
+        {
+            if (m_count + 1 >= 0x20)
+                break;
 
-        strncpy(m_rows[m_count].text, cursor.text, len);
-        m_rows[m_count].text[len] = 0;
+            long len = *cursor.words++;
 
-        ++m_count;
+            strncpy(m_rows[m_count].text, cursor.text, len);
+            m_rows[m_count].text[len] = 0;
 
-        Layout();
-        break;
-    }
+            ++m_count;
 
-    case 0x385:
-        m_flags = *cursor.words;
-        (VAPI_EVENT_OF(m_api))(m_api, 0x385, (dword)m_bg, m_id, "l", m_flags);
-        Layout();
-        break;
+            Layout();
+            break;
+        }
 
-    case 0x387:
-    {
-        m_rect = *(RECT_F *)&cursor.words[1];
+        case 0x385:
+            m_flags = *cursor.words;
+            (VAPI_EVENT_OF(m_api))(m_api, 0x385, (dword)m_bg, m_id, "l", m_flags);
+            Layout();
+            break;
 
-        m_rect.left = m_rect.left * (float)m_size[0];
-        m_rect.right = m_rect.right * (float)m_size[0];
-        m_rect.top = m_rect.top * (float)m_size[1];
-        m_rect.bottom = m_rect.bottom * (float)m_size[1];
+        case 0x387:
+        {
+            m_rect = *(RECT_F *)&cursor.words[1];
 
-        Layout();
-        m_rect.Floor();
-        m_ready = 1;
-        break;
-    }
+            m_rect.left = m_rect.left * (float)m_size[0];
+            m_rect.right = m_rect.right * (float)m_size[0];
+            m_rect.top = m_rect.top * (float)m_size[1];
+            m_rect.bottom = m_rect.bottom * (float)m_size[1];
 
-    case 0x388:
-    {
-        long len = *cursor.words++;
+            Layout();
+            m_rect.Floor();
+            m_ready = 1;
+            break;
+        }
 
-        if (len >= 0x104)
-            len = 0x103;
+        case 0x388:
+        {
+            long len = *cursor.words++;
 
-        memset(text, 0, sizeof(text));
-        memcpy(text, cursor.text, len);
+            if (len >= 0x104)
+                len = 0x103;
 
-        (VAPI_EVENT_OF(m_api))(m_api, 0x388, (dword)m_bg, m_id, "s", strlen(text) + 1, text);
+            memset(text, 0, sizeof(text));
+            memcpy(text, cursor.text, len);
 
-        m_flags |= 4;
-        Layout();
-        break;
-    }
+            (VAPI_EVENT_OF(m_api))(m_api, 0x388, (dword)m_bg, m_id, "s", strlen(text) + 1, text);
+
+            m_flags |= 4;
+            Layout();
+            break;
+        }
     }
 
     return 0;
@@ -310,88 +310,88 @@ dword WS_HMENU::f5(dword msg, dword wparam, dword lparam)
 
     switch (msg)
     {
-    case 0x200:
-    {
-        long index = 0;
-
-        for (;;)
+        case 0x200:
         {
-            if (index >= m_count)
+            long index = 0;
+
+            for (;;)
             {
-                index = -1;
-                break;
+                if (index >= m_count)
+                {
+                    index = -1;
+                    break;
+                }
+
+                if ((float)point.x >= m_rows[index].x && (float)point.x <= m_rows[index].x + m_rows[index].width
+                    && (float)point.y >= m_top && (float)point.y <= m_top + m_height)
+                    break;
+
+                ++index;
             }
 
-            if ((float)point.x >= m_rows[index].x && (float)point.x <= m_rows[index].x + m_rows[index].width &&
-                (float)point.y >= m_top && (float)point.y <= m_top + m_height)
-                break;
+            m_inside = 0;
 
-            ++index;
-        }
+            if (m_pressed && m_current == index && index >= 0)
+                m_inside = 1;
+            else
+                m_current = index;
 
-        m_inside = 0;
-
-        if (m_pressed && m_current == index && index >= 0)
-            m_inside = 1;
-        else
-            m_current = index;
-
-        break;
-    }
-
-    case 0x201:
-    {
-        long index = 0;
-
-        for (;;)
-        {
-            if (index >= m_count)
-            {
-                index = -1;
-                break;
-            }
-
-            if ((float)point.x >= m_rows[index].x && (float)point.x <= m_rows[index].x + m_rows[index].width &&
-                (float)point.y >= m_top && (float)point.y <= m_top + m_height)
-                break;
-
-            ++index;
-        }
-
-        if (index == m_current)
-        {
-            m_inside = 1;
-            m_pressed = 1;
-        }
-
-        break;
-    }
-
-    case 0x202:
-    {
-        long index;
-
-        for (index = 0; index < m_count; ++index)
-        {
-            if ((float)point.x < m_rows[index].x)
-                continue;
-            if ((float)point.x > m_rows[index].x + m_rows[index].width)
-                continue;
-            if ((float)point.y < m_top)
-                continue;
-            if ((float)point.y > m_top + m_height)
-                continue;
-
-            if (index >= 0 && index == m_current && m_handle)
-                (VAPI_EVENT_OF(m_handle))(m_handle, 0x38D, m_target, m_id, "l", index);
             break;
         }
 
-        m_inside = 0;
-        m_pressed = 0;
+        case 0x201:
+        {
+            long index = 0;
 
-        break;
-    }
+            for (;;)
+            {
+                if (index >= m_count)
+                {
+                    index = -1;
+                    break;
+                }
+
+                if ((float)point.x >= m_rows[index].x && (float)point.x <= m_rows[index].x + m_rows[index].width
+                    && (float)point.y >= m_top && (float)point.y <= m_top + m_height)
+                    break;
+
+                ++index;
+            }
+
+            if (index == m_current)
+            {
+                m_inside = 1;
+                m_pressed = 1;
+            }
+
+            break;
+        }
+
+        case 0x202:
+        {
+            long index;
+
+            for (index = 0; index < m_count; ++index)
+            {
+                if ((float)point.x < m_rows[index].x)
+                    continue;
+                if ((float)point.x > m_rows[index].x + m_rows[index].width)
+                    continue;
+                if ((float)point.y < m_top)
+                    continue;
+                if ((float)point.y > m_top + m_height)
+                    continue;
+
+                if (index >= 0 && index == m_current && m_handle)
+                    (VAPI_EVENT_OF(m_handle))(m_handle, 0x38D, m_target, m_id, "l", index);
+                break;
+            }
+
+            m_inside = 0;
+            m_pressed = 0;
+
+            break;
+        }
     }
 
     return 0;

@@ -8,24 +8,24 @@
 
 struct PLAYER_DATE
 {
-    byte m_pad_00[4];  // +0x00 (vptr slot in the game object)
-    dword m_unk_04;    // +0x04
-    dword m_unk_08;    // +0x08
-    dword m_unk_0C;    // +0x0C
-    dword m_unk_10;    // +0x10
-    dword m_unk_14;    // +0x14
-    int m_unk_18;      // +0x18
-    dword m_unk_1C[6]; // +0x1C .. +0x33
-    dword m_unk_34;    // +0x34
-    dword m_minute;    // +0x38
-    dword m_hour;      // +0x3C
-    dword m_day;       // +0x40
-    dword m_month;     // +0x44
-    dword m_year;      // +0x48
-    dword m_unk_4C;    // +0x4C
-    dword m_unk_50;    // +0x50
-    dword m_unk_54;    // +0x54
-    dword m_unk_58;    // +0x58
+    byte m_pad_00[4];   // +0x00 (vptr slot in the game object)
+    dword m_unk_04;     // +0x04
+    dword m_unk_08;     // +0x08
+    dword m_unk_0C;     // +0x0C
+    dword m_unk_10;     // +0x10
+    dword m_unk_14;     // +0x14
+    int m_unk_18;       // +0x18
+    dword m_unk_1C[6];  // +0x1C .. +0x33
+    dword m_unk_34;     // +0x34
+    dword m_minute;     // +0x38
+    dword m_hour;       // +0x3C
+    dword m_day;        // +0x40
+    dword m_month;      // +0x44
+    dword m_year;       // +0x48
+    dword m_unk_4C;     // +0x4C
+    dword m_unk_50;     // +0x50
+    dword m_unk_54;     // +0x54
+    dword m_unk_58;     // +0x58
 };
 
 struct PLAYER_LOCATION
@@ -37,102 +37,102 @@ struct PLAYER_LOCATION
 
 struct PLAYER_PROFILE
 {
-    char m_title[0x20];         // +0x000 (player+0x178)
-    char m_name[0x20];          // +0x020 (player+0x198)
-    int m_1B8;                  // +0x040 (player+0x1B8)
-    int m_nodeHandle;           // +0x044 (player+0x1BC)
-    int m_1C0;                  // +0x048 (player+0x1C0)
-    int m_isPlayer;             // +0x04C (player+0x1C4)
-    int m_nationIndex;          // +0x050 (player+0x1C8)
-    int m_monthCount;           // +0x054 (player+0x1CC)
-    int m_timeAccum;            // +0x058 (player+0x1D0)
-    int m_items[128];           // +0x05C (player+0x1D4 .. +0x3D3)
-    int m_3D4;                  // +0x25C (player+0x3D4)
-    int m_3D8;                  // +0x260 (player+0x3D8)
-    int m_3DC;                  // +0x264 (player+0x3DC)
-    int m_reputation;           // +0x268 (player+0x3E0)
-    int m_3E4;                  // +0x26C (player+0x3E4)
-    char m_model[0x20];         // +0x270 (player+0x3E8)
-    char m_shipName[0x20];      // +0x290 (player+0x408)
-    char m_dialog[0x40];        // +0x2B0 (player+0x428)
-    PLAYER_LOCATION m_location; // +0x2F0 (player+0x468)
+    char m_title[0x20];          // +0x000 (player+0x178)
+    char m_name[0x20];           // +0x020 (player+0x198)
+    int m_1B8;                   // +0x040 (player+0x1B8)
+    int m_nodeHandle;            // +0x044 (player+0x1BC)
+    int m_1C0;                   // +0x048 (player+0x1C0)
+    int m_isPlayer;              // +0x04C (player+0x1C4)
+    int m_nationIndex;           // +0x050 (player+0x1C8)
+    int m_monthCount;            // +0x054 (player+0x1CC)
+    int m_timeAccum;             // +0x058 (player+0x1D0)
+    int m_items[128];            // +0x05C (player+0x1D4 .. +0x3D3)
+    int m_3D4;                   // +0x25C (player+0x3D4)
+    int m_3D8;                   // +0x260 (player+0x3D8)
+    int m_3DC;                   // +0x264 (player+0x3DC)
+    int m_reputation;            // +0x268 (player+0x3E0)
+    int m_3E4;                   // +0x26C (player+0x3E4)
+    char m_model[0x20];          // +0x270 (player+0x3E8)
+    char m_shipName[0x20];       // +0x290 (player+0x408)
+    char m_dialog[0x40];         // +0x2B0 (player+0x428)
+    PLAYER_LOCATION m_location;  // +0x2F0 (player+0x468)
 };
 
 struct PLAYER_SHIP
 {
-    byte m_unk_4D4[0x24]; // +0x000 (player+0x4D4 .. +0x4F7)
-    char m_model[0x20];   // +0x024 (player+0x4F8 .. +0x517)
-    int m_hullMax;        // +0x044 (player+0x518)
-    int m_hullCur;        // +0x048 (player+0x51C)
-    float m_hullRatio;    // +0x04C (player+0x520)
-    int m_crewMax;        // +0x050 (player+0x524)
-    int m_unk_528;        // +0x054 (player+0x528)
-    int m_crewCur;        // +0x058 (player+0x52C)
-    float m_crewRatio;    // +0x05C (player+0x530)
-    char m_name[0x20];    // +0x060 (player+0x534 .. +0x553)
-    int m_554;            // +0x080 (player+0x554)
-    byte m_pad_558[8];    // +0x084 .. +0x08B (player+0x558 .. +0x55F)
-    int m_goods[128];     // +0x08C (player+0x560 .. +0x75F)
-    byte m_unk_760[0x60]; // +0x28C (player+0x760 .. +0x7BF)
-    int m_field_7C0;      // +0x2EC (player+0x7C0)
+    byte m_unk_4D4[0x24];  // +0x000 (player+0x4D4 .. +0x4F7)
+    char m_model[0x20];    // +0x024 (player+0x4F8 .. +0x517)
+    int m_hullMax;         // +0x044 (player+0x518)
+    int m_hullCur;         // +0x048 (player+0x51C)
+    float m_hullRatio;     // +0x04C (player+0x520)
+    int m_crewMax;         // +0x050 (player+0x524)
+    int m_unk_528;         // +0x054 (player+0x528)
+    int m_crewCur;         // +0x058 (player+0x52C)
+    float m_crewRatio;     // +0x05C (player+0x530)
+    char m_name[0x20];     // +0x060 (player+0x534 .. +0x553)
+    int m_554;             // +0x080 (player+0x554)
+    byte m_pad_558[8];     // +0x084 .. +0x08B (player+0x558 .. +0x55F)
+    int m_goods[128];      // +0x08C (player+0x560 .. +0x75F)
+    byte m_unk_760[0x60];  // +0x28C (player+0x760 .. +0x7BF)
+    int m_field_7C0;       // +0x2EC (player+0x7C0)
 };
 
 struct PLAYER_RIG_DATA
 {
-    dword m_7EC;      // +0x00 (player+0x7EC)
-    int m_maxRig;     // +0x04 (player+0x7F0)
-    float m_curRig;   // +0x08 (player+0x7F4)
-    float m_rigRatio; // +0x0C (player+0x7F8)
-    dword m_rest[16]; // +0x10 .. +0x4F (player+0x7FC .. +0x83B)
+    dword m_7EC;       // +0x00 (player+0x7EC)
+    int m_maxRig;      // +0x04 (player+0x7F0)
+    float m_curRig;    // +0x08 (player+0x7F4)
+    float m_rigRatio;  // +0x0C (player+0x7F8)
+    dword m_rest[16];  // +0x10 .. +0x4F (player+0x7FC .. +0x83B)
 };
 
 struct PLAYER_BLOCK
 {
-    int m_stats[9];  // +0x000 (player+0x83C .. +0x85F)
-    int m_level;     // +0x024 (player+0x860)
-    int m_flags;     // +0x028 (player+0x864)
-    int m_rest[117]; // +0x02C (player+0x868 .. +0xA3B)
+    int m_stats[9];   // +0x000 (player+0x83C .. +0x85F)
+    int m_level;      // +0x024 (player+0x860)
+    int m_flags;      // +0x028 (player+0x864)
+    int m_rest[117];  // +0x02C (player+0x868 .. +0xA3B)
 };
 
 class PLAYER
 {
-  public:
+public:
     int GetStat(int index);
     int UpdateExperience(int delta);
     int CalcLevel(int xp);
     int XpForLevel(int level);
-    int TakeGoods(const char * name, int count);
+    int TakeGoods(const char *name, int count);
     int AdvanceTime(int delta);
     int ApplyDamage(int amount, int type);
-    int AdvanceTimeFor(int delta, PLAYER * other, int extra);
+    int AdvanceTimeFor(int delta, PLAYER *other, int extra);
 
-    byte m_unk_000[0x84];     // +0x000 .. +0x083
-    int m_time;               // +0x084
-    int m_flag;               // +0x088
-    dword m_unk_08C;          // +0x08C
-    dword * m_pFlags;         // +0x090
-    int m_stateFlags;         // +0x094
-    dword m_unk_098;          // +0x098
-    dword * m_pNationCount;   // +0x09C
-    dword m_unk_0A0;          // +0x0A0
-    dword m_unk_0A4;          // +0x0A4
-    dword m_unk_0A8;          // +0x0A8
-    dword m_state;            // +0x0AC
-    PLAYER_DATE m_date;       // +0x0B0 .. +0x10B
-    byte m_unk_10C[0x1C];     // +0x10C .. +0x127
-    PLAYER * m_parent;        // +0x128
-    PLAYER * m_children[8];   // +0x12C .. +0x14B
-    int m_unk_14C[11];        // +0x14C .. +0x177
-    PLAYER_PROFILE m_profile; // +0x178 .. +0x4AF
-    int m_unk_4B0[9];         // +0x4B0 .. +0x4D3
-    PLAYER_SHIP m_ship;       // +0x4D4 .. +0x7C3
-    dword m_unk_7C4[10];      // +0x7C4 .. +0x7EB
-    PLAYER_RIG_DATA m_rig;    // +0x7EC .. +0x83B
-    PLAYER_BLOCK m_block;     // +0x83C .. +0xA3B
-    int m_slot;               // +0xA3C
-    PLAYER * m_slots[6];      // +0xA40 .. +0xA57
-    char * m_goodsNames;      // +0xA58
-    char * m_itemNames;       // +0xA5C
+    byte m_unk_000[0x84];      // +0x000 .. +0x083
+    int m_time;                // +0x084
+    int m_flag;                // +0x088
+    dword m_unk_08C;           // +0x08C
+    dword *m_pFlags;           // +0x090
+    int m_stateFlags;          // +0x094
+    dword m_unk_098;           // +0x098
+    dword *m_pNationCount;     // +0x09C
+    dword m_unk_0A0;           // +0x0A0
+    dword m_unk_0A4;           // +0x0A4
+    dword m_unk_0A8;           // +0x0A8
+    dword m_state;             // +0x0AC
+    PLAYER_DATE m_date;        // +0x0B0 .. +0x10B
+    byte m_unk_10C[0x1C];      // +0x10C .. +0x127
+    PLAYER *m_parent;          // +0x128
+    PLAYER *m_children[8];     // +0x12C .. +0x14B
+    int m_unk_14C[11];         // +0x14C .. +0x177
+    PLAYER_PROFILE m_profile;  // +0x178 .. +0x4AF
+    int m_unk_4B0[9];          // +0x4B0 .. +0x4D3
+    PLAYER_SHIP m_ship;        // +0x4D4 .. +0x7C3
+    dword m_unk_7C4[10];       // +0x7C4 .. +0x7EB
+    PLAYER_RIG_DATA m_rig;     // +0x7EC .. +0x83B
+    PLAYER_BLOCK m_block;      // +0x83C .. +0xA3B
+    int m_slot;                // +0xA3C
+    PLAYER *m_slots[6];        // +0xA40 .. +0xA57
+    char *m_goodsNames;        // +0xA58
+    char *m_itemNames;         // +0xA5C
 };
 
 #endif

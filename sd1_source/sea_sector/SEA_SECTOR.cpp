@@ -8,7 +8,7 @@
 // printf-style format ("l", "s", "ll", ...); it is reached through the
 // interface's own table, not as a thiscall member.
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
     return new SEA_SECTOR;
@@ -25,7 +25,7 @@ SEA_SECTOR::~SEA_SECTOR()
     m_api->v03("explosion", 0);
 }
 
-dword SEA_SECTOR::Init(void * api)
+dword SEA_SECTOR::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -79,7 +79,7 @@ dword SEA_SECTOR::Init(void * api)
 
     if ((long)m_api->v35("sea", 0x20, 0) <= 0)
     {
-        FILE * f = fopen("errors.err", "a");
+        FILE *f = fopen("errors.err", "a");
 
         if (f)
         {
@@ -100,7 +100,7 @@ dword SEA_SECTOR::Init(void * api)
 
     m_B4 = m_api->v35("navigator", 0x100, 0);
 
-    SEA_SECTOR_LINK * nav = (SEA_SECTOR_LINK *)m_api->v40(m_B4);
+    SEA_SECTOR_LINK *nav = (SEA_SECTOR_LINK *)m_api->v40(m_B4);
 
     if (nav)
         nav->m_50 = m_50;
@@ -156,7 +156,7 @@ dword SEA_SECTOR::f5(dword msg, dword wparam, dword lparam)
     return 1;
 }
 
-dword SEA_SECTOR::ProcessMessage(MESSAGE * message)
+dword SEA_SECTOR::ProcessMessage(MESSAGE *message)
 {
     if (!message)
         return 0;
@@ -166,93 +166,93 @@ dword SEA_SECTOR::ProcessMessage(MESSAGE * message)
 
     switch (type)
     {
-    case 0x17:
-    {
-        m_service2->v15(0.05f);
-
-        dword reserved = message->reserved;
-
-        if (reserved == 1)
+        case 0x17:
         {
-            (VAPI_EVENT_OF(m_api))(m_api, 0x17, m_B8, m_04, "l", reserved);
-            (VAPI_EVENT_OF(m_api))(m_api, 0x17, m_B4, m_04, "l", reserved);
-        }
+            m_service2->v15(0.05f);
 
-        m_9C = 1;
-        SEA_SECTOR_LINK * entity = (SEA_SECTOR_LINK *)m_api->v40(m_api->v42("sun", 0));
+            dword reserved = message->reserved;
 
-        if (entity)
-            entity->m_50 = m_50;
-
-        return 0;
-    }
-
-    case 0x13:
-        return (dword) "ship";
-
-    case 0x204:
-        (VAPI_EVENT_OF(m_api))(m_api, 0x204, m_B4, m_04, "s", message->reserved, &message->argument);
-        return 0;
-
-    case 0x7D1:
-    {
-        dword v9 = message->reserved;
-        SEA_SECTOR_SHIP * shipData = (SEA_SECTOR_SHIP *)v9;
-
-        if (!v9)
-            return (dword)-1;
-
-        if (!strlen(shipData->name))
-            return (dword)-1;
-
-        dword ship = m_api->v35("ship", 4, 0);
-        SEA_SECTOR_LINK * entity = (SEA_SECTOR_LINK *)m_api->v40(ship);
-
-        if (entity)
-        {
-            entity->m_50 = v9;
-            shipData->m_1BC = ship;
-
-            if (!strlen(shipData->cargo))
-                strcpy(shipData->cargo, "Cannonballs");
-
-            if (shipData->m_1C4 == 1)
+            if (reserved == 1)
             {
-                (VAPI_EVENT_OF(m_api))(m_api, 0x7EA, m_B4, m_04, "l", ship);
-                (VAPI_EVENT_OF(m_api))(m_api, 0x7EA, m_B8, m_04, "ll", 0, ship);
-                (VAPI_EVENT_OF(m_api))(m_api, 0x7EA, m_C0, m_04, "l", ship);
+                (VAPI_EVENT_OF(m_api))(m_api, 0x17, m_B8, m_04, "l", reserved);
+                (VAPI_EVENT_OF(m_api))(m_api, 0x17, m_B4, m_04, "l", reserved);
             }
+
+            m_9C = 1;
+            SEA_SECTOR_LINK *entity = (SEA_SECTOR_LINK *)m_api->v40(m_api->v42("sun", 0));
+
+            if (entity)
+                entity->m_50 = m_50;
+
+            return 0;
         }
 
-        return ship;
-    }
+        case 0x13:
+            return (dword) "ship";
 
-    case 0x7D4:
-    {
-        dword data[3];
-        memcpy(data, &message->argument, 12);
-        (VAPI_EVENT_OF(m_api))(m_api, 0x7D4, m_B4, m_04, "s", 0x0C, data);
-        (VAPI_EVENT_OF(m_api))(m_api, 0x7D4, m_C0, m_04, 0);
-        return 0;
-    }
+        case 0x204:
+            (VAPI_EVENT_OF(m_api))(m_api, 0x204, m_B4, m_04, "s", message->reserved, &message->argument);
+            return 0;
 
-    case 0x7D8:
-    {
-        byte buffer[0x550];
-        memcpy(buffer, &message->argument, 0x550);
-        (VAPI_EVENT_OF(m_api))(m_api, 0x7D8, m_B4, m_04, "s", 0x550, buffer);
-        (VAPI_EVENT_OF(m_api))(m_api, 0x7D4, m_C0, m_04, 0);
-        return 0;
-    }
+        case 0x7D1:
+        {
+            dword v9 = message->reserved;
+            SEA_SECTOR_SHIP *shipData = (SEA_SECTOR_SHIP *)v9;
 
-    case 0x7D9:
-        (VAPI_EVENT_OF(m_api))(m_api, 0x7D9, m_B4, m_04, "s", message->reserved, &message->argument);
-        return 0;
+            if (!v9)
+                return (dword)-1;
 
-    case 0xBB8:
-        (VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_B4, m_04, "s", message->reserved, &message->argument);
-        (VAPI_EVENT_OF(m_api))(m_api, 0x13, m_B4, m_04, "l", m_B0);
-        return 0;
+            if (!strlen(shipData->name))
+                return (dword)-1;
+
+            dword ship = m_api->v35("ship", 4, 0);
+            SEA_SECTOR_LINK *entity = (SEA_SECTOR_LINK *)m_api->v40(ship);
+
+            if (entity)
+            {
+                entity->m_50 = v9;
+                shipData->m_1BC = ship;
+
+                if (!strlen(shipData->cargo))
+                    strcpy(shipData->cargo, "Cannonballs");
+
+                if (shipData->m_1C4 == 1)
+                {
+                    (VAPI_EVENT_OF(m_api))(m_api, 0x7EA, m_B4, m_04, "l", ship);
+                    (VAPI_EVENT_OF(m_api))(m_api, 0x7EA, m_B8, m_04, "ll", 0, ship);
+                    (VAPI_EVENT_OF(m_api))(m_api, 0x7EA, m_C0, m_04, "l", ship);
+                }
+            }
+
+            return ship;
+        }
+
+        case 0x7D4:
+        {
+            dword data[3];
+            memcpy(data, &message->argument, 12);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x7D4, m_B4, m_04, "s", 0x0C, data);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x7D4, m_C0, m_04, 0);
+            return 0;
+        }
+
+        case 0x7D8:
+        {
+            byte buffer[0x550];
+            memcpy(buffer, &message->argument, 0x550);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x7D8, m_B4, m_04, "s", 0x550, buffer);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x7D4, m_C0, m_04, 0);
+            return 0;
+        }
+
+        case 0x7D9:
+            (VAPI_EVENT_OF(m_api))(m_api, 0x7D9, m_B4, m_04, "s", message->reserved, &message->argument);
+            return 0;
+
+        case 0xBB8:
+            (VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_B4, m_04, "s", message->reserved, &message->argument);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x13, m_B4, m_04, "l", m_B0);
+            return 0;
     }
 
     return 0;

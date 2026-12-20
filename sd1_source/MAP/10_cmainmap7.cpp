@@ -110,51 +110,51 @@ BOOL CMainMap::Execute(DWORD deltaTime)
             {
                 switch (g_unk_10055544)
                 {
-                case 1:
-                    if (m_167BD8 <= 0.0f)
+                    case 1:
+                        if (m_167BD8 <= 0.0f)
+                            moving = false;
+                        m_167BD8 -= (float)speed;
+                        m_038 = 1;
+                        break;
+                    case 2:
+                        m_167BD4 += (float)speed;
+                        m_167BD8 -= (float)speed;
+                        m_038 = 1;
+                        break;
+                    case 3:
+                        m_167BD4 += (float)speed;
+                        m_038 = 1;
+                        break;
+                    case 4:
+                        m_167BD4 += (float)speed;
+                        m_167BD8 += (float)speed;
+                        m_038 = 1;
+                        break;
+                    case 5:
+                        m_167BD8 += (float)speed;
+                        m_038 = 1;
+                        break;
+                    case 6:
+                        m_167BD8 += (float)speed;
+                        m_167BD4 -= (float)speed;
+                        m_038 = 1;
+                        break;
+                    case 7:
+                        if (m_167BD4 <= 0.0f)
+                            moving = false;
+                        m_167BD4 -= (float)speed;
+                        m_038 = 1;
+                        break;
+                    case 8:
+                        if (m_167BD4 <= 0.0f && m_167BD8 <= 0.0f)
+                            moving = false;
+                        m_167BD8 -= (float)speed;
+                        m_167BD4 -= (float)speed;
+                        m_038 = 1;
+                        break;
+                    default:
                         moving = false;
-                    m_167BD8 -= (float)speed;
-                    m_038 = 1;
-                    break;
-                case 2:
-                    m_167BD4 += (float)speed;
-                    m_167BD8 -= (float)speed;
-                    m_038 = 1;
-                    break;
-                case 3:
-                    m_167BD4 += (float)speed;
-                    m_038 = 1;
-                    break;
-                case 4:
-                    m_167BD4 += (float)speed;
-                    m_167BD8 += (float)speed;
-                    m_038 = 1;
-                    break;
-                case 5:
-                    m_167BD8 += (float)speed;
-                    m_038 = 1;
-                    break;
-                case 6:
-                    m_167BD8 += (float)speed;
-                    m_167BD4 -= (float)speed;
-                    m_038 = 1;
-                    break;
-                case 7:
-                    if (m_167BD4 <= 0.0f)
-                        moving = false;
-                    m_167BD4 -= (float)speed;
-                    m_038 = 1;
-                    break;
-                case 8:
-                    if (m_167BD4 <= 0.0f && m_167BD8 <= 0.0f)
-                        moving = false;
-                    m_167BD8 -= (float)speed;
-                    m_167BD4 -= (float)speed;
-                    m_038 = 1;
-                    break;
-                default:
-                    moving = false;
-                    break;
+                        break;
                 }
             }
             if (m_167BD4 < 0.0f)
@@ -304,11 +304,11 @@ BOOL CMainMap::Execute(DWORD deltaTime)
             m_167BB4 = m_167BAC;
             m_167BB8 = m_167BB0;
 
-            if (m_167B98 != g_player->m_time.dateParts[5] || m_167B90 != g_player->m_time.dateParts[3] ||
-                m_167B94 != g_player->m_time.dateParts[4])
+            if (m_167B98 != g_player->m_time.dateParts[5] || m_167B90 != g_player->m_time.dateParts[3]
+                || m_167B94 != g_player->m_time.dateParts[4])
             {
                 int month = g_player->m_time.dateParts[4];
-                const char * monthName = (month >= 1 && month <= 12) ? g_monthTable[month - 1] : "";
+                const char *monthName = (month >= 1 && month <= 12) ? g_monthTable[month - 1] : "";
                 sprintf(buffer, aDS_0, g_player->m_time.dateParts[3], monthName);
                 m_editTime->SetText(buffer);
                 m_167B84 = g_player->m_time.dateParts[0];
@@ -323,16 +323,17 @@ BOOL CMainMap::Execute(DWORD deltaTime)
         for (int fi = 0; fi < 4; ++fi)
             g_flagCounts[fi] += (int)deltaTime;
 
-        if (m_167BDC == 0 && (m_167B98 != g_player->m_time.dateParts[5] || m_167B90 != g_player->m_time.dateParts[3] ||
-                              m_167B8C != g_player->m_time.dateParts[2] || m_167B88 != g_player->m_time.dateParts[1] ||
-                              m_167B94 != g_player->m_time.dateParts[4]))
+        if (m_167BDC == 0
+            && (m_167B98 != g_player->m_time.dateParts[5] || m_167B90 != g_player->m_time.dateParts[3]
+                || m_167B8C != g_player->m_time.dateParts[2] || m_167B88 != g_player->m_time.dateParts[1]
+                || m_167B94 != g_player->m_time.dateParts[4]))
         {
             int hour = g_player->m_time.dateParts[2];
             int minute = g_player->m_time.dateParts[1];
             int day = g_player->m_time.dateParts[3];
             int month = g_player->m_time.dateParts[4];
-            const char * monthName = (month >= 1 && month <= 12) ? g_monthTable[month - 1] : "";
-            const char * period;
+            const char *monthName = (month >= 1 && month <= 12) ? g_monthTable[month - 1] : "";
+            const char *period;
             int displayHour = hour;
             if (hour < 12)
                 period = aAm;
@@ -357,8 +358,8 @@ BOOL CMainMap::Execute(DWORD deltaTime)
         {
             if (g_player->m_time.dateParts[4] == g_playerF4)
             {
-                if (((m_167BDC != 0 && m_064 == 0) || m_167C34 == 7) &&
-                    (int)(g_player->m_time.dateParts[3] / 7) != m_56870)
+                if (((m_167BDC != 0 && m_064 == 0) || m_167C34 == 7)
+                    && (int)(g_player->m_time.dateParts[3] / 7) != m_56870)
                 {
                     int week = g_player->m_time.dateParts[3] / 7;
                     m_56870 = week;

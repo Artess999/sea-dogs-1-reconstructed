@@ -3,7 +3,7 @@
 #include "api2d.h"
 
 // 0x10011850
-int __fastcall sub_10011850(API2D * api2d)
+int __fastcall sub_10011850(API2D *api2d)
 {
     dword_10041F5C = api2d;
     for (int i = 0; i < 0x400; ++i)
@@ -25,9 +25,9 @@ void __stdcall sub_10011880(float sx, float sy)
 }
 
 // 0x100118A0
-int __fastcall sub_100118A0(const char * name)
+int __fastcall sub_100118A0(const char *name)
 {
-    FILE * f = fopen(name, aR);
+    FILE *f = fopen(name, aR);
     if (!f)
         return 0;
     fclose(f);
@@ -52,13 +52,13 @@ void sub_100118D0()
 }
 
 // 0x10011960
-BOOL __fastcall sub_10011960(POINT * pt)
+BOOL __fastcall sub_10011960(POINT *pt)
 {
     return GetCursorPos(pt);
 }
 
 // 0x10011970
-int __fastcall sub_10011970(const char * name, const char * suffix, const char * prefix)
+int __fastcall sub_10011970(const char *name, const char *suffix, const char *prefix)
 {
     char base[256];
     char buffer[256];
@@ -86,7 +86,7 @@ void sub_10011A10()
 }
 
 // 0x10011A70
-int __fastcall sub_10011A70(RECT * rect)
+int __fastcall sub_10011A70(RECT *rect)
 {
     int result = (int)dword_10041F5C->v02(rect);
     if (result >= 0)
@@ -99,7 +99,7 @@ int __fastcall sub_10011A70(RECT * rect)
 }
 
 // 0x10011AA0
-int __fastcall sub_10011AA0(const char * name, const char * prefix)
+int __fastcall sub_10011AA0(const char *name, const char *prefix)
 {
     char path[256];
     memcpy(path, &word_10041F60, 2);
@@ -112,7 +112,7 @@ int __fastcall sub_10011AA0(const char * name, const char * prefix)
 }
 
 // 0x10011B50
-int __fastcall sub_10011B50(const char * name, const char * prefix)
+int __fastcall sub_10011B50(const char *name, const char *prefix)
 {
     char path[256];
     memcpy(path, &word_10041F64, 2);
@@ -142,13 +142,13 @@ int __fastcall sub_10011B50(const char * name, const char * prefix)
 }
 
 // 0x10011CA0
-const char * __fastcall sub_10011CA0(const char * text, char * out, const char * delim)
+const char *__fastcall sub_10011CA0(const char *text, char *out, const char *delim)
 {
     if (!text || !out || !delim)
         return 0;
 
-    const char * src = text;
-    char * dst = out;
+    const char *src = text;
+    char *dst = out;
     int count = (int)strlen(text);
     while (count--)
     {
@@ -165,7 +165,7 @@ const char * __fastcall sub_10011CA0(const char * text, char * out, const char *
 }
 
 // 0x10011D00
-void __fastcall sub_10011D00(RECT * src, RECT * dst)
+void __fastcall sub_10011D00(RECT *src, RECT *dst)
 {
     int screenWidth = (int)(flt_1001A36C * flt_1001CF7C + flt_1001A368);
     int screenHeight = (int)(flt_1001A364 * flt_1001CF80 + flt_1001A368);
@@ -206,7 +206,7 @@ void __fastcall sub_10011D00(RECT * src, RECT * dst)
 }
 
 // 0x10011E50
-void __fastcall sub_10011E50(RECT * src, RECT * dst, RECT * bounds)
+void __fastcall sub_10011E50(RECT *src, RECT *dst, RECT *bounds)
 {
     int boundsRight = bounds->right;
     int boundsBottom = bounds->bottom;
@@ -284,7 +284,7 @@ void __fastcall sub_10012060(int surface, int image, int x, int y, int flag)
 }
 
 // 0x100120F0
-void __fastcall sub_100120F0(int surface, int image, RECT * bounds, int x, int y, int flag)
+void __fastcall sub_100120F0(int surface, int image, RECT *bounds, int x, int y, int flag)
 {
     if (surface >= -2 && image >= 0)
     {
@@ -299,7 +299,7 @@ void __fastcall sub_100120F0(int surface, int image, RECT * bounds, int x, int y
 }
 
 // 0x10012180
-void __fastcall sub_10012180(int surface, int image, RECT * rect, int flag)
+void __fastcall sub_10012180(int surface, int image, RECT *rect, int flag)
 {
     if (surface >= -2 && image >= 0)
     {
@@ -311,7 +311,7 @@ void __fastcall sub_10012180(int surface, int image, RECT * rect, int flag)
 }
 
 // 0x100121E0
-void __fastcall sub_100121E0(int surface, int image, RECT * rect, int x, int y, int flag)
+void __fastcall sub_100121E0(int surface, int image, RECT *rect, int x, int y, int flag)
 {
     if (surface >= -2 && image >= 0)
     {
@@ -323,7 +323,7 @@ void __fastcall sub_100121E0(int surface, int image, RECT * rect, int x, int y, 
 }
 
 // 0x10012240
-void __fastcall sub_10012240(int surface, int image, RECT * rect, int a4, int a5, int flag)
+void __fastcall sub_10012240(int surface, int image, RECT *rect, int a4, int a5, int flag)
 {
     if (surface >= -2 && image >= 0)
     {
@@ -339,7 +339,7 @@ void __fastcall sub_10012240(int surface, int image, RECT * rect, int a4, int a5
 }
 
 // 0x100122E0
-void __fastcall sub_100122E0(int surface, int image, RECT * dst, RECT * src, int flag)
+void __fastcall sub_100122E0(int surface, int image, RECT *dst, RECT *src, int flag)
 {
     if (surface >= -2 && image >= 0)
     {
@@ -349,7 +349,7 @@ void __fastcall sub_100122E0(int surface, int image, RECT * dst, RECT * src, int
 }
 
 // 0x10012320
-void __fastcall sub_10012320(int surface, const char * filename)
+void __fastcall sub_10012320(int surface, const char *filename)
 {
     if (surface < 0)
         return;
@@ -359,19 +359,19 @@ void __fastcall sub_10012320(int surface, const char * filename)
     unk_1001CF88.width = (word)rect.right;
     unk_1001CF88.height = (word)rect.bottom;
 
-    FILE * stream = fopen(filename, aWB_0);
+    FILE *stream = fopen(filename, aWB_0);
     if (!stream)
         return;
 
     fwrite(&unk_1001CF88, 0x12, 1, stream);
     dword_10041F5C->v09(surface, 0);
-    void * locked = dword_10041F5C->v11(surface);
+    void *locked = dword_10041F5C->v11(surface);
     if (!locked)
         return;
 
     dword pitch = dword_10041F5C->v07(surface, 0);
-    word * pixels = (word *)locked;
-    word * row = pixels + ((rect.bottom * pitch) >> 1);
+    word *pixels = (word *)locked;
+    word *row = pixels + ((rect.bottom * pitch) >> 1);
     int rowIndex = 0;
     if (rect.bottom > 0)
     {
@@ -379,11 +379,11 @@ void __fastcall sub_10012320(int surface, const char * filename)
         while (1)
         {
             row -= rowWords;
-            word * src = row;
+            word *src = row;
             if (sub_10012490)
             {
-                word * s = src;
-                word * d = unk_10040A5C;
+                word *s = src;
+                word *d = unk_10040A5C;
                 dword count = pitch >> 1;
                 do
                 {
@@ -409,7 +409,7 @@ void __fastcall sub_10012320(int surface, const char * filename)
 }
 
 // 0x10012490
-int __fastcall sub_10012490(API2D * api2d)
+int __fastcall sub_10012490(API2D *api2d)
 {
     return (int)api2d->v14();
 }

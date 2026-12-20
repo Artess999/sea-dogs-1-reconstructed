@@ -12,7 +12,7 @@ FLY_BASE::FLY_BASE()
     m_handle = -1;
 }
 
-dword FLY_BASE::Init(void * api)
+dword FLY_BASE::Init(void *api)
 {
     (void)api;
     m_flags = 0x10;
@@ -25,7 +25,7 @@ dword FLY_BASE::Realize(dword delta)
     return 0;
 }
 
-dword FLY_BASE::ProcessMessage(MESSAGE * message)
+dword FLY_BASE::ProcessMessage(MESSAGE *message)
 {
     (void)message;
     return 0;
@@ -55,12 +55,12 @@ dword FLY_BASE::f4(dword a, dword b)
     return 1;
 }
 
-__declspec(dllexport) Entity * CreateEntity()
+__declspec(dllexport) Entity *CreateEntity()
 {
     return new FLY;
 }
 
-dword FLY::Init(void * api)
+dword FLY::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!m_api)
@@ -111,7 +111,7 @@ dword FLY::f4(dword a, dword b)
     return 1;
 }
 
-dword FLY::ProcessMessage(MESSAGE * message)
+dword FLY::ProcessMessage(MESSAGE *message)
 {
     if (!message)
         return -1;

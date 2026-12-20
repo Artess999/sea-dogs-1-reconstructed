@@ -4,7 +4,7 @@
 #include <string.h>
 #include "FANTOMS.h"
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     return new FANTOMS;
 }
@@ -13,7 +13,7 @@ FANTOMS::~FANTOMS()
 {
 }
 
-dword FANTOMS::Init(void * api)
+dword FANTOMS::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!m_api)
@@ -29,7 +29,7 @@ dword FANTOMS::Realize(dword delta)
 
 void FANTOMS::LoadShipNames()
 {
-    FANTOMS_WORLD * world = (FANTOMS_WORLD *)m_api->v31();
+    FANTOMS_WORLD *world = (FANTOMS_WORLD *)m_api->v31();
     char path[256];
     int i = 0;
     while (i < FANTOMS_NATION_LIMIT)
@@ -38,7 +38,7 @@ void FANTOMS::LoadShipNames()
         if (world)
         {
             sprintf(path, "RESOURCE\\TEXTS\\%s\\GOODS\\NATIONS\\names_%s.txt", world->name, m_data.m_nations[i].name);
-            FILE * f = fopen(path, "r");
+            FILE *f = fopen(path, "r");
             if (f)
             {
                 while (!feof(f))
@@ -47,7 +47,7 @@ void FANTOMS::LoadShipNames()
                         break;
                     m_data.m_names[i][m_data.m_nameCounts[i]].name[0] = 0;
                     fgets(m_data.m_names[i][m_data.m_nameCounts[i]].name, 96, f);
-                    char * name = m_data.m_names[i][m_data.m_nameCounts[i]].name;
+                    char *name = m_data.m_names[i][m_data.m_nameCounts[i]].name;
                     while (strlen(name) > 0 && name[strlen(name) - 1] < ' ')
                     {
                         name[strlen(name) - 1] = 0;
@@ -65,7 +65,7 @@ void FANTOMS::LoadShipNames()
     }
 }
 
-dword FANTOMS::GetShipName(int nation, char * result)
+dword FANTOMS::GetShipName(int nation, char *result)
 {
     if (result)
     {
@@ -111,7 +111,7 @@ void FANTOMS::LoadGoods()
     idf.Close();
 }
 
-int FANTOMS::CalcWeight(FantomShip * ship)
+int FANTOMS::CalcWeight(FantomShip *ship)
 {
     int total = 0;
     if (!ship)
@@ -128,11 +128,11 @@ int FANTOMS::CalcWeight(FantomShip * ship)
     return total;
 }
 
-dword FANTOMS::ProcessMessage(MESSAGE * message)
+dword FANTOMS::ProcessMessage(MESSAGE *message)
 {
     if (!message)
         return 0;
-    FANTOMS_EVENT_MESSAGE * msg = (FANTOMS_EVENT_MESSAGE *)&message->reserved;
+    FANTOMS_EVENT_MESSAGE *msg = (FANTOMS_EVENT_MESSAGE *)&message->reserved;
     if (message->head.type != 0x0E)
         return 1;
 
@@ -141,7 +141,7 @@ dword FANTOMS::ProcessMessage(MESSAGE * message)
     LoadShipNames();
     LoadGoods();
 
-    FANTOMS_SHIP_SOURCE * owner = msg->owner;
+    FANTOMS_SHIP_SOURCE *owner = msg->owner;
     dword eventSize = msg->payloadSize;
     if (eventSize != 232)
         MessageBoxA(NULL, "MapEvent size dismatch in fantoms", "ERROR", 0);
@@ -170,7 +170,7 @@ dword FANTOMS::ProcessMessage(MESSAGE * message)
                         char buffer[256];
                         sprintf(buffer, "fantom %d", fantomNumber++);
                         m_ships[m_shipIndex]->SetName(buffer);
-                        FANTOMS_SHIP_RECORD * record = &m_data.m_ships[m_event.m_ships[group * 24 + slot]];
+                        FANTOMS_SHIP_RECORD *record = &m_data.m_ships[m_event.m_ships[group * 24 + slot]];
                         strcpy(m_ships[m_shipIndex]->m_block4D4.filename, record->filename);
                         int shipClass = record->classId;
                         if (shipClass)

@@ -69,8 +69,8 @@ dword CLogBook::Init()
         STATUS_CreateButton(aLogbook_1, aLbPrev, m_surface4, 7, 0, 0x0F, (int)CLogBook::ButtonCallback, this,
                             &m_buttons[7], m_wrapper);
 
-        CButton * next = (CButton *)m_buttons[6].m_control;
-        CButton * prev = (CButton *)m_buttons[7].m_control;
+        CButton *next = (CButton *)m_buttons[6].m_control;
+        CButton *prev = (CButton *)m_buttons[7].m_control;
         next->m_28 |= 0x10;
         prev->m_28 |= 0x10;
         strcpy(next->m_title, aPage1);
@@ -162,7 +162,7 @@ dword CLogBook::Start()
 }
 
 // 0x10001E50
-char * CLogBook::LoadQuestText(const char * name)
+char *CLogBook::LoadQuestText(const char *name)
 {
     HANDLE h = CreateFileA(name, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
     if (h == INVALID_HANDLE_VALUE)
@@ -171,14 +171,14 @@ char * CLogBook::LoadQuestText(const char * name)
     if (!size)
         return 0;
 
-    char * raw = (char *)malloc(size);
-    char * out = (char *)malloc(size);
+    char *raw = (char *)malloc(size);
+    char *out = (char *)malloc(size);
     DWORD read = 0;
     ReadFile(h, raw, size, &read, 0);
     CloseHandle(h);
 
-    char * src = raw;
-    char * dst = out;
+    char *src = raw;
+    char *dst = out;
     unsigned int remaining = size;
     while (remaining > 0)
     {
@@ -208,7 +208,7 @@ char * CLogBook::LoadQuestText(const char * name)
 }
 
 // 0x10001F20
-void CLogBook::ListPages(char * text)
+void CLogBook::ListPages(char *text)
 {
     try
     {
@@ -222,9 +222,9 @@ void CLogBook::ListPages(char * text)
         m_lines[0] = text;
         int linesPerPage = m_editPage1->m_visibleLines;
         int widthMax = 2 * (m_editPage1->m_rect.right - m_editPage1->m_rect.left) - 0x14;
-        STATUS_GLYPH * glyphs = ArgList->m_fonts[fontId].glyphs;
+        STATUS_GLYPH *glyphs = ArgList->m_fonts[fontId].glyphs;
         int linesLeft = linesPerPage;
-        char * p = text;
+        char *p = text;
 
         while (m_lineCount < 0x3FFF)
         {
@@ -249,7 +249,7 @@ void CLogBook::ListPages(char * text)
             {
                 if (count > 0)
                 {
-                    char * q = p;
+                    char *q = p;
                     int remain = count;
                     while (remain > 0)
                     {
@@ -328,10 +328,10 @@ dword CLogBook::Realize()
         {
             BlitImageAuto(m_surface8, m_surface4, 0, 0, 0);
             m_wrapper->UpdateAll();
-            dword * flags = g_player->m_pFlags;
+            dword *flags = g_player->m_pFlags;
             if (flags)
             {
-                char * texts[5] = { m_textNeutral, m_textKeyName, m_textHostile, m_textAccepted, m_textNotAccepted };
+                char *texts[5] = {m_textNeutral, m_textKeyName, m_textHostile, m_textAccepted, m_textNotAccepted};
                 for (int i = 0; i < 4; ++i)
                 {
                     if (i == 1)
@@ -479,7 +479,7 @@ dword CLogBook::NewPage(long delta)
 }
 
 // 0x10002650
-dword __fastcall CLogBook::ButtonCallback(CButton * b, CLogBook * self)
+dword __fastcall CLogBook::ButtonCallback(CButton *b, CLogBook *self)
 {
     try
     {
@@ -496,31 +496,31 @@ dword __fastcall CLogBook::ButtonCallback(CButton * b, CLogBook * self)
         {
             switch (id)
             {
-            case 0:
-                STATUS_SwitchScreen(0x0A);
-                break;
-            case 1:
-                STATUS_SwitchScreen(0);
-                break;
-            case 2:
-                STATUS_SwitchScreen(1);
-                break;
-            case 3:
-                STATUS_SwitchScreen(2);
-                break;
-            case 4:
-                STATUS_SwitchScreen(3);
-                break;
-            case 6:
-                if (clicked)
-                    self->NewPage(2 * clicked);
-                break;
-            case 7:
-                if (clicked)
-                    self->NewPage(-2 * clicked);
-                break;
-            default:
-                break;
+                case 0:
+                    STATUS_SwitchScreen(0x0A);
+                    break;
+                case 1:
+                    STATUS_SwitchScreen(0);
+                    break;
+                case 2:
+                    STATUS_SwitchScreen(1);
+                    break;
+                case 3:
+                    STATUS_SwitchScreen(2);
+                    break;
+                case 4:
+                    STATUS_SwitchScreen(3);
+                    break;
+                case 6:
+                    if (clicked)
+                        self->NewPage(2 * clicked);
+                    break;
+                case 7:
+                    if (clicked)
+                        self->NewPage(-2 * clicked);
+                    break;
+                default:
+                    break;
             }
         }
         self->unk_38 = 1;
@@ -540,7 +540,7 @@ dword __fastcall CLogBook::ButtonCallback(CButton * b, CLogBook * self)
 }
 
 // 0x100027B0
-dword __fastcall CLogBook::EditHelpCallback(CEdit * e, CLogBook * self)
+dword __fastcall CLogBook::EditHelpCallback(CEdit *e, CLogBook *self)
 {
     try
     {

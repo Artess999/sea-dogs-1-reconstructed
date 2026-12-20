@@ -11,11 +11,11 @@
 // Kept unreferenced: /OPT:REF drops its code, but the object still carries the
 // malloc/free/strncmp references that pull the reference CRT closure. Keep the
 // call order (free, malloc, strncmp, free): it fixes the CRT pull order.
-void DIALOG_EDITOR_dead_strings(char * a, char * b)
+void DIALOG_EDITOR_dead_strings(char *a, char *b)
 {
     free(a);
 
-    char * p = (char *)malloc(4);
+    char *p = (char *)malloc(4);
 
     if (!p)
         return;

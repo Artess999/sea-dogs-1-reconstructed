@@ -31,7 +31,7 @@ ENGINE_IDF::ENGINE_IDF()
     m_cacheEnabled = 1;
 }
 
-int ENGINE_IDF::Open(const char * fileName)
+int ENGINE_IDF::Open(const char *fileName)
 {
     m_file = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
     if (m_file == (HANDLE)-1)

@@ -55,7 +55,7 @@ void FISH_UNIT::Update(float delta)
     m_04 = 0;
 }
 
-void FISH_UNIT::MakeMatrix(float * matrix)
+void FISH_UNIT::MakeMatrix(float *matrix)
 {
     float angle = m_yaw + 1.5707964f;
     matrix[3] = 0.0f;

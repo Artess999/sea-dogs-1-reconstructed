@@ -14,7 +14,7 @@ ITEM_BASE::ITEM_BASE()
     m_handle = -1;
 }
 
-dword ITEM_BASE::Init(void * api)
+dword ITEM_BASE::Init(void *api)
 {
     (void)api;
     m_flags = 0x10;
@@ -44,7 +44,7 @@ dword ITEM_BASE::Realize(dword delta)
     return 0;
 }
 
-dword ITEM_BASE::ProcessMessage(MESSAGE * message)
+dword ITEM_BASE::ProcessMessage(MESSAGE *message)
 {
     (void)message;
     return 0;
@@ -57,7 +57,7 @@ dword ITEM_BASE::f4(dword a, dword b)
     return 1;
 }
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
     return new ITEM;

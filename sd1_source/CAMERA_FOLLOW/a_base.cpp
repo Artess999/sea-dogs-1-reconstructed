@@ -11,7 +11,7 @@ CAMERA_FOLLOW_BASE::CAMERA_FOLLOW_BASE()
     m_handle = -1;
 }
 
-dword CAMERA_FOLLOW_BASE::Init(void * api)
+dword CAMERA_FOLLOW_BASE::Init(void *api)
 {
     (void)api;
     m_flags = 0x10;
@@ -24,7 +24,7 @@ dword CAMERA_FOLLOW_BASE::Realize(dword delta)
     return 0;
 }
 
-dword CAMERA_FOLLOW_BASE::ProcessMessage(MESSAGE * message)
+dword CAMERA_FOLLOW_BASE::ProcessMessage(MESSAGE *message)
 {
     (void)message;
     return 0;

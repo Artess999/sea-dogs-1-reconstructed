@@ -41,7 +41,7 @@ dword CLogBook::SetCurrentQuest(long q)
 }
 
 // 0x1000CC70
-void __stdcall CSStuff::GetSkills(unsigned code, long * own, long * other)
+void __stdcall CSStuff::GetSkills(unsigned code, long *own, long *other)
 {
     if ((int)code < 0 || code >= 9)
         return;
@@ -61,7 +61,7 @@ void __stdcall CSStuff::GetSkills(unsigned code, long * own, long * other)
 // 0x1000D080
 void CSStuff::AddOneSkillPoint()
 {
-    STUFF_PLAYER_VIEW * player = (STUFF_PLAYER_VIEW *)g_player;
+    STUFF_PLAYER_VIEW *player = (STUFF_PLAYER_VIEW *)g_player;
     if (player->m_freeSkillPoints <= 0)
         return;
     int skill = m_selectedSkill;
@@ -77,7 +77,7 @@ void CSStuff::AddOneSkillPoint()
 // 0x1000D0D0
 void CSStuff::DelOneSkillPoint()
 {
-    STUFF_PLAYER_VIEW * player = (STUFF_PLAYER_VIEW *)g_player;
+    STUFF_PLAYER_VIEW *player = (STUFF_PLAYER_VIEW *)g_player;
     if (player->m_freeSkillPoints <= 0)
         return;
     int skill = m_selectedSkill;
@@ -94,7 +94,7 @@ void CSStuff::DelOneSkillPoint()
 void CSStuff::ProcessOfficersOrder()
 {
     int count = 0;
-    int * dst = &m_officerOrder[0];
+    int *dst = &m_officerOrder[0];
     int i;
     for (i = 0; i < 6; ++i)
     {
@@ -134,14 +134,14 @@ dword UI_PANEL::ProcessMessage(LPBYTE pMData)
 }
 
 // 0x10012EE0 -- split token before first delimiter char; returns pointer after it
-char * __fastcall STATUS_CutToken(const char * src, char * dst, const char * delims)
+char *__fastcall STATUS_CutToken(const char *src, char *dst, const char *delims)
 {
     if (!src || !dst || !delims)
         return 0;
     unsigned int len = (unsigned int)strlen(src) + 1;
     int remaining = (int)len - 2;
-    const char * p = src;
-    char * out = dst;
+    const char *p = src;
+    char *out = dst;
     if (len != 1)
     {
         char delim = delims[0];
@@ -153,14 +153,14 @@ char * __fastcall STATUS_CutToken(const char * src, char * dst, const char * del
         } while (remaining--);
     }
     *out = 0;
-    char * result = const_cast<char *>(p + 1);
+    char *result = const_cast<char *>(p + 1);
     if (remaining <= 0)
         return const_cast<char *>(p);
     return result;
 }
 
 // 0x10001580
-const char * STATUS_IDF::FindField(int record, const char * fieldName)
+const char *STATUS_IDF::FindField(int record, const char *fieldName)
 {
     if (record >= m_recordCount)
         return 0;

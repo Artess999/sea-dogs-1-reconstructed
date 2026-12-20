@@ -17,104 +17,104 @@ struct FORT_POINT;
 // feed the target key.
 struct FORT_EVENT_DATA
 {
-    byte unk_00[0xF0]; // +0x000 .. +0x0EF
-    dword unk_F0;      // +0x0F0
-    dword unk_F4;      // +0x0F4
-    dword unk_F8;      // +0x0F8
+    byte unk_00[0xF0];  // +0x000 .. +0x0EF
+    dword unk_F0;       // +0x0F0
+    dword unk_F4;       // +0x0F4
+    dword unk_F8;       // +0x0F8
 };
 
 // The object returned by v40(handle); +0x20 holds the owning entity id.
 struct FORT_HANDLE_OBJECT
 {
-    byte unk_00[0x20]; // +0x00 .. +0x1F
-    dword m_owner;     // +0x20
+    byte unk_00[0x20];  // +0x00 .. +0x1F
+    dword m_owner;      // +0x20
 };
 
 struct FORT_SYSTEMDATA
 {
-    char pad0[0x4F8];  // +0x000 .. +0x4F7
-    char name[0x20];   // +0x4F8 .. +0x517
-    dword d_518;       // +0x518
-    dword d_51C;       // +0x51C
-    float f_520;       // +0x520
-    char pad1[0x29C];  // +0x524 .. +0x7BF
-    dword d_7C0;       // +0x7C0
-    char pad2[0x38];   // +0x7C4 .. +0x7FB
-    dword targets[16]; // +0x7FC .. +0x83B
+    char pad0[0x4F8];   // +0x000 .. +0x4F7
+    char name[0x20];    // +0x4F8 .. +0x517
+    dword d_518;        // +0x518
+    dword d_51C;        // +0x51C
+    float f_520;        // +0x520
+    char pad1[0x29C];   // +0x524 .. +0x7BF
+    dword d_7C0;        // +0x7C0
+    char pad2[0x38];    // +0x7C4 .. +0x7FB
+    dword targets[16];  // +0x7FC .. +0x83B
 };
 
 struct FORT_HIT
 {
-    int group; // +0x00
-    int point; // +0x04
+    int group;  // +0x00
+    int point;  // +0x04
 };
 
 struct FORT_RECORD
 {
-    int id;             // +0x00 (object +0x16C)
-    dword key;          // +0x04
-    int count;          // +0x08
-    FORT_HIT hits[128]; // +0x0C .. +0x40B
+    int id;              // +0x00 (object +0x16C)
+    dword key;           // +0x04
+    int count;           // +0x08
+    FORT_HIT hits[128];  // +0x0C .. +0x40B
 };
 
 // One entry of a group's point array (0x28 bytes stride).
 struct FORT_POINT
 {
-    float x;           // +0x00
-    float y;           // +0x04
-    float z;           // +0x08
-    byte unk_0C[0x08]; // +0x0C .. +0x13
-    dword unk_14;      // +0x14
-    dword unk_18;      // +0x18
-    byte unk_1C[0x0C]; // +0x1C .. +0x27
+    float x;            // +0x00
+    float y;            // +0x04
+    float z;            // +0x08
+    byte unk_0C[0x08];  // +0x0C .. +0x13
+    dword unk_14;       // +0x14
+    dword unk_18;       // +0x18
+    byte unk_1C[0x0C];  // +0x1C .. +0x27
 };
 
 // The group object returned by v21; its point count is at +0x08.
 struct FORT_TARGET_GROUP
 {
-    byte unk_00[0x08]; // +0x00 .. +0x07
-    int count;         // +0x08
+    byte unk_00[0x08];  // +0x00 .. +0x07
+    int count;          // +0x08
 };
 
 // Message layout for type 0x19 (payload starts right after the 16-byte head).
 struct FORT_MESSAGE_19
 {
-    MESSAGE_HEAD head; // +0x00
-    dword m_10;        // +0x10
-    float m_14;        // +0x14
-    float m_18;        // +0x18
-    float m_1C;        // +0x1C
-    dword m_20;        // +0x20
-    float m_24;        // +0x24
-    float m_28;        // +0x28
-    dword m_2C;        // +0x2C
-    dword m_30;        // +0x30
-    dword m_34;        // +0x34
-    dword m_38;        // +0x38
-    dword m_3C;        // +0x3C
-    float m_40;        // +0x40
+    MESSAGE_HEAD head;  // +0x00
+    dword m_10;         // +0x10
+    float m_14;         // +0x14
+    float m_18;         // +0x18
+    float m_1C;         // +0x1C
+    dword m_20;         // +0x20
+    float m_24;         // +0x24
+    float m_28;         // +0x28
+    dword m_2C;         // +0x2C
+    dword m_30;         // +0x30
+    dword m_34;         // +0x34
+    dword m_38;         // +0x38
+    dword m_3C;         // +0x3C
+    float m_40;         // +0x40
 };
 
 // Message layout for type 0xF0AA.
 struct FORT_MESSAGE_AA
 {
-    MESSAGE_HEAD head; // +0x00
-    float m_10;        // +0x10
-    float m_14;        // +0x14
-    float m_18;        // +0x18
-    float m_1C;        // +0x1C
-    float m_20;        // +0x20
+    MESSAGE_HEAD head;  // +0x00
+    float m_10;         // +0x10
+    float m_14;         // +0x14
+    float m_18;         // +0x18
+    float m_1C;         // +0x1C
+    float m_20;         // +0x20
 };
 
 class FORT_BASE : public Entity
 {
-  public:
+public:
     FORT_BASE();
 
-    virtual dword Init(void * api);
+    virtual dword Init(void *api);
     virtual dword Realize(dword delta);
     virtual dword f4(dword a, dword b);
-    virtual dword ProcessMessage(MESSAGE * message);
+    virtual dword ProcessMessage(MESSAGE *message);
     virtual dword SetValue(dword index, float value);
     virtual dword Set6(float v0, float v1, float v2, float v3, float v4, float v5);
 
@@ -131,7 +131,7 @@ class FORT_BASE : public Entity
     char pad2[0x08];        // +0x038 .. +0x03F
     dword m_40;             // +0x040
     char pad3[0x0C];        // +0x044 .. +0x04F
-    FORT_SYSTEMDATA * m_50; // +0x050
+    FORT_SYSTEMDATA *m_50;  // +0x050
     char pad4[0x30];        // +0x054 .. +0x083
     float m_matrix[16];     // +0x084 .. +0x0C3
     char pad5[0x40];        // +0x0C4 .. +0x103
@@ -142,7 +142,7 @@ class FORT_BASE : public Entity
 
 class FORT : public FORT_BASE
 {
-  public:
+public:
     virtual ~FORT()
     {
         if (m_164 != -1)
@@ -151,22 +151,22 @@ class FORT : public FORT_BASE
             m_api->v37((dword)m_168);
     }
 
-    virtual dword Init(void * api);
+    virtual dword Init(void *api);
     virtual dword Realize(dword delta);
     virtual dword f4(dword a, dword b);
-    virtual dword ProcessMessage(MESSAGE * message);
+    virtual dword ProcessMessage(MESSAGE *message);
 
     void FindTarget(float v0, float v1, float v2, float v3, float v4);
     char UpdateTarget(dword value, int index);
     void CollectTargets(int index, float x, float y, float z);
     void ReleaseTargets(int index);
 
-    VAPI * m_api;              // +0x158
-    SERVICE * m_service2;      // +0x15C
-    SERVICE * m_service3;      // +0x160
-    long m_164;                // +0x164
-    long m_168;                // +0x168
-    FORT_RECORD m_records[16]; // +0x16C .. +0x422B
+    VAPI *m_api;                // +0x158
+    SERVICE *m_service2;        // +0x15C
+    SERVICE *m_service3;        // +0x160
+    long m_164;                 // +0x164
+    long m_168;                 // +0x168
+    FORT_RECORD m_records[16];  // +0x16C .. +0x422B
 };
 
 #endif

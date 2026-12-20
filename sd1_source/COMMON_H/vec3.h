@@ -21,6 +21,7 @@ struct VEC3_UNION
             float y;
             float z;
         };
+
         float f[3];
         dword bits[3];
     };

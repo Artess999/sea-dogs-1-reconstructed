@@ -25,7 +25,7 @@ void MT_PANEL::Draw()
 
 // Place the panel on a rectangle and fill in its vertices. Returns 0 when the
 // owner or the handle is missing.
-dword MT_PANEL::Setup(long handle, RECT rc, SERVICE * owner)
+dword MT_PANEL::Setup(long handle, RECT rc, SERVICE *owner)
 {
     m_owner = owner;
 
@@ -82,7 +82,7 @@ dword MT_PANEL::Setup(long handle, RECT rc, SERVICE * owner)
 
 // Place the panel on a rectangle with two texture sub-rectangles and recompute
 // the gradient ends.
-dword MT_PANEL::SetupTextured(long texture, RECT rcA, SERVICE * owner, RECT rcB, RECT rcC)
+dword MT_PANEL::SetupTextured(long texture, RECT rcA, SERVICE *owner, RECT rcB, RECT rcC)
 {
     if (!Setup(texture, rcA, owner))
         return 0;
@@ -113,7 +113,7 @@ dword MT_PANEL::SetupTextured(long texture, RECT rcA, SERVICE * owner, RECT rcB,
 }
 
 // Move the panel to a rectangle and redraw it.
-void MT_PANEL::SetRect(RECT * rc)
+void MT_PANEL::SetRect(RECT *rc)
 {
     m_rectA = *rc;
 

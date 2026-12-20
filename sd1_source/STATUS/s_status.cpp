@@ -12,7 +12,7 @@
 #include "s_stuff.h"
 
 // 0x100128E0 (empty helper folded with CCustomControl::SetEnabled)
-void __fastcall STATUS_DrawFrame(const char * app, const char * key, int surface)
+void __fastcall STATUS_DrawFrame(const char *app, const char *key, int surface)
 {
 }
 
@@ -26,12 +26,12 @@ void __fastcall STATUS_SwitchScreen(int screen)
     g_currentScreen = screen;
     if (prev < 0)
         return;
-    UI_PANEL * panel = g_screens[prev];
+    UI_PANEL *panel = g_screens[prev];
     panel->Stop();
 }
 
 // 0x10004360
-__declspec(dllexport) Entity * CreateEntity(char *)
+__declspec(dllexport) Entity *CreateEntity(char *)
 {
     return new STATUS;
 }
@@ -83,9 +83,9 @@ STATUS::~STATUS()
 }
 
 // 0x10004500
-dword STATUS::Init(void * apiPtr)
+dword STATUS::Init(void *apiPtr)
 {
-    VAPI * api = (VAPI *)apiPtr;
+    VAPI *api = (VAPI *)apiPtr;
     try
     {
         g_log = (LOG *)api->v12();
@@ -113,6 +113,7 @@ dword STATUS::Init(void * apiPtr)
             int width;
             int height;
         } size;
+
         api->v29(&size);
         g_screenRect.left = 0;
         g_screenRect.top = 0;
@@ -130,7 +131,7 @@ dword STATUS::Init(void * apiPtr)
         SetCurrentSurface((dword)g_field25BD4);
 
         g_localeInfo = (GAME_INFO *)api->v31();
-        const char * lang = g_localeInfo ? g_localeInfo->m_name : aEnglish;
+        const char *lang = g_localeInfo ? g_localeInfo->m_name : aEnglish;
         strcpy(g_languageName, lang);
 
         char buffer[256];
@@ -143,7 +144,7 @@ dword STATUS::Init(void * apiPtr)
 
         lpFileName = new STATUS_PATH(buffer, g_field25F00, lang);
         lpFileName->GetValue(aCommon_0, aPath, ReturnedString);
-        const char * cursor = lpFileName->GetString(aCommon_1, aCursor);
+        const char *cursor = lpFileName->GetString(aCommon_1, aCursor);
         m_84 = LoadCachedImage(cursor, ReturnedString);
 
         g_data = new STATUS_DATA();
@@ -203,7 +204,7 @@ dword STATUS::Realize(dword delta)
             g_field25EF8 = g_player;
             g_fontScale = 0.0f;
             g_field21934 = LoadCachedImage(aOurfaceTga, aFaces);
-            STATUS_PLAYER * p = g_player;
+            STATUS_PLAYER *p = g_player;
             g_field24088 = &p->m_items[0];
             strcpy(aJonhGorynuch, p->m_title);
             g_field2563C = &p->m_crewCur;
@@ -223,12 +224,12 @@ dword STATUS::Realize(dword delta)
             }
             g_field25EFC = shipIndex;
 
-            STATUS_TAVERN_LIST * list = p->m_tavernList;
+            STATUS_TAVERN_LIST *list = p->m_tavernList;
             if (list)
             {
                 for (int i = 0; i < list->m_count; ++i)
                 {
-                    STATUS_TAVERN_INFO * entry = &list->m_entries[i];
+                    STATUS_TAVERN_INFO *entry = &list->m_entries[i];
                     if (_strcmpi(p->m_locationName, entry->m_name))
                         continue;
 
@@ -248,7 +249,7 @@ dword STATUS::Realize(dword delta)
                     }
                     int months = month - entry->m_month;
                     int days = months * 31 + (year - entry->m_year) * 367 - entry->m_day + day;
-                    GAME_ISLAND_DATA * island = &g_data->m_islands[islandIndex];
+                    GAME_ISLAND_DATA *island = &g_data->m_islands[islandIndex];
                     for (int d = 0; d < days; ++d)
                     {
                         entry->m_crewAvailable += rand() % (island->m_type[0] + 1);
@@ -280,7 +281,7 @@ dword STATUS::Realize(dword delta)
             int count = 1;
             for (int i = 1; i < 8; ++i)
             {
-                STATUS_PLAYER * child = g_player->m_children[i];
+                STATUS_PLAYER *child = g_player->m_children[i];
                 if (!child)
                     continue;
                 if (!strlen(child->m_model))
@@ -302,7 +303,7 @@ dword STATUS::Realize(dword delta)
             bool doSwitch = true;
             if (prev >= 0)
             {
-                UI_PANEL * oldPanel = g_screens[prev];
+                UI_PANEL *oldPanel = g_screens[prev];
                 if (!oldPanel->m_flag14)
                     doSwitch = false;
                 else
@@ -362,7 +363,7 @@ dword STATUS::f4(dword, dword viewport)
 }
 
 // 0x100050F0 (slot 6: ProcessMessage(LPBYTE pMData))
-dword STATUS::ProcessMessage(MESSAGE * message)
+dword STATUS::ProcessMessage(MESSAGE *message)
 {
     try
     {
@@ -378,7 +379,7 @@ dword STATUS::ProcessMessage(MESSAGE * message)
             {
                 g_currentScreen = prev;
                 g_screenChanged = 1;
-                UI_PANEL * panel = g_screens[prev];
+                UI_PANEL *panel = g_screens[prev];
                 panel->Stop();
             }
             g_api->v77(1, 0);

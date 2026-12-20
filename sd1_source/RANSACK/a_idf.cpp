@@ -28,7 +28,7 @@ RansackIdf::~RansackIdf()
     m_cacheNext = 0;
 }
 
-int RansackIdf::Open(const char * filename)
+int RansackIdf::Open(const char *filename)
 {
     HANDLE h = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
     m_hFile = h;
@@ -132,7 +132,7 @@ int RansackIdf::LoadRecord(int index)
     return 1;
 }
 
-int RansackIdf::FindRecord(const char * field, const char * value)
+int RansackIdf::FindRecord(const char *field, const char *value)
 {
     m_lastFindRecord = 0;
     if (!m_recordCount)
@@ -152,7 +152,7 @@ int RansackIdf::FindRecord(const char * field, const char * value)
     return -1;
 }
 
-const char * RansackIdf::GetField(int index, const char * field)
+const char *RansackIdf::GetField(int index, const char *field)
 {
     if (index >= m_recordCount)
         return 0;

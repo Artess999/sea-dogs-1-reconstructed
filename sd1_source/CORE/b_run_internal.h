@@ -1,8 +1,8 @@
 // Helper used by CORE_ACTION::RunAction (kept as an inline TU helper so the
 // parser keeps the reference's quoted-token shape).
-static bool ParseQuotedValue(char ** cursor, int * remain, char * out)
+static bool ParseQuotedValue(char **cursor, int *remain, char *out)
 {
-    char * v11 = *cursor;
+    char *v11 = *cursor;
     int v13 = 0;
     if (*v11 != '"')
     {
@@ -21,7 +21,7 @@ static bool ParseQuotedValue(char ** cursor, int * remain, char * out)
             return false;
     }
     int v14 = v13 + 1;
-    char * v16 = &v11[v14];
+    char *v16 = &v11[v14];
     if (*v16 != '"')
     {
         char v15 = *v16;
@@ -45,7 +45,7 @@ static bool ParseQuotedValue(char ** cursor, int * remain, char * out)
     return true;
 }
 
-static int FindPlayerByName(CORE_ACTION * action, const char * name)
+static int FindPlayerByName(CORE_ACTION *action, const char *name)
 {
     for (int i = 0; i < action->m_playerCount; ++i)
     {

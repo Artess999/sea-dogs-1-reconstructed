@@ -10,7 +10,7 @@ typedef RECT_F WS_POS;
 // One wrapped text line shared by the in-game UI controls.
 struct TEXT_LINE
 {
-    const char * start;
+    const char *start;
     int count;
     int width;
 };
@@ -35,12 +35,14 @@ struct UI_FORMAT_BLOCK
     union
     {
         char text[0x100];
+
         struct
         {
             char caption[0x80];
             char caption2[0x80];
         } button;
     } head;
+
     char run[0x80];
     int x;
     int y;
@@ -48,7 +50,7 @@ struct UI_FORMAT_BLOCK
     int type;
     dword surfaces[4];
     byte unk_1A4[0x28];
-    void * widget;
+    void *widget;
 };
 
 struct UI_TEXT_PANEL_STATE

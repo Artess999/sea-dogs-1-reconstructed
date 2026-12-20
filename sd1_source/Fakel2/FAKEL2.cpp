@@ -12,7 +12,7 @@ FAKEL2_BASE::FAKEL2_BASE()
     m_handle = -1;
 }
 
-dword FAKEL2_BASE::Init(void * api)
+dword FAKEL2_BASE::Init(void *api)
 {
     (void)api;
     m_flags = 0x10;
@@ -25,7 +25,7 @@ dword FAKEL2_BASE::Realize(dword delta)
     return 0;
 }
 
-dword FAKEL2_BASE::ProcessMessage(MESSAGE * message)
+dword FAKEL2_BASE::ProcessMessage(MESSAGE *message)
 {
     (void)message;
     return 0;
@@ -55,12 +55,12 @@ dword FAKEL2_BASE::f4(dword a, dword b)
     return 1;
 }
 
-__declspec(dllexport) Entity * CreateEntity()
+__declspec(dllexport) Entity *CreateEntity()
 {
     return new FAKEL2;
 }
 
-dword FAKEL2::Init(void * api)
+dword FAKEL2::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!m_api)
@@ -97,14 +97,14 @@ dword FAKEL2::f4(dword a, dword b)
     if (!m_alive)
         return 0;
 
-    FAKEL2_NODE * node = m_node;
+    FAKEL2_NODE *node = m_node;
 
     if (node)
     {
         const float wx = m_matrix[8] * m_scale[2] + m_matrix[4] * m_scale[1] + m_matrix[0] * m_scale[0] + m_matrix[12];
         const float wy = m_matrix[9] * m_scale[2] + m_matrix[5] * m_scale[1] + m_matrix[1] * m_scale[0] + m_matrix[13];
         const float wz = m_matrix[10] * m_scale[2] + m_matrix[6] * m_scale[1] + m_matrix[2] * m_scale[0] + m_matrix[14];
-        FAKEL2_TARGET * target = m_target;
+        FAKEL2_TARGET *target = m_target;
 
         node->m_30 = 0.2f;
 
@@ -135,7 +135,7 @@ dword FAKEL2::f4(dword a, dword b)
     return 1;
 }
 
-dword FAKEL2::ProcessMessage(MESSAGE * message)
+dword FAKEL2::ProcessMessage(MESSAGE *message)
 {
     MESSAGE_HEAD head;
     FAKEL2_VEC3 pos;
@@ -150,7 +150,7 @@ dword FAKEL2::ProcessMessage(MESSAGE * message)
 
     if (head.type == 0x0E)
     {
-        FAKEL2_FRAME * frame;
+        FAKEL2_FRAME *frame;
         FAKEL2_VEC3 colour;
 
         m_170 = 0.25f;

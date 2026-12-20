@@ -57,7 +57,7 @@ CBoarding::~CBoarding()
 // CBoarding_BASE overrides
 // ---------------------------------------------------------------------------
 
-dword CBoarding::Init(void * api)
+dword CBoarding::Init(void *api)
 {
     try
     {
@@ -73,7 +73,7 @@ dword CBoarding::Init(void * api)
         srand(timeGetTime() ^ ((dword)this - 4));
         for (int i = timeGetTime() % 0xE7; i > 0; --i)
             rand();
-        void * dispatch = m_api->v60(-1);
+        void *dispatch = m_api->v60(-1);
         m_keyTable = (CBOARDING_KEY_TABLE *)(VAPI_EVENT_OF(dispatch))(dispatch, 0xBD4, 5, 0, (char *)0);
         return 1;
     }
@@ -90,7 +90,7 @@ dword CBoarding::Init(void * api)
     }
 }
 
-dword CBoarding::ProcessMessage(MESSAGE * message)
+dword CBoarding::ProcessMessage(MESSAGE *message)
 {
     try
     {
@@ -122,39 +122,39 @@ dword CBoarding::f5(dword msg, dword wParam, dword lParam)
     {
         switch (msg)
         {
-        case 0x100:
-            if (!m_battleOn)
-            {
-                int key = m_keyTable->Find(2, (int)wParam);
-                m_actorLeft->OnKeyDown(key);
-                m_actorRight->OnKeyDown(key);
-            }
-            break;
-        case 0x101:
-            if (m_battleOn)
-            {
-                if ((wParam == 0x20 || wParam == 0x0D) && m_time2 <= 0)
-                    m_timeLeft = 0;
-            }
-            else
-            {
-                int key = m_keyTable->Find(2, (int)wParam);
-                m_actorLeft->OnKeyUp(key);
-                m_actorRight->OnKeyUp(key);
-            }
-            break;
-        case 0x200:
-            if (!m_battleOn)
-            {
-                BRD_POINT pt;
-                m_api->v78(&pt);
-                int v10 = (int)(lParam >> 16) - pt.y;
-                float v7 = (float)v10;
-                int v9 = (int)(unsigned short)lParam - pt.x;
-                float v6 = (float)v9;
-                m_camera.AddDelta(v6, v7);
-            }
-            break;
+            case 0x100:
+                if (!m_battleOn)
+                {
+                    int key = m_keyTable->Find(2, (int)wParam);
+                    m_actorLeft->OnKeyDown(key);
+                    m_actorRight->OnKeyDown(key);
+                }
+                break;
+            case 0x101:
+                if (m_battleOn)
+                {
+                    if ((wParam == 0x20 || wParam == 0x0D) && m_time2 <= 0)
+                        m_timeLeft = 0;
+                }
+                else
+                {
+                    int key = m_keyTable->Find(2, (int)wParam);
+                    m_actorLeft->OnKeyUp(key);
+                    m_actorRight->OnKeyUp(key);
+                }
+                break;
+            case 0x200:
+                if (!m_battleOn)
+                {
+                    BRD_POINT pt;
+                    m_api->v78(&pt);
+                    int v10 = (int)(lParam >> 16) - pt.y;
+                    float v7 = (float)v10;
+                    int v9 = (int)(unsigned short)lParam - pt.x;
+                    float v6 = (float)v9;
+                    m_camera.AddDelta(v6, v7);
+                }
+                break;
         }
         return 0;
     }
@@ -316,9 +316,9 @@ dword CBoarding::Realize(dword delta)
                                     {
                                         float leftDmg = m_actorLeft->CalcDamage();
                                         float rightPower = m_actorRight->m_40;
-                                        if (rightPower < 0.25f && leftDmg * 10.0f > rightPower &&
-                                            m_actorRight->m_44 < 0.40000001f &&
-                                            HitCheck(leftPower, leftDmg, rightPower))
+                                        if (rightPower < 0.25f && leftDmg * 10.0f > rightPower
+                                            && m_actorRight->m_44 < 0.40000001f
+                                            && HitCheck(leftPower, leftDmg, rightPower))
                                         {
                                             m_hitActor = m_actorRight;
                                             m_actorRight->m_50 = 10.0f;
@@ -329,8 +329,8 @@ dword CBoarding::Realize(dword delta)
                                 else
                                 {
                                     float leftVal = m_actorLeft->m_40;
-                                    if (leftVal < 0.25f && rightDmg * 10.0f > leftVal &&
-                                        m_actorLeft->m_44 < 0.40000001f && HitCheck(leftPower, rightDmg, leftVal))
+                                    if (leftVal < 0.25f && rightDmg * 10.0f > leftVal && m_actorLeft->m_44 < 0.40000001f
+                                        && HitCheck(leftPower, rightDmg, leftVal))
                                     {
                                         m_hitActor = m_actorLeft;
                                         m_actorLeft->m_50 = 10.0f;
@@ -377,7 +377,7 @@ dword CBoarding::Realize(dword delta)
 // CBoarding_IFACE overrides
 // ---------------------------------------------------------------------------
 
-void CBoarding::OnActorEvent(CBOARDING_ACTOR * actor)
+void CBoarding::OnActorEvent(CBOARDING_ACTOR *actor)
 {
     if (m_actorLeft == actor)
     {
@@ -389,7 +389,7 @@ void CBoarding::OnActorEvent(CBOARDING_ACTOR * actor)
     }
 }
 
-void CBoarding::OnActorSide(int side, CBOARDING_ACTOR * actor)
+void CBoarding::OnActorSide(int side, CBOARDING_ACTOR *actor)
 {
     OnInvoke(side ? (void *)aSwout : (void *)aSwin);
     if (m_actorLeft == actor)
@@ -398,7 +398,7 @@ void CBoarding::OnActorSide(int side, CBOARDING_ACTOR * actor)
         m_hookRight->ToggleSwords(side);
 }
 
-void CBoarding::OnActorHit(CBOARDING_ACTOR * actor)
+void CBoarding::OnActorHit(CBOARDING_ACTOR *actor)
 {
     if (m_battleOn)
         return;
@@ -438,7 +438,7 @@ void CBoarding::OnActorHit(CBOARDING_ACTOR * actor)
     }
 }
 
-void CBoarding::OnInvoke(void * arg)
+void CBoarding::OnInvoke(void *arg)
 {
     if (m_service3 && arg)
         m_service3->s01(arg, 0, 0);
@@ -453,7 +453,7 @@ byte CBoarding::IsFort()
 // Loading / initialization
 // ---------------------------------------------------------------------------
 
-byte CBoarding::InitPlayers(PLAYER * real, PLAYER * rival)
+byte CBoarding::InitPlayers(PLAYER *real, PLAYER *rival)
 {
     try
     {
@@ -479,7 +479,7 @@ byte CBoarding::InitPlayers(PLAYER * real, PLAYER * rival)
         if (!LoadDecoration(real, rival, &pos))
             return 0;
 
-        BRD_ENTITY * ent = (BRD_ENTITY *)m_api->v40(m_modelId);
+        BRD_ENTITY *ent = (BRD_ENTITY *)m_api->v40(m_modelId);
         if (ent)
             ent->m_0C |= 0x400;
 
@@ -505,13 +505,13 @@ byte CBoarding::InitPlayers(PLAYER * real, PLAYER * rival)
         m_api->v62(1, m_id, 0);
         m_camera.SetAngles(0.7f, 2.97f);
 
-        BRD_ENTITY * leftEnt = (BRD_ENTITY *)m_api->v40(m_modelLeft);
+        BRD_ENTITY *leftEnt = (BRD_ENTITY *)m_api->v40(m_modelLeft);
         if (!leftEnt)
             return 0;
         leftEnt->m_0C |= 0x800;
         m_hookLeft = new CBOARDING_HOOK(leftEnt, m_api, m_service2);
 
-        BRD_ENTITY * rightEnt = (BRD_ENTITY *)m_api->v40(m_modelRight);
+        BRD_ENTITY *rightEnt = (BRD_ENTITY *)m_api->v40(m_modelRight);
         if (!rightEnt)
             return 0;
         rightEnt->m_0C |= 0x800;
@@ -574,7 +574,7 @@ byte CBoarding::InitPlayers(PLAYER * real, PLAYER * rival)
 
         m_texBlood = (dword)m_api->v35(aBlood, 16, 0);
 
-        BRD_VIEW_STATE * view = (BRD_VIEW_STATE *)m_service2->s29();
+        BRD_VIEW_STATE *view = (BRD_VIEW_STATE *)m_service2->s29();
         if (view)
         {
             memcpy(&m_viewSave, view, 0x20);
@@ -613,7 +613,7 @@ byte CBoarding::InitPlayers(PLAYER * real, PLAYER * rival)
                     view->m_18 = 0x3E99999A;
                 }
                 m_texLight = (dword)m_api->v35(aMakeLight, 10, 0);
-                BRD_ENTITY * lightEnt = (BRD_ENTITY *)m_api->v40(m_modelId);
+                BRD_ENTITY *lightEnt = (BRD_ENTITY *)m_api->v40(m_modelId);
                 if (lightEnt && lightEnt->m_10 >= 0)
                     (VAPI_EVENT_OF(m_api))(m_api, 14, m_texLight, 0, aL_1, lightEnt->m_10);
 
@@ -703,7 +703,7 @@ void CBoarding::Release()
                 m_service2->s39(m_light2);
             if (m_viewFlag)
             {
-                BRD_VIEW_STATE * view = (BRD_VIEW_STATE *)m_service2->s29();
+                BRD_VIEW_STATE *view = (BRD_VIEW_STATE *)m_service2->s29();
                 if (view)
                 {
                     memcpy(view, &m_viewSave, 0x20);
@@ -735,14 +735,14 @@ void CBoarding::Release()
     }
 }
 
-int CBoarding::CreateLight(CVECTOR & pos, CVECTOR & spect, long flags, float intensity, float attenuation)
+int CBoarding::CreateLight(CVECTOR &pos, CVECTOR &spect, long flags, float intensity, float attenuation)
 {
     try
     {
         int id = m_service2->s38();
         if (id < 0)
             return -1;
-        BRD_LIGHT * light = (BRD_LIGHT *)m_service2->s40(id);
+        BRD_LIGHT *light = (BRD_LIGHT *)m_service2->s40(id);
         if (!light)
             return -1;
         light->flags = (dword)flags;
@@ -759,13 +759,15 @@ int CBoarding::CreateLight(CVECTOR & pos, CVECTOR & spect, long flags, float int
     {
         g_logObject->v01(&e);
         g_logObject->v01((
-            void *)"CBoarding::CreateLight(CVECTOR & pos, CVECTOR & spect, long flags, float intensity, float attenuation)");
+            void
+                *)"CBoarding::CreateLight(CVECTOR & pos, CVECTOR & spect, long flags, float intensity, float attenuation)");
         throw;
     }
     catch (...)
     {
         g_logObject->v01((
-            void *)"CBoarding::CreateLight(CVECTOR & pos, CVECTOR & spect, long flags, float intensity, float attenuation)");
+            void
+                *)"CBoarding::CreateLight(CVECTOR & pos, CVECTOR & spect, long flags, float intensity, float attenuation)");
         throw;
     }
 }
@@ -777,7 +779,7 @@ void CBoarding::EndBoarding()
         m_battleOn = 1;
         if (m_ended)
             return;
-        void * dispatch = m_api->v60(-1);
+        void *dispatch = m_api->v60(-1);
         if (!dispatch)
             return;
         if ((PLAYER *)m_50 && m_rival)
@@ -843,13 +845,13 @@ void CBoarding::EndBoarding()
     }
 }
 
-void CBoarding::PlayMovie(char * actionName)
+void CBoarding::PlayMovie(char *actionName)
 {
     try
     {
         if (actionName && actionName[0])
         {
-            void * dispatch = m_api->v60(-1);
+            void *dispatch = m_api->v60(-1);
             (VAPI_EVENT_OF(dispatch))(dispatch, 0x323, 0, 0, aS, strlen(actionName) + 1, actionName);
         }
     }
@@ -889,9 +891,9 @@ byte CBoarding::HitCheck(float a, float b, float c)
 // Entity factory
 // ---------------------------------------------------------------------------
 
-__declspec(dllexport) Entity * CreateEntity()
+__declspec(dllexport) Entity *CreateEntity()
 {
-    CBoarding * obj = new CBoarding();
+    CBoarding *obj = new CBoarding();
     if (obj)
         return static_cast<Entity *>(obj);
     return 0;

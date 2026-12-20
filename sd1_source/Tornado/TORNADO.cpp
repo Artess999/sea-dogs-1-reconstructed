@@ -8,7 +8,7 @@
 static long g_tornadoTex = -1;
 static long g_smokeTex = -1;
 
-__declspec(dllexport) Entity * CreateEntity()
+__declspec(dllexport) Entity *CreateEntity()
 {
     return new TORNADO;
 }
@@ -21,7 +21,7 @@ TORNADO::~TORNADO()
 {
 }
 
-dword TORNADO::Init(void * api)
+dword TORNADO::Init(void *api)
 {
     srand(GetTickCount() ^ (unsigned int)this);
 
@@ -72,13 +72,13 @@ void TORNADO::ResetWind()
     m_windTimer = (float)(rand() & 0xFF) + 100.0f;
 }
 
-dword TORNADO::ProcessMessage(MESSAGE * message)
+dword TORNADO::ProcessMessage(MESSAGE *message)
 {
     if (message->head.type == 0x0E)
     {
         float pos[3];
         m_coord->GetVec3(4, pos);
-        TORNADO_SMOKE * smoke = m_smoke;
+        TORNADO_SMOKE *smoke = m_smoke;
         smoke->m_8394 = pos[0];
         smoke->m_8398 = pos[1];
         smoke->m_83A4 = pos[2];
@@ -109,7 +109,7 @@ dword TORNADO::Realize(dword delta)
         m_accumMs -= 500;
         for (dword id = m_api->v42("ship", 0); (long)id > 0; id = m_api->v43())
         {
-            TORNADO_SHIP * ship = (TORNADO_SHIP *)m_api->v40(id);
+            TORNADO_SHIP *ship = (TORNADO_SHIP *)m_api->v40(id);
             if (!ship)
                 continue;
 
@@ -134,7 +134,7 @@ dword TORNADO::Realize(dword delta)
     float tx = m_value[0];
     float ty = m_value[1];
     float tz = m_value[2];
-    float pos[3] = { tx, ty, tz };
+    float pos[3] = {tx, ty, tz};
     m_coord->GetVec3B(3, pos);
     m_coord->GetVec3B(4, pos);
 

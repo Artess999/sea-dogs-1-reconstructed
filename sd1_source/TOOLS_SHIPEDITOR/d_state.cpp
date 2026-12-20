@@ -5,9 +5,9 @@
 // ---------------------------------------------------------------------------
 // Global module state (reference .bss order).
 // ---------------------------------------------------------------------------
-VAPI * g_widgetApi;
-VAPI * g_api;
-VAPI * g_extraApi;
+VAPI *g_widgetApi;
+VAPI *g_api;
+VAPI *g_extraApi;
 SHIP_EDITOR_WORLD g_world;
 SHIP_EDITOR_STATE g_shipEditorState;
 char g_goods[128][0x20];
@@ -58,13 +58,13 @@ SHIP_EDITOR_STATE::SHIP_EDITOR_STATE()
     m_tail.m_A3C = (dword)-1;
 }
 
-void SHIP_EDITOR_STATE::SetTables(void * goods, void * items)
+void SHIP_EDITOR_STATE::SetTables(void *goods, void *items)
 {
     m_A58 = (char *)goods;
     m_A5C = (char *)items;
 }
 
-int SHIP_EDITOR_STATE::GetItemCount(const char * name)
+int SHIP_EDITOR_STATE::GetItemCount(const char *name)
 {
     if (!m_A58)
         return 0;
@@ -87,7 +87,7 @@ int SHIP_EDITOR_STATE::GetItemCount(const char * name)
     return 0;
 }
 
-int SHIP_EDITOR_STATE::AddItemCount(const char * name, int delta)
+int SHIP_EDITOR_STATE::AddItemCount(const char *name, int delta)
 {
     if (!m_A58)
         return 0;

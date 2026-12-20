@@ -11,7 +11,7 @@ VIDEO_BASE::VIDEO_BASE()
     m_10 = -1;
 }
 
-dword VIDEO_BASE::Init(void * api)
+dword VIDEO_BASE::Init(void *api)
 {
     (void)api;
     m_flags = 0x10;
@@ -24,7 +24,7 @@ dword VIDEO_BASE::Realize(dword delta)
     return 0;
 }
 
-dword VIDEO_BASE::ProcessMessage(MESSAGE * message)
+dword VIDEO_BASE::ProcessMessage(MESSAGE *message)
 {
     (void)message;
     return 0;

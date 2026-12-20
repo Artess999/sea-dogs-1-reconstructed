@@ -5,7 +5,7 @@
 #include <string.h>
 #include "INTRODUCTION_NEW.h"
 
-static void __fastcall SetString(char * dst, const char * src)
+static void __fastcall SetString(char *dst, const char *src)
 {
     if (dst)
     {
@@ -42,7 +42,7 @@ int INTRO_DATA::LoadShips()
 
     while (1)
     {
-        GAME_SHIP * ship = &m_ships[m_shipCount];
+        GAME_SHIP *ship = &m_ships[m_shipCount];
 
         if (!m_idf.FindField(m_shipCount, aClass))
             break;
@@ -95,9 +95,9 @@ int INTRO_DATA::LoadCannons()
 
     while (1)
     {
-        GAME_CANNON * cannon = &m_cannons[m_cannonCount];
+        GAME_CANNON *cannon = &m_cannons[m_cannonCount];
 
-        const char * name = m_idf.FindField(m_cannonCount, aName_0);
+        const char *name = m_idf.FindField(m_cannonCount, aName_0);
         if (!name)
             break;
 
@@ -127,8 +127,8 @@ int INTRO_DATA::LoadNations()
 
     while (1)
     {
-        GAME_NATION * nation = &m_nations[m_nationCount];
-        const char * name = m_idf.FindField(m_nationCount, aName_1);
+        GAME_NATION *nation = &m_nations[m_nationCount];
+        const char *name = m_idf.FindField(m_nationCount, aName_1);
         if (!name || !strlen(name))
             break;
 
@@ -152,11 +152,11 @@ int INTRO_DATA::LoadOfficers()
 
     while (1)
     {
-        GAME_OFFICER * officer = &m_officers[m_officerCount];
+        GAME_OFFICER *officer = &m_officers[m_officerCount];
 
         memset(officer, 0, sizeof(GAME_OFFICER));
 
-        const char * name = m_idf.FindField(m_officerCount, aName_2);
+        const char *name = m_idf.FindField(m_officerCount, aName_2);
         if (!name)
             break;
 
@@ -189,18 +189,18 @@ int INTRO_DATA::LoadItems()
 
     while (1)
     {
-        const char * name = m_idf.FindField(i, aName_3);
+        const char *name = m_idf.FindField(i, aName_3);
         if (!name)
             break;
 
-        GAME_ITEM * item = &m_items[i];
+        GAME_ITEM *item = &m_items[i];
         SetString(item->m_name, name);
 
-        const char * filename = GetField(i, aFilename_4);
+        const char *filename = GetField(i, aFilename_4);
         if (filename)
             sscanf(filename, aS_0, item->m_filename);
 
-        const char * description = GetField(i, aDescription);
+        const char *description = GetField(i, aDescription);
         if (description)
             sscanf(description, aS_1, item->m_description);
 
@@ -224,11 +224,11 @@ int INTRO_DATA::LoadSkills()
 
     while (1)
     {
-        const char * name = m_idf.FindField(i, aName_4);
+        const char *name = m_idf.FindField(i, aName_4);
         if (!name)
             break;
 
-        GAME_SKILL * skill = &m_skills[i];
+        GAME_SKILL *skill = &m_skills[i];
         SetString(skill->m_name, name);
         sscanf(GetField(i, aFilename_5), aS_2, skill->m_filename);
         sscanf(GetField(i, aUpgradePerPoin), aD_21, &skill->m_upgradePerPoint);
@@ -255,11 +255,11 @@ int INTRO_DATA::LoadIslands()
 
     while (1)
     {
-        const char * name = m_idf.FindField(i, aName_5);
+        const char *name = m_idf.FindField(i, aName_5);
         if (!name)
             break;
 
-        GAME_ISLAND_VIEW * island = &m_islands[i];
+        GAME_ISLAND_VIEW *island = &m_islands[i];
         SetString(island->m_40, name);
         SetString(island->m_00, GetField(i, aClass_2));
         sscanf(GetField(i, aMapCell), aD_24, &island->m_mapCell);

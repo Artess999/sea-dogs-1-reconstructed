@@ -46,12 +46,12 @@ CHARACTER_DATA::CHARACTER_DATA()
     m_tail.m_rank = (dword)-1;
 }
 
-void * CHARACTER_DATA::Serialize(int * size)
+void *CHARACTER_DATA::Serialize(int *size)
 {
     return SerializeData(size);
 }
 
-int CHARACTER_DATA::Deserialize(void * data)
+int CHARACTER_DATA::Deserialize(void *data)
 {
     return DeserializeData(data);
 }
@@ -85,16 +85,16 @@ int CHARACTER_DATA::CalcExperience(int level)
     return level;
 }
 
-void * CHARACTER_DATA::SerializeData(int * size)
+void *CHARACTER_DATA::SerializeData(int *size)
 {
     if (!size)
         return 0;
 
-    dword * p = (dword *)malloc(sizeof(CHARACTER_DATA_RECORD));
+    dword *p = (dword *)malloc(sizeof(CHARACTER_DATA_RECORD));
     if (!p)
         return 0;
 
-    void * result = p;
+    void *result = p;
     *p++ = 0x950;
     *p++ = m_AC;
     *p++ = m_128;
@@ -124,12 +124,12 @@ void * CHARACTER_DATA::SerializeData(int * size)
     return result;
 }
 
-int CHARACTER_DATA::DeserializeData(void * data)
+int CHARACTER_DATA::DeserializeData(void *data)
 {
     if (!data)
         return -1;
 
-    dword * p = (dword *)data;
+    dword *p = (dword *)data;
     dword tag = *p++;
     if (tag != 0x950)
         return -1;

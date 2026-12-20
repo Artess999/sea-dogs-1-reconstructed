@@ -8,45 +8,45 @@
 
 // Sound API view: reference slot 1 plays a UI sound by name.
 
-static TWN_TRADE_SHIP_VIEW * TradeShip53C()
+static TWN_TRADE_SHIP_VIEW *TradeShip53C()
 {
     return reinterpret_cast<TWN_TRADE_SHIP_VIEW *>(dword_1001F53C);
 }
 
-static TWN_TRADE_SHIP_VIEW * TradeShip540()
+static TWN_TRADE_SHIP_VIEW *TradeShip540()
 {
     return reinterpret_cast<TWN_TRADE_SHIP_VIEW *>(dword_1001F540);
 }
 
-static TWN_TRADE_REGION_VIEW * TradeRegion528()
+static TWN_TRADE_REGION_VIEW *TradeRegion528()
 {
     return reinterpret_cast<TWN_TRADE_REGION_VIEW *>(dword_1001F528);
 }
 
-static int * TradeGoldPtr()
+static int *TradeGoldPtr()
 {
     return reinterpret_cast<int *>(dword_1001F544);
 }
 
-static const char * TradeGameLanguage()
+static const char *TradeGameLanguage()
 {
     return reinterpret_cast<TOWN_GAME_INFO *>(dword_1001F35C)->m_name;
 }
 
-static void PlayTradeSound(const char * name)
+static void PlayTradeSound(const char *name)
 {
     reinterpret_cast<SOUND_API *>(dword_1001F514)->v01(name, 0, 0);
 }
 
-static void TriggerTradeButton(TWN_BUTTON * button)
+static void TriggerTradeButton(TWN_BUTTON *button)
 {
     button->m_24 = 1;
     button->GetCallback();
 }
 
-static void ClearTradeButtonSurfaces(TWN_BUTTON * button)
+static void ClearTradeButtonSurfaces(TWN_BUTTON *button)
 {
-    UI_BUTTON_STATE * state = reinterpret_cast<UI_BUTTON_STATE *>(button);
+    UI_BUTTON_STATE *state = reinterpret_cast<UI_BUTTON_STATE *>(button);
     for (int i = 0; i < 4; ++i)
         state->surfaces[i] = static_cast<dword>(-1);
 }

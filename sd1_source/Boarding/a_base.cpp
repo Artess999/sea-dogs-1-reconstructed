@@ -15,7 +15,7 @@ CBOARDING_BASE::CBOARDING_BASE()
     m_handle = -1;
 }
 
-dword CBOARDING_BASE::Init(void * api)
+dword CBOARDING_BASE::Init(void *api)
 {
     (void)api;
     m_flags = 0x10;
@@ -28,7 +28,7 @@ dword CBOARDING_BASE::Realize(dword delta)
     return 0;
 }
 
-dword CBOARDING_BASE::ProcessMessage(MESSAGE * message)
+dword CBOARDING_BASE::ProcessMessage(MESSAGE *message)
 {
     (void)message;
     return 0;

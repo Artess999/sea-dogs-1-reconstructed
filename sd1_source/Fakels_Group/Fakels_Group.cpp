@@ -11,7 +11,7 @@ FAKELS_GROUP_BASE::FAKELS_GROUP_BASE()
     m_handle = -1;
 }
 
-dword FAKELS_GROUP_BASE::Init(void * api)
+dword FAKELS_GROUP_BASE::Init(void *api)
 {
     (void)api;
     m_flags = 0x10;
@@ -24,7 +24,7 @@ dword FAKELS_GROUP_BASE::Realize(dword delta)
     return 0;
 }
 
-dword FAKELS_GROUP_BASE::ProcessMessage(MESSAGE * message)
+dword FAKELS_GROUP_BASE::ProcessMessage(MESSAGE *message)
 {
     (void)message;
     return 0;
@@ -54,12 +54,12 @@ dword FAKELS_GROUP_BASE::f4(dword a, dword b)
     return 1;
 }
 
-__declspec(dllexport) Entity * CreateEntity()
+__declspec(dllexport) Entity *CreateEntity()
 {
     return new FAKELS_GROUP;
 }
 
-dword FAKELS_GROUP::Init(void * api)
+dword FAKELS_GROUP::Init(void *api)
 {
     m_5E8 = 0;
     m_5EC = 0;
@@ -87,14 +87,14 @@ FAKELS_GROUP::~FAKELS_GROUP()
     }
 }
 
-dword FAKELS_GROUP::ProcessMessage(MESSAGE * message)
+dword FAKELS_GROUP::ProcessMessage(MESSAGE *message)
 {
     char tag[4];
     MESSAGE_HEAD head;
     long frames;
     dword valA;
     FGROUP_POINT posStatic;
-    float * out1;
+    float *out1;
     FGROUP_POINT posAnim;
     dword valB;
     dword valC;
@@ -112,14 +112,14 @@ dword FAKELS_GROUP::ProcessMessage(MESSAGE * message)
     {
         memset(name, 0, 64);
 
-        FGROUP_MESSAGE_0E * payload = (FGROUP_MESSAGE_0E *)&message->argument;
+        FGROUP_MESSAGE_0E *payload = (FGROUP_MESSAGE_0E *)&message->argument;
         memcpy(tag, payload->tag, 3);
         tag[3] = 0;
 
         dword len = payload->len;
         memcpy(name, payload->name, len);
 
-        FGROUP_MESSAGE_TAIL * tail = (FGROUP_MESSAGE_TAIL *)&payload->name[len];
+        FGROUP_MESSAGE_TAIL *tail = (FGROUP_MESSAGE_TAIL *)&payload->name[len];
         valA = tail->valA;
         valB = tail->valB;
         valC = tail->valC;
@@ -133,7 +133,7 @@ dword FAKELS_GROUP::ProcessMessage(MESSAGE * message)
             return 0;
 
         frames = m_renderer->v20(m_model);
-        FGROUP_FRAME * frame;
+        FGROUP_FRAME *frame;
         for (long i = 0; i < frames; ++i)
         {
             frame = (FGROUP_FRAME *)m_renderer->v21(&out1, &out2, m_model, i);
@@ -152,7 +152,7 @@ dword FAKELS_GROUP::ProcessMessage(MESSAGE * message)
             }
             else
             {
-                float * scale = out1;
+                float *scale = out1;
 
                 float x = frame->matrix[4] * scale[1];
                 x = x + frame->matrix[8] * scale[2];
@@ -178,7 +178,7 @@ dword FAKELS_GROUP::ProcessMessage(MESSAGE * message)
             m_handles[m_5EC] = m_renderer->v38();
             if (m_handles[m_5EC] >= 0)
             {
-                FGROUP_NODE * node = (FGROUP_NODE *)m_renderer->v40(m_handles[m_5EC]);
+                FGROUP_NODE *node = (FGROUP_NODE *)m_renderer->v40(m_handles[m_5EC]);
 
                 node->pos = m_points[m_5EC];
                 node->m_34 = valA;
@@ -211,16 +211,16 @@ dword FAKELS_GROUP::Realize(dword delta)
 
     if (m_564 && m_5EC > 0)
     {
-        float * out1;
+        float *out1;
         dword out2;
 
         for (long i = 0; i < m_5EC; ++i)
         {
             if (m_state[i])
             {
-                FGROUP_FRAME * frame = (FGROUP_FRAME *)m_renderer->v21(&out1, &out2, m_model, m_state[i]);
-                float * matrix = frame->matrix;
-                float * scale = out1;
+                FGROUP_FRAME *frame = (FGROUP_FRAME *)m_renderer->v21(&out1, &out2, m_model, m_state[i]);
+                float *matrix = frame->matrix;
+                float *scale = out1;
                 FGROUP_POINT pt;
 
                 float x = matrix[4] * scale[1];
@@ -241,7 +241,7 @@ dword FAKELS_GROUP::Realize(dword delta)
 
                 m_points[i] = pt;
 
-                FGROUP_NODE * node = (FGROUP_NODE *)m_renderer->v40(m_handles[i]);
+                FGROUP_NODE *node = (FGROUP_NODE *)m_renderer->v40(m_handles[i]);
                 node->pos = m_points[i];
             }
         }

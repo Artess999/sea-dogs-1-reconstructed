@@ -6,18 +6,18 @@
 // The two module-level slots the reference keeps in .data: the widget pointer
 // the layout code reads (only ever read in this module) and the caption height
 // Init computes from the screen width.
-static WIDGET_OBJECT * g_widget = 0;
+static WIDGET_OBJECT *g_widget = 0;
 static float g_height = 0.0f;
 
 // vapi slot 0xB8 takes the interface pointer as its first stack argument and a
 // printf-style format ("l", "s"); it is reached through the interface's own
 // table, not as a thiscall member.
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
 
-    WS_PROGRESS * item = new WS_PROGRESS;
+    WS_PROGRESS *item = new WS_PROGRESS;
 
     if (!item)
         return 0;
@@ -30,7 +30,7 @@ __declspec(dllexport) Entity * CreateEntity(char * name)
 
 // The fill box: six faces over the rectangle the visible pass computed, the
 // face colour from m_color with an opaque alpha.
-void WS_PROGRESS::BuildBox(RECT_F r, WS_BOX * out)
+void WS_PROGRESS::BuildBox(RECT_F r, WS_BOX *out)
 {
     memset(out, 0, sizeof(WS_BOX));
 
@@ -75,7 +75,7 @@ void WS_PROGRESS::BuildBox(RECT_F r, WS_BOX * out)
     out->face[5].b = 1.0f;
 }
 
-dword WS_PROGRESS::Init(void * api)
+dword WS_PROGRESS::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -205,7 +205,7 @@ void WS_PROGRESS::SetText()
         if (flags & 2)
             m_rect.bottom = (float)m_height * 0.0054f + m_rect.bottom + 8.0f;
 
-        WIDGET_OBJECT * widget = g_widget;
+        WIDGET_OBJECT *widget = g_widget;
 
         if (widget && (flags & 4))
         {
@@ -220,7 +220,7 @@ void WS_PROGRESS::SetText()
     (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_child, m_id, "s", 0x10, &m_fillRect);
 }
 
-dword WS_PROGRESS::ProcessMessage(MESSAGE * message)
+dword WS_PROGRESS::ProcessMessage(MESSAGE *message)
 {
     char text[0x100];
 
@@ -228,64 +228,64 @@ dword WS_PROGRESS::ProcessMessage(MESSAGE * message)
         return (dword)-1;
 
     MESSAGE_HEAD msg = message->head;
-    WS_PROGRESS_MESSAGE_CURSOR cursor = { &message->reserved };
+    WS_PROGRESS_MESSAGE_CURSOR cursor = {&message->reserved};
 
     switch ((long)msg.type)
     {
-    case 0x385:
-        m_flags = *cursor.words;
-        (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_child, m_id, "l", m_flags);
-        SetText();
-        break;
+        case 0x385:
+            m_flags = *cursor.words;
+            (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_child, m_id, "l", m_flags);
+            SetText();
+            break;
 
-    case 0x0E:
-        m_color = cursor.words[0];
-        m_direction = cursor.words[1];
-        break;
+        case 0x0E:
+            m_color = cursor.words[0];
+            m_direction = cursor.words[1];
+            break;
 
-    case 0x0D:
-        m_value = *(float *)&cursor.words[0];
-        strcpy(m_text, (char *)&cursor.words[2]);
-        break;
+        case 0x0D:
+            m_value = *(float *)&cursor.words[0];
+            strcpy(m_text, (char *)&cursor.words[2]);
+            break;
 
-    case 0x387:
-        m_fillRect = *(RECT_F *)&cursor.words[1];
-        m_rect = *(RECT_F *)&cursor.words[1];
+        case 0x387:
+            m_fillRect = *(RECT_F *)&cursor.words[1];
+            m_rect = *(RECT_F *)&cursor.words[1];
 
-        m_rect.left = m_rect.left * (float)m_width;
-        m_rect.right = m_rect.right * (float)m_width;
-        m_rect.top = m_rect.top * (float)m_height;
-        m_rect.bottom = m_rect.bottom * (float)m_height;
+            m_rect.left = m_rect.left * (float)m_width;
+            m_rect.right = m_rect.right * (float)m_width;
+            m_rect.top = m_rect.top * (float)m_height;
+            m_rect.bottom = m_rect.bottom * (float)m_height;
 
-        SetText();
-        m_rect.Floor();
-        m_ready = 1;
-        break;
+            SetText();
+            m_rect.Floor();
+            m_ready = 1;
+            break;
 
-    case 0x38A:
-        m_owner = cursor.words[0];
-        m_user = cursor.words[1];
-        break;
+        case 0x38A:
+            m_owner = cursor.words[0];
+            m_user = cursor.words[1];
+            break;
 
-    case 0x389:
-        (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_child, m_id, "s", cursor.words[0], (char *)&cursor.words[1]);
-        break;
+        case 0x389:
+            (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_child, m_id, "s", cursor.words[0], (char *)&cursor.words[1]);
+            break;
 
-    case 0x388:
-    {
-        long len = (long)*cursor.words++;
+        case 0x388:
+        {
+            long len = (long)*cursor.words++;
 
-        if (len >= 0x104)
-            len = 0x103;
+            if (len >= 0x104)
+                len = 0x103;
 
-        memset(text, 0, 0x104);
-        memcpy(text, cursor.text, len);
+            memset(text, 0, 0x104);
+            memcpy(text, cursor.text, len);
 
-        (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_child, m_id, "s", strlen(text) + 1, text);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_child, m_id, "s", strlen(text) + 1, text);
 
-        m_flags |= 4;
-        break;
-    }
+            m_flags |= 4;
+            break;
+        }
     }
 
     return 0;

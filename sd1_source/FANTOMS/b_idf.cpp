@@ -27,7 +27,7 @@ IDF::~IDF()
     Close();
 }
 
-BOOL IDF::Open(const char * filename)
+BOOL IDF::Open(const char *filename)
 {
     m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (m_hFile == INVALID_HANDLE_VALUE)
@@ -140,7 +140,7 @@ BOOL IDF::LoadRecord(int index)
     return 1;
 }
 
-const char * IDF::FindField(int record, const char * fieldName)
+const char *IDF::FindField(int record, const char *fieldName)
 {
     if (record >= m_recordCount)
         return 0;
@@ -159,10 +159,10 @@ const char * IDF::FindField(int record, const char * fieldName)
     return 0;
 }
 
-static char * g_monthNames[12] = { "January", "February", "March",     "April",   "May",      "June",
-                                   "July",    "August",   "September", "October", "November", "December" };
+static char *g_monthNames[12] = {"January", "February", "March",     "April",   "May",      "June",
+                                 "July",    "August",   "September", "October", "November", "December"};
 
-void FormatFantomsDate(char * buffer, int month, int day, int year, int value)
+void FormatFantomsDate(char *buffer, int month, int day, int year, int value)
 {
     sprintf(buffer, "%s %d, %d, %d.%d", g_monthNames[month], day, year, value, value);
 }

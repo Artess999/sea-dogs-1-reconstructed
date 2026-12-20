@@ -25,8 +25,8 @@ extern char g_month_oct[8];
 extern char g_month_nov[12];
 extern char g_month_dec[12];
 
-char * g_months[12] = { g_month_jan, g_month_feb, g_month_mar, g_month_apr, g_month_may, g_month_jun,
-                        g_month_jul, g_month_aug, g_month_sep, g_month_oct, g_month_nov, g_month_dec };
+char *g_months[12] = {g_month_jan, g_month_feb, g_month_mar, g_month_apr, g_month_may, g_month_jun,
+                      g_month_jul, g_month_aug, g_month_sep, g_month_oct, g_month_nov, g_month_dec};
 
 char g_month_jan[8] = "January";
 char g_month_feb[12] = "February";

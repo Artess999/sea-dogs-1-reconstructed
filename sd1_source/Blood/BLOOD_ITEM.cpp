@@ -15,7 +15,7 @@ BLOOD_ITEM::~BLOOD_ITEM()
 {
 }
 
-void BLOOD_ITEM::Spawn(float * mat, float * scale, BLOOD_FRAME * frame)
+void BLOOD_ITEM::Spawn(float *mat, float *scale, BLOOD_FRAME *frame)
 {
     (void)frame;
 
@@ -44,7 +44,7 @@ void BLOOD_ITEM::Spawn(float * mat, float * scale, BLOOD_FRAME * frame)
     m_04 = 0;
 }
 
-char BLOOD_ITEM::Update(SERVICE * service, dword delta)
+char BLOOD_ITEM::Update(SERVICE *service, dword delta)
 {
     char result = m_04;
 

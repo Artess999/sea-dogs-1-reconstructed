@@ -34,7 +34,7 @@ SaveGameWindow::~SaveGameWindow()
         if (m_files[i].icon >= 0)
             dword_1001F770->v08(m_files[i].icon);
     }
-    Menu2D * d = m_2d;
+    Menu2D *d = m_2d;
     if (d)
     {
         d->~Menu2D();
@@ -87,7 +87,7 @@ int SaveGameWindow::Create()
                                               (int)SaveGameScrollNotify, (int)this);
 
     int i = 0;
-    MENU_UI_SLOT * title = &m_titles[0];
+    MENU_UI_SLOT *title = &m_titles[0];
     do
     {
         sprintf(Buffer, aTitleD_4, i);
@@ -141,12 +141,12 @@ BOOL SaveGameWindow::RefreshFileList()
     {
         do
         {
-            MENU_SAVE_FILE_RECORD * entry = &m_files[m_count];
+            MENU_SAVE_FILE_RECORD *entry = &m_files[m_count];
             strncpy(entry->name, findData.cFileName, strlen(findData.cFileName) - 4);
             sprintf(Buffer, aSavesSTga, entry->name);
             entry->icon = sub_10011AA0(Buffer, unk_1001F7E0);
             sprintf(Buffer, aResourceSavesS_8, entry->name);
-            FILE * file = fopen(Buffer, Mode);
+            FILE *file = fopen(Buffer, Mode);
             if (file)
             {
                 fread(entry->description, 1, 0x100, file);
@@ -172,8 +172,8 @@ BOOL SaveGameWindow::RefreshFileList()
         }
     }
 
-    MENU_SAVEGAME_GAMEINFO * info = reinterpret_cast<MENU_SAVEGAME_GAMEINFO *>(dword_1001F7A8);
-    MENU_SAVE_FILE_RECORD * entry = &m_files[m_count];
+    MENU_SAVEGAME_GAMEINFO *info = reinterpret_cast<MENU_SAVEGAME_GAMEINFO *>(dword_1001F7A8);
+    MENU_SAVE_FILE_RECORD *entry = &m_files[m_count];
     if (strlen(info->islandName) != 0)
     {
         int island = dword_1001DBFC->FindIsland(info->islandName);
@@ -281,184 +281,184 @@ int SaveGameWindow::Input(int a2, int a3, int a4)
     bool repaint = false;
     switch (a2)
     {
-    case 0x100:
-    {
-        switch (a3)
+        case 0x100:
         {
-        case 13:
-            if (m_2d->m_active >= 0 && m_2d->m_widgets[m_2d->m_active] == m_editDesc)
+            switch (a3)
             {
-                bool overwrite = false;
-                int count = m_count - 1;
-                for (int i = 0; i < count; ++i)
-                {
-                    if (_strcmpi(m_files[i].name, m_editDesc->m_text) == 0)
+                case 13:
+                    if (m_2d->m_active >= 0 && m_2d->m_widgets[m_2d->m_active] == m_editDesc)
                     {
-                        overwrite = true;
-                        break;
-                    }
-                }
-                if (overwrite)
-                {
-                    sprintf(Buffer, m_overwriteText, m_files[m_selected].name);
-                    dword_1001F79C->OpenDialog(m_surfaceB, Buffer, 1, 3, (int)SaveGameMessageNotify);
-                }
-                else
-                {
-                    SaveSelectedFile();
-                }
-            }
-            else
-            {
-                m_2d->SelectWidget(m_editDesc);
-            }
-            break;
-
-        case 27:
-            sub_100060F0(0);
-            break;
-
-        case 37:
-            if (m_2d->m_widgets[m_2d->m_active] != m_editDesc && m_selected > 0)
-            {
-                --m_selected;
-                if (m_selected / m_columns < m_scrollBox->m_scrollPos)
-                    m_scrollBox->SetScrollPos(m_scrollBox->m_scrollPos - 1);
-                repaint = true;
-            }
-            break;
-
-        case 38:
-            if (m_2d->m_widgets[m_2d->m_active] != m_editDesc)
-            {
-                if (m_selected <= m_columns)
-                    m_selected = 0;
-                else
-                    m_selected -= m_columns;
-                if (m_selected / m_columns < m_scrollBox->m_scrollPos)
-                    m_scrollBox->SetScrollPos(m_scrollBox->m_scrollPos - 1);
-                repaint = true;
-            }
-            break;
-
-        case 39:
-            if (m_2d->m_widgets[m_2d->m_active] != m_editDesc && m_selected < m_count - 1)
-            {
-                ++m_selected;
-                if (m_selected / m_columns >= m_scrollBox->m_scrollPos + m_scrollBox->m_pageSize)
-                    m_scrollBox->SetScrollPos(m_scrollBox->m_scrollPos + 1);
-                repaint = true;
-            }
-            break;
-
-        case 40:
-            if (m_2d->m_widgets[m_2d->m_active] != m_editDesc)
-            {
-                if (m_selected >= m_count - m_columns)
-                    m_selected = m_count - 1;
-                else
-                    m_selected += m_columns;
-                if (m_selected / m_columns >= m_scrollBox->m_scrollPos + m_scrollBox->m_pageSize)
-                    m_scrollBox->SetScrollPos(m_scrollBox->m_scrollPos + 1);
-                repaint = true;
-            }
-            break;
-
-        case 46:
-        {
-            sprintf(Buffer, m_deleteText, m_files[m_selected].name);
-            if (m_2d->m_active < 0 || m_2d->m_widgets[m_2d->m_active] != m_editDesc)
-            {
-                dword_1001F79C->OpenDialog(m_surfaceB, Buffer, 4, 3, (int)SaveGameMessageNotify);
-            }
-            break;
-        }
-
-        default:
-            break;
-        }
-    }
-    break;
-    case 0x202:
-    {
-        int firstRow = m_scrollBox->m_scrollPos;
-        int endRow = firstRow + m_rows;
-        if (firstRow < endRow)
-        {
-            for (int row = firstRow; row < endRow; ++row)
-            {
-                int rowBase = row * m_columns;
-                for (int col = 0; col < m_columns; ++col)
-                {
-                    int index = rowBase + col;
-                    if (index >= m_count)
-                        continue;
-                    int cellHeight = m_iconRect.bottom;
-                    int cellWidth = m_iconRect.right;
-                    int y = m_iconsRect.top + (row - m_scrollBox->m_scrollPos) * cellHeight;
-                    int x = m_iconsRect.left + col * cellWidth;
-                    if (point.x < x || point.x > x + cellWidth || point.y < y || point.y > y + cellHeight)
-                        continue;
-
-                    m_2d->SelectWidget(0);
-                    dword_1001F774->v01(aClick_3, 0, 0);
-                    DWORD previous = GetTickCount();
-                    DWORD elapsed = previous - m_lastClickTick;
-                    DWORD now = GetTickCount();
-                    m_lastClickTick = now;
-                    if (m_selected == index && elapsed <= 0x190)
-                    {
-                        if (m_selected == m_count - 1)
+                        bool overwrite = false;
+                        int count = m_count - 1;
+                        for (int i = 0; i < count; ++i)
                         {
-                            SaveSelectedFile();
+                            if (_strcmpi(m_files[i].name, m_editDesc->m_text) == 0)
+                            {
+                                overwrite = true;
+                                break;
+                            }
                         }
-                        else
+                        if (overwrite)
                         {
                             sprintf(Buffer, m_overwriteText, m_files[m_selected].name);
                             dword_1001F79C->OpenDialog(m_surfaceB, Buffer, 1, 3, (int)SaveGameMessageNotify);
                         }
+                        else
+                        {
+                            SaveSelectedFile();
+                        }
+                    }
+                    else
+                    {
+                        m_2d->SelectWidget(m_editDesc);
+                    }
+                    break;
+
+                case 27:
+                    sub_100060F0(0);
+                    break;
+
+                case 37:
+                    if (m_2d->m_widgets[m_2d->m_active] != m_editDesc && m_selected > 0)
+                    {
+                        --m_selected;
+                        if (m_selected / m_columns < m_scrollBox->m_scrollPos)
+                            m_scrollBox->SetScrollPos(m_scrollBox->m_scrollPos - 1);
+                        repaint = true;
+                    }
+                    break;
+
+                case 38:
+                    if (m_2d->m_widgets[m_2d->m_active] != m_editDesc)
+                    {
+                        if (m_selected <= m_columns)
+                            m_selected = 0;
+                        else
+                            m_selected -= m_columns;
+                        if (m_selected / m_columns < m_scrollBox->m_scrollPos)
+                            m_scrollBox->SetScrollPos(m_scrollBox->m_scrollPos - 1);
+                        repaint = true;
+                    }
+                    break;
+
+                case 39:
+                    if (m_2d->m_widgets[m_2d->m_active] != m_editDesc && m_selected < m_count - 1)
+                    {
+                        ++m_selected;
+                        if (m_selected / m_columns >= m_scrollBox->m_scrollPos + m_scrollBox->m_pageSize)
+                            m_scrollBox->SetScrollPos(m_scrollBox->m_scrollPos + 1);
+                        repaint = true;
+                    }
+                    break;
+
+                case 40:
+                    if (m_2d->m_widgets[m_2d->m_active] != m_editDesc)
+                    {
+                        if (m_selected >= m_count - m_columns)
+                            m_selected = m_count - 1;
+                        else
+                            m_selected += m_columns;
+                        if (m_selected / m_columns >= m_scrollBox->m_scrollPos + m_scrollBox->m_pageSize)
+                            m_scrollBox->SetScrollPos(m_scrollBox->m_scrollPos + 1);
+                        repaint = true;
+                    }
+                    break;
+
+                case 46:
+                {
+                    sprintf(Buffer, m_deleteText, m_files[m_selected].name);
+                    if (m_2d->m_active < 0 || m_2d->m_widgets[m_2d->m_active] != m_editDesc)
+                    {
+                        dword_1001F79C->OpenDialog(m_surfaceB, Buffer, 4, 3, (int)SaveGameMessageNotify);
+                    }
+                    break;
+                }
+
+                default:
+                    break;
+            }
+        }
+        break;
+        case 0x202:
+        {
+            int firstRow = m_scrollBox->m_scrollPos;
+            int endRow = firstRow + m_rows;
+            if (firstRow < endRow)
+            {
+                for (int row = firstRow; row < endRow; ++row)
+                {
+                    int rowBase = row * m_columns;
+                    for (int col = 0; col < m_columns; ++col)
+                    {
+                        int index = rowBase + col;
+                        if (index >= m_count)
+                            continue;
+                        int cellHeight = m_iconRect.bottom;
+                        int cellWidth = m_iconRect.right;
+                        int y = m_iconsRect.top + (row - m_scrollBox->m_scrollPos) * cellHeight;
+                        int x = m_iconsRect.left + col * cellWidth;
+                        if (point.x < x || point.x > x + cellWidth || point.y < y || point.y > y + cellHeight)
+                            continue;
+
+                        m_2d->SelectWidget(0);
+                        dword_1001F774->v01(aClick_3, 0, 0);
+                        DWORD previous = GetTickCount();
+                        DWORD elapsed = previous - m_lastClickTick;
+                        DWORD now = GetTickCount();
+                        m_lastClickTick = now;
+                        if (m_selected == index && elapsed <= 0x190)
+                        {
+                            if (m_selected == m_count - 1)
+                            {
+                                SaveSelectedFile();
+                            }
+                            else
+                            {
+                                sprintf(Buffer, m_overwriteText, m_files[m_selected].name);
+                                dword_1001F79C->OpenDialog(m_surfaceB, Buffer, 1, 3, (int)SaveGameMessageNotify);
+                            }
+                            return 1;
+                        }
+                        m_selected = index;
+                        RenderFileList();
                         return 1;
                     }
-                    m_selected = index;
-                    RenderFileList();
-                    return 1;
                 }
             }
         }
-    }
-    break;
-    case 0x20A:
-    {
-        int steps = (int)((float)(short)HIWORD(a3) * flt_1001A14C);
-        int count = abs(steps);
-        for (int done = 0; done < count; ++done)
-        {
-            if (steps > 0)
-            {
-                if (m_2d->m_widgets[m_2d->m_active] == m_editDesc)
-                    break;
-                if (m_selected <= 0)
-                    break;
-                --m_selected;
-                if (m_selected / m_columns < m_scrollBox->m_scrollPos)
-                    m_scrollBox->SetScrollPos(m_scrollBox->m_scrollPos - 1);
-            }
-            else
-            {
-                if (m_2d->m_widgets[m_2d->m_active] == m_editDesc)
-                    break;
-                if (m_selected >= m_count - 1)
-                    break;
-                ++m_selected;
-                if (m_selected / m_columns >= m_scrollBox->m_scrollPos + m_scrollBox->m_pageSize)
-                    m_scrollBox->SetScrollPos(m_scrollBox->m_scrollPos + 1);
-            }
-        }
-        repaint = true;
-    }
-    break;
-    default:
         break;
+        case 0x20A:
+        {
+            int steps = (int)((float)(short)HIWORD(a3) * flt_1001A14C);
+            int count = abs(steps);
+            for (int done = 0; done < count; ++done)
+            {
+                if (steps > 0)
+                {
+                    if (m_2d->m_widgets[m_2d->m_active] == m_editDesc)
+                        break;
+                    if (m_selected <= 0)
+                        break;
+                    --m_selected;
+                    if (m_selected / m_columns < m_scrollBox->m_scrollPos)
+                        m_scrollBox->SetScrollPos(m_scrollBox->m_scrollPos - 1);
+                }
+                else
+                {
+                    if (m_2d->m_widgets[m_2d->m_active] == m_editDesc)
+                        break;
+                    if (m_selected >= m_count - 1)
+                        break;
+                    ++m_selected;
+                    if (m_selected / m_columns >= m_scrollBox->m_scrollPos + m_scrollBox->m_pageSize)
+                        m_scrollBox->SetScrollPos(m_scrollBox->m_scrollPos + 1);
+                }
+            }
+            repaint = true;
+        }
+        break;
+        default:
+            break;
     }
 
     if (repaint)
@@ -497,7 +497,7 @@ void SaveGameWindow::RenderFileList()
             int y = m_iconsRect.top + (row - m_scrollBox->m_scrollPos) * cellHeight;
             int x = m_iconsRect.left + col * cellWidth;
 
-            MENU_SAVE_FILE_RECORD * entry = &m_files[index];
+            MENU_SAVE_FILE_RECORD *entry = &m_files[index];
             if (entry->icon >= 0)
             {
                 RECT rc = m_spriteRect;
@@ -538,13 +538,13 @@ void SaveGameWindow::RenderFileList()
 }
 
 // ref 0x1000BC40
-void __fastcall SaveGameScrollNotify(MenuEditBox * box, SaveGameWindow * window)
+void __fastcall SaveGameScrollNotify(MenuEditBox *box, SaveGameWindow *window)
 {
     window->m_038 = 1;
 }
 
 // ref 0x1000BC50
-void __fastcall SaveGameButtonNotify(MenuButton * button, SaveGameWindow * window)
+void __fastcall SaveGameButtonNotify(MenuButton *button, SaveGameWindow *window)
 {
     BOOL clicked = button->m_24 == 1;
     int state = button->m_20;
@@ -559,69 +559,69 @@ void __fastcall SaveGameButtonNotify(MenuButton * button, SaveGameWindow * windo
     {
         switch (action)
         {
-        case 0:
-            sub_100060F0(0);
-            window->m_038 = 1;
-            return;
+            case 0:
+                sub_100060F0(0);
+                window->m_038 = 1;
+                return;
 
-        case 1:
-        {
-            char Buffer[256];
-            int last = window->m_count - 1;
-            int selected = window->m_selected;
-            if (selected == last)
+            case 1:
             {
-                bool overwrite = false;
-                for (int i = 0; i < last; ++i)
+                char Buffer[256];
+                int last = window->m_count - 1;
+                int selected = window->m_selected;
+                if (selected == last)
                 {
-                    if (_strcmpi(window->m_files[i].name, window->m_editDesc->m_text) == 0)
+                    bool overwrite = false;
+                    for (int i = 0; i < last; ++i)
                     {
-                        overwrite = true;
-                        break;
+                        if (_strcmpi(window->m_files[i].name, window->m_editDesc->m_text) == 0)
+                        {
+                            overwrite = true;
+                            break;
+                        }
                     }
-                }
-                if (overwrite)
-                {
-                    sprintf(Buffer, window->m_overNameText, window->m_files[selected].name);
+                    if (overwrite)
+                    {
+                        sprintf(Buffer, window->m_overNameText, window->m_files[selected].name);
+                    }
+                    else
+                    {
+                        window->SaveSelectedFile();
+                        window->m_038 = 1;
+                        return;
+                    }
                 }
                 else
                 {
-                    window->SaveSelectedFile();
-                    window->m_038 = 1;
-                    return;
+                    sprintf(Buffer, window->m_overwriteText, window->m_files[selected].name);
                 }
+                dword_1001F79C->OpenDialog(window->m_surfaceB, Buffer, 1, 3, (int)SaveGameMessageNotify);
+                window->m_038 = 1;
+                return;
             }
-            else
+
+            case 2:
+                window->m_scrollBox->SetScrollPos(window->m_scrollBox->m_scrollPos - 1);
+                window->RenderFileList();
+                window->m_038 = 1;
+                return;
+
+            case 3:
+                window->m_scrollBox->SetScrollPos(window->m_scrollBox->m_scrollPos + 1);
+                window->RenderFileList();
+                window->m_038 = 1;
+                return;
+
+            case 4:
             {
-                sprintf(Buffer, window->m_overwriteText, window->m_files[selected].name);
+                char Buffer[256];
+                sprintf(Buffer, window->m_deleteText, window->m_files[window->m_selected].name);
+                dword_1001F79C->OpenDialog(window->m_surfaceB, Buffer, 4, 3, (int)SaveGameMessageNotify);
+                break;
             }
-            dword_1001F79C->OpenDialog(window->m_surfaceB, Buffer, 1, 3, (int)SaveGameMessageNotify);
-            window->m_038 = 1;
-            return;
-        }
 
-        case 2:
-            window->m_scrollBox->SetScrollPos(window->m_scrollBox->m_scrollPos - 1);
-            window->RenderFileList();
-            window->m_038 = 1;
-            return;
-
-        case 3:
-            window->m_scrollBox->SetScrollPos(window->m_scrollBox->m_scrollPos + 1);
-            window->RenderFileList();
-            window->m_038 = 1;
-            return;
-
-        case 4:
-        {
-            char Buffer[256];
-            sprintf(Buffer, window->m_deleteText, window->m_files[window->m_selected].name);
-            dword_1001F79C->OpenDialog(window->m_surfaceB, Buffer, 4, 3, (int)SaveGameMessageNotify);
-            break;
-        }
-
-        default:
-            break;
+            default:
+                break;
         }
     }
     window->m_038 = 1;
@@ -631,10 +631,10 @@ void __fastcall SaveGameButtonNotify(MenuButton * button, SaveGameWindow * windo
 int SaveGameWindow::SaveSelectedFile()
 {
     char Buffer[256];
-    MENU_SAVE_FILE_RECORD * entry = &m_files[m_count - 1];
+    MENU_SAVE_FILE_RECORD *entry = &m_files[m_count - 1];
 
     sprintf(Buffer, aResourceSavesS_2, m_editDesc->m_text);
-    FILE * file = fopen(Buffer, aWB);
+    FILE *file = fopen(Buffer, aWB);
     if (file)
     {
         fwrite(entry->description, strlen(entry->description), 1, file);
@@ -651,13 +651,13 @@ int SaveGameWindow::SaveSelectedFile()
 }
 
 // ref 0x1000BF70
-void __fastcall SaveGameFilesNotify(MenuTextPanel * panel, SaveGameWindow * window)
+void __fastcall SaveGameFilesNotify(MenuTextPanel *panel, SaveGameWindow *window)
 {
     if (panel->m_24 == 100)
     {
         int row = window->m_scrollBox->m_scrollPos + panel->m_clickLine;
-        if (row < window->m_count && row >= 0 && panel->m_clickLine < window->m_scrollBox->m_pageSize &&
-            window->m_selected != row)
+        if (row < window->m_count && row >= 0 && panel->m_clickLine < window->m_scrollBox->m_pageSize
+            && window->m_selected != row)
         {
             dword_1001F774->v01(aClick_4, 0, 0);
             window->m_selected = row;
@@ -668,7 +668,7 @@ void __fastcall SaveGameFilesNotify(MenuTextPanel * panel, SaveGameWindow * wind
 }
 
 // ref 0x1000BFF0
-void __fastcall SaveGameDescNotify(MenuTextPanel * panel, SaveGameWindow * window)
+void __fastcall SaveGameDescNotify(MenuTextPanel *panel, SaveGameWindow *window)
 {
     char Destination[256];
     RECT rc;
@@ -701,15 +701,16 @@ void __fastcall SaveGameDescNotify(MenuTextPanel * panel, SaveGameWindow * windo
         Destination[cursorIndex] = 0;
         ArgList->MeasureText(panel->m_fontName, panel->m_fontSize, 1, Destination, &widthPrefix, 0);
         int y = centerY - panel->m_fontSize / 2;
-        int x = (int)((double)(widthPrefix - widthFull / 2) +
-                      (double)(panel->m_rect.left + panel->m_rect.right) * flt_1001A19C - flt_1001A1C8 * flt_1001F2DC);
+        int x =
+            (int)((double)(widthPrefix - widthFull / 2)
+                  + (double)(panel->m_rect.left + panel->m_rect.right) * flt_1001A19C - flt_1001A1C8 * flt_1001F2DC);
         MenuDrawText(ArgList, panel->m_fontName, panel->m_fontSize, window->m_surfaceB, x, y, 0, 1, panel->m_color,
                      asc_1001C8A8);
     }
 }
 
 // ref 0x1000C210
-void __fastcall SaveGameFileNameNotify(MenuTextPanel * panel, SaveGameWindow * window)
+void __fastcall SaveGameFileNameNotify(MenuTextPanel *panel, SaveGameWindow *window)
 {
     char Destination[256];
     window->m_038 = 1;
@@ -735,15 +736,16 @@ void __fastcall SaveGameFileNameNotify(MenuTextPanel * panel, SaveGameWindow * w
         Destination[cursorIndex] = 0;
         ArgList->MeasureText(panel->m_fontName, panel->m_fontSize, 1, Destination, &widthPrefix, 0);
         int y = centerY - panel->m_fontSize / 2;
-        int x = (int)((double)(widthPrefix - widthFull / 2) +
-                      (double)(panel->m_rect.left + panel->m_rect.right) * flt_1001A19C - flt_1001A1C8 * flt_1001F2DC);
+        int x =
+            (int)((double)(widthPrefix - widthFull / 2)
+                  + (double)(panel->m_rect.left + panel->m_rect.right) * flt_1001A19C - flt_1001A1C8 * flt_1001F2DC);
         MenuDrawText(ArgList, panel->m_fontName, panel->m_fontSize, window->m_surfaceB, x, y, 0, 1, panel->m_color,
                      asc_1001C8AC);
     }
 }
 
 // ref 0x1000C3E0
-void __fastcall SaveGameFileTextNotify(MenuTextPanel * panel, SaveGameWindow * window)
+void __fastcall SaveGameFileTextNotify(MenuTextPanel *panel, SaveGameWindow *window)
 {
     char Destination[256];
     int lineHeight;
@@ -770,22 +772,22 @@ void __fastcall SaveGameMessageNotify(int id, int button)
 {
     switch (button)
     {
-    case 1:
-        switch (id)
-        {
         case 1:
-            dword_1001F790->SaveSelectedFile();
-            dword_1001F790->m_03C = 1;
-            return;
-        case 4:
-            dword_1001F790->DeleteSelectedFile();
+            switch (id)
+            {
+                case 1:
+                    dword_1001F790->SaveSelectedFile();
+                    dword_1001F790->m_03C = 1;
+                    return;
+                case 4:
+                    dword_1001F790->DeleteSelectedFile();
+                    break;
+                default:
+                    break;
+            }
             break;
         default:
             break;
-        }
-        break;
-    default:
-        break;
     }
     dword_1001F790->m_03C = 1;
 }

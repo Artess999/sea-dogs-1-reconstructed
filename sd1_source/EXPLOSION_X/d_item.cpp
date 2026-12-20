@@ -6,13 +6,13 @@
 // The "fire.tf" texture handle shared by all sprite effects (init -1).
 static long g_texture = -1;
 
-EXPLOSION_X_ITEM::EXPLOSION_X_ITEM(EXPLOSION_X_MANAGER * owner)
+EXPLOSION_X_ITEM::EXPLOSION_X_ITEM(EXPLOSION_X_MANAGER *owner)
 {
     m_parent = 0;
     m_owner = owner;
 }
 
-dword EXPLOSION_X_ITEM::Init(void * api, void * parent)
+dword EXPLOSION_X_ITEM::Init(void *api, void *parent)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -27,7 +27,7 @@ dword EXPLOSION_X_ITEM::Init(void * api, void * parent)
 
     for (int i = 0; i < 64; ++i)
     {
-        EXPLOSION_X_FX_PARTICLE * p = &m_particles[i];
+        EXPLOSION_X_FX_PARTICLE *p = &m_particles[i];
         p->limit = 1.0f;
         p->counter = 2.0f;
         p->ratio = 2.0f;
@@ -44,7 +44,7 @@ dword EXPLOSION_X_ITEM::Draw()
 {
     for (int i = 63; i >= 0; --i)
     {
-        EXPLOSION_X_FX_PARTICLE * p = &m_particles[i];
+        EXPLOSION_X_FX_PARTICLE *p = &m_particles[i];
         if (p->ratio < 1.0f)
         {
             int frame = (int)(p->ratio * 12.0f);
@@ -78,8 +78,8 @@ dword EXPLOSION_X_ITEM::Realize(float dt)
                         m_particles[slot].y = (float)(rand() - 0x3FFF) * 0.00000091555529f + m_parent->y;
                         m_particles[slot].z = (float)(rand() - 0x3FFF) * 0.00000091555529f + m_parent->z;
 
-                        len = (float)sqrt(m_parent->m_58 * m_parent->m_58 + m_parent->m_5C * m_parent->m_5C +
-                                          m_parent->m_60 * m_parent->m_60);
+                        len = (float)sqrt(m_parent->m_58 * m_parent->m_58 + m_parent->m_5C * m_parent->m_5C
+                                          + m_parent->m_60 * m_parent->m_60);
                         scale = 0.1f / len;
 
                         m_particles[slot].vx = (float)(rand() - 0x3FFF) * 0.00000091555529f + scale * m_parent->m_58;
@@ -99,7 +99,7 @@ dword EXPLOSION_X_ITEM::Realize(float dt)
     long alive = 0;
     for (int i = 63; i >= 0; --i)
     {
-        EXPLOSION_X_FX_PARTICLE * p = &m_particles[i];
+        EXPLOSION_X_FX_PARTICLE *p = &m_particles[i];
         if (p->ratio < 1.0f)
         {
             p->x += dt * p->vx;

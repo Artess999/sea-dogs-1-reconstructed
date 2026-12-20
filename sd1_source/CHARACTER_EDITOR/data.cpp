@@ -45,16 +45,15 @@ extern char g_october[];
 extern char g_november[];
 extern char g_december[];
 
-char * g_menuStrings[3] = { g_strDelete, g_strSaveCurent, g_strExit };
-char * g_fieldLabels[21] = { g_labelName,      g_labelFileName,     g_labelNation,        g_labelRelation,
-                             g_labelClass,     g_labelModel3D,      g_labelCurrentDialog, g_labelShip,
-                             g_labelSpeechSet, g_labelAddress,      g_labelCharacterIs,   g_labelOfficerRank,
-                             g_labelSailing,   g_labelRepair,       g_labelCommerce,      g_labelAccuracy,
-                             g_labelReload,    g_labelCoordination, g_labelCombat,        g_labelDefence,
-                             g_labelBoardRange };
-byte g_fieldFlags[21] = { 0, 0, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-char * g_ranks[7] = { g_rankNoOfficer,    g_rankFirstMate, g_rankBoatswain, g_rankMasterPurser,
-                      g_rankMasterGunner, g_rankSurgeon,   g_rankCarpenter };
+char *g_menuStrings[3] = {g_strDelete, g_strSaveCurent, g_strExit};
+char *g_fieldLabels[21] = {
+    g_labelName,          g_labelFileName, g_labelNation,    g_labelRelation, g_labelClass,       g_labelModel3D,
+    g_labelCurrentDialog, g_labelShip,     g_labelSpeechSet, g_labelAddress,  g_labelCharacterIs, g_labelOfficerRank,
+    g_labelSailing,       g_labelRepair,   g_labelCommerce,  g_labelAccuracy, g_labelReload,      g_labelCoordination,
+    g_labelCombat,        g_labelDefence,  g_labelBoardRange};
+byte g_fieldFlags[21] = {0, 0, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+char *g_ranks[7] = {g_rankNoOfficer,    g_rankFirstMate, g_rankBoatswain, g_rankMasterPurser,
+                    g_rankMasterGunner, g_rankSurgeon,   g_rankCarpenter};
 
 char g_strDelete[9] = " Delete ";
 char g_strSaveCurent[14] = " Save_curent ";
@@ -219,8 +218,8 @@ char g_fmtS_ranksTitle[2] = "s";
 char g_fmtLL_ranks[3] = "ll";
 char g_fmtStrRank[3] = "%s";
 char g_fmtS_rankItem[2] = "s";
-char * g_months[12] = { g_january, g_february, g_march,     g_april,   g_may,      g_june,
-                        g_july,    g_august,   g_september, g_october, g_november, g_december };
+char *g_months[12] = {g_january, g_february, g_march,     g_april,   g_may,      g_june,
+                      g_july,    g_august,   g_september, g_october, g_november, g_december};
 char g_january[8] = "January";
 char g_february[9] = "February";
 char g_march[6] = "March";

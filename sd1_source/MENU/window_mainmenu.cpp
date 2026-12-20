@@ -17,25 +17,25 @@
 // fields reset when starting a new game are named.
 struct MENU_GAME_SHIP_RIG_BLOCK
 {
-    dword unk_00;      // +0x00
-    int maxRig;        // +0x04 rig hit points / scale
-    float curRig;      // +0x08 current rig value
-    float rigRatio;    // +0x0C current rig fraction
-    byte unk_10[0x40]; // +0x10 .. +0x4F
-}; // size 0x50
+    dword unk_00;       // +0x00
+    int maxRig;         // +0x04 rig hit points / scale
+    float curRig;       // +0x08 current rig value
+    float rigRatio;     // +0x0C current rig fraction
+    byte unk_10[0x40];  // +0x10 .. +0x4F
+};  // size 0x50
 
 struct MENU_GAME_SHIP_STATE
 {
-    byte pad_000[0x518];                 // +0x000 .. +0x517
-    int m_hitPoints;                     // +0x518 hull hit points
-    int m_hullPoints;                    // +0x51C copied from +0x518
-    float m_hullRatio;                   // +0x520 set to 1.0f
-    int unk_524;                         // +0x524
-    int unk_528;                         // +0x528
-    int unk_52C;                         // +0x52C copied from +0x524
-    int unk_530;                         // +0x530 set to 1.0f (float bits)
-    byte pad_534[0x7EC - 0x534];         // +0x534 .. +0x7EB
-    MENU_GAME_SHIP_RIG_BLOCK m_rigBlock; // +0x7EC .. +0x83B
+    byte pad_000[0x518];                  // +0x000 .. +0x517
+    int m_hitPoints;                      // +0x518 hull hit points
+    int m_hullPoints;                     // +0x51C copied from +0x518
+    float m_hullRatio;                    // +0x520 set to 1.0f
+    int unk_524;                          // +0x524
+    int unk_528;                          // +0x528
+    int unk_52C;                          // +0x52C copied from +0x524
+    int unk_530;                          // +0x530 set to 1.0f (float bits)
+    byte pad_534[0x7EC - 0x534];          // +0x534 .. +0x7EB
+    MENU_GAME_SHIP_RIG_BLOCK m_rigBlock;  // +0x7EC .. +0x83B
 };
 
 // ---------------------------------------------------------------------------
@@ -51,7 +51,7 @@ MainMenuWindow::MainMenuWindow()
 // ref 0x10004D70
 MainMenuWindow::~MainMenuWindow()
 {
-    Menu2D * d = m_2d;
+    Menu2D *d = m_2d;
     if (d)
     {
         d->~Menu2D();
@@ -77,7 +77,7 @@ int MainMenuWindow::Create()
 
     char Buffer[256];
     int i = 0;
-    MENU_UI_SLOT * title = &m_titles[0];
+    MENU_UI_SLOT *title = &m_titles[0];
     do
     {
         sprintf(Buffer, aTitleD_2, i);
@@ -105,7 +105,7 @@ int MainMenuWindow::Create()
                  m_2d);
 
     lpFileName->ReadKey(aMainmenu_9, KeyName, m_exitText);
-    const char * result = lpFileName->GetKeyCopy(aMainmenu_10, aTNewgame, m_newGameText);
+    const char *result = lpFileName->GetKeyCopy(aMainmenu_10, aTNewgame, m_newGameText);
     m_currentButton = 0;
     return (int)result;
 }
@@ -144,7 +144,7 @@ int MainMenuWindow::Update()
 }
 
 // ref 0x10005140 (slot 7)
-BOOL MainMenuWindow::OnNotify(void * p)
+BOOL MainMenuWindow::OnNotify(void *p)
 {
     if (!p)
         return 0;
@@ -167,52 +167,52 @@ int MainMenuWindow::Input(int a2, int a3, int a4)
     {
         switch (a3)
         {
-        case 13:
-            if (m_currentButton >= 0)
-            {
-                MenuButton * button = (MenuButton *)m_buttonSlots[m_currentButton].m_widget;
-                button->m_24 = 1;
-                button->GetCallback();
-            }
-            break;
+            case 13:
+                if (m_currentButton >= 0)
+                {
+                    MenuButton *button = (MenuButton *)m_buttonSlots[m_currentButton].m_widget;
+                    button->m_24 = 1;
+                    button->GetCallback();
+                }
+                break;
 
-        case 27:
-            if (VAPI_EVENT_OF(dword_1001F76C)(dword_1001F76C, 3012, 5, 0, 0))
-            {
-                VAPI_EVENT_OF(dword_1001F76C)(dword_1001F76C, 3002, 5, 0, 0);
-            }
-            break;
+            case 27:
+                if (VAPI_EVENT_OF(dword_1001F76C)(dword_1001F76C, 3012, 5, 0, 0))
+                {
+                    VAPI_EVENT_OF(dword_1001F76C)(dword_1001F76C, 3002, 5, 0, 0);
+                }
+                break;
 
-        case 38:
-            if (m_currentButton >= 0)
-                ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_20 = 0;
-            do
-            {
-                --m_currentButton;
-                if (m_currentButton < 0)
-                    m_currentButton = 6;
-            } while (!((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_enabled ||
-                     ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_20 == 3);
-            m_03C = 1;
-            ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_20 = 1;
-            break;
+            case 38:
+                if (m_currentButton >= 0)
+                    ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_20 = 0;
+                do
+                {
+                    --m_currentButton;
+                    if (m_currentButton < 0)
+                        m_currentButton = 6;
+                } while (!((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_enabled
+                         || ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_20 == 3);
+                m_03C = 1;
+                ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_20 = 1;
+                break;
 
-        case 40:
-            if (m_currentButton >= 0)
-                ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_20 = 0;
-            do
-            {
-                ++m_currentButton;
-                if (m_currentButton >= 7)
-                    m_currentButton = 0;
-            } while (!((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_enabled ||
-                     ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_20 == 3);
-            m_03C = 1;
-            ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_20 = 1;
-            break;
+            case 40:
+                if (m_currentButton >= 0)
+                    ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_20 = 0;
+                do
+                {
+                    ++m_currentButton;
+                    if (m_currentButton >= 7)
+                        m_currentButton = 0;
+                } while (!((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_enabled
+                         || ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_20 == 3);
+                m_03C = 1;
+                ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_20 = 1;
+                break;
 
-        default:
-            break;
+            default:
+                break;
         }
     }
 
@@ -223,7 +223,7 @@ int MainMenuWindow::Input(int a2, int a3, int a4)
 // ref 0x100053D0
 // 0x100053A8 (before this body) is the switch jump table for MainMenuWindow::
 // Input; it is compiler-emitted data, not a function.
-int __fastcall MainMenuButtonNotify(MenuButton * button, MainMenuWindow * window)
+int __fastcall MainMenuButtonNotify(MenuButton *button, MainMenuWindow *window)
 {
     BOOL clicked = button->m_24 == 1;
     int state = button->m_20;
@@ -238,7 +238,7 @@ int __fastcall MainMenuButtonNotify(MenuButton * button, MainMenuWindow * window
             window->m_currentButton = id;
             if (previous >= 0)
             {
-                MenuButton * oldButton = (MenuButton *)window->m_buttonSlots[previous].m_widget;
+                MenuButton *oldButton = (MenuButton *)window->m_buttonSlots[previous].m_widget;
                 if (oldButton->m_20 == 1)
                     oldButton->m_20 = 0;
                 oldButton->GetCallback();
@@ -258,57 +258,58 @@ int __fastcall MainMenuButtonNotify(MenuButton * button, MainMenuWindow * window
     {
         switch (button->m_1C)
         {
-        case 0:
-            if (VAPI_EVENT_OF(dword_1001F76C)(dword_1001F76C, 3012, 5, 0, 0))
-            {
-                result =
-                    dword_1001F79C->OpenDialog(window->m_008, window->m_newGameText, 0, 3, (int)MainMenuConfirmNotify);
-            }
-            else
-            {
-                SetFileAttributesA(FileName, 0x80);
-                SetFileAttributesA(aResourceIniMap, 0x80);
-                CopyFileA(ExistingFileName, NewFileName, 0);
-                CopyFileA(aResourceIniMap_1, aResourceIniMap_0, 0);
-                if (dword_1001F7A8)
+            case 0:
+                if (VAPI_EVENT_OF(dword_1001F76C)(dword_1001F76C, 3012, 5, 0, 0))
                 {
-                    MENU_GAME_SHIP_STATE * ship = reinterpret_cast<MENU_GAME_SHIP_STATE *>(dword_1001F7A8);
-                    ship->m_hullPoints = ship->m_hitPoints;
-                    ship->m_hullRatio = 1.0f;
-                    ship->unk_52C = ship->unk_524;
-                    ship->unk_530 = 0x3F800000;
-                    memset(&ship->m_rigBlock, 0, 0x50);
+                    result = dword_1001F79C->OpenDialog(window->m_008, window->m_newGameText, 0, 3,
+                                                        (int)MainMenuConfirmNotify);
                 }
-                result = VAPI_EVENT_OF(dword_1001F76C)(dword_1001F76C, 3014, 5, 0, 0);
-            }
-            break;
+                else
+                {
+                    SetFileAttributesA(FileName, 0x80);
+                    SetFileAttributesA(aResourceIniMap, 0x80);
+                    CopyFileA(ExistingFileName, NewFileName, 0);
+                    CopyFileA(aResourceIniMap_1, aResourceIniMap_0, 0);
+                    if (dword_1001F7A8)
+                    {
+                        MENU_GAME_SHIP_STATE *ship = reinterpret_cast<MENU_GAME_SHIP_STATE *>(dword_1001F7A8);
+                        ship->m_hullPoints = ship->m_hitPoints;
+                        ship->m_hullRatio = 1.0f;
+                        ship->unk_52C = ship->unk_524;
+                        ship->unk_530 = 0x3F800000;
+                        memset(&ship->m_rigBlock, 0, 0x50);
+                    }
+                    result = VAPI_EVENT_OF(dword_1001F76C)(dword_1001F76C, 3014, 5, 0, 0);
+                }
+                break;
 
-        case 1:
-            result = sub_100060F0(3);
-            break;
+            case 1:
+                result = sub_100060F0(3);
+                break;
 
-        case 2:
-            result = sub_100060F0(2);
-            break;
+            case 2:
+                result = sub_100060F0(2);
+                break;
 
-        case 3:
-            result = VAPI_EVENT_OF(dword_1001F76C)(dword_1001F76C, 3002, 5, 0, 0);
-            break;
+            case 3:
+                result = VAPI_EVENT_OF(dword_1001F76C)(dword_1001F76C, 3002, 5, 0, 0);
+                break;
 
-        case 4:
-            result = sub_100060F0(1);
-            break;
+            case 4:
+                result = sub_100060F0(1);
+                break;
 
-        case 5:
-            result = sub_100060F0(6);
-            break;
+            case 5:
+                result = sub_100060F0(6);
+                break;
 
-        case 6:
-            result = dword_1001F79C->OpenDialog(window->m_008, window->m_exitText, 6, 3, (int)MainMenuConfirmNotify);
-            break;
+            case 6:
+                result =
+                    dword_1001F79C->OpenDialog(window->m_008, window->m_exitText, 6, 3, (int)MainMenuConfirmNotify);
+                break;
 
-        default:
-            break;
+            default:
+                break;
         }
     }
     window->m_038 = 1;
@@ -336,7 +337,7 @@ void __fastcall MainMenuConfirmNotify(int data, int button)
             CopyFileA(aResourceIniMap_1, aResourceIniMap_0, 0);
             if (dword_1001F7A8)
             {
-                MENU_GAME_SHIP_STATE * ship = reinterpret_cast<MENU_GAME_SHIP_STATE *>(dword_1001F7A8);
+                MENU_GAME_SHIP_STATE *ship = reinterpret_cast<MENU_GAME_SHIP_STATE *>(dword_1001F7A8);
                 ship->m_hullPoints = ship->m_hitPoints;
                 ship->m_hullRatio = 1.0f;
                 ship->unk_52C = ship->unk_524;

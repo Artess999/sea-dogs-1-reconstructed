@@ -21,7 +21,7 @@ void TWN_WINDOW_BASE::NoopArg(int)
 
 TWN_WINDOW::~TWN_WINDOW()
 {
-    TWN_2D * d = m_2d;
+    TWN_2D *d = m_2d;
     if (d)
     {
         d->~TWN_2D();
@@ -93,7 +93,7 @@ int TWN_WINDOW::Update()
     }
     if (m_038)
     {
-        TWN_BUTTON * button = m_slots[m_buttonOrder[m_currentButton]].m_widget;
+        TWN_BUTTON *button = m_slots[m_buttonOrder[m_currentButton]].m_widget;
         button->SetState(1);
         TWN_Blit(m_008, m_018, m_01C, 0);
     }
@@ -109,7 +109,7 @@ int TWN_WINDOW::MouseMove(int a2)
     return 1;
 }
 
-BOOL TWN_WINDOW::OnNotify(void * p)
+BOOL TWN_WINDOW::OnNotify(void *p)
 {
     return p != 0;
 }
@@ -122,50 +122,50 @@ int TWN_WINDOW::Input(int a2, int a3, int a4)
     {
         switch (a3)
         {
-        default:
-            break;
-        case 27:
-            if (m_dialogFlags & 8)
-            {
-                m_slots[3].m_widget->m_24 = 1;
-                m_slots[3].m_widget->GetCallback();
-            }
-            if (m_dialogFlags & 2)
-            {
-                m_slots[1].m_widget->m_24 = 1;
-                m_slots[1].m_widget->GetCallback();
-            }
-            break;
-        case 37:
-            m_slots[m_buttonOrder[m_currentButton]].m_widget->SetState(0);
-            if (m_currentButton > 0)
-                m_currentButton = m_currentButton - 1;
-            else
-                m_currentButton = m_buttonCount - 1;
-            m_slots[m_buttonOrder[m_currentButton]].m_widget->SetState(1);
-            break;
-        case 39:
-            m_slots[m_buttonOrder[m_currentButton]].m_widget->SetState(0);
-            if (m_currentButton < m_buttonCount - 1)
-                m_currentButton = m_currentButton + 1;
-            else
-                m_currentButton = 0;
-            m_slots[m_buttonOrder[m_currentButton]].m_widget->SetState(1);
-            break;
-        case 13:
-            if (m_currentButton >= 0)
-            {
-                m_slots[m_buttonOrder[m_currentButton]].m_widget->m_24 = 1;
-                m_slots[m_buttonOrder[m_currentButton]].m_widget->GetCallback();
-            }
-            break;
+            default:
+                break;
+            case 27:
+                if (m_dialogFlags & 8)
+                {
+                    m_slots[3].m_widget->m_24 = 1;
+                    m_slots[3].m_widget->GetCallback();
+                }
+                if (m_dialogFlags & 2)
+                {
+                    m_slots[1].m_widget->m_24 = 1;
+                    m_slots[1].m_widget->GetCallback();
+                }
+                break;
+            case 37:
+                m_slots[m_buttonOrder[m_currentButton]].m_widget->SetState(0);
+                if (m_currentButton > 0)
+                    m_currentButton = m_currentButton - 1;
+                else
+                    m_currentButton = m_buttonCount - 1;
+                m_slots[m_buttonOrder[m_currentButton]].m_widget->SetState(1);
+                break;
+            case 39:
+                m_slots[m_buttonOrder[m_currentButton]].m_widget->SetState(0);
+                if (m_currentButton < m_buttonCount - 1)
+                    m_currentButton = m_currentButton + 1;
+                else
+                    m_currentButton = 0;
+                m_slots[m_buttonOrder[m_currentButton]].m_widget->SetState(1);
+                break;
+            case 13:
+                if (m_currentButton >= 0)
+                {
+                    m_slots[m_buttonOrder[m_currentButton]].m_widget->m_24 = 1;
+                    m_slots[m_buttonOrder[m_currentButton]].m_widget->GetCallback();
+                }
+                break;
         }
     }
     m_2d->ProcessEvent(&pt, a2, a3, a4);
     return 1;
 }
 
-int TWN_WINDOW::OpenDialog(int a2, char * source, int a4, int a5, int a6)
+int TWN_WINDOW::OpenDialog(int a2, char *source, int a4, int a5, int a6)
 {
     m_callbackData = (dword)a4;
     m_buttonCount = 0;
@@ -223,7 +223,7 @@ int TWN_WINDOW::OpenDialog(int a2, char * source, int a4, int a5, int a6)
         m_slots[3].m_widget->OffsetPosition((int)(x - 65.0f), m_slots[3].m_widget->m_rect.top);
     }
 
-    TWN_BUTTON * current = m_slots[m_buttonOrder[m_currentButton]].m_widget;
+    TWN_BUTTON *current = m_slots[m_buttonOrder[m_currentButton]].m_widget;
     current->SetState(1);
     int result = m_editControl->SetText(source);
     m_03C = 1;
@@ -231,7 +231,7 @@ int TWN_WINDOW::OpenDialog(int a2, char * source, int a4, int a5, int a6)
     return result;
 }
 
-void __fastcall TWN_WindowButtonNotify(TWN_BUTTON * button, TWN_WINDOW * win)
+void __fastcall TWN_WindowButtonNotify(TWN_BUTTON *button, TWN_WINDOW *win)
 {
     int state = button->m_20;
     BOOL clicked = button->m_24 == 1;
@@ -254,39 +254,39 @@ void __fastcall TWN_WindowButtonNotify(TWN_BUTTON * button, TWN_WINDOW * win)
     {
         switch (button->m_1C)
         {
-        case 0:
-            if (win->m_callback)
-                win->m_callback(win->m_callbackData, 1);
-            unk_1001DC20.UiRemove(win);
-            break;
-        case 1:
-            if (win->m_callback)
-                win->m_callback(win->m_callbackData, 2);
-            unk_1001DC20.UiRemove(win);
-            break;
-        case 2:
-            if (win->m_callback)
-                win->m_callback(win->m_callbackData, 4);
-            unk_1001DC20.UiRemove(win);
-            break;
-        case 3:
-            if (win->m_callback)
-                win->m_callback(win->m_callbackData, 8);
-            unk_1001DC20.UiRemove(win);
-            break;
-        case 4:
-            if (win->m_callback)
-                win->m_callback(win->m_callbackData, 16);
-            unk_1001DC20.UiRemove(win);
-            break;
-        default:
-            break;
+            case 0:
+                if (win->m_callback)
+                    win->m_callback(win->m_callbackData, 1);
+                unk_1001DC20.UiRemove(win);
+                break;
+            case 1:
+                if (win->m_callback)
+                    win->m_callback(win->m_callbackData, 2);
+                unk_1001DC20.UiRemove(win);
+                break;
+            case 2:
+                if (win->m_callback)
+                    win->m_callback(win->m_callbackData, 4);
+                unk_1001DC20.UiRemove(win);
+                break;
+            case 3:
+                if (win->m_callback)
+                    win->m_callback(win->m_callbackData, 8);
+                unk_1001DC20.UiRemove(win);
+                break;
+            case 4:
+                if (win->m_callback)
+                    win->m_callback(win->m_callbackData, 16);
+                unk_1001DC20.UiRemove(win);
+                break;
+            default:
+                break;
         }
     }
     win->m_038 = 1;
 }
 
-void __fastcall TWN_WindowEditNotify(TWN_TEXTPANEL * edit, TWN_WINDOW * win)
+void __fastcall TWN_WindowEditNotify(TWN_TEXTPANEL *edit, TWN_WINDOW *win)
 {
     win->m_038 = 1;
     TWN_BlitScaled(win->m_008, win->m_004, &edit->m_rect, 0, 0, 0);
@@ -298,7 +298,7 @@ void __fastcall TWN_WindowEditNotify(TWN_TEXTPANEL * edit, TWN_WINDOW * win)
     {
         if (lineIndex < edit->m_lineCount)
         {
-            TEXT_LINE * line = &edit->m_lines[lineIndex];
+            TEXT_LINE *line = &edit->m_lines[lineIndex];
             char text[256];
             strncpy(text, line->start, line->count);
             text[line->count] = 0;

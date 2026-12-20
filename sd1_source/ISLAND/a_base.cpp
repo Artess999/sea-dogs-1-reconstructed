@@ -11,7 +11,7 @@ ISLAND_BASE::ISLAND_BASE()
     m_handle = -1;
 }
 
-dword ISLAND_BASE::Init(void * api)
+dword ISLAND_BASE::Init(void *api)
 {
     (void)api;
     m_flags = 0x10;
@@ -24,7 +24,7 @@ dword ISLAND_BASE::Realize(dword delta)
     return 0;
 }
 
-dword ISLAND_BASE::ProcessMessage(MESSAGE * message)
+dword ISLAND_BASE::ProcessMessage(MESSAGE *message)
 {
     (void)message;
     return 0;

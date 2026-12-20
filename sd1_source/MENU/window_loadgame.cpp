@@ -29,7 +29,7 @@ LoadGameWindow::LoadGameWindow()
 // ref 0x10003530
 LoadGameWindow::~LoadGameWindow()
 {
-    Menu2D * d = m_2d;
+    Menu2D *d = m_2d;
     if (d)
     {
         d->~Menu2D();
@@ -77,7 +77,7 @@ int LoadGameWindow::Create()
 
     char Buffer[256];
     int i = 0;
-    MENU_UI_SLOT * title = &m_titles[0];
+    MENU_UI_SLOT *title = &m_titles[0];
     do
     {
         sprintf(Buffer, aTitleD_1, i);
@@ -125,7 +125,7 @@ int LoadGameWindow::RefreshFiles()
 
     do
     {
-        MENU_SAVE_ENTRY * entry = &m_saveFiles[m_count];
+        MENU_SAVE_ENTRY *entry = &m_saveFiles[m_count];
         entry->lastWrite.dwLowDateTime = findData.ftLastWriteTime.dwLowDateTime;
         entry->lastWrite.dwHighDateTime = findData.ftLastWriteTime.dwHighDateTime;
         strncpy(entry->name, findData.cFileName, strlen(findData.cFileName) - 4);
@@ -134,7 +134,7 @@ int LoadGameWindow::RefreshFiles()
         sprintf(Buffer, aSavesSTga_0, entry->name);
         entry->surface = (dword)sub_10011AA0(Buffer, unk_1001DB60);
         sprintf(Buffer, aResourceSavesS_10, entry->name);
-        FILE * file = fopen(Buffer, aRb);
+        FILE *file = fopen(Buffer, aRb);
         if (file)
         {
             fread(entry->description, 1, 0x100, file);
@@ -257,147 +257,147 @@ int LoadGameWindow::Input(int a2, int a3, int a4)
 
     switch (a2)
     {
-    case 256:
-    {
-        switch (a3)
+        case 256:
         {
-        case 13:
-            sprintf(Buffer, m_saveFiles[m_selected].name);
-            memcpy(Buffer + strlen(Buffer), aSavExt, 5);
-            VAPI_EVENT_OF(dword_1001F76C)(dword_1001F76C, 3015, 5, 0, unk_1001B56C, strlen(Buffer) + 1, Buffer);
-            m_03C = 1;
-            sub_100060F0(0);
-            break;
-
-        case 27:
-            sub_100060F0(0);
-            break;
-
-        case 37:
-            if (m_selected <= 0)
-                break;
-            --m_selected;
-            if (m_selected / m_columns < m_scrollBox->m_scrollPos)
-                m_scrollBox->SetScrollPos(m_scrollBox->m_scrollPos - 1);
-            RenderFiles();
-            break;
-
-        case 38:
-            if (m_selected <= m_columns)
-                m_selected = 0;
-            else
-                m_selected -= m_columns;
-            if (m_selected / m_columns < m_scrollBox->m_scrollPos)
-                m_scrollBox->SetScrollPos(m_scrollBox->m_scrollPos - 1);
-            RenderFiles();
-            break;
-
-        case 39:
-            if (m_selected >= m_count - 1)
-                break;
-            ++m_selected;
-            if (m_selected / m_columns >= m_scrollBox->m_scrollPos + m_scrollBox->m_pageSize)
-                m_scrollBox->SetScrollPos(m_scrollBox->m_scrollPos + 1);
-            RenderFiles();
-            break;
-
-        case 40:
-            if (m_selected >= m_count - m_columns)
-                m_selected = m_count - 1;
-            else
-                m_selected += m_columns;
-            if (m_selected / m_columns >= m_scrollBox->m_scrollPos + m_scrollBox->m_pageSize)
-                m_scrollBox->SetScrollPos(m_scrollBox->m_scrollPos + 1);
-            RenderFiles();
-            break;
-
-        case 46:
-            sprintf(Source, m_deleteFormat, m_saveFiles[m_selected].name);
-            dword_1001F79C->OpenDialog(m_008, Source, 4, 3, (int)LoadGameDeleteConfirm);
-            break;
-
-        default:
-            break;
-        }
-        break;
-    }
-    case 514:
-    {
-        int firstRow = m_scrollBox->m_scrollPos;
-        int endRow = firstRow + m_rows;
-        if (firstRow < endRow)
-        {
-            for (int row = firstRow; row < endRow; ++row)
+            switch (a3)
             {
-                int rowBase = row * m_columns;
-                for (int col = 0; col < m_columns; ++col)
-                {
-                    int index = rowBase + col;
-                    if (index >= m_count)
-                        continue;
-                    int cellHeight = m_iconRect.bottom;
-                    int cellWidth = m_iconRect.right;
-                    int y = m_iconsRect.top + (row - m_scrollBox->m_scrollPos) * cellHeight;
-                    int x = m_iconsRect.left + col * cellWidth;
-                    if (point.x < x || point.x > x + cellWidth || point.y < y || point.y > y + cellHeight)
-                        continue;
+                case 13:
+                    sprintf(Buffer, m_saveFiles[m_selected].name);
+                    memcpy(Buffer + strlen(Buffer), aSavExt, 5);
+                    VAPI_EVENT_OF(dword_1001F76C)(dword_1001F76C, 3015, 5, 0, unk_1001B56C, strlen(Buffer) + 1, Buffer);
+                    m_03C = 1;
+                    sub_100060F0(0);
+                    break;
 
-                    dword_1001F774->v01(aClick_2, 0, 0);
-                    DWORD elapsed = GetTickCount() - m_lastClickTick;
-                    m_lastClickTick = GetTickCount();
-                    if (m_selected == index && elapsed <= 0x190)
-                    {
-                        sprintf(Buffer, m_saveFiles[m_selected].name);
-                        memcpy(Buffer + strlen(Buffer), aSavExt, 5);
-                        VAPI_EVENT_OF(dword_1001F76C)(dword_1001F76C, 3015, 5, 0, unk_1001B56C, strlen(Buffer) + 1,
-                                                      Buffer);
-                        m_03C = 1;
-                        sub_100060F0(0);
-                        return 1;
-                    }
-                    m_selected = index;
-                    RenderFiles();
-                    return 1;
-                }
-            }
-        }
-        break;
-    }
-    case 522:
-    {
-        int steps = (int)((float)(short)HIWORD(a3) * flt_1001A14C);
-        int count = abs(steps);
-        if (count > 0)
-        {
-            int done = 0;
-            while (true)
-            {
-                if (steps > 0)
-                {
+                case 27:
+                    sub_100060F0(0);
+                    break;
+
+                case 37:
                     if (m_selected <= 0)
                         break;
                     --m_selected;
                     if (m_selected / m_columns < m_scrollBox->m_scrollPos)
                         m_scrollBox->SetScrollPos(m_scrollBox->m_scrollPos - 1);
-                }
-                else
-                {
+                    RenderFiles();
+                    break;
+
+                case 38:
+                    if (m_selected <= m_columns)
+                        m_selected = 0;
+                    else
+                        m_selected -= m_columns;
+                    if (m_selected / m_columns < m_scrollBox->m_scrollPos)
+                        m_scrollBox->SetScrollPos(m_scrollBox->m_scrollPos - 1);
+                    RenderFiles();
+                    break;
+
+                case 39:
                     if (m_selected >= m_count - 1)
                         break;
                     ++m_selected;
                     if (m_selected / m_columns >= m_scrollBox->m_scrollPos + m_scrollBox->m_pageSize)
                         m_scrollBox->SetScrollPos(m_scrollBox->m_scrollPos + 1);
-                }
-                ++done;
-                if (done >= count)
+                    RenderFiles();
+                    break;
+
+                case 40:
+                    if (m_selected >= m_count - m_columns)
+                        m_selected = m_count - 1;
+                    else
+                        m_selected += m_columns;
+                    if (m_selected / m_columns >= m_scrollBox->m_scrollPos + m_scrollBox->m_pageSize)
+                        m_scrollBox->SetScrollPos(m_scrollBox->m_scrollPos + 1);
+                    RenderFiles();
+                    break;
+
+                case 46:
+                    sprintf(Source, m_deleteFormat, m_saveFiles[m_selected].name);
+                    dword_1001F79C->OpenDialog(m_008, Source, 4, 3, (int)LoadGameDeleteConfirm);
+                    break;
+
+                default:
                     break;
             }
+            break;
         }
-        RenderFiles();
-        break;
-    }
-    default:
-        break;
+        case 514:
+        {
+            int firstRow = m_scrollBox->m_scrollPos;
+            int endRow = firstRow + m_rows;
+            if (firstRow < endRow)
+            {
+                for (int row = firstRow; row < endRow; ++row)
+                {
+                    int rowBase = row * m_columns;
+                    for (int col = 0; col < m_columns; ++col)
+                    {
+                        int index = rowBase + col;
+                        if (index >= m_count)
+                            continue;
+                        int cellHeight = m_iconRect.bottom;
+                        int cellWidth = m_iconRect.right;
+                        int y = m_iconsRect.top + (row - m_scrollBox->m_scrollPos) * cellHeight;
+                        int x = m_iconsRect.left + col * cellWidth;
+                        if (point.x < x || point.x > x + cellWidth || point.y < y || point.y > y + cellHeight)
+                            continue;
+
+                        dword_1001F774->v01(aClick_2, 0, 0);
+                        DWORD elapsed = GetTickCount() - m_lastClickTick;
+                        m_lastClickTick = GetTickCount();
+                        if (m_selected == index && elapsed <= 0x190)
+                        {
+                            sprintf(Buffer, m_saveFiles[m_selected].name);
+                            memcpy(Buffer + strlen(Buffer), aSavExt, 5);
+                            VAPI_EVENT_OF(dword_1001F76C)(dword_1001F76C, 3015, 5, 0, unk_1001B56C, strlen(Buffer) + 1,
+                                                          Buffer);
+                            m_03C = 1;
+                            sub_100060F0(0);
+                            return 1;
+                        }
+                        m_selected = index;
+                        RenderFiles();
+                        return 1;
+                    }
+                }
+            }
+            break;
+        }
+        case 522:
+        {
+            int steps = (int)((float)(short)HIWORD(a3) * flt_1001A14C);
+            int count = abs(steps);
+            if (count > 0)
+            {
+                int done = 0;
+                while (true)
+                {
+                    if (steps > 0)
+                    {
+                        if (m_selected <= 0)
+                            break;
+                        --m_selected;
+                        if (m_selected / m_columns < m_scrollBox->m_scrollPos)
+                            m_scrollBox->SetScrollPos(m_scrollBox->m_scrollPos - 1);
+                    }
+                    else
+                    {
+                        if (m_selected >= m_count - 1)
+                            break;
+                        ++m_selected;
+                        if (m_selected / m_columns >= m_scrollBox->m_scrollPos + m_scrollBox->m_pageSize)
+                            m_scrollBox->SetScrollPos(m_scrollBox->m_scrollPos + 1);
+                    }
+                    ++done;
+                    if (done >= count)
+                        break;
+                }
+            }
+            RenderFiles();
+            break;
+        }
+        default:
+            break;
     }
 
     m_2d->ProcessEvent(&point, a2, a3, a4);
@@ -434,7 +434,7 @@ void LoadGameWindow::RenderFiles()
             int y = m_iconsRect.top + (row - m_scrollBox->m_scrollPos) * cellHeight;
             int x = m_iconsRect.left + col * cellWidth;
 
-            MENU_SAVE_ENTRY * entry = &m_saveFiles[index];
+            MENU_SAVE_ENTRY *entry = &m_saveFiles[index];
             if ((int)entry->surface >= 0)
             {
                 RECT rc = m_spriteRect;
@@ -475,7 +475,7 @@ void LoadGameWindow::RenderFiles()
 }
 
 // ref 0x100046C0
-int __fastcall LoadGameButtonNotify(MenuButton * button, LoadGameWindow * window)
+int __fastcall LoadGameButtonNotify(MenuButton *button, LoadGameWindow *window)
 {
     char Buffer[256];
     char Source[256];
@@ -493,30 +493,30 @@ int __fastcall LoadGameButtonNotify(MenuButton * button, LoadGameWindow * window
     {
         switch (button->m_1C)
         {
-        case 2:
-            window->m_scrollBox->SetScrollPos(window->m_scrollBox->m_scrollPos - 1);
-            window->RenderFiles();
-            break;
-        case 3:
-            window->m_scrollBox->SetScrollPos(window->m_scrollBox->m_scrollPos + 1);
-            window->RenderFiles();
-            break;
-        case 1:
-            sprintf(Buffer, window->m_saveFiles[window->m_selected].name);
-            memcpy(Buffer + strlen(Buffer), aSavExt, 5);
-            VAPI_EVENT_OF(dword_1001F76C)(dword_1001F76C, 3015, 5, 0, unk_1001B56C, strlen(Buffer) + 1, Buffer);
-            window->m_03C = 1;
-            result = sub_100060F0(0);
-            break;
-        case 0:
-            result = sub_100060F0(0);
-            break;
-        case 4:
-            sprintf(Source, window->m_deleteFormat, window->m_saveFiles[window->m_selected].name);
-            result = dword_1001F79C->OpenDialog(window->m_008, Source, 4, 3, (int)LoadGameDeleteConfirm);
-            break;
-        default:
-            break;
+            case 2:
+                window->m_scrollBox->SetScrollPos(window->m_scrollBox->m_scrollPos - 1);
+                window->RenderFiles();
+                break;
+            case 3:
+                window->m_scrollBox->SetScrollPos(window->m_scrollBox->m_scrollPos + 1);
+                window->RenderFiles();
+                break;
+            case 1:
+                sprintf(Buffer, window->m_saveFiles[window->m_selected].name);
+                memcpy(Buffer + strlen(Buffer), aSavExt, 5);
+                VAPI_EVENT_OF(dword_1001F76C)(dword_1001F76C, 3015, 5, 0, unk_1001B56C, strlen(Buffer) + 1, Buffer);
+                window->m_03C = 1;
+                result = sub_100060F0(0);
+                break;
+            case 0:
+                result = sub_100060F0(0);
+                break;
+            case 4:
+                sprintf(Source, window->m_deleteFormat, window->m_saveFiles[window->m_selected].name);
+                result = dword_1001F79C->OpenDialog(window->m_008, Source, 4, 3, (int)LoadGameDeleteConfirm);
+                break;
+            default:
+                break;
         }
     }
     window->m_038 = 1;
@@ -524,7 +524,7 @@ int __fastcall LoadGameButtonNotify(MenuButton * button, LoadGameWindow * window
 }
 
 // ref 0x100048A0
-int __fastcall LoadGameEditFilesNotify(MenuTextPanel * panel, LoadGameWindow * window)
+int __fastcall LoadGameEditFilesNotify(MenuTextPanel *panel, LoadGameWindow *window)
 {
     int result = panel->m_24;
     if (result == 100)
@@ -561,7 +561,7 @@ int __fastcall LoadGameEditFilesNotify(MenuTextPanel * panel, LoadGameWindow * w
 }
 
 // ref 0x100049E0
-int __fastcall LoadGameEditTextNotify(MenuTextPanel * panel, LoadGameWindow * window)
+int __fastcall LoadGameEditTextNotify(MenuTextPanel *panel, LoadGameWindow *window)
 {
     window->m_038 = 1;
     int top = panel->m_rect.top;
@@ -577,7 +577,7 @@ int __fastcall LoadGameEditTextNotify(MenuTextPanel * panel, LoadGameWindow * wi
         {
             if (lineIndex < panel->m_lineCount)
             {
-                TEXT_LINE * line = &panel->m_lines[lineIndex];
+                TEXT_LINE *line = &panel->m_lines[lineIndex];
                 char Destination[256];
                 strncpy(Destination, line->start, line->count);
                 Destination[line->count] = 0;
@@ -593,14 +593,14 @@ int __fastcall LoadGameEditTextNotify(MenuTextPanel * panel, LoadGameWindow * wi
 }
 
 // ref 0x10004B20
-int __fastcall LoadGameEditFileNameNotify(MenuTextPanel * panel, LoadGameWindow * window)
+int __fastcall LoadGameEditFileNameNotify(MenuTextPanel *panel, LoadGameWindow *window)
 {
     window->m_038 = 1;
     int centerY = (panel->m_rect.bottom - panel->m_rect.top) / 2 + panel->m_rect.top;
 
     for (int lineIndex = panel->m_topLine; lineIndex <= panel->m_topLine; ++lineIndex)
     {
-        TEXT_LINE * line = &panel->m_lines[lineIndex];
+        TEXT_LINE *line = &panel->m_lines[lineIndex];
         char Destination[256];
         strncpy(Destination, line->start, line->count);
         Destination[line->count] = 0;
@@ -612,7 +612,7 @@ int __fastcall LoadGameEditFileNameNotify(MenuTextPanel * panel, LoadGameWindow 
 
     if (panel->m_blinkState != 0)
     {
-        TEXT_LINE * activeLine = &panel->m_lines[panel->m_activeLine];
+        TEXT_LINE *activeLine = &panel->m_lines[panel->m_activeLine];
         char Destination[256];
         strncpy(Destination, activeLine->start, activeLine->count);
         int fullWidth = 0;
@@ -622,8 +622,8 @@ int __fastcall LoadGameEditFileNameNotify(MenuTextPanel * panel, LoadGameWindow 
         int cursorWidth = 0;
         ArgList->MeasureText(panel->m_fontName, panel->m_fontSize, 1, Destination, &cursorWidth, 0);
         int y = centerY - panel->m_fontSize / 2;
-        int x = (int)((float)(panel->m_rect.left + panel->m_rect.right) * flt_1001A19C +
-                      (float)(cursorWidth - fullWidth / 2) - flt_1001A1C8 * flt_1001F2DC);
+        int x = (int)((float)(panel->m_rect.left + panel->m_rect.right) * flt_1001A19C
+                      + (float)(cursorWidth - fullWidth / 2) - flt_1001A1C8 * flt_1001F2DC);
         MenuDrawText(ArgList, panel->m_fontName, panel->m_fontSize, window->m_008, x, y, 0, 1, panel->m_color,
                      asc_1001B58C);
     }
@@ -635,21 +635,21 @@ void __fastcall LoadGameDeleteConfirm(int data, int button)
 {
     switch (button)
     {
-    case 1:
-        switch (data)
-        {
-        case 4:
-            dword_1001F794->DeleteSelectedFile();
-            dword_1001F794->m_03C = 1;
-            dword_1001F794->m_038 = 1;
+        case 1:
+            switch (data)
+            {
+                case 4:
+                    dword_1001F794->DeleteSelectedFile();
+                    dword_1001F794->m_03C = 1;
+                    dword_1001F794->m_038 = 1;
+                    break;
+                default:
+                    dword_1001F794->m_038 = 1;
+                    break;
+            }
             break;
         default:
             dword_1001F794->m_038 = 1;
             break;
-        }
-        break;
-    default:
-        dword_1001F794->m_038 = 1;
-        break;
     }
 }

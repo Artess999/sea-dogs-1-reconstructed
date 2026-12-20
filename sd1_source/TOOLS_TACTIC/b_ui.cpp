@@ -7,7 +7,7 @@
 const float g_inv600 = 0.0016666667f;
 const float g_inv800 = 0.00125f;
 
-void __fastcall SetWidgetContext(VAPI * api, dword owner)
+void __fastcall SetWidgetContext(VAPI *api, dword owner)
 {
     g_widgetApi = api;
     g_eventOwner = (int)owner;
@@ -40,7 +40,7 @@ int __fastcall CreateRadioControl(int id, float x, float y, float w, float h, in
     return handle;
 }
 
-int __fastcall CreateButtonControl(int id, float x, float y, float w, float h, const char * text, int param)
+int __fastcall CreateButtonControl(int id, float x, float y, float w, float h, const char *text, int param)
 {
     float rect[4];
     float sx;
@@ -96,7 +96,7 @@ int __fastcall CreateCheckControl(int id, float x, float y, float w, float h, in
     return handle;
 }
 
-int __fastcall CreateEditControl(int id, float x, float y, float w, float h, const char * text, int param)
+int __fastcall CreateEditControl(int id, float x, float y, float w, float h, const char *text, int param)
 {
     float rect[4];
     float sx;
@@ -152,7 +152,7 @@ int __fastcall CreateBackgroundControl(int id, float x, float y, float w, float 
     return handle;
 }
 
-int __fastcall CreateSpinControl(dword * out, int value, int low, int high, int id, float x, float y, float w, float h,
+int __fastcall CreateSpinControl(dword *out, int value, int low, int high, int id, float x, float y, float w, float h,
                                  int param)
 {
     float rect[4];
@@ -181,7 +181,7 @@ int __fastcall CreateSpinControl(dword * out, int value, int low, int high, int 
     return (int)*out;
 }
 
-int __fastcall CreateVMenuControl(dword * out, int id, float x, float y, float w, float h, int param)
+int __fastcall CreateVMenuControl(dword *out, int id, float x, float y, float w, float h, int param)
 {
     float rect[4];
     float sx;
@@ -208,7 +208,7 @@ int __fastcall CreateVMenuControl(dword * out, int id, float x, float y, float w
     return (int)*out;
 }
 
-int __fastcall CreateHMenuControl(dword * out, int id, float x, float y, float w, float h, int param)
+int __fastcall CreateHMenuControl(dword *out, int id, float x, float y, float w, float h, int param)
 {
     float rect[4];
     float sx;
@@ -235,8 +235,8 @@ int __fastcall CreateHMenuControl(dword * out, int id, float x, float y, float w
     return (int)*out;
 }
 
-int __fastcall CreateSliderControl(dword * out, int value, int low, int high, int id, float x, float y, float w,
-                                   float h, int param)
+int __fastcall CreateSliderControl(dword *out, int value, int low, int high, int id, float x, float y, float w, float h,
+                                   int param)
 {
     float rect[4];
     float sx;
@@ -264,7 +264,7 @@ int __fastcall CreateSliderControl(dword * out, int value, int low, int high, in
     return (int)*out;
 }
 
-int __fastcall CreateListControl(dword * out, int id, float x, float y, float w, float h, const char * text, int rows)
+int __fastcall CreateListControl(dword *out, int id, float x, float y, float w, float h, const char *text, int rows)
 {
     float rect[4];
     float sx;
@@ -304,7 +304,7 @@ dword RECT_F::IsInside(long x, long y)
     return 0;
 }
 
-void __fastcall InitQuad(TEXTURED_FACE * faces, float x0, float x1, float y0, float y1)
+void __fastcall InitQuad(TEXTURED_FACE *faces, float x0, float x1, float y0, float y1)
 {
     memset(faces, 0, 0xC0);
 

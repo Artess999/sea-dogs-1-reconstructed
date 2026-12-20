@@ -14,7 +14,7 @@ int CScrollBar::Reset()
     return 0;
 }
 
-int CScrollBar::Setup(int a2, RECT * rc, int a4, UI_NOTIFY a5, dword a6)
+int CScrollBar::Setup(int a2, RECT *rc, int a4, UI_NOTIFY a5, dword a6)
 {
     m_1C = a2;
     m_20 = -1;

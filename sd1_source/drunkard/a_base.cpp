@@ -11,7 +11,7 @@ DRUNKARD_BASE::DRUNKARD_BASE()
     m_handle0 = -1;
 }
 
-dword DRUNKARD_BASE::Init(void * api)
+dword DRUNKARD_BASE::Init(void *api)
 {
     (void)api;
     m_flags = 0x10;
@@ -24,7 +24,7 @@ dword DRUNKARD_BASE::Realize(dword delta)
     return 0;
 }
 
-dword DRUNKARD_BASE::ProcessMessage(MESSAGE * message)
+dword DRUNKARD_BASE::ProcessMessage(MESSAGE *message)
 {
     (void)message;
     return 0;

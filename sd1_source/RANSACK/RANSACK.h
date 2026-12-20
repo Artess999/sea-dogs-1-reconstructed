@@ -27,9 +27,9 @@
 // module touches are named; the rest is typed padding.
 struct RANSACK_VECTOR
 {
-    int x; // +0x00
-    int y; // +0x04
-    int z; // +0x08
+    int x;  // +0x00
+    int y;  // +0x04
+    int z;  // +0x08
 };
 
 // ---------------------------------------------------------------------------
@@ -52,32 +52,33 @@ struct RANSACK_UI_MANAGER
 {
     RANSACK_UI_MANAGER();
     ~RANSACK_UI_MANAGER();
-    void UiAdd(void * widget);                 // 0x1000EBF0
-    int UiRemove(void * widget);               // 0x1000EC70
-    int UiUpdate();                            // 0x1000ECF0
-    int UiMouseMove(int a2);                   // 0x1000EDD0
-    int UiNotify(int a2);                      // 0x1000EEA0
-    void UiBringToFront(int index);            // 0x1000EEE0
-    int UiDispatch(int event, int a3, int a4); // 0x1000EF50
+    void UiAdd(void *widget);                   // 0x1000EBF0
+    int UiRemove(void *widget);                 // 0x1000EC70
+    int UiUpdate();                             // 0x1000ECF0
+    int UiMouseMove(int a2);                    // 0x1000EDD0
+    int UiNotify(int a2);                       // 0x1000EEA0
+    void UiBringToFront(int index);             // 0x1000EEE0
+    int UiDispatch(int event, int a3, int a4);  // 0x1000EF50
 
-    void * widgets[16]; // +0x00 .. +0x3F
+    void *widgets[16];  // +0x00 .. +0x3F
     dword field_40;     // +0x40
     int count;          // +0x44
     int active;         // +0x48
     int pressed;        // +0x4C
 };
+
 extern RANSACK_UI_MANAGER unk_1001A840;
 
 // ---------------------------------------------------------------------------
 // Module globals (definitions in 0_globals.cpp).
 // ---------------------------------------------------------------------------
-extern RansackPath * lpFileName;
-extern RansackFont * ArgList;
-extern VAPI * dword_1001C038;
-extern VAPI_DISPATCH_OBJECT * dword_1001C03C;
-extern API2D * dword_1001C040;
-extern SOUND_API * dword_1001C044;
-extern API2D * dword_1003E814;
+extern RansackPath *lpFileName;
+extern RansackFont *ArgList;
+extern VAPI *dword_1001C038;
+extern VAPI_DISPATCH_OBJECT *dword_1001C03C;
+extern API2D *dword_1001C040;
+extern SOUND_API *dword_1001C044;
+extern API2D *dword_1003E814;
 
 extern dword dword_10018210;
 extern dword dword_10018218;
@@ -96,7 +97,7 @@ extern dword dword_1001A830;
 extern dword dword_1001A834;
 extern dword dword_1001A838;
 extern dword dword_1001A890;
-extern RansackWorld * dword_1001A894;
+extern RansackWorld *dword_1001A894;
 
 extern dword dword_1001B8A8;
 extern dword dword_1001B8BC[0x800];
@@ -115,17 +116,17 @@ extern dword dword_1001BE60;
 extern dword dword_1001BE64;
 extern dword dword_1001BE68;
 extern dword dword_1001BE74;
-extern void * dword_1001BE8C[32];
+extern void *dword_1001BE8C[32];
 extern float flt_1001BCAC;
 extern float flt_1001BCF0;
 
 extern dword dword_1001C048;
 extern dword dword_1001C050;
-extern void * dword_1001C058;
-extern void * dword_1001C05C;
-extern void * dword_1001C060;
-extern void * dword_1001C064;
-extern void * dword_1001C068;
+extern void *dword_1001C058;
+extern void *dword_1001C05C;
+extern void *dword_1001C060;
+extern void *dword_1001C064;
+extern void *dword_1001C068;
 extern dword dword_1001C06C;
 extern dword dword_1001C070;
 extern dword dword_1001C074;

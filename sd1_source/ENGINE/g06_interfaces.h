@@ -84,8 +84,9 @@ extern int __stdcall sub_410920(int modelHandle, int coreItemId);
 // Small server callback interface (base vtable 0x431CB0, derived 0x431CA8).
 class IEngineHook
 {
-  public:
+public:
     virtual ~IEngineHook();
+
     virtual long Hook(long a)
     {
         return -1;
@@ -96,7 +97,7 @@ class IEngineHook
 
 class SERVER_HOOK_API : public IEngineHook
 {
-  public:
+public:
     virtual long Hook(long a);
 };
 
@@ -138,56 +139,56 @@ class SERVER_HOOK_API : public IEngineHook
 // ---------------------------------------------------------------------------
 // Globals.  Core/shared objects are extern (defined by their owning groups).
 // ---------------------------------------------------------------------------
-extern ENGINE_CONTEXT * lpContext;
+extern ENGINE_CONTEXT *lpContext;
 extern SERVER g_server;
 extern ENGINE_CACHE g_geometryCache;
 extern ENGINE_FONT_MANAGER g_fontManager;
 extern ENGINE_DATA_TABLE g_dataTable;
 extern CSOUND g_sound;
 extern LOG_OBJECT g_log;
-extern LOG_OBJECT * g_logPointer;
+extern LOG_OBJECT *g_logPointer;
 extern dword g_77DD20;
 extern dword g_7C75F0;
 
 // Shared owner globals (G03 owns the sound-lock/trace flags).
-extern dword g_traceEnabled; // 0x7C7798 (G03)
-extern dword g_soundLockA;   // 0x7C5514 (G03)
-extern dword g_soundLockB;   // 0x7C5518 (G03)
+extern dword g_traceEnabled;  // 0x7C7798 (G03)
+extern dword g_soundLockA;    // 0x7C5514 (G03)
+extern dword g_soundLockB;    // 0x7C5518 (G03)
 
 // G06-owned shared globals (defined in g06_layer.cpp).
-extern dword g_controlFlags;   // 0x7B4840
-extern dword g_activeEntityId; // 0x7B54A8
-extern byte g_global7C87F4;    // 0x7C87F4
-extern float g_sensitivity;    // 0x7B489C
-extern dword g_displaySizeA;   // 0x7C75F4
-extern dword g_displaySizeB;   // 0x7C75F8
-extern dword g_displayOtherA;  // 0x7C75FC
-extern dword g_displayOtherB;  // 0x7C7600
-extern dword g_globalVars1[4]; // 0x71245C .. 0x712468
-extern dword g_soundVarsA[3];  // 0x717B20,0x717B24,0x717B28
-extern dword g_soundVarsB[3];  // 0x717B38,0x717B3C,0x717B40
+extern dword g_controlFlags;    // 0x7B4840
+extern dword g_activeEntityId;  // 0x7B54A8
+extern byte g_global7C87F4;     // 0x7C87F4
+extern float g_sensitivity;     // 0x7B489C
+extern dword g_displaySizeA;    // 0x7C75F4
+extern dword g_displaySizeB;    // 0x7C75F8
+extern dword g_displayOtherA;   // 0x7C75FC
+extern dword g_displayOtherB;   // 0x7C7600
+extern dword g_globalVars1[4];  // 0x71245C .. 0x712468
+extern dword g_soundVarsA[3];   // 0x717B20,0x717B24,0x717B28
+extern dword g_soundVarsB[3];   // 0x717B38,0x717B3C,0x717B40
 extern byte g_global7C54B4;
 extern byte g_global7C54C0;
 extern byte g_global7C54CC;
 extern byte g_global7C54D8;
 extern byte g_global7C54F8;
 extern ENGINE_MESSAGE_BUFFER g_defaultMessage;
-extern word g_screenSaveBuffer[0x800]; // 0x4388B0 screen-save scratch line
+extern word g_screenSaveBuffer[0x800];  // 0x4388B0 screen-save scratch line
 
 // External varargs logger (folded empty body at 0x410B70).
-extern void __cdecl Engine_Trace(void * server, const char * fmt, ...);
+extern void __cdecl Engine_Trace(void *server, const char *fmt, ...);
 
 // Free entity-service thunk (G09 owner).
 void ThrowObsoleteCreateEntity();
 
 // Non-class helpers in the G06 slice.
-typedef void *(__fastcall * ENGINE_CTOR_FN)(void *);
-void __stdcall VectorConstruct(void * base, dword stride, int count, ENGINE_CTOR_FN ctor);
+typedef void *(__fastcall *ENGINE_CTOR_FN)(void *);
+void __stdcall VectorConstruct(void *base, dword stride, int count, ENGINE_CTOR_FN ctor);
 void Engine_NoOpA();
 void Engine_NoOpB();
 
 // G01 expects this free wrapper with the same ABI as API_BASE_CON::v46.
-int __cdecl ApiBaseConSendMessage(API_BASE_CON * target, long message, long destination, long source,
-                                  const char * format);
+int __cdecl ApiBaseConSendMessage(API_BASE_CON *target, long message, long destination, long source,
+                                  const char *format);
 
 #endif

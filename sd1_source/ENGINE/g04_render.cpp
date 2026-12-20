@@ -6,22 +6,22 @@
 // Engine renderer / sprite / texture methods (0x40A000..0x40C2C0).
 // ---------------------------------------------------------------------------
 
-static word G04_ReadU16(const byte * p)
+static word G04_ReadU16(const byte *p)
 {
     return (word)(p[0] | (p[1] << 8));
 }
 
-static dword G04_ReadU32(const byte * p)
+static dword G04_ReadU32(const byte *p)
 {
     return (dword)p[0] | ((dword)p[1] << 8) | ((dword)p[2] << 16) | ((dword)p[3] << 24);
 }
 
-BOOL CALLBACK G04_DDrawEnumCallback(GUID * lpGUID, LPSTR lpDescription, LPSTR lpDriverName, LPVOID lpContext)
+BOOL CALLBACK G04_DDrawEnumCallback(GUID *lpGUID, LPSTR lpDescription, LPSTR lpDriverName, LPVOID lpContext)
 {
-    ENGINE_CONTEXT * ctx = ViewAs<ENGINE_CONTEXT>(lpContext);
+    ENGINE_CONTEXT *ctx = ViewAs<ENGINE_CONTEXT>(lpContext);
     if (ctx->m_deviceCount != 0)
     {
-        GUID * dst = &ctx->m_deviceGuids[ctx->m_deviceCount];
+        GUID *dst = &ctx->m_deviceGuids[ctx->m_deviceCount];
         *dst = *lpGUID;
     }
     if (ctx->m_deviceNames != 0)
@@ -32,7 +32,7 @@ BOOL CALLBACK G04_DDrawEnumCallback(GUID * lpGUID, LPSTR lpDescription, LPSTR lp
     return 1;
 }
 
-int ENGINE_CONTEXT::EnumerateDisplayDevices(char * namesBuffer)
+int ENGINE_CONTEXT::EnumerateDisplayDevices(char *namesBuffer)
 {
     m_deviceCount = 0;
     m_deviceNames = namesBuffer;
@@ -43,8 +43,8 @@ int ENGINE_CONTEXT::EnumerateDisplayDevices(char * namesBuffer)
 
 int ENGINE_CONTEXT::ClearViewport()
 {
-    if (m_surface0->IsLost() == DDERR_SURFACELOST || m_surface2->IsLost() == DDERR_SURFACELOST ||
-        m_surface1->IsLost() == DDERR_SURFACELOST)
+    if (m_surface0->IsLost() == DDERR_SURFACELOST || m_surface2->IsLost() == DDERR_SURFACELOST
+        || m_surface1->IsLost() == DDERR_SURFACELOST)
     {
         m_surface0->Restore();
         m_surface1->Restore();
@@ -58,7 +58,7 @@ int ENGINE_CONTEXT::ClearViewport()
     return m_viewport->Clear2(1, &rect, 3, 0, 0, 0);
 }
 
-char * ENGINE_CONTEXT::BeginFrame()
+char *ENGINE_CONTEXT::BeginFrame()
 {
     if (m_surface0->IsLost() == DDERR_SURFACELOST || m_surface2->IsLost() == DDERR_SURFACELOST)
     {
@@ -138,7 +138,7 @@ void ENGINE_CONTEXT::FlipFrameSimple()
     }
 }
 
-char * ENGINE_CONTEXT::LoadSprite(int * outIndex, const char * fileName)
+char *ENGINE_CONTEXT::LoadSprite(int *outIndex, const char *fileName)
 {
     g_server.NotifyExclusiveLayer();
 
@@ -181,11 +181,11 @@ char * ENGINE_CONTEXT::LoadSprite(int * outIndex, const char * fileName)
     if (depth == 0x20)
     {
         int pixelCount = width * height;
-        byte * pixels = (byte *)operator new(4 * pixelCount);
+        byte *pixels = (byte *)operator new(4 * pixelCount);
         m_sprites[index] = pixels;
         if (height > 0)
         {
-            byte * row = pixels + 4 * width * (height - 1);
+            byte *row = pixels + 4 * width * (height - 1);
             for (int y = 0; y < height; ++y)
             {
                 ReadFile(hFile, row, 4 * width, &read, 0);
@@ -214,14 +214,14 @@ char * ENGINE_CONTEXT::LoadSprite(int * outIndex, const char * fileName)
         if (hr != 0)
             return DirectDrawErrorMessage(hr);
 
-        IDirectDrawSurface7 * surface = (IDirectDrawSurface7 *)m_sprites[index];
+        IDirectDrawSurface7 *surface = (IDirectDrawSurface7 *)m_sprites[index];
         hr = surface->Lock(0, &desc, 1, 0);
         if (hr != 0)
             return DirectDrawErrorMessage(hr);
 
         byte palette[768];
-        byte * temp8 = 0;
-        byte * temp16 = 0;
+        byte *temp8 = 0;
+        byte *temp16 = 0;
         if (depth == 0x08)
         {
             temp8 = (byte *)malloc(width * height);
@@ -236,13 +236,13 @@ char * ENGINE_CONTEXT::LoadSprite(int * outIndex, const char * fileName)
             ReadFile(hFile, temp16, 2 * width * height, &read, 0);
         }
 
-        WORD * dst = (WORD *)desc.lpSurface;
+        WORD *dst = (WORD *)desc.lpSurface;
         int pitch = desc.lPitch / 2;
         bool is555 = (ddpf.dwGBitMask == 0x3E0);
 
         if (depth == 0x10)
         {
-            WORD * src = (WORD *)temp16;
+            WORD *src = (WORD *)temp16;
             for (int y = 0; y < height; ++y)
             {
                 for (int x = 0; x < width; ++x)
@@ -257,14 +257,14 @@ char * ENGINE_CONTEXT::LoadSprite(int * outIndex, const char * fileName)
         }
         else
         {
-            byte * src = temp8;
+            byte *src = temp8;
             for (int y = 0; y < height; ++y)
             {
                 for (int x = 0; x < width; ++x)
                 {
                     byte idx = src[(height - y - 1) * width + x];
-                    WORD v = (WORD)((palette[3 * idx] >> 3) +
-                                    4 * ((palette[3 * idx + 1] & 0xF8) + 32 * (palette[3 * idx + 2] & 0xF8)));
+                    WORD v = (WORD)((palette[3 * idx] >> 3)
+                                    + 4 * ((palette[3 * idx + 1] & 0xF8) + 32 * (palette[3 * idx + 2] & 0xF8)));
                     if (!is555)
                         v = (WORD)((v & 0x1F) | (2 * (v & 0xFFE0)));
                     dst[y * pitch + x] = v;
@@ -290,7 +290,7 @@ char * ENGINE_CONTEXT::LoadSprite(int * outIndex, const char * fileName)
     return byte_44D4CC;
 }
 
-char * ENGINE_CONTEXT::CreateSprite(int * outIndex, const RECT * rect)
+char *ENGINE_CONTEXT::CreateSprite(int *outIndex, const RECT *rect)
 {
     g_server.NotifyExclusiveLayer();
 
@@ -323,7 +323,7 @@ char * ENGINE_CONTEXT::CreateSprite(int * outIndex, const RECT * rect)
     if (hr != 0)
         return DirectDrawErrorMessage(hr);
 
-    IDirectDrawSurface7 * surface = (IDirectDrawSurface7 *)m_sprites[index];
+    IDirectDrawSurface7 *surface = (IDirectDrawSurface7 *)m_sprites[index];
     DDCOLORKEY colorKey;
     colorKey.dwColorSpaceLowValue = 0;
     colorKey.dwColorSpaceHighValue = 0;
@@ -358,7 +358,7 @@ void ENGINE_CONTEXT::ReleaseSprite(int index)
         throw (char *)aAttemptToRelea;
     if (m_spriteFlags[index] == 0)
     {
-        IDirectDrawSurface7 * surface = (IDirectDrawSurface7 *)m_sprites[index];
+        IDirectDrawSurface7 *surface = (IDirectDrawSurface7 *)m_sprites[index];
         surface->Release();
     }
     else
@@ -368,7 +368,7 @@ void ENGINE_CONTEXT::ReleaseSprite(int index)
     m_sprites[index] = 0;
 }
 
-RECT * ENGINE_CONTEXT::GetSpriteRect(int index, RECT * outRect)
+RECT *ENGINE_CONTEXT::GetSpriteRect(int index, RECT *outRect)
 {
     if (index >= 0 && index < 0x400 && m_sprites[index] != 0)
     {
@@ -383,7 +383,7 @@ RECT * ENGINE_CONTEXT::GetSpriteRect(int index, RECT * outRect)
         DDSURFACEDESC2 desc;
         memset(&desc, 0, sizeof(desc));
         desc.dwSize = sizeof(DDSURFACEDESC2);
-        IDirectDrawSurface7 * surface = (IDirectDrawSurface7 *)m_sprites[index];
+        IDirectDrawSurface7 *surface = (IDirectDrawSurface7 *)m_sprites[index];
         surface->GetSurfaceDesc(&desc);
         outRect->left = 0;
         outRect->top = 0;
@@ -409,7 +409,7 @@ int ENGINE_CONTEXT::GetSpriteLineSize(int index)
     DDSURFACEDESC2 desc;
     memset(&desc, 0, sizeof(desc));
     desc.dwSize = sizeof(DDSURFACEDESC2);
-    IDirectDrawSurface7 * surface = (IDirectDrawSurface7 *)m_sprites[index];
+    IDirectDrawSurface7 *surface = (IDirectDrawSurface7 *)m_sprites[index];
     surface->GetSurfaceDesc(&desc);
     return desc.lPitch;
 }
@@ -432,7 +432,7 @@ void ENGINE_CONTEXT::DrawSpriteProjected(int index, float leftFrac, float topFra
     DDSURFACEDESC2 desc;
     memset(&desc, 0, sizeof(desc));
     desc.dwSize = sizeof(DDSURFACEDESC2);
-    IDirectDrawSurface7 * sourceSurface = (IDirectDrawSurface7 *)m_sprites[index];
+    IDirectDrawSurface7 *sourceSurface = (IDirectDrawSurface7 *)m_sprites[index];
     sourceSurface->GetSurfaceDesc(&desc);
 
     int left = (int)((float)m_width * leftFrac);
@@ -459,7 +459,7 @@ void ENGINE_CONTEXT::DrawSpriteProjected(int index, float leftFrac, float topFra
     m_surface1->Blt(&destRect, sourceSurface, &srcRect, bltFlags, 0);
 }
 
-void ENGINE_CONTEXT::DrawSpriteBlend(int destId, int srcId, RECT * destRect, RECT * srcRect, int flags)
+void ENGINE_CONTEXT::DrawSpriteBlend(int destId, int srcId, RECT *destRect, RECT *srcRect, int flags)
 {
     if (destId >= 0x400)
         return;
@@ -470,7 +470,7 @@ void ENGINE_CONTEXT::DrawSpriteBlend(int destId, int srcId, RECT * destRect, REC
     if (srcId >= 0 && m_sprites[srcId] == 0)
         return;
 
-    IDirectDrawSurface7 * srcSurface;
+    IDirectDrawSurface7 *srcSurface;
     if (srcId >= 0)
         srcSurface = (IDirectDrawSurface7 *)m_sprites[srcId];
     else if (srcId == -1)
@@ -480,7 +480,7 @@ void ENGINE_CONTEXT::DrawSpriteBlend(int destId, int srcId, RECT * destRect, REC
     else
         srcSurface = (IDirectDrawSurface7 *)srcRect;
 
-    IDirectDrawSurface7 * destSurface;
+    IDirectDrawSurface7 *destSurface;
     if (destId >= 0)
         destSurface = (IDirectDrawSurface7 *)m_sprites[destId];
     else if (destId == -1)
@@ -503,7 +503,7 @@ void ENGINE_CONTEXT::DrawSpriteBlend(int destId, int srcId, RECT * destRect, REC
     destSurface->Blt(destRect, srcSurface, srcRect, bltFlags | 0x1000000, 0);
 }
 
-void ENGINE_CONTEXT::DrawSpriteClipped(int srcId, RECT * destRect, RECT * srcRect, dword flags)
+void ENGINE_CONTEXT::DrawSpriteClipped(int srcId, RECT *destRect, RECT *srcRect, dword flags)
 {
     if (srcId < 0 || srcId >= 0x400 || m_sprites[srcId] == 0)
         return;
@@ -517,7 +517,7 @@ void ENGINE_CONTEXT::DrawSpriteClipped(int srcId, RECT * destRect, RECT * srcRec
     DDSURFACEDESC2 desc;
     memset(&desc, 0, sizeof(desc));
     desc.dwSize = sizeof(DDSURFACEDESC2);
-    IDirectDrawSurface7 * sourceSurface = (IDirectDrawSurface7 *)m_sprites[srcId];
+    IDirectDrawSurface7 *sourceSurface = (IDirectDrawSurface7 *)m_sprites[srcId];
     sourceSurface->GetSurfaceDesc(&desc);
 
     RECT s = *srcRect;
@@ -558,7 +558,7 @@ void ENGINE_CONTEXT::DrawSpriteClipped(int srcId, RECT * destRect, RECT * srcRec
     m_surface1->Blt(&d, sourceSurface, &s, bltFlags, 0);
 }
 
-void ENGINE_CONTEXT::BlendRawSprite(int destId, int srcId, RECT * srcRect, RECT * destRect)
+void ENGINE_CONTEXT::BlendRawSprite(int destId, int srcId, RECT *srcRect, RECT *destRect)
 {
     if (destId >= 0 && (m_spriteFlags[destId] & 1) != 0)
         return;
@@ -572,13 +572,13 @@ void ENGINE_CONTEXT::BlendRawSprite(int destId, int srcId, RECT * srcRect, RECT 
     float scaleX = (float)srcW / (float)dstW;
     float scaleY = (float)srcH / (float)dstH;
 
-    DWORD * sourceData = (DWORD *)m_sprites[srcId];
+    DWORD *sourceData = (DWORD *)m_sprites[srcId];
 
     DDSURFACEDESC2 desc;
     memset(&desc, 0, sizeof(desc));
     desc.dwSize = sizeof(DDSURFACEDESC2);
 
-    IDirectDrawSurface7 * target;
+    IDirectDrawSurface7 *target;
     if (destId == -1)
         target = m_surface1;
     else if (destId == -2)
@@ -589,7 +589,7 @@ void ENGINE_CONTEXT::BlendRawSprite(int destId, int srcId, RECT * srcRect, RECT 
     if (target->Lock(0, &desc, 1, 0) != 0)
         return;
 
-    WORD * targetBase = (WORD *)desc.lpSurface;
+    WORD *targetBase = (WORD *)desc.lpSurface;
     int pitch = desc.lPitch / 2;
     int srcSpriteWidth = (int)m_spriteWidths[srcId];
 
@@ -599,8 +599,8 @@ void ENGINE_CONTEXT::BlendRawSprite(int destId, int srcId, RECT * srcRect, RECT 
         {
             for (int y = 0; y < dstH; ++y)
             {
-                DWORD * srcRow = sourceData + (srcRect->top + y) * srcSpriteWidth + srcRect->left;
-                WORD * dstRow = targetBase + (destRect->top + y) * pitch + destRect->left;
+                DWORD *srcRow = sourceData + (srcRect->top + y) * srcSpriteWidth + srcRect->left;
+                WORD *dstRow = targetBase + (destRect->top + y) * pitch + destRect->left;
                 for (int x = 0; x < dstW; ++x)
                 {
                     DWORD src = srcRow[x];
@@ -622,20 +622,20 @@ void ENGINE_CONTEXT::BlendRawSprite(int destId, int srcId, RECT * srcRect, RECT 
         {
             for (int y = 0; y < dstH; ++y)
             {
-                DWORD * srcRow = sourceData + (srcRect->top + y) * srcSpriteWidth + srcRect->left;
-                WORD * dstRow = targetBase + (destRect->top + y) * pitch + destRect->left;
+                DWORD *srcRow = sourceData + (srcRect->top + y) * srcSpriteWidth + srcRect->left;
+                WORD *dstRow = targetBase + (destRect->top + y) * pitch + destRect->left;
                 for (int x = 0; x < dstW; ++x)
                 {
                     DWORD src = srcRow[x];
                     WORD dst = dstRow[x];
                     int alpha = (int)(src >> 24);
                     int inv = 255 - alpha;
-                    int r = (int)((double)(((int)(dst >> 10) & 0x1F) * inv) * 0.003921568627451 +
-                                  (double)(((int)(src >> 19) & 0x1F) * alpha));
-                    int g = (int)((double)(((int)(dst >> 5) & 0x1F) * inv) * 0.003921568627451 +
-                                  (double)(((int)(src >> 11) & 0x1F) * alpha));
-                    int b = (int)((double)(((int)dst & 0x1F) * inv) * 0.003921568627451 +
-                                  (double)(((int)(src >> 3) & 0x1F) * alpha));
+                    int r = (int)((double)(((int)(dst >> 10) & 0x1F) * inv) * 0.003921568627451
+                                  + (double)(((int)(src >> 19) & 0x1F) * alpha));
+                    int g = (int)((double)(((int)(dst >> 5) & 0x1F) * inv) * 0.003921568627451
+                                  + (double)(((int)(src >> 11) & 0x1F) * alpha));
+                    int b = (int)((double)(((int)dst & 0x1F) * inv) * 0.003921568627451
+                                  + (double)(((int)(src >> 3) & 0x1F) * alpha));
                     dstRow[x] = (WORD)(((r << 5) | g) << 5 | b);
                 }
             }
@@ -648,8 +648,8 @@ void ENGINE_CONTEXT::BlendRawSprite(int destId, int srcId, RECT * srcRect, RECT 
             for (int y = 0; y < dstH; ++y)
             {
                 int srcY = (int)((float)y * scaleY);
-                DWORD * srcRow = sourceData + srcY * srcSpriteWidth;
-                WORD * dstRow = targetBase + destRect->top * pitch + y * pitch + destRect->left;
+                DWORD *srcRow = sourceData + srcY * srcSpriteWidth;
+                WORD *dstRow = targetBase + destRect->top * pitch + y * pitch + destRect->left;
                 for (int x = 0; x < dstW; ++x)
                 {
                     int srcX = (int)((float)x * scaleX);
@@ -669,8 +669,8 @@ void ENGINE_CONTEXT::BlendRawSprite(int destId, int srcId, RECT * srcRect, RECT 
             for (int y = 0; y < dstH; ++y)
             {
                 int srcY = (int)((float)y * scaleY);
-                DWORD * srcRow = sourceData + srcY * srcSpriteWidth;
-                WORD * dstRow = targetBase + destRect->top * pitch + y * pitch + destRect->left;
+                DWORD *srcRow = sourceData + srcY * srcSpriteWidth;
+                WORD *dstRow = targetBase + destRect->top * pitch + y * pitch + destRect->left;
                 for (int x = 0; x < dstW; ++x)
                 {
                     int srcX = (int)((float)x * scaleX);
@@ -694,7 +694,7 @@ int ENGINE_CONTEXT::FillSprite(int index, dword color)
 {
     if (index < 0x400)
     {
-        IDirectDrawSurface7 * surface;
+        IDirectDrawSurface7 *surface;
         if (index < 0)
             surface = m_surface1;
         else
@@ -707,7 +707,7 @@ int ENGINE_CONTEXT::FillSprite(int index, dword color)
     return 0;
 }
 
-void * ENGINE_CONTEXT::LockSprite(int index)
+void *ENGINE_CONTEXT::LockSprite(int index)
 {
     try
     {
@@ -738,12 +738,12 @@ void * ENGINE_CONTEXT::LockSprite(int index)
         DDSURFACEDESC2 desc;
         memset(&desc, 0, sizeof(desc));
         desc.dwSize = sizeof(DDSURFACEDESC2);
-        IDirectDrawSurface7 * surface = (IDirectDrawSurface7 *)m_sprites[index];
+        IDirectDrawSurface7 *surface = (IDirectDrawSurface7 *)m_sprites[index];
         if (surface->Lock(0, &desc, 1, 0) != 0)
             return 0;
         return desc.lpSurface;
     }
-    catch (char * message)
+    catch (char *message)
     {
         g_logPointer->v01(message);
         g_logPointer->v01(aEngineSpritelo);
@@ -776,13 +776,13 @@ int ENGINE_CONTEXT::UnlockSprite(int index, int unused)
 
     if ((m_spriteFlags[index] & 1) == 0)
     {
-        IDirectDrawSurface7 * surface = (IDirectDrawSurface7 *)m_sprites[index];
+        IDirectDrawSurface7 *surface = (IDirectDrawSurface7 *)m_sprites[index];
         result = surface->Unlock(0);
     }
     return result;
 }
 
-void * ENGINE_CONTEXT::LockScreen(int * outPitch)
+void *ENGINE_CONTEXT::LockScreen(int *outPitch)
 {
     if (m_lockedScreen != 0)
         return m_lockedScreen;
@@ -832,7 +832,7 @@ void ENGINE_CONTEXT::SetProjection(float fov, float width, float height, float c
     m_boundBottom = halfHeight + centerY + 0.05f;
 }
 
-char * ENGINE_CONTEXT::LoadTexture(const char * fileName, int * outIndex)
+char *ENGINE_CONTEXT::LoadTexture(const char *fileName, int *outIndex)
 {
     int index = 0;
     while (index < 0x800 && m_textures[index].m_data != 0)
@@ -854,7 +854,7 @@ char * ENGINE_CONTEXT::LoadTexture(const char * fileName, int * outIndex)
     DWORD read;
     ReadFile(hFile, header, 0x10, &read, 0);
 
-    G04_TEXTURE_ENTRY * entry = &m_textures[index];
+    G04_TEXTURE_ENTRY *entry = &m_textures[index];
     dword w = G04_ReadU32(header + 8);
     dword h = G04_ReadU32(header + 12);
     dword bpp = header[6];
@@ -872,7 +872,7 @@ char * ENGINE_CONTEXT::LoadTexture(const char * fileName, int * outIndex)
         b >>= 1;
     }
     dword bytes = sum * 2;
-    void * data = operator new(bytes);
+    void *data = operator new(bytes);
     entry->m_data = data;
     ReadFile(hFile, data, bytes, &read, 0);
     *outIndex = index;
@@ -882,14 +882,14 @@ char * ENGINE_CONTEXT::LoadTexture(const char * fileName, int * outIndex)
 
 void ENGINE_CONTEXT::FreeTexture(int index)
 {
-    G04_TEXTURE_ENTRY * entry = &m_textures[index];
+    G04_TEXTURE_ENTRY *entry = &m_textures[index];
     operator delete(entry->m_data);
     entry->m_data = 0;
 }
 
-void * ENGINE_CONTEXT::GetTextureInfo(int index, dword * outA, dword * outB, dword * outC)
+void *ENGINE_CONTEXT::GetTextureInfo(int index, dword *outA, dword *outB, dword *outC)
 {
-    G04_TEXTURE_ENTRY * entry = &m_textures[index];
+    G04_TEXTURE_ENTRY *entry = &m_textures[index];
     *outA = entry->m_field4;
     *outB = entry->m_field8;
     *outC = entry->m_bpp;
@@ -902,7 +902,7 @@ void ENGINE_CONTEXT::TextureSlotUnused(int x)
 
 int ENGINE_CONTEXT::BindTextureSlot(int slot, int textureIndex)
 {
-    G04_TEXTURE_ENTRY * entry = &m_textures[textureIndex];
+    G04_TEXTURE_ENTRY *entry = &m_textures[textureIndex];
     m_slots[slot].m_width = entry->m_field4;
     m_slots[slot].m_height = entry->m_field8;
     m_slots[slot].m_data = entry;
@@ -916,13 +916,13 @@ int ENGINE_CONTEXT::BindTextureSlot(int slot, int textureIndex)
     return 0;
 }
 
-char * ENGINE_CONTEXT::SetRenderState(int state, dword value)
+char *ENGINE_CONTEXT::SetRenderState(int state, dword value)
 {
     HRESULT hr = m_device->SetRenderState((D3DRENDERSTATETYPE)state, value);
     return D3DErrorMessage(hr);
 }
 
-int ENGINE_CONTEXT::GetRenderState(int state, dword * out)
+int ENGINE_CONTEXT::GetRenderState(int state, dword *out)
 {
     return m_device->GetRenderState((D3DRENDERSTATETYPE)state, out);
 }
@@ -932,7 +932,7 @@ int ENGINE_CONTEXT::ReleaseSpriteDC(int index, HDC hdc)
     if (index < -1 || index >= 0x400)
         return index;
 
-    IDirectDrawSurface7 * surface = 0;
+    IDirectDrawSurface7 *surface = 0;
     if (index >= 0)
         surface = (IDirectDrawSurface7 *)m_sprites[index];
     if (surface != 0)
@@ -940,12 +940,12 @@ int ENGINE_CONTEXT::ReleaseSpriteDC(int index, HDC hdc)
     return m_surface1->ReleaseDC(hdc);
 }
 
-void * ENGINE_CONTEXT::GetSpriteDC(int index)
+void *ENGINE_CONTEXT::GetSpriteDC(int index)
 {
     if (index < -1 || index >= 0x400)
         return 0;
 
-    IDirectDrawSurface7 * surface = 0;
+    IDirectDrawSurface7 *surface = 0;
     if (index >= 0)
         surface = (IDirectDrawSurface7 *)m_sprites[index];
     if (surface == 0)
@@ -968,7 +968,7 @@ int ENGINE_CONTEXT::SetTextureStageState(dword stage, dword type, dword value)
     return m_device->SetTextureStageState(stage, (D3DTEXTURESTAGESTATETYPE)type, value);
 }
 
-float * ENGINE_CONTEXT::ProjectToScreen(const float * world, float * screen)
+float *ENGINE_CONTEXT::ProjectToScreen(const float *world, float *screen)
 {
     float dx = world[0] - m_camX;
     float dy = world[1] - m_camY;
@@ -981,7 +981,7 @@ float * ENGINE_CONTEXT::ProjectToScreen(const float * world, float * screen)
     return screen;
 }
 
-float * ENGINE_CONTEXT::UnprojectFromScreen(const float * screen, float * world)
+float *ENGINE_CONTEXT::UnprojectFromScreen(const float *screen, float *world)
 {
     float invScale = 1.0f / m_projScale;
     float vx = (screen[0] - m_centerX) * invScale;

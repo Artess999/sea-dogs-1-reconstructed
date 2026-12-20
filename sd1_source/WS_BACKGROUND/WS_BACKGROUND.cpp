@@ -7,11 +7,11 @@
 // printf-style format ("l", "ll", "s"); it is reached through the interface's
 // own table, not as a thiscall member.
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
 
-    WS_BACKGROUND * item = new WS_BACKGROUND;
+    WS_BACKGROUND *item = new WS_BACKGROUND;
 
     if (!item)
         return 0;
@@ -29,7 +29,7 @@ __declspec(dllexport) Entity * CreateEntity(char * name)
     return item;
 }
 
-dword WS_BACKGROUND::Init(void * api)
+dword WS_BACKGROUND::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -236,88 +236,88 @@ dword WS_BACKGROUND::f4(dword a, dword b)
 // The ten handlers the widget answers, in the reference's emission order:
 // 0x398, 0x397, 0x385, 0x386, 0x399, 0x387, 0x388, 0x389, 0x39A, 0x38A,
 // 0x38C.
-dword WS_BACKGROUND::ProcessMessage(MESSAGE * message)
+dword WS_BACKGROUND::ProcessMessage(MESSAGE *message)
 {
     if (!message)
         return (dword)-1;
 
-    WS_BACKGROUND_MESSAGE_CURSOR cursor = { &message->reserved };
+    WS_BACKGROUND_MESSAGE_CURSOR cursor = {&message->reserved};
     MESSAGE_HEAD msg = message->head;
 
     switch (msg.type)
     {
-    case 0x398:
-        m_enabled = *cursor.words;
-        return 0;
+        case 0x398:
+            m_enabled = *cursor.words;
+            return 0;
 
-    case 0x397:
-        if (*cursor.words == 0)
-            m_altTexture = 0;
-        else
-            m_altTexture = 1;
-        return 0;
+        case 0x397:
+            if (*cursor.words == 0)
+                m_altTexture = 0;
+            else
+                m_altTexture = 1;
+            return 0;
 
-    case 0x385:
-        m_flags = *cursor.words;
-        return 0;
+        case 0x385:
+            m_flags = *cursor.words;
+            return 0;
 
-    case 0x386:
-        m_area = *(RECT_F *)&cursor.words[1];
-        QuadBand();
-        return 0;
+        case 0x386:
+            m_area = *(RECT_F *)&cursor.words[1];
+            QuadBand();
+            return 0;
 
-    case 0x399:
-        m_k = *(float *)cursor.words;
-        return 0;
+        case 0x399:
+            m_k = *(float *)cursor.words;
+            return 0;
 
-    case 0x387:
-    {
-        m_area = *(RECT_F *)&cursor.words[1];
+        case 0x387:
+        {
+            m_area = *(RECT_F *)&cursor.words[1];
 
-        long size[2];
-        m_api->v29(size);
+            long size[2];
+            m_api->v29(size);
 
-        m_area.left = m_area.left * (float)size[0];
-        m_area.right = m_area.right * (float)size[0];
-        m_area.top = m_area.top * (float)size[1];
-        m_area.bottom = m_area.bottom * (float)size[1];
-        m_area.Floor();
+            m_area.left = m_area.left * (float)size[0];
+            m_area.right = m_area.right * (float)size[0];
+            m_area.top = m_area.top * (float)size[1];
+            m_area.bottom = m_area.bottom * (float)size[1];
+            m_area.Floor();
 
-        QuadBand();
-        return 0;
-    }
+            QuadBand();
+            return 0;
+        }
 
-    case 0x388:
-    {
-        long len = (long)*cursor.words++;
+        case 0x388:
+        {
+            long len = (long)*cursor.words++;
 
-        if (len >= 0x104)
-            len = 0x103;
+            if (len >= 0x104)
+                len = 0x103;
 
-        memset(m_text, 0, sizeof(m_text));
-        memcpy(m_text, cursor.text, len);
+            memset(m_text, 0, sizeof(m_text));
+            memcpy(m_text, cursor.text, len);
 
-        m_textOn = 1;
-        return 0;
-    }
+            m_textOn = 1;
+            return 0;
+        }
 
-    case 0x389:
-        if ((long)*cursor.words > 0)
-            m_texture0 = m_service->v06((char *)&cursor.words[1]);
-        return 0;
+        case 0x389:
+            if ((long)*cursor.words > 0)
+                m_texture0 = m_service->v06((char *)&cursor.words[1]);
+            return 0;
 
-    case 0x39A:
-        if ((long)*cursor.words > 0)
-            m_border = m_service->v06((char *)&cursor.words[1]);
-        return 0;
+        case 0x39A:
+            if ((long)*cursor.words > 0)
+                m_border = m_service->v06((char *)&cursor.words[1]);
+            return 0;
 
-    case 0x38A:
-        m_level = *cursor.words;
-        return 0;
+        case 0x38A:
+            m_level = *cursor.words;
+            return 0;
 
-    case 0x38C:
-        m_font = cursor.words[1];
-        return 0;
+        case 0x38C:
+            m_font = cursor.words[1];
+            return 0;
     }
 
     return 0;
@@ -376,33 +376,33 @@ void WS_BACKGROUND::QuadInit()
 
         switch (band)
         {
-        case 2:
-            rect.Offset(quarter, 0);
-            break;
-        case 3:
-            rect.Offset(quarter, 0.75f);
-            break;
-        case 0:
-            rect.Offset(0, quarter);
-            break;
-        case 1:
-            rect.Offset(quarter, quarter);
-            break;
-        case 4:
-            rect.Offset(0, 0);
-            break;
-        case 7:
-            rect.Offset(0, 0.75f);
-            break;
-        case 5:
-            rect.Offset(quarter, 0);
-            break;
-        case 6:
-            rect.Offset(0.75f, 0.75f);
-            break;
+            case 2:
+                rect.Offset(quarter, 0);
+                break;
+            case 3:
+                rect.Offset(quarter, 0.75f);
+                break;
+            case 0:
+                rect.Offset(0, quarter);
+                break;
+            case 1:
+                rect.Offset(quarter, quarter);
+                break;
+            case 4:
+                rect.Offset(0, 0);
+                break;
+            case 7:
+                rect.Offset(0, 0.75f);
+                break;
+            case 5:
+                rect.Offset(quarter, 0);
+                break;
+            case 6:
+                rect.Offset(0.75f, 0.75f);
+                break;
         }
 
-        WS_BACKGROUND_QUAD * q = &m_quad[band * 6];
+        WS_BACKGROUND_QUAD *q = &m_quad[band * 6];
 
         q[0].x2 = rect.left;
         q[0].y2 = rect.top;
@@ -481,66 +481,66 @@ void WS_BACKGROUND::QuadBand()
 
         switch (band)
         {
-        case 2:
-            r.left = 0;
-            r.right = band_fw;
-            r.bottom = band_w;
-            r.top = 0;
-            r.Offset(m_area.left, m_area.top);
-            break;
-        case 3:
-            r.left = 0;
-            r.right = band_fw;
-            r.bottom = band_w;
-            r.top = 0;
-            r.Offset(m_area.left, (float)floor(m_area.bottom - (float)m_width * m_k));
-            break;
-        case 0:
-            r.left = 0;
-            r.right = band_w;
-            r.bottom = band_fh;
-            r.top = 0;
-            r.Offset(m_area.left, m_area.top);
-            break;
-        case 1:
-            r.left = 0;
-            r.right = band_w;
-            r.bottom = band_fh;
-            r.top = 0;
-            r.Offset((float)floor(m_area.right - (float)m_width * m_k), m_area.top);
-            break;
-        case 4:
-            r.left = 0;
-            r.right = band_w;
-            r.bottom = band_w;
-            r.top = 0;
-            r.Offset(m_area.left, m_area.top);
-            break;
-        case 7:
-            r.left = 0;
-            r.right = band_w;
-            r.bottom = band_w;
-            r.top = 0;
-            r.Offset(m_area.left, (float)floor(m_area.bottom - (float)m_width * m_k));
-            break;
-        case 5:
-            r.left = 0;
-            r.right = band_w;
-            r.bottom = band_w;
-            r.top = 0;
-            r.Offset((float)floor(m_area.right - (float)m_width * m_k), m_area.top);
-            break;
-        case 6:
-            r.left = 0;
-            r.right = band_w;
-            r.bottom = band_w;
-            r.top = 0;
-            r.Offset((float)floor(m_area.right - (float)m_width * m_k),
-                     (float)floor(m_area.bottom - (float)m_width * m_k));
-            break;
+            case 2:
+                r.left = 0;
+                r.right = band_fw;
+                r.bottom = band_w;
+                r.top = 0;
+                r.Offset(m_area.left, m_area.top);
+                break;
+            case 3:
+                r.left = 0;
+                r.right = band_fw;
+                r.bottom = band_w;
+                r.top = 0;
+                r.Offset(m_area.left, (float)floor(m_area.bottom - (float)m_width * m_k));
+                break;
+            case 0:
+                r.left = 0;
+                r.right = band_w;
+                r.bottom = band_fh;
+                r.top = 0;
+                r.Offset(m_area.left, m_area.top);
+                break;
+            case 1:
+                r.left = 0;
+                r.right = band_w;
+                r.bottom = band_fh;
+                r.top = 0;
+                r.Offset((float)floor(m_area.right - (float)m_width * m_k), m_area.top);
+                break;
+            case 4:
+                r.left = 0;
+                r.right = band_w;
+                r.bottom = band_w;
+                r.top = 0;
+                r.Offset(m_area.left, m_area.top);
+                break;
+            case 7:
+                r.left = 0;
+                r.right = band_w;
+                r.bottom = band_w;
+                r.top = 0;
+                r.Offset(m_area.left, (float)floor(m_area.bottom - (float)m_width * m_k));
+                break;
+            case 5:
+                r.left = 0;
+                r.right = band_w;
+                r.bottom = band_w;
+                r.top = 0;
+                r.Offset((float)floor(m_area.right - (float)m_width * m_k), m_area.top);
+                break;
+            case 6:
+                r.left = 0;
+                r.right = band_w;
+                r.bottom = band_w;
+                r.top = 0;
+                r.Offset((float)floor(m_area.right - (float)m_width * m_k),
+                         (float)floor(m_area.bottom - (float)m_width * m_k));
+                break;
         }
 
-        WS_BACKGROUND_QUAD * q = &m_quad[band * 6];
+        WS_BACKGROUND_QUAD *q = &m_quad[band * 6];
 
         q[0].x = r.left;
         q[0].y = r.top;

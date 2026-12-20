@@ -7,7 +7,7 @@
 // Engine sea object returned by VAPI::v40(seaHandle): height lookup view.
 class SEA_HEIGHT_API
 {
-  public:
+public:
     virtual void s00();
     virtual void s01();
     virtual void s02();
@@ -25,7 +25,7 @@ class SEA_HEIGHT_API
 // Sea view used by the sun/cinema-sun modules: slot 12 sets a surface handle.
 class SEA_SURFACE_API
 {
-  public:
+public:
     virtual void s00();
     virtual void s01();
     virtual void s02();
@@ -44,7 +44,7 @@ class SEA_SURFACE_API
 // Engine coordinator object returned by VAPI::v40(coordinatorHandle).
 class COORDINATOR_API
 {
-  public:
+public:
     virtual void c00();
     virtual void c01();
     virtual void c02();
@@ -60,8 +60,8 @@ class COORDINATOR_API
     virtual dword SetFloat(int index, float value);
     virtual int GetInt(int index);
     virtual dword SetInt(int index, dword value);
-    virtual dword GetVec3(int index, VEC3 * out);
-    virtual dword SetVec3(int index, const VEC3 * in);
+    virtual dword GetVec3(int index, VEC3 *out);
+    virtual dword SetVec3(int index, const VEC3 *in);
 };
 
 // Render node returned by the context-2 service of CANNON/FORT_CANNON.
@@ -107,10 +107,11 @@ struct VIEW_STATE
 // Key table returned by the dispatch event 3028.
 class KEY_TABLE
 {
-  public:
+public:
     dword Find(dword a, dword b);
 
     byte pad_000[0x104];
+
     struct KEY_ENTRY
     {
         dword unk_00;
@@ -124,7 +125,7 @@ class KEY_TABLE
 // Short coordinator view exposing only GetFloat.
 class COORDINATOR_VIEW
 {
-  public:
+public:
     virtual void c00();
     virtual void c01();
     virtual void c02();

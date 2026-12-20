@@ -12,7 +12,7 @@ NAVIGATOR_MAP::NAVIGATOR_MAP()
     m_valid = 0;
 }
 
-int NAVIGATOR_MAP::InitMap(byte * grid, int w, int h)
+int NAVIGATOR_MAP::InitMap(byte *grid, int w, int h)
 {
     m_grid = grid;
     m_width = w;
@@ -22,7 +22,7 @@ int NAVIGATOR_MAP::InitMap(byte * grid, int w, int h)
     return (int)grid;
 }
 
-NAV_POINT * NAVIGATOR_MAP::NextDir(NAV_POINT * out, NAV_POINT * a, NAV_POINT * b, int turn)
+NAV_POINT *NAVIGATOR_MAP::NextDir(NAV_POINT *out, NAV_POINT *a, NAV_POINT *b, int turn)
 {
     int ax = a->x;
     int ay = a->y;
@@ -62,7 +62,7 @@ NAV_POINT * NAVIGATOR_MAP::NextDir(NAV_POINT * out, NAV_POINT * a, NAV_POINT * b
     return out;
 }
 
-NAV_POINT * NAVIGATOR_MAP::StepDir(NAV_POINT * out, NAV_POINT * a, NAV_POINT * b, int turn)
+NAV_POINT *NAVIGATOR_MAP::StepDir(NAV_POINT *out, NAV_POINT *a, NAV_POINT *b, int turn)
 {
     int v5 = a->y;
     int v7 = a->x;
@@ -147,7 +147,7 @@ NAV_POINT * NAVIGATOR_MAP::StepDir(NAV_POINT * out, NAV_POINT * a, NAV_POINT * b
     return out;
 }
 
-NAV_POINT * NAVIGATOR_MAP::StepToClear(NAV_POINT * out, NAV_POINT * a)
+NAV_POINT *NAVIGATOR_MAP::StepToClear(NAV_POINT *out, NAV_POINT *a)
 {
     NAV_POINT v26;
     v26.x = a->x - 1;
@@ -216,9 +216,9 @@ int NAVIGATOR_MAP::BuildPath(int a2, int a3, int a4, int a5)
     cur.y = a3;
     m_temp[0] = cur;
     int count = 1;
-    NAV_POINT * dst = &m_temp[1];
+    NAV_POINT *dst = &m_temp[1];
     // The reference reuses the incoming a4/a5 stack slots for the target.
-    NAV_POINT & target = *(NAV_POINT *)&a4;
+    NAV_POINT &target = *(NAV_POINT *)&a4;
     while (1)
     {
         NAV_POINT step;
@@ -296,7 +296,7 @@ int NAVIGATOR_MAP::AtTarget(int a2, int a3, int a4)
     return result;
 }
 
-int NAVIGATOR_MAP::Offscreen(int target, int * out)
+int NAVIGATOR_MAP::Offscreen(int target, int *out)
 {
     int width = m_width;
     int height = m_height;
@@ -426,7 +426,7 @@ int NAVIGATOR_MAP::LineClearTarget(int target, int a3, int a4, int a5, int a6)
     return 0;
 }
 
-int NAVIGATOR_MAP::CheckPoint(int a2, int a3, int a4, int a5, int a6, int a7, int * a8)
+int NAVIGATOR_MAP::CheckPoint(int a2, int a3, int a4, int a5, int a6, int a7, int *a8)
 {
     int v9 = a4 - a2;
     int v10 = 0;
@@ -487,7 +487,7 @@ int NAVIGATOR_MAP::CheckPoint(int a2, int a3, int a4, int a5, int a6, int a7, in
     return 1;
 }
 
-int NAVIGATOR_MAP::ScanBlock(int a2, int a3, int a4, int a5, int * a6, int * a7, int * a8)
+int NAVIGATOR_MAP::ScanBlock(int a2, int a3, int a4, int a5, int *a6, int *a7, int *a8)
 {
     int v8 = a2;
     int v10 = a4 - a2;
@@ -643,7 +643,7 @@ int NAVIGATOR_MAP::FindPath2(int a2, int a3, int a4, int a5)
     return 1;
 }
 
-int NAVIGATOR_MAP::FindPath3(int a2, int a3, int a4, int a5, int a6, int a7, int a8, int * a9, int * a10)
+int NAVIGATOR_MAP::FindPath3(int a2, int a3, int a4, int a5, int a6, int a7, int a8, int *a9, int *a10)
 {
     int v10 = a5;
     int v13 = a4;

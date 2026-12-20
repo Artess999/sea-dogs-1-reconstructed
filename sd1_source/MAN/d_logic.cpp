@@ -32,7 +32,7 @@ void MAN::Update(int delta)
     int id = (int)m_api->v42("zombi", 0);
     while (id >= 0)
     {
-        MAN_ENTITY_OBJ * obj = (MAN_ENTITY_OBJ *)m_api->v40((dword)id);
+        MAN_ENTITY_OBJ *obj = (MAN_ENTITY_OBJ *)m_api->v40((dword)id);
         float dx = m_value[0] - obj->x;
         float dz = m_value[2] - obj->z;
         float dist = (float)sqrt(dz * dz + dx * dx);
@@ -89,7 +89,7 @@ void MAN::Update(int delta)
         id = (int)m_api->v43();
     }
 
-    MAN_ENTITY_OBJ * model = m_model;
+    MAN_ENTITY_OBJ *model = m_model;
     double sn = sin(model->angle);
     float v25 = (float)(sn * 0.09099999815225601);
     double cs = cos(model->angle);
@@ -298,6 +298,7 @@ void MAN::CheckCollision()
             m_model->angle += 0.052359879f;
     }
 }
+
 dword MAN::Realize(dword delta)
 {
     if (m_22E94)
@@ -378,20 +379,20 @@ dword MAN::Realize(dword delta)
                     int idx = (int)m_currentIndex;
                     switch (m_ring[idx])
                     {
-                    case 1:
-                    case 0x19:
-                    case 0x1A:
-                    case 0x1B:
-                        m_actionId = m_actionEnd;
-                        m_ring[(idx + 1) % 15] = 2;
-                        break;
-                    case 2:
-                    case 3:
-                        m_ring[(idx + 1) % 15] = 3;
-                        break;
-                    default:
-                        m_ring[(idx + 1) % 15] = 2;
-                        break;
+                        case 1:
+                        case 0x19:
+                        case 0x1A:
+                        case 0x1B:
+                            m_actionId = m_actionEnd;
+                            m_ring[(idx + 1) % 15] = 2;
+                            break;
+                        case 2:
+                        case 3:
+                            m_ring[(idx + 1) % 15] = 3;
+                            break;
+                        default:
+                            m_ring[(idx + 1) % 15] = 2;
+                            break;
                     }
 
                     if (m_22CB8)
@@ -399,17 +400,17 @@ dword MAN::Realize(dword delta)
                         int s2 = (int)m_currentIndex;
                         switch (m_ring[s2])
                         {
-                        case 2:
-                        case 3:
-                            m_ring[(s2 + 1) % 15] = 36;
-                            m_ring[(s2 + 2) % 15] = 37;
-                            break;
-                        case 0x24:
-                        case 0x25:
-                            m_ring[(s2 + 1) % 15] = 37;
-                            break;
-                        default:
-                            break;
+                            case 2:
+                            case 3:
+                                m_ring[(s2 + 1) % 15] = 36;
+                                m_ring[(s2 + 2) % 15] = 37;
+                                break;
+                            case 0x24:
+                            case 0x25:
+                                m_ring[(s2 + 1) % 15] = 37;
+                                break;
+                            default:
+                                break;
                         }
                     }
                     if (!m_22CB8)
@@ -436,42 +437,8 @@ dword MAN::Realize(dword delta)
                     int idx = (int)m_currentIndex;
                     switch (m_ring[idx])
                     {
-                    case 1:
-                    case 4:
-                    case 0x19:
-                    case 0x1A:
-                    case 0x1B:
-                    case 0x1D:
-                    case 0x1E:
-                    case 0x1F:
-                    case 0x20:
-                        if (rand() % 70)
-                            m_ring[((int)m_currentIndex + 1) % 15] = 31;
-                        else
-                            m_ring[((int)m_currentIndex + 1) % 15] = 25;
-                        break;
-                    case 2:
-                    case 3:
-                        m_ring[(idx + 1) % 15] = 4;
-                        break;
-                    case 0x24:
-                    case 0x25:
-                        m_ring[(idx + 1) % 15] = 38;
-                        break;
-                    case 0x26:
-                        m_ring[(idx + 1) % 15] = 3;
-                        m_ring[((int)m_currentIndex + 2) % 15] = 4;
-                        break;
-                    default:
-                        break;
-                    }
-
-                    if (m_22CA1)
-                    {
-                        int idx2 = (int)m_currentIndex;
-                        switch (m_ring[idx2])
-                        {
                         case 1:
+                        case 4:
                         case 0x19:
                         case 0x1A:
                         case 0x1B:
@@ -479,10 +446,44 @@ dword MAN::Realize(dword delta)
                         case 0x1E:
                         case 0x1F:
                         case 0x20:
-                            m_ring[(idx2 + 1) % 15] = 5;
+                            if (rand() % 70)
+                                m_ring[((int)m_currentIndex + 1) % 15] = 31;
+                            else
+                                m_ring[((int)m_currentIndex + 1) % 15] = 25;
+                            break;
+                        case 2:
+                        case 3:
+                            m_ring[(idx + 1) % 15] = 4;
+                            break;
+                        case 0x24:
+                        case 0x25:
+                            m_ring[(idx + 1) % 15] = 38;
+                            break;
+                        case 0x26:
+                            m_ring[(idx + 1) % 15] = 3;
+                            m_ring[((int)m_currentIndex + 2) % 15] = 4;
                             break;
                         default:
                             break;
+                    }
+
+                    if (m_22CA1)
+                    {
+                        int idx2 = (int)m_currentIndex;
+                        switch (m_ring[idx2])
+                        {
+                            case 1:
+                            case 0x19:
+                            case 0x1A:
+                            case 0x1B:
+                            case 0x1D:
+                            case 0x1E:
+                            case 0x1F:
+                            case 0x20:
+                                m_ring[(idx2 + 1) % 15] = 5;
+                                break;
+                            default:
+                                break;
                         }
                     }
                 }
@@ -597,23 +598,23 @@ dword MAN::Realize(dword delta)
                 m_22C70 = m_2246C;
                 switch (action)
                 {
-                case 12:
-                case 32:
-                case 49:
-                case 66:
-                case 128:
-                case 134:
-                    m_service3->v01(m_sndNames[1], v76, 0);
-                    break;
-                case 22:
-                case 41:
-                case 57:
-                case 73:
-                case 117:
-                    m_service3->v01(m_sndNames[0], v76, 0);
-                    break;
-                default:
-                    break;
+                    case 12:
+                    case 32:
+                    case 49:
+                    case 66:
+                    case 128:
+                    case 134:
+                        m_service3->v01(m_sndNames[1], v76, 0);
+                        break;
+                    case 22:
+                    case 41:
+                    case 57:
+                    case 73:
+                    case 117:
+                        m_service3->v01(m_sndNames[0], v76, 0);
+                        break;
+                    default:
+                        break;
                 }
 
                 if (m_22E98)
@@ -622,13 +623,13 @@ dword MAN::Realize(dword delta)
                 if (m_actionId == m_actions[35].end_action - 2)
                     m_api->v46(0x23FB, m_api->v42("land_sector", 0), 0, "l", 0);
 
-                if (m_actions[m_ring[(int)m_currentIndex]].start_action ==
-                    m_actions[m_ring[(int)m_currentIndex]].end_action)
+                if (m_actions[m_ring[(int)m_currentIndex]].start_action
+                    == m_actions[m_ring[(int)m_currentIndex]].end_action)
                     m_service2->v23(m_22C70, (float)m_actionId);
 
                 dword curAction = m_actionId;
-                if ((curAction == 220 || curAction == 235 || curAction == 250 || curAction == 265) &&
-                    m_ring[(int)m_currentIndex] == m_ring[(int)m_currentIndex + 1] && GetAsyncKeyState(16) != 0)
+                if ((curAction == 220 || curAction == 235 || curAction == 250 || curAction == 265)
+                    && m_ring[(int)m_currentIndex] == m_ring[(int)m_currentIndex + 1] && GetAsyncKeyState(16) != 0)
                 {
                     m_service2->v23(m_22C70, (float)m_actionId);
                 }
@@ -668,7 +669,7 @@ dword MAN::Realize(dword delta)
                 if (v62v > 0.6f && m_22EF4 <= 1.0f && m_22EF8 <= 1.0f && m_22C7C > 0.0f)
                     m_22EE0 = 1;
 
-                MAN_ENTITY_OBJ * m = m_model;
+                MAN_ENTITY_OBJ *m = m_model;
                 m_value[0] = m->x;
                 m_value[1] = m->y;
                 m_value[2] = m->z;
@@ -686,48 +687,48 @@ dword MAN::Realize(dword delta)
     return 1;
 }
 
-void MAN::LoadActions(const char * filename)
+void MAN::LoadActions(const char *filename)
 {
-    char names[40][40] = { "stand_atack",
-                           "stand_calm",
-                           "start_walk",
-                           "cyrcle_walk",
-                           "finish_walk",
-                           "stap_back_calm",
-                           "turn_right_calm",
-                           "turn_left_calm",
-                           "to_atack_pos",
-                           "to_stand_pos",
-                           "stap_forward_atack",
-                           "stap_back_atack",
-                           "turn_right_atack",
-                           "turn_left_atack",
-                           "hit_1",
-                           "hit_2",
-                           "hit_3",
-                           "hit_4",
-                           "block_1",
-                           "block_2",
-                           "block_3",
-                           "block_4",
-                           "death_1",
-                           "death_2",
-                           "do_some1",
-                           "do_some2",
-                           "do_some3",
-                           "hi_1",
-                           "hi_2",
-                           "talk_1",
-                           "talk_2",
-                           "talk_3",
-                           "talk_4",
-                           "left_rot",
-                           "right_rot",
-                           "open_door",
-                           "start_run",
-                           "circle_run",
-                           "end_run",
-                           "0" };
+    char names[40][40] = {"stand_atack",
+                          "stand_calm",
+                          "start_walk",
+                          "cyrcle_walk",
+                          "finish_walk",
+                          "stap_back_calm",
+                          "turn_right_calm",
+                          "turn_left_calm",
+                          "to_atack_pos",
+                          "to_stand_pos",
+                          "stap_forward_atack",
+                          "stap_back_atack",
+                          "turn_right_atack",
+                          "turn_left_atack",
+                          "hit_1",
+                          "hit_2",
+                          "hit_3",
+                          "hit_4",
+                          "block_1",
+                          "block_2",
+                          "block_3",
+                          "block_4",
+                          "death_1",
+                          "death_2",
+                          "do_some1",
+                          "do_some2",
+                          "do_some3",
+                          "hi_1",
+                          "hi_2",
+                          "talk_1",
+                          "talk_2",
+                          "talk_3",
+                          "talk_4",
+                          "left_rot",
+                          "right_rot",
+                          "open_door",
+                          "start_run",
+                          "circle_run",
+                          "end_run",
+                          "0"};
 
     if (m_idf.Open(filename))
     {
@@ -738,7 +739,7 @@ void MAN::LoadActions(const char * filename)
             if (strlen(m_idf.FindField(record, "name")) == 1)
                 break;
             int index = 0;
-            char * p = names[0];
+            char *p = names[0];
             while (1)
             {
                 if (strcmp(m_idf.FindField(record, "name"), p) == 0)
@@ -752,20 +753,20 @@ void MAN::LoadActions(const char * filename)
             sscanf(m_idf.FindField(record, "start_action"), "%d", &m_actions[index].start_action);
             sscanf(m_idf.FindField(record, "end_action"), "%d", &m_actions[index].end_action);
             sscanf(m_idf.FindField(record, "speed"), "%d", &m_actions[index].speed);
-        next_record:
+next_record:
             ++record;
         }
         m_idf.Close();
     }
 }
 
-void MAN::LoadSnd(const char * name)
+void MAN::LoadSnd(const char *name)
 {
     char FileName[80];
     strcpy(FileName, "RESOURCE\\WORLDS\\locations\\snd\\");
     strcat(FileName, name);
     strcat(FileName, ".snd");
-    FILE * f = fopen(FileName, "r");
+    FILE *f = fopen(FileName, "r");
     fscanf(f, "%s", m_sndNames[0]);
     fscanf(f, "%s", m_sndNames[1]);
     fscanf(f, "%s", m_sndNames[2]);

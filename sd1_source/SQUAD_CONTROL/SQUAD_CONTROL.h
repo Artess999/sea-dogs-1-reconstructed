@@ -20,43 +20,44 @@
 
 struct SQC_ICON_BAR
 {
-    dword m_00; // +0x00
-    dword m_04; // +0x04
-    float m_08; // +0x08
-    float m_0C; // +0x0C
-    float m_10; // +0x10
+    dword m_00;  // +0x00
+    dword m_04;  // +0x04
+    float m_08;  // +0x08
+    float m_0C;  // +0x0C
+    float m_10;  // +0x10
 };
 
 struct SQC_KEY_ENTRY
 {
-    dword m_00; // +0x00
-    dword m_04; // +0x04
-    dword m_08; // +0x08
-    dword m_0C; // +0x0C
-    dword m_10; // +0x10
+    dword m_00;  // +0x00
+    dword m_04;  // +0x04
+    dword m_08;  // +0x08
+    dword m_0C;  // +0x0C
+    dword m_10;  // +0x10
 };
 
 class SQC_KEY_TABLE
 {
-  public:
+public:
     int Find(dword a2, dword a3);
 
-    byte m_pad00[0x104];         // +0x000 .. +0x103
-    SQC_KEY_ENTRY m_entries[96]; // +0x104 .. +0x883
+    byte m_pad00[0x104];          // +0x000 .. +0x103
+    SQC_KEY_ENTRY m_entries[96];  // +0x104 .. +0x883
 };
 
 // The render/log object returned by VAPI::v60(-1): its first dword is the
 // dispatch table and the three event entries live at +0xB4/+0xB8/+0xBC.
 class SQC_DISPATCH
 {
-  public:
-    VAPI_DISPATCH_TABLE * m_table; // +0x00
+public:
+    VAPI_DISPATCH_TABLE *m_table;  // +0x00
 
     dword Cmd(dword cmd, dword a, dword b, dword c)
     {
         return m_table->cmd(this, cmd, a, b, c);
     }
-    dword Event(dword cmd, dword a, dword b, char * fmt, ...)
+
+    dword Event(dword cmd, dword a, dword b, char *fmt, ...)
     {
         va_list args;
         va_start(args, fmt);
@@ -64,6 +65,7 @@ class SQC_DISPATCH
         va_end(args);
         return result;
     }
+
     dword EventArgs(dword cmd, dword a, dword b, ...)
     {
         va_list args;
@@ -79,20 +81,20 @@ class SQC_DISPATCH
 // ---------------------------------------------------------------------------
 class SQC_QUAD
 {
-  public:
+public:
     SQC_QUAD();
     void SetColor(dword color);
-    int Setup(int texture, RECT rc, SERVICE * service);
-    int SetupEx(int texture, RECT rc, SERVICE * service, RECT texRect, RECT srcRect);
-    void SetRect(const RECT * rc);
+    int Setup(int texture, RECT rc, SERVICE *service);
+    int SetupEx(int texture, RECT rc, SERVICE *service, RECT texRect, RECT srcRect);
+    void SetRect(const RECT *rc);
     void Draw();
 
-    SERVICE * m_service;      // +0x00
-    TEXTURED_FACE m_faces[6]; // +0x04 .. +0xC3
-    int m_texture;            // +0xC4
-    RECT m_rect;              // +0xC8 .. +0xD7
-    RECT m_texRect;           // +0xD8 .. +0xE7
-    RECT m_srcRect;           // +0xE8 .. +0xF7
+    SERVICE *m_service;        // +0x00
+    TEXTURED_FACE m_faces[6];  // +0x04 .. +0xC3
+    int m_texture;             // +0xC4
+    RECT m_rect;               // +0xC8 .. +0xD7
+    RECT m_texRect;            // +0xD8 .. +0xE7
+    RECT m_srcRect;            // +0xE8 .. +0xF7
 };
 
 struct SQC_SHIP_OBJECT;
@@ -100,15 +102,16 @@ struct SQC_SHIP_OBJECT;
 // The 12-face ship status icon (0x20C bytes).
 class ICON_HP
 {
-  public:
+public:
     ICON_HP();
-    int Setup(int a2, RECT rcA, RECT rcB, SERVICE * service);
-    int SetupEx(SQC_SHIP_OBJECT * ship, int texture, RECT rcA, SERVICE * service, RECT rcB, RECT rcC);
-    void SetRect(const RECT * rc);
+    int Setup(int a2, RECT rcA, RECT rcB, SERVICE *service);
+    int SetupEx(SQC_SHIP_OBJECT *ship, int texture, RECT rcA, SERVICE *service, RECT rcB, RECT rcC);
+    void SetRect(const RECT *rc);
     void Realize();
     void Update();
     void SetState(BOOL state);
     void Flash(BOOL set_new);
+
     void ApplyFaceColor(dword color)
     {
         for (int i = 0; i < 6; ++i)
@@ -118,19 +121,19 @@ class ICON_HP
         }
     }
 
-    SERVICE * m_service;       // +0x000
-    dword m_flashOn;           // +0x004
-    dword m_healthChecks;      // +0x008
-    dword m_flashTimer;        // +0x00C
-    TEXTURED_FACE m_faces[12]; // +0x010 .. +0x18F
-    int m_texNormal;           // +0x190
-    int m_texDisabled;         // +0x194
-    RECT m_rect;               // +0x198 .. +0x1A7
-    RECT m_rcB;                // +0x1A8 .. +0x1B7
-    RECT m_rcC;                // +0x1B8 .. +0x1C7
-    void * m_owner;            // +0x1C8 (engine ship object)
-    SQC_ICON_BAR m_bars[3];    // +0x1CC .. +0x207
-    dword m_state;             // +0x208
+    SERVICE *m_service;         // +0x000
+    dword m_flashOn;            // +0x004
+    dword m_healthChecks;       // +0x008
+    dword m_flashTimer;         // +0x00C
+    TEXTURED_FACE m_faces[12];  // +0x010 .. +0x18F
+    int m_texNormal;            // +0x190
+    int m_texDisabled;          // +0x194
+    RECT m_rect;                // +0x198 .. +0x1A7
+    RECT m_rcB;                 // +0x1A8 .. +0x1B7
+    RECT m_rcC;                 // +0x1B8 .. +0x1C7
+    void *m_owner;              // +0x1C8 (engine ship object)
+    SQC_ICON_BAR m_bars[3];     // +0x1CC .. +0x207
+    dword m_state;              // +0x208
 };
 
 // The engine ship object / system data block.
@@ -139,14 +142,14 @@ struct SQC_SHIP_OBJECT
     int FindSquadMember(long value);
     dword GetA(int index);
     dword GetB(int index);
-    int FindNameA(const char * name);
-    dword GetByNameA(const char * name);
-    int FindNameB(const char * name);
-    dword GetByNameB(const char * name);
+    int FindNameA(const char *name);
+    dword GetByNameA(const char *name);
+    int FindNameB(const char *name);
+    dword GetByNameB(const char *name);
 
     byte pad_000[0x94];     // +0x000 .. +0x093
     dword m_94;             // +0x094
-    SQC_SHIP_OBJECT * m_98; // +0x098
+    SQC_SHIP_OBJECT *m_98;  // +0x098
     byte pad_09C[0x10];     // +0x09C .. +0x0AB
     dword m_AC;             // +0x0AC
     byte pad_0B0[0x07C];    // +0x0B0 .. +0x12B
@@ -161,34 +164,37 @@ struct SQC_SHIP_OBJECT
     byte pad_3D4[0x94];     // +0x3D4 .. +0x467
     byte m_468[0x48];       // +0x468 .. +0x4AF
     byte pad_4B0[0x08];     // +0x4B0 .. +0x4B7
+
     union
     {
-        dword m_4B8; // +0x4B8
+        dword m_4B8;  // +0x4B8
+
         struct
         {
-            byte m_4B8_lo; // +0x4B8
-            byte m_4B9;    // +0x4B9
-            byte m_4BA;    // +0x4BA
-            byte m_4BB;    // +0x4BB
+            byte m_4B8_lo;  // +0x4B8
+            byte m_4B9;     // +0x4B9
+            byte m_4BA;     // +0x4BA
+            byte m_4BB;     // +0x4BB
         };
     };
-    byte pad_4BC[0x3C];     // +0x4BC .. +0x4F7
-    char m_4F8[0x24];       // +0x4F8 .. +0x51B
-    dword m_51C;            // +0x51C
-    float m_520;            // +0x520
-    dword m_524;            // +0x524
-    dword m_528;            // +0x528
-    dword m_52C;            // +0x52C
-    float m_530;            // +0x530
-    byte m_534;             // +0x534
-    byte pad_535[0x2B];     // +0x535 .. +0x55F
-    dword m_valuesB[0x80];  // +0x560 .. +0x75F
-    byte pad_760[0x94];     // +0x760 .. +0x7F3
-    float m_7F4;            // +0x7F4
-    float m_7F8;            // +0x7F8
-    byte pad_7FC[0x25C];    // +0x7FC .. +0xA57
-    char (*m_namesA)[0x20]; // +0xA58
-    char (*m_namesB)[0x20]; // +0xA5C
+
+    byte pad_4BC[0x3C];      // +0x4BC .. +0x4F7
+    char m_4F8[0x24];        // +0x4F8 .. +0x51B
+    dword m_51C;             // +0x51C
+    float m_520;             // +0x520
+    dword m_524;             // +0x524
+    dword m_528;             // +0x528
+    dword m_52C;             // +0x52C
+    float m_530;             // +0x530
+    byte m_534;              // +0x534
+    byte pad_535[0x2B];      // +0x535 .. +0x55F
+    dword m_valuesB[0x80];   // +0x560 .. +0x75F
+    byte pad_760[0x94];      // +0x760 .. +0x7F3
+    float m_7F4;             // +0x7F4
+    float m_7F8;             // +0x7F8
+    byte pad_7FC[0x25C];     // +0x7FC .. +0xA57
+    char (*m_namesA)[0x20];  // +0xA58
+    char (*m_namesB)[0x20];  // +0xA5C
 };
 
 typedef SQC_SHIP_OBJECT SQC_SYSTEM;
@@ -199,7 +205,7 @@ struct SQC_ENTITY
     dword m_04;             // +0x004
     dword m_08;             // +0x008
     byte pad_0C[0x44];      // +0x00C .. +0x04F
-    SQC_SHIP_OBJECT * m_50; // +0x050
+    SQC_SHIP_OBJECT *m_50;  // +0x050
 };
 
 struct SQC_OBJECT_IFACE
@@ -215,24 +221,24 @@ struct SQC_OBJECT_IFACE
 
 struct SQC_GAME_INFO
 {
-    byte pad_000[0x74]; // +0x000 .. +0x073
-    char m_74[1];       // +0x074 language name
+    byte pad_000[0x74];  // +0x000 .. +0x073
+    char m_74[1];        // +0x074 language name
 };
 
 // The ship-info panel (0x224 bytes in the control object).
 class SQC_SHIP_INFO
 {
-  public:
+public:
     ~SQC_SHIP_INFO();
-    int Init(VAPI * api, SERVICE * service);
-    void SetSystem(SQC_SYSTEM * system);
-    void Draw(RECT * rc);
-    void SetFormat(const char * text);
+    int Init(VAPI *api, SERVICE *service);
+    void SetSystem(SQC_SYSTEM *system);
+    void Draw(RECT *rc);
+    void SetFormat(const char *text);
 
-    VAPI * m_api;          // +0x000
-    SERVICE * m_service;   // +0x004
+    VAPI *m_api;           // +0x000
+    SERVICE *m_service;    // +0x004
     char m_format[0x100];  // +0x008 .. +0x107
-    SQC_SYSTEM * m_system; // +0x108
+    SQC_SYSTEM *m_system;  // +0x108
     SQC_QUAD m_quad;       // +0x10C .. +0x203
     int m_texture;         // +0x204
     long m_font;           // +0x208
@@ -242,42 +248,42 @@ class SQC_SHIP_INFO
 // The generic %-named icon button (0x120 bytes stride).
 class SQC_ACTION_ICON
 {
-  public:
+public:
     SQC_ACTION_ICON();
-    int Setup(VAPI * api, SERVICE * service, const char * name);
+    int Setup(VAPI *api, SERVICE *service, const char *name);
     dword SetActive(dword active);
-    void Draw(RECT * rc);
+    void Draw(RECT *rc);
 
-    VAPI * m_api;        // +0x000
-    SERVICE * m_service; // +0x004
-    dword m_08;          // +0x008
-    SQC_QUAD m_quad;     // +0x00C .. +0x103
-    dword m_active;      // +0x104
-    int m_texNormal;     // +0x108
-    int m_texActive;     // +0x10C
-    byte m_pad110[0x10]; // +0x110 .. +0x11F
+    VAPI *m_api;          // +0x000
+    SERVICE *m_service;   // +0x004
+    dword m_08;           // +0x008
+    SQC_QUAD m_quad;      // +0x00C .. +0x103
+    dword m_active;       // +0x104
+    int m_texNormal;      // +0x108
+    int m_texActive;      // +0x10C
+    byte m_pad110[0x10];  // +0x110 .. +0x11F
 };
 
 // The top-left command button (0x148 bytes).
 class SQC_COMMAND
 {
-  public:
+public:
     SQC_COMMAND();
     ~SQC_COMMAND();
-    int Setup(VAPI * api, SERVICE * service);
-    dword SetText(const char * text);
-    void Draw(RECT * rc);
+    int Setup(VAPI *api, SERVICE *service);
+    dword SetText(const char *text);
+    void Draw(RECT *rc);
 
-    VAPI * m_api;        // +0x000
-    SERVICE * m_service; // +0x004
-    dword m_08;          // +0x008
-    SQC_QUAD m_quad;     // +0x00C .. +0x103
-    dword m_visible;     // +0x104
-    int m_texture;       // +0x108
-    long m_font;         // +0x10C
-    byte m_pad110[0x14]; // +0x110 .. +0x123
-    char m_text[0x20];   // +0x124 .. +0x143
-    dword m_textWidth;   // +0x144
+    VAPI *m_api;          // +0x000
+    SERVICE *m_service;   // +0x004
+    dword m_08;           // +0x008
+    SQC_QUAD m_quad;      // +0x00C .. +0x103
+    dword m_visible;      // +0x104
+    int m_texture;        // +0x108
+    long m_font;          // +0x10C
+    byte m_pad110[0x14];  // +0x110 .. +0x123
+    char m_text[0x20];    // +0x124 .. +0x143
+    dword m_textWidth;    // +0x144
 };
 
 // One of the 256 squad members (0x658 bytes).
@@ -285,16 +291,16 @@ class SQC_ENTRY;
 
 class SQC_SHIP_DATA
 {
-  public:
+public:
     SQC_SHIP_DATA();
     ~SQC_SHIP_DATA();
-    int Init(SQC_SHIP_OBJECT * ship, SERVICE * service, VAPI * api);
-    int Draw(RECT * rc);
+    int Init(SQC_SHIP_OBJECT *ship, SERVICE *service, VAPI *api);
+    int Draw(RECT *rc);
     dword SetSelected(dword selected);
 
-    SERVICE * m_service;      // +0x000
-    VAPI * m_api;             // +0x004
-    SQC_SHIP_OBJECT * m_ship; // +0x008
+    SERVICE *m_service;       // +0x000
+    VAPI *m_api;              // +0x004
+    SQC_SHIP_OBJECT *m_ship;  // +0x008
     SQC_QUAD m_quad1;         // +0x00C .. +0x103
     SQC_QUAD m_quad2;         // +0x104 .. +0x1FB
     SQC_QUAD m_quad3;         // +0x1FC .. +0x2F3
@@ -310,8 +316,8 @@ class SQC_SHIP_DATA
 
 class SQC_ENTRY
 {
-  public:
-    SQC_SHIP_OBJECT * m_ship; // +0x000
+public:
+    SQC_SHIP_OBJECT *m_ship;  // +0x000
     long m_shipId;            // +0x004
     dword m_state;            // +0x008
     dword m_00C[3];           // +0x00C .. +0x017
@@ -323,48 +329,49 @@ class SQC_ENTRY
 // The localized path / INI helper (0x700 bytes).
 class SQC_PATH
 {
-  public:
-    SQC_PATH(const char * a2, const char * a3, const char * a4);
-    dword ReadIni(const char * app, const char * key, char * out);
-    const char * ResolveIni(char * source);
-    const char * GetString(char * buffer, const char * key);
+public:
+    SQC_PATH(const char *a2, const char *a3, const char *a4);
+    dword ReadIni(const char *app, const char *key, char *out);
+    const char *ResolveIni(char *source);
+    const char *GetString(char *buffer, const char *key);
 
-    char m_path[0x500];     // +0x000 .. +0x4FF
-    char m_iniPath[0x100];  // +0x500 .. +0x5FF
-    char m_language[0x100]; // +0x600 .. +0x6FF
+    char m_path[0x500];      // +0x000 .. +0x4FF
+    char m_iniPath[0x100];   // +0x500 .. +0x5FF
+    char m_language[0x100];  // +0x600 .. +0x6FF
 };
+
 class SQC_IDF
 {
-  public:
+public:
     SQC_IDF();
     virtual ~SQC_IDF();
-    virtual BOOL Open(const char * filename);
+    virtual BOOL Open(const char *filename);
 
     void Close();
     BOOL LoadIndex();
     BOOL ReadHeader();
     BOOL LoadRecord(int index);
-    int FindRecord(const char * name, const char * value);
-    const char * FindField(int record, const char * fieldName);
+    int FindRecord(const char *name, const char *value);
+    const char *FindField(int record, const char *fieldName);
 
-    dword m_header0;             // +0x0004
-    int m_recordCount;           // +0x0008
-    dword m_header2;             // +0x000C
-    dword m_fieldCount;          // +0x0010
-    IDF_FIELD m_fields[32];      // +0x0014 .. +0x1093
-    dword m_cacheEnabled;        // +0x1094
-    int m_cacheCount;            // +0x1098
-    int m_cacheNext;             // +0x109C
-    dword m_cacheIds[32];        // +0x10A0 .. +0x111F
-    IDF_CACHE_ENTRY m_cache[32]; // +0x1120 .. +0x2219F
-    HANDLE m_hFile;              // +0x221A0
-    dword m_currentRecord;       // +0x221A4
-    dword unk_221A8;             // +0x221A8
-    char m_filename[MAX_PATH];   // +0x221AC .. +0x222AF
-    dword * m_offsets;           // +0x222B0
-    dword * m_keys;              // +0x222B4
-    dword m_lastRecord;          // +0x222B8
-    int m_lastFieldIndex;        // +0x222BC
+    dword m_header0;              // +0x0004
+    int m_recordCount;            // +0x0008
+    dword m_header2;              // +0x000C
+    dword m_fieldCount;           // +0x0010
+    IDF_FIELD m_fields[32];       // +0x0014 .. +0x1093
+    dword m_cacheEnabled;         // +0x1094
+    int m_cacheCount;             // +0x1098
+    int m_cacheNext;              // +0x109C
+    dword m_cacheIds[32];         // +0x10A0 .. +0x111F
+    IDF_CACHE_ENTRY m_cache[32];  // +0x1120 .. +0x2219F
+    HANDLE m_hFile;               // +0x221A0
+    dword m_currentRecord;        // +0x221A4
+    dword unk_221A8;              // +0x221A8
+    char m_filename[MAX_PATH];    // +0x221AC .. +0x222AF
+    dword *m_offsets;             // +0x222B0
+    dword *m_keys;                // +0x222B4
+    dword m_lastRecord;           // +0x222B8
+    int m_lastFieldIndex;         // +0x222BC
 };
 
 // ---------------------------------------------------------------------------
@@ -373,12 +380,12 @@ class SQC_IDF
 
 class SQUAD_CONTROL : public Entity
 {
-  public:
-    virtual dword Init(void * api);
+public:
+    virtual dword Init(void *api);
     virtual dword Realize(dword delta);
     virtual dword f4(dword delta, dword code);
     virtual dword f5(dword msg, dword wparam, dword lparam);
-    virtual dword ProcessMessage(MESSAGE * message);
+    virtual dword ProcessMessage(MESSAGE *message);
 
     // helpers
     int AddShip(long engineId);
@@ -397,36 +404,36 @@ class SQUAD_CONTROL : public Entity
     int FindPlayerIndex();
     int SetSquadActive(int active);
 
-    dword m_04;                        // +0x004
-    dword m_08;                        // +0x008
-    dword m_flags;                     // +0x00C
-    byte m_pad10[0x40];                // +0x010 .. +0x04F
-    SQC_SHIP_OBJECT * m_playerShip;    // +0x050
-    byte m_pad54[0x30];                // +0x054 .. +0x083
-    VAPI * m_api;                      // +0x084
-    SQC_DISPATCH * m_dispatch;         // +0x088
-    SERVICE * m_service2;              // +0x08C
-    SERVICE * m_service3;              // +0x090
-    int m_shipCount;                   // +0x094
-    SQC_ENTRY m_entries[256];          // +0x098 .. +0x65897
-    int m_65898;                       // +0x65898
-    int m_rebuildList;                 // +0x6589C
-    int m_658A0;                       // +0x658A0
-    SQC_SHIP_INFO m_shipInfo;          // +0x658A4 .. +0x65AC7
-    SQC_ACTION_ICON m_actionIcons[4];  // +0x65AC8 .. +0x65F47
-    SQC_ACTION_ICON m_commandIcons[5]; // +0x65F48 .. +0x664E7
-    SQC_COMMAND m_command;             // +0x664E8 .. +0x6662F
-    SQC_QUAD m_quadTime;               // +0x66630 .. +0x66727
-    SQC_QUAD m_quadInfo;               // +0x66728 .. +0x6681F
-    dword m_66820;                     // +0x66820
-    int m_selectedIndex;               // +0x66824
-    int m_66828;                       // +0x66828
-    int m_6682C;                       // +0x6682C
-    int m_66830;                       // +0x66830
-    int m_66834;                       // +0x66834
-    int m_66838;                       // +0x66838
-    dword m_6683C;                     // +0x6683C
-    dword m_66840;                     // +0x66840
+    dword m_04;                         // +0x004
+    dword m_08;                         // +0x008
+    dword m_flags;                      // +0x00C
+    byte m_pad10[0x40];                 // +0x010 .. +0x04F
+    SQC_SHIP_OBJECT *m_playerShip;      // +0x050
+    byte m_pad54[0x30];                 // +0x054 .. +0x083
+    VAPI *m_api;                        // +0x084
+    SQC_DISPATCH *m_dispatch;           // +0x088
+    SERVICE *m_service2;                // +0x08C
+    SERVICE *m_service3;                // +0x090
+    int m_shipCount;                    // +0x094
+    SQC_ENTRY m_entries[256];           // +0x098 .. +0x65897
+    int m_65898;                        // +0x65898
+    int m_rebuildList;                  // +0x6589C
+    int m_658A0;                        // +0x658A0
+    SQC_SHIP_INFO m_shipInfo;           // +0x658A4 .. +0x65AC7
+    SQC_ACTION_ICON m_actionIcons[4];   // +0x65AC8 .. +0x65F47
+    SQC_ACTION_ICON m_commandIcons[5];  // +0x65F48 .. +0x664E7
+    SQC_COMMAND m_command;              // +0x664E8 .. +0x6662F
+    SQC_QUAD m_quadTime;                // +0x66630 .. +0x66727
+    SQC_QUAD m_quadInfo;                // +0x66728 .. +0x6681F
+    dword m_66820;                      // +0x66820
+    int m_selectedIndex;                // +0x66824
+    int m_66828;                        // +0x66828
+    int m_6682C;                        // +0x6682C
+    int m_66830;                        // +0x66830
+    int m_66834;                        // +0x66834
+    int m_66838;                        // +0x66838
+    dword m_6683C;                      // +0x6683C
+    dword m_66840;                      // +0x66840
 };
 
 // ---------------------------------------------------------------------------
@@ -563,20 +570,20 @@ extern char aLb_4[];
 extern char g_sqzTextBuffer[0x104];
 extern char g_defaultString[12];
 extern char g_sqzMsgText[4][0x80];
-extern void * g_logObject;
+extern void *g_logObject;
 extern char g_sqzInfoText[5][0x80];
-extern void * g_keyTable;
+extern void *g_keyTable;
 extern char g_sqzPathExtraA[4];
 extern char g_sqzPathExtraB[0x10];
-extern char * g_monthNames[12];
-extern char * g_actionNames[4];
-extern char * g_commandNames[5];
-extern char * g_glassNames[3];
+extern char *g_monthNames[12];
+extern char *g_actionNames[4];
+extern char *g_commandNames[5];
+extern char *g_glassNames[3];
 
 // helpers
-const char * __fastcall SQC_FindChar(const char * text, const char * ch);
-const char * __fastcall SQC_SkipToChar(const char * text, char * out, const char * stop);
+const char *__fastcall SQC_FindChar(const char *text, const char *ch);
+const char *__fastcall SQC_SkipToChar(const char *text, char *out, const char *stop);
 
-__declspec(dllexport) Entity * CreateEntity(char * name);
+__declspec(dllexport) Entity *CreateEntity(char *name);
 
 #endif

@@ -4,19 +4,19 @@
 #include "STATUS.h"
 
 // 0x1000FEF0
-const char * __fastcall FindMarker(const char * text, const char * marker)
+const char *__fastcall FindMarker(const char *text, const char *marker)
 {
     if (!text || !marker)
         return 0;
-    const char * savedMarker = marker;
+    const char *savedMarker = marker;
     int len = (int)strlen(text);
     if (!len)
         return 0;
     int mlen = (int)strlen(marker);
-    const char * p = text;
+    const char *p = text;
     for (int pos = 0; pos < len; ++pos)
     {
-        const char * start = p;
+        const char *start = p;
         if (*p == *marker)
         {
             int j = 0;
@@ -50,7 +50,7 @@ STATUS_PATH::~STATUS_PATH()
 }
 
 // 0x1000FFB0
-STATUS_PATH::STATUS_PATH(const char * file, const char * dir, const char * lang)
+STATUS_PATH::STATUS_PATH(const char *file, const char *dir, const char *lang)
 {
     GetCurrentDirectoryA(0xFF, m_dir);
     size_t len = strlen(m_dir);
@@ -69,14 +69,14 @@ STATUS_PATH::STATUS_PATH(const char * file, const char * dir, const char * lang)
 }
 
 // 0x10010090
-const char * STATUS_PATH::ResolveIni(char * source)
+const char *STATUS_PATH::ResolveIni(char *source)
 {
     char destination[1024];
     char keyName[1024];
     char returned[1024];
     memset(destination, 0, sizeof(destination));
-    const char * p = source;
-    const char * mark = FindMarker(source, g_hash_23398);
+    const char *p = source;
+    const char *mark = FindMarker(source, g_hash_23398);
     if (!mark)
         return 0;
     do
@@ -86,7 +86,7 @@ const char * STATUS_PATH::ResolveIni(char * source)
         if (p && g_hash_2339c[0])
         {
             int len = (int)strlen(p) + 1;
-            char * dst = keyName;
+            char *dst = keyName;
             int remaining = len - 2;
             if (len != 1)
             {
@@ -119,7 +119,7 @@ const char * STATUS_PATH::ResolveIni(char * source)
 }
 
 // 0x10010210
-const char * STATUS_PATH::ResolveHashString(char * buffer, const char * text)
+const char *STATUS_PATH::ResolveHashString(char *buffer, const char *text)
 {
     if (!buffer)
         return 0;
@@ -130,26 +130,26 @@ const char * STATUS_PATH::ResolveHashString(char * buffer, const char * text)
 }
 
 // 0x10010240
-const char * STATUS_PATH::ResolveAt(const char * app, char * source)
+const char *STATUS_PATH::ResolveAt(const char *app, char *source)
 {
     char returned[1024];
     char expanded[1024];
     char destination[1024];
     char keyName[1024];
     memset(destination, 0, sizeof(destination));
-    const char * p = source;
-    const char * mark = FindMarker(source, g_at_233bc);
-    const char * saved = 0;
+    const char *p = source;
+    const char *mark = FindMarker(source, g_at_233bc);
+    const char *saved = 0;
     if (!mark)
         return 0;
     while (1)
     {
         strncat(destination, p, mark - p - 1);
-        const char * k = mark;
+        const char *k = mark;
         if (k && g_at_233c0[0])
         {
             unsigned int len = (unsigned int)strlen(k) + 1;
-            char * dst = keyName;
+            char *dst = keyName;
             int remaining = (int)len - 2;
             if (len != 1)
             {
@@ -169,7 +169,7 @@ const char * STATUS_PATH::ResolveAt(const char * app, char * source)
         {
             k = 0;
         }
-        const char * next = k;
+        const char *next = k;
         GetPrivateProfileStringA(app, keyName, g_defaultStrings + 4, returned, 0x400, m_ini);
         ResolveIni(returned);
         ResolveAt(app, returned);
@@ -205,7 +205,7 @@ const char * STATUS_PATH::ResolveAt(const char * app, char * source)
 }
 
 // 0x100104B0
-const char * STATUS_PATH::GetValue(const char * app, const char * key, char * out)
+const char *STATUS_PATH::GetValue(const char *app, const char *key, char *out)
 {
     GetPrivateProfileStringA(app, key, g_defaultStrings + 4, out, 0x400, m_dir);
     ResolveIni(out);
@@ -232,9 +232,9 @@ const char * STATUS_PATH::GetValue(const char * app, const char * key, char * ou
 }
 
 // 0x100105C0
-char * STATUS_PATH::GetString(const char * app, const char * key)
+char *STATUS_PATH::GetString(const char *app, const char *key)
 {
-    char * out = m_key;
+    char *out = m_key;
     GetPrivateProfileStringA(app, key, g_defaultStrings + 8, m_key, 0x400, m_dir);
     ResolveIni(out);
     ResolveAt(app, out);
@@ -260,9 +260,9 @@ char * STATUS_PATH::GetString(const char * app, const char * key)
 }
 
 // 0x100106E0
-const char * STATUS_PATH::GetText(const char * app, const char * key, char * source)
+const char *STATUS_PATH::GetText(const char *app, const char *key, char *source)
 {
-    char * tmp = m_key;
+    char *tmp = m_key;
     GetPrivateProfileStringA(app, key, g_defaultStrings + 8, tmp, 0x400, m_dir);
     ResolveIni(tmp);
     ResolveAt(app, tmp);
@@ -304,12 +304,12 @@ const char * STATUS_PATH::GetText(const char * app, const char * key, char * sou
 }
 
 // 0x10010840
-void STATUS_PATH::ExpandText(char * source)
+void STATUS_PATH::ExpandText(char *source)
 {
     if (!source)
         return;
     ResolveIni(source);
-    char * tmp = m_key;
+    char *tmp = m_key;
     strcpy(tmp, source);
     int n = 0;
     source[0] = 0;
@@ -329,9 +329,9 @@ void STATUS_PATH::ExpandText(char * source)
 }
 
 // 0x100108D0
-void STATUS_PATH::GetRectScaled(const char * app, const char * key, int * out, float sx, float sy)
+void STATUS_PATH::GetRectScaled(const char *app, const char *key, int *out, float sx, float sy)
 {
-    char * tmp = m_key;
+    char *tmp = m_key;
     GetPrivateProfileStringA(app, key, g_defaultStrings + 8, tmp, 0x400, m_dir);
     ResolveIni(tmp);
     ResolveAt(app, tmp);
@@ -362,9 +362,9 @@ void STATUS_PATH::GetRectScaled(const char * app, const char * key, int * out, f
 }
 
 // 0x10010A40
-void STATUS_PATH::GetRect(const char * app, const char * key, int * out)
+void STATUS_PATH::GetRect(const char *app, const char *key, int *out)
 {
-    char * tmp = m_key;
+    char *tmp = m_key;
     GetPrivateProfileStringA(app, key, g_defaultStrings + 8, tmp, 0x400, m_dir);
     ResolveIni(tmp);
     ResolveAt(app, tmp);
@@ -396,9 +396,9 @@ void STATUS_PATH::GetRect(const char * app, const char * key, int * out)
 }
 
 // 0x10010B90
-void STATUS_PATH::GetRectEx(const char * app, const char * key, int * out, float sx, float sy)
+void STATUS_PATH::GetRectEx(const char *app, const char *key, int *out, float sx, float sy)
 {
-    char * tmp = m_key;
+    char *tmp = m_key;
     GetPrivateProfileStringA(app, key, g_defaultStrings + 8, tmp, 0x400, m_dir);
     ResolveIni(tmp);
     ResolveAt(app, tmp);
@@ -430,9 +430,9 @@ void STATUS_PATH::GetRectEx(const char * app, const char * key, int * out, float
 }
 
 // 0x10010D30
-void STATUS_PATH::GetRectWithText(const char * app, const char * key, int * out, char * extra)
+void STATUS_PATH::GetRectWithText(const char *app, const char *key, int *out, char *extra)
 {
-    char * tmp = m_key;
+    char *tmp = m_key;
     GetPrivateProfileStringA(app, key, g_defaultStrings + 8, tmp, 0x400, m_dir);
     ResolveIni(tmp);
     ResolveAt(app, tmp);
@@ -464,9 +464,9 @@ void STATUS_PATH::GetRectWithText(const char * app, const char * key, int * out,
 }
 
 // 0x10010E90
-int STATUS_PATH::GetPair(const char * app, const char * key, int * out)
+int STATUS_PATH::GetPair(const char *app, const char *key, int *out)
 {
-    char * tmp = m_key;
+    char *tmp = m_key;
     GetPrivateProfileStringA(app, key, g_defaultStrings + 8, tmp, 0x400, m_dir);
     ResolveIni(tmp);
     ResolveAt(app, tmp);
@@ -492,9 +492,9 @@ int STATUS_PATH::GetPair(const char * app, const char * key, int * out)
 }
 
 // 0x10010FB0
-void STATUS_PATH::GetPairScaled(const char * app, const char * key, int * out, float scale)
+void STATUS_PATH::GetPairScaled(const char *app, const char *key, int *out, float scale)
 {
-    char * tmp = m_key;
+    char *tmp = m_key;
     GetPrivateProfileStringA(app, key, g_defaultStrings + 8, tmp, 0x400, m_dir);
     ResolveIni(tmp);
     ResolveAt(app, tmp);

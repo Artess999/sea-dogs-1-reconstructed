@@ -8,16 +8,16 @@
 #include "CANNON.h"
 #include "CANNON_data.h"
 
-LOG * g_log = 0;
-KEY_TABLE * g_keyTable = 0;
+LOG *g_log = 0;
+KEY_TABLE *g_keyTable = 0;
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
     return new CANNON;
 }
 
-dword CANNON::Init(void * api)
+dword CANNON::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -77,7 +77,7 @@ dword CANNON::Init(void * api)
         int count = m_api->v38();
         for (int i1 = 0; i1 < count; ++i1)
         {
-            CANNON_ENTITY_DESC * desc = (CANNON_ENTITY_DESC *)m_api->v39(i1);
+            CANNON_ENTITY_DESC *desc = (CANNON_ENTITY_DESC *)m_api->v39(i1);
             if (desc && (desc->flags & 0x0C))
                 Add_Object((long)desc->id);
         }
@@ -122,7 +122,7 @@ dword CANNON::Init(void * api)
     }
 }
 
-dword CANNON::ProcessMessage(MESSAGE * message)
+dword CANNON::ProcessMessage(MESSAGE *message)
 {
     if (!message)
         return 0;
@@ -144,81 +144,81 @@ dword CANNON::ProcessMessage(MESSAGE * message)
         long wtype;
         float dispers;
         float rtime;
-        char * text;
+        char *text;
         long objectId;
         switch (messageType)
         {
-        case 2028:
-        {
-            m_ship = m_50;
-            msgWord = *cursor.words++;
-            text = cursor.chars;
-            if (m_ship && strlen(text) && _strcmpi(text, m_ship->m_name))
-                UnloadCannons();
-            if (strlen(text))
+            case 2028:
             {
-                CANNON_IDF idf;
-                if (idf.Open(g_FileName))
+                m_ship = m_50;
+                msgWord = *cursor.words++;
+                text = cursor.chars;
+                if (m_ship && strlen(text) && _strcmpi(text, m_ship->m_name))
+                    UnloadCannons();
+                if (strlen(text))
                 {
-                    int rec = idf.FindRecord(g_String1, text);
-                    const char * v = idf.GetField(rec, g_aFirerangeModif);
-                    m_fireRangeMod = (float)strtod(v, 0);
-                    idf.Close();
-                    if (m_ship && m_ship->m_1C4 == 1)
-                        m_api->v46(2034, m_navigatorId, m_id, g_f_a, GetMaximumDistance());
+                    CANNON_IDF idf;
+                    if (idf.Open(g_FileName))
+                    {
+                        int rec = idf.FindRecord(g_String1, text);
+                        const char *v = idf.GetField(rec, g_aFirerangeModif);
+                        m_fireRangeMod = (float)strtod(v, 0);
+                        idf.Close();
+                        if (m_ship && m_ship->m_1C4 == 1)
+                            m_api->v46(2034, m_navigatorId, m_id, g_f_a, GetMaximumDistance());
+                    }
                 }
+                return 1;
             }
-            return 1;
-        }
-        case 3026:
-            m_354AC = 1;
-            return 1;
-        case 2003:
-            m_33E70 = 0;
-            AcceptStateChanges();
-            return 1;
-        case 14:
-        {
-            reservedWord = *cursor.words++;
-            msgWord = *cursor.words++;
-            v1.x = cursor.floats[0];
-            v1.y = cursor.floats[1];
-            v1.z = cursor.floats[2];
-            cursor.words += 3;
-            msgWord = *cursor.words++;
-            direction = (long)msgWord;
-            v2.x = cursor.floats[0];
-            v2.y = cursor.floats[1];
-            v2.z = cursor.floats[2];
-            cursor.words += 3;
-            wtype = (long)*cursor.words++;
-            dispers = *cursor.floats++;
-            rtime = *cursor.floats++;
-            AddCannon(v1, v2, direction, wtype, dispers, rtime);
-            return 1;
-        }
-        case 21:
-        {
-            if (command == 1)
+            case 3026:
+                m_354AC = 1;
+                return 1;
+            case 2003:
+                m_33E70 = 0;
+                AcceptStateChanges();
+                return 1;
+            case 14:
             {
+                reservedWord = *cursor.words++;
                 msgWord = *cursor.words++;
-                objectId = (long)*cursor.words++;
-                Add_Object(objectId);
+                v1.x = cursor.floats[0];
+                v1.y = cursor.floats[1];
+                v1.z = cursor.floats[2];
+                cursor.words += 3;
+                msgWord = *cursor.words++;
+                direction = (long)msgWord;
+                v2.x = cursor.floats[0];
+                v2.y = cursor.floats[1];
+                v2.z = cursor.floats[2];
+                cursor.words += 3;
+                wtype = (long)*cursor.words++;
+                dispers = *cursor.floats++;
+                rtime = *cursor.floats++;
+                AddCannon(v1, v2, direction, wtype, dispers, rtime);
+                return 1;
             }
-            else if (command == 2)
+            case 21:
             {
-                msgWord = *cursor.words++;
-                objectId = (long)*cursor.words++;
-                Del_Object(objectId);
+                if (command == 1)
+                {
+                    msgWord = *cursor.words++;
+                    objectId = (long)*cursor.words++;
+                    Add_Object(objectId);
+                }
+                else if (command == 2)
+                {
+                    msgWord = *cursor.words++;
+                    objectId = (long)*cursor.words++;
+                    Del_Object(objectId);
+                    msgWord = *cursor.words++;
+                    return 1;
+                }
                 msgWord = *cursor.words++;
                 return 1;
             }
-            msgWord = *cursor.words++;
-            return 1;
-        }
-        case 515:
-        default:
-            break;
+            case 515:
+            default:
+                break;
         }
         msgWord = *cursor.words++;
         return 1;
@@ -317,7 +317,7 @@ dword CANNON::Realize(dword delta)
         if (m_354A0 && m_ship)
         {
             int camOk = 1;
-            CANNON_ENTITY * camera = (CANNON_ENTITY *)m_api->v40(m_cameraId);
+            CANNON_ENTITY *camera = (CANNON_ENTITY *)m_api->v40(m_cameraId);
             if (!camera)
                 return 0;
             double d = (double)camera->m_108 - m_104[1];
@@ -344,20 +344,20 @@ dword CANNON::Realize(dword delta)
                 float range = m_borts[bort].m_2C * m_fireRangeMod;
                 float cs = (float)cos(-ang);
                 float sn = (float)sin(-ang);
-                CANNON_GUN * gun = &m_guns[GetFirstCannonIdxFromBort(bort)];
+                CANNON_GUN *gun = &m_guns[GetFirstCannonIdxFromBort(bort)];
                 float y = gun->v1.z * m_matrix[9] + gun->v1.y * m_matrix[5] + gun->v1.x * m_matrix[1] + m_matrix[13];
-                float t = (float)((sqrt(y * cs * cs * 19.6 / (range * range) + sn * cs * (sn * cs)) + sn * cs) /
-                                  (9.8000002f / (range * range))) +
-                          0.1f;
+                float t = (float)((sqrt(y * cs * cs * 19.6 / (range * range) + sn * cs * (sn * cs)) + sn * cs)
+                                  / (9.8000002f / (range * range)))
+                          + 0.1f;
                 float a = 1.570796326794897 - camera->m_108;
                 m_354A4 = (float)(cos(a) * t + m_matrix[12]);
                 m_354A8 = (float)(sin(a) * t + m_matrix[14]);
                 for (int r2 = 0; r2 < m_targetCount; ++r2)
                 {
-                    CANNON_TARGET_RECORD * rec = &m_targets[r2];
+                    CANNON_TARGET_RECORD *rec = &m_targets[r2];
                     if (rec->id == (dword)m_ship->m_1BC || rec->id == (dword)m_fortId)
                         continue;
-                    CANNON_ENTITY * e = (CANNON_ENTITY *)m_api->v40(rec->id);
+                    CANNON_ENTITY *e = (CANNON_ENTITY *)m_api->v40(rec->id);
                     if (!e)
                         continue;
                     float dx = e->m_140 - m_354A4;
@@ -373,12 +373,12 @@ dword CANNON::Realize(dword delta)
                 float ca = 1.570796326794897 - camera->m_108;
                 float cc = (float)cos(ca);
                 float ss = (float)sin(ca);
-                CANNON_ENTITY * shooter = (CANNON_ENTITY *)m_api->v40((dword)m_ship->m_1BC);
+                CANNON_ENTITY *shooter = (CANNON_ENTITY *)m_api->v40((dword)m_ship->m_1BC);
                 if (shooter && t > 0.0f && m_fortId >= 0)
                 {
                     for (int r3 = 0; r3 < m_fortShotCount; ++r3)
                     {
-                        CANNON_FORT_SHOT * shot = &m_fortShots[r3];
+                        CANNON_FORT_SHOT *shot = &m_fortShots[r3];
                         if (shot->health <= 0.0f)
                             continue;
                         float ray = t;
@@ -418,7 +418,7 @@ dword CANNON::Realize(dword delta)
         int finished = 0;
         for (int r4 = 0; r4 < 5; ++r4)
         {
-            CANNON_BORT * b = &m_borts[r4];
+            CANNON_BORT *b = &m_borts[r4];
             int old = b->m_18;
             m_ship->m_borts[r4].progress = 1.0f - (float)old / ((float)b->m_28 - m_35530);
             if (ammo > 0)
@@ -450,7 +450,7 @@ dword CANNON::Realize(dword delta)
         int inactive = 0;
         for (int r5 = 0; r5 < m_cannonCount; ++r5)
         {
-            CANNON_GUN * gun = &m_guns[r5];
+            CANNON_GUN *gun = &m_guns[r5];
             if (ammo <= 0 && !gun->m_active)
                 ++inactiveNoAmmo;
             if (!gun->m_active)
@@ -472,7 +472,7 @@ dword CANNON::Realize(dword delta)
         {
             for (int r6 = 0; r6 < 4; ++r6)
             {
-                char * name = g_cannonballs[r6];
+                char *name = g_cannonballs[r6];
                 if (m_ship->GetItemCount(name) >= m_cannonCount)
                 {
                     if (m_ship->m_1C4 == 1)

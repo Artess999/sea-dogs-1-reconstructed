@@ -36,18 +36,18 @@ ENGINE_RENDER_CACHE::ENGINE_RENDER_CACHE()
 ENGINE_RENDER_CACHE::~ENGINE_RENDER_CACHE()
 {
     int count = m_colorCount;
-    ENGINE_CONTEXT * g04 = ViewAs<ENGINE_CONTEXT>(lpContext);
+    ENGINE_CONTEXT *g04 = ViewAs<ENGINE_CONTEXT>(lpContext);
     for (int i = 0; i < count; ++i)
         g04->ReleaseSprite(m_entries[i].GetHandle());
 }
 
 // 0x40E260
-int ENGINE_RENDER_CACHE::Load(const void * data)
+int ENGINE_RENDER_CACHE::Load(const void *data)
 {
     if (!data)
         return 0;
 
-    const byte * src = (const byte *)data;
+    const byte *src = (const byte *)data;
     memcpy(m_header, src, 0x14);
     m_lineHeight = m_header[4];
 
@@ -56,7 +56,7 @@ int ENGINE_RENDER_CACHE::Load(const void * data)
     for (i = 0; i < glyphCount; ++i)
     {
         unsigned char code = src[0x14 + i];
-        const byte * rectSrc = src + 0x14 + glyphCount + 16 * i;
+        const byte *rectSrc = src + 0x14 + glyphCount + 16 * i;
         memcpy(&m_glyphRects[code], rectSrc, 16);
     }
 
@@ -64,7 +64,7 @@ int ENGINE_RENDER_CACHE::Load(const void * data)
     m_maxComponent = 0;
 
     int pixelCount = m_header[2] * m_header[3];
-    const byte * pixels = (const byte *)m_pixelData;
+    const byte *pixels = (const byte *)m_pixelData;
     for (i = 0; i < pixelCount; ++i)
     {
         byte c0 = pixels[3 * i];
@@ -103,16 +103,16 @@ int ENGINE_RENDER_CACHE::AddColor(unsigned char r, unsigned char g, unsigned cha
     size[2] = m_header[2];
     size[3] = m_header[3];
 
-    ENGINE_CONTEXT * g04 = ViewAs<ENGINE_CONTEXT>(lpContext);
-    ENGINE_CONTEXT * g03 = ViewAs<ENGINE_CONTEXT>(lpContext);
-    char * error = g04->CreateSprite(&m_currentHandle, (const RECT *)size);
+    ENGINE_CONTEXT *g04 = ViewAs<ENGINE_CONTEXT>(lpContext);
+    ENGINE_CONTEXT *g03 = ViewAs<ENGINE_CONTEXT>(lpContext);
+    char *error = g04->CreateSprite(&m_currentHandle, (const RECT *)size);
     if (error)
         return -1;
     if (m_currentHandle < 0)
         return -1;
 
-    DDSURFACEDESC2 * caps = g03->GetTextureDesc(-1);
-    void * bits = g04->LockSprite(m_currentHandle);
+    DDSURFACEDESC2 *caps = g03->GetTextureDesc(-1);
+    void *bits = g04->LockSprite(m_currentHandle);
     if (!bits)
         return -1;
 
@@ -141,8 +141,8 @@ int ENGINE_RENDER_CACHE::AddColor(unsigned char r, unsigned char g, unsigned cha
     int width = m_header[2];
     int height = m_header[3];
     int rowStride = pitch * 2;
-    const byte * srcPixel = (const byte *)m_pixelData;
-    byte * destRow = (byte *)bits;
+    const byte *srcPixel = (const byte *)m_pixelData;
+    byte *destRow = (byte *)bits;
 
     if (caps->m_bitCount == 16)
     {
@@ -152,8 +152,8 @@ int ENGINE_RENDER_CACHE::AddColor(unsigned char r, unsigned char g, unsigned cha
             {
                 for (int y = 0; y < height; ++y)
                 {
-                    word * dest = (word *)destRow;
-                    const byte * p = srcPixel;
+                    word *dest = (word *)destRow;
+                    const byte *p = srcPixel;
                     if (width > 0)
                     {
                         for (int x = 0; x < width; ++x)
@@ -184,8 +184,8 @@ int ENGINE_RENDER_CACHE::AddColor(unsigned char r, unsigned char g, unsigned cha
             {
                 for (int y = 0; y < height; ++y)
                 {
-                    word * dest = (word *)destRow;
-                    const byte * p = srcPixel;
+                    word *dest = (word *)destRow;
+                    const byte *p = srcPixel;
                     if (width > 0)
                     {
                         for (int x = 0; x < width; ++x)
@@ -215,7 +215,7 @@ int ENGINE_RENDER_CACHE::AddColor(unsigned char r, unsigned char g, unsigned cha
     g04->UnlockSprite(m_currentHandle, (int)bits);
 
     int index = m_colorCount;
-    ENGINE_FONT_COLOR_ENTRY * entry = &m_entries[index];
+    ENGINE_FONT_COLOR_ENTRY *entry = &m_entries[index];
     entry->m_bytes[0] = r;
     entry->m_bytes[1] = g;
     entry->m_bytes[2] = b;
@@ -235,7 +235,7 @@ int ENGINE_RENDER_CACHE::ResetColors()
     int count = m_colorCount;
     m_targetLayer = -2;
 
-    ENGINE_CONTEXT * g04 = ViewAs<ENGINE_CONTEXT>(lpContext);
+    ENGINE_CONTEXT *g04 = ViewAs<ENGINE_CONTEXT>(lpContext);
     int i;
     for (i = 0; i < count; ++i)
     {
@@ -262,10 +262,10 @@ int ENGINE_RENDER_CACHE::ResetColors()
 // ---------------------------------------------------------------------------
 // 0x40E860: draw formatted text with the bitmap font.
 // ---------------------------------------------------------------------------
-static void ENGINE_DrawFontGlyph(ENGINE_RENDER_CACHE * font, int * x, int y, unsigned char ch)
+static void ENGINE_DrawFontGlyph(ENGINE_RENDER_CACHE *font, int *x, int y, unsigned char ch)
 {
     int index = (int)(signed char)ch;
-    RECT * glyphRect = &font->m_glyphRects[index];
+    RECT *glyphRect = &font->m_glyphRects[index];
     RECT rc = *glyphRect;
     int width = rc.right - rc.left;
     OffsetRect(&rc, *x - rc.left, y - rc.top);
@@ -273,13 +273,13 @@ static void ENGINE_DrawFontGlyph(ENGINE_RENDER_CACHE * font, int * x, int y, uns
     *x += width;
 }
 
-static void ENGINE_DrawFontString(ENGINE_RENDER_CACHE * font, int * x, int y, const char * text)
+static void ENGINE_DrawFontString(ENGINE_RENDER_CACHE *font, int *x, int y, const char *text)
 {
     while (*text)
         ENGINE_DrawFontGlyph(font, x, y, (unsigned char)*text++);
 }
 
-void ENGINE_DrawFormattedText(ENGINE_RENDER_CACHE * font, int x, int y, const char * format, ...)
+void ENGINE_DrawFormattedText(ENGINE_RENDER_CACHE *font, int x, int y, const char *format, ...)
 {
     if (!font || !format)
         return;
@@ -311,57 +311,57 @@ void ENGINE_DrawFormattedText(ENGINE_RENDER_CACHE * font, int x, int y, const ch
 
             switch (format[pos])
             {
-            case 'b':
-            {
-                int value = va_arg(args, int);
-                _itoa(value, g_textFormatBuffer, 2);
-                ++pos;
-                renderBuffer = true;
-                break;
-            }
-            case 'c':
-            {
-                int value = va_arg(args, int);
-                if (value >= 0 && value < font->m_colorCount)
-                    font->m_currentHandle = font->m_entries[value].GetHandle();
-                ++pos;
-                break;
-            }
-            case 'd':
-            {
-                int value = va_arg(args, int);
-                _itoa(value, g_textFormatBuffer, 10);
-                ++pos;
-                renderBuffer = true;
-                break;
-            }
-            case 'f':
-            {
-                double value = va_arg(args, double);
-                _gcvt(value, 6, g_textFormatBuffer);
-                ++pos;
-                renderBuffer = true;
-                break;
-            }
-            case 'h':
-            {
-                int value = va_arg(args, int);
-                _itoa(value, g_textFormatBuffer, 16);
-                ++pos;
-                renderBuffer = true;
-                break;
-            }
-            case 's':
-            {
-                const char * s = va_arg(args, const char *);
-                if (s)
-                    strcpy(g_textFormatBuffer, s);
-                ++pos;
-                renderBuffer = true;
-                break;
-            }
-            default:
-                break;
+                case 'b':
+                {
+                    int value = va_arg(args, int);
+                    _itoa(value, g_textFormatBuffer, 2);
+                    ++pos;
+                    renderBuffer = true;
+                    break;
+                }
+                case 'c':
+                {
+                    int value = va_arg(args, int);
+                    if (value >= 0 && value < font->m_colorCount)
+                        font->m_currentHandle = font->m_entries[value].GetHandle();
+                    ++pos;
+                    break;
+                }
+                case 'd':
+                {
+                    int value = va_arg(args, int);
+                    _itoa(value, g_textFormatBuffer, 10);
+                    ++pos;
+                    renderBuffer = true;
+                    break;
+                }
+                case 'f':
+                {
+                    double value = va_arg(args, double);
+                    _gcvt(value, 6, g_textFormatBuffer);
+                    ++pos;
+                    renderBuffer = true;
+                    break;
+                }
+                case 'h':
+                {
+                    int value = va_arg(args, int);
+                    _itoa(value, g_textFormatBuffer, 16);
+                    ++pos;
+                    renderBuffer = true;
+                    break;
+                }
+                case 's':
+                {
+                    const char *s = va_arg(args, const char *);
+                    if (s)
+                        strcpy(g_textFormatBuffer, s);
+                    ++pos;
+                    renderBuffer = true;
+                    break;
+                }
+                default:
+                    break;
             }
 
             if (renderBuffer)

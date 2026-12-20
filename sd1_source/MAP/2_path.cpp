@@ -8,7 +8,7 @@ MAP_PATH::~MAP_PATH()
 {
 }
 
-MAP_PATH::MAP_PATH(const char * file, const char * dir, const char * lang)
+MAP_PATH::MAP_PATH(const char *file, const char *dir, const char *lang)
 {
     GetCurrentDirectoryA(0xFF, m_path);
     strcat(m_path, sz_1001f920);
@@ -26,14 +26,14 @@ MAP_PATH::MAP_PATH(const char * file, const char * dir, const char * lang)
         sprintf(m_interface, aResourceTextsS_1, lang);
 }
 
-void MAP_PATH::ResolveTemplate(char * source)
+void MAP_PATH::ResolveTemplate(char *source)
 {
     char destination[1024];
     char keyName[1024];
     char returned[1024];
     memset(destination, 0, sizeof(destination));
-    const char * segment = source;
-    const char * p = MapFindToken(source, sz_1001f948);
+    const char *segment = source;
+    const char *p = MapFindToken(source, sz_1001f948);
     if (p)
     {
         do
@@ -41,7 +41,7 @@ void MAP_PATH::ResolveTemplate(char * source)
             strncat(destination, segment, (size_t)(p - segment - 1));
             segment = p;
             int len = (int)strlen(segment) + 1;
-            char * dst = keyName;
+            char *dst = keyName;
             int remaining = len - 2;
             if (len != 1)
             {
@@ -68,27 +68,27 @@ void MAP_PATH::ResolveTemplate(char * source)
     }
 }
 
-void MAP_PATH::ResolveApp(const char * app, char * source)
+void MAP_PATH::ResolveApp(const char *app, char *source)
 {
     char destination[1024];
     char keyName[1024];
     char returned[1024];
     char expanded[1024];
     memset(destination, 0, sizeof(destination));
-    const char * segment = source;
-    const char * p = MapFindToken(source, sz_1001f96c);
-    const char * next = 0;
+    const char *segment = source;
+    const char *p = MapFindToken(source, sz_1001f96c);
+    const char *next = 0;
     if (!p)
         return;
 
     while (1)
     {
         strncat(destination, segment, (size_t)(p - segment - 1));
-        const char * keyPos = p;
+        const char *keyPos = p;
         if (p)
         {
             int len = (int)strlen(p) + 1;
-            char * dst = keyName;
+            char *dst = keyName;
             int remaining = len - 2;
             if (len != 1)
             {
@@ -147,7 +147,7 @@ void MAP_PATH::ResolveApp(const char * app, char * source)
     strcpy(source, destination);
 }
 
-static void ExpandLanguage(MAP_PATH * path, char * dest, const char * src)
+static void ExpandLanguage(MAP_PATH *path, char *dest, const char *src)
 {
     dest[0] = 0;
     unsigned int out = 0;
@@ -174,7 +174,7 @@ static void ExpandLanguage(MAP_PATH * path, char * dest, const char * src)
     }
 }
 
-void MAP_PATH::GetLocalized(char * buffer, char * key)
+void MAP_PATH::GetLocalized(char *buffer, char *key)
 {
     if (buffer && key)
     {
@@ -183,7 +183,7 @@ void MAP_PATH::GetLocalized(char * buffer, char * key)
     }
 }
 
-void MAP_PATH::GetKey(const char * app, const char * key, char * out)
+void MAP_PATH::GetKey(const char *app, const char *key, char *out)
 {
     GetPrivateProfileStringA(app, key, g_empty1, out, 0x400, m_path);
     ResolveTemplate(out);
@@ -191,9 +191,9 @@ void MAP_PATH::GetKey(const char * app, const char * key, char * out)
     ExpandLanguage(this, out, out);
 }
 
-char * MAP_PATH::GetKey(const char * app, const char * key)
+char *MAP_PATH::GetKey(const char *app, const char *key)
 {
-    char * out = m_value;
+    char *out = m_value;
     GetPrivateProfileStringA(app, key, g_empty2, out, 0x400, m_path);
     ResolveTemplate(out);
     ResolveApp(app, out);
@@ -201,7 +201,7 @@ char * MAP_PATH::GetKey(const char * app, const char * key)
     return out;
 }
 
-void MAP_PATH::GetText(char * text)
+void MAP_PATH::GetText(char *text)
 {
     if (text)
     {
@@ -228,15 +228,15 @@ void MAP_PATH::GetText(char * text)
     }
 }
 
-void MAP_PATH::WriteKey(const char * app, const char * key, const char * value)
+void MAP_PATH::WriteKey(const char *app, const char *key, const char *value)
 {
     WritePrivateProfileStringA(app, key, value, m_path);
     WritePrivateProfileStringA(0, 0, 0, m_path);
 }
 
-void MAP_PATH::GetRectKey(const char * app, const char * key, int * out, float scaleX, float scaleY)
+void MAP_PATH::GetRectKey(const char *app, const char *key, int *out, float scaleX, float scaleY)
 {
-    char * value = GetKey(app, key);
+    char *value = GetKey(app, key);
     sscanf(value, aDDDD, &out[0], &out[1], &out[2], &out[3]);
     out[0] = (int)((float)out[0] * scaleX);
     out[1] = (int)((float)out[1] * scaleY);
@@ -244,9 +244,9 @@ void MAP_PATH::GetRectKey(const char * app, const char * key, int * out, float s
     out[3] = (int)((float)out[3] * scaleY);
 }
 
-void MAP_PATH::GetPointKey(const char * app, const char * key, int * out, float scaleX, float scaleY)
+void MAP_PATH::GetPointKey(const char *app, const char *key, int *out, float scaleX, float scaleY)
 {
-    char * value = GetKey(app, key);
+    char *value = GetKey(app, key);
     sscanf(value, aDD_5, &out[0], &out[1]);
     out[0] = (int)((float)out[0] * scaleX);
     out[1] = (int)((float)out[1] * scaleX);

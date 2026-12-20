@@ -4,11 +4,11 @@
 // The screen-scaled row height computed in Init (reference 0x10007958).
 static float g_height = 0.0f;
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
 
-    WS_SPIN * item = new WS_SPIN;
+    WS_SPIN *item = new WS_SPIN;
 
     if (!item)
         return 0;
@@ -19,7 +19,7 @@ __declspec(dllexport) Entity * CreateEntity(char * name)
     return item;
 }
 
-dword WS_SPIN::Init(void * api)
+dword WS_SPIN::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -122,109 +122,109 @@ void WS_SPIN::Layout()
         (VAPI_EVENT_OF(m_api))(m_api, 0x387, (dword)m_edit, (dword)-1, "s", 0x10, &r);
 }
 
-dword WS_SPIN::ProcessMessage(MESSAGE * message)
+dword WS_SPIN::ProcessMessage(MESSAGE *message)
 {
     if (!message)
         return (dword)-1;
 
     MESSAGE_HEAD msg = message->head;
-    WS_SPIN_MESSAGE_CURSOR cursor = { &message->reserved };
+    WS_SPIN_MESSAGE_CURSOR cursor = {&message->reserved};
     dword id = (dword)(msg.id - 16);
 
     switch ((long)msg.type)
     {
-    case 0x0D:
-    {
-        m_value = (long)*cursor.words++;
-
-        if (id > 4)
-            m_min = (long)*cursor.words++;
-
-        if (id > 8)
-            m_max = (long)*cursor.words;
-
-        if (m_value < m_min)
-            m_value = m_min;
-
-        if (m_value > m_max)
-            m_value = m_max;
-
-        (VAPI_EVENT_OF(m_api))(m_api, 0x38D, m_FC, m_id, "ll", m_value, (dword)m_owner);
-        break;
-    }
-
-    case 0x38B:
-    {
-        long len;
-
-        if ((len = (long)cursor.string->length, (long)m_edit > 0 && m_owner))
-            (VAPI_EVENT_OF(m_owner))(m_owner, 0x38B, (dword)m_edit, (dword)-1, "s", len, cursor.string->text);
-
-        Layout();
-        return 0;
-    }
-
-    case 0x385:
-        m_flags = *cursor.words;
-        m_flags = (m_flags & ~4) | 0x8000;
-
-        (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_btnLeft, m_id, "l", m_flags);
-        (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_btnRight, m_id, "l", m_flags);
-
-        if ((m_flags & 0x1000) && m_owner && (long)m_edit <= 0)
+        case 0x0D:
         {
-            m_edit = (long)((VAPI *)m_owner)->v35("ws_editstring", 0x80, 0);
-        }
+            m_value = (long)*cursor.words++;
 
-        if ((long)m_edit > 0)
-            (VAPI_EVENT_OF(m_api))(m_api, 0x385, (dword)m_edit, m_id, "l", m_flags);
+            if (id > 4)
+                m_min = (long)*cursor.words++;
 
-        Layout();
-        return 0;
+            if (id > 8)
+                m_max = (long)*cursor.words;
 
-    case 0x387:
-        m_CC = 0;
-        m_rect = cursor.rect->rect;
-        m_screenRect = cursor.rect->rect;
-
-        m_screenRect.left = m_screenRect.left * (float)m_screenW;
-        m_screenRect.right = m_screenRect.right * (float)m_screenW;
-        m_screenRect.top = m_screenRect.top * (float)m_screenH;
-        m_screenRect.bottom = m_screenRect.bottom * (float)m_screenH;
-
-        Layout();
-        m_ready = 1;
-        return 0;
-
-    case 0x38A:
-        m_FC = cursor.words[0];
-        m_owner = (void *)cursor.words[1];
-        return 0;
-
-    case 0x38D:
-    {
-        long delta = (long)*cursor.words;
-
-        if (msg.command == m_btnLeft)
-        {
-            m_value -= delta;
             if (m_value < m_min)
-                m_value = (m_flags & 0x4000) ? m_max : m_min;
-        }
+                m_value = m_min;
 
-        if (msg.command == m_btnRight)
-        {
-            m_value += delta;
             if (m_value > m_max)
-                m_value = (m_flags & 0x4000) ? m_min : m_max;
+                m_value = m_max;
+
+            (VAPI_EVENT_OF(m_api))(m_api, 0x38D, m_FC, m_id, "ll", m_value, (dword)m_owner);
+            break;
         }
 
-        (VAPI_EVENT_OF(m_api))(m_api, 0x38D, m_FC, m_id, "ll", m_value, (dword)m_owner);
-        break;
-    }
+        case 0x38B:
+        {
+            long len;
 
-    case 0x38E:
-        return (dword)m_value;
+            if ((len = (long)cursor.string->length, (long)m_edit > 0 && m_owner))
+                (VAPI_EVENT_OF(m_owner))(m_owner, 0x38B, (dword)m_edit, (dword)-1, "s", len, cursor.string->text);
+
+            Layout();
+            return 0;
+        }
+
+        case 0x385:
+            m_flags = *cursor.words;
+            m_flags = (m_flags & ~4) | 0x8000;
+
+            (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_btnLeft, m_id, "l", m_flags);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_btnRight, m_id, "l", m_flags);
+
+            if ((m_flags & 0x1000) && m_owner && (long)m_edit <= 0)
+            {
+                m_edit = (long)((VAPI *)m_owner)->v35("ws_editstring", 0x80, 0);
+            }
+
+            if ((long)m_edit > 0)
+                (VAPI_EVENT_OF(m_api))(m_api, 0x385, (dword)m_edit, m_id, "l", m_flags);
+
+            Layout();
+            return 0;
+
+        case 0x387:
+            m_CC = 0;
+            m_rect = cursor.rect->rect;
+            m_screenRect = cursor.rect->rect;
+
+            m_screenRect.left = m_screenRect.left * (float)m_screenW;
+            m_screenRect.right = m_screenRect.right * (float)m_screenW;
+            m_screenRect.top = m_screenRect.top * (float)m_screenH;
+            m_screenRect.bottom = m_screenRect.bottom * (float)m_screenH;
+
+            Layout();
+            m_ready = 1;
+            return 0;
+
+        case 0x38A:
+            m_FC = cursor.words[0];
+            m_owner = (void *)cursor.words[1];
+            return 0;
+
+        case 0x38D:
+        {
+            long delta = (long)*cursor.words;
+
+            if (msg.command == m_btnLeft)
+            {
+                m_value -= delta;
+                if (m_value < m_min)
+                    m_value = (m_flags & 0x4000) ? m_max : m_min;
+            }
+
+            if (msg.command == m_btnRight)
+            {
+                m_value += delta;
+                if (m_value > m_max)
+                    m_value = (m_flags & 0x4000) ? m_min : m_max;
+            }
+
+            (VAPI_EVENT_OF(m_api))(m_api, 0x38D, m_FC, m_id, "ll", m_value, (dword)m_owner);
+            break;
+        }
+
+        case 0x38E:
+            return (dword)m_value;
     }
 
     return 0;

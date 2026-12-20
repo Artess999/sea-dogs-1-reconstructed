@@ -46,7 +46,7 @@ void DRUNKARD_FILE::Close()
     m_cacheNext = 0;
 }
 
-BOOL DRUNKARD_FILE::Open(const char * filename)
+BOOL DRUNKARD_FILE::Open(const char *filename)
 {
     m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (m_hFile == INVALID_HANDLE_VALUE)
@@ -141,7 +141,7 @@ BOOL DRUNKARD_FILE::LoadRecord(int index)
     return 1;
 }
 
-const char * DRUNKARD_FILE::FindField(int record, const char * fieldName)
+const char *DRUNKARD_FILE::FindField(int record, const char *fieldName)
 {
     if (record >= m_recordCount)
         return 0;

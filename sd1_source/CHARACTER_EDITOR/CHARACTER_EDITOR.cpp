@@ -3,13 +3,13 @@
 #include <string.h>
 #include "CHARACTER_EDITOR.h"
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
     return new CHARACTER_EDITOR;
 }
 
-dword CHARACTER_EDITOR::Init(void * api)
+dword CHARACTER_EDITOR::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -43,7 +43,7 @@ dword CHARACTER_EDITOR::Init(void * api)
     memset(m_values, 0, sizeof(m_values));
     strcpy(m_name, g_strNone);
 
-    WIDGET_OBJECT * widget = (WIDGET_OBJECT *)m_api->v13(0);
+    WIDGET_OBJECT *widget = (WIDGET_OBJECT *)m_api->v13(0);
     if (!widget)
         return 0;
 
@@ -86,7 +86,7 @@ dword CHARACTER_EDITOR::Realize(dword delta)
 
     if (m_model > 0)
     {
-        CHARACTER_MODEL * model = (CHARACTER_MODEL *)m_api->v40(m_model);
+        CHARACTER_MODEL *model = (CHARACTER_MODEL *)m_api->v40(m_model);
         if (model)
         {
             double step = (double)delta * 0.001;
@@ -107,110 +107,110 @@ dword CHARACTER_EDITOR::f5(dword msg, dword wparam, dword lparam)
     return 0;
 }
 
-dword CHARACTER_EDITOR::ProcessMessage(MESSAGE * message)
+dword CHARACTER_EDITOR::ProcessMessage(MESSAGE *message)
 {
     if (!message)
         return 0;
 
     MESSAGE_HEAD head = message->head;
-    CHARACTER_MESSAGE_CURSOR cursor = { &message->reserved };
+    CHARACTER_MESSAGE_CURSOR cursor = {&message->reserved};
 
     switch (head.type)
     {
-    case 0x38D:
-    {
-        dword reserved = *cursor.words;
-        cursor.words += 2;
-
-        if (head.command == (dword)m_charList)
+        case 0x38D:
         {
-            cursor.words += 1;
-            strcpy(m_name, cursor.text);
-            BuildMenu();
-            LoadCharacter(m_name);
+            dword reserved = *cursor.words;
+            cursor.words += 2;
+
+            if (head.command == (dword)m_charList)
+            {
+                cursor.words += 1;
+                strcpy(m_name, cursor.text);
+                BuildMenu();
+                LoadCharacter(m_name);
+                return 0;
+            }
+
+            if (head.command == (dword)m_hmenu)
+            {
+                switch (reserved)
+                {
+                    case 2:
+                        SaveCharacter();
+                        BuildCharacterList();
+                        BuildMenu();
+                        break;
+                    case 3:
+                        (VAPI_EVENT_OF(m_extra))(m_extra, 913, 3, m_04, 0);
+                        break;
+                }
+            }
+
+            if (head.command == (dword)m_buttonHandles[3])
+            {
+                ShowRelations();
+                m_page = 3;
+            }
+            if (head.command == (dword)m_buttonHandles[2])
+            {
+                ShowNations();
+                m_page = 2;
+            }
+            if (head.command == (dword)m_buttonHandles[6])
+            {
+                BuildDialogList(g_titleDialogs, g_filterDialogExt);
+                m_page = 6;
+            }
+            if (head.command == (dword)m_buttonHandles[5])
+            {
+                BuildResourceList(g_groupCharacters, g_filterCff);
+                m_page = 5;
+            }
+            if (head.command == (dword)m_buttonHandles[7])
+            {
+                BuildResourceList(g_titleShips, g_filterShp);
+                m_page = 7;
+            }
+            if (head.command == (dword)m_buttonHandles[8])
+            {
+                BuildResourceList(g_titleSpeech, g_filterAll);
+                m_page = 8;
+            }
+            if (head.command == (dword)m_buttonHandles[9])
+            {
+                if (m_addressHandle > 0)
+                    (VAPI_CMD_OF(m_api))(m_api, 12, 0, m_addressHandle, 0);
+                m_addressHandle = m_api->v35(g_strAddressMaker, 0x200, 0);
+                (VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_addressHandle, m_04, g_fmtL_addressEvent, m_04);
+            }
+            if (head.command == (dword)m_buttonHandles[10])
+            {
+                ShowTypes();
+                m_page = 10;
+            }
+            if (head.command == (dword)m_buttonHandles[11])
+            {
+                ShowRanks();
+                m_page = 11;
+            }
+            if (head.command == (dword)m_rightList)
+            {
+                cursor.words += 1;
+                strcpy(m_values[m_page], cursor.text);
+                if (m_page == 5)
+                {
+                    wsprintfA(g_textBuffer, g_fmtCharacters, m_values[m_page]);
+                    strcpy(m_values[5], g_textBuffer);
+                }
+                BuildFields(0);
+            }
             return 0;
         }
 
-        if (head.command == (dword)m_hmenu)
-        {
-            switch (reserved)
-            {
-            case 2:
-                SaveCharacter();
-                BuildCharacterList();
-                BuildMenu();
-                break;
-            case 3:
-                (VAPI_EVENT_OF(m_extra))(m_extra, 913, 3, m_04, 0);
-                break;
-            }
-        }
-
-        if (head.command == (dword)m_buttonHandles[3])
-        {
-            ShowRelations();
-            m_page = 3;
-        }
-        if (head.command == (dword)m_buttonHandles[2])
-        {
-            ShowNations();
-            m_page = 2;
-        }
-        if (head.command == (dword)m_buttonHandles[6])
-        {
-            BuildDialogList(g_titleDialogs, g_filterDialogExt);
-            m_page = 6;
-        }
-        if (head.command == (dword)m_buttonHandles[5])
-        {
-            BuildResourceList(g_groupCharacters, g_filterCff);
-            m_page = 5;
-        }
-        if (head.command == (dword)m_buttonHandles[7])
-        {
-            BuildResourceList(g_titleShips, g_filterShp);
-            m_page = 7;
-        }
-        if (head.command == (dword)m_buttonHandles[8])
-        {
-            BuildResourceList(g_titleSpeech, g_filterAll);
-            m_page = 8;
-        }
-        if (head.command == (dword)m_buttonHandles[9])
-        {
-            if (m_addressHandle > 0)
-                (VAPI_CMD_OF(m_api))(m_api, 12, 0, m_addressHandle, 0);
-            m_addressHandle = m_api->v35(g_strAddressMaker, 0x200, 0);
-            (VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_addressHandle, m_04, g_fmtL_addressEvent, m_04);
-        }
-        if (head.command == (dword)m_buttonHandles[10])
-        {
-            ShowTypes();
-            m_page = 10;
-        }
-        if (head.command == (dword)m_buttonHandles[11])
-        {
-            ShowRanks();
-            m_page = 11;
-        }
-        if (head.command == (dword)m_rightList)
-        {
-            cursor.words += 1;
-            strcpy(m_values[m_page], cursor.text);
-            if (m_page == 5)
-            {
-                wsprintfA(g_textBuffer, g_fmtCharacters, m_values[m_page]);
-                strcpy(m_values[5], g_textBuffer);
-            }
+        case 0x1F40:
+            memcpy(&m_islandInfo, cursor.words + 1, sizeof(m_islandInfo));
             BuildFields(0);
-        }
-        return 0;
-    }
-
-    case 0x1F40:
-        memcpy(&m_islandInfo, cursor.words + 1, sizeof(m_islandInfo));
-        BuildFields(0);
-        return 0;
+            return 0;
     }
 
     return 0;
@@ -308,7 +308,7 @@ int CHARACTER_EDITOR::BuildFields(int update)
         if (m_model > 0)
             m_api->v37(m_model);
         m_model = m_api->v35(g_strModel, 2, 0);
-        CHARACTER_MODEL * model = (CHARACTER_MODEL *)m_api->v40(m_model);
+        CHARACTER_MODEL *model = (CHARACTER_MODEL *)m_api->v40(m_model);
         if (model)
         {
             dword anim = m_api->v06(1, buf);
@@ -349,7 +349,7 @@ int CHARACTER_EDITOR::BuildFields(int update)
         {
             if (!g_fieldFlags[i])
             {
-                const char * text = (const char *)(VAPI_EVENT_OF(m_api))(m_api, 0x390, m_valueHandles[i], m_04, 0);
+                const char *text = (const char *)(VAPI_EVENT_OF(m_api))(m_api, 0x390, m_valueHandles[i], m_04, 0);
                 if (text)
                     strcpy(m_values[i], text);
             }
@@ -436,7 +436,7 @@ dword CHARACTER_EDITOR::DestroyControls()
     return 1;
 }
 
-int CHARACTER_EDITOR::BuildResourceList(const char * group, const char * filter)
+int CHARACTER_EDITOR::BuildResourceList(const char *group, const char *filter)
 {
     if (m_rightList > 0)
         m_api->v37(m_rightList);
@@ -467,7 +467,7 @@ int CHARACTER_EDITOR::BuildResourceList(const char * group, const char * filter)
     return 1;
 }
 
-int CHARACTER_EDITOR::BuildDialogList(const char * group, const char * filter)
+int CHARACTER_EDITOR::BuildDialogList(const char *group, const char *filter)
 {
     if (m_rightList > 0)
         m_api->v37(m_rightList);
@@ -483,7 +483,7 @@ int CHARACTER_EDITOR::BuildDialogList(const char * group, const char * filter)
     int len = strlen(m_values[1]);
     wsprintfA(FileName, g_patternDialog, m_values[1]);
     char suffix[260];
-    char * p = suffix + len + 1;
+    char *p = suffix + len + 1;
 
     WIN32_FIND_DATAA findData;
     HANDLE hFind = FindFirstFileA(FileName, &findData);
@@ -530,7 +530,7 @@ int CHARACTER_EDITOR::ShowNations()
     {
         for (int i = 0; i < idf.m_recordCount; ++i)
         {
-            const char * name = idf.GetField(i, g_fieldNameNationsShow);
+            const char *name = idf.GetField(i, g_fieldNameNationsShow);
             if (name)
             {
                 (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_rightList, m_04, g_fmtS_nationsItem, strlen(name) + 1, name);
@@ -559,7 +559,7 @@ int CHARACTER_EDITOR::ShowRelations()
     {
         for (int i = 0; i < idf.m_recordCount; ++i)
         {
-            const char * name = idf.GetField(i, g_fieldNameRelationsShow);
+            const char *name = idf.GetField(i, g_fieldNameRelationsShow);
             if (name)
             {
                 (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_rightList, m_04, g_fmtS_relationsItem, strlen(name) + 1, name);
@@ -574,14 +574,14 @@ dword CHARACTER_EDITOR::SaveCharacter()
 {
     CHARACTER_IDF idf;
 
-    char * value = m_values[0];
-    long * handle = m_valueHandles;
+    char *value = m_values[0];
+    long *handle = m_valueHandles;
     int count = 21;
     do
     {
         if (*handle > 0)
         {
-            const char * text = (const char *)(VAPI_EVENT_OF(m_api))(m_api, 912, *handle, m_04, 0);
+            const char *text = (const char *)(VAPI_EVENT_OF(m_api))(m_api, 912, *handle, m_04, 0);
             if (text)
                 strcpy(value, text);
         }
@@ -647,7 +647,7 @@ dword CHARACTER_EDITOR::SaveCharacter()
     wsprintfA(FileName, g_formatSaveCharacter, g_characterData.m_body.m_file);
 
     DWORD writeInfo[2];
-    void * data = g_characterData.Serialize((int *)writeInfo);
+    void *data = g_characterData.Serialize((int *)writeInfo);
     if (data)
     {
         HANDLE hFile =
@@ -666,7 +666,7 @@ dword CHARACTER_EDITOR::SaveCharacter()
     return 1;
 }
 
-dword CHARACTER_EDITOR::LoadCharacter(const char * name)
+dword CHARACTER_EDITOR::LoadCharacter(const char *name)
 {
     CHARACTER_IDF idf;
     char FileName[256];
@@ -678,7 +678,7 @@ dword CHARACTER_EDITOR::LoadCharacter(const char * name)
         return 0;
 
     DWORD size = GetFileSize(hFile, NULL);
-    void * data = malloc(size);
+    void *data = malloc(size);
     if (!data)
         return 0;
 
@@ -705,14 +705,14 @@ dword CHARACTER_EDITOR::LoadCharacter(const char * name)
 
     if (idf.Open(g_pathNationsLoad))
     {
-        const char * nation = idf.GetField(g_characterData.m_body.m_nation, g_nameLoadNation);
+        const char *nation = idf.GetField(g_characterData.m_body.m_nation, g_nameLoadNation);
         if (nation)
             strcpy(m_values[2], nation);
         idf.Close();
     }
     if (idf.Open(g_pathRelationsLoad))
     {
-        const char * relation = idf.GetField(g_characterData.m_body.m_relation, g_nameLoadRelation);
+        const char *relation = idf.GetField(g_characterData.m_body.m_relation, g_nameLoadRelation);
         if (relation)
             strcpy(m_values[3], relation);
         idf.Close();

@@ -6,12 +6,12 @@
 #include "SHIP.h"
 
 // 0x10001160: SHIP::Update(SHIP_STATE *state, CVECTOR *wind, float dtime)
-int SHIP::UpdateState(SHIP_STATE * state, CVECTOR * wind, float dtime)
+int SHIP::UpdateState(SHIP_STATE *state, CVECTOR *wind, float dtime)
 {
     try
     {
         float windFactor = 1.0f;
-        PLAYER * player = m_player;
+        PLAYER *player = m_player;
         if (player)
         {
             windFactor = player->m_ship.m_crewRatio;
@@ -152,7 +152,7 @@ void SHIP::WaveMotion(float ftime)
         float v36;
         float v37;
         float v38;
-        SHIP_SEA * v39;
+        SHIP_SEA *v39;
         float v40;
         int v41;
         float v42;

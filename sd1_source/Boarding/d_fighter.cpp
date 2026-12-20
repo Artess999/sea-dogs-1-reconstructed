@@ -4,7 +4,7 @@
 #include <string.h>
 #include "Boarding.h"
 
-CBOARDING_FIGHTER::CBOARDING_FIGHTER(CBOARDING_HOOK * hook, PLAYER * player, CBOARDING_HUD * hud)
+CBOARDING_FIGHTER::CBOARDING_FIGHTER(CBOARDING_HOOK *hook, PLAYER *player, CBOARDING_HUD *hud)
     : CBOARDING_ACTOR(hook, player, hud)
 {
     float v25 = (float)player->GetStat(6) * 0.111111112f;
@@ -37,8 +37,8 @@ CBOARDING_FIGHTER::CBOARDING_FIGHTER(CBOARDING_HOOK * hook, PLAYER * player, CBO
     for (int j = 0; j < 4; ++j)
         m_w2[j] = (float)rand() * 0.000015259255f + 0.5f;
 
-    float v12 = (float)rand() * ((v25 + 1.0f) * 0.0299999993f * 0.000030518509f) + v22 * 0.0500000007f +
-                v25 * 0.119999997f + 0.730000019f;
+    float v12 = (float)rand() * ((v25 + 1.0f) * 0.0299999993f * 0.000030518509f) + v22 * 0.0500000007f
+                + v25 * 0.119999997f + 0.730000019f;
     m_A8 = v12;
     if (v12 > 1.0f)
         m_A8 = 1.0f;
@@ -73,7 +73,7 @@ CBOARDING_FIGHTER::~CBOARDING_FIGHTER()
 {
 }
 
-void CBOARDING_FIGHTER::SetOpponent(CBOARDING_ACTOR * opponent)
+void CBOARDING_FIGHTER::SetOpponent(CBOARDING_ACTOR *opponent)
 {
     CBOARDING_ACTOR::SetOpponent(opponent);
     float v = (m_48 - opponent->m_48 + 1.0f) * 0.300000012f;
@@ -94,36 +94,36 @@ void CBOARDING_FIGHTER::OnEvent(int type, int id, char flag)
 
     switch (id)
     {
-    case 0x65:
-        AttackHit(0);
-        break;
-    case 0x66:
-        AttackHit(1);
-        break;
-    case 0x67:
-        AttackHit(2);
-        break;
-    case 0x68:
-        AttackHit(3);
-        break;
-    case 0x6D:
-        AdjustWeights(m_w1, 0, 0.949999988f);
-        ClampWeights(m_w1, m_88, m_8C);
-        break;
-    case 0x6E:
-        AdjustWeights(m_w1, 1, 0.949999988f);
-        ClampWeights(m_w1, m_88, m_8C);
-        break;
-    case 0x6F:
-        AdjustWeights(m_w1, 2, 0.949999988f);
-        ClampWeights(m_w1, m_88, m_8C);
-        break;
-    case 0x70:
-        AdjustWeights(m_w1, 3, 0.949999988f);
-        ClampWeights(m_w1, m_88, m_8C);
-        break;
-    default:
-        break;
+        case 0x65:
+            AttackHit(0);
+            break;
+        case 0x66:
+            AttackHit(1);
+            break;
+        case 0x67:
+            AttackHit(2);
+            break;
+        case 0x68:
+            AttackHit(3);
+            break;
+        case 0x6D:
+            AdjustWeights(m_w1, 0, 0.949999988f);
+            ClampWeights(m_w1, m_88, m_8C);
+            break;
+        case 0x6E:
+            AdjustWeights(m_w1, 1, 0.949999988f);
+            ClampWeights(m_w1, m_88, m_8C);
+            break;
+        case 0x6F:
+            AdjustWeights(m_w1, 2, 0.949999988f);
+            ClampWeights(m_w1, m_88, m_8C);
+            break;
+        case 0x70:
+            AdjustWeights(m_w1, 3, 0.949999988f);
+            ClampWeights(m_w1, m_88, m_8C);
+            break;
+        default:
+            break;
     }
 }
 
@@ -151,11 +151,11 @@ void CBOARDING_FIGHTER::Update(float delta)
 
     if (m_95)
     {
-        CBOARDING_ACTOR * v4 = m_0C;
+        CBOARDING_ACTOR *v4 = m_0C;
         if (v4)
         {
-            if ((v4->GetCurrentActionId() < 0x65 || m_0C->GetCurrentActionId() > 0x6C) && GetCurrentActionId() < 0x65 &&
-                !m_5C)
+            if ((v4->GetCurrentActionId() < 0x65 || m_0C->GetCurrentActionId() > 0x6C) && GetCurrentActionId() < 0x65
+                && !m_5C)
             {
                 if (m_D0 <= 0.0f)
                 {
@@ -163,8 +163,8 @@ void CBOARDING_FIGHTER::Update(float delta)
                     {
                         int v7 = 0;
                         int v8 = 1;
-                        float * v10 = &m_w1[1];
-                        float * best = &m_w1[0];
+                        float *v10 = &m_w1[1];
+                        float *best = &m_w1[0];
                         do
                         {
                             if (*best < *v10)
@@ -181,7 +181,7 @@ void CBOARDING_FIGHTER::Update(float delta)
                     else
                     {
                         int v5 = 0;
-                        float * v6 = m_w1;
+                        float *v6 = m_w1;
                         do
                         {
                             float v11 = *v6;
@@ -237,7 +237,7 @@ void CBOARDING_FIGHTER::AttackHit(int index)
 {
     if (m_5C)
         return;
-    CBOARDING_ACTOR * opponent = m_0C;
+    CBOARDING_ACTOR *opponent = m_0C;
     if (!opponent)
         return;
     if (GetCurrentActionId() >= 0x65 && GetActionPos2() > 0.0500000007f)

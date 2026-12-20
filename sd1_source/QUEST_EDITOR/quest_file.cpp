@@ -22,7 +22,7 @@ QUEST_FILE::~QUEST_FILE()
     m_data = 0;
 }
 
-int QUEST_FILE::SetDirectory(char * dir)
+int QUEST_FILE::SetDirectory(char *dir)
 {
     if (!dir)
         return 0;
@@ -30,7 +30,7 @@ int QUEST_FILE::SetDirectory(char * dir)
     return 1;
 }
 
-int QUEST_FILE::Create(char * filename)
+int QUEST_FILE::Create(char *filename)
 {
     DWORD bytesRead;
     HANDLE hFile;
@@ -54,7 +54,7 @@ int QUEST_FILE::Create(char * filename)
     return 1;
 }
 
-int QUEST_FILE::Open(char * filename)
+int QUEST_FILE::Open(char *filename)
 {
     strcpy(m_file, filename);
     wsprintfA(m_path, aSS_2, m_dir, m_file);
@@ -73,7 +73,7 @@ int QUEST_FILE::Open(char * filename)
     return 1;
 }
 
-int QUEST_FILE::SaveRecord(QUEST_RECORD * record)
+int QUEST_FILE::SaveRecord(QUEST_RECORD *record)
 {
     dword header[3];
     DWORD bytesWritten;
@@ -140,10 +140,10 @@ int QUEST_FILE::DeleteRecord(int index)
     DWORD bytesRead;
     DWORD bytesFile;
     DWORD fileSize;
-    byte * data;
+    byte *data;
     QUEST_RECORD record;
     HANDLE hFile;
-    byte * cursor;
+    byte *cursor;
 
     if (!m_opened)
         return 0;
@@ -215,7 +215,7 @@ int QUEST_FILE::DeleteRecord(int index)
     for (int i = 0; i < (int)header[1]; ++i)
     {
         memcpy(&record, cursor, sizeof(record));
-        byte * next = cursor + sizeof(record);
+        byte *next = cursor + sizeof(record);
         record.data = next;
         if (i != index)
             SaveRecord(&record);
@@ -245,16 +245,16 @@ int QUEST_FILE::DeleteRecord(int index)
     return 1;
 }
 
-int QUEST_FILE::ReplaceRecord(int index, QUEST_RECORD * newRecord)
+int QUEST_FILE::ReplaceRecord(int index, QUEST_RECORD *newRecord)
 {
     dword header[3];
     DWORD bytesRead;
     DWORD bytesFile;
     DWORD fileSize;
-    byte * data;
+    byte *data;
     QUEST_RECORD record;
     HANDLE hFile;
-    byte * cursor;
+    byte *cursor;
 
     if (!m_opened)
         return 0;
@@ -329,7 +329,7 @@ int QUEST_FILE::ReplaceRecord(int index, QUEST_RECORD * newRecord)
         do
         {
             memcpy(&record, cursor, sizeof(record));
-            byte * next = cursor + sizeof(record);
+            byte *next = cursor + sizeof(record);
             record.data = next;
             if (i == index)
                 SaveRecord(newRecord);
@@ -469,7 +469,7 @@ int QUEST_FILE::ReadHeader()
     return (int)m_header[1];
 }
 
-const char * QUEST_FILE::GetRecordName(int index)
+const char *QUEST_FILE::GetRecordName(int index)
 {
     dword Buffer[3];
     DWORD bytesRead;

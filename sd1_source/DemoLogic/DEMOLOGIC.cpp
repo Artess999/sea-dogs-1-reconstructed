@@ -6,15 +6,16 @@
 
 union DEMO_SHIP_POS
 {
-    float pos[6]; // +0x140 .. +0x157
+    float pos[6];  // +0x140 .. +0x157
+
     struct
     {
-        float pos0; // +0x140
-        dword f144; // +0x144
-        float pos2; // +0x148
-        float pos3; // +0x14C
-        float pos4; // +0x150
-        float pos5; // +0x154
+        float pos0;  // +0x140
+        dword f144;  // +0x144
+        float pos2;  // +0x148
+        float pos3;  // +0x14C
+        float pos4;  // +0x150
+        float pos5;  // +0x154
     } dwordView;
 };
 
@@ -23,7 +24,7 @@ struct DEMO_SHIP_DATA : public Entity
     byte pad04[0x14];      // +0x04 .. +0x17
     dword f18;             // +0x18
     byte pad1C[0x34];      // +0x1C .. +0x4F
-    DEMOLOGIC_SHIP * ship; // +0x50
+    DEMOLOGIC_SHIP *ship;  // +0x50
     byte pad54[0xEC];      // +0x54 .. +0x13F
     DEMO_SHIP_POS pos;     // +0x140 .. +0x157
     byte pad158[0x28];     // +0x158 .. +0x17F
@@ -32,34 +33,34 @@ struct DEMO_SHIP_DATA : public Entity
 
 struct DEMO_ISLAND_DATA
 {
-    void * vptr;       // +0x00
-    byte pad04[0x13C]; // +0x04 .. +0x13F
-    float pos[6];      // +0x140 .. +0x157
+    void *vptr;         // +0x00
+    byte pad04[0x13C];  // +0x04 .. +0x13F
+    float pos[6];       // +0x140 .. +0x157
 };
 
 struct DEMO_MODEL_DATA
 {
-    void * vptr;       // +0x00
-    byte pad04[0x08];  // +0x04 .. +0x0B
-    dword flags;       // +0x0C
-    dword tex;         // +0x10
-    byte pad14[0xFC];  // +0x14 .. +0x10F
-    float a[3];        // +0x110 .. +0x11B
-    float b[3];        // +0x11C .. +0x127
-    dword zero[3];     // +0x128 .. +0x133
-    float result;      // +0x134
-    byte pad138[0x08]; // +0x138 .. +0x13F
-    float pos[6];      // +0x140 .. +0x157
+    void *vptr;         // +0x00
+    byte pad04[0x08];   // +0x04 .. +0x0B
+    dword flags;        // +0x0C
+    dword tex;          // +0x10
+    byte pad14[0xFC];   // +0x14 .. +0x10F
+    float a[3];         // +0x110 .. +0x11B
+    float b[3];         // +0x11C .. +0x127
+    dword zero[3];      // +0x128 .. +0x133
+    float result;       // +0x134
+    byte pad138[0x08];  // +0x138 .. +0x13F
+    float pos[6];       // +0x140 .. +0x157
 };
 
 struct DEMO_TOUCH_DATA
 {
-    void * vptr;      // +0x00
-    byte pad04[0x14]; // +0x04 .. +0x17
-    dword f18;        // +0x18
+    void *vptr;        // +0x00
+    byte pad04[0x14];  // +0x04 .. +0x17
+    dword f18;         // +0x18
 };
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
     return new DEMOLOGIC;
@@ -101,7 +102,7 @@ DEMOLOGIC::~DEMOLOGIC()
         m_api->v37(id);
 }
 
-dword DEMOLOGIC::Init(void * api)
+dword DEMOLOGIC::Init(void *api)
 {
     m_api = (VAPI *)api;
     m_service2 = (SERVICE *)m_api->v59(m_api->v50(), 2);
@@ -160,7 +161,7 @@ dword DEMOLOGIC::f5(dword a, dword b, dword c)
 
     if (a == 0x100 && b == 0x1B)
     {
-        void * ev = m_api->v60(-1);
+        void *ev = m_api->v60(-1);
 
         if (ev)
         {
@@ -170,7 +171,7 @@ dword DEMOLOGIC::f5(dword a, dword b, dword c)
     return 1;
 }
 
-dword DEMOLOGIC::ProcessMessage(MESSAGE * message)
+dword DEMOLOGIC::ProcessMessage(MESSAGE *message)
 {
     MESSAGE_HEAD head = message->head;
 
@@ -184,18 +185,18 @@ dword DEMOLOGIC::ProcessMessage(MESSAGE * message)
     return 1;
 }
 
-dword DEMOLOGIC::Load(const char * name)
+dword DEMOLOGIC::Load(const char *name)
 {
     m_26C = 0;
     m_api->v62(0, m_camera, 0);
 
     char Str[256];
     long timer;
-    DEMO_SHIP_DATA * ship;
+    DEMO_SHIP_DATA *ship;
     strcpy(Str, "Resource\\Desc\\");
     strcat(Str, name);
 
-    char * dot = strrchr(Str, '.');
+    char *dot = strrchr(Str, '.');
     if (dot)
     {
         if (_strcmpi(dot, ".dem") != 0)
@@ -238,7 +239,7 @@ dword DEMOLOGIC::Load(const char * name)
         if (sunId < 0)
             sunId = m_api->v35("sun", 5, 0);
 
-        DEMO_TOUCH_DATA * touch = (DEMO_TOUCH_DATA *)m_api->v40(m_api->v42("touch", 0));
+        DEMO_TOUCH_DATA *touch = (DEMO_TOUCH_DATA *)m_api->v40(m_api->v42("touch", 0));
         touch->f18 = 0;
 
         dword marker;
@@ -256,11 +257,11 @@ dword DEMOLOGIC::Load(const char * name)
             f.seekg(marker, ios::cur);
         }
 
-        Entity * sunEntity = (Entity *)m_api->v40(sunId);
+        Entity *sunEntity = (Entity *)m_api->v40(sunId);
         if (sunEntity)
             sunEntity->f4(1, 0);
 
-        Entity * coord = (Entity *)m_api->v40(coordId);
+        Entity *coord = (Entity *)m_api->v40(coordId);
         if (coord)
             coord->Realize(1);
 
@@ -308,7 +309,7 @@ dword DEMOLOGIC::Load(const char * name)
                         ship->pos.pos[5] = rec.f[5];
                         ship->f18 = 0;
 
-                        DEMOLOGIC_SHIP * logic = new DEMOLOGIC_SHIP;
+                        DEMOLOGIC_SHIP *logic = new DEMOLOGIC_SHIP;
                         logic->m_body.m_1BC = shipId;
                         m_ships[m_shipCount] = logic;
                         strcpy(logic->m_tail.name, rec.name);
@@ -331,7 +332,7 @@ dword DEMOLOGIC::Load(const char * name)
                     m_islandIds[m_islandCount] = islandId;
                     (VAPI_EVENT_OF(m_api))(m_api, 0x0E, islandId, 0, "s", strlen(rec.name), rec.name);
 
-                    DEMO_ISLAND_DATA * island = (DEMO_ISLAND_DATA *)m_api->v40(islandId);
+                    DEMO_ISLAND_DATA *island = (DEMO_ISLAND_DATA *)m_api->v40(islandId);
                     if (island)
                     {
                         island->pos[0] = rec.f[0];
@@ -351,7 +352,7 @@ dword DEMOLOGIC::Load(const char * name)
                 {
                     m_modelIds[m_modelCount] = modelId;
 
-                    DEMO_MODEL_DATA * model = (DEMO_MODEL_DATA *)m_api->v40(modelId);
+                    DEMO_MODEL_DATA *model = (DEMO_MODEL_DATA *)m_api->v40(modelId);
                     if (model)
                     {
                         dword handle = m_api->v06(1, rec.name);
@@ -389,7 +390,7 @@ dword DEMOLOGIC::Load(const char * name)
         {
             for (int s = 0; s < m_shipCount; s++)
             {
-                DEMO_SHIP_DATA * ship = (DEMO_SHIP_DATA *)m_api->v40(m_shipIds[s]);
+                DEMO_SHIP_DATA *ship = (DEMO_SHIP_DATA *)m_api->v40(m_shipIds[s]);
                 if (ship)
                     ship->Realize(50);
                 ship->pos.dwordView.f144 = ship->f180;
@@ -408,7 +409,7 @@ void DEMOLOGIC::Cleanup()
     int i;
     for (i = 0; i < m_shipCount; i++)
     {
-        DEMO_SHIP_DATA * ship = (DEMO_SHIP_DATA *)m_api->v40(m_shipIds[i]);
+        DEMO_SHIP_DATA *ship = (DEMO_SHIP_DATA *)m_api->v40(m_shipIds[i]);
         if (ship)
             ship->ship = 0;
 
@@ -417,7 +418,7 @@ void DEMOLOGIC::Cleanup()
 
         if (m_ships[i])
         {
-            DEMOLOGIC_SHIP * logic = m_ships[i];
+            DEMOLOGIC_SHIP *logic = m_ships[i];
             delete logic;
             m_ships[i] = 0;
         }
@@ -466,7 +467,7 @@ dword DEMOLOGIC::Realize(dword delta)
 
         for (int i = 0; i < m_shipCount; i++)
         {
-            DEMO_TOUCH_DATA * ship = (DEMO_TOUCH_DATA *)m_api->v40(m_shipIds[i]);
+            DEMO_TOUCH_DATA *ship = (DEMO_TOUCH_DATA *)m_api->v40(m_shipIds[i]);
             if (ship)
                 ship->f18 = 1;
         }
@@ -474,7 +475,7 @@ dword DEMOLOGIC::Realize(dword delta)
 
     if (m_26C > m_270)
     {
-        void * ev = m_api->v60(-1);
+        void *ev = m_api->v60(-1);
         if (ev)
         {
             (VAPI_EVENT_OF(ev))(ev, 0xBB9, 5, 0, "ss", strlen("menu") + 1, "menu", strlen(" ") + 1, " ");

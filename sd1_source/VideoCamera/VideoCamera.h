@@ -29,50 +29,50 @@ struct VIDEO_VEC3
 // The 0x64-byte view descriptor passed to VAPI::v71.
 struct VIDEO_VIEW_DESC
 {
-    dword mode;       // +0x00
-    dword pad04;      // +0x04
-    dword handle;     // +0x08
-    dword flag;       // +0x0C
-    float scale;      // +0x10
-    char pad14[0x1C]; // +0x14 .. +0x2F
-    long left;        // +0x30
-    long top;         // +0x34
-    long right;       // +0x38
-    long bottom;      // +0x3C
-    char pad40[0x1C]; // +0x40 .. +0x5B
-    byte flag5C;      // +0x5C
-    char pad5D[7];    // +0x5D .. +0x63
+    dword mode;        // +0x00
+    dword pad04;       // +0x04
+    dword handle;      // +0x08
+    dword flag;        // +0x0C
+    float scale;       // +0x10
+    char pad14[0x1C];  // +0x14 .. +0x2F
+    long left;         // +0x30
+    long top;          // +0x34
+    long right;        // +0x38
+    long bottom;       // +0x3C
+    char pad40[0x1C];  // +0x40 .. +0x5B
+    byte flag5C;       // +0x5C
+    char pad5D[7];     // +0x5D .. +0x63
 };
 
 // Video mode description returned by VIDEO_SERVICE::s08(-1).
 struct VIDEO_MODE
 {
-    dword pad00[2];   // +0x00 .. +0x07
-    dword height;     // +0x08
-    dword width;      // +0x0C
-    dword pitch;      // +0x10
-    char pad14[0x40]; // +0x14 .. +0x53
-    dword bpp;        // +0x54
-    dword pad58;      // +0x58
-    dword flag5C;     // +0x5C
+    dword pad00[2];    // +0x00 .. +0x07
+    dword height;      // +0x08
+    dword width;       // +0x0C
+    dword pitch;       // +0x10
+    char pad14[0x40];  // +0x14 .. +0x53
+    dword bpp;         // +0x54
+    dword pad58;       // +0x58
+    dword flag5C;      // +0x5C
 };
 
 // An engine object returned by VAPI::v40.
 struct VIDEO_OWNER
 {
-    char pad00[0x1C4]; // +0x000 .. +0x1C3
-    dword state;       // +0x1C4
+    char pad00[0x1C4];  // +0x000 .. +0x1C3
+    dword state;        // +0x1C4
 };
 
 struct VIDEO_ENTITY
 {
-    void ** vptr;        // +0x00
+    void **vptr;         // +0x00
     char pad04[4];       // +0x04
     dword id;            // +0x08
     char pad0C[4];       // +0x0C
     dword handle;        // +0x10
     char pad14[0x3C];    // +0x14 .. +0x4F
-    VIDEO_OWNER * owner; // +0x50
+    VIDEO_OWNER *owner;  // +0x50
     char pad54[0x30];    // +0x54 .. +0x83
     float matrix[16];    // +0x84 .. +0xC3
     char padC4[0x70];    // +0xC4 .. +0x133
@@ -87,13 +87,13 @@ struct VIDEO_ENTITY
 // The camera view object returned by VAPI::v75.
 struct VIDEO_VIEW
 {
-    char pad00[0x18]; // +0x00 .. +0x17
-    float x;          // +0x18
-    float y;          // +0x1C
-    float z;          // +0x20
-    float pitch;      // +0x24
-    float yaw;        // +0x28
-    float roll;       // +0x2C
+    char pad00[0x18];  // +0x00 .. +0x17
+    float x;           // +0x18
+    float y;           // +0x1C
+    float z;           // +0x20
+    float pitch;       // +0x24
+    float yaw;         // +0x28
+    float roll;        // +0x2C
 };
 
 // The sea object reached through VAPI::v40; slot 0x2C is GetHeight.
@@ -101,14 +101,14 @@ struct VIDEO_VIEW
 // The mesh descriptor returned by VIDEO_SERVICE::s21.
 struct VIDEO_MESH_INFO
 {
-    char pad00[0x0C]; // +0x00 .. +0x0B
-    int count;        // +0x0C
+    char pad00[0x0C];  // +0x00 .. +0x0B
+    int count;         // +0x0C
 };
 
 // The engine service interface reached through VAPI::v59(v50(kind)).
 class VIDEO_SERVICE
 {
-  public:
+public:
     virtual void s00();
     virtual void s01();
     virtual void s02();
@@ -117,10 +117,10 @@ class VIDEO_SERVICE
     virtual void s05(VIDEO_VEC3 pos, VIDEO_VEC3 dir);
     virtual void s06();
     virtual void s07();
-    virtual void * s08(dword id);
-    virtual void s09(dword id, void * pixels);
+    virtual void *s08(dword id);
+    virtual void s09(dword id, void *pixels);
     virtual void s10();
-    virtual void * s11(dword id);
+    virtual void *s11(dword id);
     virtual void s12();
     virtual void s13();
     virtual void s14();
@@ -130,7 +130,7 @@ class VIDEO_SERVICE
     virtual void s18();
     virtual void s19();
     virtual long s20(dword handle);
-    virtual void * s21(void * a, void * b, dword c, dword d);
+    virtual void *s21(void *a, void *b, dword c, dword d);
     virtual void s22();
     virtual void s23();
     virtual void s24();
@@ -152,107 +152,109 @@ class VIDEO_SERVICE
 // The GDI text overlay helper at object +0x274 (0xAC bytes).
 class VIDEO_HUD
 {
-  public:
+public:
     VIDEO_HUD();
     virtual ~VIDEO_HUD();
 
     void Tick(int delta);
     void InitFont(unsigned int width, unsigned int height);
 
-    HFONT m_font;      // +0x04
-    dword m_time;      // +0x08
-    dword m_0C;        // +0x0C
-    dword m_10;        // +0x10
-    dword m_14;        // +0x14
-    dword m_18;        // +0x18
-    dword m_1C;        // +0x1C
-    dword m_20;        // +0x20
-    dword m_24;        // +0x24
-    dword m_28;        // +0x28
-    char m_buf1[0x40]; // +0x2C .. +0x6B
-    char m_buf2[0x40]; // +0x6C .. +0xAB
+    HFONT m_font;       // +0x04
+    dword m_time;       // +0x08
+    dword m_0C;         // +0x0C
+    dword m_10;         // +0x10
+    dword m_14;         // +0x14
+    dword m_18;         // +0x18
+    dword m_1C;         // +0x1C
+    dword m_20;         // +0x20
+    dword m_24;         // +0x24
+    dword m_28;         // +0x28
+    char m_buf1[0x40];  // +0x2C .. +0x6B
+    char m_buf2[0x40];  // +0x6C .. +0xAB
 };
 
 // The AVI writer at object +0x1F4 (0x7C bytes).
 class VIDEO_AVI
 {
-  public:
+public:
     VIDEO_AVI();
     virtual ~VIDEO_AVI();
 
-    byte Open(char * filename, unsigned int width, unsigned int height, byte compress);
+    byte Open(char *filename, unsigned int width, unsigned int height, byte compress);
     void Close();
-    void Frame(unsigned int * pixels, int pitch, int format);
+    void Frame(unsigned int *pixels, int pitch, int format);
     byte WriteFrame();
 
-    byte m_compress; // +0x04
+    byte m_compress;  // +0x04
     char pad05[3];
-    AVICOMPRESSOPTIONS m_opts; // +0x08 .. +0x33
-    byte m_open;               // +0x34
+    AVICOMPRESSOPTIONS m_opts;  // +0x08 .. +0x33
+    byte m_open;                // +0x34
     char pad35[3];
-    PAVIFILE m_file;         // +0x38
-    PAVISTREAM m_stream;     // +0x3C
-    PAVISTREAM m_compressed; // +0x40
-    BITMAPINFOHEADER m_bih;  // +0x44 .. +0x6B
-    dword m_frame;           // +0x6C
-    HGLOBAL m_hMem;          // +0x70
-    void * m_buffer;         // +0x74
-    int m_stride;            // +0x78
+    PAVIFILE m_file;          // +0x38
+    PAVISTREAM m_stream;      // +0x3C
+    PAVISTREAM m_compressed;  // +0x40
+    BITMAPINFOHEADER m_bih;   // +0x44 .. +0x6B
+    dword m_frame;            // +0x6C
+    HGLOBAL m_hMem;           // +0x70
+    void *m_buffer;           // +0x74
+    int m_stride;             // +0x78
 };
 
 // The shared entity base (same layout as the other modules' base class).
 class VIDEO_BASE : public Entity
 {
-  public:
+public:
     VIDEO_BASE();
 
-    virtual dword Init(void * api);
+    virtual dword Init(void *api);
     virtual dword Realize(dword delta);
     virtual dword f4(dword a, dword b);
-    virtual dword ProcessMessage(MESSAGE * message);
+    virtual dword ProcessMessage(MESSAGE *message);
     virtual dword SetValue(dword index, float value);
     virtual dword Set6(dword a, dword b, dword c, dword d, dword e, dword f);
 
-    dword m_04;         // +0x004
-    dword m_08;         // +0x008
-    dword m_flags;      // +0x00C
-    long m_10;          // +0x010
-    dword m_14;         // +0x014
-    dword m_18;         // +0x018
-    char pad1C[4];      // +0x01C .. +0x01F
-    long m_20;          // +0x020
-    char pad24[0x1C];   // +0x024 .. +0x03F
-    dword m_40;         // +0x040
-    char pad44[0x40];   // +0x044 .. +0x083
-    float m_matrix[16]; // +0x084 .. +0x0C3
-    char padC4[0x40];   // +0x0C4 .. +0x103
-    float m_104[3];     // +0x104 .. +0x10F
-    char pad110[0x30];  // +0x110 .. +0x13F
+    dword m_04;          // +0x004
+    dword m_08;          // +0x008
+    dword m_flags;       // +0x00C
+    long m_10;           // +0x010
+    dword m_14;          // +0x014
+    dword m_18;          // +0x018
+    char pad1C[4];       // +0x01C .. +0x01F
+    long m_20;           // +0x020
+    char pad24[0x1C];    // +0x024 .. +0x03F
+    dword m_40;          // +0x040
+    char pad44[0x40];    // +0x044 .. +0x083
+    float m_matrix[16];  // +0x084 .. +0x0C3
+    char padC4[0x40];    // +0x0C4 .. +0x103
+    float m_104[3];      // +0x104 .. +0x10F
+    char pad110[0x30];   // +0x110 .. +0x13F
+
     union
     {
         float f[6];
         dword u[6];
+
         struct
         {
-            float pos[3]; // +0x140 .. +0x14B
-            float pitch;  // +0x14C
-            float yaw;    // +0x150
-            float roll;   // +0x154
+            float pos[3];  // +0x140 .. +0x14B
+            float pitch;   // +0x14C
+            float yaw;     // +0x150
+            float roll;    // +0x154
         };
-    } m_values; // +0x140 .. +0x157
+    } m_values;  // +0x140 .. +0x157
 };
 
 class VideoCamera : public VIDEO_BASE
 {
-  public:
+public:
     virtual ~VideoCamera();
-    virtual dword Init(void * api);
+    virtual dword Init(void *api);
     virtual dword Realize(dword delta);
     virtual dword f5(dword msg, dword wparam, dword lparam);
-    virtual dword ProcessMessage(MESSAGE * message);
+    virtual dword ProcessMessage(MESSAGE *message);
 
     VIDEO_VEC3 MoveTo(VIDEO_VEC3 from, VIDEO_VEC3 to);
-    float Collide(dword handle, float ** outVerts, dword ** outIdx, float * point);
+    float Collide(dword handle, float **outVerts, dword **outIdx, float *point);
 
     float m_158;                // +0x158
     long m_15C;                 // +0x15C
@@ -284,10 +286,10 @@ class VideoCamera : public VIDEO_BASE
     char pad271[3];             // +0x271 .. +0x273
     VIDEO_HUD m_hud;            // +0x274 .. +0x31F
     char m_filename[0x100];     // +0x320 .. +0x41F
-    VAPI * m_api;               // +0x420
-    VIDEO_SERVICE * m_service1; // +0x424
-    VIDEO_SERVICE * m_service;  // +0x428
-    VIDEO_SERVICE * m_service3; // +0x42C
+    VAPI *m_api;                // +0x420
+    VIDEO_SERVICE *m_service1;  // +0x424
+    VIDEO_SERVICE *m_service;   // +0x428
+    VIDEO_SERVICE *m_service3;  // +0x42C
 };
 
 #endif

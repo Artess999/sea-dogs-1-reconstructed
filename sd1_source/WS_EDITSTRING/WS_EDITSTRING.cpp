@@ -4,17 +4,17 @@
 
 // The engine widget the caption font is measured from; Init caches it and the
 // screen-scaled row height next to it.
-static WIDGET_OBJECT * g_widget = 0;
+static WIDGET_OBJECT *g_widget = 0;
 static float g_rowHeight = 0;
 
 // vapi slot 0xB8: the cdecl command/event entry, api as its first stack
 // argument. Same shape the other WS modules use.
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
 
-    WS_EDITSTRING * item = new WS_EDITSTRING;
+    WS_EDITSTRING *item = new WS_EDITSTRING;
 
     if (!item)
         return 0;
@@ -25,7 +25,7 @@ __declspec(dllexport) Entity * CreateEntity(char * name)
     return item;
 }
 
-dword WS_EDITSTRING::Init(void * api)
+dword WS_EDITSTRING::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -181,7 +181,7 @@ void WS_EDITSTRING::Layout()
     (VAPI_EVENT_OF(m_api))(m_api, 0x387, (dword)m_bg, m_id, "s", 0x10, &m_clip);
 }
 
-dword WS_EDITSTRING::ProcessMessage(MESSAGE * message)
+dword WS_EDITSTRING::ProcessMessage(MESSAGE *message)
 {
     char text[0x104];
 
@@ -189,100 +189,100 @@ dword WS_EDITSTRING::ProcessMessage(MESSAGE * message)
         return (dword)-1;
 
     MESSAGE_HEAD msg = message->head;
-    WS_EDITSTRING_MESSAGE_CURSOR cursor = { &message->reserved };
+    WS_EDITSTRING_MESSAGE_CURSOR cursor = {&message->reserved};
 
     switch ((long)msg.type)
     {
-    case 0x0D:
-        m_limit = (long)*cursor.words;
+        case 0x0D:
+            m_limit = (long)*cursor.words;
 
-        if (m_limit < 0)
-            m_limit = 0x1000;
+            if (m_limit < 0)
+                m_limit = 0x1000;
 
-        return 0;
+            return 0;
 
-    case 0x385:
-        m_flags = *cursor.words;
-        (VAPI_EVENT_OF(m_api))(m_api, 0x385, (dword)m_bg, m_id, "l", m_flags);
-        m_active = (m_flags >> 11) & 1;
-        Layout();
-        return 0;
+        case 0x385:
+            m_flags = *cursor.words;
+            (VAPI_EVENT_OF(m_api))(m_api, 0x385, (dword)m_bg, m_id, "l", m_flags);
+            m_active = (m_flags >> 11) & 1;
+            Layout();
+            return 0;
 
-    case 0x387:
-        m_clip = *(RECT_F *)&cursor.words[1];
-        m_rect = *(RECT_F *)&cursor.words[1];
+        case 0x387:
+            m_clip = *(RECT_F *)&cursor.words[1];
+            m_rect = *(RECT_F *)&cursor.words[1];
 
-        m_rect.left = m_rect.left * (float)m_size[0];
-        m_rect.right = m_rect.right * (float)m_size[0];
-        m_rect.top = m_rect.top * (float)m_size[1];
-        m_rect.bottom = m_rect.bottom * (float)m_size[1];
+            m_rect.left = m_rect.left * (float)m_size[0];
+            m_rect.right = m_rect.right * (float)m_size[0];
+            m_rect.top = m_rect.top * (float)m_size[1];
+            m_rect.bottom = m_rect.bottom * (float)m_size[1];
 
-        Layout();
-        m_rect.Floor();
-        m_ready = 1;
-        return 0;
+            Layout();
+            m_rect.Floor();
+            m_ready = 1;
+            return 0;
 
-    case 0x388:
-    {
-        long len = *cursor.words++;
+        case 0x388:
+        {
+            long len = *cursor.words++;
 
-        if (len >= 0x104)
-            len = 0x103;
+            if (len >= 0x104)
+                len = 0x103;
 
-        memset(text, 0, sizeof(text));
-        memcpy(text, cursor.text, len);
+            memset(text, 0, sizeof(text));
+            memcpy(text, cursor.text, len);
 
-        (VAPI_EVENT_OF(m_api))(m_api, 0x388, (dword)m_bg, m_id, "s", strlen(text) + 1, text);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x388, (dword)m_bg, m_id, "s", strlen(text) + 1, text);
 
-        m_flags |= 4;
-        Layout();
-        return 0;
-    }
+            m_flags |= 4;
+            Layout();
+            return 0;
+        }
 
-    case 0x389:
-        (VAPI_EVENT_OF(m_api))(m_api, 0x389, (dword)m_bg, m_id, "s", cursor.words[0], (char *)&cursor.words[1]);
-        return 0;
+        case 0x389:
+            (VAPI_EVENT_OF(m_api))(m_api, 0x389, (dword)m_bg, m_id, "s", cursor.words[0], (char *)&cursor.words[1]);
+            return 0;
 
-    case 0x38A:
-        m_target = cursor.words[0];
-        m_handle = (void *)cursor.words[1];
-        return 0;
+        case 0x38A:
+            m_target = cursor.words[0];
+            m_handle = (void *)cursor.words[1];
+            return 0;
 
-    case 0x38B:
-    {
-        long len = (long)*cursor.words++;
+        case 0x38B:
+        {
+            long len = (long)*cursor.words++;
 
-        strncpy(m_text, cursor.text, len);
-        m_text[len] = 0;
+            strncpy(m_text, cursor.text, len);
+            m_text[len] = 0;
 
-        m_cursor = 0;
-        m_scroll = 0;
-        m_allSelected = 0;
-        m_caretOn = 1;
-        return 0;
-    }
+            m_cursor = 0;
+            m_scroll = 0;
+            m_allSelected = 0;
+            m_caretOn = 1;
+            return 0;
+        }
 
-    case 0x38C:
-        m_font = *cursor.words;
-        return 0;
+        case 0x38C:
+            m_font = *cursor.words;
+            return 0;
 
-    case 0x390:
-        return (dword)m_text;
+        case 0x390:
+            return (dword)m_text;
 
-    case 0x398:
-        m_10C8 = (long)*cursor.words;
-        (VAPI_EVENT_OF(m_api))(m_api, 0x398, (dword)m_bg, m_id, "l", m_10C8);
-        return 0;
+        case 0x398:
+            m_10C8 = (long)*cursor.words;
+            (VAPI_EVENT_OF(m_api))(m_api, 0x398, (dword)m_bg, m_id, "l", m_10C8);
+            return 0;
 
-    case 0x399:
-        m_scale = *(float *)&cursor.words[0];
-        (VAPI_EVENT_OF(m_api))(m_api, 0x399, (dword)m_bg, m_id, "f", (double)m_scale);
-        Layout();
-        return 0;
+        case 0x399:
+            m_scale = *(float *)&cursor.words[0];
+            (VAPI_EVENT_OF(m_api))(m_api, 0x399, (dword)m_bg, m_id, "f", (double)m_scale);
+            Layout();
+            return 0;
 
-    case 0x39A:
-        (VAPI_EVENT_OF(m_api))(m_api, 0x39A, (dword)m_bg, m_id, "s", cursor.words[0], (char *)&cursor.words[1]);
-        return 0;
+        case 0x39A:
+            (VAPI_EVENT_OF(m_api))(m_api, 0x39A, (dword)m_bg, m_id, "s", cursor.words[0], (char *)&cursor.words[1]);
+            return 0;
     }
 
     return 0;
@@ -376,101 +376,101 @@ void WS_EDITSTRING::KeyPress(dword key)
 {
     switch (key)
     {
-    case 0x2E:
-    {
-        if (m_allSelected)
+        case 0x2E:
         {
-            m_text[0] = 0;
+            if (m_allSelected)
+            {
+                m_text[0] = 0;
+                m_allSelected = 0;
+            }
+
+            long len = (long)strlen(m_text);
+
+            if (len <= 0)
+                return;
+
+            if (m_cursor >= len)
+                return;
+
+            memcpy(m_text + m_cursor, m_text + m_cursor + 1, 0xFFE - m_cursor);
+            break;
+        }
+        case 0x25:
             m_allSelected = 0;
-        }
 
-        long len = (long)strlen(m_text);
+            if (m_cursor > 0)
+            {
+                --m_cursor;
+                AdjustScroll();
+            }
 
-        if (len <= 0)
-            return;
+            break;
 
-        if (m_cursor >= len)
-            return;
+        case 0x27:
+            m_allSelected = 0;
 
-        memcpy(m_text + m_cursor, m_text + m_cursor + 1, 0xFFE - m_cursor);
-        break;
-    }
-    case 0x25:
-        m_allSelected = 0;
+            if (m_cursor < (long)strlen(m_text))
+            {
+                ++m_cursor;
+                AdjustScroll();
+            }
 
-        if (m_cursor > 0)
-        {
-            --m_cursor;
-            AdjustScroll();
-        }
+            break;
 
-        break;
+        case 0x26:
+        case 0x28:
+            m_allSelected = 0;
+            break;
 
-    case 0x27:
-        m_allSelected = 0;
+        case 0x0D:
+            if (m_handle)
+                (VAPI_EVENT_OF(m_handle))(m_handle, 0x393, m_target, m_id, "s", strlen(m_text) + 1, m_text);
+            break;
 
-        if (m_cursor < (long)strlen(m_text))
-        {
-            ++m_cursor;
-            AdjustScroll();
-        }
-
-        break;
-
-    case 0x26:
-    case 0x28:
-        m_allSelected = 0;
-        break;
-
-    case 0x0D:
-        if (m_handle)
-            (VAPI_EVENT_OF(m_handle))(m_handle, 0x393, m_target, m_id, "s", strlen(m_text) + 1, m_text);
-        break;
-
-    case 0x24:
-        m_allSelected = 0;
-        m_cursor = 0;
-        m_scroll = 0;
-        AdjustScroll();
-        break;
-
-    case 0x23:
-        m_allSelected = 0;
-        m_cursor = (long)strlen(m_text);
-        AdjustScroll();
-        break;
-
-    case 0x08:
-    {
-        if (m_allSelected)
-        {
-            m_text[0] = 0;
+        case 0x24:
             m_allSelected = 0;
             m_cursor = 0;
-        }
+            m_scroll = 0;
+            AdjustScroll();
+            break;
 
-        long len = (long)strlen(m_text);
+        case 0x23:
+            m_allSelected = 0;
+            m_cursor = (long)strlen(m_text);
+            AdjustScroll();
+            break;
 
-        if (len < 0)
-            return;
-
-        if (m_cursor <= 0)
-            return;
-
-        if (m_cursor != len)
+        case 0x08:
         {
-            memcpy(m_text + m_cursor - 1, m_text + m_cursor, 0xFFF - m_cursor);
-        }
-        else
-        {
-            m_text[len - 1] = 0;
-        }
+            if (m_allSelected)
+            {
+                m_text[0] = 0;
+                m_allSelected = 0;
+                m_cursor = 0;
+            }
 
-        --m_cursor;
+            long len = (long)strlen(m_text);
 
-        AdjustScroll();
-        break;
-    }
+            if (len < 0)
+                return;
+
+            if (m_cursor <= 0)
+                return;
+
+            if (m_cursor != len)
+            {
+                memcpy(m_text + m_cursor - 1, m_text + m_cursor, 0xFFF - m_cursor);
+            }
+            else
+            {
+                m_text[len - 1] = 0;
+            }
+
+            --m_cursor;
+
+            AdjustScroll();
+            break;
+        }
     }
 }
 
@@ -490,25 +490,25 @@ dword WS_EDITSTRING::f5(dword msg, dword wparam, dword lparam)
 
     switch (msg)
     {
-    case 0x100:
-        if (m_active && m_inside)
-        {
-            KeyPress(wparam);
-            m_caretOn = 1;
-        }
-        break;
+        case 0x100:
+            if (m_active && m_inside)
+            {
+                KeyPress(wparam);
+                m_caretOn = 1;
+            }
+            break;
 
-    case 0x102:
-        if (m_active && m_inside)
-        {
-            InsertChar(wparam);
-            m_caretOn = 1;
-        }
-        break;
+        case 0x102:
+            if (m_active && m_inside)
+            {
+                InsertChar(wparam);
+                m_caretOn = 1;
+            }
+            break;
 
-    case 0x201:
-        m_inside = m_rect.IsInside(point.x, point.y);
-        break;
+        case 0x201:
+            m_inside = m_rect.IsInside(point.x, point.y);
+            break;
     }
 
     return 0;

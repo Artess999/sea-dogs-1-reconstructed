@@ -1,7 +1,7 @@
 #include <windows.h>
 #include "Marker.h"
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
     return new MARKER;
@@ -15,7 +15,7 @@ MARKER::~MARKER()
 {
 }
 
-dword MARKER::Init(void * api)
+dword MARKER::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -35,7 +35,7 @@ dword MARKER::Init(void * api)
     return 1;
 }
 
-dword MARKER::ProcessMessage(MESSAGE * message)
+dword MARKER::ProcessMessage(MESSAGE *message)
 {
     int i;
 

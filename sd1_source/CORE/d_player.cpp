@@ -27,20 +27,20 @@ CORE_PLAYER::CORE_PLAYER()
     m_slot = -1;
 }
 
-void CORE_PLAYER::SetNameTables(char * goodsNames, char * itemNames)
+void CORE_PLAYER::SetNameTables(char *goodsNames, char *itemNames)
 {
     m_goodsNames = goodsNames;
     m_itemNames = itemNames;
 }
 
-int CORE_PLAYER::GetGoods(const char * name)
+int CORE_PLAYER::GetGoods(const char *name)
 {
     if (m_goodsNames)
     {
         int v3 = 0;
         for (int v4 = 0; v4 < 4096; v4 += 32, ++v3)
         {
-            const char * entry = m_goodsNames + v4;
+            const char *entry = m_goodsNames + v4;
             if (!entry)
                 return 0;
             if (!_strcmpi(name, entry))
@@ -54,14 +54,14 @@ int CORE_PLAYER::GetGoods(const char * name)
     return 0;
 }
 
-int CORE_PLAYER::AddGoods(const char * name, int amount)
+int CORE_PLAYER::AddGoods(const char *name, int amount)
 {
     if (m_goodsNames)
     {
         int v3 = 0;
         for (int v4 = 0; v4 < 4096; v4 += 32, ++v3)
         {
-            const char * entry = m_goodsNames + v4;
+            const char *entry = m_goodsNames + v4;
             if (!entry)
                 return 0;
             if (!_strcmpi(name, entry))
@@ -79,14 +79,14 @@ int CORE_PLAYER::AddGoods(const char * name, int amount)
     return 0;
 }
 
-int CORE_PLAYER::GetItem(const char * name)
+int CORE_PLAYER::GetItem(const char *name)
 {
     if (m_itemNames)
     {
         int v3 = 0;
         for (int v4 = 0; v4 < 4096; v4 += 32, ++v3)
         {
-            const char * entry = m_itemNames + v4;
+            const char *entry = m_itemNames + v4;
             if (!entry)
                 return 0;
             if (!_strcmpi(name, entry))
@@ -100,14 +100,14 @@ int CORE_PLAYER::GetItem(const char * name)
     return 0;
 }
 
-int CORE_PLAYER::AddItem(const char * name, int amount)
+int CORE_PLAYER::AddItem(const char *name, int amount)
 {
     if (m_itemNames)
     {
         int v3 = 0;
         for (int v4 = 0; v4 < 4096; v4 += 32, ++v3)
         {
-            const char * entry = m_itemNames + v4;
+            const char *entry = m_itemNames + v4;
             if (!entry)
                 return 0;
             if (!_strcmpi(name, entry))
@@ -126,14 +126,14 @@ int CORE_PLAYER::AddItem(const char * name, int amount)
     return 0;
 }
 
-int CORE_PLAYER::TakeItem(const char * name, int amount)
+int CORE_PLAYER::TakeItem(const char *name, int amount)
 {
     if (m_itemNames)
     {
         int v3 = 0;
         for (int v4 = 0; v4 < 4096; v4 += 32, ++v3)
         {
-            const char * entry = m_itemNames + v4;
+            const char *entry = m_itemNames + v4;
             if (!entry)
                 return 0;
             if (!_strcmpi(name, entry))
@@ -157,10 +157,10 @@ int CORE_PLAYER::TakeItem(const char * name, int amount)
     return 0;
 }
 
-int CORE_PLAYER::FindChild(CORE_PLAYER * child)
+int CORE_PLAYER::FindChild(CORE_PLAYER *child)
 {
     int result = 0;
-    CORE_PLAYER ** p = m_children;
+    CORE_PLAYER **p = m_children;
     do
     {
         if (!*p && result)
@@ -173,7 +173,7 @@ int CORE_PLAYER::FindChild(CORE_PLAYER * child)
     return -1;
 }
 
-int CORE_PLAYER::AddChild(CORE_PLAYER * child)
+int CORE_PLAYER::AddChild(CORE_PLAYER *child)
 {
     if (!child)
         return 3;
@@ -182,7 +182,7 @@ int CORE_PLAYER::AddChild(CORE_PLAYER * child)
         ++slot;
     if (slot >= 8)
         return 2;
-    CORE_PLAYER * oldParent = child->m_parent;
+    CORE_PLAYER *oldParent = child->m_parent;
     m_children[slot] = child;
     if (oldParent)
     {
@@ -202,7 +202,7 @@ int CORE_PLAYER::AddChild(CORE_PLAYER * child)
     return 0;
 }
 
-int CORE_PLAYER::RemoveChild(CORE_PLAYER * child)
+int CORE_PLAYER::RemoveChild(CORE_PLAYER *child)
 {
     int idx = 1;
     while (idx < 8 && m_children[idx] != child)
@@ -215,21 +215,21 @@ int CORE_PLAYER::RemoveChild(CORE_PLAYER * child)
     return 0;
 }
 
-CORE_PLAYER_SAVE * CORE_PLAYER::SaveToBuffer(dword * size)
+CORE_PLAYER_SAVE *CORE_PLAYER::SaveToBuffer(dword *size)
 {
     return SaveRecord(size);
 }
 
-int CORE_PLAYER::LoadFromBuffer(CORE_PLAYER_SAVE * buffer)
+int CORE_PLAYER::LoadFromBuffer(CORE_PLAYER_SAVE *buffer)
 {
     return LoadRecord(buffer);
 }
 
-CORE_PLAYER_SAVE * CORE_PLAYER::SaveRecord(dword * size)
+CORE_PLAYER_SAVE *CORE_PLAYER::SaveRecord(dword *size)
 {
     if (!size)
         return 0;
-    CORE_PLAYER_SAVE * rec = (CORE_PLAYER_SAVE *)malloc(sizeof(CORE_PLAYER_SAVE));
+    CORE_PLAYER_SAVE *rec = (CORE_PLAYER_SAVE *)malloc(sizeof(CORE_PLAYER_SAVE));
     if (!rec)
         return 0;
     rec->size = 2384;
@@ -250,7 +250,7 @@ CORE_PLAYER_SAVE * CORE_PLAYER::SaveRecord(dword * size)
     return rec;
 }
 
-int CORE_PLAYER::LoadRecord(CORE_PLAYER_SAVE * rec)
+int CORE_PLAYER::LoadRecord(CORE_PLAYER_SAVE *rec)
 {
     if (!rec)
         return -1;
@@ -300,7 +300,7 @@ int CORE_PLAYER::LoadRecord(CORE_PLAYER_SAVE * rec)
 
 int CORE_PLAYER::AdvanceTime(int delta)
 {
-    CORE_PLAYER * cur = this;
+    CORE_PLAYER *cur = this;
     for (;;)
     {
         int v3 = delta + cur->m_profile.timeAccum;
@@ -380,18 +380,18 @@ int CORE_PLAYER::AdvanceTime(int delta)
     }
 }
 
-int CORE_PLAYER::SetChildSlot(CORE_PLAYER * other)
+int CORE_PLAYER::SetChildSlot(CORE_PLAYER *other)
 {
     if (!other)
         return 3;
     int v3 = other->m_slot;
     if (v3 < 0 || v3 >= 6)
         return -1;
-    CORE_PLAYER * v4 = m_slots[v3];
+    CORE_PLAYER *v4 = m_slots[v3];
     if (v4)
     {
         int v5 = 0;
-        CORE_PLAYER ** v6 = m_slots;
+        CORE_PLAYER **v6 = m_slots;
         while (v5 < 6 && *v6 != v4)
         {
             ++v6;
@@ -405,7 +405,7 @@ int CORE_PLAYER::SetChildSlot(CORE_PLAYER * other)
     return 0;
 }
 
-int CORE_PLAYER::RemoveChildSlot(CORE_PLAYER * other)
+int CORE_PLAYER::RemoveChildSlot(CORE_PLAYER *other)
 {
     if (!other)
         return 3;
@@ -418,7 +418,7 @@ int CORE_PLAYER::RemoveChildSlot(CORE_PLAYER * other)
     return 0;
 }
 
-int CORE_PLAYER::FindChildSlot(CORE_PLAYER * other)
+int CORE_PLAYER::FindChildSlot(CORE_PLAYER *other)
 {
     int idx = 0;
     while (idx < 6 && m_slots[idx] != other)
@@ -453,7 +453,7 @@ void CORE_SCRIPT::FreeBuffer()
     m_buffer = 0;
 }
 
-int CORE_SCRIPT::SetBasePath(const char * path)
+int CORE_SCRIPT::SetBasePath(const char *path)
 {
     if (!path)
         return 0;
@@ -461,7 +461,7 @@ int CORE_SCRIPT::SetBasePath(const char * path)
     return 1;
 }
 
-int CORE_SCRIPT::Open(const char * fileName)
+int CORE_SCRIPT::Open(const char *fileName)
 {
     strcpy(m_fileName, fileName);
     wsprintfA(m_fullPath, aSS_0, m_basePath, m_fileName);
@@ -550,7 +550,7 @@ int CORE_SCRIPT::GetCurrentRecord()
     return m_currentRecord;
 }
 
-int CORE_SCRIPT::LoadRecordByName(char * name)
+int CORE_SCRIPT::LoadRecordByName(char *name)
 {
     int saved = m_currentRecord;
     if (!m_isOpen)

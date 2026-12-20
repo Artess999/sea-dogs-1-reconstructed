@@ -11,7 +11,7 @@ SMOKE_BASE::SMOKE_BASE()
     m_handle = -1;
 }
 
-dword SMOKE_BASE::Init(void * api)
+dword SMOKE_BASE::Init(void *api)
 {
     (void)api;
     m_flags = 0x10;
@@ -24,7 +24,7 @@ dword SMOKE_BASE::Realize(dword delta)
     return 0;
 }
 
-dword SMOKE_BASE::ProcessMessage(MESSAGE * message)
+dword SMOKE_BASE::ProcessMessage(MESSAGE *message)
 {
     (void)message;
     return 0;

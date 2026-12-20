@@ -14,7 +14,7 @@ void ENGINE_2D_API::BeginFrame()
     lpContext->FlipFrameSimple();
 }
 
-long ENGINE_2D_API::CreateSprite(RECT * rect)
+long ENGINE_2D_API::CreateSprite(RECT *rect)
 {
     if (g_traceEnabled)
     {
@@ -30,7 +30,7 @@ long ENGINE_2D_API::CreateSprite(RECT * rect)
     return -1;
 }
 
-long ENGINE_2D_API::LoadSprite(const char * name)
+long ENGINE_2D_API::LoadSprite(const char *name)
 {
     if (g_traceEnabled)
     {
@@ -57,9 +57,9 @@ void ENGINE_2D_API::FillRect(dword, dword a1, dword a2, dword a3, dword a4, dwor
     lpContext->DrawSpriteBlend((int)a1, (int)a2, (RECT *)a3, (RECT *)a4, (int)a5);
 }
 
-void ENGINE_2D_API::DrawSprite(dword a, dword b, RECT * rc, dword d, dword e)
+void ENGINE_2D_API::DrawSprite(dword a, dword b, RECT *rc, dword d, dword e)
 {
-    LAYER * layer = g_server.m_layerPtrs[m_nLayerIndex];
+    LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
     int index = layer->GetCameraIndexBySlot((int)a);
     if (index < 0)
         return;
@@ -71,7 +71,7 @@ void ENGINE_2D_API::DrawSprite(dword a, dword b, RECT * rc, dword d, dword e)
     lpContext->DrawSpriteClipped((int)b, &out, (RECT *)d, (dword)e);
 }
 
-long ENGINE_2D_API::GetSpriteRect(long id, RECT * out)
+long ENGINE_2D_API::GetSpriteRect(long id, RECT *out)
 {
     RECT rc;
     lpContext->GetSpriteRect((int)id, &rc);
@@ -80,12 +80,12 @@ long ENGINE_2D_API::GetSpriteRect(long id, RECT * out)
     return (long)lpContext->GetSpriteLineSize((int)id);
 }
 
-void ENGINE_2D_API::SetException(void * exception)
+void ENGINE_2D_API::SetException(void *exception)
 {
     lpContext->ReleaseSprite((int)exception);
 }
 
-void ENGINE_2D_API::UnlockSurface(dword a, void * b)
+void ENGINE_2D_API::UnlockSurface(dword a, void *b)
 {
     lpContext->UnlockSprite((int)a, (int)b);
 }
@@ -95,7 +95,7 @@ void ENGINE_2D_API::LockSurfaceRect(dword a, dword b)
     lpContext->FillSprite((int)a, (dword)b);
 }
 
-byte * ENGINE_2D_API::LockSurface(dword a)
+byte *ENGINE_2D_API::LockSurface(dword a)
 {
     return (byte *)lpContext->LockSprite((int)a);
 }
@@ -115,7 +115,7 @@ dword ENGINE_2D_API::GetFrame()
     return (dword)lpContext->IsScreenFlipped();
 }
 
-long ENGINE_2D_API::SaveScreenTga(long id, const char * fileName)
+long ENGINE_2D_API::SaveScreenTga(long id, const char *fileName)
 {
     if (id < 0)
         return -1;
@@ -159,12 +159,12 @@ long ENGINE_2D_API::SaveScreenTga(long id, const char * fileName)
     DWORD written;
     WriteFile(hFile, &header, sizeof(header), &written, 0);
 
-    byte * surface = (byte *)lpContext->LockSprite((int)id);
+    byte *surface = (byte *)lpContext->LockSprite((int)id);
     if (!surface)
         return -1;
 
     dword stride = (dword)lpContext->GetSpriteLineSize((int)id);
-    byte * row = surface + 2 * ((height * stride) >> 1);
+    byte *row = surface + 2 * ((height * stride) >> 1);
     dword rowStep = 2 * (stride >> 1);
     dword lineBytes = 2 * width;
     int rows = (int)height;
@@ -174,7 +174,7 @@ long ENGINE_2D_API::SaveScreenTga(long id, const char * fileName)
         do
         {
             row -= rowStep;
-            word * src = (word *)row;
+            word *src = (word *)row;
             int count = (int)(stride >> 1);
             for (int i = 0; i < count; ++i)
             {

@@ -24,7 +24,7 @@ const char g_funcCopyVertex[] = "void DAMAGE::CopyVertex(TSET_VERTEX & vd, Verte
 
 char g_holeTf[] = "hole.tf";
 
-void * g_log = 0;
+void *g_log = 0;
 
 static __inline dword ScaleColor(dword color, float factor)
 {
@@ -34,11 +34,11 @@ static __inline dword ScaleColor(dword color, float factor)
     return (r << 16) | (g << 8) | b;
 }
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
     srand(GetTickCount());
-    DAMAGE * p = new DAMAGE;
+    DAMAGE *p = new DAMAGE;
     if (!p)
         return 0;
     p->m_164 = 0;
@@ -52,7 +52,7 @@ __declspec(dllexport) Entity * CreateEntity(char * name)
     return p;
 }
 
-dword DAMAGE::Init(void * api)
+dword DAMAGE::Init(void *api)
 {
     try
     {
@@ -96,16 +96,16 @@ dword DAMAGE::Init(void * api)
     }
 }
 
-dword DAMAGE::ProcessMessage(MESSAGE * message)
+dword DAMAGE::ProcessMessage(MESSAGE *message)
 {
     try
     {
-        DAMAGE_ENTITY * entity = 0;
+        DAMAGE_ENTITY *entity = 0;
         if (!message)
             return 0;
 
         MESSAGE_HEAD head = message->head;
-        DAMAGE_MESSAGE_CURSOR cursor = { &message->reserved };
+        DAMAGE_MESSAGE_CURSOR cursor = {&message->reserved};
 
         if (head.type != 14)
         {
@@ -211,15 +211,15 @@ dword DAMAGE::f4(dword delta, dword vp_ind)
         m_service->s27(20, 4);
         m_service->s35(m_matrix);
 
-        DAMAGE_VIEW * viewInfo = (DAMAGE_VIEW *)m_api->v75((dword)m_api->v73(vp_ind));
+        DAMAGE_VIEW *viewInfo = (DAMAGE_VIEW *)m_api->v75((dword)m_api->v73(vp_ind));
         int i;
         if (!m_164)
             m_164 = (DAMAGE_ENTITY *)m_api->v40(m_api->v86(m_id));
 
         if (m_164)
         {
-            float dist = sqrtf((viewInfo->m_20 - m_164->m_148) * (viewInfo->m_20 - m_164->m_148) +
-                               (viewInfo->m_18 - m_164->m_140) * (viewInfo->m_18 - m_164->m_140));
+            float dist = sqrtf((viewInfo->m_20 - m_164->m_148) * (viewInfo->m_20 - m_164->m_148)
+                               + (viewInfo->m_18 - m_164->m_140) * (viewInfo->m_18 - m_164->m_140));
             dword vertexColor = (dword)(int)(dist * 255.0f);
             if (vertexColor > 0xFFFF)
                 vertexColor = 0xFFFF;
@@ -305,7 +305,7 @@ dword DAMAGE::CodeDamageState(int trg, float tx, float ty)
     }
 }
 
-bool DAMAGE::DecodeDamageState(dword data, int & trg, float & tx, float & ty)
+bool DAMAGE::DecodeDamageState(dword data, int &trg, float &tx, float &ty)
 {
     try
     {
@@ -338,9 +338,9 @@ void DAMAGE::SetStain(long geoID, long sobj, long trg, float x, float y, float z
         if (stain < 0)
             return;
 
-        MESH_VERTEX * verts = 0;
-        word * indices = 0;
-        DAMAGE_SEGMENT * seg = 0;
+        MESH_VERTEX *verts = 0;
+        word *indices = 0;
+        DAMAGE_SEGMENT *seg = 0;
         int i = 0;
         int total = 0;
 
@@ -358,7 +358,7 @@ void DAMAGE::SetStain(long geoID, long sobj, long trg, float x, float y, float z
         if (trg >= seg->m_0C)
             return;
 
-        DAMAGE_MODEL_OBJECT * model = m_service->s07(seg->m_04);
+        DAMAGE_MODEL_OBJECT *model = m_service->s07(seg->m_04);
         if (!model)
             return;
 
@@ -555,9 +555,9 @@ void DAMAGE::RestoreStain(long geoID, dword state)
         if (!DecodeDamageState(state, trg, tx, ty))
             return;
 
-        MESH_VERTEX * verts = 0;
-        word * indices = 0;
-        DAMAGE_SEGMENT * seg = 0;
+        MESH_VERTEX *verts = 0;
+        word *indices = 0;
+        DAMAGE_SEGMENT *seg = 0;
         int total = 0;
         int i = 0;
         for (i = 0; total <= trg; ++i)
@@ -639,12 +639,12 @@ void DAMAGE::RestoreStain(long geoID, dword state)
     }
 }
 
-static __inline DAMAGE_VEC3 MakeEdge(TSET_VERTEX * to, TSET_VERTEX * from)
+static __inline DAMAGE_VEC3 MakeEdge(TSET_VERTEX *to, TSET_VERTEX *from)
 {
     return DAMAGE_VEC3(to->x - from->x, to->y - from->y, to->z - from->z);
 }
 
-static __inline DAMAGE_VEC3 MakeCross(DAMAGE_VEC3 & x, DAMAGE_VEC3 & y)
+static __inline DAMAGE_VEC3 MakeCross(DAMAGE_VEC3 &x, DAMAGE_VEC3 &y)
 {
     DAMAGE_VEC3 r;
     r.x = x.y * y.z - x.z * y.y;
@@ -653,7 +653,7 @@ static __inline DAMAGE_VEC3 MakeCross(DAMAGE_VEC3 & x, DAMAGE_VEC3 & y)
     return r;
 }
 
-static __inline void Normalize(DAMAGE_VEC3 & v)
+static __inline void Normalize(DAMAGE_VEC3 &v)
 {
     float len = (float)sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
     float inv = 1.0f / len;
@@ -662,7 +662,7 @@ static __inline void Normalize(DAMAGE_VEC3 & v)
     v.z *= inv;
 }
 
-static __inline void AddNormal(TSET_VERTEX * v, DAMAGE_VEC3 & n)
+static __inline void AddNormal(TSET_VERTEX *v, DAMAGE_VEC3 &n)
 {
     v->x += n.x;
     v->y += n.y;
@@ -695,7 +695,7 @@ void DAMAGE::MoveByNormal(UINT iTrg)
     }
 }
 
-void DAMAGE::CopyVertex(TSET_VERTEX & vd, MESH_VERTEX & vs)
+void DAMAGE::CopyVertex(TSET_VERTEX &vd, MESH_VERTEX &vs)
 {
     try
     {

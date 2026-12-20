@@ -14,7 +14,7 @@ TORNADO_BASE::TORNADO_BASE()
     m_10 = (dword)-1;
 }
 
-dword TORNADO_BASE::Init(void * api)
+dword TORNADO_BASE::Init(void *api)
 {
     (void)api;
     m_0C = 0x10;
@@ -44,7 +44,7 @@ dword TORNADO_BASE::Realize(dword delta)
     return 0;
 }
 
-dword TORNADO_BASE::ProcessMessage(MESSAGE * message)
+dword TORNADO_BASE::ProcessMessage(MESSAGE *message)
 {
     (void)message;
     return 0;

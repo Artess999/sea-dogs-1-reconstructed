@@ -26,7 +26,7 @@ float __stdcall TwnDist(float x1, float y1, float x2, float y2)
     return (float)sqrt(dx * dx + dy * dy);
 }
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
     return new TWN_FONTOMS;
@@ -40,7 +40,7 @@ TWN_FONTOMS::~TWN_FONTOMS()
 {
 }
 
-dword TWN_FONTOMS::Init(void * api)
+dword TWN_FONTOMS::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (m_api)
@@ -88,19 +88,19 @@ dword TWN_FONTOMS::Init(void * api)
     return 0;
 }
 
-dword TWN_FONTOMS::ProcessMessage(MESSAGE * message)
+dword TWN_FONTOMS::ProcessMessage(MESSAGE *message)
 {
     if (!message)
         return (dword)message;
 
     MESSAGE_HEAD head = message->head;
-    dword * p = &message->reserved;
+    dword *p = &message->reserved;
     if (head.type == 0x7E9)
     {
         m_contextId = *p++;
         m_flag = 1;
         dword x = *p++;
-        GAME_TARGET * target = m_target;
+        GAME_TARGET *target = m_target;
         m_active = 1;
         target->m_140 = *(float *)&x;
         target->m_144 = *(float *)p++;
@@ -129,7 +129,7 @@ int TWN_FONTOMS::CheckZombi()
     {
         if (id != (int)m_04)
         {
-            GAME_TARGET * target = (GAME_TARGET *)m_api->v40((dword)id);
+            GAME_TARGET *target = (GAME_TARGET *)m_api->v40((dword)id);
             if (TwnDist(pos.x, pos.z, target->m_140, target->m_148) < g_farDist)
                 nearby = 1;
             if (TwnDist(pos.x, pos.z, target->m_140, target->m_148) < g_nearDist)
@@ -172,7 +172,7 @@ int TWN_FONTOMS::CheckMan()
     {
         if (id != (int)m_04)
         {
-            GAME_TARGET * target = (GAME_TARGET *)m_api->v40((dword)id);
+            GAME_TARGET *target = (GAME_TARGET *)m_api->v40((dword)id);
             if (TwnDist(pos.x, pos.z, target->m_140, target->m_148) < g_farDist)
                 nearby = 1;
             if (TwnDist(pos.x, pos.z, target->m_140, target->m_148) < g_nearDist)
@@ -209,7 +209,7 @@ int TWN_FONTOMS::CheckTrace()
     context[0] = m_contextId;
     context[1] = (dword)-1;
 
-    GAME_TARGET * target = m_target;
+    GAME_TARGET *target = m_target;
 
     m_tracePoints[0].x = target->m_140;
     m_tracePoints[0].y = 0.5f;
@@ -235,17 +235,20 @@ int TWN_FONTOMS::CheckTrace()
     int third = 0;
 
     if (m_service->v32((float *)&m_tracePoints[0], (float *)&m_tracePoints[3], &outScalar, &outScalar, &outScalar,
-                       m_traceOut, 1, context) <= g_oneF)
+                       m_traceOut, 1, context)
+        <= g_oneF)
         first = 1;
 
     second = 1;
     if (m_service->v32((float *)&m_tracePoints[0], (float *)&m_tracePoints[4], &outScalar, &outScalar, &outScalar,
-                       m_traceOut, 1, context) > g_oneF)
+                       m_traceOut, 1, context)
+        > g_oneF)
         second = 0;
 
     third = 1;
     if (m_service->v32((float *)&m_tracePoints[0], (float *)&m_tracePoints[5], &outScalar, &outScalar, &outScalar,
-                       m_traceOut, 1, context) > g_oneF)
+                       m_traceOut, 1, context)
+        > g_oneF)
         third = 0;
 
     return third + 2 * (second + 2 * first);
@@ -330,7 +333,7 @@ dword TWN_FONTOMS::Realize(dword delta)
         if (m_speed > g_zeroF && m_timer > 6000)
         {
             int r = rand();
-            float where[3] = { oldX, oldY, oldZ };
+            float where[3] = {oldX, oldY, oldZ};
             m_timer = 8 * (25 * (r % 10));
             m_service3->v01("chicken", where);
         }
@@ -345,8 +348,8 @@ dword TWN_FONTOMS::Realize(dword delta)
             m_service->v23(m_animHandle, (float)m_frame);
             ++m_frame;
         }
-        else if (m_actions[m_queue[(signed char)m_slot]].start_action >
-                 m_actions[m_queue[(signed char)m_slot]].end_action)
+        else if (m_actions[m_queue[(signed char)m_slot]].start_action
+                 > m_actions[m_queue[(signed char)m_slot]].end_action)
         {
             m_service->v23(m_animHandle, (float)m_frame);
             --m_frame;
@@ -385,44 +388,44 @@ dword TWN_FONTOMS::Execute(dword delta)
     return 1;
 }
 
-void TWN_FONTOMS::LoadActions(const char * filename)
+void TWN_FONTOMS::LoadActions(const char *filename)
 {
-    char names[TWN_FONTOMS_ACTIONS][35] = { "stand_atack",
-                                            "stand_calm",
-                                            "start_walk",
-                                            "cyrcle_walk",
-                                            "finish_walk",
-                                            "stap_back_calm",
-                                            "turn_right_calm",
-                                            "turn_left_calm",
-                                            "to_atack_pos",
-                                            "to_stand_pos",
-                                            "stap_forward_atack",
-                                            "stap_back_atack",
-                                            "turn_right_atack",
-                                            "turn_left_atack",
-                                            "hit_1",
-                                            "hit_2",
-                                            "hit_3",
-                                            "hit_4",
-                                            "block_1",
-                                            "block_2",
-                                            "block_3",
-                                            "block_4",
-                                            "death_1",
-                                            "death_2",
-                                            "do_some1",
-                                            "do_some2",
-                                            "do_some3",
-                                            "hi_1",
-                                            "hi_2",
-                                            "talk_1",
-                                            "talk_2",
-                                            "talk_3",
-                                            "talk_4",
-                                            "0" };
+    char names[TWN_FONTOMS_ACTIONS][35] = {"stand_atack",
+                                           "stand_calm",
+                                           "start_walk",
+                                           "cyrcle_walk",
+                                           "finish_walk",
+                                           "stap_back_calm",
+                                           "turn_right_calm",
+                                           "turn_left_calm",
+                                           "to_atack_pos",
+                                           "to_stand_pos",
+                                           "stap_forward_atack",
+                                           "stap_back_atack",
+                                           "turn_right_atack",
+                                           "turn_left_atack",
+                                           "hit_1",
+                                           "hit_2",
+                                           "hit_3",
+                                           "hit_4",
+                                           "block_1",
+                                           "block_2",
+                                           "block_3",
+                                           "block_4",
+                                           "death_1",
+                                           "death_2",
+                                           "do_some1",
+                                           "do_some2",
+                                           "do_some3",
+                                           "hi_1",
+                                           "hi_2",
+                                           "talk_1",
+                                           "talk_2",
+                                           "talk_3",
+                                           "talk_4",
+                                           "0"};
 
-    TWN_IDF * file = &m_file;
+    TWN_IDF *file = &m_file;
     if (file->Open(filename))
     {
         memset(m_actions, 0, sizeof(m_actions));
@@ -430,7 +433,7 @@ void TWN_FONTOMS::LoadActions(const char * filename)
         while (strlen(file->FindField(record, "name")) != 1)
         {
             int row = 0;
-            char * current = names[0];
+            char *current = names[0];
             while (strcmp(file->FindField(record, "name"), current) != 0)
             {
                 if (!strcmp(current, "0"))
@@ -444,7 +447,7 @@ void TWN_FONTOMS::LoadActions(const char * filename)
 
             if (row >= 0)
             {
-                TWN_ACTION * action = &m_actions[row];
+                TWN_ACTION *action = &m_actions[row];
                 sscanf(file->FindField(record, "name"), "%s", action->name);
                 sscanf(file->FindField(record, "start_action"), "%d", &action->start_action);
                 sscanf(file->FindField(record, "end_action"), "%d", &action->end_action);

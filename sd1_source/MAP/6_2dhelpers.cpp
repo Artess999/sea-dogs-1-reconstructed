@@ -5,7 +5,7 @@
 #include <string.h>
 #include "MAP.h"
 
-void __fastcall MapRegisterApi2D(API2D * api2d)
+void __fastcall MapRegisterApi2D(API2D *api2d)
 {
     g_blitApi2d = api2d;
     for (int i = 0; i < 0x400; ++i)
@@ -23,9 +23,9 @@ void __stdcall MapSetScale(float sx, float sy)
     g_scaleY = sy;
 }
 
-int __fastcall MapFileExists(const char * name)
+int __fastcall MapFileExists(const char *name)
 {
-    FILE * f = fopen(name, aR_FA3C);
+    FILE *f = fopen(name, aR_FA3C);
     if (f)
     {
         fclose(f);
@@ -48,21 +48,21 @@ void MapBlitBackground()
     }
 }
 
-char * __fastcall MapFindToken(const char * text, const char * token)
+char *__fastcall MapFindToken(const char *text, const char *token)
 {
     if (!text || !token)
         return 0;
     if (!strlen(text))
         return 0;
-    const char * search = text;
-    const char * tokenBase = token;
+    const char *search = text;
+    const char *tokenBase = token;
     unsigned int textSize = (unsigned int)strlen(text) + 1;
     int scanLimit = (int)textSize - 1;
     int tokenLength = (int)strlen(token);
     bool matched = false;
     for (int scanned = 0; scanned < scanLimit; ++scanned, ++search)
     {
-        const char * start = search;
+        const char *start = search;
         token = tokenBase;
         if (*search == *token)
         {
@@ -97,11 +97,11 @@ char * __fastcall MapFindToken(const char * text, const char * token)
     return (char *)search;
 }
 
-char * __fastcall MapSplitToken(const char * s, char * out, const char * delim)
+char *__fastcall MapSplitToken(const char *s, char *out, const char *delim)
 {
     if (!s || !out || !delim)
         return 0;
-    char * dst = out;
+    char *dst = out;
     int remaining = (int)strlen(s) - 1;
     if (remaining >= 0)
     {
@@ -114,16 +114,16 @@ char * __fastcall MapSplitToken(const char * s, char * out, const char * delim)
         } while (remaining-- != 0);
     }
     *dst = 0;
-    const char * result = s + 1;
+    const char *result = s + 1;
     if (remaining <= 0)
         return (char *)s;
     return (char *)result;
 }
 
-void __fastcall MapReadFile(const char * name, void * buf, size_t size)
+void __fastcall MapReadFile(const char *name, void *buf, size_t size)
 {
     memset(buf, 0, size);
-    FILE * f = fopen(name, aRb_0);
+    FILE *f = fopen(name, aRb_0);
     if (f)
     {
         fread(buf, size, 1, f);
@@ -131,14 +131,14 @@ void __fastcall MapReadFile(const char * name, void * buf, size_t size)
     }
 }
 
-int __fastcall MapLoadImageVariant(const char * name, const char * suffix, const char * prefix)
+int __fastcall MapLoadImageVariant(const char *name, const char *suffix, const char *prefix)
 {
     char base[256];
     char buffer[256];
     if (name)
     {
-        const char * src = name;
-        char * dst = base;
+        const char *src = name;
+        char *dst = base;
         unsigned int length = (unsigned int)strlen(name) + 1;
         int remaining = (int)length - 2;
         char delim = aComma_FA40[0];
@@ -175,7 +175,7 @@ void __fastcall MapReleaseSurfaces()
     g_surfaceCount = 0;
 }
 
-int __fastcall MapCreateSurface(RECT * rc)
+int __fastcall MapCreateSurface(RECT *rc)
 {
     int result = (int)g_blitApi2d->v02(rc);
     if (result >= 0)
@@ -187,7 +187,7 @@ int __fastcall MapCreateSurface(RECT * rc)
     return result;
 }
 
-int __fastcall MapLoadImage(const char * name, const char * prefix)
+int __fastcall MapLoadImage(const char *name, const char *prefix)
 {
     char path[256];
     word prefixWord = *(word *)g_imagePrefix;
@@ -212,7 +212,7 @@ int __fastcall MapLoadImage(const char * name, const char * prefix)
     return result;
 }
 
-void __fastcall MapClipScreenRects(RECT * src, RECT * dst)
+void __fastcall MapClipScreenRects(RECT *src, RECT *dst)
 {
     int screenWidth = (int)(g_scaleX * flt_1001bbb8 + flt_1001bbb4);
     int screenHeight = (int)(g_scaleY * flt_1001bbb0 + flt_1001bbb4);
@@ -249,7 +249,7 @@ void __fastcall MapClipScreenRects(RECT * src, RECT * dst)
     }
 }
 
-void __fastcall MapClipRects(RECT * src, RECT * dst, RECT * bounds)
+void __fastcall MapClipRects(RECT *src, RECT *dst, RECT *bounds)
 {
     int boundsRight = bounds->right;
     int boundsBottom = bounds->bottom;
@@ -333,7 +333,7 @@ void __fastcall MapBlitImageRaw(int surface, int image, int x, int y, int flag)
     }
 }
 
-void __fastcall MapBlitClipped(int surface, int image, RECT * bounds, int dx, int dy, int flag)
+void __fastcall MapBlitClipped(int surface, int image, RECT *bounds, int dx, int dy, int flag)
 {
     if (surface >= -2 && image >= 0)
     {
@@ -347,7 +347,7 @@ void __fastcall MapBlitClipped(int surface, int image, RECT * bounds, int dx, in
     }
 }
 
-void __fastcall MapBlitRect(int surface, int image, RECT * rect, int flag)
+void __fastcall MapBlitRect(int surface, int image, RECT *rect, int flag)
 {
     if (surface >= -2 && image >= 0)
     {
@@ -358,7 +358,7 @@ void __fastcall MapBlitRect(int surface, int image, RECT * rect, int flag)
     }
 }
 
-void __fastcall MapBlitRectAt(int surface, int image, RECT * rect, int dx, int dy, int flag)
+void __fastcall MapBlitRectAt(int surface, int image, RECT *rect, int dx, int dy, int flag)
 {
     if (surface >= -2 && image >= 0)
     {
@@ -373,7 +373,7 @@ void __fastcall MapBlitRectAt(int surface, int image, RECT * rect, int dx, int d
     }
 }
 
-void __fastcall MapBlitScaled(int surface, int image, RECT * rect, int, int, int flag)
+void __fastcall MapBlitScaled(int surface, int image, RECT *rect, int, int, int flag)
 {
     if (surface >= -2 && image >= 0)
     {
@@ -386,7 +386,7 @@ void __fastcall MapBlitScaled(int surface, int image, RECT * rect, int, int, int
     }
 }
 
-void __fastcall MapBlitRects(int surface, int image, RECT * dst, RECT * src, int flag)
+void __fastcall MapBlitRects(int surface, int image, RECT *dst, RECT *src, int flag)
 {
     if (surface >= -2 && image >= 0)
     {
@@ -410,9 +410,9 @@ MAP_UI_MANAGER::~MAP_UI_MANAGER()
 {
 }
 
-void MAP_UI_MANAGER::UiAdd(void * widget_)
+void MAP_UI_MANAGER::UiAdd(void *widget_)
 {
-    MAP_WINDOW_BASE * widget = (MAP_WINDOW_BASE *)widget_;
+    MAP_WINDOW_BASE *widget = (MAP_WINDOW_BASE *)widget_;
     if (!widget)
         return;
     int i;
@@ -442,9 +442,9 @@ void MAP_UI_MANAGER::UiAdd(void * widget_)
     }
 }
 
-int MAP_UI_MANAGER::UiRemove(void * widget_)
+int MAP_UI_MANAGER::UiRemove(void *widget_)
 {
-    MAP_WINDOW_BASE * widget = (MAP_WINDOW_BASE *)widget_;
+    MAP_WINDOW_BASE *widget = (MAP_WINDOW_BASE *)widget_;
     if (widget && widget->Activate())
     {
         for (int i = 0; i < count; ++i)
@@ -521,7 +521,7 @@ int MAP_UI_MANAGER::UiMouseMove(int a2)
     return 1;
 }
 
-int MAP_UI_MANAGER::UiNotify(void * a2)
+int MAP_UI_MANAGER::UiNotify(void *a2)
 {
     int c = count;
     for (int i = c - 1; i >= 0; --i)
@@ -537,7 +537,7 @@ void MAP_UI_MANAGER::UiBringToFront(int index)
         return;
     if (widgets[0]->m_058)
         return;
-    MAP_WINDOW_BASE * target = widgets[index];
+    MAP_WINDOW_BASE *target = widgets[index];
     if (!target->m_054)
         return;
     int i;

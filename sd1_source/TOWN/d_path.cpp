@@ -6,15 +6,15 @@
 // 0x1000BA60
 // Find the first occurrence of token in text.  On success returns the
 // character following the token with leading spaces skipped.
-const char * __fastcall TWN_FindToken(const char * text, const char * token)
+const char *__fastcall TWN_FindToken(const char *text, const char *token)
 {
     if (!text || !token)
         return 0;
     if (!strlen(text))
         return 0;
 
-    const char * search = text;
-    const char * tokenBase = token;
+    const char *search = text;
+    const char *tokenBase = token;
     unsigned int textSize = (unsigned int)strlen(text) + 1;
     int scanLimit = (int)textSize - 1;
     int tokenLength = (int)strlen(token);
@@ -22,7 +22,7 @@ const char * __fastcall TWN_FindToken(const char * text, const char * token)
 
     for (int scanned = 0; scanned < scanLimit; ++scanned, ++search)
     {
-        const char * start = search;
+        const char *start = search;
         token = tokenBase;
         if (*search == *token)
         {
@@ -63,7 +63,7 @@ TWN_PATH::~TWN_PATH()
 }
 
 // 0x1000BB20
-TWN_PATH::TWN_PATH(const char * file, const char * dir, const char * lang)
+TWN_PATH::TWN_PATH(const char *file, const char *dir, const char *lang)
 {
     GetCurrentDirectoryA(0xFF, m_dir);
     strcat(m_dir, "\\");
@@ -83,15 +83,15 @@ TWN_PATH::TWN_PATH(const char * file, const char * dir, const char * lang)
 
 // 0x1000BC00
 // Expand #key# tokens from the localized interface.ini file.
-const char * TWN_PATH::ResolveTemplate(char * source)
+const char *TWN_PATH::ResolveTemplate(char *source)
 {
     char destination[1024];
     char keyName[1024];
     char returned[1024];
     memset(destination, 0, sizeof(destination));
-    const char * segment = source;
-    const char * p = TWN_FindToken(source, asc_1001CF00);
-    const char * result = p;
+    const char *segment = source;
+    const char *p = TWN_FindToken(source, asc_1001CF00);
+    const char *result = p;
     if (p)
     {
         do
@@ -99,7 +99,7 @@ const char * TWN_PATH::ResolveTemplate(char * source)
             strncat(destination, segment, (size_t)(p - segment - 1));
             segment = p;
             int len = (int)strlen(segment) + 1;
-            char * dst = keyName;
+            char *dst = keyName;
             int remaining = len - 2;
             if (len != 1)
             {
@@ -129,7 +129,7 @@ const char * TWN_PATH::ResolveTemplate(char * source)
 }
 
 // 0x1000BD80
-void TWN_PATH::ResolveKey(char * buffer, const char * token)
+void TWN_PATH::ResolveKey(char *buffer, const char *token)
 {
     if (buffer && token)
     {
@@ -139,7 +139,7 @@ void TWN_PATH::ResolveKey(char * buffer, const char * token)
 }
 
 // 0x1000F270
-void TWN_PATH::ResolveText(char * source)
+void TWN_PATH::ResolveText(char *source)
 {
     if (!source)
         return;
@@ -167,27 +167,27 @@ void TWN_PATH::ResolveText(char * source)
 
 // 0x1000BDB0
 // Expand @key@ tokens from the main INI file (m_dir).
-const char * TWN_PATH::ResolveApp(const char * app, char * source)
+const char *TWN_PATH::ResolveApp(const char *app, char *source)
 {
     char returned[1024];
     char expanded[1024];
     char destination[1024];
     char keyName[1024];
     memset(destination, 0, sizeof(destination));
-    const char * segment = source;
-    const char * p = TWN_FindToken(source, asc_1001CF24);
-    const char * result = p;
-    const char * next = 0;
+    const char *segment = source;
+    const char *p = TWN_FindToken(source, asc_1001CF24);
+    const char *result = p;
+    const char *next = 0;
     if (p)
     {
         while (1)
         {
             strncat(destination, segment, (size_t)(p - segment - 1));
-            const char * keyPos = p;
+            const char *keyPos = p;
             if (p)
             {
                 int len = (int)strlen(p) + 1;
-                char * dst = keyName;
+                char *dst = keyName;
                 int remaining = len - 2;
                 if (len != 1)
                 {
@@ -248,12 +248,12 @@ const char * TWN_PATH::ResolveApp(const char * app, char * source)
 }
 
 // 0x1000C020
-const char * TWN_PATH::ReadKey(const char * app, const char * key, char * out)
+const char *TWN_PATH::ReadKey(const char *app, const char *key, char *out)
 {
     char expanded[1024];
     GetPrivateProfileStringA(app, key, byte_1001F598, out, 0x400, m_dir);
     ResolveTemplate(out);
-    const char * result = ResolveApp(app, out);
+    const char *result = ResolveApp(app, out);
     unsigned int outCount = 0;
     expanded[0] = 0;
     if (out)
@@ -284,7 +284,7 @@ const char * TWN_PATH::ReadKey(const char * app, const char * key, char * out)
 }
 
 // 0x1000C130
-char * TWN_PATH::GetKey(const char * app, const char * key)
+char *TWN_PATH::GetKey(const char *app, const char *key)
 {
     char expanded[1024];
     GetPrivateProfileStringA(app, key, byte_1001F59C, m_value, 0x400, m_dir);
@@ -319,7 +319,7 @@ char * TWN_PATH::GetKey(const char * app, const char * key)
 }
 
 // 0x1000C250
-const char * TWN_PATH::GetKeyInto(const char * app, const char * key, char * source)
+const char *TWN_PATH::GetKeyInto(const char *app, const char *key, char *source)
 {
     char expanded[1024];
     GetPrivateProfileStringA(app, key, byte_1001F59C, m_value, 0x400, m_dir);
@@ -373,7 +373,7 @@ const char * TWN_PATH::GetKeyInto(const char * app, const char * key, char * sou
 }
 
 // 0x1000C3B0
-void TWN_PATH::GetRectKey(const char * app, const char * key, int * out, float scaleX, float scaleY)
+void TWN_PATH::GetRectKey(const char *app, const char *key, int *out, float scaleX, float scaleY)
 {
     char expanded[1024];
     GetPrivateProfileStringA(app, key, byte_1001F59C, m_value, 0x400, m_dir);
@@ -416,7 +416,7 @@ void TWN_PATH::GetRectKey(const char * app, const char * key, int * out, float s
 }
 
 // 0x1000C550
-void TWN_PATH::GetIntList(const char * app, const char * key, int * out, int count)
+void TWN_PATH::GetIntList(const char *app, const char *key, int *out, int count)
 {
     char expanded[1024];
     GetPrivateProfileStringA(app, key, byte_1001F59C, m_value, 0x400, m_dir);
@@ -453,7 +453,7 @@ void TWN_PATH::GetIntList(const char * app, const char * key, int * out, int cou
     int height = 0;
     // The reference uses the fourth stack argument as the %s destination
     // pointer (callers pass 0 when no trailing token is expected).
-    char * trailing = (char *)count;
+    char *trailing = (char *)count;
     sscanf(m_value, aDDDDS, &left, &top, &width, &height, trailing);
     out[0] = left;
     out[1] = top;

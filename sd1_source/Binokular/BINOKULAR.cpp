@@ -3,13 +3,13 @@
 #include <string.h>
 #include "BINOKULAR.h"
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
     return new BINOKULAR;
 }
 
-dword BINOKULAR::Init(void * api)
+dword BINOKULAR::Init(void *api)
 {
     m_api = (VAPI *)api;
     m_service = (SERVICE *)m_api->v59(m_api->v50(), 2);
@@ -30,7 +30,7 @@ dword BINOKULAR::f4(dword a, dword b)
         long size[2];
         m_api->v29(size);
 
-        BINOKULAR_CAMERA * cam = (BINOKULAR_CAMERA *)m_api->v75(0);
+        BINOKULAR_CAMERA *cam = (BINOKULAR_CAMERA *)m_api->v75(0);
 
         if (!cam)
             return 0;
@@ -62,7 +62,7 @@ dword BINOKULAR::f4(dword a, dword b)
     return 1;
 }
 
-void BINOKULAR::SetQuad(TEXTURED_SPRITE_FACE * q, float x, float y, float u, float v, float w, float h, dword color,
+void BINOKULAR::SetQuad(TEXTURED_SPRITE_FACE *q, float x, float y, float u, float v, float w, float h, dword color,
                         dword back)
 {
     q->x = x;

@@ -32,13 +32,13 @@ extern char g_class[];
 extern char g_loadError[];
 extern char g_errorLoad[];
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
     return new DRUNKARD;
 }
 
-dword DRUNKARD::Init(void * api)
+dword DRUNKARD::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -86,108 +86,108 @@ dword DRUNKARD::f5(dword a, dword b, dword c)
     return 0;
 }
 
-dword DRUNKARD::ProcessMessage(MESSAGE * message)
+dword DRUNKARD::ProcessMessage(MESSAGE *message)
 {
     if (!message)
         return 0;
 
     MESSAGE_HEAD head = message->head;
-    DRUNKARD_MESSAGE_CURSOR cursor = { &message->reserved };
+    DRUNKARD_MESSAGE_CURSOR cursor = {&message->reserved};
 
     switch (head.type)
     {
-    case 0x7E9:
-    {
-        dword len = *cursor.words++;
-        memcpy(m_modelName, cursor.bytes, len);
-        cursor.bytes += len;
-
-        sprintf(m_modelPath, g_worldFormat, m_modelName);
-        LoadAnimSet(m_modelPath);
-
-        m_modelHandle = m_api->v35(g_model, 2, 0);
-        GAME_TARGET * target = (GAME_TARGET *)m_api->v40(m_modelHandle);
-        m_target = target;
-
-        if (target)
+        case 0x7E9:
         {
-            m_api->v08(target->m_010);
-            m_animObject = m_api->v06(1, m_modelName);
-            target->m_010 = m_animObject;
-            target->flags |= 0x802;
-            target->m_134 = m_service->v19(m_animObject, target->m_11C, target->m_110);
-            target->m_128[0] = 0.0f;
-            target->m_128[1] = 0.0f;
-            target->m_128[2] = 0.0f;
-            target->m_140 = 0.0f;
-            target->m_144 = 0.0f;
-            target->m_148 = 4.0f;
+            dword len = *cursor.words++;
+            memcpy(m_modelName, cursor.bytes, len);
+            cursor.bytes += len;
+
+            sprintf(m_modelPath, g_worldFormat, m_modelName);
+            LoadAnimSet(m_modelPath);
+
+            m_modelHandle = m_api->v35(g_model, 2, 0);
+            GAME_TARGET *target = (GAME_TARGET *)m_api->v40(m_modelHandle);
+            m_target = target;
+
+            if (target)
+            {
+                m_api->v08(target->m_010);
+                m_animObject = m_api->v06(1, m_modelName);
+                target->m_010 = m_animObject;
+                target->flags |= 0x802;
+                target->m_134 = m_service->v19(m_animObject, target->m_11C, target->m_110);
+                target->m_128[0] = 0.0f;
+                target->m_128[1] = 0.0f;
+                target->m_128[2] = 0.0f;
+                target->m_140 = 0.0f;
+                target->m_144 = 0.0f;
+                target->m_148 = 4.0f;
+            }
+
+            int count = m_service->v20(m_target->m_010);
+            m_btl1Count = 0;
+            m_btl2Count = 0;
+            m_mug1Count = 0;
+            m_mug2Count = 0;
+
+            for (int i = 0; i < count; ++i)
+            {
+                DRUNKARD_FRAME *frame = (DRUNKARD_FRAME *)m_service->v21(&m_22470, &m_22474, m_target->m_010, i);
+
+                memcpy(m_modelName, frame->name, 4);
+                m_currentFrame = frame;
+                m_modelName[4] = 0;
+
+                // Four-character frame tags plus the NUL copied into name[4].
+                if (memcmp(m_modelName, g_btl1, 5) == 0)
+                    m_btl1[m_btl1Count++] = m_currentFrame;
+                if (memcmp(m_modelName, g_btl2, 5) == 0)
+                    m_btl2[m_btl2Count++] = m_currentFrame;
+                if (memcmp(m_modelName, g_mug1, 5) == 0)
+                    m_mug1[m_mug1Count++] = m_currentFrame;
+                if (memcmp(m_modelName, g_mug2, 5) == 0)
+                    m_mug2[m_mug2Count++] = m_currentFrame;
+            }
+
+            m_2316C = m_animObject;
+            m_service->v23(m_animObject, 0.0f);
+
+            GAME_TARGET *t = m_target;
+            dword value5;
+
+            unk_23150 = *cursor.words++;
+            m_23170.u = *cursor.words++;
+            t->m_140 = m_23170.f;
+            m_23170.u = *cursor.words++;
+            t->m_144 = m_23170.f;
+            m_23170.u = *cursor.words++;
+            t->m_148 = m_23170.f;
+            m_23170.u = *cursor.words++;
+            value5 = *cursor.words;
+            unk_2317C = value5;
+            unk_7C = value5;
+            m_values.f[0] = t->m_140;
+            m_values.f[1] = t->m_144;
+            m_values.f[2] = t->m_148;
+            m_values.f[4] = t->m_150 = m_23170.f;
+
+            m_queue[(m_slot + 1) % 15] = 1;
+            m_frameEnd = 0;
+            m_frame = 0;
+            m_accum = 0;
+            m_active = 1;
         }
-
-        int count = m_service->v20(m_target->m_010);
-        m_btl1Count = 0;
-        m_btl2Count = 0;
-        m_mug1Count = 0;
-        m_mug2Count = 0;
-
-        for (int i = 0; i < count; ++i)
-        {
-            DRUNKARD_FRAME * frame = (DRUNKARD_FRAME *)m_service->v21(&m_22470, &m_22474, m_target->m_010, i);
-
-            memcpy(m_modelName, frame->name, 4);
-            m_currentFrame = frame;
-            m_modelName[4] = 0;
-
-            // Four-character frame tags plus the NUL copied into name[4].
-            if (memcmp(m_modelName, g_btl1, 5) == 0)
-                m_btl1[m_btl1Count++] = m_currentFrame;
-            if (memcmp(m_modelName, g_btl2, 5) == 0)
-                m_btl2[m_btl2Count++] = m_currentFrame;
-            if (memcmp(m_modelName, g_mug1, 5) == 0)
-                m_mug1[m_mug1Count++] = m_currentFrame;
-            if (memcmp(m_modelName, g_mug2, 5) == 0)
-                m_mug2[m_mug2Count++] = m_currentFrame;
-        }
-
-        m_2316C = m_animObject;
-        m_service->v23(m_animObject, 0.0f);
-
-        GAME_TARGET * t = m_target;
-        dword value5;
-
-        unk_23150 = *cursor.words++;
-        m_23170.u = *cursor.words++;
-        t->m_140 = m_23170.f;
-        m_23170.u = *cursor.words++;
-        t->m_144 = m_23170.f;
-        m_23170.u = *cursor.words++;
-        t->m_148 = m_23170.f;
-        m_23170.u = *cursor.words++;
-        value5 = *cursor.words;
-        unk_2317C = value5;
-        unk_7C = value5;
-        m_values.f[0] = t->m_140;
-        m_values.f[1] = t->m_144;
-        m_values.f[2] = t->m_148;
-        m_values.f[4] = t->m_150 = m_23170.f;
-
-        m_queue[(m_slot + 1) % 15] = 1;
-        m_frameEnd = 0;
-        m_frame = 0;
-        m_accum = 0;
-        m_active = 1;
-    }
-    break;
-    case 0x2380:
-    case 0x238C:
-        m_mode = 1;
         break;
-    case 0x2381:
-    case 0x2397:
-        m_mode = 0;
-        break;
-    default:
-        break;
+        case 0x2380:
+        case 0x238C:
+            m_mode = 1;
+            break;
+        case 0x2381:
+        case 0x2397:
+            m_mode = 0;
+            break;
+        default:
+            break;
     }
     return 1;
 }
@@ -332,12 +332,12 @@ dword DRUNKARD::Realize(dword delta)
     return 1;
 }
 
-void DRUNKARD::LoadAnimSet(const char * filename)
+void DRUNKARD::LoadAnimSet(const char *filename)
 {
-    char names[45][45] = { "do_some1", "do_some2", "do_some3",    "do_some4",    "do_some5", "do_some6",
-                           "do_some7", "do_some8", "talk_2_some", "some_2_talk", "talk_1",   "talk_2",
-                           "talk_3",   "talk_4",   "talk_5",      "talk_6",      "talk_7",   "talk_8",
-                           "talk_9",   "talk_10",  "talk_11",     "talk_12",     "btl_on",   "0" };
+    char names[45][45] = {"do_some1", "do_some2", "do_some3",    "do_some4",    "do_some5", "do_some6",
+                          "do_some7", "do_some8", "talk_2_some", "some_2_talk", "talk_1",   "talk_2",
+                          "talk_3",   "talk_4",   "talk_5",      "talk_6",      "talk_7",   "talk_8",
+                          "talk_9",   "talk_10",  "talk_11",     "talk_12",     "btl_on",   "0"};
     char path[256];
     char selected[256];
 
@@ -360,7 +360,7 @@ void DRUNKARD::LoadAnimSet(const char * filename)
         {
             while (1)
             {
-                const char * found = m_file.FindField(record, g_nameRecord);
+                const char *found = m_file.FindField(record, g_nameRecord);
                 if (_strcmpi(found, path) == 0)
                 {
                     strcpy(selected, g_characters);
@@ -383,7 +383,7 @@ void DRUNKARD::LoadAnimSet(const char * filename)
             while (strlen(m_file.FindField(rec, g_nameWhile)) > 1)
             {
                 int row = 0;
-                const char * name = names[0];
+                const char *name = names[0];
                 for (;;)
                 {
                     if (strcmp(m_file.FindField(rec, g_nameMatch), name) == 0)

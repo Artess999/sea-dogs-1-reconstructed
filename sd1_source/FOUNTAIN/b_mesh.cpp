@@ -7,13 +7,13 @@
 // FOUNTAIN.dll: module-global geometry, texture groups and draw submission
 // (one translation unit).
 
-FOUNTAIN_TEXGROUP g_tex1[3] = { { 1, { 0, 0, 0 }, 16, { "vsplesk.tf", 0, 0, 0 }, { 0xFFFFFFFF, 0, 0, 0 } },
-                                { 1, { 0, 0, 0 }, 16, { "vsplesk_1.tf", 0, 0, 0 }, { 0xFFFFFFFF, 0, 0, 0 } },
-                                { 1, { 0, 0, 0 }, 16, { "vsplesk_2.tf", 0, 0, 0 }, { 0xFFFFFFFF, 0, 0, 0 } } };
+FOUNTAIN_TEXGROUP g_tex1[3] = {{1, {0, 0, 0}, 16, {"vsplesk.tf", 0, 0, 0}, {0xFFFFFFFF, 0, 0, 0}},
+                               {1, {0, 0, 0}, 16, {"vsplesk_1.tf", 0, 0, 0}, {0xFFFFFFFF, 0, 0, 0}},
+                               {1, {0, 0, 0}, 16, {"vsplesk_2.tf", 0, 0, 0}, {0xFFFFFFFF, 0, 0, 0}}};
 
-FOUNTAIN_TEXGROUP g_tex2[3] = { { 1, { 0, 0, 0 }, 16, { "fountan.tf", 0, 0, 0 }, { 0xFFFFFFFF, 0, 0, 0 } },
-                                { 1, { 0, 0, 0 }, 16, { "fountan.tf", 0, 0, 0 }, { 0xFFFFFFFF, 0, 0, 0 } },
-                                { 1, { 0, 0, 0 }, 16, { "fountan.tf", 0, 0, 0 }, { 0xFFFFFFFF, 0, 0, 0 } } };
+FOUNTAIN_TEXGROUP g_tex2[3] = {{1, {0, 0, 0}, 16, {"fountan.tf", 0, 0, 0}, {0xFFFFFFFF, 0, 0, 0}},
+                               {1, {0, 0, 0}, 16, {"fountan.tf", 0, 0, 0}, {0xFFFFFFFF, 0, 0, 0}},
+                               {1, {0, 0, 0}, 16, {"fountan.tf", 0, 0, 0}, {0xFFFFFFFF, 0, 0, 0}}};
 
 FOUNTAIN_MESH::FOUNTAIN_MESH()
 {
@@ -78,7 +78,7 @@ FOUNTAIN_MESH::FOUNTAIN_MESH()
         angle += 0.7853981633974475;
     }
 
-    FOUNTAIN_VERTEX * c = &m_template[24];
+    FOUNTAIN_VERTEX *c = &m_template[24];
     c->u = 0.125f;
     c->v = 0.125f;
     c->x = 0.0f;
@@ -87,7 +87,7 @@ FOUNTAIN_MESH::FOUNTAIN_MESH()
 
     for (int k = 0; k < 8; k++)
     {
-        FOUNTAIN_TRI * ft = &m_tri[8 + k];
+        FOUNTAIN_TRI *ft = &m_tri[8 + k];
         ft->i0 = k + 16;
         ft->i1 = 24;
         ft->i2 = ((k + 1) % 8) + 16;
@@ -110,7 +110,7 @@ FOUNTAIN_MESH::~FOUNTAIN_MESH()
 {
 }
 
-void FOUNTAIN_MESH::LoadTextures(SERVICE * renderer)
+void FOUNTAIN_MESH::LoadTextures(SERVICE *renderer)
 {
     for (int i = 0; i < 3; i++)
     {
@@ -127,7 +127,7 @@ int FOUNTAIN_MESH::RandType()
     return rand() % 3;
 }
 
-void FOUNTAIN_MESH::Render(FOUNTAIN_PARTICLE * particle, FOUNTAIN_SEA * sea)
+void FOUNTAIN_MESH::Render(FOUNTAIN_PARTICLE *particle, FOUNTAIN_SEA *sea)
 {
     float t = particle->AgeClamped() * g_tex1[particle->type].frames;
     int sheet = (int)(t * 0.0625f);
@@ -169,7 +169,7 @@ void FOUNTAIN_MESH::Render(FOUNTAIN_PARTICLE * particle, FOUNTAIN_SEA * sea)
         m_tri[m].texture = handle2;
 }
 
-void FOUNTAIN_MESH::Submit(SERVICE * renderer)
+void FOUNTAIN_MESH::Submit(SERVICE *renderer)
 {
     renderer->v13(this);
 }

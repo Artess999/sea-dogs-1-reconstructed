@@ -47,7 +47,7 @@ void PLANE_IDF::Close()
     m_cacheCursor = 0;
 }
 
-dword PLANE_IDF::Open(const char * fileName)
+dword PLANE_IDF::Open(const char *fileName)
 {
     m_fileHandle = CreateFileA(fileName, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
     if (m_fileHandle == INVALID_HANDLE_VALUE)
@@ -137,7 +137,7 @@ dword PLANE_IDF::LoadGroup(int index)
     return 1;
 }
 
-int PLANE_IDF::HashLookup(const char * name)
+int PLANE_IDF::HashLookup(const char *name)
 {
     int j;
     if (!m_groupKeys)
@@ -159,7 +159,7 @@ int PLANE_IDF::HashLookup(const char * name)
     return -1;
 }
 
-char * PLANE_IDF::GetValue(int index, const char * key)
+char *PLANE_IDF::GetValue(int index, const char *key)
 {
     if (index >= (int)m_groupCount)
         return 0;
@@ -180,8 +180,8 @@ char * PLANE_IDF::GetValue(int index, const char * key)
 
 // Early module data block: the eight fleet task-name string buffers that
 // precede the string literals of the main translation unit in .data.
-char g_taskNames[8][32] = { "Run Away",   "Group",  "Follow",        "WayPoints",
-                            "Goto Point", "Attack", "Select Target", "Defend" };
+char g_taskNames[8][32] = {"Run Away",   "Group",  "Follow",        "WayPoints",
+                           "Goto Point", "Attack", "Select Target", "Defend"};
 
 int PLANE_SHIP::GetSlot(int index)
 {

@@ -13,7 +13,7 @@ FIRE2_BASE::FIRE2_BASE()
     m_handle = -1;
 }
 
-dword FIRE2_BASE::Init(void * api)
+dword FIRE2_BASE::Init(void *api)
 {
     (void)api;
     m_flags = 0x10;
@@ -26,7 +26,7 @@ dword FIRE2_BASE::Realize(dword delta)
     return 0;
 }
 
-dword FIRE2_BASE::ProcessMessage(MESSAGE * message)
+dword FIRE2_BASE::ProcessMessage(MESSAGE *message)
 {
     (void)message;
     return 0;
@@ -56,12 +56,12 @@ dword FIRE2_BASE::f4(dword a, dword b)
     return 1;
 }
 
-__declspec(dllexport) Entity * CreateEntity()
+__declspec(dllexport) Entity *CreateEntity()
 {
     return new FIRE2;
 }
 
-dword FIRE2::Init(void * api)
+dword FIRE2::Init(void *api)
 {
     char name[260];
     bool variant;
@@ -135,13 +135,13 @@ dword FIRE2::f4(dword a, dword b)
     return 1;
 }
 
-dword FIRE2::ProcessMessage(MESSAGE * message)
+dword FIRE2::ProcessMessage(MESSAGE *message)
 {
     if (!message)
         return -1;
 
     MESSAGE_HEAD head = message->head;
-    FIRE2_MESSAGE_CURSOR cursor = { &message->reserved };
+    FIRE2_MESSAGE_CURSOR cursor = {&message->reserved};
 
     if (head.type == 0x0E)
     {
@@ -159,7 +159,7 @@ dword FIRE2::ProcessMessage(MESSAGE * message)
         {
             float a;
             float b;
-            FIRE2_FRAME * frame = (FIRE2_FRAME *)m_service->v21(&a, &b, m_handle, i);
+            FIRE2_FRAME *frame = (FIRE2_FRAME *)m_service->v21(&a, &b, m_handle, i);
 
             if (!memcmp(frame->name, "up", 3))
             {

@@ -7,40 +7,40 @@
 // 2D/3D screen-facing modules.
 struct TEXTURED_FACE
 {
-    float x;     // +0x00
-    float y;     // +0x04
-    float u;     // +0x08
-    float v;     // +0x0C
-    dword color; // +0x10
-    dword back;  // +0x14
-    float a;     // +0x18
-    float b;     // +0x1C
+    float x;      // +0x00
+    float y;      // +0x04
+    float u;      // +0x08
+    float v;      // +0x0C
+    dword color;  // +0x10
+    dword back;   // +0x14
+    float a;      // +0x18
+    float b;      // +0x1C
 };
 
 // Sprite variant carrying texture width/height instead of the generic a/b pair.
 struct TEXTURED_SPRITE_FACE
 {
-    float x;     // +0x00
-    float y;     // +0x04
-    float u;     // +0x08
-    float v;     // +0x0C
-    dword color; // +0x10
-    dword back;  // +0x14
-    float tw;    // +0x18
-    float th;    // +0x1C
+    float x;      // +0x00
+    float y;      // +0x04
+    float u;      // +0x08
+    float v;      // +0x0C
+    dword color;  // +0x10
+    dword back;   // +0x14
+    float tw;     // +0x18
+    float th;     // +0x1C
 };
 
 // Textured quad with a z coordinate (particles, fire, sky and shelves).
 struct TEXTURED_VERTEX3
 {
-    float x;     // +0x00
-    float y;     // +0x04
-    float z;     // +0x08
-    float u;     // +0x0C
-    dword color; // +0x10
-    dword back;  // +0x14
-    float tw;    // +0x18
-    float th;    // +0x1C
+    float x;      // +0x00
+    float y;      // +0x04
+    float z;      // +0x08
+    float u;      // +0x0C
+    dword color;  // +0x10
+    dword back;   // +0x14
+    float tw;     // +0x18
+    float th;     // +0x1C
 };
 
 // Six-face box built by the WS controls on the stack.

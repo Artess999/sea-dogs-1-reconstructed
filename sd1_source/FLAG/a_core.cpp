@@ -17,7 +17,7 @@ FLAG_BASE::FLAG_BASE()
     m_handle = -1;
 }
 
-dword FLAG_BASE::Init(void * api)
+dword FLAG_BASE::Init(void *api)
 {
     (void)api;
     m_flags = 0x10;
@@ -54,18 +54,18 @@ dword FLAG_BASE::f4(dword a, dword b)
     return 1;
 }
 
-dword FLAG_BASE::ProcessMessage(MESSAGE * message)
+dword FLAG_BASE::ProcessMessage(MESSAGE *message)
 {
     (void)message;
     return 0;
 }
 
-__declspec(dllexport) Entity * CreateEntity()
+__declspec(dllexport) Entity *CreateEntity()
 {
     return new FLAG;
 }
 
-dword FLAG::Init(void * api)
+dword FLAG::Init(void *api)
 {
     m_stopped = 0;
     m_api = (VAPI *)api;
@@ -104,13 +104,13 @@ dword FLAG::Init(void * api)
     m_state = -1;
     m_timeAccum = 0;
 
-    FLAG_MESH * mesh = new FLAG_MESH;
+    FLAG_MESH *mesh = new FLAG_MESH;
     memset(mesh, 0, sizeof(FLAG_MESH));
     mesh->faceCount = 40;
     m_mesh = mesh;
-    FLAG_FACE * faces = new FLAG_FACE[40];
+    FLAG_FACE *faces = new FLAG_FACE[40];
     mesh->faces = faces;
-    FLAG_VERTEX * vertices = new FLAG_VERTEX[33];
+    FLAG_VERTEX *vertices = new FLAG_VERTEX[33];
     mesh->vertices = vertices;
     mesh->faceCount = 40;
     mesh->vertexCount = 33;
@@ -122,7 +122,7 @@ dword FLAG::Init(void * api)
     unsigned short col = 0;
     for (int vi = 0; vi < 33; ++vi)
     {
-        FLAG_VERTEX * v = &vertices[vi];
+        FLAG_VERTEX *v = &vertices[vi];
         v->color = 0x00FFFFFF;
         v->m_24 = 0;
         v->z = (float)((double)row * step);
@@ -144,59 +144,59 @@ dword FLAG::Init(void * api)
     short faceCol = 0;
     for (int fi = 0; fi < 40; ++fi)
     {
-        FLAG_FACE * f = &faces[fi];
+        FLAG_FACE *f = &faces[fi];
         f->color = 0;
         int base = 3 * row;
         float u = (float)((double)row * invSeg);
         float uNext = (float)((double)(row + 1) * invSeg);
         switch (faceCol)
         {
-        case 0:
-            f->i0 = base;
-            f->i1 = base + 1;
-            f->i2 = base + 3;
-            vertices[base].u = (float)u;
-            vertices[base].v = 1.0f;
-            vertices[base + 1].u = (float)u;
-            vertices[base + 1].v = 0.5f;
-            vertices[base + 2].u = (float)uNext;
-            vertices[base + 2].v = 1.0f;
-            break;
-        case 1:
-            f->i0 = base + 1;
-            f->i1 = base + 4;
-            f->i2 = base + 3;
-            vertices[base + 1].u = (float)u;
-            vertices[base + 1].v = 0.5f;
-            vertices[base + 4].u = (float)uNext;
-            vertices[base + 4].v = 0.5f;
-            vertices[base + 2].u = (float)uNext;
-            vertices[base + 2].v = 1.0f;
-            break;
-        case 2:
-            f->i0 = base + 1;
-            f->i1 = base + 2;
-            f->i2 = base + 4;
-            vertices[base + 1].u = (float)u;
-            vertices[base + 1].v = 0.5f;
-            vertices[base + 2].u = (float)u;
-            vertices[base + 2].v = 0.0f;
-            vertices[base + 4].u = (float)uNext;
-            vertices[base + 4].v = 0.5f;
-            break;
-        case 3:
-            f->i0 = base + 2;
-            f->i1 = base + 5;
-            f->i2 = base + 4;
-            vertices[base + 2].u = (float)u;
-            vertices[base + 2].v = 0.0f;
-            vertices[base + 5].u = (float)uNext;
-            vertices[base + 5].v = 0.0f;
-            vertices[base + 4].u = (float)uNext;
-            vertices[base + 4].v = 0.5f;
-            break;
-        default:
-            break;
+            case 0:
+                f->i0 = base;
+                f->i1 = base + 1;
+                f->i2 = base + 3;
+                vertices[base].u = (float)u;
+                vertices[base].v = 1.0f;
+                vertices[base + 1].u = (float)u;
+                vertices[base + 1].v = 0.5f;
+                vertices[base + 2].u = (float)uNext;
+                vertices[base + 2].v = 1.0f;
+                break;
+            case 1:
+                f->i0 = base + 1;
+                f->i1 = base + 4;
+                f->i2 = base + 3;
+                vertices[base + 1].u = (float)u;
+                vertices[base + 1].v = 0.5f;
+                vertices[base + 4].u = (float)uNext;
+                vertices[base + 4].v = 0.5f;
+                vertices[base + 2].u = (float)uNext;
+                vertices[base + 2].v = 1.0f;
+                break;
+            case 2:
+                f->i0 = base + 1;
+                f->i1 = base + 2;
+                f->i2 = base + 4;
+                vertices[base + 1].u = (float)u;
+                vertices[base + 1].v = 0.5f;
+                vertices[base + 2].u = (float)u;
+                vertices[base + 2].v = 0.0f;
+                vertices[base + 4].u = (float)uNext;
+                vertices[base + 4].v = 0.5f;
+                break;
+            case 3:
+                f->i0 = base + 2;
+                f->i1 = base + 5;
+                f->i2 = base + 4;
+                vertices[base + 2].u = (float)u;
+                vertices[base + 2].v = 0.0f;
+                vertices[base + 5].u = (float)uNext;
+                vertices[base + 5].v = 0.0f;
+                vertices[base + 4].u = (float)uNext;
+                vertices[base + 4].v = 0.5f;
+                break;
+            default:
+                break;
         }
         ++faceCol;
         if (faceCol == 4)
@@ -213,7 +213,7 @@ dword FLAG::Init(void * api)
 // Rebuild the mesh for the "Q" (mode 2) layout: 62 vertices, 60 faces.
 void FLAG::RebuildMesh()
 {
-    FLAG_MESH * mesh = m_mesh;
+    FLAG_MESH *mesh = m_mesh;
     m_180 = 0.15f;
     m_11C[0] = 0.15f;
     m_11C[2] = 0.15f;
@@ -224,10 +224,10 @@ void FLAG::RebuildMesh()
 
     dword oldColor = mesh->faces[0].color;
     delete mesh->faces;
-    FLAG_FACE * faces = new FLAG_FACE[60];
+    FLAG_FACE *faces = new FLAG_FACE[60];
     mesh->faces = faces;
     delete mesh->vertices;
-    FLAG_VERTEX * vertices = new FLAG_VERTEX[62];
+    FLAG_VERTEX *vertices = new FLAG_VERTEX[62];
     mesh->vertices = vertices;
     mesh->m_14 = 0;
     mesh->m_18 = -1;
@@ -239,7 +239,7 @@ void FLAG::RebuildMesh()
     unsigned short col = 0;
     for (int vi = 0; vi < 62; ++vi)
     {
-        FLAG_VERTEX * v = &vertices[vi];
+        FLAG_VERTEX *v = &vertices[vi];
         v->color = 0x00FFFFFF;
         v->m_24 = 0;
         v->z = (float)((double)row * step);
@@ -261,7 +261,7 @@ void FLAG::RebuildMesh()
     unsigned short faceCol = 0;
     for (int fi = 0; fi < 60; ++fi)
     {
-        FLAG_FACE * f = &faces[fi];
+        FLAG_FACE *f = &faces[fi];
         int base = 2 * row;
         float u = (float)((double)row * invSeg);
         f->color = oldColor;
@@ -314,17 +314,17 @@ dword FLAG::f4(dword a2, dword a3)
 
     switch (m_state)
     {
-    case 1:
-        threshold = 500;
-        break;
-    case 2:
-        threshold = 150;
-        break;
-    case 3:
-        threshold = 80;
-        break;
-    default:
-        break;
+        case 1:
+            threshold = 500;
+            break;
+        case 2:
+            threshold = 150;
+            break;
+        case 3:
+            threshold = 80;
+            break;
+        default:
+            break;
     }
 
     if (time <= threshold || m_matrix[13] <= 0.0f)
@@ -338,7 +338,7 @@ dword FLAG::f4(dword a2, dword a3)
         m_timeAccum = 0;
     }
 
-    FLAG_MESH * mesh = m_mesh;
+    FLAG_MESH *mesh = m_mesh;
     if (!mesh->faceCount)
         return 0;
 
@@ -354,10 +354,10 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
 {
     m_174 = 0;
     int faceCount = (m_mode == 2) ? 2 * m_segments : 4 * m_segments;
-    FLAG_MESH * mesh = m_mesh;
-    FLAG_VERTEX * vertices = mesh->vertices;
+    FLAG_MESH *mesh = m_mesh;
+    FLAG_VERTEX *vertices = mesh->vertices;
 
-    FLAG_VIEW * view = (FLAG_VIEW *)m_api->v75(m_api->v73(viewIndex));
+    FLAG_VIEW *view = (FLAG_VIEW *)m_api->v75(m_api->v73(viewIndex));
     if (!view)
         return 0;
 
@@ -429,8 +429,8 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
                 color.z = 1.0f;
             VEC3 secondColor;
             m_coordinator->GetVec3(1, &secondColor);
-            dword packed = ((dword)(int)(color.x * 255.0f) << 16) | ((dword)(int)(color.y * 255.0f) << 8) |
-                           (dword)(int)(color.z * 255.0f);
+            dword packed = ((dword)(int)(color.x * 255.0f) << 16) | ((dword)(int)(color.y * 255.0f) << 8)
+                           | (dword)(int)(color.z * 255.0f);
             for (int i = 0; i < mesh->vertexCount; ++i)
                 mesh->vertices[i].color = packed;
         }
@@ -500,7 +500,7 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
         float angleStep = invSeg * 18.8493;
         float baseAngle = (float)((double)m_184 * 6.2831 / (double)count);
 
-        FLAG_VERTEX * out = vertices;
+        FLAG_VERTEX *out = vertices;
         for (dword i = 0; i <= (dword)m_segments; ++i)
         {
             if (i == 0)
@@ -615,7 +615,7 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
     FLAG_VEC4 p2(0.0, 0.0, 0.0, 1.0);
     FLAG_VEC4 scratch(0.0, 0.0, 0.0, 1.0);
 
-    FLAG_VERTEX * out = vertices;
+    FLAG_VERTEX *out = vertices;
     for (dword i = 0; i <= (dword)m_segments; ++i)
     {
         if (i == 0)

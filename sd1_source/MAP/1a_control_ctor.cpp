@@ -4,7 +4,7 @@
 #include <string.h>
 #include "MAP.h"
 
-CButton::CButton(API2D * api2d)
+CButton::CButton(API2D *api2d)
 {
     m_api2d_04 = api2d;
     m_dragging = 0;

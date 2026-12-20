@@ -14,7 +14,7 @@ int TWN_EDITBOX::Reset()
     return 0;
 }
 
-int TWN_EDITBOX::Setup(int a2, RECT * rc, int a4, int a5, int a6)
+int TWN_EDITBOX::Setup(int a2, RECT *rc, int a4, int a5, int a6)
 {
     m_1C = a2;
     m_20 = -1;

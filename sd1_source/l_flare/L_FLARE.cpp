@@ -9,18 +9,17 @@
 // (second translation unit).
 
 static LFLARE_RECORD g_records[17] = {
-    { 2, 1.5f, 0.35f, 60.0f, 40.0f, 40.0f, 0.0f },     { 3, 1.3f, 0.041f, 70.0f, 50.0f, 25.0f, 0.0f },
-    { 2, 1.0f, 0.2f, 120.0f, 40.0f, 40.0f, 0.0f },     { 3, 1.0f, 0.1f, 120.0f, 40.0f, 20.0f, 0.0f },
-    { 2, 1.0f, 0.04f, 100.0f, 100.0f, 100.0f, 0.0f },  { 0, 0.51f, 0.025f, 10.0f, 10.0f, 32.0f, 0.0f },
-    { 0, 0.45f, 0.06f, 10.0f, 10.0f, 32.0f, 0.0f },    { 0, 0.41f, 0.03f, 10.0f, 10.0f, 32.0f, 0.0f },
-    { 0, 0.2f, 0.02f, 60.0f, 20.0f, 10.0f, 0.0f },     { 2, 0.01f, 0.005f, 90.0f, 210.0f, 160.0f, 0.0f },
-    { 2, -0.27f, 0.01f, 90.0f, 210.0f, 160.0f, 0.0f }, { 1, -0.41f, 0.07f, 60.0f, 20.0f, 10.0f, 0.0f },
-    { 0, -0.45f, 0.12f, 60.0f, 20.0f, 10.0f, 0.0f },   { 1, -0.47f, 0.02f, 60.0f, 20.0f, 10.0f, 0.0f },
-    { 2, -0.65f, 0.03f, 40.0f, 40.0f, 128.0f, 0.0f },  { 0, -0.67f, 0.04f, 20.0f, 20.0f, 64.0f, 0.0f },
-    { 3, -1.31f, 0.19f, 80.0f, 25.0f, 10.0f, 0.0f }
-};
+    {2, 1.5f, 0.35f, 60.0f, 40.0f, 40.0f, 0.0f},     {3, 1.3f, 0.041f, 70.0f, 50.0f, 25.0f, 0.0f},
+    {2, 1.0f, 0.2f, 120.0f, 40.0f, 40.0f, 0.0f},     {3, 1.0f, 0.1f, 120.0f, 40.0f, 20.0f, 0.0f},
+    {2, 1.0f, 0.04f, 100.0f, 100.0f, 100.0f, 0.0f},  {0, 0.51f, 0.025f, 10.0f, 10.0f, 32.0f, 0.0f},
+    {0, 0.45f, 0.06f, 10.0f, 10.0f, 32.0f, 0.0f},    {0, 0.41f, 0.03f, 10.0f, 10.0f, 32.0f, 0.0f},
+    {0, 0.2f, 0.02f, 60.0f, 20.0f, 10.0f, 0.0f},     {2, 0.01f, 0.005f, 90.0f, 210.0f, 160.0f, 0.0f},
+    {2, -0.27f, 0.01f, 90.0f, 210.0f, 160.0f, 0.0f}, {1, -0.41f, 0.07f, 60.0f, 20.0f, 10.0f, 0.0f},
+    {0, -0.45f, 0.12f, 60.0f, 20.0f, 10.0f, 0.0f},   {1, -0.47f, 0.02f, 60.0f, 20.0f, 10.0f, 0.0f},
+    {2, -0.65f, 0.03f, 40.0f, 40.0f, 128.0f, 0.0f},  {0, -0.67f, 0.04f, 20.0f, 20.0f, 64.0f, 0.0f},
+    {3, -1.31f, 0.19f, 80.0f, 25.0f, 10.0f, 0.0f}};
 
-dword L_FLARE::Init(void * api)
+dword L_FLARE::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -60,7 +59,7 @@ dword L_FLARE::f4(dword a, dword b)
     (void)a;
     (void)b;
 
-    LFLARE_VIEW * view = m_view;
+    LFLARE_VIEW *view = m_view;
     long width = view->right - view->left;
     long height = view->bottom - view->top;
     LFLARE_VEC3 pos = view->pos;
@@ -105,8 +104,8 @@ dword L_FLARE::f4(dword a, dword b)
     float probe;
     float out[6];
 
-    if (m_sun.y < 0.0f || zdir < 0.0f || proj.x < 0.0f || proj.x > widthf || proj.y < 0.0f || height < proj.y ||
-        m_renderer->v32(start.f, end.f, &probe, &probe, &probe, out, 3, 0) <= 1.0f)
+    if (m_sun.y < 0.0f || zdir < 0.0f || proj.x < 0.0f || proj.x > widthf || proj.y < 0.0f || height < proj.y
+        || m_renderer->v32(start.f, end.f, &probe, &probe, &probe, out, 3, 0) <= 1.0f)
     {
         m_fade = m_fade - m_step * 3.0f;
         if (m_fade < 0.0f)
@@ -133,7 +132,7 @@ dword L_FLARE::f4(dword a, dword b)
 
         for (int i = 0; i < 17; ++i)
         {
-            LFLARE_RECORD * rec = &m_records[i];
+            LFLARE_RECORD *rec = &m_records[i];
             float px = rec->pos;
             float x = px * m_sunOffset.x + m_screenCenter.x;
             float y = px * m_sunOffset.y + m_screenCenter.y;
@@ -167,7 +166,7 @@ dword L_FLARE::f4(dword a, dword b)
 
 void L_FLARE::DrawQuad(long x, long y, long size, dword color, dword texture)
 {
-    LFLARE_VIEW * view = m_view;
+    LFLARE_VIEW *view = m_view;
     float w = (float)(view->right - view->left);
     float h = (float)(view->bottom - view->top);
 
@@ -261,12 +260,12 @@ void L_FLARE::DrawQuad(long x, long y, long size, dword color, dword texture)
     m_renderer->v12(tri, texture);
 }
 
-dword L_FLARE::ProcessMessage(MESSAGE * message)
+dword L_FLARE::ProcessMessage(MESSAGE *message)
 {
     if (!message)
         return (dword)-1;
 
-    LFLARE_MESSAGE_CURSOR cursor = { &message->reserved };
+    LFLARE_MESSAGE_CURSOR cursor = {&message->reserved};
     MESSAGE_HEAD head = message->head;
 
     if (head.type == 0x0E)

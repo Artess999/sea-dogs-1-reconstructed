@@ -5,7 +5,7 @@
 #include <string.h>
 #include "TOWN.h"
 
-static __inline void SetString(char * dst, const char * src)
+static __inline void SetString(char *dst, const char *src)
 {
     if (dst)
     {
@@ -39,7 +39,7 @@ int TWN_DATA::LoadShips()
     memset(m_ships, 0, sizeof(m_ships));
     while (1)
     {
-        GAME_SHIP_RECORD * r = &m_ships[m_shipCount];
+        GAME_SHIP_RECORD *r = &m_ships[m_shipCount];
         if (!m_idf.GetField(m_shipCount, aClass))
             break;
         sscanf(GetField(m_shipCount, aClass_0), aD_26, &r->shipClass);
@@ -83,8 +83,8 @@ int TWN_DATA::LoadCannons()
     m_cannonCount = 0;
     while (1)
     {
-        GAME_CANNON_RECORD * r = &m_cannons[m_cannonCount];
-        const char * name = m_idf.GetField(m_cannonCount, aName_0);
+        GAME_CANNON_RECORD *r = &m_cannons[m_cannonCount];
+        const char *name = m_idf.GetField(m_cannonCount, aName_0);
         if (!name)
         {
             m_idf.Close();
@@ -111,8 +111,8 @@ int TWN_DATA::LoadNations()
     m_nationCount = 0;
     while (1)
     {
-        GAME_NATION_RECORD * r = &m_nations[m_nationCount];
-        const char * name = m_idf.GetField(m_nationCount, aName_1);
+        GAME_NATION_RECORD *r = &m_nations[m_nationCount];
+        const char *name = m_idf.GetField(m_nationCount, aName_1);
         if (!name || !strlen(name))
         {
             m_idf.Close();
@@ -133,9 +133,9 @@ int TWN_DATA::LoadOfficers()
     m_officerCount = 0;
     while (1)
     {
-        GAME_OFFICER_RECORD * r = &m_officers[m_officerCount];
+        GAME_OFFICER_RECORD *r = &m_officers[m_officerCount];
         memset(r, 0, sizeof(*r));
-        const char * name = m_idf.GetField(m_officerCount, aName_2);
+        const char *name = m_idf.GetField(m_officerCount, aName_2);
         if (!name)
             break;
         SetString(r->name, name);
@@ -163,10 +163,10 @@ int TWN_DATA::LoadItems()
     int index = 0;
     while (1)
     {
-        const char * name = m_idf.GetField(index, aName_3);
+        const char *name = m_idf.GetField(index, aName_3);
         if (!name)
             break;
-        GAME_ITEM_RECORD * item = &m_items[index];
+        GAME_ITEM_RECORD *item = &m_items[index];
         SetString(item->name, name);
         sscanf(GetField(index, aFilename_4), aS_10, item->filename);
         sscanf(GetField(index, aDescription), aS_11, item->description);
@@ -186,10 +186,10 @@ int TWN_DATA::LoadSkills()
     m_skillCount = 0;
     while (1)
     {
-        const char * name = m_idf.GetField(index, aName_4);
+        const char *name = m_idf.GetField(index, aName_4);
         if (!name)
             break;
-        GAME_SKILL_RECORD * skill = &m_skills[index];
+        GAME_SKILL_RECORD *skill = &m_skills[index];
         SetString(skill->name, name);
         sscanf(GetField(index, aFilename_5), aS_12, skill->filename);
         sscanf(GetField(index, aUpgradePerPoin), aD_48, &skill->upgradePerPoint);
@@ -212,10 +212,10 @@ int TWN_DATA::LoadIslands()
     m_islandCount = 0;
     while (1)
     {
-        const char * name = m_idf.GetField(index, aName_5);
+        const char *name = m_idf.GetField(index, aName_5);
         if (!name)
             break;
-        GAME_ISLAND_RECORD * island = &m_islands[index];
+        GAME_ISLAND_RECORD *island = &m_islands[index];
         SetString(island->name, name);
         SetString(island->className, GetField(index, aClass_2));
         sscanf(GetField(index, aMapCell), aD_51, &island->mapCell);
@@ -235,7 +235,7 @@ int TWN_DATA::LoadIslands()
     return index;
 }
 
-int TWN_DATA::FindShip(const char * filename)
+int TWN_DATA::FindShip(const char *filename)
 {
     if (!filename)
         return -1;
@@ -247,7 +247,7 @@ int TWN_DATA::FindShip(const char * filename)
     return -1;
 }
 
-int TWN_DATA::FindNation(const char * name)
+int TWN_DATA::FindNation(const char *name)
 {
     if (!name)
         return -1;
@@ -277,11 +277,11 @@ void TWN_DATA::CheckAll()
         OutputDebugStringA(aErrorCheckIsla);
 }
 
-int TWN_FindShipIndex(const void * shipObject)
+int TWN_FindShipIndex(const void *shipObject)
 {
     if (!shipObject)
         return -1;
-    const TOWN_SHIP_MODEL_REF * ship = reinterpret_cast<const TOWN_SHIP_MODEL_REF *>(shipObject);
+    const TOWN_SHIP_MODEL_REF *ship = reinterpret_cast<const TOWN_SHIP_MODEL_REF *>(shipObject);
     for (int i = 0; i < dword_1001DC78->m_shipCount; ++i)
     {
         if (!_strcmpi(dword_1001DC78->m_ships[i].filename, ship->filename))

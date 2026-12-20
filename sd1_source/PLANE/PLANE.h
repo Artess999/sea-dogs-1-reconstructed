@@ -17,10 +17,10 @@
 
 struct PLANE_GAME_OBJ
 {
-    dword pad_000;      // +0x000 .. +0x003
-    dword m_id;         // +0x004 entity id
-    byte pad_008[0x38]; // +0x008 .. +0x03F
-    byte m_flags40;     // +0x040 creation flag (bit 2)
+    dword pad_000;       // +0x000 .. +0x003
+    dword m_id;          // +0x004 entity id
+    byte pad_008[0x38];  // +0x008 .. +0x03F
+    byte m_flags40;      // +0x040 creation flag (bit 2)
 };
 
 struct PLANE_SHIP;
@@ -28,7 +28,7 @@ struct PLANE_SHIP;
 struct PLANE_ENTITY
 {
     byte pad_000[0x50];  // +0x000 .. +0x04F
-    PLANE_SHIP * m_ship; // +0x050 ship state pointer
+    PLANE_SHIP *m_ship;  // +0x050 ship state pointer
     byte pad_054[0x50];  // +0x054 .. +0x0A3
     float m_0A4;         // +0x0A4 forward velocity scale
     byte pad_0A8[4];     // +0x0A8 .. +0x0AB
@@ -47,11 +47,11 @@ struct PLANE_ENTITY
 struct PLANE_SHIP
 {
     byte pad_000[0x90];      // +0x000 .. +0x08F
-    int * m_sideFlagsPtr;    // +0x090 side relation table pointer
+    int *m_sideFlagsPtr;     // +0x090 side relation table pointer
     byte pad_094[0x18];      // +0x094 .. +0x0AB
     byte m_flagsAC;          // +0x0AC ship flags (bit 1)
     byte pad_0AD[0x83];      // +0x0AD .. +0x12F
-    PLANE_SHIP * m_group[7]; // +0x130 .. +0x14B
+    PLANE_SHIP *m_group[7];  // +0x130 .. +0x14B
     byte pad_14C[0x70];      // +0x14C .. +0x1BB
     dword m_1BC;             // +0x1BC current player id
     byte pad_1C0[4];         // +0x1C0 .. +0x1C3
@@ -78,31 +78,31 @@ struct PLANE_SHIP
     byte pad_7E4[0x14];      // +0x7E4 .. +0x7F7
     float m_7F8;             // +0x7F8
 
-    int GetSlot(int index); // +0x10003930
+    int GetSlot(int index);  // +0x10003930
 };
 
 struct PLANE_CANNON
 {
-    int m_id;          // +0x00 index from Cannons.idf (-1 none)
-    char m_name[64];   // +0x04
-    int m_reloadTime;  // +0x44
-    float m_fireRange; // +0x48
-    int m_damage;      // +0x4C
+    int m_id;           // +0x00 index from Cannons.idf (-1 none)
+    char m_name[64];    // +0x04
+    int m_reloadTime;   // +0x44
+    float m_fireRange;  // +0x48
+    int m_damage;       // +0x4C
 };
 
 struct PLANE_AMMO
 {
-    int m_id;          // +0x00 index from goods.idf (-1 none)
-    char m_name[64];   // +0x04
-    float m_rangeMod;  // +0x44
-    float m_damageMod; // +0x48
-    float m_maxRange;  // +0x4C computed trajectory range
+    int m_id;           // +0x00 index from goods.idf (-1 none)
+    char m_name[64];    // +0x04
+    float m_rangeMod;   // +0x44
+    float m_damageMod;  // +0x48
+    float m_maxRange;   // +0x4C computed trajectory range
 };
 
 struct PLANE_RECORD
 {
     int m_id;            // +0x00 entity id (-1 empty)
-    PLANE_SHIP * m_ship; // +0x04 ship state
+    PLANE_SHIP *m_ship;  // +0x04 ship state
     dword unk_08;        // +0x08
     dword m_flags;       // +0x0C
     int m_issued;        // +0x10 order issued this tick
@@ -120,129 +120,130 @@ struct PLANE_RECORD
 
 struct PLANE_COMMAND_BLOCK
 {
-    int m_mode;        // +0x00 mode switched in UpdateTactics
-    dword m_target;    // +0x04 faction/filter value
-    byte unk_08[0xE0]; // +0x08 .. +0xE7
+    int m_mode;         // +0x00 mode switched in UpdateTactics
+    dword m_target;     // +0x04 faction/filter value
+    byte unk_08[0xE0];  // +0x08 .. +0xE7
 };
 
 struct PLANE_IDF_RECORD
 {
-    dword m_key;      // +0x00 group key/hash
-    char m_name[64];  // +0x04
-    char m_value[64]; // +0x44
+    dword m_key;       // +0x00 group key/hash
+    char m_name[64];   // +0x04
+    char m_value[64];  // +0x44
 };
 
 struct PLANE_IDF_CACHE_SLOT
 {
-    dword m_count;                  // +0x00
-    PLANE_IDF_RECORD m_records[32]; // +0x04
+    dword m_count;                   // +0x00
+    PLANE_IDF_RECORD m_records[32];  // +0x04
 };
 
 // IDF reader for the cannon and goods definition files. The object is
 // 0x222C0 bytes.
 class PLANE_IDF
 {
-  public:
+public:
     PLANE_IDF();
     virtual ~PLANE_IDF();
-    virtual dword Open(const char * fileName);
+    virtual dword Open(const char *fileName);
 
     void Close();
     dword LoadGroups();
     dword LoadGroup(int index);
-    int HashLookup(const char * name);
-    char * GetValue(int index, const char * key);
+    int HashLookup(const char *name);
+    char *GetValue(int index, const char *key);
 
-    dword m_header0;                       // +0x004 first header dword
-    dword m_groupCount;                    // +0x008 group count from file header
-    dword m_header2;                       // +0x00C third header dword
-    dword m_recordCount;                   // +0x010 loaded group record count (max 32)
-    PLANE_IDF_RECORD m_records[32];        // +0x014 .. +0x1093
-    dword m_cacheEnabled;                  // +0x1094
-    int m_cacheCount;                      // +0x1098
-    int m_cacheCursor;                     // +0x109C
-    dword m_cacheKeys[32];                 // +0x10A0 .. +0x111F
-    PLANE_IDF_CACHE_SLOT m_cacheSlots[32]; // +0x1120 .. +0x2219F
-    HANDLE m_fileHandle;                   // +0x221A0
-    int m_lastGroup;                       // +0x221A4
-    dword unk_221A8;                       // +0x221A8
-    char m_filename[260];                  // +0x221AC .. +0x222AF
-    dword * m_groupOffsets;                // +0x222B0
-    dword * m_groupKeys;                   // +0x222B4
-    dword unk_222B8;                       // +0x222B8
-    int m_foundIndex;                      // +0x222BC
+    dword m_header0;                        // +0x004 first header dword
+    dword m_groupCount;                     // +0x008 group count from file header
+    dword m_header2;                        // +0x00C third header dword
+    dword m_recordCount;                    // +0x010 loaded group record count (max 32)
+    PLANE_IDF_RECORD m_records[32];         // +0x014 .. +0x1093
+    dword m_cacheEnabled;                   // +0x1094
+    int m_cacheCount;                       // +0x1098
+    int m_cacheCursor;                      // +0x109C
+    dword m_cacheKeys[32];                  // +0x10A0 .. +0x111F
+    PLANE_IDF_CACHE_SLOT m_cacheSlots[32];  // +0x1120 .. +0x2219F
+    HANDLE m_fileHandle;                    // +0x221A0
+    int m_lastGroup;                        // +0x221A4
+    dword unk_221A8;                        // +0x221A8
+    char m_filename[260];                   // +0x221AC .. +0x222AF
+    dword *m_groupOffsets;                  // +0x222B0
+    dword *m_groupKeys;                     // +0x222B4
+    dword unk_222B8;                        // +0x222B8
+    int m_foundIndex;                       // +0x222BC
 };
 
 // The base v1 entity class: Entity's nine slots plus SetValue/Set6.
 class PLANE_BASE : public Entity
 {
-  public:
+public:
     PLANE_BASE();
 
-    virtual dword Init(void * api);
+    virtual dword Init(void *api);
     virtual dword Realize(dword delta);
     virtual dword f4(dword a, dword b);
-    virtual dword ProcessMessage(MESSAGE * message);
+    virtual dword ProcessMessage(MESSAGE *message);
     virtual dword SetValue(dword index, float value);
     virtual dword Set6(dword a, dword b, dword c, dword d, dword e, dword f);
 
-    dword m_04;         // +0x004
-    dword m_08;         // +0x008
-    dword m_flags;      // +0x00C
-    long m_10;          // +0x010 (ctor -1)
-    dword m_14;         // +0x014
-    dword m_18;         // +0x018 (ctor 1)
-    char pad_01C[0x68]; // +0x01C .. +0x083
-    float m_matrix[16]; // +0x084 .. +0x0C3
-    char pad_0C4[0x40]; // +0x0C4 .. +0x103
-    dword m_104[3];     // +0x104 .. +0x10F
-    char pad_110[0x30]; // +0x110 .. +0x13F
+    dword m_04;          // +0x004
+    dword m_08;          // +0x008
+    dword m_flags;       // +0x00C
+    long m_10;           // +0x010 (ctor -1)
+    dword m_14;          // +0x014
+    dword m_18;          // +0x018 (ctor 1)
+    char pad_01C[0x68];  // +0x01C .. +0x083
+    float m_matrix[16];  // +0x084 .. +0x0C3
+    char pad_0C4[0x40];  // +0x0C4 .. +0x103
+    dword m_104[3];      // +0x104 .. +0x10F
+    char pad_110[0x30];  // +0x110 .. +0x13F
+
     union
     {
         float f[6];
         dword u[6];
-    } m_value; // +0x140 .. +0x157
+    } m_value;  // +0x140 .. +0x157
 };
 
 class PLANE : public PLANE_BASE
 {
-  public:
-    virtual dword Init(void * api);
+public:
+    virtual dword Init(void *api);
     virtual dword Realize(dword delta);
     virtual dword f5(dword a, dword b, dword c);
-    virtual dword ProcessMessage(MESSAGE * message);
+    virtual dword ProcessMessage(MESSAGE *message);
 
-    VAPI * m_api;                  // +0x158
-    SERVICE * m_15C_service3;      // +0x15C
-    SERVICE * m_160_service2;      // +0x160
-    int m_164_mode;                // +0x164
-    int m_168_cursor;              // +0x168
-    PLANE_SHIP * m_16C_ship;       // +0x16C current ship state
-    int * m_170_sideFlags;         // +0x170 current ship side flags array
-    PLANE_CANNON m_cannons[3];     // +0x174 .. +0x263
-    PLANE_AMMO m_ammo[4];          // +0x264 .. +0x3A3
-    PLANE_RECORD m_records[48];    // +0x3A4 .. +0x33A3
-    int m_count;                   // +0x33A4
-    PLANE_COMMAND_BLOCK m_command; // +0x33A8 .. +0x348F
-    dword unk_3490;                // +0x3490
-    dword unk_3494;                // +0x3494
-    dword m_active3498;            // +0x3498
-    int m_currentId;               // +0x349C
-    int m_cursor34A0;              // +0x34A0
+    VAPI *m_api;                    // +0x158
+    SERVICE *m_15C_service3;        // +0x15C
+    SERVICE *m_160_service2;        // +0x160
+    int m_164_mode;                 // +0x164
+    int m_168_cursor;               // +0x168
+    PLANE_SHIP *m_16C_ship;         // +0x16C current ship state
+    int *m_170_sideFlags;           // +0x170 current ship side flags array
+    PLANE_CANNON m_cannons[3];      // +0x174 .. +0x263
+    PLANE_AMMO m_ammo[4];           // +0x264 .. +0x3A3
+    PLANE_RECORD m_records[48];     // +0x3A4 .. +0x33A3
+    int m_count;                    // +0x33A4
+    PLANE_COMMAND_BLOCK m_command;  // +0x33A8 .. +0x348F
+    dword unk_3490;                 // +0x3490
+    dword unk_3494;                 // +0x3494
+    dword m_active3498;             // +0x3498
+    int m_currentId;                // +0x349C
+    int m_cursor34A0;               // +0x34A0
 
     // Non-virtual helpers (listed in reference code order).
     int TickRecords();                                    // 0x10001DE0
     int EvaluateOrders();                                 // 0x10001EB0
     void UpdateAmmoSelection(int index, float distance);  // 0x10002010
-    float GetGroupRatio(int id, int * out1, int * out2);  // 0x10002200
-    int BuildTargeters(int id, int * out);                // 0x100022E0
+    float GetGroupRatio(int id, int *out1, int *out2);    // 0x10002200
+    int BuildTargeters(int id, int *out);                 // 0x100022E0
     void ChooseShipOrder(int index);                      // 0x100023D0
     void AdvanceGroupOrder(int index, int delta);         // 0x10002650
     int ProcessEngagements();                             // 0x100028C0
     void UpdateFleetOrders();                             // 0x10002970
     int UpdateShipEffects();                              // 0x10002B30
-    void HandleCommand2000(int id, int cmd, dword * arg); // 0x10002D10
-    void SetShipOrder(int id, int cmd, dword * arg);      // 0x10002DB0
+    void HandleCommand2000(int id, int cmd, dword *arg);  // 0x10002D10
+    void SetShipOrder(int id, int cmd, dword *arg);       // 0x10002DB0
     float GetFleetRatio();                                // 0x10003090
     int UpdateTactics();                                  // 0x10003150
     int AddShip(int id);                                  // 0x10003700

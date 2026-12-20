@@ -10,23 +10,23 @@ static char g_coordinator[] = "coordinator";
 static char g_island[] = "island";
 
 // Wave tables in .data/.bss, in the reference layout order.
-static float g_waveCoef[14] = { 0 };   // 0x1000BB14 (rows at +4..)
-static float g_ampSq[4] = { 0 };       // 0x1000BB50
-static float g_amp[4] = { 0 };         // 0x1000BB60
-static float g_waveTime = 0;           // 0x1000BB70
-static float g_cosTable[1023] = { 0 }; // 0x1000BB74
-static float g_sinWave[4] = { 0 };     // 0x1000CB70 (index 1..3 = CB74..)
-static float g_heightAbs = 0;          // 0x1000CB84
-static float g_heightSum = 0;          // 0x1000CB8C
-static float g_heightInv = 0;          // 0x1000CBA0
-static float g_phaseData[14] = { 0 };  // 0x1000CBA8
-static float g_cosWave[4] = { 0 };     // 0x1000CBE0 (index 1..3 = CBE4..)
-static float g_tableScale = 0;         // 0x1000CBF4
+static float g_waveCoef[14] = {0};    // 0x1000BB14 (rows at +4..)
+static float g_ampSq[4] = {0};        // 0x1000BB50
+static float g_amp[4] = {0};          // 0x1000BB60
+static float g_waveTime = 0;          // 0x1000BB70
+static float g_cosTable[1023] = {0};  // 0x1000BB74
+static float g_sinWave[4] = {0};      // 0x1000CB70 (index 1..3 = CB74..)
+static float g_heightAbs = 0;         // 0x1000CB84
+static float g_heightSum = 0;         // 0x1000CB8C
+static float g_heightInv = 0;         // 0x1000CBA0
+static float g_phaseData[14] = {0};   // 0x1000CBA8
+static float g_cosWave[4] = {0};      // 0x1000CBE0 (index 1..3 = CBE4..)
+static float g_tableScale = 0;        // 0x1000CBF4
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
-    SEA * sea = new SEA;
+    SEA *sea = new SEA;
     if (sea == 0)
         return 0;
     g_tableScale = 1024.0f / 6.28318530717958647692f;
@@ -42,7 +42,7 @@ SEA_BASE::SEA_BASE()
     m_10 = (dword)-1;
 }
 
-dword SEA_BASE::Init(void * api)
+dword SEA_BASE::Init(void *api)
 {
     (void)api;
     m_0C = 0x10;
@@ -62,7 +62,7 @@ dword SEA_BASE::f4(dword a, dword b)
     return 1;
 }
 
-dword SEA_BASE::ProcessMessage(MESSAGE * message)
+dword SEA_BASE::ProcessMessage(MESSAGE *message)
 {
     (void)message;
     return 0;
@@ -118,7 +118,7 @@ void SEA_MATRIX::Build(float tx, float ty, float tz, float ax, float ay, float a
 void SEA::GenerateCosTable()
 {
     int i = 0;
-    float * p = g_cosTable;
+    float *p = g_cosTable;
     do
     {
         float angle = (float)i * 0.0061359233f;
@@ -154,7 +154,7 @@ void SEA::BuildWaveTables()
     unsigned int n = count + 1;
     if (n > 0)
     {
-        float * angle = m_angles;
+        float *angle = m_angles;
         do
         {
             float cv = (float)cos(*angle);
@@ -165,9 +165,9 @@ void SEA::BuildWaveTables()
         } while (i < n);
     }
 
-    float * walk = g_phaseData;
+    float *walk = g_phaseData;
     unsigned int row = 0;
-    float * rowStart = g_phaseData;
+    float *rowStart = g_phaseData;
     unsigned int result;
     do
     {
@@ -196,16 +196,16 @@ void SEA::BuildWaveTables()
     g_heightSum = 0.0f;
     if (result2 >= 1)
     {
-        float * out = &g_waveCoef[4];
-        float * amp = &g_amp[1];
-        float * outStart = &g_waveCoef[4];
+        float *out = &g_waveCoef[4];
+        float *amp = &g_amp[1];
+        float *outStart = &g_waveCoef[4];
         unsigned int outer = result2;
         do
         {
             unsigned int inner = m_381E8;
             if (inner >= 1)
             {
-                float * angle = &m_angles[1];
+                float *angle = &m_angles[1];
                 float curAmp = *amp;
                 do
                 {
@@ -216,8 +216,8 @@ void SEA::BuildWaveTables()
                     }
                     else
                     {
-                        float arg = (6825.5249f / (m_381F0 * m_381F0 * m_381F0 * m_381F0)) * -1.0f /
-                                    (float)pow(curAmp, (double)m_38200);
+                        float arg = (6825.5249f / (m_381F0 * m_381F0 * m_381F0 * m_381F0)) * -1.0f
+                                    / (float)pow(curAmp, (double)m_38200);
                         v24 = (float)exp(arg) * (0.77792406f / (float)pow(curAmp, (double)m_381FC));
                     }
                     float cv = (float)cos(*angle);
@@ -242,7 +242,7 @@ void SEA::BuildWaveTables()
     g_heightInv = 125.0f / g_heightAbs;
 }
 
-dword SEA::Init(void * api)
+dword SEA::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -296,9 +296,9 @@ dword SEA::Init(void * api)
     m_pRingCounts = new dword[m_382C0];
 
     int count = (int)m_382C0;
-    float * pOff = m_pPhaseOffsets;
-    dword * pCnt = m_pCounts;
-    float * pStep = m_pSteps;
+    float *pOff = m_pPhaseOffsets;
+    dword *pCnt = m_pCounts;
+    float *pStep = m_pSteps;
     float step = m_382C4;
     for (int i = 0; i < count; ++i)
     {
@@ -308,7 +308,7 @@ dword SEA::Init(void * api)
         step = step + step;
     }
 
-    dword * pCountWalk = m_pCounts;
+    dword *pCountWalk = m_pCounts;
     pCountWalk[0] = 7;
     pCountWalk[1] = 4;
     dword total = 0;
@@ -337,7 +337,7 @@ dword SEA::Init(void * api)
     Realize(1);
 
     m_381A0 = 0;
-    SEA_COORDINATOR * coord = (SEA_COORDINATOR *)m_api->v40(m_api->v42(g_coordinatorInit, 0));
+    SEA_COORDINATOR *coord = (SEA_COORDINATOR *)m_api->v40(m_api->v42(g_coordinatorInit, 0));
     if (coord)
         coord->SetInt(12, m_time);
 
@@ -346,7 +346,7 @@ dword SEA::Init(void * api)
 
 dword SEA::Realize(dword delta)
 {
-    SEA_COORDINATOR * coord = (SEA_COORDINATOR *)m_api->v40(m_api->v42(g_coordinator, 0));
+    SEA_COORDINATOR *coord = (SEA_COORDINATOR *)m_api->v40(m_api->v42(g_coordinator, 0));
     if (coord)
     {
         m_time = coord->GetInt(12);
@@ -393,7 +393,7 @@ dword SEA::Realize(dword delta)
         if (islandHandle != m_islandHandle)
         {
             m_islandHandle = islandHandle;
-            SEA_ISLAND * island = (SEA_ISLAND *)m_api->v40(islandHandle);
+            SEA_ISLAND *island = (SEA_ISLAND *)m_api->v40(islandHandle);
             if (!island)
                 return 0;
 
@@ -477,13 +477,13 @@ float SEA::WaveHeight(float x, float z)
     return CalcWaveHeight(x, z);
 }
 
-dword SEA::ProcessMessage(MESSAGE * message)
+dword SEA::ProcessMessage(MESSAGE *message)
 {
     if (!message)
         return 0;
 
     MESSAGE_HEAD head = message->head;
-    SEA_MESSAGE_VALUE * p = (SEA_MESSAGE_VALUE *)&message->reserved;
+    SEA_MESSAGE_VALUE *p = (SEA_MESSAGE_VALUE *)&message->reserved;
     if (head.type != 0x0E)
     {
         if (head.type != 0x9F)
@@ -539,7 +539,7 @@ dword SEA::ProcessMessage(MESSAGE * message)
     if (islandHandle != m_islandHandle)
     {
         m_islandHandle = islandHandle;
-        SEA_ISLAND * island = (SEA_ISLAND *)m_api->v40(islandHandle);
+        SEA_ISLAND *island = (SEA_ISLAND *)m_api->v40(islandHandle);
         if (!island)
             return 0;
 
@@ -568,12 +568,13 @@ dword SEA::ProcessMessage(MESSAGE * message)
 // The reference keeps a frame pointer for f4 (the original timing read
 // used inline rdtsc, which is omitted; see notes/sea.md).
 #pragma optimize("y", off)
+
 dword SEA::f4(dword a2, dword a3)
 {
     (void)a2;
     dword vp = m_api->v73(a3);
     memset(m_value, 0, sizeof(m_value));
-    SEA_VIEW * view = (SEA_VIEW *)m_api->v75(vp);
+    SEA_VIEW *view = (SEA_VIEW *)m_api->v75(vp);
     m_382CC = view->m_10 * 0.037500001f;
 
     if (m_islandHandle != (dword)-1)
@@ -681,8 +682,8 @@ dword SEA::f4(dword a2, dword a3)
     }
 
     int baseIndex = (int)(normA / m_382CC);
-    float * steps = m_pSteps;
-    dword * counts = m_pCounts;
+    float *steps = m_pSteps;
+    dword *counts = m_pCounts;
     int radialTotal = 0;
     double offsetAcc = m_382C8 * m_pSteps[0];
     for (int r = 0; r < (int)m_382C0; ++r)
@@ -697,7 +698,7 @@ dword SEA::f4(dword a2, dword a3)
         int idx = first;
         if (first <= maxSeg)
         {
-            float * out = m_pRadial + radialTotal;
+            float *out = m_pRadial + radialTotal;
             radialTotal += maxSeg - first + 1;
             do
             {
@@ -745,9 +746,9 @@ dword SEA::f4(dword a2, dword a3)
             int startV = (int)m_vertexCount;
             int newCount = startV + lastIdx + 1;
             m_vertexCount = (dword)newCount;
-            SEA_VERTEX * pv = m_vertices + startV;
+            SEA_VERTEX *pv = m_vertices + startV;
             int slot = (int)r;
-            float * rad = m_pRadial + radialBase;
+            float *rad = m_pRadial + radialBase;
             radialBase += lastIdx + 1;
 
             for (int j = 0; j <= lastIdx; ++j)
@@ -809,17 +810,17 @@ dword SEA::f4(dword a2, dword a3)
                 }
                 else
                 {
-                    if (m_islandHandle == (dword)-1 || cellX < 0 || cellY < 0 || cellX >= width - 1 ||
-                        cellY >= m_mapHeight - 1)
+                    if (m_islandHandle == (dword)-1 || cellX < 0 || cellY < 0 || cellX >= width - 1
+                        || cellY >= m_mapHeight - 1)
                     {
                         terrain = wfz * w0 + w0 * fz + wfz * fx + fz * fx;
                     }
                     else
                     {
-                        char * map = m_pMap;
+                        char *map = m_pMap;
                         int off = cellX + width * cellY;
-                        terrain = (float)map[off + 1] * wfz * fx + (float)map[off + width + 1] * fz * fx +
-                                  (float)map[off] * wfz * w0 + (float)map[off + width] * w0 * fz;
+                        terrain = (float)map[off + 1] * wfz * fx + (float)map[off + width + 1] * fz * fx
+                                  + (float)map[off] * wfz * w0 + (float)map[off + width] * w0 * fz;
                     }
                 }
 
@@ -844,21 +845,21 @@ dword SEA::f4(dword a2, dword a3)
                     {
                         float amp = g_waveTime * g_amp[i + 1];
                         int idxZ2 =
-                            ((int)((dirZ2 * g_ampSq[i + 1] - amp + g_phaseData[(i + 1) * 4 + 0]) * g_tableScale)) &
-                            0x3FF;
+                            ((int)((dirZ2 * g_ampSq[i + 1] - amp + g_phaseData[(i + 1) * 4 + 0]) * g_tableScale))
+                            & 0x3FF;
                         int idxZ3 =
-                            ((int)((dirZ3 * g_ampSq[i + 1] - amp + g_phaseData[(i + 1) * 4 + 1]) * g_tableScale)) &
-                            0x3FF;
+                            ((int)((dirZ3 * g_ampSq[i + 1] - amp + g_phaseData[(i + 1) * 4 + 1]) * g_tableScale))
+                            & 0x3FF;
                         int idxX2 =
-                            ((int)((dirX2 * g_ampSq[i + 1] - amp + g_phaseData[(i + 1) * 4 + 0]) * g_tableScale)) &
-                            0x3FF;
+                            ((int)((dirX2 * g_ampSq[i + 1] - amp + g_phaseData[(i + 1) * 4 + 0]) * g_tableScale))
+                            & 0x3FF;
                         int idxX3 =
-                            ((int)((dirX3 * g_ampSq[i + 1] - amp + g_phaseData[(i + 1) * 4 + 1]) * g_tableScale)) &
-                            0x3FF;
-                        sumZ = sumZ + g_cosTable[idxZ2] * g_waveCoef[i * 4 + 4] +
-                               g_cosTable[idxZ3] * g_waveCoef[i * 4 + 5];
-                        sumX = sumX + g_cosTable[idxX2] * g_waveCoef[i * 4 + 4] +
-                               g_cosTable[idxX3] * g_waveCoef[i * 4 + 5];
+                            ((int)((dirX3 * g_ampSq[i + 1] - amp + g_phaseData[(i + 1) * 4 + 1]) * g_tableScale))
+                            & 0x3FF;
+                        sumZ = sumZ + g_cosTable[idxZ2] * g_waveCoef[i * 4 + 4]
+                               + g_cosTable[idxZ3] * g_waveCoef[i * 4 + 5];
+                        sumX = sumX + g_cosTable[idxX2] * g_waveCoef[i * 4 + 4]
+                               + g_cosTable[idxX3] * g_waveCoef[i * 4 + 5];
                     }
                     float heightZ = (sumZ + g_heightAbs) * m_38210 * g_heightInv + m_value[1];
                     float heightX = (sumX + g_heightAbs) * m_38210 * g_heightInv + m_value[1];
@@ -901,7 +902,7 @@ dword SEA::f4(dword a2, dword a3)
             }
 
             int count = (int)m_vertexCount;
-            SEA_VERTEX * va = m_vertices;
+            SEA_VERTEX *va = m_vertices;
             float yc = va[count - 2].y;
             va[count - 2].y = yc - (yc - 0.5f * (va[count - 1].y + va[count - 3].y)) * w;
 
@@ -911,10 +912,10 @@ dword SEA::f4(dword a2, dword a3)
             float cr = (float)(dc & 0xFF0000);
             float cb = (float)(dc & 0xFF);
             float cg = (float)(dc & 0xFF00);
-            dword out = (dc & 0xFF000000) |
-                        (((dword)(int)(cr - (cr - (float)((dn & 0xFF0000) + (dp & 0xFF0000)) * 0.5f) * w)) & 0xFF0000) |
-                        (((dword)(int)(cg - (cg - (float)((dn & 0xFF00) + (dp & 0xFF00)) * 0.5f) * w)) & 0xFF00) |
-                        (((dword)(int)(cb - (cb - (float)((dn & 0xFF) + (dp & 0xFF)) * 0.5f) * w)) & 0xFF);
+            dword out = (dc & 0xFF000000)
+                        | (((dword)(int)(cr - (cr - (float)((dn & 0xFF0000) + (dp & 0xFF0000)) * 0.5f) * w)) & 0xFF0000)
+                        | (((dword)(int)(cg - (cg - (float)((dn & 0xFF00) + (dp & 0xFF00)) * 0.5f) * w)) & 0xFF00)
+                        | (((dword)(int)(cb - (cb - (float)((dn & 0xFF) + (dp & 0xFF)) * 0.5f) * w)) & 0xFF);
             va[count - 2].diffuse = out;
         }
     }
@@ -965,4 +966,5 @@ dword SEA::f4(dword a2, dword a3)
     m_service->v27(22, 3);
     return 1;
 }
+
 #pragma optimize("y", on)

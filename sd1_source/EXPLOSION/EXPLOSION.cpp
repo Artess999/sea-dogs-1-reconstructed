@@ -9,12 +9,12 @@
 static float s_rand_scale = 1.0f / 32767.0f;
 static long s_texture = -1;
 
-__declspec(dllexport) Entity * CreateEntity()
+__declspec(dllexport) Entity *CreateEntity()
 {
     return new EXPLOSION;
 }
 
-dword EXPLOSION::Init(void * api)
+dword EXPLOSION::Init(void *api)
 {
     long tex;
     long i;
@@ -52,7 +52,7 @@ dword EXPLOSION::Init(void * api)
 
     for (i = 0; i < 20; ++i)
     {
-        EXPLOSION_PARTICLE * p = &m_particle[i];
+        EXPLOSION_PARTICLE *p = &m_particle[i];
         VEC3_UNION vel;
         float radius;
         float a1;
@@ -108,7 +108,7 @@ dword EXPLOSION::f4(dword a, dword b)
 
     for (i = 19; i >= 0; --i)
     {
-        EXPLOSION_PARTICLE * p = &m_particle[i];
+        EXPLOSION_PARTICLE *p = &m_particle[i];
 
         if (p->ratio < 1.0f)
         {
@@ -150,9 +150,9 @@ dword EXPLOSION::f4(dword a, dword b)
     return 1;
 }
 
-dword EXPLOSION::ProcessMessage(MESSAGE * message)
+dword EXPLOSION::ProcessMessage(MESSAGE *message)
 {
-    EXPLOSION_MSG * m;
+    EXPLOSION_MSG *m;
     VEC3_UNION d;
 
     if (!message)
@@ -185,7 +185,7 @@ dword EXPLOSION::Realize(dword delta)
 
     for (i = 19; i >= 0; --i)
     {
-        EXPLOSION_PARTICLE * p = &m_particle[i];
+        EXPLOSION_PARTICLE *p = &m_particle[i];
 
         if (p->ratio < 1.0f)
         {

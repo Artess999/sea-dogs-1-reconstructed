@@ -1,7 +1,7 @@
 #include "g01_types.h"
 #include "g_view.h"
 
-static ENGINE_SERVER * EngineServer()
+static ENGINE_SERVER *EngineServer()
 {
     return ViewAs<ENGINE_SERVER>(&g_server);
 }
@@ -62,50 +62,50 @@ LRESULT CALLBACK EngineWndProc(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam
 
     switch (Msg)
     {
-    case WM_CREATE:
-        if (!EngineServer()->Init(hWnd))
-            return -1;
-        g_server.m_unk_49A7C = g_server.m_cursorMode;
-        g_44D708 = g_server.m_frameFlags;
-        ShowCursor(0);
-        g_44D70C = 1;
-        return 0;
-
-    case WM_DESTROY:
-        EngineServer()->Shutdown();
-        PostQuitMessage(0);
-        return 0;
-
-    case WM_CLOSE:
-        DestroyWindow(hWnd);
-        return 0;
-
-    case WM_ACTIVATE:
-        g_44D6FC = (word)wParam;
-        if (g_44D6FC == 1 || g_44D6FC == 2)
-        {
-            g_server.m_cursorMode = g_server.m_unk_49A7C;
-            g_server.SetFrameFlags(g_44D708);
-            g_server.SetSoundEnabled(1);
-            Rect.left = 0;
-            Rect.top = 0;
-            Rect.right = g_server.m_config.width;
-            Rect.bottom = g_server.m_config.height;
-            ClipCursor(&Rect);
-        }
-        if (g_44D6FC == 0)
-        {
-            g_44D708 = g_server.m_frameFlags;
-            g_server.SetFrameFlags(0);
+        case WM_CREATE:
+            if (!EngineServer()->Init(hWnd))
+                return -1;
             g_server.m_unk_49A7C = g_server.m_cursorMode;
-            g_server.m_cursorMode = 1;
-            g_server.SetSoundEnabled(0);
-        }
-        EngineServer()->PushEvent(Msg, wParam, lParam);
-        return DefWindowProcA(hWnd, Msg, wParam, lParam);
+            g_44D708 = g_server.m_frameFlags;
+            ShowCursor(0);
+            g_44D70C = 1;
+            return 0;
 
-    default:
-        break;
+        case WM_DESTROY:
+            EngineServer()->Shutdown();
+            PostQuitMessage(0);
+            return 0;
+
+        case WM_CLOSE:
+            DestroyWindow(hWnd);
+            return 0;
+
+        case WM_ACTIVATE:
+            g_44D6FC = (word)wParam;
+            if (g_44D6FC == 1 || g_44D6FC == 2)
+            {
+                g_server.m_cursorMode = g_server.m_unk_49A7C;
+                g_server.SetFrameFlags(g_44D708);
+                g_server.SetSoundEnabled(1);
+                Rect.left = 0;
+                Rect.top = 0;
+                Rect.right = g_server.m_config.width;
+                Rect.bottom = g_server.m_config.height;
+                ClipCursor(&Rect);
+            }
+            if (g_44D6FC == 0)
+            {
+                g_44D708 = g_server.m_frameFlags;
+                g_server.SetFrameFlags(0);
+                g_server.m_unk_49A7C = g_server.m_cursorMode;
+                g_server.m_cursorMode = 1;
+                g_server.SetSoundEnabled(0);
+            }
+            EngineServer()->PushEvent(Msg, wParam, lParam);
+            return DefWindowProcA(hWnd, Msg, wParam, lParam);
+
+        default:
+            break;
     }
 
     // Mouse buttons are also delivered as virtual key down/up messages with
@@ -123,10 +123,10 @@ LRESULT CALLBACK EngineWndProc(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam
     else if (Msg == WM_MBUTTONUP)
         EngineServer()->PushEvent(WM_KEYUP, 4, lParam);
 
-    if (Msg == WM_KEYDOWN || Msg == WM_KEYUP || Msg == WM_CHAR || Msg == WM_MOUSEMOVE || Msg == WM_LBUTTONDOWN ||
-        Msg == WM_LBUTTONUP || Msg == WM_LBUTTONDBLCLK || Msg == WM_RBUTTONDOWN || Msg == WM_RBUTTONUP ||
-        Msg == WM_RBUTTONDBLCLK || Msg == WM_MBUTTONDOWN || Msg == WM_MBUTTONUP || Msg == WM_MBUTTONDBLCLK ||
-        Msg == 0x20A || Msg == 0x3B9)
+    if (Msg == WM_KEYDOWN || Msg == WM_KEYUP || Msg == WM_CHAR || Msg == WM_MOUSEMOVE || Msg == WM_LBUTTONDOWN
+        || Msg == WM_LBUTTONUP || Msg == WM_LBUTTONDBLCLK || Msg == WM_RBUTTONDOWN || Msg == WM_RBUTTONUP
+        || Msg == WM_RBUTTONDBLCLK || Msg == WM_MBUTTONDOWN || Msg == WM_MBUTTONUP || Msg == WM_MBUTTONDBLCLK
+        || Msg == 0x20A || Msg == 0x3B9)
     {
         EngineServer()->PushEvent(Msg, wParam, lParam);
     }
@@ -138,7 +138,7 @@ LRESULT CALLBACK EngineWndProc(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam
 // MCI AVI player: 0x417f30 Play, 0x418060 Stop.
 // (0x417f20 SetWnd is already implemented in b_small_classes.cpp.)
 // ---------------------------------------------------------------------------
-MCIERROR ENGINE_MCI_VIDEO::Play(const char * fileName)
+MCIERROR ENGINE_MCI_VIDEO::Play(const char *fileName)
 {
     if (m_device)
     {

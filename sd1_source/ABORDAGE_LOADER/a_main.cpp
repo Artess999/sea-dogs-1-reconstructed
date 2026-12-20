@@ -53,7 +53,7 @@ static double __stdcall CalcAngle(float x1, float y1, float x2, float y2)
     return NormalizeAngle((float)result);
 }
 
-static void __fastcall InitFace(TEXTURED_SPRITE_FACE * face, dword color, float x, float y, float u, float v, float tw,
+static void __fastcall InitFace(TEXTURED_SPRITE_FACE *face, dword color, float x, float y, float u, float v, float tw,
                                 float th, dword back)
 {
     face->color = color;
@@ -66,7 +66,7 @@ static void __fastcall InitFace(TEXTURED_SPRITE_FACE * face, dword color, float 
     face->v = v;
 }
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
     return new ABORDAGE_LOADER;
@@ -80,7 +80,7 @@ ABORDAGE_LOADER::~ABORDAGE_LOADER()
         delete m_world.path;
 }
 
-dword ABORDAGE_LOADER::Init(void * api)
+dword ABORDAGE_LOADER::Init(void *api)
 {
     m_world.api = (VAPI *)api;
 
@@ -106,7 +106,7 @@ dword ABORDAGE_LOADER::Init(void * api)
     m_flags = 1;
     m_world.unk_33924 = 0;
 
-    ABORDAGE_GAMEINFO * info = (ABORDAGE_GAMEINFO *)m_world.api->v31();
+    ABORDAGE_GAMEINFO *info = (ABORDAGE_GAMEINFO *)m_world.api->v31();
 
     if (!info)
         return 0;
@@ -202,7 +202,7 @@ dword ABORDAGE_LOADER::Realize(dword delta)
     m_world.tickNow = now;
     m_world.lastTick = now;
 
-    ABORDAGE_NODE * node = (ABORDAGE_NODE *)m_world.api->v75(0);
+    ABORDAGE_NODE *node = (ABORDAGE_NODE *)m_world.api->v75(0);
 
     if (m_world.state != 0)
     {
@@ -283,8 +283,8 @@ dword ABORDAGE_LOADER::Realize(dword delta)
 
     m_world.timer = (float)m_world.tickDelta + m_world.timer;
 
-    ABORDAGE_ENTITY * entity2 = m_world.entity2;
-    ABORDAGE_ENTITY * entity1 = m_world.entity1;
+    ABORDAGE_ENTITY *entity2 = m_world.entity2;
+    ABORDAGE_ENTITY *entity1 = m_world.entity1;
     entity1->m_140 = m_world.e1x;
 
     float t = (m_world.distance - m_world.stopDistance) * (m_world.timer / m_world.travelDen);
@@ -344,8 +344,8 @@ dword ABORDAGE_LOADER::f4(dword a, dword b)
     {
         if (m_world.state == -1)
         {
-            ABORDAGE_SHIP_DATA * ship1 = (ABORDAGE_SHIP_DATA *)m_world.shipData1;
-            ABORDAGE_SHIP_DATA * ship2 = (ABORDAGE_SHIP_DATA *)m_world.shipData2;
+            ABORDAGE_SHIP_DATA *ship1 = (ABORDAGE_SHIP_DATA *)m_world.shipData1;
+            ABORDAGE_SHIP_DATA *ship2 = (ABORDAGE_SHIP_DATA *)m_world.shipData2;
 
             float ratio1 = (float)(ship1->m_854 + 1) * ship1->m_52C;
             float ratio2 = (float)(ship2->m_854 + 1) * ship2->m_52C;
@@ -377,7 +377,7 @@ dword ABORDAGE_LOADER::f4(dword a, dword b)
             m_world.state = 0;
             m_world.active = 1;
 
-            ABORDAGE_NODE * node = (ABORDAGE_NODE *)m_world.api->v75(0);
+            ABORDAGE_NODE *node = (ABORDAGE_NODE *)m_world.api->v75(0);
             node->m_3C = m_world.screenH;
             node->m_34 = 0;
             node->kind = 1;
@@ -402,7 +402,7 @@ dword ABORDAGE_LOADER::f5(dword a, dword b, dword c)
     return 1;
 }
 
-dword ABORDAGE_LOADER::ProcessMessage(MESSAGE * message)
+dword ABORDAGE_LOADER::ProcessMessage(MESSAGE *message)
 {
     if (!message)
         return 0;
@@ -411,48 +411,48 @@ dword ABORDAGE_LOADER::ProcessMessage(MESSAGE * message)
 
     switch (head.type)
     {
-    case 0x0E:
-    {
-        m_world.id1 = message->reserved;
-        m_world.id2 = message->argument;
+        case 0x0E:
+        {
+            m_world.id1 = message->reserved;
+            m_world.id2 = message->argument;
 
-        m_world.entity1 = (ABORDAGE_ENTITY *)m_world.api->v40(m_world.id1);
-        m_world.entity2 = (ABORDAGE_ENTITY *)m_world.api->v40(m_world.id2);
+            m_world.entity1 = (ABORDAGE_ENTITY *)m_world.api->v40(m_world.id1);
+            m_world.entity2 = (ABORDAGE_ENTITY *)m_world.api->v40(m_world.id2);
 
-        if (!m_world.entity1 || !m_world.entity2)
+            if (!m_world.entity1 || !m_world.entity2)
+                return 1;
+
+            m_world.shipData1 = m_world.entity2->m_50;
+            m_world.shipData2 = m_world.entity1->m_50;
+            m_world.stopDistance = m_world.entity1->m_11C + m_world.entity2->m_11C + g_0p1;
+
+            m_world.e1x = m_world.entity1->m_140;
+            m_world.e1y = m_world.entity1->m_148;
+            m_world.e2x = m_world.entity2->m_140;
+            m_world.e2y = m_world.entity2->m_148;
+
+            m_world.dx = m_world.e1x - m_world.e2x;
+            m_world.dy = m_world.e1y - m_world.e2y;
+
+            m_world.posX = m_world.e2x;
+            m_world.posY = m_world.unk_338AC;
+            m_world.posZ = m_world.e2y;
+
+            m_world.distance = (float)sqrt(m_world.dy * m_world.dy + m_world.dx * m_world.dx);
+
+            m_world.angleOffset = (float)CalcAngle(m_world.e2x, m_world.e2y, m_world.e1x, m_world.e1y);
+
+            m_world.angleOffset =
+                (NormalizeAngle((float)(NormalizeAngle(m_world.entity1->m_150) - m_world.angleOffset)) < g_pi) ? g_zeroD
+                                                                                                               : g_pi;
+
+            m_world.travelDen = (m_world.distance - m_world.stopDistance) * g_3000;
             return 1;
+        }
 
-        m_world.shipData1 = m_world.entity2->m_50;
-        m_world.shipData2 = m_world.entity1->m_50;
-        m_world.stopDistance = m_world.entity1->m_11C + m_world.entity2->m_11C + g_0p1;
-
-        m_world.e1x = m_world.entity1->m_140;
-        m_world.e1y = m_world.entity1->m_148;
-        m_world.e2x = m_world.entity2->m_140;
-        m_world.e2y = m_world.entity2->m_148;
-
-        m_world.dx = m_world.e1x - m_world.e2x;
-        m_world.dy = m_world.e1y - m_world.e2y;
-
-        m_world.posX = m_world.e2x;
-        m_world.posY = m_world.unk_338AC;
-        m_world.posZ = m_world.e2y;
-
-        m_world.distance = (float)sqrt(m_world.dy * m_world.dy + m_world.dx * m_world.dx);
-
-        m_world.angleOffset = (float)CalcAngle(m_world.e2x, m_world.e2y, m_world.e1x, m_world.e1y);
-
-        m_world.angleOffset =
-            (NormalizeAngle((float)(NormalizeAngle(m_world.entity1->m_150) - m_world.angleOffset)) < g_pi) ? g_zeroD
-                                                                                                           : g_pi;
-
-        m_world.travelDen = (m_world.distance - m_world.stopDistance) * g_3000;
-        return 1;
-    }
-
-    case 0x17:
-        m_world.api->v77(2, 0);
-        return 1;
+        case 0x17:
+            m_world.api->v77(2, 0);
+            return 1;
     }
 
     return 1;

@@ -35,7 +35,7 @@ void TARGET_MATRIX::Build(float a2, float a3, float a4, float a5, float a6, floa
     m[10] = c5 * c6;
 }
 
-dword TARGET::ProcessMessage(MESSAGE * message)
+dword TARGET::ProcessMessage(MESSAGE *message)
 {
     if (!message)
         return 0;
@@ -43,15 +43,15 @@ dword TARGET::ProcessMessage(MESSAGE * message)
     MESSAGE_HEAD head = message->head;
     switch (head.type)
     {
-    case 13:
-        m_stateA = message->reserved;
-        m_stateB = message->argument;
-        break;
-    case 14:
-        m_showFlag = message->reserved;
-        break;
-    default:
-        break;
+        case 13:
+            m_stateA = message->reserved;
+            m_stateB = message->argument;
+            break;
+        case 14:
+            m_showFlag = message->reserved;
+            break;
+        default:
+            break;
     }
     return 1;
 }
@@ -119,7 +119,7 @@ dword TARGET::f4(dword delta, dword arg)
 
         for (int i = 0; i < 2; ++i)
         {
-            char * text = m_bufs[i * 2];
+            char *text = m_bufs[i * 2];
             m_api->v88((dword)m_font);
             int textW = (int)m_api->v93(text);
             int x = (int)((float)(size[0] - textW) * 0.5f);
@@ -128,7 +128,7 @@ dword TARGET::f4(dword delta, dword arg)
         }
     }
 
-    TARGET_ENTITY * cam = (TARGET_ENTITY *)m_api->v40((dword)m_cameraEntityId);
+    TARGET_ENTITY *cam = (TARGET_ENTITY *)m_api->v40((dword)m_cameraEntityId);
     if (cam)
     {
         m_matrix.Build(cam->m_B4, cam->m_B8, cam->m_BC, cam->m_104, cam->m_108, cam->m_10C, 1.0f);
@@ -207,13 +207,13 @@ dword TARGET::f4(dword delta, dword arg)
 
             if (frac <= 1.0f)
             {
-                TARGET_ENTITY * hit = (TARGET_ENTITY *)m_api->v40(hitId);
-                TARGET_SYSTEMDATA * sys = hit->m_50;
+                TARGET_ENTITY *hit = (TARGET_ENTITY *)m_api->v40(hitId);
+                TARGET_SYSTEMDATA *sys = hit->m_50;
                 if (sys)
                 {
                     m_panelTimer = 1500;
 
-                    const char * suffix = (sys->m_type7C0 == 7) ? aBoat : g_emptyC;
+                    const char *suffix = (sys->m_type7C0 == 7) ? aBoat : g_emptyC;
                     char Buffer[256];
                     sprintf(Buffer, aTargetSS, g_targetData.m_nations[sys->m_nation].m_text, suffix);
                     m_path->ResolveIni(Buffer);
@@ -224,29 +224,29 @@ dword TARGET::f4(dword delta, dword arg)
                     {
                         switch (glassLevel)
                         {
-                        case 3:
-                        case 4:
-                            sprintf(m_bufs[2], m_fmtFortGarrison, (int)sys->m_52C);
-                        case 2:
-                            sprintf(m_bufs[1], m_fmtFortCannons, sys->m_7C4);
-                        case 1:
-                            sprintf(m_bufs[4], m_fmtFortDestruct, (dword)(int)((1.0f - sys->m_520) * 100.0f));
-                        case 0:
-                        {
-                            int idx = g_targetData.FindIsland(sys->m_islandName);
-                            const char * isl;
-                            if (idx < 0)
-                                isl = g_unknown;
-                            else
-                                isl = g_targetData.m_islands[idx].m_00;
-                            sprintf(m_bufs[0], m_fmtFortLocation, isl);
-                            break;
-                        }
+                            case 3:
+                            case 4:
+                                sprintf(m_bufs[2], m_fmtFortGarrison, (int)sys->m_52C);
+                            case 2:
+                                sprintf(m_bufs[1], m_fmtFortCannons, sys->m_7C4);
+                            case 1:
+                                sprintf(m_bufs[4], m_fmtFortDestruct, (dword)(int)((1.0f - sys->m_520) * 100.0f));
+                            case 0:
+                            {
+                                int idx = g_targetData.FindIsland(sys->m_islandName);
+                                const char *isl;
+                                if (idx < 0)
+                                    isl = g_unknown;
+                                else
+                                    isl = g_targetData.m_islands[idx].m_00;
+                                sprintf(m_bufs[0], m_fmtFortLocation, isl);
+                                break;
+                            }
                         }
                     }
                     else
                     {
-                        TARGET_ENTITY * owner = (TARGET_ENTITY *)m_api->v40(sys->m_entityId);
+                        TARGET_ENTITY *owner = (TARGET_ENTITY *)m_api->v40(sys->m_entityId);
 
                         int typeIdx = m_items->FindTypeA(sys->m_weaponType);
                         if (typeIdx <= 0 || typeIdx >= 0x20)
@@ -260,24 +260,25 @@ dword TARGET::f4(dword delta, dword arg)
 
                         switch (glassLevel)
                         {
-                        case 3:
-                        case 4:
-                            sprintf(m_bufs[3], m_fmtShipSkills, sys->m_83C, sys->m_848, sys->m_84C);
-                        case 2:
-                        {
-                            int valA = (int)((1.0f - sys->m_7F8) * 100.0f);
-                            int valB = (int)((1.0f - sys->m_520) * 100.0f);
-                            sprintf(m_bufs[2], m_fmtShipDamage, m_goodsNames[typeIdx], valB, valA);
-                        }
-                        case 1:
-                            sprintf(m_bufs[1], m_fmtShipCrew, (int)sys->m_52C, (double)(ownerVal * 33.0f));
-                        case 0:
-                            if (sys->m_type7C0 == 7)
-                                sprintf(m_bufs[0], m_fmtShipBoat, Buffer, g_targetData.m_ships[shipIdx].m_name);
-                            else
-                                sprintf(m_bufs[0], m_fmtShipRealShip, Buffer, g_targetData.m_ships[shipIdx].m_name,
-                                        sys->m_name4D8, sys->m_type7C0, g_targetData.m_ships[shipIdx].m_cannonstotal);
-                            break;
+                            case 3:
+                            case 4:
+                                sprintf(m_bufs[3], m_fmtShipSkills, sys->m_83C, sys->m_848, sys->m_84C);
+                            case 2:
+                            {
+                                int valA = (int)((1.0f - sys->m_7F8) * 100.0f);
+                                int valB = (int)((1.0f - sys->m_520) * 100.0f);
+                                sprintf(m_bufs[2], m_fmtShipDamage, m_goodsNames[typeIdx], valB, valA);
+                            }
+                            case 1:
+                                sprintf(m_bufs[1], m_fmtShipCrew, (int)sys->m_52C, (double)(ownerVal * 33.0f));
+                            case 0:
+                                if (sys->m_type7C0 == 7)
+                                    sprintf(m_bufs[0], m_fmtShipBoat, Buffer, g_targetData.m_ships[shipIdx].m_name);
+                                else
+                                    sprintf(m_bufs[0], m_fmtShipRealShip, Buffer, g_targetData.m_ships[shipIdx].m_name,
+                                            sys->m_name4D8, sys->m_type7C0,
+                                            g_targetData.m_ships[shipIdx].m_cannonstotal);
+                                break;
                         }
                     }
 

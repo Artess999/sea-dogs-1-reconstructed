@@ -5,9 +5,9 @@
 #include "STATUS.h"
 
 // 0x10012B70
-int __fastcall STATUS_FileExists(const char * name)
+int __fastcall STATUS_FileExists(const char *name)
 {
-    FILE * f = fopen(name, "r");
+    FILE *f = fopen(name, "r");
     if (f)
     {
         fclose(f);
@@ -17,7 +17,7 @@ int __fastcall STATUS_FileExists(const char * name)
 }
 
 // 0x10012BA0
-void __fastcall STATUS_ScaleRect(RECT * rect)
+void __fastcall STATUS_ScaleRect(RECT *rect)
 {
     rect->left = (int)((float)rect->left * g_scaleX);
     rect->top = (int)((float)rect->top * g_scaleY);
@@ -26,10 +26,10 @@ void __fastcall STATUS_ScaleRect(RECT * rect)
 }
 
 // 0x10012E90
-void __fastcall STATUS_LoadTextFromFile(char * fileName, void * buffer, unsigned int size)
+void __fastcall STATUS_LoadTextFromFile(char *fileName, void *buffer, unsigned int size)
 {
     memset(buffer, 0, size);
-    FILE * f = fopen(fileName, "rb");
+    FILE *f = fopen(fileName, "rb");
     if (f)
     {
         fread(buffer, size, 1, f);

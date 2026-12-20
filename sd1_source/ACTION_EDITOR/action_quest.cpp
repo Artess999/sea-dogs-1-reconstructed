@@ -22,7 +22,7 @@ ACTION_QUEST_FILE::~ACTION_QUEST_FILE()
     m_data = 0;
 }
 
-int ACTION_QUEST_FILE::SetDirectory(char * dir)
+int ACTION_QUEST_FILE::SetDirectory(char *dir)
 {
     if (!dir)
         return 0;
@@ -30,7 +30,7 @@ int ACTION_QUEST_FILE::SetDirectory(char * dir)
     return 1;
 }
 
-int ACTION_QUEST_FILE::Open(char * filename)
+int ACTION_QUEST_FILE::Open(char *filename)
 {
     strcpy(m_file, filename);
     wsprintfA(m_path, aSS_0, m_dir, m_file);
@@ -141,7 +141,7 @@ int ACTION_QUEST_FILE::ReadHeader()
     return (int)m_header[1];
 }
 
-const char * ACTION_QUEST_FILE::GetRecordName(int index)
+const char *ACTION_QUEST_FILE::GetRecordName(int index)
 {
     dword Buffer[3];
     DWORD bytesRead;

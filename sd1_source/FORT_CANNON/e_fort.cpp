@@ -12,7 +12,7 @@ int FORT_CANNON_DATA::GetValue(int index)
     dword sum = m_83C[index];
     for (int i = 0; i < 6; ++i)
     {
-        FORT_CANNON_DATA * p = m_A40[i];
+        FORT_CANNON_DATA *p = m_A40[i];
         if (p)
             sum += p->m_83C[index];
     }
@@ -25,7 +25,7 @@ int FORT_CANNON_DATA::GetValue(int index)
 int FORT_CANNON_DATA::AddValue(int amount)
 {
     int result = 0;
-    FORT_CANNON_DATA * cur = this;
+    FORT_CANNON_DATA *cur = this;
     int sum;
     int step;
     for (;;)

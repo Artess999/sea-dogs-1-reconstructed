@@ -10,7 +10,7 @@
 // ---------------------------------------------------------------------------
 // Font manager (0x9FD6C bytes).
 // ---------------------------------------------------------------------------
-RansackFont::RansackFont(VAPI * api, API2D *)
+RansackFont::RansackFont(VAPI *api, API2D *)
 {
     RECT rc;
     rc.left = 0;
@@ -50,7 +50,7 @@ RansackFont::~RansackFont()
     m_tail.fontCount = 0;
 }
 
-int RansackFont::GetFont(char * faceName, int size)
+int RansackFont::GetFont(char *faceName, int size)
 {
     float v17 = m_scale;
     float v22 = 1.0f;
@@ -62,7 +62,7 @@ int RansackFont::GetFont(char * faceName, int size)
     char pszFaceName[256];
     strcpy(pszFaceName, faceName);
 
-    RANSACK_GAME_INFO * info = reinterpret_cast<RANSACK_GAME_INFO *>(m_api->v31());
+    RANSACK_GAME_INFO *info = reinterpret_cast<RANSACK_GAME_INFO *>(m_api->v31());
     if (info)
     {
         sscanf(m_path->GetKey(info->m_name, faceName), aFDDS, &v22, &cWeight, &v21, pszFaceName);
@@ -80,12 +80,12 @@ int RansackFont::GetFont(char * faceName, int size)
         }
     }
 
-    RANSACK_FONT_ENTRY * entry = &m_fonts[index];
+    RANSACK_FONT_ENTRY *entry = &m_fonts[index];
     entry->font = CreateFontA(2 * height, 0, 0, 0, cWeight, 0, 0, 0, v21 != 0 ? 204 : 1, 2, 0, 1, 2, pszFaceName);
     entry->height = height;
     strcpy(entry->faceName, faceName);
     entry->bold = 0;
-    char * lower = _strlwr(entry->faceName);
+    char *lower = _strlwr(entry->faceName);
     if (!_strcmpi(lower, String2))
         entry->bold = 1;
 
@@ -114,12 +114,12 @@ int RansackFont::GetFont(char * faceName, int size)
     return index;
 }
 
-int RansackFont::GetFontId(const char * faceName, int size)
+int RansackFont::GetFontId(const char *faceName, int size)
 {
     return GetFont((char *)faceName, size);
 }
 
-int * RansackFont::MeasureFont(int fontId, const char * str, int * outWidth, int * outHeight)
+int *RansackFont::MeasureFont(int fontId, const char *str, int *outWidth, int *outHeight)
 {
     int width = 0;
     if (m_fonts[fontId].bold)
@@ -137,7 +137,7 @@ int * RansackFont::MeasureFont(int fontId, const char * str, int * outWidth, int
     return outHeight;
 }
 
-int * RansackFont::MeasureText(char * faceName, int size, int, const char * chars, int * outWidth, int * outHeight)
+int *RansackFont::MeasureText(char *faceName, int size, int, const char *chars, int *outWidth, int *outHeight)
 {
     int fontId = GetFont(faceName, size);
     int width = 0;
@@ -158,9 +158,9 @@ int * RansackFont::MeasureText(char * faceName, int size, int, const char * char
 
 void RansackFont::BlendSurfaces(int a2, int a3)
 {
-    dword * src = (dword *)m_api2d->v11(a3);
+    dword *src = (dword *)m_api2d->v11(a3);
     dword_1001C0C4 = m_api2d->v07(a3, 0);
-    WORD * dst = (WORD *)m_api2d->v11(a2);
+    WORD *dst = (WORD *)m_api2d->v11(a2);
     dword_1001C0CC = m_api2d->v07(a2, 0);
     dword_1001C100 = 0;
     if (m_api2d->v14())
@@ -192,12 +192,12 @@ void RansackFont::BlendSurfaces(int a2, int a3)
 
     dword srcPitch = dword_1001C0C4 / sizeof(dword);
     dword dstPitch = dword_1001C0CC / sizeof(WORD);
-    dword * srcRow = src;
-    WORD * dstRow = dst;
+    dword *srcRow = src;
+    WORD *dstRow = dst;
     do
     {
-        dword * row = srcRow;
-        WORD * drow = dstRow;
+        dword *row = srcRow;
+        WORD *drow = dstRow;
         dword_1001C0F4 = 0;
         do
         {
@@ -221,8 +221,8 @@ void RansackFont::BlendSurfaces(int a2, int a3)
 
                 unsigned int lo = (dword_1001C0C0 & 0x1F001F) + (dword_1001C0E8 & 0x1F001F);
                 unsigned int ch = ((lo & 0xFF) + ((lo >> 16) & 0xFF)) >> 2;
-                unsigned int sh = ((dword_1001C0C0 >> byte_1001C0F8[0]) & 0x1F001F) +
-                                  ((dword_1001C0E8 >> byte_1001C0F8[0]) & 0x1F001F);
+                unsigned int sh = ((dword_1001C0C0 >> byte_1001C0F8[0]) & 0x1F001F)
+                                  + ((dword_1001C0E8 >> byte_1001C0F8[0]) & 0x1F001F);
                 unsigned int bl = ((sh & 0xFF) + ((sh >> 16) & 0xFF)) >> 2;
                 value = (bl << byte_1001C0F8[0]) | ch;
                 unsigned int gs = ((dword_1001C0C0 >> 5) & dword_1001C0C8) + ((dword_1001C0E8 >> 5) & dword_1001C0C8);
@@ -242,7 +242,7 @@ void RansackFont::BlendSurfaces(int a2, int a3)
     m_api2d->v09(a3, src);
 }
 
-void RansackFont::ClipBlit(int surface, RECT * a3, RECT * a4)
+void RansackFont::ClipBlit(int surface, RECT *a3, RECT *a4)
 {
     if (surface < 0)
         return;
@@ -291,8 +291,8 @@ void RansackFont::ClipBlit(int surface, RECT * a3, RECT * a4)
 // ---------------------------------------------------------------------------
 // Text drawing (0x1000D840).
 // ---------------------------------------------------------------------------
-long __cdecl RansackDrawText(RansackFont * font, char * face, int size, int surface, int x, int y, int flags,
-                             int flags2, COLORREF color, const char * fmt, ...)
+long __cdecl RansackDrawText(RansackFont *font, char *face, int size, int surface, int x, int y, int flags, int flags2,
+                             COLORREF color, const char *fmt, ...)
 {
     LONG result;
     int fontId;

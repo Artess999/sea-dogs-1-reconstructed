@@ -6,7 +6,7 @@
 #include <string.h>
 #include "MAP.h"
 
-void CMainMap::SetMessages(BOOL flag, long message, char * text)
+void CMainMap::SetMessages(BOOL flag, long message, char *text)
 {
     try
     {
@@ -24,7 +24,7 @@ void CMainMap::SetMessages(BOOL flag, long message, char * text)
         m_064 = flag;
         if (flag == 0)
         {
-            CButton * exitButton = static_cast<CButton *>(m_buttons[0].widget);
+            CButton *exitButton = static_cast<CButton *>(m_buttons[0].widget);
             exitButton->SetState(1);
             m_editMessages->SetEnabled(0);
             static_cast<CControl *>(m_buttons[4].widget)->SetEnabled(0);
@@ -38,7 +38,7 @@ void CMainMap::SetMessages(BOOL flag, long message, char * text)
         else
         {
             g_player->m_time.TimeSet(0.0f);
-            CButton * exitButton = static_cast<CButton *>(m_buttons[0].widget);
+            CButton *exitButton = static_cast<CButton *>(m_buttons[0].widget);
             exitButton->SetState(0);
             static_cast<CControl *>(m_buttons[11].widget)->SetTitle(aClick);
             static_cast<CControl *>(m_buttons[12].widget)->SetTitle(aClick_0);
@@ -259,42 +259,42 @@ void CMainMap::ProcessButtonYes()
         SetMessages(0, 0, 0);
         switch (m_167C34)
         {
-        case 0:
-        case 1:
-        case 2:
-        case 3:
-        case 4:
-        case 5:
-        case 9:
-        case 10:
-            m_5578C = m_167C34;
-            g_dispatch->table->event(g_dispatch, 0x204, 5, 0, aS_9, 0xE8, &m_5578C);
-            StartNewSector(m_2E938);
-            break;
-        case 6:
-        case 0x20:
-        {
-            int cost = m_167C44;
-            int hp = g_player->unk_1D4;
-            if (cost <= hp)
+            case 0:
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+            case 9:
+            case 10:
+                m_5578C = m_167C34;
+                g_dispatch->table->event(g_dispatch, 0x204, 5, 0, aS_9, 0xE8, &m_5578C);
+                StartNewSector(m_2E938);
+                break;
+            case 6:
+            case 0x20:
             {
-                m_167C48 = 0;
-                g_player->unk_1D4 = hp - cost;
+                int cost = m_167C44;
+                int hp = g_player->unk_1D4;
+                if (cost <= hp)
+                {
+                    m_167C48 = 0;
+                    g_player->unk_1D4 = hp - cost;
+                }
+                else
+                {
+                    m_167C48 = 1;
+                    m_167C40 = 0x21;
+                }
+                break;
             }
-            else
-            {
-                m_167C48 = 1;
-                m_167C40 = 0x21;
-            }
-            break;
-        }
-        case 0xC:
-            g_dispatch->table->event(g_dispatch, 0xBD3, 5, 0, aS_8, 7, aBuntr1);
-            break;
-        case 0x21:
-            g_player->unk_3D8 -= 5;
-            m_167C40 = 0xB;
-            break;
+            case 0xC:
+                g_dispatch->table->event(g_dispatch, 0xBD3, 5, 0, aS_8, 7, aBuntr1);
+                break;
+            case 0x21:
+                g_player->unk_3D8 -= 5;
+                m_167C40 = 0xB;
+                break;
         }
     }
     catch (int e)
@@ -348,10 +348,10 @@ long CMainMap::SetReputationMessage()
     }
 }
 
-void __fastcall MapButtonCallback(void * sender_, dword user)
+void __fastcall MapButtonCallback(void *sender_, dword user)
 {
-    CButton * button = static_cast<CButton *>(static_cast<CControl *>(sender_));
-    CMainMap * owner = reinterpret_cast<CMainMap *>(user);
+    CButton *button = static_cast<CButton *>(static_cast<CControl *>(sender_));
+    CMainMap *owner = reinterpret_cast<CMainMap *>(user);
     try
     {
         int pressed = (button->m_24 == 1) ? 1 : 0;
@@ -363,70 +363,70 @@ void __fastcall MapButtonCallback(void * sender_, dword user)
         {
             switch (button->m_1C)
             {
-            case 9:
-            {
-                for (int si1 = 0; si1 < dragStep; ++si1)
+                case 9:
                 {
-                    CScrollBar * scroll = owner->m_scroll;
-                    if (scroll->m_scrollPos > 0)
-                        scroll->SetScrollPos(scroll->m_scrollPos - 1);
-                    owner->DrawIslands();
+                    for (int si1 = 0; si1 < dragStep; ++si1)
+                    {
+                        CScrollBar *scroll = owner->m_scroll;
+                        if (scroll->m_scrollPos > 0)
+                            scroll->SetScrollPos(scroll->m_scrollPos - 1);
+                        owner->DrawIslands();
+                    }
+                    break;
                 }
-                break;
-            }
-            case 10:
-            {
-                for (int si2 = 0; si2 < dragStep; ++si2)
+                case 10:
                 {
-                    CScrollBar * scroll = owner->m_scroll;
-                    if (scroll->m_scrollPos + scroll->m_pageSize < scroll->m_scrollMax)
-                        scroll->SetScrollPos(scroll->m_scrollPos + 1);
-                    owner->DrawIslands();
+                    for (int si2 = 0; si2 < dragStep; ++si2)
+                    {
+                        CScrollBar *scroll = owner->m_scroll;
+                        if (scroll->m_scrollPos + scroll->m_pageSize < scroll->m_scrollMax)
+                            scroll->SetScrollPos(scroll->m_scrollPos + 1);
+                        owner->DrawIslands();
+                    }
+                    break;
                 }
-                break;
-            }
-            case 4:
-            case 5:
-            case 11:
-                owner->ProcessButtonYes();
-                break;
-            case 8:
-                owner->StartNewSector(owner->m_2E938);
-                break;
-            case 6:
-            case 12:
-            {
-                owner->m_55858[6] = -1;
-                owner->m_55790[0] = -1;
-                owner->m_55790[1] = -1;
-                for (int si3 = 0; si3 < 24; ++si3)
+                case 4:
+                case 5:
+                case 11:
+                    owner->ProcessButtonYes();
+                    break;
+                case 8:
+                    owner->StartNewSector(owner->m_2E938);
+                    break;
+                case 6:
+                case 12:
                 {
-                    owner->m_enemyPatterns[0][si3] = -1;
-                    owner->m_enemyPatterns[1][si3] = -1;
+                    owner->m_55858[6] = -1;
+                    owner->m_55790[0] = -1;
+                    owner->m_55790[1] = -1;
+                    for (int si3 = 0; si3 < 24; ++si3)
+                    {
+                        owner->m_enemyPatterns[0][si3] = -1;
+                        owner->m_enemyPatterns[1][si3] = -1;
+                    }
+                    if (owner->m_167C34 == 0x20)
+                    {
+                        g_player->unk_3D8 -= 5;
+                        owner->m_167C48 = 1;
+                        owner->m_167C40 = 0xB;
+                    }
+                    owner->SetMessages(0, 0, 0);
+                    if (owner->m_167C34 == 6)
+                    {
+                        g_player->unk_3D8 -= 5;
+                        owner->m_167C48 = 1;
+                        owner->m_167C40 = 0xB;
+                    }
+                    break;
                 }
-                if (owner->m_167C34 == 0x20)
-                {
-                    g_player->unk_3D8 -= 5;
-                    owner->m_167C48 = 1;
-                    owner->m_167C40 = 0xB;
-                }
-                owner->SetMessages(0, 0, 0);
-                if (owner->m_167C34 == 6)
-                {
-                    g_player->unk_3D8 -= 5;
-                    owner->m_167C48 = 1;
-                    owner->m_167C40 = 0xB;
-                }
-                break;
-            }
-            case 7:
-                owner->m_55790[0] = -1;
-                owner->m_55790[1] = -1;
-                owner->SetMessages(0, 0, 0);
-                break;
-            case 0:
-                owner->PressExit();
-                break;
+                case 7:
+                    owner->m_55790[0] = -1;
+                    owner->m_55790[1] = -1;
+                    owner->SetMessages(0, 0, 0);
+                    break;
+                case 0:
+                    owner->PressExit();
+                    break;
             }
         }
         int action = button->m_1C;
@@ -452,10 +452,10 @@ void __fastcall MapButtonCallback(void * sender_, dword user)
     }
 }
 
-void __fastcall MapEditCallback(void * sender_, dword user)
+void __fastcall MapEditCallback(void *sender_, dword user)
 {
-    CEdit * edit = static_cast<CEdit *>(static_cast<CControl *>(sender_));
-    CMainMap * owner = reinterpret_cast<CMainMap *>(user);
+    CEdit *edit = static_cast<CEdit *>(static_cast<CControl *>(sender_));
+    CMainMap *owner = reinterpret_cast<CMainMap *>(user);
     try
     {
         owner->m_038 = 1;
@@ -475,7 +475,7 @@ void __fastcall MapEditCallback(void * sender_, dword user)
         {
             if (i >= lineCount)
                 continue;
-            TEXT_LINE * line = &edit->m_lines[i];
+            TEXT_LINE *line = &edit->m_lines[i];
             size_t count = (size_t)line->count;
             strncpy(text, line->start, count);
             text[count] = 0;
@@ -501,10 +501,10 @@ void __fastcall MapEditCallback(void * sender_, dword user)
     }
 }
 
-void __fastcall MapEditMessagesCallback(void * sender_, dword user)
+void __fastcall MapEditMessagesCallback(void *sender_, dword user)
 {
-    CEdit * edit = static_cast<CEdit *>(static_cast<CControl *>(sender_));
-    CMainMap * owner = reinterpret_cast<CMainMap *>(user);
+    CEdit *edit = static_cast<CEdit *>(static_cast<CControl *>(sender_));
+    CMainMap *owner = reinterpret_cast<CMainMap *>(user);
     try
     {
         owner->m_038 = 1;
@@ -525,7 +525,7 @@ void __fastcall MapEditMessagesCallback(void * sender_, dword user)
         {
             if (i >= lineCount)
                 continue;
-            TEXT_LINE * line = &edit->m_lines[i];
+            TEXT_LINE *line = &edit->m_lines[i];
             size_t count = (size_t)line->count;
             strncpy(text, line->start, count);
             text[count] = 0;
@@ -559,10 +559,10 @@ void __fastcall MapEditMessagesCallback(void * sender_, dword user)
     }
 }
 
-void __fastcall MapEditAnchorCallback(void * sender_, dword user)
+void __fastcall MapEditAnchorCallback(void *sender_, dword user)
 {
-    CEdit * edit = static_cast<CEdit *>(static_cast<CControl *>(sender_));
-    CMainMap * owner = reinterpret_cast<CMainMap *>(user);
+    CEdit *edit = static_cast<CEdit *>(static_cast<CControl *>(sender_));
+    CMainMap *owner = reinterpret_cast<CMainMap *>(user);
     try
     {
         if (edit->m_24 == 100 && owner->m_064 == 0)
@@ -611,10 +611,10 @@ void __fastcall MapEditAnchorCallback(void * sender_, dword user)
     }
 }
 
-void __fastcall MapEditIslandCallback(void * sender_, dword user)
+void __fastcall MapEditIslandCallback(void *sender_, dword user)
 {
-    CEdit * edit = static_cast<CEdit *>(static_cast<CControl *>(sender_));
-    CMainMap * owner = reinterpret_cast<CMainMap *>(user);
+    CEdit *edit = static_cast<CEdit *>(static_cast<CControl *>(sender_));
+    CMainMap *owner = reinterpret_cast<CMainMap *>(user);
     try
     {
         if (edit->m_24 == 100 && owner->m_064 == 0)

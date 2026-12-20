@@ -15,24 +15,25 @@ struct FORT_CANNON_GUN_INFO;
 struct FORT_CANNON_GAMEINFO;
 class FORT_CANNON_GUN;
 class FORT_CANNON_PATH;
+
 struct FORT_CANNON_SHOT
 {
-    VEC3 pos;            // +0x00 .. +0x0B
-    float m_0C;          // +0x0C
-    float m_10;          // +0x10 (aim yaw)
-    float m_14;          // +0x14
-    float m_sin;         // +0x18 sin(m_10)
-    float m_cos;         // +0x1C cos(m_10)
-    int m_timer;         // +0x20
-    float m_health;      // +0x24
-    float m_heights[16]; // +0x28 .. +0x67
+    VEC3 pos;             // +0x00 .. +0x0B
+    float m_0C;           // +0x0C
+    float m_10;           // +0x10 (aim yaw)
+    float m_14;           // +0x14
+    float m_sin;          // +0x18 sin(m_10)
+    float m_cos;          // +0x1C cos(m_10)
+    int m_timer;          // +0x20
+    float m_health;       // +0x24
+    float m_heights[16];  // +0x28 .. +0x67
 };
 
 // One target entry (0x10 bytes) at +0x3650.
 struct FORT_CANNON_TARGET
 {
     dword id;                    // +0x00
-    FORT_CANNON_ENTITY * entity; // +0x04
+    FORT_CANNON_ENTITY *entity;  // +0x04
     float dist;                  // +0x08
     float score;                 // +0x0C
 };
@@ -43,7 +44,7 @@ struct FORT_CANNON_TARGET
 struct FORT_CANNON_ENTITY
 {
     byte unk_00[0x50];       // +0x00 .. +0x4F
-    FORT_CANNON_DATA * m_50; // +0x50
+    FORT_CANNON_DATA *m_50;  // +0x50
     byte unk_54[0x60];       // +0x54 .. +0xB3
     float m_x;               // +0xB4
     float m_y;               // +0xB8
@@ -59,19 +60,19 @@ struct FORT_CANNON_ENTITY
 // Entity descriptor returned by API v39(index) in Init.
 struct FORT_CANNON_GUN_INFO
 {
-    dword unk_00;      // +0x00
-    dword id;          // +0x04
-    byte unk_08[0x38]; // +0x08 .. +0x3F
-    byte flags;        // +0x40
+    dword unk_00;       // +0x00
+    dword id;           // +0x04
+    byte unk_08[0x38];  // +0x08 .. +0x3F
+    byte flags;         // +0x40
 };
 
 // Game info object returned by API v31(); language name at +0x74.
 struct FORT_CANNON_GAMEINFO
 {
-    byte unk_00[0x74]; // +0x00 .. +0x73
-    char name[1];      // +0x74 language string
-    byte unk_75[0x33]; // +0x75 .. +0xA7
-    dword flags;       // +0xA8
+    byte unk_00[0x74];  // +0x00 .. +0x73
+    char name[1];       // +0x74 language string
+    byte unk_75[0x33];  // +0x75 .. +0xA7
+    dword flags;        // +0xA8
 };
 
 // Coordinator entity vtable (only GetFloat at +0x2C is called).
@@ -80,7 +81,7 @@ struct FORT_CANNON_GAMEINFO
 // 0xA60-byte fort struct; only methods/fields touched here are named.
 class FORT_CANNON_DATA
 {
-  public:
+public:
     int GetValue(int index);
     int AddValue(int amount);
 
@@ -88,11 +89,11 @@ class FORT_CANNON_DATA
     dword m_84;                  // +0x084
     dword m_88;                  // +0x088
     byte unk_08C[0x04];          // +0x08C .. +0x08F
-    int * m_90;                  // +0x090
+    int *m_90;                   // +0x090
     byte unk_094[0x18];          // +0x094 .. +0x0AB
     byte m_AC;                   // +0x0AC
     byte unk_0AD[0x7B];          // +0x0AD .. +0x127
-    FORT_CANNON_DATA * m_128;    // +0x128
+    FORT_CANNON_DATA *m_128;     // +0x128
     byte unk_12C[0x20];          // +0x12C .. +0x14B
     char m_14C[0x20];            // +0x14C .. +0x16B
     byte unk_16C[0x0C];          // +0x16C .. +0x177
@@ -120,14 +121,14 @@ class FORT_CANNON_DATA
     int m_860;                   // +0x860
     dword m_864;                 // +0x864
     byte unk_868[0x1D8];         // +0x868 .. +0xA3F
-    FORT_CANNON_DATA * m_A40[6]; // +0xA40 .. +0xA57
+    FORT_CANNON_DATA *m_A40[6];  // +0xA40 .. +0xA57
     byte unk_A58[0x08];          // +0xA58 .. +0xA5F
 };
 
 // The 0x2C-byte embedded gun slot at +0x174 (four of them).
 class FORT_CANNON_GUN
 {
-  public:
+public:
     FORT_CANNON_GUN();
     virtual ~FORT_CANNON_GUN();
 
@@ -140,49 +141,49 @@ class FORT_CANNON_GUN
     VEC3 m_velocity;      // +0x10 .. +0x1B
     long m_handle;        // +0x1C
     int m_timer;          // +0x20
-    RENDER_NODE * m_node; // +0x24
-    SERVICE * m_service;  // +0x28
+    RENDER_NODE *m_node;  // +0x24
+    SERVICE *m_service;   // +0x28
 };
 
 // The localized INI path helper (0x700 bytes), copies the ISLAND_PATH shape.
 class FORT_CANNON_PATH
 {
-  public:
-    FORT_CANNON_PATH(const char * a2, const char * a3, const char * a4);
+public:
+    FORT_CANNON_PATH(const char *a2, const char *a3, const char *a4);
     ~FORT_CANNON_PATH();
 
-    int ResolveIni(char * source);
-    char * GetKey(const char * key);
+    int ResolveIni(char *source);
+    char *GetKey(const char *key);
 
-    char m_dir[0x100];      // +0x000 .. +0x0FF
-    char m_key[0x400];      // +0x100 .. +0x4FF
-    char m_ini[0x100];      // +0x500 .. +0x5FF
-    char m_language[0x100]; // +0x600 .. +0x6FF
+    char m_dir[0x100];       // +0x000 .. +0x0FF
+    char m_key[0x400];       // +0x100 .. +0x4FF
+    char m_ini[0x100];       // +0x500 .. +0x5FF
+    char m_language[0x100];  // +0x600 .. +0x6FF
 };
 
 // Message layouts used by ProcessMessage.
 // Payload views relative to MESSAGE::reserved (+0x10).
 struct FORT_CANNON_PAYLOAD_0E
 {
-    dword reserved; // +0x00 (= message +0x10)
-    dword argument; // +0x04 (= message +0x14)
-    VEC3 pos;       // +0x08 .. +0x13 (= message +0x18)
-    dword m_14;     // +0x14 (= message +0x24)
-    VEC3 angles;    // +0x18 .. +0x23 (= message +0x28)
+    dword reserved;  // +0x00 (= message +0x10)
+    dword argument;  // +0x04 (= message +0x14)
+    VEC3 pos;        // +0x08 .. +0x13 (= message +0x18)
+    dword m_14;      // +0x14 (= message +0x24)
+    VEC3 angles;     // +0x18 .. +0x23 (= message +0x28)
 };
 
 struct FORT_CANNON_PAYLOAD_200
 {
-    float damage; // +0x00 (= message +0x10)
-    dword m_04;   // +0x04 (= message +0x14)
-    VEC3 pos;     // +0x08 .. +0x13 (= message +0x18)
-    dword m_14;   // +0x14 (= message +0x24)
-    dword m_18;   // +0x18 (= message +0x28)
+    float damage;  // +0x00 (= message +0x10)
+    dword m_04;    // +0x04 (= message +0x14)
+    VEC3 pos;      // +0x08 .. +0x13 (= message +0x18)
+    dword m_14;    // +0x14 (= message +0x24)
+    dword m_18;    // +0x18 (= message +0x28)
 };
 
 struct FORT_CANNON_PAYLOAD_CA00
 {
-    FORT_CANNON_SHOT ** out; // +0x00 (= message +0x10)
+    FORT_CANNON_SHOT **out;  // +0x00 (= message +0x10)
 };
 
 union FORT_CANNON_PAYLOAD
@@ -195,13 +196,13 @@ union FORT_CANNON_PAYLOAD
 // Standard 11-slot entity base (0x158 bytes), same shape as FORT_BASE.
 class FORT_CANNON_BASE : public Entity
 {
-  public:
+public:
     FORT_CANNON_BASE();
 
-    virtual dword Init(void * api);
+    virtual dword Init(void *api);
     virtual dword Realize(dword delta);
     virtual dword f4(dword a, dword b);
-    virtual dword ProcessMessage(MESSAGE * message);
+    virtual dword ProcessMessage(MESSAGE *message);
     virtual dword SetValue(dword index, float value);
     virtual dword Set6(float v0, float v1, float v2, float v3, float v4, float v5);
 
@@ -218,7 +219,7 @@ class FORT_CANNON_BASE : public Entity
     char pad2[0x08];         // +0x038 .. +0x03F
     dword m_40;              // +0x040
     char pad3[0x0C];         // +0x044 .. +0x04F
-    FORT_CANNON_DATA * m_50; // +0x050
+    FORT_CANNON_DATA *m_50;  // +0x050
     char pad4[0x30];         // +0x054 .. +0x083
     float m_matrix[16];      // +0x084 .. +0x0C3
     char pad5[0x40];         // +0x0C4 .. +0x103
@@ -229,37 +230,37 @@ class FORT_CANNON_BASE : public Entity
 
 class FORT_CANNON : public FORT_CANNON_BASE
 {
-  public:
+public:
     FORT_CANNON();
     virtual ~FORT_CANNON();
 
-    virtual dword Init(void * api);
+    virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword ProcessMessage(MESSAGE * message);
+    virtual dword ProcessMessage(MESSAGE *message);
 
     dword SpawnShot(VEC3 pos, VEC3 angles, dword extra);
-    void FireShot(int index, float * target);
-    int SelectTarget(int index, float * out);
+    void FireShot(int index, float *target);
+    int SelectTarget(int index, float *out);
     void ApplyDamage(float damage, VEC3 pos, dword a6, dword a7);
     void DistributeShots();
     dword AddTarget(dword id);
 
     float m_158;                            // +0x158 gravity / 2
     byte m_15C;                             // +0x15C one-shot event flag
-    VAPI * m_api;                           // +0x160
-    SERVICE * m_service2;                   // +0x164
-    SERVICE * m_service3;                   // +0x168
+    VAPI *m_api;                            // +0x160
+    SERVICE *m_service2;                    // +0x164
+    SERVICE *m_service3;                    // +0x168
     long m_16C;                             // +0x16C explosion_x id
-    FORT_CANNON_DATA * m_170;               // +0x170
+    FORT_CANNON_DATA *m_170;                // +0x170
     FORT_CANNON_GUN m_guns[4];              // +0x174 .. +0x223
-    FORT_CANNON_PATH * m_path;              // +0x224
+    FORT_CANNON_PATH *m_path;               // +0x224
     int m_228;                              // +0x228 started flag
     FORT_CANNON_SHOT m_shots[128];          // +0x22C .. +0x362B
     int m_shotCount;                        // +0x362C
     char m_name[0x20];                      // +0x3630 .. +0x364F
     FORT_CANNON_TARGET m_targets[256];      // +0x3650 .. +0x464F
     int m_targetCount;                      // +0x4650
-    FORT_CANNON_TARGET * m_candidates[256]; // +0x4654 .. +0x4A53
+    FORT_CANNON_TARGET *m_candidates[256];  // +0x4654 .. +0x4A53
     int m_4A54;                             // +0x4A54
     int m_4A58;                             // +0x4A58
     byte m_4A5C;                            // +0x4A5C destroyed flag

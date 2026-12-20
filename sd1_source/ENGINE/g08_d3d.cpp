@@ -6,15 +6,14 @@ unsigned int g_gammaRamp[0x4000];
 
 // Canonical owner views (implemented by sibling groups).
 
-dword __stdcall SetGlobal711F70(dword value); // 0x418100 (G01)
+dword __stdcall SetGlobal711F70(dword value);  // 0x418100 (G01)
 
-const GUID g_guidDirect3DHalDevice = { 0x84E63DE0, 0x46AA, 0x11CF, { 0x81, 0x6F, 0x00, 0x00, 0xC0, 0x20, 0x15, 0x6E } };
-const GUID g_guidDirect3D3 = { 0xBB223240, 0xE72B, 0x11D0, { 0xA9, 0xB4, 0x00, 0xAA, 0x00, 0xC0, 0x99, 0x3E } };
+const GUID g_guidDirect3DHalDevice = {0x84E63DE0, 0x46AA, 0x11CF, {0x81, 0x6F, 0x00, 0x00, 0xC0, 0x20, 0x15, 0x6E}};
+const GUID g_guidDirect3D3 = {0xBB223240, 0xE72B, 0x11D0, {0xA9, 0xB4, 0x00, 0xAA, 0x00, 0xC0, 0x99, 0x3E}};
 const GUID g_guidDirectDrawGammaControl = {
-    0x69C11C3E, 0xB46B, 0x11D1, { 0xAD, 0x7A, 0x00, 0xC0, 0x4F, 0xC2, 0x9B, 0x4E }
-};
-const GUID g_guidDirectDraw4 = { 0x9C59509A, 0x39BD, 0x11D1, { 0x8C, 0x4A, 0x00, 0xC0, 0x4F, 0xD9, 0x30, 0xC5 } };
-const GUID g_guidDirectDrawClass = { 0xD7B70EE0, 0x4340, 0x11CF, { 0xB0, 0x63, 0x00, 0x20, 0xAF, 0xC2, 0xCD, 0x35 } };
+    0x69C11C3E, 0xB46B, 0x11D1, {0xAD, 0x7A, 0x00, 0xC0, 0x4F, 0xC2, 0x9B, 0x4E}};
+const GUID g_guidDirectDraw4 = {0x9C59509A, 0x39BD, 0x11D1, {0x8C, 0x4A, 0x00, 0xC0, 0x4F, 0xD9, 0x30, 0xC5}};
+const GUID g_guidDirectDrawClass = {0xD7B70EE0, 0x4340, 0x11CF, {0xB0, 0x63, 0x00, 0x20, 0xAF, 0xC2, 0xCD, 0x35}};
 
 // ---------------------------------------------------------------------------
 // Reference 0x4088B0: flip to the GDI surface only when not in normal mode.
@@ -31,8 +30,8 @@ void EngineRenderDevice::FlipToGDISurface()
 // Reference 0x4088D0: create DirectDraw/Direct3D objects and the initial
 // render targets.
 // ---------------------------------------------------------------------------
-char * EngineRenderDevice::InitializeDirect3D(int adapterIndex, int width, int height, int colorDepth, dword flags,
-                                              HWND hwnd)
+char *EngineRenderDevice::InitializeDirect3D(int adapterIndex, int width, int height, int colorDepth, dword flags,
+                                             HWND hwnd)
 {
     m_flags = flags;
     m_width = width;
@@ -335,7 +334,7 @@ char * EngineRenderDevice::InitializeDirect3D(int adapterIndex, int width, int h
 // ---------------------------------------------------------------------------
 // Reference 0x409470: release current targets and recreate them.
 // ---------------------------------------------------------------------------
-char * EngineRenderDevice::ResetDirect3D(int width, int height)
+char *EngineRenderDevice::ResetDirect3D(int width, int height)
 {
     if (m_gamma)
     {
@@ -644,7 +643,7 @@ void EngineRenderDevice::ShutdownDirect3D()
             }
             else
             {
-                IUnknown * com = (IUnknown *)m_modelPtrs[i];
+                IUnknown *com = (IUnknown *)m_modelPtrs[i];
                 com->lpVtbl->Release(com);
             }
             m_modelPtrs[i] = 0;

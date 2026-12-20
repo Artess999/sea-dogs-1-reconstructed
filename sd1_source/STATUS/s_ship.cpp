@@ -6,10 +6,10 @@
 #include "s_ship.h"
 
 // Empty texture/text buffers local to the ship panel (reference .bss).
-char g_shipScreen_empty18[4]; // 0x10025F18
-char g_shipScreen_empty1C[4]; // 0x10025F1C
-char g_shipScreen_empty20[4]; // 0x10025F20
-char g_shipScreen_empty24[4]; // 0x10025F24
+char g_shipScreen_empty18[4];  // 0x10025F18
+char g_shipScreen_empty1C[4];  // 0x10025F1C
+char g_shipScreen_empty20[4];  // 0x10025F20
+char g_shipScreen_empty24[4];  // 0x10025F24
 
 // 0x10009D30
 CSShip::CSShip()
@@ -227,7 +227,7 @@ dword CSShip::Start()
         if (shipIndex >= 0)
         {
             char buffer[256];
-            GAME_SHIP * ship = &g_data->m_ships[shipIndex];
+            GAME_SHIP *ship = &g_data->m_ships[shipIndex];
             sprintf(buffer, aGoodsShipsSLgT, ship->m_filename);
             int image = LoadCachedImage(buffer, g_shipScreen_empty1C);
             BlitImageRect(m_surface4, image, &m_shipSpriteRect, 0);
@@ -239,7 +239,7 @@ dword CSShip::Start()
         if (g_field25528 == 1)
             m_buttons[7].m_control->SetEnabled(0);
 
-        STATUS_PLAYER_SHIP_VIEW * player = (STATUS_PLAYER_SHIP_VIEW *)g_field25EF8;
+        STATUS_PLAYER_SHIP_VIEW *player = (STATUS_PLAYER_SHIP_VIEW *)g_field25EF8;
         float fWeaponFraction = 0.0625f;
         float fScale = 1.0666667f;
         float hullRatio = (float)player->m_hullCur / (float)player->m_hullMax;
@@ -296,7 +296,7 @@ void CSShip::DrawInfo()
         if (g_field25EFC < 0)
             return;
 
-        GAME_SHIP * ship = &g_data->m_ships[g_field25EFC];
+        GAME_SHIP *ship = &g_data->m_ships[g_field25EFC];
         char buffer[256];
 
         STATUS_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize, m_surface8, m_labelClass.m_x,
@@ -325,7 +325,7 @@ void CSShip::DrawInfo()
         sprintf(buffer, aD_57, m_rigPercent);
         m_editRigPercent->SetText(buffer);
 
-        STATUS_PLAYER_SHIP_VIEW * player = (STATUS_PLAYER_SHIP_VIEW *)g_field25EF8;
+        STATUS_PLAYER_SHIP_VIEW *player = (STATUS_PLAYER_SHIP_VIEW *)g_field25EF8;
         sprintf(buffer, aDDS, player->m_hullCur, ship->m_hitpoint, m_textHP);
         m_editHullHP->SetText(buffer);
 
@@ -346,7 +346,7 @@ void CSShip::DrawInfo()
         lpFileName->GetText(aSship_50, aSRigrepair0, m_rigRepairText0);
         lpFileName->GetText(aSship_51, aSRigrepair1, m_rigRepairText1);
 
-        const char * leakText = (player->m_hullRatio < g_flt05) ? m_textLeaking : g_shipScreen_empty20;
+        const char *leakText = (player->m_hullRatio < g_flt05) ? m_textLeaking : g_shipScreen_empty20;
         m_editLeaking->SetText(leakText);
         m_editMastBroken->SetText(g_shipScreen_empty24);
 
@@ -485,7 +485,7 @@ dword CSShip::ProcessMessage(dword iMsg, dword wParam, dword lParam)
 }
 
 // 0x1000B5E0
-void __fastcall CSShip::ButtonCallback(CButton * b, CSShip * self)
+void __fastcall CSShip::ButtonCallback(CButton *b, CSShip *self)
 {
     try
     {
@@ -501,39 +501,39 @@ void __fastcall CSShip::ButtonCallback(CButton * b, CSShip * self)
         {
             switch (id)
             {
-            case 0:
-                STATUS_SwitchScreen(10);
-                break;
-            case 1:
-                STATUS_SwitchScreen(0);
-                break;
-            case 2:
-                STATUS_SwitchScreen(1);
-                break;
-            case 4:
-                STATUS_SwitchScreen(3);
-                break;
-            case 5:
-                STATUS_SwitchScreen(4);
-                break;
-            case 6:
-                g_field25EF8 = g_party[--g_field24520];
-                g_field25EFC = STATUS_FindShipIndex(g_field25EF8);
-                if (g_field24520 == 0)
-                    b->SetEnabled(0);
-                STATUS_SwitchScreen(2);
-                self->m_buttons[7].m_control->SetEnabled(1);
-                break;
-            case 7:
-                g_field25EF8 = g_party[++g_field24520];
-                g_field25EFC = STATUS_FindShipIndex(g_field25EF8);
-                STATUS_SwitchScreen(2);
-                if (g_field24520 >= g_field25528 - 1)
-                    b->SetEnabled(0);
-                self->m_buttons[6].m_control->SetEnabled(1);
-                break;
-            default:
-                break;
+                case 0:
+                    STATUS_SwitchScreen(10);
+                    break;
+                case 1:
+                    STATUS_SwitchScreen(0);
+                    break;
+                case 2:
+                    STATUS_SwitchScreen(1);
+                    break;
+                case 4:
+                    STATUS_SwitchScreen(3);
+                    break;
+                case 5:
+                    STATUS_SwitchScreen(4);
+                    break;
+                case 6:
+                    g_field25EF8 = g_party[--g_field24520];
+                    g_field25EFC = STATUS_FindShipIndex(g_field25EF8);
+                    if (g_field24520 == 0)
+                        b->SetEnabled(0);
+                    STATUS_SwitchScreen(2);
+                    self->m_buttons[7].m_control->SetEnabled(1);
+                    break;
+                case 7:
+                    g_field25EF8 = g_party[++g_field24520];
+                    g_field25EFC = STATUS_FindShipIndex(g_field25EF8);
+                    STATUS_SwitchScreen(2);
+                    if (g_field24520 >= g_field25528 - 1)
+                        b->SetEnabled(0);
+                    self->m_buttons[6].m_control->SetEnabled(1);
+                    break;
+                default:
+                    break;
             }
         }
         self->unk_38 = 1;
@@ -552,7 +552,7 @@ void __fastcall CSShip::ButtonCallback(CButton * b, CSShip * self)
 }
 
 // 0x1000B7D0
-void __fastcall CSShip::EditHelpCallback(CEdit * e, CSShip * self)
+void __fastcall CSShip::EditHelpCallback(CEdit *e, CSShip *self)
 {
     try
     {
@@ -593,7 +593,7 @@ void __fastcall CSShip::EditHelpCallback(CEdit * e, CSShip * self)
 }
 
 // 0x1000B970
-void __fastcall CSShip::EditShipNameCallback(CEdit * e, CSShip * self)
+void __fastcall CSShip::EditShipNameCallback(CEdit *e, CSShip *self)
 {
     try
     {
@@ -607,7 +607,7 @@ void __fastcall CSShip::EditShipNameCallback(CEdit * e, CSShip * self)
 
         if (g_field24520 == 0)
         {
-            STATUS_PLAYER_SHIP_VIEW * player = (STATUS_PLAYER_SHIP_VIEW *)g_player;
+            STATUS_PLAYER_SHIP_VIEW *player = (STATUS_PLAYER_SHIP_VIEW *)g_player;
             strncpy(player->m_shipName, e->m_text, 0x1F);
         }
 
@@ -640,8 +640,8 @@ void __fastcall CSShip::EditShipNameCallback(CEdit * e, CSShip * self)
             int halfCursor;
             ArgList->Measure(e->m_fontName, e->m_fontSize, 1, destination, &halfCursor, 0);
 
-            int x = (int)((double)(halfCursor - halfLine / 2) + (double)(e->m_rect.left + e->m_rect.right) * g_flt05 -
-                          (double)g_scaleXBase * g_flt30);
+            int x = (int)((double)(halfCursor - halfLine / 2) + (double)(e->m_rect.left + e->m_rect.right) * g_flt05
+                          - (double)g_scaleXBase * g_flt30);
             int y = centerY - e->m_fontSize / 2;
             STATUS_DrawText(ArgList, e->m_fontName, e->m_fontSize, self->m_surface8, x, y, 0, 1, e->m_color,
                             g_pipeSpace);

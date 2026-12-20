@@ -11,8 +11,8 @@
 // Typed cursor over the message payload starting at message->reserved.
 union WS_HMENU_MESSAGE_CURSOR
 {
-    dword * words;
-    char * text;
+    dword *words;
+    char *text;
 };
 
 // The vapi release entry (slot 0xB4): cdecl, api as its first stack argument.
@@ -22,16 +22,16 @@ union WS_HMENU_MESSAGE_CURSOR
 // advances by.
 struct WS_ROW
 {
-    char text[0x100]; // +0x000
-    float x;          // +0x100
-    float width;      // +0x104
+    char text[0x100];  // +0x000
+    float x;           // +0x100
+    float width;       // +0x104
 };
 
 // The horizontal menu bar: 32 caption rows laid out left to right inside the
 // rectangle the engine hands it with 0x387. Object 0x2204.
 class WS_HMENU : public Entity
 {
-  public:
+public:
     // The engine object the menu registered with vapi 0x34 is released through
     // the cdecl release entry when the widget goes away. Kept in the class so
     // the scalar deleting destructor carries the body, as in the reference.
@@ -41,11 +41,11 @@ class WS_HMENU : public Entity
             (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, (dword)m_bg, 0);
     }
 
-    virtual dword Init(void * api);
+    virtual dword Init(void *api);
     virtual dword Realize(dword delta);
     virtual dword f4(dword a, dword b);
     virtual dword f5(dword msg, dword wparam, dword lparam);
-    virtual dword ProcessMessage(MESSAGE * message);
+    virtual dword ProcessMessage(MESSAGE *message);
 
     void Layout();
 
@@ -53,9 +53,9 @@ class WS_HMENU : public Entity
     dword m_unused08;         // +0x008
     dword m_visible;          // +0x00C
     char m_pad[0x74];         // +0x010 .. +0x083
-    VAPI * m_api;             // +0x084
-    SERVICE * m_service;      // +0x088
-    WIDGET_OBJECT * m_widget; // +0x08C
+    VAPI *m_api;              // +0x084
+    SERVICE *m_service;       // +0x088
+    WIDGET_OBJECT *m_widget;  // +0x08C
     long m_count;             // +0x090
     long m_current;           // +0x094
     WS_ROW m_rows[32];        // +0x098 .. +0x2197
@@ -74,7 +74,7 @@ class WS_HMENU : public Entity
     long m_21F4;              // +0x21F4
     dword m_target;           // +0x21F8
     long m_bg;                // +0x21FC
-    void * m_handle;          // +0x2200
+    void *m_handle;           // +0x2200
 };
 
 #endif

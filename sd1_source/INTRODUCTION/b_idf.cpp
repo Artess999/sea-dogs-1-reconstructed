@@ -31,7 +31,7 @@ INTRO_IDF::~INTRO_IDF()
     m_cacheNext = 0;
 }
 
-BOOL INTRO_IDF::Open(const char * filename)
+BOOL INTRO_IDF::Open(const char *filename)
 {
     m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (m_hFile == INVALID_HANDLE_VALUE)
@@ -141,7 +141,7 @@ BOOL INTRO_IDF::LoadRecord(int index)
     return 1;
 }
 
-int INTRO_IDF::FindRecord(const char * name)
+int INTRO_IDF::FindRecord(const char *name)
 {
     if (!m_keys)
         return -1;
@@ -163,7 +163,7 @@ int INTRO_IDF::FindRecord(const char * name)
     return -1;
 }
 
-const char * INTRO_IDF::FindField(int record, const char * fieldName)
+const char *INTRO_IDF::FindField(int record, const char *fieldName)
 {
     if (record >= m_recordCount)
         return 0;

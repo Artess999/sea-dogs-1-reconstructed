@@ -31,7 +31,7 @@ QUEST_IDF::~QUEST_IDF()
     m_cacheNext = 0;
 }
 
-BOOL QUEST_IDF::Open(const char * filename)
+BOOL QUEST_IDF::Open(const char *filename)
 {
     m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (m_hFile == INVALID_HANDLE_VALUE)
@@ -141,7 +141,7 @@ BOOL QUEST_IDF::LoadRecord(int index)
     return 1;
 }
 
-const char * QUEST_IDF::GetField(int record, const char * fieldName)
+const char *QUEST_IDF::GetField(int record, const char *fieldName)
 {
     if (record >= m_recordCount)
         return 0;

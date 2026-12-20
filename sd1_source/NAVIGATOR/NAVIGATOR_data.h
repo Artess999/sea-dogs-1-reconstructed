@@ -391,7 +391,7 @@ extern char aIdDX2fY2fZ2f[39];
 // ref 0x10015c4c
 extern char aPlayerPtrVLoca[33];
 // ref 0x10015c90
-extern char * g_months[12];
+extern char *g_months[12];
 // ref 0x10015cc0
 extern char aJanuary[8];
 // ref 0x10015cc8

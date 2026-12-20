@@ -47,7 +47,7 @@ void CHARACTER_IDF::Close()
     m_cacheNext = 0;
 }
 
-BOOL CHARACTER_IDF::Open(const char * filename)
+BOOL CHARACTER_IDF::Open(const char *filename)
 {
     m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (m_hFile == INVALID_HANDLE_VALUE)
@@ -145,13 +145,13 @@ BOOL CHARACTER_IDF::LoadRecord(int index)
     return 1;
 }
 
-int CHARACTER_IDF::FindRecord(const char * fieldName, const char * fieldValue)
+int CHARACTER_IDF::FindRecord(const char *fieldName, const char *fieldValue)
 {
     unk_222B8 = 0;
     for (dword record = 0; record < (dword)m_recordCount; ++record)
     {
         LoadRecord((int)record);
-        IDF_FIELD * field = m_fields;
+        IDF_FIELD *field = m_fields;
         for (dword i = 0; i < m_fieldCount; ++i, ++field)
         {
             if (_strcmpi(fieldName, field->name) == 0 && _strcmpi(field->value, fieldValue) == 0)
@@ -164,7 +164,7 @@ int CHARACTER_IDF::FindRecord(const char * fieldName, const char * fieldValue)
     return -1;
 }
 
-const char * CHARACTER_IDF::GetField(int record, const char * fieldName)
+const char *CHARACTER_IDF::GetField(int record, const char *fieldName)
 {
     if (record >= m_recordCount)
         return 0;

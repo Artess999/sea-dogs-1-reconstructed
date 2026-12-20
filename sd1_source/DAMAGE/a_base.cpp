@@ -11,7 +11,7 @@ DAMAGE_BASE::DAMAGE_BASE()
     m_handle = -1;
 }
 
-dword DAMAGE_BASE::Init(void * api)
+dword DAMAGE_BASE::Init(void *api)
 {
     (void)api;
     m_flags = 0x10;
@@ -31,7 +31,7 @@ dword DAMAGE_BASE::f4(dword a, dword b)
     return 1;
 }
 
-dword DAMAGE_BASE::ProcessMessage(MESSAGE * message)
+dword DAMAGE_BASE::ProcessMessage(MESSAGE *message)
 {
     (void)message;
     return 0;

@@ -59,7 +59,7 @@ OptionsWindow::OptionsWindow()
 // ref 0x10008DD0
 OptionsWindow::~OptionsWindow()
 {
-    Menu2D * d = m_2d;
+    Menu2D *d = m_2d;
     if (d)
     {
         d->~Menu2D();
@@ -134,7 +134,7 @@ int OptionsWindow::Create()
     ((MenuButton *)m_slots[10].m_widget)->SetText(unk_1001F7DC);
 
     RECT sliderSurfaceRect;
-    UI_BUTTON_STATE * soundButtonState = (UI_BUTTON_STATE *)m_slots[8].m_widget;
+    UI_BUTTON_STATE *soundButtonState = (UI_BUTTON_STATE *)m_slots[8].m_widget;
     dword_1001F770->v07(soundButtonState->surfaces[0], &sliderSurfaceRect);
     m_sliderWidth = sliderSurfaceRect.right - sliderSurfaceRect.left;
     lpFileName->GetInt(aOptions_13, aRectPolsunLeft, (int *)&m_rectPolsunLeft);
@@ -149,15 +149,15 @@ int OptionsWindow::Create()
     OffsetRect(&m_rectPolsunRight, (int)(m_pointPolsunRight.x - m_polsunWidth * flt_1001A19C),
                (int)(m_pointPolsunRight.y - m_polsunHeight * flt_1001A19C));
 
-    MenuButton * soundPos = (MenuButton *)m_slots[8].m_widget;
+    MenuButton *soundPos = (MenuButton *)m_slots[8].m_widget;
     soundPos->OffsetPosition((int)(flt_1001EE1C * m_polsunWidth + m_rectPolsunLeft.left), soundPos->m_rect.top);
     sub_10012060(m_004, polsunImage, m_rectPolsunLeft.left, soundPos->m_rect.top, 1);
 
-    MenuButton * musicPos = (MenuButton *)m_slots[9].m_widget;
+    MenuButton *musicPos = (MenuButton *)m_slots[9].m_widget;
     musicPos->OffsetPosition((int)(flt_1001EE20 * m_polsunWidth + m_rectPolsunLeft.left), musicPos->m_rect.top);
     sub_10012060(m_004, polsunImage, m_rectPolsunLeft.left, musicPos->m_rect.top, 1);
 
-    MenuButton * gammaSlider = (MenuButton *)m_slots[10].m_widget;
+    MenuButton *gammaSlider = (MenuButton *)m_slots[10].m_widget;
     gammaSlider->OffsetPosition(
         (int)((flt_1001EE68 - flt_1001A2B4) * m_polsunWidth * flt_1001A2B0 + m_rectPolsunRight.left),
         gammaSlider->m_rect.top);
@@ -182,7 +182,7 @@ int OptionsWindow::Create()
 
     char Buffer[256];
     int index = 0;
-    MENU_UI_SLOT * title = &m_titleSlots[0];
+    MENU_UI_SLOT *title = &m_titleSlots[0];
     do
     {
         sprintf(Buffer, aTitleD_3, index);
@@ -199,7 +199,7 @@ int OptionsWindow::Create()
     m_gammaEdit =
         (MenuTextPanel *)sub_10006A40(aOptions_26, aEditgamma, m_004, 0, (int)OptionsEditNotify, (int)this, m_2d);
 
-    const char * language = lpFileName->GetKeyByName(aTGametype);
+    const char *language = lpFileName->GetKeyByName(aTGametype);
     m_languageCount = 0;
     for (; language != 0; ++m_languageCount)
     {
@@ -255,7 +255,7 @@ int OptionsWindow::Create()
     {
         for (int i = 0; i < m_deviceCount; ++i)
         {
-            const char * deviceName =
+            const char *deviceName =
                 (const char *)VAPI_EVENT_OF(dword_1001F76C)(dword_1001F76C, 43, 2, 0, asc_1001C2DC, i);
             strcpy(m_slots[60 + i].m_text1, deviceName);
             sub_100072E0(aOptions_28, aLbDevices, m_004, i + 60, 0x80000, 15, (int)OptionsButtonNotify, (int)this,
@@ -315,7 +315,7 @@ int OptionsWindow::MouseMove(int a2)
 {
     POINT pt;
     sub_10011960(&pt);
-    MENU_GAME_SETTINGS * game = (MENU_GAME_SETTINGS *)dword_1001F768->v31();
+    MENU_GAME_SETTINGS *game = (MENU_GAME_SETTINGS *)dword_1001F768->v31();
     dword_1001F4A4 = game;
     int changed = game->width != dword_1001EDFC;
     if (game->device != dword_1001EE08)
@@ -349,7 +349,7 @@ int OptionsWindow::Input(int a2, int a3, int a4)
 }
 
 // ref 0x10009CA0
-int __fastcall OptionsButtonNotify(MenuButton * button, OptionsWindow * window)
+int __fastcall OptionsButtonNotify(MenuButton *button, OptionsWindow *window)
 {
     BOOL clicked = button->m_24 == 1;
     int state = button->m_20;
@@ -361,43 +361,43 @@ int __fastcall OptionsButtonNotify(MenuButton * button, OptionsWindow * window)
     {
         switch (button->m_1C)
         {
-        case 11:
-            dword_1001EE04 = 32;
-            break;
-        case 12:
-            dword_1001EE04 = 16;
-            break;
-        case 13:
-            if (VAPI_EVENT_OF(dword_1001F76C)(dword_1001F76C, 3012, 5, 0, 0))
+            case 11:
+                dword_1001EE04 = 32;
+                break;
+            case 12:
+                dword_1001EE04 = 16;
+                break;
+            case 13:
+                if (VAPI_EVENT_OF(dword_1001F76C)(dword_1001F76C, 3012, 5, 0, 0))
+                {
+                    dword_1001F79C->OpenDialog(window->m_008, window->m_applyText, 13, 3, (int)OptionsApplyConfirm);
+                }
+                else
+                {
+                    dword_1001F768->v32(&dword_1001EDF8, 1);
+                    dword_1001F774->v06(0);
+                    dword_1001F774->v03((dword)-1, 0);
+                }
+                break;
+            case 14:
+                sub_100060F0(5);
+                break;
+            case 15:
             {
-                dword_1001F79C->OpenDialog(window->m_008, window->m_applyText, 13, 3, (int)OptionsApplyConfirm);
+                MENU_GAME_SETTINGS *game = (MENU_GAME_SETTINGS *)dword_1001F768->v31();
+                if (game)
+                {
+                    game->flags6C |= 3;
+                    game->musicVolume = flt_1001EE20;
+                    game->soundOn = dword_1001EE14;
+                    game->soundVolume = flt_1001EE1C;
+                    game->musicOn = dword_1001EE18;
+                }
+                sub_100060F0(0);
+                break;
             }
-            else
-            {
-                dword_1001F768->v32(&dword_1001EDF8, 1);
-                dword_1001F774->v06(0);
-                dword_1001F774->v03((dword)-1, 0);
-            }
-            break;
-        case 14:
-            sub_100060F0(5);
-            break;
-        case 15:
-        {
-            MENU_GAME_SETTINGS * game = (MENU_GAME_SETTINGS *)dword_1001F768->v31();
-            if (game)
-            {
-                game->flags6C |= 3;
-                game->musicVolume = flt_1001EE20;
-                game->soundOn = dword_1001EE14;
-                game->soundVolume = flt_1001EE1C;
-                game->musicOn = dword_1001EE18;
-            }
-            sub_100060F0(0);
-            break;
-        }
-        default:
-            break;
+            default:
+                break;
         }
 
         int id = button->m_1C;
@@ -422,7 +422,7 @@ int __fastcall OptionsButtonNotify(MenuButton * button, OptionsWindow * window)
             else
                 nextId = 27;
             ((MenuButton *)window->m_slots[nextId].m_widget)->SetActive(1);
-            MENU_GAME_SETTINGS * game = (MENU_GAME_SETTINGS *)dword_1001F4A4;
+            MENU_GAME_SETTINGS *game = (MENU_GAME_SETTINGS *)dword_1001F4A4;
             dword mask = game->languageMask & ~0x1C;
             if (nextId == 27)
                 mask |= 4;
@@ -449,7 +449,7 @@ int __fastcall OptionsButtonNotify(MenuButton * button, OptionsWindow * window)
 }
 
 // ref 0x10009FE0
-int __fastcall OptionsCheckNotify(MenuButton * button, OptionsWindow * window)
+int __fastcall OptionsCheckNotify(MenuButton *button, OptionsWindow *window)
 {
     BOOL clicked = button->m_24 == 1;
     if (clicked)
@@ -466,81 +466,81 @@ int __fastcall OptionsCheckNotify(MenuButton * button, OptionsWindow * window)
     {
         switch (id)
         {
-        case 0:
-        {
-            dword_1001EE14 = window->m_toggle[0] != 0;
-            MENU_GAME_SETTINGS * game = (MENU_GAME_SETTINGS *)dword_1001F768->v31();
-            if (game)
+            case 0:
             {
-                game->flags6C |= 1;
-                game->musicVolume = flt_1001EE20;
-                game->soundVolume = flt_1001EE1C;
-                game->soundOn = dword_1001EE14;
-                game->musicOn = dword_1001EE18;
+                dword_1001EE14 = window->m_toggle[0] != 0;
+                MENU_GAME_SETTINGS *game = (MENU_GAME_SETTINGS *)dword_1001F768->v31();
+                if (game)
+                {
+                    game->flags6C |= 1;
+                    game->musicVolume = flt_1001EE20;
+                    game->soundVolume = flt_1001EE1C;
+                    game->soundOn = dword_1001EE14;
+                    game->musicOn = dword_1001EE18;
+                }
+                break;
             }
-            break;
-        }
-        case 1:
-        {
-            dword_1001EE18 = window->m_toggle[1] != 0;
-            MENU_GAME_SETTINGS * game = (MENU_GAME_SETTINGS *)dword_1001F768->v31();
-            if (game)
+            case 1:
             {
-                game->flags6C |= 2;
-                game->musicVolume = flt_1001EE20;
-                game->soundVolume = flt_1001EE1C;
-                game->soundOn = dword_1001EE14;
-                game->musicOn = dword_1001EE18;
+                dword_1001EE18 = window->m_toggle[1] != 0;
+                MENU_GAME_SETTINGS *game = (MENU_GAME_SETTINGS *)dword_1001F768->v31();
+                if (game)
+                {
+                    game->flags6C |= 2;
+                    game->musicVolume = flt_1001EE20;
+                    game->soundVolume = flt_1001EE1C;
+                    game->soundOn = dword_1001EE14;
+                    game->musicOn = dword_1001EE18;
+                }
+                break;
             }
-            break;
-        }
-        case 2:
-            dword_1001EE0C = window->m_toggle[2] == 0;
-            break;
-        case 3:
-            if (window->m_toggle[3] == 1)
-                dword_1001EDF8.flags |= 1;
-            else
-                dword_1001EDF8.flags &= ~1;
-            break;
-        case 4:
-        {
-            dword_1001EE90 = window->m_toggle[4] == 0;
-            MENU_GAME_SETTINGS * game = (MENU_GAME_SETTINGS *)dword_1001F768->v31();
-            dword_1001F4A4 = game;
-            if (game)
-                game->textureLow = dword_1001EE90;
-            break;
-        }
-        case 5:
-        {
-            MENU_GAME_SETTINGS * game = (MENU_GAME_SETTINGS *)dword_1001F4A4;
-            dword mask = game->languageMask & ~1;
-            if (window->m_toggle[5] == 0)
-                mask |= 1;
-            game->languageMask = mask;
-            break;
-        }
-        case 6:
-        {
-            MENU_GAME_SETTINGS * game = (MENU_GAME_SETTINGS *)dword_1001F4A4;
-            dword mask = game->languageMask & ~2;
-            if (window->m_toggle[6] == 0)
-                mask |= 2;
-            game->languageMask = mask;
-            break;
-        }
-        case 7:
-        {
-            MENU_GAME_SETTINGS * game = (MENU_GAME_SETTINGS *)dword_1001F4A4;
-            dword mask = game->languageMask & ~0x20;
-            if (window->m_toggle[7] == 0)
-                mask |= 0x20;
-            game->languageMask = mask;
-            break;
-        }
-        default:
-            break;
+            case 2:
+                dword_1001EE0C = window->m_toggle[2] == 0;
+                break;
+            case 3:
+                if (window->m_toggle[3] == 1)
+                    dword_1001EDF8.flags |= 1;
+                else
+                    dword_1001EDF8.flags &= ~1;
+                break;
+            case 4:
+            {
+                dword_1001EE90 = window->m_toggle[4] == 0;
+                MENU_GAME_SETTINGS *game = (MENU_GAME_SETTINGS *)dword_1001F768->v31();
+                dword_1001F4A4 = game;
+                if (game)
+                    game->textureLow = dword_1001EE90;
+                break;
+            }
+            case 5:
+            {
+                MENU_GAME_SETTINGS *game = (MENU_GAME_SETTINGS *)dword_1001F4A4;
+                dword mask = game->languageMask & ~1;
+                if (window->m_toggle[5] == 0)
+                    mask |= 1;
+                game->languageMask = mask;
+                break;
+            }
+            case 6:
+            {
+                MENU_GAME_SETTINGS *game = (MENU_GAME_SETTINGS *)dword_1001F4A4;
+                dword mask = game->languageMask & ~2;
+                if (window->m_toggle[6] == 0)
+                    mask |= 2;
+                game->languageMask = mask;
+                break;
+            }
+            case 7:
+            {
+                MENU_GAME_SETTINGS *game = (MENU_GAME_SETTINGS *)dword_1001F4A4;
+                dword mask = game->languageMask & ~0x20;
+                if (window->m_toggle[7] == 0)
+                    mask |= 0x20;
+                game->languageMask = mask;
+                break;
+            }
+            default:
+                break;
         }
     }
     window->m_038 = 1;
@@ -548,7 +548,7 @@ int __fastcall OptionsCheckNotify(MenuButton * button, OptionsWindow * window)
 }
 
 // ref 0x1000A250
-int __fastcall OptionsSliderNotify(MenuButton * button, OptionsWindow * window)
+int __fastcall OptionsSliderNotify(MenuButton *button, OptionsWindow *window)
 {
     POINT pt;
     sub_10011960(&pt);
@@ -558,7 +558,7 @@ int __fastcall OptionsSliderNotify(MenuButton * button, OptionsWindow * window)
     if (dragging && (state == 2 || state == 1))
     {
         int x = pt.x - button->m_dragX;
-        MENU_OPTION_SLOT_VIEW * slot = OptionsSlotView(&window->m_slots[button->m_1C]);
+        MENU_OPTION_SLOT_VIEW *slot = OptionsSlotView(&window->m_slots[button->m_1C]);
         if (x < slot->m_sliderRect.left)
             x = slot->m_sliderRect.left;
         int maxX = slot->m_sliderRect.right - window->m_sliderWidth;
@@ -580,7 +580,7 @@ int __fastcall OptionsSliderNotify(MenuButton * button, OptionsWindow * window)
     }
 
     int id = button->m_1C;
-    MENU_OPTION_SLOT_VIEW * slot = OptionsSlotView(&window->m_slots[id]);
+    MENU_OPTION_SLOT_VIEW *slot = OptionsSlotView(&window->m_slots[id]);
     RECT rc = button->m_rect;
     rc.left = slot->m_sliderRect.left;
     int offset = button->m_rect.left - slot->m_sliderRect.left;
@@ -590,54 +590,54 @@ int __fastcall OptionsSliderNotify(MenuButton * button, OptionsWindow * window)
 
     switch (id - 8)
     {
-    case 0:
-    {
-        flt_1001EE1C = (float)offset / window->m_polsunWidth;
-        MENU_GAME_SETTINGS * game = (MENU_GAME_SETTINGS *)dword_1001F768->v31();
-        if (game)
+        case 0:
         {
-            game->flags6C |= 1;
-            game->soundVolume = flt_1001EE1C;
-            game->musicVolume = flt_1001EE20;
-            game->musicOn = dword_1001EE18;
-            game->soundOn = dword_1001EE14;
+            flt_1001EE1C = (float)offset / window->m_polsunWidth;
+            MENU_GAME_SETTINGS *game = (MENU_GAME_SETTINGS *)dword_1001F768->v31();
+            if (game)
+            {
+                game->flags6C |= 1;
+                game->soundVolume = flt_1001EE1C;
+                game->musicVolume = flt_1001EE20;
+                game->musicOn = dword_1001EE18;
+                game->soundOn = dword_1001EE14;
+            }
+            break;
         }
-        break;
-    }
-    case 1:
-    {
-        flt_1001EE20 = (float)offset / window->m_polsunWidth;
-        MENU_GAME_SETTINGS * game = (MENU_GAME_SETTINGS *)dword_1001F768->v31();
-        if (game)
+        case 1:
         {
-            game->flags6C |= 2;
-            game->musicVolume = flt_1001EE20;
-            game->soundVolume = flt_1001EE1C;
-            game->musicOn = dword_1001EE18;
-            game->soundOn = dword_1001EE14;
+            flt_1001EE20 = (float)offset / window->m_polsunWidth;
+            MENU_GAME_SETTINGS *game = (MENU_GAME_SETTINGS *)dword_1001F768->v31();
+            if (game)
+            {
+                game->flags6C |= 2;
+                game->musicVolume = flt_1001EE20;
+                game->soundVolume = flt_1001EE1C;
+                game->musicOn = dword_1001EE18;
+                game->soundOn = dword_1001EE14;
+            }
+            break;
         }
-        break;
-    }
-    case 2:
-    {
-        dword_1001EE64 |= 4;
-        flt_1001EE68 = ((float)offset / window->m_polsunWidth) * flt_1001A2B8 + flt_1001A2B4;
-        dword_1001F768->v32(&dword_1001EDF8, 0);
-        dword_1001EE64 &= ~4;
-        char Buffer[256];
-        sprintf(Buffer, a2f, flt_1001EE68);
-        window->m_gammaEdit->SetText(Buffer);
-        break;
-    }
-    default:
-        break;
+        case 2:
+        {
+            dword_1001EE64 |= 4;
+            flt_1001EE68 = ((float)offset / window->m_polsunWidth) * flt_1001A2B8 + flt_1001A2B4;
+            dword_1001F768->v32(&dword_1001EDF8, 0);
+            dword_1001EE64 &= ~4;
+            char Buffer[256];
+            sprintf(Buffer, a2f, flt_1001EE68);
+            window->m_gammaEdit->SetText(Buffer);
+            break;
+        }
+        default:
+            break;
     }
     window->m_038 = 1;
     return 0;
 }
 
 // ref 0x1000A550
-int __fastcall OptionsEditNotify(MenuTextPanel * edit, OptionsWindow * window)
+int __fastcall OptionsEditNotify(MenuTextPanel *edit, OptionsWindow *window)
 {
     window->m_038 = 1;
     sub_10012240(window->m_008, window->m_004, &edit->m_rect, 0, 0, 0);
@@ -653,7 +653,7 @@ int __fastcall OptionsEditNotify(MenuTextPanel * edit, OptionsWindow * window)
     {
         if (i < edit->m_lineCount)
         {
-            TEXT_LINE * line = &edit->m_lines[i];
+            TEXT_LINE *line = &edit->m_lines[i];
             strncpy(Destination, line->start, line->count);
             Destination[line->count] = 0;
             int y = top + yOffset + lineHeight * (i - edit->m_topLine);

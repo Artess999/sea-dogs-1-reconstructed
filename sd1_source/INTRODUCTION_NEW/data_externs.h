@@ -226,7 +226,7 @@ extern dword g_conv474;
 extern char g_emptyLang[4];
 extern dword g_surfaces[1024];
 extern dword g_surfaceCount;
-extern API2D * g_api2dGlobal;
+extern API2D *g_api2dGlobal;
 extern dword g_timeBase;
 
 #endif

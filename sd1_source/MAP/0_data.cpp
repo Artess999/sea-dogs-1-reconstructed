@@ -191,8 +191,8 @@ int g_unk_1e05c = -1;
 // ref 0x1001e060
 int g_unk_1e060 = 0;
 // ref 0x1001e080
-char g_monthTable[12][32] = { "January", "February", "March",     "April",   "May",      "June",
-                              "July",    "August",   "September", "October", "November", "December" };
+char g_monthTable[12][32] = {"January", "February", "March",     "April",   "May",      "June",
+                             "July",    "August",   "September", "October", "November", "December"};
 // ref 0x1001e200
 int g_unk_1e200 = 1;
 // ref 0x1001e204
@@ -676,9 +676,9 @@ char aYakor[6] = "yakor";
 // ref 0x1001ed50
 char aPax[5] = ".PAX";
 // ref 0x1001ed58
-char g_buttonSuffixes[4][20] = { "-nor", "-hi", "-down", "-dis" };
+char g_buttonSuffixes[4][20] = {"-nor", "-hi", "-down", "-dis"};
 // ref 0x1001eda8
-int g_unk_1eda8[2] = { -1, -1 };
+int g_unk_1eda8[2] = {-1, -1};
 // ref 0x1001eea0
 char aResourceIniMap_5[21] = "RESOURCE\\INI\\map.ini";
 // ref 0x1001eeb8
@@ -942,8 +942,8 @@ char aS_20[3] = "%s";
 // ref 0x1001f298
 char aDDDDDDDD[24] = "%d,%d,%d,%d,%d,%d,%d,%d";
 // ref 0x1001f2b0
-char * g_monthNames[12] = { aJanuary, aFebruary, aMarch,     aApril,   aMay,      aJune,
-                            aJuly,    aAugust,   aSeptember, aOctober, aNovember, aDecember };
+char *g_monthNames[12] = {aJanuary, aFebruary, aMarch,     aApril,   aMay,      aJune,
+                          aJuly,    aAugust,   aSeptember, aOctober, aNovember, aDecember};
 // ref 0x1001f2e0
 char aJanuary[8] = "January";
 // ref 0x1001f2e8

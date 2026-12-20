@@ -27,7 +27,7 @@ static char g_targetMsg[] = "target";
 static char g_llMsg2[] = "ll";
 static char g_seaMsg[] = "sea";
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
     return new VideoCamera;
@@ -38,11 +38,11 @@ VideoCamera::~VideoCamera()
     m_api->v62(0, m_04, 0);
 }
 
-float VideoCamera::Collide(dword handle, float ** outVerts, dword ** outIdx, float * point)
+float VideoCamera::Collide(dword handle, float **outVerts, dword **outIdx, float *point)
 {
-    float * verts;
-    unsigned short * idx;
-    VIDEO_MESH_INFO * mesh = (VIDEO_MESH_INFO *)m_service->s21(&verts, &idx, handle, 0);
+    float *verts;
+    unsigned short *idx;
+    VIDEO_MESH_INFO *mesh = (VIDEO_MESH_INFO *)m_service->s21(&verts, &idx, handle, 0);
     int count = mesh->count;
     if (count <= 0)
         return 999.99902f;
@@ -50,14 +50,14 @@ float VideoCamera::Collide(dword handle, float ** outVerts, dword ** outIdx, flo
     int triBase = 0;
     for (int tri = 0; tri < count; ++tri)
     {
-        unsigned short * t = idx + triBase;
+        unsigned short *t = idx + triBase;
         int edge = 0;
         for (;;)
         {
-            unsigned short * cur = idx + triBase + edge;
+            unsigned short *cur = idx + triBase + edge;
             int curr = *cur;
-            float * v8 = verts + curr * 10;
-            float * v9;
+            float *v8 = verts + curr * 10;
+            float *v9;
             if (edge == 2)
                 v9 = verts + t[0] * 10;
             else
@@ -67,7 +67,7 @@ float VideoCamera::Collide(dword handle, float ** outVerts, dword ** outIdx, flo
                 prev = t[2];
             else
                 prev = *(cur - 1);
-            float * v14 = verts + prev * 10;
+            float *v14 = verts + prev * 10;
 
             float v12 = point[0] - v8[0];
             float v13 = point[2] - v8[2];
@@ -84,10 +84,10 @@ float VideoCamera::Collide(dword handle, float ** outVerts, dword ** outIdx, flo
             }
             if (edge == 3)
             {
-                unsigned short * v16 = idx + triBase;
-                float * va = verts + v16[0] * 10;
-                float * vb = verts + v16[1] * 10;
-                float * vc = verts + v16[2] * 10;
+                unsigned short *v16 = idx + triBase;
+                float *va = verts + v16[0] * 10;
+                float *vb = verts + v16[1] * 10;
+                float *vc = verts + v16[2] * 10;
 
                 float v17 = vb[0] - va[0];
                 float v18 = vb[1] - va[1];
@@ -117,7 +117,7 @@ float VideoCamera::Collide(dword handle, float ** outVerts, dword ** outIdx, flo
     return 999.99902f;
 }
 
-dword VideoCamera::Init(void * api)
+dword VideoCamera::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -167,25 +167,25 @@ dword VideoCamera::Init(void * api)
     m_api->v71(0, &desc);
 
     m_270 = 0;
-    VIDEO_MODE * mode = (VIDEO_MODE *)m_service->s08(-1);
+    VIDEO_MODE *mode = (VIDEO_MODE *)m_service->s08(-1);
     m_1EC = mode->pitch;
     m_1E4 = mode->width;
     m_1E8 = mode->height;
     switch (mode->bpp)
     {
-    case 16:
-        mode->flag5C = 0x7F0;
-        m_1F0 = 2;
-        break;
-    case 24:
-        m_1F0 = 3;
-        break;
-    case 32:
-        m_1F0 = 4;
-        break;
-    default:
-        m_1F0 = -1;
-        break;
+        case 16:
+            mode->flag5C = 0x7F0;
+            m_1F0 = 2;
+            break;
+        case 24:
+            m_1F0 = 3;
+            break;
+        case 32:
+            m_1F0 = 4;
+            break;
+        default:
+            m_1F0 = -1;
+            break;
     }
 
     m_hud.InitFont(mode->width, mode->height);
@@ -193,11 +193,12 @@ dword VideoCamera::Init(void * api)
 }
 
 #pragma optimize("y", off)
+
 dword VideoCamera::Realize(dword delta)
 {
     if (m_270)
     {
-        unsigned int * pixels = (unsigned int *)m_service1->s11(-1);
+        unsigned int *pixels = (unsigned int *)m_service1->s11(-1);
         m_writer.Frame(pixels, (int)m_1EC, (int)m_1F0);
         m_service1->s09(-1, pixels);
         if (!m_writer.WriteFrame())
@@ -254,7 +255,7 @@ dword VideoCamera::Realize(dword delta)
 
     if (m_1AD != 0)
     {
-        VIDEO_ENTITY * obj = (VIDEO_ENTITY *)m_api->v40((dword)m_164);
+        VIDEO_ENTITY *obj = (VIDEO_ENTITY *)m_api->v40((dword)m_164);
         if (m_1AC != 0 && obj != 0)
         {
             local_10 = m_1C0.x;
@@ -287,8 +288,8 @@ dword VideoCamera::Realize(dword delta)
             point[0] = local_10;
             point[1] = local_c;
             point[2] = local_8;
-            float * verts;
-            dword * idx;
+            float *verts;
+            dword *idx;
             float res = Collide(obj->handle, &verts, &idx, point);
 
             if (1.0f < res)
@@ -297,9 +298,9 @@ dword VideoCamera::Realize(dword delta)
                 long parts = m_service->s20(obj->handle);
                 for (int part = 0; part < parts; ++part)
                 {
-                    float * meshVerts;
-                    unsigned short * meshIdx;
-                    VIDEO_MESH_INFO * mesh =
+                    float *meshVerts;
+                    unsigned short *meshIdx;
+                    VIDEO_MESH_INFO *mesh =
                         (VIDEO_MESH_INFO *)m_service->s21(&meshVerts, &meshIdx, obj->handle, (dword)part);
                     int triCount = mesh->count;
                     if (triCount > 0)
@@ -311,8 +312,8 @@ dword VideoCamera::Realize(dword delta)
                             {
                                 int curr = meshIdx[base + k];
                                 int other = meshIdx[base + ((k + 1) % 3)];
-                                float * vc = meshVerts + curr * 10;
-                                float * vo = meshVerts + other * 10;
+                                float *vc = meshVerts + curr * 10;
+                                float *vo = meshVerts + other * 10;
                                 float vx = vc[0];
                                 float vz = vc[2];
                                 float ox = vo[0];
@@ -412,19 +413,19 @@ dword VideoCamera::Realize(dword delta)
     int id = (int)m_api->v42(g_island, 0);
     if (id != -1)
     {
-        VIDEO_ENTITY * e = (VIDEO_ENTITY *)m_api->v40((dword)id);
+        VIDEO_ENTITY *e = (VIDEO_ENTITY *)m_api->v40((dword)id);
         m_targetIds[n++] = (long)e->id;
     }
     id = (int)m_api->v42(g_model, 0);
     if (id != -1)
     {
-        VIDEO_ENTITY * e = (VIDEO_ENTITY *)m_api->v40((dword)id);
+        VIDEO_ENTITY *e = (VIDEO_ENTITY *)m_api->v40((dword)id);
         m_targetIds[n++] = (long)e->id;
     }
     id = (int)m_api->v42(g_fort, 0);
     if (id != -1)
     {
-        VIDEO_ENTITY * e = (VIDEO_ENTITY *)m_api->v40((dword)id);
+        VIDEO_ENTITY *e = (VIDEO_ENTITY *)m_api->v40((dword)id);
         m_targetIds[n++] = (long)e->id;
     }
     m_targetIds[n] = -1;
@@ -433,7 +434,7 @@ dword VideoCamera::Realize(dword delta)
 
     if (m_160 == -1)
     {
-        VIDEO_ENTITY * e = (VIDEO_ENTITY *)m_api->v40((dword)m_15C);
+        VIDEO_ENTITY *e = (VIDEO_ENTITY *)m_api->v40((dword)m_15C);
         if (e)
         {
             m_values.pos[1] = 0.5f;
@@ -445,7 +446,7 @@ dword VideoCamera::Realize(dword delta)
 
     if (m_1E0 == 1)
     {
-        VIDEO_ENTITY * e = (VIDEO_ENTITY *)m_api->v40((dword)m_15C);
+        VIDEO_ENTITY *e = (VIDEO_ENTITY *)m_api->v40((dword)m_15C);
         if (e)
         {
             m_1C0.x = e->pos[0];
@@ -455,7 +456,7 @@ dword VideoCamera::Realize(dword delta)
         }
     }
 
-    VIDEO_ENTITY * obj = (VIDEO_ENTITY *)m_api->v40((dword)m_15C);
+    VIDEO_ENTITY *obj = (VIDEO_ENTITY *)m_api->v40((dword)m_15C);
     if (obj == 0)
     {
         float speed = 0.5f;
@@ -492,9 +493,9 @@ dword VideoCamera::Realize(dword delta)
     else
     {
         m_168 =
-            (m_1B0 + 2.0f -
-             (float)fabs(obj->matrix[0] * m_matrix[8] + obj->matrix[1] * m_matrix[9] + obj->matrix[2] * m_matrix[10])) *
-            obj->radius;
+            (m_1B0 + 2.0f
+             - (float)fabs(obj->matrix[0] * m_matrix[8] + obj->matrix[1] * m_matrix[9] + obj->matrix[2] * m_matrix[10]))
+            * obj->radius;
         m_service->s37(m_04);
         local_10 = obj->matrix[12] - m_168 * m_matrix[8];
         local_c = obj->matrix[13] - m_168 * m_matrix[9];
@@ -515,7 +516,7 @@ dword VideoCamera::Realize(dword delta)
             }
         }
         int seaId = (int)m_api->v42(g_sea, 0);
-        SEA_HEIGHT_API * sea = (SEA_HEIGHT_API *)m_api->v40((dword)seaId);
+        SEA_HEIGHT_API *sea = (SEA_HEIGHT_API *)m_api->v40((dword)seaId);
         if (sea)
         {
             float h = sea->GetHeight(local_10, local_8) + 0.1f;
@@ -602,427 +603,428 @@ dword VideoCamera::Realize(dword delta)
     m_values.pos[2] = local_8;
     return 1;
 }
+
 #pragma optimize("y", on)
 
 dword VideoCamera::f5(dword msg, dword wparam, dword lparam)
 {
     switch (msg)
     {
-    case 0x100:
-    {
-        switch (wparam)
+        case 0x100:
         {
-        case 17:
-            m_1DC |= 1u;
-            if (!m_1AD)
-                return 0;
-            (VAPI_EVENT_OF(m_api))(m_api, 14, m_1CC, -1, g_lKeyDown, 1);
-            return 0;
-
-        case 70:
-        {
-            if (m_1AD)
-                return 0;
-            if (m_15C == -1)
+            switch (wparam)
             {
-                VIDEO_ENTITY * e = (VIDEO_ENTITY *)m_api->v40((dword)m_160);
-                m_15C = m_160;
-                if (!e)
+                case 17:
+                    m_1DC |= 1u;
+                    if (!m_1AD)
+                        return 0;
+                    (VAPI_EVENT_OF(m_api))(m_api, 14, m_1CC, -1, g_lKeyDown, 1);
                     return 0;
-                m_168 = (m_1B0 + 2.0f -
-                         (float)fabs(e->matrix[0] * m_matrix[8] + e->matrix[1] * m_matrix[9] +
-                                     e->matrix[2] * m_matrix[10])) *
-                        e->radius;
-                m_service->s37(m_04);
-                m_values.pos[0] = e->matrix[12] - m_168 * m_matrix[8];
-                m_values.pos[1] = e->matrix[13] - m_168 * m_matrix[9];
-                m_values.pos[2] = e->matrix[14] - m_168 * m_matrix[10];
+
+                case 70:
+                {
+                    if (m_1AD)
+                        return 0;
+                    if (m_15C == -1)
+                    {
+                        VIDEO_ENTITY *e = (VIDEO_ENTITY *)m_api->v40((dword)m_160);
+                        m_15C = m_160;
+                        if (!e)
+                            return 0;
+                        m_168 = (m_1B0 + 2.0f
+                                 - (float)fabs(e->matrix[0] * m_matrix[8] + e->matrix[1] * m_matrix[9]
+                                               + e->matrix[2] * m_matrix[10]))
+                                * e->radius;
+                        m_service->s37(m_04);
+                        m_values.pos[0] = e->matrix[12] - m_168 * m_matrix[8];
+                        m_values.pos[1] = e->matrix[13] - m_168 * m_matrix[9];
+                        m_values.pos[2] = e->matrix[14] - m_168 * m_matrix[10];
+                        return 0;
+                    }
+                    m_15C = -1;
+                    return 0;
+                }
+
+                case 81:
+                {
+                    m_15C = m_160;
+                    if (m_1AD)
+                    {
+                        m_1AD = 0;
+                        if (m_1CC > 0)
+                            (VAPI_EVENT_OF(m_api))(m_api, 13, m_1CC, -1, g_llEnter, 0, 0);
+                        VIDEO_ENTITY *oldObj = (VIDEO_ENTITY *)m_api->v40((dword)m_20);
+                        m_1B4.x = m_values.pos[0];
+                        m_1B4.y = m_values.pos[1];
+                        m_1B4.z = m_values.pos[2];
+                        m_20 = -1;
+                        VIDEO_ENTITY *newObj = (VIDEO_ENTITY *)m_api->v40((dword)m_15C);
+                        if (!newObj)
+                            return 0;
+                        m_168 = (m_1B0 + 2.0f
+                                 - (float)fabs(newObj->matrix[0] * m_matrix[8] + newObj->matrix[1] * m_matrix[9]
+                                               + newObj->matrix[2] * m_matrix[10]))
+                                * newObj->radius;
+                        m_service->s37(m_04);
+                        m_1C0.x = oldObj->matrix[8] * m_values.pos[2] + oldObj->matrix[4] * m_values.pos[1]
+                                  + oldObj->matrix[0] * m_values.pos[0] + oldObj->matrix[12];
+                        m_1C0.y = oldObj->matrix[9] * m_values.pos[2] + oldObj->matrix[5] * m_values.pos[1]
+                                  + oldObj->matrix[1] * m_values.pos[0] + oldObj->matrix[13];
+                        m_1C0.z = oldObj->matrix[10] * m_values.pos[2] + oldObj->matrix[6] * m_values.pos[1]
+                                  + oldObj->matrix[2] * m_values.pos[0] + oldObj->matrix[14];
+                        m_values.pos[0] = newObj->matrix[12] - m_168 * m_matrix[8];
+                        m_values.pos[1] = newObj->matrix[13] - m_168 * m_matrix[9];
+                        m_values.pos[2] = newObj->matrix[14] - m_168 * m_matrix[10];
+                        return 0;
+                    }
+                    VIDEO_ENTITY *e = (VIDEO_ENTITY *)m_api->v40((dword)m_164);
+                    if (!e)
+                        return 0;
+                    if (m_1B4.x + m_1B4.y + m_1B4.z == 0.0)
+                    {
+                        float *verts;
+                        unsigned short *idx;
+                        m_service->s21(&verts, &idx, e->handle, 0);
+                        float sz = 0;
+                        float sy = 0;
+                        float sx = 0;
+                        for (int i = 0; i < 3; ++i)
+                        {
+                            int idxv = idx[i];
+                            sx += verts[idxv * 10 + 0];
+                            sy += verts[idxv * 10 + 1];
+                            sz += verts[idxv * 10 + 2];
+                        }
+                        m_values.pos[0] = sx * 0.33333334f;
+                        m_values.pos[1] = sy * 0.33333334f;
+                        m_values.pos[2] = sz * 0.33333334f;
+                    }
+                    else
+                    {
+                        m_values.pos[0] = m_1B4.x;
+                        m_values.pos[1] = m_1B4.y;
+                        m_values.pos[2] = m_1B4.z;
+                    }
+                    m_1C0.x = m_values.pos[0];
+                    m_1C0.y = m_values.pos[1];
+                    m_1C0.z = m_values.pos[2];
+                    m_20 = m_164;
+                    m_1AD = 1;
+                    (VAPI_EVENT_OF(m_api))(m_api, 13, m_1CC, -1, g_llLeave, 1, 0);
+                    return 0;
+                }
+
+                case 84:
+                {
+                    dword id = m_api->v42(g_ship, 0);
+                    VIDEO_ENTITY *e;
+                    for (;;)
+                    {
+                        e = (VIDEO_ENTITY *)m_api->v40(id);
+                        if (e)
+                        {
+                            VIDEO_OWNER *owner = e->owner;
+                            if (owner && owner->state == 1)
+                                break;
+                        }
+                        id = m_api->v43();
+                        if ((long)id <= 0)
+                            return 0;
+                    }
+                    e->pos[0] = m_values.pos[0];
+                    e->pos[2] = m_values.pos[2];
+                    e->yaw = m_values.yaw;
+                    return 0;
+                }
+
+                case 96:
+                {
+                    dword ev = (VAPI_EVENT_RET_OF(m_api))(m_api, 14, 0, m_160, g_fireFmt, m_04, m_matrix[12],
+                                                          m_matrix[13], m_matrix[14], -m_104[0], m_104[1], 8.0, 50.0);
+                    m_api->v35(g_cannonball, (dword)-1, ev);
+                    return 0;
+                }
+
+                case 98:
+                    m_1DC |= 4u;
+                    return 0;
+                case 100:
+                    m_1DC |= 8u;
+                    return 0;
+                case 102:
+                    m_1DC |= 0x10u;
+                    return 0;
+                case 104:
+                    m_1DC |= 2u;
+                    return 0;
+
+                case 115:
+                {
+                    if (m_270 || m_1F0 == -1)
+                        return 0;
+                    int i = 0;
+                    while (true)
+                    {
+                        sprintf(m_filename, g_videoFmt, i);
+                        if (_access(m_filename, 0) == -1)
+                            break;
+                        ++i;
+                    }
+                    SHORT shift = GetAsyncKeyState(0x10);
+                    bool shiftDown = shift != 0;
+                    if (shiftDown)
+                        ShowCursor(1);
+                    m_270 = m_writer.Open(m_filename, m_1E4, m_1E8, (byte)shiftDown);
+                    if (shiftDown)
+                        ShowCursor(0);
+                    m_api->v77(0, 0);
+                    if (!m_270)
+                        return 0;
+                    void *evObj = m_api->v60(-1);
+                    (VAPI_EVENT_OF((VAPI *)evObj))((VAPI *)evObj, 0x23, 2, -1, g_lRecordStart, 40);
+                    return 0;
+                }
+
+                case 116:
+                {
+                    if (!m_270)
+                        return 0;
+                    void *evObj = m_api->v60(-1);
+                    (VAPI_EVENT_OF((VAPI *)evObj))((VAPI *)evObj, 0x23, 2, -1, g_lRecordStop, -1);
+                    m_writer.Close();
+                    m_270 = 0;
+                    return 0;
+                }
+
+                default:
+                    return 0;
+            }
+        }
+
+        case 0x101:
+        {
+            switch (wparam)
+            {
+                case 17:
+                    m_1DC &= ~1u;
+                    (VAPI_EVENT_OF(m_api))(m_api, 14, m_1CC, -1, g_lKeyUp, 0);
+                    return 0;
+                case 98:
+                    m_1DC &= ~4u;
+                    return 0;
+                case 100:
+                    m_1DC &= ~8u;
+                    return 0;
+                case 102:
+                    m_1DC &= ~0x10u;
+                    return 0;
+                case 104:
+                    m_1DC &= ~2u;
+                    return 0;
+                default:
+                    return 0;
+            }
+        }
+
+        case 0x200:
+        {
+            if (!m_1AC)
+                return 0;
+            VIDEO_ENTITY *obj = (VIDEO_ENTITY *)m_api->v40((dword)m_15C);
+            dword point[2];
+            m_api->v78(point);
+            float zoom = (m_1D4 - 0.3f) * 0.8333333f + 0.25f;
+            long dx = (long)(lparam & 0xFFFF) - (long)point[0];
+            long dy = (long)(lparam >> 16) - (long)point[1];
+            float ax = (float)dx * zoom * m_158;
+            float ay = (float)dy * zoom * m_158;
+            if (m_1AD)
+            {
+                m_values.yaw = ax + m_values.yaw;
+                m_values.pitch = (float)dy * zoom * m_158 + m_values.pitch;
+                if (m_values.pitch > 0.67f)
+                    m_values.pitch = 0.67f;
+                if (m_values.pitch < -1.6f)
+                    m_values.pitch = -1.6f;
                 return 0;
             }
-            m_15C = -1;
+            m_values.yaw = ax + m_values.yaw;
+            if (!obj)
+            {
+                m_values.pitch = ay + m_values.pitch;
+                return 0;
+            }
+            m_values.pitch = ay * 0.5f + m_values.pitch;
+            if (m_values.pitch > 0.32f)
+                m_values.pitch = 0.32f;
+            if (m_values.pitch < -0.4f)
+                m_values.pitch = -0.4f;
             return 0;
         }
 
-        case 81:
-        {
-            m_15C = m_160;
-            if (m_1AD)
+        case 0x201:
+            m_1D8 = 1;
+            return 0;
+
+        case 0x202:
+            m_1D8 = 0;
+            return 0;
+
+        case 0x204:
+            m_1D9 = 1;
+            return 0;
+
+        case 0x205:
+            m_1D9 = 0;
+            return 0;
+
+        case 0x207:
+            if (m_api->v78(0) == 1)
             {
-                m_1AD = 0;
-                if (m_1CC > 0)
-                    (VAPI_EVENT_OF(m_api))(m_api, 13, m_1CC, -1, g_llEnter, 0, 0);
-                VIDEO_ENTITY * oldObj = (VIDEO_ENTITY *)m_api->v40((dword)m_20);
-                m_1B4.x = m_values.pos[0];
-                m_1B4.y = m_values.pos[1];
-                m_1B4.z = m_values.pos[2];
-                m_20 = -1;
-                VIDEO_ENTITY * newObj = (VIDEO_ENTITY *)m_api->v40((dword)m_15C);
-                if (!newObj)
-                    return 0;
-                m_168 = (m_1B0 + 2.0f -
-                         (float)fabs(newObj->matrix[0] * m_matrix[8] + newObj->matrix[1] * m_matrix[9] +
-                                     newObj->matrix[2] * m_matrix[10])) *
-                        newObj->radius;
-                m_service->s37(m_04);
-                m_1C0.x = oldObj->matrix[8] * m_values.pos[2] + oldObj->matrix[4] * m_values.pos[1] +
-                          oldObj->matrix[0] * m_values.pos[0] + oldObj->matrix[12];
-                m_1C0.y = oldObj->matrix[9] * m_values.pos[2] + oldObj->matrix[5] * m_values.pos[1] +
-                          oldObj->matrix[1] * m_values.pos[0] + oldObj->matrix[13];
-                m_1C0.z = oldObj->matrix[10] * m_values.pos[2] + oldObj->matrix[6] * m_values.pos[1] +
-                          oldObj->matrix[2] * m_values.pos[0] + oldObj->matrix[14];
-                m_values.pos[0] = newObj->matrix[12] - m_168 * m_matrix[8];
-                m_values.pos[1] = newObj->matrix[13] - m_168 * m_matrix[9];
-                m_values.pos[2] = newObj->matrix[14] - m_168 * m_matrix[10];
-                return 0;
-            }
-            VIDEO_ENTITY * e = (VIDEO_ENTITY *)m_api->v40((dword)m_164);
-            if (!e)
-                return 0;
-            if (m_1B4.x + m_1B4.y + m_1B4.z == 0.0)
-            {
-                float * verts;
-                unsigned short * idx;
-                m_service->s21(&verts, &idx, e->handle, 0);
-                float sz = 0;
-                float sy = 0;
-                float sx = 0;
-                for (int i = 0; i < 3; ++i)
-                {
-                    int idxv = idx[i];
-                    sx += verts[idxv * 10 + 0];
-                    sy += verts[idxv * 10 + 1];
-                    sz += verts[idxv * 10 + 2];
-                }
-                m_values.pos[0] = sx * 0.33333334f;
-                m_values.pos[1] = sy * 0.33333334f;
-                m_values.pos[2] = sz * 0.33333334f;
+                m_api->v77(2, 0);
+                m_1AC = 1;
             }
             else
             {
-                m_values.pos[0] = m_1B4.x;
-                m_values.pos[1] = m_1B4.y;
-                m_values.pos[2] = m_1B4.z;
+                m_api->v77(1, 0);
+                m_1AC = 0;
             }
-            m_1C0.x = m_values.pos[0];
-            m_1C0.y = m_values.pos[1];
-            m_1C0.z = m_values.pos[2];
-            m_20 = m_164;
-            m_1AD = 1;
-            (VAPI_EVENT_OF(m_api))(m_api, 13, m_1CC, -1, g_llLeave, 1, 0);
             return 0;
-        }
-
-        case 84:
-        {
-            dword id = m_api->v42(g_ship, 0);
-            VIDEO_ENTITY * e;
-            for (;;)
-            {
-                e = (VIDEO_ENTITY *)m_api->v40(id);
-                if (e)
-                {
-                    VIDEO_OWNER * owner = e->owner;
-                    if (owner && owner->state == 1)
-                        break;
-                }
-                id = m_api->v43();
-                if ((long)id <= 0)
-                    return 0;
-            }
-            e->pos[0] = m_values.pos[0];
-            e->pos[2] = m_values.pos[2];
-            e->yaw = m_values.yaw;
-            return 0;
-        }
-
-        case 96:
-        {
-            dword ev = (VAPI_EVENT_RET_OF(m_api))(m_api, 14, 0, m_160, g_fireFmt, m_04, m_matrix[12], m_matrix[13],
-                                                  m_matrix[14], -m_104[0], m_104[1], 8.0, 50.0);
-            m_api->v35(g_cannonball, (dword)-1, ev);
-            return 0;
-        }
-
-        case 98:
-            m_1DC |= 4u;
-            return 0;
-        case 100:
-            m_1DC |= 8u;
-            return 0;
-        case 102:
-            m_1DC |= 0x10u;
-            return 0;
-        case 104:
-            m_1DC |= 2u;
-            return 0;
-
-        case 115:
-        {
-            if (m_270 || m_1F0 == -1)
-                return 0;
-            int i = 0;
-            while (true)
-            {
-                sprintf(m_filename, g_videoFmt, i);
-                if (_access(m_filename, 0) == -1)
-                    break;
-                ++i;
-            }
-            SHORT shift = GetAsyncKeyState(0x10);
-            bool shiftDown = shift != 0;
-            if (shiftDown)
-                ShowCursor(1);
-            m_270 = m_writer.Open(m_filename, m_1E4, m_1E8, (byte)shiftDown);
-            if (shiftDown)
-                ShowCursor(0);
-            m_api->v77(0, 0);
-            if (!m_270)
-                return 0;
-            void * evObj = m_api->v60(-1);
-            (VAPI_EVENT_OF((VAPI *)evObj))((VAPI *)evObj, 0x23, 2, -1, g_lRecordStart, 40);
-            return 0;
-        }
-
-        case 116:
-        {
-            if (!m_270)
-                return 0;
-            void * evObj = m_api->v60(-1);
-            (VAPI_EVENT_OF((VAPI *)evObj))((VAPI *)evObj, 0x23, 2, -1, g_lRecordStop, -1);
-            m_writer.Close();
-            m_270 = 0;
-            return 0;
-        }
 
         default:
             return 0;
-        }
-    }
-
-    case 0x101:
-    {
-        switch (wparam)
-        {
-        case 17:
-            m_1DC &= ~1u;
-            (VAPI_EVENT_OF(m_api))(m_api, 14, m_1CC, -1, g_lKeyUp, 0);
-            return 0;
-        case 98:
-            m_1DC &= ~4u;
-            return 0;
-        case 100:
-            m_1DC &= ~8u;
-            return 0;
-        case 102:
-            m_1DC &= ~0x10u;
-            return 0;
-        case 104:
-            m_1DC &= ~2u;
-            return 0;
-        default:
-            return 0;
-        }
-    }
-
-    case 0x200:
-    {
-        if (!m_1AC)
-            return 0;
-        VIDEO_ENTITY * obj = (VIDEO_ENTITY *)m_api->v40((dword)m_15C);
-        dword point[2];
-        m_api->v78(point);
-        float zoom = (m_1D4 - 0.3f) * 0.8333333f + 0.25f;
-        long dx = (long)(lparam & 0xFFFF) - (long)point[0];
-        long dy = (long)(lparam >> 16) - (long)point[1];
-        float ax = (float)dx * zoom * m_158;
-        float ay = (float)dy * zoom * m_158;
-        if (m_1AD)
-        {
-            m_values.yaw = ax + m_values.yaw;
-            m_values.pitch = (float)dy * zoom * m_158 + m_values.pitch;
-            if (m_values.pitch > 0.67f)
-                m_values.pitch = 0.67f;
-            if (m_values.pitch < -1.6f)
-                m_values.pitch = -1.6f;
-            return 0;
-        }
-        m_values.yaw = ax + m_values.yaw;
-        if (!obj)
-        {
-            m_values.pitch = ay + m_values.pitch;
-            return 0;
-        }
-        m_values.pitch = ay * 0.5f + m_values.pitch;
-        if (m_values.pitch > 0.32f)
-            m_values.pitch = 0.32f;
-        if (m_values.pitch < -0.4f)
-            m_values.pitch = -0.4f;
-        return 0;
-    }
-
-    case 0x201:
-        m_1D8 = 1;
-        return 0;
-
-    case 0x202:
-        m_1D8 = 0;
-        return 0;
-
-    case 0x204:
-        m_1D9 = 1;
-        return 0;
-
-    case 0x205:
-        m_1D9 = 0;
-        return 0;
-
-    case 0x207:
-        if (m_api->v78(0) == 1)
-        {
-            m_api->v77(2, 0);
-            m_1AC = 1;
-        }
-        else
-        {
-            m_api->v77(1, 0);
-            m_1AC = 0;
-        }
-        return 0;
-
-    default:
-        return 0;
     }
 }
 
-dword VideoCamera::ProcessMessage(MESSAGE * message)
+dword VideoCamera::ProcessMessage(MESSAGE *message)
 {
     if (!message)
         return 0;
 
     MESSAGE_HEAD head = message->head;
-    dword * payload = &message->reserved;
-    float * payloadF = (float *)&message->reserved;
+    dword *payload = &message->reserved;
+    float *payloadF = (float *)&message->reserved;
 
     switch (head.type)
     {
-    case 0x0E:
-    {
-        m_1C0 = *(VIDEO_VEC3 *)&message->reserved;
-        m_values.pos[0] = m_1C0.x;
-        m_values.pos[1] = m_1C0.y;
-        m_values.pos[2] = m_1C0.z;
-        m_values.pitch = payloadF[3];
-        m_values.yaw = payloadF[4];
-        m_values.roll = payloadF[5];
-        return 1;
-    }
-
-    case 0x13:
-    {
-        m_1AD = 0;
-        if (m_1CC > 0)
-            (VAPI_EVENT_OF(m_api))(m_api, 13, m_1CC, -1, g_llMsg2, 0, 0);
-        m_1B4 = VIDEO_VEC3(m_values.pos[0], m_values.pos[1], m_values.pos[2]);
-        m_20 = -1;
-
-        VIDEO_ENTITY * obj = (VIDEO_ENTITY *)m_api->v40((dword)m_15C);
-        if (obj)
+        case 0x0E:
         {
-            m_168 = (m_1B0 + 2.0f -
-                     (float)fabs(obj->matrix[1] * m_matrix[9] + obj->matrix[0] * m_matrix[8] +
-                                 obj->matrix[2] * m_matrix[10])) *
-                    obj->radius;
-            m_service->s37(m_04);
-            m_values.pos[0] = obj->matrix[12] - m_168 * m_matrix[8];
-            m_values.pos[1] = obj->matrix[13] - m_168 * m_matrix[9];
-            m_values.pos[2] = obj->matrix[14] - m_168 * m_matrix[10];
-
-            int seaId = (int)m_api->v42(g_seaMsg, 0);
-            SEA_HEIGHT_API * sea = (SEA_HEIGHT_API *)m_api->v40((dword)seaId);
-            if (sea)
-            {
-                float h = sea->GetHeight(m_values.pos[0], m_values.pos[2]) + 0.1f;
-                if (m_values.pos[1] < h)
-                    m_values.pos[1] = h;
-            }
-        }
-
-        VIDEO_VIEW * view = (VIDEO_VIEW *)m_api->v75(0);
-        if (!view)
-            return 1;
-
-        float x = m_values.pos[0];
-        float y = m_values.pos[1];
-        float z = m_values.pos[2];
-        view->x = x;
-        view->y = y;
-        view->z = z;
-
-        if (obj)
-        {
-            float dx = obj->matrix[12] - view->x;
-            float dy = y - view->y;
-            float dz = obj->matrix[14] - view->z;
-            float len1 = (float)sqrt(dz * dz + dy * dy + dx * dx);
-            float nx = dx / len1;
-            float ny = dy / len1;
-            float nz = dz / len1;
-            m_values.yaw = (nx < 0.0f) ? (float)(-acos(nz)) : (float)acos(nz);
-            float dx2 = obj->matrix[12] - view->x;
-            float dy2 = obj->matrix[13] - view->y;
-            float dz2 = obj->matrix[14] - view->z;
-            float len2 = (float)sqrt(dz2 * dz2 + dy2 * dy2 + dx2 * dx2);
-            float ux2 = dx2 / len2;
-            float uy2 = dy2 / len2;
-            float uz2 = dz2 / len2;
-            m_values.pitch = (float)acos(uz2 * nz + uy2 * ny + ux2 * nx);
-        }
-
-        view->pitch = m_values.pitch;
-        view->yaw = m_values.yaw;
-        view->roll = m_values.roll;
-        return 1;
-    }
-
-    case 0x14:
-        m_158 = payloadF[0];
-        return 1;
-
-    case 0x17:
-        m_api->v77(2, 0);
-        return 1;
-
-    case 0x7EA:
-    {
-        if (payload[0] != 0)
-        {
-            m_164 = (long)payload[1];
+            m_1C0 = *(VIDEO_VEC3 *)&message->reserved;
+            m_values.pos[0] = m_1C0.x;
+            m_values.pos[1] = m_1C0.y;
+            m_values.pos[2] = m_1C0.z;
+            m_values.pitch = payloadF[3];
+            m_values.yaw = payloadF[4];
+            m_values.roll = payloadF[5];
             return 1;
         }
-        m_15C = (long)payload[1];
-        m_160 = (long)payload[1];
-        if (m_1CC < 0)
+
+        case 0x13:
         {
-            m_1CC = (long)m_api->v35(g_targetMsg, 0x40, 0);
-            if (m_15C > 0 && m_1CC > 0)
+            m_1AD = 0;
+            if (m_1CC > 0)
+                (VAPI_EVENT_OF(m_api))(m_api, 13, m_1CC, -1, g_llMsg2, 0, 0);
+            m_1B4 = VIDEO_VEC3(m_values.pos[0], m_values.pos[1], m_values.pos[2]);
+            m_20 = -1;
+
+            VIDEO_ENTITY *obj = (VIDEO_ENTITY *)m_api->v40((dword)m_15C);
+            if (obj)
             {
-                VIDEO_ENTITY * dst = (VIDEO_ENTITY *)m_api->v40((dword)m_1CC);
-                VIDEO_ENTITY * src = (VIDEO_ENTITY *)m_api->v40((dword)m_15C);
-                if (dst && src)
+                m_168 = (m_1B0 + 2.0f
+                         - (float)fabs(obj->matrix[1] * m_matrix[9] + obj->matrix[0] * m_matrix[8]
+                                       + obj->matrix[2] * m_matrix[10]))
+                        * obj->radius;
+                m_service->s37(m_04);
+                m_values.pos[0] = obj->matrix[12] - m_168 * m_matrix[8];
+                m_values.pos[1] = obj->matrix[13] - m_168 * m_matrix[9];
+                m_values.pos[2] = obj->matrix[14] - m_168 * m_matrix[10];
+
+                int seaId = (int)m_api->v42(g_seaMsg, 0);
+                SEA_HEIGHT_API *sea = (SEA_HEIGHT_API *)m_api->v40((dword)seaId);
+                if (sea)
                 {
-                    dst->owner = src->owner;
-                    return 1;
+                    float h = sea->GetHeight(m_values.pos[0], m_values.pos[2]) + 0.1f;
+                    if (m_values.pos[1] < h)
+                        m_values.pos[1] = h;
                 }
             }
+
+            VIDEO_VIEW *view = (VIDEO_VIEW *)m_api->v75(0);
+            if (!view)
+                return 1;
+
+            float x = m_values.pos[0];
+            float y = m_values.pos[1];
+            float z = m_values.pos[2];
+            view->x = x;
+            view->y = y;
+            view->z = z;
+
+            if (obj)
+            {
+                float dx = obj->matrix[12] - view->x;
+                float dy = y - view->y;
+                float dz = obj->matrix[14] - view->z;
+                float len1 = (float)sqrt(dz * dz + dy * dy + dx * dx);
+                float nx = dx / len1;
+                float ny = dy / len1;
+                float nz = dz / len1;
+                m_values.yaw = (nx < 0.0f) ? (float)(-acos(nz)) : (float)acos(nz);
+                float dx2 = obj->matrix[12] - view->x;
+                float dy2 = obj->matrix[13] - view->y;
+                float dz2 = obj->matrix[14] - view->z;
+                float len2 = (float)sqrt(dz2 * dz2 + dy2 * dy2 + dx2 * dx2);
+                float ux2 = dx2 / len2;
+                float uy2 = dy2 / len2;
+                float uz2 = dz2 / len2;
+                m_values.pitch = (float)acos(uz2 * nz + uy2 * ny + ux2 * nx);
+            }
+
+            view->pitch = m_values.pitch;
+            view->yaw = m_values.yaw;
+            view->roll = m_values.roll;
+            return 1;
         }
-        return 1;
-    }
 
-    case 0x7ED:
-        (VAPI_EVENT_OF(m_api))(m_api, 13, m_1CC, -1, g_llMsg, payload[0], 0);
-        return 1;
+        case 0x14:
+            m_158 = payloadF[0];
+            return 1;
 
-    default:
-        return 1;
+        case 0x17:
+            m_api->v77(2, 0);
+            return 1;
+
+        case 0x7EA:
+        {
+            if (payload[0] != 0)
+            {
+                m_164 = (long)payload[1];
+                return 1;
+            }
+            m_15C = (long)payload[1];
+            m_160 = (long)payload[1];
+            if (m_1CC < 0)
+            {
+                m_1CC = (long)m_api->v35(g_targetMsg, 0x40, 0);
+                if (m_15C > 0 && m_1CC > 0)
+                {
+                    VIDEO_ENTITY *dst = (VIDEO_ENTITY *)m_api->v40((dword)m_1CC);
+                    VIDEO_ENTITY *src = (VIDEO_ENTITY *)m_api->v40((dword)m_15C);
+                    if (dst && src)
+                    {
+                        dst->owner = src->owner;
+                        return 1;
+                    }
+                }
+            }
+            return 1;
+        }
+
+        case 0x7ED:
+            (VAPI_EVENT_OF(m_api))(m_api, 13, m_1CC, -1, g_llMsg, payload[0], 0);
+            return 1;
+
+        default:
+            return 1;
     }
 }

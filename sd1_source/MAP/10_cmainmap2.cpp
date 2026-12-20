@@ -15,7 +15,7 @@ void CMainMap::Init()
     try
     {
         m_2d = new MAP_2D(g_api, 0);
-        const char * bgName = g_path->GetKey(aMainmap, aBackground);
+        const char *bgName = g_path->GetKey(aMainmap, aBackground);
         m_004 = MapLoadImage(bgName, ReturnedString);
         m_018 = 0;
         m_01C = 0;
@@ -36,7 +36,7 @@ void CMainMap::Init()
 
         for (int ci = 0; ci < 8; ++ci)
         {
-            const char * base = g_path->GetKey(aMainmap_2, aCursors);
+            const char *base = g_path->GetKey(aMainmap_2, aCursors);
             sprintf(buffer, aSDTga, base, ci);
             int tex = MapLoadImage(buffer, ReturnedString);
             g_cursorTex[ci + 1] = tex;
@@ -156,13 +156,13 @@ void CMainMap::Init()
         memset(m_cells, 0, sizeof(m_cells));
         int imgW = 0;
         int imgH = 0;
-        FILE * f = fopen(aResourceImages_0, aRb);
+        FILE *f = fopen(aResourceImages_0, aRb);
         if (f)
         {
             fread(&m_cells[0][0], 0x107AC0, 1, f);
             fclose(f);
             g_api2d->v07(m_167BE4, &rect);
-            dword * pixels = (dword *)g_api2d->v11(m_167BE4);
+            dword *pixels = (dword *)g_api2d->v11(m_167BE4);
             if ((int)pixels < 10000)
                 MessageBoxA(0, aInitDwordApi2d, aError_0, 0);
             imgW = rect.right;
@@ -171,7 +171,7 @@ void CMainMap::Init()
             {
                 for (int px = 0; px < imgW; ++px)
                 {
-                    dword * p = &pixels[py * imgW + px];
+                    dword *p = &pixels[py * imgW + px];
                     if (*p)
                     {
                         *p = (*p & 0xFFFFFF) | ((dword)m_cells[px][py] << 24);

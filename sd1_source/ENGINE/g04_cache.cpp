@@ -12,7 +12,7 @@ void G04_CACHE::DeleteRecord(int index)
         return;
 
     ViewAddress<ENGINE_LIGHT_CACHE>(g_77DD20)->RemoveMeshLights(index);
-    G04_CACHE_RECORD * record = &m_records[index];
+    G04_CACHE_RECORD *record = &m_records[index];
     if (record->m_count != 0)
         operator delete(record->m_frames[0]);
     if (record->m_extra != 0)
@@ -24,23 +24,23 @@ int G04_CACHE::GetFrameCount(int index)
 {
     if (index < 0 || index >= m_records[0].m_headerMax)
         return -1;
-    G04_CACHE_RECORD * record = &m_records[index];
+    G04_CACHE_RECORD *record = &m_records[index];
     return record->m_frames[record->m_animIndex]->m_count;
 }
 
-G04_TRACK * G04_CACHE::GetTrack(void ** outKeyBase, void ** outKeyBase2, int index, int subIndex)
+G04_TRACK *G04_CACHE::GetTrack(void **outKeyBase, void **outKeyBase2, int index, int subIndex)
 {
     if (index < 0 || index >= m_records[0].m_headerMax)
         return 0;
     if (subIndex < 0)
         return 0;
 
-    G04_CACHE_RECORD * record = &m_records[index];
-    G04_ANIM_SET * set = record->m_frames[record->m_animIndex];
+    G04_CACHE_RECORD *record = &m_records[index];
+    G04_ANIM_SET *set = record->m_frames[record->m_animIndex];
     if (subIndex >= set->m_count)
         return 0;
 
-    G04_TRACK * track = set->m_tracks[subIndex];
+    G04_TRACK *track = set->m_tracks[subIndex];
     *outKeyBase = (void *)&track->m_keyData[0];
     *outKeyBase2 = (void *)&track->m_keyData[40 * track->m_frameBase];
     return track;
@@ -57,7 +57,7 @@ int G04_CACHE::SetAnimIndex(int index, int newIndex)
 {
     if (index < 0 || index >= m_records[0].m_headerMax)
         return -1;
-    G04_CACHE_RECORD * record = &m_records[index];
+    G04_CACHE_RECORD *record = &m_records[index];
     int result = record->m_count;
     if (newIndex >= 0 && newIndex < result)
         record->m_animIndex = newIndex;
@@ -76,8 +76,8 @@ double G04_CACHE::ComputeAnimation(int index, float time)
     if (index < 0 || index >= m_records[0].m_headerMax)
         return -1.0;
 
-    G04_CACHE_RECORD * record = &m_records[index];
-    G04_ANIM_SET * set = record->m_frames[record->m_animIndex];
+    G04_CACHE_RECORD *record = &m_records[index];
+    G04_ANIM_SET *set = record->m_frames[record->m_animIndex];
     if (set->m_length < 2)
         return 0.0;
 
@@ -89,14 +89,14 @@ double G04_CACHE::ComputeAnimation(int index, float time)
     {
         for (int i = 0; i < trackCount; ++i)
         {
-            G04_TRACK * track = set->m_tracks[i];
+            G04_TRACK *track = set->m_tracks[i];
             if (time >= 0.0f && (double)(track->m_count - 2) >= (double)time)
             {
                 double frameValue = floor((double)record->m_animTime);
                 float blend = (float)((double)record->m_animTime - frameValue);
                 int frame = (int)frameValue;
-                G04_KEYFRAME * from = track->KeyframeAt(frame);
-                G04_KEYFRAME * to = track->KeyframeAt(frame + 1);
+                G04_KEYFRAME *from = track->KeyframeAt(frame);
+                G04_KEYFRAME *to = track->KeyframeAt(frame + 1);
 
                 float rx = to->m_rotX - from->m_rotX;
                 float ry = to->m_rotY - from->m_rotY;
@@ -150,12 +150,12 @@ double G04_CACHE::ComputeAnimation(int index, float time)
     return (double)set->m_length;
 }
 
-float G04_CACHE::GetBounds(int index, float * outA, float * outB)
+float G04_CACHE::GetBounds(int index, float *outA, float *outB)
 {
     if (index < 0 || index >= m_records[0].m_headerMax)
         return 0.0f;
 
-    G04_CACHE_RECORD * record = &m_records[index];
+    G04_CACHE_RECORD *record = &m_records[index];
     outA[0] = record->m_unk10;
     outA[1] = record->m_unk14;
     outA[2] = record->m_unk18;
@@ -170,11 +170,11 @@ int __stdcall sub_410920(int modelHandle, int coreItemId)
     int idx = ViewAs<ENGINE_SERVER>(&g_server)->GetCoreIndex(modelHandle);
     if (idx < 0)
         return 0;
-    G04_TEXTURE_INSTANCE * inst = ViewAs<G04_TEXTURE_INSTANCE>(g_server.m_layerPtrs[idx]->GetEntity(coreItemId));
+    G04_TEXTURE_INSTANCE *inst = ViewAs<G04_TEXTURE_INSTANCE>(g_server.m_layerPtrs[idx]->GetEntity(coreItemId));
     if (inst == 0)
         return 0;
 
-    ENGINE_CONTEXT * ctx = lpContext;
+    ENGINE_CONTEXT *ctx = lpContext;
     float lx = ctx->m_lightDir[0];
     float ly = ctx->m_lightDir[1];
     float lz = ctx->m_lightDir[2];
@@ -197,14 +197,14 @@ int G04_CACHE::DrawInstance(int modelHandle, int coreItemId)
     if (idx < 0)
         return 0;
 
-    G04_TEXTURE_INSTANCE * inst = ViewAs<G04_TEXTURE_INSTANCE>(g_server.m_layerPtrs[idx]->GetEntity(coreItemId));
+    G04_TEXTURE_INSTANCE *inst = ViewAs<G04_TEXTURE_INSTANCE>(g_server.m_layerPtrs[idx]->GetEntity(coreItemId));
     int recordIndex = inst->m_recordIndex;
     if (recordIndex == -1)
         return 0;
     if (!sub_410920(modelHandle, coreItemId))
         return 0;
 
-    ENGINE_CONTEXT * ctx = lpContext;
+    ENGINE_CONTEXT *ctx = lpContext;
     dword flags = inst->m_flags;
     float dx = inst->m_posX - ctx->m_camX;
     float dy = inst->m_posY - ctx->m_camY;
@@ -224,7 +224,7 @@ int G04_CACHE::DrawInstance(int modelHandle, int coreItemId)
     int drawCount = -1;
     if (recordIndex >= 0 && recordIndex < m_records[0].m_headerMax)
     {
-        G04_CACHE_RECORD * record = &m_records[recordIndex];
+        G04_CACHE_RECORD *record = &m_records[recordIndex];
         int frameCount = record->m_count;
         if (frameCount > 1)
         {
@@ -239,7 +239,7 @@ int G04_CACHE::DrawInstance(int modelHandle, int coreItemId)
             if (frame != oldFrame)
                 ViewAddress<ENGINE_LIGHT_CACHE>(g_77DD20)->RealizeNode(ViewAs<G10_LAYER_NODE>(inst), 0, modelHandle);
         }
-        G04_ANIM_SET * set = record->m_frames[record->m_animIndex];
+        G04_ANIM_SET *set = record->m_frames[record->m_animIndex];
         drawCount = set->m_count;
     }
 
@@ -252,7 +252,7 @@ int G04_CACHE::DrawInstance(int modelHandle, int coreItemId)
     return 1;
 }
 
-int G04_CACHE::DrawInstanceSimple(G04_TEXTURE_INSTANCE * instance)
+int G04_CACHE::DrawInstanceSimple(G04_TEXTURE_INSTANCE *instance)
 {
     if (instance == 0)
         return 0;
@@ -272,10 +272,10 @@ int G04_CACHE::DrawInstanceSimple(G04_TEXTURE_INSTANCE * instance)
     int drawCount = -1;
     if (recordIndex >= 0 && recordIndex < m_records[0].m_headerMax)
     {
-        G04_CACHE_RECORD * record = &m_records[recordIndex];
+        G04_CACHE_RECORD *record = &m_records[recordIndex];
         if (record->m_count > 0)
             record->m_animIndex = 0;
-        G04_ANIM_SET * set = record->m_frames[record->m_animIndex];
+        G04_ANIM_SET *set = record->m_frames[record->m_animIndex];
         drawCount = set->m_count;
     }
 
@@ -292,7 +292,7 @@ float G04_CACHE::GetInstanceDistance(int modelHandle, int coreItemId)
     int idx = ViewAs<ENGINE_SERVER>(&g_server)->GetCoreIndex(modelHandle);
     if (idx < 0)
         return 0.0f;
-    G04_TEXTURE_INSTANCE * inst = ViewAs<G04_TEXTURE_INSTANCE>(g_server.m_layerPtrs[idx]->GetEntity(coreItemId));
+    G04_TEXTURE_INSTANCE *inst = ViewAs<G04_TEXTURE_INSTANCE>(g_server.m_layerPtrs[idx]->GetEntity(coreItemId));
     float radius = inst->m_radius;
     if (radius < 15.0f)
         radius = 15.0f;
@@ -311,8 +311,8 @@ int G04_CACHE::AnimateInstance(int modelHandle, int index)
     int drawCount = -1;
     if (index >= 0 && index < m_records[0].m_headerMax)
     {
-        G04_CACHE_RECORD * record = &m_records[index];
-        G04_ANIM_SET * set = record->m_frames[record->m_animIndex];
+        G04_CACHE_RECORD *record = &m_records[index];
+        G04_ANIM_SET *set = record->m_frames[record->m_animIndex];
         drawCount = set->m_count;
     }
 

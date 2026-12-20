@@ -16,9 +16,9 @@ static float NormalRandom()
     return (sum - 50.0f) / denom;
 }
 
-NSEA_COMPLEX * NSEA_COMPLEX::Copy(const NSEA_COMPLEX * src)
+NSEA_COMPLEX *NSEA_COMPLEX::Copy(const NSEA_COMPLEX *src)
 {
-    NSEA_COMPLEX * result = this;
+    NSEA_COMPLEX *result = this;
     result->m_re = src->m_re;
     result->m_im = src->m_im;
     return result;
@@ -57,11 +57,11 @@ void NSEA_LOD::GenerateSpectrum(float a2, float a3, float a4, float a5, float a6
 
 // 1D radix-2 FFT over a strided array of 16-byte cells.  Each cell holds two
 // independent complex values (height/phase and slope normal).
-void __fastcall FFT1D(int n, NSEA_GRID_CELL * data, int stride)
+void __fastcall FFT1D(int n, NSEA_GRID_CELL *data, int stride)
 {
     int j = 0;
     int i = 0;
-    NSEA_GRID_CELL * pData = data;
+    NSEA_GRID_CELL *pData = data;
     int halfN = n >> 1;
     if (n > 0)
     {
@@ -69,7 +69,7 @@ void __fastcall FFT1D(int n, NSEA_GRID_CELL * data, int stride)
         {
             if (j > i)
             {
-                NSEA_GRID_CELL * pj = &data[j * stride];
+                NSEA_GRID_CELL *pj = &data[j * stride];
                 NSEA_COMPLEX ta;
                 NSEA_COMPLEX tb;
                 ta.Copy(&pj->m_height);
@@ -104,16 +104,16 @@ void __fastcall FFT1D(int n, NSEA_GRID_CELL * data, int stride)
             float sinA = (float)sin((double)angle);
             if (half > 0)
             {
-                NSEA_GRID_CELL * pA = data;
-                NSEA_GRID_CELL * pB = data + half * stride;
+                NSEA_GRID_CELL *pA = data;
+                NSEA_GRID_CELL *pB = data + half * stride;
                 float wRe = 1.0f;
                 int cellStep = stride;
                 do
                 {
                     if (offset < n)
                     {
-                        NSEA_GRID_CELL * a = pA;
-                        NSEA_GRID_CELL * b = pB;
+                        NSEA_GRID_CELL *a = pA;
+                        NSEA_GRID_CELL *b = pB;
                         int step = full * stride;
                         int idx = offset;
                         do
@@ -154,17 +154,17 @@ void __fastcall FFT1D(int n, NSEA_GRID_CELL * data, int stride)
     }
 }
 
-void __fastcall FFT2D(int n, NSEA_GRID_CELL * data)
+void __fastcall FFT2D(int n, NSEA_GRID_CELL *data)
 {
     if (n <= 0)
         return;
-    NSEA_GRID_CELL * row = data;
+    NSEA_GRID_CELL *row = data;
     for (int y = 0; y < n; ++y)
     {
         FFT1D(n, row, 1);
         row += n;
     }
-    NSEA_GRID_CELL * col = data;
+    NSEA_GRID_CELL *col = data;
     for (int x = 0; x < n; ++x)
     {
         FFT1D(n, col, n);
@@ -178,16 +178,16 @@ void NSEA_LOD::Update(float time)
     int row = 0;
     if (size > 0)
     {
-        NSEA_COMPLEX * specRow = m_spectrum;
-        NSEA_GRID_CELL * gridRow = m_grids[0];
+        NSEA_COMPLEX *specRow = m_spectrum;
+        NSEA_GRID_CELL *gridRow = m_grids[0];
         do
         {
             int col = 0;
             if (size > 0)
             {
                 int half = size / 2;
-                NSEA_COMPLEX * spec = specRow;
-                NSEA_GRID_CELL * cell = gridRow;
+                NSEA_COMPLEX *spec = specRow;
+                NSEA_GRID_CELL *cell = gridRow;
                 do
                 {
                     int cw = col;
@@ -214,7 +214,7 @@ void NSEA_LOD::Update(float time)
                     float c2 = (float)cos(-phase);
                     float s2 = (float)sin(-phase);
                     ++spec;
-                    NSEA_COMPLEX * opp = &m_spectrum[size * negR + negC];
+                    NSEA_COMPLEX *opp = &m_spectrum[size * negR + negC];
                     float oppRe = opp->m_re;
                     float oppIm = -opp->m_im;
                     cell->m_height.m_re = oppRe * c2 - oppIm * s2 + cell->m_height.m_re;
@@ -233,7 +233,7 @@ void NSEA_LOD::Update(float time)
 
     if (1 < m_levels)
     {
-        NSEA_GRID_CELL ** dstGrid = &m_grids[1];
+        NSEA_GRID_CELL **dstGrid = &m_grids[1];
         int remaining = m_levels - 1;
         int destDim = size >> 1;
         do
@@ -241,27 +241,27 @@ void NSEA_LOD::Update(float time)
             int smallDim = destDim >> 1;
             if (0 < smallDim)
             {
-                NSEA_GRID_CELL * dst = *dstGrid;
-                NSEA_GRID_CELL * src = m_grids[0];
-                NSEA_GRID_CELL * dstTop = dst;
-                NSEA_GRID_CELL * dstTopEnd = dst + destDim;
-                NSEA_GRID_CELL * dstBottom = dst + (destDim - 1) * destDim;
-                NSEA_GRID_CELL * dstBottomEnd = dst + destDim * destDim;
-                NSEA_GRID_CELL * srcTop = src;
-                NSEA_GRID_CELL * srcTopEnd = src + size;
-                NSEA_GRID_CELL * srcBottom = src + (size - 1) * size;
-                NSEA_GRID_CELL * srcBottomEnd = src + size * size;
+                NSEA_GRID_CELL *dst = *dstGrid;
+                NSEA_GRID_CELL *src = m_grids[0];
+                NSEA_GRID_CELL *dstTop = dst;
+                NSEA_GRID_CELL *dstTopEnd = dst + destDim;
+                NSEA_GRID_CELL *dstBottom = dst + (destDim - 1) * destDim;
+                NSEA_GRID_CELL *dstBottomEnd = dst + destDim * destDim;
+                NSEA_GRID_CELL *srcTop = src;
+                NSEA_GRID_CELL *srcTopEnd = src + size;
+                NSEA_GRID_CELL *srcBottom = src + (size - 1) * size;
+                NSEA_GRID_CELL *srcBottomEnd = src + size * size;
                 int rows = smallDim;
                 do
                 {
-                    NSEA_GRID_CELL * dstTL = dstTop;
-                    NSEA_GRID_CELL * dstTR = dstTopEnd - 1;
-                    NSEA_GRID_CELL * dstBL = dstBottom;
-                    NSEA_GRID_CELL * dstBR = dstBottomEnd - 1;
-                    NSEA_GRID_CELL * srcTL = srcTop;
-                    NSEA_GRID_CELL * srcTR = srcTopEnd - 1;
-                    NSEA_GRID_CELL * srcBL = srcBottom;
-                    NSEA_GRID_CELL * srcBR = srcBottomEnd - 1;
+                    NSEA_GRID_CELL *dstTL = dstTop;
+                    NSEA_GRID_CELL *dstTR = dstTopEnd - 1;
+                    NSEA_GRID_CELL *dstBL = dstBottom;
+                    NSEA_GRID_CELL *dstBR = dstBottomEnd - 1;
+                    NSEA_GRID_CELL *srcTL = srcTop;
+                    NSEA_GRID_CELL *srcTR = srcTopEnd - 1;
+                    NSEA_GRID_CELL *srcBL = srcBottom;
+                    NSEA_GRID_CELL *srcBR = srcBottomEnd - 1;
                     int cols = smallDim;
                     do
                     {
@@ -293,7 +293,7 @@ void NSEA_LOD::Update(float time)
 void NSEA_LOD::UpdateBounds()
 {
     int count = m_size * m_size;
-    NSEA_GRID_CELL * g = m_grids[0];
+    NSEA_GRID_CELL *g = m_grids[0];
     float first = g[0].m_height.m_re;
     m_maxHeight = first;
     m_minHeight = first;

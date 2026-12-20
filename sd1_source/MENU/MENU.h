@@ -25,7 +25,7 @@ struct MENU_GAME_INFO
 // ---------------------------------------------------------------------------
 class MenuWindowBase
 {
-  public:
+public:
     MenuWindowBase()
     {
         m_014 = 1;
@@ -40,66 +40,77 @@ class MenuWindowBase
         m_03C = 1;
     }
 
-    virtual int Create() = 0;                      // slot 0
-    virtual void Show() = 0;                       // slot 1
-    virtual int Activate();                        // slot 2
-    virtual int AlwaysOne();                       // slot 3
-    virtual int Update() = 0;                      // slot 4
-    virtual int MouseMove(int a2) = 0;             // slot 5
-    virtual int Input(int a2, int a3, int a4) = 0; // slot 6
-    virtual BOOL OnNotify(void * p);               // slot 7
-    virtual void NoopArg(int a2);                  // slot 8
+    virtual int Create() = 0;                       // slot 0
+    virtual void Show() = 0;                        // slot 1
+    virtual int Activate();                         // slot 2
+    virtual int AlwaysOne();                        // slot 3
+    virtual int Update() = 0;                       // slot 4
+    virtual int MouseMove(int a2) = 0;              // slot 5
+    virtual int Input(int a2, int a3, int a4) = 0;  // slot 6
+    virtual BOOL OnNotify(void *p);                 // slot 7
+    virtual void NoopArg(int a2);                   // slot 8
+
     virtual void Noop()
     {
-    } // slot 9
+    }  // slot 9
 
     union
     {
-        dword m_surfaceA; // +0x04
+        dword m_surfaceA;  // +0x04
         dword m_004;
     };
+
     union
     {
-        dword m_surfaceB; // +0x08
+        dword m_surfaceB;  // +0x08
         dword m_008;
     };
-    dword m_00C; // +0x0C
+
+    dword m_00C;  // +0x0C
+
     union
     {
-        dword m_created; // +0x10
+        dword m_created;  // +0x10
         dword m_010;
     };
+
     union
     {
-        dword m_active; // +0x14
+        dword m_active;  // +0x14
         dword m_014;
     };
-    dword m_018; // +0x18
-    dword m_01C; // +0x1C
-    dword m_020; // +0x20
-    dword m_024; // +0x24
-    dword m_028; // +0x28
-    dword m_02C; // +0x2C
-    dword m_030; // +0x30
-    dword m_034; // +0x34
+
+    dword m_018;  // +0x18
+    dword m_01C;  // +0x1C
+    dword m_020;  // +0x20
+    dword m_024;  // +0x24
+    dword m_028;  // +0x28
+    dword m_02C;  // +0x2C
+    dword m_030;  // +0x30
+    dword m_034;  // +0x34
+
     union
     {
-        dword m_redraw; // +0x38
+        dword m_redraw;  // +0x38
         dword m_038;
     };
+
     union
     {
-        dword m_refresh; // +0x3C
+        dword m_refresh;  // +0x3C
         dword m_03C;
     };
+
     union
     {
         dword m_040;
         dword m_40;
     };
+
     union
     {
-        RECT m_screenRect; // +0x44 .. +0x53
+        RECT m_screenRect;  // +0x44 .. +0x53
+
         struct
         {
             LONG m_044;
@@ -108,6 +119,7 @@ class MenuWindowBase
             LONG m_050;
         };
     };
+
     dword m_054;
     dword m_058;
     dword m_05C;
@@ -115,29 +127,30 @@ class MenuWindowBase
 
 struct MENU_UI_SLOT
 {
-    char m_text[0x80];   // +0x000
-    char m_text1[0x100]; // +0x080
-    int m_x;             // +0x180
-    int m_y;             // +0x184
-    int m_188[2];        // +0x188
-    int m_type;          // +0x190
-    dword m_surfaces[4]; // +0x194
-    byte pad_1A4[0x28];  // +0x1A4
-    void * m_widget;     // +0x1CC
+    char m_text[0x80];    // +0x000
+    char m_text1[0x100];  // +0x080
+    int m_x;              // +0x180
+    int m_y;              // +0x184
+    int m_188[2];         // +0x188
+    int m_type;           // +0x190
+    dword m_surfaces[4];  // +0x194
+    byte pad_1A4[0x28];   // +0x1A4
+    void *m_widget;       // +0x1CC
 };
 
 // Shared prefix of KeyControlsWindow and MainMenuWindow (10 button slots,
 // 64 title slots, overlay manager at +0x8680; reference vtable slot 5
 // 0x100024a0 is one shared body for both screens).
 class Menu2D;
+
 class MenuScreenBase : public MenuWindowBase
 {
-  public:
-    virtual int MouseMove(int a2); // slot 5 0x100024a0
+public:
+    virtual int MouseMove(int a2);  // slot 5 0x100024a0
 
-    MENU_UI_SLOT m_buttonSlots[10]; // +0x0060 .. +0x127F
-    MENU_UI_SLOT m_titles[64];      // +0x1280 .. +0x867F
-    Menu2D * m_2d;                  // +0x8680
+    MENU_UI_SLOT m_buttonSlots[10];  // +0x0060 .. +0x127F
+    MENU_UI_SLOT m_titles[64];       // +0x1280 .. +0x867F
+    Menu2D *m_2d;                    // +0x8680
 };
 
 class MenuPath;
@@ -163,15 +176,15 @@ struct MenuUiManager
 {
     MenuUiManager();
     ~MenuUiManager();
-    void Add(MenuControl * widget);
-    int Remove(MenuControl * widget);
+    void Add(MenuControl *widget);
+    int Remove(MenuControl *widget);
     int Update();
     int MouseMove(int a2);
     int Notify(int a2);
     void BringToFront(int index);
     int Dispatch(int event, int a3, int a4);
 
-    MenuControl * widgets[16]; // +0x00
+    MenuControl *widgets[16];  // +0x00
     dword field_40;            // +0x40
     int count;                 // +0x44
     int active;                // +0x48
@@ -181,23 +194,23 @@ struct MenuUiManager
 // ---------------------------------------------------------------------------
 // Module globals.
 // ---------------------------------------------------------------------------
-extern MenuPath * lpFileName;
-extern MenuFont * ArgList;
-extern VAPI * dword_1001F768;
-extern VAPI_DISPATCH_OBJECT * dword_1001F76C;
-extern API2D * dword_1001F770;
-extern SOUND_API * dword_1001F774;
-extern void * dword_1001F778;
-extern CreditsWindow * dword_1001F7A4;
-extern KeyControlsWindow * dword_1001F7A0;
-extern LoadGameWindow * dword_1001F794;
-extern MainMenuWindow * dword_1001F788;
-extern MessageBoxWindow * dword_1001F79C;
-extern OptionsWindow * dword_1001F78C;
-extern SaveGameWindow * dword_1001F790;
-extern MenuWorld * dword_1001DBFC;
+extern MenuPath *lpFileName;
+extern MenuFont *ArgList;
+extern VAPI *dword_1001F768;
+extern VAPI_DISPATCH_OBJECT *dword_1001F76C;
+extern API2D *dword_1001F770;
+extern SOUND_API *dword_1001F774;
+extern void *dword_1001F778;
+extern CreditsWindow *dword_1001F7A4;
+extern KeyControlsWindow *dword_1001F7A0;
+extern LoadGameWindow *dword_1001F794;
+extern MainMenuWindow *dword_1001F788;
+extern MessageBoxWindow *dword_1001F79C;
+extern OptionsWindow *dword_1001F78C;
+extern SaveGameWindow *dword_1001F790;
+extern MenuWorld *dword_1001DBFC;
 
-extern MenuWindowBase * dword_1001F4BC[7];
+extern MenuWindowBase *dword_1001F4BC[7];
 #define dword_1001F4C0 dword_1001F4BC[1]
 #define dword_1001F4C4 dword_1001F4BC[2]
 #define dword_1001F4C8 dword_1001F4BC[3]
@@ -211,7 +224,7 @@ extern dword dword_1001F784;
 extern dword dword_1001B7B0;
 extern dword dword_1001B7B4;
 extern dword dword_1001B7DC;
-extern void * dword_1001F7A8;
+extern void *dword_1001F7A8;
 extern dword dword_1001F7AC;
 extern dword dword_1001F7B4;
 extern dword dword_1001F7B8;
@@ -241,7 +254,7 @@ extern dword dword_1001F490;
 extern dword dword_1001F494;
 extern dword dword_1001F498;
 extern dword unk_1001F468[3];
-extern void * dword_1001F4A4;
+extern void *dword_1001F4A4;
 extern float flt_1001F2DC;
 extern float flt_1001F320;
 extern dword dword_1001F7E4;
@@ -284,7 +297,7 @@ extern float flt_1001EE20;
 extern char unk_1001F850[1024][128];
 extern dword dword_1003F850[1024];
 extern dword dword_10040850;
-extern API2D * dword_10041F5C;
+extern API2D *dword_10041F5C;
 extern word word_10041F60;
 extern word word_10041F64;
 extern word unk_10040A5C[0xA80];

@@ -5,7 +5,7 @@
 static char g_wspopup2Name[] = "wspopup2";
 static char g_wspopup2Class[] = "wspopup";
 
-dword WSPOPUP2::Init(void * api)
+dword WSPOPUP2::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)

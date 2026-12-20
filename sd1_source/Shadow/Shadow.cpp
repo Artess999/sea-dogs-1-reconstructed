@@ -7,13 +7,13 @@
 // first successful load).
 static long g_texture = -1;
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
     return new SHADOW;
 }
 
-dword SHADOW::Init(void * api)
+dword SHADOW::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -39,13 +39,13 @@ dword SHADOW::Init(void * api)
     return 1;
 }
 
-dword SHADOW::ProcessMessage(MESSAGE * message)
+dword SHADOW::ProcessMessage(MESSAGE *message)
 {
     MESSAGE_HEAD head = message->head;
 
     if (head.type == 0x0E)
     {
-        VAPI * api = (VAPI *)m_api;
+        VAPI *api = (VAPI *)m_api;
 
         m_target = message->reserved;
         if (!api->v40(m_target))
@@ -60,11 +60,11 @@ dword SHADOW::f4(dword a, dword b)
 
     m_palette = ((SHADOW_PALETTE *)m_service->v29())->m_table;
 
-    SHADOW_NODE * node = (SHADOW_NODE *)((VAPI *)m_api)->v40(m_target);
+    SHADOW_NODE *node = (SHADOW_NODE *)((VAPI *)m_api)->v40(m_target);
     if (!node)
         return 0;
 
-    SHADOW_VIEW * view = (SHADOW_VIEW *)((VAPI *)m_api)->v75(((VAPI *)m_api)->v73(b));
+    SHADOW_VIEW *view = (SHADOW_VIEW *)((VAPI *)m_api)->v75(((VAPI *)m_api)->v73(b));
 
     float dz = view->z - node->z;
     float dx = view->x - node->x;

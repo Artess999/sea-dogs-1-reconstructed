@@ -44,14 +44,14 @@ FantomShip::FantomShip()
     m_blockA3C.m_A3C = -1;
 }
 
-void * FantomShip::SetTables(void * tableA, void * tableB)
+void *FantomShip::SetTables(void *tableA, void *tableB)
 {
     m_tableA = tableA;
     m_tableB = tableB;
     return tableA;
 }
 
-BOOL FantomShip::SetName(const char * name)
+BOOL FantomShip::SetName(const char *name)
 {
     if (!name)
         return 0;
@@ -63,7 +63,7 @@ BOOL FantomShip::SetName(const char * name)
     return 1;
 }
 
-int FantomShip::AddGood(const char * name, int count)
+int FantomShip::AddGood(const char *name, int count)
 {
     if (m_tableA)
     {
@@ -89,7 +89,7 @@ int FantomShip::AddGood(const char * name, int count)
     return 0;
 }
 
-int FantomShip::RemoveGood(const char * name, int count)
+int FantomShip::RemoveGood(const char *name, int count)
 {
     if (!m_tableA)
         return 0;
@@ -118,7 +118,7 @@ int FantomShip::RemoveGood(const char * name, int count)
     return 0;
 }
 
-int FantomShip::AddSpecial(const char * name, int count)
+int FantomShip::AddSpecial(const char *name, int count)
 {
     if (!m_tableB)
         return 0;

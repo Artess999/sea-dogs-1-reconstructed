@@ -3,17 +3,17 @@
 #include "ADDRESS_MAKER.h"
 
 // The nine rows of the first list, in the order Init adds them.
-static char * g_addrTypes[] = { "void",     "On board", "Outdoor",    "Tavern", "Store",
-                                "Shipyard", "Townhall", "Reflection", "Fort" };
+static char *g_addrTypes[] = {"void",     "On board", "Outdoor",    "Tavern", "Store",
+                              "Shipyard", "Townhall", "Reflection", "Fort"};
 
 // The engine widget (api slot 0x34) the caption height is read from.
-static WIDGET_OBJECT * g_widget = 0;
+static WIDGET_OBJECT *g_widget = 0;
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
 
-    ADDRESS_MAKER * item = new ADDRESS_MAKER;
+    ADDRESS_MAKER *item = new ADDRESS_MAKER;
 
     if (!item)
         return 0;
@@ -24,7 +24,7 @@ __declspec(dllexport) Entity * CreateEntity(char * name)
     return item;
 }
 
-dword ADDRESS_MAKER::Init(void * api)
+dword ADDRESS_MAKER::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -69,7 +69,7 @@ dword ADDRESS_MAKER::Init(void * api)
     m_A0 = -1;
     m_A0 = CreateList("Specify address");
 
-    char ** p = g_addrTypes;
+    char **p = g_addrTypes;
 
     while ((long)p < (long)(g_addrTypes + 9))
     {
@@ -95,7 +95,7 @@ dword ADDRESS_MAKER::f5(dword msg, dword wparam, dword lparam)
     return 0;
 }
 
-dword ADDRESS_MAKER::ProcessMessage(MESSAGE * message)
+dword ADDRESS_MAKER::ProcessMessage(MESSAGE *message)
 {
     if (!message)
         return 0;
@@ -104,45 +104,45 @@ dword ADDRESS_MAKER::ProcessMessage(MESSAGE * message)
 
     switch (head.type)
     {
-    case 0x0E:
-        m_A4 = message->reserved;
-        return 0;
+        case 0x0E:
+            m_A4 = message->reserved;
+            return 0;
 
-    case 0xBC2:
-        m_B0 = 1;
-        return 0;
+        case 0xBC2:
+            m_B0 = 1;
+            return 0;
 
-    case 0x38D:
-    {
-        dword index = message->reserved;
-
-        switch (m_9C)
+        case 0x38D:
         {
-        case 0:
-            m_data.index = index;
+            dword index = message->reserved;
 
-            if (m_data.index == 0)
+            switch (m_9C)
             {
-                UpdateAddress();
-                return 0;
+                case 0:
+                    m_data.index = index;
+
+                    if (m_data.index == 0)
+                    {
+                        UpdateAddress();
+                        return 0;
+                    }
+
+                    if ((long)m_A0 >= 0)
+                        (VAPI_EVENT_OF(m_api))(m_api, 0x0C, (dword)m_AC, (dword)m_A0, "l", m_A0);
+
+                    LoadIslands();
+                    m_9C = 1;
+                    break;
+
+                case 1:
+                    strcpy(m_data.text, ((MESSAGE_STRING_1C *)message)->text);
+                    UpdateAddress();
+                    return 0;
             }
 
-            if ((long)m_A0 >= 0)
-                (VAPI_EVENT_OF(m_api))(m_api, 0x0C, (dword)m_AC, (dword)m_A0, "l", m_A0);
-
-            LoadIslands();
-            m_9C = 1;
-            break;
-
-        case 1:
-            strcpy(m_data.text, ((MESSAGE_STRING_1C *)message)->text);
-            UpdateAddress();
+            (VAPI_EVENT_OF(m_api))(m_api, 0x20, 0, m_04, 0);
             return 0;
         }
-
-        (VAPI_EVENT_OF(m_api))(m_api, 0x20, 0, m_04, 0);
-        return 0;
-    }
     }
 
     return 0;
@@ -175,7 +175,7 @@ dword ADDRESS_MAKER::f4(dword a, dword b)
     return 0;
 }
 
-long ADDRESS_MAKER::CreateList(char * title)
+long ADDRESS_MAKER::CreateList(char *title)
 {
     m_AC = (long)m_api->v42("xwindows", 0);
 
@@ -212,7 +212,7 @@ dword ADDRESS_MAKER::LoadIslands()
 
         for (int i = 0; i < file.m_count; ++i)
         {
-            const char * value = file.GetField(i, "name");
+            const char *value = file.GetField(i, "name");
 
             if (value)
                 (VAPI_EVENT_OF(m_api))(m_api, 0x38B, (dword)m_AC, (dword)m_A0, "s", strlen(value) + 1, (char *)value);

@@ -13,10 +13,10 @@ static char g_hashC[4] = "#";
 char g_default[28];
 char g_iniDefault[28];
 
-static const char * __fastcall FindMarker(const char * a1, const char * a2)
+static const char *__fastcall FindMarker(const char *a1, const char *a2)
 {
-    const char * p = a1;
-    const char * saved;
+    const char *p = a1;
+    const char *saved;
     int len;
     int mlen;
     int pos;
@@ -41,7 +41,7 @@ static const char * __fastcall FindMarker(const char * a1, const char * a2)
         n = len;
         do
         {
-            const char * start = p;
+            const char *start = p;
             if (*p == *a2)
             {
                 int j = 0;
@@ -72,7 +72,7 @@ fail:
     return 0;
 }
 
-static const char * __fastcall ExtractToken(const char * src, char * dst, const char * delim)
+static const char *__fastcall ExtractToken(const char *src, char *dst, const char *delim)
 {
     if (!src || !dst || !delim)
         return 0;
@@ -102,7 +102,7 @@ ABORDAGE_LOADER_PATH::~ABORDAGE_LOADER_PATH()
 {
 }
 
-ABORDAGE_LOADER_PATH::ABORDAGE_LOADER_PATH(const char * a2, const char * a3, const char * a4)
+ABORDAGE_LOADER_PATH::ABORDAGE_LOADER_PATH(const char *a2, const char *a3, const char *a4)
 {
     GetCurrentDirectoryA(0xFF, m_dir);
     memcpy(&m_dir[strlen(m_dir)], g_slash, 2);
@@ -121,22 +121,22 @@ ABORDAGE_LOADER_PATH::ABORDAGE_LOADER_PATH(const char * a2, const char * a3, con
         sprintf(m_ini, g_interfaceFormat, a4);
 }
 
-dword ABORDAGE_LOADER_PATH::GetIniString(const char * app, const char * key, char * out)
+dword ABORDAGE_LOADER_PATH::GetIniString(const char *app, const char *key, char *out)
 {
     out[0] = 0;
     return GetPrivateProfileStringA(app, key, g_iniDefault, out, 0x400, m_ini);
 }
 
-void ABORDAGE_LOADER_PATH::ResolveIni(char * source)
+void ABORDAGE_LOADER_PATH::ResolveIni(char *source)
 {
     char destination[1024];
     char keyName[1024];
     char returned[1024];
-    const char * p;
+    const char *p;
 
     memset(destination, 0, sizeof(destination));
     p = source;
-    const char * marker = FindMarker(source, g_hashA);
+    const char *marker = FindMarker(source, g_hashA);
     if (marker)
     {
         do

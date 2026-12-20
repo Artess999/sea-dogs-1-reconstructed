@@ -49,8 +49,8 @@ extern char aSeptember[];
 extern char aOctober[];
 extern char aNovember[];
 extern char aDecember[];
-char * g_monthNames[12] = { aJanuary, aFebruary, aMarch,     aApril,   aMay,      aJune,
-                            aJuly,    aAugust,   aSeptember, aOctober, aNovember, aDecember };
+char *g_monthNames[12] = {aJanuary, aFebruary, aMarch,     aApril,   aMay,      aJune,
+                          aJuly,    aAugust,   aSeptember, aOctober, aNovember, aDecember};
 
 char aJanuary[] = "January";
 char aFebruary[] = "February";
@@ -77,9 +77,9 @@ extern char aAssault_0[];
 extern char aSuperiorGlass[];
 extern char aFineCraftedGla[];
 extern char aGoodGlass[];
-char * g_actionNames[4] = { aFollowMe, aDestroy_0, aCapture, aRunAway };
-char * g_commandNames[5] = { aSeaMap, aLand, aBoarding, aSailTo, aAssault_0 };
-char * g_glassNames[3] = { aSuperiorGlass, aFineCraftedGla, aGoodGlass };
+char *g_actionNames[4] = {aFollowMe, aDestroy_0, aCapture, aRunAway};
+char *g_commandNames[5] = {aSeaMap, aLand, aBoarding, aSailTo, aAssault_0};
+char *g_glassNames[3] = {aSuperiorGlass, aFineCraftedGla, aGoodGlass};
 
 char aFollowMe[] = "follow_me";
 char aDestroy_0[] = "destroy";
@@ -166,8 +166,8 @@ char aLb_4[] = "lb";
 char g_sqzTextBuffer[0x104];
 char g_defaultString[12];
 char g_sqzMsgText[4][0x80];
-void * g_logObject;
+void *g_logObject;
 char g_sqzInfoText[5][0x80];
-void * g_keyTable;
+void *g_keyTable;
 char g_sqzPathExtraA[4];
 char g_sqzPathExtraB[0x10];

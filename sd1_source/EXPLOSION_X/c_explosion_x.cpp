@@ -8,7 +8,7 @@
 // The derived entity allocates group objects on demand and delegates update
 // and drawing to the manager of short-lived sprite effects.
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
     return new EXPLOSION_X;
@@ -19,7 +19,7 @@ __declspec(dllexport) Entity * CreateEntity(char * name)
 EXPLOSION_X_MANAGER g_manager;
 EXPLOSION_X_REGISTRY g_registry;
 
-dword EXPLOSION_X::Init(void * api)
+dword EXPLOSION_X::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -36,7 +36,7 @@ dword EXPLOSION_X::Init(void * api)
     return 1;
 }
 
-dword EXPLOSION_X::ProcessMessage(MESSAGE * message)
+dword EXPLOSION_X::ProcessMessage(MESSAGE *message)
 {
     if (!message)
         return 0;
@@ -45,14 +45,14 @@ dword EXPLOSION_X::ProcessMessage(MESSAGE * message)
 
     if (head.type == 0x0E)
     {
-        EXPLOSION_X_MSG * msg = (EXPLOSION_X_MSG *)message;
+        EXPLOSION_X_MSG *msg = (EXPLOSION_X_MSG *)message;
         VEC3 origin = msg->pos;
 
         if (message->reserved != 0x0C)
             return 0;
 
         dword index = 0;
-        EXPLOSION_X_GROUP ** groups = m_groups;
+        EXPLOSION_X_GROUP **groups = m_groups;
         for (;;)
         {
             if (index >= m_groupCount)

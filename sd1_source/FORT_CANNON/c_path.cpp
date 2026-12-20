@@ -21,12 +21,12 @@ static char g_deadFormat4[15] = "%d,%d,%d,%d,%s";
 static char g_deadFormat5[6] = "%d,%d";
 char g_default[28];
 
-static const char * __fastcall FindMarker(const char * a1, const char * a2)
+static const char *__fastcall FindMarker(const char *a1, const char *a2)
 {
-    const char * result;
-    const char * p;
-    const char * start;
-    const char * saved;
+    const char *result;
+    const char *p;
+    const char *start;
+    const char *saved;
 
     result = 0;
     p = a1;
@@ -85,7 +85,7 @@ FORT_CANNON_PATH::~FORT_CANNON_PATH()
 {
 }
 
-FORT_CANNON_PATH::FORT_CANNON_PATH(const char * a2, const char * a3, const char * a4)
+FORT_CANNON_PATH::FORT_CANNON_PATH(const char *a2, const char *a3, const char *a4)
 {
     GetCurrentDirectoryA(0xFF, m_dir);
     memcpy(&m_dir[strlen(m_dir)], g_slash, 2);
@@ -104,13 +104,13 @@ FORT_CANNON_PATH::FORT_CANNON_PATH(const char * a2, const char * a3, const char 
         sprintf(m_ini, g_interfaceFormat, a4);
 }
 
-int FORT_CANNON_PATH::ResolveIni(char * source)
+int FORT_CANNON_PATH::ResolveIni(char *source)
 {
     char destination[1024];
     char keyName[1024];
     char returned[1024];
-    const char * p;
-    const char * marker;
+    const char *p;
+    const char *marker;
 
     memset(destination, 0, sizeof(destination));
     p = source;
@@ -125,7 +125,7 @@ int FORT_CANNON_PATH::ResolveIni(char * source)
         if (p && g_hashB && g_hashB[0])
         {
             int len = (int)strlen(p);
-            char * dst = keyName;
+            char *dst = keyName;
             int remaining = len - 1;
             if (len != 0)
             {
@@ -159,9 +159,9 @@ int FORT_CANNON_PATH::ResolveIni(char * source)
     return result;
 }
 
-char * FORT_CANNON_PATH::GetKey(const char * key)
+char *FORT_CANNON_PATH::GetKey(const char *key)
 {
-    char * buf = m_key;
+    char *buf = m_key;
     *buf = 0;
     if (key)
     {

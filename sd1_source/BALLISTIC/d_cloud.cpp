@@ -7,7 +7,7 @@ BALLISTIC_CLOUD::BALLISTIC_CLOUD()
 {
     for (int i = 0; i < 4; ++i)
     {
-        BALLISTIC_CLOUD_RECORD * rec = &m_rec[i];
+        BALLISTIC_CLOUD_RECORD *rec = &m_rec[i];
         float a, b, r;
         r = ((float)rand() * 0.000021362304f + 0.3f) * 0.01f;
         a = (float)rand() * 0.0001917476f;

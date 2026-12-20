@@ -9,31 +9,31 @@
 
 struct TOWN_EVENT_TEXT
 {
-    MESSAGE_HEAD head; // +0x00
-    dword reserved;    // +0x10
-    char text[1];      // +0x14
+    MESSAGE_HEAD head;  // +0x00
+    dword reserved;     // +0x10
+    char text[1];       // +0x14
 };
 
 class TOWN : public Entity
 {
-  public:
+public:
     virtual ~TOWN();
-    virtual dword Init(void * api);
+    virtual dword Init(void *api);
     virtual dword Realize(dword delta);
     virtual dword f4(dword a, dword b);
     virtual dword f5(dword a, dword b, dword c);
-    virtual dword ProcessMessage(MESSAGE * message);
+    virtual dword ProcessMessage(MESSAGE *message);
 
-    dword m_id;          // +0x04
-    dword m_08;          // +0x08
-    dword m_flags;       // +0x0C
-    byte pad_010[0x40];  // +0x10 .. +0x4F
-    void * m_ship;       // +0x50
-    byte pad_054[0x30];  // +0x54 .. +0x83
-    dword m_cursorImage; // +0x84
+    dword m_id;           // +0x04
+    dword m_08;           // +0x08
+    dword m_flags;        // +0x0C
+    byte pad_010[0x40];   // +0x10 .. +0x4F
+    void *m_ship;         // +0x50
+    byte pad_054[0x30];   // +0x54 .. +0x83
+    dword m_cursorImage;  // +0x84
 };
 
-__declspec(dllexport) Entity * __cdecl CreateEntity(char *)
+__declspec(dllexport) Entity *__cdecl CreateEntity(char *)
 {
     return new TOWN;
 }
@@ -59,9 +59,9 @@ void __fastcall TWN_NullSub1(void *)
 {
 }
 
-dword TOWN::Init(void * apiArg)
+dword TOWN::Init(void *apiArg)
 {
-    VAPI * api = reinterpret_cast<VAPI *>(apiArg);
+    VAPI *api = reinterpret_cast<VAPI *>(apiArg);
     dword_1001F508 = api;
     if (!api)
         return 0;
@@ -113,10 +113,10 @@ dword TOWN::Init(void * apiArg)
         return 0;
     }
 
-    TOWN_GAME_INFO * gameInfo = reinterpret_cast<TOWN_GAME_INFO *>(dword_1001F35C);
+    TOWN_GAME_INFO *gameInfo = reinterpret_cast<TOWN_GAME_INFO *>(dword_1001F35C);
     lpFileName = new TWN_PATH(Buffer, unk_1001F560, gameInfo->m_name);
     lpFileName->ReadKey(aCommon_7, aPath, ReturnedString);
-    const char * cursorPath = lpFileName->GetKey(aCommon_8, aCursor);
+    const char *cursorPath = lpFileName->GetKey(aCommon_8, aCursor);
     m_cursorImage = (dword)TWN_LoadImage(cursorPath, ReturnedString);
 
     dword_1001DC78 = new TWN_DATA;
@@ -168,7 +168,7 @@ dword TOWN::Init(void * apiArg)
     for (int i = 0; i < 3; ++i)
     {
         sprintf(Buffer, aScrollPolzunD, i);
-        const char * sliderPath = lpFileName->GetKey(aCommon_11, Buffer);
+        const char *sliderPath = lpFileName->GetKey(aCommon_11, Buffer);
         unk_1001F320[i] = (dword)TWN_LoadImage(sliderPath, ReturnedString);
     }
 
@@ -183,7 +183,7 @@ dword TOWN::Realize(dword delta)
 {
     if (!dword_1001F53C)
     {
-        TWN_GAME_SHIP * ship = reinterpret_cast<TWN_GAME_SHIP *>(m_ship);
+        TWN_GAME_SHIP *ship = reinterpret_cast<TWN_GAME_SHIP *>(m_ship);
         dword_1001F53C = ship;
         if (!ship)
             return 0;
@@ -204,7 +204,7 @@ dword TOWN::Realize(dword delta)
         if ((int)dword_1001DC74 > 95)
             dword_1001DC74 = 95;
 
-        TWN_REGION_TABLE * regions = ship->regions;
+        TWN_REGION_TABLE *regions = ship->regions;
         if (regions && regions->count > 0)
         {
             int index = 0;
@@ -216,7 +216,7 @@ dword TOWN::Realize(dword delta)
             }
             if (index < regions->count)
             {
-                TWN_REGION_ENTRY * entry = &regions->entries[index];
+                TWN_REGION_ENTRY *entry = &regions->entries[index];
                 dword_1001F528 = (dword)entry;
                 dword v11 = ship->field_F0;
                 dword v12 = ship->field_F4;
@@ -227,7 +227,7 @@ dword TOWN::Realize(dword delta)
                     entry->field_30C = v12 - 1;
                     entry->field_308 = v11;
                 }
-                TWN_TRADE * trade = static_cast<TWN_TRADE *>(dword_1001F52C);
+                TWN_TRADE *trade = static_cast<TWN_TRADE *>(dword_1001F52C);
                 trade->GenerateGoods(
                     (int)(v11 + 367 * (v13 - entry->field_310) + 31 * (v12 - entry->field_30C) - entry->field_308),
                     (int)entry->field_310, (int)entry->field_30C, (int)entry->field_308);
@@ -244,7 +244,7 @@ dword TOWN::Realize(dword delta)
         dword_1001F548 = &ship->monthCount;
 
         int shipIndex = -1;
-        TWN_DATA * world = dword_1001DC78;
+        TWN_DATA *world = dword_1001DC78;
         if (ship && world->m_shipCount > 0)
         {
             shipIndex = 0;
@@ -264,7 +264,7 @@ dword TOWN::Realize(dword delta)
         int count = 1;
         for (int i = 0; i < 7; ++i)
         {
-            TWN_GAME_SHIP * other = ship->fleet[i];
+            TWN_GAME_SHIP *other = ship->fleet[i];
             if (other && strlen(other->filename))
             {
                 dword_1001DBE8[count++] = other;
@@ -323,11 +323,11 @@ dword TOWN::f4(dword, dword b)
     return 1;
 }
 
-dword TOWN::ProcessMessage(MESSAGE * message)
+dword TOWN::ProcessMessage(MESSAGE *message)
 {
     if (!message)
         return 0;
-    TOWN_EVENT_TEXT * ev = reinterpret_cast<TOWN_EVENT_TEXT *>(message);
+    TOWN_EVENT_TEXT *ev = reinterpret_cast<TOWN_EVENT_TEXT *>(message);
     MESSAGE_HEAD head = message->head;
     unk_1001DC20.UiNotify((int)message);
     if (head.type == 14)
@@ -365,7 +365,7 @@ dword TOWN::ProcessMessage(MESSAGE * message)
         else
         {
             dword_1001C160 = dword_1001ED90;
-            TWN_WINDOW_BASE * window = dword_1001F360[dword_1001ED90];
+            TWN_WINDOW_BASE *window = dword_1001F360[dword_1001ED90];
             dword_1001F518 = 1;
             window->Activate();
         }

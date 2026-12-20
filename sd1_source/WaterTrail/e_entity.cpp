@@ -6,23 +6,23 @@
 
 struct TRAIL_MESSAGE_D
 {
-    MESSAGE_HEAD head; // +0x00 .. +0x0F
-    dword selector;    // +0x10
-    float value;       // +0x14
+    MESSAGE_HEAD head;  // +0x00 .. +0x0F
+    dword selector;     // +0x10
+    float value;        // +0x14
 };
 
 struct TRAIL_MESSAGE_E
 {
-    MESSAGE_HEAD head; // +0x00 .. +0x0F
-    float f_10;        // +0x10
-    float f_14;        // +0x14
-    float f_18;        // +0x18
-    float f_1C;        // +0x1C
-    float f_20;        // +0x20
-    float f_24;        // +0x24
+    MESSAGE_HEAD head;  // +0x00 .. +0x0F
+    float f_10;         // +0x10
+    float f_14;         // +0x14
+    float f_18;         // +0x18
+    float f_1C;         // +0x1C
+    float f_20;         // +0x20
+    float f_24;         // +0x24
 };
 
-dword WATER_TRAIL::Init(void * _API)
+dword WATER_TRAIL::Init(void *_API)
 {
     m_api = (VAPI *)_API;
     if (!m_api)
@@ -38,7 +38,7 @@ dword WATER_TRAIL::Init(void * _API)
 
     m_flags = 1;
     dword seaId = m_api->v42(g_seaName, 0);
-    void * seaObject = (void *)m_api->v40(seaId);
+    void *seaObject = (void *)m_api->v40(seaId);
     g_seaObject = (TRAIL_SEA *)seaObject;
     g_sea = (TRAIL_SEA *)seaObject;
     m_134 = 1.0f;
@@ -49,50 +49,50 @@ dword WATER_TRAIL::Init(void * _API)
     return 1;
 }
 
-dword WATER_TRAIL::ProcessMessage(MESSAGE * message)
+dword WATER_TRAIL::ProcessMessage(MESSAGE *message)
 {
     MESSAGE_HEAD head = message->head;
     switch (head.type)
     {
-    case 0x0D:
-    {
-        if (!m_4CA4 || head.id != 0x18)
-            break;
-        TRAIL_MESSAGE_D * msg = (TRAIL_MESSAGE_D *)message;
-        if (msg->selector == 0)
+        case 0x0D:
         {
-            m_4CC4 = msg->value;
-            m_core.SetField34(msg->value);
-            return 0;
-        }
-        m_4CC8 = msg->value;
-        m_core.SetField28(msg->value);
-        break;
-    }
-    case 0x0E:
-    {
-        if (m_4CA4 || head.id != 0x28)
+            if (!m_4CA4 || head.id != 0x18)
+                break;
+            TRAIL_MESSAGE_D *msg = (TRAIL_MESSAGE_D *)message;
+            if (msg->selector == 0)
+            {
+                m_4CC4 = msg->value;
+                m_core.SetField34(msg->value);
+                return 0;
+            }
+            m_4CC8 = msg->value;
+            m_core.SetField28(msg->value);
             break;
-        TRAIL_MESSAGE_E * msg = (TRAIL_MESSAGE_E *)message;
-        m_4CAC = msg->f_14;
-        m_4CA8 = 0.0f;
-        m_4CB0 = msg->f_18;
-        m_4CB4 = 0.0f;
-        m_4CB8 = msg->f_20;
-        m_4CBC = msg->f_24;
-        m_4CA4 = 1;
-        if (msg->f_10 > 0.0f && msg->f_1C > 0.0f && msg->f_10 < 1.5f && msg->f_1C < 100.0f)
-        {
-            m_core.SetField34(msg->f_10);
-            m_core.SetField28(msg->f_1C);
-            m_4CC4 = msg->f_10;
-            m_4CC8 = msg->f_1C;
         }
-        break;
-    }
-    case 0x1F:
-        ResetTrail();
-        break;
+        case 0x0E:
+        {
+            if (m_4CA4 || head.id != 0x28)
+                break;
+            TRAIL_MESSAGE_E *msg = (TRAIL_MESSAGE_E *)message;
+            m_4CAC = msg->f_14;
+            m_4CA8 = 0.0f;
+            m_4CB0 = msg->f_18;
+            m_4CB4 = 0.0f;
+            m_4CB8 = msg->f_20;
+            m_4CBC = msg->f_24;
+            m_4CA4 = 1;
+            if (msg->f_10 > 0.0f && msg->f_1C > 0.0f && msg->f_10 < 1.5f && msg->f_1C < 100.0f)
+            {
+                m_core.SetField34(msg->f_10);
+                m_core.SetField28(msg->f_1C);
+                m_4CC4 = msg->f_10;
+                m_4CC8 = msg->f_1C;
+            }
+            break;
+        }
+        case 0x1F:
+            ResetTrail();
+            break;
     }
     return 0;
 }
@@ -106,7 +106,7 @@ dword WATER_TRAIL::f4(dword a, dword b)
         return 0;
 
     dword viewId = m_api->v73(b);
-    TRAIL_VIEW * cam = (TRAIL_VIEW *)m_api->v75(viewId);
+    TRAIL_VIEW *cam = (TRAIL_VIEW *)m_api->v75(viewId);
     float dz = cam->z - m_value[2];
     float dx = cam->x - m_value[0];
     float v19 = (dx * dx + dz * dz) * cam->i54 / cam->f44;
@@ -194,7 +194,7 @@ dword WATER_TRAIL::Realize(dword delta)
 void WATER_TRAIL::ResetTrail()
 {
     float speed = 30000.0f;
-    TRAIL_WORLD_ENTITY * obj = m_4C80;
+    TRAIL_WORLD_ENTITY *obj = m_4C80;
     float x = obj->x;
     float z = obj->z;
     float sinA = (float)sin(obj->angle);
@@ -271,11 +271,11 @@ void WATER_TRAIL::UpdateTrail(dword delta)
             float v41 = v20;
             if (v20 > 1000.0f)
                 v41 = 1000.0f;
-            TRAIL_PARTICLE * chosen = 0;
+            TRAIL_PARTICLE *chosen = 0;
             for (int i = 1; i < 32; ++i)
             {
-                TRAIL_PARTICLE * p = &m_particles[i];
-                TRAIL_PARTICLE * prev = p->prev;
+                TRAIL_PARTICLE *p = &m_particles[i];
+                TRAIL_PARTICLE *prev = p->prev;
                 if (!prev || ((float)p->age >= p->life && (float)prev->age >= prev->life))
                 {
                     chosen = p;
@@ -289,7 +289,7 @@ void WATER_TRAIL::UpdateTrail(dword delta)
                     chosen = chosen->next;
                 if (chosen)
                 {
-                    TRAIL_PARTICLE * prev = chosen->prev;
+                    TRAIL_PARTICLE *prev = chosen->prev;
                     if (prev)
                         prev->next = 0;
                     chosen->prev = 0;
@@ -299,7 +299,7 @@ void WATER_TRAIL::UpdateTrail(dword delta)
             chosen->life = lifeVal;
             if (lifeVal > 0.0f)
             {
-                TRAIL_PARTICLE * oldHead = m_particles[0].next;
+                TRAIL_PARTICLE *oldHead = m_particles[0].next;
                 if (oldHead)
                     oldHead->prev = chosen;
                 chosen->next = oldHead;
@@ -326,7 +326,7 @@ void WATER_TRAIL::UpdateTrail(dword delta)
 
     float A[3];
     float B[3];
-    TRAIL_WORLD_ENTITY * mo = m_4C84;
+    TRAIL_WORLD_ENTITY *mo = m_4C84;
     A[0] = mo->matrix[8] * m_4CB0 + mo->matrix[4] * m_4CAC + mo->matrix[0] * m_4CA8 + mo->matrix[12];
     A[1] = mo->matrix[1] * m_4CA8 + mo->matrix[9] * m_4CB0 + mo->matrix[5] * m_4CAC + mo->matrix[13];
     A[2] = mo->matrix[6] * m_4CAC + mo->matrix[2] * m_4CA8 + mo->matrix[10] * m_4CB0 + mo->matrix[14];
@@ -341,15 +341,15 @@ void WATER_TRAIL::UpdateTrail(dword delta)
     m_core.Update(delta, A, B, sinA, cosA, power);
 }
 
-inline void * operator new(unsigned int, void * p)
+inline void *operator new(unsigned int, void *p)
 {
     return p;
 }
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
-    WATER_TRAIL * p = (WATER_TRAIL *)::operator new(sizeof(WATER_TRAIL));
+    WATER_TRAIL *p = (WATER_TRAIL *)::operator new(sizeof(WATER_TRAIL));
     if (!p)
         return 0;
     return new (p) WATER_TRAIL;

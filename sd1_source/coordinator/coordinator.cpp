@@ -21,10 +21,10 @@ static const char g_cheat6[] = "\174\211\024\263\255\167\370\000\254\305\131\216
 static const char g_cheat7[] = "\164\220\017\243\255\151\365\027\351";
 static const char g_cheat8[] = "\165\215\021\263\312\004\377\023\260\200";
 
-static char * g_cheats[] = { (char *)g_cheat0, (char *)g_cheat1, (char *)g_cheat2, (char *)g_cheat3, (char *)g_cheat4,
-                             (char *)g_cheat5, (char *)g_cheat6, (char *)g_cheat7, (char *)g_cheat8, 0 };
+static char *g_cheats[] = {(char *)g_cheat0, (char *)g_cheat1, (char *)g_cheat2, (char *)g_cheat3, (char *)g_cheat4,
+                           (char *)g_cheat5, (char *)g_cheat6, (char *)g_cheat7, (char *)g_cheat8, 0};
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
     return new COORDINATOR;
@@ -51,7 +51,7 @@ COORDINATOR::COORDINATOR()
     m_324 = -1;
 }
 
-dword COORDINATOR::Init(void * api)
+dword COORDINATOR::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -95,8 +95,8 @@ dword COORDINATOR::Realize(dword delta)
 
     if (m_dirty)
     {
-        COORDINATOR_STATE * state = (COORDINATOR_STATE *)m_service->v29();
-        byte * buffer = m_texbuf;
+        COORDINATOR_STATE *state = (COORDINATOR_STATE *)m_service->v29();
+        byte *buffer = m_texbuf;
         double v = 255.0;
         double k;
 
@@ -124,7 +124,7 @@ dword COORDINATOR::Realize(dword delta)
 
         if (m_314 >= 0)
         {
-            RENDER_NODE_UNION * node = (RENDER_NODE_UNION *)m_service->v40(m_314);
+            RENDER_NODE_UNION *node = (RENDER_NODE_UNION *)m_service->v40(m_314);
             VEC3_UNION pos;
 
             node->m_kind = 1;
@@ -143,7 +143,7 @@ dword COORDINATOR::Realize(dword delta)
     return 1;
 }
 
-dword COORDINATOR::ProcessMessage(MESSAGE * message)
+dword COORDINATOR::ProcessMessage(MESSAGE *message)
 {
     if (!message)
         return 0;
@@ -180,7 +180,7 @@ dword COORDINATOR::f5(dword msg, dword wparam, dword lparam)
 
         if (m_32C > 0)
         {
-            char * p;
+            char *p;
 
             if (GetAsyncKeyState(0x11) < 0)
             {
@@ -197,7 +197,7 @@ dword COORDINATOR::f5(dword msg, dword wparam, dword lparam)
 
                 while (1)
                 {
-                    char * s = g_cheats[m_330];
+                    char *s = g_cheats[m_330];
 
                     m_328 = s;
                     if (!s || *s == (char)(wparam ^ 0x31))
@@ -208,7 +208,7 @@ dword COORDINATOR::f5(dword msg, dword wparam, dword lparam)
 
                 if (m_328 == 0)
                 {
-                fail:
+fail:
                     m_330 = -1;
                     m_32C = 0;
                     return 0;
@@ -253,43 +253,43 @@ dword COORDINATOR::f4(dword a, dword b)
     return 0;
 }
 
-dword COORDINATOR::GetValue(dword type, int index, dword * out)
+dword COORDINATOR::GetValue(dword type, int index, dword *out)
 {
     if (index < 0 || index >= 0x20 || out == 0)
         return 0;
 
     switch (type)
     {
-    case 0:
-        *out = m_ints[index];
-        return 1;
-    case 1:
-        *out = m_floats[index].bits;
-        return 1;
-    case 2:
-        memcpy(out, &m_ints[index], 12);
-        return 1;
+        case 0:
+            *out = m_ints[index];
+            return 1;
+        case 1:
+            *out = m_floats[index].bits;
+            return 1;
+        case 2:
+            memcpy(out, &m_ints[index], 12);
+            return 1;
     }
 
     return 0;
 }
 
-dword COORDINATOR::SetValue(dword type, int index, dword * in)
+dword COORDINATOR::SetValue(dword type, int index, dword *in)
 {
     if (index < 0 || index >= 0x20 || in == 0)
         return 0;
 
     switch (type)
     {
-    case 0:
-        m_ints[index] = *in;
-        return 1;
-    case 1:
-        m_floats[index].bits = *in;
-        return 1;
-    case 2:
-        memcpy(&m_ints[index], in, 12);
-        return 1;
+        case 0:
+            m_ints[index] = *in;
+            return 1;
+        case 1:
+            m_floats[index].bits = *in;
+            return 1;
+        case 2:
+            memcpy(&m_ints[index], in, 12);
+            return 1;
     }
 
     return 0;
@@ -338,7 +338,7 @@ dword COORDINATOR::SetInt(int index, dword value)
     return 1;
 }
 
-dword COORDINATOR::GetVec3(int index, VEC3_UNION * out)
+dword COORDINATOR::GetVec3(int index, VEC3_UNION *out)
 {
     if (index < 0 || index >= 0x20)
         return 0;
@@ -347,7 +347,7 @@ dword COORDINATOR::GetVec3(int index, VEC3_UNION * out)
     return 1;
 }
 
-dword COORDINATOR::SetVec3(int index, const VEC3_UNION * in)
+dword COORDINATOR::SetVec3(int index, const VEC3_UNION *in)
 {
     if (index < 0 || index >= 0x20)
         return 0;
@@ -360,7 +360,7 @@ dword COORDINATOR::SetVec3(int index, const VEC3_UNION * in)
     return 1;
 }
 
-dword * COORDINATOR::GetData()
+dword *COORDINATOR::GetData()
 {
     return m_ints;
 }

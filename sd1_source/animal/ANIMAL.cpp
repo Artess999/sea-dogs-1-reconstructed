@@ -12,7 +12,7 @@ ANIMAL_BASE::ANIMAL_BASE()
     m_handle = -1;
 }
 
-dword ANIMAL_BASE::Init(void * api)
+dword ANIMAL_BASE::Init(void *api)
 {
     (void)api;
     m_flags = 0x10;
@@ -42,7 +42,7 @@ dword ANIMAL_BASE::Realize(dword delta)
     return 0;
 }
 
-dword ANIMAL_BASE::ProcessMessage(MESSAGE * message)
+dword ANIMAL_BASE::ProcessMessage(MESSAGE *message)
 {
     (void)message;
     return 0;
@@ -55,13 +55,13 @@ dword ANIMAL_BASE::f4(dword a, dword b)
     return 1;
 }
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
     return new ANIMAL;
 }
 
-dword ANIMAL::Init(void * api)
+dword ANIMAL::Init(void *api)
 {
     float rnd;
 
@@ -164,7 +164,7 @@ dword ANIMAL::Realize(dword delta)
     return 1;
 }
 
-dword ANIMAL::ProcessMessage(MESSAGE * message)
+dword ANIMAL::ProcessMessage(MESSAGE *message)
 {
     if (!message)
         return -1;
@@ -173,7 +173,7 @@ dword ANIMAL::ProcessMessage(MESSAGE * message)
 
     if (head.type == 0x0E)
     {
-        ANIMAL_MESSAGE_0E * payload = (ANIMAL_MESSAGE_0E *)&message->reserved;
+        ANIMAL_MESSAGE_0E *payload = (ANIMAL_MESSAGE_0E *)&message->reserved;
         m_pos.x = m_18C = payload->x;
         m_pos.z = m_190 = payload->z;
     }

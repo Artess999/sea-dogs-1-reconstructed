@@ -63,7 +63,7 @@ void WSPOPUP_IDF::Close()
     m_cacheNext = 0;
 }
 
-BOOL WSPOPUP_IDF::Open(const char * filename)
+BOOL WSPOPUP_IDF::Open(const char *filename)
 {
     m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (m_hFile == INVALID_HANDLE_VALUE)
@@ -161,7 +161,7 @@ BOOL WSPOPUP_IDF::LoadRecord(int index)
     return 1;
 }
 
-int WSPOPUP_IDF::FindRecord(const char * name)
+int WSPOPUP_IDF::FindRecord(const char *name)
 {
     if (!m_keys)
         return -1;
@@ -183,7 +183,7 @@ int WSPOPUP_IDF::FindRecord(const char * name)
     return -1;
 }
 
-const char * WSPOPUP_IDF::FindField(int record, const char * fieldName)
+const char *WSPOPUP_IDF::FindField(int record, const char *fieldName)
 {
     if (record >= m_recordCount)
         return 0;

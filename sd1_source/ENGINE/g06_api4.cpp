@@ -9,7 +9,7 @@
 // Reference vtables: derived 0x4315BC, base 0x431AD4.
 // ---------------------------------------------------------------------------
 
-long ENGINE_SOUND_API::PlaySound(char * name, dword a, dword b)
+long ENGINE_SOUND_API::PlaySound(char *name, dword a, dword b)
 {
     if (!g_server.m_api.m_49A50)
         return -1;
@@ -23,14 +23,14 @@ long ENGINE_SOUND_API::SoundMethod2(dword a, dword b, dword c)
     return (long)g_sound.SetSoundParam((unsigned int)a, (int)b, (int)c);
 }
 
-void ENGINE_SOUND_API::SoundMethod3(dword a, void * b)
+void ENGINE_SOUND_API::SoundMethod3(dword a, void *b)
 {
     if (!g_server.m_api.m_49A50)
         return;
     g_sound.ControlSound((unsigned int)a, (char)(b != 0));
 }
 
-void ENGINE_SOUND_API::LoadMusic(char * name, void * flag)
+void ENGINE_SOUND_API::LoadMusic(char *name, void *flag)
 {
     if (!g_server.m_api.m_49A50)
         return;
@@ -101,7 +101,7 @@ dword ENGINE_SOUND_API::SoundMethod12(dword a)
     return (dword)g_sound.IsSoundPlayingId((unsigned int)a);
 }
 
-dword ENGINE_SOUND_API::SoundMethod13(char * name)
+dword ENGINE_SOUND_API::SoundMethod13(char *name)
 {
     return (dword)g_sound.IsSoundPlaying((const char *)name);
 }

@@ -5,9 +5,9 @@
 #include <string.h>
 #include "MAP.h"
 
-void __fastcall MapLoadLayoutRect(const char * app, const char * key, int id, int dx, int dy, int image, RECT * out)
+void __fastcall MapLoadLayoutRect(const char *app, const char *key, int id, int dx, int dy, int image, RECT *out)
 {
-    const char * text = g_path->GetKey(app, key);
+    const char *text = g_path->GetKey(app, key);
     if (!strlen(text))
         return;
     int a, b, c, d, e;
@@ -22,7 +22,7 @@ void __fastcall MapLoadLayoutRect(const char * app, const char * key, int id, in
                 out);
 }
 
-int __fastcall MapLayoutPositions(const char * layout, RECT * rect, int * xOut, int * yOut)
+int __fastcall MapLayoutPositions(const char *layout, RECT *rect, int *xOut, int *yOut)
 {
     int x = 0;
     int y = 0;
@@ -30,7 +30,7 @@ int __fastcall MapLayoutPositions(const char * layout, RECT * rect, int * xOut, 
     int valueX = 0;
     int valueY = 0;
     char Buffer[256];
-    const char * found;
+    const char *found;
 
     found = MapFindToken(layout, aXo);
     if (found)
@@ -98,7 +98,7 @@ int __fastcall MapLayoutPositions(const char * layout, RECT * rect, int * xOut, 
     return (int)xOut;
 }
 
-int __fastcall MapParseFormat(const char * app, const char * key, int surface, void * out)
+int __fastcall MapParseFormat(const char *app, const char *key, int surface, void *out)
 {
     int scaleFlag = 1;
     int hasImage = 0;
@@ -113,11 +113,11 @@ int __fastcall MapParseFormat(const char * app, const char * key, int surface, v
     RECT imageRect;
     RECT textRect;
     RECT rc;
-    const char * layout;
-    const char * found;
-    const char * rest;
+    const char *layout;
+    const char *found;
+    const char *rest;
     dword oldSurface;
-    UI_FORMAT_BLOCK * Format;
+    UI_FORMAT_BLOCK *Format;
 
     if (!out)
         return 0;
@@ -220,8 +220,8 @@ int __fastcall MapParseFormat(const char * app, const char * key, int surface, v
     return 1;
 }
 
-CEdit * __fastcall MapCreateText(const char * app, const char * key, int surface, int a4, UI_NOTIFY callback,
-                                 dword owner, MAP_2D * r2d)
+CEdit *__fastcall MapCreateText(const char *app, const char *key, int surface, int a4, UI_NOTIFY callback, dword owner,
+                                MAP_2D *r2d)
 {
     int scaleFlag = 1;
     int type = -1;
@@ -239,11 +239,11 @@ CEdit * __fastcall MapCreateText(const char * app, const char * key, int surface
     char token[256];
     RECT rc;
     RECT imageRect;
-    const char * layout;
-    const char * found;
-    const char * rest;
-    CEdit * panel;
-    UI_TEXT_PANEL_STATE * state;
+    const char *layout;
+    const char *found;
+    const char *rest;
+    CEdit *panel;
+    UI_TEXT_PANEL_STATE *state;
 
     layout = g_path->GetKey(app, key);
     if (!strlen(layout))
@@ -326,8 +326,8 @@ CEdit * __fastcall MapCreateText(const char * app, const char * key, int surface
     return panel;
 }
 
-int __fastcall MapCreateButton(const char * app, const char * key, int surface, int a4, int a5, int a6,
-                               UI_NOTIFY callback, dword owner, void * slot, MAP_2D * r2d)
+int __fastcall MapCreateButton(const char *app, const char *key, int surface, int a4, int a5, int a6,
+                               UI_NOTIFY callback, dword owner, void *slot, MAP_2D *r2d)
 {
     int scaleFlag = 1;
     int fontSize = 0;
@@ -347,18 +347,18 @@ int __fastcall MapCreateButton(const char * app, const char * key, int surface, 
     RECT imageRect;
     RECT iconRect;
     RECT localRect;
-    const char * layout;
-    const char * found;
-    const char * rest;
-    char * suffix;
-    dword * surfaceSlot;
-    COLORREF * colorPtr;
-    dword * surfacePtr;
+    const char *layout;
+    const char *found;
+    const char *rest;
+    char *suffix;
+    dword *surfaceSlot;
+    COLORREF *colorPtr;
+    dword *surfacePtr;
     int count;
     int i;
-    CButton * widget;
-    UI_BUTTON_STATE * buttonState;
-    UI_FORMAT_BLOCK * Format;
+    CButton *widget;
+    UI_BUTTON_STATE *buttonState;
+    UI_FORMAT_BLOCK *Format;
 
     if (!slot)
         return 0;
@@ -557,8 +557,8 @@ int __fastcall MapCreateButton(const char * app, const char * key, int surface, 
     return 1;
 }
 
-CScrollBar * __fastcall MapCreateTextBox(const char * app, const char * key, int surface, MAP_2D * r2d, int a5,
-                                         void * desc, UI_NOTIFY callback, dword owner)
+CScrollBar *__fastcall MapCreateTextBox(const char *app, const char *key, int surface, MAP_2D *r2d, int a5, void *desc,
+                                        UI_NOTIFY callback, dword owner)
 {
     int values[8];
     int xPos, yPos, xPos2, yPos2, left, top, right, bottom;
@@ -567,8 +567,8 @@ CScrollBar * __fastcall MapCreateTextBox(const char * app, const char * key, int
     RECT tmp1;
     RECT tmp2;
     RECT tmp3;
-    char * text;
-    CScrollBar * edit;
+    char *text;
+    CScrollBar *edit;
 
     for (int i = 0; i < 8; ++i)
         values[i] = -1;
@@ -586,7 +586,7 @@ CScrollBar * __fastcall MapCreateTextBox(const char * app, const char * key, int
     (void)xPos2;
     (void)yPos2;
 
-    MAP_EDITBOX_LAYOUT * layout = (MAP_EDITBOX_LAYOUT *)desc;
+    MAP_EDITBOX_LAYOUT *layout = (MAP_EDITBOX_LAYOUT *)desc;
     layout->x1 = xPos;
     layout->y1 = yPos;
     layout->x2 = xPos2;

@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include "FANTOMS.h"
 
-static void __fastcall SetString(char * dst, const char * src)
+static void __fastcall SetString(char *dst, const char *src)
 {
     if (dst)
     {
@@ -27,7 +27,7 @@ int FantomsData::CheckShips()
 
     while (1)
     {
-        FANTOMS_SHIP_RECORD * ship = &m_ships[m_shipCount];
+        FANTOMS_SHIP_RECORD *ship = &m_ships[m_shipCount];
 
         if (!m_idf.FindField(m_shipCount, "class"))
             break;
@@ -80,9 +80,9 @@ int FantomsData::CheckCannons()
 
     while (1)
     {
-        FANTOMS_CANNON_RECORD * cannon = &m_cannons[m_cannonCount];
+        FANTOMS_CANNON_RECORD *cannon = &m_cannons[m_cannonCount];
 
-        const char * name = m_idf.FindField(m_cannonCount, "name");
+        const char *name = m_idf.FindField(m_cannonCount, "name");
         if (!name)
             break;
 
@@ -103,7 +103,7 @@ int FantomsData::CheckCannons()
     return m_cannonCount;
 }
 
-int CheckShells(FantomsData * data)
+int CheckShells(FantomsData *data)
 {
     char name[0x40];
     int value;
@@ -137,8 +137,8 @@ int FantomsData::CheckNations()
 
     while (1)
     {
-        FANTOMS_NATION_RECORD * nation = &m_nations[m_nationCount];
-        const char * name = m_idf.FindField(m_nationCount, "name");
+        FANTOMS_NATION_RECORD *nation = &m_nations[m_nationCount];
+        const char *name = m_idf.FindField(m_nationCount, "name");
         if (!name || !strlen(name))
             break;
 
@@ -153,7 +153,7 @@ int FantomsData::CheckNations()
     return m_nationCount;
 }
 
-int CheckCrew(FantomsData * data)
+int CheckCrew(FantomsData *data)
 {
     char name[0x40];
     int value;
@@ -180,10 +180,10 @@ int FantomsData::CheckOfficers()
 
     while (1)
     {
-        FANTOMS_OFFICER_RECORD * officer = &m_officers[m_officerCount];
+        FANTOMS_OFFICER_RECORD *officer = &m_officers[m_officerCount];
         memset(officer, 0, sizeof(FANTOMS_OFFICER_RECORD));
 
-        const char * name = m_idf.FindField(m_officerCount, "name");
+        const char *name = m_idf.FindField(m_officerCount, "name");
         if (!name)
             break;
 

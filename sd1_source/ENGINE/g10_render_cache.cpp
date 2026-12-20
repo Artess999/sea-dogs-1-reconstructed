@@ -14,7 +14,7 @@ int g_lightPassCounterB = 0;
 // ---------------------------------------------------------------------------
 
 // 0x415D00: initialise the cache header and the 64 empty light clusters.
-ENGINE_LIGHT_CACHE::ENGINE_LIGHT_CACHE(void * contextPtr, void * cachePtr)
+ENGINE_LIGHT_CACHE::ENGINE_LIGHT_CACHE(void *contextPtr, void *cachePtr)
 {
     context = contextPtr;
     cache = ViewAs<G04_CACHE>(cachePtr);
@@ -34,11 +34,11 @@ void ENGINE_LIGHT_CACHE::ResetLayer(int layerSlot)
     if (layerIndex < 0)
         return;
 
-    G10_RENDER_CLUSTER * cluster = &clusters[layerSlot];
+    G10_RENDER_CLUSTER *cluster = &clusters[layerSlot];
     for (int i = cluster->count - 1; i >= 0; --i)
         cluster->items[i]->FreeData();
 
-    LAYER * layer = ViewAs<ENGINE_LAYER>(g_server.m_layerPtrs[layerIndex]);
+    LAYER *layer = ViewAs<ENGINE_LAYER>(g_server.m_layerPtrs[layerIndex]);
     if (!layer)
         return;
     if ((layer->m_flags & 1) == 0)
@@ -48,7 +48,7 @@ void ENGINE_LIGHT_CACHE::ResetLayer(int layerSlot)
 
     for (int n = 0; n < layer->m_entityCount; ++n)
     {
-        G10_LAYER_NODE * node = (G10_LAYER_NODE *)layer->m_nodes[n];
+        G10_LAYER_NODE *node = (G10_LAYER_NODE *)layer->m_nodes[n];
         if (node->u.f.flags & 0x0C00)
         {
             node->oldMatrix[2][1] = 0.0f;
@@ -60,14 +60,14 @@ void ENGINE_LIGHT_CACHE::ResetLayer(int layerSlot)
 }
 
 // 0x415E10: realize one render node into the light cluster of layerSlot.
-void ENGINE_LIGHT_CACHE::RealizeNode(G10_LAYER_NODE * node, int unused, int layerSlot)
+void ENGINE_LIGHT_CACHE::RealizeNode(G10_LAYER_NODE *node, int unused, int layerSlot)
 {
     int layerIndex = G10_Server()->GetCoreIndex(layerSlot);
     if (layerIndex < 0)
         return;
 
     int i;
-    LAYER * layer = ViewAs<ENGINE_LAYER>(g_server.m_layerPtrs[layerIndex]);
+    LAYER *layer = ViewAs<ENGINE_LAYER>(g_server.m_layerPtrs[layerIndex]);
     int r = (int)(layer->m_lightR * layer->m_lightScale * 255.0f);
     int g = (int)(layer->m_lightG * layer->m_lightScale * 255.0f);
     int b = (int)(layer->m_lightB * layer->m_lightScale * 255.0f);
@@ -76,12 +76,12 @@ void ENGINE_LIGHT_CACHE::RealizeNode(G10_LAYER_NODE * node, int unused, int laye
 
     if (node->u.f.flags & 0x40)
     {
-        G10_MESH * mesh = node->u.f.meshRef.mesh;
+        G10_MESH *mesh = node->u.f.meshRef.mesh;
         if (mesh->flags & 0x10)
             return;
         for (i = 0; i < mesh->count; ++i)
         {
-            G10_MESH_VERTEX * v = &mesh->vertices[i];
+            G10_MESH_VERTEX *v = &mesh->vertices[i];
             if ((v->color2 & 0x1000000) == 0)
             {
                 v->color1 = layerColor;
@@ -90,14 +90,14 @@ void ENGINE_LIGHT_CACHE::RealizeNode(G10_LAYER_NODE * node, int unused, int laye
             }
         }
 
-        G10_RENDER_CLUSTER * cluster = &clusters[layerSlot];
+        G10_RENDER_CLUSTER *cluster = &clusters[layerSlot];
         int count = cluster->count;
         for (i = 0; i < count; ++i)
             cluster->items[i]->ApplyMesh(0, layerSlot, node);
         return;
     }
 
-    G10_RENDER_CLUSTER * cluster = &clusters[layerSlot];
+    G10_RENDER_CLUSTER *cluster = &clusters[layerSlot];
     int count = cluster->count;
     if (count > 0)
     {
@@ -107,7 +107,7 @@ void ENGINE_LIGHT_CACHE::RealizeNode(G10_LAYER_NODE * node, int unused, int laye
 
         for (i = 0; i < cluster->count; ++i)
         {
-            ENGINE_LIGHT_ITEM * item = cluster->items[i];
+            ENGINE_LIGHT_ITEM *item = cluster->items[i];
             if (node->u.f.flags & 0x400)
             {
                 item->ApplyDiffuse(1, layerSlot, node);
@@ -134,7 +134,7 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
     int i;
     int j;
     int n;
-    G10_RENDER_CLUSTER * cluster = &clusters[layerSlot];
+    G10_RENDER_CLUSTER *cluster = &clusters[layerSlot];
 
     // First pass: swap every dynamic (bit 2) item with following non-dynamic
     // items, keeping the slot-to-item id table in sync.
@@ -155,7 +155,7 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
             while (s2 < 64 && cluster->ids[s2] != j)
                 ++s2;
 
-            ENGINE_LIGHT_ITEM * tmp = cluster->items[i];
+            ENGINE_LIGHT_ITEM *tmp = cluster->items[i];
             cluster->items[i] = cluster->items[j];
             cluster->items[j] = tmp;
             cluster->ids[s1] = j;
@@ -173,7 +173,7 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
         {
             for (; i < count; ++i)
             {
-                ENGINE_LIGHT_ITEM * item = cluster->items[i];
+                ENGINE_LIGHT_ITEM *item = cluster->items[i];
                 if ((item->flags & 2) == 0)
                     continue;
                 float dx = item->unk_50 - item->x;
@@ -192,11 +192,11 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
         dynamicStart = i;
     }
 
-    LAYER * layer = ViewAs<ENGINE_LAYER>(g_server.m_layerPtrs[layerIndex]);
+    LAYER *layer = ViewAs<ENGINE_LAYER>(g_server.m_layerPtrs[layerIndex]);
     int nodeCount = layer->m_entityCount;
     for (n = 0; n < nodeCount; ++n)
     {
-        G10_LAYER_NODE * node = (G10_LAYER_NODE *)layer->m_nodes[n];
+        G10_LAYER_NODE *node = (G10_LAYER_NODE *)layer->m_nodes[n];
         dword flags = node->u.f.flags;
         if ((flags & 2) == 0 || (flags & 0x0C00) == 0 || (flags & 0x2000) == 0 || node->u.f.meshRef.meshId == -1)
             continue;
@@ -211,8 +211,8 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
         }
         else
         {
-            float dot = node->oldMatrix[2][2] * node->matrix[2][2] + node->matrix[2][1] * node->oldMatrix[2][1] +
-                        node->matrix[2][0] * node->oldMatrix[2][0];
+            float dot = node->oldMatrix[2][2] * node->matrix[2][2] + node->matrix[2][1] * node->oldMatrix[2][1]
+                        + node->matrix[2][0] * node->oldMatrix[2][0];
             if (dot <= 0.9996f)
             {
                 update = true;
@@ -238,7 +238,7 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
 
         for (i = 0; i < cluster->count; ++i)
         {
-            ENGINE_LIGHT_ITEM * item = cluster->items[i];
+            ENGINE_LIGHT_ITEM *item = cluster->items[i];
             if (node->u.f.flags & 0x400)
             {
                 item->ApplyDiffuse(1, layerSlot, node);
@@ -267,7 +267,7 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
     nodeCount = layer->m_entityCount;
     for (n = 0; n < nodeCount; ++n)
     {
-        G10_LAYER_NODE * node = (G10_LAYER_NODE *)layer->m_nodes[n];
+        G10_LAYER_NODE *node = (G10_LAYER_NODE *)layer->m_nodes[n];
         dword flags = node->u.f.flags;
         if ((flags & 2) == 0 || node->u.f.meshRef.meshId == -1 || (flags & 0x0C00) == 0 || (flags & 0x2000) == 0)
             continue;
@@ -276,7 +276,7 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
         int k = dynamicStart;
         for (i = dynamicStart; i < cluster->count; ++i, ++k)
         {
-            ENGINE_LIGHT_ITEM * item = cluster->items[i];
+            ENGINE_LIGHT_ITEM *item = cluster->items[i];
             if (node->u.f.flags & 0x400)
             {
                 item->ApplyDiffuse(1, layerSlot, node);
@@ -304,7 +304,7 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
 // layerSlot cluster; returns the slot index.
 int ENGINE_LIGHT_CACHE::AddLight(int layerSlot, int unused)
 {
-    G10_RENDER_CLUSTER * cluster = &clusters[layerSlot];
+    G10_RENDER_CLUSTER *cluster = &clusters[layerSlot];
     if (cluster->count == 64)
         return -1;
 
@@ -312,7 +312,7 @@ int ENGINE_LIGHT_CACHE::AddLight(int layerSlot, int unused)
     while (slot < 64 && cluster->ids[slot] != -1)
         ++slot;
 
-    ENGINE_LIGHT_ITEM * item = new ENGINE_LIGHT_ITEM();
+    ENGINE_LIGHT_ITEM *item = new ENGINE_LIGHT_ITEM();
     int index = cluster->count;
     cluster->items[index] = item;
     cluster->ids[slot] = index;
@@ -328,7 +328,7 @@ int ENGINE_LIGHT_CACHE::RemoveLight(int layerSlot, int slot)
         if (slot < 0)
             return slot;
 
-        G10_RENDER_CLUSTER * cluster = &clusters[layerSlot];
+        G10_RENDER_CLUSTER *cluster = &clusters[layerSlot];
         int count = cluster->count;
         if (count <= 0)
             throw aRemovelightLon;
@@ -345,7 +345,7 @@ int ENGINE_LIGHT_CACHE::RemoveLight(int layerSlot, int slot)
 
         int id = cluster->ids[slot];
         int target = id;
-        ENGINE_LIGHT_ITEM * removed = cluster->items[target];
+        ENGINE_LIGHT_ITEM *removed = cluster->items[target];
         if (removed)
             delete removed;
 
@@ -358,7 +358,7 @@ int ENGINE_LIGHT_CACHE::RemoveLight(int layerSlot, int slot)
         cluster->ids[slot] = -1;
         return target;
     }
-    catch (char * e)
+    catch (char *e)
     {
         g_logPointer->v01(e);
         g_logPointer->v01(aRemovelightLon_0);
@@ -372,11 +372,11 @@ int ENGINE_LIGHT_CACHE::RemoveLight(int layerSlot, int slot)
 }
 
 // 0x4166B0: locate the light item stored in the given cluster slot.
-ENGINE_LIGHT_ITEM * ENGINE_LIGHT_CACHE::GetLight(int layerSlot, int slot)
+ENGINE_LIGHT_ITEM *ENGINE_LIGHT_CACHE::GetLight(int layerSlot, int slot)
 {
     if (slot < 0)
         return 0;
-    G10_RENDER_CLUSTER * cluster = &clusters[layerSlot];
+    G10_RENDER_CLUSTER *cluster = &clusters[layerSlot];
     return cluster->items[cluster->ids[slot]];
 }
 
@@ -385,20 +385,20 @@ void ENGINE_LIGHT_CACHE::RemoveMeshLights(int meshId)
 {
     for (int c = 0; c < 64; ++c)
     {
-        G10_RENDER_CLUSTER * cluster = &clusters[c];
+        G10_RENDER_CLUSTER *cluster = &clusters[c];
         for (int i = cluster->count - 1; i >= 0; --i)
             cluster->items[i]->RemoveMesh(meshId);
     }
 }
 
 // 0x416740: reset a node's geometry vertex colours for the given layer.
-void ENGINE_LIGHT_CACHE::InitLight(G10_LAYER_NODE * node, int layerSlot)
+void ENGINE_LIGHT_CACHE::InitLight(G10_LAYER_NODE *node, int layerSlot)
 {
     int layerIndex = G10_Server()->GetCoreIndex(layerSlot);
     if (layerIndex < 0)
         return;
 
-    LAYER * layer = ViewAs<ENGINE_LAYER>(g_server.m_layerPtrs[layerIndex]);
+    LAYER *layer = ViewAs<ENGINE_LAYER>(g_server.m_layerPtrs[layerIndex]);
     int r = (int)(layer->m_lightR * layer->m_lightScale * 255.0f);
     int g = (int)(layer->m_lightG * layer->m_lightScale * 255.0f);
     int b = (int)(layer->m_lightB * layer->m_lightScale * 255.0f);
@@ -420,12 +420,12 @@ void ENGINE_LIGHT_CACHE::InitLight(G10_LAYER_NODE * node, int layerSlot)
         int subCount = cache->GetFrameCount(meshId);
         for (int j = 0; j < subCount; ++j)
         {
-            void * keyBase;
-            void * keyBase2;
-            G04_TRACK * sub = cache->GetTrack(&keyBase, &keyBase2, meshId, j);
+            void *keyBase;
+            void *keyBase2;
+            G04_TRACK *sub = cache->GetTrack(&keyBase, &keyBase2, meshId, j);
             if ((sub->m_flags & 0x10) == 0 && sub->m_frameBase > 0)
             {
-                G10_GEOM_VERTEX * vertices = ViewAs<G10_GEOM_VERTEX>(keyBase);
+                G10_GEOM_VERTEX *vertices = ViewAs<G10_GEOM_VERTEX>(keyBase);
                 for (int k = 0; k < sub->m_frameBase; ++k)
                 {
                     if ((vertices[k].color2 & 0x1000000) == 0)

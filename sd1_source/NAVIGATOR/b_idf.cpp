@@ -16,7 +16,7 @@ NAVIGATOR_IDF::NAVIGATOR_IDF()
     m_cacheEnabled = 1;
 }
 
-int NAVIGATOR_IDF::Open(const char * filename)
+int NAVIGATOR_IDF::Open(const char *filename)
 {
     HANDLE h = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
     m_hFile = h;
@@ -123,7 +123,7 @@ int NAVIGATOR_IDF::LoadRecord(int index)
     return 1;
 }
 
-int NAVIGATOR_IDF::FindRecord(const char * field, const char * value)
+int NAVIGATOR_IDF::FindRecord(const char *field, const char *value)
 {
     m_222B8 = 0;
     for (dword i = 0; i < (dword)m_recordCount; ++i)
@@ -141,7 +141,7 @@ int NAVIGATOR_IDF::FindRecord(const char * field, const char * value)
     return -1;
 }
 
-const char * NAVIGATOR_IDF::GetField(int index, const char * field)
+const char *NAVIGATOR_IDF::GetField(int index, const char *field)
 {
     if (index >= m_recordCount)
         return 0;
@@ -159,7 +159,7 @@ const char * NAVIGATOR_IDF::GetField(int index, const char * field)
     return 0;
 }
 
-int NAVIGATOR_IDF::FindKey(const char * key)
+int NAVIGATOR_IDF::FindKey(const char *key)
 {
     if (!m_keys)
         return -1;

@@ -10,7 +10,7 @@
 // ---------------------------------------------------------------------------
 
 // 0x40D680: get a loaded font by slot index.
-ENGINE_FONT_DATA * ENGINE_FONT_MANAGER::GetFont(int index)
+ENGINE_FONT_DATA *ENGINE_FONT_MANAGER::GetFont(int index)
 {
     if (index < 0 || index >= 0x100)
         return 0;
@@ -18,14 +18,14 @@ ENGINE_FONT_DATA * ENGINE_FONT_MANAGER::GetFont(int index)
 }
 
 // 0x40D6A0: load (or reference) a bitmap font resource.
-int ENGINE_FONT_MANAGER::LoadFont(const char * name, const char * fileName)
+int ENGINE_FONT_MANAGER::LoadFont(const char *name, const char *fileName)
 {
     if (!name || !fileName)
         return -1;
 
     for (int i = 0; i < 0x100; ++i)
     {
-        ENGINE_FONT_DATA * existing = m_fonts[i];
+        ENGINE_FONT_DATA *existing = m_fonts[i];
         if (existing && strcmp(existing->m_fontName, name) == 0)
         {
             ++existing->m_refCount;
@@ -42,7 +42,7 @@ int ENGINE_FONT_MANAGER::LoadFont(const char * name, const char * fileName)
     if (slot >= 0x100)
         return -1;
 
-    ENGINE_FONT_DATA * font = new ENGINE_FONT_DATA;
+    ENGINE_FONT_DATA *font = new ENGINE_FONT_DATA;
     m_fonts[slot] = font;
     if (!font)
         return -1;
@@ -97,11 +97,11 @@ int ENGINE_FONT_MANAGER::LoadFont(const char * name, const char * fileName)
 }
 
 // 0x40D9B0: draw one glyph as two textured triangles.
-int ENGINE_FONT_MANAGER::DrawGlyphQuad(int fontIndex, float * position, unsigned char ch)
+int ENGINE_FONT_MANAGER::DrawGlyphQuad(int fontIndex, float *position, unsigned char ch)
 {
     if (fontIndex < 0 || fontIndex >= 0x100)
         return 0;
-    ENGINE_FONT_DATA * font = m_fonts[fontIndex];
+    ENGINE_FONT_DATA *font = m_fonts[fontIndex];
     if (!font)
         return 0;
 
@@ -114,7 +114,7 @@ int ENGINE_FONT_MANAGER::DrawGlyphQuad(int fontIndex, float * position, unsigned
     m_tempRect.right = 0.0f;
     m_tempRect.bottom = 0.0f;
 
-    ENGINE_GLYPH_BOUNDS * bounds = &font->m_glyphs[glyphIndex];
+    ENGINE_GLYPH_BOUNDS *bounds = &font->m_glyphs[glyphIndex];
     m_glyphRect.left = bounds->m_x0;
     m_glyphRect.right = bounds->m_x1;
     m_glyphRect.bottom = bounds->m_y0;
@@ -196,7 +196,7 @@ int ENGINE_FONT_MANAGER::DrawGlyphQuad(int fontIndex, float * position, unsigned
     m_vertices[5].m_u = u1;
     m_vertices[5].m_v = v1;
 
-    ENGINE_G12_RENDERER * g12 = ViewAs<ENGINE_G12_RENDERER>(lpContext);
+    ENGINE_G12_RENDERER *g12 = ViewAs<ENGINE_G12_RENDERER>(lpContext);
     g12->DrawProjectedTriangles((const ENGINE_G12_VERTEX *)m_vertices, font->m_textureHandle);
     g12->DrawProjectedTriangles((const ENGINE_G12_VERTEX *)&m_vertices[3], font->m_textureHandle);
 
@@ -204,16 +204,16 @@ int ENGINE_FONT_MANAGER::DrawGlyphQuad(int fontIndex, float * position, unsigned
 }
 
 // 0x40DD30: measure one word (stops at space, CR, LF or NUL).
-int ENGINE_FONT_MANAGER::MeasureWord(int fontIndex, const char * text)
+int ENGINE_FONT_MANAGER::MeasureWord(int fontIndex, const char *text)
 {
     if (fontIndex < 0 || fontIndex >= 0x100)
         return 0;
-    ENGINE_FONT_DATA * font = m_fonts[fontIndex];
+    ENGINE_FONT_DATA *font = m_fonts[fontIndex];
     if (!font)
         return 0;
 
     double total = 0.0;
-    const unsigned char * p = (const unsigned char *)text;
+    const unsigned char *p = (const unsigned char *)text;
     while (*p)
     {
         unsigned char c = *p;
@@ -221,7 +221,7 @@ int ENGINE_FONT_MANAGER::MeasureWord(int fontIndex, const char * text)
             break;
 
         unsigned char glyphIndex = font->m_charMap[c];
-        ENGINE_GLYPH_BOUNDS * bounds = &font->m_glyphs[glyphIndex];
+        ENGINE_GLYPH_BOUNDS *bounds = &font->m_glyphs[glyphIndex];
         m_glyphRect.left = bounds->m_x0;
         m_glyphRect.right = bounds->m_x1;
         m_glyphRect.bottom = bounds->m_y0;
@@ -242,20 +242,20 @@ int ENGINE_FONT_MANAGER::MeasureWord(int fontIndex, const char * text)
 }
 
 // 0x40DE30: measure a whole string (space included, +1 pixel per glyph).
-int ENGINE_FONT_MANAGER::MeasureText(int fontIndex, const char * text)
+int ENGINE_FONT_MANAGER::MeasureText(int fontIndex, const char *text)
 {
     if (fontIndex < 0 || fontIndex >= 0x100)
         return 0;
-    ENGINE_FONT_DATA * font = m_fonts[fontIndex];
+    ENGINE_FONT_DATA *font = m_fonts[fontIndex];
     if (!font)
         return 0;
 
     double total = 0.0;
-    const unsigned char * p = (const unsigned char *)text;
+    const unsigned char *p = (const unsigned char *)text;
     while (*p)
     {
         unsigned char glyphIndex = font->m_charMap[*p];
-        ENGINE_GLYPH_BOUNDS * bounds = &font->m_glyphs[glyphIndex];
+        ENGINE_GLYPH_BOUNDS *bounds = &font->m_glyphs[glyphIndex];
         m_glyphRect.left = bounds->m_x0;
         m_glyphRect.right = bounds->m_x1;
         m_glyphRect.bottom = bounds->m_y0;
@@ -276,11 +276,11 @@ int ENGINE_FONT_MANAGER::MeasureText(int fontIndex, const char * text)
 }
 
 // 0x40DF20: draw a string scaled into a rectangle.
-void ENGINE_FONT_MANAGER::DrawText(int fontIndex, float * rect, const char * text, int flags)
+void ENGINE_FONT_MANAGER::DrawText(int fontIndex, float *rect, const char *text, int flags)
 {
     if (fontIndex < 0 || fontIndex >= 0x100)
         return;
-    ENGINE_FONT_DATA * font = m_fonts[fontIndex];
+    ENGINE_FONT_DATA *font = m_fonts[fontIndex];
     if (!font)
         return;
 
@@ -297,10 +297,10 @@ void ENGINE_FONT_MANAGER::DrawText(int fontIndex, float * rect, const char * tex
         m_scaleY = 1.0f;
     }
 
-    static const int s_states[3] = { 23, 18, 17 };
-    static const int s_values[3] = { 8, 1, 1 };
+    static const int s_states[3] = {23, 18, 17};
+    static const int s_values[3] = {8, 1, 1};
 
-    ENGINE_CONTEXT * g04 = ViewAs<ENGINE_CONTEXT>(lpContext);
+    ENGINE_CONTEXT *g04 = ViewAs<ENGINE_CONTEXT>(lpContext);
     int results[3];
     dword oldValues[3];
     int i;
@@ -311,7 +311,7 @@ void ENGINE_FONT_MANAGER::DrawText(int fontIndex, float * rect, const char * tex
 
     if (text)
     {
-        const unsigned char * p = (const unsigned char *)text;
+        const unsigned char *p = (const unsigned char *)text;
         float x = rect[0];
         float y = rect[3];
         while (*p)
@@ -333,7 +333,7 @@ void ENGINE_FONT_MANAGER::DrawText(int fontIndex, float * rect, const char * tex
 }
 
 // 0x40E0B0: word-wrap a string, writing byte offsets of line starts.
-int ENGINE_FONT_MANAGER::WrapText(int fontIndex, void ** lineStarts, const char * text)
+int ENGINE_FONT_MANAGER::WrapText(int fontIndex, void **lineStarts, const char *text)
 {
     int count = 0;
     *lineStarts = m_lineStarts;
@@ -343,14 +343,14 @@ int ENGINE_FONT_MANAGER::WrapText(int fontIndex, void ** lineStarts, const char 
     if (!m_fonts[fontIndex])
         return 0;
 
-    const unsigned char * p = (const unsigned char *)text;
+    const unsigned char *p = (const unsigned char *)text;
     int charIndex = 0;
     float lineOrigin = m_clipRect.left + 1.0f;
     float lineX = lineOrigin;
 
     if (*p)
     {
-        int * out = m_lineStarts;
+        int *out = m_lineStarts;
         do
         {
             int wordWidth = MeasureWord(fontIndex, (const char *)p);
@@ -363,11 +363,11 @@ int ENGINE_FONT_MANAGER::WrapText(int fontIndex, void ** lineStarts, const char 
                 lineX = lineOrigin;
             }
 
-            ENGINE_FONT_DATA * font = m_fonts[fontIndex];
+            ENGINE_FONT_DATA *font = m_fonts[fontIndex];
             unsigned char glyphIndex = font->m_charMap[*p];
             if ((int)glyphIndex <= font->m_glyphCount)
             {
-                ENGINE_GLYPH_BOUNDS * bounds = &font->m_glyphs[glyphIndex];
+                ENGINE_GLYPH_BOUNDS *bounds = &font->m_glyphs[glyphIndex];
                 float width = (bounds->m_x1 - bounds->m_x0) * 256.0f;
                 lineX = width + (float)font->m_spacing + lineX;
             }

@@ -14,13 +14,13 @@
 #include "RANSACK_trans.h"
 #include "RANSACK_entity.h"
 
-inline void * operator new(unsigned int, void * p)
+inline void *operator new(unsigned int, void *p)
 {
     return p;
 }
 
 // 0x100022D0
-__declspec(dllexport) Entity * CreateEntity(char *)
+__declspec(dllexport) Entity *CreateEntity(char *)
 {
     return new RansackEntity;
 }
@@ -45,7 +45,7 @@ RansackEntity::~RansackEntity()
 }
 
 // 0x10002410
-dword RansackEntity::Init(void * api)
+dword RansackEntity::Init(void *api)
 {
     dword_1001C038 = reinterpret_cast<VAPI *>(api);
     if (!api)
@@ -55,14 +55,14 @@ dword RansackEntity::Init(void * api)
     if (!dword_1001C03C)
         return 0;
 
-    API2D * api2d = reinterpret_cast<API2D *>(dword_1001C038->v59(dword_1001C038->v50(), 1));
+    API2D *api2d = reinterpret_cast<API2D *>(dword_1001C038->v59(dword_1001C038->v50(), 1));
     dword_1001C040 = api2d;
     if (!api2d)
         return 0;
     RansackRegisterApi2D(api2d);
     dword_1001C038->v62(1, m_id, 0);
 
-    SOUND_API * sound = reinterpret_cast<SOUND_API *>(dword_1001C038->v59(dword_1001C038->v50(), 3));
+    SOUND_API *sound = reinterpret_cast<SOUND_API *>(dword_1001C038->v59(dword_1001C038->v50(), 3));
     dword_1001C044 = sound;
     if (!sound)
         return 0;
@@ -99,10 +99,10 @@ dword RansackEntity::Init(void * api)
         return 0;
     }
 
-    RANSACK_GAME_INFO * gameInfo = reinterpret_cast<RANSACK_GAME_INFO *>(dword_1001BE74);
+    RANSACK_GAME_INFO *gameInfo = reinterpret_cast<RANSACK_GAME_INFO *>(dword_1001BE74);
     lpFileName = new RansackPath(Buffer, unk_1001C080, gameInfo->m_name);
     lpFileName->ReadKey(aCommon_2, KeyName, ReturnedString);
-    const char * cursorPath = lpFileName->GetKey(aCommon_3, aCursor);
+    const char *cursorPath = lpFileName->GetKey(aCommon_3, aCursor);
     m_cursorImage = (dword)RansackLoadImage(cursorPath, ReturnedString);
 
     dword_1001A894 = new RansackWorld;
@@ -111,13 +111,13 @@ dword RansackEntity::Init(void * api)
     ArgList = new RansackFont(dword_1001C038, dword_1001C040);
     ArgList->m_scale = flt_1001BCF0;
 
-    void * transferMem = ::operator new(0xFA4C);
+    void *transferMem = ::operator new(0xFA4C);
     if (transferMem)
         dword_1001C058 = new (transferMem) RansackTransfer();
     else
         dword_1001C058 = 0;
 
-    void * exchangeMem = ::operator new(0x14084);
+    void *exchangeMem = ::operator new(0x14084);
     if (exchangeMem)
         dword_1001C05C = new (exchangeMem) RansackShipExchange();
     else
@@ -164,7 +164,7 @@ dword RansackEntity::Init(void * api)
     for (int slider = 0; slider < 3; ++slider)
     {
         sprintf(Buffer, aScrollPolzunD, slider);
-        const char * sliderImage = lpFileName->GetKey(aCommon_6, Buffer);
+        const char *sliderImage = lpFileName->GetKey(aCommon_6, Buffer);
         unk_1001BE38[slider] = (dword)RansackLoadImage(sliderImage, ReturnedString);
     }
 
@@ -199,7 +199,7 @@ dword RansackEntity::Realize(dword delta)
         if (!dword_1001C064)
             return 0;
 
-        RANSACK_PLAYER * player = reinterpret_cast<RANSACK_PLAYER *>(dword_1001C064);
+        RANSACK_PLAYER *player = reinterpret_cast<RANSACK_PLAYER *>(dword_1001C064);
         dword_1001C06C = (dword)&player->m_profile.items[0];
         strcpy(aJonhGorynuch, player->m_profile.title);
         dword_1001C070 = (dword)&player->m_ship.crewCur;
@@ -231,7 +231,7 @@ dword RansackEntity::Realize(dword delta)
         int targetShipIndex = -1;
         if (dword_1001C068 && dword_1001A894->m_shipCount > 0)
         {
-            RANSACK_PLAYER * target = reinterpret_cast<RANSACK_PLAYER *>(dword_1001C068);
+            RANSACK_PLAYER *target = reinterpret_cast<RANSACK_PLAYER *>(dword_1001C068);
             targetShipIndex = 0;
             while (_strcmpi(dword_1001A894->m_ships[targetShipIndex].filename, target->m_ship.filename))
             {
@@ -264,7 +264,7 @@ dword RansackEntity::Realize(dword delta)
         }
         else
         {
-            RansackWindowBase * oldWindow = static_cast<RansackWindowBase *>(dword_1001BE8C[dword_1001B8A8]);
+            RansackWindowBase *oldWindow = static_cast<RansackWindowBase *>(dword_1001BE8C[dword_1001B8A8]);
             if (oldWindow->m_active)
             {
                 unk_1001A840.UiRemove(dword_1001BE8C[dword_1001B8A8]);
@@ -309,7 +309,7 @@ dword RansackEntity::f4(dword, dword b)
 }
 
 // 0x10002E50
-dword RansackEntity::ProcessMessage(MESSAGE * message)
+dword RansackEntity::ProcessMessage(MESSAGE *message)
 {
     if (!message)
         return 0;
@@ -334,7 +334,7 @@ dword RansackEntity::ProcessMessage(MESSAGE * message)
     if (!dword_1001C068)
         return 1;
 
-    RANSACK_PLAYER * target = reinterpret_cast<RANSACK_PLAYER *>(dword_1001C068);
+    RANSACK_PLAYER *target = reinterpret_cast<RANSACK_PLAYER *>(dword_1001C068);
     target->m_state &= ~2u;
     if (dword_1001C03C && target->m_profile.isPlayer != 2)
     {

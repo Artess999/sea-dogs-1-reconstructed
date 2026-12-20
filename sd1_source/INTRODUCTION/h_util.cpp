@@ -3,7 +3,7 @@
 #include <string.h>
 #include "INTRODUCTION.h"
 
-void __fastcall RegisterApi2D(API2D * api2d)
+void __fastcall RegisterApi2D(API2D *api2d)
 {
     g_api2dGlobal = api2d;
     for (int i = 0; i < 0x400; ++i)
@@ -38,7 +38,7 @@ void ReleaseSurfaces()
     g_surfaceCount = 0;
 }
 
-dword __fastcall CreateManagedSurface(RECT * rect)
+dword __fastcall CreateManagedSurface(RECT *rect)
 {
     dword result = g_api2dGlobal->v02(rect);
     if ((int)result >= 0)
@@ -48,7 +48,7 @@ dword __fastcall CreateManagedSurface(RECT * rect)
     return result;
 }
 
-void __fastcall ClipRects(RECT * a1, RECT * a2, RECT * a3)
+void __fastcall ClipRects(RECT *a1, RECT *a2, RECT *a3)
 {
     int v5, v6, v7, v12, v13, v14, v15, v16, v17, v18, v19, v20, v21;
     float v22, v8;
@@ -96,7 +96,7 @@ void __fastcall ClipRects(RECT * a1, RECT * a2, RECT * a3)
     }
 }
 
-int __fastcall BlitSurface(int a1, int a2, RECT * a3, int a4, int dy, int a6)
+int __fastcall BlitSurface(int a1, int a2, RECT *a3, int a4, int dy, int a6)
 {
     int result = 0;
     RECT v9;
@@ -112,7 +112,7 @@ int __fastcall BlitSurface(int a1, int a2, RECT * a3, int a4, int dy, int a6)
     return result;
 }
 
-int __fastcall BlitRect(int a1, int a2, RECT * a3, dword, dword, dword a6)
+int __fastcall BlitRect(int a1, int a2, RECT *a3, dword, dword, dword a6)
 {
     int result = 0;
     RECT v12;
@@ -129,7 +129,7 @@ int __fastcall BlitRect(int a1, int a2, RECT * a3, dword, dword, dword a6)
     return result;
 }
 
-int __fastcall LoadCachedImage(const char * name, const char * prefix)
+int __fastcall LoadCachedImage(const char *name, const char *prefix)
 {
     char key[255];
     memcpy(key, &g_cacheTag, sizeof(g_cacheTag));
@@ -155,7 +155,7 @@ int __fastcall LoadCachedImage(const char * name, const char * prefix)
     return handle;
 }
 
-void __fastcall ClipScreenRects(RECT * src, RECT * dst)
+void __fastcall ClipScreenRects(RECT *src, RECT *dst)
 {
     int screenWidth = (int)(g_scaleX * 800.0f + 0.3f);
     int screenHeight = (int)(g_scaleY * 600.0f + 0.3f);
@@ -196,7 +196,7 @@ void __fastcall ClipScreenRects(RECT * src, RECT * dst)
     }
 }
 
-int __fastcall BlitImage(dword surface, int image, RECT * rect, int dx, int dy, int flag)
+int __fastcall BlitImage(dword surface, int image, RECT *rect, int dx, int dy, int flag)
 {
     int result = 0;
     if ((int)surface >= -2 && image >= 0)

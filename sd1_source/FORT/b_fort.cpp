@@ -21,15 +21,15 @@ static char g_ss[] = "ss";
 static char g_explosion[] = "explosion";
 char g_lLFffFf[] = "l_l_fff_ff";
 
-static void * g_log = 0;
+static void *g_log = 0;
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
     return new FORT;
 }
 
-dword FORT::Init(void * _API)
+dword FORT::Init(void *_API)
 {
     g_log = (void *)((VAPI *)_API)->v12();
 
@@ -51,7 +51,7 @@ dword FORT::Init(void * _API)
         m_40 = 8;
         m_164 = -1;
         m_168 = (long)m_api->v35(g_smoke, 0x21, 0);
-        FORT_HANDLE_OBJECT * obj = (FORT_HANDLE_OBJECT *)m_api->v40((dword)m_168);
+        FORT_HANDLE_OBJECT *obj = (FORT_HANDLE_OBJECT *)m_api->v40((dword)m_168);
         if (obj)
             obj->m_owner = m_id;
 
@@ -73,17 +73,17 @@ dword FORT::Init(void * _API)
     }
 }
 
-static FORT_MESSAGE_19 * FortMessage19(MESSAGE * message)
+static FORT_MESSAGE_19 *FortMessage19(MESSAGE *message)
 {
     return (FORT_MESSAGE_19 *)message;
 }
 
-static FORT_MESSAGE_AA * FortMessageAA(MESSAGE * message)
+static FORT_MESSAGE_AA *FortMessageAA(MESSAGE *message)
 {
     return (FORT_MESSAGE_AA *)message;
 }
 
-dword FORT::ProcessMessage(MESSAGE * message)
+dword FORT::ProcessMessage(MESSAGE *message)
 {
     try
     {
@@ -92,7 +92,7 @@ dword FORT::ProcessMessage(MESSAGE * message)
         if (m_164 == -1)
         {
             m_164 = (long)m_api->v35(g_damage, m_28 + 1, 0);
-            FORT_HANDLE_OBJECT * obj = (FORT_HANDLE_OBJECT *)m_api->v40((dword)m_164);
+            FORT_HANDLE_OBJECT *obj = (FORT_HANDLE_OBJECT *)m_api->v40((dword)m_164);
             if (obj)
             {
                 obj->m_owner = m_id;
@@ -107,102 +107,102 @@ dword FORT::ProcessMessage(MESSAGE * message)
 
         switch (head.type)
         {
-        case 0x0E:
-        {
-            char v45 = 0;
-            if (!m_50)
-                return 0;
-
-            for (int i = 0; i < 16; ++i)
+            case 0x0E:
             {
-                dword v14 = m_50->targets[i];
-                if (!v14)
-                    continue;
+                char v45 = 0;
+                if (!m_50)
+                    return 0;
 
-                if (UpdateTarget(v14, i))
-                    v45 = 1;
+                for (int i = 0; i < 16; ++i)
+                {
+                    dword v14 = m_50->targets[i];
+                    if (!v14)
+                        continue;
+
+                    if (UpdateTarget(v14, i))
+                        v45 = 1;
+                    else
+                        m_50->targets[i] = 0;
+                }
+
+                if (!v45)
+                    m_api->v45(0x3001, m_api->v42(g_fortCannon1, 0), 0, 0);
                 else
-                    m_50->targets[i] = 0;
+                    m_api->v45(0x3000, m_api->v42(g_fortCannon2, 0), 0, 0);
+
+                FORT_SYSTEMDATA *sys = m_50;
+                strcpy(sys->name, g_fort);
+                sys->d_7C0 = 0;
+                sys->d_518 = 20000;
+                sys->d_51C = 20000;
+                sys->f_520 = 1.0f;
+                return 0;
             }
-
-            if (!v45)
-                m_api->v45(0x3001, m_api->v42(g_fortCannon1, 0), 0, 0);
-            else
-                m_api->v45(0x3000, m_api->v42(g_fortCannon2, 0), 0, 0);
-
-            FORT_SYSTEMDATA * sys = m_50;
-            strcpy(sys->name, g_fort);
-            sys->d_7C0 = 0;
-            sys->d_518 = 20000;
-            sys->d_51C = 20000;
-            sys->f_520 = 1.0f;
-            return 0;
-        }
-        case 0x19:
-        {
-            dword v39 = FortMessage19(message)->m_10;
-            float pos[3];
-            pos[0] = FortMessage19(message)->m_14;
-            pos[1] = FortMessage19(message)->m_18;
-            pos[2] = FortMessage19(message)->m_1C;
-            dword v46 = FortMessage19(message)->m_20;
-            dword v9 = FortMessage19(message)->m_2C;
-            dword v33 = FortMessage19(message)->m_30;
-            dword v34 = FortMessage19(message)->m_34;
-            dword v47 = FortMessage19(message)->m_38;
-            dword v10 = FortMessage19(message)->m_3C;
-            float scale = FortMessage19(message)->m_40;
-
-            v40 = scale * v40;
-            switch (v47)
+            case 0x19:
             {
-            case 0:
-                break;
-            case 1:
-                v40 *= 0.3f;
-                break;
-            case 2:
-                v40 *= 0.7f;
-                break;
-            case 3:
-                v40 *= 2.5f;
-                break;
-            default:
-                break;
+                dword v39 = FortMessage19(message)->m_10;
+                float pos[3];
+                pos[0] = FortMessage19(message)->m_14;
+                pos[1] = FortMessage19(message)->m_18;
+                pos[2] = FortMessage19(message)->m_1C;
+                dword v46 = FortMessage19(message)->m_20;
+                dword v9 = FortMessage19(message)->m_2C;
+                dword v33 = FortMessage19(message)->m_30;
+                dword v34 = FortMessage19(message)->m_34;
+                dword v47 = FortMessage19(message)->m_38;
+                dword v10 = FortMessage19(message)->m_3C;
+                float scale = FortMessage19(message)->m_40;
+
+                v40 = scale * v40;
+                switch (v47)
+                {
+                    case 0:
+                        break;
+                    case 1:
+                        v40 *= 0.3f;
+                        break;
+                    case 2:
+                        v40 *= 0.7f;
+                        break;
+                    case 3:
+                        v40 *= 2.5f;
+                        break;
+                    default:
+                        break;
+                }
+
+                m_api->v46(0x200, m_34, m_id, g_fsll, v40, 12, pos, v10, m_id);
+
+                dword v21[3];
+                float v22[3];
+                v21[0] = v9;
+                v21[1] = v33;
+                v21[2] = v34;
+                v22[0] = pos[0];
+                v22[1] = pos[1];
+                v22[2] = pos[2];
+
+                dword v23 = m_api->v47(0x0E, 0, 0, g_ss, 12, v22, 12, v21);
+                m_api->v35(g_explosion, 40, v23);
+
+                if (m_164 != -1)
+                {
+                    m_api->v46(0x19, (dword)m_164, m_id, g_llFff, v39, v46, pos[0], pos[1], pos[2]);
+                }
+
+                m_service3->v01(g_fhit, pos, 0);
+                return 0;
             }
-
-            m_api->v46(0x200, m_34, m_id, g_fsll, v40, 12, pos, v10, m_id);
-
-            dword v21[3];
-            float v22[3];
-            v21[0] = v9;
-            v21[1] = v33;
-            v21[2] = v34;
-            v22[0] = pos[0];
-            v22[1] = pos[1];
-            v22[2] = pos[2];
-
-            dword v23 = m_api->v47(0x0E, 0, 0, g_ss, 12, v22, 12, v21);
-            m_api->v35(g_explosion, 40, v23);
-
-            if (m_164 != -1)
+            case 0xF0AA:
             {
-                m_api->v46(0x19, (dword)m_164, m_id, g_llFff, v39, v46, pos[0], pos[1], pos[2]);
+                float v0 = FortMessageAA(message)->m_10;
+                float v1 = FortMessageAA(message)->m_14;
+                float v2 = FortMessageAA(message)->m_18;
+                float v3 = FortMessageAA(message)->m_1C;
+                float v4 = FortMessageAA(message)->m_20;
+                FindTarget(v0, v1, v2, v3, v4);
+                break;
             }
-
-            m_service3->v01(g_fhit, pos, 0);
-            return 0;
-        }
-        case 0xF0AA:
-        {
-            float v0 = FortMessageAA(message)->m_10;
-            float v1 = FortMessageAA(message)->m_14;
-            float v2 = FortMessageAA(message)->m_18;
-            float v3 = FortMessageAA(message)->m_1C;
-            float v4 = FortMessageAA(message)->m_20;
-            FindTarget(v0, v1, v2, v3, v4);
-            break;
-        }
         }
 
         return 0;

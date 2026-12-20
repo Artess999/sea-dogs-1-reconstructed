@@ -7,7 +7,7 @@ extern char g_particle2[];
 extern char g_particle3[];
 extern char g_particle4[];
 
-static char * s_particle_names[5] = { g_particle0, g_particle1, g_particle2, g_particle3, g_particle4 };
+static char *s_particle_names[5] = {g_particle0, g_particle1, g_particle2, g_particle3, g_particle4};
 
 char g_particle0[] = "particle0.cff";
 char g_particle1[] = "particle1.cff";
@@ -31,7 +31,7 @@ EXPLOSION_X_REGISTRY::~EXPLOSION_X_REGISTRY()
     }
 }
 
-char EXPLOSION_X_REGISTRY::EnsureTextures(VAPI * api)
+char EXPLOSION_X_REGISTRY::EnsureTextures(VAPI *api)
 {
     if (m_api)
         return 1;
@@ -46,7 +46,7 @@ char EXPLOSION_X_REGISTRY::EnsureTextures(VAPI * api)
             --count;
             if (count >= 0)
             {
-                long * p = &m_textures[count];
+                long *p = &m_textures[count];
                 int n = count + 1;
                 do
                 {

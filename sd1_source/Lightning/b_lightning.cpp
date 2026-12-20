@@ -6,7 +6,7 @@
 #include <string.h>
 #include "LIGHTNING.h"
 
-__declspec(dllexport) Entity * CreateEntity()
+__declspec(dllexport) Entity *CreateEntity()
 {
     return new LIGHTNING;
 }
@@ -17,7 +17,7 @@ LIGHTNING::~LIGHTNING()
         m_service->v39((dword)m_handle);
 }
 
-dword LIGHTNING::Init(void * api)
+dword LIGHTNING::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -144,7 +144,7 @@ dword LIGHTNING::f4(dword delta, dword b)
 
     if (m_handle >= 0 && !m_quadVisible)
     {
-        LIGHTNING_QUAD * q = (LIGHTNING_QUAD *)m_service->v40((dword)m_handle);
+        LIGHTNING_QUAD *q = (LIGHTNING_QUAD *)m_service->v40((dword)m_handle);
         q->m_08 = 2;
         q->m_34 = 0;
         q->m_30 = 3.0f;

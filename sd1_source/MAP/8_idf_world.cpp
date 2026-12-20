@@ -33,7 +33,7 @@ IDF::~IDF()
     m_cacheNext = 0;
 }
 
-BOOL IDF::Open(const char * file)
+BOOL IDF::Open(const char *file)
 {
     HANDLE h = CreateFileA(file, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
     m_hFile = h;
@@ -122,7 +122,7 @@ BOOL IDF::LoadRecord(int index)
     return 1;
 }
 
-const char * IDF::FindField(int index, const char * name)
+const char *IDF::FindField(int index, const char *name)
 {
     if (index >= m_recordCount)
         return 0;

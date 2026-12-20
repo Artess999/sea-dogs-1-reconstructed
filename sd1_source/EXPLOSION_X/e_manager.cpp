@@ -25,7 +25,7 @@ EXPLOSION_X_MANAGER::~EXPLOSION_X_MANAGER()
     operator delete(m_slots);
 }
 
-void EXPLOSION_X_MANAGER::Add(VAPI * api, void * parent)
+void EXPLOSION_X_MANAGER::Add(VAPI *api, void *parent)
 {
     int index = 0;
     for (; index < m_count; ++index)
@@ -40,12 +40,12 @@ void EXPLOSION_X_MANAGER::Add(VAPI * api, void * parent)
         memset(&m_slots[index], 0, 0x10 * sizeof(EXPLOSION_X_ITEM *));
     }
 
-    EXPLOSION_X_ITEM * item = new EXPLOSION_X_ITEM(this);
+    EXPLOSION_X_ITEM *item = new EXPLOSION_X_ITEM(this);
     m_slots[index] = item;
     item->Init(api, parent);
 }
 
-void EXPLOSION_X_MANAGER::Remove(EXPLOSION_X_ITEM * item)
+void EXPLOSION_X_MANAGER::Remove(EXPLOSION_X_ITEM *item)
 {
     for (int i = 0; i < m_count; ++i)
     {
@@ -66,7 +66,7 @@ void EXPLOSION_X_MANAGER::Update(float dt)
     }
 }
 
-void EXPLOSION_X_MANAGER::Render(SERVICE * service)
+void EXPLOSION_X_MANAGER::Render(SERVICE *service)
 {
     service->v35(m_matrix);
     service->v27(0x1B, 1);
@@ -82,7 +82,7 @@ void EXPLOSION_X_MANAGER::Render(SERVICE * service)
     service->v27(0x1B, 0);
 }
 
-void EXPLOSION_X_MANAGER::RemoveByParent(void * parent)
+void EXPLOSION_X_MANAGER::RemoveByParent(void *parent)
 {
     for (int i = 0; i < m_count; ++i)
     {

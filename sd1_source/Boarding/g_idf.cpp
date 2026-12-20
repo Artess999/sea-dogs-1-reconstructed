@@ -23,7 +23,7 @@ CBOARDING_IDF::~CBOARDING_IDF()
     Close();
 }
 
-BOOL CBOARDING_IDF::Open(const char * filename)
+BOOL CBOARDING_IDF::Open(const char *filename)
 {
     m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (m_hFile == INVALID_HANDLE_VALUE)
@@ -137,7 +137,7 @@ BOOL CBOARDING_IDF::LoadRecord(int index)
     return 1;
 }
 
-const char * CBOARDING_IDF::FindField(int record, const char * fieldName)
+const char *CBOARDING_IDF::FindField(int record, const char *fieldName)
 {
     if (record >= m_recordCount)
         return 0;
@@ -156,7 +156,7 @@ const char * CBOARDING_IDF::FindField(int record, const char * fieldName)
     return 0;
 }
 
-const char * CBOARDING_IDF::NextField(int record, const char * fieldName)
+const char *CBOARDING_IDF::NextField(int record, const char *fieldName)
 {
     if (record >= m_recordCount)
         return 0;
@@ -173,7 +173,7 @@ const char * CBOARDING_IDF::NextField(int record, const char * fieldName)
     return 0;
 }
 
-int CBOARDING_IDF::FindName(const char * name)
+int CBOARDING_IDF::FindName(const char *name)
 {
     if (!m_keys)
         return -1;
@@ -190,7 +190,7 @@ int CBOARDING_IDF::FindName(const char * name)
 // CBOARDING_HOOK
 // ---------------------------------------------------------------------------
 
-CBOARDING_HOOK::CBOARDING_HOOK(BRD_ENTITY * entity, VAPI * api, BRD_SERVICE * service)
+CBOARDING_HOOK::CBOARDING_HOOK(BRD_ENTITY *entity, VAPI *api, BRD_SERVICE *service)
 {
     m_entity = entity;
     m_api = api;
@@ -228,7 +228,7 @@ void CBOARDING_HOOK::ToggleSwords(int side)
     {
         dword a = 0;
         dword b = 0;
-        BRD_ATTACH_ITEM * item = (BRD_ATTACH_ITEM *)m_service->s21(&a, &b, (dword)m_entity->m_10, i);
+        BRD_ATTACH_ITEM *item = (BRD_ATTACH_ITEM *)m_service->s21(&a, &b, (dword)m_entity->m_10, i);
         if (item)
         {
             dword tag = item->tag;
@@ -254,7 +254,7 @@ void CBOARDING_HOOK::ToggleSwords(int side)
 // CBOARDING_CAMERA
 // ---------------------------------------------------------------------------
 
-CBOARDING_CAMERA::CBOARDING_CAMERA(BRD_ORBIT * target)
+CBOARDING_CAMERA::CBOARDING_CAMERA(BRD_ORBIT *target)
 {
     m_target = target;
     m_sens = 1.29999995f;
@@ -268,7 +268,7 @@ CBOARDING_CAMERA::~CBOARDING_CAMERA()
 
 void CBOARDING_CAMERA::SetAngles(float a, float b)
 {
-    BRD_ORBIT * t = m_target;
+    BRD_ORBIT *t = m_target;
     t->angle1 = a;
     t->angle2 = b;
     t->extra = 0.0f;
@@ -300,7 +300,7 @@ void CBOARDING_CAMERA::UpdateOrbit()
 {
     if (m_locked)
         return;
-    BRD_ORBIT * t = m_target;
+    BRD_ORBIT *t = m_target;
     t->x = -(float)sin(t->angle2) * (float)cos(t->angle1) * m_sens;
     t->y = (float)sin(t->angle1) * m_sens + 0.2f;
     t->z = (float)cos(t->angle2) * (float)cos(t->angle1) * m_sens * -0.800000012f;
@@ -310,7 +310,7 @@ void CBOARDING_CAMERA::Update(float delta)
 {
     if (m_dy != 0.0f || m_dx != 0.0f)
     {
-        BRD_ORBIT * t = m_target;
+        BRD_ORBIT *t = m_target;
         t->angle1 = delta * m_dy + t->angle1;
         t->angle2 = delta * m_dx + t->angle2;
         if (!m_locked)
@@ -341,7 +341,7 @@ void CBOARDING_CAMERA::Update(float delta)
         m_dx = 0.0f;
         if (GetAsyncKeyState(1) < 0)
         {
-            BRD_ORBIT * t = m_target;
+            BRD_ORBIT *t = m_target;
             float v13 = t->angle1;
             float c2 = (float)cos(t->angle2);
             t->x = (float)sin(t->angle2) * (float)cos(v13) * 0.1f + t->x;
@@ -350,7 +350,7 @@ void CBOARDING_CAMERA::Update(float delta)
         }
         if (GetAsyncKeyState(2) < 0)
         {
-            BRD_ORBIT * t = m_target;
+            BRD_ORBIT *t = m_target;
             float v14 = t->angle1;
             float c2 = (float)cos(t->angle2);
             t->x = t->x - (float)sin(t->angle2) * (float)cos(v14) * 0.1f;

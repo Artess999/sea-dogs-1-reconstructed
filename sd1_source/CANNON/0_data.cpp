@@ -1,7 +1,7 @@
 #include <windows.h>
 #include "CANNON.h"
 
-char g_cannonballs[4][32] = { "Cannonballs", "Grapes", "Knippels", "Bombs" };
+char g_cannonballs[4][32] = {"Cannonballs", "Grapes", "Knippels", "Bombs"};
 char g_aN[2] = "n";
 char g_aReloadspeed[12] = "reloadspeed";
 char g_aAccuracy[9] = "accuracy";
@@ -66,8 +66,8 @@ extern char g_aSeptember[10];
 extern char g_aOctober[8];
 extern char g_aNovember[9];
 extern char g_aDecember[9];
-char * g_months[12] = { g_aJanuary, g_aFebruary, g_aMarch,     g_aApril,   g_aMay,      g_aJune,
-                        g_aJuly,    g_aAugust,   g_aSeptember, g_aOctober, g_aNovember, g_aDecember };
+char *g_months[12] = {g_aJanuary, g_aFebruary, g_aMarch,     g_aApril,   g_aMay,      g_aJune,
+                      g_aJuly,    g_aAugust,   g_aSeptember, g_aOctober, g_aNovember, g_aDecember};
 char g_aJanuary[8] = "January";
 char g_aFebruary[9] = "February";
 char g_aMarch[6] = "March";

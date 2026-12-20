@@ -2,24 +2,24 @@
 #include "sound_api.h"
 #include "api2d.h"
 
-MenuPath * lpFileName = 0;
-MenuFont * ArgList = 0;
-VAPI * dword_1001F768 = 0;
-VAPI_DISPATCH_OBJECT * dword_1001F76C = 0;
-API2D * dword_1001F770 = 0;
-SOUND_API * dword_1001F774 = 0;
-void * dword_1001F778 = 0;
+MenuPath *lpFileName = 0;
+MenuFont *ArgList = 0;
+VAPI *dword_1001F768 = 0;
+VAPI_DISPATCH_OBJECT *dword_1001F76C = 0;
+API2D *dword_1001F770 = 0;
+SOUND_API *dword_1001F774 = 0;
+void *dword_1001F778 = 0;
 
-CreditsWindow * dword_1001F7A4 = 0;
-KeyControlsWindow * dword_1001F7A0 = 0;
-LoadGameWindow * dword_1001F794 = 0;
-MainMenuWindow * dword_1001F788 = 0;
-MessageBoxWindow * dword_1001F79C = 0;
-OptionsWindow * dword_1001F78C = 0;
-SaveGameWindow * dword_1001F790 = 0;
-MenuWorld * dword_1001DBFC = 0;
+CreditsWindow *dword_1001F7A4 = 0;
+KeyControlsWindow *dword_1001F7A0 = 0;
+LoadGameWindow *dword_1001F794 = 0;
+MainMenuWindow *dword_1001F788 = 0;
+MessageBoxWindow *dword_1001F79C = 0;
+OptionsWindow *dword_1001F78C = 0;
+SaveGameWindow *dword_1001F790 = 0;
+MenuWorld *dword_1001DBFC = 0;
 
-MenuWindowBase * dword_1001F4BC[7];
+MenuWindowBase *dword_1001F4BC[7];
 
 dword dword_1001EDF4 = 0;
 dword dword_1001F77C = 0;
@@ -27,7 +27,7 @@ dword dword_1001F784 = 0;
 dword dword_1001B7B0 = 0xFFFFFFFF;
 dword dword_1001B7B4 = 0xFFFFFFFF;
 dword dword_1001B7DC = 2;
-void * dword_1001F7A8 = 0;
+void *dword_1001F7A8 = 0;
 dword dword_1001F7AC = 0;
 dword dword_1001F7B4 = 0;
 dword dword_1001F7B8 = 0;
@@ -56,7 +56,7 @@ dword dword_1001F490 = 0;
 dword dword_1001F494 = 0;
 dword dword_1001F498 = 0;
 dword unk_1001F468[3];
-void * dword_1001F4A4 = 0;
+void *dword_1001F4A4 = 0;
 float flt_1001F2DC = 0.0f;
 float flt_1001F320 = 0.0f;
 
@@ -101,7 +101,7 @@ float flt_1001EE20 = 0.0f;
 char unk_1001F850[1024][128];
 dword dword_1003F850[1024];
 dword dword_10040850 = 0;
-API2D * dword_10041F5C = 0;
+API2D *dword_10041F5C = 0;
 word word_10041F60 = 0;
 word word_10041F64 = 0;
 word unk_10040A5C[0xA80];

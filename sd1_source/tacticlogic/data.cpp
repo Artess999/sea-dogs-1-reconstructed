@@ -68,8 +68,8 @@ extern char g_october[8];
 extern char g_november[9];
 extern char g_december[9];
 
-char * g_months[12] = { g_january, g_february, g_march,     g_april,   g_may,      g_june,
-                        g_july,    g_august,   g_september, g_october, g_november, g_december };
+char *g_months[12] = {g_january, g_february, g_march,     g_april,   g_may,      g_june,
+                      g_july,    g_august,   g_september, g_october, g_november, g_december};
 
 char g_january[8] = "January";
 char g_february[9] = "February";
@@ -93,7 +93,7 @@ extern char g_idfGoods[26];
 extern char g_idfItems[26];
 extern char g_idfNations[28];
 
-char * g_idfPaths[5] = { g_idfShips, g_idfShipNames, g_idfGoods, g_idfItems, g_idfNations };
+char *g_idfPaths[5] = {g_idfShips, g_idfShipNames, g_idfGoods, g_idfItems, g_idfNations};
 
 char g_idfShips[26] = "resource\\worlds\\ships.idf";
 char g_idfShipNames[31] = "resource\\worlds\\ship_names.idf";
@@ -175,15 +175,15 @@ char g_llf2[4] = "llf";
 char g_fmt_s4[2] = "s";
 
 // BSS globals, rounded out to the reference internal layout.
-VAPI * g_widgetApi;
-VAPI * g_api;
+VAPI *g_widgetApi;
+VAPI *g_api;
 byte g_padC23C[0x84];
 TACTIC_SHIP g_staticShip;
 char g_goods[128][32];
 char g_items[128][32];
-TACTIC_SHIP * g_allShips[16];
+TACTIC_SHIP *g_allShips[16];
 char g_buffer[0x100];
-VAPI * g_toolsApi;
+VAPI *g_toolsApi;
 byte g_padEE64[8];
 dword g_resultShown;
 dword g_battleStarted;

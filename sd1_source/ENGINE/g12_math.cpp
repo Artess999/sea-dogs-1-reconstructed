@@ -11,45 +11,45 @@
 // ---------------------------------------------------------------------------
 // Reference constants (.rdata).
 // ---------------------------------------------------------------------------
-extern const float g_f_zero = 0.0f;                // 0x4312A0
-extern const double g_d_zero = 0.0;                // 0x4312A8
-extern const double g_d_one = 1.0;                 // 0x4312D0
-extern const float g_f_one_1 = 1.0f;               // 0x4312DC
-extern const float g_f_half = 0.5f;                // 0x43130C
-extern const float g_f_depthMask = 0.99998999f;    // 0x431B50
-extern const double g_d_256 = 256.0;               // 0x431B78
-extern const float g_f_minTriangleArea = 48000.0f; // 0x431B80
-extern const float g_f_areaLimit = 960000.0f;      // 0x431B84
-extern const float g_f_neg255 = -255.0f;           // 0x431B88
+extern const float g_f_zero = 0.0f;                 // 0x4312A0
+extern const double g_d_zero = 0.0;                 // 0x4312A8
+extern const double g_d_one = 1.0;                  // 0x4312D0
+extern const float g_f_one_1 = 1.0f;                // 0x4312DC
+extern const float g_f_half = 0.5f;                 // 0x43130C
+extern const float g_f_depthMask = 0.99998999f;     // 0x431B50
+extern const double g_d_256 = 256.0;                // 0x431B78
+extern const float g_f_minTriangleArea = 48000.0f;  // 0x431B80
+extern const float g_f_areaLimit = 960000.0f;       // 0x431B84
+extern const float g_f_neg255 = -255.0f;            // 0x431B88
 
 // ---------------------------------------------------------------------------
 // Shared renderer globals.  0x4373F8 is owned here (g_invZScale); 0x437404 is
 // owned by G04 (flt_437404).
 // ---------------------------------------------------------------------------
-float g_invZScale = 1.0f;                               // 0x4373F8
-byte * g_alphaRamp = 0;                                 // 0x44D710
-float g_projScaleCached = 0.0f;                         // 0x44D714
-float g_planeScaleACached = 0.0f;                       // 0x44D718
-float g_planeScaleBCached = 0.0f;                       // 0x44D71C
-float g_activeDepthAlphaScale = 0.0f;                   // 0x44D724
-float g_clipTz = 0.0f;                                  // 0x44D728
-float g_clipTx = 0.0f;                                  // 0x44D72C
-float g_clipTy = 0.0f;                                  // 0x44D730
-float g_clipM01 = 0.0f;                                 // 0x44D734
-float g_clipM00 = 0.0f;                                 // 0x44D738
-float g_clipM02 = 0.0f;                                 // 0x44D73C
-float g_clipM11 = 0.0f;                                 // 0x44FF40
-float g_clipM10 = 0.0f;                                 // 0x44FF44
-float g_clipM12 = 0.0f;                                 // 0x44FF48
-float g_clipM21 = 0.0f;                                 // 0x44FF4C
-float g_clipM20 = 0.0f;                                 // 0x44FF50
-float g_clipM22 = 0.0f;                                 // 0x44FF54
-float g_screenCenterX = 0.0f;                           // 0x711F58
-float g_screenCenterY = 0.0f;                           // 0x711F5C
-ENGINE_CLIP_COUNTS g_clipCounts;                        // 0x711F6C
-float g_clipScaleB = 0.0f;                              // 0x711F70
-ENGINE_TRANSFORMED_VERTEX g_transformedVertices[32768]; // 0x591F58
-ENGINE_G12_VERTEX g_screenVertices[256];                // 0x44FF58
+float g_invZScale = 1.0f;                                // 0x4373F8
+byte *g_alphaRamp = 0;                                   // 0x44D710
+float g_projScaleCached = 0.0f;                          // 0x44D714
+float g_planeScaleACached = 0.0f;                        // 0x44D718
+float g_planeScaleBCached = 0.0f;                        // 0x44D71C
+float g_activeDepthAlphaScale = 0.0f;                    // 0x44D724
+float g_clipTz = 0.0f;                                   // 0x44D728
+float g_clipTx = 0.0f;                                   // 0x44D72C
+float g_clipTy = 0.0f;                                   // 0x44D730
+float g_clipM01 = 0.0f;                                  // 0x44D734
+float g_clipM00 = 0.0f;                                  // 0x44D738
+float g_clipM02 = 0.0f;                                  // 0x44D73C
+float g_clipM11 = 0.0f;                                  // 0x44FF40
+float g_clipM10 = 0.0f;                                  // 0x44FF44
+float g_clipM12 = 0.0f;                                  // 0x44FF48
+float g_clipM21 = 0.0f;                                  // 0x44FF4C
+float g_clipM20 = 0.0f;                                  // 0x44FF50
+float g_clipM22 = 0.0f;                                  // 0x44FF54
+float g_screenCenterX = 0.0f;                            // 0x711F58
+float g_screenCenterY = 0.0f;                            // 0x711F5C
+ENGINE_CLIP_COUNTS g_clipCounts;                         // 0x711F6C
+float g_clipScaleB = 0.0f;                               // 0x711F70
+ENGINE_TRANSFORMED_VERTEX g_transformedVertices[32768];  // 0x591F58
+ENGINE_G12_VERTEX g_screenVertices[256];                 // 0x44FF58
 
 // ---------------------------------------------------------------------------
 // 0x41B470: set camera position/angles, build the camera rotation matrix and
@@ -111,7 +111,7 @@ void ENGINE_G12_RENDERER::SetupCamera(float posX, float posY, float posZ, float 
     float v17 = v51 * v53 - v53 * v54;
     float norm = sqrt(v15 * v15 + v17 * v17 + v16 * v16);
     GeometryVec3 temp;
-    GeometryVec3 * pvec = temp.Set(v15 / norm, v16 / norm, v17 / norm);
+    GeometryVec3 *pvec = temp.Set(v15 / norm, v16 / norm, v17 / norm);
     m_frustum[0].x = pvec->m_x;
     m_frustum[0].y = pvec->m_y;
     m_frustum[0].z = pvec->m_z;
@@ -247,7 +247,7 @@ void ENGINE_G12_RENDERER::UpdateCamera(float posX, float posY, float posZ, float
 // consume the matrix as the new camera orientation/position.
 // ---------------------------------------------------------------------------
 void ENGINE_G12_RENDERER::ApplyCamera(float posX, float posY, float posZ, float angleX, float angleY, float angleZ,
-                                      ENGINE_G12_MATRIX4 * matrix, int useMatrix)
+                                      ENGINE_G12_MATRIX4 *matrix, int useMatrix)
 {
     float cY = cos(angleY);
     float sY = sin(angleY);
@@ -395,7 +395,7 @@ static dword LerpColor(dword prev, dword cur, double t)
     return ((dword)a << 24) | ((dword)r & 0xFF0000) | ((dword)g & 0xFF00) | ((dword)b & 0xFF);
 }
 
-int __stdcall ClipPolygonVertices(ENGINE_G12_VERTEX * verts, const float * plane, float distance, int count)
+int __stdcall ClipPolygonVertices(ENGINE_G12_VERTEX *verts, const float *plane, float distance, int count)
 {
     int negativeCount = 0;
     for (int i = 0; i < count; ++i)
@@ -419,8 +419,8 @@ int __stdcall ClipPolygonVertices(ENGINE_G12_VERTEX * verts, const float * plane
             prevIndex = current - 1;
             if (current < 1)
                 prevIndex = count - 1;
-            prevDist = verts[prevIndex].x * plane[0] + verts[prevIndex].z * plane[2] + plane[1] * verts[prevIndex].y -
-                       distance;
+            prevDist = verts[prevIndex].x * plane[0] + verts[prevIndex].z * plane[2] + plane[1] * verts[prevIndex].y
+                       - distance;
             if (prevDist <= g_d_zero)
                 break;
         }
@@ -430,8 +430,8 @@ int __stdcall ClipPolygonVertices(ENGINE_G12_VERTEX * verts, const float * plane
 
     int firstIndex = current;
     float t = curDist / (curDist - prevDist);
-    ENGINE_G12_VERTEX * prev = &verts[prevIndex];
-    ENGINE_G12_VERTEX * cur = &verts[current];
+    ENGINE_G12_VERTEX *prev = &verts[prevIndex];
+    ENGINE_G12_VERTEX *cur = &verts[current];
     ENGINE_G12_VERTEX outA;
     outA.x = (prev->x - cur->x) * t + cur->x;
     outA.y = (prev->y - cur->y) * t + cur->y;
@@ -500,8 +500,8 @@ int __stdcall ClipPolygonVertices(ENGINE_G12_VERTEX * verts, const float * plane
     int secondPrev = next - 1;
     if (secondPrev < 0)
         secondPrev = remaining - 1;
-    ENGINE_G12_VERTEX * va = &verts[next];
-    ENGINE_G12_VERTEX * vb = &verts[secondPrev];
+    ENGINE_G12_VERTEX *va = &verts[next];
+    ENGINE_G12_VERTEX *vb = &verts[secondPrev];
     float da = va->x * plane[0] + va->z * plane[2] + plane[1] * va->y - distance;
     float db = vb->x * plane[0] + vb->z * plane[2] + plane[1] * vb->y - distance;
     float t2 = da / (da - db);
@@ -526,7 +526,7 @@ int __stdcall ClipPolygonVertices(ENGINE_G12_VERTEX * verts, const float * plane
 // ---------------------------------------------------------------------------
 // 0x41C170: project and render a clipped screen polygon.
 // ---------------------------------------------------------------------------
-void ENGINE_G12_RENDERER::DrawClippedPolygon(int textureId, const ENGINE_G12_VERTEX * verts, int mode)
+void ENGINE_G12_RENDERER::DrawClippedPolygon(int textureId, const ENGINE_G12_VERTEX *verts, int mode)
 {
     m_device->SetRenderState(22, 1);
     g_clipCounts.plane0 = 0;
@@ -537,7 +537,7 @@ void ENGINE_G12_RENDERER::DrawClippedPolygon(int textureId, const ENGINE_G12_VER
 
     for (int i = 0; i < 3; ++i)
     {
-        const ENGINE_G12_VERTEX * p = &verts[i];
+        const ENGINE_G12_VERTEX *p = &verts[i];
         float dx = p->x - m_posX;
         float dy = p->y - m_posY;
         float dz = p->z - m_posZ;
@@ -582,11 +582,11 @@ void ENGINE_G12_RENDERER::DrawClippedPolygon(int textureId, const ENGINE_G12_VER
     }
 
     int result = m_polyCount;
-    if (g_clipCounts.plane0 != result && g_clipCounts.plane1 != result && g_clipCounts.plane2 != result &&
-        g_clipCounts.plane3 != result)
+    if (g_clipCounts.plane0 != result && g_clipCounts.plane1 != result && g_clipCounts.plane2 != result
+        && g_clipCounts.plane3 != result)
     {
-        int allZero = (g_clipCounts.plane0 == 0 && g_clipCounts.plane1 == 0 && g_clipCounts.plane2 == 0 &&
-                       g_clipCounts.plane3 == 0);
+        int allZero = (g_clipCounts.plane0 == 0 && g_clipCounts.plane1 == 0 && g_clipCounts.plane2 == 0
+                       && g_clipCounts.plane3 == 0);
         if (!allZero)
         {
             if (!ViewAs<ENGINE>(this)->ClipPolygon())
@@ -603,7 +603,7 @@ void ENGINE_G12_RENDERER::DrawClippedPolygon(int textureId, const ENGINE_G12_VER
                 if (result <= 3 || i < 3)
                 {
                     double invZ = g_d_one / m_clipZ[i];
-                    ENGINE_G12_VERTEX * out = &g_screenVertices[i];
+                    ENGINE_G12_VERTEX *out = &g_screenVertices[i];
                     out->x = (float)(m_projScale * m_clipX[i] * invZ + m_centerX);
                     out->y = (float)(m_centerY - m_projScale * invZ * m_clipY[i]);
                     out->z = (float)(flt_437404 / m_clipZ[i]);
@@ -623,7 +623,7 @@ void ENGINE_G12_RENDERER::DrawClippedPolygon(int textureId, const ENGINE_G12_VER
                     g_screenVertices[base] = g_screenVertices[0];
                     g_screenVertices[base + 1] = g_screenVertices[base - 1];
                     double invZ = g_d_one / m_clipZ[i];
-                    ENGINE_G12_VERTEX * out = &g_screenVertices[base + 2];
+                    ENGINE_G12_VERTEX *out = &g_screenVertices[base + 2];
                     out->x = (float)(m_projScale * m_clipX[i] * invZ + m_centerX);
                     out->y = (float)(m_centerY - m_projScale * invZ * m_clipY[i]);
                     out->z = (float)(flt_437404 / m_clipZ[i]);
@@ -694,8 +694,8 @@ void ENGINE_G12_RENDERER::DrawGridSprite(float x, float y, float z, float size, 
         g_screenVertices[2].u = u0 + invColumns;
 
         float width = (float)m_screenWidth;
-        if (width > g_screenVertices[0].x && g_screenVertices[2].x >= g_f_zero &&
-            g_screenVertices[0].y < m_clipBottom && g_screenVertices[2].y >= m_clipTop)
+        if (width > g_screenVertices[0].x && g_screenVertices[2].x >= g_f_zero && g_screenVertices[0].y < m_clipBottom
+            && g_screenVertices[2].y >= m_clipTop)
         {
             if (g_screenVertices[0].x < m_clipLeft)
             {
@@ -738,8 +738,8 @@ void ENGINE_G12_RENDERER::DrawGridSprite(float x, float y, float z, float size, 
             g_screenVertices[5].v = g_screenVertices[2].v;
 
             float area =
-                (g_screenVertices[2].y - g_screenVertices[0].y) * (g_screenVertices[2].x - g_screenVertices[0].x) -
-                (g_screenVertices[1].y - g_screenVertices[0].y) * (g_screenVertices[2].x - g_screenVertices[0].x);
+                (g_screenVertices[2].y - g_screenVertices[0].y) * (g_screenVertices[2].x - g_screenVertices[0].x)
+                - (g_screenVertices[1].y - g_screenVertices[0].y) * (g_screenVertices[2].x - g_screenVertices[0].x);
             if (dword_44D5CC < g_f_areaLimit || area < g_f_minTriangleArea)
             {
                 m_statVertices += 2;
@@ -755,7 +755,7 @@ void ENGINE_G12_RENDERER::DrawGridSprite(float x, float y, float z, float size, 
 // 0x41D160: draw a textured screen triangle (clipping it when any vertex
 // falls outside the screen).
 // ---------------------------------------------------------------------------
-void ENGINE_G12_RENDERER::DrawProjectedTriangles(const ENGINE_G12_VERTEX * verts, int textureId)
+void ENGINE_G12_RENDERER::DrawProjectedTriangles(const ENGINE_G12_VERTEX *verts, int textureId)
 {
     m_device->SetRenderState(22, 1);
     ENGINE_G12_VERTEX buf[8];
@@ -765,9 +765,9 @@ void ENGINE_G12_RENDERER::DrawProjectedTriangles(const ENGINE_G12_VERTEX * verts
 
     float width = (float)m_screenWidth;
     float height = (float)m_screenHeight;
-    if (buf[0].x < g_f_zero || buf[0].x > width || buf[1].x < g_f_zero || buf[1].x > width || buf[2].x < g_f_zero ||
-        buf[2].x > width || buf[0].y < g_f_zero || buf[0].y > height || buf[1].y < g_f_zero || buf[1].y > height ||
-        buf[2].y < g_f_zero || buf[2].y > height)
+    if (buf[0].x < g_f_zero || buf[0].x > width || buf[1].x < g_f_zero || buf[1].x > width || buf[2].x < g_f_zero
+        || buf[2].x > width || buf[0].y < g_f_zero || buf[0].y > height || buf[1].y < g_f_zero || buf[1].y > height
+        || buf[2].y < g_f_zero || buf[2].y > height)
     {
         ENGINE_G12_VERTEX clipped[3];
         float plane[3];
@@ -836,7 +836,7 @@ void ENGINE_G12_RENDERER::DrawProjectedTriangles(const ENGINE_G12_VERTEX * verts
 // ---------------------------------------------------------------------------
 // 0x41D5A0: project and clip a triangle mesh, batching triangles by group.
 // ---------------------------------------------------------------------------
-void ENGINE_G12_RENDERER::DrawMesh(ENGINE_G12_MESH * mesh)
+void ENGINE_G12_RENDERER::DrawMesh(ENGINE_G12_MESH *mesh)
 {
     if (mesh->triCount <= 0 || mesh->vertCount < 3)
         return;
@@ -844,8 +844,8 @@ void ENGINE_G12_RENDERER::DrawMesh(ENGINE_G12_MESH * mesh)
     g_activeDepthAlphaScale = g_clipScaleB;
     int backface = (int)(mesh->flags & 1);
     int vertCount = mesh->vertCount;
-    ENGINE_G12_MODEL_VERTEX * v = mesh->verts;
-    ENGINE_TRANSFORMED_VERTEX * pv = g_transformedVertices;
+    ENGINE_G12_MODEL_VERTEX *v = mesh->verts;
+    ENGINE_TRANSFORMED_VERTEX *pv = g_transformedVertices;
 
     int vi = 0;
     do
@@ -893,7 +893,7 @@ void ENGINE_G12_RENDERER::DrawMesh(ENGINE_G12_MESH * mesh)
         while (outCount < 200 && triangleIndex < triCount && mesh->tris[triangleIndex].group == group)
         {
             m_polyCount = 3;
-            ENGINE_G12_TRIANGLE * tri = &mesh->tris[triangleIndex];
+            ENGINE_G12_TRIANGLE *tri = &mesh->tris[triangleIndex];
             float area = 0.0f;
             bool visible = true;
             if (backface)
@@ -920,11 +920,11 @@ void ENGINE_G12_RENDERER::DrawMesh(ENGINE_G12_MESH * mesh)
                 for (int vi = 0; vi < 3; ++vi)
                 {
                     int idx = tri->index[vi];
-                    const ENGINE_TRANSFORMED_VERTEX * p = &g_transformedVertices[idx];
+                    const ENGINE_TRANSFORMED_VERTEX *p = &g_transformedVertices[idx];
                     dword clipFlags;
                     memcpy(&clipFlags, &p->clipFlags[0], sizeof(clipFlags));
                     clipSum += clipFlags;
-                    ENGINE_G12_VERTEX * out = &g_screenVertices[outCount + vi];
+                    ENGINE_G12_VERTEX *out = &g_screenVertices[outCount + vi];
                     out->x = p->screenX;
                     out->y = p->screenY;
                     out->z = p->fog;
@@ -942,7 +942,7 @@ void ENGINE_G12_RENDERER::DrawMesh(ENGINE_G12_MESH * mesh)
                         for (int j = 0; j < 3; ++j)
                         {
                             int idx = tri->index[j];
-                            ENGINE_G12_MODEL_VERTEX * mv = &mesh->verts[idx];
+                            ENGINE_G12_MODEL_VERTEX *mv = &mesh->verts[idx];
                             m_clipX[j] = g_transformedVertices[idx].clipX;
                             m_clipY[j] = g_transformedVertices[idx].clipY;
                             m_clipZ[j] = g_transformedVertices[idx].clipZ;
@@ -963,7 +963,7 @@ void ENGINE_G12_RENDERER::DrawMesh(ENGINE_G12_MESH * mesh)
                                     g_screenVertices[baseIndex] = g_screenVertices[outCount];
                                     g_screenVertices[baseIndex + 1] = g_screenVertices[baseIndex - 1];
                                     double invZ = g_d_one / m_clipZ[k];
-                                    ENGINE_G12_VERTEX * out = &g_screenVertices[baseIndex + 2];
+                                    ENGINE_G12_VERTEX *out = &g_screenVertices[baseIndex + 2];
                                     out->x = (float)(m_projScale * m_clipX[k] * invZ + m_centerX);
                                     out->y = (float)(m_centerY - m_projScale * m_clipY[k] * invZ);
                                     out->z = (float)(flt_437404 / m_clipZ[k]);
@@ -972,8 +972,8 @@ void ENGINE_G12_RENDERER::DrawMesh(ENGINE_G12_MESH * mesh)
                                     out->v = m_polyV[k];
                                     out->color0 = m_polyColor0[k];
                                     out->color1 = m_polyColor1[k];
-                                    if (out->x >= m_clipRight || out->x < m_clipLeft || out->y >= m_clipBottom ||
-                                        out->y < m_clipTop)
+                                    if (out->x >= m_clipRight || out->x < m_clipLeft || out->y >= m_clipBottom
+                                        || out->y < m_clipTop)
                                     {
                                         ++rejectCount;
                                     }
@@ -982,7 +982,7 @@ void ENGINE_G12_RENDERER::DrawMesh(ENGINE_G12_MESH * mesh)
                                 else
                                 {
                                     double invZ = g_d_one / m_clipZ[k];
-                                    ENGINE_G12_VERTEX * out = &g_screenVertices[outCount + k];
+                                    ENGINE_G12_VERTEX *out = &g_screenVertices[outCount + k];
                                     out->x = (float)(m_projScale * m_clipX[k] * invZ + m_centerX);
                                     out->y = (float)(m_centerY - m_projScale * m_clipY[k] * invZ);
                                     out->z = (float)(flt_437404 / m_clipZ[k]);
@@ -991,8 +991,8 @@ void ENGINE_G12_RENDERER::DrawMesh(ENGINE_G12_MESH * mesh)
                                     out->v = m_polyV[k];
                                     out->color0 = m_polyColor0[k];
                                     out->color1 = m_polyColor1[k];
-                                    if (out->x >= m_clipRight || out->x < m_clipLeft || out->y >= m_clipBottom ||
-                                        out->y < m_clipTop)
+                                    if (out->x >= m_clipRight || out->x < m_clipLeft || out->y >= m_clipBottom
+                                        || out->y < m_clipTop)
                                     {
                                         ++rejectCount;
                                     }
@@ -1021,7 +1021,7 @@ void ENGINE_G12_RENDERER::DrawMesh(ENGINE_G12_MESH * mesh)
 // ---------------------------------------------------------------------------
 // 0x41DF50: compose the stored view matrix with an external transform.
 // ---------------------------------------------------------------------------
-void ENGINE_G12_RENDERER::ApplyTransform(const ENGINE_G12_MATRIX4 * matrix)
+void ENGINE_G12_RENDERER::ApplyTransform(const ENGINE_G12_MATRIX4 *matrix)
 {
     float v32 = matrix->m[3][0] - m_posX;
     float v21 = matrix->m[3][1] - m_posY;

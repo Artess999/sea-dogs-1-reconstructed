@@ -16,7 +16,7 @@ void ENGINE_ERROR_STRING::Clear()
     capacity = 0;
 }
 
-void ENGINE_ERROR_STRING::Append(const char * text)
+void ENGINE_ERROR_STRING::Append(const char *text)
 {
     if (!text)
         return;

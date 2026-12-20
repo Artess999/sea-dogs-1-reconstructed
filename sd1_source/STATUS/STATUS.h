@@ -42,34 +42,34 @@ class STATUS;
 // ---------------------------------------------------------------------------
 class STATUS_IDF
 {
-  public:
+public:
     STATUS_IDF();
     virtual ~STATUS_IDF();
-    virtual BOOL Open(const char * filename);
+    virtual BOOL Open(const char *filename);
 
     void Close();
     BOOL LoadIndex();
     BOOL LoadRecord(int index);
-    const char * FindField(int record, const char * fieldName);
+    const char *FindField(int record, const char *fieldName);
 
-    dword m_header0;             // +0x0004
-    int m_recordCount;           // +0x0008
-    dword m_header2;             // +0x000C
-    dword m_fieldCount;          // +0x0010
-    IDF_FIELD m_fields[32];      // +0x0014 .. +0x1093
-    dword m_cacheEnabled;        // +0x1094
-    int m_cacheCount;            // +0x1098
-    int m_cacheNext;             // +0x109C
-    dword m_cacheIds[32];        // +0x10A0 .. +0x111F
-    IDF_CACHE_ENTRY m_cache[32]; // +0x1120 .. +0x2219F
-    HANDLE m_hFile;              // +0x221A0
-    dword m_currentRecord;       // +0x221A4
-    dword unk_221A8;             // +0x221A8
-    char m_filename[MAX_PATH];   // +0x221AC .. +0x222AF
-    dword * m_offsets;           // +0x222B0
-    dword * m_keys;              // +0x222B4
-    dword unk_222B8;             // +0x222B8
-    int m_lastFieldIndex;        // +0x222BC
+    dword m_header0;              // +0x0004
+    int m_recordCount;            // +0x0008
+    dword m_header2;              // +0x000C
+    dword m_fieldCount;           // +0x0010
+    IDF_FIELD m_fields[32];       // +0x0014 .. +0x1093
+    dword m_cacheEnabled;         // +0x1094
+    int m_cacheCount;             // +0x1098
+    int m_cacheNext;              // +0x109C
+    dword m_cacheIds[32];         // +0x10A0 .. +0x111F
+    IDF_CACHE_ENTRY m_cache[32];  // +0x1120 .. +0x2219F
+    HANDLE m_hFile;               // +0x221A0
+    dword m_currentRecord;        // +0x221A4
+    dword unk_221A8;              // +0x221A8
+    char m_filename[MAX_PATH];    // +0x221AC .. +0x222AF
+    dword *m_offsets;             // +0x222B0
+    dword *m_keys;                // +0x222B4
+    dword unk_222B8;              // +0x222B8
+    int m_lastFieldIndex;         // +0x222BC
 };
 
 // ---------------------------------------------------------------------------
@@ -78,7 +78,7 @@ class STATUS_IDF
 
 class STATUS_DATA
 {
-  public:
+public:
     STATUS_DATA();
     ~STATUS_DATA();
 
@@ -90,31 +90,31 @@ class STATUS_DATA
     int LoadSkills();
     int LoadIslands();
     void CheckAll();
-    const char * GetField(int index, const char * name);
-    int FindSkill(const char * name);
-    int FindIsland(const char * name);
+    const char *GetField(int index, const char *name);
+    int FindSkill(const char *name);
+    int FindIsland(const char *name);
 
-    STATUS_IDF m_idf;               // +0x0000 .. +0x222BF
-    GAME_SHIP m_ships[64];          // +0x222C0 .. +0x25ABF
-    int m_shipCount;                // +0x25AC0
-    int m_maxShipClass;             // +0x25AC4
-    byte unk_25AC8[0x5C];           // +0x25AC8 .. +0x25B23
-    dword m_25B24;                  // +0x25B24
-    GAME_CANNON m_cannons[32];      // +0x25B28 .. +0x270A7
-    int m_cannonCount;              // +0x270A8
-    GAME_NATION m_nations[5];       // +0x270AC .. +0x275E7
-    int m_nationCount;              // +0x275E8
-    GAME_ISLAND_DATA m_islands[48]; // +0x275EC .. +0x2AB2B
-    int m_islandCount;              // +0x2AB2C
-    dword unk_2AB30;                // +0x2AB30
-    dword unk_2AB34;                // +0x2AB34
-    GAME_OFFICER m_officers[16];    // +0x2AB38 .. +0x2BCB7
-    int m_officerCount;             // +0x2BCB8
-    GAME_ITEM m_items[128];         // +0x2BCBC .. +0x31EBB
-    int m_itemCount;                // +0x31EBC
-    GAME_SKILL m_skills[32];        // +0x31EC0 .. +0x3383F
-    int m_skillCount;               // +0x33840
-    char m_scratch[0x40];           // +0x33844 .. +0x33883
+    STATUS_IDF m_idf;                // +0x0000 .. +0x222BF
+    GAME_SHIP m_ships[64];           // +0x222C0 .. +0x25ABF
+    int m_shipCount;                 // +0x25AC0
+    int m_maxShipClass;              // +0x25AC4
+    byte unk_25AC8[0x5C];            // +0x25AC8 .. +0x25B23
+    dword m_25B24;                   // +0x25B24
+    GAME_CANNON m_cannons[32];       // +0x25B28 .. +0x270A7
+    int m_cannonCount;               // +0x270A8
+    GAME_NATION m_nations[5];        // +0x270AC .. +0x275E7
+    int m_nationCount;               // +0x275E8
+    GAME_ISLAND_DATA m_islands[48];  // +0x275EC .. +0x2AB2B
+    int m_islandCount;               // +0x2AB2C
+    dword unk_2AB30;                 // +0x2AB30
+    dword unk_2AB34;                 // +0x2AB34
+    GAME_OFFICER m_officers[16];     // +0x2AB38 .. +0x2BCB7
+    int m_officerCount;              // +0x2BCB8
+    GAME_ITEM m_items[128];          // +0x2BCBC .. +0x31EBB
+    int m_itemCount;                 // +0x31EBC
+    GAME_SKILL m_skills[32];         // +0x31EC0 .. +0x3383F
+    int m_skillCount;                // +0x33840
+    char m_scratch[0x40];            // +0x33844 .. +0x33883
 };
 
 // ---------------------------------------------------------------------------
@@ -122,82 +122,82 @@ class STATUS_DATA
 // ---------------------------------------------------------------------------
 class STATUS_PATH
 {
-  public:
-    STATUS_PATH(const char * file, const char * dir, const char * lang);
+public:
+    STATUS_PATH(const char *file, const char *dir, const char *lang);
     ~STATUS_PATH();
 
-    const char * ResolveIni(char * source);
-    const char * ResolveAt(const char * app, char * source);
-    const char * ResolveHashString(char * buffer, const char * text);
-    char * GetString(const char * app, const char * key);
-    const char * GetValue(const char * app, const char * key, char * out);
-    const char * GetText(const char * app, const char * key, char * out);
-    void ExpandText(char * text);
-    void GetRectScaled(const char * app, const char * key, int * out, float sx, float sy);
-    void GetRect(const char * app, const char * key, int * out);
-    void GetRectEx(const char * app, const char * key, int * out, float sx, float sy);
-    void GetRectWithText(const char * app, const char * key, int * out, char * extra);
-    int GetPair(const char * app, const char * key, int * out);
-    void GetPairScaled(const char * app, const char * key, int * out, float scale);
+    const char *ResolveIni(char *source);
+    const char *ResolveAt(const char *app, char *source);
+    const char *ResolveHashString(char *buffer, const char *text);
+    char *GetString(const char *app, const char *key);
+    const char *GetValue(const char *app, const char *key, char *out);
+    const char *GetText(const char *app, const char *key, char *out);
+    void ExpandText(char *text);
+    void GetRectScaled(const char *app, const char *key, int *out, float sx, float sy);
+    void GetRect(const char *app, const char *key, int *out);
+    void GetRectEx(const char *app, const char *key, int *out, float sx, float sy);
+    void GetRectWithText(const char *app, const char *key, int *out, char *extra);
+    int GetPair(const char *app, const char *key, int *out);
+    void GetPairScaled(const char *app, const char *key, int *out, float scale);
 
-    char m_dir[0x100];      // +0x000
-    char m_key[0x400];      // +0x100
-    char m_ini[0x100];      // +0x500
-    char m_language[0x100]; // +0x600
+    char m_dir[0x100];       // +0x000
+    char m_key[0x400];       // +0x100
+    char m_ini[0x100];       // +0x500
+    char m_language[0x100];  // +0x600
 };
 
 struct STATUS_GLYPH
 {
-    int unk_00; // +0x000
-    int cx;     // +0x004
-    int unk_08; // +0x008
+    int unk_00;  // +0x000
+    int cx;      // +0x004
+    int unk_08;  // +0x008
 };
 
 struct STATUS_FONT_ENTRY
 {
-    int height;               // +0x000
-    char faceName[0x100];     // +0x004
-    int bold;                 // +0x104
-    HFONT font;               // +0x108
-    STATUS_GLYPH glyphs[256]; // +0x10C .. +0xD0B
+    int height;                // +0x000
+    char faceName[0x100];      // +0x004
+    int bold;                  // +0x104
+    HFONT font;                // +0x108
+    STATUS_GLYPH glyphs[256];  // +0x10C .. +0xD0B
 };
 
 struct STATUS_SIZE
 {
-    int width;  // +0x00
-    int height; // +0x04
+    int width;   // +0x00
+    int height;  // +0x04
 };
 
 class STATUS_FONT
 {
-  public:
-    STATUS_FONT(VAPI * api, API2D * api2d);
+public:
+    STATUS_FONT(VAPI *api, API2D *api2d);
     ~STATUS_FONT();
 
-    int FitFont(char * faceName, int size);
-    int GetFont(char * faceName, int size);
-    void Measure(const char * str, int size, int a4, const char * sample, int * outHalf, int * outHeight);
-    int GetFontId(const char * faceName, int size);
-    void MeasureFont(int fontId, const char * str, int * outWidth, int * outHeight);
+    int FitFont(char *faceName, int size);
+    int GetFont(char *faceName, int size);
+    void Measure(const char *str, int size, int a4, const char *sample, int *outHalf, int *outHeight);
+    int GetFontId(const char *faceName, int size);
+    void MeasureFont(int fontId, const char *str, int *outWidth, int *outHeight);
     void BlendSurfaces(int a2, int a3);
-    void ClipBlit(dword surface, RECT * a3, RECT * a4);
+    void ClipBlit(dword surface, RECT *a3, RECT *a4);
 
-    VAPI * m_api;                   // +0x000
-    API2D * m_api2d;                // +0x004
-    dword m_surface;                // +0x008
-    HDC m_hdc;                      // +0x00C
-    dword unk_10;                   // +0x010
-    float m_scale;                  // +0x014
-    int m_18;                       // +0x018
-    int m_1C;                       // +0x01C
-    int m_20;                       // +0x020
-    int m_avgR;                     // +0x024
-    int m_avgG;                     // +0x028
-    int m_avgB;                     // +0x02C
-    int m_hasAvg;                   // +0x030
-    STATUS_PATH * m_path;           // +0x034
-    STATUS_FONT_ENTRY m_fonts[196]; // +0x038 .. +0x9FD67
-    int m_fontCount;                // +0x9FD68
+    VAPI *m_api;                     // +0x000
+    API2D *m_api2d;                  // +0x004
+    dword m_surface;                 // +0x008
+    HDC m_hdc;                       // +0x00C
+    dword unk_10;                    // +0x010
+    float m_scale;                   // +0x014
+    int m_18;                        // +0x018
+    int m_1C;                        // +0x01C
+    int m_20;                        // +0x020
+    int m_avgR;                      // +0x024
+    int m_avgG;                      // +0x028
+    int m_avgB;                      // +0x02C
+    int m_hasAvg;                    // +0x030
+    STATUS_PATH *m_path;             // +0x034
+    STATUS_FONT_ENTRY m_fonts[196];  // +0x038 .. +0x9FD67
+    int m_fontCount;                 // +0x9FD68
 };
 
 // ---------------------------------------------------------------------------
@@ -210,33 +210,33 @@ class STATUS_FONT
 
 class CCustomControl : public CControl
 {
-  public:
+public:
     CCustomControl();
     ~CCustomControl();
-    int Setup(dword a2, RECT * rect, dword a4, dword a5, dword a6);
+    int Setup(dword a2, RECT *rect, dword a4, dword a5, dword a6);
     void UpdateThumb();
     void SetPageSize(int pageSize);
     void SetPos(int pos);
     void SetRange(int pos, int minPos, int maxPos);
     virtual void Update();
-    virtual dword ProcessMessage(int * point, dword event, dword x, dword y);
+    virtual dword ProcessMessage(int *point, dword event, dword x, dword y);
     virtual void SetEnabled(dword enabled);
 
-    byte pad_17C[8];   // +0x17C .. +0x183
-    int m_pos;         // +0x184
-    int m_min;         // +0x188
-    int m_max;         // +0x18C
-    int m_thumbSize;   // +0x190
-    int m_thumbPos;    // +0x194
-    int m_pageSize;    // +0x198
-    int unk_19C;       // +0x19C
-    int unk_1A0;       // +0x1A0
-    int unk_1A4;       // +0x1A4
-    int m_flag1A8;     // +0x1A8
-    int unk_1AC;       // +0x1AC
-    int unk_1B0;       // +0x1B0
-    int m_orientation; // +0x1B4
-    int m_dirty;       // +0x1B8
+    byte pad_17C[8];    // +0x17C .. +0x183
+    int m_pos;          // +0x184
+    int m_min;          // +0x188
+    int m_max;          // +0x18C
+    int m_thumbSize;    // +0x190
+    int m_thumbPos;     // +0x194
+    int m_pageSize;     // +0x198
+    int unk_19C;        // +0x19C
+    int unk_1A0;        // +0x1A0
+    int unk_1A4;        // +0x1A4
+    int m_flag1A8;      // +0x1A8
+    int unk_1AC;        // +0x1AC
+    int unk_1B0;        // +0x1B0
+    int m_orientation;  // +0x1B4
+    int m_dirty;        // +0x1B8
 };
 
 // ---------------------------------------------------------------------------
@@ -244,26 +244,26 @@ class CCustomControl : public CControl
 // ---------------------------------------------------------------------------
 class STATUS_UI_WRAPPER
 {
-  public:
-    STATUS_UI_WRAPPER(VAPI * api, dword cookie);
+public:
+    STATUS_UI_WRAPPER(VAPI *api, dword cookie);
     ~STATUS_UI_WRAPPER();
 
     void SetCallback(dword a, dword b);
     void ReleaseWidgets();
-    CButton * CreateButton(dword id, RECT * rect, int a4, int a5, dword callback, dword user);
-    CEdit * CreateEdit(dword a2, RECT * rect, STATUS_FONT * font, const char * fontName, int fontSize, dword surface,
-                       int callback, int user);
-    CCustomControl * CreateCustomControl(dword a2, RECT * rect, int a4, int a5, int a6);
-    int RemoveWidget(CControl * widget);
+    CButton *CreateButton(dword id, RECT *rect, int a4, int a5, dword callback, dword user);
+    CEdit *CreateEdit(dword a2, RECT *rect, STATUS_FONT *font, const char *fontName, int fontSize, dword surface,
+                      int callback, int user);
+    CCustomControl *CreateCustomControl(dword a2, RECT *rect, int a4, int a5, int a6);
+    int RemoveWidget(CControl *widget);
     dword UpdateAll();
     dword SetModal(dword modal);
-    dword ProcessMessage(POINT * pt, dword msg, dword wParam, dword lParam);
+    dword ProcessMessage(POINT *pt, dword msg, dword wParam, dword lParam);
 
-    VAPI * m_api;              // +0x000
+    VAPI *m_api;               // +0x000
     dword unk_004;             // +0x004
     dword m_paused;            // +0x008
     byte pad_00C[0x10];        // +0x00C .. +0x01B
-    CControl * m_widgets[512]; // +0x01C .. +0x81B
+    CControl *m_widgets[512];  // +0x01C .. +0x81B
     int m_widgetCount;         // +0x81C
     int m_hover;               // +0x820
     int m_mouseX;              // +0x824
@@ -279,33 +279,33 @@ class STATUS_UI_WRAPPER
 // ---------------------------------------------------------------------------
 struct STATUS_DATE
 {
-    byte unk_00[0x38]; // +0x00 .. +0x37
-    dword m_minute;    // +0x38
-    dword m_hour;      // +0x3C
-    dword m_day;       // +0x40
-    dword m_month;     // +0x44
-    dword m_year;      // +0x48
-    dword unk_4C;      // +0x4C
-    dword unk_50;      // +0x50
-    dword unk_54;      // +0x54
-    dword unk_58;      // +0x58
+    byte unk_00[0x38];  // +0x00 .. +0x37
+    dword m_minute;     // +0x38
+    dword m_hour;       // +0x3C
+    dword m_day;        // +0x40
+    dword m_month;      // +0x44
+    dword m_year;       // +0x48
+    dword unk_4C;       // +0x4C
+    dword unk_50;       // +0x50
+    dword unk_54;       // +0x54
+    dword unk_58;       // +0x58
 };
 
 struct STATUS_TAVERN_INFO
 {
-    char m_name[0x44];   // +0x000 .. +0x043
-    int m_crewAvailable; // +0x044
-    byte unk_048[0x200]; // +0x048 .. +0x247
-    int m_year;          // +0x248
-    int m_month;         // +0x24C
-    int m_day;           // +0x250
-    byte unk_254[0xC0];  // +0x254 .. +0x313
+    char m_name[0x44];    // +0x000 .. +0x043
+    int m_crewAvailable;  // +0x044
+    byte unk_048[0x200];  // +0x048 .. +0x247
+    int m_year;           // +0x248
+    int m_month;          // +0x24C
+    int m_day;            // +0x250
+    byte unk_254[0xC0];   // +0x254 .. +0x313
 };
 
 struct STATUS_TAVERN_LIST
 {
-    int m_count;                     // +0x000
-    STATUS_TAVERN_INFO m_entries[1]; // +0x004
+    int m_count;                      // +0x000
+    STATUS_TAVERN_INFO m_entries[1];  // +0x004
 };
 
 struct STATUS_PLAYER
@@ -314,16 +314,16 @@ struct STATUS_PLAYER
     int m_time;                        // +0x084
     int m_flag;                        // +0x088
     dword unk_08C;                     // +0x08C
-    dword * m_pFlags;                  // +0x090
+    dword *m_pFlags;                   // +0x090
     int m_stateFlags;                  // +0x094
     dword unk_098;                     // +0x098
-    STATUS_TAVERN_LIST * m_tavernList; // +0x09C
+    STATUS_TAVERN_LIST *m_tavernList;  // +0x09C
     dword unk_0A0[3];                  // +0x0A0 .. +0x0AB
     dword m_state;                     // +0x0AC
     STATUS_DATE m_date;                // +0x0B0 .. +0x10B
     byte unk_10C[0x1C];                // +0x10C .. +0x127
-    STATUS_PLAYER * m_parent;          // +0x128
-    STATUS_PLAYER * m_children[8];     // +0x12C .. +0x14B
+    STATUS_PLAYER *m_parent;           // +0x128
+    STATUS_PLAYER *m_children[8];      // +0x12C .. +0x14B
     int unk_14C[0x0B];                 // +0x14C .. +0x177
     char m_title[0x20];                // +0x178 .. +0x197
     char m_name[0x20];                 // +0x198 .. +0x1B7
@@ -369,63 +369,63 @@ struct STATUS_PLAYER
     int m_blockFlags;                  // +0x864
     int unk_868[117];                  // +0x868 .. +0xA3B
     int m_slot;                        // +0xA3C
-    STATUS_PLAYER * m_slots[6];        // +0xA40 .. +0xA57
-    char * m_goodsNames;               // +0xA58
-    char * m_itemNames;                // +0xA5C
+    STATUS_PLAYER *m_slots[6];         // +0xA40 .. +0xA57
+    char *m_goodsNames;                // +0xA58
+    char *m_itemNames;                 // +0xA5C
 
     int AdvanceTime(int delta);
-    int FireSlot(STATUS_PLAYER * officer);
+    int FireSlot(STATUS_PLAYER *officer);
     int GetStat(int index);
 };
 
 // UI item descriptor (0x1D0 bytes), shared by buttons/text/create helpers.
 struct STATUS_ITEM_DESC
 {
-    char m_text[0x80];     // +0x000
-    char m_altText[0x80];  // +0x080
-    char m_fontName[0x80]; // +0x100
-    int m_dx;              // +0x180
-    int m_dy;              // +0x184
-    int unk_188;           // +0x188
-    int unk_18C;           // +0x18C
-    int m_type;            // +0x190
-    int m_surfaces[4];     // +0x194 .. +0x1A3
-    int unk_1A4[10];       // +0x1A4 .. +0x1CB
-    CControl * m_control;  // +0x1CC
+    char m_text[0x80];      // +0x000
+    char m_altText[0x80];   // +0x080
+    char m_fontName[0x80];  // +0x100
+    int m_dx;               // +0x180
+    int m_dy;               // +0x184
+    int unk_188;            // +0x188
+    int unk_18C;            // +0x18C
+    int m_type;             // +0x190
+    int m_surfaces[4];      // +0x194 .. +0x1A3
+    int unk_1A4[10];        // +0x1A4 .. +0x1CB
+    CControl *m_control;    // +0x1CC
 };
 
 // Label descriptor (0x174 bytes).
 struct STATUS_LABEL_DESC
 {
-    char m_text[0x100];    // +0x000
-    RECT m_rect;           // +0x100
-    int m_x;               // +0x110
-    int m_y;               // +0x114
-    char m_fontName[0x40]; // +0x118
-    int m_fontSize;        // +0x158
-    int m_flags;           // +0x15C
-    int unk_160;           // +0x160
-    int unk_164;           // +0x164
-    int unk_168;           // +0x168
-    int unk_16C;           // +0x16C
-    dword m_color;         // +0x170
+    char m_text[0x100];     // +0x000
+    RECT m_rect;            // +0x100
+    int m_x;                // +0x110
+    int m_y;                // +0x114
+    char m_fontName[0x40];  // +0x118
+    int m_fontSize;         // +0x158
+    int m_flags;            // +0x15C
+    int unk_160;            // +0x160
+    int unk_164;            // +0x164
+    int unk_168;            // +0x168
+    int unk_16C;            // +0x16C
+    dword m_color;          // +0x170
 };
 
 // UI manager object at 0x100242C8.
 class STATUS_UI_MANAGER
 {
-  public:
+public:
     STATUS_UI_MANAGER();
     ~STATUS_UI_MANAGER();
-    void Add(UI_PANEL * panel);
-    void Remove(UI_PANEL * panel);
+    void Add(UI_PANEL *panel);
+    void Remove(UI_PANEL *panel);
     dword Realize();
     dword Execute(dword delta);
     dword Broadcast(dword msg);
     void BringToFront(int index);
     dword Dispatch(dword iMsg, dword wParam, dword lParam);
 
-    UI_PANEL * m_widgets[16]; // +0x00 .. +0x3F
+    UI_PANEL *m_widgets[16];  // +0x00 .. +0x3F
     int m_modal;              // +0x40
     int m_count;              // +0x44
     int m_hover;              // +0x48
@@ -437,43 +437,45 @@ class STATUS_UI_MANAGER
 // ---------------------------------------------------------------------------
 class UI_PANEL
 {
-  public:
-    virtual dword Init() = 0;                    // slot 0
-    virtual dword Start() = 0;                   // slot 1
-    virtual dword Stop();                        // slot 2
-    virtual dword Ready();                       // slot 3
-    virtual dword Realize() = 0;                 // slot 4
-    virtual dword Execute(dword delta) = 0;      // slot 5
-    virtual dword ProcessMessage(LPBYTE pMData); // slot 7
+public:
+    virtual dword Init() = 0;                     // slot 0
+    virtual dword Start() = 0;                    // slot 1
+    virtual dword Stop();                         // slot 2
+    virtual dword Ready();                        // slot 3
+    virtual dword Realize() = 0;                  // slot 4
+    virtual dword Execute(dword delta) = 0;       // slot 5
+    virtual dword ProcessMessage(LPBYTE pMData);  // slot 7
     virtual dword ProcessMessage(dword iMsg, dword wParam,
-                                 dword lParam) = 0; // slot 6
+                                 dword lParam) = 0;  // slot 6
+
     virtual void v8(dword)
     {
-    } // slot 8
+    }  // slot 8
+
     virtual void v9()
     {
-    } // slot 9
+    }  // slot 9
 
-    int m_surface4;    // +0x04
-    int m_surface8;    // +0x08
-    int unk_0C;        // +0x0C
-    int m_initialized; // +0x10
-    int m_flag14;      // +0x14
-    int unk_18;        // +0x18
-    int unk_1C;        // +0x1C
-    int unk_20;        // +0x20
-    int unk_24;        // +0x24
-    int unk_28;        // +0x28
-    int unk_2C;        // +0x2C
-    int unk_30;        // +0x30
-    int unk_34;        // +0x34
-    int unk_38;        // +0x38
-    int unk_3C;        // +0x3C
-    int unk_40;        // +0x40
-    RECT m_screenRect; // +0x44 .. +0x53
-    int unk_54;        // +0x54
-    int unk_58;        // +0x58
-    int unk_5C;        // +0x5C
+    int m_surface4;     // +0x04
+    int m_surface8;     // +0x08
+    int unk_0C;         // +0x0C
+    int m_initialized;  // +0x10
+    int m_flag14;       // +0x14
+    int unk_18;         // +0x18
+    int unk_1C;         // +0x1C
+    int unk_20;         // +0x20
+    int unk_24;         // +0x24
+    int unk_28;         // +0x28
+    int unk_2C;         // +0x2C
+    int unk_30;         // +0x30
+    int unk_34;         // +0x34
+    int unk_38;         // +0x38
+    int unk_3C;         // +0x3C
+    int unk_40;         // +0x40
+    RECT m_screenRect;  // +0x44 .. +0x53
+    int unk_54;         // +0x54
+    int unk_58;         // +0x58
+    int unk_5C;         // +0x5C
 };
 
 // ---------------------------------------------------------------------------
@@ -481,7 +483,7 @@ class UI_PANEL
 // ---------------------------------------------------------------------------
 class CLogBook : public UI_PANEL
 {
-  public:
+public:
     CLogBook();
     ~CLogBook();
 
@@ -492,31 +494,31 @@ class CLogBook : public UI_PANEL
     virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam);
 
     dword SetCurrentQuest(long q);
-    char * LoadQuestText(const char * name);
-    void ListPages(char * text);
+    char *LoadQuestText(const char *name);
+    void ListPages(char *text);
     dword NewPage(long delta);
-    static dword __fastcall ButtonCallback(CButton * b, CLogBook * self);
-    static dword __fastcall EditHelpCallback(CEdit * e, CLogBook * self);
+    static dword __fastcall ButtonCallback(CButton *b, CLogBook *self);
+    static dword __fastcall EditHelpCallback(CEdit *e, CLogBook *self);
 
-    char m_textNeutral[0x100];      // +0x060 .. +0x15F
-    char m_textKeyName[0x100];      // +0x160 .. +0x25F
-    char m_textHostile[0x100];      // +0x260 .. +0x35F
-    char m_textAccepted[0x100];     // +0x360 .. +0x45F
-    char m_textNotAccepted[0x100];  // +0x460 .. +0x55F
-    STATUS_LABEL_DESC m_labels[4];  // +0x560 .. +0x0B2F
-    STATUS_ITEM_DESC m_buttons[16]; // +0x0B30 .. +0x282F
-    STATUS_ITEM_DESC m_titles[64];  // +0x2830 .. +0x9C2F
-    byte pad_9C30[0x1D0];           // +0x9C30 .. +0x9DFF
-    char * m_questText;             // +0x9E00
-    RECT m_nationRects[5];          // +0x9E04 .. +0x9E53
-    byte pad_9E54[0x40];            // +0x9E54 .. +0x9E93
-    CEdit * m_editPage1;            // +0x9E94
-    CEdit * m_editPage2;            // +0x9E98
-    char * m_lines[16384];          // +0x9E9C .. +0x19E9B
-    int m_lineCount;                // +0x19EA0
-    int m_firstLine;                // +0x19EA4
-    int m_currentQuest;             // +0x19EA8
-    STATUS_UI_WRAPPER * m_wrapper;  // +0x19EAC
+    char m_textNeutral[0x100];       // +0x060 .. +0x15F
+    char m_textKeyName[0x100];       // +0x160 .. +0x25F
+    char m_textHostile[0x100];       // +0x260 .. +0x35F
+    char m_textAccepted[0x100];      // +0x360 .. +0x45F
+    char m_textNotAccepted[0x100];   // +0x460 .. +0x55F
+    STATUS_LABEL_DESC m_labels[4];   // +0x560 .. +0x0B2F
+    STATUS_ITEM_DESC m_buttons[16];  // +0x0B30 .. +0x282F
+    STATUS_ITEM_DESC m_titles[64];   // +0x2830 .. +0x9C2F
+    byte pad_9C30[0x1D0];            // +0x9C30 .. +0x9DFF
+    char *m_questText;               // +0x9E00
+    RECT m_nationRects[5];           // +0x9E04 .. +0x9E53
+    byte pad_9E54[0x40];             // +0x9E54 .. +0x9E93
+    CEdit *m_editPage1;              // +0x9E94
+    CEdit *m_editPage2;              // +0x9E98
+    char *m_lines[16384];            // +0x9E9C .. +0x19E9B
+    int m_lineCount;                 // +0x19EA0
+    int m_firstLine;                 // +0x19EA4
+    int m_currentQuest;              // +0x19EA8
+    STATUS_UI_WRAPPER *m_wrapper;    // +0x19EAC
 };
 
 // ---------------------------------------------------------------------------
@@ -524,36 +526,36 @@ class CLogBook : public UI_PANEL
 // ---------------------------------------------------------------------------
 class STATUS : public Entity
 {
-  public:
+public:
     virtual ~STATUS();
-    virtual dword Init(void * api);
+    virtual dword Init(void *api);
     virtual dword Realize(dword delta);
     virtual dword f4(dword a, dword b);
     virtual dword f5(dword a, dword b, dword c);
-    virtual dword ProcessMessage(MESSAGE * message);
+    virtual dword ProcessMessage(MESSAGE *message);
 
-    dword m_id;         // +0x04
-    dword m_08;         // +0x08
-    dword m_flags;      // +0x0C
-    int m_service;      // +0x10
-    byte pad_014[0x70]; // +0x14 .. +0x83
-    int m_84;           // +0x84
+    dword m_id;          // +0x04
+    dword m_08;          // +0x08
+    dword m_flags;       // +0x0C
+    int m_service;       // +0x10
+    byte pad_014[0x70];  // +0x14 .. +0x83
+    int m_84;            // +0x84
 };
 
 // ---------------------------------------------------------------------------
 // Module global state and helpers.
 // ---------------------------------------------------------------------------
 BOOL __fastcall IsEditCharAllowed(unsigned char ch);
-extern VAPI * g_api;                      // 0x10025EC0
-extern VAPI_DISPATCH_OBJECT * g_dispatch; // 0x10025EC4
-extern API2D * g_api2d;                   // 0x10025EC8
-extern LOG * g_log;                       // 0x10025638
-extern STATUS_FONT * ArgList;             // 0x10025EDC
-extern STATUS_PATH * lpFileName;          // 0x10025EBC
-extern STATUS_DATA * g_data;              // 0x1002451C
-extern STATUS_PLAYER * g_player;          // 0x10025EF4
+extern VAPI *g_api;                       // 0x10025EC0
+extern VAPI_DISPATCH_OBJECT *g_dispatch;  // 0x10025EC4
+extern API2D *g_api2d;                    // 0x10025EC8
+extern LOG *g_log;                        // 0x10025638
+extern STATUS_FONT *ArgList;              // 0x10025EDC
+extern STATUS_PATH *lpFileName;           // 0x10025EBC
+extern STATUS_DATA *g_data;               // 0x1002451C
+extern STATUS_PLAYER *g_player;           // 0x10025EF4
 extern STATUS_UI_MANAGER g_ui;            // 0x100242C8
-extern API2D * g_api2dGlobal;             // 0x100486C4
+extern API2D *g_api2dGlobal;              // 0x100486C4
 extern dword g_surfaces[0x400];           // 0x10045FB8
 extern int g_surfaceCount;                // 0x10046FB8
 extern char g_cacheNames[0x400][0x80];    // 0x10025FB8
@@ -565,24 +567,24 @@ extern float g_scaleY;                    // 0x10023470
 extern dword g_currentSurface;            // 0x10023474
 extern char ReturnedString[0x1000];       // 0x10024528
 
-extern CLogBook * g_logBook; // 0x10025EF0
-extern CSChest * g_chest;    // 0x10025EEC
-extern CSGoods * g_goods;    // 0x10025EE4
-extern CSShip * g_ship;      // 0x10025EE8
-extern CSStuff * g_stuff;    // 0x10025EE0
+extern CLogBook *g_logBook;  // 0x10025EF0
+extern CSChest *g_chest;     // 0x10025EEC
+extern CSGoods *g_goods;     // 0x10025EE4
+extern CSShip *g_ship;       // 0x10025EE8
+extern CSStuff *g_stuff;     // 0x10025EE0
 
-extern RECT g_screenRect;          // 0x100242B0
-extern int g_textureTrans;         // 0x100242C0
-extern int g_textureWhite;         // 0x10024318
-extern GAME_INFO * g_localeInfo;   // 0x10025C14
-extern char g_languageName[0x100]; // 0x10025C68
-extern byte g_field25D68[0x154];   // 0x10025D68 .. 0x10025EBB
+extern RECT g_screenRect;           // 0x100242B0
+extern int g_textureTrans;          // 0x100242C0
+extern int g_textureWhite;          // 0x10024318
+extern GAME_INFO *g_localeInfo;     // 0x10025C14
+extern char g_languageName[0x100];  // 0x10025C68
+extern byte g_field25D68[0x154];    // 0x10025D68 .. 0x10025EBB
 
 extern float g_scaleXBase;                  // 0x10025A48
 extern float g_scaleYBase;                  // 0x10025A90
 extern float g_fontScale;                   // 0x10025A4C
-extern int * g_field2563C;                  // 0x1002563C
-extern int * g_field25644;                  // 0x10025644
+extern int *g_field2563C;                   // 0x1002563C
+extern int *g_field25644;                   // 0x10025644
 extern int g_field25658[64];                // 0x10025658
 extern int g_field25BD4;                    // 0x10025BD4
 extern int g_field25BD8;                    // 0x10025BD8
@@ -591,15 +593,15 @@ extern int g_field25BE0;                    // 0x10025BE0
 extern int g_field25BEC;                    // 0x10025BEC
 extern char g_field24080[4];                // 0x10024080
 extern char g_field24084[4];                // 0x10024084
-extern int * g_field24088;                  // 0x10024088
-extern STATUS_TAVERN_INFO * g_stuff_tavern; // 0x10025ED0
-extern STATUS_PLAYER * g_party[8];          // 0x1002408C
-extern STATUS_PLAYER * g_field25EF8;        // 0x10025EF8
+extern int *g_field24088;                   // 0x10024088
+extern STATUS_TAVERN_INFO *g_stuff_tavern;  // 0x10025ED0
+extern STATUS_PLAYER *g_party[8];           // 0x1002408C
+extern STATUS_PLAYER *g_field25EF8;         // 0x10025EF8
 extern int g_field25EFC;                    // 0x10025EFC
 extern int g_field25528;                    // 0x10025528
 extern int g_field24520;                    // 0x10024520
 extern int g_field21934;                    // 0x10021934
-extern UI_PANEL * g_screens[5];             // 0x10025C18 .. 0x10025C2B
+extern UI_PANEL *g_screens[5];              // 0x10025C18 .. 0x10025C2B
 extern int g_currentScreen;                 // 0x10021930
 extern int g_prevScreen;                    // 0x10025640
 extern int g_screenChanged;                 // 0x10025ECC
@@ -617,95 +619,95 @@ extern char g_field25F40[4];
 extern char g_field25F44[4];
 extern char g_field25F48[4];
 extern char g_field25F4C[4];
-extern VAPI_DISPATCH_OBJECT * g_dispatchUi; // 0x10025F50
-extern VAPI * g_uiApi;                      // 0x10025F54
-extern API2D * g_uiApi2d;                   // 0x10025F58
-extern SOUND_API * g_sound;                 // 0x10025F5C
+extern VAPI_DISPATCH_OBJECT *g_dispatchUi;  // 0x10025F50
+extern VAPI *g_uiApi;                       // 0x10025F54
+extern API2D *g_uiApi2d;                    // 0x10025F58
+extern SOUND_API *g_sound;                  // 0x10025F5C
 
 // Read-only module constants (reference .rdata).
-extern float g_flt20;     // 0x1001d320
-extern float g_flt0;      // 0x1001d324
-extern float g_flt192;    // 0x1001d328
-extern float g_flt001666; // 0x1001d480
-extern float g_flt00125;  // 0x1001d484
-extern float g_flt01;     // 0x1001d488
-extern float g_flt10;     // 0x1001d48c
-extern float g_flt05;     // 0x1001d490
-extern double g_dbl12;    // 0x1001d498
-extern float g_flt005;    // 0x1001d4a0
-extern float g_flt000833; // 0x1001d7c0
-extern float g_flt003125; // 0x1001dc5c
-extern float g_flt100;    // 0x1001dc60
-extern float g_flt30;     // 0x1001dc64
-extern float g_flt40;     // 0x1001df68
-extern float g_flt600;    // 0x1001df6c
-extern float g_flt03;     // 0x1001df70
-extern float g_flt800;    // 0x1001df74
+extern float g_flt20;      // 0x1001d320
+extern float g_flt0;       // 0x1001d324
+extern float g_flt192;     // 0x1001d328
+extern float g_flt001666;  // 0x1001d480
+extern float g_flt00125;   // 0x1001d484
+extern float g_flt01;      // 0x1001d488
+extern float g_flt10;      // 0x1001d48c
+extern float g_flt05;      // 0x1001d490
+extern double g_dbl12;     // 0x1001d498
+extern float g_flt005;     // 0x1001d4a0
+extern float g_flt000833;  // 0x1001d7c0
+extern float g_flt003125;  // 0x1001dc5c
+extern float g_flt100;     // 0x1001dc60
+extern float g_flt30;      // 0x1001dc64
+extern float g_flt40;      // 0x1001df68
+extern float g_flt600;     // 0x1001df6c
+extern float g_flt03;      // 0x1001df70
+extern float g_flt800;     // 0x1001df74
 
 // Blend state (0x10025F6C..0x10025FB0) and texture prefixes.
-extern char g_stateSuffixes[4][20]; // 0x100218e0
-extern char g_defaultStrings[12];   // 0x10025F60
-extern char g_emptyLanguage[8];     // 0x10025FB0
-extern char g_texturePrefixA[4];    // 0x100486C8
-extern char g_texturePrefixB[4];    // 0x100486CC
-extern dword g_blendSrcPitch;       // 0x10025F70
-extern dword g_blendDstPitch;       // 0x10025F78
-extern dword g_blendColorKey;       // 0x10025F74
-extern dword g_blendAvg;            // 0x10025FAC
-extern byte g_blendShift;           // 0x10025FA4
-extern int g_blendWidth;            // 0x10025F7C
-extern int g_blendHeight;           // 0x10025F9C
-extern dword g_blendRow;            // 0x10025FA8
-extern dword g_blendCol;            // 0x10025FA0
-extern dword g_blendPixA;           // 0x10025F6C
-extern dword g_blendPixB;           // 0x10025F94
+extern char g_stateSuffixes[4][20];  // 0x100218e0
+extern char g_defaultStrings[12];    // 0x10025F60
+extern char g_emptyLanguage[8];      // 0x10025FB0
+extern char g_texturePrefixA[4];     // 0x100486C8
+extern char g_texturePrefixB[4];     // 0x100486CC
+extern dword g_blendSrcPitch;        // 0x10025F70
+extern dword g_blendDstPitch;        // 0x10025F78
+extern dword g_blendColorKey;        // 0x10025F74
+extern dword g_blendAvg;             // 0x10025FAC
+extern byte g_blendShift;            // 0x10025FA4
+extern int g_blendWidth;             // 0x10025F7C
+extern int g_blendHeight;            // 0x10025F9C
+extern dword g_blendRow;             // 0x10025FA8
+extern dword g_blendCol;             // 0x10025FA0
+extern dword g_blendPixA;            // 0x10025F6C
+extern dword g_blendPixB;            // 0x10025F94
 
 // Screen creation helper prototypes.
-char * __fastcall STATUS_CutToken(const char * src, char * dst, const char * delims);
-int __fastcall STATUS_GetIniRect(const char * app, const char * key, int a3, int dx, int dy, int surface, RECT * out);
-void __fastcall STATUS_ParseRect(const char * value, RECT * rect, int * outX, int * outY);
-int __fastcall STATUS_CreateText(const char * app, const char * key, int surface, STATUS_ITEM_DESC * desc);
-CEdit * __fastcall STATUS_CreateEdit(const char * app, const char * key, int surface, int a4, int callback,
-                                     void * thisArg, STATUS_UI_WRAPPER * wrapper);
-int __fastcall STATUS_CreateLabel(const char * app, const char * key, int surface, STATUS_LABEL_DESC * desc, int a5,
+char *__fastcall STATUS_CutToken(const char *src, char *dst, const char *delims);
+int __fastcall STATUS_GetIniRect(const char *app, const char *key, int a3, int dx, int dy, int surface, RECT *out);
+void __fastcall STATUS_ParseRect(const char *value, RECT *rect, int *outX, int *outY);
+int __fastcall STATUS_CreateText(const char *app, const char *key, int surface, STATUS_ITEM_DESC *desc);
+CEdit *__fastcall STATUS_CreateEdit(const char *app, const char *key, int surface, int a4, int callback, void *thisArg,
+                                    STATUS_UI_WRAPPER *wrapper);
+int __fastcall STATUS_CreateLabel(const char *app, const char *key, int surface, STATUS_LABEL_DESC *desc, int a5,
                                   int a6, int a7, int a8);
-int __fastcall STATUS_CreateButton(const char * app, const char * key, int surface, int id, int a5, int a6,
-                                   int callback, void * thisArg, STATUS_ITEM_DESC * desc, STATUS_UI_WRAPPER * wrapper);
-void __fastcall STATUS_DrawFrame(const char * app, const char * key, int surface);
+int __fastcall STATUS_CreateButton(const char *app, const char *key, int surface, int id, int a5, int a6, int callback,
+                                   void *thisArg, STATUS_ITEM_DESC *desc, STATUS_UI_WRAPPER *wrapper);
+void __fastcall STATUS_DrawFrame(const char *app, const char *key, int surface);
 void __fastcall STATUS_SwitchScreen(int screen);
-int __fastcall STATUS_FileExists(const char * name);
+int __fastcall STATUS_FileExists(const char *name);
 void __fastcall STATUS_LoadGoods(void);
 void __fastcall STATUS_LoadShipList(void);
 
 // ---------------------------------------------------------------------------
 // Module helpers.
 // ---------------------------------------------------------------------------
-const char * __fastcall FindMarker(const char * a1, const char * a2);
-void __fastcall RegisterApi2D(API2D * api2d);
+const char *__fastcall FindMarker(const char *a1, const char *a2);
+void __fastcall RegisterApi2D(API2D *api2d);
 void __fastcall SetCurrentSurface(dword surface);
 void __stdcall SetRenderScale(float sx, float sy);
 BOOL __fastcall GetCursorPoint(LPPOINT pt);
 void __fastcall AddToSurfaceCache(dword handle);
 void __fastcall ReleaseSurfaces();
-dword __fastcall CreateSurface(RECT * rect);
-void __fastcall ClipRects(RECT * a1, RECT * a2, RECT * a3);
-int __fastcall BlitSurface(int a1, int a2, RECT * a3, int a4, int dy, int flag);
-int __fastcall BlitRect(int a1, int a2, RECT * a3, dword a4, dword a5, dword a6);
-int __fastcall LoadCachedImage(const char * name, const char * prefix);
-void __fastcall ClipScreenRects(RECT * src, RECT * dst);
-int __fastcall BlitImage(dword surface, int image, RECT * rect, int dx, int dy, int flag);
-int __fastcall LoadImageTextureRaw(const char * name, dword a2, RECT * a3);
+dword __fastcall CreateSurface(RECT *rect);
+void __fastcall ClipRects(RECT *a1, RECT *a2, RECT *a3);
+int __fastcall BlitSurface(int a1, int a2, RECT *a3, int a4, int dy, int flag);
+int __fastcall BlitRect(int a1, int a2, RECT *a3, dword a4, dword a5, dword a6);
+int __fastcall LoadCachedImage(const char *name, const char *prefix);
+void __fastcall ClipScreenRects(RECT *src, RECT *dst);
+int __fastcall BlitImage(dword surface, int image, RECT *rect, int dx, int dy, int flag);
+int __fastcall LoadImageTextureRaw(const char *name, dword a2, RECT *a3);
 int __fastcall CreateManagedImage(dword a1, dword a2, dword a3);
 int __fastcall CreateManagedImageB(dword a1, dword a2);
 int __fastcall CreateManagedImageC(dword a1, dword a2, dword a3);
-int __fastcall LoadTextureName(const char * name, const char * prefix);
+int __fastcall LoadTextureName(const char *name, const char *prefix);
 int __fastcall BlitImageAuto(int surface, int image, int dx, int dy, int flag);
-int __fastcall BlitImageRect(int surface, int image, RECT * dst, int flag);
-int __fastcall BlitImageRects(int surface, int image, RECT * src, RECT * dst, int flag);
+int __fastcall BlitImageRect(int surface, int image, RECT *dst, int flag);
+int __fastcall BlitImageRects(int surface, int image, RECT *src, RECT *dst, int flag);
 int __fastcall DrawImageRect(int image, int dx, int dy, int flag);
-void __fastcall DrawImageRaw(int surface, int image, RECT * src, RECT * dst, int flag);
+void __fastcall DrawImageRaw(int surface, int image, RECT *src, RECT *dst, int flag);
 
-long __cdecl STATUS_DrawText(STATUS_FONT * font, char * face, int size, int surface, int x, int y, char flags,
-                             char flags2, COLORREF color, char * fmt, ...);
+long __cdecl STATUS_DrawText(STATUS_FONT *font, char *face, int size, int surface, int x, int y, char flags,
+                             char flags2, COLORREF color, char *fmt, ...);
 
 #endif

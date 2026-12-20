@@ -6,16 +6,16 @@
 #include "CANNON.h"
 #include "CANNON_data.h"
 
-inline const char * CANNON_WORLD::GetField(int index, const char * name)
+inline const char *CANNON_WORLD::GetField(int index, const char *name)
 {
     strcpy(m_default, g_a0);
-    const char * value = m_idf.GetField(index, name);
+    const char *value = m_idf.GetField(index, name);
     if (!value)
         return m_default;
     return value;
 }
 
-static __inline void SetString(char * dst, const char * src)
+static __inline void SetString(char *dst, const char *src)
 {
     if (dst)
     {
@@ -49,7 +49,7 @@ int CANNON_WORLD::LoadShips()
     memset(m_ships, 0, sizeof(m_ships));
     while (1)
     {
-        GAME_SHIP_RECORD * r = &m_ships[m_shipCount];
+        GAME_SHIP_RECORD *r = &m_ships[m_shipCount];
         if (!m_idf.GetField(m_shipCount, g_aClass))
             break;
         sscanf(GetField(m_shipCount, g_aClass_0), g_aD, &r->shipClass);
@@ -93,8 +93,8 @@ int CANNON_WORLD::LoadCannons()
     m_cannonCount = 0;
     while (1)
     {
-        GAME_CANNON_RECORD * r = &m_cannons[m_cannonCount];
-        const char * name = m_idf.GetField(m_cannonCount, g_aName_1);
+        GAME_CANNON_RECORD *r = &m_cannons[m_cannonCount];
+        const char *name = m_idf.GetField(m_cannonCount, g_aName_1);
         if (!name)
             break;
         SetString(r->name, name);
@@ -120,8 +120,8 @@ int CANNON_WORLD::LoadNations()
     m_nationCount = 0;
     while (1)
     {
-        GAME_NATION_RECORD * r = &m_nations[m_nationCount];
-        const char * v = m_idf.GetField(m_nationCount, g_aName_2);
+        GAME_NATION_RECORD *r = &m_nations[m_nationCount];
+        const char *v = m_idf.GetField(m_nationCount, g_aName_2);
         if (!v || !strlen(v))
             break;
         SetString(r->name, v);
@@ -141,9 +141,9 @@ int CANNON_WORLD::LoadOfficers()
     m_officerCount = 0;
     while (1)
     {
-        GAME_OFFICER_RECORD * r = &m_officers[m_officerCount];
+        GAME_OFFICER_RECORD *r = &m_officers[m_officerCount];
         memset(r, 0, sizeof(*r));
-        const char * v = m_idf.GetField(m_officerCount, g_aName_3);
+        const char *v = m_idf.GetField(m_officerCount, g_aName_3);
         if (!v)
             break;
         SetString(r->name, v);
@@ -171,15 +171,15 @@ int CANNON_WORLD::LoadItems()
     m_itemCount = 0;
     while (1)
     {
-        const char * name = m_idf.GetField(index, g_aName_4);
+        const char *name = m_idf.GetField(index, g_aName_4);
         if (!name)
             break;
-        GAME_ITEM_RECORD * item = &m_items[index];
+        GAME_ITEM_RECORD *item = &m_items[index];
         SetString(item->name, name);
-        const char * filename = GetField(index, g_aFilename_4);
+        const char *filename = GetField(index, g_aFilename_4);
         if (filename)
             sscanf(filename, g_aS_3, item->filename);
-        const char * description = GetField(index, g_aDescription);
+        const char *description = GetField(index, g_aDescription);
         if (description)
             sscanf(description, g_aS_4, item->description);
         ++index;
@@ -198,10 +198,10 @@ int CANNON_WORLD::LoadSkills()
     m_skillCount = 0;
     while (1)
     {
-        const char * name = m_idf.GetField(index, g_aName_5);
+        const char *name = m_idf.GetField(index, g_aName_5);
         if (!name)
             break;
-        GAME_SKILL_RECORD * skill = &m_skills[index];
+        GAME_SKILL_RECORD *skill = &m_skills[index];
         SetString(skill->name, name);
         sscanf(GetField(index, g_aFilename_5), g_aS_5, skill->filename);
         sscanf(GetField(index, g_aUpgradePerPoin), g_aD_20, &skill->upgradePerPoint);
@@ -224,10 +224,10 @@ int CANNON_WORLD::LoadIslands()
     m_islandCount = 0;
     while (1)
     {
-        const char * name = m_idf.GetField(index, g_aName_6);
+        const char *name = m_idf.GetField(index, g_aName_6);
         if (!name)
             break;
-        GAME_ISLAND_RECORD * island = &m_islands[index];
+        GAME_ISLAND_RECORD *island = &m_islands[index];
         SetString(island->name, name);
         SetString(island->className, GetField(index, g_aClass_2));
         sscanf(GetField(index, g_aMapCell), g_aD_23, &island->mapCell);
@@ -247,7 +247,7 @@ int CANNON_WORLD::LoadIslands()
     return index;
 }
 
-int CANNON_WORLD::FindSkill(const char * name)
+int CANNON_WORLD::FindSkill(const char *name)
 {
     if (!name)
         return -1;

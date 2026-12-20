@@ -14,11 +14,11 @@
 
 // 0x10006630 / 0x10006DC0 / 0x100072E0 / 0x100060F0 are implemented by the
 // menu helper screen translation units (MENU_menu.h is not present yet).
-int __fastcall sub_10006630(const char * app, const char * key, int surface, MENU_UI_SLOT * slot);
-int __fastcall sub_10006DC0(MenuPath * path, const char * app, const char * key, int surface, UI_FORMAT * format, int x,
+int __fastcall sub_10006630(const char *app, const char *key, int surface, MENU_UI_SLOT *slot);
+int __fastcall sub_10006DC0(MenuPath *path, const char *app, const char *key, int surface, UI_FORMAT *format, int x,
                             int y, int flags, int draw);
-int __fastcall sub_100072E0(const char * app, const char * key, int surface, int a4, int a5, int a6, int callback,
-                            int owner, MENU_UI_SLOT * slot, Menu2D * menu2d);
+int __fastcall sub_100072E0(const char *app, const char *key, int surface, int a4, int a5, int a6, int callback,
+                            int owner, MENU_UI_SLOT *slot, Menu2D *menu2d);
 int __fastcall sub_100060F0(int a1);
 
 // ---------------------------------------------------------------------------
@@ -26,7 +26,7 @@ int __fastcall sub_100060F0(int a1);
 // ---------------------------------------------------------------------------
 
 // ref 0x10001000
-MENU_KEY_LINE * MenuKeyTable::GetLineAt(int index)
+MENU_KEY_LINE *MenuKeyTable::GetLineAt(int index)
 {
     if (index < 0 || index >= 0x60)
         return 0;
@@ -46,7 +46,7 @@ CreditsWindow::CreditsWindow()
 // ref 0x10001090
 CreditsWindow::~CreditsWindow()
 {
-    Menu2D * d = m_2d;
+    Menu2D *d = m_2d;
     if (d)
     {
         d->~Menu2D();
@@ -72,7 +72,7 @@ int CreditsWindow::Create()
 
     char Buffer[256];
     int i = 0;
-    MENU_UI_SLOT * title = &m_titles[0];
+    MENU_UI_SLOT *title = &m_titles[0];
     do
     {
         sprintf(Buffer, aTitleD, i);
@@ -82,9 +82,9 @@ int CreditsWindow::Create()
         ++title;
     } while (i < 0x40);
 
-    const char * language = ((MENU_GAME_INFO *)dword_1001F4A4)->language;
+    const char *language = ((MENU_GAME_INFO *)dword_1001F4A4)->language;
     sprintf(Buffer, aResourceTextsS, language);
-    MenuPath * creditsPath = new MenuPath(Buffer, unk_1001DB54, language);
+    MenuPath *creditsPath = new MenuPath(Buffer, unk_1001DB54, language);
 
     lpFileName->GetRect(aCredits_1, aRectCredits, &m_viewRect, flt_1001F2DC, flt_1001F320);
     sscanf(lpFileName->GetKey(aCredits_2, aDefaultDy), Format, &m_defaultDy);
@@ -234,7 +234,7 @@ int CreditsWindow::Input(int a2, int a3, int a4)
 }
 
 // ref 0x10001760
-int __fastcall CreditsWindowButtonNotify(MenuButton * button, CreditsWindow * window)
+int __fastcall CreditsWindowButtonNotify(MenuButton *button, CreditsWindow *window)
 {
     int state = button->m_20;
     BOOL clicked = button->m_24 == 1;

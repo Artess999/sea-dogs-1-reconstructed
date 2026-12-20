@@ -28,13 +28,13 @@ dword SQC_SHIP_OBJECT::GetB(int index)
     return m_valuesB[index];
 }
 
-int SQC_SHIP_OBJECT::FindNameA(const char * name)
+int SQC_SHIP_OBJECT::FindNameA(const char *name)
 {
     if (m_namesA)
     {
         for (int i = 0; i < 0x80; ++i)
         {
-            char * p = m_namesA[i];
+            char *p = m_namesA[i];
             if (!p)
                 break;
             if (_stricmp(name, p) == 0)
@@ -44,13 +44,13 @@ int SQC_SHIP_OBJECT::FindNameA(const char * name)
     return -1;
 }
 
-int SQC_SHIP_OBJECT::FindNameB(const char * name)
+int SQC_SHIP_OBJECT::FindNameB(const char *name)
 {
     if (m_namesB)
     {
         for (int i = 0; i < 0x80; ++i)
         {
-            char * p = m_namesB[i];
+            char *p = m_namesB[i];
             if (!p)
                 break;
             if (_stricmp(name, p) == 0)

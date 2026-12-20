@@ -74,7 +74,7 @@ void CMainMap::Start()
         {
             if (g_player->unk_520 < threshold || planks == 0)
             {
-                const char * text;
+                const char *text;
                 if (g_player->unk_520 < threshold)
                     text = m_repairText[4];
                 else
@@ -94,7 +94,7 @@ void CMainMap::Start()
             }
             else
             {
-                const char * text;
+                const char *text;
                 if (g_player->GetCount(1) > 0)
                     text = m_repairText[3];
                 else
@@ -127,7 +127,7 @@ void CMainMap::Start()
     }
 }
 
-static int MapPatternAt(CMainMap * map, int layer, int x, int z)
+static int MapPatternAt(CMainMap *map, int layer, int x, int z)
 {
     if (layer < 4)
         return map->m_patterns[layer][x][z];
@@ -311,7 +311,7 @@ void CMainMap::MapSailAndEvent(DWORD deltaTime, float x, float z)
                 if ((g_gameInfo->flags & 8) != 0)
                     threshold = 50;
                 bool roll = ((int)rand() % 300 > threshold + 30);
-                int * relations = g_player->unk_90;
+                int *relations = g_player->unk_90;
                 if (g_player->unk_1C8 == nation)
                     roll = false;
                 if (relations && relations[nation] != 2)

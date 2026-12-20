@@ -5,15 +5,15 @@
 
 static const char s_processMessageName[] = "CSmokeContainer::ProcessMessage(LPBYTE data)";
 
-LOG * g_log = 0;
+LOG *g_log = 0;
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
     return new CSmokeContainer;
 }
 
-dword CSmokeContainer::Init(void * api)
+dword CSmokeContainer::Init(void *api)
 {
     g_log = (LOG *)((VAPI *)api)->v12();
     m_api = (VAPI *)api;
@@ -31,18 +31,18 @@ dword CSmokeContainer::Init(void * api)
     return 1;
 }
 
-dword CSmokeContainer::ProcessMessage(MESSAGE * message)
+dword CSmokeContainer::ProcessMessage(MESSAGE *message)
 {
     try
     {
         if (!message)
             return 0;
 
-        SMOKE_MESSAGE_0E * msg = (SMOKE_MESSAGE_0E *)message;
+        SMOKE_MESSAGE_0E *msg = (SMOKE_MESSAGE_0E *)message;
         MESSAGE_HEAD head = msg->head;
         if (head.type == 0x0E)
         {
-            SMOKE_FIELD * data = msg->fields;
+            SMOKE_FIELD *data = msg->fields;
             dword duration = (data++)->u;
             long flags = (data++)->s;
             float x = (data++)->f;
@@ -57,7 +57,7 @@ dword CSmokeContainer::ProcessMessage(MESSAGE * message)
                 {
                     if (!m_smoke[i].m_active)
                     {
-                        CSmoke * smoke = &m_smoke[i];
+                        CSmoke *smoke = &m_smoke[i];
                         smoke->Init(x, y, z, (int)duration, m_matrix, flags, flags >> 16, a, b);
                         return 1;
                     }
@@ -67,14 +67,14 @@ dword CSmokeContainer::ProcessMessage(MESSAGE * message)
             {
                 for (unsigned int i = 0; i < 32; ++i)
                 {
-                    CSmoke * smoke = &m_smoke[i];
+                    CSmoke *smoke = &m_smoke[i];
                     smoke->m_active = 0;
                     smoke->m_fire.Reset();
                 }
             }
         }
     }
-    catch (char * e)
+    catch (char *e)
     {
         g_log->v01(e);
         g_log->v01((void *)s_processMessageName);

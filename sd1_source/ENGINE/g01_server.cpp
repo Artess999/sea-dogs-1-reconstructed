@@ -5,12 +5,12 @@
 // ---------------------------------------------------------------------------
 // CSOUND (global 0x713488).
 // ---------------------------------------------------------------------------
-void * __fastcall SoundVoiceConstruct(void * voice) // 0x422c70
+void *__fastcall SoundVoiceConstruct(void *voice)  // 0x422c70
 {
     return voice;
 }
 
-CSOUND::CSOUND() // 0x422bf0
+CSOUND::CSOUND()  // 0x422bf0
 {
     for (int i = 0; i < 0x300; ++i)
     {
@@ -33,7 +33,7 @@ CSOUND::CSOUND() // 0x422bf0
     LoadConfig();
 }
 
-CSOUND::~CSOUND() // 0x422c80
+CSOUND::~CSOUND()  // 0x422c80
 {
     StopAllVoices();
     ReleaseStreams();
@@ -42,16 +42,16 @@ CSOUND::~CSOUND() // 0x422c80
 // ---------------------------------------------------------------------------
 // LOG object helpers (global 0x9a2c68).
 // ---------------------------------------------------------------------------
-LOG_OBJECT::LOG_OBJECT() // 0x41e3b0
+LOG_OBJECT::LOG_OBJECT()  // 0x41e3b0
 {
 }
 
-LOG_OBJECT::~LOG_OBJECT() // 0x41e3e0
+LOG_OBJECT::~LOG_OBJECT()  // 0x41e3e0
 {
 }
 
 // Log sink slot 1 (reference 0x4267c0): forward to the server trace buffer.
-void LOG_OBJECT::v01(const char * text)
+void LOG_OBJECT::v01(const char *text)
 {
     g_server.AppendTrace(text);
 }
@@ -65,18 +65,18 @@ SERVER_API_4::~SERVER_API_4()
 // ---------------------------------------------------------------------------
 // ENGINE_CONTEXT (global 0x906390).
 // ---------------------------------------------------------------------------
-ENGINE_CONTEXT::ENGINE_CONTEXT() // 0x41e240
+ENGINE_CONTEXT::ENGINE_CONTEXT()  // 0x41e240
 {
 }
 
-ENGINE_CONTEXT::~ENGINE_CONTEXT() // 0x41e280
+ENGINE_CONTEXT::~ENGINE_CONTEXT()  // 0x41e280
 {
 }
 
 // Virtual slot 1 of ENGINE_CONTEXT (reference 0x4088d0).
-const char * ENGINE_CONTEXT::SetDisplayMode(int mode, int width, int height, int depth, int flags, HWND hwnd)
+const char *ENGINE_CONTEXT::SetDisplayMode(int mode, int width, int height, int depth, int flags, HWND hwnd)
 {
-    EngineRenderDevice * dev = reinterpret_cast<EngineRenderDevice *>(this);
+    EngineRenderDevice *dev = reinterpret_cast<EngineRenderDevice *>(this);
     return dev->InitializeDirect3D(mode, width, height, depth, (dword)flags, hwnd);
 }
 
@@ -86,14 +86,14 @@ dword ENGINE_CONTEXT::SendEntityCommand(dword a2, int a3, dword a4)
     m_renderCounter += (dword)(a3 / 3);
     ViewAs<ENGINE_CONTEXT>(this)->BindTexture((int)a4, 0);
 
-    RENDER_DEVICE * dev = m_renderDevice;
+    RENDER_DEVICE *dev = m_renderDevice;
     return dev->m_vtable->m_slot70(dev, 4, 0x1C4, a2, (dword)a3, 0x1C);
 }
 
 // ---------------------------------------------------------------------------
 // SERVER (global 0x77dd28).
 // ---------------------------------------------------------------------------
-SERVER::SERVER() // 0x41e530
+SERVER::SERVER()  // 0x41e530
 {
     for (int i = 0; i < 0x400; ++i)
     {
@@ -143,12 +143,12 @@ SERVER::SERVER() // 0x41e530
     m_unk_49A78 = 0;
 }
 
-SERVER::~SERVER() // 0x41e760
+SERVER::~SERVER()  // 0x41e760
 {
 }
 
 // 0x41e7a0: play an AVI through the MCI player.
-MCIERROR SERVER::PlayMovie(const char * fileName)
+MCIERROR SERVER::PlayMovie(const char *fileName)
 {
     if (GetAsyncKeyState(VK_SHIFT) < 0)
         return 0;
@@ -171,79 +171,79 @@ dword SERVER::ProcessSystemMessageDirect(dword msg, dword wParam, dword lParam)
     {
         switch (wParam)
         {
-        case VK_RETURN:
-            if (m_unk_36B7C)
-            {
-                dword v = m_unk_477BC;
-                m_frameFlags = v;
-                if (v)
-                    m_unk_49A74 = 1;
-                m_unk_36B7C = 0;
-                m_messageCount = 0;
-                GetAsyncKeyState(VK_CONTROL);
-                return 1;
-            }
-            break;
-
-        case VK_SHIFT:
-            g_typedBuffer[0] = 0;
-            g_9A3DD0 = 0;
-            break;
-
-        case VK_ESCAPE:
-            if (g_9A3DDC)
-            {
-                g_mciVideo.Stop();
-                g_9A3DDC = 0;
-                if (g_9A3DD8)
+            case VK_RETURN:
+                if (m_unk_36B7C)
                 {
-                    m_unk_49A74 = 1;
-                    if (m_api.m_49A50)
-                    {
-                        g_7C5564 |= 3;
-                        if (!g_sound.InitDirectSound(m_hwnd))
-                        {
-                            m_config.unk_20 = 1;
-                            m_config.unk_1C = 1;
-                        }
-                    }
+                    dword v = m_unk_477BC;
+                    m_frameFlags = v;
+                    if (v)
+                        m_unk_49A74 = 1;
+                    m_unk_36B7C = 0;
+                    m_messageCount = 0;
                     GetAsyncKeyState(VK_CONTROL);
                     return 1;
                 }
-                g_9A3DD8 = 1;
-                if (GetAsyncKeyState(VK_SHIFT) < 0)
-                    return 1;
-                g_7C5564 |= 3;
-                g_sound.StopAllVoices();
-                g_sound.ReleaseStreams();
-                g_mciVideo.Play(aResourceWorlds_1);
-                m_unk_49A74 = 0;
-                ViewAs<EngineRenderDevice>(lpContext)->FlipToGDISurface();
-                g_9A3DDC = 1;
-                return 1;
-            }
-            break;
+                break;
 
-        case VK_F8:
-            TakeScreenshot();
-            GetAsyncKeyState(VK_CONTROL);
-            return 1;
-
-        default:
-        {
-            int idx = (int)g_9A3DD0;
-            if (idx < 0 || idx >= 0x3F)
-                idx = 0;
-            g_typedBuffer[idx] = (char)wParam;
-            g_typedBuffer[idx + 1] = 0;
-            g_9A3DD0 = idx + 1;
-            if (_strcmpi(g_typedBuffer, aBeyondTheLimit) == 0)
-            {
-                g_9A3DD4 = 1;
+            case VK_SHIFT:
+                g_typedBuffer[0] = 0;
                 g_9A3DD0 = 0;
+                break;
+
+            case VK_ESCAPE:
+                if (g_9A3DDC)
+                {
+                    g_mciVideo.Stop();
+                    g_9A3DDC = 0;
+                    if (g_9A3DD8)
+                    {
+                        m_unk_49A74 = 1;
+                        if (m_api.m_49A50)
+                        {
+                            g_7C5564 |= 3;
+                            if (!g_sound.InitDirectSound(m_hwnd))
+                            {
+                                m_config.unk_20 = 1;
+                                m_config.unk_1C = 1;
+                            }
+                        }
+                        GetAsyncKeyState(VK_CONTROL);
+                        return 1;
+                    }
+                    g_9A3DD8 = 1;
+                    if (GetAsyncKeyState(VK_SHIFT) < 0)
+                        return 1;
+                    g_7C5564 |= 3;
+                    g_sound.StopAllVoices();
+                    g_sound.ReleaseStreams();
+                    g_mciVideo.Play(aResourceWorlds_1);
+                    m_unk_49A74 = 0;
+                    ViewAs<EngineRenderDevice>(lpContext)->FlipToGDISurface();
+                    g_9A3DDC = 1;
+                    return 1;
+                }
+                break;
+
+            case VK_F8:
+                TakeScreenshot();
+                GetAsyncKeyState(VK_CONTROL);
+                return 1;
+
+            default:
+            {
+                int idx = (int)g_9A3DD0;
+                if (idx < 0 || idx >= 0x3F)
+                    idx = 0;
+                g_typedBuffer[idx] = (char)wParam;
+                g_typedBuffer[idx + 1] = 0;
+                g_9A3DD0 = idx + 1;
+                if (_strcmpi(g_typedBuffer, aBeyondTheLimit) == 0)
+                {
+                    g_9A3DD4 = 1;
+                    g_9A3DD0 = 0;
+                }
+                break;
             }
-            break;
-        }
         }
         GetAsyncKeyState(VK_CONTROL);
         return 1;
@@ -353,7 +353,7 @@ int SERVER::Execute()
             {
                 m_exclusiveEntity->Execute(m_deltaTime);
             }
-            catch (char * text)
+            catch (char *text)
             {
                 g_logPointer->v01(text);
                 g_logPointer->v01(aExclusiveentit);
@@ -371,17 +371,17 @@ int SERVER::Execute()
             for (int i = 0; i < (int)m_layerCount; ++i)
             {
                 m_unk_49A68 = i;
-                LAYER * layer = m_layerPtrs[i];
+                LAYER *layer = m_layerPtrs[i];
                 if (layer)
                 {
-                    LAYER * globalLayer = g_server.m_layerPtrs[i];
+                    LAYER *globalLayer = g_server.m_layerPtrs[i];
                     dword kind = globalLayer->m_shareMode;
                     if (kind != 1 && kind != 3)
                         layer->Execute(m_deltaTime);
                 }
             }
         }
-        catch (char * text)
+        catch (char *text)
         {
             g_logPointer->v01(text);
             g_logPointer->v01(aServerExecuteL);
@@ -403,7 +403,7 @@ int SERVER::Execute()
         {
             g_sound.Execute(m_deltaTime);
         }
-        catch (char * text)
+        catch (char *text)
         {
             g_logPointer->v01(text);
             g_logPointer->v01(aCsoundExecuteD);
@@ -415,13 +415,13 @@ int SERVER::Execute()
             throw;
         }
 
-        ENGINE_SERVER * owner = reinterpret_cast<ENGINE_SERVER *>(this);
+        ENGINE_SERVER *owner = reinterpret_cast<ENGINE_SERVER *>(this);
         owner->Realize();
         owner->ProcessSystemMessages();
         owner->ProcessMessages();
         return 0;
     }
-    catch (char * text)
+    catch (char *text)
     {
         AppendTrace(text);
         WriteTraceLog(g_traceBuffer);
@@ -469,7 +469,7 @@ dword SERVER::SetCursorValue(dword value)
 }
 
 // 0x422950: change the cursor mode / store its reference positions.
-void SERVER::SetupCursor(dword mode, POINT * pos)
+void SERVER::SetupCursor(dword mode, POINT *pos)
 {
     if (mode == 4)
     {
@@ -512,7 +512,7 @@ dword SERVER::GetCursorValue()
 }
 
 // 0x422a20.
-POINT * SERVER::GetCursorPosPtr()
+POINT *SERVER::GetCursorPosPtr()
 {
     return &m_cursorPos;
 }

@@ -54,7 +54,7 @@ extern char g_controlsIni[26];
 extern char g_controlFmt[10];
 extern char g_aControls[9];
 extern char g_aDDDDD_0[15];
-extern char * g_months[12];
+extern char *g_months[12];
 extern char g_aJanuary[8];
 extern char g_aFebruary[9];
 extern char g_aMarch[6];

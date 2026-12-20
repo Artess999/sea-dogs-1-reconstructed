@@ -7,13 +7,13 @@
 #include <string.h>
 #include "MESSAGE_TERMINAL.h"
 
-static void * g_log = 0;
-static MT_KEYTABLE * g_keytable = 0;
+static void *g_log = 0;
+static MT_KEYTABLE *g_keytable = 0;
 
 // The vapi event entry (slot 0xB8) is cdecl with the interface as its first
 // stack argument, the same shape the other WS modules use.
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
 
@@ -26,7 +26,7 @@ MESSAGE_TERMINAL::~MESSAGE_TERMINAL()
         m_api->v89((dword)m_94);
 }
 
-dword MESSAGE_TERMINAL::Init(void * api)
+dword MESSAGE_TERMINAL::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -66,14 +66,14 @@ dword MESSAGE_TERMINAL::Init(void * api)
 
         dword texture = ((SERVICE *)m_serviceA)->v06("icons\\message_terminal.tf");
 
-        RECT rc = { 0, 0, 0x100, 0x32 };
+        RECT rc = {0, 0, 0x100, 0x32};
         OffsetRect(&rc, 5, 5);
 
         m_rect = rc;
 
         {
-            RECT uvA = { 0, 1, 0x100, 0x40 };
-            RECT uvB = { 0, 1, 0x100, 0x34 };
+            RECT uvA = {0, 1, 0x100, 0x40};
+            RECT uvB = {0, 1, 0x100, 0x34};
 
             m_panel0.SetupTextured((long)texture, rc, (SERVICE *)m_serviceA, uvA, uvB);
         }
@@ -89,8 +89,8 @@ dword MESSAGE_TERMINAL::Init(void * api)
         m_rect2 = rc;
 
         {
-            RECT uvA = { 0, 1, 0x80, 0x40 };
-            RECT uvB = { 0, 1, 0x80, 0x34 };
+            RECT uvA = {0, 1, 0x80, 0x40};
+            RECT uvB = {0, 1, 0x80, 0x34};
 
             m_panel1.SetupTextured((long)texture, rc, (SERVICE *)m_serviceA, uvA, uvB);
         }
@@ -113,8 +113,8 @@ dword MESSAGE_TERMINAL::Init(void * api)
         texture = ((SERVICE *)m_serviceA)->v06("icons\\time_a.tf");
 
         {
-            RECT uvA = { 0, 0, 0x40, 0x40 };
-            RECT uvB = { 0, 0, 0x40, 0x33 };
+            RECT uvA = {0, 0, 0x40, 0x40};
+            RECT uvB = {0, 0, 0x40, 0x33};
 
             m_panel2.SetupTextured((long)texture, rc, (SERVICE *)m_serviceA, uvA, uvB);
         }
@@ -122,8 +122,8 @@ dword MESSAGE_TERMINAL::Init(void * api)
         texture = ((SERVICE *)m_serviceA)->v06("icons\\uskorenie_frame1.tf");
 
         {
-            RECT uvA = { 0, 0, 0x40, 0x40 };
-            RECT uvB = { 0, 0, 0x40, 0x34 };
+            RECT uvA = {0, 0, 0x40, 0x40};
+            RECT uvB = {0, 0, 0x40, 0x34};
 
             m_panel3.SetupTextured((long)texture, rc, (SERVICE *)m_serviceA, uvA, uvB);
         }
@@ -170,8 +170,8 @@ dword MESSAGE_TERMINAL::f4(dword delta, dword code)
                 return 0;
         }
 
-        long ids[4] = { 0x17, 0x1B, 0x12, 0x11 };
-        long flags[4] = { 8, 0, 1, 1 };
+        long ids[4] = {0x17, 0x1B, 0x12, 0x11};
+        long flags[4] = {8, 0, 1, 1};
         long old[4];
         long state[4];
 
@@ -201,7 +201,7 @@ dword MESSAGE_TERMINAL::f4(dword delta, dword code)
         {
             if (m_7A0)
             {
-                MT_WIDGET_STATE * widgetState = (MT_WIDGET_STATE *)m_7A0;
+                MT_WIDGET_STATE *widgetState = (MT_WIDGET_STATE *)m_7A0;
                 dword st = widgetState->clipState;
 
                 if ((st & 2) && (st & 0x40))
@@ -300,23 +300,23 @@ dword MESSAGE_TERMINAL::f5(dword msg, dword wparam, dword lparam)
     {
         switch (msg)
         {
-        case 0x100:
-            if (wparam == 0x1B)
-                return 0;
+            case 0x100:
+                if (wparam == 0x1B)
+                    return 0;
 
-            if (wparam == 0xBD)
-                m_79C = (m_79C == 0) ? 1 : 0;
+                if (wparam == 0xBD)
+                    m_79C = (m_79C == 0) ? 1 : 0;
 
-            if (g_keytable->Find(0, wparam) == 0x15)
-                m_7A4 = 1;
+                if (g_keytable->Find(0, wparam) == 0x15)
+                    m_7A4 = 1;
 
-            break;
+                break;
 
-        case 0x101:
-            if (g_keytable->Find(0, wparam) == 0x15)
-                m_7A4 = 0;
+            case 0x101:
+                if (g_keytable->Find(0, wparam) == 0x15)
+                    m_7A4 = 0;
 
-            break;
+                break;
         }
     }
     catch (int e)
@@ -335,7 +335,7 @@ dword MESSAGE_TERMINAL::f5(dword msg, dword wparam, dword lparam)
 }
 
 // Add one line to the terminal and measure the block height.
-dword MESSAGE_TERMINAL::ProcessMessage(MESSAGE * message)
+dword MESSAGE_TERMINAL::ProcessMessage(MESSAGE *message)
 {
     if (!message)
         return 0;
@@ -345,8 +345,8 @@ dword MESSAGE_TERMINAL::ProcessMessage(MESSAGE * message)
     if (head.type != 0x0E)
         return 0;
 
-    MESSAGE_PAYLOAD_STRING * payload = (MESSAGE_PAYLOAD_STRING *)&message->reserved;
-    char * text = payload->text;
+    MESSAGE_PAYLOAD_STRING *payload = (MESSAGE_PAYLOAD_STRING *)&message->reserved;
+    char *text = payload->text;
 
     try
     {

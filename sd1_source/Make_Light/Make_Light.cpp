@@ -5,7 +5,7 @@
 
 dword g_eventData;
 
-dword MAKE_LIGHT::Init(void * api)
+dword MAKE_LIGHT::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -29,7 +29,7 @@ dword MAKE_LIGHT::Init(void * api)
     return 1;
 }
 
-dword MAKE_LIGHT::ProcessMessage(MESSAGE * message)
+dword MAKE_LIGHT::ProcessMessage(MESSAGE *message)
 {
     MESSAGE_HEAD head;
     long count;
@@ -37,7 +37,7 @@ dword MAKE_LIGHT::ProcessMessage(MESSAGE * message)
     long target;
     float a;
     float b;
-    MAKE_LIGHT_FRAME * frame;
+    MAKE_LIGHT_FRAME *frame;
     char name[MAX_PATH];
 
     if (!message)
@@ -73,7 +73,7 @@ dword MAKE_LIGHT::ProcessMessage(MESSAGE * message)
                     m_entries[m_164].light = m_service->v38();
                     if (m_entries[m_164].light >= 0)
                     {
-                        MAKE_LIGHT_NODE * node = (MAKE_LIGHT_NODE *)m_service->v40(m_entries[m_164].light);
+                        MAKE_LIGHT_NODE *node = (MAKE_LIGHT_NODE *)m_service->v40(m_entries[m_164].light);
 
                         node->m_34 = 1.8f;
                         node->m_30 = 0.3f;

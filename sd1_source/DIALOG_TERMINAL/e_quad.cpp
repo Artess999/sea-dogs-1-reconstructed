@@ -1,7 +1,7 @@
 #include <windows.h>
 #include "DIALOG_TERMINAL.h"
 
-int DT_TEXT::FindTextTag(int start, char ** out)
+int DT_TEXT::FindTextTag(int start, char **out)
 {
     if (!m_rawData)
         return -1;
@@ -26,7 +26,7 @@ int DT_TEXT::FindTextTag(int start, char ** out)
     }
 }
 
-int DT_TEXT::FindActionTag(int start, char ** out)
+int DT_TEXT::FindActionTag(int start, char **out)
 {
     if (!m_rawData)
         return -1;

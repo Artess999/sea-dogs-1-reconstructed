@@ -4,14 +4,14 @@
 #include "SAIL.h"
 
 // Texture/group lookup tables in .rdata.
-signed char g_map32[32] = { 0, 0, 0, 1, 2, 2, 2, 3, 0, 1, 1, 1, 2, 3, 3, 3,
-                            4, 4, 4, 5, 6, 6, 6, 7, 4, 5, 5, 5, 6, 7, 7, 7 };
-signed char g_group32[32] = { 0,  1,  2,  8,  3,  9,  10, 11, 4,  5,  6,  12, 7,  13, 14, 15,
-                              16, 17, 18, 24, 19, 25, 26, 27, 20, 21, 22, 28, 23, 29, 30, 31 };
-signed char g_group8Map[8] = { 0, 0, 0, 1, 0, 1, 1, 1 };
-signed char g_group8[8] = { 0, 1, 2, 4, 3, 5, 6, 7 };
-signed char g_map16[16] = { 0, 0, 0, 0, 1, 1, 1, 2, 3, 1, 2, 2, 2, 3, 3, 3 };
-signed char g_group16[16] = { 0, 1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 7, 8, 13, 14, 15 };
+signed char g_map32[32] = {0, 0, 0, 1, 2, 2, 2, 3, 0, 1, 1, 1, 2, 3, 3, 3,
+                           4, 4, 4, 5, 6, 6, 6, 7, 4, 5, 5, 5, 6, 7, 7, 7};
+signed char g_group32[32] = {0,  1,  2,  8,  3,  9,  10, 11, 4,  5,  6,  12, 7,  13, 14, 15,
+                             16, 17, 18, 24, 19, 25, 26, 27, 20, 21, 22, 28, 23, 29, 30, 31};
+signed char g_group8Map[8] = {0, 0, 0, 1, 0, 1, 1, 1};
+signed char g_group8[8] = {0, 1, 2, 4, 3, 5, 6, 7};
+signed char g_map16[16] = {0, 0, 0, 0, 1, 1, 1, 2, 3, 1, 2, 2, 2, 3, 3, 3};
+signed char g_group16[16] = {0, 1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 7, 8, 13, 14, 15};
 
 static __forceinline float NoiseSum4()
 {
@@ -27,7 +27,7 @@ static __forceinline float NoiseSum4()
     return a + b + c + d;
 }
 
-static __forceinline void SetTri(SAIL_TRI & tri, dword a, dword b, dword c, dword color)
+static __forceinline void SetTri(SAIL_TRI &tri, dword a, dword b, dword c, dword color)
 {
     tri.a = a;
     tri.b = b;
@@ -39,7 +39,7 @@ static __forceinline void SetTri(SAIL_TRI & tri, dword a, dword b, dword c, dwor
 // SAIL_CLOTH
 // ---------------------------------------------------------------------------
 
-SAIL_CLOTH::SAIL_CLOTH(SAIL_DESC * desc, int a3, int a4)
+SAIL_CLOTH::SAIL_CLOTH(SAIL_DESC *desc, int a3, int a4)
 {
     m_color1 = (dword)a3;
     m_color2 = (dword)a4;
@@ -85,7 +85,7 @@ void SAIL_CLOTH::Reset()
 {
 }
 
-void SAIL_CLOTH::ApplyColors(float * color, float * unused)
+void SAIL_CLOTH::ApplyColors(float *color, float *unused)
 {
     (void)color;
     (void)unused;
@@ -155,9 +155,9 @@ double SAIL_CLOTH::GetAngle()
 // SAIL_MESH (LOD0)
 // ---------------------------------------------------------------------------
 
-void SAIL_MESH::BuildVertex(unsigned int gx, unsigned int gy, int index, SAIL_DESC * desc)
+void SAIL_MESH::BuildVertex(unsigned int gx, unsigned int gy, int index, SAIL_DESC *desc)
 {
-    SAIL_VERTEX * v = &m_verts[index];
+    SAIL_VERTEX *v = &m_verts[index];
     v->u = (float)gx * 0.248249992f;
     v->v = (float)gy * 0.248249992f;
     float py = (float)gy * 0.25f;
@@ -169,7 +169,7 @@ void SAIL_MESH::BuildVertex(unsigned int gx, unsigned int gy, int index, SAIL_DE
     float fy = (1.0f - d1 * 0.4f) * py;
     float a = 1.0f - fy;
     float b = 1.0f - fx;
-    SAIL_RENDER_VERTEX * rv = &m_render[gx + gy * 5];
+    SAIL_RENDER_VERTEX *rv = &m_render[gx + gy * 5];
     v->x = (fy * desc->m_d[0] + a * desc->m_a[0]) * b + (fy * desc->m_c[0] + a * desc->m_b[0]) * fx;
     rv->baseX = v->x;
     v->y = (fy * desc->m_d[1] + a * desc->m_a[1]) * b + (fy * desc->m_c[1] + a * desc->m_b[1]) * fx;
@@ -192,7 +192,7 @@ void SAIL_MESH::BuildVertex(unsigned int gx, unsigned int gy, int index, SAIL_DE
     }
 }
 
-SAIL_MESH::SAIL_MESH(SAIL_DESC * desc, int a3, int a4) : SAIL_CLOTH(desc, a3, a4)
+SAIL_MESH::SAIL_MESH(SAIL_DESC *desc, int a3, int a4) : SAIL_CLOTH(desc, a3, a4)
 {
     m_render = (SAIL_RENDER_VERTEX *)(((dword)m_renderStorage + 0xF) & ~0xFu);
     memset(m_render, 0, sizeof(m_renderStorage));
@@ -331,7 +331,7 @@ void SAIL_MESH::UpdateLod()
     }
 }
 
-void SAIL_MESH::ApplyColors(float * color, float * unused)
+void SAIL_MESH::ApplyColors(float *color, float *unused)
 {
     (void)unused;
     for (unsigned int i = 0; i < 25; ++i)
@@ -476,6 +476,7 @@ void SAIL_MESH_LOD0::UpdateVertexA(int index)
     m_verts[m_render[index].index].y = d * m_ny + m_render[index].baseY;
     m_verts[m_render[index].index].z = d * m_nz + m_render[index].baseZ;
 }
+
 void SAIL_MESH_LOD0::UpdateVertexB(int index)
 {
     float avg = (m_render[index - 5].pos + m_render[index + 5].pos + m_render[index + 1].pos) * 0.25f;
@@ -498,6 +499,7 @@ void SAIL_MESH_LOD0::UpdateVertexB(int index)
     m_verts[m_render[index].index].y = d * m_ny + m_render[index].baseY;
     m_verts[m_render[index].index].z = d * m_nz + m_render[index].baseZ;
 }
+
 void SAIL_MESH_LOD0::UpdateVertexC(int index)
 {
     float avg = (m_render[index - 5].pos + m_render[index + 5].pos + m_render[index - 1].pos) * 0.25f;
@@ -520,6 +522,7 @@ void SAIL_MESH_LOD0::UpdateVertexC(int index)
     m_verts[m_render[index].index].y = d * m_ny + m_render[index].baseY;
     m_verts[m_render[index].index].z = d * m_nz + m_render[index].baseZ;
 }
+
 void SAIL_MESH_LOD0::UpdateVertexD(int index)
 {
     float avg = (m_render[index - 5].pos + m_render[index + 1].pos + m_render[index - 1].pos) * 0.25f;
@@ -542,15 +545,15 @@ void SAIL_MESH_LOD0::UpdateVertexD(int index)
     m_verts[m_render[index].index].y = d * m_ny + m_render[index].baseY;
     m_verts[m_render[index].index].z = d * m_nz + m_render[index].baseZ;
 }
+
 void SAIL_MESH_LOD0::UpdateVertexE(int index, float scale)
 {
     float avg =
         (m_render[index - 5].pos + m_render[index + 5].pos + m_render[index + 1].pos + m_render[index - 1].pos) * 0.25f;
     float v = ((avg - m_render[index].pos) * 0.7f + m_render[index].force + m_windB) * 0.01f + m_render[index].vel;
     m_render[index].vel = v;
-    v = (m_render[index + 5].vel + m_render[index - 5].vel + m_render[index + 1].vel + m_render[index - 1].vel) *
-            0.001f +
-        v;
+    v = (m_render[index + 5].vel + m_render[index - 5].vel + m_render[index + 1].vel + m_render[index - 1].vel) * 0.001f
+        + v;
     m_render[index].vel = v;
     m_render[index].pos = v + m_render[index].pos;
     m_render[index].vel = m_render[index].vel * 0.9f;
@@ -567,6 +570,7 @@ void SAIL_MESH_LOD0::UpdateVertexE(int index, float scale)
     m_verts[m_render[index].index].y = d * m_ny + m_render[index].baseY;
     m_verts[m_render[index].index].z = d * m_nz + m_render[index].baseZ;
 }
+
 void SAIL_MESH_LOD0::UpdateVertexF(int index, float scale)
 {
     float avg = (m_render[index - 5].pos + m_render[index + 5].pos + m_render[index + 1].pos) * 0.25f;
@@ -589,6 +593,7 @@ void SAIL_MESH_LOD0::UpdateVertexF(int index, float scale)
     m_verts[m_render[index].index].y = d * m_ny + m_render[index].baseY;
     m_verts[m_render[index].index].z = d * m_nz + m_render[index].baseZ;
 }
+
 void SAIL_MESH_LOD0::UpdateVertexG(int index, float scale)
 {
     float avg = (m_render[index - 5].pos + m_render[index + 5].pos + m_render[index - 1].pos) * 0.25f;
@@ -611,6 +616,7 @@ void SAIL_MESH_LOD0::UpdateVertexG(int index, float scale)
     m_verts[m_render[index].index].y = d * m_ny + m_render[index].baseY;
     m_verts[m_render[index].index].z = d * m_nz + m_render[index].baseZ;
 }
+
 void SAIL_MESH_LOD0::UpdateVertexH(int index, float scale)
 {
     float avg = (m_render[index - 5].pos + m_render[index + 1].pos + m_render[index - 1].pos) * 0.25f;
@@ -633,10 +639,11 @@ void SAIL_MESH_LOD0::UpdateVertexH(int index, float scale)
     m_verts[m_render[index].index].y = d * m_ny + m_render[index].baseY;
     m_verts[m_render[index].index].z = d * m_nz + m_render[index].baseZ;
 }
+
 void SAIL_MESH_LOD0::MoveVertexToward(int target, int source, float t)
 {
-    SAIL_VERTEX * vt = &m_verts[m_render[target].index];
-    SAIL_VERTEX * vs = &m_verts[m_render[source].index];
+    SAIL_VERTEX *vt = &m_verts[m_render[target].index];
+    SAIL_VERTEX *vs = &m_verts[m_render[source].index];
     vt->x = (vt->x - vs->x) * t;
     vt->y = (vt->y - vs->y) * t;
     vt->z = (vt->z - vs->z) * t;
@@ -653,9 +660,9 @@ void SAIL_MESH_LOD0::AddVertexPosition(int target, int source)
 
 void SAIL_MESH_LOD0::CommitVertex(int index, float scale)
 {
-    SAIL_RENDER_VERTEX * r = &m_render[index];
+    SAIL_RENDER_VERTEX *r = &m_render[index];
     float d = scale * m_offset * r->pos;
-    SAIL_VERTEX * v = &m_verts[r->index];
+    SAIL_VERTEX *v = &m_verts[r->index];
     v->x = d * m_nx + r->baseX;
     v->y = d * m_ny + r->baseY;
     v->z = d * m_nz + r->baseZ;
@@ -695,7 +702,7 @@ byte SAIL_MESH_LOD0::GetFlagB()
 // SAIL_MESH_LOD0 constructor
 // ---------------------------------------------------------------------------
 
-SAIL_MESH_LOD0::SAIL_MESH_LOD0(SAIL_DESC * desc, int a3, int a4, char a5) : SAIL_MESH(desc, a3, a4)
+SAIL_MESH_LOD0::SAIL_MESH_LOD0(SAIL_DESC *desc, int a3, int a4, char a5) : SAIL_MESH(desc, a3, a4)
 {
     m_0A58 = m_level;
     m_0A5C = 0;
@@ -733,9 +740,9 @@ SAIL_MESH_LOD0::SAIL_MESH_LOD0(SAIL_DESC * desc, int a3, int a4, char a5) : SAIL
 // SAIL_MESH_LOD1 (15 vertices, 16/4/1 triangles)
 // ---------------------------------------------------------------------------
 
-void SAIL_MESH_LOD1::BuildVertex(unsigned int gx, unsigned int gy, int renderIndex, int clothIndex, SAIL_DESC * desc)
+void SAIL_MESH_LOD1::BuildVertex(unsigned int gx, unsigned int gy, int renderIndex, int clothIndex, SAIL_DESC *desc)
 {
-    SAIL_VERTEX * v = &m_verts[clothIndex];
+    SAIL_VERTEX *v = &m_verts[clothIndex];
     v->u = (float)gx * 0.248249992f;
     v->v = (float)gy * 0.248249992f;
     float py = (float)gy * 0.25f;
@@ -763,7 +770,7 @@ void SAIL_MESH_LOD1::BuildVertex(unsigned int gx, unsigned int gy, int renderInd
         d = 0.0f;
     if (d > 1.0f)
         d = 1.0f;
-    SAIL_RENDER_VERTEX * rv = &m_render[renderIndex];
+    SAIL_RENDER_VERTEX *rv = &m_render[renderIndex];
     float shade = (0.25f - (a - 0.5f) * (a - 0.5f)) * 4.0f * d * 2.15f;
     rv->minPos = shade;
     rv->pos = shade;
@@ -785,7 +792,7 @@ void SAIL_MESH_LOD1::BuildVertex(unsigned int gx, unsigned int gy, int renderInd
     }
 }
 
-void SAIL_MESH_LOD1::CalcTargetPos(unsigned int gx, unsigned int gy, int index, SAIL_DESC * desc)
+void SAIL_MESH_LOD1::CalcTargetPos(unsigned int gx, unsigned int gy, int index, SAIL_DESC *desc)
 {
     float f1 = (float)gy * 0.25f;
     float ratio = 1.0f;
@@ -803,7 +810,7 @@ void SAIL_MESH_LOD1::CalcTargetPos(unsigned int gx, unsigned int gy, int index, 
     m_target[index][2] = ((f1 * desc->m_d[2] + az) - bz) * ratio + bz;
 }
 
-SAIL_MESH_LOD1::SAIL_MESH_LOD1(SAIL_DESC * desc, int a3, int a4) : SAIL_CLOTH(desc, a3, a4)
+SAIL_MESH_LOD1::SAIL_MESH_LOD1(SAIL_DESC *desc, int a3, int a4) : SAIL_CLOTH(desc, a3, a4)
 {
     m_render = (SAIL_RENDER_VERTEX *)(((dword)m_renderStorage + 0xF) & ~0xFu);
     memset(m_render, 0, sizeof(m_renderStorage));
@@ -929,7 +936,7 @@ void SAIL_MESH_LOD1::UpdateLod()
     }
 }
 
-void SAIL_MESH_LOD1::ApplyColors(float * color, float * unused)
+void SAIL_MESH_LOD1::ApplyColors(float *color, float *unused)
 {
     (void)unused;
     for (unsigned int i = 0; i < 15; ++i)
@@ -987,7 +994,7 @@ void SAIL_MESH_LOD1::Release()
 void SAIL_MESH_LOD1::ChangeColors(int a, int b)
 {
     dword oldColor = m_color2;
-    SAIL_TRI * f32 = m_faces32;
+    SAIL_TRI *f32 = m_faces32;
     for (int n1 = 16; n1 != 0; --n1, ++f32)
     {
         if (f32->color == oldColor)
@@ -995,8 +1002,8 @@ void SAIL_MESH_LOD1::ChangeColors(int a, int b)
         else
             f32->color = (dword)b;
     }
-    SAIL_TRI * f8 = m_faces8;
-    SAIL_TRI * f32b = m_faces32;
+    SAIL_TRI *f8 = m_faces8;
+    SAIL_TRI *f32b = m_faces32;
     for (int n2 = 4; n2 != 0; --n2, ++f8, ++f32b)
     {
         if (f8->color == oldColor)
@@ -1125,15 +1132,15 @@ void SAIL_MESH_LOD1_LOW::BlendTarget(int index)
 
 void SAIL_MESH_LOD1_LOW::CommitVertex(int index)
 {
-    SAIL_RENDER_VERTEX * r = &m_render[index];
+    SAIL_RENDER_VERTEX *r = &m_render[index];
     float d = m_offset * r->pos;
-    SAIL_VERTEX * v = &m_verts[r->index];
+    SAIL_VERTEX *v = &m_verts[r->index];
     v->x = d * m_nx + r->baseX;
     v->y = d * m_ny + r->baseY;
     v->z = d * m_nz + r->baseZ;
 }
 
-SAIL_MESH_LOD1_LOW::SAIL_MESH_LOD1_LOW(SAIL_DESC * desc, int a3, int a4, char a5) : SAIL_MESH_LOD1(desc, a3, a4)
+SAIL_MESH_LOD1_LOW::SAIL_MESH_LOD1_LOW(SAIL_DESC *desc, int a3, int a4, char a5) : SAIL_MESH_LOD1(desc, a3, a4)
 {
     m_6E0 = m_level;
     m_6E4 = 0;
@@ -1344,7 +1351,7 @@ void SAIL_MESH_LOD0::Advance(int delta)
             if (m_0A60 < 0x65)
             {
                 float d = m_render[10].pos * m_offset * f6;
-                SAIL_VERTEX * vt = &m_verts[m_render[10].index];
+                SAIL_VERTEX *vt = &m_verts[m_render[10].index];
                 vt->x = d * m_nx + m_render[10].baseX;
                 vt->y = d * m_ny + m_render[10].baseY;
                 vt->z = d * m_nz + m_render[10].baseZ;
@@ -1479,7 +1486,7 @@ void SAIL_MESH_LOD0::Advance(int delta)
     if (m_level >= 2)
         return;
 
-    SAIL_RENDER_VERTEX * r = m_render;
+    SAIL_RENDER_VERTEX *r = m_render;
     if (m_level == 1)
     {
         {
@@ -1499,7 +1506,7 @@ void SAIL_MESH_LOD0::Advance(int delta)
             if (r[10].pos < r[10].minPos)
                 r[10].pos = r[10].minPos;
             float d = m_offset * r[10].pos;
-            SAIL_VERTEX * vt = &m_verts[r[10].index];
+            SAIL_VERTEX *vt = &m_verts[r[10].index];
             vt->x = d * m_nx + r[10].baseX;
             vt->y = d * m_ny + r[10].baseY;
             vt->z = d * m_nz + r[10].baseZ;
@@ -1521,7 +1528,7 @@ void SAIL_MESH_LOD0::Advance(int delta)
             if (r[12].pos < r[12].minPos)
                 r[12].pos = r[12].minPos;
             float d = m_offset * r[12].pos;
-            SAIL_VERTEX * vt = &m_verts[r[12].index];
+            SAIL_VERTEX *vt = &m_verts[r[12].index];
             vt->x = d * m_nx + r[12].baseX;
             vt->y = d * m_ny + r[12].baseY;
             vt->z = d * m_nz + r[12].baseZ;
@@ -1543,7 +1550,7 @@ void SAIL_MESH_LOD0::Advance(int delta)
             if (r[14].pos < r[14].minPos)
                 r[14].pos = r[14].minPos;
             float d = m_offset * r[14].pos;
-            SAIL_VERTEX * vt = &m_verts[r[14].index];
+            SAIL_VERTEX *vt = &m_verts[r[14].index];
             vt->x = d * m_nx + r[14].baseX;
             vt->y = d * m_ny + r[14].baseY;
             vt->z = d * m_nz + r[14].baseZ;
@@ -1565,7 +1572,7 @@ void SAIL_MESH_LOD0::Advance(int delta)
             if (r[22].pos < r[22].minPos)
                 r[22].pos = r[22].minPos;
             float d = m_offset * r[22].pos;
-            SAIL_VERTEX * vt = &m_verts[r[22].index];
+            SAIL_VERTEX *vt = &m_verts[r[22].index];
             vt->x = d * m_nx + r[22].baseX;
             vt->y = d * m_ny + r[22].baseY;
             vt->z = d * m_nz + r[22].baseZ;
@@ -1590,7 +1597,7 @@ void SAIL_MESH_LOD0::Advance(int delta)
         if (r[5].pos < r[5].minPos)
             r[5].pos = r[5].minPos;
         float d = m_offset * r[5].pos;
-        SAIL_VERTEX * vt = &m_verts[r[5].index];
+        SAIL_VERTEX *vt = &m_verts[r[5].index];
         vt->x = d * m_nx + r[5].baseX;
         vt->y = d * m_ny + r[5].baseY;
         vt->z = d * m_nz + r[5].baseZ;
@@ -1610,7 +1617,7 @@ void SAIL_MESH_LOD0::Advance(int delta)
         if (r[6].pos < r[6].minPos)
             r[6].pos = r[6].minPos;
         float d = m_offset * r[6].pos;
-        SAIL_VERTEX * vt = &m_verts[r[6].index];
+        SAIL_VERTEX *vt = &m_verts[r[6].index];
         vt->x = d * m_nx + r[6].baseX;
         vt->y = d * m_ny + r[6].baseY;
         vt->z = d * m_nz + r[6].baseZ;
@@ -1630,7 +1637,7 @@ void SAIL_MESH_LOD0::Advance(int delta)
         if (r[7].pos < r[7].minPos)
             r[7].pos = r[7].minPos;
         float d = m_offset * r[7].pos;
-        SAIL_VERTEX * vt = &m_verts[r[7].index];
+        SAIL_VERTEX *vt = &m_verts[r[7].index];
         vt->x = d * m_nx + r[7].baseX;
         vt->y = d * m_ny + r[7].baseY;
         vt->z = d * m_nz + r[7].baseZ;
@@ -1650,7 +1657,7 @@ void SAIL_MESH_LOD0::Advance(int delta)
         if (r[8].pos < r[8].minPos)
             r[8].pos = r[8].minPos;
         float d = m_offset * r[8].pos;
-        SAIL_VERTEX * vt = &m_verts[r[8].index];
+        SAIL_VERTEX *vt = &m_verts[r[8].index];
         vt->x = d * m_nx + r[8].baseX;
         vt->y = d * m_ny + r[8].baseY;
         vt->z = d * m_nz + r[8].baseZ;
@@ -1672,7 +1679,7 @@ void SAIL_MESH_LOD0::Advance(int delta)
         if (r[9].pos < r[9].minPos)
             r[9].pos = r[9].minPos;
         float d = m_offset * r[9].pos;
-        SAIL_VERTEX * vt = &m_verts[r[9].index];
+        SAIL_VERTEX *vt = &m_verts[r[9].index];
         vt->x = d * m_nx + r[9].baseX;
         vt->y = d * m_ny + r[9].baseY;
         vt->z = d * m_nz + r[9].baseZ;
@@ -1694,7 +1701,7 @@ void SAIL_MESH_LOD0::Advance(int delta)
         if (r[10].pos < r[10].minPos)
             r[10].pos = r[10].minPos;
         float d = m_offset * r[10].pos;
-        SAIL_VERTEX * vt = &m_verts[r[10].index];
+        SAIL_VERTEX *vt = &m_verts[r[10].index];
         vt->x = d * m_nx + r[10].baseX;
         vt->y = d * m_ny + r[10].baseY;
         vt->z = d * m_nz + r[10].baseZ;
@@ -1714,7 +1721,7 @@ void SAIL_MESH_LOD0::Advance(int delta)
         if (r[11].pos < r[11].minPos)
             r[11].pos = r[11].minPos;
         float d = m_offset * r[11].pos;
-        SAIL_VERTEX * vt = &m_verts[r[11].index];
+        SAIL_VERTEX *vt = &m_verts[r[11].index];
         vt->x = d * m_nx + r[11].baseX;
         vt->y = d * m_ny + r[11].baseY;
         vt->z = d * m_nz + r[11].baseZ;
@@ -1809,7 +1816,7 @@ void SAIL_MESH_LOD1_LOW::Advance(int delta)
             m_6E8 = 0;
             if (m_level < 2)
             {
-                SAIL_RENDER_VERTEX * r = m_render;
+                SAIL_RENDER_VERTEX *r = m_render;
                 if (m_level != 1)
                 {
                     {
@@ -1828,7 +1835,7 @@ void SAIL_MESH_LOD1_LOW::Advance(int delta)
                         if (r[1].pos < r[1].minPos)
                             r[1].pos = r[1].minPos;
                         float d = m_offset * r[1].pos;
-                        SAIL_VERTEX * vt = &m_verts[r[1].index];
+                        SAIL_VERTEX *vt = &m_verts[r[1].index];
                         vt->x = d * m_nx + r[1].baseX;
                         vt->y = d * m_ny + r[1].baseY;
                         vt->z = d * m_nz + r[1].baseZ;
@@ -1849,7 +1856,7 @@ void SAIL_MESH_LOD1_LOW::Advance(int delta)
                         if (r[3].pos < r[3].minPos)
                             r[3].pos = r[3].minPos;
                         float d = m_offset * r[3].pos;
-                        SAIL_VERTEX * vt = &m_verts[r[3].index];
+                        SAIL_VERTEX *vt = &m_verts[r[3].index];
                         vt->x = d * m_nx + r[3].baseX;
                         vt->y = d * m_ny + r[3].baseY;
                         vt->z = d * m_nz + r[3].baseZ;
@@ -1879,7 +1886,7 @@ void SAIL_MESH_LOD1_LOW::Advance(int delta)
                     if (r[3].pos < r[3].minPos)
                         r[3].pos = r[3].minPos;
                     float d = m_offset * r[3].pos;
-                    SAIL_VERTEX * vt = &m_verts[r[3].index];
+                    SAIL_VERTEX *vt = &m_verts[r[3].index];
                     vt->x = d * m_nx + r[3].baseX;
                     vt->y = d * m_ny + r[3].baseY;
                     vt->z = d * m_nz + r[3].baseZ;
@@ -1901,7 +1908,7 @@ void SAIL_MESH_LOD1_LOW::Advance(int delta)
                     if (r[12].pos < r[12].minPos)
                         r[12].pos = r[12].minPos;
                     float d = m_offset * r[12].pos;
-                    SAIL_VERTEX * vt = &m_verts[r[12].index];
+                    SAIL_VERTEX *vt = &m_verts[r[12].index];
                     vt->x = d * m_nx + r[12].baseX;
                     vt->y = d * m_ny + r[12].baseY;
                     vt->z = d * m_nz + r[12].baseZ;
@@ -1914,10 +1921,10 @@ void SAIL_MESH_LOD1_LOW::Advance(int delta)
     }
 
     m_6DF = 0;
-    SAIL_RENDER_VERTEX * r = m_render;
+    SAIL_RENDER_VERTEX *r = m_render;
     {
         float d = r[10].pos * m_offset;
-        SAIL_VERTEX * vt = &m_verts[r[10].index];
+        SAIL_VERTEX *vt = &m_verts[r[10].index];
         vt->x = d * m_nx + r[10].baseX;
         vt->y = d * m_ny + r[10].baseY;
         vt->z = d * m_nz + r[10].baseZ;

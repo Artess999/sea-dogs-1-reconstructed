@@ -22,7 +22,7 @@ NSEA_BASE::NSEA_BASE()
     m_handle = -1;
 }
 
-dword NSEA_BASE::Init(void * api)
+dword NSEA_BASE::Init(void *api)
 {
     (void)api;
     m_flags = 0x10;
@@ -35,7 +35,7 @@ dword NSEA_BASE::Realize(dword delta)
     return 0;
 }
 
-dword NSEA_BASE::ProcessMessage(MESSAGE * message)
+dword NSEA_BASE::ProcessMessage(MESSAGE *message)
 {
     (void)message;
     return 0;
@@ -69,7 +69,7 @@ dword NSEA_BASE::f4(dword a, dword b)
 // Small vector / 3x3 matrix helpers.
 // ---------------------------------------------------------------------------
 
-NSEA_VEC3 * __fastcall Vec3Set(NSEA_VEC3 * out, float x, float y, float z)
+NSEA_VEC3 *__fastcall Vec3Set(NSEA_VEC3 *out, float x, float y, float z)
 {
     out->x = x;
     out->y = y;
@@ -77,16 +77,16 @@ NSEA_VEC3 * __fastcall Vec3Set(NSEA_VEC3 * out, float x, float y, float z)
     return out;
 }
 
-NSEA_VEC3 * NSEA_VEC3::Copy(const NSEA_VEC3 * src)
+NSEA_VEC3 *NSEA_VEC3::Copy(const NSEA_VEC3 *src)
 {
-    NSEA_VEC3 * result = this;
+    NSEA_VEC3 *result = this;
     result->x = src->x;
     result->y = src->y;
     result->z = src->z;
     return result;
 }
 
-NSEA_VEC3 * __fastcall Vec3Div(NSEA_VEC3 * out, const NSEA_VEC3 * src, float scale)
+NSEA_VEC3 *__fastcall Vec3Div(NSEA_VEC3 *out, const NSEA_VEC3 *src, float scale)
 {
     NSEA_VEC3 t;
     t.x = src->x / scale;
@@ -96,7 +96,7 @@ NSEA_VEC3 * __fastcall Vec3Div(NSEA_VEC3 * out, const NSEA_VEC3 * src, float sca
     return out;
 }
 
-NSEA_VEC3 * __fastcall Mat3MulVec(NSEA_VEC3 * out, const NSEA_MAT3 * m, const NSEA_VEC3 * v)
+NSEA_VEC3 *__fastcall Mat3MulVec(NSEA_VEC3 *out, const NSEA_MAT3 *m, const NSEA_VEC3 *v)
 {
     NSEA_VEC3 t;
     t.x = m->m[2] * v->z + m->m[1] * v->y + m->m[0] * v->x;
@@ -106,7 +106,7 @@ NSEA_VEC3 * __fastcall Mat3MulVec(NSEA_VEC3 * out, const NSEA_MAT3 * m, const NS
     return out;
 }
 
-NSEA_MAT3 * __fastcall Mat3MulMat(NSEA_MAT3 * out, const NSEA_MAT3 * a, const NSEA_MAT3 * b)
+NSEA_MAT3 *__fastcall Mat3MulMat(NSEA_MAT3 *out, const NSEA_MAT3 *a, const NSEA_MAT3 *b)
 {
     NSEA_MAT3 t;
     t.m[0] = a->m[0] * b->m[0] + a->m[1] * b->m[3] + a->m[2] * b->m[6];
@@ -122,7 +122,7 @@ NSEA_MAT3 * __fastcall Mat3MulMat(NSEA_MAT3 * out, const NSEA_MAT3 * a, const NS
     return out;
 }
 
-NSEA_MAT3 * __fastcall Mat3Scale(NSEA_MAT3 * out, const NSEA_VEC3 * s)
+NSEA_MAT3 *__fastcall Mat3Scale(NSEA_MAT3 *out, const NSEA_VEC3 *s)
 {
     NSEA_MAT3 v;
     v.m[0] = s->x;

@@ -9,16 +9,16 @@
 // The nine menu rows, in the order BuildMenu adds them. The loop walks the
 // array by pointer, so the reference compares against the address just past
 // the ninth entry.
-static char * g_items[] = { "Character editor",    "Dialog viewer", "Quest editor", "Item editor", "Ship editor",
-                            "Action files editor", "Tactic",        "Game",         "Exit" };
+static char *g_items[] = {"Character editor",    "Dialog viewer", "Quest editor", "Item editor", "Ship editor",
+                          "Action files editor", "Tactic",        "Game",         "Exit"};
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
     return new TOOLS_LAUNCHER;
 }
 
-dword TOOLS_LAUNCHER::Init(void * api)
+dword TOOLS_LAUNCHER::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -53,33 +53,33 @@ dword TOOLS_LAUNCHER::Realize(dword delta)
 
     switch (m_page)
     {
-    case 0:
-        m_handle[0] = Load("character_editor");
-        return 0;
-    case 1:
-        m_handle[1] = Load("dialog_editor");
-        return 0;
-    case 2:
-        m_handle[4] = Load("quest_editor");
-        return 0;
-    case 4:
-        m_handle[0] = Load("tools_shipeditor");
-        return 0;
-    case 5:
-        m_handle[2] = Load("action_editor");
-        return 0;
-    case 6:
-        m_handle[3] = Load("tools_tactic");
-        return 0;
-    case 0xFF:
-        BuildMenu();
-        return 0;
+        case 0:
+            m_handle[0] = Load("character_editor");
+            return 0;
+        case 1:
+            m_handle[1] = Load("dialog_editor");
+            return 0;
+        case 2:
+            m_handle[4] = Load("quest_editor");
+            return 0;
+        case 4:
+            m_handle[0] = Load("tools_shipeditor");
+            return 0;
+        case 5:
+            m_handle[2] = Load("action_editor");
+            return 0;
+        case 6:
+            m_handle[3] = Load("tools_tactic");
+            return 0;
+        case 0xFF:
+            BuildMenu();
+            return 0;
     }
 
     return 0;
 }
 
-dword TOOLS_LAUNCHER::ProcessMessage(MESSAGE * message)
+dword TOOLS_LAUNCHER::ProcessMessage(MESSAGE *message)
 {
     if (!message)
         return 0;
@@ -88,42 +88,42 @@ dword TOOLS_LAUNCHER::ProcessMessage(MESSAGE * message)
 
     switch (msg.type)
     {
-    case 0x38D:
-        switch (message->reserved)
-        {
-        case 0:
-        case 1:
-        case 2:
-        case 3:
-        case 4:
-        case 5:
-        case 6:
-            m_page = message->reserved;
+        case 0x38D:
+            switch (message->reserved)
+            {
+                case 0:
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                case 5:
+                case 6:
+                    m_page = message->reserved;
+                    return 0;
+
+                case 7:
+                {
+                    LAUNCHER_DESC *current = (LAUNCHER_DESC *)m_api->v31();
+
+                    if (!current)
+                        return 0;
+
+                    LAUNCHER_DESC desc;
+                    memcpy(&desc, current, sizeof(desc));
+                    strcpy(desc.name, "core");
+                    m_api->v32(&desc, 1);
+                    return 0;
+                }
+
+                case 8:
+                    (VAPI_EVENT_OF(m_api))(m_api, 0x0B, 2, 0, 0);
+                    return 0;
+            }
             return 0;
 
-        case 7:
-        {
-            LAUNCHER_DESC * current = (LAUNCHER_DESC *)m_api->v31();
-
-            if (!current)
-                return 0;
-
-            LAUNCHER_DESC desc;
-            memcpy(&desc, current, sizeof(desc));
-            strcpy(desc.name, "core");
-            m_api->v32(&desc, 1);
+        case 0x391:
+            m_page = 0xFF;
             return 0;
-        }
-
-        case 8:
-            (VAPI_EVENT_OF(m_api))(m_api, 0x0B, 2, 0, 0);
-            return 0;
-        }
-        return 0;
-
-    case 0x391:
-        m_page = 0xFF;
-        return 0;
     }
 
     return 0;
@@ -164,7 +164,7 @@ dword TOOLS_LAUNCHER::BuildMenu()
     if ((long)m_screen[0].index < 0)
         return 0;
 
-    VAPI * view = (VAPI *)m_api->v60(m_screen[0].index);
+    VAPI *view = (VAPI *)m_api->v60(m_screen[0].index);
     m_screen[0].view = view;
 
     if (!view)
@@ -198,7 +198,7 @@ dword TOOLS_LAUNCHER::BuildMenu()
 
     (VAPI_EVENT_OF(view))(view, 0x38A, (dword)m_menu, -1, "ll", 3, m_api);
 
-    char ** p = g_items;
+    char **p = g_items;
 
     while ((long)p < (long)(g_items + 9))
     {
@@ -222,7 +222,7 @@ dword TOOLS_LAUNCHER::BuildMenu()
 // Opens the module in a fresh view and hands the view its control; -1 on
 // failure. The module handle lands in +0xA4, which is also the slot Realize
 // assigns for rows 0 and 4.
-void * TOOLS_LAUNCHER::Load(char * name)
+void *TOOLS_LAUNCHER::Load(char *name)
 {
     if ((long)m_screen[0].index >= 0)
         m_api->v52(m_screen[0].index);
@@ -232,7 +232,7 @@ void * TOOLS_LAUNCHER::Load(char * name)
     if ((long)m_screen[0].index < 0)
         return (void *)-1;
 
-    VAPI * view = (VAPI *)m_api->v60(m_screen[0].index);
+    VAPI *view = (VAPI *)m_api->v60(m_screen[0].index);
     m_screen[0].view = view;
 
     if (!view)
@@ -249,7 +249,7 @@ void * TOOLS_LAUNCHER::Load(char * name)
     box.bottom = size[1];
     view->v68(&box);
 
-    void * handle = (void *)view->v35(name, 0x200, 0);
+    void *handle = (void *)view->v35(name, 0x200, 0);
     m_handle[0] = handle;
     view->v65((dword)handle);
     view->v30(4);

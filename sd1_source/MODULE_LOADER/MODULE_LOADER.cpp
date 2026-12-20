@@ -21,7 +21,7 @@ static dword g_pending = 0;
 // (__isctype/_tolower -> __setmbcp). The reference .text is 0x4372 bytes and
 // .rdata 0x856 because of it; without it ours is 0x2a6e / 0x7c6. The same
 // closure shape is what notes/player.md records for the empty PLAYER module.
-float MODULE_LOADER_TextValue(char * text)
+float MODULE_LOADER_TextValue(char *text)
 {
     char scratch[64];
     double value = atof(text);
@@ -41,13 +41,13 @@ float MODULE_LOADER_TextValue(char * text)
 // rectangle at +0x30. The reference frame is 0x6C: the eight-byte screen size
 // at +0x04 and this 0x64-byte object at +0x0C.
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
     return new MODULE_LOADER;
 }
 
-dword MODULE_LOADER::Init(void * api)
+dword MODULE_LOADER::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -87,7 +87,7 @@ dword MODULE_LOADER::Realize(dword delta)
         m_world->v35("sea", 0x40, 0);
 
         dword sun = m_world->v35("sun", 0, 0);
-        Entity * entity = (Entity *)m_world->v40(sun);
+        Entity *entity = (Entity *)m_world->v40(sun);
 
         if (entity)
             entity->f4(1, 0);
@@ -99,7 +99,7 @@ dword MODULE_LOADER::Realize(dword delta)
 
         (VAPI_EVENT_OF(m_world))(m_world, 0x0E, sun, 0, "ffl", 0, 0x40160000, 0, 0, -1);
 
-        VIEW_STATE * camera = (VIEW_STATE *)m_world->v75(0);
+        VIEW_STATE *camera = (VIEW_STATE *)m_world->v75(0);
 
         if (camera)
             camera->handle = m_world->v35("camera_follow", 0x200, 0);
@@ -129,7 +129,7 @@ dword MODULE_LOADER::f5(dword a, dword b, dword c)
     return 0;
 }
 
-dword MODULE_LOADER::ProcessMessage(MESSAGE * message)
+dword MODULE_LOADER::ProcessMessage(MESSAGE *message)
 {
     (void)message;
     return 0;

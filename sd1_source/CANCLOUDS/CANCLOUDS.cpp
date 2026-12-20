@@ -9,12 +9,12 @@ static long g_texture = -1;
 static dword g_eventData;
 static const float s_rand_scale = 0.000030518509f;
 
-__declspec(dllexport) Entity * CreateEntity()
+__declspec(dllexport) Entity *CreateEntity()
 {
     return new CANCLOUDS;
 }
 
-dword CANCLOUDS::Init(void * api)
+dword CANCLOUDS::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -63,7 +63,7 @@ dword CANCLOUDS::f4(dword a, dword b)
 
     for (long i = 19; i >= 0; --i)
     {
-        CANCLOUDS_PARTICLE * p = &m_particle[i];
+        CANCLOUDS_PARTICLE *p = &m_particle[i];
 
         if (p->flags)
         {
@@ -80,7 +80,7 @@ dword CANCLOUDS::f4(dword a, dword b)
     return 1;
 }
 
-dword CANCLOUDS::ProcessMessage(MESSAGE * message)
+dword CANCLOUDS::ProcessMessage(MESSAGE *message)
 {
     if (!message)
         return 0;
@@ -132,7 +132,7 @@ dword CANCLOUDS::Realize(dword delta)
 
         for (long i = 0; i < 20; ++i)
         {
-            CANCLOUDS_PARTICLE * p = &m_particle[i];
+            CANCLOUDS_PARTICLE *p = &m_particle[i];
 
             if (!p->flags)
             {
@@ -141,9 +141,9 @@ dword CANCLOUDS::Realize(dword delta)
                 p->z = 0.0f;
 
                 float speed =
-                    (float)fabs((float)rand() * s_rand_scale / (float)sqrt(m_98 * m_98 + m_9C * m_9C + m_A0 * m_A0)) *
-                        4.5f +
-                    4.0f;
+                    (float)fabs((float)rand() * s_rand_scale / (float)sqrt(m_98 * m_98 + m_9C * m_9C + m_A0 * m_A0))
+                        * 4.5f
+                    + 4.0f;
 
                 p->vx = ((float)(rand() + rand() - 0x7FFE) * s_rand_scale * 0.5f + 0.1f) * m_98 * speed;
                 p->vy = ((float)(rand() + rand() - 0x7FFE) * s_rand_scale * 0.5f + 0.1f) * m_9C * speed;
@@ -170,7 +170,7 @@ dword CANCLOUDS::Realize(dword delta)
 
     for (long i = 19; i >= 0; --i)
     {
-        CANCLOUDS_PARTICLE * p = &m_particle[i];
+        CANCLOUDS_PARTICLE *p = &m_particle[i];
 
         if (p->flags)
         {

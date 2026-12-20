@@ -4,9 +4,9 @@
 // The log object the exception handlers write their function names to.
 class LOG
 {
-  public:
+public:
     virtual void v00();
-    virtual void v01(void * text);
+    virtual void v01(void *text);
 };
 
 #endif

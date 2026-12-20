@@ -4,7 +4,7 @@
 #include <string.h>
 #include "tacticlogic.h"
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
     return new TACTICLOGIC;
@@ -25,7 +25,7 @@ TACTICLOGIC::~TACTICLOGIC()
     }
 }
 
-dword TACTICLOGIC::Init(void * api)
+dword TACTICLOGIC::Init(void *api)
 {
     g_api = (VAPI *)api;
     if (!api)
@@ -122,7 +122,7 @@ int TACTICLOGIC::ShowResult(int index)
         int i;
         for (i = 0; i < 8; i++)
         {
-            TACTIC_SHIP * u = g_allShips[i];
+            TACTIC_SHIP *u = g_allShips[i];
             if (u)
             {
                 v22 += u->m_state.m_518 - u->m_state.m_51C;
@@ -134,7 +134,7 @@ int TACTICLOGIC::ShowResult(int index)
         }
         for (i = 0; i < 8; i++)
         {
-            TACTIC_SHIP * u = g_allShips[8 + i];
+            TACTIC_SHIP *u = g_allShips[8 + i];
             if (u)
             {
                 v20 += u->m_state.m_518 - u->m_state.m_51C;
@@ -224,10 +224,10 @@ dword TACTICLOGIC::Realize(dword delta)
         {
             if (g_allShips[0])
             {
-                TACTIC_ENTITY * ent = (TACTIC_ENTITY *)g_api->v40((dword)g_fortCannonId);
+                TACTIC_ENTITY *ent = (TACTIC_ENTITY *)g_api->v40((dword)g_fortCannonId);
                 if (ent)
                 {
-                    TACTIC_SHIP * s = ent->m_50;
+                    TACTIC_SHIP *s = ent->m_50;
                     if (s)
                     {
                         if (s->m_body.m_1C8 != g_allShips[0]->m_body.m_1C8)
@@ -256,18 +256,18 @@ dword TACTICLOGIC::Realize(dword delta)
 
         switch (m_result.m_140)
         {
-        case 0:
-            if (v18 && v17)
-                ShowResult(0);
-            break;
-        case 1:
-            if (v18)
-                ShowResult(1);
-            break;
-        case 2:
-            if (v17)
-                ShowResult(2);
-            break;
+            case 0:
+                if (v18 && v17)
+                    ShowResult(0);
+                break;
+            case 1:
+                if (v18)
+                    ShowResult(1);
+                break;
+            case 2:
+                if (v17)
+                    ShowResult(2);
+                break;
         }
     }
 
@@ -297,7 +297,7 @@ dword TACTICLOGIC::f5(dword a, dword b, dword c)
     return 0;
 }
 
-dword TACTICLOGIC::ProcessMessage(MESSAGE * message)
+dword TACTICLOGIC::ProcessMessage(MESSAGE *message)
 {
     if (!message)
         return 0;
@@ -305,33 +305,33 @@ dword TACTICLOGIC::ProcessMessage(MESSAGE * message)
     MESSAGE_HEAD head = message->head;
     switch (head.type)
     {
-    case 0x38D:
-        if (head.command == m_resultButton)
-        {
-            dword id = g_toolsApi->v42(g_toolsTactic2, 0);
-            (VAPI_EVENT_OF(g_toolsApi))(g_toolsApi, 0x391, id, (dword)-1, g_fmt_l2, 0);
-        }
-        break;
-    case 0x391:
-        if (m_result.m_140 == message->reserved)
-            ShowResult((int)message->reserved);
-        break;
-    case 0xBB8:
-        g_toolsApi = (VAPI *)message->reserved;
-        m_showResult = 1;
-        memcpy(&m_result, &((TACTIC_MESSAGE_BB8 *)message)->data, sizeof(m_result));
-        break;
+        case 0x38D:
+            if (head.command == m_resultButton)
+            {
+                dword id = g_toolsApi->v42(g_toolsTactic2, 0);
+                (VAPI_EVENT_OF(g_toolsApi))(g_toolsApi, 0x391, id, (dword)-1, g_fmt_l2, 0);
+            }
+            break;
+        case 0x391:
+            if (m_result.m_140 == message->reserved)
+                ShowResult((int)message->reserved);
+            break;
+        case 0xBB8:
+            g_toolsApi = (VAPI *)message->reserved;
+            m_showResult = 1;
+            memcpy(&m_result, &((TACTIC_MESSAGE_BB8 *)message)->data, sizeof(m_result));
+            break;
     }
     return 1;
 }
 
-int TACTICLOGIC::StartBattle(const char * missingName, char * oceanName)
+int TACTICLOGIC::StartBattle(const char *missingName, char *oceanName)
 {
     TACTIC_IDF temp;
     if (!g_api)
         return 0;
 
-    TACTIC_WORLD_INFO * info = (TACTIC_WORLD_INFO *)m_84->v31();
+    TACTIC_WORLD_INFO *info = (TACTIC_WORLD_INFO *)m_84->v31();
     if (!strlen(m_result.name))
     {
         strcpy(oceanName, g_ocean);
@@ -358,13 +358,13 @@ int TACTICLOGIC::StartBattle(const char * missingName, char * oceanName)
         return 0;
     }
 
-    TACTIC_ENTITY * ent = (TACTIC_ENTITY *)g_api->v40((dword)id);
+    TACTIC_ENTITY *ent = (TACTIC_ENTITY *)g_api->v40((dword)id);
     if (ent)
         ent->m_50 = m_ship;
 
     (VAPI_EVENT_OF(g_api))(g_api, 3005, (dword)m_seaSectorId, 0, g_fmt_l3, m_CE020);
     (VAPI_EVENT_OF(g_api))(g_api, 3000, (dword)m_seaSectorId, 0, g_fmt_s3, strlen(oceanName), oceanName);
-    const char * name = (const char *)(VAPI_EVENT_OF(g_api))(g_api, 19, (dword)m_seaSectorId, 0, 0);
+    const char *name = (const char *)(VAPI_EVENT_OF(g_api))(g_api, 19, (dword)m_seaSectorId, 0, 0);
     if (name)
         strcpy(m_resultText, name);
     (VAPI_EVENT_OF(g_api))(g_api, 23, (dword)m_seaSectorId, 0, g_fmt_l4, 1);
@@ -374,7 +374,7 @@ int TACTICLOGIC::StartBattle(const char * missingName, char * oceanName)
     g_fortCannonId = fortId;
     if (fortId > 0)
     {
-        TACTIC_ENTITY * fort = (TACTIC_ENTITY *)g_api->v40((dword)fortId);
+        TACTIC_ENTITY *fort = (TACTIC_ENTITY *)g_api->v40((dword)fortId);
         dword v16 = m_result.m_110;
         g_staticShip.m_body.m_1C8 = v16;
         if (fort)
@@ -391,8 +391,8 @@ int TACTICLOGIC::StartBattle(const char * missingName, char * oceanName)
 int TACTICLOGIC::LoadNames()
 {
     int i = 0;
-    char * dst;
-    const char * name;
+    char *dst;
+    const char *name;
     int count;
 
     m_goodsCount = 0;
@@ -442,10 +442,10 @@ int TACTICLOGIC::LoadShips()
 {
     char Buffer[256];
     int i;
-    char * name;
-    char * field534;
+    char *name;
+    char *field534;
     int loadedA;
-    TACTIC_SHIP ** slot;
+    TACTIC_SHIP **slot;
 
     memset(g_allShips, 0, 8 * sizeof(TACTIC_SHIP *));
     memset(g_allShips + 8, 0, 8 * sizeof(TACTIC_SHIP *));
@@ -458,7 +458,7 @@ int TACTICLOGIC::LoadShips()
     {
         if (strlen(name))
         {
-            FILE * f;
+            FILE *f;
             *slot = new TACTIC_SHIP;
             (*slot)->SetTables(g_goods, g_items);
             if (!*slot)
@@ -502,7 +502,7 @@ int TACTICLOGIC::LoadShips()
     {
         if (strlen(name))
         {
-            FILE * f;
+            FILE *f;
             *slot = new TACTIC_SHIP;
             (*slot)->SetTables(g_goods, g_items);
             if (!*slot)

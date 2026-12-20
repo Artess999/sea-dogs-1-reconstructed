@@ -6,7 +6,7 @@
 // vapi slot 0xB8 takes the interface pointer as its first stack argument and a
 // printf-style format ("f"); it is reached through the interface's own table.
 
-dword SPYGLASS::Init(void * api)
+dword SPYGLASS::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -28,7 +28,7 @@ dword SPYGLASS::Init(void * api)
     m_active = 0;
     m_api->v62(1, m_04, 2);
 
-    SPYGLASS_CAMERA * camera = (SPYGLASS_CAMERA *)m_api->v75(0);
+    SPYGLASS_CAMERA *camera = (SPYGLASS_CAMERA *)m_api->v75(0);
     RECT rc;
     long size[2];
     SPYGLASS_DESC view;
@@ -146,7 +146,7 @@ dword SPYGLASS::f4(dword a, dword b)
     return 0;
 }
 
-dword SPYGLASS::ProcessMessage(MESSAGE * message)
+dword SPYGLASS::ProcessMessage(MESSAGE *message)
 {
     if (!message)
         return 0;
@@ -170,56 +170,56 @@ dword SPYGLASS::f5(dword msg, dword wparam, dword lparam)
 
     switch (wparam)
     {
-    case 'A':
-        if (m_active)
-        {
-            m_zoom += 0.005f;
-            if (m_zoom >= m_max)
+        case 'A':
+            if (m_active)
+            {
+                m_zoom += 0.005f;
+                if (m_zoom >= m_max)
+                    m_zoom = m_max;
+
+                desc.mode = 8;
+                desc.scale = m_zoom;
+                m_api->v71(m_view, &desc);
+                (VAPI_EVENT_OF(m_api))(m_api, 0x14, m_camera, m_04, "f", m_zoom * 0.002f);
+            }
+            break;
+
+        case 'D':
+            if (m_active)
+            {
+                m_zoom -= 0.005;
+                if (m_zoom <= m_min)
+                    m_zoom = m_min;
+
+                desc.mode = 8;
+                desc.scale = m_zoom;
+                m_api->v71(m_view, &desc);
+                (VAPI_EVENT_OF(m_api))(m_api, 0x14, m_camera, m_04, "f", m_zoom * 0.002f);
+            }
+            break;
+
+        case 'G':
+            m_active = !m_active;
+
+            if (m_active)
+            {
+                m_service->v37(m_04);
+                m_skip = 1;
                 m_zoom = m_max;
-
-            desc.mode = 8;
-            desc.scale = m_zoom;
-            m_api->v71(m_view, &desc);
-            (VAPI_EVENT_OF(m_api))(m_api, 0x14, m_camera, m_04, "f", m_zoom * 0.002f);
-        }
-        break;
-
-    case 'D':
-        if (m_active)
-        {
-            m_zoom -= 0.005;
-            if (m_zoom <= m_min)
-                m_zoom = m_min;
-
-            desc.mode = 8;
-            desc.scale = m_zoom;
-            m_api->v71(m_view, &desc);
-            (VAPI_EVENT_OF(m_api))(m_api, 0x14, m_camera, m_04, "f", m_zoom * 0.002f);
-        }
-        break;
-
-    case 'G':
-        m_active = !m_active;
-
-        if (m_active)
-        {
-            m_service->v37(m_04);
-            m_skip = 1;
-            m_zoom = m_max;
-            (VAPI_EVENT_OF(m_api))(m_api, 0x14, m_camera, m_04, "f", m_zoom * 0.002f);
-            desc.mode = 0x28;
-            desc.scale = m_zoom;
-            desc.flag5C = 1;
-            m_api->v71(m_view, &desc);
-        }
-        else
-        {
-            (VAPI_EVENT_OF(m_api))(m_api, 0x14, m_camera, m_04, "f", 0.002f);
-            desc.mode = 0x20;
-            desc.flag5C = 0;
-            m_api->v71(m_view, &desc);
-        }
-        break;
+                (VAPI_EVENT_OF(m_api))(m_api, 0x14, m_camera, m_04, "f", m_zoom * 0.002f);
+                desc.mode = 0x28;
+                desc.scale = m_zoom;
+                desc.flag5C = 1;
+                m_api->v71(m_view, &desc);
+            }
+            else
+            {
+                (VAPI_EVENT_OF(m_api))(m_api, 0x14, m_camera, m_04, "f", 0.002f);
+                desc.mode = 0x20;
+                desc.flag5C = 0;
+                m_api->v71(m_view, &desc);
+            }
+            break;
     }
 
     return 1;

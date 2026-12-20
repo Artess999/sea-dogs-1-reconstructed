@@ -41,7 +41,7 @@ int TACTIC::LoadIslands()
     int count = 0;
     while (1)
     {
-        const char * name = idf.FindField(count, String1);
+        const char *name = idf.FindField(count, String1);
         if (!name)
             break;
 
@@ -102,37 +102,37 @@ void TACTIC::DrawShips()
             int column = 0;
             for (int n3 = 0; n3 < 8; ++n3)
             {
-                const char * name = side == 0 ? m_ourShipNames[n3] : m_enemyShipNames[n3];
+                const char *name = side == 0 ? m_ourShipNames[n3] : m_enemyShipNames[n3];
                 if (!strlen(name))
                     continue;
 
                 int cell;
                 switch (count)
                 {
-                case 2:
-                    cell = g_formation2[formation][column];
-                    break;
-                case 3:
-                    cell = g_formation3[formation][column];
-                    break;
-                case 4:
-                    cell = g_formation4[formation][column];
-                    break;
-                case 5:
-                    cell = g_formation5[formation][column];
-                    break;
-                case 6:
-                    cell = g_formation6[formation][column];
-                    break;
-                case 7:
-                    cell = g_formation7[formation][column];
-                    break;
-                case 8:
-                    cell = g_formation8[formation][column];
-                    break;
-                default:
-                    cell = 40;
-                    break;
+                    case 2:
+                        cell = g_formation2[formation][column];
+                        break;
+                    case 3:
+                        cell = g_formation3[formation][column];
+                        break;
+                    case 4:
+                        cell = g_formation4[formation][column];
+                        break;
+                    case 5:
+                        cell = g_formation5[formation][column];
+                        break;
+                    case 6:
+                        cell = g_formation6[formation][column];
+                        break;
+                    case 7:
+                        cell = g_formation7[formation][column];
+                        break;
+                    case 8:
+                        cell = g_formation8[formation][column];
+                        break;
+                    default:
+                        cell = 40;
+                        break;
                 }
 
                 double fx = (float)(cell % 9 - 4) * 3.0f;
@@ -164,8 +164,8 @@ void TACTIC::DrawShips()
             if (!outside)
             {
                 dword color = side == 0 ? 0x000000FF : 0x0000FF00;
-                float valsB[4] = { 0.0f, 1.0f, 1.0f, 0.0f };
-                float valsA[4] = { 0.0f, 0.0f, 1.0f, 1.0f };
+                float valsB[4] = {0.0f, 1.0f, 1.0f, 0.0f};
+                float valsA[4] = {0.0f, 0.0f, 1.0f, 1.0f};
                 for (int mi = 0; mi < 4; ++mi)
                 {
                     marker[mi].a = valsB[mi];
@@ -176,8 +176,8 @@ void TACTIC::DrawShips()
                     marker[mi].u = 0.99999f;
                 }
 
-                float xoff[4] = { -1.0f, 1.0f, 1.0f, -1.0f };
-                float yoff[4] = { -1.0f, -1.0f, 1.0f, 1.0f };
+                float xoff[4] = {-1.0f, 1.0f, 1.0f, -1.0f};
+                float yoff[4] = {-1.0f, -1.0f, 1.0f, 1.0f};
                 double w = (double)g_screenWidth;
                 double h = (double)g_screenHeight;
                 for (int mj = 0; mj < 4; ++mj)
@@ -209,8 +209,8 @@ dword TACTIC::f4(dword, dword)
     m_service->s27(0x14, 2);
 
     TEXTURED_FACE q[5];
-    float arrB[4] = { 0.0f, 0.0f, 1.0f, 1.0f };
-    float arrA[4] = { 0.0f, 1.0f, 1.0f, 0.0f };
+    float arrB[4] = {0.0f, 0.0f, 1.0f, 1.0f};
+    float arrA[4] = {0.0f, 1.0f, 1.0f, 0.0f};
     for (int i = 0; i < 4; ++i)
     {
         q[i].a = arrA[i];
@@ -257,7 +257,7 @@ dword TACTIC::f4(dword, dword)
             m_sectors[gi].b = ((m_screen[gi].b - 0.5f) * g_mapScale) / factor + 0.5f;
         }
         m_service->s27(3, 3);
-        TEXTURED_FACE * p = m_sectors;
+        TEXTURED_FACE *p = m_sectors;
         for (int gk = 0; gk < 64; ++gk)
         {
             m_service->s12(p, m_mapTexture);
@@ -281,7 +281,7 @@ dword TACTIC::f4(dword, dword)
     return 0;
 }
 
-static inline int LoadNationsInto(TACTIC * self)
+static inline int LoadNationsInto(TACTIC *self)
 {
     TACTIC_IDF idf;
     if (!idf.Open(aResourceWorlds))
@@ -290,7 +290,7 @@ static inline int LoadNationsInto(TACTIC * self)
     int i = 0;
     while (1)
     {
-        const char * name = idf.FindField(i, aName);
+        const char *name = idf.FindField(i, aName);
         if (!name)
             break;
         strcpy(self->m_nations[i], name);

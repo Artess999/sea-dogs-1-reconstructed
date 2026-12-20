@@ -6,14 +6,14 @@
 
 // ---- TRAIL_CLIP_VERTEX / TRAIL_LINE helpers ------------------------------
 
-void TRAIL_CLIP_VERTEX::CopyXYZ(const TRAIL_CLIP_VERTEX & src)
+void TRAIL_CLIP_VERTEX::CopyXYZ(const TRAIL_CLIP_VERTEX &src)
 {
     x = src.x;
     y = src.y;
     z = src.z;
 }
 
-float TRAIL_LINE::Eval(const TRAIL_CLIP_VERTEX & v) const
+float TRAIL_LINE::Eval(const TRAIL_CLIP_VERTEX &v) const
 {
     return v.z * nz + v.x * nx - d;
 }
@@ -23,7 +23,7 @@ float TRAIL_LINE::Eval(float x, float z) const
     return z * nz + x * nx - d;
 }
 
-void __fastcall IntersectClipVertices(const TRAIL_CLIP_VERTEX * a, const TRAIL_CLIP_VERTEX * b, TRAIL_CLIP_VERTEX * out)
+void __fastcall IntersectClipVertices(const TRAIL_CLIP_VERTEX *a, const TRAIL_CLIP_VERTEX *b, TRAIL_CLIP_VERTEX *out)
 {
     float denom = a->dist - b->dist;
     if (denom == 0.0f)
@@ -39,8 +39,8 @@ void __fastcall IntersectClipVertices(const TRAIL_CLIP_VERTEX * a, const TRAIL_C
     out->z = (b->z - a->z) * t + a->z;
 }
 
-void __fastcall ProjectVertexD10(const TRAIL_MESH_VERTEX * vertex, float * outAx, float * outAz, float * outBx,
-                                 float * outBz, const TRAIL_LINE * lineA, const TRAIL_LINE * lineB)
+void __fastcall ProjectVertexD10(const TRAIL_MESH_VERTEX *vertex, float *outAx, float *outAz, float *outBx,
+                                 float *outBz, const TRAIL_LINE *lineA, const TRAIL_LINE *lineB)
 {
     float valA = lineA->nz * vertex->z + vertex->x * lineA->nx - lineA->d;
     float diffA = g_579E0 - valA;
@@ -70,7 +70,7 @@ void __fastcall ProjectVertexD10(const TRAIL_MESH_VERTEX * vertex, float * outAx
     }
 }
 
-void __fastcall ProjectVertexE00(TRAIL_MESH_VERTEX * vertex, TRAIL_PARTICLE * ref, TRAIL_PARTICLE * unused)
+void __fastcall ProjectVertexE00(TRAIL_MESH_VERTEX *vertex, TRAIL_PARTICLE *ref, TRAIL_PARTICLE *unused)
 {
     (void)unused;
     float val1 = g_edge1Line.nx * vertex->x + g_edge1Line.nz * vertex->z - g_edge1Line.d;
@@ -137,7 +137,7 @@ void __fastcall ProjectVertexE00(TRAIL_MESH_VERTEX * vertex, TRAIL_PARTICLE * re
     }
 }
 
-void __fastcall FinishVertexFA0(TRAIL_MESH_VERTEX * vertex, TRAIL_PARTICLE * a, TRAIL_PARTICLE * b)
+void __fastcall FinishVertexFA0(TRAIL_MESH_VERTEX *vertex, TRAIL_PARTICLE *a, TRAIL_PARTICLE *b)
 {
     (void)a;
     (void)b;
@@ -145,7 +145,7 @@ void __fastcall FinishVertexFA0(TRAIL_MESH_VERTEX * vertex, TRAIL_PARTICLE * a, 
     vertex->v = g_lineA.nx * vertex->x + g_lineA.nz * vertex->z - g_lineA.d;
 }
 
-byte __fastcall ClipPolygon(TRAIL_LINE * line)
+byte __fastcall ClipPolygon(TRAIL_LINE *line)
 {
     dword count = g_polyCount;
     if (count < 3)
@@ -208,7 +208,7 @@ byte __fastcall ClipPolygon(TRAIL_LINE * line)
         }
         ++next;
     }
-    TRAIL_CLIP_VERTEX * tmp = g_polyCur;
+    TRAIL_CLIP_VERTEX *tmp = g_polyCur;
     g_polyCur = g_polyOut;
     g_polyOut = tmp;
     g_polyCount = outCount;

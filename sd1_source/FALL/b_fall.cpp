@@ -22,66 +22,66 @@ static inline VEC3_UNION MakeVec3(float x, float y, float z)
     return v;
 }
 
-static inline VEC3_UNION operator+(const VEC3_UNION & a, const VEC3_UNION & b)
+static inline VEC3_UNION operator+(const VEC3_UNION &a, const VEC3_UNION &b)
 {
     return MakeVec3(a.x + b.x, a.y + b.y, a.z + b.z);
 }
 
-static inline VEC3_UNION operator-(const VEC3_UNION & a, const VEC3_UNION & b)
+static inline VEC3_UNION operator-(const VEC3_UNION &a, const VEC3_UNION &b)
 {
     return MakeVec3(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
-static inline VEC3_UNION operator-(const VEC3_UNION & a)
+static inline VEC3_UNION operator-(const VEC3_UNION &a)
 {
     return MakeVec3(-a.x, -a.y, -a.z);
 }
 
-static inline VEC3_UNION operator*(const VEC3_UNION & a, float s)
+static inline VEC3_UNION operator*(const VEC3_UNION &a, float s)
 {
     return MakeVec3(a.x * s, a.y * s, a.z * s);
 }
 
-static inline VEC3_UNION operator*(float s, const VEC3_UNION & a)
+static inline VEC3_UNION operator*(float s, const VEC3_UNION &a)
 {
     return MakeVec3(s * a.x, s * a.y, s * a.z);
 }
 
-static inline VEC3_UNION operator/(const VEC3_UNION & a, float s)
+static inline VEC3_UNION operator/(const VEC3_UNION &a, float s)
 {
     return MakeVec3(a.x / s, a.y / s, a.z / s);
 }
 
-static inline float Dot(const VEC3_UNION & a, const VEC3_UNION & b)
+static inline float Dot(const VEC3_UNION &a, const VEC3_UNION &b)
 {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
-static inline VEC3_UNION Cross(const VEC3_UNION & a, const VEC3_UNION & b)
+static inline VEC3_UNION Cross(const VEC3_UNION &a, const VEC3_UNION &b)
 {
     return MakeVec3(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
 }
 
 struct FALL_MESSAGE_0E
 {
-    MESSAGE_HEAD head; // +0x00 .. +0x0F
-    dword flags;       // +0x10
-    float v1x;         // +0x14
-    float v1y;         // +0x18
-    float v1z;         // +0x1C
-    float v2x;         // +0x20
-    float v2y;         // +0x24
-    float v2z;         // +0x28
-    float param;       // +0x2C
+    MESSAGE_HEAD head;  // +0x00 .. +0x0F
+    dword flags;        // +0x10
+    float v1x;          // +0x14
+    float v1y;          // +0x18
+    float v1z;          // +0x1C
+    float v2x;          // +0x20
+    float v2y;          // +0x24
+    float v2z;          // +0x28
+    float param;        // +0x2C
 };
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
     return new FALL;
 }
 
-dword FALL::Init(void * api)
+dword FALL::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -100,12 +100,12 @@ dword FALL::Init(void * api)
     return 1;
 }
 
-dword FALL::ProcessMessage(MESSAGE * message)
+dword FALL::ProcessMessage(MESSAGE *message)
 {
     if (!message)
         return 0;
 
-    dword * p = &message->reserved;
+    dword *p = &message->reserved;
     if (message->head.type == 0x0E)
     {
         m_state = *p++;
@@ -125,7 +125,7 @@ dword FALL::Realize(dword delta)
     float dt = (float)delta * 0.001f;
 
     FALL_SCAN_OUT scan;
-    dword * list = m_api->v85(m_04, &scan);
+    dword *list = m_api->v85(m_04, &scan);
     dword ids[256];
     memcpy(ids, list, scan.count * sizeof(dword));
     dword targetId = ids[1];
@@ -166,11 +166,11 @@ dword FALL::Realize(dword delta)
     m_service->s37(targetId);
     m_service->s37(m_04);
 
-    FALL_OBJECT * obj = (FALL_OBJECT *)m_api->v40(targetId);
+    FALL_OBJECT *obj = (FALL_OBJECT *)m_api->v40(targetId);
     if (!obj)
         return (dword)-1;
 
-    SEA_HEIGHT_API * sea = (SEA_HEIGHT_API *)m_api->v40(m_api->v42(g_sea, 0));
+    SEA_HEIGHT_API *sea = (SEA_HEIGHT_API *)m_api->v40(m_api->v42(g_sea, 0));
 
     if (!sea || (m_state & 4))
     {
@@ -283,14 +283,14 @@ dword FALL::Realize(dword delta)
 
             for (int gi = 0; gi < groups; ++gi)
             {
-                FALL_POINT * points = 0;
-                void * otherInfo = 0;
-                FALL_GROUP * group = (FALL_GROUP *)m_service->s21(&points, &otherInfo, handle, gi);
+                FALL_POINT *points = 0;
+                void *otherInfo = 0;
+                FALL_GROUP *group = (FALL_GROUP *)m_service->s21(&points, &otherInfo, handle, gi);
                 int count = group->count;
 
                 for (int pi = 0; pi < count; ++pi)
                 {
-                    FALL_POINT * pt = points + pi;
+                    FALL_POINT *pt = points + pi;
 
                     VEC3_UNION other;
                     other.x =
@@ -357,7 +357,7 @@ dword FALL::Realize(dword delta)
         for (int i = 1; i < (int)scan.count; ++i)
         {
             dword id = ids[i];
-            FALL_OBJECT * otherObj = (FALL_OBJECT *)m_api->v40(id);
+            FALL_OBJECT *otherObj = (FALL_OBJECT *)m_api->v40(id);
             (VAPI_EVENT_OF(m_api))(m_api, 0x10005, alphaId, 0, g_l, otherObj->m_10);
             m_api->v37(id);
         }

@@ -43,16 +43,16 @@ static char g_messageTerminal2[17] = "message_terminal";
 static char g_fortAssault[13] = "fort_assault";
 static char g_s6[2] = "s";
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
     return new ISLAND;
 }
 
-dword ISLAND::Init(void * api)
+dword ISLAND::Init(void *api)
 {
     dword result;
-    void * info;
+    void *info;
 
     m_api = (VAPI *)api;
     if (!api)
@@ -95,10 +95,10 @@ dword ISLAND::Realize(dword delta)
 {
     (void)delta;
 
-    ISLAND_FORT_DATA * a = m_394;
+    ISLAND_FORT_DATA *a = m_394;
     if (!a)
         return 0;
-    ISLAND_FORT_DATA * b = m_50;
+    ISLAND_FORT_DATA *b = m_50;
     if (!b)
         return 0;
 
@@ -121,9 +121,9 @@ dword ISLAND::f5(dword a, dword b, dword c)
     return 0;
 }
 
-dword ISLAND::ProcessMessage(MESSAGE * message)
+dword ISLAND::ProcessMessage(MESSAGE *message)
 {
-    float * v4;
+    float *v4;
     int v5;
     int v16;
     int v17;
@@ -145,103 +145,103 @@ dword ISLAND::ProcessMessage(MESSAGE * message)
 
     switch (v5)
     {
-    case 25:
-    {
-        ISLAND_MESSAGE_19 * msg = (ISLAND_MESSAGE_19 *)message;
-        v19[0] = msg->m_14;
-        v19[1] = msg->m_18;
-        v19[2] = msg->m_1C;
-        v20[0] = msg->m_2C;
-        v20[2] = msg->m_34;
-        v20[1] = msg->m_30;
-        dword v8 = m_api->v47(14, 0, 0, g_ss, 12, v19, 12, v20);
-        m_api->v35(g_explosion, 40, v8);
-        m_service3->v01(g_islandhit, (float *)v19, 0);
-        return 0;
-    }
-    case 14:
-    {
-        MESSAGE_EDIT * msg = (MESSAGE_EDIT *)message;
-        memset(m_modelsID, 0, 0x104);
-        memcpy(m_modelsID, msg->text, msg->length);
-        m_384 = 0;
-        m_388 = 0;
-        m_38C = 0;
-        m_168 = v23;
-        LoadContext(msg->text);
-
-        int ok = LoadModels();
-        int flag = m_390;
-        if (!ok)
+        case 25:
         {
+            ISLAND_MESSAGE_19 *msg = (ISLAND_MESSAGE_19 *)message;
+            v19[0] = msg->m_14;
+            v19[1] = msg->m_18;
+            v19[2] = msg->m_1C;
+            v20[0] = msg->m_2C;
+            v20[2] = msg->m_34;
+            v20[1] = msg->m_30;
+            dword v8 = m_api->v47(14, 0, 0, g_ss, 12, v19, 12, v20);
+            m_api->v35(g_explosion, 40, v8);
+            m_service3->v01(g_islandhit, (float *)v19, 0);
+            return 0;
+        }
+        case 14:
+        {
+            MESSAGE_EDIT *msg = (MESSAGE_EDIT *)message;
+            memset(m_modelsID, 0, 0x104);
+            memcpy(m_modelsID, msg->text, msg->length);
+            m_384 = 0;
+            m_388 = 0;
+            m_38C = 0;
+            m_168 = v23;
+            LoadContext(msg->text);
+
+            int ok = LoadModels();
+            int flag = m_390;
+            if (!ok)
+            {
+                if (flag)
+                    m_api->v46(514, (dword)m_168, m_id, g_s2, 12, &m_384);
+                return (dword)-1;
+            }
             if (flag)
-                m_api->v46(514, (dword)m_168, m_id, g_s2, 12, &m_384);
+                m_api->v46(514, (dword)m_168, m_id, g_s1, 12, &m_384);
+            return (dword)m_models[0].id;
+        }
+        case 512:
+        {
+            ISLAND_MESSAGE_200 *msg = (ISLAND_MESSAGE_200 *)message;
+            int v11 = (int)msg->m_14;
+            v24 = msg->m_10;
+            dword *v12 = &msg->m_18[0];
+            dword *v13 = &msg->m_24;
+            v21[0] = v12[0];
+            v21[1] = v12[1];
+            v18 = (int)v13[1];
+            v17 = (int)v13[0];
+            int v14 = m_mainModelId;
+            v16 = v11;
+            int v15 = (int)m_id;
+            v21[2] = v12[2];
+            m_api->v46(512, (dword)v14, (dword)v15, g_fsll, v24, v16, v21, v17, v18);
             return (dword)-1;
         }
-        if (flag)
-            m_api->v46(514, (dword)m_168, m_id, g_s1, 12, &m_384);
-        return (dword)m_models[0].id;
-    }
-    case 512:
-    {
-        ISLAND_MESSAGE_200 * msg = (ISLAND_MESSAGE_200 *)message;
-        int v11 = (int)msg->m_14;
-        v24 = msg->m_10;
-        dword * v12 = &msg->m_18[0];
-        dword * v13 = &msg->m_24;
-        v21[0] = v12[0];
-        v21[1] = v12[1];
-        v18 = (int)v13[1];
-        v17 = (int)v13[0];
-        int v14 = m_mainModelId;
-        v16 = v11;
-        int v15 = (int)m_id;
-        v21[2] = v12[2];
-        m_api->v46(512, (dword)v14, (dword)v15, g_fsll, v24, v16, v21, v17, v18);
-        return (dword)-1;
-    }
-    case 513:
-        if (rand() & 0x3F)
-            FortAssault();
-        else
-            FortYouCanEnter();
-        return (dword)-1;
-    case 0x2000:
-        return (dword)m_modelsID;
-    default:
-        return (dword)-1;
+        case 513:
+            if (rand() & 0x3F)
+                FortAssault();
+            else
+                FortYouCanEnter();
+            return (dword)-1;
+        case 0x2000:
+            return (dword)m_modelsID;
+        default:
+            return (dword)-1;
     }
 }
 
-void ISLAND::LoadContext(char * name)
+void ISLAND::LoadContext(char *name)
 {
-    ISLAND_FORT_DATA * v5 = m_394;
+    ISLAND_FORT_DATA *v5 = m_394;
     if (!v5)
     {
         m_50 = 0;
         return;
     }
 
-    VAPI * v4 = (VAPI *)m_api->v60(-1);
+    VAPI *v4 = (VAPI *)m_api->v60(-1);
     v5->m_ptrs.m_94 = (v5->m_ptrs.m_94 & ~0x10u) | 2u;
 
     dword v16[18];
     memcpy(v16, v5->m_r1.m_468, sizeof(v16));
     v16[16] = 8;
 
-    ISLAND_FORT_DATA * v6 = (ISLAND_FORT_DATA *)v4->v46(3023, 0, (dword)-1, g_s3, 72, v16);
+    ISLAND_FORT_DATA *v6 = (ISLAND_FORT_DATA *)v4->v46(3023, 0, (dword)-1, g_s3, 72, v16);
     if (!v6)
     {
         m_50 = 0;
-        ISLAND_FORT_DATA * v7 = m_394;
-        ISLAND_SCRIPT_LIST * v8 = (ISLAND_SCRIPT_LIST *)v7->m_ptrs.m_9C;
+        ISLAND_FORT_DATA *v7 = m_394;
+        ISLAND_SCRIPT_LIST *v8 = (ISLAND_SCRIPT_LIST *)v7->m_ptrs.m_9C;
         if (v8)
         {
             int result = v8->count;
             int v9 = 0;
             if (result > 0)
             {
-                ISLAND_SCRIPT_RECORD * rec = &v8->records[0];
+                ISLAND_SCRIPT_RECORD *rec = &v8->records[0];
                 for (; _strcmpi(rec->name, name) != 0; ++rec)
                 {
                     result = v8->count;
@@ -255,15 +255,15 @@ void ISLAND::LoadContext(char * name)
         return;
     }
 
-    ISLAND_FORT_DATA * v11 = m_394;
+    ISLAND_FORT_DATA *v11 = m_394;
     m_50 = v6;
     v11->m_ptrs.m_94 &= ~2u;
 
-    if ((double)(unsigned int)v11->m_time.m_34[3] * 0.03333333333333333 +
-            (double)(unsigned int)v11->m_time.m_34[5] * 12.0 + (double)(unsigned int)v11->m_time.m_34[4] -
-            ((double)(unsigned int)v6->m_time.m_34[3] * 0.03333333333333333 +
-             (double)(unsigned int)v6->m_time.m_34[5] * 12.0 + (double)(unsigned int)v6->m_time.m_34[4]) >
-        0.3)
+    if ((double)(unsigned int)v11->m_time.m_34[3] * 0.03333333333333333
+            + (double)(unsigned int)v11->m_time.m_34[5] * 12.0 + (double)(unsigned int)v11->m_time.m_34[4]
+            - ((double)(unsigned int)v6->m_time.m_34[3] * 0.03333333333333333
+               + (double)(unsigned int)v6->m_time.m_34[5] * 12.0 + (double)(unsigned int)v6->m_time.m_34[4])
+        > 0.3)
     {
         v4->v46(803, 0, 0, g_s4, strlen(v6->m_r1.m_198) + 1, v6->m_r1.m_198);
         v6->m_state.m_52C = v6->m_state.m_524;
@@ -311,7 +311,7 @@ int ISLAND::LoadModels()
     if (!m_models)
         return 0;
 
-    ISLAND_DEF_RECORD * records = (ISLAND_DEF_RECORD *)malloc(296 * m_modelCount);
+    ISLAND_DEF_RECORD *records = (ISLAND_DEF_RECORD *)malloc(296 * m_modelCount);
     if (!records)
         return 0;
 
@@ -350,34 +350,34 @@ int ISLAND::LoadModels()
 
     for (i = 0; i < m_modelCount; ++i)
     {
-        ISLAND_DEF_RECORD * rec = &records[i];
-        const char * typeName = 0;
+        ISLAND_DEF_RECORD *rec = &records[i];
+        const char *typeName = 0;
         switch (rec->type)
         {
-        case 200:
-            typeName = g_model;
-            break;
-        case 201:
-            typeName = g_model2;
-            break;
-        case 202:
-            typeName = g_sail;
-            break;
-        case 203:
-            typeName = g_fortCannon;
-            break;
-        case 204:
-            typeName = g_flag;
-            break;
-        case 206:
-            typeName = g_model3;
-            break;
-        case 210:
-            typeName = g_model4;
-            break;
-        default:
-            typeName = 0;
-            break;
+            case 200:
+                typeName = g_model;
+                break;
+            case 201:
+                typeName = g_model2;
+                break;
+            case 202:
+                typeName = g_sail;
+                break;
+            case 203:
+                typeName = g_fortCannon;
+                break;
+            case 204:
+                typeName = g_flag;
+                break;
+            case 206:
+                typeName = g_model3;
+                break;
+            case 210:
+                typeName = g_model4;
+                break;
+            default:
+                typeName = 0;
+                break;
         }
         if (!typeName)
         {
@@ -404,7 +404,7 @@ int ISLAND::LoadModels()
                 dword id = m_api->v35((char *)typeName, m_models[i].depth + m_28 + 1, 0);
                 m_mainModelId = (int)id;
                 m_models[i].id = (int)id;
-                ISLAND_ENTITY * e = (ISLAND_ENTITY *)m_api->v40(id);
+                ISLAND_ENTITY *e = (ISLAND_ENTITY *)m_api->v40(id);
                 if (e)
                 {
                     e->m_34 = m_id;
@@ -444,7 +444,7 @@ int ISLAND::LoadModels()
             {
                 dword id = m_api->v35(g_fort, m_models[i].depth + m_28 + 1, 0);
                 m_models[i].id = (int)id;
-                ISLAND_ENTITY * e = (ISLAND_ENTITY *)m_api->v40(id);
+                ISLAND_ENTITY *e = (ISLAND_ENTITY *)m_api->v40(id);
                 if (e)
                 {
                     if (m_50)
@@ -455,7 +455,7 @@ int ISLAND::LoadModels()
                     {
                         if (!m_fortData)
                         {
-                            ISLAND_FORT_DATA * fd = new ISLAND_FORT_DATA;
+                            ISLAND_FORT_DATA *fd = new ISLAND_FORT_DATA;
                             m_fortData = fd;
                         }
                         e->m_50 = m_fortData;
@@ -476,7 +476,7 @@ int ISLAND::LoadModels()
         int id = m_models[i].id;
         if (id >= 0)
         {
-            ISLAND_ENTITY * e = (ISLAND_ENTITY *)m_api->v40((dword)id);
+            ISLAND_ENTITY *e = (ISLAND_ENTITY *)m_api->v40((dword)id);
             if (e)
             {
                 e->m_140[0] = posA[0];
@@ -489,73 +489,73 @@ int ISLAND::LoadModels()
 
             switch (rec->type)
             {
-            case 200:
-            {
-                ISLAND_ENTITY * e2 = (ISLAND_ENTITY *)m_api->v40((dword)m_models[i].id);
-                if (e2)
+                case 200:
                 {
-                    dword tex = m_api->v06(1, rec->name);
-                    e2->m_10 = tex;
-                    if (i < 2 && (int)tex < 0 && rec->name[0])
-                        resultFlag = 0;
-                    e2->m_flags |= 0x402;
-                    e2->m_134 = (float)m_service2->v19(tex, e2->m_11C, e2->m_110);
-                    e2->m_128 = 0;
-                    e2->m_12C = 0;
-                    e2->m_130 = 0;
-                    if (rec->subtype == 223)
-                        m_api->v46(14, (dword)m_models[i].id, 0, 0);
-                }
-                break;
-            }
-            case 203:
-            {
-                ISLAND_ENTITY * e2 = (ISLAND_ENTITY *)m_api->v40((dword)m_models[i].id);
-                if (e2)
-                {
-                    e2->m_flags |= 1;
-                    e2->m_10 = (dword)-1;
-                    e2->m_134 = (float)m_service2->v19((dword)-1, e2->m_11C, e2->m_110);
-                    e2->m_128 = 0;
-                    e2->m_12C = 0;
-                    e2->m_130 = 0;
-                }
-                break;
-            }
-            case 204:
-            {
-                ISLAND_ENTITY * e2 = (ISLAND_ENTITY *)m_api->v40((dword)m_models[i].id);
-                if (e2)
-                {
-                    dword tex;
+                    ISLAND_ENTITY *e2 = (ISLAND_ENTITY *)m_api->v40((dword)m_models[i].id);
+                    if (e2)
                     {
-                        ISLAND_IDF file;
-                        const char * texName = g_whiteflag;
-                        if (m_fortIndex >= 0)
-                        {
-                            file.Open(g_nationsIdf);
-                            texName = file.FindField(m_fortIndex, g_flagField);
-                            file.Close();
-                            if (!texName)
-                                texName = g_whiteflag;
-                        }
-                        tex = m_service2->v06((char *)texName);
+                        dword tex = m_api->v06(1, rec->name);
+                        e2->m_10 = tex;
+                        if (i < 2 && (int)tex < 0 && rec->name[0])
+                            resultFlag = 0;
+                        e2->m_flags |= 0x402;
+                        e2->m_134 = (float)m_service2->v19(tex, e2->m_11C, e2->m_110);
+                        e2->m_128 = 0;
+                        e2->m_12C = 0;
+                        e2->m_130 = 0;
+                        if (rec->subtype == 223)
+                            m_api->v46(14, (dword)m_models[i].id, 0, 0);
                     }
-                    m_api->v46(13, e2->m_id, m_id, g_bw, 75, tex & 0xFFFF);
-                    m_api->v46(13, e2->m_id, m_id, g_b, 79);
-                    m_api->v46(13, e2->m_id, 0, g_bf, 76, 0, 4.5);
+                    break;
                 }
-                break;
-            }
-            default:
-                break;
+                case 203:
+                {
+                    ISLAND_ENTITY *e2 = (ISLAND_ENTITY *)m_api->v40((dword)m_models[i].id);
+                    if (e2)
+                    {
+                        e2->m_flags |= 1;
+                        e2->m_10 = (dword)-1;
+                        e2->m_134 = (float)m_service2->v19((dword)-1, e2->m_11C, e2->m_110);
+                        e2->m_128 = 0;
+                        e2->m_12C = 0;
+                        e2->m_130 = 0;
+                    }
+                    break;
+                }
+                case 204:
+                {
+                    ISLAND_ENTITY *e2 = (ISLAND_ENTITY *)m_api->v40((dword)m_models[i].id);
+                    if (e2)
+                    {
+                        dword tex;
+                        {
+                            ISLAND_IDF file;
+                            const char *texName = g_whiteflag;
+                            if (m_fortIndex >= 0)
+                            {
+                                file.Open(g_nationsIdf);
+                                texName = file.FindField(m_fortIndex, g_flagField);
+                                file.Close();
+                                if (!texName)
+                                    texName = g_whiteflag;
+                            }
+                            tex = m_service2->v06((char *)texName);
+                        }
+                        m_api->v46(13, e2->m_id, m_id, g_bw, 75, tex & 0xFFFF);
+                        m_api->v46(13, e2->m_id, m_id, g_b, 79);
+                        m_api->v46(13, e2->m_id, 0, g_bf, 76, 0, 4.5);
+                    }
+                    break;
+                }
+                default:
+                    break;
             }
         }
     }
 
     for (i = 1; i < m_modelCount; ++i)
     {
-        ISLAND_ENTITY * e = (ISLAND_ENTITY *)m_api->v40((dword)m_models[i].id);
+        ISLAND_ENTITY *e = (ISLAND_ENTITY *)m_api->v40((dword)m_models[i].id);
         if (!e)
             continue;
         e->m_34 = m_id;
@@ -575,7 +575,7 @@ void ISLAND::FortYouCanEnter()
     int v2 = (int)m_api->v42(g_messageTerminal, 0);
     if (v2 >= 0)
     {
-        char * str = m_path->GetKey(g_fortYouCanEnter);
+        char *str = m_path->GetKey(g_fortYouCanEnter);
         m_api->v46(14, (dword)v2, 0, g_s5, strlen(str) + 1, str);
     }
 
@@ -588,8 +588,8 @@ void ISLAND::FortYouCanEnter()
         }
     }
 
-    VAPI * world = (VAPI *)m_api->v60(-1);
-    ISLAND_FORT_DATA * res = (ISLAND_FORT_DATA *)world->v46(3013, 0, (dword)-1, 0);
+    VAPI *world = (VAPI *)m_api->v60(-1);
+    ISLAND_FORT_DATA *res = (ISLAND_FORT_DATA *)world->v46(3013, 0, (dword)-1, 0);
     if (res)
     {
         res->m_ptrs.m_94 |= 0x10;
@@ -614,7 +614,7 @@ void ISLAND::FortAssault()
     int v2 = (int)m_api->v42(g_messageTerminal2, 0);
     if (v2 >= 0)
     {
-        char * str = m_path->GetKey(g_fortAssault);
+        char *str = m_path->GetKey(g_fortAssault);
         m_api->v46(14, (dword)v2, 0, g_s6, strlen(str) + 1, str);
     }
 
@@ -622,14 +622,14 @@ void ISLAND::FortAssault()
     {
         if (m_models[i].type == 204)
         {
-            ISLAND_ENTITY * e = (ISLAND_ENTITY *)m_api->v40((dword)m_models[i].id);
+            ISLAND_ENTITY *e = (ISLAND_ENTITY *)m_api->v40((dword)m_models[i].id);
             if (e)
                 e->m_18 = 0;
         }
     }
 
-    VAPI * world = (VAPI *)m_api->v60(-1);
-    ISLAND_FORT_DATA * res = (ISLAND_FORT_DATA *)world->v46(3013, 0, (dword)-1, 0);
+    VAPI *world = (VAPI *)m_api->v60(-1);
+    ISLAND_FORT_DATA *res = (ISLAND_FORT_DATA *)world->v46(3013, 0, (dword)-1, 0);
     if (res)
     {
         res->m_ptrs.m_94 |= 0x10;

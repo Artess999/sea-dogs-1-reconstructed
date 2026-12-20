@@ -32,7 +32,7 @@ MenuIdf::~MenuIdf()
 }
 
 // ref 0x10001910 (slot 1)
-int MenuIdf::Open(const char * filename)
+int MenuIdf::Open(const char *filename)
 {
     HANDLE h = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
     m_hFile = h;
@@ -152,7 +152,7 @@ int MenuIdf::LoadRecord(int index)
 }
 
 // ref 0x10001CF0
-const char * MenuIdf::GetField(int index, const char * field)
+const char *MenuIdf::GetField(int index, const char *field)
 {
     if (index < m_recordCount && index >= 0)
     {

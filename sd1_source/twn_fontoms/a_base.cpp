@@ -12,7 +12,7 @@ TWN_FONTOMS_BASE::TWN_FONTOMS_BASE()
     m_handle = -1;
 }
 
-dword TWN_FONTOMS_BASE::Init(void * api)
+dword TWN_FONTOMS_BASE::Init(void *api)
 {
     (void)api;
     m_flags = 0x10;
@@ -32,7 +32,7 @@ dword TWN_FONTOMS_BASE::f4(dword a, dword b)
     return 1;
 }
 
-dword TWN_FONTOMS_BASE::ProcessMessage(MESSAGE * message)
+dword TWN_FONTOMS_BASE::ProcessMessage(MESSAGE *message)
 {
     (void)message;
     return 0;
@@ -73,7 +73,7 @@ TWN_IDF::~TWN_IDF()
     Close();
 }
 
-BOOL TWN_IDF::Open(const char * filename)
+BOOL TWN_IDF::Open(const char *filename)
 {
     m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (m_hFile == INVALID_HANDLE_VALUE)
@@ -188,7 +188,7 @@ BOOL TWN_IDF::LoadRecord(int index)
     return 1;
 }
 
-const char * TWN_IDF::FindField(int record, const char * fieldName)
+const char *TWN_IDF::FindField(int record, const char *fieldName)
 {
     if (record >= m_recordCount)
         return 0;

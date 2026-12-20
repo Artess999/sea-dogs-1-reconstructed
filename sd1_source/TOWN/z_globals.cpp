@@ -4,14 +4,14 @@
 #include "api2d.h"
 #include "TOWN.h"
 
-TWN_PATH * lpFileName = 0;
-TWN_FONT * ArgList = 0;
-VAPI * dword_1001F508 = 0;
-VAPI_DISPATCH_OBJECT * dword_1001F50C = 0;
-API2D * dword_1001F510 = 0;
-SOUND_API * dword_1001F514 = 0;
-API2D * dword_10041CF4 = 0;
-TWN_DATA * dword_1001DC78 = 0;
+TWN_PATH *lpFileName = 0;
+TWN_FONT *ArgList = 0;
+VAPI *dword_1001F508 = 0;
+VAPI_DISPATCH_OBJECT *dword_1001F50C = 0;
+API2D *dword_1001F510 = 0;
+SOUND_API *dword_1001F514 = 0;
+API2D *dword_10041CF4 = 0;
+TWN_DATA *dword_1001DC78 = 0;
 
 dword dword_1001C160 = 0xFFFFFFFF;
 dword dword_1001C164 = 0xFFFFFFFF;
@@ -34,19 +34,19 @@ dword dword_1001F348 = 0;
 dword dword_1001F34C = 0;
 dword dword_1001F350 = 0;
 dword dword_1001F35C = 0;
-TWN_WINDOW_BASE * dword_1001F360[32];
+TWN_WINDOW_BASE *dword_1001F360[32];
 dword dword_1001F518 = 0;
 dword dword_1001F51C = 0;
 dword dword_1001F524 = 0;
 dword dword_1001F528 = 0;
-void * dword_1001F52C = 0;
-void * dword_1001F534 = 0;
-void * dword_1001F538 = 0;
-void * dword_1001F53C = 0;
-void * dword_1001F540 = 0;
+void *dword_1001F52C = 0;
+void *dword_1001F534 = 0;
+void *dword_1001F538 = 0;
+void *dword_1001F53C = 0;
+void *dword_1001F540 = 0;
 dword dword_1001F544 = 0;
-void * dword_1001F548 = 0;
-void * dword_1001F54C = 0;
+void *dword_1001F548 = 0;
+void *dword_1001F54C = 0;
 dword dword_1001F550 = 0;
 dword dword_1001F554 = 0;
 dword dword_1001F558 = 0;
@@ -110,6 +110,6 @@ char byte_1001DBD8[4];
 char byte_1001DBDC[4];
 char byte_1001DBE0[4];
 char unk_1001DBE4[4];
-void * dword_1001DBE8[8];
+void *dword_1001DBE8[8];
 
 char ReturnedString[4096];

@@ -41,8 +41,8 @@ void MAP_PLAYER_TIME::TimeUpdate(int arg)
             if (savedParts != 0)
             {
                 int i = 5;
-                int * saved = savedParts + 5;
-                int * date = dateParts + 5;
+                int *saved = savedParts + 5;
+                int *date = dateParts + 5;
                 do
                 {
                     int diff = *saved - *date;
@@ -67,7 +67,7 @@ void MAP_PLAYER_TIME::TimeUpdate(int arg)
     int elapsed = (int)((float)arg * rate);
     unk_54 = 0;
     dateParts[0] += elapsed;
-    int * parts = dateParts;
+    int *parts = dateParts;
     int i = 0;
     do
     {
@@ -83,13 +83,13 @@ void MAP_PLAYER_TIME::TimeUpdate(int arg)
     } while (i < 5);
 }
 
-int MAP_PLAYER::FindItem(const char * name)
+int MAP_PLAYER::FindItem(const char *name)
 {
     if (!unk_A58)
         return 0;
     for (int i = 0; i < 128; ++i)
     {
-        const char * entry = unk_A58[i];
+        const char *entry = unk_A58[i];
         if (!entry)
             return 0;
         if (!_strcmpi(name, entry))
@@ -132,7 +132,7 @@ int MAP_PLAYER::GetCount(int index)
     int result = unk_83C[index];
     for (int i = 0; i < 6; ++i)
     {
-        MAP_PLAYER_FLEET_SUB * sub = unk_A40[i];
+        MAP_PLAYER_FLEET_SUB *sub = unk_A40[i];
         if (sub)
             result += sub->unk_83C[index];
     }
@@ -149,7 +149,7 @@ MAP::MAP()
 {
 }
 
-__declspec(dllexport) Entity * CreateEntity(char *)
+__declspec(dllexport) Entity *CreateEntity(char *)
 {
     return new MAP;
 }
@@ -176,9 +176,9 @@ MAP::~MAP()
     }
 }
 
-dword MAP::Init(void * api)
+dword MAP::Init(void *api)
 {
-    VAPI * mapApi = (VAPI *)api;
+    VAPI *mapApi = (VAPI *)api;
     char buffer[256];
     int screen[2];
 
@@ -227,12 +227,12 @@ dword MAP::Init(void * api)
             }
             else
             {
-                MAP_PATH * path = new MAP_PATH(buffer, g_emptyPath, g_gameInfo->name);
+                MAP_PATH *path = new MAP_PATH(buffer, g_emptyPath, g_gameInfo->name);
                 g_path = path;
                 if (g_path)
                 {
                     g_path->GetKey(aCommon_7, aPath, ReturnedString);
-                    const char * cursorName = g_path->GetKey(aCommon_8, aCursor);
+                    const char *cursorName = g_path->GetKey(aCommon_8, aCursor);
                     g_cursorTex[0] = MapLoadImage(cursorName, ReturnedString);
                     g_api2d->v07(g_cursorTex[0], &g_55788Rect);
                     g_worldData.LoadAll();
@@ -256,7 +256,7 @@ dword MAP::Init(void * api)
                     for (int si = 0; si < 3; ++si)
                     {
                         sprintf(buffer, aScrollPolzunD, si);
-                        const char * key = g_path->GetKey(aCommon_11, buffer);
+                        const char *key = g_path->GetKey(aCommon_11, buffer);
                         g_scrollTexUp[si] = MapLoadImage(key, ReturnedString);
                     }
                     memset(g_unk_10055888, 0, sizeof(g_unk_10055888));
@@ -268,7 +268,7 @@ dword MAP::Init(void * api)
                     for (int ni = 0; ni < g_worldData.m_nationCount; ++ni)
                     {
                         sprintf(buffer, aColorS, g_worldData.m_nations[ni].filename);
-                        const char * key = g_path->GetKey(aCommon_12, buffer);
+                        const char *key = g_path->GetKey(aCommon_12, buffer);
                         MapLoadImage(key, ReturnedString);
                     }
                     g_10054094 = 0;
@@ -310,11 +310,11 @@ dword MAP::Realize(dword delta)
     {
         if (g_prevMapIndex >= 0)
         {
-            CMainMap * oldMap = g_maps[g_prevMapIndex];
+            CMainMap *oldMap = g_maps[g_prevMapIndex];
             if (oldMap && oldMap->m_014)
                 g_uiManager.UiRemove(oldMap);
         }
-        CMainMap * map = g_maps[g_activeMapIndex];
+        CMainMap *map = g_maps[g_activeMapIndex];
         g_uiManager.UiAdd(map);
         g_prevMapIndex = g_activeMapIndex;
         g_mapActive = 0;
@@ -366,7 +366,7 @@ dword MAP::f5(dword a, dword b, dword c)
     return 1;
 }
 
-dword MAP::ProcessMessage(MESSAGE * message)
+dword MAP::ProcessMessage(MESSAGE *message)
 {
     if (!message)
         return 0;
@@ -374,7 +374,7 @@ dword MAP::ProcessMessage(MESSAGE * message)
     g_uiManager.UiNotify(message);
     if (type == 0x0E)
     {
-        char * name = (char *)((byte *)message + 0x14);
+        char *name = (char *)((byte *)message + 0x14);
         if (_strcmpi(name, aMap_1) != 0)
         {
             g_mapFlag100559F4 = 1;

@@ -33,7 +33,7 @@ class FontTexturePage;
 // Gamma/alpha ramp globals: buffer 0x43D4CC is G08-owned; pointer 0x44D710
 // is canonical G12 g_alphaRamp (byte*).
 extern unsigned int g_gammaRamp[0x4000];
-extern byte * g_alphaRamp;
+extern byte *g_alphaRamp;
 
 // Reference GUID constants (module .rdata at 0x431D2C..0x431D7B).
 extern const GUID g_guidDirect3DHalDevice;
@@ -43,7 +43,7 @@ extern const GUID g_guidDirectDraw4;
 extern const GUID g_guidDirectDrawClass;
 
 // Error mapping helpers (407A70, 407D20).
-char * __fastcall D3DErrorMessage(int errorCode);
-char * __fastcall DirectDrawErrorMessage(int errorCode);
+char *__fastcall D3DErrorMessage(int errorCode);
+char *__fastcall DirectDrawErrorMessage(int errorCode);
 
 #endif

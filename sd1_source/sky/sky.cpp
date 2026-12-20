@@ -6,12 +6,12 @@
 
 // sky.dll: procedural sky dome (one translation unit).
 
-__declspec(dllexport) Entity * CreateEntity()
+__declspec(dllexport) Entity *CreateEntity()
 {
     return new SKY;
 }
 
-dword SKY::Init(void * api)
+dword SKY::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -35,7 +35,7 @@ SKY::SKY()
     m_A0 = 0.0f;
     m_A4 = 1.0f;
 
-    VEC3 light = { 0.0f, 0.0f, 1.0f };
+    VEC3 light = {0.0f, 0.0f, 1.0f};
     m_light = light;
 
     m_88 = 0.0f;
@@ -55,10 +55,10 @@ SKY::SKY()
 // is applied to x/z.
 #define SKY_SET_SHADE(vface, ring)                                                                                     \
     {                                                                                                                  \
-        double p = pow((1.0f / (float)sqrt((vface).z * (vface).z + (vface).y * (vface).y + (vface).x * (vface).x) *    \
-                            ((vface).x * m_light.x + (vface).z * m_light.z + (vface).y * m_light.y) +                  \
-                        1.0f) *                                                                                        \
-                           0.5f,                                                                                       \
+        double p = pow((1.0f / (float)sqrt((vface).z * (vface).z + (vface).y * (vface).y + (vface).x * (vface).x)      \
+                            * ((vface).x * m_light.x + (vface).z * m_light.z + (vface).y * m_light.y)                  \
+                        + 1.0f)                                                                                        \
+                           * 0.5f,                                                                                     \
                        m_A4);                                                                                          \
         (vface).x += camPos.x;                                                                                         \
         (vface).z += camPos.z;                                                                                         \
@@ -88,16 +88,18 @@ dword SKY::f4(dword a, dword b)
     }
 
     m_service->v27(0x0E, 0);
+
     union SKY_VIEWBUF
     {
         float f[4];
         dword d[4];
     };
+
     SKY_VIEWBUF viewbuf;
     m_service->v28(0x17, viewbuf.d);
 
     VEC3 camPos;
-    SKY_VIEW * view = (SKY_VIEW *)((VAPI *)m_api)->v75(0);
+    SKY_VIEW *view = (SKY_VIEW *)((VAPI *)m_api)->v75(0);
     if (view)
     {
         camPos.x = view->pos.x;
@@ -202,7 +204,7 @@ dword SKY::Realize(dword delta)
     return 1;
 }
 
-dword SKY::ProcessMessage(MESSAGE * message)
+dword SKY::ProcessMessage(MESSAGE *message)
 {
     if (!message)
         return 0;
@@ -211,7 +213,7 @@ dword SKY::ProcessMessage(MESSAGE * message)
 
     if (head.type == 0x0E)
     {
-        SKY_MESSAGE_PAYLOAD * payload = (SKY_MESSAGE_PAYLOAD *)&message->reserved;
+        SKY_MESSAGE_PAYLOAD *payload = (SKY_MESSAGE_PAYLOAD *)&message->reserved;
         m_9C = payload->m_9C;
         m_A0 = payload->m_A0;
 

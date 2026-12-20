@@ -163,7 +163,7 @@ char aFort_0[5] = "fort";
 char aShip2island[12] = "ship2island";
 
 // Module BSS / mutable data.
-LOG * dword_1001E984;
+LOG *dword_1001E984;
 int dword_1001E834;
 char byte_1001E734[256];
 char byte_1001E990[4];

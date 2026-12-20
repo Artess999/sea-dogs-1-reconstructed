@@ -41,7 +41,7 @@ MAN_IDF::~MAN_IDF()
     m_cacheNext = 0;
 }
 
-BOOL MAN_IDF::Open(const char * filename)
+BOOL MAN_IDF::Open(const char *filename)
 {
     m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (m_hFile == INVALID_HANDLE_VALUE)
@@ -151,7 +151,7 @@ BOOL MAN_IDF::LoadRecord(int index)
     return 1;
 }
 
-const char * MAN_IDF::FindField(int record, const char * fieldName)
+const char *MAN_IDF::FindField(int record, const char *fieldName)
 {
     if (record >= m_recordCount)
         return 0;

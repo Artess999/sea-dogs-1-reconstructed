@@ -3,7 +3,7 @@
 #include <string.h>
 #include "BLOOD.h"
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
     return new BLOOD;
@@ -15,7 +15,7 @@ BLOOD::BLOOD()
     m_count = 0;
 }
 
-dword BLOOD::Init(void * api)
+dword BLOOD::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -63,7 +63,7 @@ dword BLOOD::f4(dword delta, dword b)
     return 0;
 }
 
-dword BLOOD::ProcessMessage(MESSAGE * message)
+dword BLOOD::ProcessMessage(MESSAGE *message)
 {
     if (message->head.type != 0x1000)
         return 1;
@@ -81,7 +81,7 @@ dword BLOOD::ProcessMessage(MESSAGE * message)
     }
 
     m_items = (BLOOD_ITEM **)realloc(m_items, 4 * count + 4);
-    BLOOD_ITEM * item = new BLOOD_ITEM;
+    BLOOD_ITEM *item = new BLOOD_ITEM;
     m_items[m_count] = item;
     Spawn(m_count++, message->head.command);
     return 1;
@@ -90,11 +90,11 @@ dword BLOOD::ProcessMessage(MESSAGE * message)
 dword BLOOD::Spawn(dword index, dword target)
 {
     dword result;
-    float * scale;
+    float *scale;
     float unused;
     float matrix[16];
-    BLOOD_FRAME * frame;
-    BLOOD_NODE * node;
+    BLOOD_FRAME *frame;
+    BLOOD_NODE *node;
     long id;
     long count;
     long i;

@@ -55,7 +55,7 @@ dword ISLAND_FORT_DATA::GetValue(int index)
     dword sum = m_values.m_83C[index];
     for (int i = 0; i < 6; ++i)
     {
-        ISLAND_FORT_DATA * p = (ISLAND_FORT_DATA *)m_links.m_A40[i];
+        ISLAND_FORT_DATA *p = (ISLAND_FORT_DATA *)m_links.m_A40[i];
         if (p)
             sum += p->m_values.m_83C[index];
     }

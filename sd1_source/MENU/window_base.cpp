@@ -19,7 +19,7 @@ int MenuWindowBase::Activate()
     return 1;
 }
 
-BOOL MenuWindowBase::OnNotify(void * p)
+BOOL MenuWindowBase::OnNotify(void *p)
 {
     return p != 0;
 }

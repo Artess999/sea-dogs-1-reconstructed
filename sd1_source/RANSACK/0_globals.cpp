@@ -3,13 +3,13 @@
 #include "sound_api.h"
 #include "api2d.h"
 
-RansackPath * lpFileName = 0;
-RansackFont * ArgList = 0;
-VAPI * dword_1001C038 = 0;
-VAPI_DISPATCH_OBJECT * dword_1001C03C = 0;
-API2D * dword_1001C040 = 0;
-SOUND_API * dword_1001C044 = 0;
-API2D * dword_1003E814 = 0;
+RansackPath *lpFileName = 0;
+RansackFont *ArgList = 0;
+VAPI *dword_1001C038 = 0;
+VAPI_DISPATCH_OBJECT *dword_1001C03C = 0;
+API2D *dword_1001C040 = 0;
+SOUND_API *dword_1001C044 = 0;
+API2D *dword_1003E814 = 0;
 
 dword dword_10018210 = 0xFFFFFFFF;
 dword dword_10018218 = 0xFFFFFFFF;
@@ -28,7 +28,7 @@ dword dword_1001A830 = 0;
 dword dword_1001A834 = 0;
 dword dword_1001A838 = 0;
 dword dword_1001A890 = 0;
-RansackWorld * dword_1001A894 = 0;
+RansackWorld *dword_1001A894 = 0;
 
 dword dword_1001B8A8 = 0;
 dword dword_1001B8BC[0x800];
@@ -50,17 +50,17 @@ dword dword_1001BE60 = 0;
 dword dword_1001BE64 = 0;
 dword dword_1001BE68 = 0;
 dword dword_1001BE74 = 0;
-void * dword_1001BE8C[32];
+void *dword_1001BE8C[32];
 float flt_1001BCAC = 0.0f;
 float flt_1001BCF0 = 0.0f;
 
 dword dword_1001C048 = 0;
 dword dword_1001C050 = 0;
-void * dword_1001C058 = 0;
-void * dword_1001C05C = 0;
-void * dword_1001C060 = 0;
-void * dword_1001C064 = 0;
-void * dword_1001C068 = 0;
+void *dword_1001C058 = 0;
+void *dword_1001C05C = 0;
+void *dword_1001C060 = 0;
+void *dword_1001C064 = 0;
+void *dword_1001C068 = 0;
 dword dword_1001C06C = 0;
 dword dword_1001C070 = 0;
 dword dword_1001C074 = 0;

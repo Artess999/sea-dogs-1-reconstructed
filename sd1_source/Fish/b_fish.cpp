@@ -14,7 +14,7 @@ inline FISH::FISH()
     m_sea = 0;
 }
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
     return new FISH;
@@ -26,7 +26,7 @@ FISH::~FISH()
         m_api->v08(m_handle);
 }
 
-dword FISH::Init(void * api)
+dword FISH::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -48,7 +48,7 @@ bool FISH::Spawn()
     if ((int)m_69C < 1)
         m_69C = 1;
 
-    FISH_VIEW * view = (FISH_VIEW *)m_api->v75(0);
+    FISH_VIEW *view = (FISH_VIEW *)m_api->v75(0);
     if (!view)
         return false;
 
@@ -68,7 +68,7 @@ dword FISH::Realize(dword delta)
         m_94--;
         if (m_94 == 0 && (rand() & 7) == 0 && (long)m_api->v42("island", 0) < 0)
         {
-            COORDINATOR_VIEW * coord = (COORDINATOR_VIEW *)m_api->v40(m_api->v42("coordinator", 0));
+            COORDINATOR_VIEW *coord = (COORDINATOR_VIEW *)m_api->v40(m_api->v42("coordinator", 0));
             if (coord)
             {
                 if (coord->GetFloat(7) <= 0.00006f && coord->GetFloat(8) <= 800.0f)
@@ -86,7 +86,7 @@ dword FISH::Realize(dword delta)
         return 0;
 
     float dt = (float)delta * 0.001f;
-    FISH_VIEW * view = (FISH_VIEW *)m_api->v75(0);
+    FISH_VIEW *view = (FISH_VIEW *)m_api->v75(0);
     if (view)
     {
         int i, j;

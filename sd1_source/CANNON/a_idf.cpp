@@ -44,7 +44,7 @@ CANNON_IDF::~CANNON_IDF()
     m_cacheNext = 0;
 }
 
-int CANNON_IDF::Open(const char * filename)
+int CANNON_IDF::Open(const char *filename)
 {
     HANDLE h = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
     m_hFile = h;
@@ -147,7 +147,7 @@ int CANNON_IDF::LoadRecord(int index)
     return 1;
 }
 
-int CANNON_IDF::FindRecord(const char * field, const char * value)
+int CANNON_IDF::FindRecord(const char *field, const char *value)
 {
     m_222B8 = 0;
     for (dword i = 0; i < (dword)m_recordCount; ++i)
@@ -165,7 +165,7 @@ int CANNON_IDF::FindRecord(const char * field, const char * value)
     return -1;
 }
 
-const char * CANNON_IDF::GetField(int index, const char * field)
+const char *CANNON_IDF::GetField(int index, const char *field)
 {
     if (index >= m_recordCount)
         return 0;
@@ -204,7 +204,7 @@ void CANNON_LIGHT::Launch(float x, float y, float z, float vx, float vy, float v
         m_handle = m_service->v38();
         if (m_handle < 0)
             return;
-        RENDER_NODE * node = (RENDER_NODE *)m_service->v40((dword)m_handle);
+        RENDER_NODE *node = (RENDER_NODE *)m_service->v40((dword)m_handle);
         node->kind = 2;
         m_velocity.x = vx * 0.001f;
         VEC3 color;
@@ -226,7 +226,7 @@ void CANNON_LIGHT::Launch(float x, float y, float z, float vx, float vy, float v
     m_timer = 500;
 }
 
-RENDER_NODE * CANNON_LIGHT::Update(dword delta)
+RENDER_NODE *CANNON_LIGHT::Update(dword delta)
 {
     m_timer -= (int)delta;
     int timer = m_timer;
@@ -238,7 +238,7 @@ RENDER_NODE * CANNON_LIGHT::Update(dword delta)
         m_node = 0;
         return 0;
     }
-    RENDER_NODE * node = m_node;
+    RENDER_NODE *node = m_node;
     if (node)
     {
         VEC3 vel = m_velocity;
@@ -264,7 +264,7 @@ int CANNON_SHIP::AddItem(int index, int amount)
     return amount;
 }
 
-int CANNON_SHIP::FindItemIndex(const char * name)
+int CANNON_SHIP::FindItemIndex(const char *name)
 {
     if (m_itemNames)
     {
@@ -283,7 +283,7 @@ int CANNON_SHIP::FindItemIndex(const char * name)
     return -1;
 }
 
-dword CANNON_SHIP::GetItemCount(const char * name)
+dword CANNON_SHIP::GetItemCount(const char *name)
 {
     if (m_itemNames)
     {
@@ -306,7 +306,7 @@ dword CANNON_SHIP::GetItemCount(const char * name)
     return 0;
 }
 
-int CANNON_SHIP::ConsumeItem(const char * name, int count)
+int CANNON_SHIP::ConsumeItem(const char *name, int count)
 {
     if (m_itemNames)
     {
@@ -345,7 +345,7 @@ int CANNON_SHIP::GetSkill(int index)
     int value = m_skills[index];
     for (int i = 0; i < 6; ++i)
     {
-        CANNON_OFFICER_OBJ * officer = m_officers[i];
+        CANNON_OFFICER_OBJ *officer = m_officers[i];
         if (officer)
             value += officer->m_stats[index];
     }
@@ -364,7 +364,7 @@ CANNON_BASE::CANNON_BASE()
     m_handle = -1;
 }
 
-dword CANNON_BASE::Init(void * api)
+dword CANNON_BASE::Init(void *api)
 {
     (void)api;
     m_flags = 0x10;
@@ -384,7 +384,7 @@ dword CANNON_BASE::f4(dword a, dword b)
     return 1;
 }
 
-dword CANNON_BASE::ProcessMessage(MESSAGE * message)
+dword CANNON_BASE::ProcessMessage(MESSAGE *message)
 {
     (void)message;
     return 0;

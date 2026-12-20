@@ -12,7 +12,7 @@
 // tail that holds glyphs 251..255 of the last entry and the font count.
 // ---------------------------------------------------------------------------
 
-MenuFont::MenuFont(VAPI * api, API2D *)
+MenuFont::MenuFont(VAPI *api, API2D *)
 {
     RECT rc;
     rc.left = 0;
@@ -52,7 +52,7 @@ MenuFont::~MenuFont()
     m_tail.fontCount = 0;
 }
 
-int MenuFont::GetFont(char * faceName, int size)
+int MenuFont::GetFont(char *faceName, int size)
 {
     float scale = m_scale;
     float userScale = 1.0f;
@@ -64,7 +64,7 @@ int MenuFont::GetFont(char * faceName, int size)
     char pszFaceName[256];
     strcpy(pszFaceName, faceName);
 
-    MENU_GAME_INFO * info = reinterpret_cast<MENU_GAME_INFO *>(m_api->v31());
+    MENU_GAME_INFO *info = reinterpret_cast<MENU_GAME_INFO *>(m_api->v31());
     if (info)
     {
         sscanf(m_path->GetKey(info->language, faceName), aFDDS, &userScale, &cWeight, &charset, pszFaceName);
@@ -82,7 +82,7 @@ int MenuFont::GetFont(char * faceName, int size)
         }
     }
 
-    MENU_FONT_ENTRY * entry = &m_fonts[index];
+    MENU_FONT_ENTRY *entry = &m_fonts[index];
     entry->font = CreateFontA(2 * height, 0, 0, 0, cWeight, 0, 0, 0, charset != 0 ? 204 : 1, 2, 0, 1, 2, pszFaceName);
     entry->height = height;
     strcpy(entry->faceName, faceName);
@@ -115,12 +115,12 @@ int MenuFont::GetFont(char * faceName, int size)
     return index;
 }
 
-int MenuFont::GetFontId(const char * faceName, int size)
+int MenuFont::GetFontId(const char *faceName, int size)
 {
     return GetFont((char *)faceName, size);
 }
 
-int * MenuFont::MeasureFont(int fontId, const char * str, int * outWidth, int * outHeight)
+int *MenuFont::MeasureFont(int fontId, const char *str, int *outWidth, int *outHeight)
 {
     int width = 0;
     if (m_fonts[fontId].bold)
@@ -137,7 +137,7 @@ int * MenuFont::MeasureFont(int fontId, const char * str, int * outWidth, int * 
     return outHeight;
 }
 
-int * MenuFont::MeasureText(char * faceName, int size, int, const char * chars, int * outWidth, int * outHeight)
+int *MenuFont::MeasureText(char *faceName, int size, int, const char *chars, int *outWidth, int *outHeight)
 {
     int fontId = GetFont(faceName, size);
     int width = 0;
@@ -157,9 +157,9 @@ int * MenuFont::MeasureText(char * faceName, int size, int, const char * chars, 
 
 void MenuFont::BlendSurfaces(int a2, int a3)
 {
-    dword * src = reinterpret_cast<dword *>(m_api2d->v11(a3));
+    dword *src = reinterpret_cast<dword *>(m_api2d->v11(a3));
     dword_1001F808 = m_api2d->v07(a3, 0);
-    WORD * dst = reinterpret_cast<WORD *>(m_api2d->v11(a2));
+    WORD *dst = reinterpret_cast<WORD *>(m_api2d->v11(a2));
     dword_1001F810 = m_api2d->v07(a2, 0);
     dword_1001F844 = 0;
     if (m_api2d->v14())
@@ -191,12 +191,12 @@ void MenuFont::BlendSurfaces(int a2, int a3)
 
     dword srcPitch = dword_1001F808 / sizeof(dword);
     dword dstPitch = dword_1001F810 / sizeof(WORD);
-    dword * srcRow = src;
-    WORD * dstRow = dst;
+    dword *srcRow = src;
+    WORD *dstRow = dst;
     do
     {
-        dword * row = srcRow;
-        WORD * drow = dstRow;
+        dword *row = srcRow;
+        WORD *drow = dstRow;
         dword_1001F838 = 0;
         do
         {
@@ -241,7 +241,7 @@ void MenuFont::BlendSurfaces(int a2, int a3)
     m_api2d->v09(a3, src);
 }
 
-void MenuFont::ClipBlit(int surface, RECT * a3, RECT * a4)
+void MenuFont::ClipBlit(int surface, RECT *a3, RECT *a4)
 {
     if (surface < 0)
         return;
@@ -291,8 +291,8 @@ void MenuFont::ClipBlit(int surface, RECT * a3, RECT * a4)
 // ---------------------------------------------------------------------------
 // Text drawing (0x10010FB0).
 // ---------------------------------------------------------------------------
-LONG __cdecl MenuDrawText(MenuFont * font, char * face, int size, int surface, int x, int y, int flags, int flags2,
-                          COLORREF color, const char * fmt, ...)
+LONG __cdecl MenuDrawText(MenuFont *font, char *face, int size, int surface, int x, int y, int flags, int flags2,
+                          COLORREF color, const char *fmt, ...)
 {
     LONG result;
     int fontId;

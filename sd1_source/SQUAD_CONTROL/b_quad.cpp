@@ -15,7 +15,7 @@ void SQC_QUAD::SetColor(dword color)
         m_faces[i].color = color;
 }
 
-int SQC_QUAD::Setup(int texture, RECT rc, SERVICE * service)
+int SQC_QUAD::Setup(int texture, RECT rc, SERVICE *service)
 {
     m_service = service;
     if (!service)
@@ -71,7 +71,7 @@ int SQC_QUAD::Setup(int texture, RECT rc, SERVICE * service)
     return 1;
 }
 
-int SQC_QUAD::SetupEx(int texture, RECT rc, SERVICE * service, RECT texRect, RECT srcRect)
+int SQC_QUAD::SetupEx(int texture, RECT rc, SERVICE *service, RECT texRect, RECT srcRect)
 {
     if (!Setup(texture, rc, service))
         return 0;
@@ -102,7 +102,7 @@ int SQC_QUAD::SetupEx(int texture, RECT rc, SERVICE * service, RECT texRect, REC
     return 1;
 }
 
-void SQC_QUAD::SetRect(const RECT * rc)
+void SQC_QUAD::SetRect(const RECT *rc)
 {
     m_rect = *rc;
 

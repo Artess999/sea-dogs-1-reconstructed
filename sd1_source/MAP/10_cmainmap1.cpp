@@ -92,14 +92,14 @@ void CMainMap::SaveAllFiles()
     {
         int width = 0;
         int height = 0;
-        FILE * f = fopen(FileName, Mode);
+        FILE *f = fopen(FileName, Mode);
         if (f)
         {
             RECT rc;
             g_api2d->v07(m_167BE4, &rc);
             width = rc.right;
             height = rc.bottom;
-            dword * pixels = (dword *)g_api2d->v11(m_167BE4);
+            dword *pixels = (dword *)g_api2d->v11(m_167BE4);
             if ((int)pixels < 10000)
                 MessageBoxA(0, Text, Caption, 0);
             if (pixels)
@@ -120,7 +120,7 @@ void CMainMap::SaveAllFiles()
                 m_cells[x][y] = (m_cells[x * g_mapCellWidth][y * g_mapCellHeight] == 0xFF) ? 1 : 0;
             }
         }
-        MAP_PATH * path = new MAP_PATH(aResourceIniMap, g_emptyDirs[0], g_gameInfo->name);
+        MAP_PATH *path = new MAP_PATH(aResourceIniMap, g_emptyDirs[0], g_gameInfo->name);
         buffer[0] = 0;
         for (int i = 0; i < m_islandCount; ++i)
             sprintf(buffer, Format, buffer, m_islands[i].active);
@@ -137,7 +137,7 @@ void CMainMap::SaveAllFiles()
         {
             sprintf(buffer, aSpriteD, si);
             path->GetKey(aSprites, buffer, value);
-            const char * tail = MapFindToken(value, aDS);
+            const char *tail = MapFindToken(value, aDS);
             sprintf(spriteValue, aDS_0, m_sprites[si].active, tail);
             path->WriteKey(aSprites_0, buffer, spriteValue);
         }
@@ -248,7 +248,7 @@ void CMainMap::LoadPatterns()
     char group[256];
     char buffer[512];
     char token[256];
-    MAP_PATH * path = 0;
+    MAP_PATH *path = 0;
     try
     {
         path = new MAP_PATH(aResourceIniMap_0, g_emptyDirs[1], g_gameInfo->name);
@@ -268,7 +268,7 @@ void CMainMap::LoadPatterns()
                     {
                         sprintf(key, aMapD, r);
                         path->GetKey(group, key, buffer);
-                        char * cursor = buffer;
+                        char *cursor = buffer;
                         for (int c = 0; c < 20; ++c)
                         {
                             cursor = MapSplitToken(cursor, token, sz_1001e734);
@@ -285,7 +285,7 @@ void CMainMap::LoadPatterns()
                 {
                     sprintf(key, aMapD_0, r);
                     path->GetKey(aPatternisland_0, key, buffer);
-                    char * cursor = buffer;
+                    char *cursor = buffer;
                     for (int c = 0; c < m_patternWidth; ++c)
                     {
                         cursor = MapSplitToken(cursor, token, sz_1001e774);
@@ -334,7 +334,7 @@ void CMainMap::LoadMessages()
     char key[256];
     char buffer[2048];
     char monthBuf[2048];
-    MAP_PATH * path = 0;
+    MAP_PATH *path = 0;
     try
     {
         memset(m_messages, 0, sizeof(m_messages));
@@ -346,7 +346,7 @@ void CMainMap::LoadMessages()
             sprintf(key, aMessageD, i);
             path->GetKey(aMessages_0, key, buffer);
             sscanf(buffer, aD_5, &m_messages[i].number);
-            const char * text = MapFindToken(buffer, sz_1001e7e8);
+            const char *text = MapFindToken(buffer, sz_1001e7e8);
             if (text)
                 strncpy(m_messages[i].text, text, 0x800);
             path->GetText(m_messages[i].text);
@@ -357,7 +357,7 @@ void CMainMap::LoadMessages()
         g_path->ResolveTemplate(monthBuf);
         memset(&g_unk_1e060, 0, sizeof(g_unk_1e060));
         memset(g_monthTable, 0, sizeof(g_monthTable));
-        char * cursor = monthBuf;
+        char *cursor = monthBuf;
         int index = 0;
         for (;;)
         {
@@ -388,7 +388,7 @@ void CMainMap::LoadMessages()
 
 void CMainMap::LoadSprites()
 {
-    MAP_PATH * path = 0;
+    MAP_PATH *path = 0;
     try
     {
         path = new MAP_PATH(aResourceIniMap_2, g_emptyDirs[3], g_gameInfo->name);
@@ -419,7 +419,7 @@ void CMainMap::LoadIslands()
 {
     char buffer[256];
     char file[256];
-    MAP_PATH * path = 0;
+    MAP_PATH *path = 0;
     try
     {
         path = new MAP_PATH(aResourceIniMap_3, g_emptyDirs[4], g_gameInfo->name);
@@ -427,14 +427,14 @@ void CMainMap::LoadIslands()
         {
             m_visibleIslandCount = 0;
             memset(m_islands, 0, sizeof(m_islands));
-            const char * list = path->GetKey(aIslands_2, aIslands_1);
+            const char *list = path->GetKey(aIslands_2, aIslands_1);
             int index = 0;
             while (true)
             {
-                const char * name = m_idf.FindField(index, String1);
+                const char *name = m_idf.FindField(index, String1);
                 if (!name)
                     break;
-                MAP_ISLAND_ENTRY * island = &m_islands[index];
+                MAP_ISLAND_ENTRY *island = &m_islands[index];
                 strcpy(island->name, name);
                 island->active = 0;
                 if (list)
@@ -445,14 +445,14 @@ void CMainMap::LoadIslands()
                 int extra1 = 0;
                 int extra2 = 0;
                 sscanf(m_idf.FindField(index, aMapCell), aDDD, &island->mapCell, &extra1, &extra2);
-                const char * cls = m_idf.FindField(index, aClass);
+                const char *cls = m_idf.FindField(index, aClass);
                 if (cls)
                     strcpy(island->className, cls);
-                const char * town = m_idf.FindField(index, aTown);
+                const char *town = m_idf.FindField(index, aTown);
                 if (town)
                     strcpy(island->town, town);
                 island->nation = -1;
-                MAP_PLAYER_ISLAND_ENTRY * plist = g_player ? g_player->unk_9C : 0;
+                MAP_PLAYER_ISLAND_ENTRY *plist = g_player ? g_player->unk_9C : 0;
                 if (plist)
                 {
                     int plistCount = plist[0].field_00;
@@ -509,7 +509,7 @@ void CMainMap::LoadAnchors()
 {
     char key[256];
     char buffer[256];
-    MAP_PATH * path = 0;
+    MAP_PATH *path = 0;
     try
     {
         path = new MAP_PATH(aResourceIniMap_4, g_emptyDirs[5], g_gameInfo->name);
@@ -519,7 +519,7 @@ void CMainMap::LoadAnchors()
             sprintf(key, aAnchorD, i);
             path->GetKey(aAnchors_0, key, buffer);
             sscanf(buffer, aD_10, &m_anchors[i].island);
-            const char * quote = MapFindToken(buffer, sz_1001e99c);
+            const char *quote = MapFindToken(buffer, sz_1001e99c);
             if (quote)
                 MapSplitToken(quote, m_anchors[i].pos, sz_1001e9a0);
         }

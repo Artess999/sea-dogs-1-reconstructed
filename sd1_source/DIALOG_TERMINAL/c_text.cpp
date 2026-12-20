@@ -29,7 +29,7 @@ DT_TEXT::~DT_TEXT()
     m_textData = 0;
 }
 
-int DT_TEXT::LoadFile(char * name)
+int DT_TEXT::LoadFile(char *name)
 {
     if (!name)
         return 0;
@@ -109,7 +109,7 @@ int DT_TEXT::LoadFile(char * name)
 int DT_TEXT::SelectIndex(int index)
 {
     int count = 0;
-    char * str;
+    char *str;
     int pos = FindTag(0, 'N', &str);
     if (pos < 0)
         return 0;
@@ -127,9 +127,9 @@ int DT_TEXT::SelectIndex(int index)
     return SelectRecord(str);
 }
 
-int DT_TEXT::SelectRecord(char * name)
+int DT_TEXT::SelectRecord(char *name)
 {
-    char * v2 = name;
+    char *v2 = name;
     int pos = -1;
     while (1)
     {
@@ -183,7 +183,7 @@ int DT_TEXT::SelectRecord(char * name)
 
 int DT_TEXT::IsLinkOne(int pos)
 {
-    char * data = (char *)m_rawData;
+    char *data = (char *)m_rawData;
     char c = data[pos];
     if (c == '<' && data[pos + 1] == 'L')
     {
@@ -210,7 +210,7 @@ int DT_TEXT::IsLinkOne(int pos)
     return 0;
 }
 
-int DT_TEXT::FindTag(int start, char tag, char ** out)
+int DT_TEXT::FindTag(int start, char tag, char **out)
 {
     int found = 0;
     if (start < 0)
@@ -218,7 +218,7 @@ int DT_TEXT::FindTag(int start, char tag, char ** out)
     int size = (int)m_fileSize;
     if (start >= size)
         return -1;
-    char * raw = (char *)m_rawData;
+    char *raw = (char *)m_rawData;
     if (!raw)
         return -1;
     int wildcard = 0;
@@ -236,7 +236,7 @@ int DT_TEXT::FindTag(int start, char tag, char ** out)
             {
                 found = 1;
                 result = pos;
-                char * p = raw + pos + 2;
+                char *p = raw + pos + 2;
                 int count = 0;
                 while (1)
                 {
@@ -258,7 +258,7 @@ int DT_TEXT::FindTag(int start, char tag, char ** out)
             {
                 found = 1;
                 result = pos;
-                char * p = raw + pos + 2;
+                char *p = raw + pos + 2;
                 int count = 0;
                 while (1)
                 {
@@ -284,10 +284,10 @@ int DT_TEXT::FindTag(int start, char tag, char ** out)
     return result;
 }
 
-int DT_TEXT::GetLink(int index, const char ** out)
+int DT_TEXT::GetLink(int index, const char **out)
 {
     *out = 0;
-    char * raw = (char *)m_rawData;
+    char *raw = (char *)m_rawData;
     if (!raw)
         return 0;
     if (index < 0 || index >= m_linkCount)
@@ -314,7 +314,7 @@ int DT_TEXT::GetLink(int index, const char ** out)
     }
     char name[256];
     strcpy(name, (char *)m_textData + pos + 1);
-    char * field;
+    char *field;
     if (FindActionTag(tag + 1, &field) >= 0)
     {
         strcpy(g_linkText, field);

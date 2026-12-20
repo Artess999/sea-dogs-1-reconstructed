@@ -15,7 +15,7 @@ SHIP_BASE::SHIP_BASE()
 }
 
 // 0x10001090: Init
-dword SHIP_BASE::Init(void * api)
+dword SHIP_BASE::Init(void *api)
 {
     (void)api;
     m_flags = 0x10;
@@ -29,7 +29,7 @@ dword SHIP_BASE::Realize(dword delta)
     return 0;
 }
 
-dword SHIP_BASE::ProcessMessage(MESSAGE * message)
+dword SHIP_BASE::ProcessMessage(MESSAGE *message)
 {
     (void)message;
     return 0;
@@ -100,11 +100,11 @@ bool SHIP::IsMode(int mode)
 {
     switch (m_state.m_sailLevel)
     {
-    case 0:
-        return true;
-    case 1:
-        return mode == 1 || mode == 4;
-    default:
-        return false;
+        case 0:
+            return true;
+        case 1:
+            return mode == 1 || mode == 4;
+        default:
+            return false;
     }
 }

@@ -1,13 +1,13 @@
 #include <string.h>
 #include "tacticlogic.h"
 
-void __fastcall SetResultContext(VAPI * api, dword owner)
+void __fastcall SetResultContext(VAPI *api, dword owner)
 {
     g_widgetApi = api;
     g_resultOwner = owner;
 }
 
-int __fastcall CreateButtonControl(int id, const char * text, float x, float y, float w, float h, int param)
+int __fastcall CreateButtonControl(int id, const char *text, float x, float y, float w, float h, int param)
 {
     float rect[4];
     float sx;
@@ -36,7 +36,7 @@ int __fastcall CreateButtonControl(int id, const char * text, float x, float y, 
     return handle;
 }
 
-int __fastcall CreateEditControl(int id, const char * text, float x, float y, float w, float h, int param)
+int __fastcall CreateEditControl(int id, const char *text, float x, float y, float w, float h, int param)
 {
     float rect[4];
     float sx;

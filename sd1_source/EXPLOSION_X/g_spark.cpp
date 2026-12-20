@@ -4,7 +4,7 @@
 #include <math.h>
 #include "EXPLOSION_X.h"
 
-dword EXPLOSION_X_SPARK::Init(VAPI * api, long a1, long tex, VEC3 * origin, dword handle)
+dword EXPLOSION_X_SPARK::Init(VAPI *api, long a1, long tex, VEC3 *origin, dword handle)
 {
     m_40 = handle;
     m_api = api;

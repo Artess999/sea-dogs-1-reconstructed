@@ -14,18 +14,18 @@
 // dword and the returned pointer is the id array.
 struct FALL_SCAN_OUT
 {
-    dword count;  // +0x00
-    dword unk_04; // +0x04
-    dword unk_08; // +0x08
-    dword unk_0C; // +0x0C
+    dword count;   // +0x00
+    dword unk_04;  // +0x04
+    dword unk_08;  // +0x08
+    dword unk_0C;  // +0x0C
 };
 
 // Context service interface (VAPI v59(v50(2))). Only called slots carry real
 // signatures; the rest keep the vtable spacing.
 class FALL_SERVICE
 {
-  public:
-    virtual ~FALL_SERVICE(); // +0x00
+public:
+    virtual ~FALL_SERVICE();  // +0x00
     virtual void s01();
     virtual void s02();
     virtual void s03();
@@ -45,9 +45,9 @@ class FALL_SERVICE
     virtual void s17();
     virtual void s18();
     virtual void s19();
-    virtual long s20(dword handle); // +0x50
-    virtual void * s21(void * points, void * other, dword handle,
-                       dword index); // +0x54
+    virtual long s20(dword handle);  // +0x50
+    virtual void *s21(void *points, void *other, dword handle,
+                      dword index);  // +0x54
     virtual void s22();
     virtual void s23();
     virtual void s24();
@@ -57,14 +57,14 @@ class FALL_SERVICE
     virtual void s28();
     virtual void s29();
     virtual void s30();
-    virtual dword s31(VEC3_UNION * pos, VEC3_UNION * velocity, VEC3_UNION * extent, void * out, dword count,
-                      dword * targets);                                                                  // +0x7C
-    virtual float s32(float * a, float * b, void * c, void * d, void * e, float * f, dword g, void * h); // +0x80
+    virtual dword s31(VEC3_UNION *pos, VEC3_UNION *velocity, VEC3_UNION *extent, void *out, dword count,
+                      dword *targets);                                                             // +0x7C
+    virtual float s32(float *a, float *b, void *c, void *d, void *e, float *f, dword g, void *h);  // +0x80
     virtual void s33();
     virtual void s34();
     virtual void s35();
     virtual void s36();
-    virtual void s37(dword id); // +0x94
+    virtual void s37(dword id);  // +0x94
 };
 
 // The "sea" object reached through VAPI s40(s42("sea", 0)). Slot 0x2C
@@ -74,84 +74,86 @@ class FALL_SERVICE
 // 4x4 transform matrix at +0x84.
 struct FALL_OBJECT
 {
-    byte pad0[0x0C];  // +0x00 .. +0x0B
-    dword flags;      // +0x0C
-    dword m_10;       // +0x10
-    byte pad14[0x70]; // +0x14 .. +0x83
-    float matrix[16]; // +0x84 .. +0xC3
+    byte pad0[0x0C];   // +0x00 .. +0x0B
+    dword flags;       // +0x0C
+    dword m_10;        // +0x10
+    byte pad14[0x70];  // +0x14 .. +0x83
+    float matrix[16];  // +0x84 .. +0xC3
 };
 
 // Group descriptor returned by FALL_SERVICE::s21; point count is at +0x08.
 struct FALL_GROUP
 {
-    dword unk_00; // +0x00
-    dword unk_04; // +0x04
-    int count;    // +0x08
+    dword unk_00;  // +0x00
+    dword unk_04;  // +0x04
+    int count;     // +0x08
 };
 
 // One group point (stride 0x28). Only x/y/z are read.
 struct FALL_POINT
 {
-    float x;           // +0x00
-    float y;           // +0x04
-    float z;           // +0x08
-    byte unk_0C[0x1C]; // +0x0C .. +0x27
+    float x;            // +0x00
+    float y;            // +0x04
+    float z;            // +0x08
+    byte unk_0C[0x1C];  // +0x0C .. +0x27
 };
 
 // The 0x158 base prefix shared with the other effect entities.
 class FALL_BASE : public Entity
 {
-  public:
+public:
     FALL_BASE();
 
-    virtual dword Init(void * api);
+    virtual dword Init(void *api);
     virtual dword Realize(dword delta);
     virtual dword f4(dword a, dword b);
-    virtual dword ProcessMessage(MESSAGE * message);
+    virtual dword ProcessMessage(MESSAGE *message);
     virtual dword SetValue(dword index, float value);
     virtual dword Set6(dword a, dword b, dword c, dword d, dword e, dword f);
 
-    dword m_04;         // +0x004
-    dword m_08;         // +0x008
-    dword m_flags;      // +0x00C
-    long m_10;          // +0x010 (ctor -1)
-    dword m_14;         // +0x014
-    dword m_18;         // +0x018 (ctor 1)
-    char pad1C[0x68];   // +0x01C .. +0x083
-    float m_matrix[16]; // +0x084 .. +0x0C3
-    char padC4[0x40];   // +0x0C4 .. +0x103
-    dword m_104[3];     // +0x104 .. +0x10F
-    char pad110[0x0C];  // +0x110 .. +0x11B
-    float m_11C;        // +0x11C
-    float m_120;        // +0x120
-    float m_124;        // +0x124
-    char pad128[0x18];  // +0x128 .. +0x13F
+    dword m_04;          // +0x004
+    dword m_08;          // +0x008
+    dword m_flags;       // +0x00C
+    long m_10;           // +0x010 (ctor -1)
+    dword m_14;          // +0x014
+    dword m_18;          // +0x018 (ctor 1)
+    char pad1C[0x68];    // +0x01C .. +0x083
+    float m_matrix[16];  // +0x084 .. +0x0C3
+    char padC4[0x40];    // +0x0C4 .. +0x103
+    dword m_104[3];      // +0x104 .. +0x10F
+    char pad110[0x0C];   // +0x110 .. +0x11B
+    float m_11C;         // +0x11C
+    float m_120;         // +0x120
+    float m_124;         // +0x124
+    char pad128[0x18];   // +0x128 .. +0x13F
+
     union
     {
         float f[6];
         dword u[6];
+
         struct
         {
-            VEC3_UNION pos; // +0x140 .. +0x14B
-            VEC3_UNION vel; // +0x14C .. +0x157
+            VEC3_UNION pos;  // +0x140 .. +0x14B
+            VEC3_UNION vel;  // +0x14C .. +0x157
         };
-    } m_values; // +0x140 .. +0x157
+    } m_values;  // +0x140 .. +0x157
 };
 
 class FALL : public FALL_BASE
 {
-  public:
-    virtual dword Init(void * api);
+public:
+    virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword ProcessMessage(MESSAGE * message);
+    virtual dword ProcessMessage(MESSAGE *message);
 
     dword m_state;            // +0x158
     float m_15C;              // +0x15C
     VEC3_UNION m_vec1;        // +0x160
     VEC3_UNION m_vec2;        // +0x16C
     VEC3_UNION m_vec3;        // +0x178
-    VAPI * m_api;             // +0x184
-    FALL_SERVICE * m_service; // +0x188
+    VAPI *m_api;              // +0x184
+    FALL_SERVICE *m_service;  // +0x188
 };
 
 #endif

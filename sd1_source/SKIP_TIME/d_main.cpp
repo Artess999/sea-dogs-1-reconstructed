@@ -30,7 +30,7 @@ static __inline double CalcAngle(float x1, float y1, float x2, float y2)
     return result;
 }
 
-static __inline void InitFace(TEXTURED_SPRITE_FACE * face, dword color, float x, float y, float u, float v, float tw,
+static __inline void InitFace(TEXTURED_SPRITE_FACE *face, dword color, float x, float y, float u, float v, float tw,
                               float th, dword back)
 {
     face->color = color;
@@ -43,13 +43,13 @@ static __inline void InitFace(TEXTURED_SPRITE_FACE * face, dword color, float x,
     face->v = v;
 }
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
     return new SKIP_TIME;
 }
 
-dword SKIP_TIME::Init(void * api)
+dword SKIP_TIME::Init(void *api)
 {
     m_world.api = (VAPI *)api;
     if (!api)
@@ -122,7 +122,7 @@ dword SKIP_TIME::Init(void * api)
     int count = m_world.api->v38();
     for (int i = 0; i < count; ++i)
     {
-        SKIP_GAME_OBJ * obj = (SKIP_GAME_OBJ *)m_world.api->v39(i);
+        SKIP_GAME_OBJ *obj = (SKIP_GAME_OBJ *)m_world.api->v39(i);
         if (obj && (obj->m_flags40 & 4))
             AddShip((int)obj->m_id);
     }
@@ -151,7 +151,7 @@ int SKIP_TIME::AddShip(int id)
     if (id == (int)m_04)
         return 0;
 
-    SKIP_ENTITY * entity = (SKIP_ENTITY *)m_world.api->v40((dword)id);
+    SKIP_ENTITY *entity = (SKIP_ENTITY *)m_world.api->v40((dword)id);
     if (!entity)
         return 0;
 
@@ -164,7 +164,7 @@ int SKIP_TIME::AddShip(int id)
             return 1;
     }
 
-    SKIP_SHIP_DATA * data = entity->m_ship;
+    SKIP_SHIP_DATA *data = entity->m_ship;
     m_world.shipLinks[m_world.shipLinkCount].id = (dword)id;
     m_world.shipLinks[m_world.shipLinkCount].data = data;
 
@@ -181,17 +181,17 @@ int SKIP_TIME::IsOwnShip(int id)
         return 0;
     if (!m_world.primaryShip)
         return 0;
-    SKIP_ENTITY * entity = (SKIP_ENTITY *)m_world.api->v40((dword)id);
+    SKIP_ENTITY *entity = (SKIP_ENTITY *)m_world.api->v40((dword)id);
     if (!entity)
         return 0;
-    SKIP_SHIP_DATA * data = entity->m_ship;
+    SKIP_SHIP_DATA *data = entity->m_ship;
     if (!data)
         return 0;
     if (data == m_world.primaryShip)
         return 1;
 
     int index = 1;
-    SKIP_SHIP_DATA ** group = (SKIP_SHIP_DATA **)m_world.primaryShip->m_group;
+    SKIP_SHIP_DATA **group = (SKIP_SHIP_DATA **)m_world.primaryShip->m_group;
     while (index < 8)
     {
         if (data == *group)
@@ -209,12 +209,12 @@ void SKIP_TIME::SelectBehavior8()
     if (!m_world.primaryShip)
         return;
 
-    SKIP_ENTITY * shipA = (SKIP_ENTITY *)m_world.api->v40(m_world.selectionArg);
-    SKIP_ENTITY * shipB = (SKIP_ENTITY *)m_world.api->v40(m_world.primaryShip->m_1BC);
+    SKIP_ENTITY *shipA = (SKIP_ENTITY *)m_world.api->v40(m_world.selectionArg);
+    SKIP_ENTITY *shipB = (SKIP_ENTITY *)m_world.api->v40(m_world.primaryShip->m_1BC);
     if (!shipA || !shipB)
         return;
 
-    SKIP_SHIP_DATA * dataA = shipA->m_ship;
+    SKIP_SHIP_DATA *dataA = shipA->m_ship;
     if (!dataA)
         return;
 
@@ -224,13 +224,13 @@ void SKIP_TIME::SelectBehavior8()
     if (m_world.ships[idxA].m_speedRate <= speedPrimary + speedPrimary)
     {
         int index = 0;
-        SKIP_SHIP_LINK * link = m_world.shipLinks;
+        SKIP_SHIP_LINK *link = m_world.shipLinks;
         while (index < m_world.shipLinkCount)
         {
-            SKIP_ENTITY * entity = (SKIP_ENTITY *)m_world.api->v40(link->id);
+            SKIP_ENTITY *entity = (SKIP_ENTITY *)m_world.api->v40(link->id);
             if (entity)
             {
-                SKIP_SHIP_DATA * data = entity->m_ship;
+                SKIP_SHIP_DATA *data = entity->m_ship;
                 if ((!data || (float)data->m_51C > g_zeroF))
                 {
                     if (!IsOwnShip((int)link->id) || link->id == m_world.selectionArg)
@@ -273,13 +273,13 @@ void SKIP_TIME::SelectBehavior8()
 
     int spread = rand() % 4 + 3;
     int index = 0;
-    SKIP_SHIP_LINK * link = m_world.shipLinks;
+    SKIP_SHIP_LINK *link = m_world.shipLinks;
     while (index < m_world.shipLinkCount)
     {
-        SKIP_ENTITY * entity = (SKIP_ENTITY *)m_world.api->v40(link->id);
+        SKIP_ENTITY *entity = (SKIP_ENTITY *)m_world.api->v40(link->id);
         if (entity)
         {
-            SKIP_SHIP_DATA * data = entity->m_ship;
+            SKIP_SHIP_DATA *data = entity->m_ship;
             if (!data || (float)data->m_51C > g_zeroF)
             {
                 float radius = (float)(spread * 5);
@@ -309,15 +309,15 @@ void SKIP_TIME::SelectBehaviorDefault()
         return;
 
     int index = 0;
-    SKIP_SHIP_LINK * link = m_world.shipLinks;
+    SKIP_SHIP_LINK *link = m_world.shipLinks;
     while (index < m_world.shipLinkCount)
     {
         if (!IsOwnShip((int)link->id))
         {
-            SKIP_ENTITY * entity = (SKIP_ENTITY *)m_world.api->v40(link->id);
+            SKIP_ENTITY *entity = (SKIP_ENTITY *)m_world.api->v40(link->id);
             if (entity)
             {
-                SKIP_SHIP_DATA * data = entity->m_ship;
+                SKIP_SHIP_DATA *data = entity->m_ship;
                 if ((!data || (float)data->m_51C > g_zeroF) && entity->m_19C != g_zeroF)
                 {
                     float vec[3];
@@ -340,8 +340,8 @@ void SKIP_TIME::SelectBehavior7()
     if (!m_world.primaryShip)
         return;
 
-    SKIP_ENTITY * primary = (SKIP_ENTITY *)m_world.api->v40(m_world.primaryShip->m_1BC);
-    float * vector = (float *)m_world.api->v46(2031, m_world.navigatorId, 0, 0);
+    SKIP_ENTITY *primary = (SKIP_ENTITY *)m_world.api->v40(m_world.primaryShip->m_1BC);
+    float *vector = (float *)m_world.api->v46(2031, m_world.navigatorId, 0, 0);
     if (!vector)
         return;
     if (!m_world.primaryShip)
@@ -359,10 +359,10 @@ void SKIP_TIME::SelectBehavior7()
         }
 
         int id = (i < 0) ? (int)m_world.primaryShip->m_1BC : (int)m_world.shipLinks[i].id;
-        SKIP_ENTITY * entity = (SKIP_ENTITY *)m_world.api->v40((dword)id);
+        SKIP_ENTITY *entity = (SKIP_ENTITY *)m_world.api->v40((dword)id);
         if (!entity)
             continue;
-        SKIP_SHIP_DATA * data = entity->m_ship;
+        SKIP_SHIP_DATA *data = entity->m_ship;
         if (data && (float)data->m_51C <= g_zeroF)
             continue;
 
@@ -386,7 +386,7 @@ dword SKIP_TIME::Realize(dword delta)
     m_world.tickNow = now;
     m_world.lastTick = now;
 
-    SKIP_NODE * node = (SKIP_NODE *)m_world.api->v75(0);
+    SKIP_NODE *node = (SKIP_NODE *)m_world.api->v75(0);
     dword elapsed = m_world.tickDelta;
 
     if (m_world.state == 0)
@@ -533,7 +533,7 @@ dword SKIP_TIME::f5(dword a, dword b, dword c)
     return 1;
 }
 
-dword SKIP_TIME::ProcessMessage(MESSAGE * message)
+dword SKIP_TIME::ProcessMessage(MESSAGE *message)
 {
     if (!message)
         return 0;
@@ -542,23 +542,23 @@ dword SKIP_TIME::ProcessMessage(MESSAGE * message)
 
     switch (head.type)
     {
-    case 0x17:
-        m_world.api->v77(2, 0);
-        break;
-    case 0x7D7:
-        m_world.selection = message->reserved;
-        m_world.selectionArg = message->argument;
-        break;
-    case 0x7EA:
-    {
-        m_world.targetId = message->reserved;
-        SKIP_ENTITY * entity = (SKIP_ENTITY *)m_world.api->v40(m_world.targetId);
-        if (entity)
-            m_world.targetShip = (dword)entity->m_ship;
-        break;
-    }
-    default:
-        break;
+        case 0x17:
+            m_world.api->v77(2, 0);
+            break;
+        case 0x7D7:
+            m_world.selection = message->reserved;
+            m_world.selectionArg = message->argument;
+            break;
+        case 0x7EA:
+        {
+            m_world.targetId = message->reserved;
+            SKIP_ENTITY *entity = (SKIP_ENTITY *)m_world.api->v40(m_world.targetId);
+            if (entity)
+                m_world.targetShip = (dword)entity->m_ship;
+            break;
+        }
+        default:
+            break;
     }
     return 1;
 }

@@ -4,7 +4,7 @@
 
 // FOUNTAIN.dll: particle record methods (one translation unit).
 
-void FOUNTAIN_PARTICLE::Setup(float px, float py, int ptype, FOUNTAIN_COORD * coord)
+void FOUNTAIN_PARTICLE::Setup(float px, float py, int ptype, FOUNTAIN_COORD *coord)
 {
     if (coord)
     {
@@ -13,7 +13,7 @@ void FOUNTAIN_PARTICLE::Setup(float px, float py, int ptype, FOUNTAIN_COORD * co
         coord->GetVec3(2, &colour);
 
         float scale = coord->GetFloat(2);
-        VEC3_UNION * color = &colour;
+        VEC3_UNION *color = &colour;
         color->x = scale * color->x;
         color->y = scale * color->y;
         color->z = scale * color->z;
@@ -23,7 +23,7 @@ void FOUNTAIN_PARTICLE::Setup(float px, float py, int ptype, FOUNTAIN_COORD * co
     }
     else
     {
-        VEC3_UNION white = { 255.0f, 255.0f, 255.0f };
+        VEC3_UNION white = {255.0f, 255.0f, 255.0f};
         colour = white;
         field18 = 0.0f;
         field1C = 0.0f;

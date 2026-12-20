@@ -14,33 +14,33 @@ struct ENGINE_RENDERER;
 
 class FontTexturePage
 {
-  public:
+public:
     FontTexturePage();
     ~FontTexturePage();
-    void AttachDevice(void * device);
-    int Load(const char * faceName, int pointSize, int flags);
-    int Draw(int x, int y, byte * text);
+    void AttachDevice(void *device);
+    int Load(const char *faceName, int pointSize, int flags);
+    int Draw(int x, int y, byte *text);
     dword SetColor(byte r, byte g, byte b);
-    int MeasureText(byte * text);
+    int MeasureText(byte *text);
     int GetRefCount();
     void AddRef();
     void ReleaseRef();
 
-    byte m_unk_00[0x28];             // +0x00 .. +0x27
-    int m_clipEnabled;               // +0x28
-    RECT m_clipRect;                 // +0x2C .. +0x3B
-    dword m_unk3C;                   // +0x3C
-    int m_flags;                     // +0x40
-    dword m_color;                   // +0x44
-    int m_refCount;                  // +0x48
-    int m_fontHeight;                // +0x4C
-    byte m_unk_50[0x2948 - 0x50];    // +0x50 .. +0x2947
-    char m_faceKey[0x2A90 - 0x2948]; // +0x2948 .. +0x2A8F
+    byte m_unk_00[0x28];              // +0x00 .. +0x27
+    int m_clipEnabled;                // +0x28
+    RECT m_clipRect;                  // +0x2C .. +0x3B
+    dword m_unk3C;                    // +0x3C
+    int m_flags;                      // +0x40
+    dword m_color;                    // +0x44
+    int m_refCount;                   // +0x48
+    int m_fontHeight;                 // +0x4C
+    byte m_unk_50[0x2948 - 0x50];     // +0x50 .. +0x2947
+    char m_faceKey[0x2A90 - 0x2948];  // +0x2948 .. +0x2A8F
 };
 
-FontTextureCache * FontTextureCache::Initialize()
+FontTextureCache *FontTextureCache::Initialize()
 {
-    FontTextureCache * self = this;
+    FontTextureCache *self = this;
     m_initialized = 0;
     m_device = 0;
     memset(m_pages, 0, sizeof(m_pages));
@@ -54,7 +54,7 @@ FontTextureCache * FontTextureCache::Initialize()
     return self;
 }
 
-dword FontTextureCache::SetDevice(void * device)
+dword FontTextureCache::SetDevice(void *device)
 {
     if (!device)
         return 0;
@@ -67,7 +67,7 @@ void FontTextureCache::ReleaseAllPages()
 {
     for (int i = 0; i < 0x100; ++i)
     {
-        FontTexturePage * page = m_pages[i];
+        FontTexturePage *page = m_pages[i];
         if (page)
         {
             page->~FontTexturePage();
@@ -77,7 +77,7 @@ void FontTextureCache::ReleaseAllPages()
     }
 }
 
-int FontTextureCache::LoadPage(const char * faceName, int number, int style)
+int FontTextureCache::LoadPage(const char *faceName, int number, int style)
 {
     char name[256];
     wsprintfA(name, aSDD, faceName, number, style);
@@ -85,7 +85,7 @@ int FontTextureCache::LoadPage(const char * faceName, int number, int style)
     int i;
     for (i = 0; i < 0x100; ++i)
     {
-        FontTexturePage * page = m_pages[i];
+        FontTexturePage *page = m_pages[i];
         if (page && _strcmpi(name, page->m_faceKey) == 0 && style == page->m_flags)
         {
             page->AddRef();
@@ -97,7 +97,7 @@ int FontTextureCache::LoadPage(const char * faceName, int number, int style)
     {
         if (!m_pages[i])
         {
-            FontTexturePage * page = new FontTexturePage;
+            FontTexturePage *page = new FontTexturePage;
             m_pages[i] = page;
             if (page)
             {
@@ -130,7 +130,7 @@ void FontTextureCache::ReleasePage(int index)
 {
     if (index < 0 || index >= 0x100)
         return;
-    FontTexturePage * page = m_pages[index];
+    FontTexturePage *page = m_pages[index];
     if (!page)
         return;
     page->ReleaseRef();
@@ -145,7 +145,7 @@ void FontTextureCache::ReleasePage(int index)
     }
 }
 
-dword FontTextureCache::SetPose(const dword * state)
+dword FontTextureCache::SetPose(const dword *state)
 {
     m_hasPose = 0;
     if (!state)
@@ -173,7 +173,7 @@ dword FontTextureCache::SetPageField3C(dword value)
     int index = m_current;
     if (index < 0 || index >= 0x100)
         return (dword)index;
-    FontTexturePage * page = m_pages[index];
+    FontTexturePage *page = m_pages[index];
     if (!page)
         return 0;
     page->m_unk3C = value;
@@ -185,29 +185,29 @@ dword FontTextureCache::GetPageField4C()
     int index = m_current;
     if (index < 0 || index >= 0x100)
         return 0;
-    FontTexturePage * page = m_pages[index];
+    FontTexturePage *page = m_pages[index];
     if (!page)
         return 0;
     return (dword)page->m_fontHeight;
 }
 
-dword FontTextureCache::MeasureCurrentText(byte * text)
+dword FontTextureCache::MeasureCurrentText(byte *text)
 {
     int index = m_current;
     if (index < 0 || index >= 0x100)
         return 0;
-    FontTexturePage * page = m_pages[index];
+    FontTexturePage *page = m_pages[index];
     if (!page)
         return 0;
     return (dword)page->MeasureText((byte *)text);
 }
 
-dword FontTextureCache::DrawCurrentPage(int a2, int dy, byte * a4)
+dword FontTextureCache::DrawCurrentPage(int a2, int dy, byte *a4)
 {
     int index = m_current;
     if (index < 0 || index >= 0x100)
         return 0;
-    FontTexturePage * page = m_pages[index];
+    FontTexturePage *page = m_pages[index];
     if (!page)
         return 0;
     page->m_clipEnabled = (int)m_hasPose;

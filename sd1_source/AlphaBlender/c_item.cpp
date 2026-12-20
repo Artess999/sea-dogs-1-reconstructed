@@ -5,9 +5,9 @@
 #include <math.h>
 #include "AlphaBlender.h"
 
-ALPHABLENDER_SERVICE * g_service = 0;
+ALPHABLENDER_SERVICE *g_service = 0;
 
-static __inline void CopyRecordVertex(ALPHABLENDER_RECORD_VERTEX * dst, const MESH_VERTEX * src)
+static __inline void CopyRecordVertex(ALPHABLENDER_RECORD_VERTEX *dst, const MESH_VERTEX *src)
 {
     dst->unk_20 = src->unk_14;
     dst->unk_24 = src->unk_18;
@@ -30,7 +30,7 @@ ALPHABLENDER_ITEM::ALPHABLENDER_ITEM(dword id)
     m_handle = 0xFFFFFFFF;
 }
 
-int ALPHABLENDER_ITEM::AddFrom(ALPHABLENDER_RECORD_DATA * data, dword count, dword id)
+int ALPHABLENDER_ITEM::AddFrom(ALPHABLENDER_RECORD_DATA *data, dword count, dword id)
 {
     m_records = (ALPHABLENDER_RECORD *)realloc(m_records, sizeof(ALPHABLENDER_RECORD) * (m_count + count));
 
@@ -63,13 +63,13 @@ int ALPHABLENDER_ITEM::Add(dword geoID, dword index)
 
 void ALPHABLENDER_ITEM::AddSegment(dword geoID, dword index, char checkGeometry)
 {
-    void * vertices = 0;
-    void * indices = 0;
-    ALPHABLENDER_SEGMENT * seg = (ALPHABLENDER_SEGMENT *)g_service->s21(&vertices, &indices, geoID, index);
+    void *vertices = 0;
+    void *indices = 0;
+    ALPHABLENDER_SEGMENT *seg = (ALPHABLENDER_SEGMENT *)g_service->s21(&vertices, &indices, geoID, index);
 
     if (checkGeometry)
     {
-        ALPHABLENDER_MODEL * model = (ALPHABLENDER_MODEL *)g_service->s07(seg->m_04);
+        ALPHABLENDER_MODEL *model = (ALPHABLENDER_MODEL *)g_service->s07(seg->m_04);
         if (!model || !model->m_geometry)
             return;
 
@@ -131,17 +131,17 @@ int ALPHABLENDER_ITEM::Load(dword geoID)
             int levelCount = g_service->s20(geoID);
             for (int j = 0; j < levelCount; ++j)
             {
-                void * vertices = 0;
-                void * indices = 0;
-                ALPHABLENDER_SEGMENT * seg =
+                void *vertices = 0;
+                void *indices = 0;
+                ALPHABLENDER_SEGMENT *seg =
                     (ALPHABLENDER_SEGMENT *)g_service->s21(&vertices, &indices, geoID, (dword)j);
-                ALPHABLENDER_MODEL * model = (ALPHABLENDER_MODEL *)g_service->s07(seg->m_04);
+                ALPHABLENDER_MODEL *model = (ALPHABLENDER_MODEL *)g_service->s07(seg->m_04);
                 if (model)
                 {
                     ALPHABLENDER_QUERY query;
                     memset(&query, 0, sizeof(query));
                     query.m_size = 0x7C;
-                    ALPHABLENDER_GEOMETRY * geometry = model->m_geometry;
+                    ALPHABLENDER_GEOMETRY *geometry = model->m_geometry;
                     geometry->m_vtable->m_58(geometry, &query);
                     if (query.m_result && query.m_result != 0x8000)
                         seg->m_flags |= 2;
@@ -177,17 +177,17 @@ int ALPHABLENDER_ITEM::GetCount()
     return m_count;
 }
 
-void * ALPHABLENDER_ITEM::GetRecord(dword index)
+void *ALPHABLENDER_ITEM::GetRecord(dword index)
 {
     return &m_records[index].m_vertex[0];
 }
 
-void ALPHABLENDER_ITEM::SetMatrix(ALPHABLENDER_MATRIX * matrix)
+void ALPHABLENDER_ITEM::SetMatrix(ALPHABLENDER_MATRIX *matrix)
 {
     m_matrix = matrix;
     if (m_count > 0)
     {
-        ALPHABLENDER_RECORD * rec = m_records;
+        ALPHABLENDER_RECORD *rec = m_records;
         for (dword i = m_count; i > 0; --i)
         {
             rec->m_matrixA = matrix;
@@ -252,8 +252,8 @@ void ALPHABLENDER_ITEM::ComputeBounds()
     m_centerY = (maxY + minY) * 0.5f;
     m_centerZ = (maxZ + minZ) * 0.5f;
     m_radius =
-        (float)sqrt((maxX - minX) * (maxX - minX) + (maxY - minY) * (maxY - minY) + (maxZ - minZ) * (maxZ - minZ)) *
-        0.5f;
+        (float)sqrt((maxX - minX) * (maxX - minX) + (maxY - minY) * (maxY - minY) + (maxZ - minZ) * (maxZ - minZ))
+        * 0.5f;
 }
 
 void ALPHABLENDER_ITEM::Invalidate()

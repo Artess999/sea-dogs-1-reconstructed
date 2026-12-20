@@ -42,7 +42,7 @@ void CANNON::FireSingleCannon(long idx)
     {
         if (idx < 0 || idx >= 128)
             return;
-        CANNON_GUN * gun = &m_guns[idx];
+        CANNON_GUN *gun = &m_guns[idx];
         if (!gun->m_active)
             return;
 
@@ -55,7 +55,7 @@ void CANNON::FireSingleCannon(long idx)
         float angle2 = gun->v2.y + m_104[1];
 
         int bort = gun->m_bort;
-        CANNON_BORT * bortPtr = &m_borts[bort];
+        CANNON_BORT *bortPtr = &m_borts[bort];
         VEC3 aim = bortPtr->aim;
         float range = m_fireRangeMod * bortPtr->m_2C;
         float dist = (float)sqrt((p.z - aim.z) * (p.z - aim.z) + (p.x - aim.x) * (p.x - aim.x));
@@ -96,15 +96,15 @@ void CANNON::FireSingleCannon(long idx)
         factor *= df;
         switch (bort)
         {
-        case 1:
-            spread -= factor * gun->v1.z;
-            break;
-        case 2:
-            spread += factor * gun->v1.x;
-            break;
-        case 3:
-            spread += factor * gun->v1.z;
-            break;
+            case 1:
+                spread -= factor * gun->v1.z;
+                break;
+            case 2:
+                spread += factor * gun->v1.x;
+                break;
+            case 3:
+                spread += factor * gun->v1.z;
+                break;
         }
 
         float scatter = (1.1f - m_3552C) * bortPtr->m_34;
@@ -129,7 +129,7 @@ void CANNON::FireSingleCannon(long idx)
             m_api->v46(0x666, m_ship->m_1BC, m_id, g_aFf, 0.3f, 0.02f);
 
         gun->m_active = 0;
-        CANNON_BORT * bp = &m_borts[gun->m_bort];
+        CANNON_BORT *bp = &m_borts[gun->m_bort];
         bp->m_18 = (int)(((float)bp->m_28 - m_35530) / (float)bp->m_1C + (float)bp->m_18);
     }
     catch (int e)
@@ -159,22 +159,22 @@ void CANNON::Fire()
 
         int fired = 0;
         int ammo = (int)m_ship->GetItemCount(m_ship->m_name);
-        CANNON_ENTITY * camera = (CANNON_ENTITY *)m_api->v40(m_cameraId);
+        CANNON_ENTITY *camera = (CANNON_ENTITY *)m_api->v40(m_cameraId);
         if (!camera)
             return;
 
         if (!m_354A0)
         {
             GetMaximumDistance();
-            CANNON_ENTITY * shooter = (CANNON_ENTITY *)m_api->v40((dword)m_ship->m_1BC);
+            CANNON_ENTITY *shooter = (CANNON_ENTITY *)m_api->v40((dword)m_ship->m_1BC);
             if (!shooter)
                 return;
             for (int ti = 0; ti < m_targetCount; ++ti)
             {
-                CANNON_TARGET_RECORD * rec = &m_targets[ti];
+                CANNON_TARGET_RECORD *rec = &m_targets[ti];
                 if ((dword)m_ship->m_1BC == rec->id)
                     continue;
-                CANNON_ENTITY * target = (CANNON_ENTITY *)m_api->v40(rec->id);
+                CANNON_ENTITY *target = (CANNON_ENTITY *)m_api->v40(rec->id);
                 if (!target)
                     continue;
                 if (target->m_40 & 8)
@@ -195,14 +195,14 @@ void CANNON::Fire()
                 if (GetMaximumDistance(bort) < dist2)
                     continue;
 
-                if (m_gunReadyTimer <= 0 && !fired && m_ship->m_1C4 == 1 && m_borts[bort].m_18 > 0 &&
-                    !m_service3->v13(g_aGnr))
+                if (m_gunReadyTimer <= 0 && !fired && m_ship->m_1C4 == 1 && m_borts[bort].m_18 > 0
+                    && !m_service3->v13(g_aGnr))
                 {
                     m_gunReadyTimer = 4000;
                     m_service3->v01(g_aGnr_0, 0, 0);
                 }
 
-                CANNON_BORT * bp = &m_borts[bort];
+                CANNON_BORT *bp = &m_borts[bort];
                 if (bp->m_18 > 0 && ammo != 0)
                     continue;
 
@@ -237,7 +237,7 @@ void CANNON::Fire()
                 float fraction = m_service2->v32(&src.x, &dst.x, rayResult, bufA, bufA, (float *)bufB, 24, filterList);
                 if (fraction <= 1.0f)
                 {
-                    CANNON_SHIP * sd = ((CANNON_ENTITY *)m_api->v40(rayResult[0]))->m_50;
+                    CANNON_SHIP *sd = ((CANNON_ENTITY *)m_api->v40(rayResult[0]))->m_50;
                     if (sd && isEnemy((long)sd->m_1BC))
                     {
                         if (dist2 <= bp->m_24)
@@ -258,7 +258,7 @@ void CANNON::Fire()
                             bp->m_10 = NormalizeAngle(raw2 - 3.141592653589793);
                             for (int gi = 0; gi < m_cannonCount; ++gi)
                             {
-                                CANNON_GUN * g = &m_guns[gi];
+                                CANNON_GUN *g = &m_guns[gi];
                                 if (g->m_bort == bort)
                                 {
                                     fired = 1;
@@ -267,7 +267,7 @@ void CANNON::Fire()
                                 }
                             }
                             dword msg = m_api->v47(2007, m_ship->m_1BC, 0, g_aLl_0, 5, rec->id);
-                            CANNON_ENTITY * plane = (CANNON_ENTITY *)m_api->v40((dword)m_planeId);
+                            CANNON_ENTITY *plane = (CANNON_ENTITY *)m_api->v40((dword)m_planeId);
                             if (plane)
                                 plane->ProcessMessage((MESSAGE *)msg);
                         }
@@ -277,12 +277,12 @@ void CANNON::Fire()
 
             if (m_fortShots)
             {
-                CANNON_ENTITY * fortCannon = (CANNON_ENTITY *)m_api->v40((dword)m_fortCannonId);
+                CANNON_ENTITY *fortCannon = (CANNON_ENTITY *)m_api->v40((dword)m_fortCannonId);
                 if (fortCannon && isEnemy((long)m_fortId))
                 {
                     for (int si = 0; si < m_fortShotCount; ++si)
                     {
-                        CANNON_FORT_SHOT * shot = &m_fortShots[si];
+                        CANNON_FORT_SHOT *shot = &m_fortShots[si];
                         if (shot->health <= 0.0f)
                             continue;
                         float dx = shot->x - shooter->m_140;
@@ -294,7 +294,7 @@ void CANNON::Fire()
                         int bort = GetBortFromAngle(rel);
                         if (bort < 0)
                             continue;
-                        CANNON_BORT * bp = &m_borts[bort];
+                        CANNON_BORT *bp = &m_borts[bort];
                         if (bp->m_24 < dist2 || bp->m_18 > 0)
                             continue;
                         if (GetMaximumDistance(bort) < dist2)
@@ -314,7 +314,7 @@ void CANNON::Fire()
                         fired = 1;
                         for (int gi = 0; gi < m_cannonCount; ++gi)
                         {
-                            CANNON_GUN * g = &m_guns[gi];
+                            CANNON_GUN *g = &m_guns[gi];
                             if (g->m_bort == bort)
                             {
                                 g->m_firing = 1;
@@ -322,7 +322,7 @@ void CANNON::Fire()
                             }
                         }
                         dword msg = m_api->v47(2007, m_ship->m_1BC, 0, g_aLl_1, 5, m_fortCannonId);
-                        CANNON_ENTITY * plane = (CANNON_ENTITY *)m_api->v40((dword)m_planeId);
+                        CANNON_ENTITY *plane = (CANNON_ENTITY *)m_api->v40((dword)m_planeId);
                         if (plane)
                             plane->ProcessMessage((MESSAGE *)msg);
                     }
@@ -346,7 +346,7 @@ void CANNON::Fire()
                 CalculateAllSkills();
                 return;
             }
-            CANNON_BORT * bp = &m_borts[bort];
+            CANNON_BORT *bp = &m_borts[bort];
             if (bp->m_18 > 0 && ammo != 0)
             {
                 CalculateAllSkills();
@@ -365,7 +365,7 @@ void CANNON::Fire()
             bp->m_14 = NormalizeAngle(camera->m_10C);
             for (int gi = 0; gi < m_cannonCount; ++gi)
             {
-                CANNON_GUN * g = &m_guns[gi];
+                CANNON_GUN *g = &m_guns[gi];
                 if (g->m_bort == bort)
                 {
                     fired = 1;
@@ -375,10 +375,10 @@ void CANNON::Fire()
             }
             if (m_35524 >= 0)
             {
-                CANNON_ENTITY * target = (CANNON_ENTITY *)m_api->v40((dword)m_35524);
+                CANNON_ENTITY *target = (CANNON_ENTITY *)m_api->v40((dword)m_35524);
                 if (target)
                 {
-                    CANNON_SHIP * td = target->m_50;
+                    CANNON_SHIP *td = target->m_50;
                     if (m_teamFlags && td)
                         m_teamFlags[td->m_1C8] = 2;
                     int myNation = m_ship->m_1C8;
@@ -399,7 +399,7 @@ void CANNON::Fire()
                                     VAPI_EVENT_OF(m_dispatch2)(m_dispatch2, 0x669, shipId, 0, 0);
                                 for (int m = 1; m < 8; ++m)
                                 {
-                                    CANNON_SHIP * fr = m_ship->m_friends[m];
+                                    CANNON_SHIP *fr = m_ship->m_friends[m];
                                     if (fr)
                                     {
                                         fr->m_1C8 = 1;
@@ -415,7 +415,7 @@ void CANNON::Fire()
                     }
                 }
                 dword msg = m_api->v47(2007, m_ship->m_1BC, 0, g_aLl_2, 5, m_35524);
-                CANNON_ENTITY * plane = (CANNON_ENTITY *)m_api->v40((dword)m_planeId);
+                CANNON_ENTITY *plane = (CANNON_ENTITY *)m_api->v40((dword)m_planeId);
                 if (plane)
                     plane->ProcessMessage((MESSAGE *)msg);
             }

@@ -52,7 +52,7 @@ extern char aL_10[2];
 extern char aS_4[2];
 extern char aS_5[2];
 extern char aLl_3[3];
-extern char * g_months[12];
+extern char *g_months[12];
 extern char aJanuary[8];
 extern char aFebruary[9];
 extern char aMarch[6];

@@ -4,7 +4,7 @@
 #include "FLAG.h"
 
 // Text helper: out = a + b with w = 1.
-FLAG_VEC4 & __fastcall FLAG_AddVectors(FLAG_VEC4 & out, const FLAG_VEC4 & a, const FLAG_VEC4 & b)
+FLAG_VEC4 &__fastcall FLAG_AddVectors(FLAG_VEC4 &out, const FLAG_VEC4 &a, const FLAG_VEC4 &b)
 {
     FLAG_VEC4 r;
     r.x = a.x + b.x;
@@ -22,7 +22,7 @@ FLAG_VEC4::FLAG_VEC4(double dx, double dy, double dz, double dw) : x(dx), y(dy),
 {
 }
 
-FLAG_VEC4::FLAG_VEC4(const FLAG_VEC4 & other)
+FLAG_VEC4::FLAG_VEC4(const FLAG_VEC4 &other)
 {
     x = other.x;
     y = other.y;
@@ -30,7 +30,7 @@ FLAG_VEC4::FLAG_VEC4(const FLAG_VEC4 & other)
     w = other.w;
 }
 
-FLAG_VEC4 & FLAG_VEC4::operator=(const FLAG_VEC4 & other)
+FLAG_VEC4 &FLAG_VEC4::operator=(const FLAG_VEC4 &other)
 {
     x = other.x;
     y = other.y;
@@ -92,7 +92,7 @@ void FLAG::UpdateWave(dword delta)
 }
 
 // Message processing (0x10003530): types 13 and single-character commands.
-dword FLAG::ProcessMessage(MESSAGE * message)
+dword FLAG::ProcessMessage(MESSAGE *message)
 {
     if (!message)
         return 0;
@@ -105,61 +105,61 @@ dword FLAG::ProcessMessage(MESSAGE * message)
     dword result = 0;
     switch (command)
     {
-    case 'Z':
-    {
-        FLAG_SHIP * ship = (FLAG_SHIP *)m_api->v40(unk_20);
-        if (ship)
+        case 'Z':
         {
-            float factor = (float)pow(ship->m_120 * 4.0f, 1.0);
-            m_17C = factor * m_17C;
-            m_180 = factor * m_180 * 0.8f;
-            m_134 = factor * m_134 * 0.8f;
-        }
-        result = 1;
-    }
-    break;
-    case 'K':
-    {
-        FLAG_PACKED_WORD * payload = (FLAG_PACKED_WORD *)message;
-        FLAG_MESH * mesh = m_mesh;
-        word value = payload->value;
-        FLAG_FACE * face = mesh->faces;
-        int count = mesh->faceCount;
-        if (count > 0)
-        {
-            do
+            FLAG_SHIP *ship = (FLAG_SHIP *)m_api->v40(unk_20);
+            if (ship)
             {
-                face->color = value;
-                face++;
-            } while (--count);
+                float factor = (float)pow(ship->m_120 * 4.0f, 1.0);
+                m_17C = factor * m_17C;
+                m_180 = factor * m_180 * 0.8f;
+                m_134 = factor * m_134 * 0.8f;
+            }
+            result = 1;
         }
-        result = 1;
-    }
-    break;
-    case 'L':
-    {
-        FLAG_PACKED_DWORD * payload = (FLAG_PACKED_DWORD *)message;
-        m_angleOffset = payload->value;
-        result = 1;
-    }
-    break;
-    case 'O':
-        m_180 = 0.1f;
-        m_11C[0] = 0.1f;
-        m_11C[2] = 0.1f;
-        m_17C = 0.06f;
-        m_11C[1] = 0.06f;
-        m_134 = 0.3f;
-        m_mode = 1;
-        result = 1;
         break;
-    case 'Q':
-        m_mode = 2;
-        RebuildMesh();
-        result = 1;
+        case 'K':
+        {
+            FLAG_PACKED_WORD *payload = (FLAG_PACKED_WORD *)message;
+            FLAG_MESH *mesh = m_mesh;
+            word value = payload->value;
+            FLAG_FACE *face = mesh->faces;
+            int count = mesh->faceCount;
+            if (count > 0)
+            {
+                do
+                {
+                    face->color = value;
+                    face++;
+                } while (--count);
+            }
+            result = 1;
+        }
         break;
-    default:
+        case 'L':
+        {
+            FLAG_PACKED_DWORD *payload = (FLAG_PACKED_DWORD *)message;
+            m_angleOffset = payload->value;
+            result = 1;
+        }
         break;
+        case 'O':
+            m_180 = 0.1f;
+            m_11C[0] = 0.1f;
+            m_11C[2] = 0.1f;
+            m_17C = 0.06f;
+            m_11C[1] = 0.06f;
+            m_134 = 0.3f;
+            m_mode = 1;
+            result = 1;
+            break;
+        case 'Q':
+            m_mode = 2;
+            RebuildMesh();
+            result = 1;
+            break;
+        default:
+            break;
     }
     return result;
 }

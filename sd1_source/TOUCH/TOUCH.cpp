@@ -1,13 +1,13 @@
 #include <windows.h>
 #include "TOUCH.h"
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
     return new TOUCH;
 }
 
-dword TOUCH::Init(void * api)
+dword TOUCH::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -29,15 +29,15 @@ dword TOUCH::Realize(dword delta)
 
     for (long i = 0; i < m_count; ++i)
     {
-        SCENE * scene = (SCENE *)m_items[i];
+        SCENE *scene = (SCENE *)m_items[i];
         scene->s11(step);
     }
 
     for (long j = 0; j < m_count; ++j)
     {
-        SCENE * scene = (SCENE *)m_items[j];
-        dword * dst = scene->dst;
-        const dword * src = scene->src;
+        SCENE *scene = (SCENE *)m_items[j];
+        dword *dst = scene->dst;
+        const dword *src = scene->src;
         dst[0] = src[0];
         dst[1] = src[1];
         dst[2] = src[2];
@@ -49,7 +49,7 @@ dword TOUCH::Realize(dword delta)
     return 1;
 }
 
-dword TOUCH::ProcessMessage(MESSAGE * message)
+dword TOUCH::ProcessMessage(MESSAGE *message)
 {
     if (!message)
         return 0;
@@ -63,27 +63,27 @@ dword TOUCH::ProcessMessage(MESSAGE * message)
     {
         switch (command)
         {
-        case 1:
-        {
-            dword scene_id = m_api->v40(message->argument);
-            m_items[m_count] = scene_id;
-            ++m_count;
-            break;
-        }
-        case 2:
-        {
-            dword scene_id = m_api->v40(message->argument);
-            for (long i = 0; i < m_count; ++i)
+            case 1:
             {
-                if (m_items[i] == scene_id)
-                {
-                    --m_count;
-                    m_items[i] = m_items[m_count];
-                    break;
-                }
+                dword scene_id = m_api->v40(message->argument);
+                m_items[m_count] = scene_id;
+                ++m_count;
+                break;
             }
-            break;
-        }
+            case 2:
+            {
+                dword scene_id = m_api->v40(message->argument);
+                for (long i = 0; i < m_count; ++i)
+                {
+                    if (m_items[i] == scene_id)
+                    {
+                        --m_count;
+                        m_items[i] = m_items[m_count];
+                        break;
+                    }
+                }
+                break;
+            }
         }
     }
     return 1;

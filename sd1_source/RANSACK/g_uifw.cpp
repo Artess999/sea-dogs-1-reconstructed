@@ -4,17 +4,17 @@
 
 // Suffix rows used by 0x10003E40; reference layout is four 20-byte records
 // starting at aNor (0x100181C0) and ending at 0x10018210.
-char RansackButtonSuffixes[4][20] = { "-nor", "-hi", "-down", "-dis" };
+char RansackButtonSuffixes[4][20] = {"-nor", "-hi", "-down", "-dis"};
 
 struct RANSACK_WORD_BUFFER
 {
     int lengths[256];         // +0x000 Count[0..255]
-    const char * starts[256]; // +0x400 Count[256..511]
+    const char *starts[256];  // +0x400 Count[256..511]
     int widths[256];          // +0x800 Count[512..767]
 };
 
 // 0x10002FB0
-int __fastcall RansackLayoutPositions(const char * layout, RECT * rect, int * xOut, int * yOut)
+int __fastcall RansackLayoutPositions(const char *layout, RECT *rect, int *xOut, int *yOut)
 {
     int x;
     int y;
@@ -22,7 +22,7 @@ int __fastcall RansackLayoutPositions(const char * layout, RECT * rect, int * xO
     int valueX;
     int valueY;
     char Buffer[256];
-    const char * found;
+    const char *found;
 
     found = RansackFindToken(layout, aXo_0);
     if (found)
@@ -91,7 +91,7 @@ int __fastcall RansackLayoutPositions(const char * layout, RECT * rect, int * xO
 }
 
 // 0x100031E0
-int __fastcall RansackParseFormat(const char * app, const char * key, int surface, void * out)
+int __fastcall RansackParseFormat(const char *app, const char *key, int surface, void *out)
 {
     int scaleFlag = 1;
     int hasImage = 0;
@@ -109,11 +109,11 @@ int __fastcall RansackParseFormat(const char * app, const char * key, int surfac
     RECT imageRect;
     RECT textRect;
     RECT rc;
-    const char * layout;
-    const char * found;
-    const char * rest;
+    const char *layout;
+    const char *found;
+    const char *rest;
     dword oldSurface;
-    RANSACK_UI_FORMAT * Format;
+    RANSACK_UI_FORMAT *Format;
 
     if (!out)
         return 0;
@@ -217,8 +217,8 @@ int __fastcall RansackParseFormat(const char * app, const char * key, int surfac
 }
 
 // 0x100035F0
-int __fastcall RansackCreateText(const char * app, const char * key, int surface, int a4, int callback, int owner,
-                                 Ransack2D * r2d)
+int __fastcall RansackCreateText(const char *app, const char *key, int surface, int a4, int callback, int owner,
+                                 Ransack2D *r2d)
 {
     int scaleFlag = 1;
     int type = -1;
@@ -238,11 +238,11 @@ int __fastcall RansackCreateText(const char * app, const char * key, int surface
     char token[256];
     RECT rc;
     RECT imageRect;
-    const char * layout;
-    const char * found;
-    const char * rest;
-    RansackTextPanel * panel;
-    UI_TEXT_PANEL_STATE * state;
+    const char *layout;
+    const char *found;
+    const char *rest;
+    RansackTextPanel *panel;
+    UI_TEXT_PANEL_STATE *state;
 
     layout = lpFileName->GetKey(app, key);
     if (!strlen(layout))
@@ -326,8 +326,7 @@ int __fastcall RansackCreateText(const char * app, const char * key, int surface
 }
 
 // 0x10003970
-int __fastcall RansackParseFormatEx(const char * app, const char * key, int a3, void * out, int a5, int a6, int a7,
-                                    int a8)
+int __fastcall RansackParseFormatEx(const char *app, const char *key, int a3, void *out, int a5, int a6, int a7, int a8)
 {
     int scaleFlag = 1;
     int rawX;
@@ -346,12 +345,12 @@ int __fastcall RansackParseFormatEx(const char * app, const char * key, int a3, 
     float scaleX;
     float scaleY;
     char Buffer[256];
-    const char * layout;
-    const char * xToken = 0;
-    const char * yToken = 0;
-    const char * found;
-    const char * rest;
-    UI_FORMAT * Format;
+    const char *layout;
+    const char *xToken = 0;
+    const char *yToken = 0;
+    const char *found;
+    const char *rest;
+    UI_FORMAT *Format;
 
     if (!out)
         return 0;
@@ -482,8 +481,8 @@ int __fastcall RansackParseFormatEx(const char * app, const char * key, int a3, 
 }
 
 // 0x10003E40
-int __fastcall RansackCreateButton(const char * app, const char * key, int surface, int a4, int a5, int a6,
-                                   int callback, int owner, void * slot, Ransack2D * r2d)
+int __fastcall RansackCreateButton(const char *app, const char *key, int surface, int a4, int a5, int a6, int callback,
+                                   int owner, void *slot, Ransack2D *r2d)
 {
     int scaleFlag = 1;
     int fontSize;
@@ -507,18 +506,18 @@ int __fastcall RansackCreateButton(const char * app, const char * key, int surfa
     RECT imageRect;
     RECT iconRect;
     RECT localRect;
-    const char * layout;
-    const char * found;
-    const char * rest;
-    const char * suffix;
-    dword * surfaceSlot;
-    COLORREF * colorPtr;
-    dword * surfacePtr;
+    const char *layout;
+    const char *found;
+    const char *rest;
+    const char *suffix;
+    dword *surfaceSlot;
+    COLORREF *colorPtr;
+    dword *surfacePtr;
     int count;
     int i;
-    RansackButton * widget;
-    UI_BUTTON_STATE * buttonState;
-    RANSACK_UI_FORMAT * Format;
+    RansackButton *widget;
+    UI_BUTTON_STATE *buttonState;
+    RANSACK_UI_FORMAT *Format;
 
     if (!slot)
         return 0;
@@ -718,7 +717,7 @@ int __fastcall RansackCreateButton(const char * app, const char * key, int surfa
 }
 
 // 0x10004610
-int __fastcall RansackDrawTextBlock(RansackTextPanel * panel, RansackWindow * window)
+int __fastcall RansackDrawTextBlock(RansackTextPanel *panel, RansackWindow *window)
 {
     int fontId;
     int lineCount;
@@ -741,11 +740,11 @@ int __fastcall RansackDrawTextBlock(RansackTextPanel * panel, RansackWindow * wi
     char word[1024];
     char destination[1024];
     RANSACK_WORD_BUFFER words;
-    const char * scan;
-    const char * cursor;
+    const char *scan;
+    const char *cursor;
     char ch;
-    char * out;
-    TEXT_LINE * line;
+    char *out;
+    TEXT_LINE *line;
 
     window->m_038 = 1;
     RansackBlitScaled((int)window->m_surfaceB, (int)window->m_flags, &panel->m_rect, 0, 0, 0);
@@ -825,8 +824,8 @@ int __fastcall RansackDrawTextBlock(RansackTextPanel * panel, RansackWindow * wi
                     spacing = 0.0f;
                     if (wordCount > 1)
                     {
-                        spacing = ((float)(panel->m_rect.right - panel->m_rect.left) - totalWidth - (float)wordCount) /
-                                  (float)(wordCount - 1);
+                        spacing = ((float)(panel->m_rect.right - panel->m_rect.left) - totalWidth - (float)wordCount)
+                                  / (float)(wordCount - 1);
                     }
 
                     xOffset = 0.0f;
@@ -852,8 +851,8 @@ int __fastcall RansackDrawTextBlock(RansackTextPanel * panel, RansackWindow * wi
 }
 
 // 0x100049E0
-int __fastcall RansackCreateTextBox(const char * app, const char * key, void * surface, Ransack2D * r2d, int a5,
-                                    void * desc, int callback, int owner)
+int __fastcall RansackCreateTextBox(const char *app, const char *key, void *surface, Ransack2D *r2d, int a5, void *desc,
+                                    int callback, int owner)
 {
     int selector = -1;
     int v30;
@@ -872,9 +871,9 @@ int __fastcall RansackCreateTextBox(const char * app, const char * key, void * s
     RECT r36;
     RECT r37;
     RECT r38;
-    const char * text;
-    RansackEditBox * edit;
-    UI_EDITBOX_LAYOUT * layout;
+    const char *text;
+    RansackEditBox *edit;
+    UI_EDITBOX_LAYOUT *layout;
 
     layout = reinterpret_cast<UI_EDITBOX_LAYOUT *>(desc);
     text = lpFileName->GetKey(app, key);

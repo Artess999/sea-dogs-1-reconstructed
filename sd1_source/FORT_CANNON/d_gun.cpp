@@ -24,7 +24,7 @@ void FORT_CANNON_GUN::Launch(float x, float y, float z, float vx, float vy, floa
         m_handle = (long)m_service->v38();
         if (m_handle < 0)
             return;
-        RENDER_NODE * node = (RENDER_NODE *)m_service->v40((dword)m_handle);
+        RENDER_NODE *node = (RENDER_NODE *)m_service->v40((dword)m_handle);
         node->kind = 2;
         m_velocity.x = vx * 0.001f;
         VEC3 color;
@@ -58,7 +58,7 @@ void FORT_CANNON_GUN::Update(dword delta)
         m_node = 0;
         return;
     }
-    RENDER_NODE * node = m_node;
+    RENDER_NODE *node = m_node;
     if (node)
     {
         VEC3 vel = m_velocity;

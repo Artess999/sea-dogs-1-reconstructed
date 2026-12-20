@@ -20,8 +20,7 @@ CSmoke::~CSmoke()
 {
 }
 
-void CSmoke::Init(float x, float y, float z, int duration, float * matrix, long flags, dword countdown, float a,
-                  float b)
+void CSmoke::Init(float x, float y, float z, int duration, float *matrix, long flags, dword countdown, float a, float b)
 {
     float dx = x - matrix[12];
     float dy = y - matrix[13];
@@ -62,7 +61,7 @@ void CSmoke::Init(float x, float y, float z, int duration, float * matrix, long 
         m_fire.Reset();
 }
 
-void CSmoke::Transform(float * matrix)
+void CSmoke::Transform(float *matrix)
 {
     m_worldX = m_localX * matrix[0] + m_localY * matrix[4] + m_localZ * matrix[8] + matrix[12];
     m_worldY = m_localX * matrix[1] + m_localY * matrix[5] + m_localZ * matrix[9] + matrix[13];
@@ -136,7 +135,7 @@ void CSmoke::Update(dword delta, float angle, float radius)
         m_size = other;
 }
 
-void CSmoke::Draw(SMOKE_SERVICE * service)
+void CSmoke::Draw(SMOKE_SERVICE *service)
 {
     if (m_texture == -1)
         m_texture = (long)service->v06("smoke_n.tf");

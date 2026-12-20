@@ -17,7 +17,7 @@ CBOARDING_HUD::~CBOARDING_HUD()
 {
 }
 
-byte CBOARDING_HUD::Setup(VAPI * api, BRD_SERVICE * service, PLAYER * player, float x, float y, byte left)
+byte CBOARDING_HUD::Setup(VAPI *api, BRD_SERVICE *service, PLAYER *player, float x, float y, byte left)
 {
     if (!api || !service || !player)
         return 0;
@@ -91,7 +91,7 @@ byte CBOARDING_HUD::Setup(VAPI * api, BRD_SERVICE * service, PLAYER * player, fl
     m_facesD[3].b = 1.0f;
 
     sprintf(m_textB, "%i", player->GetStat(6));
-    BRD_FONT_OBJECT * fontObj = (BRD_FONT_OBJECT *)api->v13(m_font);
+    BRD_FONT_OBJECT *fontObj = (BRD_FONT_OBJECT *)api->v13(m_font);
     int width = api->v17(m_font, m_textB);
     float leftOffset = left ? 238.0f : 46.0f;
     m_maxValue = player->m_ship.m_crewCur;
@@ -237,21 +237,21 @@ void CBOARDING_HUD::SetPower(float value, int mode)
     dword color;
     switch (mode)
     {
-    case 1:
-        color = 0x009F9F00;
-        break;
-    case 2:
-        color = 0x00FF9F00;
-        break;
-    case 3:
-        color = 0x00FF8020;
-        break;
-    case 4:
-        color = 0x00FF8080;
-        break;
-    default:
-        color = 0x00009F00;
-        break;
+        case 1:
+            color = 0x009F9F00;
+            break;
+        case 2:
+            color = 0x00FF9F00;
+            break;
+        case 3:
+            color = 0x00FF8020;
+            break;
+        case 4:
+            color = 0x00FF8080;
+            break;
+        default:
+            color = 0x00009F00;
+            break;
     }
 
     float v4 = m_facesA[0].y + 41.0f;

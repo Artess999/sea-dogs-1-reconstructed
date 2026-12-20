@@ -16,7 +16,7 @@ SQC_IDF::SQC_IDF()
     m_cacheEnabled = 1;
 }
 
-BOOL SQC_IDF::Open(const char * filename)
+BOOL SQC_IDF::Open(const char *filename)
 {
     m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
     if (m_hFile == INVALID_HANDLE_VALUE)
@@ -123,7 +123,7 @@ BOOL SQC_IDF::LoadRecord(int index)
     return 1;
 }
 
-int SQC_IDF::FindRecord(const char * name, const char * value)
+int SQC_IDF::FindRecord(const char *name, const char *value)
 {
     m_lastRecord = 0;
     if (!m_recordCount)
@@ -143,7 +143,7 @@ int SQC_IDF::FindRecord(const char * name, const char * value)
     return -1;
 }
 
-const char * SQC_IDF::FindField(int record, const char * fieldName)
+const char *SQC_IDF::FindField(int record, const char *fieldName)
 {
     if (record >= m_recordCount)
         return 0;

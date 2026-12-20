@@ -12,7 +12,7 @@
 // ---------------------------------------------------------------------------
 
 // 0x1000A910
-void TWN_CONTROL::SetText(const char * text)
+void TWN_CONTROL::SetText(const char *text)
 {
     if (text)
         strcpy(m_title, text);
@@ -25,7 +25,7 @@ int TWN_CONTROL::Process(POINT *, int, int, int)
 }
 
 // 0x1000A970
-BOOL TWN_CONTROL::PointInRect(RECT * a, RECT * b)
+BOOL TWN_CONTROL::PointInRect(RECT *a, RECT *b)
 {
     if (a->left >= b->left && a->left <= b->right)
     {
@@ -82,7 +82,7 @@ TWN_2D::~TWN_2D()
 // ---------------------------------------------------------------------------
 
 // 0x1000AA00
-TWN_BUTTON::TWN_BUTTON(void * owner)
+TWN_BUTTON::TWN_BUTTON(void *owner)
 {
     m_owner = owner;
     m_dragging = 0;
@@ -94,7 +94,7 @@ TWN_BUTTON::TWN_BUTTON(void * owner)
 }
 
 // 0x1000AA70
-int TWN_BUTTON::Setup(int a2, RECT * rect, int a4, int a5, int a6, int a7)
+int TWN_BUTTON::Setup(int a2, RECT *rect, int a4, int a5, int a6, int a7)
 {
     m_1C = a2;
     m_rect = *rect;
@@ -176,87 +176,87 @@ BOOL TWN_BUTTON::PointInRect(RECT *, RECT *)
 }
 
 // 0x1000ABB0 (slot 2)
-int TWN_BUTTON::Process(POINT * pt, int msg, int wParam, int lParam)
+int TWN_BUTTON::Process(POINT *pt, int msg, int wParam, int lParam)
 {
     if (!m_enabled)
         return 0;
 
     switch (msg)
     {
-    case 275: // WM_TIMER
-        if (m_20 != 3)
+        case 275:  // WM_TIMER
+            if (m_20 != 3)
+            {
+                BOOL inside = ::PtInRect(&m_rect, *pt);
+                int v19 = m_dragOffset;
+                int v20 = m_70;
+                int q = v19 / v20;
+                m_dragStep = q;
+                if (q <= 0)
+                    m_dragStep = 0;
+                else
+                    m_dragOffset = v19 % v20;
+                int v21 = m_dragOffset;
+                if (v21 == -300)
+                    m_dragStep = 1;
+                if (inside)
+                {
+                    m_48 += wParam;
+                    m_dragOffset = wParam + v21;
+                }
+                GetCallback();
+                m_dragStep = 0;
+            }
+            return 0;
+
+        case 512:  // WM_MOUSEMOVE
         {
             BOOL inside = ::PtInRect(&m_rect, *pt);
-            int v19 = m_dragOffset;
-            int v20 = m_70;
-            int q = v19 / v20;
-            m_dragStep = q;
-            if (q <= 0)
-                m_dragStep = 0;
-            else
-                m_dragOffset = v19 % v20;
-            int v21 = m_dragOffset;
-            if (v21 == -300)
-                m_dragStep = 1;
-            if (inside)
+            int hover = m_dragging ? ((int)inside + 1) : (int)inside;
+            if (m_20 != 3 && hover != m_20)
             {
-                m_48 += wParam;
-                m_dragOffset = wParam + v21;
+                if (hover == 1)
+                    hover = (m_28 & 2) != 0;
+                m_20 = hover;
+                GetCallback();
             }
+            if (!m_dragging)
+                return 0;
+            if (m_20 != 2 && m_20 != 1)
+                return 0;
             GetCallback();
-            m_dragStep = 0;
-        }
-        return 0;
-
-    case 512: // WM_MOUSEMOVE
-    {
-        BOOL inside = ::PtInRect(&m_rect, *pt);
-        int hover = m_dragging ? ((int)inside + 1) : (int)inside;
-        if (m_20 != 3 && hover != m_20)
-        {
-            if (hover == 1)
-                hover = (m_28 & 2) != 0;
-            m_20 = hover;
-            GetCallback();
-        }
-        if (!m_dragging)
             return 0;
-        if (m_20 != 2 && m_20 != 1)
-            return 0;
-        GetCallback();
-        return 0;
-    }
-
-    case 513: // WM_LBUTTONDOWN
-        if (m_20 == 3)
-            return 0;
-        if (!::PtInRect(&m_rect, *pt))
-            return 0;
-        m_dragX = pt->x - m_rect.left;
-        m_dragY = pt->y - m_rect.top;
-        m_dragOffset = -300;
-        m_48 = -300;
-        m_dragging = 1;
-        if (dword_1001F58C)
-        {
-            SOUND_API * sound = reinterpret_cast<SOUND_API *>(dword_1001F58C);
-            sound->v01(m_title, 0, 0);
         }
-        Process(pt, 512, wParam, lParam);
-        return 1;
 
-    case 514: // WM_LBUTTONUP
-        if (::PtInRect(&m_rect, *pt) && m_dragging)
-        {
-            m_24 = 1;
-            GetCallback();
-        }
-        Process(pt, 512, wParam, lParam);
-        m_dragging = 0;
-        return 0;
+        case 513:  // WM_LBUTTONDOWN
+            if (m_20 == 3)
+                return 0;
+            if (!::PtInRect(&m_rect, *pt))
+                return 0;
+            m_dragX = pt->x - m_rect.left;
+            m_dragY = pt->y - m_rect.top;
+            m_dragOffset = -300;
+            m_48 = -300;
+            m_dragging = 1;
+            if (dword_1001F58C)
+            {
+                SOUND_API *sound = reinterpret_cast<SOUND_API *>(dword_1001F58C);
+                sound->v01(m_title, 0, 0);
+            }
+            Process(pt, 512, wParam, lParam);
+            return 1;
 
-    default:
-        return 0;
+        case 514:  // WM_LBUTTONUP
+            if (::PtInRect(&m_rect, *pt) && m_dragging)
+            {
+                m_24 = 1;
+                GetCallback();
+            }
+            Process(pt, 512, wParam, lParam);
+            m_dragging = 0;
+            return 0;
+
+        default:
+            return 0;
     }
 }
 
@@ -273,7 +273,7 @@ TWN_TEXTPANEL::TWN_TEXTPANEL()
 }
 
 // 0x1000AF40
-int TWN_TEXTPANEL::Setup(int a2, RECT * rect, const char * fontName, int fontSize, int a6, int a7, int a8)
+int TWN_TEXTPANEL::Setup(int a2, RECT *rect, const char *fontName, int fontSize, int a6, int a7, int a8)
 {
     m_17C = (dword)a2;
     m_28 = 0x10;
@@ -316,9 +316,9 @@ void TWN_TEXTPANEL::SetLineHeight(int lineHeight)
 }
 
 // 0x1000B090
-int TWN_TEXTPANEL::Layout(int, const char * text, int)
+int TWN_TEXTPANEL::Layout(int, const char *text, int)
 {
-    const char * v4 = text;
+    const char *v4 = text;
     char line[1024];
     line[0] = 0;
     if (!strlen(text))
@@ -330,8 +330,8 @@ int TWN_TEXTPANEL::Layout(int, const char * text, int)
         return 0;
 
     int maxWidth = 2 * (m_rect.right - m_rect.left) - 20;
-    TWN_FONT_ENTRY * entry = &m_font->m_fonts[fontId];
-    TWN_FONT_GLYPH * glyphs = entry->glyphs;
+    TWN_FONT_ENTRY *entry = &m_font->m_fonts[fontId];
+    TWN_FONT_GLYPH *glyphs = entry->glyphs;
     int lineIndex = 0;
 
     while (1)
@@ -353,7 +353,7 @@ int TWN_TEXTPANEL::Layout(int, const char * text, int)
         }
 
         int v13 = v11;
-        const char * v14 = v4;
+        const char *v14 = v4;
         int v22 = v11;
         if (*v4)
         {
@@ -366,10 +366,10 @@ int TWN_TEXTPANEL::Layout(int, const char * text, int)
                     unsigned char v16 = (unsigned char)*(v14 - 1);
                     if (!v16)
                         break;
-                    if ((v16 < 0x41 || v16 > 0x5A) && (v16 < 0x61 || v16 > 0x7A) && (v16 < 0x30 || v16 > 0x39) &&
-                        (v16 < 0xC0 || v16 > 0xDF) && (v16 < 0xE0))
+                    if ((v16 < 0x41 || v16 > 0x5A) && (v16 < 0x61 || v16 > 0x7A) && (v16 < 0x30 || v16 > 0x39)
+                        && (v16 < 0xC0 || v16 > 0xDF) && (v16 < 0xE0))
                     {
-                        char * v17 = strchr(asc_1001CEC0, (unsigned char)*(v14 - 1));
+                        char *v17 = strchr(asc_1001CEC0, (unsigned char)*(v14 - 1));
                         v13 = v22;
                         if (!v17)
                             break;
@@ -428,7 +428,7 @@ int TWN_TEXTPANEL::Layout(int, const char * text, int)
 }
 
 // 0x1000B280
-int TWN_TEXTPANEL::SetText(char * text)
+int TWN_TEXTPANEL::SetText(char *text)
 {
     if (!text)
         return 0;
@@ -512,93 +512,93 @@ int TWN_TEXTPANEL::HandleKey(int key)
     int result = key - 8;
     switch (key)
     {
-    case 8:
-    {
-        if (m_clearFlag)
+        case 8:
         {
-            m_text[0] = 0;
-            m_clearFlag = 0;
-            m_cursor = 0;
-        }
-        result = 0;
-        int len = (int)strlen(m_text);
-        if (len >= 0)
-        {
-            result = m_cursor;
-            if (result > 0)
+            if (m_clearFlag)
             {
-                if (result == len)
-                    m_text[len - 1] = 0;
-                else
-                    memcpy(&m_text[result - 1], &m_text[result], 4095 - result);
-                int old = m_cursor;
-                m_redraw = 1;
-                result = old - 1;
-                m_cursor = result;
+                m_text[0] = 0;
+                m_clearFlag = 0;
+                m_cursor = 0;
             }
-        }
-        m_redraw = 1;
-        return result;
-    }
-    case 13:
-        m_clearFlag = 0;
-        m_24 = 1;
-        m_redraw = 1;
-        return result;
-    case 35:
-    case 36:
-    case 38:
-    case 40:
-        m_clearFlag = 0;
-        m_redraw = 1;
-        return result;
-    case 37:
-        result = m_cursor;
-        m_clearFlag = 0;
-        if (result <= 0)
-        {
+            result = 0;
+            int len = (int)strlen(m_text);
+            if (len >= 0)
+            {
+                result = m_cursor;
+                if (result > 0)
+                {
+                    if (result == len)
+                        m_text[len - 1] = 0;
+                    else
+                        memcpy(&m_text[result - 1], &m_text[result], 4095 - result);
+                    int old = m_cursor;
+                    m_redraw = 1;
+                    result = old - 1;
+                    m_cursor = result;
+                }
+            }
             m_redraw = 1;
             return result;
         }
-        m_cursor = --result;
-        m_redraw = 1;
-        return result;
-    case 39:
-        result = 0;
-        m_clearFlag = 0;
-        if ((unsigned int)m_cursor >= strlen(m_text))
-        {
-            m_redraw = 1;
-            return result;
-        }
-        m_cursor = m_cursor + 1;
-        m_redraw = 1;
-        return result;
-    case 46:
-    {
-        if (m_clearFlag)
-        {
-            m_text[0] = 0;
+        case 13:
             m_clearFlag = 0;
-        }
-        result = 0;
-        int len = (int)strlen(m_text);
-        if (len <= 0)
+            m_24 = 1;
+            m_redraw = 1;
             return result;
-        result = m_cursor;
-        if (result >= len)
+        case 35:
+        case 36:
+        case 38:
+        case 40:
+            m_clearFlag = 0;
+            m_redraw = 1;
+            return result;
+        case 37:
+            result = m_cursor;
+            m_clearFlag = 0;
+            if (result <= 0)
+            {
+                m_redraw = 1;
+                return result;
+            }
+            m_cursor = --result;
+            m_redraw = 1;
+            return result;
+        case 39:
+            result = 0;
+            m_clearFlag = 0;
+            if ((unsigned int)m_cursor >= strlen(m_text))
+            {
+                m_redraw = 1;
+                return result;
+            }
+            m_cursor = m_cursor + 1;
+            m_redraw = 1;
+            return result;
+        case 46:
         {
+            if (m_clearFlag)
+            {
+                m_text[0] = 0;
+                m_clearFlag = 0;
+            }
+            result = 0;
+            int len = (int)strlen(m_text);
+            if (len <= 0)
+                return result;
+            result = m_cursor;
+            if (result >= len)
+            {
+                m_redraw = 1;
+                return result;
+            }
+            result = 4094 - result;
+            memcpy(&m_text[m_cursor], &m_text[m_cursor + 1], result);
             m_redraw = 1;
             return result;
         }
-        result = 4094 - result;
-        memcpy(&m_text[m_cursor], &m_text[m_cursor + 1], result);
-        m_redraw = 1;
-        return result;
-    }
-    default:
-        m_redraw = 1;
-        return result;
+        default:
+            m_redraw = 1;
+            return result;
     }
 }
 
@@ -674,7 +674,7 @@ void TWN_TEXTPANEL::GetCallback()
 }
 
 // 0x1000B890 (slot 2)
-int TWN_TEXTPANEL::Process(POINT * pt, int event, int wParam, int lParam)
+int TWN_TEXTPANEL::Process(POINT *pt, int event, int wParam, int lParam)
 {
     if (!m_enabled)
         return 0;
@@ -684,68 +684,68 @@ int TWN_TEXTPANEL::Process(POINT * pt, int event, int wParam, int lParam)
 
     switch ((unsigned int)event)
     {
-    case 0x200:
-        if (PointInRect((RECT *)pt, &m_rect))
-        {
-            m_clickLine = (pt->y - m_rect.top) / m_lineHeight + m_topLine;
-        }
-        break;
-    case 0x100:
-        if (m_scrollOffset)
-        {
-            m_relayout = 1;
-            HandleKey(wParam);
-            if (m_blinkState != 1)
+        case 0x200:
+            if (PointInRect((RECT *)pt, &m_rect))
             {
-                m_blinkState = 1;
-                m_redraw = 1;
+                m_clickLine = (pt->y - m_rect.top) / m_lineHeight + m_topLine;
             }
-            GetCallback();
-        }
-        break;
-    case 0x102:
-        if (m_scrollOffset)
-        {
-            m_relayout = 1;
-            InputChar((unsigned int)wParam);
-            if (m_blinkState != 1)
+            break;
+        case 0x100:
+            if (m_scrollOffset)
             {
-                m_blinkState = 1;
-                m_redraw = 1;
+                m_relayout = 1;
+                HandleKey(wParam);
+                if (m_blinkState != 1)
+                {
+                    m_blinkState = 1;
+                    m_redraw = 1;
+                }
+                GetCallback();
             }
-        }
-        break;
-    case 0x113:
-        if (m_50)
-        {
-            dword tick = GetTickCount() % 0x1F4;
-            dword blink = tick > 0xFA ? 1 : 0;
-            if (m_blinkState != (int)blink)
+            break;
+        case 0x102:
+            if (m_scrollOffset)
             {
-                m_blinkState = (int)blink;
-                m_redraw = 1;
+                m_relayout = 1;
+                InputChar((unsigned int)wParam);
+                if (m_blinkState != 1)
+                {
+                    m_blinkState = 1;
+                    m_redraw = 1;
+                }
             }
-        }
-        break;
-    case 0x201:
-        if (PointInRect((RECT *)pt, &m_rect))
-        {
-            m_24 = 1;
-            GetCallback();
-            return 1;
-        }
-        break;
-    case 0x202:
-        if (PointInRect((RECT *)pt, &m_rect))
-        {
-            m_clickLine = (pt->y - m_rect.top) / m_lineHeight + m_topLine;
-            m_24 = 100;
-            GetCallback();
-            return 1;
-        }
-        break;
-    default:
-        break;
+            break;
+        case 0x113:
+            if (m_50)
+            {
+                dword tick = GetTickCount() % 0x1F4;
+                dword blink = tick > 0xFA ? 1 : 0;
+                if (m_blinkState != (int)blink)
+                {
+                    m_blinkState = (int)blink;
+                    m_redraw = 1;
+                }
+            }
+            break;
+        case 0x201:
+            if (PointInRect((RECT *)pt, &m_rect))
+            {
+                m_24 = 1;
+                GetCallback();
+                return 1;
+            }
+            break;
+        case 0x202:
+            if (PointInRect((RECT *)pt, &m_rect))
+            {
+                m_clickLine = (pt->y - m_rect.top) / m_lineHeight + m_topLine;
+                m_24 = 100;
+                GetCallback();
+                return 1;
+            }
+            break;
+        default:
+            break;
     }
     if (m_redraw)
         GetCallback();

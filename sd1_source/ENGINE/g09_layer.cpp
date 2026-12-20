@@ -22,7 +22,7 @@ extern "C" void ENGINE_TraceLog(void *, const char *, ...)
 // Inline helpers (expanded in the reference inside the LAYER methods).
 // ---------------------------------------------------------------------------
 
-inline ENGINE_ENTITY * LAYER::FindEntityInline(int handle)
+inline ENGINE_ENTITY *LAYER::FindEntityInline(int handle)
 {
     int count = m_entityCount;
     if (count != 0 && handle >= 10 && handle < 0x2800)
@@ -39,17 +39,17 @@ inline ENGINE_ENTITY * LAYER::FindEntityInline(int handle)
 
 inline void LAYER::MoveEntitySlot(int fromIndex, int toIndex)
 {
-    ENGINE_ENTITY * entity = m_entities[fromIndex];
+    ENGINE_ENTITY *entity = m_entities[fromIndex];
     int handle = entity->m.m_id;
     if (m_entityCount != 0 && handle >= 10 && handle < 0x2800)
     {
-        int * mapEntry = &m_handleMap[handle];
+        int *mapEntry = &m_handleMap[handle];
         int mapped = *mapEntry;
         if (mapped >= 0 && mapped < m_entityCount && m_entities[mapped] != 0)
         {
             m_entities[toIndex] = entity;
             m_entities[fromIndex] = 0;
-            ENGINE_ENTITY * moved = m_entities[toIndex];
+            ENGINE_ENTITY *moved = m_entities[toIndex];
             *mapEntry = toIndex;
             moved->m.m_slotIndex = toIndex;
         }
@@ -77,7 +77,7 @@ inline int LAYER::RemoveWatcherInline(int handle)
     return 0;
 }
 
-__forceinline void LAYER::ComputeEntityMatrix(ENGINE_ENTITY * entity, ENGINE_ENTITY * parent)
+__forceinline void LAYER::ComputeEntityMatrix(ENGINE_ENTITY *entity, ENGINE_ENTITY *parent)
 {
     if (parent != 0)
     {
@@ -283,7 +283,7 @@ int LAYER::GetHandleSlot(int handle)
     return m_handleMap[handle];
 }
 
-ENGINE_ENTITY * LAYER::GetEntity(int handle)
+ENGINE_ENTITY *LAYER::GetEntity(int handle)
 {
     int count = m_entityCount;
     if (count != 0 && handle >= 10 && handle < 0x2800)
@@ -323,7 +323,7 @@ BOOL LAYER::DeleteEntity(int handle, int freeEntity)
 
         if (freeEntity)
         {
-            ENGINE_ENTITY * entity = m_entities[slotIndex];
+            ENGINE_ENTITY *entity = m_entities[slotIndex];
             if (entity->m.m_flags2 & 1)
                 RemoveWatcherInline(handle);
             if (entity->m.m_flags2 & 4)
@@ -359,10 +359,10 @@ BOOL LAYER::DeleteEntity(int handle, int freeEntity)
             ProcessEvent(2, 4, &eventData);
         }
 
-        ENGINE_ENTITY * entity = m_entities[slotIndex];
+        ENGINE_ENTITY *entity = m_entities[slotIndex];
         int serviceId = entity->m.m_serviceId;
         int type = entity->m.m_type;
-        ENGINE_ENTITY * savedEntity = 0;
+        ENGINE_ENTITY *savedEntity = 0;
         if (freeEntity)
             savedEntity = entity;
         m_entities[slotIndex] = 0;
@@ -445,7 +445,7 @@ BOOL LAYER::DeleteEntity(int handle, int freeEntity)
         }
         return m_entities[slotIndex] != 0 || slotIndex >= m_entityCount;
     }
-    catch (char * e)
+    catch (char *e)
     {
         g_logPointer->v01(e);
         g_logPointer->v01(aDeleteentityLo);
@@ -453,7 +453,7 @@ BOOL LAYER::DeleteEntity(int handle, int freeEntity)
     }
 }
 
-int LAYER::OpenEntity(const char * name, int mode)
+int LAYER::OpenEntity(const char *name, int mode)
 {
     int serviceId = (int)m_api1.v05((long)(name), (char *)(mode));
     if (serviceId == -1)
@@ -464,7 +464,7 @@ int LAYER::OpenEntity(const char * name, int mode)
         return -1;
     for (int i = 0; i < count; ++i)
     {
-        ENGINE_ENTITY * entity = m_entities[i];
+        ENGINE_ENTITY *entity = m_entities[i];
         if (entity != 0 && entity->m.m_serviceId == serviceId)
         {
             m_currentSlot = i;
@@ -484,7 +484,7 @@ int LAYER::FindEntityByServiceId(int serviceId)
         return -1;
     for (int i = 0; i < count; ++i)
     {
-        ENGINE_ENTITY * entity = m_entities[i];
+        ENGINE_ENTITY *entity = m_entities[i];
         if (entity != 0 && entity->m.m_serviceId == serviceId)
         {
             m_currentSlot = i;
@@ -499,7 +499,7 @@ int LAYER::SelectNextEntity()
     int count = m_entityCount;
     for (int i = m_currentSlot + 1; i < count; ++i)
     {
-        ENGINE_ENTITY * entity = m_entities[i];
+        ENGINE_ENTITY *entity = m_entities[i];
         if (entity != 0 && entity->m.m_serviceId == m_currentServiceId)
         {
             m_currentSlot = i;
@@ -509,7 +509,7 @@ int LAYER::SelectNextEntity()
     return -1;
 }
 
-int LAYER::CreateEntity(const char * name, const char * category, int configId, int, int type, int initArg)
+int LAYER::CreateEntity(const char *name, const char *category, int configId, int, int type, int initArg)
 {
     try
     {
@@ -527,7 +527,7 @@ int LAYER::CreateEntity(const char * name, const char * category, int configId, 
         int serviceId = (int)m_api1.v01((long)(category), (long)(name));
         if (serviceId == -1)
             return -1;
-        ENGINE_ENTITY * entity = (ENGINE_ENTITY *)m_api1.v02((long)serviceId);
+        ENGINE_ENTITY *entity = (ENGINE_ENTITY *)m_api1.v02((long)serviceId);
         if (!entity)
             return -1;
 
@@ -624,7 +624,7 @@ int LAYER::CreateEntity(const char * name, const char * category, int configId, 
         ProcessEvent(1, 4, &handleVar);
         return m_entities[slotIndex]->m.m_id;
     }
-    catch (char * e)
+    catch (char *e)
     {
         g_logPointer->v01(e);
         g_logPointer->v01(m_errorBuffer);
@@ -632,7 +632,7 @@ int LAYER::CreateEntity(const char * name, const char * category, int configId, 
     }
 }
 
-int LAYER::CreateEntityDefault(const char * name, int type, int initArg)
+int LAYER::CreateEntityDefault(const char *name, int type, int initArg)
 {
     return CreateEntity(name, 0, -1, 0, type, initArg);
 }
@@ -641,7 +641,7 @@ int LAYER::CreateEntityDefault(const char * name, int type, int initArg)
 // Stream/message handling.
 // ---------------------------------------------------------------------------
 
-int LAYER::AppendStream(const ENGINE_STREAM_PACKET * packet)
+int LAYER::AppendStream(const ENGINE_STREAM_PACKET *packet)
 {
     dword length = packet->m_size;
     int newLength = m_streamLength + length;
@@ -652,17 +652,17 @@ int LAYER::AppendStream(const ENGINE_STREAM_PACKET * packet)
     return 1;
 }
 
-int LAYER::TransferMessage(ENGINE_SERVER_MESSAGE * message)
+int LAYER::TransferMessage(ENGINE_SERVER_MESSAGE *message)
 {
     try
     {
         int type = (int)message->m_param8;
 
-        ENGINE_ENTITY * entity = FindEntityInline(type);
+        ENGINE_ENTITY *entity = FindEntityInline(type);
         if (entity != 0)
         {
             int outA;
-            const char * outB;
+            const char *outB;
             (int)m_api1.v11((long)(entity->m.m_serviceId), (long)(&outA), (long)&outB);
             wsprintfA(m_errorBuffer, aLayerTransferM_0, outB);
         }
@@ -681,17 +681,17 @@ int LAYER::TransferMessage(ENGINE_SERVER_MESSAGE * message)
         }
         if (type == 4)
         {
-            ENGINE_ENTITY * target = FindEntityInline(m_selectedEntityId);
+            ENGINE_ENTITY *target = FindEntityInline(m_selectedEntityId);
             if (target != 0)
                 return target->ProcessMessage(message);
             return 0;
         }
-        ENGINE_ENTITY * target = FindEntityInline(type);
+        ENGINE_ENTITY *target = FindEntityInline(type);
         if (target != 0)
             return target->ProcessMessage(message);
         return 0;
     }
-    catch (char * e)
+    catch (char *e)
     {
         g_logPointer->v01(e);
         g_logPointer->v01(m_errorBuffer);
@@ -699,66 +699,66 @@ int LAYER::TransferMessage(ENGINE_SERVER_MESSAGE * message)
     }
 }
 
-int LAYER::ExecuteServerMessage(ENGINE_SERVER_MESSAGE * message)
+int LAYER::ExecuteServerMessage(ENGINE_SERVER_MESSAGE *message)
 {
     try
     {
         int event = message->m_event;
         switch (event)
         {
-        case 11:
-        {
-            ENGINE_CREATE_PAYLOAD payload = message->m_payload.m_create;
-            CreateEntity(payload.m_name, payload.m_category, payload.m_configId, (int)payload.m_unused, payload.m_type,
-                         0);
-            return 0;
-        }
-        case 12:
-            DeleteEntity(message->m_paramC, 1);
-            return 0;
-        case 15:
-        {
-            int serviceId = (int)message->m_length;
-            int count = m_entityCount;
-            for (int i = 0; i < count; ++i)
+            case 11:
             {
-                ENGINE_ENTITY * entity = m_entities[i];
-                if (entity != 0 && entity->m.m_serviceId == serviceId)
-                    entity->ProcessMessage(message);
+                ENGINE_CREATE_PAYLOAD payload = message->m_payload.m_create;
+                CreateEntity(payload.m_name, payload.m_category, payload.m_configId, (int)payload.m_unused,
+                             payload.m_type, 0);
+                return 0;
             }
-            return 0;
-        }
-        case 16:
-        {
-            int count = m_entityCount;
-            for (int i = 0; i < count; ++i)
-                m_entities[i]->ProcessMessage(message);
-            return 0;
-        }
-        case 17:
-        {
-            dword length = message->m_length;
-            if (length < 0x100)
+            case 12:
+                DeleteEntity(message->m_paramC, 1);
+                return 0;
+            case 15:
             {
-                memcpy(byte_7C8E44, message->m_payload.m_text, length);
-                byte_7C8E44[length] = 0;
-                SetExclusiveEntity(message->m_paramC, byte_7C8E44);
+                int serviceId = (int)message->m_length;
+                int count = m_entityCount;
+                for (int i = 0; i < count; ++i)
+                {
+                    ENGINE_ENTITY *entity = m_entities[i];
+                    if (entity != 0 && entity->m.m_serviceId == serviceId)
+                        entity->ProcessMessage(message);
+                }
+                return 0;
             }
-            return 0;
-        }
-        case 32:
-            m_stopFlag = 1;
-            return 0;
-        case 34:
-            m_layerMode = message->m_paramC;
-            return 0;
-        case 41:
-            return m_layerMode;
-        default:
-            return 0;
+            case 16:
+            {
+                int count = m_entityCount;
+                for (int i = 0; i < count; ++i)
+                    m_entities[i]->ProcessMessage(message);
+                return 0;
+            }
+            case 17:
+            {
+                dword length = message->m_length;
+                if (length < 0x100)
+                {
+                    memcpy(byte_7C8E44, message->m_payload.m_text, length);
+                    byte_7C8E44[length] = 0;
+                    SetExclusiveEntity(message->m_paramC, byte_7C8E44);
+                }
+                return 0;
+            }
+            case 32:
+                m_stopFlag = 1;
+                return 0;
+            case 34:
+                m_layerMode = message->m_paramC;
+                return 0;
+            case 41:
+                return m_layerMode;
+            default:
+                return 0;
         }
     }
-    catch (char * e)
+    catch (char *e)
     {
         g_logPointer->v01(e);
         g_logPointer->v01(aLayerExecutese);
@@ -778,7 +778,7 @@ signed int LAYER::ProcessMessages()
             int pos = 0;
             while (pos < total)
             {
-                ENGINE_STREAM_PACKET * packet = (ENGINE_STREAM_PACKET *)(m_streamBuffer + pos);
+                ENGINE_STREAM_PACKET *packet = (ENGINE_STREAM_PACKET *)(m_streamBuffer + pos);
                 int size = packet->m_size;
                 int next = pos + size;
                 TransferMessage((ENGINE_SERVER_MESSAGE *)packet);
@@ -798,12 +798,12 @@ signed int LAYER::ProcessMessages()
             {
                 m_streamLength = 0;
             }
-        cleanup:
+cleanup:
             m_processAbort = 0;
         }
         return result;
     }
-    catch (char * e)
+    catch (char *e)
     {
         g_logPointer->v01(e);
         g_logPointer->v01(aLayerProcessme);
@@ -835,25 +835,25 @@ dword LAYER::Execute(dword deltaTime)
         }
         switch (m_layerMode)
         {
-        case 0:
-            ExecuteNormal(deltaTime);
-            ProcessMessages();
-            return 0;
-        case 1:
-            ExecuteExclusive(deltaTime);
-            break;
-        case 2:
-        case 3:
-            ExecuteNormal(deltaTime);
-            ExecuteExclusive(deltaTime);
-            break;
-        default:
-            return -1;
+            case 0:
+                ExecuteNormal(deltaTime);
+                ProcessMessages();
+                return 0;
+            case 1:
+                ExecuteExclusive(deltaTime);
+                break;
+            case 2:
+            case 3:
+                ExecuteNormal(deltaTime);
+                ExecuteExclusive(deltaTime);
+                break;
+            default:
+                return -1;
         }
         ProcessMessages();
         return 0;
     }
-    catch (char * e)
+    catch (char *e)
     {
         g_logPointer->v01(e);
         g_logPointer->v01(aLayerExecuteDw);
@@ -870,7 +870,7 @@ int LAYER::ExecuteExclusive(dword deltaTime)
         m_exclusiveEntity->Realize(deltaTime);
         return 0;
     }
-    catch (char * e)
+    catch (char *e)
     {
         g_logPointer->v01(e);
         g_logPointer->v01(aLayerExecuteex);
@@ -891,7 +891,7 @@ int LAYER::ExecuteNormal(dword deltaTime)
             return 0;
         for (int i = 0; i < m_entityCount; ++i)
         {
-            ENGINE_ENTITY * entity = m_entities[i];
+            ENGINE_ENTITY *entity = m_entities[i];
             if ((int)entity <= 0)
                 throw aInvalidEntityP;
             if (entity->m.m_active != 0)
@@ -907,7 +907,7 @@ int LAYER::ExecuteNormal(dword deltaTime)
                 catch (...)
                 {
                     int outA = 0;
-                    const char * outB = 0;
+                    const char *outB = 0;
                     m_executingId1 = -1;
                     (int)m_api1.v11((long)(entity->m.m_serviceId), (long)(&outA), (long)&outB);
                     wsprintfA(byte_7C8E44, aSSIdDIllegalOp, outA, outB, entity->m.m_id);
@@ -926,7 +926,7 @@ int LAYER::ExecuteNormal(dword deltaTime)
                     {
                         if (owner < 0x2800 && owner >= 10)
                         {
-                            ENGINE_ENTITY * parent = FindEntityInline(owner);
+                            ENGINE_ENTITY *parent = FindEntityInline(owner);
                             if (parent != 0)
                                 ComputeEntityMatrix(entity, parent);
                         }
@@ -941,7 +941,7 @@ int LAYER::ExecuteNormal(dword deltaTime)
         UpdateCameras();
         return 0;
     }
-    catch (char * e)
+    catch (char *e)
     {
         g_logPointer->v01(e);
         g_logPointer->v01(aLayerExecuteno);
@@ -958,7 +958,7 @@ void LAYER::UpdateEntityTransform(int handle)
     int index = m_handleMap[handle];
     if (index < 0 || index >= m_entityCount)
         return;
-    ENGINE_ENTITY * entity = m_entities[index];
+    ENGINE_ENTITY *entity = m_entities[index];
     if (entity == 0)
         return;
     if (!(entity->m.m_flags & 0x10))
@@ -971,7 +971,7 @@ void LAYER::UpdateEntityTransform(int handle)
         int parentIndex = m_handleMap[owner];
         if (parentIndex < 0 || parentIndex >= m_entityCount)
             return;
-        ENGINE_ENTITY * parent = m_entities[parentIndex];
+        ENGINE_ENTITY *parent = m_entities[parentIndex];
         if (parent == 0)
             return;
         ComputeEntityMatrix(entity, parent);
@@ -990,8 +990,8 @@ int LAYER::UpdateCameras()
     int i = 0;
     while (i < m_cameraCount)
     {
-        ENGINE_CAMERA_RECORD * record = &m_cameras[i];
-        ENGINE_ENTITY * entity = FindEntityInline(record->m_entityA);
+        ENGINE_CAMERA_RECORD *record = &m_cameras[i];
+        ENGINE_ENTITY *entity = FindEntityInline(record->m_entityA);
         if (entity != 0)
         {
             record->m_vecA[0] = entity->m_matrix[12];
@@ -1010,7 +1010,7 @@ int LAYER::UpdateCameras()
 // Exclusive entity, watchers and events.
 // ---------------------------------------------------------------------------
 
-void LAYER::SetExclusiveEntity(int mode, const char * name)
+void LAYER::SetExclusiveEntity(int mode, const char *name)
 {
     if (m_layerMode == 1 || m_layerMode == 2)
     {
@@ -1035,7 +1035,7 @@ void LAYER::SetExclusiveEntity(int mode, const char * name)
         int id = (int)m_api1.v01((long)(m_moduleName), (long)(m_moduleName));
         if (id == -1)
             return;
-        ENGINE_ENTITY * entity = (ENGINE_ENTITY *)m_api1.v02((long)id);
+        ENGINE_ENTITY *entity = (ENGINE_ENTITY *)m_api1.v02((long)id);
         m_exclusiveEntity = entity;
         if (entity == 0)
             return;
@@ -1076,9 +1076,9 @@ int LAYER::ProcessInput(int a, int b, int c)
             {
                 if (m_stopFlag)
                     return 1;
-                ENGINE_WATCHER * watcher = &m_watchers[i];
+                ENGINE_WATCHER *watcher = &m_watchers[i];
                 int id = watcher->m_id;
-                ENGINE_ENTITY * entity = FindEntityInline(id);
+                ENGINE_ENTITY *entity = FindEntityInline(id);
                 if (entity != 0)
                 {
                     if (watcher->m_limit < m_watcherLimit)
@@ -1104,7 +1104,7 @@ int LAYER::ProcessInput(int a, int b, int c)
                 if (m_stopFlag)
                     return 1;
                 int id = m_watchers[i].m_id;
-                ENGINE_ENTITY * entity = FindEntityInline(id);
+                ENGINE_ENTITY *entity = FindEntityInline(id);
                 if (entity != 0)
                 {
                     entity->f5(a, b, c);
@@ -1131,7 +1131,7 @@ int LAYER::AddWatcher(int handle, int limit)
     int index = m_handleMap[handle];
     if (index < 0)
         return 0;
-    ENGINE_ENTITY * entity = m_entities[index];
+    ENGINE_ENTITY *entity = m_entities[index];
     if (entity == 0)
         return 0;
     entity->m.m_flags2 |= 1;
@@ -1185,7 +1185,7 @@ int LAYER::AddEvent(int handle, int eventCode, int fieldIndex, int mask)
     int index = m_handleMap[handle];
     if (index < 0)
         return 0;
-    ENGINE_ENTITY * entity = m_entities[index];
+    ENGINE_ENTITY *entity = m_entities[index];
     if (entity == 0)
         return 0;
     entity->m.m_flags2 |= 4;
@@ -1227,7 +1227,7 @@ int LAYER::RemoveEvent(int handle)
     return 0;
 }
 
-void LAYER::ProcessEvent(long eventCode, long lParam, int * data)
+void LAYER::ProcessEvent(long eventCode, long lParam, int *data)
 {
     try
     {
@@ -1242,7 +1242,7 @@ void LAYER::ProcessEvent(long eventCode, long lParam, int * data)
                 }
                 else if (eventCode == 1)
                 {
-                    ENGINE_ENTITY * entity = FindEntityInline(*data);
+                    ENGINE_ENTITY *entity = FindEntityInline(*data);
                     if (entity != 0 && (entity->m_words[fieldIndex] & m_events[i].m_mask) != 0)
                     {
                         m_api1.v46(0x15, m_events[i].m_entityHandle, 1, aS_0, lParam, data);
@@ -1250,7 +1250,7 @@ void LAYER::ProcessEvent(long eventCode, long lParam, int * data)
                 }
                 else if (eventCode == 2)
                 {
-                    ENGINE_ENTITY * entity = FindEntityInline(*data);
+                    ENGINE_ENTITY *entity = FindEntityInline(*data);
                     if (entity != 0 && (entity->m_words[fieldIndex] & m_events[i].m_mask) != 0)
                     {
                         m_api1.v46(0x15, m_events[i].m_entityHandle, 2, aS_1, lParam, data);
@@ -1259,7 +1259,7 @@ void LAYER::ProcessEvent(long eventCode, long lParam, int * data)
             }
         }
     }
-    catch (char * e)
+    catch (char *e)
     {
         g_logPointer->v01(e);
         g_logPointer->v01(aLayerProcessev);
@@ -1286,7 +1286,7 @@ int LAYER::SetControlledEntity(int handle)
 // Camera records.
 // ---------------------------------------------------------------------------
 
-int LAYER::AddCamera(const ENGINE_CAMERA_RECORD * desc)
+int LAYER::AddCamera(const ENGINE_CAMERA_RECORD *desc)
 {
     if (desc == 0)
         return -1;
@@ -1302,7 +1302,7 @@ int LAYER::AddCamera(const ENGINE_CAMERA_RECORD * desc)
     if (slot >= 0x20)
         return -1;
 
-    ENGINE_CAMERA_RECORD * record = &m_cameras[count];
+    ENGINE_CAMERA_RECORD *record = &m_cameras[count];
     memcpy(record, desc, sizeof(ENGINE_CAMERA_RECORD));
     record->m_slot = slot;
     m_cameraIndexMap[slot] = count;
@@ -1315,10 +1315,10 @@ int LAYER::AddCamera(const ENGINE_CAMERA_RECORD * desc)
 
     if (flags & 4)
     {
-        ENGINE_ENTITY * e1 = FindEntityInline(record->m_entityA);
+        ENGINE_ENTITY *e1 = FindEntityInline(record->m_entityA);
         if (e1 != 0)
             e1->m.m_flags2 |= 2;
-        ENGINE_ENTITY * e2 = FindEntityInline(record->m_entityB);
+        ENGINE_ENTITY *e2 = FindEntityInline(record->m_entityB);
         if (e2 != 0)
             e2->m.m_flags2 |= 2;
     }
@@ -1413,7 +1413,7 @@ int LAYER::RemoveCamera(int slot)
     return 1;
 }
 
-ENGINE_CAMERA_RECORD * LAYER::GetCamera(int slot)
+ENGINE_CAMERA_RECORD *LAYER::GetCamera(int slot)
 {
     if (m_cameraCount > 0 && slot >= 0 && slot < 0x20)
     {
@@ -1424,7 +1424,7 @@ ENGINE_CAMERA_RECORD * LAYER::GetCamera(int slot)
     return 0;
 }
 
-int LAYER::UpdateCamera(int slot, const ENGINE_CAMERA_RECORD * desc)
+int LAYER::UpdateCamera(int slot, const ENGINE_CAMERA_RECORD *desc)
 {
     if (desc == 0)
         return 0;
@@ -1436,7 +1436,7 @@ int LAYER::UpdateCamera(int slot, const ENGINE_CAMERA_RECORD * desc)
     if (index < 0 || index >= 0x20)
         return 0;
 
-    ENGINE_CAMERA_RECORD * record = &m_cameras[index];
+    ENGINE_CAMERA_RECORD *record = &m_cameras[index];
     dword flags = desc->m_flags;
     if (flags & 0x20)
         record->m_enabled = desc->m_enabled;
@@ -1444,10 +1444,10 @@ int LAYER::UpdateCamera(int slot, const ENGINE_CAMERA_RECORD * desc)
     {
         record->m_entityB = desc->m_entityB;
         record->m_entityA = desc->m_entityA;
-        ENGINE_ENTITY * e1 = FindEntityInline(desc->m_entityA);
+        ENGINE_ENTITY *e1 = FindEntityInline(desc->m_entityA);
         if (e1 != 0)
             e1->m.m_flags2 |= 2;
-        ENGINE_ENTITY * e2 = FindEntityInline(record->m_entityB);
+        ENGINE_ENTITY *e2 = FindEntityInline(record->m_entityB);
         if (e2 != 0)
             e2->m.m_flags2 |= 2;
     }
@@ -1534,7 +1534,7 @@ int LAYER::MoveCamera(int slot, int direction)
     return 1;
 }
 
-int LAYER::SetCameraVectors(int slot, const float * vecA, const float * vecB)
+int LAYER::SetCameraVectors(int slot, const float *vecA, const float *vecB)
 {
     if (m_cameraCount <= 0)
         return 0;
@@ -1543,7 +1543,7 @@ int LAYER::SetCameraVectors(int slot, const float * vecA, const float * vecB)
     int index = m_cameraIndexMap[slot];
     if (index < 0 || index >= 0x20)
         return 0;
-    ENGINE_CAMERA_RECORD * record = &m_cameras[index];
+    ENGINE_CAMERA_RECORD *record = &m_cameras[index];
     record->m_vecA[0] = vecA[0];
     record->m_vecA[1] = vecA[1];
     record->m_vecA[2] = vecA[2];

@@ -89,7 +89,7 @@ void TRAIL_POINT::Update(float delta)
     }
 }
 
-void TRAIL_POINT::Append(TRAIL_CORE_VERTEX * buffer, int * count, float alpha, float * color)
+void TRAIL_POINT::Append(TRAIL_CORE_VERTEX *buffer, int *count, float alpha, float *color)
 {
     if (!active)
         return;
@@ -113,7 +113,7 @@ void TRAIL_POINT::Append(TRAIL_CORE_VERTEX * buffer, int * count, float alpha, f
         v10 = 0;
 
     int index = *count;
-    TRAIL_CORE_VERTEX * v = &buffer[index];
+    TRAIL_CORE_VERTEX *v = &buffer[index];
     v->m_00 = 0;
     v->diffuse = (v10 | ((v9 | (v8 << 8)) << 8));
     v->m_1C = 0;
@@ -147,14 +147,14 @@ void TRAIL_PARTICLE::Update(int delta)
 {
     if (!this)
         return;
-    TRAIL_PARTICLE * cur = this;
+    TRAIL_PARTICLE *cur = this;
     for (;;)
     {
         cur->age += delta;
         float agef = (float)cur->age;
         if (!(agef < cur->life))
         {
-            TRAIL_PARTICLE * other = cur->prev;
+            TRAIL_PARTICLE *other = cur->prev;
             if (!other || (float)other->age >= other->life || other == this)
                 break;
         }
@@ -181,7 +181,7 @@ void TRAIL_PARTICLE::Update(int delta)
     }
     while (cur)
     {
-        TRAIL_PARTICLE * p = cur->prev;
+        TRAIL_PARTICLE *p = cur->prev;
         if (p)
             p->next = 0;
         cur->prev = 0;
@@ -189,7 +189,7 @@ void TRAIL_PARTICLE::Update(int delta)
     }
 }
 
-void TRAIL_PARTICLE::Render(SERVICE * renderer, float alpha, float * color)
+void TRAIL_PARTICLE::Render(SERVICE *renderer, float alpha, float *color)
 {
     if (!g_seaObject)
         return;
@@ -203,8 +203,8 @@ void TRAIL_PARTICLE::Render(SERVICE * renderer, float alpha, float * color)
     float maxX = x1;
     float minZ = z1;
     float maxZ = z1;
-    TRAIL_PARTICLE * tail = 0;
-    for (TRAIL_PARTICLE * p = this; p; p = p->next)
+    TRAIL_PARTICLE *tail = 0;
+    for (TRAIL_PARTICLE *p = this; p; p = p->next)
     {
         p->m_14 *= alpha;
         if (minX > p->x1)
@@ -226,23 +226,23 @@ void TRAIL_PARTICLE::Render(SERVICE * renderer, float alpha, float * color)
         tail = p;
     }
 
-    TRAIL_PARTICLES_MESH * sea = (TRAIL_PARTICLES_MESH *)g_seaObject;
-    TRAIL_SEA_MESH * mesh = (TRAIL_SEA_MESH *)sea->mesh;
+    TRAIL_PARTICLES_MESH *sea = (TRAIL_PARTICLES_MESH *)g_seaObject;
+    TRAIL_SEA_MESH *mesh = (TRAIL_SEA_MESH *)sea->mesh;
     g_renderDesc.m_candidateCount = 0;
-    TRAIL_MESH_VERTEX * vertices = mesh->vertices;
-    TRAIL_FACE * faces = mesh->faces;
+    TRAIL_MESH_VERTEX *vertices = mesh->vertices;
+    TRAIL_FACE *faces = mesh->faces;
     int faceCount = mesh->faceCount;
     if (faceCount > 0)
     {
-        int * cand = g_candidates;
+        int *cand = g_candidates;
         for (int i = 0; i < faceCount; ++i)
         {
-            TRAIL_MESH_VERTEX * v0 = &vertices[faces[i].v0];
-            TRAIL_MESH_VERTEX * v1 = &vertices[faces[i].v1];
-            TRAIL_MESH_VERTEX * v2 = &vertices[faces[i].v2];
-            if ((v0->x >= minX || v1->x >= minX || v2->x >= minX) &&
-                (v0->x <= maxX || v1->x <= maxX || v2->x <= maxX) &&
-                (v0->z >= minZ || v1->z >= minZ || v2->z >= minZ) && (maxZ >= v0->z || maxZ >= v1->z || maxZ >= v2->z))
+            TRAIL_MESH_VERTEX *v0 = &vertices[faces[i].v0];
+            TRAIL_MESH_VERTEX *v1 = &vertices[faces[i].v1];
+            TRAIL_MESH_VERTEX *v2 = &vertices[faces[i].v2];
+            if ((v0->x >= minX || v1->x >= minX || v2->x >= minX) && (v0->x <= maxX || v1->x <= maxX || v2->x <= maxX)
+                && (v0->z >= minZ || v1->z >= minZ || v2->z >= minZ)
+                && (maxZ >= v0->z || maxZ >= v1->z || maxZ >= v2->z))
             {
                 *cand = i;
                 g_renderDesc.m_candidateCount++;
@@ -280,10 +280,10 @@ void TRAIL_PARTICLE::Render(SERVICE * renderer, float alpha, float * color)
     }
     renderer->v35(g_renderDesc.matrix);
 
-    TRAIL_PARTICLE * cur = tail;
+    TRAIL_PARTICLE *cur = tail;
     while (cur->prev)
     {
-        TRAIL_PARTICLE * prev = cur->prev;
+        TRAIL_PARTICLE *prev = cur->prev;
         int count = BuildStrip(prev, cur, vertices, faces, this->m_3C);
         if (count != 0)
         {
@@ -298,7 +298,8 @@ void TRAIL_PARTICLE::Render(SERVICE * renderer, float alpha, float * color)
 // ---- BuildStrip ----------------------------------------------------------
 
 #pragma optimize("y", off)
-int __fastcall BuildStrip(TRAIL_PARTICLE * a1, TRAIL_PARTICLE * a2, TRAIL_MESH_VERTEX * vertices, TRAIL_FACE * faces,
+
+int __fastcall BuildStrip(TRAIL_PARTICLE *a1, TRAIL_PARTICLE *a2, TRAIL_MESH_VERTEX *vertices, TRAIL_FACE *faces,
                           float heightOffset)
 {
     float alphaDiff = a2->m_14 - a1->m_14;
@@ -394,7 +395,7 @@ int __fastcall BuildStrip(TRAIL_PARTICLE * a1, TRAIL_PARTICLE * a2, TRAIL_MESH_V
 
     int outCount = 0;
     int candIndex = 0;
-    int * candPtr = g_candidates;
+    int *candPtr = g_candidates;
     if (g_renderDesc.m_candidateCount <= 0)
         return 0;
     while (candIndex < (int)g_renderDesc.m_candidateCount)
@@ -402,10 +403,10 @@ int __fastcall BuildStrip(TRAIL_PARTICLE * a1, TRAIL_PARTICLE * a2, TRAIL_MESH_V
         if (outCount >= 2048)
             break;
         g_polyCount = 3;
-        TRAIL_FACE * face = &faces[*candPtr];
-        TRAIL_MESH_VERTEX * sv0 = &vertices[face->v0];
-        TRAIL_MESH_VERTEX * sv1 = &vertices[face->v1];
-        TRAIL_MESH_VERTEX * sv2 = &vertices[face->v2];
+        TRAIL_FACE *face = &faces[*candPtr];
+        TRAIL_MESH_VERTEX *sv0 = &vertices[face->v0];
+        TRAIL_MESH_VERTEX *sv1 = &vertices[face->v1];
+        TRAIL_MESH_VERTEX *sv2 = &vertices[face->v2];
         g_polyCur[0].x = sv0->x;
         g_polyCur[0].y = sv0->y;
         g_polyCur[0].z = sv0->z;
@@ -459,7 +460,7 @@ int __fastcall BuildStrip(TRAIL_PARTICLE * a1, TRAIL_PARTICLE * a2, TRAIL_MESH_V
                     ++outN;
                 }
             }
-            TRAIL_CLIP_VERTEX * tmp = g_polyCur;
+            TRAIL_CLIP_VERTEX *tmp = g_polyCur;
             g_polyCur = g_polyOut;
             g_polyOut = tmp;
             g_polyCount = outN;
@@ -495,13 +496,13 @@ int __fastcall BuildStrip(TRAIL_PARTICLE * a1, TRAIL_PARTICLE * a2, TRAIL_MESH_V
             {
                 if (outCount >= 2048)
                     break;
-                TRAIL_TRIANGLE_RECORD * rec = &g_renderTriangles[outCount];
-                TRAIL_MESH_VERTEX * v0 = &rec->v[0];
-                TRAIL_MESH_VERTEX * v1 = &rec->v[1];
-                TRAIL_MESH_VERTEX * v2 = &rec->v[2];
-                TRAIL_CLIP_VERTEX * c0 = &g_polyCur[0];
-                TRAIL_CLIP_VERTEX * c1 = &g_polyCur[k - 1];
-                TRAIL_CLIP_VERTEX * c2 = &g_polyCur[k];
+                TRAIL_TRIANGLE_RECORD *rec = &g_renderTriangles[outCount];
+                TRAIL_MESH_VERTEX *v0 = &rec->v[0];
+                TRAIL_MESH_VERTEX *v1 = &rec->v[1];
+                TRAIL_MESH_VERTEX *v2 = &rec->v[2];
+                TRAIL_CLIP_VERTEX *c0 = &g_polyCur[0];
+                TRAIL_CLIP_VERTEX *c1 = &g_polyCur[k - 1];
+                TRAIL_CLIP_VERTEX *c2 = &g_polyCur[k];
 
                 v0->specular = 0xFF000000;
                 v0->x = c0->x;

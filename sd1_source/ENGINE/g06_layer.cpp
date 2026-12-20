@@ -29,8 +29,8 @@ ISoundApi::~ISoundApi()
 // ---------------------------------------------------------------------------
 LAYER::LAYER()
 {
-    m_entityCount = 0;   // 0x3D2C
-    m_handleCursor = 10; // 0x3D34
+    m_entityCount = 0;    // 0x3D2C
+    m_handleCursor = 10;  // 0x3D34
 
     for (int i = 0; i < 0x200; ++i)
         m_slots[i].m_used = 0;
@@ -49,7 +49,7 @@ LAYER::LAYER()
     }
     m_watcherLimit = -1;
 
-    m_eventCount = 0; // 0x3D1C
+    m_eventCount = 0;  // 0x3D1C
     for (i = 0; i < 0x100; ++i)
         m_events[i].m_entityHandle = -1;
 
@@ -174,7 +174,7 @@ long LAYER::SetLayerRange(long a, long b)
     return a;
 }
 
-int LAYER::Init(ENGINE_IDF * idf, long layerId, long layerIndex)
+int LAYER::Init(ENGINE_IDF *idf, long layerId, long layerIndex)
 {
     m_pIdf = idf;
     m_layerTag = layerId;
@@ -210,12 +210,12 @@ long SERVER_HOOK_API::Hook(long a)
 // ---------------------------------------------------------------------------
 // Misc helpers in the G06 slice.
 // ---------------------------------------------------------------------------
-void __stdcall VectorConstruct(void * base, dword stride, int count, ENGINE_CTOR_FN ctor)
+void __stdcall VectorConstruct(void *base, dword stride, int count, ENGINE_CTOR_FN ctor)
 {
     if ((int)((dword)count - 1) < 0)
         return;
     int n = count;
-    byte * p = (byte *)base;
+    byte *p = (byte *)base;
     do
     {
         ctor(p);
@@ -234,8 +234,7 @@ void __cdecl Engine_Trace(void *, const char *, ...)
 // ---------------------------------------------------------------------------
 // G01 calls this free wrapper; the reference body is API_BASE_CON::v46.
 // ---------------------------------------------------------------------------
-int __cdecl ApiBaseConSendMessage(API_BASE_CON * target, long message, long destination, long source,
-                                  const char * format)
+int __cdecl ApiBaseConSendMessage(API_BASE_CON *target, long message, long destination, long source, const char *format)
 {
     return target->v46(message, destination, source, (char *)format);
 }

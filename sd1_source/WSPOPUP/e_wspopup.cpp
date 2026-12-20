@@ -20,7 +20,7 @@ static char g_rgbFormat1[] = "%d,%d,%d";
 static char g_fontAntialias[] = "font_antialias";
 static char g_rgbFormat2[] = "%d,%d,%d";
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     if (name && _strcmpi(name, g_wspopupType) != 0)
         return new WSPOPUP2;
@@ -51,7 +51,7 @@ dword WSPOPUP::InitResources()
 {
     m_api->v29(&m_screenW);
 
-    WSPOPUP_FONT * font = new WSPOPUP_FONT(m_api, m_api2d);
+    WSPOPUP_FONT *font = new WSPOPUP_FONT(m_api, m_api2d);
     m_fontObj = font;
     if (!m_fontObj)
         return 0;
@@ -80,7 +80,7 @@ dword WSPOPUP::InitResources()
     return 1;
 }
 
-dword WSPOPUP::Init(void * api)
+dword WSPOPUP::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -105,9 +105,9 @@ dword WSPOPUP::Init(void * api)
     m_panelRect.bottom = 50;
     OffsetRect(&m_panelRect, size[0] - 261, 0);
 
-    RECT rcA = { 0, 0, 256, 50 };
-    RECT rcB = { 0, 0, 256, 64 };
-    RECT rcC = { 0, 0, 256, 52 };
+    RECT rcA = {0, 0, 256, 50};
+    RECT rcB = {0, 0, 256, 64};
+    RECT rcC = {0, 0, 256, 52};
     m_panel.SetupTextured(m_panelTexture, rcA, m_service, rcB, rcC);
 
     if (!InitResources())
@@ -134,7 +134,7 @@ dword WSPOPUP::Init(void * api)
 
 void WSPOPUP::Draw()
 {
-    WSPOPUP_VIEW * view = (WSPOPUP_VIEW *)m_api->v75(0);
+    WSPOPUP_VIEW *view = (WSPOPUP_VIEW *)m_api->v75(0);
 
     RECT_F r = m_rect;
     r.top += m_scrollY;
@@ -183,18 +183,18 @@ int WSPOPUP::CheckScroll()
 
     switch (mode)
     {
-    case 0:
-    {
-        if ((m_scrollState > 0 && topPlus >= m_rect.top) || (m_scrollState < 0 && bottomPlus <= 0.0f))
-            return 1;
-    }
-    break;
-    case 2:
-    {
-        if ((m_scrollState > 0 && topPlus <= m_rect.top) || (m_scrollState < 0 && (float)m_screenH <= topPlus))
-            return 1;
-    }
-    break;
+        case 0:
+        {
+            if ((m_scrollState > 0 && topPlus >= m_rect.top) || (m_scrollState < 0 && bottomPlus <= 0.0f))
+                return 1;
+        }
+        break;
+        case 2:
+        {
+            if ((m_scrollState > 0 && topPlus <= m_rect.top) || (m_scrollState < 0 && (float)m_screenH <= topPlus))
+                return 1;
+        }
+        break;
     }
     return 0;
 }
@@ -287,25 +287,25 @@ void WSPOPUP::SetScroll(int dir)
 
     switch (mode)
     {
-    case 0:
-    {
-        float v = -(diff + m_rect.top) - 5.0f;
-        m_velY = v;
-        m_scrollY = (dir > 0) ? v : 0.0f;
-    }
-    break;
-    case 2:
-    {
-        float v = (float)m_screenH - m_rect.top;
-        m_velY = v;
-        m_scrollY = (dir > 0) ? v : 0.0f;
-    }
-    break;
+        case 0:
+        {
+            float v = -(diff + m_rect.top) - 5.0f;
+            m_velY = v;
+            m_scrollY = (dir > 0) ? v : 0.0f;
+        }
+        break;
+        case 2:
+        {
+            float v = (float)m_screenH - m_rect.top;
+            m_velY = v;
+            m_scrollY = (dir > 0) ? v : 0.0f;
+        }
+        break;
     }
     m_scrollState = dir;
 }
 
-dword WSPOPUP::ProcessMessage(MESSAGE * message)
+dword WSPOPUP::ProcessMessage(MESSAGE *message)
 {
     MESSAGE_HEAD head;
     WSPOPUP_MESSAGE_CURSOR cursor;
@@ -325,106 +325,106 @@ dword WSPOPUP::ProcessMessage(MESSAGE * message)
 
     switch ((int)head.type)
     {
-    case 19:
-    {
-        long value = (long)*cursor.words;
-        m_4194 = value;
-        SetScroll(value != 0 ? 1 : -1);
-    }
-    break;
-
-    case 14:
-    {
-        cursor.words++;
-        m_rect = *cursor.rect;
-        m_rect.top = 5.0f;
-        m_rect.bottom = 50.0f;
-        m_rect.left = (float)(m_screenW - 261);
-        m_rect.right = (float)(m_screenW - 5);
-        m_rect.Floor();
-
-        if (head.id > 0x14 && file.Open(g_idfFilename))
+        case 19:
         {
-            cursor.bytes += 0x14;
-            record = file.FindRecord(cursor.bytes);
-            if (record >= 0)
-            {
-                const char * value = file.FindField(record, g_fontField);
-                if (value)
-                {
-                    sscanf(value, g_fontFormat, &m_fontHeight, m_fontName);
-                    m_fontHeight = (long)((float)m_fontHeight * 800.0f / (float)m_screenW);
-                    strcpy(m_fontName, g_timesNewRoman);
-                }
-
-                value = file.FindField(record, g_fontRgb);
-                if (value)
-                {
-                    sscanf(value, g_rgbFormat1, &r, &g, &b);
-                    m_color = (r & 0xFF) | ((g & 0xFF) << 8) | ((b & 0xFF) << 16);
-                }
-
-                value = file.FindField(record, g_fontAntialias);
-                if (value)
-                {
-                    sscanf(value, g_rgbFormat2, &m_fontObj->unk_24, &m_fontObj->unk_28, &m_fontObj->unk_2C);
-                    m_fontObj->unk_30 = 1;
-                }
-            }
-            file.Close();
+            long value = (long)*cursor.words;
+            m_4194 = value;
+            SetScroll(value != 0 ? 1 : -1);
         }
-        m_ready = 1;
-    }
-        return 0;
+        break;
 
-    case 13:
-        if (m_count < 16)
+        case 14:
         {
-            long len = (long)*cursor.words;
             cursor.words++;
-            memset(m_items[m_count], 0, 0x400);
-            if (len >= 0x400)
-                len = 0x3FF;
-            memcpy(m_items[m_count], cursor.bytes, (size_t)len);
-            ++m_count;
+            m_rect = *cursor.rect;
+            m_rect.top = 5.0f;
+            m_rect.bottom = 50.0f;
+            m_rect.left = (float)(m_screenW - 261);
+            m_rect.right = (float)(m_screenW - 5);
+            m_rect.Floor();
+
+            if (head.id > 0x14 && file.Open(g_idfFilename))
+            {
+                cursor.bytes += 0x14;
+                record = file.FindRecord(cursor.bytes);
+                if (record >= 0)
+                {
+                    const char *value = file.FindField(record, g_fontField);
+                    if (value)
+                    {
+                        sscanf(value, g_fontFormat, &m_fontHeight, m_fontName);
+                        m_fontHeight = (long)((float)m_fontHeight * 800.0f / (float)m_screenW);
+                        strcpy(m_fontName, g_timesNewRoman);
+                    }
+
+                    value = file.FindField(record, g_fontRgb);
+                    if (value)
+                    {
+                        sscanf(value, g_rgbFormat1, &r, &g, &b);
+                        m_color = (r & 0xFF) | ((g & 0xFF) << 8) | ((b & 0xFF) << 16);
+                    }
+
+                    value = file.FindField(record, g_fontAntialias);
+                    if (value)
+                    {
+                        sscanf(value, g_rgbFormat2, &m_fontObj->unk_24, &m_fontObj->unk_28, &m_fontObj->unk_2C);
+                        m_fontObj->unk_30 = 1;
+                    }
+                }
+                file.Close();
+            }
+            m_ready = 1;
+        }
+            return 0;
+
+        case 13:
+            if (m_count < 16)
+            {
+                long len = (long)*cursor.words;
+                cursor.words++;
+                memset(m_items[m_count], 0, 0x400);
+                if (len >= 0x400)
+                    len = 0x3FF;
+                memcpy(m_items[m_count], cursor.bytes, (size_t)len);
+                ++m_count;
+            }
+            break;
+
+        case 12:
+            SetScroll(-1);
+            if (m_scrollMode < 0)
+                (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, m_id, 0);
+            m_scrollNotify = 1;
+            break;
+
+        case 28:
+        {
+            long value = (long)*cursor.words;
+            m_4190 = value;
+            if (value < 0)
+                m_418C = 0;
+            else
+                m_418C = 1;
         }
         break;
 
-    case 12:
-        SetScroll(-1);
-        if (m_scrollMode < 0)
-            (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, m_id, 0);
-        m_scrollNotify = 1;
-        break;
+        case 36:
+            m_scrollMode = (long)*cursor.words++;
+            m_timePos = (long)cursor.words[0];
+            m_timeNeg = (long)cursor.words[1];
+            SetScroll(1);
+            break;
 
-    case 28:
-    {
-        long value = (long)*cursor.words;
-        m_4190 = value;
-        if (value < 0)
-            m_418C = 0;
-        else
-            m_418C = 1;
-    }
-    break;
+        case 0x392:
+            m_count = 0;
+            break;
 
-    case 36:
-        m_scrollMode = (long)*cursor.words++;
-        m_timePos = (long)cursor.words[0];
-        m_timeNeg = (long)cursor.words[1];
-        SetScroll(1);
-        break;
+        case 0x399:
+            m_4198 = (long)*cursor.words;
+            break;
 
-    case 0x392:
-        m_count = 0;
-        break;
-
-    case 0x399:
-        m_4198 = (long)*cursor.words;
-        break;
-
-    default:
-        break;
+        default:
+            break;
     }
 
     return 0;

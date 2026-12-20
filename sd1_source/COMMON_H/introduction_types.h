@@ -18,20 +18,20 @@
 
 class INTRO_RENDER_API
 {
-  public:
-    virtual ~INTRO_RENDER_API(); // +0x00
+public:
+    virtual ~INTRO_RENDER_API();  // +0x00
     virtual void v01();
     virtual void v02();
     virtual void v03();
     virtual void v04();
     virtual void v05();
-    virtual dword v06(const char * name); // +0x18
+    virtual dword v06(const char *name);  // +0x18
     virtual void v07();
     virtual void v08();
     virtual void v09();
     virtual void v10();
     virtual void v11();
-    virtual void v12(void * face, dword texture); // +0x30
+    virtual void v12(void *face, dword texture);  // +0x30
     virtual void v13();
     virtual void v14();
     virtual void v15();
@@ -46,7 +46,7 @@ class INTRO_RENDER_API
     virtual void v24();
     virtual void v25();
     virtual void v26();
-    virtual void v27(dword a, dword b); // +0x6C
+    virtual void v27(dword a, dword b);  // +0x6C
 };
 
 // ---------------------------------------------------------------------------
@@ -54,35 +54,35 @@ class INTRO_RENDER_API
 // ---------------------------------------------------------------------------
 class INTRO_IDF
 {
-  public:
+public:
     INTRO_IDF();
     virtual ~INTRO_IDF();
-    virtual BOOL Open(const char * filename);
+    virtual BOOL Open(const char *filename);
 
     void Close();
     BOOL LoadIndex();
     BOOL LoadRecord(int index);
-    int FindRecord(const char * name);
-    const char * FindField(int record, const char * fieldName);
+    int FindRecord(const char *name);
+    const char *FindField(int record, const char *fieldName);
 
-    dword m_header0;             // +0x0004
-    int m_recordCount;           // +0x0008
-    dword m_header2;             // +0x000C
-    dword m_fieldCount;          // +0x0010
-    IDF_FIELD m_fields[32];      // +0x0014 .. +0x1093
-    dword m_cacheEnabled;        // +0x1094
-    int m_cacheCount;            // +0x1098
-    int m_cacheNext;             // +0x109C
-    dword m_cacheIds[32];        // +0x10A0 .. +0x111F
-    IDF_CACHE_ENTRY m_cache[32]; // +0x1120 .. +0x2219F
-    HANDLE m_hFile;              // +0x221A0
-    dword m_currentRecord;       // +0x221A4
-    dword unk_221A8;             // +0x221A8
-    char m_filename[MAX_PATH];   // +0x221AC .. +0x222AF
-    dword * m_offsets;           // +0x222B0
-    dword * m_keys;              // +0x222B4
-    dword unk_222B8;             // +0x222B8
-    int m_lastFieldIndex;        // +0x222BC
+    dword m_header0;              // +0x0004
+    int m_recordCount;            // +0x0008
+    dword m_header2;              // +0x000C
+    dword m_fieldCount;           // +0x0010
+    IDF_FIELD m_fields[32];       // +0x0014 .. +0x1093
+    dword m_cacheEnabled;         // +0x1094
+    int m_cacheCount;             // +0x1098
+    int m_cacheNext;              // +0x109C
+    dword m_cacheIds[32];         // +0x10A0 .. +0x111F
+    IDF_CACHE_ENTRY m_cache[32];  // +0x1120 .. +0x2219F
+    HANDLE m_hFile;               // +0x221A0
+    dword m_currentRecord;        // +0x221A4
+    dword unk_221A8;              // +0x221A8
+    char m_filename[MAX_PATH];    // +0x221AC .. +0x222AF
+    dword *m_offsets;             // +0x222B0
+    dword *m_keys;                // +0x222B4
+    dword unk_222B8;              // +0x222B8
+    int m_lastFieldIndex;         // +0x222BC
 };
 
 // ---------------------------------------------------------------------------
@@ -91,7 +91,7 @@ class INTRO_IDF
 
 class INTRO_DATA
 {
-  public:
+public:
     INTRO_DATA();
     ~INTRO_DATA();
 
@@ -103,36 +103,37 @@ class INTRO_DATA
     int LoadSkills();
     int LoadIslands();
     void CheckAll();
-    const char * GetField(int index, const char * name)
+
+    const char *GetField(int index, const char *name)
     {
         strcpy(m_scratch, a0);
-        const char * value = m_idf.FindField(index, name);
+        const char *value = m_idf.FindField(index, name);
         if (!value)
             return m_scratch;
         return value;
     }
 
-    INTRO_IDF m_idf;                // +0x00000 .. +0x222BF
-    GAME_SHIP m_ships[64];          // +0x222C0 .. +0x25ABF
-    int m_shipCount;                // +0x25AC0
-    int m_maxShipClass;             // +0x25AC4
-    byte unk_25AC8[0x5C];           // +0x25AC8 .. +0x25B23
-    dword m_25B24;                  // +0x25B24
-    GAME_CANNON m_cannons[32];      // +0x25B28 .. +0x270A7
-    int m_cannonCount;              // +0x270A8
-    GAME_NATION m_nations[5];       // +0x270AC .. +0x275E7
-    int m_nationCount;              // +0x275E8
-    GAME_ISLAND_VIEW m_islands[48]; // +0x275EC .. +0x2AB2B
-    int m_islandCount;              // +0x2AB2C
-    dword unk_2AB30;                // +0x2AB30
-    dword unk_2AB34;                // +0x2AB34
-    GAME_OFFICER m_officers[16];    // +0x2AB38 .. +0x2BCB7
-    int m_officerCount;             // +0x2BCB8
-    GAME_ITEM m_items[128];         // +0x2BCBC .. +0x31EBB
-    int m_itemCount;                // +0x31EBC
-    GAME_SKILL m_skills[32];        // +0x31EC0 .. +0x3383F
-    int m_skillCount;               // +0x33840
-    char m_scratch[0x40];           // +0x33844 .. +0x33883
+    INTRO_IDF m_idf;                 // +0x00000 .. +0x222BF
+    GAME_SHIP m_ships[64];           // +0x222C0 .. +0x25ABF
+    int m_shipCount;                 // +0x25AC0
+    int m_maxShipClass;              // +0x25AC4
+    byte unk_25AC8[0x5C];            // +0x25AC8 .. +0x25B23
+    dword m_25B24;                   // +0x25B24
+    GAME_CANNON m_cannons[32];       // +0x25B28 .. +0x270A7
+    int m_cannonCount;               // +0x270A8
+    GAME_NATION m_nations[5];        // +0x270AC .. +0x275E7
+    int m_nationCount;               // +0x275E8
+    GAME_ISLAND_VIEW m_islands[48];  // +0x275EC .. +0x2AB2B
+    int m_islandCount;               // +0x2AB2C
+    dword unk_2AB30;                 // +0x2AB30
+    dword unk_2AB34;                 // +0x2AB34
+    GAME_OFFICER m_officers[16];     // +0x2AB38 .. +0x2BCB7
+    int m_officerCount;              // +0x2BCB8
+    GAME_ITEM m_items[128];          // +0x2BCBC .. +0x31EBB
+    int m_itemCount;                 // +0x31EBC
+    GAME_SKILL m_skills[32];         // +0x31EC0 .. +0x3383F
+    int m_skillCount;                // +0x33840
+    char m_scratch[0x40];            // +0x33844 .. +0x33883
 };
 
 // ---------------------------------------------------------------------------
@@ -140,18 +141,18 @@ class INTRO_DATA
 // ---------------------------------------------------------------------------
 class INTRO_PATH
 {
-  public:
-    INTRO_PATH(const char * file, const char * dir, const char * lang);
+public:
+    INTRO_PATH(const char *file, const char *dir, const char *lang);
     ~INTRO_PATH();
 
-    const char * ResolveIni(char * source);
-    const char * ResolveAt(const char * app, char * source);
-    char * GetString(const char * app, const char * key);
+    const char *ResolveIni(char *source);
+    const char *ResolveAt(const char *app, char *source);
+    char *GetString(const char *app, const char *key);
 
-    char m_dir[0x100];      // +0x000
-    char m_key[0x400];      // +0x100
-    char m_ini[0x100];      // +0x500
-    char m_language[0x100]; // +0x600
+    char m_dir[0x100];       // +0x000
+    char m_key[0x400];       // +0x100
+    char m_ini[0x100];       // +0x500
+    char m_language[0x100];  // +0x600
 };
 
 // ---------------------------------------------------------------------------
@@ -159,67 +160,67 @@ class INTRO_PATH
 // ---------------------------------------------------------------------------
 struct INTRO_GLYPH
 {
-    int unk_00; // +0x000
-    int cx;     // +0x004
-    int unk_08; // +0x008
+    int unk_00;  // +0x000
+    int cx;      // +0x004
+    int unk_08;  // +0x008
 };
 
 struct INTRO_FONT_ENTRY
 {
-    int height;              // +0x000
-    char faceName[0x100];    // +0x004
-    int bold;                // +0x104
-    HFONT font;              // +0x108
-    INTRO_GLYPH glyphs[256]; // +0x10C .. +0xD0B
+    int height;               // +0x000
+    char faceName[0x100];     // +0x004
+    int bold;                 // +0x104
+    HFONT font;               // +0x108
+    INTRO_GLYPH glyphs[256];  // +0x10C .. +0xD0B
 };
 
 struct INTRO_SIZE
 {
-    int width;  // +0x00
-    int height; // +0x04
+    int width;   // +0x00
+    int height;  // +0x04
 };
 
 struct INTRO_VIEW
 {
-    dword unk_00;      // +0x00
-    byte unk_04[0x0C]; // +0x04 .. +0x0F
-    float unk_10;      // +0x10
-    byte unk_14[0x20]; // +0x14 .. +0x33
-    dword unk_34;      // +0x34
-    byte unk_38[4];    // +0x38 .. +0x3B
-    dword unk_3C;      // +0x3C
+    dword unk_00;       // +0x00
+    byte unk_04[0x0C];  // +0x04 .. +0x0F
+    float unk_10;       // +0x10
+    byte unk_14[0x20];  // +0x14 .. +0x33
+    dword unk_34;       // +0x34
+    byte unk_38[4];     // +0x38 .. +0x3B
+    dword unk_3C;       // +0x3C
 };
 
 class INTRO_FONT
 {
-  public:
-    INTRO_FONT(VAPI * api, API2D * api2d);
+public:
+    INTRO_FONT(VAPI *api, API2D *api2d);
     ~INTRO_FONT();
 
-    int FitFont(char * faceName, int size);
-    int GetFont(char * faceName, int size);
-    void Measure(const char * str, int size, int a4, const char * sample, int * outHalf, int * outHeight);
-    int GetFontId(const char * faceName, int size);
-    void MeasureFont(int fontId, const char * str, int * outWidth, int * outHeight);
+    int FitFont(char *faceName, int size);
+    int GetFont(char *faceName, int size);
+    void Measure(const char *str, int size, int a4, const char *sample, int *outHalf, int *outHeight);
+    int GetFontId(const char *faceName, int size);
+    void MeasureFont(int fontId, const char *str, int *outWidth, int *outHeight);
     void BlendSurfaces(int a2, int a3);
-    void ClipBlit(dword surface, RECT * a3, RECT * a4);
+    void ClipBlit(dword surface, RECT *a3, RECT *a4);
 
-    VAPI * m_api;                  // +0x000
-    API2D * m_api2d;               // +0x004
-    dword m_surface;               // +0x008
-    HDC m_hdc;                     // +0x00C
-    dword unk_10;                  // +0x010
-    float m_scale;                 // +0x014
-    int m_18;                      // +0x018
-    int m_1C;                      // +0x01C
-    int m_20;                      // +0x020
-    int m_avgR;                    // +0x024
-    int m_avgG;                    // +0x028
-    int m_avgB;                    // +0x02C
-    int m_hasAvg;                  // +0x030
-    INTRO_PATH * m_path;           // +0x034
-    INTRO_FONT_ENTRY m_fonts[196]; // +0x038 .. +0x9FD67
-    int m_fontCount;               // +0x9FD68
+    VAPI *m_api;                    // +0x000
+    API2D *m_api2d;                 // +0x004
+    dword m_surface;                // +0x008
+    HDC m_hdc;                      // +0x00C
+    dword unk_10;                   // +0x010
+    float m_scale;                  // +0x014
+    int m_18;                       // +0x018
+    int m_1C;                       // +0x01C
+    int m_20;                       // +0x020
+    int m_avgR;                     // +0x024
+    int m_avgG;                     // +0x028
+    int m_avgB;                     // +0x02C
+    int m_hasAvg;                   // +0x030
+    INTRO_PATH *m_path;             // +0x034
+    INTRO_FONT_ENTRY m_fonts[196];  // +0x038 .. +0x9FD67
+    int m_fontCount;                // +0x9FD68
 };
 
 // ---------------------------------------------------------------------------
@@ -228,90 +229,91 @@ class INTRO_FONT
 
 class INTRO_ELEMENT
 {
-  public:
+public:
     INTRO_ELEMENT();
+
     ~INTRO_ELEMENT()
     {
     }
 
-    virtual void SetTitle(const char * text);                                 // slot 0
+    virtual void SetTitle(const char *text);                                  // slot 0
     virtual void Update();                                                    // slot 1
-    virtual dword ProcessMessage(int * point, dword event, dword x, dword y); // slot 2
-    virtual dword PointInRect(int * point, int * rect);                       // slot 3
+    virtual dword ProcessMessage(int *point, dword event, dword x, dword y);  // slot 2
+    virtual dword PointInRect(int *point, int *rect);                         // slot 3
     virtual void SetEnabled(dword enabled);                                   // slot 4
     virtual void OnNotify();                                                  // slot 5
     virtual dword SetWidth(dword width);                                      // slot 6
     virtual dword OffsetRect(int dx, int dy);                                 // slot 7
 
-    API2D * m_api2d_04;    // +0x004 (unused in this module)
-    int m_type;            // +0x008
-    RECT m_rect;           // +0x00C
-    int m_1C;              // +0x01C
-    int m_20;              // +0x020
-    int m_24;              // +0x024
-    int m_28;              // +0x028
-    dword m_color;         // +0x02C
-    byte pad_030[0x14];    // +0x030 .. +0x043
-    dword m_44;            // +0x044
-    dword m_48;            // +0x048
-    int m_enabled;         // +0x04C
-    int m_50;              // +0x050
-    byte pad_054[0x10];    // +0x054 .. +0x063
-    dword m_64;            // +0x064
-    dword m_68;            // +0x068
-    dword m_6C;            // +0x06C
-    int m_70;              // +0x070
-    INTRO_FONT * m_font;   // +0x074
-    int m_fontSize;        // +0x078
-    char m_fontName[0x80]; // +0x07C .. +0x0FB
-    char m_title[0x80];    // +0x0FC .. +0x17B
+    API2D *m_api2d_04;      // +0x004 (unused in this module)
+    int m_type;             // +0x008
+    RECT m_rect;            // +0x00C
+    int m_1C;               // +0x01C
+    int m_20;               // +0x020
+    int m_24;               // +0x024
+    int m_28;               // +0x028
+    dword m_color;          // +0x02C
+    byte pad_030[0x14];     // +0x030 .. +0x043
+    dword m_44;             // +0x044
+    dword m_48;             // +0x048
+    int m_enabled;          // +0x04C
+    int m_50;               // +0x050
+    byte pad_054[0x10];     // +0x054 .. +0x063
+    dword m_64;             // +0x064
+    dword m_68;             // +0x068
+    dword m_6C;             // +0x06C
+    int m_70;               // +0x070
+    INTRO_FONT *m_font;     // +0x074
+    int m_fontSize;         // +0x078
+    char m_fontName[0x80];  // +0x07C .. +0x0FB
+    char m_title[0x80];     // +0x0FC .. +0x17B
 };
 
-typedef void(__fastcall * INTRO_NOTIFY)(void * widget, dword user);
+typedef void(__fastcall *INTRO_NOTIFY)(void *widget, dword user);
 
 class INTRO_TEXTBOX : public INTRO_ELEMENT
 {
-  public:
+public:
     INTRO_TEXTBOX();
     ~INTRO_TEXTBOX();
 
-    int Setup(dword a2, RECT * rect, const char * fontName, int fontSize, dword surface, INTRO_NOTIFY callback,
-              void * user);
-    int Layout(int mode, const char * text, int maxHeight);
-    void SetText(const char * text);
+    int Setup(dword a2, RECT *rect, const char *fontName, int fontSize, dword surface, INTRO_NOTIFY callback,
+              void *user);
+    int Layout(int mode, const char *text, int maxHeight);
+    void SetText(const char *text);
     virtual void Update();                                                    // slot 1
-    virtual dword ProcessMessage(int * point, dword event, dword x, dword y); // slot 2
+    virtual dword ProcessMessage(int *point, dword event, dword x, dword y);  // slot 2
     virtual void SetEnabled(dword enabled);                                   // slot 4
     virtual void OnNotify();                                                  // slot 5
 
     int InputChar(unsigned int ch);
     void HandleKey(int key);
 
-    dword m_17C;               // +0x17C
-    TEXT_LINE m_lines[512];    // +0x180 .. +0x197F
-    int m_lineCount;           // +0x1980
-    int m_cursor;              // +0x1984
-    int m_topLine;             // +0x1988
-    int m_visibleLines;        // +0x198C
-    int m_blinkState;          // +0x1990
-    int m_activeLine;          // +0x1994
-    int m_lineOffset;          // +0x1998
-    char m_text[0x1000];       // +0x199C .. +0x299B
-    char m_maskedText[0x1000]; // +0x299C .. +0x399B
-    int m_clearFlag;           // +0x399C
-    int m_maxLen;              // +0x39A0
-    int m_mode;                // +0x39A4
-    int m_clickLine;           // +0x39A8
-    int m_lineHeight;          // +0x39AC
-    int m_maxHeight;           // +0x39B0
-    int m_scrollOffset;        // +0x39B4
-    int m_measuredHeight;      // +0x39B8
-    int pad_39BC;              // +0x39BC
-    int m_redraw;              // +0x39C0
-    dword m_surface;           // +0x39C4
-    int pad_39C8;              // +0x39C8
-    int m_relayout;            // +0x39CC
-    INTRO_NOTIFY m_callback;   // +0x39D0
+    dword m_17C;                // +0x17C
+    TEXT_LINE m_lines[512];     // +0x180 .. +0x197F
+    int m_lineCount;            // +0x1980
+    int m_cursor;               // +0x1984
+    int m_topLine;              // +0x1988
+    int m_visibleLines;         // +0x198C
+    int m_blinkState;           // +0x1990
+    int m_activeLine;           // +0x1994
+    int m_lineOffset;           // +0x1998
+    char m_text[0x1000];        // +0x199C .. +0x299B
+    char m_maskedText[0x1000];  // +0x299C .. +0x399B
+    int m_clearFlag;            // +0x399C
+    int m_maxLen;               // +0x39A0
+    int m_mode;                 // +0x39A4
+    int m_clickLine;            // +0x39A8
+    int m_lineHeight;           // +0x39AC
+    int m_maxHeight;            // +0x39B0
+    int m_scrollOffset;         // +0x39B4
+    int m_measuredHeight;       // +0x39B8
+    int pad_39BC;               // +0x39BC
+    int m_redraw;               // +0x39C0
+    dword m_surface;            // +0x39C4
+    int pad_39C8;               // +0x39C8
+    int m_relayout;             // +0x39CC
+    INTRO_NOTIFY m_callback;    // +0x39D0
 };
 
 // ---------------------------------------------------------------------------
@@ -319,24 +321,24 @@ class INTRO_TEXTBOX : public INTRO_ELEMENT
 // ---------------------------------------------------------------------------
 class INTRO_API2D_WRAPPER
 {
-  public:
-    INTRO_API2D_WRAPPER(VAPI * api, dword cookie);
+public:
+    INTRO_API2D_WRAPPER(VAPI *api, dword cookie);
 
-    INTRO_TEXTBOX * CreateText(dword a2, RECT * rect, const char * fontName, INTRO_FONT * font, int fontSize,
-                               dword surface, INTRO_NOTIFY callback, void * user);
+    INTRO_TEXTBOX *CreateText(dword a2, RECT *rect, const char *fontName, INTRO_FONT *font, int fontSize, dword surface,
+                              INTRO_NOTIFY callback, void *user);
 
-    VAPI * m_api;                   // +0x000
+    VAPI *m_api;                    // +0x000
     byte pad_004[4];                // +0x004 .. +0x007
     dword unk_08;                   // +0x008
     byte pad_00C[0x10];             // +0x00C .. +0x01B
-    INTRO_TEXTBOX * m_widgets[512]; // +0x01C .. +0x81B
+    INTRO_TEXTBOX *m_widgets[512];  // +0x01C .. +0x81B
     int m_widgetCount;              // +0x81C
     int m_curWidget;                // +0x820
     dword unk_824;                  // +0x824
     dword unk_828;                  // +0x828
     dword unk_82C;                  // +0x82C
     dword unk_830;                  // +0x830
-    void * m_cookie;                // +0x834
+    void *m_cookie;                 // +0x834
 };
 
 // ---------------------------------------------------------------------------
@@ -344,38 +346,39 @@ class INTRO_API2D_WRAPPER
 // ---------------------------------------------------------------------------
 class INTRODUCTION : public Entity
 {
-  public:
+public:
     INTRODUCTION()
     {
     }
+
     virtual ~INTRODUCTION();
 
-    virtual dword Init(void * api);
+    virtual dword Init(void *api);
     virtual dword Realize(dword delta);
     virtual dword f4(dword a, dword b);
     virtual dword f5(dword a, dword b, dword c);
-    virtual dword ProcessMessage(MESSAGE * message);
+    virtual dword ProcessMessage(MESSAGE *message);
 
     int LoadConfig(int a2);
-    void LoadRecord(const char * name);
-    char * LoadTextResource(const char * name);
+    void LoadRecord(const char *name);
+    char *LoadTextResource(const char *name);
 
     dword unk_04;                    // +0x004
     dword unk_08;                    // +0x008
     dword m_0C;                      // +0x00C
     byte pad_010[0x74];              // +0x010 .. +0x083
-    INTRO_FONT * m_font;             // +0x084
+    INTRO_FONT *m_font;              // +0x084
     dword m_surfaceA;                // +0x088
     dword m_surfaceB;                // +0x08C
     INTRO_DATA m_data;               // +0x090 .. +0x33913
     INTRO_SIZE m_size;               // +0x33914
-    INTRO_TEXTBOX * m_textBox;       // +0x3391C
-    INTRO_API2D_WRAPPER * m_wrapper; // +0x33920
-    VAPI * m_api;                    // +0x33924
-    VAPI * m_serviceA;               // +0x33928
-    API2D * m_api2d;                 // +0x3392C
-    INTRO_RENDER_API * m_renderApi;  // +0x33930
-    SOUND_API * m_sound;             // +0x33934
+    INTRO_TEXTBOX *m_textBox;        // +0x3391C
+    INTRO_API2D_WRAPPER *m_wrapper;  // +0x33920
+    VAPI *m_api;                     // +0x33924
+    VAPI *m_serviceA;                // +0x33928
+    API2D *m_api2d;                  // +0x3392C
+    INTRO_RENDER_API *m_renderApi;   // +0x33930
+    SOUND_API *m_sound;              // +0x33934
     dword unk_33938;                 // +0x33938
     int m_time2Shade;                // +0x3393C
     dword unk_33940;                 // +0x33940
@@ -388,7 +391,7 @@ class INTRODUCTION : public Entity
     float m_scrollDelay;             // +0x33968
     float m_scaleX;                  // +0x3396C
     float m_scaleY;                  // +0x33970
-    char * m_textBuffer;             // +0x33974
+    char *m_textBuffer;              // +0x33974
     int m_lineIds[1024];             // +0x33978 .. +0x34977
     RECT m_rectA;                    // +0x34978
     RECT m_rectB;                    // +0x34988
@@ -431,20 +434,20 @@ class INTRODUCTION : public Entity
 // ---------------------------------------------------------------------------
 // Module helpers.
 // ---------------------------------------------------------------------------
-const char * __fastcall FindMarker(const char * a1, const char * a2);
+const char *__fastcall FindMarker(const char *a1, const char *a2);
 
-void __fastcall RegisterApi2D(API2D * api2d);
+void __fastcall RegisterApi2D(API2D *api2d);
 void __fastcall SetCurrentSurface(dword surface);
 void __stdcall SetRenderScale(float sx, float sy);
 BOOL __fastcall GetCursorPoint(LPPOINT pt);
 void ReleaseSurfaces();
-dword __fastcall CreateManagedSurface(RECT * rect);
-void __fastcall ClipRects(RECT * a1, RECT * a2, RECT * a3);
-int __fastcall BlitSurface(int a1, int a2, RECT * a3, int a4, int dy, int flag);
-int __fastcall BlitRect(int a1, int a2, RECT * rect, dword a4, dword a5, dword flag);
-long __cdecl IntroDrawText(INTRO_FONT * font, char * face, int size, int surface, int x, int y, char flags, char flags2,
-                           COLORREF color, char * fmt, ...);
-void __fastcall NullPathDtor(INTRO_PATH * path);
-extern "C" void __fastcall NullSub1(void * widget, dword user);
+dword __fastcall CreateManagedSurface(RECT *rect);
+void __fastcall ClipRects(RECT *a1, RECT *a2, RECT *a3);
+int __fastcall BlitSurface(int a1, int a2, RECT *a3, int a4, int dy, int flag);
+int __fastcall BlitRect(int a1, int a2, RECT *rect, dword a4, dword a5, dword flag);
+long __cdecl IntroDrawText(INTRO_FONT *font, char *face, int size, int surface, int x, int y, char flags, char flags2,
+                           COLORREF color, char *fmt, ...);
+void __fastcall NullPathDtor(INTRO_PATH *path);
+extern "C" void __fastcall NullSub1(void *widget, dword user);
 
 #endif

@@ -8,16 +8,16 @@
 
 struct MAP_EVENT_MESSAGE
 {
-    int pad_00;   // +0x00
-    int id;       // +0x04
-    int pad_08;   // +0x08
-    int pad_0C;   // +0x0C
-    int value;    // +0x10
-    int pad_14;   // +0x14
-    char text[1]; // +0x18
+    int pad_00;    // +0x00
+    int id;        // +0x04
+    int pad_08;    // +0x08
+    int pad_0C;    // +0x0C
+    int value;     // +0x10
+    int pad_14;    // +0x14
+    char text[1];  // +0x18
 };
 
-void CMainMap::OpenIsland(char * newIslandName, BOOL setShip)
+void CMainMap::OpenIsland(char *newIslandName, BOOL setShip)
 {
     try
     {
@@ -107,13 +107,13 @@ int CMainMap::UpdatePlayerHP()
     int total = g_player->unk_52C * 5;
     for (int i = 0; i < 6; ++i)
     {
-        MAP_PLAYER_FLEET_SUB * sub = g_player->unk_A40[i];
+        MAP_PLAYER_FLEET_SUB *sub = g_player->unk_A40[i];
         if (sub)
             total += sub->unk_1D4;
     }
     for (int j = 0; j < 8; ++j)
     {
-        MAP_PLAYER_FLEET_SUB * sub = g_player->unk_12C[j];
+        MAP_PLAYER_FLEET_SUB *sub = g_player->unk_12C[j];
         if (sub && sub->unk_A3C == 0)
             total += sub->unk_52C * 5 + sub->unk_1D4;
     }
@@ -128,7 +128,7 @@ BOOL CMainMap::ProcessMessage(LPBYTE data)
     {
         if (!data)
             return 0;
-        MAP_EVENT_MESSAGE * msg = (MAP_EVENT_MESSAGE *)data;
+        MAP_EVENT_MESSAGE *msg = (MAP_EVENT_MESSAGE *)data;
         int id = msg->id;
         if (id < 0x7D7)
         {
@@ -150,7 +150,7 @@ BOOL CMainMap::ProcessMessage(LPBYTE data)
                 g_unk_10055544 = 0;
                 if (g_player)
                 {
-                    MAP_PLAYER_ISLAND_ENTRY * list = g_player->unk_9C;
+                    MAP_PLAYER_ISLAND_ENTRY *list = g_player->unk_9C;
                     if (list && list[0].field_00 > 0)
                     {
                         int nation = list[0].nation;
@@ -250,7 +250,7 @@ BOOL CMainMap::ProcessMessage(DWORD msg, DWORD wParam, DWORD lParam)
             {
                 if (m_064 != 0)
                 {
-                    CControl * w;
+                    CControl *w;
                     w = static_cast<CControl *>(m_buttons[4].widget);
                     w->m_24 = 1;
                     w->Update();
@@ -279,7 +279,7 @@ BOOL CMainMap::ProcessMessage(DWORD msg, DWORD wParam, DWORD lParam)
                         m_currentAnchor = -1;
                         DrawAnchors();
                     }
-                    CControl * w;
+                    CControl *w;
                     w = static_cast<CControl *>(m_buttons[6].widget);
                     w->m_24 = 1;
                     w->Update();
@@ -318,7 +318,7 @@ void CMainMap::DrawIslands()
     {
         if (m_currentIsland >= 0)
             m_editDesc->SetText(m_islands[m_currentIsland].text);
-        CEdit * edit = m_editIsland;
+        CEdit *edit = m_editIsland;
         if (edit->m_enabled)
         {
             RECT saved = edit->m_rect;
@@ -373,7 +373,7 @@ void CMainMap::DrawAnchors()
 {
     try
     {
-        CEdit * edit = m_editAnchor;
+        CEdit *edit = m_editAnchor;
         if (edit->m_enabled)
         {
             RECT saved = edit->m_rect;
@@ -428,7 +428,7 @@ void CMainMap::DrawIslandsFlags()
         MapBlitRectAt(m_008, m_167BE8, &rc, (int)m_167BCC, (int)m_167BD0, 0);
         for (int i = 0; i < m_islandCount; ++i)
         {
-            MAP_ISLAND_ENTRY * isl = &m_islands[i];
+            MAP_ISLAND_ENTRY *isl = &m_islands[i];
             if (isl->active == 0 || isl->nation < 0)
                 continue;
             int flagX = isl->flagX;

@@ -9,7 +9,7 @@ EXPLOSION_X_GROUP::EXPLOSION_X_GROUP()
     m_active = 0;
 }
 
-void EXPLOSION_X_GROUP::Activate(VAPI * api, EXPLOSION_X_REGISTRY * reg, VEC3 * origin)
+void EXPLOSION_X_GROUP::Activate(VAPI *api, EXPLOSION_X_REGISTRY *reg, VEC3 *origin)
 {
     m_active = 1;
     dword handle = api->v42((char *)"fountain", (char *)0);

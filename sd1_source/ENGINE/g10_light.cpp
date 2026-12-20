@@ -48,7 +48,7 @@ ENGINE_LIGHT_ITEM::~ENGINE_LIGHT_ITEM()
 }
 
 // 0x416990: per-vertex diffuse light pass with optional shadow ray test.
-void ENGINE_LIGHT_ITEM::ApplyDiffuse(int mode, int layerSlot, G10_LAYER_NODE * node)
+void ENGINE_LIGHT_ITEM::ApplyDiffuse(int mode, int layerSlot, G10_LAYER_NODE *node)
 {
     float dx = x - node->matrix[3][0];
     float dy = y - node->matrix[3][1];
@@ -79,10 +79,10 @@ void ENGINE_LIGHT_ITEM::ApplyDiffuse(int mode, int layerSlot, G10_LAYER_NODE * n
     int groupIndex = -1;
     for (int si = 0; si < submeshTotal; ++si)
     {
-        void * keyBase;
-        void * keyBase2;
-        G04_TRACK * sub = G10_GeomCache()->GetTrack(&keyBase, &keyBase2, meshId, si);
-        G10_GEOM_VERTEX * verts = ViewAs<G10_GEOM_VERTEX>(keyBase);
+        void *keyBase;
+        void *keyBase2;
+        G04_TRACK *sub = G10_GeomCache()->GetTrack(&keyBase, &keyBase2, meshId, si);
+        G10_GEOM_VERTEX *verts = ViewAs<G10_GEOM_VERTEX>(keyBase);
         if (sub->m_flags & 0x10)
             continue;
 
@@ -99,7 +99,7 @@ void ENGINE_LIGHT_ITEM::ApplyDiffuse(int mode, int layerSlot, G10_LAYER_NODE * n
 
         for (int vi = 0; vi < vertexCount; ++vi)
         {
-            G10_GEOM_VERTEX * v = &verts[vi];
+            G10_GEOM_VERTEX *v = &verts[vi];
             if (v->color2 & 0x1000000)
                 continue;
 
@@ -154,19 +154,19 @@ void ENGINE_LIGHT_ITEM::ApplyDiffuse(int mode, int layerSlot, G10_LAYER_NODE * n
                     groupIndex = oldCount;
                     count = oldCount + 1;
                     groups = (G10_LIGHT_GROUP *)realloc(groups, 16 * (oldCount + 1));
-                    G10_LIGHT_GROUP * grpNew = &groups[oldCount];
+                    G10_LIGHT_GROUP *grpNew = &groups[oldCount];
                     grpNew->meshId = meshId;
                     grpNew->selection = G10_GeomCache()->GetAnimIndex(meshId);
                     grpNew->count = 0;
                     grpNew->records = (G10_LIGHT_RECORD *)operator new(0xC00);
                 }
-                G10_LIGHT_GROUP * grp = &groups[groupIndex];
+                G10_LIGHT_GROUP *grp = &groups[groupIndex];
                 int oldRecCount = grp->count;
                 int newRecCount = oldRecCount + 1;
                 if ((newRecCount & ~0xFF) > (oldRecCount & ~0xFF))
                     grp->records = (G10_LIGHT_RECORD *)realloc(grp->records, 12 * ((newRecCount & ~0xFF) + 256));
                 grp->count = newRecCount;
-                G10_LIGHT_RECORD * rec = &grp->records[oldRecCount];
+                G10_LIGHT_RECORD *rec = &grp->records[oldRecCount];
                 rec->submeshIndex = (word)si;
                 rec->vertexIndex = (word)vi;
                 rec->color1 = v->color1;
@@ -208,7 +208,7 @@ void ENGINE_LIGHT_ITEM::ApplyDiffuse(int mode, int layerSlot, G10_LAYER_NODE * n
 
 // 0x417040: squared-distance specular light pass for geometry with per-submesh
 // transforms.
-void ENGINE_LIGHT_ITEM::ApplySpecular(int layerSlot, G10_LAYER_NODE * node)
+void ENGINE_LIGHT_ITEM::ApplySpecular(int layerSlot, G10_LAYER_NODE *node)
 {
     float dx = x - node->matrix[3][0];
     float dy = y - node->matrix[3][1];
@@ -235,10 +235,10 @@ void ENGINE_LIGHT_ITEM::ApplySpecular(int layerSlot, G10_LAYER_NODE * node)
     int groupIndex = -1;
     for (int si = 0; si < submeshTotal; ++si)
     {
-        void * keyBase;
-        void * keyBase2;
-        G04_TRACK * sub = G10_GeomCache()->GetTrack(&keyBase, &keyBase2, meshId, si);
-        G10_GEOM_VERTEX * verts = ViewAs<G10_GEOM_VERTEX>(keyBase);
+        void *keyBase;
+        void *keyBase2;
+        G04_TRACK *sub = G10_GeomCache()->GetTrack(&keyBase, &keyBase2, meshId, si);
+        G10_GEOM_VERTEX *verts = ViewAs<G10_GEOM_VERTEX>(keyBase);
         if (sub->m_flags & 0x10)
             continue;
 
@@ -259,7 +259,7 @@ void ENGINE_LIGHT_ITEM::ApplySpecular(int layerSlot, G10_LAYER_NODE * node)
 
         for (int vi = 0; vi < vertexCount; ++vi)
         {
-            G10_GEOM_VERTEX * v = &verts[vi];
+            G10_GEOM_VERTEX *v = &verts[vi];
             if (v->color2 & 0x1000000)
                 continue;
 
@@ -282,18 +282,18 @@ void ENGINE_LIGHT_ITEM::ApplySpecular(int layerSlot, G10_LAYER_NODE * node)
                 groupIndex = oldCount;
                 count = oldCount + 1;
                 groups = (G10_LIGHT_GROUP *)realloc(groups, 16 * (oldCount + 1));
-                G10_LIGHT_GROUP * grpNew = &groups[oldCount];
+                G10_LIGHT_GROUP *grpNew = &groups[oldCount];
                 grpNew->meshId = meshId;
                 grpNew->count = 0;
                 grpNew->records = (G10_LIGHT_RECORD *)operator new(0xC00);
             }
-            G10_LIGHT_GROUP * grp = &groups[groupIndex];
+            G10_LIGHT_GROUP *grp = &groups[groupIndex];
             int oldRecCount = grp->count;
             int newRecCount = oldRecCount + 1;
             if ((newRecCount & ~0xFF) > (oldRecCount & ~0xFF))
                 grp->records = (G10_LIGHT_RECORD *)realloc(grp->records, 12 * ((newRecCount & ~0xFF) + 256));
             grp->count = newRecCount;
-            G10_LIGHT_RECORD * rec = &grp->records[oldRecCount];
+            G10_LIGHT_RECORD *rec = &grp->records[oldRecCount];
             rec->submeshIndex = (word)si;
             rec->vertexIndex = (word)vi;
             rec->color1 = v->color1;
@@ -330,7 +330,7 @@ void ENGINE_LIGHT_ITEM::ApplySpecular(int layerSlot, G10_LAYER_NODE * node)
 }
 
 // 0x417800: light pass over a pre-rendered mesh vertex buffer.
-void ENGINE_LIGHT_ITEM::ApplyMesh(int unused, int layerSlot, G10_LAYER_NODE * node)
+void ENGINE_LIGHT_ITEM::ApplyMesh(int unused, int layerSlot, G10_LAYER_NODE *node)
 {
     float dx = x - node->matrix[3][0];
     float dy = y - node->matrix[3][1];
@@ -353,16 +353,16 @@ void ENGINE_LIGHT_ITEM::ApplyMesh(int unused, int layerSlot, G10_LAYER_NODE * no
     float cg = g * 255.0f;
     float cb = b * 255.0f;
 
-    G10_MESH * mesh = node->u.f.meshRef.mesh;
+    G10_MESH *mesh = node->u.f.meshRef.mesh;
     if (mesh->flags & 0x10)
         return;
     int count = mesh->count;
     if (count <= 0)
         return;
-    G10_MESH_VERTEX * verts = mesh->vertices;
+    G10_MESH_VERTEX *verts = mesh->vertices;
     for (int i = 0; i < count; ++i)
     {
-        G10_MESH_VERTEX * v = &verts[i];
+        G10_MESH_VERTEX *v = &verts[i];
         if (v->color2 & 0x1000000)
             continue;
 
@@ -425,18 +425,18 @@ void ENGINE_LIGHT_ITEM::RemoveMesh(int meshId)
     if (found == count)
         return;
 
-    G10_LIGHT_GROUP * grp = &groups[found];
+    G10_LIGHT_GROUP *grp = &groups[found];
     int saved = G10_GeomCache()->GetAnimIndex(grp->meshId);
     G10_GeomCache()->SetAnimIndex(grp->meshId, grp->selection);
 
     int recCount = grp->count;
     for (int j = 0; j < recCount; ++j)
     {
-        G10_LIGHT_RECORD * rec = &grp->records[j];
-        void * keyBase;
-        void * keyBase2;
+        G10_LIGHT_RECORD *rec = &grp->records[j];
+        void *keyBase;
+        void *keyBase2;
         G10_GeomCache()->GetTrack(&keyBase, &keyBase2, grp->meshId, rec->submeshIndex);
-        G10_GEOM_VERTEX * verts = ViewAs<G10_GEOM_VERTEX>(keyBase);
+        G10_GEOM_VERTEX *verts = ViewAs<G10_GEOM_VERTEX>(keyBase);
         verts[rec->vertexIndex].color1 = rec->color1;
         verts[rec->vertexIndex].color2 = rec->color2;
     }
@@ -464,7 +464,7 @@ void ENGINE_LIGHT_ITEM::FreeData()
 
     for (int gi = 0; gi < count; ++gi)
     {
-        G10_LIGHT_GROUP * grp = &groups[gi];
+        G10_LIGHT_GROUP *grp = &groups[gi];
         int meshId = grp->meshId;
         int saved = G10_GeomCache()->GetAnimIndex(grp->meshId);
         G10_GeomCache()->SetAnimIndex(meshId, grp->selection);
@@ -472,11 +472,11 @@ void ENGINE_LIGHT_ITEM::FreeData()
         int recCount = grp->count;
         for (int j = 0; j < recCount; ++j)
         {
-            G10_LIGHT_RECORD * rec = &grp->records[j];
-            void * keyBase;
-            void * keyBase2;
+            G10_LIGHT_RECORD *rec = &grp->records[j];
+            void *keyBase;
+            void *keyBase2;
             G10_GeomCache()->GetTrack(&keyBase, &keyBase2, meshId, rec->submeshIndex);
-            G10_GEOM_VERTEX * verts = ViewAs<G10_GEOM_VERTEX>(keyBase);
+            G10_GEOM_VERTEX *verts = ViewAs<G10_GEOM_VERTEX>(keyBase);
             verts[rec->vertexIndex].color1 = rec->color1;
             verts[rec->vertexIndex].color2 = rec->color2;
         }

@@ -6,7 +6,7 @@
 // 0x10002970
 int STATUS_PLAYER::AdvanceTime(int delta)
 {
-    STATUS_PLAYER * cur = this;
+    STATUS_PLAYER *cur = this;
     for (;;)
     {
         int v3 = delta + cur->m_timeAccum;
@@ -86,7 +86,7 @@ int STATUS_PLAYER::AdvanceTime(int delta)
 }
 
 // 0x10002AD0
-int STATUS_PLAYER::FireSlot(STATUS_PLAYER * officer)
+int STATUS_PLAYER::FireSlot(STATUS_PLAYER *officer)
 {
     if (!officer)
         return 3;

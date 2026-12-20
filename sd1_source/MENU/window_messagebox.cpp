@@ -28,7 +28,7 @@ MessageBoxWindow::MessageBoxWindow()
 // ref 0x100081E0
 MessageBoxWindow::~MessageBoxWindow()
 {
-    Menu2D * d = m_2d;
+    Menu2D *d = m_2d;
     if (d)
     {
         d->~Menu2D();
@@ -90,7 +90,7 @@ int MessageBoxWindow::Update()
     }
     if (m_038)
     {
-        MenuButton * button = (MenuButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget;
+        MenuButton *button = (MenuButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget;
         button->SetState(1);
         sub_10011FD0(m_008, m_018, m_01C, 0);
     }
@@ -119,54 +119,54 @@ int MessageBoxWindow::Input(int a2, int a3, int a4)
     {
         switch (a3)
         {
-        case 13:
-            if (m_currentButton >= 0)
+            case 13:
+                if (m_currentButton >= 0)
+                {
+                    MenuButton *button = (MenuButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget;
+                    button->m_24 = 1;
+                    button->GetCallback();
+                }
+                break;
+            case 27:
+                if (m_dialogFlags & 8)
+                {
+                    MenuButton *button = (MenuButton *)m_slots[3].m_widget;
+                    button->m_24 = 1;
+                    button->GetCallback();
+                }
+                if (m_dialogFlags & 2)
+                {
+                    MenuButton *button = (MenuButton *)m_slots[1].m_widget;
+                    button->m_24 = 1;
+                    button->GetCallback();
+                }
+                break;
+            case 37:
             {
-                MenuButton * button = (MenuButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget;
-                button->m_24 = 1;
-                button->GetCallback();
+                MenuButton *button = (MenuButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget;
+                button->SetState(0);
+                if (m_currentButton > 0)
+                    m_currentButton = m_currentButton - 1;
+                else
+                    m_currentButton = m_buttonCount - 1;
+                button = (MenuButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget;
+                button->SetState(1);
+                break;
             }
-            break;
-        case 27:
-            if (m_dialogFlags & 8)
+            case 39:
             {
-                MenuButton * button = (MenuButton *)m_slots[3].m_widget;
-                button->m_24 = 1;
-                button->GetCallback();
+                MenuButton *button = (MenuButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget;
+                button->SetState(0);
+                if (m_currentButton < m_buttonCount - 1)
+                    m_currentButton = m_currentButton + 1;
+                else
+                    m_currentButton = 0;
+                button = (MenuButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget;
+                button->SetState(1);
+                break;
             }
-            if (m_dialogFlags & 2)
-            {
-                MenuButton * button = (MenuButton *)m_slots[1].m_widget;
-                button->m_24 = 1;
-                button->GetCallback();
-            }
-            break;
-        case 37:
-        {
-            MenuButton * button = (MenuButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget;
-            button->SetState(0);
-            if (m_currentButton > 0)
-                m_currentButton = m_currentButton - 1;
-            else
-                m_currentButton = m_buttonCount - 1;
-            button = (MenuButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget;
-            button->SetState(1);
-            break;
-        }
-        case 39:
-        {
-            MenuButton * button = (MenuButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget;
-            button->SetState(0);
-            if (m_currentButton < m_buttonCount - 1)
-                m_currentButton = m_currentButton + 1;
-            else
-                m_currentButton = 0;
-            button = (MenuButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget;
-            button->SetState(1);
-            break;
-        }
-        default:
-            break;
+            default:
+                break;
         }
     }
     m_2d->ProcessEvent(&pt, a2, a3, a4);
@@ -174,7 +174,7 @@ int MessageBoxWindow::Input(int a2, int a3, int a4)
 }
 
 // ref 0x10008710
-int MessageBoxWindow::OpenDialog(int a2, char * source, int a4, int a5, int callback)
+int MessageBoxWindow::OpenDialog(int a2, char *source, int a4, int a5, int callback)
 {
     m_callbackData = a4;
     m_buttonCount = 0;
@@ -204,40 +204,40 @@ int MessageBoxWindow::OpenDialog(int a2, char * source, int a4, int a5, int call
 
     if (m_dialogFlags & 1)
     {
-        MenuButton * button = (MenuButton *)m_slots[0].m_widget;
+        MenuButton *button = (MenuButton *)m_slots[0].m_widget;
         button->SetActive(1);
         button->OffsetPosition((int)(x - flt_1001A280), button->m_rect.top);
         x += 130;
     }
     if (m_dialogFlags & 4)
     {
-        MenuButton * button = (MenuButton *)m_slots[2].m_widget;
+        MenuButton *button = (MenuButton *)m_slots[2].m_widget;
         button->SetActive(1);
         button->OffsetPosition((int)(x - flt_1001A280), button->m_rect.top);
         x += 130;
     }
     if (m_dialogFlags & 0x10)
     {
-        MenuButton * button = (MenuButton *)m_slots[4].m_widget;
+        MenuButton *button = (MenuButton *)m_slots[4].m_widget;
         button->SetActive(1);
         button->OffsetPosition((int)(x - flt_1001A280), button->m_rect.top);
         x += 130;
     }
     if (m_dialogFlags & 2)
     {
-        MenuButton * button = (MenuButton *)m_slots[1].m_widget;
+        MenuButton *button = (MenuButton *)m_slots[1].m_widget;
         button->SetActive(1);
         button->OffsetPosition((int)(x - flt_1001A280), button->m_rect.top);
         x += 130;
     }
     if (m_dialogFlags & 8)
     {
-        MenuButton * button = (MenuButton *)m_slots[3].m_widget;
+        MenuButton *button = (MenuButton *)m_slots[3].m_widget;
         button->SetActive(1);
         button->OffsetPosition((int)(x - flt_1001A280), button->m_rect.top);
     }
 
-    MenuButton * current = (MenuButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget;
+    MenuButton *current = (MenuButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget;
     current->SetState(1);
     int result = m_editControl->SetText(source);
     m_03C = 1;
@@ -246,7 +246,7 @@ int MessageBoxWindow::OpenDialog(int a2, char * source, int a4, int a5, int call
 }
 
 // ref 0x10008A20
-int __fastcall MessageBoxButtonNotify(MenuButton * button, MessageBoxWindow * window)
+int __fastcall MessageBoxButtonNotify(MenuButton *button, MessageBoxWindow *window)
 {
     int state = button->m_20;
     BOOL clicked = button->m_24 == 1;
@@ -271,33 +271,33 @@ int __fastcall MessageBoxButtonNotify(MenuButton * button, MessageBoxWindow * wi
     {
         switch (id)
         {
-        case 0:
-            if (window->m_callback)
-                window->m_callback(window->m_callbackData, 1);
-            result = unk_1001DBA8.Remove((MenuControl *)window);
-            break;
-        case 1:
-            if (window->m_callback)
-                window->m_callback(window->m_callbackData, 2);
-            result = unk_1001DBA8.Remove((MenuControl *)window);
-            break;
-        case 2:
-            if (window->m_callback)
-                window->m_callback(window->m_callbackData, 4);
-            result = unk_1001DBA8.Remove((MenuControl *)window);
-            break;
-        case 3:
-            if (window->m_callback)
-                window->m_callback(window->m_callbackData, 8);
-            result = unk_1001DBA8.Remove((MenuControl *)window);
-            break;
-        case 4:
-            if (window->m_callback)
-                window->m_callback(window->m_callbackData, 16);
-            result = unk_1001DBA8.Remove((MenuControl *)window);
-            break;
-        default:
-            break;
+            case 0:
+                if (window->m_callback)
+                    window->m_callback(window->m_callbackData, 1);
+                result = unk_1001DBA8.Remove((MenuControl *)window);
+                break;
+            case 1:
+                if (window->m_callback)
+                    window->m_callback(window->m_callbackData, 2);
+                result = unk_1001DBA8.Remove((MenuControl *)window);
+                break;
+            case 2:
+                if (window->m_callback)
+                    window->m_callback(window->m_callbackData, 4);
+                result = unk_1001DBA8.Remove((MenuControl *)window);
+                break;
+            case 3:
+                if (window->m_callback)
+                    window->m_callback(window->m_callbackData, 8);
+                result = unk_1001DBA8.Remove((MenuControl *)window);
+                break;
+            case 4:
+                if (window->m_callback)
+                    window->m_callback(window->m_callbackData, 16);
+                result = unk_1001DBA8.Remove((MenuControl *)window);
+                break;
+            default:
+                break;
         }
     }
     window->m_038 = 1;
@@ -305,7 +305,7 @@ int __fastcall MessageBoxButtonNotify(MenuButton * button, MessageBoxWindow * wi
 }
 
 // ref 0x10008B40
-int __fastcall MessageBoxEditNotify(MenuTextPanel * edit, MessageBoxWindow * window)
+int __fastcall MessageBoxEditNotify(MenuTextPanel *edit, MessageBoxWindow *window)
 {
     window->m_038 = 1;
     sub_10012240(window->m_008, window->m_004, &edit->m_rect, 0, 0, 0);
@@ -318,7 +318,7 @@ int __fastcall MessageBoxEditNotify(MenuTextPanel * edit, MessageBoxWindow * win
     {
         if (i < edit->m_lineCount)
         {
-            TEXT_LINE * line = &edit->m_lines[i];
+            TEXT_LINE *line = &edit->m_lines[i];
             strncpy(Destination, line->start, line->count);
             Destination[line->count] = 0;
             int x = (int)((edit->m_rect.left + edit->m_rect.right) * flt_1001A19C);

@@ -5,12 +5,12 @@
 struct TOWN_WORD_BUFFER
 {
     int lengths[256];         // +0x000 Count[0..255]
-    const char * starts[256]; // +0x400 Count[256..511]
+    const char *starts[256];  // +0x400 Count[256..511]
     int widths[256];          // +0x800 Count[512..767]
 };
 
 // 0x10002FB0
-int __fastcall TWN_LayoutPositions(const char * layout, RECT * rect, int * xOut, int * yOut)
+int __fastcall TWN_LayoutPositions(const char *layout, RECT *rect, int *xOut, int *yOut)
 {
     int x;
     int y;
@@ -18,7 +18,7 @@ int __fastcall TWN_LayoutPositions(const char * layout, RECT * rect, int * xOut,
     int valueX;
     int valueY;
     char Buffer[256];
-    const char * found;
+    const char *found;
 
     found = TWN_FindToken(layout, aXo_0);
     if (found)
@@ -87,7 +87,7 @@ int __fastcall TWN_LayoutPositions(const char * layout, RECT * rect, int * xOut,
 }
 
 // 0x100031E0
-int __fastcall TWN_ParseFormat(const char * app, const char * key, int surface, void * out)
+int __fastcall TWN_ParseFormat(const char *app, const char *key, int surface, void *out)
 {
     int scaleFlag = 1;
     int hasImage = 0;
@@ -105,11 +105,11 @@ int __fastcall TWN_ParseFormat(const char * app, const char * key, int surface, 
     RECT imageRect;
     RECT textRect;
     RECT rc;
-    const char * layout;
-    const char * found;
-    const char * rest;
+    const char *layout;
+    const char *found;
+    const char *rest;
     dword oldSurface;
-    TWN_UI_FORMAT * Format;
+    TWN_UI_FORMAT *Format;
 
     if (!out)
         return 0;
@@ -213,8 +213,8 @@ int __fastcall TWN_ParseFormat(const char * app, const char * key, int surface, 
 }
 
 // 0x100035F0
-int __fastcall TWN_CreateText(const char * app, const char * key, int surface, int a4, int callback, int owner,
-                              TWN_2D * r2d)
+int __fastcall TWN_CreateText(const char *app, const char *key, int surface, int a4, int callback, int owner,
+                              TWN_2D *r2d)
 {
     int scaleFlag = 1;
     int type = -1;
@@ -234,11 +234,11 @@ int __fastcall TWN_CreateText(const char * app, const char * key, int surface, i
     char token[256];
     RECT rc;
     RECT imageRect;
-    const char * layout;
-    const char * found;
-    const char * rest;
-    TWN_TEXTPANEL * panel;
-    UI_TEXT_PANEL_STATE * state;
+    const char *layout;
+    const char *found;
+    const char *rest;
+    TWN_TEXTPANEL *panel;
+    UI_TEXT_PANEL_STATE *state;
 
     layout = lpFileName->GetKey(app, key);
     if (!strlen(layout))
@@ -322,7 +322,7 @@ int __fastcall TWN_CreateText(const char * app, const char * key, int surface, i
 }
 
 // 0x10003970
-int __fastcall TWN_ParseFormatEx(const char * app, const char * key, int a3, void * out, int a5, int a6, int a7, int a8)
+int __fastcall TWN_ParseFormatEx(const char *app, const char *key, int a3, void *out, int a5, int a6, int a7, int a8)
 {
     int scaleFlag = 1;
     int rawX;
@@ -341,12 +341,12 @@ int __fastcall TWN_ParseFormatEx(const char * app, const char * key, int a3, voi
     float scaleX;
     float scaleY;
     char Buffer[256];
-    const char * layout;
-    const char * xToken = 0;
-    const char * yToken = 0;
-    const char * found;
-    const char * rest;
-    UI_FORMAT * Format;
+    const char *layout;
+    const char *xToken = 0;
+    const char *yToken = 0;
+    const char *found;
+    const char *rest;
+    UI_FORMAT *Format;
 
     if (!out)
         return 0;
@@ -477,8 +477,8 @@ int __fastcall TWN_ParseFormatEx(const char * app, const char * key, int a3, voi
 }
 
 // 0x10003E40
-int __fastcall TWN_CreateButton(const char * app, const char * key, int surface, int a4, int a5, int a6, int callback,
-                                int owner, void * slot, TWN_2D * r2d)
+int __fastcall TWN_CreateButton(const char *app, const char *key, int surface, int a4, int a5, int a6, int callback,
+                                int owner, void *slot, TWN_2D *r2d)
 {
     int scaleFlag = 1;
     int fontSize;
@@ -502,18 +502,18 @@ int __fastcall TWN_CreateButton(const char * app, const char * key, int surface,
     RECT imageRect;
     RECT iconRect;
     RECT localRect;
-    const char * layout;
-    const char * found;
-    const char * rest;
-    const char * suffix;
-    dword * surfaceSlot;
-    COLORREF * colorPtr;
-    dword * surfacePtr;
+    const char *layout;
+    const char *found;
+    const char *rest;
+    const char *suffix;
+    dword *surfaceSlot;
+    COLORREF *colorPtr;
+    dword *surfacePtr;
     int count;
     int i;
-    TWN_BUTTON * widget;
-    UI_BUTTON_STATE * buttonState;
-    TWN_UI_FORMAT * Format;
+    TWN_BUTTON *widget;
+    UI_BUTTON_STATE *buttonState;
+    TWN_UI_FORMAT *Format;
 
     if (!slot)
         return 0;
@@ -713,7 +713,7 @@ int __fastcall TWN_CreateButton(const char * app, const char * key, int surface,
 }
 
 // 0x10004610
-int __fastcall TWN_DrawTextBlock(TWN_TEXTPANEL * panel, TWN_WINDOW * window)
+int __fastcall TWN_DrawTextBlock(TWN_TEXTPANEL *panel, TWN_WINDOW *window)
 {
     int fontId;
     int lineCount;
@@ -736,11 +736,11 @@ int __fastcall TWN_DrawTextBlock(TWN_TEXTPANEL * panel, TWN_WINDOW * window)
     char word[1024];
     char destination[1024];
     TOWN_WORD_BUFFER words;
-    const char * scan;
-    const char * cursor;
+    const char *scan;
+    const char *cursor;
     char ch;
-    char * out;
-    TEXT_LINE * line;
+    char *out;
+    TEXT_LINE *line;
 
     window->m_038 = 1;
     TWN_BlitScaled((int)window->m_surfaceB, (int)window->m_flags, &panel->m_rect, 0, 0, 0);
@@ -820,8 +820,8 @@ int __fastcall TWN_DrawTextBlock(TWN_TEXTPANEL * panel, TWN_WINDOW * window)
                     spacing = 0.0f;
                     if (wordCount > 1)
                     {
-                        spacing = ((float)(panel->m_rect.right - panel->m_rect.left) - totalWidth - (float)wordCount) /
-                                  (float)(wordCount - 1);
+                        spacing = ((float)(panel->m_rect.right - panel->m_rect.left) - totalWidth - (float)wordCount)
+                                  / (float)(wordCount - 1);
                     }
 
                     xOffset = 0.0f;
@@ -847,7 +847,7 @@ int __fastcall TWN_DrawTextBlock(TWN_TEXTPANEL * panel, TWN_WINDOW * window)
 }
 
 // 0x100049E0
-int __fastcall TWN_CreateTextBox(const char * app, const char * key, void * surface, TWN_2D * r2d, int a5, void * desc,
+int __fastcall TWN_CreateTextBox(const char *app, const char *key, void *surface, TWN_2D *r2d, int a5, void *desc,
                                  int callback, int owner)
 {
     int selector = -1;
@@ -866,9 +866,9 @@ int __fastcall TWN_CreateTextBox(const char * app, const char * key, void * surf
     RECT r36;
     RECT r37;
     RECT r38;
-    const char * text;
-    TWN_EDITBOX * edit;
-    UI_EDITBOX_LAYOUT * layout;
+    const char *text;
+    TWN_EDITBOX *edit;
+    UI_EDITBOX_LAYOUT *layout;
 
     layout = reinterpret_cast<UI_EDITBOX_LAYOUT *>(desc);
     text = lpFileName->GetKey(app, key);

@@ -27,7 +27,7 @@ void WATER_TRAIL_CORE::SetField34(float value)
 void WATER_TRAIL_CORE::SetField28(float value)
 {
     float v = value * 0.8f;
-    TRAIL_POINT * p = m_points;
+    TRAIL_POINT *p = m_points;
     int n = 128;
     do
     {
@@ -59,7 +59,7 @@ int WATER_TRAIL_CORE::Spawn(int trailIndex, float px, float pz, float power, flo
     return m_points[trailIndex].Reset(selected, px, pz, power, sinv, cosv, size, pAx, pAz);
 }
 
-void WATER_TRAIL_CORE::Update(dword delta, float * pA, float * pB, float sinv, float cosv, float power)
+void WATER_TRAIL_CORE::Update(dword delta, float *pA, float *pB, float sinv, float cosv, float power)
 {
     float v8 = m_4108 + 0.5f;
     if (v8 < 0.01f)
@@ -145,7 +145,7 @@ void WATER_TRAIL_CORE::Update(dword delta, float * pA, float * pB, float sinv, f
     m_4114 = midz;
 }
 
-void WATER_TRAIL_CORE::Render(SERVICE * renderer, float alpha, float * color)
+void WATER_TRAIL_CORE::Render(SERVICE *renderer, float alpha, float *color)
 {
     if (g_frothTexture == -1)
         g_frothTexture = (int)renderer->v06(g_frothTextureName);

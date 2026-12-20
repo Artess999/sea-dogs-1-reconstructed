@@ -4,17 +4,17 @@
 
 extern char g_wsBackground[];
 extern char g_wsList[];
-static char * g_widgetNames[] = { g_wsBackground, g_wsList };
+static char *g_widgetNames[] = {g_wsBackground, g_wsList};
 char g_wsBackground[] = "ws_background";
 char g_wsList[] = "ws_list";
 
 char g_windowName[260];
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
 
-    XWINDOWS * item = new XWINDOWS;
+    XWINDOWS *item = new XWINDOWS;
 
     if (!item)
         return 0;
@@ -24,7 +24,7 @@ __declspec(dllexport) Entity * CreateEntity(char * name)
     return item;
 }
 
-dword XWINDOWS::Init(void * api)
+dword XWINDOWS::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -59,71 +59,71 @@ dword XWINDOWS::f5(dword a, dword b, dword c)
     return 0;
 }
 
-dword XWINDOWS::ProcessMessage(MESSAGE * message)
+dword XWINDOWS::ProcessMessage(MESSAGE *message)
 {
     if (!message)
         return 0;
 
     MESSAGE_HEAD head = message->head;
-    dword * arg = &message->reserved;
+    dword *arg = &message->reserved;
 
     switch (head.type)
     {
-    case 0x0C:
-        RemoveItem((long)*arg);
-        return 0;
+        case 0x0C:
+            RemoveItem((long)*arg);
+            return 0;
 
-    case 0x13:
-        MoveItem((long)*arg);
-        return 0;
+        case 0x13:
+            MoveItem((long)*arg);
+            return 0;
 
-    case 0x21:
-    {
-        strcpy(g_windowName, (char *)&arg[1]);
-
-        XW_WIDGET * item = CreateWidget((char *)&arg[1]);
-
-        if (!item)
-            return (dword)-1;
-
-        long result = m_count;
-
-        if (result >= 0x100)
-            return (dword)-1;
-
-        int slot = 0;
-
-        while (slot < 0x100 && m_map[slot] != -1)
-            ++slot;
-
-        if (slot >= 0x100)
-            return (dword)-1;
-
-        if (slot < 0)
-            return (dword)-1;
-
-        m_map[slot] = (int)result;
-        item->m_id = (dword)slot;
-        m_items[result] = item;
-        ++m_count;
-
-        return (dword)result;
-    }
-
-    default:
-        if (m_count > 0 && (long)head.command >= 0 && (long)head.command < 0x100)
+        case 0x21:
         {
-            int index = m_map[head.command];
+            strcpy(g_windowName, (char *)&arg[1]);
 
-            if (index >= 0 && index < 0x100)
-            {
-                XW_WIDGET * item = m_items[index];
+            XW_WIDGET *item = CreateWidget((char *)&arg[1]);
 
-                if (item)
-                    return item->ProcessMessage(message);
-            }
+            if (!item)
+                return (dword)-1;
+
+            long result = m_count;
+
+            if (result >= 0x100)
+                return (dword)-1;
+
+            int slot = 0;
+
+            while (slot < 0x100 && m_map[slot] != -1)
+                ++slot;
+
+            if (slot >= 0x100)
+                return (dword)-1;
+
+            if (slot < 0)
+                return (dword)-1;
+
+            m_map[slot] = (int)result;
+            item->m_id = (dword)slot;
+            m_items[result] = item;
+            ++m_count;
+
+            return (dword)result;
         }
-        return 0;
+
+        default:
+            if (m_count > 0 && (long)head.command >= 0 && (long)head.command < 0x100)
+            {
+                int index = m_map[head.command];
+
+                if (index >= 0 && index < 0x100)
+                {
+                    XW_WIDGET *item = m_items[index];
+
+                    if (item)
+                        return item->ProcessMessage(message);
+                }
+            }
+            return 0;
     }
 }
 
@@ -148,7 +148,7 @@ dword XWINDOWS::RemoveItem(long id)
     if (index < 0 || index >= 0x100)
         return 0;
 
-    XW_WIDGET * item = m_items[index];
+    XW_WIDGET *item = m_items[index];
 
     if (!item)
         return 0;
@@ -182,7 +182,7 @@ dword XWINDOWS::MoveItem(long id)
     if (index < 0 || index >= 0x100)
         return 0;
 
-    XW_WIDGET * item = m_items[index];
+    XW_WIDGET *item = m_items[index];
 
     if (index < m_count - 1)
     {
@@ -199,7 +199,7 @@ dword XWINDOWS::MoveItem(long id)
     return 1;
 }
 
-XW_WIDGET * XWINDOWS::CreateWidget(const char * name)
+XW_WIDGET *XWINDOWS::CreateWidget(const char *name)
 {
     int found = -1;
 
@@ -209,18 +209,18 @@ XW_WIDGET * XWINDOWS::CreateWidget(const char * name)
             found = i;
     }
 
-    XW_WIDGET * item;
+    XW_WIDGET *item;
 
     switch (found)
     {
-    case 0:
-        item = new WS_BACKGROUND;
-        break;
-    case 1:
-        item = new WS_LIST;
-        break;
-    default:
-        return 0;
+        case 0:
+            item = new WS_BACKGROUND;
+            break;
+        case 1:
+            item = new WS_LIST;
+            break;
+        default:
+            return 0;
     }
 
     if (!item)

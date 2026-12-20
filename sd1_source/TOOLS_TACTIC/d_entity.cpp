@@ -6,12 +6,12 @@
 #include <math.h>
 #include "TOOLS_TACTIC.h"
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     return new TACTIC;
 }
 
-dword TACTIC::Init(void * api)
+dword TACTIC::Init(void *api)
 {
     g_api = (VAPI *)api;
     if (!g_api)
@@ -41,7 +41,7 @@ dword TACTIC::Init(void * api)
     radius = radius * 13.25f;
     radius = radius * 0.01f;
 
-    TEXTURED_FACE * cell = m_sectors;
+    TEXTURED_FACE *cell = m_sectors;
     for (int i = 0; i < 64; ++i)
     {
         float angle = (float)i * 0.098174773f;
@@ -124,8 +124,8 @@ void TACTIC::OnMouseMove(float x, float y)
             if (a >= 6.283185307179586)
                 a = (float)(a - (double)(int)(2 * (__int64)(a * 0.15915494309189535)) * 3.141592653589793);
             if (a < 0.0f)
-                a = (float)((double)(int)(-2 * (__int64)(a * 0.15915494309189535)) * 3.141592653589793 + a +
-                            6.283185307179586);
+                a = (float)((double)(int)(-2 * (__int64)(a * 0.15915494309189535)) * 3.141592653589793 + a
+                            + 6.283185307179586);
             m_compassAngle = a;
         }
         if (m_selectedMode == 1)
@@ -152,8 +152,8 @@ void TACTIC::OnMouseMove(float x, float y)
                 if (a >= 6.283185307179586)
                     a = (float)(a - (double)(int)(2 * (__int64)(a * 0.15915494309189535)) * 3.141592653589793);
                 if (a < 0.0f)
-                    a = (float)((double)(int)(-2 * (__int64)(a * 0.15915494309189535)) * 3.141592653589793 + a +
-                                6.283185307179586);
+                    a = (float)((double)(int)(-2 * (__int64)(a * 0.15915494309189535)) * 3.141592653589793 + a
+                                + 6.283185307179586);
                 m_ourAngle = a;
             }
             else
@@ -186,8 +186,8 @@ void TACTIC::OnMouseMove(float x, float y)
                 if (a >= 6.283185307179586)
                     a = (float)(a - (double)(int)(2 * (__int64)(a * 0.15915494309189535)) * 3.141592653589793);
                 if (a < 0.0f)
-                    a = (float)((double)(int)(-2 * (__int64)(a * 0.15915494309189535)) * 3.141592653589793 + a +
-                                6.283185307179586);
+                    a = (float)((double)(int)(-2 * (__int64)(a * 0.15915494309189535)) * 3.141592653589793 + a
+                                + 6.283185307179586);
                 m_enemyAngle = a;
             }
             else
@@ -203,59 +203,59 @@ dword TACTIC::f5(dword msg, dword wparam, dword lparam)
 {
     switch (msg)
     {
-    case 0x100:
-        switch (wparam)
-        {
-        case 27:
-            if (g_extraApi)
-                (VAPI_EVENT_OF(g_extraApi))(g_extraApi, 0x391, 3, m_04, 0);
+        case 0x100:
+            switch (wparam)
+            {
+                case 27:
+                    if (g_extraApi)
+                        (VAPI_EVENT_OF(g_extraApi))(g_extraApi, 0x391, 3, m_04, 0);
+                    return 0;
+                case 107:
+                    g_mapScale = g_mapScale - 0.02f;
+                    if (g_mapScale <= 0.05f)
+                        g_mapScale = 0.05f;
+                    return 0;
+                case 109:
+                    g_mapScale = g_mapScale + 0.02f;
+                    return 0;
+            }
             return 0;
-        case 107:
-            g_mapScale = g_mapScale - 0.02f;
-            if (g_mapScale <= 0.05f)
-                g_mapScale = 0.05f;
+
+        case 0x200:
+            if (m_mouseState >= 0)
+            {
+                float x = (float)(unsigned short)lparam;
+                float y = (float)HIWORD(lparam);
+                OnMouseMove(x, y);
+                return 0;
+            }
             return 0;
-        case 109:
-            g_mapScale = g_mapScale + 0.02f;
+
+        case 0x201:
+            m_mouseState = 0x201;
+            {
+                float x = (float)(unsigned short)lparam;
+                float y = (float)HIWORD(lparam);
+                OnMouseMove(x, y);
+            }
             return 0;
-        }
-        return 0;
 
-    case 0x200:
-        if (m_mouseState >= 0)
-        {
-            float x = (float)(unsigned short)lparam;
-            float y = (float)HIWORD(lparam);
-            OnMouseMove(x, y);
+        case 0x202:
+            m_mouseState = -1;
             return 0;
-        }
-        return 0;
 
-    case 0x201:
-        m_mouseState = 0x201;
-        {
-            float x = (float)(unsigned short)lparam;
-            float y = (float)HIWORD(lparam);
-            OnMouseMove(x, y);
-        }
-        return 0;
+        case 0x204:
+            m_mouseState = 0x204;
+            {
+                float x = (float)(unsigned short)lparam;
+                float y = (float)HIWORD(lparam);
+                OnMouseMove(x, y);
+            }
+            return 0;
 
-    case 0x202:
-        m_mouseState = -1;
-        return 0;
-
-    case 0x204:
-        m_mouseState = 0x204;
-        {
-            float x = (float)(unsigned short)lparam;
-            float y = (float)HIWORD(lparam);
-            OnMouseMove(x, y);
-        }
-        return 0;
-
-    case 0x205:
-        m_mouseState = -1;
-        return 0;
+        case 0x205:
+            m_mouseState = -1;
+            return 0;
     }
     return 0;
 }
@@ -308,7 +308,7 @@ void TACTIC::BuildSaveBlock()
 
 void TACTIC::SaveTactic()
 {
-    const char * name = (const char *)(VAPI_EVENT_OF(g_api))(g_api, 0x390, m_profileEdit, (dword)-1, 0);
+    const char *name = (const char *)(VAPI_EVENT_OF(g_api))(g_api, 0x390, m_profileEdit, (dword)-1, 0);
     if (!name)
         return;
     if (!strlen(name))
@@ -321,7 +321,7 @@ void TACTIC::SaveTactic()
 
     int dirty = _strcmpi(m_tacticName, name) != 0;
 
-    FILE * f = fopen(Buffer, aWB);
+    FILE *f = fopen(Buffer, aWB);
     if (f)
     {
         fwrite(&m_save, 0x550, 1, f);
@@ -335,7 +335,7 @@ void TACTIC::SaveTactic()
     strcpy(m_tacticName, name);
 }
 
-void TACTIC::LoadTactic(const char * name)
+void TACTIC::LoadTactic(const char *name)
 {
     if (!name)
         return;
@@ -345,7 +345,7 @@ void TACTIC::LoadTactic(const char * name)
     strcpy(v23, name);
     sprintf(Buffer, aResourceTactic_1, v23);
 
-    FILE * f = fopen(Buffer, aRB);
+    FILE *f = fopen(Buffer, aRB);
     if (!f)
         return;
 
@@ -404,11 +404,11 @@ void TACTIC::RefreshShipMenus()
     char Buffer[256];
 
     (VAPI_EVENT_OF(g_api))(g_api, 0x392, m_ourMenu, (dword)-1, 0);
-    const char * p = m_ourShipNames[0];
+    const char *p = m_ourShipNames[0];
     int count = 8;
     do
     {
-        const char * text = strlen(p) ? p : asc_1000EE24;
+        const char *text = strlen(p) ? p : asc_1000EE24;
         strcpy(Buffer, text);
         (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_ourMenu, (dword)-1, aS_30, strlen(Buffer) + 1, Buffer);
         p += 0x100;
@@ -419,14 +419,14 @@ void TACTIC::RefreshShipMenus()
     count = 8;
     do
     {
-        const char * text = strlen(p) ? p : asc_1000EE2C;
+        const char *text = strlen(p) ? p : asc_1000EE2C;
         strcpy(Buffer, text);
         (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_enemyMenu, (dword)-1, aS_31, strlen(Buffer) + 1, Buffer);
         p += 0x100;
     } while (--count);
 }
 
-int TACTIC::LoadMap(const char * name)
+int TACTIC::LoadMap(const char *name)
 {
     char FileName[256];
     strcpy(FileName, aResourceDglmap);
@@ -444,7 +444,7 @@ int TACTIC::LoadMap(const char * name)
         return 0;
 
     dword a, b, c;
-    void * pixels = m_service->s03(texIndex, &a, &b, &c);
+    void *pixels = m_service->s03(texIndex, &a, &b, &c);
     if (!pixels)
         return 0;
 
@@ -458,7 +458,7 @@ int TACTIC::LoadMap(const char * name)
     return 1;
 }
 
-dword TACTIC::ProcessMessage(MESSAGE * message)
+dword TACTIC::ProcessMessage(MESSAGE *message)
 {
     char Buffer[256];
 
@@ -466,184 +466,184 @@ dword TACTIC::ProcessMessage(MESSAGE * message)
         return 0;
 
     MESSAGE_HEAD head = message->head;
-    TACTIC_MESSAGE_CURSOR cursor = { &message->reserved };
+    TACTIC_MESSAGE_CURSOR cursor = {&message->reserved};
 
     switch (head.type)
     {
-    case 0x38D:
-    {
-        int reserved = (int)*cursor.words++;
-        if (head.command == (dword)m_fileList)
+        case 0x38D:
         {
-            cursor.words += 2;
-            LoadTactic(cursor.text);
-        }
-        if (head.command == (dword)m_shipList)
-        {
-            cursor.words += 2;
-            m_selectedShipIndex = (int)reserved;
-            strcpy(m_selectedName, cursor.text);
-            return 0;
-        }
-        if (head.command == (dword)m_ourMenu)
-        {
-            const char * selName = m_selectedName;
-            if (reserved >= 0)
+            int reserved = (int)*cursor.words++;
+            if (head.command == (dword)m_fileList)
             {
-                if (strlen(selName))
-                    strcpy(m_ourShipNames[reserved], selName);
-                else
-                    m_ourShipNames[reserved][0] = 0;
+                cursor.words += 2;
+                LoadTactic(cursor.text);
             }
-            RefreshShipMenus();
-        }
-        if (head.command == (dword)m_enemyMenu)
-        {
-            const char * selName = m_selectedName;
-            if (reserved >= 0)
+            if (head.command == (dword)m_shipList)
             {
-                if (strlen(selName))
-                    strcpy(m_enemyShipNames[reserved], selName);
-                else
-                    m_enemyShipNames[reserved][0] = 0;
+                cursor.words += 2;
+                m_selectedShipIndex = (int)reserved;
+                strcpy(m_selectedName, cursor.text);
+                return 0;
             }
-            RefreshShipMenus();
-        }
-        if (head.command == (dword)m_fogSlider)
-        {
-            sprintf(Buffer, aFogD, reserved);
-            (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_fogLabel, (dword)-1, aS_32, strlen(Buffer) + 1, Buffer);
-        }
-        if (head.command == (dword)m_windSlider)
-        {
-            sprintf(Buffer, aWindPowerD, reserved);
-            (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_windLabel, (dword)-1, aS_33, strlen(Buffer) + 1, Buffer);
-        }
-        if (head.command == (dword)m_weatherSlider)
-        {
-            sprintf(Buffer, aWeatherS, aFair[reserved]);
-            (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_weatherLabel, (dword)-1, aS_34, strlen(Buffer) + 1, Buffer);
-        }
-        if (head.command == (dword)m_timeSlider)
-        {
-            sprintf(Buffer, aTimeD00, reserved);
-            (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_timeLabel, (dword)-1, aS_35, strlen(Buffer) + 1, Buffer);
-        }
-        if (head.command == (dword)m_ourCountSpin || head.command == (dword)m_enemyCountSpin)
-        {
-            sprintf(Buffer, aD, reserved);
-            (VAPI_EVENT_OF(g_api))(g_api, 0x38B, head.command, (dword)-1, aS_36, strlen(Buffer) + 1, Buffer);
-        }
-        if (head.command == (dword)m_fortSpin)
-        {
-            (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_fortSpin, (dword)-1, aS_37, strlen(m_forts[reserved].name) + 1,
-                                   m_forts[reserved].name);
-            LoadMap(m_forts[reserved].className);
-        }
-        if (head.command == (dword)m_nationSpin1 || head.command == (dword)m_nationSpin2 ||
-            head.command == (dword)m_nationSpin3)
-        {
-            (VAPI_EVENT_OF(g_api))(g_api, 0x38B, head.command, (dword)-1, aS_38, strlen(m_nations[reserved]) + 1,
-                                   m_nations[reserved]);
-        }
-        if (head.command == (dword)m_windButton)
-        {
-            m_selectedMode = 0;
-            (VAPI_EVENT_OF(g_api))(g_api, 0x385, m_windButton, (dword)-1, asc_1000EEB8, 386);
-            (VAPI_EVENT_OF(g_api))(g_api, 0x385, m_ourButton, (dword)-1, asc_1000EEBC, 384);
-            (VAPI_EVENT_OF(g_api))(g_api, 0x385, m_enemyButton, (dword)-1, asc_1000EEC0, 384);
-        }
-        if (head.command == (dword)m_ourButton)
-        {
-            m_selectedMode = 1;
-            (VAPI_EVENT_OF(g_api))(g_api, 0x385, m_windButton, (dword)-1, asc_1000EEC4, 384);
-            (VAPI_EVENT_OF(g_api))(g_api, 0x385, m_ourButton, (dword)-1, asc_1000EEC8, 386);
-            (VAPI_EVENT_OF(g_api))(g_api, 0x385, m_enemyButton, (dword)-1, asc_1000EECC, 384);
-        }
-        if (head.command == (dword)m_enemyButton)
-        {
-            m_selectedMode = 2;
-            (VAPI_EVENT_OF(g_api))(g_api, 0x385, m_windButton, (dword)-1, asc_1000EED0, 384);
-            (VAPI_EVENT_OF(g_api))(g_api, 0x385, m_ourButton, (dword)-1, asc_1000EED4, 384);
-            (VAPI_EVENT_OF(g_api))(g_api, 0x385, m_enemyButton, (dword)-1, asc_1000EED8, 386);
-        }
-        if (head.command == (dword)m_startButton)
-        {
-            BuildSaveBlock();
-            dword id = g_api->v51(0);
-            m_taskId = id;
-            if ((int)id >= 0)
+            if (head.command == (dword)m_ourMenu)
             {
-                m_taskApi = g_api->v60(id);
-                if (m_taskApi)
+                const char *selName = m_selectedName;
+                if (reserved >= 0)
                 {
-                    dword handle = m_taskApi->v35(aTacticlogic, 512, 0);
-                    (VAPI_EVENT_OF(m_taskApi))(m_taskApi, 3000, handle, m_04, aLs, g_api, 1360, &m_save);
+                    if (strlen(selName))
+                        strcpy(m_ourShipNames[reserved], selName);
+                    else
+                        m_ourShipNames[reserved][0] = 0;
+                }
+                RefreshShipMenus();
+            }
+            if (head.command == (dword)m_enemyMenu)
+            {
+                const char *selName = m_selectedName;
+                if (reserved >= 0)
+                {
+                    if (strlen(selName))
+                        strcpy(m_enemyShipNames[reserved], selName);
+                    else
+                        m_enemyShipNames[reserved][0] = 0;
+                }
+                RefreshShipMenus();
+            }
+            if (head.command == (dword)m_fogSlider)
+            {
+                sprintf(Buffer, aFogD, reserved);
+                (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_fogLabel, (dword)-1, aS_32, strlen(Buffer) + 1, Buffer);
+            }
+            if (head.command == (dword)m_windSlider)
+            {
+                sprintf(Buffer, aWindPowerD, reserved);
+                (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_windLabel, (dword)-1, aS_33, strlen(Buffer) + 1, Buffer);
+            }
+            if (head.command == (dword)m_weatherSlider)
+            {
+                sprintf(Buffer, aWeatherS, aFair[reserved]);
+                (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_weatherLabel, (dword)-1, aS_34, strlen(Buffer) + 1, Buffer);
+            }
+            if (head.command == (dword)m_timeSlider)
+            {
+                sprintf(Buffer, aTimeD00, reserved);
+                (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_timeLabel, (dword)-1, aS_35, strlen(Buffer) + 1, Buffer);
+            }
+            if (head.command == (dword)m_ourCountSpin || head.command == (dword)m_enemyCountSpin)
+            {
+                sprintf(Buffer, aD, reserved);
+                (VAPI_EVENT_OF(g_api))(g_api, 0x38B, head.command, (dword)-1, aS_36, strlen(Buffer) + 1, Buffer);
+            }
+            if (head.command == (dword)m_fortSpin)
+            {
+                (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_fortSpin, (dword)-1, aS_37, strlen(m_forts[reserved].name) + 1,
+                                       m_forts[reserved].name);
+                LoadMap(m_forts[reserved].className);
+            }
+            if (head.command == (dword)m_nationSpin1 || head.command == (dword)m_nationSpin2
+                || head.command == (dword)m_nationSpin3)
+            {
+                (VAPI_EVENT_OF(g_api))(g_api, 0x38B, head.command, (dword)-1, aS_38, strlen(m_nations[reserved]) + 1,
+                                       m_nations[reserved]);
+            }
+            if (head.command == (dword)m_windButton)
+            {
+                m_selectedMode = 0;
+                (VAPI_EVENT_OF(g_api))(g_api, 0x385, m_windButton, (dword)-1, asc_1000EEB8, 386);
+                (VAPI_EVENT_OF(g_api))(g_api, 0x385, m_ourButton, (dword)-1, asc_1000EEBC, 384);
+                (VAPI_EVENT_OF(g_api))(g_api, 0x385, m_enemyButton, (dword)-1, asc_1000EEC0, 384);
+            }
+            if (head.command == (dword)m_ourButton)
+            {
+                m_selectedMode = 1;
+                (VAPI_EVENT_OF(g_api))(g_api, 0x385, m_windButton, (dword)-1, asc_1000EEC4, 384);
+                (VAPI_EVENT_OF(g_api))(g_api, 0x385, m_ourButton, (dword)-1, asc_1000EEC8, 386);
+                (VAPI_EVENT_OF(g_api))(g_api, 0x385, m_enemyButton, (dword)-1, asc_1000EECC, 384);
+            }
+            if (head.command == (dword)m_enemyButton)
+            {
+                m_selectedMode = 2;
+                (VAPI_EVENT_OF(g_api))(g_api, 0x385, m_windButton, (dword)-1, asc_1000EED0, 384);
+                (VAPI_EVENT_OF(g_api))(g_api, 0x385, m_ourButton, (dword)-1, asc_1000EED4, 384);
+                (VAPI_EVENT_OF(g_api))(g_api, 0x385, m_enemyButton, (dword)-1, asc_1000EED8, 386);
+            }
+            if (head.command == (dword)m_startButton)
+            {
+                BuildSaveBlock();
+                dword id = g_api->v51(0);
+                m_taskId = id;
+                if ((int)id >= 0)
+                {
+                    m_taskApi = g_api->v60(id);
+                    if (m_taskApi)
+                    {
+                        dword handle = m_taskApi->v35(aTacticlogic, 512, 0);
+                        (VAPI_EVENT_OF(m_taskApi))(m_taskApi, 3000, handle, m_04, aLs, g_api, 1360, &m_save);
+                    }
                 }
             }
-        }
-        if (head.command == (dword)m_menu)
-        {
-            if (reserved == 0 || reserved == 1)
+            if (head.command == (dword)m_menu)
             {
-                (VAPI_EVENT_OF(g_api))(g_api, 0x398, m_fileList, (dword)-1, asc_1000EEDC, reserved == 0);
-                (VAPI_EVENT_OF(g_api))(g_api, 0x398, m_shipList, (dword)-1, asc_1000EEE0, reserved);
+                if (reserved == 0 || reserved == 1)
+                {
+                    (VAPI_EVENT_OF(g_api))(g_api, 0x398, m_fileList, (dword)-1, asc_1000EEDC, reserved == 0);
+                    (VAPI_EVENT_OF(g_api))(g_api, 0x398, m_shipList, (dword)-1, asc_1000EEE0, reserved);
+                }
+                if (reserved == 2 && g_extraApi)
+                    (VAPI_EVENT_OF(g_extraApi))(g_extraApi, 0x391, 3, m_04, 0);
             }
-            if (reserved == 2 && g_extraApi)
-                (VAPI_EVENT_OF(g_extraApi))(g_extraApi, 0x391, 3, m_04, 0);
+            if (head.command == (dword)m_saveButton)
+                SaveTactic();
+            break;
         }
-        if (head.command == (dword)m_saveButton)
-            SaveTactic();
-        break;
-    }
 
-    case 0x38F:
-    {
-        int value = (int)*cursor.words;
-        if (head.command == (dword)m_rainCheck)
+        case 0x38F:
         {
-            g_rainEnabled = value > 0;
-            return 0;
-        }
-        if (head.command == (dword)m_tornadoCheck)
-        {
-            g_tornadoEnabled = value > 0;
-            return 0;
-        }
-        if (head.command == (dword)m_lensflareCheck)
-        {
-            g_lensflareEnabled = value > 0;
-            return 0;
-        }
-        if (head.command == (dword)m_ourMenu)
-        {
-            if (value >= 0)
+            int value = (int)*cursor.words;
+            if (head.command == (dword)m_rainCheck)
             {
-                if (strlen(g_emptyText5))
-                    strcpy(m_ourShipNames[value], g_emptyText5);
-                else
-                    m_ourShipNames[value][0] = 0;
+                g_rainEnabled = value > 0;
+                return 0;
             }
-            RefreshShipMenus();
-        }
-        if (head.command == (dword)m_enemyMenu)
-        {
-            if (value >= 0)
+            if (head.command == (dword)m_tornadoCheck)
             {
-                if (strlen(g_emptyText6))
-                    strcpy(m_enemyShipNames[value], g_emptyText6);
-                else
-                    m_enemyShipNames[value][0] = 0;
+                g_tornadoEnabled = value > 0;
+                return 0;
             }
-            RefreshShipMenus();
+            if (head.command == (dword)m_lensflareCheck)
+            {
+                g_lensflareEnabled = value > 0;
+                return 0;
+            }
+            if (head.command == (dword)m_ourMenu)
+            {
+                if (value >= 0)
+                {
+                    if (strlen(g_emptyText5))
+                        strcpy(m_ourShipNames[value], g_emptyText5);
+                    else
+                        m_ourShipNames[value][0] = 0;
+                }
+                RefreshShipMenus();
+            }
+            if (head.command == (dword)m_enemyMenu)
+            {
+                if (value >= 0)
+                {
+                    if (strlen(g_emptyText6))
+                        strcpy(m_enemyShipNames[value], g_emptyText6);
+                    else
+                        m_enemyShipNames[value][0] = 0;
+                }
+                RefreshShipMenus();
+            }
+            break;
         }
-        break;
-    }
 
-    case 0x391:
-        g_started = 1;
-        g_api->v49(2, (dword)g_api->v50(), 30);
-        return 0;
+        case 0x391:
+            g_started = 1;
+            g_api->v49(2, (dword)g_api->v50(), 30);
+            return 0;
     }
 
     return 0;

@@ -17,7 +17,7 @@ INTRO_ELEMENT::INTRO_ELEMENT()
     m_color = 0xCEFFFF;
 }
 
-void INTRO_ELEMENT::SetTitle(const char * text)
+void INTRO_ELEMENT::SetTitle(const char *text)
 {
     if (text)
         strcpy(m_title, text);
@@ -32,7 +32,7 @@ dword INTRO_ELEMENT::ProcessMessage(int *, dword, dword, dword)
     return 1;
 }
 
-dword INTRO_ELEMENT::PointInRect(int * point, int * rect)
+dword INTRO_ELEMENT::PointInRect(int *point, int *rect)
 {
     if (point[0] >= rect[0] && point[0] <= rect[2])
     {

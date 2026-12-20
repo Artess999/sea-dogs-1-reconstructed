@@ -5,9 +5,9 @@
 #include "smoke.h"
 
 static long g_fireFortTexture = -1;
-static const float s_firePhaseSpeed[4] = { 1.0f, 1.4f, 0.8f, 0.9f };
+static const float s_firePhaseSpeed[4] = {1.0f, 1.4f, 0.8f, 0.9f};
 
-SMOKE_SERVICE * g_service3 = 0;
+SMOKE_SERVICE *g_service3 = 0;
 
 CFireFort::CFireFort()
 {
@@ -152,22 +152,22 @@ void CFireFort::Prepare(float x, float y, float z)
 
     switch ((m_flags >> 3) & 7)
     {
-    case 1:
-        x -= d;
-        z -= c;
-        break;
-    case 2:
-        x += d;
-        z += c;
-        break;
-    case 3:
-        x += c;
-        z -= d;
-        break;
-    case 4:
-        x -= c;
-        z += d;
-        break;
+        case 1:
+            x -= d;
+            z -= c;
+            break;
+        case 2:
+            x += d;
+            z += c;
+            break;
+        case 3:
+            x += c;
+            z -= d;
+            break;
+        case 4:
+            x -= c;
+            z += d;
+            break;
     }
 
     float y2 = y + size;
@@ -205,7 +205,7 @@ void CFireFort::SetQuad(int index, float x0, float y0, float z0, float x1, float
     m_faces[base + 3].z = z1;
 }
 
-void CFireFort::Draw(SMOKE_SERVICE * service)
+void CFireFort::Draw(SMOKE_SERVICE *service)
 {
     if (m_elapsed.f < m_duration.f)
     {

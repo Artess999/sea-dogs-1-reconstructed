@@ -6,7 +6,7 @@
 #include "NAVIGATOR.h"
 #include "NAVIGATOR_data.h"
 
-const char * NAVIGATOR_IDF::NavParseInt(int * out, const char * text)
+const char *NAVIGATOR_IDF::NavParseInt(int *out, const char *text)
 {
     if (!text)
     {
@@ -16,7 +16,7 @@ const char * NAVIGATOR_IDF::NavParseInt(int * out, const char * text)
     char buffer[256];
     buffer[0] = text[0];
     int i = 0;
-    const char * p = text;
+    const char *p = text;
     for (;;)
     {
         if (buffer[i] == ' ')
@@ -41,7 +41,7 @@ const char * NAVIGATOR_IDF::NavParseInt(int * out, const char * text)
     return text + i + 1;
 }
 
-const char * NAVIGATOR_IDF::NavParseFloat(float * out, const char * text)
+const char *NAVIGATOR_IDF::NavParseFloat(float *out, const char *text)
 {
     if (!text)
     {
@@ -51,7 +51,7 @@ const char * NAVIGATOR_IDF::NavParseFloat(float * out, const char * text)
     char buffer[256];
     buffer[0] = text[0];
     int i = 0;
-    const char * p = text;
+    const char *p = text;
     for (;;)
     {
         if (buffer[i] == ' ')
@@ -83,11 +83,12 @@ static __inline int NavFloatBits(float value)
         float f;
         int i;
     } bits;
+
     bits.f = value;
     return bits.i;
 }
 
-void __stdcall BuildQuad(float a1, float a2, float a3, float a4, D3D_TLVERTEX * v)
+void __stdcall BuildQuad(float a1, float a2, float a3, float a4, D3D_TLVERTEX *v)
 {
     memset(v, 0, 0xC0);
     for (int i = 0; i < 6; ++i)
@@ -124,7 +125,7 @@ void __stdcall BuildQuad(float a1, float a2, float a3, float a4, D3D_TLVERTEX * 
 }
 
 void __stdcall BuildQuadColor(float a1, float a2, float a3, float a4, float a5, float a6, float a7, float a8,
-                              D3D_TLVERTEX * v)
+                              D3D_TLVERTEX *v)
 {
     memset(v, 0, 0xC0);
     for (int i = 0; i < 6; ++i)
@@ -161,7 +162,7 @@ void __stdcall BuildQuadColor(float a1, float a2, float a3, float a4, float a5, 
 }
 
 void __stdcall BuildQuadU(float a1, float a2, float a3, float a4, float a5, float a6, float a7, float a8,
-                          D3D_TLVERTEX * v, float a10)
+                          D3D_TLVERTEX *v, float a10)
 {
     memset(v, 0, 0xC0);
     for (int i = 0; i < 6; ++i)
@@ -203,7 +204,7 @@ void __stdcall BuildQuadU(float a1, float a2, float a3, float a4, float a5, floa
 }
 
 void __stdcall BuildQuadU2(float a1, float a2, float a3, float a4, float a5, float a6, float a7, float a8,
-                           D3D_TLVERTEX * v, float a10)
+                           D3D_TLVERTEX *v, float a10)
 {
     memset(v, 0, 0xC0);
     for (int i = 0; i < 6; ++i)
@@ -245,7 +246,7 @@ void __stdcall BuildQuadU2(float a1, float a2, float a3, float a4, float a5, flo
 }
 
 void __stdcall BuildQuadRot(float a1, float a2, float a3, float a4, float a5, float a6, float a7, float a8,
-                            D3D_TLVERTEX * v, int a10)
+                            D3D_TLVERTEX *v, int a10)
 {
     memset(v, 0, 0xC0);
     for (int i = 0; i < 6; ++i)
@@ -287,7 +288,7 @@ void __stdcall BuildQuadRot(float a1, float a2, float a3, float a4, float a5, fl
 }
 
 void __stdcall BuildRotatedQuad(float a1, float a2, float a3, float a4, float a5, float a6, float a7, float a8,
-                                D3D_TLVERTEX * v)
+                                D3D_TLVERTEX *v)
 {
     float halfWidth = a2 * 0.5f;
     memset(v, 0, 0xC0);
@@ -331,7 +332,7 @@ void __stdcall BuildRotatedQuad(float a1, float a2, float a3, float a4, float a5
 
 int NAVIGATOR::UpdateCompassUV(int id, void *, float scale)
 {
-    NAV_ENTITY_OBJ * e = (NAV_ENTITY_OBJ *)m_api->v40((dword)id);
+    NAV_ENTITY_OBJ *e = (NAV_ENTITY_OBJ *)m_api->v40((dword)id);
     if (!e)
         return 0;
     float v7 = e->m_screenX / m_map.m_worldToMapScale * 0.00390625f;
@@ -354,7 +355,7 @@ int NAVIGATOR::UpdateCompassUV(int id, void *, float scale)
 
 int NAVIGATOR::RotateCompassUV(int id, void *)
 {
-    NAV_ENTITY_OBJ * e = (NAV_ENTITY_OBJ *)m_api->v40((dword)id);
+    NAV_ENTITY_OBJ *e = (NAV_ENTITY_OBJ *)m_api->v40((dword)id);
     if (!e)
         return 0;
     double ang = (double)e->m_angle + 3.141592653589793;
@@ -380,17 +381,17 @@ int NAVIGATOR::UpdateModeText(int a2, int a3)
         char String1[256];
         switch (a2)
         {
-        case 1:
-            strcpy(String2, m_world.m_musicNames[a3]);
-            break;
-        case 2:
-            strcpy(String2, aWin);
-            break;
-        case 3:
-            strcpy(String2, aDie);
-            break;
-        default:
-            break;
+            case 1:
+                strcpy(String2, m_world.m_musicNames[a3]);
+                break;
+            case 2:
+                strcpy(String2, aWin);
+                break;
+            case 3:
+                strcpy(String2, aDie);
+                break;
+            default:
+                break;
         }
         m_service3->s07(String1);
         result = _strcmpi(String1, String2);

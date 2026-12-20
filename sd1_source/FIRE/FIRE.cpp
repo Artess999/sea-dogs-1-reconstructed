@@ -13,7 +13,7 @@ FIRE_BASE::FIRE_BASE()
     m_handle = -1;
 }
 
-dword FIRE_BASE::Init(void * api)
+dword FIRE_BASE::Init(void *api)
 {
     (void)api;
     m_flags = 0x10;
@@ -26,7 +26,7 @@ dword FIRE_BASE::Realize(dword delta)
     return 0;
 }
 
-dword FIRE_BASE::ProcessMessage(MESSAGE * message)
+dword FIRE_BASE::ProcessMessage(MESSAGE *message)
 {
     (void)message;
     return 0;
@@ -56,12 +56,12 @@ dword FIRE_BASE::f4(dword a, dword b)
     return 1;
 }
 
-__declspec(dllexport) Entity * CreateEntity()
+__declspec(dllexport) Entity *CreateEntity()
 {
     return new FIRE;
 }
 
-dword FIRE::Init(void * api)
+dword FIRE::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -87,7 +87,7 @@ dword FIRE::Init(void * api)
     return 1;
 }
 
-dword FIRE::ProcessMessage(MESSAGE * message)
+dword FIRE::ProcessMessage(MESSAGE *message)
 {
     if (!message)
         return 0;
@@ -107,7 +107,7 @@ dword FIRE::ProcessMessage(MESSAGE * message)
         m_pos.y = *cursor.floats++;
         m_pos.z = *cursor.floats;
 
-        FIRE_NODE * node = (FIRE_NODE *)((VAPI *)m_api)->v40(m_20);
+        FIRE_NODE *node = (FIRE_NODE *)((VAPI *)m_api)->v40(m_20);
         if (node)
         {
             float cy = (float)cos(node->ay);
@@ -141,7 +141,7 @@ dword FIRE::f4(dword a, dword b)
     float px = m_pos.x;
     float py = m_pos.y;
     float pz = m_pos.z;
-    dword out[3] = { 0, 0, 0 };
+    dword out[3] = {0, 0, 0};
     VEC3_UNION pos;
 
     pos.x = px;
@@ -157,7 +157,7 @@ dword FIRE::f4(dword a, dword b)
 
     for (long i = 49; i >= 0; --i)
     {
-        FIRE_PARTICLE * p = &m_particles[i];
+        FIRE_PARTICLE *p = &m_particles[i];
 
         if (p->ratio < 1.0f)
         {
@@ -178,7 +178,7 @@ dword FIRE::Realize(dword delta)
     float px = m_pos.x;
     float py = m_pos.y;
     float pz = m_pos.z;
-    dword out[3] = { 0, 0, 0 };
+    dword out[3] = {0, 0, 0};
     VEC3_UNION pos;
 
     pos.x = px;
@@ -229,7 +229,7 @@ dword FIRE::Realize(dword delta)
     long alive = 0;
     for (long i = 49; i >= 0; --i)
     {
-        FIRE_PARTICLE * p = &m_particles[i];
+        FIRE_PARTICLE *p = &m_particles[i];
 
         if (p->ratio >= 1.0)
             continue;

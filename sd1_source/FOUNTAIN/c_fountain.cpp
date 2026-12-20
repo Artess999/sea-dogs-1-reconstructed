@@ -9,12 +9,12 @@
 
 static FOUNTAIN_MESH g_mesh;
 
-__declspec(dllexport) Entity * CreateEntity()
+__declspec(dllexport) Entity *CreateEntity()
 {
     return new FOUNTAIN;
 }
 
-dword FOUNTAIN::Init(void * api)
+dword FOUNTAIN::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -45,9 +45,9 @@ dword FOUNTAIN::Init(void * api)
     return 1;
 }
 
-dword FOUNTAIN::ProcessMessage(MESSAGE * message)
+dword FOUNTAIN::ProcessMessage(MESSAGE *message)
 {
-    FOUNTAIN_MESSAGE_CURSOR cursor = { &message->reserved };
+    FOUNTAIN_MESSAGE_CURSOR cursor = {&message->reserved};
 
     if (message->head.type == 0x0E)
     {
@@ -107,7 +107,7 @@ dword FOUNTAIN::f4(dword delta, dword viewIndex)
         float dir[3];
     };
 
-    FOUNTAIN_VIEW * view = (FOUNTAIN_VIEW *)m_api->v75(m_api->v73(viewIndex));
+    FOUNTAIN_VIEW *view = (FOUNTAIN_VIEW *)m_api->v75(m_api->v73(viewIndex));
     float dt = (float)delta * 0.001f;
 
     for (int i = 0; i < m_count; i++)

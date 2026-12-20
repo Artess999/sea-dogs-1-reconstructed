@@ -7,17 +7,17 @@
 //   0x4101B0 G04_CACHE::GetTrack             (G04)
 // ---------------------------------------------------------------------------
 
-static int G11_BindTexture(ENGINE * self, int textureIndex, int stage)
+static int G11_BindTexture(ENGINE *self, int textureIndex, int stage)
 {
     return reinterpret_cast<ENGINE_CONTEXT *>(self)->BindTexture(textureIndex, stage);
 }
 
-static ENGINE_GEOMETRY_DATA * G11_FindGeometry(ENGINE_CACHE * cache, ENGINE_MESH_VERTEX ** vertexStart,
-                                               const word ** indexStart, int geometryIndex, int meshIndex)
+static ENGINE_GEOMETRY_DATA *G11_FindGeometry(ENGINE_CACHE *cache, ENGINE_MESH_VERTEX **vertexStart,
+                                              const word **indexStart, int geometryIndex, int meshIndex)
 {
-    void * base = 0;
-    void * indices = 0;
-    G04_TRACK * track = reinterpret_cast<G04_CACHE *>(cache)->GetTrack(&base, &indices, geometryIndex, meshIndex);
+    void *base = 0;
+    void *indices = 0;
+    G04_TRACK *track = reinterpret_cast<G04_CACHE *>(cache)->GetTrack(&base, &indices, geometryIndex, meshIndex);
     *vertexStart = static_cast<ENGINE_MESH_VERTEX *>(base);
     *indexStart = static_cast<const word *>(indices);
     return reinterpret_cast<ENGINE_GEOMETRY_DATA *>(track);
@@ -27,9 +27,9 @@ static ENGINE_GEOMETRY_DATA * G11_FindGeometry(ENGINE_CACHE * cache, ENGINE_MESH
 // Globals owned by this translation unit.
 // ---------------------------------------------------------------------------
 
-ENGINE_SCREEN_VERTEX g_geometryVertexBuffer[32768]; // 0x451F58
-ENGINE_SCREEN_VERTEX g_clippedVertexBuffer[256];    // 0x44D740
-dword g_geometryCullFlag;                           // 0x44D720
+ENGINE_SCREEN_VERTEX g_geometryVertexBuffer[32768];  // 0x451F58
+ENGINE_SCREEN_VERTEX g_clippedVertexBuffer[256];     // 0x44D740
+dword g_geometryCullFlag;                            // 0x44D720
 
 // ---------------------------------------------------------------------------
 // Internal helpers for the clip-polygon routine.
@@ -56,7 +56,7 @@ static dword LerpColor(dword c0, dword c1, double t)
     return ((dword)a << 24) | ((dword)r & 0x00FF0000) | ((dword)g & 0x0000FF00) | ((dword)b & 0x000000FF);
 }
 
-static void CopyClipVertex(ENGINE * self, int dst, int src)
+static void CopyClipVertex(ENGINE *self, int dst, int src)
 {
     self->m_clipA[dst] = self->m_clipA[src];
     self->m_clipB[dst] = self->m_clipB[src];
@@ -69,7 +69,7 @@ static void CopyClipVertex(ENGINE * self, int dst, int src)
 
 // Intersect the edge prev -> cur with the plane Y = scale * X and write the
 // result to a scratch slot of the polygon arrays.
-static void ComputeIntersection(ENGINE * self, double * clipX, double * clipY, double * clipOther, float scale, int cur,
+static void ComputeIntersection(ENGINE *self, double *clipX, double *clipY, double *clipOther, float scale, int cur,
                                 int prev, int scratch)
 {
     if (clipX[cur] == clipX[prev])
@@ -94,11 +94,11 @@ static void ComputeIntersection(ENGINE * self, double * clipX, double * clipY, d
 //   plane 0: A*scaleA > C        plane 1: -A*scaleA > C
 //   plane 2: C*scaleB < B        plane 3: -C*scaleB > B
 // The scale fields already carry the sign the reference expects.
-static int ClipAgainstPlane(ENGINE * self, int plane)
+static int ClipAgainstPlane(ENGINE *self, int plane)
 {
-    double * clipX;
-    double * clipY;
-    double * clipOther;
+    double *clipX;
+    double *clipY;
+    double *clipOther;
     float scale;
     bool greater;
 
@@ -221,11 +221,11 @@ void ENGINE::RenderGeometry(int geometryIndex, int meshIndex, dword flags)
         g_activeDepthAlphaScale = g_clipScaleB;
 
     int savedMeshIndex = meshIndex;
-    ENGINE_MESH_VERTEX * vertexStart = 0;
-    const word * indexStart = 0;
-    ENGINE_GEOMETRY_DATA * geometry =
+    ENGINE_MESH_VERTEX *vertexStart = 0;
+    const word *indexStart = 0;
+    ENGINE_GEOMETRY_DATA *geometry =
         G11_FindGeometry(&g_geometryCache, &vertexStart, &indexStart, geometryIndex, meshIndex);
-    ENGINE_GEOMETRY_HEADER & header = geometry->header;
+    ENGINE_GEOMETRY_HEADER &header = geometry->header;
 
     if ((header.flags & 2) != 0)
         return;
@@ -289,8 +289,8 @@ void ENGINE::RenderGeometry(int geometryIndex, int meshIndex, dword flags)
 
     for (int i = 0; i < vertexCount; ++i)
     {
-        const ENGINE_MESH_VERTEX & src = vertexStart[i];
-        ENGINE_SCREEN_VERTEX & dst = g_geometryVertexBuffer[i];
+        const ENGINE_MESH_VERTEX &src = vertexStart[i];
+        ENGINE_SCREEN_VERTEX &dst = g_geometryVertexBuffer[i];
 
         float zClip = src.x * g_clipM20 + src.y * g_clipM21 + src.z * g_clipM22 + g_clipTz;
         float xyPart = src.x * g_clipM00 + src.y * g_clipM01;
@@ -331,7 +331,7 @@ void ENGINE::RenderGeometry(int geometryIndex, int meshIndex, dword flags)
 
     for (int subIndex = 0; subIndex < header.submeshCount; ++subIndex)
     {
-        ENGINE_SUBMESH & sub = header.submeshes[subIndex];
+        ENGINE_SUBMESH &sub = header.submeshes[subIndex];
         G11_BindTexture(this, sub.textureIndex, subIndex);
         m_device->SetTextureStageState((dword)subIndex, 2, sub.arg2);
         m_device->SetTextureStageState((dword)subIndex, 3, sub.arg3);
@@ -351,18 +351,18 @@ void ENGINE::RenderGeometry(int geometryIndex, int meshIndex, dword flags)
 
 void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
 {
-    ENGINE_MESH_VERTEX * vertexStart = 0;
-    const word * indexStart = 0;
-    ENGINE_GEOMETRY_DATA * geometry =
+    ENGINE_MESH_VERTEX *vertexStart = 0;
+    const word *indexStart = 0;
+    ENGINE_GEOMETRY_DATA *geometry =
         G11_FindGeometry(&g_geometryCache, &vertexStart, &indexStart, geometryIndex, meshIndex);
-    ENGINE_GEOMETRY_HEADER & header = geometry->header;
+    ENGINE_GEOMETRY_HEADER &header = geometry->header;
 
     if (header.vertexCount > 0)
     {
         for (int i = 0; i < header.vertexCount; ++i)
         {
-            const ENGINE_MESH_VERTEX & src = vertexStart[i];
-            ENGINE_TRANSFORMED_VERTEX & dst = g_transformedVertices[i];
+            const ENGINE_MESH_VERTEX &src = vertexStart[i];
+            ENGINE_TRANSFORMED_VERTEX &dst = g_transformedVertices[i];
 
             float xClip = g_clipM02 * src.z + g_clipM01 * src.y + g_clipM00 * src.x + g_clipTx;
             float yClip = g_clipM12 * src.z + g_clipM11 * src.y + g_clipM10 * src.x + g_clipTy;
@@ -413,7 +413,7 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
         {
             for (int s = 0; s < header.submeshCount; ++s)
             {
-                ENGINE_SUBMESH & sub = header.submeshes[s];
+                ENGINE_SUBMESH &sub = header.submeshes[s];
                 G11_BindTexture(this, sub.textureIndex, s);
                 m_device->SetTextureStageState((dword)s, 2, sub.arg2);
                 m_device->SetTextureStageState((dword)s, 3, sub.arg3);
@@ -424,13 +424,13 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
             v83 = 0;
         }
 
-        const word * tri = indexStart + triIndex * 3;
+        const word *tri = indexStart + triIndex * 3;
         int i0 = tri[0];
         int i1 = tri[1];
         int i2 = tri[2];
-        ENGINE_TRANSFORMED_VERTEX & v0 = g_transformedVertices[i0];
-        ENGINE_TRANSFORMED_VERTEX & v1 = g_transformedVertices[i1];
-        ENGINE_TRANSFORMED_VERTEX & v2 = g_transformedVertices[i2];
+        ENGINE_TRANSFORMED_VERTEX &v0 = g_transformedVertices[i0];
+        ENGINE_TRANSFORMED_VERTEX &v1 = g_transformedVertices[i1];
+        ENGINE_TRANSFORMED_VERTEX &v2 = g_transformedVertices[i2];
 
         int c0 = v0.clipFlags[0] + v1.clipFlags[0] + v2.clipFlags[0];
         int c1 = v0.clipFlags[1] + v1.clipFlags[1] + v2.clipFlags[1];
@@ -459,11 +459,11 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
             if (skipTriangle)
                 continue;
 
-            const ENGINE_TRANSFORMED_VERTEX * triVerts[3] = { &v0, &v1, &v2 };
+            const ENGINE_TRANSFORMED_VERTEX *triVerts[3] = {&v0, &v1, &v2};
             for (int k = 0; k < 3; ++k)
             {
-                const ENGINE_TRANSFORMED_VERTEX & tv = *triVerts[k];
-                ENGINE_SCREEN_VERTEX & out = g_clippedVertexBuffer[v83 + k];
+                const ENGINE_TRANSFORMED_VERTEX &tv = *triVerts[k];
+                ENGINE_SCREEN_VERTEX &out = g_clippedVertexBuffer[v83 + k];
                 out.screenX = tv.screenX;
                 out.screenY = tv.screenY;
                 out.fog = tv.fog;
@@ -479,10 +479,10 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
             continue;
         }
 
-        const ENGINE_TRANSFORMED_VERTEX * triVerts[3] = { &v0, &v1, &v2 };
+        const ENGINE_TRANSFORMED_VERTEX *triVerts[3] = {&v0, &v1, &v2};
         for (int j = 0; j < 3; ++j)
         {
-            const ENGINE_TRANSFORMED_VERTEX & tv = *triVerts[j];
+            const ENGINE_TRANSFORMED_VERTEX &tv = *triVerts[j];
             m_clipA[j] = tv.clipX;
             m_clipB[j] = tv.clipY;
             m_clipC[j] = tv.clipZ;
@@ -501,8 +501,8 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
             double dB2 = m_clipB[2] - m_clipB[0];
             double dC1 = m_clipC[1] - m_clipC[0];
             double dC2 = m_clipC[2] - m_clipC[0];
-            double det = (dA1 * dB2 - dA2 * dB1) * m_clipC[0] + (dC1 * dA2 - dC2 * dA1) * m_clipB[0] +
-                         (dC2 * dB1 - dC1 * dB2) * m_clipA[0];
+            double det = (dA1 * dB2 - dA2 * dB1) * m_clipC[0] + (dC1 * dA2 - dC2 * dA1) * m_clipB[0]
+                         + (dC2 * dB1 - dC1 * dB2) * m_clipA[0];
             if (!(det < 0.0))
                 keepTriangle = false;
         }
@@ -519,7 +519,7 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
 
         while (valid < 3)
         {
-            ENGINE_SCREEN_VERTEX & out = g_clippedVertexBuffer[v83 + valid];
+            ENGINE_SCREEN_VERTEX &out = g_clippedVertexBuffer[v83 + valid];
             double invZ = (double)g_invZScale / m_clipC[valid];
             out.invZ = (float)invZ;
 
@@ -546,8 +546,8 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
             out.screenX = (float)(proj * m_clipA[valid] + m_screenOffsetX);
             out.screenY = (float)(m_screenOffsetY - proj * m_clipB[valid]);
 
-            if (!(out.screenX < m_clipRight && out.screenX >= m_clipLeft && out.screenY < m_clipBottom &&
-                  out.screenY >= m_clipTop))
+            if (!(out.screenX < m_clipRight && out.screenX >= m_clipLeft && out.screenY < m_clipBottom
+                  && out.screenY >= m_clipTop))
                 break;
             ++valid;
         }
@@ -563,7 +563,7 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
             g_clippedVertexBuffer[dstIdx] = g_clippedVertexBuffer[v83];
             g_clippedVertexBuffer[dstIdx + 1] = g_clippedVertexBuffer[dstIdx - 1];
 
-            ENGINE_SCREEN_VERTEX & out = g_clippedVertexBuffer[dstIdx + 2];
+            ENGINE_SCREEN_VERTEX &out = g_clippedVertexBuffer[dstIdx + 2];
             double invZ = (double)g_invZScale / m_clipC[k];
             out.invZ = (float)invZ;
 
@@ -590,8 +590,8 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
             out.screenX = (float)(proj * m_clipA[k] + m_screenOffsetX);
             out.screenY = (float)(m_screenOffsetY - proj * m_clipB[k]);
 
-            if (out.screenX < m_clipRight && out.screenX >= m_clipLeft && out.screenY < m_clipBottom &&
-                out.screenY >= m_clipTop)
+            if (out.screenX < m_clipRight && out.screenX >= m_clipLeft && out.screenY < m_clipBottom
+                && out.screenY >= m_clipTop)
                 kept += 3;
         }
 
@@ -602,7 +602,7 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
     {
         for (int s = 0; s < header.submeshCount; ++s)
         {
-            ENGINE_SUBMESH & sub = header.submeshes[s];
+            ENGINE_SUBMESH &sub = header.submeshes[s];
             G11_BindTexture(this, sub.textureIndex, s);
             m_device->SetTextureStageState((dword)s, 2, sub.arg2);
             m_device->SetTextureStageState((dword)s, 3, sub.arg3);

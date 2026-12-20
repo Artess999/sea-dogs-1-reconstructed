@@ -34,7 +34,7 @@ void RansackWindowBase::NoopArg(int)
 // 0x10001690
 RansackWindow::~RansackWindow()
 {
-    Ransack2D * d = m_2d;
+    Ransack2D *d = m_2d;
     if (d)
     {
         d->~Ransack2D();
@@ -110,7 +110,7 @@ int RansackWindow::Update()
     }
     if (m_038)
     {
-        RansackButton * button = m_slots[m_buttonOrder[m_currentButton]].m_widget;
+        RansackButton *button = m_slots[m_buttonOrder[m_currentButton]].m_widget;
         button->SetState(1);
         RansackBlit(m_008, m_018, m_01C, 0);
     }
@@ -128,7 +128,7 @@ int RansackWindow::MouseMove(int a2)
 }
 
 // 0x10001A00 (slot 7)
-BOOL RansackWindow::OnNotify(void * p)
+BOOL RansackWindow::OnNotify(void *p)
 {
     return p != 0;
 }
@@ -142,43 +142,43 @@ int RansackWindow::Input(int a2, int a3, int a4)
     {
         switch (a3)
         {
-        default:
-            break;
-        case 27:
-            if (m_dialogFlags & 8)
-            {
-                m_slots[3].m_widget->m_24 = 1;
-                m_slots[3].m_widget->GetCallback();
-            }
-            if (m_dialogFlags & 2)
-            {
-                m_slots[1].m_widget->m_24 = 1;
-                m_slots[1].m_widget->GetCallback();
-            }
-            break;
-        case 37:
-            m_slots[m_buttonOrder[m_currentButton]].m_widget->SetState(0);
-            if (m_currentButton > 0)
-                m_currentButton = m_currentButton - 1;
-            else
-                m_currentButton = m_buttonCount - 1;
-            m_slots[m_buttonOrder[m_currentButton]].m_widget->SetState(1);
-            break;
-        case 39:
-            m_slots[m_buttonOrder[m_currentButton]].m_widget->SetState(0);
-            if (m_currentButton < m_buttonCount - 1)
-                m_currentButton = m_currentButton + 1;
-            else
-                m_currentButton = 0;
-            m_slots[m_buttonOrder[m_currentButton]].m_widget->SetState(1);
-            break;
-        case 13:
-            if (m_currentButton >= 0)
-            {
-                m_slots[m_buttonOrder[m_currentButton]].m_widget->m_24 = 1;
-                m_slots[m_buttonOrder[m_currentButton]].m_widget->GetCallback();
-            }
-            break;
+            default:
+                break;
+            case 27:
+                if (m_dialogFlags & 8)
+                {
+                    m_slots[3].m_widget->m_24 = 1;
+                    m_slots[3].m_widget->GetCallback();
+                }
+                if (m_dialogFlags & 2)
+                {
+                    m_slots[1].m_widget->m_24 = 1;
+                    m_slots[1].m_widget->GetCallback();
+                }
+                break;
+            case 37:
+                m_slots[m_buttonOrder[m_currentButton]].m_widget->SetState(0);
+                if (m_currentButton > 0)
+                    m_currentButton = m_currentButton - 1;
+                else
+                    m_currentButton = m_buttonCount - 1;
+                m_slots[m_buttonOrder[m_currentButton]].m_widget->SetState(1);
+                break;
+            case 39:
+                m_slots[m_buttonOrder[m_currentButton]].m_widget->SetState(0);
+                if (m_currentButton < m_buttonCount - 1)
+                    m_currentButton = m_currentButton + 1;
+                else
+                    m_currentButton = 0;
+                m_slots[m_buttonOrder[m_currentButton]].m_widget->SetState(1);
+                break;
+            case 13:
+                if (m_currentButton >= 0)
+                {
+                    m_slots[m_buttonOrder[m_currentButton]].m_widget->m_24 = 1;
+                    m_slots[m_buttonOrder[m_currentButton]].m_widget->GetCallback();
+                }
+                break;
         }
     }
     m_2d->ProcessEvent(&pt, a2, a3, a4);
@@ -186,7 +186,7 @@ int RansackWindow::Input(int a2, int a3, int a4)
 }
 
 // 0x10001BE0
-int RansackWindow::OpenDialog(int a2, char * source, int a4, int a5, int a6)
+int RansackWindow::OpenDialog(int a2, char *source, int a4, int a5, int a6)
 {
     m_callbackData = (dword)a4;
     m_buttonCount = 0;
@@ -244,7 +244,7 @@ int RansackWindow::OpenDialog(int a2, char * source, int a4, int a5, int a6)
         m_slots[3].m_widget->OffsetPosition((int)(x - 65.0f), m_slots[3].m_widget->m_rect.top);
     }
 
-    RansackButton * current = m_slots[m_buttonOrder[m_currentButton]].m_widget;
+    RansackButton *current = m_slots[m_buttonOrder[m_currentButton]].m_widget;
     current->SetState(1);
     int result = m_editControl->SetText(source);
     m_03C = 1;
@@ -253,7 +253,7 @@ int RansackWindow::OpenDialog(int a2, char * source, int a4, int a5, int a6)
 }
 
 // 0x10001EF0
-int __fastcall RansackWindowButtonNotify(RansackButton * button, RansackWindow * win)
+int __fastcall RansackWindowButtonNotify(RansackButton *button, RansackWindow *win)
 {
     int state = button->m_20;
     BOOL clicked = button->m_24 == 1;
@@ -278,33 +278,33 @@ int __fastcall RansackWindowButtonNotify(RansackButton * button, RansackWindow *
     {
         switch (button->m_1C)
         {
-        case 0:
-            if (win->m_callback)
-                win->m_callback(win->m_callbackData, 1);
-            result = unk_1001A840.UiRemove(win);
-            break;
-        case 1:
-            if (win->m_callback)
-                win->m_callback(win->m_callbackData, 2);
-            result = unk_1001A840.UiRemove(win);
-            break;
-        case 2:
-            if (win->m_callback)
-                win->m_callback(win->m_callbackData, 4);
-            result = unk_1001A840.UiRemove(win);
-            break;
-        case 3:
-            if (win->m_callback)
-                win->m_callback(win->m_callbackData, 8);
-            result = unk_1001A840.UiRemove(win);
-            break;
-        case 4:
-            if (win->m_callback)
-                win->m_callback(win->m_callbackData, 16);
-            result = unk_1001A840.UiRemove(win);
-            break;
-        default:
-            break;
+            case 0:
+                if (win->m_callback)
+                    win->m_callback(win->m_callbackData, 1);
+                result = unk_1001A840.UiRemove(win);
+                break;
+            case 1:
+                if (win->m_callback)
+                    win->m_callback(win->m_callbackData, 2);
+                result = unk_1001A840.UiRemove(win);
+                break;
+            case 2:
+                if (win->m_callback)
+                    win->m_callback(win->m_callbackData, 4);
+                result = unk_1001A840.UiRemove(win);
+                break;
+            case 3:
+                if (win->m_callback)
+                    win->m_callback(win->m_callbackData, 8);
+                result = unk_1001A840.UiRemove(win);
+                break;
+            case 4:
+                if (win->m_callback)
+                    win->m_callback(win->m_callbackData, 16);
+                result = unk_1001A840.UiRemove(win);
+                break;
+            default:
+                break;
         }
     }
     win->m_038 = 1;
@@ -312,7 +312,7 @@ int __fastcall RansackWindowButtonNotify(RansackButton * button, RansackWindow *
 }
 
 // 0x10002010
-int __fastcall RansackWindowEditNotify(RansackTextPanel * edit, RansackWindow * win)
+int __fastcall RansackWindowEditNotify(RansackTextPanel *edit, RansackWindow *win)
 {
     win->m_038 = 1;
     RansackBlitScaled(win->m_008, win->m_004, &edit->m_rect, 0, 0, 0);
@@ -325,7 +325,7 @@ int __fastcall RansackWindowEditNotify(RansackTextPanel * edit, RansackWindow * 
     {
         if (lineIndex < edit->m_lineCount)
         {
-            TEXT_LINE * line = &edit->m_lines[lineIndex];
+            TEXT_LINE *line = &edit->m_lines[lineIndex];
             char text[256];
             strncpy(text, line->start, line->count);
             text[line->count] = 0;
@@ -340,18 +340,18 @@ int __fastcall RansackWindowEditNotify(RansackTextPanel * edit, RansackWindow * 
 }
 
 // 0x100021C0
-int RANSACK_FLEET_OVERLAY::AddShip(void * shipPtr)
+int RANSACK_FLEET_OVERLAY::AddShip(void *shipPtr)
 {
     if (!shipPtr)
         return 3;
-    RANSACK_FLEET_SHIP_OVERLAY * ship = reinterpret_cast<RANSACK_FLEET_SHIP_OVERLAY *>(shipPtr);
+    RANSACK_FLEET_SHIP_OVERLAY *ship = reinterpret_cast<RANSACK_FLEET_SHIP_OVERLAY *>(shipPtr);
     int slot = 1;
     for (int i = 0; m_ships[i]; ++i)
     {
         if (++slot >= 8)
             return 2;
     }
-    RANSACK_FLEET_OVERLAY * oldFleet = ship->m_fleet;
+    RANSACK_FLEET_OVERLAY *oldFleet = ship->m_fleet;
     m_ships[slot - 1] = ship;
     if (oldFleet)
     {
@@ -366,7 +366,7 @@ int RANSACK_FLEET_OVERLAY::AddShip(void * shipPtr)
         }
         if (oldSlot < 7)
         {
-            RANSACK_FLEET_SHIP_OVERLAY ** dst = &oldFleet->m_ships[oldSlot - 1];
+            RANSACK_FLEET_SHIP_OVERLAY **dst = &oldFleet->m_ships[oldSlot - 1];
             int count = 7 - oldSlot;
             do
             {
@@ -381,9 +381,9 @@ int RANSACK_FLEET_OVERLAY::AddShip(void * shipPtr)
 }
 
 // 0x10002280
-int RANSACK_FLEET_OVERLAY::RemoveSlot(void * shipPtr)
+int RANSACK_FLEET_OVERLAY::RemoveSlot(void *shipPtr)
 {
-    RANSACK_FLEET_SHIP_OVERLAY * ship = reinterpret_cast<RANSACK_FLEET_SHIP_OVERLAY *>(shipPtr);
+    RANSACK_FLEET_SHIP_OVERLAY *ship = reinterpret_cast<RANSACK_FLEET_SHIP_OVERLAY *>(shipPtr);
     if (!ship)
         return 3;
     int slot = 0;

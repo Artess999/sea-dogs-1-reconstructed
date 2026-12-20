@@ -11,7 +11,7 @@
 // Surface / API registration helpers.
 // ---------------------------------------------------------------------------
 // 0x10012B20
-void __fastcall RegisterApi2D(API2D * api2d)
+void __fastcall RegisterApi2D(API2D *api2d)
 {
     g_api2dGlobal = api2d;
     for (int i = 0; i < 0x400; ++i)
@@ -51,7 +51,7 @@ void __fastcall ReleaseSurfaces()
 }
 
 // 0x10012C60
-dword __fastcall CreateSurface(RECT * rect)
+dword __fastcall CreateSurface(RECT *rect)
 {
     dword result = g_api2dGlobal->v02(rect);
     if ((int)result >= 0)
@@ -60,7 +60,7 @@ dword __fastcall CreateSurface(RECT * rect)
 }
 
 // 0x10012C90
-int __fastcall LoadTextureName(const char * name, const char * prefix)
+int __fastcall LoadTextureName(const char *name, const char *prefix)
 {
     char buffer[256];
     buffer[0] = g_texturePrefixA[0];
@@ -74,7 +74,7 @@ int __fastcall LoadTextureName(const char * name, const char * prefix)
 }
 
 // 0x10012D40
-int __fastcall LoadCachedImage(const char * name, const char * prefix)
+int __fastcall LoadCachedImage(const char *name, const char *prefix)
 {
     char key[256];
     key[0] = g_texturePrefixB[0];
@@ -101,7 +101,7 @@ int __fastcall LoadCachedImage(const char * name, const char * prefix)
 }
 
 // 0x10012F40
-void __fastcall ClipScreenRects(RECT * src, RECT * dst)
+void __fastcall ClipScreenRects(RECT *src, RECT *dst)
 {
     int screenWidth = (int)(g_scaleX * 800.0f + 0.3f);
     int screenHeight = (int)(g_scaleY * 600.0f + 0.3f);
@@ -141,7 +141,7 @@ void __fastcall ClipScreenRects(RECT * src, RECT * dst)
 }
 
 // 0x10013090
-void __fastcall ClipRects(RECT * a1, RECT * a2, RECT * a3)
+void __fastcall ClipRects(RECT *a1, RECT *a2, RECT *a3)
 {
     int v5, v6, v7, v12, v13, v14, v15, v16, v17, v18, v19, v20, v21;
     float v22, v8;
@@ -222,7 +222,7 @@ int __fastcall BlitImageAuto(int surface, int image, int dx, int dy, int flag)
 }
 
 // 0x10013330
-int __fastcall BlitImageRect(int surface, int image, RECT * dst, int flag)
+int __fastcall BlitImageRect(int surface, int image, RECT *dst, int flag)
 {
     RECT src;
     if (surface >= -2 && image >= 0)
@@ -235,7 +235,7 @@ int __fastcall BlitImageRect(int surface, int image, RECT * dst, int flag)
 }
 
 // 0x10013390
-int __fastcall BlitImage(dword surface, int image, RECT * rect, int dx, int dy, int flag)
+int __fastcall BlitImage(dword surface, int image, RECT *rect, int dx, int dy, int flag)
 {
     int result = 0;
     if ((int)surface >= -2 && image >= 0)
@@ -250,7 +250,7 @@ int __fastcall BlitImage(dword surface, int image, RECT * rect, int dx, int dy, 
 }
 
 // 0x10013400
-int __fastcall BlitRect(int a1, int a2, RECT * a3, dword, dword, dword a6)
+int __fastcall BlitRect(int a1, int a2, RECT *a3, dword, dword, dword a6)
 {
     int result = 0;
     RECT src;
@@ -268,7 +268,7 @@ int __fastcall BlitRect(int a1, int a2, RECT * a3, dword, dword, dword a6)
 }
 
 // 0x100134A0
-void __fastcall DrawImageRaw(int surface, int image, RECT * src, RECT * dst, int flag)
+void __fastcall DrawImageRaw(int surface, int image, RECT *src, RECT *dst, int flag)
 {
     if (surface >= -2 && image >= 0)
     {
@@ -281,7 +281,7 @@ void __fastcall DrawImageRaw(int surface, int image, RECT * src, RECT * dst, int
 // STATUS_FONT (0x9FD6C bytes)
 // ---------------------------------------------------------------------------
 // 0x10011E90
-STATUS_FONT::STATUS_FONT(VAPI * api, API2D * api2d)
+STATUS_FONT::STATUS_FONT(VAPI *api, API2D *api2d)
 {
     RECT rc;
     rc.left = 0;
@@ -327,7 +327,7 @@ STATUS_FONT::~STATUS_FONT()
 }
 
 // 0x10012020
-int STATUS_FONT::GetFont(char * faceName, int size)
+int STATUS_FONT::GetFont(char *faceName, int size)
 {
     float v17 = m_scale;
     float v22 = 1.0f;
@@ -339,7 +339,7 @@ int STATUS_FONT::GetFont(char * faceName, int size)
     char pszFaceName[256];
     strcpy(pszFaceName, faceName);
 
-    GAME_INFO * info = (GAME_INFO *)m_api->v31();
+    GAME_INFO *info = (GAME_INFO *)m_api->v31();
     if (info)
     {
         sscanf(m_path->GetString(info->m_name, faceName), aFDDS, &v22, &cWeight, &v21, pszFaceName);
@@ -350,7 +350,7 @@ int STATUS_FONT::GetFont(char * faceName, int size)
     int v18 = 0;
     if (m_fontCount > 0)
     {
-        STATUS_FONT_ENTRY * fe = m_fonts;
+        STATUS_FONT_ENTRY *fe = m_fonts;
         for (; v9 < m_fontCount; ++v9, ++fe)
         {
             if (fe->height == v8 && _strcmpi(faceName, fe->faceName) == 0)
@@ -359,12 +359,12 @@ int STATUS_FONT::GetFont(char * faceName, int size)
         v18 = v9;
     }
 
-    STATUS_FONT_ENTRY * v11 = &m_fonts[v9];
+    STATUS_FONT_ENTRY *v11 = &m_fonts[v9];
     v11->font = CreateFontA(2 * v8, 0, 0, 0, cWeight, 0, 0, 0, v21 != 0 ? 204 : 1, 2, 0, 1, 2, pszFaceName);
     v11->height = v8;
     strcpy(v11->faceName, faceName);
     v11->bold = 0;
-    char * v12 = _strlwr(v11->faceName);
+    char *v12 = _strlwr(v11->faceName);
     if (!_strcmpi(v12, String2))
         v11->bold = 1;
 
@@ -374,7 +374,7 @@ int STATUS_FONT::GetFont(char * faceName, int size)
     char String[2];
     String[1] = 0;
     SIZE psizl;
-    STATUS_GLYPH * v14 = v11->glyphs;
+    STATUS_GLYPH *v14 = v11->glyphs;
     do
     {
         String[0] = (char)v20;
@@ -394,13 +394,13 @@ int STATUS_FONT::GetFont(char * faceName, int size)
 }
 
 // 0x10012740
-int STATUS_FONT::GetFontId(const char * faceName, int size)
+int STATUS_FONT::GetFontId(const char *faceName, int size)
 {
     return GetFont((char *)faceName, size);
 }
 
 // 0x10012680
-void STATUS_FONT::Measure(const char * str, int size, int, const char * sample, int * outHalf, int * outHeight)
+void STATUS_FONT::Measure(const char *str, int size, int, const char *sample, int *outHalf, int *outHeight)
 {
     int fontId = GetFont((char *)str, size);
     int v5 = 0;
@@ -415,7 +415,7 @@ void STATUS_FONT::Measure(const char * str, int size, int, const char * sample, 
 }
 
 // 0x10012760
-void STATUS_FONT::MeasureFont(int fontId, const char * str, int * outWidth, int * outHeight)
+void STATUS_FONT::MeasureFont(int fontId, const char *str, int *outWidth, int *outHeight)
 {
     int v5 = 0;
     if (m_fonts[fontId].bold)
@@ -431,9 +431,9 @@ void STATUS_FONT::MeasureFont(int fontId, const char * str, int * outWidth, int 
 // 0x10011AB0
 void STATUS_FONT::BlendSurfaces(int a2, int a3)
 {
-    dword * v32 = (dword *)m_api2d->v11(a3);
+    dword *v32 = (dword *)m_api2d->v11(a3);
     g_blendSrcPitch = m_api2d->v07(a3, 0);
-    WORD * v33 = (WORD *)m_api2d->v11(a2);
+    WORD *v33 = (WORD *)m_api2d->v11(a2);
     g_blendDstPitch = m_api2d->v07(a2, 0);
     g_blendAvg = 0;
     if (m_api2d->v14())
@@ -460,19 +460,19 @@ void STATUS_FONT::BlendSurfaces(int a2, int a3)
     g_blendWidth = info.right;
     g_blendHeight = info.bottom;
     g_blendRow = 0;
-    dword * src = v32;
-    WORD * dst = v33;
+    dword *src = v32;
+    WORD *dst = v33;
     dword srcPitch = g_blendSrcPitch / sizeof(dword);
     dword dstPitch = g_blendDstPitch / sizeof(WORD);
     do
     {
-        dword * row = src;
-        WORD * drow = dst;
+        dword *row = src;
+        WORD *drow = dst;
         g_blendCol = 0;
         do
         {
             dword p0 = row[0];
-            dword * rowNext = row + srcPitch;
+            dword *rowNext = row + srcPitch;
             dword p1 = *rowNext;
             dword v19 = p1 | p0;
             if (v19)
@@ -507,7 +507,7 @@ void STATUS_FONT::BlendSurfaces(int a2, int a3)
 }
 
 // 0x10011D50
-void STATUS_FONT::ClipBlit(dword surface, RECT * a3, RECT * a4)
+void STATUS_FONT::ClipBlit(dword surface, RECT *a3, RECT *a4)
 {
     if ((int)surface < 0)
         return;
@@ -554,8 +554,8 @@ void STATUS_FONT::ClipBlit(dword surface, RECT * a3, RECT * a4)
 }
 
 // 0x10012280
-long __cdecl STATUS_DrawText(STATUS_FONT * font, char * face, int size, int surface, int x, int y, char flags,
-                             char flags2, COLORREF color, char * fmt, ...)
+long __cdecl STATUS_DrawText(STATUS_FONT *font, char *face, int size, int surface, int x, int y, char flags,
+                             char flags2, COLORREF color, char *fmt, ...)
 {
     LONG result;
     LONG fontId;

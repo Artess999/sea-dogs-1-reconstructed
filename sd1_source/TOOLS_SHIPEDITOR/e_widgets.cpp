@@ -1,13 +1,13 @@
 #include <string.h>
 #include "TOOLS_SHIPEDITOR.h"
 
-void __fastcall SetWidgetContext(VAPI * api, dword owner)
+void __fastcall SetWidgetContext(VAPI *api, dword owner)
 {
     g_widgetApi = api;
     g_eventOwner = (int)owner;
 }
 
-int __fastcall CreateEditControl(int id, float x, float y, float w, float h, const char * text, int param)
+int __fastcall CreateEditControl(int id, float x, float y, float w, float h, const char *text, int param)
 {
     float rect[4];
     float sx;
@@ -63,7 +63,7 @@ int __fastcall CreateBackgroundControl(int id, float x, float y, float w, float 
     return handle;
 }
 
-int __fastcall CreateSpinControl(dword * out, int value, int low, int high, int id, float x, float y, float w, float h,
+int __fastcall CreateSpinControl(dword *out, int value, int low, int high, int id, float x, float y, float w, float h,
                                  int param)
 {
     float rect[4];
@@ -92,7 +92,7 @@ int __fastcall CreateSpinControl(dword * out, int value, int low, int high, int 
     return (int)*out;
 }
 
-int __fastcall CreateMenuControl(dword * out, int id, float x, float y, float w, float h, int param)
+int __fastcall CreateMenuControl(dword *out, int id, float x, float y, float w, float h, int param)
 {
     float rect[4];
     float sx;
@@ -119,7 +119,7 @@ int __fastcall CreateMenuControl(dword * out, int id, float x, float y, float w,
     return (int)*out;
 }
 
-int __fastcall CreateListControl(dword * out, int id, float x, float y, float w, float h, const char * title, int rows)
+int __fastcall CreateListControl(dword *out, int id, float x, float y, float w, float h, const char *title, int rows)
 {
     float rect[4];
     float sx;

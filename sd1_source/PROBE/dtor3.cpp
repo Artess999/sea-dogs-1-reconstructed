@@ -5,6 +5,7 @@
 // ??1Derived? The reference's slot 0 is one 73-byte body with the work inline.
 
 int g_counter = 0;
+
 extern "C" void g_work(int v)
 {
     g_counter += v;
@@ -12,31 +13,36 @@ extern "C" void g_work(int v)
 
 class Base
 {
-  public:
+public:
     Base()
     {
     }
+
     virtual ~Base()
     {
     }
+
     virtual int Run()
     {
         return 0;
     }
+
     char pad[0x40];
 };
 
 // A: destructor with a body, defined in the class
 class A : public Base
 {
-  public:
+public:
     A()
     {
     }
+
     virtual ~A()
     {
         g_work(1);
     }
+
     virtual int Run()
     {
         return 1;
@@ -46,11 +52,13 @@ class A : public Base
 // B: destructor with a body, defined out of line
 class B : public Base
 {
-  public:
+public:
     B()
     {
     }
+
     virtual ~B();
+
     virtual int Run()
     {
         return 2;
@@ -62,12 +70,13 @@ B::~B()
     g_work(2);
 }
 
-__declspec(dllexport) Base * MakeA(char * n)
+__declspec(dllexport) Base *MakeA(char *n)
 {
     (void)n;
     return new A;
 }
-__declspec(dllexport) Base * MakeB(char * n)
+
+__declspec(dllexport) Base *MakeB(char *n)
 {
     (void)n;
     return new B;

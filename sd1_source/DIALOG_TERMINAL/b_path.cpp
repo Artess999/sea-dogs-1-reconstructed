@@ -21,10 +21,10 @@ static char g_deadFormat4[15] = "%d,%d,%d,%d,%s";
 static char g_deadFormat5[6] = "%d,%d";
 char g_default[28];
 
-static const char * __fastcall FindMarker(const char * a1, const char * a2)
+static const char *__fastcall FindMarker(const char *a1, const char *a2)
 {
-    const char * p = a1;
-    const char * saved;
+    const char *p = a1;
+    const char *saved;
     int len;
     int mlen;
     int pos;
@@ -42,7 +42,7 @@ static const char * __fastcall FindMarker(const char * a1, const char * a2)
         n = len;
         do
         {
-            const char * start = p;
+            const char *start = p;
             if (*p == *a2)
             {
                 int j = 0;
@@ -73,7 +73,7 @@ fail:
     return 0;
 }
 
-static const char * __fastcall ExtractToken(const char * src, char * dst, const char * delim)
+static const char *__fastcall ExtractToken(const char *src, char *dst, const char *delim)
 {
     if (!src || !dst || !delim)
         return 0;
@@ -103,7 +103,7 @@ DT_PATH::~DT_PATH()
 {
 }
 
-DT_PATH::DT_PATH(const char * file, const char * dir, const char * lang)
+DT_PATH::DT_PATH(const char *file, const char *dir, const char *lang)
 {
     GetCurrentDirectoryA(0xFF, m_dir);
     memcpy(&m_dir[strlen(m_dir)], g_slash, 2);
@@ -122,15 +122,15 @@ DT_PATH::DT_PATH(const char * file, const char * dir, const char * lang)
         sprintf(m_ini, g_interfaceFormat, lang);
 }
 
-const char * DT_PATH::ResolveIni(char * source)
+const char *DT_PATH::ResolveIni(char *source)
 {
     char destination[1024];
     char keyName[1024];
     char returned[1024];
     memset(destination, 0, sizeof(destination));
-    const char * result = FindMarker(source, g_hashA);
-    const char * p = source;
-    const char * marker = result;
+    const char *result = FindMarker(source, g_hashA);
+    const char *p = source;
+    const char *marker = result;
     if (result)
     {
         do
@@ -150,7 +150,7 @@ const char * DT_PATH::ResolveIni(char * source)
     return result;
 }
 
-void DT_PATH::GetKey(char * buffer, const char * key)
+void DT_PATH::GetKey(char *buffer, const char *key)
 {
     if (buffer && key)
     {
@@ -159,18 +159,18 @@ void DT_PATH::GetKey(char * buffer, const char * key)
     }
 }
 
-const char * DT_PATH::ResolveAt(const char * app, char * source)
+const char *DT_PATH::ResolveAt(const char *app, char *source)
 {
     char ReturnedString[1024];
     char v20[1024];
     char Destination[1024];
     char KeyName[1024];
     memset(Destination, 0, sizeof(Destination));
-    const char * v4 = source;
-    const char * result = FindMarker(source, g_atA);
-    const char * v6 = result;
-    const char * v17 = 0;
-    const char * v18 = 0;
+    const char *v4 = source;
+    const char *result = FindMarker(source, g_atA);
+    const char *v6 = result;
+    const char *v17 = 0;
+    const char *v18 = 0;
     if (result)
     {
         while (1)
@@ -217,7 +217,7 @@ const char * DT_PATH::ResolveAt(const char * app, char * source)
     return result;
 }
 
-char * DT_PATH::GetString(const char * app, const char * key)
+char *DT_PATH::GetString(const char *app, const char *key)
 {
     char expanded[1024];
     GetPrivateProfileStringA(app, key, &g_default[8], m_key, 0x400, m_dir);

@@ -13,7 +13,7 @@ ICON_HP::ICON_HP()
     m_healthChecks = 0;
 }
 
-int ICON_HP::Setup(int a2, RECT rcA, RECT rcB, SERVICE * service)
+int ICON_HP::Setup(int a2, RECT rcA, RECT rcB, SERVICE *service)
 {
     (void)a2;
     m_service = service;
@@ -92,7 +92,7 @@ int ICON_HP::Setup(int a2, RECT rcA, RECT rcB, SERVICE * service)
     return 1;
 }
 
-int ICON_HP::SetupEx(SQC_SHIP_OBJECT * ship, int texture, RECT rcA, SERVICE * service, RECT rcB, RECT rcC)
+int ICON_HP::SetupEx(SQC_SHIP_OBJECT *ship, int texture, RECT rcA, SERVICE *service, RECT rcB, RECT rcC)
 {
     if (!Setup(texture, rcA, rcB, service))
         return 0;
@@ -123,7 +123,7 @@ int ICON_HP::SetupEx(SQC_SHIP_OBJECT * ship, int texture, RECT rcA, SERVICE * se
     return 1;
 }
 
-void ICON_HP::SetRect(const RECT * rc)
+void ICON_HP::SetRect(const RECT *rc)
 {
     if (!m_owner)
         return;
@@ -156,7 +156,7 @@ void ICON_HP::Realize()
         if (m_owner && m_service)
         {
             Flash(0);
-            SQC_SHIP_OBJECT * ship = (SQC_SHIP_OBJECT *)m_owner;
+            SQC_SHIP_OBJECT *ship = (SQC_SHIP_OBJECT *)m_owner;
             dword flags = ship->m_AC;
             if ((flags & 2) == 0)
             {
@@ -233,7 +233,7 @@ void ICON_HP::Update()
         }
     }
 
-    for (SQC_ICON_BAR * bar = &m_bars[0]; bar < &m_bars[3]; ++bar)
+    for (SQC_ICON_BAR *bar = &m_bars[0]; bar < &m_bars[3]; ++bar)
     {
         m_faces[8].x = (float)width * bar->m_10 + (float)m_rect.left;
         m_faces[9].x = m_faces[8].x;

@@ -19,10 +19,10 @@ char g_deadFormat3[12] = "%d,%d,%d,%d";
 char g_deadFormat4[15] = "%d,%d,%d,%d,%s";
 char g_deadFormat5[6] = "%d,%d";
 
-static const char * __fastcall FindMarker(const char * a1, const char * a2)
+static const char *__fastcall FindMarker(const char *a1, const char *a2)
 {
-    const char * p = a1;
-    const char * saved;
+    const char *p = a1;
+    const char *saved;
     int len;
     int mlen;
     int pos;
@@ -40,7 +40,7 @@ static const char * __fastcall FindMarker(const char * a1, const char * a2)
         n = len;
         do
         {
-            const char * start = p;
+            const char *start = p;
             if (*p == *a2)
             {
                 int j = 0;
@@ -71,7 +71,7 @@ fail:
     return 0;
 }
 
-static const char * __fastcall ExtractToken(const char * src, char * dst, const char * delim)
+static const char *__fastcall ExtractToken(const char *src, char *dst, const char *delim)
 {
     if (!src || !dst || !delim)
         return 0;
@@ -105,7 +105,7 @@ TARGET_PATH::~TARGET_PATH()
 {
 }
 
-TARGET_PATH::TARGET_PATH(const char * a2, const char * a3, const char * a4)
+TARGET_PATH::TARGET_PATH(const char *a2, const char *a3, const char *a4)
 {
     GetCurrentDirectoryA(0xFF, m_dir);
     strcat(m_dir, "\\");
@@ -124,16 +124,16 @@ TARGET_PATH::TARGET_PATH(const char * a2, const char * a3, const char * a4)
         sprintf(m_ini, g_interfaceFormat, a4);
 }
 
-void TARGET_PATH::ResolveIni(char * source)
+void TARGET_PATH::ResolveIni(char *source)
 {
     char destination[1024];
     char keyName[1024];
     char returned[1024];
-    const char * p;
+    const char *p;
 
     memset(destination, 0, sizeof(destination));
     p = source;
-    const char * marker = FindMarker(source, g_hashA);
+    const char *marker = FindMarker(source, g_hashA);
     if (marker)
     {
         do

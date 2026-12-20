@@ -15,7 +15,7 @@ SPYGLASS_BASE::SPYGLASS_BASE()
     m_10 = (dword)-1;
 }
 
-dword SPYGLASS_BASE::Init(void * api)
+dword SPYGLASS_BASE::Init(void *api)
 {
     (void)api;
     m_0C = 0x10;
@@ -45,7 +45,7 @@ dword SPYGLASS_BASE::Realize(dword delta)
     return 0;
 }
 
-dword SPYGLASS_BASE::ProcessMessage(MESSAGE * message)
+dword SPYGLASS_BASE::ProcessMessage(MESSAGE *message)
 {
     (void)message;
     return 0;
@@ -58,7 +58,7 @@ dword SPYGLASS_BASE::f4(dword a, dword b)
     return 1;
 }
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
     return new SPYGLASS;

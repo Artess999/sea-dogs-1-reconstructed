@@ -17,7 +17,7 @@ FISH_GROUP::~FISH_GROUP()
 {
 }
 
-void FISH_GROUP::Add(FISH_UNIT * unit)
+void FISH_GROUP::Add(FISH_UNIT *unit)
 {
     if (m_count < 1)
         m_units[m_count++] = unit;
@@ -48,7 +48,7 @@ void FISH_GROUP::Clear()
     m_forceX = 0.0f;
 }
 
-void FISH_GROUP::AddForce(FISH_GROUP * other)
+void FISH_GROUP::AddForce(FISH_GROUP *other)
 {
     float dx = m_x - other->m_x;
     float dz = m_z - other->m_z;
@@ -132,7 +132,7 @@ void FISH_GROUP::Update(float x, float z, float delta)
 
     for (int i = 0; i < m_count; ++i)
     {
-        FISH_UNIT * unit = m_units[i];
+        FISH_UNIT *unit = m_units[i];
         unit->m_04 = visible;
         float s = (float)sin(unit->m_yaw);
         float c = (float)cos(unit->m_yaw);

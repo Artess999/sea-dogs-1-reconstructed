@@ -12,7 +12,7 @@ TARGET_BASE::TARGET_BASE()
     m_handle = -1;
 }
 
-dword TARGET_BASE::Init(void * api)
+dword TARGET_BASE::Init(void *api)
 {
     (void)api;
     m_flags = 0x10;
@@ -25,7 +25,7 @@ dword TARGET_BASE::Realize(dword delta)
     return 0;
 }
 
-dword TARGET_BASE::ProcessMessage(MESSAGE * message)
+dword TARGET_BASE::ProcessMessage(MESSAGE *message)
 {
     (void)message;
     return 0;
@@ -56,7 +56,7 @@ dword TARGET_BASE::f4(dword a, dword b)
 }
 
 // 0x100037B0: fills one face record (color arrives in edx).
-void __fastcall SetupFace(TEXTURED_FACE * face, int color, float x, float y, float u, float v, float a, float b,
+void __fastcall SetupFace(TEXTURED_FACE *face, int color, float x, float y, float u, float v, float a, float b,
                           int back)
 {
     face->x = x;
@@ -89,7 +89,7 @@ void TARGET_PANEL::Draw()
     m_owner->v12(&m_face[3], (dword)m_handle);
 }
 
-dword TARGET_PANEL::Setup(long handle, RECT rc, TARGET_SERVICE * owner)
+dword TARGET_PANEL::Setup(long handle, RECT rc, TARGET_SERVICE *owner)
 {
     m_owner = owner;
 
@@ -144,7 +144,7 @@ dword TARGET_PANEL::Setup(long handle, RECT rc, TARGET_SERVICE * owner)
     return 1;
 }
 
-dword TARGET_PANEL::SetupTextured(long texture, RECT rcA, TARGET_SERVICE * owner, RECT rcB, RECT rcC)
+dword TARGET_PANEL::SetupTextured(long texture, RECT rcA, TARGET_SERVICE *owner, RECT rcB, RECT rcC)
 {
     if (!Setup(texture, rcA, owner))
         return 0;
@@ -185,7 +185,7 @@ dword TARGET_SYSTEMDATA::GetItemCount(dword index)
     return m_itemCounts[index];
 }
 
-int TARGET_SYSTEMDATA::FindTypeA(char * name)
+int TARGET_SYSTEMDATA::FindTypeA(char *name)
 {
     if (!m_typeNamesA)
         return -1;
@@ -200,7 +200,7 @@ int TARGET_SYSTEMDATA::FindTypeA(char * name)
     return -1;
 }
 
-int TARGET_SYSTEMDATA::FindTypeB(char * name)
+int TARGET_SYSTEMDATA::FindTypeB(char *name)
 {
     if (!m_typeNamesB)
         return -1;

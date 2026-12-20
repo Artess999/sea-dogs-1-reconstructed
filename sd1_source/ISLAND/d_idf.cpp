@@ -31,7 +31,7 @@ ISLAND_IDF::~ISLAND_IDF()
     m_cacheNext = 0;
 }
 
-BOOL ISLAND_IDF::Open(const char * filename)
+BOOL ISLAND_IDF::Open(const char *filename)
 {
     m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (m_hFile == INVALID_HANDLE_VALUE)
@@ -141,7 +141,7 @@ BOOL ISLAND_IDF::LoadRecord(int index)
     return 1;
 }
 
-const char * ISLAND_IDF::FindField(int record, const char * fieldName)
+const char *ISLAND_IDF::FindField(int record, const char *fieldName)
 {
     if (record >= m_recordCount)
         return 0;

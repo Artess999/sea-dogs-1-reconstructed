@@ -9,7 +9,7 @@ WSPOPUP_PANEL::WSPOPUP_PANEL()
     memset(&m_rectA, 0, sizeof(m_rectA));
 }
 
-dword WSPOPUP_PANEL::Setup(long handle, RECT rc, SERVICE * owner)
+dword WSPOPUP_PANEL::Setup(long handle, RECT rc, SERVICE *owner)
 {
     m_owner = owner;
 
@@ -64,7 +64,7 @@ dword WSPOPUP_PANEL::Setup(long handle, RECT rc, SERVICE * owner)
     return 1;
 }
 
-dword WSPOPUP_PANEL::SetupTextured(long texture, RECT rcA, SERVICE * owner, RECT rcB, RECT rcC)
+dword WSPOPUP_PANEL::SetupTextured(long texture, RECT rcA, SERVICE *owner, RECT rcB, RECT rcC)
 {
     if (!Setup(texture, rcA, owner))
         return 0;
@@ -94,7 +94,7 @@ dword WSPOPUP_PANEL::SetupTextured(long texture, RECT rcA, SERVICE * owner, RECT
     return 1;
 }
 
-void WSPOPUP_PANEL::SetRect(RECT * rc)
+void WSPOPUP_PANEL::SetRect(RECT *rc)
 {
     m_rectA = *rc;
 

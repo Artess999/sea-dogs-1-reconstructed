@@ -11,12 +11,12 @@
 // first face, made in Init. Explicit zero initialization keeps these in .data
 // in declaration order; plain zero-filled statics would move to .bss, where
 // VC6 orders them by size and drops g_gap, shifting g_face by 8 bytes.
-static TEXTURED_FACE g_face[5] = { { 0 } }; // 0x100077d0
-static dword g_gap[2] = { 0, 0 };           // 0x10007870, unreferenced
-static char g_interface[0xE4] = { 0 };      // 0x10007878
-static dword g_texture = 0;                 // 0x1000795c
+static TEXTURED_FACE g_face[5] = {{0}};  // 0x100077d0
+static dword g_gap[2] = {0, 0};          // 0x10007870, unreferenced
+static char g_interface[0xE4] = {0};     // 0x10007878
+static dword g_texture = 0;              // 0x1000795c
 
-dword SHADER::Init(void * api)
+dword SHADER::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -160,55 +160,55 @@ dword SHADER::f4(dword a, dword b)
 // Type 0x4046 seeks the fade to the value in the first word; type 0x0D starts a
 // fade: target sign picks the direction, the second word is the "apply alpha"
 // flag and the third the frame count.
-dword SHADER::ProcessMessage(MESSAGE * message)
+dword SHADER::ProcessMessage(MESSAGE *message)
 {
     if (!message)
         return (dword)-1;
 
     MESSAGE_HEAD msg = message->head;
-    SHADER_MESSAGE_CURSOR cursor = { &message->reserved };
+    SHADER_MESSAGE_CURSOR cursor = {&message->reserved};
 
     switch ((long)msg.type)
     {
-    case 0x0D:
-    {
-        m_base = m_ratio;
-        m_base2 = m_alpha;
-        m_target = *cursor.words++;
-        m_current = 0;
-        m_flag = cursor.words[0];
-        m_end = (long)cursor.words[1];
-
-        if ((long)m_target > 0)
+        case 0x0D:
         {
-            m_base = 0.0f;
-            m_base2 = 0.0f;
+            m_base = m_ratio;
+            m_base2 = m_alpha;
+            m_target = *cursor.words++;
+            m_current = 0;
+            m_flag = cursor.words[0];
+            m_end = (long)cursor.words[1];
 
-            if (m_flag)
-                m_material->v09(0.0f);
+            if ((long)m_target > 0)
+            {
+                m_base = 0.0f;
+                m_base2 = 0.0f;
 
-            m_scale = 1.0f - m_base;
-            m_scale2 = 1.0f - m_base2;
+                if (m_flag)
+                    m_material->v09(0.0f);
+
+                m_scale = 1.0f - m_base;
+                m_scale2 = 1.0f - m_base2;
+            }
+
+            if ((long)m_target < 0)
+            {
+                m_base = 1.0f;
+                m_base2 = 1.0f;
+
+                if (m_flag)
+                    m_material->v09(1.0f);
+
+                m_scale = -m_base;
+                m_scale2 = -m_base2;
+            }
+
+            break;
         }
 
-        if ((long)m_target < 0)
-        {
-            m_base = 1.0f;
-            m_base2 = 1.0f;
-
-            if (m_flag)
-                m_material->v09(1.0f);
-
-            m_scale = -m_base;
-            m_scale2 = -m_base2;
-        }
-
-        break;
-    }
-
-    case 0x4046:
-        m_current = (long)*cursor.words;
-        return 1;
+        case 0x4046:
+            m_current = (long)*cursor.words;
+            return 1;
     }
 
     return 1;

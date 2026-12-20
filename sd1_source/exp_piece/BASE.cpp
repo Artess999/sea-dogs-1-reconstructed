@@ -11,7 +11,7 @@ EXP_PIECE_BASE::EXP_PIECE_BASE()
     m_handle = -1;
 }
 
-dword EXP_PIECE_BASE::Init(void * api)
+dword EXP_PIECE_BASE::Init(void *api)
 {
     (void)api;
     m_flags = 0x10;
@@ -41,7 +41,7 @@ dword EXP_PIECE_BASE::Realize(dword delta)
     return 0;
 }
 
-dword EXP_PIECE_BASE::ProcessMessage(MESSAGE * message)
+dword EXP_PIECE_BASE::ProcessMessage(MESSAGE *message)
 {
     (void)message;
     return 0;
@@ -54,7 +54,7 @@ dword EXP_PIECE_BASE::f4(dword a, dword b)
     return 1;
 }
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
     return new EXP_PIECE;

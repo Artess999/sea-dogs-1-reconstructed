@@ -11,7 +11,7 @@ LIGHTNING_BASE::LIGHTNING_BASE()
     m_handle0 = -1;
 }
 
-dword LIGHTNING_BASE::Init(void * api)
+dword LIGHTNING_BASE::Init(void *api)
 {
     (void)api;
     m_flags = 0x10;
@@ -41,7 +41,7 @@ dword LIGHTNING_BASE::Realize(dword delta)
     return 0;
 }
 
-dword LIGHTNING_BASE::ProcessMessage(MESSAGE * message)
+dword LIGHTNING_BASE::ProcessMessage(MESSAGE *message)
 {
     (void)message;
     return 0;

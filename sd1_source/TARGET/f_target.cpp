@@ -42,13 +42,13 @@ void TARGET_QUAD::Setup(float left, float right, float bottom, float top)
     face[5].b = 1.0f;
 }
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
     return new TARGET;
 }
 
-dword TARGET::Init(void * api)
+dword TARGET::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)
@@ -63,17 +63,17 @@ dword TARGET::Init(void * api)
 
     char Buffer[256];
     int size[4];
-    GAME_INFO * info = (GAME_INFO *)m_api->v31();
+    GAME_INFO *info = (GAME_INFO *)m_api->v31();
     if (info)
     {
         int i = 0;
         {
-            TARGET_SHIP * ship = g_targetData.m_ships;
+            TARGET_SHIP *ship = g_targetData.m_ships;
             while (i < g_targetData.m_shipCount)
             {
                 sprintf(Buffer, aResourceTextsS, info->name, ship->m_filename);
                 memset(ship->m_name, 0, 0x40);
-                FILE * f = fopen(Buffer, aRb);
+                FILE *f = fopen(Buffer, aRb);
                 if (f)
                 {
                     fread(ship->m_name, 0x40, 1, f);
@@ -86,12 +86,12 @@ dword TARGET::Init(void * api)
 
         i = 0;
         {
-            GAME_ISLAND_VIEW * island = g_targetData.m_islands;
+            GAME_ISLAND_VIEW *island = g_targetData.m_islands;
             while (i < g_targetData.m_islandCount)
             {
                 sprintf(Buffer, aResourceTextsS_0, info->name, island->m_40);
                 memset(island->m_00, 0, 0x40);
-                FILE * f = fopen(Buffer, aRb);
+                FILE *f = fopen(Buffer, aRb);
                 if (f)
                 {
                     fread(island->m_00, 0x40, 1, f);
@@ -135,19 +135,19 @@ dword TARGET::Init(void * api)
         m_api->v29(size + 2);
 
         {
-            RECT rc = { 0, 0, 0x100, 0x32 };
-            RECT rcB = { 0, 0, 0x100, 0x40 };
-            RECT rcC = { 0, 1, 0x100, 0x34 };
+            RECT rc = {0, 0, 0x100, 0x32};
+            RECT rcB = {0, 0, 0x100, 0x40};
+            RECT rcC = {0, 1, 0x100, 0x34};
             OffsetRect(&rc, 5, 5);
             m_panel1.SetupTextured(m_service->v06(aIconsMessageTe), rc, m_service, rcB, rcC);
         }
 
         {
-            RECT rcB = { 0, 0, 0x100, 0x40 };
-            RECT rcC = { 0, 1, 0x100, 0x34 };
-            RECT rcB3 = { 0, 0, 0x40, 0x40 };
-            RECT rcC3 = { 0, 1, 0x40, 0x34 };
-            RECT rc2 = { 0, 0, 0x100, 0x32 };
+            RECT rcB = {0, 0, 0x100, 0x40};
+            RECT rcC = {0, 1, 0x100, 0x34};
+            RECT rcB3 = {0, 0, 0x40, 0x40};
+            RECT rcC3 = {0, 1, 0x40, 0x34};
+            RECT rc2 = {0, 0, 0x100, 0x32};
             OffsetRect(&rc2, size[2] - 0x105, 5);
             m_panel2.SetupTextured(m_service->v06(aIconsMessageTe_0), rc2, m_service, rcB, rcC);
 
@@ -196,12 +196,12 @@ dword TARGET::Init(void * api)
         {
             if (m_goodsCount >= 32 || !goodsFile.FindField(m_goodsCount, aName_6))
                 break;
-            const char * fn = goodsFile.FindField(m_goodsCount, aFilename_6);
+            const char *fn = goodsFile.FindField(m_goodsCount, aFilename_6);
             if (fn)
             {
                 sprintf(Buffer, aResourceTextsS_1, info->name, fn);
                 memset(m_goodsNames[m_goodsCount], 0, 0x40);
-                FILE * f = fopen(Buffer, aRb);
+                FILE *f = fopen(Buffer, aRb);
                 if (f)
                 {
                     fread(m_goodsNames[m_goodsCount], 0x40, 1, f);
@@ -221,7 +221,7 @@ void TARGET::UpdateGeometry()
     float fA, fB, fC, fD, fE, fF, fG, fH, fI, fJ;
 
     m_api->v29(size);
-    TARGET_VIEW * view = (TARGET_VIEW *)m_api->v75(0);
+    TARGET_VIEW *view = (TARGET_VIEW *)m_api->v75(0);
 
     fA = (float)view->m_34;
     Default.m_faces[0].u = 0.0f;

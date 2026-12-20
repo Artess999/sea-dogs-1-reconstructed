@@ -5,13 +5,13 @@
 #include <string.h>
 #include "SQUAD_CONTROL.h"
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
     return new SQUAD_CONTROL;
 }
 
-dword SQUAD_CONTROL::Init(void * apiPtr)
+dword SQUAD_CONTROL::Init(void *apiPtr)
 {
     m_api = (VAPI *)apiPtr;
     if (!m_api)
@@ -101,11 +101,11 @@ dword SQUAD_CONTROL::Init(void * apiPtr)
         }
 
         m_6683C = m_api->v35(aMarker, 128, 0);
-        SQC_GAME_INFO * info = (SQC_GAME_INFO *)m_api->v31();
+        SQC_GAME_INFO *info = (SQC_GAME_INFO *)m_api->v31();
         if (!info)
             return 0;
 
-        SQC_PATH * path = new SQC_PATH(g_sqzPathExtraB, g_sqzPathExtraA, info->m_74);
+        SQC_PATH *path = new SQC_PATH(g_sqzPathExtraB, g_sqzPathExtraA, info->m_74);
         if (!path)
             return 0;
         char buffer[256];
@@ -139,7 +139,7 @@ dword SQUAD_CONTROL::Init(void * apiPtr)
     }
 }
 
-dword SQUAD_CONTROL::ProcessMessage(MESSAGE * message)
+dword SQUAD_CONTROL::ProcessMessage(MESSAGE *message)
 {
     try
     {
@@ -193,7 +193,7 @@ dword SQUAD_CONTROL::Realize(dword delta)
         {
             if (m_entries[idx].m_ship)
                 continue;
-            SQC_ENTITY * ent = (SQC_ENTITY *)m_api->v40(m_entries[idx].m_shipId);
+            SQC_ENTITY *ent = (SQC_ENTITY *)m_api->v40(m_entries[idx].m_shipId);
             if (!ent)
             {
                 DelShip(m_entries[idx].m_shipId);
@@ -286,272 +286,278 @@ dword SQUAD_CONTROL::f5(dword iMsg, dword wParam, dword lParam)
                     m_66840 = (m_66840 == 0);
                 switch (((SQC_KEY_TABLE *)g_keyTable)->Find(0, wParam))
                 {
-                case 12:
-                    switch (m_65898)
-                    {
-                    case 1:
-                        ActivateSelection();
-                        break;
-                    case 3:
-                        SelectNextShip();
-                        break;
-                    case 4:
-                        CycleActionNext();
-                        break;
-                    case 5:
-                        CycleCommandNext();
-                        break;
-                    default:
-                        return 0;
-                    }
-                    break;
-                case 13:
-                    SetSquadActive(1);
-                    switch (m_65898)
-                    {
-                    case 1:
-                        if (m_entries[m_selectedIndex].m_ship == m_playerShip)
+                    case 12:
+                        switch (m_65898)
                         {
-                            m_65898 = 5;
-                            m_command.SetText(g_sqzInfoText[m_66828]);
+                            case 1:
+                                ActivateSelection();
+                                break;
+                            case 3:
+                                SelectNextShip();
+                                break;
+                            case 4:
+                                CycleActionNext();
+                                break;
+                            case 5:
+                                CycleCommandNext();
+                                break;
+                            default:
+                                return 0;
                         }
-                        else
-                        {
-                            m_65898 = 4;
-                            m_command.SetText(g_sqzMsgText[m_entries[m_selectedIndex].m_data.m_334]);
-                        }
+                        break;
+                    case 13:
                         SetSquadActive(1);
-                        break;
-                    case 3:
-                    {
-                        (VAPI_EVENT_OF(m_api))(m_api, 14, m_6683C, 0, aLb, -1, 0);
-                        m_65898 = 1;
-                        SetSquadActive(0);
-                        int v21 = m_selectedIndex;
-                        if (v21 != FindPlayerIndex())
+                        switch (m_65898)
                         {
-                            SQC_ENTRY & e = m_entries[v21];
-                            if (e.m_data.m_334 == 1)
-                            {
-                                SQC_SHIP_OBJECT * target = (SQC_SHIP_OBJECT *)e.m_data.m_338;
-                                if (target)
-                                    (VAPI_EVENT_OF(m_api))(m_api, 2007, e.m_shipId, m_04, aLl_2, 5, target->m_id);
-                            }
-                            else if (e.m_data.m_334 == 2)
-                            {
-                                SQC_SHIP_OBJECT * target = (SQC_SHIP_OBJECT *)e.m_data.m_338;
-                                if (target)
-                                    (VAPI_EVENT_OF(m_api))(m_api, 2007, e.m_shipId, m_04, aLl_6, 5, target->m_id);
-                            }
-                        }
-                        int v25 = m_selectedIndex;
-                        if (v25 == FindPlayerIndex() && m_66828 == 3)
-                        {
-                            SQC_SHIP_OBJECT * target = (SQC_SHIP_OBJECT *)m_entries[v25].m_data.m_338;
-                            if (target)
-                            {
-                                SQC_ENTITY * ent = (SQC_ENTITY *)m_api->v40(target->m_id);
-                                if (ent)
+                            case 1:
+                                if (m_entries[m_selectedIndex].m_ship == m_playerShip)
                                 {
-                                    (VAPI_EVENT_OF(m_api))(m_api, 17, 0, 2, aS_11, strlen(aSkipTime_0) + 1, aSkipTime);
-                                    dword v27 = m_api->v05(aShip_0, aShip);
-                                    if (ent->m_08 == v27)
-                                        (VAPI_EVENT_OF(m_api))(m_api, 2007, 3, 0, aLl_3, 8, target->m_id);
-                                    else
-                                        (VAPI_EVENT_OF(m_api))(m_api, 2007, 3, 0, aLl_4, 7, (dword)-1);
+                                    m_65898 = 5;
+                                    m_command.SetText(g_sqzInfoText[m_66828]);
                                 }
+                                else
+                                {
+                                    m_65898 = 4;
+                                    m_command.SetText(g_sqzMsgText[m_entries[m_selectedIndex].m_data.m_334]);
+                                }
+                                SetSquadActive(1);
+                                break;
+                            case 3:
+                            {
+                                (VAPI_EVENT_OF(m_api))(m_api, 14, m_6683C, 0, aLb, -1, 0);
+                                m_65898 = 1;
+                                SetSquadActive(0);
+                                int v21 = m_selectedIndex;
+                                if (v21 != FindPlayerIndex())
+                                {
+                                    SQC_ENTRY &e = m_entries[v21];
+                                    if (e.m_data.m_334 == 1)
+                                    {
+                                        SQC_SHIP_OBJECT *target = (SQC_SHIP_OBJECT *)e.m_data.m_338;
+                                        if (target)
+                                            (VAPI_EVENT_OF(m_api))(m_api, 2007, e.m_shipId, m_04, aLl_2, 5,
+                                                                   target->m_id);
+                                    }
+                                    else if (e.m_data.m_334 == 2)
+                                    {
+                                        SQC_SHIP_OBJECT *target = (SQC_SHIP_OBJECT *)e.m_data.m_338;
+                                        if (target)
+                                            (VAPI_EVENT_OF(m_api))(m_api, 2007, e.m_shipId, m_04, aLl_6, 5,
+                                                                   target->m_id);
+                                    }
+                                }
+                                int v25 = m_selectedIndex;
+                                if (v25 == FindPlayerIndex() && m_66828 == 3)
+                                {
+                                    SQC_SHIP_OBJECT *target = (SQC_SHIP_OBJECT *)m_entries[v25].m_data.m_338;
+                                    if (target)
+                                    {
+                                        SQC_ENTITY *ent = (SQC_ENTITY *)m_api->v40(target->m_id);
+                                        if (ent)
+                                        {
+                                            (VAPI_EVENT_OF(m_api))(m_api, 17, 0, 2, aS_11, strlen(aSkipTime_0) + 1,
+                                                                   aSkipTime);
+                                            dword v27 = m_api->v05(aShip_0, aShip);
+                                            if (ent->m_08 == v27)
+                                                (VAPI_EVENT_OF(m_api))(m_api, 2007, 3, 0, aLl_3, 8, target->m_id);
+                                            else
+                                                (VAPI_EVENT_OF(m_api))(m_api, 2007, 3, 0, aLl_4, 7, (dword)-1);
+                                        }
+                                    }
+                                }
+                                break;
+                            }
+                            case 4:
+                                switch (m_entries[m_selectedIndex].m_data.m_334)
+                                {
+                                    case 0:
+                                    {
+                                        m_65898 = 1;
+                                        SetSquadActive(0);
+                                        int v20 = FindPlayerIndex();
+                                        if (v20 >= 0)
+                                            (VAPI_EVENT_OF(m_api))(m_api, 2007, m_entries[m_selectedIndex].m_shipId,
+                                                                   m_04, aLl_1, 2, m_entries[v20].m_shipId);
+                                        break;
+                                    }
+                                    case 1:
+                                    case 2:
+                                        m_65898 = 3;
+                                        SelectNextShip();
+                                        SetSquadActive(1);
+                                        break;
+                                    case 3:
+                                        m_65898 = 1;
+                                        SetSquadActive(0);
+                                        (VAPI_EVENT_OF(m_api))(m_api, 2007, m_entries[m_selectedIndex].m_shipId, m_04,
+                                                               aL, 0);
+                                        break;
+                                    default:
+                                        return 0;
+                                }
+                                break;
+                            case 5:
+                                m_65898 = 1;
+                                SetSquadActive(0);
+                                switch (m_66828)
+                                {
+                                    case 0:
+                                        (VAPI_EVENT_OF(m_dispatch))(m_dispatch, 3001, 5, 0, aSs, strlen(aMap_2) + 1,
+                                                                    aMap_1, strlen(aMap_0) + 1, aMap);
+                                        (VAPI_EVENT_OF(m_dispatch))(m_dispatch, 3022, 5, 0, aS_5,
+                                                                    strlen(aGotomap_0) + 1, aGotomap);
+                                        break;
+                                    case 1:
+                                    {
+                                        SQC_SHIP_OBJECT *ship = m_playerShip;
+                                        if (ship)
+                                        {
+                                            dword flags = ship->m_94;
+                                            if (flags & 2)
+                                            {
+                                                int eventBuf[18];
+                                                memcpy(eventBuf, ship->m_468, sizeof(eventBuf));
+                                                eventBuf[16] = 2;
+                                                (VAPI_EVENT_OF(m_dispatch))(m_dispatch, 8000, 5, 0, aS_6, 72, eventBuf);
+                                                (VAPI_EVENT_OF(m_dispatch))(m_dispatch, 3010, 5, 0, 0);
+                                                (VAPI_EVENT_OF(m_dispatch))(m_dispatch, 3022, 5, 0, aS_7,
+                                                                            strlen(aGototown_4) + 1, aGototown_3);
+                                            }
+                                        }
+                                        break;
+                                    }
+                                    case 2:
+                                    {
+                                        SQC_SHIP_OBJECT *ship = m_playerShip;
+                                        SQC_SHIP_OBJECT *target = ship ? ship->m_98 : 0;
+                                        (VAPI_EVENT_OF(m_api))(m_api, 17, 0, 2, aS_8, strlen(aAbordageLoader_2) + 1,
+                                                               aAbordageLoader_1);
+                                        (VAPI_EVENT_OF(m_api))(m_api, 14, 3, 0, aLl_0, ship->m_id,
+                                                               target ? target->m_id : 0);
+                                        m_service3->v01(aGotoboard_0, 0, 0);
+                                        break;
+                                    }
+                                    case 3:
+                                        m_65898 = 3;
+                                        SelectNextShip();
+                                        SetSquadActive(1);
+                                        break;
+                                    case 4:
+                                    {
+                                        m_65898 = 1;
+                                        SQC_SHIP_OBJECT *ship = m_playerShip;
+                                        if (ship)
+                                        {
+                                            dword flags = ship->m_94;
+                                            if (flags & 0x10)
+                                            {
+                                                int eventBuf[18];
+                                                memcpy(eventBuf, ship->m_468, sizeof(eventBuf));
+                                                eventBuf[16] = 8;
+                                                (VAPI_EVENT_OF(m_dispatch))(m_dispatch, 8000, 5, 0, aS_9, 72, eventBuf);
+                                                (VAPI_EVENT_OF(m_dispatch))(m_dispatch, 3010, 5, 0, 0);
+                                                (VAPI_EVENT_OF(m_dispatch))(m_dispatch, 3022, 5, 0, aS_10,
+                                                                            strlen(aGototown_6) + 1, aGototown_5);
+                                            }
+                                        }
+                                        break;
+                                    }
+                                    default:
+                                        return 0;
+                                }
+                                break;
+                            default:
+                                return 0;
+                        }
+                        break;
+                    case 14:
+                    {
+                        SQC_SHIP_OBJECT *ship = m_playerShip;
+                        if (ship)
+                        {
+                            dword flags = ship->m_94;
+                            if (flags & 4)
+                            {
+                                SQC_SHIP_OBJECT *target = ship->m_98;
+                                dword v31 = (VAPI_EVENT_RET_OF(m_api))(m_api, 2007, ship->m_id, 0, aLl_5, 5,
+                                                                       target ? target->m_id : 0);
+                                dword id = m_api->v42(aPlane, 0);
+                                SQC_OBJECT_IFACE *plane = (SQC_OBJECT_IFACE *)m_api->v40(id);
+                                if (plane)
+                                    plane->v06(v31);
+                                (VAPI_EVENT_OF(m_api))(m_api, 17, 0, 2, aS_0, strlen(aAbordageLoader_0) + 1,
+                                                       aAbordageLoader);
+                                (VAPI_EVENT_OF(m_api))(m_api, 14, 3, 0, aLl, ship->m_id, target ? target->m_id : 0);
+                                m_service3->v01(aGotoboard, 0, 0);
+                            }
+                            else if ((flags & 2) && (flags & 0x40))
+                            {
+                                int eventBuf[18];
+                                memcpy(eventBuf, ship->m_468, sizeof(eventBuf));
+                                eventBuf[16] = 2;
+                                (VAPI_EVENT_OF(m_dispatch))(m_dispatch, 8000, 5, 0, aS_1, 72, eventBuf);
+                                (VAPI_EVENT_OF(m_dispatch))(m_dispatch, 3010, 5, 0, 0);
+                                (VAPI_EVENT_OF(m_dispatch))(m_dispatch, 3022, 5, 0, aS_2, strlen(aGototown_0) + 1,
+                                                            aGototown);
+                            }
+                            else if ((flags & 0x10) && (flags & 0x40))
+                            {
+                                int eventBuf[18];
+                                memcpy(eventBuf, ship->m_468, sizeof(eventBuf));
+                                eventBuf[16] = 8;
+                                (VAPI_EVENT_OF(m_dispatch))(m_dispatch, 8000, 5, 0, aS_3, 72, eventBuf);
+                                (VAPI_EVENT_OF(m_dispatch))(m_dispatch, 3010, 5, 0, 0);
+                                (VAPI_EVENT_OF(m_dispatch))(m_dispatch, 3022, 5, 0, aS_4, strlen(aGototown_2) + 1,
+                                                            aGototown_1);
                             }
                         }
                         break;
                     }
-                    case 4:
-                        switch (m_entries[m_selectedIndex].m_data.m_334)
+                    case 19:
+                    {
+                        dword v5 = m_66838 + 1;
+                        m_66838 = v5;
+                        if (v5 >= 3)
+                            m_66838 = 0;
+                        SQC_SHIP_OBJECT *ship = m_playerShip;
+                        dword v8 = (m_66838 << 8) | (ship->m_4B8 & 0xFFFF00FF);
+                        if (ship)
+                            ship->m_4B8 = v8;
+                        break;
+                    }
+                    case 21:
+                        m_66840 = 1;
+                        break;
+                    case 42:
+                        switch (m_65898)
                         {
-                        case 0:
-                        {
-                            m_65898 = 1;
-                            SetSquadActive(0);
-                            int v20 = FindPlayerIndex();
-                            if (v20 >= 0)
-                                (VAPI_EVENT_OF(m_api))(m_api, 2007, m_entries[m_selectedIndex].m_shipId, m_04, aLl_1, 2,
-                                                       m_entries[v20].m_shipId);
-                            break;
-                        }
-                        case 1:
-                        case 2:
-                            m_65898 = 3;
-                            SelectNextShip();
-                            SetSquadActive(1);
-                            break;
-                        case 3:
-                            m_65898 = 1;
-                            SetSquadActive(0);
-                            (VAPI_EVENT_OF(m_api))(m_api, 2007, m_entries[m_selectedIndex].m_shipId, m_04, aL, 0);
-                            break;
-                        default:
-                            return 0;
+                            case 3:
+                                SelectOtherPrev();
+                                break;
+                            case 4:
+                                CycleActionPrev();
+                                break;
+                            case 5:
+                                CycleCommandPrev();
+                                break;
                         }
                         break;
-                    case 5:
-                        m_65898 = 1;
-                        SetSquadActive(0);
-                        switch (m_66828)
+                    case 43:
+                        switch (m_65898)
                         {
-                        case 0:
-                            (VAPI_EVENT_OF(m_dispatch))(m_dispatch, 3001, 5, 0, aSs, strlen(aMap_2) + 1, aMap_1,
-                                                        strlen(aMap_0) + 1, aMap);
-                            (VAPI_EVENT_OF(m_dispatch))(m_dispatch, 3022, 5, 0, aS_5, strlen(aGotomap_0) + 1, aGotomap);
-                            break;
-                        case 1:
-                        {
-                            SQC_SHIP_OBJECT * ship = m_playerShip;
-                            if (ship)
-                            {
-                                dword flags = ship->m_94;
-                                if (flags & 2)
-                                {
-                                    int eventBuf[18];
-                                    memcpy(eventBuf, ship->m_468, sizeof(eventBuf));
-                                    eventBuf[16] = 2;
-                                    (VAPI_EVENT_OF(m_dispatch))(m_dispatch, 8000, 5, 0, aS_6, 72, eventBuf);
-                                    (VAPI_EVENT_OF(m_dispatch))(m_dispatch, 3010, 5, 0, 0);
-                                    (VAPI_EVENT_OF(m_dispatch))(m_dispatch, 3022, 5, 0, aS_7, strlen(aGototown_4) + 1,
-                                                                aGototown_3);
-                                }
-                            }
-                            break;
-                        }
-                        case 2:
-                        {
-                            SQC_SHIP_OBJECT * ship = m_playerShip;
-                            SQC_SHIP_OBJECT * target = ship ? ship->m_98 : 0;
-                            (VAPI_EVENT_OF(m_api))(m_api, 17, 0, 2, aS_8, strlen(aAbordageLoader_2) + 1,
-                                                   aAbordageLoader_1);
-                            (VAPI_EVENT_OF(m_api))(m_api, 14, 3, 0, aLl_0, ship->m_id, target ? target->m_id : 0);
-                            m_service3->v01(aGotoboard_0, 0, 0);
-                            break;
-                        }
-                        case 3:
-                            m_65898 = 3;
-                            SelectNextShip();
-                            SetSquadActive(1);
-                            break;
-                        case 4:
-                        {
-                            m_65898 = 1;
-                            SQC_SHIP_OBJECT * ship = m_playerShip;
-                            if (ship)
-                            {
-                                dword flags = ship->m_94;
-                                if (flags & 0x10)
-                                {
-                                    int eventBuf[18];
-                                    memcpy(eventBuf, ship->m_468, sizeof(eventBuf));
-                                    eventBuf[16] = 8;
-                                    (VAPI_EVENT_OF(m_dispatch))(m_dispatch, 8000, 5, 0, aS_9, 72, eventBuf);
-                                    (VAPI_EVENT_OF(m_dispatch))(m_dispatch, 3010, 5, 0, 0);
-                                    (VAPI_EVENT_OF(m_dispatch))(m_dispatch, 3022, 5, 0, aS_10, strlen(aGototown_6) + 1,
-                                                                aGototown_5);
-                                }
-                            }
-                            break;
-                        }
-                        default:
-                            return 0;
+                            case 3:
+                                SelectNextShip();
+                                break;
+                            case 4:
+                                CycleActionNext();
+                                break;
+                            case 5:
+                                CycleCommandNext();
+                                break;
                         }
                         break;
                     default:
                         return 0;
-                    }
-                    break;
-                case 14:
-                {
-                    SQC_SHIP_OBJECT * ship = m_playerShip;
-                    if (ship)
-                    {
-                        dword flags = ship->m_94;
-                        if (flags & 4)
-                        {
-                            SQC_SHIP_OBJECT * target = ship->m_98;
-                            dword v31 = (VAPI_EVENT_RET_OF(m_api))(m_api, 2007, ship->m_id, 0, aLl_5, 5,
-                                                                   target ? target->m_id : 0);
-                            dword id = m_api->v42(aPlane, 0);
-                            SQC_OBJECT_IFACE * plane = (SQC_OBJECT_IFACE *)m_api->v40(id);
-                            if (plane)
-                                plane->v06(v31);
-                            (VAPI_EVENT_OF(m_api))(m_api, 17, 0, 2, aS_0, strlen(aAbordageLoader_0) + 1,
-                                                   aAbordageLoader);
-                            (VAPI_EVENT_OF(m_api))(m_api, 14, 3, 0, aLl, ship->m_id, target ? target->m_id : 0);
-                            m_service3->v01(aGotoboard, 0, 0);
-                        }
-                        else if ((flags & 2) && (flags & 0x40))
-                        {
-                            int eventBuf[18];
-                            memcpy(eventBuf, ship->m_468, sizeof(eventBuf));
-                            eventBuf[16] = 2;
-                            (VAPI_EVENT_OF(m_dispatch))(m_dispatch, 8000, 5, 0, aS_1, 72, eventBuf);
-                            (VAPI_EVENT_OF(m_dispatch))(m_dispatch, 3010, 5, 0, 0);
-                            (VAPI_EVENT_OF(m_dispatch))(m_dispatch, 3022, 5, 0, aS_2, strlen(aGototown_0) + 1,
-                                                        aGototown);
-                        }
-                        else if ((flags & 0x10) && (flags & 0x40))
-                        {
-                            int eventBuf[18];
-                            memcpy(eventBuf, ship->m_468, sizeof(eventBuf));
-                            eventBuf[16] = 8;
-                            (VAPI_EVENT_OF(m_dispatch))(m_dispatch, 8000, 5, 0, aS_3, 72, eventBuf);
-                            (VAPI_EVENT_OF(m_dispatch))(m_dispatch, 3010, 5, 0, 0);
-                            (VAPI_EVENT_OF(m_dispatch))(m_dispatch, 3022, 5, 0, aS_4, strlen(aGototown_2) + 1,
-                                                        aGototown_1);
-                        }
-                    }
-                    break;
-                }
-                case 19:
-                {
-                    dword v5 = m_66838 + 1;
-                    m_66838 = v5;
-                    if (v5 >= 3)
-                        m_66838 = 0;
-                    SQC_SHIP_OBJECT * ship = m_playerShip;
-                    dword v8 = (m_66838 << 8) | (ship->m_4B8 & 0xFFFF00FF);
-                    if (ship)
-                        ship->m_4B8 = v8;
-                    break;
-                }
-                case 21:
-                    m_66840 = 1;
-                    break;
-                case 42:
-                    switch (m_65898)
-                    {
-                    case 3:
-                        SelectOtherPrev();
-                        break;
-                    case 4:
-                        CycleActionPrev();
-                        break;
-                    case 5:
-                        CycleCommandPrev();
-                        break;
-                    }
-                    break;
-                case 43:
-                    switch (m_65898)
-                    {
-                    case 3:
-                        SelectNextShip();
-                        break;
-                    case 4:
-                        CycleActionNext();
-                        break;
-                    case 5:
-                        CycleCommandNext();
-                        break;
-                    }
-                    break;
-                default:
-                    return 0;
                 }
             }
         }
@@ -579,7 +585,7 @@ dword SQUAD_CONTROL::f4(dword delta, dword code)
     (void)delta;
     (void)code;
     int v30;
-    SQC_SHIP_OBJECT * player;
+    SQC_SHIP_OBJECT *player;
     RECT v32;
     int i;
     int v34[4];
@@ -741,28 +747,28 @@ dword SQUAD_CONTROL::f4(dword delta, dword code)
                     flags = player->m_94;
                     switch (i)
                     {
-                    case 0:
-                        if (flags & 1)
-                            v38 = 1;
-                        break;
-                    case 1:
-                        if ((flags & 2) && (flags & 0x40))
-                            v38 = 1;
-                        break;
-                    case 2:
-                        if (flags & 4)
-                            v38 = 1;
-                        break;
-                    case 3:
-                        if (CountInactive())
-                            v38 = 1;
-                        break;
-                    case 4:
-                        if ((flags & 0x10) && (flags & 0x40))
-                            v38 = 1;
-                        break;
-                    default:
-                        break;
+                        case 0:
+                            if (flags & 1)
+                                v38 = 1;
+                            break;
+                        case 1:
+                            if ((flags & 2) && (flags & 0x40))
+                                v38 = 1;
+                            break;
+                        case 2:
+                            if (flags & 4)
+                                v38 = 1;
+                            break;
+                        case 3:
+                            if (CountInactive())
+                                v38 = 1;
+                            break;
+                        case 4:
+                            if ((flags & 0x10) && (flags & 0x40))
+                                v38 = 1;
+                            break;
+                        default:
+                            break;
                     }
                 }
                 if (!v38)

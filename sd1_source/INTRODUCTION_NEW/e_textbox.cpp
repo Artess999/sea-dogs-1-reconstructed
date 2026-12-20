@@ -15,8 +15,8 @@ INTRO_TEXTBOX::~INTRO_TEXTBOX()
 {
 }
 
-int INTRO_TEXTBOX::Setup(dword a2, RECT * rect, const char * fontName, int fontSize, dword surface,
-                         INTRO_NOTIFY callback, void * user)
+int INTRO_TEXTBOX::Setup(dword a2, RECT *rect, const char *fontName, int fontSize, dword surface, INTRO_NOTIFY callback,
+                         void *user)
 {
     m_17C = a2;
     m_rect = *rect;
@@ -52,9 +52,9 @@ int INTRO_TEXTBOX::Setup(dword a2, RECT * rect, const char * fontName, int fontS
     return 1;
 }
 
-int INTRO_TEXTBOX::Layout(int, const char * a3, int)
+int INTRO_TEXTBOX::Layout(int, const char *a3, int)
 {
-    const char * v4 = a3;
+    const char *v4 = a3;
     int v21 = 0;
     char line[1024];
     line[0] = 0;
@@ -67,8 +67,8 @@ int INTRO_TEXTBOX::Layout(int, const char * a3, int)
         return 0;
 
     int v8 = 2 * (m_rect.right - m_rect.left) - 20;
-    INTRO_FONT_ENTRY * fe = &m_font->m_fonts[fontId];
-    INTRO_GLYPH * glyphs = fe->glyphs;
+    INTRO_FONT_ENTRY *fe = &m_font->m_fonts[fontId];
+    INTRO_GLYPH *glyphs = fe->glyphs;
     int lineIndex = 0;
 
     while (1)
@@ -90,7 +90,7 @@ int INTRO_TEXTBOX::Layout(int, const char * a3, int)
         }
 
         int v13 = v11;
-        const char * v14 = v4;
+        const char *v14 = v4;
         int v22 = v11;
         if (*v4)
         {
@@ -103,10 +103,10 @@ int INTRO_TEXTBOX::Layout(int, const char * a3, int)
                     unsigned char v16 = (unsigned char)*(v14 - 1);
                     if (!v16)
                         break;
-                    if ((v16 < 0x41 || v16 > 0x5A) && (v16 < 0x61 || v16 > 0x7A) && (v16 < 0x30 || v16 > 0x39) &&
-                        (v16 < 0xC0 || v16 > 0xDF) && (v16 < 0xE0))
+                    if ((v16 < 0x41 || v16 > 0x5A) && (v16 < 0x61 || v16 > 0x7A) && (v16 < 0x30 || v16 > 0x39)
+                        && (v16 < 0xC0 || v16 > 0xDF) && (v16 < 0xE0))
                     {
-                        char * v17 = strchr(Str, (unsigned char)*(v14 - 1));
+                        char *v17 = strchr(Str, (unsigned char)*(v14 - 1));
                         v13 = v22;
                         if (!v17)
                             break;
@@ -164,7 +164,7 @@ int INTRO_TEXTBOX::Layout(int, const char * a3, int)
     }
 }
 
-void INTRO_TEXTBOX::SetText(const char * text)
+void INTRO_TEXTBOX::SetText(const char *text)
 {
     if (!text)
         return;
@@ -295,71 +295,71 @@ void INTRO_TEXTBOX::HandleKey(int key)
 {
     switch (key)
     {
-    case 8:
-        if (m_clearFlag)
-        {
-            m_text[0] = 0;
-            m_clearFlag = 0;
-            m_cursor = 0;
-        }
-        {
-            int len = (int)strlen(m_text);
-            if (len >= 0 && m_cursor > 0)
+        case 8:
+            if (m_clearFlag)
             {
-                if (m_cursor == len)
-                    m_text[len - 1] = 0;
-                else
-                    memcpy(&m_text[m_cursor - 1], &m_text[m_cursor], 4095 - m_cursor);
-                m_redraw = 1;
-                --m_cursor;
+                m_text[0] = 0;
+                m_clearFlag = 0;
+                m_cursor = 0;
             }
-        }
-        break;
-    case 13:
-        m_clearFlag = 0;
-        m_24 = 1;
-        m_redraw = 1;
-        break;
-    case 35:
-    case 36:
-    case 38:
-    case 40:
-        m_clearFlag = 0;
-        m_redraw = 1;
-        break;
-    case 37:
-        m_clearFlag = 0;
-        if (m_cursor > 0)
-            --m_cursor;
-        m_redraw = 1;
-        break;
-    case 39:
-        m_clearFlag = 0;
-        if ((dword)m_cursor < strlen(m_text))
-            ++m_cursor;
-        m_redraw = 1;
-        break;
-    case 46:
-        if (m_clearFlag)
-        {
-            m_text[0] = 0;
-            m_clearFlag = 0;
-        }
-        {
-            int len = (int)strlen(m_text);
-            if (len > 0)
             {
-                if (m_cursor < len)
+                int len = (int)strlen(m_text);
+                if (len >= 0 && m_cursor > 0)
                 {
-                    memcpy(&m_text[m_cursor], &m_text[m_cursor + 1], 4094 - m_cursor);
+                    if (m_cursor == len)
+                        m_text[len - 1] = 0;
+                    else
+                        memcpy(&m_text[m_cursor - 1], &m_text[m_cursor], 4095 - m_cursor);
+                    m_redraw = 1;
+                    --m_cursor;
                 }
-                m_redraw = 1;
             }
-        }
-        break;
-    default:
-        m_redraw = 1;
-        break;
+            break;
+        case 13:
+            m_clearFlag = 0;
+            m_24 = 1;
+            m_redraw = 1;
+            break;
+        case 35:
+        case 36:
+        case 38:
+        case 40:
+            m_clearFlag = 0;
+            m_redraw = 1;
+            break;
+        case 37:
+            m_clearFlag = 0;
+            if (m_cursor > 0)
+                --m_cursor;
+            m_redraw = 1;
+            break;
+        case 39:
+            m_clearFlag = 0;
+            if ((dword)m_cursor < strlen(m_text))
+                ++m_cursor;
+            m_redraw = 1;
+            break;
+        case 46:
+            if (m_clearFlag)
+            {
+                m_text[0] = 0;
+                m_clearFlag = 0;
+            }
+            {
+                int len = (int)strlen(m_text);
+                if (len > 0)
+                {
+                    if (m_cursor < len)
+                    {
+                        memcpy(&m_text[m_cursor], &m_text[m_cursor + 1], 4094 - m_cursor);
+                    }
+                    m_redraw = 1;
+                }
+            }
+            break;
+        default:
+            m_redraw = 1;
+            break;
     }
 }
 
@@ -383,7 +383,7 @@ void INTRO_TEXTBOX::OnNotify()
     Update();
 }
 
-dword INTRO_TEXTBOX::ProcessMessage(int * point, dword event, dword x, dword y)
+dword INTRO_TEXTBOX::ProcessMessage(int *point, dword event, dword x, dword y)
 {
     if (!m_enabled)
         return 0;
@@ -392,67 +392,67 @@ dword INTRO_TEXTBOX::ProcessMessage(int * point, dword event, dword x, dword y)
     m_6C = y;
     switch (event)
     {
-    case 0x200:
-        if (PointInRect(point, (int *)&m_rect))
-        {
-            m_clickLine = (point[1] - (int)m_rect.top) / m_lineHeight + m_topLine;
-        }
-        break;
-    case 0x100:
-        if (m_scrollOffset)
-        {
-            m_relayout = 1;
-            HandleKey((int)x);
-            if (m_blinkState != 1)
+        case 0x200:
+            if (PointInRect(point, (int *)&m_rect))
             {
-                m_blinkState = 1;
-                m_redraw = 1;
+                m_clickLine = (point[1] - (int)m_rect.top) / m_lineHeight + m_topLine;
             }
-            Update();
-        }
-        break;
-    case 0x102:
-        if (m_scrollOffset)
-        {
-            m_relayout = 1;
-            InputChar(x);
-            if (m_blinkState != 1)
+            break;
+        case 0x100:
+            if (m_scrollOffset)
             {
-                m_blinkState = 1;
-                m_redraw = 1;
+                m_relayout = 1;
+                HandleKey((int)x);
+                if (m_blinkState != 1)
+                {
+                    m_blinkState = 1;
+                    m_redraw = 1;
+                }
+                Update();
             }
-        }
-        break;
-    case 0x113:
-        if (m_50)
-        {
-            dword v = (GetTickCount() % 0x1F4) > 0xFA ? 1 : 0;
-            if (m_blinkState != (int)v)
+            break;
+        case 0x102:
+            if (m_scrollOffset)
             {
-                m_blinkState = v;
-                m_redraw = 1;
+                m_relayout = 1;
+                InputChar(x);
+                if (m_blinkState != 1)
+                {
+                    m_blinkState = 1;
+                    m_redraw = 1;
+                }
             }
-        }
-        break;
-    case 0x201:
-        if (PointInRect(point, (int *)&m_rect))
-        {
-            m_24 = 1;
-            Update();
-            return 1;
-        }
-        break;
-    case 0x202:
-        if (PointInRect(point, (int *)&m_rect))
-        {
-            m_clickLine = (point[1] - (int)m_rect.top) / m_lineHeight + m_topLine;
-            m_24 = 100;
-            Update();
-            return 1;
-        }
-        break;
-    default:
-        break;
+            break;
+        case 0x113:
+            if (m_50)
+            {
+                dword v = (GetTickCount() % 0x1F4) > 0xFA ? 1 : 0;
+                if (m_blinkState != (int)v)
+                {
+                    m_blinkState = v;
+                    m_redraw = 1;
+                }
+            }
+            break;
+        case 0x201:
+            if (PointInRect(point, (int *)&m_rect))
+            {
+                m_24 = 1;
+                Update();
+                return 1;
+            }
+            break;
+        case 0x202:
+            if (PointInRect(point, (int *)&m_rect))
+            {
+                m_clickLine = (point[1] - (int)m_rect.top) / m_lineHeight + m_topLine;
+                m_24 = 100;
+                Update();
+                return 1;
+            }
+            break;
+        default:
+            break;
     }
     if (m_redraw)
         Update();

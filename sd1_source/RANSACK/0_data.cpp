@@ -69,10 +69,10 @@ char aNor[5] = "-nor";
 // ref 0x10018220
 char aJonhGorynuch[14] = "Jonh Gorynuch";
 // ref 0x1001824c
-char aUpLine[8][16] = { "up-line",      "down-line",     "left-line",      "right-line",
-                        "up-left-ugol", "up-right-ugol", "down-left-ugol", "down-right-ugol" };
+char aUpLine[8][16] = {"up-line",      "down-line",     "left-line",      "right-line",
+                       "up-left-ugol", "up-right-ugol", "down-left-ugol", "down-right-ugol"};
 // ref 0x100182cc
-char aLeft[7][16] = { "left", "line", "center", "right", "up", "down", "vline" };
+char aLeft[7][16] = {"left", "line", "center", "right", "up", "down", "vline"};
 // ref 0x1001833c
 char aMain[5] = "Main";
 // ref 0x10018344

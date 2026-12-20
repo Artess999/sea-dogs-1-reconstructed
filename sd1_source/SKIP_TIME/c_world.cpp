@@ -5,17 +5,17 @@
 #include <string.h>
 #include "SKIP_TIME.h"
 
-inline const char * SKIP_TIME_WORLD::GetField(int index, const char * name)
+inline const char *SKIP_TIME_WORLD::GetField(int index, const char *name)
 {
     strcpy(defaultField, g_0);
 
-    const char * value = m_idf.FindField(index, name);
+    const char *value = m_idf.FindField(index, name);
     if (!value)
         return defaultField;
     return value;
 }
 
-static __inline void SetString(char * dst, const char * src)
+static __inline void SetString(char *dst, const char *src)
 {
     if (dst)
     {
@@ -40,7 +40,7 @@ SKIP_TIME_WORLD::~SKIP_TIME_WORLD()
 {
 }
 
-int SKIP_TIME_WORLD::FindShipIndex(const char * name)
+int SKIP_TIME_WORLD::FindShipIndex(const char *name)
 {
     if (!name)
         return -1;
@@ -64,7 +64,7 @@ int SKIP_TIME_WORLD::LoadShips()
 
     while (1)
     {
-        GAME_EDITOR_SHIP * ship = &ships[shipCount];
+        GAME_EDITOR_SHIP *ship = &ships[shipCount];
 
         if (!m_idf.FindField(shipCount, g_classKey1))
             break;
@@ -117,9 +117,9 @@ int SKIP_TIME_WORLD::LoadCannons()
 
     while (1)
     {
-        GAME_EDITOR_CANNON * cannon = &cannons[cannonCount];
+        GAME_EDITOR_CANNON *cannon = &cannons[cannonCount];
 
-        const char * name = m_idf.FindField(cannonCount, g_name_0);
+        const char *name = m_idf.FindField(cannonCount, g_name_0);
         if (!name)
             break;
 
@@ -149,8 +149,8 @@ int SKIP_TIME_WORLD::LoadNations()
 
     while (1)
     {
-        GAME_EDITOR_NATION * nation = &nations[nationCount];
-        const char * name = m_idf.FindField(nationCount, g_name_1);
+        GAME_EDITOR_NATION *nation = &nations[nationCount];
+        const char *name = m_idf.FindField(nationCount, g_name_1);
         if (!name || !strlen(name))
             break;
 
@@ -174,11 +174,11 @@ int SKIP_TIME_WORLD::LoadOfficers()
 
     while (1)
     {
-        GAME_EDITOR_OFFICER * officer = &officers[officerCount];
+        GAME_EDITOR_OFFICER *officer = &officers[officerCount];
 
         memset(officer, 0, sizeof(GAME_EDITOR_OFFICER));
 
-        const char * name = m_idf.FindField(officerCount, g_name_2);
+        const char *name = m_idf.FindField(officerCount, g_name_2);
         if (!name)
             break;
 
@@ -211,18 +211,18 @@ int SKIP_TIME_WORLD::LoadItems()
 
     while (1)
     {
-        const char * name = m_idf.FindField(i, g_name_3);
+        const char *name = m_idf.FindField(i, g_name_3);
         if (!name)
             break;
 
-        GAME_EDITOR_ITEM * item = &items[i];
+        GAME_EDITOR_ITEM *item = &items[i];
         SetString(item->m_name, name);
 
-        const char * filename = GetField(i, g_filename_4);
+        const char *filename = GetField(i, g_filename_4);
         if (filename)
             sscanf(filename, g_s_0, item->m_filename);
 
-        const char * description = GetField(i, g_description);
+        const char *description = GetField(i, g_description);
         if (description)
             sscanf(description, g_s_1, item->m_description);
 
@@ -246,11 +246,11 @@ int SKIP_TIME_WORLD::LoadSkills()
 
     while (1)
     {
-        const char * name = m_idf.FindField(i, g_name_4);
+        const char *name = m_idf.FindField(i, g_name_4);
         if (!name)
             break;
 
-        GAME_SKILL * skill = &skills[i];
+        GAME_SKILL *skill = &skills[i];
         SetString(skill->m_name, name);
         sscanf(GetField(i, g_filename_5), g_s_2, skill->m_filename);
         sscanf(GetField(i, g_upgradePerPoin), g_d_22, &skill->m_upgradePerPoint);
@@ -277,11 +277,11 @@ int SKIP_TIME_WORLD::LoadIslands()
 
     while (1)
     {
-        const char * name = m_idf.FindField(i, g_name_5);
+        const char *name = m_idf.FindField(i, g_name_5);
         if (!name)
             break;
 
-        GAME_EDITOR_ISLAND * island = &islands[i];
+        GAME_EDITOR_ISLAND *island = &islands[i];
         SetString(island->m_name, name);
         SetString(island->m_class, GetField(i, g_class_2));
         sscanf(GetField(i, g_mapCell), g_d_25, &island->m_mapCell);

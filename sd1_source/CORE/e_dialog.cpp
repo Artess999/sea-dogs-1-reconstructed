@@ -4,7 +4,7 @@
 #include <string.h>
 #include "CORE.h"
 
-static int CoreScanDelimiter(const char * p)
+static int CoreScanDelimiter(const char *p)
 {
     int i = 0;
     for (;;)
@@ -39,7 +39,7 @@ CORE_DIALOG::~CORE_DIALOG()
     m_editData = 0;
 }
 
-int CORE_DIALOG::Load(const char * fileName)
+int CORE_DIALOG::Load(const char *fileName)
 {
     if (!fileName)
         return 0;
@@ -94,15 +94,15 @@ int CORE_DIALOG::Load(const char * fileName)
                 m_editData[i] = 0;
         }
     }
-    char * node = 0;
+    char *node = 0;
     if (FindTag(0, 'N', &node) >= 0)
         Parse(node);
     return 1;
 }
 
-int CORE_DIALOG::Parse(char * nodeName)
+int CORE_DIALOG::Parse(char *nodeName)
 {
-    const char * wanted = nodeName;
+    const char *wanted = nodeName;
     int pos = -1;
     do
     {
@@ -180,7 +180,7 @@ int CORE_DIALOG::FindLinkAt(int offset)
     return m_origData[offset + 1] == '1';
 }
 
-int CORE_DIALOG::FindTag(int start, char tag, char ** out)
+int CORE_DIALOG::FindTag(int start, char tag, char **out)
 {
     int v4 = start;
     int v6 = 0;
@@ -191,7 +191,7 @@ int CORE_DIALOG::FindTag(int start, char tag, char ** out)
     int v15 = v7;
     if (v4 >= v7)
         return -1;
-    char * v8 = m_origData;
+    char *v8 = m_origData;
     if (!v8)
         return -1;
     int star = (tag == '*');
@@ -207,7 +207,7 @@ int CORE_DIALOG::FindTag(int start, char tag, char ** out)
             {
                 v6 = 1;
                 v16 = v4;
-                char * p = v8 + v4 + 2;
+                char *p = v8 + v4 + 2;
                 int v9 = p ? CoreScanDelimiter(p) : 0;
                 v4 += v9 + 2;
                 *out = m_editData + v4;
@@ -216,7 +216,7 @@ int CORE_DIALOG::FindTag(int start, char tag, char ** out)
             {
                 v6 = 1;
                 v16 = v4;
-                char * p = v8 + v4 + 2;
+                char *p = v8 + v4 + 2;
                 int v9 = p ? CoreScanDelimiter(p) : 0;
                 v4 += v9 + 2;
                 *out = m_editData + v4;
@@ -230,12 +230,12 @@ int CORE_DIALOG::FindTag(int start, char tag, char ** out)
     return v16;
 }
 
-int CORE_DIALOG::SetState(char * pathName, const char * nodeName, int state)
+int CORE_DIALOG::SetState(char *pathName, const char *nodeName, int state)
 {
     if (!Parse(pathName))
         return 0;
     int start = m_currentOffset;
-    char * linkName;
+    char *linkName;
     for (;;)
     {
         int scan = start + 1;

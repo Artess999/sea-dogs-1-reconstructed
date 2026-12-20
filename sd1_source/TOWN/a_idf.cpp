@@ -28,7 +28,7 @@ TWN_IDF::~TWN_IDF()
     m_cacheNext = 0;
 }
 
-int TWN_IDF::Open(const char * filename)
+int TWN_IDF::Open(const char *filename)
 {
     HANDLE h = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
     m_hFile = h;
@@ -132,7 +132,7 @@ int TWN_IDF::LoadRecord(int index)
     return 1;
 }
 
-int TWN_IDF::FindRecord(const char * field, const char * value)
+int TWN_IDF::FindRecord(const char *field, const char *value)
 {
     m_lastFindRecord = 0;
     if (!m_recordCount)
@@ -152,7 +152,7 @@ int TWN_IDF::FindRecord(const char * field, const char * value)
     return -1;
 }
 
-const char * TWN_IDF::GetField(int index, const char * field)
+const char *TWN_IDF::GetField(int index, const char *field)
 {
     if (index >= m_recordCount)
         return 0;

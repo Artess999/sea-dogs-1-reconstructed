@@ -10,7 +10,7 @@ LINKER_BASE::LINKER_BASE()
     m_handle = -1;
 }
 
-dword LINKER_BASE::Init(void * api)
+dword LINKER_BASE::Init(void *api)
 {
     (void)api;
     m_flags = 0x10;
@@ -23,7 +23,7 @@ dword LINKER_BASE::Realize(dword delta)
     return 0;
 }
 
-dword LINKER_BASE::ProcessMessage(MESSAGE * message)
+dword LINKER_BASE::ProcessMessage(MESSAGE *message)
 {
     (void)message;
     return 0;
@@ -53,13 +53,13 @@ dword LINKER_BASE::f4(dword a, dword b)
     return 1;
 }
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
     return new LINKER;
 }
 
-dword LINKER::Init(void * api)
+dword LINKER::Init(void *api)
 {
     m_170 = api;
     m_174 = (SERVICE *)((VAPI *)m_170)->v59(((VAPI *)m_170)->v50(), 2);
@@ -74,10 +74,10 @@ dword LINKER::Init(void * api)
     return 1;
 }
 
-dword LINKER::ProcessMessage(MESSAGE * message)
+dword LINKER::ProcessMessage(MESSAGE *message)
 {
     MESSAGE_HEAD head = message->head;
-    LINKER_MESSAGE_CURSOR cursor = { &message->reserved };
+    LINKER_MESSAGE_CURSOR cursor = {&message->reserved};
 
     if (head.type == 0x0E)
     {
@@ -87,7 +87,7 @@ dword LINKER::ProcessMessage(MESSAGE * message)
         m_164.y = *cursor.floats++;
         m_164.z = *cursor.floats;
 
-        LINKER_NODE * node = (LINKER_NODE *)((VAPI *)m_170)->v40(m_158);
+        LINKER_NODE *node = (LINKER_NODE *)((VAPI *)m_170)->v40(m_158);
 
         if (node)
             m_15C = node->m_10;
@@ -104,7 +104,7 @@ void LINKER::Update()
     float x = m_164.x;
     float y = m_164.y;
     float z = m_164.z;
-    LINKER_MATRIX * matrix = (LINKER_MATRIX *)m_174->v21(&a, &b, (dword)m_15C, m_160);
+    LINKER_MATRIX *matrix = (LINKER_MATRIX *)m_174->v21(&a, &b, (dword)m_15C, m_160);
 
     if (!matrix)
         return;
@@ -129,7 +129,7 @@ dword LINKER::Realize(dword delta)
 
     float a;
     float b;
-    LINKER_MATRIX * matrix = (LINKER_MATRIX *)m_174->v21(&a, &b, (dword)m_15C, m_160);
+    LINKER_MATRIX *matrix = (LINKER_MATRIX *)m_174->v21(&a, &b, (dword)m_15C, m_160);
 
     if (!matrix)
         return 0;

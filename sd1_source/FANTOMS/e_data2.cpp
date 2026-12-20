@@ -7,7 +7,7 @@
 
 char g_zero[] = "0";
 
-static void __fastcall SetString(char * dst, const char * src)
+static void __fastcall SetString(char *dst, const char *src)
 {
     if (dst)
     {
@@ -30,18 +30,18 @@ int FantomsData::CheckItems()
 
     while (1)
     {
-        const char * name = m_idf.FindField(i, "name");
+        const char *name = m_idf.FindField(i, "name");
         if (!name)
             break;
 
-        FANTOMS_ITEM_RECORD * item = &m_items[i];
+        FANTOMS_ITEM_RECORD *item = &m_items[i];
         SetString(item->name, name);
 
-        const char * filename = Field(i, "filename");
+        const char *filename = Field(i, "filename");
         if (filename)
             sscanf(filename, "%s", item->filename);
 
-        const char * description = Field(i, "description");
+        const char *description = Field(i, "description");
         if (description)
             sscanf(description, "%s", item->description);
 
@@ -65,11 +65,11 @@ int FantomsData::CheckSkills()
 
     while (1)
     {
-        const char * name = m_idf.FindField(i, "name");
+        const char *name = m_idf.FindField(i, "name");
         if (!name)
             break;
 
-        GAME_SKILL_RECORD * skill = &m_skills[i];
+        GAME_SKILL_RECORD *skill = &m_skills[i];
         SetString(skill->name, name);
         sscanf(Field(i, "filename"), "%s", skill->filename);
         sscanf(Field(i, "upgrade_per_point"), "%d", &skill->upgradePerPoint);
@@ -96,8 +96,8 @@ int FantomsData::CheckIslands()
 
     while (1)
     {
-        FANTOMS_ISLAND_RECORD * island = &m_islands[i];
-        const char * name = m_idf.FindField(i, "name");
+        FANTOMS_ISLAND_RECORD *island = &m_islands[i];
+        const char *name = m_idf.FindField(i, "name");
         if (!name)
             break;
 

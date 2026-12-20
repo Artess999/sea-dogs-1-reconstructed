@@ -23,7 +23,7 @@ void TORNADO_PARTICLES::Update(float delta, float x, float z)
 
     for (int i = 0; i < 256; i++)
     {
-        TORNADO_PARTICLE_STATE * s = &m_states[i];
+        TORNADO_PARTICLE_STATE *s = &m_states[i];
 
         if (s->g < 3.0f)
         {

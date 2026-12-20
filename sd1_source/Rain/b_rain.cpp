@@ -17,12 +17,12 @@ static inline VEC3 MakeVec3(float x, float y, float z)
     return r;
 }
 
-static inline VEC3 operator+(const VEC3 & a, const VEC3 & b)
+static inline VEC3 operator+(const VEC3 &a, const VEC3 &b)
 {
     return MakeVec3(a.x + b.x, a.y + b.y, a.z + b.z);
 }
 
-static inline VEC3 operator+(const RAIN_DROP & a, const VEC3 & b)
+static inline VEC3 operator+(const RAIN_DROP &a, const VEC3 &b)
 {
     return MakeVec3(a.x + b.x, a.y + b.y, a.z + b.z);
 }
@@ -32,20 +32,21 @@ static inline VEC3 operator+(const RAIN_DROP & a, const VEC3 & b)
 // keep the slot so the buffers sit at the module's .data offsets.
 struct RAIN_DRAW_BUFFER
 {
-    RAIN_VERTEX vertices[RAIN_MAX_DROPS * 8]; // 700 * 8 * 40 = 0x36B00
-    dword unk_36B00[2];                       // +0x36B00 .. +0x36B07, unreferenced slot
-    RAIN_TRI triangles[RAIN_MAX_DROPS * 4];   // 700 * 4 * 16 = 0xAF00
+    RAIN_VERTEX vertices[RAIN_MAX_DROPS * 8];  // 700 * 8 * 40 = 0x36B00
+    dword unk_36B00[2];                        // +0x36B00 .. +0x36B07, unreferenced slot
+    RAIN_TRI triangles[RAIN_MAX_DROPS * 4];    // 700 * 4 * 16 = 0xAF00
+
     ~RAIN_DRAW_BUFFER()
     {
     }
 };
 
-__declspec(dllexport) Entity * CreateEntity()
+__declspec(dllexport) Entity *CreateEntity()
 {
     return new RAIN;
 }
 
-dword RAIN::Init(void * api)
+dword RAIN::Init(void *api)
 {
     m_api = (VAPI *)api;
     if (!api)

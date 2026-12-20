@@ -6,19 +6,19 @@
 #include "s_chest.h"
 
 // Module globals introduced by this translation unit.
-int g_chest_goodsWeight[128];  // 0x100240AC
-int g_chest_goodsType[128];    // 0x1002431C
-char g_chest_emptyString[4];   // 0x10025F08
-char g_chest_texturePrefix[4]; // 0x10025F0C
+int g_chest_goodsWeight[128];   // 0x100240AC
+int g_chest_goodsType[128];     // 0x1002431C
+char g_chest_emptyString[4];    // 0x10025F08
+char g_chest_texturePrefix[4];  // 0x10025F0C
 
 // ---------------------------------------------------------------------------
 // Shared edit-text layout callback (0x100068C0).
 // ---------------------------------------------------------------------------
-void __fastcall STATUS_EditTextCallback(CEdit * edit, UI_PANEL * panel)
+void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel)
 {
     char line[1024];
     char word[1024];
-    const char * wordStart[256];
+    const char *wordStart[256];
     size_t wordLength[256];
     int wordWidth[256];
 
@@ -38,7 +38,7 @@ void __fastcall STATUS_EditTextCallback(CEdit * edit, UI_PANEL * panel)
         if (lineIndex >= edit->m_lineCount)
             continue;
 
-        TEXT_LINE * ln = &edit->m_lines[lineIndex];
+        TEXT_LINE *ln = &edit->m_lines[lineIndex];
         strncpy(line, ln->start, ln->count);
         line[ln->count] = 0;
 
@@ -63,13 +63,13 @@ void __fastcall STATUS_EditTextCallback(CEdit * edit, UI_PANEL * panel)
             float totalWidth = 0.0f;
             if (strlen(line))
             {
-                char * p = line;
-                char * scan = p;
+                char *p = line;
+                char *scan = p;
                 do
                 {
                     wordStart[wordCount] = p;
                     scan = p;
-                    char * w = word;
+                    char *w = word;
                     char ch;
                     do
                     {
@@ -98,8 +98,8 @@ void __fastcall STATUS_EditTextCallback(CEdit * edit, UI_PANEL * panel)
 
             float spacing = 0.0f;
             if (wordCount > 1)
-                spacing = ((float)(edit->m_rect.right - edit->m_rect.left) - totalWidth - (float)wordCount) /
-                          (float)(wordCount - 1);
+                spacing = ((float)(edit->m_rect.right - edit->m_rect.left) - totalWidth - (float)wordCount)
+                          / (float)(wordCount - 1);
 
             float pos = 0.0f;
             for (int wi = 0; wi < wordCount; ++wi)
@@ -120,9 +120,9 @@ void __fastcall STATUS_EditTextCallback(CEdit * edit, UI_PANEL * panel)
 // ---------------------------------------------------------------------------
 // Shared scrollbar creation helper (0x10006C90).
 // ---------------------------------------------------------------------------
-CCustomControl * __fastcall STATUS_CreateScroll(const char * app, const char * key, int surface,
-                                                STATUS_UI_WRAPPER * wrapper, int id, void * unusedRect, int callback,
-                                                void * user)
+CCustomControl *__fastcall STATUS_CreateScroll(const char *app, const char *key, int surface,
+                                               STATUS_UI_WRAPPER *wrapper, int id, void *unusedRect, int callback,
+                                               void *user)
 {
     int v10 = -1;
     int v11;
@@ -130,7 +130,7 @@ CCustomControl * __fastcall STATUS_CreateScroll(const char * app, const char * k
     int v13;
     RECT rect;
 
-    const char * value = lpFileName->GetString(app, key);
+    const char *value = lpFileName->GetString(app, key);
     sscanf(value, aDDDDDDDD, &v10, &v13, &v12, &v11);
     return wrapper->CreateCustomControl(id, &rect, 10, callback, (int)user);
 }
@@ -138,11 +138,11 @@ CCustomControl * __fastcall STATUS_CreateScroll(const char * app, const char * k
 // ---------------------------------------------------------------------------
 // Shared ship lookup helper (0x10006CF0).
 // ---------------------------------------------------------------------------
-int __fastcall STATUS_FindShipIndex(STATUS_PLAYER * player)
+int __fastcall STATUS_FindShipIndex(STATUS_PLAYER *player)
 {
     if (!player)
         return -1;
-    CHEST_PLAYER_MODEL * model = (CHEST_PLAYER_MODEL *)player;
+    CHEST_PLAYER_MODEL *model = (CHEST_PLAYER_MODEL *)player;
     for (int i = 0; i < g_data->m_shipCount; ++i)
     {
         if (_strcmpi(g_data->m_ships[i].m_filename, model->m_model) == 0)
@@ -166,9 +166,9 @@ void __fastcall STATUS_LoadGoods()
         {
             if (!idf.FindField(i, aName_6))
                 break;
-            const char * type = idf.FindField(i, aType_3);
+            const char *type = idf.FindField(i, aType_3);
             sscanf(type, aD_42, &g_chest_goodsType[i]);
-            const char * weight = idf.FindField(i, aWeight_0);
+            const char *weight = idf.FindField(i, aWeight_0);
             sscanf(weight, aD_43, &g_chest_goodsWeight[i]);
         }
         idf.Close();
@@ -178,7 +178,7 @@ void __fastcall STATUS_LoadGoods()
 // ---------------------------------------------------------------------------
 // Shared cargo-weight helper (0x10006E80).
 // ---------------------------------------------------------------------------
-int __fastcall STATUS_CalcCargoWeight(STATUS_PLAYER * player)
+int __fastcall STATUS_CalcCargoWeight(STATUS_PLAYER *player)
 {
     int total = 0;
     if (!player)
@@ -240,7 +240,7 @@ dword CSChest::Init()
     try
     {
         m_wrapper = new STATUS_UI_WRAPPER(g_api, 0);
-        const char * background = lpFileName->GetString(aSchest, aBackground_0);
+        const char *background = lpFileName->GetString(aSchest, aBackground_0);
         m_surface4 = LoadTextureName(background, ReturnedString);
         unk_18 = 0;
         unk_1C = 0;
@@ -447,32 +447,32 @@ dword CSChest::ProcessMessage(dword iMsg, dword wParam, dword lParam)
         {
             switch (wParam)
             {
-            case 27:
-                STATUS_SwitchScreen(10);
-                break;
-            case 38:
-                if (m_selectedItem > 0)
-                {
-                    int old = m_selectedItem;
-                    m_selectedItem = old - 1;
-                    int pos = m_scroll->m_pos;
-                    if (m_selectedItem < pos)
-                        m_scroll->SetPos(pos - 1);
-                    NewInventorySelect(m_selectedItem);
-                }
-                break;
-            case 40:
-                if (m_selectedItem < m_inventoryCount - 1)
-                {
-                    int old = m_selectedItem;
-                    int next = old + 1;
-                    m_selectedItem = next;
-                    int pos = m_scroll->m_pos;
-                    if (next >= pos + m_scroll->m_pageSize)
-                        m_scroll->SetPos(pos + 1);
-                    NewInventorySelect(m_selectedItem);
-                }
-                break;
+                case 27:
+                    STATUS_SwitchScreen(10);
+                    break;
+                case 38:
+                    if (m_selectedItem > 0)
+                    {
+                        int old = m_selectedItem;
+                        m_selectedItem = old - 1;
+                        int pos = m_scroll->m_pos;
+                        if (m_selectedItem < pos)
+                            m_scroll->SetPos(pos - 1);
+                        NewInventorySelect(m_selectedItem);
+                    }
+                    break;
+                case 40:
+                    if (m_selectedItem < m_inventoryCount - 1)
+                    {
+                        int old = m_selectedItem;
+                        int next = old + 1;
+                        m_selectedItem = next;
+                        int pos = m_scroll->m_pos;
+                        if (next >= pos + m_scroll->m_pageSize)
+                            m_scroll->SetPos(pos + 1);
+                        NewInventorySelect(m_selectedItem);
+                    }
+                    break;
             }
         }
         m_wrapper->ProcessMessage(&point, msg, wParam, lParam);
@@ -492,11 +492,11 @@ dword CSChest::ProcessMessage(dword iMsg, dword wParam, dword lParam)
 }
 
 // 0x10007B60
-void __fastcall CSChest::ButtonCallback(CButton * b, char * Temp)
+void __fastcall CSChest::ButtonCallback(CButton *b, char *Temp)
 {
     try
     {
-        CSChest * self = (CSChest *)Temp;
+        CSChest *self = (CSChest *)Temp;
         int count = b->m_194;
         int clicked = (b->m_24 == 1);
         b->m_194 = 0;
@@ -506,47 +506,47 @@ void __fastcall CSChest::ButtonCallback(CButton * b, char * Temp)
         {
             switch (b->m_1C)
             {
-            case 0:
-                STATUS_SwitchScreen(10);
-                break;
-            case 1:
-                STATUS_SwitchScreen(0);
-                break;
-            case 2:
-                STATUS_SwitchScreen(1);
-                break;
-            case 3:
-                STATUS_SwitchScreen(2);
-                break;
-            case 5:
-                STATUS_SwitchScreen(4);
-                break;
-            case 6:
-            {
-                for (int i = 0; i < count; ++i)
-                    self->ProcessMessage(256, 38, 0);
-                break;
-            }
-            case 7:
-            {
-                for (int j = 0; j < count; ++j)
-                    self->ProcessMessage(256, 40, 0);
-                break;
-            }
-            case 8:
-                if (count)
+                case 0:
+                    STATUS_SwitchScreen(10);
+                    break;
+                case 1:
+                    STATUS_SwitchScreen(0);
+                    break;
+                case 2:
+                    STATUS_SwitchScreen(1);
+                    break;
+                case 3:
+                    STATUS_SwitchScreen(2);
+                    break;
+                case 5:
+                    STATUS_SwitchScreen(4);
+                    break;
+                case 6:
                 {
-                    self->m_editInvText->m_topLine--;
-                    self->m_editInvText->Update();
+                    for (int i = 0; i < count; ++i)
+                        self->ProcessMessage(256, 38, 0);
+                    break;
                 }
-                break;
-            case 9:
-                if (count)
+                case 7:
                 {
-                    self->m_editInvText->m_topLine++;
-                    self->m_editInvText->Update();
+                    for (int j = 0; j < count; ++j)
+                        self->ProcessMessage(256, 40, 0);
+                    break;
                 }
-                break;
+                case 8:
+                    if (count)
+                    {
+                        self->m_editInvText->m_topLine--;
+                        self->m_editInvText->Update();
+                    }
+                    break;
+                case 9:
+                    if (count)
+                    {
+                        self->m_editInvText->m_topLine++;
+                        self->m_editInvText->Update();
+                    }
+                    break;
             }
         }
         self->unk_38 = 1;
@@ -578,7 +578,7 @@ void CSChest::NewInventorySelect(long clickstr)
             m_selectedItem = clickstr;
             m_editInvText->SetText(g_chest_emptyString);
             int itemIndex = m_inventoryItems[m_selectedItem];
-            GAME_ITEM * item = &g_data->m_items[itemIndex];
+            GAME_ITEM *item = &g_data->m_items[itemIndex];
             if (strlen(item->m_filename))
             {
                 sprintf(buffer, aGoodsItemsSTga, item->m_filename);
@@ -634,18 +634,18 @@ void CSChest::NewInventorySelect(long clickstr)
 }
 
 // 0x10007F70
-void __fastcall CSChest::EditInventoryCallback(CEdit * e, char * Temp)
+void __fastcall CSChest::EditInventoryCallback(CEdit *e, char *Temp)
 {
     try
     {
-        CSChest * self = (CSChest *)Temp;
+        CSChest *self = (CSChest *)Temp;
         if (e->m_24 == 100)
         {
-            CCustomControl * scroll = self->m_scroll;
+            CCustomControl *scroll = self->m_scroll;
             int clickLine = e->m_clickLine;
             int index = scroll->m_pos + clickLine;
-            if (index < self->m_inventoryCount && index >= 0 && clickLine < scroll->m_pageSize &&
-                self->m_selectedItem != index)
+            if (index < self->m_inventoryCount && index >= 0 && clickLine < scroll->m_pageSize
+                && self->m_selectedItem != index)
                 self->NewInventorySelect(index);
         }
     }
@@ -694,7 +694,7 @@ void CSChest::DrawInventory()
                 BlitImageRect(m_surface8, m_inventoryImage, &m_inventoryPictRect, 0);
             }
             int itemIndex = m_inventoryItems[i];
-            GAME_ITEM * item = &g_data->m_items[itemIndex];
+            GAME_ITEM *item = &g_data->m_items[itemIndex];
             sprintf(buffer, aResourceTextsS, g_localeInfo->m_name, item->m_description);
             STATUS_LoadTextFromFile(buffer, source, 0x100);
             STATUS_DrawText(ArgList, m_editInventory->m_fontName, m_editInventory->m_fontSize, m_surface8, x, y, 0, 1,
@@ -718,6 +718,6 @@ void CSChest::DrawInventory()
 }
 
 // 0x10013500 (folded empty scroll callback used by Init).
-void __fastcall CSChest::Scroll_Tovar(void * s, char * Temp)
+void __fastcall CSChest::Scroll_Tovar(void *s, char *Temp)
 {
 }

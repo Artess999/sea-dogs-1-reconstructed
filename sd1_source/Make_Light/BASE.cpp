@@ -15,7 +15,7 @@ MAKE_LIGHT_BASE::MAKE_LIGHT_BASE()
     m_handle = -1;
 }
 
-dword MAKE_LIGHT_BASE::Init(void * api)
+dword MAKE_LIGHT_BASE::Init(void *api)
 {
     (void)api;
     m_flags = 0x10;
@@ -45,7 +45,7 @@ dword MAKE_LIGHT_BASE::Realize(dword delta)
     return 0;
 }
 
-dword MAKE_LIGHT_BASE::ProcessMessage(MESSAGE * message)
+dword MAKE_LIGHT_BASE::ProcessMessage(MESSAGE *message)
 {
     (void)message;
     return 0;
@@ -58,7 +58,7 @@ dword MAKE_LIGHT_BASE::f4(dword a, dword b)
     return 1;
 }
 
-__declspec(dllexport) Entity * CreateEntity()
+__declspec(dllexport) Entity *CreateEntity()
 {
     return new MAKE_LIGHT;
 }

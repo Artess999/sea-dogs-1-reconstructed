@@ -11,7 +11,7 @@
 char g_consoleLines[4][256];
 int g_renderedItemCount;
 dword g_renderTicks;
-int g_frameValue; // ref 0x7C8D20
+int g_frameValue;  // ref 0x7C8D20
 int g_717B18;
 int g_717B1C;
 char g_dllExtension[5] = ".dll";
@@ -20,12 +20,11 @@ char g_dllExtension[5] = ".dll";
 const float g_mbScale = 9.5367431640625e-07f;
 
 // 0x437420: obfuscated credits string (xor 0x55).
-const unsigned char g_creditsEncoded[0x25] = { 0x7D, 0x14, 0x7C, 0x75, 0x11, 0x38, 0x3C, 0x21, 0x27, 0x2C,
-                                               0x75, 0x11, 0x30, 0x38, 0x2C, 0x34, 0x3B, 0x3A, 0x23, 0x26,
-                                               0x3E, 0x2C, 0x75, 0x73, 0x75, 0x1B, 0x3C, 0x36, 0x3E, 0x75,
-                                               0x16, 0x3D, 0x3C, 0x27, 0x3E, 0x3A, 0x23 };
+const unsigned char g_creditsEncoded[0x25] = {
+    0x7D, 0x14, 0x7C, 0x75, 0x11, 0x38, 0x3C, 0x21, 0x27, 0x2C, 0x75, 0x11, 0x30, 0x38, 0x2C, 0x34, 0x3B, 0x3A, 0x23,
+    0x26, 0x3E, 0x2C, 0x75, 0x73, 0x75, 0x1B, 0x3C, 0x36, 0x3E, 0x75, 0x16, 0x3D, 0x3C, 0x27, 0x3E, 0x3A, 0x23};
 
-static void AppendTraceText(const char * text)
+static void AppendTraceText(const char *text)
 {
     ViewAs<ENGINE_ERROR_STRING>(&g_traceBuffer)->Append(text);
 }
@@ -38,9 +37,9 @@ const float flt_431B54 = 0.001f;
 // 0x41EB30
 // ---------------------------------------------------------------------------
 
-int ENGINE_SERVER::QueueMessage(const void * message)
+int ENGINE_SERVER::QueueMessage(const void *message)
 {
-    const dword * header = (const dword *)message;
+    const dword *header = (const dword *)message;
     dword length = header[0];
     int offset = m_messageSize;
 
@@ -72,7 +71,7 @@ int ENGINE_SERVER::PushEvent(dword a, dword b, dword c)
 // 0x41EC00
 // ---------------------------------------------------------------------------
 
-void ENGINE_SERVER::ChangeMode(const ENGINE_CONFIG * config, int directCopy)
+void ENGINE_SERVER::ChangeMode(const ENGINE_CONFIG *config, int directCopy)
 {
     if (!config)
         return;
@@ -101,7 +100,7 @@ void ENGINE_SERVER::ChangeMode(const ENGINE_CONFIG * config, int directCopy)
             m_config.height = tmp.height;
             m_config.unk_0C = 16;
 
-            const char * error = ViewAs<EngineRenderDevice>(lpContext)->ResetDirect3D((int)tmp.width, (int)tmp.height);
+            const char *error = ViewAs<EngineRenderDevice>(lpContext)->ResetDirect3D((int)tmp.width, (int)tmp.height);
             if (error)
             {
                 ViewAs<EngineRenderDevice>(lpContext)->ShutdownDirect3D();
@@ -115,7 +114,7 @@ void ENGINE_SERVER::ChangeMode(const ENGINE_CONFIG * config, int directCopy)
                     }
                     else
                     {
-                        ENGINE_ERROR_STRING * trace = ViewAs<ENGINE_ERROR_STRING>(&g_traceBuffer);
+                        ENGINE_ERROR_STRING *trace = ViewAs<ENGINE_ERROR_STRING>(&g_traceBuffer);
                         trace->Clear();
                         trace->Append(error);
                     }
@@ -173,7 +172,7 @@ int ENGINE_SERVER::HardwareRestart()
 
         for (int i = 0; i < m_coreCount; ++i)
         {
-            LAYER * core = m_cores[i];
+            LAYER *core = m_cores[i];
             if (core)
             {
                 core->Reset();
@@ -203,7 +202,7 @@ int ENGINE_SERVER::HardwareRestart()
 
         for (int k = 0; k < m_moduleCount; ++k)
         {
-            SERVER_MODULE * module = &m_modules[k];
+            SERVER_MODULE *module = &m_modules[k];
             if (module->refCount)
             {
                 FreeLibrary(module->hModule);
@@ -216,7 +215,7 @@ int ENGINE_SERVER::HardwareRestart()
         MoveWindow(m_hwnd, 0, 0, m_config.width, m_config.height, 1);
 
         int flags = (int)m_config.unk_00 | (4 * (int)m_config.unk_14);
-        const char * error =
+        const char *error =
             lpContext->SetDisplayMode((int)m_config.mode, (int)m_config.width, (int)m_config.height, 16, flags, m_hwnd);
         if (error)
         {
@@ -302,7 +301,7 @@ int ENGINE_SERVER::HardwareRestart()
         lpContext->SetGamma(m_config.gamma);
         return 1;
     }
-    catch (char * text)
+    catch (char *text)
     {
         g_logPointer->v01(text);
         g_logPointer->v01(aServerHardware);
@@ -326,7 +325,7 @@ int ENGINE_SERVER::Init(HWND hwnd)
         m_hwnd = hwnd;
         lpContext = &g_engineContext;
 
-        ENGINE_LIGHT_CACHE * engine = new ENGINE_LIGHT_CACHE(lpContext, &g_geometryCache);
+        ENGINE_LIGHT_CACHE *engine = new ENGINE_LIGHT_CACHE(lpContext, &g_geometryCache);
         g_77DD20 = (dword)engine;
 
         m_messageBuffer = (char *)malloc(0xFFFF);
@@ -339,7 +338,7 @@ int ENGINE_SERVER::Init(HWND hwnd)
         MoveWindow(hwnd, 0, 0, m_config.width, m_config.height, 1);
 
         int flags = (int)m_config.unk_00 | (4 * (int)m_config.unk_14);
-        const char * error =
+        const char *error =
             lpContext->SetDisplayMode((int)m_config.mode, (int)m_config.width, (int)m_config.height, 16, flags, hwnd);
         if (error)
         {
@@ -378,7 +377,7 @@ int ENGINE_SERVER::Init(HWND hwnd)
 
         HRSRC resourceInfo = FindResourceA(0, (LPCSTR)0x66, Type);
         HGLOBAL resource = LoadResource(0, resourceInfo);
-        void * data = LockResource(resource);
+        void *data = LockResource(resource);
         g_renderCache.Load(data);
 
         g_mciVideo.SetWnd(hwnd);
@@ -491,7 +490,7 @@ int ENGINE_SERVER::Init(HWND hwnd)
         }
         return 1;
     }
-    catch (char * text)
+    catch (char *text)
     {
         if (text)
         {
@@ -573,7 +572,7 @@ int ENGINE_SERVER::Shutdown()
 
     for (int i = 0; i < m_coreCount; ++i)
     {
-        LAYER * core = m_cores[i];
+        LAYER *core = m_cores[i];
         if (core)
         {
             core->Reset();
@@ -614,7 +613,7 @@ int ENGINE_SERVER::Shutdown()
 
     for (int k = 0; k < m_moduleCount; ++k)
     {
-        SERVER_MODULE * module = &m_modules[k];
+        SERVER_MODULE *module = &m_modules[k];
         if (module->refCount)
         {
             FreeLibrary(module->hModule);
@@ -643,7 +642,7 @@ int ENGINE_SERVER::OpenResourceStub(int, dword)
 // 0x41FDF0
 // ---------------------------------------------------------------------------
 
-int ENGINE_SERVER::LoadResourceByName(int type, const char * name)
+int ENGINE_SERVER::LoadResourceByName(int type, const char *name)
 {
     try
     {
@@ -709,15 +708,15 @@ int ENGINE_SERVER::LoadResourceByName(int type, const char * name)
 struct LOADED_RESOURCE
 {
     byte unk_00[0x0C];
-    dword flags;     // +0x0C
-    int firstHandle; // +0x10
+    dword flags;      // +0x0C
+    int firstHandle;  // +0x10
     byte unk_14[0x138 - 0x14];
-    int secondHandle; // +0x138
+    int secondHandle;  // +0x138
 };
 
-void ENGINE_SERVER::ReleaseLoadedResource(void * resource)
+void ENGINE_SERVER::ReleaseLoadedResource(void *resource)
 {
-    LOADED_RESOURCE * res = ViewAs<LOADED_RESOURCE>(resource);
+    LOADED_RESOURCE *res = ViewAs<LOADED_RESOURCE>(resource);
     if (!res)
         return;
 
@@ -735,9 +734,9 @@ void ENGINE_SERVER::ReleaseLoadedResource(void * resource)
 // 0x420020
 // ---------------------------------------------------------------------------
 
-int ENGINE_SERVER::SetErrorText(const char * text)
+int ENGINE_SERVER::SetErrorText(const char *text)
 {
-    char * buffer = g_traceBuffer;
+    char *buffer = g_traceBuffer;
 
     if (buffer)
     {
@@ -804,7 +803,7 @@ void ENGINE_SERVER::Realize()
         if (m_state & 1)
             Realize_Core();
     }
-    catch (char * text)
+    catch (char *text)
     {
         g_logPointer->v01(text);
         g_logPointer->v01(aServerRealize);
@@ -906,7 +905,7 @@ void ENGINE_SERVER::Realize_Core()
         }
         lpContext->FlipFrame();
     }
-    catch (char * text)
+    catch (char *text)
     {
         g_logPointer->v01(text);
         g_logPointer->v01(aServerRealizeC);
@@ -949,7 +948,7 @@ void ENGINE_SERVER::Realize_Layers()
 
         for (int ci = 0; ci < m_coreCount; ++ci)
         {
-            LAYER * core = m_cores[ci];
+            LAYER *core = m_cores[ci];
             if (!core || core->m_paused)
                 continue;
 
@@ -969,7 +968,7 @@ void ENGINE_SERVER::Realize_Layers()
             for (int li = 0; li < core->m_cameraCount; ++li)
             {
                 ++g_renderedItemCount;
-                ENGINE_CAMERA_RECORD * layer = &core->m_cameras[li];
+                ENGINE_CAMERA_RECORD *layer = &core->m_cameras[li];
                 if (!layer->m_enabled)
                     continue;
 
@@ -987,7 +986,7 @@ void ENGINE_SERVER::Realize_Layers()
 
                 lpContext->SetProjection(layer->m_fov, width, height, centerX, centerY);
 
-                LAYER * c = m_cores[ci];
+                LAYER *c = m_cores[ci];
                 g_alphaRamp = ViewAddress<byte>((dword)c->m_defaultData);
                 lpContext->SetRenderState(34, c->m_unk_2D18);
                 SetGlobal711F70(c->m_unk2D04[0]);
@@ -997,7 +996,7 @@ void ENGINE_SERVER::Realize_Layers()
 
                 for (int ii = 0; ii < core->m_entityCount; ++ii)
                 {
-                    ENGINE_ENTITY * item = core->m_entities[ii];
+                    ENGINE_ENTITY *item = core->m_entities[ii];
                     if (!item->m.m_active)
                         continue;
                     if (item->m.m_flags & 0x1000)
@@ -1073,8 +1072,8 @@ void ENGINE_SERVER::Realize_Layers()
         if (GetAsyncKeyState('A') && GetAsyncKeyState('7'))
             ENGINE_DrawFormattedText(&g_renderCache, 2, 2, aStormEngineV16);
 
-        if (g_9A3DD4 && GetAsyncKeyState('A') < 0 && GetAsyncKeyState('R') < 0 && GetAsyncKeyState('C') < 0 &&
-            GetAsyncKeyState('T') < 0)
+        if (g_9A3DD4 && GetAsyncKeyState('A') < 0 && GetAsyncKeyState('R') < 0 && GetAsyncKeyState('C') < 0
+            && GetAsyncKeyState('T') < 0)
         {
             char decoded[256];
             memset(decoded, 0, sizeof(decoded));
@@ -1090,7 +1089,7 @@ void ENGINE_SERVER::Realize_Layers()
         }
         lpContext->FlipFrame();
     }
-    catch (char * text)
+    catch (char *text)
     {
         g_logPointer->v01(text);
         g_logPointer->v01(aServerRealizeL);
@@ -1118,11 +1117,11 @@ void ENGINE_SERVER::RenderCoreItem(int handle, int itemIndex)
     if (index < 0 || index >= 1024)
         return;
 
-    LAYER * core = m_cores[index];
+    LAYER *core = m_cores[index];
     if (!core)
         return;
 
-    ENGINE_ENTITY * item = core->GetEntity(itemIndex);
+    ENGINE_ENTITY *item = core->GetEntity(itemIndex);
     if (!item)
         return;
 
@@ -1164,7 +1163,7 @@ void ENGINE_SERVER::ProcessSystemMessages()
 
         for (int k = 0; k < m_coreCount; ++k)
         {
-            LAYER * core = m_cores[k];
+            LAYER *core = m_cores[k];
             if (!core)
                 continue;
             if (core->m_layerMode == 3 || core->m_layerMode == 1)
@@ -1175,7 +1174,7 @@ void ENGINE_SERVER::ProcessSystemMessages()
 
         m_eventCount = 0;
     }
-    catch (char * text)
+    catch (char *text)
     {
         g_logPointer->v01(text);
         g_logPointer->v01(aServerProcesss);
@@ -1192,7 +1191,7 @@ void ENGINE_SERVER::ProcessSystemMessages()
 // 0x420F00
 // ---------------------------------------------------------------------------
 
-int ENGINE_SERVER::LoadModule(const char * name)
+int ENGINE_SERVER::LoadModule(const char *name)
 {
     if (!name)
         return -1;
@@ -1248,8 +1247,8 @@ int ENGINE_SERVER::LoadModule(const char * name)
     if (!library)
         return -1;
 
-    void * proc = (void *)GetProcAddress(library, (LPCSTR)1);
-    m_modules[index].createProc = (void * (*)(int))proc;
+    void *proc = (void *)GetProcAddress(library, (LPCSTR)1);
+    m_modules[index].createProc = (void *(*)(int))proc;
     if (!proc)
         return -1;
 
@@ -1264,7 +1263,7 @@ int ENGINE_SERVER::LoadModule(const char * name)
 // 0x421110
 // ---------------------------------------------------------------------------
 
-int ENGINE_SERVER::RegisterData(const char * name)
+int ENGINE_SERVER::RegisterData(const char *name)
 {
     if (!name)
         return 0;
@@ -1319,10 +1318,10 @@ int ENGINE_SERVER::RegisterData(const char * name)
 // 0x421250
 // ---------------------------------------------------------------------------
 
-int ENGINE_SERVER::OpenResourceByName(const char * moduleName, const char * dataName)
+int ENGINE_SERVER::OpenResourceByName(const char *moduleName, const char *dataName)
 {
-    const char * module;
-    const char * data;
+    const char *module;
+    const char *data;
 
     if (moduleName)
     {
@@ -1377,7 +1376,7 @@ void ENGINE_SERVER::ReleaseResource(dword handle)
     if ((int)moduleIndex < 0 || (int)moduleIndex >= m_moduleCount)
         return;
 
-    SERVER_MODULE * module = &m_modules[moduleIndex];
+    SERVER_MODULE *module = &m_modules[moduleIndex];
     if (--module->refCount == 0)
     {
         FreeLibrary(module->hModule);
@@ -1393,7 +1392,7 @@ void ENGINE_SERVER::ReleaseResource(dword handle)
 // 0x4213C0
 // ---------------------------------------------------------------------------
 
-int ENGINE_SERVER::GetResourceNames(dword handle, char ** moduleName, char ** dataName)
+int ENGINE_SERVER::GetResourceNames(dword handle, char **moduleName, char **dataName)
 {
     unsigned short moduleIndex = (unsigned short)handle;
     unsigned short dataIndex = (unsigned short)(handle >> 16);
@@ -1418,7 +1417,7 @@ void ENGINE_SERVER::ReleaseModule(int index)
     if (index < 0 || index >= m_moduleCount)
         return;
 
-    SERVER_MODULE * module = &m_modules[index];
+    SERVER_MODULE *module = &m_modules[index];
     if (--module->refCount == 0)
     {
         FreeLibrary(module->hModule);
@@ -1430,7 +1429,7 @@ void ENGINE_SERVER::ReleaseModule(int index)
 // 0x421470
 // ---------------------------------------------------------------------------
 
-void ENGINE_SERVER::ReleaseModuleByName(const char * name)
+void ENGINE_SERVER::ReleaseModuleByName(const char *name)
 {
     for (int i = 0; i < m_moduleCount; ++i)
     {
@@ -1450,10 +1449,10 @@ void ENGINE_SERVER::ReleaseModuleByName(const char * name)
 // 0x421500
 // ---------------------------------------------------------------------------
 
-void ENGINE_SERVER::UnloadByName(const char * a, const char * b)
+void ENGINE_SERVER::UnloadByName(const char *a, const char *b)
 {
-    const char * moduleName;
-    const char * dataName;
+    const char *moduleName;
+    const char *dataName;
 
     if (a)
     {
@@ -1491,7 +1490,7 @@ void ENGINE_SERVER::UnloadByName(const char * a, const char * b)
 // 0x421620
 // ---------------------------------------------------------------------------
 
-int ENGINE_SERVER::FindModule(const char * name)
+int ENGINE_SERVER::FindModule(const char *name)
 {
     for (int i = 0; i < m_moduleCount; ++i)
     {
@@ -1505,10 +1504,10 @@ int ENGINE_SERVER::FindModule(const char * name)
 // 0x421690
 // ---------------------------------------------------------------------------
 
-int ENGINE_SERVER::FindResourceHandle(const char * a, const char * b)
+int ENGINE_SERVER::FindResourceHandle(const char *a, const char *b)
 {
-    const char * moduleName;
-    const char * dataName;
+    const char *moduleName;
+    const char *dataName;
 
     if (a)
     {
@@ -1554,7 +1553,7 @@ int ENGINE_SERVER::FindResourceHandle(const char * a, const char * b)
 // 0x421770
 // ---------------------------------------------------------------------------
 
-void * ENGINE_SERVER::TransferMessage(MESSAGE * message)
+void *ENGINE_SERVER::TransferMessage(MESSAGE *message)
 {
     try
     {
@@ -1619,7 +1618,7 @@ int ENGINE_SERVER::ProcessMessages()
             m_messageAbort = 0;
             while (offset < m_messageSize)
             {
-                MESSAGE * message = reinterpret_cast<MESSAGE *>(m_messageBuffer + offset);
+                MESSAGE *message = reinterpret_cast<MESSAGE *>(m_messageBuffer + offset);
                 dword length = message->head.id;
                 offset += (int)length;
                 TransferMessage(message);
@@ -1635,7 +1634,7 @@ int ENGINE_SERVER::ProcessMessages()
         }
         return offset;
     }
-    catch (char * text)
+    catch (char *text)
     {
         g_logPointer->v01(text);
         g_logPointer->v01(aServerProcessm);
@@ -1653,62 +1652,62 @@ int ENGINE_SERVER::ProcessMessages()
 // 0x421BF0 is compiler-generated data for this switch).
 // ---------------------------------------------------------------------------
 
-void * ENGINE_SERVER::ProcessSystemMessage(MESSAGE * message)
+void *ENGINE_SERVER::ProcessSystemMessage(MESSAGE *message)
 {
     dword type = message->head.type;
     dword value = message->reserved;
 
     switch (type)
     {
-    case 0x0B:
-        m_field_36AE8 = 11;
-        m_messageAbort = 1;
-        return 0;
-
-    case 0x18:
-    {
-        unsigned int length = value;
-        if ((int)length < 0 || length >= 0x100)
+        case 0x0B:
+            m_field_36AE8 = 11;
+            m_messageAbort = 1;
             return 0;
-        memset(byte_7C8E44, 0, sizeof(byte_7C8E44));
-        memcpy(byte_7C8E44, &message->argument, length);
-        if (lpContext->BeginFrame() != 0)
+
+        case 0x18:
         {
-            ViewAs<EngineRenderDevice>(lpContext)->ShutdownDirect3D();
-        }
-        else
-        {
-            ENGINE_DrawFormattedText(&g_renderCache, 0, 0, byte_7C8E44);
-            lpContext->FlipFrame();
-        }
-        return 0;
-    }
-
-    case 0x20:
-        m_eventCount = 0;
-        return 0;
-
-    case 0x23:
-        m_flag_49A58 = 1;
-        m_value_49A5C = (int)value;
-        if ((int)value < 0)
-            m_flag_49A58 = 0;
-        return 0;
-
-    case 0x2A:
-        m_flag_49A78 = value ? 1 : 0;
-        return 0;
-
-    case 0x2B:
-        if ((int)value < 0 || (int)value >= 4)
+            unsigned int length = value;
+            if ((int)length < 0 || length >= 0x100)
+                return 0;
+            memset(byte_7C8E44, 0, sizeof(byte_7C8E44));
+            memcpy(byte_7C8E44, &message->argument, length);
+            if (lpContext->BeginFrame() != 0)
+            {
+                ViewAs<EngineRenderDevice>(lpContext)->ShutdownDirect3D();
+            }
+            else
+            {
+                ENGINE_DrawFormattedText(&g_renderCache, 0, 0, byte_7C8E44);
+                lpContext->FlipFrame();
+            }
             return 0;
-        return &g_consoleLines[value][0];
+        }
 
-    case 0x2C:
-        return (void *)lpContext->m_modeCounter;
+        case 0x20:
+            m_eventCount = 0;
+            return 0;
 
-    default:
-        return 0;
+        case 0x23:
+            m_flag_49A58 = 1;
+            m_value_49A5C = (int)value;
+            if ((int)value < 0)
+                m_flag_49A58 = 0;
+            return 0;
+
+        case 0x2A:
+            m_flag_49A78 = value ? 1 : 0;
+            return 0;
+
+        case 0x2B:
+            if ((int)value < 0 || (int)value >= 4)
+                return 0;
+            return &g_consoleLines[value][0];
+
+        case 0x2C:
+            return (void *)lpContext->m_modeCounter;
+
+        default:
+            return 0;
     }
 }
 
@@ -1716,7 +1715,7 @@ void * ENGINE_SERVER::ProcessSystemMessage(MESSAGE * message)
 // 0x421C20
 // ---------------------------------------------------------------------------
 
-int ENGINE_SERVER::CreateCore(const char * fileName)
+int ENGINE_SERVER::CreateCore(const char *fileName)
 {
     if (m_coreCount >= 1024)
         return -1;
@@ -1730,7 +1729,7 @@ int ENGINE_SERVER::CreateCore(const char * fileName)
     if (slot >= 1024)
         return -1;
 
-    LAYER * core = new LAYER;
+    LAYER *core = new LAYER;
 
     int index = m_coreCount;
     m_cores[index] = core;
@@ -1775,7 +1774,7 @@ int ENGINE_SERVER::GetCoreId(int handle)
 {
     if (handle < 0 || handle >= m_coreCount)
         return -1;
-    LAYER * core = m_cores[handle];
+    LAYER *core = m_cores[handle];
     if (!core)
         return -1;
     return core->m_layerTag;
@@ -1794,7 +1793,7 @@ int ENGINE_SERVER::DestroyCore(int handle)
     int index = m_coreIndexMap[handle];
     if (index < 0 || index >= 1024)
         return 0;
-    LAYER * core = m_cores[index];
+    LAYER *core = m_cores[index];
     if (!core)
         return 0;
 
@@ -1806,7 +1805,7 @@ int ENGINE_SERVER::DestroyCore(int handle)
     {
         do
         {
-            LAYER * next = m_cores[index + 1];
+            LAYER *next = m_cores[index + 1];
             m_cores[index] = next;
             m_coreIndexMap[next->m_layerTag] = index;
             next->SetLayerIndex(index);
@@ -1850,7 +1849,7 @@ int ENGINE_SERVER::SetCoreState(int handle, int a3, int a4, int a5)
     int index = m_coreIndexMap[handle];
     if (index < 0 || index >= 1024)
         return 0;
-    LAYER * core = m_cores[index];
+    LAYER *core = m_cores[index];
     if (!core)
         return 0;
 
@@ -1864,7 +1863,7 @@ int ENGINE_SERVER::SetCoreState(int handle, int a3, int a4, int a5)
 // 0x421F90
 // ---------------------------------------------------------------------------
 
-void * ENGINE_SERVER::GetCoreVisual(int handle)
+void *ENGINE_SERVER::GetCoreVisual(int handle)
 {
     if (handle == -1)
         return &g_apiBaseCon;
@@ -1875,7 +1874,7 @@ void * ENGINE_SERVER::GetCoreVisual(int handle)
     int index = m_coreIndexMap[handle];
     if (index < 0 || index >= 1024)
         return 0;
-    LAYER * core = m_cores[index];
+    LAYER *core = m_cores[index];
     if (!core)
         return 0;
     return &core->m_api1;
@@ -1894,7 +1893,7 @@ int ENGINE_SERVER::MoveCoreZOrder(int handle, int direction)
     int index = m_coreIndexMap[handle];
     if (index < 0 || index >= 1024)
         return 0;
-    LAYER * core = m_cores[index];
+    LAYER *core = m_cores[index];
     if (!core)
         return 0;
 
@@ -1902,7 +1901,7 @@ int ENGINE_SERVER::MoveCoreZOrder(int handle, int direction)
     {
         while (index > 0)
         {
-            LAYER * prev = m_cores[index - 1];
+            LAYER *prev = m_cores[index - 1];
             m_cores[index] = prev;
             m_coreIndexMap[prev->m_layerTag] = index;
             prev->SetLayerIndex(index);
@@ -1921,7 +1920,7 @@ int ENGINE_SERVER::MoveCoreZOrder(int handle, int direction)
     {
         do
         {
-            LAYER * next = m_cores[index + 1];
+            LAYER *next = m_cores[index + 1];
             m_cores[index] = next;
             m_coreIndexMap[next->m_layerTag] = index;
             next->SetLayerIndex(index);

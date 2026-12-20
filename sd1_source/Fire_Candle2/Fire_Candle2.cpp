@@ -12,7 +12,7 @@ FIRE_CANDLE2_BASE::FIRE_CANDLE2_BASE()
     m_handle = -1;
 }
 
-dword FIRE_CANDLE2_BASE::Init(void * api)
+dword FIRE_CANDLE2_BASE::Init(void *api)
 {
     (void)api;
     m_flags = 0x10;
@@ -25,7 +25,7 @@ dword FIRE_CANDLE2_BASE::Realize(dword delta)
     return 0;
 }
 
-dword FIRE_CANDLE2_BASE::ProcessMessage(MESSAGE * message)
+dword FIRE_CANDLE2_BASE::ProcessMessage(MESSAGE *message)
 {
     (void)message;
     return 0;
@@ -55,12 +55,12 @@ dword FIRE_CANDLE2_BASE::f4(dword a, dword b)
     return 1;
 }
 
-__declspec(dllexport) Entity * CreateEntity()
+__declspec(dllexport) Entity *CreateEntity()
 {
     return new FIRE_CANDLE2;
 }
 
-dword FIRE_CANDLE2::Init(void * api)
+dword FIRE_CANDLE2::Init(void *api)
 {
     m_660 = 0;
     m_664 = 0;
@@ -92,7 +92,7 @@ FIRE_CANDLE2::~FIRE_CANDLE2()
     }
 }
 
-dword FIRE_CANDLE2::ProcessMessage(MESSAGE * message)
+dword FIRE_CANDLE2::ProcessMessage(MESSAGE *message)
 {
     FIRE_CANDLE2_POS offset;
     long id;
@@ -103,7 +103,7 @@ dword FIRE_CANDLE2::ProcessMessage(MESSAGE * message)
         return -1;
 
     MESSAGE_HEAD head = message->head;
-    FIRE_CANDLE2_MESSAGE_CURSOR cursor = { &message->reserved };
+    FIRE_CANDLE2_MESSAGE_CURSOR cursor = {&message->reserved};
 
     if (head.type == 0x0E)
     {
@@ -119,7 +119,7 @@ dword FIRE_CANDLE2::ProcessMessage(MESSAGE * message)
         {
             float a;
             float b;
-            FIRE_CANDLE2_FRAME * frame;
+            FIRE_CANDLE2_FRAME *frame;
 
             frame = (FIRE_CANDLE2_FRAME *)m_service->v21(&a, &b, id, i);
 
@@ -127,7 +127,7 @@ dword FIRE_CANDLE2::ProcessMessage(MESSAGE * message)
             {
                 if (m_664 < 64)
                 {
-                    FIRE_CANDLE2_OBJ * obj;
+                    FIRE_CANDLE2_OBJ *obj;
                     FIRE_CANDLE2_POS scale;
 
                     offset.x = frame->pos.x + m_pos.x;
@@ -166,6 +166,7 @@ dword FIRE_CANDLE2::ProcessMessage(MESSAGE * message)
     }
     return 1;
 }
+
 dword FIRE_CANDLE2::Realize(dword delta)
 {
     byte step;

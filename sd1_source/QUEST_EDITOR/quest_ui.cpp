@@ -29,7 +29,7 @@ int QUEST_EDITOR::BuildMenu()
     return 1;
 }
 
-long QUEST_EDITOR::BuildList(long old, RECT_F rect, char * dir, char * filter)
+long QUEST_EDITOR::BuildList(long old, RECT_F rect, char *dir, char *filter)
 {
     if (old > 0)
         VAPI_CMD_OF(m_api)(m_api, 12, 0, old, 0);
@@ -97,7 +97,7 @@ long QUEST_EDITOR::BuildContent()
     wsprintfA(text, aQuestNameS, g_record.name);
     (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_contentList, m_04, aS_9, strlen(text) + 1, text);
 
-    char * formatted = FormatContent();
+    char *formatted = FormatContent();
     (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_contentList, m_04, aS_10, strlen(formatted) + 1, formatted);
 
     wsprintfA(text, aBeginS, g_record.begin);
@@ -137,7 +137,7 @@ long QUEST_EDITOR::LoadContent(int index)
     wsprintfA(text, aQuestNameS_0, g_record.name);
     (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_contentList, m_04, aS_26, strlen(text) + 1, text);
 
-    char * formatted = FormatContent();
+    char *formatted = FormatContent();
     (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_contentList, m_04, aS_27, strlen(formatted) + 1, formatted);
 
     wsprintfA(text, aBeginS_0, g_record.begin);
@@ -198,7 +198,7 @@ int QUEST_EDITOR::BuildObjects()
     return (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_rightList, m_04, aS_35, strlen(text) + 1, text);
 }
 
-char * QUEST_EDITOR::FormatContent()
+char *QUEST_EDITOR::FormatContent()
 {
     int used;
     int pos;
@@ -236,31 +236,31 @@ char * QUEST_EDITOR::FormatContent()
             {
                 switch (g_types[type].format[fieldIndex])
                 {
-                case 'a':
-                    pos += 4;
-                    memcpy(&info, m_buffer + pos, sizeof(info));
-                    used -= 76;
-                    pos += 72;
-                    wsprintfA(buf, aADOnS, info.value, info.name);
-                    strcat(g_textBuffer, buf);
-                    break;
-                case 'l':
-                    wsprintfA(buf, aD, ReadDword(pos));
-                    strcat(g_textBuffer, buf);
-                    pos += 4;
-                    used -= 4;
-                    break;
-                case 's':
-                    if ((int)m_used > 7)
-                    {
-                        len = ReadDword(pos);
+                    case 'a':
                         pos += 4;
-                        wsprintfA(buf, aS_20, m_buffer + pos);
+                        memcpy(&info, m_buffer + pos, sizeof(info));
+                        used -= 76;
+                        pos += 72;
+                        wsprintfA(buf, aADOnS, info.value, info.name);
                         strcat(g_textBuffer, buf);
-                        pos += len;
-                        used += -4 - (int)len;
-                    }
-                    break;
+                        break;
+                    case 'l':
+                        wsprintfA(buf, aD, ReadDword(pos));
+                        strcat(g_textBuffer, buf);
+                        pos += 4;
+                        used -= 4;
+                        break;
+                    case 's':
+                        if ((int)m_used > 7)
+                        {
+                            len = ReadDword(pos);
+                            pos += 4;
+                            wsprintfA(buf, aS_20, m_buffer + pos);
+                            strcat(g_textBuffer, buf);
+                            pos += len;
+                            used += -4 - (int)len;
+                        }
+                        break;
                 }
                 ++fieldIndex;
             }
@@ -288,7 +288,7 @@ int QUEST_EDITOR::BuildWizard()
     (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_wizardEdit, m_04, aS_36, 0x10, &rect);
     (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_wizardEdit, m_04, aS_37, strlen(aQuestWizard) + 1, aQuestWizard_0);
     (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_wizardEdit, m_04, aLl_6, m_04, m_api);
-    char * text = FormatContent();
+    char *text = FormatContent();
     return (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_wizardEdit, m_04, aS_38, strlen(text) + 1, text);
 }
 
@@ -310,7 +310,7 @@ void QUEST_EDITOR::BuildItems()
     {
         for (int i = 0; i < idf.m_recordCount; ++i)
         {
-            const char * value = idf.GetField(i, String1);
+            const char *value = idf.GetField(i, String1);
             if (value)
             {
                 (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_rightList, m_04, aS_41, strlen(value) + 1, value);
@@ -376,7 +376,7 @@ void QUEST_EDITOR::BuildGoods()
     {
         for (int i = 0; i < idf.m_recordCount; ++i)
         {
-            const char * value = idf.GetField(i, aName_0);
+            const char *value = idf.GetField(i, aName_0);
             if (value)
             {
                 (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_rightList, m_04, aS_48, strlen(value) + 1, value);
@@ -414,7 +414,7 @@ void QUEST_EDITOR::BuildQuests()
 
     for (int i = 0; i < g_questFile.ReadHeader(); ++i)
     {
-        const char * recordName = g_questFile.GetRecordName(i);
+        const char *recordName = g_questFile.GetRecordName(i);
         if (recordName)
             (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_recordList, m_04, aS_52, strlen(recordName) + 1, recordName);
         else

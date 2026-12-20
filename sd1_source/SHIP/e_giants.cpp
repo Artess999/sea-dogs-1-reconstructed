@@ -12,7 +12,7 @@ void SHIP::Move(float ftime)
         m_state.m_timeAccum += ftime;
         m_474C += ftime;
 
-        PLAYER * player = m_player;
+        PLAYER *player = m_player;
         if (player && !player->m_ship.m_hullCur)
         {
             player->m_state &= ~2u;
@@ -66,7 +66,7 @@ void SHIP::Move(float ftime)
         wind.z = 0.7f;
 
         dword coordId = m_api->v42(aCoordinator, 0);
-        SHIP_COORD * coord = (SHIP_COORD *)(dword)m_api->v40(coordId);
+        SHIP_COORD *coord = (SHIP_COORD *)(dword)m_api->v40(coordId);
         if (coord)
         {
             float windSpeed = (float)coord->s11(0);
@@ -182,28 +182,28 @@ void SHIP::Move(float ftime)
             if ((m_state.m_flags & 8u) == 0)
                 m_state.m_sailState = 1.0f;
 
-            SHIP * enemy = (SHIP *)(dword)m_api->v40(m_state.m_enemyId);
+            SHIP *enemy = (SHIP *)(dword)m_api->v40(m_state.m_enemyId);
             CVECTOR enemyTarget;
             if (enemy && (m_state.m_flags & 0x10u) == 0)
             {
                 int classOffset = 0;
                 switch (player->m_ship.m_name[0])
                 {
-                case 'G':
-                case 'g':
-                    classOffset = 1;
-                    break;
-                case 'B':
-                case 'b':
-                    classOffset = 2;
-                    break;
-                case 'C':
-                case 'c':
-                    classOffset = 3;
-                    break;
-                default:
-                    classOffset = 0;
-                    break;
+                    case 'G':
+                    case 'g':
+                        classOffset = 1;
+                        break;
+                    case 'B':
+                    case 'b':
+                        classOffset = 2;
+                        break;
+                    case 'C':
+                    case 'c':
+                        classOffset = 3;
+                        break;
+                    default:
+                        classOffset = 0;
+                        break;
                 }
                 float avoidRange = flt_1001E844[4 * player->m_ship.m_554 + classOffset];
 
@@ -510,7 +510,7 @@ void SHIP::Move(float ftime)
                         {
                             if (m_api->v40(m_state.m_enemyId))
                             {
-                                SHIP * enemyShip = (SHIP *)(dword)m_api->v40(m_state.m_enemyId);
+                                SHIP *enemyShip = (SHIP *)(dword)m_api->v40(m_state.m_enemyId);
                                 float sx = enemyShip->m_state.m_pos.x - m_state.m_pos.x;
                                 float sy = enemyShip->m_state.m_pos.y - m_state.m_pos.y;
                                 float sz = enemyShip->m_state.m_pos.z - m_state.m_pos.z;
@@ -586,7 +586,7 @@ void SHIP::Move(float ftime)
 
             try
             {
-                SHIP * other = (SHIP *)(dword)m_api->v40(m_api->v41(m_08));
+                SHIP *other = (SHIP *)(dword)m_api->v40(m_api->v41(m_08));
                 while (other)
                 {
                     dword otherId = other->m_id;
@@ -750,7 +750,7 @@ void SHIP::Move(float ftime)
                 throw;
             }
 
-            SHIP * entity = (SHIP *)(dword)m_api->v40(m_state.m_entityId);
+            SHIP *entity = (SHIP *)(dword)m_api->v40(m_state.m_entityId);
             if (entity)
             {
                 float ex = m_state.m_pos.x - entity->m_state.m_pos.x;
@@ -780,7 +780,7 @@ void SHIP::Move(float ftime)
 
             for (int entryIndex = 0; entryIndex < m_entryCount; ++entryIndex)
             {
-                SHIP_ENTRY * entry = &m_entries[entryIndex];
+                SHIP_ENTRY *entry = &m_entries[entryIndex];
                 if (entry->m_type == 0xCA)
                 {
                     bool active;
@@ -828,8 +828,8 @@ void SHIP::PointMove()
 {
     try
     {
-        if ((m_26DF4 - m_26DF8) * m_4758 < 0.0 && m_26DF8 + m_26DF4 > 0.3f &&
-            (m_26DF4 / m_26DF8 > 4.0f || m_26DF8 / m_26DF4 > 4.0f))
+        if ((m_26DF4 - m_26DF8) * m_4758 < 0.0 && m_26DF8 + m_26DF4 > 0.3f
+            && (m_26DF4 / m_26DF8 > 4.0f || m_26DF8 / m_26DF4 > 4.0f))
         {
             m_4758 = 0.0f;
         }
@@ -841,7 +841,7 @@ void SHIP::PointMove()
                 float m02 = m_matrix.m02;
                 float m01 = m_matrix.m01;
                 float m00 = m_matrix.m00;
-                CVECTOR * cur = &((CVECTOR *)m_4744)[m_4740];
+                CVECTOR *cur = &((CVECTOR *)m_4744)[m_4740];
                 float dx = cur->x - m_state.m_pos.x;
                 float dy = cur->y - m_state.m_pos.y;
                 float dz = cur->z - m_state.m_pos.z;
@@ -857,7 +857,7 @@ void SHIP::PointMove()
                 float m20 = m_matrix.m20;
                 float m21 = m_matrix.m21;
                 float m22 = m_matrix.m22;
-                CVECTOR * cur = &((CVECTOR *)m_4744)[m_4740];
+                CVECTOR *cur = &((CVECTOR *)m_4744)[m_4740];
                 float dx = cur->x - m_state.m_pos.x;
                 float dy = cur->y - m_state.m_pos.y;
                 float dz = cur->z - m_state.m_pos.z;
@@ -877,14 +877,14 @@ void SHIP::PointMove()
 
             if (m_26DF8 + m_26DF4 != 0.0)
             {
-                CVECTOR * cur = &((CVECTOR *)m_4744)[m_4740];
+                CVECTOR *cur = &((CVECTOR *)m_4744)[m_4740];
                 float dx = cur->x - m_state.m_pos.x;
                 float dy = cur->y - m_state.m_pos.y;
                 float dz = cur->z - m_state.m_pos.z;
                 float dist = (float)sqrt(dx * dx + dy * dy + dz * dz);
 
-                if (dist > 1.0f && dot2 < -0.3f && (m_26DF4 / m_26DF8 > 4.0f || m_26DF8 / m_26DF4 > 4.0f) &&
-                    (m_26DF4 - m_26DF8) * m_state.m_1B0 < 0.0)
+                if (dist > 1.0f && dot2 < -0.3f && (m_26DF4 / m_26DF8 > 4.0f || m_26DF8 / m_26DF4 > 4.0f)
+                    && (m_26DF4 - m_26DF8) * m_state.m_1B0 < 0.0)
                 {
                     if (m_26DF4 == 0.0)
                         m_4758 = -1.0f;
@@ -894,7 +894,7 @@ void SHIP::PointMove()
             }
 
             {
-                CVECTOR * cur = &((CVECTOR *)m_4744)[m_4740];
+                CVECTOR *cur = &((CVECTOR *)m_4744)[m_4740];
                 float dx = cur->x - m_state.m_pos.x;
                 float dy = cur->y - m_state.m_pos.y;
                 float dz = cur->z - m_state.m_pos.z;
@@ -903,16 +903,16 @@ void SHIP::PointMove()
 
                 if (nextIndex < (int)m_473C && dist < 1.7f && dist > 0.33f)
                 {
-                    CVECTOR * curPoint = &((CVECTOR *)m_4744)[m_4740];
+                    CVECTOR *curPoint = &((CVECTOR *)m_4744)[m_4740];
                     float cdx = curPoint->x - m_state.m_pos.x;
                     float cdy = curPoint->y - m_state.m_pos.y;
                     float cdz = curPoint->z - m_state.m_pos.z;
                     float cdist = (float)sqrt(cdx * cdx + cdy * cdy + cdz * cdz);
                     CVECTOR curDir(cdx / cdist, cdy / cdist, cdz / cdist);
 
-                    CVECTOR * points = (CVECTOR *)m_4744;
-                    CVECTOR * segNext = &points[m_4740 + 1];
-                    CVECTOR * segCur = &points[m_4740];
+                    CVECTOR *points = (CVECTOR *)m_4744;
+                    CVECTOR *segNext = &points[m_4740 + 1];
+                    CVECTOR *segCur = &points[m_4740];
                     float ndx = segNext->x - segCur->x;
                     float ndy = segNext->y - segCur->y;
                     float ndz = segNext->z - segCur->z;
@@ -926,7 +926,7 @@ void SHIP::PointMove()
                     float m21 = m_matrix.m21;
                     float m22 = m_matrix.m22;
 
-                    CVECTOR * dirPoint = &((CVECTOR *)m_4744)[m_4740];
+                    CVECTOR *dirPoint = &((CVECTOR *)m_4744)[m_4740];
                     float ddx = dirPoint->x - m_state.m_pos.x;
                     float ddy = dirPoint->y - m_state.m_pos.y;
                     float ddz = dirPoint->z - m_state.m_pos.z;
@@ -946,7 +946,7 @@ void SHIP::PointMove()
             float m22 = m_matrix.m22;
             float m21 = m_matrix.m21;
             float m20 = m_matrix.m20;
-            CVECTOR * cur = &((CVECTOR *)m_4744)[m_4740];
+            CVECTOR *cur = &((CVECTOR *)m_4744)[m_4740];
             float dx = cur->x - m_state.m_pos.x;
             float dy = cur->y - m_state.m_pos.y;
             float dz = cur->z - m_state.m_pos.z;
@@ -961,7 +961,7 @@ void SHIP::PointMove()
         }
 
         {
-            CVECTOR * cur = &((CVECTOR *)m_4744)[m_4740];
+            CVECTOR *cur = &((CVECTOR *)m_4744)[m_4740];
             float dx = cur->x - m_state.m_pos.x;
             float dy = cur->y - m_state.m_pos.y;
             float dz = cur->z - m_state.m_pos.z;
@@ -973,7 +973,7 @@ void SHIP::PointMove()
 
             if (nextIndex < (int)m_473C)
             {
-                CVECTOR * next = &((CVECTOR *)m_4744)[nextIndex];
+                CVECTOR *next = &((CVECTOR *)m_4744)[nextIndex];
                 float ndx = next->x - m_state.m_pos.x;
                 float ndy = next->y - m_state.m_pos.y;
                 float ndz = next->z - m_state.m_pos.z;
@@ -1008,8 +1008,8 @@ void SHIP::PointMove()
             }
             m_473C = 0;
         }
-        else if ((int)m_4740 >= (int)m_473C || (((flags & 0x2C) != 0) && (m_474C > 15.0f || m_4754 == 0)) ||
-                 ((flags & 0x2E) == 0))
+        else if ((int)m_4740 >= (int)m_473C || (((flags & 0x2C) != 0) && (m_474C > 15.0f || m_4754 == 0))
+                 || ((flags & 0x2E) == 0))
         {
             if (m_4744)
             {
@@ -1071,15 +1071,15 @@ void SHIP::PointMove()
 // Only +0x04..+0x14 are read by the reference body.
 struct SHIP_DATE_PAYLOAD
 {
-    dword m_00;     // +0x00
-    dword m_minute; // +0x04
-    dword m_hour;   // +0x08
-    dword m_day;    // +0x0C
-    dword m_month;  // +0x10
-    dword m_year;   // +0x14
+    dword m_00;      // +0x00
+    dword m_minute;  // +0x04
+    dword m_hour;    // +0x08
+    dword m_day;     // +0x0C
+    dword m_month;   // +0x10
+    dword m_year;    // +0x14
 };
 
-dword SHIP::ProcessMessage(MESSAGE * message)
+dword SHIP::ProcessMessage(MESSAGE *message)
 {
     try
     {
@@ -1087,7 +1087,7 @@ dword SHIP::ProcessMessage(MESSAGE * message)
         if (!message)
             return 0;
 
-        SHIP_MESSAGE_EXT * msg = (SHIP_MESSAGE_EXT *)message;
+        SHIP_MESSAGE_EXT *msg = (SHIP_MESSAGE_EXT *)message;
         dword msgType = msg->head.type;
         dword sender = msg->head.command;
 
@@ -1097,7 +1097,7 @@ dword SHIP::ProcessMessage(MESSAGE * message)
             float value = msg->payload[0].f;
             for (int ii = 0; ii < m_entryCount; ++ii)
             {
-                SHIP_ENTRY * e = &m_entries[ii];
+                SHIP_ENTRY *e = &m_entries[ii];
                 if (e->m_type == 202)
                     m_api->v46(0x15, e->m_entityId, m_id, aLf, 4102, value);
             }
@@ -1116,7 +1116,7 @@ dword SHIP::ProcessMessage(MESSAGE * message)
         // 0x19: combat damage / hit event.
         if (msgType == 0x19)
         {
-            PLAYER * player = m_player;
+            PLAYER *player = m_player;
             if (!player)
                 return 1;
             if (!player->m_ship.m_hullCur)
@@ -1144,8 +1144,8 @@ dword SHIP::ProcessMessage(MESSAGE * message)
             dword explosionId = m_api->v47(0x0E, 0, 0, aSs, 12, &hitPos, 12, &dirVec);
             m_api->v35(aExplosion, 40, explosionId);
 
-            SHIP_PLAYER_HOLDER * ownerHolder = (SHIP_PLAYER_HOLDER *)(dword)m_api->v40(ownerEntityId);
-            PLAYER * ownerPlayer = ownerHolder->m_player;
+            SHIP_PLAYER_HOLDER *ownerHolder = (SHIP_PLAYER_HOLDER *)(dword)m_api->v40(ownerEntityId);
+            PLAYER *ownerPlayer = ownerHolder->m_player;
 
             HitEffect(hitPos.x, hitPos.y, hitPos.z, 0);
 
@@ -1181,20 +1181,20 @@ dword SHIP::ProcessMessage(MESSAGE * message)
                 int factor = 0;
                 switch (hitKind)
                 {
-                case 0:
-                    factor = 1;
-                    break;
-                case 1:
-                    factor = 12;
-                    break;
-                case 2:
-                    factor = 3;
-                    break;
-                case 3:
-                    factor = 6;
-                    break;
-                default:
-                    break;
+                    case 0:
+                        factor = 1;
+                        break;
+                    case 1:
+                        factor = 12;
+                        break;
+                    case 2:
+                        factor = 3;
+                        break;
+                    case 3:
+                        factor = 6;
+                        break;
+                    default:
+                        break;
                 }
 
                 if ((float)player->m_ship.m_crewMax * 0.1f < (float)player->m_ship.m_crewCur)
@@ -1209,28 +1209,28 @@ dword SHIP::ProcessMessage(MESSAGE * message)
             int baseDamage = 0;
             switch (hitKind)
             {
-            case 0:
-                baseDamage = 10;
-                if ((float)player->m_ship.m_crewMax * 0.1f < (float)player->m_ship.m_crewCur)
-                    player->ApplyDamage((int)(statFactor * damageScale * 0.1f), 2);
-                break;
-            case 1:
-                baseDamage = 3;
-                if ((float)player->m_ship.m_crewMax * 0.1f < (float)player->m_ship.m_crewCur)
-                    player->ApplyDamage((int)(statFactor * damageScale * 0.60000002f), 2);
-                break;
-            case 2:
-                baseDamage = 5;
-                if ((float)player->m_ship.m_crewMax * 0.1f < (float)player->m_ship.m_crewCur)
-                    player->ApplyDamage((int)(statFactor * damageScale * 0.1f), 2);
-                break;
-            case 3:
-                baseDamage = 20;
-                if ((float)player->m_ship.m_crewMax * 0.1f < (float)player->m_ship.m_crewCur)
-                    player->ApplyDamage((int)(statFactor * damageScale * 0.30000001f), 2);
-                break;
-            default:
-                break;
+                case 0:
+                    baseDamage = 10;
+                    if ((float)player->m_ship.m_crewMax * 0.1f < (float)player->m_ship.m_crewCur)
+                        player->ApplyDamage((int)(statFactor * damageScale * 0.1f), 2);
+                    break;
+                case 1:
+                    baseDamage = 3;
+                    if ((float)player->m_ship.m_crewMax * 0.1f < (float)player->m_ship.m_crewCur)
+                        player->ApplyDamage((int)(statFactor * damageScale * 0.60000002f), 2);
+                    break;
+                case 2:
+                    baseDamage = 5;
+                    if ((float)player->m_ship.m_crewMax * 0.1f < (float)player->m_ship.m_crewCur)
+                        player->ApplyDamage((int)(statFactor * damageScale * 0.1f), 2);
+                    break;
+                case 3:
+                    baseDamage = 20;
+                    if ((float)player->m_ship.m_crewMax * 0.1f < (float)player->m_ship.m_crewCur)
+                        player->ApplyDamage((int)(statFactor * damageScale * 0.30000001f), 2);
+                    break;
+                default:
+                    break;
             }
 
             int oldHull = player->m_ship.m_hullCur;
@@ -1266,7 +1266,7 @@ dword SHIP::ProcessMessage(MESSAGE * message)
             if (player->m_ship.m_hullRatio < 0.1f && (m_state.m_flags & 0x11) == 0)
             {
                 m_state.m_flags = 18;
-                SHIP_ENTITY * enemy = (SHIP_ENTITY *)(dword)m_api->v40(m_state.m_enemyId);
+                SHIP_ENTITY *enemy = (SHIP_ENTITY *)(dword)m_api->v40(m_state.m_enemyId);
                 if (enemy)
                 {
                     float ex = enemy->m_matrix.m30;
@@ -1309,7 +1309,7 @@ dword SHIP::ProcessMessage(MESSAGE * message)
             int hitIndex = 0;
             while (hitIndex < m_entryCount)
             {
-                SHIP_ENTRY * e = &m_entries[hitIndex];
+                SHIP_ENTRY *e = &m_entries[hitIndex];
                 if (hitIndex != 1 && e->m_entityId == (int)sender && e->m_type == 200)
                     break;
                 ++hitIndex;
@@ -1317,14 +1317,14 @@ dword SHIP::ProcessMessage(MESSAGE * message)
 
             if (hitIndex < m_entryCount)
             {
-                SHIP_ENTRY * hitEntry = &m_entries[hitIndex];
+                SHIP_ENTRY *hitEntry = &m_entries[hitIndex];
                 hitEntry->m_field_14++;
                 if ((int)hitEntry->m_field_14 < player->m_ship.m_hullMax / 20)
                     return 0;
 
-                SHIP_ENTITY * target = (SHIP_ENTITY *)(dword)m_api->v40(sender);
+                SHIP_ENTITY *target = (SHIP_ENTITY *)(dword)m_api->v40(sender);
                 dword fallId = m_api->v35(aFall, 2, 0);
-                SHIP_ENTITY * fall = (SHIP_ENTITY *)(dword)m_api->v40(fallId);
+                SHIP_ENTITY *fall = (SHIP_ENTITY *)(dword)m_api->v40(fallId);
                 if (!fall)
                     return 0;
 
@@ -1390,10 +1390,10 @@ dword SHIP::ProcessMessage(MESSAGE * message)
                 {
                     if (kk == 1)
                         continue;
-                    SHIP_ENTRY * e = &m_entries[kk];
+                    SHIP_ENTRY *e = &m_entries[kk];
                     if (e->m_type == 200 && e->m_subtype == 220)
                     {
-                        SHIP_ENTITY * ent = (SHIP_ENTITY *)(dword)m_api->v40(e->m_entityId);
+                        SHIP_ENTITY *ent = (SHIP_ENTITY *)(dword)m_api->v40(e->m_entityId);
                         if (ent)
                             m_api->v46(0x10005, (dword)m_4774, 0, (char *)"l", ent->m_field_10);
                         m_api->v82(e->m_entityId);
@@ -1403,15 +1403,15 @@ dword SHIP::ProcessMessage(MESSAGE * message)
                 }
 
                 dword groupCount = 0;
-                dword * groupIds = m_api->v85(sender, &groupCount);
+                dword *groupIds = m_api->v85(sender, &groupCount);
                 for (dword mm = 0; mm < groupCount; ++mm)
                 {
-                    SHIP_PLAYER_HOLDER * ent = (SHIP_PLAYER_HOLDER *)(dword)m_api->v40(groupIds[mm]);
+                    SHIP_PLAYER_HOLDER *ent = (SHIP_PLAYER_HOLDER *)(dword)m_api->v40(groupIds[mm]);
                     if (ent)
                     {
                         for (int nn = 0; nn < m_entryCount; ++nn)
                         {
-                            SHIP_ENTRY * e = &m_entries[nn];
+                            SHIP_ENTRY *e = &m_entries[nn];
                             if (e->m_entityId == (int)groupIds[mm])
                             {
                                 if (e->m_type == 202)
@@ -1427,7 +1427,7 @@ dword SHIP::ProcessMessage(MESSAGE * message)
                 {
                     for (int i1 = 0; i1 < m_entryCount; ++i1)
                     {
-                        SHIP_ENTRY * e = &m_entries[i1];
+                        SHIP_ENTRY *e = &m_entries[i1];
                         if (e->m_type == 202 && e->m_subtype == 5)
                             m_api->v46(0x15, e->m_entityId, 0, (char *)"l", 4099);
                     }
@@ -1436,7 +1436,7 @@ dword SHIP::ProcessMessage(MESSAGE * message)
                 {
                     for (int i2 = 0; i2 < m_entryCount; ++i2)
                     {
-                        SHIP_ENTRY * e = &m_entries[i2];
+                        SHIP_ENTRY *e = &m_entries[i2];
                         if (e->m_type == 202 && e->m_subtype == 7)
                             m_api->v46(0x15, e->m_entityId, 0, (char *)"l", 4099);
                     }
@@ -1474,8 +1474,8 @@ dword SHIP::ProcessMessage(MESSAGE * message)
                         float cs = (float)cos(-5.8f);
                         float sn = (float)sin(-5.8f);
                         flt_1001E844[4 * i2 + i3] =
-                            (sqrt(cs * cs * 0.98f / (range * range) + sn * cs * (sn * cs)) + sn * cs) /
-                            (9.8f / (range * range));
+                            (sqrt(cs * cs * 0.98f / (range * range) + sn * cs * (sn * cs)) + sn * cs)
+                            / (9.8f / (range * range));
                     }
                 }
             }
@@ -1509,7 +1509,7 @@ dword SHIP::ProcessMessage(MESSAGE * message)
             if (record == -1)
                 return 1;
 
-            const char * field = ships.GetField(record, aSpeedrate);
+            const char *field = ships.GetField(record, aSpeedrate);
             m_state.m_08 = 0.0028f / strtod(field, 0) * 33.0f;
             m_state.m_0C = m_state.m_08 * 4.0f;
 
@@ -1555,20 +1555,20 @@ dword SHIP::ProcessMessage(MESSAGE * message)
             {
                 if (m_mainPlayer)
                 {
-                    SHIP_DATE_PAYLOAD * date = (SHIP_DATE_PAYLOAD *)(dword)msg->payload[0].d;
+                    SHIP_DATE_PAYLOAD *date = (SHIP_DATE_PAYLOAD *)(dword)msg->payload[0].d;
                     if (date)
                     {
-                        m_lastDate = ((((double)date->m_minute * 0.016666666666666666 + (double)date->m_hour) *
-                                           0.041666666666666664 +
-                                       (double)date->m_day) *
-                                          0.032258064516129031 +
-                                      (double)date->m_month) *
-                                         0.083333333333333329 +
-                                     (double)date->m_year;
+                        m_lastDate = ((((double)date->m_minute * 0.016666666666666666 + (double)date->m_hour)
+                                           * 0.041666666666666664
+                                       + (double)date->m_day)
+                                          * 0.032258064516129031
+                                      + (double)date->m_month)
+                                         * 0.083333333333333329
+                                     + (double)date->m_year;
 
                         for (int n = 0; n < m_entryCount; ++n)
                         {
-                            SHIP_ENTRY * e = &m_entries[n];
+                            SHIP_ENTRY *e = &m_entries[n];
                             if (e->m_type == 202)
                                 m_api->v46(0x15, e->m_entityId, 0, aLs_0, 4101, 8, &m_lastDate);
                         }
@@ -1594,89 +1594,89 @@ dword SHIP::ProcessMessage(MESSAGE * message)
                 dword sub = msg->payload[0].d;
                 switch (sub)
                 {
-                case 10:
-                    if (m_state.m_flags & 0x10)
+                    case 10:
+                        if (m_state.m_flags & 0x10)
+                            return 1;
+                        m_state.m_enemyId = msg->payload[1].d;
+                        m_state.m_flags |= 0x20;
+                        m_state.m_flags &= ~8u;
+                        m_state.m_entityId = (dword)-1;
                         return 1;
-                    m_state.m_enemyId = msg->payload[1].d;
-                    m_state.m_flags |= 0x20;
-                    m_state.m_flags &= ~8u;
-                    m_state.m_entityId = (dword)-1;
-                    return 1;
-                case 4:
-                    m_state.m_1E0 = msg->payload[2].f;
-                    m_state.m_1E4 = msg->payload[3].f;
-                    m_state.m_1E8 = msg->payload[4].f;
-                    if (m_473C > 0)
-                    {
-                        if (m_4744)
+                    case 4:
+                        m_state.m_1E0 = msg->payload[2].f;
+                        m_state.m_1E4 = msg->payload[3].f;
+                        m_state.m_1E8 = msg->payload[4].f;
+                        if (m_473C > 0)
                         {
-                            operator delete(m_4744);
-                            m_4744 = 0;
+                            if (m_4744)
+                            {
+                                operator delete(m_4744);
+                                m_4744 = 0;
+                            }
                         }
-                    }
-                    m_473C = 0;
-                    m_state.m_flags |= 2;
-                    m_state.m_enemyId = (dword)-1;
-                    return 1;
-                case 0:
-                {
-                    dword islandId = m_api->v42(aIsland_0, 0);
-                    SHIP_ENTITY * island = (SHIP_ENTITY *)(dword)m_api->v40(islandId);
-                    if (island)
+                        m_473C = 0;
+                        m_state.m_flags |= 2;
+                        m_state.m_enemyId = (dword)-1;
+                        return 1;
+                    case 0:
                     {
-                        float ix = island->m_matrix.m30;
-                        float iy = island->m_matrix.m31;
-                        float iz = island->m_matrix.m32;
-                        float dx = m_state.m_pos.x - ix;
-                        float dy = m_state.m_pos.y - iy;
-                        float dz = m_state.m_pos.z - iz;
-                        float len = (float)sqrt(dx * dx + dy * dy + dz * dz);
-                        float radius = island->m_134 + island->m_134;
-                        m_state.m_1E0 = ix + (dx / len) * radius;
-                        m_state.m_1E4 = iy + (dy / len) * radius;
-                        m_state.m_1E8 = iz + (dz / len) * radius;
-                    }
-                    else
-                    {
-                        float rz = (float)rand() * 0.000030518509f + m_matrix.m32;
-                        float ry = (float)rand() * 0.000030518509f + m_matrix.m31;
-                        float rx = (float)rand() * 0.000030518509f + m_matrix.m30;
-                        float dx = m_state.m_pos.x - rx;
-                        float dy = m_state.m_pos.y - ry;
-                        float dz = m_state.m_pos.z - rz;
-                        float len = (float)sqrt(dx * dx + dy * dy + dz * dz);
-                        m_state.m_1E0 = rx + (dx / len) * 80.0f;
-                        m_state.m_1E4 = ry + (dy / len) * 80.0f;
-                        m_state.m_1E8 = rz + (dz / len) * 80.0f;
-                    }
+                        dword islandId = m_api->v42(aIsland_0, 0);
+                        SHIP_ENTITY *island = (SHIP_ENTITY *)(dword)m_api->v40(islandId);
+                        if (island)
+                        {
+                            float ix = island->m_matrix.m30;
+                            float iy = island->m_matrix.m31;
+                            float iz = island->m_matrix.m32;
+                            float dx = m_state.m_pos.x - ix;
+                            float dy = m_state.m_pos.y - iy;
+                            float dz = m_state.m_pos.z - iz;
+                            float len = (float)sqrt(dx * dx + dy * dy + dz * dz);
+                            float radius = island->m_134 + island->m_134;
+                            m_state.m_1E0 = ix + (dx / len) * radius;
+                            m_state.m_1E4 = iy + (dy / len) * radius;
+                            m_state.m_1E8 = iz + (dz / len) * radius;
+                        }
+                        else
+                        {
+                            float rz = (float)rand() * 0.000030518509f + m_matrix.m32;
+                            float ry = (float)rand() * 0.000030518509f + m_matrix.m31;
+                            float rx = (float)rand() * 0.000030518509f + m_matrix.m30;
+                            float dx = m_state.m_pos.x - rx;
+                            float dy = m_state.m_pos.y - ry;
+                            float dz = m_state.m_pos.z - rz;
+                            float len = (float)sqrt(dx * dx + dy * dy + dz * dz);
+                            m_state.m_1E0 = rx + (dx / len) * 80.0f;
+                            m_state.m_1E4 = ry + (dy / len) * 80.0f;
+                            m_state.m_1E8 = rz + (dz / len) * 80.0f;
+                        }
 
-                    if (m_473C > 0)
-                    {
-                        if (m_4744)
+                        if (m_473C > 0)
                         {
-                            operator delete(m_4744);
-                            m_4744 = 0;
+                            if (m_4744)
+                            {
+                                operator delete(m_4744);
+                                m_4744 = 0;
+                            }
                         }
-                    }
-                    m_473C = 0;
-                    m_state.m_flags |= 2;
-                    m_state.m_enemyId = (dword)-1;
-                    return 1;
-                }
-                case 5:
-                    if (m_state.m_flags & 0x10)
+                        m_473C = 0;
+                        m_state.m_flags |= 2;
+                        m_state.m_enemyId = (dword)-1;
                         return 1;
-                    m_state.m_enemyId = msg->payload[1].d;
-                    m_state.m_flags |= 4;
-                    m_state.m_flags &= ~8u;
-                    m_state.m_entityId = (dword)-1;
-                    return 1;
-                case 1:
-                case 9:
-                    m_state.m_entityId = sender;
-                    return 1;
-                default:
-                    return 1;
+                    }
+                    case 5:
+                        if (m_state.m_flags & 0x10)
+                            return 1;
+                        m_state.m_enemyId = msg->payload[1].d;
+                        m_state.m_flags |= 4;
+                        m_state.m_flags &= ~8u;
+                        m_state.m_entityId = (dword)-1;
+                        return 1;
+                    case 1:
+                    case 9:
+                        m_state.m_entityId = sender;
+                        return 1;
+                    default:
+                        return 1;
                 }
             }
             // 0x7E0: set the sail state directly.
@@ -1693,7 +1693,7 @@ dword SHIP::ProcessMessage(MESSAGE * message)
 
                 for (int i = 0; i < m_entryCount; ++i)
                 {
-                    SHIP_ENTRY * e = &m_entries[i];
+                    SHIP_ENTRY *e = &m_entries[i];
                     if (e->m_type == 202)
                     {
                         int level = m_state.m_sailLevel;
@@ -1726,7 +1726,7 @@ dword SHIP::ProcessMessage(MESSAGE * message)
                     m_4744 = operator new(12 * count);
                     memcpy(m_4744, &msg->payload[1], byteSize);
 
-                    CVECTOR * points = (CVECTOR *)m_4744;
+                    CVECTOR *points = (CVECTOR *)m_4744;
                     for (dword j = 0; j < count; ++j)
                         points[j].y = 0.0f;
 
@@ -1750,7 +1750,7 @@ dword SHIP::ProcessMessage(MESSAGE * message)
 
                     for (int i = 0; i < m_entryCount; ++i)
                     {
-                        SHIP_ENTRY * e = &m_entries[i];
+                        SHIP_ENTRY *e = &m_entries[i];
                         if (e->m_type != 202)
                             continue;
 
@@ -1772,7 +1772,7 @@ dword SHIP::ProcessMessage(MESSAGE * message)
                         int id = (int)m_api->v42(aShip, 0);
                         while (id >= 0)
                         {
-                            SHIP_PLAYER_HOLDER * holder = (SHIP_PLAYER_HOLDER *)(dword)m_api->v40((dword)id);
+                            SHIP_PLAYER_HOLDER *holder = (SHIP_PLAYER_HOLDER *)(dword)m_api->v40((dword)id);
                             if (!_strcmpi(m_state.m_nameA, holder->m_player->m_profile.m_name))
                                 m_state.m_enemyId = (dword)id;
                             if (!_strcmpi(m_state.m_nameB, holder->m_player->m_profile.m_name))
@@ -1834,25 +1834,25 @@ dword SHIP::ProcessMessage(MESSAGE * message)
 
 struct SHIP_COLLISION_RECORD
 {
-    dword m_entityId;          // +0x00
-    unsigned short m_triangle; // +0x04 low 16 bits
-    unsigned short m_group;    // +0x06 high 16 bits
+    dword m_entityId;           // +0x00
+    unsigned short m_triangle;  // +0x04 low 16 bits
+    unsigned short m_group;     // +0x06 high 16 bits
 };
 
 struct SHIP_ROT_AXES
 {
-    float m114; //  sinZ*sinX*sinY + cosZ*cosY
-    float m112; //  cosZ*sinX*sinY - sinZ*cosY
-    float m111; //  cosX*sinY
-    float m110; //  sinZ*cosX
-    float m109; //  cosZ*cosX
-    float m105; // -sinX
-    float m103; //  sinZ*sinX*cosY - cosZ*sinY
-    float m130; //  cosZ*sinX*cosY + sinZ*sinY
-    float m126; //  cosX*cosY
+    float m114;  //  sinZ*sinX*sinY + cosZ*cosY
+    float m112;  //  cosZ*sinX*sinY - sinZ*cosY
+    float m111;  //  cosX*sinY
+    float m110;  //  sinZ*cosX
+    float m109;  //  cosZ*cosX
+    float m105;  // -sinX
+    float m103;  //  sinZ*sinX*cosY - cosZ*sinY
+    float m130;  //  cosZ*sinX*cosY + sinZ*sinY
+    float m126;  //  cosX*cosY
 };
 
-static SHIP_ROT_AXES SHIP_MakeRotAxes(const CVECTOR & ang)
+static SHIP_ROT_AXES SHIP_MakeRotAxes(const CVECTOR &ang)
 {
     double cosY = cos((double)ang.y);
     double sinY = sin((double)ang.y);
@@ -1874,28 +1874,28 @@ static SHIP_ROT_AXES SHIP_MakeRotAxes(const CVECTOR & ang)
     return r;
 }
 
-static CVECTOR SHIP_SubVec(const CVECTOR & a, const CVECTOR & b)
+static CVECTOR SHIP_SubVec(const CVECTOR &a, const CVECTOR &b)
 {
     return CVECTOR(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
-static CVECTOR SHIP_CrossVec(const CVECTOR & a, const CVECTOR & b)
+static CVECTOR SHIP_CrossVec(const CVECTOR &a, const CVECTOR &b)
 {
     return CVECTOR(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
 }
 
-static float SHIP_LenSqVec(const CVECTOR & v)
+static float SHIP_LenSqVec(const CVECTOR &v)
 {
     return v.x * v.x + v.y * v.y + v.z * v.z;
 }
 
-static CVECTOR SHIP_NormalizeVec(const CVECTOR & v)
+static CVECTOR SHIP_NormalizeVec(const CVECTOR &v)
 {
     float len = (float)sqrt(SHIP_LenSqVec(v));
     return CVECTOR(v.x / len, v.y / len, v.z / len);
 }
 
-static CVECTOR SHIP_TransformMeshVertex(const SHIP_MESH_VERTEX & v, const SHIP_MATRIX & m)
+static CVECTOR SHIP_TransformMeshVertex(const SHIP_MESH_VERTEX &v, const SHIP_MATRIX &m)
 {
     CVECTOR p;
     p.x = v.x * m.m00 + v.y * m.m10 + v.z * m.m20 + m.m30;
@@ -1904,7 +1904,7 @@ static CVECTOR SHIP_TransformMeshVertex(const SHIP_MESH_VERTEX & v, const SHIP_M
     return p;
 }
 
-static void SHIP_BuildBoundsXZ(const CVECTOR & pos, const SHIP_MATRIX & mat, float boxX, float boxZ, CVECTOR out[4])
+static void SHIP_BuildBoundsXZ(const CVECTOR &pos, const SHIP_MATRIX &mat, float boxX, float boxZ, CVECTOR out[4])
 {
     float x00 = boxX * mat.m00;
     float z20 = boxZ * mat.m20;
@@ -1936,7 +1936,7 @@ void SHIP::OnWave(float value)
         if ((dword)id == m_id)
             continue;
 
-        SHIP * other = (SHIP *)(dword)m_api->v40((dword)id);
+        SHIP *other = (SHIP *)(dword)m_api->v40((dword)id);
 
         if (other->m_player->m_ship.m_hullCur <= 0)
             continue;
@@ -1952,9 +1952,9 @@ void SHIP::OnWave(float value)
             continue;
 
         // Collision response mass ratio: other's box norm over both boxes.
-        float ratio = (other->m_boxX * other->m_boxX + other->m_boxY * other->m_boxY + other->m_boxZ * other->m_boxZ) /
-                      (m_boxX * m_boxX + other->m_boxX * other->m_boxX + m_boxY * m_boxY + m_boxZ * m_boxZ +
-                       other->m_boxY * other->m_boxY + other->m_boxZ * other->m_boxZ);
+        float ratio = (other->m_boxX * other->m_boxX + other->m_boxY * other->m_boxY + other->m_boxZ * other->m_boxZ)
+                      / (m_boxX * m_boxX + other->m_boxX * other->m_boxX + m_boxY * m_boxY + m_boxZ * m_boxZ
+                         + other->m_boxY * other->m_boxY + other->m_boxZ * other->m_boxZ);
 
         CVECTOR otherCorners[4];
         SHIP_BuildBoundsXZ(other->m_state.m_pos, other->m_matrix, other->m_boxX, other->m_boxZ, otherCorners);
@@ -1963,13 +1963,13 @@ void SHIP::OnWave(float value)
         int ownCornerIdx = -1;
         for (int ci = 0; ci < 4; ++ci)
         {
-            const CVECTOR & s = shipCorners[ci];
+            const CVECTOR &s = shipCorners[ci];
             bool inside = true;
             for (int e = 0; e < 4; ++e)
             {
                 int en = (e + 1) & 3;
-                float cross = (s.x - otherCorners[e].x) * (otherCorners[en].z - otherCorners[e].z) -
-                              (s.z - otherCorners[e].z) * (otherCorners[en].x - otherCorners[e].x);
+                float cross = (s.x - otherCorners[e].x) * (otherCorners[en].z - otherCorners[e].z)
+                              - (s.z - otherCorners[e].z) * (otherCorners[en].x - otherCorners[e].x);
                 if (cross < 0.0)
                 {
                     inside = false;
@@ -1989,14 +1989,14 @@ void SHIP::OnWave(float value)
 
         if (ownCornerIdx >= 0)
         {
-            const CVECTOR & ownCorner = shipCorners[ownCornerIdx];
+            const CVECTOR &ownCorner = shipCorners[ownCornerIdx];
             float bestDistSq = 1.0e20f;
 
             for (int e = 0; e < 4; ++e)
             {
                 int en = (e + 1) & 3;
-                const CVECTOR & start = otherCorners[e];
-                const CVECTOR & end = otherCorners[en];
+                const CVECTOR &start = otherCorners[e];
+                const CVECTOR &end = otherCorners[en];
                 float cross = (ownCorner.x - start.x) * (end.z - start.z) - (ownCorner.z - start.z) * (end.x - start.x);
                 if (cross >= 0.0)
                 {
@@ -2051,13 +2051,13 @@ void SHIP::OnWave(float value)
         int otherCornerIdx = -1;
         for (int oi = 0; oi < 4; ++oi)
         {
-            const CVECTOR & o = otherCorners[oi];
+            const CVECTOR &o = otherCorners[oi];
             bool inside = true;
             for (int e = 0; e < 4; ++e)
             {
                 int en = (e + 1) & 3;
-                float cross = (o.x - shipCorners[e].x) * (shipCorners[en].z - shipCorners[e].z) -
-                              (o.z - shipCorners[e].z) * (shipCorners[en].x - shipCorners[e].x);
+                float cross = (o.x - shipCorners[e].x) * (shipCorners[en].z - shipCorners[e].z)
+                              - (o.z - shipCorners[e].z) * (shipCorners[en].x - shipCorners[e].x);
                 if (cross < 0.0)
                 {
                     inside = false;
@@ -2073,7 +2073,7 @@ void SHIP::OnWave(float value)
 
         if (otherCornerIdx >= 0)
         {
-            const CVECTOR & otherCorner = otherCorners[otherCornerIdx];
+            const CVECTOR &otherCorner = otherCorners[otherCornerIdx];
             float bestDistSq = 1.0e20f;
             CVECTOR secondPenetration(0.0f, 0.0f, 0.0f);
             float secondTorque = 0.0f;
@@ -2081,8 +2081,8 @@ void SHIP::OnWave(float value)
             for (int e = 0; e < 4; ++e)
             {
                 int en = (e + 1) & 3;
-                const CVECTOR & start = shipCorners[e];
-                const CVECTOR & end = shipCorners[en];
+                const CVECTOR &start = shipCorners[e];
+                const CVECTOR &end = shipCorners[en];
                 float cross =
                     (otherCorner.x - start.x) * (end.z - start.z) - (otherCorner.z - start.z) * (end.x - start.x);
                 if (cross >= 0.0)
@@ -2182,10 +2182,10 @@ void SHIP::OnWave(float value)
             m_state.m_pos.y -= secondPenetration.y * 0.5f * ratio;
             m_state.m_pos.z -= secondPenetration.z * 0.5f * ratio;
 
-            m_state.m_speed.x += (secondPenetration.z * m_matrix.m20 + secondPenetration.x * m_matrix.m00) * ratio *
-                                 value * 0.0099999998f;
-            m_state.m_speed.z += (secondPenetration.z * m_matrix.m22 + secondPenetration.x * m_matrix.m02) * ratio *
-                                 value * 0.0099999998f;
+            m_state.m_speed.x += (secondPenetration.z * m_matrix.m20 + secondPenetration.x * m_matrix.m00) * ratio
+                                 * value * 0.0099999998f;
+            m_state.m_speed.z += (secondPenetration.z * m_matrix.m22 + secondPenetration.x * m_matrix.m02) * ratio
+                                 * value * 0.0099999998f;
 
             float angStep2 = ratio * value * 0.1f;
             if (secondTorque < 0.0)
@@ -2198,7 +2198,7 @@ void SHIP::OnWave(float value)
             if (m_state.m_speed.x < -0.039999999f)
                 m_state.m_speed.x = -0.039999999f;
 
-            PLAYER * player = m_player;
+            PLAYER *player = m_player;
             if (player && m_state.m_speed.z > 0.029999999f)
             {
                 m_service3->s01(aShip2ship, &m_state.m_pos, 0);
@@ -2246,41 +2246,41 @@ void SHIP::OnWave(float value)
     if (m_player && m_player->m_ship.m_hullCur)
     {
         int hitCount = 0;
-        SHIP_COLLISION_RECORD * hits =
+        SHIP_COLLISION_RECORD *hits =
             (SHIP_COLLISION_RECORD *)m_service2->s31(&m_state.m_pos, &m_state.m_ang, &m_boxX, &hitCount, 0, typeIds);
 
         if (hits)
         {
             int n = hitCount;
 
-            CVECTOR * triP0 = new CVECTOR[n];
-            CVECTOR * triP1 = new CVECTOR[n];
-            CVECTOR * triEdge01 = new CVECTOR[n];     // V1 - V0
-            CVECTOR * triEdge02 = new CVECTOR[n];     // V2 - V0
-            CVECTOR * triEdge12 = new CVECTOR[n];     // V2 - V1
-            CVECTOR * unusedScratch = new CVECTOR[n]; // allocation 6 (unused)
-            CVECTOR * triNormals = new CVECTOR[n];
-            float * triPlaneD = new float[n];
-            CVECTOR * scratchVec = new CVECTOR[n];
-            float * scratchScalar = new float[n];
+            CVECTOR *triP0 = new CVECTOR[n];
+            CVECTOR *triP1 = new CVECTOR[n];
+            CVECTOR *triEdge01 = new CVECTOR[n];      // V1 - V0
+            CVECTOR *triEdge02 = new CVECTOR[n];      // V2 - V0
+            CVECTOR *triEdge12 = new CVECTOR[n];      // V2 - V1
+            CVECTOR *unusedScratch = new CVECTOR[n];  // allocation 6 (unused)
+            CVECTOR *triNormals = new CVECTOR[n];
+            float *triPlaneD = new float[n];
+            CVECTOR *scratchVec = new CVECTOR[n];
+            float *scratchScalar = new float[n];
 
             if (n > 0)
             {
                 for (int i = 0; i < n; ++i)
                 {
-                    SHIP_ENTITY * ent = (SHIP_ENTITY *)(dword)m_api->v40(hits[i].m_entityId);
+                    SHIP_ENTITY *ent = (SHIP_ENTITY *)(dword)m_api->v40(hits[i].m_entityId);
 
-                    void * verts = 0;
-                    void * tris = 0;
+                    void *verts = 0;
+                    void *tris = 0;
                     m_service2->s21(&verts, &tris, ent->m_field_10, hits[i].m_group);
 
-                    unsigned short * indices = (unsigned short *)tris;
+                    unsigned short *indices = (unsigned short *)tris;
                     int tri = (int)hits[i].m_triangle;
                     int i0 = (int)indices[3 * tri];
                     int i1 = (int)indices[3 * tri + 1];
                     int i2 = (int)indices[3 * tri + 2];
 
-                    SHIP_MESH_VERTEX * mv = (SHIP_MESH_VERTEX *)verts;
+                    SHIP_MESH_VERTEX *mv = (SHIP_MESH_VERTEX *)verts;
                     CVECTOR p0 = SHIP_TransformMeshVertex(mv[i0], ent->m_matrix);
                     CVECTOR p1 = SHIP_TransformMeshVertex(mv[i1], ent->m_matrix);
                     CVECTOR p2 = SHIP_TransformMeshVertex(mv[i2], ent->m_matrix);
@@ -2311,14 +2311,14 @@ void SHIP::OnWave(float value)
 
             for (int group = 0; group < groupCount; ++group)
             {
-                void * verts = 0;
-                void * tris = 0;
-                SHIP_MESH_RESULT * mesh = (SHIP_MESH_RESULT *)m_service2->s21(&verts, &tris, m_4794, group);
+                void *verts = 0;
+                void *tris = 0;
+                SHIP_MESH_RESULT *mesh = (SHIP_MESH_RESULT *)m_service2->s21(&verts, &tris, m_4794, group);
                 int vertexCount = mesh->m_vertexCount;
                 if (vertexCount <= 0)
                     continue;
 
-                SHIP_MESH_VERTEX * mv = (SHIP_MESH_VERTEX *)verts;
+                SHIP_MESH_VERTEX *mv = (SHIP_MESH_VERTEX *)verts;
 
                 for (int vi = 0; vi < vertexCount; ++vi)
                 {
@@ -2344,7 +2344,7 @@ void SHIP::OnWave(float value)
 
                     for (int j = 0; j < n; ++j)
                     {
-                        const CVECTOR & normal = triNormals[j];
+                        const CVECTOR &normal = triNormals[j];
                         float d0 =
                             normal.x * savedWorld.x + normal.y * savedWorld.y + normal.z * savedWorld.z - triPlaneD[j];
                         float d1 = normal.x * curWorld.x + normal.y * curWorld.y + normal.z * curWorld.z - triPlaneD[j];
@@ -2364,9 +2364,9 @@ void SHIP::OnWave(float value)
                             hit.z = delta.z * t + savedWorld.z;
 
                             CVECTOR rel = SHIP_SubVec(hit, triP0[j]);
-                            const CVECTOR & C = triEdge01[j];
-                            const CVECTOR & D = triEdge02[j];
-                            const CVECTOR & E = triEdge12[j];
+                            const CVECTOR &C = triEdge01[j];
+                            const CVECTOR &D = triEdge02[j];
+                            const CVECTOR &E = triEdge12[j];
 
                             float v314 = rel.z * C.y - rel.y * C.z;
                             float v315 = rel.x * C.z - rel.z * C.x;
@@ -2428,7 +2428,7 @@ void SHIP::OnWave(float value)
                                             {
                                                 m_service3->s01(aShip2island, &m_state.m_pos, 0);
 
-                                                PLAYER * player = m_player;
+                                                PLAYER *player = m_player;
                                                 int hullMax = player->m_ship.m_hullMax;
                                                 int hullCur = player->m_ship.m_hullCur;
                                                 int base = hullCur + hullMax / 4;

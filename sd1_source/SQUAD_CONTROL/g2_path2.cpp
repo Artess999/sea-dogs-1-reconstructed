@@ -3,16 +3,16 @@
 #include <string.h>
 #include "SQUAD_CONTROL.h"
 
-const char * SQC_PATH::ResolveIni(char * source)
+const char *SQC_PATH::ResolveIni(char *source)
 {
     char destination[1024];
     char key[1024];
     char returned[1024];
     memset(destination, 0, sizeof(destination));
 
-    const char * result = SQC_FindChar(source, "#");
-    const char * marker = result;
-    char * p = source;
+    const char *result = SQC_FindChar(source, "#");
+    const char *marker = result;
+    char *p = source;
     if (marker)
     {
         do
@@ -31,7 +31,7 @@ const char * SQC_PATH::ResolveIni(char * source)
     return result;
 }
 
-const char * SQC_PATH::GetString(char * buffer, const char * key)
+const char *SQC_PATH::GetString(char *buffer, const char *key)
 {
     if (buffer)
     {

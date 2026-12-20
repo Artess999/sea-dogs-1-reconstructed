@@ -17,11 +17,11 @@ int LAND_SECTOR::Check_dlg(float x, float z, float ay)
         float rotZ;
         for (; loopIndex < m_locationCount; ++loopIndex)
         {
-            if ((m_locations[loopIndex].type == 5 || m_locations[loopIndex].type == 6 ||
-                 m_locations[loopIndex].type == 7) &&
-                m_locations[loopIndex].entityId > 0 && x > m_locations[loopIndex].f14 &&
-                m_locations[loopIndex].f14 + m_locations[loopIndex].f20 > x && z > m_locations[loopIndex].f1c &&
-                m_locations[loopIndex].f1c + m_locations[loopIndex].f28 > z)
+            if ((m_locations[loopIndex].type == 5 || m_locations[loopIndex].type == 6
+                 || m_locations[loopIndex].type == 7)
+                && m_locations[loopIndex].entityId > 0 && x > m_locations[loopIndex].f14
+                && m_locations[loopIndex].f14 + m_locations[loopIndex].f20 > x && z > m_locations[loopIndex].f1c
+                && m_locations[loopIndex].f1c + m_locations[loopIndex].f28 > z)
             {
                 m_targetX = m_locations[loopIndex].f04;
                 m_targetY = 0.4f;
@@ -62,9 +62,9 @@ int LAND_SECTOR::Check_exit(float x, float z, float ay, int mode)
         float rotZ;
         while (loopIndex < m_locationCount)
         {
-            if (m_locations[loopIndex].type == mode && x > m_locations[loopIndex].f14 &&
-                m_locations[loopIndex].f20 + m_locations[loopIndex].f14 > x && z > m_locations[loopIndex].f1c &&
-                m_locations[loopIndex].f28 + m_locations[loopIndex].f1c > z)
+            if (m_locations[loopIndex].type == mode && x > m_locations[loopIndex].f14
+                && m_locations[loopIndex].f20 + m_locations[loopIndex].f14 > x && z > m_locations[loopIndex].f1c
+                && m_locations[loopIndex].f28 + m_locations[loopIndex].f1c > z)
             {
                 m_api->v46(0x23E7, m_api->v42(aMan_4, 0), 0, 0);
                 m_targetX = m_locations[loopIndex].f20 * 0.5f + m_locations[loopIndex].f14;
@@ -139,7 +139,7 @@ void LAND_SECTOR::setfantom()
     }
 }
 
-int LAND_SECTOR::setzombie(long, LAND_PLAYER * pl_ptr)
+int LAND_SECTOR::setzombie(long, LAND_PLAYER *pl_ptr)
 {
     try
     {
@@ -194,54 +194,55 @@ int LAND_SECTOR::setzombie(long, LAND_PLAYER * pl_ptr)
             {
                 switch (entityClass)
                 {
-                case 5:
-                case 6:
-                case 7:
-                    entityId = (int)m_api->v35(aDrunkard, 4, 0);
-                    m_locations[locationIndex].entityId = entityId;
-                    m_api->v46(2025, (dword)entityId, 0, aSlffff, strlen(pl_ptr->m_3E8) + 1, pl_ptr->m_3E8,
-                               (dword)entityId, m_locations[locationIndex].f04, m_locations[locationIndex].f08,
-                               m_locations[locationIndex].f0c, m_locations[locationIndex].f10);
-                    m_locations[locationIndex].player = pl_ptr;
-                    return entityId;
-                case 11:
-                case 12:
-                    spawnFlag = 0;
-                    strcpy(modelName, pl_ptr->m_3E8);
-                    entityId = (int)m_api->v35(aZombi_1, 4, 0);
-                    m_api->v46(2025, (dword)entityId, 0, aSslffffll, strlen(modelName) + 1, modelName,
-                               strlen(m_2928) + 1, m_2928, m_5224, m_locations[locationIndex].f04, 0.0f,
-                               m_locations[locationIndex].f0c, m_locations[locationIndex].f10, 0, entityClass);
-                    m_locations[locationIndex].player = pl_ptr;
-                    m_locations[locationIndex].entityId = entityId;
-                    return entityId;
-                case 2:
-                    spawnFlag = 0;
-                case 3:
-                    if (m_msgB.type == 6)
+                    case 5:
+                    case 6:
+                    case 7:
+                        entityId = (int)m_api->v35(aDrunkard, 4, 0);
+                        m_locations[locationIndex].entityId = entityId;
+                        m_api->v46(2025, (dword)entityId, 0, aSlffff, strlen(pl_ptr->m_3E8) + 1, pl_ptr->m_3E8,
+                                   (dword)entityId, m_locations[locationIndex].f04, m_locations[locationIndex].f08,
+                                   m_locations[locationIndex].f0c, m_locations[locationIndex].f10);
+                        m_locations[locationIndex].player = pl_ptr;
+                        return entityId;
+                    case 11:
+                    case 12:
                         spawnFlag = 0;
-                    if (m_msgB.type == 3)
+                        strcpy(modelName, pl_ptr->m_3E8);
+                        entityId = (int)m_api->v35(aZombi_1, 4, 0);
+                        m_api->v46(2025, (dword)entityId, 0, aSslffffll, strlen(modelName) + 1, modelName,
+                                   strlen(m_2928) + 1, m_2928, m_5224, m_locations[locationIndex].f04, 0.0f,
+                                   m_locations[locationIndex].f0c, m_locations[locationIndex].f10, 0, entityClass);
+                        m_locations[locationIndex].player = pl_ptr;
+                        m_locations[locationIndex].entityId = entityId;
+                        return entityId;
+                    case 2:
                         spawnFlag = 0;
-                    strcpy(modelName, pl_ptr->m_3E8);
-                    entityId = (int)m_api->v35(aZombi_2, 4, 0);
-                    m_api->v46(2025, (dword)entityId, 0, aSslffffl_0, strlen(modelName) + 1, modelName,
-                               strlen(m_2928) + 1, m_2928, m_5224, m_locations[locationIndex].f04, 0.0f,
-                               m_locations[locationIndex].f0c, m_locations[locationIndex].f10, spawnFlag, entityClass);
-                    m_locations[locationIndex].player = pl_ptr;
-                    m_locations[locationIndex].entityId = entityId;
-                    secondIndex = 0;
-                    while (secondIndex < m_locationCount)
-                    {
-                        if (m_locations[secondIndex].type == 3)
+                    case 3:
+                        if (m_msgB.type == 6)
+                            spawnFlag = 0;
+                        if (m_msgB.type == 3)
+                            spawnFlag = 0;
+                        strcpy(modelName, pl_ptr->m_3E8);
+                        entityId = (int)m_api->v35(aZombi_2, 4, 0);
+                        m_api->v46(2025, (dword)entityId, 0, aSslffffl_0, strlen(modelName) + 1, modelName,
+                                   strlen(m_2928) + 1, m_2928, m_5224, m_locations[locationIndex].f04, 0.0f,
+                                   m_locations[locationIndex].f0c, m_locations[locationIndex].f10, spawnFlag,
+                                   entityClass);
+                        m_locations[locationIndex].player = pl_ptr;
+                        m_locations[locationIndex].entityId = entityId;
+                        secondIndex = 0;
+                        while (secondIndex < m_locationCount)
                         {
-                            m_api->v46(0x2381, (dword)entityId, 0, aFf, m_locations[secondIndex].f04,
-                                       m_locations[secondIndex].f0c);
+                            if (m_locations[secondIndex].type == 3)
+                            {
+                                m_api->v46(0x2381, (dword)entityId, 0, aFf, m_locations[secondIndex].f04,
+                                           m_locations[secondIndex].f0c);
+                            }
+                            ++secondIndex;
                         }
-                        ++secondIndex;
-                    }
-                    return entityId;
-                default:
-                    break;
+                        return entityId;
+                    default:
+                        break;
                 }
             }
             ++locationIndex;
@@ -280,15 +281,15 @@ int LAND_SECTOR::LoadLocation()
         m_view.m_0c = -1;
         m_api->v68(&m_view);
 
-        LAND_SERVICE * v15 = (LAND_SERVICE *)m_api->v59(m_api->v50(), 2);
+        LAND_SERVICE *v15 = (LAND_SERVICE *)m_api->v59(m_api->v50(), 2);
         m_5228 = m_api->v35(aModel, 2, 0);
-        LAND_MODEL * v16 = (LAND_MODEL *)m_api->v40(m_5228);
+        LAND_MODEL *v16 = (LAND_MODEL *)m_api->v40(m_5228);
         if (v16)
         {
             v16->m_head.m_texHandle = m_api->v06(1, m_2798);
             if (m_540c >= 0)
             {
-                LAND_ALPHA * v18 = (LAND_ALPHA *)m_api->v46(0x10001, m_540c, 0, g_s9, 0);
+                LAND_ALPHA *v18 = (LAND_ALPHA *)m_api->v46(0x10001, m_540c, 0, g_s9, 0);
                 v18->v00(v16->m_head.m_texHandle);
                 if (v18->v05())
                     v18->v07(&v16->m_matrix[0]);
@@ -302,7 +303,7 @@ int LAND_SECTOR::LoadLocation()
             v16->m_150 = 0.0f;
 
             m_52f4 = 0;
-            LAND_MODEL * v20 = (LAND_MODEL *)m_api->v40(m_api->v42(aCoordinator, 0));
+            LAND_MODEL *v20 = (LAND_MODEL *)m_api->v40(m_api->v42(aCoordinator, 0));
             if (v20)
             {
                 int v21 = m_player->m_EC;
@@ -365,7 +366,7 @@ int LAND_SECTOR::LoadLocation()
     }
 }
 
-void LAND_SECTOR::loadpoint(FILE * f_id, int i)
+void LAND_SECTOR::loadpoint(FILE *f_id, int i)
 {
     try
     {
@@ -374,22 +375,22 @@ void LAND_SECTOR::loadpoint(FILE * f_id, int i)
         m_locations[i].type = atoi(String);
         switch (m_locations[i].type)
         {
-        case 2:
-            ++m_52e4;
-            break;
-        case 5:
-        case 6:
-        case 7:
-            ++m_52e8;
-            break;
-        case 3:
-        case 9:
-        case 10:
-            m_locations[i].type = 3;
-            ++m_52ec;
-            break;
-        default:
-            break;
+            case 2:
+                ++m_52e4;
+                break;
+            case 5:
+            case 6:
+            case 7:
+                ++m_52e8;
+                break;
+            case 3:
+            case 9:
+            case 10:
+                m_locations[i].type = 3;
+                ++m_52ec;
+                break;
+            default:
+                break;
         }
         m_locations[i].entityId = 0;
         m_locations[i].player = 0;
@@ -463,7 +464,7 @@ int LAND_SECTOR::LoadLocatinFile(char *)
         strcpy(fileNameBuf, aResourceWorlds_2);
         strcat(fileNameBuf, templateBuf);
         strcat(fileNameBuf, ".loc");
-        FILE * dataFile = fopen(fileNameBuf, Mode);
+        FILE *dataFile = fopen(fileNameBuf, Mode);
         fscanf(dataFile, aS_22, m_2798);
         fscanf(dataFile, aS_23, m_27e8);
         fscanf(dataFile, aS_24, m_28d8);
@@ -476,23 +477,23 @@ int LAND_SECTOR::LoadLocatinFile(char *)
 
         switch (m_msgB.type)
         {
-        case 3:
-            strcpy(templateBuf, m_2978);
-            break;
-        case 4:
-            m_53e8 = 1;
-            strcpy(templateBuf, m_29c8);
-            break;
-        case 5:
-            m_53e8 = 1;
-            strcpy(templateBuf, m_2a18);
-            break;
-        case 6:
-            m_53e8 = 1;
-            strcpy(templateBuf, m_2a68);
-            break;
-        default:
-            break;
+            case 3:
+                strcpy(templateBuf, m_2978);
+                break;
+            case 4:
+                m_53e8 = 1;
+                strcpy(templateBuf, m_29c8);
+                break;
+            case 5:
+                m_53e8 = 1;
+                strcpy(templateBuf, m_2a18);
+                break;
+            case 6:
+                m_53e8 = 1;
+                strcpy(templateBuf, m_2a68);
+                break;
+            default:
+                break;
         }
 
         int loopIndex = 0;
@@ -506,17 +507,17 @@ int LAND_SECTOR::LoadLocatinFile(char *)
         {
             if (_strcmpi(m_2928, aCave_0) == 0)
             {
-                LAND_EFFECT_STATE * effectState = (LAND_EFFECT_STATE *)m_service2->v29();
+                LAND_EFFECT_STATE *effectState = (LAND_EFFECT_STATE *)m_service2->v29();
                 effectState->m_0C = 0.0f;
                 m_service2->v30();
             }
             else
             {
-                LAND_MODEL * coordObject = (LAND_MODEL *)m_api->v40(m_api->v35(aCoordinator_0, 0, 0));
+                LAND_MODEL *coordObject = (LAND_MODEL *)m_api->v40(m_api->v35(aCoordinator_0, 0, 0));
                 m_api->v35(aSky, 4, 0);
                 dword sunHandle = m_api->v35(aSun, 5, 0);
-                LAND_MODEL * sunModel = (LAND_MODEL *)m_api->v40(sunHandle);
-                LAND_PLAYER * myPlayer = m_player;
+                LAND_MODEL *sunModel = (LAND_MODEL *)m_api->v40(sunHandle);
+                LAND_PLAYER *myPlayer = m_player;
                 playerEra = (float)myPlayer->m_EC;
                 m_api->v46(14, sunHandle, 0, aFfl, playerEra, 0.0f, -1);
                 if (sunModel)
@@ -565,12 +566,12 @@ int LAND_SECTOR::LoadLocatinFile(char *)
     }
 }
 
-void LAND_SECTOR::LoadLocSound(char * filename)
+void LAND_SECTOR::LoadLocSound(char *filename)
 {
     try
     {
         char fileName[80];
-        FILE * fileHandle;
+        FILE *fileHandle;
         strcpy(fileName, aResourceWorlds_4);
         strcat(fileName, filename);
         strcat(fileName, ".snd");
@@ -606,7 +607,7 @@ void LAND_SECTOR::LoadLocSound(char * filename)
     }
 }
 
-int LAND_SECTOR::CheckModelType(char * name)
+int LAND_SECTOR::CheckModelType(char *name)
 {
     try
     {
@@ -671,7 +672,7 @@ void LAND_SECTOR::LoadGoodsWeight()
             {
                 if (v2 >= idf.m_recordCount)
                     break;
-                const char * v7 = idf.FindField(v2, aName_2);
+                const char *v7 = idf.FindField(v2, aName_2);
                 if (!v7)
                     break;
                 sscanf(idf.FindField(v2, aType), aD_0, &m_types[v2]);
@@ -694,7 +695,7 @@ void LAND_SECTOR::LoadGoodsWeight()
     }
 }
 
-long LAND_SECTOR::CalculateVirtualWeight(LAND_PLAYER * p)
+long LAND_SECTOR::CalculateVirtualWeight(LAND_PLAYER *p)
 {
     try
     {

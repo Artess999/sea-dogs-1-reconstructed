@@ -8,22 +8,22 @@
 // the engine object (layout shared with the other v1 modules).
 struct MENU_PLAYER_PROFILE
 {
-    char title[0x20]; // +0x000 (object +0x178)
-    char name[0x20];  // +0x020 (object +0x198)
-    dword unk_040;    // +0x040 (object +0x1B8)
-    dword nodeHandle; // +0x044 (object +0x1BC)
-    dword unk_048;    // +0x048 (object +0x1C0)
-    int isPlayer;     // +0x04C (object +0x1C4)
-    int field_1C8;    // +0x050 (object +0x1C8)
-    int monthCount;   // +0x054 (object +0x1CC)
-    int timeAccum;    // +0x058 (object +0x1D0)
-    int items[128];   // +0x05C (object +0x1D4)
+    char title[0x20];  // +0x000 (object +0x178)
+    char name[0x20];   // +0x020 (object +0x198)
+    dword unk_040;     // +0x040 (object +0x1B8)
+    dword nodeHandle;  // +0x044 (object +0x1BC)
+    dword unk_048;     // +0x048 (object +0x1C0)
+    int isPlayer;      // +0x04C (object +0x1C4)
+    int field_1C8;     // +0x050 (object +0x1C8)
+    int monthCount;    // +0x054 (object +0x1CC)
+    int timeAccum;     // +0x058 (object +0x1D0)
+    int items[128];    // +0x05C (object +0x1D4)
 };
 
 struct MENU_PLAYER
 {
-    byte pad_000[0x178];           // +0x000 .. +0x177
-    MENU_PLAYER_PROFILE m_profile; // +0x178
+    byte pad_000[0x178];            // +0x000 .. +0x177
+    MENU_PLAYER_PROFILE m_profile;  // +0x178
 };
 
 // ---------------------------------------------------------------------------
@@ -34,22 +34,23 @@ struct MENU_PLAYER
 // ---------------------------------------------------------------------------
 class MenuEntity : public Entity
 {
-  public:
+public:
     MenuEntity()
     {
     }
+
     virtual ~MenuEntity();
-    virtual dword Init(void * api);
+    virtual dword Init(void *api);
     virtual dword Realize(dword delta);
     virtual dword f4(dword a, dword b);
     virtual dword f5(dword a, dword b, dword c);
-    virtual dword ProcessMessage(MESSAGE * message);
+    virtual dword ProcessMessage(MESSAGE *message);
 
-    dword m_id;          // +0x04
-    byte unk_08[4];      // +0x08 .. +0x0B
-    dword m_flags;       // +0x0C
-    byte unk_10[0x74];   // +0x10 .. +0x83
-    dword m_cursorImage; // +0x84
+    dword m_id;           // +0x04
+    byte unk_08[4];       // +0x08 .. +0x0B
+    dword m_flags;        // +0x0C
+    byte unk_10[0x74];    // +0x10 .. +0x83
+    dword m_cursorImage;  // +0x84
 };
 
 #endif

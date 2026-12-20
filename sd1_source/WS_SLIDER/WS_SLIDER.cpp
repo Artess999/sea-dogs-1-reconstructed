@@ -6,17 +6,17 @@
 
 // The two module-level slots the reference keeps in .data: the widget pointer
 // the layout code reads and the height Init computes from the screen width.
-static WIDGET_OBJECT * g_widget = 0;
+static WIDGET_OBJECT *g_widget = 0;
 static float g_height = 0.0f;
 
 // vapi slot 0xB8 takes the interface pointer as its first stack argument and a
 // printf-style format ("l", "ll", "s"); reached through the interface's table.
 
-__declspec(dllexport) Entity * CreateEntity(char * name)
+__declspec(dllexport) Entity *CreateEntity(char *name)
 {
     (void)name;
 
-    WS_SLIDER * item = new WS_SLIDER;
+    WS_SLIDER *item = new WS_SLIDER;
 
     if (!item)
         return 0;
@@ -27,7 +27,7 @@ __declspec(dllexport) Entity * CreateEntity(char * name)
     return item;
 }
 
-dword WS_SLIDER::Init(void * api)
+dword WS_SLIDER::Init(void *api)
 {
     m_api = (VAPI *)api;
 
@@ -75,7 +75,7 @@ dword WS_SLIDER::Init(void * api)
 
 // The two boxes: six faces over a rectangle, white faces with a black
 // transparent back and the texture corner flags in the last four arguments.
-void WS_SLIDER::BuildBox(RECT_F r, RECT_F uv, WS_BOX * out)
+void WS_SLIDER::BuildBox(RECT_F r, RECT_F uv, WS_BOX *out)
 {
     memset(out, 0, sizeof(WS_BOX));
 
@@ -122,7 +122,7 @@ void WS_SLIDER::BuildBox(RECT_F r, RECT_F uv, WS_BOX * out)
 // its current position, each drawn as two three-face halves.
 static __inline RECT_F SliderUV()
 {
-    RECT_F uv = { 0, 1.0f, 1.0f, 0 };
+    RECT_F uv = {0, 1.0f, 1.0f, 0};
     return uv;
 }
 
@@ -223,17 +223,17 @@ dword WS_SLIDER::SetValue(long value)
     long v = m_value;
 
     float knobX =
-        (m_rect.right - m_rect.left - (float)m_handleW + g_height) / (float)(m_max - m_min) * (float)(v - m_min) +
-        m_rect.left;
+        (m_rect.right - m_rect.left - (float)m_handleW + g_height) / (float)(m_max - m_min) * (float)(v - m_min)
+        + m_rect.left;
     m_knobX = (long)knobX;
 
-    void * target = m_108;
+    void *target = m_108;
 
     if (target)
         return (VAPI_EVENT_OF(target))(target, 0x38D, m_FC, m_id, "ll", v, target);
 }
 
-void WS_SLIDER::TrackPoint(POINT * point)
+void WS_SLIDER::TrackPoint(POINT *point)
 {
     float x = (float)point->x;
     float margin = (float)m_margin;
@@ -259,17 +259,17 @@ void WS_SLIDER::TrackPoint(POINT * point)
 
     switch (m_drag)
     {
-    case 0:
-        SetValue(m_value - step);
-        break;
+        case 0:
+            SetValue(m_value - step);
+            break;
 
-    case 1:
-        SetValue((long)(floor((range * dx - half) / track + 0.5f) + m_min));
-        break;
+        case 1:
+            SetValue((long)(floor((range * dx - half) / track + 0.5f) + m_min));
+            break;
 
-    case 2:
-        SetValue(m_value + step);
-        break;
+        case 2:
+            SetValue(m_value + step);
+            break;
     }
 }
 
@@ -295,7 +295,7 @@ void WS_SLIDER::SetText()
     (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_child, m_id, "s", 16, &m_fillRect);
 }
 
-dword WS_SLIDER::ProcessMessage(MESSAGE * message)
+dword WS_SLIDER::ProcessMessage(MESSAGE *message)
 {
     char text[0x100];
 
@@ -303,65 +303,65 @@ dword WS_SLIDER::ProcessMessage(MESSAGE * message)
         return (dword)-1;
 
     MESSAGE_HEAD msg = message->head;
-    WS_SLIDER_MESSAGE_CURSOR cursor = { &message->reserved };
+    WS_SLIDER_MESSAGE_CURSOR cursor = {&message->reserved};
 
     switch ((long)msg.type)
     {
-    case 0x0D:
-    {
-        long value = (long)*cursor.words++;
-        if ((dword)(msg.id - 16) > 4)
+        case 0x0D:
         {
-            m_min = (long)cursor.words[0];
-            m_max = (long)cursor.words[1];
+            long value = (long)*cursor.words++;
+            if ((dword)(msg.id - 16) > 4)
+            {
+                m_min = (long)cursor.words[0];
+                m_max = (long)cursor.words[1];
+            }
+            SetValue(value);
+            return 0;
         }
-        SetValue(value);
-        return 0;
-    }
 
-    case 0x385:
-        m_flags = *cursor.words;
-        (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_child, m_id, "l", m_flags);
-        SetText();
-        return 0;
+        case 0x385:
+            m_flags = *cursor.words;
+            (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_child, m_id, "l", m_flags);
+            SetText();
+            return 0;
 
-    case 0x387:
-        m_fillRect = *(RECT_F *)&cursor.words[1];
-        m_rect = *(RECT_F *)&cursor.words[1];
+        case 0x387:
+            m_fillRect = *(RECT_F *)&cursor.words[1];
+            m_rect = *(RECT_F *)&cursor.words[1];
 
-        m_rect.left = m_rect.left * (float)m_width + m_width * 0.00875;
-        m_rect.right = m_rect.right * (float)m_width - m_width * 0.00875;
-        m_rect.top = m_rect.top * (float)m_height + m_height * 0.00875;
-        m_rect.bottom = m_rect.bottom * (float)m_height - m_height * 0.00875;
+            m_rect.left = m_rect.left * (float)m_width + m_width * 0.00875;
+            m_rect.right = m_rect.right * (float)m_width - m_width * 0.00875;
+            m_rect.top = m_rect.top * (float)m_height + m_height * 0.00875;
+            m_rect.bottom = m_rect.bottom * (float)m_height - m_height * 0.00875;
 
-        SetText();
-        m_rect.Floor();
-        m_ready = 1;
-        return 0;
+            SetText();
+            m_rect.Floor();
+            m_ready = 1;
+            return 0;
 
-    case 0x388:
-    {
-        long len = (long)*cursor.words++;
+        case 0x388:
+        {
+            long len = (long)*cursor.words++;
 
-        if (len >= 0x104)
-            len = 0x103;
+            if (len >= 0x104)
+                len = 0x103;
 
-        memset(text, 0, 0x104);
-        memcpy(text, cursor.text, len);
+            memset(text, 0, 0x104);
+            memcpy(text, cursor.text, len);
 
-        (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_child, m_id, "s", strlen(text) + 1, text);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_child, m_id, "s", strlen(text) + 1, text);
 
-        m_flags |= 4;
-        return 0;
-    }
+            m_flags |= 4;
+            return 0;
+        }
 
-    case 0x38A:
-        m_FC = cursor.words[0];
-        m_108 = (void *)cursor.words[1];
-        return 0;
+        case 0x38A:
+            m_FC = cursor.words[0];
+            m_108 = (void *)cursor.words[1];
+            return 0;
 
-    case 0x38E:
-        return (dword)m_value;
+        case 0x38E:
+            return (dword)m_value;
     }
 
     return 0;
@@ -380,39 +380,39 @@ dword WS_SLIDER::f5(dword a, dword b, dword c)
 
     switch (a)
     {
-    case 0x200:
-        if (m_drag == 1)
-            TrackPoint(&point);
-        return 0;
-
-    case 0x201:
-    {
-        if (!m_rect.IsInside(point.x, point.y))
+        case 0x200:
+            if (m_drag == 1)
+                TrackPoint(&point);
             return 0;
 
-        long x = point.x;
-        long knobX = m_knobX;
+        case 0x201:
+        {
+            if (!m_rect.IsInside(point.x, point.y))
+                return 0;
 
-        m_dragOffset = -300;
+            long x = point.x;
+            long knobX = m_knobX;
 
-        if (x < knobX)
-            m_drag = 0;
+            m_dragOffset = -300;
 
-        long right = knobX + m_handleW;
+            if (x < knobX)
+                m_drag = 0;
 
-        if (x > right)
-            m_drag = 2;
+            long right = knobX + m_handleW;
 
-        if (x >= knobX && x <= right)
-            m_drag = 1;
+            if (x > right)
+                m_drag = 2;
 
-        TrackPoint(&point);
-        return 1;
-    }
+            if (x >= knobX && x <= right)
+                m_drag = 1;
 
-    case 0x202:
-        m_drag = -1;
-        return 0;
+            TrackPoint(&point);
+            return 1;
+        }
+
+        case 0x202:
+            m_drag = -1;
+            return 0;
     }
 
     return 0;

@@ -39,6 +39,7 @@ void MARKER_ELEMENT::Kill()
 }
 
 #pragma optimize("w", on)
+
 void MARKER_ELEMENT::Realize(float delta)
 {
     if (m_dead)
@@ -68,13 +69,14 @@ void MARKER_ELEMENT::Realize(float delta)
     m_vertex.color = color;
     m_service->v44(0, (dword)g_texture, 1, 1, 1, &m_vertex);
 }
+
 #pragma optimize("w", off)
 
 void MARKER_ELEMENT::UpdatePosition()
 {
     if (m_speed > 0.0f || m_life == 1.0f)
     {
-        MARKER_NODE * node = (MARKER_NODE *)((VAPI *)m_api)->v40(m_target);
+        MARKER_NODE *node = (MARKER_NODE *)((VAPI *)m_api)->v40(m_target);
 
         if (!node)
         {
@@ -90,7 +92,7 @@ void MARKER_ELEMENT::UpdatePosition()
 
 float MARKER_ELEMENT::GetOffset()
 {
-    MARKER_NODE * node = (MARKER_NODE *)((VAPI *)m_api)->v40(m_target);
+    MARKER_NODE *node = (MARKER_NODE *)((VAPI *)m_api)->v40(m_target);
 
     if (!node)
         return 1.0f;

@@ -4,8 +4,8 @@
 #include <string.h>
 #include "INTRODUCTION.h"
 
-long __cdecl IntroDrawText(INTRO_FONT * font, char * face, int size, int surface, int x, int y, char flags, char flags2,
-                           COLORREF color, char * fmt, ...)
+long __cdecl IntroDrawText(INTRO_FONT *font, char *face, int size, int surface, int x, int y, char flags, char flags2,
+                           COLORREF color, char *fmt, ...)
 {
     LONG result;
     LONG fontId;
