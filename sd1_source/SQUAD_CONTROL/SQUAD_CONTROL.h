@@ -210,17 +210,6 @@ struct SQC_ENTITY
     SQC_SHIP_OBJECT *m_ship;  // +0x050
 };
 
-struct SQC_OBJECT_IFACE
-{
-    virtual void unkSlot00();
-    virtual void unkSlot04();
-    virtual void unkSlot08();
-    virtual void unkSlot0C();
-    virtual void unkSlot10();
-    virtual void unkSlot14();
-    virtual void ProcessMessage(dword messagePtr);
-};
-
 struct SQC_GAME_INFO
 {
     byte pad_000[0x74];  // +0x000 .. +0x073
@@ -414,8 +403,8 @@ public:
     byte pad_54[0x30];                  // +0x054 .. +0x083
     VAPI *m_api;                        // +0x084
     SQC_DISPATCH *m_dispatch;           // +0x088
-    SERVICE *m_service2;                // +0x08C
-    SOUND_API *m_service3;              // +0x090
+    SERVICE *m_renderService;           // +0x08C
+    SOUND_API *m_soundService;          // +0x090
     int m_shipCount;                    // +0x094
     SQC_ENTRY m_entries[256];           // +0x098 .. +0x65897
     int m_uiMode;                       // +0x65898 1=normal 3=select ship 4=select action 5=select command

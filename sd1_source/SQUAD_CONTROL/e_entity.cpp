@@ -24,11 +24,11 @@ dword SQUAD_CONTROL::Init(void *apiPtr)
             return 0;
         m_hideInterface = 0;
         g_keyTable = (void *)((VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 0xBD4, 3, 0, 0));
-        m_service2 = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
-        if (!m_service2)
+        m_renderService = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
+        if (!m_renderService)
             return 0;
-        m_service3 = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
-        if (!m_service3)
+        m_soundService = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
+        if (!m_soundService)
             return 0;
         m_flags |= 1;
         m_playerShip = (SQC_SHIP_OBJECT *)((VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 0xBC5, 5, m_id, 0));
@@ -44,19 +44,19 @@ dword SQUAD_CONTROL::Init(void *apiPtr)
         m_api->SetEvent(1, m_id, 1, 15, 8);
         m_api->SetEvent(1, m_id, 2, 15, 8);
         m_api->SetWatcher(0, m_id, 0);
-        m_shipInfo.Init(m_api, m_service2);
+        m_shipInfo.Init(m_api, m_renderService);
         m_shipInfo.SetSystem((SQC_SYSTEM *)m_playerShip);
-        m_command.Setup(m_api, m_service2);
+        m_command.Setup(m_api, m_renderService);
         m_command.SetText(g_commandText[0]);
-        m_actionIcons[0].Setup(m_api, m_service2, g_strIconFollowMe);
-        m_actionIcons[1].Setup(m_api, m_service2, g_strIconDestroy);
-        m_actionIcons[2].Setup(m_api, m_service2, g_strIconBoard);
-        m_actionIcons[3].Setup(m_api, m_service2, g_strIconRunaway);
-        m_commandIcons[0].Setup(m_api, m_service2, g_strIconMap);
-        m_commandIcons[1].Setup(m_api, m_service2, g_strIconTown);
-        m_commandIcons[2].Setup(m_api, m_service2, g_strIconBoard_2);
-        m_commandIcons[3].Setup(m_api, m_service2, g_strIconChase);
-        m_commandIcons[4].Setup(m_api, m_service2, g_strIconAssault);
+        m_actionIcons[0].Setup(m_api, m_renderService, g_strIconFollowMe);
+        m_actionIcons[1].Setup(m_api, m_renderService, g_strIconDestroy);
+        m_actionIcons[2].Setup(m_api, m_renderService, g_strIconBoard);
+        m_actionIcons[3].Setup(m_api, m_renderService, g_strIconRunaway);
+        m_commandIcons[0].Setup(m_api, m_renderService, g_strIconMap);
+        m_commandIcons[1].Setup(m_api, m_renderService, g_strIconTown);
+        m_commandIcons[2].Setup(m_api, m_renderService, g_strIconBoard_2);
+        m_commandIcons[3].Setup(m_api, m_renderService, g_strIconChase);
+        m_commandIcons[4].Setup(m_api, m_renderService, g_strIconAssault);
 
         RECT rc;
         rc.left = 0;
@@ -74,8 +74,8 @@ dword SQUAD_CONTROL::Init(void *apiPtr)
         srcRect.top = 0;
         srcRect.right = 64;
         srcRect.bottom = 50;
-        int tex = m_service2->LoadTextureResource((dword)g_strIconsTimeActiveTf);
-        m_quadTime.SetupEx(tex, rc, m_service2, texRect, srcRect);
+        int tex = m_renderService->LoadTextureResource((dword)g_strIconsTimeActiveTf);
+        m_quadTime.SetupEx(tex, rc, m_renderService, texRect, srcRect);
 
         rc.left = 0;
         rc.top = 0;
@@ -205,7 +205,7 @@ dword SQUAD_CONTROL::Execute(dword DeltaTime)
                 continue;
             }
             m_entries[idx].m_ship->m_id = m_entries[idx].m_shipId;
-            m_entries[idx].m_data.Init(m_entries[idx].m_ship, m_service2, m_api);
+            m_entries[idx].m_data.Init(m_entries[idx].m_ship, m_renderService, m_api);
             RECT targetRect;
             targetRect.left = 0;
             targetRect.top = 0;
@@ -221,8 +221,8 @@ dword SQUAD_CONTROL::Execute(dword DeltaTime)
             imageSourceRegion.top = 0;
             imageSourceRegion.right = 64;
             imageSourceRegion.bottom = 20;
-            int tex = m_service2->LoadTextureResource((dword)g_strIconsShipStatusTf_2);
-            m_entries[idx].m_icon.SetupEx(m_entries[idx].m_ship, tex, targetRect, m_service2, imageRegion,
+            int tex = m_renderService->LoadTextureResource((dword)g_strIconsShipStatusTf_2);
+            m_entries[idx].m_icon.SetupEx(m_entries[idx].m_ship, tex, targetRect, m_renderService, imageRegion,
                                           imageSourceRegion);
 
             if (m_playerShip)
@@ -441,7 +441,7 @@ dword SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                                                                       g_strAbordageLoader_3);
                                         (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 14, 3, 0, g_strFormatLl_3, ship->m_id,
                                                                       target ? target->m_id : 0);
-                                        m_service3->PlaySoundByName(g_strGotoBoard_2, 0, 0);
+                                        m_soundService->PlaySoundByName(g_strGotoBoard_2, 0, 0);
                                         break;
                                     }
                                     case 3:
@@ -491,14 +491,14 @@ dword SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                                 dword messagePtr = (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(
                                     m_api, 2007, ship->m_id, 0, g_strFormatLl, 5, target ? target->m_id : 0);
                                 dword planeId = m_api->FindEntityByName(g_strPlane, 0);
-                                SQC_OBJECT_IFACE *plane = (SQC_OBJECT_IFACE *)m_api->GetEntity(planeId);
+                                Entity *plane = (Entity *)m_api->GetEntity(planeId);
                                 if (plane)
-                                    plane->ProcessMessage(messagePtr);
+                                    plane->ProcessMessage((LPBYTE)messagePtr);
                                 (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 17, 0, 2, g_strFormatS,
                                                               strlen(g_strAbordageLoader_2) + 1, g_strAbordageLoader);
                                 (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 14, 3, 0, g_strFormatLl_2, ship->m_id,
                                                               target ? target->m_id : 0);
-                                m_service3->PlaySoundByName(g_strGotoBoard, 0, 0);
+                                m_soundService->PlaySoundByName(g_strGotoBoard, 0, 0);
                             }
                             else if ((flags & 2) && (flags & 0x40))
                             {
@@ -624,11 +624,11 @@ dword SQUAD_CONTROL::Realize(dword DeltaTime, dword viewport_code)
         stateSettings[3] = 1;
         for (i = 0; i < 4; ++i)
         {
-            stateHistory[i + 4] = (int)m_service2->GetRenderState(renderStateIndices[i], (dword)&stateHistory[i]);
-            m_service2->SetRenderState(renderStateIndices[i], stateSettings[i]);
+            stateHistory[i + 4] = (int)m_renderService->GetRenderState(renderStateIndices[i], (dword)&stateHistory[i]);
+            m_renderService->SetRenderState(renderStateIndices[i], stateSettings[i]);
         }
-        m_service2->SetRenderState(23, 8);
-        m_service2->SetRenderState(27, 0);
+        m_renderService->SetRenderState(23, 8);
+        m_renderService->SetRenderState(27, 0);
 
         player = m_playerShip;
         flags = player->m_stateFlags;
@@ -852,7 +852,7 @@ dword SQUAD_CONTROL::Realize(dword DeltaTime, dword viewport_code)
         for (i = 0; i < 4; ++i)
         {
             if (!stateHistory[i + 4])
-                m_service2->SetRenderState(renderStateIndices[i], stateHistory[i]);
+                m_renderService->SetRenderState(renderStateIndices[i], stateHistory[i]);
         }
     }
     catch (int errorCode)
