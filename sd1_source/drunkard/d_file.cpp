@@ -83,14 +83,14 @@ BOOL DRUNKARD_FILE::LoadIndex()
         return 0;
 
     SetFilePointer(m_hFile, 12, NULL, FILE_BEGIN);
-    dword pos = 12;
-    for (int i = 0; i < m_recordCount; ++i)
+    dword offset = 12;
+    for (int record = 0; record < m_recordCount; ++record)
     {
-        m_offsets[i] = pos;
-        LoadRecord(i);
-        m_sizes[i] = m_fields[0].unk_00;
-        pos += 132 * m_fieldCount + 4;
-        SetFilePointer(m_hFile, pos, NULL, FILE_BEGIN);
+        m_offsets[record] = offset;
+        LoadRecord(record);
+        m_sizes[record] = m_fields[0].unk_00;
+        offset += 132 * m_fieldCount + 4;
+        SetFilePointer(m_hFile, offset, NULL, FILE_BEGIN);
     }
     return 1;
 }
@@ -106,12 +106,12 @@ BOOL DRUNKARD_FILE::LoadRecord(int index)
 
     if (m_cacheEnabled)
     {
-        for (int i = 0; i < m_cacheCount; ++i)
+        for (int cacheIndex = 0; cacheIndex < m_cacheCount; ++cacheIndex)
         {
-            if ((int)m_cacheIds[i] == index)
+            if ((int)m_cacheIds[cacheIndex] == index)
             {
-                m_fieldCount = m_cache[i].fieldCount;
-                memcpy(m_fields, m_cache[i].fields, 132 * m_fieldCount);
+                m_fieldCount = m_cache[cacheIndex].fieldCount;
+                memcpy(m_fields, m_cache[cacheIndex].fields, 132 * m_fieldCount);
                 return 1;
             }
         }
@@ -149,12 +149,12 @@ const char *DRUNKARD_FILE::FindField(int record, const char *fieldName)
         return 0;
 
     LoadRecord(record);
-    for (dword i = 0; i < m_fieldCount; ++i)
+    for (dword fieldIndex = 0; fieldIndex < m_fieldCount; ++fieldIndex)
     {
-        if (_strcmpi(fieldName, m_fields[i].name) == 0)
+        if (_strcmpi(fieldName, m_fields[fieldIndex].name) == 0)
         {
-            m_lastFieldIndex = (int)i;
-            return m_fields[i].value;
+            m_lastFieldIndex = (int)fieldIndex;
+            return m_fields[fieldIndex].value;
         }
     }
     return 0;
