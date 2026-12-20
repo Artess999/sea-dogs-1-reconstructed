@@ -20,12 +20,12 @@ public:
     virtual ~TOWN();
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
-    virtual dword f5(dword a, dword b, dword c);
+    virtual dword f4(dword delta, dword key);
+    virtual dword f5(dword event, dword wParam, dword lParam);
     virtual dword ProcessMessage(MESSAGE *message);
 
     dword m_id;           // +0x04
-    dword m_08;           // +0x08
+    dword unk_08;         // +0x08
     dword m_flags;        // +0x0C
     byte pad_010[0x40];   // +0x10 .. +0x4F
     void *m_ship;         // +0x50
@@ -41,168 +41,168 @@ __declspec(dllexport) Entity *__cdecl CreateEntity(char *)
 TOWN::~TOWN()
 {
     TWN_ReleaseSurfaces();
-    if (lpFileName)
-        delete lpFileName;
-    if (ArgList)
-        delete ArgList;
-    if (dword_1001F538)
-        delete static_cast<TWN_WINDOW *>(dword_1001F538);
-    if (dword_1001F52C)
-        delete static_cast<TWN_TRADE *>(dword_1001F52C);
-    if (dword_1001F534)
-        delete static_cast<TWN_SHIPYARD *>(dword_1001F534);
-    if (dword_1001DC78)
-        delete static_cast<TWN_DATA *>(dword_1001DC78);
+    if (g_townPath)
+        delete g_townPath;
+    if (g_townFont)
+        delete g_townFont;
+    if (g_dialogWindow)
+        delete static_cast<TWN_WINDOW *>(g_dialogWindow);
+    if (g_tradeWindow)
+        delete static_cast<TWN_TRADE *>(g_tradeWindow);
+    if (g_shipyardWindow)
+        delete static_cast<TWN_SHIPYARD *>(g_shipyardWindow);
+    if (g_worldData)
+        delete static_cast<TWN_DATA *>(g_worldData);
 }
 
-void __fastcall TWN_NullSub1(void *)
+void __fastcall TWN_NoopCallback(void *)
 {
 }
 
 dword TOWN::Init(void *apiArg)
 {
     VAPI *api = reinterpret_cast<VAPI *>(apiArg);
-    dword_1001F508 = api;
+    g_api = api;
     if (!api)
         return 0;
 
-    dword_1001F510 = reinterpret_cast<API2D *>(api->v59(api->v50(), 1));
-    if (!dword_1001F510)
+    g_api2d = reinterpret_cast<API2D *>(api->v59(api->v50(), 1));
+    if (!g_api2d)
         return 0;
 
-    dword_1001F514 = reinterpret_cast<SOUND_API *>(api->v59(api->v50(), 3));
-    if (!dword_1001F514)
+    g_soundApi = reinterpret_cast<SOUND_API *>(api->v59(api->v50(), 3));
+    if (!g_soundApi)
         return 0;
 
-    dword_1001F50C = reinterpret_cast<VAPI_DISPATCH_OBJECT *>(api->v60((dword)-1));
-    if (!dword_1001F50C)
+    g_dispatch = reinterpret_cast<VAPI_DISPATCH_OBJECT *>(api->v60((dword)-1));
+    if (!g_dispatch)
         return 0;
 
-    TWN_RegisterApi2D(dword_1001F510);
+    TWN_RegisterApi2D(g_api2d);
     api->v62(1, m_id, 0);
     m_flags = 1;
-    dword_1001F31C = (dword)-1;
+    g_mainSurface = (dword)-1;
     m_cursorImage = (dword)-1;
 
     dword screen[2];
     api->v29(screen);
-    dword_1001DC08 = 0;
-    dword_1001DC0C = 0;
-    dword_1001DC10 = screen[0];
-    dword_1001DC14 = screen[1];
+    g_screenLeft = 0;
+    g_screenTop = 0;
+    g_screenRight = screen[0];
+    g_screenBottom = screen[1];
 
-    dword surface = (dword)TWN_CreateSurface(reinterpret_cast<RECT *>(&dword_1001DC08));
-    dword_1001F31C = surface;
+    dword surface = (dword)TWN_CreateSurface(reinterpret_cast<RECT *>(&g_screenLeft));
+    g_mainSurface = surface;
     if ((int)surface < 0)
         return 0;
 
-    flt_1001F194 = (float)screen[0] * 0.00125f;
-    flt_1001F1D8 = (float)screen[1] * 0.0016666667f;
+    g_uiScaleX = (float)screen[0] * 0.00125f;
+    g_uiScaleY = (float)screen[1] * 0.0016666667f;
     TWN_SetCurrentSurface(surface);
-    TWN_SetScale(flt_1001F194, flt_1001F1D8);
-    TWN_SetCurrentSurface(dword_1001F31C);
+    TWN_SetScale(g_uiScaleX, g_uiScaleY);
+    TWN_SetCurrentSurface(g_mainSurface);
 
-    dword_1001F35C = reinterpret_cast<dword>(api->v31());
+    g_gameInfo = reinterpret_cast<dword>(api->v31());
 
     char Buffer[256];
-    char v34[256];
-    sprintf(Buffer, aResourceIniTow);
+    char framePath[256];
+    sprintf(Buffer, g_strResourceIniTownIni);
     if (!TWN_FileExists(Buffer))
     {
-        OutputDebugStringA(aErrorNotFoundI);
+        OutputDebugStringA(g_strErrorNotFoundIniTownIni);
         return 0;
     }
 
-    TOWN_GAME_INFO *gameInfo = reinterpret_cast<TOWN_GAME_INFO *>(dword_1001F35C);
-    lpFileName = new TWN_PATH(Buffer, unk_1001F560, gameInfo->m_name);
-    lpFileName->ReadKey(aCommon_7, aPath, ReturnedString);
-    const char *cursorPath = lpFileName->GetKey(aCommon_8, aCursor);
-    m_cursorImage = (dword)TWN_LoadImage(cursorPath, ReturnedString);
+    TOWN_GAME_INFO *gameInfo = reinterpret_cast<TOWN_GAME_INFO *>(g_gameInfo);
+    g_townPath = new TWN_PATH(Buffer, g_emptyPathDir, gameInfo->m_name);
+    g_townPath->ReadKey(g_strCommon_5, g_strPath, g_pathPrefix);
+    const char *cursorPath = g_townPath->GetKey(g_strCommon_6, g_strCursor);
+    m_cursorImage = (dword)TWN_LoadImage(cursorPath, g_pathPrefix);
 
-    dword_1001DC78 = new TWN_DATA;
-    dword_1001DC78->CheckAll();
+    g_worldData = new TWN_DATA;
+    g_worldData->CheckAll();
 
-    ArgList = new TWN_FONT(dword_1001F508, dword_1001F510);
-    ArgList->m_scale = flt_1001F1D8;
+    g_townFont = new TWN_FONT(g_api, g_api2d);
+    g_townFont->m_scale = g_uiScaleY;
 
-    dword_1001F52C = new TWN_TRADE;
-    dword_1001F534 = new TWN_SHIPYARD;
-    dword_1001F538 = new TWN_WINDOW;
+    g_tradeWindow = new TWN_TRADE;
+    g_shipyardWindow = new TWN_SHIPYARD;
+    g_dialogWindow = new TWN_WINDOW;
 
-    dword_1001ED90 = (dword)-1;
-    dword_1001F518 = 1;
-    dword_1001C160 = 1;
-    dword_1001F360[1] = static_cast<TWN_TRADE *>(dword_1001F52C);
-    dword_1001F360[2] = static_cast<TWN_SHIPYARD *>(dword_1001F534);
+    g_activeScreen = (dword)-1;
+    g_screenSwitchPending = 1;
+    g_requestedScreen = 1;
+    g_screenWindows[1] = static_cast<TWN_TRADE *>(g_tradeWindow);
+    g_screenWindows[2] = static_cast<TWN_SHIPYARD *>(g_shipyardWindow);
 
     for (int row = 0; row < 32; ++row)
     {
         for (int col = 0; col < 8; ++col)
         {
-            sprintf(v34, aFramesSDTga, aUpLine[col], row);
-            unk_1001ED94[row][col] = (dword)TWN_LoadImage(v34, unk_1001F564);
+            sprintf(framePath, g_strFramesSDTga, aUpLine[col], row);
+            g_frameImages[row][col] = (dword)TWN_LoadImage(framePath, g_emptyFramePrefix);
         }
     }
     for (int decorRow = 0; decorRow < 10; ++decorRow)
     {
         for (int decorCol = 0; decorCol < 7; ++decorCol)
         {
-            sprintf(v34, aFramesDecorSDT, aLeft[decorCol], decorRow);
-            dword_1001F1DC[decorRow][decorCol] = (dword)TWN_LoadImage(v34, unk_1001F568);
+            sprintf(framePath, g_strFramesDecorSDTga, g_strDecorNames[decorCol], decorRow);
+            g_decorImages[decorRow][decorCol] = (dword)TWN_LoadImage(framePath, g_emptyDecorPrefix);
         }
     }
 
-    dword_1001DC1C = (dword)TWN_LoadImage(aTrans137Tga, ReturnedString);
-    dword_1001DC70 = (dword)TWN_LoadImage(aWhite137Tga, ReturnedString);
+    g_transparentOverlay = (dword)TWN_LoadImage(g_strTrans137Tga, g_pathPrefix);
+    g_whiteOverlayImage = (dword)TWN_LoadImage(g_strWhite137Tga, g_pathPrefix);
 
-    lpFileName->ReadKey(aCommon_9, aScrollUp, Buffer);
-    dword_1001F334 = (dword)TWN_LoadImageVariant(Buffer, aNorTga, ReturnedString);
-    dword_1001F338 = (dword)TWN_LoadImageVariant(Buffer, aHiTga, ReturnedString);
-    dword_1001F33C = (dword)TWN_LoadImageVariant(Buffer, aDownTga, ReturnedString);
+    g_townPath->ReadKey(g_strCommon_7, g_strScrollUp, Buffer);
+    g_scrollUpNormal = (dword)TWN_LoadImageVariant(Buffer, g_strNorTga, g_pathPrefix);
+    g_scrollUpHot = (dword)TWN_LoadImageVariant(Buffer, g_strHiTga, g_pathPrefix);
+    g_scrollUpDown = (dword)TWN_LoadImageVariant(Buffer, g_strDownTga, g_pathPrefix);
 
-    lpFileName->ReadKey(aCommon_10, aScrollDown, Buffer);
-    dword_1001F348 = (dword)TWN_LoadImageVariant(Buffer, aNorTga_0, ReturnedString);
-    dword_1001F34C = (dword)TWN_LoadImageVariant(Buffer, aHiTga_0, ReturnedString);
-    dword_1001F350 = (dword)TWN_LoadImageVariant(Buffer, aDownTga_0, ReturnedString);
+    g_townPath->ReadKey(g_strCommon_8, g_strScrollDown, Buffer);
+    g_scrollDownNormal = (dword)TWN_LoadImageVariant(Buffer, g_strNorTga_2, g_pathPrefix);
+    g_scrollDownHot = (dword)TWN_LoadImageVariant(Buffer, g_strHiTga_2, g_pathPrefix);
+    g_scrollDownDown = (dword)TWN_LoadImageVariant(Buffer, g_strDownTga_2, g_pathPrefix);
 
     for (int i = 0; i < 3; ++i)
     {
-        sprintf(Buffer, aScrollPolzunD, i);
-        const char *sliderPath = lpFileName->GetKey(aCommon_11, Buffer);
-        unk_1001F320[i] = (dword)TWN_LoadImage(sliderPath, ReturnedString);
+        sprintf(Buffer, g_strScrollPolzunD, i);
+        const char *sliderPath = g_townPath->GetKey(g_strCommon_9, Buffer);
+        g_sliderImages[i] = (dword)TWN_LoadImage(sliderPath, g_pathPrefix);
     }
 
-    dword_1001F508->v77(1, 0);
+    g_api->v77(1, 0);
     DWORD tick = GetTickCount();
     srand((unsigned)tick);
-    dword_1001F514->v09(1.0f);
+    g_soundApi->v09(1.0f);
     return 1;
 }
 
 dword TOWN::Realize(dword delta)
 {
-    if (!dword_1001F53C)
+    if (!g_playerShip)
     {
         TWN_GAME_SHIP *ship = reinterpret_cast<TWN_GAME_SHIP *>(m_ship);
-        dword_1001F53C = ship;
+        g_playerShip = ship;
         if (!ship)
             return 0;
 
-        dword_1001F540 = ship;
-        dword_1001F550 = 0;
+        g_selectedShip = ship;
+        g_unk_1F550 = 0;
 
-        int v4 = ship->field_3D8;
-        int v5 = (v4 >= 0) ? v4 + 5 : v4 - 5;
-        int v6 = 10 * (v5 / 10);
-        dword_1001DC18 = v6;
-        if (v6 < -30)
-            dword_1001DC18 = (dword)-30;
-        else if (v6 > 30)
-            dword_1001DC18 = 30;
+        int modifierValue = ship->unk_3D8;
+        int roundedValue = (modifierValue >= 0) ? modifierValue + 5 : modifierValue - 5;
+        int roundedModifier = 10 * (roundedValue / 10);
+        g_priceModifier = roundedModifier;
+        if (roundedModifier < -30)
+            g_priceModifier = (dword)-30;
+        else if (roundedModifier > 30)
+            g_priceModifier = 30;
 
-        dword_1001DC74 = (dword)(5 * ship->TWN_ShipCalc(2u));
-        if ((int)dword_1001DC74 > 95)
-            dword_1001DC74 = 95;
+        g_tradeSkillBonus = (dword)(5 * ship->TWN_ShipCalc(2u));
+        if ((int)g_tradeSkillBonus > 95)
+            g_tradeSkillBonus = 95;
 
         TWN_REGION_TABLE *regions = ship->regions;
         if (regions && regions->count > 0)
@@ -217,34 +217,34 @@ dword TOWN::Realize(dword delta)
             if (index < regions->count)
             {
                 TWN_REGION_ENTRY *entry = &regions->entries[index];
-                dword_1001F528 = (dword)entry;
-                dword v11 = ship->field_F0;
-                dword v12 = ship->field_F4;
-                dword v13 = ship->field_F8;
-                if (!entry->field_310)
+                g_regionEntry = (dword)entry;
+                dword day = ship->m_day;
+                dword month = ship->m_month;
+                dword year = ship->m_year;
+                if (!entry->m_lastYear)
                 {
-                    entry->field_310 = v13;
-                    entry->field_30C = v12 - 1;
-                    entry->field_308 = v11;
+                    entry->m_lastYear = year;
+                    entry->m_lastMonth = month - 1;
+                    entry->m_lastDay = day;
                 }
-                TWN_TRADE *trade = static_cast<TWN_TRADE *>(dword_1001F52C);
-                trade->GenerateGoods(
-                    (int)(v11 + 367 * (v13 - entry->field_310) + 31 * (v12 - entry->field_30C) - entry->field_308),
-                    (int)entry->field_310, (int)entry->field_30C, (int)entry->field_308);
-                entry->field_310 = v13;
-                entry->field_308 = v11;
-                entry->field_30C = v12;
+                TWN_TRADE *trade = static_cast<TWN_TRADE *>(g_tradeWindow);
+                trade->GenerateGoods((int)(day + 367 * (year - entry->m_lastYear) + 31 * (month - entry->m_lastMonth)
+                                           - entry->m_lastDay),
+                                     (int)entry->m_lastYear, (int)entry->m_lastMonth, (int)entry->m_lastDay);
+                entry->m_lastYear = year;
+                entry->m_lastDay = day;
+                entry->m_lastMonth = month;
             }
         }
 
-        dword_1001C164 = (dword)TWN_LoadImage(aFace0Tga, aFaces);
-        dword_1001F544 = reinterpret_cast<dword>(&ship->items[0]);
-        strcpy(aJonhGorynuch, ship->title);
-        dword_1001F54C = &ship->crewCur;
-        dword_1001F548 = &ship->monthCount;
+        g_faceImage = (dword)TWN_LoadImage(g_strFace0Tga, g_strFaces);
+        g_goldPtr = reinterpret_cast<dword>(&ship->items[0]);
+        strcpy(g_strJonhGorynuch, ship->title);
+        g_crewCurPtr = &ship->crewCur;
+        g_monthCountPtr = &ship->monthCount;
 
         int shipIndex = -1;
-        TWN_DATA *world = dword_1001DC78;
+        TWN_DATA *world = g_worldData;
         if (ship && world->m_shipCount > 0)
         {
             shipIndex = 0;
@@ -258,68 +258,68 @@ dword TOWN::Realize(dword delta)
                 }
             }
         }
-        dword_1001C168 = shipIndex;
-        dword_1001DBE8[0] = ship;
-        dword_1001EC7C = 1;
+        g_shipIndex = shipIndex;
+        g_fleetShips[0] = ship;
+        g_fleetCount = 1;
         int count = 1;
         for (int i = 0; i < 7; ++i)
         {
             TWN_GAME_SHIP *other = ship->fleet[i];
             if (other && strlen(other->filename))
             {
-                dword_1001DBE8[count++] = other;
+                g_fleetShips[count++] = other;
             }
         }
-        dword_1001EC7C = count;
+        g_fleetCount = count;
     }
 
-    if (dword_1001F518)
+    if (g_screenSwitchPending)
     {
-        if ((int)dword_1001ED90 < 0)
+        if ((int)g_activeScreen < 0)
         {
-            unk_1001DC20.UiAdd(dword_1001F360[dword_1001C160]);
-            dword_1001F518 = 0;
-            dword_1001ED90 = dword_1001C160;
+            g_uiManager.UiAdd(g_screenWindows[g_requestedScreen]);
+            g_screenSwitchPending = 0;
+            g_activeScreen = g_requestedScreen;
         }
-        else if (dword_1001F360[dword_1001ED90]->m_014)
+        else if (g_screenWindows[g_activeScreen]->m_active)
         {
-            unk_1001DC20.UiRemove(dword_1001F360[dword_1001ED90]);
-            unk_1001DC20.UiAdd(dword_1001F360[dword_1001C160]);
-            dword_1001F518 = 0;
-            dword_1001ED90 = dword_1001C160;
+            g_uiManager.UiRemove(g_screenWindows[g_activeScreen]);
+            g_uiManager.UiAdd(g_screenWindows[g_requestedScreen]);
+            g_screenSwitchPending = 0;
+            g_activeScreen = g_requestedScreen;
         }
     }
 
     POINT Point;
     TWN_GetCursor(&Point);
     TWN_BlitBackground();
-    unk_1001DC20.UiMouseMove((int)delta);
+    g_uiManager.UiMouseMove((int)delta);
 
-    dword frames = dword_1001F55C + 1;
-    bool underLimit = (int)(delta + dword_1001F558) < 1000;
-    dword_1001F524 = delta;
-    dword_1001F558 += delta;
-    dword_1001F55C = frames;
+    dword frames = g_frameCounter + 1;
+    bool underLimit = (int)(delta + g_secondAccumulator) < 1000;
+    g_lastFrameDelta = delta;
+    g_secondAccumulator += delta;
+    g_frameCounter = frames;
     if (!underLimit)
     {
-        dword_1001F554 = frames;
-        dword_1001F558 = 0;
-        dword_1001F55C = 0;
+        g_framesPerSecond = frames;
+        g_secondAccumulator = 0;
+        g_frameCounter = 0;
     }
     return 1;
 }
 
-dword TOWN::f4(dword, dword b)
+dword TOWN::f4(dword, dword key)
 {
     POINT Point;
     TWN_GetCursor(&Point);
-    if (!dword_1001F53C)
+    if (!g_playerShip)
         return 0;
-    if (dword_1001F508->v73(b))
+    if (g_api->v73(key))
         return 0;
-    unk_1001DC20.UiUpdate();
-    dword_1001F510->v05(0, (dword)-2, dword_1001F31C, reinterpret_cast<RECT *>(&dword_1001DC08),
-                        reinterpret_cast<RECT *>(&dword_1001DC08), 0);
+    g_uiManager.UiUpdate();
+    g_api2d->v05(0, (dword)-2, g_mainSurface, reinterpret_cast<RECT *>(&g_screenLeft),
+                 reinterpret_cast<RECT *>(&g_screenLeft), 0);
     return 1;
 }
 
@@ -329,54 +329,54 @@ dword TOWN::ProcessMessage(MESSAGE *message)
         return 0;
     TOWN_EVENT_TEXT *ev = reinterpret_cast<TOWN_EVENT_TEXT *>(message);
     MESSAGE_HEAD head = message->head;
-    unk_1001DC20.UiNotify((int)message);
+    g_uiManager.UiNotify((int)message);
     if (head.type == 14)
     {
-        dword_1001F550 = 0;
-        dword_1001F540 = dword_1001F53C;
-        if (!_strcmpi(ev->text, aTrade_50))
+        g_unk_1F550 = 0;
+        g_selectedShip = g_playerShip;
+        if (!_strcmpi(ev->text, g_strTrade))
         {
-            dword_1001F518 = 1;
-            dword_1001C160 = 1;
-            if ((int)dword_1001ED90 >= 0)
-                dword_1001F360[dword_1001ED90]->Activate();
+            g_screenSwitchPending = 1;
+            g_requestedScreen = 1;
+            if ((int)g_activeScreen >= 0)
+                g_screenWindows[g_activeScreen]->Activate();
             return 1;
         }
-        if (!_strcmpi(ev->text, aShipyard_78))
+        if (!_strcmpi(ev->text, g_strShipyard))
         {
-            dword_1001F518 = 1;
-            dword_1001C160 = 2;
-            if ((int)dword_1001ED90 >= 0)
-                dword_1001F360[dword_1001ED90]->Activate();
+            g_screenSwitchPending = 1;
+            g_requestedScreen = 2;
+            if ((int)g_activeScreen >= 0)
+                g_screenWindows[g_activeScreen]->Activate();
         }
         return 1;
     }
     if (head.type != 23)
         return 1;
 
-    dword_1001F514->v09(1.0f);
-    dword_1001F53C = 0;
-    if ((int)dword_1001ED90 >= 0)
+    g_soundApi->v09(1.0f);
+    g_playerShip = 0;
+    if ((int)g_activeScreen >= 0)
     {
-        if (dword_1001ED90 == 15)
+        if (g_activeScreen == 15)
         {
-            VAPI_EVENT_OF(dword_1001F50C)(dword_1001F50C, 3002, 5, 0, 0);
+            VAPI_EVENT_OF(g_dispatch)(g_dispatch, 3002, 5, 0, 0);
         }
         else
         {
-            dword_1001C160 = dword_1001ED90;
-            TWN_WINDOW_BASE *window = dword_1001F360[dword_1001ED90];
-            dword_1001F518 = 1;
+            g_requestedScreen = g_activeScreen;
+            TWN_WINDOW_BASE *window = g_screenWindows[g_activeScreen];
+            g_screenSwitchPending = 1;
             window->Activate();
         }
     }
-    dword_1001F508->v77(1, 0);
+    g_api->v77(1, 0);
     return 1;
 }
 
-dword TOWN::f5(dword a, dword b, dword c)
+dword TOWN::f5(dword event, dword wParam, dword lParam)
 {
-    unk_1001DC20.UiDispatch((int)a, (int)b, (int)c);
+    g_uiManager.UiDispatch((int)event, (int)wParam, (int)lParam);
     return 1;
 }
 
@@ -387,13 +387,13 @@ int __fastcall TWN_SwitchScreen(int index)
     {
         if (index == 15)
         {
-            return (int)VAPI_EVENT_OF(dword_1001F50C)(dword_1001F50C, 3002, 5, 0, 0);
+            return (int)VAPI_EVENT_OF(g_dispatch)(g_dispatch, 3002, 5, 0, 0);
         }
-        result = (int)dword_1001ED90;
-        dword_1001F518 = 1;
-        dword_1001C160 = (dword)index;
-        if ((int)dword_1001ED90 >= 0)
-            return dword_1001F360[dword_1001ED90]->Activate();
+        result = (int)g_activeScreen;
+        g_screenSwitchPending = 1;
+        g_requestedScreen = (dword)index;
+        if ((int)g_activeScreen >= 0)
+            return g_screenWindows[g_activeScreen]->Activate();
     }
     return result;
 }

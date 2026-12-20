@@ -46,7 +46,7 @@ public:
 
     const char *GetField(int index, const char *name)
     {
-        strcpy(m_default, a0);
+        strcpy(m_default, g_strZero);
         const char *value = m_idf.GetField(index, name);
         if (!value)
             return m_default;
@@ -105,16 +105,16 @@ class TWN_WINDOW_BASE
 public:
     TWN_WINDOW_BASE()
     {
-        m_014 = 1;
-        m_010 = 0;
-        m_004 = (dword)-1;
-        m_008 = (dword)-1;
-        m_038 = 1;
-        m_040 = 0;
-        m_054 = 0;
-        m_058 = 0;
-        m_05C = 0;
-        m_03C = 1;
+        m_active = 1;
+        m_created = 0;
+        m_backgroundSurface = (dword)-1;
+        m_screenSurface = (dword)-1;
+        m_redraw = 1;
+        unk_040 = 0;
+        m_canBringToFront = 0;
+        m_modal = 0;
+        unk_05C = 0;
+        m_refresh = 1;
     }
 
     virtual int Create() = 0;
@@ -122,41 +122,33 @@ public:
     virtual int Activate() = 0;
     virtual int AlwaysOne();
     virtual int Update() = 0;
-    virtual int MouseMove(int a2) = 0;
-    virtual int Input(int a2, int a3, int a4) = 0;
-    virtual BOOL OnNotify(void *p) = 0;
-    virtual void NoopArg(int a2);
+    virtual int MouseMove(int delta) = 0;
+    virtual int Input(int event, int wParam, int lParam) = 0;
+    virtual BOOL OnNotify(void *message) = 0;
+    virtual void NoopArg(int value);
 
     virtual void Noop()
     {
     }
 
-    union
-    {
-        dword m_004;
-        dword m_flags;
-    };
+    dword m_backgroundSurface;
 
-    union
-    {
-        dword m_008;
-        dword m_surfaceB;
-    };
+    dword m_screenSurface;
 
-    dword m_00C;
-    dword m_010;
-    dword m_014;
-    dword m_018;
-    dword m_01C;
-    dword m_020;
-    dword m_024;
-    dword m_028;
-    dword m_02C;
-    dword m_030;
-    dword m_034;
-    dword m_038;
-    dword m_03C;
-    dword m_040;
+    dword unk_00C;
+    dword m_created;
+    dword m_active;
+    dword m_offsetX;
+    dword m_offsetY;
+    dword unk_020;
+    dword unk_024;
+    dword unk_028;
+    dword unk_02C;
+    dword unk_030;
+    dword unk_034;
+    dword m_redraw;
+    dword m_refresh;
+    dword unk_040;
 
     union
     {
@@ -164,16 +156,16 @@ public:
 
         struct
         {
-            LONG m_044;
-            LONG m_048;
-            LONG m_04C;
-            LONG m_050;
+            LONG m_rectLeft;
+            LONG m_rectTop;
+            LONG m_rectRight;
+            LONG m_rectBottom;
         };
     };
 
-    dword m_054;
-    dword m_058;
-    dword m_05C;
+    dword m_canBringToFront;
+    dword m_modal;
+    dword unk_05C;
 };
 
 struct TWN_DIALOG_SLOT
@@ -199,19 +191,19 @@ public:
     virtual void Show();
     virtual int Activate();
     virtual int Update();
-    virtual int MouseMove(int a2);
-    virtual int Input(int a2, int a3, int a4);
-    virtual BOOL OnNotify(void *p);
+    virtual int MouseMove(int delta);
+    virtual int Input(int event, int wParam, int lParam);
+    virtual BOOL OnNotify(void *message);
 
-    int OpenDialog(int a2, char *source, int a4, int a5, int a6);
+    int OpenDialog(int image, char *source, int callbackData, int flags, int callback);
 
     TWN_DIALOG_SLOT m_slots[5];
     int m_buttonOrder[5];
     int m_currentButton;
     int m_buttonCount;
-    TWN_2D *m_2d;
+    TWN_2D *m_ui2d;
     TWN_TEXTPANEL *m_editControl;
-    dword m_994;
+    dword m_frameImage;
 
     union
     {
@@ -242,35 +234,35 @@ public:
     {
     }
 
-    virtual int Process(POINT *pt, int a3, int a4, int a5);
-    virtual BOOL PointInRect(RECT *a, RECT *b);
-    virtual void SetActive(int v);
+    virtual int Process(POINT *pt, int event, int wParam, int lParam);
+    virtual BOOL PointInRect(RECT *pointRect, RECT *boundsRect);
+    virtual void SetActive(int active);
 
     virtual void OnEvent()
     {
     }
 
-    virtual int SetSize(int v);
+    virtual int SetSize(int size);
     virtual BOOL OffsetPosition(int dx, int dy);
 
     void *m_owner;          // +0x004
     int m_type;             // +0x008
     RECT m_rect;            // +0x00C
-    int m_1C;               // +0x01C
-    int m_20;               // +0x020
-    int m_24;               // +0x024
-    int m_28;               // +0x028
+    int m_id;               // +0x01C
+    int m_state;            // +0x020
+    int m_result;           // +0x024
+    int m_flags;            // +0x028
     dword m_color;          // +0x02C
     byte pad_030[0x14];     // +0x030 .. +0x043
-    dword m_44;             // +0x044
-    dword m_48;             // +0x048
+    dword m_userData;       // +0x044
+    dword m_dragAccum;      // +0x048
     int m_enabled;          // +0x04C
-    int m_50;               // +0x050
+    int m_inputActive;      // +0x050
     byte pad_054[0x10];     // +0x054 .. +0x063
-    dword m_64;             // +0x064
-    dword m_68;             // +0x068
-    dword m_6C;             // +0x06C
-    int m_70;               // +0x070
+    dword m_lastEvent;      // +0x064
+    dword m_lastWParam;     // +0x068
+    dword m_lastLParam;     // +0x06C
+    int m_repeatPeriod;     // +0x070
     TWN_FONT *m_font;       // +0x074
     int m_fontSize;         // +0x078
     char m_fontName[0x80];  // +0x07C .. +0x0FB
@@ -281,12 +273,12 @@ class TWN_BUTTON : public TWN_CONTROL
 {
 public:
     TWN_BUTTON(void *owner);
-    int Setup(int a2, RECT *rect, int a4, int a5, int a6, int a7);
+    int Setup(int id, RECT *rect, int state, int flags, int callback, int userData);
 
     virtual void GetCallback();
-    virtual int Process(POINT *pt, int a3, int a4, int a5);
-    virtual BOOL PointInRect(RECT *a, RECT *b);
-    virtual void SetActive(int v);
+    virtual int Process(POINT *pt, int msg, int wParam, int lParam);
+    virtual BOOL PointInRect(RECT *pointRect, RECT *boundsRect);
+    virtual void SetActive(int active);
 
     void SetState(int state);
     void SetEnabledState(int enabled);
@@ -304,7 +296,7 @@ class TWN_TEXTPANEL : public TWN_CONTROL
 {
 public:
     TWN_TEXTPANEL();
-    int Setup(int a2, RECT *rect, const char *fontName, int fontSize, int a6, int a7, int a8);
+    int Setup(int tag, RECT *rect, const char *fontName, int fontSize, int surface, int callback, int userData);
     void SetLineHeight(int lineHeight);
     int Layout(int mode, const char *text, int maxWidth);
 
@@ -316,11 +308,11 @@ public:
     int SetInputEnabled(int value);
 
     virtual void GetCallback();
-    virtual int Process(POINT *pt, int a3, int a4, int a5);
-    virtual void SetActive(int v);
+    virtual int Process(POINT *pt, int event, int wParam, int lParam);
+    virtual void SetActive(int active);
     virtual void OnEvent();
 
-    dword m_17C;
+    dword m_tag;
     TEXT_LINE m_lines[512];
     int m_lineCount;
     int m_cursor;
@@ -351,16 +343,16 @@ class TWN_EDITBOX : public TWN_CONTROL
 {
 public:
     TWN_EDITBOX();
-    int Setup(int a2, RECT *rc, int a4, int a5, int a6);
+    int Setup(int id, RECT *rc, int pageSize, int callback, int userData);
     int Reset();
     void UpdateScrollBar();
-    void SetPageSize(int a2);
-    void SetScrollPos(int a2);
-    void SetScrollRange(int a2, int a3, int a4);
+    void SetPageSize(int pageSize);
+    void SetScrollPos(int position);
+    void SetScrollRange(int position, int minPos, int maxPos);
 
     virtual void GetCallback();
-    virtual int Process(POINT *pt, int a3, int a4, int a5);
-    virtual void SetActive(int v);
+    virtual int Process(POINT *pt, int event, int wParam, int lParam);
+    virtual void SetActive(int active);
 
     int unk_17C;
     int unk_180;
@@ -376,7 +368,7 @@ public:
     int m_visible;
     int unk_1AC;
     int unk_1B0;
-    int m_1B4;
+    int m_callback;
     int m_dirty;
 };
 
@@ -391,14 +383,14 @@ public:
     ~TWN_2D();
 
     void SetViewport(int x, int y);
-    TWN_BUTTON *CreateButton(int a2, RECT *rc, int a4, int a5, int a6, int a7);
-    TWN_TEXTPANEL *CreateTextPanel(int a2, RECT *rc, TWN_FONT *font, const char *fontName, int fontSize, int surface,
+    TWN_BUTTON *CreateButton(int id, RECT *rc, int state, int flags, int callback, int userData);
+    TWN_TEXTPANEL *CreateTextPanel(int tag, RECT *rc, TWN_FONT *font, const char *fontName, int fontSize, int surface,
                                    int callback, int user);
-    TWN_EDITBOX *CreateEditBox(int a2, RECT *rc, int a4, int a5, int a6);
-    void AttachEditBoxButtons(TWN_EDITBOX *edit, RECT *rc1, RECT *rc2, int a5, int a6);
+    TWN_EDITBOX *CreateEditBox(int id, RECT *rc, int pageSize, int callback, int userData);
+    void AttachEditBoxButtons(TWN_EDITBOX *edit, RECT *rc1, RECT *rc2, int state, int extraFlags);
     int Reset();
     int SetModal(int mode);
-    int ProcessEvent(POINT *pt, int event, int a4, int a5);
+    int ProcessEvent(POINT *pt, int event, int wParam, int lParam);
 
     VAPI *m_api;                  // +0x000
     void *m_owner;                // +0x004
@@ -473,9 +465,9 @@ public:
     int GetFont(char *faceName, int size);
     int GetFontId(const char *faceName, int size);
     int *MeasureFont(int fontId, const char *str, int *outWidth, int *outHeight);
-    int *MeasureText(char *faceName, int size, int a4, const char *chars, int *outWidth, int *outHeight);
-    void BlendSurfaces(int a2, int a3);
-    void ClipBlit(int surface, RECT *a3, RECT *a4);
+    int *MeasureText(char *faceName, int size, int flags, const char *chars, int *outWidth, int *outHeight);
+    void BlendSurfaces(int destSurface, int sourceSurface);
+    void ClipBlit(int surface, RECT *srcRect, RECT *dstRect);
 
     union
     {
@@ -487,9 +479,9 @@ public:
             HDC m_hdc;         // +0x00C
             dword unk_10;      // +0x010
             float m_scale;     // +0x014
-            int m_18;          // +0x018
-            int m_1C;          // +0x01C
-            int m_20;          // +0x020
+            int unk_18;        // +0x018
+            int unk_1C;        // +0x01C
+            int unk_20;        // +0x020
             int m_avgR;        // +0x024
             int m_avgG;        // +0x028
             int m_avgB;        // +0x02C
@@ -533,13 +525,13 @@ struct TWN_UI_MANAGER
     void UiAdd(void *widget);
     int UiRemove(void *widget);
     int UiUpdate();
-    int UiMouseMove(int a2);
-    int UiNotify(int a2);
+    int UiMouseMove(int delta);
+    int UiNotify(int message);
     void UiBringToFront(int index);
-    int UiDispatch(int event, int a3, int a4);
+    int UiDispatch(int event, int wParam, int lParam);
 
     void *widgets[16];  // +0x00 .. +0x3F
-    dword field_40;     // +0x40
+    dword redrawAll;    // +0x40
     int count;          // +0x44
     int active;         // +0x48
     int pressed;        // +0x4C
@@ -573,10 +565,10 @@ inline int TwnGetFontId(TWN_FONT *font, char *face, int size)
     return font->GetFontId(face, size);
 }
 
-inline void TwnMeasureText(TWN_FONT *font, char *face, int size, int a4, const char *chars, int *outWidth,
+inline void TwnMeasureText(TWN_FONT *font, char *face, int size, int flags, const char *chars, int *outWidth,
                            int *outHeight)
 {
-    font->MeasureText(face, size, a4, chars, outWidth, outHeight);
+    font->MeasureText(face, size, flags, chars, outWidth, outHeight);
 }
 
 // ---------------------------------------------------------------------------
@@ -585,23 +577,24 @@ inline void TwnMeasureText(TWN_FONT *font, char *face, int size, int a4, const c
 
 const char *__fastcall TWN_FindToken(const char *text, const char *token);
 void __fastcall TWN_FillRect(int image, int id, int left, int top, int right, int bottom, RECT *out);
-int __fastcall TWN_SyncLayoutRect(const char *app, const char *key, int a3);
+int __fastcall TWN_SyncLayoutRect(const char *app, const char *key, int surface);
 void __fastcall TWN_LoadLayoutRect(const char *app, const char *key, int id, int dx, int dy, int image, RECT *out);
 int __fastcall TWN_LayoutPositions(const char *layout, RECT *rect, int *xOut, int *yOut);
 int __fastcall TWN_ParseFormat(const char *app, const char *key, int surface, void *out);
-int __fastcall TWN_CreateText(const char *app, const char *key, int surface, int a4, int callback, int owner,
+int __fastcall TWN_CreateText(const char *app, const char *key, int surface, int tag, int callback, int owner,
                               TWN_2D *r2d);
-int __fastcall TWN_ParseFormatEx(const char *app, const char *key, int a3, void *out, int a5, int a6, int a7, int a8);
-int __fastcall TWN_CreateButton(const char *app, const char *key, int surface, int a4, int a5, int a6, int callback,
-                                int owner, void *slot, TWN_2D *r2d);
+int __fastcall TWN_ParseFormatEx(const char *app, const char *key, int surface, void *out, int offsetX, int offsetY,
+                                 int flags, int draw);
+int __fastcall TWN_CreateButton(const char *app, const char *key, int surface, int id, int style, int widgetFlags,
+                                int callback, int owner, void *slot, TWN_2D *r2d);
 int __fastcall TWN_DrawTextBlock(TWN_TEXTPANEL *panel, TWN_WINDOW *window);
-int __fastcall TWN_CreateTextBox(const char *app, const char *key, void *surface, TWN_2D *r2d, int a5, void *desc,
+int __fastcall TWN_CreateTextBox(const char *app, const char *key, void *surface, TWN_2D *r2d, int id, void *desc,
                                  int callback, int owner);
 
 long __cdecl TWN_DrawText(TWN_FONT *font, char *face, int size, int surface, int x, int y, int flags, int flags2,
                           COLORREF color, const char *fmt, ...);
 
-void __fastcall TWN_NullSub1(void *);
+void __fastcall TWN_NoopCallback(void *);
 int __fastcall TWN_RegisterApi2D(API2D *api2d);
 void __fastcall TWN_SetCurrentSurface(dword surface);
 void __stdcall TWN_SetScale(float sx, float sy);
@@ -622,7 +615,7 @@ void __fastcall TWN_Blit(int surface, int x, int y, int flag);
 void __fastcall TWN_BlitImage(int surface, int image, int x, int y, int flag);
 void __fastcall TWN_BlitRect(int surface, int image, RECT *rect, int flag);
 void __fastcall TWN_BlitRectOffset(int surface, int image, RECT *rect, int dx, int dy, int flag);
-void __fastcall TWN_BlitScaled(int surface, int image, RECT *rect, int a4, int a5, int flag);
+void __fastcall TWN_BlitScaled(int surface, int image, RECT *rect, int, int, int flag);
 void __fastcall TWN_BlitRects(int surface, int image, RECT *dst, RECT *src, int flag);
 void __fastcall TWN_BlitImageRect(int surface, int image, RECT *rect, int dx, int dy, int flag);
 
@@ -630,157 +623,157 @@ void __fastcall TWN_WindowButtonNotify(TWN_BUTTON *button, TWN_WINDOW *win);
 void __fastcall TWN_WindowEditNotify(TWN_TEXTPANEL *edit, TWN_WINDOW *win);
 int TWN_FindShipIndex(const void *shipObject);
 int __fastcall TWN_SwitchScreen(int index);
-void __fastcall TWN_NullSub1(void *);
+void __fastcall TWN_NoopCallback(void *);
 
 // ---------------------------------------------------------------------------
 // Globals.
 // ---------------------------------------------------------------------------
 
-extern TWN_PATH *lpFileName;
-extern TWN_FONT *ArgList;
-extern VAPI *dword_1001F508;
-extern VAPI_DISPATCH_OBJECT *dword_1001F50C;
-extern API2D *dword_1001F510;
-extern SOUND_API *dword_1001F514;
-extern API2D *dword_10041CF4;
-extern TWN_DATA *dword_1001DC78;
+extern TWN_PATH *g_townPath;
+extern TWN_FONT *g_townFont;
+extern VAPI *g_api;
+extern VAPI_DISPATCH_OBJECT *g_dispatch;
+extern API2D *g_api2d;
+extern SOUND_API *g_soundApi;
+extern API2D *g_renderer;
+extern TWN_DATA *g_worldData;
 
-extern dword dword_1001C160;
-extern dword dword_1001C164;
-extern dword dword_1001C168;
-extern dword dword_1001DC18;
-extern dword dword_1001DC70;
-extern dword dword_1001DC74;
-extern dword dword_1001EC7C;
-extern dword dword_1001ED90;
-extern dword unk_1001ED94[32][8];
-extern dword dword_1001F1DC[10][8];
-extern dword dword_1001F31C;
-extern dword unk_1001F320[3];
-extern dword dword_1001F334;
-extern dword dword_1001F338;
-extern dword dword_1001F33C;
-extern dword dword_1001F348;
-extern dword dword_1001F34C;
-extern dword dword_1001F350;
-extern dword dword_1001F35C;
-extern TWN_WINDOW_BASE *dword_1001F360[32];
-extern dword dword_1001F518;
-extern dword dword_1001F51C;
-extern dword dword_1001F524;
-extern dword dword_1001F528;
-extern void *dword_1001F52C;
-extern void *dword_1001F534;
-extern void *dword_1001F538;
-extern void *dword_1001F53C;
-extern void *dword_1001F540;
-extern dword dword_1001F544;
-extern int *dword_1001F548;
-extern void *dword_1001F54C;
-extern dword dword_1001F550;
-extern dword dword_1001F554;
-extern dword dword_1001F558;
-extern dword dword_1001F55C;
-extern char g_fmtFloat1[3];
-extern char g_fmtFloat2[3];
-extern char g_fmtFloat3[3];
-extern char asc_1001C05C[2];
-extern char asc_1001C0C4[2];
-extern char asc_1001C3EC[2];
-extern char asc_1001C3F8[2];
-extern char asc_1001C404[2];
-extern char asc_1001C410[2];
-extern char asc_1001C41C[2];
-extern char asc_1001C428[2];
-extern char asc_1001C438[2];
-extern char asc_1001C44C[2];
-extern char asc_1001C46C[2];
-extern char asc_1001C478[2];
-extern char asc_1001C49C[2];
-extern char asc_1001C4B0[2];
-extern char asc_1001C4C0[2];
-extern char asc_1001C4CC[2];
-extern char asc_1001C4D8[2];
-extern char asc_1001C510[2];
-extern char asc_1001C524[2];
-extern char asc_1001C52C[2];
-extern char asc_1001C538[2];
-extern char asc_1001C594[2];
-extern char asc_1001C5A8[2];
-extern char asc_1001C5C0[2];
-extern char asc_1001C5D0[2];
-extern char asc_1001C5DC[2];
-extern char asc_1001C604[2];
-extern char asc_1001CEC0[17];
-extern char unk_1001F560[4];
-extern char unk_1001F564[4];
-extern char unk_1001F568[4];
-extern char byte_1001F56C[4];
-extern char unk_1001F570[4];
-extern char byte_1001F574[4];
-extern char byte_1001F578[4];
-extern char byte_1001F57C[4];
-extern dword dword_1001F580;
-extern dword dword_1001F584;
-extern dword dword_1001F588;
-extern dword dword_1001F58C;
-extern dword dword_1001F5A0;
-extern dword dword_1001F5A4;
-extern dword dword_1001F5A8;
-extern dword dword_1001F5AC;
-extern dword dword_1001F5B0;
-extern dword dword_1001F5C8;
-extern dword dword_1001F5D0;
-extern dword dword_1001F5D4;
-extern byte byte_1001F5D8[4];
-extern dword dword_1001F5DC;
-extern dword dword_1001F5E0;
-extern char byte_1001F5E4[4];
-extern char unk_1001F5E8[0x400][128];
-extern dword dword_1003F5E8[0x400];
-extern dword dword_100405E8;
-extern word word_10041CF8;
-extern word word_10041CFC;
+extern dword g_requestedScreen;
+extern dword g_faceImage;
+extern dword g_shipIndex;
+extern dword g_priceModifier;
+extern dword g_whiteOverlayImage;
+extern dword g_tradeSkillBonus;
+extern dword g_fleetCount;
+extern dword g_activeScreen;
+extern dword g_frameImages[32][8];
+extern dword g_decorImages[10][8];
+extern dword g_mainSurface;
+extern dword g_sliderImages[3];
+extern dword g_scrollUpNormal;
+extern dword g_scrollUpHot;
+extern dword g_scrollUpDown;
+extern dword g_scrollDownNormal;
+extern dword g_scrollDownHot;
+extern dword g_scrollDownDown;
+extern dword g_gameInfo;
+extern TWN_WINDOW_BASE *g_screenWindows[32];
+extern dword g_screenSwitchPending;
+extern dword g_regionFlags;
+extern dword g_lastFrameDelta;
+extern dword g_regionEntry;
+extern void *g_tradeWindow;
+extern void *g_shipyardWindow;
+extern void *g_dialogWindow;
+extern void *g_playerShip;
+extern void *g_selectedShip;
+extern dword g_goldPtr;
+extern int *g_monthCountPtr;
+extern void *g_crewCurPtr;
+extern dword g_unk_1F550;
+extern dword g_framesPerSecond;
+extern dword g_secondAccumulator;
+extern dword g_frameCounter;
+extern char g_fmtSpeedrate[3];
+extern char g_fmtTurnrate[3];
+extern char g_fmtDamage[3];
+extern char g_plusSign[2];
+extern char g_spaceChar[2];
+extern char g_xoDelim[2];
+extern char g_yoDelim[2];
+extern char g_xlDelim[2];
+extern char g_ylDelim[2];
+extern char g_xrDelim[2];
+extern char g_yrDelim[2];
+extern char g_textFontDelim[2];
+extern char g_textFileQuote[2];
+extern char g_textTextQuote[2];
+extern char g_textRunQuote[2];
+extern char g_controlFontDelim[2];
+extern char g_controlTypeDelim[2];
+extern char g_controlShadowDelim[2];
+extern char g_controlDxQuote[2];
+extern char g_controlDyQuote[2];
+extern char g_formatFontDelim[2];
+extern char g_formatTextQuote[2];
+extern char g_formatDxQuote[2];
+extern char g_formatDyQuote[2];
+extern char g_buttonFontDelim[2];
+extern char g_buttonFileQuote[2];
+extern char g_buttonTypeDelim[2];
+extern char g_buttonAltTextQuote[2];
+extern char g_buttonTextQuote[2];
+extern char g_buttonRunQuote[2];
+extern char g_strPunctuationChars[17];
+extern char g_emptyPathDir[4];
+extern char g_emptyFramePrefix[4];
+extern char g_emptyDecorPrefix[4];
+extern char g_emptyCharsText[4];
+extern char g_emptyGoodsPrefix[4];
+extern char g_emptyTitleText[4];
+extern char g_emptyShipNameText[4];
+extern char g_emptyShopNameText[4];
+extern dword g_twn2dDispatch;
+extern dword g_twn2dApi;
+extern dword g_twn2dApi2d;
+extern dword g_twn2dSound;
+extern dword g_blendPixel0;
+extern dword g_srcPitch;
+extern dword g_blendGreenMask;
+extern dword g_dstPitch;
+extern dword g_blendWidth;
+extern dword g_blendPixel1;
+extern dword g_blendHeight;
+extern dword g_blendCol;
+extern byte g_blendShift[4];
+extern dword g_blendRow;
+extern dword g_blendFillColor;
+extern char g_fontLanguage[4];
+extern char g_surfacePathCache[0x400][128];
+extern dword g_trackedSurfaces[0x400];
+extern dword g_trackedSurfaceCount;
+extern word g_pathPrefixWordA;
+extern word g_pathPrefixWordB;
 
-extern dword dword_1001CFC8;
-extern dword dword_1001CFCC;
-extern dword dy;
-extern float flt_1001CFD4;
-extern float flt_1001CFD8;
-extern dword dword_1001CFDC;
-extern char byte_1001CFF8;
-extern float flt_1001F194;
-extern float flt_1001F1D8;
-extern char byte_1001F598[4];
-extern char byte_1001F59C[4];
-extern char Default[4];
+extern dword g_draggedSurface;
+extern dword g_dragOffsetX;
+extern dword g_dragOffsetY;
+extern float g_scaleX;
+extern float g_scaleY;
+extern dword g_currentSurface;
+extern char g_assetDelimiter;
+extern float g_uiScaleX;
+extern float g_uiScaleY;
+extern char g_readKeyDefault[4];
+extern char g_getKeyDefault[4];
+extern char g_templateDefault[4];
 
-extern char asc_1001CF00[4];
-extern char byte_1001CF04;
-extern char asc_1001CF10[4];
-extern char asc_1001CF24[4];
-extern char asc_1001CF2C[4];
-extern char byte_1001CF28;
+extern char g_templateOpenMarker[4];
+extern char g_templateDelimiter;
+extern char g_templateCloseMarker[4];
+extern char g_appOpenMarker[4];
+extern char g_appCloseMarker[4];
+extern char g_appDelimiter;
 
-extern dword dword_1001DC08;
-extern dword dword_1001DC0C;
-extern dword dword_1001DC10;
-extern dword dword_1001DC14;
-extern dword dword_1001DC1C;
-extern TWN_UI_MANAGER unk_1001DC20;
+extern dword g_screenLeft;
+extern dword g_screenTop;
+extern dword g_screenRight;
+extern dword g_screenBottom;
+extern dword g_transparentOverlay;
+extern TWN_UI_MANAGER g_uiManager;
 
-extern char unk_1001DBC0[4];
-extern char byte_1001DBC4[4];
-extern char unk_1001DBC8[4];
-extern char byte_1001DBCC[4];
-extern char byte_1001DBD0[4];
-extern char byte_1001DBD4[4];
-extern char byte_1001DBD8[4];
-extern char byte_1001DBDC[4];
-extern char byte_1001DBE0[4];
-extern char unk_1001DBE4[4];
-extern void *dword_1001DBE8[8];
+extern char g_emptyWeaponPrefix[4];
+extern char g_emptyShipName[4];
+extern char g_emptyShipImagePrefix[4];
+extern char g_emptyIslandTitle[4];
+extern char g_emptyHullText[4];
+extern char g_emptyRigText[4];
+extern char g_emptyBuyText[4];
+extern char g_emptyHullSumText[4];
+extern char g_emptyRigSumText[4];
+extern char g_minusSign[4];
+extern void *g_fleetShips[8];
 
-extern char ReturnedString[4096];
+extern char g_pathPrefix[4096];
 
 #endif

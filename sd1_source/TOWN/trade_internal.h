@@ -10,37 +10,37 @@
 
 static TWN_TRADE_SHIP_VIEW *TradeShip53C()
 {
-    return reinterpret_cast<TWN_TRADE_SHIP_VIEW *>(dword_1001F53C);
+    return reinterpret_cast<TWN_TRADE_SHIP_VIEW *>(g_playerShip);
 }
 
 static TWN_TRADE_SHIP_VIEW *TradeShip540()
 {
-    return reinterpret_cast<TWN_TRADE_SHIP_VIEW *>(dword_1001F540);
+    return reinterpret_cast<TWN_TRADE_SHIP_VIEW *>(g_selectedShip);
 }
 
 static TWN_TRADE_REGION_VIEW *TradeRegion528()
 {
-    return reinterpret_cast<TWN_TRADE_REGION_VIEW *>(dword_1001F528);
+    return reinterpret_cast<TWN_TRADE_REGION_VIEW *>(g_regionEntry);
 }
 
 static int *TradeGoldPtr()
 {
-    return reinterpret_cast<int *>(dword_1001F544);
+    return reinterpret_cast<int *>(g_goldPtr);
 }
 
 static const char *TradeGameLanguage()
 {
-    return reinterpret_cast<TOWN_GAME_INFO *>(dword_1001F35C)->m_name;
+    return reinterpret_cast<TOWN_GAME_INFO *>(g_gameInfo)->m_name;
 }
 
 static void PlayTradeSound(const char *name)
 {
-    reinterpret_cast<SOUND_API *>(dword_1001F514)->v01(name, 0, 0);
+    reinterpret_cast<SOUND_API *>(g_soundApi)->v01(name, 0, 0);
 }
 
 static void TriggerTradeButton(TWN_BUTTON *button)
 {
-    button->m_24 = 1;
+    button->m_result = 1;
     button->GetCallback();
 }
 

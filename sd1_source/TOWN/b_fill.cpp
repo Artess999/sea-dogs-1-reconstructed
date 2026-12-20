@@ -3,8 +3,8 @@
 
 void __fastcall TWN_FillRect(int image, int id, int left, int top, int right, int bottom, RECT *out)
 {
-    RECT rc;
-    dword_1001F510->v07(image, &rc);
+    RECT imageRect;
+    g_api2d->v07(image, &imageRect);
     if (out)
     {
         out->left = FloatToInt(left);

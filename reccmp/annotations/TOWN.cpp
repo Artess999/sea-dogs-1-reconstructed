@@ -41,1727 +41,1727 @@
 // it is deliberately not given a LIBRARY marker here.
 
 // GLOBAL: TOWN 0x1001b040
-char aBackground[11];
+char g_strBackground[11];
 // GLOBAL: TOWN 0x1001b04c
-char aMessagebox[11];
+char g_strMessageBox[11];
 // GLOBAL: TOWN 0x1001b058
-char aFonRect[9];
+char g_strFonRect[9];
 // GLOBAL: TOWN 0x1001b064
-char aMessagebox_0[11];
+char g_strMessageBox_2[11];
 // GLOBAL: TOWN 0x1001b070
-char aEdittext[9];
+char g_strEditText[9];
 // GLOBAL: TOWN 0x1001b07c
-char aMessagebox_1[11];
+char g_strMessageBox_3[11];
 // GLOBAL: TOWN 0x1001b088
-char aLbYes[7];
+char g_strLbYes[7];
 // GLOBAL: TOWN 0x1001b090
-char aMessagebox_2[11];
+char g_strMessageBox_4[11];
 // GLOBAL: TOWN 0x1001b09c
-char aLbOk[6];
+char g_strLbOk[6];
 // GLOBAL: TOWN 0x1001b0a4
-char aMessagebox_3[11];
+char g_strMessageBox_5[11];
 // GLOBAL: TOWN 0x1001b0b0
-char aLbNo[6];
+char g_strLbNo[6];
 // GLOBAL: TOWN 0x1001b0b8
-char aMessagebox_4[11];
+char g_strMessageBox_6[11];
 // GLOBAL: TOWN 0x1001b0c4
-char aLbCancel[10];
+char g_strLbCancel[10];
 // GLOBAL: TOWN 0x1001b0d0
-char aMessagebox_5[11];
+char g_strMessageBox_7[11];
 // GLOBAL: TOWN 0x1001b0dc
-char aLbRetry[9];
+char g_strLbRetry[9];
 // GLOBAL: TOWN 0x1001b0e8
-char aMessagebox_6[11];
+char g_strMessageBox_8[11];
 // GLOBAL: TOWN 0x1001b0f4
-char aAbcd[5];
+char g_strSampleText[5];
 // GLOBAL: TOWN 0x1001b0fc
-char aS[3];
+char g_strFormatStr[3];
 // GLOBAL: TOWN 0x1001b130
-char aJanuary[8];
+char g_strJanuary[8];
 // GLOBAL: TOWN 0x1001b138
-char aFebruary[9];
+char g_strFebruary[9];
 // GLOBAL: TOWN 0x1001b144
-char aMarch[6];
+char g_strMarch[6];
 // GLOBAL: TOWN 0x1001b14c
-char aApril[6];
+char g_strApril[6];
 // GLOBAL: TOWN 0x1001b154
-char aMay[4];
+char g_strMay[4];
 // GLOBAL: TOWN 0x1001b158
-char aJune[5];
+char g_strJune[5];
 // GLOBAL: TOWN 0x1001b160
-char aJuly[5];
+char g_strJuly[5];
 // GLOBAL: TOWN 0x1001b168
-char aAugust[7];
+char g_strAugust[7];
 // GLOBAL: TOWN 0x1001b170
-char aSeptember[10];
+char g_strSeptember[10];
 // GLOBAL: TOWN 0x1001b17c
-char aOctober[8];
+char g_strOctober[8];
 // GLOBAL: TOWN 0x1001b184
-char aNovember[9];
+char g_strNovember[9];
 // GLOBAL: TOWN 0x1001b190
-char aDecember[9];
+char g_strDecember[9];
 // GLOBAL: TOWN 0x1001b19c
-char aSDDDD[17];
+char g_strFormatDate[17];
 // GLOBAL: TOWN 0x1001b1b0
-char aResourceWorlds[26];
+char g_strResourceWorldsShipsIdf[26];
 // GLOBAL: TOWN 0x1001b1cc
-char aClass[6];
+char g_strClass[6];
 // GLOBAL: TOWN 0x1001b1d4
-char aD_26[3];
+char g_strFormatInt[3];
 // GLOBAL: TOWN 0x1001b1d8
-char aClass_0[6];
+char g_strClass_2[6];
 // GLOBAL: TOWN 0x1001b1e0
-char aD_27[3];
+char g_strFormatInt_2[3];
 // GLOBAL: TOWN 0x1001b1e4
-char aName[5];
+char g_strName[5];
 // GLOBAL: TOWN 0x1001b1ec
-char aType_1[5];
+char g_strType[5];
 // GLOBAL: TOWN 0x1001b1f4
-char aD_28[3];
+char g_strFormatInt_3[3];
 // GLOBAL: TOWN 0x1001b1f8
-char aCapacity[9];
+char g_strCapacity[9];
 // GLOBAL: TOWN 0x1001b204
-char aD_29[3];
+char g_strFormatInt_4[3];
 // GLOBAL: TOWN 0x1001b208
-char aMaxcrew[8];
+char g_strMaxcrew[8];
 // GLOBAL: TOWN 0x1001b210
-char aD_30[3];
+char g_strFormatInt_5[3];
 // GLOBAL: TOWN 0x1001b214
-char aMincrew[8];
+char g_strMincrew[8];
 // GLOBAL: TOWN 0x1001b21c
-char aD_31[3];
+char g_strFormatInt_6[3];
 // GLOBAL: TOWN 0x1001b220
-char aLength[7];
+char g_strLength[7];
 // GLOBAL: TOWN 0x1001b22c
-char aSpeedrate[10];
+char g_strSpeedrate[10];
 // GLOBAL: TOWN 0x1001b23c
-char aTurnrate[9];
+char g_strTurnrate[9];
 // GLOBAL: TOWN 0x1001b248
-char aD_32[3];
+char g_strFormatInt_7[3];
 // GLOBAL: TOWN 0x1001b24c
-char aHitpoint[9];
+char g_strHitpoint[9];
 // GLOBAL: TOWN 0x1001b258
-char aDD_3[6];
+char g_strFormatInt2[6];
 // GLOBAL: TOWN 0x1001b260
-char aDraft[6];
+char g_strDraft[6];
 // GLOBAL: TOWN 0x1001b268
-char aD_33[3];
+char g_strFormatInt_8[3];
 // GLOBAL: TOWN 0x1001b26c
-char aDamagemin[10];
+char g_strDamagemin[10];
 // GLOBAL: TOWN 0x1001b278
-char aDDD_10[9];
+char g_strFormatInt3[9];
 // GLOBAL: TOWN 0x1001b284
-char aCannonback[11];
+char g_strCannonback[11];
 // GLOBAL: TOWN 0x1001b290
-char aD_34[3];
+char g_strFormatInt_9[3];
 // GLOBAL: TOWN 0x1001b294
-char aCannonforward[14];
+char g_strCannonforward[14];
 // GLOBAL: TOWN 0x1001b2a4
-char aD_35[3];
+char g_strFormatInt_10[3];
 // GLOBAL: TOWN 0x1001b2a8
-char aCannonstotal[13];
+char g_strCannonstotal[13];
 // GLOBAL: TOWN 0x1001b2b8
-char aD_36[3];
+char g_strFormatInt_11[3];
 // GLOBAL: TOWN 0x1001b2bc
-char aBuyprice[9];
+char g_strBuyprice[9];
 // GLOBAL: TOWN 0x1001b2c8
-char aD_37[3];
+char g_strFormatInt_12[3];
 // GLOBAL: TOWN 0x1001b2cc
-char aSellprice[10];
+char g_strSellprice[10];
 // GLOBAL: TOWN 0x1001b2d8
-char aD_38[3];
+char g_strFormatInt_13[3];
 // GLOBAL: TOWN 0x1001b2dc
-char aWeaponType[12];
+char g_strWeaponType[12];
 // GLOBAL: TOWN 0x1001b2e8
-char aDDD_11[9];
+char g_strFormatInt3_2[9];
 // GLOBAL: TOWN 0x1001b2f4
-char aDeckcannons[12];
+char g_strDeckcannons[12];
 // GLOBAL: TOWN 0x1001b300
-char aFilename[9];
+char g_strFilename[9];
 // GLOBAL: TOWN 0x1001b30c
-char aResourceWorlds_0[28];
+char g_strResourceWorldsCannonsIdf[28];
 // GLOBAL: TOWN 0x1001b328
-char aName_0[5];
+char g_strName_2[5];
 // GLOBAL: TOWN 0x1001b330
-char aFilename_0[9];
+char g_strFilename_2[9];
 // GLOBAL: TOWN 0x1001b33c
-char aD_39[3];
+char g_strFormatInt_14[3];
 // GLOBAL: TOWN 0x1001b340
-char aFirerange[10];
+char g_strFirerange[10];
 // GLOBAL: TOWN 0x1001b350
-char aDamage[7];
+char g_strDamage[7];
 // GLOBAL: TOWN 0x1001b358
-char aD_40[3];
+char g_strFormatInt_15[3];
 // GLOBAL: TOWN 0x1001b35c
-char aReloadtime[11];
+char g_strReloadtime[11];
 // GLOBAL: TOWN 0x1001b368
-char aD_41[3];
+char g_strFormatInt_16[3];
 // GLOBAL: TOWN 0x1001b36c
-char aWeight[7];
+char g_strWeight[7];
 // GLOBAL: TOWN 0x1001b374
-char aD_42[3];
+char g_strFormatInt_17[3];
 // GLOBAL: TOWN 0x1001b378
-char aPrice[6];
+char g_strPrice[6];
 // GLOBAL: TOWN 0x1001b380
-char aDDDDD_0[15];
+char g_strFormatInt5[15];
 // GLOBAL: TOWN 0x1001b390
-char aParams[7];
+char g_strParams[7];
 // GLOBAL: TOWN 0x1001b398
-char aFilename_1[9];
+char g_strFilename_3[9];
 // GLOBAL: TOWN 0x1001b3a4
-char aResourceWorlds_9[27];
+char g_strResourceWorldsShellsIdf[27];
 // GLOBAL: TOWN 0x1001b3c0
-char aShelltypes[11];
+char g_strShelltypes[11];
 // GLOBAL: TOWN 0x1001b3cc
-char aD_71[3];
+char g_strFormatInt_18[3];
 // GLOBAL: TOWN 0x1001b3d0
-char aClass_4[6];
+char g_strClass_3[6];
 // GLOBAL: TOWN 0x1001b3d8
-char aShellD[8];
+char g_strShellD[8];
 // GLOBAL: TOWN 0x1001b3e0
-char aD_72[3];
+char g_strFormatInt_19[3];
 // GLOBAL: TOWN 0x1001b3e4
-char aHull[5];
+char g_strHull[5];
 // GLOBAL: TOWN 0x1001b3ec
-char aD_73[3];
+char g_strFormatInt_20[3];
 // GLOBAL: TOWN 0x1001b3f0
-char aRigging[8];
+char g_strRigging[8];
 // GLOBAL: TOWN 0x1001b3f8
-char aD_74[3];
+char g_strFormatInt_21[3];
 // GLOBAL: TOWN 0x1001b3fc
-char aCrew[5];
+char g_strCrew[5];
 // GLOBAL: TOWN 0x1001b404
-char aD_75[3];
+char g_strFormatInt_22[3];
 // GLOBAL: TOWN 0x1001b408
-char aWeight_1[7];
+char g_strWeight_2[7];
 // GLOBAL: TOWN 0x1001b410
-char aD_76[3];
+char g_strFormatInt_23[3];
 // GLOBAL: TOWN 0x1001b414
-char aBuy_0[4];
+char g_strBuy[4];
 // GLOBAL: TOWN 0x1001b418
-char aD_77[3];
+char g_strFormatInt_24[3];
 // GLOBAL: TOWN 0x1001b41c
-char aSell_0[5];
+char g_strSell[5];
 // GLOBAL: TOWN 0x1001b424
-char aD_78[3];
+char g_strFormatInt_25[3];
 // GLOBAL: TOWN 0x1001b428
-char aRangeadjust[12];
+char g_strRangeadjust[12];
 // GLOBAL: TOWN 0x1001b434
-char aFilename_7[9];
+char g_strFilename_4[9];
 // GLOBAL: TOWN 0x1001b440
-char aResourceWorlds_1[28];
+char g_strResourceWorldsNationsIdf[28];
 // GLOBAL: TOWN 0x1001b45c
-char aName_1[5];
+char g_strName_3[5];
 // GLOBAL: TOWN 0x1001b464
-char aFilename_2[9];
+char g_strFilename_5[9];
 // GLOBAL: TOWN 0x1001b470
-char aText[5];
+char g_strText[5];
 // GLOBAL: TOWN 0x1001b478
-char aMusic[6];
+char g_strMusic[6];
 // GLOBAL: TOWN 0x1001b480
-char aResourceWorlds_10[25];
+char g_strResourceWorldsCrewIdf[25];
 // GLOBAL: TOWN 0x1001b49c
-char aCrewtypes[10];
+char g_strCrewtypes[10];
 // GLOBAL: TOWN 0x1001b4a8
-char aD_79[3];
+char g_strFormatInt_26[3];
 // GLOBAL: TOWN 0x1001b4ac
-char aClass_5[6];
+char g_strClass_4[6];
 // GLOBAL: TOWN 0x1001b4b4
-char aCrewD[7];
+char g_strCrewD[7];
 // GLOBAL: TOWN 0x1001b4bc
-char aD_80[3];
+char g_strFormatInt_27[3];
 // GLOBAL: TOWN 0x1001b4c0
-char aBuy_1[4];
+char g_strBuy_2[4];
 // GLOBAL: TOWN 0x1001b4c4
-char aResourceWorlds_2[28];
+char g_strResourceWorldsOfficerIdf[28];
 // GLOBAL: TOWN 0x1001b4e0
-char aName_2[5];
+char g_strName_4[5];
 // GLOBAL: TOWN 0x1001b4e8
-char aD_43[3];
+char g_strFormatInt_28[3];
 // GLOBAL: TOWN 0x1001b4ec
-char aClass_1[6];
+char g_strClass_5[6];
 // GLOBAL: TOWN 0x1001b4f4
-char aD_44[3];
+char g_strFormatInt_29[3];
 // GLOBAL: TOWN 0x1001b4f8
-char aShipclass[10];
+char g_strShipclass[10];
 // GLOBAL: TOWN 0x1001b504
-char aD_45[3];
+char g_strFormatInt_30[3];
 // GLOBAL: TOWN 0x1001b508
-char aGradation[10];
+char g_strGradation[10];
 // GLOBAL: TOWN 0x1001b514
-char aD_46[3];
+char g_strFormatInt_31[3];
 // GLOBAL: TOWN 0x1001b518
-char aMin[4];
+char g_strMin[4];
 // GLOBAL: TOWN 0x1001b51c
-char aD_47[3];
+char g_strFormatInt_32[3];
 // GLOBAL: TOWN 0x1001b520
-char aMax[4];
+char g_strMax[4];
 // GLOBAL: TOWN 0x1001b524
-char aD_53[3];
+char g_strFormatInt_33[3];
 // GLOBAL: TOWN 0x1001b528
-char aSalary[7];
+char g_strSalary[7];
 // GLOBAL: TOWN 0x1001b530
-char aText_0[5];
+char g_strText_2[5];
 // GLOBAL: TOWN 0x1001b538
-char aNoExitsText[14];
+char g_strNoExitsText[14];
 // GLOBAL: TOWN 0x1001b548
-char aS_9[3];
+char g_strFormatStr_2[3];
 // GLOBAL: TOWN 0x1001b54c
-char aFilename_3[9];
+char g_strFilename_6[9];
 // GLOBAL: TOWN 0x1001b558
-char a0[2];
+char g_strZero[2];
 // GLOBAL: TOWN 0x1001b55c
-char aResourceWorlds_3[26];
+char g_strResourceWorldsItemsIdf[26];
 // GLOBAL: TOWN 0x1001b578
-char aName_3[5];
+char g_strName_5[5];
 // GLOBAL: TOWN 0x1001b580
-char aFilename_4[9];
+char g_strFilename_7[9];
 // GLOBAL: TOWN 0x1001b58c
-char aS_10[3];
+char g_strFormatStr_3[3];
 // GLOBAL: TOWN 0x1001b590
-char aDescription[12];
+char g_strDescription[12];
 // GLOBAL: TOWN 0x1001b59c
-char aS_11[3];
+char g_strFormatStr_4[3];
 // GLOBAL: TOWN 0x1001b5a0
-char aResourceWorlds_4[27];
+char g_strResourceWorldsSkillsIdf[27];
 // GLOBAL: TOWN 0x1001b5bc
-char aName_4[5];
+char g_strName_6[5];
 // GLOBAL: TOWN 0x1001b5c4
-char aS_12[3];
+char g_strFormatStr_5[3];
 // GLOBAL: TOWN 0x1001b5c8
-char aFilename_5[9];
+char g_strFilename_8[9];
 // GLOBAL: TOWN 0x1001b5d4
-char aD_48[3];
+char g_strFormatInt_34[3];
 // GLOBAL: TOWN 0x1001b5d8
-char aUpgradePerPoin[18];
+char g_strUpgradePerPoint[18];
 // GLOBAL: TOWN 0x1001b5ec
-char aD_49[3];
+char g_strFormatInt_35[3];
 // GLOBAL: TOWN 0x1001b5f0
-char aMinValue[10];
+char g_strMinValue[10];
 // GLOBAL: TOWN 0x1001b5fc
-char aD_50[3];
+char g_strFormatInt_36[3];
 // GLOBAL: TOWN 0x1001b600
-char aMaxValue[10];
+char g_strMaxValue[10];
 // GLOBAL: TOWN 0x1001b60c
-char aS_13[3];
+char g_strFormatStr_6[3];
 // GLOBAL: TOWN 0x1001b610
-char aText_1[5];
+char g_strText_3[5];
 // GLOBAL: TOWN 0x1001b618
-char aResourceWorlds_5[30];
+char g_strResourceWorldsIslandsIdf[30];
 // GLOBAL: TOWN 0x1001b638
-char aName_5[5];
+char g_strName_7[5];
 // GLOBAL: TOWN 0x1001b640
-char aClass_2[6];
+char g_strClass_6[6];
 // GLOBAL: TOWN 0x1001b648
-char aD_51[3];
+char g_strFormatInt_37[3];
 // GLOBAL: TOWN 0x1001b64c
-char aMapCell[9];
+char g_strMapCell[9];
 // GLOBAL: TOWN 0x1001b658
-char aDDD_12[9];
+char g_strFormatInt3_3[9];
 // GLOBAL: TOWN 0x1001b664
-char aType_2[5];
+char g_strType_2[5];
 // GLOBAL: TOWN 0x1001b66c
-char aTradeName[11];
+char g_strTradeName[11];
 // GLOBAL: TOWN 0x1001b678
-char aTown[5];
+char g_strTown[5];
 // GLOBAL: TOWN 0x1001b680
-char aD_52[3];
+char g_strFormatInt_38[3];
 // GLOBAL: TOWN 0x1001b684
-char aNation[7];
+char g_strNation[7];
 // GLOBAL: TOWN 0x1001b68c
-char OutputString[24];
+char g_strErrorCheckShipsIdf[24];
 // GLOBAL: TOWN 0x1001b6a4
-char aErrorCheckCann[26];
+char g_strErrorCheckCannonsIdf[26];
 // GLOBAL: TOWN 0x1001b6c0
-char aErrorCheckNati[26];
+char g_strErrorCheckNationsIdf[26];
 // GLOBAL: TOWN 0x1001b6dc
-char aErrorCheckOffi[27];
+char g_strErrorCheckOfficersIdf[27];
 // GLOBAL: TOWN 0x1001b6f8
-char aErrorCheckItem[24];
+char g_strErrorCheckItemsIdf[24];
 // GLOBAL: TOWN 0x1001b710
-char aErrorCheckSkil[25];
+char g_strErrorCheckSkillsIdf[25];
 // GLOBAL: TOWN 0x1001b72c
-char aErrorCheckIsla[28];
+char g_strErrorCheckIslandsXIdf[28];
 // GLOBAL: TOWN 0x1001b748
-char aBackground_0[11];
+char g_strBackground_2[11];
 // GLOBAL: TOWN 0x1001b754
-char aShipyard[9];
+char g_strShipYard[9];
 // GLOBAL: TOWN 0x1001b760
-char aVignette0[10];
+char g_strVignette0[10];
 // GLOBAL: TOWN 0x1001b76c
-char aShipyard_0[9];
+char g_strShipYard_2[9];
 // GLOBAL: TOWN 0x1001b778
-char aVignette1[10];
+char g_strVignette1[10];
 // GLOBAL: TOWN 0x1001b784
-char aShipyard_1[9];
+char g_strShipYard_3[9];
 // GLOBAL: TOWN 0x1001b790
-char aVignetteDesc[14];
+char g_strVignetteDesc[14];
 // GLOBAL: TOWN 0x1001b7a0
-char aCommon[7];
+char g_strCommon[7];
 // GLOBAL: TOWN 0x1001b7a8
-char aVignetteMain[14];
+char g_strVignetteMain[14];
 // GLOBAL: TOWN 0x1001b7b8
-char aCommon_0[7];
+char g_strCommon_2[7];
 // GLOBAL: TOWN 0x1001b7c0
-char aEdithelp[9];
+char g_strEditHelp[9];
 // GLOBAL: TOWN 0x1001b7cc
-char aShipyard_2[9];
+char g_strShipYard_4[9];
 // GLOBAL: TOWN 0x1001b7d8
-char aEdittitle[10];
+char g_strEditTitle[10];
 // GLOBAL: TOWN 0x1001b7e4
-char aCommon_1[7];
+char g_strCommon_3[7];
 // GLOBAL: TOWN 0x1001b7ec
-char KeyName[9];
+char g_strTitleTextKey[9];
 // GLOBAL: TOWN 0x1001b7f8
-char aShipyard_3[9];
+char g_strShipYard_5[9];
 // GLOBAL: TOWN 0x1001b804
-char aLbExit[8];
+char g_strLbExit[8];
 // GLOBAL: TOWN 0x1001b80c
-char aShipyard_4[9];
+char g_strShipYard_6[9];
 // GLOBAL: TOWN 0x1001b818
-char aLbSell[8];
+char g_strLbSell[8];
 // GLOBAL: TOWN 0x1001b820
-char aShipyard_5[9];
+char g_strShipYard_7[9];
 // GLOBAL: TOWN 0x1001b82c
-char aLbRepair[10];
+char g_strLbRepair[10];
 // GLOBAL: TOWN 0x1001b838
-char aShipyard_6[9];
+char g_strShipYard_8[9];
 // GLOBAL: TOWN 0x1001b844
-char aLbRepairall[13];
+char g_strLbRepairAll[13];
 // GLOBAL: TOWN 0x1001b854
-char aShipyard_7[9];
+char g_strShipYard_9[9];
 // GLOBAL: TOWN 0x1001b860
-char aLbBuy[7];
+char g_strLbBuy[7];
 // GLOBAL: TOWN 0x1001b868
-char aShipyard_8[9];
+char g_strShipYard_10[9];
 // GLOBAL: TOWN 0x1001b874
-char aLbUpgrade[11];
+char g_strLbUpgrade[11];
 // GLOBAL: TOWN 0x1001b880
-char aShipyard_9[9];
+char g_strShipYard_11[9];
 // GLOBAL: TOWN 0x1001b88c
-char aLbLefthull[12];
+char g_strLbLeftHull[12];
 // GLOBAL: TOWN 0x1001b898
-char aShipyard_10[9];
+char g_strShipYard_12[9];
 // GLOBAL: TOWN 0x1001b8a4
-char aLbRighthull[13];
+char g_strLbRightHull[13];
 // GLOBAL: TOWN 0x1001b8b4
-char aShipyard_11[9];
+char g_strShipYard_13[9];
 // GLOBAL: TOWN 0x1001b8c0
-char aLbLeftrig[11];
+char g_strLbLeftRig[11];
 // GLOBAL: TOWN 0x1001b8cc
-char aShipyard_12[9];
+char g_strShipYard_14[9];
 // GLOBAL: TOWN 0x1001b8d8
-char aLbRightrig[12];
+char g_strLbRightRig[12];
 // GLOBAL: TOWN 0x1001b8e4
-char aShipyard_13[9];
+char g_strShipYard_15[9];
 // GLOBAL: TOWN 0x1001b8f0
-char aLbShipup[10];
+char g_strLbShipUp[10];
 // GLOBAL: TOWN 0x1001b8fc
-char aShipyard_14[9];
+char g_strShipYard_16[9];
 // GLOBAL: TOWN 0x1001b908
-char aLbShipdown[12];
+char g_strLbShipDown[12];
 // GLOBAL: TOWN 0x1001b914
-char aShipyard_15[9];
+char g_strShipYard_17[9];
 // GLOBAL: TOWN 0x1001b920
-char aLbDescup[10];
+char g_strLbDescUp[10];
 // GLOBAL: TOWN 0x1001b92c
-char aShipyard_16[9];
+char g_strShipYard_18[9];
 // GLOBAL: TOWN 0x1001b938
-char aLbDescdown[12];
+char g_strLbDescDown[12];
 // GLOBAL: TOWN 0x1001b944
-char aShipyard_17[9];
+char g_strShipYard_19[9];
 // GLOBAL: TOWN 0x1001b950
-char aLbPrevship[12];
+char g_strLbPrevShip[12];
 // GLOBAL: TOWN 0x1001b95c
-char aShipyard_18[9];
+char g_strShipYard_20[9];
 // GLOBAL: TOWN 0x1001b968
-char aLbNextship[12];
+char g_strLbNextShip[12];
 // GLOBAL: TOWN 0x1001b974
-char aShipyard_19[9];
+char g_strShipYard_21[9];
 // GLOBAL: TOWN 0x1001b980
-char aLbRefit[9];
+char g_strLbRefit[9];
 // GLOBAL: TOWN 0x1001b98c
-char aShipyard_20[9];
+char g_strShipYard_22[9];
 // GLOBAL: TOWN 0x1001b998
-char aTitle0[7];
+char g_strTitle0[7];
 // GLOBAL: TOWN 0x1001b9a0
-char aShipyard_21[9];
+char g_strShipYard_23[9];
 // GLOBAL: TOWN 0x1001b9ac
-char aTitleD[8];
+char g_strTitleD[8];
 // GLOBAL: TOWN 0x1001b9b4
-char aShipyard_22[9];
+char g_strShipYard_24[9];
 // GLOBAL: TOWN 0x1001b9c0
-char aRamka[6];
+char g_strRamka[6];
 // GLOBAL: TOWN 0x1001b9c8
-char aShipyard_23[9];
+char g_strShipYard_25[9];
 // GLOBAL: TOWN 0x1001b9d4
-char aEditchar[9];
+char g_strEditChar[9];
 // GLOBAL: TOWN 0x1001b9e0
-char aShipyard_24[9];
+char g_strShipYard_26[9];
 // GLOBAL: TOWN 0x1001b9ec
-char aEditcannon[11];
+char g_strEditCannon[11];
 // GLOBAL: TOWN 0x1001b9f8
-char aShipyard_25[9];
+char g_strShipYard_27[9];
 // GLOBAL: TOWN 0x1001ba04
-char aEditdesc[9];
+char g_strEditDesc[9];
 // GLOBAL: TOWN 0x1001ba10
-char aShipyard_26[9];
+char g_strShipYard_28[9];
 // GLOBAL: TOWN 0x1001ba1c
-char aEditbuy[8];
+char g_strEditBuy[8];
 // GLOBAL: TOWN 0x1001ba24
-char aShipyard_27[9];
+char g_strShipYard_29[9];
 // GLOBAL: TOWN 0x1001ba30
-char aEditshiptype[13];
+char g_strEditShipType[13];
 // GLOBAL: TOWN 0x1001ba40
-char aShipyard_28[9];
+char g_strShipYard_30[9];
 // GLOBAL: TOWN 0x1001ba4c
-char aEditshipname[13];
+char g_strEditShipName[13];
 // GLOBAL: TOWN 0x1001ba5c
-char aShipyard_29[9];
+char g_strShipYard_31[9];
 // GLOBAL: TOWN 0x1001ba68
-char aSShipD[9];
+char g_strSShipD[9];
 // GLOBAL: TOWN 0x1001ba74
-char aShipyard_30[9];
+char g_strShipYard_32[9];
 // GLOBAL: TOWN 0x1001ba80
-char aRCannon[9];
+char g_strRCannon[9];
 // GLOBAL: TOWN 0x1001ba8c
-char aShipyard_31[9];
+char g_strShipYard_33[9];
 // GLOBAL: TOWN 0x1001ba98
-char aSRect[7];
+char g_strSRect[7];
 // GLOBAL: TOWN 0x1001baa0
-char aShipyard_32[9];
+char g_strShipYard_34[9];
 // GLOBAL: TOWN 0x1001baac
-char aSClass[8];
+char g_strSClass[8];
 // GLOBAL: TOWN 0x1001bab4
-char aShipyard_33[9];
+char g_strShipYard_35[9];
 // GLOBAL: TOWN 0x1001bac0
-char aSClassorder[13];
+char g_strSClassorder[13];
 // GLOBAL: TOWN 0x1001bad0
-char aShipyard_34[9];
+char g_strShipYard_36[9];
 // GLOBAL: TOWN 0x1001badc
-char aSHitpoints[12];
+char g_strSHitpoints[12];
 // GLOBAL: TOWN 0x1001bae8
-char aShipyard_35[9];
+char g_strShipYard_37[9];
 // GLOBAL: TOWN 0x1001baf4
-char aSSpeedrate[12];
+char g_strSSpeedrate[12];
 // GLOBAL: TOWN 0x1001bb00
-char aShipyard_36[9];
+char g_strShipYard_38[9];
 // GLOBAL: TOWN 0x1001bb0c
-char aSTurnrate[11];
+char g_strSTurnrate[11];
 // GLOBAL: TOWN 0x1001bb18
-char aShipyard_37[9];
+char g_strShipYard_39[9];
 // GLOBAL: TOWN 0x1001bb24
-char aSMaxcrew[10];
+char g_strSMaxcrew[10];
 // GLOBAL: TOWN 0x1001bb30
-char aShipyard_38[9];
+char g_strShipYard_40[9];
 // GLOBAL: TOWN 0x1001bb3c
-char aSMincrew[10];
+char g_strSMincrew[10];
 // GLOBAL: TOWN 0x1001bb48
-char aShipyard_39[9];
+char g_strShipYard_41[9];
 // GLOBAL: TOWN 0x1001bb54
-char aSCapacity[11];
+char g_strSCapacity[11];
 // GLOBAL: TOWN 0x1001bb60
-char aShipyard_40[9];
+char g_strShipYard_42[9];
 // GLOBAL: TOWN 0x1001bb6c
-char aSGunports[11];
+char g_strSGunports[11];
 // GLOBAL: TOWN 0x1001bb78
-char aShipyard_41[9];
+char g_strShipYard_43[9];
 // GLOBAL: TOWN 0x1001bb84
-char aSBoard[8];
+char g_strSBoard[8];
 // GLOBAL: TOWN 0x1001bb8c
-char aShipyard_42[9];
+char g_strShipYard_44[9];
 // GLOBAL: TOWN 0x1001bb98
-char aSStern[8];
+char g_strSStern[8];
 // GLOBAL: TOWN 0x1001bba0
-char aShipyard_43[9];
+char g_strShipYard_45[9];
 // GLOBAL: TOWN 0x1001bbac
-char aSCaliberset[13];
+char g_strSCaliberSet[13];
 // GLOBAL: TOWN 0x1001bbbc
-char aShipyard_44[9];
+char g_strShipYard_46[9];
 // GLOBAL: TOWN 0x1001bbc8
-char aSShotweight[13];
+char g_strSShotweight[13];
 // GLOBAL: TOWN 0x1001bbd8
-char aShipyard_45[9];
+char g_strShipYard_47[9];
 // GLOBAL: TOWN 0x1001bbe4
-char aSFirerange[12];
+char g_strSFirerange[12];
 // GLOBAL: TOWN 0x1001bbf0
-char aShipyard_46[9];
+char g_strShipYard_48[9];
 // GLOBAL: TOWN 0x1001bbfc
-char aSReloadrate[13];
+char g_strSReloadrate[13];
 // GLOBAL: TOWN 0x1001bc0c
-char aShipyard_47[9];
+char g_strShipYard_49[9];
 // GLOBAL: TOWN 0x1001bc18
-char aSLbsnum0[10];
+char g_strSLbsnum0[10];
 // GLOBAL: TOWN 0x1001bc24
-char aShipyard_48[9];
+char g_strShipYard_50[9];
 // GLOBAL: TOWN 0x1001bc30
-char aSLbsnum1[10];
+char g_strSLbsnum1[10];
 // GLOBAL: TOWN 0x1001bc3c
-char aShipyard_49[9];
+char g_strShipYard_51[9];
 // GLOBAL: TOWN 0x1001bc48
-char aSLbs0[7];
+char g_strSLbs0[7];
 // GLOBAL: TOWN 0x1001bc50
-char aShipyard_50[9];
+char g_strShipYard_52[9];
 // GLOBAL: TOWN 0x1001bc5c
-char aSLbs1[7];
+char g_strSLbs1[7];
 // GLOBAL: TOWN 0x1001bc64
-char aShipyard_51[9];
+char g_strShipYard_53[9];
 // GLOBAL: TOWN 0x1001bc70
-char aSGoldnum0[11];
+char g_strSGoldnum0[11];
 // GLOBAL: TOWN 0x1001bc7c
-char aShipyard_52[9];
+char g_strShipYard_54[9];
 // GLOBAL: TOWN 0x1001bc88
-char aSGoldnum1[11];
+char g_strSGoldnum1[11];
 // GLOBAL: TOWN 0x1001bc94
-char aShipyard_53[9];
+char g_strShipYard_55[9];
 // GLOBAL: TOWN 0x1001bca0
-char aSGold0[8];
+char g_strSGold0[8];
 // GLOBAL: TOWN 0x1001bca8
-char aShipyard_54[9];
+char g_strShipYard_56[9];
 // GLOBAL: TOWN 0x1001bcb4
-char aSGold1[8];
+char g_strSGold1[8];
 // GLOBAL: TOWN 0x1001bcbc
-char aShipyard_55[9];
+char g_strShipYard_57[9];
 // GLOBAL: TOWN 0x1001bcc8
-char aSShipcost[11];
+char g_strSShipcost[11];
 // GLOBAL: TOWN 0x1001bcd4
-char aShipyard_56[9];
+char g_strShipYard_58[9];
 // GLOBAL: TOWN 0x1001bce0
-char aSShipdamages[14];
+char g_strSShipdamages[14];
 // GLOBAL: TOWN 0x1001bcf0
-char aShipyard_57[9];
+char g_strShipYard_59[9];
 // GLOBAL: TOWN 0x1001bcfc
-char aSMoney[8];
+char g_strSMoney[8];
 // GLOBAL: TOWN 0x1001bd04
-char aShipyard_58[9];
+char g_strShipYard_60[9];
 // GLOBAL: TOWN 0x1001bd10
-char aSHull[7];
+char g_strSHull[7];
 // GLOBAL: TOWN 0x1001bd18
-char aShipyard_59[9];
+char g_strShipYard_61[9];
 // GLOBAL: TOWN 0x1001bd24
-char aSRig[6];
+char g_strSRig[6];
 // GLOBAL: TOWN 0x1001bd2c
-char aShipyard_60[9];
+char g_strShipYard_62[9];
 // GLOBAL: TOWN 0x1001bd38
-char aSShiptypename[15];
+char g_strSShipTypeName[15];
 // GLOBAL: TOWN 0x1001bd48
-char aShipyard_61[9];
+char g_strShipYard_63[9];
 // GLOBAL: TOWN 0x1001bd54
-char aEdithullsum[12];
+char g_strEditHullSum[12];
 // GLOBAL: TOWN 0x1001bd60
-char aShipyard_62[9];
+char g_strShipYard_64[9];
 // GLOBAL: TOWN 0x1001bd6c
-char aEditrigsum[11];
+char g_strEditRigSum[11];
 // GLOBAL: TOWN 0x1001bd78
-char aShipyard_63[9];
+char g_strShipYard_65[9];
 // GLOBAL: TOWN 0x1001bd84
-char aEditship[9];
+char g_strEditShip[9];
 // GLOBAL: TOWN 0x1001bd90
-char aShipyard_64[9];
+char g_strShipYard_66[9];
 // GLOBAL: TOWN 0x1001bd9c
-char aEditsumma[10];
+char g_strEditSumma[10];
 // GLOBAL: TOWN 0x1001bda8
-char aShipyard_65[9];
+char g_strShipYard_67[9];
 // GLOBAL: TOWN 0x1001bdb4
-char aEditsummanew[13];
+char g_strEditSummaNew[13];
 // GLOBAL: TOWN 0x1001bdc4
-char aShipyard_66[9];
+char g_strShipYard_68[9];
 // GLOBAL: TOWN 0x1001bdd0
-char aEditdamages[12];
+char g_strEditDamages[12];
 // GLOBAL: TOWN 0x1001bddc
-char aShipyard_67[9];
+char g_strShipYard_69[9];
 // GLOBAL: TOWN 0x1001bde8
-char aEdithull[9];
+char g_strEditHull[9];
 // GLOBAL: TOWN 0x1001bdf4
-char aShipyard_68[9];
+char g_strShipYard_70[9];
 // GLOBAL: TOWN 0x1001be00
-char aEditrig[8];
+char g_strEditRig[8];
 // GLOBAL: TOWN 0x1001be08
-char aShipyard_69[9];
+char g_strShipYard_71[9];
 // GLOBAL: TOWN 0x1001be14
-char aRWeaponD[11];
+char g_strRWeaponD[11];
 // GLOBAL: TOWN 0x1001be20
-char aShipyard_70[9];
+char g_strShipYard_72[9];
 // GLOBAL: TOWN 0x1001be2c
-char aShipyardweapon[19];
+char g_strShipYardWeaponD[19];
 // GLOBAL: TOWN 0x1001be40
-char aGoodsGoodsS64T[21];
+char g_strGoodsGoodsS64Tga[21];
 // GLOBAL: TOWN 0x1001be58
-char aEdithelp_0[9];
+char g_strEditHelp_2[9];
 // GLOBAL: TOWN 0x1001be64
-char aCommon_2[7];
+char g_strCommon_4[7];
 // GLOBAL: TOWN 0x1001be6c
-char aEBuybutclass[14];
+char g_strEBuyButClass[14];
 // GLOBAL: TOWN 0x1001be7c
-char aShipyard_71[9];
+char g_strShipYard_73[9];
 // GLOBAL: TOWN 0x1001be88
-char aEBuybutsell[13];
+char g_strEBuyButSell[13];
 // GLOBAL: TOWN 0x1001be98
-char aShipyard_72[9];
+char g_strShipYard_74[9];
 // GLOBAL: TOWN 0x1001bea4
-char aEBuybutmoney[14];
+char g_strEBuyButMoney[14];
 // GLOBAL: TOWN 0x1001beb4
-char aShipyard_73[9];
+char g_strShipYard_75[9];
 // GLOBAL: TOWN 0x1001bec0
-char aTGold[7];
+char g_strTGold[7];
 // GLOBAL: TOWN 0x1001bec8
-char aShipyard_74[9];
+char g_strShipYard_76[9];
 // GLOBAL: TOWN 0x1001bed4
-char aShipyardyoursh[17];
+char g_strShipYardYourShip[17];
 // GLOBAL: TOWN 0x1001bee8
-char aScrollShip[12];
+char g_strScrollShip[12];
 // GLOBAL: TOWN 0x1001bef4
-char aShipyard_75[9];
+char g_strShipYard_77[9];
 // GLOBAL: TOWN 0x1001bf00
-char aShipspriteRect[16];
+char g_strShipspriteRect[16];
 // GLOBAL: TOWN 0x1001bf10
-char aShipyard_76[9];
+char g_strShipYard_78[9];
 // GLOBAL: TOWN 0x1001bf1c
-char aShipyardboatwe[20];
+char g_strShipYardBoatWelcome[20];
 // GLOBAL: TOWN 0x1001bf30
-char aShipyard_77[9];
+char g_strShipYard_79[9];
 // GLOBAL: TOWN 0x1001bf3c
-char aResourceTextsS[37];
+char g_strResourceTextsGoodsShipsTxt[37];
 // GLOBAL: TOWN 0x1001bf64
-char aGoodsShipsSLgT[22];
+char g_strGoodsShipsSLgTga[22];
 // GLOBAL: TOWN 0x1001bf7c
-char FileName[30];
+char g_strIslandsIdfPath[30];
 // GLOBAL: TOWN 0x1001bf9c
-char String1[5];
+char g_strNameField[5];
 // GLOBAL: TOWN 0x1001bfa4
-char aName_7[5];
+char g_strName_8[5];
 // GLOBAL: TOWN 0x1001bfac
-char aResourceTextsS_0[39];
+char g_strResourceTextsGoodsIslandsNme[39];
 // GLOBAL: TOWN 0x1001bfd4
-char aResourceImages[37];
+char g_strResourceImagesGoodsIslandsSht[37];
 // GLOBAL: TOWN 0x1001bffc
-char aR[2];
+char g_strReadMode[2];
 // GLOBAL: TOWN 0x1001c000
-char aResourceTextsS_1[37];
+char g_strResourceTextsGoodsShipsNme[37];
 // GLOBAL: TOWN 0x1001c028
-char aD_6[5];
+char g_strFormatIntPercent[5];
 // GLOBAL: TOWN 0x1001c030
-char aD_7[5];
+char g_strFormatIntPercent2[5];
 // GLOBAL: TOWN 0x1001c038
-char aS_1[3];
+char g_strFormatStr_7[3];
 // GLOBAL: TOWN 0x1001c03c
-char aS_2[3];
+char g_strFormatStr_8[3];
 // GLOBAL: TOWN 0x1001c040
-char aSheatheCostDGo[21];
+char g_strSheatheCostDGold[21];
 // GLOBAL: TOWN 0x1001c058
-char aD_54[3];
+char g_strFormatInt_39[3];
 // GLOBAL: TOWN 0x1001c060
-char aSD[5];
+char g_strFormatStrInt[5];
 // GLOBAL: TOWN 0x1001c068
-char aWicked[7];
+char g_strWicked[7];
 // GLOBAL: TOWN 0x1001c070
-char aS_14[3];
+char g_strFormatStr_9[3];
 // GLOBAL: TOWN 0x1001c074
-char aD_55[3];
+char g_strFormatInt_40[3];
 // GLOBAL: TOWN 0x1001c078
-char aD_56[3];
+char g_strFormatInt_41[3];
 // GLOBAL: TOWN 0x1001c07c
-char a1fS[8];
+char g_strFormatFloat1Str[8];
 // GLOBAL: TOWN 0x1001c084
-char a1f[5];
+char g_strFormatFloat1[5];
 // GLOBAL: TOWN 0x1001c08c
-char aDS[6];
+char g_strFormatIntStr[6];
 // GLOBAL: TOWN 0x1001c094
-char aDS_0[6];
+char g_strFormatIntStr2[6];
 // GLOBAL: TOWN 0x1001c09c
-char aDS_1[6];
+char g_strFormatIntStr3[6];
 // GLOBAL: TOWN 0x1001c0a4
-char aD_57[3];
+char g_strFormatInt_42[3];
 // GLOBAL: TOWN 0x1001c0a8
-char aDD_4[8];
+char g_strFormatIntPlusInt[8];
 // GLOBAL: TOWN 0x1001c0b0
-char aD_58[3];
+char g_strFormatInt_43[3];
 // GLOBAL: TOWN 0x1001c0b4
-char aD_59[3];
+char g_strFormatInt_44[3];
 // GLOBAL: TOWN 0x1001c0b8
-char aD_60[3];
+char g_strFormatInt_45[3];
 // GLOBAL: TOWN 0x1001c0bc
-char aD_61[3];
+char g_strFormatInt_46[3];
 // GLOBAL: TOWN 0x1001c0c0
-char aD_62[3];
+char g_strFormatInt_47[3];
 // GLOBAL: TOWN 0x1001c0c8
-char aS_8[3];
+char g_strFormatStr_10[3];
 // GLOBAL: TOWN 0x1001c0cc
-char aS_19[2];
+char g_strS[2];
 // GLOBAL: TOWN 0x1001c0d0
-char aAbcd_1[5];
+char g_strAbcd[5];
 // GLOBAL: TOWN 0x1001c0d8
-char aS_3[3];
+char g_strFormatStr_11[3];
 // GLOBAL: TOWN 0x1001c0dc
-char aAbcd_2[5];
+char g_strAbcd_2[5];
 // GLOBAL: TOWN 0x1001c0e4
-char aS_4[3];
+char g_strFormatStr_12[3];
 // GLOBAL: TOWN 0x1001c0e8
-char aAbcd_3[5];
+char g_strAbcd_3[5];
 // GLOBAL: TOWN 0x1001c0f0
-char aS_5[3];
+char g_strFormatStr_13[3];
 // GLOBAL: TOWN 0x1001c0f4
-char aTartana[8];
+char g_strTartana[8];
 // GLOBAL: TOWN 0x1001c110
-char aNor[4][20];
+char g_strButtonImageSuffixes[4][20];
 // GLOBAL: TOWN 0x1001c16c
-char aJonhGorynuch[14];
+char g_strJonhGorynuch[14];
 // GLOBAL: TOWN 0x1001c194
 char aUpLine[8][16];
 // GLOBAL: TOWN 0x1001c214
-char aLeft[7][16];
+char g_strDecorNames[7][16];
 // GLOBAL: TOWN 0x1001c284
-char aResourceIniTow[22];
+char g_strResourceIniTownIni[22];
 // GLOBAL: TOWN 0x1001c29c
-char aErrorNotFoundI[31];
+char g_strErrorNotFoundIniTownIni[31];
 // GLOBAL: TOWN 0x1001c2bc
-char aPath[5];
+char g_strPath[5];
 // GLOBAL: TOWN 0x1001c2c4
-char aCommon_7[7];
+char g_strCommon_5[7];
 // GLOBAL: TOWN 0x1001c2cc
-char aCursor[7];
+char g_strCursor[7];
 // GLOBAL: TOWN 0x1001c2d4
-char aCommon_8[7];
+char g_strCommon_6[7];
 // GLOBAL: TOWN 0x1001c2dc
-char aTrans137Tga[14];
+char g_strTrans137Tga[14];
 // GLOBAL: TOWN 0x1001c2ec
-char aWhite137Tga[14];
+char g_strWhite137Tga[14];
 // GLOBAL: TOWN 0x1001c2fc
-char aScrollUp[10];
+char g_strScrollUp[10];
 // GLOBAL: TOWN 0x1001c308
-char aCommon_9[7];
+char g_strCommon_7[7];
 // GLOBAL: TOWN 0x1001c310
-char aNorTga[9];
+char g_strNorTga[9];
 // GLOBAL: TOWN 0x1001c31c
-char aHiTga[8];
+char g_strHiTga[8];
 // GLOBAL: TOWN 0x1001c324
-char aDownTga[10];
+char g_strDownTga[10];
 // GLOBAL: TOWN 0x1001c330
-char aScrollDown[12];
+char g_strScrollDown[12];
 // GLOBAL: TOWN 0x1001c33c
-char aCommon_10[7];
+char g_strCommon_8[7];
 // GLOBAL: TOWN 0x1001c344
-char aNorTga_0[9];
+char g_strNorTga_2[9];
 // GLOBAL: TOWN 0x1001c350
-char aHiTga_0[8];
+char g_strHiTga_2[8];
 // GLOBAL: TOWN 0x1001c358
-char aDownTga_0[10];
+char g_strDownTga_2[10];
 // GLOBAL: TOWN 0x1001c364
-char aScrollPolzunD[16];
+char g_strScrollPolzunD[16];
 // GLOBAL: TOWN 0x1001c374
-char aCommon_11[7];
+char g_strCommon_9[7];
 // GLOBAL: TOWN 0x1001c37c
-char aFramesSDTga[16];
+char g_strFramesSDTga[16];
 // GLOBAL: TOWN 0x1001c38c
-char aFramesDecorSDT[22];
+char g_strFramesDecorSDTga[22];
 // GLOBAL: TOWN 0x1001c3a4
-char Format[12];
+char g_strFormatInt4[12];
 // GLOBAL: TOWN 0x1001c3b0
-char aDDDDD[15];
+char g_strFormatInt5_2[15];
 // GLOBAL: TOWN 0x1001c3c0
-char aFaces[7];
+char g_strFaces[7];
 // GLOBAL: TOWN 0x1001c3c8
-char aFace0Tga[10];
+char g_strFace0Tga[10];
 // GLOBAL: TOWN 0x1001c3d4
-char aTrade_50[6];
+char g_strTrade[6];
 // GLOBAL: TOWN 0x1001c3dc
-char aShipyard_78[9];
+char g_strShipyard[9];
 // GLOBAL: TOWN 0x1001c3e8
-char aXo_0[4];
+char g_strXo[4];
 // GLOBAL: TOWN 0x1001c3f0
-char aD_20[3];
+char g_strFormatInt_48[3];
 // GLOBAL: TOWN 0x1001c3f4
-char aYo_0[4];
+char g_strYo[4];
 // GLOBAL: TOWN 0x1001c3fc
-char aD_21[3];
+char g_strFormatInt_49[3];
 // GLOBAL: TOWN 0x1001c400
-char aXl_0[4];
+char g_strXl[4];
 // GLOBAL: TOWN 0x1001c408
-char aD_22[3];
+char g_strFormatInt_50[3];
 // GLOBAL: TOWN 0x1001c40c
-char aYl_0[4];
+char g_strYl[4];
 // GLOBAL: TOWN 0x1001c414
-char aD_23[3];
+char g_strFormatInt_51[3];
 // GLOBAL: TOWN 0x1001c418
-char aXr_0[4];
+char g_strXr[4];
 // GLOBAL: TOWN 0x1001c420
-char aD_24[3];
+char g_strFormatInt_52[3];
 // GLOBAL: TOWN 0x1001c424
-char aYr_0[4];
+char g_strYr[4];
 // GLOBAL: TOWN 0x1001c42c
-char aD_25[3];
+char g_strFormatInt_53[3];
 // GLOBAL: TOWN 0x1001c430
-char aFont_1[7];
+char g_strFont[7];
 // GLOBAL: TOWN 0x1001c43c
-char aDD_1[6];
+char g_strFormatInt2_2[6];
 // GLOBAL: TOWN 0x1001c444
-char aFile_0[7];
+char g_strFile[7];
 // GLOBAL: TOWN 0x1001c450
-char aRgb_0[6];
+char g_strRgb[6];
 // GLOBAL: TOWN 0x1001c458
-char aDDD_6[9];
+char g_strFormatInt3_4[9];
 // GLOBAL: TOWN 0x1001c464
-char aTxt_0[6];
+char g_strTxt[6];
 // GLOBAL: TOWN 0x1001c470
-char aRun_0[6];
+char g_strRun[6];
 // GLOBAL: TOWN 0x1001c47c
-char aRgbfont_0[10];
+char g_strRgbfont[10];
 // GLOBAL: TOWN 0x1001c488
-char aDDD_7[9];
+char g_strFormatInt3_5[9];
 // GLOBAL: TOWN 0x1001c494
-char aFont[7];
+char g_strFont_2[7];
 // GLOBAL: TOWN 0x1001c4a0
-char aDD[6];
+char g_strFormatInt2_3[6];
 // GLOBAL: TOWN 0x1001c4a8
-char aType[6];
+char g_strType_3[6];
 // GLOBAL: TOWN 0x1001c4b4
-char aD[3];
+char g_strFormatInt_54[3];
 // GLOBAL: TOWN 0x1001c4b8
-char aShadow[8];
+char g_strShadow[8];
 // GLOBAL: TOWN 0x1001c4c4
-char aD_0[3];
+char g_strFormatInt_55[3];
 // GLOBAL: TOWN 0x1001c4c8
-char aDx[4];
+char g_strDx[4];
 // GLOBAL: TOWN 0x1001c4d0
-char aD_1[3];
+char g_strFormatInt_56[3];
 // GLOBAL: TOWN 0x1001c4d4
-char aDy[4];
+char g_strDy[4];
 // GLOBAL: TOWN 0x1001c4dc
-char aD_2[3];
+char g_strFormatInt_57[3];
 // GLOBAL: TOWN 0x1001c4e0
-char aRgb[6];
+char g_strRgb_2[6];
 // GLOBAL: TOWN 0x1001c4e8
-char aDDD[9];
+char g_strFormatInt3_6[9];
 // GLOBAL: TOWN 0x1001c4f4
-char aRgb1[7];
+char g_strRgb1[7];
 // GLOBAL: TOWN 0x1001c4fc
-char aDDD_0[9];
+char g_strFormatInt3_7[9];
 // GLOBAL: TOWN 0x1001c508
-char aFont_2[7];
+char g_strFont_3[7];
 // GLOBAL: TOWN 0x1001c514
-char aDD_2[6];
+char g_strFormatInt2_4[6];
 // GLOBAL: TOWN 0x1001c51c
-char aTxt_1[6];
+char g_strTxt_2[6];
 // GLOBAL: TOWN 0x1001c528
-char aDx_1[4];
+char g_strDx_2[4];
 // GLOBAL: TOWN 0x1001c530
-char aD_8[3];
+char g_strFormatInt_58[3];
 // GLOBAL: TOWN 0x1001c534
-char aDy_1[4];
+char g_strDy_2[4];
 // GLOBAL: TOWN 0x1001c53c
-char aD_9[3];
+char g_strFormatInt_59[3];
 // GLOBAL: TOWN 0x1001c540
-char aXo[4];
+char g_strXo_2[4];
 // GLOBAL: TOWN 0x1001c544
-char aYo[4];
+char g_strYo_2[4];
 // GLOBAL: TOWN 0x1001c548
-char aXl[4];
+char g_strXl_2[4];
 // GLOBAL: TOWN 0x1001c54c
-char aYl[4];
+char g_strYl_2[4];
 // GLOBAL: TOWN 0x1001c550
-char aXr[4];
+char g_strXr_2[4];
 // GLOBAL: TOWN 0x1001c554
-char aYr[4];
+char g_strYr_2[4];
 // GLOBAL: TOWN 0x1001c558
-char aRgb_1[6];
+char g_strRgb_3[6];
 // GLOBAL: TOWN 0x1001c560
-char aDDD_8[9];
+char g_strFormatInt3_8[9];
 // GLOBAL: TOWN 0x1001c56c
-char aRgbfont_1[10];
+char g_strRgbfont_2[10];
 // GLOBAL: TOWN 0x1001c578
-char aDDD_9[9];
+char g_strFormatInt3_9[9];
 // GLOBAL: TOWN 0x1001c584
-char aD_10[3];
+char g_strFormatInt_60[3];
 // GLOBAL: TOWN 0x1001c588
-char aD_11[3];
+char g_strFormatInt_61[3];
 // GLOBAL: TOWN 0x1001c58c
-char aFont_0[7];
+char g_strFont_4[7];
 // GLOBAL: TOWN 0x1001c598
-char aDD_0[6];
+char g_strFormatInt2_5[6];
 // GLOBAL: TOWN 0x1001c5a0
-char aFile[7];
+char g_strFile_2[7];
 // GLOBAL: TOWN 0x1001c5ac
-char aSSTga[9];
+char g_strFormatStrStrTga[9];
 // GLOBAL: TOWN 0x1001c5b8
-char aType_0[6];
+char g_strType_4[6];
 // GLOBAL: TOWN 0x1001c5c4
-char aD_3[3];
+char g_strFormatInt_62[3];
 // GLOBAL: TOWN 0x1001c5c8
-char aTxt1[7];
+char g_strTxt1[7];
 // GLOBAL: TOWN 0x1001c5d4
-char aTxt[6];
+char g_strTxt_3[6];
 // GLOBAL: TOWN 0x1001c5e0
-char aASa[5];
+char g_strFormatASA[5];
 // GLOBAL: TOWN 0x1001c5e8
-char aS_0[3];
+char g_strFormatStr_14[3];
 // GLOBAL: TOWN 0x1001c5ec
-char aDx_0[4];
+char g_strDx_3[4];
 // GLOBAL: TOWN 0x1001c5f0
-char aD_4[3];
+char g_strFormatInt_63[3];
 // GLOBAL: TOWN 0x1001c5f4
-char aDy_0[4];
+char g_strDy_3[4];
 // GLOBAL: TOWN 0x1001c5f8
-char aD_5[3];
+char g_strFormatInt_64[3];
 // GLOBAL: TOWN 0x1001c5fc
-char aRun[6];
+char g_strRun_2[6];
 // GLOBAL: TOWN 0x1001c608
-char aRgbn[7];
+char g_strRgbn[7];
 // GLOBAL: TOWN 0x1001c610
-char aDDD_1[9];
+char g_strFormatInt3_10[9];
 // GLOBAL: TOWN 0x1001c61c
-char aRgba[7];
+char g_strRgba[7];
 // GLOBAL: TOWN 0x1001c624
-char aDDD_2[9];
+char g_strFormatInt3_11[9];
 // GLOBAL: TOWN 0x1001c630
-char aRgbd[7];
+char g_strRgbd[7];
 // GLOBAL: TOWN 0x1001c638
-char aDDD_3[9];
+char g_strFormatInt3_12[9];
 // GLOBAL: TOWN 0x1001c644
-char aRgbi[7];
+char g_strRgbi[7];
 // GLOBAL: TOWN 0x1001c64c
-char aDDD_4[9];
+char g_strFormatInt3_13[9];
 // GLOBAL: TOWN 0x1001c658
-char aRgbfont[10];
+char g_strRgbfont_3[10];
 // GLOBAL: TOWN 0x1001c664
-char aDDD_5[9];
+char g_strFormatInt3_14[9];
 // GLOBAL: TOWN 0x1001c670
-char aS_15[3];
+char g_strFormatStr_15[3];
 // GLOBAL: TOWN 0x1001c674
-char aS_16[3];
+char g_strFormatStr_16[3];
 // GLOBAL: TOWN 0x1001c678
-char aDDDDDDDD[24];
+char g_strFormatInt8[24];
 // GLOBAL: TOWN 0x1001c690
-char aAbelard[8];
+char g_strAbelard[8];
 // GLOBAL: TOWN 0x1001c698
-char aYon[4];
+char g_strYon[4];
 // GLOBAL: TOWN 0x1001c69c
-char aTancrede[9];
+char g_strTancrede[9];
 // GLOBAL: TOWN 0x1001c6a8
-char aVarocher[9];
+char g_strVarocher[9];
 // GLOBAL: TOWN 0x1001c6b4
-char aJean[5];
+char g_strJean[5];
 // GLOBAL: TOWN 0x1001c6bc
-char aEustache[9];
+char g_strEustache[9];
 // GLOBAL: TOWN 0x1001c6c8
-char aBegon[6];
+char g_strBegon[6];
 // GLOBAL: TOWN 0x1001c6d0
-char aFouqueret[10];
+char g_strFouqueret[10];
 // GLOBAL: TOWN 0x1001c6dc
-char aFromondin[10];
+char g_strFromondin[10];
 // GLOBAL: TOWN 0x1001c6e8
-char aRichard[8];
+char g_strRichard[8];
 // GLOBAL: TOWN 0x1001c6f0
-char aMainet[7];
+char g_strMainet[7];
 // GLOBAL: TOWN 0x1001c6f8
-char aBeaudonnier[12];
+char g_strBeaudonnier[12];
 // GLOBAL: TOWN 0x1001c704
-char aBrantome[9];
+char g_strBrantome[9];
 // GLOBAL: TOWN 0x1001c710
-char aHuidemar[9];
+char g_strHuidemar[9];
 // GLOBAL: TOWN 0x1001c71c
-char aRichard_0[8];
+char g_strRichard_2[8];
 // GLOBAL: TOWN 0x1001c724
-char aRobert[7];
+char g_strRobert[7];
 // GLOBAL: TOWN 0x1001c72c
-char aTurpin[7];
+char g_strTurpin[7];
 // GLOBAL: TOWN 0x1001c734
-char aGalien[7];
+char g_strGalien[7];
 // GLOBAL: TOWN 0x1001c73c
-char aGaidon[7];
+char g_strGaidon[7];
 // GLOBAL: TOWN 0x1001c744
-char aFiebras[8];
+char g_strFiebras[8];
 // GLOBAL: TOWN 0x1001c74c
-char aAyol[5];
+char g_strAyol[5];
 // GLOBAL: TOWN 0x1001c754
-char aBourbonne[11];
+char g_strBourbonne[11];
 // GLOBAL: TOWN 0x1001c760
-char aChoisi[8];
+char g_strChoisi[8];
 // GLOBAL: TOWN 0x1001c768
-char aColigny[9];
+char g_strColigny[9];
 // GLOBAL: TOWN 0x1001c774
-char aIbelin[8];
+char g_strIbelin[8];
 // GLOBAL: TOWN 0x1001c77c
-char aBracieux[10];
+char g_strBracieux[10];
 // GLOBAL: TOWN 0x1001c788
-char aBrienne[9];
+char g_strBrienne[9];
 // GLOBAL: TOWN 0x1001c794
-char aChoisi_0[8];
+char g_strChoisi_2[8];
 // GLOBAL: TOWN 0x1001c79c
-char aColemi[8];
+char g_strColemi[8];
 // GLOBAL: TOWN 0x1001c7a4
-char aColigny_0[9];
+char g_strColigny_2[9];
 // GLOBAL: TOWN 0x1001c7b0
-char aCornaut[9];
+char g_strCornaut[9];
 // GLOBAL: TOWN 0x1001c7bc
-char aCressonsacq[13];
+char g_strCressonsacq[13];
 // GLOBAL: TOWN 0x1001c7cc
-char aFontaines[11];
+char g_strFontaines[11];
 // GLOBAL: TOWN 0x1001c7d8
-char aFrouville[11];
+char g_strFrouville[11];
 // GLOBAL: TOWN 0x1001c7e4
-char aFuligny[9];
+char g_strFuligny[9];
 // GLOBAL: TOWN 0x1001c7f0
-char aHam[5];
+char g_strHam[5];
 // GLOBAL: TOWN 0x1001c7f8
-char aHeumont[9];
+char g_strHeumont[9];
 // GLOBAL: TOWN 0x1001c804
-char aHoudain[9];
+char g_strHoudain[9];
 // GLOBAL: TOWN 0x1001c810
-char aIbelin_0[8];
+char g_strIbelin_2[8];
 // GLOBAL: TOWN 0x1001c818
-char aJenlain[9];
+char g_strJenlain[9];
 // GLOBAL: TOWN 0x1001c824
-char aJoinville[11];
+char g_strJoinville[11];
 // GLOBAL: TOWN 0x1001c830
-char aJouy[6];
+char g_strJouy[6];
 // GLOBAL: TOWN 0x1001c838
-char aBackground_1[11];
+char g_strBackground_3[11];
 // GLOBAL: TOWN 0x1001c844
-char aTrade[6];
+char g_strTrade_2[6];
 // GLOBAL: TOWN 0x1001c84c
-char aVignetteDesc_0[14];
+char g_strVignetteDesc_2[14];
 // GLOBAL: TOWN 0x1001c85c
-char aCommon_3[7];
+char g_strCommon_10[7];
 // GLOBAL: TOWN 0x1001c864
-char aVignetteMain_0[14];
+char g_strVignetteMain_2[14];
 // GLOBAL: TOWN 0x1001c874
-char aCommon_4[7];
+char g_strCommon_11[7];
 // GLOBAL: TOWN 0x1001c87c
-char aVignette2[10];
+char g_strVignette2[10];
 // GLOBAL: TOWN 0x1001c888
-char aTrade_0[6];
+char g_strTrade_3[6];
 // GLOBAL: TOWN 0x1001c890
-char aVignette3[10];
+char g_strVignette3[10];
 // GLOBAL: TOWN 0x1001c89c
-char aTrade_1[6];
+char g_strTrade_4[6];
 // GLOBAL: TOWN 0x1001c8a4
-char aLbWonboard[12];
+char g_strLbWOnboard[12];
 // GLOBAL: TOWN 0x1001c8b0
-char aTrade_2[6];
+char g_strTrade_5[6];
 // GLOBAL: TOWN 0x1001c8b8
-char aLbWallowed[12];
+char g_strLbWAllowed[12];
 // GLOBAL: TOWN 0x1001c8c4
-char aTrade_3[6];
+char g_strTrade_6[6];
 // GLOBAL: TOWN 0x1001c8cc
-char aLbExit_0[8];
+char g_strLbExit_2[8];
 // GLOBAL: TOWN 0x1001c8d4
-char aTrade_4[6];
+char g_strTrade_7[6];
 // GLOBAL: TOWN 0x1001c8dc
-char aLbSell_0[8];
+char g_strLbSell_2[8];
 // GLOBAL: TOWN 0x1001c8e4
-char aTrade_5[6];
+char g_strTrade_8[6];
 // GLOBAL: TOWN 0x1001c8ec
-char aLbAll[7];
+char g_strLbAll[7];
 // GLOBAL: TOWN 0x1001c8f4
-char aTrade_6[6];
+char g_strTrade_9[6];
 // GLOBAL: TOWN 0x1001c8fc
-char aLbBuy_0[7];
+char g_strLbBuy_2[7];
 // GLOBAL: TOWN 0x1001c904
-char aTrade_7[6];
+char g_strTrade_10[6];
 // GLOBAL: TOWN 0x1001c90c
-char aLbScancel[11];
+char g_strLbSCancel[11];
 // GLOBAL: TOWN 0x1001c918
-char aTrade_8[6];
+char g_strTrade_11[6];
 // GLOBAL: TOWN 0x1001c920
-char aLbBcancel[11];
+char g_strLbBCancel[11];
 // GLOBAL: TOWN 0x1001c92c
-char aTrade_9[6];
+char g_strTrade_12[6];
 // GLOBAL: TOWN 0x1001c934
-char aLbLeft[8];
+char g_strLbLeft[8];
 // GLOBAL: TOWN 0x1001c93c
-char aTrade_10[6];
+char g_strTrade_13[6];
 // GLOBAL: TOWN 0x1001c944
-char aLbRight[9];
+char g_strLbRight[9];
 // GLOBAL: TOWN 0x1001c950
-char aTrade_11[6];
+char g_strTrade_14[6];
 // GLOBAL: TOWN 0x1001c958
-char aLbTovarup[11];
+char g_strLbTovarUp[11];
 // GLOBAL: TOWN 0x1001c964
-char aTrade_12[6];
+char g_strTrade_15[6];
 // GLOBAL: TOWN 0x1001c96c
-char aLbTovardown[13];
+char g_strLbTovarDown[13];
 // GLOBAL: TOWN 0x1001c97c
-char aTrade_13[6];
+char g_strTrade_16[6];
 // GLOBAL: TOWN 0x1001c984
-char aLbTovarup1[12];
+char g_strLbTovarUp1[12];
 // GLOBAL: TOWN 0x1001c990
-char aTrade_14[6];
+char g_strTrade_17[6];
 // GLOBAL: TOWN 0x1001c998
-char aLbTovardown1[14];
+char g_strLbTovarDown1[14];
 // GLOBAL: TOWN 0x1001c9a8
-char aTrade_15[6];
+char g_strTrade_18[6];
 // GLOBAL: TOWN 0x1001c9b0
-char aLbPrevship_0[12];
+char g_strLbPrevShip_2[12];
 // GLOBAL: TOWN 0x1001c9bc
-char aTrade_16[6];
+char g_strTrade_19[6];
 // GLOBAL: TOWN 0x1001c9c4
-char aLbNextship_0[12];
+char g_strLbNextShip_2[12];
 // GLOBAL: TOWN 0x1001c9d0
-char aTrade_17[6];
+char g_strTrade_20[6];
 // GLOBAL: TOWN 0x1001c9d8
-char aLbDescup_0[10];
+char g_strLbDescUp_2[10];
 // GLOBAL: TOWN 0x1001c9e4
-char aTrade_18[6];
+char g_strTrade_21[6];
 // GLOBAL: TOWN 0x1001c9ec
-char aLbDescdown_0[12];
+char g_strLbDescDown_2[12];
 // GLOBAL: TOWN 0x1001c9f8
-char aTrade_19[6];
+char g_strTrade_22[6];
 // GLOBAL: TOWN 0x1001ca00
-char aTitleD_0[8];
+char g_strTitleD_2[8];
 // GLOBAL: TOWN 0x1001ca08
-char aTrade_20[6];
+char g_strTrade_23[6];
 // GLOBAL: TOWN 0x1001ca10
-char aEdittitle_0[10];
+char g_strEditTitle_2[10];
 // GLOBAL: TOWN 0x1001ca1c
-char aCommon_5[7];
+char g_strCommon_12[7];
 // GLOBAL: TOWN 0x1001ca24
-char aTitletxt_0[9];
+char g_strTitleTxt[9];
 // GLOBAL: TOWN 0x1001ca30
-char aTrade_21[6];
+char g_strTrade_24[6];
 // GLOBAL: TOWN 0x1001ca38
-char aEdithelp_1[9];
+char g_strEditHelp_3[9];
 // GLOBAL: TOWN 0x1001ca44
-char aCommon_6[7];
+char g_strCommon_13[7];
 // GLOBAL: TOWN 0x1001ca4c
-char aEditdesc_0[9];
+char g_strEditDesc_2[9];
 // GLOBAL: TOWN 0x1001ca58
-char aTrade_22[6];
+char g_strTrade_25[6];
 // GLOBAL: TOWN 0x1001ca60
-char aEditchars[10];
+char g_strEditChars[10];
 // GLOBAL: TOWN 0x1001ca6c
-char aTrade_23[6];
+char g_strTrade_26[6];
 // GLOBAL: TOWN 0x1001ca74
-char aRamka_0[6];
+char g_strRamka_2[6];
 // GLOBAL: TOWN 0x1001ca7c
-char aTrade_24[6];
+char g_strTrade_27[6];
 // GLOBAL: TOWN 0x1001ca84
-char aRectTovar[11];
+char g_strRectTovar[11];
 // GLOBAL: TOWN 0x1001ca90
-char aTrade_25[6];
+char g_strTrade_28[6];
 // GLOBAL: TOWN 0x1001ca98
-char aRamkaTavern[13];
+char g_strRamkaTavern[13];
 // GLOBAL: TOWN 0x1001caa8
-char aTrade_26[6];
+char g_strTrade_29[6];
 // GLOBAL: TOWN 0x1001cab0
-char aRamkaShip[11];
+char g_strRamkaShip[11];
 // GLOBAL: TOWN 0x1001cabc
-char aTrade_27[6];
+char g_strTrade_30[6];
 // GLOBAL: TOWN 0x1001cac4
-char aEditshiptovars[15];
+char g_strEditShipTovars[15];
 // GLOBAL: TOWN 0x1001cad4
-char aTrade_28[6];
+char g_strTrade_31[6];
 // GLOBAL: TOWN 0x1001cadc
-char aEditshoptovars[15];
+char g_strEditShopTovars[15];
 // GLOBAL: TOWN 0x1001caec
-char aTrade_29[6];
+char g_strTrade_32[6];
 // GLOBAL: TOWN 0x1001caf4
-char aD_12[3];
+char g_strFormatInt_65[3];
 // GLOBAL: TOWN 0x1001caf8
-char aPShiptovarname[16];
+char g_strPShipTovarName[16];
 // GLOBAL: TOWN 0x1001cb08
-char aTrade_30[6];
+char g_strTrade_33[6];
 // GLOBAL: TOWN 0x1001cb10
-char aD_13[3];
+char g_strFormatInt_66[3];
 // GLOBAL: TOWN 0x1001cb14
-char aPShipprice[12];
+char g_strPShipPrice[12];
 // GLOBAL: TOWN 0x1001cb20
-char aTrade_31[6];
+char g_strTrade_34[6];
 // GLOBAL: TOWN 0x1001cb28
-char aD_14[3];
+char g_strFormatInt_67[3];
 // GLOBAL: TOWN 0x1001cb2c
-char aPShiponboard[14];
+char g_strPShipOnBoard[14];
 // GLOBAL: TOWN 0x1001cb3c
-char aTrade_32[6];
+char g_strTrade_35[6];
 // GLOBAL: TOWN 0x1001cb44
-char aD_15[3];
+char g_strFormatInt_68[3];
 // GLOBAL: TOWN 0x1001cb48
-char aPShopstore[12];
+char g_strPShopStore[12];
 // GLOBAL: TOWN 0x1001cb54
-char aTrade_33[6];
+char g_strTrade_36[6];
 // GLOBAL: TOWN 0x1001cb5c
-char aD_16[3];
+char g_strFormatInt_69[3];
 // GLOBAL: TOWN 0x1001cb60
-char aPShopbuyprice[15];
+char g_strPShopBuyPrice[15];
 // GLOBAL: TOWN 0x1001cb70
-char aTrade_34[6];
+char g_strTrade_37[6];
 // GLOBAL: TOWN 0x1001cb78
-char aD_17[3];
+char g_strFormatInt_70[3];
 // GLOBAL: TOWN 0x1001cb7c
-char aPShopbalance[14];
+char g_strPShopBalance[14];
 // GLOBAL: TOWN 0x1001cb8c
-char aTrade_35[6];
+char g_strTrade_38[6];
 // GLOBAL: TOWN 0x1001cb94
-char aTTrademoney[15];
+char g_strTTradeMoney[15];
 // GLOBAL: TOWN 0x1001cba4
-char aScrollTovar[13];
+char g_strScrollTovar[13];
 // GLOBAL: TOWN 0x1001cbb4
-char aTrade_36[6];
+char g_strTrade_39[6];
 // GLOBAL: TOWN 0x1001cbbc
-char aSWeight[9];
+char g_strSWeight[9];
 // GLOBAL: TOWN 0x1001cbc8
-char aTrade_37[6];
+char g_strTrade_40[6];
 // GLOBAL: TOWN 0x1001cbd0
-char aSCapacity_0[11];
+char g_strSCapacity_2[11];
 // GLOBAL: TOWN 0x1001cbdc
-char aTrade_38[6];
+char g_strTrade_41[6];
 // GLOBAL: TOWN 0x1001cbe4
-char aSMoney_0[8];
+char g_strSMoney_2[8];
 // GLOBAL: TOWN 0x1001cbec
-char aTrade_39[6];
+char g_strTrade_42[6];
 // GLOBAL: TOWN 0x1001cbf4
-char aSQuant[8];
+char g_strSQuant[8];
 // GLOBAL: TOWN 0x1001cbfc
-char aTrade_40[6];
+char g_strTrade_43[6];
 // GLOBAL: TOWN 0x1001cc04
-char aSSum[6];
+char g_strSSum[6];
 // GLOBAL: TOWN 0x1001cc0c
-char aTrade_41[6];
+char g_strTrade_44[6];
 // GLOBAL: TOWN 0x1001cc14
-char aSCost[7];
+char g_strSCost[7];
 // GLOBAL: TOWN 0x1001cc1c
-char aTrade_42[6];
+char g_strTrade_45[6];
 // GLOBAL: TOWN 0x1001cc24
-char aSQuantity[11];
+char g_strSQuantity[11];
 // GLOBAL: TOWN 0x1001cc30
-char aTrade_43[6];
+char g_strTrade_46[6];
 // GLOBAL: TOWN 0x1001cc38
-char aEditshipname_0[13];
+char g_strEditShipName_2[13];
 // GLOBAL: TOWN 0x1001cc48
-char aTrade_44[6];
+char g_strTrade_47[6];
 // GLOBAL: TOWN 0x1001cc50
-char aEditshopname[13];
+char g_strEditShopName[13];
 // GLOBAL: TOWN 0x1001cc60
-char aTrade_45[6];
+char g_strTrade_48[6];
 // GLOBAL: TOWN 0x1001cc68
-char aRect0[7];
+char g_strRect0[7];
 // GLOBAL: TOWN 0x1001cc70
-char aTrade_46[6];
+char g_strTrade_49[6];
 // GLOBAL: TOWN 0x1001cc78
-char aRect1[7];
+char g_strRect1[7];
 // GLOBAL: TOWN 0x1001cc80
-char aTrade_47[6];
+char g_strTrade_50[6];
 // GLOBAL: TOWN 0x1001cc88
-char aRect2[7];
+char g_strRect2[7];
 // GLOBAL: TOWN 0x1001cc90
-char aTrade_48[6];
+char g_strTrade_51[6];
 // GLOBAL: TOWN 0x1001cc98
-char aTD[5];
+char g_strFormatTInt[5];
 // GLOBAL: TOWN 0x1001cca0
-char aTrade_49[6];
+char g_strTrade_52[6];
 // GLOBAL: TOWN 0x1001cca8
-char aTradeexporting[17];
+char g_strTradeExporting[17];
 // GLOBAL: TOWN 0x1001ccbc
-char aTradeimporting[17];
+char g_strTradeImporting[17];
 // GLOBAL: TOWN 0x1001ccd0
-char aResourceImages_0[37];
+char g_strResourceImagesGoodsIslandsGst[37];
 // GLOBAL: TOWN 0x1001ccf8
-char aR_1[2];
+char g_strReadMode3[2];
 // GLOBAL: TOWN 0x1001ccfc
-char aResourceWorlds_7[26];
+char g_strResourceWorldsGoodsIdf[26];
 // GLOBAL: TOWN 0x1001cd18
-char aName_8[5];
+char g_strName_9[5];
 // GLOBAL: TOWN 0x1001cd20
-char aFilename_6[9];
+char g_strFilename_9[9];
 // GLOBAL: TOWN 0x1001cd2c
-char aResourceTextsS_3[37];
+char g_strResourceTextsGoodsGoodsTxt[37];
 // GLOBAL: TOWN 0x1001cd54
-char aGoodsGoodsS64T_0[21];
+char g_strGoodsGoodsS64Tga2[21];
 // GLOBAL: TOWN 0x1001cd6c
-char aD_63[3];
+char g_strFormatInt_71[3];
 // GLOBAL: TOWN 0x1001cd70
-char aClass_3[6];
+char g_strClass_7[6];
 // GLOBAL: TOWN 0x1001cd78
-char aD_64[3];
+char g_strFormatInt_72[3];
 // GLOBAL: TOWN 0x1001cd7c
-char aType_3[5];
+char g_strType_5[5];
 // GLOBAL: TOWN 0x1001cd84
-char aDDDDD_1[15];
+char g_strFormatInt5_3[15];
 // GLOBAL: TOWN 0x1001cd94
-char aParams_0[7];
+char g_strParams_2[7];
 // GLOBAL: TOWN 0x1001cd9c
-char aD_65[3];
+char g_strFormatInt_73[3];
 // GLOBAL: TOWN 0x1001cda0
-char aWeight_0[7];
+char g_strWeight_3[7];
 // GLOBAL: TOWN 0x1001cda8
-char aResourceTextsS_4[37];
+char g_strResourceTextsGoodsGoodsNme[37];
 // GLOBAL: TOWN 0x1001cdd0
-char aD_66[3];
+char g_strFormatInt_74[3];
 // GLOBAL: TOWN 0x1001cdd4
-char aPrice_0[6];
+char g_strPrice_2[6];
 // GLOBAL: TOWN 0x1001cddc
-char aResourceWorlds_8[30];
+char g_strResourceWorldsIslandsIdf2[30];
 // GLOBAL: TOWN 0x1001cdfc
-char aName_9[5];
+char g_strName_10[5];
 // GLOBAL: TOWN 0x1001ce04
-char aType_4[5];
+char g_strType_6[5];
 // GLOBAL: TOWN 0x1001ce0c
-char aName_10[5];
+char g_strName_11[5];
 // GLOBAL: TOWN 0x1001ce14
-char aResourceTextsS_5[39];
+char g_strResourceTextsGoodsIslandsNme2[39];
 // GLOBAL: TOWN 0x1001ce3c
-char aS_17[3];
+char g_strFormatStr_17[3];
 // GLOBAL: TOWN 0x1001ce40
-char aWicked_0[7];
+char g_strWicked_2[7];
 // GLOBAL: TOWN 0x1001ce48
-char aD_67[3];
+char g_strFormatInt_75[3];
 // GLOBAL: TOWN 0x1001ce4c
-char aD_68[3];
+char g_strFormatInt_76[3];
 // GLOBAL: TOWN 0x1001ce50
-char aD_69[3];
+char g_strFormatInt_77[3];
 // GLOBAL: TOWN 0x1001ce54
-char aD_70[3];
+char g_strFormatInt_78[3];
 // GLOBAL: TOWN 0x1001ce58
-char a012345[7];
+char g_strDigits[7];
 // GLOBAL: TOWN 0x1001ce60
-char aD_18[3];
+char g_strFormatInt_79[3];
 // GLOBAL: TOWN 0x1001ce64
-char aD_19[3];
+char g_strFormatInt_80[3];
 // GLOBAL: TOWN 0x1001ce68
-char aS_18[3];
+char g_strFormatStr_18[3];
 // GLOBAL: TOWN 0x1001ce6c
-char aD_81[3];
+char g_strFormatInt_81[3];
 // GLOBAL: TOWN 0x1001ce70
-char aD_82[3];
+char g_strFormatInt_82[3];
 // GLOBAL: TOWN 0x1001ce74
-char aMoney[6];
+char g_strMoney[6];
 // GLOBAL: TOWN 0x1001ce7c
-char aClick_0[6];
+char g_strClick[6];
 // GLOBAL: TOWN 0x1001ce84
-char aMoney_0[6];
+char g_strMoney_2[6];
 // GLOBAL: TOWN 0x1001ce8c
-char aClick_1[6];
+char g_strClick_2[6];
 // GLOBAL: TOWN 0x1001ce94
-char aSell[5];
+char g_strSell_2[5];
 // GLOBAL: TOWN 0x1001ce9c
-char aBuy[4];
+char g_strBuy_3[4];
 // GLOBAL: TOWN 0x1001cea0
-char aS_7[3];
+char g_strFormatStr_19[3];
 // GLOBAL: TOWN 0x1001cea4
-char aAbcd_4[5];
+char g_strAbcd_4[5];
 // GLOBAL: TOWN 0x1001ceac
-char aS_20[3];
+char g_strFormatStr_20[3];
 // GLOBAL: TOWN 0x1001ceb0
-char aClick[6];
+char g_strClick_3[6];
 // GLOBAL: TOWN 0x1001ceb8
-char aAbcd_0[5];
+char g_strAbcd_5[5];
 // GLOBAL: TOWN 0x1001ced4
-char aD_83[3];
+char g_strFormatInt_83[3];
 // GLOBAL: TOWN 0x1001cedc
-char aResourceTextsS_2[36];
+char g_strResourceTextsIniInterfaceIni[36];
 // GLOBAL: TOWN 0x1001cf08
-char AppName[5];
+char g_strIniAppName[5];
 // GLOBAL: TOWN 0x1001cf14
-char aS_21[5];
+char g_strFormatHashStrHash2[5];
 // GLOBAL: TOWN 0x1001cf1c
-char aS_6[5];
+char g_strFormatHashStrHash[5];
 // GLOBAL: TOWN 0x1001cf4c
-char aDDDD[12];
+char g_strFormatInt4_2[12];
 // GLOBAL: TOWN 0x1001cf58
-char aDDDDS[15];
+char g_strFormatInt4Str[15];
 // GLOBAL: TOWN 0x1001cf68
-char aDD_5[6];
+char g_strFormatInt2_6[6];
 // GLOBAL: TOWN 0x1001cf70
-char aErrorNewfontAp[39];
+char g_strErrorNewfontApiApi2dNull[39];
 // GLOBAL: TOWN 0x1001cf98
-char aResourceIni[14];
+char g_strResourceIni[14];
 // GLOBAL: TOWN 0x1001cfa8
-char aFontsIni[10];
+char g_strFontsIni[10];
 // GLOBAL: TOWN 0x1001cfb4
-char aFDDS[12];
+char g_strFormatFontSpec[12];
 // GLOBAL: TOWN 0x1001cfc0
-char String2[8];
+char g_strBoldFontName[8];
 // GLOBAL: TOWN 0x1001cff4
-char aR_0[2];
+char g_strReadMode2[2];
 // GLOBAL: TOWN 0x1001cffc
-char aSS[5];
+char g_strFormatStr2[5];
 // GLOBAL: TOWN 0x1001d004
-char aSS_0[5];
+char g_strFormatStr2_2[5];
 // GLOBAL: TOWN 0x1001d00c
-char Mode[3];
+char g_strReadBinaryMode[3];
 // GLOBAL: TOWN 0x1001d010
-char aWB[4];
+char g_strWriteBinaryMode[4];
 
 // Module globals.
 // GLOBAL: TOWN 0x1001b228
-char g_fmtFloat1[3];
+char g_fmtSpeedrate[3];
 // GLOBAL: TOWN 0x1001b238
-char g_fmtFloat2[3];
+char g_fmtTurnrate[3];
 // GLOBAL: TOWN 0x1001b34c
-char g_fmtFloat3[3];
+char g_fmtDamage[3];
 // GLOBAL: TOWN 0x1001c05c
-char asc_1001C05C[2];
+char g_plusSign[2];
 // GLOBAL: TOWN 0x1001c0c4
-char asc_1001C0C4[2];
+char g_spaceChar[2];
 // GLOBAL: TOWN 0x1001c160
-dword dword_1001C160;
+dword g_requestedScreen;
 // GLOBAL: TOWN 0x1001c164
-dword dword_1001C164;
+dword g_faceImage;
 // GLOBAL: TOWN 0x1001c168
-dword dword_1001C168;
+dword g_shipIndex;
 // GLOBAL: TOWN 0x1001c3ec
-char asc_1001C3EC[2];
+char g_xoDelim[2];
 // GLOBAL: TOWN 0x1001c3f8
-char asc_1001C3F8[2];
+char g_yoDelim[2];
 // GLOBAL: TOWN 0x1001c404
-char asc_1001C404[2];
+char g_xlDelim[2];
 // GLOBAL: TOWN 0x1001c410
-char asc_1001C410[2];
+char g_ylDelim[2];
 // GLOBAL: TOWN 0x1001c41c
-char asc_1001C41C[2];
+char g_xrDelim[2];
 // GLOBAL: TOWN 0x1001c428
-char asc_1001C428[2];
+char g_yrDelim[2];
 // GLOBAL: TOWN 0x1001c438
-char asc_1001C438[2];
+char g_textFontDelim[2];
 // GLOBAL: TOWN 0x1001c44c
-char asc_1001C44C[2];
+char g_textFileQuote[2];
 // GLOBAL: TOWN 0x1001c46c
-char asc_1001C46C[2];
+char g_textTextQuote[2];
 // GLOBAL: TOWN 0x1001c478
-char asc_1001C478[2];
+char g_textRunQuote[2];
 // GLOBAL: TOWN 0x1001c49c
-char asc_1001C49C[2];
+char g_controlFontDelim[2];
 // GLOBAL: TOWN 0x1001c4b0
-char asc_1001C4B0[2];
+char g_controlTypeDelim[2];
 // GLOBAL: TOWN 0x1001c4c0
-char asc_1001C4C0[2];
+char g_controlShadowDelim[2];
 // GLOBAL: TOWN 0x1001c4cc
-char asc_1001C4CC[2];
+char g_controlDxQuote[2];
 // GLOBAL: TOWN 0x1001c4d8
-char asc_1001C4D8[2];
+char g_controlDyQuote[2];
 // GLOBAL: TOWN 0x1001c510
-char asc_1001C510[2];
+char g_formatFontDelim[2];
 // GLOBAL: TOWN 0x1001c524
-char asc_1001C524[2];
+char g_formatTextQuote[2];
 // GLOBAL: TOWN 0x1001c52c
-char asc_1001C52C[2];
+char g_formatDxQuote[2];
 // GLOBAL: TOWN 0x1001c538
-char asc_1001C538[2];
+char g_formatDyQuote[2];
 // GLOBAL: TOWN 0x1001c594
-char asc_1001C594[2];
+char g_buttonFontDelim[2];
 // GLOBAL: TOWN 0x1001c5a8
-char asc_1001C5A8[2];
+char g_buttonFileQuote[2];
 // GLOBAL: TOWN 0x1001c5c0
-char asc_1001C5C0[2];
+char g_buttonTypeDelim[2];
 // GLOBAL: TOWN 0x1001c5d0
-char asc_1001C5D0[2];
+char g_buttonAltTextQuote[2];
 // GLOBAL: TOWN 0x1001c5dc
-char asc_1001C5DC[2];
+char g_buttonTextQuote[2];
 // GLOBAL: TOWN 0x1001c604
-char asc_1001C604[2];
+char g_buttonRunQuote[2];
 // GLOBAL: TOWN 0x1001cf00
-char asc_1001CF00[4];
+char g_templateOpenMarker[4];
 // GLOBAL: TOWN 0x1001cf04
-char byte_1001CF04;
+char g_templateDelimiter;
 // GLOBAL: TOWN 0x1001cf10
-char asc_1001CF10[4];
+char g_templateCloseMarker[4];
 // GLOBAL: TOWN 0x1001cf24
-char asc_1001CF24[4];
+char g_appOpenMarker[4];
 // GLOBAL: TOWN 0x1001cf28
-char byte_1001CF28;
+char g_appDelimiter;
 // GLOBAL: TOWN 0x1001cf2c
-char asc_1001CF2C[4];
+char g_appCloseMarker[4];
 // GLOBAL: TOWN 0x1001cfc8
-dword dword_1001CFC8;
+dword g_draggedSurface;
 // GLOBAL: TOWN 0x1001cfcc
-dword dword_1001CFCC;
+dword g_dragOffsetX;
 // GLOBAL: TOWN 0x1001cfd0
-dword dy;
+dword g_dragOffsetY;
 // GLOBAL: TOWN 0x1001cfd4
-float flt_1001CFD4;
+float g_scaleX;
 // GLOBAL: TOWN 0x1001cfd8
-float flt_1001CFD8;
+float g_scaleY;
 // GLOBAL: TOWN 0x1001cfdc
-dword dword_1001CFDC;
+dword g_currentSurface;
 // GLOBAL: TOWN 0x1001cff8
-char byte_1001CFF8;
+char g_assetDelimiter;
 // GLOBAL: TOWN 0x1001d030
 dword dword_1001D030;
 // GLOBAL: TOWN 0x1001dbc0
-char unk_1001DBC0[4];
+char g_emptyWeaponPrefix[4];
 // GLOBAL: TOWN 0x1001dbc4
-char byte_1001DBC4[4];
+char g_emptyShipName[4];
 // GLOBAL: TOWN 0x1001dbc8
-char unk_1001DBC8[4];
+char g_emptyShipImagePrefix[4];
 // GLOBAL: TOWN 0x1001dbcc
-char byte_1001DBCC[4];
+char g_emptyIslandTitle[4];
 // GLOBAL: TOWN 0x1001dbd0
-char byte_1001DBD0[4];
+char g_emptyHullText[4];
 // GLOBAL: TOWN 0x1001dbd4
-char byte_1001DBD4[4];
+char g_emptyRigText[4];
 // GLOBAL: TOWN 0x1001dbd8
-char byte_1001DBD8[4];
+char g_emptyBuyText[4];
 // GLOBAL: TOWN 0x1001dbdc
-char byte_1001DBDC[4];
+char g_emptyHullSumText[4];
 // GLOBAL: TOWN 0x1001dbe0
-char byte_1001DBE0[4];
+char g_emptyRigSumText[4];
 // GLOBAL: TOWN 0x1001dbe4
-char unk_1001DBE4[4];
+char g_minusSign[4];
 // GLOBAL: TOWN 0x1001dbe8
-void * dword_1001DBE8[8];
+void * g_fleetShips[8];
 // GLOBAL: TOWN 0x1001dc08
-dword dword_1001DC08;
+dword g_screenLeft;
 // GLOBAL: TOWN 0x1001dc0c
-dword dword_1001DC0C;
+dword g_screenTop;
 // GLOBAL: TOWN 0x1001dc10
-dword dword_1001DC10;
+dword g_screenRight;
 // GLOBAL: TOWN 0x1001dc14
-dword dword_1001DC14;
+dword g_screenBottom;
 // GLOBAL: TOWN 0x1001dc18
-dword dword_1001DC18;
+dword g_priceModifier;
 // GLOBAL: TOWN 0x1001dc1c
-dword dword_1001DC1C;
+dword g_transparentOverlay;
 // GLOBAL: TOWN 0x1001dc20
-TWN_UI_MANAGER unk_1001DC20;
+TWN_UI_MANAGER g_uiManager;
 // GLOBAL: TOWN 0x1001dc70
-dword dword_1001DC70;
+dword g_whiteOverlayImage;
 // GLOBAL: TOWN 0x1001dc74
-dword dword_1001DC74;
+dword g_tradeSkillBonus;
 // GLOBAL: TOWN 0x1001dc78
-TWN_DATA * dword_1001DC78;
+TWN_DATA * g_worldData;
 // GLOBAL: TOWN 0x1001dc7c
-char ReturnedString[4096];
+char g_pathPrefix[4096];
 // GLOBAL: TOWN 0x1001ec7c
-dword dword_1001EC7C;
+dword g_fleetCount;
 // GLOBAL: TOWN 0x1001ed90
-dword dword_1001ED90;
+dword g_activeScreen;
 // GLOBAL: TOWN 0x1001ed94
-dword unk_1001ED94[32][8];
+dword g_frameImages[32][8];
 // GLOBAL: TOWN 0x1001f194
-float flt_1001F194;
+float g_uiScaleX;
 // GLOBAL: TOWN 0x1001f1d8
-float flt_1001F1D8;
+float g_uiScaleY;
 // GLOBAL: TOWN 0x1001f1dc
-dword dword_1001F1DC[10][8];
+dword g_decorImages[10][8];
 // GLOBAL: TOWN 0x1001f31c
-dword dword_1001F31C;
+dword g_mainSurface;
 // GLOBAL: TOWN 0x1001f320
-dword unk_1001F320[3];
+dword g_sliderImages[3];
 // GLOBAL: TOWN 0x1001f334
-dword dword_1001F334;
+dword g_scrollUpNormal;
 // GLOBAL: TOWN 0x1001f338
-dword dword_1001F338;
+dword g_scrollUpHot;
 // GLOBAL: TOWN 0x1001f33c
-dword dword_1001F33C;
+dword g_scrollUpDown;
 // GLOBAL: TOWN 0x1001f348
-dword dword_1001F348;
+dword g_scrollDownNormal;
 // GLOBAL: TOWN 0x1001f34c
-dword dword_1001F34C;
+dword g_scrollDownHot;
 // GLOBAL: TOWN 0x1001f350
-dword dword_1001F350;
+dword g_scrollDownDown;
 // GLOBAL: TOWN 0x1001f35c
-dword dword_1001F35C;
+dword g_gameInfo;
 // GLOBAL: TOWN 0x1001f360
-TWN_WINDOW_BASE * dword_1001F360[32];
+TWN_WINDOW_BASE * g_screenWindows[32];
 // GLOBAL: TOWN 0x1001f504
-TWN_PATH * lpFileName;
+TWN_PATH * g_townPath;
 // GLOBAL: TOWN 0x1001f508
-TOWN_API * dword_1001F508;
+TOWN_API * g_api;
 // GLOBAL: TOWN 0x1001f50c
-VAPI_DISPATCH_OBJECT * dword_1001F50C;
+VAPI_DISPATCH_OBJECT * g_dispatch;
 // GLOBAL: TOWN 0x1001f510
-API2D * dword_1001F510;
+API2D * g_api2d;
 // GLOBAL: TOWN 0x1001f514
-SOUND_API * dword_1001F514;
+SOUND_API * g_soundApi;
 // GLOBAL: TOWN 0x1001f518
-dword dword_1001F518;
+dword g_screenSwitchPending;
 // GLOBAL: TOWN 0x1001f51c
-dword dword_1001F51C;
+dword g_regionFlags;
 // GLOBAL: TOWN 0x1001f524
-dword dword_1001F524;
+dword g_lastFrameDelta;
 // GLOBAL: TOWN 0x1001f528
-dword dword_1001F528;
+dword g_regionEntry;
 // GLOBAL: TOWN 0x1001f52c
-void * dword_1001F52C;
+void * g_tradeWindow;
 // GLOBAL: TOWN 0x1001f530
-TWN_FONT * ArgList;
+TWN_FONT * g_townFont;
 // GLOBAL: TOWN 0x1001f534
-void * dword_1001F534;
+void * g_shipyardWindow;
 // GLOBAL: TOWN 0x1001f538
-void * dword_1001F538;
+void * g_dialogWindow;
 // GLOBAL: TOWN 0x1001f53c
-void * dword_1001F53C;
+void * g_playerShip;
 // GLOBAL: TOWN 0x1001f540
-void * dword_1001F540;
+void * g_selectedShip;
 // GLOBAL: TOWN 0x1001f544
-dword dword_1001F544;
+dword g_goldPtr;
 // GLOBAL: TOWN 0x1001f548
-int * dword_1001F548;
+int * g_monthCountPtr;
 // GLOBAL: TOWN 0x1001f54c
-void * dword_1001F54C;
+void * g_crewCurPtr;
 // GLOBAL: TOWN 0x1001f550
-dword dword_1001F550;
+dword g_unk_1F550;
 // GLOBAL: TOWN 0x1001f554
-dword dword_1001F554;
+dword g_framesPerSecond;
 // GLOBAL: TOWN 0x1001f558
-dword dword_1001F558;
+dword g_secondAccumulator;
 // GLOBAL: TOWN 0x1001f55c
-dword dword_1001F55C;
+dword g_frameCounter;
 // GLOBAL: TOWN 0x1001f560
-char unk_1001F560[4];
+char g_emptyPathDir[4];
 // GLOBAL: TOWN 0x1001f564
-char unk_1001F564[4];
+char g_emptyFramePrefix[4];
 // GLOBAL: TOWN 0x1001f568
-char unk_1001F568[4];
+char g_emptyDecorPrefix[4];
 // GLOBAL: TOWN 0x1001f56c
-char byte_1001F56C[4];
+char g_emptyCharsText[4];
 // GLOBAL: TOWN 0x1001f570
-char unk_1001F570[4];
+char g_emptyGoodsPrefix[4];
 // GLOBAL: TOWN 0x1001f574
-char byte_1001F574[4];
+char g_emptyTitleText[4];
 // GLOBAL: TOWN 0x1001f578
-char byte_1001F578[4];
+char g_emptyShipNameText[4];
 // GLOBAL: TOWN 0x1001f57c
-char byte_1001F57C[4];
+char g_emptyShopNameText[4];
 // GLOBAL: TOWN 0x1001f580
-dword dword_1001F580;
+dword g_twn2dDispatch;
 // GLOBAL: TOWN 0x1001f584
-dword dword_1001F584;
+dword g_twn2dApi;
 // GLOBAL: TOWN 0x1001f588
-dword dword_1001F588;
+dword g_twn2dApi2d;
 // GLOBAL: TOWN 0x1001f58c
-dword dword_1001F58C;
+dword g_twn2dSound;
 // GLOBAL: TOWN 0x1001f594
-char Default[4];
+char g_templateDefault[4];
 // GLOBAL: TOWN 0x1001f598
-char byte_1001F598[4];
+char g_readKeyDefault[4];
 // GLOBAL: TOWN 0x1001f59c
-char byte_1001F59C[4];
+char g_getKeyDefault[4];
 // GLOBAL: TOWN 0x1001f5a0
-dword dword_1001F5A0;
+dword g_blendPixel0;
 // GLOBAL: TOWN 0x1001f5a4
-dword dword_1001F5A4;
+dword g_srcPitch;
 // GLOBAL: TOWN 0x1001f5a8
-dword dword_1001F5A8;
+dword g_blendGreenMask;
 // GLOBAL: TOWN 0x1001f5ac
-dword dword_1001F5AC;
+dword g_dstPitch;
 // GLOBAL: TOWN 0x1001f5b0
-dword dword_1001F5B0;
+dword g_blendWidth;
 // GLOBAL: TOWN 0x1001f5c8
-dword dword_1001F5C8;
+dword g_blendPixel1;
 // GLOBAL: TOWN 0x1001f5d0
-dword dword_1001F5D0;
+dword g_blendHeight;
 // GLOBAL: TOWN 0x1001f5d4
-dword dword_1001F5D4;
+dword g_blendCol;
 // GLOBAL: TOWN 0x1001f5d8
-byte byte_1001F5D8[4];
+byte g_blendShift[4];
 // GLOBAL: TOWN 0x1001f5dc
-dword dword_1001F5DC;
+dword g_blendRow;
 // GLOBAL: TOWN 0x1001f5e0
-dword dword_1001F5E0;
+dword g_blendFillColor;
 // GLOBAL: TOWN 0x1001f5e4
-char byte_1001F5E4[4];
+char g_fontLanguage[4];
 // GLOBAL: TOWN 0x1001f5e8
-char unk_1001F5E8[0x400][128];
+char g_surfacePathCache[0x400][128];
 // GLOBAL: TOWN 0x1003f5e8
-dword dword_1003F5E8[0x400];
+dword g_trackedSurfaces[0x400];
 // GLOBAL: TOWN 0x100405e8
-dword dword_100405E8;
+dword g_trackedSurfaceCount;
 // GLOBAL: TOWN 0x10041cf4
-API2D * dword_10041CF4;
+API2D * g_renderer;
 // GLOBAL: TOWN 0x10041cf8
-word word_10041CF8;
+word g_pathPrefixWordA;
 // GLOBAL: TOWN 0x10041cfc
-word word_10041CFC;
+word g_pathPrefixWordB;
 
 // Module functions.
 

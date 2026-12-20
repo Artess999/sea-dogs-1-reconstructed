@@ -12,18 +12,18 @@
 void __fastcall TwnTradeButtonNotify(TWN_BUTTON *button, TWN_TRADE *trade)
 {
     char Buffer[256];
-    int clicked = (button->m_24 == 1);
+    int clicked = (button->m_result == 1);
     int dragStep = button->m_dragStep;
     button->m_dragStep = 0;
-    button->m_24 = 0;
+    button->m_result = 0;
 
-    TWN_BlitImage(static_cast<int>(trade->m_008),
-                  static_cast<int>(reinterpret_cast<UI_BUTTON_STATE *>(button)->surfaces[button->m_20]),
+    TWN_BlitImage(static_cast<int>(trade->m_screenSurface),
+                  static_cast<int>(reinterpret_cast<UI_BUTTON_STATE *>(button)->surfaces[button->m_state]),
                   button->m_rect.left, button->m_rect.top, 1);
 
-    if (button->m_20 == 1)
+    if (button->m_state == 1)
     {
-        switch (button->m_1C)
+        switch (button->m_id)
         {
             case 2:
             {
@@ -44,11 +44,11 @@ void __fastcall TwnTradeButtonNotify(TWN_BUTTON *button, TWN_TRADE *trade)
 
     if (!clicked && dragStep == 0)
     {
-        trade->m_038 = 1;
+        trade->m_redraw = 1;
         return;
     }
 
-    switch (button->m_1C)
+    switch (button->m_id)
     {
         case 16:
             if (dragStep)
@@ -82,8 +82,8 @@ void __fastcall TwnTradeButtonNotify(TWN_BUTTON *button, TWN_TRADE *trade)
             break;
         case 9:
             --trade->m_fleetShipIndex;
-            dword_1001F540 = dword_1001DBE8[trade->m_fleetShipIndex];
-            dword_1001C168 = static_cast<dword>(TWN_FindShipIndex(dword_1001F540));
+            g_selectedShip = g_fleetShips[trade->m_fleetShipIndex];
+            g_shipIndex = static_cast<dword>(TWN_FindShipIndex(g_selectedShip));
             if (trade->m_fleetShipIndex == 0)
                 button->SetActive(0);
             TWN_SwitchScreen(1);
@@ -91,10 +91,10 @@ void __fastcall TwnTradeButtonNotify(TWN_BUTTON *button, TWN_TRADE *trade)
             break;
         case 10:
             ++trade->m_fleetShipIndex;
-            dword_1001F540 = dword_1001DBE8[trade->m_fleetShipIndex];
-            dword_1001C168 = static_cast<dword>(TWN_FindShipIndex(dword_1001F540));
+            g_selectedShip = g_fleetShips[trade->m_fleetShipIndex];
+            g_shipIndex = static_cast<dword>(TWN_FindShipIndex(g_selectedShip));
             TWN_SwitchScreen(1);
-            if (trade->m_fleetShipIndex >= static_cast<int>(dword_1001EC7C) - 1)
+            if (trade->m_fleetShipIndex >= static_cast<int>(g_fleetCount) - 1)
                 button->SetActive(0);
             trade->m_slotPrevShip.widget->SetActive(1);
             break;
@@ -116,7 +116,7 @@ void __fastcall TwnTradeButtonNotify(TWN_BUTTON *button, TWN_TRADE *trade)
                 unsigned short wordQuantity = static_cast<unsigned short>(quantity);
                 trade->m_quantity = 0;
                 TradeRegion528()->stock[row] = static_cast<unsigned short>(TradeRegion528()->stock[row] + wordQuantity);
-                PlayTradeSound(aSell);
+                PlayTradeSound(g_strSell_2);
                 trade->ResetTradeMode(0);
             }
             else
@@ -146,7 +146,7 @@ void __fastcall TwnTradeButtonNotify(TWN_BUTTON *button, TWN_TRADE *trade)
                 unsigned short wordQuantity = static_cast<unsigned short>(quantity);
                 trade->m_quantity = 0;
                 TradeRegion528()->stock[row] = static_cast<unsigned short>(TradeRegion528()->stock[row] - wordQuantity);
-                PlayTradeSound(aBuy);
+                PlayTradeSound(g_strBuy_3);
                 trade->ResetTradeMode(0);
             }
             else
@@ -189,15 +189,16 @@ void __fastcall TwnTradeButtonNotify(TWN_BUTTON *button, TWN_TRADE *trade)
         default:
             break;
     }
-    trade->m_038 = 1;
+    trade->m_redraw = 1;
 }
 
 // 0x1000D5C0
 void __fastcall TwnTradeTextDraw(TWN_TEXTPANEL *panel, TWN_TRADE *trade)
 {
-    trade->m_038 = 1;
-    TWN_BlitScaled(static_cast<int>(trade->m_008), static_cast<int>(trade->m_004), &panel->m_rect, 0, 0, 0);
-    if (panel->m_17C == 1234)
+    trade->m_redraw = 1;
+    TWN_BlitScaled(static_cast<int>(trade->m_screenSurface), static_cast<int>(trade->m_backgroundSurface),
+                   &panel->m_rect, 0, 0, 0);
+    if (panel->m_tag == 1234)
     {
         trade->m_slotPrevShip.widget->GetCallback();
         trade->m_slotNextShip.widget->GetCallback();
@@ -222,8 +223,8 @@ void __fastcall TwnTradeTextDraw(TWN_TEXTPANEL *panel, TWN_TRADE *trade)
                 Destination[line->count] = 0;
                 int x = static_cast<int>((panel->m_rect.left + panel->m_rect.right) * 0.5f);
                 int y = rectTop + center + panel->m_lineHeight * (lineIndex - panel->m_topLine);
-                TWN_DrawText(ArgList, panel->m_fontName, panel->m_fontSize, static_cast<int>(trade->m_008), x, y, 1, 1,
-                             panel->m_color, aS_7, Destination);
+                TWN_DrawText(g_townFont, panel->m_fontName, panel->m_fontSize, static_cast<int>(trade->m_screenSurface),
+                             x, y, 1, 1, panel->m_color, g_strFormatStr_19, Destination);
             }
             ++lineIndex;
         } while (lineIndex < panel->m_topLine + panel->m_visibleLines);
@@ -233,7 +234,7 @@ void __fastcall TwnTradeTextDraw(TWN_TEXTPANEL *panel, TWN_TRADE *trade)
 // 0x1000D7D0
 int __fastcall TwnTradeEditNotify(TWN_TEXTPANEL *panel, TWN_TRADE *trade)
 {
-    int result = panel->m_24;
+    int result = panel->m_result;
     if (result == 100)
     {
         int row = trade->m_scrollEdit->m_scrollPos + panel->m_clickLine;

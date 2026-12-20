@@ -5,7 +5,7 @@
 #include "ui_types.h"
 
 // Engine ship object view used by the trade screen (offset-compatible with
-// the ship object stored in dword_1001F53C / dword_1001F540 / dword_1001DBE8).
+// the ship object stored in g_playerShip / g_selectedShip / g_fleetShips).
 struct TWN_TRADE_SHIP_VIEW
 {
     byte unk_000[0x468];    // +0x000 .. +0x467
@@ -15,10 +15,10 @@ struct TWN_TRADE_SHIP_VIEW
     byte unk_4F8[0x68];     // +0x4F8 .. +0x55F
     int cargo[32];          // +0x560 .. +0x5DF
     byte unk_5E0[0x45C];    // +0x5E0 .. +0xA3B
-    int field_A3C;          // +0xA3C
+    int m_slot;             // +0xA3C
 };
 
-// Region/port stock entry addressed by dword_1001F528.
+// Region/port stock entry addressed by g_regionEntry.
 struct TWN_TRADE_REGION_VIEW
 {
     byte unk_000[0x48];        // +0x000 .. +0x047
@@ -54,11 +54,11 @@ public:
     virtual void Show();
     virtual int Activate();
     virtual int Update();
-    virtual int MouseMove(int a2);
-    virtual int Input(int a2, int a3, int a4);
-    virtual BOOL OnNotify(void *p);
+    virtual int MouseMove(int delta);
+    virtual int Input(int event, int wParam, int lParam);
+    virtual BOOL OnNotify(void *message);
 
-    void GenerateGoods(int a2, int a3, int a4, int a5);
+    void GenerateGoods(int elapsedDays, int lastYear, int lastMonth, int lastDay);
 
     void BuildGoodsOverlay();
     void DrawRowAdjust(int row, int delta);
@@ -140,7 +140,7 @@ public:
     TWN_TEXTPANEL *m_editShipName;      // +0x10208
     TWN_TEXTPANEL *m_editShopName;      // +0x1020C
     dword pad_10210;                    // +0x10210
-    TWN_2D *m_2d;                       // +0x10214
+    TWN_2D *m_ui2d;                     // +0x10214
 };
 
 void __fastcall TwnTradeButtonNotify(TWN_BUTTON *button, TWN_TRADE *trade);

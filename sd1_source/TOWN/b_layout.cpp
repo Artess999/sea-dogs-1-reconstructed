@@ -3,38 +3,38 @@
 #include <string.h>
 #include "TOWN.h"
 
-int __fastcall TWN_SyncLayoutRect(const char *app, const char *key, int)
+int __fastcall TWN_SyncLayoutRect(const char *app, const char *key, int surface)
 {
-    int id;
+    int entryId;
     int x2;
-    int y2;
+    int y1;
     int x1;
-    sscanf(lpFileName->GetKey(app, key), Format, &id, &x1, &y2, &x2);
-    RECT rcA;
-    RECT rcB;
-    RECT rcC;
-    dword_1001F510->v07(dword_1001F1DC[id][0], &rcA);
-    dword_1001F510->v07(dword_1001F1DC[id][3], &rcB);
-    return dword_1001F510->v07(dword_1001F1DC[id][2], &rcC);
+    sscanf(g_townPath->GetKey(app, key), g_strFormatInt4, &entryId, &x1, &y1, &x2);
+    RECT leftRect;
+    RECT rightRect;
+    RECT centerRect;
+    g_api2d->v07(g_decorImages[entryId][0], &leftRect);
+    g_api2d->v07(g_decorImages[entryId][3], &rightRect);
+    return g_api2d->v07(g_decorImages[entryId][2], &centerRect);
 }
 
 void __fastcall TWN_LoadLayoutRect(const char *app, const char *key, int id, int dx, int dy, int image, RECT *out)
 {
-    const char *text = lpFileName->GetKey(app, key);
+    const char *text = g_townPath->GetKey(app, key);
     if (!strlen(text))
         return;
-    int a;
-    int b;
-    int c;
-    int d;
-    int e;
-    sscanf(text, aDDDDD, &e, &d, &c, &b, &a);
-    d += dx;
-    c += dy;
-    b += dx;
-    a += dy;
+    int bottom;
+    int right;
+    int top;
+    int left;
+    int imageId;
+    sscanf(text, g_strFormatInt5_2, &imageId, &left, &top, &right, &bottom);
+    left += dx;
+    top += dy;
+    right += dx;
+    bottom += dy;
     if (id != -1)
-        e = id;
-    TWN_FillRect(image, e, (int)(d * flt_1001F194), (int)(c * flt_1001F1D8), (int)(b * flt_1001F194),
-                 (int)(a * flt_1001F1D8), out);
+        imageId = id;
+    TWN_FillRect(image, imageId, (int)(left * g_uiScaleX), (int)(top * g_uiScaleY), (int)(right * g_uiScaleX),
+                 (int)(bottom * g_uiScaleY), out);
 }

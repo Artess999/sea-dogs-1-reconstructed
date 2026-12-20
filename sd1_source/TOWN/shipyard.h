@@ -14,9 +14,9 @@ struct TWN_REGION_ENTRY
     byte stockA[0x80];    // +0x048
     byte stockB[0x80];    // +0x0C8
     byte pad_148[0x1C0];  // +0x148 .. +0x307
-    dword field_308;      // +0x308
-    dword field_30C;      // +0x30C
-    dword field_310;      // +0x310
+    dword m_lastDay;      // +0x308
+    dword m_lastMonth;    // +0x30C
+    dword m_lastYear;     // +0x310
 };
 
 struct TWN_REGION_TABLE
@@ -30,33 +30,33 @@ struct TWN_GAME_SHIP
     byte pad_000[0x50];           // +0x000 .. +0x04F
     dword unk_050;                // +0x050
     byte pad_054[0x30];           // +0x054 .. +0x083
-    int field_084;                // +0x084
-    int field_088;                // +0x088
+    int m_levelThreshold;         // +0x084
+    int m_timeUpdated;            // +0x088
     byte pad_08C[0x10];           // +0x08C .. +0x09B
     TWN_REGION_TABLE *regions;    // +0x09C
     byte pad_0A0[0x50];           // +0x0A0 .. +0x0EF
-    dword field_F0;               // +0x0F0
-    dword field_F4;               // +0x0F4
-    dword field_F8;               // +0x0F8
+    dword m_day;                  // +0x0F0
+    dword m_month;                // +0x0F4
+    dword m_year;                 // +0x0F8
     byte pad_0FC[0x2C];           // +0x0FC .. +0x127
-    TWN_GAME_SHIP *field_128;     // +0x128
+    TWN_GAME_SHIP *m_parent;      // +0x128
     byte pad_12C[4];              // +0x12C .. +0x12F
     TWN_GAME_SHIP *fleet[7];      // +0x130 .. +0x14B
     byte pad_14C[0x2C];           // +0x14C .. +0x177
     char title[0x20];             // +0x178 .. +0x197
     byte pad_198[0x2C];           // +0x198 .. +0x1C3
-    int field_1C4;                // +0x1C4
+    int m_isPlayer;               // +0x1C4
     byte pad_1C8[4];              // +0x1C8 .. +0x1CB
     int monthCount;               // +0x1CC
     int timeAccum;                // +0x1D0
     int items[128];               // +0x1D4 .. +0x3D3
     int pad_3D4;                  // +0x3D4
-    int field_3D8;                // +0x3D8
+    int unk_3D8;                  // +0x3D8
     byte pad_3DC[4];              // +0x3DC .. +0x3DF
-    int field_3E0;                // +0x3E0
+    int m_reputation;             // +0x3E0
     byte pad_3E4[0x84];           // +0x3E4 .. +0x467
     char islandName[0x40];        // +0x468 .. +0x4A7
-    int field_4A8;                // +0x4A8
+    int m_locationType;           // +0x4A8
     byte pad_4AC[0x2C];           // +0x4AC .. +0x4D7
     char typeName[0x20];          // +0x4D8 .. +0x4F7
     char filename[0x20];          // +0x4F8 .. +0x517
@@ -68,21 +68,21 @@ struct TWN_GAME_SHIP
     int crewCur;                  // +0x52C
     float crewRatio;              // +0x530
     byte pad_534[0x20];           // +0x534 .. +0x553
-    int field_554;                // +0x554
+    int m_weaponIndex;            // +0x554
     byte pad_558[0x228];          // +0x558 .. +0x77F
-    int field_780[16];            // +0x780 .. +0x7BF
-    int field_7C0;                // +0x7C0
+    int m_hullDamage[16];         // +0x780 .. +0x7BF
+    int m_shipClass;              // +0x7C0
     byte pad_7C4[0x2C];           // +0x7C4 .. +0x7EF
-    int field_7F0;                // +0x7F0
+    int m_maxRig;                 // +0x7F0
     byte pad_7F4[4];              // +0x7F4 .. +0x7F7
-    float field_7F8;              // +0x7F8
-    int field_7FC[16];            // +0x7FC .. +0x83B
-    int field_83C[9];             // +0x83C .. +0x85F
-    int field_860;                // +0x860
-    int field_864;                // +0x864
+    float m_rigRatio;             // +0x7F8
+    int m_rigDamage[16];          // +0x7FC .. +0x83B
+    int m_stats[9];               // +0x83C .. +0x85F
+    int m_level;                  // +0x860
+    int m_blockFlags;             // +0x864
     byte pad_868[0x1D4];          // +0x868 .. +0xA3B
-    int field_A3C;                // +0xA3C
-    TWN_GAME_SHIP *field_A40[6];  // +0xA40 .. +0xA57
+    int m_slot;                   // +0xA3C
+    TWN_GAME_SHIP *m_slots[6];    // +0xA40 .. +0xA57
     int pad_A58;                  // +0xA58 .. +0xA5B
 
     // 0x100021C0: remove a ship from the fleet array.
@@ -118,13 +118,13 @@ struct TWN_SHIPYARD_ALT
 
 struct TWN_SHIPYARD_NOTIFY
 {
-    dword m_00;       // +0x00
+    dword unk_00;     // +0x00
     dword m_command;  // +0x04
-    dword m_08;       // +0x08
-    dword m_0C;       // +0x0C
+    dword unk_08;     // +0x08
+    dword unk_0C;     // +0x0C
 };
 
-// 0x10005270: average rig condition percentage of dword_1001F540.
+// 0x10005270: average rig condition percentage of g_selectedShip.
 float TWN_GetRigPercent();
 
 // ---------------------------------------------------------------------------
@@ -141,12 +141,12 @@ public:
     virtual void Show();                        // slot 1  0x10004CC0
     virtual int Activate();                     // slot 2  0x10004CB0
     virtual int Update();                       // slot 4  0x10005600
-    virtual int MouseMove(int a2);              // slot 5  0x10006830
-    virtual int Input(int a2, int a3, int a4);  // slot 6  0x10006940
-    virtual BOOL OnNotify(void *p);             // slot 7  0x100068F0
+    virtual int MouseMove(int delta);           // slot 5  0x10006830
+    virtual int Input(int event, int wParam, int lParam);  // slot 6  0x10006940
+    virtual BOOL OnNotify(void *message);                  // slot 7  0x100068F0
 
     int UpdateCost();            // 0x10005310
-    int UpdateMode(int a2);      // 0x100056C0
+    int UpdateMode(int selectedRow);  // 0x100056C0
     void SelectItem(int index);  // 0x10005C00
     int UpdateWeaponDisplay();   // 0x10005F10
     int UpdateInfo();            // 0x10006120
@@ -207,7 +207,7 @@ public:
     RECT m_shipRect;                     // +0x17468 .. +0x17477
     RECT unk_17478;                      // +0x17478 .. +0x17487
     RECT m_rCannonRect;                  // +0x17488 .. +0x17497
-    TWN_2D *m_2d;                        // +0x17498
+    TWN_2D *m_ui2d;                      // +0x17498
     char m_buyButClassText[0x100];       // +0x1749C .. +0x1759B
     char m_buyButSellText[0x100];        // +0x1759C .. +0x1769B
     char m_buyButMoneyText[0x100];       // +0x1769C .. +0x1779B
@@ -234,6 +234,6 @@ void __fastcall TWN_ShipyardShipSelectNotify(TWN_TEXTPANEL *edit,
                                              TWN_SHIPYARD *self);  // 0x100079A0
 void __fastcall TWN_ShipyardSumNotify(TWN_TEXTPANEL *edit,
                                       TWN_SHIPYARD *self);       // 0x10007A00
-int __fastcall TWN_ShipyardDialogCallback(int arg, int button);  // 0x10007B00
+int __fastcall TWN_ShipyardDialogCallback(int callbackData, int button);  // 0x10007B00
 
 #endif
