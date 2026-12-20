@@ -341,7 +341,7 @@ public:
 
     VAPI *m_api;                   // +0x158
     SERVICE *m_service2;           // +0x15C
-    SOUND_API *m_service3;         // +0x160
+    SOUND_API *m_soundService;     // +0x160
     dword unk_164;                 // +0x164
     long m_islandId;               // +0x168
     ISLAND_PATH *m_path;           // +0x16C

@@ -6,43 +6,6 @@
 #include "entity.h"
 #include "vec3.h"
 
-// Engine sea object returned by VAPI::v40(seaHandle): height lookup view.
-class SEA_HEIGHT_API
-{
-public:
-    virtual void s00();
-    virtual void s01();
-    virtual void s02();
-    virtual void s03();
-    virtual void s04();
-    virtual void s05();
-    virtual void s06();
-    virtual void s07();
-    virtual void s08();
-    virtual void s09();
-    virtual void s10();
-    virtual float GetHeight(float x, float z);
-};
-
-// Sea view used by the sun/cinema-sun modules: slot 12 sets a surface handle.
-class SEA_SURFACE_API
-{
-public:
-    virtual void s00();
-    virtual void s01();
-    virtual void s02();
-    virtual void s03();
-    virtual void s04();
-    virtual void s05();
-    virtual void s06();
-    virtual void s07();
-    virtual void s08();
-    virtual void s09();
-    virtual void s10();
-    virtual void s11();
-    virtual dword s12(dword handle);
-};
-
 // Full SEA entity view (15 slots), matching sea.dll SEA : SEA_BASE.
 // Slots 0..8 are Entity, 9 SetValue, 10 SetAllValues, 11 WaveHeight,
 // 12 SetSaved, 13 f9, 14 GetSaved.  Fields cover the +0x10 mesh pointer read
@@ -141,9 +104,5 @@ public:
         dword code2;
     } m_entries[96];
 };
-
-// Temporary compatibility alias for modules that still use the short
-// coordinator view (GetFloat is slot 11 in both layouts).
-typedef COORDINATOR_API COORDINATOR_VIEW;
 
 #endif

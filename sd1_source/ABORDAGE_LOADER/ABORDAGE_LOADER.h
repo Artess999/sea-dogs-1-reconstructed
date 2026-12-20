@@ -246,7 +246,7 @@ public:
     VAPI *extra;                       // +0x338D8
     API2D *nodeApi;                    // +0x338DC
     SERVICE *service;                  // +0x338E0
-    SOUND_API *service3;               // +0x338E4
+    SOUND_API *m_soundService;         // +0x338E4
     byte unk_338E8[0x10];              // +0x338E8 .. +0x338F7
     dword active;                      // +0x338F8
     ABORDAGE_LOADER_PATH *path;        // +0x338FC

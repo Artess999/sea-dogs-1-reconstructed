@@ -399,7 +399,7 @@ public:
     CVECTOR m_waveAngularDamping;  // +0x47A4
     CVECTOR m_waveDrift;           // +0x47B0
     float unk_47BC;               // +0x47BC set by collisions
-    int unk_47C0;                 // +0x47C0 sound handle released by service3 s03
+    int unk_47C0;                 // +0x47C0 sound handle released by m_soundService s03
     int m_sinkSoundHandle;        // +0x47C4
     int m_rotateSoundHandle;      // +0x47C8
     dword unk_47CC;               // +0x47CC

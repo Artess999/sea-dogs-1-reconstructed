@@ -60,16 +60,16 @@ dword SKIP_TIME::Init(void *api)
         return 0;
 
     m_world.service2 = (SERVICE *)m_world.api->GetService(m_world.api->GetLayerId(), 2);
-    m_world.service3 = (SOUND_API *)m_world.api->GetService(m_world.api->GetLayerId(), 3);
-    if (!m_world.service3)
+    m_world.m_soundService = (SOUND_API *)m_world.api->GetService(m_world.api->GetLayerId(), 3);
+    if (!m_world.m_soundService)
         return 0;
 
     m_world.nodeApi = (API2D *)m_world.api->GetService(m_world.api->GetLayerId(), 1);
 
     m_world.api->SetWatcher(1, m_ownShipId, 0);
 
-    m_world.service3 = (SOUND_API *)m_world.api->GetService(m_world.api->GetLayerId(), 3);
-    if (!m_world.service3)
+    m_world.m_soundService = (SOUND_API *)m_world.api->GetService(m_world.api->GetLayerId(), 3);
+    if (!m_world.m_soundService)
         return 0;
 
     unk_0C = 1;
@@ -413,7 +413,7 @@ dword SKIP_TIME::Execute(dword)
     if (m_world.fadeState > 0)
         m_world.alpha = g_one - m_world.alpha;
     m_world.api->GetSetTimeScale(m_world.alpha, 0);
-    m_world.service3->SetMasterVolume(m_world.alpha);
+    m_world.m_soundService->SetMasterVolume(m_world.alpha);
 
     m_world.unk_35568 = 0;
     m_world.screenWf = 1.0f;

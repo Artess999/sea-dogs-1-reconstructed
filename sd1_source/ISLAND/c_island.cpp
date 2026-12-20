@@ -64,7 +64,7 @@ dword ISLAND::Init(void *api)
         return result;
 
     result = (dword)m_api->GetService(m_api->GetLayerId(), 3);
-    m_service3 = (SOUND_API *)result;
+    m_soundService = (SOUND_API *)result;
     if (!result)
         return result;
 
@@ -152,7 +152,7 @@ dword ISLAND::ProcessMessage(LPBYTE pData)
             payloadB[1] = msg->m_blockB1;
             dword eventHandle = (dword)m_api->Send_Event_For_Reply(14, 0, 0, g_strFormatSs, 12, payloadA, 12, payloadB);
             m_api->CreateEntityDefault(g_strExplosion, 40, eventHandle);
-            m_service3->PlaySoundByName(g_strIslandHit, (dword)payloadA, 0);
+            m_soundService->PlaySoundByName(g_strIslandHit, (dword)payloadA, 0);
             return 0;
         }
         case 14:

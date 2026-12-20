@@ -98,9 +98,9 @@ dword ABORDAGE_LOADER::Init(void *api)
 
     m_world.api->SetWatcher(1, m_ownShipId, 0);
 
-    m_world.service3 = (SOUND_API *)m_world.api->GetService(m_world.api->GetLayerId(), 3);
+    m_world.m_soundService = (SOUND_API *)m_world.api->GetService(m_world.api->GetLayerId(), 3);
 
-    if (!m_world.service3)
+    if (!m_world.m_soundService)
         return 0;
 
     m_flags = 1;
