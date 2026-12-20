@@ -286,20 +286,20 @@ BOOL CMainMap::Execute(DWORD deltaTime)
                 int nation = m_islands[nearIsland].nation;
                 if (nation < 0)
                 {
-                    strcpy(format, aMapparamisland);
+                    strcpy(format, g_islandNoNationTemplate);
                     g_path->ResolveTemplate(format);
-                    sprintf(buffer, format, m_islands[nearIsland].unk_048);
+                    sprintf(buffer, format, m_islands[nearIsland].displayName);
                 }
                 else
                 {
-                    sprintf(work, aMapS_4, g_worldData.m_nations[nation].name);
+                    sprintf(work, g_islandMessageNationTemplate, g_worldData.m_nations[nation].name);
                     g_path->ResolveTemplate(work);
-                    sprintf(buffer, m_messages[8].text, work, m_islands[nearIsland].unk_048);
+                    sprintf(buffer, m_messages[8].text, work, m_islands[nearIsland].displayName);
                 }
                 if (m_suppressIslandMessage == 0)
                 {
                     SetMessages(1, 8, buffer);
-                    g_api3->v01(aMapisland, 0, 0);
+                    g_api3->v01(g_soundMapIsland, 0, 0);
                 }
             }
             m_nearIsland = nearIsland;
@@ -311,7 +311,7 @@ BOOL CMainMap::Execute(DWORD deltaTime)
             {
                 int month = g_player->m_time.dateParts[4];
                 const char *monthName = (month >= 1 && month <= 12) ? g_monthTable[month - 1] : "";
-                sprintf(buffer, aDS_0, g_player->m_time.dateParts[3], monthName);
+                sprintf(buffer, g_intAndStringFormat, g_player->m_time.dateParts[3], monthName);
                 m_editTime->SetText(buffer);
                 m_cachedSeconds = g_player->m_time.dateParts[0];
                 m_cachedMinutes = g_player->m_time.dateParts[1];
@@ -338,15 +338,15 @@ BOOL CMainMap::Execute(DWORD deltaTime)
             const char *period;
             int displayHour = hour;
             if (hour < 12)
-                period = aAm;
+                period = g_periodAm;
             else
-                period = aPm;
+                period = g_periodPm;
             if (displayHour >= 12)
                 displayHour -= 12;
             if (minute < 10)
-                sprintf(buffer, aDSD0DS, day, monthName, displayHour, minute, period);
+                sprintf(buffer, g_timeFormatSingleDigitMinute, day, monthName, displayHour, minute, period);
             else
-                sprintf(buffer, aDSDDS, day, monthName, displayHour, minute, period);
+                sprintf(buffer, g_timeFormatDoubleDigitMinute, day, monthName, displayHour, minute, period);
             m_editTime->SetText(buffer);
             m_cachedSeconds = g_player->m_time.dateParts[0];
             m_cachedMinutes = g_player->m_time.dateParts[1];
@@ -365,7 +365,7 @@ BOOL CMainMap::Execute(DWORD deltaTime)
                 {
                     int week = g_player->m_time.dateParts[3] / 7;
                     m_lastWeek = week;
-                    g_api3->v01(aMapweek, 0, 0);
+                    g_api3->v01(g_soundMapWeek, 0, 0);
                     if (m_crewAngryFlag != 0 && week != 0)
                     {
                         TryBunt();
@@ -400,14 +400,14 @@ BOOL CMainMap::Execute(DWORD deltaTime)
         if (g_log)
         {
             g_log->v01(&e);
-            g_log->v01(aBoolCmainmapEx);
+            g_log->v01(g_logExecute);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(aBoolCmainmapEx);
+            g_log->v01(g_logExecute);
         throw;
     }
     return 1;

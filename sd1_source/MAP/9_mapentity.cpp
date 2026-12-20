@@ -220,10 +220,10 @@ dword MAP::Init(void *api)
             MapSetScale(g_uiScaleX, g_uiScaleY);
             MapSetCurrentSurface(g_screenSurface);
             g_gameInfo = (MAP_GAME_INFO *)g_api->v31();
-            sprintf(buffer, aResourceIniMap_5);
+            sprintf(buffer, g_mapIniPath);
             if (!MapFileExists(buffer))
             {
-                OutputDebugStringA(aErrorNotFoundI);
+                OutputDebugStringA(g_mapIniNotFoundMessage);
             }
             else
             {
@@ -231,8 +231,8 @@ dword MAP::Init(void *api)
                 g_path = path;
                 if (g_path)
                 {
-                    g_path->GetKey(aCommon_7, aPath, ReturnedString);
-                    const char *cursorName = g_path->GetKey(aCommon_8, aCursor);
+                    g_path->GetKey(g_commonSectionPath, g_pathKey, ReturnedString);
+                    const char *cursorName = g_path->GetKey(g_commonSectionCursor, g_cursorKey);
                     g_cursorTex[0] = MapLoadImage(cursorName, ReturnedString);
                     g_api2d->v07(g_cursorTex[0], &g_cursorBaseRect);
                     g_worldData.LoadAll();
@@ -243,32 +243,32 @@ dword MAP::Init(void *api)
                     g_prevMapIndex = -1;
                     g_mapActive = 1;
                     g_activeMapIndex = 0;
-                    g_shadowTexture = MapLoadImage(aTrans137Tga, ReturnedString);
-                    g_highlightTexture = MapLoadImage(aWhite137Tga, ReturnedString);
-                    g_path->GetKey(aCommon_9, aScrollUp, buffer);
-                    g_scrollUpTex[0] = MapLoadImageVariant(buffer, aNorTga, ReturnedString);
-                    g_scrollUpTex[1] = MapLoadImageVariant(buffer, aHiTga, ReturnedString);
-                    g_scrollUpTex[2] = MapLoadImageVariant(buffer, aDownTga, ReturnedString);
-                    g_path->GetKey(aCommon_10, aScrollDown, buffer);
-                    g_scrollDownTex[0] = MapLoadImageVariant(buffer, aNorTga_0, ReturnedString);
-                    g_scrollDownTex[1] = MapLoadImageVariant(buffer, aHiTga_0, ReturnedString);
-                    g_scrollDownTex[2] = MapLoadImageVariant(buffer, aDownTga_0, ReturnedString);
-                    for (int si = 0; si < 3; ++si)
+                    g_shadowTexture = MapLoadImage(g_shadowTextureFile, ReturnedString);
+                    g_highlightTexture = MapLoadImage(g_highlightTextureFile, ReturnedString);
+                    g_path->GetKey(g_commonSectionScrollUp, g_scrollUpKey, buffer);
+                    g_scrollUpTex[0] = MapLoadImageVariant(buffer, g_scrollUpNormalSuffix, ReturnedString);
+                    g_scrollUpTex[1] = MapLoadImageVariant(buffer, g_scrollUpHighlightSuffix, ReturnedString);
+                    g_scrollUpTex[2] = MapLoadImageVariant(buffer, g_scrollUpPressedSuffix, ReturnedString);
+                    g_path->GetKey(g_commonSectionScrollDown, g_scrollDownKey, buffer);
+                    g_scrollDownTex[0] = MapLoadImageVariant(buffer, g_scrollDownNormalSuffix, ReturnedString);
+                    g_scrollDownTex[1] = MapLoadImageVariant(buffer, g_scrollDownHighlightSuffix, ReturnedString);
+                    g_scrollDownTex[2] = MapLoadImageVariant(buffer, g_scrollDownPressedSuffix, ReturnedString);
+                    for (int scrollIndex = 0; scrollIndex < 3; ++scrollIndex)
                     {
-                        sprintf(buffer, aScrollPolzunD, si);
-                        const char *key = g_path->GetKey(aCommon_11, buffer);
-                        g_scrollTexUp[si] = MapLoadImage(key, ReturnedString);
+                        sprintf(buffer, g_scrollThumbKeyFormat, scrollIndex);
+                        const char *key = g_path->GetKey(g_commonSectionScrollThumb, buffer);
+                        g_scrollTexUp[scrollIndex] = MapLoadImage(key, ReturnedString);
                     }
                     memset(g_unk_10055888, 0, sizeof(g_unk_10055888));
-                    for (int fi = 0; fi < 27; ++fi)
+                    for (int faceIndex = 0; faceIndex < 27; ++faceIndex)
                     {
-                        sprintf(buffer, aFacesFaceDTga, fi);
-                        g_facesTex[fi] = MapLoadImage(buffer, g_emptyPath2);
+                        sprintf(buffer, g_faceTextureFormat, faceIndex);
+                        g_facesTex[faceIndex] = MapLoadImage(buffer, g_emptyPath2);
                     }
-                    for (int ni = 0; ni < g_worldData.m_nationCount; ++ni)
+                    for (int nationIndex = 0; nationIndex < g_worldData.m_nationCount; ++nationIndex)
                     {
-                        sprintf(buffer, aColorS, g_worldData.m_nations[ni].filename);
-                        const char *key = g_path->GetKey(aCommon_12, buffer);
+                        sprintf(buffer, g_nationColorKeyFormat, g_worldData.m_nations[nationIndex].filename);
+                        const char *key = g_path->GetKey(g_commonSectionNationColor, buffer);
                         MapLoadImage(key, ReturnedString);
                     }
                     g_cursorOffsetX = 0;
@@ -284,14 +284,14 @@ dword MAP::Init(void *api)
         if (g_log)
         {
             g_log->v01(&e);
-            g_log->v01(aMapInitVoidApi);
+            g_log->v01(g_logMapInit);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(aMapInitVoidApi);
+            g_log->v01(g_logMapInit);
         throw;
     }
     return 0;
@@ -375,7 +375,7 @@ dword MAP::ProcessMessage(MESSAGE *message)
     if (type == 0x0E)
     {
         char *name = (char *)&message->argument;
-        if (_strcmpi(name, aMap_1) != 0)
+        if (_strcmpi(name, g_mapMessageName) != 0)
         {
             g_pendingIslandOpen = 1;
             strcpy(g_islandNameBuf, name);

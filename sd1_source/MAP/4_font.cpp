@@ -29,7 +29,7 @@ MAP_FONT::MAP_FONT(VAPI *api, API2D *)
     m_api2d = (API2D *)api->v59(api->v50(), 1);
     if (m_api && m_api2d)
     {
-        m_path = new MAP_PATH(aFontsIni, aResourceIni, g_fontLang);
+        m_path = new MAP_PATH(g_fontsIniFilename, g_iniResourceDir, g_fontLang);
         m_tail.fontCount = 0;
         m_scale = 1.0f;
         m_surface = m_api2d->v02(&rc);
@@ -42,7 +42,7 @@ MAP_FONT::MAP_FONT(VAPI *api, API2D *)
     }
     else
     {
-        OutputDebugStringA(aErrorNewfontAp);
+        OutputDebugStringA(g_fontInitErrorMessage);
     }
 }
 
@@ -72,7 +72,8 @@ int MAP_FONT::GetFont(char *faceName, int size)
     MAP_GAME_INFO *info = reinterpret_cast<MAP_GAME_INFO *>(m_api->v31());
     if (info)
     {
-        sscanf(m_path->GetKey(info->name, faceName), aFDDS, &fontScale, &cWeight, &charsetFlag, pszFaceName);
+        sscanf(m_path->GetKey(info->name, faceName), g_fontConfigFormat, &fontScale, &cWeight, &charsetFlag,
+               pszFaceName);
     }
 
     int height = (int)((double)size * (double)scale * (double)fontScale);
@@ -94,7 +95,7 @@ int MAP_FONT::GetFont(char *faceName, int size)
     strcpy(entry->faceName, faceName);
     entry->bold = 0;
     char *lower = _strlwr(entry->faceName);
-    if (!_strcmpi(lower, String2))
+    if (!_strcmpi(lower, g_boldFontName))
         entry->bold = 1;
 
     HGDIOBJ oldFont = SelectObject(m_hdc, entry->font);
@@ -209,17 +210,17 @@ void MAP_FONT::BlendSurfaces(int destSurface, int srcSurface)
         g_blendCol = 0;
         do
         {
-            dword p0 = row[0];
-            dword p1 = row[srcPitch];
-            dword value = p1 | p0;
+            dword pixel0 = row[0];
+            dword pixel1 = row[srcPitch];
+            dword value = pixel1 | pixel0;
             if (value)
             {
-                dword color0 = p0;
+                dword color0 = pixel0;
                 if ((color0 & 0xFFFF0000) == 0)
                     color0 |= (WordToDword(g_blendAverage)) << 16;
                 if ((color0 & 0xFFFF) == 0)
                     color0 |= WordToDword(g_blendAverage);
-                dword color1 = p1;
+                dword color1 = pixel1;
                 if ((color1 & 0xFFFF0000) == 0)
                     color1 |= (WordToDword(g_blendAverage)) << 16;
                 if ((color1 & 0xFFFF) == 0)
@@ -227,14 +228,15 @@ void MAP_FONT::BlendSurfaces(int destSurface, int srcSurface)
                 g_blendP0 = color0;
                 g_blendP1 = color1;
 
-                unsigned int lo = (g_blendP0 & 0x1F001F) + (g_blendP1 & 0x1F001F);
-                unsigned int ch = ((lo & 0xFF) + ((lo >> 16) & 0xFF)) >> 2;
-                unsigned int sh = ((g_blendP0 >> g_blendShift) & 0x1F001F) + ((g_blendP1 >> g_blendShift) & 0x1F001F);
-                unsigned int bl = ((sh & 0xFF) + ((sh >> 16) & 0xFF)) >> 2;
-                value = (bl << g_blendShift) | ch;
-                unsigned int gs = ((g_blendP0 >> 5) & g_blendMask) + ((g_blendP1 >> 5) & g_blendMask);
-                unsigned int gv = ((gs + (gs >> 16)) >> 2) & g_blendMask;
-                value |= gv << 5;
+                unsigned int lowColorSum = (g_blendP0 & 0x1F001F) + (g_blendP1 & 0x1F001F);
+                unsigned int lowColorAvg = ((lowColorSum & 0xFF) + ((lowColorSum >> 16) & 0xFF)) >> 2;
+                unsigned int highColorSum =
+                    ((g_blendP0 >> g_blendShift) & 0x1F001F) + ((g_blendP1 >> g_blendShift) & 0x1F001F);
+                unsigned int highColorAvg = ((highColorSum & 0xFF) + ((highColorSum >> 16) & 0xFF)) >> 2;
+                value = (highColorAvg << g_blendShift) | lowColorAvg;
+                unsigned int greenSum = ((g_blendP0 >> 5) & g_blendMask) + ((g_blendP1 >> 5) & g_blendMask);
+                unsigned int greenAvg = ((greenSum + (greenSum >> 16)) >> 2) & g_blendMask;
+                value |= greenAvg << 5;
             }
             ++row;
             *drow++ = (WORD)value;

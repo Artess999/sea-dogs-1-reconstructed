@@ -17,15 +17,15 @@ void __fastcall MapSetCurrentSurface(dword surface)
     g_currentSurface = surface;
 }
 
-void __stdcall MapSetScale(float sx, float sy)
+void __stdcall MapSetScale(float scaleX, float scaleY)
 {
-    g_scaleX = sx;
-    g_scaleY = sy;
+    g_scaleX = scaleX;
+    g_scaleY = scaleY;
 }
 
 int __fastcall MapFileExists(const char *name)
 {
-    FILE *f = fopen(name, aR_FA3C);
+    FILE *f = fopen(name, g_readMode);
     if (f)
     {
         fclose(f);
@@ -123,7 +123,7 @@ char *__fastcall MapSplitToken(const char *source, char *out, const char *delim)
 void __fastcall MapReadFile(const char *name, void *buf, size_t size)
 {
     memset(buf, 0, size);
-    FILE *f = fopen(name, aRb_0);
+    FILE *f = fopen(name, g_readBinaryMode);
     if (f)
     {
         fread(buf, size, 1, f);
@@ -141,7 +141,7 @@ int __fastcall MapLoadImageVariant(const char *name, const char *suffix, const c
         char *dst = base;
         unsigned int length = (unsigned int)strlen(name) + 1;
         int remaining = (int)length - 2;
-        char delim = aComma_FA40[0];
+        char delim = g_imageNameDelimiter[0];
         if (length != 1)
         {
             do
@@ -159,7 +159,7 @@ int __fastcall MapLoadImageVariant(const char *name, const char *suffix, const c
     {
         base[0] = 0;
     }
-    sprintf(buffer, aSS_0, base, suffix);
+    sprintf(buffer, g_imageVariantNameFormat, base, suffix);
     return MapLoadImage(buffer, prefix);
 }
 

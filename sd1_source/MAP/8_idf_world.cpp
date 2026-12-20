@@ -35,13 +35,13 @@ IDF::~IDF()
 
 BOOL IDF::Open(const char *file)
 {
-    HANDLE h = CreateFileA(file, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
-    m_hFile = h;
-    if (h == INVALID_HANDLE_VALUE)
+    HANDLE fileHandle = CreateFileA(file, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
+    m_hFile = fileHandle;
+    if (fileHandle == INVALID_HANDLE_VALUE)
         return 0;
-    if (!h)
+    if (!fileHandle)
         return 0;
-    SetFilePointer(h, 0, 0, FILE_BEGIN);
+    SetFilePointer(fileHandle, 0, 0, FILE_BEGIN);
     DWORD bytesRead;
     if (!ReadFile(m_hFile, &m_004, 12, &bytesRead, 0))
         return 0;

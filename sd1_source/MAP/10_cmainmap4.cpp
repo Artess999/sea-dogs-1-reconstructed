@@ -8,12 +8,12 @@
 
 struct MAP_EVENT_MESSAGE
 {
-    int pad_00;    // +0x00
+    int unk_00;    // +0x00
     int id;        // +0x04
-    int pad_08;    // +0x08
-    int pad_0C;    // +0x0C
+    int unk_08;    // +0x08
+    int unk_0C;    // +0x0C
     int value;     // +0x10
-    int pad_14;    // +0x14
+    int unk_14;    // +0x14
     char text[1];  // +0x18
 };
 
@@ -51,14 +51,14 @@ void CMainMap::OpenIsland(char *newIslandName, BOOL setShip)
         if (g_log)
         {
             g_log->v01(&e);
-            g_log->v01(aVoidCmainmapOp);
+            g_log->v01(g_logOpenIslandByName);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(aVoidCmainmapOp);
+            g_log->v01(g_logOpenIslandByName);
         throw;
     }
 }
@@ -90,14 +90,14 @@ void CMainMap::OpenIsland(long islandIndex, long cell)
         if (g_log)
         {
             g_log->v01(&e);
-            g_log->v01(aVoidCmainmapOp_0);
+            g_log->v01(g_logOpenIslandByIndex);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(aVoidCmainmapOp_0);
+            g_log->v01(g_logOpenIslandByIndex);
         throw;
     }
 }
@@ -180,14 +180,14 @@ BOOL CMainMap::ProcessMessage(LPBYTE data)
         if (g_log)
         {
             g_log->v01(&e);
-            g_log->v01(aBoolCmainmapPr);
+            g_log->v01(g_logProcessMessageData);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(aBoolCmainmapPr);
+            g_log->v01(g_logProcessMessageData);
         throw;
     }
 }
@@ -299,14 +299,14 @@ BOOL CMainMap::ProcessMessage(DWORD msg, DWORD wParam, DWORD lParam)
         if (g_log)
         {
             g_log->v01(&e);
-            g_log->v01(aBoolCmainmapPr_0);
+            g_log->v01(g_logProcessMessage);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(aBoolCmainmapPr_0);
+            g_log->v01(g_logProcessMessage);
         throw;
     }
     return 1;
@@ -324,7 +324,7 @@ void CMainMap::DrawIslands()
             MapBlitScaled(m_canvasSurface, m_backgroundSurface, &edit->m_rect, 0, 0, 0);
             int outWidth = 0;
             int outHeight = 0;
-            g_font->MeasureText(edit->m_fontName, edit->m_fontSize, 1, aWicked, &outWidth, &outHeight);
+            g_font->MeasureText(edit->m_fontName, edit->m_fontSize, 1, g_islandListMeasureChars, &outWidth, &outHeight);
             int line = 0;
             int start = m_scroll->m_scrollPos;
             int end = start + m_scroll->m_pageSize;
@@ -345,7 +345,7 @@ void CMainMap::DrawIslands()
                     MapBlitRect(m_canvasSurface, g_highlightTexture, &hl, 0);
                 }
                 MapDrawText(g_font, edit->m_fontName, edit->m_fontSize, m_canvasSurface, x, y, 0, 1,
-                            (COLORREF)edit->m_color, aS_6, m_islands[islandIndex].unk_048);
+                            (COLORREF)edit->m_color, g_islandListTextFormat, m_islands[islandIndex].displayName);
                 ++line;
             }
             m_redraw = 1;
@@ -356,14 +356,14 @@ void CMainMap::DrawIslands()
         if (g_log)
         {
             g_log->v01(&e);
-            g_log->v01(aVoidCmainmapDr);
+            g_log->v01(g_logDrawIslands);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(aVoidCmainmapDr);
+            g_log->v01(g_logDrawIslands);
         throw;
     }
 }
@@ -378,7 +378,7 @@ void CMainMap::DrawAnchors()
             MapBlitScaled(m_canvasSurface, m_backgroundSurface, &edit->m_rect, 0, 0, 0);
             int outWidth = 0;
             int outHeight = 0;
-            g_font->MeasureText(edit->m_fontName, edit->m_fontSize, 1, aWicked_0, &outWidth, &outHeight);
+            g_font->MeasureText(edit->m_fontName, edit->m_fontSize, 1, g_anchorListMeasureChars, &outWidth, &outHeight);
             int line = 0;
             for (int i = 0; i < m_anchorCount; ++i)
             {
@@ -394,7 +394,7 @@ void CMainMap::DrawAnchors()
                     MapBlitRect(m_canvasSurface, g_highlightTexture, &hl, 0);
                 }
                 MapDrawText(g_font, edit->m_fontName, edit->m_fontSize, m_canvasSurface, x, y, 0, 1,
-                            (COLORREF)edit->m_color, aS_7, m_anchors[i].pos);
+                            (COLORREF)edit->m_color, g_anchorListTextFormat, m_anchors[i].pos);
                 ++line;
             }
             m_redraw = 1;
@@ -405,14 +405,14 @@ void CMainMap::DrawAnchors()
         if (g_log)
         {
             g_log->v01(&e);
-            g_log->v01(aVoidCmainmapDr_0);
+            g_log->v01(g_logDrawAnchors);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(aVoidCmainmapDr_0);
+            g_log->v01(g_logDrawAnchors);
         throw;
     }
 }
@@ -448,14 +448,14 @@ void CMainMap::DrawIslandsFlags()
         if (g_log)
         {
             g_log->v01(&e);
-            g_log->v01(aVoidCmainmapDr_1);
+            g_log->v01(g_logDrawIslandsFlags);
         }
         throw;
     }
     catch (...)
     {
         if (g_log)
-            g_log->v01(aVoidCmainmapDr_1);
+            g_log->v01(g_logDrawIslandsFlags);
         throw;
     }
 }
