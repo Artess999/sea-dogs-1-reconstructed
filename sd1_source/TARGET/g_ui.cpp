@@ -83,7 +83,7 @@ dword TARGET::Realize(dword delta, dword viewIndex)
             glassLevel = 4;
     }
 
-    m_service->v27(7, 0);
+    m_service->SetRenderState(7, 0);
 
     m_panelTimer -= (int)delta;
     if (m_panelTimer <= 0)
@@ -93,13 +93,13 @@ dword TARGET::Realize(dword delta, dword viewIndex)
     else if (m_showFlag)
     {
         dword previousState;
-        int stateWasSet = (int)m_service->v28(0x11, &previousState);
-        m_service->v27(0x11, 1);
+        int stateWasSet = (int)m_service->GetRenderState(0x11, (dword)&previousState);
+        m_service->SetRenderState(0x11, 1);
         m_leftPanel.Draw();
         m_rightPanel.Draw();
         m_centerPanel.Draw();
         if (!stateWasSet)
-            m_service->v27(0x11, previousState);
+            m_service->SetRenderState(0x11, previousState);
 
         int size[2];
         m_api->GetScreenSize(size);
@@ -135,8 +135,8 @@ dword TARGET::Realize(dword delta, dword viewIndex)
         m_matrix.m[14] += m_matrix.m[10] * 1.8f;
         if (m_stateA)
         {
-            m_service->v35(&m_matrix);
-            m_service->v14((dword)m_handle);
+            m_service->ApplyTransform((dword)&m_matrix);
+            m_service->AnimateInstance((dword)m_handle);
         }
     }
 
@@ -144,17 +144,17 @@ dword TARGET::Realize(dword delta, dword viewIndex)
     {
         UpdateGeometry();
 
-        m_service->v27(0x0F, 0);
-        m_service->v27(0x1B, 1);
-        m_service->v27(0x13, 1);
-        m_service->v27(0x14, 3);
-        m_service->v27(3, 3);
+        m_service->SetRenderState(0x0F, 0);
+        m_service->SetRenderState(0x1B, 1);
+        m_service->SetRenderState(0x13, 1);
+        m_service->SetRenderState(0x14, 3);
+        m_service->SetRenderState(3, 3);
 
         for (int faceIndex = 0; faceIndex < 4; ++faceIndex)
-            m_service->v12(&Default.m_faces[faceIndex * 4], g_textureFill);
+            m_service->DrawProjectedTriangles((dword)&Default.m_faces[faceIndex * 4], g_textureFill);
 
-        m_service->v27(0x1B, 0);
-        m_service->v27(3, 1);
+        m_service->SetRenderState(0x1B, 0);
+        m_service->SetRenderState(3, 1);
 
         int size[2];
         m_api->GetScreenSize(size);
@@ -164,12 +164,12 @@ dword TARGET::Realize(dword delta, dword viewIndex)
 
         TARGET_QUAD quad;
         quad.Setup(cx - half, cx + half, cy + 1.0f, cy - 1.0f);
-        m_service->v12(&quad.face[0], g_textureTube);
-        m_service->v12(&quad.face[3], g_textureTube);
+        m_service->DrawProjectedTriangles((dword)&quad.face[0], g_textureTube);
+        m_service->DrawProjectedTriangles((dword)&quad.face[3], g_textureTube);
 
         quad.Setup(cx - 1.0f, cx + 1.0f, cy + half, cy - half);
-        m_service->v12(&quad.face[0], g_textureTube);
-        m_service->v12(&quad.face[3], g_textureTube);
+        m_service->DrawProjectedTriangles((dword)&quad.face[0], g_textureTube);
+        m_service->DrawProjectedTriangles((dword)&quad.face[3], g_textureTube);
 
         if (cameraEntity && m_items)
         {
@@ -201,8 +201,8 @@ dword TARGET::Realize(dword delta, dword viewIndex)
             dword hitFlag = 0;
             dword hitParam = 0;
             float hitPoint[3];
-            float hitFraction =
-                m_service->v32(rayStart, rayEnd, &hitId, &hitFlag, &hitParam, hitPoint, 0x18, filterIds);
+            float hitFraction = m_service->TraceModel((dword)rayStart, (dword)rayEnd, (dword)&hitId, (dword)&hitFlag,
+                                                      (dword)&hitParam, (dword)hitPoint, 0x18, (dword)filterIds);
 
             if (hitFraction <= 1.0f)
             {
@@ -299,6 +299,6 @@ dword TARGET::Realize(dword delta, dword viewIndex)
         }
     }
 
-    m_service->v27(7, 1);
+    m_service->SetRenderState(7, 1);
     return 0;
 }

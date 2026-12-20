@@ -53,7 +53,7 @@ dword TARGET::Init(void *api)
     if (!api)
         return 0;
 
-    m_service = (TARGET_SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
+    m_service = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     if (!m_service)
         return 0;
 
@@ -105,7 +105,7 @@ dword TARGET::Init(void *api)
     m_flags = 0x213;
     m_cameraFollowId = (dword)m_api->FindEntityByName(g_strCameraFollowEntity, 0);
     m_handle = (long)m_api->LoadResourceByName(1, g_strPriceListAnimationFile);
-    m_scrollMax = (int)m_service->v23((dword)m_handle, 0.0f);
+    m_scrollMax = (int)m_service->ComputeAnimation((dword)m_handle, 0.0f);
 
     {
         m_api->GetScreenSize(size);
@@ -113,7 +113,8 @@ dword TARGET::Init(void *api)
         g_scaleY = (float)size[1] * 0.0016666667f;
     }
 
-    m_service->v19((dword)m_handle, m_boundsA, m_boundsB);
+    m_service->GetBounds(DwordBitsToFloat((dword)m_handle), PointerBitsToFloat(m_boundsA),
+                         PointerBitsToFloat(m_boundsB));
 
     m_value[2] = 5.0f;
     m_scroll = 0.0f;
@@ -124,8 +125,8 @@ dword TARGET::Init(void *api)
     m_stateA = 0;
     m_stateB = 0;
 
-    g_textureFill = m_service->v06(g_strTrubaTextureFile);
-    g_textureTube = m_service->v06(g_strToolbarWhiteFillTextureFile);
+    g_textureFill = m_service->LoadTextureResource((dword)g_strTrubaTextureFile);
+    g_textureTube = m_service->LoadTextureResource((dword)g_strToolbarWhiteFillTextureFile);
 
     UpdateGeometry();
     m_showFlag = 0;
@@ -138,8 +139,8 @@ dword TARGET::Init(void *api)
             RECT textureRect = {0, 0, 0x100, 0x40};
             RECT sourceRect = {0, 1, 0x100, 0x34};
             OffsetRect(&destRect, 5, 5);
-            m_leftPanel.SetupTextured(m_service->v06(g_strMessageTerminalTexture), destRect, m_service, textureRect,
-                                      sourceRect);
+            m_leftPanel.SetupTextured(m_service->LoadTextureResource((dword)g_strMessageTerminalTexture), destRect,
+                                      m_service, textureRect, sourceRect);
         }
 
         {
@@ -149,8 +150,8 @@ dword TARGET::Init(void *api)
             RECT smallSourceRect = {0, 1, 0x40, 0x34};
             RECT panelRect = {0, 0, 0x100, 0x32};
             OffsetRect(&panelRect, size[2] - 0x105, 5);
-            m_rightPanel.SetupTextured(m_service->v06(g_strMessageTerminalTexture_0), panelRect, m_service, textureRect,
-                                       sourceRect);
+            m_rightPanel.SetupTextured(m_service->LoadTextureResource((dword)g_strMessageTerminalTexture_0), panelRect,
+                                       m_service, textureRect, sourceRect);
 
             int width = size[2] - 0x1FA;
             if (width < 0x40)
@@ -160,8 +161,8 @@ dword TARGET::Init(void *api)
             panelRect.right = width;
             panelRect.bottom = 0x32;
             OffsetRect(&panelRect, (size[2] - width) / 2, 5);
-            m_centerPanel.SetupTextured(m_service->v06(g_strMessageTerminalSegmentTexture), panelRect, m_service,
-                                        smallTextureRect, smallSourceRect);
+            m_centerPanel.SetupTextured(m_service->LoadTextureResource((dword)g_strMessageTerminalSegmentTexture),
+                                        panelRect, m_service, smallTextureRect, smallSourceRect);
         }
     }
 
@@ -355,7 +356,7 @@ dword TARGET::Execute(dword delta)
             m_scrollSpeed = -m_scrollSpeed;
             m_scroll = 0.0f;
         }
-        m_service->v23((dword)m_handle, m_scroll);
+        m_service->ComputeAnimation((dword)m_handle, m_scroll);
     }
     return 0;
 }
