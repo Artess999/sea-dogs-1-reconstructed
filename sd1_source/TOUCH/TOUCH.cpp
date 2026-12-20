@@ -29,22 +29,20 @@ dword TOUCH::Execute(dword delta)
 
     for (long i = 0; i < m_count; ++i)
     {
-        SCENE *scene = (SCENE *)m_items[i];
-        scene->s11(step);
+        SHIP_API *scene = (SHIP_API *)m_items[i];
+        scene->OnWave(step);
     }
 
     for (long j = 0; j < m_count; ++j)
     {
-        SCENE *scene = (SCENE *)m_items[j];
-        dword *dst = scene->dst;
-        const dword *src = scene->src;
-        dst[0] = src[0];
-        dst[1] = src[1];
-        dst[2] = src[2];
-        dst[3] = src[3];
-        dst[4] = src[4];
-        dst[5] = src[5];
-        m_service->UpdateEntityTransform(scene->id);
+        SHIP_API *scene = (SHIP_API *)m_items[j];
+        scene->m_value[0] = scene->m_pos.x;
+        scene->m_value[1] = scene->m_pos.y;
+        scene->m_value[2] = scene->m_pos.z;
+        scene->m_value[3] = scene->m_ang.x;
+        scene->m_value[4] = scene->m_ang.y;
+        scene->m_value[5] = scene->m_ang.z;
+        m_service->UpdateEntityTransform(scene->m_id);
     }
     return 1;
 }
