@@ -163,7 +163,7 @@ void SHIP::WaveMotion(float ftime)
         int gridXCounter;
         float workImpulseSum;
 
-        dword seaId = m_api->v42(aSea, 0);
+        dword seaId = m_api->v42(g_strEntityTypeSea, 0);
         seaService = (SHIP_SEA *)(dword)m_api->v40(seaId);
         if (seaService)
         {
@@ -200,53 +200,53 @@ void SHIP::WaveMotion(float ftime)
             lateralForceAmount = meanSurfaceHeight * m_matrix.m10 * 0.1f;
             waveHeaveForceY = meanSurfaceHeight * m_matrix.m11;
             longitudinalForce = meanSurfaceHeight * m_matrix.m12 * 0.1f;
-            workImpulseSum = waveHeaveForceY + m_waveA.y;
+            workImpulseSum = waveHeaveForceY + m_waveDamping.y;
             float newSpeedY = workImpulseSum + m_state.m_speed.y;
             m_state.m_speed.y = newSpeedY;
-            m_waveA.y = newSpeedY * -0.15000001f;
+            m_waveDamping.y = newSpeedY * -0.15000001f;
             m_state.m_pos.y = newSpeedY * ftime + m_state.m_pos.y;
             if (newSpeedY < 0.0f)
             {
                 lateralForceAmount = lateralForceAmount * -0.1f;
                 longitudinalForce = longitudinalForce * -0.1f;
             }
-            float lateralXDrive = lateralForceAmount * 10.0f + m_waveA.x;
+            float lateralXDrive = lateralForceAmount * 10.0f + m_waveDamping.x;
             workImpulseSum = lateralXDrive;
-            float waveXDriftVelocity = lateralXDrive + m_waveC.x;
-            m_waveC.x = waveXDriftVelocity;
-            m_waveA.x = waveXDriftVelocity * -0.1f;
+            float waveXDriftVelocity = lateralXDrive + m_waveDrift.x;
+            m_waveDrift.x = waveXDriftVelocity;
+            m_waveDamping.x = waveXDriftVelocity * -0.1f;
             m_state.m_pos.x = waveXDriftVelocity * ftime + m_state.m_pos.x;
-            float zForwardDrive = longitudinalForce * 10.0f + m_waveA.z;
+            float zForwardDrive = longitudinalForce * 10.0f + m_waveDamping.z;
             workImpulseSum = zForwardDrive;
-            float zWaveVelocity = zForwardDrive + m_waveC.z;
-            m_waveC.z = zWaveVelocity;
-            m_waveA.z = zWaveVelocity * -0.1f;
+            float zWaveVelocity = zForwardDrive + m_waveDrift.z;
+            m_waveDrift.z = zWaveVelocity;
+            m_waveDamping.z = zWaveVelocity * -0.1f;
             m_state.m_pos.z = zWaveVelocity * ftime + m_state.m_pos.z;
             boxExtent = (float)sqrt(m_boxX * m_boxX + m_boxY * m_boxY + m_boxZ * m_boxZ);
             float sizeReferenceOffset = boxExtent - 0.15409f;
             waveFactor = 0.5f - sizeReferenceOffset * 0.28237516f;
-            workImpulseSum = waveFactor * rollTorqueValue + m_waveB.x;
+            workImpulseSum = waveFactor * rollTorqueValue + m_waveAngularDamping.x;
             float newRollSpeedValue = workImpulseSum + m_state.m_angSpeed.x;
             m_state.m_angSpeed.x = newRollSpeedValue;
             waveFactor = (m_boxZ - 0.142359f) * 0.69566083f + 0.2f;
-            m_waveB.x = -(newRollSpeedValue * waveFactor);
+            m_waveAngularDamping.x = -(newRollSpeedValue * waveFactor);
             m_state.m_ang.x = newRollSpeedValue * ftime + m_state.m_ang.x;
             float pitchTorqueGain = 5.4000001f - sizeReferenceOffset * 3.0510149f;
             waveFactor = pitchTorqueGain;
-            float zTorqueImpulse = pitchTorqueGain * torqueZAxisMoment + m_waveB.z;
+            float zTorqueImpulse = pitchTorqueGain * torqueZAxisMoment + m_waveAngularDamping.z;
             workImpulseSum = zTorqueImpulse;
             float newAngSpeedZ = zTorqueImpulse + m_state.m_angSpeed.z;
             m_state.m_angSpeed.z = newAngSpeedZ;
             waveFactor = (m_boxX - 0.037032001f) * 3.0909405f + 0.02f;
-            m_waveB.z = -(newAngSpeedZ * waveFactor);
+            m_waveAngularDamping.z = -(newAngSpeedZ * waveFactor);
             m_state.m_ang.z = newAngSpeedZ * ftime + m_state.m_ang.z;
             if (fabs(m_state.m_angSpeed.x) > 1.0 || fabs(newAngSpeedZ) > 1.0)
             {
                 unusedZero0 = 0;
                 unusedZero1 = 0;
-                m_waveB.x = 0.0f;
-                m_waveB.y = 0.0f;
-                m_waveB.z = 0.0f;
+                m_waveAngularDamping.x = 0.0f;
+                m_waveAngularDamping.y = 0.0f;
+                m_waveAngularDamping.z = 0.0f;
                 unusedZero2 = 0;
                 unusedZero3 = 0;
                 m_state.m_angSpeed.x = 0.0f;

@@ -45,9 +45,9 @@ dword SHIP::Init(void *apiPtr)
 
     m_state.m_speed = CVECTOR(0.0f);
     m_state.m_angSpeed = CVECTOR(0.0f);
-    m_waveA = CVECTOR(0.0f);
-    m_waveB = CVECTOR(0.0f);
-    m_waveC = CVECTOR(0.0f);
+    m_waveDamping = CVECTOR(0.0f);
+    m_waveAngularDamping = CVECTOR(0.0f);
+    m_waveDrift = CVECTOR(0.0f);
 
     m_flags = 0x11;
     unk_40 = 20;
@@ -75,16 +75,16 @@ dword SHIP::Init(void *apiPtr)
     m_entries = 0;
     m_entryCount = 0;
 
-    m_alphablenderHandle = (int)m_api->v42(aAlphablender, 0);
+    m_alphablenderHandle = (int)m_api->v42(g_strEntityTypeAlphablender, 0);
 
     void *mainDispatch = m_api->v60(-1);
     m_mainPlayer = (PLAYER *)((VAPI *)mainDispatch)->v46(0xBC5, 0, (dword)-1, 0);
 
-    m_explosionHandle = (int)m_api->v42(aExplosionX, 0);
+    m_explosionHandle = (int)m_api->v42(g_strEntityNameExplosionX, 0);
     if (m_explosionHandle == -1)
-        m_explosionHandle = (int)m_api->v35(aExplosionX_0, 34, 0);
+        m_explosionHandle = (int)m_api->v35(g_strEntityTypeExplosionX, 34, 0);
 
-    dword coordId = m_api->v42(aCoordinator_0, 0);
+    dword coordId = m_api->v42(g_strEntityNameCoordinator_0, 0);
     m_coordinator = (SHIP_COORD *)(dword)m_api->v40(coordId);
     m_spawnSettleCounter = 0;
 
@@ -96,26 +96,26 @@ dword SHIP::Init(void *apiPtr)
     if (!m_path)
         return 0;
 
-    m_path->ResolveText(m_textHoldFull, aShipHoldisfull);
-    m_path->ResolveText(m_textYouGot, aShipYougot);
-    m_path->ResolveText(m_textDestroy, aShipDestroy);
-    m_path->ResolveText(m_textExp, aShipExppoints);
-    m_path->ResolveText(m_textCritical, aShipCriticalHi);
+    m_path->ResolveText(m_textHoldFull, g_strTextKeyShipHoldIsFull);
+    m_path->ResolveText(m_textYouGot, g_strTextKeyShipYouGot);
+    m_path->ResolveText(m_textDestroy, g_strTextKeyShipDestroy);
+    m_path->ResolveText(m_textExp, g_strTextKeyShipExpPoints);
+    m_path->ResolveText(m_textCritical, g_strTextKeyShipCriticalHit);
 
     memset(m_goodsNames, 0, sizeof(m_goodsNames));
 
     {
         SHIP_IDF idf;
-        if (idf.Open(FileName))
+        if (idf.Open(g_strWorldsGoodsIdf))
         {
             char pathBuffer[260];
             for (int goodsIndex = 0; goodsIndex < 128; ++goodsIndex)
             {
-                const char *goodsName = idf.GetField(goodsIndex, aFilename_0);
+                const char *goodsName = idf.GetField(goodsIndex, g_strFieldFileName);
                 if (!goodsName)
                     break;
-                sprintf(pathBuffer, aResourceTextsS_0, env->language, goodsName);
-                FILE *goodsFile = fopen(pathBuffer, aRb);
+                sprintf(pathBuffer, g_strPathGoodsNme, env->language, goodsName);
+                FILE *goodsFile = fopen(pathBuffer, g_strFileModeReadBinary);
                 if (goodsFile)
                 {
                     fread(m_goodsNames[goodsIndex], 0x80, 1, goodsFile);
@@ -150,7 +150,7 @@ dword SHIP::Realize(dword delta)
 {
     PLAYER *player = m_player;
     if (!player)
-        throw aShipExecuteZer;
+        throw g_strErrorShipExecuteZeroLogic;
 
     SHIP_PLAYER_HOLDER *enemy = (SHIP_PLAYER_HOLDER *)m_api->v40(m_state.m_enemyId);
     if (enemy && !enemy->m_player)
@@ -160,7 +160,7 @@ dword SHIP::Realize(dword delta)
     try
     {
         if (enemy && enemy->m_player)
-            strcpy(m_state.m_nameA, enemy->m_player->m_profile.m_name);
+            strcpy(m_state.m_enemyName, enemy->m_player->m_profile.m_name);
     }
     catch (int errorCode)
     {
@@ -176,7 +176,7 @@ dword SHIP::Realize(dword delta)
 
     SHIP_PLAYER_HOLDER *other = (SHIP_PLAYER_HOLDER *)m_api->v40(m_state.m_entityId);
     if (other && other->m_player)
-        strcpy(m_state.m_nameB, other->m_player->m_profile.m_name);
+        strcpy(m_state.m_entityName, other->m_player->m_profile.m_name);
 
     if (m_coordinator && m_mainPlayer && m_mainPlayer == player)
     {
@@ -197,7 +197,7 @@ dword SHIP::Realize(dword delta)
                 SHIP_ENTRY *entry = &m_entries[entrySlot];
                 if (entry->m_type == 0xCA)
                 {
-                    m_api->v46(0x15, (dword)entry->m_entityId, 0, aLs, 0x1005, 8, coordinatorData);
+                    m_api->v46(0x15, (dword)entry->m_entityId, 0, g_strFormatLongSlice, 0x1005, 8, coordinatorData);
                 }
             }
         }
@@ -271,7 +271,7 @@ dword SHIP::Realize(dword delta)
 
                     double amount = repair * 0.1f;
                     double planks = ceil(amount - m_state.m_hullRepairFraction);
-                    int taken = repairTarget->TakeGoods(aPlanks, (int)planks);
+                    int taken = repairTarget->TakeGoods(g_strGoodsPlanks, (int)planks);
                     double accum = (double)taken + m_state.m_plankCredit;
                     m_state.m_plankCredit = accum;
                     if (amount > accum)
@@ -399,7 +399,7 @@ int SHIP::AdvancedExecute(dword dtime)
             if (player->m_ship.m_hullCur > 0)
             {
                 if ((byte)rand() == 0xFF)
-                    m_service3->s01(aShipSound, &m_state.m_pos, 0);
+                    m_service3->s01(g_strSoundShip, &m_state.m_pos, 0);
 
                 if (fabs(m_state.m_ang.x) > 0.7 || fabs(m_state.m_ang.z) > 0.7 || m_state.m_pos.y > 0.5f
                     || m_state.m_pos.y < -0.5f)
@@ -413,12 +413,12 @@ int SHIP::AdvancedExecute(dword dtime)
                     m_state.m_angSpeed.x = 0.0f;
                     m_state.m_angSpeed.y = 0.0f;
                     m_state.m_angSpeed.z = 0.0f;
-                    m_waveA.x = 0.0f;
-                    m_waveA.y = 0.0f;
-                    m_waveA.z = 0.0f;
-                    m_waveB.x = 0.0f;
-                    m_waveB.y = 0.0f;
-                    m_waveB.z = 0.0f;
+                    m_waveDamping.x = 0.0f;
+                    m_waveDamping.y = 0.0f;
+                    m_waveDamping.z = 0.0f;
+                    m_waveAngularDamping.x = 0.0f;
+                    m_waveAngularDamping.y = 0.0f;
+                    m_waveAngularDamping.z = 0.0f;
                     m_value[3] = 0.0f;
                     m_value[5] = 0.0f;
                     m_service2->s37(m_id);
@@ -427,7 +427,7 @@ int SHIP::AdvancedExecute(dword dtime)
                 SHIP_IDF idf;
                 bool opened = false;
                 int cargoWeight = 0;
-                dword itemId = m_api->v42(aItem, 0);
+                dword itemId = m_api->v42(g_strEntityNameItem, 0);
                 while (itemId != (dword)-1)
                 {
                     SHIP_ENTITY *item = (SHIP_ENTITY *)m_api->v40(itemId);
@@ -439,18 +439,18 @@ int SHIP::AdvancedExecute(dword dtime)
                     {
                         if (!opened)
                         {
-                            idf.Open(aResourceWorlds_0);
+                            idf.Open(g_strWorldsGoodsIdf_0);
                             opened = true;
                             for (int goodsTypeIndex = 0; goodsTypeIndex < 128; ++goodsTypeIndex)
                             {
-                                if (!idf.GetField(goodsTypeIndex, aName))
+                                if (!idf.GetField(goodsTypeIndex, g_strFieldName))
                                     break;
                                 int type = 0;
                                 int weight = 0;
-                                const char *fieldText = idf.GetField(goodsTypeIndex, aType);
-                                sscanf(fieldText, Format, &type);
-                                fieldText = idf.GetField(goodsTypeIndex, aWeight);
-                                sscanf(fieldText, aD_0, &weight);
+                                const char *fieldText = idf.GetField(goodsTypeIndex, g_strFieldType);
+                                sscanf(fieldText, g_strFormatInt, &type);
+                                fieldText = idf.GetField(goodsTypeIndex, g_strFieldWeight);
+                                sscanf(fieldText, g_strFormatInt_0, &weight);
                                 if (type == 1)
                                 {
                                     cargoWeight +=
@@ -469,11 +469,11 @@ int SHIP::AdvancedExecute(dword dtime)
                         query.m_defaults[2] = 0.1f;
                         query.m_defaults[3] = 0.0f;
                         int amount;
-                        m_api->v46(0x15, itemId, 0, aLl_0, &query.m_goodsIndex, &amount);
+                        m_api->v46(0x15, itemId, 0, g_strFormatLong2_0, &query.m_goodsIndex, &amount);
                         int goodsIndex = query.m_goodsIndex;
                         int weight = 0;
-                        const char *ws = idf.GetField(goodsIndex, aWeight_0);
-                        sscanf(ws, aD_1, &weight);
+                        const char *ws = idf.GetField(goodsIndex, g_strFieldWeight_0);
+                        sscanf(ws, g_strFormatInt_1, &weight);
 
                         if (cargoWeight + amount * weight <= m_state.m_cargoCapacity)
                         {
@@ -482,14 +482,14 @@ int SHIP::AdvancedExecute(dword dtime)
                             player->m_ship.m_goods[goodsIndex] += amount;
                             if (m_state.m_flags & 1)
                             {
-                                m_service3->s01(aShipItem, &m_state.m_pos, 0);
-                                m_service3->s01(aCatch, 0, 0);
-                                int msg = (int)m_api->v42(aMessageTermina_0, 0);
+                                m_service3->s01(g_strSoundShipItem, &m_state.m_pos, 0);
+                                m_service3->s01(g_strSoundCatch, 0, 0);
+                                int msg = (int)m_api->v42(g_strEntityNameMessageTerminal_0, 0);
                                 if (msg >= 0)
                                 {
                                     sprintf(m_formatBuffer, m_textYouGot, amount, m_goodsNames[goodsIndex]);
-                                    m_api->v46(0x0E, (dword)msg, 0, aS_1, (dword)(strlen(m_formatBuffer) + 1),
-                                               m_formatBuffer);
+                                    m_api->v46(0x0E, (dword)msg, 0, g_strFormatSlice_1,
+                                               (dword)(strlen(m_formatBuffer) + 1), m_formatBuffer);
                                 }
                             }
                             m_api->v45(12, 0, itemId, (char *)0);
@@ -507,12 +507,12 @@ int SHIP::AdvancedExecute(dword dtime)
                             }
                             if (!known)
                             {
-                                int msg = (int)m_api->v42(aMessageTermina, 0);
+                                int msg = (int)m_api->v42(g_strEntityNameMessageTerminal, 0);
                                 if (msg >= 0)
                                 {
                                     sprintf(m_formatBuffer, m_textHoldFull, m_goodsNames[goodsIndex]);
-                                    m_api->v46(0x0E, (dword)msg, 0, aS_0, (dword)(strlen(m_formatBuffer) + 1),
-                                               m_formatBuffer);
+                                    m_api->v46(0x0E, (dword)msg, 0, g_strFormatSlice_0,
+                                               (dword)(strlen(m_formatBuffer) + 1), m_formatBuffer);
                                 }
                                 for (int freeTailIndex = 0; freeTailIndex < 32; ++freeTailIndex)
                                 {
@@ -543,7 +543,7 @@ int SHIP::AdvancedExecute(dword dtime)
         }
         else if (m_rotateSoundHandle == -1)
         {
-            m_rotateSoundHandle = (int)m_service3->s01(aShipRotate, &m_state.m_pos, 0);
+            m_rotateSoundHandle = (int)m_service3->s01(g_strSoundShipRotate, &m_state.m_pos, 0);
         }
 
         if (m_stormRemaining > 0.0)
@@ -602,9 +602,9 @@ dword SHIP::f5(dword msg, dword key, dword flags)
             {
                 case 2:
                 {
-                    if (m_state.m_sailLevel < 2 && !m_service3->s13(aSetsail))
+                    if (m_state.m_sailLevel < 2 && !m_service3->s13(g_strCommandSetSail))
                     {
-                        m_service3->s01(aSetsail_0, 0, 0);
+                        m_service3->s01(g_strCommandSetSail_0, 0, 0);
                     }
                     m_state.m_sailLevel++;
                     if (m_state.m_sailLevel >= 3)
@@ -627,9 +627,9 @@ dword SHIP::f5(dword msg, dword key, dword flags)
                 }
                 case 3:
                 {
-                    if (m_state.m_sailLevel > 0 && !m_service3->s13(aBreaksail))
+                    if (m_state.m_sailLevel > 0 && !m_service3->s13(g_strCommandBreakSail))
                     {
-                        m_service3->s01(aBreaksail_0, 0, 0);
+                        m_service3->s01(g_strCommandBreakSail_0, 0, 0);
                     }
                     m_state.m_sailLevel--;
                     if (m_state.m_sailLevel < 0)
@@ -692,16 +692,17 @@ int SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)
         if (!enemy)
             return 0;
 
-        int divisor = _strcmpi(enemy->m_ship.m_model, String2) != 0 ? 200 : 500;
+        int divisor = _strcmpi(enemy->m_ship.m_model, g_strModelNameFort) != 0 ? 200 : 500;
         if (rand() % divisor)
             return 0;
 
         if (iam && (iam->m_profile.m_isPlayer == 1 || enemy->m_profile.m_isPlayer == 1))
         {
-            m_api->v46(0x0E, m_api->v42(aMessageTermina_2, 0), 0, aS_4, strlen(m_textCritical) + 1, m_textCritical);
+            m_api->v46(0x0E, m_api->v42(g_strEntityNameMessageTerminal_2, 0), 0, g_strFormatSlice_4,
+                       strlen(m_textCritical) + 1, m_textCritical);
         }
 
-        m_api->v46(0x0E, (dword)m_explosionHandle, 0, aS_5, 12, &pnt);
+        m_api->v46(0x0E, (dword)m_explosionHandle, 0, g_strFormatSlice_5, 12, &pnt);
 
         iam->m_ship.m_crewCur = 0;
         iam->ApplyDamage(3000, 0);
@@ -716,7 +717,8 @@ int SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)
         if (enemy->m_profile.m_isPlayer == 1)
         {
             sprintf(m_formatBuffer, m_textExp, exp);
-            m_api->v46(0x0E, m_api->v42(aMessageTermina_3, 0), 0, aS_6, strlen(m_formatBuffer) + 1, m_formatBuffer);
+            m_api->v46(0x0E, m_api->v42(g_strEntityNameMessageTerminal_3, 0), 0, g_strFormatSlice_6,
+                       strlen(m_formatBuffer) + 1, m_formatBuffer);
         }
 
         if (iam->m_ship.m_hullCur == 0)
@@ -726,7 +728,7 @@ int SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)
 
             Sink(iam);
 
-            m_service3->s01(aMastFall_0, &m_state.m_pos, 0);
+            m_service3->s01(g_strSoundMastFall_0, &m_state.m_pos, 0);
             srand(GetTickCount());
 
             for (int entrySlot = 2; entrySlot < m_entryCount; ++entrySlot)
@@ -737,7 +739,7 @@ int SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)
                     SHIP_ENTITY *src = (SHIP_ENTITY *)(dword)m_api->v40((dword)entry->m_entityId);
                     if (src->m_flags & 8)
                     {
-                        dword fallId = m_api->v35(aFall_0, 2, 0);
+                        dword fallId = m_api->v35(g_strEntityTypeFall_0, 2, 0);
                         SHIP_ENTITY *tgt = (SHIP_ENTITY *)(dword)m_api->v40(fallId);
                         if (!tgt)
                             break;
@@ -745,11 +747,11 @@ int SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)
                         tgt->m_destX = src->m_matrix.m30;
                         tgt->m_destY = src->m_matrix.m31;
                         tgt->m_destZ = src->m_matrix.m32;
-                        tgt->m_destA = src->m_axisX;
-                        tgt->m_destB = src->m_axisY;
-                        tgt->m_destC = src->m_axisZ;
+                        tgt->m_destAxisX = src->m_axisX;
+                        tgt->m_destAxisY = src->m_axisY;
+                        tgt->m_destAxisZ = src->m_axisZ;
 
-                        m_api->v46(0x0E, tgt->m_entityId, 0, aLfffffff_0, 0x104,
+                        m_api->v46(0x0E, tgt->m_entityId, 0, g_strFallEventFormat_0, 0x104,
                                    (float)(rand() - 0x7FFF) * 0.00000091555529f, 0.4f,
                                    (float)(rand() - 0x7FFF) * 0.00000091555529f, 0.0f, 0.0f,
                                    (float)(rand() - 0x3FFF) * 0.000009155553f, 0.5f);
@@ -815,8 +817,8 @@ int SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)
 int SHIP::Sink(PLAYER *player)
 {
     player->m_state &= ~2u;
-    m_sinkSoundHandle = (int)m_service3->s01(aShipSink, &m_state.m_pos, 1);
-    m_service3->s01(aSayShipSink, 0, 0);
+    m_sinkSoundHandle = (int)m_service3->s01(g_strSoundShipSink, &m_state.m_pos, 1);
+    m_service3->s01(g_strSoundSayShipSink, 0, 0);
 
     int goodsIdx[13] = {0, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18};
     int keptGoods = 0;
@@ -842,7 +844,7 @@ int SHIP::Sink(PLAYER *player)
         if (have > 0)
         {
             int amount = have * rand() / 0x7FFF + 1;
-            dword itemId = m_api->v35(aItem_0, 2, 0);
+            dword itemId = m_api->v35(g_strEntityTypeItem, 2, 0);
 
             float localOffsetX = (float)(rand() - 0x4000) * m_boxX * 0.000030518509f;
             float spreadOffsetZ = (float)spawnIndex * m_boxZ;
@@ -853,8 +855,8 @@ int SHIP::Sink(PLAYER *player)
             float py = localOffsetZ * m_matrix.m21 + localOffsetX * m_matrix.m01 + m_matrix.m31;
             float pz = localOffsetZ * m_matrix.m22 + localOffsetX * m_matrix.m02 + m_matrix.m32;
 
-            m_api->v46(0x0E, itemId, 0, aLlfffFffFff, goodsIndex, amount, px, py, pz, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
-                       0.0f);
+            m_api->v46(0x0E, itemId, 0, g_strItemDropEventFormat, goodsIndex, amount, px, py, pz, 0.0f, 0.0f, 0.0f,
+                       0.0f, 0.0f, 0.0f);
             player->m_ship.m_goods[goodsIndex] = 0;
         }
     }
@@ -875,7 +877,7 @@ int SHIP::Sink(PLAYER *player)
 //    already exist in SHIP.h. SHIP_SERVICE2::s20/s21/s25 are already declared.
 //  - SHIP_SERVICE2::s21 currently returns void*; the existing REA signature is
 //    a typed SHIP_MESH_RESULT*. A typed interface method would avoid the cast.
-//  - All string globals (aLLFff) and constants already exist. The 0.33333334f,
+//  - All string globals (g_strSmokeEventFormat) and constants already exist. The 0.33333334f,
 //    32767.0f and 1000000000.0f literals are bit-exact to flt_1001B4D8,
 //    flt_1001B4DC and 0x4E6E6B28 respectively.
 //  - verts/tris are the same stack outputs reused by both s21 calls in the
@@ -980,8 +982,8 @@ void SHIP::HitEffect(float x, float y, float z, int flag)
         double sinAngle = sin(m_value[4]);
         int eventFlag = (rand() & 1) | 0x600;
 
-        m_api->v46(0x0E, (dword)m_smokeHandle, 0, aLLFff, 600, eventFlag, (double)wx, (double)wy, (double)wz,
-                   (double)cosAngle, sinAngle);
+        m_api->v46(0x0E, (dword)m_smokeHandle, 0, g_strSmokeEventFormat, 600, eventFlag, (double)wx, (double)wy,
+                   (double)wz, (double)cosAngle, sinAngle);
     }
 }
 
@@ -989,7 +991,7 @@ void SHIP::HitEffect(float x, float y, float z, int flag)
 // Notes:
 //  - SHIP_IDF, SHIP_ENTRY, SHIP_SERVICE2, SHIP_DATA globals used below already
 //    exist in SHIP.h / SHIP_data.h.
-//  - aSDirkFt_0 ("%s_dirk.ft") and aSFt_0 ("%s.ft") exist as string globals
+//  - g_strSailDirkTextureFormat_0 ("%s_dirk.ft") and g_strSailTextureFormat_0 ("%s.ft") exist as string globals
 //    and are used instead of inline literals so the reference strings match.
 //  - m_idf.GetField(index, name) is used for both the flag field and the sail
 //    name; the reference does not check player for the non-emb_sail branch
@@ -1003,11 +1005,11 @@ int SHIP::UpdateSails()
     int idfOpened;
     char pathBuffer[64];
 
-    const char *flagTextureName = aCheckerTf_0;
-    idfOpened = m_idf.Open(aResourceWorlds_3);
+    const char *flagTextureName = g_strCheckerTextureFile_0;
+    idfOpened = m_idf.Open(g_strWorldsNationsIdf_0);
     PLAYER *player = m_player;
     if (player && idfOpened)
-        flagTextureName = m_idf.GetField(player->m_profile.m_nationIndex, aFlag_1);
+        flagTextureName = m_idf.GetField(player->m_profile.m_nationIndex, g_strFieldFlag_1);
 
     flagTexture = (word)m_service2->s06(flagTextureName);
 
@@ -1020,24 +1022,24 @@ int SHIP::UpdateSails()
             SHIP_ENTRY *entry = &m_entries[entryIndex];
             if (entry->m_type == 204)
             {
-                m_api->v46(13, entry->m_entityId, 0, aBw_0, 75, (dword)flagTexture);
+                m_api->v46(13, entry->m_entityId, 0, g_strCommandBw_0, 75, (dword)flagTexture);
             }
             if (entry->m_type == 202 && idfOpened)
             {
                 const char *sailBase;
                 if (entry->m_subtype == 6 && m_player && m_player->m_profile.m_monthCount > 4)
                 {
-                    sailBase = m_idf.GetField(m_player->m_profile.m_nationIndex, aEmbSail_0);
+                    sailBase = m_idf.GetField(m_player->m_profile.m_nationIndex, g_strFieldEmbSail_0);
                 }
                 else
                 {
-                    sailBase = m_idf.GetField(m_player->m_profile.m_nationIndex, aSail_1);
+                    sailBase = m_idf.GetField(m_player->m_profile.m_nationIndex, g_strFieldSail_1);
                 }
-                sprintf(pathBuffer, aSDirkFt_0, sailBase);
+                sprintf(pathBuffer, g_strSailDirkTextureFormat_0, sailBase);
                 int textureA = (int)m_service2->s06(pathBuffer);
-                sprintf(pathBuffer, aSFt_0, sailBase);
+                sprintf(pathBuffer, g_strSailTextureFormat_0, sailBase);
                 int textureB = (int)m_service2->s06(pathBuffer);
-                m_api->v46(21, entry->m_entityId, 0, aLll, 0x2000, (dword)textureB, (dword)textureA);
+                m_api->v46(21, entry->m_entityId, 0, g_strFormatLong3, 0x2000, (dword)textureB, (dword)textureA);
             }
             result = entryIndex + 1;
             ++entryIndex;
@@ -1050,9 +1052,9 @@ int SHIP::UpdateSails()
 // SHIP::LoadDef()  (0x10001E60, 3449 bytes)
 //
 // Required additions/notes:
-// - SHIP_BASE needs a dword field at +0x028 (currently inside m_pad_01C;
+// - SHIP_BASE needs a dword field at +0x028 (currently inside unk_01C;
 //   the partial translation erroneously used unk_40/+0x040).  It is named
-//   m_levelOffset below; split m_pad_01C and add `dword m_levelOffset; // +0x028`.
+//   m_levelOffset below; split unk_01C and add `dword m_levelOffset; // +0x028`.
 // - The two "l" format globals at 0x1001D12C and 0x1001D1AC are missing
 //   from SHIP_data.h / 0_data.cpp.  They are declared here as
 //   (char *)"l" and (char *)"l" (both "l"; note g_alphablenderFormat
@@ -1072,14 +1074,14 @@ int SHIP::LoadDef()
     if (hullMax)
         player->m_ship.m_hullRatio = (float)player->m_ship.m_hullCur / (float)hullMax;
 
-    strcpy(m_formatBuffer, aResourceDesc);
+    strcpy(m_formatBuffer, g_strResourceDescDirectory);
     strcat(m_formatBuffer, player->m_ship.m_model);
-    strcat(m_formatBuffer, aDefExt);
+    strcat(m_formatBuffer, g_strDefExtension);
 
     HANDLE file = CreateFileA(m_formatBuffer, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
     if (file == (HANDLE)-1)
     {
-        wsprintfA(g_defErrorBuffer, aMissingDefFile, m_formatBuffer);
+        wsprintfA(g_defErrorBuffer, g_strMissingDefFileFormat, m_formatBuffer);
         throw g_defErrorBuffer;
     }
 
@@ -1128,7 +1130,7 @@ int SHIP::LoadDef()
     }
 
     m_modelId = -1;
-    m_idf.Open(aResourceWorlds);
+    m_idf.Open(g_strWorldsNationsIdf);
     m_cannonId = -1;
     player->m_rig.m_maxRig = 0;
     player->m_rig.m_rigRatio = 0.0f;
@@ -1142,22 +1144,22 @@ int SHIP::LoadDef()
         switch (rec->m_type)
         {
             case 200:
-                typeName = aModel;
+                typeName = g_strEntityTypeModel;
                 break;
             case 201:
-                typeName = aModel_0;
+                typeName = g_strEntityTypeModel_0;
                 break;
             case 202:
-                typeName = aSail;
+                typeName = g_strEntityTypeSail;
                 break;
             case 203:
-                typeName = aCannon;
+                typeName = g_strEntityTypeCannon;
                 break;
             case 204:
-                typeName = aFlag;
+                typeName = g_strEntityTypeFlag;
                 break;
             case 206:
-                typeName = aModel_1;
+                typeName = g_strEntityTypeModel_1;
                 break;
             default:
                 typeName = 0;
@@ -1169,8 +1171,9 @@ int SHIP::LoadDef()
 
         if (rec->m_type == 210 && m_watertrailHandle != -1)
         {
-            m_api->v46(0x0E, (dword)m_watertrailHandle, m_id, aFffFff, rec->m_values[0].f, rec->m_values[1].f,
-                       rec->m_values[2].f, rec->m_values[3].f, rec->m_values[4].f, rec->m_values[5].f);
+            m_api->v46(0x0E, (dword)m_watertrailHandle, m_id, g_strWatertrailEventFormat, rec->m_values[0].f,
+                       rec->m_values[1].f, rec->m_values[2].f, rec->m_values[3].f, rec->m_values[4].f,
+                       rec->m_values[5].f);
         }
 
         SHIP_ENTRY *entry = &m_entries[defRecordIndex];
@@ -1216,8 +1219,8 @@ int SHIP::LoadDef()
                 ammoType = 2;
             player->GetStat(1);
 
-            m_api->v46(0x0E, (dword)m_cannonId, m_id, aLsslff, rec->m_subtype, 12, &linkValues[0].f, 12,
-                       &linkValues[3].f, ammoType, 0.3f, 1.0f);
+            m_api->v46(0x0E, (dword)m_cannonId, m_id, g_strCannonLinkEventFormat, rec->m_subtype, 12, &linkValues[0].f,
+                       12, &linkValues[3].f, ammoType, 0.3f, 1.0f);
             linkValues[0].d = 0;
             linkValues[1].d = 0;
             linkValues[2].d = 0;
@@ -1225,7 +1228,7 @@ int SHIP::LoadDef()
             linkValues[4].d = 0;
             linkValues[5].d = 0;
 
-            m_api->v46(0x7EC, (dword)entry->m_entityId, 0, aS, (dword)(strlen(player->m_ship.m_name) + 1),
+            m_api->v46(0x7EC, (dword)entry->m_entityId, 0, g_strFormatSlice, (dword)(strlen(player->m_ship.m_name) + 1),
                        player->m_ship.m_name);
         }
         else
@@ -1247,9 +1250,9 @@ int SHIP::LoadDef()
             entity->m_destX = linkValues[0].f;
             entity->m_destY = linkValues[1].f;
             entity->m_destZ = linkValues[2].f;
-            entity->m_destA = linkValues[3].f;
-            entity->m_destB = linkValues[4].f;
-            entity->m_destC = linkValues[5].f;
+            entity->m_destAxisX = linkValues[3].f;
+            entity->m_destAxisY = linkValues[4].f;
+            entity->m_destAxisZ = linkValues[5].f;
         }
 
         switch (rec->m_type)
@@ -1281,8 +1284,8 @@ int SHIP::LoadDef()
                 {
                     m_api->v62(1, m_id, 2);
                     m_state.m_flags = 1;
-                    dword cameraId = m_api->v42(aCameraFollow, 0);
-                    m_api->v46(2026, cameraId, m_id, aLl, 1, (dword)m_modelId);
+                    dword cameraId = m_api->v42(g_strCameraFollowEntity, 0);
+                    m_api->v46(2026, cameraId, m_id, g_strFormatLong2, 1, (dword)m_modelId);
                 }
                 break;
 
@@ -1293,21 +1296,21 @@ int SHIP::LoadDef()
                 {
                     const char *sailBase;
                     if (rec->m_subtype == 6 && m_player && m_player->m_profile.m_monthCount > 4)
-                        sailBase = m_idf.GetField(m_player->m_profile.m_nationIndex, aEmbSail);
+                        sailBase = m_idf.GetField(m_player->m_profile.m_nationIndex, g_strFieldEmbSail);
                     else
-                        sailBase = m_idf.GetField(m_player->m_profile.m_nationIndex, aSail_0);
+                        sailBase = m_idf.GetField(m_player->m_profile.m_nationIndex, g_strFieldSail_0);
                     if (!sailBase)
-                        sailBase = aPrProst;
+                        sailBase = g_strSailBaseFallback;
 
                     char pathBuffer[64];
-                    sprintf(pathBuffer, aSDirkFt, sailBase);
+                    sprintf(pathBuffer, g_strSailDirkTextureFormat, sailBase);
                     word firstTex = (word)(m_service2->s06(pathBuffer) & 0xFFFF);
-                    sprintf(pathBuffer, aSFt, sailBase);
+                    sprintf(pathBuffer, g_strSailTextureFormat, sailBase);
                     word secondTex = (word)(m_service2->s06(pathBuffer) & 0xFFFF);
 
                     dword mode = IsMode((int)rec->m_subtype) ? 0u : 2u;
-                    m_api->v46(0x0E, entity->m_entityId, m_id, aLlllLl, rec->m_name, defRecordIndex, (dword)secondTex,
-                               (dword)firstTex, mode, (dword)sailCounter);
+                    m_api->v46(0x0E, entity->m_entityId, m_id, g_strSailEventFormat, rec->m_name, defRecordIndex,
+                               (dword)secondTex, (dword)firstTex, mode, (dword)sailCounter);
                 }
                 ++sailCounter;
                 break;
@@ -1315,19 +1318,19 @@ int SHIP::LoadDef()
             case 204:
                 if (entity)
                 {
-                    const char *flagField = m_idf.GetField(player->m_profile.m_nationIndex, aFlag_0);
+                    const char *flagField = m_idf.GetField(player->m_profile.m_nationIndex, g_strFieldFlag_0);
                     word flagTexture;
                     if (flagField)
                         flagTexture = (word)(m_service2->s06(flagField) & 0xFFFF);
                     else
-                        flagTexture = (word)(m_service2->s06(aCheckerTf) & 0xFFFF);
+                        flagTexture = (word)(m_service2->s06(g_strCheckerTextureFile) & 0xFFFF);
 
-                    m_api->v46(13, entity->m_entityId, m_id, aBw, 75, (dword)flagTexture);
+                    m_api->v46(13, entity->m_entityId, m_id, g_strCommandBw, 75, (dword)flagTexture);
                     if (rec->m_subtype == 2)
-                        m_api->v46(13, entity->m_entityId, m_id, aB, 81);
+                        m_api->v46(13, entity->m_entityId, m_id, g_strCommandB, 81);
                     else if (rec->m_subtype == 1)
-                        m_api->v46(13, entity->m_entityId, m_id, aB_0, 79);
-                    m_api->v46(13, entity->m_entityId, 0, aBf, 76, 4.5f);
+                        m_api->v46(13, entity->m_entityId, m_id, g_strCommandB_0, 79);
+                    m_api->v46(13, entity->m_entityId, 0, g_strCommandBf, 76, 4.5f);
                 }
                 break;
 
@@ -1347,7 +1350,7 @@ int SHIP::LoadDef()
             m_radius = entity->m_radius;
 
             dword damageDefIndex = entity->m_damageIndex + 1;
-            m_damageHandle = (int)m_api->v35(aDamage, damageDefIndex, 0);
+            m_damageHandle = (int)m_api->v35(g_strEntityTypeDamage, damageDefIndex, 0);
             SHIP_ENTITY *damageEntity = (SHIP_ENTITY *)m_api->v40((dword)m_damageHandle);
             if (damageEntity)
             {
@@ -1356,12 +1359,12 @@ int SHIP::LoadDef()
             }
             m_api->v46(0x0E, (dword)m_damageHandle, m_id, (char *)0);
 
-            m_watertrailHandle = (int)m_api->v35(aWatertrail, 40, 0);
+            m_watertrailHandle = (int)m_api->v35(g_strEntityTypeWatertrail, 40, 0);
             SHIP_ENTITY *watertrailEntity = (SHIP_ENTITY *)m_api->v40((dword)m_watertrailHandle);
             if (watertrailEntity)
                 watertrailEntity->m_ownerEntityId = entity->m_entityId;
 
-            m_smokeHandle = (int)m_api->v35(aSmoke, 40, 0);
+            m_smokeHandle = (int)m_api->v35(g_strEntityTypeSmoke, 40, 0);
             SHIP_ENTITY *smoke = (SHIP_ENTITY *)m_api->v40((dword)m_smokeHandle);
             if (smoke)
                 smoke->m_ownerEntityId = entity->m_entityId;
@@ -1397,7 +1400,7 @@ int SHIP::LoadDef()
     {
         SHIP_ENTRY *entry = &m_entries[flagEntryIndex];
         if (entry->m_type == 204)
-            m_api->v46(13, (dword)entry->m_entityId, m_id, aB_1, 90);
+            m_api->v46(13, (dword)entry->m_entityId, m_id, g_strCommandB_1, 90);
     }
 
     return 1;

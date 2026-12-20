@@ -99,7 +99,7 @@ SHIP_PATH::SHIP_PATH(const char *sub, const char *logic, const char *lang)
         strcpy(m_lang, lang);
     m_iniFile[0] = 0;
     if (lang)
-        sprintf(m_iniFile, aResourceTextsS, lang);
+        sprintf(m_iniFile, g_strInterfaceIniPathFormat, lang);
 }
 
 const char *SHIP_PATH::ResolveIni(char *source)
@@ -140,7 +140,8 @@ const char *SHIP_PATH::ResolveIni(char *source)
                 cursor = 0;
             }
             returnedString[0] = 0;
-            GetPrivateProfileStringA(AppName, keyName, Default, returnedString, 0x400u, m_iniFile);
+            GetPrivateProfileStringA(g_strIniSectionMain, keyName, g_strIniDefaultValue, returnedString, 0x400u,
+                                     m_iniFile);
             strcat(destination, returnedString);
             nextDelimiter = SHIP_FindDelimiter(cursor, "#");
         } while (nextDelimiter);
@@ -159,7 +160,7 @@ const char *SHIP_PATH::ResolveText(char *buffer, const char *key)
     {
         if (key)
         {
-            sprintf(buffer, aS_7, key);
+            sprintf(buffer, g_strIniKeyFormat_0, key);
             return ResolveIni(buffer);
         }
     }
@@ -526,8 +527,8 @@ int PLAYER::GetStat(int index)
 //      m_state.m_sailLevel=0; m_stormRemaining=m_stormStrength=0;
 //      m_sinkSoundHandle=m_rotateSoundHandle=-1; m_mainPlayer=0; m_damageTimer=0;
 //      m_tailIds[32]=0xFFFFFFFF; m_state.m_sinkAngVelX/Y/Z=0;
-//      unk_48C0=0; strcpy(m_state.m_nameA, g_defaultEnemyName);
-//      strcpy(m_state.m_nameB, g_defaultEntityName); m_steerLeft=m_steerRight=0;
+//      unk_48C0=0; strcpy(m_state.m_enemyName, g_defaultEnemyName);
+//      strcpy(m_state.m_entityName, g_defaultEntityName); m_steerLeft=m_steerRight=0;
 //      m_path=0; m_waypoints=0.
 //  - No new fields, interfaces or strings are required. Keep `name` unused.
 

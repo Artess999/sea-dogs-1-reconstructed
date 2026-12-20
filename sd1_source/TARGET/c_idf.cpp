@@ -7,7 +7,7 @@ TARGET_IDF::TARGET_IDF()
 {
     m_recordCount = 0;
     m_hFile = 0;
-    m_header2 = 0;
+    unk_0C = 0;
     m_offsets = 0;
     m_keys = 0;
     m_currentRecord = (dword)-1;
@@ -41,7 +41,7 @@ BOOL TARGET_IDF::Open(const char *filename)
 
     SetFilePointer(m_hFile, 0, NULL, FILE_BEGIN);
     DWORD bytesRead;
-    if (!ReadFile(m_hFile, &m_header0, 12, &bytesRead, NULL))
+    if (!ReadFile(m_hFile, &unk_04, 12, &bytesRead, NULL))
         goto fail;
     if (!LoadIndex())
         return 0;

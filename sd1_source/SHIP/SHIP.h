@@ -55,7 +55,7 @@ public:
 
 struct SHIP_GAME_INFO_LAYOUT
 {
-    byte pad_000[0x74];
+    byte unk_000[0x74];
     char language[0x34];
 };
 
@@ -245,8 +245,8 @@ struct SHIP_STATE
     float m_navTargetY;   // +0x8C
     float m_navTargetZ;   // +0x90
     dword m_entityId;    // +0x94 (SHIP+0x1EC)
-    char m_nameA[0x20];  // +0x98 (SHIP+0x1F0)
-    char m_nameB[0x20];  // +0xB8 (SHIP+0x210)
+    char m_enemyName[0x20];   // +0x98 (SHIP+0x1F0)
+    char m_entityName[0x20];  // +0xB8 (SHIP+0x210)
 };
 
 struct SHIP_MATRIX
@@ -275,22 +275,22 @@ struct SHIP_DEF_RECORD
 
 struct SHIP_ENTITY
 {
-    byte m_pad_000[0x04];
+    byte unk_000[0x04];
     dword m_entityId;  // +0x04 entity handle used for messages and parent links
-    byte m_pad_008[0x04];
+    byte unk_008[0x04];
     dword m_flags;         // +0x0C
     dword m_meshHandle;    // +0x10 mesh/model handle for service2 queries
-    byte m_pad_014[0x0C];  // +0x14 .. +0x1F
+    byte unk_014[0x0C];    // +0x14 .. +0x1F
     dword m_ownerEntityId;  // +0x20 parent/owner entity id
-    byte m_pad_024[0x04];  // +0x24 .. +0x27
+    byte unk_024[0x04];     // +0x24 .. +0x27
     dword m_damageIndex;   // +0x28 base index of the damage entity definition
-    byte m_pad_02C[0x08];  // +0x2C .. +0x33
+    byte unk_02C[0x08];    // +0x2C .. +0x33
     dword m_ownerShipId;   // +0x34 owning ship id
-    byte m_pad_038[0x18];  // +0x38 .. +0x4F
+    byte unk_038[0x18];    // +0x38 .. +0x4F
     dword m_player;        // +0x50 owning PLAYER pointer
-    byte m_pad_054[0x30];  // +0x54 .. +0x83
+    byte unk_054[0x30];    // +0x54 .. +0x83
     SHIP_MATRIX m_matrix;  // +0x84 .. +0xC3
-    byte m_pad_0C4[0x40];  // +0xC4 .. +0x103
+    byte unk_0C4[0x40];    // +0xC4 .. +0x103
     float m_axisX;         // +0x104
     float m_axisY;         // +0x108
     float m_axisZ;         // +0x10C
@@ -304,13 +304,13 @@ struct SHIP_ENTITY
     dword unk_12C;         // +0x12C
     dword unk_130;         // +0x130
     float m_radius;        // +0x134 collision/bounds radius
-    byte m_pad_138[0x08];  // +0x138 .. +0x13F
+    byte unk_138[0x08];    // +0x138 .. +0x13F
     float m_destX;         // +0x140
     float m_destY;         // +0x144
     float m_destZ;         // +0x148
-    float m_destA;         // +0x14C
-    float m_destB;         // +0x150
-    float m_destC;         // +0x154
+    float m_destAxisX;     // +0x14C
+    float m_destAxisY;     // +0x150
+    float m_destAxisZ;     // +0x154
 };
 
 struct SHIP_MESH_VERTEX
@@ -318,19 +318,19 @@ struct SHIP_MESH_VERTEX
     float x;           // +0x00
     float y;           // +0x04
     float z;           // +0x08
-    byte m_pad[0x1C];  // +0x0C .. +0x27
+    byte unk_0C[0x1C];  // +0x0C .. +0x27
 };
 
 struct SHIP_MESH_RESULT
 {
-    byte m_pad[0x08];
+    byte unk_00[0x08];
     dword m_vertexCount;  // +0x08
     dword m_triangleCount;  // +0x0C
 };
 
 struct SHIP_PLAYER_HOLDER
 {
-    byte m_pad[0x50];
+    byte unk_000[0x50];
     PLAYER *m_player;  // +0x50
 };
 
@@ -374,15 +374,15 @@ public:
     void *m_handle;                // +0x010 initialized to -1 by the constructor
     dword unk_14;                  // +0x014
     dword unk_18;                  // +0x018 set to 1 by the constructor
-    byte m_pad_01C[0x28 - 0x1C];   // +0x01C .. +0x027
+    byte unk_01C[0x28 - 0x1C];     // +0x01C .. +0x027
     dword m_levelOffset;           // +0x028 base offset added to child entry levels
-    byte m_pad_02C[0x40 - 0x2C];   // +0x02C .. +0x03F
+    byte unk_02C[0x40 - 0x2C];     // +0x02C .. +0x03F
     dword unk_40;                  // +0x040 set to 20 by Init
-    byte m_pad_044[0x50 - 0x44];   // +0x044 .. +0x04F
+    byte unk_044[0x50 - 0x44];     // +0x044 .. +0x04F
     PLAYER *m_player;              // +0x050
-    byte m_pad_054[0x84 - 0x54];   // +0x054 .. +0x083
+    byte unk_054[0x84 - 0x54];     // +0x054 .. +0x083
     SHIP_MATRIX m_matrix;          // +0x084 .. +0x0C3
-    byte m_pad_0C4[0x104 - 0xC4];  // +0x0C4 .. +0x103
+    byte unk_0C4[0x104 - 0xC4];    // +0x0C4 .. +0x103
     float unk_104[3];              // +0x104 .. +0x10F zeroed by the constructor
     float m_meshOffsetX;           // +0x110 model mesh offset X
     float m_meshOffsetY;           // +0x114
@@ -394,7 +394,7 @@ public:
     float unk_12C;                 // +0x12C
     float unk_130;                 // +0x130
     float m_radius;                // +0x134
-    byte m_pad_138[8];             // +0x138 .. +0x13F
+    byte unk_138[8];               // +0x138 .. +0x13F
     float m_value[6];              // +0x140 .. +0x157
 };
 
@@ -403,8 +403,8 @@ struct SHIP_CONTROL_RECORD
     dword m_key;    // +0x00
     dword unk_04;   // +0x04
     dword unk_08;   // +0x08
-    dword m_code1;  // +0x0C
-    dword m_code2;  // +0x10
+    dword m_primaryCode;    // +0x0C
+    dword m_secondaryCode;  // +0x10
 };
 
 class SHIP_CONTROLS
@@ -447,8 +447,8 @@ public:
         unk_48C0 = 0;
         m_state.m_sinkAngVelY = 0.0f;
         m_state.m_sinkAngVelZ = 0.0f;
-        strcpy(m_state.m_nameA, g_defaultEnemyName);
-        strcpy(m_state.m_nameB, g_defaultEntityName);
+        strcpy(m_state.m_enemyName, g_defaultEnemyName);
+        strcpy(m_state.m_entityName, g_defaultEntityName);
         m_steerLeft = 0;
         m_steerRight = 0;
         m_path = 0;
@@ -493,11 +493,11 @@ public:
     dword m_waypointIndex;        // +0x4740
     void *m_waypoints;            // +0x4744 CVECTOR waypoint array
     byte m_requestNavigator;      // +0x4748 request navigator route on next Move
-    byte m_pad_4749[3];           // +0x4749 .. +0x474B
+    byte unk_4749[3];             // +0x4749 .. +0x474B
     float m_waypointElapsed;      // +0x474C
     float unk_4750;               // +0x4750 set to 1.0 by Init
     byte m_avoidingEnemy;         // +0x4754
-    byte m_pad_4755[3];           // +0x4755 .. +0x4757
+    byte unk_4755[3];             // +0x4755 .. +0x4757
     float m_waypointTurnDir;      // +0x4758 -1/0/1 waypoint turn direction
     dword unk_475C;               // +0x475C
     dword unk_4760;               // +0x4760
@@ -513,9 +513,9 @@ public:
     double m_lastDate;            // +0x4788
     dword unk_4790;               // +0x4790
     dword m_shipMeshHandle;       // +0x4794 main hull mesh handle
-    CVECTOR m_waveA;              // +0x4798
-    CVECTOR m_waveB;              // +0x47A4
-    CVECTOR m_waveC;              // +0x47B0
+    CVECTOR m_waveDamping;        // +0x4798
+    CVECTOR m_waveAngularDamping;  // +0x47A4
+    CVECTOR m_waveDrift;           // +0x47B0
     float unk_47BC;               // +0x47BC set by collisions
     int unk_47C0;                 // +0x47C0 sound handle released by service3 s03
     int m_sinkSoundHandle;        // +0x47C4
@@ -532,7 +532,7 @@ public:
     SHIP_COORD *m_coordinator;    // +0x48C4
     byte m_steerRight;            // +0x48C8 steer input +1 while held
     byte m_steerLeft;             // +0x48C9 steer input -1 while held
-    byte m_pad_48CA[2];           // +0x48CA .. +0x48CB
+    byte unk_48CA[2];             // +0x48CA .. +0x48CB
     dword m_spawnSettleCounter;   // +0x48CC counts initial WaveMotion settling passes
     char m_formatBuffer[0x204];   // +0x48D0 .. +0x4AD3
     SHIP_ENTRY *m_entries;        // +0x4AD4
@@ -571,9 +571,9 @@ extern char g_controlsBuffer[4];
 extern float g_avoidRangeTable[16];
 extern char g_pathLogic[4];
 extern char g_pathSub[4];
-extern char aDefExt[5];
+extern char g_strDefExtension[5];
 extern char g_alphablenderFormat[4];
 extern char g_avoidRangeNeedsInit;
-extern char Default[12];
+extern char g_strIniDefaultValue[12];
 
 #endif

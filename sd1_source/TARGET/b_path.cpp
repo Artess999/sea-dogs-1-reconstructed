@@ -3,13 +3,13 @@
 #include <string.h>
 #include "TARGET.h"
 
-char g_interfaceFormat[] = "RESOURCE\\TEXTS\\%s\\INI\\interface.ini";
-char g_hashA[4] = "#";
-char g_hashB[4] = "#";
-char g_appName[8] = "main";
-char g_hashC[4] = "#";
-char g_keyFormat[5] = "#%s#";
-char g_keyFormatDead[5] = "#%s#";
+char g_strInterfaceIniPath[] = "RESOURCE\\TEXTS\\%s\\INI\\interface.ini";
+char g_iniTagOpenMarker[4] = "#";
+char g_iniTagDelimiter[4] = "#";
+char g_iniSectionName[8] = "main";
+char g_iniTagCloseMarker[4] = "#";
+char g_strIniKeyFormat[5] = "#%s#";
+char g_strIniKeyFormatUnused[5] = "#%s#";
 int g_dead40a = 0x40;
 int g_dead40b = 0x40;
 int g_dead40c = 0x40;
@@ -121,7 +121,7 @@ TARGET_PATH::TARGET_PATH(const char *sub, const char *logic, const char *lang)
 
     m_ini[0] = 0;
     if (lang)
-        sprintf(m_ini, g_interfaceFormat, lang);
+        sprintf(m_ini, g_strInterfaceIniPath, lang);
 }
 
 void TARGET_PATH::ResolveIni(char *source)
@@ -133,17 +133,17 @@ void TARGET_PATH::ResolveIni(char *source)
 
     memset(destination, 0, sizeof(destination));
     cursor = source;
-    const char *marker = FindMarker(source, g_hashA);
+    const char *marker = FindMarker(source, g_iniTagOpenMarker);
     if (marker)
     {
         do
         {
             strncat(destination, cursor, marker - cursor - 1);
-            cursor = ExtractToken(marker, keyName, g_hashB);
+            cursor = ExtractToken(marker, keyName, g_iniTagDelimiter);
             returned[0] = 0;
-            GetPrivateProfileStringA(g_appName, keyName, Default.m_iniDefault, returned, 0x400, m_ini);
+            GetPrivateProfileStringA(g_iniSectionName, keyName, Default.m_iniDefault, returned, 0x400, m_ini);
             strcat(destination, returned);
-            marker = FindMarker(cursor, g_hashC);
+            marker = FindMarker(cursor, g_iniTagCloseMarker);
         } while (marker);
 
         if (cursor)

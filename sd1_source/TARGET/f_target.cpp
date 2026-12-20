@@ -57,7 +57,7 @@ dword TARGET::Init(void *api)
     if (!m_service)
         return 0;
 
-    m_font = m_api->v87(aArial, 10, 2);
+    m_font = m_api->v87(g_strFontNameArial, 10, 2);
     g_targetData.CheckAll();
 
     char pathBuffer[256];
@@ -70,9 +70,9 @@ dword TARGET::Init(void *api)
             TARGET_SHIP *ship = g_targetData.m_ships;
             while (entryIndex < g_targetData.m_shipCount)
             {
-                sprintf(pathBuffer, aResourceTextsS, info->name, ship->m_filename);
+                sprintf(pathBuffer, g_strPathShipsNme, info->name, ship->m_filename);
                 memset(ship->m_name, 0, 0x40);
-                FILE *file = fopen(pathBuffer, aRb);
+                FILE *file = fopen(pathBuffer, g_strFileModeReadBinary);
                 if (file)
                 {
                     fread(ship->m_name, 0x40, 1, file);
@@ -88,9 +88,9 @@ dword TARGET::Init(void *api)
             GAME_ISLAND_VIEW *island = g_targetData.m_islands;
             while (entryIndex < g_targetData.m_islandCount)
             {
-                sprintf(pathBuffer, aResourceTextsS_0, info->name, island->m_40);
+                sprintf(pathBuffer, g_strPathIslandsNme, info->name, island->m_40);
                 memset(island->m_00, 0, 0x40);
-                FILE *file = fopen(pathBuffer, aRb);
+                FILE *file = fopen(pathBuffer, g_strFileModeReadBinary);
                 if (file)
                 {
                     fread(island->m_00, 0x40, 1, file);
@@ -103,8 +103,8 @@ dword TARGET::Init(void *api)
     }
 
     m_flags = 0x213;
-    m_cameraFollowId = (dword)m_api->v42(aCameraFollow, 0);
-    m_handle = (long)m_api->v06(1, aPricelAniCff);
+    m_cameraFollowId = (dword)m_api->v42(g_strCameraFollowEntity, 0);
+    m_handle = (long)m_api->v06(1, g_strPriceListAnimationFile);
     m_scrollMax = (int)m_service->v23((dword)m_handle, 0.0f);
 
     {
@@ -124,8 +124,8 @@ dword TARGET::Init(void *api)
     m_stateA = 0;
     m_stateB = 0;
 
-    g_textureFill = m_service->v06(aTrubaTf);
-    g_textureTube = m_service->v06(aToolbarWhiteZa);
+    g_textureFill = m_service->v06(g_strTrubaTextureFile);
+    g_textureTube = m_service->v06(g_strToolbarWhiteFillTextureFile);
 
     UpdateGeometry();
     m_showFlag = 0;
@@ -138,7 +138,8 @@ dword TARGET::Init(void *api)
             RECT textureRect = {0, 0, 0x100, 0x40};
             RECT sourceRect = {0, 1, 0x100, 0x34};
             OffsetRect(&destRect, 5, 5);
-            m_panel1.SetupTextured(m_service->v06(aIconsMessageTe), destRect, m_service, textureRect, sourceRect);
+            m_leftPanel.SetupTextured(m_service->v06(g_strMessageTerminalTexture), destRect, m_service, textureRect,
+                                      sourceRect);
         }
 
         {
@@ -148,7 +149,8 @@ dword TARGET::Init(void *api)
             RECT smallSourceRect = {0, 1, 0x40, 0x34};
             RECT panelRect = {0, 0, 0x100, 0x32};
             OffsetRect(&panelRect, size[2] - 0x105, 5);
-            m_panel2.SetupTextured(m_service->v06(aIconsMessageTe_0), panelRect, m_service, textureRect, sourceRect);
+            m_rightPanel.SetupTextured(m_service->v06(g_strMessageTerminalTexture_0), panelRect, m_service, textureRect,
+                                       sourceRect);
 
             int width = size[2] - 0x1FA;
             if (width < 0x40)
@@ -158,50 +160,50 @@ dword TARGET::Init(void *api)
             panelRect.right = width;
             panelRect.bottom = 0x32;
             OffsetRect(&panelRect, (size[2] - width) / 2, 5);
-            m_panel3.SetupTextured(m_service->v06(aIconsMtSegment), panelRect, m_service, smallTextureRect,
-                                   smallSourceRect);
+            m_centerPanel.SetupTextured(m_service->v06(g_strMessageTerminalSegmentTexture), panelRect, m_service,
+                                        smallTextureRect, smallSourceRect);
         }
     }
 
     m_panelTimer = 0;
 
-    m_path = new TARGET_PATH(g_emptyB, g_emptyA, info->name);
+    m_path = new TARGET_PATH(g_emptySub, g_emptyLogic, info->name);
 
-    strcpy(m_fmtFortGarrison, aFortGarrison);
+    strcpy(m_fmtFortGarrison, g_strKeyFortGarrison);
     m_path->ResolveIni(m_fmtFortGarrison);
-    strcpy(m_fmtFortCannons, aFortCannons);
+    strcpy(m_fmtFortCannons, g_strKeyFortCannons);
     m_path->ResolveIni(m_fmtFortCannons);
-    strcpy(m_fmtFortDestruct, aFortDestruct);
+    strcpy(m_fmtFortDestruct, g_strKeyFortDestruct);
     m_path->ResolveIni(m_fmtFortDestruct);
-    strcpy(m_fmtFortLocation, aFortLocation);
+    strcpy(m_fmtFortLocation, g_strKeyFortLocation);
     m_path->ResolveIni(m_fmtFortLocation);
-    strcpy(m_fmtShipSkills, aShipSkills);
+    strcpy(m_fmtShipSkills, g_strKeyShipSkills);
     m_path->ResolveIni(m_fmtShipSkills);
-    strcpy(m_fmtShipDamage, aShipDamage);
+    strcpy(m_fmtShipDamage, g_strKeyShipDamage);
     m_path->ResolveIni(m_fmtShipDamage);
-    strcpy(m_fmtShipCrew, aShipCrew);
+    strcpy(m_fmtShipCrew, g_strKeyShipCrew);
     m_path->ResolveIni(m_fmtShipCrew);
-    strcpy(m_fmtShipRealShip, aShipRealShip);
+    strcpy(m_fmtShipRealShip, g_strKeyShipRealShip);
     m_path->ResolveIni(m_fmtShipRealShip);
-    strcpy(m_fmtShipBoat, aShipBoat);
+    strcpy(m_fmtShipBoat, g_strKeyShipBoat);
     m_path->ResolveIni(m_fmtShipBoat);
 
     memset(m_goodsNames, 0, sizeof(m_goodsNames));
 
     TARGET_IDF goodsFile;
-    if (goodsFile.Open(FileName))
+    if (goodsFile.Open(g_strWorldsGoodsIdf))
     {
         m_goodsCount = 0;
         while (1)
         {
-            if (m_goodsCount >= 32 || !goodsFile.FindField(m_goodsCount, aName_6))
+            if (m_goodsCount >= 32 || !goodsFile.FindField(m_goodsCount, g_strFieldName_6))
                 break;
-            const char *fileName = goodsFile.FindField(m_goodsCount, aFilename_6);
+            const char *fileName = goodsFile.FindField(m_goodsCount, g_strFieldFilename_6);
             if (fileName)
             {
-                sprintf(pathBuffer, aResourceTextsS_1, info->name, fileName);
+                sprintf(pathBuffer, g_strPathGoodsNme, info->name, fileName);
                 memset(m_goodsNames[m_goodsCount], 0, 0x40);
-                FILE *file = fopen(pathBuffer, aRb);
+                FILE *file = fopen(pathBuffer, g_strFileModeReadBinary);
                 if (file)
                 {
                     fread(m_goodsNames[m_goodsCount], 0x40, 1, file);
@@ -332,10 +334,10 @@ dword TARGET::Realize(dword delta)
     if (!m_items)
     {
         m_items = m_systemData;
-        m_superiorIdx = m_items->FindItemType(aSuperiorGlass);
-        m_fineIdx = m_items->FindItemType(aFineCraftedGla);
-        m_goodIdx = m_items->FindItemType(aGoodGlass);
-        m_ordinaryIdx = m_items->FindItemType(aOrdinaryGlass);
+        m_superiorIdx = m_items->FindItemType(g_strGoodsSuperiorGlass);
+        m_fineIdx = m_items->FindItemType(g_strGoodsFineCraftedGlass);
+        m_goodIdx = m_items->FindItemType(g_strGoodsGoodGlass);
+        m_ordinaryIdx = m_items->FindItemType(g_strGoodsOrdinaryGlass);
     }
 
     if (m_stateB != 0 || m_scroll != 0.0f)
