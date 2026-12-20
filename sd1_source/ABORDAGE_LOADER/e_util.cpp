@@ -2,9 +2,9 @@
 #include "ABORDAGE_LOADER.h"
 
 // Module initialised data, in reference .data order.
-static long g_extraHandle = -1;
-static int g_dead3000a = 3000;
-static int g_dead3000b = 3000;
+static long g_extraNodeHandle = -1;
+static int unk_3000a = 3000;
+static int unk_3000b = 3000;
 static float g_scaleX = 1.0f;
 static float g_scaleY = 1.0f;
 static long g_currentNode = -1;
@@ -14,11 +14,11 @@ static API2D *g_nodeApi;
 static long g_handles[0x400];
 static int g_handleCount;
 
-int __fastcall InitNodes(API2D *service)
+int __fastcall InitNodes(API2D *nodeApi)
 {
-    g_nodeApi = service;
-    for (int i = 0; i < 0x400; ++i)
-        g_handles[i] = -1234;
+    g_nodeApi = nodeApi;
+    for (int handleIndex = 0; handleIndex < 0x400; ++handleIndex)
+        g_handles[handleIndex] = -1234;
     return -1234;
 }
 
@@ -27,32 +27,32 @@ void __fastcall SetCurrentNode(long handle)
     g_currentNode = handle;
 }
 
-void __stdcall SetScale(float sx, float sy)
+void __stdcall SetScale(float scaleX, float scaleY)
 {
-    g_scaleX = sx;
-    g_scaleY = sy;
+    g_scaleX = scaleX;
+    g_scaleY = scaleY;
 }
 
-BOOL __fastcall GetCursorPoint(LPPOINT lpPoint)
+BOOL __fastcall GetCursorPoint(LPPOINT cursorPoint)
 {
-    return GetCursorPos(lpPoint);
+    return GetCursorPos(cursorPoint);
 }
 
 void ReleaseNodes()
 {
-    for (int i = 0; i < g_handleCount; ++i)
+    for (int handleIndex = 0; handleIndex < g_handleCount; ++handleIndex)
     {
-        if (g_handles[i] >= 0)
-            g_nodeApi->v08((dword)g_handles[i]);
+        if (g_handles[handleIndex] >= 0)
+            g_nodeApi->v08((dword)g_handles[handleIndex]);
     }
-    if (g_extraHandle >= 0)
-        g_nodeApi->v08((dword)g_extraHandle);
+    if (g_extraNodeHandle >= 0)
+        g_nodeApi->v08((dword)g_extraNodeHandle);
     g_handleCount = 0;
 }
 
-long __fastcall AllocateNode(void *desc)
+long __fastcall AllocateNode(void *nodeDesc)
 {
-    long handle = g_nodeApi->v02((RECT *)desc);
+    long handle = g_nodeApi->v02((RECT *)nodeDesc);
     if (handle >= 0)
     {
         g_handles[g_handleCount] = handle;
