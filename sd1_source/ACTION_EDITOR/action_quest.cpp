@@ -22,18 +22,18 @@ ACTION_QUEST_FILE::~ACTION_QUEST_FILE()
     m_data = 0;
 }
 
-int ACTION_QUEST_FILE::SetDirectory(char *dir)
+int ACTION_QUEST_FILE::SetDirectory(char *directory)
 {
-    if (!dir)
+    if (!directory)
         return 0;
-    strcpy(m_dir, dir);
+    strcpy(m_dir, directory);
     return 1;
 }
 
-int ACTION_QUEST_FILE::Open(char *filename)
+int ACTION_QUEST_FILE::Open(char *fileName)
 {
-    strcpy(m_file, filename);
-    wsprintfA(m_path, aSS_0, m_dir, m_file);
+    strcpy(m_file, fileName);
+    wsprintfA(m_path, g_questPathFormatOpen, m_dir, m_file);
     HANDLE hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         return 0;
@@ -48,48 +48,48 @@ int ACTION_QUEST_FILE::Open(char *filename)
     return 1;
 }
 
-int ACTION_QUEST_FILE::LoadRecord(int index)
+int ACTION_QUEST_FILE::LoadRecord(int recordIndex)
 {
-    dword header[3];
-    ACTION_QUEST_RECORD record;
+    dword fileHeader[3];
+    ACTION_QUEST_RECORD recordHeader;
     DWORD bytesRead;
     DWORD recordRead;
     HANDLE hFile;
 
     if (!m_opened)
         return 0;
-    if (!header)
+    if (!fileHeader)
         return 0;
 
-    wsprintfA(m_path, aSS_1, m_dir, m_file);
+    wsprintfA(m_path, g_questPathFormatHeader, m_dir, m_file);
     hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         return 0;
-    if (!ReadFile(hFile, header, 12, &bytesRead, NULL))
+    if (!ReadFile(hFile, fileHeader, 12, &bytesRead, NULL))
     {
         CloseHandle(hFile);
         return 0;
     }
     CloseHandle(hFile);
-    if ((int)header[1] <= 0)
+    if ((int)fileHeader[1] <= 0)
         return 0;
 
-    wsprintfA(m_path, aSS_2, m_dir, m_file);
+    wsprintfA(m_path, g_questPathFormatLoad, m_dir, m_file);
     hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         return 0;
 
     SetFilePointer(hFile, 12, NULL, FILE_BEGIN);
-    for (int i = 0; i < (int)header[1]; ++i)
+    for (int entryIndex = 0; entryIndex < (int)fileHeader[1]; ++entryIndex)
     {
-        if (!ReadFile(hFile, &record, 0x10C, &recordRead, NULL))
+        if (!ReadFile(hFile, &recordHeader, 0x10C, &recordRead, NULL))
         {
             CloseHandle(hFile);
             return 0;
         }
-        if (i == index)
+        if (entryIndex == recordIndex)
         {
-            m_record = record;
+            m_record = recordHeader;
             if (m_record.size > m_dataSize)
             {
                 if (m_data)
@@ -109,59 +109,59 @@ int ACTION_QUEST_FILE::LoadRecord(int index)
                 return 0;
             }
             m_record.data = m_data;
-            m_index = index;
+            m_index = recordIndex;
             CloseHandle(hFile);
             return 1;
         }
-        SetFilePointer(hFile, record.size, NULL, FILE_CURRENT);
+        SetFilePointer(hFile, recordHeader.size, NULL, FILE_CURRENT);
     }
     return 0;
 }
 
 int ACTION_QUEST_FILE::ReadHeader()
 {
-    dword Buffer[3];
+    dword headerBuffer[3];
     DWORD bytesRead;
 
     if (!m_opened)
         return 0;
-    if (!Buffer)
+    if (!headerBuffer)
         return 0;
-    wsprintfA(m_path, aSS_1, m_dir, m_file);
+    wsprintfA(m_path, g_questPathFormatHeader, m_dir, m_file);
     HANDLE hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         return 0;
-    if (!ReadFile(hFile, Buffer, 12, &bytesRead, NULL))
+    if (!ReadFile(hFile, headerBuffer, 12, &bytesRead, NULL))
     {
         CloseHandle(hFile);
         return 0;
     }
     CloseHandle(hFile);
-    memcpy(m_header, Buffer, 12);
+    memcpy(m_header, headerBuffer, 12);
     return (int)m_header[1];
 }
 
-const char *ACTION_QUEST_FILE::GetRecordName(int index)
+const char *ACTION_QUEST_FILE::GetRecordName(int recordIndex)
 {
-    dword Buffer[3];
+    dword headerBuffer[3];
     DWORD bytesRead;
     HANDLE hFile;
 
     if (!m_opened)
         return 0;
-    if (!Buffer)
+    if (!headerBuffer)
         goto fail;
-    wsprintfA(m_path, aSS_1, m_dir, m_file);
+    wsprintfA(m_path, g_questPathFormatHeader, m_dir, m_file);
     hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         goto fail;
-    if (!ReadFile(hFile, Buffer, 12, &bytesRead, NULL))
+    if (!ReadFile(hFile, headerBuffer, 12, &bytesRead, NULL))
     {
         CloseHandle(hFile);
         return 0;
     }
     CloseHandle(hFile);
-    if (!LoadRecord(index))
+    if (!LoadRecord(recordIndex))
         goto fail;
     return m_record.name;
 fail:
