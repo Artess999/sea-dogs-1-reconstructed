@@ -7,21 +7,21 @@ int DT_TEXT::FindTextTag(int start, char **out)
         return -1;
     if (start < 0)
         return -1;
-    int r = start;
+    int tagPos = start;
     while (1)
     {
-        r = FindTag(r, '*', out);
-        if (r < 0)
+        tagPos = FindTag(tagPos, '*', out);
+        if (tagPos < 0)
             return -1;
-        char c = m_rawData[r + 1];
-        if (c == 'T')
-            return r;
-        if (c == 'N' || c == 'L')
+        char tagType = m_rawData[tagPos + 1];
+        if (tagType == 'T')
+            return tagPos;
+        if (tagType == 'N' || tagType == 'L')
             return -1;
-        ++r;
-        if (r < 0)
+        ++tagPos;
+        if (tagPos < 0)
             return -1;
-        if (r > (int)m_fileSize)
+        if (tagPos > (int)m_fileSize)
             return -1;
     }
 }
@@ -32,21 +32,21 @@ int DT_TEXT::FindActionTag(int start, char **out)
         return -1;
     if (start < 0)
         return -1;
-    int r = start;
+    int tagPos = start;
     while (1)
     {
-        r = FindTag(r, '*', out);
-        if (r < 0)
+        tagPos = FindTag(tagPos, '*', out);
+        if (tagPos < 0)
             return -1;
-        char c = m_rawData[r + 1];
-        if (c == 'A')
-            return r;
-        if (c == 'L' || c == 'N')
+        char tagType = m_rawData[tagPos + 1];
+        if (tagType == 'A')
+            return tagPos;
+        if (tagType == 'L' || tagType == 'N')
             return -1;
-        ++r;
-        if (r < 0)
+        ++tagPos;
+        if (tagPos < 0)
             return -1;
-        if (r > (int)m_fileSize)
+        if (tagPos > (int)m_fileSize)
             return -1;
     }
 }
