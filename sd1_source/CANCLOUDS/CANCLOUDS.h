@@ -60,24 +60,24 @@ class CANCLOUDS : public Entity
 public:
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
+    virtual dword f4(dword, dword);
     virtual dword ProcessMessage(MESSAGE *message);
 
-    dword m_04;                         // +0x004
-    dword m_08;                         // +0x008
-    dword m_0C;                         // +0x00C
-    char m_pad[0x74];                   // +0x010 .. +0x083
-    float m_84;                         // +0x084 wind x
-    float m_88;                         // +0x088 wind z
-    float m_8C;                         // +0x08C offset x
-    float m_90;                         // +0x090 offset y
-    float m_94;                         // +0x094 offset z
-    float m_98;                         // +0x098 direction x
-    float m_9C;                         // +0x09C direction y
-    float m_A0;                         // +0x0A0 direction z
-    float m_A4;                         // +0x0A4
-    long m_A8;                          // +0x0A8 lifetime budget
-    float m_AC;                         // +0x0AC spawn accumulator
+    dword m_id;                         // +0x004 word id used by the release event
+    dword unk_08;                       // +0x008
+    dword m_flags;                      // +0x00C set to 1 by Init
+    char pad_010[0x74];                 // +0x010 .. +0x083
+    float m_windX;                      // +0x084 wind x
+    float m_windZ;                      // +0x088 wind z
+    float m_offsetX;                    // +0x08C offset x
+    float m_offsetY;                    // +0x090 offset y
+    float m_offsetZ;                    // +0x094 offset z
+    float m_directionX;                 // +0x098 direction x
+    float m_directionY;                 // +0x09C direction y
+    float m_directionZ;                 // +0x0A0 direction z
+    float unk_A4;                       // +0x0A4 zeroed by Init; not read
+    long m_lifetimeBudget;              // +0x0A8 lifetime budget
+    float m_spawnAccumulator;           // +0x0AC spawn accumulator
     CANCLOUDS_PARTICLE m_particle[20];  // +0x0B0 .. +0x46F
     VAPI *m_api;                        // +0x470
     SERVICE *m_renderer;                // +0x474
