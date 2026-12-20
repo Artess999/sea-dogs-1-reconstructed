@@ -539,7 +539,7 @@ public:
     long SelectNextEntity();
     long MoveEntityToEdge(long id, long down);
     void __cdecl Send_Command(long message, long destination, long source, char *fmt, ...);
-    long __cdecl Send_Message(long message, long destination, long source, char *fmt, ...);
+    long __cdecl Send_Message(long _Message, long _Destination, long _Source, char *_Data_Format, ...);
     void *__cdecl Send_Event_For_Reply(long message, long destination, long source, char *fmt, ...);
     long GetLayerCount();
     void SetWorldState(long mode, long handle, long value);

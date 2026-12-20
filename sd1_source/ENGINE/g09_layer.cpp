@@ -298,15 +298,15 @@ ENGINE_ENTITY *LAYER::GetEntity(int handle)
     return 0;
 }
 
-BOOL LAYER::DeleteEntity(int handle, int freeEntity)
+BOOL LAYER::_DeleteEntity(int Id, int free_entity_memory)
 {
     try
     {
         if (m_entityCount == 0)
             return 0;
         int slotIndex;
-        if (handle >= 10 && handle < 0x2800)
-            slotIndex = m_handleMap[handle];
+        if (Id >= 10 && Id < 0x2800)
+            slotIndex = m_handleMap[Id];
         else
             slotIndex = -1;
         if (slotIndex >= m_entityCount || slotIndex < 0)
@@ -314,18 +314,18 @@ BOOL LAYER::DeleteEntity(int handle, int freeEntity)
         if (m_entities[slotIndex] == 0)
             return 0;
 
-        if (m_executingId1 == handle || m_executingId2 == handle)
+        if (m_executingId1 == Id || m_executingId2 == Id)
         {
-            m_baseApi.Send_Message(12, 0, handle, 0);
+            m_baseApi.Send_Message(12, 0, Id, 0);
             m_entities[slotIndex]->m.m_active = 0;
             return 1;
         }
 
-        if (freeEntity)
+        if (free_entity_memory)
         {
             ENGINE_ENTITY *entity = m_entities[slotIndex];
             if (entity->m.m_flags2 & 1)
-                RemoveWatcherInline(handle);
+                RemoveWatcherInline(Id);
             if (entity->m.m_flags2 & 4)
             {
                 int count = m_eventCount;
@@ -333,7 +333,7 @@ BOOL LAYER::DeleteEntity(int handle, int freeEntity)
                 {
                     for (int j = 0; j < count; ++j)
                     {
-                        if (m_events[j].m_entityHandle == handle)
+                        if (m_events[j].m_entityHandle == Id)
                         {
                             int last = count - 1;
                             m_events[j] = m_events[last];
@@ -349,13 +349,13 @@ BOOL LAYER::DeleteEntity(int handle, int freeEntity)
             {
                 for (int k = 0; k < m_cameraCount; ++k)
                 {
-                    if (m_cameras[k].m_entityA == handle)
+                    if (m_cameras[k].m_entityA == Id)
                         m_cameras[k].m_entityA = -1;
-                    if (m_cameras[k].m_entityB == handle)
+                    if (m_cameras[k].m_entityB == Id)
                         m_cameras[k].m_entityB = -1;
                 }
             }
-            int eventData = handle;
+            int eventData = Id;
             ProcessEvent(2, 4, &eventData);
         }
 
@@ -363,7 +363,7 @@ BOOL LAYER::DeleteEntity(int handle, int freeEntity)
         int serviceId = entity->m.m_serviceId;
         int type = entity->m.m_type;
         ENGINE_ENTITY *savedEntity = 0;
-        if (freeEntity)
+        if (free_entity_memory)
             savedEntity = entity;
         m_entities[slotIndex] = 0;
 
@@ -435,9 +435,9 @@ BOOL LAYER::DeleteEntity(int handle, int freeEntity)
         }
 
         --m_entityCount;
-        if (freeEntity)
+        if (free_entity_memory)
         {
-            m_handleMap[handle] = -1;
+            m_handleMap[Id] = -1;
             m_baseApi.ReleaseLoadedResource(savedEntity);
             if (savedEntity != 0)
                 delete savedEntity;
@@ -601,14 +601,14 @@ int LAYER::CreateEntity(const char *name, const char *category, int configId, in
                 wsprintfA(g_sharedMessageBuffer, g_strEntityDeletedAlt, category);
             else
                 wsprintfA(g_sharedMessageBuffer, g_strEntityDeletedUnknown);
-            DeleteEntity(entity->m.m_id, 1);
+            _DeleteEntity(entity->m.m_id, 1);
             throw;
         }
         int slotIndex = entity->m.m_slotIndex;
         m_entities[slotIndex] = entity;
         if (!ok)
         {
-            DeleteEntity(entity->m.m_id, 1);
+            _DeleteEntity(entity->m.m_id, 1);
             return -1;
         }
 
@@ -652,11 +652,11 @@ int LAYER::AppendStream(const ENGINE_STREAM_PACKET *packet)
     return 1;
 }
 
-int LAYER::TransferMessage(ENGINE_SERVER_MESSAGE *message)
+int LAYER::Transfer_Message(ENGINE_SERVER_MESSAGE *pTemp)
 {
     try
     {
-        int type = (int)message->m_targetId;
+        int type = (int)pTemp->m_targetId;
 
         ENGINE_ENTITY *entity = FindEntityInline(type);
         if (entity != 0)
@@ -672,23 +672,23 @@ int LAYER::TransferMessage(ENGINE_SERVER_MESSAGE *message)
         }
 
         if (type == 0)
-            return ExecuteServerMessage(message);
+            return ExecuteServerMessage(pTemp);
         if (type == 3)
         {
             if (m_exclusiveEntity != 0)
-                return m_exclusiveEntity->ProcessMessage((LPBYTE)message);
+                return m_exclusiveEntity->ProcessMessage((LPBYTE)pTemp);
             return 0;
         }
         if (type == 4)
         {
             ENGINE_ENTITY *target = FindEntityInline(m_selectedEntityId);
             if (target != 0)
-                return target->ProcessMessage((LPBYTE)message);
+                return target->ProcessMessage((LPBYTE)pTemp);
             return 0;
         }
         ENGINE_ENTITY *target = FindEntityInline(type);
         if (target != 0)
-            return target->ProcessMessage((LPBYTE)message);
+            return target->ProcessMessage((LPBYTE)pTemp);
         return 0;
     }
     catch (char *errorText)
@@ -699,32 +699,32 @@ int LAYER::TransferMessage(ENGINE_SERVER_MESSAGE *message)
     }
 }
 
-int LAYER::ExecuteServerMessage(ENGINE_SERVER_MESSAGE *message)
+int LAYER::ExecuteServerMessage(ENGINE_SERVER_MESSAGE *pMData)
 {
     try
     {
-        int event = message->m_event;
+        int event = pMData->m_event;
         switch (event)
         {
             case 11:
             {
-                ENGINE_CREATE_PAYLOAD payload = message->m_payload.m_create;
+                ENGINE_CREATE_PAYLOAD payload = pMData->m_payload.m_create;
                 CreateEntity(payload.m_name, payload.m_category, payload.m_configId, (int)payload.m_unused,
                              payload.m_type, 0);
                 return 0;
             }
             case 12:
-                DeleteEntity(message->m_argument, 1);
+                _DeleteEntity(pMData->m_argument, 1);
                 return 0;
             case 15:
             {
-                int serviceId = (int)message->m_length;
+                int serviceId = (int)pMData->m_length;
                 int count = m_entityCount;
                 for (int i = 0; i < count; ++i)
                 {
                     ENGINE_ENTITY *entity = m_entities[i];
                     if (entity != 0 && entity->m.m_serviceId == serviceId)
-                        entity->ProcessMessage((LPBYTE)message);
+                        entity->ProcessMessage((LPBYTE)pMData);
                 }
                 return 0;
             }
@@ -732,17 +732,17 @@ int LAYER::ExecuteServerMessage(ENGINE_SERVER_MESSAGE *message)
             {
                 int count = m_entityCount;
                 for (int i = 0; i < count; ++i)
-                    m_entities[i]->ProcessMessage((LPBYTE)message);
+                    m_entities[i]->ProcessMessage((LPBYTE)pMData);
                 return 0;
             }
             case 17:
             {
-                dword length = message->m_length;
+                dword length = pMData->m_length;
                 if (length < 0x100)
                 {
-                    memcpy(g_sharedMessageBuffer, message->m_payload.m_text, length);
+                    memcpy(g_sharedMessageBuffer, pMData->m_payload.m_text, length);
                     g_sharedMessageBuffer[length] = 0;
-                    SetExclusiveEntity(message->m_argument, g_sharedMessageBuffer);
+                    SetExclusiveEntity(pMData->m_argument, g_sharedMessageBuffer);
                 }
                 return 0;
             }
@@ -750,7 +750,7 @@ int LAYER::ExecuteServerMessage(ENGINE_SERVER_MESSAGE *message)
                 m_stopFlag = 1;
                 return 0;
             case 34:
-                m_layerMode = message->m_argument;
+                m_layerMode = pMData->m_argument;
                 return 0;
             case 41:
                 return m_layerMode;
@@ -781,7 +781,7 @@ signed int LAYER::ProcessMessages()
                 ENGINE_STREAM_PACKET *packet = (ENGINE_STREAM_PACKET *)(m_streamBuffer + pos);
                 int size = packet->m_size;
                 int next = pos + size;
-                TransferMessage((ENGINE_SERVER_MESSAGE *)packet);
+                Transfer_Message((ENGINE_SERVER_MESSAGE *)packet);
                 result = m_processAbort;
                 if (result)
                     goto cleanup;
@@ -815,7 +815,7 @@ cleanup:
 // Execution.
 // ---------------------------------------------------------------------------
 
-dword LAYER::Execute(dword deltaTime)
+dword LAYER::Execute(dword DeltaTime)
 {
     try
     {
@@ -836,16 +836,16 @@ dword LAYER::Execute(dword deltaTime)
         switch (m_layerMode)
         {
             case 0:
-                ExecuteNormal(deltaTime);
+                ExecuteNormal(DeltaTime);
                 ProcessMessages();
                 return 0;
             case 1:
-                ExecuteExclusive(deltaTime);
+                ExecuteExclusive(DeltaTime);
                 break;
             case 2:
             case 3:
-                ExecuteNormal(deltaTime);
-                ExecuteExclusive(deltaTime);
+                ExecuteNormal(DeltaTime);
+                ExecuteExclusive(DeltaTime);
                 break;
             default:
                 return -1;
@@ -861,13 +861,13 @@ dword LAYER::Execute(dword deltaTime)
     }
 }
 
-int LAYER::ExecuteExclusive(dword deltaTime)
+int LAYER::ExecuteExclusive(dword DeltaTime)
 {
     try
     {
         if (m_exclusiveEntity == 0)
             return -1;
-        m_exclusiveEntity->Execute(deltaTime);
+        m_exclusiveEntity->Execute(DeltaTime);
         return 0;
     }
     catch (char *errorText)
@@ -883,7 +883,7 @@ inline dword ENGINE_ReadTimestamp()
     return GetTickCount();
 }
 
-int LAYER::ExecuteNormal(dword deltaTime)
+int LAYER::ExecuteNormal(dword DeltaTime)
 {
     try
     {
@@ -902,7 +902,7 @@ int LAYER::ExecuteNormal(dword deltaTime)
                 m_executingId1 = entity->m.m_id;
                 try
                 {
-                    entity->Execute(deltaTime);
+                    entity->Execute(DeltaTime);
                 }
                 catch (...)
                 {
@@ -911,7 +911,7 @@ int LAYER::ExecuteNormal(dword deltaTime)
                     m_executingId1 = -1;
                     m_baseApi.GetResourceNames(entity->m.m_serviceId, &outA, &outB);
                     wsprintfA(g_sharedMessageBuffer, g_strEntityIllegalOperation, outA, outB, entity->m.m_id);
-                    DeleteEntity(entity->m.m_id, 1);
+                    _DeleteEntity(entity->m.m_id, 1);
                     throw g_sharedMessageBuffer;
                 }
                 m_executingId1 = -1;
@@ -1227,33 +1227,36 @@ int LAYER::RemoveEvent(int handle)
     return 0;
 }
 
-void LAYER::ProcessEvent(long eventCode, long lParam, int *data)
+void LAYER::ProcessEvent(long event_code, long event_data_size, int *event_data_PTR)
 {
     try
     {
         for (int i = 0; i < m_eventCount; ++i)
         {
-            if (m_events[i].m_eventCode == eventCode)
+            if (m_events[i].m_eventCode == event_code)
             {
                 int fieldIndex = m_events[i].m_fieldIndex;
                 if (fieldIndex < 0 || fieldIndex >= 0x20)
                 {
-                    m_baseApi.Send_Message(0x15, m_events[i].m_entityHandle, eventCode, g_strLetterS, lParam, data);
+                    m_baseApi.Send_Message(0x15, m_events[i].m_entityHandle, event_code, g_strLetterS, event_data_size,
+                                           event_data_PTR);
                 }
-                else if (eventCode == 1)
+                else if (event_code == 1)
                 {
-                    ENGINE_ENTITY *entity = FindEntityInline(*data);
+                    ENGINE_ENTITY *entity = FindEntityInline(*event_data_PTR);
                     if (entity != 0 && (entity->m_words[fieldIndex] & m_events[i].m_mask) != 0)
                     {
-                        m_baseApi.Send_Message(0x15, m_events[i].m_entityHandle, 1, g_strLetterSAlt1, lParam, data);
+                        m_baseApi.Send_Message(0x15, m_events[i].m_entityHandle, 1, g_strLetterSAlt1, event_data_size,
+                                               event_data_PTR);
                     }
                 }
-                else if (eventCode == 2)
+                else if (event_code == 2)
                 {
-                    ENGINE_ENTITY *entity = FindEntityInline(*data);
+                    ENGINE_ENTITY *entity = FindEntityInline(*event_data_PTR);
                     if (entity != 0 && (entity->m_words[fieldIndex] & m_events[i].m_mask) != 0)
                     {
-                        m_baseApi.Send_Message(0x15, m_events[i].m_entityHandle, 2, g_strLetterSAlt2, lParam, data);
+                        m_baseApi.Send_Message(0x15, m_events[i].m_entityHandle, 2, g_strLetterSAlt2, event_data_size,
+                                               event_data_PTR);
                     }
                 }
             }

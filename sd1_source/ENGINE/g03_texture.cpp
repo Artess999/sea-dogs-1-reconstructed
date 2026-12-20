@@ -147,11 +147,11 @@ int ENGINE_CONTEXT::CreateTextureResource(const char *name, int, int width, int 
 }
 
 // 0x424E90
-int ENGINE_CONTEXT::LoadTextureResource(const char *fileName)
+int ENGINE_CONTEXT::LoadTextureResource(const char *fname)
 {
     char str[256];
     strcpy(str, g_strResourceTexturesDirAlt2);
-    strcat(str, fileName);
+    strcat(str, fname);
     char *dot = strrchr(str, '.');
     if (dot)
         strcpy(dot, g_strExtensionTf);

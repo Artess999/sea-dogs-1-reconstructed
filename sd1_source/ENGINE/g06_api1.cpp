@@ -212,7 +212,7 @@ dword API_BASE_CON::DeleteEntity(dword handle)
     if (m_nLayerIndex < 0)
         return 0;
     LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
-    return (dword)layer->DeleteEntity((int)handle, 1);
+    return (dword)layer->_DeleteEntity((int)handle, 1);
 }
 
 long API_BASE_CON::GetEntityCount()
@@ -351,7 +351,7 @@ void __cdecl API_BASE_CON::Send_Command(long message, long destination, long sou
         g_server.m_layerPtrs[m_nLayerIndex]->AppendStream((const ENGINE_STREAM_PACKET *)msg);
 }
 
-long __cdecl API_BASE_CON::Send_Message(long message, long destination, long source, char *fmt, ...)
+long __cdecl API_BASE_CON::Send_Message(long _Message, long _Destination, long _Source, char *_Data_Format, ...)
 {
     ENGINE_MESSAGE_BUFFER *msg;
     if (m_nLayerIndex < 0)
@@ -359,16 +359,16 @@ long __cdecl API_BASE_CON::Send_Message(long message, long destination, long sou
     else
         msg = &g_server.m_layerPtrs[m_nLayerIndex]->m_message;
 
-    msg->m_message = (dword)message;
-    msg->m_destination = (dword)destination;
-    msg->m_source = (dword)source;
+    msg->m_message = (dword)_Message;
+    msg->m_destination = (dword)_Destination;
+    msg->m_source = (dword)_Source;
 
     byte *out = msg->m_data;
-    if (fmt && *fmt)
+    if (_Data_Format && *_Data_Format)
     {
         va_list ap;
-        va_start(ap, fmt);
-        for (char *p = fmt; *p; ++p)
+        va_start(ap, _Data_Format);
+        for (char *p = _Data_Format; *p; ++p)
         {
             switch (*p)
             {
@@ -424,13 +424,13 @@ long __cdecl API_BASE_CON::Send_Message(long message, long destination, long sou
     try
     {
         if (m_nLayerIndex < 0)
-            result = (long)ViewAs<ENGINE_SERVER>(&g_server)->TransferMessage((MESSAGE *)msg);
+            result = (long)ViewAs<ENGINE_SERVER>(&g_server)->Transfer_Message((MESSAGE *)msg);
         else
-            result = (long)g_server.m_layerPtrs[m_nLayerIndex]->TransferMessage((ENGINE_SERVER_MESSAGE *)msg);
+            result = (long)g_server.m_layerPtrs[m_nLayerIndex]->Transfer_Message((ENGINE_SERVER_MESSAGE *)msg);
     }
     catch (...)
     {
-        g_logPointer->AppendTrace(fmt);
+        g_logPointer->AppendTrace(_Data_Format);
         g_logPointer->AppendTrace(g_strTraceApiBaseConSend);
         throw;
     }
@@ -821,7 +821,7 @@ void *API_BASE_CON::BuildChainList(dword rootId, void *outCount)
     if (m_nLayerIndex < 0)
         return 0;
     LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
-    ViewAs<ENGINE_LAYER>(layer)->BuildChainList(rootId);
+    ViewAs<ENGINE_LAYER>(layer)->Build_ChainList(rootId);
     if (outCount)
         *(dword *)outCount = layer->m_chainCount;
     return &layer->m_chain[0];

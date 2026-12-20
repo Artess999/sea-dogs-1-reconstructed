@@ -8,17 +8,17 @@
 // ---------------------------------------------------------------------------
 
 // 0x415120: link childId below parentId at the end of the parent's child list.
-int ENGINE_LAYER::Link(long childId, long parentId)
+int ENGINE_LAYER::Link(long child_id, long parent_id)
 {
     try
     {
         int count = m_entityCount;
         if (!count)
             return 0;
-        if (childId < 0x0A || childId >= 0x2800)
+        if (child_id < 0x0A || child_id >= 0x2800)
             return 0;
         int *map = m_handleMap;
-        int childIndex = map[childId];
+        int childIndex = map[child_id];
         if (childIndex < 0 || childIndex >= count)
             return 0;
         G10_LAYER_NODE **list = m_nodes;
@@ -26,21 +26,21 @@ int ENGINE_LAYER::Link(long childId, long parentId)
         if (!child)
             return 0;
 
-        if (parentId < 0x0A || parentId >= 0x2800)
+        if (parent_id < 0x0A || parent_id >= 0x2800)
             return 0;
-        int parentIndex = map[parentId];
+        int parentIndex = map[parent_id];
         if (parentIndex < 0 || parentIndex >= count)
             return 0;
         G10_LAYER_NODE *parent = list[parentIndex];
         if (!parent)
             return 0;
 
-        child->u.f.parentId = (int)parentId;
+        child->u.f.parentId = (int)parent_id;
         int first = parent->u.f.firstChild;
         if (first == -1)
         {
-            parent->u.f.firstChild = (int)childId;
-            child->u.f.prevSibling = (int)parentId;
+            parent->u.f.firstChild = (int)child_id;
+            child->u.f.prevSibling = (int)parent_id;
         }
         else
         {
@@ -89,7 +89,7 @@ int ENGINE_LAYER::Link(long childId, long parentId)
             }
 
             int lastId = cur->u.f.id;
-            cur->u.f.nextSibling = (int)childId;
+            cur->u.f.nextSibling = (int)child_id;
             child->u.f.prevSibling = lastId;
         }
         child->u.f.nextSibling = -1;
@@ -109,18 +109,18 @@ int ENGINE_LAYER::Link(long childId, long parentId)
 }
 
 // 0x415390: unlink childId from its parent and sibling chain.
-int ENGINE_LAYER::Unlink(long childId)
+int ENGINE_LAYER::Unlink(long child_id)
 {
     try
     {
         int count = m_entityCount;
         if (!count)
             return 0;
-        if (childId < 0x0A || childId >= 0x2800)
+        if (child_id < 0x0A || child_id >= 0x2800)
             return 0;
         G10_LAYER_NODE **list = m_nodes;
         int *map = m_handleMap;
-        int index = map[childId];
+        int index = map[child_id];
         if (index < 0 || index >= count)
             return 0;
         G10_LAYER_NODE *child = list[index];
@@ -184,7 +184,7 @@ int ENGINE_LAYER::Unlink(long childId)
         child->u.f.parentId = -1;
         child->u.f.prevSibling = -1;
         child->u.f.nextSibling = -1;
-        BuildChainList(parent->u.f.id);
+        Build_ChainList(parent->u.f.id);
         return 1;
     }
     catch (char *errorText)
@@ -201,12 +201,12 @@ int ENGINE_LAYER::Unlink(long childId)
 }
 
 // 0x4155A0: clear the chain list and fill it depth-first from rootId.
-int ENGINE_LAYER::BuildChainList(long rootId)
+int ENGINE_LAYER::Build_ChainList(long root_id)
 {
     try
     {
         m_chainCount = 0;
-        AddChainNode(rootId);
+        Add_ChainNode(root_id);
         return 1;
     }
     catch (char *errorText)
@@ -223,16 +223,16 @@ int ENGINE_LAYER::BuildChainList(long rootId)
 }
 
 // 0x415640: walk parent links from childId and return the root node id.
-int ENGINE_LAYER::FindRoot(long childId)
+int ENGINE_LAYER::FindRoot(long child_id)
 {
     try
     {
         int count = m_entityCount;
         if (!count)
             return -1;
-        if (childId < 0x0A || childId >= 0x2800)
+        if (child_id < 0x0A || child_id >= 0x2800)
             return -1;
-        int index = m_handleMap[childId];
+        int index = m_handleMap[child_id];
         if (index < 0 || index >= count)
             return -1;
         G10_LAYER_NODE *node = m_nodes[index];
@@ -240,7 +240,7 @@ int ENGINE_LAYER::FindRoot(long childId)
             return -1;
 
         int parent = node->u.f.parentId;
-        if (parent == childId)
+        if (parent == child_id)
             return -1;
         if (parent < 0)
             return -1;
@@ -300,16 +300,16 @@ int ENGINE_LAYER::FindRoot(long childId)
 
 // 0x415820: recursively append rootId, its first child and the child's
 // following siblings to the chain list.
-int ENGINE_LAYER::AddChainNode(long rootId)
+int ENGINE_LAYER::Add_ChainNode(long root_id)
 {
     try
     {
         int count = m_entityCount;
         if (!count)
             return 0;
-        if (rootId < 0x0A || rootId >= 0x2800)
+        if (root_id < 0x0A || root_id >= 0x2800)
             return 0;
-        int index = m_handleMap[rootId];
+        int index = m_handleMap[root_id];
         if (index < 0 || index >= count)
             return 0;
         G10_LAYER_NODE *node = m_nodes[index];
@@ -335,7 +335,7 @@ int ENGINE_LAYER::AddChainNode(long rootId)
         if (!child)
             return 0;
 
-        AddChainNode(child->u.f.id);
+        Add_ChainNode(child->u.f.id);
         int next = child->u.f.nextSibling;
         int firstNext = next;
         while (next != -1)
@@ -352,7 +352,7 @@ int ENGINE_LAYER::AddChainNode(long rootId)
             if (!sibling)
                 return 0;
 
-            AddChainNode(sibling->u.f.id);
+            Add_ChainNode(sibling->u.f.id);
             int after = sibling->u.f.nextSibling;
             if (firstNext == after)
                 throw g_strInfinityCycleAlt2;
@@ -376,7 +376,7 @@ int ENGINE_LAYER::AddChainNode(long rootId)
 // 0x415A30: build the chain from rootId and execute every node after it.
 int ENGINE_LAYER::ExecuteChain(long rootId)
 {
-    BuildChainList(rootId);
+    Build_ChainList(rootId);
     if (m_chainCount <= 1)
         return 1;
     for (int i = 1; i < m_chainCount; ++i)
@@ -388,7 +388,7 @@ int ENGINE_LAYER::ExecuteChain(long rootId)
         }
         else
         {
-            G10_Layer(this)->DeleteEntity(id, 1);
+            G10_Layer(this)->_DeleteEntity(id, 1);
         }
     }
     return 1;
@@ -399,7 +399,7 @@ int ENGINE_LAYER::SetChainField(long rootId, int field, dword value, int mode)
 {
     if (field >= 0x20)
         return 0;
-    BuildChainList(rootId);
+    Build_ChainList(rootId);
     int count = m_chainCount;
     if (count > 0)
     {

@@ -1555,7 +1555,7 @@ int ENGINE_SERVER::FindResourceHandle(const char *argModule, const char *argData
 // 0x421770
 // ---------------------------------------------------------------------------
 
-void *ENGINE_SERVER::TransferMessage(MESSAGE *message)
+void *ENGINE_SERVER::Transfer_Message(MESSAGE *message)
 {
     try
     {
@@ -1623,7 +1623,7 @@ int ENGINE_SERVER::ProcessMessages()
                 MESSAGE *message = reinterpret_cast<MESSAGE *>(m_messageBuffer + offset);
                 dword length = message->head.id;
                 offset += (int)length;
-                TransferMessage(message);
+                Transfer_Message(message);
                 if (m_messageAbort)
                 {
                     int result = m_messageAbort;

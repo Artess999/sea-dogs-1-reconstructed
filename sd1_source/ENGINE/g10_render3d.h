@@ -140,11 +140,11 @@ class ENGINE_LAYER : public LAYER
 {
 public:
     // LAYER methods reconstructed in g10_layer.cpp.
-    int Link(long childId, long parentId);                             // 0x415120
-    int Unlink(long childId);                                          // 0x415390
-    int BuildChainList(long rootId);                                   // 0x4155A0
-    int FindRoot(long childId);                                        // 0x415640
-    int AddChainNode(long rootId);                                     // 0x415820
+    int Link(long child_id, long parent_id);                           // 0x415120
+    int Unlink(long child_id);                                         // 0x415390
+    int Build_ChainList(long root_id);                                 // 0x4155A0
+    int FindRoot(long child_id);                                       // 0x415640
+    int Add_ChainNode(long root_id);                                   // 0x415820
     int ExecuteChain(long rootId);                                     // 0x415A30
     int SetChainField(long rootId, int field, dword value, int mode);  // 0x415AB0
     int MoveInOrder(long id, int down);                                // 0x415B60
@@ -228,7 +228,7 @@ public:
     void RealizeNode(G10_LAYER_NODE *node, int, int layerSlot);         // 0x415E10
     void RealizeLayer(int layerSlot, int, int);                         // 0x415FC0
     int AddLight(int layerSlot, int);                                   // 0x416480
-    int RemoveLight(int layerSlot, int slot);                           // 0x416530
+    int RemoveLight(int Layer_code, int id);                            // 0x416530
     ENGINE_LIGHT_ITEM *GetLight(int layerSlot, int slot);               // 0x4166B0
     void RemoveMeshLights(int meshId);                                  // 0x4166E0
     void InitLight(G10_LAYER_NODE *node, int layerSlot);                // 0x416740

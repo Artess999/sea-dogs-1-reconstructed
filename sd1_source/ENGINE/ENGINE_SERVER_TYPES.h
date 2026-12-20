@@ -342,7 +342,7 @@ public:
     void ProcessSystemMessages();
     void *ProcessSystemMessage(MESSAGE *message);
     int ProcessMessages();
-    void *TransferMessage(MESSAGE *message);
+    void *Transfer_Message(MESSAGE *message);
     int CreateCore(const char *fileName);
     int GetCoreIndex(int handle);
     int GetCoreId(int handle);
@@ -924,7 +924,7 @@ class ENGINE_CACHE
 public:
     ENGINE_CACHE();
     ~ENGINE_CACHE();
-    int LoadFile(const char *fileName, long pos);
+    int LoadFile(const char *fname, long pos);
 
     ENGINE_GEOM_RECORD m_records[0x1000];  // +0x0000
 };
@@ -1524,7 +1524,7 @@ public:
     void DrawSpriteBlend(int destId, int srcId, RECT *destRect, RECT *srcRect, int flags);
     void DrawSpriteClipped(int srcId, RECT *destRect, RECT *srcRect, dword flags);
     int FillSprite(int index, dword color);
-    void *LockSprite(int index);
+    void *LockSprite(int id);
     int UnlockSprite(int index, int);
     void SetProjection(float fov, float width, float height, float centerX, float centerY);
     char *LoadTexture(const char *fileName, int *outIndex);
@@ -1547,7 +1547,7 @@ public:
     int InitTextureCache();
     int ReleaseTextures();
     int CreateTextureResource(const char *name, int, int width, int height, int format, int *outDataIndex);
-    int LoadTextureResource(const char *fileName);
+    int LoadTextureResource(const char *fname);
     struct _DDSURFACEDESC2 *GetTextureDesc(int index);
 
     byte m_unk_0004[0x0008];  // +0x000004 .. +0x00000B (vptr at +0)
