@@ -15,9 +15,8 @@ union BALLISTIC_MESSAGE_CURSOR
     float *floats;
 };
 
-// BALLISTIC.dll: cannonball projectile entity. The object is 0x2B8 bytes:
-// the standard 0x158 base, the projectile fields, an embedded 0x58 trail
-// object and a 0xC0 four-record cloud block.
+// Local view of the "coordinator" object (VAPI v42/v40). Only GetFloat (+0x2C)
+// and GetInt (+0x34) are called; the cNN slots are unnamed vtable placeholders.
 class BALLISTIC_COORD
 {
 public:
@@ -37,6 +36,9 @@ public:
     virtual dword GetInt(dword index);  // +0x34
 };
 
+// BALLISTIC.dll: cannonball projectile entity. The object is 0x2B8 bytes:
+// the standard 0x158 base, the projectile fields, an embedded 0x58 trail
+// object and a 0xC0 four-record cloud block.
 class BALLISTIC_BASE : public Entity
 {
 public:
@@ -44,32 +46,32 @@ public:
 
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
+    virtual dword f4(dword, dword);
     virtual dword ProcessMessage(MESSAGE *message);
     virtual dword SetValue(dword index, float value);
-    virtual dword Set6(float v0, float v1, float v2, float v3, float v4, float v5);
+    virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
 
-    dword m_id;        // +0x004
-    dword m_8;         // +0x008
-    dword m_flags;     // +0x00C
-    long m_handle;     // +0x010
-    dword m_14;        // +0x014
-    dword m_18;        // +0x018
-    char pad0[0x18];   // +0x01C .. +0x033
-    dword m_34;        // +0x034
-    char pad1[0x18];   // +0x038 .. +0x04F
-    void *m_50;        // +0x050
-    char pad2[0x30];   // +0x054 .. +0x083
-    dword m_quad[16];  // +0x084 .. +0x0C3
-    char pad3[0x40];   // +0x0C4 .. +0x103
-    dword m_104[3];    // +0x104 .. +0x10F
-    float m_110[3];    // +0x110 .. +0x11B
-    float m_11C[3];    // +0x11C .. +0x127
-    float m_128[3];    // +0x128 .. +0x133
-    float m_134;       // +0x134
-    dword m_138;       // +0x138
-    dword m_13C;       // +0x13C
-    float m_value[6];  // +0x140 .. +0x157
+    dword m_id;           // +0x004 entity id
+    dword unk_08;         // +0x008 unused
+    dword m_flags;        // +0x00C object flags
+    long m_handle;        // +0x010 model handle
+    dword unk_14;         // +0x014 unused
+    dword m_active;       // +0x018 active flag
+    char pad_01C[0x18];   // +0x01C .. +0x033
+    dword m_traceFilter;  // +0x034 payload word 0, trace filter list head
+    char pad_038[0x18];   // +0x038 .. +0x04F
+    void *m_ship;         // +0x050 cached ship logic pointer
+    char pad_054[0x30];   // +0x054 .. +0x083
+    dword m_matrix[16];   // +0x084 .. +0x0C3
+    char pad_0C4[0x40];   // +0x0C4 .. +0x103
+    dword unk_104[3];     // +0x104 .. +0x10F zeroed by the constructor
+    float m_boundsA[3];   // +0x110 .. +0x11B
+    float m_boundsB[3];   // +0x11C .. +0x127
+    float unk_128[3];     // +0x128 .. +0x133 unused
+    float m_radius;       // +0x134 model scale
+    dword unk_138;        // +0x138 unused
+    dword unk_13C;        // +0x13C unused
+    float m_value[6];     // +0x140 .. +0x157
 };
 
 class BALLISTIC_TRAIL
@@ -103,23 +105,23 @@ class BALLISTIC_CLOUD
 public:
     BALLISTIC_CLOUD();
 
-    BALLISTIC_CLOUD_RECORD m_rec[4];  // +0x00 .. +0xBF
+    BALLISTIC_CLOUD_RECORD m_records[4];  // +0x00 .. +0xBF
 };
 
 struct BALLISTIC_SHIP
 {
-    char pad0[0x1C4];  // +0x000 .. +0x1C3
-    dword m_1C4;       // +0x1C4
-    char pad1[0x36C];  // +0x1C8 .. +0x533
-    dword m_534;       // +0x534
+    char pad_000[0x1C4];   // +0x000 .. +0x1C3
+    dword m_shipCategory;  // +0x1C4 ship category
+    char pad_1C8[0x36C];   // +0x1C8 .. +0x533
+    dword m_cannonType;    // +0x534 first four chars of the loaded ammo type
 };
 
 struct BALLISTIC_ENTITY
 {
-    char pad0[0x0C];       // +0x00 .. +0x0B
-    byte m_0C;             // +0x0C
-    char pad0D[0x43];      // +0x0D .. +0x4F
-    BALLISTIC_SHIP *m_50;  // +0x50
+    char pad_000[0x0C];      // +0x00 .. +0x0B
+    byte m_flags;            // +0x0C entity flags
+    char pad_00D[0x43];      // +0x0D .. +0x4F
+    BALLISTIC_SHIP *m_ship;  // +0x50 ship logic pointer
 };
 
 class BALLISTIC : public BALLISTIC_BASE
@@ -127,43 +129,43 @@ class BALLISTIC : public BALLISTIC_BASE
 public:
     BALLISTIC()
     {
-        m_168 = 0;
-        m_169 = 0;
-        m_16B = 0;
-        m_16A = 0;
-        m_2B4 = 0;
+        m_drawSprite = 0;
+        m_drawKnippel = 0;
+        m_drawTrail = 0;
+        m_drawCloud = 0;
+        m_specialShot = 0;
     }
 
     virtual ~BALLISTIC();
 
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
+    virtual dword f4(dword, dword);
     virtual dword ProcessMessage(MESSAGE *message);
 
     VAPI *m_api;              // +0x158
     SERVICE *m_service;       // +0x15C
-    long m_160;               // +0x160
-    long m_164;               // +0x164
-    byte m_168;               // +0x168
-    byte m_169;               // +0x169
-    byte m_16A;               // +0x16A
-    byte m_16B;               // +0x16B
-    dword m_16C;              // +0x16C
-    float m_170;              // +0x170
-    float m_174;              // +0x174
-    float m_178;              // +0x178
-    float m_17C;              // +0x17C
-    float m_180;              // +0x180
-    float m_184;              // +0x184
-    float m_188;              // +0x188
-    float m_18C;              // +0x18C
-    float m_190;              // +0x190
-    float m_194;              // +0x194
-    float m_198;              // +0x198
+    long m_effectTexture;     // +0x160 trail/shrapnel/cloud texture
+    long m_spriteTexture;     // +0x164 base sprite texture
+    byte m_drawSprite;        // +0x168 draw the base sprite
+    byte m_drawKnippel;       // +0x169 call SERVICE::v26(m_id)
+    byte m_drawCloud;         // +0x16A draw the four cloud records
+    byte m_drawTrail;         // +0x16B draw the trail and advance it
+    dword m_projectileKind;   // +0x16C projectile kind 0..3 (or 0xBABA raw)
+    float m_horizontalSpeed;  // +0x170 power * cos(pitch)
+    float m_verticalSpeed;    // +0x174 power * sin(pitch)
+    float m_yawCos;           // +0x178 cos(yaw)
+    float m_yawSin;           // +0x17C sin(yaw)
+    float m_flightTime;       // +0x180 elapsed flight time
+    float m_halfGravity;      // +0x184 half gravity (-4.9 default)
+    float m_startX;           // +0x188 initial position x
+    float m_startY;           // +0x18C initial position y
+    float m_startZ;           // +0x190 initial position z
+    float m_maxRange;         // +0x194 maximum horizontal flight range
+    float m_damage;           // +0x198 payload damage
     BALLISTIC_TRAIL m_trail;  // +0x19C .. +0x1F3
     BALLISTIC_CLOUD m_cloud;  // +0x1F4 .. +0x2B3
-    byte m_2B4;               // +0x2B4
+    byte m_specialShot;       // +0x2B4 alternate shot texture/damage flag
 };
 
 #endif

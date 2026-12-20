@@ -27,22 +27,22 @@ void BALLISTIC_TRAIL::Add(int delta, float x, float y, float z)
         m_prevZ = z;
         m_accum = 0;
 
-        float len2 = m_dx * m_dx + m_dy * m_dy + m_dz * m_dz;
-        if (len2 == 0.0f)
+        float lengthSquared = m_dx * m_dx + m_dy * m_dy + m_dz * m_dz;
+        if (lengthSquared == 0.0f)
             return;
 
-        float inv = 1.0f / (float)sqrt(len2);
-        m_dx *= inv;
-        m_dy *= inv;
-        m_dz *= inv;
+        float invLength = 1.0f / (float)sqrt(lengthSquared);
+        m_dx *= invLength;
+        m_dy *= invLength;
+        m_dz *= invLength;
     }
 
-    float t = 0.01f;
+    float offset = 0.01f;
     for (int i = 0; i < 4; ++i)
     {
-        m_points[i].x = t * m_dx + x;
-        m_points[i].y = t * m_dy + y;
-        m_points[i].z = t * m_dz + z;
-        t += 0.005f;
+        m_points[i].x = offset * m_dx + x;
+        m_points[i].y = offset * m_dy + y;
+        m_points[i].z = offset * m_dz + z;
+        offset += 0.005f;
     }
 }

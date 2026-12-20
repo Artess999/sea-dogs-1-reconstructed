@@ -45,9 +45,9 @@ dword BALLISTIC::Init(void *api)
     m_service = (SERVICE *)m_api->v59(m_api->v50(), 2);
 
     m_flags = 0x13;
-    m_18 = 0;
-    m_160 = -1;
-    m_16C = 0;
+    m_active = 0;
+    m_effectTexture = -1;
+    m_projectileKind = 0;
 
     if (g_textures[0] == -1)
         g_textures[0] = (long)m_service->v06((char *)"cannonball.tf");
@@ -79,13 +79,13 @@ dword BALLISTIC::ProcessMessage(MESSAGE *message)
     {
         BALLISTIC_MESSAGE_CURSOR cursor;
         cursor.words = &message->reserved;
-        m_34 = *cursor.words++;
+        m_traceFilter = *cursor.words++;
         memcpy(m_value, cursor.words, 5 * sizeof(float));
         cursor.words += 5;
 
         float power = *cursor.floats++;
-        m_198 = *cursor.floats;
-        m_180 = 0.0f;
+        m_damage = *cursor.floats;
+        m_flightTime = 0.0f;
 
         long coordHandle = m_api->v42((char *)"coordinator", (char *)"coordinator");
         BALLISTIC_COORD *coord = 0;
@@ -93,117 +93,118 @@ dword BALLISTIC::ProcessMessage(MESSAGE *message)
             coord = (BALLISTIC_COORD *)m_api->v40(coordHandle);
 
         if (coord)
-            m_184 = coord->GetFloat(5) * -0.5f;
+            m_halfGravity = coord->GetFloat(5) * -0.5f;
         else
-            m_184 = -4.9f;
+            m_halfGravity = -4.9f;
 
-        m_188 = m_value[0];
-        m_18C = m_value[1];
-        m_190 = m_value[2];
-        m_178 = (float)cos(m_value[4]);
-        m_17C = (float)sin(m_value[4]);
-        m_170 = (float)cos(m_value[3]);
-        m_174 = (float)sin(m_value[3]);
+        m_startX = m_value[0];
+        m_startY = m_value[1];
+        m_startZ = m_value[2];
+        m_yawCos = (float)cos(m_value[4]);
+        m_yawSin = (float)sin(m_value[4]);
+        m_horizontalSpeed = (float)cos(m_value[3]);
+        m_verticalSpeed = (float)sin(m_value[3]);
 
         BALLISTIC_ENTITY *entity = (BALLISTIC_ENTITY *)m_api->v40(head.command);
-        m_50 = 0;
+        m_ship = 0;
         if (entity)
         {
-            BALLISTIC_SHIP *ship = entity->m_50;
-            m_50 = ship;
+            BALLISTIC_SHIP *ship = entity->m_ship;
+            m_ship = ship;
             if (ship)
             {
-                switch (ship->m_534)
+                switch (ship->m_cannonType)
                 {
                     case 0x6E6E6143:
-                        m_16C = 0;
+                        m_projectileKind = 0;
                         break;
                     case 0x70617247:
-                        m_16C = 1;
+                        m_projectileKind = 1;
                         break;
                     case 0x70696E4B:
-                        m_16C = 2;
+                        m_projectileKind = 2;
                         break;
                     case 0x626D6F42:
-                        m_16C = 3;
+                        m_projectileKind = 3;
                         break;
                 }
 
-                if (ship->m_1C4 == 1)
+                if (ship->m_shipCategory == 1)
                 {
                     if (coord)
-                        m_2B4 = (byte)((coord->GetInt(13) >> 1) & 1);
+                        m_specialShot = (byte)((coord->GetInt(13) >> 1) & 1);
                 }
 
                 if (coord)
                 {
                     if (coord->GetInt(13) & 0x40)
-                        m_198 = 0.0f;
+                        m_damage = 0.0f;
                 }
             }
         }
 
-        float v24 = m_174 * m_170;
-        float v37 = -m_184;
-        float v38 = power * power;
-        float term = v37 * m_18C;
-        term = term * m_170;
-        term = term * m_170;
-        term = term * 4.0f;
-        term = term / v38;
-        m_194 = (float)((sqrt(term + v24 * v24) + v24) / ((v37 + v37) / v38));
+        float pitchSinCos = m_verticalSpeed * m_horizontalSpeed;
+        float halfGravity = -m_halfGravity;
+        float speedSquared = power * power;
+        float heightTerm = halfGravity * m_startY;
+        heightTerm = heightTerm * m_horizontalSpeed;
+        heightTerm = heightTerm * m_horizontalSpeed;
+        heightTerm = heightTerm * 4.0f;
+        heightTerm = heightTerm / speedSquared;
+        m_maxRange = (float)((sqrt(heightTerm + pitchSinCos * pitchSinCos) + pitchSinCos)
+                             / ((halfGravity + halfGravity) / speedSquared));
 
-        m_170 = power * m_170;
-        m_174 = power * m_174;
+        m_horizontalSpeed = power * m_horizontalSpeed;
+        m_verticalSpeed = power * m_verticalSpeed;
 
-        switch (m_16C)
+        switch (m_projectileKind)
         {
             case 0:
-                m_168 = 1;
-                if (m_2B4)
+                m_drawSprite = 1;
+                if (m_specialShot)
                 {
-                    m_164 = g_textures[1];
-                    m_2B4 = 1;
-                    m_198 *= 100.0f;
+                    m_spriteTexture = g_textures[1];
+                    m_specialShot = 1;
+                    m_damage *= 100.0f;
                 }
                 else
                 {
-                    m_164 = g_textures[0];
+                    m_spriteTexture = g_textures[0];
                 }
                 m_handle = -1;
                 break;
             case 1:
-                m_16A = 1;
-                if (m_2B4)
+                m_drawCloud = 1;
+                if (m_specialShot)
                 {
-                    m_160 = g_textures[3];
-                    m_2B4 = 1;
-                    m_198 *= 100.0f;
+                    m_effectTexture = g_textures[3];
+                    m_specialShot = 1;
+                    m_damage *= 100.0f;
                 }
                 else
                 {
-                    m_160 = g_textures[2];
+                    m_effectTexture = g_textures[2];
                 }
                 m_handle = -1;
                 break;
             case 2:
-                m_169 = 1;
+                m_drawKnippel = 1;
                 m_handle = g_textures[4];
                 break;
             case 3:
-                m_168 = 1;
-                m_16B = 1;
-                if (m_2B4)
+                m_drawSprite = 1;
+                m_drawTrail = 1;
+                if (m_specialShot)
                 {
-                    m_198 *= 100.0f;
-                    m_164 = (long)m_service->v06((char *)"bl_plsm.tf");
-                    m_2B4 = 1;
+                    m_damage *= 100.0f;
+                    m_spriteTexture = (long)m_service->v06((char *)"bl_plsm.tf");
+                    m_specialShot = 1;
                 }
                 else
                 {
-                    m_164 = g_textures[0];
+                    m_spriteTexture = g_textures[0];
                 }
-                m_160 = g_textures[5];
+                m_effectTexture = g_textures[5];
                 m_handle = -1;
                 break;
             default:
@@ -211,23 +212,23 @@ dword BALLISTIC::ProcessMessage(MESSAGE *message)
         }
 
         if (m_handle != -1)
-            m_134 = (float)m_service->v19(m_handle, m_11C, m_110);
+            m_radius = (float)m_service->v19(m_handle, m_boundsB, m_boundsA);
         else
-            m_134 = 0.4f;
+            m_radius = 0.4f;
 
-        if (m_16B)
+        if (m_drawTrail)
         {
             m_trail.Add(1000, m_value[0], m_value[1], m_value[2]);
             m_trail.Add(1000, m_value[0], m_value[1], m_value[2]);
         }
 
-        m_18 = 1;
+        m_active = 1;
         return 1;
     }
 
     if (head.type == 0xBABA)
     {
-        m_16C = message->reserved;
+        m_projectileKind = message->reserved;
         return 1;
     }
 
@@ -237,17 +238,17 @@ dword BALLISTIC::ProcessMessage(MESSAGE *message)
 dword BALLISTIC::Realize(dword delta)
 {
     float dt = (float)delta * 0.0005f;
-    m_180 += dt;
+    m_flightTime += dt;
     m_value[3] += dt * 10.0f;
     m_value[4] += dt * 13.0f;
     m_value[5] += dt * 19.0f;
 
-    float time = m_180;
-    float v4 = time * m_170;
-    if (v4 > m_194)
+    float time = m_flightTime;
+    float horizontalDistance = time * m_horizontalSpeed;
+    if (horizontalDistance > m_maxRange)
     {
-        v4 = m_194;
-        m_180 = v4 / m_170;
+        horizontalDistance = m_maxRange;
+        m_flightTime = horizontalDistance / m_horizontalSpeed;
     }
 
     VEC3_UNION oldPos;
@@ -256,49 +257,50 @@ dword BALLISTIC::Realize(dword delta)
     oldPos.z = m_value[2];
 
     VEC3_UNION pos;
-    pos.x = v4 * m_17C + m_188;
-    float v8 = m_184 * m_180;
-    float v9 = v8 + m_174;
-    pos.y = v9 * m_180 + m_18C;
-    pos.z = v4 * m_178 + m_190;
+    pos.x = horizontalDistance * m_yawSin + m_startX;
+    float gravityTime = m_halfGravity * m_flightTime;
+    float verticalVelocity = gravityTime + m_verticalSpeed;
+    pos.y = verticalVelocity * m_flightTime + m_startY;
+    pos.z = horizontalDistance * m_yawCos + m_startZ;
 
     dword hitId;
     dword hitFlag;
     dword hitParam;
     float out[3];
     dword info[2];
-    info[0] = m_34;
+    info[0] = m_traceFilter;
     info[1] = 0xFFFFFFFF;
 
-    float frac = m_service->v32(oldPos.f, pos.f, &hitId, &hitFlag, &hitParam, out, 0x1B, info);
-    if (frac <= 1.0f)
+    float traceFraction = m_service->v32(oldPos.f, pos.f, &hitId, &hitFlag, &hitParam, out, 0x1B, info);
+    if (traceFraction <= 1.0f)
     {
         BALLISTIC_ENTITY *hit = (BALLISTIC_ENTITY *)m_api->v40(hitId);
-        if (hit && (hit->m_0C & 0x40))
+        if (hit && (hit->m_flags & 0x40))
             hitFlag = 0xFFFFFFFF;
 
         float dy = pos.y - oldPos.y;
         float dz = pos.z - oldPos.z;
-        float sy = dy * frac;
-        float sz = dz * frac;
-        float colX = (pos.x - oldPos.x) * frac + oldPos.x;
+        float sy = dy * traceFraction;
+        float sz = dz * traceFraction;
+        float colX = (pos.x - oldPos.x) * traceFraction + oldPos.x;
         float colY = sy + oldPos.y;
         float colZ = sz + oldPos.z;
 
         float nx = oldPos.x - pos.x;
         float ny = oldPos.y - pos.y;
         float nz = oldPos.z - pos.z;
-        float len = (float)sqrt(nz * nz + ny * ny + nx * nx);
-        float normalX = nx / len;
-        float normalY = ny / len;
-        float normalZ = nz / len;
+        float normalLength = (float)sqrt(nz * nz + ny * ny + nx * nx);
+        float normalX = nx / normalLength;
+        float normalY = ny / normalLength;
+        float normalZ = nz / normalLength;
         out[0] = normalX;
         out[1] = normalY;
         out[2] = normalZ;
 
-        dword result = (VAPI_EVENT_OF(m_api))(
-            m_api, 25, hitId, m_id, (char *)"l_fff_l_ff_fff_l_lf", hitFlag, (double)colX, (double)colY, (double)colZ,
-            hitParam, 0.0, 0.0, (double)normalX, (double)normalY, (double)normalZ, m_16C, m_id, (double)m_198);
+        dword result =
+            (VAPI_EVENT_OF(m_api))(m_api, 25, hitId, m_id, (char *)"l_fff_l_ff_fff_l_lf", hitFlag, (double)colX,
+                                   (double)colY, (double)colZ, hitParam, 0.0, 0.0, (double)normalX, (double)normalY,
+                                   (double)normalZ, m_projectileKind, m_id, (double)m_damage);
         if (!result)
         {
             m_handle = -1;
@@ -309,7 +311,7 @@ dword BALLISTIC::Realize(dword delta)
 
     if (pos.y <= 0.001f)
     {
-        m_18 = 0;
+        m_active = 0;
         (VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_api->v42((char *)"fountain", 0), 0, (char *)"ff", (double)pos.x,
                                (double)pos.z);
         m_handle = -1;
@@ -320,17 +322,17 @@ dword BALLISTIC::Realize(dword delta)
     m_value[0] = pos.x;
     m_value[1] = pos.y;
     m_value[2] = pos.z;
-    if (m_16B)
+    if (m_drawTrail)
         m_trail.Add((int)delta, pos.x, pos.y, pos.z);
     return 1;
 }
 
-dword BALLISTIC::f4(dword a, dword b)
+dword BALLISTIC::f4(dword, dword)
 {
 
-    if (m_168)
+    if (m_drawSprite)
     {
-        if (!m_2B4)
+        if (!m_specialShot)
         {
             m_service->v27(0x0F, 1);
             m_service->v27(0x1B, 0);
@@ -344,17 +346,17 @@ dword BALLISTIC::f4(dword a, dword b)
         }
         m_service->v27(0x0E, 0);
         m_service->v27(0x07, 1);
-        m_service->v11(m_value[0], m_value[1], m_value[2], 0.015f, m_164, 1.0f, 1, 1, 0);
+        m_service->v11(m_value[0], m_value[1], m_value[2], 0.015f, m_spriteTexture, 1.0f, 1, 1, 0);
         m_service->v27(0x0F, 0);
         m_service->v27(0x1B, 0);
         m_service->v27(0x0E, 1);
         m_service->v27(0x07, 1);
     }
 
-    if (m_169)
+    if (m_drawKnippel)
         m_service->v26(m_id);
 
-    if (m_16B)
+    if (m_drawTrail)
     {
         m_service->v27(0x0F, 0);
         m_service->v27(0x1B, 1);
@@ -366,8 +368,9 @@ dword BALLISTIC::f4(dword a, dword b)
         float alpha = 0.028f;
         for (int i = 0; i < 4; ++i)
         {
-            VEC3_UNION *p = &m_trail.m_points[i];
-            m_service->v11(p->x, p->y, p->z, alpha, m_160, 1.0f, 4, 4, m_trail.m_frameParity + i + 5);
+            VEC3_UNION *point = &m_trail.m_points[i];
+            m_service->v11(point->x, point->y, point->z, alpha, m_effectTexture, 1.0f, 4, 4,
+                           m_trail.m_frameParity + i + 5);
             alpha -= 0.0056000003f;
         }
 
@@ -376,9 +379,9 @@ dword BALLISTIC::f4(dword a, dword b)
         m_service->v27(0x07, 1);
     }
 
-    if (m_16A)
+    if (m_drawCloud)
     {
-        if (!m_2B4)
+        if (!m_specialShot)
         {
             m_service->v27(0x0F, 1);
             m_service->v27(0x1B, 0);
@@ -395,9 +398,9 @@ dword BALLISTIC::f4(dword a, dword b)
 
         for (int i = 0; i < 4; ++i)
         {
-            BALLISTIC_CLOUD_RECORD *r = &m_cloud.m_rec[i];
-            m_service->v11(m_value[0] + r->pos[0], m_value[1] + r->pos[1], m_value[2] + r->pos[2], 0.03f, m_160, 1.0f,
-                           1, 1, 0);
+            BALLISTIC_CLOUD_RECORD *record = &m_cloud.m_records[i];
+            m_service->v11(m_value[0] + record->pos[0], m_value[1] + record->pos[1], m_value[2] + record->pos[2], 0.03f,
+                           m_effectTexture, 1.0f, 1, 1, 0);
         }
 
         m_service->v27(0x0F, 0);
