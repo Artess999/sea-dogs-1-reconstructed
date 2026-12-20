@@ -70,7 +70,7 @@ public:
 
     inline const char *GetField(int index, const char *name)
     {
-        strcpy(m_scratch, a0);
+        strcpy(m_scratch, g_strZero);
         const char *value = m_idf.FindField(index, name);
         if (!value)
             return m_scratch;
@@ -82,7 +82,7 @@ public:
     int m_shipCount;                   // +0x25AC0
     int m_shipMaxClass;                // +0x25AC4
     byte unk_25AC8[0x5C];              // +0x25AC8 .. +0x25B23
-    dword m_25B24;                     // +0x25B24
+    dword unk_25B24;                   // +0x25B24
     GAME_EDITOR_CANNON m_cannons[32];  // +0x25B28 .. +0x270A7
     int m_cannonCount;                 // +0x270A8
     GAME_NATION m_nations[5];          // +0x270AC .. +0x275E7
@@ -112,25 +112,25 @@ public:
     {
     }
 
-    dword m_04[6];  // +0x04 .. +0x1B
-    dword m_1C[6];  // +0x1C .. +0x33
-    dword m_34[6];  // +0x34 .. +0x4B
-    float m_4C;     // +0x4C
-    dword m_50;     // +0x50
-    dword m_54;     // +0x54
-    dword m_58;     // +0x58
+    dword m_timeUnits[6];  // +0x04 .. +0x1B
+    dword unk_1C[6];       // +0x1C .. +0x33
+    dword unk_34[6];       // +0x34 .. +0x4B
+    float unk_4C;          // +0x4C
+    dword unk_50;          // +0x50
+    dword unk_54;          // +0x54
+    dword unk_58;          // +0x58
 };
 
 struct SHIP_EDITOR_BODY
 {
     byte pad00[0x44];            // +0x178 .. +0x1BB
     long m_handle;               // +0x1BC
-    dword m_1C0;                 // +0x1C0
-    dword m_1C4;                 // +0x1C4
-    dword m_1C8;                 // +0x1C8
-    int m_1CC;                   // +0x1CC (player skill)
-    dword m_1D0;                 // +0x1D0
-    int m_1D4[128];              // +0x1D4 .. +0x3D3
+    dword unk_1C0;               // +0x1C0
+    dword unk_1C4;               // +0x1C4
+    dword unk_1C8;               // +0x1C8
+    int m_playerSkill;           // +0x1CC (player skill)
+    dword unk_1D0;               // +0x1D0
+    int m_itemCounts[128];       // +0x1D4 .. +0x3D3
     byte pad3D4[0x338 - 0x25C];  // +0x3D4 .. +0x4AF
 };
 
@@ -139,36 +139,36 @@ struct SHIP_EDITOR_STATE_DATA
     byte pad00[4];           // +0x4D4 .. +0x4D7
     char profileName[0x20];  // +0x4D8 .. +0x4F7
     char shipFile[0x20];     // +0x4F8 .. +0x517
-    int m_518;               // +0x518 (ship hit points)
-    int m_51C;               // +0x51C (hull value)
-    float m_520;             // +0x520 (hull ratio)
-    int m_524;               // +0x524 (ship max crew)
-    int m_528;               // +0x528 (ship min crew)
-    int m_52C;               // +0x52C (crew value)
-    float m_530;             // +0x530 (crew ratio)
+    int m_hitPoints;         // +0x518 (ship hit points)
+    int m_hullValue;         // +0x51C (hull value)
+    float m_hullRatio;       // +0x520 (hull ratio)
+    int m_maxCrew;           // +0x524 (ship max crew)
+    int m_minCrew;           // +0x528 (ship min crew)
+    int m_crewValue;         // +0x52C (crew value)
+    float m_crewRatio;       // +0x530 (crew ratio)
     byte pad534[0x20];       // +0x534 .. +0x553
-    int m_554;               // +0x554 (weapon type)
+    int m_weaponType;        // +0x554 (weapon type)
     byte pad558[8];          // +0x558 .. +0x55F
-    int m_counts[128];       // +0x560 .. +0x75F
+    int m_itemCounts[128];   // +0x560 .. +0x75F
     byte pad760[0x60];       // +0x760 .. +0x7BF
-    int m_7C0;               // +0x7C0 (ship class)
+    int m_shipClass;         // +0x7C0 (ship class)
 };
 
 struct SHIP_EDITOR_TAIL
 {
-    dword m_A3C;     // +0xA3C
+    dword unk_A3C;   // +0xA3C
     byte pad[0x18];  // +0xA40 .. +0xA57
 };
 
 struct SHIP_EDITOR_SKILLS
 {
     byte pad00[0x0C];  // +0x4B0 .. +0x4BB
-    int m_4BC;         // +0x4BC (soldier skill)
-    int m_4C0;         // +0x4C0 (cannoneer skill)
-    int m_4C4;         // +0x4C4 (sailor skill)
-    float m_4C8;       // +0x4C8
-    float m_4CC;       // +0x4CC
-    float m_4D0;       // +0x4D0
+    int m_soldierSkill;      // +0x4BC (soldier skill)
+    int m_cannoneerSkill;    // +0x4C0 (cannoneer skill)
+    int m_sailorSkill;       // +0x4C4 (sailor skill)
+    float m_soldierValue;    // +0x4C8
+    float m_cannoneerValue;  // +0x4CC
+    float m_sailorValue;     // +0x4D0
 };
 
 class SHIP_EDITOR_STATE : public Entity
@@ -181,24 +181,24 @@ public:
     int AddItemCount(const char *name, int delta);
 
     byte m_pad04[0x80];              // +0x004 .. +0x083
-    dword m_84;                      // +0x084 (3000)
-    dword m_88;                      // +0x088
-    byte m_8C[0x20];                 // +0x08C .. +0x0AB
-    dword m_AC;                      // +0x0AC
+    dword unk_84;                    // +0x084 (3000)
+    dword unk_88;                    // +0x088
+    byte unk_8C[0x20];               // +0x08C .. +0x0AB
+    dword unk_AC;                    // +0x0AC
     SHIP_EDITOR_TIME m_time;         // +0x0B0 .. +0x10B
     byte m_pad10C[0x1C];             // +0x10C .. +0x127
-    dword m_128;                     // +0x128
+    dword unk_128;                   // +0x128
     byte m_links[0x20];              // +0x12C .. +0x14B
     byte m_pad14C[0x2C];             // +0x14C .. +0x177
     SHIP_EDITOR_BODY m_body;         // +0x178 .. +0x4AF
     SHIP_EDITOR_SKILLS m_skills;     // +0x4B0 .. +0x4D3
     SHIP_EDITOR_STATE_DATA m_state;  // +0x4D4 .. +0x7C3
     byte m_pad7C4[0x28];             // +0x7C4 .. +0x7EB
-    byte m_7EC[0x50];                // +0x7EC .. +0x83B
-    byte m_83C[0x200];               // +0x83C .. +0xA3B
+    byte unk_7EC[0x50];              // +0x7EC .. +0x83B
+    byte unk_83C[0x200];             // +0x83C .. +0xA3B
     SHIP_EDITOR_TAIL m_tail;         // +0xA3C .. +0xA57
-    char *m_A58;                     // +0xA58
-    char *m_A5C;                     // +0xA5C
+    char *m_goodsTable;              // +0xA58
+    char *m_itemsTable;              // +0xA5C
 };
 
 // ---------------------------------------------------------------------------
@@ -224,8 +224,8 @@ class SHIP_EDITOR : public Entity
 public:
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
-    virtual dword f5(dword a, dword b, dword c);
+    virtual dword f4(dword, dword);
+    virtual dword f5(dword eventType, dword eventCode, dword);
     virtual dword ProcessMessage(MESSAGE *message);
 
     int LoadNameTables();
@@ -237,10 +237,10 @@ public:
     void LoadShip(const char *name);
 
     dword m_id;                     // +0x004
-    dword m_08;                     // +0x008
-    dword m_0C;                     // +0x00C
+    dword unk_08;                   // +0x008
+    dword m_flags;                  // +0x00C
     byte m_pad10[0x74];             // +0x010 .. +0x083
-    int m_84;                       // +0x084
+    int unk_84;                     // +0x084
     int m_dirty;                    // +0x088
     long m_list;                    // +0x08C
     long m_nameEdit;                // +0x090
@@ -256,7 +256,7 @@ public:
     long m_cannoneerSpin;           // +0x0B8
     long m_soldierSpin;             // +0x0BC
     long m_sailorSpin;              // +0x0C0
-    dword m_0C4;                    // +0x0C4
+    dword unk_0C4;                  // +0x0C4
     long m_ammoSpin1;               // +0x0C8
     long m_ammoSpin2;               // +0x0CC
     long m_ammoSpin3;               // +0x0D0
@@ -267,7 +267,7 @@ public:
     char m_currentShipName[0x100];  // +0x0EC .. +0x1EB
     int m_selectedWorldShip;        // +0x1EC
     int m_nationCount;              // +0x1F0
-    dword m_1F4;                    // +0x1F4
+    dword unk_1F4;                  // +0x1F4
     int m_selectedShipIndex;        // +0x1F8
     char m_nations[16][0x40];       // +0x1FC .. +0x5FB
     SHIP_EDITOR_GOOD m_goods[256];  // +0x5FC .. +0x28DFB

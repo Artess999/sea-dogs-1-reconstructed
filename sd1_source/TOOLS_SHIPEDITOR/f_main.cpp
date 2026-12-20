@@ -14,30 +14,30 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
 int SHIP_EDITOR::LoadNameTables()
 {
     SHIP_EDITOR_IDF idf;
-    if (!idf.Open(aResourceWorlds_6))
+    if (!idf.Open(g_strResourceWorldsGoodsIdfLower))
         return 0;
 
-    int count = idf.m_recordCount;
+    int recordCount = idf.m_recordCount;
     {
-        for (int i = 0; i < count; ++i)
+        for (int goodsIndex = 0; goodsIndex < recordCount; ++goodsIndex)
         {
-            const char *name = idf.FindField(i, aName_6);
+            const char *name = idf.FindField(goodsIndex, g_strName_6);
             if (name)
-                strcpy(g_goods[i], name);
+                strcpy(g_goods[goodsIndex], name);
         }
     }
     idf.Close();
 
-    if (!idf.Open(aResourceWorlds_7))
+    if (!idf.Open(g_strResourceWorldsItemsIdfLower))
         return 0;
 
-    count = idf.m_recordCount;
+    recordCount = idf.m_recordCount;
     {
-        for (int i = 0; i < count; ++i)
+        for (int itemIndex = 0; itemIndex < recordCount; ++itemIndex)
         {
-            const char *name = idf.FindField(i, aName_7);
+            const char *name = idf.FindField(itemIndex, g_strName_7);
             if (name)
-                strcpy(g_items[i], name);
+                strcpy(g_items[itemIndex], name);
         }
     }
     idf.Close();
@@ -47,25 +47,25 @@ int SHIP_EDITOR::LoadNameTables()
 void SHIP_EDITOR::LoadGoods()
 {
     SHIP_EDITOR_IDF idf;
-    char Buffer[256];
-    char ImageBuffer[256];
+    char imageListPath[256];
+    char goodsIconPath[256];
 
-    if (!idf.Open(aResourceWorlds_9))
+    if (!idf.Open(g_strResourceWorldsGoodsIdf))
         return;
 
     m_goodsCount = 0;
-    for (int i = 0; i < 256; ++i)
+    for (int goodIndex = 0; goodIndex < 256; ++goodIndex)
     {
-        const char *name = idf.FindField(i, aName_9);
+        const char *name = idf.FindField(goodIndex, g_strName_9);
         if (!name)
             break;
 
-        strcpy(m_goods[i].m_name, name);
-        const char *filename = idf.FindField(i, aFilename_6);
-        sprintf(Buffer, aResourceImages, filename);
-        sprintf(ImageBuffer, aGoodsS64Tga, filename);
-        sscanf(idf.FindField(i, aType_1), aD_26, &m_goods[i].m_type);
-        sscanf(idf.FindField(i, aWeight_0), aD_27, &m_goods[i].m_weight);
+        strcpy(m_goods[goodIndex].m_name, name);
+        const char *filename = idf.FindField(goodIndex, g_strFilename_6);
+        sprintf(imageListPath, g_strResourceImagesGoodsTxt, filename);
+        sprintf(goodsIconPath, g_strGoodsS64Tga, filename);
+        sscanf(idf.FindField(goodIndex, g_strType_1), g_strFormatInt_26, &m_goods[goodIndex].m_type);
+        sscanf(idf.FindField(goodIndex, g_strWeight_0), g_strFormatInt_27, &m_goods[goodIndex].m_weight);
         ++m_goodsCount;
     }
     idf.Close();
@@ -77,7 +77,7 @@ dword SHIP_EDITOR::Init(void *api)
     if (!api)
         return 0;
 
-    m_0C = 1;
+    m_flags = 1;
     g_extraApi = (VAPI *)g_api->v60(-1);
 
     m_nationCount = 0;
@@ -96,20 +96,20 @@ dword SHIP_EDITOR::Init(void *api)
 static inline int LoadNationsInto(SHIP_EDITOR *self)
 {
     SHIP_EDITOR_IDF idf;
-    if (!idf.Open(aResourceWorlds_8))
+    if (!idf.Open(g_strResourceWorldsNationsLoadIdf))
         return 0;
     memset(self->m_nations, 0, sizeof(self->m_nations));
-    int i = 0;
+    int nationIndex = 0;
     while (1)
     {
-        const char *name = idf.FindField(i, aName_8);
+        const char *name = idf.FindField(nationIndex, g_strName_8);
         if (!name)
             break;
-        strcpy(self->m_nations[i], name);
-        ++i;
+        strcpy(self->m_nations[nationIndex], name);
+        ++nationIndex;
     }
     idf.Close();
-    return i;
+    return nationIndex;
 }
 
 int SHIP_EDITOR::BuildUI()
@@ -122,64 +122,64 @@ int SHIP_EDITOR::BuildUI()
     int nationCount = LoadNationsInto(this);
     m_nationCount = nationCount;
 
-    CreateListControl((dword *)&m_list, -1, 0.0f, 30.0f, 175.0f, 540.0f, aShipList, 7);
+    CreateListControl((dword *)&m_list, -1, 0.0f, 30.0f, 175.0f, 540.0f, g_strShipList, 7);
     WIN32_FIND_DATAA findData;
-    HANDLE hFind = FindFirstFileA(FileName, &findData);
+    HANDLE findHandle = FindFirstFileA(g_strShipFilePattern, &findData);
     (VAPI_EVENT_OF(g_api))(g_api, 0x392, m_list, (dword)-1, 0);
-    if (hFind != INVALID_HANDLE_VALUE)
+    if (findHandle != INVALID_HANDLE_VALUE)
     {
         do
         {
-            (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_list, (dword)-1, aS_11, strlen(findData.cFileName) + 1,
+            (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_list, (dword)-1, g_strFormatS_11, strlen(findData.cFileName) + 1,
                                    findData.cFileName);
-        } while (FindNextFileA(hFind, &findData));
-        FindClose(hFind);
+        } while (FindNextFileA(findHandle, &findData));
+        FindClose(findHandle);
     }
 
     CreateBackgroundControl(0x40, 180.0f, 30.0f, 619.0f, 540.0f, 3);
 
     CreateMenuControl((dword *)&m_menu, -1, 0.0f, 0.0f, 799.0f, 25.0f, 3);
-    (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_menu, (dword)-1, aS_12, strlen(aNewShip) + 1, aNewShip_0);
-    (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_menu, (dword)-1, aS_13, strlen(aExit) + 1, aExit_0);
+    (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_menu, (dword)-1, g_strFormatS_12, strlen(g_strNewShip) + 1, g_strNewShip_0);
+    (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_menu, (dword)-1, g_strFormatS_13, strlen(g_strExit) + 1, g_strExit_0);
 
-    CreateEditControl(-1, 390.0f, 50.0f, 200.0f, 0.0f, aSHIPEDITOR, 0x2080);
-    CreateEditControl(-1, 190.0f, 90.0f, 0.0f, 0.0f, aProfileName, 0x180);
+    CreateEditControl(-1, 390.0f, 50.0f, 200.0f, 0.0f, g_strShipEditorTitle, 0x2080);
+    CreateEditControl(-1, 190.0f, 90.0f, 0.0f, 0.0f, g_strProfileName, 0x180);
     m_nameEdit = CreateEditControl(-1, 295.0f, 85.0f, 210.0f, 30.0f, g_emptyText1, 0x882);
-    CreateEditControl(-1, 190.0f, 150.0f, 0.0f, 0.0f, aCrewNumber, 0x180);
+    CreateEditControl(-1, 190.0f, 150.0f, 0.0f, 0.0f, g_strCrewNumber, 0x180);
 
     CreateSpinControl((dword *)&m_crewSpin, 0, 0, 200, -1, 295.0f, 145.0f, 140.0f, 22.0f, 0x7282);
-    CreateEditControl(-1, 190.0f, 120.0f, 0.0f, 0.0f, aShipType, 0x180);
-    CreateEditControl(-1, 190.0f, 200.0f, 0.0f, 0.0f, aPlayerSkill, 0x180);
+    CreateEditControl(-1, 190.0f, 120.0f, 0.0f, 0.0f, g_strShipType, 0x180);
+    CreateEditControl(-1, 190.0f, 200.0f, 0.0f, 0.0f, g_strPlayerSkill, 0x180);
 
     CreateSpinControl((dword *)&m_playerSkillSpin, 3, 1, 12, -1, 295.0f, 195.0f, 140.0f, 22.0f, 0x7282);
-    CreateEditControl(-1, 190.0f, 240.0f, 0.0f, 0.0f, aRigHp, 0x180);
+    CreateEditControl(-1, 190.0f, 240.0f, 0.0f, 0.0f, g_strRigHp, 0x180);
     CreateSpinControl((dword *)&m_rigSpin, 0, 0, 18, -1, 295.0f, 235.0f, 140.0f, 22.0f, 0x7282);
-    CreateEditControl(-1, 190.0f, 270.0f, 0.0f, 0.0f, aHullHp, 0x180);
+    CreateEditControl(-1, 190.0f, 270.0f, 0.0f, 0.0f, g_strHullHp, 0x180);
     CreateSpinControl((dword *)&m_hullSpin, 0, 0, 18, -1, 295.0f, 265.0f, 140.0f, 22.0f, 0x7282);
-    CreateEditControl(-1, 190.0f, 300.0f, 0.0f, 0.0f, aWeaponType_0, 0x180);
+    CreateEditControl(-1, 190.0f, 300.0f, 0.0f, 0.0f, g_strWeaponType_0, 0x180);
     CreateSpinControl((dword *)&m_weaponSpin, 0, 0, 18, -1, 295.0f, 295.0f, 140.0f, 22.0f, 0x7282);
 
-    CreateEditControl(-1, 510.0f, 90.0f, 0.0f, 0.0f, aCannoneerSkill, 0x180);
+    CreateEditControl(-1, 510.0f, 90.0f, 0.0f, 0.0f, g_strCannoneerSkill, 0x180);
     CreateSpinControl((dword *)&m_cannoneerSpin, 0, 1, 12, -1, 630.0f, 85.0f, 140.0f, 22.0f, 0x7282);
-    CreateEditControl(-1, 510.0f, 120.0f, 0.0f, 0.0f, aSoldierSkill, 0x180);
+    CreateEditControl(-1, 510.0f, 120.0f, 0.0f, 0.0f, g_strSoldierSkill, 0x180);
     CreateSpinControl((dword *)&m_soldierSpin, 0, 1, 12, -1, 630.0f, 115.0f, 140.0f, 22.0f, 0x7282);
-    CreateEditControl(-1, 510.0f, 150.0f, 0.0f, 0.0f, aSailorSkill, 0x180);
+    CreateEditControl(-1, 510.0f, 150.0f, 0.0f, 0.0f, g_strSailorSkill, 0x180);
     CreateSpinControl((dword *)&m_sailorSpin, 0, 1, 12, -1, 630.0f, 145.0f, 140.0f, 22.0f, 0x7282);
 
-    CreateEditControl(-1, 510.0f, 200.0f, 0.0f, 0.0f, aCannons12Lbs, 0x180);
+    CreateEditControl(-1, 510.0f, 200.0f, 0.0f, 0.0f, g_strCannons12Lbs, 0x180);
     CreateSpinControl((dword *)&m_cannon12Spin, 10, 0, 100, -1, 630.0f, 195.0f, 140.0f, 22.0f, 0x7282);
-    CreateEditControl(-1, 510.0f, 230.0f, 0.0f, 0.0f, aCannons16Lbs, 0x180);
+    CreateEditControl(-1, 510.0f, 230.0f, 0.0f, 0.0f, g_strCannons16Lbs, 0x180);
     CreateSpinControl((dword *)&m_cannon16Spin, 0, 0, 100, -1, 630.0f, 225.0f, 140.0f, 22.0f, 0x7282);
-    CreateEditControl(-1, 510.0f, 260.0f, 0.0f, 0.0f, aCannons24Lbs, 0x180);
+    CreateEditControl(-1, 510.0f, 260.0f, 0.0f, 0.0f, g_strCannons24Lbs, 0x180);
     CreateSpinControl((dword *)&m_cannon24Spin, 0, 0, 100, -1, 630.0f, 255.0f, 140.0f, 22.0f, 0x7282);
 
-    CreateEditControl(-1, 510.0f, 320.0f, 0.0f, 0.0f, aCannonballs, 0x180);
+    CreateEditControl(-1, 510.0f, 320.0f, 0.0f, 0.0f, g_strCannonballs, 0x180);
     CreateSpinControl((dword *)&m_ammoSpin1, 0x5DC, 0, 3000, -1, 630.0f, 315.0f, 140.0f, 22.0f, 0x7282);
-    CreateEditControl(-1, 510.0f, 350.0f, 0.0f, 0.0f, aKnippels, 0x180);
+    CreateEditControl(-1, 510.0f, 350.0f, 0.0f, 0.0f, g_strKnippels, 0x180);
     CreateSpinControl((dword *)&m_ammoSpin2, 0x5DC, 0, 3000, -1, 630.0f, 345.0f, 140.0f, 22.0f, 0x7282);
-    CreateEditControl(-1, 510.0f, 380.0f, 0.0f, 0.0f, aGrapes, 0x180);
+    CreateEditControl(-1, 510.0f, 380.0f, 0.0f, 0.0f, g_strGrapes, 0x180);
     CreateSpinControl((dword *)&m_ammoSpin3, 0x5DC, 0, 3000, -1, 630.0f, 375.0f, 140.0f, 22.0f, 0x7282);
-    CreateEditControl(-1, 510.0f, 410.0f, 0.0f, 0.0f, aBombs, 0x180);
+    CreateEditControl(-1, 510.0f, 410.0f, 0.0f, 0.0f, g_strBombs, 0x180);
     CreateSpinControl((dword *)&m_ammoSpin4, 0x5DC, 0, 3000, -1, 630.0f, 405.0f, 140.0f, 22.0f, 0x7282);
 
     m_infoEdit = CreateEditControl(-1, 190.0f, 465.0f, 400.0f, 30.0f, g_emptyText2, 0x980);
@@ -188,14 +188,14 @@ int SHIP_EDITOR::BuildUI()
     return 1;
 }
 
-dword SHIP_EDITOR::f4(dword a, dword b)
+dword SHIP_EDITOR::f4(dword, dword)
 {
     return 0;
 }
 
-dword SHIP_EDITOR::f5(dword a, dword b, dword c)
+dword SHIP_EDITOR::f5(dword eventType, dword eventCode, dword)
 {
-    if (a == 0x100 && b == 0x1B)
+    if (eventType == 0x100 && eventCode == 0x1B)
     {
         if (g_extraApi)
             (VAPI_EVENT_OF(g_extraApi))(g_extraApi, 0x391, 3, m_id, 0);
@@ -207,17 +207,17 @@ dword SHIP_EDITOR::Realize(dword delta)
 {
     UpdateFromControls();
 
-    int total = 0;
+    int totalWeight = 0;
     if (m_goodsCount > 0)
     {
         SHIP_EDITOR_GOOD *good = m_goods;
-        int *itemCount = g_shipEditorState.m_state.m_counts;
-        for (int n = m_goodsCount; n > 0; --n)
+        int *itemCount = g_shipEditorState.m_state.m_itemCounts;
+        for (int remainingGoods = m_goodsCount; remainingGoods > 0; --remainingGoods)
         {
             if (good->m_type != 1)
-                total += good->m_weight * *itemCount;
+                totalWeight += good->m_weight * *itemCount;
             else
-                total = (int)((float)*itemCount * good->m_weight * 0.05f + total);
+                totalWeight = (int)((float)*itemCount * good->m_weight * 0.05f + totalWeight);
             ++good;
             ++itemCount;
         }
@@ -225,27 +225,29 @@ dword SHIP_EDITOR::Realize(dword delta)
 
     if (m_selectedWorldShip >= 0)
     {
-        char Buffer[256];
+        char statusText[256];
         int capacity = g_world.m_ships[m_selectedWorldShip].m_capacity;
-        sprintf(Buffer, aTotalWeightDCw, total, capacity);
-        (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_infoEdit, (dword)-1, aS_14, strlen(Buffer) + 1, Buffer);
+        sprintf(statusText, g_strTotalWeightFormat, totalWeight, capacity);
+        (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_infoEdit, (dword)-1, g_strFormatS_14, strlen(statusText) + 1,
+                               statusText);
     }
     return 0;
 }
 
 void SHIP_EDITOR::OnControlChanged(dword control, dword value, dword arg)
 {
-    char Buffer[256];
+    char textBuffer[256];
 
     if (control == (dword)m_shipTypeSpin)
     {
         m_selectedShipIndex = (int)value;
         GAME_EDITOR_SHIP *ship = &g_world.m_ships[value];
-        sprintf(Buffer, aS_15, ship->m_type);
-        (VAPI_EVENT_OF(g_api))(g_api, 0x38B, control, (dword)-1, aS_16, strlen(Buffer) + 1, Buffer);
-        (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_crewSpin, (dword)-1, aLll_0, ship->m_maxCrew, ship->m_minCrew,
+        sprintf(textBuffer, g_strFormatS_15, ship->m_type);
+        (VAPI_EVENT_OF(g_api))(g_api, 0x38B, control, (dword)-1, g_strFormatS_16, strlen(textBuffer) + 1, textBuffer);
+        (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_crewSpin, (dword)-1, g_strFormatLll_0, ship->m_maxCrew, ship->m_minCrew,
                                ship->m_maxCrew);
-        (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_hullSpin, (dword)-1, aLll_1, ship->m_hitPoint, 0, ship->m_hitPoint);
+        (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_hullSpin, (dword)-1, g_strFormatLll_1, ship->m_hitPoint, 0,
+                               ship->m_hitPoint);
 
         dword flags = (dword)ship->m_weaponType;
         int mode = 0;
@@ -257,54 +259,54 @@ void SHIP_EDITOR::OnControlChanged(dword control, dword value, dword arg)
             mode = 2;
         if (flags & 8)
             mode = 3;
-        (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_weaponSpin, (dword)-1, aLll_2, flags, 0, mode);
-        (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_rigSpin, (dword)-1, aLll_3, 1000, 0, 1000);
+        (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_weaponSpin, (dword)-1, g_strFormatLll_2, flags, 0, mode);
+        (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_rigSpin, (dword)-1, g_strFormatLll_3, 1000, 0, 1000);
     }
 
     if (control == (dword)m_crewSpin)
     {
-        sprintf(Buffer, aD_28, value);
-        (VAPI_EVENT_OF(g_api))(g_api, 0x38B, control, (dword)-1, aS_17, strlen(Buffer) + 1, Buffer);
+        sprintf(textBuffer, g_strFormatInt_28, value);
+        (VAPI_EVENT_OF(g_api))(g_api, 0x38B, control, (dword)-1, g_strFormatS_17, strlen(textBuffer) + 1, textBuffer);
     }
 
     if (control == (dword)m_ammoSpin1 || control == (dword)m_ammoSpin2 || control == (dword)m_ammoSpin3
         || control == (dword)m_ammoSpin4)
     {
-        sprintf(Buffer, aD_29, value);
-        (VAPI_EVENT_OF(g_api))(g_api, 0x38B, control, (dword)-1, aS_18, strlen(Buffer) + 1, Buffer);
+        sprintf(textBuffer, g_strFormatInt_29, value);
+        (VAPI_EVENT_OF(g_api))(g_api, 0x38B, control, (dword)-1, g_strFormatS_18, strlen(textBuffer) + 1, textBuffer);
     }
 
     if (control == (dword)m_ammoSpin1 || control == (dword)m_ammoSpin2 || control == (dword)m_ammoSpin3
         || control == (dword)m_ammoSpin4 || control == (dword)m_cannon12Spin || control == (dword)m_cannon16Spin
         || control == (dword)m_cannon24Spin)
     {
-        sprintf(Buffer, aD_30, value);
-        (VAPI_EVENT_OF(g_api))(g_api, 0x38B, control, (dword)-1, aS_19, strlen(Buffer) + 1, Buffer);
+        sprintf(textBuffer, g_strFormatInt_30, value);
+        (VAPI_EVENT_OF(g_api))(g_api, 0x38B, control, (dword)-1, g_strFormatS_19, strlen(textBuffer) + 1, textBuffer);
     }
 
     if (control == (dword)m_weaponSpin)
     {
         if (value == 0)
-            strcpy(Buffer, a12Lbs);
+            strcpy(textBuffer, g_str12Lbs);
         else if (value == 1)
-            strcpy(Buffer, a16Lbs);
+            strcpy(textBuffer, g_str16Lbs);
         else if (value == 2)
-            strcpy(Buffer, a24Lbs);
+            strcpy(textBuffer, g_str24Lbs);
         else if (value == 3)
-            strcpy(Buffer, a36Lbs);
-        (VAPI_EVENT_OF(g_api))(g_api, 0x38B, control, (dword)-1, aS_20, strlen(Buffer) + 1, Buffer);
+            strcpy(textBuffer, g_str36Lbs);
+        (VAPI_EVENT_OF(g_api))(g_api, 0x38B, control, (dword)-1, g_strFormatS_20, strlen(textBuffer) + 1, textBuffer);
     }
 
     if (control == (dword)m_playerSkillSpin || control == (dword)m_rigSpin || control == (dword)m_hullSpin)
     {
-        sprintf(Buffer, aD_31, value);
-        (VAPI_EVENT_OF(g_api))(g_api, 0x38B, control, (dword)-1, aS_21, strlen(Buffer) + 1, Buffer);
+        sprintf(textBuffer, g_strFormatInt_31, value);
+        (VAPI_EVENT_OF(g_api))(g_api, 0x38B, control, (dword)-1, g_strFormatS_21, strlen(textBuffer) + 1, textBuffer);
     }
 
     if (control == (dword)m_cannoneerSpin || control == (dword)m_soldierSpin || control == (dword)m_sailorSpin)
     {
-        sprintf(Buffer, aD_32, value);
-        (VAPI_EVENT_OF(g_api))(g_api, 0x38B, control, (dword)-1, aS_22, strlen(Buffer) + 1, Buffer);
+        sprintf(textBuffer, g_strFormatInt_32, value);
+        (VAPI_EVENT_OF(g_api))(g_api, 0x38B, control, (dword)-1, g_strFormatS_22, strlen(textBuffer) + 1, textBuffer);
     }
 
     if (control == (dword)m_menu)
@@ -316,7 +318,7 @@ void SHIP_EDITOR::OnControlChanged(dword control, dword value, dword arg)
             return;
         }
         if (value == 0)
-            LoadShip(aReservedEmptyS);
+            LoadShip(g_strReservedEmptyShipPath);
     }
 }
 
@@ -333,36 +335,44 @@ void SHIP_EDITOR::UpdateFromControls()
     m_selectedWorldShip = (int)(VAPI_EVENT_OF(g_api))(g_api, 0x38E, m_shipTypeSpin, (dword)-1, 0);
     strcpy(g_shipEditorState.m_state.shipFile, g_world.m_ships[m_selectedWorldShip].m_filename);
 
-    g_shipEditorState.m_body.m_1CC = (int)(VAPI_EVENT_OF(g_api))(g_api, 0x38E, m_playerSkillSpin, (dword)-1, 0);
+    g_shipEditorState.m_body.m_playerSkill = (int)(VAPI_EVENT_OF(g_api))(g_api, 0x38E, m_playerSkillSpin, (dword)-1, 0);
 
-    g_shipEditorState.m_state.m_52C = (int)(VAPI_EVENT_OF(g_api))(g_api, 0x38E, m_crewSpin, (dword)-1, 0);
-    g_shipEditorState.m_state.m_524 = g_world.m_ships[m_selectedWorldShip].m_maxCrew;
-    g_shipEditorState.m_state.m_528 = g_world.m_ships[m_selectedWorldShip].m_minCrew;
-    g_shipEditorState.m_state.m_530 = (float)g_shipEditorState.m_state.m_52C / (float)g_shipEditorState.m_state.m_524;
+    g_shipEditorState.m_state.m_crewValue = (int)(VAPI_EVENT_OF(g_api))(g_api, 0x38E, m_crewSpin, (dword)-1, 0);
+    g_shipEditorState.m_state.m_maxCrew = g_world.m_ships[m_selectedWorldShip].m_maxCrew;
+    g_shipEditorState.m_state.m_minCrew = g_world.m_ships[m_selectedWorldShip].m_minCrew;
+    g_shipEditorState.m_state.m_crewRatio =
+        (float)g_shipEditorState.m_state.m_crewValue / (float)g_shipEditorState.m_state.m_maxCrew;
 
-    g_shipEditorState.m_skills.m_4C0 = (int)(VAPI_EVENT_OF(g_api))(g_api, 0x38E, m_cannoneerSpin, (dword)-1, 0);
-    g_shipEditorState.m_skills.m_4BC = (int)(VAPI_EVENT_OF(g_api))(g_api, 0x38E, m_soldierSpin, (dword)-1, 0);
-    g_shipEditorState.m_skills.m_4C4 = (int)(VAPI_EVENT_OF(g_api))(g_api, 0x38E, m_sailorSpin, (dword)-1, 0);
+    g_shipEditorState.m_skills.m_cannoneerSkill =
+        (int)(VAPI_EVENT_OF(g_api))(g_api, 0x38E, m_cannoneerSpin, (dword)-1, 0);
+    g_shipEditorState.m_skills.m_soldierSkill = (int)(VAPI_EVENT_OF(g_api))(g_api, 0x38E, m_soldierSpin, (dword)-1, 0);
+    g_shipEditorState.m_skills.m_sailorSkill = (int)(VAPI_EVENT_OF(g_api))(g_api, 0x38E, m_sailorSpin, (dword)-1, 0);
 
-    g_shipEditorState.m_state.m_7C0 = g_world.m_ships[m_selectedWorldShip].m_class;
-    g_shipEditorState.m_skills.m_4C8 = (float)(pow(1.5, g_shipEditorState.m_skills.m_4BC + 21.7154) - 10000.0);
-    g_shipEditorState.m_skills.m_4CC = (float)(pow(1.5, g_shipEditorState.m_skills.m_4C0 + 21.7154) - 10000.0);
-    g_shipEditorState.m_skills.m_4D0 = (float)(pow(1.5, g_shipEditorState.m_skills.m_4C4 + 21.7154) - 10000.0);
+    g_shipEditorState.m_state.m_shipClass = g_world.m_ships[m_selectedWorldShip].m_class;
+    g_shipEditorState.m_skills.m_soldierValue =
+        (float)(pow(1.5, g_shipEditorState.m_skills.m_soldierSkill + 21.7154) - 10000.0);
+    g_shipEditorState.m_skills.m_cannoneerValue =
+        (float)(pow(1.5, g_shipEditorState.m_skills.m_cannoneerSkill + 21.7154) - 10000.0);
+    g_shipEditorState.m_skills.m_sailorValue =
+        (float)(pow(1.5, g_shipEditorState.m_skills.m_sailorSkill + 21.7154) - 10000.0);
 
-    g_shipEditorState.m_state.m_554 = (int)(VAPI_EVENT_OF(g_api))(g_api, 0x38E, m_weaponSpin, (dword)-1, 0);
-    g_shipEditorState.m_state.m_51C = (int)(VAPI_EVENT_OF(g_api))(g_api, 0x38E, m_hullSpin, (dword)-1, 0);
-    g_shipEditorState.m_state.m_518 = g_world.m_ships[m_selectedWorldShip].m_hitPoint;
-    g_shipEditorState.m_state.m_520 = (float)g_shipEditorState.m_state.m_51C / (float)g_shipEditorState.m_state.m_518;
+    g_shipEditorState.m_state.m_weaponType = (int)(VAPI_EVENT_OF(g_api))(g_api, 0x38E, m_weaponSpin, (dword)-1, 0);
+    g_shipEditorState.m_state.m_hullValue = (int)(VAPI_EVENT_OF(g_api))(g_api, 0x38E, m_hullSpin, (dword)-1, 0);
+    g_shipEditorState.m_state.m_hitPoints = g_world.m_ships[m_selectedWorldShip].m_hitPoint;
+    g_shipEditorState.m_state.m_hullRatio =
+        (float)g_shipEditorState.m_state.m_hullValue / (float)g_shipEditorState.m_state.m_hitPoints;
 
-    g_shipEditorState.AddItemCount(aCannonballs_0,
+    g_shipEditorState.AddItemCount(g_strCannonballs_0,
                                    (int)(VAPI_EVENT_OF(g_api))(g_api, 0x38E, m_ammoSpin1, (dword)-1, 0));
-    g_shipEditorState.AddItemCount(aKnippels_0, (int)(VAPI_EVENT_OF(g_api))(g_api, 0x38E, m_ammoSpin2, (dword)-1, 0));
-    g_shipEditorState.AddItemCount(aGrapes_0, (int)(VAPI_EVENT_OF(g_api))(g_api, 0x38E, m_ammoSpin3, (dword)-1, 0));
-    g_shipEditorState.AddItemCount(aBombs_0, (int)(VAPI_EVENT_OF(g_api))(g_api, 0x38E, m_ammoSpin4, (dword)-1, 0));
-    g_shipEditorState.AddItemCount(aDemiCulverins,
+    g_shipEditorState.AddItemCount(g_strKnippels_0,
+                                   (int)(VAPI_EVENT_OF(g_api))(g_api, 0x38E, m_ammoSpin2, (dword)-1, 0));
+    g_shipEditorState.AddItemCount(g_strGrapes_0, (int)(VAPI_EVENT_OF(g_api))(g_api, 0x38E, m_ammoSpin3, (dword)-1, 0));
+    g_shipEditorState.AddItemCount(g_strBombs_0, (int)(VAPI_EVENT_OF(g_api))(g_api, 0x38E, m_ammoSpin4, (dword)-1, 0));
+    g_shipEditorState.AddItemCount(g_strDemiCulverins,
                                    (int)(VAPI_EVENT_OF(g_api))(g_api, 0x38E, m_cannon12Spin, (dword)-1, 0));
-    g_shipEditorState.AddItemCount(aCulverins, (int)(VAPI_EVENT_OF(g_api))(g_api, 0x38E, m_cannon16Spin, (dword)-1, 0));
-    g_shipEditorState.AddItemCount(aDemiCannons,
+    g_shipEditorState.AddItemCount(g_strCulverins,
+                                   (int)(VAPI_EVENT_OF(g_api))(g_api, 0x38E, m_cannon16Spin, (dword)-1, 0));
+    g_shipEditorState.AddItemCount(g_strDemiCannons,
                                    (int)(VAPI_EVENT_OF(g_api))(g_api, 0x38E, m_cannon24Spin, (dword)-1, 0));
 }
 
@@ -374,24 +384,25 @@ void SHIP_EDITOR::SaveShip()
     if (!name || !strlen(name))
         return;
 
-    char Buffer[256];
-    sprintf(Buffer, aResourceShipsS_0, name);
+    char pathBuffer[256];
+    sprintf(pathBuffer, g_strResourceShipsShpFormat, name);
     if (_strcmpi(m_currentShipName, name) != 0)
         m_dirty = 1;
     else
         m_dirty = 0;
 
-    FILE *f = fopen(Buffer, aWB);
-    if (f)
+    FILE *file = fopen(pathBuffer, g_strWriteBinaryMode);
+    if (file)
     {
-        fwrite(&g_shipEditorState.m_body.m_1CC, 4, 1, f);
-        fwrite(&g_shipEditorState.m_state, 0x2F0, 1, f);
-        fwrite(&g_shipEditorState.m_skills, 0x24, 1, f);
-        fclose(f);
+        fwrite(&g_shipEditorState.m_body.m_playerSkill, 4, 1, file);
+        fwrite(&g_shipEditorState.m_state, 0x2F0, 1, file);
+        fwrite(&g_shipEditorState.m_skills, 0x24, 1, file);
+        fclose(file);
         if (m_dirty)
         {
-            sprintf(Buffer, aSShp, name);
-            (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_list, (dword)-1, aS_24, strlen(Buffer) + 1, Buffer);
+            sprintf(pathBuffer, g_strShpNameFormat, name);
+            (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_list, (dword)-1, g_strFormatS_24, strlen(pathBuffer) + 1,
+                                   pathBuffer);
             m_dirty = 0;
         }
     }
@@ -405,21 +416,21 @@ void SHIP_EDITOR::LoadShip(const char *name)
 
     SaveShip();
 
-    char Buffer[256];
-    sprintf(Buffer, aResourceShipsS, name);
-    FILE *f = fopen(Buffer, aRB);
-    if (!f)
+    char pathBuffer[256];
+    sprintf(pathBuffer, g_strResourceShipsPathFormat, name);
+    FILE *file = fopen(pathBuffer, g_strReadBinaryMode);
+    if (!file)
         return;
 
-    fread(&g_shipEditorState.m_body.m_1CC, 4, 1, f);
-    fread(&g_shipEditorState.m_state, 0x2F0, 1, f);
-    fread(&g_shipEditorState.m_skills, 0x24, 1, f);
-    fclose(f);
+    fread(&g_shipEditorState.m_body.m_playerSkill, 4, 1, file);
+    fread(&g_shipEditorState.m_state, 0x2F0, 1, file);
+    fread(&g_shipEditorState.m_skills, 0x24, 1, file);
+    fclose(file);
 
-    (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_nameEdit, (dword)-1, aS_23, strlen(g_shipEditorState.m_state.profileName),
-                           g_shipEditorState.m_state.profileName);
+    (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_nameEdit, (dword)-1, g_strFormatS_23,
+                           strlen(g_shipEditorState.m_state.profileName), g_shipEditorState.m_state.profileName);
 
-    int i = 0;
+    int shipIndex = 0;
     if (g_world.m_shipCount > 0)
     {
         GAME_EDITOR_SHIP *ship = g_world.m_ships;
@@ -427,32 +438,42 @@ void SHIP_EDITOR::LoadShip(const char *name)
         {
             if (_strcmpi(ship->m_filename, g_shipEditorState.m_state.shipFile) == 0)
                 break;
-            ++i;
+            ++shipIndex;
             ++ship;
-            if (i >= g_world.m_shipCount)
+            if (shipIndex >= g_world.m_shipCount)
                 break;
         }
     }
 
-    (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_shipTypeSpin, (dword)-1, aL_11, i);
-    (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_crewSpin, (dword)-1, aL_12, g_shipEditorState.m_state.m_52C);
-    (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_cannoneerSpin, (dword)-1, aL_13, g_shipEditorState.m_skills.m_4C0);
-    (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_soldierSpin, (dword)-1, aL_14, g_shipEditorState.m_skills.m_4BC);
-    (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_sailorSpin, (dword)-1, aL_15, g_shipEditorState.m_skills.m_4C4);
+    (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_shipTypeSpin, (dword)-1, g_strFormatL_11, shipIndex);
+    (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_crewSpin, (dword)-1, g_strFormatL_12, g_shipEditorState.m_state.m_crewValue);
+    (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_cannoneerSpin, (dword)-1, g_strFormatL_13,
+                           g_shipEditorState.m_skills.m_cannoneerSkill);
+    (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_soldierSpin, (dword)-1, g_strFormatL_14,
+                           g_shipEditorState.m_skills.m_soldierSkill);
+    (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_sailorSpin, (dword)-1, g_strFormatL_15,
+                           g_shipEditorState.m_skills.m_sailorSkill);
 
-    (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_ammoSpin1, (dword)-1, aL_16, g_shipEditorState.GetItemCount(aCannonballs_1));
-    (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_ammoSpin2, (dword)-1, aL_17, g_shipEditorState.GetItemCount(aKnippels_1));
-    (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_ammoSpin3, (dword)-1, aL_18, g_shipEditorState.GetItemCount(aGrapes_1));
-    (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_ammoSpin4, (dword)-1, aL_19, g_shipEditorState.GetItemCount(aBombs_1));
-    (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_cannon12Spin, (dword)-1, aL_20,
-                           g_shipEditorState.GetItemCount(aDemiCulverins_0));
-    (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_cannon16Spin, (dword)-1, aL_21, g_shipEditorState.GetItemCount(aCulverins_0));
-    (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_cannon24Spin, (dword)-1, aL_22,
-                           g_shipEditorState.GetItemCount(aDemiCannons_0));
+    (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_ammoSpin1, (dword)-1, g_strFormatL_16,
+                           g_shipEditorState.GetItemCount(g_strCannonballs_1));
+    (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_ammoSpin2, (dword)-1, g_strFormatL_17,
+                           g_shipEditorState.GetItemCount(g_strKnippels_1));
+    (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_ammoSpin3, (dword)-1, g_strFormatL_18,
+                           g_shipEditorState.GetItemCount(g_strGrapes_1));
+    (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_ammoSpin4, (dword)-1, g_strFormatL_19,
+                           g_shipEditorState.GetItemCount(g_strBombs_1));
+    (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_cannon12Spin, (dword)-1, g_strFormatL_20,
+                           g_shipEditorState.GetItemCount(g_strDemiCulverins_0));
+    (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_cannon16Spin, (dword)-1, g_strFormatL_21,
+                           g_shipEditorState.GetItemCount(g_strCulverins_0));
+    (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_cannon24Spin, (dword)-1, g_strFormatL_22,
+                           g_shipEditorState.GetItemCount(g_strDemiCannons_0));
 
-    (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_hullSpin, (dword)-1, aL_23, g_shipEditorState.m_state.m_51C);
-    (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_weaponSpin, (dword)-1, aL_24, g_shipEditorState.m_state.m_554);
-    (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_playerSkillSpin, (dword)-1, aL_25, g_shipEditorState.m_body.m_1CC);
+    (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_hullSpin, (dword)-1, g_strFormatL_23, g_shipEditorState.m_state.m_hullValue);
+    (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_weaponSpin, (dword)-1, g_strFormatL_24,
+                           g_shipEditorState.m_state.m_weaponType);
+    (VAPI_EVENT_OF(g_api))(g_api, 0x0D, m_playerSkillSpin, (dword)-1, g_strFormatL_25,
+                           g_shipEditorState.m_body.m_playerSkill);
 
     strcpy(m_currentShipName, g_shipEditorState.m_state.profileName);
     m_dirty = 0;
@@ -469,9 +490,9 @@ dword SHIP_EDITOR::ProcessMessage(MESSAGE *message)
     {
         case 0x38D:
         {
-            dword reserved = *cursor.words++;
-            dword argument = *cursor.words;
-            OnControlChanged(head.command, reserved, argument);
+            dword value = *cursor.words++;
+            dword arg = *cursor.words;
+            OnControlChanged(head.command, value, arg);
             if (head.command == (dword)m_list)
             {
                 cursor.words += 2;
@@ -483,21 +504,21 @@ dword SHIP_EDITOR::ProcessMessage(MESSAGE *message)
         case 0x396:
             if (head.command == (dword)m_list)
             {
-                char Buffer[256];
+                char pathBuffer[256];
                 cursor.words += 3;
-                sprintf(Buffer, aResourceShipsS_1, cursor.text);
-                DeleteFileA(Buffer);
+                sprintf(pathBuffer, g_strResourceShipsDeletePath, cursor.text);
+                DeleteFileA(pathBuffer);
                 WIN32_FIND_DATAA findData;
-                HANDLE hFind = FindFirstFileA(FileName, &findData);
+                HANDLE findHandle = FindFirstFileA(g_strShipFilePattern, &findData);
                 (VAPI_EVENT_OF(g_api))(g_api, 0x392, m_list, (dword)-1, 0);
-                if (hFind != INVALID_HANDLE_VALUE)
+                if (findHandle != INVALID_HANDLE_VALUE)
                 {
                     do
                     {
-                        (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_list, (dword)-1, aS_11, strlen(findData.cFileName) + 1,
-                                               findData.cFileName);
-                    } while (FindNextFileA(hFind, &findData));
-                    FindClose(hFind);
+                        (VAPI_EVENT_OF(g_api))(g_api, 0x38B, m_list, (dword)-1, g_strFormatS_11,
+                                               strlen(findData.cFileName) + 1, findData.cFileName);
+                    } while (FindNextFileA(findHandle, &findData));
+                    FindClose(findHandle);
                 }
             }
             break;
