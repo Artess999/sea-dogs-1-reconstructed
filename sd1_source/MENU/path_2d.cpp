@@ -9,7 +9,7 @@
 // ---------------------------------------------------------------------------
 // Empty callback stub used by AttachEditBoxButtons (0x1000EEF0).
 // ---------------------------------------------------------------------------
-void __fastcall nullsub_1(void *)
+void __fastcall MenuEmptyCallback(void *)
 {
 }
 
@@ -21,7 +21,7 @@ void __fastcall nullsub_1(void *)
 MenuPath::MenuPath(const char *file, const char *dir, const char *lang)
 {
     GetCurrentDirectoryA(0xFF, m_file);
-    strcat(m_file, (const char *)&word_1001CE7C);
+    strcat(m_file, (const char *)&g_pathSeparator);
     if (dir)
         strcat(m_file, dir);
     if (file)
@@ -33,7 +33,7 @@ MenuPath::MenuPath(const char *file, const char *dir, const char *lang)
 
     m_interface[0] = 0;
     if (lang)
-        sprintf(m_interface, aResourceTextsS_0, lang);
+        sprintf(m_interface, g_strResourceTextsSIniInterfaceIni, lang);
 }
 
 // 0x1000EFE0
@@ -45,7 +45,7 @@ const char *MenuPath::ResolveTemplate(char *source)
 
     memset(destination, 0, sizeof(destination));
     const char *segment = source;
-    const char *p = sub_1000EE30(source, asc_1001CEA4);
+    const char *p = FindLayoutToken(source, g_strTemplateOpenMarker);
     const char *result = p;
     if (p)
     {
@@ -53,14 +53,14 @@ const char *MenuPath::ResolveTemplate(char *source)
         {
             strncat(destination, segment, (size_t)(p - segment - 1));
             segment = p;
-            if (p && asc_1001CEA8[0])
+            if (p && g_strTemplateCloseMarker[0])
             {
                 unsigned int length = (unsigned int)strlen(p) + 1;
                 char *key = keyName;
                 int remaining = (int)length - 2;
                 if (length != 1)
                 {
-                    char delim = asc_1001CEA8[0];
+                    char delim = g_strTemplateCloseMarker[0];
                     do
                     {
                         if (*segment == delim)
@@ -77,9 +77,9 @@ const char *MenuPath::ResolveTemplate(char *source)
                 segment = 0;
             }
             returned[0] = 0;
-            GetPrivateProfileStringA(AppName, keyName, Default, returned, 0x400, m_interface);
+            GetPrivateProfileStringA(g_strIniAppName, keyName, g_strDefaultProfileValue, returned, 0x400, m_interface);
             strcat(destination, returned);
-            p = sub_1000EE30(segment, asc_1001CEB4);
+            p = FindLayoutToken(segment, g_strNextTemplateOpenMarker);
         } while (p);
         if (segment)
             strcat(destination, segment);
@@ -96,7 +96,7 @@ char *MenuPath::GetKeyByName(const char *name)
     m_value[0] = 0;
     if (name)
     {
-        sprintf(m_value, aS_4, name);
+        sprintf(m_value, g_strS_2, name);
         ResolveTemplate(m_value);
     }
     return result;
@@ -112,7 +112,7 @@ const char *MenuPath::ResolveApp(const char *app, char *source)
 
     memset(destination, 0, sizeof(destination));
     const char *segment = source;
-    const char *p = sub_1000EE30(source, asc_1001CEC8);
+    const char *p = FindLayoutToken(source, g_strAppOpenMarker);
     const char *result = p;
     const char *next = 0;
     if (p)
@@ -121,14 +121,14 @@ const char *MenuPath::ResolveApp(const char *app, char *source)
         {
             strncat(destination, segment, (size_t)(p - segment - 1));
             const char *keyPos = p;
-            if (p && byte_1001CECC)
+            if (p && g_appTokenDelimiter)
             {
                 unsigned int length = (unsigned int)strlen(p) + 1;
                 char *key = keyName;
                 int remaining = (int)length - 2;
                 if (length != 1)
                 {
-                    char delim = (char)byte_1001CECC;
+                    char delim = (char)g_appTokenDelimiter;
                     do
                     {
                         if (*keyPos == delim)
@@ -145,7 +145,7 @@ const char *MenuPath::ResolveApp(const char *app, char *source)
             {
                 next = 0;
             }
-            GetPrivateProfileStringA(app, keyName, (const char *)byte_1001F7FC, returned, 0x400, m_file);
+            GetPrivateProfileStringA(app, keyName, (const char *)g_readKeyDefault, returned, 0x400, m_file);
             ResolveTemplate(returned);
             ResolveApp(app, returned);
             expanded[0] = 0;
@@ -171,7 +171,7 @@ const char *MenuPath::ResolveApp(const char *app, char *source)
             }
             strcpy(returned, expanded);
             strcat(destination, returned);
-            p = sub_1000EE30(next, asc_1001CED0);
+            p = FindLayoutToken(next, g_strNextAppOpenMarker);
             if (!p)
                 break;
             segment = next;
@@ -189,7 +189,7 @@ const char *MenuPath::ReadKey(const char *app, const char *key, char *out)
 {
     char expanded[1024];
 
-    GetPrivateProfileStringA(app, key, (const char *)byte_1001F7FC, out, 0x400, m_file);
+    GetPrivateProfileStringA(app, key, (const char *)g_readKeyDefault, out, 0x400, m_file);
     ResolveTemplate(out);
     const char *result = ResolveApp(app, out);
     unsigned int outCount = 0;
@@ -227,7 +227,7 @@ char *MenuPath::GetKey(const char *app, const char *key)
     char expanded[1024];
     char *value = m_value;
 
-    GetPrivateProfileStringA(app, key, (const char *)byte_1001F800, value, 0x400, m_file);
+    GetPrivateProfileStringA(app, key, (const char *)g_getKeyDefault, value, 0x400, m_file);
     ResolveTemplate(value);
     ResolveApp(app, value);
     unsigned int out = 0;
@@ -263,7 +263,7 @@ const char *MenuPath::GetKeyCopy(const char *app, const char *key, char *out)
     char expanded[1024];
     char *value = m_value;
 
-    GetPrivateProfileStringA(app, key, (const char *)byte_1001F800, value, 0x400, m_file);
+    GetPrivateProfileStringA(app, key, (const char *)g_getKeyDefault, value, 0x400, m_file);
     ResolveTemplate(value);
     ResolveApp(app, value);
     unsigned int outCount = 0;
@@ -355,7 +355,7 @@ int MenuPath::GetInt(const char *app, const char *key, int *out)
     char expanded[1024];
     char *value = m_value;
 
-    GetPrivateProfileStringA(app, key, (const char *)byte_1001F800, value, 0x400, m_file);
+    GetPrivateProfileStringA(app, key, (const char *)g_getKeyDefault, value, 0x400, m_file);
     ResolveTemplate(value);
     ResolveApp(app, value);
     unsigned int outCount = 0;
@@ -383,7 +383,7 @@ int MenuPath::GetInt(const char *app, const char *key, int *out)
         }
         strcpy(value, expanded);
     }
-    return sscanf(value, aDDDD_1, out, out + 1, out + 2, out + 3);
+    return sscanf(value, g_strFormatInt4_2, out, out + 1, out + 2, out + 3);
 }
 
 // 0x1000F990
@@ -392,7 +392,7 @@ int *MenuPath::GetIntList(const char *app, const char *key, int *out)
     char expanded[1024];
     char *value = m_value;
 
-    GetPrivateProfileStringA(app, key, (const char *)byte_1001F800, value, 0x400, m_file);
+    GetPrivateProfileStringA(app, key, (const char *)g_getKeyDefault, value, 0x400, m_file);
     ResolveTemplate(value);
     ResolveApp(app, value);
     unsigned int outCount = 0;
@@ -420,19 +420,19 @@ int *MenuPath::GetIntList(const char *app, const char *key, int *out)
         }
         strcpy(value, expanded);
     }
-    int v23 = 0;
-    int v20 = 0;
-    int v21 = 0;
-    int v22 = 0;
-    sscanf(value, aDDDD, &v23, &v20, &v21, &v22);
-    int v15 = v23;
-    int v16 = v21;
-    int v17 = v20;
-    out[0] = v23;
-    out[2] = v16 + v15;
-    int v18 = v22;
-    out[1] = v17;
-    out[3] = v18 + v17;
+    int x = 0;
+    int y = 0;
+    int width = 0;
+    int height = 0;
+    sscanf(value, g_strFormatInt4_3, &x, &y, &width, &height);
+    int xOrigin = x;
+    int widthSpan = width;
+    int yOrigin = y;
+    out[0] = x;
+    out[2] = widthSpan + xOrigin;
+    int heightSpan = height;
+    out[1] = yOrigin;
+    out[3] = heightSpan + yOrigin;
     return out;
 }
 
@@ -442,7 +442,7 @@ void MenuPath::GetRect(const char *app, const char *key, RECT *out, float sx, fl
     char expanded[1024];
     char *value = m_value;
 
-    GetPrivateProfileStringA(app, key, (const char *)byte_1001F800, value, 0x400, m_file);
+    GetPrivateProfileStringA(app, key, (const char *)g_getKeyDefault, value, 0x400, m_file);
     ResolveTemplate(value);
     ResolveApp(app, value);
     unsigned int outCount = 0;
@@ -470,15 +470,15 @@ void MenuPath::GetRect(const char *app, const char *key, RECT *out, float sx, fl
         }
         strcpy(value, expanded);
     }
-    int v24 = 0;
-    int v22 = 0;
-    int v21 = 0;
-    int v20 = 0;
-    sscanf(value, aDDDD, &v24, &v22, &v21, &v20);
-    out->left = (LONG)(v24 * sx);
-    out->top = (LONG)(v22 * sy);
-    out->right = (LONG)((v21 + v24) * sx);
-    out->bottom = (LONG)((v20 + v22) * sy);
+    int x = 0;
+    int y = 0;
+    int width = 0;
+    int height = 0;
+    sscanf(value, g_strFormatInt4_3, &x, &y, &width, &height);
+    out->left = (LONG)(x * sx);
+    out->top = (LONG)(y * sy);
+    out->right = (LONG)((width + x) * sx);
+    out->bottom = (LONG)((height + y) * sy);
 }
 
 // 0x1000FC80
@@ -487,7 +487,7 @@ void MenuPath::GetPoint(const char *app, const char *key, int *out, float sx, fl
     char expanded[1024];
     char *value = m_value;
 
-    GetPrivateProfileStringA(app, key, (const char *)byte_1001F800, value, 0x400, m_file);
+    GetPrivateProfileStringA(app, key, (const char *)g_getKeyDefault, value, 0x400, m_file);
     ResolveTemplate(value);
     ResolveApp(app, value);
     unsigned int outCount = 0;
@@ -515,7 +515,7 @@ void MenuPath::GetPoint(const char *app, const char *key, int *out, float sx, fl
         }
         strcpy(value, expanded);
     }
-    sscanf(value, aDD_4, out, out + 1);
+    sscanf(value, g_strFormatInt2_7, out, out + 1);
     out[0] = (int)(out[0] * sx);
     out[1] = (int)(out[1] * sx);
 }
@@ -527,11 +527,11 @@ void MenuPath::GetPoint(const char *app, const char *key, int *out, float sx, fl
 // 0x1000FDC0
 Menu2D::Menu2D(VAPI *api, void *cookie)
 {
-    dword_1001F7E8 = (dword)api;
+    g_menu2dApi = (dword)api;
     m_api = api;
-    dword_1001F7EC = (dword)m_api->v59(m_api->v50(), 1);
-    dword_1001F7F0 = (dword)m_api->v59(m_api->v50(), 3);
-    dword_1001F7E4 = (dword)m_api->v60((dword)-1);
+    g_menu2dApi2d = (dword)m_api->v59(m_api->v50(), 1);
+    g_menu2dSound = (dword)m_api->v59(m_api->v50(), 3);
+    g_menu2dDispatch = (dword)m_api->v60((dword)-1);
     m_active = -1;
     m_widgetCount = 0;
     m_mouseDown = 0;
@@ -569,12 +569,12 @@ void Menu2D::SetViewport(int x, int y)
 }
 
 // 0x1000FEE0
-MenuButton *Menu2D::CreateButton(int a2, RECT *rc, int a4, int a5, int a6, int a7)
+MenuButton *Menu2D::CreateButton(int id, RECT *rc, int state, int flags, int callback, int user)
 {
     MenuButton *w = new MenuButton(m_owner);
     if (!w)
         return 0;
-    if (!w->Setup(a2, rc, a4, a5, a6, a7))
+    if (!w->Setup(id, rc, state, flags, callback, user))
     {
         static_cast<MenuControl *>(w)->~MenuControl();
         operator delete(w);
@@ -589,14 +589,14 @@ MenuButton *Menu2D::CreateButton(int a2, RECT *rc, int a4, int a5, int a6, int a
 }
 
 // 0x1000FF80
-MenuTextPanel *Menu2D::CreateTextPanel(int a2, RECT *rc, MenuFont *font, const char *fontName, int fontSize,
+MenuTextPanel *Menu2D::CreateTextPanel(int id, RECT *rc, MenuFont *font, const char *fontName, int fontSize,
                                        int surface, int callback, int user)
 {
     MenuTextPanel *w = new MenuTextPanel;
     if (!w)
         return 0;
     w->m_font = font;
-    if (!w->Setup(a2, rc, fontName, fontSize, surface, callback, user))
+    if (!w->Setup(id, rc, fontName, fontSize, surface, callback, user))
     {
         static_cast<MenuControl *>(w)->~MenuControl();
         operator delete(w);
@@ -611,13 +611,13 @@ MenuTextPanel *Menu2D::CreateTextPanel(int a2, RECT *rc, MenuFont *font, const c
 }
 
 // 0x10010020
-MenuEditBox *Menu2D::CreateEditBox(int a2, RECT *rc, int a4, int a5, int a6)
+MenuEditBox *Menu2D::CreateEditBox(int id, RECT *rc, int pageSize, int callback, int user)
 {
     MenuEditBox *w = new MenuEditBox;
     if (!w)
         return 0;
-    w->m_28 |= 0x10;
-    if (!w->Setup(a2, rc, a4, a5, a6))
+    w->m_flags |= 0x10;
+    if (!w->Setup(id, rc, pageSize, callback, user))
     {
         w->Reset();
         operator delete(w);
@@ -632,7 +632,7 @@ MenuEditBox *Menu2D::CreateEditBox(int a2, RECT *rc, int a4, int a5, int a6)
 }
 
 // 0x100100C0
-void Menu2D::AttachEditBoxButtons(MenuEditBox *edit, RECT *rc1, RECT *rc2, int a5, int a6)
+void Menu2D::AttachEditBoxButtons(MenuEditBox *edit, RECT *rc1, RECT *rc2, int state, int baseFlags)
 {
     if (!edit)
         return;
@@ -647,12 +647,12 @@ void Menu2D::AttachEditBoxButtons(MenuEditBox *edit, RECT *rc1, RECT *rc2, int a
     if (i == count)
         return;
 
-    int flags = a6 | 0x10;
+    int flags = baseFlags | 0x10;
 
     MenuButton *up = new MenuButton(m_owner);
     if (up)
     {
-        if (!up->Setup(0, rc1, a5, flags, (int)nullsub_1, (int)edit))
+        if (!up->Setup(0, rc1, state, flags, (int)MenuEmptyCallback, (int)edit))
         {
             static_cast<MenuControl *>(up)->~MenuControl();
             operator delete(up);
@@ -673,7 +673,7 @@ void Menu2D::AttachEditBoxButtons(MenuEditBox *edit, RECT *rc1, RECT *rc2, int a
     MenuButton *down = new MenuButton(m_owner);
     if (down)
     {
-        if (!down->Setup(1, rc2, a5, flags, (int)nullsub_1, (int)edit))
+        if (!down->Setup(1, rc2, state, flags, (int)MenuEmptyCallback, (int)edit))
         {
             static_cast<MenuControl *>(down)->~MenuControl();
             operator delete(down);
@@ -737,7 +737,7 @@ int Menu2D::Reset()
     for (int i = 0; i < result; ++i)
     {
         MenuControl *w = m_widgets[i];
-        w->m_24 = 0;
+        w->m_clickCode = 0;
         w->GetCallback();
         result = m_widgetCount;
     }
@@ -768,7 +768,7 @@ int Menu2D::SetModal(int mode)
             int count = m_widgetCount;
             for (int i = 0; i < count; ++i)
             {
-                m_widgets[i]->m_24 = 0;
+                m_widgets[i]->m_clickCode = 0;
                 m_widgets[i]->GetCallback();
                 count = m_widgetCount;
             }
@@ -780,7 +780,7 @@ int Menu2D::SetModal(int mode)
 }
 
 // 0x100103C0
-int Menu2D::ProcessEvent(POINT *pt, int event, int a4, int a5)
+int Menu2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
 {
     if (m_widgetCount <= 0)
         return 1;
@@ -798,7 +798,7 @@ int Menu2D::ProcessEvent(POINT *pt, int event, int a4, int a5)
         int count = m_widgetCount;
         for (int i = 0; i < count; ++i)
         {
-            m_widgets[i]->m_24 = 0;
+            m_widgets[i]->m_clickCode = 0;
             m_widgets[i]->GetCallback();
             count = m_widgetCount;
         }
@@ -812,7 +812,7 @@ int Menu2D::ProcessEvent(POINT *pt, int event, int a4, int a5)
             m_mouseDown = 1;
             for (int i = 0; i < m_widgetCount; ++i)
             {
-                if (m_widgets[i]->Process(&p, 513, a4, a5))
+                if (m_widgets[i]->Process(&p, 513, wParam, lParam))
                 {
                     if (m_active >= 0 && m_active != i)
                         m_widgets[m_active]->OnEvent();
@@ -827,24 +827,24 @@ int Menu2D::ProcessEvent(POINT *pt, int event, int a4, int a5)
             m_mouseDown = 0;
             if (m_active >= 0)
             {
-                m_widgets[m_active]->Process(&p, 514, a4, a5);
+                m_widgets[m_active]->Process(&p, 514, wParam, lParam);
                 if (m_widgets[m_active]->m_type != 2)
                     m_active = -1;
             }
             else
             {
                 for (int i = 0; i < m_widgetCount; ++i)
-                    m_widgets[i]->Process(&p, 514, a4, a5);
+                    m_widgets[i]->Process(&p, 514, wParam, lParam);
             }
         }
         else if (event == 0x204)
         {
             for (int i = 0; i < m_widgetCount; ++i)
-                m_widgets[i]->Process(&p, 516, a4, a5);
+                m_widgets[i]->Process(&p, 516, wParam, lParam);
         }
         else if (m_active >= 0)
         {
-            m_widgets[m_active]->Process(&p, event, a4, a5);
+            m_widgets[m_active]->Process(&p, event, wParam, lParam);
         }
     }
     else if (event == 512)
@@ -854,11 +854,11 @@ int Menu2D::ProcessEvent(POINT *pt, int event, int a4, int a5)
             if (m_active < 0 || m_widgets[m_active]->m_type == 2)
             {
                 for (int i = 0; i < m_widgetCount; ++i)
-                    m_widgets[i]->Process(&p, 512, a4, a5);
+                    m_widgets[i]->Process(&p, 512, wParam, lParam);
             }
             else
             {
-                m_widgets[m_active]->Process(&p, 512, a4, a5);
+                m_widgets[m_active]->Process(&p, 512, wParam, lParam);
             }
             m_moveX = p.x;
             m_moveY = p.y;
@@ -868,29 +868,29 @@ int Menu2D::ProcessEvent(POINT *pt, int event, int a4, int a5)
     {
         if (event == 0x113)
         {
-            if (m_active >= 0 && (m_widgets[m_active]->m_28 & 0x10))
-                m_widgets[m_active]->Process(&p, 0x113, a4, a5);
+            if (m_active >= 0 && (m_widgets[m_active]->m_flags & 0x10))
+                m_widgets[m_active]->Process(&p, 0x113, wParam, lParam);
         }
         else if (m_active >= 0)
         {
-            m_widgets[m_active]->Process(&p, event, a4, a5);
+            m_widgets[m_active]->Process(&p, event, wParam, lParam);
         }
     }
     else if (event == 0x102)
     {
         if (m_active >= 0)
-            m_widgets[m_active]->Process(&p, 0x102, a4, a5);
+            m_widgets[m_active]->Process(&p, 0x102, wParam, lParam);
     }
     else if (event == 0x0F)
     {
         for (int i = 0; i < m_widgetCount; ++i)
-            m_widgets[i]->Process(&p, 15, a4, a5);
+            m_widgets[i]->Process(&p, 15, wParam, lParam);
     }
     else if (event == 0x100)
     {
         if (m_active >= 0)
-            m_widgets[m_active]->Process(&p, 0x100, a4, a5);
-        if (a4 == 9)
+            m_widgets[m_active]->Process(&p, 0x100, wParam, lParam);
+        if (wParam == 9)
         {
             int count = m_widgetCount;
             if (count >= 0)
@@ -901,7 +901,7 @@ int Menu2D::ProcessEvent(POINT *pt, int event, int a4, int a5)
                     if (next >= count)
                         next -= count;
                     MenuControl *w = m_widgets[next];
-                    if (w->m_type == 2 && w->m_50 != 0)
+                    if (w->m_type == 2 && w->m_scrollEnabled != 0)
                     {
                         if (m_active >= 0)
                             m_widgets[m_active]->OnEvent();
@@ -914,7 +914,7 @@ int Menu2D::ProcessEvent(POINT *pt, int event, int a4, int a5)
     }
     else if (m_active >= 0)
     {
-        m_widgets[m_active]->Process(&p, event, a4, a5);
+        m_widgets[m_active]->Process(&p, event, wParam, lParam);
     }
 
     m_drawX = p.x;

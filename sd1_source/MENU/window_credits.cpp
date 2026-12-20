@@ -14,15 +14,15 @@
 
 // 0x10006630 / 0x10006DC0 / 0x100072E0 / 0x100060F0 are implemented by the
 // menu helper screen translation units (MENU_menu.h is not present yet).
-int __fastcall sub_10006630(const char *app, const char *key, int surface, MENU_UI_SLOT *slot);
-int __fastcall sub_10006DC0(MenuPath *path, const char *app, const char *key, int surface, UI_FORMAT *format, int x,
-                            int y, int flags, int draw);
-int __fastcall sub_100072E0(const char *app, const char *key, int surface, int a4, int a5, int a6, int callback,
-                            int owner, MENU_UI_SLOT *slot, Menu2D *menu2d);
-int __fastcall sub_100060F0(int a1);
+int __fastcall ParseTextFormatSlot(const char *app, const char *key, int surface, MENU_UI_SLOT *slot);
+int __fastcall ParseTextFormatWithPath(MenuPath *path, const char *app, const char *key, int surface, UI_FORMAT *format,
+                                       int x, int y, int flags, int draw);
+int __fastcall CreateLayoutButton(const char *app, const char *key, int surface, int id, int style, int flags,
+                                  int callback, int owner, MENU_UI_SLOT *slot, Menu2D *menu2d);
+int __fastcall RequestScreenSwitch(int screenIndex);
 
 // ---------------------------------------------------------------------------
-// Engine key binding table entry accessor (dword_1001DB58).
+// Engine key binding table entry accessor (g_keyTable).
 // ---------------------------------------------------------------------------
 
 // ref 0x10001000
@@ -40,13 +40,13 @@ MENU_KEY_LINE *MenuKeyTable::GetLineAt(int index)
 // ref 0x10001020
 CreditsWindow::CreditsWindow()
 {
-    m_2d = 0;
+    m_ui2d = 0;
 }
 
 // ref 0x10001090
 CreditsWindow::~CreditsWindow()
 {
-    Menu2D *d = m_2d;
+    Menu2D *d = m_ui2d;
     if (d)
     {
         d->~Menu2D();
@@ -57,47 +57,47 @@ CreditsWindow::~CreditsWindow()
 // ref 0x100010C0 (slot 0)
 int CreditsWindow::Create()
 {
-    m_2d = new Menu2D(dword_1001F768, 0);
-    m_004 = sub_10011AA0(lpFileName->GetKey(aCredits, aBackground), ReturnedString);
-    m_018 = 0;
-    m_01C = 0;
-    m_2d->SetViewport(0, 0);
+    m_ui2d = new Menu2D(g_vapi, 0);
+    m_backgroundSurface = LoadImageUncached(g_menuPath->GetKey(g_strCredits, g_strBackground), g_pathPrefix);
+    m_offsetX = 0;
+    m_offsetY = 0;
+    m_ui2d->SetViewport(0, 0);
 
-    m_screenRect = dword_1001DB90;
-    m_008 = sub_10011A70(&m_screenRect);
-    int backgroundSurface = sub_10011A70(&m_screenRect);
-    sub_10012180(backgroundSurface, m_004, &dword_1001DB90, 0);
-    dword_1001F770->v08(m_004);
-    m_004 = backgroundSurface;
+    m_screenRect = g_screenRect;
+    m_screenSurface = CreateTrackedSurface(&m_screenRect);
+    int backgroundSurface = CreateTrackedSurface(&m_screenRect);
+    DrawImageRect(backgroundSurface, m_backgroundSurface, &g_screenRect, 0);
+    g_api2d->v08(m_backgroundSurface);
+    m_backgroundSurface = backgroundSurface;
 
     char Buffer[256];
     int i = 0;
     MENU_UI_SLOT *title = &m_titles[0];
     do
     {
-        sprintf(Buffer, aTitleD, i);
-        if (!sub_10006630(aCredits_0, Buffer, m_004, title))
+        sprintf(Buffer, g_strTitleD, i);
+        if (!ParseTextFormatSlot(g_strCredits_2, Buffer, m_backgroundSurface, title))
             break;
         ++i;
         ++title;
     } while (i < 0x40);
 
-    const char *language = ((MENU_GAME_INFO *)dword_1001F4A4)->language;
-    sprintf(Buffer, aResourceTextsS, language);
-    MenuPath *creditsPath = new MenuPath(Buffer, unk_1001DB54, language);
+    const char *language = ((MENU_GAME_INFO *)g_gameInfo)->language;
+    sprintf(Buffer, g_strResourceTextsSIniCreditsIni, language);
+    MenuPath *creditsPath = new MenuPath(Buffer, g_creditsDir, language);
 
-    lpFileName->GetRect(aCredits_1, aRectCredits, &m_viewRect, flt_1001F2DC, flt_1001F320);
-    sscanf(lpFileName->GetKey(aCredits_2, aDefaultDy), Format, &m_defaultDy);
-    sscanf(lpFileName->GetKey(aCredits_3, aDeltatimeDiv), asc_1001B0FC, &m_scrollDiv);
-    if (m_scrollDiv <= flt_1001A148)
+    g_menuPath->GetRect(g_strCredits_3, g_strRectCredits, &m_viewRect, g_uiScaleX, g_uiScaleY);
+    sscanf(g_menuPath->GetKey(g_strCredits_4, g_strDefaultDy), g_strDefaultDyFormat, &m_defaultDy);
+    sscanf(g_menuPath->GetKey(g_strCredits_5, g_strDeltatimeDiv), g_strFormatFloat, &m_scrollDiv);
+    if (m_scrollDiv <= g_zeroFloat)
         m_scrollDiv = 1.0f;
-    m_defaultDy = (int)((float)m_defaultDy * flt_1001F320);
+    m_defaultDy = (int)((float)m_defaultDy * g_uiScaleY);
 
     int totalHeight = 0;
     for (i = 0; i < 0x200; ++i)
     {
-        sprintf(Buffer, aSCreditsD, i);
-        if (sub_10006DC0(creditsPath, aCredits_4, Buffer, m_004, &m_lines[i], 0, 0, 1, 0))
+        sprintf(Buffer, g_strSCreditsD, i);
+        if (ParseTextFormatWithPath(creditsPath, g_strCredits_6, Buffer, m_backgroundSurface, &m_lines[i], 0, 0, 1, 0))
             totalHeight += m_defaultDy + m_lines[i].y;
     }
 
@@ -107,97 +107,99 @@ int CreditsWindow::Create()
     contentRect.right = m_viewRect.right - m_viewRect.left;
     contentRect.bottom = totalHeight;
     m_totalHeight = totalHeight;
-    m_contentSurface = sub_10011A70(&contentRect);
+    m_contentSurface = CreateTrackedSurface(&contentRect);
 
     UI_FORMAT temporaryLine;
     int lineY = 0;
     for (i = 0; i < 0x200; ++i)
     {
-        sprintf(Buffer, aSCreditsD_0, i);
-        if (sub_10006DC0(creditsPath, aCredits_5, Buffer, m_contentSurface, &temporaryLine, 0, lineY, 1, 1))
+        sprintf(Buffer, g_strSCreditsD_2, i);
+        if (ParseTextFormatWithPath(creditsPath, g_strCredits_7, Buffer, m_contentSurface, &temporaryLine, 0, lineY, 1,
+                                    1))
             lineY += m_defaultDy + m_lines[i].y;
     }
 
     if (creditsPath)
     {
-        nullsub_1(creditsPath);
+        MenuEmptyCallback(creditsPath);
         operator delete(creditsPath);
     }
 
     m_scrollPos = (float)(m_viewRect.bottom - m_viewRect.top + 10);
-    return sub_100072E0(aCredits_6, aLbExit, m_004, 0, 0, 15, (int)CreditsWindowButtonNotify, (int)this,
-                        &m_buttonSlots[0], m_2d);
+    return CreateLayoutButton(g_strCredits_8, g_strLbExit, m_backgroundSurface, 0, 0, 15,
+                              (int)CreditsWindowButtonNotify, (int)this, &m_buttonSlots[0], m_ui2d);
 }
 
 // ref 0x10001430 (slot 1)
 void CreditsWindow::Show()
 {
-    if (!m_010)
+    if (!m_created)
     {
         Create();
-        m_010 = 1;
+        m_created = 1;
     }
-    sub_10012060(m_008, m_004, 0, 0, 0);
-    m_2d->SetModal(0);
-    m_2d->Reset();
+    DrawImageAt(m_screenSurface, m_backgroundSurface, 0, 0, 0);
+    m_ui2d->SetModal(0);
+    m_ui2d->Reset();
     m_scrollForward = 0;
     m_scrollBack = 0;
-    m_038 = 1;
+    m_redraw = 1;
 }
 
 // ref 0x100014A0 (slot 4)
 int CreditsWindow::Update()
 {
-    if (m_03C)
+    if (m_refresh)
     {
-        sub_10012060(m_008, m_004, 0, 0, 0);
-        m_2d->Reset();
-        m_03C = 0;
-        m_038 = 1;
+        DrawImageAt(m_screenSurface, m_backgroundSurface, 0, 0, 0);
+        m_ui2d->Reset();
+        m_refresh = 0;
+        m_redraw = 1;
     }
-    if (m_038)
+    if (m_redraw)
     {
-        sub_10011FD0(m_008, m_018, m_01C, 0);
+        DrawSurfaceAt(m_screenSurface, m_offsetX, m_offsetY, 0);
     }
-    m_038 = 0;
+    m_redraw = 0;
     return 1;
 }
 
 // ref 0x10001500 (slot 5)
-int CreditsWindow::MouseMove(int a2)
+int CreditsWindow::MouseMove(int delta)
 {
     POINT pt;
-    sub_10011960(&pt);
+    GetMenuCursorPos(&pt);
 
     if ((double)(m_totalHeight + 10) < fabs(m_scrollPos))
         m_scrollPos = (float)(m_viewRect.bottom - m_viewRect.top + 10);
     if (m_scrollForward)
-        m_scrollPos = m_scrollPos - (double)(10 * a2) / m_scrollDiv;
+        m_scrollPos = m_scrollPos - (double)(10 * delta) / m_scrollDiv;
     if (m_scrollBack)
-        m_scrollPos = (double)(12 * a2) / m_scrollDiv + m_scrollPos;
+        m_scrollPos = (double)(12 * delta) / m_scrollDiv + m_scrollPos;
 
-    int pause = m_scrollPause - a2;
+    int pause = m_scrollPause - delta;
     m_scrollPause = pause;
     if (pause <= 0)
     {
         m_scrollPause = 0;
-        m_scrollPos = m_scrollPos - (double)a2 / m_scrollDiv;
+        m_scrollPos = m_scrollPos - (double)delta / m_scrollDiv;
     }
 
-    sub_10012240(m_008, m_004, &m_viewRect, 0, 0, 0);
-    sub_100120F0(m_008, m_contentSurface, &m_viewRect, m_viewRect.left, m_viewRect.top + (int)m_scrollPos, 1);
-    m_038 = 1;
-    m_2d->ProcessEvent(&pt, 275, a2, 0);
+    DrawImageClippedToSurface(m_screenSurface, m_backgroundSurface, &m_viewRect, 0, 0, 0);
+    DrawImageClipped(m_screenSurface, m_contentSurface, &m_viewRect, m_viewRect.left, m_viewRect.top + (int)m_scrollPos,
+                     1);
+    m_redraw = 1;
+    m_ui2d->ProcessEvent(&pt, 275, delta, 0);
     return 1;
 }
 
 // ref 0x10001670 (slot 6)
-int CreditsWindow::Input(int a2, int a3, int a4)
+int CreditsWindow::Input(int msg, int wParam, int lParam)
 {
     POINT pt;
-    sub_10011960(&pt);
+    GetMenuCursorPos(&pt);
 
-    unsigned int event = (unsigned int)a2;
+    unsigned int event = (unsigned int)msg;
     if (event > 0x204)
     {
         if (event == 0x205)
@@ -206,7 +208,7 @@ int CreditsWindow::Input(int a2, int a3, int a4)
         }
         else if (event == 0x20A)
         {
-            int steps = (int)(ShortToFloat(a3 >> 16) * flt_1001A14C);
+            int steps = (int)(ShortToFloat(wParam >> 16) * g_wheelStepScale);
             m_scrollPause = 3000;
             m_scrollPos += (float)(25 * steps);
         }
@@ -217,8 +219,8 @@ int CreditsWindow::Input(int a2, int a3, int a4)
     }
     else if (event == 0x100)
     {
-        if (a3 == 0x1B)
-            sub_100060F0(0);
+        if (wParam == 0x1B)
+            RequestScreenSwitch(0);
     }
     else if (event == 0x201)
     {
@@ -229,26 +231,26 @@ int CreditsWindow::Input(int a2, int a3, int a4)
         m_scrollForward = 0;
     }
 
-    m_2d->ProcessEvent(&pt, a2, a3, a4);
+    m_ui2d->ProcessEvent(&pt, msg, wParam, lParam);
     return 1;
 }
 
 // ref 0x10001760
 int __fastcall CreditsWindowButtonNotify(MenuButton *button, CreditsWindow *window)
 {
-    int state = button->m_20;
-    BOOL clicked = button->m_24 == 1;
+    int state = button->m_state;
+    BOOL clicked = button->m_clickCode == 1;
     int left = button->m_rect.left;
     int top = button->m_rect.top;
-    int id = button->m_1C;
-    button->m_24 = 0;
+    int id = button->m_id;
+    button->m_clickCode = 0;
 
     int surface = window->m_buttonSlots[id].m_surfaces[state];
-    sub_10012060(window->m_008, surface, left, top, 1);
+    DrawImageAt(window->m_screenSurface, surface, left, top, 1);
 
     int result = 0;
-    if (clicked && button->m_1C == 0)
-        result = sub_100060F0(0);
-    window->m_038 = 1;
+    if (clicked && button->m_id == 0)
+        result = RequestScreenSwitch(0);
+    window->m_redraw = 1;
     return result;
 }

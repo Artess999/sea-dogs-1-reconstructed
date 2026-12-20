@@ -2,4 +2,4 @@
 #include "MENU_path.h"
 
 // Reference 0x1001F7F8: zero-initialized default value for ResolveTemplate.
-char Default[4];
+char g_strDefaultProfileValue[4];

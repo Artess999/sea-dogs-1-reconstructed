@@ -15,7 +15,7 @@ public:
     virtual int Create();                       // slot 0  0x10004DA0
     virtual void Show();                        // slot 1  0x10005050
     virtual int Update();                       // slot 4  0x100050E0
-    virtual int Input(int a2, int a3, int a4);  // slot 6  0x100051B0
+    virtual int Input(int msg, int wParam, int lParam);  // slot 6  0x100051B0
     virtual BOOL OnNotify(void *p);             // slot 7  0x10005140
 
     int m_currentButton;        // +0x8684 selected button id

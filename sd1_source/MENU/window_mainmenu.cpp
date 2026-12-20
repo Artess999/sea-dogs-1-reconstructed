@@ -13,7 +13,7 @@
 #include "w_messagebox.h"
 #include "w_mainmenu.h"
 
-// Typed view of the engine ship/player object at dword_1001F7A8; only the
+// Typed view of the engine ship/player object at g_gameObject; only the
 // fields reset when starting a new game are named.
 struct MENU_GAME_SHIP_RIG_BLOCK
 {
@@ -45,13 +45,13 @@ struct MENU_GAME_SHIP_STATE
 // ref 0x10004D30
 MainMenuWindow::MainMenuWindow()
 {
-    m_2d = 0;
+    m_ui2d = 0;
 }
 
 // ref 0x10004D70
 MainMenuWindow::~MainMenuWindow()
 {
-    Menu2D *d = m_2d;
+    Menu2D *d = m_ui2d;
     if (d)
     {
         d->~Menu2D();
@@ -62,50 +62,50 @@ MainMenuWindow::~MainMenuWindow()
 // ref 0x10004DA0 (slot 0)
 int MainMenuWindow::Create()
 {
-    m_2d = new Menu2D(dword_1001F768, 0);
-    m_004 = sub_10011AA0(lpFileName->GetKey(aMainmenu, aBackground_2), ReturnedString);
-    m_018 = 0;
-    m_01C = 0;
-    m_2d->SetViewport(0, 0);
+    m_ui2d = new Menu2D(g_vapi, 0);
+    m_backgroundSurface = LoadImageUncached(g_menuPath->GetKey(g_strMainMenu, g_strBackground_4), g_pathPrefix);
+    m_offsetX = 0;
+    m_offsetY = 0;
+    m_ui2d->SetViewport(0, 0);
 
-    m_screenRect = dword_1001DB90;
-    m_008 = sub_10011A70(&m_screenRect);
-    int backgroundSurface = sub_10011A70(&m_screenRect);
-    sub_10012180(backgroundSurface, m_004, &dword_1001DB90, 0);
-    dword_1001F770->v08(m_004);
-    m_004 = backgroundSurface;
+    m_screenRect = g_screenRect;
+    m_screenSurface = CreateTrackedSurface(&m_screenRect);
+    int backgroundSurface = CreateTrackedSurface(&m_screenRect);
+    DrawImageRect(backgroundSurface, m_backgroundSurface, &g_screenRect, 0);
+    g_api2d->v08(m_backgroundSurface);
+    m_backgroundSurface = backgroundSurface;
 
     char Buffer[256];
     int i = 0;
     MENU_UI_SLOT *title = &m_titles[0];
     do
     {
-        sprintf(Buffer, aTitleD_2, i);
-        if (!sub_10006630(aMainmenu_0, Buffer, m_004, title))
+        sprintf(Buffer, g_strTitleD_4, i);
+        if (!ParseTextFormatSlot(g_strMainMenu_2, Buffer, m_backgroundSurface, title))
             break;
         ++i;
         ++title;
     } while (i < 0x40);
 
-    sub_10006000(aMainmenu_1, aRamka_0, -1, 0, 0, m_004, 0);
+    LoadLayoutRect(g_strMainMenu_3, g_strRamka_2, -1, 0, 0, m_backgroundSurface, 0);
 
-    sub_100072E0(aMainmenu_2, aLbNewgame, m_004, 0, 0, 15, (int)MainMenuButtonNotify, (int)this, &m_buttonSlots[0],
-                 m_2d);
-    sub_100072E0(aMainmenu_3, aLbLoadgame, m_004, 1, 0, 15, (int)MainMenuButtonNotify, (int)this, &m_buttonSlots[1],
-                 m_2d);
-    sub_100072E0(aMainmenu_4, aLbSavegame, m_004, 2, 0, 15, (int)MainMenuButtonNotify, (int)this, &m_buttonSlots[2],
-                 m_2d);
-    sub_100072E0(aMainmenu_5, aLbResumegame, m_004, 3, 0, 15, (int)MainMenuButtonNotify, (int)this, &m_buttonSlots[3],
-                 m_2d);
-    sub_100072E0(aMainmenu_6, aLbOptions, m_004, 4, 0, 15, (int)MainMenuButtonNotify, (int)this, &m_buttonSlots[4],
-                 m_2d);
-    sub_100072E0(aMainmenu_7, aLbCredits, m_004, 5, 0, 15, (int)MainMenuButtonNotify, (int)this, &m_buttonSlots[5],
-                 m_2d);
-    sub_100072E0(aMainmenu_8, aLbExit_1, m_004, 6, 0, 15, (int)MainMenuButtonNotify, (int)this, &m_buttonSlots[6],
-                 m_2d);
+    CreateLayoutButton(g_strMainMenu_4, g_strLbNewGame, m_backgroundSurface, 0, 0, 15, (int)MainMenuButtonNotify,
+                       (int)this, &m_buttonSlots[0], m_ui2d);
+    CreateLayoutButton(g_strMainMenu_5, g_strLbLoadGame, m_backgroundSurface, 1, 0, 15, (int)MainMenuButtonNotify,
+                       (int)this, &m_buttonSlots[1], m_ui2d);
+    CreateLayoutButton(g_strMainMenu_6, g_strLbSaveGame, m_backgroundSurface, 2, 0, 15, (int)MainMenuButtonNotify,
+                       (int)this, &m_buttonSlots[2], m_ui2d);
+    CreateLayoutButton(g_strMainMenu_7, g_strLbResumegame, m_backgroundSurface, 3, 0, 15, (int)MainMenuButtonNotify,
+                       (int)this, &m_buttonSlots[3], m_ui2d);
+    CreateLayoutButton(g_strMainMenu_8, g_strLbOptions, m_backgroundSurface, 4, 0, 15, (int)MainMenuButtonNotify,
+                       (int)this, &m_buttonSlots[4], m_ui2d);
+    CreateLayoutButton(g_strMainMenu_9, g_strLbCredits, m_backgroundSurface, 5, 0, 15, (int)MainMenuButtonNotify,
+                       (int)this, &m_buttonSlots[5], m_ui2d);
+    CreateLayoutButton(g_strMainMenu_10, g_strLbExit_3, m_backgroundSurface, 6, 0, 15, (int)MainMenuButtonNotify,
+                       (int)this, &m_buttonSlots[6], m_ui2d);
 
-    lpFileName->ReadKey(aMainmenu_9, KeyName, m_exitText);
-    const char *result = lpFileName->GetKeyCopy(aMainmenu_10, aTNewgame, m_newGameText);
+    g_menuPath->ReadKey(g_strMainMenu_11, g_strExitConfirmKey, m_exitText);
+    const char *result = g_menuPath->GetKeyCopy(g_strMainMenu_12, g_strTNewGame, m_newGameText);
     m_currentButton = 0;
     return (int)result;
 }
@@ -113,33 +113,33 @@ int MainMenuWindow::Create()
 // ref 0x10005050 (slot 1)
 void MainMenuWindow::Show()
 {
-    if (!m_010)
+    if (!m_created)
     {
         Create();
-        m_010 = 1;
+        m_created = 1;
     }
-    sub_10012060(m_008, m_004, 0, 0, 0);
-    int state = VAPI_EVENT_OF(dword_1001F76C)(dword_1001F76C, 3012, 5, 0, 0) ? 0 : 3;
+    DrawImageAt(m_screenSurface, m_backgroundSurface, 0, 0, 0);
+    int state = VAPI_EVENT_OF(g_vapiDispatch)(g_vapiDispatch, 3012, 5, 0, 0) ? 0 : 3;
     ((MenuButton *)m_buttonSlots[3].m_widget)->SetState(state);
     ((MenuButton *)m_buttonSlots[2].m_widget)->SetState(state);
-    m_2d->SetModal(0);
-    m_2d->Reset();
-    m_038 = 1;
+    m_ui2d->SetModal(0);
+    m_ui2d->Reset();
+    m_redraw = 1;
 }
 
 // ref 0x100050E0 (slot 4)
 int MainMenuWindow::Update()
 {
-    if (m_03C)
+    if (m_refresh)
     {
-        sub_10012060(m_008, m_004, 0, 0, 0);
-        m_2d->Reset();
-        m_03C = 0;
-        m_038 = 1;
+        DrawImageAt(m_screenSurface, m_backgroundSurface, 0, 0, 0);
+        m_ui2d->Reset();
+        m_refresh = 0;
+        m_redraw = 1;
     }
-    if (m_038)
-        sub_10011FD0(m_008, m_018, m_01C, 0);
-    m_038 = 0;
+    if (m_redraw)
+        DrawSurfaceAt(m_screenSurface, m_offsetX, m_offsetY, 0);
+    m_redraw = 0;
     return 1;
 }
 
@@ -151,64 +151,64 @@ BOOL MainMenuWindow::OnNotify(void *p)
     MESSAGE_HEAD head = ((MESSAGE *)p)->head;
     if (head.type == 23)
     {
-        int state = VAPI_EVENT_OF(dword_1001F76C)(dword_1001F76C, 3012, 5, 0, 0) ? 0 : 3;
+        int state = VAPI_EVENT_OF(g_vapiDispatch)(g_vapiDispatch, 3012, 5, 0, 0) ? 0 : 3;
         ((MenuButton *)m_buttonSlots[3].m_widget)->SetState(state);
     }
     return 1;
 }
 
 // ref 0x100051B0 (slot 6)
-int MainMenuWindow::Input(int a2, int a3, int a4)
+int MainMenuWindow::Input(int msg, int wParam, int lParam)
 {
     POINT point;
-    sub_10011960(&point);
+    GetMenuCursorPos(&point);
 
-    if (a2 == 256)
+    if (msg == 256)
     {
-        switch (a3)
+        switch (wParam)
         {
             case 13:
                 if (m_currentButton >= 0)
                 {
                     MenuButton *button = (MenuButton *)m_buttonSlots[m_currentButton].m_widget;
-                    button->m_24 = 1;
+                    button->m_clickCode = 1;
                     button->GetCallback();
                 }
                 break;
 
             case 27:
-                if (VAPI_EVENT_OF(dword_1001F76C)(dword_1001F76C, 3012, 5, 0, 0))
+                if (VAPI_EVENT_OF(g_vapiDispatch)(g_vapiDispatch, 3012, 5, 0, 0))
                 {
-                    VAPI_EVENT_OF(dword_1001F76C)(dword_1001F76C, 3002, 5, 0, 0);
+                    VAPI_EVENT_OF(g_vapiDispatch)(g_vapiDispatch, 3002, 5, 0, 0);
                 }
                 break;
 
             case 38:
                 if (m_currentButton >= 0)
-                    ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_20 = 0;
+                    ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_state = 0;
                 do
                 {
                     --m_currentButton;
                     if (m_currentButton < 0)
                         m_currentButton = 6;
                 } while (!((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_enabled
-                         || ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_20 == 3);
-                m_03C = 1;
-                ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_20 = 1;
+                         || ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_state == 3);
+                m_refresh = 1;
+                ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_state = 1;
                 break;
 
             case 40:
                 if (m_currentButton >= 0)
-                    ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_20 = 0;
+                    ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_state = 0;
                 do
                 {
                     ++m_currentButton;
                     if (m_currentButton >= 7)
                         m_currentButton = 0;
                 } while (!((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_enabled
-                         || ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_20 == 3);
-                m_03C = 1;
-                ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_20 = 1;
+                         || ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_state == 3);
+                m_refresh = 1;
+                ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_state = 1;
                 break;
 
             default:
@@ -216,7 +216,7 @@ int MainMenuWindow::Input(int a2, int a3, int a4)
         }
     }
 
-    m_2d->ProcessEvent(&point, a2, a3, a4);
+    m_ui2d->ProcessEvent(&point, msg, wParam, lParam);
     return 1;
 }
 
@@ -225,10 +225,10 @@ int MainMenuWindow::Input(int a2, int a3, int a4)
 // Input; it is compiler-emitted data, not a function.
 int __fastcall MainMenuButtonNotify(MenuButton *button, MainMenuWindow *window)
 {
-    BOOL clicked = button->m_24 == 1;
-    int state = button->m_20;
-    int id = button->m_1C;
-    button->m_24 = 0;
+    BOOL clicked = button->m_clickCode == 1;
+    int state = button->m_state;
+    int id = button->m_id;
+    button->m_clickCode = 0;
 
     if (state == 1)
     {
@@ -239,80 +239,80 @@ int __fastcall MainMenuButtonNotify(MenuButton *button, MainMenuWindow *window)
             if (previous >= 0)
             {
                 MenuButton *oldButton = (MenuButton *)window->m_buttonSlots[previous].m_widget;
-                if (oldButton->m_20 == 1)
-                    oldButton->m_20 = 0;
+                if (oldButton->m_state == 1)
+                    oldButton->m_state = 0;
                 oldButton->GetCallback();
             }
         }
     }
 
     int drawState = state;
-    if (button->m_1C == window->m_currentButton && drawState == 0)
+    if (button->m_id == window->m_currentButton && drawState == 0)
         drawState = 1;
     int left = button->m_rect.left;
     int top = button->m_rect.top;
-    sub_10012060(window->m_008, window->m_buttonSlots[button->m_1C].m_surfaces[drawState], left, top, 1);
+    DrawImageAt(window->m_screenSurface, window->m_buttonSlots[button->m_id].m_surfaces[drawState], left, top, 1);
 
     int result = 0;
     if (clicked)
     {
-        switch (button->m_1C)
+        switch (button->m_id)
         {
             case 0:
-                if (VAPI_EVENT_OF(dword_1001F76C)(dword_1001F76C, 3012, 5, 0, 0))
+                if (VAPI_EVENT_OF(g_vapiDispatch)(g_vapiDispatch, 3012, 5, 0, 0))
                 {
-                    result = dword_1001F79C->OpenDialog(window->m_008, window->m_newGameText, 0, 3,
-                                                        (int)MainMenuConfirmNotify);
+                    result = g_messageBoxWindow->OpenDialog(window->m_screenSurface, window->m_newGameText, 0, 3,
+                                                            (int)MainMenuConfirmNotify);
                 }
                 else
                 {
-                    SetFileAttributesA(FileName, 0x80);
-                    SetFileAttributesA(aResourceIniMap, 0x80);
-                    CopyFileA(ExistingFileName, NewFileName, 0);
-                    CopyFileA(aResourceIniMap_1, aResourceIniMap_0, 0);
-                    if (dword_1001F7A8)
+                    SetFileAttributesA(g_strMapDataFile, 0x80);
+                    SetFileAttributesA(g_strResourceIniMapparamIni, 0x80);
+                    CopyFileA(g_strMapDataBackup, g_strMapDataTarget, 0);
+                    CopyFileA(g_strResourceIniMapparamCpy, g_strResourceIniMapparamIni_2, 0);
+                    if (g_gameObject)
                     {
-                        MENU_GAME_SHIP_STATE *ship = reinterpret_cast<MENU_GAME_SHIP_STATE *>(dword_1001F7A8);
+                        MENU_GAME_SHIP_STATE *ship = reinterpret_cast<MENU_GAME_SHIP_STATE *>(g_gameObject);
                         ship->m_hullPoints = ship->m_hitPoints;
                         ship->m_hullRatio = 1.0f;
                         ship->unk_52C = ship->unk_524;
                         ship->unk_530 = 0x3F800000;
                         memset(&ship->m_rigBlock, 0, 0x50);
                     }
-                    result = VAPI_EVENT_OF(dword_1001F76C)(dword_1001F76C, 3014, 5, 0, 0);
+                    result = VAPI_EVENT_OF(g_vapiDispatch)(g_vapiDispatch, 3014, 5, 0, 0);
                 }
                 break;
 
             case 1:
-                result = sub_100060F0(3);
+                result = RequestScreenSwitch(3);
                 break;
 
             case 2:
-                result = sub_100060F0(2);
+                result = RequestScreenSwitch(2);
                 break;
 
             case 3:
-                result = VAPI_EVENT_OF(dword_1001F76C)(dword_1001F76C, 3002, 5, 0, 0);
+                result = VAPI_EVENT_OF(g_vapiDispatch)(g_vapiDispatch, 3002, 5, 0, 0);
                 break;
 
             case 4:
-                result = sub_100060F0(1);
+                result = RequestScreenSwitch(1);
                 break;
 
             case 5:
-                result = sub_100060F0(6);
+                result = RequestScreenSwitch(6);
                 break;
 
             case 6:
-                result =
-                    dword_1001F79C->OpenDialog(window->m_008, window->m_exitText, 6, 3, (int)MainMenuConfirmNotify);
+                result = g_messageBoxWindow->OpenDialog(window->m_screenSurface, window->m_exitText, 6, 3,
+                                                        (int)MainMenuConfirmNotify);
                 break;
 
             default:
                 break;
         }
     }
-    window->m_038 = 1;
+    window->m_redraw = 1;
     return result;
 }
 
@@ -325,31 +325,31 @@ void __fastcall MainMenuConfirmNotify(int data, int button)
         {
             if (data == 6)
             {
-                VAPI_EVENT_OF(dword_1001F76C)(dword_1001F76C, 11, 2, 0, 0);
+                VAPI_EVENT_OF(g_vapiDispatch)(g_vapiDispatch, 11, 2, 0, 0);
             }
-            dword_1001F788->m_03C = 1;
+            g_mainMenuWindow->m_refresh = 1;
         }
         else
         {
-            SetFileAttributesA(FileName, 0x80);
-            SetFileAttributesA(aResourceIniMap, 0x80);
-            CopyFileA(ExistingFileName, NewFileName, 0);
-            CopyFileA(aResourceIniMap_1, aResourceIniMap_0, 0);
-            if (dword_1001F7A8)
+            SetFileAttributesA(g_strMapDataFile, 0x80);
+            SetFileAttributesA(g_strResourceIniMapparamIni, 0x80);
+            CopyFileA(g_strMapDataBackup, g_strMapDataTarget, 0);
+            CopyFileA(g_strResourceIniMapparamCpy, g_strResourceIniMapparamIni_2, 0);
+            if (g_gameObject)
             {
-                MENU_GAME_SHIP_STATE *ship = reinterpret_cast<MENU_GAME_SHIP_STATE *>(dword_1001F7A8);
+                MENU_GAME_SHIP_STATE *ship = reinterpret_cast<MENU_GAME_SHIP_STATE *>(g_gameObject);
                 ship->m_hullPoints = ship->m_hitPoints;
                 ship->m_hullRatio = 1.0f;
                 ship->unk_52C = ship->unk_524;
                 ship->unk_530 = 0x3F800000;
                 memset(&ship->m_rigBlock, 0, 0x50);
             }
-            VAPI_EVENT_OF(dword_1001F76C)(dword_1001F76C, 3014, 5, 0, 0);
-            dword_1001F788->m_03C = 1;
+            VAPI_EVENT_OF(g_vapiDispatch)(g_vapiDispatch, 3014, 5, 0, 0);
+            g_mainMenuWindow->m_refresh = 1;
         }
     }
     else
     {
-        dword_1001F788->m_03C = 1;
+        g_mainMenuWindow->m_refresh = 1;
     }
 }

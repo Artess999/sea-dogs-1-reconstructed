@@ -75,7 +75,7 @@
 // FUNCTION: MENU 0x10003260 SYMBOL
 // ?SaveControls@KeyControlsWindow@@QAEXXZ
 // FUNCTION: MENU 0x10003360 SYMBOL
-// ?sub_10003360@@YIHPAVMenuButton@@PAVKeyControlsWindow@@@Z
+// ?KeyControlsButtonNotify@@YIHPAVMenuButton@@PAVKeyControlsWindow@@@Z
 // FUNCTION: MENU 0x100034e0 SYMBOL
 // ??0LoadGameWindow@@QAE@XZ
 // FUNCTION: MENU 0x10003530 SYMBOL
@@ -147,13 +147,13 @@
 // FUNCTION: MENU 0x10005930 SYMBOL
 // ?Init@MenuEntity@@UAEKPAX@Z
 // FUNCTION: MENU 0x10005f00 SYMBOL
-// ?sub_10005F00@@YIHPBD0H@Z
+// ?QueryIconSurfaceRects@@YIHPBD0H@Z
 // FUNCTION: MENU 0x10005fa0 SYMBOL
-// ?sub_10005FA0@@YIHHHHHHHPAUtagRECT@@@Z
+// ?FillScaledRect@@YIHHHHHHHPAUtagRECT@@@Z
 // FUNCTION: MENU 0x10006000 SYMBOL
-// ?sub_10006000@@YIHPBD0HHHHPAUtagRECT@@@Z
+// ?LoadLayoutRect@@YIHPBD0HHHHPAUtagRECT@@@Z
 // FUNCTION: MENU 0x100060f0 SYMBOL
-// ?sub_100060F0@@YIHH@Z
+// ?RequestScreenSwitch@@YIHH@Z
 // FUNCTION: MENU 0x10006120 SYMBOL
 // ?Realize@MenuEntity@@UAEKK@Z
 // FUNCTION: MENU 0x10006280 SYMBOL
@@ -163,21 +163,21 @@
 // FUNCTION: MENU 0x100063d0 SYMBOL
 // ?f5@MenuEntity@@UAEKKKK@Z
 // FUNCTION: MENU 0x10006400 SYMBOL
-// ?sub_10006400@@YIHPBDPAUtagRECT@@PAH2@Z
+// ?ParseLayoutPosition@@YIHPBDPAUtagRECT@@PAH2@Z
 // FUNCTION: MENU 0x10006630 SYMBOL
-// ?sub_10006630@@YIHPBD0HPAUMENU_UI_SLOT@@@Z
+// ?ParseTextFormatSlot@@YIHPBD0HPAUMENU_UI_SLOT@@@Z
 // FUNCTION: MENU 0x10006a40 SYMBOL
-// ?sub_10006A40@@YIHPBD0HHHHPAVMenu2D@@@Z
+// ?CreateLayoutTextPanel@@YIHPBD0HHHHPAVMenu2D@@@Z
 // FUNCTION: MENU 0x10006dc0 SYMBOL
-// ?sub_10006DC0@@YIHPAVMenuPath@@PBD1HPAUUI_FORMAT@@HHHH@Z
+// ?ParseTextFormatWithPath@@YIHPAVMenuPath@@PBD1HPAUUI_FORMAT@@HHHH@Z
 // FUNCTION: MENU 0x10006e10 SYMBOL
-// ?sub_10006E10@@YIHPBD0HPAUUI_FORMAT@@HHHH@Z
+// ?ParseTextFormat@@YIHPBD0HPAUUI_FORMAT@@HHHH@Z
 // FUNCTION: MENU 0x100072e0 SYMBOL
-// ?sub_100072E0@@YIHPBD0HHHHHHPAUMENU_UI_SLOT@@PAVMenu2D@@@Z
+// ?CreateLayoutButton@@YIHPBD0HHHHHHPAUMENU_UI_SLOT@@PAVMenu2D@@@Z
 // FUNCTION: MENU 0x10007ab0 SYMBOL
-// ?sub_10007AB0@@YIHPBD0PAX@Z
+// ?ParseControlEntry@@YIHPBD0PAX@Z
 // FUNCTION: MENU 0x10007ef0 SYMBOL
-// ?sub_10007EF0@@YIHPBD0HPAVMenu2D@@HPAXHH@Z
+// ?CreateLayoutEditBox@@YIHPBD0HPAVMenu2D@@HPAXHH@Z
 // FUNCTION: MENU 0x10008190 SYMBOL
 // ??0MessageBoxWindow@@QAE@XZ
 // FUNCTION: MENU 0x100081e0 SYMBOL
@@ -335,7 +335,7 @@
 // FUNCTION: MENU 0x1000ec60 SYMBOL
 // ?Process@MenuTextPanel@@UAEHPAUtagPOINT@@HHH@Z
 // FUNCTION: MENU 0x1000ee30 SYMBOL
-// ?sub_1000EE30@@YIPBDPBD0@Z
+// ?FindLayoutToken@@YIPBDPBD0@Z
 // FUNCTION: MENU 0x1000eef0 SYMBOL
 // ?GetCallback@MenuEditBox@@UAEXXZ
 // FUNCTION: MENU 0x1000ef00 SYMBOL
@@ -423,51 +423,51 @@
 // FUNCTION: MENU 0x10011840 SYMBOL
 // ?Process@MenuEditBox@@UAEHPAUtagPOINT@@HHH@Z
 // FUNCTION: MENU 0x10011850 SYMBOL
-// ?sub_10011850@@YIHPAVAPI2D@@@Z
+// ?InitMenuHelpers@@YIHPAVAPI2D@@@Z
 // FUNCTION: MENU 0x10011870 SYMBOL
-// ?sub_10011870@@YIXK@Z
+// ?SetHelperSurface@@YIXK@Z
 // FUNCTION: MENU 0x10011880 SYMBOL
-// ?sub_10011880@@YGXMM@Z
+// ?SetHelperScale@@YGXMM@Z
 // FUNCTION: MENU 0x100118a0 SYMBOL
-// ?sub_100118A0@@YIHPBD@Z
+// ?MenuFileExists@@YIHPBD@Z
 // FUNCTION: MENU 0x100118d0 SYMBOL
-// ?sub_100118D0@@YAXXZ
+// ?DrawDraggedImage@@YAXXZ
 // FUNCTION: MENU 0x10011960 SYMBOL
-// ?sub_10011960@@YIHPAUtagPOINT@@@Z
+// ?GetMenuCursorPos@@YIHPAUtagPOINT@@@Z
 // FUNCTION: MENU 0x10011970 SYMBOL
-// ?sub_10011970@@YIHPBD00@Z
+// ?LoadSuffixedImage@@YIHPBD00@Z
 // FUNCTION: MENU 0x10011a10 SYMBOL
-// ?sub_10011A10@@YAXXZ
+// ?FreeMenuHelpers@@YAXXZ
 // FUNCTION: MENU 0x10011a70 SYMBOL
-// ?sub_10011A70@@YIHPAUtagRECT@@@Z
+// ?CreateTrackedSurface@@YIHPAUtagRECT@@@Z
 // FUNCTION: MENU 0x10011aa0 SYMBOL
-// ?sub_10011AA0@@YIHPBD0@Z
+// ?LoadImageUncached@@YIHPBD0@Z
 // FUNCTION: MENU 0x10011b50 SYMBOL
-// ?sub_10011B50@@YIHPBD0@Z
+// ?LoadImageCached@@YIHPBD0@Z
 // FUNCTION: MENU 0x10011ca0 SYMBOL
-// ?sub_10011CA0@@YIPBDPBDPAD0@Z
+// ?CopyToken@@YIPBDPBDPAD0@Z
 // FUNCTION: MENU 0x10011d00 SYMBOL
-// ?sub_10011D00@@YIXPAUtagRECT@@0@Z
+// ?ClipRectToScreen@@YIXPAUtagRECT@@0@Z
 // FUNCTION: MENU 0x10011e50 SYMBOL
-// ?sub_10011E50@@YIXPAUtagRECT@@00@Z
+// ?ClipRectToBounds@@YIXPAUtagRECT@@00@Z
 // FUNCTION: MENU 0x10011fd0 SYMBOL
-// ?sub_10011FD0@@YIXHHHH@Z
+// ?DrawSurfaceAt@@YIXHHHH@Z
 // FUNCTION: MENU 0x10012060 SYMBOL
-// ?sub_10012060@@YIXHHHHH@Z
+// ?DrawImageAt@@YIXHHHHH@Z
 // FUNCTION: MENU 0x100120f0 SYMBOL
-// ?sub_100120F0@@YIXHHPAUtagRECT@@HHH@Z
+// ?DrawImageClipped@@YIXHHPAUtagRECT@@HHH@Z
 // FUNCTION: MENU 0x10012180 SYMBOL
-// ?sub_10012180@@YIXHHPAUtagRECT@@H@Z
+// ?DrawImageRect@@YIXHHPAUtagRECT@@H@Z
 // FUNCTION: MENU 0x100121e0 SYMBOL
-// ?sub_100121E0@@YIXHHPAUtagRECT@@HHH@Z
+// ?DrawImageRectOffset@@YIXHHPAUtagRECT@@HHH@Z
 // FUNCTION: MENU 0x10012240 SYMBOL
-// ?sub_10012240@@YIXHHPAUtagRECT@@HHH@Z
+// ?DrawImageClippedToSurface@@YIXHHPAUtagRECT@@HHH@Z
 // FUNCTION: MENU 0x100122e0 SYMBOL
-// ?sub_100122E0@@YIXHHPAUtagRECT@@0H@Z
+// ?BlitClipped@@YIXHHPAUtagRECT@@0H@Z
 // FUNCTION: MENU 0x10012320 SYMBOL
-// ?sub_10012320@@YIXHPBD@Z
+// ?SaveSurfaceAsTga@@YIXHPBD@Z
 // FUNCTION: MENU 0x10012490 SYMBOL
-// ?sub_10012490@@YIHPAVAPI2D@@@Z
+// ?QueryDisplayMode@@YIHPAVAPI2D@@@Z
 // FUNCTION: MENU 0x100124a0 SYMBOL
 // ??0MenuUiManager@@QAE@XZ
 // FUNCTION: MENU 0x100124c0 SYMBOL
@@ -909,1643 +909,1643 @@ class MenuEditBox {};
 // Module data globals and strings.
 
 // GLOBAL: MENU 0x1001a148
-float flt_1001A148;
+float g_zeroFloat;
 // GLOBAL: MENU 0x1001a14c
-float flt_1001A14C;
+float g_wheelStepScale;
 // GLOBAL: MENU 0x1001a180
-float flt_1001A180;
+float g_groupSpacing;
 // GLOBAL: MENU 0x1001a184
-float flt_1001A184;
+float g_controlsWidth;
 // GLOBAL: MENU 0x1001a188
-float flt_1001A188;
+float g_controlsHalfWidth;
 // GLOBAL: MENU 0x1001a18c
-float flt_1001A18C;
+float g_oneFloat;
 // GLOBAL: MENU 0x1001a190
-float flt_1001A190;
+float g_keyColumnOffset;
 // GLOBAL: MENU 0x1001a194
-float flt_1001A194;
+float g_scrollBarMargin;
 // GLOBAL: MENU 0x1001a198
-float flt_1001A198;
+float g_scrollStepPixels;
 // GLOBAL: MENU 0x1001a19c
-float flt_1001A19C;
+float g_half;
 // GLOBAL: MENU 0x1001a1c8
-float flt_1001A1C8;
+float g_cursorBlinkOffset;
 // GLOBAL: MENU 0x1001a23c
-float flt_1001A23C;
+float g_scaleBaseY;
 // GLOBAL: MENU 0x1001a240
-float flt_1001A240;
+float g_scaleBaseX;
 // GLOBAL: MENU 0x1001a244
-float flt_1001A244;
+float g_fontSizeAdjust;
 // GLOBAL: MENU 0x1001a248
-double dbl_1001A248;
+double g_iconPaddingScale;
 // GLOBAL: MENU 0x1001a250
-float flt_1001A250;
+float g_editBoxMargin;
 // GLOBAL: MENU 0x1001a254
-float flt_1001A254;
+float g_editBoxLeftMargin;
 // GLOBAL: MENU 0x1001a280
-float flt_1001A280;
+float g_dialogButtonOffset;
 // GLOBAL: MENU 0x1001a284
-float flt_1001A284;
+float g_dialogCenterX;
 // GLOBAL: MENU 0x1001a2b0
-float flt_1001A2B0;
+float g_gammaPositionScale;
 // GLOBAL: MENU 0x1001a2b4
-float flt_1001A2B4;
+float g_gammaMin;
 // GLOBAL: MENU 0x1001a2b8
-float flt_1001A2B8;
+float g_gammaRange;
 // GLOBAL: MENU 0x1001a364
-float flt_1001A364;
+float g_virtualScreenHeight;
 // GLOBAL: MENU 0x1001a368
-float flt_1001A368;
+float g_screenRoundBias;
 // GLOBAL: MENU 0x1001a36c
-float flt_1001A36C;
+float g_virtualScreenWidth;
 // GLOBAL: MENU 0x1001b040
-char aResourceIniCon[26];
+char g_strResourceIniControlsIni[26];
 // GLOBAL: MENU 0x1001b05c
-char aControlD_1[10];
+char g_strControlD[10];
 // GLOBAL: MENU 0x1001b068
-char aControls_0[9];
+char g_strControls[9];
 // GLOBAL: MENU 0x1001b074
-char aDDDDD_2[15];
+char g_strFormatInt5[15];
 // GLOBAL: MENU 0x1001b084
-char aBackground[11];
+char g_strBackground[11];
 // GLOBAL: MENU 0x1001b090
-char aCredits[8];
+char g_strCredits[8];
 // GLOBAL: MENU 0x1001b098
-char aTitleD[8];
+char g_strTitleD[8];
 // GLOBAL: MENU 0x1001b0a0
-char aCredits_0[8];
+char g_strCredits_2[8];
 // GLOBAL: MENU 0x1001b0a8
-char aResourceTextsS[34];
+char g_strResourceTextsSIniCreditsIni[34];
 // GLOBAL: MENU 0x1001b0cc
-char aRectCredits[13];
+char g_strRectCredits[13];
 // GLOBAL: MENU 0x1001b0dc
-char aCredits_1[8];
+char g_strCredits_3[8];
 // GLOBAL: MENU 0x1001b0e4
-char Format[3];
+char g_strDefaultDyFormat[3];
 // GLOBAL: MENU 0x1001b0e8
-char aDefaultDy[11];
+char g_strDefaultDy[11];
 // GLOBAL: MENU 0x1001b0f4
-char aCredits_2[8];
+char g_strCredits_4[8];
 // GLOBAL: MENU 0x1001b0fc
-char asc_1001B0FC[1];
+char g_strFormatFloat[1];
 // GLOBAL: MENU 0x1001b100
-char aDeltatimeDiv[14];
+char g_strDeltatimeDiv[14];
 // GLOBAL: MENU 0x1001b110
-char aCredits_3[8];
+char g_strCredits_5[8];
 // GLOBAL: MENU 0x1001b118
-char aSCreditsD[12];
+char g_strSCreditsD[12];
 // GLOBAL: MENU 0x1001b124
-char aCredits_4[8];
+char g_strCredits_6[8];
 // GLOBAL: MENU 0x1001b12c
-char aSCreditsD_0[12];
+char g_strSCreditsD_2[12];
 // GLOBAL: MENU 0x1001b138
-char aCredits_5[8];
+char g_strCredits_7[8];
 // GLOBAL: MENU 0x1001b140
-char aLbExit[8];
+char g_strLbExit[8];
 // GLOBAL: MENU 0x1001b148
-char aCredits_6[8];
+char g_strCredits_8[8];
 // GLOBAL: MENU 0x1001b150
-char aBackground_0[11];
+char g_strBackground_2[11];
 // GLOBAL: MENU 0x1001b15c
-char aKeycontrols[12];
+char g_strKeyControls[12];
 // GLOBAL: MENU 0x1001b168
-char aLbOk[6];
+char g_strLbOk[6];
 // GLOBAL: MENU 0x1001b170
-char aKeycontrols_0[12];
+char g_strKeyControls_2[12];
 // GLOBAL: MENU 0x1001b17c
-char aLbDefault[11];
+char g_strLbDefault[11];
 // GLOBAL: MENU 0x1001b188
-char aKeycontrols_1[12];
+char g_strKeyControls_3[12];
 // GLOBAL: MENU 0x1001b194
-char aLbScrollup[12];
+char g_strLbScrollUp[12];
 // GLOBAL: MENU 0x1001b1a0
-char aKeycontrols_2[12];
+char g_strKeyControls_4[12];
 // GLOBAL: MENU 0x1001b1ac
-char aLbScrolldown[14];
+char g_strLbScrollDown[14];
 // GLOBAL: MENU 0x1001b1bc
-char aKeycontrols_3[12];
+char g_strKeyControls_5[12];
 // GLOBAL: MENU 0x1001b1c8
-char aEditcontrolsde[17];
+char g_strEditControlsDesc[17];
 // GLOBAL: MENU 0x1001b1dc
-char aKeycontrols_4[12];
+char g_strKeyControls_6[12];
 // GLOBAL: MENU 0x1001b1e8
-char aEditcontrolske[17];
+char g_strEditControlsKeys[17];
 // GLOBAL: MENU 0x1001b1fc
-char aKeycontrols_5[12];
+char g_strKeyControls_7[12];
 // GLOBAL: MENU 0x1001b208
-char aRectControls[14];
+char g_strRectControls[14];
 // GLOBAL: MENU 0x1001b218
-char aKeycontrols_6[12];
+char g_strKeyControls_8[12];
 // GLOBAL: MENU 0x1001b224
-char aTitleD_0[8];
+char g_strTitleD_2[8];
 // GLOBAL: MENU 0x1001b22c
-char aKeycontrols_7[12];
+char g_strKeyControls_9[12];
 // GLOBAL: MENU 0x1001b238
-char aResourceIni[14];
+char g_strResourceIni[14];
 // GLOBAL: MENU 0x1001b248
-char aControlsIni[13];
+char g_strControlsIni[13];
 // GLOBAL: MENU 0x1001b258
-char aKeyD[9];
+char g_strKeyD[9];
 // GLOBAL: MENU 0x1001b264
-char aControlD[10];
+char g_strControlD_2[10];
 // GLOBAL: MENU 0x1001b270
-char aKeycontrols_8[12];
+char g_strKeyControls_10[12];
 // GLOBAL: MENU 0x1001b27c
-char aS_0[3];
+char g_strFormatStr[3];
 // GLOBAL: MENU 0x1001b280
-char aSOrS[9];
+char g_strFormatStrOrStr[9];
 // GLOBAL: MENU 0x1001b28c
-char aResourceIni_0[14];
+char g_strResourceIni_2[14];
 // GLOBAL: MENU 0x1001b29c
-char aControlsIni_0[13];
+char g_strControlsIni_2[13];
 // GLOBAL: MENU 0x1001b2ac
-char aControlD_0[10];
+char g_strControlD_3[10];
 // GLOBAL: MENU 0x1001b2b8
-char aDDDDD[15];
+char g_strFormatInt5_2[15];
 // GLOBAL: MENU 0x1001b2c8
-char aControls[9];
+char g_strControls_2[9];
 // GLOBAL: MENU 0x1001b2d4
-char aAbcd_4[5];
+char g_strAbcd[5];
 // GLOBAL: MENU 0x1001b2dc
-char aS_12[3];
+char g_strFormatStr_2[3];
 // GLOBAL: MENU 0x1001b2e0
-char aAbcd_5[5];
+char g_strAbcd_2[5];
 // GLOBAL: MENU 0x1001b2e8
-char aS_13[3];
+char g_strFormatStr_3[3];
 // GLOBAL: MENU 0x1001b2ec
-char aBackground_1[11];
+char g_strBackground_3[11];
 // GLOBAL: MENU 0x1001b2f8
-char aLoadgame[9];
+char g_strLoadGame[9];
 // GLOBAL: MENU 0x1001b304
-char aLbLoad[8];
+char g_strLbLoad[8];
 // GLOBAL: MENU 0x1001b30c
-char aLoadgame_0[9];
+char g_strLoadGame_2[9];
 // GLOBAL: MENU 0x1001b318
-char aLbDelete[10];
+char g_strLbDelete[10];
 // GLOBAL: MENU 0x1001b324
-char aLoadgame_1[9];
+char g_strLoadGame_3[9];
 // GLOBAL: MENU 0x1001b330
-char aLbExit_0[8];
+char g_strLbExit_2[8];
 // GLOBAL: MENU 0x1001b338
-char aLoadgame_2[9];
+char g_strLoadGame_4[9];
 // GLOBAL: MENU 0x1001b344
-char aLbScrollup_0[12];
+char g_strLbScrollUp_2[12];
 // GLOBAL: MENU 0x1001b350
-char aSavegame[9];
+char g_strSaveGame[9];
 // GLOBAL: MENU 0x1001b35c
-char aLbScrolldown_0[14];
+char g_strLbScrollDown_2[14];
 // GLOBAL: MENU 0x1001b36c
-char aSavegame_0[9];
+char g_strSaveGame_2[9];
 // GLOBAL: MENU 0x1001b378
-char aEditfiles[10];
+char g_strEditFiles[10];
 // GLOBAL: MENU 0x1001b384
-char aLoadgame_3[9];
+char g_strLoadGame_5[9];
 // GLOBAL: MENU 0x1001b390
-char aEditfilename[13];
+char g_strEditFileName[13];
 // GLOBAL: MENU 0x1001b3a0
-char aSavegame_1[9];
+char g_strSaveGame_3[9];
 // GLOBAL: MENU 0x1001b3ac
-char aEditfiletext[13];
+char g_strEditFileText[13];
 // GLOBAL: MENU 0x1001b3bc
-char aSavegame_2[9];
+char g_strSaveGame_4[9];
 // GLOBAL: MENU 0x1001b3c8
-char aEditdesc[9];
+char g_strEditDesc[9];
 // GLOBAL: MENU 0x1001b3d4
-char aSavegame_3[9];
+char g_strSaveGame_5[9];
 // GLOBAL: MENU 0x1001b3e0
-char aScrollFiles[13];
+char g_strScrollFiles[13];
 // GLOBAL: MENU 0x1001b3f0
-char aLoadgame_4[9];
+char g_strLoadGame_6[9];
 // GLOBAL: MENU 0x1001b3fc
-char aTitleD_1[8];
+char g_strTitleD_3[8];
 // GLOBAL: MENU 0x1001b404
-char aLoadgame_5[9];
+char g_strLoadGame_7[9];
 // GLOBAL: MENU 0x1001b410
-char aRamka[6];
+char g_strRamka[6];
 // GLOBAL: MENU 0x1001b418
-char aLoadgame_6[9];
+char g_strLoadGame_8[9];
 // GLOBAL: MENU 0x1001b424
-char aIconsrect[10];
+char g_strIconsRect[10];
 // GLOBAL: MENU 0x1001b430
-char aSavegame_4[9];
+char g_strSaveGame_6[9];
 // GLOBAL: MENU 0x1001b43c
-char aIcon1[6];
+char g_strIcon1[6];
 // GLOBAL: MENU 0x1001b444
-char aSavegame_5[9];
+char g_strSaveGame_7[9];
 // GLOBAL: MENU 0x1001b450
-char aIcon2[6];
+char g_strIcon2[6];
 // GLOBAL: MENU 0x1001b458
-char aSavegame_6[9];
+char g_strSaveGame_8[9];
 // GLOBAL: MENU 0x1001b464
-char aSavespriteRect[16];
+char g_strSavespriteRect[16];
 // GLOBAL: MENU 0x1001b474
-char aSavegame_7[9];
+char g_strSaveGame_9[9];
 // GLOBAL: MENU 0x1001b480
-char aFilenamerect[13];
+char g_strFileNameRect[13];
 // GLOBAL: MENU 0x1001b490
-char aSavegame_8[9];
+char g_strSaveGame_10[9];
 // GLOBAL: MENU 0x1001b49c
-char aFiletextrect[13];
+char g_strFileTextRect[13];
 // GLOBAL: MENU 0x1001b4ac
-char aSavegame_9[9];
+char g_strSaveGame_11[9];
 // GLOBAL: MENU 0x1001b4b8
-char aSavetdelete[14];
+char g_strSaveTDelete[14];
 // GLOBAL: MENU 0x1001b4c8
-char aResourceSavesS_9[21];
+char g_strResourceSavesSav[21];
 // GLOBAL: MENU 0x1001b4e0
-char aSavesSTga_0[16];
+char g_strSavesSTga[16];
 // GLOBAL: MENU 0x1001b4f0
-char aResourceSavesS_10[22];
+char g_strResourceSavesSTxt[22];
 // GLOBAL: MENU 0x1001b508
-char aRb[3];
+char g_strRb[3];
 // GLOBAL: MENU 0x1001b50c
-char aResourceSavesS[22];
+char g_strResourceSavesSSav[22];
 // GLOBAL: MENU 0x1001b524
-char aResourceSavesS_0[22];
+char g_strResourceSavesSTga[22];
 // GLOBAL: MENU 0x1001b53c
-char aResourceSavesS_1[22];
+char g_strResourceSavesSTxt_2[22];
 // GLOBAL: MENU 0x1001b554
-char aClick_2[6];
+char g_strClick[6];
 // GLOBAL: MENU 0x1001b55c
-char aWicked[7];
+char g_strWicked[7];
 // GLOBAL: MENU 0x1001b564
-char aSavExt[5];
+char g_strSaveExtension[5];
 // GLOBAL: MENU 0x1001b56c
-char aStrS[4];
+char g_strSaveRequestTag[4];
 // GLOBAL: MENU 0x1001b570
-char aClick_0[6];
+char g_strClick_2[6];
 // GLOBAL: MENU 0x1001b578
-char aClick_1[6];
+char g_strClick_3[6];
 // GLOBAL: MENU 0x1001b580
-char aAbcd_0[5];
+char g_strAbcd_3[5];
 // GLOBAL: MENU 0x1001b588
-char aS_1[3];
+char g_strFormatStr_4[3];
 // GLOBAL: MENU 0x1001b58c
-char asc_1001B58C[1];
+char g_strLoadGameCursor[1];
 // GLOBAL: MENU 0x1001b590
-char aBackground_2[11];
+char g_strBackground_4[11];
 // GLOBAL: MENU 0x1001b59c
-char aMainmenu[9];
+char g_strMainMenu[9];
 // GLOBAL: MENU 0x1001b5a8
-char aTitleD_2[8];
+char g_strTitleD_4[8];
 // GLOBAL: MENU 0x1001b5b0
-char aMainmenu_0[9];
+char g_strMainMenu_2[9];
 // GLOBAL: MENU 0x1001b5bc
-char aRamka_0[6];
+char g_strRamka_2[6];
 // GLOBAL: MENU 0x1001b5c4
-char aMainmenu_1[9];
+char g_strMainMenu_3[9];
 // GLOBAL: MENU 0x1001b5d0
-char aLbNewgame[11];
+char g_strLbNewGame[11];
 // GLOBAL: MENU 0x1001b5dc
-char aMainmenu_2[9];
+char g_strMainMenu_4[9];
 // GLOBAL: MENU 0x1001b5e8
-char aLbLoadgame[12];
+char g_strLbLoadGame[12];
 // GLOBAL: MENU 0x1001b5f4
-char aMainmenu_3[9];
+char g_strMainMenu_5[9];
 // GLOBAL: MENU 0x1001b600
-char aLbSavegame[12];
+char g_strLbSaveGame[12];
 // GLOBAL: MENU 0x1001b60c
-char aMainmenu_4[9];
+char g_strMainMenu_6[9];
 // GLOBAL: MENU 0x1001b618
-char aLbResumegame[14];
+char g_strLbResumegame[14];
 // GLOBAL: MENU 0x1001b628
-char aMainmenu_5[9];
+char g_strMainMenu_7[9];
 // GLOBAL: MENU 0x1001b634
-char aLbOptions[11];
+char g_strLbOptions[11];
 // GLOBAL: MENU 0x1001b640
-char aMainmenu_6[9];
+char g_strMainMenu_8[9];
 // GLOBAL: MENU 0x1001b64c
-char aLbCredits[11];
+char g_strLbCredits[11];
 // GLOBAL: MENU 0x1001b658
-char aMainmenu_7[9];
+char g_strMainMenu_9[9];
 // GLOBAL: MENU 0x1001b664
-char aLbExit_1[8];
+char g_strLbExit_3[8];
 // GLOBAL: MENU 0x1001b66c
-char aMainmenu_8[9];
+char g_strMainMenu_10[9];
 // GLOBAL: MENU 0x1001b678
-char KeyName[7];
+char g_strExitConfirmKey[7];
 // GLOBAL: MENU 0x1001b680
-char aMainmenu_9[9];
+char g_strMainMenu_11[9];
 // GLOBAL: MENU 0x1001b68c
-char aTNewgame[10];
+char g_strTNewGame[10];
 // GLOBAL: MENU 0x1001b698
-char aMainmenu_10[9];
+char g_strMainMenu_12[9];
 // GLOBAL: MENU 0x1001b6a4
-char FileName[28];
+char g_strMapDataFile[28];
 // GLOBAL: MENU 0x1001b6c0
-char aResourceIniMap[26];
+char g_strResourceIniMapparamIni[26];
 // GLOBAL: MENU 0x1001b6dc
-char NewFileName[28];
+char g_strMapDataTarget[28];
 // GLOBAL: MENU 0x1001b6f8
-char ExistingFileName[28];
+char g_strMapDataBackup[28];
 // GLOBAL: MENU 0x1001b714
-char aResourceIniMap_0[26];
+char g_strResourceIniMapparamIni_2[26];
 // GLOBAL: MENU 0x1001b730
-char aResourceIniMap_1[26];
+char g_strResourceIniMapparamCpy[26];
 // GLOBAL: MENU 0x1001b760
 char MenuButtonSuffixes[4][20];
 // GLOBAL: MENU 0x1001b7b0
-dword dword_1001B7B0;
+dword g_pendingScreen;
 // GLOBAL: MENU 0x1001b7b4
-dword dword_1001B7B4;
+dword g_defaultFaceImage;
 // GLOBAL: MENU 0x1001b7bc
-char aJonhGorynuch[14];
+char g_strJonhGorynuch[14];
 // GLOBAL: MENU 0x1001b7dc
-dword dword_1001B7DC;
+dword g_playerTimeAccum;
 // GLOBAL: MENU 0x1001b8d8
-char aEnglish[8];
+char g_strEnglish[8];
 // GLOBAL: MENU 0x1001b8e0
-char aResourceIniMen[22];
+char g_strResourceIniMenuIni[22];
 // GLOBAL: MENU 0x1001b8f8
-char OutputString[39];
+char g_strMenuIniNotFoundError[39];
 // GLOBAL: MENU 0x1001b920
-char aPath[5];
+char g_strPath[5];
 // GLOBAL: MENU 0x1001b928
-char aCommon[7];
+char g_strCommon[7];
 // GLOBAL: MENU 0x1001b930
-char aCursor[7];
+char g_strCursor[7];
 // GLOBAL: MENU 0x1001b938
-char aCommon_0[7];
+char g_strCommon_2[7];
 // GLOBAL: MENU 0x1001b940
-char aTrans137Tga[14];
+char g_strTrans137Tga[14];
 // GLOBAL: MENU 0x1001b950
-char aWhite137Tga[14];
+char g_strWhite137Tga[14];
 // GLOBAL: MENU 0x1001b960
-char aScrollUp[10];
+char g_strScrollUp[10];
 // GLOBAL: MENU 0x1001b96c
-char aCommon_1[7];
+char g_strCommon_3[7];
 // GLOBAL: MENU 0x1001b974
-char aNorTga[9];
+char g_strNorTga[9];
 // GLOBAL: MENU 0x1001b980
-char aHiTga[8];
+char g_strHiTga[8];
 // GLOBAL: MENU 0x1001b988
-char aDownTga[10];
+char g_strDownTga[10];
 // GLOBAL: MENU 0x1001b994
-char aScrollDown[12];
+char g_strScrollDown[12];
 // GLOBAL: MENU 0x1001b9a0
-char aCommon_2[7];
+char g_strCommon_4[7];
 // GLOBAL: MENU 0x1001b9a8
-char aNorTga_0[9];
+char g_strNorTga_2[9];
 // GLOBAL: MENU 0x1001b9b4
-char aHiTga_0[8];
+char g_strHiTga_2[8];
 // GLOBAL: MENU 0x1001b9bc
-char aDownTga_0[10];
+char g_strDownTga_2[10];
 // GLOBAL: MENU 0x1001b9c8
-char aScrollPolzunD[16];
+char g_strScrollPolzunD[16];
 // GLOBAL: MENU 0x1001b9d8
-char aCommon_3[7];
+char g_strCommon_5[7];
 // GLOBAL: MENU 0x1001b9e0
-char aFramesSDTga[16];
+char g_strFramesSDTga[16];
 // GLOBAL: MENU 0x1001b9f0
-char aFramesDecorSDT[22];
+char g_strFramesDecorSDTga[22];
 // GLOBAL: MENU 0x1001ba08
-char aDDDD_0[12];
+char g_strFormatInt4[12];
 // GLOBAL: MENU 0x1001ba14
-char aDDDDD_0[15];
+char g_strFormatInt5_3[15];
 // GLOBAL: MENU 0x1001ba24
-char aFaces[7];
+char g_strFaces[7];
 // GLOBAL: MENU 0x1001ba2c
-char aFace0Tga[10];
+char g_strFace0Tga[10];
 // GLOBAL: MENU 0x1001ba38
-char aMain_0[5];
+char g_strMain[5];
 // GLOBAL: MENU 0x1001ba40
-char aMain[5];
+char g_strMain_2[5];
 // GLOBAL: MENU 0x1001ba48
-char aSll[4];
+char g_strSll[4];
 // GLOBAL: MENU 0x1001ba4c
-char aXo_1[4];
+char g_strXo[4];
 // GLOBAL: MENU 0x1001ba50
-char asc_1001BA50[1];
+char g_strComma[1];
 // GLOBAL: MENU 0x1001ba54
-char aD[3];
+char g_strFormatInt[3];
 // GLOBAL: MENU 0x1001ba58
-char aYo_1[4];
+char g_strYo[4];
 // GLOBAL: MENU 0x1001ba5c
-char asc_1001BA5C[1];
+char g_strComma_2[1];
 // GLOBAL: MENU 0x1001ba60
-char aD_17[3];
+char g_strFormatInt_2[3];
 // GLOBAL: MENU 0x1001ba64
-char aXl_1[4];
+char g_strXl[4];
 // GLOBAL: MENU 0x1001ba68
-char asc_1001BA68[1];
+char g_strComma_3[1];
 // GLOBAL: MENU 0x1001ba6c
-char aD_18[3];
+char g_strFormatInt_3[3];
 // GLOBAL: MENU 0x1001ba70
-char aYl_1[4];
+char g_strYl[4];
 // GLOBAL: MENU 0x1001ba74
-char asc_1001BA74[1];
+char g_strComma_4[1];
 // GLOBAL: MENU 0x1001ba78
-char aD_19[3];
+char g_strFormatInt_4[3];
 // GLOBAL: MENU 0x1001ba7c
-char aXr_1[4];
+char g_strXr[4];
 // GLOBAL: MENU 0x1001ba80
-char asc_1001BA80[1];
+char g_strComma_5[1];
 // GLOBAL: MENU 0x1001ba84
-char aD_20[3];
+char g_strFormatInt_5[3];
 // GLOBAL: MENU 0x1001ba88
-char aYr_1[4];
+char g_strYr[4];
 // GLOBAL: MENU 0x1001ba8c
-char asc_1001BA8C[1];
+char g_strComma_6[1];
 // GLOBAL: MENU 0x1001ba90
-char aD_21[3];
+char g_strFormatInt_6[3];
 // GLOBAL: MENU 0x1001ba94
-char aFont[7];
+char g_strFont[7];
 // GLOBAL: MENU 0x1001ba9c
-char asc_1001BA9C[1];
+char g_strComma_7[1];
 // GLOBAL: MENU 0x1001baa0
-char aDD[6];
+char g_strFormatInt2[6];
 // GLOBAL: MENU 0x1001baa8
-char aFile[7];
+char g_strFile[7];
 // GLOBAL: MENU 0x1001bab0
-char asc_1001BAB0[1];
+char g_strQuote[1];
 // GLOBAL: MENU 0x1001bab4
-char aRgb[6];
+char g_strRgb[6];
 // GLOBAL: MENU 0x1001babc
-char aDDD[9];
+char g_strFormatInt3[9];
 // GLOBAL: MENU 0x1001bac8
-char aTxt[6];
+char g_strTxt[6];
 // GLOBAL: MENU 0x1001bad0
-char asc_1001BAD0[1];
+char g_strQuote_2[1];
 // GLOBAL: MENU 0x1001bad4
-char aRun[6];
+char g_strRun[6];
 // GLOBAL: MENU 0x1001badc
-char asc_1001BADC[1];
+char g_strQuote_3[1];
 // GLOBAL: MENU 0x1001bae0
-char aRgbfont[10];
+char g_strRgbfont[10];
 // GLOBAL: MENU 0x1001baec
-char aDDD_0[9];
+char g_strFormatInt3_2[9];
 // GLOBAL: MENU 0x1001baf8
-char aFont_2[7];
+char g_strFont_2[7];
 // GLOBAL: MENU 0x1001bb00
-char asc_1001BB00[1];
+char g_strComma_8[1];
 // GLOBAL: MENU 0x1001bb04
-char aDD_2[6];
+char g_strFormatInt2_2[6];
 // GLOBAL: MENU 0x1001bb0c
-char aType_0[6];
+char g_strType[6];
 // GLOBAL: MENU 0x1001bb14
-char asc_1001BB14[1];
+char g_strComma_9[1];
 // GLOBAL: MENU 0x1001bb18
-char aD_7[3];
+char g_strFormatInt_7[3];
 // GLOBAL: MENU 0x1001bb1c
-char aShadow[8];
+char g_strShadow[8];
 // GLOBAL: MENU 0x1001bb24
-char asc_1001BB24[1];
+char g_strComma_10[1];
 // GLOBAL: MENU 0x1001bb28
-char aD_8[3];
+char g_strFormatInt_8[3];
 // GLOBAL: MENU 0x1001bb2c
-char aDx_1[4];
+char g_strDx[4];
 // GLOBAL: MENU 0x1001bb30
-char asc_1001BB30[1];
+char g_strQuote_4[1];
 // GLOBAL: MENU 0x1001bb34
-char aD_9[3];
+char g_strFormatInt_9[3];
 // GLOBAL: MENU 0x1001bb38
-char aDy_1[4];
+char g_strDy[4];
 // GLOBAL: MENU 0x1001bb3c
-char asc_1001BB3C[1];
+char g_strQuote_5[1];
 // GLOBAL: MENU 0x1001bb40
-char aD_10[3];
+char g_strFormatInt_10[3];
 // GLOBAL: MENU 0x1001bb44
-char aRgb_1[6];
+char g_strRgb_2[6];
 // GLOBAL: MENU 0x1001bb4c
-char aDDD_8[9];
+char g_strFormatInt3_3[9];
 // GLOBAL: MENU 0x1001bb58
-char aRgb1[7];
+char g_strRgb1[7];
 // GLOBAL: MENU 0x1001bb60
-char aDDD_9[9];
+char g_strFormatInt3_4[9];
 // GLOBAL: MENU 0x1001bb6c
-char aFont_0[7];
+char g_strFont_3[7];
 // GLOBAL: MENU 0x1001bb74
-char asc_1001BB74[1];
+char g_strComma_11[1];
 // GLOBAL: MENU 0x1001bb78
-char aDD_0[6];
+char g_strFormatInt2_3[6];
 // GLOBAL: MENU 0x1001bb80
-char aTxt_0[6];
+char g_strTxt_2[6];
 // GLOBAL: MENU 0x1001bb88
-char asc_1001BB88[1];
+char g_strQuote_6[1];
 // GLOBAL: MENU 0x1001bb8c
-char aDx[4];
+char g_strDx_2[4];
 // GLOBAL: MENU 0x1001bb90
-char asc_1001BB90[1];
+char g_strQuote_7[1];
 // GLOBAL: MENU 0x1001bb94
-char aD_0[3];
+char g_strFormatInt_11[3];
 // GLOBAL: MENU 0x1001bb98
-char aDy[4];
+char g_strDy_2[4];
 // GLOBAL: MENU 0x1001bb9c
-char asc_1001BB9C[1];
+char g_strQuote_8[1];
 // GLOBAL: MENU 0x1001bba0
-char aD_1[3];
+char g_strFormatInt_12[3];
 // GLOBAL: MENU 0x1001bba4
-char aXo[4];
+char g_strXo_2[4];
 // GLOBAL: MENU 0x1001bba8
-char aYo[4];
+char g_strYo_2[4];
 // GLOBAL: MENU 0x1001bbac
-char aXl[4];
+char g_strXl_2[4];
 // GLOBAL: MENU 0x1001bbb0
-char aYl[4];
+char g_strYl_2[4];
 // GLOBAL: MENU 0x1001bbb4
-char aXr[4];
+char g_strXr_2[4];
 // GLOBAL: MENU 0x1001bbb8
-char aYr[4];
+char g_strYr_2[4];
 // GLOBAL: MENU 0x1001bbbc
-char aRgb_0[6];
+char g_strRgb_3[6];
 // GLOBAL: MENU 0x1001bbc4
-char aDDD_1[9];
+char g_strFormatInt3_5[9];
 // GLOBAL: MENU 0x1001bbd0
-char aRgbfont_0[10];
+char g_strRgbfont_2[10];
 // GLOBAL: MENU 0x1001bbdc
-char aDDD_2[9];
+char g_strFormatInt3_6[9];
 // GLOBAL: MENU 0x1001bbe8
-char aD_2[3];
+char g_strFormatInt_13[3];
 // GLOBAL: MENU 0x1001bbec
-char aD_3[3];
+char g_strFormatInt_14[3];
 // GLOBAL: MENU 0x1001bbf0
-char aFont_1[7];
+char g_strFont_4[7];
 // GLOBAL: MENU 0x1001bbf8
-char asc_1001BBF8[1];
+char g_strComma_12[1];
 // GLOBAL: MENU 0x1001bbfc
-char aDD_1[6];
+char g_strFormatInt2_4[6];
 // GLOBAL: MENU 0x1001bc04
-char aFile_0[7];
+char g_strFile_2[7];
 // GLOBAL: MENU 0x1001bc0c
-char asc_1001BC0C[1];
+char g_strQuote_9[1];
 // GLOBAL: MENU 0x1001bc10
-char aSSTga[9];
+char g_strFormatImageTga[9];
 // GLOBAL: MENU 0x1001bc1c
-char aType[6];
+char g_strType_2[6];
 // GLOBAL: MENU 0x1001bc24
-char asc_1001BC24[1];
+char g_strComma_13[1];
 // GLOBAL: MENU 0x1001bc28
-char aD_4[3];
+char g_strFormatInt_15[3];
 // GLOBAL: MENU 0x1001bc2c
-char aTxt1[7];
+char g_strTxt1[7];
 // GLOBAL: MENU 0x1001bc34
-char asc_1001BC34[1];
+char g_strQuote_10[1];
 // GLOBAL: MENU 0x1001bc38
-char aTxt_1[6];
+char g_strTxt_3[6];
 // GLOBAL: MENU 0x1001bc40
-char asc_1001BC40[1];
+char g_strQuote_11[1];
 // GLOBAL: MENU 0x1001bc44
-char aASa[5];
+char g_strASA[5];
 // GLOBAL: MENU 0x1001bc4c
-char aS[3];
+char g_strFormatStr_5[3];
 // GLOBAL: MENU 0x1001bc50
-char aDx_0[4];
+char g_strDx_3[4];
 // GLOBAL: MENU 0x1001bc54
-char aD_5[3];
+char g_strFormatInt_16[3];
 // GLOBAL: MENU 0x1001bc58
-char aDy_0[4];
+char g_strDy_3[4];
 // GLOBAL: MENU 0x1001bc5c
-char aD_6[3];
+char g_strFormatInt_17[3];
 // GLOBAL: MENU 0x1001bc60
-char aRun_0[6];
+char g_strRun_2[6];
 // GLOBAL: MENU 0x1001bc68
-char asc_1001BC68[1];
+char g_strQuote_12[1];
 // GLOBAL: MENU 0x1001bc6c
-char aRgbn[7];
+char g_strRgbn[7];
 // GLOBAL: MENU 0x1001bc74
-char aDDD_3[9];
+char g_strFormatInt3_7[9];
 // GLOBAL: MENU 0x1001bc80
-char aRgba[7];
+char g_strRgba[7];
 // GLOBAL: MENU 0x1001bc88
-char aDDD_4[9];
+char g_strFormatInt3_8[9];
 // GLOBAL: MENU 0x1001bc94
-char aRgbd[7];
+char g_strRgbd[7];
 // GLOBAL: MENU 0x1001bc9c
-char aDDD_5[9];
+char g_strFormatInt3_9[9];
 // GLOBAL: MENU 0x1001bca8
-char aRgbi[7];
+char g_strRgbi[7];
 // GLOBAL: MENU 0x1001bcb0
-char aDDD_6[9];
+char g_strFormatInt3_10[9];
 // GLOBAL: MENU 0x1001bcbc
-char aRgbfont_1[10];
+char g_strRgbfont_3[10];
 // GLOBAL: MENU 0x1001bcc8
-char aDDD_7[9];
+char g_strFormatInt3_11[9];
 // GLOBAL: MENU 0x1001bcd4
-char aS_14[3];
+char g_strFormatStr_6[3];
 // GLOBAL: MENU 0x1001bcd8
-char aS_15[3];
+char g_strFormatStr_7[3];
 // GLOBAL: MENU 0x1001bcdc
-char aFont_3[7];
+char g_strFont_5[7];
 // GLOBAL: MENU 0x1001bce4
-char asc_1001BCE4[1];
+char g_strComma_14[1];
 // GLOBAL: MENU 0x1001bce8
-char aDD_3[6];
+char g_strFormatInt2_5[6];
 // GLOBAL: MENU 0x1001bcf0
-char aTxt_2[6];
+char g_strTxt_4[6];
 // GLOBAL: MENU 0x1001bcf8
-char asc_1001BCF8[1];
+char g_strQuote_13[1];
 // GLOBAL: MENU 0x1001bcfc
-char aDx_2[4];
+char g_strDx_4[4];
 // GLOBAL: MENU 0x1001bd00
-char asc_1001BD00[1];
+char g_strQuote_14[1];
 // GLOBAL: MENU 0x1001bd04
-char aD_11[3];
+char g_strFormatInt_18[3];
 // GLOBAL: MENU 0x1001bd08
-char aDy_2[4];
+char g_strDy_4[4];
 // GLOBAL: MENU 0x1001bd0c
-char asc_1001BD0C[1];
+char g_strQuote_15[1];
 // GLOBAL: MENU 0x1001bd10
-char aD_12[3];
+char g_strFormatInt_19[3];
 // GLOBAL: MENU 0x1001bd14
-char aXo_0[4];
+char g_strXo_3[4];
 // GLOBAL: MENU 0x1001bd18
-char aYo_0[4];
+char g_strYo_3[4];
 // GLOBAL: MENU 0x1001bd1c
-char aXl_0[4];
+char g_strXl_3[4];
 // GLOBAL: MENU 0x1001bd20
-char aYl_0[4];
+char g_strYl_3[4];
 // GLOBAL: MENU 0x1001bd24
-char aXr_0[4];
+char g_strXr_3[4];
 // GLOBAL: MENU 0x1001bd28
-char aYr_0[4];
+char g_strYr_3[4];
 // GLOBAL: MENU 0x1001bd2c
-char aRgb_2[6];
+char g_strRgb_4[6];
 // GLOBAL: MENU 0x1001bd34
-char aDDD_10[9];
+char g_strFormatInt3_12[9];
 // GLOBAL: MENU 0x1001bd40
-char aCode[6];
+char g_strCode[6];
 // GLOBAL: MENU 0x1001bd48
-char aD_13[3];
+char g_strFormatInt_20[3];
 // GLOBAL: MENU 0x1001bd4c
-char aKey[5];
+char g_strKey[5];
 // GLOBAL: MENU 0x1001bd54
-char aD_14[3];
+char g_strFormatInt_21[3];
 // GLOBAL: MENU 0x1001bd58
-char aD_15[3];
+char g_strFormatInt_22[3];
 // GLOBAL: MENU 0x1001bd5c
-char aD_16[3];
+char g_strFormatInt_23[3];
 // GLOBAL: MENU 0x1001bd60
-char aDDDDDDDD[24];
+char g_strFormatInt8[24];
 // GLOBAL: MENU 0x1001bd78
-char aDDD_14[9];
+char g_strFormatInt3_13[9];
 // GLOBAL: MENU 0x1001bd84
-char aAbelard[8];
+char g_strAbelard[8];
 // GLOBAL: MENU 0x1001bd8c
-char aYon[4];
+char g_strYon[4];
 // GLOBAL: MENU 0x1001bd90
-char aTancrede[9];
+char g_strTancrede[9];
 // GLOBAL: MENU 0x1001bd9c
-char aVarocher[9];
+char g_strVarocher[9];
 // GLOBAL: MENU 0x1001bda8
-char aJean[5];
+char g_strJean[5];
 // GLOBAL: MENU 0x1001bdb0
-char aEustache[9];
+char g_strEustache[9];
 // GLOBAL: MENU 0x1001bdbc
-char aBegon[6];
+char g_strBegon[6];
 // GLOBAL: MENU 0x1001bdc4
-char aFouqueret[10];
+char g_strFouqueret[10];
 // GLOBAL: MENU 0x1001bdd0
-char aFromondin[10];
+char g_strFromondin[10];
 // GLOBAL: MENU 0x1001bddc
-char aRichard[8];
+char g_strRichard[8];
 // GLOBAL: MENU 0x1001bde4
-char aMainet[7];
+char g_strMainet[7];
 // GLOBAL: MENU 0x1001bdec
-char aBeaudonnier[12];
+char g_strBeaudonnier[12];
 // GLOBAL: MENU 0x1001bdf8
-char aBrantome[9];
+char g_strBrantome[9];
 // GLOBAL: MENU 0x1001be04
-char aHuidemar[9];
+char g_strHuidemar[9];
 // GLOBAL: MENU 0x1001be10
-char aRichard_0[8];
+char g_strRichard_2[8];
 // GLOBAL: MENU 0x1001be18
-char aRobert[7];
+char g_strRobert[7];
 // GLOBAL: MENU 0x1001be20
-char aTurpin[7];
+char g_strTurpin[7];
 // GLOBAL: MENU 0x1001be28
-char aGalien[7];
+char g_strGalien[7];
 // GLOBAL: MENU 0x1001be30
-char aGaidon[7];
+char g_strGaidon[7];
 // GLOBAL: MENU 0x1001be38
-char aFiebras[8];
+char g_strFiebras[8];
 // GLOBAL: MENU 0x1001be40
-char aAyol[5];
+char g_strAyol[5];
 // GLOBAL: MENU 0x1001be48
-char aBourbonne[11];
+char g_strBourbonne[11];
 // GLOBAL: MENU 0x1001be54
-char aChoisi[8];
+char g_strChoisi[8];
 // GLOBAL: MENU 0x1001be5c
-char aColigny[9];
+char g_strColigny[9];
 // GLOBAL: MENU 0x1001be68
-char aIbelin[8];
+char g_strIbelin[8];
 // GLOBAL: MENU 0x1001be70
-char aBracieux[10];
+char g_strBracieux[10];
 // GLOBAL: MENU 0x1001be7c
-char aBrienne[9];
+char g_strBrienne[9];
 // GLOBAL: MENU 0x1001be88
-char aChoisi_0[8];
+char g_strChoisi_2[8];
 // GLOBAL: MENU 0x1001be90
-char aColemi[8];
+char g_strColemi[8];
 // GLOBAL: MENU 0x1001be98
-char aColigny_0[9];
+char g_strColigny_2[9];
 // GLOBAL: MENU 0x1001bea4
-char aCornaut[9];
+char g_strCornaut[9];
 // GLOBAL: MENU 0x1001beb0
-char aCressonsacq[13];
+char g_strCressonsacq[13];
 // GLOBAL: MENU 0x1001bec0
-char aFontaines[11];
+char g_strFontaines[11];
 // GLOBAL: MENU 0x1001becc
-char aFrouville[11];
+char g_strFrouville[11];
 // GLOBAL: MENU 0x1001bed8
-char aFuligny[9];
+char g_strFuligny[9];
 // GLOBAL: MENU 0x1001bee4
-char aHam[5];
+char g_strHam[5];
 // GLOBAL: MENU 0x1001beec
-char aHeumont[9];
+char g_strHeumont[9];
 // GLOBAL: MENU 0x1001bef8
-char aHoudain[9];
+char g_strHoudain[9];
 // GLOBAL: MENU 0x1001bf04
-char aIbelin_0[8];
+char g_strIbelin_2[8];
 // GLOBAL: MENU 0x1001bf0c
-char aJenlain[9];
+char g_strJenlain[9];
 // GLOBAL: MENU 0x1001bf18
-char aJoinville[11];
+char g_strJoinville[11];
 // GLOBAL: MENU 0x1001bf24
-char aJouy[6];
+char g_strJouy[6];
 // GLOBAL: MENU 0x1001bf2c
-char aBackground_3[11];
+char g_strBackground_5[11];
 // GLOBAL: MENU 0x1001bf38
-char aMessagebox[11];
+char g_strMessageBox[11];
 // GLOBAL: MENU 0x1001bf44
-char aFonRect[9];
+char g_strFonRect[9];
 // GLOBAL: MENU 0x1001bf50
-char aMessagebox_0[11];
+char g_strMessageBox_2[11];
 // GLOBAL: MENU 0x1001bf5c
-char aEdittext[9];
+char g_strEditText[9];
 // GLOBAL: MENU 0x1001bf68
-char aMessagebox_1[11];
+char g_strMessageBox_3[11];
 // GLOBAL: MENU 0x1001bf74
-char aLbYes[7];
+char g_strLbYes[7];
 // GLOBAL: MENU 0x1001bf7c
-char aMessagebox_2[11];
+char g_strMessageBox_4[11];
 // GLOBAL: MENU 0x1001bf88
-char aLbOk_0[6];
+char g_strLbOk_2[6];
 // GLOBAL: MENU 0x1001bf90
-char aMessagebox_3[11];
+char g_strMessageBox_5[11];
 // GLOBAL: MENU 0x1001bf9c
-char aLbNo[6];
+char g_strLbNo[6];
 // GLOBAL: MENU 0x1001bfa4
-char aMessagebox_4[11];
+char g_strMessageBox_6[11];
 // GLOBAL: MENU 0x1001bfb0
-char aLbCancel[10];
+char g_strLbCancel[10];
 // GLOBAL: MENU 0x1001bfbc
-char aMessagebox_5[11];
+char g_strMessageBox_7[11];
 // GLOBAL: MENU 0x1001bfc8
-char aLbRetry[9];
+char g_strLbRetry[9];
 // GLOBAL: MENU 0x1001bfd4
-char aMessagebox_6[11];
+char g_strMessageBox_8[11];
 // GLOBAL: MENU 0x1001bfe0
-char aAbcd_1[5];
+char g_strAbcd_4[5];
 // GLOBAL: MENU 0x1001bfe8
-char aS_2[3];
+char g_strFormatStr_8[3];
 // GLOBAL: MENU 0x1001bfec
-char a640x480[8];
+char g_str640x480[8];
 // GLOBAL: MENU 0x1001bff4
-char a800x600[8];
+char g_str800x600[8];
 // GLOBAL: MENU 0x1001bffc
-char a1024x768[9];
+char g_str1024x768[9];
 // GLOBAL: MENU 0x1001c008
-char a1280x1024[10];
+char g_str1280x1024[10];
 // GLOBAL: MENU 0x1001c014
-char aBackground_4[11];
+char g_strBackground_6[11];
 // GLOBAL: MENU 0x1001c020
-char aOptions[8];
+char g_strOptions[8];
 // GLOBAL: MENU 0x1001c028
-char aLbSoundon[11];
+char g_strLbSoundOn[11];
 // GLOBAL: MENU 0x1001c034
-char aOptions_0[8];
+char g_strOptions_2[8];
 // GLOBAL: MENU 0x1001c03c
-char aLbMusicon[11];
+char g_strLbMusicOn[11];
 // GLOBAL: MENU 0x1001c048
-char aOptions_1[8];
+char g_strOptions_3[8];
 // GLOBAL: MENU 0x1001c050
-char aLbAliasing[12];
+char g_strLbAliasing[12];
 // GLOBAL: MENU 0x1001c05c
-char aOptions_2[8];
+char g_strOptions_4[8];
 // GLOBAL: MENU 0x1001c064
-char aLbWindowed[12];
+char g_strLbWindowed[12];
 // GLOBAL: MENU 0x1001c070
-char aOptions_3[8];
+char g_strOptions_5[8];
 // GLOBAL: MENU 0x1001c078
-char aLbTexturelow[14];
+char g_strLbTextureLow[14];
 // GLOBAL: MENU 0x1001c088
-char aOptions_4[8];
+char g_strOptions_6[8];
 // GLOBAL: MENU 0x1001c090
-char aLbSwapmousex[14];
+char g_strLbSwapMouseX[14];
 // GLOBAL: MENU 0x1001c0a0
-char aOptions_5[8];
+char g_strOptions_7[8];
 // GLOBAL: MENU 0x1001c0a8
-char aLbSwapmousey[14];
+char g_strLbSwapMouseY[14];
 // GLOBAL: MENU 0x1001c0b8
-char aOptions_6[8];
+char g_strOptions_8[8];
 // GLOBAL: MENU 0x1001c0c0
-char aLbAutosave[12];
+char g_strLbAutoSave[12];
 // GLOBAL: MENU 0x1001c0cc
-char aOptions_7[8];
+char g_strOptions_9[8];
 // GLOBAL: MENU 0x1001c0d4
-char aChange[7];
+char g_strChange[7];
 // GLOBAL: MENU 0x1001c0dc
-char aChange_0[7];
+char g_strChange_2[7];
 // GLOBAL: MENU 0x1001c0e4
-char aChange_1[7];
+char g_strChange_3[7];
 // GLOBAL: MENU 0x1001c0ec
-char aChange_2[7];
+char g_strChange_4[7];
 // GLOBAL: MENU 0x1001c0f4
-char aChange_3[7];
+char g_strChange_5[7];
 // GLOBAL: MENU 0x1001c0fc
-char aLb16bit[9];
+char g_strLb16Bit[9];
 // GLOBAL: MENU 0x1001c108
-char aOptions_8[8];
+char g_strOptions_10[8];
 // GLOBAL: MENU 0x1001c110
-char aLb32bit[9];
+char g_strLb32Bit[9];
 // GLOBAL: MENU 0x1001c11c
-char aOptions_9[8];
+char g_strOptions_11[8];
 // GLOBAL: MENU 0x1001c124
-char aChange_4[7];
+char g_strChange_6[7];
 // GLOBAL: MENU 0x1001c12c
-char aChange_5[7];
+char g_strChange_7[7];
 // GLOBAL: MENU 0x1001c134
-char aLbSoundpos[12];
+char g_strLbSoundPos[12];
 // GLOBAL: MENU 0x1001c140
-char aOptions_10[8];
+char g_strOptions_12[8];
 // GLOBAL: MENU 0x1001c148
-char aLbMusicpos[12];
+char g_strLbMusicPos[12];
 // GLOBAL: MENU 0x1001c154
-char aOptions_11[8];
+char g_strOptions_13[8];
 // GLOBAL: MENU 0x1001c15c
-char aLbGamma[9];
+char g_strLbGamma[9];
 // GLOBAL: MENU 0x1001c168
-char aOptions_12[8];
+char g_strOptions_14[8];
 // GLOBAL: MENU 0x1001c170
-char aRectPolsunLeft[17];
+char g_strRectPolsunLeft[17];
 // GLOBAL: MENU 0x1001c184
-char aOptions_13[8];
+char g_strOptions_15[8];
 // GLOBAL: MENU 0x1001c18c
-char aRectPolsunRigh[18];
+char g_strRectPolsunRight[18];
 // GLOBAL: MENU 0x1001c1a0
-char aOptions_14[8];
+char g_strOptions_16[8];
 // GLOBAL: MENU 0x1001c1a8
-char aPPolsunLeft[14];
+char g_strPPolsunLeft[14];
 // GLOBAL: MENU 0x1001c1b8
-char aOptions_15[8];
+char g_strOptions_17[8];
 // GLOBAL: MENU 0x1001c1c0
-char aPPolsunRight[15];
+char g_strPPolsunRight[15];
 // GLOBAL: MENU 0x1001c1d0
-char aOptions_16[8];
+char g_strOptions_18[8];
 // GLOBAL: MENU 0x1001c1d8
-char aPolsunSprite[14];
+char g_strPolsunSprite[14];
 // GLOBAL: MENU 0x1001c1e8
-char aOptions_17[8];
+char g_strOptions_19[8];
 // GLOBAL: MENU 0x1001c1f0
-char aLbResolution[14];
+char g_strLbResolution[14];
 // GLOBAL: MENU 0x1001c200
-char aOptions_18[8];
+char g_strOptions_20[8];
 // GLOBAL: MENU 0x1001c208
-char aChange_6[7];
+char g_strChange_8[7];
 // GLOBAL: MENU 0x1001c210
-char aLbApply[9];
+char g_strLbApply[9];
 // GLOBAL: MENU 0x1001c21c
-char aOptions_19[8];
+char g_strOptions_21[8];
 // GLOBAL: MENU 0x1001c224
-char aLbExit_2[8];
+char g_strLbExit_4[8];
 // GLOBAL: MENU 0x1001c22c
-char aOptions_20[8];
+char g_strOptions_22[8];
 // GLOBAL: MENU 0x1001c234
-char aLbControls[12];
+char g_strLbControls[12];
 // GLOBAL: MENU 0x1001c240
-char aOptions_21[8];
+char g_strOptions_23[8];
 // GLOBAL: MENU 0x1001c248
-char aTitleD_3[8];
+char g_strTitleD_5[8];
 // GLOBAL: MENU 0x1001c250
-char aOptions_22[8];
+char g_strOptions_24[8];
 // GLOBAL: MENU 0x1001c258
-char aVignetteSound[15];
+char g_strVignetteSound[15];
 // GLOBAL: MENU 0x1001c268
-char aOptions_23[8];
+char g_strOptions_25[8];
 // GLOBAL: MENU 0x1001c270
-char aVignetteMusic[15];
+char g_strVignetteMusic[15];
 // GLOBAL: MENU 0x1001c280
-char aOptions_24[8];
+char g_strOptions_26[8];
 // GLOBAL: MENU 0x1001c288
-char aRamka_1[6];
+char g_strRamka_3[6];
 // GLOBAL: MENU 0x1001c290
-char aOptions_25[8];
+char g_strOptions_27[8];
 // GLOBAL: MENU 0x1001c298
-char aEditgamma[10];
+char g_strEditGamma[10];
 // GLOBAL: MENU 0x1001c2a4
-char aOptions_26[8];
+char g_strOptions_28[8];
 // GLOBAL: MENU 0x1001c2ac
-char aTGametype[11];
+char g_strTGameType[11];
 // GLOBAL: MENU 0x1001c2b8
-char asc_1001C2B8[1];
+char g_strComma_15[1];
 // GLOBAL: MENU 0x1001c2bc
-char aLbLanguages[13];
+char g_strLbLanguages[13];
 // GLOBAL: MENU 0x1001c2cc
-char aOptions_27[8];
+char g_strOptions_29[8];
 // GLOBAL: MENU 0x1001c2d4
-char aChange_7[7];
+char g_strChange_9[7];
 // GLOBAL: MENU 0x1001c2dc
-char asc_1001C2DC[1];
+char g_strL[1];
 // GLOBAL: MENU 0x1001c2e0
-char aLbDevices[11];
+char g_strLbDevices[11];
 // GLOBAL: MENU 0x1001c2ec
-char aOptions_28[8];
+char g_strOptions_30[8];
 // GLOBAL: MENU 0x1001c2f4
-char aChange_8[7];
+char g_strChange_10[7];
 // GLOBAL: MENU 0x1001c2fc
-char aTApply[8];
+char g_strTApply[8];
 // GLOBAL: MENU 0x1001c304
-char aOptions_29[8];
+char g_strOptions_31[8];
 // GLOBAL: MENU 0x1001c30c
-char a2f[5];
+char g_strFormatFloat2[5];
 // GLOBAL: MENU 0x1001c314
-char aVolumeTest[12];
+char g_strVolumeTest[12];
 // GLOBAL: MENU 0x1001c320
-char aAbcd_2[5];
+char g_strAbcd_5[5];
 // GLOBAL: MENU 0x1001c328
-char aS_3[3];
+char g_strFormatStr_9[3];
 // GLOBAL: MENU 0x1001c35c
-char aJanuary[8];
+char g_strJanuary[8];
 // GLOBAL: MENU 0x1001c364
-char aFebruary[9];
+char g_strFebruary[9];
 // GLOBAL: MENU 0x1001c370
-char aMarch[6];
+char g_strMarch[6];
 // GLOBAL: MENU 0x1001c378
-char aApril[6];
+char g_strApril[6];
 // GLOBAL: MENU 0x1001c380
-char aMay[4];
+char g_strMay[4];
 // GLOBAL: MENU 0x1001c384
-char aJune[5];
+char g_strJune[5];
 // GLOBAL: MENU 0x1001c38c
-char aJuly[5];
+char g_strJuly[5];
 // GLOBAL: MENU 0x1001c394
-char aAugust[7];
+char g_strAugust[7];
 // GLOBAL: MENU 0x1001c39c
-char aSeptember[10];
+char g_strSeptember[10];
 // GLOBAL: MENU 0x1001c3a8
-char aOctober[8];
+char g_strOctober[8];
 // GLOBAL: MENU 0x1001c3b0
-char aNovember[9];
+char g_strNovember[9];
 // GLOBAL: MENU 0x1001c3bc
-char aDecember[9];
+char g_strDecember[9];
 // GLOBAL: MENU 0x1001c3c8
-char aSDDDD[17];
+char g_strFormatSaveTimestamp[17];
 // GLOBAL: MENU 0x1001c3dc
-byte byte_1001C3DC;
+byte g_monthNames;
 // GLOBAL: MENU 0x1001c57c
-char aBackground_5[11];
+char g_strBackground_7[11];
 // GLOBAL: MENU 0x1001c588
-char aSavegame_10[9];
+char g_strSaveGame_12[9];
 // GLOBAL: MENU 0x1001c594
-char aLbSave[8];
+char g_strLbSave[8];
 // GLOBAL: MENU 0x1001c59c
-char aSavegame_11[9];
+char g_strSaveGame_13[9];
 // GLOBAL: MENU 0x1001c5a8
-char aLbDelete_0[10];
+char g_strLbDelete_2[10];
 // GLOBAL: MENU 0x1001c5b4
-char aSavegame_12[9];
+char g_strSaveGame_14[9];
 // GLOBAL: MENU 0x1001c5c0
-char aLbExit_3[8];
+char g_strLbExit_5[8];
 // GLOBAL: MENU 0x1001c5c8
-char aSavegame_13[9];
+char g_strSaveGame_15[9];
 // GLOBAL: MENU 0x1001c5d4
-char aLbScrollup_1[12];
+char g_strLbScrollUp_3[12];
 // GLOBAL: MENU 0x1001c5e0
-char aSavegame_14[9];
+char g_strSaveGame_16[9];
 // GLOBAL: MENU 0x1001c5ec
-char aLbScrolldown_1[14];
+char g_strLbScrollDown_3[14];
 // GLOBAL: MENU 0x1001c5fc
-char aSavegame_15[9];
+char g_strSaveGame_17[9];
 // GLOBAL: MENU 0x1001c608
-char aEditfiles_0[10];
+char g_strEditFiles_2[10];
 // GLOBAL: MENU 0x1001c614
-char aSavegame_16[9];
+char g_strSaveGame_18[9];
 // GLOBAL: MENU 0x1001c620
-char aEditfilename_0[13];
+char g_strEditFileName_2[13];
 // GLOBAL: MENU 0x1001c630
-char aSavegame_17[9];
+char g_strSaveGame_19[9];
 // GLOBAL: MENU 0x1001c63c
-char aEditfiletext_0[13];
+char g_strEditFileText_2[13];
 // GLOBAL: MENU 0x1001c64c
-char aSavegame_18[9];
+char g_strSaveGame_20[9];
 // GLOBAL: MENU 0x1001c658
-char aEditdesc_0[9];
+char g_strEditDesc_2[9];
 // GLOBAL: MENU 0x1001c664
-char aSavegame_19[9];
+char g_strSaveGame_21[9];
 // GLOBAL: MENU 0x1001c670
-char aSaveGame[10];
+char g_strSaveGame_22[10];
 // GLOBAL: MENU 0x1001c67c
-char aScrollFiles_0[13];
+char g_strScrollFiles_2[13];
 // GLOBAL: MENU 0x1001c68c
-char aSavegame_20[9];
+char g_strSaveGame_23[9];
 // GLOBAL: MENU 0x1001c698
-char aTitleD_4[8];
+char g_strTitleD_6[8];
 // GLOBAL: MENU 0x1001c6a0
-char aSavegame_21[9];
+char g_strSaveGame_24[9];
 // GLOBAL: MENU 0x1001c6ac
-char aRamka_2[6];
+char g_strRamka_4[6];
 // GLOBAL: MENU 0x1001c6b4
-char aSavegame_22[9];
+char g_strSaveGame_25[9];
 // GLOBAL: MENU 0x1001c6c0
-char aIconsrect_0[10];
+char g_strIconsRect_2[10];
 // GLOBAL: MENU 0x1001c6cc
-char aSavegame_23[9];
+char g_strSaveGame_26[9];
 // GLOBAL: MENU 0x1001c6d8
-char aIcon1_0[6];
+char g_strIcon1_2[6];
 // GLOBAL: MENU 0x1001c6e0
-char aSavegame_24[9];
+char g_strSaveGame_27[9];
 // GLOBAL: MENU 0x1001c6ec
-char aIcon2_0[6];
+char g_strIcon2_2[6];
 // GLOBAL: MENU 0x1001c6f4
-char aSavegame_25[9];
+char g_strSaveGame_28[9];
 // GLOBAL: MENU 0x1001c700
-char aSavespriteRect_0[16];
+char g_strSavespriteRect_2[16];
 // GLOBAL: MENU 0x1001c710
-char aSavegame_26[9];
+char g_strSaveGame_29[9];
 // GLOBAL: MENU 0x1001c71c
-char aFilenamerect_0[13];
+char g_strFileNameRect_2[13];
 // GLOBAL: MENU 0x1001c72c
-char aSavegame_27[9];
+char g_strSaveGame_30[9];
 // GLOBAL: MENU 0x1001c738
-char aFiletextrect_0[13];
+char g_strFileTextRect_2[13];
 // GLOBAL: MENU 0x1001c748
-char aSavegame_28[9];
+char g_strSaveGame_31[9];
 // GLOBAL: MENU 0x1001c754
-char aScreenshotRect[16];
+char g_strScreenshotRect[16];
 // GLOBAL: MENU 0x1001c764
-char aSavegame_29[9];
+char g_strSaveGame_32[9];
 // GLOBAL: MENU 0x1001c770
-char aSavetdelete_0[14];
+char g_strSaveTDelete_2[14];
 // GLOBAL: MENU 0x1001c780
-char aSavetovername[16];
+char g_strSaveTOverName[16];
 // GLOBAL: MENU 0x1001c790
-char aSavetoverwrite[17];
+char g_strSaveTOverwrite[17];
 // GLOBAL: MENU 0x1001c7a4
-char aResourceSavesS_7[21];
+char g_strResourceSavesSav_2[21];
 // GLOBAL: MENU 0x1001c7bc
-char aSavesSTga[16];
+char g_strSavesSTga_2[16];
 // GLOBAL: MENU 0x1001c7cc
-char aResourceSavesS_8[22];
+char g_strResourceSavesSTxt_3[22];
 // GLOBAL: MENU 0x1001c7e4
-char Mode[3];
+char g_strReadBinaryMode[3];
 // GLOBAL: MENU 0x1001c7e8
-char aOpenSea[9];
+char g_strOpenSea[9];
 // GLOBAL: MENU 0x1001c7f4
-char aSDS[10];
+char g_strFormatSaveTitle[10];
 // GLOBAL: MENU 0x1001c800
-char aDS[8];
+char g_strFormatSaveDate[8];
 // GLOBAL: MENU 0x1001c808
-char aResourceSavesS_4[22];
+char g_strResourceSavesSSav_2[22];
 // GLOBAL: MENU 0x1001c820
-char aResourceSavesS_5[22];
+char g_strResourceSavesSTga_2[22];
 // GLOBAL: MENU 0x1001c838
-char aResourceSavesS_6[22];
+char g_strResourceSavesSTxt_4[22];
 // GLOBAL: MENU 0x1001c850
-char aClick_3[6];
+char g_strClick_4[6];
 // GLOBAL: MENU 0x1001c858
-char aWicked_0[7];
+char g_strWicked_2[7];
 // GLOBAL: MENU 0x1001c860
-char aResourceSavesS_2[22];
+char g_strResourceSavesSTxt_5[22];
 // GLOBAL: MENU 0x1001c878
-char aWB[4];
+char g_strWB[4];
 // GLOBAL: MENU 0x1001c87c
-char aSSav[7];
+char g_strFormatSaveExt[7];
 // GLOBAL: MENU 0x1001c884
-char aS_5[2];
+char g_strS[2];
 // GLOBAL: MENU 0x1001c888
-char aResourceSavesS_3[22];
+char g_strResourceSavesSTga_3[22];
 // GLOBAL: MENU 0x1001c8a0
-char aClick_4[6];
+char g_strClick_5[6];
 // GLOBAL: MENU 0x1001c8a8
-char asc_1001C8A8[1];
+char g_strSaveDescCursor[1];
 // GLOBAL: MENU 0x1001c8ac
-char asc_1001C8AC[1];
+char g_strSaveFileNameCursor[1];
 // GLOBAL: MENU 0x1001c8b0
-char aAbcd_3[5];
+char g_strAbcd_6[5];
 // GLOBAL: MENU 0x1001c8b8
-char aS_6[3];
+char g_strFormatStr_10[3];
 // GLOBAL: MENU 0x1001c8bc
-char aResourceWorlds[26];
+char g_strResourceWorldsShipsIdf[26];
 // GLOBAL: MENU 0x1001c8d8
-char aClass[6];
+char g_strClass[6];
 // GLOBAL: MENU 0x1001c8e0
-char aD_22[3];
+char g_strFormatInt_24[3];
 // GLOBAL: MENU 0x1001c8e4
-char aClass_0[6];
+char g_strClass_2[6];
 // GLOBAL: MENU 0x1001c8ec
-char aD_23[3];
+char g_strFormatInt_25[3];
 // GLOBAL: MENU 0x1001c8f0
-char aName[5];
+char g_strName[5];
 // GLOBAL: MENU 0x1001c8f8
-char aType_1[5];
+char g_strType_3[5];
 // GLOBAL: MENU 0x1001c900
-char aD_24[3];
+char g_strFormatInt_26[3];
 // GLOBAL: MENU 0x1001c904
-char aCapacity[9];
+char g_strCapacity[9];
 // GLOBAL: MENU 0x1001c910
-char aD_25[3];
+char g_strFormatInt_27[3];
 // GLOBAL: MENU 0x1001c914
-char aMaxcrew[8];
+char g_strMaxcrew[8];
 // GLOBAL: MENU 0x1001c91c
-char aD_26[3];
+char g_strFormatInt_28[3];
 // GLOBAL: MENU 0x1001c920
-char aMincrew[8];
+char g_strMincrew[8];
 // GLOBAL: MENU 0x1001c928
-char aD_27[3];
+char g_strFormatInt_29[3];
 // GLOBAL: MENU 0x1001c92c
-char aLength[7];
+char g_strLength[7];
 // GLOBAL: MENU 0x1001c934
-char asc_1001C934[1];
+char g_strFormatFloat_2[1];
 // GLOBAL: MENU 0x1001c938
-char aSpeedrate[10];
+char g_strSpeedrate[10];
 // GLOBAL: MENU 0x1001c944
-char asc_1001C944[1];
+char g_strFormatFloat_3[1];
 // GLOBAL: MENU 0x1001c948
-char aTurnrate[9];
+char g_strTurnrate[9];
 // GLOBAL: MENU 0x1001c954
-char aD_28[3];
+char g_strFormatInt_30[3];
 // GLOBAL: MENU 0x1001c958
-char aHitpoint[9];
+char g_strHitpoint[9];
 // GLOBAL: MENU 0x1001c964
-char aDD_5[6];
+char g_strFormatInt2_6[6];
 // GLOBAL: MENU 0x1001c96c
-char aDraft[6];
+char g_strDraft[6];
 // GLOBAL: MENU 0x1001c974
-char aD_29[3];
+char g_strFormatInt_31[3];
 // GLOBAL: MENU 0x1001c978
-char aDamagemin[10];
+char g_strDamagemin[10];
 // GLOBAL: MENU 0x1001c984
-char aDDD_11[9];
+char g_strFormatInt3_14[9];
 // GLOBAL: MENU 0x1001c990
-char aCannonback[11];
+char g_strCannonback[11];
 // GLOBAL: MENU 0x1001c99c
-char aD_30[3];
+char g_strFormatInt_32[3];
 // GLOBAL: MENU 0x1001c9a0
-char aCannonforward[14];
+char g_strCannonforward[14];
 // GLOBAL: MENU 0x1001c9b0
-char aD_31[3];
+char g_strFormatInt_33[3];
 // GLOBAL: MENU 0x1001c9b4
-char aCannonstotal[13];
+char g_strCannonstotal[13];
 // GLOBAL: MENU 0x1001c9c4
-char aD_32[3];
+char g_strFormatInt_34[3];
 // GLOBAL: MENU 0x1001c9c8
-char aBuyprice[9];
+char g_strBuyprice[9];
 // GLOBAL: MENU 0x1001c9d4
-char aD_33[3];
+char g_strFormatInt_35[3];
 // GLOBAL: MENU 0x1001c9d8
-char aSellprice[10];
+char g_strSellprice[10];
 // GLOBAL: MENU 0x1001c9e4
-char aD_34[3];
+char g_strFormatInt_36[3];
 // GLOBAL: MENU 0x1001c9e8
-char aWeaponType[12];
+char g_strWeaponType[12];
 // GLOBAL: MENU 0x1001c9f4
-char aDDD_12[9];
+char g_strFormatInt3_15[9];
 // GLOBAL: MENU 0x1001ca00
-char aDeckcannons[12];
+char g_strDeckcannons[12];
 // GLOBAL: MENU 0x1001ca0c
-char aFilename[9];
+char g_strFilename[9];
 // GLOBAL: MENU 0x1001ca18
-char aResourceWorlds_0[28];
+char g_strResourceWorldsCannonsIdf[28];
 // GLOBAL: MENU 0x1001ca34
-char aName_0[5];
+char g_strName_2[5];
 // GLOBAL: MENU 0x1001ca3c
-char aFilename_0[9];
+char g_strFilename_2[9];
 // GLOBAL: MENU 0x1001ca48
-char aD_35[3];
+char g_strFormatInt_37[3];
 // GLOBAL: MENU 0x1001ca4c
-char aFirerange[10];
+char g_strFirerange[10];
 // GLOBAL: MENU 0x1001ca58
-char asc_1001CA58[1];
+char g_strFormatFloat_4[1];
 // GLOBAL: MENU 0x1001ca5c
-char aDamage[7];
+char g_strDamage[7];
 // GLOBAL: MENU 0x1001ca64
-char aD_36[3];
+char g_strFormatInt_38[3];
 // GLOBAL: MENU 0x1001ca68
-char aReloadtime[11];
+char g_strReloadtime[11];
 // GLOBAL: MENU 0x1001ca74
-char aD_37[3];
+char g_strFormatInt_39[3];
 // GLOBAL: MENU 0x1001ca78
-char aWeight[7];
+char g_strWeight[7];
 // GLOBAL: MENU 0x1001ca80
-char aD_38[3];
+char g_strFormatInt_40[3];
 // GLOBAL: MENU 0x1001ca84
-char aPrice[6];
+char g_strPrice[6];
 // GLOBAL: MENU 0x1001ca8c
-char aDDDDD_1[15];
+char g_strFormatInt5_4[15];
 // GLOBAL: MENU 0x1001ca9c
-char aParams[7];
+char g_strParams[7];
 // GLOBAL: MENU 0x1001caa4
-char aFilename_1[9];
+char g_strFilename_3[9];
 // GLOBAL: MENU 0x1001cab0
-char aResourceWorlds_6[27];
+char g_strResourceWorldsShellsIdf[27];
 // GLOBAL: MENU 0x1001cacc
-char aShelltypes[11];
+char g_strShelltypes[11];
 // GLOBAL: MENU 0x1001cad8
-char aD_50[3];
+char g_strFormatInt_41[3];
 // GLOBAL: MENU 0x1001cadc
-char aClass_3[6];
+char g_strClass_3[6];
 // GLOBAL: MENU 0x1001cae4
-char aShellD[8];
+char g_strShellD[8];
 // GLOBAL: MENU 0x1001caec
-char aD_51[3];
+char g_strFormatInt_42[3];
 // GLOBAL: MENU 0x1001caf0
-char aHull[5];
+char g_strHull[5];
 // GLOBAL: MENU 0x1001caf8
-char aD_52[3];
+char g_strFormatInt_43[3];
 // GLOBAL: MENU 0x1001cafc
-char aRigging[8];
+char g_strRigging[8];
 // GLOBAL: MENU 0x1001cb04
-char aD_53[3];
+char g_strFormatInt_44[3];
 // GLOBAL: MENU 0x1001cb08
-char aCrew[5];
+char g_strCrew[5];
 // GLOBAL: MENU 0x1001cb10
-char aD_54[3];
+char g_strFormatInt_45[3];
 // GLOBAL: MENU 0x1001cb14
-char aWeight_0[7];
+char g_strWeight_2[7];
 // GLOBAL: MENU 0x1001cb1c
-char aD_55[3];
+char g_strFormatInt_46[3];
 // GLOBAL: MENU 0x1001cb20
-char aBuy[4];
+char g_strBuy[4];
 // GLOBAL: MENU 0x1001cb24
-char aD_56[3];
+char g_strFormatInt_47[3];
 // GLOBAL: MENU 0x1001cb28
-char aSell[5];
+char g_strSell[5];
 // GLOBAL: MENU 0x1001cb30
-char aD_57[3];
+char g_strFormatInt_48[3];
 // GLOBAL: MENU 0x1001cb34
-char aRangeadjust[12];
+char g_strRangeadjust[12];
 // GLOBAL: MENU 0x1001cb40
-char aFilename_6[9];
+char g_strFilename_4[9];
 // GLOBAL: MENU 0x1001cb4c
-char aResourceWorlds_1[28];
+char g_strResourceWorldsNationsIdf[28];
 // GLOBAL: MENU 0x1001cb68
-char aName_1[5];
+char g_strName_3[5];
 // GLOBAL: MENU 0x1001cb70
-char aFilename_2[9];
+char g_strFilename_5[9];
 // GLOBAL: MENU 0x1001cb7c
-char aText[5];
+char g_strText[5];
 // GLOBAL: MENU 0x1001cb84
-char aMusic[6];
+char g_strMusic[6];
 // GLOBAL: MENU 0x1001cb8c
-char aResourceWorlds_7[25];
+char g_strResourceWorldsCrewIdf[25];
 // GLOBAL: MENU 0x1001cba8
-char aCrewtypes[10];
+char g_strCrewtypes[10];
 // GLOBAL: MENU 0x1001cbb4
-char aD_58[3];
+char g_strFormatInt_49[3];
 // GLOBAL: MENU 0x1001cbb8
-char aClass_4[6];
+char g_strClass_4[6];
 // GLOBAL: MENU 0x1001cbc0
-char aCrewD[7];
+char g_strCrewD[7];
 // GLOBAL: MENU 0x1001cbc8
-char aD_59[3];
+char g_strFormatInt_50[3];
 // GLOBAL: MENU 0x1001cbcc
-char aBuy_0[4];
+char g_strBuy_2[4];
 // GLOBAL: MENU 0x1001cbd0
-char aResourceWorlds_2[28];
+char g_strResourceWorldsOfficerIdf[28];
 // GLOBAL: MENU 0x1001cbec
-char aName_2[5];
+char g_strName_4[5];
 // GLOBAL: MENU 0x1001cbf4
-char aD_39[3];
+char g_strFormatInt_51[3];
 // GLOBAL: MENU 0x1001cbf8
-char aClass_1[6];
+char g_strClass_5[6];
 // GLOBAL: MENU 0x1001cc00
-char aD_40[3];
+char g_strFormatInt_52[3];
 // GLOBAL: MENU 0x1001cc04
-char aShipclass[10];
+char g_strShipclass[10];
 // GLOBAL: MENU 0x1001cc10
-char aD_41[3];
+char g_strFormatInt_53[3];
 // GLOBAL: MENU 0x1001cc14
-char aGradation[10];
+char g_strGradation[10];
 // GLOBAL: MENU 0x1001cc20
-char aD_42[3];
+char g_strFormatInt_54[3];
 // GLOBAL: MENU 0x1001cc24
-char aMin[4];
+char g_strMin[4];
 // GLOBAL: MENU 0x1001cc28
-char aD_48[3];
+char g_strFormatInt_55[3];
 // GLOBAL: MENU 0x1001cc2c
-char aMax[4];
+char g_strMax[4];
 // GLOBAL: MENU 0x1001cc30
-char aD_49[3];
+char g_strFormatInt_56[3];
 // GLOBAL: MENU 0x1001cc34
-char aSalary[7];
+char g_strSalary[7];
 // GLOBAL: MENU 0x1001cc3c
-char aText_0[5];
+char g_strText_2[5];
 // GLOBAL: MENU 0x1001cc44
-char aNoExitsText[14];
+char g_strNoExitsText[14];
 // GLOBAL: MENU 0x1001cc54
-char aS_7[3];
+char g_strFormatStr_11[3];
 // GLOBAL: MENU 0x1001cc58
-char aFilename_3[9];
+char g_strFilename_6[9];
 // GLOBAL: MENU 0x1001cc64
-char a0[2];
+char g_str0[2];
 // GLOBAL: MENU 0x1001cc68
-char aResourceWorlds_3[26];
+char g_strResourceWorldsItemsIdf[26];
 // GLOBAL: MENU 0x1001cc84
-char aName_3[5];
+char g_strName_5[5];
 // GLOBAL: MENU 0x1001cc8c
-char aFilename_4[9];
+char g_strFilename_7[9];
 // GLOBAL: MENU 0x1001cc98
-char aS_8[3];
+char g_strFormatStr_12[3];
 // GLOBAL: MENU 0x1001cc9c
-char aDescription[12];
+char g_strDescription[12];
 // GLOBAL: MENU 0x1001cca8
-char aS_9[3];
+char g_strFormatStr_13[3];
 // GLOBAL: MENU 0x1001ccac
-char aResourceWorlds_4[27];
+char g_strResourceWorldsSkillsIdf[27];
 // GLOBAL: MENU 0x1001ccc8
-char aName_4[5];
+char g_strName_6[5];
 // GLOBAL: MENU 0x1001ccd0
-char aS_10[3];
+char g_strFormatStr_14[3];
 // GLOBAL: MENU 0x1001ccd4
-char aFilename_5[9];
+char g_strFilename_8[9];
 // GLOBAL: MENU 0x1001cce0
-char aD_43[3];
+char g_strFormatInt_57[3];
 // GLOBAL: MENU 0x1001cce4
-char aUpgradePerPoin[18];
+char g_strUpgradePerPoint[18];
 // GLOBAL: MENU 0x1001ccf8
-char aD_44[3];
+char g_strFormatInt_58[3];
 // GLOBAL: MENU 0x1001ccfc
-char aMinValue[10];
+char g_strMinValue[10];
 // GLOBAL: MENU 0x1001cd08
-char aD_45[3];
+char g_strFormatInt_59[3];
 // GLOBAL: MENU 0x1001cd0c
-char aMaxValue[10];
+char g_strMaxValue[10];
 // GLOBAL: MENU 0x1001cd18
-char aS_11[3];
+char g_strFormatStr_15[3];
 // GLOBAL: MENU 0x1001cd1c
-char aText_1[5];
+char g_strText_3[5];
 // GLOBAL: MENU 0x1001cd24
-char aResourceWorlds_5[30];
+char g_strResourceWorldsIslandsXIdf[30];
 // GLOBAL: MENU 0x1001cd44
-char aName_5[5];
+char g_strName_7[5];
 // GLOBAL: MENU 0x1001cd4c
-char aClass_2[6];
+char g_strClass_6[6];
 // GLOBAL: MENU 0x1001cd54
-char aD_46[3];
+char g_strFormatInt_60[3];
 // GLOBAL: MENU 0x1001cd58
-char aMapCell[9];
+char g_strMapCell[9];
 // GLOBAL: MENU 0x1001cd64
-char aDDD_13[9];
+char g_strFormatInt3_16[9];
 // GLOBAL: MENU 0x1001cd70
-char aType_2[5];
+char g_strType_4[5];
 // GLOBAL: MENU 0x1001cd78
-char aTradeName[11];
+char g_strTradeName[11];
 // GLOBAL: MENU 0x1001cd84
-char aTown[5];
+char g_strTown[5];
 // GLOBAL: MENU 0x1001cd8c
-char aD_47[3];
+char g_strFormatInt_61[3];
 // GLOBAL: MENU 0x1001cd90
-char aNation[7];
+char g_strNation[7];
 // GLOBAL: MENU 0x1001cd98
-char aErrorCheckShip[24];
+char g_strErrorCheckShipsIdf[24];
 // GLOBAL: MENU 0x1001cdb0
-char aErrorCheckCann[26];
+char g_strErrorCheckCannonsIdf[26];
 // GLOBAL: MENU 0x1001cdcc
-char aErrorCheckNati[26];
+char g_strErrorCheckNationsIdf[26];
 // GLOBAL: MENU 0x1001cde8
-char aErrorCheckOffi[27];
+char g_strErrorCheckOfficersIdf[27];
 // GLOBAL: MENU 0x1001ce04
-char aErrorCheckItem[24];
+char g_strErrorCheckItemsIdf[24];
 // GLOBAL: MENU 0x1001ce1c
-char aErrorCheckSkil[25];
+char g_strErrorCheckSkillsIdf[25];
 // GLOBAL: MENU 0x1001ce38
-char aErrorCheckIsla[28];
+char g_strErrorCheckIslandsXIdf[28];
 // GLOBAL: MENU 0x1001ce54
-char aClick[6];
+char g_strClick_6[6];
 // GLOBAL: MENU 0x1001ce5c
-char aAbcd[5];
+char g_strAbcd_7[5];
 // GLOBAL: MENU 0x1001ce64
-char asc_1001CE64[1];
+char g_strPunctuationChars[1];
 // GLOBAL: MENU 0x1001ce78
-char aD_60[3];
+char g_strFormatInt_62[3];
 // GLOBAL: MENU 0x1001ce7c
-word word_1001CE7C;
+word g_pathSeparator;
 // GLOBAL: MENU 0x1001ce80
-char aResourceTextsS_0[36];
+char g_strResourceTextsSIniInterfaceIni[36];
 // GLOBAL: MENU 0x1001cea4
-char asc_1001CEA4[1];
+char g_strTemplateOpenMarker[1];
 // GLOBAL: MENU 0x1001cea8
-char asc_1001CEA8[1];
+char g_strTemplateCloseMarker[1];
 // GLOBAL: MENU 0x1001ceac
-char AppName[5];
+char g_strIniAppName[5];
 // GLOBAL: MENU 0x1001ceb4
-char asc_1001CEB4[1];
+char g_strNextTemplateOpenMarker[1];
 // GLOBAL: MENU 0x1001ceb8
-char aS_4[5];
+char g_strS_2[5];
 // GLOBAL: MENU 0x1001cec0
-char aS_16[5];
+char g_strS_3[5];
 // GLOBAL: MENU 0x1001cec8
-char asc_1001CEC8[1];
+char g_strAppOpenMarker[1];
 // GLOBAL: MENU 0x1001cecc
-byte byte_1001CECC;
+byte g_appTokenDelimiter;
 // GLOBAL: MENU 0x1001ced0
-char asc_1001CED0[1];
+char g_strNextAppOpenMarker[1];
 // GLOBAL: MENU 0x1001ced4
-char aDDDD_1[12];
+char g_strFormatInt4_2[12];
 // GLOBAL: MENU 0x1001cee0
-char aDDDDS[15];
+char g_strFormatInt4Str[15];
 // GLOBAL: MENU 0x1001cef0
-char aDDDD[12];
+char g_strFormatInt4_3[12];
 // GLOBAL: MENU 0x1001cefc
-char aDDDDS_0[15];
+char g_strFormatInt4Str_2[15];
 // GLOBAL: MENU 0x1001cf0c
-char aDD_4[6];
+char g_strFormatInt2_7[6];
 // GLOBAL: MENU 0x1001cf14
-char aErrorNewfontAp[39];
+char g_strErrorNewfontApiApi2dNull[39];
 // GLOBAL: MENU 0x1001cf3c
-char aResourceIni_1[14];
+char g_strResourceIni_3[14];
 // GLOBAL: MENU 0x1001cf4c
-char aFontsIni[10];
+char g_strFontsIni[10];
 // GLOBAL: MENU 0x1001cf58
-char aFDDS[12];
+char g_strFormatFontSpec[12];
 // GLOBAL: MENU 0x1001cf64
-char String2[8];
+char g_strBoldFontName[8];
 // GLOBAL: MENU 0x1001cf70
-dword dword_1001CF70;
+dword g_draggedSurface;
 // GLOBAL: MENU 0x1001cf74
-dword dword_1001CF74;
+dword g_dragOffsetX;
 // GLOBAL: MENU 0x1001cf78
-dword dy;
+dword g_dragOffsetY;
 // GLOBAL: MENU 0x1001cf7c
-float flt_1001CF7C;
+float g_helperScaleX;
 // GLOBAL: MENU 0x1001cf80
-float flt_1001CF80;
+float g_helperScaleY;
 // GLOBAL: MENU 0x1001cf84
-dword dword_1001CF84;
+dword g_helperTargetSurface;
 // GLOBAL: MENU 0x1001cf88
-char unk_1001CF88[1];
+char g_tgaHeader[1];
 // GLOBAL: MENU 0x1001cf9c
-char aR[2];
+char g_strR[2];
 // GLOBAL: MENU 0x1001cfa0
-byte byte_1001CFA0;
+byte g_assetDelimiter;
 // GLOBAL: MENU 0x1001cfa4
-char aSS[5];
+char g_strFormatStr2[5];
 // GLOBAL: MENU 0x1001cfac
-char aSS_0[5];
+char g_strFormatStr2_2[5];
 // GLOBAL: MENU 0x1001cfb4
-char aRb_0[3];
+char g_strRb_2[3];
 // GLOBAL: MENU 0x1001cfb8
-char aWB_0[4];
+char g_strWB_2[4];
 // GLOBAL: MENU 0x1001cfd0
-dword dword_1001CFD0;
+dword g_unk_1001CFD0;
 // GLOBAL: MENU 0x1001db54
-char unk_1001DB54[1];
+char g_creditsDir[1];
 // GLOBAL: MENU 0x1001db58
-dword dword_1001DB58;
+dword g_keyTable;
 // GLOBAL: MENU 0x1001db5c
-dword dword_1001DB5C;
+dword g_keyCaptureFlag;
 // GLOBAL: MENU 0x1001db60
-char unk_1001DB60[1];
+char g_loadPreviewPrefix[1];
 // GLOBAL: MENU 0x1001db90
-dword dword_1001DB90;
+dword g_screenRect;
 // GLOBAL: MENU 0x1001dba0
-dword dword_1001DBA0;
+dword g_textShadowImage;
 // GLOBAL: MENU 0x1001dba8
-char unk_1001DBA8[0x50];
+char g_uiManager[0x50];
 // GLOBAL: MENU 0x1001dbf8
-dword dword_1001DBF8;
+dword g_whiteOverlayImage;
 // GLOBAL: MENU 0x1001dbfc
-dword dword_1001DBFC;
+dword g_menuWorld;
 // GLOBAL: MENU 0x1001ec00
-char unk_1001EC00[1];
+char g_optionBackupSettings[1];
 // GLOBAL: MENU 0x1001edf4
-dword dword_1001EDF4;
+dword g_currentScreen;
 // GLOBAL: MENU 0x1001eeec
-dword dword_1001EEEC;
+dword g_typeIconSurfaces;
 // GLOBAL: MENU 0x1001f2dc
-float flt_1001F2DC;
+float g_uiScaleX;
 // GLOBAL: MENU 0x1001f320
-float flt_1001F320;
+float g_uiScaleY;
 // GLOBAL: MENU 0x1001f324
-dword dword_1001F324;
+dword g_iconSets;
 // GLOBAL: MENU 0x1001f354
-dword dword_1001F354;
+dword g_scrollSurfaceSets;
 // GLOBAL: MENU 0x1001f464
-dword dword_1001F464;
+dword g_primarySurface;
 // GLOBAL: MENU 0x1001f468
-char unk_1001F468[1];
+char g_sliderImages[1];
 // GLOBAL: MENU 0x1001f474
-dword dword_1001F474;
+dword g_unusedSurface;
 // GLOBAL: MENU 0x1001f47c
-dword dword_1001F47C;
+dword g_scrollUpNormal;
 // GLOBAL: MENU 0x1001f480
-dword dword_1001F480;
+dword g_scrollUpHot;
 // GLOBAL: MENU 0x1001f484
-dword dword_1001F484;
+dword g_scrollUpDown;
 // GLOBAL: MENU 0x1001f490
-dword dword_1001F490;
+dword g_scrollDownNormal;
 // GLOBAL: MENU 0x1001f494
-dword dword_1001F494;
+dword g_scrollDownHot;
 // GLOBAL: MENU 0x1001f498
-dword dword_1001F498;
+dword g_scrollDownDown;
 // GLOBAL: MENU 0x1001f4a4
-dword dword_1001F4A4;
+dword g_gameInfo;
 // GLOBAL: MENU 0x1001f4bc
-dword dword_1001F4BC;
+dword g_screenWindows;
 // GLOBAL: MENU 0x1001f50c
-byte byte_1001F50C;
+byte g_currentLanguage;
 // GLOBAL: MENU 0x1001f764
-void * lpFileName;
+void * g_menuPath;
 // GLOBAL: MENU 0x1001f768
-dword dword_1001F768;
+dword g_vapi;
 // GLOBAL: MENU 0x1001f76c
-dword dword_1001F76C;
+dword g_vapiDispatch;
 // GLOBAL: MENU 0x1001f770
-dword dword_1001F770;
+dword g_api2d;
 // GLOBAL: MENU 0x1001f774
-dword dword_1001F774;
+dword g_soundApi;
 // GLOBAL: MENU 0x1001f778
-dword dword_1001F778;
+dword g_unknownInterface;
 // GLOBAL: MENU 0x1001f77c
-dword dword_1001F77C;
+dword g_screenSwitchPending;
 // GLOBAL: MENU 0x1001f784
-dword dword_1001F784;
+dword g_lastFrameDelta;
 // GLOBAL: MENU 0x1001f788
-dword dword_1001F788;
+dword g_mainMenuWindow;
 // GLOBAL: MENU 0x1001f78c
-dword dword_1001F78C;
+dword g_optionsWindow;
 // GLOBAL: MENU 0x1001f790
-dword dword_1001F790;
+dword g_saveGameWindow;
 // GLOBAL: MENU 0x1001f794
-dword dword_1001F794;
+dword g_loadGameWindow;
 // GLOBAL: MENU 0x1001f798
-void * ArgList;
+void * g_menuFont;
 // GLOBAL: MENU 0x1001f79c
-dword dword_1001F79C;
+dword g_messageBoxWindow;
 // GLOBAL: MENU 0x1001f7a0
-dword dword_1001F7A0;
+dword g_keyControlsWindow;
 // GLOBAL: MENU 0x1001f7a4
-dword dword_1001F7A4;
+dword g_creditsWindow;
 // GLOBAL: MENU 0x1001f7a8
-dword dword_1001F7A8;
+dword g_gameObject;
 // GLOBAL: MENU 0x1001f7ac
-dword dword_1001F7AC;
+dword g_playerItems;
 // GLOBAL: MENU 0x1001f7b4
-dword dword_1001F7B4;
+dword g_framesPerSecond;
 // GLOBAL: MENU 0x1001f7b8
-dword dword_1001F7B8;
+dword g_secondAccumulator;
 // GLOBAL: MENU 0x1001f7bc
-dword dword_1001F7BC;
+dword g_frameCounter;
 // GLOBAL: MENU 0x1001f7c0
-char unk_1001F7C0[1];
+char g_menuExtraDir[1];
 // GLOBAL: MENU 0x1001f7d4
-char unk_1001F7D4[1];
+char g_soundSliderLabel[1];
 // GLOBAL: MENU 0x1001f7d8
-char unk_1001F7D8[1];
+char g_musicSliderLabel[1];
 // GLOBAL: MENU 0x1001f7dc
-char unk_1001F7DC[1];
+char g_gammaSliderLabel[1];
 // GLOBAL: MENU 0x1001f7e0
-char unk_1001F7E0[1];
+char g_savePreviewPrefix[1];
 // GLOBAL: MENU 0x1001f7e4
-dword dword_1001F7E4;
+dword g_menu2dDispatch;
 // GLOBAL: MENU 0x1001f7e8
-dword dword_1001F7E8;
+dword g_menu2dApi;
 // GLOBAL: MENU 0x1001f7ec
-dword dword_1001F7EC;
+dword g_menu2dApi2d;
 // GLOBAL: MENU 0x1001f7f0
-dword dword_1001F7F0;
+dword g_menu2dSound;
 // GLOBAL: MENU 0x1001f7f8
-char Default[4];
+char g_strDefaultProfileValue[4];
 // GLOBAL: MENU 0x1001f7fc
-byte byte_1001F7FC;
+byte g_readKeyDefault;
 // GLOBAL: MENU 0x1001f800
-byte byte_1001F800;
+byte g_getKeyDefault;
 // GLOBAL: MENU 0x1001f804
-dword dword_1001F804;
+dword g_blendPixel0;
 // GLOBAL: MENU 0x1001f808
-dword dword_1001F808;
+dword g_srcPitch;
 // GLOBAL: MENU 0x1001f80c
-dword dword_1001F80C;
+dword g_blendGreenMask;
 // GLOBAL: MENU 0x1001f810
-dword dword_1001F810;
+dword g_dstPitch;
 // GLOBAL: MENU 0x1001f814
-dword dword_1001F814;
+dword g_blendWidth;
 // GLOBAL: MENU 0x1001f82c
-dword dword_1001F82C;
+dword g_blendPixel1;
 // GLOBAL: MENU 0x1001f834
-dword dword_1001F834;
+dword g_blendHeight;
 // GLOBAL: MENU 0x1001f838
-dword dword_1001F838;
+dword g_blendCol;
 // GLOBAL: MENU 0x1001f83c
-byte byte_1001F83C;
+byte g_blendShift;
 // GLOBAL: MENU 0x1001f840
-dword dword_1001F840;
+dword g_blendRow;
 // GLOBAL: MENU 0x1001f844
-dword dword_1001F844;
+dword g_blendFillColor;
 // GLOBAL: MENU 0x1001f848
-byte byte_1001F848;
+byte g_fontLanguage;
 // GLOBAL: MENU 0x1001f850
-char unk_1001F850[1];
+char g_surfacePathCache[1];
 // GLOBAL: MENU 0x1003f850
-dword dword_1003F850;
+dword g_trackedSurfaces;
 // GLOBAL: MENU 0x10040850
-dword dword_10040850;
+dword g_trackedSurfaceCount;
 // GLOBAL: MENU 0x10040a5c
-char unk_10040A5C[1];
+char g_tgaRowBuffer[1];
 // GLOBAL: MENU 0x10041f5c
-dword dword_10041F5C;
+dword g_helperApi2d;
 // GLOBAL: MENU 0x10041f60
-word word_10041F60;
+word g_pathPrefixWordA;
 // GLOBAL: MENU 0x10041f64
-word word_10041F64;
+word g_pathPrefixWordB;
 

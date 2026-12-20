@@ -19,7 +19,7 @@ struct MENU_SAVE_FILE_RECORD
     FILETIME lastWrite;       // +0x20C file timestamp used for sorting
 };  // size 0x214
 
-// Typed view of the engine game-info object (dword_1001F7A8) fields used by
+// Typed view of the engine game-info object (g_gameObject) fields used by
 // the save screen; the leading part is MENU_GAME_INFO.
 struct MENU_SAVEGAME_GAMEINFO
 {
@@ -31,7 +31,7 @@ struct MENU_SAVEGAME_GAMEINFO
 };
 
 // Extra module table at 0x1001C3DC: 13 NUL-padded 32-byte month names.
-extern char byte_1001C3DC[13][32];
+extern char g_monthNames[13][32];
 
 // ---------------------------------------------------------------------------
 // Save game screen (0x29860 bytes, reference vtable 0x1001A2BC).
@@ -45,8 +45,8 @@ public:
     virtual int Create();                       // slot 0  0x1000A7B0
     virtual void Show();                        // slot 1  0x1000B0B0
     virtual int Update();                       // slot 4  0x1000B100
-    virtual int MouseMove(int a2);              // slot 5  0x1000B1B0
-    virtual int Input(int a2, int a3, int a4);  // slot 6  0x1000B350
+    virtual int MouseMove(int delta);           // slot 5  0x1000B1B0
+    virtual int Input(int msg, int wParam, int lParam);  // slot 6  0x1000B350
     BOOL RefreshFileList();                     // 0x1000AC90
     BOOL DeleteSelectedFile();                  // 0x1000B250
     void RenderFileList();                      // 0x1000B950
@@ -55,10 +55,10 @@ public:
     int m_count;                         // +0x060 number of entries (last is new slot)
     int m_selected;                      // +0x064 selected entry index
     MENU_EDITBOX_LAYOUT m_scrollLayout;  // +0x068 .. +0x0B7 scroll box layout
-    int m_unkB8;                         // +0x0B8
+    int unk_B8;                          // +0x0B8
     MenuEditBox *m_scrollBox;            // +0x0BC scroll_files edit box
     MenuTextPanel *m_editFiles;          // +0x0C0 EditFiles list panel
-    dword m_unkC4;                       // +0x0C4
+    dword unk_C4;                        // +0x0C4
     MenuTextPanel *m_editFileName;       // +0x0C8 EditFileName panel
     MenuTextPanel *m_editFileText;       // +0x0CC EditFileText panel
     MenuTextPanel *m_editDesc;           // +0x0D0 EditDesc panel
@@ -79,7 +79,7 @@ public:
     char m_overNameText[0x200];          // +0x21948 "#SaveTOverName#" template
     MENU_UI_SLOT m_buttonSlots[5];       // +0x21B48 0 Exit,1 Save,2 Up,3 Down,4 Delete
     MENU_UI_SLOT m_titles[0x40];         // +0x22458 .. +0x29857 title%d descriptors
-    Menu2D *m_2d;                        // +0x29858 overlay manager
+    Menu2D *m_ui2d;                      // +0x29858 overlay manager
     dword m_lastClickTick;               // +0x2985C last click tick
 };  // size 0x29860
 

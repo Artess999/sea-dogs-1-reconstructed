@@ -26,8 +26,8 @@ public:
     virtual int Create();                       // slot 0  0x10003560
     virtual void Show();                        // slot 1  0x10003C40
     virtual int Update();                       // slot 4  0x10003C90
-    virtual int MouseMove(int a2);              // slot 5  0x10003D40
-    virtual int Input(int a2, int a3, int a4);  // slot 6  0x10003EF0
+    virtual int MouseMove(int delta);           // slot 5  0x10003D40
+    virtual int Input(int msg, int wParam, int lParam);  // slot 6  0x10003EF0
     int RefreshFiles();                         // 0x100039A0
     int DeleteSelectedFile();                   // 0x10003E00
     void RenderFiles();                         // 0x100043D0
@@ -35,7 +35,7 @@ public:
     int m_count;                         // +0x060 number of saves
     int m_selected;                      // +0x064 selected save index
     MENU_EDITBOX_LAYOUT m_scrollLayout;  // +0x068 .. +0x0B7 scroll box layout
-    int m_unkB8;                         // +0x0B8
+    int unk_B8;                          // +0x0B8
     MenuEditBox *m_scrollBox;            // +0x0BC scrollbar/edit box widget
     MenuTextPanel *m_editFiles;          // +0x0C0 EditFiles list panel
     MenuTextPanel *m_editFileName;       // +0x0C4 EditFileName panel
@@ -53,7 +53,7 @@ public:
     RECT m_fileTextRect;                 // +0x21520 "FileTextRect"
     MENU_UI_SLOT m_buttonSlots[5];       // +0x21530 .. +0x21E3F: 0 Exit,1 Load,2 Up,3 Down,4 Delete
     MENU_UI_SLOT m_titles[0x40];         // +0x21E40 .. +0x2923F title%d descriptors
-    Menu2D *m_2d;                        // +0x29240 overlay manager
+    Menu2D *m_ui2d;                      // +0x29240 overlay manager
     char m_deleteFormat[0x400];          // +0x29244 "#SaveTDelete#" template
     dword m_lastClickTick;               // +0x29644 last click/double-click tick
 };  // size 0x29648

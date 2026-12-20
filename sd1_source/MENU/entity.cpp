@@ -29,144 +29,144 @@ __declspec(dllexport) Entity *CreateEntity(char *)
 // is emitted by the compiler for the virtual destructor).
 MenuEntity::~MenuEntity()
 {
-    sub_10011A10();
+    FreeMenuHelpers();
 
-    if (dword_1001F788)
-        delete dword_1001F788;
-    if (lpFileName)
-        delete lpFileName;
-    if (ArgList)
-        delete ArgList;
-    if (dword_1001F790)
-        delete dword_1001F790;
-    if (dword_1001F794)
-        delete dword_1001F794;
-    if (dword_1001F78C)
-        delete dword_1001F78C;
-    if (dword_1001F79C)
-        delete dword_1001F79C;
-    if (dword_1001F7A0)
-        delete dword_1001F7A0;
-    if (dword_1001F7A4)
-        delete dword_1001F7A4;
-    if (dword_1001DBFC)
-        delete dword_1001DBFC;
+    if (g_mainMenuWindow)
+        delete g_mainMenuWindow;
+    if (g_menuPath)
+        delete g_menuPath;
+    if (g_menuFont)
+        delete g_menuFont;
+    if (g_saveGameWindow)
+        delete g_saveGameWindow;
+    if (g_loadGameWindow)
+        delete g_loadGameWindow;
+    if (g_optionsWindow)
+        delete g_optionsWindow;
+    if (g_messageBoxWindow)
+        delete g_messageBoxWindow;
+    if (g_keyControlsWindow)
+        delete g_keyControlsWindow;
+    if (g_creditsWindow)
+        delete g_creditsWindow;
+    if (g_menuWorld)
+        delete g_menuWorld;
 }
 
 // 0x10005930
 dword MenuEntity::Init(void *api)
 {
-    dword_1001F768 = reinterpret_cast<VAPI *>(api);
-    if (!dword_1001F768)
+    g_vapi = reinterpret_cast<VAPI *>(api);
+    if (!g_vapi)
         return 0;
 
-    dword_1001F76C = reinterpret_cast<VAPI_DISPATCH_OBJECT *>(dword_1001F768->v60((dword)-1));
-    if (!dword_1001F76C)
+    g_vapiDispatch = reinterpret_cast<VAPI_DISPATCH_OBJECT *>(g_vapi->v60((dword)-1));
+    if (!g_vapiDispatch)
         return 0;
 
-    dword_1001F770 = reinterpret_cast<API2D *>(dword_1001F768->v59(dword_1001F768->v50(), 1));
-    sub_10011850(dword_1001F770);
+    g_api2d = reinterpret_cast<API2D *>(g_vapi->v59(g_vapi->v50(), 1));
+    InitMenuHelpers(g_api2d);
 
-    dword_1001F768->v62(1, m_id, 0);
+    g_vapi->v62(1, m_id, 0);
 
-    dword_1001F774 = reinterpret_cast<SOUND_API *>(dword_1001F768->v59(dword_1001F768->v50(), 3));
-    if (!dword_1001F774)
+    g_soundApi = reinterpret_cast<SOUND_API *>(g_vapi->v59(g_vapi->v50(), 3));
+    if (!g_soundApi)
         return 0;
 
-    dword_1001F778 = dword_1001F768->v59(dword_1001F768->v50(), 4);
-    if (!dword_1001F778)
+    g_unknownInterface = g_vapi->v59(g_vapi->v50(), 4);
+    if (!g_unknownInterface)
         return 0;
 
     m_flags = 1;
-    dword_1001F464 = (dword)-1;
+    g_primarySurface = (dword)-1;
     m_cursorImage = (dword)-1;
 
     dword screenSize[2];
-    dword_1001F768->v29(screenSize);
+    g_vapi->v29(screenSize);
 
-    dword_1001DB90.left = 0;
-    dword_1001DB90.top = 0;
-    dword_1001DB90.right = (LONG)screenSize[0];
-    dword_1001DB90.bottom = (LONG)screenSize[1];
+    g_screenRect.left = 0;
+    g_screenRect.top = 0;
+    g_screenRect.right = (LONG)screenSize[0];
+    g_screenRect.bottom = (LONG)screenSize[1];
 
-    dword_1001F464 = (dword)sub_10011A70(&dword_1001DB90);
-    if ((int)dword_1001F464 < 0)
+    g_primarySurface = (dword)CreateTrackedSurface(&g_screenRect);
+    if ((int)g_primarySurface < 0)
         return 0;
 
-    flt_1001F2DC = (float)screenSize[0] * flt_1001A240;
-    flt_1001F320 = (float)screenSize[1] * flt_1001A23C;
+    g_uiScaleX = (float)screenSize[0] * g_scaleBaseX;
+    g_uiScaleY = (float)screenSize[1] * g_scaleBaseY;
 
-    sub_10011870(dword_1001F464);
-    sub_10011880(flt_1001F2DC, flt_1001F320);
-    sub_10011870(dword_1001F464);
+    SetHelperSurface(g_primarySurface);
+    SetHelperScale(g_uiScaleX, g_uiScaleY);
+    SetHelperSurface(g_primarySurface);
 
-    dword_1001F4A4 = dword_1001F768->v31();
-    MENU_GAME_INFO *gameInfo = reinterpret_cast<MENU_GAME_INFO *>(dword_1001F4A4);
+    g_gameInfo = g_vapi->v31();
+    MENU_GAME_INFO *gameInfo = reinterpret_cast<MENU_GAME_INFO *>(g_gameInfo);
     const char *language = gameInfo->language;
     if (!gameInfo)
-        language = aEnglish;
-    strcpy(byte_1001F50C, language);
+        language = g_strEnglish;
+    strcpy(g_currentLanguage, language);
 
     char Buffer[256];
-    sprintf(Buffer, aResourceIniMen);
-    if (!sub_100118A0(Buffer))
+    sprintf(Buffer, g_strResourceIniMenuIni);
+    if (!MenuFileExists(Buffer))
     {
-        OutputDebugStringA(OutputString);
+        OutputDebugStringA(g_strMenuIniNotFoundError);
         return 0;
     }
 
-    lpFileName = new MenuPath(Buffer, unk_1001F7C0, gameInfo->language);
-    lpFileName->ReadKey(aCommon, aPath, ReturnedString);
-    m_cursorImage = (dword)sub_10011B50(lpFileName->GetKey(aCommon_0, aCursor), ReturnedString);
+    g_menuPath = new MenuPath(Buffer, g_menuExtraDir, gameInfo->language);
+    g_menuPath->ReadKey(g_strCommon, g_strPath, g_pathPrefix);
+    m_cursorImage = (dword)LoadImageCached(g_menuPath->GetKey(g_strCommon_2, g_strCursor), g_pathPrefix);
 
-    dword_1001DBFC = new MenuWorld;
-    dword_1001DBFC->CheckAll();
+    g_menuWorld = new MenuWorld;
+    g_menuWorld->CheckAll();
 
-    ArgList = new MenuFont(dword_1001F768, dword_1001F770);
-    ArgList->m_scale = flt_1001F320;
+    g_menuFont = new MenuFont(g_vapi, g_api2d);
+    g_menuFont->m_scale = g_uiScaleY;
 
-    dword_1001F788 = new MainMenuWindow;
-    dword_1001F78C = new OptionsWindow;
-    dword_1001F790 = new SaveGameWindow;
-    dword_1001F794 = new LoadGameWindow;
-    dword_1001F79C = new MessageBoxWindow;
-    dword_1001F7A0 = new KeyControlsWindow;
+    g_mainMenuWindow = new MainMenuWindow;
+    g_optionsWindow = new OptionsWindow;
+    g_saveGameWindow = new SaveGameWindow;
+    g_loadGameWindow = new LoadGameWindow;
+    g_messageBoxWindow = new MessageBoxWindow;
+    g_keyControlsWindow = new KeyControlsWindow;
     CreditsWindow *credits = new CreditsWindow;
 
-    dword_1001F4BC[0] = dword_1001F788;
-    dword_1001F4BC[1] = dword_1001F78C;
-    dword_1001F4BC[2] = dword_1001F790;
-    dword_1001F4BC[3] = dword_1001F794;
-    dword_1001F4BC[5] = dword_1001F7A0;
-    dword_1001F7A4 = credits;
-    dword_1001F4BC[6] = credits;
+    g_screenWindows[0] = g_mainMenuWindow;
+    g_screenWindows[1] = g_optionsWindow;
+    g_screenWindows[2] = g_saveGameWindow;
+    g_screenWindows[3] = g_loadGameWindow;
+    g_screenWindows[5] = g_keyControlsWindow;
+    g_creditsWindow = credits;
+    g_screenWindows[6] = credits;
 
-    dword_1001EDF4 = (dword)-1;
-    dword_1001F77C = 1;
-    dword_1001B7B0 = 0;
+    g_currentScreen = (dword)-1;
+    g_screenSwitchPending = 1;
+    g_pendingScreen = 0;
 
-    dword_1001DBA0 = sub_10011B50(aTrans137Tga, ReturnedString);
-    dword_1001DBF8 = sub_10011B50(aWhite137Tga, ReturnedString);
+    g_textShadowImage = LoadImageCached(g_strTrans137Tga, g_pathPrefix);
+    g_whiteOverlayImage = LoadImageCached(g_strWhite137Tga, g_pathPrefix);
 
-    lpFileName->ReadKey(aCommon_1, aScrollUp, Buffer);
-    dword_1001F47C = sub_10011970(Buffer, aNorTga, ReturnedString);
-    dword_1001F480 = sub_10011970(Buffer, aHiTga, ReturnedString);
-    dword_1001F484 = sub_10011970(Buffer, aDownTga, ReturnedString);
+    g_menuPath->ReadKey(g_strCommon_3, g_strScrollUp, Buffer);
+    g_scrollUpNormal = LoadSuffixedImage(Buffer, g_strNorTga, g_pathPrefix);
+    g_scrollUpHot = LoadSuffixedImage(Buffer, g_strHiTga, g_pathPrefix);
+    g_scrollUpDown = LoadSuffixedImage(Buffer, g_strDownTga, g_pathPrefix);
 
-    lpFileName->ReadKey(aCommon_2, aScrollDown, Buffer);
-    dword_1001F490 = sub_10011970(Buffer, aNorTga_0, ReturnedString);
-    dword_1001F494 = sub_10011970(Buffer, aHiTga_0, ReturnedString);
-    dword_1001F498 = sub_10011970(Buffer, aDownTga_0, ReturnedString);
+    g_menuPath->ReadKey(g_strCommon_4, g_strScrollDown, Buffer);
+    g_scrollDownNormal = LoadSuffixedImage(Buffer, g_strNorTga_2, g_pathPrefix);
+    g_scrollDownHot = LoadSuffixedImage(Buffer, g_strHiTga_2, g_pathPrefix);
+    g_scrollDownDown = LoadSuffixedImage(Buffer, g_strDownTga_2, g_pathPrefix);
 
     for (int i = 0; i < 3; ++i)
     {
-        sprintf(Buffer, aScrollPolzunD, i);
-        const char *sliderName = lpFileName->GetKey(aCommon_3, Buffer);
-        unk_1001F468[i] = (dword)sub_10011B50(sliderName, ReturnedString);
+        sprintf(Buffer, g_strScrollPolzunD, i);
+        const char *sliderName = g_menuPath->GetKey(g_strCommon_5, Buffer);
+        g_sliderImages[i] = (dword)LoadImageCached(sliderName, g_pathPrefix);
     }
 
-    dword_1001F768->v77(1, 0);
-    dword_1001F774->v09(1.0f);
+    g_vapi->v77(1, 0);
+    g_soundApi->v09(1.0f);
     srand(GetTickCount());
     return 1;
 }
@@ -174,73 +174,73 @@ dword MenuEntity::Init(void *api)
 // 0x10006120
 dword MenuEntity::Realize(dword delta)
 {
-    if (!dword_1001F7A8)
+    if (!g_gameObject)
     {
-        dword_1001F7A8 = reinterpret_cast<void *>(VAPI_EVENT_OF(dword_1001F76C)(dword_1001F76C, 3013, 5, 0, 0));
-        if (!dword_1001F7A8)
+        g_gameObject = reinterpret_cast<void *>(VAPI_EVENT_OF(g_vapiDispatch)(g_vapiDispatch, 3013, 5, 0, 0));
+        if (!g_gameObject)
             return 0;
 
-        dword_1001B7B4 = (dword)sub_10011B50(aFace0Tga, aFaces);
+        g_defaultFaceImage = (dword)LoadImageCached(g_strFace0Tga, g_strFaces);
 
-        MENU_PLAYER *player = reinterpret_cast<MENU_PLAYER *>(dword_1001F7A8);
-        dword_1001F7AC = reinterpret_cast<dword>(&player->m_profile.items[0]);
-        strcpy(aJonhGorynuch, player->m_profile.title);
-        dword_1001B7DC = (dword)player->m_profile.timeAccum;
+        MENU_PLAYER *player = reinterpret_cast<MENU_PLAYER *>(g_gameObject);
+        g_playerItems = reinterpret_cast<dword>(&player->m_profile.items[0]);
+        strcpy(g_strJonhGorynuch, player->m_profile.title);
+        g_playerTimeAccum = (dword)player->m_profile.timeAccum;
     }
 
-    if (dword_1001F77C)
+    if (g_screenSwitchPending)
     {
         bool switchScreen = false;
-        if ((int)dword_1001EDF4 < 0)
+        if ((int)g_currentScreen < 0)
         {
             switchScreen = true;
         }
         else
         {
-            MenuWindowBase *oldWindow = dword_1001F4BC[(int)dword_1001EDF4];
+            MenuWindowBase *oldWindow = g_screenWindows[(int)g_currentScreen];
             if (oldWindow->m_active)
             {
-                unk_1001DBA8.Remove(reinterpret_cast<MenuControl *>(oldWindow));
+                g_uiManager.Remove(reinterpret_cast<MenuControl *>(oldWindow));
                 switchScreen = true;
             }
         }
 
         if (switchScreen)
         {
-            unk_1001DBA8.Add(reinterpret_cast<MenuControl *>(dword_1001F4BC[(int)dword_1001B7B0]));
-            dword_1001F77C = 0;
-            dword_1001EDF4 = dword_1001B7B0;
+            g_uiManager.Add(reinterpret_cast<MenuControl *>(g_screenWindows[(int)g_pendingScreen]));
+            g_screenSwitchPending = 0;
+            g_currentScreen = g_pendingScreen;
         }
     }
 
     POINT point;
-    sub_10011960(&point);
-    sub_100118D0();
-    unk_1001DBA8.MouseMove((int)delta);
+    GetMenuCursorPos(&point);
+    DrawDraggedImage();
+    g_uiManager.MouseMove((int)delta);
 
-    dword frames = dword_1001F7BC + 1;
-    dword_1001F784 = delta;
-    dword_1001F7B8 += delta;
-    dword_1001F7BC = frames;
-    if ((int)dword_1001F7B8 >= 1000)
+    dword frames = g_frameCounter + 1;
+    g_lastFrameDelta = delta;
+    g_secondAccumulator += delta;
+    g_frameCounter = frames;
+    if ((int)g_secondAccumulator >= 1000)
     {
-        dword_1001F7B4 = frames;
-        dword_1001F7B8 = 0;
-        dword_1001F7BC = 0;
+        g_framesPerSecond = frames;
+        g_secondAccumulator = 0;
+        g_frameCounter = 0;
     }
     return 1;
 }
 
 // 0x10006280
-dword MenuEntity::f4(dword, dword b)
+dword MenuEntity::f4(dword delta, dword viewIndex)
 {
     POINT point;
-    sub_10011960(&point);
-    if (dword_1001F768->v73(b))
+    GetMenuCursorPos(&point);
+    if (g_vapi->v73(viewIndex))
         return 0;
 
-    unk_1001DBA8.Update();
-    dword_1001F770->v05(0, (dword)-2, dword_1001F464, &dword_1001DB90, &dword_1001DB90, 0);
+    g_uiManager.Update();
+    g_api2d->v05(0, (dword)-2, g_primarySurface, &g_screenRect, &g_screenRect, 0);
     return 1;
 }
 
@@ -251,27 +251,27 @@ dword MenuEntity::ProcessMessage(MESSAGE *message)
         return 0;
 
     MESSAGE_HEAD head = message->head;
-    unk_1001DBA8.Notify((int)message);
+    g_uiManager.Notify((int)message);
 
     if (head.type == 23)
     {
-        dword_1001F774->v09(1.0f);
-        dword_1001F7A8 = 0;
-        VAPI_EVENT_OF(dword_1001F76C)(dword_1001F76C, 517, 5, 0, aSll, strlen(aMain) + 1, aMain_0, 10, 600);
-        if ((int)dword_1001B7B0 >= 0)
+        g_soundApi->v09(1.0f);
+        g_gameObject = 0;
+        VAPI_EVENT_OF(g_vapiDispatch)(g_vapiDispatch, 517, 5, 0, g_strSll, strlen(g_strMain_2) + 1, g_strMain, 10, 600);
+        if ((int)g_pendingScreen >= 0)
         {
-            dword_1001F77C = 1;
-            if ((int)dword_1001EDF4 >= 0)
-                dword_1001F4BC[(int)dword_1001EDF4]->Activate();
-            dword_1001F768->v77(1, 0);
+            g_screenSwitchPending = 1;
+            if ((int)g_currentScreen >= 0)
+                g_screenWindows[(int)g_currentScreen]->Activate();
+            g_vapi->v77(1, 0);
         }
     }
     return 1;
 }
 
 // 0x100063D0
-dword MenuEntity::f5(dword a, dword b, dword c)
+dword MenuEntity::f5(dword msg, dword wParam, dword lParam)
 {
-    unk_1001DBA8.Dispatch((int)a, (int)b, (int)c);
+    g_uiManager.Dispatch((int)msg, (int)wParam, (int)lParam);
     return 1;
 }

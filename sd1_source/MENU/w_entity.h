@@ -14,7 +14,7 @@ struct MENU_PLAYER_PROFILE
     dword nodeHandle;  // +0x044 (object +0x1BC)
     dword unk_048;     // +0x048 (object +0x1C0)
     int isPlayer;      // +0x04C (object +0x1C4)
-    int field_1C8;     // +0x050 (object +0x1C8)
+    int unk_1C8;       // +0x050 (object +0x1C8)
     int monthCount;    // +0x054 (object +0x1CC)
     int timeAccum;     // +0x058 (object +0x1D0)
     int items[128];    // +0x05C (object +0x1D4)
@@ -42,8 +42,8 @@ public:
     virtual ~MenuEntity();
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
-    virtual dword f5(dword a, dword b, dword c);
+    virtual dword f4(dword delta, dword viewIndex);
+    virtual dword f5(dword msg, dword wParam, dword lParam);
     virtual dword ProcessMessage(MESSAGE *message);
 
     dword m_id;           // +0x04

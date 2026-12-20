@@ -6,7 +6,7 @@
 #include "MENU_idf.h"
 
 // One key-control row descriptor loaded from [KeyControls] control%d.
-// Layout matches the 0x16C-byte structure filled by sub_10007AB0.
+// Layout matches the 0x16C-byte structure filled by ParseControlEntry.
 struct MENU_CONTROL_ENTRY
 {
     char text[0x100];     // +0x000 format string
@@ -40,7 +40,7 @@ public:
     virtual int Create();                                // slot 0  0x10001DD0
     virtual void Show();                                 // slot 1  0x10002380
     virtual int Update();                                // slot 4  0x100023D0
-    virtual int Input(int a2, int a3, int a4);           // slot 6  0x10002C50
+    virtual int Input(int msg, int wParam, int lParam);  // slot 6  0x10002C50
     int BuildControls();                                 // 0x10002050
     int SelectItem(int group, int item, int highlight);  // 0x100024E0
     int HitTest(POINT *pt);                              // 0x10002740
@@ -69,6 +69,6 @@ public:
 };  // size 0x2A4E4
 
 // 0x10003360 button notification callback.
-int __fastcall sub_10003360(MenuButton *button, KeyControlsWindow *window);
+int __fastcall KeyControlsButtonNotify(MenuButton *button, KeyControlsWindow *window);
 
 #endif

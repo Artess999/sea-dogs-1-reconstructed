@@ -15,19 +15,19 @@ void MenuWindowBase::NoopArg(int)
 
 int MenuWindowBase::Activate()
 {
-    m_014 = 1;
+    m_active = 1;
     return 1;
 }
 
-BOOL MenuWindowBase::OnNotify(void *p)
+BOOL MenuWindowBase::OnNotify(void *message)
 {
-    return p != 0;
+    return message != 0;
 }
 
-int MenuScreenBase::MouseMove(int a2)
+int MenuScreenBase::MouseMove(int delta)
 {
     POINT point;
-    sub_10011960(&point);
-    m_2d->ProcessEvent(&point, 275, a2, 0);
+    GetMenuCursorPos(&point);
+    m_ui2d->ProcessEvent(&point, 275, delta, 0);
     return 1;
 }

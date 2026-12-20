@@ -5,7 +5,7 @@ MenuIdf::MenuIdf()
 {
     m_recordCount = 0;
     m_hFile = 0;
-    m_header2 = 0;
+    unk_header2 = 0;
     m_offsets = 0;
     m_keys = 0;
     m_currentRecord = (dword)-1;
@@ -43,7 +43,7 @@ int MenuIdf::Open(const char *filename)
 
     SetFilePointer(h, 0, 0, FILE_BEGIN);
     DWORD bytesRead;
-    if (!ReadFile(m_hFile, &m_header0, 12, &bytesRead, 0))
+    if (!ReadFile(m_hFile, &unk_header0, 12, &bytesRead, 0))
         return 0;
     if (!LoadIndex())
         return 0;
@@ -92,7 +92,7 @@ int MenuIdf::LoadIndex()
     {
         m_offsets[i] = (dword)offset;
         LoadRecord(i);
-        m_keys[i] = m_fields[0].unk_00;
+        m_keys[i] = m_fields[0].id;
         offset += 132 * (int)m_fieldCount + 4;
         SetFilePointer(m_hFile, offset, 0, FILE_BEGIN);
     }

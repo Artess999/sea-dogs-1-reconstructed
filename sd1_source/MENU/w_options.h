@@ -28,9 +28,9 @@ struct MENU_GAME_SETTINGS
     float soundVolume;   // +0x24 reference 0x1001EE1C
     float musicVolume;   // +0x28 reference 0x1001EE20
     dword unk_2C[16];    // +0x2C .. +0x6B
-    dword flags6C;       // +0x6C reference 0x1001EE64
+    dword changeFlags;   // +0x6C reference 0x1001EE64
     float gamma;         // +0x70 reference 0x1001EE68
-    char language[36];   // +0x74 .. +0x97 reference String1[36]
+    char language[36];   // +0x74 .. +0x97 reference g_optionLanguageBuffer[36]
     dword textureLow;    // +0x98 reference 0x1001EE90
     dword unk_9C[3];     // +0x9C .. +0xA7
     dword languageMask;  // +0xA8 reference 0x1001EEA0
@@ -45,7 +45,7 @@ struct MENU_OPTION_SLOT_VIEW
     char m_text1[0x100];   // +0x080
     int m_x;               // +0x180
     int m_y;               // +0x184
-    int m_188[2];          // +0x188
+    int unk_188[2];        // +0x188
     int m_type;            // +0x190
     dword m_surfaces[4];   // +0x194
     dword unk_1A4[6];      // +0x1A4 .. +0x1BB
@@ -59,11 +59,11 @@ inline MENU_OPTION_SLOT_VIEW *OptionsSlotView(MENU_UI_SLOT *slot)
 }
 
 // Module globals beyond MENU.h / 0_globals.cpp (defined in data_options.cpp).
-extern MENU_GAME_SETTINGS dword_1001EDF8;
-extern MENU_GAME_SETTINGS unk_1001EC00;
-extern char unk_1001F7D4[4];
-extern char unk_1001F7D8[4];
-extern char unk_1001F7DC[4];
+extern MENU_GAME_SETTINGS g_optionSettings;
+extern MENU_GAME_SETTINGS g_optionBackupSettings;
+extern char g_soundSliderLabel[4];
+extern char g_musicSliderLabel[4];
+extern char g_gammaSliderLabel[4];
 
 // ---------------------------------------------------------------------------
 // Options window (0x127DC bytes, reference vtable 0x1001A288).
@@ -77,13 +77,13 @@ public:
     virtual int Create();                       // slot 0  0x10008E00
     virtual void Show();                        // slot 1  0x100099F0
     virtual int Update();                       // slot 4  0x10009AE0
-    virtual int MouseMove(int a2);              // slot 5  0x10009B40
-    virtual int Input(int a2, int a3, int a4);  // slot 6  0x10009C40
+    virtual int MouseMove(int delta);           // slot 5  0x10009B40
+    virtual int Input(int msg, int wParam, int lParam);  // slot 6  0x10009C40
     MENU_RESOLUTION_PRESET m_resolutions[10];   // +0x060 .. +0x14F
     int m_resolutionCount;                      // +0x150
     MENU_UI_SLOT m_slots[92];                   // +0x154 .. +0xA813 ids 0..91
     MENU_UI_SLOT m_titleSlots[64];              // +0xA814 .. +0x11C13 title%d descriptors
-    Menu2D *m_2d;                               // +0x11C14 overlay manager
+    Menu2D *m_ui2d;                             // +0x11C14 overlay manager
     dword unk_11C18;                            // +0x11C18 (not referenced by methods)
     int m_toggle[8];                            // +0x11C1C .. +0x11C3B check states
     byte unk_11C3C[0x150];                      // +0x11C3C .. +0x11D8B (not referenced)
@@ -112,6 +112,6 @@ int __fastcall OptionsSliderNotify(MenuButton *button, OptionsWindow *window);
 // 0x1000A550 EditGamma render callback.
 int __fastcall OptionsEditNotify(MenuTextPanel *edit, OptionsWindow *window);
 // 0x1000A690 apply-settings confirmation callback.
-void __fastcall OptionsApplyConfirm(int a1, int a2);
+void __fastcall OptionsApplyConfirm(int data, int button);
 
 #endif

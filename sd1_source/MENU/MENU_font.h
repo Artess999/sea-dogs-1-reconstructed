@@ -54,10 +54,10 @@ public:
     int GetFont(char *faceName, int size);                                         // 0x10D50
     int GetFontId(const char *faceName, int size);                                 // 0x11470
     int *MeasureFont(int fontId, const char *str, int *outWidth, int *outHeight);  // 0x11490
-    int *MeasureText(char *faceName, int size, int a4, const char *chars, int *outWidth,
-                     int *outHeight);                // 0x113B0
-    void BlendSurfaces(int a2, int a3);              // 0x10800
-    void ClipBlit(int surface, RECT *a3, RECT *a4);  // 0x10AA0
+    int *MeasureText(char *faceName, int size, int flags, const char *chars, int *outWidth,
+                     int *outHeight);                              // 0x113B0
+    void BlendSurfaces(int destSurface, int sourceSurface);        // 0x10800
+    void ClipBlit(int surface, RECT *sourceRect, RECT *destRect);  // 0x10AA0
 
     union
     {
@@ -69,9 +69,9 @@ public:
             HDC m_hdc;         // +0x00C
             dword unk_10;      // +0x010
             float m_scale;     // +0x014
-            int m_18;          // +0x018
-            int m_1C;          // +0x01C
-            int m_20;          // +0x020
+            int unk_18;        // +0x018
+            int unk_1C;        // +0x01C
+            int unk_20;        // +0x020
             int m_avgR;        // +0x024
             int m_avgG;        // +0x028
             int m_avgB;        // +0x02C

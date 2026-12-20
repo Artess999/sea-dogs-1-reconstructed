@@ -7,7 +7,7 @@
 typedef void *(__fastcall *MENU_NOTIFY)(void *widget, dword user);
 
 // 0x1000EE30 free helper: substring search followed by space skipping.
-const char *__fastcall sub_1000EE30(const char *str, const char *sub);
+const char *__fastcall FindLayoutToken(const char *str, const char *sub);
 
 class MenuControl
 {
@@ -21,35 +21,35 @@ public:
     {
     }  // slot 1 0x1080
 
-    virtual int Process(POINT *pt, int a3, int a4, int a5);  // slot 2 0xDDE0
-    virtual BOOL PointInRect(RECT *a, RECT *b);              // slot 3 0xDE00
-    virtual void SetActive(int v);                           // slot 4 0xDDF0
+    virtual int Process(POINT *pt, int event, int wParam, int lParam);  // slot 2 0xDDE0
+    virtual BOOL PointInRect(RECT *pointRect, RECT *boundsRect);        // slot 3 0xDE00
+    virtual void SetActive(int value);                                  // slot 4 0xDDF0
 
     virtual void OnEvent()
     {
     }  // slot 5 0x1080
 
-    virtual int SetSize(int v);                   // slot 6 0xDE40
+    virtual int SetSize(int value);               // slot 6 0xDE40
     virtual BOOL OffsetPosition(int dx, int dy);  // slot 7 0xDE50
 
     void *m_owner;          // +0x004
     int m_type;             // +0x008
     RECT m_rect;            // +0x00C .. +0x01B
-    int m_1C;               // +0x01C
-    int m_20;               // +0x020
-    int m_24;               // +0x024
-    int m_28;               // +0x028
+    int m_id;               // +0x01C
+    int m_state;            // +0x020
+    int m_clickCode;        // +0x024
+    int m_flags;            // +0x028
     dword m_color;          // +0x02C
     byte pad_030[0x14];     // +0x030 .. +0x043
-    dword m_44;             // +0x044
-    dword m_48;             // +0x048
+    dword m_userData;       // +0x044
+    dword m_dragAccumulator;  // +0x048
     int m_enabled;          // +0x04C
-    int m_50;               // +0x050
+    int m_scrollEnabled;    // +0x050
     byte pad_054[0x10];     // +0x054 .. +0x063
-    dword m_64;             // +0x064
-    dword m_68;             // +0x068
-    dword m_6C;             // +0x06C
-    int m_70;               // +0x070
+    dword m_lastEvent;      // +0x064
+    dword m_lastWParam;     // +0x068
+    dword m_lastLParam;     // +0x06C
+    int m_stepSize;         // +0x070
     void *m_font;           // +0x074
     int m_fontSize;         // +0x078
     char m_fontName[0x80];  // +0x07C .. +0x0FB
@@ -60,14 +60,14 @@ class MenuButton : public MenuControl
 {
 public:
     MenuButton(void *owner);
-    int Setup(int a2, RECT *rect, int a4, int a5, int a6, int a7);
+    int Setup(int id, RECT *rect, int state, int flags, int callback, int user);
     void SetState(int state);
     void SetEnabledState(int enabled);
 
     virtual void GetCallback();                              // slot 1 0xDF60
-    virtual int Process(POINT *pt, int a3, int a4, int a5);  // slot 2 0xE050
-    virtual BOOL PointInRect(RECT *a, RECT *b);              // slot 3 0xE040
-    virtual void SetActive(int v);                           // slot 4 0xE010
+    virtual int Process(POINT *pt, int event, int wParam, int lParam);  // slot 2 0xE050
+    virtual BOOL PointInRect(RECT *pointRect, RECT *boundsRect);        // slot 3 0xE040
+    virtual void SetActive(int value);                                  // slot 4 0xE010
 
     int unk_17C;             // +0x17C
     MENU_NOTIFY m_callback;  // +0x180
@@ -82,7 +82,8 @@ class MenuTextPanel : public MenuControl
 {
 public:
     MenuTextPanel();
-    int Setup(int a2, RECT *rect, const char *fontName, int fontSize, int a6, int a7, int a8);  // 0xE3D0
+    int Setup(int id, RECT *rect, const char *fontName, int fontSize, int surface, int callback,
+              int user);                                                                        // 0xE3D0
     int Layout(int mode, const char *text, int maxWidth);                                       // 0xE520
 
     using MenuControl::SetText;
@@ -92,11 +93,11 @@ public:
     int SetScroll(int value);        // 0xE790
 
     virtual void GetCallback();                              // slot 1 0xE7A0
-    virtual int Process(POINT *pt, int a3, int a4, int a5);  // slot 2 0xEC60
-    virtual void SetActive(int v);                           // slot 4 0xE8F0
+    virtual int Process(POINT *pt, int event, int wParam, int lParam);  // slot 2 0xEC60
+    virtual void SetActive(int value);                                  // slot 4 0xE8F0
     virtual void OnEvent();                                  // slot 5 0xEC30
 
-    dword m_17C;
+    dword m_panelId;
     TEXT_LINE m_lines[512];     // +0x180
     int m_lineCount;            // +0x1980
     int m_cursor;               // +0x1984
@@ -127,16 +128,16 @@ class MenuEditBox : public MenuControl
 {
 public:
     MenuEditBox();
-    int Setup(int a2, RECT *rect, int a4, int a5, int a6);  // 0x11580
+    int Setup(int id, RECT *rect, int pageSize, int callback, int user);  // 0x11580
     void UpdateScrollBar();                                 // 0x11620
-    void SetPageSize(int a2);                               // 0x11740
-    void SetScrollPos(int a2);                              // 0x11760
-    void SetScrollRange(int a2, int a3, int a4);            // 0x117E0
+    void SetPageSize(int pageSize);                         // 0x11740
+    void SetScrollPos(int scrollPos);                       // 0x11760
+    void SetScrollRange(int scrollPos, int scrollMin, int scrollMax);  // 0x117E0
     int Reset();                                            // 0x11540
 
     virtual void GetCallback();                              // slot 1 0xEEF0
-    virtual int Process(POINT *pt, int a3, int a4, int a5);  // slot 2 0x11840
-    virtual void SetActive(int v);                           // slot 4 0x11610
+    virtual int Process(POINT *pt, int event, int wParam, int lParam);  // slot 2 0x11840
+    virtual void SetActive(int value);                                  // slot 4 0x11610
 
     int unk_17C;               // +0x17C
     int unk_180;               // +0x180
@@ -152,7 +153,7 @@ public:
     int m_visible;             // +0x1A8
     int unk_1AC;               // +0x1AC
     int unk_1B0;               // +0x1B0
-    int m_1B4;                 // +0x1B4
+    int m_callback;            // +0x1B4
     int m_dirty;               // +0x1B8
 };
 

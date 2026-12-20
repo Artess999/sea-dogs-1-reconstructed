@@ -29,7 +29,7 @@ public:
 
     const char *GetField(int index, const char *name)
     {
-        strcpy(m_default, a0);
+        strcpy(m_default, g_str0);
         const char *value = m_idf.GetField(index, name);
         if (!value)
             return m_default;

@@ -6,7 +6,7 @@
 
 // Empty callback used by AttachEditBoxButtons (reference 0x1000EEF0).  The
 // linker folds this one-byte body with the other empty stubs at 0x1000EEF0.
-void __fastcall nullsub_1(void *);
+void __fastcall MenuEmptyCallback(void *);
 
 class Menu2D
 {
@@ -15,15 +15,15 @@ public:
     ~Menu2D();                        // 0xFE60
 
     void SetViewport(int x, int y);                                              // 0xFEC0
-    MenuButton *CreateButton(int a2, RECT *rc, int a4, int a5, int a6, int a7);  // 0xFEE0
-    MenuTextPanel *CreateTextPanel(int a2, RECT *rc, MenuFont *font, const char *fontName, int fontSize, int surface,
-                                   int callback, int user);                              // 0xFF80
-    MenuEditBox *CreateEditBox(int a2, RECT *rc, int a4, int a5, int a6);                // 0x10020
-    void AttachEditBoxButtons(MenuEditBox *edit, RECT *rc1, RECT *rc2, int a5, int a6);  // 0x100C0
+    MenuButton *CreateButton(int id, RECT *rc, int state, int flags, int callback, int user);  // 0xFEE0
+    MenuTextPanel *CreateTextPanel(int id, RECT *rc, MenuFont *font, const char *fontName, int fontSize, int surface,
+                                   int callback, int user);                                        // 0xFF80
+    MenuEditBox *CreateEditBox(int id, RECT *rc, int pageSize, int callback, int user);            // 0x10020
+    void AttachEditBoxButtons(MenuEditBox *edit, RECT *rc1, RECT *rc2, int state, int baseFlags);  // 0x100C0
     int SelectWidget(MenuControl *w);                                                    // 0x10240
     int Reset();                                                                         // 0x102A0
     int SetModal(int mode);                                                              // 0x10300
-    int ProcessEvent(POINT *pt, int event, int a4, int a5);                              // 0x103C0
+    int ProcessEvent(POINT *pt, int event, int wParam, int lParam);                      // 0x103C0
 
     VAPI *m_api;                  // +0x000
     void *m_owner;                // +0x004
