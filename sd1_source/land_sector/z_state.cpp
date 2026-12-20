@@ -1,9 +1,9 @@
 #include "LAND_SECTOR.h"
 
-char g_default[16];
-float g_params[4];
-void *g_log;
-int g_popup;
-char g_buffer[260];
-char g_dirA[4];
-char g_dirB[16];
+char g_defaultStrings[16];
+float g_popupParams[4];
+void *g_logger;
+int g_popupId;
+char g_popupText[260];
+char g_pathSubdir[4];
+char g_pathFile[16];
