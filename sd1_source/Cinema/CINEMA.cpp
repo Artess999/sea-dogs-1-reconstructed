@@ -1349,7 +1349,7 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD rec, void * data)
         m_flicker = 0;
         return 0;
     default:
-        return 0;
+        break;
     }
     return rec.type;
 }
@@ -1575,7 +1575,7 @@ dword CINEMA_FRAME::Realize(dword delta)
         CINEMA_VIEW view;
         view.mode = 9;
         view.rect = m_rect;
-        view.angle = m_E8 * 0.017452778f;
+        view.fov = m_E8 * 0.017452778f;
         m_api->v71((dword)m_view, &view);
     }
 

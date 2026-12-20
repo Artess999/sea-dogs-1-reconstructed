@@ -1,22 +1,22 @@
 # Cinema - cutscene / in-engine cinema controller
 
-Status: **IN PROGRESS** (2026-12-19, fourth pass). **39/39** implemented,
+Status: **IN PROGRESS** (2026-12-20). **39/39** implemented,
 `datacmp` **100 variables / 0 issues**, `verexp` empty, all **4** catalogued
 vtables **100%**, `.text` parity between accepted and analysis builds, and the
 PE audit clean in the module range (`gap-unexplained 0`, `0 strong` structural
 starts). Thirty-five of the 39 function rows and all four vtable rows are exact
-100.00%; Accuracy is **99.38%** (fourth pass 97.58 -> 99.38).
+100.00%; Accuracy is **99.31%**.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.38%**, Progress **99.38%**, Implemented **39 / 39** (`function_count` 39) |
-| exact rows | **35 / 39** functions + **4 / 4** vtables at 100.00%; open rows: `ParseRecords` 92.86, `ApplyEvent` 88.60, `LoadModel` 94.43, `Realize` 95.40 |
+| `reccmp --nolib` | Accuracy **99.31%**, Progress **99.31%**, Implemented **39 / 39** (`function_count` 39) |
+| exact rows | **35 / 39** functions + **4 / 4** vtables at 100.00%; open rows: `ParseRecords` 92.86, `ApplyEvent` 90.24, `LoadModel` 94.43, `Realize` 95.40 |
 | `reccmp-datacmp --all --verbose` | **100 variables, 0 issues** (all module `.data`/`.bss` globals and strings + `filebuf::openprot` MATCH; `g_bss_DFFC` zero and `g_bss_E000/E004` uninitialized MATCH) |
 | `reccmp-verexp` | empty |
 | `reccmp-vtable` | **4 tables, 100%** (`0x1000c0c8` CINEMA, `0x1000c0ec` Entity, `0x1000c11c` CINEMA_FRAME, `0x1000c188` ifstream) |
-| `.text` | ref `0xa250`; accepted/analysis **`0xa270`** (+0x20, identical on both sides); `build_debug_vc6.py` reports `.text 0xa270 bytes on both sides` |
+| `.text` | ref `0xa250`; accepted/analysis **`0xa260`** (+0x10, identical on both sides); `build_debug_vc6.py` reports `.text 0xa260 bytes on both sides` |
 | `.rdata` | ref `0xd6f`; accepted **`0xd6f`** (equal), analysis `0xd8f` (+0x20 debug directory) |
 | `.data` | ref `0x25cc`; accepted/analysis `0x25ec` (+0x20: literal/CRT tail; module initialized/global symbol block matches by datacmp) |
 | `.reloc` | ref `0xb68`; accepted/analysis `0xb60` (-0x8) |
@@ -108,7 +108,7 @@ the accepted/analysis parity.
 | 0x10002D90 | 444 | CINEMA_FRAME::ParseRecords | 92.86 |
 | 0x10002F50 | 266 | CINEMA_FRAME::CreateEventA | 100.00 |
 | 0x10003060 | 238 | CINEMA_FRAME::Advance | 100.00 |
-| 0x10003150 | 3229 | CINEMA_FRAME::ApplyEvent | 88.60 |
+| 0x10003150 | 3229 | CINEMA_FRAME::ApplyEvent | 90.24 |
 | 0x10003E90 | 635 | CINEMA_FRAME::LoadModel | 94.43 |
 | 0x10004110 | 324 | CINEMA_FRAME::Realize | 95.40 |
 | 0x10004260 | 346 | CINEMA_FRAME::UpdateModel | 100.00 |
@@ -121,7 +121,7 @@ the accepted/analysis parity.
 
 ## Fourth-pass fixes and remaining residues
 
-Fourth pass (2026-12-19, 97.58 -> 99.38):
+Current cleanup and layout fixes:
 
 - **`CINEMA::f5` 92.86 -> 100.** Removed the bogus `LIBRARY` marker at
   `0x1000165f` (`_DllMain@12_1`): those 8 bytes are f5's shared `mov eax,1;
@@ -146,9 +146,11 @@ Fourth pass (2026-12-19, 97.58 -> 99.38):
   `int now = m_time / 66;`, and declared `speed`/`duration` inside each of the
   type-4 and type-29 branches. This prevents the compiler from sharing the
   `fidiv` across branches and restores the reference stack-slot layout.
-- **`CINEMA_VIEW` layout fixed**: added `pad10` at `+0x10`, moved `angle` to
-  `+0x14` and padded `+0x18..+0x2F`; `Realize` now stores the view angle at
-  `[esp+0x1c]` like the reference.
+- **`CINEMA_VIEW` layout**: `fov` is at `+0x10` (camera FOV in radians),
+  followed by `pad14` and `pad18[6]` up to the `rect` at `+0x30`. The reference
+  `fstp [esp+0x1c]` in `Realize` happens after `push &view`, so its effective
+  address is `view+0x10`; writing it at `+0x14` left the camera FOV unset and
+  reduced the cutscene to a background gradient.
 
 Remaining four compiler/scheduling residues:
 
@@ -158,12 +160,14 @@ Remaining four compiler/scheduling residues:
   and the event-record `AfterHeader` + `Advance(4)` is merged into `add
   ebp,0x10` with `eventId` stored at `[ebp+0xc]` instead of the reference's
   `add ebp,0xc; add ebp,4; ... mov [ebp-4],eax`.
-- **`CINEMA_FRAME::ApplyEvent` 88.60.** All 39 switch arms and the typed
-  payload/event cases are present. Residual is codegen/scheduling: case 5's
-  `m_time += 66` load/add/store vs reference `add dword ptr [esi+0xa4],0x42`
-  plus return-value reuse, case 25's x87-vs-GPR vector copy, case 32's
-  zero-register scheduling, vararg spill scheduling in cases 12/11/27, and the
-  resulting jump-table entry offsets.
+- **`CINEMA_FRAME::ApplyEvent` 90.24.** All 39 switch arms and the typed
+  payload/event cases are present; the `default` arm falls through to
+  `return rec.type`, matching the reference return of frame/timeline marker
+  types 17/18 and negative timeline markers. Residual is codegen/scheduling:
+  case 5's `m_time += 66` load/add/store vs reference `add dword ptr
+  [esi+0xa4],0x42` plus return-value reuse, case 25's x87-vs-GPR vector copy,
+  case 32's zero-register scheduling, vararg spill scheduling in cases
+  12/11/27, and the resulting jump-table entry offsets.
 - **`CINEMA_FRAME::LoadModel` 94.43.** Calls to `v06`, `v19`, `v21`, `v23`,
   `v42`, `v46`, alpha events `a00`/`a07`, suffix/path logic and the
   `CINE_DWORD3` memset all match. Residual: the three `m_110` component saves
@@ -171,9 +175,11 @@ Remaining four compiler/scheduling residues:
   two pointer registers are swapped/scheduled one instruction earlier, and the
   sqrt `fst [esp+0x10]` spill is absent.
 - **`CINEMA_FRAME::Realize` 95.40.** Residual is only instruction scheduling
-  around the `m_rect` copy and `v71` call setup: `fmul`/`fstp` for
-  `view.angle` and `mov edx,[eax+4]`/`mov eax,[ecx]` are four slots out of
-  reference order; all fields, calls and offsets match.
+  around the `m_rect` copy and `v71` call setup: `fmul`/`fstp` for `view.fov`
+  run before the reference's `push &view` placement (`fstp [esp+0x18]` vs
+  `fstp [esp+0x1c]` after the push, same effective address), and
+  `mov edx,[eax+4]`/`mov eax,[ecx]` are four slots out of reference order; all
+  fields, calls and offsets match.
 
 ## Audit evidence (module range and outside)
 
